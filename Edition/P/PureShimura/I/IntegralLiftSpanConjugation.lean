@@ -9,15 +9,15 @@ import P.PureShimura.L.LatticeActionImages
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SubmoduleModel
+namespace PureShimura2.ModularFunctionBounds.SubmoduleModel
 open Matrix Finset NormedSpace Filter Topology
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum FrameworkConditions Pair hasBoundedDenominator IsReduced2 AdmissibleExtension ExponentVector)
-open hPowDiv2 (hPolar queryKey neatCompatibleMonoid GaussianFiltrationData nearTwistedFixedPoint)
-open hPowDiv2.A
+open SubdataAndModularForms (hPolar queryKey neatCompatibleMonoid GaussianFiltrationData nearTwistedFixedPoint)
+open SubdataAndModularForms.A
 variable {D : Datum2} {m : ℕ} {ρ : Fin D.n → SquareMatrix m ℚ} {ψ a : SquareMatrix m ℚ} {z A B : SquareMatrix m ℝ} {t : Fin 2 → SquareMatrix D.n ℚ} {e : Fin 2 → SquareMatrix m ℚ}
   {g h : SquareMatrix D.n ℝ} {x y : Vec2 D.n ℝ}
-open hPowDiv2 (boundedBasisAndDisplacement nearbyBoundedFixedPoint)
-open hDivMulLe.GaloisTransferData
+open SubdataAndModularForms (boundedBasisAndDisplacement nearbyBoundedFixedPoint)
+open ModularFunctionBounds.GaloisTransferData
 variable {X : ℕ} {q : ℚ}
 
 theorem denom_bound_iff_smul_mem_int_range {c : SquareMatrix m ℚ} {N : ℕ} : hasBoundedDenominator N c ↔ ∃ k : ℕ, 0 < k ∧ k ≤ N ∧ k • realSquareMatrix c ∈ graphPoint.range :=
@@ -144,4 +144,4 @@ theorem exists_uniform_bound5 (hFirstInput5 : boundedBasisAndDisplacement) (hSec
     W.le.2.2⟩, fun j => ⟨le (W.mem j).1, le (W.mem j).2.1, fun p q => pow_mul (X + 2 : ℝ) _ _ ▸ (W.mem j).2.2.1 p q,
       fun p q => pow_mul (X + 2 : ℝ) _ _ ▸ (W.mem j).2.2.2.1 p q, (W.mem j).2.2.2.2⟩, ad ▸ W.eq⟩
 
-end PureShimura2.hDivMulLe.SubmoduleModel
+end PureShimura2.ModularFunctionBounds.SubmoduleModel

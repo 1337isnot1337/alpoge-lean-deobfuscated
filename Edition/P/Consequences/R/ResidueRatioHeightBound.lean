@@ -18,7 +18,7 @@ open ArithmeticResults.Curves2.NormalizedRatioEstimates
 def heightConstant2 (mCard I : ℕ) : ℝ := 100 * (1 + I * 2 ^ I) * (mCard + 1)
 
 set_option maxHeartbeats 4000000 in
-open Classical ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2 ArithmeticCore.hData34.heightBound29 in
+open Classical ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2 ArithmeticCore.HankelDeterminantsAndCurves.heightBound29 in
 theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hInvNatLog : InverseNatFiniteLogSum) (hMixedDiff : WeightedMixedDifferenceBound)
     (hPosDiff : WeightedPositiveDifferenceBound) (weighted_log_bound : WeightedZeroSumLowerBound) (hNonarchDet : NonarchimedeanDeterminantBound) (exists_tower_measure : LocalLogDerivativeBounds)
     {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] {𝓑 : IntegralBasisData F K} {M : Type} [Fintype M]
@@ -69,8 +69,8 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hInvNatLog : Inve
       ht (z.val (normalizedFactor2 P j o a₀ a₁ i) / z.val (normalizedFactor2 P j o a₀ a₁ i')) ≤
         heightConstant2 (Fintype.card M) (Fintype.card 𝓑.Index2) * (E + ((Sc.card + valSet.card) * Hc / (k + 1) + 2 * Real.log N)) := by
   classical
-  open ArithmeticCore.hData34.heightBound29.NumberFieldPlaces ArithmeticCore.hData34.heightBound29.WeightedHeightBounds2
-    ArithmeticCore.hData34.heightBound29.EvaluationDerivatives in
+  open ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.NumberFieldPlaces ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.WeightedHeightBounds2
+    ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.EvaluationDerivatives in
   set S' : Finset P.L := S.map ⟨algebraMap F P.L, (algebraMap F P.L).injective⟩ with hS'
   have hMemA : ∀ {u : P.L}, z.val u ≠ 0 → u ∈ z.A := fun {u} hu => by
     by_contra hA; exact hu (val_eq_zero_of_not_mem z hA)

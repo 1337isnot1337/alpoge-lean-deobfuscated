@@ -10,7 +10,7 @@ import P.PureShimura.P.PthPowerDecompositionOfPowerSeries
 set_option autoImplicit false
 set_option pp.maxSteps 30
 noncomputable section
-namespace PureShimura2.MainAssembly2.hInitialBound3
+namespace PureShimura2.MainAssembly2.ValuedFieldModels
 open PureShimura2.uniformHeightOrSubspace.DiscriminantPrimeFactorBound Filter Topology
 variable {p : ℕ} [hp : Fact p.Prime]
 
@@ -50,4 +50,4 @@ theorem torsion_reduction_rigidity3 : TorsionReductionRigidity := fun p hp u e t
     (fun z hz => hz.elim (cyclotomic_of_mem_fixingTowerSet a c z) (d z)) hYMem, y2⟩
 theorem twisted_wronskian_coset_rigidity : ImpliesTorsionReductionRigidity := fun _ _ _ => torsion_reduction_rigidity3
 
-end PureShimura2.MainAssembly2.hInitialBound3
+end PureShimura2.MainAssembly2.ValuedFieldModels

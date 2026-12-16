@@ -12,7 +12,7 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 open L (harm)
 section LatticeField
@@ -59,7 +59,7 @@ section Final2
 variable {n : ℕ} {L : LieLattice2 n} {l : ℕ} [Fact l.Prime] {c a β : ℕ} {B : Prop} {δ w t : padicGL n l}
   (d : SameWeightHeightLe L l c a β B δ w t)
 end Final2
-theorem bounded_quotient_family_of_inputs [PureShimuraBounds2.T.Sc] (hBase53 : PureShimura2.hEAux7.T.factorization3) (hU : PureShimura2.hEAux7.T.UnipotentWordTranslation) (hE : PureShimura2.hEAux7.T.NilpotentExpEstimates) (hG : PureShimura2.hEAux7.T.GoodReductionBound2) : PureShimura2.hEAux7.T.boundedQuotientFamily := by
+theorem bounded_quotient_family_of_inputs [PureShimuraBounds2.T.Sc] (hBase53 : PureShimura2.PadicLevelBounds.T.factorization3) (hU : PureShimura2.PadicLevelBounds.T.UnipotentWordTranslation) (hE : PureShimura2.PadicLevelBounds.T.NilpotentExpEstimates) (hG : PureShimura2.PadicLevelBounds.T.GoodReductionBound2) : PureShimura2.PadicLevelBounds.T.boundedQuotientFamily := by
   intro c
   obtain ⟨constF, hCF⟩ := hBase53 c
   obtain ⟨routeSlots, hCU⟩ := hU c
@@ -262,4 +262,4 @@ theorem bounded_quotient_family_of_inputs [PureShimuraBounds2.T.Sc] (hBase53 : P
     exact conj_exp_mem_K_prime d (by omega) hg hCEApp.1 hCEApp.2.1 hCEApp.2.2 (Submodule.mem_inf.1 hy).1 (Submodule.mem_inf.1 hy).2 hyr hex
   refine ⟨m₁, hm₁, u'⁻¹, hUPrimeInv, ?_⟩
   rw [hX]; exact mul_mem hA hB
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

@@ -15,7 +15,7 @@ public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 namespace SmoothPointPlace
 open Polynomial IntermediateField Module
 
@@ -273,4 +273,4 @@ theorem smooth_point_gives_place : SmoothPointPlace := by
   · rw [← hσ]
     exact hMaximalValLtOne _ (hImageMemMaximal σ hSigmaMem)
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

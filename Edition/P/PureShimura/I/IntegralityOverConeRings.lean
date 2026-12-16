@@ -10,8 +10,8 @@ import P.PureShimura.B.BoundedDerivativeRelations
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.upperThreshold
-open Matrix MvPolynomial PureShimura2.W.Closure4 PureShimura2.hLtMulDivSucc.K
+namespace PureShimura2.ModelValuationsAndHeights.upperThreshold
+open Matrix MvPolynomial PureShimura2.W.Closure4 PureShimura2.ModelValuationsAndHeights.K
 open W (IsBoundedAlgebraic HasBoundedRepresentative IntegralBoundedRelation IsNondegenerate2 HolomorphicGrowth)
 variable {A κ : Type} {Y : Set A} {k k' : ℕ} {a : A → κ → ℂ} {f : A → ℂ}
 
@@ -209,4 +209,4 @@ theorem upper_companion : UniformDimensionBoundStage := fun inputData li n => by
   exact ⟨_, ρ, Finset.prod_ne_zero_iff.2 (by rintro (o | o) -; exacts [n1 o, neg_one_zpow_mul_self3 o]), W.CramerKernelSpan.mono (sc _ 0 b 0).1 (by linarith),
     fun i => boundedIntegral_mono ((sc _ _ _ _).2 (.inl i) (h3 i)) h1, fun j => boundedIntegral_mono ((sc _ _ _ _).2 (.inr j) (h5 j)) h1⟩
 
-end PureShimura2.hLtMulDivSucc.upperThreshold
+end PureShimura2.ModelValuationsAndHeights.upperThreshold

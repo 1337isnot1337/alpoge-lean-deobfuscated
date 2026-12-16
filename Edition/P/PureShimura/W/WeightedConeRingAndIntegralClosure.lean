@@ -9,7 +9,7 @@ import P.PureShimura.G.GaloisConjugatesAndCountability
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.A
+namespace PureShimura2.ModelValuationsAndHeights.A
 open MvPolynomial Matrix W W.Closure4
 
 theorem hLoPos {R S : Type} [CommRing R] [CommRing S] [IsDomain R] [IsDomain S] (f : R →+* S) (hf : f.IsIntegral) (χ : R →+* ℂ)
@@ -343,4 +343,4 @@ theorem subalgebra_eq_top_of_generators [Fintype σ] [IsDomain (CoordinateRing5 
   simp only [map_sub, sub_eq_zero, map_mul, map_sum] at this
   exact ⟨fun p => toCoordinateRing4 Y 1 u (a p), fun p => ⟨a p, a1 p, rfl⟩, this⟩
 
-end PureShimura2.hLtMulDivSucc.A
+end PureShimura2.ModelValuationsAndHeights.A

@@ -28,7 +28,7 @@ theorem towerGrowthStatement_holds : G.TowerGrowthStatement :=
 theorem uniformThetaBounds_holds : UniformThetaBoundsAndRelations :=
   G.uniformThetaBounds_proof (ZilberPinkAssembly3.coeff_norm_holds ⟨⟩) (ZilberPinkAssembly3.prelim_auxiliary_hypothesis ⟨⟩) (ZilberPinkAssembly3.lambda_bounds_hold ⟨⟩) (ZilberPinkAssembly3.analytic_uniformization_step ⟨⟩)
     (ZilberPinkAssembly3.torsion_values_of_inputs ⟨⟩) (ZilberPinkAssembly3.uniformization_core_estimate ⟨⟩) (ZilberPinkAssembly3.uniformization_final_estimate ⟨⟩) (ZilberPinkAssembly3.frobenius_degree_input ⟨⟩) (GrowthBounds.J.mem_admissible_iff)
-    (hErrorNonneg2.tower_bound_from_frame GrowthBounds.J.dyadic_theta_frame GrowthBounds.combined_hypotheses.lieTrace_divisibility_bound) (GrowthBounds.combined_hypotheses.eqn (ZilberPinkAssembly3.uniform_height_key_assembly ⟨⟩) GrowthBounds.combined_hypotheses.cut) (GrowthBounds.J.htBound6)
+    (ThetaAndLieBounds.tower_bound_from_frame GrowthBounds.J.dyadic_theta_frame GrowthBounds.combined_hypotheses.lieTrace_divisibility_bound) (GrowthBounds.combined_hypotheses.eqn (ZilberPinkAssembly3.uniform_height_key_assembly ⟨⟩) GrowthBounds.combined_hypotheses.cut) (GrowthBounds.J.htBound6)
 
 theorem normalized_model_identities {n : ℕ} (hn : 5 ≤ n) : G.DistanceBounds (n + 1) :=
   have hUnitResult := optimal_assembled_bundle ⟨⟩
@@ -53,10 +53,10 @@ theorem heightLieStatement_holds : L.lieSizeHeightBound2 := L.heightLieStatement
 theorem shearedGrading (g M : ℕ) (l : logT 8 g M) : MixedShimura2.Special2.Lw g M := G.special_lw_of_tower towerGrowthStatement_holds GrowthBounds.J.mem_admissible_iff (l.mono (by norm_num) le_rfl)
   (L.special_statement_of_combined (mixed_arithmetic_ext ⟨⟩) (mixed_arithmetic_final_bound ⟨⟩) uniformThetaBounds_holds (l.approximable_level_step_sub_inv.mono (by norm_num) le_rfl))
 theorem coordinateLieEstimate_holds : MixedShimura2.BoundedLiftNormalizerStatement :=
-  MixedShimura2.hCoordBounds.coordinateLieEstimate_holds (coeff_norm_holds ⟨⟩) (prelim_auxiliary_hypothesis ⟨⟩) (polynomial_perturbation_bounds2 ⟨⟩) (prelim_scaling_input ⟨⟩) (prelim_reduction_hypothesis ⟨⟩) (lie_block_algebra_statement ⟨⟩) (jacobi_group_lift ⟨⟩)
+  MixedShimura2.ParabolicLieAlgebraBounds.coordinateLieEstimate_holds (coeff_norm_holds ⟨⟩) (prelim_auxiliary_hypothesis ⟨⟩) (polynomial_perturbation_bounds2 ⟨⟩) (prelim_scaling_input ⟨⟩) (prelim_reduction_hypothesis ⟨⟩) (lie_block_algebra_statement ⟨⟩) (jacobi_group_lift ⟨⟩)
     (mixed_coordinate_statement ⟨⟩) (complex_structure_equivariance ⟨⟩) (mumford_tate_algebra ⟨⟩) (conjugation_transport ⟨⟩) (unipotent_decomposition ⟨⟩)
 theorem lieEquationEstimate_holds : MixedShimura2.BoundedLieEquationsStatement :=
-  MixedShimura2.hCoordBounds.lieEquationEstimate_holds (coeff_norm_holds ⟨⟩) (prelim_auxiliary_hypothesis ⟨⟩) (polynomial_perturbation_bounds2 ⟨⟩) (prelim_scaling_input ⟨⟩) (prelim_reduction_hypothesis ⟨⟩) (lie_block_algebra_statement ⟨⟩) (jacobi_group_lift ⟨⟩)
+  MixedShimura2.ParabolicLieAlgebraBounds.lieEquationEstimate_holds (coeff_norm_holds ⟨⟩) (prelim_auxiliary_hypothesis ⟨⟩) (polynomial_perturbation_bounds2 ⟨⟩) (prelim_scaling_input ⟨⟩) (prelim_reduction_hypothesis ⟨⟩) (lie_block_algebra_statement ⟨⟩) (jacobi_group_lift ⟨⟩)
     (mixed_coordinate_statement ⟨⟩) (complex_structure_equivariance ⟨⟩) (mumford_tate_algebra ⟨⟩) (conjugation_transport ⟨⟩) (unipotent_decomposition ⟨⟩)
 
 structure CombinedHypotheses : Prop where

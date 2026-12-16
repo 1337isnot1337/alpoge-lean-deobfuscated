@@ -45,7 +45,7 @@ theorem sieveBound_of_positivePath (h : positivePathHypothesis L) : Parameterize
   · intro X hX
     have h0 : (fun (_ : Nat.Primes) (_ : Unit) => thresholdProfile (rampDefectProfile k lam) (1 / (2 * (B : ℝ))) 0) = 0 := by
       funext P u
-      exact hEstimates6.gain_iterate_zero _ _
+      exact ClippedGainIteration.gain_iterate_zero _ _
     rw [h0]
     exact (w.approx_zero_weights ω hS0.le n _).mono (by simp) (by simp)
   have hOneLeSPow : (1 : ℝ) ≤ S ^ (c₀ + 45) := one_le_pow₀ hS1
@@ -155,7 +155,7 @@ theorem sieveBound_of_positivePath (h : positivePathHypothesis L) : Parameterize
       _ ≤ Y * sizeCeiling := Nat.le_mul_of_pos_left _ (by omega)
   have hDoubleYPowLeYSizeReal : (2 * (Y : ℝ)) ^ (n + 6) ≤ ((Y * sizeCeiling : ℕ) : ℝ) := by exact_mod_cast hDoubleYPowLeYSize
   have hLogYSizeLeSevenZ : Real.log ((Y * sizeCeiling : ℕ) : ℝ) ≤ 7 * z :=
-    hEstimates6.log_auxiliary_size_le_seven_mul hS1 (by omega) (by exact_mod_cast hOneLeQ) (by omega) hnz hNLogYLeZ hqz hTwentyLogSLeZ
+    ClippedGainIteration.log_auxiliary_size_le_seven_mul hS1 (by omega) (by exact_mod_cast hOneLeQ) (by omega) hnz hNLogYLeZ hqz hTwentyLogSLeZ
   have hOneLeYSize : (1 : ℝ) ≤ ((Y * sizeCeiling : ℕ) : ℝ) := by
     have : 1 ≤ Y * sizeCeiling := Nat.one_le_iff_ne_zero.mpr (NeZero.ne _)
     exact_mod_cast this
@@ -192,9 +192,9 @@ theorem sieveBound_of_positivePath (h : positivePathHypothesis L) : Parameterize
   obtain ⟨V, hR, hVProperty⟩ := hc₀ w β ω S G hreg Y n sizeCeiling hThinInvSPow hDoubleYPowLeYSizeReal hCardLogYSizeLeHalfS hSPowBaseLeY
   have hLamDivKBound := hVProperty (lam / k) k B B (hSPowLeLargerPow.trans ht) (hSPowLeLargerPow.trans hSPowLeK) hKMulLamDivKPowLeY hTwoLe hBS (by omega)
   have hLamDivKPos : (0 : ℝ) < lam / k := lt_of_lt_of_le (by positivity) ht
-  have hWeightMeasurable : Measurable (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) := hEstimates6.measurable_clipped_gain _ _
+  have hWeightMeasurable : Measurable (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) := ClippedGainIteration.measurable_clipped_gain _ _
   have hWeightLeOne : ∀ μ, signedRampDifference (lam / k) ((k : ℝ) * (lam / k)) μ ≤ 1 := fun μ =>
-    hEstimates6.clipped_gain_le_one (by rw [hKMulLamDivKEqLam]; exact hLamPos) μ
+    ClippedGainIteration.clipped_gain_le_one (by rw [hKMulLamDivKEqLam]; exact hLamPos) μ
   have he1 : 1 / (2 * (B : ℝ)) ≤ 1 := by
     rw [div_le_one (by positivity)]
     have : (2 : ℝ) ≤ B := by exact_mod_cast hTwoLe
@@ -214,7 +214,7 @@ theorem sieveBound_of_positivePath (h : positivePathHypothesis L) : Parameterize
   have hIterateLeSSubOne : ∀ r < N, ∀ i μ,
       (thresholdProfile (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r i μ : ℝ) ≤ S - 1 := by
     intro r hr i μ
-    have h1 := hEstimates6.iterate_le_quarter_steps hWeightLeOne he0 r i μ
+    have h1 := ClippedGainIteration.iterate_le_quarter_steps hWeightLeOne he0 r i μ
     have h2 : (r : ℝ) ≤ N := by exact_mod_cast hr.le
     linarith
   have hlip : ∀ r < N, ∀ i μ μ', 0 < μ → 0 < μ' →
@@ -222,7 +222,7 @@ theorem sieveBound_of_positivePath (h : positivePathHypothesis L) : Parameterize
         thresholdProfile (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r i μ'| ≤
         S * |Real.log μ - Real.log μ'| := by
     intro r hr i μ μ' hμ hμ'
-    have h1 := hEstimates6.iterate_log_lipschitz (lam := (k : ℝ) * (lam / k)) hLamDivKPos (by rw [hKMulLamDivKEqLam]; exact hLamDivKLeLam) he0 r i hμ hμ'
+    have h1 := ClippedGainIteration.iterate_log_lipschitz (lam := (k : ℝ) * (lam / k)) hLamDivKPos (by rw [hKMulLamDivKEqLam]; exact hLamDivKLeLam) he0 r i hμ hμ'
     have h2 : (r : ℝ) ≤ N := by exact_mod_cast hr.le
     have h3 : (r : ℝ) / 2 ≤ S := by linarith
     exact h1.trans (mul_le_mul_of_nonneg_right h3 (abs_nonneg _))
@@ -234,7 +234,7 @@ theorem sieveBound_of_positivePath (h : positivePathHypothesis L) : Parameterize
     · exact fun α => hR.1 α
     · simp; linarith
     · intro α
-      fin_cases α <;> exact hEstimates6.iterate_admissible_of_measurable hWeightMeasurable hWeightLeOne hB1 r (by omega)
+      fin_cases α <;> exact ClippedGainIteration.iterate_admissible_of_measurable hWeightMeasurable hWeightLeOne hB1 r (by omega)
     · intro α m μ
       fin_cases α <;> (simp only [Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one]; linarith [hIterateLeSSubOne r hr m μ])
     · obtain ⟨E, hE, -⟩ := hR.2.2.2 P hP
@@ -315,8 +315,8 @@ theorem sieveBound_of_positivePath (h : positivePathHypothesis L) : Parameterize
       have : 4 * (r : ℝ) / S ≤ 3 / 2 := by rw [div_le_iff₀ hS0]; linarith
       linarith
     have hst := w.positive_path_step_bound hreg hLamDivKBound le_rfl hSPowFourLeLamDivK (by rw [hKMulLamDivKEqLam]; exact hLamDivKLeLam) hKMulLamDivKLeG hσ1 hSqrtCardLogLeS hLogYSqLeS hWeightMeasurable hWeightLeOne he0
-      he1 (by omega) (hEstimates6.iterate_admissible_of_measurable hWeightMeasurable hWeightLeOne hB1 r le_rfl) (hIterateLeSSubOne r hr)
-      (fun i μ => hEstimates6.iterate_le_succ_add_positive_gain _ he0 r i μ) (hlip r hr) (hIterateFamily r hr) hB0 hBPrimeLeG hePrimeLeThreeHalves hH
+      he1 (by omega) (ClippedGainIteration.iterate_admissible_of_measurable hWeightMeasurable hWeightLeOne hB1 r le_rfl) (hIterateLeSSubOne r hr)
+      (fun i μ => ClippedGainIteration.iterate_le_succ_add_positive_gain _ he0 r i μ) (hlip r hr) (hIterateFamily r hr) hB0 hBPrimeLeG hePrimeLeThreeHalves hH
     refine hst.mono (le_of_eq ?_) le_rfl
     rw [hhcDef, hKMulLamDivKEqLam]
     push_cast
@@ -324,12 +324,12 @@ theorem sieveBound_of_positivePath (h : positivePathHypothesis L) : Parameterize
   have hIterationResult := w.iterate_exit_bound hreg hWeightMeasurable hWeightLeOne he0 he1 (by omega) hz hFourNAddTwoLeS hhcNonneg hNMulSumLeG hswap hRegularityConsequence hIterationStep
   have hFamilyCondition : HasUniformProfileBounds ω S n (fun (_ : Nat.Primes) (_ : Unit) =>
       thresholdProfile (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) N) := by
-    refine ⟨fun P _ => ⟨fun _ => hEstimates6.iterate_admissible_of_measurable hWeightMeasurable hWeightLeOne hB1 N (by omega), fun _ m μ => ?_⟩, by simp; linarith, hNLogPLeS⟩
-    have h1 := hEstimates6.iterate_le_quarter_steps hWeightLeOne he0 N m μ
+    refine ⟨fun P _ => ⟨fun _ => ClippedGainIteration.iterate_admissible_of_measurable hWeightMeasurable hWeightLeOne hB1 N (by omega), fun _ m μ => ?_⟩, by simp; linarith, hNLogPLeS⟩
+    have h1 := ClippedGainIteration.iterate_le_quarter_steps hWeightLeOne he0 N m μ
     linarith
   have hLimitConsequence := ZeroEstimates.Field.Quantitative2.Setup2.Has2.shrink_sizes hreg hFamilyCondition (by simp; linarith) hSizeParams hMemAll (fun _ => hQMulSPowLeYSize)
     (by linarith) (by rw [div_le_one hS0]; linarith) hIterationResult
-  rw [hEstimates6.scaled_gain_iterate_eq hkPos hLamPos he0 N]
+  rw [ClippedGainIteration.scaled_gain_iterate_eq hkPos hLamPos he0 N]
   intro X hX
   refine (hLimitConsequence X hX).mono ?_ ?_
   · have hLc : (10 : ℝ) ^ 7 ≤ boxOutputIndex ^ (c₀ + 40) := by

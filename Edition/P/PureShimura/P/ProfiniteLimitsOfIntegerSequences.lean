@@ -136,10 +136,10 @@ theorem evaluation_eq_and_mem_of_height_bounds {M : Type} [AddCommGroup M] [Modu
   (Nat.cast_ne_zero.2 h.ne').isUnit.smul_left_cancel
 theorem exists_common_denominator_vec (x : Vec2 n ℚ) (x' : Vec2 m ℚ) : ∃ (d : ℕ) (A : Vec2 n ℤ) (A' : Vec2 m ℤ), 0 < d ∧ matrixCentralizer A = (d : ℚ) • x ∧
     matrixCentralizer A' = (d : ℚ) • x' := by
-  obtain ⟨d, p, r, h⟩ := Siegel2.hMulBound6.exists_denom_bound (Sum.elim x x')
+  obtain ⟨d, p, r, h⟩ := Siegel2.CongruenceAndGaloisLifting.exists_denom_bound (Sum.elim x x')
   exact ⟨d, r ∘ .inl, r ∘ .inr, p, funext fun i => (h (.inl i)).symm, funext fun i => (h (.inr i)).symm⟩
 theorem exists_common_denominator_matrix (α β : weights5 m n ℚ) : ∃ (d : ℕ) (A B : weights5 m n ℤ), 0 < d ∧ queryKey A = (d : ℚ) • α ∧ queryKey B = (d : ℚ) • β := by
-  obtain ⟨d, p, r, h⟩ := Siegel2.hMulBound6.exists_denom_bound (Sum.elim (fun p : Fin m × Fin n => α p.1 p.2) fun p : Fin m × Fin n => β p.1 p.2)
+  obtain ⟨d, p, r, h⟩ := Siegel2.CongruenceAndGaloisLifting.exists_denom_bound (Sum.elim (fun p : Fin m × Fin n => α p.1 p.2) fun p : Fin m × Fin n => β p.1 p.2)
   exact ⟨d, of fun i j => r (.inl (i, j)), of fun i j => r (.inr (i, j)), p, Matrix.ext fun i j => (h (.inl (i, j))).symm,
     Matrix.ext fun i j => (h (.inr (i, j))).symm⟩
 

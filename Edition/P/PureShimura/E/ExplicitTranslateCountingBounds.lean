@@ -17,7 +17,7 @@ open Transfer4 (Lower2)
 open W (reindexRat CoordinateRankEmbedding)
 open scaleFactor5.SpecialPointStructure (basisChange_iff_entrywise)
 variable {D : Datum2}
-theorem explicit_rank_embedding {levelBound6 : ℕ} (hLevelInput4 : PureShimuraBounds2.ScaleAtLeast65536 levelBound6) {S : Scheme2} (sz : PureShimuraBounds2.Setup6.SizeAtMost2 D levelBound6) (exceptionRateNNReal : PureShimuraBounds2.EffectiveStabilizerBounds.boundedCoordinateWitness S D D.n levelBound6) (c : hPowDiv2.hasBoundedRepresentationData D) :
+theorem explicit_rank_embedding {levelBound6 : ℕ} (hLevelInput4 : PureShimuraBounds2.ScaleAtLeast65536 levelBound6) {S : Scheme2} (sz : PureShimuraBounds2.Setup6.SizeAtMost2 D levelBound6) (exceptionRateNNReal : PureShimuraBounds2.EffectiveStabilizerBounds.boundedCoordinateWitness S D D.n levelBound6) (c : SubdataAndModularForms.hasBoundedRepresentationData D) :
     ∃ w r z, ∃ Δ ≤ PureShimuraBounds2.A 9 levelBound6, CoordinateRankEmbedding D 3 w (r := r) z Δ := by
   have := PureShimuraBounds2.Setup6.killing_det_le_ack hLevelInput4 sz
   obtain ⟨_, _, _, _, h⟩ := exceptionRateNNReal
@@ -79,7 +79,7 @@ end PureShimura2.GeometricPointStabilizers.SpecialPointTorsion
 namespace PureShimura2.GeometricPointStabilizers.SpecialPointTorsion
 open Matrix PureShimura2.L PureShimura2.LinearGroup PureShimura2.LinearGroup.HeightBoundedSubspaces PureShimura2.LinearGroup.EffectiveHeightBounds4 PureShimura2.LinearGroup.CoordinateAgreement
 open Siegel2 (intMatrixToReal2)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 count2)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 count2)
 open Polynomial (C eval_add eval_mul eval_pow eval_C eval_X eval_ofNat eval_one)
 variable {D : Datum2}
 theorem explicit_translate_set_bound {levelBound6 : ℕ} (hLevelInput4 : PureShimuraBounds2.ScaleAtLeast65536 levelBound6) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (exists_iterated_contraction : BoundedSymplecticDiagonalization) (_ : D.n ≤ levelBound6)

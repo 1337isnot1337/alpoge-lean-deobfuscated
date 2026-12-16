@@ -9,7 +9,7 @@ import P.PureShimura.A.AutomorphicFormsAndChartDerivations
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.ThetaEval.ProjectiveImageBounds
-open PureShimura2 MvPolynomial Function Finset Filter Topology PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hLtMulDivSucc.K
+open PureShimura2 MvPolynomial Function Finset Filter Topology PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModelValuationsAndHeights.K
 open FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (isAut_of_mem_congruence)
 variable {κ μ : Type} [Fintype κ] [Fintype μ] {N j : ℕ}
 theorem norm_root_le_of_prod_bound {l : Fin N → ℂ} {C : ℝ} (h : ∀ z : ℂ, ‖z‖ ≤ 2 * N → ‖∏ q, (z - l q)‖ ≤ C) (q : Fin N) : ‖l q‖ ≤ C + 2 * N := by
@@ -63,18 +63,18 @@ theorem hFinMod {D : Datum2} {θ : Vec2 D.n ℝ → κ → ℂ} (h : ∀ i, (θ 
     (pow_le_pow_right₀ (le_add_of_nonneg_right (norm_nonneg y)) (single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ i)))
     (by positivity) (by positivity)
 
-theorem equivariant_fiber_lift_exists2 (shiftDerivation : existsWeightZeroQuotient) (loc : LocalLogApproximationAndSeparation) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hEntrywise2 : EntrywiseAnalyticAt.automorphicFormsClosure) (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (mon : CanonicalHeightBoundForInducedHom) : EquivariantFiberLiftExists :=
+theorem equivariant_fiber_lift_exists2 (shiftDerivation : existsWeightZeroQuotient) (loc : LocalLogApproximationAndSeparation) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hEntrywise2 : EntrywiseAnalyticAt.automorphicFormsClosure) (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge) (mon : CanonicalHeightBoundForInducedHom) : EquivariantFiberLiftExists :=
     fun D M k κ μ _ _ θ j N Φ hPhi h => by
   obtain ⟨β, hβ⟩ := (monoElt D).1
-  obtain ⟨cd, c⟩ := hLtMulDivSucc.K.ex monoElt hβ
+  obtain ⟨cd, c⟩ := ModelValuationsAndHeights.K.ex monoElt hβ
   have p1 : ∀ {x} {u : Fin N → μ → ℂ}, HasWeightedFiberFactorization Φ j x u → pairConsistencyIndicator Φ x u := fun h => by simpa using h 1 one_ne_zero
   have key : ∀ y ∈ D.X, ∀ u : Fin N → μ → ℂ, pairConsistencyIndicator Φ (θ y) u → Injective u ∧ HasWeightedFiberFactorization Φ j (θ y) u := fun y m u a => by
     obtain ⟨u₀, i, p⟩ := (h y m).2
     obtain ⟨e, rfl⟩ := (((shiftDerivation _ _ _ _ _ _ (p1 p)).2.1 i).2 _).1 a
     exact ⟨i.comp e.injective, fun s s0 t₀ t => (p s s0 t₀ t).trans (Equiv.prod_comp e fun q => t₀ - t ⬝ᵥ (s ^ j • u₀) q).symm⟩
-  obtain ⟨g, g1, g2⟩ := mon _ (Fin N × μ) (Equiv.Perm (Fin N)) _ (fun v => {z | pairConsistencyIndicator Φ (θ (hLtMulDivSucc.point2 D β v)) (curry z)}) c.op c.intCast_mulVec_eq fun w m => by
+  obtain ⟨g, g1, g2⟩ := mon _ (Fin N × μ) (Equiv.Perm (Fin N)) _ (fun v => {z | pairConsistencyIndicator Φ (θ (ModelValuationsAndHeights.point2 D β v)) (curry z)}) c.op c.intCast_mulVec_eq fun w m => by
     obtain ⟨u₀, i, p⟩ := (h _ (c.mem w m).1).2
-    obtain ⟨u, a, rfl, b⟩ := loc _ κ μ N Φ (fun v => θ (hLtMulDivSucc.point2 D β v)) w u₀ (analyticAt_pi_iff.2 fun i => c.hAnalytic2 (hPhi i).1.1 w m) (p1 p) i
+    obtain ⟨u, a, rfl, b⟩ := loc _ κ μ N Φ (fun v => θ (ModelValuationsAndHeights.point2 D β v)) w u₀ (analyticAt_pi_iff.2 fun i => c.hAnalytic2 (hPhi i).1.1 w m) (p1 p) i
       ((c.op.eventually_mem m).mono fun v m => (h _ (c.mem v m).1).2.imp fun _ a => p1 a.2)
     refine ⟨fun e v z => u v (e z.1) z.2, fun e => analyticAt_pi_iff.2 fun z => analyticAt_pi_iff.1 (analyticAt_pi_iff.1 a _) _,
       fun e e' q => Equiv.ext fun t => i (funext fun s => congrFun q (t, s)), ?_⟩

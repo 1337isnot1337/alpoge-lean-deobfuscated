@@ -13,7 +13,7 @@ import P.Siegel.F.FrameReductionAndEventualConstancy
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace Siegel2.Count2.hFLe3
+namespace Siegel2.Count2.LatticeCoordinateRescaling
 
 noncomputable section
 
@@ -611,4 +611,4 @@ theorem exists_reduced_definable_family (M : ImportedModel) (T : ℕ → ℝ) (S
 
 end
 
-end Siegel2.Count2.hFLe3
+end Siegel2.Count2.LatticeCoordinateRescaling

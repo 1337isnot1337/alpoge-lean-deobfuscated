@@ -11,7 +11,7 @@ import P.PureShimura.W.WronskianJacobianDeterminants
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+namespace PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity
 open Matrix Filter Topology PureShimura2.EntrywiseAnalyticAt.P
 open PureShimura2.EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance certificateBoxes blockMinGram)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
@@ -55,4 +55,4 @@ theorem automorphy_factor_poly_lower_bound : ∃ (C : ℝ) (c : ℕ), 0 ≤ C �
   rw [mul_pow]
   exact mul_le_mul_of_nonneg_right (le_self_pow₀ T1 two_ne_zero) (sq_nonneg _)
 
-end PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+end PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity

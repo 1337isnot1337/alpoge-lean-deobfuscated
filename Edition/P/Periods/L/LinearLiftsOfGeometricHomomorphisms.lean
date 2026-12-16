@@ -19,7 +19,7 @@ variable {K : ComplexSubfield} {A B : AbelianVariety3 K} {e : AlgNumbers →+* �
   {u : (Fin (dim A) → ℂ) →+ KernelTestBounds A e} {u' : (Fin (dim B) → ℂ) →+ KernelTestBounds B e}
 
 theorem exists_linear_lift_of_geometric_hom {φ : GeometricPoint2 A →+ GeometricPoint2 B} (h : IsAlgebraicPointMap φ) (x : IsNormalizedExponential (U := U) t u)
-    (x' : IsNormalizedExponential (U := U') t' u') : ∃ T : Matrix _ _ ℂ, ∀ z, hSizeBound8.ext h e rfl rfl (u z) = u' (T *ᵥ z) :=
+    (x' : IsNormalizedExponential (U := U') t' u') : ∃ T : Matrix _ _ ℂ, ∀ z, GeometricBaseChange.ext h e rfl rfl (u z) = u' (T *ᵥ z) :=
   let ⟨_, k⟩ := diagonalEqualizer.FixingAutomorphisms.exists_algebraic_matrix_of_point_map h ⟨U, t, fun σ => exponential_transfer_across_embeddings _ _ _ _ _ σ _ x⟩
     ⟨U', t', fun σ => exponential_transfer_across_embeddings _ _ _ _ _ σ _ x'⟩
   ⟨_, k e _ _ rfl rfl u u' x x'⟩
@@ -27,10 +27,10 @@ theorem exists_linear_lift_of_geometric_hom {φ : GeometricPoint2 A →+ Geometr
 theorem exists_exponential_transition_matrix {V} {s : Fin (dim A) → _} {v : _ →+ KernelTestBounds A e} (x : IsNormalizedExponential (U := U) t u)
     (y : IsNormalizedExponential (U := V) s v) : ∃ T : Matrix _ _ ℂ, ∀ z, u z = v (T *ᵥ z) := by
   refine (exists_linear_lift_of_geometric_hom (isAlgebraicPointMap_id A) x y).imp fun T h z => Eq.trans (CoordinateFamily.ext ?_) (h z)
-  have : hSizeBound8.pointMapMorphism (isAlgebraicPointMap_id A) = Limits.pullback.fst _ _ := hSizeBound8.ext_of_points
-    ((hSizeBound8.morphism_comp_structure _).trans Limits.pullback.condition.symm) fun P => (hSizeBound8.basePoint_comp_morphism _ P).trans (hSizeBound8.point_lift_fst _ _ _).symm
-  change _ = hSizeBound8.pointToPullback e rfl (u z) ≫ hSizeBound8.pointMapMorphism (isAlgebraicPointMap_id A)
-  rw [this, hSizeBound8.point_lift_fst]
+  have : GeometricBaseChange.pointMapMorphism (isAlgebraicPointMap_id A) = Limits.pullback.fst _ _ := GeometricBaseChange.ext_of_points
+    ((GeometricBaseChange.morphism_comp_structure _).trans Limits.pullback.condition.symm) fun P => (GeometricBaseChange.basePoint_comp_morphism _ P).trans (GeometricBaseChange.point_lift_fst _ _ _).symm
+  change _ = GeometricBaseChange.pointToPullback e rfl (u z) ≫ GeometricBaseChange.pointMapMorphism (isAlgebraicPointMap_id A)
+  rw [this, GeometricBaseChange.point_lift_fst]
 
 theorem exists_geometric_hom_of_kernel_map [NumberField K] (x : IsNormalizedExponential (U := U) t u) (x' : IsNormalizedExponential (U := U') t' u')
     {T : Matrix (Fin (dim B)) (Fin (dim A)) ℂ} (k : ∀ z, u z = 0 → u' (T *ᵥ z) = 0) : ∃ φ : GeometricPoint2 A →+ GeometricPoint2 B,

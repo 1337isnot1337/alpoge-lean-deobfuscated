@@ -11,7 +11,7 @@ import P.Varieties.I.IntegralOrbitIngredientList
 
 set_option autoImplicit false
 noncomputable section
-open MvPolynomial Set ProjectiveVarieties2.SmoothCase2 ProjectiveVarieties2.hDerivData
+open MvPolynomial Set ProjectiveVarieties2.SmoothCase2 ProjectiveVarieties2.AlgebraicIndependenceAndDerivations
 open scoped Matrix
 
 namespace ProjectiveVarieties2.D.LinearSubst

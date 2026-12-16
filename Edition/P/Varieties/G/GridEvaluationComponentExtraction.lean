@@ -8,7 +8,7 @@ set_option autoImplicit false
 
 open MvPolynomial
 
-namespace ProjectiveVarieties2.E.hFinalCond
+namespace ProjectiveVarieties2.E.GridCoefficientExtraction
 variable {k σ : Type} [Field k] [Fintype σ] {d : ℕ} (hd : (d.factorial : k) ≠ 0)
 include hd
 
@@ -68,4 +68,4 @@ theorem mem_hom_iff_intertwines {s N : ℕ} {F : MultiForm s N k} (h : IsMultiho
   rw [← coeff_monomial, monomial_eq, Finsupp.prod_fintype _ _ fun _ => pow_zero _]
   simp [Fintype.prod_prod_type, Fin.prod_univ_succ, mul_assoc]
 
-end ProjectiveVarieties2.E.hFinalCond
+end ProjectiveVarieties2.E.GridCoefficientExtraction

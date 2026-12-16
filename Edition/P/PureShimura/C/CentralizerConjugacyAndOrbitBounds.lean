@@ -8,7 +8,7 @@ import P.PureShimura.A.AdelicCongruenceReduction
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.AdelicCongruence
+namespace PureShimura2.PadicLevelBounds.AdelicCongruence
 open Matrix L
 open Transfer4 (Lower2)
 open W (reindexRat)
@@ -101,4 +101,4 @@ theorem cell_orbit_bound_of_fixed_point (boundExists : fixedPointOrbitBound) (au
   refine (QuotientGroup.eq.2 ?_).symm
   convert s2 l using 1
   rw [map_mul, map_inv]; group
-end PureShimura2.hEAux7.AdelicCongruence
+end PureShimura2.PadicLevelBounds.AdelicCongruence

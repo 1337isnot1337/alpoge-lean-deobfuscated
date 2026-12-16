@@ -11,7 +11,7 @@ import P.PureShimura.C.ComplexStructureProjectorAlgebra
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.K
+namespace PureShimura2.ModelValuationsAndHeights.K
 open Matrix MvPolynomial W Filter Topology
 
 section
@@ -208,4 +208,4 @@ theorem complementDigitSum.scaleChain {r w Δ : ℕ} {z : Vec2 D.n ℝ → Fin r
   rw [mul_assoc _ (k ^ _), ← mul_pow]
   exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by rw [mul_add]; omega) _)
 
-end PureShimura2.hLtMulDivSucc.K
+end PureShimura2.ModelValuationsAndHeights.K

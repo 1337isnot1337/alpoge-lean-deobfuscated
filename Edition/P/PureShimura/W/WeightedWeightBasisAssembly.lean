@@ -14,7 +14,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.R
+namespace PureShimura2.SubdataAndModularForms.R
 open Matrix Complex PureShimura2.L
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR intToRat intMatrixToReal2 IsInfinitesimallySymplectic conjugateTauMatrix complex_structure_properties gram_bounds)
 open Siegel2.GaloisActionOnDomainPoints (local_rules)
@@ -31,7 +31,7 @@ variable (h : ApproximableFamily D l r τ B q) (hB : IsAdaptedFrame2 D.L D.y₀ 
 include hB
 include P hy
 end
-theorem weighted_weight_basis_assembly (k : ModelDimensionFormula) (gatherAt : PureShimuraBounds2.WeightedTensor.AdaptedPolynomialBasis) (nu : NumericalDomainBounds) (hRate3 : ReductionTheoryBounds) (periodInput2 : IntegralKernelBasisBounds) (sp : complexStructureEntryHeightBound) (exceptionRateNNReal : SmallPointNearFixedLocus) (hkLe3 : SmallFixedPointApprox) : hDivMulLe.jacobianPowerRepresentationExplicit := fun n g =>
+theorem weighted_weight_basis_assembly (k : ModelDimensionFormula) (gatherAt : PureShimuraBounds2.WeightedTensor.AdaptedPolynomialBasis) (nu : NumericalDomainBounds) (hRate3 : ReductionTheoryBounds) (periodInput2 : IntegralKernelBasisBounds) (sp : complexStructureEntryHeightBound) (exceptionRateNNReal : SmallPointNearFixedLocus) (hkLe3 : SmallFixedPointApprox) : ModularFunctionBounds.jacobianPowerRepresentationExplicit := fun n g =>
   ⟨1, one_pos, fun D l r τ B q p b 𝒥 C n1 s1 h a _ C0 e => by
     rw [one_mul, one_mul, pow_one]
     refine ⟨⟨a, holomorphic h k⟩, ⟨C, C0, e⟩, fun γ m δ c1 c2 hCond x hx => ?_⟩
@@ -43,4 +43,4 @@ theorem weighted_weight_basis_assembly (k : ModelDimensionFormula) (gatherAt : P
     obtain ⟨_, _, _, -, t⟩ := (main_theorem10 gatherAt nu hRate3 periodInput2 sp n g q).choose_spec2 D l r τ _ n1 s1 hAbsKillingDetLe h
     obtain ⟨_, _, -, t1, t2⟩ := (t Z _ le_rfl).2 y hy s
     exact automorphy_factor_transform h hB P hy t1.1 t2.1 ⟨(γ, δ), m, c1, c2, hCond⟩ hx⟩
-end PureShimura2.hPowDiv2.R
+end PureShimura2.SubdataAndModularForms.R

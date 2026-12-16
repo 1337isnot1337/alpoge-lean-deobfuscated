@@ -10,7 +10,7 @@ import P.Periods.Q.QuadraticGrowthLimit
 
 namespace PeriodLatticeRealization.ConcreteEstimates
 
-open Transcendence.K Transcendence.K.hBetaLe5 Height Module Torsion5
+open Transcendence.K Transcendence.K.PiIExponential Height Module Torsion5
 
 open private theta_level_product_expansion from P.Periods.T.ThetaAdditionFormulas
 

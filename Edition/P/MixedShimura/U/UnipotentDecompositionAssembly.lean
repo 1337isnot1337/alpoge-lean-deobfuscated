@@ -9,7 +9,7 @@ import P.MixedShimura.M.MixedLieAlgebraBlockDecomposition
 set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.FieldDegreeStatement
-open Matrix Complex Siegel2 MixedShimura2.hCoordBounds Module
+open Matrix Complex Siegel2 MixedShimura2.ParabolicLieAlgebraBounds Module
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 variable {𝔩 : Lie (g + r)} {𝔥 : Lie g} {B : Submodule ℚ (IsPowerProductForm g r ℚ)} {L : Sub r} {T T' : CoordinateFamily (g + r)}

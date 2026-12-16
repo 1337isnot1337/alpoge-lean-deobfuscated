@@ -9,12 +9,12 @@ import P.PureShimura.R.RingHomMapsOfWeightSpaces
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.AbelianFrameLift
+namespace PureShimura2.PadicLevelBounds.AbelianFrameLift
 open Matrix Finset NumberField IntermediateField Polynomial LevelBoundAlgebraic LiftedCellExistence HeightsFromUniform CayleyChart
 open Module (finrank)
 open E (ComplexSubfield)
 open GeometricPointStabilizers (AllIntegral)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 
 def withTensor : ComplexSubfield := (RingHom.eqLocusField (starRingEnd ℂ) (RingHom.id ℂ)).toIntermediateField fun x => map_ratCast (starRingEnd ℂ) x
 theorem finrank_adjoin_le_pow_card4 (d : ℕ) (S : Finset ℂ) (h : ∀ a ∈ S, IsIntegral ℚ a ∧ (minpoly ℚ a).natDegree ≤ d) :
@@ -251,4 +251,4 @@ theorem boundedAbelianFrameLift_of_parts (hLiftStep3 : BoundedDenominatorStateme
     convert (isIntegral_natCast z).mul ((isIntegral_natCast 3).add ((isIntegral_natCast 4).mul isIntegral_I)) using 1
     push_cast; ring
 
-end PureShimura2.hEAux7.AbelianFrameLift
+end PureShimura2.PadicLevelBounds.AbelianFrameLift

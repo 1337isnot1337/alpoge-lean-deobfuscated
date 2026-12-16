@@ -26,7 +26,7 @@ variable {D : Datum2} {C : D.ThetaFamilyData} {ζ : ℂ} {m m₀ : ℕ}
 theorem log_height_poly_eval_le {κ : Type} [Fintype κ] {f : MvPolynomial κ ℤ} {Y : ℕ} (p : HasPermutationExpansion f Y (2 ^ Y)) (k : ComplexSubfield) [NumberField k] (u : κ → k) (H : ℝ)
     (d : (finrank ℚ k : ℝ) ≤ H) (h : ∀ c, logHeight₁ (u c) ≤ H) :
     logHeight₁ (aeval u f) ≤ ((Y + 1) ^ Fintype.card κ * (2 * 2 ^ Y + Fintype.card κ * Y + 1) : ℕ) * H := by
-  obtain ⟨p1, p2⟩ := Siegel2.FrobeniusProjectiveFiltration.hTwoLeShift.weight_polynomial_matrix_bound κ f Y _ p
+  obtain ⟨p1, p2⟩ := Siegel2.FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.weight_polynomial_matrix_bound κ f Y _ p
   have H0 := (finrank_pos_real2.trans_le d).le
   have scaleChain : ∀ {ι : Type} (x : ι → k) (g : ℝ) (s : Finset ι), (∀ i ∈ s, logHeight₁ (x i) ≤ g) →
       logHeight₁ (∑ i ∈ s, x i) ≤ s.card * (g + H) ∧ logHeight₁ (∏ i ∈ s, x i) ≤ s.card * g := fun x g s => by

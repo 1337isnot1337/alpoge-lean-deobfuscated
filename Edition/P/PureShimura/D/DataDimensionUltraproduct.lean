@@ -7,6 +7,6 @@ import P.PureShimura.R.ReductionDataForFrobeniusAdmissibleGauges
 import P.PureShimura.L.LiftToLevelThreeMultiple
 
 set_option autoImplicit false
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 def DimensionUltraproductData : Prop := LatticeModel.forAllLargePrimeData fun e _ => normProduct.DimensionUltraproduct e.𝒜
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

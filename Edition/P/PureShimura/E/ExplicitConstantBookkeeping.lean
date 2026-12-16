@@ -47,7 +47,7 @@ theorem exists_trace_descent_constant {bitBound : ℕ} (exists_model_with_given_
   rw [← pow_mul]
   exact pow_le_pow_right₀ hOneLeX le_add_self⟩
 end PureShimura2.E
-namespace PureShimura2.hEAux7.HasBoundedProjectiveCoords
+namespace PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords
 open NumberField Finset
 open Module (finrank)
 open E (ComplexSubfield)
@@ -81,7 +81,7 @@ theorem exists_bounded_constant (d : ℕ) : ∃ c ≤ (d.factorial + d * d) * 2,
   rw [pow_mul, pow_add, pow_mul]
   exact Nat.pow_le_pow_left (Nat.mul_le_mul ((Nat.factorial_le hd).trans (Nat.lt_pow_self (by omega)).le)
     (Nat.pow_le_pow_right (by positivity) hd)) 2⟩
-end PureShimura2.hEAux7.HasBoundedProjectiveCoords
+end PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords
 namespace PureShimura2.E.galoisDescent2
 open Polynomial
 open W (IsBoundedAlgebraic)
@@ -366,7 +366,7 @@ theorem exists_conductor_constant {bitBound : ℕ} (exists_model_with_given_peri
 end PureShimura2.EffectiveLieBound
 namespace PureShimura2.EffectiveLieBound
 open Matrix LieModule LieAlgebra PureShimura2.L
-open hEAux7 (Condition RootDecomposition)
+open PadicLevelBounds (Condition RootDecomposition)
 open GeometricPointStabilizers (centralizerSet lieNormalizer)
 open LieAlgebra.IsKilling
 theorem exists_wellformed_constant_pow (n : ℕ) : ∃ c ≤ n ^ n, PureShimuraBounds2.Setup6.dimensionConst2 n c := by

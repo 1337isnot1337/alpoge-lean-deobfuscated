@@ -11,7 +11,7 @@ import P.PureShimura.L.LocalDifferentialModelConstruction
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.GeometricPointStabilizers.hFamilyBound2
+namespace PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers
 open Matrix Complex Filter Topology Metric PureShimura2.E.TorsionApproximation PureShimura2.Z.logT PureShimura2.scaleFactor5.K
 open PureShimura2.L (hgZero2 cast_integral_matrix_mul cast_integral_matrix_inv_products cast_integral_matrix_one cayley_param_bijection lie_domain_chart_structure canonical_heights_holds3 lie_domain_transport_by_isomorphism2)
 open PureShimura2.E (UniformResiduesBelowDepth FormAlgebra toPadicSquareMatrix)
@@ -330,4 +330,4 @@ theorem boundedStepPoints (ch : FunctionalTranscendence.PeriodCoordinateTopology
   · exact boundedStepSet_of_doubleCoset_reps (ge.2.2 U (((minLie D U b).2 t).1 _ m₀) bot top) fun α m => (key α m.1 m.2).imp fun _ =>
       Exists.imp fun _ a => ⟨a.1, a.2.2⟩
 
-end PureShimura2.GeometricPointStabilizers.hFamilyBound2
+end PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers

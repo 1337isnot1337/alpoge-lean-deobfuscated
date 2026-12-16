@@ -9,8 +9,8 @@ import P.PureShimura.L.LieIntertwinerTransport
 import P.PureShimura.S.SpanProjectionOfDomain
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.GaloisTransferData
-open Matrix PureShimura2.L PureShimura2.scaleFactor5.SpanProjection PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A
+namespace PureShimura2.ModularFunctionBounds.GaloisTransferData
+open Matrix PureShimura2.L PureShimura2.scaleFactor5.SpanProjection PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily)
 
 section
@@ -192,4 +192,4 @@ theorem hEqOn : DomainModelTransitionAndLift := fun _ => ⟨6, fun D X _ _ k B �
     fun t => spreadGain_mono (spreadGain_transport a i t) ((Nat.le_mul_of_pos_right _ hBPos).trans l), fun t => mono27 (subFamily_transport a h i t) l,
     fun e j => ⟨fun t => by simpa using spreadGain_transport a j t, fun t => by simpa [e] using subFamily_transport a h j t⟩⟩
   exact (Nat.mul_le_mul (by omega) (by omega)).trans ((pow_two (X + B + 2)).ge.trans (Nat.pow_le_pow_right (by omega) (by omega)))⟩
-end PureShimura2.hDivMulLe.GaloisTransferData
+end PureShimura2.ModularFunctionBounds.GaloisTransferData

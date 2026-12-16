@@ -174,7 +174,7 @@ theorem theta_scaled_by_common_factor (M₀ : M ≠ 0) (hM : Even M) {σ : Γ} (
   have h := hn 0 (by simp [HasLabelSymmetry])
   have e₀ : scaledTranslatedTheta X.Ω M (hpq2 b) (withTensor 0) = thetaNullValue M X.Ω b := by
     rw [← NormalTorsionKernel.scaled_theta_eq_coord_index (X := X)]
-    simp [scaledThetaCoordinate, withTensor, theta_const_eq_translate X.siegelProof, translateWitt, thetaNullValue, ← Pi.zero_def, Prod.mk_zero_zero, sym_zero_right, hBetaLe5.ex_zero]
+    simp [scaledThetaCoordinate, withTensor, theta_const_eq_translate X.siegelProof, translateWitt, thetaNullValue, ← Pi.zero_def, Prod.mk_zero_zero, sym_zero_right, PiIExponential.ex_zero]
   rw [← e₀]
   simpa using h
 

@@ -95,7 +95,7 @@ theorem frobeniusScore_step_comparison {w : Setup2 L} {sc : InfiniteDepthScaling
   have hOneLeBeta : 1 ≤ g.β := (one_le_pow₀ hOneLeCard).trans hβ
   have hOneLeBetaTSq : 1 ≤ g.β * sc.T ^ 2 := one_le_mul_of_one_le_of_one_le hOneLeBeta (one_le_pow₀ hOneLeT)
   have ha0 : 0 < g.β * sc.T ^ 2 := by linarith
-  obtain ⟨n, hnProp, hnb, hnd⟩ := hEmbed10.exists_bounded_near_stage_realized w.toLocalExpansionData p hz
+  obtain ⟨n, hnProp, hnb, hnd⟩ := GaussianTruncationApproximation.exists_bounded_near_stage_realized w.toLocalExpansionData p hz
     (a := (g.β * sc.T ^ 2).toNNReal) (by simpa using ha0)
   rw [Real.coe_toNNReal _ ha0.le] at hnb hnd
   set D := 4 * norm2 z ^ 2 / (g.β * sc.T ^ 2) with hDDef
@@ -181,7 +181,7 @@ theorem frobeniusScore_step_comparison {w : Setup2 L} {sc : InfiniteDepthScaling
   have hR : ∀ u : ℕ, |(w.stageFactor p).b (xs u) n - (w.stageFactor p).b (xs u) ((w.stageFactor p).nu2 z)| ≤
       2 * cardBound ^ 3 * D := by
     intro u
-    refine ((w.stageFactor p).abs_pairing_sub_le_norm (xs u) hnProp (hEmbed10.volume_stageMap_zero _ z)).trans ?_
+    refine ((w.stageFactor p).abs_pairing_sub_le_norm (xs u) hnProp (GaussianTruncationApproximation.volume_stageMap_zero _ z)).trans ?_
     have h3 := hxn u
     have hd := hnd
     gcongr

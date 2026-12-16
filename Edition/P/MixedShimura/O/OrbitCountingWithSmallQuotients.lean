@@ -6,7 +6,7 @@ conjugate embeddings lying in a set when each orbit meets it with small quotient
 import P.MixedShimura.P.PackedStagesAndCenteredEmbeddings
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura2.Special2.hTwoLeShift
+namespace MixedShimura2.Special2.OrbitCountingAndSpecialization
 open Matrix Complex Siegel2 Filter Topology Metric
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
@@ -232,4 +232,4 @@ theorem statement_of_auxiliary_inputs (hUniformization8 : AnalyticUniformization
     have := (b.2 _ _).2 ((hValLtCase i γ n₀ (fun _ => True) ac fun _ _ _ _ => trivial).2 trivial)
     obtain ⟨t', rfl⟩ := Sum.isLeft_iff.1 hMem
     exact this.imp fun _ h => ⟨h.1, h.2.1⟩
-end MixedShimura2.Special2.hTwoLeShift
+end MixedShimura2.Special2.OrbitCountingAndSpecialization

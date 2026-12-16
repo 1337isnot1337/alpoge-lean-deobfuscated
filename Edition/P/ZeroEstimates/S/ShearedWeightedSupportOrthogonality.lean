@@ -13,7 +13,7 @@ public import P.PrimeCoordinates.L.LogarithmicMeasureCharacterization
 open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
-namespace ZeroEstimates.hSystem11
+namespace ZeroEstimates.ShearedWeightedPairing
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} [W.IsDense] (D : WeightedSupportSystem W)
@@ -21,7 +21,7 @@ variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} [W.IsDense] (D : W
 theorem gram_shear_right_eq_zero {e₁ e₂ : SampleDomain → ZMod p} (he : Uniform2 (pair2 e₁ e₂)) (c : ZMod p)
     {γ γ' : ℝ → ℝ≥0} (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ') :
     pairing2 (D.digitPartition γ fun ω => e₁ ω + c * e₂ ω) (D.digitPartition γ' e₂) = 0 := by
-  obtain ⟨B, -, hl⟩ := hAdmissible67.exists_transport_weighted_support D he
+  obtain ⟨B, -, hl⟩ := WeightProfileAndTransport.exists_transport_weighted_support D he
   have h := ImportedGap.gram_point_point B hγ hγ' (c : OnePoint (ZMod p)) OnePoint.infty
   rw [(hl γ hγ).1, (hl γ' hγ').2] at h
   rw [h]
@@ -53,4 +53,4 @@ theorem norm_sq_shear_box_eq_integrals {e₁ e₂ : SampleDomain → ZMod p} (he
     gram_shear_right_eq_zero D he c hγ' hGammaSumAdm]
   simp only [sq, mul_zero, add_zero]
 
-end ZeroEstimates.hSystem11
+end ZeroEstimates.ShearedWeightedPairing

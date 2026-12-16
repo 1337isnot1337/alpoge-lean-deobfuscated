@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.E7
 open Matrix Complex PureShimura2.L PureShimura2.LT PureShimura2.GeometricPointStabilizers PureShimura2.E PureShimura2.E.Estimates31 PureShimura2.Top.U Module PureShimura2.LinearGroup PureShimura2.GeometricPointStabilizers.R
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open NormedSpace (exp)
 variable {S : Scheme2} {D : Datum2} {k : ComplexSubfield} {y : Vec2 D.n ℝ} {U V W : RationalSubspace D.n} {e : SquareMatrix D.n ℂ}
 theorem stabilizer_fixed_of_congruence_lift (c2 : F.hTwoLeC) (m0 : FrobeniusNorm) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) : ExistsTrivializingField := fun D C k y M h p => by

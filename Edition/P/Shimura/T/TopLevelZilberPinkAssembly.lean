@@ -27,7 +27,7 @@ theorem core_of_hypotheses (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInpu
   have b := fiberPoint a.l.hML2
   have t := transfer_of_domain_lifts a b pt
   have f := analytic_frame_coordinates b a.l.hML2 a.l.hMFourth pt depth4.trivialCase
-  exists_domain_model_of_inputs a (hRankMul.chartData2 a y) b pt (RelationInput.admissible_of_index a pt t) f
+  exists_domain_model_of_inputs a (LieAlgebraModels.chartData2 a y) b pt (RelationInput.admissible_of_index a pt t) f
     (pre_finiteness_statement_holds ⟨a.G.f.hLTwo, a.G.f.hSecondAux2, a.l.hML2, a.l.hOptimalInput, a.l.hSymmetricInput, a.l.hMFourth⟩ a.l.hMatrixInput a.G.f.hThetaExtension a.b.hB1 a.b.hMLeB2 a.a.hAssembled b t f)
     (GateVarIndex.finiteness_statement_holds a b pt t f depth4.bound_of_combined_polynomial_families S.isAut_unipotent_real) (Eq.frameEquations a b pt) (productCoeff.automorphic_separation_main x.cone S.ChartAmalgamation.convex_frame_parametrization S.isAut_unipotent_real)
 theorem final_of_core (a : OptimalSubvarietyInputs) (d : HasArithmeticDomainModel) : zilberPinkConsequences := final_of_joint_models

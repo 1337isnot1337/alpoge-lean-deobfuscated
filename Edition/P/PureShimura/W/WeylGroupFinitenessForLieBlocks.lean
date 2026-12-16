@@ -12,7 +12,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimura2.EffectiveLieBound
 open Matrix LieModule LieAlgebra PureShimura2.L
-open hEAux7 (Condition RootDecomposition)
+open PadicLevelBounds (Condition RootDecomposition)
 open GeometricPointStabilizers (centralizerSet lieNormalizer)
 open LieAlgebra.IsKilling
 

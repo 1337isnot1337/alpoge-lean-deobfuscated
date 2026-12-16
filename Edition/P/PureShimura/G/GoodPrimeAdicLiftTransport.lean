@@ -11,7 +11,7 @@ import P.PureShimura.T.TorusAndRootElementsOfChevalleyGroups
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.hPowDiv2
+namespace PureShimura2.FrobeniusChartsAndTransfer.AdicChartLifts
 open Matrix LatticeModel LatticeModel.TriBits
 open PureShimura2.IsPrimrecBoundedIndex (FlatConnectionData withinBounds_zero transport_map connection_trans frobenius_congr_mod_p span_le_comap isChartPlace_span_p flat_connection_self EtaleIdentityChart eq_zero_of_mem_all_pow)
 open Transfer4 (WeightedLieData)
@@ -142,4 +142,4 @@ theorem uniformization_comparison (hBaseCase8 : b.withinBounds p H μ Λ') {η :
 end LiftingHypotheses
 theorem uniformization_comparison : GaugeTransportCompatibility := transfer_of_forall fun _ _ _ _ _ _ _ K _ _ _ _ ok _ _ _ _ _ _ _ _ _ _ hBaseCase8 fl f c _ _ _ _ P _ => K.uniformization_comparison ok P hBaseCase8 fl f c
 
-end PureShimura2.hCoordBounds.hPowDiv2
+end PureShimura2.FrobeniusChartsAndTransfer.AdicChartLifts

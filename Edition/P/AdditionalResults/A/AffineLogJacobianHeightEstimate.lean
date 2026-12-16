@@ -11,7 +11,7 @@ import P.Consequences.F.FractionFieldDerivationExtension
 import P.Consequences.P.PrimeIdealFunctionFieldConstruction
 import P.Consequences.P.PlaneCoordinateDerivationConstruction
 
-namespace ArithmeticBackground.hSpecialize6
+namespace ArithmeticBackground.AffineLogJacobian
 open MvPolynomial NumberField Height ArithmeticCore.V ArithmeticResults.PairHeightReductions
 noncomputable section
 
@@ -148,4 +148,4 @@ theorem affine_log_jacobian_sum_le_height (hV : LogJacobianHeightBound3 Set.univ
   congr!
 
 end
-end ArithmeticBackground.hSpecialize6
+end ArithmeticBackground.AffineLogJacobian

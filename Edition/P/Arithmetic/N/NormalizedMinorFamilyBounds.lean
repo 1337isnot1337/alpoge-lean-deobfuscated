@@ -21,7 +21,7 @@ theorem dim_max_one_base_value (S : DirectionalValuationSystem 2 K F D) {t : F} 
   have hTNe : S.projectedUnitValuation t ≠ 0 := (Valuation.ne_zero_iff _).2 ht
   rcases le_total (S.projectedUnitValuation t) 1 with h | h
   · rw [max_eq_left h, dim_one15, max_eq_left (dim_nonpos_of_le_one hTNe h)]
-  · have := hCompat96.dim_le_of_le18 one_ne_zero hTNe h
+  · have := EdgeMaximumPrinciple.dim_le_of_le18 one_ne_zero hTNe h
     rw [dim_one15] at this
     rw [max_eq_right h, max_eq_right this]
 
@@ -56,8 +56,8 @@ theorem exists_neg_threshold_minor_families (C : Complex 2 K F D base pairing_ra
     (hT : ∀ δ, a 1 ∈ pairing_radical_bound δ ∧ (a 1)⁻¹ ∈ pairing_radical_bound δ ∧ ι (8 * κ / π) ∈ pairing_radical_bound δ ∧ (∀ i, a i ∈ pairing_radical_bound δ) ∧
       (∀ i j, normalizedDigitCombo D a la i j ∈ pairing_radical_bound δ) ∧ (ι κ * PencilCoords.weightedLogDerivMinor D δ a 3 / ι la - yCoord5) / ι π ∈ pairing_radical_bound δ ∧
       (-(ι κ * PencilCoords.weightedLogDerivMinor D δ a 1) / (a 1 * ι la) - shift17) / ι π ∈ pairing_radical_bound δ) :
-    ∃ θ < 0, hCompat96.StructuralData C (fun δ => (ι κ * PencilCoords.weightedLogDerivMinor D δ a 3 / ι la - yCoord5) / ι π) (a 1) 3 θ ∧
-      hCompat96.StructuralData C (fun δ => (-(ι κ * PencilCoords.weightedLogDerivMinor D δ a 1) / (a 1 * ι la) - shift17) / ι π) (a 1) 3 θ := by
+    ∃ θ < 0, EdgeMaximumPrinciple.StructuralData C (fun δ => (ι κ * PencilCoords.weightedLogDerivMinor D δ a 3 / ι la - yCoord5) / ι π) (a 1) 3 θ ∧
+      EdgeMaximumPrinciple.StructuralData C (fun δ => (-(ι κ * PencilCoords.weightedLogDerivMinor D δ a 1) / (a 1 * ι la) - shift17) / ι π) (a 1) 3 θ := by
   have n := hs.matched3.ne
   have hNOne := n 1
   have hla : ι la ≠ 0 := (map_ne_zero _).2 hs.ne
@@ -170,7 +170,7 @@ theorem exists_neg_threshold_minor_families (C : Complex 2 K F D base pairing_ra
       rw [hx, (C.S z).projectedUnitValuation.map_mul, map_div₀ (C.S z).projectedUnitValuation]
       refine mul_le_mul_right ?_ _
       rw [div_le_iff₀ (zero_lt_iff.2 hEightLaNe), mul_comm]; exact hm
-    have := hCompat96.dim_le_of_le18 ((Valuation.ne_zero_iff _).2 x0) (mul_ne_zero (hCoeffValNe z) (pow_ne_zero _ hMaxNe)) b
+    have := EdgeMaximumPrinciple.dim_le_of_le18 ((Valuation.ne_zero_iff _).2 x0) (mul_ne_zero (hCoeffValNe z) (pow_ne_zero _ hMaxNe)) b
     rw [dim_mul20 (hCoeffValNe z) (pow_ne_zero _ hMaxNe), dim_pow hMaxNe, dim_max_one_base_value (C.S z) hNOne, hcc z] at this
     exact this
   refine ⟨θ, hThetaNeg, ⟨hMem3_2, hSubalgebra2, hValuationProp2, fun z d => ?_⟩, ⟨hMem1_2, hSubalgebra, hValuationProp, fun z d => ?_⟩⟩

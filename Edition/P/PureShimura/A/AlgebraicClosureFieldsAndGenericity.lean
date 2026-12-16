@@ -9,7 +9,7 @@ import P.PureShimura.D.DerivationsOnCoordinateFields
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H.X
+namespace PureShimura2.ModelValuationsAndHeights.H.X
 open MvPolynomial W V K
 open BoundedIntegralClosure (AlgebraicIntegers)
 open Siegel2.F (AlgNumbers)
@@ -166,4 +166,4 @@ theorem exists_derivation_apply_eq [Fintype σ] (hxBound3 : derivationExtends) (
   show ∑ _, _ = _
   simp [pderiv_X, Pi.single_apply, apply_ite φ]
 
-end PureShimura2.hLtMulDivSucc.H.X
+end PureShimura2.ModelValuationsAndHeights.H.X

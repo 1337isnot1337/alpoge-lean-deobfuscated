@@ -8,7 +8,7 @@ import P.PureShimura.M.ModelValuationInterfaceStatements
 
 set_option autoImplicit false
 
-namespace PureShimura2.hLtMulDivSucc
+namespace PureShimura2.ModelValuationsAndHeights
 
 open Topology Filter Set
 
@@ -208,4 +208,4 @@ theorem covering_map_criterion : PeriodRepresentationOfChartBounds := by
   intro E B _ _ _ _ _
   exact isCoveringMapOn_of_compact_orbit
 
-end PureShimura2.hLtMulDivSucc
+end PureShimura2.ModelValuationsAndHeights

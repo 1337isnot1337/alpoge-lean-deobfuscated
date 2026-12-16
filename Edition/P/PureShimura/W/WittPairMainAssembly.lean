@@ -15,7 +15,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.hInitialBound3
+namespace PureShimura2.FrobeniusChartsAndTransfer.DualNumberAndFrobeniusLifts
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
 open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex PreservesIntegralityOnKernel BoxTagIndex SchemeClass)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {L N d k : ℕ} {α β : SquareMatrix D.n ℚ} {y y' : Vec2 D.n ℝ} {E E' : EnvironmentMatrix e}
@@ -71,4 +71,4 @@ theorem witt_pair_main_of_inputs (output : boundedFiberWitnesses) (ty : Parallel
     rw [hIotaCompZCompJ] at this
     rw [← this, eq_zero_of_dvd_all_pow U.pad fun i => extensionWitness i r fun α y _ _ _ o t => k α y _ _ _ o t ▸ dvd_zero _, map_zero],
     hComp10 K.hp.2 hFProp.del m l f hBranch6 m' output l' f' t h h' (cm _ _ z _ _ P hLocProp b b')⟩
-end PureShimura2.hCoordBounds.hInitialBound3
+end PureShimura2.FrobeniusChartsAndTransfer.DualNumberAndFrobeniusLifts

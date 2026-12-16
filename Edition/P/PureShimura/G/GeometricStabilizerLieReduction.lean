@@ -12,7 +12,7 @@ namespace PureShimura2.GeometricPointStabilizers
 open Matrix Complex Filter Topology Classical
 open Transfer4 (RulePiece queryKey Lower2 Eqv logT ForwardStep)
 open W (reindexRat AdmissibleExtension isIrreducibleDatum)
-open hPowDiv2 (hasBoundedRepresentationData hMem8)
+open SubdataAndModularForms (hasBoundedRepresentationData hMem8)
 open E (ComplexSubfield absoluteGaloisGroup UniformResiduesBelowDepth FormAlgebra toPadicSquareMatrix IsMinimalFlat boundedIntegralGeneratorData)
 open PureShimura2.Lie (isAutomorphismMatrix monoElt)
 open PureShimura2.Top (IsVariableOrZero boundedSubspaceWithPrime)
@@ -153,6 +153,6 @@ def LieSpanFullOrReducible : Prop := ∀ (D₀ : Datum2) U₀ y k (l : ℕ) [Fac
   Minimal (fun V => D₀.IsMinimalLie V y ∧ V ≠ ⊥) U₀ → (S.C D₀).Support2 k y → HasExactLevel D₀ ε → let targetSpace := matrixImageSpan ε (lAdicLieSpan l (S.C D₀) k y)
   let I := LinearMap.range ε.mulVecLin
   targetSpace = I ∨ ∃ subalg a h hPrime7, targetSpace ≤ subalg ∧ subalg ≤ lieNormalizer D₀.L targetSpace ∧ a ∈ targetSpace ∧ ContainsNilpotentOrbitImages D₀ y ε subalg ∧ IsOptimalLieSubalgebra D₀.L I subalg a h hPrime7 ∧ ¬ Pair D₀.L I a hPrime7
-def ReductionImpliesDichotomy : Prop := hPowDiv2.ModelProjectiveEmbeddingBounds S → LocalSetupExists S → ReductionDataExists → LocalLogApproximationAndSeparation S → ConjugationBoundOfFrame → LargeLevelParameterChoice S → AuxiliaryPolynomialExists4 S → NilpotentFlowVanishingBound → LieSpanFullOrReducible S
+def ReductionImpliesDichotomy : Prop := SubdataAndModularForms.ModelProjectiveEmbeddingBounds S → LocalSetupExists S → ReductionDataExists → LocalLogApproximationAndSeparation S → ConjugationBoundOfFrame → LargeLevelParameterChoice S → AuxiliaryPolynomialExists4 S → NilpotentFlowVanishingBound → LieSpanFullOrReducible S
 def LAdicSpanAssembly2 : Prop := Ext S → TorusDecompositionFacts → LogarithmExistence → PairExistsUnderReduction → LieSpanFullOrReducible S → LAdicLieSpanContains S
 end PureShimura2.GeometricPointStabilizers

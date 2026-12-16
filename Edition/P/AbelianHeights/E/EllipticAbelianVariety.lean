@@ -113,7 +113,7 @@ theorem dvd_of_map_dvd {σ : Type} {f p : MvPolynomial σ K} (hf : f ≠ 0)
   have hf' : MvPolynomial.map (algebraMap K AlgNumbers) f ≠ 0 := fun h0 => hf (hinj (h0.trans (map_zero _).symm))
   have hfix : ∀ m, Q.coeff m ∈ K := by
     intro m
-    have := Hypotheses.hTwoLeC.twoVarietyResultProof ℚ
+    have := Hypotheses.GaloisActionOnAlgIntegers.twoVarietyResultProof ℚ
     rw [← InfiniteGalois.fixedField_fixingSubgroup K, IntermediateField.mem_fixedField_iff]
     intro γ hγ
     let g : absoluteGaloisGroup K := ⟨γ.toRingEquiv, (IntermediateField.mem_fixingSubgroup_iff _ _).1 hγ⟩

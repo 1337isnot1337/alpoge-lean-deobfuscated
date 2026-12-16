@@ -11,7 +11,7 @@ import P.PureShimura.T.TensorPowerMatrixMinors
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix Complex
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
@@ -102,4 +102,4 @@ def boundedRepresentatives : Prop := ∀ D J m (A : SquareMatrix m ℤ) e f, Bou
 def periodSetupOfClosedGroup : Prop := QuadraticFieldExtensionBound → CongruenceZariskiDensity
 def BoundedRepresentativesImplication : Prop := QuadraticFieldExtensionBound → adaptedChevalleyGeneratorsExist → boundedRepresentatives
 
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

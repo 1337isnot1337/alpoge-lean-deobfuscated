@@ -8,7 +8,7 @@ import P.PureShimura.A.ArithmeticGroupRigidityInputs
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Filter Topology RealInnerProductSpace UniformSpace
 
 theorem exists_isometry_rep_of_inner_preserving {G H : Type} [Group G] [NormedAddCommGroup H] [InnerProductSpace ℝ H] (T : G → H → H)
@@ -134,4 +134,4 @@ theorem gen : PrimeToPTorsionGeneration := by
     simp only [Function.comp, e, map_one] at this
     exact dist_eq_zero.1 ((tendsto_nhds_unique tendsto_const_nhds this).trans (dist_self v))
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

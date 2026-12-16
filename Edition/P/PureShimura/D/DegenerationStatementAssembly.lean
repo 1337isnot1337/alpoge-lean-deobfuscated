@@ -14,9 +14,9 @@ import P.PureShimura.S.Sl2WeightIntegrality
 import P.PureShimura.D.DomainCayleySurjectivity
 import P.Siegel.M.MaskedQuadraticFormCoordinateBound
 
-namespace PureShimura2.N.hBound6
+namespace PureShimura2.N.NilpotentOrbitDegeneration
 
 theorem degeneration_result : EntrywiseAnalyticAt.ultrafilterCuspApproach := degeneration_estimate_of_inputs Siegel2.weighted_maximum_estimate L.domain_automorphism_properties3 L.level_three_special_set_spec_holds L.integral_grading_basis L.scaled_integrality_transitivity_holds MatrixExponential.exp_properties
   (LocalExponentialSurjectivity.main_reduction2 L.bounded_frobenius_prime_holds L.domain_automorphism_properties3 (HolomorphicSliceChart.relfinrank_bounds_of_orbit_card L.bounded_frobenius_prime_holds L.domain_automorphism_properties3) MatrixExponential.exp_properties) MatrixExponential.twistedKillingForm RationalApproximation2.cone2
 
-end PureShimura2.N.hBound6
+end PureShimura2.N.NilpotentOrbitDegeneration

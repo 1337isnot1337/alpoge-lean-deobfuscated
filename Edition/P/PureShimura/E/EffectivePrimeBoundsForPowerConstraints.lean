@@ -7,7 +7,7 @@ import P.SpecialPoints.P.PrimeThresholdsForIntegralModels
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.GaloisTorusUnits
+namespace PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits
 open Matrix LatticeModel LatticeModel.TriBits coordDiff
 open Transfer4 (WeightedLieData)
 open FiniteGrowthAlgebra.SecondAuxIndex (selectCoordinateBlock torusElement2)
@@ -194,4 +194,4 @@ theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.effective_prime_bound_inde
   · convert t.sub (pow_one (p : e.W) ▸ (ack_iterate_bound i).sub (ack_iterate_bound j)) using 1; ring
   · exact (Finset.single_le_sum (f := fun s : Fin e.s.N × Fin e.s.N => 2 ^ (e.H.wt s.1 ⬝ᵥ ν₁ - e.H.wt s.2 ⬝ᵥ ν₁).natAbs)
       (fun _ _ => Nat.zero_le _) (Finset.mem_univ (i, j))).trans_lt ((Nat.le_add_left _ c).trans_lt ((Nat.le_add_right _ 2).trans_lt o))
-end PureShimura2.hCoordBounds.GaloisTorusUnits
+end PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits

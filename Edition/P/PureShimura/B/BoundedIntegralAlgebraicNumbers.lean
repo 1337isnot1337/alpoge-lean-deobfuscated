@@ -71,7 +71,7 @@ theorem hRoot5 {κ : Type} [Fintype κ] {p : Polynomial (MvPolynomial κ ℤ)} {
     rcases lt_trichotomy k q.natDegree with c | rfl | c
     · rw [hQBound k c, MvPolynomial.aeval_def, MvPolynomial.eval₂_eq, Finset.mul_sum]
       refine mul_mem (sum_mem fun μ hμ => ?_) (pow_mem (pow_mem m _) _)
-      obtain ⟨r, f⟩ := Nat.exists_eq_add_of_le' ((MvPolynomial.le_totalDegree hμ).trans (hTwoLeShift.weight_polynomial_matrix_bound _ _ _ _ (hp.2.2 k)).1)
+      obtain ⟨r, f⟩ := Nat.exists_eq_add_of_le' ((MvPolynomial.le_totalDegree hμ).trans (PolynomialCoefficientEstimates.weight_polynomial_matrix_bound _ _ _ _ (hp.2.2 k)).1)
       rw [f, pow_add, mul_mul_mul_comm, Finsupp.sum, ← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
       exact mul_mem (mul_mem (pow_mem m _) (intCast_mem _ _)) (prod_mem fun i _ => mul_pow s _ _ ▸ pow_mem (Siegel2.ValuationGaloisDescent.integers_mem_valuationSubring O (hu i).1) _)
     · rw [hQSpec.coeff_natDegree]; exact one_mem _

@@ -9,12 +9,12 @@ import P.SpecialPoints.I.InvolutionFixedSplittingBounds
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.TorusRealizesGoodSet
-open Matrix Complex Metric MeasureTheory PureShimura2 PureShimura2.hKDLeW Filter
+open Matrix Complex Metric MeasureTheory PureShimura2 PureShimura2.HolomorphicDomainCharts Filter
 open W (FrameworkConditions IsTrivialOn approxClosure norm2)
-open hPowDiv2 (hPolar domainSeparation realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound step2 liftStatement hasGraphSizeBound isInvariantGroupMeasure)
+open SubdataAndModularForms (hPolar domainSeparation realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound step2 liftStatement hasGraphSizeBound isInvariantGroupMeasure)
 open EntrywiseAnalyticAt (blockMinGram ProjectiveThetaImageInvariance hasFamilySizeWithAdvice domainActionMatrix)
 open EntrywiseAnalyticAt.P (channelSide rebased_domain_eq)
-open hDivMulLe.Std (domainPairMatrix_automorphism_invariant StdModularFamily archimedeanSum isHolomorphic_mul_pow)
+open ModularFunctionBounds.Std (domainPairMatrix_automorphism_invariant StdModularFamily archimedeanSum isHolomorphic_mul_pow)
 open Real (exp_pos exp_le_exp)
 
 theorem le_exp (x : ℝ) : x ≤ x.exp := by linarith [Real.add_one_le_exp x]

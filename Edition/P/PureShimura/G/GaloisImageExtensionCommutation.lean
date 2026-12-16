@@ -54,7 +54,7 @@ end
 
 set_option maxHeartbeats 1000000 in
 theorem final_statement_of_inputs4 (rowSchedule : scaleFactor5.RationalProjection2.spanCondition) (gatherAt : Siegel2.AdaptedPolynomialBasis) (routing_lower_bound : Siegel2.GramDeterminantBounds) (sp : BoundedSymplecticDiagonalization) (hGaloisTransport2 : GaloisTransportOfHomomorphisms) (t1 : StabilizerFixesCentralizerModLevel) (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (m0 : FrobeniusNorm)
-    (haStep : E.ArithmeticElementsLiftToSiegel) (ul : CongruenceElementsCommuteWithEndos) (center2 : isotropicDecay) (left_independent_input_proof : PadicPackingAndCentralizerCovering) (size2 : LogarithmExistence) (compatibleVectors : ExistsTrivializingField) (exists_fourth_roots : hEAux7.fixedPointOrbitBound) {S : Scheme2} (hSFrame : hPowDiv2.ModelProjectiveEmbeddingBounds S) (hm : FieldOfDefinitionTransfer S) :
+    (haStep : E.ArithmeticElementsLiftToSiegel) (ul : CongruenceElementsCommuteWithEndos) (center2 : isotropicDecay) (left_independent_input_proof : PadicPackingAndCentralizerCovering) (size2 : LogarithmExistence) (compatibleVectors : ExistsTrivializingField) (exists_fourth_roots : PadicLevelBounds.fixedPointOrbitBound) {S : Scheme2} (hSFrame : SubdataAndModularForms.ModelProjectiveEmbeddingBounds S) (hm : FieldOfDefinitionTransfer S) :
     LargeLevelParameterChoice S := by
   intro D₀ U₀ y k l _ p v E x w 𝔱 W st D ι ε t W' 𝔥 𝔰 h Z M hMData _ hBound2 complexMatrix hFinal
   classical
@@ -65,12 +65,12 @@ theorem final_statement_of_inputs4 (rowSchedule : scaleFactor5.RationalProjectio
   obtain ⟨W', -, rfl⟩ := exists_unit_of_integralAut hCompat
   have hExEq : homData.ex _ W.1 = W'.1 := homData.ex_eq_exp_value kw.2.2 (uniformizationHoms_iff_mem.1 lw') hPairIndep
   obtain ⟨t, rfl⟩ := hSmul.isUnit
-  rw [show W'.1 * toPadicSquareMatrix t.1 * W'.1⁻¹ = (W' * hEAux7.shiftedCoordEval l t * W'⁻¹).1 by rw [← coe_units_inv]; rfl] at hLocalData5 hLocalAux9 fs
-  have htMemQ : t ∈ hEAux7.Q D := mem_degreeBlock2 ht (mem_rat_centralizer_iff.2 fun ω u => Matrix.map_injective (Rat.cast_injective (α := ℚ_[l]))
+  rw [show W'.1 * toPadicSquareMatrix t.1 * W'.1⁻¹ = (W' * PadicLevelBounds.shiftedCoordEval l t * W'⁻¹).1 by rw [← coe_units_inv]; rfl] at hLocalData5 hLocalAux9 fs
+  have htMemQ : t ∈ PadicLevelBounds.Q D := mem_degreeBlock2 ht (mem_rat_centralizer_iff.2 fun ω u => Matrix.map_injective (Rat.cast_injective (α := ℚ_[l]))
     ((castMatrix_mul6 _ _).trans ((lt ω u).trans (castMatrix_mul6 _ _).symm)))
   have hw : W' ∈ tracedHeight l D.L := ⟨hCompat.1.2, uniformizationHoms_iff_mem.1 lw'⟩
   have hT := mul_mem (mul_mem hw (toPadic_mem_centralGroup htMemQ)) (inv_mem hw)
-  have hFinOrder : IsOfFinOrder (W' * hEAux7.shiftedCoordEval l t * W'⁻¹).1 := by
+  have hFinOrder : IsOfFinOrder (W' * PadicLevelBounds.shiftedCoordEval l t * W'⁻¹).1 := by
     obtain ⟨N, hNPos, e⟩ := isOfFinOrder_iff_pow_eq_one.1 hSmul
     refine isOfFinOrder_iff_pow_eq_one.2 ⟨N, hNPos, ?_⟩
     rw [← Units.val_pow_eq_pow_val, conj_pow, ← map_pow, show t ^ N = 1 from Units.ext e, map_one, mul_one, mul_inv_cancel, Units.val_one]
@@ -167,7 +167,7 @@ theorem final_statement_of_inputs4 (rowSchedule : scaleFactor5.RationalProjectio
     have mv := conj_mem_of_congruence_translate hThetaPower hPtThird.1 hGZeroMem
     rw [← toPadicGL_val, ← toPadicGL_val, map_inv, ← Units.val_mul, ← Units.val_mul] at mv
     have kl : ∀ γ ∈ D₀.level2 3, toPadicGL l γ ∈ rangeSubfield2 l D₀.L ⊓ tracedHeight l D₀.L := fun γ u =>
-      ⟨congruence_mem_boundedAut u, toPadic_mem_centralGroup (mem_degreeBlock2 (g := hEAux7.std_properties γ) (intCast_mem_residues_of_congruence two_pos u).1 (intCast_mem_doubleCentralizer ul u))⟩
+      ⟨congruence_mem_boundedAut u, toPadic_mem_centralGroup (mem_degreeBlock2 (g := PadicLevelBounds.std_properties γ) (intCast_mem_residues_of_congruence two_pos u).1 (intCast_mem_doubleCentralizer ul u))⟩
     have hPowDvd : l ^ (3 * j) ∣ (15 * l ^ j) ^ 3 := by rw [mul_pow, ← pow_mul, mul_comm j]; exact dvd_mul_left _ _
     have p0 : 0 ≤ ‖(l : ℚ_[l])‖ ^ (3 * j) := by positivity
     have hConjMem := norm_conj_sub_one_le (γ := toPadicGL l γ₀) hgSpec.1 hGroupMem.1 (kl _ hThetaPower).1 kw.1 (degree_blockSum_ge (degree_blockSum_ge (by
@@ -191,7 +191,7 @@ theorem final_statement_of_inputs4 (rowSchedule : scaleFactor5.RationalProjectio
       · exact g2 ▸ pa _ hgInvMem
       · rw [g2, inv_eq_right_inv (homData.exp_mul_exp_neg2 hInvMem.2.2 g.inv_mul)]
         exact pa _ hgMem
-    have hReindexEq : reindexRat (b.1 * ι) (act2 γ₀ (act2 (w (3 * j)) x)) = reindexRat (b * hEAux7.std_properties γ').1 (reindexRat ι x) := by
+    have hReindexEq : reindexRat (b.1 * ι) (act2 γ₀ (act2 (w (3 * j)) x)) = reindexRat (b * PadicLevelBounds.std_properties γ').1 (reindexRat ι x) := by
       rw [← PrimeFiltrationFamily.arithmeticAction_mul_apply, ← reindexRat_integral_action, ← reindexRat_mul, ← reindexRat_mul, Matrix.mul_assoc, ← hGammaPrimeEq, ← Matrix.mul_assoc, Units.val_mul]
     refine ⟨reindexRat_mul b.1 ι _ ▸ hAuxLe.1.2 _ (hι.2 _ (arithmeticAction_mem_of_terms hGamma0Mem (arithmeticAction_mem_of_terms hThetaPower hPtThird.1))), _, conj_mem3 c' hPolyBound.1.1 b' hFixesH (mem_degreeBlock2 hAuxLe.1 (hBetaMem _ hAuxLe)) htMemQ hGammaPrimeMem t0 hBetaSpec
       ((LAdicBoundedSubgroup.lower_iff_norm_le hAuxLe).1 hBetaSpec) dt m0' hJmBound.2 hKappa hGammaLe (ext_iff_mulVec.2 fun v => by

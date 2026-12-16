@@ -16,9 +16,9 @@ open Algebra (adjoin)
 open Transfer4 (RulePiece queryKey Lower2)
 open E (ComplexSubfield toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers (spectrumCard EntriesBounded2 hHeightAux4 SpectrumCardAlgebraic Ext)
-open hEAux7 (RationalPeriodMap padicVal)
+open PadicLevelBounds (RationalPeriodMap padicVal)
 open EffectiveLieBound (CompatibleLAdicSystem hgLe2 EffectiveBoundStatement NumberFieldGaloisIndex BoundedIndexNonvanishingSubgroup UnipotentCriterion LocalAlignmentMatrices CentralizerSeparabilityBound CentralIdempotentDecomposition CompatibleSystemsExist)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 
 theorem exists_small_good_prime (vanishing_of_lattice_translates : EffectiveBoundStatement) (hIndex2 : NumberFieldGaloisIndex) : ∃ c : ℕ, ∀ (k : ComplexSubfield) [FiniteDimensional ℚ k] (A : Subgroup (hgLe2 k)) (τ : hgLe2 k) (r p₀ : ℕ),
     (∀ x ∈ A, τ * x * τ⁻¹ ∈ A) → 0 < r → PolynomialAction A → EffectiveLieBound.IsFixedByInertia r (hgLe2 k) → ContainsInertiaAwayFrom r A → ∃ (p : ℕ) (v : RulePiece p), ∃ g ∈ A, PadicFrobeniusLift.tailComplementSum v ∧ ¬ p ∣ r ∧ p ≠ p₀ ∧
@@ -57,12 +57,12 @@ theorem spectrumCard_ad_le_of_ev_bound {m} (h : ∀ τ ∈ K R (l ^ 2), ev R P.j
     (tendsto_pow_atTop_nhds_zero_of_lt_one (norm_nonneg _) (Padic.norm_p_lt_one (p := l))) fun j => by
       rw [← sub_add_sub_cancel _ (u (l ^ j) r s : ℚ_[l]), norm_prime_pow]
       exact (Padic.nonarchimedean _ _).trans (max_le (a j r s) ((norm_sub_rev _ _).trans_le (hasTaggedMatrixLimit_rep (σ := ⟨τ, _⟩) mk j r s))))
-  refine Submodule.subset_span ⟨_, ⟨_, fun q _ => ?_, rfl⟩, _, b, (hEAux7.AdelicCongruence.ad_map_ringHom P.j x).symm⟩
+  refine Submodule.subset_span ⟨_, ⟨_, fun q _ => ?_, rfl⟩, _, b, (PadicLevelBounds.AdelicCongruence.ad_map_ringHom P.j x).symm⟩
   rw [map_one]
   obtain rfl | o := eq_or_ne q l
   · rw [Nat.cast_pow, norm_pow, norm_prime_pow]; exact b.1
   · rw [Padic.norm_natCast_eq_one_iff.2 (((Nat.coprime_primes Fact.out Fact.out).2 o).pow_right 2), sub_eq_add_neg]
-    exact RationalPeriodMap.add (v := padicVal q) (haAux7 R q _).2.1 (hEAux7.AdelicCongruence.entry_bound_neg hEAux7.entryBound_one)
+    exact RationalPeriodMap.add (v := padicVal q) (haAux7 R q _).2.1 (PadicLevelBounds.AdelicCongruence.entry_bound_neg PadicLevelBounds.entryBound_one)
 theorem exists_pow_adjoin_ad_equiv (log : GeometricPointStabilizers.LogarithmExistence) (h : σ ∈ K R (l ^ 2)) : ∃ m, 0 < m ∧ ∃ a ∈ projective_height_properties C k y P, ad D.L ℂ a ∈ adjoin ℂ {(R.ϱ l (σ ^ m)).map P.j} ∧
     (R.ϱ l (σ ^ m)).map P.j ∈ adjoin ℂ {ad D.L ℂ a} := by
   obtain ⟨a, m, o, t⟩ := (log _ _ l _ ⟨_, D.mem⟩ (haAux7 R l σ)).1
@@ -73,7 +73,7 @@ theorem exists_pow_adjoin_ad_equiv (log : GeometricPointStabilizers.LogarithmExi
   rw [tendsto_nhds_unique (g2 _ _ q).2.2 t, ← map_pow] at q
   obtain ⟨u, mk⟩ := R.ex (σ ^ m)
   refine ⟨m, o, _, Submodule.subset_span ⟨u, _, a, ⟨_, mem_fixing_subgroup_iff2.1 (σ ^ m).2, mk⟩, hasTaggedMatrixLimit_rep mk, q, rfl⟩, ?_⟩
-  rw [← hEAux7.AdelicCongruence.ad_map_ringHom]
+  rw [← PadicLevelBounds.AdelicCongruence.ad_map_ringHom]
   exact ⟨map_mem_adjoin _ ((g2 _ _ q).1.ge (Algebra.self_mem_adjoin_singleton _ _)), map_mem_adjoin _ ((g2 _ _ q).1.le (Algebra.self_mem_adjoin_singleton _ _))⟩
 end
 theorem small (a2 : Siegel2.F.GaloisTransitivity) {n p N N' j : ℕ} {θ : SquareMatrix n ℚ} {Q : SquareMatrix n ℝ} (hp : p.Prime) (q : Q.PosDef) (i : (realMatrix θ)ᵀ * Q * realMatrix θ = Q)
@@ -107,7 +107,7 @@ theorem small (a2 : Siegel2.F.GaloisTransitivity) {n p N N' j : ℕ} {θ : Squar
     have : ((N * N' : ℕ) : ℚ) • θ = ((N' : ℚ) / p ^ j) • queryKey A := by
       rw [e, smul_smul]; congr 1; push_cast; field_simp
     rw [this]
-    exact hEAux7.AdelicCongruence.entry_bound_mono ((RationalPeriodMap.mul (v := padicVal l) w (hEAux7.AdelicCongruence.entry_bound_mono (hEAux7.AdelicCongruence.entry_bound_smul_int_matrix (l := l) ((N' : ℚ) / p ^ j) A) (s := 1) (by
+    exact PadicLevelBounds.AdelicCongruence.entry_bound_mono ((RationalPeriodMap.mul (v := padicVal l) w (PadicLevelBounds.AdelicCongruence.entry_bound_mono (PadicLevelBounds.AdelicCongruence.entry_bound_smul_int_matrix (l := l) ((N' : ℚ) / p ^ j) A) (s := 1) (by
       push_cast
       rw [norm_div, norm_pow, Padic.norm_natCast_eq_one_iff.2 ((Nat.coprime_primes Fact.out hp).2 lp), one_pow, div_one]
       exact IsUltrametricDist.norm_natCast_le_one _ _)) one_pos.le one_pos.le).mul w' (by positivity) one_pos.le) (by simp)
@@ -243,13 +243,13 @@ theorem tor (a2 : Siegel2.F.GaloisTransitivity) (log : GeometricPointStabilizers
   obtain ⟨frobElement, -, g1, g2, ⟨_, -, hFrobFix⟩, -⟩ := hIgnore.frob
   have hFixed : realMatrix δ *ᵥ z = z := realSpan_le_iff (W := (realMatrix δ).mulVecLin.eqLocus .id).2 (fun a h => (realMatrix_mulVec_cast δ a).trans (congrArg countable_algebraicClosure_rat (g2 a h))) hIgnore.tor.1.2.2
   have cm : Commute (ad D.L ℝ z) (realMatrix θ) := Algebra.commute_of_mem_adjoin_singleton_of_commute
-    (map_mem_adjoin (Rat.castHom ℝ) e1) ((hEAux7.AdelicCongruence.isHom_intMatrixToReal (Rat.castHom ℝ) g1.1 z).trans (congrArg (ad D.L ℝ · * _) hFixed)).symm
+    (map_mem_adjoin (Rat.castHom ℝ) e1) ((PadicLevelBounds.AdelicCongruence.isHom_intMatrixToReal (Rat.castHom ℝ) g1.1 z).trans (congrArg (ad D.L ℝ · * _) hFixed)).symm
   obtain ⟨sep, -⟩ := id z hIgnore.tor.1.1 θ n n' (p ^ j') e3.1 cm.eq.symm
     (fun ω h => (Algebra.commute_of_mem_adjoin_singleton_of_commute e1 ((hScalarAction D).1 𝔱 δ (Submodule.ext fun b =>
       mem_centralizer_iff2.trans (hIgnore.tor.2.1 b).symm) ⟨(isUnit_iff_isUnit_det _).2 hFrobFix.2.1.isUnit, g1.1⟩ g2 ω h).symm).eq.symm) iSup_fin_two_eq_max hPeriod hPeriodAux
   obtain ⟨β, 𝒮, hBetaPos, hBetaLower, hBetaBound, hBetaAux⟩ := small a2 w.hp.1 (mem_periods_of_mem_domain hIgnore.tor.1.1).2 (by
     rw [mul_neg, neg_mul, ← mul_assoc, mul_assoc _ _ (realMatrix θ), ((Commute.one_left _).add_left ((cm.pow_left 2).smul_left 2)).eq, ← mul_assoc]
-    exact congrArg (-(· * _)) ((hEAux7.AdelicCongruence.isHom_intMatrixToReal (Rat.castHom ℝ) e3.1).killingMatrix2 (mul_nonsing_inv _
+    exact congrArg (-(· * _)) ((PadicLevelBounds.AdelicCongruence.isHom_intMatrixToReal (Rat.castHom ℝ) e3.1).killingMatrix2 (mul_nonsing_inv _
       ((Rat.castHom ℝ).map_det θ ▸ iSup_fin_two_eq_max.2.1.isUnit.map _)))) sep iSup_fin_two_eq_max hPeriod hPeriodAux
   refine ⟨p, β, 𝒮, w.hp.1, first_size_le_two_pow_T, hBetaPos, ?_, hBetaBound, fun l _ P lp => ?_⟩
   · rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_mul, Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),

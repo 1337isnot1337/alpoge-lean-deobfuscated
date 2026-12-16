@@ -12,7 +12,7 @@ open PureShimuraBounds2.X
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.hEAux7.Ab
+namespace PureShimura2.PadicLevelBounds.Ab
 open Matrix
 open L (harm hgZero2 canonical_heights_holds3)
 open Transfer4 (Lower2 queryKey)
@@ -30,7 +30,7 @@ variable (n : D.TorsionMatrixCompatibility U x) (pr : D.hFinMod U x < complexDim
 include n pr dg
 end
 omit E lv
-theorem fixed_point_orbit_bound_of_degree [PureShimuraBounds2.T.Sc] (fx : PureShimura2.GeometricPointStabilizers.T.FixedPointDegreeSumBound) : PureShimura2.hEAux7.T.fixedPointOrbitBound := by
+theorem fixed_point_orbit_bound_of_degree [PureShimuraBounds2.T.Sc] (fx : PureShimura2.GeometricPointStabilizers.T.FixedPointDegreeSumBound) : PureShimura2.PadicLevelBounds.T.fixedPointOrbitBound := by
   intro n
   obtain ⟨c, hc⟩ := fx n 2
   refine ⟨4 * c + (4 * (n * n) + 4 * (n * n) + (4 * (n * n) + 4 * (n * n) + ((1 + n) * (2 * n) + 4 * c))),
@@ -109,4 +109,4 @@ theorem fixed_point_orbit_bound_of_degree [PureShimuraBounds2.T.Sc] (fx : PureSh
   rw [reindexRat_mappedLift, ← e] at this
   exact ⟨_, fin.mem_toFinset.2 v, _, this, _, (h δ g u).2.2.2 _ ⟨γ, principalCongruenceSubgroup_anti (dvd_mul_right _ _) a, rfl⟩, _,
     (mem_scheme_fixedSpace_iff this).2 ⟨reindexRat_mappedLift γ x ▸ arithmeticAction_mem_of_terms a m, f.powAct _⟩, by rw [_root_.mul_inv_rev, reindexRat_mul, reindexRat_inv_apply]⟩
-end PureShimura2.hEAux7.Ab
+end PureShimura2.PadicLevelBounds.Ab

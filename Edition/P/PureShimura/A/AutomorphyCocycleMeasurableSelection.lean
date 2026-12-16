@@ -8,10 +8,10 @@ import P.PureShimura.S.SymmetricDomainChartConstruction
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hKDLeW
+namespace PureShimura2.HolomorphicDomainCharts
 open Matrix Complex Metric Filter Topology
 open W (FrameworkConditions norm2 approxClosure IsTrivialOn FormAlgebra IsCoveringData UniformApproximationBound2)
-open hPowDiv2 (hPolar domainSeparation realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound NumericalBounds RankStatement LocalIntegrality2 FiberDegreeConstancy hasGraphSizeBound)
+open SubdataAndModularForms (hPolar domainSeparation realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound NumericalBounds RankStatement LocalIntegrality2 FiberDegreeConstancy hasGraphSizeBound)
 open EntrywiseAnalyticAt (hasFamilySizeWithAdvice blockMinGram ProjectiveThetaImageInvariance)
 variable {D : Datum2}
 
@@ -152,4 +152,4 @@ theorem uniform_approximation_bound (cn : ProjectiveThetaImageInvariance) (tr : 
     rw [le_div_iff₀ hNormBPos, ← norm_mul, sub_mul, div_mul_cancel₀ _ hBNeZero, div_mul_eq_mul_div] at hApproxBound
     rw [sub_div]
     linarith [norm_sub_le_norm_sub_add_norm_sub (U * B / m) P (F / m), norm_sub_rev P (F / m)]
-end PureShimura2.hKDLeW
+end PureShimura2.HolomorphicDomainCharts

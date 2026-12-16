@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SubmoduleModel
+namespace PureShimura2.ModularFunctionBounds.SubmoduleModel
 open Matrix Finset Pointwise
 variable {m a b : ℕ} {T : ℝ} {x y : M m ℝ}
 section
@@ -99,4 +99,4 @@ theorem lattice_expression_exists_explicit (m : ℕ) : PureShimuraBounds2.Weight
     simp [smul_mulVec]
   · rw [← sum_smul]
     exact congrArg (· • w i) ((congrFun (vecMul_vecMul c (graphPoint G) (graphPoint G).adjugate) i).trans (by simp [mul_adjugate, vecMul_smul])).symm
-end PureShimura2.hDivMulLe.SubmoduleModel
+end PureShimura2.ModularFunctionBounds.SubmoduleModel

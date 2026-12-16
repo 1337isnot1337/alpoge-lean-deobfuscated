@@ -90,14 +90,14 @@ theorem affine_height_comparison_of_uniform_bound (ht : uniformHeightOrSubspace)
   refine ⟨fun a => (e2 _).symm.trans (h1 _ sp a), fun H H1 ne hH => ?_⟩
   obtain ⟨h3, h4⟩ := h2 HeightEliminationData.K (Sum.elim b x) H _ dg H1
     (fun f z => (map_eq_zero (algebraMap BaseField Qbar)).1 ((map_aeval15 _ _ f).trans (sp f z))) ne fun l =>
-    (SupplementaryConsequences.C.hTensor4.affineHeight_comp_embedding (algebraMap BaseField Qbar) _).ge.trans (le_of_eq_of_le (b := algebraicTupleLogHeight ![1, ((Sum.elim b x l : BaseField) : Qbar)])
+    (SupplementaryConsequences.C.PolynomialHeightBounds.affineHeight_comp_embedding (algebraMap BaseField Qbar) _).ge.trans (le_of_eq_of_le (b := algebraicTupleLogHeight ![1, ((Sum.elim b x l : BaseField) : Qbar)])
       (congrArg algebraicTupleLogHeight (_root_.funext (Fin.forall_fin_two.2 ⟨map_one (algebraMap BaseField Qbar), rfl⟩))) (hH l))
   refine ⟨(e2 _).symm.trans_ne h3, fun a hA => ?_⟩
   have := h4 a (Finset.univ.map .inl) fun O o => (hA O fun l => o _ (Finset.mem_map_of_mem _ (Finset.mem_univ l))).imp fun ξ =>
     (vectorToMatrix O (fun k => aeval (Sum.elim b x) (s a k)) (Fintype.equivFin τ).symm).trans
   rw [Finset.card_map] at this
   refine le_trans (mul_le_mul_of_nonneg_left (le_of_eq_of_le (congrArg algebraicTupleLogHeight (_root_.funext fun i => ?_))
-    (DerivationHeights.ProjPolynomial.affine_height_comp_le _ (Fintype.equivFin (ρ a)))) e.cast_nonneg) (this.trans (add_le_add ((SupplementaryConsequences.C.hTensor4.affineHeight_comp_embedding (algebraMap BaseField Qbar) _).ge.trans
+    (DerivationHeights.ProjPolynomial.affine_height_comp_le _ (Fintype.equivFin (ρ a)))) e.cast_nonneg) (this.trans (add_le_add ((SupplementaryConsequences.C.PolynomialHeightBounds.affineHeight_comp_embedding (algebraMap BaseField Qbar) _).ge.trans
       (le_of_eq_of_le (congrArg algebraicTupleLogHeight (_root_.funext fun i => map_aeval15 _ _ _)) (DerivationHeights.ProjPolynomial.affine_height_comp_le (fun k => aeval (fun l => ((Sum.elim b x l : BaseField) : Qbar)) (s a k))
         (Fintype.equivFin τ).symm))) le_rfl))
   simp only [Function.comp_apply, Equiv.symm_apply_apply]

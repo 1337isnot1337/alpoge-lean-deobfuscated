@@ -349,7 +349,7 @@ def hRate2 {s : ℕ} (κ : Fin s → ℂ) : Prop :=
     0 ≤ Y → ConjugateSeparated κ P hThetaProp → (∀ τ : hG7 κ, ConjugateSeparated κ (mapPoints2 τ (combineRows A P)) shiftBound3) → (IsInvariantFamily κ P (combineRows A P) Y).ncard ≤ μ →
       ComplexSubfield κ P (((fieldDegree κ P : ℝ) + 2) ^ c * (Y ^ 2 + shiftBound3 ^ 2 + 1) + c * hThetaProp ^ 2)
 
-def hKRate : Prop :=
+def ExistsProjectionWithoutSmallOrthogonalVectors : Prop :=
   ∀ (n : ℕ) (P : ℕ → Fin n → baseMultiplicity E) (X : ℕ → ℕ), (∀ m, 2 ≤ X m) → ∃ A : ℕ → Fin n → Fin n → endomorphismRing2 E,
     Proj P X A ∧ ∀ j : ℕ, ∀ᶠ m in hyp, noSmallOrthogonalVector (combineRows (A m) (P m)) ((X m : ℝ) ^ j)
 
@@ -521,13 +521,13 @@ structure PreliminaryHeightHypotheses : Prop where
   hStep16 : ∀ E {s} (κ : Fin s → ℂ), Base E κ → AdaptedPolynomialBasis E → hErrorNonneg2 E κ
   hScaledG : ∀ E {s} (κ : Fin s → ℂ), Base E κ → ModularZilberPink.DiscriminantFromInertia → hErrorNonneg2 E κ → hRate2 E κ
   ambientInput : ModularZilberPink.DiscriminantFromInertia
-  hBaseInput13 : ∀ E {s} (κ : Fin s → ℂ), Base E κ → hKRate E
+  hBaseInput13 : ∀ E {s} (κ : Fin s → ℂ), Base E κ → ExistsProjectionWithoutSmallOrthogonalVectors E
   deriveFromBase : ∀ E {s} (κ : Fin s → ℂ), Base E κ → AlgebraicApproximationSeq → ComplexModelWithHeights E κ
   hChartAdmits : ∀ E {s} (κ : Fin s → ℂ), Base E κ → ConjugationEstimates E κ → GermRankTrDegBound E → ComplexModelWithHeights E κ → StabilizerIndexStatement E κ
   hChartSections : ∀ E {s} (κ : Fin s → ℂ), Base E κ → StabilizerIndexStatement E κ → BoundedRatioClasses E κ
   fin : ∀ E {s} (κ : Fin s → ℂ), Base E κ → AxLogarithmicRelation E → ThetaTorsionAndClosedSubgroupBounds E κ
   hTorsionBounds : ∀ E {s} (κ : Fin s → ℂ), Base E κ → BoundedRatioClasses E κ → ThetaTorsionAndClosedSubgroupBounds E κ → BoundedInvariantCount E κ
-  e1 : ∀ E {s} (κ : Fin s → ℂ), Base E κ → ConjugationEstimates E κ → hMulBound6 E κ → hRate2 E κ → hKRate E → BoundedInvariantCount E κ → hKPow E κ
+  e1 : ∀ E {s} (κ : Fin s → ℂ), Base E κ → ConjugationEstimates E κ → hMulBound6 E κ → hRate2 E κ → ExistsProjectionWithoutSmallOrthogonalVectors E → BoundedInvariantCount E κ → hKPow E κ
   hWidthBound : ∀ E {s} (κ : Fin s → ℂ), Base E κ → HeightGapPrinciple E κ
   reduceFromBase : ∀ E {s} (κ : Fin s → ℂ), Base E κ → AxLogarithmicRelation E → RatioAlgebraicDependence E
   periodVector3 : ∀ E {s} (κ : Fin s → ℂ), Base E κ → HeightAlgebraicGerms → RatioAlgebraicDependence E → hPowDiv2 E

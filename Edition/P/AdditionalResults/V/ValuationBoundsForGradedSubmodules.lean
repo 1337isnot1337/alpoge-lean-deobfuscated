@@ -8,7 +8,7 @@ import P.AdditionalResults.M.ModPReductionHypothesisStatements
 import P.AdditionalResults.T.TraceBoundsAndIteratedOperators
 set_option autoImplicit false
 
-namespace DerivationHeights.ModPReduction.hPos13
+namespace DerivationHeights.ModPReduction.GradedModuleValuations
 open DerivationHeights.Frame2 hiding boundedStrip ValuationFamily IntegralChangeOfBasis DefiningMatrixHeightBound ForAllFieldPairs ReductionAxioms degreeTraceAndFrameReduction ReductionPreservesFrame Good IsUniformizingCoord ForAllGaloisExtensions boundedRepresentatives DescendingChainBound EquationHeightBound LogDerivativeBound2 productSpaceJacobianBound cartierReductionImpliesProductBound stabilityAndProductBoundImplyMatrix
 variable {𝕜 : Type} [Field 𝕜] [CharZero 𝕜] [Algebra.IsAlgebraic ℚ 𝕜]
 open Filter BoundContext Submodule BoundContext.InfiniteDepthScaling
@@ -143,4 +143,4 @@ theorem valuation_bound_of_frame2 (logDerivativeBound_holds : LogDerivativeBound
       (pow_lt_pow_right₀ β (Nat.mul_lt_mul_of_pos_right (lt_add_one _) hs)) p0)
 
 end
-end DerivationHeights.ModPReduction.hPos13
+end DerivationHeights.ModPReduction.GradedModuleValuations

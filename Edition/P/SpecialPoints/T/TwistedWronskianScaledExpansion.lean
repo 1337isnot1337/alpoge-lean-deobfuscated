@@ -9,13 +9,13 @@ import P.SpecialPoints.T.TwistedRationalPullbackStructure
 
 set_option autoImplicit false
 set_option synthInstance.maxSize 9999
-namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
-open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial Filter Topology hLtMulDivSucc.K
+namespace PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds
+open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial Filter Topology ModelValuationsAndHeights.K
 open W (domainComplexDimension reindexRat)
 open Morphism3 (hom)
 variable {D : Datum2} {κ : Type} {M w r Z Δ d₀ : ℕ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {y₀ : Vec2 D.n ℝ}
   {η : Vec2 D.n ℝ → Fin r → ℂ} {𝒞 : Vec2 D.n ℝ → Prop}
-theorem hasScaledHomogeneousExpansion_pow (c : complementDigitSum D β cd) (it : scaleFactor5.ChartAnalyticityLaws) (pr : hPowDiv2.QuotientGrowthBound) (z : ScaleAtLeast65536 Z) (M0 : 0 < M) (hCubeMul : 3 ∣ M) (LaurentPoly : HasLocalProductExpansion.LaurentPoly D M η w) {α q δ} {k : ℂ} {j : ℕ}
+theorem hasScaledHomogeneousExpansion_pow (c : complementDigitSum D β cd) (it : scaleFactor5.ChartAnalyticityLaws) (pr : SubdataAndModularForms.QuotientGrowthBound) (z : ScaleAtLeast65536 Z) (M0 : 0 < M) (hCubeMul : 3 ∣ M) (LaurentPoly : HasLocalProductExpansion.LaurentPoly D M η w) {α q δ} {k : ℂ} {j : ℕ}
     (h : WronskianPullbackConditions β α q δ) (q0 : 0 < q) (hK6 : k ≠ 0) (c₀ : 𝒞 y₀) (fx : reindexRat α y₀ = y₀) (li : ∀ u a, scaleFactor5.isChartAnalyticAt D u y₀ → u y₀ ≠ 0 →
       (∀ᶠ x in 𝓝[D.X] y₀, u (reindexRat α x) = a * u x) → ∀ᶠ x in 𝓝[D.X] y₀, u x = u y₀) (I₀ : Fin (domainComplexDimension D + 1) → Fin r)
     (n₀ : W.directionalJetDet D β (fun x => η x ∘ I₀) y₀ ≠ 0) (hd : d₀ = (domainComplexDimension D + 1) * (Δ * (w * (domainComplexDimension D + 1) + 1) ^ domainComplexDimension D + 1)) (hj : j = w * (domainComplexDimension D + 1) + 1)
@@ -59,7 +59,7 @@ theorem hasScaledHomogeneousExpansion_pow (c : complementDigitSum D β cd) (it :
     choose a b a1 a2 a3 using fun (y : {y // 𝒞 y}) (o : Option (Fin (domainComplexDimension D + 1) → Fin r)) => g2 y y.2 (o.elim (.inr ∘ I₀) (.inl ∘ ·))
     exact ⟨a, b, a1, fun y I => by rw [hN, hN]; exact a2 y (some I), fun y => by rw [hN, hN']; exact a2 y none, a3⟩
   choose P p1 p2 using fun I => (LaurentPoly.2 j _).1 (hNHomog I)
-  have hModel := hBetaLe5.le_ack_iterate2 7 Z
+  have hModel := ThetaCoordinateBounds.le_ack_iterate2 7 Z
   obtain ⟨Q, ρ, hBoundedDef, hScalars, hAdNeg, hTensor⟩ := exists_bounded_homogeneous_solution (Z := A 7 Z) ((hcLe3 z).exists_model_with_given_periods 7) ⟨(Fintype.card_fin r).trans_le (l'.1.trans hModel), l'.2.1.trans hModel,
     by simpa using l'.2.2.trans hModel⟩ (x := fun (y : {y // 𝒞 y}) i => t y * η y i) (x' := fun y i => t y * η' y i) (a := a) (b := b)
     (fun y => ⟨fun i => ⟨weight_mono4 (t1 y y.2 i) hModel, weight_mono4 (t2 y y.2 i) hModel⟩, a1 y⟩) ⟨y₀, c₀⟩ I₀ (fun _ _ => Iff.rfl) p1 (ρ := k) ⟨fun y I => by
@@ -87,4 +87,4 @@ theorem hasScaledHomogeneousExpansion_pow (c : complementDigitSum D β cd) (it :
   refine ⟨_, Q, inv_ne_zero hRatioNe, fun I => ⟨(hBoundedDef I).1, ack_iterate_comp 4 7 Z ▸ (hBoundedDef I).2.2, fun y m => (hN I y).symm.trans ((eq_inv_mul_iff_mul_eq₀ hRatioNe).2
     (sub_eq_zero.1 ((c.eq_zero_of_eventually_zero_convex (hNHomog I₀).1.1 (homogeneous_coefficients_sub (homogeneous_const_mul _ (hScaledHomog I)) (hWeight I)).1.1 fun x m => ?_).resolve_left (fun u => n1 (u _ m₀)) y m)))⟩⟩
   linear_combination -hKlI I x m - N I x * hPairing x m
-end PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds

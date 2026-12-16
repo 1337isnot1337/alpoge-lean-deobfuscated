@@ -32,7 +32,7 @@ theorem theta_scaled_eq_const_mul_level (s : CellAssignment Ω) (z : Fin g → �
   obtain ⟨P, hP⟩ := s.exists_differential_equiv_rat
   obtain ⟨a, rfl⟩ := P.surjective z
   obtain ⟨d, d₀, hd⟩ := exists_common_theta_series_factor (M := 4) s ((4 : ℝ) • a)
-  refine ⟨d * ex (4 ^ 2 * (hcLe2 a.1 ⬝ᵥ Transcendence.K.remaining_condition Ω a)), mul_ne_zero d₀ (hBetaLe5.ex_ne_zero _), fun b => ?_⟩
+  refine ⟨d * ex (4 ^ 2 * (hcLe2 a.1 ⬝ᵥ Transcendence.K.remaining_condition Ω a)), mul_ne_zero d₀ (PiIExponential.ex_ne_zero _), fun b => ?_⟩
   have v := congrFun (s.shifted_eq_exp_smul 4 a) b
   simp only [Transcendence.K.scaledTranslatedThetaChar, Pi.smul_apply, smul_eq_mul, Nat.cast_ofNat] at v
   rw [hP, show (4 : ℂ) = ((4 : ℝ) : ℂ) by norm_num, ← periodMap_smul, hd, theta_const_eq_translate s, v]

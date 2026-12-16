@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace.AnalyticRigidity
 open Matrix Complex NumberField
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 HasIntegralHeightBound)
 variable {g M : ℕ}
 
 def IsDeepAtPrime (k : ComplexSubfield) (x : k) (A p : ℕ) : Prop := x ≠ 0 ∧ p.Prime ∧ ∃ (w : ValuationSubring k) (π : k),

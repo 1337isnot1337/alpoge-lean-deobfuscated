@@ -9,7 +9,7 @@ import P.PureShimura.W.WeightedConeRingAndIntegralClosure
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.K
+namespace PureShimura2.ModelValuationsAndHeights.K
 open Matrix MvPolynomial W W.Closure4 A Filter Topology
 open Siegel2 (NonzeroScalarProportional)
 
@@ -230,4 +230,4 @@ theorem complementDigitSum.controlledTensor [Fintype σ] (bs : ThetaBaseExistenc
       (norm_nonneg _)).trans a2.le))⟩, rfl⟩) (hO.inter_closure ⟨⟨e0, lt_add_one _⟩, c.commutant_bound_of_pow_sub bs down2 E S hWitness⟩)
   exact ⟨p.1, k1_2 hp.1, p.2, e.symm⟩
 
-end PureShimura2.hLtMulDivSucc.K
+end PureShimura2.ModelValuationsAndHeights.K

@@ -12,7 +12,7 @@ open MvPolynomial Filter Topology
 
 namespace SmoothHypersurfaces2.OperatorModel
 
-namespace hEstimate14
+namespace HomogeneousCoefficientSize
 variable {n : ℕ}
 
 theorem coeff_add2 (F G : ComplexPolynomial n) (α : Fin n →₀ ℕ) : (F + G).coeff α = F.coeff α + G.coeff α := by simp
@@ -51,9 +51,9 @@ theorem exists_quadratic_remainder_bound {g : ℂ → ℂ} {a : ℂ} (h : Analyt
     linear_combination -e1 - (t - a) * e2
   rw [e, norm_mul, norm_pow]
   exact mul_le_mul_of_nonneg_right ht.le (sq_nonneg _)
-end hEstimate14
+end HomogeneousCoefficientSize
 
-open hEstimate14 in
+open HomogeneousCoefficientSize in
 theorem homogeneous_coefficient_estimates : FoundationalBounds := by
   intro n d
   classical

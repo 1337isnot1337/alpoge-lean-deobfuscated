@@ -131,7 +131,7 @@ theorem abelianProd (y : AuxiliaryConstructionInputs) (h : IsProductDatum e) (pa
   rw [hGammaEqMulVec, s2, ← e1, ← e2] at this
   exact ⟨_, this⟩
 
-open Siegel2.hMulBound6 in
+open Siegel2.CongruenceAndGaloisLifting in
 theorem exists_conjugacy_trivial_mod_three (G : MixedShimura2.GeometricAndArithmeticHypotheses) {g M c 𝒯} (hg : MixedShimura2.Good g M c 𝒯) (base_ad_cube_mul_vec : 3 ∣ M) (hσ : σ (Siegel2.seq2 M) = Siegel2.seq2 M) {τ τ' : CoordinateFamily g}
     (h : GaloisRelated (Siegel2.siegelProof g) (Siegel2.thetaConstantAtLevel M) σ τ τ') : ∃ v, Siegel2.GaloisCompatibleData σ τ τ' v ∧ Siegel2.CongruentMod 3 (v 3) 1 := by
   obtain ⟨t, v, m, k, e, hk⟩ := hg.is_galois_of_algebraic_alg_closed σ τ h.1

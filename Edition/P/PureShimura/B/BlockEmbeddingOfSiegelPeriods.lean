@@ -10,10 +10,10 @@ import P.Siegel.R.RationalSymplecticActionOnSiegelSpace
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.WeightProof
+namespace PureShimura2.ModularFunctionBounds.WeightProof
 open Matrix Siegel2 SubmoduleModel
 open W (reindexRat realSquareMatrix FrameworkConditions IsTrivialOn Pair hasBoundedDenominator)
-open hPowDiv2 (symplecticTrace Db hPolar neatCompatibleMonoid ApproximableFamily taggedConsistencyRows IsBoundedIsogeny2 SeparatedByPoints queryKey)
+open SubdataAndModularForms (symplecticTrace Db hPolar neatCompatibleMonoid ApproximableFamily taggedConsistencyRows IsBoundedIsogeny2 SeparatedByPoints queryKey)
 variable {m g g' X Y B₁ : ℕ}
 section
 variable {R R' : Type} [CommRing R] [CommRing R'] {ψ e e₂ A A' : SquareMatrix m R} {B B' : MatrixFamily g' R} {S T : Matrix (SymplecticIndex g) (Fin m ⊕ SymplecticIndex g') R}
@@ -173,4 +173,4 @@ theorem period_points_close (V' : logT ρ ψ a e₂ z e y q i' l') (F' : IsLiftC
     rw [← Matrix.map_mul, ← Matrix.map_mul]; rfl, (SymplecticSplitting.map F _).mul, (SymplecticSplitting.map F' _).mul, ← Matrix.map_mul (L := φ), v, c,
     mul_assoc _ _ (realPeriodCoords φ), ← Matrix.map_mul, u]
 
-end PureShimura2.hDivMulLe.WeightProof
+end PureShimura2.ModularFunctionBounds.WeightProof

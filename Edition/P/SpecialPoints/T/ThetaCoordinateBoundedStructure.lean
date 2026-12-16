@@ -10,7 +10,7 @@ import P.PureShimura.W.WronskianJacobianDeterminants
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.HeightSizeComparisons.hFLe3
+namespace PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds
 open PureShimura2 PureShimura2.L Matrix Complex Filter Topology Metric
 open PureShimura2.FunctionalTranscendence (base_scale_input)
 open PureShimura2.FunctionalTranscendence.WronskianJacobian (mem_polynomialGrowth_of_eqOn)
@@ -129,4 +129,4 @@ theorem isDedekindDomain_integralClosure (hFinMod : FunctionalTranscendence.Defi
     simp only [basisThreePointLimit]; field_simp
     rw [pow_succ (LocalCompatibility2 K θ J _), this]; ring
 
-end PureShimuraBounds2.HeightSizeComparisons.hFLe3
+end PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds

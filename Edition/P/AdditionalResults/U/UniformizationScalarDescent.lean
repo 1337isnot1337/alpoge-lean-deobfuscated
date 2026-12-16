@@ -42,7 +42,7 @@ theorem TorsionUniformization.ratio_scalar_descends (h : TorsionUniformization A
   have key : ∀ a, j' (P.symm (T *ᵥ remaining_condition X.Ω (withTensor a))) = CoordinateFamily.map B e rfl (φ (π a)) := fun a => by
     rw [hj', ← hP, P.apply_symm_apply, mulVec_mulVec, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
       mul_nonsing_inv _ (Ne.isUnit hNormBounds), Matrix.one_mul, ← mulVec_mulVec, ← hIndexJ, ← hj, ← hπ]
-    exact hSizeBound8.ext_map_eq_map k rfl rfl _
+    exact GeometricBaseChange.ext_map_eq_map k rfl rfl _
   choose f hf using fun a => show ∃ b, withTensor b = P.symm (T *ᵥ remaining_condition X.Ω (withTensor a)) by
     obtain ⟨n, n0, hn⟩ := RationalLattice.exists_int_matrix_multiple a
     refine exists_rational_of_nsmul_mem_lattice (mul_ne_zero m0 n0) (k' ?_)
@@ -73,12 +73,12 @@ theorem eq_zero_of_torsion_eq_zero {φ : Hypotheses.GeometricPoint2 A →+ Hypot
     (L := (J.map e).mulVecLin) fun x q => by
       obtain ⟨m, m₀, q⟩ := q.exists_nsmul_eq_zero
       obtain ⟨P, hP⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.geometric_divisibility_and_torsion) rfl m₀.ne' q
-      rw [mulVecLin_apply, ← hIndexJ, ← hP, hSizeBound8.ext_map_eq_map, z P, map_zero]
+      rw [mulVecLin_apply, ← hIndexJ, ← hP, GeometricBaseChange.ext_map_eq_map, z P, map_zero]
       refine isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨m, m₀, map_injective_of_field A e rfl ?_⟩
       rw [map_nsmul, hP, q, map_zero]
   refine AddMonoidHom.ext fun P => map_injective_of_field B e rfl ?_
   obtain ⟨x, hx⟩ := hu.surj (CoordinateFamily.map A e rfl P)
-  rw [← hSizeBound8.ext_map_eq_map k rfl rfl, ← hx, hIndexJ, ← mulVecLin_apply, l]
+  rw [← GeometricBaseChange.ext_map_eq_map k rfl rfl, ← hx, hIndexJ, ← mulVecLin_apply, l]
   simp
 
 end diagonalEqualizer.stepFiber

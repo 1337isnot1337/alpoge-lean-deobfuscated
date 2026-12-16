@@ -129,7 +129,7 @@ theorem affine_height_int_cast_le_abs (n : ℤ) : boundedNormalizedHeight (n : k
   obtain ⟨n, rfl | rfl⟩ := Int.eq_nat_or_neg n <;> simpa [boundedNormalizedHeight, logHeight₁_neg] using this n
 theorem affine_height_aeval_le (t : σ → k) {f : MvPolynomial σ ℤ} (h : Condition X f) :
     boundedNormalizedHeight (aeval t f) ≤ ((X + 1) ^ Fintype.card σ * (2 ^ X + 1 + X) : ℕ) * (ht t + 1) := by
-  obtain ⟨h1, h2⟩ := hTwoLeShift.weight_polynomial_matrix_bound _ _ _ _ h
+  obtain ⟨h1, h2⟩ := PolynomialCoefficientEstimates.weight_polynomial_matrix_bound _ _ _ _ h
   have t0 := hPos12 t
   rw [f.as_sum, map_sum]
   refine (affine_height_sum_le _ _).trans ((add_le_add_right (Finset.sum_le_card_nsmul _ _ (2 ^ X + X * ht t) fun μ hμ => ?_) _).trans ?_)

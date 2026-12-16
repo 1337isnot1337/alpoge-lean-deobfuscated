@@ -14,11 +14,11 @@ import Mathlib.Analysis.PSeries
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EntrywiseAnalyticAt.G.I
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.U Filter Topology
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.U Filter Topology
 open W (FrameworkConditions norm2 isIrreducibleDatum)
 open NormedSpace (exp)
-open N.hBound6 (killingBilin twistTerm expAdLinear)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear)
+open scoped N.NilpotentOrbitDegeneration
 open Function
 section
 variable {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
@@ -232,7 +232,7 @@ theorem mem_traceOrthogonalCenter_and_ad_mem {T C s : ℕ} {τ : Fin s → ℝ} 
   have M := (all_domains D).cartanDecompositionPoint x B.1
   have C := Z.C
   have hLogMulPos := mul_pos (Nat.cast_pos.2 C0) (Real.log_pos (show (1 : ℝ) < T by linarith [B.2.1]))
-  obtain ⟨φ, r⟩ := N.hBound6.mem_roots_map_of_eval_eq_zero (D := D)
+  obtain ⟨φ, r⟩ := N.NilpotentOrbitDegeneration.mem_roots_map_of_eval_eq_zero (D := D)
   obtain ⟨_, e, b, -, O, F, -, b1, hBaseBound, hBaseAux⟩ := (all_domains D).eventual_base_mem r Z.F Z.D
     (fun b => reduce_integer_eq (P := P) a b ▸ fun φ _ m => cast_mem_realSpan (mem_real_span_iff_rho_add_central.1 m φ)) B.1
   have st := (hBaseAux Finset.univ (by simp)).1

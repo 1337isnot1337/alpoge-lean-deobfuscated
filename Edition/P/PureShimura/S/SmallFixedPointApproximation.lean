@@ -14,12 +14,12 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix PureShimura2.L
 open W (realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn approxClosure SubFamily isIrreducibleDatum)
 open N.A (cartanInnerProduct IsZeroWeightSupported TriBits Dual weightFiltration6 SizeAtMost2 inducedMap mem_weightSubmodule_iff weightSubmodule_le_of_basis_mem weightSubmodule_antitone basis_mem_weightSubmodule_self cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
+open scoped N.NilpotentOrbitDegeneration
 variable {n : ℕ} {D : Datum2} {x u : Vec2 D.n ℝ} {P : IntGL D.n} {T : ℝ}
 theorem bounded_form_witness_poly_exponent (z : IntegralKernelBasisBounds) (n : ℕ) : PureShimuraBounds2.WeightedTensor.ExponentVector (PureShimuraBounds2.WeightedTensor.Condition n) (PureShimuraBounds2.WeightedTensor.affineLineGrading 9) PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => ∀ (D : Datum2) x P (T : ℝ) (ι : Type) (A : ι → Vec2 D.n ℝ →ₗ[ℝ] Vec2 D.n ℝ), D.n ≤ n → BoundedSubdatumReduction D x P T →
     (∀ a i, A a (coordinateVector2 P i) ∈ integralLattice3 D.n ∧ 𝐐[D, x] (A a (coordinateVector2 P i)) (A a (coordinateVector2 P i)) ≤ T) → ∃ v, BoundedKernelBasis D x (T ^ c) A v := by
@@ -147,4 +147,4 @@ theorem small_fixed_point_approx_of_bounds (w : ReductionTheoryBounds) (z : Inte
     rw [e0, hSumFixed, mulVec_zero] at this
     exact this.symm
 theorem small_fixed_point_reduction_holds : SmallFixedPointReduction := fun _ => small_fixed_point_approx_of_bounds
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

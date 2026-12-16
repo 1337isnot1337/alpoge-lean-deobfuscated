@@ -64,7 +64,7 @@ theorem SubFamily.projMinor_ne_zero_of_centralizer (w : ω ∈ bracketCentralize
 theorem SubFamily.mem_block_zero_of_fixes (a : harm A g) (f : ∀ s, IsKernelCompatible A h s → g *ᵥ s = s) (p : c ∈ extendedDegree A d) : g ∈ Condition K c {0} := by
   obtain ⟨s, k, e⟩ := σ.monomialDominance p
   exact mem_block_zero_of_commute_diag (by rw [← e, a, f s k])
-theorem SubFamily.exists_centralizer_family_multiplicative (ex : hPowDiv2.sl2TripleExpIdentities) (a1 : harm A g) (e : g * g' = 1) (a2 : ∀ ω ∈ bracketCentralizer A, Commute ω g) (f : ∀ s, IsKernelCompatible A h s → g *ᵥ s = s) :
+theorem SubFamily.exists_centralizer_family_multiplicative (ex : SubdataAndModularForms.sl2TripleExpIdentities) (a1 : harm A g) (e : g * g' = 1) (a2 : ∀ ω ∈ bracketCentralizer A, Commute ω g) (f : ∀ s, IsKernelCompatible A h s → g *ᵥ s = s) :
     ∃ ω : Fin n → SquareMatrix n K, (∀ a, ω a ∈ bracketCentralizer A ∧ compressionDet (supportProjection K d) (ω a) ≠ 0 ∧ (d a = 0 → ω a = 1) ∧ g *ᵥ ε *ᵥ Pi.single a 1 = ω a *ᵥ ε *ᵥ Pi.single a 1) ∧
       ∀ i a b, A (Pi.single i 1) a b ≠ 0 → compressionDet (supportProjection K d) (ω a) = compressionDet (supportProjection K d) (ω i) * compressionDet (supportProjection K d) (ω b) := by
   have l := σ.toIsNondegenerateLieBracket
@@ -120,7 +120,7 @@ theorem coeffValLe_mul3 {K : Type} [NormedField K] {a b : SquareMatrix n K} {c c
   rw [Matrix.mul_apply]
   simpa using norm_sum_le_of_le Finset.univ fun k _ => norm_mul_le_of_le (p i k) (q k j)
 
-variable {p : ℕ} [Fact p.Prime] {A : LinearAdMaps n ℚ_[p]} {ε : SquareMatrix n ℚ_[p]} {h : Vec2 n ℚ_[p]} {d : Fin n → ℤ} (σ : SubFamily A ε h d) (ex : hPowDiv2.sl2TripleExpIdentities)
+variable {p : ℕ} [Fact p.Prime] {A : LinearAdMaps n ℚ_[p]} {ε : SquareMatrix n ℚ_[p]} {h : Vec2 n ℚ_[p]} {d : Fin n → ℤ} (σ : SubFamily A ε h d) (ex : SubdataAndModularForms.sl2TripleExpIdentities)
 include σ ex
 theorem SubFamily.tor {ι : Type} {m m' : ι → SquareMatrix n ℚ_[p]} (a : ∀ i, harm A (m i) ∧ m i * m' i = 1 ∧ (∀ ω ∈ bracketCentralizer A, Commute ω (m i)) ∧
     ∀ s, IsKernelCompatible A h s → m i *ᵥ s = s) (b : TwistedWronskianAutomorphy fun i => (1 - ε) * m i) :

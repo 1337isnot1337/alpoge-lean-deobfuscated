@@ -69,7 +69,7 @@ theorem height_bound_of_offdiag (base : ThetaBaseExistence) (alg : ThetaAlgebrai
       (dvd_mul_vec_of_dvd β.1 hBRelation i)
     rwa [mulVec_mulVec, Units.mul_inv_cancel_right, ← Pi.add_apply, mulVec_sub, ← mulVec_mulVec, sub_add_sub_cancel] at this
   obtain ⟨q, -, v, m₀, -⟩ := exists_orbit_subset_with_same_saturation 1 one_pos x a
-  obtain ⟨Y, -, h⟩ := Siegel2.hMulBound6.exists_uniform_witness_of_dvd_mono ((fieldInput2 D U' y' ht'.1).1 {q} (Set.singleton_subset_iff.2 (T.wf _ _ _ _ m₀).2.1)
+  obtain ⟨Y, -, h⟩ := Siegel2.CongruenceAndGaloisLifting.exists_uniform_witness_of_dvd_mono ((fieldInput2 D U' y' ht'.1).1 {q} (Set.singleton_subset_iff.2 (T.wf _ _ _ _ m₀).2.1)
     isCompact_singleton) (fun Y n => ∃ β ∈ D.level2 3, act2 β⁻¹ '' D.subspaceSlice U' y' = Y ∧ act2 β q ∈ D.subspaceSlice U' y' ∧ sameValueAt n (β.1 * v n) (u n))
     (fun Y n n' p d ⟨β, a, e, b, c⟩ => ⟨β, a, e, b, sameValueAt_trans (sameValueAt_mul2 congr_refl2 ((T.wf _ _ _ _ m₀).2.2.2.1 n n' p d))
       (sameValueAt_trans (sameValueAt_of_dvd d c) (sameValueAt_symm ((T.wf _ _ _ _ m).2.2.2.1 n n' p d)))⟩) fun n p => by

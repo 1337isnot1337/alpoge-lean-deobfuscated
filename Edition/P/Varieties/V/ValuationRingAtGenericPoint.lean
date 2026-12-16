@@ -25,14 +25,14 @@ theorem exists_valuation_of_generic_point : GeometricHypotheses → primeReducti
   have x0 : ev (X l) ^ e ≠ 0 := pow_ne_zero e (mt (h0 _ 1 (isHomogeneous_X _ l)) (hXBound l))
   obtain ⟨V, v1, v2, v3⟩ := Projective2.exists_valuation_of_homogeneous_prime ev hEvC p0 h0 (fun c h => Ideal.mem_comap.2 (by
       rw [map_C, (IsLocalRing.residue_eq_zero_iff c).2 h, C_0]
-      exact zero_mem _)) (B.hMulLe17.exists_homogeneous_localization_subring ev p0 h0) x0 (e := e) (fun f k h z => by
+      exact zero_mem _)) (B.HomogeneousLocalizationValuation.exists_homogeneous_localization_subring ev p0 h0) x0 (e := e) (fun f k h z => by
       have q := ((isHomogeneous_X_pow l e).mul h).map O.subtype
       obtain ⟨c, f₀, hKerIff, hValLe, hSubMem⟩ := cn _ _ (Nat.le_add_right e k) q fun t => mul_ne_zero x0 z (by
         rw [← map_pow, ← map_mul, ← hEv]
         exact (thetaProducts.1 _ _ q).1 t)
       have := (thetaProducts.1 _ _ (q.sub ((hKerIff.map _).C_mul c))).1 hSubMem
       rw [map_sub, hEv, map_mul ev, map_pow, map_mul, aeval_C, hEv, sub_eq_zero] at this
-      exact ⟨c, f₀, hKerIff, hValLe, this⟩) (B.hMulLe17.all ev (K := K) (fun c => by
+      exact ⟨c, f₀, hKerIff, hValLe, this⟩) (B.HomogeneousLocalizationValuation.all ev (K := K) (fun c => by
       obtain ⟨a, b, -, rfl⟩ := IsFractionRing.div_surjective O c
       exact ⟨a, b, by rw [hEvC, hEvC]; exact map_div₀ _ _ _⟩) (by simp only [hEvX]; exact thetaProducts.2))
   refine ⟨V, v1, fun f k i h => ?_, by simp only [hEv]; exact v3⟩

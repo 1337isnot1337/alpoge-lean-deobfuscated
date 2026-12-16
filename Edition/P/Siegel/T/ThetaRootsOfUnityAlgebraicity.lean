@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.ValuationGaloisDescent
 open Matrix Siegel2.uniformHeightOrSubspace NumberField IsDedekindDomain WithZero
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2)
 variable {g : ℕ}
 
 lemma isAut_of (h : F.domainAutomorphismProperties) : isAutomorphismMatrix := fun L c => (h L c).1

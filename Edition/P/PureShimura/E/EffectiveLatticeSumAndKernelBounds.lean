@@ -14,11 +14,11 @@ variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EntrywiseAnalyticAt.G.I
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.U Filter Topology
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.U Filter Topology
 open W (FrameworkConditions norm2 isIrreducibleDatum)
 open NormedSpace (exp)
-open N.hBound6 (killingBilin twistTerm expAdLinear)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear)
+open scoped N.NilpotentOrbitDegeneration
 open Function
 section
 variable {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]

@@ -15,7 +15,7 @@ noncomputable section
 
 open MvPolynomial
 
-namespace SmoothHypersurfaces2.Vojta.hTransformEq
+namespace SmoothHypersurfaces2.Vojta.SIntegerReduction
 variable {n d : ℕ} {A K : Type} [CommRing A] [CommRing K]
 
 theorem exists_GL_lift_of_entries_in_range (f : A →+* K) (inj : Function.Injective f) (γ : GL (Fin n) K)
@@ -91,4 +91,4 @@ theorem one_le_log_norm_discriminant_bound {K : Type} [Field K] [NumberField K] 
     exact Real.log_intCast_nonneg _
   linarith
 
-end SmoothHypersurfaces2.Vojta.hTransformEq
+end SmoothHypersurfaces2.Vojta.SIntegerReduction

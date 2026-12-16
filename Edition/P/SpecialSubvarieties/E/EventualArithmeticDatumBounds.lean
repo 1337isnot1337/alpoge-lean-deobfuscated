@@ -8,7 +8,7 @@ import P.SpecialSubvarieties.S.SymplecticGrowthComponentBounds
 import P.MixedShimura.L.LevelGroupActionAndDimensionLemmas
 
 set_option autoImplicit false
-namespace ShimuraComponentBounds.hVolumeBound
+namespace ShimuraComponentBounds.OptimalSubvarietyBounds
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum Filter
 variable {n : ℕ} {D : ActionCompatibilityData n} {μ₀ : Vec2 n ℂ} {Γ : Subgroup (IntGL n)}
 
@@ -41,4 +41,4 @@ theorem arithmetic_result_of_auxiliary_inputs : QualitativeGrowthReduction := fu
   exact ⟨_, finiteIndex n D μ₀ h₀ Λ Γ R _ r1 r2 hGpBound hArBound (fun x z l => hMonoAdd ((ack_mono_right 6).iterate 1 (Nat.add_le_add_right (c2 (hMonoAdd l)) _)))
     (hSubAddSingle n D μ₀ h₀ Λ _ gp.1 (pa n D μ₀ h₀ Λ _ _ _ _ 𝒯 _ _ (_ + 65536) _ c' gp.1 hModSpec s1 s2 le_add_self le_self_add hMonoAdd
       (fun _ => le_add_self) d1 d2 f))⟩
-end ShimuraComponentBounds.hVolumeBound
+end ShimuraComponentBounds.OptimalSubvarietyBounds

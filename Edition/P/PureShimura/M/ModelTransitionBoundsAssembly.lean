@@ -8,9 +8,9 @@ import P.PureShimura.R.RetractionPadicIntertwining
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.ModelTransition
+namespace PureShimura2.PadicLevelBounds.ModelTransition
 open Matrix Finset LevelBoundAlgebraic LiftedCellExistence ModularImageIndex HeightsFromUniform PureShimura2.L
-open hPowDiv2 (hMem8 hPolar)
+open SubdataAndModularForms (hMem8 hPolar)
 open W (reindexRat realSquareMatrix)
 open Transfer4 (Lower2)
 
@@ -225,4 +225,4 @@ theorem exists_bounded_algebraic_lift (haStep : BlockAnnihilationCriterion) (hbS
   · rw [mul_smul_comm, smul_mul_assoc, show hMem8 (z • _) = (z : ℂ) • hMem8 _ from ext fun _ _ => Rat.cast_mul _ _, Matrix.mul_smul,
       Matrix.smul_mul, smul_mulVec, p j o b u, smul_zero]
 
-end PureShimura2.hEAux7.ModelTransition
+end PureShimura2.PadicLevelBounds.ModelTransition

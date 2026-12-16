@@ -10,7 +10,7 @@ import P.SpecialPoints.I.IteratedGrowthBoundInstances
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix PureShimura2.L PureShimura2.LT.A Polynomial IntermediateField PureShimuraBounds2.W
 variable {D : Datum2}
 theorem _root_.PureShimuraBounds2.W.exists_complex_torsion_values (h : hasBoundedFullSymmetricFrame D) : ∃ Z, hBetaLe5 D (K := ℂ) Z := by
@@ -57,9 +57,9 @@ theorem _root_.PureShimuraBounds2.W.torsionValues_complex_iff {Z} : hBetaLe5 D (
   ⟨fun h => ⟨h.1, fun M a b => toLin'.map_eq_zero_iff.1 (LinearMap.ker_eq_top.1 (h.2 _ a b))⟩, fun h => ⟨h.1, fun W a b =>
     let ⟨M, e⟩ := exists_matrix_kernel_eq2 W
     eq_top_iff.2 fun x _ => (e x).1 (by rw [h.2 M ((e _).2 a) fun c w m => (e _).2 (b c w ((e w).1 m)), zero_mulVec])⟩⟩
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M
 namespace PureShimuraBounds2.W
-open PureShimura2 PureShimura2.hPowDiv2.M K Polynomial IntermediateField
+open PureShimura2 PureShimura2.SubdataAndModularForms.M K Polynomial IntermediateField
 variable {D : Datum2} {R : ℕ}
 set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
@@ -69,13 +69,13 @@ theorem torsionValues_definable_bound (adjugateTracePairing : complexEquivalence
   have : levelPowerOperator (hcLe3 b) D.n 0 := ⟨l⟩
   have : ∀ i, smallCols ℂ (hcLe3 b) ((D.L.c i).map (Int.cast : ℤ → ℂ)) 1 := fun i => ⟨fun y => (smallCols.int (E := ℂ) (c := D.L.c i y.1 y.2.1)
     (h := ⟨Int.ofNat_le.1 ((Int.natCast_natAbs _).trans_le (hc _ _ _))⟩) (i := 0)).al y.2.2⟩
-  simp only [torsionValues_complex_iff, hPowDiv2.M.IsTranslationBound, ad]
+  simp only [torsionValues_complex_iff, SubdataAndModularForms.M.IsTranslationBound, ad]
   exact predicate_bound_at_level (hcLe3 b) 40
 theorem identity_bound_le_ackermann (R : ℕ) : factorialHeightBound ((R + 1) ^ R * 2 ^ R) ≤ A 30 R := by
   simp only [factorialHeightBound, resultantBound]
   exact N.ground_le_iterated_scale _
 theorem exists_padic_torsion_values_of_frame (adjugateTracePairing : complexEquivalenceExtension) (wi : complexFiberWitnesses) (mem_roots_map_of_eval_eq_zero : coordinateHeightTransfer) (fl : boundedPrimitiveElementStatement) (li : algebraicHeightProperties) (b : ScaleAtLeast65536 R) (l : D.n ≤ R) (hc : ∀ i j k, |D.L.c i j k| ≤ R)
-    (h : hPowDiv2.hasBoundedFullSymmetricFrame D) : ∃ r ≤ A 74 R, ∃ _ : Fact r.Prime, 16 ≤ r ∧ ∃ Z, hBetaLe5 D (K := ℚ_[r]) Z ∧ ∀ i j, ‖Z i j‖ ≤ 1 := by
+    (h : SubdataAndModularForms.hasBoundedFullSymmetricFrame D) : ∃ r ≤ A 74 R, ∃ _ : Fact r.Prime, 16 ≤ r ∧ ∃ Z, hBetaLe5 D (K := ℚ_[r]) Z ∧ ∀ i j, ‖Z i j‖ ≤ 1 := by
   obtain ⟨Z, h⟩ := exists_complex_torsion_values h
   have : levelPowerOperator (hcLe3 b) D.n 0 := ⟨l⟩
   have c : lexKey ℂ (Fin 3 → Fin 3 → Fin D.n → ℂ) ≤ A 40 R := le_affineLineGrading_of_le (hcLe3 b) _ 40

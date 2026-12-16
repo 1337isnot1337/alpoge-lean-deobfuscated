@@ -13,7 +13,7 @@ namespace PureShimura2.AlgebraicIdempotentExists.Q
 open Matrix Complex PureShimura2.Z.logT
 open Transfer4 (Lower2)
 open W (reindexRat AdmissibleExtension isIrreducibleDatum IntegralBoundedRelation IsBoundedAlgebraic HasBoundedRepresentative Le ExplicitAbc CoordinateRankEmbedding scaledOrbitSet GaussianRayAgreement domainComplexDimension)
-open hPowDiv2 (hasBoundedRepresentationData)
+open SubdataAndModularForms (hasBoundedRepresentationData)
 open W.BoundedIntegralClosure (bounded_integrality_closure)
 open GeometricPointStabilizers (SymplecticGrowth ThetaHeightUnderHeckeBound)
 variable {D₀ D : Datum2} {κ κ' : Type} [Fintype κ] [Fintype κ'] {B B' : ℝ}

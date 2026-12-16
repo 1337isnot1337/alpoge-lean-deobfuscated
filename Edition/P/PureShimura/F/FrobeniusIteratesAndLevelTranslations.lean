@@ -9,7 +9,7 @@ import P.PureShimura.P.PadicChartAndGaugeBasicLemmas
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.hInitialBound3
+namespace PureShimura2.FrobeniusChartsAndTransfer.DualNumberAndFrobeniusLifts
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
 open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex PreservesIntegralityOnKernel BoxTagIndex SchemeClass)
 
@@ -270,4 +270,4 @@ theorem intervalGrading (output : boundedFiberWitnesses) (ty : UniqueFrobeniusLi
     rw [← this, eq_zero_of_dvd_all_pow U.pad fun i => extensionWitness i r fun α y _ _ _ o t => k α y _ _ _ o t ▸ dvd_zero _, map_zero],
     hComp10 K.hp.2 intervalProjection2.del m l f hBranch6 m' output l' f' t h h' (cm _ _ z _ _ P hProp7 b b')⟩
 
-end PureShimura2.hCoordBounds.hInitialBound3
+end PureShimura2.FrobeniusChartsAndTransfer.DualNumberAndFrobeniusLifts

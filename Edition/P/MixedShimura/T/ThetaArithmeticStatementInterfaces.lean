@@ -95,7 +95,7 @@ def ThetaProductExpansion (E : Matrix ι ι ℤ) (J : Matrix ι ι ℝ) (θ : (�
       (∀ m, ζ m ^ (2 * (2 * D ^ 2 * M) ^ 2) = 1) ∧ ∀ y : ι × κ → ℝ,
       s * ∏ j, twistedTranslate E (survives M fun i => c (i, j)) θ (fun i => ((D : ℝ)⁻¹ • realMatrix (queryKey A) *ᵥ y) (i, j)) =
         ∑ m, ζ m * ∏ j, twistedTranslate E (survives (2 * D ^ 2 * M) fun i => x m (i, j)) θ fun i => y (i, j)
-def ThetaSymmetry : Prop := ModularTransformationAxioms ∧ ∀ g, ∀ τ ∈ Siegel2.siegelProof g, ThetaProductExpansion (-J (Fin g) ℤ) (-Siegel2.hcLe2 τ) (Siegel2.hErrorNonneg2.realOrder τ)
+def ThetaSymmetry : Prop := ModularTransformationAxioms ∧ ∀ g, ∀ τ ∈ Siegel2.siegelProof g, ThetaProductExpansion (-J (Fin g) ℤ) (-Siegel2.hcLe2 τ) (Siegel2.ThetaAndLieBounds.realOrder τ)
 def upperRightBlock {R : Type} (A : Matrix (ι × Fin 2) (ι × Fin 2) R) : Matrix ι ι R := of fun i j => A (i, 0) (j, 1)
 def BoundedBasisChangeSpanning : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι], ∃ m c : ℕ, ∀ (E : Matrix ι ι ℤ) J (X : ℝ), ArithmeticCompatibleForms E J → Std E →
   0 ≤ X → Small2 (IntLatticeEnd J) X → ∃ (A : Fin m → Matrix (ι × Fin 2) (ι × Fin 2) ℤ) (D : Fin m → ℕ),

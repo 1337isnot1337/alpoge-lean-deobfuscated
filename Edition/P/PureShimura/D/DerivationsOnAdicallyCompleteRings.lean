@@ -9,7 +9,7 @@ import P.PureShimura.F.FrobeniusLiftsAndTeichmullerRigidity
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.extendLie.R
-open hCoordBounds.E IsLocalRing Polynomial
+open FrobeniusChartsAndTransfer.E IsLocalRing Polynomial
 open Ideal.Quotient (mk mk_surjective)
 
 variable {p n : ℕ} {R S B : Type} [CommRing R] [CommRing S] [CommRing B] {t : Fin n → R} {ι : R →+* S} {d : Fin n → Derivation ℤ S S}

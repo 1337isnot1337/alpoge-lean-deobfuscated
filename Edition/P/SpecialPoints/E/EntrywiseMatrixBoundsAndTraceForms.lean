@@ -14,10 +14,10 @@ set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 noncomputable section
 namespace PureShimuraBounds2.W.LocalDerivativeBoundTransfer
-open Matrix Finset PureShimura2 PureShimura2.L AlgebraicHeight PureShimura2.hDivMulLe PureShimura2.hDivMulLe.ScalarDescent PureShimura2.hDivMulLe.SubmoduleModel Filter
+open Matrix Finset PureShimura2 PureShimura2.L AlgebraicHeight PureShimura2.ModularFunctionBounds PureShimura2.ModularFunctionBounds.ScalarDescent PureShimura2.ModularFunctionBounds.SubmoduleModel Filter
 open PureShimuraBounds2.WeightedTensor (Sc residualTerm2 polynomial_bound_of_rat_bound rat_bound_of_polynomial_bound datum_bound_iff)
 open PureShimura2.W (reindexRat realSquareMatrix Pair)
-open PureShimura2.hPowDiv2 (GaussianFiltrationData)
+open PureShimura2.SubdataAndModularForms (GaussianFiltrationData)
 section
 variable {K a b c : Type} [Field K] {R i k : ℕ} {x y : K} {M M' : Matrix a b K}
 def Z (R k : ℕ) (x : K) : Prop := flagWeightsSatisfy (scale2^[4 * k] R) x

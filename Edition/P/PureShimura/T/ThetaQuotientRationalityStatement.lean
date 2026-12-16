@@ -12,7 +12,7 @@ set_option synthInstance.maxHeartbeats 80000
 set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open W (isIrreducibleDatum AdmissibleExtension)
 open MvPolynomial (eval) in
 def thetaQuotientRationalityStatement : Prop := ∀ g, PureShimuraBounds2.WeightedTensor.BoundedEventuallyOnPositiveMultiples (PureShimuraBounds2.WeightedTensor.affineLineGrading 56) (PureShimuraBounds2.WeightedTensor.Condition g) fun M => ∀ (D : Datum2) r τ B q p b 𝒥 Γ Y d, 0 < b → 0 < p → isIrreducibleDatum D → ApproximableFamily (g := g) D 1 r τ B q →
@@ -23,4 +23,4 @@ def thetaQuotientRationalityStatement : Prop := ∀ g, PureShimuraBounds2.Weight
 theorem thetaQuotientRationalityStatement.to_combined_input : thetaQuotientRationalityStatement  → thetaAlgebraicityStatement  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance thetaQuotientRationalityStatement.coe : Coe (thetaQuotientRationalityStatement ) (thetaAlgebraicityStatement ) := ⟨thetaQuotientRationalityStatement.to_combined_input⟩
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

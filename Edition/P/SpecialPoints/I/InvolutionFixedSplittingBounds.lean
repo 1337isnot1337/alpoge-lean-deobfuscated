@@ -11,12 +11,12 @@ import P.SpecialPoints.A.AnnihilatorNormLowerBounds
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.TorusRealizesGoodSet
-open Matrix Complex Metric Filter Topology PureShimura2 PureShimura2.hKDLeW
+open Matrix Complex Metric Filter Topology PureShimura2 PureShimura2.HolomorphicDomainCharts
 open W (FrameworkConditions IsTrivialOn)
-open hPowDiv2 (hPolar domainSeparation rho2 realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound step2)
+open SubdataAndModularForms (hPolar domainSeparation rho2 realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound step2)
 open EntrywiseAnalyticAt (blockMinGram tensor2 ProjectiveThetaImageInvariance)
 open EntrywiseAnalyticAt.P (matrixPointMap_mem_polyGrowth matrixPointMap_one)
-open hDivMulLe.Std (domainPairMatrix_automorphism_invariant)
+open ModularFunctionBounds.Std (domainPairMatrix_automorphism_invariant)
 variable {D : Datum2}
 
 theorem ad_basepoint_eq_zero_of_sum_mul_eq_zero {t : Fin 2 → SquareMatrix D.n ℝ} (h : step2 D t) (w : Vec2 D.n ℝ) (e : (1 + t 0 + (1 + t 1)) *ᵥ ad D.L ℝ D.y₀ *ᵥ w = 0) :

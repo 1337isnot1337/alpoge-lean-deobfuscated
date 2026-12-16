@@ -8,11 +8,11 @@ import P.PureShimura.C.ConjugatedProjectionRankBound
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ProjectionRank
+namespace PureShimura2.ModularFunctionBounds.ProjectionRank
 open Matrix NormedSpace SubmoduleModel PureShimura2.L PureShimura2.scaleFactor5.SpanProjection Module
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum FrameworkConditions Pair AdmissibleExtension ExponentVector)
-open hPowDiv2 (hPolar GaussianFiltrationData)
-open hPowDiv2.A
+open SubdataAndModularForms (hPolar GaussianFiltrationData)
+open SubdataAndModularForms.A
 open ScalarDescent (tensor2 mem_kernelImage_iff rank_eq_rank_mul_add_finrank_meet linearCombo slotDegree exp_pair_mem aeval_pair_mem3)
 
 section
@@ -227,4 +227,4 @@ theorem rank_gap_of_global_positivity (pos : GlobalPositivityFromOnePoint) : ran
     sub_self, show countable_algebraicClosure_rat (0 : Vec2 m ℚ) = 0 from funext fun _ => Rat.cast_zero, mulVec_zero, zero_add] at this
   exact (mulVec_mulVec _ _ f').symm.trans this
 
-end PureShimura2.hDivMulLe.ProjectionRank
+end PureShimura2.ModularFunctionBounds.ProjectionRank

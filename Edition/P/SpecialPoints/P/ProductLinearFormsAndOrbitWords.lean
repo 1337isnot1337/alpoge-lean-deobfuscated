@@ -11,13 +11,13 @@ import P.SpecialPoints.P.PredicateBoundsAndQuantifierRules
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.HomogeneousCoordinateAlgebra
+namespace PureShimuraBounds2.ThetaCoordinateBounds.HomogeneousCoordinateAlgebra
 set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
-open PureShimura2 PureShimura2.Datum2 PureShimuraBounds2.K MvPolynomial Matrix PureShimura2.hLtMulDivSucc.K PureShimura2.EntrywiseAnalyticAt.P
+open PureShimura2 PureShimura2.Datum2 PureShimuraBounds2.K MvPolynomial Matrix PureShimura2.ModelValuationsAndHeights.K PureShimura2.EntrywiseAnalyticAt.P
 open EntrywiseAnalyticAt (certificateBoxes domainActionMatrix)
-open hPowDiv2 (coefficientSpace GradingRep)
-open hPowDiv2.IsFreeSeparatingTheta (mem_coefficientSpace_iff2 isAut_unipotent_real certificateBoxes_arithmeticAction slash_eq_self_of_mem)
+open SubdataAndModularForms (coefficientSpace GradingRep)
+open SubdataAndModularForms.IsFreeSeparatingTheta (mem_coefficientSpace_iff2 isAut_unipotent_real certificateBoxes_arithmeticAction slash_eq_self_of_mem)
 theorem exists_bounded_word_smul_eq {G Q : Type} [Group G] [MulAction G Q] [Finite Q] {S : Set G} (q₀ : Q) (tr : ∀ q, ∃ g ∈ Subgroup.closure S, g • q₀ = q)
     {P : ℕ → G → Prop} (p0 : ∀ n, P n 1) (p1 : ∀ n g s, P n g → s = 1 ∨ s ∈ S ∨ s⁻¹ ∈ S → P (n + 1) (s * g)) (q : Q) :
     ∃ g, P (Nat.card Q) g ∧ g • q₀ = q := by
@@ -52,10 +52,10 @@ section
 variable {Q κ : Type} [Fintype Q] [Fintype κ] [DecidableEq κ] {v v' : Q → κ → ℂ}
 def selectCoordinateBlock (v : Q → κ → ℂ) (a : κ → Fin (Fintype.card Q + 1)) : ℂ := ∏ q, (fun i => ((a i : ℕ) : ℂ)) ⬝ᵥ v q
 theorem prod_dot_product_eq_of_coeff_eq_smul {s : ℂ} (h : ∀ a, selectCoordinateBlock v' a = s * selectCoordinateBlock v a) (x : κ → ℂ) : ∏ q, x ⬝ᵥ v' q = s * ∏ q, x ⬝ᵥ v q := by
-  have e : ∀ (v : Q → κ → ℂ) x, eval x (∏ q, hPowDiv2.FieldPredicate2.L (fun p => v p.1 p.2) q) = ∏ q, x ⬝ᵥ v q := fun v x => by
-    simp only [map_prod, hPowDiv2.FieldPredicate2.eval_linearForm2, dotProduct_comm x]; rfl
-  have d : ∀ v : Q → κ → ℂ, (∏ q, hPowDiv2.FieldPredicate2.L (fun p => v p.1 p.2) q).IsHomogeneous (Fintype.card Q) := fun v => by
-    simpa using IsHomogeneous.prod Finset.univ _ (fun _ => 1) fun q _ => hPowDiv2.FieldPredicate2.linearForm_isHomogeneous_one3 (fun p => v p.1 p.2) q
+  have e : ∀ (v : Q → κ → ℂ) x, eval x (∏ q, SubdataAndModularForms.FieldPredicate2.L (fun p => v p.1 p.2) q) = ∏ q, x ⬝ᵥ v q := fun v x => by
+    simp only [map_prod, SubdataAndModularForms.FieldPredicate2.eval_linearForm2, dotProduct_comm x]; rfl
+  have d : ∀ v : Q → κ → ℂ, (∏ q, SubdataAndModularForms.FieldPredicate2.L (fun p => v p.1 p.2) q).IsHomogeneous (Fintype.card Q) := fun v => by
+    simpa using IsHomogeneous.prod Finset.univ _ (fun _ => 1) fun q _ => SubdataAndModularForms.FieldPredicate2.linearForm_isHomogeneous_one3 (fun p => v p.1 p.2) q
   have := congrArg (eval x) (eq_zero_of_eval_zero_at_prod_finset _ (fun _ => (Finset.range (Fintype.card Q + 1)).image Nat.cast)
     (fun i => by
       rw [Finset.card_image_of_injective _ Nat.cast_injective, Finset.card_range]
@@ -124,7 +124,7 @@ theorem exists_bounded_projective_coordinates (cn : EntrywiseAnalyticAt.Projecti
     (S : ModularEmbeddingData F D B Γ k u) : ∃ (w r : ℕ) (z : _ → Fin r → ℂ), SeparatingHomogeneousCoordinates D M w z ∧ w ≤ F^[4] B ∧ r ≤ F^[4] B ∧ Val F^[9] D B z := by
   obtain ⟨⟨L, sz, va⟩, ⟨hLSpec, huSpec5⟩, g2⟩ := S
   obtain ⟨u0, hU0Ne⟩ := complexDimension2 D k _ u huSpec5
-  have hPlacement := hDivMulLe.GradedRelations.grading_rep (D := D) v.1 v.2.1
+  have hPlacement := ModularFunctionBounds.GradedRelations.grading_rep (D := D) v.1 v.2.1
   have i0 := mt (Subgroup.relIndex_eq_zero_of_le_right (H := Γ) hPlacement.1) L.2.1.ne'
   have hIndexLe := (Subgroup.relIndex_le_of_le_right hPlacement.1 L.2.1.ne').trans L.2.2
   have _ := Subgroup.fintypeOfIndexNeZero i0
@@ -190,4 +190,4 @@ theorem exists_bounded_projective_coordinates (cn : EntrywiseAnalyticAt.Projecti
     simp only [Function.comp, selectCoordinateBlock, hVEq, ← Finset.prod_mul_distrib, dotProduct_smul, smul_eq_mul]
     exact Finset.prod_congr rfl fun q _ => by rw [mul_assoc, mul_inv_cancel_left₀ (J _ y c.1.1 k)]
 
-end PureShimuraBounds2.hBetaLe5.HomogeneousCoordinateAlgebra
+end PureShimuraBounds2.ThetaCoordinateBounds.HomogeneousCoordinateAlgebra

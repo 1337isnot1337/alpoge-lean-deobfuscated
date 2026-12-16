@@ -353,7 +353,7 @@ theorem comp (d : M ∣ m) {V : ValuationSubring ℂ} (x : B →+* V) (u : IsUni
   have gi := signMatrix (universal_frame_equations P m J (.id B) (Nat.cast ∘ n))
   have l := IsLocalization.Away.lift_comp (S := Localization.Away (M : B)) (g := hShiftIndep3 P m J (.id B) (Nat.cast ∘ n)) (M : B)
     (by rw [map_natCast]; exact isUnit_of_dvd_unit (Nat.cast_dvd_cast d) (units_of_frame_determinant_product gi.2.2).1)
-  obtain ⟨E, e1, e2⟩ := extendLie.R.composeLeft _ _ _ ((extendLie.R.etale_coords_comp_iff expDot _).2 (hCoordBounds.E.etale_of_comp (RingHom.etale_algebraMap.2 (.of_isLocalizationAway (M : B)))
+  obtain ⟨E, e1, e2⟩ := extendLie.R.composeLeft _ _ _ ((extendLie.R.etale_coords_comp_iff expDot _).2 (FrobeniusChartsAndTransfer.E.etale_of_comp (RingHom.etale_algebraMap.2 (.of_isLocalizationAway (M : B)))
     (l ▸ hSpecialization))) 0 (.inl rfl)
   obtain ⟨e, heAdmissible, heSpec⟩ := e2 V θ (by simp)
   obtain ⟨heFirstCond, -, hSix, -⟩ := e1 e heAdmissible

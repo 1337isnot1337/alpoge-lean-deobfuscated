@@ -8,7 +8,7 @@ import P.SpecialPoints.A.AnalyticAndHomogeneousToolkit
 import P.SpecialPoints.D.DoubleAckermannScaleAndPolynomialBounds
 
 set_option autoImplicit false
-namespace PureShimuraBounds2.hBetaLe5.Morphism3
+namespace PureShimuraBounds2.ThetaCoordinateBounds.Morphism3
 open PureShimuraBounds2.K Filter Topology
 
 theorem iterate_comp_eq_add (j k R : ℕ) : A j (A k R) = A (j + k) R := (Function.iterate_add_apply _ _ _ _).symm
@@ -30,4 +30,4 @@ theorem bounded_coords_of_isolated_point {σ : Type} [Fintype σ] {R : ℕ} {S :
   exact iterate_comp_eq_add 1 4 R ▸ (everyAtom.coordinate_height_transfer.2.2 _ (x j.1) ((hcLe3 b).exists_model_with_given_periods 4)).2 fun k => t (j.1, k)
 theorem first_joint_of_inputs : LinearDescentOfTrivialTorsionFiber := fun _ _ _ _ _ b l h s i j => AlgebraicHeight.alg_bound_mono (bounded_coords_of_isolated_point b l h s i j) ((hcLe3 b).up (i := 5) (j := 15))
 
-end PureShimuraBounds2.hBetaLe5.Morphism3
+end PureShimuraBounds2.ThetaCoordinateBounds.Morphism3

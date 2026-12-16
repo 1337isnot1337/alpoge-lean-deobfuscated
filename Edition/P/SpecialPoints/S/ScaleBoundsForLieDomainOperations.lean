@@ -27,7 +27,7 @@ theorem smallCols.exists_lattice_matrix_factorization {A : Matrix (Fin m) (Fin n
 section
 variable {A : Matrix (Fin m) (Fin n) ℚ} [smallCols ℚ s A j]
 instance smallCols.realMatrix : smallCols ℝ s (realMatrix A) (j + 1) := .ratCastMatrix
-instance smallCols.hMem8 [FiniteCoords K ℂ] [generatedSubalgebra K ℂ] : smallCols K s (hPowDiv2.hMem8 A) (j + 1) := .ratCastMatrix
+instance smallCols.hMem8 [FiniteCoords K ℂ] [generatedSubalgebra K ℂ] : smallCols K s (SubdataAndModularForms.hMem8 A) (j + 1) := .ratCastMatrix
 instance smallCols.realSquareMatrix {A : SquareMatrix n ℚ} [smallCols ℚ s A j] : smallCols ℝ s (W.realSquareMatrix A) (j + 1) := .ratCastMatrix
 instance smallCols.countable_algebraicClosure_rat {x : Vec2 n ℚ} [smallCols ℚ s x j] : smallCols ℝ s (countable_algebraicClosure_rat x) (j + 1) := ⟨fun y => (smallCols.embed2 (q := x y.1)).al y.2⟩
 instance smallCols.domainActionMatrix [FiniteCoords K ℂ] [generatedSubalgebra K ℂ] {γ : IntGL D.n} [∀ x y, levelPowerOperator s (γ.1 x y).natAbs j] : smallCols K s (EntrywiseAnalyticAt.domainActionMatrix D γ) (j + 1) := .intCastMatrix
@@ -61,7 +61,7 @@ instance Place2.exceptionRateNNReal : Place2 ℝ s (fun a => N.exceptionRateNNRe
 instance Place2.twistedKillingForm : Place2 ℝ s (fun a => D.twistedKillingForm (f a)) (max i j + 10) :=
   have : levelPowerOperator s (lexKey ℝ α) i := ⟨h.p.c⟩
   (inferInstance : Place2 ℝ s (fun a => -(killingMatrix2 D.L ℝ * N.exceptionRateNNReal D (f a))) _).up
-instance Place2.hPolar [polyQbar ℝ s g k] : Place2 ℝ s (fun a => hPowDiv2.hPolar D (f a) (g a)) (max i (max j k) + 14) :=
+instance Place2.hPolar [polyQbar ℝ s g k] : Place2 ℝ s (fun a => SubdataAndModularForms.hPolar D (f a) (g a)) (max i (max j k) + 14) :=
   (inferInstance : Place2 ℝ s (fun a => g a ⬝ᵥ D.twistedKillingForm (f a) *ᵥ g a) _).up
 instance Place2.complexAdjoint : Place2 ℝ s (fun a => D.complexAdjoint (f a)) (max i j + 3) := Place2.ad (f := fun a => PureShimura2.permutationTags (f a))
 instance Place2.pm : Place2 ℝ s (fun a => D.pm (f a)) (max i j + 8) :=

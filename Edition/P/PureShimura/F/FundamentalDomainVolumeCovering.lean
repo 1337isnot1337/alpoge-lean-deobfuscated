@@ -8,7 +8,7 @@ import P.PureShimura.A.ArithmeticGroupRigidityInputs
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open MeasureTheory Filter Topology Set Pointwise
 open scoped ENNReal
 variable {𝒢 : Type} [Group 𝒢] [TopologicalSpace 𝒢] [IsTopologicalGroup 𝒢] [SecondCountableTopology 𝒢] [MeasurableSpace 𝒢]
@@ -82,4 +82,4 @@ theorem stepIndex [ν.IsMulLeftInvariant] {L L' : Subgroup 𝒢} [Countable L] (
     Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_inclusion, mul_assoc] at this ⊢
   tauto
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

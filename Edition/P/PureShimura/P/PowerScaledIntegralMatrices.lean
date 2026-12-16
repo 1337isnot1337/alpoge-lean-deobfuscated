@@ -10,10 +10,10 @@ import P.Siegel.R.RiemannThetaSeriesConvergence
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ScalarDescent
+namespace PureShimura2.ModularFunctionBounds.ScalarDescent
 open Matrix Finset SubmoduleModel PureShimura2.L PureShimura2.Top.U Polynomial NumberField Filter
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum AdmissibleExtension Pair hasBoundedDenominator)
-open hPowDiv2 (hPolar GaussianFiltrationData boundedUnitGenerators)
+open SubdataAndModularForms (hPolar GaussianFiltrationData boundedUnitGenerators)
 open E.Estimates31 (adCentralizer mem_centralizer_iff3 AuxVar2 optionExtend)
 variable {F : Type} [Field F] [NumberField F] {b c d m Q i j : ℕ} {A : Matrix (Fin b) (Fin c) F}
 variable (Q i A) in
@@ -77,7 +77,7 @@ theorem channelSide (exists_level_separating_family : boundedUnitGenerators) (re
   have hPowMono : ∀ {i j}, i ≤ j → (X + 2) ^ i ≤ (X + 2) ^ j := Nat.pow_le_pow_right (by omega)
   obtain ⟨liftData, -, hLiftSpec, integerLift⟩ := reduction_framework_holds D ι X t s₁ down2 b ex
   obtain ⟨-, S, hSFinite, hSSpec⟩ := exists_level_separating_family D X down2 s₁ b.2.2.2.2.1
-  obtain ⟨F, _, _, _, ω, -, hω⟩ := hPowDiv2.SpecialPointAlgebraicity.exists_totally_real_commutant_field s₁ liftData
+  obtain ⟨F, _, _, _, ω, -, hω⟩ := SubdataAndModularForms.SpecialPointAlgebraicity.exists_totally_real_commutant_field s₁ liftData
   obtain ⟨ε, G, g⟩ := exists_control_assignment s₀ b hω
   have h₁ := b.2.2.2.1 _ h₀
   obtain ⟨τ, hTauEq⟩ : ∃ τ : (F →ₐ[ℚ] ℂ) → F →+* ℝ, ∀ φ x, φ x = τ φ x := ⟨fun φ => (IsTotallyReal.complexEmbedding_isReal φ.toRingHom).embedding,
@@ -255,4 +255,4 @@ theorem channelSide (exists_level_separating_family : boundedUnitGenerators) (re
     rw [trace_one, trace_one, Fintype.card_fin, Fintype.card_fin, mul_comm, mul_comm (D.n : ℚ)] at this
     exact_mod_cast this
 
-end PureShimura2.hDivMulLe.ScalarDescent
+end PureShimura2.ModularFunctionBounds.ScalarDescent

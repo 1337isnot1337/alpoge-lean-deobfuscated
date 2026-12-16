@@ -9,8 +9,8 @@ import P.PureShimura.A.AutomorphicIntegralNormalization
 import P.PureShimura.B.BoundedIntegralityClosureProperties
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.GradedRelations
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
+namespace PureShimura2.ModularFunctionBounds.GradedRelations
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions domainComplexDimension Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance)
 open W (IntegralBoundedRelation BoundedSeminormKernelGenerators)
@@ -96,8 +96,8 @@ theorem tripleUltrafilter (routing_lower_bound : Siegel2.GramDeterminantBounds) 
       (fun y m => d2 y m.1) y (mem_fixedSet_one_iff.2 m)
     rw [totalVariationDistance, totalVariationDistance, d2 y m, e, Pi.smul_apply, smul_eq_mul, mul_pow, hCOneCond δ σ _ (sg y (mem_fixedSet_one_iff.2 m)).1 st e, ← mul_assoc, this, mul_one,
       mul_assoc]⟩
-  unfold hPowDiv2.TransformationBound at fr
-  unfold hPowDiv2.IntegralBasisChange at bs ⊢
+  unfold SubdataAndModularForms.TransformationBound at fr
+  unfold SubdataAndModularForms.IntegralBasisChange at bs ⊢
   generalize totalVariationDistance D τ M b 𝒥 = θ at hThetaAux hThetaCoeffSpace fr bs ⊢
   obtain ⟨W, hW⟩ : ∃ W, W = B + k + 2 := ⟨_, rfl⟩
   have hPowDiv2 : 2 ≤ W := by omega
@@ -201,4 +201,4 @@ theorem tripleUltrafilter (routing_lower_bound : Siegel2.GramDeterminantBounds) 
     fin _ fun y c l β h j => PureShimura2.W.CramerKernelSpan.mono (hDist7 (e1 j) c h) (add_le_add_left ?_ _)⟩
   norm_cast
   exact (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) c1)
-end PureShimura2.hDivMulLe.GradedRelations
+end PureShimura2.ModularFunctionBounds.GradedRelations

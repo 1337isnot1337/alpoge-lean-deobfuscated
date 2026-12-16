@@ -14,7 +14,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.centralizerSet
+namespace PureShimura2.FrobeniusChartsAndTransfer.centralizerSet
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2 MvPolynomial
 open Lie (isAutomorphismMatrix)
 open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
@@ -80,4 +80,4 @@ theorem weighted_comparison_holds (coordForm : QuasiperiodicLiftProperties2) (on
   · have := congrArg (fun x : EnvironmentMatrix e => x * ratMatrixToComplex α⁻¹) w₂
     simp only [rat_cast_int_matrix_mulVec, Matrix.mul_assoc, ratMatrix_mul_inv_of_isogeny t1, Matrix.mul_one] at this
     exact (one_smul _ _).trans this)
-end PureShimura2.hCoordBounds.centralizerSet
+end PureShimura2.FrobeniusChartsAndTransfer.centralizerSet

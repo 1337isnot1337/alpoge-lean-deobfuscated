@@ -7,7 +7,7 @@ import P.SpecialPoints.P.PeriodFrameTransport
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.HeightSizeComparisons.hFLe3
+namespace PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds
 open PureShimura2 PureShimura2.L Matrix Complex
 open PureShimura2.FunctionalTranscendence (base_scale_input)
 variable {D : Datum2} {N m e e' : ℕ} {s : HasLocalProductExpansion N} {ι κ : Type}
@@ -79,4 +79,4 @@ theorem chart_matrices_bounded (K : scaleFactor5.LocalAlgebraicChart D) {s : Has
   exact ⟨j, G.mono zero_le_one (by omega), G'.mono le_rfl (by omega), fun q => (G'.mul (G.shiftDerivation (j'.mono zero_le_one le_rfl) hThreeNonneg n' q)
     hThreeNonneg hn).mono le_rfl (by omega), ((G.translateWitt.mul k l hn).mul G l hn).mono zero_le_one (by omega)⟩
 
-end PureShimuraBounds2.HeightSizeComparisons.hFLe3
+end PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds

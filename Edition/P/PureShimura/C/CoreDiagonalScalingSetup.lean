@@ -15,7 +15,7 @@ open Transfer4 (WeightedLieData)
 open Lie (isAutomorphismMatrix)
 open SecondAuxIndex (AdmissibleRing IsUniformizer2)
 open LatticeModel (TorsionApproximation Lift hCofWeight)
-open hCoordBounds (pIdeal tailComplementSum PeriodData frobeniusFixedGroup diagScale)
+open FrobeniusChartsAndTransfer (pIdeal tailComplementSum PeriodData frobeniusFixedGroup diagScale)
 variable {n l p N : ℕ} {H : WeightedLieData n l} {R O W : Type} [CommRing R] [CommRing O] [CommRing W] {μ : Fin l → ℤ} {σ : W →+* W}
 theorem mapMatrix_smul_eq (f : O →+* R) (a : O) (M : SquareMatrix n O) : f.mapMatrix (a • M) = f a • f.mapMatrix M := by ext; simp
 theorem grading_map_eq (f : O →+* R) : f.mapMatrix (hCofWeight p H μ O) = hCofWeight p H μ R := by simp [hCofWeight]

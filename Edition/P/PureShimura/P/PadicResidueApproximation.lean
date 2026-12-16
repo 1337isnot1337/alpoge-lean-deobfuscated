@@ -11,7 +11,7 @@ import P.PureShimura.S.SpecializationSeparationBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix Filter Topology PureShimura2.L PureShimura2.E PureShimura2.E.TorsionApproximation MeasureTheory RealInnerProductSpace
 open W (FrameworkConditions realSquareMatrix reindexRat approxClosure IsReduced2)
 open Siegel2.FrobeniusProjectiveFiltration.Height3 (encodedChartWitness)
@@ -112,7 +112,7 @@ theorem exists_residue_approx_element {D : Datum2} {r : ℕ} [hr : Fact r.Prime]
   rw [show realSquareMatrix (a (ε' * δ * ε)) = _ from a1 _]
   exact hKappaDistBound h _ x v x1 (by rwa [mul_one] at hGammaSpec)
 
-theorem orbit_cover (tensor2 : ModelDimensionFormula) (gp : QuadraticFieldExtensionBound) (num : NumericalBounds) (hFrame25 : boundedBasisAndDisplacement) (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) (tr : HasPairedFlagTransfer) (coordForm : EmbeddingConjugacy) (gatherAt : Siegel2.AdaptedPolynomialBasis) (routing_lower_bound : Siegel2.GramDeterminantBounds) (derivation_kernel_of_local_constancy : DerivationKernelCondition)
+theorem orbit_cover (tensor2 : ModelDimensionFormula) (gp : QuadraticFieldExtensionBound) (num : NumericalBounds) (hFrame25 : boundedBasisAndDisplacement) (inner_frame_apply_eq_matrix_sum : ModularFunctionBounds.BoundedThetaSetupExists) (tr : HasPairedFlagTransfer) (coordForm : EmbeddingConjugacy) (gatherAt : Siegel2.AdaptedPolynomialBasis) (routing_lower_bound : Siegel2.GramDeterminantBounds) (derivation_kernel_of_local_constancy : DerivationKernelCondition)
     (approximate_nilpotent_ad_exp : ArithmeticElementsLiftToSiegel) (uniform_bound_implication : OrbitCountingBound) : pairReduction := by
   intro D₀ y₀ t₀ cut n
   obtain ⟨s₀, -, hAdvice, hGenNeZero⟩ := cut.chartData2
@@ -177,4 +177,4 @@ theorem orbit_cover (tensor2 : ModelDimensionFormula) (gp : QuadraticFieldExtens
   rw [div_pow, mul_div_assoc', div_le_one (pow_pos (by linarith) 2)]
   nlinarith
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

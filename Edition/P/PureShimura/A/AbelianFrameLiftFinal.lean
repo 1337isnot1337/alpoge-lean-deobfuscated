@@ -11,14 +11,14 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.AbelianFrameLift
+namespace PureShimura2.PadicLevelBounds.AbelianFrameLift
 open Matrix Finset NumberField IntermediateField Polynomial LevelBoundAlgebraic LiftedCellExistence HeightsFromUniform CayleyChart
 open Module (finrank)
 open E (ComplexSubfield)
 open GeometricPointStabilizers (AllIntegral)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 set_option maxHeartbeats 800000 in
-theorem boundedAbelianFrameLift_holds [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] (hLiftStep3 : PureShimura2.hEAux7.T.BoundedDenominatorStatement) (main_assembly7 : PureShimura2.hEAux7.T.centralIdempotentDataStatement) (psi : PureShimura2.hEAux7.T.RetractionForLocalCharts) (hqMem3 : PureShimura2.hEAux7.T.FieldDegreeStatement) (evalRight : PureShimura2.hEAux7.T.FieldEnlargementBound) (pl : BoundedSplitPrimeForPairs) : PureShimura2.hEAux7.T.boundedAbelianFrameLift := by
+theorem boundedAbelianFrameLift_holds [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] (hLiftStep3 : PureShimura2.PadicLevelBounds.T.BoundedDenominatorStatement) (main_assembly7 : PureShimura2.PadicLevelBounds.T.centralIdempotentDataStatement) (psi : PureShimura2.PadicLevelBounds.T.RetractionForLocalCharts) (hqMem3 : PureShimura2.PadicLevelBounds.T.FieldDegreeStatement) (evalRight : PureShimura2.PadicLevelBounds.T.FieldEnlargementBound) (pl : BoundedSplitPrimeForPairs) : PureShimura2.PadicLevelBounds.T.boundedAbelianFrameLift := by
   intro D D' hDCondition
   obtain ⟨c₁, hLiftStep3⟩ := hLiftStep3 D hDCondition
   obtain ⟨c₂, main_assembly7⟩ := main_assembly7 D
@@ -164,4 +164,4 @@ theorem boundedAbelianFrameLift_holds [PureShimuraBounds2.T.Sc] [PureShimuraBoun
   · obtain ⟨z, rfl⟩ := hAuxPrime
     convert (isIntegral_natCast z).mul ((isIntegral_natCast 3).add ((isIntegral_natCast 4).mul isIntegral_I)) using 1
     push_cast; ring
-end PureShimura2.hEAux7.AbelianFrameLift
+end PureShimura2.PadicLevelBounds.AbelianFrameLift

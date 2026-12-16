@@ -8,7 +8,7 @@ import P.PureShimura.P.PolynomialGrowthAndChartPullbacks
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.J
+namespace PureShimura2.SubdataAndModularForms.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
 open PureShimura2.W (directionalDeriv domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
@@ -210,4 +210,4 @@ theorem jets (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismPro
   · refine (tsum_congr fun γ => ?_).trans tsum_zero
     simp [z0 x m q γ γ.2 fun e => r ⟨γ⁻¹, inv_mem γ.2, by rw [← e, ← arithmeticAction_mul_apply, inv_mul_cancel, arithmeticAction_one_apply]⟩]
 
-end PureShimura2.hPowDiv2.J
+end PureShimura2.SubdataAndModularForms.J

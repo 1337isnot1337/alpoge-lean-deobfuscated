@@ -7,11 +7,11 @@ import P.SpecialPoints.T.TorsionValueReductionStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5
+namespace PureShimuraBounds2.ThetaCoordinateBounds
 open PureShimura2 PureShimura2.Datum2 Matrix MvPolynomial Filter Topology
 open Siegel2 (NonzeroScalarProportional)
 open W (isIrreducibleDatum AdmissibleExtension domainComplexDimension reindexRat realSquareMatrix)
-open hPowDiv2 (coefficientSpace GradingRep Span)
+open SubdataAndModularForms (coefficientSpace GradingRep Span)
 open scaleFactor5 (HasBoundedDuplicationModel LocalAlgebraicChart ExpansionTermIndex padicGL IsCompactFactorProjection ParameterFiberPair translateFamily isChartAnalyticAt)
 variable (F : ℕ → ℕ)
 
@@ -62,4 +62,4 @@ def NormalizedThetaBoundsReduction : Prop := MonotoneWithAckermannLowerBound F �
 def AutomorphicZilberPinkReduction : Prop := MonotoneWithAckermannLowerBound F → scaleFactor5.GenusTransferExists → scaleFactor5.LocalChartsExist → BoundedFormProperty F → BoundedIrreducibleDecomposition F → CongruenceLiftFixingCentralizer F →
   (∀ G, MonotoneWithAckermannLowerBound G → FiniteSetPullbackReduction G ∧ ProjectiveThetaImageInvariance G ∧ ThetaPairInvarianceReduction G ∧ CompatibleLiftsFromNormalizedTheta G ∧ GaloisDescentProperty G) → existsAdmissibleThetaChoice (hxPolar^[9] F)
 
-end PureShimuraBounds2.hBetaLe5
+end PureShimuraBounds2.ThetaCoordinateBounds

@@ -9,7 +9,7 @@ import P.Periods.Q.QuadraticReflectionsAndLocalUnits
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix
+open Transcendence.K Transcendence.K.PiIExponential Matrix
 
 variable {h r : ℕ} {W : Matrix (Fin h) (Fin h) ℂ} {κ ν ν' : ℂ} {R : Subring ℂ} {x z : V (Fin h)}
 

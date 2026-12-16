@@ -12,7 +12,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.hPowDiv2
+namespace PureShimura2.FrobeniusChartsAndTransfer.AdicChartLifts
 open Matrix LatticeModel LatticeModel.TriBits
 open PureShimura2.IsPrimrecBoundedIndex (FlatConnectionData withinBounds_zero transport_map connection_trans frobenius_congr_mod_p span_le_comap isChartPlace_span_p flat_connection_self EtaleIdentityChart eq_zero_of_mem_all_pow)
 open Transfer4 (WeightedLieData)
@@ -43,4 +43,4 @@ theorem chart_lift_rigidity : PowerSeriesDeformationUnique := PureShimura2.Latti
         fun i j t l => (ih t l).2 i j
   exact ⟨RingHom.ext fun r => sub_eq_zero.1 (MvPowerSeries.ext fun s => (this s).1 r),
     sub_eq_zero.1 (Matrix.ext fun i j => MvPowerSeries.ext fun s => (this s).2 i j)⟩)
-end PureShimura2.hCoordBounds.hPowDiv2
+end PureShimura2.FrobeniusChartsAndTransfer.AdicChartLifts

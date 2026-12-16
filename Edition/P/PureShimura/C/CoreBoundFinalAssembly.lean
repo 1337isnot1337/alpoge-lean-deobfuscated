@@ -11,7 +11,7 @@ set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 open L (harm)
 section LocalCoordinates
@@ -27,7 +27,7 @@ variable {n : ℕ} {L : LieLattice2 n} {l : ℕ} [Fact l.Prime] {c a β : ℕ} {
 end LatticeEstimates2
 section GoodReduction4
 open Matrix
-theorem level_param_primrec [PureShimuraBounds2.T.Sc] (hGoodReduction : PureShimura2.hEAux7.T.GoodReductionBound2) (c : ℕ) : PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.Condition c) (PureShimuraBounds2.T.affineLineGrading 1) PureShimuraBounds2.T.Condition fun expConst : ℕ => ∀ (n : ℕ) (L : LieLattice2 n) (l : ℕ) [Fact l.Prime] (a β : ℕ) (B : Prop)
+theorem level_param_primrec [PureShimuraBounds2.T.Sc] (hGoodReduction : PureShimura2.PadicLevelBounds.T.GoodReductionBound2) (c : ℕ) : PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.Condition c) (PureShimuraBounds2.T.affineLineGrading 1) PureShimuraBounds2.T.Condition fun expConst : ℕ => ∀ (n : ℕ) (L : LieLattice2 n) (l : ℕ) [Fact l.Prime] (a β : ℕ) (B : Prop)
     (δ w t : padicGL n l) (d : SameWeightHeightLe L l c a β B δ w t), B → Control (padicVal l) ((l : ℝ) ^ (2 * a + expConst * β)) t := by
   obtain ⟨expConst, hG⟩ := hGoodReduction c
   refine ⟨expConst, fun n L l _ a β B δ w t d hB => ?_⟩
@@ -77,8 +77,8 @@ variable {n : ℕ} {l : ℕ} [Fact l.Prime]
 end CosetActions
 section IntersectionBounds
 open Matrix
-theorem core_bound_of_inputs [PureShimuraBounds2.T.Sc] (hQuotientFamily : PureShimura2.hEAux7.T.boundedQuotientFamily) (hQuotientBounds : PureShimura2.hEAux7.T.Sl2CaseConjugateInverse) (hProjectionBounds : PureShimura2.hEAux7.T.Sl2CaseConjugateBounded) (hProjectorReal : PureShimura2.hEAux7.T.BoundedProjectorRealization) (hRealizationInput : RelIndexConjInversion) (hProjectionInput : PadicCosetCountBound)
-    (exists_extension2 : PureShimura2.hEAux7.T.NilpotentExpEstimates) (hGoodReduction : PureShimura2.hEAux7.T.GoodReductionBound2) : PureShimura2.hEAux7.T.Sl2CaseOrbitCount := by
+theorem core_bound_of_inputs [PureShimuraBounds2.T.Sc] (hQuotientFamily : PureShimura2.PadicLevelBounds.T.boundedQuotientFamily) (hQuotientBounds : PureShimura2.PadicLevelBounds.T.Sl2CaseConjugateInverse) (hProjectionBounds : PureShimura2.PadicLevelBounds.T.Sl2CaseConjugateBounded) (hProjectorReal : PureShimura2.PadicLevelBounds.T.BoundedProjectorRealization) (hRealizationInput : RelIndexConjInversion) (hProjectionInput : PadicCosetCountBound)
+    (exists_extension2 : PureShimura2.PadicLevelBounds.T.NilpotentExpEstimates) (hGoodReduction : PureShimura2.PadicLevelBounds.T.GoodReductionBound2) : PureShimura2.PadicLevelBounds.T.Sl2CaseOrbitCount := by
   intro c
   obtain ⟨dBound, hD⟩ := hQuotientFamily c
   obtain ⟨tBound, hT⟩ := hQuotientBounds c
@@ -329,4 +329,4 @@ theorem core_bound_of_inputs [PureShimuraBounds2.T.Sc] (hQuotientFamily : PureSh
         l ^ ((2 * (firstScale * β) + β) * n ^ 2) * S.card := hCoverSpec
     _ ≤ _ := Nat.mul_le_mul_right _ hPowerProductLe
 end IntersectionBounds
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

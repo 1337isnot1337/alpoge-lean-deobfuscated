@@ -8,12 +8,12 @@ import P.PureShimura.C.CongruenceClassCountingBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix PureShimura2.L
 open W (realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn approxClosure SubFamily isIrreducibleDatum)
 open N.A (cartanInnerProduct IsZeroWeightSupported TriBits Dual weightFiltration6 SizeAtMost2 inducedMap mem_weightSubmodule_iff weightSubmodule_le_of_basis_mem weightSubmodule_antitone basis_mem_weightSubmodule_self cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
+open scoped N.NilpotentOrbitDegeneration
 variable {n : ℕ} {D : Datum2}
 
 theorem cast_intMatrix (γ : IntGL n) : realSquareMatrix (queryKey γ) = hgZero2 ℝ γ := Matrix.ext fun _ _ => Rat.cast_intCast _
@@ -109,4 +109,4 @@ theorem left_independent_input_proof (w : boundedBasisAndDisplacement) : SmallPo
 
 theorem of_impl : pointCountingAssembly := fun _ => left_independent_input_proof
 
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

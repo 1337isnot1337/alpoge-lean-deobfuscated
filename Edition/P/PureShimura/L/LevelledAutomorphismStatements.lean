@@ -15,7 +15,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.OrbitResults
+namespace PureShimura2.FrobeniusChartsAndTransfer.OrbitResults
 open Matrix LatticeModel LatticeModel.TriBits LatticeModel.K LatticeModel.X GaloisTorusUnits IsLocalRing
 open Lie (isAutomorphismMatrix)
 open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over)
@@ -94,4 +94,4 @@ theorem levelled_statement_with_regularity (k : LevelledUniform (degree18 := (Pu
   have h₁ := e.hH.2.2 i
   rw [s₂, ← e.hH.2.2, this] at h₁
   rw [sub_dotProduct]; omega)
-end PureShimura2.hCoordBounds.OrbitResults
+end PureShimura2.FrobeniusChartsAndTransfer.OrbitResults

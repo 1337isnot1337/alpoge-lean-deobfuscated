@@ -14,17 +14,17 @@ variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EntrywiseAnalyticAt.G.I
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.U Filter Topology
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.U Filter Topology
 open W (FrameworkConditions norm2 isIrreducibleDatum)
 open NormedSpace (exp)
-open N.hBound6 (killingBilin twistTerm expAdLinear)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear)
+open scoped N.NilpotentOrbitDegeneration
 open H (dist_sq_le_of_segment blockMinGram_pos isAut_of_mem_congruence)
 open P (finite_coord_valuations_below_one arithmeticAction_mem_of_terms base_point_mem_domain)
-open hLtMulDivSucc.K (homogeneous_mul homogeneous_pow3 homogeneous_const_mul homogeneous_sum2 homogeneous_prod2 homogeneous_of_dvd_level)
+open ModelValuationsAndHeights.K (homogeneous_mul homogeneous_pow3 homogeneous_const_mul homogeneous_sum2 homogeneous_prod2 homogeneous_of_dvd_level)
 variable {D : Datum2} {M k : ℕ}
-theorem main_of_analytic_inputs (hDistLe6 : ThetaBaseExistence) (overflow_le_bucket_capacity : F.SpecialLieStructure) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) (nu : NumericalDomainBounds) (hKernel7 : IntegralKernelBasisBounds) (hAux56 : CellAssignmentCover) (hDescent6 : CellEigenstructureBounds) (up : BoundTransferStatement) (hSpanGen : ProductLowerBound) :
-    hPowDiv2.BoundedWeightDominatingSections := fun n => by
+theorem main_of_analytic_inputs (hDistLe6 : ThetaBaseExistence) (overflow_le_bucket_capacity : F.SpecialLieStructure) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (inner_frame_apply_eq_matrix_sum : ModularFunctionBounds.BoundedThetaSetupExists) (nu : NumericalDomainBounds) (hKernel7 : IntegralKernelBasisBounds) (hAux56 : CellAssignmentCover) (hDescent6 : CellEigenstructureBounds) (up : BoundTransferStatement) (hSpanGen : ProductLowerBound) :
+    SubdataAndModularForms.BoundedWeightDominatingSections := fun n => by
   obtain ⟨c₂, k, hC2Pos, hConstruct5⟩ := exists_bounded_weight_form inner_frame_apply_eq_matrix_sum nu hKernel7 hDescent6 (P.poincare_series_converges dist_sq_le_of_segment height_bound_of_offdiag) n
   obtain ⟨c₁, hAux56⟩ := (hAux56 n).choose_spec2 1 n
   refine ⟨(1 + c₁ * c₂) * n ^ 2 + k, fun D X l sp dX M M0 hMBound => ?_⟩
@@ -89,8 +89,8 @@ theorem main_of_analytic_inputs (hDistLe6 : ThetaBaseExistence) (overflow_le_buc
   obtain ⟨T, tm, -, t1, x, h, S⟩ := hAux56 y m
   obtain ⟨E, hEBound, E2, hESpec⟩ := hConstruct5 T M' y x h S (hMBound.trans M2) (hM ▸ (Nat.pow_le_pow_left t1 _).trans (Nat.le_mul_of_pos_left _ M0))
   obtain ⟨b, hb⟩ := hTopGram E hEBound
-  have hRatioNonneg : 0 ≤ hPowDiv2.rho2 D y x := div_nonneg (mul_pos (blockMinGram_pos m) (blockMinGram_pos S.pt.2.1.1)).le (sq_nonneg _)
-  have hNormScale : ∀ k f, norm2 D k f y * √(hPowDiv2.rho2 D y x ^ k) = ‖f y‖ * √(blockMinGram D y * hPowDiv2.rho2 D y x) ^ k := fun k f => by
+  have hRatioNonneg : 0 ≤ SubdataAndModularForms.rho2 D y x := div_nonneg (mul_pos (blockMinGram_pos m) (blockMinGram_pos S.pt.2.1.1)).le (sq_nonneg _)
+  have hNormScale : ∀ k f, norm2 D k f y * √(SubdataAndModularForms.rho2 D y x ^ k) = ‖f y‖ * √(blockMinGram D y * SubdataAndModularForms.rho2 D y x) ^ k := fun k f => by
     have := (blockMinGram_pos m).le
     rw [norm2, mul_assoc, ← Real.sqrt_mul (by positivity), ← mul_pow, Real.sqrt_eq_rpow, Real.sqrt_eq_rpow, Real.rpow_pow_comm (by positivity)]
   have hUpBound := (up T y x h S).trans ((le_abs_self _).trans (Finset.single_le_sum (f := fun T => |C₂ T|) (fun _ _ => abs_nonneg _) tm))

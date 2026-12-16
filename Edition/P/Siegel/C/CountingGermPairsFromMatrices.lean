@@ -13,7 +13,7 @@ namespace Siegel2.Count2.FiniteCoords
 
 noncomputable section
 
-open Filter Topology Matrix ModularFiniteness.F ModularFiniteness.PointCountReduction Siegel2.Count2.hFLe3
+open Filter Topology Matrix ModularFiniteness.F ModularFiniteness.PointCountReduction Siegel2.Count2.LatticeCoordinateRescaling
 
 theorem norm_mulVec_le_entry_bound {m n : Type} [Fintype m] [Fintype n] (A : Matrix m n ℂ) (x : ℝ) (hx : 0 ≤ x)
     (hA : ∀ i j, ‖A i j‖ ≤ x) (v : n → ℂ) : ‖A *ᵥ v‖ ≤ Fintype.card n * x * ‖v‖ := by

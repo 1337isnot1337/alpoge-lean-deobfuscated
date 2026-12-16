@@ -10,7 +10,7 @@ import P.PureShimura.A.AnalyticAlgebraicAuxiliaryStatements
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.GeometricPointStabilizers.hFamilyBound2
+namespace PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers
 open MvPolynomial hiding funext
 open Metric
 variable {κ ι : Type} [Fintype κ] [Fintype ι] {k w : ℕ}
@@ -111,4 +111,4 @@ theorem hgIntegrable (ib : Z.BoundedQuotientIntegralOver) {P : Ideal (MvPolynomi
       exact eval_rename _ _ q
   rwa [Polynomial.eval₂_map, e]
 
-end PureShimura2.GeometricPointStabilizers.hFamilyBound2
+end PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers

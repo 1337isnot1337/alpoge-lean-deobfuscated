@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix Complex MvPolynomial
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix)
@@ -107,4 +107,4 @@ def UniformDescentOfSections : Prop := ∀ n, PureShimuraBounds2.WeightedTensor.
 theorem UniformDescentOfSections.to_combined_input : UniformDescentOfSections  → embeddingFactorizationBound  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance UniformDescentOfSections.coe : Coe (UniformDescentOfSections ) (embeddingFactorizationBound ) := ⟨UniformDescentOfSections.to_combined_input⟩
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

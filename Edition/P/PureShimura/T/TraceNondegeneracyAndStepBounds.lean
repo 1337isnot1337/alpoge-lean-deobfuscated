@@ -9,7 +9,7 @@ import P.PureShimura.B.BoundedOrbitSubspacesPAdic
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.GeometricPointStabilizers.hFamilyBound2
+namespace PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers
 open Matrix Filter Topology PureShimura2.L PureShimura2.E.TorsionApproximation PureShimura2.Z.logT
 open PureShimura2.E (UniformResiduesBelowDepth FormAlgebra toPadicSquareMatrix)
 open PureShimura2.Transfer4 (queryKey Lower2)
@@ -215,4 +215,4 @@ theorem conclusion_of_inputs (rowSchedule : scaleFactor5.RationalProjection2.spa
   (boundedStepSet_of_proper_closed rowSchedule ta bu id s (by omega) c (d.trans (mul_dvd_mul_left M (dvd_pow_self l j.succ_ne_zero))) cl ne hProper3).imp
     fun _ h α m => h α ⟨m.1.1, m.2⟩
 
-end PureShimura2.GeometricPointStabilizers.hFamilyBound2
+end PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers

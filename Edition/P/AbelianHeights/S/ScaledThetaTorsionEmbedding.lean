@@ -11,7 +11,7 @@ import P.AdditionalResults.C.ComplexTorusEmbeddingProperties
 
 namespace ArithmeticCore.AbelianHeights2.Dual.ThetaAnalyticFacts
 
-open PeriodLatticeRealization Transcendence.K Transcendence.K.hBetaLe5 Matrix Complex ArithmeticCore.AbelianHeights2
+open PeriodLatticeRealization Transcendence.K Transcendence.K.PiIExponential Matrix Complex ArithmeticCore.AbelianHeights2
 
 variable {g M : ℕ} {ι : Type} [Fintype ι] {f : (Fin g → ℂ) → ι → ℂ} {Λ : AddSubgroup (Fin g → ℂ)}
 

@@ -11,7 +11,7 @@ public import P.Auxiliary.G.GradedRankModelsWithExpandedLabels
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace AuxiliaryTheory.hFamily24
+namespace AuxiliaryTheory.GradedRankModels
 open SubmoduleModel SubmoduleModel.Sub
 universe u
 
@@ -99,4 +99,4 @@ theorem exists_model_realizing_rank (𝓛 : Finset T) (n : ℝ) : ∃ (M : Finit
   rw [FiniteRankModel.rel_eq_ofReal, ValuedLattice.rel_eq_val_sup_sub, FiniteRankModel.val_eq_dim, FiniteRankModel.val_eq_dim, key v l hl, FiniteRankModel.dim_pow, hw1,
     add_sub_cancel_right]
 
-end AuxiliaryTheory.hFamily24
+end AuxiliaryTheory.GradedRankModels

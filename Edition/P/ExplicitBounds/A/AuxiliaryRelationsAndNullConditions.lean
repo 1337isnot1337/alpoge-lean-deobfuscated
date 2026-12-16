@@ -15,7 +15,7 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 def auxiliaryRelations (N q d t : ℕ) (R : Type) [CommRing R] (B : Fin q → Matrix (Fin N) (Fin N) R)
     (matrixIndex : Fin d → Fin q)
     (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) : PresentationEquation N q d → MvPolynomial (PresentationVariable N q d) R :=
-  presentationEquationPolynomial R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (hDEq2 N q d t) (hRenameD N q t)
+  presentationEquationPolynomial R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (weightDenominator N q d t) (complementProductExponent N q t)
       (scalarExponent N q t) (substitutionPower N q t)
 
 def auxiliaryNullSpace (p : ℕ) [Fact p.Prime] (N q d : ℕ) {R : Type} [CommRing R]

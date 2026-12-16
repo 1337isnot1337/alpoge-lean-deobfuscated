@@ -14,14 +14,14 @@ variable {ν : Type} [Fintype ν] [DecidableEq ν]
 
 omit [Fintype ν] [DecidableEq ν] in
 theorem CongruentModLattice.refl2 (n : ℕ) (a : V ν) : CongruentModLattice n a a :=
-  ⟨0, by rw [scaledShiftPoint, hBetaLe5.latticePoint_zero, smul_zero, sub_self]⟩
+  ⟨0, by rw [scaledShiftPoint, PiIExponential.latticePoint_zero, smul_zero, sub_self]⟩
 
 omit [Fintype ν] [DecidableEq ν] in
 theorem CongruentModLattice.trans {n : ℕ} {a b c : V ν} (h : CongruentModLattice n a b) (h' : CongruentModLattice n b c) :
     CongruentModLattice n a c := by
   obtain ⟨l, hl⟩ := h
   obtain ⟨l', hl'⟩ := h'
-  exact ⟨l + l', by rw [← sub_add_sub_cancel a b c, hl, hl', scaledShiftPoint, scaledShiftPoint, scaledShiftPoint, hBetaLe5.latticePoint_add, smul_add]⟩
+  exact ⟨l + l', by rw [← sub_add_sub_cancel a b c, hl, hl', scaledShiftPoint, scaledShiftPoint, scaledShiftPoint, PiIExponential.latticePoint_add, smul_add]⟩
 
 omit [Fintype ν] [DecidableEq ν] in
 theorem CongruentModLattice.of_level_two_of_even {n : ℕ} {a b : V ν} (hn : Even n) (h0 : n ≠ 0) (h : CongruentModLattice 2 a b) :
@@ -30,7 +30,7 @@ theorem CongruentModLattice.of_level_two_of_even {n : ℕ} {a b : V ν} (hn : Ev
   obtain ⟨k, rfl⟩ := hn
   have hCastNeZero : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
   refine ⟨(k : ℤ) • l, ?_⟩
-  rw [hl, scaledShiftPoint, scaledShiftPoint, hBetaLe5.latticePoint_zsmul, smul_smul]
+  rw [hl, scaledShiftPoint, scaledShiftPoint, PiIExponential.latticePoint_zsmul, smul_smul]
   congr 1
   push_cast
   rw [← two_mul]

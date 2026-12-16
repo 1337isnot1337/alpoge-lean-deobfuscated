@@ -260,7 +260,7 @@ theorem degree_expansion_compat (o : Hypotheses) : PureShimura2.EntrywiseAnalyti
 theorem side_factor_family (o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.SideFactorFamily :=
   PureShimura2.EntrywiseAnalyticAt.Y.guardedPhi (n_side_input o) (n_side_base o) (n_side_composite o) (degree_structure_data o)
 theorem degree_n_bridge_input (_o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.ultrafilterCuspApproach :=
-  PureShimura2.N.hBound6.degeneration_result
+  PureShimura2.N.NilpotentOrbitDegeneration.degeneration_result
 theorem degree_lie_bound (o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.cuspFactorCountingBound :=
   PureShimura2.EntrywiseAnalyticAt.G.cusp_factor_counting_bound_holds (lie_structure_input o) (lie_complement_input o) (n_side_base o) (degree_structure_data o)
 theorem degree_branch_bound (o : Hypotheses) : PureShimura2.EntrywiseAnalyticAt.finiteCover :=
@@ -563,8 +563,8 @@ theorem effective_companion_assembly (o : Hypotheses) : ZilberPinkReduction.Unif
   ZilberPinkReduction.uniform_dimension_descent_all_schemes (aux_branch_assembly_lemma o) (preliminary_consequence2 o) (reduction_transfer o) (canonical_heights_holds o) (frame_constant_input o) (aux_generator_setup o) (aux_contraction_base o) (aux_contraction_main o) (aux_reduction_step o) (aux_reduction_contraction o) (orthogonal_zilber_pink o) (orthogonal_all_statements o) (aux_orthogonal_scaling o)
 theorem aux_flag_lemma (_o : Hypotheses) : PureShimura2.LinearGroup.LevelThreeDescriptionReduction :=
   PureShimura2.LinearGroup.CoordinateAgreement.framework_assembly
-theorem flag_transfer_auxiliary (_o : Hypotheses) : Siegel2.hErrorNonneg2.ValuationBoundStatement :=
-  Siegel2.hErrorNonneg2.dyadic_theta_dependence2
+theorem flag_transfer_auxiliary (_o : Hypotheses) : Siegel2.ThetaAndLieBounds.ValuationBoundStatement :=
+  Siegel2.ThetaAndLieBounds.dyadic_theta_dependence2
 theorem aux_flag_consequence (o : Hypotheses) : PureShimura2.TorsionBoundReduction :=
   aux_flag_lemma o (flag_transfer_auxiliary o) (prime_filtration_valuation o) (orthogonal_all_statements o)
 theorem second_effective_companion2 (o : Hypotheses) : ZilberPinkReduction.ZilberPinkOfUniformBounds :=
@@ -618,7 +618,7 @@ theorem horizontal_points (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltrat
 theorem atom_star (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.vanishingCriterion :=
   Siegel2.FrobeniusProjectiveFiltration.everyAtom.star
 theorem frobenius_degree_input (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.hMulBound6 :=
-  Siegel2.FrobeniusProjectiveFiltration.hTwoLeShift.weight_polynomial_matrix_bound
+  Siegel2.FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.weight_polynomial_matrix_bound
 theorem relation_condition4 (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.BoundedSeminormKernelGenerators :=
   Siegel2.uniformHeightOrSubspace.I.rel (frobenius_degree_input o) (atom_star o)
 theorem frobenius_filtration_input (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.uniformApprox :=
@@ -726,7 +726,7 @@ theorem box_aux_index_ext (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltrat
 theorem key_consistent_height (o : Hypotheses) : PureShimura2.H.ThetaEquations :=
   PureShimura2.H.U.exists_polynomial_simple_root (key_consistency o)
 theorem mul_s2_condition (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.hErrorNonneg2 :=
-  Siegel2.FrobeniusProjectiveFiltration.hTwoLeShift.hStep16
+  Siegel2.FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.hStep16
 theorem additional_joint_input_proof2 (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.OrderDiscriminantBound :=
   Siegel2.FrobeniusProjectiveFiltration.everyAtom.additional_joint_input_proof
 theorem paired_row_consequence (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.BoundedDefiningMatrices :=
@@ -812,7 +812,7 @@ theorem aux_final_lemma (_o : Hypotheses) : PureShimura2.LinearGroup.PositiveFor
 theorem aux_final_consequence (o : Hypotheses) : PureShimura2.StabilizerFixesCentralizerModLevel :=
   aux_final_lemma o (aux_cover_input o) (aux_generator_setup o) (aux_generator_count o) (iterated_contraction o) (size_bound o) (aux_reduction_consequence o)
 theorem scheme_height_lemma (_o : Hypotheses) : PureShimura2.heightSubmodule.mainImplication :=
-  PureShimura2.heightSubmodule.hHost.block_statements_of_torsion_inputs
+  PureShimura2.heightSubmodule.ValuationConjugation.block_statements_of_torsion_inputs
 theorem three_term_distinct_bound (o : Hypotheses) : PureShimura2.H.levelBoundFromInputs :=
   PureShimura2.H.LevelBoundAlgebraic.level_bound_of_automorphisms_and_theta_base (base_frame_input o) (canonical_heights_holds o) (finitely_generated_base o)
 theorem number_field_extra_input (_o : Hypotheses) : PureShimura2.FunctionalTranscendence.IdentityPrincipleOnCover :=

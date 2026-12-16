@@ -10,7 +10,7 @@ noncomputable section
 open MvPolynomial
 open IntermediateField (adjoin algebra_adjoin_le_adjoin mem_adjoin_range_iff)
 namespace ProjectiveVarieties2.K
-open hPowDiv2
+open SaturationBaseChange
 
 theorem base_of_substitution_and_derivatives : D.GeometricHypotheses → B.IntegralLogTensorExpansion → RationalFrameIntegrality → HeightResults.Base := by
   intro o fb descentGalois N n d K _ _ A _ I fg hIdealSpec cut gt

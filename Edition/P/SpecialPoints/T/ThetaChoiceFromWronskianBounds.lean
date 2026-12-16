@@ -8,7 +8,7 @@ import P.SpecialPoints.W.WronskianPowerExpansionBounds
 import P.SpecialPoints.P.PolynomialBoundsForThetaNormalization
 
 set_option autoImplicit false
-namespace PureShimuraBounds2.hBetaLe5.everyAtom
+namespace PureShimuraBounds2.ThetaCoordinateBounds.everyAtom
 variable (H : RestIndex) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F)
 include H g
 theorem bounded_wronskian_power_expansion : BoundedWronskianPowerExpansion F :=
@@ -16,4 +16,4 @@ theorem bounded_wronskian_power_expansion : BoundedWronskianPowerExpansion F :=
 theorem normalized_theta_from_faithful : NormalizedThetaFromFaithful F := ThetaNormalization2.normalized_theta_from_faithful H.hDistLe6 H.monoElt H.pr (singleton_base_criterion H) g (bounded_wronskian_power_expansion H g)
 theorem all : BoundedPeriodDichotomy F → ColumnsFromBoundedPeriods F → IrreducibleFormBounds F → SubFamilyStable F → BoundedIrreducibleDecomposition F → AdaptedPolynomialBasis F → BoundedFormProperty (hxPolar^[9] F) := assemble_normalized_theta_bounds H (fun _ => normalized_theta_from_faithful H) g
 theorem transportModel : BoundedPeriodDichotomy F → ColumnsFromBoundedPeriods F → IrreducibleFormBounds F → SubFamilyStable F → BoundedIrreducibleDecomposition F → AdaptedPolynomialBasis F → existsAdmissibleThetaChoice (hxPolar^[9] (hxPolar^[9] F)) := everyAtom_holds H (fun _ => normalized_theta_from_faithful H) g
-end PureShimuraBounds2.hBetaLe5.everyAtom
+end PureShimuraBounds2.ThetaCoordinateBounds.everyAtom

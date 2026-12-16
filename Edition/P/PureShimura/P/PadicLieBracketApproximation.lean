@@ -15,7 +15,7 @@ open L (harm)
 open Transfer4 (RulePiece queryKey Lower2 logT ForwardStep)
 open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Val RationalPeriodMap Place2 Condition productCoeff RootDecomposition)
+open PadicLevelBounds (Val RationalPeriodMap Place2 Condition productCoeff RootDecomposition)
 
 lemma exists_kernel_approx_bound {l : ℕ} [Fact l.Prime] {n : ℕ} (Φ : (Fin n → ℚ_[l]) →ₗ[ℚ_[l]] (Fin n → ℚ_[l]))
     (W : Submodule ℚ_[l] (Fin n → ℚ_[l])) :

@@ -10,7 +10,7 @@ noncomputable section
 
 open MvPolynomial ArithmeticCore.V.SchemeSetting2 ArithmeticCore.ImportedLogarithmicSpecialAck
 
-namespace ArithmeticCore.hValuation16.SexticParameterModel
+namespace ArithmeticCore.DiagonalCubicParameters.SexticParameterModel
 
 def restrict2 (G : MvPolynomial (Fin 2) ℚ) : Polynomial ℚ := aeval ![1, Polynomial.X] G
 
@@ -92,11 +92,11 @@ theorem finite_square_bound_parameters (h : ImportedLogarithmicSpecialAck.Finite
       aeval (![1, t] : Fin 2 → F) (X 1 : MvPolynomial (Fin 2) ℚ)
     simp
 
-end ArithmeticCore.hValuation16.SexticParameterModel
+end ArithmeticCore.DiagonalCubicParameters.SexticParameterModel
 
-namespace ArithmeticCore.hValuation16
+namespace ArithmeticCore.DiagonalCubicParameters
 
 theorem parameter_finiteness_of_height_input : ParameterFinitenessOfHeightInput :=
   SexticParameterModel.finite_square_bound_parameters
 
-end ArithmeticCore.hValuation16
+end ArithmeticCore.DiagonalCubicParameters

@@ -14,7 +14,7 @@ public import P.Arithmetic.T.TraceMatrixAndBivariateDegreeBounds
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open Polynomial IntermediateField Module ArithmeticCore.hData34.BivariateAnnihilatorDegreeBound
+open Polynomial IntermediateField Module ArithmeticCore.HankelDeterminantsAndCurves.BivariateAnnihilatorDegreeBound
 
 private theorem scaled_charpoly_coeff_degree_le {R : Type*} [CommRing R] {n : Type*} [Fintype n]
     [DecidableEq n] (M : Matrix n n R[X]) (c : R[X]) {b : ℕ} (h : ∀ i j, (M i j).natDegree ≤ b)
@@ -137,9 +137,9 @@ theorem bounded_model_of_differential_basis : BoundedDifferentialModelAssembly :
   intro hS hF k K _ _ _ _ hC t s ht hs hsr hTCond σ hσ hSigmaCond
   obtain ⟨𝓑, rfl, -⟩ := hS k K hC t ht
   have : FiniteDimensional k⟮𝓑.t⟯ K := Module.Finite.of_basis 𝓑.ω
-  have hm := ArithmeticCore.hData34.modelDegreeBound hS hF k K hC 𝓑.t s ht hs hsr hTCond
-  have htop := ArithmeticCore.hData34.regular_coeffs_generate_field hS hF k K hC 𝓑.t s ht hs hsr hTCond σ hσ hSigmaCond
-  obtain ⟨e, he, hy⟩ := ArithmeticCore.hData34.primitive_element_bound k K 𝓑.t _ σ ht inferInstance htop
+  have hm := ArithmeticCore.HankelDeterminantsAndCurves.modelDegreeBound hS hF k K hC 𝓑.t s ht hs hsr hTCond
+  have htop := ArithmeticCore.HankelDeterminantsAndCurves.regular_coeffs_generate_field hS hF k K hC 𝓑.t s ht hs hsr hTCond σ hσ hSigmaCond
+  obtain ⟨e, he, hy⟩ := ArithmeticCore.HankelDeterminantsAndCurves.primitive_element_bound k K 𝓑.t _ σ ht inferInstance htop
   obtain ⟨G, hG, hGDeg, hGHeight⟩ := exists_primitive_model_degree_le hS hF _ _ k K hC rfl 𝓑.t _ ht rfl
     (regular_coeff_weighted_sum σ e hSigmaCond) hy
   exact ⟨e, G, he.trans (genus_mul_sq_le_model_bound hm), hG,

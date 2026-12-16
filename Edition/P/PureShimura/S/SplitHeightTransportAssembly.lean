@@ -130,7 +130,7 @@ theorem conclusion_of_pair_axioms (J : LevelledUniform (degree18 := (PureShimura
   have p₂ := J.arithmetic_action_preserves_curve _ N _ _ _ p₀ 1 _ _ _ _ r.scale2.1 a₂
   have hIsUnitOfNotDvd : ∀ G, ¬ (p : FormalCoordinateData 1 e.W) ∣ weightOneMinor e.H e.μ G → IsUnit (weightOneMinor e.H e.μ (G.map r.ι)) := fun G n => by rw [map_det3]; exact baseSubmodule2 n
   have nz : ∀ S G c, HasIndexFactorization p e.H e.μ ⊤ S → HasIndexFactorization p e.H e.μ ⊤ G → Intertwining2 r.φ₁ S G c → isLatticeAutomorphism e.H ⊤ c → ¬ (p : FormalCoordinateData 1 e.W) ∣ weightOneMinor e.H e.μ G →
-      ¬ (p : FormalCoordinateData 1 e.W) ∣ weightOneMinor e.H e.μ S := fun S G c a b q u n d => hVolumeBound.nu2 r ((J.hRelation3 r.of_boundedStrip.1).isUnit_of_commutesWithCalc r.of_boundedStrip.1 r.of_boundedStrip.2.1 (pthRootClosed_of_isMaximal r.of_boundedStrip.2.2.1)
+      ¬ (p : FormalCoordinateData 1 e.W) ∣ weightOneMinor e.H e.μ S := fun S G c a b q u n d => PowerSeriesFrobeniusLifts.nu2 r ((J.hRelation3 r.of_boundedStrip.1).isUnit_of_commutesWithCalc r.of_boundedStrip.1 r.of_boundedStrip.2.1 (pthRootClosed_of_isMaximal r.of_boundedStrip.2.2.1)
     (gateInput_map2 a _) (gateInput_map2 b _) (commutesWithCalc_map q r.ι r.scale2.2.1) (bounded_det2 (map_ringHom2 u _)) (hIsUnitOfNotDvd G n)) (by rw [map_det3]; simpa using map_dvd r.ι d)
   refine ⟨⟨b, _, _, S, S', _, U₀, hStepHyp, _, v, v', by
     rw [mul_assoc, ← Matrix.map_mul, mul_assoc c'⁻¹, mul_nonsing_inv_cancel_left _ _ (bounded_det2 ac'), Matrix.map_mul, ← mul_assoc, t,

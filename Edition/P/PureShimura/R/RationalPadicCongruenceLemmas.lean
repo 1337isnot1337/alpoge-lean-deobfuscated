@@ -10,7 +10,7 @@ import P.PureShimura.G.GramFactorContinuityAndBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix Filter Topology PureShimura2.L PureShimura2.E PureShimura2.E.TorsionApproximation
 open W (FrameworkConditions realSquareMatrix reindexRat hasBoundedDenominator IsReduced2)
 variable {D : Datum2} {r M : ℕ} [hr : Fact r.Prime] {α β : SquareMatrix D.n ℚ}
@@ -146,4 +146,4 @@ theorem squareThickening (num : NumericalBounds) (tr : HasPairedFlagTransfer) (c
   rw [← hAdBound, ← hOneLe] at hOneLeCast
   nlinarith
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

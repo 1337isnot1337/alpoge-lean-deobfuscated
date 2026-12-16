@@ -27,7 +27,7 @@ theorem flag_weights_satisfy_mono {K : Type} [CommRing K] {z : K} (h : flagWeigh
 theorem is_bounded_datum_mono3 (h : isBoundedDatum D a) (l : a ≤ b) : isBoundedDatum D b :=
   ⟨h.1.trans l, ⟨h.2.1.1.trans l, fun i j k => (h.2.1.2 i j k).trans (Int.ofNat_le.2 l)⟩, fun j => flag_weights_satisfy_mono (h.2.2 j) l⟩
 theorem size_at_most_of_bounded_datum (h : isBoundedDatum D R) : Setup6.SizeAtMost2 D R := ⟨h.2.1.1, fun i k m => Int.ofNat_le.1 ((Int.natCast_natAbs _).trans_le (h.2.1.2 i k m))⟩
-theorem theta_value_bound_of_torsion (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) {y} (sd : isBoundedDatum D R) (cm : hBetaLe5.fiberTranslationCentralizer D R y) : hBetaLe5.HasBoundedProjectiveCoords (A 5 (F R)) ((S.C D).θ 3 y) := by
+theorem theta_value_bound_of_torsion (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) {y} (sd : isBoundedDatum D R) (cm : ThetaCoordinateBounds.fiberTranslationCentralizer D R y) : ThetaCoordinateBounds.HasBoundedProjectiveCoords (A 5 (F R)) ((S.C D).θ 3 y) := by
   have exists_model_with_given_periods : ScaleAtLeast65536 (F R) := sd.1.trans ((standardProductBasis le_rfl).trans (g.le R))
   have lv : logT 3 R := ⟨three_pos, dvd_rfl, le_trans (by decide) sd.1⟩
   have hR := (nm.nm D 3 R sd lv).r
@@ -56,7 +56,7 @@ theorem factorial_scaled_integral_bound (exists_model_with_given_periods : Scale
   refine (mul_le_mul_of_nonneg_left (K.everyAtom.algebraic_height_properties b _ ((K.everyAtom.algebraic_height_properties b z h).2.2.2.1 σ)).1 (Nat.cast_nonneg _)).trans
     (le_trans ?_ ((le_add_of_nonneg_right zero_le_one).trans (Real.add_one_le_exp _)))
   exact_mod_cast segmentProfile exists_model_with_given_periods (toPoint2 (j := 0) exists_model_with_given_periods le_rfl) (Setup6.ad (j := 0) (b := 1) exists_model_with_given_periods le_rfl (constantLift exists_model_with_given_periods (by decide)))⟩
-theorem theta_value_bound_iterated (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (sp : hBetaLe5.SubFamilyStable F) {y} (sd : isBoundedDatum D R) (h : W.SubFamily D R y) :
+theorem theta_value_bound_iterated (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (sp : ThetaCoordinateBounds.SubFamilyStable F) {y} (sd : isBoundedDatum D R) (h : W.SubFamily D R y) :
     W.HasBoundedRepresentative (A 7 (F^[2] R) : ℕ) ((S.C D).θ 3 y) := by
   obtain ⟨γ, m, c⟩ := (sp D R y sd h).1
   have l := J.le_ground_apply g R

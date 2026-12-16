@@ -10,9 +10,9 @@ import P.PureShimura.M.ModularDescentOfCorrespondences
 set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
-namespace PureShimuraBounds2.hBetaLe5.Morphism3
+namespace PureShimuraBounds2.ThetaCoordinateBounds.Morphism3
 open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial
-open hPowDiv2.J (mem_coeff_space_inf_level grading_rep)
+open SubdataAndModularForms.J (mem_coeff_space_inf_level grading_rep)
 variable {D : Datum2} {κ : Type} [Fintype κ] {F : ℕ → ℕ} {M w r j k R B Z : ℕ} (lv : PureShimura2.F.CanonicalHeights2) (hDistLe6 : ThetaBaseExistence) (it : HasLocalProductExpansion.AlgebraicRelationProperty) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms)
 open scaleFactor5.ModularDescentOfCorrespondences (roundedWeight_le_scaled slash_eq_of_congruence slash_eq_of_coset)
 open FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (isAut_of_mem_congruence)
@@ -88,7 +88,7 @@ theorem bounded_theta_action_matrices_of_invariance (cn : EntrywiseAnalyticAt.Pr
         ((slash_eq_of_congruence cn (hEtaCoord i) nm.1.1 y.2).trans (congrFun (one_mulVec _) i).symm))))) a))
   rw [det_pow, det_smul, det_one, Fintype.card_fin] at dt
   replace hnLeIndex := hnLeIndex.trans ((grading_rep lv m.1).2.2.trans (finiteIndex g (isBoundedDatum_mono3 q.sd b) m))
-  have hBoundA := hBetaLe5.le_ack_iterate2 4 (F (F (F (F B))))
+  have hBoundA := ThetaCoordinateBounds.le_ack_iterate2 4 (F (F (F (F B))))
   have e : A 5 (A 4 (F (F (F (F B))))) ≤ F^[9] B := (ack_iterate_comp _ _ _).trans_le ((g.le _).trans (ground_iterate_mono_index g (j := 5) (k := 9) (by omega) B))
   generalize A 4 _ = Y at n1 hBoundA e
   have y : ScaleAtLeast65536 Y := le_trans z (by omega)
@@ -103,4 +103,4 @@ theorem bounded_theta_action_matrices_of_invariance (cn : EntrywiseAnalyticAt.Pr
   have := K.degreeBlock (K := ℂ) (hcLe3 y) 5 (b := τ * N i a)
   exact weight_mono4 (this ()) e
 
-end PureShimuraBounds2.hBetaLe5.Morphism3
+end PureShimuraBounds2.ThetaCoordinateBounds.Morphism3

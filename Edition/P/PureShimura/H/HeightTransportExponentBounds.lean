@@ -8,14 +8,14 @@ import P.PureShimura.S.SubalgebraInvolutionTransport
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SameWeightHeightLe
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A PureShimura2.hPowDiv2.U PureShimura2.hDivMulLe.GaloisTransferData Submodule
+namespace PureShimura2.ModularFunctionBounds.SameWeightHeightLe
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A PureShimura2.SubdataAndModularForms.U PureShimura2.ModularFunctionBounds.GaloisTransferData Submodule
 open scaleFactor5.SpanProjection (IsAdCompatible basePoint_mem restrictedStabilizer hxBound3)
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn FrameworkConditions approxClosure)
 open N.A (cartanInnerProduct IsZeroWeightSupported cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm mk_eq_of_eventuallyEq)
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm mk_eq_of_eventuallyEq)
 open NormedSpace (exp)
-open scoped N.hBound6
+open scoped N.NilpotentOrbitDegeneration
 theorem le_pow_of_le_exponent {W a : ℕ} (t : 2 ≤ W) {i : ℕ} (l : a ≤ i) : a ≤ W ^ i := Nat.lt_two_pow_self.le.trans
   ((Nat.pow_le_pow_left t a).trans (Nat.pow_le_pow_right (by omega) l))
 theorem pow_le_pow_of_le3 {W i j : ℕ} (t : 2 ≤ W) (l : i ≤ j) : W ^ i ≤ W ^ j := Nat.pow_le_pow_right (by omega) l
@@ -115,4 +115,4 @@ theorem hStepBound19 (overflow_le_bucket_capacity : F.SpecialLieStructure) (sp :
   exact (c _ D H l φ ψ _ q (I.mono u1) y m).imp (fun a s => mono27 (a (mono27 s hLeMul3)) (hUpper37 _ (by omega)))
     fun a s => mono27 (a (mono27 s hLeMul3)) (hUpper37 _ (by omega))
 
-end PureShimura2.hDivMulLe.SameWeightHeightLe
+end PureShimura2.ModularFunctionBounds.SameWeightHeightLe

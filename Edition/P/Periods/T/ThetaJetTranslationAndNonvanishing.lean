@@ -8,7 +8,7 @@ import P.Periods.C.CompositionOfThetaCharacteristicChanges
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix
+open Transcendence.K Transcendence.K.PiIExponential Matrix
 
 variable {g N M R : ℕ} {Ω Ω' : Matrix (Fin g) (Fin g) ℂ} {F : Set (Matrix (Fin g) (Fin g) ℂ)} {a a' : V (Fin g)}
   {χ : LayeredIndex (Fin g) 2 → LayeredIndex (Fin g) M} {γ : ThetaCharTransformation (Fin g)}

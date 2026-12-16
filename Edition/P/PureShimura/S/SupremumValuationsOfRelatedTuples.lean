@@ -51,7 +51,7 @@ theorem exists_twist_by_automorphism (v : RulePiece p) (σ : ℂ ≃+* ℂ) : �
       (congrArg v.ν (show σ (σ.symm (v.σ (σ a)) - a ^ p) = _ by rw [map_sub, map_pow, σ.apply_symm_apply]; rfl)).trans_lt ((v.fr _).2 h)⟩⟩,
     fun _ => rfl⟩
 
-theorem main_of_inputs6 (aut : Siegel2.F.domainAutomorphismProperties) (idealUnit : Siegel2.F.GaloisTransitivity) (frameworkInput : F.SpecialPointCountabilityAndDensity) (inertia_of_inputs : F.InertiaFiniteness) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (sl : LinearGroup.SL) (hBridge3 : hLtMulDivSucc.ModelChartReductionBridge) (seq2 : AlgebraicIdempotentExists.thetaComparisonOfDegreeBounds) :
+theorem main_of_inputs6 (aut : Siegel2.F.domainAutomorphismProperties) (idealUnit : Siegel2.F.GaloisTransitivity) (frameworkInput : F.SpecialPointCountabilityAndDensity) (inertia_of_inputs : F.InertiaFiniteness) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (sl : LinearGroup.SL) (hBridge3 : ModelValuationsAndHeights.ModelChartReductionBridge) (seq2 : AlgebraicIdempotentExists.thetaComparisonOfDegreeBounds) :
     AuxiliarySchemeReduction := fun S exceptionRateNNReal nm' fn cr hCut D hD hLast => by
   have cs := cr D hD hLast
   obtain ⟨c, r, z, exceptionRateNNReal⟩ := exceptionRateNNReal D cs D.n
@@ -98,8 +98,8 @@ theorem main_of_inputs6 (aut : Siegel2.F.domainAutomorphismProperties) (idealUni
     rw [valuation_eq_one3 v' d0 (by omega), one_mul, sup_valuation_smul2] at one_le_I_two alpha_add_three_le_two_pow_I_two
     exact alpha_add_three_le_two_pow_I_two.antisymm one_le_I_two
   have o : (v'.ν d ^ k') ^ 2 * translationRatio C k α x v' ^ (w₀ * w) ≤ translationRatio C k α x' v' ^ (w₀ * w) := sq_mul_le_of_two_sided_bound (C := C) (v := v') hBridge3
-    (f := fun y => ρ ^ (k' * w') / ρ ^ (k' * w) * (J y ^ (k' * w) * D.idx5 (ratMatrixToComplex α) y ^ (k * (w₀ * w)))) ((hLtMulDivSucc.K.holomorphicAtIdentitySubalgebra D).smul_mem ((hLtMulDivSucc.K.holomorphicAtIdentitySubalgebra D).mul_mem
-      ((hLtMulDivSucc.K.holomorphicAtIdentitySubalgebra D).pow_mem hJ _) ((hLtMulDivSucc.K.holomorphicAtIdentitySubalgebra D).pow_mem (EntrywiseAnalyticAt.P.matrixPointMap_mem_polyGrowth cn _).1 _)) _) (R := fun y => translationRatio C k α y v' ^ (w₀ * w)) (A := A ^ (w₀ * w))
+    (f := fun y => ρ ^ (k' * w') / ρ ^ (k' * w) * (J y ^ (k' * w) * D.idx5 (ratMatrixToComplex α) y ^ (k * (w₀ * w)))) ((ModelValuationsAndHeights.K.holomorphicAtIdentitySubalgebra D).smul_mem ((ModelValuationsAndHeights.K.holomorphicAtIdentitySubalgebra D).mul_mem
+      ((ModelValuationsAndHeights.K.holomorphicAtIdentitySubalgebra D).pow_mem hJ _) ((ModelValuationsAndHeights.K.holomorphicAtIdentitySubalgebra D).pow_mem (EntrywiseAnalyticAt.P.matrixPointMap_mem_polyGrowth cn _).1 _)) _) (R := fun y => translationRatio C k α y v' ^ (w₀ * w)) (A := A ^ (w₀ * w))
     (e := w₀ * w) (e' := w₀ * w') (pow_pos (v'.ν.pos d1) _) (fun y m => by
       have r := coord_ratio_pos (C := C) (k := k) (v := v') cn a m
       have one_le_I_two := valuation_sup_pow_le_of_relation v' t1 w0 hWidthBound m

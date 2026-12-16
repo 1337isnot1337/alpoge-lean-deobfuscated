@@ -9,7 +9,7 @@ import Mathlib
 set_option autoImplicit false
 noncomputable section
 open MvPolynomial
-namespace ProjectiveVarieties2.hDominance4
+namespace ProjectiveVarieties2.HomogeneousSaturation
 variable {N : ℕ} {E : Type} [Field E] {I S : Ideal (MvPolynomial (Fin N) E)}
 
 theorem exists_degree_mem_of_saturation (hS : ∀ f ∈ S, ∀ l, ∃ e : ℕ, X l ^ e * f ∈ I) (hI : ∀ f ∈ I, ∀ k, homogeneousComponent k f ∈ I) :
@@ -86,4 +86,4 @@ theorem exists_linear_nonzerodivisor_of_saturated [CharZero E] (hS : ∀ f, (∀
   refine le (Submodule.mem_colon_singleton.2 ?_)
   have := Ideal.Quotient.eq_zero_iff_mem.2 hf
   simpa [Algebra.smul_def, R] using this
-end ProjectiveVarieties2.hDominance4
+end ProjectiveVarieties2.HomogeneousSaturation

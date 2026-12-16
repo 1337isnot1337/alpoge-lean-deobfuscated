@@ -113,7 +113,7 @@ theorem top (pt : HermitianTransfer.DomainPointsHaveHermitianLifts) (on : Hermit
   obtain ⟨𝒥, hJSpec⟩ := hJExists D g _ τ B q y u hBSpec tr
   have fx : ∀ v : Vec2 D.n ℝ, W.realSquareMatrix 1 *ᵥ v = v := fun v => by rw [show W.realSquareMatrix 1 = 1 from PureShimura2.L.realMatrix_one, one_mulVec]
   obtain ⟨Λ, hΛ⟩ : ∃ Λ : Subgroup (IntGL D.n), ∀ γ, γ ∈ Λ ↔ ∃ δ ∈ diagonal_equalizer_stable g M, IsEquivariantLift τ γ δ :=
-    ⟨(hPowDiv2.R.pairConsistencyIndicator hBSpec 1 ⊓ (diagonal_equalizer_stable g M).comap (MonoidHom.snd _ _)).map (MonoidHom.fst _ _), fun γ =>
+    ⟨(SubdataAndModularForms.R.pairConsistencyIndicator hBSpec 1 ⊓ (diagonal_equalizer_stable g M).comap (MonoidHom.snd _ _)).map (MonoidHom.fst _ _), fun γ =>
       ⟨by rintro ⟨a, ⟨m, m'⟩, rfl⟩; exact ⟨a.2, m', m.1, fun x hx => m.2.2.2 x ⟨hx, fx x⟩⟩, fun ⟨δ, m', m⟩ =>
         ⟨(γ, δ), ⟨⟨m.1, fun _ _ => one_dvd _, (mul_one _).trans (one_mul _).symm, fun x hx => m.2 x hx.1⟩, m'⟩, rfl⟩⟩⟩
   have lm : logBalancedWordCount τ M Λ := ⟨hΛ, fun δ d x hx x' hx' e => by
@@ -125,7 +125,7 @@ theorem top (pt : HermitianTransfer.DomainPointsHaveHermitianLifts) (on : Hermit
       rw [← dvd_neg, ← Matrix.neg_apply, neg_sub', neg_neg]; exact k i j)) x hx x' hx' (e.trans (hTopEq x hx).symm)
     exact ⟨γ, t.1, fun x hx => (t.2 x hx).trans (hTopEq x hx)⟩⟩
   have hDefect := hDefectIdeal D g _ τ B q (2 * M ^ 2) (E 22 R) Λ (n1.mono (le_E _ _)) hBSpec (hAllE 22) (le_E_of_le _ c1.1) (up b1) (le_E_of_le _ (cartanForm_map_one.trans r1))
-    (by positivity) (le_E_succ_of_Le b (.mul .discriminant_estimates_le_bound (.pow (.pairSub hMLe) .discriminant_estimates_le_bound))) (fun γ h => ((hΛ γ).1 h).elim fun _ k => hPowDiv2.R.isAut_unipotent_real k.2.1)
+    (by positivity) (le_E_succ_of_Le b (.mul .discriminant_estimates_le_bound (.pow (.pairSub hMLe) .discriminant_estimates_le_bound))) (fun γ h => ((hΛ γ).1 h).elim fun _ k => SubdataAndModularForms.R.isAut_unipotent_real k.2.1)
     fun γ δ k t => (hΛ γ).2 ⟨δ, cg δ k, t⟩
   have ad := HermitianTransfer.B.scaleFilter Siegel2.local_uniformization (ignoreExtra _ EntrywiseAnalyticAt.P.base_point_mem_domain)
   obtain ⟨⟨Z, hZTrace, hZGram⟩, up'⟩ := hLiftInput g M _ _ _ lv ad (fib g M _ _ (E 44 R) N₀ _ _ (good g M M0 hDvdM) hThreeBall (up (M2 20)) (M2 23)

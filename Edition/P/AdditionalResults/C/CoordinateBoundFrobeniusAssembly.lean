@@ -16,7 +16,7 @@ open BoundContext Submodule Set Filter UniformBounds2 UniformBounds2.FiberPowerR
 open DerivationHeights.Frame2 (IsCartierOperator2 primesAtTop upperThreshold residueImage2 Corresponds residueImageSpan exists_cartier_operator)
 open DerivationHeights.ModPReduction (boundedStrip ValuationFamily IntegralChangeOfBasis reductionAxioms_holds residue_degree_trace_compat)
 open DerivationHeights.ModPReduction.Preliminaries12 (mem_reduceSpan_iff reduce_mul4)
-open DerivationHeights.ModPReduction.hPos13 (algebraMap_reduce reduce_surjective2 eventually_reduceSpan_prod eventually_reduceSpan_span_pow eventually_prime2 fg_finset_prod reduce_one3)
+open DerivationHeights.ModPReduction.GradedModuleValuations (algebraMap_reduce reduce_surjective2 eventually_reduceSpan_prod eventually_reduceSpan_span_pow eventually_prime2 fg_finset_prod reduce_one3)
 open Coordinates4 (Qbar)
 variable {Ω R L τ κ I : Type} [Field Ω] [Field R] [Field L] [Algebra Qbar Ω] [Algebra Ω R] [Algebra Qbar R] [Algebra Ω L] [Algebra Qbar L] [Fintype τ] [Fintype κ] [Fintype I]
   [DecidableEq τ] [DecidableEq κ] [DecidableEq I]

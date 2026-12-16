@@ -14,7 +14,7 @@ public import P.Arithmetic.B.BaseChangeCurveStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial IntermediateField ArithmeticCore.V
 open ArithmeticResults.Curves2 (IsCurveFunctionField DegreeLe2 regularDifferentials IntegralBasisData IsRegularDifferentialCoeff RegularDualBasisExistence DifferentialBasisProperties TwoChartIntegralBasisExistence TraceDualCriterion
   RegularBasisToPrimitiveModel Constructions3)
@@ -59,4 +59,4 @@ def PlaneModelReduction2 : Prop := ExistsRegularPairWithT → RegularDualBasisEx
 def BaseChangeAssembly : Prop := TensorProductIsDomain → BaseChangePreservesCurve → TensorFractionDerivationExtension → ArithmeticResults.Curves2.CurveBaseChangeWithDerivations
 
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

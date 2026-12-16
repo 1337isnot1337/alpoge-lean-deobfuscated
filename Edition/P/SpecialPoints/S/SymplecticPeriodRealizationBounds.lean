@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimuraBounds2.SymplecticPeriods
 def rowSchedule {X : Prop} {α : Type} {P : α → Prop} (_ : X → ∃ a, P a) := P
 end PureShimuraBounds2.SymplecticPeriods
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix
 theorem _root_.PureShimuraBounds2.SymplecticPeriods.base_const_witness (m : ℕ) : PureShimuraBounds2.SymplecticPeriods.rowSchedule (fun h : AuxiliaryPolynomialExistence4 => h m) (2 * m + 3) := by
   intro ψ e g B hψ hd hPolyMap hPsiBound heB he2 heψ hr
@@ -85,9 +85,9 @@ theorem _root_.PureShimuraBounds2.SymplecticPeriods.base_const_witness (m : ℕ)
     rcases a with l | l <;> simp only [hσ', Matrix.of_apply, Sum.elim_inl, Sum.elim_inr]
     · exact clears_denom_of_dvd ⟨psiDenom, rfl⟩ (hyi l i)
     · exact clears_denom_of_dvd (one_dvd _) (hxi l i)
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms
 namespace PureShimuraBounds2.SymplecticPeriods
-open PureShimura2 PureShimura2.hDivMulLe PureShimura2.hDivMulLe.SymplecticModel Matrix Finset Polynomial
+open PureShimura2 PureShimura2.ModularFunctionBounds PureShimura2.ModularFunctionBounds.SymplecticModel Matrix Finset Polynomial
 def IsPowerBounded4 (c : ℕ) (f : ℕ → ℕ) : Prop := ∀ Y, 2 ≤ Y → f Y ≤ Y ^ c
 section
 variable {f g : ℕ → ℕ} {a b : ℕ}
@@ -107,7 +107,7 @@ def factorialDegreeBound2 (m d : ℕ) : ℕ := ((m.factorial + 4 * m + (1 + 1)) 
     (m.factorial + 4 * m + (1 + 1)) + 1) + 1
 
 end PureShimuraBounds2.SymplecticPeriods
-namespace PureShimura2.hDivMulLe.SymplecticModel
+namespace PureShimura2.ModularFunctionBounds.SymplecticModel
 open PureShimuraBounds2.SymplecticPeriods Matrix Finset Polynomial
 theorem _root_.PureShimuraBounds2.SymplecticPeriods.symplectic_period_realization_bound (m d : ℕ) : ∀ c ≥ factorialDegreeBound2 m d * 5 * 4, ∀ (ψ a : Matrix (Fin m) (Fin m) ℚ) (X : ℕ) (u : Fin 2 → Matrix (Fin m) (Fin m) ℝ),
     degree4 a = d → ψᵀ = -ψ → ψ.det ≠ 0 → IsIntertwining ψ a (-a) → Irreducible (minpoly ℚ a) → Db X ψ → Db X ψ⁻¹ → Db 1 a → -(a * a).trace ≤ X →
@@ -188,9 +188,9 @@ theorem _root_.PureShimuraBounds2.SymplecticPeriods.symplectic_period_realizatio
   have l : (((X + B + 2) ^ k) ^ 5) ^ 4 ≤ (X + B + 2) ^ c := by rw [← pow_mul, ← pow_mul]; exact Nat.pow_le_pow_right (by omega) (by omega)
   exact ⟨φ, φ', a1.mono l, a2, a3, hPhiEq18, hPhiPrimeEq.trans (Nat.cast_le.2 l)⟩
 
-end PureShimura2.hDivMulLe.SymplecticModel
+end PureShimura2.ModularFunctionBounds.SymplecticModel
 namespace PureShimuraBounds2.SymplecticPeriods
-open PureShimura2 PureShimura2.hDivMulLe PureShimura2.hDivMulLe.SymplecticModel Matrix
+open PureShimura2 PureShimura2.ModularFunctionBounds PureShimura2.ModularFunctionBounds.SymplecticModel Matrix
 theorem symplectic_realization_witness (m : ℕ) : rowSchedule (fun h : symplecticPeriodRealization => h m) (factorialDegreeBound2 m m * 5 * 4) := fun ψ a X u h1 h2 h3 h4 h5 hRowCondition h7 hScheduleInput hScheduleAux ⟨Q₀, q0, psiDenom⟩ => by
   have l : degree4 a ≤ m := (Polynomial.natDegree_le_of_dvd (minpoly_dvd_charpoly a) a.charpoly_monic.ne_zero).trans_eq
     ((charpoly_natDegree_eq_dim a).trans (Fintype.card_fin m))

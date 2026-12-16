@@ -9,7 +9,7 @@ import P.PureShimura.W.WronskianHeightParameterBounds
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.K
+namespace PureShimura2.ModelValuationsAndHeights.K
 open Matrix MvPolynomial W W.Closure4 A Filter Topology
 theorem base_bound_encoded {rank9 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 rank9) {n : ℕ} (_ : n ≤ rank9) : PureShimuraBounds2.Schedule.PolynomialGrowth2 (PureShimuraBounds2.A 10 rank9) fun x => nestedDegreeBound n x := by
   simp only [nestedDegreeBound]
@@ -25,11 +25,11 @@ theorem cubic_bounds_encoded {rank9 : ℕ} (hContainsSL : PureShimuraBounds2.Sca
     PureShimuraBounds2.Schedule.PolynomialGrowth2 (PureShimuraBounds2.A 43 rank9) (fun x => Y x * (Y x * (e + 1) ^ e * Y x)) ∧ PureShimuraBounds2.Schedule.PolynomialGrowth2 (PureShimuraBounds2.A 43 rank9) fun x => combinedHeightBound2 e (Y x) x x := by
   simp only [combinedHeightBound2]
   constructor <;> repeat' first | (with_reducible first | apply PureShimuraBounds2.Schedule.growth_add2 hContainsSL | apply PureShimuraBounds2.Schedule.pm hContainsSL | apply PureShimuraBounds2.Schedule.scale2 hContainsSL | exact PureShimuraBounds2.Schedule.growth_id hContainsSL | exact hy.mono (PureShimuraBounds2.Setup6.ack_iterate_mono_index (by decide)) | exact (degree_bound_comp_encoded hContainsSL l hy).mono (PureShimuraBounds2.Setup6.ack_iterate_mono_index (by decide)) | apply construction_cost_encoded hContainsSL l | exact PureShimuraBounds2.Schedule.weight_polynomial_matrix_bound hContainsSL | exact PureShimuraBounds2.Schedule.two_pow_mono hContainsSL | exact PureShimuraBounds2.Schedule.hStep16 hContainsSL | apply PureShimuraBounds2.Schedule.growth_const2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | (apply PureShimuraBounds2.Setup6.standardProductBasis; assumption) | assumption) | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide)
-end PureShimura2.hLtMulDivSucc.K
-namespace PureShimura2.hLtMulDivSucc.K
+end PureShimura2.ModelValuationsAndHeights.K
+namespace PureShimura2.ModelValuationsAndHeights.K
 open Matrix MvPolynomial W W.Closure4 A Filter Topology
-theorem chart_schedule_bound_exists {rank9 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 rank9) (bs : ThetaBaseExistence) (model_chart_reduction_bridge_holds : ModelChartReductionBridge) (pr : hPowDiv2.QuotientGrowthBound) (down2 : PrimeZeroLocusOpenDense) (cast_val_of_dvd : PeriodRepresentationOfChartBounds) (sd : DenseTransverseLinearMaps) {n : ℕ} (h0 : n ≤ rank9) :
-    ∃ c ≤ PureShimuraBounds2.A 43 rank9, PureShimuraBounds2.Schedule.rowSchedule (fun h : hLtMulDivSucc.heightBound24 => h n) c := by
+theorem chart_schedule_bound_exists {rank9 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 rank9) (bs : ThetaBaseExistence) (model_chart_reduction_bridge_holds : ModelChartReductionBridge) (pr : SubdataAndModularForms.QuotientGrowthBound) (down2 : PrimeZeroLocusOpenDense) (cast_val_of_dvd : PeriodRepresentationOfChartBounds) (sd : DenseTransverseLinearMaps) {n : ℕ} (h0 : n ≤ rank9) :
+    ∃ c ≤ PureShimuraBounds2.A 43 rank9, PureShimuraBounds2.Schedule.rowSchedule (fun h : ModelValuationsAndHeights.heightBound24 => h n) c := by
   obtain ⟨k, h1, hk⟩ : ∃ c ≤ PureShimuraBounds2.A 43 rank9, ∀ e ≤ n, (∀ x : ℝ, x ≥ 0 → |nestedDegreeBound n x * (nestedDegreeBound n x * (e + 1) ^ e * nestedDegreeBound n x)| ≤ (x + 2) ^ c) ∧
       ∀ x : ℝ, x ≥ 0 → |combinedHeightBound2 e (nestedDegreeBound n x) x x| ≤ (x + 2) ^ c := ⟨_, le_rfl, fun e l => cubic_bounds_encoded hContainsSL (l.trans h0) (base_bound_encoded hContainsSL h0)⟩
   refine ⟨k, h1, fun D r M w z Δ hn hM E β lam B hB hL Ξ hXi => ?_⟩
@@ -52,4 +52,4 @@ theorem chart_schedule_bound_exists {rank9 : ℕ} (hContainsSL : PureShimuraBoun
     have h3 := h2.trans h1
     simp only [combinedHeightBound2, auxiliaryPowerBound, heightParameterBound]
     gcongr <;> linarith
-end PureShimura2.hLtMulDivSucc.K
+end PureShimura2.ModelValuationsAndHeights.K

@@ -6,8 +6,8 @@ compatible local families to prove global gluing of weight-k forms from involuti
 import P.PureShimura.G.GradedAutomorphicFunctionAlgebra
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.GradedRelations
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
+namespace PureShimura2.ModularFunctionBounds.GradedRelations
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions domainComplexDimension Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance)
 variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {k : ℕ}
@@ -208,4 +208,4 @@ theorem exists_pow_eval_lower_bound (cn : ProjectiveThetaImageInvariance) (heigh
   have hResidZero : u₀ y * (p y * f i l y - φ y) = 0 := congrFun (hPairEq ▸ hRAux) ⟨(i, l, y), m, a⟩
   rw [← hProdEq]
   linear_combination -hResidZero - u₀ y * huSpec y a.1
-end PureShimura2.hDivMulLe.GradedRelations
+end PureShimura2.ModularFunctionBounds.GradedRelations

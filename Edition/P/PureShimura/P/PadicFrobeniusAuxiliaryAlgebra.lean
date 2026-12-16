@@ -8,7 +8,7 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.GaloisTorusUnits
+namespace PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits
 open Matrix
 open Ideal (span)
 open Ideal.Quotient (mk)
@@ -228,4 +228,4 @@ theorem exists_artinSchreier_cover (hp : p.Prime) (p0 : (p : A) = 0) {ι : Type}
     exact ⟨⟨y, DFunLike.congr_fun hyFirst⟩, AlgHom.coe_ringHom_injective ((un _ _ _ (t z).1 (t z).2).unique
       ⟨AlgHom.comp_algebraMap _, (congrArg (·.map (mk K)) y2).trans v1⟩ ⟨z.comp_algebraMap, rfl⟩)⟩
 
-end PureShimura2.hCoordBounds.GaloisTorusUnits
+end PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits

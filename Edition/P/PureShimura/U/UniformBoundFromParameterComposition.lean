@@ -8,10 +8,10 @@ import P.PureShimura.T.ThetaPeriodMapFrameworkStatements
 import P.PureShimura.P.PolynomialGrowthSymplecticModels
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe
+namespace PureShimura2.ModularFunctionBounds
 open Matrix SymplecticModel
 
-theorem exists_bounded_choice (hBase44 : hPowDiv2.AuxiliaryPolynomialExistence4) : symplecticPeriodRealization := fun m => by
+theorem exists_bounded_choice (hBase44 : SubdataAndModularForms.AuxiliaryPolynomialExistence4) : symplecticPeriodRealization := fun m => by
   choose c hc using exists_symplectic_model_of_degree hBase44 m
   refine ⟨(Finset.range (m + 1)).sup c, fun ψ a X u h1 h2 h3 h4 h5 hDepthExpLower h7 hAuxBound hGrowth ⟨Q₀, q0, hDefinable⟩ => ?_⟩
   obtain ⟨g, hgSpec, U, Z, z, k⟩ := hc (degree4 a) _ (Finset.le_sup (Finset.mem_range_succ_iff.2 ((Polynomial.natDegree_le_of_dvd (minpoly_dvd_charpoly a)
@@ -25,4 +25,4 @@ theorem exists_bounded_choice (hBase44 : hPowDiv2.AuxiliaryPolynomialExistence4)
   obtain ⟨φ, φ', a1, a2, a3, hPhiEq, hMulEqOne⟩ := k Q j e B (posDef_iff_isPositiveForm.1 p1) p2 ((eq_neg_of_add_eq_zero_left hQCondition).trans (mul_neg _ _).symm)
     (fun i => have ⟨a, b, c, d, f, g, h⟩ := hjCondition i; ⟨a, b, c, d, f, g, h⟩) heCondition hBCondition hLarge
   exact ⟨φ, φ', a1, a2, a3, by rw [t2, t2]; exact hPhiEq, by exact_mod_cast hMulEqOne⟩
-end PureShimura2.hDivMulLe
+end PureShimura2.ModularFunctionBounds

@@ -239,9 +239,9 @@ theorem pow (D : ActionCompatibilityData Ω χ J Θ) : ActionCompatibilityData (
     simpa using h2 Finset.univ z⟩
 
 theorem chosenPoint_eq {g : ℕ} (τ : CoordinateFamily g) (N : ℕ) (a : SymplecticIndex g → ℤ) (y : SymplecticIndex g → ℝ) :
-    ThetaMatrixArithmetic.twistedTranslate (-Matrix.J (Fin g) ℤ) (ThetaMatrixArithmetic.survives N a) (hErrorNonneg2.realOrder τ) y =
+    ThetaMatrixArithmetic.twistedTranslate (-Matrix.J (Fin g) ℤ) (ThetaMatrixArithmetic.survives N a) (ThetaAndLieBounds.realOrder τ) y =
       L (Matrix.J (Fin g) ℤ) ((N : ℂ)⁻¹ • matrixCentralizer a) (complexEquality τ) (realPeriodCoords y) := by
-  rw [ThetaMatrixArithmetic.twistedTranslate, GaloisActionOnDomainPoints.translate_apply, hErrorNonneg2.thetaFunction_eq, show (N : ℂ)⁻¹ • matrixCentralizer a = realPeriodCoords (ThetaMatrixArithmetic.survives N a) from funext fun i => by
+  rw [ThetaMatrixArithmetic.twistedTranslate, GaloisActionOnDomainPoints.translate_apply, ThetaAndLieBounds.thetaFunction_eq, show (N : ℂ)⁻¹ • matrixCentralizer a = realPeriodCoords (ThetaMatrixArithmetic.survives N a) from funext fun i => by
     simp [realPeriodCoords, ThetaMatrixArithmetic.survives, intVecToComplex_apply, div_eq_inv_mul], show realPeriodCoords (y + ThetaMatrixArithmetic.survives N a) = realPeriodCoords y + realPeriodCoords (ThetaMatrixArithmetic.survives N a) from
       funext fun i => ofReal_add _ _, ThetaMatrixArithmetic.hIdem4, ex]
   generalize Matrix.J (Fin g) ℤ = E
@@ -260,7 +260,7 @@ theorem equivC (l1 : coefficientNorm2) : ThetaSymmetry := by
     obtain ⟨n, x, e⟩ := H 1 one_pos 0
     refine ⟨s, n, x, s0, fun y => ?_⟩
     have := e (realPeriodCoords y)
-    rw [map_zero, smul_zero, translate_zero4, ← periodCoords_scaled_mulVec, ← hErrorNonneg2.thetaFunction_eq, mul_one] at this
+    rw [map_zero, smul_zero, translate_zero4, ← periodCoords_scaled_mulVec, ← ThetaAndLieBounds.thetaFunction_eq, mul_one] at this
     refine this.trans (Finset.sum_congr rfl fun m _ => ?_)
     rw [chosenPoint_eq, MixedShimura2.hIdem4, ex]
     congr 4

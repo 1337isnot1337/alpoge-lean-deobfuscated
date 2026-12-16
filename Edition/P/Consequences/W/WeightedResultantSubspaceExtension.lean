@@ -224,14 +224,14 @@ def segmentSubstitution (u : J → Fin g → L) : MvPolynomial (Fin g) L →+* M
 
 theorem map_directional_eq_translate (u : J → Fin g → L) (v : Fin g → L) (j₀ : J) (hu : u j₀ = v)
     (H : MvPolynomial (Fin g) L) :
-    (ArithmeticCore.hData34.shiftAlongDirection v H).map (segmentSubstitution u) = translateVariable j₀ (segmentPoint u H) := by
+    (ArithmeticCore.HankelDeterminantsAndCurves.shiftAlongDirection v H).map (segmentSubstitution u) = translateVariable j₀ (segmentPoint u H) := by
   induction H using MvPolynomial.induction_on with
-  | C a => simp [ArithmeticCore.hData34.shiftAlongDirection, segmentPoint, translateVariable, segmentSubstitution]
+  | C a => simp [ArithmeticCore.HankelDeterminantsAndCurves.shiftAlongDirection, segmentPoint, translateVariable, segmentSubstitution]
   | add p q hp hq =>
-    rw [ArithmeticCore.hData34.shiftAlongDirection, segmentPoint] at hp hq ⊢
+    rw [ArithmeticCore.HankelDeterminantsAndCurves.shiftAlongDirection, segmentPoint] at hp hq ⊢
     rw [map_add, Polynomial.map_add, hp, hq, map_add, map_add]
   | mul_X p a hp =>
-    rw [ArithmeticCore.hData34.shiftAlongDirection, segmentPoint] at hp ⊢
+    rw [ArithmeticCore.HankelDeterminantsAndCurves.shiftAlongDirection, segmentPoint] at hp ⊢
     rw [map_mul, Polynomial.map_mul, hp, map_mul, map_mul]
     congr 1
     simp [translateVariable, segmentSubstitution, mul_add, Finset.sum_add_distrib, mul_ite, Finset.sum_ite_eq', hu,
@@ -239,7 +239,7 @@ theorem map_directional_eq_translate (u : J → Fin g → L) (v : Fin g → L) (
 
 theorem segmentPoint_directional_resultant (u : J → Fin g → L) (v : Fin g → L) (j₀ : J) (hu : u j₀ = v) (n : ℕ)
     (H₁ H₂ : MvPolynomial (Fin g) L) :
-    segmentPoint u (ArithmeticCore.hData34.directionalResultant n v H₁ H₂) =
+    segmentPoint u (ArithmeticCore.HankelDeterminantsAndCurves.directionalResultant n v H₁ H₂) =
       Polynomial.resultant (translateVariable j₀ (segmentPoint u H₁)) (translateVariable j₀ (segmentPoint u H₂)) n n := by
   rw [← map_directional_eq_translate u v j₀ hu, ← map_directional_eq_translate u v j₀ hu, Polynomial.resultant_map_map]
   rfl
@@ -339,9 +339,9 @@ section Invariance
 variable {L : Type} [Field L] {g : ℕ}
 
 theorem translation_invariant_add {G : MvPolynomial (Fin g) L} {a b : Fin g → L}
-    (ha : ArithmeticCore.hData34.IsTranslationInvariant G a) (hb : ArithmeticCore.hData34.IsTranslationInvariant G b) :
-    ArithmeticCore.hData34.IsTranslationInvariant G (a + b) := by
-  unfold ArithmeticCore.hData34.IsTranslationInvariant at *
+    (ha : ArithmeticCore.HankelDeterminantsAndCurves.IsTranslationInvariant G a) (hb : ArithmeticCore.HankelDeterminantsAndCurves.IsTranslationInvariant G b) :
+    ArithmeticCore.HankelDeterminantsAndCurves.IsTranslationInvariant G (a + b) := by
+  unfold ArithmeticCore.HankelDeterminantsAndCurves.IsTranslationInvariant at *
   calc MvPolynomial.aeval (fun i => MvPolynomial.X i + MvPolynomial.C ((a + b) i)) G
       = MvPolynomial.aeval (fun i => MvPolynomial.X i + MvPolynomial.C (a i))
           (MvPolynomial.aeval (fun i => MvPolynomial.X i + MvPolynomial.C (b i)) G) := by
@@ -360,8 +360,8 @@ theorem nat_cast_pow_smul_mem {L M J : Type} [Field L] [CharZero L] (S' : Weight
   rw [← Nat.cast_pow, Nat.cast_smul_eq_nsmul L]
   exact nsmul_mem hx _
 
-theorem extend_weighted_system_by_vector (hD : FilteredDeterminantBound) (hP : WeightedFiltrationPolynomialExtension) (hh : ArithmeticCore.hData34.DirectionalResultantHomogeneity)
-    (hi : ArithmeticCore.hData34.ShearResultantTranslation) (hz : ArithmeticCore.hData34.LineCommonZeroCriterion) (L : Type) [Field L] [CharZero L]
+theorem extend_weighted_system_by_vector (hD : FilteredDeterminantBound) (hP : WeightedFiltrationPolynomialExtension) (hh : ArithmeticCore.HankelDeterminantsAndCurves.DirectionalResultantHomogeneity)
+    (hi : ArithmeticCore.HankelDeterminantsAndCurves.ShearResultantTranslation) (hz : ArithmeticCore.HankelDeterminantsAndCurves.LineCommonZeroCriterion) (L : Type) [Field L] [CharZero L]
     (g : ℕ) (W : Submodule L (Fin g → L)) (n : ℕ) (ℋ : Finset (MvPolynomial (Fin g) L)) (v : Fin g → L)
     (hs : InvariantHomogeneousSystem W n ℋ) (hWitness : v ∉ W) :
     ∃ hLevel13, InvariantHomogeneousSystem (W ⊔ Submodule.span L {v}) (n ^ 2) hLevel13 ∧
@@ -389,7 +389,7 @@ theorem extend_weighted_system_by_vector (hD : FilteredDeterminantBound) (hP : W
   have hFamilyMem : ∀ i, polyFamily i ∈ ℋ := fun i => (ℋ.equivFin.symm i).2
   have hsurj : ∀ H ∈ ℋ, ∃ i, polyFamily i = H := fun H hH => ⟨ℋ.equivFin ⟨H, hH⟩, by simp [polyFamily]⟩
   have hZeroIff : ∀ y : Fin g → AlgebraicClosure L,
-      (∀ i, MvPolynomial.aeval y (polyFamily i) = 0) ↔ y ∈ ArithmeticCore.hData34.scalarExtensionSubspace (AlgebraicClosure L) W := by
+      (∀ i, MvPolynomial.aeval y (polyFamily i) = 0) ↔ y ∈ ArithmeticCore.HankelDeterminantsAndCurves.scalarExtensionSubspace (AlgebraicClosure L) W := by
     intro y
     refine ⟨fun h => hs.zeros y fun H hH => ?_, fun h i => ?_⟩
     · obtain ⟨i, rfl⟩ := hsurj H hH
@@ -410,9 +410,9 @@ theorem extend_weighted_system_by_vector (hD : FilteredDeterminantBound) (hP : W
     MvPolynomial.IsHomogeneous.sum _ _ _ fun j _ => by
       rw [MvPolynomial.smul_eq_C_mul]
       exact (hs.homogeneous _ (hFamilyMem j)).C_mul _
-  have hJetEq : ∀ κ, ArithmeticCore.hData34.eliminationResultants n v (polyFamily i₁) polyFamily κ = ArithmeticCore.hData34.directionalResultant n v (polyFamily i₁) (H₂ κ) :=
+  have hJetEq : ∀ κ, ArithmeticCore.HankelDeterminantsAndCurves.eliminationResultants n v (polyFamily i₁) polyFamily κ = ArithmeticCore.HankelDeterminantsAndCurves.directionalResultant n v (polyFamily i₁) (H₂ κ) :=
     fun κ => rfl
-  refine ⟨Finset.univ.image (ArithmeticCore.hData34.eliminationResultants n v (polyFamily i₁) polyFamily), ⟨?_, ?_, ?_⟩, ?_⟩
+  refine ⟨Finset.univ.image (ArithmeticCore.HankelDeterminantsAndCurves.eliminationResultants n v (polyFamily i₁) polyFamily), ⟨?_, ?_, ?_⟩, ?_⟩
   · intro G hG
     obtain ⟨κ, -, rfl⟩ := Finset.mem_image.mp hG
     rw [hJetEq, sq]
@@ -422,8 +422,8 @@ theorem extend_weighted_system_by_vector (hD : FilteredDeterminantBound) (hP : W
     obtain ⟨w₀, hw₀, z, hz', rfl⟩ := Submodule.mem_sup.mp hw
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hz'
     have hinv := hi L g n v _ _ (hs.homogeneous _ (hFamilyMem i₁)) (hH₂ κ)
-    have ti₂ : ArithmeticCore.hData34.IsTranslationInvariant (H₂ κ) w₀ := by
-      unfold ArithmeticCore.hData34.IsTranslationInvariant
+    have ti₂ : ArithmeticCore.HankelDeterminantsAndCurves.IsTranslationInvariant (H₂ κ) w₀ := by
+      unfold ArithmeticCore.HankelDeterminantsAndCurves.IsTranslationInvariant
       simp only [H₂, map_sum, map_smul]
       exact Finset.sum_congr rfl fun j _ => by rw [hs.invariant _ (hFamilyMem j) w₀ hw₀]
     rw [hJetEq]
@@ -489,8 +489,8 @@ end Transport
 
 end EliminationFromFiltrationBounds
 
-theorem weighted_subspace_extension (hh : ArithmeticCore.hData34.DirectionalResultantHomogeneity) (hi : ArithmeticCore.hData34.ShearResultantTranslation)
-    (hz : ArithmeticCore.hData34.LineCommonZeroCriterion) : EliminationFromFiltrationBounds := by
+theorem weighted_subspace_extension (hh : ArithmeticCore.HankelDeterminantsAndCurves.DirectionalResultantHomogeneity) (hi : ArithmeticCore.HankelDeterminantsAndCurves.ShearResultantTranslation)
+    (hz : ArithmeticCore.HankelDeterminantsAndCurves.LineCommonZeroCriterion) : EliminationFromFiltrationBounds := by
   intro hD hP L A _ _ _ W n ℋ v hs hWitness
   classical
   let e := Fintype.equivFin A

@@ -8,7 +8,7 @@ import P.AdditionalResults.C.CoefficientProjectionAndFieldExtension
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace DerivationHeights.hErrorNonneg2
+namespace DerivationHeights.TensorHeightEstimates
 open MvPolynomial IntermediateField Filter BoundContext ArithmeticBackground ENNReal InfiniteDepthScaling
 noncomputable section
 
@@ -169,4 +169,4 @@ theorem reg2 {Ω : Type} [Field Ω] [CharZero Ω] [Algebra Ω σ.Q] (a : Ω) (hr
   simp
 
 end
-end DerivationHeights.hErrorNonneg2
+end DerivationHeights.TensorHeightEstimates

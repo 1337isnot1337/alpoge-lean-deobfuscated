@@ -216,7 +216,7 @@ theorem exists_basis_of_siegelModel {D : Datum2} {ρ : Vec2 D.n ℚ →ₗ[ℚ] 
     obtain ⟨c, rfl⟩ := (h3 x).2 ⟨A, hx⟩
     exact ⟨c, intToRat_injective ((castRat_basisCombination c).trans hx)⟩
   · have := h4 (Pi.single i 1) (Pi.single j 1)
-    rw [hb, hb, ← Siegel2.hMulBound6.rat_matrix_mul, ← Siegel2.hMulBound6.rat_matrix_mul] at this
+    rw [hb, hb, ← Siegel2.CongruenceAndGaloisLifting.rat_matrix_mul, ← Siegel2.CongruenceAndGaloisLifting.rat_matrix_mul] at this
     refine ((map_sub (Int.castRingHom ℚ).mapMatrix _ _).trans (this.symm.trans (congrArg _ ?_))).trans
       (castRat_basisCombination (b := b) fun k => D.L.c i k j).symm
     rw [ad_eq_ad_linear, adLinear, Fintype.linearCombination_apply_single, one_smul, mulVec_single_one]

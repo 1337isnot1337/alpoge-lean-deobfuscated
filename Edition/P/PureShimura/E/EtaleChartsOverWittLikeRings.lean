@@ -8,7 +8,7 @@ import P.PureShimura.P.PAdicIdealAndEtaleModP
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.E
+namespace PureShimura2.FrobeniusChartsAndTransfer.E
 open Ideal (span)
 open Ideal.Quotient (mk mk_surjective eq_zero_iff_mem)
 open scoped TensorProduct
@@ -201,4 +201,4 @@ theorem down2 (f : S) (d : ∀ z : S →+* W, z.comp j = .id W → (p : W) ∣ z
   let ⟨z, a, _, b⟩ := exists_section_separating w c h Ideal.isRadical_bot (mt mk_eq_zero_iff_dvd.1 n)
   b (d z a)
 
-end PureShimura2.hCoordBounds.E
+end PureShimura2.FrobeniusChartsAndTransfer.E

@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.R
 open Matrix Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.E PureShimura2.LT Siegel2.FrobeniusProjectiveFiltration
 open Top (boundedSubspaceWithPrime)
-open hPowDiv2 (hMem8 hasBoundedRepresentationData)
+open SubdataAndModularForms (hMem8 hasBoundedRepresentationData)
 variable {S : Scheme2} {D D' D'' : Datum2} {U : RationalSubspace D.n} {y : Vec2 D.n ℝ}
 
 variable (S U y) in

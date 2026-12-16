@@ -12,7 +12,7 @@ noncomputable section
 namespace TorsionPoints2
 open NumberFieldHeights4 CategoryTheory AlgebraicGeometry MonObj Module Matrix Multiplicative
 open PeriodLatticeRealization (UniformizationData symplecticIndex IsGeometricHom)
-open Siegel2.hErrorNonneg2 (ComplexSubfield)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield)
 
 variable {K : Ground2}
 abbrev mollify (A : AbelianVariety2 K) : AbelianVarietyGalois.AbelianVariety3 K := ⟨A.X, A.grp, A.proper, A.integral⟩

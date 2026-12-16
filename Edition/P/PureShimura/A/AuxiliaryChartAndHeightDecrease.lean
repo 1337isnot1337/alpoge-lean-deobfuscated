@@ -8,7 +8,7 @@ import P.PureShimura.P.PolynomialSizeAndChartStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H
+namespace PureShimura2.ModelValuationsAndHeights.H
 open MvPolynomial W V K
 open BoundedIntegralClosure (AlgebraicIntegers)
 open Siegel2.F (AlgNumbers)
@@ -37,4 +37,4 @@ def SpanProductsTransfer : Prop := ∀ n, ∃ c : ℕ, ∀ (D D' : Datum2) (r r'
     IntegralBoundedRelation D'.X ((Δ + B + Real.log (L * ν) + 2) ^ c) w (fun y => d * (scaleFactor19 ^ w / lam ^ w' * (J y ^ w * z (π y) i) ^ w')) z'
 def HeightDecreaseFromInputs : Prop := ModelChartReductionBridge → existsUnitJacobianMinor → SpanProductsTransfer → crossIntegralityBound
 
-end PureShimura2.hLtMulDivSucc.H
+end PureShimura2.ModelValuationsAndHeights.H

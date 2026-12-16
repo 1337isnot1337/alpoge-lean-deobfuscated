@@ -8,7 +8,7 @@ import P.PureShimura.P.PadicUnipotentOneParameterGroups
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix Filter Topology PureShimura2.L PureShimura2.E PureShimura2.E.TorsionApproximation
 
 theorem equivariant_of_uniformResidues {D : Datum2} {r M : ℕ} {τ : SquareMatrix D.n ℚ} (h : τ ∈ UniformResiduesBelowDepth D r M) : D.EquivariantBasisChanges D τ := h.2.1.elim fun _ d =>
@@ -104,4 +104,4 @@ theorem closed_subgroup_contains_congruence_and_dense (tau : KernelSquareTorsion
     · exact ⟨⟨_, intCast_mem_residues_of_congruence hr.1.pos (roundedWeight_le_scaled (dvd_mul_right 3 _) g), rfl⟩, hj γ g⟩) m
   exact ⟨Matrix.map_injective (Rat.cast_injective (α := ℚ_[r])) e ▸ b, g, c, d⟩
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

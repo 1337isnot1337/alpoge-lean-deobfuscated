@@ -9,7 +9,7 @@ public import P.Arithmetic.W.WeightedHeightInequalityStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34.heightBound29
+namespace ArithmeticCore.HankelDeterminantsAndCurves.heightBound29
 
 namespace WeightedZeroSumLowerBound
 
@@ -36,4 +36,4 @@ theorem weighted_zero_sum_lower_bound : WeightedZeroSumLowerBound := by
   rw [hWeightedSumEq, div_le_iff₀ hn]
   linarith
 
-end ArithmeticCore.hData34.heightBound29
+end ArithmeticCore.HankelDeterminantsAndCurves.heightBound29

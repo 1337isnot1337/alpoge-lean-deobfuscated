@@ -121,7 +121,7 @@ theorem add_slot_add_slot (h : T ∈ siegelBlockMatrices g (n + 1)) (t u : ℂ) 
 theorem actOnMixedPoint_of_decomp {γ₀ : SubFamily g} {l : SymplecticIndex g → ℤ} {x : ℤ} (d : IsBlockLift γ γ₀ (firstColumnMatrix n l) ((x : ℚ) • single 0 0 1)) {τ : CoordinateFamily g}
     (hτ : τ ∈ siegelProof g) (v : SymplecticIndex g → ℝ) (y : Fin n → ℂ) : ua γ (τ, remaining_condition τ v, y) =
       (act2 γ₀.1 τ, remaining_condition (act2 γ₀.1 τ) (toR (intToRat γ₀.1) *ᵥ v + fun i => (l i : ℝ)), y) := by
-  rw [ua, embedPoint_eq_pointToModel, action_pointToModel_of_decomp H d hτ v (logDiag_add_corner_isSymm y _), projectPoint_pointToModel H (hMulBound6.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ) _ ((logDiag_add_corner_isSymm y _).add (is_symm_smul_single_zero_zero _))]
+  rw [ua, embedPoint_eq_pointToModel, action_pointToModel_of_decomp H d hτ v (logDiag_add_corner_isSymm y _), projectPoint_pointToModel H (CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ) _ ((logDiag_add_corner_isSymm y _).add (is_symm_smul_single_zero_zero _))]
 theorem coord_diagSlot_eq_mul (b1 : hBOne) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (v : SymplecticIndex g → ℝ) {y : Fin n → ℂ} (hy : ∀ j, y j ≠ 0) (t : ℂ)
     (j : Fin n) (x : LayeredIndex g M) : co M (point2 τ (firstColumnMatrix n v) (size2 y + t • single 0 0 1)) (some ⟨(j.succ, j.succ), le_rfl⟩, x) =
       co M (point2 τ (firstColumnMatrix n v) (size2 y + t • single 0 0 1)) (none, x) * y j := by
@@ -154,7 +154,7 @@ theorem action_mem_and_exists_diagonal_shift (a : γ ∈ baseForm H Γ n) (h : p
   obtain ⟨τ, hτ, v, y, hy, rfl⟩ := exists_standard_form_of_mem hRegimeBound h
   obtain ⟨γ₀, -, l, x, d⟩ := levelSet2 H a
   rw [actOnMixedPoint_of_decomp H d hτ, embedPoint_eq_pointToModel, embedPoint_eq_pointToModel]
-  refine ⟨⟨hMulBound6.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ, hy⟩, jacobiPhase (act2 γ₀.1 τ) (toR (intToRat γ₀.1) *ᵥ v + fun i => (l i : ℝ)) - jacobiPhase τ v -
+  refine ⟨⟨CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ, hy⟩, jacobiPhase (act2 γ₀.1 τ) (toR (intToRat γ₀.1) *ᵥ v + fun i => (l i : ℝ)) - jacobiPhase τ v -
     ((x - logDeriv2 (fun i => l i) (toR (intToRat γ₀.1) *ᵥ v) : ℝ) : ℂ), ?_⟩
   rw [firstDiagonalShift, ← H.point_to_model_add_corner hτ _ (logDiag_add_corner_isSymm y _), action_pointToModel_of_decomp H d hτ v ((logDiag_add_corner_isSymm y _).add (is_symm_smul_single_zero_zero _))]
   congr 1

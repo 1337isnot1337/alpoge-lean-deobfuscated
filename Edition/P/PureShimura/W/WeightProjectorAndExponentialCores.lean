@@ -11,7 +11,7 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.NilpotentWeightDecomposition
+namespace PureShimura2.PadicLevelBounds.NilpotentWeightDecomposition
 open Matrix Finset PureShimura2.L CellAssignment ModularImageIndex
 section
 variable {n : ℕ} {L : LieLattice2 n} {K : Type} [Field K] [CharZero K] {v : Val K} {x y y' z h : Vec2 n K} {g g' : GL (Fin n) K} {c : ℕ}
@@ -20,7 +20,7 @@ omit [CharZero K]
 end
 variable {n : ℕ} {L : LieLattice2 n} {l : ℕ} [Fact l.Prime] {c a β : ℕ} {B : Prop} {δ w t g : padicGL n l} (d : SameWeightHeightLe L l c a β B δ w t)
   {y : Vec2 n ℚ_[l]}
-theorem weight_projectors_core [PureShimuraBounds2.T.Sc] (intervalGrading : PureShimura2.hEAux7.T.GoodReductionBound2) (c : ℕ) : PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.Condition c) (PureShimuraBounds2.T.affineLineGrading 1) PureShimuraBounds2.T.Condition fun C : ℕ => ∀ {n : ℕ} {L : LieLattice2 n} {l : ℕ} [Fact l.Prime] {a β : ℕ} {B : Prop} {δ w t : padicGL n l}
+theorem weight_projectors_core [PureShimuraBounds2.T.Sc] (intervalGrading : PureShimura2.PadicLevelBounds.T.GoodReductionBound2) (c : ℕ) : PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.Condition c) (PureShimuraBounds2.T.affineLineGrading 1) PureShimuraBounds2.T.Condition fun C : ℕ => ∀ {n : ℕ} {L : LieLattice2 n} {l : ℕ} [Fact l.Prime] {a β : ℕ} {B : Prop} {δ w t : padicGL n l}
     (d : SameWeightHeightLe L l c a β B δ w t), ∃ π : ℤ → SquareMatrix n ℚ_[l], ∑ k ∈ Icc (-2) 2, π k = 1 ∧ ∀ k, RationalPeriodMap (padicVal l) (l ^ (C * β)) (π k) ∧ ∀ y,
       π k *ᵥ y ∈ wt L d.x k ∧ (d.e *ᵥ y = y → d.e *ᵥ π k *ᵥ y = π k *ᵥ y) ∧ ∀ i, y ∈ wt L d.h i → π k *ᵥ y ∈ wt L d.h i := by
   obtain ⟨C, intervalGrading⟩ := intervalGrading c
@@ -37,7 +37,7 @@ theorem weight_projectors_core [PureShimuraBounds2.T.Sc] (intervalGrading : Pure
   · by_cases o : j = k
     · rwa [(hStep16 k j y q).1 o, ← o]
     · rw [(hStep16 k j y q).2 o]; exact zero_mem _
-theorem exp_congruence_core [PureShimuraBounds2.T.Sc] (hCompat69 : PureShimura2.hEAux7.T.NilpotentExpEstimates) (c : ℕ) : PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.Condition c) (PureShimuraBounds2.T.affineLineGrading 1) PureShimuraBounds2.T.Condition fun C : ℕ => ∀ {n : ℕ} {L : LieLattice2 n} {l : ℕ} [Fact l.Prime] {β : ℕ}, withinBounds L (padicVal l) c (l ^ β) →
+theorem exp_congruence_core [PureShimuraBounds2.T.Sc] (hCompat69 : PureShimura2.PadicLevelBounds.T.NilpotentExpEstimates) (c : ℕ) : PureShimuraBounds2.T.ExponentVector (PureShimuraBounds2.T.Condition c) (PureShimuraBounds2.T.affineLineGrading 1) PureShimuraBounds2.T.Condition fun C : ℕ => ∀ {n : ℕ} {L : LieLattice2 n} {l : ℕ} [Fact l.Prime] {β : ℕ}, withinBounds L (padicVal l) c (l ^ β) →
     (∀ y g, ∀ k ∈ G L ℚ_[l], ExponentVector L y g → ExponentVector L (k⁻¹.1 *ᵥ y) (k⁻¹ * g * k)) ∧
     ∀ y g (j : ℕ), ExponentVector L y g → logT (padicVal l) (l ^ (C * β + j))⁻¹ y → g ∈ congruenceSubgroup3 L (padicVal l) (l ^ j)⁻¹ := by
   obtain ⟨C, hCompat69⟩ := hCompat69 c
@@ -50,4 +50,4 @@ theorem exp_congruence_core [PureShimuraBounds2.T.Sc] (hCompat69 : PureShimura2.
       rw [pow_add, mul_inv, ← pow_mul', mul_inv_cancel_left₀ (one_pos.trans_le (integerLogHeight _)).ne'] at this
       exact ⟨a, this, by simpa using (mono46 this (inv_le_one_of_one_le₀ (integerLogHeight j))).add entryBound_one⟩
   exact (mem_width_iff (by positivity)).2 ⟨mem_lieGroup_of_exponent e, ⟨(k y g e p).2.2, (k _ _ (k y g e p).1 (bounded_neg9 p)).2.2⟩, (k y g e p).2.1⟩
-end PureShimura2.hEAux7.NilpotentWeightDecomposition
+end PureShimura2.PadicLevelBounds.NilpotentWeightDecomposition

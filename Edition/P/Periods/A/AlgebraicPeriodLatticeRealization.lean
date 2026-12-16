@@ -100,13 +100,13 @@ theorem exists_period_lattice_realization : ExistsPeriodLatticeRealization := by
       ((Algebra.IsAlgebraic.isAlgebraic (R := ℚ) (x b)).algHom z.i.toRatAlgHom)
     have e₁ : scaledShiftPoint (4 * n) ((16 : ℤ) • l) = ((4 : ℕ) : ℝ) • a := by
       have : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 n₀
-      rw [scaledShiftPoint, hBetaLe5.latticePoint_zsmul, ← hl, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, smul_smul]
+      rw [scaledShiftPoint, PiIExponential.latticePoint_zsmul, ← hl, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, smul_smul]
       congr 1
       push_cast
       field_simp
       norm_num
     rw [hz, e₁, show trivialAbelianVariety 4 _ _ = Transcendence.K.scaledTranslatedThetaChar 4 _ a from funext fun b => theta_const_eq_translate h _ b, h.shifted_eq_exp_smul,
-      ← eq_inv_smul_iff₀ (hBetaLe5.ex_ne_zero _), smul_smul, ← hP] at hx
+      ← eq_inv_smul_iff₀ (PiIExponential.ex_ne_zero _), smul_smul, ← hP] at hx
     exact ⟨_, y, hx.trans (congrArg _ (funext fun b => (hy b).symm))⟩⟩
   obtain ⟨K, _, A, c, u, hu⟩ := exists_number_field_realization tor
   obtain rfl : AbelianVarietyGalois.dim ⟨A.X, A.grp, A.proper, A.integral⟩ = g := (hu.dim tor).trans (by simp)

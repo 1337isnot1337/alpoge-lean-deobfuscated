@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.T.H
+namespace PureShimura2.SubdataAndModularForms.T.H
 open Matrix Complex Siegel2
 open Siegel2.GaloisActionOnDomainPoints hiding hMem8 realSquareMatrix matrixCentralizer
 open FurtherProperties FurtherProperties.P
@@ -69,7 +69,7 @@ theorem theta_level_change_from_finiteness (base : PureShimuraBounds2.WeightedTe
   obtain ⟨m', hDivides4, b'⟩ := H (M * N) (by positivity) (hd.mul_right N)
   have a : everyAtom (2 ^ g * s) (6 * g + B) τ := by
     obtain rfl : M = 2 * (2 * m) := by omega
-    exact all (hErrorNonneg2.theta_standard_rational complex_structure_properties base (hErrorNonneg2.dist2 complex_structure_properties)) hτ (by omega) s0 fun i => (hs i).to_combined_input
+    exact all (ThetaAndLieBounds.theta_standard_rational complex_structure_properties base (ThetaAndLieBounds.dist2 complex_structure_properties)) hτ (by omega) s0 fun i => (hs i).to_combined_input
   have s1 : 2 ^ g * s ≠ 0 := by simp [s0]
   have hTwoLeBase : 2 ≤ B + N + 2 := by have : (0 : ℝ) ≤ N := N.cast_nonneg; linarith
   have hExpBound : 3 * g * N + 4 * g * (2 * N ^ 4 * M ^ 2 : ℕ) + 2 * (6 * g + B) ≤ (B + N + 2) ^ (15 * g + 8 * g * M ^ 2 + 2 + 4) := by
@@ -103,4 +103,4 @@ theorem theta_level_change_from_finiteness (base : PureShimuraBounds2.WeightedTe
   · obtain ⟨s', h0, h1⟩ := K.embed2 b hM hN hτ s1 a hQ hα hn
     obtain ⟨i, hi⟩ := exists_theta_ne_zero3 b (periodComplexStructure_action gram_bounds hα hτ).1
     exact ⟨Function.ne_iff.2 ⟨.inl i, pow_ne_zero 2 hi⟩, s', h0, fun i => mono (h1 i) hExpBound⟩
-end PureShimura2.hPowDiv2.T.H
+end PureShimura2.SubdataAndModularForms.T.H

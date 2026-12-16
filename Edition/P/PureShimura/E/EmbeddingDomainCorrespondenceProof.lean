@@ -11,7 +11,7 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.IntegralBoundedRelation
+namespace PureShimura2.PadicLevelBounds.IntegralBoundedRelation
 open Matrix Finset Instances3 ShiftedBaseIndex
 open L (ad_mul_vec_antisymm ad_bracket_eq_commutator ad_smul ad_zero adLinear)
 variable {n : ℕ} {L : LieLattice2 n} {K : Type} [Field K] {T : Submodule K (Vec2 n K)} (R : RootDecomposition L T) {e : SquareMatrix n K} {s y : Vec2 n K} {i : ℤ}
@@ -20,7 +20,7 @@ variable {R}
 variable [CharZero K] (h : PointCountHypotheses R e)
 include h
 omit h
-theorem embedding_domain_correspondence_holds [PureShimuraBounds2.T.Sc] (structProps : structureProperties) : PureShimura2.hEAux7.T.embeddingDomainCorrespondence := fun n => ⟨n * (2 * (n * n ^ 2).factorial * n), fun c hc L K _ _ T R e μ a d hdProp sl t z o ta a0 hFactorEq2 hEvalEq8 => by
+theorem embedding_domain_correspondence_holds [PureShimuraBounds2.T.Sc] (structProps : structureProperties) : PureShimura2.PadicLevelBounds.T.embeddingDomainCorrespondence := fun n => ⟨n * (2 * (n * n ^ 2).factorial * n), fun c hc L K _ _ T R e μ a d hdProp sl t z o ta a0 hFactorEq2 hEvalEq8 => by
   have := (structProps n n L L K T R e e e d d ⟨hdProp, hdProp, hdProp.1, rfl, fun a => (hdProp.2.2.1 _ (by rw [mulVec_mulVec, hdProp.1])).symm⟩ sl).2.2
   have h : PointCountHypotheses R e := ⟨hdProp, sl, ⟨this.1, fun k => (this.2 k).1⟩, fun k => (this.2 k).2.2⟩
   have id : e * e = e ∧ eᵀ * killingMatrix2 L K = killingMatrix2 L K * e ∧ ∀ a, e *ᵥ a = a → ad L K a * e = e * ad L K a ∧ (ad L K a * e = 0 → a = 0) :=
@@ -71,4 +71,4 @@ theorem embedding_domain_correspondence_holds [PureShimuraBounds2.T.Sc] (structP
       fun l => mem_hom_iff_intertwines R _ (mem_lowerFilt_of_weight_le le_rfl (w0 R tg (R.dec y).1)) fun k o => mem_lowerFilt_of_weight_le (mul_nonpos_of_nonneg_of_nonpos N.le
         (((f k o).trans_le l).eq_or_lt.elim (fun z => (B k (h.mem_roots_map_of_eval_eq_zero p o) z).le)
           (nonpos_of_mul_nonneg_right (hTopAux k (h.mem_roots_map_of_eval_eq_zero p o))))) (eventual_combined_estimate R tg (hGCoordEq k (h.mem_roots_map_of_eval_eq_zero p o)))⟩⟩
-end PureShimura2.hEAux7.IntegralBoundedRelation
+end PureShimura2.PadicLevelBounds.IntegralBoundedRelation

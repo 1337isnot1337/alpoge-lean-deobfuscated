@@ -11,7 +11,7 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 open Polynomial
 section Auxiliary12
@@ -19,7 +19,7 @@ variable {K : Type} [Field K] (v : Val K)
 variable {n : ℕ} (L : LieLattice2 n)
 variable [CharZero K]
 end Auxiliary12
-theorem good_reduction_bound_holds3 [PureShimuraBounds2.T.Sc] : PureShimura2.hEAux7.T.GoodReductionBound2 := by
+theorem good_reduction_bound_holds3 [PureShimuraBounds2.T.Sc] : PureShimura2.PadicLevelBounds.T.GoodReductionBound2 := by
   intro c
   refine ⟨4 * c, fun n L K _ _ v b ok h hz hb S => ?_⟩
   classical
@@ -49,4 +49,4 @@ theorem good_reduction_bound_holds3 [PureShimuraBounds2.T.Sc] : PureShimura2.hEA
       · intro hs; rw [if_neg (fun m => hs (Finset.mem_filter.1 m).2), zero_smul]
     · have : y = 0 := eq_zero_of_weight_out_of_range L hz (by simpa using hI) hy
       subst this; simp
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

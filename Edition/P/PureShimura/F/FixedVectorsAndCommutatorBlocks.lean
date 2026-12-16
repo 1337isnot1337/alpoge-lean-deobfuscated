@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.E7
 open Matrix Complex PureShimura2.L PureShimura2.LT PureShimura2.GeometricPointStabilizers PureShimura2.E PureShimura2.E.Estimates31 PureShimura2.Top.U Module PureShimura2.LinearGroup PureShimura2.GeometricPointStabilizers.R
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open NormedSpace (exp)
 section
 variable {n : ℕ} {L : LieLattice2 n} {e A X : SquareMatrix n ℂ} {W C : Submodule ℂ (Vec2 n ℂ)}

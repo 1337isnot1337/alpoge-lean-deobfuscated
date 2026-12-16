@@ -11,7 +11,7 @@ import P.PureShimura.E.ExponentialAdjointAutomorphisms
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.AdelicCongruence
+namespace PureShimura2.PadicLevelBounds.AdelicCongruence
 open Matrix L
 open Transfer4 (Lower2)
 open W (reindexRat isIrreducibleDatum)
@@ -236,4 +236,4 @@ theorem conj_mem_congruence_of_denominator (n : 0 < N) (a : g ∈ G D.L ℚ_[l])
   have := (norm_natCast_pos (p := l) n).ne'
   rw [Nat.cast_mul, Nat.cast_pow, norm_mul, norm_pow]; apply le_of_eq; field_simp) (norm_natCast_le_one7 M)
 end
-end PureShimura2.hEAux7.AdelicCongruence
+end PureShimura2.PadicLevelBounds.AdelicCongruence

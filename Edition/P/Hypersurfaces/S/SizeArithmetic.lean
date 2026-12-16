@@ -9,7 +9,7 @@ import P.Hypersurfaces.A.AlgebraicSizeArithmeticAndRoots
 set_option autoImplicit false
 
 namespace SmoothHypersurfaces2.Vojta.SizeArithmetic
-open SmoothHypersurfaces2.hMulLe17 Module
+open SmoothHypersurfaces2.AlgebraicSize Module
 variable {L : Type} [Field L] {A : ℝ}
 theorem int (z : ℤ) (a : 1 ≤ A) (h : (z.natAbs : ℝ) ≤ A) : Size2 A (z : L) := by
   refine ⟨⟨1, one_pos, by rwa [Nat.cast_one], (natCast_bounded 1).mul (isIntegral_algebraMap (R := ℤ) (A := L) (x := z))⟩, fun ι => ?_⟩
@@ -66,7 +66,7 @@ theorem size_factor_mul_le_pow (s σ r : ℕ) (hRPos24 : 0 < r) : s * (σ + 1 + 
   rw [pow_add, pow_succ]
   exact Nat.mul_le_mul (Nat.lt_pow_self u).le (le_trans (by nlinarith) (Nat.mul_le_mul_right _ a))
 end SmoothHypersurfaces2.Vojta.SizeArithmetic
-open SmoothHypersurfaces2.hMulLe17 SmoothHypersurfaces2.Vojta.SizeArithmetic in
+open SmoothHypersurfaces2.AlgebraicSize SmoothHypersurfaces2.Vojta.SizeArithmetic in
 theorem SmoothHypersurfaces2.Vojta.computable_size_bound_of_relation : SmoothHypersurfaces2.Vojta.ArithmeticComputability2 → SmoothHypersurfaces2.Vojta.HeightScaleEstimates → SmoothHypersurfaces2.Vojta.WordPolynomialBounds → SmoothHypersurfaces2.Vojta.AnnihilatedElementSizeBound := by
   intro hPrimrecIff _ _
   refine ⟨fun σ => (σ + (σ + 1)) * (σ + 1) ^ σ + (σ + 5), ((hPrimrecIff _ _).1 ((hPrimrecIff _ _).1 ((hPrimrecIff _ _).1 Primrec.id Primrec.succ).1 ((hPrimrecIff _ _).1 Primrec.succ Primrec.id).2.2.1).2.1

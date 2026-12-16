@@ -15,12 +15,12 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix PureShimura2.L
 open W (realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn approxClosure SubFamily isIrreducibleDatum)
 open N.A (cartanInnerProduct IsZeroWeightSupported TriBits Dual weightFiltration6 SizeAtMost2 inducedMap mem_weightSubmodule_iff weightSubmodule_le_of_basis_mem weightSubmodule_antitone basis_mem_weightSubmodule_self cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
+open scoped N.NilpotentOrbitDegeneration
 theorem exists_gapped_integer_grading (w : SimultaneousGapApproximation) (ι : Type) [Fintype ι] : PureShimuraBounds2.WeightedTensor.ExponentVector (PureShimuraBounds2.WeightedTensor.Condition (Fintype.card ι)) (PureShimuraBounds2.WeightedTensor.affineLineGrading 9) PureShimuraBounds2.WeightedTensor.Condition fun (c₀ : ℕ) => ∀ C : ℕ, PureShimuraBounds2.WeightedTensor.ExponentVector ((PureShimuraBounds2.WeightedTensor.Condition (Fintype.card ι)).conj2 (PureShimuraBounds2.WeightedTensor.Condition C)) (PureShimuraBounds2.WeightedTensor.affineLineGrading 9) PureShimuraBounds2.WeightedTensor.Condition fun (e : Fin c₀ → ℕ) => ∀ (u : ℝ) (χ : Option ι → ℝ), 1 < u →
     χ none = 1 → (∀ i, 0 < χ i) → ∃ (s : Fin c₀) (a : Option ι → ℤ) (ψ : ℤ → ℝ), 0 < e s ∧ a none = 0 ∧ ψ 0 = 0 ∧
       (∀ i, Real.exp (ψ (a i)) ^ 2 * χ i ≤ u ^ (4 * e s)) ∧
@@ -148,4 +148,4 @@ theorem cell_assignment_cover_of_gap_approx (gatherAt : PureShimuraBounds2.Weigh
   · obtain ⟨⟨i, rfl⟩, j, rfl⟩ := And.intro (r b q) (r c q')
     exact S.gap_le_of_lt i j
 theorem cell_assignment_reduction_holds (gatherAt : PureShimuraBounds2.WeightedTensor.AdaptedPolynomialBasis) (routing_lower_bound : Siegel2.GramDeterminantBounds) : CellAssignmentReduction := fun _ => cell_assignment_cover_of_gap_approx gatherAt routing_lower_bound
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

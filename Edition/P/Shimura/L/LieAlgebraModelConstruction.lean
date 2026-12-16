@@ -11,7 +11,7 @@ import P.PureShimura.S.StructureConstantAdjointAlgebra
 
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura3.FinalAssembly.hRankMul
+namespace MixedShimura3.FinalAssembly.LieAlgebraModels
 open Matrix PureShimura2 PureShimura2.L Module
 open Siegel2 (MatrixFamily intToRat IsInfinitesimallySymplectic)
 open MixedShimura2 (toSubmodule2)
@@ -136,4 +136,4 @@ theorem exists_lie_algebra_model (m1 : MixedShimura2.LieBlockAlgebraStatement) (
   · obtain ⟨S, -, e⟩ := (hM1Part 𝔲 _).1 p
     exact (hAdAction s0 e).trans (by rw [map_smul, e, hSmulSubmodule]; simp)
 
-end MixedShimura3.FinalAssembly.hRankMul
+end MixedShimura3.FinalAssembly.LieAlgebraModels

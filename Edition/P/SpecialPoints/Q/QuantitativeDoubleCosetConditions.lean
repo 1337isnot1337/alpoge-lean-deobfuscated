@@ -41,8 +41,8 @@ def boundedFieldPointExistence := ValuationMatrixBounds.forAllPeriodPoints F fun
 def UniformSeparatingFormsBound := ValuationMatrixBounds.forAllPeriodPoints F fun D _ b => ∃ c ≤ b, rowSchedule (fun h : GeometricPointStabilizers.SeparatingFormsExist2 S => h D) c
 def scaledThetaComparison {r : ℕ} (z : Vec2 D.n ℝ → Fin r → ℂ) : Prop := ∀ w Δ, W.CoordinateRankEmbedding D 3 w z Δ → W.scaledOrbitSet D 3 w ((S.C D).θ 3) z →
   ∃ (ρ : ℂ) (d : ℕ), ∃ k ≤ b, ρ ≠ 0 ∧ 0 < d ∧ 0 < k ∧ W.ExplicitAbc D.X b d k w (fun x => ρ • z x) ((S.C D).θ 3)
-def boundedThetaComparisonSystem : Prop := ∃ c ≤ b, ∃ r z, extractTriplePredicate (fun h : hPowDiv2.ModelProjectiveEmbeddingBounds S ∧ hPowDiv2.hasBoundedRepresentationData D => h.1 D h.2 n) c r z ∧ scaledThetaComparison S D b (z D 3)
-def boundedAlternateThetaSystem : Prop := ∃ c ≤ b, ∃ r z, extractTriplePredicate (fun h : hLtMulDivSucc.ModelProjectiveEmbeddingBounds S ∧ hPowDiv2.hasBoundedRepresentationData D => h.1 D h.2 n) c r z ∧ scaledThetaComparison S D b (z D 3)
+def boundedThetaComparisonSystem : Prop := ∃ c ≤ b, ∃ r z, extractTriplePredicate (fun h : SubdataAndModularForms.ModelProjectiveEmbeddingBounds S ∧ SubdataAndModularForms.hasBoundedRepresentationData D => h.1 D h.2 n) c r z ∧ scaledThetaComparison S D b (z D 3)
+def boundedAlternateThetaSystem : Prop := ∃ c ≤ b, ∃ r z, extractTriplePredicate (fun h : ModelValuationsAndHeights.ModelProjectiveEmbeddingBounds S ∧ SubdataAndModularForms.hasBoundedRepresentationData D => h.1 D h.2 n) c r z ∧ scaledThetaComparison S D b (z D 3)
 
 variable {D}
 def UniformQuantitativeBounds (c p E : ℕ) (t : Vec2 D.n ℤ) (γ : ℕ → SquareMatrix D.n ℤ) (w : ℕ → IntGL D.n) (𝔱 : RationalSubspace D.n) : Prop := c < p ∧

@@ -11,7 +11,7 @@ noncomputable section
 namespace TorsionPoints2
 open Matrix Module
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 GaloisCompatibleData LaurentPoly)
-open Siegel2.hErrorNonneg2 (ComplexSubfield)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield)
 open GrowthBounds (ScaleAtLeast65536)
 open Fintype (card)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -69,13 +69,13 @@ def NumericalBounds : Prop := (∀ a b c R X Y, ScaleAtLeast65536 R → a < c �
   ∀ g, ∃ R, Sc (32 * (g + 1) ^ 2) R ∧ ∀ d, 0 < d → scale2 99 R d ≤ bound g d
 
 def kernelBoundTransfer : Prop := ∀ h R (k : ComplexSubfield) (τ : CoordinateFamily h), Sc h R → FiniteDimensional ℚ k → Over k τ →
-  ∃ (γ : Siegel2.SubFamily h) (𝔥 : Siegel2.Lie h), Siegel2.IsReduced3 (1 / Siegel2.N.reduce2 h) (Siegel2.act2 γ.1 τ) ∧ Siegel2.hErrorNonneg2.IsCommutingModCentralizer 𝔥 (Siegel2.act2 γ.1 τ) ∧
-    ThetaMatrixArithmetic.Small2 (Siegel2.hErrorNonneg2.intStep 𝔥) (scale2 16 R (finrank ℚ k))
+  ∃ (γ : Siegel2.SubFamily h) (𝔥 : Siegel2.Lie h), Siegel2.IsReduced3 (1 / Siegel2.N.reduce2 h) (Siegel2.act2 γ.1 τ) ∧ Siegel2.ThetaAndLieBounds.IsCommutingModCentralizer 𝔥 (Siegel2.act2 γ.1 τ) ∧
+    ThetaMatrixArithmetic.Small2 (Siegel2.ThetaAndLieBounds.intStep 𝔥) (scale2 16 R (finrank ℚ k))
 def BoundedSeminormKernelGenerators : Prop := ∀ h R X (τ : CoordinateFamily h) (U : Submodule ℚ (MatrixFamily h ℚ)), ScaleAtLeast65536 R → 4 * h ≤ R → τ ∈ siegelProof h →
   (∀ z ∈ U, Siegel2.IsInfinitesimallySymplectic z ∧ hcLe2 τ * Siegel2.toR z = Siegel2.toR z * hcLe2 τ) → ThetaMatrixArithmetic.Small2 (U : Set (MatrixFamily h ℚ)) (X : ℕ) →
     ThetaMatrixArithmetic.Small2 {z | z ∈ U ∧ (hcLe2 τ * Siegel2.toR z).trace = 0} (scale2 5 R X)
-def MinimalSubspaceSpanBound : Prop := ∀ h R X (τ : CoordinateFamily h) 𝔥, ScaleAtLeast65536 R → 4 * h ≤ R → Siegel2.hErrorNonneg2.IsCommutingModCentralizer 𝔥 τ → ThetaMatrixArithmetic.Small2 (Siegel2.hErrorNonneg2.intStep 𝔥) (X : ℕ) →
-  ThetaMatrixArithmetic.Small2 (Siegel2.hErrorNonneg2.intStep (Siegel2.partner τ)) (scale2 9 R X)
+def MinimalSubspaceSpanBound : Prop := ∀ h R X (τ : CoordinateFamily h) 𝔥, ScaleAtLeast65536 R → 4 * h ≤ R → Siegel2.ThetaAndLieBounds.IsCommutingModCentralizer 𝔥 τ → ThetaMatrixArithmetic.Small2 (Siegel2.ThetaAndLieBounds.intStep 𝔥) (X : ℕ) →
+  ThetaMatrixArithmetic.Small2 (Siegel2.ThetaAndLieBounds.intStep (Siegel2.partner τ)) (scale2 9 R X)
 def SiegelProjectionStatement : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] h R X (τ : CoordinateFamily h) (j : Matrix ι ι ℝ), ScaleAtLeast65536 R → 4 * h ≤ R →
   IsComplexStructureRetract j τ → τ ∈ siegelProof h → (∀ γ : Siegel2.SubFamily h, IsComplexStructureRetract j (Siegel2.act2 γ.1 τ)) ∧ (Core τ X → ∃ N ≤ scale2 4 R X,
     Proj (Hom (.ofComplexStructure j) (.ofComplexStructure j) ⊥) N ∧

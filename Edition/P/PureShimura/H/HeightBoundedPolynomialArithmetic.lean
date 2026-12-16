@@ -8,8 +8,8 @@ import P.PureShimura.B.BoundedPrimitiveElementDerivatives
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.IsFreeSeparatingTheta
-open MvPolynomial Matrix W W.Closure4 hLtMulDivSucc.A hPowDiv2.FieldPredicate2
+namespace PureShimura2.SubdataAndModularForms.IsFreeSeparatingTheta
+open MvPolynomial Matrix W W.Closure4 ModelValuationsAndHeights.A SubdataAndModularForms.FieldPredicate2
 
 variable {A κ ι : Type} {β β' : ℝ} {d d' : ℕ}
 theorem ex (x : ℝ) : x ≤ Real.exp x := by
@@ -154,4 +154,4 @@ theorem exists_common_evaluation_basis2 {Y : Set A} {z : A → κ → ℂ} {e Δ
     simp only [re, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul, Finset.mul_sum, mul_assoc]
     exact Finset.sum_comm
 
-end PureShimura2.hPowDiv2.IsFreeSeparatingTheta
+end PureShimura2.SubdataAndModularForms.IsFreeSeparatingTheta

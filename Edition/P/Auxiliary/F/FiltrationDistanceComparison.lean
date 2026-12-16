@@ -13,7 +13,7 @@ public import P.Auxiliary.F.FiltrationPairingAndOpposites
 open Filter Topology MeasureTheory Set
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace AuxiliaryTheory.hUnif
+namespace AuxiliaryTheory.FiltrationDistanceComparison
 open MetricCone ValuedLattice Filtration2
 variable {L L' : Type*} [CompleteValuedLattice L] [CompleteValuedLattice L']
 
@@ -135,4 +135,4 @@ theorem dist_sq_map_box_le_dist_sq_loss {X Y : Type*} [MetricSpace X] [MetricCon
   push_cast
   nlinarith [pow_le_pow_left₀ dist_nonneg hx 2, pow_le_pow_left₀ dist_nonneg hy 2]
 
-end AuxiliaryTheory.hUnif
+end AuxiliaryTheory.FiltrationDistanceComparison

@@ -8,7 +8,7 @@ import P.Periods.T.ThetaConstantsAsLineBundleSections
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix
+open Transcendence.K Transcendence.K.PiIExponential Matrix
 
 section
 variable {ν : Type} [Fintype ν] [DecidableEq ν] {Ω : Matrix ν ν ℂ} {m : ℕ} {F : V ν → ℂ}

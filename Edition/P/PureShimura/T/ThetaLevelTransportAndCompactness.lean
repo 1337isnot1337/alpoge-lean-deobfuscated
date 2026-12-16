@@ -12,16 +12,16 @@ import P.Siegel.C.CayleyChartsOnSiegelSpace
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
-open Matrix Filter Topology W.Closure4 hLtMulDivSucc.A
+namespace PureShimura2.SubdataAndModularForms.U
+open Matrix Filter Topology W.Closure4 ModelValuationsAndHeights.A
 open MvPolynomial (eval X aeval)
 open Siegel2 (CoordinateFamily MatrixFamily siegelProof periodGraphInclusion conjugateTauMatrix gram_bounds thetaConstantAtLevel NonzeroScalarProportional LayeredIndex)
 open W (realSquareMatrix IsTrivialOn isIrreducibleDatum Int domainComplexDimension AdmissibleExtension)
 open EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
-open hLtMulDivSucc (point2 SampleDomain)
-open hLtMulDivSucc.K (complementDigitSum)
+open ModelValuationsAndHeights (point2 SampleDomain)
+open ModelValuationsAndHeights.K (complementDigitSum)
 open H (blockMinGram_pos)
-open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2 isAut_unipotent_real)
+open ModularFunctionBounds.GradedRelations (mem_coefficientSpace_iff2 isAut_unipotent_real)
 variable {D : Datum2} {g B M N p b k Y d : ℕ} {q : ℚ} {r : Fin D.n → MatrixFamily g ℚ} {τ : Vec2 D.n ℝ → CoordinateFamily g} {x y : Vec2 D.n ℝ} {𝒥 f : Vec2 D.n ℝ → ℂ}
   {Γ : Subgroup (IntGL D.n)} {γ : IntGL D.n} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ}
 
@@ -46,7 +46,7 @@ theorem lagrangeInterpolant {A κ κ' : Type} {S : Set A} {z : A → κ → ℂ}
   simp only [map_pow, MvPolynomial.eval_X]
   ring
 theorem thetaChar_pow (exceptionRateNNReal : thetaChar D 1 τ p b 𝒥) (j : ℕ) : thetaChar D 1 τ (p * j) (b * j) (𝒥 ^ j) :=
-  ⟨⟨(hLtMulDivSucc.K.holomorphicAtIdentitySubalgebra D).pow_mem exceptionRateNNReal.holomorphic.1 j, exceptionRateNNReal.holomorphic.2⟩, exceptionRateNNReal.norm2.elim fun C a => ⟨C ^ j, pow_pos a.1 j, fun y m => by
+  ⟨⟨(ModelValuationsAndHeights.K.holomorphicAtIdentitySubalgebra D).pow_mem exceptionRateNNReal.holomorphic.1 j, exceptionRateNNReal.holomorphic.2⟩, exceptionRateNNReal.norm2.elim fun C a => ⟨C ^ j, pow_pos a.1 j, fun y m => by
     rw [Pi.pow_apply, norm_pow, pow_right_comm, pow_mul, pow_mul, ← mul_pow, ← mul_pow, a.2 y m]⟩, fun γ a δ c e h y m => by
     rw [Pi.pow_apply, Pi.pow_apply, pow_mul, pow_mul, ← mul_pow, ← mul_pow, exceptionRateNNReal.eqv γ a δ c e h y m]⟩
 variable (D τ p b 𝒥) in
@@ -120,9 +120,9 @@ theorem exists_compact_reps_of_nu_le (bp : finiteCover) (pr : QuotientGrowthBoun
   obtain ⟨_, bp⟩ := bp D.n
   obtain ⟨w, n, baseIndicator, -, ζ, hScaledLe, hTagCapacity⟩ := bp D _ le_rfl s (Int.natCast_natAbs _).ge 3 three_pos dvd_rfl
   obtain ⟨ξ, hComponentsAdm, hNormLe⟩ : ∃ ξ : Vec2 D.n ℝ → Fin (n + 1) → ℂ, (∀ i, D.IsAutomorphicForm 3 w (ξ · i)) ∧ ∀ y, ‖ζ y‖ ≤ ‖ξ y‖ := ⟨fun y => Fin.cons 0 (ζ y),
-    Fin.forall_fin_succ.2 ⟨hLtMulDivSucc.K.homogeneous_sum2 (ι := Unit) (F := 0) ∅ (by simp), hScaledLe⟩, fun y => (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2
+    Fin.forall_fin_succ.2 ⟨ModelValuationsAndHeights.K.homogeneous_sum2 (ι := Unit) (F := 0) ∅ (by simp), hScaledLe⟩, fun y => (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2
       fun i => norm_le_pi_norm (Fin.cons 0 (ζ y) : Fin (n + 1) → ℂ) i.succ⟩
-  choose C hC using fun i => hTransferInput3 w _ (hLtMulDivSucc.K.homogeneous_pow3 (hComponentsAdm i) p)
+  choose C hC using fun i => hTransferInput3 w _ (ModelValuationsAndHeights.K.homogeneous_pow3 (hComponentsAdm i) p)
   obtain ⟨C₀, c0, e⟩ := exceptionRateNNReal.norm2
   obtain ⟨K, hAdjointPairs, hKAddTwo, hLower⟩ := (pr D 3 w _ ξ β 0 three_pos dvd_rfl hComponentsAdm c.bs).2.2 (‖C‖ ^ 2 * (C₀ * |ρ| ^ b) ^ w + 1) baseIndicator fun k f a =>
     (hTagCapacity k f a).elim fun A hA => ⟨|A|, fun y m => (hA y m).trans (mul_le_mul (le_abs_self A) (pow_le_pow_left₀ (norm_nonneg _) (hNormLe y) k)
@@ -195,7 +195,7 @@ theorem exists_dimension_bound_of_weighted_forms {κ : Type} {z : Vec2 D.n ℝ �
       fun y m => (reindex_one2 y).symm ▸ m, (Int.natCast_natAbs _).ge, fun v _ => Submodule.subset_span ⟨1, v, by simp, by simp⟩⟩ L
     (fun a => isFormula_set_eq j (X i ^ (b * j) * P a) (add_one_mul b j ▸ (MvPolynomial.isHomogeneous_X_pow i _).mul (u a)))
     (Fintype.linearIndependent_iff.2 fun t e => Fintype.linearIndependent_iff.1 li t (funext fun y => ?_))).trans ?_⟩
-  · have := (ir _ _ ((hLtMulDivSucc.K.holomorphicAtIdentitySubalgebra D).pow_mem (hz i) (b * j)) (hLtMulDivSucc.K.analytic_eval (RingHom.id ℂ) hz (∑ a, t a • P a)) fun y m =>
+  · have := (ir _ _ ((ModelValuationsAndHeights.K.holomorphicAtIdentitySubalgebra D).pow_mem (hz i) (b * j)) (ModelValuationsAndHeights.K.analytic_eval (RingHom.id ℂ) hz (∑ a, t a • P a)) fun y m =>
       mul_left_cancel₀ (pow_ne_zero j (hJT y m)) (by
         simpa [Finset.mul_sum, mul_left_comm] using congrFun e ⟨y, m⟩)).resolve_left (fun o => pow_ne_zero _ hi (o _ EntrywiseAnalyticAt.P.base_point_mem_domain)) y y.2
     simpa using this
@@ -204,4 +204,4 @@ theorem exists_dimension_bound_of_weighted_forms {κ : Type} {z : Vec2 D.n ℝ �
     rw [mul_add]
     omega
 
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

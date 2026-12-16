@@ -8,7 +8,7 @@ import P.PureShimura.M.ModPReductionsAndEtaleCharts
 import P.PureShimura.E.EtaleLiftingAcrossAdicQuotients
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.AuxiliaryHypothesis
+namespace PureShimura2.FrobeniusChartsAndTransfer.AuxiliaryHypothesis
 open LatticeModel LatticeModel.AuxiliaryHypothesis Polynomial
 open Ideal (span mem_span_singleton)
 
@@ -189,4 +189,4 @@ theorem extended_group_law_consequences (el : liftingProperty) : SubgroupClosure
   congr 1
   ext k; simp [e]
 
-end PureShimura2.hCoordBounds.AuxiliaryHypothesis
+end PureShimura2.FrobeniusChartsAndTransfer.AuxiliaryHypothesis

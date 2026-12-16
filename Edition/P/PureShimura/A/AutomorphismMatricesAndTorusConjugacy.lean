@@ -10,7 +10,7 @@ import P.PureShimura.W.WeightProjectorAndShiftMatrixAlgebra
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.OrbitResults
+namespace PureShimura2.FrobeniusChartsAndTransfer.OrbitResults
 open Matrix LatticeModel LatticeModel.TriBits GaloisTorusUnits
 open Transfer4 (WeightedLieData)
 open Lie (isAutomorphismMatrix)
@@ -148,4 +148,4 @@ theorem hsCompat (γ : TriBits.TaggedIndex H μ A) {a : LocalAlgebraicChart n m 
     fun a b t => (congrFun₂ h a b).symm.trans ((congrArg d (f a b t)).trans (map_zero d)))) i (sub_ne_zero.2 e)
   omega
 
-end PureShimura2.hCoordBounds.OrbitResults
+end PureShimura2.FrobeniusChartsAndTransfer.OrbitResults

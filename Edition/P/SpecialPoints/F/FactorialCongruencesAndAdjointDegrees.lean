@@ -88,19 +88,19 @@ theorem adjoint_polynomial_degree_bound : adjointPolynomialDegreeBound := fun D 
   have e (a : Vec2 D.n ℚ) (Q : MvPolynomial (Fin D.n × Fin D.n) ℤ) :
       eval a (aeval (fun i => ad D.L (MvPolynomial (Fin D.n) ℚ) X i.1 i.2) Q) = 0 ↔
         aeval (fun i => ad D.L ℂ (intCast_mulVec_eq a) i.1 i.2) Q = 0 := by
-    rw [← Rat.cast_eq_zero (α := ℂ), show intCast_mulVec_eq a = (Rat.castHom ℂ).comp (eval a) ∘ X from funext fun i => by simp, ← hEAux7.CellAssignment.scaleFilter]
+    rw [← Rat.cast_eq_zero (α := ℂ), show intCast_mulVec_eq a = (Rat.castHom ℂ).comp (eval a) ∘ X from funext fun i => by simp, ← PadicLevelBounds.CellAssignment.scaleFilter]
     exact Eq.congr_left (comp_aeval_apply _ ((Rat.castHom ℂ).comp (eval a)).toIntAlgHom Q)
   rcases k : spectrumCard (ad D.L ℂ (intCast_mulVec_eq a)) with _ | m
   · exact ⟨1, by simp, by simp, fun _ _ => Nat.zero_le _⟩
-  obtain ⟨𝒬, s, h⟩ := hTLarge2.spectrum_card_le_iff_poly_vanishing D.n m
+  obtain ⟨𝒬, s, h⟩ := LocalizedEtaleBounds.spectrum_card_le_iff_poly_vanishing D.n m
   obtain ⟨Q, p⟩ := not_forall.1 fun p => (k.ge.trans ((h ℂ _).2 p)).not_gt m.lt_succ_self
   rw [Classical.not_imp] at p
-  refine ⟨_, (hTLarge2.total_degree_aeval_linear_le2 (fun i => ?_) Q).trans ((s Q p.1).trans ?_), mt (e a Q).1 p.2,
+  refine ⟨_, (LocalizedEtaleBounds.total_degree_aeval_linear_le2 (fun i => ?_) Q).trans ((s Q p.1).trans ?_), mt (e a Q).1 p.2,
     fun t n => not_le.1 fun l => n ((e t Q).2 ((h ℂ _).1 l Q p.1))⟩
   · rw [ad, Matrix.sum_apply]
     refine totalDegree_finsetSum_le fun j _ => ?_
     rw [Matrix.smul_apply, smul_eq_mul, map_apply, ← map_intCast (C : ℚ →+* MvPolynomial (Fin D.n) ℚ)]
     exact (totalDegree_mul _ _).trans (by rw [totalDegree_C, totalDegree_X])
   · rw [sq, ← mul_assoc]
-    exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (k.ge.trans (hTLarge2.spectrum_card_le_dimension _)))
+    exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (k.ge.trans (LocalizedEtaleBounds.spectrum_card_le_dimension _)))
 end PureShimuraBounds2.EffectiveBounds3.IntegralSpansAndAdjointDegrees

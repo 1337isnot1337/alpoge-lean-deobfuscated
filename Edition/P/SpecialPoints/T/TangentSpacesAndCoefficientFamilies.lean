@@ -14,7 +14,7 @@ set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
 noncomputable section
 namespace PureShimuraBounds2.Closure3.right2
-open MvPolynomial PureShimuraBounds2.K PureShimuraBounds2.K.P Metric PureShimuraBounds2.hBetaLe5
+open MvPolynomial PureShimuraBounds2.K PureShimuraBounds2.K.P Metric PureShimuraBounds2.ThetaCoordinateBounds
 open Siegel2 (NonzeroScalarProportional)
 variable {κ μ : Type} [Fintype κ] [Fintype μ] [DecidableEq κ] {k d R : ℕ} {Y : Set (κ → ℂ)} {Y' : Set (μ → ℂ)}
 

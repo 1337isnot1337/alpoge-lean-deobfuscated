@@ -7,7 +7,7 @@ polynomial becomes a coordinate.
 import Mathlib
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.AuxiliaryHypothesis
+namespace PureShimura2.FrobeniusChartsAndTransfer.AuxiliaryHypothesis
 
 
 section sep
@@ -195,4 +195,4 @@ theorem exists_etale_neighborhood_of_simple_root [IsNoetherianRing S] {q : Ideal
     exact ⟨IsLocalization.Away.lift v hl, RingHom.ext fun c => (IsLocalization.Away.lift_eq v hl _).trans (lc c),
       (IsLocalization.Away.lift_eq v hl _).trans (eval₂_X g u)⟩
 
-end PureShimura2.hCoordBounds.AuxiliaryHypothesis
+end PureShimura2.FrobeniusChartsAndTransfer.AuxiliaryHypothesis

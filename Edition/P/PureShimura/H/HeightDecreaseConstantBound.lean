@@ -10,7 +10,7 @@ import P.PureShimura.H.HeightDecreaseViaWronskians
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H.X
+namespace PureShimura2.ModelValuationsAndHeights.H.X
 open MvPolynomial W V K
 open BoundedIntegralClosure (AlgebraicIntegers)
 open Siegel2.F (AlgNumbers)
@@ -21,8 +21,8 @@ theorem primrec_bound_height_decrease {maxBound4 : ℕ} (hContainsSL : PureShimu
     repeat' first | (with_reducible first | apply PureShimuraBounds2.Schedule.growth_add2 hContainsSL | apply PureShimuraBounds2.Schedule.pm hContainsSL | apply PureShimuraBounds2.Schedule.scale2 hContainsSL | exact PureShimuraBounds2.Schedule.growth_id hContainsSL | exact PureShimuraBounds2.Schedule.weight_polynomial_matrix_bound hContainsSL | exact PureShimuraBounds2.Schedule.two_pow_mono hContainsSL | exact PureShimuraBounds2.Schedule.hStep16 hContainsSL | apply PureShimuraBounds2.Schedule.growth_const2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | (apply PureShimuraBounds2.Setup6.standardProductBasis; assumption) | assumption) | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide), fun _ => rfl⟩
   simp only [e, b1, b2, boundPolynomial]
   repeat' first | (with_reducible first | apply PureShimuraBounds2.Schedule.growth_add2 hContainsSL | apply PureShimuraBounds2.Schedule.pm hContainsSL | apply PureShimuraBounds2.Schedule.scale2 hContainsSL | exact PureShimuraBounds2.Schedule.growth_id hContainsSL | exact hy.mono (PureShimuraBounds2.Setup6.ack_iterate_mono_index (by decide)) | exact PureShimuraBounds2.Schedule.prob hContainsSL s | exact PureShimuraBounds2.Schedule.weight_polynomial_matrix_bound hContainsSL | exact PureShimuraBounds2.Schedule.two_pow_mono hContainsSL | exact PureShimuraBounds2.Schedule.hStep16 hContainsSL | apply PureShimuraBounds2.Schedule.growth_const2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | (apply PureShimuraBounds2.Setup6.standardProductBasis; assumption) | assumption) | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide)
-end PureShimura2.hLtMulDivSucc.H.X
-namespace PureShimura2.hLtMulDivSucc.H.X
+end PureShimura2.ModelValuationsAndHeights.H.X
+namespace PureShimura2.ModelValuationsAndHeights.H.X
 open MvPolynomial W V K
 open BoundedIntegralClosure (AlgebraicIntegers)
 open Siegel2.F (AlgNumbers)
@@ -82,4 +82,4 @@ theorem spanProductsTransfer_bound {maxBound4 : ℕ} (hContainsSL : PureShimuraB
       ((le_add_of_nonneg_right (mul_nonneg hAbsConstNonneg hRightNonneg)).trans (le_add_of_nonneg_right (mul_nonneg hRightNonneg hRightNonneg)))
   · exact add_le_add (add_le_add (add_le_add (mul_le_mul hWPrimeLeY (by linarith) (by linarith) hRightNonneg) (mul_le_mul hWLeY hBOneLeY hStep16 hRightNonneg))
       (mul_le_mul (le_abs_self _) hWLeY w.cast_nonneg hAbsConstNonneg)) (mul_le_mul hWLeY hBOneLeY hStep16 hRightNonneg)
-end PureShimura2.hLtMulDivSucc.H.X
+end PureShimura2.ModelValuationsAndHeights.H.X

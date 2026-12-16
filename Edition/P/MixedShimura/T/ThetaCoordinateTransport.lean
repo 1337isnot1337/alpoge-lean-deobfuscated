@@ -57,7 +57,7 @@ theorem growth_bound_of_reduced_bound (H : FiniteCoords) (G : Good g M c 𝒯) {
   refine ⟨C / δ ^ k, by positivity, fun T t => ?_⟩
   obtain ⟨γ, a, b⟩ := (H.base_ad_cube_mul_vec g r).2.2.2.2.2.2 c G.red.2 T t
   have e := H.action_mul_apply3 a (FixesLowVectors.inv2 a) t
-  rw [inv_mul_cancel, hMulBound6.arithmeticAction_one_apply H.routing_lower_bound] at e
+  rw [inv_mul_cancel, CongruenceAndGaloisLifting.arithmeticAction_one_apply H.routing_lower_bound] at e
   have h1 := h _ (FixesLowVectors.inv2 a) _ b
   have h2 := H.theta_norm_transform G.grading_rep (FixesLowVectors.inv2 a) b.1 k
   rw [← e] at h1 h2

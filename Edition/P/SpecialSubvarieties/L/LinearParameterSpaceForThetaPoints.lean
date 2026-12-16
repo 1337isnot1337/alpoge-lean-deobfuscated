@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.ProjectiveVarieties2
 open Matrix Complex MvPolynomial Filter Topology
-open Siegel2 MixedShimura2 Siegel2.hErrorNonneg2.T
+open Siegel2 MixedShimura2 Siegel2.ThetaAndLieBounds.T
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
@@ -75,7 +75,7 @@ theorem mul_inverse_block_eq_transpose_action_mul (h2 : GramDeterminantBounds) (
 theorem abs_J_entry_le_one : ∀ i k, |J (Fin g) ℝ i k| ≤ 1 := fun i k => by
   simpa only [mul_one] using (abs_J_mul_entry_le (A := 1) (a := 1) (fun i k => by rw [one_apply]; split_ifs <;> simp) i k).1
 
-variable (f : hErrorNonneg2.Frame) (routing_lower_bound : JacobiGroupLiftStatement) (hLevelProps : MixedCoordinateStatement)
+variable (f : ThetaAndLieBounds.Frame) (routing_lower_bound : JacobiGroupLiftStatement) (hLevelProps : MixedCoordinateStatement)
 include f hLevelProps
 
 theorem action_on_grid_components {γ : SubFamily (g + r)} {γ₀ : SubFamily g} {b c} (hc : c.IsSymm) (e : intToRat γ.1 = jacobiBlockMatrix (intToRat γ₀.1) b c) {T : CoordinateFamily (g + r)}

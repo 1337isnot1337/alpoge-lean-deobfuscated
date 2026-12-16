@@ -35,8 +35,8 @@ theorem dist_shift_box_add_of_profile_le {m q q' q'' : ℕ} [NeZero q] [NeZero q
   obtain ⟨-, -, g', -, -, hOnAlt⟩ := id ha'
   obtain ⟨hX, hY, -⟩ := nondegenerate_pair_iff.1 hXY
   have hDepthN : (InfiniteDepthScaling.depth sc m).n = m := InfiniteDepthScaling.depth_n_of_bounds hm1 hmn
-  have hx := hWidth6.is_good_combined_point_gather_pair R ha₀ ha' hq'' hq' hX' hY
-  have hx' := hWidth6.is_good_combined_point_gather_pair R ha₀ ha' hq hq' hX hY
+  have hx := PairedPointGathering.is_good_combined_point_gather_pair R ha₀ ha' hq'' hq' hX' hY
+  have hx' := PairedPointGathering.is_good_combined_point_gather_pair R ha₀ ha' hq hq' hX hY
   obtain ⟨⟨⟨-, hInvBetaLeTau⟩, -, -, hTPowLeBeta, hBetaLeLo, -⟩, -, hThin, hcLarge⟩ := hApply
   have hSupported : w.Support2 sc.ω := ZeroEstimates.Field.Quantitative2.Setup2.HasVanishingLift.supported4 w hThin
   have hOneLeCardD : (1 : ℝ) ≤ Fintype.card w.D := by exact_mod_cast w.one_le_card_index

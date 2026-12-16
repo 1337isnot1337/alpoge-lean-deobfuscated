@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 
 section
-namespace MixedShimura2.Special2.hTwoLeShift
+namespace MixedShimura2.Special2.OrbitCountingAndSpecialization
 open Matrix Complex Siegel2 Filter Topology Metric
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
@@ -168,5 +168,5 @@ theorem ceil_pow_bound_explicit {A : ℝ} (h : 2 ≤ A) : ∃ a : ℕ, a = ⌈A�
   refine ⟨⌈A⌉₊, rfl, by exact_mod_cast h.trans a1, a1, fun e N hN => ?_⟩
   rw [pow_mul]
   exact le_trans (by exact_mod_cast hN) (pow_le_pow_left₀ (Nat.cast_nonneg _) (by nlinarith : (⌈A⌉₊ : ℝ) ≤ A ^ 2) e)
-end MixedShimura2.Special2.hTwoLeShift
+end MixedShimura2.Special2.OrbitCountingAndSpecialization
 end

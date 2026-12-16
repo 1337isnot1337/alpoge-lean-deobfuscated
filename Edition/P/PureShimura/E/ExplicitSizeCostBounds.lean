@@ -8,7 +8,7 @@ import P.SpecialPoints.L.LocalApproximationCoreStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.E
+namespace PureShimura2.SubdataAndModularForms.E
 open Matrix Finset
 open PureShimuraBounds2.TorusRealizesGoodSet (ReducedBasisWithStableMinima)
 theorem numerical_constants_bound {R n c₁ c₃ c : ℕ} {s η : ℝ} (hRNonneg3 : 8192 ≤ R) (nR : n ≤ R) (l1 : c₁ ≤ R) (hcLeR : c₃ ≤ R) (s1 : 1 ≤ Real.exp (Real.exp R) * s)
@@ -214,4 +214,4 @@ theorem key_dichotomy (s0 : 0 < s) (hBaseCase7 : 0 < η) (hEtaLeOne4 : η ≤ 1)
   have := (hChiGrowth i i' _ i.2 (not_lt.1 fun y => z ⟨⟨i', y⟩, rfl⟩) i'.2 cG.2).trans (((w i').2 m z').trans (mul_le_mul_of_nonneg_left
     (b.trans (mul_le_mul_of_nonneg_left u (by linarith))) (by linarith)))
   nlinarith [(by positivity : 0 < c * c * H * χ i)]
-end PureShimura2.hPowDiv2.E
+end PureShimura2.SubdataAndModularForms.E

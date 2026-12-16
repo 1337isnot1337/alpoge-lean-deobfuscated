@@ -154,7 +154,7 @@ variable {π : Siegel2.CoordinateFamily g → Vec2 D.n ℝ} (s : LinearGroup.IsS
 include s
 open LinearGroup LinearGroup.SubmoduleModel in
 theorem exists_adic_lift_intertwining (hk : ProjectiveHeightLaws) (hOrderAux : LinearGroup.HasPermutationExpansion) (sk : GaloisConjugationStatement) (z : σ (C.ζ 3) = C.ζ 3) {v} (m : Siegel2.GaloisCompatibleData σ τ τ v) (c : Siegel2.CongruentMod 3 (v 3) 1)
-    (hb : ∀ j, hFlatRep j b = Siegel2.hErrorNonneg2.gatherAt _ (v (l ^ j))) : ∃ a : SquareMatrix D.n ℤ_[l], CombinedMaskIndex C σ (π τ) (π τ) a ∧
+    (hb : ∀ j, hFlatRep j b = Siegel2.ThetaAndLieBounds.gatherAt _ (v (l ^ j))) : ∃ a : SquareMatrix D.n ℤ_[l], CombinedMaskIndex C σ (π τ) (π τ) a ∧
       ∀ x, b.map (matrix_point_norm_two_sided P) * guardedPhi ρ ℂ x = guardedPhi ρ ℂ (a.map (matrix_point_norm_two_sided P) *ᵥ x) * b.map (matrix_point_norm_two_sided P) := by
   obtain ⟨T, t1, t2⟩ := sk g D ρ π s
   obtain ⟨w, hwCond, hw⟩ := t2 σ τ τ v m c
@@ -191,9 +191,9 @@ theorem exists_adic_lift_intertwining (hk : ProjectiveHeightLaws) (hOrderAux : L
   refine (complexSpan_le_iff (W := LinearMap.eqLocus (LinearMap.mulLeft ℂ (b.map (matrix_point_norm_two_sided P)) ∘ₗ taggedConsistencyRows ℂ E) (LinearMap.mulRight ℂ (b.map (matrix_point_norm_two_sided P)) ∘ₗ
     taggedConsistencyRows ℂ E ∘ₗ (a.map (matrix_point_norm_two_sided P)).mulVecLin))).2 (fun x _ => ?_) (htPos2 x)
   have e : b * taggedConsistencyRows _ E (intCastVec _ x) = taggedConsistencyRows _ E (a *ᵥ intCastVec _ x) * b := padic_matrix_ext_of_reductions fun j => by
-    have := Siegel2.hErrorNonneg2.congr_iff_reduce_eq.1 (hw _ (blockProjectionMatrix (p := l) (j := j)) x _ _ (e1 _ trivial) (e1 _ trivial))
+    have := Siegel2.ThetaAndLieBounds.congr_iff_reduce_eq.1 (hw _ (blockProjectionMatrix (p := l) (j := j)) x _ _ (e1 _ trivial) (e1 _ trivial))
     have r₀ : ∀ x, hFlatRep j (taggedConsistencyRows _ E x) = taggedConsistencyRows _ E (toZModPow (p := l) j ∘ x) := fun x => basisCombination_map _ x
-    have r' : ∀ x, Siegel2.hErrorNonneg2.gatherAt (l ^ j) (taggedConsistencyRows _ E x) = taggedConsistencyRows _ E (intCastVec _ x) := fun x => basisCombination_map _ x
+    have r' : ∀ x, Siegel2.ThetaAndLieBounds.gatherAt (l ^ j) (taggedConsistencyRows _ E x) = taggedConsistencyRows _ E (intCastVec _ x) := fun x => basisCombination_map _ x
     simp only [map_mul, r₀, r', hb, ringHom_comp_intCast] at this ⊢
     rwa [Ab.reduce2 ((r j).trans (congr_iff_reduce_eq2.1 (cg _ blockProjectionMatrix)))]
   change b.map (matrix_point_norm_two_sided P) * taggedConsistencyRows ℂ E _ = taggedConsistencyRows ℂ E (_ *ᵥ _) * b.map (matrix_point_norm_two_sided P)

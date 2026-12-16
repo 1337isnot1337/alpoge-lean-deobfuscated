@@ -17,10 +17,10 @@ namespace PureShimuraBounds2.HeightSizeComparisons.ChartBounds
 open PureShimura2 PureShimura2.Datum2 PureShimura2.L Matrix Complex Filter Topology
 open PureShimura2.N.A (IsZeroWeightSupported cartanInnerProduct)
 open PureShimura2.N (isAutomorphismMatrix movesTo)
-open PureShimura2.N.hBound6 (killingBilin twistTerm isLocalThetaSystem_of_mem mk_eq_of_eventuallyEq)
+open PureShimura2.N.NilpotentOrbitDegeneration (killingBilin twistTerm isLocalThetaSystem_of_mem mk_eq_of_eventuallyEq)
 open PureShimura2.N.ComplexStructureProjections (BoundedEntries HasPolynomialCoordinates analyticAtSubalgebra vector_mem_analyticAt_iff left_auxiliary_condition_proof)
 open PureShimura2.EntrywiseAnalyticAt.Y (chosenPoint movesTo_movedPoint sigma_equivariant chosenPoint_eq rational_action_mul e2_zero3 eq_mulVec_of_movesTo_real grw realMatrix_mulVec_ofReal coeff_monomial_sum_of_not_mem)
-open scoped PureShimura2.N.hBound6
+open scoped PureShimura2.N.NilpotentOrbitDegeneration
 variable {D : Datum2} {x y e h f a b a' b' : Vec2 D.n ℝ} {t : ℝ}
 
 abbrev Q (y : Vec2 D.n ℝ) := cartanInnerProduct (killingBilin D) (twistTerm D y)
@@ -31,7 +31,7 @@ theorem point2 (m : y ∈ periodPoints2 D.L) : CoordinateFamily (killingBilin D)
     show (1 + (2 : ℝ) • ad D.L ℝ y ^ 2) *ᵥ u = u + (2 : ℝ) • ad D.L ℝ y *ᵥ ad D.L ℝ y *ᵥ u
     rw [add_mulVec, one_mulVec, smul_mulVec, pow_two, mulVec_mulVec]
   finalCost := fun u => (finiteness_branch_of_auxiliary_results m.1 u).trans (neg_mulVec _ _) }
-theorem hEstimate13 (T : IsSplitGadget e h f) : hBetaLe5 e h f := ⟨fun u => (finiteness_branch_of_auxiliary_results T.1 u).trans (zero_mulVec u), T.2.1, T.2.2.1, T.2.2.2.trans (neg_smul _ _).symm⟩
+theorem hEstimate13 (T : IsSplitGadget e h f) : IsShortSlTwoTriple e h f := ⟨fun u => (finiteness_branch_of_auxiliary_results T.1 u).trans (zero_mulVec u), T.2.1, T.2.2.1, T.2.2.2.trans (neg_smul _ _).symm⟩
 theorem cartanForm_map_one (m : y ∈ periodPoints2 D.L) (u : Vec2 D.n ℝ) : Q y ⁅y, u⁆ ⁅y, u⁆ ≤ Q y u u := by
   have P := point2 m
   have := P.nonneg8 (u + ⁅y, ⁅y, u⁆⁆)

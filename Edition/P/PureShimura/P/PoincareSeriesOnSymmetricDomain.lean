@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 
 namespace PureShimura2.AlgebraicIdempotentExists.Q
-open Matrix Complex Filter Topology PureShimura2.hPowDiv2
+open Matrix Complex Filter Topology PureShimura2.SubdataAndModularForms
 open PureShimura2.EntrywiseAnalyticAt (domainActionMatrix tensor2 blockMinGram ProjectiveThetaImageInvariance)
 open PureShimura2.EntrywiseAnalyticAt.P (arithmeticAction_mul_apply arithmeticAction_mem_of_terms finite_coord_valuations_below_one action_mul6 matrixPointMap_mem_polyGrowth base_point_mem_domain one_le_one_add_norm3)
 open Z.Lower (isAut_unipotent_real)

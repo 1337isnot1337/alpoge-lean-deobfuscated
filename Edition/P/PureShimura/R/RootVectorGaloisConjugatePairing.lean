@@ -9,7 +9,7 @@ import P.PureShimura.G.GaloisStableTorusAndTripleBlocks
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.coordDiff
+namespace PureShimura2.FrobeniusChartsAndTransfer.coordDiff
 open Matrix PureShimura2.L PureShimura2.LT.A normProduct.RealRootApproximation Complex Submodule
 open Top (FrameReduction)
 variable {D : Datum2} {E : Top.TriBits} {p : FrameReduction D E} (a : p.everyAtom) (j : Fin p.m)
@@ -141,4 +141,4 @@ theorem selectionMatrix : ChartStatements := fun D 𝔱 l H P ⟨E, p, a⟩ m o 
   obtain ⟨i, c, v, u⟩ := m.conj_root_vector_eq_smul hWeightNe2 σ
   exact ⟨i, c, .inr (weight_add_eq_zero a j m hShiftX2 (k w x hShiftX2) e v (s.symm.trans u)), u⟩
 
-end PureShimura2.hCoordBounds.coordDiff
+end PureShimura2.FrobeniusChartsAndTransfer.coordDiff

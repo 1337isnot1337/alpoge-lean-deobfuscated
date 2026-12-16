@@ -9,7 +9,7 @@ import P.PureShimura.A.AdmissibleConjugatorsAndAdelicClosure
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.GaloisTorusUnits
+namespace PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits
 open Matrix LatticeModel LatticeModel.TriBits coordDiff
 open Transfer4 (WeightedLieData)
 open FiniteGrowthAlgebra.SecondAuxIndex (selectCoordinateBlock torusElement2)
@@ -229,4 +229,4 @@ theorem theta_ratio_statement : GaloisTorusImplication := fun w hFinMod hProd5 D
   · exact (Finset.single_le_sum (f := fun s : Fin e.s.N × Fin e.s.N => 2 ^ (e.H.wt s.1 ⬝ᵥ ν₁ - e.H.wt s.2 ⬝ᵥ ν₁).natAbs)
       (fun _ _ => Nat.zero_le _) (Finset.mem_univ (i, j))).trans_lt ((Nat.le_add_left _ c).trans_lt ((Nat.le_add_right _ 2).trans_lt o))
 
-end PureShimura2.hCoordBounds.GaloisTorusUnits
+end PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits

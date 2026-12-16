@@ -10,7 +10,7 @@ import P.SpecialPoints.A.AlgebraicHeightBoundsForLieOperations
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.matrixSubring2.hFamilyBound2.N
+namespace PureShimura2.matrixSubring2.EtaleSubringBounds.N
 open Set Function PureShimura2.matrixSubring2.P PureShimura2.DerivationTools
 open MvPolynomial (aeval X eval₂Hom)
 open MatrixGroup (AlgNumbers AuxiliaryBounds TorsionExponents Is)
@@ -223,8 +223,8 @@ theorem mem_closure_and_place_divides (a : SubringExtensionData m n) (cs : ∀ q
   have l := (Subring.closure_le (t := (adjoin O (range m.z)).toSubring) (s := algebraMap AlgNumbers T.R '' a.cs ∪ range m.z)).2 (by
     rintro _ (⟨q, v, rfl⟩ | ⟨i, rfl⟩); exacts [Subalgebra.algebraMap_mem _ (⟨q, cs q v⟩ : O), coord_mem_adjoin2 i])
   have k : m.generatorMonomial c ∈ _ := prod_mem fun i _ => pow_mem (z i) _
-  exact ⟨l (hFamilyBound2.mem_closure_and_place_divides a).1, c, p,
+  exact ⟨l (EtaleSubringBounds.mem_closure_and_place_divides a).1, c, p,
     ⟨1, _, l (mul_mem (mul_mem (s (.inr rfl)) k) (s (.inl rfl))), by rw [e]; ring⟩,
     ⟨1, _, l (mul_mem (mul_mem (z (a.I 0)) (s (.inr rfl))) (s (.inl rfl))), by rw [e]; ring⟩, fun h z => h (by simp [e, z])⟩
 
-end PureShimura2.matrixSubring2.hFamilyBound2.N
+end PureShimura2.matrixSubring2.EtaleSubringBounds.N

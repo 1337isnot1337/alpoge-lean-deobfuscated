@@ -14,7 +14,7 @@ import P.PureShimura.S.Sl2TripleExponentialTorusAction
 
 set_option autoImplicit false
 
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 open L (harm)
 
@@ -1247,4 +1247,4 @@ end IntersectionBounds
 theorem index_bound (hQuotientFamily : boundedQuotientFamily) (hProjectionBounds : Sl2CaseConjugateBounded) (hProjectorReal : BoundedProjectorRealization) : Sl2CaseOrbitCount :=
   index_bound_of_inputs hQuotientFamily (sl2_case_conj_inverse unipotent_exponential_bounds) hProjectionBounds hProjectorReal relIndex_conj_inversion congruence_cover_count unipotent_exponential_bounds good_reduction_bound_holds2
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

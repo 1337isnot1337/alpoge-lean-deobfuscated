@@ -17,7 +17,7 @@ import P.SpecialSubvarieties.S.SmallMultiplicativeRelations
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace TorusUnlikelyIntersections.hProductNonneg2
+namespace TorusUnlikelyIntersections.AlgebraicNumberHeights
 
 noncomputable section
 
@@ -173,4 +173,4 @@ theorem height_estimates_hold : TorusUnlikelyIntersections.HeightProperties2 := 
 
 end
 
-end TorusUnlikelyIntersections.hProductNonneg2
+end TorusUnlikelyIntersections.AlgebraicNumberHeights

@@ -28,7 +28,7 @@ theorem ShiftCompatibleCorrespondence.exists_shift_transform (T : ShiftCompatibl
     · simp
     obtain ⟨l', e⟩ := key M l
     have M0 : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hM
-    rw [e, scaledShiftPoint, scaledShiftPoint, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right, hBetaLe5.sym_latticePoint, ex, ← exp_nat_mul,
+    rw [e, scaledShiftPoint, scaledShiftPoint, PiIExponential.sym_smul_left, PiIExponential.sym_smul_right, PiIExponential.sym_latticePoint, ex, ← exp_nat_mul,
       ← exp_int_mul_two_pi_mul_I (T.cellsFromWires.1 ⬝ᵥ l'.2 - T.cellsFromWires.2 ⬝ᵥ l'.1)]
     generalize T.cellsFromWires.1 ⬝ᵥ l'.2 - T.cellsFromWires.2 ⬝ᵥ l'.1 = k
     congr 1
@@ -50,8 +50,8 @@ theorem index_eq_of_reduces_to_mod_one {b b' : LayeredIndex (Fin g) M} (h : Cong
 theorem phase_pow_eq_one2 (hM : M ≠ 0) (b : LayeredIndex (Fin g) M) (l : (Fin g → ℤ) × (Fin g → ℤ)) :
     ex ((l.1 ⬝ᵥ l.2 : ℤ) + sym (point2 b) (localShiftPoint l)) ^ (2 * M) = 1 := by
   have M0 : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hM
-  rw [hBetaLe5.torsionPoint_eq_inv_smul, hBetaLe5.sym_smul_left, hBetaLe5.sym_latticePoint]
-  generalize (hBetaLe5.up b).1 ⬝ᵥ l.2 - (hBetaLe5.up b).2 ⬝ᵥ l.1 = k
+  rw [PiIExponential.torsionPoint_eq_inv_smul, PiIExponential.sym_smul_left, PiIExponential.sym_latticePoint]
+  generalize (PiIExponential.up b).1 ⬝ᵥ l.2 - (PiIExponential.up b).2 ⬝ᵥ l.1 = k
   generalize l.1 ⬝ᵥ l.2 = m
   rw [ex, ← exp_nat_mul, ← exp_int_mul_two_pi_mul_I (M * m + k)]
   congr 1
@@ -67,7 +67,7 @@ theorem ShiftCompatibleCorrespondence.exists_affine_compatible_system (T : Shift
     exact ⟨b', l, by simpa [scaledShiftPoint, sub_eq_iff_eq_add'] using e⟩
   choose σ l hσ using h₁
   have h₃ (b) : CongruentModLattice 1 (γ.map (point2 b)) (point2 (σ b)) := ⟨l b, by simp [hσ, scaledShiftPoint]⟩
-  have h₄ (b : LayeredIndex (Fin g) M) : thetaCharacteristicPhase b ≠ 0 := hBetaLe5.ex_ne_zero _
+  have h₄ (b : LayeredIndex (Fin g) M) : thetaCharacteristicPhase b ≠ 0 := PiIExponential.ex_ne_zero _
   refine ⟨⟨σ, fun b => thetaCharacteristicPhase b * γ.phase (point2 b) * ex (((l b).1 ⬝ᵥ (l b).2 : ℤ) + sym (point2 (σ b)) (localShiftPoint (l b))) /
     thetaCharacteristicPhase (σ b), fun b => ?_, fun b => ?_, fun χ hχ q hq => ?_⟩, fun Ω W κ hPos22 hW h => ?_⟩
   · obtain ⟨b', e⟩ := γ.exists_torsion_preimage_mod_lattice hM h₂ (layered_point_reduces_to_zero_of_dvd hM dvd_rfl b)
@@ -75,7 +75,7 @@ theorem ShiftCompatibleCorrespondence.exists_affine_compatible_system (T : Shift
   · have k (b : LayeredIndex (Fin g) M) : thetaCharacteristicPhase b ^ (4 * M ^ 2) = 1 := by
       rw [show 4 * M ^ 2 = 2 * M ^ 2 * 2 by ring, pow_mul, theta_phase_pow_eq_one2, one_pow]
     have k' : γ.phase (point2 b) ^ (4 * M ^ 2) = 1 := by
-      rw [show 4 * M ^ 2 = 4 * M * M by ring, pow_mul, hBetaLe5.torsionPoint_eq_inv_smul, ← scaledShiftPoint, γ.hPhasePow M _ h₂, one_pow]
+      rw [show 4 * M ^ 2 = 4 * M * M by ring, pow_mul, PiIExponential.torsionPoint_eq_inv_smul, ← scaledShiftPoint, γ.hPhasePow M _ h₂, one_pow]
     rw [div_pow, mul_pow, mul_pow, k, k, k', show 4 * M ^ 2 = 2 * M * (2 * M) by ring, pow_mul, phase_pow_eq_one2 hM]
     simp
   · obtain ⟨q, rfl⟩ := γ.map.surjective q

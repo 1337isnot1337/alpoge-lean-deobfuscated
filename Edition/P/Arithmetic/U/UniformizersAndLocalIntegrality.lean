@@ -10,7 +10,7 @@ public import P.Arithmetic.I.IntegralBasesOverRationalFunctions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial
 
 section Local
@@ -29,4 +29,4 @@ def zeroLocusIntegralRing (t : K) (P : k[X]) : Set K := {x | ∀ O : ValuationSu
 
 end Local
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

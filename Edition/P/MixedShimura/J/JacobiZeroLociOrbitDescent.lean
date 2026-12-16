@@ -47,7 +47,7 @@ theorem jacobiPoly_zero_invariant {f : SiegelFiberTorusPoint g n → ℂ} (hf : 
   have e : ∀ α ∈ s, twistedJacobiFunction m (u α) (act2 γ₀.1 τ) (toR (intToRat γ₀.1) *ᵥ v + fun i => (l i : ℝ)) = _ * (_ * twistedJacobiFunction m (u α) τ v) :=
     fun α hα => by
       obtain ⟨-, hCoverProp, hStabProp, -⟩ := ((hRegimeBound g).2 Γ k m (u α)).1 (hu α hα)
-      exact (hStabProp _ (hMulBound6.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ) _ l).trans (congrArg _ (hCoverProp γ₀ b τ hτ v))
+      exact (hStabProp _ (CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ) _ l).trans (congrArg _ (hCoverProp γ₀ b τ hτ v))
   simp only [twistedJacobiFunction] at e z ⊢
   generalize (toR (intToRat γ₀.1) *ᵥ v + fun i => (l i : ℝ)) = w at e ⊢
   have e0 : hIdem4 (-(m * jacobiPhase (act2 γ₀.1 τ) w)) ≠ 0 := exp_ne_zero _
@@ -104,8 +104,8 @@ theorem exists_fixedTorus_of_theta_rel (b1 : hBOne) (hΓ : ∀ γ₀ : SubFamily
   have hyPolar := (logDiag_add_corner_isSymm y' (jacobiPhase τ v + t)).add (complexify_isSymm (H.shift_isSymm (intToRat γ₀.1) (hBoxCompat b) d.hyPolar (firstColumnMatrix n v)))
   have e1 := congrArg tau2 e
   have e2 := congrArg lowerUnit e
-  rw [H.tau_point_to_model hτ' _ (logDiag_add_corner_isSymm y' _), H.tau_point_to_model (hMulBound6.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ) _ hyPolar] at e1
-  rw [H.lowerUnit_pointToModel hτ' _ (logDiag_add_corner_isSymm y' _), H.lowerUnit_pointToModel (hMulBound6.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ) _ hyPolar, mul_colEmbed] at e2
+  rw [H.tau_point_to_model hτ' _ (logDiag_add_corner_isSymm y' _), H.tau_point_to_model (CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ) _ hyPolar] at e1
+  rw [H.lowerUnit_pointToModel hτ' _ (logDiag_add_corner_isSymm y' _), H.lowerUnit_pointToModel (CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ) _ hyPolar, mul_colEmbed] at e2
   obtain ⟨γ, u, w⟩ := exists_lift_first_column (n := n) H (hΓ γ₀ (H.base_block_eq_of_lift d ▸ (blockSumEmbedding.hLiftCongr δ a).1.resolve_right fun c => n.succ_ne_zero c.1))
     fun i => b i 0
   refine ⟨γ, u, ?_⟩
@@ -126,7 +126,7 @@ theorem mixed_transfer_of_inputs (hAtZero3 : AuxiliaryResults15) (hNonEmptyStep 
   obtain ⟨u1, 𝔥, T, v1, v2, v3, hTSpec⟩ := mixed_chart_statement_of_inputs g n M c 𝒯 G D
   have hPredMem := fun p (h : p ∈ univ2 g n) => (lift_mem_and_project_lift H hRegimeBound h).1
   have hPairProp := fun p (a : p ∈ univ2 g n) q (b : q ∈ univ2 g n) =>
-    exists_fixedTorus_of_theta_rel (Γ := Γ) H hRegimeBound hGridInvariance blockSumEmbedding D b1 (fun γ₀ h => hN γ₀ (hMulBound6.matrix_congr_of_dvd (hNDvd.mul_left 2) h)) a b
+    exists_fixedTorus_of_theta_rel (Γ := Γ) H hRegimeBound hGridInvariance blockSumEmbedding D b1 (fun γ₀ h => hN γ₀ (CongruenceAndGaloisLifting.matrix_congr_of_dvd (hNDvd.mul_left 2) h)) a b
   have hl : ∀ Y ⊆ univ2 g n, ∀ Y' ⊆ univ2 g n, up (siegelBlockMatrices g (n + 1)) D.θ signMatrix Y = up (siegelBlockMatrices g (n + 1)) D.θ signMatrix Y' →
       hull2 (jacobiOrbitRel Γ) Y ⊆ hull2 (jacobiOrbitRel Γ) Y' := by
     rintro Y a Y' b e q ⟨p, hp, k⟩
@@ -139,7 +139,7 @@ theorem mixed_transfer_of_inputs (hAtZero3 : AuxiliaryResults15) (hNonEmptyStep 
   refine fin hAtZero3.hNSucc hAtZero3.hApproxQuadForm hAtZero3.hBinaryInput hAtZero3.hFieldStep2 tr (a := ua) (Γ := baseForm H Γ n) (σ := signMatrix) (θ := D.θ)
     (hAtZero3.hFieldInput _ _ _ _ _ D.model).1 (hAtZero3.hDyadicTheta _ _ _ _ _ _ _ _ _ D.model sp).1 (fun V h => z _ _ D V h trivial) D.model.ne
     hPredMem ⟨𝔥, T, v1, v2, v3⟩ ?_
-    (fun p a => ⟨by rw [ua, hMulBound6.arithmeticAction_one_apply H.routing_lower_bound, (lift_mem_and_project_lift H hRegimeBound a).2], fun γ b => ⟨(action_mem_and_exists_diagonal_shift H hRegimeBound b a).1,
+    (fun p a => ⟨by rw [ua, CongruenceAndGaloisLifting.arithmeticAction_one_apply H.routing_lower_bound, (lift_mem_and_project_lift H hRegimeBound a).2], fun γ b => ⟨(action_mem_and_exists_diagonal_shift H hRegimeBound b a).1,
       fun δ d => actOnMixedPoint_mul H hRegimeBound b d a⟩⟩) (fun p a q => jacobiOrbitRel_iff_exists_fixedTorus H hRegimeBound a) (fun γ a W cl => ?_) ?_ hPairProp
     (fun f hf => ⟨zeroLocus_jacobiPoly_closed H hAtZero3.hThetaExtension hGridInvariance b1 hSpecial3 quadratic_limit_of_bounded_defect hRegimeBound G blockSumEmbedding D hNPos hN hNDvd hf, fun γ a p b => jacobiPoly_zero_invariant H hRegimeBound hf a b⟩) (f2 g n M c 𝒯 G D Γ)
     {Y | Y ⊆ univ2 g n ∧ D.SpecialSet2 (up (siegelBlockMatrices g (n + 1)) D.θ signMatrix Y)} ?_ (fun S => ⟨?_, ?_⟩) fun S' s => ⟨fun h => ?_, ?_⟩
@@ -157,7 +157,7 @@ theorem mixed_transfer_of_inputs (hAtZero3 : AuxiliaryResults15) (hNonEmptyStep 
     obtain ⟨x, t, e⟩ := action_mem_and_exists_diagonal_shift H hRegimeBound a hp
     have m := H.arithmetic_action_mem a.1.1 (hPredMem p hp)
     exact (mem_closed_of_proportional cl m (hPredMem _ x) ((theta_rel_iff_exists_group_slot H hGridInvariance D m (hPredMem _ x)).2 ⟨1, one_mem _, t, by
-      rw [hMulBound6.arithmeticAction_one_apply H.routing_lower_bound, e, action_add_slot_of_fixesLow H a.1.1 (hPredMem p hp)]⟩)).trans (and_iff_right (hPredMem p hp)).symm
+      rw [CongruenceAndGaloisLifting.arithmeticAction_one_apply H.routing_lower_bound, e, action_add_slot_of_fixesLow H a.1.1 (hPredMem p hp)]⟩)).trans (and_iff_right (hPredMem p hp)).symm
   · obtain ⟨S, nm⟩ := blockSumEmbedding.fin
     obtain ⟨S', x, y⟩ := exists_finite_coset_reps_in_subgroup (Γ := baseForm H Γ n) (Γ₁ := degree_closure_realization g (n + 1) M) S.finite_toSet fun γ a =>
       (nm γ a.1.1).2.imp fun _ h => ⟨h.1, h.2.2⟩
@@ -167,10 +167,10 @@ theorem mixed_transfer_of_inputs (hAtZero3 : AuxiliaryResults15) (hNonEmptyStep 
   · rintro Y ⟨hY, 𝔨, T', a, b, e⟩
     refine ⟨hY, fun γ x => ⟨by rintro _ ⟨p, hp, rfl⟩; exact (action_mem_and_exists_diagonal_shift H hRegimeBound x (hY hp)).1, ?_⟩⟩
     have hGammaMem := ((H.rho_inv_mul_rho g _).2.2.1 γ x.1.1).1
-    obtain ⟨kPrime, j⟩ := hCoordBounds.exists_conj_image (hCoordBounds.det_isUnit_of_lowFixing hGammaMem) 𝔨
+    obtain ⟨kPrime, j⟩ := ParabolicLieAlgebraBounds.exists_conj_image (ParabolicLieAlgebraBounds.det_isUnit_of_lowFixing hGammaMem) 𝔨
     obtain ⟨-, hAdjoint, -, hStep2⟩ := hNonEmptyStep g _ _ hGammaMem
     obtain ⟨-, hLower, hWeightedMul, -⟩ := (hStep2 𝔨 kPrime j).2.2 T' a.1
-    refine ⟨kPrime, _, hLower a, (hCoordBounds.conj_le_iff (hCoordBounds.det_isUnit_of_lowFixing hGammaMem) (hAdjoint _) j).1 b, ?_⟩
+    refine ⟨kPrime, _, hLower a, (ParabolicLieAlgebraBounds.conj_le_iff (ParabolicLieAlgebraBounds.det_isUnit_of_lowFixing hGammaMem) (hAdjoint _) j).1 b, ?_⟩
     rw [upperSet_action_image H hRegimeBound hGridInvariance blockSumEmbedding D x hY, e, ← saturation_arithmetic_action_image H blockSumEmbedding x.1.1 fun _ h => h.1, ← hWeightedMul,
       show act2 γ.1 = rationalSymplecticAction (intToRat γ.1) from funext (arithmetic_action_of_mem _)]
   · rintro ⟨𝔨, B, v₀, L, w₀, a, b, e⟩

@@ -29,7 +29,7 @@ theorem sub_mem_period_of_proportional (W : ArithmeticThetaSystem G 1 Γ) {a a' 
   have E := theta_level_projective_immersion W.siegelProof (by decide : Even 4) four_ne_zero
   rw [level_four_theta_eq_scaled W.siegelProof, level_four_theta_eq_scaled W.siegelProof, smul_smul] at e
   obtain ⟨l, hl⟩ := mem_periodLattice_iff.1 ((E.fibre (remaining_condition W.Ω a) (remaining_condition W.Ω a')).1
-    ⟨_, by rw [mul_smul, ← e, inv_smul_smul₀ (hBetaLe5.ex_ne_zero _)]⟩)
+    ⟨_, by rw [mul_smul, ← e, inv_smul_smul₀ (PiIExponential.ex_ne_zero _)]⟩)
   obtain ⟨P, hP⟩ := W.siegelProof.exists_differential_equiv_rat
   rw [← hP, ← map_sub, P.injective.eq_iff] at hl
   refine ArithmeticThetaSystem.mem_periodLattice_iff5.2 ⟨ofIntPair2 l, ?_, by rw [withTensor_ofIntPair, hl]⟩

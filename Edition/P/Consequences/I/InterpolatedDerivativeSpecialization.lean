@@ -289,7 +289,7 @@ theorem interpolation_derivative_bound : InterpolationDerivativeRestriction := b
       rw [val_mul15 z (hBasisIterMem a').1 (mem_and_val_inverse_entry hPl hN hz a' j).1, (hBasisIterMem a').2, (mem_and_val_inverse_entry hPl hN hz a' j).2]
     rw [hValSumEq]
     exact (hT.deriv l _ (hΓ.2.2.2.1 j).1).2 n (by omega)
-  have hentry := congrFun (congrFun (ArithmeticCore.hData34.kernel_correction_matrix_formula F K 𝓑 M P Y e Φ l n) a) b
+  have hentry := congrFun (congrFun (ArithmeticCore.HankelDeterminantsAndCurves.kernel_correction_matrix_formula F K 𝓑 M P Y e Φ l n) a) b
   rw [hentry]
   simp only [Matrix.smul_apply, Matrix.sub_apply, Matrix.map_apply, Matrix.sum_apply, smul_eq_mul]
   rw [Rat.smul_def]

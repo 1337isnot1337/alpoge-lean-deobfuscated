@@ -166,7 +166,7 @@ theorem uniformization_of_period_retraction (h : TorsionUniformization A X π) {
   · obtain ⟨a, ha⟩ := P.surjective (N₀⁻¹ *ᵥ L z)
     simp only [← mulVec_mulVec, LinearMap.toMatrix'_mulVec]
     rw [← hL', ← ha, hInv, ha, mulVec_mulVec, mul_nonsing_inv _ hN0.isUnit, one_mulVec, ← hL]
-  · obtain ⟨b, r⟩ := RationalLattice.exists_rational_preimage (hBetaLe5.isRat_latticePoint (m ∘ Sum.inl, m ∘ Sum.inr))
+  · obtain ⟨b, r⟩ := RationalLattice.exists_rational_preimage (PiIExponential.isRat_latticePoint (m ∘ Sum.inl, m ∘ Sum.inr))
     rw [pl, ← r, ← mulVec_mulVec, ← mulVec_mulVec, LinearMap.toMatrix'_mulVec, ← hL', ← hN', ← q, ← p,
       k' b (RationalLattice.mem_lattice_iff_eq_shift_point.2 ⟨_, r⟩), map_zero]
   obtain ⟨a, ha⟩ := P.surjective (N₀⁻¹ *ᵥ L z)
@@ -177,7 +177,7 @@ theorem uniformization_of_period_retraction (h : TorsionUniformization A X π) {
   · obtain ⟨b, rfl⟩ := exists_rational_of_nsmul_mem_lattice one_ne_zero (x := a) (by simpa using k₁ o)
     obtain ⟨m, o⟩ := RationalLattice.mem_lattice_iff_eq_shift_point.1 ((z0 b).1 o)
     exact ⟨Sum.elim m.1 m.2, by rw [pl, ← hN, o]; rfl⟩
-  · obtain ⟨b, r⟩ := RationalLattice.exists_rational_preimage (hBetaLe5.isRat_latticePoint (m ∘ Sum.inl, m ∘ Sum.inr))
+  · obtain ⟨b, r⟩ := RationalLattice.exists_rational_preimage (PiIExponential.isRat_latticePoint (m ∘ Sum.inl, m ∘ Sum.inr))
     rw [pl, ← r] at o
     obtain rfl : a = withTensor (χ b) := P.injective (by rw [hN', ← o, hInv])
     rw [← hN] at o

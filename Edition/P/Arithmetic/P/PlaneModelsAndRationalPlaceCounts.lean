@@ -11,7 +11,7 @@ public import P.Vojta.P.PairHeightConjectureReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open NumberField Height Module
 
 def importedIsModel (F K : Type) [Field F] [Field K] [Algebra F K] (n : ℕ) (t y : K) (c : Fin (n + 1) × Fin (n + 1) → F) :
@@ -37,4 +37,4 @@ def LogDiscriminantBound (𝒟 : Set ℕ) : Prop := ArithmeticCore.V.LogJacobian
 
 def AbcCriteria : Prop := ∀ d : ℕ, ArithmeticCore.V.LogJacobianHeightBound3 {d} fun C L => L + C
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

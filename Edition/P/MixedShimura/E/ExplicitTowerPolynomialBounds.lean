@@ -12,7 +12,7 @@ import P.Siegel.E.ExplicitTraceBoundIntegerMatrices
 set_option autoImplicit false
 set_option linter.deprecated false
 noncomputable section
-namespace MixedShimura2.hCoordBounds
+namespace MixedShimura2.ParabolicLieAlgebraBounds
 open Matrix Complex Siegel2 Filter Topology Kronecker
 open GrowthBounds (E ScaleAtLeast65536 Le)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -587,4 +587,4 @@ theorem lieEquationEstimate_holds (l1 : coefficientNorm2) (routing_lower_bound :
   exact ⟨h, fun k => (l k)ᵀ, fun k i j => ⟨(h2 k i j).1.trans b, (h2 k j i).2.trans b⟩,
     le_antisymm (fun Y hY => k2 Y ((h4 ℂ Y).1 hY)) k1_2, fun Y => ⟨fun hY k => (flatten_dot_eq_trace _ _).symm.trans ((h4 ℂ Y).1 hY k),
       fun hY => k1_2 (k2 Y fun k => (flatten_dot_eq_trace _ _).trans (hY k))⟩⟩
-end MixedShimura2.hCoordBounds
+end MixedShimura2.ParabolicLieAlgebraBounds

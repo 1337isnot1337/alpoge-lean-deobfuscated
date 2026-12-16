@@ -6,7 +6,7 @@ positive maxima for two families satisfying a cancellation bound.
 import P.Arithmetic.L.LexicographicValuationMaximumPrinciple
 
 noncomputable section
-namespace ArithmeticCore.GaussNorm.hCompat96
+namespace ArithmeticCore.GaussNorm.EdgeMaximumPrinciple
 open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm ArithmeticCore.GaussNorm.CoverLemmas ArithmeticCore.GaussNorm.ComplexDegreeBound
 
 variable {K F : Type} [NormedField K] [Field F] [Algebra K F] {D : Derivation K F F}
@@ -438,4 +438,4 @@ theorem direction_bound_of_score_nonpos (hF : StructuralData C shiftMap4 t k θ)
     rw [(cd d).2 d] at this
     exact conv hNeZero97 htNeZero22 (by rw [(C.S x).size, h]) (by rw [(C.S x).size, hDimT]) this
 
-end ArithmeticCore.GaussNorm.hCompat96
+end ArithmeticCore.GaussNorm.EdgeMaximumPrinciple

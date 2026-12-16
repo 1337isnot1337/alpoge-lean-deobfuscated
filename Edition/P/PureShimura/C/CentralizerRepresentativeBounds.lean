@@ -6,7 +6,7 @@ established hypotheses to deduce the downstream statement through this bound.
 import P.PureShimura.C.ChartDivisibilityAndPointUniqueness
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.centralizerSet
+namespace PureShimura2.FrobeniusChartsAndTransfer.centralizerSet
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2 MvPolynomial
 open Lie (isAutomorphismMatrix)
 open Ideal (mem_span_singleton)
@@ -170,4 +170,4 @@ theorem centralizer_bound_assembly (w : boundedFiberWitnesses) (rel : FiniteGrow
     (cn : FrobeniusStructureExistence) (hContinuity2 : UnitOrbitFiniteness) (lt : FrobHodgeFrameDivisibility) (nb : RepSubgroupConjAndIndex) (mem_roots_map_of_eval_eq_zero : ExistsRigidFrame) (coordForm : QuasiperiodicLiftProperties) (on : ArithmeticStabilizerStatement) (sp : TorsionReductionRigidity) (hFlatRep : GramDeterminantAndGenerationBounds) : TaggedLiftExistence :=
   final_assembly3 w hEtaleIdempotent cl quarterMin auxInput5 un nb mem_roots_map_of_eval_eq_zero hOrderAux coordForm sp hFlatRep (adjusted_implies_pair_consistency w hEtaleIdempotent cl quarterMin e1 nb mem_roots_map_of_eval_eq_zero) (shiftedCentralBlock coordForm on) (weighted_maximum2 w (integral_automorphism_statement_holds w rel) complexMatrixEmbedding fb cn hContinuity2 lt mem_roots_map_of_eval_eq_zero)
 
-end PureShimura2.hCoordBounds.centralizerSet
+end PureShimura2.FrobeniusChartsAndTransfer.centralizerSet

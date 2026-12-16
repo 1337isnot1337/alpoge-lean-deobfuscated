@@ -10,7 +10,7 @@ import P.Arithmetic.N.NormalizedMinorFamilyBounds
 
 noncomputable section
 namespace ArithmeticCore.GaussNorm
-open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm.CoverLemmas ArithmeticCore.GaussNorm.ComplexDegreeBound ArithmeticCore.GaussNorm.hKDLeW ArithmeticCore.GaussNorm.hCompat96 ArithmeticCore.GaussNorm.WellFormed
+open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm.CoverLemmas ArithmeticCore.GaussNorm.ComplexDegreeBound ArithmeticCore.GaussNorm.DirectionalValuationTransport ArithmeticCore.GaussNorm.EdgeMaximumPrinciple ArithmeticCore.GaussNorm.WellFormed
 
 theorem intervalDimensionModel_of_wideScale : LocalApproximationFromComplex := by
   intro K F _ _ _ _ _ _ D a la h2

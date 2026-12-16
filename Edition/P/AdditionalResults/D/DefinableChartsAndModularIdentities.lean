@@ -194,7 +194,7 @@ def hComp10 (z : ℂ) : ℂ := eisensteinSix z / widthBound z ^ 3
 def taggedConsistencyRows (z : ℂ) : ℂ := hParam3 z / widthBound z
 def twoPiI : ℂ := 2 * Real.pi * Complex.I
 def etaFrame (z : ℂ) : ℂ →L[ℝ] ℂ := ContinuousLinearMap.mul ℝ ℂ (twoPiI * widthBound z)⁻¹
-def hJ8 : Prop :=
+def ModularDifferentialIdentities : Prop :=
   (∀ z ∈ ModularUnlikelyIntersections.upperHalf, widthBound z ≠ 0 ∧ widthBound z ^ 6 = hBSize z ∧ complex_rho_grade_two_blocks z ^ 3 - hComp10 z ^ 2 = 1728 ∧ ModularUnlikelyIntersections.jComplex z = complex_rho_grade_two_blocks z ^ 3 ∧
     HasDerivAt widthBound (twoPiI * widthBound z * (widthBound z * taggedConsistencyRows z / 6)) z ∧ HasDerivAt complex_rho_grade_two_blocks (twoPiI * widthBound z * (-hComp10 z / 3)) z ∧
     HasDerivAt hComp10 (twoPiI * widthBound z * (-complex_rho_grade_two_blocks z ^ 2 / 2)) z ∧
@@ -221,9 +221,9 @@ def JInvariantProperties : Prop :=
     ∀ (X : Type) [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X] (C : LocalAlgebraicChart X)
       (ξ : X → X →L[ℝ] X) (b : ℕ → ℕ), Monotone b → AdmissibleFrame C 30 ξ → HasZeroCountBound C b →
         HasZeroCountBound (C.abelianProd D') (fun M => (M + 100) ^ 2000 * b ((M + 100) ^ 2000))
-def hLambdaBounds : Prop :=
+def CompactStripChartCover : Prop :=
   ∀ z₀ : ℂ, 3 / 4 ≤ z₀.im → z₀.im ≤ 20 → ∃ D, unitMonomialSupport D ∧ ball z₀ (1 / 10 ^ 224) ⊆ D.U
-def hJCube : Prop := ∀ a : ℝ, ∃ D, unitMonomialSupport D ∧ {z : ℂ | |z.re - a| ≤ 1 / 8 ∧ 20 ≤ z.im} ⊆ D.U
+def CuspStripChartCover : Prop := ∀ a : ℝ, ∃ D, unitMonomialSupport D ∧ {z : ℂ | |z.re - a| ≤ 1 / 8 ∧ 20 ≤ z.im} ⊆ D.U
 def modularStripChart (N : ℕ) : LocalAlgebraicChart (Fin N → ℂ) :=
   ⟨{z | ∀ i, |(z i).re| < 1 ∧ 3 / 4 < (z i).im},
     {h | ∃ i, ∃ f ∈ ({id, hParam3, eisensteinFour, eisensteinSix, fun z => (hBSize z)⁻¹} : Set (ℂ → ℂ)),

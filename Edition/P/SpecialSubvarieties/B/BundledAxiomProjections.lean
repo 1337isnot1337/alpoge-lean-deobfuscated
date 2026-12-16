@@ -183,7 +183,7 @@ theorem lie_block_algebra_statement (_o : Hypotheses) : MixedShimura2.LieBlockAl
 theorem prelim_auxiliary_hypothesis (_o : Hypotheses) : Siegel2.GramDeterminantBounds :=
   Siegel2.gram_bounds
 theorem jacobi_group_lift (_o : Hypotheses) : MixedShimura2.JacobiGroupLiftStatement :=
-  MixedShimura2.hCoordBounds.jacobi_lift_statement_holds
+  MixedShimura2.ParabolicLieAlgebraBounds.jacobi_lift_statement_holds
 theorem mixed_coordinate_statement (o : Hypotheses) : MixedShimura2.MixedCoordinateStatement :=
   MixedShimura2.SiegelCoordinateChart.stabilizer_finiteness_of_inputs (prelim_auxiliary_hypothesis o) (lie_block_algebra_statement o) (jacobi_group_lift o)
 theorem complex_structure_equivariance (o : Hypotheses) : MixedShimura2.ComplexStructureEquivariance :=
@@ -203,7 +203,7 @@ theorem subalgebra_gradient_models2 (_o : Hypotheses) : Siegel2.TangentSymplecti
 theorem unipotent_decomposition (o : Hypotheses) : MixedShimura2.UnipotentDecompositionStatement :=
   MixedShimura2.FieldDegreeStatement.unipotent_decomposition_of_inputs (coeff_norm_holds o) (lie_block_algebra_statement o) (complex_structure_equivariance o) (local_uniformization2 o) (subalgebra_gradient_models2 o) (jacobi_group_lift o) (mumford_tate_algebra o) (conjugation_transport o)
 theorem faithful_embeddings_from_columns (o : Hypotheses) : MixedShimura2.FaithfulEmbeddingsFromColumns :=
-  MixedShimura2.hCoordBounds.estimates_of_local_uniformization (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (atypical_estimates o) (local_uniformization2 o) (minimal_lie_domain_properties2 o) (lie_block_algebra_statement o) (jacobi_group_lift o) (mixed_coordinate_statement o) (complex_structure_equivariance o) (mumford_tate_algebra o) (conjugation_transport o) (unipotent_decomposition o)
+  MixedShimura2.ParabolicLieAlgebraBounds.estimates_of_local_uniformization (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (atypical_estimates o) (local_uniformization2 o) (minimal_lie_domain_properties2 o) (lie_block_algebra_statement o) (jacobi_group_lift o) (mixed_coordinate_statement o) (complex_structure_equivariance o) (mumford_tate_algebra o) (conjugation_transport o) (unipotent_decomposition o)
 theorem polynomial_perturbation_bounds2 (_o : Hypotheses) : Siegel2.SpecialLieStructure :=
   Siegel2.projection_structure_bounds
 theorem stabilizer_finiteness (_o : Hypotheses) : Siegel2.SiegelCoordinateChart :=
@@ -213,13 +213,13 @@ theorem galois_twist_scalars (_o : Hypotheses) : Siegel2.MemSubvarietyIffCoordIn
 theorem energy_valuation_bounds2 (_o : Hypotheses) : Siegel2.SubvarietyBasicProperties :=
   Siegel2.locus_structure_properties
 theorem mixed_ten_pow_eight_le_bound (o : Hypotheses) : MixedShimura2.ExistsPointCommutingWithLieCentralizer :=
-  MixedShimura2.hCoordBounds.special_sets_and_minimal_closure (coeff_norm_holds o) (atypical_estimates o) (polynomial_perturbation_bounds2 o) (stabilizer_finiteness o) (subalgebra_gradient_models2 o) (galois_twist_scalars o) (energy_valuation_bounds2 o)
+  MixedShimura2.ParabolicLieAlgebraBounds.special_sets_and_minimal_closure (coeff_norm_holds o) (atypical_estimates o) (polynomial_perturbation_bounds2 o) (stabilizer_finiteness o) (subalgebra_gradient_models2 o) (galois_twist_scalars o) (energy_valuation_bounds2 o)
 theorem weakly_special_chart (o : Hypotheses) : MixedShimura2.WeaklySpecialChartStatement :=
   MixedShimura2.MemSubvarietyIffCoordInSlice.tangent_space_assembly (stabilizer_finiteness o) (complex_structure_equivariance o) (mumford_tate_algebra o)
 theorem weakly_special_lattice (o : Hypotheses) : MixedShimura2.WeaklySpecialLatticeStatement :=
   MixedShimura2.SubvarietyBasicProperties.weakly_special_lattice_of_chart (complex_structure_equivariance o) (mumford_tate_algebra o) (weakly_special_chart o)
 theorem mixed_sl_statement (o : Hypotheses) : MixedShimura2.SL :=
-  MixedShimura2.hCoordBounds.certificateBoxes (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (local_uniformization2 o) (mixed_ten_pow_eight_le_bound o) (lie_block_algebra_statement o) (jacobi_group_lift o) (mixed_coordinate_statement o) (complex_structure_equivariance o) (mumford_tate_algebra o) (conjugation_transport o) (unipotent_decomposition o) (weakly_special_lattice o)
+  MixedShimura2.ParabolicLieAlgebraBounds.certificateBoxes (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (local_uniformization2 o) (mixed_ten_pow_eight_le_bound o) (lie_block_algebra_statement o) (jacobi_group_lift o) (mixed_coordinate_statement o) (complex_structure_equivariance o) (mumford_tate_algebra o) (conjugation_transport o) (unipotent_decomposition o) (weakly_special_lattice o)
 theorem bounded_projector_realization5 (o : Hypotheses) : MixedShimura2.BoundedProjectorRealization :=
   MixedShimura2.final_statement_of_inputs (coeff_norm_holds o) (lie_block_algebra_statement o) (mixed_coordinate_statement o) (mumford_tate_algebra o) (faithful_embeddings_from_columns o) (mixed_sl_statement o)
 theorem tangent_doubling_polynomial (_o : Hypotheses) : Siegel2.TangentDoublingPolynomial :=
@@ -345,7 +345,7 @@ theorem rate_of_flag_transfer_and_adjoint_pairs (o : Hypotheses) : Siegel2.F.hRa
 theorem consequence_of_base_frame_and_adjoint_pairs (o : Hypotheses) : Siegel2.F.OptimalFinitenessFromBounds :=
   Siegel2.F.main_finiteness_assembly (base_frame_input o) (base_frame_consequence o) (theta_height_parallelogram_bounds o) (adjoint_pairs_of_generic_extension o) (operator_anticommutators o) (consequence_of_adjoint_pairs_and_operators o) (base_frame_auxiliary_input o) (binary_polynomial_input o) (dyadicThetaDependence_holds o) (dyadicDependenceExtension_holds o) (satisfies_weight_quintic o) (rate_of_flag_transfer_and_adjoint_pairs o)
 theorem grid_decay_of_prelim_auxiliary (o : Hypotheses) : Siegel2.ThetaTranslationAndLevelMonotonicity :=
-  Siegel2.hMulBound6.theta_translation_level_mono2 (prelim_auxiliary_hypothesis o)
+  Siegel2.CongruenceAndGaloisLifting.theta_translation_level_mono2 (prelim_auxiliary_hypothesis o)
 theorem defining_matrix_height_bound5 (o : Hypotheses) : Siegel2.DefiningMatrixHeightBound :=
   Siegel2.AnalyticInputs2.consequence_of_second_aux_index (aux_index_holds o)
 theorem lie_domain_algebraicity2 (o : Hypotheses) : Siegel2.LieDomainAlgebraicityAndIrreducibility :=
@@ -355,7 +355,7 @@ theorem galois_action_computability_input (o : Hypotheses) : Siegel2.GaloisSympl
 theorem galois_action_on_domain_points_input (o : Hypotheses) : Siegel2.GaloisInverseAndCommutantTransport :=
   Siegel2.GaloisActionOnDomainPoints.galois_inverse_and_commutant (coeff_norm_holds o)
 theorem arithmetic_computability3 (o : Hypotheses) : Siegel2.ArithmeticComputability :=
-  Siegel2.hMulBound6.arithmetic_computability2 (prelim_auxiliary_hypothesis o) (galois_action_computability_input o) (galois_action_on_domain_points_input o)
+  Siegel2.CongruenceAndGaloisLifting.arithmetic_computability2 (prelim_auxiliary_hypothesis o) (galois_action_computability_input o) (galois_action_on_domain_points_input o)
 theorem scheme_setting_consequence (_o : Hypotheses) : Siegel2.GaloisThetaTwist :=
   Siegel2.Relations2.galois_conjugate_theta
 theorem galois_action_of_scheme_setting (o : Hypotheses) : Siegel2.NormalizedThetaGaloisExistence :=
@@ -363,29 +363,29 @@ theorem galois_action_of_scheme_setting (o : Hypotheses) : Siegel2.NormalizedThe
 theorem galois_action_point_morphisms_input (o : Hypotheses) : Siegel2.ConjugateExistenceAtEveryLevel :=
   Siegel2.GaloisActionOnDomainPoints.conjugate_existence_every_level (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (galois_action_of_scheme_setting o)
 theorem point_morphisms (o : Hypotheses) : Siegel2.PointMorphisms :=
-  Siegel2.hMulBound6.point_morphisms2 (grid_decay_of_prelim_auxiliary o) (galois_action_point_morphisms_input o) (arithmetic_computability3 o)
+  Siegel2.CongruenceAndGaloisLifting.point_morphisms2 (grid_decay_of_prelim_auxiliary o) (galois_action_point_morphisms_input o) (arithmetic_computability3 o)
 theorem fixed_of_pow_mod_four2 (_o : Hypotheses) : Siegel2.LevelFourPeriodicVectorsFixed :=
   Siegel2.AnalyticInputs2.fixed_of_pow_mod_four
 theorem algebraic_integer_galois3 (o : Hypotheses) : Siegel2.hTwoLeC :=
   Siegel2.AnalyticInputs2.algebraic_integer_galois_of_inputs (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (atypical_estimates o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (orbit_distance o) (fixed_of_pow_mod_four2 o)
 theorem field_embedding_transfer_input (_o : Hypotheses) : Siegel2.IntegralKernelLifting :=
-  Siegel2.hMulBound6.integral_kernel_lifting_holds
+  Siegel2.CongruenceAndGaloisLifting.integral_kernel_lifting_holds
 theorem field_embedding_transfer5 (o : Hypotheses) : Siegel2.FieldEmbeddingTransfer :=
-  Siegel2.hMulBound6.field_embedding_transfer6 (atypical_estimates o) (field_embedding_transfer_input o)
+  Siegel2.CongruenceAndGaloisLifting.field_embedding_transfer6 (atypical_estimates o) (field_embedding_transfer_input o)
 theorem galois_action_of_prelim_auxiliary (o : Hypotheses) : Siegel2.GaloisCompositionAndLevelFourAction :=
   Siegel2.GaloisActionOnDomainPoints.galois_composition_and_level_four (coeff_norm_holds o) (prelim_auxiliary_hypothesis o)
 theorem diagonal_absolute_value_estimates5 (o : Hypotheses) : Siegel2.DiagonalAbsoluteValueEstimates :=
-  Siegel2.hMulBound6.slotLabels (prelim_auxiliary_hypothesis o) (lie_domain_transport_by_iso o) (eventual_form_representation_input o) (aux_index_holds o) (galois_action_of_prelim_auxiliary o) (grid_decay_of_prelim_auxiliary o) (lie_domain_algebraicity2 o) (point_morphisms o) (hasPairedFlagTransfer o)
+  Siegel2.CongruenceAndGaloisLifting.slotLabels (prelim_auxiliary_hypothesis o) (lie_domain_transport_by_iso o) (eventual_form_representation_input o) (aux_index_holds o) (galois_action_of_prelim_auxiliary o) (grid_decay_of_prelim_auxiliary o) (lie_domain_algebraicity2 o) (point_morphisms o) (hasPairedFlagTransfer o)
 theorem valuative_certificate3 (o : Hypotheses) : Siegel2.ValuativeCertificate :=
-  Siegel2.hMulBound6.widthFactor (polynomial_perturbation_bounds2 o) (minimal_lie_domain_properties2 o) (arithmetic_computability3 o) (algebraic_integer_galois3 o) (field_embedding_transfer_input o) (field_embedding_transfer5 o)
+  Siegel2.CongruenceAndGaloisLifting.widthFactor (polynomial_perturbation_bounds2 o) (minimal_lie_domain_properties2 o) (arithmetic_computability3 o) (algebraic_integer_galois3 o) (field_embedding_transfer_input o) (field_embedding_transfer5 o)
 theorem grid_decay_power_lower_bound (o : Hypotheses) : Siegel2.growthStatement :=
-  Siegel2.hMulBound6.hPowerLower2 (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (grid_decay_power_bound_input o) (aux_index_holds o) (galois_action_of_prelim_auxiliary o) (lie_domain_algebraicity2 o) (point_morphisms o) (diagonal_absolute_value_estimates5 o) (valuative_certificate3 o) (hasPairedFlagTransfer o)
+  Siegel2.CongruenceAndGaloisLifting.hPowerLower2 (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (grid_decay_power_bound_input o) (aux_index_holds o) (galois_action_of_prelim_auxiliary o) (lie_domain_algebraicity2 o) (point_morphisms o) (diagonal_absolute_value_estimates5 o) (valuative_certificate3 o) (hasPairedFlagTransfer o)
 theorem supporting_conditions2 (o : Hypotheses) : Siegel2.ConjugateSubvarietyExistence :=
-  Siegel2.hMulBound6.hLowerBound6 (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (eventual_form_representation_input o) (lie_domain_algebraicity2 o) (arithmetic_computability3 o) (point_morphisms o) (field_embedding_transfer5 o) (diagonal_absolute_value_estimates5 o) (grid_decay_power_lower_bound o) (hasPairedFlagTransfer o)
+  Siegel2.CongruenceAndGaloisLifting.hLowerBound6 (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (eventual_form_representation_input o) (lie_domain_algebraicity2 o) (arithmetic_computability3 o) (point_morphisms o) (field_embedding_transfer5 o) (diagonal_absolute_value_estimates5 o) (grid_decay_power_lower_bound o) (hasPairedFlagTransfer o)
 theorem eventual_form_representation4 (o : Hypotheses) : Siegel2.ConjugateSubvarietyRigidity :=
-  Siegel2.hMulBound6.hC8Le (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (eventual_form_representation_input o) (arithmetic_computability3 o) (algebraic_integer_galois3 o) (field_embedding_transfer5 o) (grid_decay_power_lower_bound o)
+  Siegel2.CongruenceAndGaloisLifting.hC8Le (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (eventual_form_representation_input o) (arithmetic_computability3 o) (algebraic_integer_galois3 o) (field_embedding_transfer5 o) (grid_decay_power_lower_bound o)
 theorem inertia_finiteness3 (o : Hypotheses) : Siegel2.InertiaFiniteness :=
-  Siegel2.hMulBound6.inertia_finiteness4 (atypical_estimates o) (local_uniformization2 o) (galois_action_on_domain_points_input o) (arithmetic_computability3 o) (field_embedding_transfer_input o)
+  Siegel2.CongruenceAndGaloisLifting.inertia_finiteness4 (atypical_estimates o) (local_uniformization2 o) (galois_action_on_domain_points_input o) (arithmetic_computability3 o) (field_embedding_transfer_input o)
 theorem ten_pow_eight_le_T2 (o : Hypotheses) : Siegel2.ThetaGaloisTransportAndAlgebraicity :=
   Siegel2.AnalyticInputs2.main_bound_of_component_statements (auxiliary_statement_holds2 o) (grid_decay_of_prelim_auxiliary o) (inertia_finiteness3 o) (base_frame_consequence o)
 theorem preliminary_auxiliary_consequence (o : Hypotheses) : Siegel2.LevelThreeSpecialSetDescription :=
@@ -605,7 +605,7 @@ theorem analytic_uniformization_general_property (_o : Hypotheses) : Siegel2.Ana
 theorem prime_filtration_family2 (o : Hypotheses) : Siegel2.PrimeFiltrationFamily :=
   Siegel2.AnalyticUniformization.prime_filtration_family_of_inputs (consequence_of_adapted_polynomial_basis o) (scheme_setting_applied o) (lambda_bounds_hold o) (analytic_uniformization_lie_base o) (analytic_uniformization_conjugation o) (conjugation_estimates o) (canonical_height_bound_for_induced_hom o) (analytic_consequence_of_derivation_descent o) (analytic_uniformization_supporting_input o) (analytic_uniformization_base_property o) (analytic_point_morphisms o) (analytic_extension_consequence o) (analytic_uniformization_base3 o) (level_four_periodic_vectors_fixed2 o) (analytic_uniformization_h_transfer o) (analytic_uniformization_supporting_condition o) (analytic_paired_row_product o) (binary_field2 o) (analytic_uniformization_auxiliary_input o) (analytic_supporting_hypothesis o) (analytic_uniformization_supporting_fact o) (ladder_compactness o) (analytic_uniformization_general_hypothesis o) (analytic_uniformization_general_property o)
 theorem grid_decay_of_prime_filtration (o : Hypotheses) : Siegel2.GaloisTransportOfLieDomains :=
-  Siegel2.hMulBound6.final_assembly5 (consequence_of_adapted_polynomial_basis o) (prime_filtration_family2 o) (local_uniformization2 o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (block_lie_products o) (auxiliary_hypothesis o) (auxiliary_statement_holds2 o) (arithmetic_computability3 o) (field_embedding_transfer5 o) (supporting_conditions2 o) (eventual_form_representation4 o) (inertia_finiteness3 o)
+  Siegel2.CongruenceAndGaloisLifting.final_assembly5 (consequence_of_adapted_polynomial_basis o) (prime_filtration_family2 o) (local_uniformization2 o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (block_lie_products o) (auxiliary_hypothesis o) (auxiliary_statement_holds2 o) (arithmetic_computability3 o) (field_embedding_transfer5 o) (supporting_conditions2 o) (eventual_form_representation4 o) (inertia_finiteness3 o)
 theorem galois_height_input (o : Hypotheses) : Siegel2.ThetaSpecialSetSpecification :=
   Siegel2.AnalyticInputs2.theta_special_set_specification (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (block_lie_products o) (lie_domain_transport_by_iso o) (auxiliary_hypothesis o) (supporting_property o) (aux_index_holds o) (lie_domain_algebraicity2 o) (base_frame_auxiliary_input o) (grid_decay_of_prime_filtration o) (ten_pow_eight_le_T2 o) (preliminary_auxiliary_consequence o)
 theorem counting_input (_o : Hypotheses) : Siegel2.Count2.GermCountingHypothesis :=
@@ -621,11 +621,11 @@ theorem optimal_defect_monotonicity (o : Hypotheses) : MixedShimura2.AnalyticCov
 theorem optimal_intersection_stability (o : Hypotheses) : MixedShimura2.ProductCompatibilityStatement :=
   MixedShimura2.BlockLieProducts.block_product_locus_properties (prelim_auxiliary_hypothesis o) (jacobi_group_lift o) (mixed_coordinate_statement o) (complex_structure_equivariance o)
 theorem optimal_finitely_many_types (_o : Hypotheses) : MixedShimura2.IntegerSolutionBoundStatement :=
-  MixedShimura2.hCoordBounds.exists_uniform_linear_system_bound
+  MixedShimura2.ParabolicLieAlgebraBounds.exists_uniform_linear_system_bound
 theorem optimal_weakly_special_closure (o : Hypotheses) : MixedShimura2.weightSpan :=
-  MixedShimura2.hCoordBounds.pairedConstruction (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (polynomial_perturbation_bounds2 o) (prelim_scaling_input o) (prelim_reduction_hypothesis o) (places_four o) (substitution_invariance o) (lie_block_algebra_statement o) (jacobi_group_lift o) (mixed_coordinate_statement o) (complex_structure_equivariance o) (mumford_tate_algebra o) (conjugation_transport o) (unipotent_decomposition o)
+  MixedShimura2.ParabolicLieAlgebraBounds.pairedConstruction (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (polynomial_perturbation_bounds2 o) (prelim_scaling_input o) (prelim_reduction_hypothesis o) (places_four o) (substitution_invariance o) (lie_block_algebra_statement o) (jacobi_group_lift o) (mixed_coordinate_statement o) (complex_structure_equivariance o) (mumford_tate_algebra o) (conjugation_transport o) (unipotent_decomposition o)
 theorem optimal_level_structure_spec (o : Hypotheses) : MixedShimura2.SquareMatrix3 :=
-  MixedShimura2.hCoordBounds.estimates_of_tangent_lift (prelim_auxiliary_hypothesis o) (tangent_lift o) (lie_block_algebra_statement o) (jacobi_group_lift o) (mixed_coordinate_statement o) (complex_structure_equivariance o) (mumford_tate_algebra o) (conjugation_transport o) (unipotent_decomposition o) (weakly_special_lattice o) (optimal_weakly_special_closure o)
+  MixedShimura2.ParabolicLieAlgebraBounds.estimates_of_tangent_lift (prelim_auxiliary_hypothesis o) (tangent_lift o) (lie_block_algebra_statement o) (jacobi_group_lift o) (mixed_coordinate_statement o) (complex_structure_equivariance o) (mumford_tate_algebra o) (conjugation_transport o) (unipotent_decomposition o) (weakly_special_lattice o) (optimal_weakly_special_closure o)
 theorem optimal_galois_orbit_bound (o : Hypotheses) : MixedShimura2.OrbitDimensionAndIntersectionFormula :=
   MixedShimura2.combine_lie_domain_and_growth_bounds (mumford_tate_algebra o) (weakly_special_lattice o)
 theorem optimal_height_lower_bound (o : Hypotheses) : MixedShimura2.rankInvariant :=
@@ -633,7 +633,7 @@ theorem optimal_height_lower_bound (o : Hypotheses) : MixedShimura2.rankInvarian
 theorem optimal_point_counting (o : Hypotheses) : MixedShimura2.TangentSpaceEquationsStatement :=
   MixedShimura2.tangent_statement_of_inputs (complex_structure_equivariance o) (weakly_special_chart o)
 theorem optimal_definable_family (o : Hypotheses) : MixedShimura2.BoundedLieGeneratorsStatement :=
-  MixedShimura2.hCoordBounds.bounded_lie_generators_holds (prelim_auxiliary_hypothesis o) (lie_block_algebra_statement o) (jacobi_group_lift o) (complex_structure_equivariance o) (mumford_tate_algebra o) (conjugation_transport o) (unipotent_decomposition o) (optimal_weakly_special_closure o)
+  MixedShimura2.ParabolicLieAlgebraBounds.bounded_lie_generators_holds (prelim_auxiliary_hypothesis o) (lie_block_algebra_statement o) (jacobi_group_lift o) (complex_structure_equivariance o) (mumford_tate_algebra o) (conjugation_transport o) (unipotent_decomposition o) (optimal_weakly_special_closure o)
 theorem optimal_lie_block_assembly (o : Hypotheses) : MixedShimura2.auxiliaryForms :=
   ⟨(lie_block_algebra_statement o), (jacobi_group_lift o), (mixed_coordinate_statement o), (complex_structure_equivariance o), (mumford_tate_algebra o), (conjugation_transport o), (unipotent_decomposition o), (weakly_special_chart o), (weakly_special_lattice o), (optimal_defect_monotonicity o), (optimal_intersection_stability o), (faithful_embeddings_from_columns o), (optimal_finitely_many_types o), (optimal_weakly_special_closure o), (optimal_level_structure_spec o), (mixed_ten_pow_eight_le_bound o), (mixed_sl_statement o), (optimal_galois_orbit_bound o), (optimal_height_lower_bound o), (optimal_point_counting o), (optimal_definable_family o), (bounded_projector_realization5 o)⟩
 theorem optimal_minor_criterion (o : Hypotheses) : MixedShimura2.RelativeScaledBasisBound :=
@@ -878,7 +878,7 @@ theorem special_lift_consequence (o : Hypotheses) : MixedShimura2.Special2.Unifo
   MixedShimura2.PointedDifferentialAlgebra.statement_of_large_index (global_sections o)
 theorem general_field_level_bound (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.FrobeniusCharacterization :=
   Siegel2.Relations2.general_level_bound_of_input (first_aux_index o)
-theorem dyadic_theta_frame2 (o : Hypotheses) : Siegel2.hErrorNonneg2.Frame :=
+theorem dyadic_theta_frame2 (o : Hypotheses) : Siegel2.ThetaAndLieBounds.Frame :=
   ⟨(coeff_norm_holds o), (prelim_auxiliary_hypothesis o), (atypical_estimates o), (local_uniformization2 o), (polynomial_perturbation_bounds2 o), (stabilizer_finiteness o), (subalgebra_gradient_models2 o), (galois_twist_scalars o), (energy_valuation_bounds2 o), (minimal_lie_domain_properties2 o), (block_lie_products o), (lie_domain_transport_by_iso o), (prelim_scaling_input o), (prelim_reduction_hypothesis o), (places_four o), (substitution_invariance o), (orbit_distance o), (consequence_of_substitution_invariance o), (base_of_substitution_and_derivatives2 o), (adapted_polynomial_basis o), (galois_action_of_scheme_setting o), (galois_action_on_domain_points_input o), (galois_action_of_prelim_auxiliary o), (grid_decay_of_prime_filtration o)⟩
 theorem theta_matrix_jacobian_transfer (_o : Hypotheses) : ThetaMatrixArithmetic.AnalyticRigidity :=
   ThetaMatrixArithmetic.jacobian_transfer2
@@ -919,7 +919,7 @@ theorem special_binary_polynomial (o : Hypotheses) : MixedShimura2.Special2.Bina
 theorem mixed_arithmetic_coordinate_bound (o : Hypotheses) : MixedShimura2.MixedArithmeticBounds.ThetaSiegelLemma :=
   MixedShimura2.NormalizerSizePolyBound.galois_determinant_proof (theta_arith_matrix o) (theta_matrix_etale_specialization o) (theta_matrix_auxiliary_bound o) (special_binary_polynomial o)
 theorem mixed_arithmetic_field_input (_o : Hypotheses) : MixedShimura2.MixedArithmeticBounds.ThetaStructureProperties :=
-  MixedShimura2.MixedArithmeticBounds.hTwoLeShift.theta_structure_properties
+  MixedShimura2.MixedArithmeticBounds.ThetaTranslationPairing.theta_structure_properties
 theorem special_field_degree_input (_o : Hypotheses) : MixedShimura2.Special2.SmallHeightRootOfUnityBound :=
   MixedShimura2.HeightReduction2.smallHeightRootOfUnity_holds
 theorem mixed_arithmetic_field_degree (o : Hypotheses) : MixedShimura2.MixedArithmeticBounds.TranslationBoundForExponentials :=
@@ -967,7 +967,7 @@ theorem special_uniform_finiteness (o : Hypotheses) : MixedShimura2.Special2.Tam
 theorem special_level_finiteness (o : Hypotheses) : MixedShimura2.Special2.boundedRowTransition :=
   MixedShimura2.ValuationGaloisDescent.ackermannBound2 (special_counting_input o) (special_uniform_finiteness o) (complex_structure_equivariance o) (mumford_tate_algebra o)
 theorem special_point_finiteness (o : Hypotheses) : MixedShimura2.Special2.NonsplitPlaceCountAssembly :=
-  MixedShimura2.Special2.hTwoLeShift.statement_of_curve_inputs (optimal_assembled_bundle o) (optimal_lie_block_assembly o) (global_sections o)
+  MixedShimura2.Special2.OrbitCountingAndSpecialization.statement_of_curve_inputs (optimal_assembled_bundle o) (optimal_lie_block_assembly o) (global_sections o)
 theorem special_closing_input (_o : Hypotheses) : MixedShimura2.Special2.UniformLevelAssembly :=
   MixedShimura2.Special2.K.uniform_level_assembly_holds
 theorem atom_frobenius_input (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.ModelWithNormalizedGenerator :=
@@ -977,11 +977,11 @@ theorem horizontal_points (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltrat
 theorem atom_star (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.vanishingCriterion :=
   Siegel2.FrobeniusProjectiveFiltration.everyAtom.star
 theorem frobenius_degree_input (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.hMulBound6 :=
-  Siegel2.FrobeniusProjectiveFiltration.hTwoLeShift.weight_polynomial_matrix_bound
+  Siegel2.FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.weight_polynomial_matrix_bound
 theorem relation_condition4 (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.BoundedSeminormKernelGenerators :=
   Siegel2.uniformHeightOrSubspace.I.rel (frobenius_degree_input o) (atom_star o)
 theorem special_reduction_consequence (o : Hypotheses) : MixedShimura2.Special2.SegmentOrPolynomialAssembly :=
-  MixedShimura2.Special2.hTwoLeShift.statement_of_auxiliary_inputs (analytic_uniformization_lie_base o) (optimal_intersection_stability o) (recursive_bound_spec_holds o)
+  MixedShimura2.Special2.OrbitCountingAndSpecialization.statement_of_auxiliary_inputs (analytic_uniformization_lie_base o) (optimal_intersection_stability o) (recursive_bound_spec_holds o)
 theorem special_reduction_bound (o : Hypotheses) : MixedShimura2.Special2.CountingCurveAssembly :=
   (((((MixedShimura2.Special2.G.preliminary_hypotheses (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (atypical_estimates o) (local_uniformization2 o) (polynomial_perturbation_bounds2 o) (energy_valuation_bounds2 o) (adapted_polynomial_basis o) (lie_block_algebra_statement o) (jacobi_group_lift o) (mixed_coordinate_statement o) (complex_structure_equivariance o) (mumford_tate_algebra o) (conjugation_transport o) (unipotent_decomposition o) (weakly_special_lattice o) (optimal_intersection_stability o) (optimal_finitely_many_types o) (optimal_weakly_special_closure o) (optimal_definable_family o) (optimal_level_structure_spec o)).2).2).2).2).1
 theorem uniform_height_geometric_hypothesis (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.StabilizerFixesCentralizerModLevel :=
@@ -1105,7 +1105,7 @@ theorem optimal_unif_ax_input (_o : Hypotheses) : MixedShimura2.AnalyticUniformi
 theorem optimal_unif_transcendence_input (_o : Hypotheses) : MixedShimura2.AnalyticUniformization.otherPrimeFamilyFromInputs :=
   MixedShimura2.AnalyticUniformization.monodromy_span_statement_proof
 theorem optimal_unif_dimension_input (_o : Hypotheses) : MixedShimura2.AnalyticUniformization.StandardRepsFromInputs :=
-  MixedShimura2.AnalyticUniformization.hParamEq.standard_rep_from_inputs
+  MixedShimura2.AnalyticUniformization.StandardSymplecticRep.standard_rep_from_inputs
 theorem optimal_unif_dimension_bound (o : Hypotheses) : MixedShimura2.AnalyticUniformization.StandardRepresentations :=
   optimal_unif_dimension_input o (lie_analytic_base o) (one_le_j o) (uniformization_jacobian_cube o) (analytic_meet_dist o)
 theorem optimal_unif_leaf_input (_o : Hypotheses) : MixedShimura2.AnalyticUniformization.FinalTheoremReduction :=
@@ -1238,8 +1238,8 @@ theorem main_reduction_conclusion (o : Hypotheses) : MixedShimura2.Special2.Main
   MixedShimura2.Special2.MainReduction3.scaleFilter (prelim_auxiliary_hypothesis o) (jacobi_group_lift o) (mixed_coordinate_statement o) (complex_structure_equivariance o) (conjugation_transport o) (unipotent_decomposition o)
 theorem trace_orthogonal_and_projection_bounds (_o : Hypotheses) : ThetaMatrixArithmetic.TraceOrthogonalAndProjectionBounds :=
   ThetaMatrixArithmetic.Z.hOneLeZ2
-theorem dyadic_theta_dependence_bound2 (o : Hypotheses) : Siegel2.hErrorNonneg2.FactorNormBound :=
-  Siegel2.hErrorNonneg2.hGLe4 (polynomial_perturbation_bounds2 o) (consequence_of_substitution_invariance o) (trace_orthogonal_and_projection_bounds o)
+theorem dyadic_theta_dependence_bound2 (o : Hypotheses) : Siegel2.ThetaAndLieBounds.FactorNormBound :=
+  Siegel2.ThetaAndLieBounds.hGLe4 (polynomial_perturbation_bounds2 o) (consequence_of_substitution_invariance o) (trace_orthogonal_and_projection_bounds o)
 theorem uniform_height_geometric_condition (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.CellProjectionAssembly :=
   Siegel2.uniformHeightOrSubspace.G.lie_reduction_assembly
 theorem uniform_height_geometric_property (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.HodgeFormAssembly :=
@@ -1291,7 +1291,7 @@ theorem box_aux_index_ext (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltrat
 theorem atom_filtration (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.MinpolyLiftBound :=
   Siegel2.FrobeniusProjectiveFiltration.everyAtom.monic_relation_bound
 theorem mul_s2_condition (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.hErrorNonneg2 :=
-  Siegel2.FrobeniusProjectiveFiltration.hTwoLeShift.hStep16
+  Siegel2.FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.hStep16
 theorem additional_joint_input_proof2 (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.OrderDiscriminantBound :=
   Siegel2.FrobeniusProjectiveFiltration.everyAtom.additional_joint_input_proof
 theorem frame_equations_of_atom_filtration (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.BoundedDefiningMatrices :=
@@ -1300,12 +1300,12 @@ theorem frobenius_filtration_global_sections (_o : Hypotheses) : Siegel2.Frobeni
   Siegel2.FrobeniusProjectiveFiltration.BoxAuxIndex.projective_height_properties
 theorem paired_row_sections (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.boundedRationalInteriorBall :=
   Siegel2.uniformHeightOrSubspace.pairedRowProduct.exists_finite_valuation_conditions (frobenius_filtration_global_sections o)
-theorem two_le_shift (o : Hypotheses) : Siegel2.hErrorNonneg2.hTwoLeShift :=
-  Siegel2.hErrorNonneg2.hComp11 (prelim_auxiliary_hypothesis o) (lie_domain_transport_by_iso o)
+theorem two_le_shift (o : Hypotheses) : Siegel2.ThetaAndLieBounds.hTwoLeShift :=
+  Siegel2.ThetaAndLieBounds.hComp11 (prelim_auxiliary_hypothesis o) (lie_domain_transport_by_iso o)
 theorem binary_field (o : Hypotheses) : ThetaMatrixArithmetic.BinaryField :=
   ThetaMatrixArithmetic.norm_lower_bound_of_conjugate_bounds (galois_enclosure_with_lifts o)
-theorem dyadic_theta_size_bound (o : Hypotheses) : Siegel2.hErrorNonneg2.IntegerRelationBound :=
-  Siegel2.hErrorNonneg2.hSizeBound9 (places_four o) (binary_field o)
+theorem dyadic_theta_size_bound (o : Hypotheses) : Siegel2.ThetaAndLieBounds.IntegerRelationBound :=
+  Siegel2.ThetaAndLieBounds.hSizeBound9 (places_four o) (binary_field o)
 theorem special_unif_base (o : Hypotheses) : MixedShimura2.Special2.CountingCurveExistenceStatement :=
   MixedShimura2.UniformizationLift.uniformization_of_combined_hypotheses (prelim_auxiliary_hypothesis o) (lambda_bounds_hold o) (analytic_uniformization_lie_base o) (uniformization_jacobian_cube o) (lie_analytic_dvd_input o) (lie_analytic_extension o) (level_four_periodic_vectors_fixed2 o) (frobenius_degree_input o) (box_aux_index_ext o) (atom_filtration o) (key_consistency o) (relation_condition4 o) (frame_equations_of_atom_filtration o) (paired_row_sections o) (two_le_shift o) (dyadic_theta_size_bound o) (binary_field o) (galois_enclosure_with_lifts o) (jacobi_group_lift o) (mixed_coordinate_statement o) (complex_structure_equivariance o) (mumford_tate_algebra o) (optimal_intersection_stability o) (optimal_infinitesimal_action_minors o) (optimal_component_count o) (optimal_special_closure o) (optimal_height_comparison o)
 theorem special_counting_K (o : Hypotheses) : MixedShimura2.Special2.ThetaFieldIntegralityStatement :=
@@ -1319,13 +1319,13 @@ theorem special_component_count (o : Hypotheses) : MixedShimura2.Special2.Modula
 theorem special_counting_aux (o : Hypotheses) : MixedShimura2.Special2.TruncatedSpanValuationBound :=
   MixedShimura2.Special2.K.theta_valuation_bound_holds (special_counting_input o) (special_paired_flag_transfer o)
 theorem special_descent_bounds (o : Hypotheses) : MixedShimura2.Special2.SpecializationGaloisStatement :=
-  MixedShimura2.Special2.hTwoLeShift.specialization_galois_of_inputs (analytic_uniformization_h_transfer o) (analytic_uniformization_lie_base o) (box_aux_index_ext o) (scheme_setting_applied o) (degree_filtration_input o) (optimal_intersection_stability o) (optimal_infinitesimal_action_minors o) (special_component_count o) (special_counting_aux o)
+  MixedShimura2.Special2.OrbitCountingAndSpecialization.specialization_galois_of_inputs (analytic_uniformization_h_transfer o) (analytic_uniformization_lie_base o) (box_aux_index_ext o) (scheme_setting_applied o) (degree_filtration_input o) (optimal_intersection_stability o) (optimal_infinitesimal_action_minors o) (special_component_count o) (special_counting_aux o)
 theorem joint_index_input (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.AlgebraicFunctionHasExpOrder :=
   Siegel2.uniformHeightOrSubspace.I.exists_growth_exponent
 theorem special_descent_count (o : Hypotheses) : MixedShimura2.Special2.CurveAlgebraicityStatement :=
-  MixedShimura2.Special2.hTwoLeShift.hVolumeLim (optimal_assembled_bundle o) (optimal_lie_block_assembly o) (optimal_infinitesimal_action_minors o) (optimal_component_count o) (joint_index_input o)
+  MixedShimura2.Special2.OrbitCountingAndSpecialization.hVolumeLim (optimal_assembled_bundle o) (optimal_lie_block_assembly o) (optimal_infinitesimal_action_minors o) (optimal_component_count o) (joint_index_input o)
 theorem special_descent_final (o : Hypotheses) : MixedShimura2.Special2.MonodromyTransportStatement :=
-  MixedShimura2.Special2.hTwoLeShift.monodromy_transport_of_inputs (analytic_uniformization_lie_base o) (optimal_lie_block_assembly o) (optimal_infinitesimal_action_minors o) (optimal_component_count o) (joint_index_input o) (special_component_count o) (special_counting_input o) (special_counting o) (special_counting_aux o)
+  MixedShimura2.Special2.OrbitCountingAndSpecialization.monodromy_transport_of_inputs (analytic_uniformization_lie_base o) (optimal_lie_block_assembly o) (optimal_infinitesimal_action_minors o) (optimal_component_count o) (joint_index_input o) (special_component_count o) (special_counting_input o) (special_counting o) (special_counting_aux o)
 theorem rescale_unit (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.EmbeddingValuationEquidistribution :=
   Siegel2.uniformHeightOrSubspace.pairedRowProduct.rescaleUnit
 theorem joint_rescale_input (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.GenericPointWithCuspValuation :=
@@ -1361,7 +1361,7 @@ theorem nonsplit_place_count_holds (o : Hypotheses) : MixedShimura2.Special2.Non
 theorem maximal_theta_place_count (o : Hypotheses) : MixedShimura2.Special2.MaximalThetaPlaceCountStatement :=
   special_counting_bound o (special_orbit_comparison o) (special_base_input o) (special_level_finiteness o) (optimal_infinitesimal_action_minors o) (optimal_component_count o) (mixed_coordinate_statement o) (mumford_tate_algebra o) (unipotent_decomposition o) (optimal_intersection_stability o) (optimal_finitely_many_types o) (nonsplit_place_count_holds o)
 theorem tame_level_assembly_holds (o : Hypotheses) : MixedShimura2.Special2.TameLevelAssembly :=
-  MixedShimura2.Special2.hTwoLeShift.refinement_statement_of_inputs (optimal_assembled_bundle o) (optimal_lie_block_assembly o) (optimal_component_count o)
+  MixedShimura2.Special2.OrbitCountingAndSpecialization.refinement_statement_of_inputs (optimal_assembled_bundle o) (optimal_lie_block_assembly o) (optimal_component_count o)
 theorem special_or_small_places (o : Hypotheses) : MixedShimura2.Special2.SpecialOrSmallPlaces :=
   tame_level_assembly_holds o (local_isogeny_estimate_holds o) (special_uniform_finiteness o) (special_base_input o) (optimal_infinitesimal_action_minors o) (mixed_coordinate_statement o)
 theorem uniform_level_existence (o : Hypotheses) : MixedShimura2.Special2.UniformLevelExistenceCondition :=

@@ -12,7 +12,7 @@ namespace PeriodLatticeRealization
 open Transcendence.K Matrix AbelianVarietyGalois NumberField MvPolynomial
 
 def IsThetaValueTable2 (ζ : AlgNumbers) {g N M s : ℕ} (w : LayeredIndex (Fin g) s → LayeredIndex (Fin g) N → AlgNumbers) : Prop := ∃ (e : AlgNumbers →+* ℂ) (Ω : _) (κ : ℂ),
-  e ζ = ex (1 / M ^ 2) ∧ CellAssignment Ω ∧ κ ≠ 0 ∧ ∀ l b, trivialAbelianVariety N Ω (scaledShiftPoint M (hBetaLe5.up l)) b = κ * e (w l b)
+  e ζ = ex (1 / M ^ 2) ∧ CellAssignment Ω ∧ κ ≠ 0 ∧ ∀ l b, trivialAbelianVariety N Ω (scaledShiftPoint M (PiIExponential.up l)) b = κ * e (w l b)
 
 abbrev CertificatePoint (g k : ℕ) : Type := LayeredIndex (Fin g) (16 * k * certificateDenominator g k)
 
@@ -23,11 +23,11 @@ variable {g k m m' : ℕ} (c : ThetaCertificate g k m) (c' : ThetaCertificate g 
 
 structure TableCompatibility2 (ζ : AlgNumbers) (q R : ℕ) : Prop where
   dvd : q * q * R.factorial ∣ k
-  exponent : ∀ a, (∃ t, hBetaLe5.up a = q • t) → a ∈ c.classes
+  exponent : ∀ a, (∃ t, PiIExponential.up a = q • t) → a ∈ c.classes
   table : IsThetaValueTable2 ζ (M := certificateDenominator g k) c.table
 
 def RelationWitness (q d : ℕ) (S : Set (CertificatePoint g k × CertificatePoint g k)) : Prop :=
-  (∀ l, (∃ t, hBetaLe5.up l = q • t) → ∃ l', (l, l') ∈ S) ∧ ∃ G : Fin m' → (Fin d → Fin m) → AlgNumbers,
+  (∀ l, (∃ t, PiIExponential.up l = q • t) → ∃ l', (l, l') ∈ S) ∧ ∃ G : Fin m' → (Fin d → Fin m) → AlgNumbers,
     (∃ i, ∑ μ, G i μ * ∏ t, c.origin (μ t) ≠ 0) ∧ ∀ p ∈ S, ∀ i j,
       (∑ μ, G i μ * ∏ t, c.value (μ t) p.1) * c'.value j p.2 = (∑ μ, G j μ * ∏ t, c.value (μ t) p.1) * c'.value i p.2
 
@@ -35,9 +35,9 @@ def AffineCompatible (s : RingAut AlgNumbers) (l l' : CertificatePoint g k) : Pr
   ∀ i j, s (c.value i l) * c.value j l' = s (c.value j l) * c.value i l'
 
 structure IsCertificateCorrespondence (K : ComplexSubfield) (q d : ℕ) (S : Set (CertificatePoint g k × CertificatePoint g k)) : Prop where
-  zero : ∃ p ∈ S, hBetaLe5.up p.1 = 0 ∧ hBetaLe5.up p.2 = 0
-  double : ∀ p ∈ S, ∃ p' ∈ S, (∃ t, hBetaLe5.up p'.1 = 2 • (hBetaLe5.up p.1 + (8 * k * certificateDenominator g k) • t)) ∧
-    ∃ t, hBetaLe5.up p'.2 = 2 • (hBetaLe5.up p.2 + (8 * k * certificateDenominator g k) • t)
+  zero : ∃ p ∈ S, PiIExponential.up p.1 = 0 ∧ PiIExponential.up p.2 = 0
+  double : ∀ p ∈ S, ∃ p' ∈ S, (∃ t, PiIExponential.up p'.1 = 2 • (PiIExponential.up p.1 + (8 * k * certificateDenominator g k) • t)) ∧
+    ∃ t, PiIExponential.up p'.2 = 2 • (PiIExponential.up p.2 + (8 * k * certificateDenominator g k) • t)
   bounded_images_form_sublattice : ∀ s : absoluteGaloisGroup K, ∀ p ∈ S, ∃ p' ∈ S, c.AffineCompatible s.1 p.1 p'.1 ∧ c'.AffineCompatible s.1 p.2 p'.2
   forward : c.RelationWitness c' q d S
   backward : c'.RelationWitness c q d (Prod.swap ⁻¹' S)
@@ -85,7 +85,7 @@ variable {g q k m m' : ℕ} {C C' : Type} [AddCommGroup C] [AddCommGroup C'] {Γ
 def coord10 (a : V (Fin g)) (i : Fin m) : ℂ := Y.ψ i (16 • a)
 
 def RealizesCertificateValues (e : AlgNumbers →+* ℂ) (c : ThetaCertificate g k m) : Prop :=
-  ∀ i l, Y.ψ i (scaledShiftPoint (certificateDenominator g k) (hBetaLe5.up l)) = e (c.value i l)
+  ∀ i l, Y.ψ i (scaledShiftPoint (certificateDenominator g k) (PiIExponential.up l)) = e (c.value i l)
 
 structure IsCompatibleLift2 (U : V (Fin g) →ₗ[ℝ] V (Fin g)) : Prop where
   linear : ∃ T : Matrix (Fin g) (Fin g) ℂ, ∀ a, remaining_condition Y'.cover.Ω (U a) = T *ᵥ remaining_condition Y.cover.Ω a

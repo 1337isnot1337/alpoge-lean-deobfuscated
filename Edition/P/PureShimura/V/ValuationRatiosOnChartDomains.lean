@@ -45,9 +45,9 @@ theorem valuation_eq_one3 (v : RulePiece p) (d0 : 0 < d) (h : d < p) : v.ν d = 
   rw [show (a * p + b * d : ℂ) = 1 by exact_mod_cast e, map_one, map_mul, map_mul, v.hp.2] at this
   refine (i d).antisymm ((le_max_iff.1 this).elim (fun q => absurd q (mul_lt_one_of_nonneg_of_lt_one_right (i a) (by positivity)
     (inv_lt_one_of_one_lt₀ (Nat.one_lt_cast.2 v.hp.1.one_lt))).not_ge) fun q => q.trans (mul_le_of_le_one_left (v.ν.nonneg _) (i b)))
-theorem liouvilleBound (hBridge3 : hLtMulDivSucc.ModelChartReductionBridge) (v : RulePiece p) (h : D.IsHolomorphicAtIdentity f) {A : ℝ} (b : ∀ y ∈ D.X, v.ν (f y) ≤ A) (m : y ∈ D.X) (m' : y' ∈ D.X) : f y = f y' := by
+theorem liouvilleBound (hBridge3 : ModelValuationsAndHeights.ModelChartReductionBridge) (v : RulePiece p) (h : D.IsHolomorphicAtIdentity f) {A : ℝ} (b : ∀ y ∈ D.X, v.ν (f y) ≤ A) (m : y ∈ D.X) (m' : y' ∈ D.X) : f y = f y' := by
   obtain ⟨β, hβ⟩ := (hBridge3 D).1
-  obtain ⟨cd, c⟩ := hLtMulDivSucc.K.ex hBridge3 hβ
+  obtain ⟨cd, c⟩ := ModelValuationsAndHeights.K.ex hBridge3 hβ
   rcases (c.hAnalytic2 h).is_constant_or_isOpen c.intCast_mulVec_eq.isPreconnected with ⟨w, e⟩ | o
   · rw [← (c.inv y m).2, ← (c.inv y' m').2]; exact (e _ (c.inv y m).1).trans (e _ (c.inv y' m').1).symm
   have p1 : (1 : ℝ) < p := Nat.one_lt_cast.2 v.hp.1.one_lt
@@ -55,18 +55,18 @@ theorem liouvilleBound (hBridge3 : hLtMulDivSucc.ModelChartReductionBridge) (v :
     rw [norm_inv, Complex.norm_natCast]; exact inv_lt_one_of_one_lt₀ p1)).const_add (f y)
   obtain ⟨n, ⟨z, hZMem, hZImageEq⟩, q⟩ := ((t.eventually ((o _ le_rfl c.op).mem_nhds ⟨_, (c.inv y m).1, by
     simp only [(c.inv y m).2, add_zero]⟩)).and ((tendsto_pow_atTop_atTop_of_one_lt p1).eventually_gt_atTop (A + A))).exists
-  have := v.ν.sub_le_add (f (hLtMulDivSucc.point2 D β z)) (f y)
+  have := v.ν.sub_le_add (f (ModelValuationsAndHeights.point2 D β z)) (f y)
   rw [show f _ = _ from hZImageEq, add_sub_cancel_left, map_pow, map_inv₀, v.hp.2, inv_inv, ← show f _ = _ from hZImageEq] at this
   exact absurd (this.trans (add_le_add (b _ (c.mem z hZMem).1) (b y m))) q.not_ge
-theorem constantLift (hBridge3 : hLtMulDivSucc.ModelChartReductionBridge) (h : D.IsHolomorphicAtIdentity f) {A : ℝ} {n : ℕ} (b : ∀ y ∈ D.X, v.ν (f y) * digitIndex C v y ^ n ≤ A) (m : y ∈ D.X) (m' : y' ∈ D.X) :
+theorem constantLift (hBridge3 : ModelValuationsAndHeights.ModelChartReductionBridge) (h : D.IsHolomorphicAtIdentity f) {A : ℝ} {n : ℕ} (b : ∀ y ∈ D.X, v.ν (f y) * digitIndex C v y ^ n ≤ A) (m : y ∈ D.X) (m' : y' ∈ D.X) :
     v.ν (f y) * digitIndex C v y ^ n ≤ v.ν (f y') * digitIndex C v y' ^ n := by
   obtain ⟨-, i, e⟩ := pos_valuation (C := C) v m
   have l : ∀ y, v.ν (f y * C.θ 3 y i ^ n) ≤ v.ν (f y) * digitIndex C v y ^ n := fun y => by
     rw [map_mul, map_pow]; exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (v.ν.nonneg _) (theta_val_le_max v y i) _) (v.ν.nonneg _)
-  rw [e, ← map_pow, ← map_mul, liouvilleBound hBridge3 v (f := fun y => f y * C.θ 3 y i ^ n) ((hLtMulDivSucc.K.holomorphicAtIdentitySubalgebra D).mul_mem h ((hLtMulDivSucc.K.holomorphicAtIdentitySubalgebra D).pow_mem
+  rw [e, ← map_pow, ← map_mul, liouvilleBound hBridge3 v (f := fun y => f y * C.θ 3 y i ^ n) ((ModelValuationsAndHeights.K.holomorphicAtIdentitySubalgebra D).mul_mem h ((ModelValuationsAndHeights.K.holomorphicAtIdentitySubalgebra D).pow_mem
     ((C.base 3 three_pos dvd_rfl).1.holomorphic i).1 n)) (fun y q => (l y).trans (b y q)) m m']
   exact l y'
-theorem sq_mul_le_of_two_sided_bound (hBridge3 : hLtMulDivSucc.ModelChartReductionBridge) (h : D.IsHolomorphicAtIdentity f) {R : Vec2 D.n ℝ → ℝ} {A δ : ℝ} {e e' : ℕ} (δ0 : 0 < δ) (b : ∀ y ∈ D.X, 0 < R y ∧ R y ≤ A ∧ 1 ≤ A * R y ∧
+theorem sq_mul_le_of_two_sided_bound (hBridge3 : ModelValuationsAndHeights.ModelChartReductionBridge) (h : D.IsHolomorphicAtIdentity f) {R : Vec2 D.n ℝ → ℝ} {A δ : ℝ} {e e' : ℕ} (δ0 : 0 < δ) (b : ∀ y ∈ D.X, 0 < R y ∧ R y ≤ A ∧ 1 ≤ A * R y ∧
     δ * (v.ν (f y) * R y * digitIndex C v y ^ e) ≤ digitIndex C v y ^ e' ∧ δ * digitIndex C v y ^ e' ≤ v.ν (f y) * R y * digitIndex C v y ^ e) (m : y ∈ D.X) (m' : y' ∈ D.X) :
     δ ^ 2 * R y ≤ R y' := by
   have n := fun y q (l : ℕ) => pow_pos (pos_valuation (C := C) (x := y) v q).1 l
@@ -93,7 +93,7 @@ theorem sq_mul_le_of_two_sided_bound (hBridge3 : hLtMulDivSucc.ModelChartReducti
       exact ⟨can (n y q e) (by linarith [(b y q).2.2.2.1]),
         can (n y q e) (by linarith [(b y q).2.2.2.2])⟩
     obtain ⟨β, hβ⟩ := (hBridge3 D).1
-    obtain ⟨cd, o⟩ := hLtMulDivSucc.K.ex hBridge3 hβ
+    obtain ⟨cd, o⟩ := ModelValuationsAndHeights.K.ex hBridge3 hβ
     have k := constantLift hBridge3 (f := fun y => (f y)⁻¹) (o.holomorphic.2 ((o.holomorphic.1 h).inv fun z q => hFNeZeroOnX _ (o.mem z q).1)) (A := A / δ)
       (fun y q => (le_div_iff₀' δ0).2 ((c y q).2.trans (b y q).2.1)) m m'
     rw [pow_two, mul_assoc]

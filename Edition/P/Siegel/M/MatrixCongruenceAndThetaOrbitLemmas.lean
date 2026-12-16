@@ -12,7 +12,7 @@ open Matrix Complex MvPolynomial
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
-namespace hMulBound6
+namespace CongruenceAndGaloisLifting
 
 def gatherAt (N : ℕ) : MatrixFamily g ℤ →+* MatrixFamily g (ZMod N) := (Int.castRingHom (ZMod N)).mapMatrix
 
@@ -190,5 +190,5 @@ theorem subset_member_of_finite_closed_cover {M : ℕ} {B : Set (CoordinateFamil
   obtain ⟨f, -, hAtZero3, f1⟩ := key
   exact f1 fun τ hτ => let ⟨Y, hY, h⟩ := cast_val_of_dvd hτ; hAtZero3 Y hY τ h
 
-end hMulBound6
+end CongruenceAndGaloisLifting
 end Siegel2

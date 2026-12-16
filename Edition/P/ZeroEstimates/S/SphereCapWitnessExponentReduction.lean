@@ -232,12 +232,12 @@ theorem dropUnit (hH : BandApproximantExists L) :
   have hBInvariant : ∀ (γ : RenamingGroup) (u t : w.W.M.F),
       (w.stageFactor p).b (γ • u) ((w.stageFactor p).nu2 (γ • t)) = (w.stageFactor p).b u ((w.stageFactor p).nu2 t) := fun γ u t => by
     rw [EquivariantModel.smul_eq_actOn, EquivariantModel.smul_eq_actOn, w.toLocalExpansionData.nu_action p γ t, w.toLocalExpansionData.pairing_action_invariant p γ u]
-  have hvol : ∀ t : w.W.M.F, (w.stageFactor p).volume3 ((w.stageFactor p).nu2 t) = 0 := fun t => hEmbed10.volume_stageMap_zero _ t
+  have hvol : ∀ t : w.W.M.F, (w.stageFactor p).volume3 ((w.stageFactor p).nu2 t) = 0 := fun t => GaussianTruncationApproximation.volume_stageMap_zero _ t
   have hBLipschitz : ∀ (u t t' : w.W.M.F), norm2 u ≤ cardBound ^ 3 →
       (w.stageFactor p).b u ((w.stageFactor p).nu2 t) ≤ (w.stageFactor p).b u ((w.stageFactor p).nu2 t') + 2 * cardBound ^ 3 * dist t t' := by
     intro u t t' hu
     have h1 := (w.stageFactor p).abs_pairing_sub_le_norm u (hvol t) (hvol t')
-    have h2 := hEmbed10.center_dist_le (w.stageFactor p) t t'
+    have h2 := GaussianTruncationApproximation.center_dist_le (w.stageFactor p) t t'
     have h3 : 0 ≤ dist ((w.stageFactor p).nu2 t) ((w.stageFactor p).nu2 t') := dist_nonneg
     have h5 : norm2 u * dist ((w.stageFactor p).nu2 t) ((w.stageFactor p).nu2 t') ≤ cardBound ^ 3 * dist t t' :=
       mul_le_mul hu h2 h3 (by positivity)

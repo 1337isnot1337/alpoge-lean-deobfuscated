@@ -62,7 +62,7 @@ theorem choice_bound_of_congruence_lift (a : OptimalSubvarietyInputs) (x : LieAn
   have m1 := a.b.hMLeB2 g r M _ _ (hgZero2 g (Nat.le_add_right _ _) M M0 hLDvdM).good
   have fx : ∀ v : Vec2 B.D.n ℝ, W.realSquareMatrix 1 *ᵥ v = v := fun v => by rw [show W.realSquareMatrix 1 = 1 from PureShimura2.L.realMatrix_one, one_mulVec]
   obtain ⟨Λ, hΛ⟩ : ∃ Λ : Subgroup (IntGL B.D.n), ∀ γ, γ ∈ Λ ↔ ∃ δ ∈ diagonal_equalizer_stable g' M, IsEquivariantLift τ γ δ :=
-    ⟨(hPowDiv2.R.pairConsistencyIndicator hSpec 1 ⊓ (diagonal_equalizer_stable g' M).comap (MonoidHom.snd _ _)).map (MonoidHom.fst _ _), fun γ =>
+    ⟨(SubdataAndModularForms.R.pairConsistencyIndicator hSpec 1 ⊓ (diagonal_equalizer_stable g' M).comap (MonoidHom.snd _ _)).map (MonoidHom.fst _ _), fun γ =>
       ⟨by rintro ⟨a, ⟨m, m'⟩, rfl⟩; exact ⟨a.2, m', m.1, fun x hx => m.2.2.2 x ⟨hx, fx x⟩⟩, fun ⟨δ, m', m⟩ =>
         ⟨(γ, δ), ⟨⟨m.1, fun _ _ => one_dvd _, (mul_one _).trans (one_mul _).symm, fun x hx => m.2 x hx.1⟩, m'⟩, rfl⟩⟩⟩
   replace sp : ∀ δ ∈ diagonal_equalizer_stable g' M, ∀ x ∈ B.D.X, ∀ x' ∈ B.D.X, τ x' = Siegel2.act2 δ.1 (τ x) → ∃ γ ∈ B.D.level2 L, IsEquivariantLift τ γ δ :=
@@ -78,7 +78,7 @@ theorem choice_bound_of_congruence_lift (a : OptimalSubvarietyInputs) (x : LieAn
   have hIterBound := (r2.trans (iterate_mono_count hAck (n := 4) (by norm_num) R)).trans hIterMono
   have hMainBound := defectIdeal B.D g' _ τ auxData q (2 * M ^ 2) _ Λ (n1.mono hIterBound) hSpec (hLarge _ hIterBound) (c1.1.trans hIterBound) ((hLeBound.trans (iterate_bound_step hAck n1.1 r2)).trans hIterMono)
     (hBoundedPreds.trans ((le_of_lt r1).trans hIterBound)) (by positivity) ((le_E_one_of_Le b' (.mul .discriminant_estimates_le_bound (.pow (.pairSub (Nat.le_add_left _ _)) .discriminant_estimates_le_bound))).trans
-      (iterate_bound_step hAck b' (i0 3 _))) (fun γ h => ((hΛ γ).1 h).elim fun _ k => hPowDiv2.R.isAut_unipotent_real k.2.1)
+      (iterate_bound_step hAck b' (i0 3 _))) (fun γ h => ((hΛ γ).1 h).elim fun _ k => SubdataAndModularForms.R.isAut_unipotent_real k.2.1)
     fun γ δ k t => (hΛ γ).2 ⟨δ, (mul g' M _ G'.grading_rep).2 δ k, t⟩
   obtain ⟨Γ₀, g1, -⟩ := gp n D μ₀ h₀ g r B 𝔲 e R hFormulaSetEq L hLPos hL.dvd
   obtain ⟨Γ₁, g2, hGamma⟩ := gp n D μ₀ h₀ g r B 𝔲 e R hFormulaSetEq M M0 (hL.dvd.trans hLDvdM)
@@ -96,7 +96,7 @@ theorem choice_bound_of_congruence_lift (a : OptimalSubvarietyInputs) (x : LieAn
     obtain ⟨δ', d1, d2⟩ := G'.base.sep _ (hIgnoreExtra _ xSnd).1.1 _ (hIgnoreExtra _ y2).1.1 p'
     obtain ⟨δ, d3, hDelta⟩ := sp δ' d1 _ xSnd _ y2 d2
     have hSigmaEq : (e.σ μ').2 = act2 δ (e.σ μ).2 := HermitianTransfer.B.affine_representation_injective c ((hIgnoreExtra _ y2).2.symm.trans ((congrArg _ (d2.trans (hDelta.2 _ xSnd).symm)).trans
-      (hIgnoreExtra _ ((hPowDiv2.R.isAut_unipotent_real hDelta.1).2.le ⟨_, xSnd, rfl⟩)).2))
+      (hIgnoreExtra _ ((SubdataAndModularForms.R.isAut_unipotent_real hDelta.1).2.le ⟨_, xSnd, rfl⟩)).2))
     have s0 := level_subgroup_le_of_dvd shiftedVertexProduct M0 hLDvdM s
     obtain ⟨γ, o, k⟩ := equiv_iff_exists_integral_action.1 ((g1.2.2 μ h μ' h').1.1 ⟨β, s0, δ, d3, _, rfl, Prod.ext w hSigmaEq⟩)
     obtain ⟨β', s', δ₁, hDeltaOne, R'⟩ := g1.2.1 γ o

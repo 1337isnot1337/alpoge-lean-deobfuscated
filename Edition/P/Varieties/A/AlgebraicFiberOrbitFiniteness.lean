@@ -26,10 +26,10 @@ theorem fiber_orbit_finite_of_inputs : CoreHypotheses → finiteOrbitSpecializat
   intro o s n d p K _ _ x τ g u₀ w gen hw lo
   choose Q hQ using fun α => AlgebraicStages.low _ τ (lo α)
   clear lo
-  obtain ⟨u, u0, h⟩ := hOneLe11.exists_specialization_of_adjoin_eq_top K (AlgebraicClosure K) (multiDegreeSupport s n d) (Fin p ⊕ (Fin n × Fin n) ⊕ (Fin n × Fin n) ⊕ multiDegreeSupport s n d) x
+  obtain ⟨u, u0, h⟩ := SpecializationFiniteness.exists_specialization_of_adjoin_eq_top K (AlgebraicClosure K) (multiDegreeSupport s n d) (Fin p ⊕ (Fin n × Fin n) ⊕ (Fin n × Fin n) ⊕ multiDegreeSupport s n d) x
     (Sum.elim (fun a => algebraMap K _ (τ a)) (Sum.elim (fun q => g.val q.1 q.2) (Sum.elim (fun q => (g⁻¹).val q.1 q.2) fun α => algebraMap K _ (aeval τ (Q α).leadingCoeff)⁻¹))) gen
   generalize algebraMap K (AlgebraicClosure K) = j at hQ h
-  refine ⟨u, u0, fun Ω _ _ _ v => ⟨(hOneLe11.fin (multiDegreeSupport s n d) fun α => ((Q α.1).map (aeval v : MvPolynomial (Fin p) ℚ →ₐ[ℚ] Ω).toRingHom).roots).toFinset, fun y hy n0 hYAvoid => ?_⟩⟩
+  refine ⟨u, u0, fun Ω _ _ _ v => ⟨(SpecializationFiniteness.fin (multiDegreeSupport s n d) fun α => ((Q α.1).map (aeval v : MvPolynomial (Fin p) ℚ →ₐ[ℚ] Ω).toRingHom).roots).toFinset, fun y hy n0 hYAvoid => ?_⟩⟩
   rw [map_mul] at n0
   obtain ⟨A, ψ, hPsiSpec, hP⟩ := h Ω y hy (left_ne_zero_of_mul n0)
   simp only [Sum.forall, Sum.elim_inl, Sum.elim_inr, Prod.forall, Subtype.forall] at hPsiSpec
@@ -43,5 +43,5 @@ theorem fiber_orbit_finite_of_inputs : CoreHypotheses → finiteOrbitSpecializat
     exact (hQ α.1).2)
   obtain rfl : v = fun a => RingHom.id Ω (aeval y (w a) / aeval y u₀) := funext hYAvoid
   rw [(hz α.1).2.1]
-  exact hOneLe11.mem_roots_map_of_eval_eq_zero k.1 k.2
+  exact SpecializationFiniteness.mem_roots_map_of_eval_eq_zero k.1 k.2
 end ProjectiveVarieties2.D

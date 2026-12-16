@@ -10,7 +10,7 @@ noncomputable section
 
 open MvPolynomial ArithmeticCore.V.SchemeSetting2 IntermediateField
 
-namespace ArithmeticCore.hValuation16
+namespace ArithmeticCore.DiagonalCubicParameters
 
 def sexticDiagonalCubic {A : Type} [CommRing A] (t u v x y z : A) : A := (u ^ 2 + (t ^ 6 - 1) * v ^ 2) * x ^ 3 +
   (t ^ 6 - 1) * (u ^ 2 + 2 * (t ^ 6 - 1) * v ^ 2) * y ^ 3 + (t ^ 6 - 1) ^ 2 * (u ^ 2 + 3 * (t ^ 6 - 1) * v ^ 2) * z ^ 3
@@ -121,4 +121,4 @@ def UniformizerPluriformExclusion : Prop := ∀ (k Ω : Type) [Field k] [CharZer
   (∀ (O : ValuationSubring Ω) (ϖ : Ω), (∀ a : k, algebraMap k Ω a ∈ O) → (ϖ = t⁻¹ ∨ ∃ c : k, ϖ = t - algebraMap k Ω c) →
     O.valuation ϖ < 1 → IsUniformizerOn O M ϖ) → 0 < p → ¬ HasValuativeForms k E p
 
-end ArithmeticCore.hValuation16
+end ArithmeticCore.DiagonalCubicParameters

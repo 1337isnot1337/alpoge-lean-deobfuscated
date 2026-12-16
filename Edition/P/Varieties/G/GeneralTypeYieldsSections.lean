@@ -10,7 +10,7 @@ import P.Varieties.W.WronskianJetNondegeneracy
 set_option autoImplicit false
 
 namespace ProjectiveVarieties2.C
-open MvPolynomial SmoothHypersurfaces2 ProjectiveVarieties2.B hTwoLeShift
+open MvPolynomial SmoothHypersurfaces2 ProjectiveVarieties2.B FirstJetWronskian
 
 theorem sections_of_general_type : CoreFoundations → HasFrameWitness → ValuativeHomogeneousLift → GeneralTypeYieldsSections := by
   intro o ga sl
@@ -43,7 +43,7 @@ theorem sections_of_general_type : CoreFoundations → HasFrameWitness → Valua
   choose h h1 h2 using fun i (u : Fin N × (Fin (N - (n + 1)) → J)) => sl N n d k R J G x y D hBlocks ge fr hAuxTwo e (m * ((N - (n + 1)) * (d - 1)))
     ((x u.1 ^ (n + 1) * ρ u.2) ^ m * (S i).1) he (fun O l hOverK h => by
       by_cases n0 : x l = 0
-      · obtain ⟨l', a, b⟩ := hOneLe11.hundred_le_lam O on.1
+      · obtain ⟨l', a, b⟩ := HomogeneousMatrixScaling.hundred_le_lam O on.1
         have := hChart i u O l' hOverK a b
         generalize m * ((N - (n + 1)) * (d - 1)) = s at this ⊢
         rcases s with _ | s
@@ -51,7 +51,7 @@ theorem sections_of_general_type : CoreFoundations → HasFrameWitness → Valua
         · rw [n0, zero_pow s.succ_ne_zero, div_zero]
           exact zero_mem O
       · exact hChart i u O l hOverK n0 h) u.1
-  obtain ⟨p, w, q⟩ := point2 (fun a => hOneLe11.chain_of_normal (D a) x) (fun j => on.2 _ (Ideal.subset_span ⟨j, rfl⟩)) hxlZeroNe (h := fun i => h i (l₀, ι₀)) (by
+  obtain ⟨p, w, q⟩ := point2 (fun a => HomogeneousMatrixScaling.chain_of_normal (D a) x) (fun j => on.2 _ (Ideal.subset_span ⟨j, rfl⟩)) hxlZeroNe (h := fun i => h i (l₀, ι₀)) (by
     simpa only [h2, mul_assoc] using hS)
   refine ⟨h, fun i u => ⟨h1 i u, fun u' κ z hz => ?_⟩, p, (l₀, ι₀), w, q⟩
   have hHomog : ∀ ι, (jacobianMinor G ι κ).IsHomogeneous ((N - (n + 1)) * (d - 1)) := fun ι => det_isHomogeneous_of_entries2 fun i j => (hBlocks.1 (ι i)).pderiv

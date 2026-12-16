@@ -12,7 +12,7 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.IntegralBoundedRelation
+namespace PureShimura2.PadicLevelBounds.IntegralBoundedRelation
 open Matrix Finset Instances3 ShiftedBaseIndex
 open L (harm ad_mul_vec_antisymm ad_smul killing_symm)
 open LinearMap (range)
@@ -24,7 +24,7 @@ variable (h : FrameworkConditions L' v R e ψ B S)
 include h
 omit h
 set_option maxHeartbeats 600000 in
-theorem large_entry_witness_of_inputs [PureShimuraBounds2.T.Sc] (structProps : structureProperties) (hNormSmul : PureShimura2.hEAux7.T.MainReduction3) (fa : PureShimura2.hEAux7.T.hasModularRealizations) (un : PureShimura2.hEAux7.T.UnipotentWordTranslation) (hReduce22 : PureShimura2.hEAux7.T.NilpotentExpEstimates) : PureShimura2.hEAux7.T.largeEntryWitnessStatement := by
+theorem large_entry_witness_of_inputs [PureShimuraBounds2.T.Sc] (structProps : structureProperties) (hNormSmul : PureShimura2.PadicLevelBounds.T.MainReduction3) (fa : PureShimura2.PadicLevelBounds.T.hasModularRealizations) (un : PureShimura2.PadicLevelBounds.T.UnipotentWordTranslation) (hReduce22 : PureShimura2.PadicLevelBounds.T.NilpotentExpEstimates) : PureShimura2.PadicLevelBounds.T.largeEntryWitnessStatement := by
   intro n n'
   obtain ⟨c₀, hNormSmul⟩ := hNormSmul n n'
   refine ⟨c₀ + n * n + 3 ^ (n + n + 1), fun c hc => ?_⟩
@@ -150,4 +150,4 @@ theorem large_entry_witness_of_inputs [PureShimuraBounds2.T.Sc] (structProps : s
   rw [mulVecLin_apply, sub_dotProduct, killing_invariant hgMemG, ← mulVec_inv_mulVec2 u (g.1 *ᵥ y), killing_invariant t.1, ← segmentProfile, sub_eq_zero]
   exact (h.corootSum_killing_invariant m a).2 (u⁻¹ * g) (mul_mem (inv_mem t) ⟨hgMemG, hRangeInvariant g o, hRangeInvariant _ (inv_mem o)⟩)
     ⟨(G L K).mul_mem ((G L K).inv_mem t.1) hgMemG, c u g q.ge, c g u q.le⟩
-end PureShimura2.hEAux7.IntegralBoundedRelation
+end PureShimura2.PadicLevelBounds.IntegralBoundedRelation

@@ -9,7 +9,7 @@ import P.PureShimura.A.ArithmeticMonodromyReductionSteps
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 open scoped ComplexOrder MatrixOrder
 
@@ -184,15 +184,15 @@ theorem transcendental_ratio_disc_variation : transcendentalRatioDiscVariation :
     linear_combination (norm := noncomm_ring) (ad D.L ℝ x)ᵀ * e + (ad D.L ℝ x)ᵀ * e - e * ad D.L ℝ x - e * ad D.L ℝ x
   have hgg : g.1 * g⁻¹.1 = 1 := Units.mul_inv g
   have hgk := PureShimura2.L.harm.killingMatrix2 hg hgg
-  have hMatMulInv : hPowDiv2.hMem8 g.1 * hPowDiv2.hMem8 g⁻¹.1 = 1 := by
-    simp only [hPowDiv2.hMem8]
+  have hMatMulInv : SubdataAndModularForms.hMem8 g.1 * SubdataAndModularForms.hMem8 g⁻¹.1 = 1 := by
+    simp only [SubdataAndModularForms.hMem8]
     rw [← map_rat_mul3, hgg]
     exact Matrix.map_one _ (by simp) (by simp)
-  have hUnitaryKilling : (hPowDiv2.hMem8 g.1)ᴴ * killingMatrix2 D.L ℂ * hPowDiv2.hMem8 g.1 = killingMatrix2 D.L ℂ := by
-    simp only [hPowDiv2.hMem8]
+  have hUnitaryKilling : (SubdataAndModularForms.hMem8 g.1)ᴴ * killingMatrix2 D.L ℂ * SubdataAndModularForms.hMem8 g.1 = killingMatrix2 D.L ℂ := by
+    simp only [SubdataAndModularForms.hMem8]
     rw [conjTranspose_map_rat, ← hMapRatComplex, ← map_rat_mul3, ← map_rat_mul3, hgk]
-  have hGK : (hPowDiv2.hMem8 g.1)ᴴ * killingMatrix2 D.L ℂ = killingMatrix2 D.L ℂ * hPowDiv2.hMem8 g⁻¹.1 := by
-    linear_combination (norm := noncomm_ring) -((hPowDiv2.hMem8 g.1)ᴴ * killingMatrix2 D.L ℂ) * hMatMulInv + hUnitaryKilling * hPowDiv2.hMem8 g⁻¹.1
+  have hGK : (SubdataAndModularForms.hMem8 g.1)ᴴ * killingMatrix2 D.L ℂ = killingMatrix2 D.L ℂ * SubdataAndModularForms.hMem8 g⁻¹.1 := by
+    linear_combination (norm := noncomm_ring) -((SubdataAndModularForms.hMem8 g.1)ᴴ * killingMatrix2 D.L ℂ) * hMatMulInv + hUnitaryKilling * SubdataAndModularForms.hMem8 g⁻¹.1
   have hThetaSq3 : θ * θ = 1 := by
     rw [hθ, ← map_real_mul, PureShimura2.L.involution_mul_self h3]
     exact Matrix.map_one _ (by simp) (by simp)
@@ -209,16 +209,16 @@ theorem transcendental_ratio_disc_variation : transcendentalRatioDiscVariation :
   have hBB' : invMatrix2.map ((↑) : ℝ → ℂ) * sqrtMatrix.map (↑) = 1 := by
     rw [← map_real_mul, hLeftInv]
     exact Matrix.map_one _ (by simp) (by simp)
-  have hm : ∀ A : SquareMatrix D.n ℚ, (W.realSquareMatrix A).map ((↑) : ℝ → ℂ) = hPowDiv2.hMem8 A := fun A => by
-    ext i j; simp [W.realSquareMatrix, hPowDiv2.hMem8]
-  have hTraceEq : ((weightedProductSum D x g : ℝ) : ℂ) = trace (θ * hPowDiv2.hMem8 g⁻¹.1 * θ * hPowDiv2.hMem8 g.1) := by
+  have hm : ∀ A : SquareMatrix D.n ℚ, (W.realSquareMatrix A).map ((↑) : ℝ → ℂ) = SubdataAndModularForms.hMem8 A := fun A => by
+    ext i j; simp [W.realSquareMatrix, SubdataAndModularForms.hMem8]
+  have hTraceEq : ((weightedProductSum D x g : ℝ) : ℂ) = trace (θ * SubdataAndModularForms.hMem8 g⁻¹.1 * θ * SubdataAndModularForms.hMem8 g.1) := by
     rw [hθ, ← hm, ← hm, ← map_real_mul, ← map_real_mul, ← map_real_mul]
     simp [weightedProductSum, Matrix.trace]
   obtain ⟨a1, a2, a3⟩ := hπ π (by simp)
   obtain ⟨hScaledLe, hTagCapacity, hFirstCardLe⟩ := hπ π₀ (by simp)
   have c := killing_trace_norm_le hMulInv16 hBB' hB hThetaSq3 hThetaMap2 hGK a1 a2 a3 hScaledLe hTagCapacity hFirstCardLe
-  have e : weightedProductSum D x g = (trace (θ * hPowDiv2.hMem8 g⁻¹.1 * θ * hPowDiv2.hMem8 g.1)).re := by rw [← hTraceEq, Complex.ofReal_re]
+  have e : weightedProductSum D x g = (trace (θ * SubdataAndModularForms.hMem8 g⁻¹.1 * θ * SubdataAndModularForms.hMem8 g.1)).re := by rw [← hTraceEq, Complex.ofReal_re]
   rw [e]
   exact c
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

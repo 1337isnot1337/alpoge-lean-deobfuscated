@@ -13,7 +13,7 @@ namespace PureShimura2.LinearGroup.EffectiveHeightBounds4
 open Matrix PureShimura2.L PureShimura2.Datum2 PureShimura2.LinearGroup.HeightBoundedSubspaces
 open PureShimura2.PrimeFiltrationFamily (int_cast_mulVec_rat twisted_killing_pairing_eq)
 open Siegel2 (intMatrixToReal2)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 pair2 gradedProjector count2)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 pair2 gradedProjector count2)
 variable {n : ℕ} {D : Datum2} {U W : RationalSubspace D.n} {x y w z : Vec2 D.n ℝ} {N : ℕ} {v : SquareMatrix D.n ℤ} {t : Vec2 D.n ℤ} {γ : IntGL D.n}
 
 theorem int_to_real_trace (A : SquareMatrix n ℤ) : (intMatrixToReal2 A).trace = (A.trace : ℤ) := by simp [trace, intMatrixToReal2]

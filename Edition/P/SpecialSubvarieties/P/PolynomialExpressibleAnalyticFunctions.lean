@@ -138,7 +138,7 @@ theorem tangent_extension_proof : derivationLiftStatement := by
       rw [mul_add (D.x (c, .inr χ) : ℂ), mul_inv_cancel_left₀ (ok.coe_x_inr_ne_zero c χ), mul_left_comm _ s]
   have P : ∀ j, HasBoundedPolynomialRepresentation y (Y + Y) fun _ => aeval (permutationTags (Sum.elim κ D.x)) (pderiv (.inr j) f) := fun j =>
     HasBoundedPolynomialRepresentation.aeval_of_coordinate_inclusion (w := fun _ => permutationTags (Sum.elim κ D.x)) (Sum.rec (fun i => constantLift _ (.inl ⟨i, rfl⟩)) fun j => ⟨.inr (.inl j), fun _ => rfl⟩)
-      (HasPermutationExpansion.mono ((FrobeniusProjectiveFiltration.hTwoLeShift.hStep16 _ _ _ _ _).1 sf) (Nat.le_add_right _ _) (pow_add _ _ _).ge)
+      (HasPermutationExpansion.mono ((FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.hStep16 _ _ _ _ _).1 sf) (Nat.le_add_right _ _) (pow_add _ _ _).ge)
   have e : ∀ v : D.tailIndices → k, ∑ j, (v j : ℂ) * aeval (permutationTags (Sum.elim κ D.x)) (pderiv (.inr j) f) =
       algebraMap k ℂ (coordWeight (Sum.elim κ D.x) (Sum.elim 0 v) f) := fun v => by
     rw [(ring_hom_aeval_derivative _ f).2, coordWeight, Fintype.sum_sum_type, Finset.sum_eq_zero (s := (Finset.univ : Finset γ)) fun _ _ => zero_mul _,

@@ -32,7 +32,7 @@ theorem homogenized_eval_eq_pow_mul_aeval (s : ℂ) {z u : κ → ℂ} (e : ∀ 
   rw [← mul_assoc (s ^ _), ← pow_add, degree4 d h, mul_left_comm]
 theorem homogenized_mem_weight {𝓕 : ℕ → Set (A → ℂ)} (G : IsGradedFunctionAlgebra 𝓕) {w : ℕ} {s : A → ℂ} {z : A → κ → ℂ} (a : s ∈ 𝓕 w) (b : ∀ i, (z · i) ∈ 𝓕 w) :
     (fun y => homogenizedEval T q (s y) (z y)) ∈ 𝓕 (w * T) := by
-  exact hFamilyBound2.trivial_of_quartic_vanish G _ _ fun m h => hFamilyBound2.mul G (hFamilyBound2.scale2 G a _) (hFamilyBound2.abelianProd G _ fun i _ => hFamilyBound2.scale2 G (b i) (m i)) (by
+  exact OrbitClosuresAndStabilizers.trivial_of_quartic_vanish G _ _ fun m h => OrbitClosuresAndStabilizers.mul G (OrbitClosuresAndStabilizers.scale2 G a _) (OrbitClosuresAndStabilizers.abelianProd G _ fun i _ => OrbitClosuresAndStabilizers.scale2 G (b i) (m i)) (by
     rw [← Finset.mul_sum, ← mul_add, degree4 d h])
 theorem homogenized_bounded_algebraic [Fintype κ] (c : ∀ m, |q.coeff m| ≤ T) {b : ℝ} {s : ℂ} {z : κ → ℂ} (a : IsBoundedAlgebraic b s) (a' : ∀ i, IsBoundedAlgebraic b (z i)) :
     IsBoundedAlgebraic (((T + 1) ^ Fintype.card κ * T : ℕ) + T * b) (homogenizedEval T q s z) := by
@@ -93,13 +93,13 @@ theorem exists_vanishing_mvPolynomial_bounded_deg_coeffs (hTLeL : HomogeneousEli
     simp only [this, mul_left_comm (v _), ← Finset.mul_sum]
     exact mul_eq_zero_iff_left (Finset.prod_ne_zero_iff.2 fun _ _ => pow_ne_zero _ (pow_ne_zero _ s0))
   have r2 : ∀ μ, (fun y => s y * R μ (s y) (z y)) ∈ 𝓕 (w + (e + 1) * (w * T * k)) := fun μ =>
-    hFamilyBound2.mul G p2 (hFamilyBound2.abelianProd G Finset.univ (w := fun _ => w * T * k) fun i _ => hFamilyBound2.mul G (hFamilyBound2.scale2 G (homogenized_mem_weight (hPrim i).1 G p2 hStep16) _)
-      (hFamilyBound2.scale2 G (hFamilyBound2.scale2 G p2 T) _) (by rw [← mul_add, Nat.add_sub_cancel' (μ i).is_le])) (by simp)
+    OrbitClosuresAndStabilizers.mul G p2 (OrbitClosuresAndStabilizers.abelianProd G Finset.univ (w := fun _ => w * T * k) fun i _ => OrbitClosuresAndStabilizers.mul G (OrbitClosuresAndStabilizers.scale2 G (homogenized_mem_weight (hPrim i).1 G p2 hStep16) _)
+      (OrbitClosuresAndStabilizers.scale2 G (OrbitClosuresAndStabilizers.scale2 G p2 T) _) (by rw [← mul_add, Nat.add_sub_cancel' (μ i).is_le])) (by simp)
   have hSumZeroIff : ∀ (v : _ → ℂ) y, ∑ μ, v μ * (s y * R μ (s y) (z y)) = 0 ↔ (s y ≠ 0 → ∑ μ, v μ * ∏ i, aeval (u y) (q i) ^ (μ i : ℕ) = 0) :=
     fun v y => by
       simp only [mul_left_comm (v _), ← Finset.mul_sum, mul_eq_zero, or_iff_not_imp_left]
       exact forall_congr' fun n => r1 v _ _ _ n (transpose_mul_killingForm_comm y n)
-  obtain ⟨a, a0, a1⟩ := hFamilyBound2.exists_common_relation_of_card_gt (dg _) (fun (_ : Unit) μ => _) (fun _ => r2) (by
+  obtain ⟨a, a0, a1⟩ := OrbitClosuresAndStabilizers.exists_common_relation_of_card_gt (dg _) (fun (_ : Unit) μ => _) (fun _ => r2) (by
     rw [Fintype.card_unit, one_mul, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin, pow_succ']
     refine ((Nat.mul_le_mul_left T (Nat.pow_le_pow_left (m := (w + (e + 1) * (w * T) + 1) * (k + 1)) (by
       nlinarith [Nat.zero_le (w * k), Nat.zero_le ((e + 1) * (w * T))]) e)).trans_eq (by rw [mul_pow, ← mul_assoc, ← hk])).trans_lt
@@ -121,7 +121,7 @@ theorem exists_vanishing_mvPolynomial_bounded_deg_coeffs (hTLeL : HomogeneousEli
       have := Nat.le_add_left b T
       norm_cast
       gcongr), fun y m => (hPSpec _).symm ▸ (hSumZeroIff v y).1 (by_contra fun n => ?_)⟩
-  obtain ⟨j, Φ, c1, c2, finiteness_branch_of_auxiliary_results, slotLabels⟩ := hTLeL A 𝓕 Z π _ w' _ T G ir dg hBase p1 ind (hFamilyBound2.trivial_of_quartic_vanish G Finset.univ v fun μ _ => r2 μ) ⟨y, m, n⟩
+  obtain ⟨j, Φ, c1, c2, finiteness_branch_of_auxiliary_results, slotLabels⟩ := hTLeL A 𝓕 Z π _ w' _ T G ir dg hBase p1 ind (OrbitClosuresAndStabilizers.trivial_of_quartic_vanish G Finset.univ v fun μ _ => r2 μ) ⟨y, m, n⟩
   exact c2 (hSub j (c1.trans (le_trans (by omega) h1)) Φ finiteness_branch_of_auxiliary_results fun x o => slotLabels x (sub o) ((hSumZeroIff v x).2 fun n =>
     (r1 v _ _ _ (t0 ⟨x, o, n⟩) fun _ => rfl).1 ((dotProduct_comm _ _).trans (v1 ⟨x, o, n⟩))))
 
@@ -156,11 +156,11 @@ theorem homogenized_relation_assembly (cn : EntrywiseAnalyticAt.ProjectiveThetaI
   generalize (S.C D).θ 3 = θ at unipotentCriterion_holds hk g1 g2 ⊢
   obtain ⟨P, p1, p2, hStep16, transpose_mul_killingForm_comm⟩ := hc _ _ _ (modularFormSet D (D.level2 (3 * N ^ 2))) (D.subspaceSlice V y) {x ∈ D.subspaceSlice V y | ∃ α N', D.Hom D α ∧ Lower2 N' α ∧
       Real.log N' ≤ ((T + (T + 2) ^ C + 2) ^ c2 : ℕ) ∧ x = reindexRat α y} (fun x => θ x ∘ I) _
-    (fun x => Sum.elim (fun i => θ x i * (θ (reindexRat δ x) i₁ / D.idx5 (hPowDiv2.hMem8 δ) x ^ w)) fun i => θ x i₀ * (θ (reindexRat δ x) i / D.idx5 (hPowDiv2.hMem8 δ) x ^ w))
+    (fun x => Sum.elim (fun i => θ x i * (θ (reindexRat δ x) i₁ / D.idx5 (SubdataAndModularForms.hMem8 δ) x ^ w)) fun i => θ x i₀ * (θ (reindexRat δ x) i / D.idx5 (SubdataAndModularForms.hMem8 δ) x ^ w))
     (fun x => Sum.elim (Siegel2.F.embed2 θ i₀ x) (Siegel2.F.embed2 θ i₁ (reindexRat δ x))) q T (2 * (T + (T + (T + (T + 2) ^ C + 2) ^ c2) + 2) ^ finiteness_branch_of_auxiliary_results) rfl (G _)
     ⟨⟨y, o.1, (sub_self y).symm ▸ zero_mem _⟩, fun _ _ f a g a' => (overflow_le_bucket_capacity D V y o).2.2.2.2.2.2.2.1 f g a.1.1 a'.1.1⟩
-    (mono17 dl dvd_rfl (by omega)) hW (fun i => g1 _) (hFamilyBound2.mul (G _) (g1 i₀) (g2 i₁) rfl)
-    (Sum.forall.2 ⟨fun i => hFamilyBound2.mul (G _) (g1 i) (g2 i₁) rfl, fun i => hFamilyBound2.mul (G _) (g1 i₀) (g2 i) rfl⟩) (fun x n => by
+    (mono17 dl dvd_rfl (by omega)) hW (fun i => g1 _) (OrbitClosuresAndStabilizers.mul (G _) (g1 i₀) (g2 i₁) rfl)
+    (Sum.forall.2 ⟨fun i => OrbitClosuresAndStabilizers.mul (G _) (g1 i) (g2 i₁) rfl, fun i => OrbitClosuresAndStabilizers.mul (G _) (g1 i₀) (g2 i) rfl⟩) (fun x n => by
       have n1 := left_ne_zero_of_mul n
       have neg_one_zpow_mul_self3 := (div_ne_zero_iff.1 (right_ne_zero_of_mul n)).1
       rintro (i | i) <;> simp only [Sum.elim_inl, Sum.elim_inr, Siegel2.F.embed2] <;> field_simp)

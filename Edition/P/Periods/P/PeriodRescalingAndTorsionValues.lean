@@ -26,7 +26,7 @@ theorem ThetaCoverData.exists_scaled_cover {n : ℕ} (n₀ : n ≠ 0) : ∃ Y : 
   · obtain ⟨a, rfl⟩ := X.surjective y
     exact ⟨(n : ℝ) • a, congrArg X.map (inv_smul_smul₀ r₀ a)⟩
   · obtain ⟨l, hl⟩ := X.integral _ h
-    exact ⟨(n : ℤ) • l, by rw [hBetaLe5.latticePoint_zsmul, ← hl, Int.cast_natCast]; exact (smul_inv_smul₀ r₀ a).symm⟩
+    exact ⟨(n : ℤ) • l, by rw [PiIExponential.latticePoint_zsmul, ← hl, Int.cast_natCast]; exact (smul_inv_smul₀ r₀ a).symm⟩
   · refine (congrArg X.map ?_).trans (X.exponent l)
     change (n : ℝ)⁻¹ • (k * n) • localShiftPoint l = _
     rw [mul_smul, smul_comm, smul_comm _ n, back]
@@ -57,7 +57,7 @@ private theorem ThetaCoverData.finite_scaled_translate_values (M₀ : M ≠ 0) (
   have pos : 0 < 2 * M ^ 2 := by positivity
   have one : ex (1 / M ^ 2) ^ (2 * M ^ 2) = 1 := by
     have : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 M₀
-    rw [← zpow_natCast, ← ex_int_mul, hBetaLe5.ex_eq_of_sub_even (t := 0) 1 (by push_cast; field_simp; ring), hBetaLe5.ex_zero]
+    rw [← zpow_natCast, ← ex_int_mul, PiIExponential.ex_eq_of_sub_even (t := 0) 1 (by push_cast; field_simp; ring), PiIExponential.ex_zero]
   refine (((Polynomial.nthRoots (2 * M ^ 2) (1 : ℂ)).toFinset.finite_toSet.image2
     (fun u r => κ * (u * thetaNullValue M X.Ω r)) Set.finite_univ).insert 0).subset ?_
   rintro _ ⟨b, x, hx, rfl⟩

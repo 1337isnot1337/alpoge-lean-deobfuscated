@@ -8,7 +8,7 @@ import P.Periods.Q.QuantitativeThetaMatrixDescent
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Torsion5 MvPolynomial Filter Topology
+open Transcendence.K Transcendence.K.PiIExponential Torsion5 MvPolynomial Filter Topology
 open private theta_product_addition_shifted exists_char_theta_nonzero from P.Periods.T.ThetaAdditionFormulas
 
 variable {g N : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}

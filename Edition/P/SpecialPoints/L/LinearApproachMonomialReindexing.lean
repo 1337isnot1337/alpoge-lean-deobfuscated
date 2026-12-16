@@ -8,8 +8,8 @@ import P.SpecialPoints.H.HomogeneousRelationDerivativeRows
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
-open PureShimura2 Matrix MvPolynomial Filter Topology hLtMulDivSucc.K
+namespace PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds
+open PureShimura2 Matrix MvPolynomial Filter Topology ModelValuationsAndHeights.K
 open W (domainComplexDimension reindexRat directionalDeriv)
 open scaleFactor5 (isChartAnalyticAt)
 variable {D : Datum2} {σ κ : Type} {M w r j k d : ℕ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {y : Vec2 D.n ℝ}
@@ -42,4 +42,4 @@ theorem exists_normalized_monomial_reindex [Fintype κ] (channelSide : Singleton
     exact ⟨P', hPFirst, fun y x => (p2 y x).trans (hLiftMem ⟨y, x⟩)⟩
   · rw [show (θ · i) = fun y => t * eval (η y) (Q b) from funext fun y => by rw [hθ, x]; rfl]
     exact (q b).2 t
-end PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds

@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 open Filter Topology
 open scoped InnerProductSpace
-namespace SmoothHypersurfaces2.OperatorModel.hOneLe11
+namespace SmoothHypersurfaces2.OperatorModel.GraphBoundedness
 variable {S : Type} [NormedAddCommGroup S] [InnerProductSpace ℂ S] {c c' Q : Module.End ℂ S} {B : Set (Module.End ℂ S)} {π : ℕ → Module.End ℂ S}
 
 def NormBoundedSequence (x : ℕ → S) : Prop := ∃ b, ∀ k, ‖x k‖ ≤ b
@@ -165,9 +165,9 @@ theorem apply_limit_eq_of_projected_equations {T : Module.End ℂ S} (t : ∀ u 
   refine tendsto_nhds_unique tendsto_const_nhds ((h.inner tendsto_const_nhds).congr' ((eventually_ge_atTop j).mono fun k w => ?_))
   exact (t _ _).symm.trans (eq _ _ (DFunLike.congr_fun (id j _ (w.trans (s.id_le k))) z))
 
-end SmoothHypersurfaces2.OperatorModel.hOneLe11
+end SmoothHypersurfaces2.OperatorModel.GraphBoundedness
 
-open SmoothHypersurfaces2.OperatorModel.hOneLe11 in
+open SmoothHypersurfaces2.OperatorModel.GraphBoundedness in
 theorem SmoothHypersurfaces2.OperatorModel.exists_coercive_surjective_cutoff : SmoothHypersurfaces2.OperatorModel.CutoffCoerciveSurjectivity := by
   intro ι S _ _ _ _ c c' π Q B A T M q mQ hMem8 cl b
   have h : GraphBoundedFamily Q B := fun X m => (b X m).elim fun C hC => ⟨|C|, abs_nonneg C, fun u => (hC u).trans (mul_le_mul_of_nonneg_right (le_abs_self C) (by positivity))⟩

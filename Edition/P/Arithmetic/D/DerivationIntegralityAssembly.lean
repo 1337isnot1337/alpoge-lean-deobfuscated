@@ -13,7 +13,7 @@ public import P.Arithmetic.R.ResidueIndicatorsAndFiberBounds
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 namespace DerivationIntegrality2
 
 open Polynomial IntermediateField
@@ -78,4 +78,4 @@ theorem derivation_integrality_assembly : DerivationIntegrality2 := by
   · push Not at hx
     exact ⟨t, hx t, hx _, by rw [hDNe]; exact one_ne_zero, fun _ => hx _, fun _ _ => hx _⟩
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

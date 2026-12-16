@@ -61,7 +61,7 @@ theorem translateWitt_mul3 {D : Datum2} (α β : SquareMatrix D.n ℚ) (x) : nor
 theorem translateWitt_inv_cancel {D : Datum2} {α β : SquareMatrix D.n ℚ} (h : α * β = 1) (x) : normProduct.translateWitt α (normProduct.translateWitt β x) = x :=
   (translateWitt_mul3 α β x).symm.trans (h ▸ (congrArg (· *ᵥ x) realMatrix_one).trans (one_mulVec x))
 
-theorem degree_bound_of_framework_inputs (a2 : Siegel2.F.GaloisTransitivity) (dyadic_theta_dependence2 : Siegel2.hErrorNonneg2.ValuationBoundStatement) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (hFieldBound7 : Siegel2.uniformHeightOrSubspace.FieldEnlargementBound) (hInertiaBound : Siegel2.uniformHeightOrSubspace.EffectiveConductorInertiaBound) (ch : E.BoundedFrobeniusPrime) (pl : PadicFrobeniusLift.CoordinateDenominatorBound)
+theorem degree_bound_of_framework_inputs (a2 : Siegel2.F.GaloisTransitivity) (dyadic_theta_dependence2 : Siegel2.ThetaAndLieBounds.ValuationBoundStatement) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (hFieldBound7 : Siegel2.uniformHeightOrSubspace.FieldEnlargementBound) (hInertiaBound : Siegel2.uniformHeightOrSubspace.EffectiveConductorInertiaBound) (ch : E.BoundedFrobeniusPrime) (pl : PadicFrobeniusLift.CoordinateDenominatorBound)
     (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (idealUnit : stabilizerSemisimpleUnitRoots) (S : Scheme2) (fr : FrobeniusEigenvalueCompatibility S) {D : Datum2} (hTop14 : Top.IsVariableOrZero D) : SpecialPointLevelBound S D := by
   classical
   obtain ⟨c₀, ζ, hNeZero52, fr⟩ := fr D hTop14

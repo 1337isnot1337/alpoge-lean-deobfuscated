@@ -15,9 +15,9 @@ open Metric Set Module
 
 noncomputable section
 
-namespace hJCube
+namespace CuspCharts
 
-open hLambdaBounds
+open ModularStripCharts
 
 theorem im_div_six (z : ℂ) : (z / 6).im = z.im / 6 := by simp
 
@@ -65,7 +65,7 @@ theorem im_mul_q_norm_le {z : ℂ} (h : 12 ≤ z.im) : z.im * ‖ModularUnlikely
   have := mul_le_mul_of_nonneg_left e1 hImNonneg
   linarith
 
-theorem exists_scheme_bound_of_orthogonality (h0 : hJ8) {z : ℂ} (h : 12 ≤ z.im) :
+theorem exists_scheme_bound_of_orthogonality (h0 : ModularDifferentialIdentities) {z : ℂ} (h : 12 ≤ z.im) :
     ‖hParam3 z - 1‖ ≤ 120 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 6 ∧ ‖eisensteinFour z - 1‖ ≤ 1200 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 6 ∧
     ‖eisensteinSix z - 1‖ ≤ 2520 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 6 ∧ 9 / 10 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ≤ ‖widthBound z‖ ∧
     ‖widthBound z‖ ≤ 11 / 10 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ∧ ‖widthBound z / ModularUnlikelyIntersections.expTwoPiI (z / 6) - 1‖ ≤ 10 * ‖ModularUnlikelyIntersections.expTwoPiI (z / 6)‖ ^ 6 := by
@@ -97,7 +97,7 @@ theorem ad_diagonal_mulVec_basis (z : ℂ) : HasDerivAt (fun w => ModularUnlikel
     (((hasDerivAt_id z).div_const (6 : ℂ)).const_mul twoPiI).cexp
   exact k.congr_deriv (by rw [show Complex.exp (twoPiI * (z / 6)) = ModularUnlikelyIntersections.expTwoPiI (z / 6) from rfl]; ring)
 
-theorem norm_twistedBlock_sub_one_le (h0 : hJ8) {z : ℂ} (h : 12 ≤ z.im) : ‖twistedBlock z - 1‖ ≤ 1 / 100 := by
+theorem norm_twistedBlock_sub_one_le (h0 : ModularDifferentialIdentities) {z : ℂ} (h : 12 ≤ z.im) : ‖twistedBlock z - 1‖ ≤ 1 / 100 := by
   obtain ⟨-, a2, -, s1, -, hMulLeftLe⟩ := exists_scheme_bound_of_orthogonality h0 h
   have q := norm_q_sixth_pow_six_le h
   have t0 : ModularUnlikelyIntersections.expTwoPiI (z / 6) ≠ 0 := Complex.exp_ne_zero _
@@ -125,7 +125,7 @@ theorem norm_twistedBlock_sub_one_le (h0 : hJ8) {z : ℂ} (h : 12 ≤ z.im) : �
   rw [div_le_iff₀ (by linarith)]
   nlinarith
 
-theorem hasDerivAt_twistedBlock (h0 : hJ8) {z : ℂ} (hz : z ∈ ModularUnlikelyIntersections.upperHalf) :
+theorem hasDerivAt_twistedBlock (h0 : ModularDifferentialIdentities) {z : ℂ} (hz : z ∈ ModularUnlikelyIntersections.upperHalf) :
     HasDerivAt twistedBlock (twoPiI / 3 * ModularUnlikelyIntersections.expTwoPiI (z / 6) ^ 2 * (complex_rho_grade_two_blocks z - widthBound z * hComp10 z)) z := by
   obtain ⟨-, -, -, -, -, d2, -⟩ := h0.1 z hz
   have k := d2.mul ((ad_diagonal_mulVec_basis z).pow 2)
@@ -133,7 +133,7 @@ theorem hasDerivAt_twistedBlock (h0 : hJ8) {z : ℂ} (hz : z ∈ ModularUnlikely
   simp only [Nat.cast_ofNat, Pi.pow_apply]
   ring
 
-theorem norm_twistedBlock_deriv_le (h0 : hJ8) {z : ℂ} (h : 12 ≤ z.im) :
+theorem norm_twistedBlock_deriv_le (h0 : ModularDifferentialIdentities) {z : ℂ} (h : 12 ≤ z.im) :
     ‖twoPiI / 3 * ModularUnlikelyIntersections.expTwoPiI (z / 6) ^ 2 * (complex_rho_grade_two_blocks z - widthBound z * hComp10 z)‖ ≤ 1 / 10 ^ 20 := by
   obtain ⟨-, a2, a3, s1, -, hMulLeftLe⟩ := exists_scheme_bound_of_orthogonality h0 h
   have q := norm_q_sixth_pow_six_le h
@@ -157,7 +157,7 @@ theorem norm_twistedBlock_deriv_le (h0 : hJ8) {z : ℂ} (h : 12 ≤ z.im) :
   have := mul_le_mul t hExpansionError2 (norm_nonneg _) (by linarith [norm_nonneg twoPiI])
   nlinarith [norm_nonneg ((eisensteinFour z - 1) - (eisensteinSix z - 1))]
 
-end hJCube
+end CuspCharts
 
 end
 

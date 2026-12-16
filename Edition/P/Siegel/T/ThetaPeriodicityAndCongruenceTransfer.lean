@@ -12,7 +12,7 @@ open Matrix Complex MvPolynomial
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
-namespace hMulBound6
+namespace CongruenceAndGaloisLifting
 
 theorem eq_zero_of_infinitely_two_divisible {ι : Type} (P : (ι → ℤ) → Prop) (h : ∀ n, P n → ∃ m, P m ∧ ∀ i, n i = 2 * m i) (n : ι → ℤ)
     (hn : P n) (i : ι) : n i = 0 := by
@@ -253,5 +253,5 @@ theorem pre_finiteness_statement_holds (t0 : ThetaTranslationAndLevelMonotonicit
   · obtain ⟨f, hf, h⟩ := fwd g σ.symm u' M N hN d f' hf'
     exact ⟨f, hf, fun a b r => (h b a (((hu' N hN).2.2 a b).1 r)).symm⟩
 
-end hMulBound6
+end CongruenceAndGaloisLifting
 end Siegel2

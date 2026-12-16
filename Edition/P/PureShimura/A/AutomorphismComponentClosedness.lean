@@ -9,7 +9,7 @@ import P.PureShimura.E.ExponentialOrbitDescriptions
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.A
+namespace PureShimura2.SubdataAndModularForms.A
 open Matrix PureShimura2.L Filter Topology
 open NormedSpace (exp)
 open W (FrameworkConditions)
@@ -205,4 +205,4 @@ theorem fourPermutations : QuadraticFieldExtensionBound := fun _ => ⟨component
   fun _ hO => eventually_nhdsWithin_iff.2 (controlled_approx_of_same_point hO), fun _ hy => ⟨isCompact_bounded_orbit hy, diagonal_equalizer_stable hy,
     fun _ hx => (exists_nonzero_coeff hy hx).imp fun _ h => ⟨(mem_pp_iff_anti_fixed (mem_periods_of_mem_domain hy)).2 h.1, h.2⟩, fun _ i _ => conj_near_involution i.1 i.2.1⟩⟩
 
-end PureShimura2.hPowDiv2.A
+end PureShimura2.SubdataAndModularForms.A

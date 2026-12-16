@@ -8,7 +8,7 @@ import P.SpecialPoints.P.ProportionalityAndTransportedDerivatives
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.CoordPolynomial
+namespace PureShimuraBounds2.ThetaCoordinateBounds.CoordPolynomial
 open PureShimura2 PureShimura2.Datum2 PureShimura2.scaleFactor5 PureShimura2.scaleFactor5.ChartVectorFieldCalculus Matrix Complex Filter Topology
 open Siegel2 (NonzeroScalarProportional)
 open EntrywiseAnalyticAt (domainActionMatrix hasFamilySizeWithAdvice)
@@ -188,4 +188,4 @@ theorem all (hEmbedding6 : IsCompactFactorProjection D e) (hy : y ∈ D.X) (hx :
     exact exists_polyQbar_of_conjugate H B j l b c a (inv_mem m) e (by rwa [mulVec_mulVec, show domainActionMatrix D _ * domainActionMatrix D _ = 1 from (L.cast_integral_matrix_inv_products γ).2, one_mulVec])
 end
 
-end PureShimuraBounds2.hBetaLe5.CoordPolynomial
+end PureShimuraBounds2.ThetaCoordinateBounds.CoordPolynomial

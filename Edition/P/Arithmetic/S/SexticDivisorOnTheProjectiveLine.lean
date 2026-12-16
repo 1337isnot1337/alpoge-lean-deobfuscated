@@ -8,7 +8,7 @@ import P.Arithmetic.S.SexticParameterFiniteness
 
 noncomputable section
 
-open ArithmeticCore.V.SchemeSetting2 ArithmeticCore.hValuation16.SexticParameterModel
+open ArithmeticCore.V.SchemeSetting2 ArithmeticCore.DiagonalCubicParameters.SexticParameterModel
 
 namespace ArithmeticCore.PluriformRegularity.SexticExample
 

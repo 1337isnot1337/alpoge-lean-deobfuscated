@@ -12,10 +12,10 @@ import P.PureShimura.L.LatticeActionImages
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.hEAux7.Bounds22
+namespace PureShimura2.PadicLevelBounds.Bounds22
 open Matrix Finset
 open L (harm twistMatrix)
-open hPowDiv2 (hPolar)
+open SubdataAndModularForms (hPolar)
 open W (reindexRat realSquareMatrix)
 open scoped Matrix.Norms.Frobenius
 
@@ -130,4 +130,4 @@ theorem projection_bounds : ThetaAnalyticContinuation := by
   · rw [z, show matrixCentralizer (0 : Vec2 D.n ℤ) = 0 from funext fun _ => Int.cast_zero, L.ad_zero] at hAdEq
     have := f2 ((smul_eq_zero.1 hAdEq.symm).resolve_left fun z => L.killing_det_ne_zero (R := ℚ) D.mem ((Int.cast_det _).symm.trans z))
     exact Units.ext (by rw [e1, this, add_zero, Units.val_one])
-end PureShimura2.hEAux7.Bounds22
+end PureShimura2.PadicLevelBounds.Bounds22

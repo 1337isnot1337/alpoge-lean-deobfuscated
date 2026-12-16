@@ -10,7 +10,7 @@ import P.PureShimura.B.BoundedIndicatorVectorsForOpenSubgroups
 set_option autoImplicit false
 set_option pp.maxSteps 30
 noncomputable section
-namespace PureShimura2.MainAssembly2.hInitialBound3
+namespace PureShimura2.MainAssembly2.ValuedFieldModels
 open PureShimura2.uniformHeightOrSubspace.DiscriminantPrimeFactorBound Filter Topology
 section
 variable {C : Type} [NormedField C] [IsUltrametricDist C] (K : Subfield C) {p : ℕ} [hp : Fact p.Prime] [NormedAlgebra ℚ_[p] C]
@@ -87,4 +87,4 @@ theorem kerFixedField : boundedPrimitiveElementStatement := fun p _ u odd => by
       fun c c1 => (exists_open_fixing (C := BoundedEquationFamily u) c c1).imp fun N n => ⟨n.1, fun g hg => ⟨g.2.1, g.2.2, n.2 g hg⟩⟩⟩, a, b⟩
 theorem bounded_primitive_element : ImpliesBoundedPrimitiveElement := fun _ _ => kerFixedField
 
-end PureShimura2.MainAssembly2.hInitialBound3
+end PureShimura2.MainAssembly2.ValuedFieldModels

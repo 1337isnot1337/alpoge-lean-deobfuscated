@@ -50,7 +50,7 @@ theorem ArithmeticThetaSystem.VanishingOnFixedImpliesZero.torsion_encard_le2 (au
     convert point 0 zero using 1
     funext b
     rw [theta_const_eq_translate X.siegelProof, show withTensor (0 : RatCharSpace (Fin g)) = 0 by ext <;> simp [withTensor]]
-    simp [translateWitt, thetaNullValue, sym, hBetaLe5.ex_zero]
+    simp [translateWitt, thetaNullValue, sym, PiIExponential.ex_zero]
   choose J hIndexJ using ne 0 zero
   have hE := D.conjugate_prod_is_lattice_section 1 J
   simp only [one_mul] at hE
@@ -70,7 +70,7 @@ theorem ArithmeticThetaSystem.VanishingOnFixedImpliesZero.torsion_encard_le2 (au
     have h₂ := logHeight_le_thetaNull_add X.siegelProof N₀ hN (by
       obtain ⟨m, m₀, hm⟩ := RationalLattice.exists_int_matrix_multiple b
       obtain ⟨l, hl⟩ := RationalLattice.mem_lattice_iff_eq_shift_point.1 hm
-      exact_mod_cast hBetaLe5.isRat_zsmul (a := withTensor b) ⟨m, l, m₀, .trans (by ext <;> simp [withTensor]) hl⟩ N) (point b hb) hy
+      exact_mod_cast PiIExponential.isRat_zsmul (a := withTensor b) ⟨m, l, m₀, .trans (by ext <;> simp [withTensor]) hl⟩ N) (point b hb) hy
     have h₃ : logHeight (p 0 zero) ≤ d * h := by
       rw [← div_mul_cancel₀ (logHeight (p 0 zero)) (Nat.cast_ne_zero.2 d₀.ne'), mul_comm]
       gcongr

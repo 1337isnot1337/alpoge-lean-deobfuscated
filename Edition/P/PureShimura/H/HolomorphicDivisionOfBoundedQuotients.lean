@@ -9,7 +9,7 @@ import P.PureShimura.M.ModularFunctionBoundStatements
 
 set_option autoImplicit false
 
-namespace PureShimura2.hDivMulLe
+namespace PureShimura2.ModularFunctionBounds
 
 open Complex Metric Filter Topology Set
 
@@ -362,4 +362,4 @@ end IsolatedZeros
 
 theorem entireDivision_holds : HolomorphicDivision2 := entire_division_of_bounded_quotient
 
-end PureShimura2.hDivMulLe
+end PureShimura2.ModularFunctionBounds

@@ -12,7 +12,7 @@ import P.PureShimura.A.ArithmeticAutomorphismsOfDomain
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.firstRadius
+namespace PureShimura2.ModelValuationsAndHeights.firstRadius
 open Matrix PureShimura2.L PureShimura2.LinearGroup
 open W (reindexRat)
 variable {D D' : Datum2} {l m n : ℕ}
@@ -140,4 +140,4 @@ theorem move (fn : GaloisTransportOfHomomorphisms) (b : RationalIsomorphismData 
     rw [hScaledEq, ← reindex_mul, Matrix.mul_assoc, b.inv.2, Matrix.mul_one]; rfl)).symm⟩
   exact ⟨h0, h1, s'⁻¹ * s, mul_ne_zero (inv_ne_zero s1) s0, by rw [mul_smul]; exact (eq_inv_smul_iff₀ s1).2 (hs'.symm.trans hs)⟩
 
-end PureShimura2.hLtMulDivSucc.firstRadius
+end PureShimura2.ModelValuationsAndHeights.firstRadius

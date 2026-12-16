@@ -11,9 +11,9 @@ import P.SpecialPoints.D.DoubleAckermannScaleAndPolynomialBounds
 set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
-namespace PureShimuraBounds2.hBetaLe5.Morphism3
+namespace PureShimuraBounds2.ThetaCoordinateBounds.Morphism3
 open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial
-open hPowDiv2.J (mem_coeff_space_inf_level grading_rep)
+open SubdataAndModularForms.J (mem_coeff_space_inf_level grading_rep)
 variable {D : Datum2} {κ : Type} [Fintype κ] {F : ℕ → ℕ} {M w r j k R B Z : ℕ} (lv : PureShimura2.F.CanonicalHeights2) (hDistLe6 : ThetaBaseExistence) (it : HasLocalProductExpansion.AlgebraicRelationProperty) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms)
 
 theorem FirstAuxIndex (g : MonotoneWithAckermannLowerBound F) (h : k ≤ A 1 B) : k ≤ F B := h.trans ((ack_iterate_mono_index2 (by omega) B).trans (g.le B))
@@ -83,4 +83,4 @@ theorem kernel_test_holds (g : MonotoneWithAckermannLowerBound F) : FiniteFamily
     fun y c => ⟨c.1.1, v _ a y c, v' _ a y c⟩).mono fun _ h =>
       weight_mono4 h (((ack_iterate_mono_index2 (by omega) _).trans (g.le _)).trans (ground_iterate_mono_index g (j := 4) (k := 9) (by omega) B))
 
-end PureShimuraBounds2.hBetaLe5.Morphism3
+end PureShimuraBounds2.ThetaCoordinateBounds.Morphism3

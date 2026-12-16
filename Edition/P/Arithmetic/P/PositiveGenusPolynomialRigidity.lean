@@ -39,8 +39,8 @@ theorem transcendental_X2 : Transcendental ℚ (RatFunc.X : RatFunc ℚ) := by
 theorem exists_rat_func_derivation_apply_x_eq_one : ∃ δ : Derivation ℚ (RatFunc ℚ) (RatFunc ℚ), δ RatFunc.X = 1 := by
   have : FiniteDimensional ℚ⟮(RatFunc.X : RatFunc ℚ)⟯ (RatFunc ℚ) :=
     Module.finite_of_finrank_eq_succ (finrank_eq_one_iff_eq_top.mpr adjoin_X_eq_top2)
-  have hAlg21 := hData34.CurveFieldIsOneVar.trdeg_eq_one_of_finite (F := ℚ) RatFunc.X transcendental_X2
-  obtain ⟨b, hb⟩ := hData34.DifferentialsRankOne.exists_pair_det_eq_vanishingProduct hAlg21 RatFunc.X transcendental_X2
+  have hAlg21 := HankelDeterminantsAndCurves.CurveFieldIsOneVar.trdeg_eq_one_of_finite (F := ℚ) RatFunc.X transcendental_X2
+  obtain ⟨b, hb⟩ := HankelDeterminantsAndCurves.DifferentialsRankOne.exists_pair_det_eq_vanishingProduct hAlg21 RatFunc.X transcendental_X2
   refine ⟨(b.coord ()).compDer (KaehlerDifferential.D ℚ (RatFunc ℚ)), ?_⟩
   simp [← hb]
 
@@ -157,8 +157,8 @@ theorem valuation_deriv_lt_one (hδ : δ RatFunc.X = 1) {f : RatFunc ℚ} (hf : 
       field_simp
     rw [hsplit, heq]
     exact inftyValuationSubring.toSubring.sub_mem
-      (hData34.LogDerivativeIntegrality2.log_derivative_mem_at_pole inftyValuationSubring hc δ hδ one_lt_valuation_X hnum)
-      (hData34.LogDerivativeIntegrality2.log_derivative_mem_at_pole inftyValuationSubring hc δ hδ one_lt_valuation_X f.denom_ne_zero)
+      (HankelDeterminantsAndCurves.LogDerivativeIntegrality2.log_derivative_mem_at_pole inftyValuationSubring hc δ hδ one_lt_valuation_X hnum)
+      (HankelDeterminantsAndCurves.LogDerivativeIntegrality2.log_derivative_mem_at_pole inftyValuationSubring hc δ hδ one_lt_valuation_X f.denom_ne_zero)
   have hXNeZero : (RatFunc.X : RatFunc ℚ) ≠ 0 := RatFunc.X_ne_zero
   have heq : δ f = (RatFunc.X * δ f / f) * f * RatFunc.X⁻¹ := by field_simp
   have hXInvValLt : inftyValuationSubring.valuation (RatFunc.X : RatFunc ℚ)⁻¹ < 1 :=
@@ -334,8 +334,8 @@ theorem genus_eq_zero_of_polynomial_embedding (hK : ArithmeticResults.Curves2.Is
     ArithmeticResults.Curves2.genus2 ℚ K = 0 := by
   obtain ⟨δ, hδ⟩ := exists_rat_func_derivation_apply_x_eq_one
   obtain ⟨⟨t', ht', hfin⟩, -⟩ := hK
-  have hAlg21 := hData34.CurveFieldIsOneVar.trdeg_eq_one_of_finite t' ht'
-  obtain ⟨b, hb⟩ := hData34.DifferentialsRankOne.exists_pair_det_eq_vanishingProduct hAlg21 t ht
+  have hAlg21 := HankelDeterminantsAndCurves.CurveFieldIsOneVar.trdeg_eq_one_of_finite t' ht'
+  obtain ⟨b, hb⟩ := HankelDeterminantsAndCurves.DifferentialsRankOne.exists_pair_det_eq_vanishingProduct hAlg21 t ht
   unfold ArithmeticResults.Curves2.genus2
   by_contra hNonzero
   have hbot : ArithmeticResults.Curves2.regularDifferentials ℚ K ≠ ⊥ := by

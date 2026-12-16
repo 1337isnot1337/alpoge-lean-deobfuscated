@@ -11,7 +11,7 @@ public import P.Arithmetic.R.RationalPlaceCountReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open NumberField Module Polynomial ArithmeticResults.Curves2
 
 def PlaneModelExists : Prop := ∀ g : ℕ, 2 ≤ g → ∃ n : ℕ, ∀ (F : Type) [Field F] [CharZero F] (K : Type) [Field K]
@@ -51,4 +51,4 @@ def FinalAssembly3 : Prop := PlaneModelExists → FibrePlaceCountBound → North
 
 def SmallHeightModelReduction : Prop := PlaneModelExists → UnapproximatedPointsBound Set.univ → HeightReductionFromManyPoints Set.univ → SmallHeightModelExists
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

@@ -10,7 +10,7 @@ import P.SpecialPoints.S.ScaleBoundsForLieDomainOperations
 set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
-namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
+namespace PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds
 open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial
 variable {σ κ ι β : Type} [Fintype σ] [Fintype κ] {Z j n w : ℕ} (z : ScaleAtLeast65536 Z) {P : MvPolynomial σ ℂ}
 include z
@@ -45,4 +45,4 @@ theorem pow_coords_bound (l : w ≤ Z) {x : κ → ℂ} (h : HasBoundedProjectiv
   ⟨fun e => h.1 (funext fun i => eq_zero_of_pow_eq_zero (congrFun e i)), s ^ w, pow_ne_zero _ a, fun i => by
     have := bounded_det_pow z (n := 1) (le_trans (by decide) z) l (a := of fun _ _ => s * x i) fun _ _ => b i
     rwa [det_fin_one, of_apply, mul_pow] at this⟩
-end PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds

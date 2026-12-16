@@ -138,8 +138,8 @@ theorem noBigForms_iff_noIndependentPowers (L K : Type) [Field L] [CharZero L] [
     NoBigFormSubfields L K ↔ ImportedLogarithmicSpecialAck.NoIndependentRegularPowers L K := (bounded_form_criterion L K h).1
 
 theorem universal_solution_gives_big_forms (L K : Type) [Field L] [CharZero L] [Field K] [Algebra L K] (t u x y : K)
-    (h : hValuation16.UniversalSolution L t u x y) : HasBigBoundedForms (IntermediateField.adjoin L {t}) := by
-  refine sextic_transcendental_criterion L K t (h.2.1.transcendental 0) fun O hO => hValuation16.solution_valuation_square_bound K O t u 1 x y 1 ?_
+    (h : DiagonalCubicParameters.UniversalSolution L t u x y) : HasBigBoundedForms (IntermediateField.adjoin L {t}) := by
+  refine sextic_transcendental_criterion L K t (h.2.1.transcendental 0) fun O hO => DiagonalCubicParameters.solution_valuation_square_bound K O t u 1 x y 1 ?_
     (Or.inr one_ne_zero) (Or.inr (Or.inr one_ne_zero)) h.2.2
   have h₁ := (O.valuation_le_one_iff _).2 (hO 6)
   have h₂ := (O.valuation_le_one_iff _).2 (hO 6⁻¹)

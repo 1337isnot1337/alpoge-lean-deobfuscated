@@ -13,9 +13,9 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.WeightProof
+namespace PureShimura2.ModularFunctionBounds.WeightProof
 open Matrix Siegel2
-open hPowDiv2 (symplecticTrace Db AuxiliaryPolynomialExistence4 boundedSymplecticBasisChange)
+open SubdataAndModularForms (symplecticTrace Db AuxiliaryPolynomialExistence4 boundedSymplecticBasisChange)
 variable {κ ι ν μ R R' : Type} [Fintype κ] [DecidableEq κ] [Fintype ι] [CommRing R] [CommRing R'] {g g' m N N' : ℕ}
 section
 variable {Ψ M M' A A' E E' : Matrix κ κ R} {S T : Matrix (SymplecticIndex g) κ R} {S' T' : Matrix κ (SymplecticIndex g) R} {φ φ' : MatrixFamily g R}
@@ -52,4 +52,4 @@ theorem symplectic_splitting_height_bound (h : boundedSymplecticBasisChange) (m 
     exact congrArg (submatrix · P id) l1
   · rw [hJBlockDecomp, transpose_submatrix, submatrix_mul_equiv]
     exact congrArg (submatrix · id P) hBlockTransposeMulJ
-end PureShimura2.hDivMulLe.WeightProof
+end PureShimura2.ModularFunctionBounds.WeightProof

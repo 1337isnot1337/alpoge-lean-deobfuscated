@@ -44,7 +44,7 @@ theorem matches_class_value_add_period {r : ℕ} {ι L : Type} [Field L] {G : ι
   obtain ⟨l, hl, rfl⟩ := ArithmeticThetaSystem.mem_periodLattice_iff5.1 hp
   obtain ⟨κ, hKappaNe6, e⟩ := h
   obtain ⟨c, c₀, hc⟩ : ∃ c : ℂ, c ≠ 0 ∧ ∀ m, G m x = c * G m (x + withTensor l) := by
-    refine ⟨ex (((r ^ 2 : ℕ) : ℝ) * sym (withTensor l) x), hBetaLe5.ex_ne_zero _, fun m => ?_⟩
+    refine ⟨ex (((r ^ 2 : ℕ) : ℝ) * sym (withTensor l) x), PiIExponential.ex_ne_zero _, fun m => ?_⟩
     have t := congrFun ((hG m).2 l hl) x
     rw [translateWitt] at t
     exact t.symm

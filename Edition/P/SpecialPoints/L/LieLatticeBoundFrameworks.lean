@@ -9,7 +9,7 @@ import P.SpecialPoints.L.LocalizedEtaleLiftConditions
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hTLarge2
+namespace PureShimuraBounds2.LocalizedEtaleBounds
 open PureShimura2 PureShimura2.BinaryPolynomial2
 
 def UniformBoundedLatticeStatement (P : ∀ {n : ℕ} (_ : LieLattice2 n) (ι : Type) [Fintype ι] [DecidableEq ι], ℕ → ℕ → Prop) : Prop :=
@@ -19,4 +19,4 @@ def BoundedValuationDuality (F : ℕ → ℕ) : Prop := UniformBoundedLatticeSta
   ∀ (O : ValuationSubring ℂ) β U (d : Loc L ι c₀ O β U), d.SpannedByBounded → DualityCondition L O ((c.factorial * β) ^ c) U
 def BoundedGenericLift2 (F : ℕ → ℕ) : Prop := UniformBoundedLatticeStatement fun L ι _ _ c₀ R => valuedInvariant (F R) (HasLocalRepresentationWitness c₀ L ι)
 
-end PureShimuraBounds2.hTLarge2
+end PureShimuraBounds2.LocalizedEtaleBounds

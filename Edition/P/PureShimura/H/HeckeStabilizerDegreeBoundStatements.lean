@@ -14,7 +14,7 @@ namespace PureShimura2.GeometricPointStabilizers
 open Matrix Complex MvPolynomial
 open Transfer4 (queryKey Lower2 Eqv)
 open W (reindexRat AdmissibleExtension isIrreducibleDatum CoordinateRankEmbedding IsBoundedAlgebraic HasBoundedRepresentative)
-open hPowDiv2 (hasBoundedRepresentationData hMem8)
+open SubdataAndModularForms (hasBoundedRepresentationData hMem8)
 open E (ComplexSubfield IsConjugateAtLevel RationalSlTwoFrame ColumnTransferFromRankEmbeddings)
 open LinearGroup (SpannedByBounded)
 variable (S : Scheme2)
@@ -91,9 +91,9 @@ def schemeStabilizerBound : Prop := ∀ D : Datum2, ∃ c : ℕ, ∀ y k U t x (
   RationalSlTwoFrame D (D.lieCenter U) t x → |t ⬝ᵥ killingMatrix2 D.L ℤ *ᵥ t| ≤ B → ∃ k', k ≤ k' ∧ Module.finrank ℚ k' ≤ (Module.finrank ℚ k + B + 2) ^ c ∧
     (S.C D).Support2 k' x ∧ ∀ σ u u', (∀ a ∈ k', σ a = a) → (S.C D).GaloisCompatibleData σ y y u → (S.C D).GaloisCompatibleData σ x x u' →
       ∀ N : ℕ, 0 < N → ∀ a, matrixCentralizer a ∈ U → ∀ i, (N : ℤ) ∣ ((u N - u' N) *ᵥ a) i
-def CoordinateStabilizerFromInputs : Prop := hPowDiv2.ModelProjectiveEmbeddingBounds S → reductionStabilizerBound → uniformPointStabilizerBound → FixedPointDegreeSumBound → frameTransportUnderBasisChange → coordinateStabilizerBound
-def RestrictedStabilizerFromInputs : Prop := hPowDiv2.ModelProjectiveEmbeddingBounds S → hPowDiv2.embeddingFactorizationBound → ColumnTransferFromRankEmbeddings → reductionStabilizerBound → ModularFormSpaceAxioms → FiniteDegreeClosureCardBound → uniformRestrictedStabilizerBound
-def ThetaHeightFromAdicLift : Prop := hPowDiv2.ModelProjectiveEmbeddingBounds S → hPowDiv2.boundedIntegralityClosure → ThetaHeightUnderHeckeBound S
+def CoordinateStabilizerFromInputs : Prop := SubdataAndModularForms.ModelProjectiveEmbeddingBounds S → reductionStabilizerBound → uniformPointStabilizerBound → FixedPointDegreeSumBound → frameTransportUnderBasisChange → coordinateStabilizerBound
+def RestrictedStabilizerFromInputs : Prop := SubdataAndModularForms.ModelProjectiveEmbeddingBounds S → SubdataAndModularForms.embeddingFactorizationBound → ColumnTransferFromRankEmbeddings → reductionStabilizerBound → ModularFormSpaceAxioms → FiniteDegreeClosureCardBound → uniformRestrictedStabilizerBound
+def ThetaHeightFromAdicLift : Prop := SubdataAndModularForms.ModelProjectiveEmbeddingBounds S → SubdataAndModularForms.boundedIntegralityClosure → ThetaHeightUnderHeckeBound S
 def AnnihilatingPolyAssembly : Prop := SeparatingFormsExist2 S → HomogeneousEliminationBound → ThetaHeightUnderHeckeBound S → W.siegelKernelSpanBound → ModularFormSpaceAxioms → DoubleCoverWithSmallBoundary S
 def CombinedStabilizerFromInputs : Prop := coordinateStabilizerBound → uniformPointStabilizerBound → DoubleCoverWithSmallBoundary S → LevelSubgroupEtaleReduction → DuplicationModelHeightLowerBound → DenominatorHeightBound → schemeStabilizerBound S → combinedStabilizerBound S
 end PureShimura2.GeometricPointStabilizers

@@ -52,7 +52,7 @@ theorem mem_search_list {g k m n : ℕ} {K : ComplexSubfield} {c : ThetaCertific
   have b {i : Fin 8} : 2 * k * i < 16 * k := by nlinarith [i.2, Nat.pos_of_ne_zero v.ne_zero]
   obtain ⟨W, w₁, w₂⟩ := exists_list_realizing (torsionIndexEquiv _ _) [] fun l => r (torsionIndexEquiv _ _) fun b => h _ (.inl ⟨l, b, rfl⟩)
   obtain ⟨ν, n₁, n₂⟩ := r (torsionIndexEquiv g 8) fun a => h _ (.inl ⟨_, _, z₂ a (fun i => ⟨_, b (i := a.1 i)⟩,
-    fun i => ⟨_, b (i := a.2 i)⟩) (by simp [hBetaLe5.up, funext_iff])⟩)
+    fun i => ⟨_, b (i := a.2 i)⟩) (by simp [PiIExponential.up, funext_iff])⟩)
   obtain ⟨V, v₁, v₂⟩ := exists_list_realizing (.refl _) [] fun i => r (torsionIndexEquiv _ _) fun l => h _ (.inr (.inl ⟨i, l, rfl⟩))
   obtain ⟨O, o₁, o₂⟩ := r (.refl _) fun i => h _ (.inr (.inl ⟨i, _, z₁ i⟩))
   choose! f f₁ f₂ using fun Q (o : Q ∈ c.equations3) => r finFunctionFinEquiv fun μ => h _ (.inr (.inr ⟨Q, o, μ, rfl⟩))

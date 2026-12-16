@@ -8,7 +8,7 @@ import P.PureShimura.R.RationalToRealMatrixEmbedding
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SubmoduleModel
+namespace PureShimura2.ModularFunctionBounds.SubmoduleModel
 open Matrix Finset Pointwise
 variable {m a b : ℕ} {T : ℝ} {x y : M m ℝ}
 def Control (T : ℝ) (k : ℕ) (x : M m ℝ) : Prop := ∀ i j, |x i j| ≤ T ^ k
@@ -215,4 +215,4 @@ theorem mem_span_words {α P P' G G' : M m ℝ} {Λ : Submodule ℤ (M m ℝ)} {
   rwa [mul_assoc, Units.inv_mul_cancel_left, mul_assoc, ← mul_assoc G, j, one_mul, hCastOuter, mul_vecMulVec, trace_vecMulVec,
     dotProduct_comm, zsmul_eq_mul, ← mul_zero (Δ : ℝ)] at this
 
-end PureShimura2.hDivMulLe.SubmoduleModel
+end PureShimura2.ModularFunctionBounds.SubmoduleModel

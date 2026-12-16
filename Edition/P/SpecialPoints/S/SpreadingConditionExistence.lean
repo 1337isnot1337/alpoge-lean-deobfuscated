@@ -11,7 +11,7 @@ import P.SpecialPoints.C.CoreQuantitativeTheoremAssembly
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.TorusRealizesGoodSet.Approx4
-open Matrix Filter Topology Metric PureShimura2 PureShimura2.hPowDiv2 PureShimuraBounds2.K
+open Matrix Filter Topology Metric PureShimura2 PureShimura2.SubdataAndModularForms PureShimuraBounds2.K
 theorem hCompact2 {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V] {q : V → ℝ} (qc : Continuous q)
     (qs : ∀ (c : ℝ) u, q (c • u) = c ^ 2 * q u) (qp : ∀ u ≠ 0, 0 < q u) {C S : Set V} (hC : IsClosed C) (hS : ∀ (c : ℝ), ∀ v ∈ S, c • v ∈ S)
     {a : V → V →ₗ[ℝ] V} (ha : ∀ (c : ℝ) v x, a (c • v) x = c • a v x)

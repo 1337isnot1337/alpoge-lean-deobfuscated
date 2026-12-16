@@ -13,7 +13,7 @@ import P.PureShimura.A.ArithmeticAutomorphismsOfDomain
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.GeometricPointStabilizers.hFamilyBound2
+namespace PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers
 open Matrix Filter Topology Metric Asymptotics PureShimura2.L
 open NormedSpace (exp)
 open PureShimura2.EntrywiseAnalyticAt (ProjectiveThetaImageInvariance hasFamilySizeWithAdvice)
@@ -206,4 +206,4 @@ theorem defectIdeal (cn : ProjectiveThetaImageInvariance) (hInvClosed2 : FiniteG
   rw [mul_one, u] at this
   exact this.congr fun j => by rw [hConjPow, ← mul_assoc, ← mul_assoc, u, one_mul, mul_assoc, u, mul_one]
 
-end PureShimura2.GeometricPointStabilizers.hFamilyBound2
+end PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers

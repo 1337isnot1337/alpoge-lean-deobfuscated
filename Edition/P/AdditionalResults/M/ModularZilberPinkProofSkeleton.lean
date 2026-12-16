@@ -33,8 +33,8 @@ structure Base : Prop where
   horizontalPoints : DerivationTrDegBound
   p1 : hMulBound6
   p2 : BinaryPolynomial2
-  hStep16 : hErrorNonneg2
-  transpose_mul_killingForm_comm : hProductNonneg2
+  hStep16 : MovingInertiaPrimeIdealLogBound
+  transpose_mul_killingForm_comm : MovingInertiaRationalPrimeLogBound
   hBaseInput13 : hKRate
   hRespectsZero : TorusUnlikelyIntersections.eisensteinAnalyticity
   hAdjoint : TorusUnlikelyIntersections.ramanujanIdentities

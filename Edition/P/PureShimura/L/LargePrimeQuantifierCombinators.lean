@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
 open Lie (isAutomorphismMatrix)
 open Transfer4 (WeightedLieData)
@@ -47,4 +47,4 @@ variable {n l m m' : ℕ} {H : WeightedLieData n l} {μ : Fin l → ℤ} {R R' A
 end
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} [Fact p.Prime] {e : Environment D 𝒞 p} {α β : SquareMatrix D.n ℚ} {d L L' N : ℕ} {A B : Type} [CommRing A] [CommRing B]
   {a a' : LevelStructure2 e L} {b : LevelStructure2 e L'} {κ : SquareMatrix D.n (HasBoundedProjectiveCoords p)} {y : Vec2 D.n ℝ}
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

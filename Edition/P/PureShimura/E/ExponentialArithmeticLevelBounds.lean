@@ -8,7 +8,7 @@ import P.PureShimura.R.RationalSubspaceRealSpans
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.LevelBoundAlgebraic
+namespace PureShimura2.PadicLevelBounds.LevelBoundAlgebraic
 open Matrix NumberField Finset
 open W (reindexRat AdmissibleExtension)
 open GeometricPointStabilizers (absoluteConstsBounded)
@@ -161,4 +161,4 @@ theorem levelBound_holds2 : levelBoundFromInputs := by
   · obtain ⟨G₁, a, b, d⟩ := g2 G ρ hRhoSpec fun l m ϱ li => idempotent_bound_holds _ q s τ l m G ρ ρ' ϱ ⟨hRhoSpec, h⟩ li
     exact ⟨G₁, a, b.trans (up ((Nat.mul_le_mul_right _ (by omega)).trans u1) (by omega)), d⟩
 
-end PureShimura2.hEAux7.LevelBoundAlgebraic
+end PureShimura2.PadicLevelBounds.LevelBoundAlgebraic

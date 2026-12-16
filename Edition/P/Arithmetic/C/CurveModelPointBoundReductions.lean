@@ -9,7 +9,7 @@ public import P.Arithmetic.D.DifferentialModelHeightReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34.PlaneModels
+namespace ArithmeticCore.HankelDeterminantsAndCurves.PlaneModels
 open NumberField Module Polynomial StatementData ArithmeticResults.Curves2
 
 def UniformPlaneModelPointBound : Prop := ∀ n, ∃ c : ℕ, ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K]
@@ -28,4 +28,4 @@ def CurveFixedDegreePointReduction : Prop := UniformPlaneModelPointBound → Num
 
 def CurvePlaneCorollaryReduction : Prop := UniformPlaneModelPointBound → DegreeUniformPlaceBound → PlaneModelZeroCountBound
 
-end ArithmeticCore.hData34.PlaneModels
+end ArithmeticCore.HankelDeterminantsAndCurves.PlaneModels

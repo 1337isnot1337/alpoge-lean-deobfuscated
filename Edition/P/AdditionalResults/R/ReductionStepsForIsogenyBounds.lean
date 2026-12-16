@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace TorsionPoints2
 open NumberFieldHeights4 CategoryTheory AlgebraicGeometry MonObj Module Matrix
-open Siegel2.hErrorNonneg2 (ComplexSubfield)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield)
 
 def IsCyclotomicCharacter3 {K : Ground2} (χ : absoluteGaloisGroup K → ProfiniteIntegers) : Prop :=
   ∀ s (N : ℕ+) (ζ : Algebraic2), ζ ^ (N : ℕ) = 1 → s ζ = ζ ^ ((χ s).1 N).val

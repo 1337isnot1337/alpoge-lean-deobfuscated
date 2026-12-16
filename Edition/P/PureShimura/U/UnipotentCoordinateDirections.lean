@@ -12,7 +12,7 @@ import P.PureShimura.W.WeightedUnitProjectionSums
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+namespace PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity
 open Matrix Complex Filter Topology Metric PureShimura2.L PureShimura2.EntrywiseAnalyticAt.Y PureShimura2.Z.Lattice5
 open PureShimura2.N (isAutomorphismMatrix movesTo)
 open PureShimura2.N.ComplexStructureProjections (BoundedEntries HasPolynomialCoordinates analyticAtSubalgebra mul_mem12 isAutomorphismMatrix_inv vector_mem_analyticAt_iff)
@@ -170,4 +170,4 @@ theorem exists_uniform_bound8 (s : isIrreducibleDatum D) (b : HasNonscalarAdjoin
   exact this.trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left hTauSpec C1))
     ((norm_nonneg _).trans (hS x hx 0 (zero_mem _)).2))
 
-end PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+end PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity

@@ -8,7 +8,7 @@ import P.PureShimura.T.TotallyRealDescentReduction
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.CellAssignment
+namespace PureShimura2.PadicLevelBounds.CellAssignment
 open Matrix Polynomial
 
 theorem finrank_adjoin_le_pow {d : ℕ} (S : Finset ℂ) (h : ∀ z ∈ S, IsIntegral ℚ z ∧ (minpoly ℚ z).natDegree ≤ d) :
@@ -171,4 +171,4 @@ theorem exists_central_idempotent_for_root {J : Vec2 n ℝ} (hIndexJ : J ∈ per
   rw [ad_mulVec_center_eq_mul (z t)]
   exact matrix_eq_of_agree_torus_roots R (fun y p => by rw [← mulVec_mulVec, (R.norm_charpoly_root_le s m).1 y p, mulVec_zero, zero_mulVec]) fun j => by
     rw [← mulVec_mulVec, ((R.norm_charpoly_root_le s m).2 j).1, mulVec_smul, k, smul_zero, zero_mulVec]
-end PureShimura2.hEAux7.CellAssignment
+end PureShimura2.PadicLevelBounds.CellAssignment

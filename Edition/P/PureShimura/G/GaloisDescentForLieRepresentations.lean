@@ -15,7 +15,7 @@ namespace PureShimura2.LT.A
 open Matrix PureShimura2.L PureShimura2.Lie Complex
 open PureShimura2.LieFrameReduction (IsRootOfBoundedPoly weights5 IsIntegralMatrix2 degree4 blockProjectionMatrix totalVariationDistance HasLocalProductExpansion fiberTranslationCentralizer Condition IntegralPreimagesAndRealScalarGenerators)
 open PureShimura2.W (reindexRat realSquareMatrix boundedIntegralGeneratorData)
-open PureShimura2.hPowDiv2 (hMem8)
+open PureShimura2.SubdataAndModularForms (hMem8)
 variable {D : Datum2} {J : Vec2 D.n ℝ} {E : IntermediateField ℚ ℂ} {ι : Type} [Fintype ι] [DecidableEq ι] {h : ι → ℂ} {ν : IsIntegralAutomorph → ι → ℤ}
   {𝔪 : Submodule ℂ (weights5 ι)} {ρ : Vec2 D.n ℂ →ₗ[ℂ] weights5 ι} {σ τ : IsIntegralAutomorph} {x y : Vec2 D.n ℂ} {X Y : weights5 ι}
 

@@ -12,7 +12,7 @@ elements exactly to the power series. It need not preserve the chosen parameter 
 import Mathlib
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.ramanujanIdentities
+namespace PureShimura2.FrobeniusChartsAndTransfer.ramanujanIdentities
 open PowerSeries
 open Ideal (span)
 
@@ -127,4 +127,4 @@ theorem separable_ext_laurentSeries_equiv (K : Type) [Field K] [Algebra (Laurent
     exact h ▸ (E f).2
   · exact ⟨E.symm ⟨u, h⟩, by rw [RingEquiv.eq_symm_apply, t, E.apply_symm_apply]; rfl⟩
 
-end PureShimura2.hCoordBounds.ramanujanIdentities
+end PureShimura2.FrobeniusChartsAndTransfer.ramanujanIdentities

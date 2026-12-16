@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 open MvPolynomial
 
-namespace ProjectiveVarieties2.D.hMulLe17
+namespace ProjectiveVarieties2.D.HomogeneousIdealCharts
 
 variable {N n : ℕ} {A : Type} [CommRing A] {J : Ideal (Poly2 N A)}
 
@@ -95,4 +95,4 @@ theorem exists_integral_nonzero_jacobian2 (D : Fin n → Derivation k R R) (h : 
       rfl
   rw [← Matrix.det_one (n := Fin n), q, Matrix.det_mul_row, e, mul_zero]
 
-end ProjectiveVarieties2.D.hMulLe17
+end ProjectiveVarieties2.D.HomogeneousIdealCharts

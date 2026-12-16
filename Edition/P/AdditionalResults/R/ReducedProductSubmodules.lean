@@ -15,7 +15,7 @@ open Submodule Set Filter
 open DerivationHeights.Frame2 (Frame2 IsCartierOperator2 primesAtTop upperThreshold residueImage2 Corresponds residueImageSpan CompatibleReduction exists_cartier_operator)
 open DerivationHeights.ModPReduction (boundedStrip ValuationFamily IntegralChangeOfBasis reductionAxioms_holds residue_degree_trace_compat)
 open DerivationHeights.ModPReduction.Preliminaries12 (mem_reduceSpan_iff reduce_prod2)
-open DerivationHeights.ModPReduction.hPos13 (algebraMap_reduce reduce_surjective2 eventually_reduceSpan_prod eventually_prime2 fg_finset_prod reduce_one3)
+open DerivationHeights.ModPReduction.GradedModuleValuations (algebraMap_reduce reduce_surjective2 eventually_reduceSpan_prod eventually_prime2 fg_finset_prod reduce_one3)
 open Coordinates4 (Qbar)
 theorem hFlatRep {K : Type} [Field K] [Algebra Qbar K] (h : FinitelyGeneratedExtension Qbar K) : boundedStrip Qbar K :=
   { charZero_of_algebra Qbar K with

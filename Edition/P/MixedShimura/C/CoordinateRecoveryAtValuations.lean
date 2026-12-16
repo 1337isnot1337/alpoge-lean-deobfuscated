@@ -7,7 +7,7 @@ exponents at suitable primes.
 import P.MixedShimura.H.HeightWeightsAndSpecialTranslates
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura2.Special2.hTwoLeShift
+namespace MixedShimura2.Special2.OrbitCountingAndSpecialization
 open Matrix Complex Siegel2 Filter Topology Metric
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
@@ -259,4 +259,4 @@ theorem refinement_statement_of_inputs (hBase49 : GeometricAndArithmeticHypothes
     have : ht y / (2 * a : ℕ) ≤ ht y / A / 2 := by
       rw [div_div]; exact div_le_div_of_nonneg_left hYSpec (by positivity) (by push_cast; linarith)
     linarith
-end MixedShimura2.Special2.hTwoLeShift
+end MixedShimura2.Special2.OrbitCountingAndSpecialization

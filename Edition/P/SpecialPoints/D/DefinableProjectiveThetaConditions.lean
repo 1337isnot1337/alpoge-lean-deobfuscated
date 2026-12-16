@@ -13,10 +13,10 @@ import P.PureShimura.C.CongruenceIndexAndProjectiveAssembly
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.ThetaPairInvariance
+namespace PureShimuraBounds2.ThetaCoordinateBounds.ThetaPairInvariance
 open PureShimura2 Matrix MvPolynomial PureShimuraBounds2.K
 open Siegel2 (NonzeroScalarProportional)
-open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2 grading_rep)
+open ModularFunctionBounds.GradedRelations (mem_coefficientSpace_iff2 grading_rep)
 attribute [local irreducible] A
 variable {F : ℕ → ℕ} {R a j : ℕ} {σ τ : Type}
 
@@ -107,7 +107,7 @@ theorem theta_pair_invariance_reduction (lv : PureShimura2.F.CanonicalHeights2) 
   have hRLeIter : R ≤ F^[9] R := ground_iterate_mono_index g (j := 0) (by decide) R
   have B : ScaleAtLeast65536 (F R) := le_trans sd.1 hRLeF
   have hLeA : ∀ {a j}, a ≤ F R → a ≤ A j (F R) := Setup6.standardProductBasis
-  have L : hPowDiv2.GradingRep D (Γ ⊓ D.level2 M) (F (F R)) := ⟨inf_le_left.trans hGammaSpec.1, Nat.pos_of_ne_zero (Subgroup.relIndex_inf_ne_zero hGammaSpec.2.1.ne' hGrading.2.1.ne'),
+  have L : SubdataAndModularForms.GradingRep D (Γ ⊓ D.level2 M) (F (F R)) := ⟨inf_le_left.trans hGammaSpec.1, Nat.pos_of_ne_zero (Subgroup.relIndex_inf_ne_zero hGammaSpec.2.1.ne' hGrading.2.1.ne'),
     Subgroup.relIndex_inf_le.trans (le_of_le_ack g (Setup6.segmentProfile (j := 2) B (hLeA hGammaSpec.2.2) (hGrading.2.2.trans (Setup6.scale2 (j := 1) B (hLeA (l.2.2.trans hRLeF))
       (Setup6.scale2 (j := 0) B (hLeA (sd.2.1.1.trans hRLeF)) (Setup6.constantLift B (by decide)))))))⟩
   obtain ⟨d, hd, map_four_eq_zero⟩ : ∃ d, 1 + (k * w' * Γ.relIndex (D.level2 M) + w * (Γ.relIndex (D.level2 M) * q)) ≤ d ∧ d ≤ A (3 + 1) (F R) :=
@@ -148,4 +148,4 @@ theorem theta_pair_invariance_reduction (lv : PureShimura2.F.CanonicalHeights2) 
     (smul_ne_zero t0 (b.model.ne x hx)) (u := p₂) (Function.ne_iff.2 n) fun P p a => h _ hd P p fun y m => a y m.1.1
   obtain ⟨ρ, hRhoMem, hRhoEq⟩ := (b.sep x hx _ (HasLocalProductExpansion.arithmeticAction_mem_of_terms lv hγ hx)).2 ⟨γ, hγ, rfl⟩
   exact ⟨_, HasLocalProductExpansion.arithmeticAction_mem_of_terms lv hγ hx, _, s', mul_ne_zero t0 (inv_ne_zero hRhoMem), s0, by rw [hRhoEq, mul_smul, inv_smul_smul₀ hRhoMem]⟩
-end PureShimuraBounds2.hBetaLe5.ThetaPairInvariance
+end PureShimuraBounds2.ThetaCoordinateBounds.ThetaPairInvariance

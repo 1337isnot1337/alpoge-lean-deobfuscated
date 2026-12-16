@@ -14,11 +14,11 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe
+namespace PureShimura2.ModularFunctionBounds
 open Matrix Complex
 open W hiding forAllCoordinateEmbeddings hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
-open hPowDiv2 hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
+open SubdataAndModularForms hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
 open Siegel2 (CoordinateFamily MatrixFamily)
 section
 variable {D : Datum2} {m : ℕ} (ρ : Fin D.n → SquareMatrix m ℚ) (ψ a : SquareMatrix m ℚ) (z : SquareMatrix m ℝ)
@@ -64,4 +64,4 @@ def symplecticPeriodRealizationExplicit : Prop := ∀ m, PureShimuraBounds2.Weig
 theorem symplecticPeriodRealizationExplicit.to_combined_input : symplecticPeriodRealizationExplicit  → symplecticPeriodRealization  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance symplecticPeriodRealizationExplicit.coe : Coe (symplecticPeriodRealizationExplicit ) (symplecticPeriodRealization ) := ⟨symplecticPeriodRealizationExplicit.to_combined_input⟩
-end PureShimura2.hDivMulLe
+end PureShimura2.ModularFunctionBounds

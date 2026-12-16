@@ -9,7 +9,7 @@ import P.PureShimura.R.ReductionSectionIntertwining
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ScalarDescent
+namespace PureShimura2.ModularFunctionBounds.ScalarDescent
 open Matrix Finset PureShimura2.L PureShimura2.Top.U
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum AdmissibleExtension)
 open E.Estimates31 (adCentralizer mem_centralizer_iff3 ad_mulVec_of_mem ratCastMatrix_mem_adCentralizer adCentralizer_mul_comm ratVecCast_sub)
@@ -225,4 +225,4 @@ theorem DescentData3.lie_mem_range (s : isIrreducibleDatum D) : (D₀.n : ℚ) �
   rw [sub_mul, trace_sub, smul_mul_assoc, smul_mul_assoc, one_mul, trace_smul, trace_smul, sub_eq_zero]
   exact_mod_cast t)
 
-end PureShimura2.hDivMulLe.ScalarDescent
+end PureShimura2.ModularFunctionBounds.ScalarDescent

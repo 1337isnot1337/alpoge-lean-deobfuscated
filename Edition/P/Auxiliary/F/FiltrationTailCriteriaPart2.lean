@@ -13,7 +13,7 @@ public import P.Auxiliary.F.FiltrationsOnValuedLattices
 open Filter Topology MeasureTheory Set
 open scoped NNReal
 noncomputable section
-namespace AuxiliaryTheory.hFiltration5
+namespace AuxiliaryTheory.RealFiltrations
 open ValuedLattice CompleteValuedLattice
 
 structure HasVanishingBaseTail (w : ℝ → ℝ) : Prop where
@@ -133,4 +133,4 @@ theorem is_filtration_reparametrize (x : Filtration2 L) {g : ℝ → ℝ} (mono 
   obtain ⟨c, hc, hbc⟩ := left a b hb
   exact (iInf₂_le c hc).trans (x.anti hbc)
 
-end AuxiliaryTheory.hFiltration5
+end AuxiliaryTheory.RealFiltrations

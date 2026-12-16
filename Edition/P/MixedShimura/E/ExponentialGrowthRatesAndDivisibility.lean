@@ -9,7 +9,7 @@ import P.MixedShimura.T.ThetaValuationIntegrality
 import P.Siegel.M.MonodromyCongruencesFromPhaseShifts
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura2.Special2.hTwoLeShift
+namespace MixedShimura2.Special2.OrbitCountingAndSpecialization
 open Matrix Complex Siegel2 Filter Topology Metric
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
@@ -165,4 +165,4 @@ theorem exp_asymptotic_sub_of_scaled {s : ℝ} (hs : 0 < s) {f : ℂ → ℂ} {E
   generalize ex u ^ E = A at a
   generalize (s : ℂ) ^ E = C at s0
   field_simp
-end MixedShimura2.Special2.hTwoLeShift
+end MixedShimura2.Special2.OrbitCountingAndSpecialization

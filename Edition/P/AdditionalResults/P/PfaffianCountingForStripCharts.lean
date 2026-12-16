@@ -102,12 +102,12 @@ theorem cont_diff_split_coords {ν : Type} (e₁ e₂ : ν → ι) (n : ν) (k :
   (cont_diff_strip_param k).comp (f := fun x : ι → ℝ => (x (e₁ n), x (e₂ n))) (by fun_prop)
 
 omit [DecidableEq ι] in
-theorem scaleChain (hJCastNonneg : hJ8) {ν : Type} {e₁ e₂ : ν → ι} {L : List (hasGraphSizeBound ι)} (hL : EnumeratesGrowth e₁ e₂ L) {φ : hasGraphSizeBound ι}
+theorem scaleChain (hJCastNonneg : ModularDifferentialIdentities) {ν : Type} {e₁ e₂ : ν → ι} {L : List (hasGraphSizeBound ι)} (hL : EnumeratesGrowth e₁ e₂ L) {φ : hasGraphSizeBound ι}
     (hφ : φ ∈ L) (k : ℕ) : ContDiff ℝ k φ := by
   obtain ⟨n, h, hh, rfl⟩ := (hL φ).1 hφ
   exact (cont_diff_on_generator hJCastNonneg hh k).comp_contDiff (cont_diff_split_coords e₁ e₂ n k) fun x => split_coords_mem_upper_domain e₁ e₂ x n
 
-theorem bounded_partials (hJCastNonneg : hJ8) {ν : Type} {e₁ e₂ : ν → ι} {L : List (hasGraphSizeBound ι)} (hL : EnumeratesGrowth e₁ e₂ L) {S : ℕ}
+theorem bounded_partials (hJCastNonneg : ModularDifferentialIdentities) {ν : Type} {e₁ e₂ : ν → ι} {L : List (hasGraphSizeBound ι)} (hL : EnumeratesGrowth e₁ e₂ L) {S : ℕ}
     (hS : 16 ≤ S) : HasBoundedPartials S L := by
   intro φ hφ
   refine ⟨scaleChain hJCastNonneg hL hφ, fun j => ?_⟩
@@ -142,7 +142,7 @@ theorem slotDegree_eq_head_add (k x : ℕ) : PfaffianCounting.slotDegree k x = E
   | zero => rfl
   | succ k ih => rw [EffectiveZilberPink.tower_succ2, ← ih]; rfl
 
-theorem left_independent_input_proof (hJCastNonneg : hJ8) (hIndexJ : ModularStripCountingBound) {ν : Type} [Fintype ν] {e₁ e₂ : ν → ι} {L : List (hasGraphSizeBound ι)}
+theorem left_independent_input_proof (hJCastNonneg : ModularDifferentialIdentities) (hIndexJ : ModularStripCountingBound) {ν : Type} [Fintype ν] {e₁ e₂ : ν → ι} {L : List (hasGraphSizeBound ι)}
     (he : Function.Injective (Sum.elim e₁ e₂)) (hL : EnumeratesGrowth e₁ e₂ L) {S : ℕ} (hS : 16 ≤ S)
     (hι : Fintype.card ι ≤ S) : UniformQuantitativeBounds (listFrame L) S (EffectiveZilberPink.slotDegree 8 S) := by
   classical
@@ -260,7 +260,7 @@ namespace EffectiveZilberPink.K
 
 open Set ChartCalculus AdjointBasics StripCoordinates PfaffianCounting
 
-theorem pfaffian_counting_proof (hJCastNonneg : hJ8) (hIndexJ : ModularStripCountingBound) : hProj4 := by
+theorem pfaffian_counting_proof (hJCastNonneg : ModularDifferentialIdentities) (hIndexJ : ModularStripCountingBound) : hProj4 := by
   refine ⟨⟨⟨fun {ι} _ _ S L => 16 ≤ S ∧ Fintype.card ι ≤ S ∧ ∃ (ν : Type) (_ : Fintype ν) (e₁ e₂ : ν → ι),
     Function.Injective (Sum.elim e₁ e₂) ∧ EnumeratesGrowth e₁ e₂ L, by norm_num, ?_⟩, ?_⟩, (cont_diff_strip_param 0).continuous,
     fun p q h => ?_, range_strip_param⟩

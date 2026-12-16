@@ -8,7 +8,7 @@ import P.PureShimura.P.PadicLimitsOfIntegerSequences
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.EquivariantBasisChanges
+namespace PureShimura2.PadicLevelBounds.EquivariantBasisChanges
 open Matrix HasTaggedMatrixLimit
 open L (harm adLinear ad_mul_vec_antisymm)
 variable {n : ℕ} {L : LieLattice2 n} {K : Type} [Field K] {T S : Submodule K (Vec2 n K)} {A B e f f' g g' : SquareMatrix n K}
@@ -185,4 +185,4 @@ theorem diagonal_equalizer_stable {Γ : Type} [Group Γ] (r : Γ →* SquareMatr
     exact (linearIndependent_primitiveIdempotents d).fintype_card_le_finrank
   · have e : r g * f * r g⁻¹ = f := congrArg (fun p : Equiv.Perm {f // IsPrimitiveIdempotent L S f} => (p ⟨f, u⟩).1) (MonoidHom.mem_ker.1 m)
     conv_lhs => rw [← e, mul_assoc, i', mul_one]
-end PureShimura2.hEAux7.EquivariantBasisChanges
+end PureShimura2.PadicLevelBounds.EquivariantBasisChanges

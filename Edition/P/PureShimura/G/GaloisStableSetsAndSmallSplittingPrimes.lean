@@ -74,7 +74,7 @@ theorem exists_iterated_contraction (f1 : ThetaMatrixArithmetic.pairedRowProduct
   have : (0 : ℝ) ≤ e := e.cast_nonneg
   have : (0 : ℝ) ≤ e ^ c' := by positivity
   nlinarith
-theorem eq_zero_of_zsmul_eq_zero (dyadic_theta_dependence2 : Siegel2.hErrorNonneg2.ValuationBoundStatement) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (hFieldBound7 : Siegel2.uniformHeightOrSubspace.FieldEnlargementBound) (hInertiaBound : Siegel2.uniformHeightOrSubspace.EffectiveConductorInertiaBound) (ch : E.BoundedFrobeniusPrime) (pl : PadicFrobeniusLift.CoordinateDenominatorBound) (m : ℕ) : ∃ c : ℕ, ∀ Y M,
+theorem eq_zero_of_zsmul_eq_zero (dyadic_theta_dependence2 : Siegel2.ThetaAndLieBounds.ValuationBoundStatement) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (hFieldBound7 : Siegel2.uniformHeightOrSubspace.FieldEnlargementBound) (hInertiaBound : Siegel2.uniformHeightOrSubspace.EffectiveConductorInertiaBound) (ch : E.BoundedFrobeniusPrime) (pl : PadicFrobeniusLift.CoordinateDenominatorBound) (m : ℕ) : ∃ c : ℕ, ∀ Y M,
     Y.Finite → Y.ncard ≤ m → isGaloisStable Y → IsFixedByInertia Y M → FiniteDimensional ℚ (adjoin ℚ Y) ∧ IsGalois ℚ (adjoin ℚ Y) ∧ ∀ k : TriBits,
       FiniteDimensional ℚ k → ∃ (p p' : ℕ) (v : RulePiece p) (v' : RulePiece p'), p ≠ p' ∧ (¬ p ∣ M ∧ One v (adjoin ℚ Y)) ∧
         (¬ p' ∣ M ∧ One v' (adjoin ℚ Y)) ∧ (∀ a ∈ k, v.σ a = v'.σ a) ∧ p * p' ≤ (⌈Real.log M⌉₊ + finrank ℚ k + 2) ^ c := by

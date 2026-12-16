@@ -160,9 +160,9 @@ theorem entrywise_analytic_n_side : PureShimura2.EntrywiseAnalyticAt.localSliceP
 theorem analytic_input_of_degree_data : PureShimura2.EntrywiseAnalyticAt.poincareSeriesConvergence :=
   PureShimura2.EntrywiseAnalyticAt.P.poincare_series_converges projective_theta_image_invariance2 chart_bound_scale
 theorem side_factor_family : PureShimura2.EntrywiseAnalyticAt.SideFactorFamily :=
-  PureShimura2.hPowDiv2.H.guardedPhi
+  PureShimura2.SubdataAndModularForms.H.guardedPhi
 theorem entrywise_analytic_of_n_input : PureShimura2.EntrywiseAnalyticAt.ultrafilterCuspApproach :=
-  PureShimura2.N.hBound6.degeneration_result
+  PureShimura2.N.NilpotentOrbitDegeneration.degeneration_result
 theorem analytic_input_of_degree_structure : PureShimura2.EntrywiseAnalyticAt.cuspFactorCountingBound :=
   PureShimura2.EntrywiseAnalyticAt.G.cusp_factor_counting_bound_holds lie_comparison lie_domain_fact domain_automorphism_properties projective_theta_image_invariance2
 theorem entrywise_analytic_degree_bound : PureShimura2.EntrywiseAnalyticAt.finiteCover :=
@@ -239,7 +239,7 @@ theorem local_expansion_of_canonical_heights : PureShimura2.HasLocalProductExpan
   local_expansion_of_frame_inputs canonical_heights_finiteness polynomial_perturbation_bounds numerical_bounds2 automorphic_closed_set_criterion2 bounded_representatives
 theorem ratio_integrality_input : PureShimura2.Z.BoundedQuotientIntegralOver :=
   PureShimura2.Z.A.bounded_quotient_integral
-theorem side_family_kernel_input : PureShimura2.hPowDiv2.ModelDimensionFormula :=
-  PureShimura2.hPowDiv2.A.model_dimension_formula projective_theta_image_invariance2 chart_bound_scale
+theorem side_family_kernel_input : PureShimura2.SubdataAndModularForms.ModelDimensionFormula :=
+  PureShimura2.SubdataAndModularForms.A.model_dimension_formula projective_theta_image_invariance2 chart_bound_scale
 
 end PureShimuraBounds2.B.J

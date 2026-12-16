@@ -6,7 +6,7 @@ conditional torsion level conclusion.
 
 import P.Siegel.D.DyadicThetaDependenceHypotheses
 
-namespace Siegel2.hErrorNonneg2
+namespace Siegel2.ThetaAndLieBounds
 
 structure PreliminaryHeightHypotheses : Prop where
   hA1 : ThetaMatrixArithmetic.FirstAuxIndex
@@ -159,4 +159,4 @@ theorem uniform_bounds_of_preliminary_hypotheses (h : PreliminaryHeightHypothese
   have t := h.hCXBound hCXInput preliminary_consequence hGFourthInput hGFourthAux hGSixAux hGOne3 hGFourth2 hFirst11 hUpperBound19 hTCube2 hFourLe8 hTFifth2 hTSixth2
   exact ⟨e, t, h.hCX hSevenLeG2 hGLe7 e t⟩
 
-end Siegel2.hErrorNonneg2
+end Siegel2.ThetaAndLieBounds

@@ -8,7 +8,7 @@ import P.PureShimura.T.ThetaBaseFromNondegenerateJets
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.PolynomialChartFunctions
+namespace PureShimuraBounds2.ThetaCoordinateBounds.PolynomialChartFunctions
 open PureShimura2 PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2 Matrix Complex Filter Topology Metric
 open MvPolynomial (eval)
 open Siegel2 (NonzeroScalarProportional ex)
@@ -30,8 +30,8 @@ theorem hDerivative {κ : Type} [Fintype κ] {P : MvPolynomial κ ℂ} {j : ℕ}
   rw [one_smul] at c
   rw [map_smul, c, one_pow, smul_eq_mul]; ring
 
-theorem singleton_base_criterion (ch : PureShimura2.N.BoundedFrobeniusPrime) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (normExponent : FunctionalTranscendence.DefiningMatrixHeightBound) (s : automorphicFormsClosure) (hOrderAux : PeakingApproximationHypothesis) (guardedPhi : SideFactorFamily) (rowSchedule : boundedFormsVanishAtCusps) (intCast_mulVec_eq : FiniteMonomialChartCover) (monoElt : hLtMulDivSucc.ModelChartReductionBridge)
-    (pr : hPowDiv2.QuotientGrowthBound) (controlledTensor : CompactProjectiveRealization) : SingletonBaseCriterion := fun D M w r η T₀ M0 hNilpotent ⟨_, hChartsCover, hCoordTransforms⟩ hb hc => by
+theorem singleton_base_criterion (ch : PureShimura2.N.BoundedFrobeniusPrime) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (normExponent : FunctionalTranscendence.DefiningMatrixHeightBound) (s : automorphicFormsClosure) (hOrderAux : PeakingApproximationHypothesis) (guardedPhi : SideFactorFamily) (rowSchedule : boundedFormsVanishAtCusps) (intCast_mulVec_eq : FiniteMonomialChartCover) (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge)
+    (pr : SubdataAndModularForms.QuotientGrowthBound) (controlledTensor : CompactProjectiveRealization) : SingletonBaseCriterion := fun D M w r η T₀ M0 hNilpotent ⟨_, hChartsCover, hCoordTransforms⟩ hb hc => by
   obtain ⟨c, -⟩ := height_bound_of_offdiag D
   obtain ⟨u, rfl⟩ : ∃ u : Fin r → Vec2 D.n ℝ → ℂ, η = fun y i => u i y := ⟨fun i y => η y i, rfl⟩
   have u1 : ∀ i, D.IsAutomorphicForm M w (u i) := fun i => (congrArg (D.IsAutomorphicForm M · (u i)) (mul_one w)).mp ((hCoordTransforms 1 _).2
@@ -145,4 +145,4 @@ theorem singleton_base_criterion (ch : PureShimura2.N.BoundedFrobeniusPrime) (he
     rw [z, ← zero_smul ℂ (0 : Fin r → ℂ), hs _ _ p1, zero_pow hfMem.ne', mul_zero, norm_zero] at this
     exact this.not_gt (pow_pos ε0 _)
 
-end PureShimuraBounds2.hBetaLe5.PolynomialChartFunctions
+end PureShimuraBounds2.ThetaCoordinateBounds.PolynomialChartFunctions

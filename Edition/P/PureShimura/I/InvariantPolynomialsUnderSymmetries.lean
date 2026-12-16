@@ -91,7 +91,7 @@ lemma exists_pow_mem_nhds_one_of_bounded {k k' : SquareMatrix n ℝ} (e : k * k'
   refine ⟨d + 1, d.succ_pos, Set.mem_of_eq_of_mem ?_ h⟩
   rw [Function.comp_apply, show φ (i + 1) = d + 1 + φ i from hd.trans (by omega), pow_add k (d + 1), mul_assoc, q, mul_one]
 lemma remaining_condition {g : SquareMatrix D.n ℝ} (r : EntrywiseAnalyticAt.hasFamilySizeWithAdvice D g) : ∃ m, 0 < m ∧ ∀ φ, TriBits D φ → ∀ v, φ (g.map ofReal ^ m *ᵥ v) = φ v := by
-  obtain ⟨Y, -, e, -⟩ := hPowDiv2.A.exists_nonzero_coeff EntrywiseAnalyticAt.P.base_point_mem_domain (r.2 _ EntrywiseAnalyticAt.P.base_point_mem_domain)
+  obtain ⟨Y, -, e, -⟩ := SubdataAndModularForms.A.exists_nonzero_coeff EntrywiseAnalyticAt.P.base_point_mem_domain (r.2 _ EntrywiseAnalyticAt.P.base_point_mem_domain)
   obtain ⟨k, rk, hkFix, rfl⟩ : ∃ k, EntrywiseAnalyticAt.hasFamilySizeWithAdvice D k ∧ k *ᵥ D.y₀ = D.y₀ ∧ g = exp (ad D.L ℝ Y) * k :=
     ⟨_, Z.Lattice5.familySize_mul (exp_ad_preserves_domain D (-Y)) r, by
       rw [← mulVec_mulVec, e, mulVec_mulVec, ad_neg, mul_eq_one_comm.1 (exp_mul_exp_neg _), one_mulVec], by
@@ -103,7 +103,7 @@ lemma remaining_condition {g : SquareMatrix D.n ℝ} (r : EntrywiseAnalyticAt.ha
   obtain ⟨B, b⟩ := EntrywiseAnalyticAt.P.exists_entry_bound_by_orbit (D := D)
   obtain ⟨m, m0, h⟩ := exists_pow_mem_nhds_one_of_bounded (mul_nonsing_inv k rk.1.1) (fun i r s => by
     have := b _ (p i).1 r s
-    rwa [(p i).2, ← inv_pow'] at this) (hPowDiv2.A.controlled_approx_of_same_point univ_mem)
+    rwa [(p i).2, ← inv_pow'] at this) (SubdataAndModularForms.A.controlled_approx_of_same_point univ_mem)
   obtain ⟨x, -, h⟩ := h (p m).1
   have a := Z.Lattice5.map_ofReal rk.1
   have q : ∀ i φ, TriBits D φ → ∀ v, φ ((exp (ad D.L ℝ Y) * k).map ofReal ^ i *ᵥ v) = φ ((k ^ i).map ofReal *ᵥ v) := fun i => by

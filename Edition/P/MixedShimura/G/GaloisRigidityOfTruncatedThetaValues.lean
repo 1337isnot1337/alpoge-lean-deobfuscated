@@ -25,7 +25,7 @@ theorem exists_valuationSubring_extending (j : L →+* ℂ) : ∃ O : ValuationS
 
 theorem identity_satisfies_level (l : ℕ) : adjointProjector l (1 : MatrixFamily (g + r) ℤ) :=
   ⟨(submatrix_one _ indexEmbed_injective).symm.subst
-    (motive := (CongruentMod 32 · 1)) (hMulBound6.matrix_congr_refl _ _), by rw [transpose_one, one_mul, mul_one]; exact hMulBound6.matrix_congr_refl _ _,
+    (motive := (CongruentMod 32 · 1)) (CongruenceAndGaloisLifting.matrix_congr_refl _ _), by rw [transpose_one, one_mul, mul_one]; exact CongruenceAndGaloisLifting.matrix_congr_refl _ _,
     fun j => ⟨funext fun i => by simp [Matrix.one_apply, Pi.single_apply, eq_comm], fun i =>
       ⟨0, one_apply_ne ((e3 g r).injective.ne (a₂ := .inr (.inr j)) (by simp))⟩⟩⟩
 

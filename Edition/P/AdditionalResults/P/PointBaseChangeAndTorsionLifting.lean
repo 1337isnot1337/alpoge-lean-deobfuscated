@@ -49,7 +49,7 @@ theorem nonempty_ringHom_complex : Nonempty (AlgNumbers →+* ℂ) := by
   exact ⟨(IsAlgClosed.lift : AlgNumbers →ₐ[ℚ] ℂ)⟩
 
 theorem mem_base_of_galois_fixed [NumberField K] {z : AlgNumbers} (h : ∀ g : absoluteGaloisGroup K, g.1 z = z) : z ∈ K := by
-  have := hTwoLeC.twoVarietyResultProof K
+  have := GaloisActionOnAlgIntegers.twoVarietyResultProof K
   have h1 : z ∈ (⊥ : IntermediateField K AlgNumbers) := by
     rw [← InfiniteGalois.fixedField_fixingSubgroup ⊥, IntermediateField.fixingSubgroup_bot]
     intro g

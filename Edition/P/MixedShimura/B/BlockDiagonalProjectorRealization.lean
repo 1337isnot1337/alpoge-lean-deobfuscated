@@ -12,7 +12,7 @@ noncomputable section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2
 open MixedShimura2.MixedArithmeticBounds (rowSchedule Ext)
-open MixedShimura2.hCoordBounds (HasBoundedIntEntries intMatrixCast2 matrixFlatten quadratic_schedule_bound intVecToComplex DefiningMatrices HasBoundedIntegerCoefficients)
+open MixedShimura2.ParabolicLieAlgebraBounds (HasBoundedIntEntries intMatrixCast2 matrixFlatten quadratic_schedule_bound intVecToComplex DefiningMatrices HasBoundedIntegerCoefficients)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
@@ -65,12 +65,12 @@ theorem centralizer_projections_of_action (routing_lower_bound : GramDeterminant
     rw [← mul_assoc (rowSchedule _ (γ⁻¹.1.map φ)), ← mul_assoc (rowSchedule _ (γ⁻¹.1.map φ)), hMappedEq, one_mul, one_mul, ← mul_assoc (rowSchedule _ (hcLe2 τ)), h4,
       mul_assoc]
 
-theorem exists_poly_bound_projections (fr : hErrorNonneg2.Frame) (g r : ℕ) {c₀ : ℝ} (c0 : 0 < c₀) : ∃ f, hCoordBounds.Poly f ∧ ∀ τ : CoordinateFamily g, IsReduced3 c₀ τ →
+theorem exists_poly_bound_projections (fr : ThetaAndLieBounds.Frame) (g r : ℕ) {c₀ : ℝ} (c0 : 0 < c₀) : ∃ f, ParabolicLieAlgebraBounds.Poly f ∧ ∀ τ : CoordinateFamily g, IsReduced3 c₀ τ →
     ∀ D P, IsCompatibleScaledProjector (r := r) τ D P → ∀ i j, |P i j| ≤ (f D : ℕ) := by
   obtain ⟨c', hc', hSmallConstantSpec⟩ := fr.reduction_exists2 g c₀ c0
   have hc := lt_min hc' one_pos
   obtain ⟨C, hConstantSpec⟩ := fr.constBound (SymplecticIndex g × Fin r) _ (pow_pos hc 2)
-  refine ⟨_, (hCoordBounds.Poly.const ⌈C⌉₊).mul ((hCoordBounds.Poly.id2.mul (hCoordBounds.Poly.id2.mul (.const (Fintype.card (SymplecticIndex g × Fin r))))).add (.const 1)),
+  refine ⟨_, (ParabolicLieAlgebraBounds.Poly.const ⌈C⌉₊).mul ((ParabolicLieAlgebraBounds.Poly.id2.mul (ParabolicLieAlgebraBounds.Poly.id2.mul (.const (Fintype.card (SymplecticIndex g × Fin r))))).add (.const 1)),
     fun τ hτ D P h i j => ?_⟩
   have w := ((fr.nestedBound4 _ (Fin r) _ _ _ hc ((fr.nestedBound4 _ (Fin r) _ _ _ hc' (hSmallConstantSpec τ hτ).1).1 _ hc (min_le_left _ _))).2 1 (fun _ => 1)
     ⟨isSymm_one, fun _ => one_pos, fun i j => by rw [Matrix.one_apply]; split_ifs <;> simp, fun m => by
@@ -106,10 +106,10 @@ theorem projector_realization_holds : ProjectorRealizationFromExt := by
   obtain ⟨c₀, c0, red⟩ := fr.reduction_const g
   obtain ⟨f, hf, H⟩ := exists_poly_bound_projections fr g r c0
   obtain ⟨l1, ⟨𝔰, s1, s2⟩, -, hFrameAux, -⟩ := fr.existsSubspace g
-  obtain ⟨f', hf', H'⟩ := hCoordBounds.exists_poly_bound_inf 𝔰.toSubmodule
-  have k := hCoordBounds.Poly.const (Fintype.card (SymplecticIndex g))
-  obtain ⟨e, he⟩ := (hf'.comp ((k.mul ((hCoordBounds.Poly.const 1).mul hf)).add (k.mul (hf.mul (.const 1))))).add
-    ((hCoordBounds.kernel_bound_poly (SymplecticIndex g × Fin r)).comp (hf.add (hCoordBounds.Poly.id2.mul (.const 1))))
+  obtain ⟨f', hf', H'⟩ := ParabolicLieAlgebraBounds.exists_poly_bound_inf 𝔰.toSubmodule
+  have k := ParabolicLieAlgebraBounds.Poly.const (Fintype.card (SymplecticIndex g))
+  obtain ⟨e, he⟩ := (hf'.comp ((k.mul ((ParabolicLieAlgebraBounds.Poly.const 1).mul hf)).add (k.mul (hf.mul (.const 1))))).add
+    ((ParabolicLieAlgebraBounds.kernel_bound_poly (SymplecticIndex g × Fin r)).comp (hf.add (ParabolicLieAlgebraBounds.Poly.id2.mul (.const 1))))
   refine ⟨e, fun τ hτ D P h => ?_⟩
   obtain ⟨γ, hγ⟩ := red τ hτ
   have h' := centralizer_projections_of_action fr.hL2 hτ h γ
@@ -117,7 +117,7 @@ theorem projector_realization_holds : ProjectorRealizationFromExt := by
     Matrix.map_mul (f := Int.castRingHom ℚ)
   have hCastBlockMatrix : ∀ A : MatrixFamily g ℤ, ThetaMatrixArithmetic.queryKey (rowSchedule (Fin r) A) = rowSchedule (Fin r) (intToRat A) := fun A => map_repeated_block_diagonal A (Int.castRingHom ℚ)
   have hMulInv10 : rowSchedule (Fin r) (intToRat γ⁻¹.1) * rowSchedule (Fin r) (intToRat γ.1) = 1 := by
-    rw [← repeated_block_diagonal_mul, ← hCoordBounds.rat_matrix_inv, nonsing_inv_mul _ (SymplecticGroup.symplectic_det ((fr.hL2 g).2.1 γ).1), repeated_block_diagonal_one]
+    rw [← repeated_block_diagonal_mul, ← ParabolicLieAlgebraBounds.rat_matrix_inv, nonsing_inv_mul _ (SymplecticGroup.symplectic_det ((fr.hL2 g).2.1 γ).1), repeated_block_diagonal_one]
   have hInvMulRow : ∀ w, IsTrivialOn D (rowSchedule (Fin r) γ.1 * P * rowSchedule (Fin r) γ⁻¹.1) (intToRat γ.1 * w) ↔ IsTrivialOn D P w := fun w => by
     rw [IsTrivialOn, IsTrivialOn, ← rowSchedule_mulVec_flatten, mulVec_mulVec, hCastMul, hCastMul, hCastBlockMatrix, hCastBlockMatrix, mul_assoc, hMulInv10, mul_one, ← mulVec_mulVec, ← mulVec_smul]
     refine ⟨fun a => ?_, congrArg _⟩
@@ -132,23 +132,23 @@ theorem projector_realization_holds : ProjectorRealizationFromExt := by
     show (ThetaMatrixArithmetic.queryKey P' - (D : ℚ) • 1) *ᵥ flattenMatrix w = 0 ↔ _
     rw [sub_mulVec, smul_mulVec, one_mulVec, sub_eq_zero, IsTrivialOn]
   refine ⟨γ, 𝔷 ⊓ 𝔰, LinearMap.ker ψ, ⟨hγ.1, fun A hA => (s1 A).1 hA.2, ?_⟩, fun a ha w hw => (hB _).2 ?_,
-    hCoordBounds.generator_bound_mono (H' 𝔷.toSubmodule _ ⟨{l | ∃ (p : Fin r × Fin r) (x y : SymplecticIndex g), l = entryLinearMap ℚ ℚ x y ∘ₗ
+    ParabolicLieAlgebraBounds.generator_bound_mono (H' 𝔷.toSubmodule _ ⟨{l | ∃ (p : Fin r × Fin r) (x y : SymplecticIndex g), l = entryLinearMap ℚ ℚ x y ∘ₗ
       (LinearMap.mulRight ℚ ((ThetaMatrixArithmetic.queryKey P').submatrix (·, p.1) (·, p.2)) -
         LinearMap.mulLeft ℚ ((ThetaMatrixArithmetic.queryKey P').submatrix (·, p.1) (·, p.2)))}, ?_, fun A => (hSubmatrixSetSpec A).trans ⟨?_, fun k p => ?_⟩⟩)
       ((Nat.le_add_right _ _).trans (he D)),
-    hCoordBounds.generator_bound_mono (hCoordBounds.boundedBasis_of_definingEquations ⟨Set.range fun p => LinearMap.proj p ∘ₗ ψ, ?_, fun w => ?_⟩) ((Nat.le_add_left _ _).trans (he D)),
+    ParabolicLieAlgebraBounds.generator_bound_mono (ParabolicLieAlgebraBounds.boundedBasis_of_definingEquations ⟨Set.range fun p => LinearMap.proj p ∘ₗ ψ, ?_, fun w => ?_⟩) ((Nat.le_add_left _ _).trans (he D)),
     fun w => (hB _).trans (hInvMulRow w)⟩
   · rw [← sInf_pair, l1, iInf_pair]
     exact ⟨(hSubmatrixSetAux _).2 ((rowSchedule_commute_iff _ (ThetaMatrixArithmetic.realMatrix (ThetaMatrixArithmetic.queryKey P'))).1 h'.2.2.2), (s2 _).2 ((fr.hOneLeL4 g).1 _ hγ.1).2.1⟩
   · rw [IsTrivialOn, ← rowSchedule_mulVec_flatten, mulVec_mulVec, ← (rowSchedule_commute_iff _ _).2 ((hSubmatrixSetSpec a).1 ha.1), ← mulVec_mulVec, (hB w).1 hw, mulVec_smul]
   · rintro _ ⟨p, x, y, rfl⟩
-    exact hCoordBounds.boundedInt_iff_entries.2 fun i j => hCoordBounds.boundedInt_iff_entries.1 (((hCoordBounds.boundedInt_single i j).mul (ib.sub' (·, p.1) (·, p.2))).sub2
-      ((ib.sub' (·, p.1) (·, p.2)).mul (hCoordBounds.boundedInt_single i j))) x y
+    exact ParabolicLieAlgebraBounds.boundedInt_iff_entries.2 fun i j => ParabolicLieAlgebraBounds.boundedInt_iff_entries.1 (((ParabolicLieAlgebraBounds.boundedInt_single i j).mul (ib.sub' (·, p.1) (·, p.2))).sub2
+      ((ib.sub' (·, p.1) (·, p.2)).mul (ParabolicLieAlgebraBounds.boundedInt_single i j))) x y
   · rintro k _ ⟨p, x, y, rfl⟩
     exact congrFun₂ (sub_eq_zero.2 (k p)) x y
   · exact sub_eq_zero.1 (Matrix.ext fun x y => k _ ⟨p, x, y, rfl⟩)
   · rintro _ ⟨p, rfl⟩
-    refine hCoordBounds.boundedInt_iff_entries.2 fun i j => (hCoordBounds.boundedInt_iff_entries.1 (ib.sub2 (hCoordBounds.boundedInt_one.smul D)) p (i, j)).imp fun z hz => ⟨hz.1, hz.2.trans ?_⟩
+    refine ParabolicLieAlgebraBounds.boundedInt_iff_entries.2 fun i j => (ParabolicLieAlgebraBounds.boundedInt_iff_entries.1 (ib.sub2 (ParabolicLieAlgebraBounds.boundedInt_one.smul D)) p (i, j)).imp fun z hz => ⟨hz.1, hz.2.trans ?_⟩
     show _ = ((ThetaMatrixArithmetic.queryKey P' - (D : ℚ) • 1) *ᵥ flattenMatrix (single i j 1)) p
     rw [show flattenMatrix (single i j (1 : ℚ)) = Pi.single (i, j) 1 from funext fun q => by
       simp [flattenMatrix, single, Pi.single_apply, Prod.ext_iff, eq_comm], mulVec_single_one]

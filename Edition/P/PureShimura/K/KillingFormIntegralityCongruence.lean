@@ -12,8 +12,8 @@ import P.PureShimura.S.ScalarExtensionToSequenceQuotientRing
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.IntegralityLevel2
-open Matrix PureShimura2.L PureShimura2.scaleFactor5.SpanProjection PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A PureShimura2.hDivMulLe.GaloisTransferData
+namespace PureShimura2.ModularFunctionBounds.IntegralityLevel2
+open Matrix PureShimura2.L PureShimura2.scaleFactor5.SpanProjection PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A PureShimura2.ModularFunctionBounds.GaloisTransferData
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator)
 
 theorem isIntegral_trace4 {n : ℕ} {A : SquareMatrix n ℝ} (h : IsIntegral ℤ A) : IsIntegral ℤ A.trace := by
@@ -168,4 +168,4 @@ theorem congruence_level_transfer : LevelCongruenceCompatibility := fun n => ⟨
     conv_lhs => rw [← arithmeticAction_one_apply D.X, ← mul_inv_cancel γ, arithmeticAction_mul_apply]
     exact Set.image_mono (mv γ⁻¹ _ (hz.inv2 i) f2 (inv_mem h)))⟩, g1⟩, g2⟩⟩
 
-end PureShimura2.hDivMulLe.IntegralityLevel2
+end PureShimura2.ModularFunctionBounds.IntegralityLevel2

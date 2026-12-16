@@ -8,7 +8,7 @@ import P.MixedShimura.B.BoundedIntegralBasesAndEquations
 set_option autoImplicit false
 set_option linter.deprecated false
 noncomputable section
-namespace MixedShimura2.hCoordBounds
+namespace MixedShimura2.ParabolicLieAlgebraBounds
 open Matrix Complex Siegel2 Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
@@ -182,4 +182,4 @@ theorem exists_inverse_conjugate_lie_block (hp : ∀ A ∈ 𝔨, IsParabolicInfi
   refine ⟨by rw [← a2, nonsing_inv_mul_cancel_left _ _ hu'], fun h0 => ?_⟩
   rwa [a2, h0, pairing_zero_right5, add_zero] at a3
 
-end MixedShimura2.hCoordBounds
+end MixedShimura2.ParabolicLieAlgebraBounds

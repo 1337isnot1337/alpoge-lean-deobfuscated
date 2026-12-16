@@ -13,7 +13,7 @@ set_option synthInstance.maxSize 9999
 set_option synthInstance.checkSynthOrder false
 noncomputable section
 namespace PureShimuraBounds2.WeightedTensor.EqualityExpansion
-open PureShimura2 Matrix PureShimura2.hPowDiv2
+open PureShimura2 Matrix PureShimura2.SubdataAndModularForms
 open PureShimura2.W (hasBoundedDenominator)
 
 theorem den {R m n : ℕ} (b : PureShimuraBounds2.ScaleAtLeast65536 R) {s : Matrix (Fin m) (Fin n) ℚ} (h : (Condition s).p R) : hasBoundedDenominator (A 2 R) s :=

@@ -9,7 +9,7 @@ import Mathlib.Combinatorics.Nullstellensatz
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace SupplementaryConsequences.C.hCMData
+namespace SupplementaryConsequences.C.AffineHeightClosure
 open MvPolynomial Matrix Height
 open ArithmeticBackground (Qbar CoordDual)
 open BoundContext (algebraicTupleLogHeight HeightElimination affineHeight_comp_embedding)
@@ -214,4 +214,4 @@ theorem exists_bounded_pullback_divisor (s : Condition f H) {L r : â„•} (l : r â
   all_goals
     repeat' first | exact Le.pairSub (by with_reducible assumption) | (apply Le.of_nat2; decide) | apply Le.add | apply Le.mul | apply Le.pow
 
-end SupplementaryConsequences.C.hCMData
+end SupplementaryConsequences.C.AffineHeightClosure

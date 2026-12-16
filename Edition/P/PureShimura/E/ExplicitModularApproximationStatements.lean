@@ -14,11 +14,11 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe
+namespace PureShimura2.ModularFunctionBounds
 open Matrix Complex
 open W hiding forAllCoordinateEmbeddings hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
-open hPowDiv2 hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
+open SubdataAndModularForms hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
 open Siegel2 (CoordinateFamily MatrixFamily EventuallyOnPositiveMultiples)
 section
 variable (D : Datum2) (y₀ : Vec2 D.n ℝ) (t : Fin 2 → SquareMatrix D.n ℚ) (η : ℝ) (Γ : Subgroup (IntGL D.n)) (B T k : ℕ)
@@ -114,4 +114,4 @@ def cutOutWeightBoundExplicit : Prop := ∀ n, PureShimuraBounds2.WeightedTensor
 theorem cutOutWeightBoundExplicit.to_combined_input : cutOutWeightBoundExplicit  → ExistsBoundedModularForm  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance cutOutWeightBoundExplicit.coe : Coe (cutOutWeightBoundExplicit ) (ExistsBoundedModularForm ) := ⟨cutOutWeightBoundExplicit.to_combined_input⟩
-end PureShimura2.hDivMulLe
+end PureShimura2.ModularFunctionBounds

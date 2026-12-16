@@ -7,7 +7,7 @@ descended space.
 import P.Arithmetic.P.PairArgumentStepStatements
 import P.Arithmetic.P.PlaceOrderAndDivisorDegreeBasics
 
-namespace ArithmeticCore.ValuedFunctionFields.Pair.hModel27
+namespace ArithmeticCore.ValuedFunctionFields.Pair.DivisorDescent
 
 open Module
 
@@ -111,4 +111,4 @@ theorem finrank_le_of_descent_divisor (hL : FunctionFieldInputs) (D : Divisor2 k
   refine LinearMap.finrank_le_finrank_of_injective (f := f) fun a b h => ?_
   exact Subtype.ext (congrArg (fun x : riemannRochSpace2 k E₀ => ((x : L) : F)) h)
 
-end ArithmeticCore.ValuedFunctionFields.Pair.hModel27
+end ArithmeticCore.ValuedFunctionFields.Pair.DivisorDescent

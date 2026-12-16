@@ -14,7 +14,7 @@ open SmoothHypersurfaces2 SmoothHypersurfaces2.OperatorModel
 
 namespace ProjectiveVarieties2.OperatorModel
 
-namespace hJNonneg7
+namespace TestFunctionL2Bounds
 variable {n : ℕ} {V : Type} [NormedAddCommGroup V] [NormedSpace ℂ V]
 
 theorem exists_norm_bound2 {A : Set (E n)} {α : E n → V →L[ℂ] V} (h : IsTestFunction A α) : ∃ a ≥ (0 : ℝ), ∀ y, ‖α y‖ ≤ a := by
@@ -47,9 +47,9 @@ theorem valuedPoint_apply_of_contDiff (hInput53 : partitionOfUnityExists) {A U :
     (hf : ContDiffOn ℝ ∞ f U) : IsTestFunction A fun y => α y (f y) :=
   (hInput53.2 n V A U f h.1 o s hf).2 (V →L[ℂ] V) V (ContinuousLinearMap.restrictScalarsL ℂ V V ℝ ℝ) α h
 
-end hJNonneg7
+end TestFunctionL2Bounds
 
-open hJNonneg7 in
+open TestFunctionL2Bounds in
 theorem compact_support_l2_assembly : BaseLaws2 → BundleChartLaws → partitionOfUnityExists → SectionNormLaws → localOperatorsLift := by
   intro _ hProgression hInput53 hLemma n V _ _ _ G Z K c A α β sc sub tα tβ
   obtain ⟨a, a0, ha⟩ := exists_norm_bound2 tα

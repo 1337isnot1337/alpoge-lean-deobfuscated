@@ -19,8 +19,8 @@ theorem norm_ex_real_eq_one (t : ℝ) : ‖ex t‖ = 1 := by simp [norm_ex]
 
 theorem ShiftCompatibleCorrespondence.IsThetaTransformation.translate_theta_transform2 (h : T.IsThetaTransformation Ω W κ) (c a : V ν) : translateWitt 1 c (thetaChar Ω) a =
     κ * ex (sym (scaledShiftPoint 2 T.cellsFromWires) (T.map c)) * translateWitt 1 (T.map c + scaledShiftPoint 2 T.cellsFromWires) (thetaChar W) (T.map a) := by
-  rw [translateWitt, h.2.2, translateWitt, translateWitt, map_add, add_assoc, ← T.sym_map, hBetaLe5.sym_add_left, hBetaLe5.sym_add_right]
-  simp only [ofReal_one, one_mul, ofReal_add, hBetaLe5.ex_add]
+  rw [translateWitt, h.2.2, translateWitt, translateWitt, map_add, add_assoc, ← T.sym_map, PiIExponential.sym_add_left, PiIExponential.sym_add_right]
+  simp only [ofReal_one, one_mul, ofReal_add, PiIExponential.ex_add]
   ring
 
 theorem det_option_block_eq (A : Matrix ν ν ℂ) :
@@ -39,7 +39,7 @@ theorem ShiftCompatibleCorrespondence.IsThetaTransformation.exists_jet_transform
   | none =>
     have := h.translate_theta_transform2 c 0
     simp only [translateWitt, map_zero, zero_add, sym, Prod.fst_zero, Prod.snd_zero, dotProduct_zero, sub_zero,
-      ofReal_zero, mul_zero, hBetaLe5.ex_zero, one_mul] at this
+      ofReal_zero, mul_zero, PiIExponential.ex_zero, one_mul] at this
     simp [vecMul, dotProduct, Fintype.sum_option, jets_none_eq_theta hPos22.1, jets_none_eq_theta hW.1, this, sym]
   | some j =>
     obtain ⟨P, hP⟩ := hPos22.exists_differential_equiv_rat
@@ -67,7 +67,7 @@ theorem ShiftCompatibleCorrespondence.exists_affineCompatible_transformation (T 
     · simp
     obtain ⟨l', e⟩ := key M l
     have M0 : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hM
-    rw [e, scaledShiftPoint, scaledShiftPoint, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right, hBetaLe5.sym_latticePoint, ex, ← exp_nat_mul,
+    rw [e, scaledShiftPoint, scaledShiftPoint, PiIExponential.sym_smul_left, PiIExponential.sym_smul_right, PiIExponential.sym_latticePoint, ex, ← exp_nat_mul,
       ← exp_int_mul_two_pi_mul_I (T.cellsFromWires.1 ⬝ᵥ l'.2 - T.cellsFromWires.2 ⬝ᵥ l'.1)]
     generalize T.cellsFromWires.1 ⬝ᵥ l'.2 - T.cellsFromWires.2 ⬝ᵥ l'.1 = k
     congr 1

@@ -11,12 +11,12 @@ import P.PureShimura.P.PullbackOfFixedSubspacesAlongEmbedding
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.hEAux7.CellAssignment
+namespace PureShimura2.PadicLevelBounds.CellAssignment
 open Matrix Polynomial NumberField
 open E (ComplexSubfield)
 open Transfer4 (Lower2)
 open W (reindexRat)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 theorem effective_stabilizer_core_bound (hO : GeometricPointStabilizers.SubgroupClosureAndRationality) (hE : ResiduePowerLifting) (hA : arithmeticGroupFacts) : PureShimuraBounds2.EffectiveStabilizerBounds.simpleDomainStabilizerBound := by
   rintro hC D R₀ paramN hDBound hLevel25 _ hDomination ⟨hCard, _, hT⟩ ⟨hSqTermNonneg, _, hR⟩ hf
   have fx : ∀ (F : ComplexSubfield) [FiniteDimensional ℚ F] z, (∀ σ : IsIntegralAutomorph, IsRelated2 F σ (.refl ℂ) → σ z = z) → z ∈ F := fun _ _ _ => CayleyChart.hPartitionFixed
@@ -127,9 +127,9 @@ theorem effective_stabilizer_core_bound (hO : GeometricPointStabilizers.Subgroup
   rw [modularAction, mulVec_mulVec, ← (commutes_proj_of_commutes_ad R (fun s _ => lie_center_map_aut σ hε s) j).1, ← termIndex b, show σ ∘ Rat.castHom ℂ ∘ a = Rat.castHom ℂ ∘ a from
     funext fun _ => map_ratCast σ _, ← mulVec_mulVec, ← mulVec_mulVec] at this
   exact this.trans (mulVec_zero _).symm
-end PureShimura2.hEAux7.CellAssignment
+end PureShimura2.PadicLevelBounds.CellAssignment
 namespace PureShimura2.GeometricPointStabilizers.PullbackFixedSpaces
-open Matrix PureShimura2.Z.logT hFamilyBound2
+open Matrix PureShimura2.Z.logT OrbitClosuresAndStabilizers
 open PureShimura2.LinearGroup (roundedWeight_le_scaled arithmetic_action_inv_apply2)
 open PureShimura2.EntrywiseAnalyticAt.P (arithmeticAction_mul_apply arithmeticAction_one_apply)
 open PureShimura2.H (modularAction)

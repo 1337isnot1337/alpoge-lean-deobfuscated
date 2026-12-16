@@ -16,18 +16,18 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix Filter Topology PureShimura2.L PureShimura2.E PureShimura2.E.TorsionApproximation MeasureTheory RealInnerProductSpace
 open W (FrameworkConditions realSquareMatrix reindexRat approxClosure IsReduced2)
 open Siegel2.FrobeniusProjectiveFiltration.Height3 (encodedChartWitness)
 open H.SpecializationSeparation (pow_const3)
-theorem main_theorem_of_components5 (tensor2 : ModelDimensionFormula) (gp : QuadraticFieldExtensionBound) (num : NumericalDomainBounds) (hFrame25 : ReductionTheoryBounds) (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) (tr : HasPairedFlagTransfer) (coordForm : EmbeddingConjugacy) (gatherAt : PureShimuraBounds2.WeightedTensor.AdaptedPolynomialBasis) (routing_lower_bound : Siegel2.GramDeterminantBounds) (derivation_kernel_of_local_constancy : DerivationKernelCondition)
+theorem main_theorem_of_components5 (tensor2 : ModelDimensionFormula) (gp : QuadraticFieldExtensionBound) (num : NumericalDomainBounds) (hFrame25 : ReductionTheoryBounds) (inner_frame_apply_eq_matrix_sum : ModularFunctionBounds.BoundedThetaSetupExists) (tr : HasPairedFlagTransfer) (coordForm : EmbeddingConjugacy) (gatherAt : PureShimuraBounds2.WeightedTensor.AdaptedPolynomialBasis) (routing_lower_bound : Siegel2.GramDeterminantBounds) (derivation_kernel_of_local_constancy : DerivationKernelCondition)
     (approximate_nilpotent_ad_exp : ArithmeticElementsLiftToSiegel) (uniform_bound_implication : fundamentalCoverCountBound) (lieCenter : BoundedGeneratorAlgebraField) : BoundedRationalFrameApprox := by
   intro D₀ y₀ t₀ cut n
   obtain ⟨s₀, -, hS0, hS0Spec⟩ := cut.chartData2
   obtain ⟨r, hr, hRSpec, Z₀, T₀, hz⟩ := exists_small_prime_torsion_values hS0
   obtain ⟨hFinite, hRel⟩ := effective_adic_degree_bound T₀ hz
-  obtain ⟨d, hD⟩ := hDivMulLe.GaloisTransferData.exists_spread_gain_along_inclusion num lieCenter s₀ hS0Spec n
+  obtain ⟨d, hD⟩ := ModularFunctionBounds.GaloisTransferData.exists_spread_gain_along_inclusion num lieCenter s₀ hS0Spec n
   obtain ⟨c1, -, num⟩ := num n
   obtain ⟨c2, hFrame25⟩ := hFrame25 n
   obtain ⟨primeData, uniform_bound_implication⟩ := uniform_bound_implication n
@@ -81,4 +81,4 @@ theorem main_theorem_of_components5 (tensor2 : ModelDimensionFormula) (gp : Quad
   refine (mul_le_mul_of_nonneg_left (hAlphaSpec v) hZNonneg).trans (mul_assoc _ _ (hPolar D y v) ▸ mul_le_of_le_one_left (nn v) ?_)
   rw [div_pow, mul_div_assoc', div_le_one (pow_pos (by linarith) 2)]
   nlinarith
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

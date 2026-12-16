@@ -49,7 +49,7 @@ theorem normalized_integral_generators : CoreFoundations → NormalizedIntegralG
     · exact ⟨1, fun _ => rfl, fun h => by rw [(k.move N K I 1).1]; exact hT _ (h₀ v fun s => m ⟨s, h⟩)⟩
   choose g hgEqOne three_le_two_pow_I_one using ch
   obtain ⟨γ, t, t0, hApprox, ht⟩ := g1 S₀ g hgEqOne
-  obtain ⟨G, hG⟩ := hFinalCond.exists_integral_homogeneous_generators (D := D) (c := c') ((Nat.mul_le_mul_left 2 hPowLe).trans (le_add_self.trans (le_add_self.trans hC.le))) (move γ I)
+  obtain ⟨G, hG⟩ := DedekindIdealGenerators.exists_integral_homogeneous_generators (D := D) (c := c') ((Nat.mul_le_mul_left 2 hPowLe).trans (le_add_self.trans (le_add_self.trans hC.le))) (move γ I)
   have hTopMem := ValuationSubring.mem_top (K := K)
   obtain ⟨G₀, rfl, e₀⟩ := hG ⊤
   have m₂ := (k.hEquationTransfer N n 0 0 K I γ).2 D m₁

@@ -91,7 +91,7 @@ theorem exists_scaled_init_submodule_proof (cartier_trace_bound_proof : UniformB
   have f2 : (span Ω {θ ^ a} * toFamily2 Ω s).FG := (fg_span_singleton _).mul (span_range_fg _)
   have le : primesAtTop ≤ atTop := inf_le_left
   unfold CartierCompatible consistentBlockSum
-  filter_upwards [eventually_all.2 fun i => eventually_reduce_mem_span_pow hW x (X i) (e i) (h i) d (hγ i) (hP i), (reductionAxioms_holds W hW Qbar Ω).1, (reductionAxioms_holds W hW Qbar R).1, DerivationHeights.ModPReduction.hPos13.eventually_prime2,
+  filter_upwards [eventually_all.2 fun i => eventually_reduce_mem_span_pow hW x (X i) (e i) (h i) d (hγ i) (hP i), (reductionAxioms_holds W hW Qbar Ω).1, (reductionAxioms_holds W hW Qbar R).1, DerivationHeights.ModPReduction.GradedModuleValuations.eventually_prime2,
     (residue_degree_trace_compat W hW Ω R).2 τ t D₀ (survives h₀), (residue_degree_trace_compat W hW R R).2 _ _ D' (survives h'),
     (eventually_gt_atTop (m * (c * a + 1) * (m * q) + 1)).filter_mono le,
     eventually_all.2 fun i => (eventually_gt_atTop (m * (c * a + 1) * B i + 1)).filter_mono le,
@@ -108,7 +108,7 @@ theorem exists_scaled_init_submodule_proof (cartier_trace_bound_proof : UniformB
   obtain ⟨E₀, f₀, -⟩ := hStable14
   obtain ⟨E, f, hE⟩ := hStableAux2
   haveI : IsScalarTower (upperThreshold (W Qbar p)) (upperThreshold (W Ω p)) (upperThreshold (W R p)) := .of_algebraMap_eq fun c => by
-    obtain ⟨c, rfl⟩ := DerivationHeights.ModPReduction.hPos13.reduce_surjective2 _ c
+    obtain ⟨c, rfl⟩ := DerivationHeights.ModPReduction.GradedModuleValuations.reduce_surjective2 _ c
     rw [← reduce_algebraMap2, ← reduce_algebraMap2, ← reduce_algebraMap2, ← IsScalarTower.algebraMap_apply]
   have hReduceComp : residueImage2 (W R p) ∘ Sum.elim (algebraMap Ω R ∘ t) y = Sum.elim (algebraMap (upperThreshold (W Ω p)) (upperThreshold (W R p)) ∘ residueImage2 (W Ω p) ∘ t) (residueImage2 (W R p) ∘ y) := funext fun i => by
     rcases i with i | i

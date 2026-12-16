@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace.AnalyticRigidity
 open Matrix Complex NumberField
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 HasIntegralHeightBound)
 variable {g M : ℕ}
 
 def hSizeBound8 (k : ComplexSubfield) (u : LayeredIndex g M → k) (T : Finset (LayeredIndex g M)) (φ : k →+* ℂ) (c₁ : LayeredIndex g M) (p : ℕ) : Prop :=

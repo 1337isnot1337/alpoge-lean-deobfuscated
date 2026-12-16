@@ -123,6 +123,6 @@ theorem eq_add_shift_of_proportional_theta (h : CellAssignment Ω) (N₀ : N ≠
   obtain ⟨l, hl⟩ := h.exists_lattice_of_levelTwo_proportional (a := (2 : ℝ)⁻¹ • a) (a' := (2 : ℝ)⁻¹ • a') (c := c) (funext fun b => by
     rw [Pi.smul_apply, key, key, e, Pi.smul_apply])
   refine ⟨(2 : ℤ) • l, ?_⟩
-  rw [hBetaLe5.latticePoint_zsmul, Int.cast_ofNat, ← smul_inv_smul₀ (two_ne_zero (α := ℝ)) a, hl, smul_add, smul_inv_smul₀ two_ne_zero]
+  rw [PiIExponential.latticePoint_zsmul, Int.cast_ofNat, ← smul_inv_smul₀ (two_ne_zero (α := ℝ)) a, hl, smul_add, smul_inv_smul₀ two_ne_zero]
 
 end PeriodLatticeRealization

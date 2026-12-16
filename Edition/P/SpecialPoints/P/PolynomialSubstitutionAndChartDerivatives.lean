@@ -8,7 +8,7 @@ import P.SpecialPoints.P.PuncturedPolydiscAndPolynomialCalculus
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.HeightSizeComparisons.hFLe3
+namespace PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds
 open PureShimura2 Matrix Complex Filter Topology MvPolynomial
 
 theorem total_degree_aeval_le_sq {r r' b : ℕ} {P : MvPolynomial (Fin r) ℂ} {Q : Fin r → MvPolynomial (Fin r') ℂ} (p : P.totalDegree ≤ b)
@@ -80,4 +80,4 @@ theorem Comparison3 (c2 : scaleFactor5.LocalChartsExist) : DensePeriodSubspaceIs
     Finset.mul_sum, mul_assoc]
   exact Finset.sum_comm
 
-end PureShimuraBounds2.HeightSizeComparisons.hFLe3
+end PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds

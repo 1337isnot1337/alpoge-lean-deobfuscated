@@ -17,7 +17,7 @@ open Siegel2.F
 variable {A κ : Type} [Fintype κ] {X Y : Set A} {θ : A → κ → ℂ}
 
 theorem eval_smul_of_isHomogeneous6 {P : MvPolynomial κ ℂ} {k : ℕ} (h : P.IsHomogeneous k) (s : ℂ) (x : κ → ℂ) :
-    eval (s • x) P = s ^ k * eval x P := Siegel2.hMulBound6.evalTwo_smul_of_isHomogeneous h (RingHom.id ℂ) s x
+    eval (s • x) P = s ^ k * eval x P := Siegel2.CongruenceAndGaloisLifting.evalTwo_smul_of_isHomogeneous h (RingHom.id ℂ) s x
 theorem exists_homogenization4 (P : MvPolynomial κ ℂ) (c₀ : κ) {e : ℕ} (he : P.totalDegree ≤ e) : ∃ Q : MvPolynomial κ ℂ,
     Q.IsHomogeneous e ∧ ∀ x : κ → ℂ, x c₀ ≠ 0 → eval x Q = x c₀ ^ e * eval (fun c => x c / x c₀) P := by
   refine ⟨∑ k ∈ Finset.range (P.totalDegree + 1), MvPolynomial.X c₀ ^ (e - k) * homogeneousComponent k P,

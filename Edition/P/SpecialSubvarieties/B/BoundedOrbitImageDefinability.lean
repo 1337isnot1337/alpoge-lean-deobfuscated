@@ -61,9 +61,9 @@ theorem coord_algebraic_bound (al : PureShimuraBounds2.Ackermann2.algebraicBound
   have := alg_bound_mono (bounded_mul6 (bounded_inv c) a (eq_zero_of_zsmul_eq_zero b')) (iterate_le_A_one_of_large b')
   rwa [Int.cast_natCast, inv_mul_cancel_left₀ (Nat.cast_ne_zero.2 s0), LevelVector, LevelVector] at this
 theorem bound_of_permutationExpansion {σ : Type} [Fintype σ] {P : MvPolynomial σ ℤ} {D : ℕ} (h : HasPermutationExpansion P D (2 ^ D)) : productCoeff (2 ^ D) (map (Int.castRingHom ℂ) P) :=
-  ⟨le_trans (Finset.sup_mono (support_map_subset _ _)) ((Siegel2.FrobeniusProjectiveFiltration.hTwoLeShift.weight_polynomial_matrix_bound σ P D _ h).1.trans Nat.lt_two_pow_self.le), fun m => by
+  ⟨le_trans (Finset.sup_mono (support_map_subset _ _)) ((Siegel2.FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.weight_polynomial_matrix_bound σ P D _ h).1.trans Nat.lt_two_pow_self.le), fun m => by
     rw [coeff_map]
-    exact of_int_cast_abs_le (c := P.coeff m) (by exact_mod_cast (Siegel2.FrobeniusProjectiveFiltration.hTwoLeShift.weight_polynomial_matrix_bound σ P D _ h).2 m) Nat.one_le_two_pow⟩
+    exact of_int_cast_abs_le (c := P.coeff m) (by exact_mod_cast (Siegel2.FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.weight_polynomial_matrix_bound σ P D _ h).2 m) Nat.one_le_two_pow⟩
 theorem sectionDefect_polynomial_vanishing {s : PureShimuraBounds2.K.Sc} {α σ : Type} [FiniteCoords ℂ α] [Fintype σ] (f : α → σ → ℂ) {i j k D : ℕ} [h : polyQbar ℂ s f i] [levelPowerOperator s (card σ) k] [levelPowerOperator s D j]
     {𝒢 : Set (MvPolynomial σ ℤ)} (g : ∀ P ∈ 𝒢, HasPermutationExpansion P D (2 ^ D)) :
     IsBoundedDefinable complexEquality s (fun _ a => ∀ P ∈ 𝒢, aeval (f a) P = 0) (max i (max j k) + 20) := by

@@ -11,16 +11,16 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.HeightsFromUniform
+namespace PureShimura2.PadicLevelBounds.HeightsFromUniform
 open Matrix Finset LevelBoundAlgebraic LiftedCellExistence ModularImageIndex PureShimura2.L NumberField
 open E (ComplexSubfield)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open W (reindexRat)
 section
 variable {D D₁ : Datum2} {F : ComplexSubfield} {ε : SquareMatrix D.n ℂ} {q : ℕ} (b : GaloisTransferData D D₁ F ε q) {A : FiniteGrowthAlgebra D₁.n}
 end
 set_option maxHeartbeats 800000 in
-theorem heightsFromUniform_holds [PureShimuraBounds2.T.Sc] (cls : PureShimura2.hEAux7.T.SchemeClassFromZeroBound) (ex : ResiduePowerLifting) (arithmetic_group_properties_hold : arithmeticGroupFacts) (pl : BoundedSplitPrimeForPairs) : PureShimura2.hEAux7.T.heightsStatementFromUniform := by
+theorem heightsFromUniform_holds [PureShimuraBounds2.T.Sc] (cls : PureShimura2.PadicLevelBounds.T.SchemeClassFromZeroBound) (ex : ResiduePowerLifting) (arithmetic_group_properties_hold : arithmeticGroupFacts) (pl : BoundedSplitPrimeForPairs) : PureShimura2.PadicLevelBounds.T.heightsStatementFromUniform := by
   intro c₁
   obtain ⟨cc, cls⟩ := cls (c₁ * c₁)
   refine ⟨(6 + 1 + 1) * cc + c₁ + 5, fun D D' D₁ i c q q₁ s τ b qq hn hF sp => ?_⟩
@@ -221,4 +221,4 @@ theorem heightsFromUniform_holds [PureShimuraBounds2.T.Sc] (cls : PureShimura2.h
   · obtain ⟨-, -, ⟨k₄, -, hK4Eq, hK4Spec⟩, -⟩ := hx _ z0
     exact ⟨k₄⁻¹.1.map ρ, swapLabel (Y := GeneralLinearGroup.map ρ.toRingHom k₄) (e.trans (by rw [← hK4Eq]; rfl)),
       map_sub_one4 _ ρ ▸ hK4Spec ▸ (hRootUnityBound l ρ ζ _ z0 (sq_nonneg _) h).2⟩
-end PureShimura2.hEAux7.HeightsFromUniform
+end PureShimura2.PadicLevelBounds.HeightsFromUniform

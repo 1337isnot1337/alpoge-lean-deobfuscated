@@ -11,7 +11,7 @@ noncomputable section
 namespace TorsionPoints2
 open Matrix Module
 open Siegel2 (CoordinateFamily LaurentPoly)
-open Siegel2.hErrorNonneg2 (ComplexSubfield)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield)
 open GrowthBounds (ScaleAtLeast65536)
 open Fintype (card)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra

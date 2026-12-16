@@ -11,7 +11,7 @@ import P.Siegel.P.PolynomialBoundedFunctionsAndValuations
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.heightSubmodule.hHost
+namespace PureShimura2.heightSubmodule.ValuationConjugation
 open Matrix Complex MvPolynomial PureShimura2.Datum2 PureShimura2.H PureShimura2.H.ConjugateThetaCoordinates PureShimura2.H.SpecializationSeparation PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P
 open Siegel2.FrobeniusProjectiveFiltration (intPolyEval)
 open Siegel2.FrobeniusProjectiveFiltration.Height3 (encodedChartWitness)
@@ -145,4 +145,4 @@ theorem block_statements_of_torsion_inputs : mainImplication := by
   exact valuation_conj_lt_one ((isUnit_iff_isUnit_det _).1 (linearIndependent_rows_iff_isUnit.1 (linearIndependent_iff_card_eq_finrank_span.2
     ((Fintype.card_fin _).trans (g1.1.1.1.symm.trans (rank_eq_finrank_span_row g)))))) hs hComp10 i j
 
-end PureShimura2.heightSubmodule.hHost
+end PureShimura2.heightSubmodule.ValuationConjugation

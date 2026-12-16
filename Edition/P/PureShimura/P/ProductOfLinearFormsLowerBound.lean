@@ -8,7 +8,7 @@ import P.PureShimura.R.ReductionCellsPeakFormsAndFourierVanishing
 set_option autoImplicit false
 
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix Complex
 open Metric Filter Topology
 open scoped ComplexOrder
@@ -108,4 +108,4 @@ theorem bounded_frac_span_generators2 : ProductLowerBound := by
   calc ‖x‖ ^ Fintype.card G = 1 / m * (‖x‖ ^ Fintype.card G * m) := by field_simp
     _ ≤ 1 / m * (‖x‖ ^ Fintype.card G * f u) := by gcongr
 
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

@@ -8,7 +8,7 @@ import P.MixedShimura.M.MatrixEntryBoundsAndRationalSpans
 set_option autoImplicit false
 set_option linter.deprecated false
 noncomputable section
-namespace MixedShimura2.hCoordBounds
+namespace MixedShimura2.ParabolicLieAlgebraBounds
 open Matrix Complex Siegel2 Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
@@ -232,4 +232,4 @@ theorem pairedConstruction (l1 : coefficientNorm2) (routing_lower_bound : GramDe
   rw [← inv_smul_smul₀ hQRatNeZero v1, ← inv_smul_smul₀ hQRatNeZero s1, ← hVCastEq, ← is] at hCoeffBounds4
   exact hCoeffBounds4
 
-end MixedShimura2.hCoordBounds
+end MixedShimura2.ParabolicLieAlgebraBounds

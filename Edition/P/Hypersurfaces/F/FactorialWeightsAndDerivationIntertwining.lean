@@ -11,7 +11,7 @@ noncomputable section
 open MvPolynomial
 
 namespace SmoothHypersurfaces2.OperatorModel
-namespace hNPos4
+namespace FactorialWeightsAndDerivations
 variable {n : ℕ}
 
 theorem mul_map_eq_of_derivation_on_X {R : Type} [Ring R] [Algebra ℂ R] (ψ : ComplexPolynomial n →ₐ[ℂ] R) (B : R) (δ : Derivation ℂ (ComplexPolynomial n) (ComplexPolynomial n)) (h : ∀ j, B * ψ (X j) = ψ (X j) * B + ψ (δ (X j)))
@@ -64,8 +64,8 @@ theorem ex (d : ℕ) (l : ComplexPolynomial n →ₗ[ℂ] ℂ) : ∃ p : Complex
   split_ifs with h
   · exact mul_div_cancel₀ _ (factorialWeight_ne_zero a)
   · rw [homogeneousComponent_of_mem (isHomogeneous_monomial 1 rfl), if_neg fun q => h q.ge, map_zero, mul_zero]
-end hNPos4
-open hNPos4
+end FactorialWeightsAndDerivations
+open FactorialWeightsAndDerivations
 
 theorem weyl_representation_of_model : SmoothnessLaws → CommutingPolynomialEvaluation2 → FoundationalBounds → OffTangentKernelVector := by
   intro _ cm _ n S _ _ M d F ξ φ d1 hφ hF hξ hRank

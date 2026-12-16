@@ -14,7 +14,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.ChartSaturation
+namespace PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
 open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex)
 theorem main_statement_of_all_inputs (output : boundedFiberWitnesses) (auxInput5 : ThetaTruncationEstimates) (hPt : ChartSectionDensityFacts) (el : liftingProperty) (eps : EtaleDiagonalIdempotent) (frobeniusLift_package_of_inputs : LiftAdmissibleAndUnique) (chart_frobenius_lift_theorem : InitialStructureAndFrobeniusCriterion) (nb : UniversalChartLiftData) (span : HeckeTransferCompatibility) (inc : GroupMembershipDescends)
@@ -57,4 +57,4 @@ theorem main_statement_of_all_inputs (output : boundedFiberWitnesses) (auxInput5
   refine κ.change_support_weight_bound (J := J) r m (hs _ (mul_mem_fixedMatrices (inv_mem_fixedMatrices κ.hRelation3 m) m')) ⟨s, α, E, ε, translation_bound_of_uses_steps al, on, u, ?_⟩ f v
   rw [mul_nonsing_inv_cancel_left _ _ (bounded_det2 (isLatticeAutomorphism_weightZero κ.hRelation3 m))]
   exact congrMod_trans (congrMod_symm hxSecond) (congrMod_trans c (congrMod_mul_left g' y2)))
-end PureShimura2.hCoordBounds.ChartSaturation
+end PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation

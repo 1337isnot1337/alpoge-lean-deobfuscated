@@ -8,7 +8,7 @@ import P.PureShimura.T.TorusFixingAndResidueLemmas
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.coordDiff
+namespace PureShimura2.FrobeniusChartsAndTransfer.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A LatticeModel LatticeModel.K LatticeModel.A Complex IsLocalRing Filter
 open Transfer4 (WeightedLieData)
 open SecondAuxIndex (selectCoordinateBlock torusElement2)
@@ -353,4 +353,4 @@ theorem heights_from_uniform_assembly (w : boundedFiberWitnesses) (exists_rat_po
     linear_combination (norm := noncomm_ring) e.P₀ * hEq * e.P₀⁻¹            + e.P₀ * netParams e (torusElement2 e.H₀ v) * d.ignoreExtra * g * netParams e (torusElement2 e.H₀ u) * g' * e.P₀⁻¹ -
       e.P₀ * g * netParams e (torusElement2 e.H₀ u) * g' * d.ignoreExtra * netParams e (torusElement2 e.H₀ v) * e.P₀⁻¹
 
-end PureShimura2.hCoordBounds.coordDiff
+end PureShimura2.FrobeniusChartsAndTransfer.coordDiff

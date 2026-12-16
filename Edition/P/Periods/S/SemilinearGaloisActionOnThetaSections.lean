@@ -51,7 +51,7 @@ theorem coordTheta_mem (σ : Γ) (r : ℕ) (t : RatCharSpace (Fin g)) : scaledTr
       (Nat.cast_ne_zero.2 (by positivity) : (((2 * s * k) ^ (2 * g) : ℕ) : ℂ) ≠ 0), Nat.cast_smul_eq_nsmul, hu]
     exact Submodule.sum_mem _ fun l _ => Submodule.smul_mem _ _ (rational_translate_mem m _)
   have m₂ := rational_translate_mem m₁ (((2 * s : ℕ) : ℚ)⁻¹ • (t - hpq2 b))
-  rw [translate_scaled_theta, Submodule.smul_mem_iff _ (hBetaLe5.ex_ne_zero _), nsmul_inv_smul s₁, sub_add_cancel] at m₂
+  rw [translate_scaled_theta, Submodule.smul_mem_iff _ (PiIExponential.ex_ne_zero _), nsmul_inv_smul s₁, sub_add_cancel] at m₂
   convert rescale_mem m₂ s₁ r using 2 with x
   rw [scaledTranslatedTheta, scaledTranslatedTheta, smul_smul, mul_div_cancel₀ _ (Nat.cast_ne_zero.2 s₁)]
 
@@ -90,8 +90,8 @@ theorem exists_eigenvalue_of_fixing_torsion (r₀ : r ≠ 0) (hr : Even r)
     have c' := move a (nsmul_mem_of_dvd2 (m := k * r) (by rw [mul_smul]; exact X.exponent _ ha) ⟨k * r, by ring⟩)
     obtain ⟨l, hl⟩ := mem_intLattice_iff.1 ha
     have e : (((r • a).1 ⬝ᵥ (r • a).2 : ℚ) : ℂ) = (l.1 ⬝ᵥ l.2 : ℤ) := by simp [hl, ofIntPair2, dotProduct]
-    rw [translate_theta_of_integral_multiple X.siegelProof ha, show hyPolar 0 (r • a) = 0 by simp [hyPolar], mul_zero, add_zero, e, hBetaLe5.ex_intCast] at c'
-    rw [e, hBetaLe5.ex_intCast]
+    rw [translate_theta_of_integral_multiple X.siegelProof ha, show hyPolar 0 (r • a) = 0 by simp [hyPolar], mul_zero, add_zero, e, PiIExponential.ex_intCast] at c'
+    rw [e, PiIExponential.ex_intCast]
     exact conjugate_unique_of_weak (weak_translate h.to_weak a) (h.to_weak.smul _) c'
       (by simpa only [map_zpow₀, map_neg, map_one] using c.smul ((-1) ^ (l.1 ⬝ᵥ l.2)))
   refine ⟨d, fun o => scaled_theta_translate_ne_zero X.siegelProof r₀ 0 (eq_zero_of_vanish_on_rational_points X.siegelProof
@@ -105,7 +105,7 @@ theorem exists_eigenvalue_of_fixing_torsion (r₀ : r ≠ 0) (hr : Even r)
       rw [show r ^ 2 * k ^ 2 = k * (r * k) * r by ring, mul_smul, nsmul_inv_smul r₀, mul_smul]
       exact X.exponent _ mem)
     have e : translateWitt (r ^ 2 : ℕ) (withTensor ((r : ℚ)⁻¹ • t)) (scaledTranslatedTheta X.Ω r 0) = scaledTranslatedTheta X.Ω r t := by
-      rw [translate_scaled_theta, nsmul_inv_smul r₀, add_zero, show hyPolar 0 t = 0 by simp [hyPolar], Rat.cast_zero, hBetaLe5.ex_zero,
+      rw [translate_scaled_theta, nsmul_inv_smul r₀, add_zero, show hyPolar 0 t = 0 by simp [hyPolar], Rat.cast_zero, PiIExponential.ex_zero,
         one_smul]
     rw [← e]
     convert c' using 1

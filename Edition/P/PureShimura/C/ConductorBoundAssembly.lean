@@ -12,12 +12,12 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix NumberField
 open E (ComplexSubfield IsMinimalFlat)
 open GeometricPointStabilizers (AllIntegral DiagonalTorsion ExplicitAbc respectsWeights HasIntegralScaling IsAnalyticallyIrreducible)
 open W (isIrreducibleDatum)
-theorem conductor_bound_of_inputs [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] (hPolyClosure : PureShimura2.hEAux7.T.polynomialClosureProperties) (hClosureInput : BoundedSplitPrimeForPairs) (hF : ProjectiveEmbeddingFromForms) : PureShimura2.hEAux7.T.conductorBoundStatement := by
+theorem conductor_bound_of_inputs [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] (hPolyClosure : PureShimura2.PadicLevelBounds.T.polynomialClosureProperties) (hClosureInput : BoundedSplitPrimeForPairs) (hF : ProjectiveEmbeddingFromForms) : PureShimura2.PadicLevelBounds.T.conductorBoundStatement := by
   intro D D'
   obtain ⟨c₀, hc₀⟩ := hPolyClosure D.n D'.n
   refine ⟨max c₀ 2, fun c hc => ?_⟩
@@ -193,4 +193,4 @@ theorem conductor_bound_of_inputs [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.
         rw [← pow_mul, mul_pow]
         exact Nat.mul_le_mul (Nat.pow_le_pow_right hq (Nat.le_add_right _ _))
           (Nat.pow_le_pow_right hG (by rw [Nat.mul_comm T']; exact Nat.le_add_left _ _))
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

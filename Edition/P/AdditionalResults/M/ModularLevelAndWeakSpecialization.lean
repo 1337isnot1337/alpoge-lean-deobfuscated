@@ -168,8 +168,8 @@ theorem card_add_trdeg_le_card_add_trdeg {n : ℕ} {K C : IntermediateField ℚ 
   have h2 : growthRate C A ≤ growthRate (IntermediateField.adjoin K B) A := trdeg_le_of_field_map φ (fun _ => rfl) A
   have h3 : growthRate C (Set.range fun i : S => ξ i) ≤ growthRate C A :=
     (AlgebraicIndependent.matroid C ℂ).eRk_mono (by rintro _ ⟨i, rfl⟩; exact ⟨i, rfl⟩)
-  have hξ : ((rangeTrDeg K ξ : ℕ) : ℕ∞) = growthRate K A := TorusUnlikelyIntersections.hErrorNonneg2.trDeg_toNat_cast ξ
-  have hCastRankEq : ((rangeTrDeg K (fun i : J => ξ i) : ℕ) : ℕ∞) = growthRate K B := TorusUnlikelyIntersections.hErrorNonneg2.trDeg_toNat_cast _
+  have hξ : ((rangeTrDeg K ξ : ℕ) : ℕ∞) = growthRate K A := TorusUnlikelyIntersections.TranscendenceDegreeComparison.trDeg_toNat_cast ξ
+  have hCastRankEq : ((rangeTrDeg K (fun i : J => ξ i) : ℕ) : ℕ∞) = growthRate K B := TorusUnlikelyIntersections.TranscendenceDegreeComparison.trDeg_toNat_cast _
   have key : ((S.card + 1 + rangeTrDeg K (fun i : J => ξ i) : ℕ) : ℕ∞) ≤
       (((T1 \ I).card + 1 + rangeTrDeg K ξ : ℕ) : ℕ∞) := by
     have e1 : ((S.card + 1 + rangeTrDeg K (fun i : J => ξ i) : ℕ) : ℕ∞) = (S.card : ℕ∞) + 1 + growthRate K B := by
@@ -210,7 +210,7 @@ theorem boundedThetaComparison_of_components (hL : ModularLevelBound) (hW : Weak
     by_cases hS : S = ∅
     · subst hS
       have h1 : rangeTrDeg K (fun i : J => ξ i) ≤ rangeTrDeg K ξ :=
-        EllipticZilberPink.hErrorProduct.trDeg_le_of_isAlgebraic_adjoin _ _ fun j => isAlgebraic_algebraMap (R := IntermediateField.adjoin K (Set.range ξ))
+        EllipticZilberPink.TranscendenceDegreeAndGerms.trDeg_le_of_isAlgebraic_adjoin _ _ fun j => isAlgebraic_algebraMap (R := IntermediateField.adjoin K (Set.range ξ))
           (A := ℂ) ⟨ξ j, IntermediateField.subset_adjoin _ _ ⟨j, rfl⟩⟩
       have h2 : I.card ≤ T1.card := Finset.card_le_card pos.sub
       simp only [Finset.card_empty]

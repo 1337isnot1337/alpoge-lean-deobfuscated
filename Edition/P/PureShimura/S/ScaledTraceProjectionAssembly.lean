@@ -8,7 +8,7 @@ import P.PureShimura.A.AutomorphismsFixingCellAssignments
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.H
+namespace PureShimura2.SubdataAndModularForms.H
 open Matrix Complex Filter Topology
 open W (norm2 realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn)
 open EntrywiseAnalyticAt (blockMinGram tensor2 domainActionMatrix ProjectiveThetaImageInvariance hasFamilySizeWithAdvice Control BoundedEquationFamily)
@@ -17,7 +17,7 @@ open N.ComplexStructureProjections (BoundedEntries HasPolynomialCoordinates anal
 open EntrywiseAnalyticAt.Y (chosenPoint movesTo_movedPoint sigma_equivariant chosenPoint_eq rational_action_mul isAutomorphism_e2_shift blockMinGram_mul_norm_sq_eq e2_zero3 matrixPointMap_mem_subalgebra eq_mulVec_of_movesTo_real analyticAt_comp_holomorphic indicatorWeight)
 open EntrywiseAnalyticAt.P (finite_coord_valuations_below_one integral_automorph_props base_point_mem_domain)
 open U
-open scoped N.hBound6
+open scoped N.NilpotentOrbitDegeneration
 
 theorem exists_scaled_trace_projection (u : cellCoverExists) (hAux54 : cellEigenspaceBounds) (qx : periodicDecayBound) : boundedQuotientFamily := fun n => by
   obtain ⟨c₂, -, hAux54⟩ := hAux54 n
@@ -101,4 +101,4 @@ theorem exists_scaled_trace_projection (u : cellCoverExists) (hAux54 : cellEigen
   linarith
 theorem exists_scaled_trace_projection_of_inputs : quotientDecayAssembly := fun _ u _ r q _ => exists_scaled_trace_projection u r q
 
-end PureShimura2.hPowDiv2.H
+end PureShimura2.SubdataAndModularForms.H

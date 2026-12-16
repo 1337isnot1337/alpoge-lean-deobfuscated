@@ -8,7 +8,7 @@ import P.PureShimura.E.EtaleModPChartsAndFrobeniusStructures
 import P.PureShimura.P.PadicFormalLiftsAndEtaleResidueFields
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.ramanujanIdentities
+namespace PureShimura2.FrobeniusChartsAndTransfer.ramanujanIdentities
 open LatticeModel
 open Ideal.Quotient (mk mk_surjective)
 
@@ -68,4 +68,4 @@ theorem exists_poly_derivation_extends (el : liftingProperty) (ex : liftExists4)
   change (p : T) * _ = p * _
   rw [← t1, ← t2, hGammaAgree, h T χ γ γ' g g' t]
 
-end PureShimura2.hCoordBounds.ramanujanIdentities
+end PureShimura2.FrobeniusChartsAndTransfer.ramanujanIdentities

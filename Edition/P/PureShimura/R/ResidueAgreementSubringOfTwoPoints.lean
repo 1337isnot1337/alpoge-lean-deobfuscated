@@ -9,7 +9,7 @@ import P.PureShimura.S.SubringChartsAndValueCompatibility
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.extendLie.hMonoParams
+namespace PureShimura2.extendLie.PadicChartDescent
 open Matrix PureShimura2.normProduct CompatibleTransport IsLocalRing
 open matrixSubring2 (FrameChartExistence)
 variable {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {K : TriBits} {W : CompatibleTransport D C s K} {l N p M : ℕ} {H : Transfer4.WeightedLieData s.N l} {v : Place2 p}
@@ -135,4 +135,4 @@ theorem residue_agreement_statement_of_inputs (de : existsWeightZeroQuotient) (h
     simp only [map_add, map_mul, map_natCast x, map_natCast x', residue_p_eq_zero, zero_mul]
     exact congrArg _ (DFunLike.congr_fun r f₀).symm
 
-end PureShimura2.extendLie.hMonoParams
+end PureShimura2.extendLie.PadicChartDescent

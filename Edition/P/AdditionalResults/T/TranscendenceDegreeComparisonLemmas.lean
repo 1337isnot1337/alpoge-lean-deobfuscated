@@ -12,7 +12,7 @@ import P.AdditionalResults.A.AlgebraicMatroidTranscendenceDegree
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace TorusUnlikelyIntersections.hErrorNonneg2
+namespace TorusUnlikelyIntersections.TranscendenceDegreeComparison
 
 open ModularFiniteness.S.AlgebraicMatroidTrdeg AlgebraicIndependent
 
@@ -235,4 +235,4 @@ theorem dyadicDependence_holds : TorusUnlikelyIntersections.SubstitutionDerivati
 
 end
 
-end TorusUnlikelyIntersections.hErrorNonneg2
+end TorusUnlikelyIntersections.TranscendenceDegreeComparison

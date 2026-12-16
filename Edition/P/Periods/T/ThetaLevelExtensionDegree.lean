@@ -56,7 +56,7 @@ private theorem theta_torsion_eq_phase_mul_value {Ω : Matrix (Fin g) (Fin g) �
     (l : (Fin g → ℤ) × (Fin g → ℤ)) :
     ∃ (n : ℤ) (r : LayeredIndex (Fin g) M), thetaChar Ω (scaledShiftPoint M l) = ex (1 / M ^ 2) ^ n * thetaNullValue M Ω r := by
   have e : point2 (0 : LayeredIndex (Fin g) 1) = 0 := by ext <;> simp [point2]
-  simpa [theta_const_eq_translate h, translateWitt, e, sym, hBetaLe5.ex_zero] using theta_division_eq_phase_mul_value h M₀ (one_dvd M) l 0
+  simpa [theta_const_eq_translate h, translateWitt, e, sym, PiIExponential.ex_zero] using theta_division_eq_phase_mul_value h M₀ (one_dvd M) l 0
 
 private theorem level_root_eq_higher_root_pow {k : ℕ} (N₀ : M * k ≠ 0) :
     ex (1 / M ^ 2) = ex (1 / (M * k : ℕ) ^ 2) ^ ((k : ℤ) ^ 2) := by
@@ -76,7 +76,7 @@ private theorem phase_eq_ex_pow (b : LayeredIndex (Fin g) M) :
   rw [Finset.sum_mul]
   exact Finset.sum_congr rfl fun i _ => by ring
 
-open hBetaLe5 in
+open PiIExponential in
 private theorem exists_theta_fourth_power_expansion2 {Ω : Matrix (Fin g) (Fin g) ℂ} (h : CellAssignment Ω) : ∃ c : LayeredIndex (Fin g) 2 → ℂ,
     (∀ x, Fintype.card (LayeredIndex (Fin g) 2) * thetaChar Ω ((1 / 2 : ℝ) • x) ^ 4 = ∑ b, c b * trivialAbelianVariety 2 Ω x b) ∧
       ∀ b x, c b * trivialAbelianVariety 2 Ω x b = ∑ d : LayeredIndex (Fin g) 2, ex (-2 * sym (point2 b) (localShiftPoint (up d))) *
@@ -107,26 +107,26 @@ theorem normalized_theta_pow_four_mem_span {Ω : Matrix (Fin g) (Fin g) ℂ} (h 
     exact level_root_eq_higher_root_pow M₀ ▸ zpow_mem root _
   have phase : ∀ (n : ℤ) l l', ex (n * sym (scaledShiftPoint 4 l) (scaledShiftPoint (ν := Fin g) 4 l')) ∈ K := fun n l l' => by
     convert zpow_mem small (n * (l.1 ⬝ᵥ l'.2 - l.2 ⬝ᵥ l'.1)) using 1
-    rw [← ex_int_mul, scaledShiftPoint, scaledShiftPoint, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right, hBetaLe5.sym_latticePoint]
+    rw [← ex_int_mul, scaledShiftPoint, scaledShiftPoint, PiIExponential.sym_smul_left, PiIExponential.sym_smul_right, PiIExponential.sym_latticePoint]
     congr 1
     push_cast
     ring
   have hFourTorsion : ∀ l, localShiftPoint l = scaledShiftPoint (ν := Fin g) 4 ((4 : ℤ) • l) := fun l => by
-    rw [scaledShiftPoint, hBetaLe5.latticePoint_zsmul, smul_smul]
+    rw [scaledShiftPoint, PiIExponential.latticePoint_zsmul, smul_smul]
     norm_num
   have hTwoTorsion : ∀ l, scaledShiftPoint 2 l = scaledShiftPoint (ν := Fin g) 4 ((2 : ℤ) • l) := fun l => by
-    rw [scaledShiftPoint, scaledShiftPoint, hBetaLe5.latticePoint_zsmul, smul_smul]
+    rw [scaledShiftPoint, scaledShiftPoint, PiIExponential.latticePoint_zsmul, smul_smul]
     norm_num
   have coeff : ∀ b, c b / κ ^ 3 ∈ K := fun b => by
     obtain ⟨b', hb⟩ := Function.ne_iff.1 (trivialAbelianVariety_ne_zero h even_two two_ne_zero 0)
     rw [theta_const_eq_translate h, translateWitt, zero_add] at hb
-    have ne : trivialAbelianVariety 2 Ω (scaledShiftPoint 2 (hBetaLe5.up b' - hBetaLe5.up b)) b ≠ 0 := by
-      have e : scaledShiftPoint 2 (hBetaLe5.up b' - hBetaLe5.up b) + point2 b = point2 b' := by
-        rw [hBetaLe5.torsionPoint_eq_inv_smul, hBetaLe5.torsionPoint_eq_inv_smul, scaledShiftPoint, ← smul_add, ← hBetaLe5.latticePoint_add, sub_add_cancel]
+    have ne : trivialAbelianVariety 2 Ω (scaledShiftPoint 2 (PiIExponential.up b' - PiIExponential.up b)) b ≠ 0 := by
+      have e : scaledShiftPoint 2 (PiIExponential.up b' - PiIExponential.up b) + point2 b = point2 b' := by
+        rw [PiIExponential.torsionPoint_eq_inv_smul, PiIExponential.torsionPoint_eq_inv_smul, scaledShiftPoint, ← smul_add, ← PiIExponential.latticePoint_add, sub_add_cancel]
       rw [theta_const_eq_translate h, translateWitt, e]
-      exact mul_ne_zero (hBetaLe5.ex_ne_zero _) (right_ne_zero_of_mul hb)
-    have e := hc' b (scaledShiftPoint 2 (hBetaLe5.up b' - hBetaLe5.up b))
-    generalize hBetaLe5.up b' - hBetaLe5.up b = l at ne e
+      exact mul_ne_zero (PiIExponential.ex_ne_zero _) (right_ne_zero_of_mul hb)
+    have e := hc' b (scaledShiftPoint 2 (PiIExponential.up b' - PiIExponential.up b))
+    generalize PiIExponential.up b' - PiIExponential.up b = l at ne e
     have value : trivialAbelianVariety 2 Ω (scaledShiftPoint 2 l) b / κ ∈ K := by
       obtain ⟨n, r, e⟩ := theta_division_eq_phase_mul_value h four_ne_zero (by norm_num : 2 ∣ 4) ((2 : ℤ) • l) b
       rw [hTwoTorsion, e, mul_div_assoc]
@@ -134,25 +134,25 @@ theorem normalized_theta_pow_four_mem_span {Ω : Matrix (Fin g) (Fin g) ℂ} (h 
     have sum : c b * trivialAbelianVariety 2 Ω (scaledShiftPoint 2 l) b / κ ^ 4 ∈ K := by
       rw [e, Finset.sum_div]
       refine sum_mem fun d _ => ?_
-      have e' : (1 / 2 : ℝ) • (scaledShiftPoint 2 l + localShiftPoint (hBetaLe5.up d)) = scaledShiftPoint 4 (l + (2 : ℤ) • hBetaLe5.up d) := by
-        rw [scaledShiftPoint, scaledShiftPoint, hBetaLe5.latticePoint_add, hBetaLe5.latticePoint_zsmul]
+      have e' : (1 / 2 : ℝ) • (scaledShiftPoint 2 l + localShiftPoint (PiIExponential.up d)) = scaledShiftPoint 4 (l + (2 : ℤ) • PiIExponential.up d) := by
+        rw [scaledShiftPoint, scaledShiftPoint, PiIExponential.latticePoint_add, PiIExponential.latticePoint_zsmul]
         push_cast
         module
-      obtain ⟨n, r, e''⟩ := theta_torsion_eq_phase_mul_value h four_ne_zero (l + (2 : ℤ) • hBetaLe5.up d)
+      obtain ⟨n, r, e''⟩ := theta_torsion_eq_phase_mul_value h four_ne_zero (l + (2 : ℤ) • PiIExponential.up d)
       rw [mul_div_assoc, mul_div_assoc, mul_div_assoc, ← div_pow, e', e'', mul_div_assoc]
-      refine mul_mem ?_ (mul_mem (hBetaLe5.ex_intCast _ ▸ zpow_mem (neg_mem (one_mem _)) _) (mul_mem ?_
+      refine mul_mem ?_ (mul_mem (PiIExponential.ex_intCast _ ▸ zpow_mem (neg_mem (one_mem _)) _) (mul_mem ?_
         (pow_mem (mul_mem (zpow_mem small n) (four r)) 4)))
-      · have := phase (-2) ((2 : ℤ) • hBetaLe5.up b) ((4 : ℤ) • hBetaLe5.up d)
-        rwa [← hFourTorsion, ← hTwoTorsion, scaledShiftPoint, ← hBetaLe5.torsionPoint_eq_inv_smul, Int.cast_neg, Int.cast_ofNat] at this
-      · simpa only [← hFourTorsion, ← hTwoTorsion, Int.cast_one, one_mul] using phase 1 ((4 : ℤ) • hBetaLe5.up d) ((2 : ℤ) • l)
+      · have := phase (-2) ((2 : ℤ) • PiIExponential.up b) ((4 : ℤ) • PiIExponential.up d)
+        rwa [← hFourTorsion, ← hTwoTorsion, scaledShiftPoint, ← PiIExponential.torsionPoint_eq_inv_smul, Int.cast_neg, Int.cast_ofNat] at this
+      · simpa only [← hFourTorsion, ← hTwoTorsion, Int.cast_one, one_mul] using phase 1 ((4 : ℤ) • PiIExponential.up d) ((2 : ℤ) • l)
     convert div_mem sum value using 1
     field_simp
-  have mem : ∀ b, trivialAbelianVariety 2 Ω (scaledShiftPoint M ((2 : ℤ) • hBetaLe5.up r)) b / κ ∈
+  have mem : ∀ b, trivialAbelianVariety 2 Ω (scaledShiftPoint M ((2 : ℤ) • PiIExponential.up r)) b / κ ∈
       Submodule.span K (Set.range fun r => thetaNullValue M Ω r / κ) := fun b => by
-    obtain ⟨n, r, e⟩ := theta_division_eq_phase_mul_value h M₀ (dvd_trans (by norm_num : 2 ∣ 4) hM) ((2 : ℤ) • hBetaLe5.up r) b
+    obtain ⟨n, r, e⟩ := theta_division_eq_phase_mul_value h M₀ (dvd_trans (by norm_num : 2 ∣ 4) hM) ((2 : ℤ) • PiIExponential.up r) b
     rw [e, mul_div_assoc]
     exact Submodule.smul_mem _ (⟨_, zpow_mem root n⟩ : K) (Submodule.subset_span ⟨r, rfl⟩)
-  rw [scaledShiftPoint, hBetaLe5.latticePoint_zsmul, smul_comm, ← hBetaLe5.torsionPoint_eq_inv_smul] at mem
+  rw [scaledShiftPoint, PiIExponential.latticePoint_zsmul, smul_comm, ← PiIExponential.torsionPoint_eq_inv_smul] at mem
   have e₁ := hc (((2 : ℤ) : ℝ) • point2 r)
   rw [smul_smul, show (1 / 2 : ℝ) * (2 : ℤ) = 1 by norm_num, one_smul] at e₁
   have e : (thetaNullValue M Ω r / κ) ^ 4 = Fintype.card (LayeredIndex (Fin g) 2) * thetaChar Ω (point2 r) ^ 4 /
@@ -180,34 +180,34 @@ theorem exists_theta_level_extension (M₀ : M ≠ 0) (h₄ : 4 ∣ M) {k : ℕ}
     rintro rfl
     refine trivialAbelianVariety_ne_zero (Ω := Ω) h (even_iff_two_dvd.2 (dvd_trans (by norm_num) h₄)) M₀ 0 (funext fun b => ?_)
     have e : thetaChar Ω (point2 b) = 0 :=
-      (mul_eq_zero.1 ((value b).trans (zero_mul _))).resolve_left (pow_ne_zero _ (hBetaLe5.ex_ne_zero _))
+      (mul_eq_zero.1 ((value b).trans (zero_mul _))).resolve_left (pow_ne_zero _ (PiIExponential.ex_ne_zero _))
     rw [theta_const_eq_translate h, translateWitt, zero_add, e, mul_zero, Pi.zero_apply]
   let := i.toAlgebra
   let u : Unit → ℂ := fun _ => ex (1 / (M * k : ℕ) ^ 2)
   obtain ⟨hAdjoinL, le₁⟩ := adjoin_degree_le_prod_of_pow_mem (K := L) (y := u) (n := fun _ => 2 * (M * k) ^ 2)
     (fun _ => Nat.le_mul_of_pos_right 2 (by positivity)) fun _ => by
       have : ((M * k : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 N₀
-      rw [← zpow_natCast, ← ex_int_mul, hBetaLe5.ex_eq_of_sub_even (t := 0) 1 (by
+      rw [← zpow_natCast, ← ex_int_mul, PiIExponential.ex_eq_of_sub_even (t := 0) 1 (by
         rw [Int.cast_natCast, Nat.cast_mul 2, Nat.cast_pow]
         field_simp
-        norm_num), hBetaLe5.ex_zero]
+        norm_num), PiIExponential.ex_zero]
       exact Submodule.subset_span (Set.mem_insert _ _)
   set E := IntermediateField.adjoin L (Set.range u)
   have root : ex (1 / (M * k : ℕ) ^ 2) ∈ E := IntermediateField.subset_adjoin _ _ ⟨(), rfl⟩
   have hExpMem : ex (1 / M ^ 2) ∈ E := level_root_eq_higher_root_pow N₀ ▸ zpow_mem root _
   have four : ∀ d : LayeredIndex (Fin g) 4, thetaChar Ω (point2 d) / κ ∈ E := fun d => by
     obtain ⟨j, hj⟩ := h₄
-    have e : point2 d = scaledShiftPoint M ((j : ℤ) • hBetaLe5.up d) := by
+    have e : point2 d = scaledShiftPoint M ((j : ℤ) • PiIExponential.up d) := by
       have : (j : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (right_ne_zero_of_mul (hj ▸ M₀))
-      rw [hBetaLe5.torsionPoint_eq_inv_smul, scaledShiftPoint, hBetaLe5.latticePoint_zsmul, smul_smul, hj]
+      rw [PiIExponential.torsionPoint_eq_inv_smul, scaledShiftPoint, PiIExponential.latticePoint_zsmul, smul_smul, hj]
       congr 1
       push_cast
       field_simp
-    obtain ⟨n, r, e'⟩ := theta_torsion_eq_phase_mul_value h M₀ ((j : ℤ) • hBetaLe5.up d)
+    obtain ⟨n, r, e'⟩ := theta_torsion_eq_phase_mul_value h M₀ ((j : ℤ) • PiIExponential.up d)
     rw [e, e', mul_div_assoc]
     refine mul_mem (zpow_mem hExpMem n) ?_
     convert div_mem (E.algebraMap_mem (y r)) (pow_mem hExpMem (∑ i, (r.1 i : ℕ) * (r.2 i : ℕ))) using 1
-    rw [div_eq_div_iff hKappaNe6 (pow_ne_zero _ (hBetaLe5.ex_ne_zero _)), mul_comm, value, mul_comm]
+    rw [div_eq_div_iff hKappaNe6 (pow_ne_zero _ (PiIExponential.ex_ne_zero _)), mul_comm, value, mul_comm]
     rfl
   let x : LayeredIndex (Fin g) (M * k) → ℂ := fun r => thetaNullValue (M * k) Ω r / κ
   obtain ⟨hAdjoinE, le₂⟩ := adjoin_degree_le_prod_of_pow_mem (K := E) (y := x) (n := fun _ => 4) (fun _ => by norm_num) fun r =>

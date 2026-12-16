@@ -10,7 +10,7 @@ import P.PureShimura.G.GoodReductionDehomogenization
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.extendLie.hTwoLeX2
+namespace PureShimura2.extendLie.DegreeProjectionAndEtale
 open PureShimura2.normProduct CompatibleTransport Subring
 open MatrixGroup (AuxiliaryBounds TorsionExponents Is)
 open MatrixGroup.AuxiliaryBounds (iota_injective ext_iota ev_rho rho_mul_apply rho_rho_inv degree_mul4 extended_degree_pow homogeneous_rho homogeneous_algebraMap coeff_torusCoaction_homogeneous torusCoaction_homogeneous torusCoaction_eval_one eq_zero_of_ev eq_of_agree_on_eigenvectors IsTrivialOn)
@@ -143,4 +143,4 @@ theorem heights_statement_holds : FormCharacterization := fun _ _ _ _ _ _ m _ _ 
       fun ⟨_, _, p, q, r⟩ => (h.iff q).1 r ▸ dehomog_integral_mem t h (m.mem_integral_iff.1 p).2⟩, fun _ _ v L =>
     ⟨fun u => let ⟨j, f, p, q, r⟩ := exists_homogeneous_preimage_B t h v L u; ⟨j, f, p, q, (h.iff q).2 r⟩, fun ⟨_, f, p, q, r⟩ => (h.iff q).1 r ▸ dehomog_mem_B t h v L f p⟩⟩
 
-end PureShimura2.extendLie.hTwoLeX2
+end PureShimura2.extendLie.DegreeProjectionAndEtale

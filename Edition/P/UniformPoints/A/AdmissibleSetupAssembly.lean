@@ -41,10 +41,10 @@ theorem exists_admissible_setup_of_inputs (rel : UniformPoints2.ComputableRelati
   have hNotAlg : ¬ Algebra.IsAlgebraic k W := fun _ => hTopNeBot (eq_bot_of_isAlgClosed_of_isAlgebraic ⊤)
   obtain ⟨n, z, D₀, m, g, hZProp, du, m0, hm, hGNe, hRelZero, r1⟩ := hData
   have nN : n ≤ N := by
-    obtain ⟨Y, hY⟩ := hAdjoin9.right_independent_of_basis_change ξ hRel2
+    obtain ⟨Y, hY⟩ := ValuationSpecialization.right_independent_of_basis_change ξ hRel2
     simpa using ((hZProp.1.map' j₀.injective).cardinalMk_le_trdeg.trans hY.cardinalMk_eq_trdeg.ge).trans (Cardinal.mk_set_le Y)
-  have fg : FinitelyGeneratedExtension k W := hAdjoin9.fg_of_adjoin_finite_eq_top top
-  obtain ⟨Y, hY⟩ := hAdjoin9.right_independent_of_basis_change w top
+  have fg : FinitelyGeneratedExtension k W := ValuationSpecialization.fg_of_adjoin_finite_eq_top top
+  obtain ⟨Y, hY⟩ := ValuationSpecialization.right_independent_of_basis_change w top
   obtain ⟨hn, s, ty⟩ := BoundedIntegerExpressions.card_le_and_exists_basis_reindex hY hZProp
   obtain ⟨D, hDCoord, -⟩ := (hDualDerivations k W fg (Fin n) _ ty).1
   obtain ⟨hDetNe, hDSpec⟩ := (hDualDerivations k W fg (Fin n) z hZProp).2 _ D hDCoord

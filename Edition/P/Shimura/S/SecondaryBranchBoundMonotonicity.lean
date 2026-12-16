@@ -58,7 +58,7 @@ theorem secondary_branch_of_bounded_inputs (a : OptimalSubvarietyInputs) (x₀ :
   replace r2 := (r2 M M0 (hMLeR.trans (up 0))).2
   rw [s1] at r1 r2
   have red : ∀ z ∈ B.X r, ∃ γ, FixesLowVectors γ ∧ ∃ δ ∈ B.D.level2 3, IsControlledPoint (𝔰.affineLineGrading 20) (modularAction γ δ z) := fun z h =>
-    let ⟨γ, u, v⟩ := MixedShimura2.hCoordBounds.exists_low_fixing_reduction a.G.f.hLTwo a.l.hML2 a.l.hOptimalInput a.l.hSymmetricInput prod_pow_bounds h.1
+    let ⟨γ, u, v⟩ := MixedShimura2.ParabolicLieAlgebraBounds.exists_low_fixing_reduction a.G.f.hLTwo a.l.hML2 a.l.hOptimalInput a.l.hSymmetricInput prod_pow_bounds h.1
     let ⟨δ, d, w⟩ := r1 _ h.2
     ⟨γ, u, δ, d, v, level_function_mono w (M0.trans_le (hMLeR.trans (up _))) 𝔰.up⟩
   obtain ⟨Γ, hGammaCardLe, hΓ⟩ := (MixedShimura2.SymmetricOrbitExtensions.toValueContext2 a.G a.l a.b).exists_bounded_level_representatives (g := g) (r := r) M0 h2

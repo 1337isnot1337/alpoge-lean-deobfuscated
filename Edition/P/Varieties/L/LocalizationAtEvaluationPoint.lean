@@ -63,7 +63,7 @@ theorem mem_or_mem_of_mul_mem (gb : GeneratorLaws) (fb : FieldExtensionLaws) (lp
   obtain ⟨P, p, hP⟩ := lp N c k (quarterMin (algebraMap F k) G) κ x (fun j => (eval_map _ _ _).trans (h j)) (by rw [e2, eval_map]; exact n)
   have hMemOfMap : ∀ f, map (algebraMap F k) f ∈ P → f ∈ saturationAtPoint (eval₂Hom (algebraMap F k) x) (gen G) := fun f m => by
     obtain ⟨u, u0, m⟩ := (hP _).1 m
-    obtain ⟨π, hπ⟩ := hMulLe17.exists_linear_projection_eval_ne_zero (K := F) x u u0
+    obtain ⟨π, hπ⟩ := JacobianLocalization.exists_linear_projection_eval_ne_zero (K := F) x u u0
     obtain ⟨v, a, b⟩ := (fb N F k (gen G)).2.2 Unit Unit (fun _ _ => f) (fun _ => u) π fun _ => by
       rw [Fintype.sum_unique, mul_comm, ← e1]; exact m
     have := b ()
@@ -124,7 +124,7 @@ theorem mem_of_const_mul_mem [IsDomain A] (φ : A →+* k) (G : Fin c → Poly2 
     rw [z, eval₂_zero])
   obtain ⟨h, h0, m⟩ := m
   obtain ⟨r, hr⟩ : ∃ r : Poly2 N A ⧸ Ideal.span (Set.range G), r = Ideal.Quotient.mk _ (jacobianMinor G id κ) := ⟨_, rfl⟩
-  have := hMulLe17.flat G inj r hr
+  have := JacobianLocalization.flat G inj r hr
   have z : algebraMap _ (Localization.Away r) (Ideal.Quotient.mk (Ideal.span (Set.range G)) (h * f)) = 0 := by
     refine (Module.Flat.isSMulRegular_of_nonZeroDivisors (M := Localization.Away r) (mem_nonZeroDivisors_of_ne_zero u0)).right_eq_zero_of_smul ?_
     rw [Algebra.smul_def, IsScalarTower.algebraMap_apply A (Poly2 N A ⧸ Ideal.span (Set.range G)), ← map_mul]

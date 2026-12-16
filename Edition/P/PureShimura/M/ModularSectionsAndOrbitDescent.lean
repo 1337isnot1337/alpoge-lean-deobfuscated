@@ -13,7 +13,7 @@ import P.PureShimura.A.ArithmeticActionsOnLieDomains
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.GeometricPointStabilizers.hFamilyBound2
+namespace PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers
 open MvPolynomial hiding funext
 open Matrix Complex PureShimura2.Z.logT PureShimura2.scaleFactor5.K
 open PureShimura2.L (hgZero2 cast_integral_matrix_mul cayley_param_bijection lie_domain_chart_structure canonical_heights_holds3 ratMatrixToReal_mul)
@@ -146,7 +146,7 @@ theorem certificateBoxes_eq_zero_iff (a : hasFamilySizeWithAdvice D g) (m : y �
   div_eq_zero_iff.trans (or_iff_left (pow_ne_zero _ (spliceComm cn a m).1))
 theorem sections_ground_relation_framework (ch : FunctionalTranscendence.PeriodCoordinateTopology) : ModularFormSpaceAxioms := fun D => ⟨inducedMap D, fun M κ _ θ 𝒯 => exists_graded_framework, fun α Γ Γ' k f i _ l h a => by
   obtain ⟨c, -⟩ := ch D
-  rw [show hPowDiv2.hMem8 α = (realMatrix α).map ofReal from Matrix.ext fun _ _ => (ofReal_ratCast _).symm]
+  rw [show SubdataAndModularForms.hMem8 α = (realMatrix α).map ofReal from Matrix.ext fun _ _ => (ofReal_ratCast _).symm]
   refine ⟨slash_mem_growthFunctions cn cayley_param_bijection lie_domain_chart_structure c (isGood_realMatrix_of_rational i) a.1, fun γ b y m => ?_⟩
   obtain ⟨δ, d, e⟩ := h γ b
   exact slash_equivariance cn (isGood_realMatrix_of_rational i) (isGood_realMatrix_of_rational i) (l b) (show realMatrix α * _ = _ * realMatrix α by
@@ -246,4 +246,4 @@ theorem subgroup_bound_of_coset_cover (ch : FunctionalTranscendence.PeriodCoordi
   rw [arithmetic_action_inv_apply2] at this
   exact this.trans (mul_eq_zero_of_right _ (e.2 _ (Set.mem_biUnion a1 ⟨y, n, rfl⟩)))
 
-end PureShimura2.GeometricPointStabilizers.hFamilyBound2
+end PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers

@@ -7,7 +7,7 @@ homogeneous forms in an ideal without nontrivial zeros.
 import Mathlib
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.E.hNPos4
+namespace ProjectiveVarieties2.E.HomogeneousEvaluation
 open MvPolynomial
 
 theorem eval_smul_of_isHomogeneous19 {σ k K : Type} [CommRing k] [CommRing K] (φ : k →+* K) {P : MvPolynomial σ k} {m : ℕ} (h : P.IsHomogeneous m) (t : K) (x : σ → K) :
@@ -118,4 +118,4 @@ theorem homogeneous_high_degree_mem_span {N e B : ℕ} {k J : Type} [Field k] [F
   refine Ideal.mem_of_dvd _ ?_ (h3 i)
   rw [X_pow_eq_monomial]
   exact monomial_dvd_monomial.2 ⟨.inr (Finsupp.single_le_iff.2 hi), one_dvd _⟩
-end ProjectiveVarieties2.E.hNPos4
+end ProjectiveVarieties2.E.HomogeneousEvaluation

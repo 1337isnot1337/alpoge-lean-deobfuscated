@@ -12,7 +12,7 @@ public import P.Arithmetic.L.LocalHeightAndProductFormulaStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34.heightBound29
+namespace ArithmeticCore.HankelDeterminantsAndCurves.heightBound29
 open NumberField Module Polynomial IntermediateField ArithmeticCore.V StatementData ArithmeticResults.Curves2
 
 def LocalLogDerivativeBounds : Prop := ∀ (k L F : Type) [Field k] [Field L] [Algebra k L] [Field F] [NumberField F] (M : Type)
@@ -40,4 +40,4 @@ def EvaluationRatioCandidateSets : Prop := EvaluationRatioDerivativeProperties �
 def EvaluationRatioHeightFromInputs : Prop := EvaluationRatioCandidateSets → LocalLogDerivativeBounds → WeightedMixedDifferenceBound → WeightedPositiveDifferenceBound → WeightedZeroSumLowerBound → NonarchimedeanDeterminantBound →
   ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.LogProductFormula2 → EvaluationRatioHeightReduction
 
-end ArithmeticCore.hData34.heightBound29
+end ArithmeticCore.HankelDeterminantsAndCurves.heightBound29

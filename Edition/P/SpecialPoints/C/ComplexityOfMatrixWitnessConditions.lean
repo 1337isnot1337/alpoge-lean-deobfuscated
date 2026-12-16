@@ -11,7 +11,7 @@ set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
 noncomputable section
 namespace PureShimuraBounds2.ValuationMatrixBounds.BoundedEquationFamily
-open PureShimura2 PureShimura2.L PureShimura2.N.hBound6 Matrix K
+open PureShimura2 PureShimura2.L PureShimura2.N.NilpotentOrbitDegeneration Matrix K
 open Siegel2 (intMatrixToReal2)
 variable {D : Datum2} {R : ℕ} (s : isBoundedDatum D R) {w : Vec2 D.n ℝ} {G : SquareMatrix D.n ℤ}
 include s

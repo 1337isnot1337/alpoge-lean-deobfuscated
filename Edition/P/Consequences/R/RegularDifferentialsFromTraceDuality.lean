@@ -232,8 +232,8 @@ theorem bijective_smul_d_parameter [CharZero k] (𝓑 : IntegralBasisData k K) :
   refine ⟨fun s s' h => ?_, fun w => ?_⟩
   · have := congrArg 𝓑.D.liftKaehlerDifferential h
     simpa [Derivation.liftKaehlerDifferential_comp_D, 𝓑.hTrans4] using this
-  · obtain ⟨b, hb⟩ := ArithmeticCore.hData34.DifferentialsRankOne.exists_pair_det_eq_vanishingProduct
-      (ArithmeticCore.hData34.RegularDifferentialCriterion.trdeg_eq_one_of_finite_dimensional_adjoin3 𝓑.t 𝓑.transcendental hfin) 𝓑.t 𝓑.transcendental
+  · obtain ⟨b, hb⟩ := ArithmeticCore.HankelDeterminantsAndCurves.DifferentialsRankOne.exists_pair_det_eq_vanishingProduct
+      (ArithmeticCore.HankelDeterminantsAndCurves.RegularDifferentialCriterion.trdeg_eq_one_of_finite_dimensional_adjoin3 𝓑.t 𝓑.transcendental hfin) 𝓑.t 𝓑.transcendental
     refine ⟨b.repr w (), ?_⟩
     simp only
     rw [← hb]

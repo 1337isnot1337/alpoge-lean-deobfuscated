@@ -8,8 +8,8 @@ import P.PureShimura.D.DenominatorBoundCalculus
 import P.PureShimura.C.ConjugacyOfScalarExtendedEmbeddings
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.GaloisTransferData
-open Matrix PureShimura2.L PureShimura2.scaleFactor5.SpanProjection PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A
+namespace PureShimura2.ModularFunctionBounds.GaloisTransferData
+open Matrix PureShimura2.L PureShimura2.scaleFactor5.SpanProjection PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily)
 variable {D₀ D : Datum2} {ι : Matrix (Fin D.n) (Fin D₀.n) ℚ} {N X : ℕ} {e : SquareMatrix D.n ℝ} {s : Matrix (Fin D₀.n) (Fin D.n) ℝ}
 
@@ -194,4 +194,4 @@ theorem reduction_framework_holds (num : NumericalBounds) (lieCenter : boundedUn
   have : c i ≤ c₁ + (c 0 + c 1) := by fin_cases i <;> simp <;> omega
   rw [show ∀ S k : ℕ, S ^ (k + 3) = S * S ^ k * (S * S) from fun S k => by ring]
   gcongr <;> omega
-end PureShimura2.hDivMulLe.GaloisTransferData
+end PureShimura2.ModularFunctionBounds.GaloisTransferData

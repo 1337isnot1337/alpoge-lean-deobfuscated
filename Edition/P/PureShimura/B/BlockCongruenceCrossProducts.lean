@@ -8,7 +8,7 @@ import P.PureShimura.M.ModelReductionAndFrobeniusLiftSpecs
 set_option autoImplicit false
 set_option pp.maxSteps 40
 noncomputable section
-namespace PureShimura2.Lattice3.hInitialBound3
+namespace PureShimura2.Lattice3.PowerSeriesExpansions
 open Matrix MvPowerSeries PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius
 variable {T : AuxiliaryBounds} {m : T.termModel} {V : ValuationSubring ℂ} {p : ℕ} {x : T.X} {I : LayeredIndex m} {τ : ExponentVector T}
 
@@ -69,4 +69,4 @@ theorem main_of_good_point_and_comparison (inj : GoodPointStatement) (cmp : Holo
   simp only [map_sub, map_mul] at hBlockE hBlockEPrime hBlockDiff hNotBlockProd ⊢
   exact block_of_cross_products (h3 (intCastMatrixHom m V i)).1 (h3 (intCastMatrixHom m V j)).1 (hInj b).1 (hInj b').1 (hInj u).1 (hInj u').1 (hInj (intCastMatrixHom m V j ^ p)).1 (hInj (intCastMatrixHom m V i ^ p)).1 hBlockE hBlockEPrime hBlockDiff hNotBlockProd
 
-end PureShimura2.Lattice3.hInitialBound3
+end PureShimura2.Lattice3.PowerSeriesExpansions

@@ -14,7 +14,7 @@ noncomputable section
 namespace TorsionPoints2
 open Matrix
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 GaloisCompatibleData LaurentPoly)
-open Siegel2.hErrorNonneg2 (ComplexSubfield)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield)
 open GrowthBounds (ScaleAtLeast65536)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
@@ -101,8 +101,8 @@ def HasSiegelModel (k : ComplexSubfield) (L : LatticeRepresentationData (FixingA
 def IsComplexStructureRetract {h : ℕ} (j : Matrix ι ι ℝ) (τ : CoordinateFamily h) : Prop := ∃ (a : Matrix (SymplecticIndex h) ι ℤ) (b : Matrix ι (SymplecticIndex h) ℤ),
   b * a = 1 ∧ intMatrixCast4 ℝ a * j = -hcLe2 τ * intMatrixCast4 ℝ a ∧ intMatrixCast4 ℝ b * -hcLe2 τ = j * intMatrixCast4 ℝ b
 def Over {h : ℕ} (k : ComplexSubfield) (τ : CoordinateFamily h) : Prop := τ ∈ siegelProof h ∧
-  ∀ σ, Siegel2.hErrorNonneg2.Invariant2 k σ → ∃ (τ' : CoordinateFamily h) (u : _) (γ : Siegel2.SubFamily h), GaloisCompatibleData σ τ τ' u ∧ Siegel2.act2 γ.1 τ' = τ
-def Core {h : ℕ} (τ : CoordinateFamily h) (X : ℕ) : Prop := Siegel2.IsReduced3 (1 / Siegel2.N.reduce2 h) τ ∧ ThetaMatrixArithmetic.Small2 (Siegel2.hErrorNonneg2.intStep (Siegel2.partner τ)) X
+  ∀ σ, Siegel2.ThetaAndLieBounds.Invariant2 k σ → ∃ (τ' : CoordinateFamily h) (u : _) (γ : Siegel2.SubFamily h), GaloisCompatibleData σ τ τ' u ∧ Siegel2.act2 γ.1 τ' = τ
+def Core {h : ℕ} (τ : CoordinateFamily h) (X : ℕ) : Prop := Siegel2.IsReduced3 (1 / Siegel2.N.reduce2 h) τ ∧ ThetaMatrixArithmetic.Small2 (Siegel2.ThetaAndLieBounds.intStep (Siegel2.partner τ)) X
 def IsComplexConjugation {k : ComplexSubfield} (c : FixingAutomorphisms k →* FixingAutomorphisms k) : Prop := ∀ σ z, (c σ).1 z = starRingEnd ℂ (σ.1 (starRingEnd ℂ z))
 def Sc (h R : ℕ) : Prop := ScaleAtLeast65536 R ∧ ∀ h' ≤ h, GrowthBounds.ackermannBound2 (GrowthBounds.level2 h') ≤ R ∧ Siegel2.N.reduce2 h' ≤ R ∧ 4 * h' ≤ R
 

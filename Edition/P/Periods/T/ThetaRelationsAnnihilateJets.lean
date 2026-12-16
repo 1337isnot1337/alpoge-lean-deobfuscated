@@ -8,7 +8,7 @@ import P.Periods.T.ThetaConstantsAsLineBundleSections
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 MvPolynomial Matrix
+open Transcendence.K Transcendence.K.PiIExponential MvPolynomial Matrix
 
 theorem hasDerivAt_eval_comp {σ : Type} [Fintype σ] {x : ℝ → σ → ℂ} {x' : σ → ℂ} {t : ℝ}
     (hx : ∀ v, HasDerivAt (fun s => x s v) (x' v) t) (Q : MvPolynomial σ ℂ) :

@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.LinearGroup.ResidueSubspaceFamily
 open Matrix Complex HermitianTransfer.B PureShimura2.HasLocalProductExpansion Filter Topology Metric
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex LayeredIndex SubFamily IsInfinitesimallySymplectic siegelProof hcLe2 den thetaConstantAtLevel exceptionRateNNReal diagonal_equalizer_stable NonzeroScalarProportional)
-open Siegel2.hMulBound6 (gatherAt matrix_congr_iff_exists_smul matrix_congr_of_dvd symplectic_val_mul_inv)
+open Siegel2.CongruenceAndGaloisLifting (gatherAt matrix_congr_iff_exists_smul matrix_congr_of_dvd symplectic_val_mul_inv)
 theorem exists_theta_product (a2 : Siegel2.SecondAuxIndex) (st : Siegel2.ModularAndThetaFormPowerComparison) (lc : Siegel2.LocalLogApproximationAndSeparation) (hSum8 : Siegel2.AnalyticUniformization.hLambdaBounds) (hMem8 : Siegel2.AnalyticUniformization.ThetaModerateGrowth) (coordForm : HermitianTransfer.AnalyticFrameCoordinates) (fr : LocalStructureStatement) (lv : F.CanonicalHeights2) {g N D ρ π 𝒯}
     (s : IsSiegelModel D ρ π) (base_ad_cube_mul_vec : 3 ∣ N) (hFrame27 : Siegel2.GradingRep g N 𝒯) : ∃ (Λ : _) (k r : ℕ) (H : _ → ℂ) (t : _ → CoordinateFamily g), (∀ τ ∈ siegelProof g, t (π τ) = τ) ∧
       (∀ y ∈ D.X, H y ≠ 0) ∧ ThetaBaseData D N Λ k fun y (I : Fin r → LayeredIndex g N) => H y * ∏ l, thetaConstantAtLevel N (t y) (I l) := by
@@ -56,7 +56,7 @@ theorem exists_theta_product (a2 : Siegel2.SecondAuxIndex) (st : Siegel2.Modular
     have w := (hEProperty 1 _ (MvPolynomial.isHomogeneous_X ℂ c)).inv β u τ m
     simp only [MvPolynomial.eval_X, a, Pi.smul_apply, smul_eq_mul, mul_pow, mul_one] at w
     beta_reduce
-    rw [← h.act2 hBase (f2 β) m, ht τ m, ht _ (Siegel2.hMulBound6.arithmeticAction_mem_of_terms hBase β m), a]
+    rw [← h.act2 hBase (f2 β) m, ht τ m, ht _ (Siegel2.CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms hBase β m), a]
     simp only [Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib, Fin.prod_const]
     rw [show z ^ (r + 1) = ((den β.1 τ).det ^ q) ^ e by
       rw [hr, pow_mul, mul_right_cancel₀ (pow_ne_zero _ c1) w, pow_right_comm], pow_mul, ← mul_assoc, ← mul_pow, (h2 τ m).2 β _ (f2 β)]

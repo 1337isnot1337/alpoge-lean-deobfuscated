@@ -11,7 +11,7 @@ section
 open MvPolynomial
 open scoped ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.params5.hLowWeight
+namespace ArithmeticCore.E.params5.MassGapToSizeBounds
 open ArithmeticCore.E.params5
 open WittAuxiliary WittAuxiliary.Count2
 
@@ -186,7 +186,7 @@ theorem uniform_power_four_mass_gap : UniformPowerFourMassGap := by
       _ = 3 * F := by ring
   exact absurd hThreeMulLtFourMul (not_lt.2 this)
 
-end ArithmeticCore.E.params5.hLowWeight
+end ArithmeticCore.E.params5.MassGapToSizeBounds
 
 end
 
@@ -197,7 +197,7 @@ section
 open MvPolynomial
 open scoped ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.params5.hLowWeight
+namespace ArithmeticCore.E.params5.MassGapToSizeBounds
 open ArithmeticCore.E.params5
 
 open WittAuxiliary WittAuxiliary.AuxPolyConstruction in
@@ -257,7 +257,7 @@ theorem size_bounded_of_matrix_auxiliary : SizeBoundedOfMatrixAuxiliary := by
     push_cast
     nlinarith
 
-end ArithmeticCore.E.params5.hLowWeight
+end ArithmeticCore.E.params5.MassGapToSizeBounds
 
 end
 

@@ -10,7 +10,7 @@ import P.AdditionalResults.T.TorusRelationRankReductionChain
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace TorusUnlikelyIntersections.hFirstProduct2
+namespace TorusUnlikelyIntersections.DerivationPrescription
 
 open Finset
 theorem basisExtension_holds : ResiduePowerLifting := by
@@ -41,4 +41,4 @@ theorem basisExtension_holds : ResiduePowerLifting := by
     simp [Algebra.smul_def, this, TrivSqZeroExt.algebraMap_eq_inl']
   · simpa [f, g, hExtend] using congrArg TrivSqZeroExt.snd (h2 (.X ⟨y k, ht ⟨k, rfl⟩⟩))
 
-end TorusUnlikelyIntersections.hFirstProduct2
+end TorusUnlikelyIntersections.DerivationPrescription

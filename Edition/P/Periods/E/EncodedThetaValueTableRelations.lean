@@ -8,7 +8,7 @@ import P.AdditionalResults.T.ThetaRelationsUnderFieldEmbeddings
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix AbelianVarietyGalois diagonalEqualizer.K
+open Transcendence.K Transcendence.K.PiIExponential Matrix AbelianVarietyGalois diagonalEqualizer.K
 
 def firstTorsionDigit (s g L i : ℕ) : ℕ := L / s ^ g / s ^ i % s
 

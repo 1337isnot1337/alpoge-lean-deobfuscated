@@ -11,10 +11,10 @@ import P.Siegel.T.ThetaLevelCongruences
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HasPermutationExpansion
-open Matrix Complex Siegel2 Siegel2.hErrorNonneg2 IntermediateField
+open Matrix Complex Siegel2 Siegel2.ThetaAndLieBounds IntermediateField
 variable {g : ℕ}
 
-open Siegel2.hErrorNonneg2.T in
+open Siegel2.ThetaAndLieBounds.T in
 theorem exists_field_ext_bound_of_finite_orbit (h2 : GramDeterminantBounds) (d1 : ThetaStandardAndRational) (f1 : ThetaMatrixArithmetic.pairedRowProduct) {M : ℕ} {c : ℝ} {𝒯 : _} (b : Base g M c 𝒯) (hM : 0 < M) :
     ∃ C : ℕ, ∀ (τ : CoordinateFamily g) (k : ComplexSubfield) (S : Finset (CoordinateFamily g)), FiniteDimensional ℚ k → ex (1 / (8 * M ^ 2)) ∈ k →
       (∀ σ, Invariant2 k σ → ∃ (τ' : CoordinateFamily g) (u : _) (γ : SubFamily g), GaloisCompatibleData σ τ τ' u ∧ act2 γ.1 τ' ∈ S) →

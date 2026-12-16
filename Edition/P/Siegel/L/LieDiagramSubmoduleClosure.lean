@@ -14,7 +14,7 @@ open Matrix Complex MvPolynomial
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
-namespace hMulBound6
+namespace CongruenceAndGaloisLifting
 
 theorem toR_mul4 (A B : MatrixFamily g ℚ) : toR (A * B) = toR A * toR B := Matrix.map_mul (f := Rat.castHom ℝ)
 theorem trace_form_nondegenerate (h5 : SpecialLieStructure) {𝔩 : Lie g} {x : CoordinateFamily g} (n : TorsionMatrixCompatibility 𝔩 x) {C : MatrixFamily g ℚ} (hC : C ∈ 𝔩)
@@ -185,5 +185,5 @@ theorem widthFactor (h5 : SpecialLieStructure) (hMinimalLie2 : MinimalLieDomainP
   rintro _ ⟨a, ha, b, hb, rfl⟩
   exact commutator_mem_of_mem_diagram h5 ht.1 ha hb
 
-end hMulBound6
+end CongruenceAndGaloisLifting
 end Siegel2

@@ -8,7 +8,7 @@ import P.PureShimura.W.WronskianCuspSmallnessAndRegularity
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.K
+namespace PureShimura2.ModelValuationsAndHeights.K
 open Matrix MvPolynomial W Filter Topology
 
 variable {D : Datum2} {M w r Δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {y : Vec2 D.n ℝ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ}
@@ -114,4 +114,4 @@ theorem complementDigitSum.embedInterval (cast_val_of_dvd : PeriodRepresentation
     ((le_div_iff₀ δ0).2 ((mul_le_mul_of_nonneg_left (hδ x hx) (norm_nonneg _)).trans h3)),
     h2.trans (mul_le_mul_of_nonneg_left (hB x hx) (by positivity))⟩, Prod.ext rfl (mul_inv_cancel_right _ _).symm⟩
 
-end PureShimura2.hLtMulDivSucc.K
+end PureShimura2.ModelValuationsAndHeights.K

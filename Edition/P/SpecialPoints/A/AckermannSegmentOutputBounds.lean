@@ -19,7 +19,7 @@ open PureShimura2 PureShimura2.LatticeModel PureShimura2.TangentSymplecticCorres
   mono _ _ h := ack_mono_right 6 (Nat.add_le_add_right h _)
   le x := ack_mono_right 6 (x.le_add_right _)
   local_chart_of_integral_point a := ⟨(PureShimuraBounds2.C.RankPresentation · a), BoundedMatrixModels.rank_presentation_mono⟩
-  hxBound3 D := .of_dist_le2 fun R => hPowDiv2.hasBoundedRepresentationData D → ∃ c ≤ R, restrictedStabilizerWitness D c
+  hxBound3 D := .of_dist_le2 fun R => SubdataAndModularForms.hasBoundedRepresentationData D → ∃ c ≤ R, restrictedStabilizerWitness D c
   lc S D := .of_dist_le2 (Support2 S D)
   hModLoc _ _ _ := fun ⟨_, l, h⟩ => ⟨let ⟨_, _, h, _⟩ := h.env; h.2.1.trans l, height_bound_mono2 h.seq2 l⟩
 variable {R₀ R : ℕ}

@@ -11,12 +11,12 @@ import P.PureShimura.L.LatticeActionImages
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.PeriodChart
-open Matrix Complex Filter Topology PureShimura2.L W hPowDiv2.A
+namespace PureShimura2.ModelValuationsAndHeights.PeriodChart
+open Matrix Complex Filter Topology PureShimura2.L W SubdataAndModularForms.A
 open FunctionalTranscendence (ThetaCoordinateChange PeriodCoordinateTopology)
 open EntrywiseAnalyticAt (hasFamilySizeWithAdvice blockMinGram tensor2 ProjectiveThetaImageInvariance)
 open EntrywiseAnalyticAt.P (base_point_mem_domain holomorphic_iff_chart relMatrix mem_polynomialGrowth_of_eqOn)
-open hPowDiv2 (realScaledPeriod)
+open SubdataAndModularForms (realScaledPeriod)
 open Z.Lattice5 (realAut_of_intAut)
 
 section
@@ -215,4 +215,4 @@ theorem base_scale_input (cn : ProjectiveThetaImageInvariance) (height_bound_of_
   rw [mul_assoc, v, mul_assoc, hDetMulEq y hy, ← mul_assoc, mul_comm]
   exact congrArg _ d1
 
-end PureShimura2.hLtMulDivSucc.PeriodChart
+end PureShimura2.ModelValuationsAndHeights.PeriodChart

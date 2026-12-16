@@ -10,15 +10,15 @@ import P.PureShimura.A.AlgebraicDegreeTransitivity
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H.Y
+namespace PureShimura2.ModelValuationsAndHeights.H.Y
 open MvPolynomial W K MeasureTheory IntermediateField
 open BoundedIntegralClosure (AlgebraicIntegers)
 open Siegel2.F (AlgNumbers)
 
 variable {e Q μ : ℕ} {t x : Fin e → ℂ} {δ : Fin e → Derivation ℚ ℂ ℂ}
-theorem finiteDimensional_and_logDerivIntegral_adjoin (d : Dual t δ) (E : IntermediateField (codeBit_closed t) ℂ) [FiniteDimensional (codeBit_closed t) E] (l : hPowDiv2.logDerivIntegral t δ μ E.toSubfield)
+theorem finiteDimensional_and_logDerivIntegral_adjoin (d : Dual t δ) (E : IntermediateField (codeBit_closed t) ℂ) [FiniteDimensional (codeBit_closed t) E] (l : SubdataAndModularForms.logDerivIntegral t δ μ E.toSubfield)
     {κ : Type} {y : κ → ℂ} (m : ∀ j, y j ∈ E) {f : ℂ} (r : firstRadius Q y f) :
-    FiniteDimensional E E⟮f⟯ ∧ hPowDiv2.logDerivIntegral t δ (μ * Q.factorial) E⟮f⟯.toSubfield := by
+    FiniteDimensional E E⟮f⟯ ∧ SubdataAndModularForms.logDerivIntegral t δ (μ * Q.factorial) E⟮f⟯.toSubfield := by
   obtain ⟨R, hRFirst, r1, r2, hREval⟩ := r
   obtain ⟨P, p1⟩ := (Polynomial.mem_lifts (f := algebraMap E ℂ) (R.map (eval y))).1
     ((Polynomial.lifts_iff_coeff_lifts _).2 fun n => ⟨⟨_, eval₂_mem (s := E) (f := RingHom.id ℂ) (fun μ _ =>
@@ -32,9 +32,9 @@ theorem finiteDimensional_and_logDerivIntegral_adjoin (d : Dual t δ) (E : Inter
       (minpoly.degree_le_of_ne_zero E f z a)).trans (p2.trans_le (Polynomial.natDegree_map_le.trans r1))))))⟩
 theorem bigraded_power_criterion (d : Dual t δ) {r ν : ℕ} {b : Fin r → ℂ} {F : Subfield ℂ} (E : IntermediateField F ℂ) (hF : F = codeBit_closed t ⊔ .closure (.range b))
     (h : ∀ i, firstRadius Q t (b i)) (fd : FiniteDimensional F E) (g : IsGalois F E) (n : Module.finrank F E ∣ ν) : ∃ E' : IntermediateField (codeBit_closed t) ℂ,
-      FiniteDimensional (codeBit_closed t) E' ∧ (∀ a ∈ E, a ∈ E') ∧ hPowDiv2.logDerivIntegral t δ (Q.factorial ^ r * ν) E'.toSubfield := by
+      FiniteDimensional (codeBit_closed t) E' ∧ (∀ a ∈ E, a ∈ E') ∧ SubdataAndModularForms.logDerivIntegral t δ (Q.factorial ^ r * ν) E'.toSubfield := by
   have k : ∀ s : Finset (Fin r), ∃ G : IntermediateField (codeBit_closed t) ℂ, FiniteDimensional (codeBit_closed t) G ∧ G.toSubfield ≤ F ∧
-      (∀ p ∈ s, b p ∈ G) ∧ hPowDiv2.logDerivIntegral t δ (Q.factorial ^ s.card) G.toSubfield := fun s => by
+      (∀ p ∈ s, b p ∈ G) ∧ SubdataAndModularForms.logDerivIntegral t δ (Q.factorial ^ s.card) G.toSubfield := fun s => by
     induction s using Finset.induction_on with
     | empty =>
       have : (⊥ : IntermediateField (codeBit_closed t) ℂ).toSubfield ≤ codeBit_closed t := fun _ v => (mem_bot.1 v).elim fun a y => y ▸ a.2
@@ -154,4 +154,4 @@ theorem uniformPeriodBound_holds (ld : logDerivValencyBound) (tb : zeroTubeVolum
   push_cast
   gcongr
 
-end PureShimura2.hLtMulDivSucc.H.Y
+end PureShimura2.ModelValuationsAndHeights.H.Y

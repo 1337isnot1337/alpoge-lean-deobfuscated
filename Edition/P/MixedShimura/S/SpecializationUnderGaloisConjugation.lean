@@ -7,7 +7,7 @@ points in the counting set.
 import P.MixedShimura.C.CountingCriterionCoordinateFacts
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura2.Special2.hTwoLeShift
+namespace MixedShimura2.Special2.OrbitCountingAndSpecialization
 open Matrix Complex Siegel2 Filter Topology Metric
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
@@ -268,4 +268,4 @@ theorem specialization_galois_of_inputs (hC : AnalyticUniformization.IdentityPri
     fun i => (k _ (hOneLeZ2 L i hL.pos).1).trans (hU3 i),
     fun a h => ⟨(k _ (hMemSubring false a h)).trans ((u4 a h).1.trans (congrArg (· ^ e * _) hk0)),
       (k _ (hMemSubring true a h)).trans ((u4 a h).2.trans (congrArg (· ^ e * _) hk0))⟩⟩
-end MixedShimura2.Special2.hTwoLeShift
+end MixedShimura2.Special2.OrbitCountingAndSpecialization

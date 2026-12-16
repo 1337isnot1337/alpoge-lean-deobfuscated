@@ -8,11 +8,11 @@ import P.PureShimura.R.RapidTowersAndExplicitRelations
 set_option autoImplicit false
 noncomputable section
 
-namespace PureShimura2.hLtMulDivSucc.T
-open Matrix PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.hLtMulDivSucc.K
+namespace PureShimura2.ModelValuationsAndHeights.T
+open Matrix PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.ModelValuationsAndHeights.K
 open W (reindexRat AdmissibleExtension isIrreducibleDatum IsBoundedAlgebraic HasBoundedRepresentative ExplicitAbc CoordinateRankEmbedding HolomorphicGrowth ExponentVector logBalancedWordCount scaledOrbitSet Int IsNondegenerate2 uniformDimensionWitnessBound existsGoodWronskianScalar domainComplexDimension)
-open hPowDiv2 (CoordStepRel CutOutInWeight2)
-open hPowDiv2.J (mem_coefficientSpace_iff2 mem_coeff_space_inf_level grading_rep)
+open SubdataAndModularForms (CoordStepRel CutOutInWeight2)
+open SubdataAndModularForms.J (mem_coefficientSpace_iff2 mem_coeff_space_inf_level grading_rep)
 variable {D₀ : Datum2} {y₀ : Vec2 D₀.n ℝ} (t₀ : Fin 2 → SquareMatrix D₀.n ℚ) (n w₀ : ℕ)
 
 def firstCoordsSubmodule (D : Datum2) (ι : Matrix (Fin D.n) (Fin D₀.n) ℚ) (X : ℕ) (t : Fin 2 → SquareMatrix D.n ℚ) (M : ℕ) : Prop :=
@@ -40,13 +40,13 @@ variable {t₀ n w₀}
 
 theorem firstCoordsSubmodule.mono {D ι X X' t M} (h : firstCoordsSubmodule t₀ n D ι X t M) (l : X ≤ X') : firstCoordsSubmodule t₀ n D ι X' t M :=
   let ⟨a, b, c, d, e, f, g, i⟩ := h; ⟨a, b, growthBound_mono2 c l l, d, e, f, g.trans l, i.trans l⟩
-theorem exists_weight_of_uniform_basis (h : hDivMulLe.boundedHeightBasis) (c : CoordStepRel D₀ y₀ t₀) (n : ℕ) : ∃ w₀, 0 < w₀ ∧ ZilberPinkHolds2 t₀ n w₀ := by
+theorem exists_weight_of_uniform_basis (h : ModularFunctionBounds.boundedHeightBasis) (c : CoordStepRel D₀ y₀ t₀) (n : ℕ) : ∃ w₀, 0 < w₀ ∧ ZilberPinkHolds2 t₀ n w₀ := by
   obtain ⟨c, w₀, p, h⟩ := h D₀ y₀ t₀ c n
   refine ⟨w₀, p, c, fun D ι X t M ⟨a1, a2, a3, hMulLeftLe, m0, base_ad_cube_mul_vec, _⟩ w B d => ?_⟩
   obtain ⟨r, z, k, v, li, sp, l, nz, q⟩ := h D ι X t a1 a2 a3 hMulLeftLe M w B m0 base_ad_cube_mul_vec d
   exact ⟨r, z, ⟨li, sp⟩, k, l, v, mem_coefficientSpace_iff2.1 nz.1, nz.2, fun y ⟨f, a, b, c⟩ u u' =>
     uniformBasisDegreeBound_mono (q f y a b c u u') (le_of_eq (by norm_cast))⟩
-theorem singular_selection_of_vanishing (monoElt : ModelChartReductionBridge) (h : hPowDiv2.boundedPointVanishingCriterion) (c : CutOutInWeight2 D₀ y₀ t₀) : ExistsSubvarietyCover t₀ n := by
+theorem singular_selection_of_vanishing (monoElt : ModelChartReductionBridge) (h : SubdataAndModularForms.boundedPointVanishingCriterion) (c : CutOutInWeight2 D₀ y₀ t₀) : ExistsSubvarietyCover t₀ n := by
   obtain ⟨c, _, -, h⟩ := h D₀ y₀ t₀ c n
   refine ⟨c + n ^ 2, fun s q D ι t M ⟨a1, a2, a3, hMulLeftLe, m0, _, l, _⟩ P ⟨k, hkSpec, v, f, nz, p⟩ => ⟨{y | On2 D t (s 2) y ∧ v y ≠ 0},
     ⟨fun y o => o.1.choose_spec.2.2.1.1, fun j hJ g fg z => eq_zero_of_eventually_zero_convex monoElt fg.1.1 f.1.1 nz (h D ι _ t a1 a2 a3 hMulLeftLe _ _ _ (s 2) _
@@ -57,7 +57,7 @@ theorem singular_selection_of_vanishing (monoElt : ModelChartReductionBridge) (h
     exact q.p 1 2 (by omega)
   · by_cases e : v y = 0
     exacts [mul_eq_zero_of_right _ e, mul_eq_zero_of_left (z y ⟨⟨l', a, b, c⟩, e⟩) _]
-theorem uniformWeight_of_sectionSpan (h : hPowDiv2.boundedSectionSpan) (c : CutOutInWeight2 D₀ y₀ t₀) (p : 0 < w₀) (zp : ZilberPinkHolds2 t₀ n w₀) : ExistsUniformWeight t₀ n w₀ := by
+theorem uniformWeight_of_sectionSpan (h : SubdataAndModularForms.boundedSectionSpan) (c : CutOutInWeight2 D₀ y₀ t₀) (p : 0 < w₀) (zp : ZilberPinkHolds2 t₀ n w₀) : ExistsUniformWeight t₀ n w₀ := by
   obtain ⟨c, _, -, h⟩ := h w₀ p D₀ y₀ t₀ c n
   refine ⟨c, fun s q D ι t M a => ?_⟩
   obtain ⟨a1, a2, a3, hMulLeftLe, m0, base_ad_cube_mul_vec, l, -⟩ := id a
@@ -118,7 +118,7 @@ theorem balancedWord_of_basisChange (monoElt : ModelChartReductionBridge) (h : e
   obtain ⟨lam, h⟩ := h D r M w z (s 0) a.2.1 a.2.2.2.2.2.2.1 e r' u β (s 3) S (s 6) (Nat.cast_nonneg _) b (q.p 0 3 (by omega)) isFormula_set_eq
     bu.1 bu.iff hp
   exact ⟨β, lam, log_balanced_count_mono h le_rfl (by exact_mod_cast q.p 6 7 (a := s 0 + s 6 + 2) (by omega))⟩
-theorem exists_bound_of_step_hypotheses {S : Scheme2} (monoElt : ModelChartReductionBridge) (xs2 : hPowDiv2.thetaFrameFromSpanningSections S) (hSpecial5 : hPowDiv2.HasNonscalarAdjointCommutant D₀) (zp : ZilberPinkHolds2 t₀ n w₀) (isFormula_set_eq : ExistsSubvarietyCover t₀ n) (em : ExistsUniformWeight t₀ n w₀)
+theorem exists_bound_of_step_hypotheses {S : Scheme2} (monoElt : ModelChartReductionBridge) (xs2 : SubdataAndModularForms.thetaFrameFromSpanningSections S) (hSpecial5 : SubdataAndModularForms.HasNonscalarAdjointCommutant D₀) (zp : ZilberPinkHolds2 t₀ n w₀) (isFormula_set_eq : ExistsSubvarietyCover t₀ n) (em : ExistsUniformWeight t₀ n w₀)
     (project2 : ExistsBoundedProductRelation t₀ n w₀) (lm : BalancedWordHypothesis t₀ n w₀) : ∃ C, BoundedRelationPrimeExtension t₀ n w₀ S C := by
   obtain ⟨c, zp⟩ := zp
   obtain ⟨C₁, isFormula_set_eq⟩ := isFormula_set_eq
@@ -162,7 +162,7 @@ theorem exists_bound_of_step_hypotheses {S : Scheme2} (monoElt : ModelChartReduc
     exact p'.imp_of_const dvd_rfl (by omega) le_rfl fun y m h => uniformBasisDegreeBound_mono (uniform_basis_bound_of_smul (uniform_basis_bound_of_explicit (B := s 9) slotDegree δ0 hPosPart (by positivity) m h))
       (by exact_mod_cast (show s 9 + w * s 8 ≤ s 10 by omega))
   obtain ⟨A, h1, h2⟩ := isFormula_set_eq _ (q.shift2 2).down2 D ι t M a2 _ (p.imp_of_const dvd_rfl (show r 4 ≤ _ by omega) le_rfl fun _ _ => id)
-  refine ⟨w, m, z, d, xs2 D M w m z _ A _ (hPowDiv2.J.hundred_le_lam hSpecial5 a.2.2.1) hMData b.2 (holomorphic_growth_mono h1 (show _ ≤ r 2 by omega)) h2, fun s q' l => ?_⟩
+  refine ⟨w, m, z, d, xs2 D M w m z _ A _ (SubdataAndModularForms.J.hundred_le_lam hSpecial5 a.2.2.1) hMData b.2 (holomorphic_growth_mono h1 (show _ ≤ r 2 by omega)) h2, fun s q' l => ?_⟩
   have k : ∀ i, SizeAtMost2 D t M (s i) (s 2) fun y => HasBoundedRepresentative (s (i + 10)) (z y) := fun i => (key _ (q'.shift2 i) (l.trans (by
     rcases i with _ | i
     exacts [le_rfl, le_trans (by omega) (q'.mulVec_mulVec_cancel2 0 (i + 1))]))).imp_of_const dvd_rfl le_rfl (ge s q' l 2) fun _ _ => id
@@ -170,4 +170,4 @@ theorem exists_bound_of_step_hypotheses {S : Scheme2} (monoElt : ModelChartReduc
   have := q'.mulVec_mulVec_cancel2 0 1
   exact ⟨e1, lm _ (q'.mono31 q' (fun _ => le_rfl) 1 10).down2 D ι t M (a.mono (show r 0 ≤ s 1 by omega)) w m z d e1 (k 6), k⟩
 
-end PureShimura2.hLtMulDivSucc.T
+end PureShimura2.ModelValuationsAndHeights.T

@@ -17,7 +17,7 @@ open FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (isAut_of_mem_cong
 open EntrywiseAnalyticAt (domainActionMatrix)
 open Siegel2 (NonzeroScalarProportional)
 open ModularDescentOfCorrespondences (jetCorrespondence_congr jetCorrespondence_smul proportional_theta_at_correspondence slash_eq_of_congruence)
-variable {D : Datum2} (K : LocalAlgebraicChart D) (Y : PureShimuraBounds2.hBetaLe5.depth4 D)
+variable {D : Datum2} (K : LocalAlgebraicChart D) (Y : PureShimuraBounds2.ThetaCoordinateBounds.depth4 D)
 def shiftedBasisValues2 (N : ℕ) (γ : IntGL D.n) (x : Vec2 D.n ℝ) (i : Fin (Y.r N)) : ℂ := EntrywiseAnalyticAt.certificateBoxes D γ (Y.w N) (Y.η N · i) x
 def ShiftedBasisRel (c : HasBoundedDuplicationModel D) (N : ℕ) (B : SquareMatrix (Y.r N) ℂ) (γ : IntGL D.n) (A : SquareMatrix (Y.r N) ℂ) (β : IntGL D.n) : Prop :=
   ∀ i, K.J c (Y.w N) (fun x => (B *ᵥ shiftedBasisValues2 Y N γ x) i) fun x => (A *ᵥ shiftedBasisValues2 Y N β x) i

@@ -19,7 +19,7 @@ import P.AdditionalResults.L.LevelTwoThetaNondegeneracy
 
 namespace Model4.H
 
-open Matrix Complex Filter Topology Transcendence.K Transcendence.K.hBetaLe5
+open Matrix Complex Filter Topology Transcendence.K Transcendence.K.PiIExponential
 variable {ν : Type} [Fintype ν] [DecidableEq ν] {Ω Ω' : Matrix ν ν ℂ}
 
 omit [DecidableEq ν] in

@@ -19,7 +19,7 @@ theorem related_result_of_reduction_inputs (lv : PureShimura2.F.CanonicalHeights
   have g1 := ground_iterate99 g.toMonotoneWithAckermannLowerBound
   have g2 := ground_iterate99 g1
   have hIterTowerBound : StrongGrowth (hxPolar (hxPolar (hxPolar F))) := ⟨ground_iterate99 g2, fun R => (g.hAtZero3 R).trans ((ground_le_iterate99 g.toMonotoneWithAckermannLowerBound R).trans ((ground_le_iterate99 g1 R).trans (ground_le_iterate99 g2 R)))⟩
-  PureShimuraBounds2.F.hMulLe17.explicit_tower_bounds_holds scaleChain fa (composeLeft lv coordForm exists_bezout_on_zero_locus n1) _ ok (PureShimuraBounds2.F.period_coordinates_satisfy_domain_of_growth lv fr ho ch nu hOrderAux everyAtom.algebraic_height_properties everyAtom.kerFixedField (everyAtom.right_base_of_compatible_forms ℂ) everyAtom.defectIdeal _ hIterTowerBound)
+  PureShimuraBounds2.F.TowerBounds.explicit_tower_bounds_holds scaleChain fa (composeLeft lv coordForm exists_bezout_on_zero_locus n1) _ ok (PureShimuraBounds2.F.period_coordinates_satisfy_domain_of_growth lv fr ho ch nu hOrderAux everyAtom.algebraic_height_properties everyAtom.kerFixedField (everyAtom.right_base_of_compatible_forms ℂ) everyAtom.defectIdeal _ hIterTowerBound)
     (frameEquations lv coordForm exists_bezout_on_zero_locus algRoot hOrderAux _ hIterTowerBound re (ignoreExtra overflow_le_bucket_capacity sp _ g2 (LatticeExpressionJoinBound.PeriodDomainPowers.hSignSq ⟨g1, fun _ => le_rfl⟩)
       (LatticeExpressionJoinBound.TransferLemmas.bounded_subdatum_basis (LatticeExpressionJoinBound.linear_systems_have_bounded_solutions g1.le) ⟨g1, fun _ => le_rfl⟩ (LatticeExpressionJoinBound.PeriodDomainPowers.hSignSq ⟨g.toMonotoneWithAckermannLowerBound, fun _ => le_rfl⟩))))
 

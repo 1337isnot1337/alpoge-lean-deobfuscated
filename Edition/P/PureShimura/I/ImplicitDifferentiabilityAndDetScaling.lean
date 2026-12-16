@@ -8,7 +8,7 @@ import P.PureShimura.C.ChartLocalInverseAndCoveringMaps
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.Reduction25
+namespace PureShimura2.ModelValuationsAndHeights.Reduction25
 open Matrix W K H Filter Topology
 
 theorem differentiableAt_of_strict_comp {E F G : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F]
@@ -88,4 +88,4 @@ theorem analyticOnNhd_of_differentiableOn : WronskianBoundFromBridge := by
   rw [key, norm_mul]
   exact mul_pow_le_sqrt_mul_pow (norm_nonneg _) (norm_nonneg _) t b
 
-end PureShimura2.hLtMulDivSucc.Reduction25
+end PureShimura2.ModelValuationsAndHeights.Reduction25

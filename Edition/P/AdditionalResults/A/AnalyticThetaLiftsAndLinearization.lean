@@ -17,7 +17,7 @@ import P.AdditionalResults.T.ThetaTranslationsAndTorsionDetection
 
 namespace Model4.H
 
-open Matrix Complex Filter Topology Transcendence.K Transcendence.K.hBetaLe5
+open Matrix Complex Filter Topology Transcendence.K Transcendence.K.PiIExponential
 variable {ν : Type} [Fintype ν] [DecidableEq ν] {Ω Ω' : Matrix ν ν ℂ}
 
 theorem exists_smul_iff_cross_mul {ι : Type} {x y : ι → ℂ} (h : y ≠ 0) :

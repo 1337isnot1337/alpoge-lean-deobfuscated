@@ -9,7 +9,7 @@ public import P.Arithmetic.E.EvaluationRatioHeightInputs
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34.heightBound29.EvaluationDerivatives
+namespace ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.EvaluationDerivatives
 open ArithmeticResults.Curves2
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K] {𝓑 : IntegralBasisData k K} {M : Type} [DecidableEq M]
@@ -76,4 +76,4 @@ theorem residue_ratio_eq_derivative_quotient {o i : M} (a₀ a₁ : 𝓑.Index2)
     smul_eq_mul, smul_eq_mul]
   field_simp
 
-end ArithmeticCore.hData34.heightBound29.EvaluationDerivatives
+end ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.EvaluationDerivatives

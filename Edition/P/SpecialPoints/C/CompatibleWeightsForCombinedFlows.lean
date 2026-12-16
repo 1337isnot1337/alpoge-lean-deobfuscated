@@ -17,7 +17,7 @@ open Siegel2 (intMatrixToReal2)
 
 theorem sum_single_mul_eq : IntegralBasisChangeBound := fun n R Q U χ χ' g l d b w w' i j => by
   have p : (0 : ℝ) < R := Nat.cast_pos.2 (lt_of_lt_of_le (by decide) g)
-  obtain ⟨C, c, H⟩ := Siegel2.hErrorNonneg2.T.paired_lie_bounds_of_inputs (κ := Fin n) Siegel2.dominance_closure_properties (c := 1 / R) (by positivity) (GrowthBounds.ScaleAtLeast65536.E g 1)
+  obtain ⟨C, c, H⟩ := Siegel2.ThetaAndLieBounds.T.paired_lie_bounds_of_inputs (κ := Fin n) Siegel2.dominance_closure_properties (c := 1 / R) (by positivity) (GrowthBounds.ScaleAtLeast65536.E g 1)
     (by rw [Fintype.card_sum, Fintype.card_fin]; exact GrowthBounds.le_E_one_of_Le g ((GrowthBounds.Le.add (.pairSub l) (.pairSub l) : GrowthBounds.Le 1 R _).mono))
     (by rw [one_div, inv_inv]; exact GrowthBounds.real_le_E_of_le_base 1 le_rfl)
   have m : ∀ A : SquareMatrix n ℤ, intMatrixToReal2 (U.det • A) = (U.det : ℝ) • intMatrixToReal2 A := fun A => Matrix.ext fun _ _ => Int.cast_mul _ _

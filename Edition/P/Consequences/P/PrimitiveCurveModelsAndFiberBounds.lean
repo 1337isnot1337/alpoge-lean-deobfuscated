@@ -32,7 +32,7 @@ private theorem value_eq_of_valuation_sub_lt_one2 {F K : Type} [Field F] [Field 
   have hlt : O.1.valuation (algebraMap F K (residueValue O f - c)) < 1 := by
     rw [e]
     exact lt_of_le_of_lt (Valuation.map_sub _ _ _) (max_lt h (valuation_sub_value_lt_one O hf))
-  rw [ArithmeticCore.hData34.ValuationFiberBoundReduction.valuation_algebra_map_eq_one14 O.2.1 (sub_ne_zero.2 hNonzero)]
+  rw [ArithmeticCore.HankelDeterminantsAndCurves.ValuationFiberBoundReduction.valuation_algebra_map_eq_one14 O.2.1 (sub_ne_zero.2 hNonzero)]
     at hlt
   exact lt_irrefl _ hlt
 
@@ -141,7 +141,7 @@ theorem assemble_model_fiber_bounds : NumberFieldDescentAssembly := by
   set singularLocus := {p : F₀ × F₀ | Q.evalEval p.1 p.2 = 0 ∧ (derivative Q).evalEval p.1 p.2 = 0}
     with hUnique6
   have hBadCard5 : singularLocus.encard ≤ (g ^ 2 * (2 * g - 1) : ℕ) := by
-    have := ArithmeticCore.hData34.singular_fibres_bounded F₀ K₀ Q t₀ y₀ g hQModel hQDegree (isPrimitive_primPart P)
+    have := ArithmeticCore.HankelDeterminantsAndCurves.singular_fibres_bounded F₀ K₀ Q t₀ y₀ g hQModel hQDegree (isPrimitive_primPart P)
     exact_mod_cast this
   have hLeadingCoeffNe : P.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 hP0
   set S : Set F₀ := {0} ∪ {a | P.leadingCoeff.eval a = 0} ∪ Prod.fst '' singularLocus with hS
@@ -209,13 +209,13 @@ theorem assemble_model_fiber_bounds : NumberFieldDescentAssembly := by
         eval_map, eval₂_at_apply]
     have hy : y ∈ O.1 := by
       by_contra h
-      have := ArithmeticCore.hData34.PlaneModels.UniformPlaneModelPointBound.leading_coeff_eval_zero_of_pole O.2 hM.root ht h hValSubLtOne
+      have := ArithmeticCore.HankelDeterminantsAndCurves.PlaneModels.UniformPlaneModelPointBound.leading_coeff_eval_zero_of_pole O.2 hM.root ht h hValSubLtOne
       rw [hLeadingCoeffEval, map_eq_zero] at this
       exact hlc this
     have hyb : O.1.valuation (y - algebraMap F K (ι b)) < 1 := by
       rw [hb]; exact valuation_sub_value_lt_one O hy
     have hPEvalZero : P.evalEval a b = 0 := by
-      have := ArithmeticCore.hData34.PlaneModels.UniformPlaneModelPointBound.eval_eval_eq_zero_of_residue_coordinates O.2 hM.root ht hy hValSubLtOne hyb
+      have := ArithmeticCore.HankelDeterminantsAndCurves.PlaneModels.UniformPlaneModelPointBound.eval_eval_eq_zero_of_residue_coordinates O.2 hM.root ht hy hValSubLtOne hyb
       rwa [map_mapRingHom_evalEval, map_eq_zero] at this
     have hcont : P.content.eval a ≠ 0 := by
       intro h
@@ -226,7 +226,7 @@ theorem assemble_model_fiber_bounds : NumberFieldDescentAssembly := by
       exact (mul_eq_zero.1 hPEvalZero).resolve_left hcont
     have hDerivEvalNe3 : (derivative Q).evalEval a b ≠ 0 := fun h =>
       hValueAvoidsS a (Or.inr ⟨(a, b), ⟨hQEvalZero, h⟩, rfl⟩) ha.symm
-    obtain ⟨basePoint, hBasePoint, ht₀, hy₀, hTValue, hYValue⟩ := ArithmeticCore.hData34.smooth_point_gives_place
+    obtain ⟨basePoint, hBasePoint, ht₀, hy₀, hTValue, hYValue⟩ := ArithmeticCore.HankelDeterminantsAndCurves.smooth_point_gives_place
       F₀ K₀ Q t₀ y₀ hC₀ hQModel (isPrimitive_primPart P) a b hQEvalZero hDerivEvalNe3
     exact ⟨⟨basePoint, hBasePoint⟩, value_eq_of_valuation_sub_lt_one2 _ ht₀ hTValue,
       value_eq_of_valuation_sub_lt_one2 _ hy₀ hYValue⟩

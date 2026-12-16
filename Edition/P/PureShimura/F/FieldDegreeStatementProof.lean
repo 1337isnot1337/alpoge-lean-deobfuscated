@@ -11,14 +11,14 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.HasBoundedProjectiveCoords
+namespace PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords
 open NumberField Finset
 open Module (finrank)
 open E (ComplexSubfield)
 open GeometricPointStabilizers.HasBoundedProjectiveCoords (exists_complex_auto_extending)
 variable {K : Type} [Field K]
 variable {l : ℕ} [hl : Fact l.Prime]
-theorem field_degree_statement_core [PureShimuraBounds2.T.Sc] : PureShimura2.hEAux7.T.FieldDegreeStatement := by
+theorem field_degree_statement_core [PureShimuraBounds2.T.Sc] : PureShimura2.PadicLevelBounds.T.FieldDegreeStatement := by
   classical
   refine ⟨Fintype.card (ZMod 8 × Prop × Prop → Prop), fun f => ?_⟩
   obtain ⟨P, p1, p2, hPrimeSetCondition⟩ := exists_finset_primes_le_two_pow (2 ^ f)
@@ -53,4 +53,4 @@ theorem field_degree_statement_core [PureShimuraBounds2.T.Sc] : PureShimura2.hEA
   by_cases d : σ (r p) = r p
   · exact d.trans (this.2 d).symm
   · exact ((s σ p).resolve_left d).trans ((s τ p).resolve_left (mt this.1 d)).symm
-end PureShimura2.hEAux7.HasBoundedProjectiveCoords
+end PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords

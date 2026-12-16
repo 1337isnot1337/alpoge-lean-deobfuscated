@@ -12,7 +12,7 @@ set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 noncomputable section
 namespace PureShimuraBounds2.FinitenessProof.CongruenceCountingBounds
-open PureShimura2 PureShimuraBounds2.K PureShimuraBounds2.U.isDefinedAtLevel PureShimuraBounds2.F.hMulLe17 Closure3 Matrix
+open PureShimura2 PureShimuraBounds2.K PureShimuraBounds2.U.isDefinedAtLevel PureShimuraBounds2.F.TowerBounds Closure3 Matrix
 
 theorem mul_le_count_bound_of_succ_le {c x κ κ' : ℕ} (n δ e : ℕ) (h : c ≤ κ') (h' : x ≤ SampleDomain n κ' δ e) (l : κ' + 1 ≤ κ) : c * x ≤ SampleDomain n κ δ e := by
   have u : ∀ m x, slotDegree m x < slotDegree m (x + 1) := fun m x => m.rec x.lt_succ_self fun _ => Nat.pow_lt_pow_right one_lt_two
@@ -20,7 +20,7 @@ theorem mul_le_count_bound_of_succ_le {c x κ κ' : ℕ} (n δ e : ℕ) (h : c �
     change 2 ^ 2 ^ slotDegree m x * 2 ^ 2 ^ slotDegree m x ≤ 2 ^ 2 ^ slotDegree m (x + 1)
     rw [← pow_add, ← two_mul, ← pow_succ']
     exact Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right two_pos (u m x))
-  exact (Nat.mul_le_mul (h.trans (le_add_self.trans (F.hMulLe17.exponent_le_slotDegree _ _))) h').trans ((v (n ^ 2 + 97) _).trans (slot_degree_mono_arg _ (by omega)))
+  exact (Nat.mul_le_mul (h.trans (le_add_self.trans (F.TowerBounds.exponent_le_slotDegree _ _))) h').trans ((v (n ^ 2 + 97) _).trans (slot_degree_mono_arg _ (by omega)))
 theorem boundedSet_mono {n r M s a b : ℕ} {L : LieLattice2 n} {J} {θ : Fin r → Frame2 L J → ℂ} {ζ C} (h : uniformCountingBound L J θ M s ζ C a) (p : 0 < a) (l : a ≤ b) :
     uniformCountingBound L J θ M s ζ C b := fun Γ u V w r' Θ δ d e K e0 k z c c' => let ⟨a1, a2, a3⟩ := h Γ u V w r' Θ δ d e K e0 k z c c'
   ⟨a1, a2, fun W o => ⟨(a3 W o).1, (a3 W o).2.imp fun _ s => ⟨s.1, s.2.imp fun _ q => ⟨fun x m i => (q.1 x m i).trans (by

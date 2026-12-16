@@ -12,14 +12,14 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.ModelTransition
+namespace PureShimura2.PadicLevelBounds.ModelTransition
 open Matrix Finset LevelBoundAlgebraic LiftedCellExistence ModularImageIndex HeightsFromUniform PureShimura2.L
-open hPowDiv2 (hMem8 hPolar)
+open SubdataAndModularForms (hMem8 hPolar)
 open W (reindexRat realSquareMatrix)
 open Transfer4 (Lower2)
 variable {D D' : Datum2} {i : Support2 D D'} {c q c₁ C C' q₁ : ℕ} {s : BoundedReductionData i c q} {τ : SeparationBoundData s} (κ : LiftedCellData τ c₁ C C' q₁)
 set_option maxHeartbeats 800000 in
-theorem modelTransitionBounds_holds [PureShimuraBounds2.T.Sc] (haStep : PureShimura2.hEAux7.T.BlockAnnihilationCriterion) (hbStep : PureShimura2.hEAux7.T.BoundedSubdatumReduction) (sc : PureShimura2.hEAux7.T.FrobeniusProjectiveFiltration) (hFiltrationAux3 : PureShimura2.hEAux7.T.ThetaAnalyticContinuation) (arithmetic_group_properties_hold : arithmeticGroupFacts) (ex : ResiduePowerLifting) (local_spec_transfer : cellCountingStatement) : PureShimura2.hEAux7.T.ModelTransitionBounds := by
+theorem modelTransitionBounds_holds [PureShimuraBounds2.T.Sc] (haStep : PureShimura2.PadicLevelBounds.T.BlockAnnihilationCriterion) (hbStep : PureShimura2.PadicLevelBounds.T.BoundedSubdatumReduction) (sc : PureShimura2.PadicLevelBounds.T.FrobeniusProjectiveFiltration) (hFiltrationAux3 : PureShimura2.PadicLevelBounds.T.ThetaAnalyticContinuation) (arithmetic_group_properties_hold : arithmeticGroupFacts) (ex : ResiduePowerLifting) (local_spec_transfer : cellCountingStatement) : PureShimura2.PadicLevelBounds.T.ModelTransitionBounds := by
   intro c c₁
   obtain ⟨a₁, haStep⟩ := haStep c c₁
   obtain ⟨a₂, hbStep⟩ := hbStep c c₁
@@ -147,4 +147,4 @@ theorem modelTransitionBounds_holds [PureShimuraBounds2.T.Sc] (haStep : PureShim
       add_mulVec, p j o b u, p' j o b u, add_zero]
   · rw [mul_smul_comm, smul_mul_assoc, show hMem8 (z • _) = (z : ℂ) • hMem8 _ from ext fun _ _ => Rat.cast_mul _ _, Matrix.mul_smul,
       Matrix.smul_mul, smul_mulVec, p j o b u, smul_zero]
-end PureShimura2.hEAux7.ModelTransition
+end PureShimura2.PadicLevelBounds.ModelTransition

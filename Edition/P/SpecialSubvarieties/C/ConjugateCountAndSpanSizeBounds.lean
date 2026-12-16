@@ -26,7 +26,7 @@ theorem layeredSizeAtMost.hundred_le_lam {k g r M R : ℕ} (l : logT k g M) (h :
   ⟨(l.large_level.E 95).mono h.1, by have := h.2; omega, by have := h.2; omega, (le_E 95 M).trans h.1⟩
 end ZilberPink3
 
-namespace MixedShimura2.hCoordBounds
+namespace MixedShimura2.ParabolicLieAlgebraBounds
 open Matrix Complex Siegel2
 open GrowthBounds (E ScaleAtLeast65536 Le)
 variable {g r : ℕ}
@@ -168,7 +168,7 @@ theorem kernel_test_bounds_grid (G : GeometricAndArithmeticHypotheses) (l : auxi
   refine Set.Subset.antisymm (fun _ h => mem_orbit_hull _ h) ?_
   rintro _ ⟨γ, h, T', h', rfl⟩
   exact arithmeticAction_mem_of_terms G l (fixes_low_of_mem_level_group l h) h'
-end MixedShimura2.hCoordBounds
+end MixedShimura2.ParabolicLieAlgebraBounds
 
 namespace MixedShimura2.C
 open Matrix Complex Siegel2 Filter Topology MvPolynomial
@@ -176,7 +176,7 @@ open Finsupp (degree mapDomain linearCombination)
 open GrowthBounds (Le)
 theorem bounded_model_existence_holds (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (b1 : hBOne) (blockSumEmbedding : isBoundedMeasurable2) (cl : uniformThetaSelfBound) : ZilberPink3.boundedModelExistence := by
   intro g M c₁ 𝒯 hg r 𝔲 R hB hg' hr hM hInput sp
-  obtain ⟨K, t, hK', hK, hφ⟩ := hCoordBounds.exists_bounded_relation_generators hB hr sp
+  obtain ⟨K, t, hK', hK, hφ⟩ := ParabolicLieAlgebraBounds.exists_bounded_relation_generators hB hr sp
   classical
   have b := blockSumEmbedding g r M c₁ 𝒯 hg
   obtain ⟨𝔭, T₀, a₀, e₀, -⟩ := exists_full_lie_domain G l (g := g) (r := r)
@@ -188,7 +188,7 @@ theorem bounded_model_existence_holds (G : GeometricAndArithmeticHypotheses) (l 
     simp only [weight_one_eq_degree, Pi.one_apply, mul_one, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at this
     exact_mod_cast this
   have hCardMulSuccPos : 0 < Fintype.card (UpperIndex r) * (K + 1) := Nat.mul_pos Fintype.card_pos K.succ_pos
-  have hCardMulLe : Fintype.card (UpperIndex r) * (K + 1) ≤ GrowthBounds.E 3 R := GrowthBounds.le_E_succ_of_Le hB (Le.mul (Le.of_le2 (hCoordBounds.card_option_pairs_le r)
+  have hCardMulLe : Fintype.card (UpperIndex r) * (K + 1) ≤ GrowthBounds.E 3 R := GrowthBounds.le_E_succ_of_Le hB (Le.mul (Le.of_le2 (ParabolicLieAlgebraBounds.card_option_pairs_le r)
     (((Le.pairSub (GrowthBounds.le_E_of_le 2 hr)).mul (Le.pairSub (GrowthBounds.le_E_of_le 2 hr))).add Le.discriminant_estimates_le_bound)) ((Le.pairSub hK').add Le.discriminant_estimates_le_bound))
   generalize Fintype.card (UpperIndex r) * (K + 1) = N at dA hCardMulSuccPos hCardMulLe
   have := ((Finsupp.finite_of_degree_le N).subset fun β h => (dA β h).le).to_subtype
@@ -384,7 +384,7 @@ theorem size_bound_sup_closure_holds (l : auxiliaryForms) : ZilberPink3.sizeBoun
     rw [this, Matrix.mul_assoc, ← rat_matrix_mul, mul_inv_cancel, show intToRat (1 : SubFamily (g + r)).1 = 1 from
       Matrix.map_one _ Int.cast_zero Int.cast_one, Matrix.mul_one]
     simp [scaledBoxBudget]
-  obtain ⟨γ₀, h0, hc⟩ := hCoordBounds.size_at_most_of_integral_span (hCoordBounds.integral_span_lie_span (g := g) l.hML2 sp)
+  obtain ⟨γ₀, h0, hc⟩ := ParabolicLieAlgebraBounds.size_at_most_of_integral_span (ParabolicLieAlgebraBounds.integral_span_lie_span (g := g) l.hML2 sp)
   refine fun 𝔩 N hp ⟨γ, h1, hN⟩ => ⟨γ, h1, ?_⟩
   have hLieProp := le_normalizer_of_parabolic l 𝔲 hp
   let 𝔰 : Lie (g + r) :=
@@ -432,14 +432,14 @@ theorem exists_conjugate_count_bound (G : GeometricAndArithmeticHypotheses) (l :
   let Ω := Fintype.piFinset fun _ : UpperIndex r => Polynomial.nthRootsFinset q (1 : ℂ)
   have r2 : Le 1 (GrowthBounds.E 2 R) (r * r) := (Le.pairSub (GrowthBounds.le_E_of_le 2 hr)).mul (Le.pairSub (GrowthBounds.le_E_of_le 2 hr))
   have hQLe : Le 4 (GrowthBounds.E 2 R) q := Le.of_le2 (Finset.prod_le_pow_card _ _ (GrowthBounds.E 2 R) fun x _ =>
-    hCoordBounds.den_pair_eval_le hB hr sp hs.1 (e x.1) x.1 ((congrFun (he x.1) x.1).trans (Pi.single_eq_same _ _))
+    ParabolicLieAlgebraBounds.den_pair_eval_le hB hr sp hs.1 (e x.1) x.1 ((congrFun (he x.1) x.1).trans (Pi.single_eq_same _ _))
       (fun a c => (congrFun (he x.1) a).trans (Pi.single_eq_of_ne c _)) x.2)
     ((Le.pairSub le_rfl).pow (Le.of_le2 (by
       rw [Finset.card_univ, Fintype.card_prod, Fintype.card_coe]
-      exact Nat.mul_le_mul ((Finset.card_le_univ s).trans (hCoordBounds.card_pairs_le_sq r)) (hCoordBounds.card_pairs_le_sq r)) (r2.mul r2)))
+      exact Nat.mul_le_mul ((Finset.card_le_univ s).trans (ParabolicLieAlgebraBounds.card_pairs_le_sq r)) (ParabolicLieAlgebraBounds.card_pairs_le_sq r)) (r2.mul r2)))
   refine ⟨Ω.card, GrowthBounds.le_E_succ_of_Le hB (Le.of_le2 ((Fintype.card_piFinset _).trans_le (Finset.prod_le_pow_card _ _ q fun _ _ =>
     (Multiset.toFinset_card_le _).trans (Polynomial.card_nthRoots q 1)))
-      (hQLe.pow (Le.of_le2 (hCoordBounds.card_option_pairs_le r) (r2.add Le.discriminant_estimates_le_bound)).mono).mono), fun p hp => ?_⟩
+      (hQLe.pow (Le.of_le2 (ParabolicLieAlgebraBounds.card_option_pairs_le r) (r2.add Le.discriminant_estimates_le_bound)).mono).mono), fun p hp => ?_⟩
   choose cc hc using (blockSumEmbedding.off p hp).2
   let t : s → ℂ := fun m => Complex.log (MixedShimura2.co M p (none, cc none) / MixedShimura2.co M p (some m.1, cc (some m.1))) / (Real.pi * I)
   let S : CoordinateFamily r := ∑ m : s, t m • (e m).1.map (Rat.cast : ℚ → ℂ)

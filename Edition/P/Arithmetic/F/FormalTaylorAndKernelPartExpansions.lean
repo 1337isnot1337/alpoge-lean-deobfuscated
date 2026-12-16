@@ -10,7 +10,7 @@ public import P.Arithmetic.K.KernelExpansionsAndFiltrationReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open ArithmeticResults.Curves2 Finset PowerSeries
 
 namespace RegularKernelPartExpansion
@@ -438,4 +438,4 @@ theorem regular_kernel_part_coeff_spec : RegularKernelPartExpansion := by
     exact coeff_regular_kernel_part_self 𝒪 l n j
   · exact coeff_regular_kernel_part_ne 𝒪 h n j
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

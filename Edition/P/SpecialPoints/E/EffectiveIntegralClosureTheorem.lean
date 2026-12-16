@@ -13,7 +13,7 @@ import P.PureShimura.A.AutomorphicIntegralNormalization
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.K.IsPlaneNorm
-open MvPolynomial PureShimura2.W PureShimura2.W.Closure4 PureShimura2.hLtMulDivSucc.A PureShimura2.hPowDiv2.FieldPredicate2
+open MvPolynomial PureShimura2.W PureShimura2.W.Closure4 PureShimura2.ModelValuationsAndHeights.A PureShimura2.SubdataAndModularForms.FieldPredicate2
 variable {A κ : Type} [Fintype κ] {Y : Set A} {z : A → κ → ℂ} {e Δ : ℕ} [IsDomain (CoordinateRing5 Y 1 z)]
 
 theorem exists_linear_proj_coeffs (hd : DegreeBound4 Y 1 z e Δ) : ∃ a : Option (Fin (e + 1)) × κ → ℂ, hNLeMul3 Y z a := by
@@ -103,7 +103,7 @@ theorem homog_integral_closure_bound : integralFractionGeneratorBounds fun e Δ 
   refine ⟨m, j, c, T, fun a => ?_, fun y hy q => mul_right_cancel₀ q ?_⟩
   · obtain ⟨a1, a2, a3, hIterAckFour, hIterAckFive⟩ := t1 a
     obtain ⟨G, g1, g2⟩ := (isIntegralQuot_iff_exists_monic d0).1 hIterAckFive
-    refine ⟨a1.trans ?_, a2, a3, hIterAckFour, PureShimura2.hDivMulLe.GradedRelations.hint g1 fun y hy l hl => ?_⟩
+    refine ⟨a1.trans ?_, a2, a3, hIterAckFour, PureShimura2.ModularFunctionBounds.GradedRelations.hint g1 fun y hy l hl => ?_⟩
     · have : _ ≤ _ := Function.id_le_iterate_of_id_le (f := ack 5) (fun n => (lt_ack_right 5 n).le) 7 (Δ * (e + 1) ^ e + e + 16)
       exact ((Nat.add_le_add_left this _).trans ((two_mul _).ge.trans (Nat.le_add_right _ 3))).trans
         ((two_pow_le_ack 2 _).2.trans (Function.iterate_succ_apply' _ 7 _).ge)

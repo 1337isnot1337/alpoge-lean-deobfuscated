@@ -8,9 +8,9 @@ import P.PureShimura.M.MinimalIdealProjectorsOfKillingForm
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.ComplexRootDecomposition
+namespace PureShimura2.PadicLevelBounds.ComplexRootDecomposition
 open Matrix Finset PureShimura2.L PureShimura2.LT PureShimura2.GeometricPointStabilizers.R HeightsFromUniform
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 variable {n : ℕ} {L : LieLattice2 n} {T S : Submodule ℂ (Vec2 n ℂ)} (R : RootDecomposition L T) {a y : Vec2 n ℂ} {e w M : SquareMatrix n ℂ}
 
 theorem exists_smul_eq_proj (j : Fin R.m) (y : Vec2 n ℂ) : ∃ t : ℂ, t • R.z j = R.π j *ᵥ y := Submodule.mem_span_singleton.1 ((R.dec y).2 j)
@@ -105,4 +105,4 @@ theorem center_mem_complex_span {D : Datum2} {ω : SquareMatrix D.n ℂ} (h : ω
   simp only [ad_ratToComplex, mul_apply, map_apply, map_sum, ← Algebra.smul_def, mul_comm (ω _ _), map_smul, smul_eq_mul] at this
   simpa only [mul_apply, map_apply, mul_comm (B.coord b _)] using this
 
-end PureShimura2.hEAux7.ComplexRootDecomposition
+end PureShimura2.PadicLevelBounds.ComplexRootDecomposition

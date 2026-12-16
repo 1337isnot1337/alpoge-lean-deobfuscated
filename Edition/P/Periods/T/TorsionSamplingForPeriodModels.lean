@@ -13,7 +13,7 @@ import P.AdditionalResults.T.ThetaRelationsUnderFieldEmbeddings
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix AbelianVarietyGalois MvPolynomial
+open Transcendence.K Transcendence.K.PiIExponential Matrix AbelianVarietyGalois MvPolynomial
 
 variable {g k m N M r : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {κ : ℂ} {e : AlgNumbers →+* ℂ}
 

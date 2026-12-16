@@ -9,7 +9,7 @@ import Mathlib
 set_option autoImplicit false
 set_option linter.deprecated false
 noncomputable section
-namespace PureShimuraBounds2.HeightSizeComparisons.hFLe3
+namespace PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds
 open Metric Matrix Filter Topology
 
 structure HasLocalProductExpansion (N : ℕ) where
@@ -222,4 +222,4 @@ theorem IsSpecialPoint.shiftDerivation {J : (Fin N → ℂ) → Matrix (Fin N) (
     (r : Fin N) : IsSpecialPoint s m (e' + e + 3) fun v => hNoPrimeFactor A v ((J v)ᵀ r) := fun i j =>
   (approxClosure.sum2 Finset.univ l (by simpa using c.trans (approxClosure.base_le_base_pow_two_pow _)) fun p => (b p r).mul ((a i j).shiftDerivation p)).congr fun v _ => fderiv_eq_sum_coordinate_derivatives _
 
-end PureShimuraBounds2.HeightSizeComparisons.hFLe3
+end PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds

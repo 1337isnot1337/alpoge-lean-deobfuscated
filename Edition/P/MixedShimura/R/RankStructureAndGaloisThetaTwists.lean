@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 noncomputable section
 namespace MixedShimura2.IsKeyConsistent
-open Matrix Complex Siegel2 Siegel2.GaloisActionOnDomainPoints Siegel2.hMulBound6 MixedShimura2.Special2
+open Matrix Complex Siegel2 Siegel2.GaloisActionOnDomainPoints Siegel2.CongruenceAndGaloisLifting MixedShimura2.Special2
 open Siegel2.uniformHeightOrSubspace (AuxVar2 toFamily2 signMatrix basisThreePointLimit intToComplex hShiftIndep2)
 variable {g r M : ℕ}
 

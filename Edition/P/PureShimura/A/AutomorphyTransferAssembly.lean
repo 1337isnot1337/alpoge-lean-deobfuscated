@@ -14,8 +14,8 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.logDisc
-open Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A
+namespace PureShimura2.ModularFunctionBounds.logDisc
+open Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A
 open W (FrameworkConditions isIrreducibleDatum IsTrivialOn realSquareMatrix reindexRat)
 open EntrywiseAnalyticAt (hasFamilySizeWithAdvice blockMinGram ProjectiveThetaImageInvariance domainActionMatrix)
 open EntrywiseAnalyticAt.P (base_point_mem_domain)
@@ -41,4 +41,4 @@ theorem automorphy_transfer_holds2 (cn : ProjectiveThetaImageInvariance) (k : Mo
     (dropUnit inner_frame_apply_eq_matrix_sum s.hom.1 s.hom.2.1 (fun x => (s.hom.2.2 x).1) g e fun y m => (congruence_preserves_embedding s g e f m).2) b.1 hZCond m
   rw [domainActionMatrix_eq_map, domainActionMatrix_eq_map, Pi.pow_apply, Pi.pow_apply, ← mul_pow]
   exact (congrArg (· ^ _) c).trans ((mul_pow _ _ _).trans (congrArg (· * _) d))
-end PureShimura2.hDivMulLe.logDisc
+end PureShimura2.ModularFunctionBounds.logDisc

@@ -9,7 +9,7 @@ public import P.Consequences.C.CurvePointCountingCorollaries
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34.PlaneModels
+namespace ArithmeticCore.HankelDeterminantsAndCurves.PlaneModels
 open NumberField Module Polynomial IntermediateField StatementData ArithmeticResults.Curves2
 
 def PlaneModelPointAndGenusBounds : Prop := ∀ n, ∃ c : ℕ, ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (G : k[X][X])
@@ -60,4 +60,4 @@ def DegreeUniformPlaceBoundReduction : Prop := PlaneModelPointAndGenusBounds →
 
 def PlaneCorollaryOfDegreePointBound : Prop := PlaneModelPointAndGenusBounds → DegreeUniformPlaceBound → PlaneModelZeroCountBound
 
-end ArithmeticCore.hData34.PlaneModels
+end ArithmeticCore.HankelDeterminantsAndCurves.PlaneModels

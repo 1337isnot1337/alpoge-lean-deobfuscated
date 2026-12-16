@@ -111,7 +111,7 @@ theorem period_data_of_normalized_exp {σ : K →+* ℂ} {U} {t : Fin g → _} {
     exact ⟨(IsAlgClosed.lift : AlgNumbers →ₐ[K] ℂ).toRingHom,
       RingHom.ext (IsAlgClosed.lift : AlgNumbers →ₐ[K] ℂ).commutes⟩
   choose ε hε using fun t : ℚ => mem_range_of_is_algebraic e (x := ex t)
-    (let _ := e.toAlgebra; (hBetaLe5.isAlgebraic_ex_rat t).tower_top AlgNumbers)
+    (let _ := e.toAlgebra; (PiIExponential.isAlgebraic_ex_rat t).tower_top AlgNumbers)
   obtain ⟨P, hP⟩ := s.exists_differential_equiv_rat
   let j : V (Fin g) →+ KernelTestBounds A e :=
     (u.comp N.mulVecLin.toAddMonoidHom).comp P.toLinearEquiv.toAddMonoidHom

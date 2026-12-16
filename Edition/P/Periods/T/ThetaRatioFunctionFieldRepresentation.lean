@@ -117,10 +117,10 @@ theorem fixes_point_of_theta_ratio_fixed {K : ComplexSubfield} [NumberField K] {
   have v (c) : thetaSeries M Ω z c = κ * thetaCharacteristicPhase c * scaledTranslatedThetaChar M Ω b c := by
     rw [Transcendence.K.scaledTranslatedThetaChar, ← theta_const_eq_translate s, ← hκ, periodMap_smul, hb, Complex.ofReal_natCast, smul_inv_smul₀ M₀]
   simp only [v, s.shifted_eq_exp_smul, Pi.smul_apply, smul_eq_mul, mul_assoc, mul_div_mul_left _ _ hKappaInj,
-    mul_left_comm (thetaCharacteristicPhase _) (ex _), mul_div_mul_left _ _ (hBetaLe5.ex_ne_zero _), map_div₀, map_mul, phase, congrFun hd,
+    mul_left_comm (thetaCharacteristicPhase _) (ex _), mul_div_mul_left _ _ (PiIExponential.ex_ne_zero _), map_div₀, map_mul, phase, congrFun hd,
     mul_ne_zero_iff] at h₂ n₀
   obtain ⟨l, hl⟩ := ((theta_level_projective_immersion s (even_iff_two_dvd.2 (.trans (by decide) hNormOne10)) hM).4 (remaining_condition Ω b)
-    (remaining_condition Ω b')).1 ⟨_, funext fun c => mul_left_cancel₀ (show thetaCharacteristicPhase c ≠ 0 from hBetaLe5.ex_ne_zero _) (by
+    (remaining_condition Ω b')).1 ⟨_, funext fun c => mul_left_cancel₀ (show thetaCharacteristicPhase c ≠ 0 from PiIExponential.ex_ne_zero _) (by
       rw [(div_eq_iff (mul_ne_zero n₀.2.2.1 n₀.2.2.2)).1 (h₂ c).symm, div_mul_eq_mul_div, mul_div_assoc, mul_assoc,
         mul_right_comm d]
       rfl)⟩

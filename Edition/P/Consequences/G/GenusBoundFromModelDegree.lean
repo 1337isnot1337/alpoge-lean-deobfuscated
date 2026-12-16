@@ -17,7 +17,7 @@ namespace ArithmeticResults.Curves2
 open Polynomial IntermediateField
 open scoped IntermediateField.algebraAdjoinAdjoin
 
-open ArithmeticCore.hData34 ArithmeticCore.hData34.GenusBoundByDegree in
+open ArithmeticCore.HankelDeterminantsAndCurves ArithmeticCore.HankelDeterminantsAndCurves.GenusBoundByDegree in
 private theorem genus_le_of_degree_bound {F K : Type} [Field F] [CharZero F] [Field K] [Algebra F K]
     {G : F[X][X]} {t y : K} {n : ℕ} (hC : IsCurveFunctionField F K) (hM : ArithmeticResults.Curves2.importedIsModel G t y)
     (hIndexWeightEq : DegreeLe2 G n) : genus2 F K ≤ n * (2 * n ^ 2 + 1) := by
@@ -282,9 +282,9 @@ theorem genus_bounds_of_lift : PointCountFromTraceDual := by
     _ ≤ _ := Set.encard_union_le _ _
     _ ≤ (points2 k K).encard + ((n ^ 2 * (2 * n - 1) : ℕ) : ℕ∞) :=
         add_le_add
-          (ArithmeticCore.hData34.PlaneCorollaryOfDegreePointBound.smooth_points_card_le_places
-            ArithmeticCore.hData34.smooth_point_gives_place hC hM hP)
-          (by push_cast; exact ArithmeticCore.hData34.singular_fibres_bounded k K P t y n hM hD hP)
+          (ArithmeticCore.HankelDeterminantsAndCurves.PlaneCorollaryOfDegreePointBound.smooth_points_card_le_places
+            ArithmeticCore.HankelDeterminantsAndCurves.smooth_point_gives_place hC hM hP)
+          (by push_cast; exact ArithmeticCore.HankelDeterminantsAndCurves.singular_fibres_bounded k K P t y n hM hD hP)
     _ ≤ _ := add_le_add le_rfl (Nat.cast_le.2 hLSpec)
 
 end ArithmeticResults.Curves2

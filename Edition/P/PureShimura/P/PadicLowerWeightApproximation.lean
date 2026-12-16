@@ -8,9 +8,9 @@ import P.PureShimura.R.RootProjectionValuationLemmas
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.Instances3
+namespace PureShimura2.PadicLevelBounds.Instances3
 open Matrix NumberField
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 
 section
 variable {n m : ℕ} {L : LieLattice2 n} {L₁ : LieLattice2 m}
@@ -163,4 +163,4 @@ theorem traceProjectionBound_of_inputs (main_statement_of_inputs4 : BoundedSplit
       rw [Int.cast_zero, zero_smul]
       exact (s.R'.norm_charpoly_root_le _ hw).1 _ (by have := compl_proj_mulVec_mem_torus s.R' (Pi.single k 1); rwa [mulVec_single_one] at this)))) (fun p => hEq p k) p
   exact this
-end PureShimura2.hEAux7.Instances3
+end PureShimura2.PadicLevelBounds.Instances3

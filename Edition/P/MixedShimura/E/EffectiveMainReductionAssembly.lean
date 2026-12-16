@@ -18,7 +18,7 @@ open Siegel2.uniformHeightOrSubspace (Control SubmoduleReindexing RelChain Integ
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 open Siegel2.uniformHeightOrSubspace.G
-theorem effective_level_propagation_proof (hSum8 : AnalyticUniformization.hLambdaBounds) (locUnif : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (hBlock5 : BlockLieProducts) (hGLe4 : hErrorNonneg2.LieSizeExponentBound) (hEstimate13 : uniformHeightOrSubspace.CellProjectionCommutatorBounds) (exists_point_coord : uniformHeightOrSubspace.HolomorphicCommutatorKernelLift)
+theorem effective_level_propagation_proof (hSum8 : AnalyticUniformization.hLambdaBounds) (locUnif : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (hBlock5 : BlockLieProducts) (hGLe4 : ThetaAndLieBounds.LieSizeExponentBound) (hEstimate13 : uniformHeightOrSubspace.CellProjectionCommutatorBounds) (exists_point_coord : uniformHeightOrSubspace.HolomorphicCommutatorKernelLift)
     (vanishingReduction2 : uniformHeightOrSubspace.SmallOrbitCommutatorVanishes) : EffectiveLevelPropagationStatement := by
   intro g r R₀ hF₀
   obtain ⟨κ, k₁, hκ⟩ := hGLe4 g 1 one_pos R₀ hF₀.hundred_le_lam hF₀.le_of_restriction (by

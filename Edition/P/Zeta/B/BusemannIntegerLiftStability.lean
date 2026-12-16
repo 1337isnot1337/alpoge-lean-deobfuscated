@@ -175,8 +175,8 @@ theorem busemann_low_digits_sum_stability : ∀ k : ℕ, ∃ c : ℕ, ∀ E : Ze
       show dist _ 0 ≤ dist _ z' + dist z' 0
       exact dist_triangle _ _ _
     linarith
-  have hVolumeZero : E.S.stageFactor.volume3 (E.S.nu2 (E.piSuffixProd σ r X)) = 0 := ZeroEstimates.Field.Quantitative2.hEmbed10.volume_stageMap_zero E.S.stageFactor _
-  have hVolumeZeroRight : E.S.stageFactor.volume3 (E.S.nu2 (E.piSuffixProd σ r X')) = 0 := ZeroEstimates.Field.Quantitative2.hEmbed10.volume_stageMap_zero E.S.stageFactor _
+  have hVolumeZero : E.S.stageFactor.volume3 (E.S.nu2 (E.piSuffixProd σ r X)) = 0 := ZeroEstimates.Field.Quantitative2.GaussianTruncationApproximation.volume_stageMap_zero E.S.stageFactor _
+  have hVolumeZeroRight : E.S.stageFactor.volume3 (E.S.nu2 (E.piSuffixProd σ r X')) = 0 := ZeroEstimates.Field.Quantitative2.GaussianTruncationApproximation.volume_stageMap_zero E.S.stageFactor _
   have hL := E.S.stageFactor.abs_pairing_sub_le_dist (E.ℛ.evalOrZero a q X) (E.ℛ.evalOrZero a q' X') hVolumeZero
   have hR := E.S.stageFactor.abs_pairing_sub_le_norm (E.ℛ.evalOrZero a q' X') hVolumeZero hVolumeZeroRight
   have hDistLe : dist (E.S.nu2 (E.piSuffixProd σ r X)) ImportedChain.o ≤ E.g.β * E.Z * E.sc.T := by
@@ -199,7 +199,7 @@ theorem busemann_low_digits_sum_stability : ∀ k : ℕ, ∃ c : ℕ, ∀ E : Ze
       _ ≤ E.sc.T ^ 20 := pow_le_pow_right₀ hOneLeT (by norm_num)
   have hf := ZeroEstimates.Field.Quantitative2.WeightEstimates2.conditional_entropy_error_le_inv_pow hT hInvUpsilonNonneg hInvUpsilonLeT
   have hdn : dist (E.S.nu2 (E.piSuffixProd σ r X)) (E.S.nu2 (E.piSuffixProd σ r X')) ≤ E.g.β * E.Z * (4 * (E.sc.T ^ 10)⁻¹) := by
-    refine (ZeroEstimates.Field.Quantitative2.hEmbed10.center_dist_le E.S.stageFactor _ _).trans
+    refine (ZeroEstimates.Field.Quantitative2.GaussianTruncationApproximation.center_dist_le E.S.stageFactor _ _).trans
       ((dist_low_digits_sum_of_lift_prob E hX hX' hσ hCompat hpr hInvUpsilonLeHalf hF).trans ?_)
     have h0 : 0 ≤ 2 * entropyScale (E.Υ : ℝ)⁻¹ (E.sc.T ^ 20) := by unfold entropyScale; positivity
     calc σ 0 * (2 * entropyScale (E.Υ : ℝ)⁻¹ (E.sc.T ^ 20)) ≤ (E.g.β * E.Z) * (2 * (2 * (E.sc.T ^ 10)⁻¹)) :=

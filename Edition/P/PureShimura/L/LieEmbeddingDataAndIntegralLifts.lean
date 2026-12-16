@@ -14,9 +14,9 @@ noncomputable section
 namespace PureShimura2.CommutantLifting
 open Matrix Finset NormedSpace PureShimura2.L
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum FrameworkConditions Pair hasBoundedDenominator AdmissibleExtension ExponentVector)
-open hPowDiv2 (queryKey neatCompatibleMonoid GaussianFiltrationData FixedLocusEmbedding hMem8 complexRho Intertwining2 DualityCondition)
-open hPowDiv2.A hDivMulLe hDivMulLe.GaloisTransferData
-open hDivMulLe.SubmoduleModel hiding M
+open SubdataAndModularForms (queryKey neatCompatibleMonoid GaussianFiltrationData FixedLocusEmbedding hMem8 complexRho Intertwining2 DualityCondition)
+open SubdataAndModularForms.A ModularFunctionBounds ModularFunctionBounds.GaloisTransferData
+open ModularFunctionBounds.SubmoduleModel hiding M
 variable {D H H' H₁ : Datum2} {m : ℕ} {ρ : Fin D.n → SquareMatrix m ℚ} {ψ a f : SquareMatrix m ℚ} {z G : SquareMatrix m ℝ} {t : Fin 2 → SquareMatrix D.n ℚ} {e : Fin 2 → SquareMatrix m ℚ}
   {φ : Matrix (Fin D.n) (Fin H.n) ℚ} {φ' : Matrix (Fin H.n) (Fin H'.n) ℚ} {c : Vec2 D.n ℝ} {c' : Vec2 H.n ℝ} {l : SquareMatrix D.n ℚ}
 theorem modularAction {R : Type} [CommRing R] {i j k k' : ℕ} {A : Matrix (Fin i) (Fin k) R} {B : Matrix (Fin k) (Fin j) R}
@@ -195,7 +195,7 @@ theorem exists_int_scaled {x : Vec2 D.n ℝ} (h : rhoLinear ρ x ∈ Λ m) : ∃
     (rhoLinear ρ ∘ₗ (mulVecBilin ℝ ℝ).flip (q • Pi.single k 1)).restrictScalars ℤ) (fun T T' r => Matrix.ext fun i k => by
       simpa using congrFun (nsmul_injective q0 ((mulVec_smul T q _).symm.trans ((inj (congrFun r k)).trans (mulVec_smul T' q (Pi.single k 1))))) i) ((Submodule.fg_pi fun _ => Submodule.fg_range
         (Algebra.ofId ℤ ℝ).mapMatrix.toLinearMap).of_le (Submodule.map_le_iff_le_comap.2 fun T r k _ => r _ (b k)))
-  choose w hw using fun k => hEAux7.AdelicCongruence.exists_int_eq_trace (A := ad D.L ℚ (q • Pi.single k 1) * ad D.L ℚ x) ((isIntegral_algHom_iff
+  choose w hw using fun k => PadicLevelBounds.AdelicCongruence.exists_int_eq_trace (A := ad D.L ℚ (q • Pi.single k 1) * ad D.L ℚ x) ((isIntegral_algHom_iff
     ((up ℝ).restrictScalars ℤ) up_injective5).1 (IsIntegral.of_mem_of_fg _ fg _ (by
       have := mul_mem (hAdMem _ (b k)) (hAdMem _ h)
       rwa [show q • Pi.single k 1 = countable_algebraicClosure_rat (q • Pi.single k 1) from funext fun l => by by_cases r : l = k <;> simp [countable_algebraicClosure_rat, r], ad_rat_cast_real, ad_rat_cast_real,

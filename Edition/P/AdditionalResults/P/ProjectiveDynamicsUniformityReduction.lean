@@ -128,9 +128,9 @@ def ResidueBox : Prop := ∀ σ (D : TaggedIndex σ), ∃ C ≠ ⊤, ∀ x ∈ D
 def FiniteHeightLogJacobianCondition : Prop := ∀ (σ : InfiniteDepthScaling) (T : Set σ.Q), (∀ a ∈ T, firstRadius a ∧ σ.indicatorWeight ![1, a] ≠ ⊤) → ∀ (L : Type) [Field L] [IsAlgClosed L] [CharZero L]
   (e : L →+* σ.Q) n (D : Fin n → Derivation ℚ L L) y (U : Finset (Fin n → L)), DualTranscendenceBasis ℚ D y → (∀ i, e (y i) ∈ T) →
   (∀ u ∈ U, logJacobianDet2 D u ≠ 0 ∧ ∀ i, e (u i) ∈ T) → σ.HasUltraPlaceBound (fun u : U => e (logJacobianDet2 D u.1)) (fun u i => e (u.1 i)) 0
-def hErrorNonneg2 : Prop := ∀ σ (D : TaggedIndex σ), ∃ (A : IncidenceData D.J) (C₀ : ℝ≥0∞), C₀ ≠ ⊤ ∧ ∀ a m, ∃ C : Matrix (Fin m → Fin (A.r a)) (Fin m → Fin (A.r a)) σ.Q,
+def UniformTensorHeightBound : Prop := ∀ σ (D : TaggedIndex σ), ∃ (A : IncidenceData D.J) (C₀ : ℝ≥0∞), C₀ ≠ ⊤ ∧ ∀ a m, ∃ C : Matrix (Fin m → Fin (A.r a)) (Fin m → Fin (A.r a)) σ.Q,
   C.det ≠ 0 ∧ ∀ x : Fin m → Fin (D.M + 1) → σ.Q, (∀ i, x i ∈ D.P) → AlgIndependent D.J D.κ x → σ.indicatorWeight (C *ᵥ toTensor2 (A.P a) x) ≤ C₀
-def special_conjugation_invariance : Prop := ValuationCancellation → ResidueBox → FiniteHeightLogJacobianCondition → LocalLogApproximationAndSeparation → HomogeneousReductionInterpolation → hErrorNonneg2
+def special_conjugation_invariance : Prop := ValuationCancellation → ResidueBox → FiniteHeightLogJacobianCondition → LocalLogApproximationAndSeparation → HomogeneousReductionInterpolation → UniformTensorHeightBound
 def ImportedArithmeticInput : Prop := ∀ (σ : InfiniteDepthScaling) (r m : ℕ) (C : Matrix (Fin m → Fin r) (Fin m → Fin r) σ.Q) (w : Fin m → Fin 2 × Fin r → Fin r → σ.Q)
   (π : Fin m → Equiv.Perm (Fin 2 × Fin r)) (Θ : ℝ≥0∞), C.det ≠ 0 → (∀ l h, (of fun i => w l (h, i)).det ≠ 0 ∧ (of fun i => w l (π l (h, i))).det ≠ 0) →
   (∀ i : Fin m → Fin 2 × Fin r, σ.indicatorWeight (C *ᵥ fun J => ∏ l, w l (i l) (J l)) ≤ Θ) →
@@ -138,7 +138,7 @@ def ImportedArithmeticInput : Prop := ∀ (σ : InfiniteDepthScaling) (r m : ℕ
 def IsKeyConsistent : Prop := ∀ σ (D : TaggedIndex σ), ∃ (A : IncidenceData D.J) (B : ∀ a, Matrix (Fin (A.r a)) (Fin (A.r a)) σ.Q) (Y : Set (Fin (D.M + 1) → σ.Q)),
   (∀ a, (B a).det ≠ 0) ∧ (∀ (G : FinSuccPolynomial D.M σ.Q) e, G.IsHomogeneous e → G ∉ D.I → ∃ x ∈ Y, eval x G ≠ 0) ∧ ∀ x ∈ Y, x ∈ D.P ∧
     ∀ a, ∀ z ∈ ({x, map_mem2 D.F x} : Set (Fin (D.M + 1) → σ.Q)), σ.indicatorWeight (B a *ᵥ fun j => aeval z (A.P a j)) = 0
-def DenseVanishingFromTensorBounds : Prop := ValuationCancellation → CountableSaturation → ImportedArithmeticInput → hErrorNonneg2 → IsKeyConsistent
+def DenseVanishingFromTensorBounds : Prop := ValuationCancellation → CountableSaturation → ImportedArithmeticInput → UniformTensorHeightBound → IsKeyConsistent
 def LieEnvelopeDimensionCondition : Prop := ValuationCancellation → CoefficientDescent → ResidueBox → IsKeyConsistent → ∀ σ, IsEmpty (TaggedIndex σ)
 
 theorem uniform_of_explicit_tower_bounds (red : AdaptedPolynomialBasis) (norm2 : GaloisEquivThetaRatios) (boundedProjectorRealization_holds : ValuationCancellation) (sat : CountableSaturation) (coefficientDescent_holds : CoefficientDescent) (left_supplement_of_base : AnalyticFrameCoordinates) (hb : ResidueBox) (degree5 : FiniteHeightLogJacobianCondition) (loc : LocalLogApproximationAndSeparation) (matrix_height_statement : HomogeneousReductionInterpolation)

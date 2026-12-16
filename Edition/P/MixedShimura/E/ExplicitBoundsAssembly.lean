@@ -17,7 +17,7 @@ open Matrix Siegel2
 open Siegel2.uniformHeightOrSubspace.G hiding modular_uniform_below_budget exists_conj_invariant_lie_torsionMatrixCompatibility
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-theorem explicit_bounds_assembly (F : Frame2) (overflow_le_bucket_capacity : SpecialLieStructure) (minLie : MinimalLieDomainProperties) (reductionBound4 : PointedDifferentialAlgebra.UniformSiegelReductionBound) (ms : BoundedLieEquationsStatement) (dyadicTheta : hErrorNonneg2.LieSizeExponentBound) (defectIdeal : DerivedSubalgebraIndexBound) (projectionBound : GrowthBounds.ExplicitProjectionEntryBound) (exists_uniform_linear_system_bound : SmallIntegerSolutionStatement) :
+theorem explicit_bounds_assembly (F : Frame2) (overflow_le_bucket_capacity : SpecialLieStructure) (minLie : MinimalLieDomainProperties) (reductionBound4 : PointedDifferentialAlgebra.UniformSiegelReductionBound) (ms : BoundedLieEquationsStatement) (dyadicTheta : ThetaAndLieBounds.LieSizeExponentBound) (defectIdeal : DerivedSubalgebraIndexBound) (projectionBound : GrowthBounds.ExplicitProjectionEntryBound) (exists_uniform_linear_system_bound : SmallIntegerSolutionStatement) :
     SegmentOutputsStatement := by
   rintro g r M Y R₀ hR hg hr - hY
   obtain ⟨c, c1, c0, red⟩ := reductionBound4 g R₀ hR hg

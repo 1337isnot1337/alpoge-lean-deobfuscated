@@ -59,7 +59,7 @@ theorem computablePred_value_table_span_eq : ComputablePred fun a =>
     Submodule.span AlgNumbers (Set.range fun i : Fin (m a) => realize2 (torsionIndexEquiv (g a) (s a)) ((V a).getD i [])) =
       Submodule.span AlgNumbers ((fun b l => realize2 (torsionIndexEquiv (g a) (r a)) ((W a).getD (torsionIndexEquiv _ _ l) []) b) ''
         {b | ∀ z, (torsionIndexEquiv (g a) (k a) z : ℕ) ∈ C a →
-          (k a : ℤ) ∣ (hBetaLe5.up b).1 ⬝ᵥ (hBetaLe5.up z).2 - (hBetaLe5.up b).2 ⬝ᵥ (hBetaLe5.up z).1}) := by
+          (k a : ℤ) ∣ (PiIExponential.up b).1 ⬝ᵥ (PiIExponential.up z).2 - (PiIExponential.up b).2 ⬝ᵥ (PiIExponential.up z).1}) := by
   classical
   have π : Computable fun x : (α × ℕ) × ℕ => x.1.1 := toPaired .fst
   have p := computablePred_forall_mem_list (pred_imp (pred_list_mem .snd (hC.comp π)) (computablePred_int_dvd (natCast (hk.comp π))
@@ -90,9 +90,9 @@ theorem computablePred_span_relation : ComputablePred fun a => ∀ v : (Fin (d a
 
 omit [ComputableArith] in
 include hg hk hm hr hs hW hV hν hO in
-theorem computablePred_origin_compatibility : ComputablePred fun a => ∀ l, hBetaLe5.up l = 0 →
+theorem computablePred_origin_compatibility : ComputablePred fun a => ∀ l, PiIExponential.up l = 0 →
     (∀ i : Fin (m a), realize2 (torsionIndexEquiv (g a) (s a)) ((V a).getD i []) l = (O a).getD i 0) ∧
-      ∀ b b', hBetaLe5.up b' = k a • hBetaLe5.up b → realize2 (torsionIndexEquiv (g a) (r a)) ((W a).getD (torsionIndexEquiv _ _ l) []) b' =
+      ∀ b b', PiIExponential.up b' = k a • PiIExponential.up b → realize2 (torsionIndexEquiv (g a) (r a)) ((W a).getD (torsionIndexEquiv _ _ l) []) b' =
         realize2 (torsionIndexEquiv (g a) 8) (ν a) b := by
   have π : Computable fun x : ((α × ℕ) × ℕ) × ℕ => x.1.1.1 := toPaired (toPaired .fst)
   have p := pred_imp (computablePred_lift_eq_smul (hg.comp π) (hr.comp π) (const 8) .snd (snd .fst) (hk.comp π))
@@ -122,7 +122,7 @@ theorem computablePred_parity_padic_bounds : ComputablePred fun a => HasParityCl
 
 include D hg hk hm hn hr hs hC hV in
 theorem computablePred_bounded_ratio : ComputablePred fun a => ∀ l z, (torsionIndexEquiv (g a) (k a) z : ℕ) ∈ C a →
-    ∀ t : (Fin (g a) → ℤ) × (Fin (g a) → ℤ), hBetaLe5.up l = r a • (hBetaLe5.up z + k a • t) →
+    ∀ t : (Fin (g a) → ℤ) × (Fin (g a) → ℤ), PiIExponential.up l = r a • (PiIExponential.up z + k a • t) →
       ∀ i j : Fin (m a), IsFixedByLargePrimeInertia (n a)
       (realize2 (torsionIndexEquiv (g a) (s a)) ((V a).getD i []) l / realize2 (torsionIndexEquiv (g a) (s a)) ((V a).getD j []) l) := by
   have π : Computable fun x : (α × ℕ) × ℕ => x.1.1 := toPaired .fst

@@ -9,7 +9,7 @@ public import P.Arithmetic.L.LocalDifferentialIntegralityCriteria
 public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 namespace ValuationCoverReduction
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
@@ -72,4 +72,4 @@ theorem valuation_cover_reduction : ValuationCoverReduction := by
   obtain ⟨Ξ, hXiY, hXiU⟩ := (hY'.and hu').exists
   exact hWAux3 Ξ ⟨u, hXiU⟩ (hXiY _ (hRoot7 Ξ ⟨u, hXiU⟩))
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

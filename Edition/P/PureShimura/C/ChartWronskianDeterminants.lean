@@ -9,7 +9,7 @@ import P.PureShimura.W.WronskianJacobianDeterminants
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.H
+namespace PureShimura2.SubdataAndModularForms.H
 open Matrix Complex Filter Topology HermitianTransfer.B PureShimura2.FunctionalTranscendence.HasBoundedAnnihilatingPolynomial PureShimura2.FunctionalTranscendence.BoundedDomainChart PureShimura2.FunctionalTranscendence.WronskianJacobian
 open FunctionalTranscendence (ThetaCoordinateChange)
 open EntrywiseAnalyticAt (BoundedEquationFamily SideFactorFamily)
@@ -17,7 +17,7 @@ open N (isAutomorphismMatrix movesTo)
 open N.ComplexStructureProjections (BoundedEntries HasPolynomialCoordinates analyticAtSubalgebra vector_mem_analyticAt_iff mul_mem12 killing_invariant_of_automorphism)
 open EntrywiseAnalyticAt.Y (chosenPoint movesTo_movedPoint sigma_equivariant chosenPoint_eq rational_action_mul norm_ex_div_two_mul)
 open Siegel2 (ex)
-open scoped N.hBound6
+open scoped N.NilpotentOrbitDegeneration
 variable {D : Datum2} {y : Vec2 D.n ℝ} {g : SquareMatrix D.n ℂ} {M k : ℕ}
 
 theorem scaling_zero_iff_components : Lie.Comparison2 := L.cayley_param_bijection
@@ -233,4 +233,4 @@ theorem wronskian_bounded_equation (M0 : 0 < M) {f : Fin (c.N + 1) → Vec2 D.n 
   rw [← chosenPoint_eq idealUnit hx (EntrywiseAnalyticAt.Y.isAutomorphism_e2_shift idealUnit a _) (hy t t0), ← flow_single_eq, chosenPoint_eq idealUnit hx (isAut_flow _ _ _) t1.2.2, w,
     mul_div_cancel_left₀ _ (pow_ne_zero _ (matrixPointMap_ne_zero hx t1.2.2))]
 
-end PureShimura2.hPowDiv2.H
+end PureShimura2.SubdataAndModularForms.H

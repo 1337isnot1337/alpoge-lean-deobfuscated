@@ -12,7 +12,7 @@ import P.PureShimura.G.GradedFamilyFrobeniusStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.matrixSubring2.hFamilyBound2
+namespace PureShimura2.matrixSubring2.EtaleSubringBounds
 open Set Function PureShimura2.matrixSubring2.P PureShimura2.DerivationTools
 open MvPolynomial (aeval X)
 open MatrixGroup (AlgNumbers AuxiliaryBounds TorsionExponents Is)
@@ -192,4 +192,4 @@ theorem ring1 {O : Type} [CommRing O] (j : O →+* AlgNumbers) {γ : ι → O} (
         (mul_mem (t (.inr (.inr rfl))) (mul_mem (natCast_mem B N) (pow_mem du k)))
     | .inr (some l) => t (.inl (.inr ⟨l, rfl⟩)))))
 
-end PureShimura2.matrixSubring2.hFamilyBound2
+end PureShimura2.matrixSubring2.EtaleSubringBounds

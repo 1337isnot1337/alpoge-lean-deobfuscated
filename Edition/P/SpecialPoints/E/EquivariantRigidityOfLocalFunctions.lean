@@ -8,7 +8,7 @@ import P.SpecialPoints.V.VectorFieldChainRuleAndCorrespondences
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.CoordPolynomial
+namespace PureShimuraBounds2.ThetaCoordinateBounds.CoordPolynomial
 open PureShimura2 PureShimura2.Datum2 PureShimura2.scaleFactor5 PureShimura2.scaleFactor5.ChartVectorFieldCalculus Matrix Complex Filter Topology
 open Siegel2 (NonzeroScalarProportional)
 open EntrywiseAnalyticAt (domainActionMatrix hasFamilySizeWithAdvice)
@@ -144,4 +144,4 @@ theorem rigidity_from_chart_input (c2 : LocalChartsExist) : LocalConstancyOfEige
       simpa [certificateBoxes, ← s] using (congrArg u (mulVec_mulVec y (realMatrix α) g)).symm.trans m))
 end
 
-end PureShimuraBounds2.hBetaLe5.CoordPolynomial
+end PureShimuraBounds2.ThetaCoordinateBounds.CoordPolynomial

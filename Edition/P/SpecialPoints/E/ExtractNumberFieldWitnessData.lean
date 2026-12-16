@@ -12,5 +12,5 @@ set_option autoImplicit false
 namespace PureShimuraBounds2.J
 open PureShimura2
 variable {F : Sc} {S : Scheme2}
-theorem extract_field_and_map_witnesses (h : LatticeExpressionJoinBound.BoundedSimpleDecomposition F) : hBetaLe5.BoundedIrreducibleDecomposition F := fun D R s => let ⟨m, _, E, π, ι, a, b, _⟩ := h D R s; ⟨m, E, π, ι, a, b⟩
+theorem extract_field_and_map_witnesses (h : LatticeExpressionJoinBound.BoundedSimpleDecomposition F) : ThetaCoordinateBounds.BoundedIrreducibleDecomposition F := fun D R s => let ⟨m, _, E, π, ι, a, b, _⟩ := h D R s; ⟨m, E, π, ι, a, b⟩
 end PureShimuraBounds2.J

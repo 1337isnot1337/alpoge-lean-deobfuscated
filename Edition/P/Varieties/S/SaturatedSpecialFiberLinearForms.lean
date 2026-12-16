@@ -35,7 +35,7 @@ theorem linearForm_eq_zero_of_mem_saturation (fb : FieldExtensionLaws) (h : ∀ 
     obtain ⟨b, rfl⟩ := Ideal.mem_span_singleton.1 (hπ.le m)
     rw [map_mul, z, zero_mul]
   let _ := ψ.toAlgebra
-  rw [show φ = (algebraMap (ResidueField O) k).comp (residue O) from rfl, ← W.hExponentPos.map_map_comp3, (fb N _ k _).2.1] at hf
+  rw [show φ = (algebraMap (ResidueField O) k).comp (residue O) from rfl, ← W.ChartIdealSaturation.map_map_comp3, (fb N _ k _).2.1] at hf
   refine MvPolynomial.ext _ _ fun α => (Module.forall_dual_apply_eq_zero_iff (ResidueField O) _).1 fun p => ?_
   obtain ⟨g, g1, g2⟩ := (fb N _ k (hom_isSaturated (J.map (map (residue O))))).2.2 Unit Unit (fun _ _ => 1) (fun _ => f) p fun _ => by simpa using hf
   have hHomog : g () ∈ homogeneousSubmodule (Fin N) (ResidueField O) 1 := fun β n => h1 fun e => n (by rw [g1, e, map_zero])

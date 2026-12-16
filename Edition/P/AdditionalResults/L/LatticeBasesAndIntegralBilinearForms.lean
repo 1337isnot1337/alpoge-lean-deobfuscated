@@ -17,7 +17,7 @@ variable {g : ℕ} {I : Type} [Fintype I] {Λ : AddSubgroup (Fin g → ℂ)}
   {j : V (Fin g) →+ Hypotheses.CoordinateFamily B (e.comp (algebraMap M AlgNumbers))} {σ : RingAut ℂ}
 namespace IntegralBilinearForms
 
-open Transcendence.K.hBetaLe5
+open Transcendence.K.PiIExponential
 variable {τ : RingAut ℂ} {a a' a'' b b' : V (Fin g)} {n : ℕ}
 
 theorem mem_lattice_iff_exists_shift : a ∈ standardLattice2 g ↔ ∃ l, localShiftPoint l = a :=

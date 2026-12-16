@@ -8,7 +8,7 @@ import Mathlib
 set_option autoImplicit false
 
 noncomputable section
-namespace ProjectiveVarieties2.B.hData20
+namespace ProjectiveVarieties2.B.AffineChartSpecialization
 open MvPolynomial Set
 open IntermediateField (adjoin)
 open Filter hiding map map_map map_id
@@ -173,4 +173,4 @@ theorem exists_model_of_bounded_representation {J τ : Type} [IsAlgClosed Ω] [F
         (hRestEvent i A u (affineChartRelations G g l) _ (map_diagonal_equalizer G g l _) (by simp only [map_frame_domain, hFactorEq2, hQMapEq]))
   refine ⟨_, top_unique (hHomogeneous16.ge.trans (IntermediateField.adjoin_le_iff.2 (range_subset_iff.2 fun j => ?_))), hF12⟩
   exact (IntermediateField.mem_adjoin_range_iff L _ _).2 ⟨_, _, eq_div_of_mul_eq (left_ne_zero_of_mul_eq_one f2) (f1 j)⟩
-end ProjectiveVarieties2.B.hData20
+end ProjectiveVarieties2.B.AffineChartSpecialization

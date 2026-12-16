@@ -228,8 +228,8 @@ theorem ConjugateThetaData.normalize_to_quadric (h : ConjugateThetaData Ω σ Λ
       have e := cp (-γ) (γ + γ) hl χ h2
       rw [neg_add_cancel_left, multiplier_neg c0 par] at e
       simp only [AddSubgroup.coe_add, AddSubgroup.coe_neg, Prod.fst_add, Prod.snd_add, Prod.fst_neg,
-        Prod.snd_neg, map_add, map_neg, LinearMap.neg_apply, a2, hBetaLe5.sym_add_right, hBetaLe5.sym_neg_left,
-        hBetaLe5.sym_self, neg_zero, add_zero, Complex.ofReal_zero, mul_zero, hBetaLe5.ex_zero, map_one,
+        Prod.snd_neg, map_add, map_neg, LinearMap.neg_apply, a2, PiIExponential.sym_add_right, PiIExponential.sym_neg_left,
+        PiIExponential.sym_self, neg_zero, add_zero, Complex.ofReal_zero, mul_zero, PiIExponential.ex_zero, map_one,
         mul_one, one_mul, mul_eq_left₀ (c0 γ)] at e
       exact ⟨fun z => by rw [h1, e, one_mul], fun a => by rw [h2, e, one_mul]⟩
   refine ⟨H, ϑ, hThetaSpec, fun l hl => ?_, fun z a k => ?_, fun n n0 => ?_⟩
@@ -250,17 +250,17 @@ theorem ConjugateThetaData.normalize_to_quadric (h : ConjugateThetaData Ω σ Λ
       (ρ := fun γ δ => σ (ex (16 * sym γ.1.1 δ.1.1)) / ex (A γ.1.2 δ.1.2))
       (L := L.comap ((AddMonoidHom.snd _ _).comp Γ.subtype))
       (fun _ _ _ => by
-        simp only [AddSubgroup.coe_add, Prod.fst_add, Prod.snd_add, hBetaLe5.sym_add_left, map_add,
-          LinearMap.add_apply, Complex.ofReal_add, mul_add, hBetaLe5.ex_add, map_mul]
+        simp only [AddSubgroup.coe_add, Prod.fst_add, Prod.snd_add, PiIExponential.sym_add_left, map_add,
+          LinearMap.add_apply, Complex.ofReal_add, mul_add, PiIExponential.ex_add, map_mul]
         ring)
       (fun γ δ => by
-        rw [div_mul_div_comm, ← map_mul, ← hBetaLe5.ex_add, ← hBetaLe5.ex_add, hBetaLe5.sym_antisymm γ.1.1, a1 γ.1.2]
-        simp [hBetaLe5.ex_zero])
-      (fun γ => by simp [a2, hBetaLe5.sym_self, hBetaLe5.ex_zero])
+        rw [div_mul_div_comm, ← map_mul, ← PiIExponential.ex_add, ← PiIExponential.ex_add, PiIExponential.sym_antisymm γ.1.1, a1 γ.1.2]
+        simp [PiIExponential.ex_zero])
+      (fun γ => by simp [a2, PiIExponential.sym_self, PiIExponential.ex_zero])
       fun γ l hl => by
         have := cp γ l hl 1 fun a => by rw [one_mul, (pe' l.1.2 hl).2]
         rw [one_mul] at this
-        rw [div_mul_eq_mul_div, ← this, mul_div_cancel_right₀ _ (hBetaLe5.ex_ne_zero _)]
+        rw [div_mul_eq_mul_div, ← this, mul_div_cancel_right₀ _ (PiIExponential.ex_ne_zero _)]
     refine ⟨P.toLinearEquiv.toLinearMap ∘ₗ U, c 0, fun a ha => ?_⟩
     obtain ⟨γ, g1, g2⟩ := hMultipleMem a ha
     refine ⟨hGIff.2 (g2 ▸ ((4 * n) • γ).2), ?_, fun b hb => ?_⟩
@@ -270,6 +270,6 @@ theorem ConjugateThetaData.normalize_to_quadric (h : ConjugateThetaData Ω σ Λ
     · obtain ⟨δ, d1, d2⟩ := hMultipleMem b hb
       have e := (co g1 d1).2
       simp only [g2, d2] at e
-      exact (div_eq_one_iff_eq (hBetaLe5.ex_ne_zero _)).1 e
+      exact (div_eq_one_iff_eq (PiIExponential.ex_ne_zero _)).1 e
 
 end Jacobian2.J

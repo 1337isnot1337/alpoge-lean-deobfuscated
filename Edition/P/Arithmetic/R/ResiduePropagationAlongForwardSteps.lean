@@ -9,7 +9,7 @@ import P.Arithmetic.P.PairedFamilyMaximumPrinciple
 
 noncomputable section
 namespace ArithmeticCore.GaussNorm.WellFormed
-open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm ArithmeticCore.GaussNorm.CoverLemmas ArithmeticCore.GaussNorm.ComplexDegreeBound ArithmeticCore.GaussNorm.hKDLeW ArithmeticCore.GaussNorm.hCompat96
+open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm ArithmeticCore.GaussNorm.CoverLemmas ArithmeticCore.GaussNorm.ComplexDegreeBound ArithmeticCore.GaussNorm.DirectionalValuationTransport ArithmeticCore.GaussNorm.EdgeMaximumPrinciple
 
 variable {K F : Type} [NormedField K] [Field F] [Algebra K F] {D : Derivation K F F}
 local notation "ι" => algebraMap K F

@@ -9,7 +9,7 @@ import P.PureShimura.R.RegularElementsAndCongruenceSpans
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix Filter Topology PureShimura2.L PureShimura2.E PureShimura2.E.TorsionApproximation
 variable {r : ℕ} [Fact r.Prime] {D : Datum2} {Z : Vec2 D.n ℚ_[r]}
 
@@ -111,4 +111,4 @@ theorem eq_top_of_contains_nonzero_weights {h : Vec2 D.n ℚ_[r]} (t : ⨆ k, La
     · rw [mulVecLin_apply, base_scale_input, mem_eigenspace_iff3.1 hbMem, mem_eigenspace_iff3.1 c]; simp [ad_zero, mulVec_smul]
   · exact u1 b (hNonzeroEigenspaceMem b m m0 hbMem) y my
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

@@ -9,7 +9,7 @@ import P.PureShimura.Q.QuasiperiodicLiftTransportLemmas
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.On2
+namespace PureShimura2.FrobeniusChartsAndTransfer.On2
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
 open FiniteGrowthAlgebra.SecondAuxIndex (torusElement2 selectCoordinateBlock)
 open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over PreservesIntegralityOnKernel queryKey)
@@ -253,4 +253,4 @@ theorem exists_frobenius_fixed_upper_comparison (w : TorsionApproximation p e.W)
   · rw [← hMapUPow, mul_assoc Γ, ← Commute.mul_pow (commute_diagonal _ _), complexify_mul2 Γ, c1, complexify_pow, smul_mul_assoc, Matrix.smul_mul, Matrix.mul_smul,
       Matrix.mul_assoc (s m'), ← Matrix.mul_assoc (_ * s m), mul_assoc, mul_eq_one_comm.1 hMPrimeCondition, mul_one]
 
-end PureShimura2.hCoordBounds.On2
+end PureShimura2.FrobeniusChartsAndTransfer.On2

@@ -15,7 +15,7 @@ namespace MixedShimura3.FinalAssembly.RelationInput
 open Matrix Complex PureShimura2 PureShimura2.LinearGroup PureShimura2.LinearGroup.ResidueSubspaceFamily
 open PureShimura2.L (hgZero2 cast_integral_matrix_mul cast_integral_matrix_inv_products)
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex SubFamily IsInfinitesimallySymplectic intToRat toR)
-open Siegel2.hMulBound6 (rat_matrix_mul rat_matrix_one)
+open Siegel2.CongruenceAndGaloisLifting (rat_matrix_mul rat_matrix_one)
 open MixedShimura2 (toSubmodule2 scaledBoxBudget jacobiBlockMatrix matrixBlock e3 IsPowerProductForm ReducedFourVertexData IsParabolicInfinitesimal LieBlockAlgebraStatement JacobiGroupLiftStatement ComplexStructureEquivariance low FixesLowVectors lowerRightBlock2 castBlock siegelBlockMatrices toC)
 variable {n g r : ℕ}
 

@@ -9,7 +9,7 @@ import P.AdditionalResults.L.LevelTwoThetaNondegeneracy
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 MvPolynomial Matrix
+open Transcendence.K Transcendence.K.PiIExponential MvPolynomial Matrix
 
 variable {ν : Type} [Fintype ν] [DecidableEq ν] {Ω : Matrix ν ν ℂ} {N k k' : ℕ} {F G : V ν → ℂ}
 

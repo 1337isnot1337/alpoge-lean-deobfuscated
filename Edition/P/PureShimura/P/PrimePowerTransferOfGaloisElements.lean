@@ -8,13 +8,13 @@ import P.PureShimura.P.PadicProjectionsAndRootFields
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.EffectiveLieBound.hTwoLeShift
+namespace PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Module Filter NumberField
 open Transfer4 (RulePiece queryKey Lower2 logT)
 open E (ComplexSubfield toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Place2 Condition)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Place2 Condition)
+open SubdataAndModularForms (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 mem_tensor_iff2 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 open B (mem_fixing_subgroup_iff2 binaryEquiv)
 variable {n l : ℕ} [Fact l.Prime] {D : Datum2} {C : D.ThetaFamilyData} {k : ComplexSubfield} {y : Vec2 D.n ℝ} {R : CompatibleLAdicSystem C k y} {σ : hgLe2 k}
@@ -187,4 +187,4 @@ theorem main_of_inputs5 (slotDegree : BoundedFrobeniusPrime → LocalGaloisTwist
   exact ⟨N, s, ms, Nat.pos_of_dvd_of_pos diagScale (pow_pos P0 j), fun p v σ E x w hwSpec δ₀ q n c h => fin hPrimeBound11 scaleChain hFrobenius3 hOmegaAux fun ω m =>
     ⟨boundFn_one, hs ω m p v σ E x w hwSpec δ₀ _ q (B.congr_iff_mem_kernel.1 c) h (logT_three_mul v.hp.1 h.1 n) (dvd_mul_left _ _)⟩⟩
 
-end PureShimura2.EffectiveLieBound.hTwoLeShift
+end PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent

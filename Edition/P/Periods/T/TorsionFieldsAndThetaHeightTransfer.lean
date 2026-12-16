@@ -116,7 +116,7 @@ theorem ThetaCoverData.exists_normalized_translate_height_le {C : Type} [AddComm
   have one : ζ ^ (2 * M ^ 2) = 1 := z.i.injective (by
     have : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 M₀
     rw [map_pow, hζ, map_one, ← zpow_natCast, ← ex_int_mul,
-      hBetaLe5.ex_eq_of_sub_even (t := 0) 1 (by push_cast; field_simp; ring), hBetaLe5.ex_zero])
+      PiIExponential.ex_eq_of_sub_even (t := 0) 1 (by push_cast; field_simp; ring), PiIExponential.ex_zero])
   have zero : logHeight₁ ζ = 0 := (mul_eq_zero.1 ((logHeight₁_pow ζ (2 * M ^ 2)).symm.trans
     (by rw [one, logHeight₁_one]))).resolve_left (by positivity)
   refine ⟨ζ ^ m * (z.y r / z.y b₀), ?_, (logHeight₁_mul_le _ _).trans ?_⟩

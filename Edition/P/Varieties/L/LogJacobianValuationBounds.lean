@@ -8,7 +8,7 @@ import P.Varieties.I.ImportedAssumptionsAndReductions
 import P.AdditionalResults.H.HeightBoundsAndBoundedSubmodules
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.K.hOneLe11
+namespace ProjectiveVarieties2.K.LogJacobianValuation
 open Matrix IntermediateField Set UniformBounds2 DerivationHeights.Frame2.J
 
 variable {k E : Type} [Field k] [Field E] [Algebra k E] {n : ℕ}
@@ -259,4 +259,4 @@ theorem exists_finite_form_specialization (o : ImportedAssumptions) (ex : ∀ A 
         · exact bounded_succ_of_bounded_one h M _
       · exact H O ⟨h, Or.inr (Or.inr ⟨hy, hμ⟩)⟩ π hπ
 
-end ProjectiveVarieties2.K.hOneLe11
+end ProjectiveVarieties2.K.LogJacobianValuation

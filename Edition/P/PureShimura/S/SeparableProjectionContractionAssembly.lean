@@ -10,11 +10,11 @@ import P.PureShimura.G.GaloisFieldCompositumLemmas
 set_option autoImplicit false
 set_option pp.maxSteps 400
 noncomputable section
-namespace PureShimura2.EffectiveLieBound.hBOne
-open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.GeometricPointStabilizers.R PureShimura2.hEAux7 Polynomial
+namespace PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants
+open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.GeometricPointStabilizers.R PureShimura2.PadicLevelBounds Polynomial
 open Algebra (adjoin)
 open GeometricPointStabilizers (centralizerSet toFamily2)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 
 theorem sector_and_auxiliary_inputs {n : ℕ} {M e : SquareMatrix n ℂ} (d : extendedDegree M) (i : e * e = e) (c : Commute M e) : (minpoly ℂ (M * e)).Separable := by
   have d' : extendedDegree (M * e) := fun W h => d W fun μ v k => sub_add_cancel v (e *ᵥ v) ▸ add_mem
@@ -103,4 +103,4 @@ theorem exists_iterated_contraction (minLie : F.MinimalLieDomainProperties) : Ef
   refine smul_left_injective ℂ (map_ne_zero3 τ (rootVec_ne_zero R i)) (show _ • _ = _ • _ from ?_)
   rw [u, ← map_ratCast τ, ← u, ← galois_smul, ← ((R.norm_charpoly_root_le ν o).2 i).1, galois_ad_mulVec, s, mulVec_smul, ((R.norm_charpoly_root_le _ (ringEquiv_mem_complexSpan τ o)).2 i).1, smul_comm]
 
-end PureShimura2.EffectiveLieBound.hBOne
+end PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants

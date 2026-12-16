@@ -6,7 +6,7 @@ combines these with field laws to show the complete intersection reduction state
 import P.Varieties.E.EquationAndFormLawImplications
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.hMulLe17
+namespace ProjectiveVarieties2.JacobianLocalization
 open MvPolynomial IsLocalRing
 open Algebra PreSubmersivePresentation in
 theorem flat {A : Type} [CommRing A] {N c : ℕ} (F : Fin c → Poly2 N A) {κ : Fin c → Fin N} (inj : Function.Injective κ) (r : Poly2 N A ⧸ Ideal.span (Set.range F))
@@ -96,5 +96,5 @@ theorem lci_implies_reduction (fb : FieldExtensionLaws) (lp : LocalPrimeComponen
   refine ⟨h', fun q => hπ _ (g1 default) (by rw [← e, eval₂_map, ← hφ]; exact ev _ q), ?_⟩
   have w := g2 default
   rwa [Fintype.sum_unique, ← e, ← map_mul, ← Ideal.mem_comap, Ideal.comap_map_of_surjective' _ sj, ker_map, ker_residue, mul_comm] at w
-end ProjectiveVarieties2.hMulLe17
-theorem ProjectiveVarieties2.lci_reduction_of_input_bundle : ProjectiveVarieties2.EquationLaws → ProjectiveVarieties2.LciImpliesReduction := fun k => ProjectiveVarieties2.hMulLe17.lci_implies_reduction k.field k.hCramerAux
+end ProjectiveVarieties2.JacobianLocalization
+theorem ProjectiveVarieties2.lci_reduction_of_input_bundle : ProjectiveVarieties2.EquationLaws → ProjectiveVarieties2.LciImpliesReduction := fun k => ProjectiveVarieties2.JacobianLocalization.lci_implies_reduction k.field k.hCramerAux

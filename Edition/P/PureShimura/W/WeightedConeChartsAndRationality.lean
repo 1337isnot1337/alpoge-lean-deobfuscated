@@ -12,8 +12,8 @@ set_option pp.deepTerms false
 set_option pp.deepTerms.threshold 4
 set_option pp.maxSteps 150
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
-open MvPolynomial W.Closure4 hLtMulDivSucc.A Filter Topology
+namespace PureShimura2.SubdataAndModularForms.U
+open MvPolynomial W.Closure4 ModelValuationsAndHeights.A Filter Topology
 open W (Int)
 
 theorem exists_denominator_of_unique_extension {S A : Type} [CommRing S] [IsDomain S] [CharZero S] [CommRing A] [IsDomain A] [Algebra S A] [FaithfulSMul S A]
@@ -266,4 +266,4 @@ theorem exists_injective_analytic_cone_chart {π : (Fin e → ℂ) → A} (hUCon
   obtain ⟨p, r, f⟩ := b (bounds_pull x q d)
   exact a p r (c1 r) f
 
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

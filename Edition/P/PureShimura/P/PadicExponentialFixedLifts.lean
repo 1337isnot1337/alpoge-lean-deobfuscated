@@ -71,7 +71,7 @@ theorem proof_of_main_statement : CentralizerCosetCountBound := by
   obtain ⟨K, K1, A⟩ := auxiliary_bound_of_function_estimate (adLinear L ℚ_[l] ∘ₗ β.coprod (lieNormalizer L 𝔥 ⊓ LinearMap.eqLocus T.mulVecLin .id).subtype)
     (LinearMap.prod (LinearMap.pi fun i => LinearMap.mulRight ℚ_[l] (ad L _ (Pi.single i 1)) - LinearMap.mulLeft ℚ_[l] (ad L _ (Pi.single i 1)) -
       adLinear L _ ∘ₗ applyVecLinear (Pi.single i 1)) (LinearMap.mulRight ℚ_[l] T - LinearMap.mulLeft ℚ_[l] T)) fun D z => by
-    obtain ⟨y, e⟩ := exists_ad_of_derivation hJWitness (δ := D) (hEAux7.CellAssignment.ratio_scalar_descends _ (by simp [ad_zero]) (fun x y p q => by
+    obtain ⟨y, e⟩ := exists_ad_of_derivation hJWitness (δ := D) (PadicLevelBounds.CellAssignment.ratio_scalar_descends _ (by simp [ad_zero]) (fun x y p q => by
       rw [mulVec_add, ad_add, ad_add, p, q]; noncomm_ring) fun i t => by
         rw [mulVec_smul, ad_smul, ad_smul, Matrix.mul_smul, Matrix.smul_mul, ← smul_sub]
         exact congrArg _ (sub_eq_zero.1 (congrFun (congrArg Prod.fst z) i)).symm)

@@ -16,7 +16,7 @@ open Metric Set Module
 
 noncomputable section
 
-namespace hLambdaBounds
+namespace ModularStripCharts
 
 section Transformation
 variable {C : LocalAlgebraicChart ℂ}
@@ -73,7 +73,7 @@ theorem re_or_im_fderiv_ne_zero {f : ℂ → ℂ} {f' z ζ : ℂ} (h : HasDerivA
   push Not at k
   exact mul_ne_zero h1 h2 (Complex.ext k.1 k.2)
 
-theorem exists_good_domain_of_frame (h0 : hJ8) (hd : ChartClosureRules) {D : LocalAlgebraicChart ℂ} {n : ℕ} (hD : FrameReduction D n) (hn : n ≤ 90) {h nn : ℂ → ℝ}
+theorem exists_good_domain_of_frame (h0 : ModularDifferentialIdentities) (hd : ChartClosureRules) {D : LocalAlgebraicChart ℂ} {n : ℕ} (hD : FrameReduction D n) (hn : n ≤ 90) {h nn : ℂ → ℝ}
     (twistedBlock : ArithmeticCompatibleForms D 2 h) (dominanceTransferBound : ArithmeticCompatibleForms D 2 nn) (pos : ∀ z ∈ D.U, 0 < h z) (hNnNonneg : ∀ z, 0 ≤ nn z)
     (isCompact_sublevel_add_inv : ∀ R : ℝ, IsCompact {z | z ∈ D.U ∧ nn z + (h z)⁻¹ ≤ R}) (ex : AuxiliaryFunctionData D) :
     ∃ D', unitMonomialSupport D' ∧ D'.U = D.U := by
@@ -174,7 +174,7 @@ theorem one_sub_le_norm_of_near_one {a : ℂ} {A : ℝ} (ha : ‖a - 1‖ ≤ A)
   rw [norm_sub_rev, norm_one] at this
   linarith
 
-end hLambdaBounds
+end ModularStripCharts
 
 end
 

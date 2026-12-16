@@ -138,26 +138,26 @@ theorem exists_torsion_rep_of_r_smul (z : r ≠ 0) {a : RatCharSpace (Fin g)} (h
     ∃ b : LayeredIndex (Fin g) r, a - hpq2 b ∈ intLattice _ := by
   have := NeZero.mk z
   obtain ⟨l, e⟩ := RationalLattice.mem_int_lattice_iff.1 h
-  obtain ⟨b, hb⟩ := hBetaLe5.reduce2 (m := r) l
+  obtain ⟨b, hb⟩ := PiIExponential.reduce2 (m := r) l
   obtain ⟨l', e'⟩ := hb 0
-  rw [show hBetaLe5.up (0 : LayeredIndex (Fin g) r) = 0 from rfl, zero_add, zero_add] at e'
+  rw [show PiIExponential.up (0 : LayeredIndex (Fin g) r) = 0 from rfl, zero_add, zero_add] at e'
   have hRNe7 : (r : ℚ) ≠ 0 := Nat.cast_ne_zero.2 z
   refine ⟨b, RationalLattice.mem_int_lattice_iff.2 ⟨l', Prod.ext (funext fun i => ?_) (funext fun i => ?_)⟩⟩
   · have := congrFun (congrArg Prod.fst e) i
-    simp [e', hBetaLe5.up] at this
+    simp [e', PiIExponential.up] at this
     simp only [hpq2, Prod.fst_sub, Pi.sub_apply]
     field_simp
     linarith
   · have := congrFun (congrArg Prod.snd e) i
-    simp [e', hBetaLe5.up] at this
+    simp [e', PiIExponential.up] at this
     simp only [hpq2, Prod.snd_sub, Pi.sub_apply]
     field_simp
     linarith
 
 theorem r_smul_torsion_mem (z : r ≠ 0) (b : LayeredIndex (Fin g) r) : r • hpq2 b ∈ intLattice _ := by
   have hRNe7 : (r : ℚ) ≠ 0 := Nat.cast_ne_zero.2 z
-  refine RationalLattice.mem_int_lattice_iff.2 ⟨hBetaLe5.up b, ?_⟩
-  ext i <;> simp [hpq2, hBetaLe5.up] <;> field_simp
+  refine RationalLattice.mem_int_lattice_iff.2 ⟨PiIExponential.up b, ?_⟩
+  ext i <;> simp [hpq2, PiIExponential.up] <;> field_simp
 
 theorem twist_sub_mem_of_congr_one {k t : ℤ} {n : ℕ} (h : k = 1 + n * t) {a : RatCharSpace (Fin g)} (ha : n • a ∈ intLattice _) :
     scaleSecond k a - a ∈ intLattice _ := by

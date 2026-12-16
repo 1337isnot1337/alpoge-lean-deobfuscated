@@ -138,11 +138,11 @@ theorem norm_transformed_theta_le (hyPolar : heightSubmodule.AuxiliaryPolynomial
   have hNormTwoCLe : ‖(2 * c : ℂ)‖ ≤ W := by exact_mod_cast (by omega : 2 * c ≤ W)
   have hThetaI := homogeneous_transform_level_mul_sq cn sl h (hThetaProp i)
   have fg : D.IsAutomorphicForm (3 * d ^ 2) k fun p => 2 * c * C.θ 3 p o - TangentSymplecticCorrespondence.Q.exists_lattice_matrix_factorization k α (C.θ 3 · i) p :=
-    have u := hLtMulDivSucc.K.homogeneous_const_mul (2 * c) (hLtMulDivSucc.K.homogeneous_of_dvd_level (hThetaProp o) (dvd_mul_right 3 (d ^ 2)))
+    have u := ModelValuationsAndHeights.K.homogeneous_const_mul (2 * c) (ModelValuationsAndHeights.K.homogeneous_of_dvd_level (hThetaProp o) (dvd_mul_right 3 (d ^ 2)))
     ⟨(EntrywiseAnalyticAt.P.relMatrix D).sub_mem u.1 hThetaI.1, fun γ g p v => (congrArg₂ (· - ·) (u.2 γ g p v) (hThetaI.2 γ g p v)).trans (mul_sub ..).symm⟩
   obtain ⟨S, s0, s1, s2⟩ := finite_slash_orbit cn sl (mul_pos three_pos (pow_pos h.1 2)) fg
-  obtain ⟨P, -, p1, p2, hPSpec⟩ := hyPolar D 3 k 1 _ _ S ⟨hBsBase, fun j f => ⟨hBsFam j f, fun ⟨P, u, v⟩ => hLtMulDivSucc.K.homogeneous_congr
-    (hLtMulDivSucc.K.homogeneous_eval_weighted (wt := 1) (fun o => (mul_one k).symm.subst (motive := fun k => D.IsAutomorphicForm 3 k _) (hThetaProp o)) u) v⟩⟩ (by rw [mul_one]; exact s2)
+  obtain ⟨P, -, p1, p2, hPSpec⟩ := hyPolar D 3 k 1 _ _ S ⟨hBsBase, fun j f => ⟨hBsFam j f, fun ⟨P, u, v⟩ => ModelValuationsAndHeights.K.homogeneous_congr
+    (ModelValuationsAndHeights.K.homogeneous_eval_weighted (wt := 1) (fun o => (mul_one k).symm.subst (motive := fun k => D.IsAutomorphicForm 3 k _) (hThetaProp o)) u) v⟩⟩ (by rw [mul_one]; exact s2)
   have hNormEvalProd : ∀ p : D.X, ‖MvPolynomial.eval (C.θ 3 p) (P.coeff 0)‖ = ∏ G ∈ S, ‖G p‖ := fun p => by
     rw [← Polynomial.eval₂_at_zero, hPSpec, norm_prod]
     simp only [zero_sub, norm_neg]

@@ -18,7 +18,7 @@ theorem periodRepresentation_of_mem_domain (l1 : Siegel2.coefficientNorm2) (on :
   obtain ⟨τ, a, b⟩ := on g n m L J c (connectedComponentIn_nonempty_iff.1 ⟨y, h⟩) y h
   exact ⟨{ c with τ₀ := τ, mem := a.1, hcLe2 := (((l1 g).1 τ a.1).2.2.2.2 _).2 b.symm }⟩
 theorem nonperiodic_case_of_period_bounds (l1 : Siegel2.coefficientNorm2) (on : HermitianTransfer.HermitianPointsHaveDomainLifts) (hc : Comparison2) (fix_advice : boundedFullFrameExists) (cast_val_of_dvd : PeriodRepresentationOfChartBounds) (symInput : MinusculeAbelianDichotomy) (hundred_le_lam : boundedCommonFieldExtension) (ext : rationalEmbeddingExtension) (mv : boundedWeightRealization)
-    (ignoreExtra : hPowDiv2.positiveRepresentationTraceBounds) : GeometricPointStabilizers.boundedAffineSubspaceLift := fun D s hs => by
+    (ignoreExtra : SubdataAndModularForms.positiveRepresentationTraceBounds) : GeometricPointStabilizers.boundedAffineSubspaceLift := fun D s hs => by
   obtain ⟨J, x, E', r, A, hA, P, y⟩ := fix_advice _ _ _ D.mem
     ⟨Nat.pos_of_ne_zero fun e => s.1 (funext fun i => (Fin.cast e i).elim0), s.2⟩
   have x' := connectedComponentIn_subset _ _ x

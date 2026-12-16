@@ -19,7 +19,7 @@ variable {A κ : Type} [Fintype κ] {X : Set A} {θ : A → κ → ℂ}
 theorem eq_zero_iff_of_proportional {f : A → ℂ} (hf : f ∈ F.coordForm θ) {a b : A} (h : NonzeroScalarProportional (θ a) (θ b)) : f b = 0 ↔ f a = 0 := by
   obtain ⟨k, P, hP, -, rfl⟩ := hf
   obtain ⟨s, hs, e⟩ := h
-  have : eval (θ b) P = s ^ k * eval (θ a) P := by rw [e]; exact hMulBound6.evalTwo_smul_of_isHomogeneous hP (RingHom.id ℂ) s (θ a)
+  have : eval (θ b) P = s ^ k * eval (θ a) P := by rw [e]; exact CongruenceAndGaloisLifting.evalTwo_smul_of_isHomogeneous hP (RingHom.id ℂ) s (θ a)
   simp [this, hs]
 omit [Fintype κ] in
 theorem closed_subset_ambient {𝓕 : Set (A → ℂ)} {W : Set A} (h : F.Closed2 X 𝓕 W) : W ⊆ X := by
@@ -66,7 +66,7 @@ theorem closed_preimage_scaled_reindex {a : A → A} (m : ∀ p ∈ X, a p ∈ X
     intro q hq
     obtain ⟨s, hs, e⟩ := h q hq
     have e1 : eval (θ (a q)) P = s ^ k * eval (fun k => ζ k * θ q (π k)) P := by
-      rw [e]; exact hMulBound6.evalTwo_smul_of_isHomogeneous hP (RingHom.id ℂ) s _
+      rw [e]; exact CongruenceAndGaloisLifting.evalTwo_smul_of_isHomogeneous hP (RingHom.id ℂ) s _
     have e2 : eval (θ q) (eval₂ C (fun c => C (ζ c) * MvPolynomial.X (π c)) P) = eval (fun k => ζ k * θ q (π k)) P := by
       rw [eval₂_comp_left, eval, coe_eval₂Hom]
       congr 1

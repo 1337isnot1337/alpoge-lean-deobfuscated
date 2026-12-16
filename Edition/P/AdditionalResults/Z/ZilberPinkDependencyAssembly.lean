@@ -496,11 +496,11 @@ theorem assembly_closing_statement (_o : Hypotheses) : Siegel2.SpecialPointsCoun
 theorem galois_domain_points_consequence (o : Hypotheses) : Siegel2.GaloisSymplecticActionTransport :=
   Siegel2.GaloisActionOnDomainPoints.galois_symplectic_action_transport (coeff_norm_holds o) (prelim_auxiliary_hypothesis o)
 theorem grid_zeros_galois_domain (o : Hypotheses) : Siegel2.ArithmeticComputability :=
-  Siegel2.hMulBound6.arithmetic_computability2 (prelim_auxiliary_hypothesis o) (galois_domain_points_consequence o) (galois_inverse_commutant o)
+  Siegel2.CongruenceAndGaloisLifting.arithmetic_computability2 (prelim_auxiliary_hypothesis o) (galois_domain_points_consequence o) (galois_inverse_commutant o)
 theorem integral_kernel_lifting (_o : Hypotheses) : Siegel2.IntegralKernelLifting :=
-  Siegel2.hMulBound6.integral_kernel_lifting_holds
+  Siegel2.CongruenceAndGaloisLifting.integral_kernel_lifting_holds
 theorem grid_zeros_kernel_consequence (o : Hypotheses) : Siegel2.FieldEmbeddingTransfer :=
-  Siegel2.hMulBound6.field_embedding_transfer6 (atypical_estimates o) (integral_kernel_lifting o)
+  Siegel2.CongruenceAndGaloisLifting.field_embedding_transfer6 (atypical_estimates o) (integral_kernel_lifting o)
 theorem auxiliary_scheme_statement (_o : Hypotheses) : Siegel2.LocalFinitenessAndTranslateLifting :=
   Siegel2.local_finiteness_and_translate_lifting2
 theorem gradient_stability_holds2 (_o : Hypotheses) : Siegel2.hHost :=
@@ -526,15 +526,15 @@ theorem combined_primary_estimate (o : Hypotheses) : Siegel2.F.ModelDimensionFor
 theorem lie_domain_algebraicity2 (o : Hypotheses) : Siegel2.LieDomainAlgebraicityAndIrreducibility :=
   Siegel2.AnalyticInputs2.lie_domain_algebraicity (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (aux_index_holds o) (gradient_stability_holds2 o) (core_structure_statement o) (canonical_form_construction o) (core_preliminary_statement o) (dominates_nine_ack_iterates3 o) (projective_theta_invariance o) (defining_matrix_height_bound5 o) (primary_structure_derived o) (auxiliary_estimate_input o) (combined_primary_estimate o)
 theorem theta_translation_level_monotone2 (o : Hypotheses) : Siegel2.ThetaTranslationAndLevelMonotonicity :=
-  Siegel2.hMulBound6.theta_translation_level_mono2 (prelim_auxiliary_hypothesis o)
+  Siegel2.CongruenceAndGaloisLifting.theta_translation_level_mono2 (prelim_auxiliary_hypothesis o)
 theorem galois_domain_points_unit (o : Hypotheses) : Siegel2.ConjugateExistenceAtEveryLevel :=
   Siegel2.GaloisActionOnDomainPoints.conjugate_existence_every_level (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (atypical_reduction o)
 theorem point_morphisms_holds2 (o : Hypotheses) : Siegel2.PointMorphisms :=
-  Siegel2.hMulBound6.point_morphisms2 (theta_translation_level_monotone2 o) (galois_domain_points_unit o) (grid_zeros_galois_domain o)
+  Siegel2.CongruenceAndGaloisLifting.point_morphisms2 (theta_translation_level_monotone2 o) (galois_domain_points_unit o) (grid_zeros_galois_domain o)
 theorem paired_flag_transfer (_o : Hypotheses) : Siegel2.F.HasPairedFlagTransfer :=
   Siegel2.F.correspondence_transfer
 theorem grid_zeros_galois_consequence (o : Hypotheses) : Siegel2.DiagonalAbsoluteValueEstimates :=
-  Siegel2.hMulBound6.slotLabels (prelim_auxiliary_hypothesis o) (lie_domain_transport_by_iso o) (auxiliary_scheme_statement o) (aux_index_holds o) (galois_action_on_domain_points3 o) (theta_translation_level_monotone2 o) (lie_domain_algebraicity2 o) (point_morphisms_holds2 o) (paired_flag_transfer o)
+  Siegel2.CongruenceAndGaloisLifting.slotLabels (prelim_auxiliary_hypothesis o) (lie_domain_transport_by_iso o) (auxiliary_scheme_statement o) (aux_index_holds o) (galois_action_on_domain_points3 o) (theta_translation_level_monotone2 o) (lie_domain_algebraicity2 o) (point_morphisms_holds2 o) (paired_flag_transfer o)
 theorem core_preliminary_input (_o : Hypotheses) : Siegel2.GeneralPositionDensity :=
   Siegel2.general_position_density2
 theorem transcendence_level_four_fixed (_o : Hypotheses) : Siegel2.LevelFourPeriodicVectorsFixed :=
@@ -542,25 +542,25 @@ theorem transcendence_level_four_fixed (_o : Hypotheses) : Siegel2.LevelFourPeri
 theorem transcendence_frame_consequence (o : Hypotheses) : Siegel2.hTwoLeC :=
   Siegel2.AnalyticInputs2.algebraic_integer_galois_of_inputs (coeff_norm_holds o) (prelim_auxiliary_hypothesis o) (atypical_estimates o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (orbit_distance_holds o) (transcendence_level_four_fixed o)
 theorem valuative_certificate_holds2 (o : Hypotheses) : Siegel2.ValuativeCertificate :=
-  Siegel2.hMulBound6.widthFactor (polynomial_perturbation_bounds2 o) (minimal_lie_domain_properties2 o) (grid_zeros_galois_domain o) (transcendence_frame_consequence o) (integral_kernel_lifting o) (grid_zeros_kernel_consequence o)
+  Siegel2.CongruenceAndGaloisLifting.widthFactor (polynomial_perturbation_bounds2 o) (minimal_lie_domain_properties2 o) (grid_zeros_galois_domain o) (transcendence_frame_consequence o) (integral_kernel_lifting o) (grid_zeros_kernel_consequence o)
 theorem grid_zeros_main_consequence (o : Hypotheses) : Siegel2.growthStatement :=
-  Siegel2.hMulBound6.hPowerLower2 (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (core_preliminary_input o) (aux_index_holds o) (galois_action_on_domain_points3 o) (lie_domain_algebraicity2 o) (point_morphisms_holds2 o) (grid_zeros_galois_consequence o) (valuative_certificate_holds2 o) (paired_flag_transfer o)
+  Siegel2.CongruenceAndGaloisLifting.hPowerLower2 (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (core_preliminary_input o) (aux_index_holds o) (galois_action_on_domain_points3 o) (lie_domain_algebraicity2 o) (point_morphisms_holds2 o) (grid_zeros_galois_consequence o) (valuative_certificate_holds2 o) (paired_flag_transfer o)
 theorem grid_zeros_auxiliary_consequence (o : Hypotheses) : Siegel2.ConjugateSubvarietyExistence :=
-  Siegel2.hMulBound6.hLowerBound6 (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (auxiliary_scheme_statement o) (lie_domain_algebraicity2 o) (grid_zeros_galois_domain o) (point_morphisms_holds2 o) (grid_zeros_kernel_consequence o) (grid_zeros_galois_consequence o) (grid_zeros_main_consequence o) (paired_flag_transfer o)
+  Siegel2.CongruenceAndGaloisLifting.hLowerBound6 (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (auxiliary_scheme_statement o) (lie_domain_algebraicity2 o) (grid_zeros_galois_domain o) (point_morphisms_holds2 o) (grid_zeros_kernel_consequence o) (grid_zeros_galois_consequence o) (grid_zeros_main_consequence o) (paired_flag_transfer o)
 theorem eventual_form_representation4 (o : Hypotheses) : Siegel2.ConjugateSubvarietyRigidity :=
-  Siegel2.hMulBound6.hC8Le (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (auxiliary_scheme_statement o) (grid_zeros_galois_domain o) (transcendence_frame_consequence o) (grid_zeros_kernel_consequence o) (grid_zeros_main_consequence o)
+  Siegel2.CongruenceAndGaloisLifting.hC8Le (prelim_auxiliary_hypothesis o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (lie_domain_transport_by_iso o) (auxiliary_scheme_statement o) (grid_zeros_galois_domain o) (transcendence_frame_consequence o) (grid_zeros_kernel_consequence o) (grid_zeros_main_consequence o)
 theorem inertia_finiteness3 (o : Hypotheses) : Siegel2.InertiaFiniteness :=
-  Siegel2.hMulBound6.inertia_finiteness4 (atypical_estimates o) (local_uniformization2 o) (galois_inverse_commutant o) (grid_zeros_galois_domain o) (integral_kernel_lifting o)
+  Siegel2.CongruenceAndGaloisLifting.inertia_finiteness4 (atypical_estimates o) (local_uniformization2 o) (galois_inverse_commutant o) (grid_zeros_galois_domain o) (integral_kernel_lifting o)
 theorem galois_transport_lie_domains (o : Hypotheses) : Siegel2.GaloisTransportOfLieDomains :=
-  Siegel2.hMulBound6.final_assembly5 (atypical_assembly o) (analytic_uniformization_main o) (local_uniformization2 o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (block_lie_products o) (atypical_input_alpha o) (assembly_closing_statement o) (grid_zeros_galois_domain o) (grid_zeros_kernel_consequence o) (grid_zeros_auxiliary_consequence o) (eventual_form_representation4 o) (inertia_finiteness3 o)
-theorem dyadic_theta_frame2 (o : Hypotheses) : Siegel2.hErrorNonneg2.Frame :=
+  Siegel2.CongruenceAndGaloisLifting.final_assembly5 (atypical_assembly o) (analytic_uniformization_main o) (local_uniformization2 o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (block_lie_products o) (atypical_input_alpha o) (assembly_closing_statement o) (grid_zeros_galois_domain o) (grid_zeros_kernel_consequence o) (grid_zeros_auxiliary_consequence o) (eventual_form_representation4 o) (inertia_finiteness3 o)
+theorem dyadic_theta_frame2 (o : Hypotheses) : Siegel2.ThetaAndLieBounds.Frame :=
   ⟨(coeff_norm_holds o), (prelim_auxiliary_hypothesis o), (atypical_estimates o), (local_uniformization2 o), (polynomial_perturbation_bounds2 o), (stabilizer_finiteness o), (subalgebra_gradient_models2 o), (galois_twist_scalars o), (energy_valuation_bounds2 o), (minimal_lie_domain_properties2 o), (block_lie_products o), (lie_domain_transport_by_iso o), (prelim_scaling_input o), (prelim_reduction_hypothesis o), (reduced_metric_complex_bounds o), (prelim_reduction_input o), (orbit_distance_holds o), (quadratic_projection_bound2 o), (atypical_branch o), (preliminary_consequence_input o), (atypical_reduction o), (galois_inverse_commutant o), (galois_action_on_domain_points3 o), (galois_transport_lie_domains o)⟩
 theorem uniform_height_base_statement (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.FinalTheoremReduction :=
   Siegel2.uniformHeightOrSubspace.height_bound4
 theorem general_field_level_bound (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.FrobeniusCharacterization :=
   Siegel2.Relations2.general_level_bound_of_input (core_auxiliary_statement o)
-theorem uniform_kernel_level_bound2 (o : Hypotheses) : Siegel2.hErrorNonneg2.uniformKernelLevelBound :=
-  (Siegel2.hErrorNonneg2.uniform_bounds_of_frame (dyadic_theta_frame2 o)).1
+theorem uniform_kernel_level_bound2 (o : Hypotheses) : Siegel2.ThetaAndLieBounds.uniformKernelLevelBound :=
+  (Siegel2.ThetaAndLieBounds.uniform_bounds_of_frame (dyadic_theta_frame2 o)).1
 theorem scheme_setting_uniform_height (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.ThetaRatioHeightBound :=
   Siegel2.Relations2.uniform_height_bound
 theorem uniform_height_reduction_input (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.FieldEnlargementBound :=
@@ -580,7 +580,7 @@ theorem frobenius_filtration_every_atom (_o : Hypotheses) : Siegel2.FrobeniusPro
 theorem atom_star (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.vanishingCriterion :=
   Siegel2.FrobeniusProjectiveFiltration.everyAtom.star
 theorem frobenius_degree_input (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.hMulBound6 :=
-  Siegel2.FrobeniusProjectiveFiltration.hTwoLeShift.weight_polynomial_matrix_bound
+  Siegel2.FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.weight_polynomial_matrix_bound
 theorem uniform_height_atom_star_relation (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.BoundedSeminormKernelGenerators :=
   Siegel2.uniformHeightOrSubspace.I.rel (frobenius_degree_input o) (atom_star o)
 theorem uniform_height_atom_relation (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.TypePreservedUnderSpecialization :=
@@ -636,7 +636,7 @@ theorem ten_pow_eight_le_T_holds (o : Hypotheses) : Siegel2.ThetaGaloisTransport
 theorem uniform_height_key_assembly (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.ThetaEquations :=
   Siegel2.IsKeyConsistent.theta_bound_of_descent (key_consistency o) (ten_pow_eight_le_T_holds o)
 theorem mul_s2_condition (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.hErrorNonneg2 :=
-  Siegel2.FrobeniusProjectiveFiltration.hTwoLeShift.hStep16
+  Siegel2.FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.hStep16
 theorem atom_filtration (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.MinpolyLiftBound :=
   Siegel2.FrobeniusProjectiveFiltration.everyAtom.monic_relation_bound
 theorem additional_joint_input_proof2 (_o : Hypotheses) : Siegel2.FrobeniusProjectiveFiltration.OrderDiscriminantBound :=
@@ -649,14 +649,14 @@ theorem paired_row_sections (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.b
   Siegel2.uniformHeightOrSubspace.pairedRowProduct.exists_finite_valuation_conditions (global_sections_projective_height o)
 theorem uniform_height_index_assembly (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.PeriodRepresentationOfChartBounds :=
   Siegel2.uniformHeightOrSubspace.I.cast_val_of_dvd (prelim_auxiliary_hypothesis o) (aux_index_holds o) (lambda_bounds_hold o) (analytic_uniformization_lie_base o) (lie_analytic_dvd_input o) (lie_analytic_divisibility o) (level_four_periodic_vectors_fixed2 o) (conjugation_estimates_hold o) (frobenius_degree_input o) (box_aux_index_ext o) (uniform_height_block_diagonal o) (uniform_height_doubling o) (uniform_height_model_pair o) (uniform_height_key_assembly o) (uniform_height_atom_star_relation o) (paired_row_product_bound o) (paired_row_sections o)
-theorem two_le_shift (o : Hypotheses) : Siegel2.hErrorNonneg2.hTwoLeShift :=
-  Siegel2.hErrorNonneg2.hComp11 (prelim_auxiliary_hypothesis o) (lie_domain_transport_by_iso o)
+theorem two_le_shift (o : Hypotheses) : Siegel2.ThetaAndLieBounds.hTwoLeShift :=
+  Siegel2.ThetaAndLieBounds.hComp11 (prelim_auxiliary_hypothesis o) (lie_domain_transport_by_iso o)
 theorem galois_enclosure_with_lifts (_o : Hypotheses) : ThetaMatrixArithmetic.PointMorphisms :=
   ThetaMatrixArithmetic.exists_galois_enclosure_with_lifts
 theorem binary_field (o : Hypotheses) : ThetaMatrixArithmetic.BinaryField :=
   ThetaMatrixArithmetic.norm_lower_bound_of_conjugate_bounds (galois_enclosure_with_lifts o)
-theorem dyadic_uniformizer_order_bounds (o : Hypotheses) : Siegel2.hErrorNonneg2.IntegerRelationBound :=
-  Siegel2.hErrorNonneg2.hSizeBound9 (reduced_metric_complex_bounds o) (binary_field o)
+theorem dyadic_uniformizer_order_bounds (o : Hypotheses) : Siegel2.ThetaAndLieBounds.IntegerRelationBound :=
+  Siegel2.ThetaAndLieBounds.hSizeBound9 (reduced_metric_complex_bounds o) (binary_field o)
 theorem source_three_bounds2 (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.sourceThreeBounds :=
   Siegel2.uniformHeightOrSubspace.R.admissible_of_index (prelim_auxiliary_hypothesis o) (frobenius_degree_input o) (atom_filtration o) (two_le_shift o) (dyadic_uniformizer_order_bounds o)
 theorem uniform_height_key_input (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.AdaptedProfileScheme :=
@@ -723,16 +723,16 @@ theorem uniform_height_frobenius_jacobian (o : Hypotheses) : Siegel2.uniformHeig
   uniform_height_jacobian_input o (frobenius_filtration_atom_input o) (frobenius_filtration_every_atom o) (atom_star o) (uniform_height_atom_relation o) (canonical_heights_of_uniform_bound o) (uniform_height_reduction_relation o) (uniform_height_charts_consequence o) (uniform_height_frobenius_assembly o) (frobenius_relation_consequence o) (frobenius_atom_consequence o) (uniform_height_inertia_component o) (primitive_specializations_definable2 o)
 theorem isometry_congruent_identity_mod_four (_o : Hypotheses) : ThetaMatrixArithmetic.hFirstFamily :=
   ThetaMatrixArithmetic.hAtZero3
-theorem dyadic_theta_distance (o : Hypotheses) : Siegel2.hErrorNonneg2.HodgeDecomposition :=
-  Siegel2.hErrorNonneg2.complex_rho_grade_two_blocks (coeff_norm_holds o) (galois_inverse_commutant o) (isometry_congruent_identity_mod_four o)
-theorem d_one_le_d (o : Hypotheses) : Siegel2.hErrorNonneg2.ThetaHolomorphicAtIdentity :=
-  Siegel2.hErrorNonneg2.dist2 (coeff_norm_holds o)
-theorem theta_standard_rational2 (o : Hypotheses) : Siegel2.hErrorNonneg2.ThetaStandardAndRational :=
-  Siegel2.hErrorNonneg2.theta_standard_rational (coeff_norm_holds o) (atypical_branch o) (d_one_le_d o)
-theorem dyadic_theta_dependence_bound3 (o : Hypotheses) : Siegel2.hErrorNonneg2.ValuationFieldModels :=
-  Siegel2.hErrorNonneg2.hComp10 (minimal_lie_domain_properties2 o) (galois_transport_lie_domains o) (theta_standard_rational2 o)
-theorem dyadic_theta_transfer (o : Hypotheses) : Siegel2.hErrorNonneg2.PeriodMatrixStructure :=
-  Siegel2.hErrorNonneg2.T.hDoubleG (coeff_norm_holds o) (atypical_estimates o) (local_uniformization2 o) (polynomial_perturbation_bounds2 o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (block_lie_products o)
+theorem dyadic_theta_distance (o : Hypotheses) : Siegel2.ThetaAndLieBounds.HodgeDecomposition :=
+  Siegel2.ThetaAndLieBounds.complex_rho_grade_two_blocks (coeff_norm_holds o) (galois_inverse_commutant o) (isometry_congruent_identity_mod_four o)
+theorem d_one_le_d (o : Hypotheses) : Siegel2.ThetaAndLieBounds.ThetaHolomorphicAtIdentity :=
+  Siegel2.ThetaAndLieBounds.dist2 (coeff_norm_holds o)
+theorem theta_standard_rational2 (o : Hypotheses) : Siegel2.ThetaAndLieBounds.ThetaStandardAndRational :=
+  Siegel2.ThetaAndLieBounds.theta_standard_rational (coeff_norm_holds o) (atypical_branch o) (d_one_le_d o)
+theorem dyadic_theta_dependence_bound3 (o : Hypotheses) : Siegel2.ThetaAndLieBounds.ValuationFieldModels :=
+  Siegel2.ThetaAndLieBounds.hComp10 (minimal_lie_domain_properties2 o) (galois_transport_lie_domains o) (theta_standard_rational2 o)
+theorem dyadic_theta_transfer (o : Hypotheses) : Siegel2.ThetaAndLieBounds.PeriodMatrixStructure :=
+  Siegel2.ThetaAndLieBounds.T.hDoubleG (coeff_norm_holds o) (atypical_estimates o) (local_uniformization2 o) (polynomial_perturbation_bounds2 o) (energy_valuation_bounds2 o) (minimal_lie_domain_properties2 o) (block_lie_products o)
 theorem uniform_height_chart_data (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.orbitTransitivityUpToScale :=
   Siegel2.FrobeniusInputs.orbit_transitivity_of_common_extension (coeff_norm_holds o) (local_uniformization2 o) (polynomial_perturbation_bounds2 o) (energy_valuation_bounds2 o) (block_lie_products o) (grid_zeros_galois_domain o) (dyadic_theta_distance o) (dyadic_theta_dependence_bound3 o) (dyadic_theta_transfer o)
 theorem uniform_height_chart_galois (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.InertiaRelationAtAlgebraicPoint :=
@@ -749,10 +749,10 @@ theorem bounded_field_extension_statement (o : Hypotheses) : Siegel2.uniformHeig
   Siegel2.uniformHeightOrSubspace.AnalyticRigidity.bounded_field_extension_holds (integral_scaling_height_bound4 o)
 theorem uniform_height_jacobian_assembly (o : Hypotheses) : Siegel2.uniformHeightOrSubspace.PrimeSumHeightBound2 :=
   jacobian_transfer_statement o (uniform_height_frobenius_jacobian o) (uniform_height_chart_galois o) (uniform_height_chart_assembly o) (integral_conjugate o) (bounded_common_field_extension3 o) (bounded_field_extension_statement o) (ten_pow_eight_le_T_holds o) (polynomial_perturbation_bounds2 o) (uniform_height_key_input o)
-theorem dyadic_theta_uniform_height (o : Hypotheses) : Siegel2.hErrorNonneg2.uniformHeightOrSubspace :=
+theorem dyadic_theta_uniform_height (o : Hypotheses) : Siegel2.ThetaAndLieBounds.uniformHeightOrSubspace :=
   uniform_height_base_statement o (general_field_level_bound o) (atypical_reduction o) (uniform_kernel_level_bound2 o) (scheme_setting_uniform_height o) (uniform_height_reduction_input o) (effective_conductor_inertia_bound o) (uniform_height_jacobian_assembly o) (integral_scaling_height_bound4 o) (minimal_lie_domain_properties2 o)
 theorem main_theorem9 (o : Hypotheses) : Siegel2.torsionLevelFromThreeBounds :=
-  ((Siegel2.hErrorNonneg2.uniform_bounds_of_frame (dyadic_theta_frame2 o)).2).2 (dyadic_theta_uniform_height o)
+  ((Siegel2.ThetaAndLieBounds.uniform_bounds_of_frame (dyadic_theta_frame2 o)).2).2 (dyadic_theta_uniform_height o)
 theorem lie_algebraic_input (o : Hypotheses) : Siegel2.LevelThreeSpecialSetDescription :=
   Siegel2.AnalyticInputs2.level_three_special_set_description2 (prelim_auxiliary_hypothesis o) (local_uniformization2 o) (energy_valuation_bounds2 o) (block_lie_products o) (lie_domain_transport_by_iso o) (aux_index_holds o) (lie_domain_algebraicity2 o)
 theorem base_axiom_input (_o : Hypotheses) : Siegel2.FiniteCompatibleSubspacesAtLevel :=

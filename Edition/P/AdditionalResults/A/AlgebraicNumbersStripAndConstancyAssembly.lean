@@ -18,7 +18,7 @@ namespace UniformBounds2.FieldTensorLift
 open IntermediateField GT BoundContext Submodule Set Filter
 open DerivationHeights.Frame2 (Frame2 IsCartierOperator2 primesAtTop upperThreshold residueImage2 Corresponds residueImageSpan)
 open DerivationHeights.ModPReduction (boundedStrip ValuationFamily IntegralChangeOfBasis)
-open DerivationHeights.ModPReduction.hPos13 (eventually_reduceSpan_span_pow algebraMap_reduce reduce_surjective2 reduce_one3 eventually_prime2)
+open DerivationHeights.ModPReduction.GradedModuleValuations (eventually_reduceSpan_span_pow algebraMap_reduce reduce_surjective2 reduce_one3 eventually_prime2)
 open Coordinates4 (Qbar)
 theorem boundedStrip_of_fg {K : Type} [Field K] [Algebra Qbar K] (h : FinitelyGeneratedExtension Qbar K) : boundedStrip Qbar K :=
   { charZero_of_algebra Qbar K with

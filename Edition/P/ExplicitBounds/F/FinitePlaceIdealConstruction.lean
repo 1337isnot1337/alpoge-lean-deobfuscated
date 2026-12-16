@@ -40,7 +40,7 @@ theorem log_house_prod_le_sum {F ι : Type} [Field F] [NumberField F] (s : Finse
     (norm_embedding_le_house _ φ).trans (le_max_right _ _)
 
 theorem finite_place_height_budget_bounds (N q d t : ℕ) (hN : 2 ≤ N) (hq : 1 ≤ q) (hd : 1 ≤ d) :
-    6 * N * (d + 2) * hRenameD N q t + 1 ≤ defaultVariableWeight N q d t ∧ 3 + 6 * N * substitutionPower N q t *
+    6 * N * (d + 2) * complementProductExponent N q t + 1 ≤ defaultVariableWeight N q d t ∧ 3 + 6 * N * substitutionPower N q t *
         d ≤ defaultVariableWeight N q d t := by
   have hr : 0 < substitutionPower N q t := by unfold substitutionPower; positivity
   have hl : 1 ≤ importedKappa9 N q t := by
@@ -53,12 +53,12 @@ theorem finite_place_height_budget_bounds (N q d t : ℕ) (hN : 2 ≤ N) (hq : 1
   have hw : scalarExponent N q t * typeCount N q t * (8 * d * N + 8) + 4 * N + 4 ≤ defaultVariableWeight N q d t := by
     unfold defaultVariableWeight; omega
   constructor
-  · have hG : 2 * hRenameD N q t ≤ scalarExponent N q t :=
+  · have hG : 2 * complementProductExponent N q t ≤ scalarExponent N q t :=
       calc _ ≤ N * (substitutionPower N q t * importedKappa9 N q t) := Nat.mul_le_mul hN
             (Nat.mul_le_mul_right _ (Nat.sub_le _ _))
         _ = _ := by rw [hgs]; ring
-    have : 6 * N * (d + 2) * hRenameD N q t ≤ scalarExponent N q t * typeCount N q t * (8 * d * N + 8) :=
-      calc _ = 2 * hRenameD N q t * (3 * N * (d + 2)) := by ring
+    have : 6 * N * (d + 2) * complementProductExponent N q t ≤ scalarExponent N q t * typeCount N q t * (8 * d * N + 8) :=
+      calc _ = 2 * complementProductExponent N q t * (3 * N * (d + 2)) := by ring
         _ ≤ scalarExponent N q t * (2 * (8 * d * N + 8)) := Nat.mul_le_mul hG (by nlinarith)
         _ ≤ _ := (Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ h4)).trans_eq (mul_assoc _ _ _).symm
     omega
@@ -303,12 +303,12 @@ theorem finite_place_data_of_ideal_spec (hSumBoundExists : BezoutWithHeightBound
     exact Ideal.span_singleton_dvd_span_singleton_iff_dvd.mp hSpanDvd
   choose localCoeff hRelation16 using hrel
   have hW : ∀ v : FinitePlace F, ∃ f, v (((M ^ scalarExponent N q t : ℤ) : 𝓞 F) : F) ≤
-      v ((∏ f' ∈ Finset.univ.erase f, ∏ i, upperUnit (f', i) ^ hRenameD N q t : 𝓞 F) : F) := by
+      v ((∏ f' ∈ Finset.univ.erase f, ∏ i, upperUnit (f', i) ^ complementProductExponent N q t : 𝓞 F) : F) := by
     intro v
     refine ⟨hSmulFixed5 v, ?_⟩
-    rw [← Finset.prod_product' (f := fun f' i => upperUnit (f', i) ^ hRenameD N q t)]
+    rw [← Finset.prod_product' (f := fun f' i => upperUnit (f', i) ^ complementProductExponent N q t)]
     generalize hs : Finset.univ.erase (hSmulFixed5 v) ×ˢ (Finset.univ : Finset (Fin N)) = s
-    have hnot : ¬ (∏ g ∈ s, roundedPlaceIdeal (substitutionPower N q t) T hSmulFixed5 a g ^ hRenameD N q t) ≤ v.maximalIdeal.asIdeal := by
+    have hnot : ¬ (∏ g ∈ s, roundedPlaceIdeal (substitutionPower N q t) T hSmulFixed5 a g ^ complementProductExponent N q t) ≤ v.maximalIdeal.asIdeal := by
       intro hle
       obtain ⟨g, hg, hle'⟩ := (Ideal.IsPrime.prod_le v.maximalIdeal.isPrime).mp hle
       have hWitness := mem_of_ideal_prod_le_maximal v _ _ (Ideal.IsPrime.le_of_pow_le hle')
@@ -316,18 +316,18 @@ theorem finite_place_data_of_ideal_spec (hSumBoundExists : BezoutWithHeightBound
           (Finset.mem_filter.mp hWitness).2.symm
     obtain ⟨z, hZMem, hZNotMem⟩ := SetLike.not_le_iff_exists.mp hnot
     apply place_le_of_mul_mem_span v z _ _ hZNotMem
-    have e1 : ∀ g, Ideal.span {upperUnit g ^ hRenameD N q t} =
-        roundedPlaceIdeal (substitutionPower N q t) T hSmulFixed5 a g ^ hRenameD N q t * m g ^ hRenameD N q t := by
+    have e1 : ∀ g, Ideal.span {upperUnit g ^ complementProductExponent N q t} =
+        roundedPlaceIdeal (substitutionPower N q t) T hSmulFixed5 a g ^ complementProductExponent N q t * m g ^ complementProductExponent N q t := by
       intro g
       rw [← Ideal.span_singleton_pow, hm g, mul_pow]
-    have hSpanDvd : Ideal.span {∏ g ∈ s, upperUnit g ^ hRenameD N q t} ∣
-        (∏ g ∈ s, roundedPlaceIdeal (substitutionPower N q t) T hSmulFixed5 a g ^ hRenameD N q t) * Ideal.span
+    have hSpanDvd : Ideal.span {∏ g ∈ s, upperUnit g ^ complementProductExponent N q t} ∣
+        (∏ g ∈ s, roundedPlaceIdeal (substitutionPower N q t) T hSmulFixed5 a g ^ complementProductExponent N q t) * Ideal.span
             {((M ^ scalarExponent N q t : ℤ) : 𝓞 F)} := by
       rw [← Ideal.prod_span_singleton]
       simp_rw [e1]
       rw [Finset.prod_mul_distrib]
       apply mul_dvd_mul_left
-      calc ∏ g ∈ s, m g ^ hRenameD N q t ∣ ∏ g ∈ s,
+      calc ∏ g ∈ s, m g ^ complementProductExponent N q t ∣ ∏ g ∈ s,
             Ideal.span {((Ideal.absNorm (m g) : ℤ) : 𝓞 F)} ^ scalarExponent N q t :=
             Finset.prod_dvd_prod_of_dvd _ _ fun g _ =>
               (pow_dvd_pow_of_dvd (hMDvdSpan g) _).trans (pow_dvd_pow _ (uProductExponent_le_scalarExponent q t hN1))
@@ -338,7 +338,7 @@ theorem finite_place_data_of_ideal_spec (hSumBoundExists : BezoutWithHeightBound
             push_cast
             rfl
     exact Ideal.dvd_iff_le.mp hSpanDvd (Ideal.mul_mem_mul hZMem (Ideal.mem_span_singleton_self _))
-  obtain ⟨A, hAProp, hABound⟩ := hSumBoundExists d F hd (Fin q) (fun f => ∏ i, upperUnit (f, i) ^ hRenameD N q t)
+  obtain ⟨A, hAProp, hABound⟩ := hSumBoundExists d F hd (Fin q) (fun f => ∏ i, upperUnit (f, i) ^ complementProductExponent N q t)
       (M ^ scalarExponent N q t)
     (fun f => Finset.prod_ne_zero_iff.2 fun i _ => pow_ne_zero _ (hUpperUnitNeZero _))
         (pow_ne_zero _ hMPos.ne') hW
@@ -359,12 +359,12 @@ theorem finite_place_data_of_ideal_spec (hSumBoundExists : BezoutWithHeightBound
   have hAHeightLe : ∀ g, HeightElimination.logHouse (A g) ≤ defaultVariableWeight N q d t * J := by
     intro g
     have h1 := hABound g
-    have hV : ∑ f, HeightElimination.logHouse (∏ i, upperUnit (f, i) ^ hRenameD N q t) ≤
-        scalarExponent N q t * (typeCount N q t * discLogBound F d) + hRenameD N q t * (6 * N * J) :=
-      calc _ ≤ ∑ f, ∑ i, (hRenameD N q t : ℝ) * HeightElimination.logHouse (upperUnit (f, i)) := Finset.sum_le_sum fun f _ =>
+    have hV : ∑ f, HeightElimination.logHouse (∏ i, upperUnit (f, i) ^ complementProductExponent N q t) ≤
+        scalarExponent N q t * (typeCount N q t * discLogBound F d) + complementProductExponent N q t * (6 * N * J) :=
+      calc _ ≤ ∑ f, ∑ i, (complementProductExponent N q t : ℝ) * HeightElimination.logHouse (upperUnit (f, i)) := Finset.sum_le_sum fun f _ =>
             (log_house_prod_le_sum _ _).trans (Finset.sum_le_sum fun i _ => logHouse_pow_le3 _ _)
-        _ = hRenameD N q t * ∑ g', HeightElimination.logHouse (upperUnit g') := by rw [Finset.mul_sum, Fintype.sum_prod_type]
-        _ ≤ hRenameD N q t * (typeCount N q t * discLogBound F d) + hRenameD N q t * (6 * N * J) :=
+        _ = complementProductExponent N q t * ∑ g', HeightElimination.logHouse (upperUnit g') := by rw [Finset.mul_sum, Fintype.sum_prod_type]
+        _ ≤ complementProductExponent N q t * (typeCount N q t * discLogBound F d) + complementProductExponent N q t * (6 * N * J) :=
             (mul_le_mul_of_nonneg_left hHeightSum (Nat.cast_nonneg _)).trans_eq (mul_add _ _ _)
         _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (uProductExponent_le_scalarExponent q t hN1))
             (by positivity)) le_rfl
@@ -384,7 +384,7 @@ theorem finite_place_data_of_ideal_spec (hSumBoundExists : BezoutWithHeightBound
         t + 1) 0
       (hArith _ 0 (by omega) (by omega))
     push_cast at h4
-    have h5 : ((6 * N * (d + 2) * hRenameD N q t + 1 : ℕ) : ℝ) * J ≤ defaultVariableWeight N q d t * J :=
+    have h5 : ((6 * N * (d + 2) * complementProductExponent N q t + 1 : ℕ) : ℝ) * J ≤ defaultVariableWeight N q d t * J :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast hwb.1) hJNonneg
     push_cast at h5
     linarith
@@ -498,7 +498,7 @@ theorem finite_place_data_of_ideal_spec (hSumBoundExists : BezoutWithHeightBound
     linarith
 
   have hMainBound : (importedKappa9 N q t : ℝ) * finiteExponentExcessSum T a - importedKappa9 N q t * d * J / (4 * ((t : ℝ) + 1)) -
-      6 * d * N * importedKappa8 N q * J ≤ ∑ g, (hRenameD N q t : ℝ) * Real.log |(Algebra.norm ℤ (upperUnit g) : ℝ)| := by
+      6 * d * N * importedKappa8 N q * J ≤ ∑ g, (complementProductExponent N q t : ℝ) * Real.log |(Algebra.norm ℤ (upperUnit g) : ℝ)| := by
     have ht : (0 : ℝ) < (t : ℝ) + 1 := by positivity
     have hl : (0 : ℝ) ≤ importedKappa9 N q t := Nat.cast_nonneg _
     have hT : Real.log (placesNormProduct T) = ∑ v ∈ T, Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) :=
@@ -534,7 +534,7 @@ theorem finite_place_data_of_ideal_spec (hSumBoundExists : BezoutWithHeightBound
           Real.log |(Algebra.norm ℤ (upperUnit g) : ℝ)|) :=
           mul_le_mul_of_nonneg_left (le_trans (by linarith only [h2, h3, h4])
             (h1.trans (mul_le_mul_of_nonneg_left h5 (Nat.cast_nonneg _)))) hl
-      _ = _ := by rw [← Finset.mul_sum, hRenameD, Nat.cast_mul]; ring
+      _ = _ := by rw [← Finset.mul_sum, complementProductExponent, Nat.cast_mul]; ring
   refine ⟨upperUnit, fun x => localCoeff x.1 x.2.1 x.2.2, A, M, ?_⟩
   exact
     { hMNeZero := hMPos.ne'

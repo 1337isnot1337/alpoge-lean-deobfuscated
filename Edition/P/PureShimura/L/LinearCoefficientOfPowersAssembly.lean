@@ -8,7 +8,7 @@ import P.PureShimura.P.PowerSeriesExpansionAtGoodPoints
 set_option autoImplicit false
 set_option pp.maxSteps 9
 noncomputable section
-namespace PureShimura2.Lattice3.hInitialBound3
+namespace PureShimura2.Lattice3.PowerSeriesExpansions
 open Matrix MvPowerSeries PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius
 variable {T : AuxiliaryBounds} {m : T.termModel} {V : ValuationSubring ℂ} {p : ℕ} {x : T.X} {I : LayeredIndex m} {τ : ExponentVector T}
 
@@ -81,4 +81,4 @@ theorem statement_of_lifted_pi_expansion (intervalGrading : GoodReductionBound2)
   rw [x1] at hEqFirst
   linear_combination (T.ev x (m.z (I b.succ)) + π * u (Θ (m.z (I b.succ)))) * hEqFirst - (1 + π * u (Θ (m.z (I 0)))) * hEqSucc
 
-end PureShimura2.Lattice3.hInitialBound3
+end PureShimura2.Lattice3.PowerSeriesExpansions

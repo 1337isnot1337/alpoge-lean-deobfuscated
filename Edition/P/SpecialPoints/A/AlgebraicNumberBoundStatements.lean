@@ -15,7 +15,7 @@ noncomputable section
 namespace PureShimuraBounds2.QuantitativeReduction
 open Matrix PureShimura2 PureShimura2.LatticeModel PureShimuraBounds2.Setup6
 open PureShimura2.LatticeModel.B (U)
-def localIntegralityBound : Prop := ∀ R (a : ℂ), ScaleAtLeast65536 R → flagWeightsSatisfy R a → ∃ c ≤ A 9 R, rowSchedule (hCoordBounds.GaloisTorusUnits.algebraic_mem_range_of_large_prime (a := a)) c
+def localIntegralityBound : Prop := ∀ R (a : ℂ), ScaleAtLeast65536 R → flagWeightsSatisfy R a → ∃ c ≤ A 9 R, rowSchedule (FrobeniusChartsAndTransfer.GaloisTorusUnits.algebraic_mem_range_of_large_prime (a := a)) c
 def UniformBoundedAlgebraicWitness : Prop := ∀ R (a : ℂ), ScaleAtLeast65536 R → flagWeightsSatisfy R a → ∃ c ≤ A 9 R, rowSchedule (B.algebraic_mem_valuationRing_of_large_prime (a := a)) c
 def boundedPrimitiveElement : Prop := ∀ R (a b : ℂ), ScaleAtLeast65536 R → flagWeightsSatisfy R a → flagWeightsSatisfy R b → ∃ z : ℂ, flagWeightsSatisfy (A 9 R) z ∧ ∀ σ : ℂ ≃+* ℂ, σ z = z → σ a = a ∧ σ b = b
 def factorialPowerFixesField : Prop := ∀ R (a : ℂ), flagWeightsSatisfy R a → ∀ σ : ℂ ≃+* ℂ, hasTranslationInvariantSize.Invariant2 (.adjoin ℚ {a}) (σ ^ R.factorial)

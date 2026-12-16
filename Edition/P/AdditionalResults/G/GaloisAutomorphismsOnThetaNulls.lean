@@ -61,8 +61,8 @@ theorem exists_congr_of_exp_eq {n : ℕ} (z : n ≠ 0) {k : ℤ} (h : ex (k / n)
     ∃ t : ℤ, k = 1 + (2 * n : ℕ) * t := by
   have n0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 z
   have n1 : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.2 z
-  obtain ⟨t, e⟩ := exists_int_of_ex_two_mul (r := (k - 1) / (2 * n)) (mul_right_cancel₀ (hBetaLe5.ex_ne_zero (1 / n)) (by
-    rw [← hBetaLe5.ex_add, one_mul, ← h]
+  obtain ⟨t, e⟩ := exists_int_of_ex_two_mul (r := (k - 1) / (2 * n)) (mul_right_cancel₀ (PiIExponential.ex_ne_zero (1 / n)) (by
+    rw [← PiIExponential.ex_add, one_mul, ← h]
     congr 1
     push_cast
     field_simp
@@ -158,7 +158,7 @@ theorem compatible_law_of_relation_bound (H : ∃ D : ℕ → ℕ, ∀ (g r : �
     rw [smul_add, smul_comm]
     exact add_mem (nsmul_mem (r_smul_torsion_mem hThirtyTwoNe b) 2) (up ⟨16 * f, by rw [hR]; ring⟩ (r_smul_torsion_mem two_ne_zero b'))⟩
   obtain ⟨d, d0, hd, -⟩ := s'.exists_scalar_transform s T u huProp.remaining_condition huProp.sym fun l => (one l).elim fun l' x =>
-    ⟨(16 * f : ℤ) • l', by rw [x, hBetaLe5.latticePoint_zsmul, smul_smul, hR]; congr 2; push_cast; ring⟩
+    ⟨(16 * f : ℤ) • l', by rw [x, PiIExponential.latticePoint_zsmul, smul_smul, hR]; congr 2; push_cast; ring⟩
   obtain ⟨U, v₁, v₂⟩ := ThetaArithmetic.T.exists_rational_lattice_map (U := T) fun x hx => by
     obtain ⟨l, rfl⟩ := ThetaArithmetic.T.mem_lattice_iff_eq_integral_shift.1 hx
     exact ThetaArithmetic.T.mem_lattice_iff_eq_integral_shift.2 (by simpa using huProp.int l)

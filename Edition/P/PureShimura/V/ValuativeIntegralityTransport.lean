@@ -9,7 +9,7 @@ import P.PureShimura.I.IntegerMatrixCastsAndCongruences
 import P.PureShimura.D.DeterminantCastAndLogBoundLemmas
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H.SpanProof
+namespace PureShimura2.ModelValuationsAndHeights.H.SpanProof
 open Matrix W
 
 section
@@ -114,4 +114,4 @@ theorem transfer_theorem : HeightDecreaseFromInputs := by
     spanProducts_combine (J' := fun y => J' (reindexRat α y)) (h _ J t c1) (fun j => span_products_comap_mono (h' _ J' t' hAux j) le_rfl t.on.1 fun y _ => by rw [reindex_rat_left_inverse alpha_add_three_le_two_pow_I_two])
       hd hd' le a.2.1 a'.2.1 hρ (jacobian_mul_inverse_eq_one t t' (reindex_rat_left_inverse alpha_add_three_le_two_pow_I_two) e' a'.1)⟩
 
-end PureShimura2.hLtMulDivSucc.H.SpanProof
+end PureShimura2.ModelValuationsAndHeights.H.SpanProof

@@ -110,7 +110,7 @@ theorem galois_eval_homogeneous {κ : Type} (τ : ℂ ≃+* ℂ) {P : MvPolynomi
   exact W.estimates6.eval_scale_homogeneous (RingHom.id ℂ) (h.map _) a v
 theorem scaledBoxBudget {κ : Type} (τ : ℂ ≃+* ℂ) {u v : κ → ℂ} (h : Siegel2.NonzeroScalarProportional (fun i => τ.symm (v i)) u) : ∃ a : ℂ, a ≠ 0 ∧ τ ∘ u = a • v :=
   h.elim fun a e => ⟨τ a, (_root_.map_ne_zero τ).2 e.1, funext fun i => by simp [e.2]⟩
-open GeometricPointStabilizers.hFamilyBound2 Z.logT
+open GeometricPointStabilizers.OrbitClosuresAndStabilizers Z.logT
 section
 variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {M w : ℕ}
 theorem hom (hHomogeneous12 : gradedModularAlgebraAxioms) : ∀ Γ ≤ D.level2 3, ∀ k, ∀ r ∈ Point3 M w Γ k, ∀ (y : D.X) t, evalAlgHom4 y t r = t ^ k * evalAlgHom4 y 1 r :=

@@ -10,7 +10,7 @@ public import P.Arithmetic.R.RegularDifferentialSpecialization
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial IntermediateField ArithmeticCore.V ArithmeticResults.Curves2
 
 namespace ModelSpecializationExistence
@@ -367,4 +367,4 @@ theorem model_specialization_exists : ModelSpecializationExistence := by
   · have h := kernelSpecialization_val_eval hK hF hKernelEq X
     rwa [show toK2 X = y by simp [hEstimate23], show toF2 X = y' by simp [hEvalFormula3]] at h
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

@@ -8,7 +8,7 @@ import P.PureShimura.U.UltraproductLieValuationTransfer
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hTLarge2
+namespace PureShimuraBounds2.LocalizedEtaleBounds
 open PureShimura2 PureShimura2.BinaryPolynomial2 PureShimura2.BinaryPolynomial2.W Matrix Module PureShimura2.L
 open PureShimura2.Lie (Sub monoElt)
 
@@ -129,4 +129,4 @@ theorem constrainedValue.mul_by_valuation_subring_elements {u u' : K} (a : u ∈
   fun ⟨U, d, s, x, m, h, i, e⟩ => ⟨U, up d a, s.up a, u' • x, U.smul_mem _ m, fun z p q => smul_dotProduct u' x _ ▸ mul_mem b (h z p q),
     i, congrArg (u' * ·) e⟩
 
-end PureShimuraBounds2.hTLarge2
+end PureShimuraBounds2.LocalizedEtaleBounds

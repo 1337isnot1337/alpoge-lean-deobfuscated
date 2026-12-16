@@ -7,7 +7,7 @@ divisibility lemma for rationals.
 import Mathlib
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H.SpanProof
+namespace PureShimura2.ModelValuationsAndHeights.H.SpanProof
 open Matrix
 
 theorem det_cons_linear_map_cast {e e' : ℕ} (h : e' = e) (x : Fin (e + 1) → ℂ) (l : Fin (e + 1) → Fin e → ℂ) (J : Matrix (Fin e') (Fin e') ℂ) :
@@ -46,4 +46,4 @@ theorem den_dvd_of_mul_eq_int {x : ℚ} {a q : ℕ} {z : ℤ} (h : (z : ℚ) = a
   rw [show x = Rat.divInt z a by rw [Rat.divInt_eq_div, h]; simp [a0]]
   exact (Int.natCast_dvd_natCast.1 (Rat.den_dvd z a)).trans d
 
-end PureShimura2.hLtMulDivSucc.H.SpanProof
+end PureShimura2.ModelValuationsAndHeights.H.SpanProof

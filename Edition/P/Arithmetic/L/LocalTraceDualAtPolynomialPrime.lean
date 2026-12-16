@@ -13,7 +13,7 @@ public import Mathlib.RingTheory.Localization.AsSubring
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 namespace LocalTraceDualCriterion
 open Polynomial IntermediateField
 
@@ -443,4 +443,4 @@ theorem establish_local_trace_dual_criterion : LocalTraceDualCriterion := by
     have hMemO : s * aeval t P ∈ O := hy ▸ mul_mem hπ.1 h1
     exact ⟨hMemO, (hπ.2.2 _ hMemO).mpr ⟨_, h1, hy⟩⟩
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

@@ -49,7 +49,7 @@ theorem congr_imp_iff_forall_scaled_shift {r : ℕ} {a l : (Fin g → ℤ) × (F
     (ModEqPair (r * k) l (r • a) → p) ↔ ∀ t, l = r • (a + k • t) → p := by
   simp only [congr_iff_exists_smul_shift, forall_exists_index, smul_add, mul_smul]
 
-theorem table_entry_eq_origin_of_lift_zero {r t : ℕ} {l : LayeredIndex (Fin g) t} (hl : hBetaLe5.up l = 0) (b : LayeredIndex (Fin g) r) :
+theorem table_entry_eq_origin_of_lift_zero {r t : ℕ} {l : LayeredIndex (Fin g) t} (hl : PiIExponential.up l = 0) (b : LayeredIndex (Fin g) r) :
     certificateTableEntry k ζ y l b = certificateTableEntry k ζ y (0 : LayeredIndex (Fin g) 1) b := by
   rw [certificateTableEntry, hl]
   rfl
@@ -60,10 +60,10 @@ variable {φ ζ y c v o F} {Z : Finset (CompanionAlgebra f)} (h : IsGaloisEmbedd
 include h hκ δ₀ int
 
 theorem certificate_conditions_iff (k₀ : k ≠ 0) {C : ThetaCertificate g k m} (e : C = certificateOfLists φ ζ y c v o F) :
-    CertificateConditions2 k ζ y Z κ δ c v o F ↔ ((∃ a ∈ C.classes, hBetaLe5.up a = 0) ∧ IsAlgebraicThetaNull ζ y) ∧
+    CertificateConditions2 k ζ y Z κ δ c v o F ↔ ((∃ a ∈ C.classes, PiIExponential.up a = 0) ∧ IsAlgebraicThetaNull ζ y) ∧
       Submodule.span AlgNumbers (Set.range C.value) = Submodule.span AlgNumbers ((fun b l => C.table l b) '' {b | C.IsSymplecticOrthogonal b}) ∧
       (∀ u, (∀ l, ∑ μ, u μ * ∏ a, C.value (μ a) l = 0) ↔ u ∈ Submodule.span AlgNumbers {Q | Q ∈ C.equations3}) ∧
-      (∀ l, hBetaLe5.up l = 0 → ∀ i, C.value i l = C.origin i) ∧ C.GoodReductionAwayFrom K (2 * φ δ) ∧ C.ThreeTorsionConditions K (3 * φ δ) := by
+      (∀ l, PiIExponential.up l = 0 → ∀ i, C.value i l = C.origin i) ∧ C.GoodReductionAwayFrom K (2 * φ δ) ∧ C.ThreeTorsionConditions K (3 * φ δ) := by
   classical
   subst e
   have mul (q : ℕ) [q.AtLeastTwo] : φ (OfNat.ofNat q * δ) = OfNat.ofNat q * φ δ := by rw [map_mul, map_ofNat]

@@ -7,7 +7,7 @@ large iterates of F.
 import P.SpecialPoints.M.MonotonicityOfTorsionValueBounds
 
 set_option autoImplicit false
-namespace PureShimuraBounds2.hBetaLe5.LevelChoiceProof
+namespace PureShimuraBounds2.ThetaCoordinateBounds.LevelChoiceProof
 open PureShimura2 PureShimura2.Datum2
 variable {F G : ℕ → ℕ} {D : Datum2} {R B j k : ℕ} {κ : Type}
 
@@ -132,4 +132,4 @@ theorem adjoin_eq_top_of_tower_generators (F : ℕ → ℕ) : AutomorphicZilberP
   rw [iterNinetyNine_iterate]
   exact main_property_of_iterate_bounds g cn ch al de ignoreExtra H 2 99 rfl rfl (by norm_num) (by norm_num) (by norm_num)
 
-end PureShimuraBounds2.hBetaLe5.LevelChoiceProof
+end PureShimuraBounds2.ThetaCoordinateBounds.LevelChoiceProof

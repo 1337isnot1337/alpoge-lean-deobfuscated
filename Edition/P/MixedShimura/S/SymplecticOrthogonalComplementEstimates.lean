@@ -8,7 +8,7 @@ import P.MixedShimura.L.LieSubalgebraBoundAssembly
 set_option autoImplicit false
 set_option linter.deprecated false
 noncomputable section
-namespace MixedShimura2.hCoordBounds
+namespace MixedShimura2.ParabolicLieAlgebraBounds
 open Matrix Complex Siegel2 Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
@@ -191,4 +191,4 @@ theorem certificateBoxes (l1 : coefficientNorm2) (routing_lower_bound : GramDete
     simp only [mul_zero, zero_smul, add_zero, sub_zero] at this
     exact this ▸ hZSpec
 
-end MixedShimura2.hCoordBounds
+end MixedShimura2.ParabolicLieAlgebraBounds

@@ -10,10 +10,10 @@ import P.SpecialPoints.S.SmallPointActionBoundedness
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.HomogeneousCoordinateAlgebra
-open PureShimura2 PureShimura2.Datum2 PureShimuraBounds2.K MvPolynomial Matrix PureShimura2.W.Closure4 PureShimura2.hLtMulDivSucc.A PureShimura2.hLtMulDivSucc.K PureShimura2.hPowDiv2.FieldPredicate2 PureShimura2.EntrywiseAnalyticAt.P
+namespace PureShimuraBounds2.ThetaCoordinateBounds.HomogeneousCoordinateAlgebra
+open PureShimura2 PureShimura2.Datum2 PureShimuraBounds2.K MvPolynomial Matrix PureShimura2.W.Closure4 PureShimura2.ModelValuationsAndHeights.A PureShimura2.ModelValuationsAndHeights.K PureShimura2.SubdataAndModularForms.FieldPredicate2 PureShimura2.EntrywiseAnalyticAt.P
 open W (Int IsNondegenerate2 domainComplexDimension)
-open hPowDiv2.IsFreeSeparatingTheta (mem_coefficientSpace_iff2)
+open SubdataAndModularForms.IsFreeSeparatingTheta (mem_coefficientSpace_iff2)
 variable {D : Datum2} {M w r j h Δ N δ : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {f : Vec2 D.n ℝ → ℂ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ}
   {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ}
 theorem weight_zero_form_constant (hDistLe6 : ThetaBaseExistence) (m0 : 0 < M) (base_ad_cube_mul_vec : 3 ∣ M) (hf : D.IsAutomorphicForm M 0 f) : ∃ c, ∀ y ∈ D.X, f y = c := by
@@ -91,7 +91,7 @@ theorem SeparatingHomogeneousCoordinates.exists_polynomial_simple_root (S : Sepa
   exact this
 theorem cut2 {g : Vec2 D.n ℝ → ℂ} (a : D.IsHolomorphicAtIdentity f) (b : D.IsHolomorphicAtIdentity g) (n : ∃ y ∈ D.X, g y ≠ 0) (e : ∀ y ∈ D.X, g y ≠ 0 → f y = 0) : ∀ y ∈ D.X, f y = 0 := by
   exact (c.eq_zero_of_eventually_zero_convex a b fun y m => mul_eq_zero.2 (or_iff_not_imp_right.2 (e y m))).resolve_right fun k => n.elim fun y m => m.2 (k y m.1)
-theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : SeparatingHomogeneousCoordinates D M w z) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hEntrywiseAnalytic : EntrywiseAnalyticAt.automorphicFormsClosure) (hDivMul5 : hDivMulLe.HolomorphicDivision2) (hDistLe6 : ThetaBaseExistence) (f1 : hDivMulLe.LinearProjectiveEmbedding) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {B m : ℕ}
+theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : SeparatingHomogeneousCoordinates D M w z) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hEntrywiseAnalytic : EntrywiseAnalyticAt.automorphicFormsClosure) (hDivMul5 : ModularFunctionBounds.HolomorphicDivision2) (hDistLe6 : ThetaBaseExistence) (f1 : ModularFunctionBounds.LinearProjectiveEmbedding) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {B m : ℕ}
     (Q : BoundedFormData F D B) (hMLeB3 : M ≤ B) (m0 : 0 < m) (m1 : m ≤ B) (hWidthBound : w ≤ F^[4] B) (r1 : r ≤ F^[4] B) (va : Val F^[9] D B z) :
     ∃ (w r : ℕ) (η : _ → Fin r → ℂ), m ∣ w ∧ w + r ≤ hxPolar F B ∧ IndependentExpansion D M w η ∧ Val (hxPolar F) D B η := by
   classical
@@ -101,9 +101,9 @@ theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : Separatin
   have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) M 0 := ⟨hMLeB3⟩
   have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) m 0 := ⟨m1⟩
   have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) D.n 0 := ⟨Q.sd.2.1.1⟩
-  have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) (domainComplexDimension D) 0 := ⟨hDivMulLe.GradedRelations.dimension_le.trans Q.sd.2.1.1⟩
+  have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) (domainComplexDimension D) 0 := ⟨ModularFunctionBounds.GradedRelations.dimension_le.trans Q.sd.2.1.1⟩
   have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) (F (F^[2] B)) 3 := ⟨le_rfl⟩
-  have hMain := hDivMulLe.GradedRelations.grading_rep (D := D) S.m0 S.base_ad_cube_mul_vec
+  have hMain := ModularFunctionBounds.GradedRelations.grading_rep (D := D) S.m0 S.base_ad_cube_mul_vec
   have hDim10 := fun k n (f : _ → Fin n → ℂ) (a : ∀ i, D.IsAutomorphicForm M k (f · i)) =>
     Q.dim _ (up 2 B le_rfl) _ k n f (subgroup_bound_mono hMain (le_affineLineGrading_of_le (scaleOfGrowthBound g exists_model_with_given_periods) _ 2)) fun i => mem_coefficientSpace_iff2.2 (a i)
   have dg : ∀ (σ : Type) wt (u : _ → σ → ℂ), (∀ o, D.IsAutomorphicForm M (w * wt o) (u · o)) → DegreeBound4 D.X wt u (domainComplexDimension D) (F (F^[2] B) * w ^ domainComplexDimension D) :=
@@ -204,11 +204,11 @@ theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : Separatin
   rw [eval_smul_of_isHomogeneous11 (homogenize_isHomogeneous9 _ _), mul_comm _ h, pow_mul, ← pow_sub_mul_pow (σ ^ h) i.2.le]
   ring
 omit c in
-theorem pull (hDistLe6 : ThetaBaseExistence) (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hEntrywiseAnalytic : EntrywiseAnalyticAt.automorphicFormsClosure) (hDivMul5 : hDivMulLe.HolomorphicDivision2) (f1 : hDivMulLe.LinearProjectiveEmbedding) (complexDimension2 : HeightDominationExtension) (isAlgebraic_of_galois_equivariant : ArithmeticActionHeightBound)
+theorem pull (hDistLe6 : ThetaBaseExistence) (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hEntrywiseAnalytic : EntrywiseAnalyticAt.automorphicFormsClosure) (hDivMul5 : ModularFunctionBounds.HolomorphicDivision2) (f1 : ModularFunctionBounds.LinearProjectiveEmbedding) (complexDimension2 : HeightDominationExtension) (isAlgebraic_of_galois_equivariant : ArithmeticActionHeightBound)
     {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : FaithfulEmbeddingsFromColumns F := by
   intro D R Q s B b M m v m0 m1
   obtain ⟨β, hβ⟩ := (monoElt D).1
-  obtain ⟨cd, c⟩ := hLtMulDivSucc.K.ex monoElt hβ
+  obtain ⟨cd, c⟩ := ModelValuationsAndHeights.K.ex monoElt hβ
   obtain ⟨Γ, l, k, r, u, S⟩ := s B b M v
   obtain ⟨w, r, z, S, hWidthBound, r1, va⟩ := exists_bounded_projective_coordinates cn hEntrywiseAnalytic complexDimension2 isAlgebraic_of_galois_equivariant g (isBoundedDatum_mono3 Q.sd b) v (Q.gen B b M v) l S
   exact S.faithful_of_theta_system c cn hEntrywiseAnalytic hDivMul5 hDistLe6 f1 g (Q.mono (fun _ => le_rfl) b) v.2.2 m0 m1 hWidthBound r1 va
@@ -216,4 +216,4 @@ omit c in
 theorem isAlgebraic_of_galois_equivariant (lv : PureShimura2.F.CanonicalHeights2) (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) : ArithmeticActionHeightBound := by
   exact fun _ _ _ _ _ => Morphism3.small_point_action_bounded lv overflow_le_bucket_capacity map_arithmeticAction2 frameworkInput
 
-end PureShimuraBounds2.hBetaLe5.HomogeneousCoordinateAlgebra
+end PureShimuraBounds2.ThetaCoordinateBounds.HomogeneousCoordinateAlgebra

@@ -10,7 +10,7 @@ import P.PureShimura.R.RootDecompositionAndKillingFormComparison
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 
 section Arithmetic2
@@ -454,4 +454,4 @@ theorem main_reduction6 : MainReduction3 := by
   · intro a ha hz
     exact vecBound_mono4 v (vecBound_of_integral_weights R v ok hπ ha hz) (by nlinarith [pow_le_pow_right₀ hb (show 2 ≤ 6 by norm_num)])
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

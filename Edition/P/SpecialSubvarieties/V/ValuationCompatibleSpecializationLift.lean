@@ -152,7 +152,7 @@ theorem has_permutation_expansion_of_coeff_bound {f : MvPolynomial σ ℤ} {D : 
 
 theorem option_equiv_left_degree_and_coeff_bounds [Fintype α] {R : ℕ} {f : MvPolynomial (Option α) ℤ} (h : HasPermutationExpansion f R (2 ^ R)) (hα : Fintype.card α ≤ R) :
     (optionEquivLeft ℤ α f).natDegree ≤ R ∧ coeffsBounded (optionEquivLeft ℤ α f) ((R + 1) ^ 2) := by
-  obtain ⟨h1, h2⟩ := hTwoLeShift.weight_polynomial_matrix_bound _ f _ _ h
+  obtain ⟨h1, h2⟩ := PolynomialCoefficientEstimates.weight_polynomial_matrix_bound _ f _ _ h
   refine ⟨(natDegree_optionEquivLeft _ _).trans_le ((degreeOf_le_totalDegree _ _).trans h1), fun k => ?_⟩
   have h3 := (totalDegree_coeff_optionEquivLeft_le _ _ f k).trans h1
   refine (has_permutation_expansion_of_coeff_bound h3 (B := 2 ^ R) fun μ => by rw [optionEquivLeft_coeff_coeff]; exact h2 _).mono (by nlinarith) ?_

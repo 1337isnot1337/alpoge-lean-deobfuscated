@@ -11,11 +11,11 @@ import P.SpecialSubvarieties.C.ComplexStructureRigidity
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.WeightProof
+namespace PureShimura2.ModularFunctionBounds.WeightProof
 open Matrix Siegel2 SubmoduleModel NormedSpace
 open W (reindexRat realSquareMatrix FrameworkConditions IsTrivialOn Pair hasBoundedDenominator)
-open hPowDiv2 (symplecticTrace Db hPolar neatCompatibleMonoid ApproximableFamily taggedConsistencyRows)
-open hPowDiv2.A
+open SubdataAndModularForms (symplecticTrace Db hPolar neatCompatibleMonoid ApproximableFamily taggedConsistencyRows)
+open SubdataAndModularForms.A
 variable {D : Datum2} {m g g' X Y : ℕ} {ρ : Fin D.n → SquareMatrix m ℚ} {ψ a e' : SquareMatrix m ℚ} {z A : SquareMatrix m ℝ} {t : Fin 2 → SquareMatrix D.n ℚ} {e : Fin 2 → SquareMatrix m ℚ}
   {h : SquareMatrix D.n ℝ} {x y v : Vec2 D.n ℝ} {q : ℚ} {i : Fin 2} {l α : SquareMatrix D.n ℚ}
 theorem realCast_mul2 {n : ℕ} (b c : SquareMatrix n ℚ) : realSquareMatrix (b * c) = realSquareMatrix b * realSquareMatrix c := map_mul ratMatrixToRealHom b c
@@ -151,4 +151,4 @@ theorem trace_pow_le (V : logT ρ ψ a e' z e y q i l) {k : ℕ} (b : k ≤ m) :
   rw [realSquareMatrix_eq_cast a, realSquareMatrix_eq_cast e', ← map_neg, ← map_pow, ← map_pow, ← map_mul, ← map_mul, ← realSquareMatrix_eq_cast, trace_ratCast3] at this
   exact_mod_cast this
 
-end PureShimura2.hDivMulLe.WeightProof
+end PureShimura2.ModularFunctionBounds.WeightProof

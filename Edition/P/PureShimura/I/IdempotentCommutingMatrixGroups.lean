@@ -9,7 +9,7 @@ import P.PureShimura.L.LAdicRepresentationStatementLibrary
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.EffectiveLieBound.hTwoLeShift
+namespace PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent
 open Matrix PureShimura2.L
 open GeometricPointStabilizers (centralizerSet)
 open scoped Pointwise
@@ -132,4 +132,4 @@ theorem finiteness_of_wellFormed (wf : WellFormed) : GaloisTwistNormalization :=
     simpa only [← e₂, ← coe_units_inv, mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mulVec, Subgroup.coe_mul,
       Subgroup.coe_inv, _root_.mul_inv_rev, inv_inv, mul_assoc] using this
 
-end PureShimura2.EffectiveLieBound.hTwoLeShift
+end PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent

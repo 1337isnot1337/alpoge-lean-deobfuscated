@@ -16,7 +16,7 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g r : ℕ}
 open Siegel2.uniformHeightOrSubspace.G
 
-theorem pre_finiteness_statement_holds (hSum8 : AnalyticUniformization.hLambdaBounds) (locUnif : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (hBlock5 : BlockLieProducts) (hGLe4 : hErrorNonneg2.FactorNormBound) (hEstimate13 : uniformHeightOrSubspace.CellProjectionEstimates) (exists_point_coord : uniformHeightOrSubspace.gramFH2) (vanishingReduction2 : uniformHeightOrSubspace.VanishingPropagation) : PointMorphisms := by
+theorem pre_finiteness_statement_holds (hSum8 : AnalyticUniformization.hLambdaBounds) (locUnif : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (hBlock5 : BlockLieProducts) (hGLe4 : ThetaAndLieBounds.FactorNormBound) (hEstimate13 : uniformHeightOrSubspace.CellProjectionEstimates) (exists_point_coord : uniformHeightOrSubspace.gramFH2) (vanishingReduction2 : uniformHeightOrSubspace.VanishingPropagation) : PointMorphisms := by
   intro g r
   obtain ⟨κ, hκ⟩ := hGLe4 g 1 one_pos
   obtain ⟨C, hC, hT⟩ := hEstimate13 g

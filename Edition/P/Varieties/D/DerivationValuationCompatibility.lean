@@ -25,13 +25,13 @@ theorem derivations_compatible_with_valuation : GeometricHypotheses → primeRed
   obtain ⟨ψ, hψ, hEvalTwo⟩ : ∃ ψ : O →+* R, (∀ t, ψ t = algebraMap K R t) ∧ ∀ (z : Fin N → R) f, aeval z (map O.subtype f) = eval₂ ψ z f :=
     ⟨(algebraMap K R).comp O.subtype, fun _ => rfl, fun z f => eval₂_map _ _ _ f⟩
   have hHomogComp : ∀ f ∈ I.comap (map O.subtype), ∀ k, homogeneousComponent k f ∈ I.comap (map O.subtype) := fun f h k =>
-    Ideal.mem_comap.2 (hMulLe17.map_homogeneousComponent2 O.subtype k f ▸ ((o.additionLawsExistIff N n K I).1 d a b m).2.1 _ h k)
+    Ideal.mem_comap.2 (HomogeneousIdealCharts.map_homogeneousComponent2 O.subtype k f ▸ ((o.additionLawsExistIff N n K I).1 d a b m).2.1 _ h k)
   have hHomogEvalZero : ∀ f ∈ I.comap (map O.subtype), ∀ k, f.IsHomogeneous k → eval₂ ψ x f = 0 := fun f h k q =>
     (hEvalTwo x f).symm.trans ((hThetaProd.1 _ k (q.map _)).1 h)
   have x0 : ∀ l, x l ≠ 0 := fun l z => hKey l (TangentIdeal.le_saturation2 _ (Ideal.mem_map_of_mem _ (Ideal.mem_comap.2
     ((hThetaProd.1 _ 1 ((isHomogeneous_X O l).map _)).2 (by rw [map_X, aeval_X, z])))))
   have hMemO : ∀ c : K, algebraMap K R c ∈ V → c ∈ O := fun c h => hV.le h
-  have can := W.hExponentPos.canonical_of_frames hScaleChain.smooth
+  have can := W.ChartIdealSaturation.canonical_of_frames hScaleChain.smooth
   simp only [hEvalTwo] at v3 hRatioLe
   generalize I.comap (map O.subtype) = J at v3 hRatioLe hMapComapEq hHomogComp hHomogEvalZero can cn
   have hResidue : ∀ (k : Type) [Field k] (φ : ResidueField O →+* k) w, On2 J (φ.comp (residue O)) w → ∀ f ∈ specialSaturation J,
@@ -42,7 +42,7 @@ theorem derivations_compatible_with_valuation : GeometricHypotheses → primeRed
   have hXNeZero : x ≠ 0 := fun z => x0 (Classical.arbitrary _) (congrFun z _)
   obtain ⟨z, hZEq, hZSmul⟩ : ∃ z : Fin N → Fin N → R, (∀ l j, z l j = x j / x l) ∧ ∀ l, (x l)⁻¹ • x = z l := ⟨_, fun l j => (div_eq_inv_mul _ _).symm, fun _ => rfl⟩
   have hZDiag : ∀ l, z l l = 1 := fun l => (hZEq l l).trans (div_self (x0 l))
-  have hEvalDehom : ∀ l (f : Poly2 N O) k, f.IsHomogeneous k → eval₂ ψ (z l) f = eval₂ ψ x f / x l ^ k := fun l f k h => by rw [← hZSmul, hMulLe17.eval2_smul_of_isHomogeneous2 ψ _ _ h, inv_pow, div_eq_inv_mul]
+  have hEvalDehom : ∀ l (f : Poly2 N O) k, f.IsHomogeneous k → eval₂ ψ (z l) f = eval₂ ψ x f / x l ^ k := fun l f k h => by rw [← hZSmul, HomogeneousIdealCharts.eval2_smul_of_isHomogeneous2 ψ _ _ h, inv_pow, div_eq_inv_mul]
   have hChartEvalZero : ∀ l, ∀ f ∈ J, ∀ k, f.IsHomogeneous k → eval₂ ψ (z l) f = 0 := fun l f q k h => by rw [hEvalDehom l _ _ h, hHomogEvalZero f q k h, zero_div]
   have hEvalMemV : ∀ l (f : Poly2 N O) k, f.IsHomogeneous k → eval₂ ψ (z l) f ∈ V ∧ (V.valuation (eval₂ ψ (z l) f) < 1 ↔ f ∈ P) := fun l f k h => by
     rw [hEvalDehom l f k h]
@@ -67,10 +67,10 @@ theorem derivations_compatible_with_valuation : GeometricHypotheses → primeRed
     have un : ∀ (f : Poly2 N O) s, f.IsHomogeneous s → eval₂ (φ'.comp (residue O)) x' f ≠ 0 → U.valuation (eval₂ ψ (z l₀) f) = 1 := fun f s q r => by
       rw [← e]
       exact (U.valuation_eq_one_iff _).1 ((residue_ne_zero_iff_isUnit _).1 fun t => r (hx f s q ((eval₂_comp_left _ _ _ f).symm.trans t)))
-    have on : ∀ f ∈ J, eval₂ (φ'.comp (residue O)) x' f = 0 := hMulLe17.all hHomogComp (P := RingHom.ker (eval₂Hom (φ'.comp (residue O)) x')) fun f q s r =>
+    have on : ∀ f ∈ J, eval₂ (φ'.comp (residue O)) x' f = 0 := HomogeneousIdealCharts.all hHomogComp (P := RingHom.ker (eval₂Hom (φ'.comp (residue O)) x')) fun f q s r =>
       by_contra fun t => (valuation_eq_one_iff7.1 (un f s r t)).1 (hChartEvalZero l₀ f q s r)
     obtain ⟨l, hxlNe⟩ := Function.ne_iff.1 n0
-    obtain ⟨d', F, S, κ, f1, f2, r⟩ := hMulLe17.chart2 o.patchData o.gen _ hHomogComp can x' l hxlNe on
+    obtain ⟨d', F, S, κ, f1, f2, r⟩ := HomogeneousIdealCharts.chart2 o.patchData o.gen _ hHomogComp can x' l hxlNe on
     have hm := (o.gen N O _ F).2.2.1 d' _ (fun j => (f1 j).2) id κ
     have u1 : U.valuation (z l₀ l) = 1 := by simpa only [eval₂_X] using un (X l) 1 (isHomogeneous_X _ l) (by rwa [eval₂_X])
     have hzEq : z l = (z l₀ l)⁻¹ • z l₀ := funext fun j => by
@@ -78,7 +78,7 @@ theorem derivations_compatible_with_valuation : GeometricHypotheses → primeRed
     refine ⟨l, S, d', F, κ, f1, fun j => ?_, ?_, v1 l _ _ hm fun q => f2 (hResidue k φ' x' ⟨n0, on⟩ _ q), r⟩
     · rw [hzEq]
       exact mul_mem (valuation_eq_one_iff7.1 u1).2.2 (hl j)
-    · rw [hzEq, hMulLe17.eval2_smul_of_isHomogeneous2 ψ _ _ hm, map_mul, map_pow, map_inv₀, u1, un _ _ hm f2, inv_one, one_pow, one_mul]
+    · rw [hzEq, HomogeneousIdealCharts.eval2_smul_of_isHomogeneous2 ψ _ _ hm, map_mul, map_pow, map_inv₀, u1, un _ _ hm f2, inv_one, one_pow, one_mul]
   have hChart : ∀ (l : Fin N) (S : Fin n → Fin N) (F : Fin (N - (n + 1)) → Poly2 N O) (κ : Fin (N - (n + 1)) → Fin N), (∀ j, eval₂ ψ (z l) (F j) = 0) →
       V.valuation (eval₂ ψ (z l) (jacobianMinor F id κ)) = 1 → (∀ i, i ∈ Set.range κ ↔ i ≠ l ∧ i ∉ Set.range S) →
       ∀ u : Fin n → R, (∀ i, u i ∈ V) → V.valuation (map_log_jacobian_det D u) ≤ V.valuation (map_log_jacobian_det D fun k => z l (S k)) := fun l S F κ hFZero a r u hu => AuxInequalities.bound D fun i => by
@@ -90,7 +90,7 @@ theorem derivations_compatible_with_valuation : GeometricHypotheses → primeRed
         · obtain ⟨k, rfl⟩ : j ∈ Set.range S := by_contra fun b => h ((r j).2 ⟨e, b⟩)
           exact Submodule.subset_span ⟨k, rfl⟩
     obtain ⟨c, f, g, hfSpec11, hgSpec15, e⟩ := hNormalize l (u i)
-    have hcMem : c ∈ O := hMemO c (hMulLe17.mem_of_mul_unit_mem (u := eval₂ ψ (z l) f / eval₂ ψ (z l) g) (by rw [map_div₀, hfSpec11, hgSpec15, div_one]) (by rw [← e]; exact hu i))
+    have hcMem : c ∈ O := hMemO c (HomogeneousIdealCharts.mem_of_mul_unit_mem (u := eval₂ ψ (z l) f / eval₂ ψ (z l) g) (by rw [map_div₀, hfSpec11, hgSpec15, div_one]) (by rw [← e]; exact hu i))
     have k' := k (C ⟨c, hcMem⟩ * f)
     rw [eval₂_mul, eval₂_C] at k'
     rw [e, ← mul_div_assoc, ← hψ ⟨c, hcMem⟩]
@@ -98,7 +98,7 @@ theorem derivations_compatible_with_valuation : GeometricHypotheses → primeRed
   obtain ⟨l₀, S₀, d₀, F₀, hFZeroSpec, f₀, -, -, u₀, r₀⟩ := chart2 V hPsiMemV
   have c₀ := hChart l₀ S₀ F₀ hFZeroSpec (fun j => hChartEvalZero _ _ (f₀ j).1 _ (f₀ j).2) u₀ r₀
   have nz : ∀ {a b : R}, a ≠ 0 → V.valuation a ≤ V.valuation b → b ≠ 0 := fun a h b => a (by rwa [b, map_zero, le_zero_iff, map_eq_zero] at h)
-  obtain ⟨u, hu, u0⟩ := hMulLe17.exists_integral_nonzero_jacobian2 (V := V) D (fun w => by
+  obtain ⟨u, hu, u0⟩ := HomogeneousIdealCharts.exists_integral_nonzero_jacobian2 (V := V) D (fun w => by
     obtain ⟨c, f, g, hfSpec11, hgSpec15, e⟩ := hNormalize l₀ w
     refine ⟨c, _, (V.valuation_le_one_iff _).1 ?_, e⟩
     rw [map_div₀, hfSpec11, hgSpec15, div_one]) homogeneousCoefficients_comp_equiv.dual
@@ -126,14 +126,14 @@ theorem derivations_compatible_with_valuation : GeometricHypotheses → primeRed
   have le' := hChart l S F κ (fun j => hChartEvalZero _ _ (f1 j).1 _ (f1 j).2) hMemRange r _ fun k => hZMemV l₀ (S₀ k)
   have hNonzeroLe := nz hNonzero le'
   have hPowBound := (valuation_le_pow_iff_div_mem hNonzeroLe M).1 (le.trans (pow_le_pow_left₀ zero_le le' M))
-  obtain ⟨T, _, d₁, G, g1, g2⟩ := hMulLe17.exists_homogeneous_generators_saturation_map O.subtype hHomogComp
+  obtain ⟨T, _, d₁, G, g1, g2⟩ := HomogeneousIdealCharts.exists_homogeneous_generators_saturation_map O.subtype hHomogComp
   have hQuarter : IsGenericPoint4 (quarterMin O.subtype G) x := ⟨hXNeZero, fun f k h => (SetLike.ext_iff.1 (g2.trans ((congrArg hom_isSaturated hMapComapEq).trans hSaturated)) f).trans (hThetaProd.1 f k h)⟩
   have fr : IsFractionRing (Algebra.adjoin K (Set.range fun j => x j / x l)) R := JacobianTools.rescaleUnit (top_le_iff.1 (hThetaProd.2.ge.trans (IntermediateField.adjoin_le_iff.2 (by
     rintro _ ⟨a, b, rfl⟩
     rw [← div_div_div_cancel_right₀ (x0 l)]
     exact div_mem (IntermediateField.subset_adjoin _ _ ⟨a, rfl⟩) (IntermediateField.subset_adjoin _ _ ⟨b, rfl⟩)))))
   have hSmooth : Algebra.Smooth K (Algebra.adjoin K (Set.range fun j => x j / x l)) := o.directionsData N _ d₁ K R _ (quarterMin O.subtype G) x l (fun j => (g1 j).2.map _)
-    (hMulLe17.isLocalCompleteIntersection_of_isCanonical o.gen o.saturation6 (fun j => (g1 j).2.map _) (hMulLe17.isCanonical_map2 _ can g2) hQuarter) hQuarter (x0 l)
+    (HomogeneousIdealCharts.isLocalCompleteIntersection_of_isCanonical o.gen o.saturation6 (fun j => (g1 j).2.map _) (HomogeneousIdealCharts.isCanonical_map2 _ can g2) hQuarter) hQuarter (x0 l)
   have hLocalSmooth := o.baseData4 K (Algebra.adjoin K (Set.range fun j => x j / x l))
   have hZMemAdjoin : ∀ j, z l j ∈ Algebra.adjoin K (Set.range fun j => x j / x l) := fun j => Algebra.subset_adjoin ⟨j, (hZEq l j).symm⟩
   have hEvalMem : eval₂ ψ (z l) (jacobianMinor F id κ) ∈ Algebra.adjoin K (Set.range fun j => x j / x l) := eval₂_mem (fun _ _ => by rw [hψ]; exact Subalgebra.algebraMap_mem _ _) hZMemAdjoin
@@ -150,7 +150,7 @@ theorem derivations_compatible_with_valuation : GeometricHypotheses → primeRed
   rw [← ht, ← e1] at sV ⊢
   generalize X l ^ e₀ * f = f' at sV hMulHomogeneous ⊢
   have hVanish : ∀ f ∈ I, f.IsHomogeneous (e₀ + k) → aeval (z l) f = 0 := fun f q h => by
-    rw [← hZSmul, aeval_def, hMulLe17.eval2_smul_of_isHomogeneous2 _ _ _ h, ← aeval_def, (hThetaProd.1 f _ h).1 q, mul_zero]
+    rw [← hZSmul, aeval_def, HomogeneousIdealCharts.eval2_smul_of_isHomogeneous2 _ _ _ h, ← aeval_def, (hThetaProd.1 f _ h).1 q, mul_zero]
   by_cases q : f' ∈ I
   · rw [hVanish f' q hMulHomogeneous]
     exact zero_mem _
@@ -158,5 +158,5 @@ theorem derivations_compatible_with_valuation : GeometricHypotheses → primeRed
   have e2 := hVanish _ hDegLe56 (hMulHomogeneous.sub ((hfSpec11.map _).C_mul c))
   rw [map_sub, map_mul, aeval_C, hEvalTwo, sub_eq_zero] at e2
   rw [e2] at sV ⊢
-  exact mul_mem (hU c (hMemO c (hMulLe17.mem_of_mul_unit_mem (v1 l f₁ _ hfSpec11 hgSpec15) sV))) (eval₂_mem (fun _ _ => hPsiMemU _) hHalf)
+  exact mul_mem (hU c (hMemO c (HomogeneousIdealCharts.mem_of_mul_unit_mem (v1 l f₁ _ hfSpec11 hgSpec15) sV))) (eval₂_mem (fun _ _ => hPsiMemU _) hHalf)
 end ProjectiveVarieties2.D

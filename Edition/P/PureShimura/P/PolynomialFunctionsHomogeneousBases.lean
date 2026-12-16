@@ -9,8 +9,8 @@ import P.PureShimura.T.ThetaPeriodMapFrameworkStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.FieldPredicate2
-open MvPolynomial Matrix W W.Closure4 hLtMulDivSucc.A Filter Topology
+namespace PureShimura2.SubdataAndModularForms.FieldPredicate2
+open MvPolynomial Matrix W W.Closure4 ModelValuationsAndHeights.A Filter Topology
 
 section
 variable {α : Type} {n m : ℕ} {f g : (α → ℂ) → ℂ}
@@ -265,4 +265,4 @@ theorem cond2 {P 𝔄 κ : Type} [CommRing P] [IsDomain P] [IsIntegrallyClosed P
   simp only [map_mul]
   linear_combination (-ι (h.aeval u)) * e2
 
-end PureShimura2.hPowDiv2.FieldPredicate2
+end PureShimura2.SubdataAndModularForms.FieldPredicate2

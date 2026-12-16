@@ -10,7 +10,7 @@ import P.PureShimura.J.JacobianWronskianAndAutomorphy
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.HeightSizeComparisons.hFLe3
+namespace PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds
 open PureShimura2 PureShimura2.L Matrix Complex Filter Topology
 open PureShimura2.FunctionalTranscendence (base_scale_input fderiv_eq_jacobian_mulVec)
 open PureShimura2.scaleFactor5.ChartVectorFieldCalculus (proj_basepoint_B_mulVec empty2)
@@ -154,4 +154,4 @@ theorem frame_equivariant_under_gamma (hcLe2 : scaleFactor5.torsionLevelFromThre
   simp only [Matrix.mul_assoc, mul_mul_of_mul_eq u, one_mul, k1_2, Matrix.mul_one] at this
   exact transpose_injective this
 
-end PureShimuraBounds2.HeightSizeComparisons.hFLe3
+end PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds

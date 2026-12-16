@@ -8,7 +8,7 @@ import P.PureShimura.S.SiegelPeriodMatrixCoordinates
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.R
+namespace PureShimura2.SubdataAndModularForms.R
 open Matrix Complex PureShimura2.L
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR intToRat intMatrixToReal2 IsInfinitesimallySymplectic conjugateTauMatrix complex_structure_properties gram_bounds)
 open Siegel2.GaloisActionOnDomainPoints (local_rules)
@@ -231,4 +231,4 @@ theorem right_base_of_compatible_forms (hx : x ∈ IsTrivialOn D (realSquareMatr
   refine mul_right_cancel₀ (pow_ne_zero b (ofReal_ne_zero.2 hyPos.ne')) ?_
   linear_combination star (𝒥 y) * c + (τ x - conjugateTauMatrix (τ y)).det ^ b * hOfRealEq
 
-end PureShimura2.hPowDiv2.R
+end PureShimura2.SubdataAndModularForms.R

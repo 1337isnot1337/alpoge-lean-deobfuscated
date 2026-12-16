@@ -10,7 +10,7 @@ import P.PureShimura.T.TracePairingAlongGeodesics
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix Complex
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
@@ -218,4 +218,4 @@ theorem gram_det_log_convex (hG : AdmissibilityAlongDisc) (D : Datum2) (x : Vec2
   rw [hinv, h1, h2] at g
   exact g
 
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

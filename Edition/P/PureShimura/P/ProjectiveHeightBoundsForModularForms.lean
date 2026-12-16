@@ -12,8 +12,8 @@ import P.PureShimura.L.LatticeActionImages
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.IsFreeSeparatingTheta
-open MvPolynomial Matrix W W.Closure4 hLtMulDivSucc.A hPowDiv2.FieldPredicate2
+namespace PureShimura2.SubdataAndModularForms.IsFreeSeparatingTheta
+open MvPolynomial Matrix W W.Closure4 ModelValuationsAndHeights.A SubdataAndModularForms.FieldPredicate2
 open PureShimura2.EntrywiseAnalyticAt.P PureShimura2.L Siegel2.FrobeniusProjectiveFiltration Filter Topology
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance certificateBoxes automorphicFormsClosure)
 variable {D : Datum2} {Γ Γ' : Subgroup (IntGL D.n)} {γ : IntGL D.n} {y : Vec2 D.n ℝ} {k p n : ℕ} {f 𝒥 : Vec2 D.n ℝ → ℂ} {κ : Type}
@@ -25,8 +25,8 @@ theorem isAut_unipotent_real (h : γ ∈ D.level2 3) : IsAut2 D.L D.y₀ γ := b
 theorem subFamily_arithmeticAction (h : γ ∈ D.level2 3) (m : SubFamily D k y) : SubFamily D k (act2 γ y) := by
   have e : reindexRat (queryKey γ) y = act2 γ y := congrArg (· *ᵥ y) (Matrix.ext fun _ _ => Rat.cast_intCast _)
   have i : queryKey γ * queryKey γ⁻¹ = 1 := (cast_integral_matrix_inv_products γ).1
-  simpa only [one_pow, mul_one, e] using hDivMulLe.GaloisTransferData.subFamily_transport (α := queryKey γ) ((canonical_heights_holds3 D 3).2 γ (isAut_unipotent_real h)) (hDivMulLe.GaloisTransferData.denomBound_intCast _)
-    ((congrArg (hasBoundedDenominator 1) (inv_eq_right_inv i)).mpr (hDivMulLe.GaloisTransferData.denomBound_intCast γ⁻¹.1)) m
+  simpa only [one_pow, mul_one, e] using ModularFunctionBounds.GaloisTransferData.subFamily_transport (α := queryKey γ) ((canonical_heights_holds3 D 3).2 γ (isAut_unipotent_real h)) (ModularFunctionBounds.GaloisTransferData.denomBound_intCast _)
+    ((congrArg (hasBoundedDenominator 1) (inv_eq_right_inv i)).mpr (ModularFunctionBounds.GaloisTransferData.denomBound_intCast γ⁻¹.1)) m
 
 theorem denominator_mul_inv_height_pow_le {ι : Type} {g h : ι → Vec2 D.n ℝ → ℂ} (hg : ∀ j, D.IsHolomorphicAtIdentity (g j)) (hh : ∀ j, D.IsHolomorphicAtIdentity (h j)) (n0 : ∀ y ∈ D.X, ∃ j, g j y ≠ 0)
     (e : ∀ i j, ∀ y ∈ D.X, h i y * g j y = h j y * g i y) : ∃ φ, D.IsHolomorphicAtIdentity φ ∧ ∀ j, ∀ y ∈ D.X, h j y = φ y * g j y := by
@@ -241,8 +241,8 @@ theorem exists_bounded_basis_degree_of_modular (cn : ProjectiveThetaImageInvaria
     refine boundedProjective_mono ?_ (add_le_add c1 (mul_le_mul_of_nonneg_right c1 exists_injective_family_of_distinct_fibers))
     simpa only [Finset.sum_fn, certificateBoxes, pow_mul] using this
 
-theorem transportModel (lv : Siegel2.FrobeniusGradingExists) (a2 : Siegel2.SecondAuxIndex) (overflow_le_bucket_capacity : F.SpecialLieStructure) (cn : ProjectiveThetaImageInvariance) (hEntrywiseAnalytic : automorphicFormsClosure) (mu : hPowDiv2.FrobeniusChoiceStatement) (exceptionRateNNReal : hPowDiv2.boundedCoordinateWitness) (up : hPowDiv2.CongruenceLiftOfLevel) (hBoundedPoly : hPowDiv2.BoundedPolynomialForIntegrality)
-    (saturation_eq_orbitSet : U.thetaAlgebraicityStatement) (hDim10 : hPowDiv2.coordinateDependenceTransfer) (hDivStep : hPowDiv2.holomorphicQuotientIsModular) (growthBound_scale : hPowDiv2.vanishingAtSmallPointsCriterion) : U.uniformDegreeBoundStatement := by
+theorem transportModel (lv : Siegel2.FrobeniusGradingExists) (a2 : Siegel2.SecondAuxIndex) (overflow_le_bucket_capacity : F.SpecialLieStructure) (cn : ProjectiveThetaImageInvariance) (hEntrywiseAnalytic : automorphicFormsClosure) (mu : SubdataAndModularForms.FrobeniusChoiceStatement) (exceptionRateNNReal : SubdataAndModularForms.boundedCoordinateWitness) (up : SubdataAndModularForms.CongruenceLiftOfLevel) (hBoundedPoly : SubdataAndModularForms.BoundedPolynomialForIntegrality)
+    (saturation_eq_orbitSet : U.thetaAlgebraicityStatement) (hDim10 : SubdataAndModularForms.coordinateDependenceTransfer) (hDivStep : SubdataAndModularForms.holomorphicQuotientIsModular) (growthBound_scale : SubdataAndModularForms.vanishingAtSmallPointsCriterion) : U.uniformDegreeBoundStatement := by
   intro g
   obtain ⟨M₀, m0, H⟩ := frobeniusData_and (frobeniusData_and (lv g) (mu g)) (frobeniusData_and (exceptionRateNNReal g) (frobeniusData_and (hBoundedPoly g) (saturation_eq_orbitSet g)))
   refine ⟨M₀, m0, fun M M0 coordWeight D₀ n q p b c₁ s₀ g₀ exists_injective_family_of_distinct_fibers p0 hPrimeData => ?_⟩
@@ -311,7 +311,7 @@ theorem transportModel (lv : Siegel2.FrobeniusGradingExists) (a2 : Siegel2.Secon
     (fun y x => ⟨x.1.1, boundedProjective_mono (hz _ y x).2 (Nat.cast_le.2 (le_trans (by
       have : B + W ^ a₅ + 2 ≤ W + W ^ a₅ := by omega
       gcongr) hPowSix))⟩)
-    fun j l f f1 f2 => growthBound_scale D B hn s hQuarterMin.2.2.2.2.1 _ _ _ f L₂ f1 fun y x => f2 y (hDivMulLe.GaloisTransferData.mono27 x (le_trans
+    fun j l f f1 f2 => growthBound_scale D B hn s hQuarterMin.2.2.2.2.1 _ _ _ f L₂ f1 fun y x => f2 y (ModularFunctionBounds.GaloisTransferData.mono27 x (le_trans
       (Nat.pow_le_pow_left (by have := Nat.mul_le_mul_left p (l.trans hQ); omega) _) hPowFive2))
   have theta_structure_properties := (Nat.pow_le_pow_right (by omega) hc).trans hStep16
   obtain ⟨δ, m, 𝒟, e1, e2, hDeltaSpec⟩ := hExists16 (domainComplexDimension D) _ _ D.X z _ _ (Nat.cast_nonneg _) (scaleChain _ (by omega)) saturation_eq_orbitSet
@@ -344,4 +344,4 @@ theorem transportModel (lv : Siegel2.FrobeniusGradingExists) (a2 : Siegel2.Secon
     have hPowLeHalf := hDeltaLe.trans (Nat.pow_le_pow_left hWLeSum a₃)
     exact_mod_cast le_trans (by gcongr)     ((Nat.le_add_left _ _).trans (pb (B + T + k + 2) (by omega)).2.2.2.2.2.2.2.2.2.2)
 
-end PureShimura2.hPowDiv2.IsFreeSeparatingTheta
+end PureShimura2.SubdataAndModularForms.IsFreeSeparatingTheta

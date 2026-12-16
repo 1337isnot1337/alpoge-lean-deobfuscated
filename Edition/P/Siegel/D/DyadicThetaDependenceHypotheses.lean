@@ -9,7 +9,7 @@ import P.Siegel.R.ReducedSiegelGeometryAndProjectionBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2
+namespace Siegel2.ThetaAndLieBounds
 open Matrix Complex
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -95,4 +95,4 @@ def ValuationBoundStatement : Prop := (∀ g M d (τ : CoordinateFamily g), 0 < 
   ∀ a : ℕ, ∃ b : ℕ, ∀ d N : ℕ, (N : ℝ) ≤ (d * Real.log (3 * N) + 2) ^ a → N ≤ (d + 2) ^ b
 def TorsionBoundReduction : Prop := PeriodMatrixStructure → ValuationBoundStatement → uniformKernelLevelBound → uniformDimensionDescent → uniformHeightOrSubspace → torsionLevelFromThreeBounds
 
-end Siegel2.hErrorNonneg2
+end Siegel2.ThetaAndLieBounds

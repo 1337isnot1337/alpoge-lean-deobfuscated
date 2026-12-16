@@ -16,7 +16,7 @@ theorem vanishes_of_mem_saturation_map : DirectionsIncluded → SaturationDescen
   obtain ⟨μ, κ, h, hG, n⟩ := hSep k φ x on
   rw [eval₂_mul] at n
   have := RingHom.ker_isPrime (eval₂Hom φ x)
-  obtain ⟨Q, hQProp, le, hQBound, c0⟩ := hMulLe17.exists_prime_le_contains_gen_of_minor (G ∘ μ) κ (RingHom.ker (eval₂Hom φ x)) (fun i => on.2 _ (Ideal.subset_span ⟨μ i, rfl⟩)) (right_ne_zero_of_mul n)
+  obtain ⟨Q, hQProp, le, hQBound, c0⟩ := JacobianLocalization.exists_prime_le_contains_gen_of_minor (G ∘ μ) κ (RingHom.ker (eval₂Hom φ x)) (fun i => on.2 _ (Ideal.subset_span ⟨μ i, rfl⟩)) (right_ne_zero_of_mul n)
   obtain ⟨ψ, hψ⟩ : ∃ ψ : Poly2 N A →+* Q.ResidueField, ∀ g, ψ g = 0 ↔ g ∈ Q := ⟨algebraMap _ _, fun _ => Ideal.algebraMap_residueField_eq_zero⟩
   obtain ⟨χ, hχ⟩ : ∃ χ : FractionRing A →+* Q.ResidueField, ∀ a, χ (algebraMap A _ a) = (ψ.comp C) a :=
     ⟨_, IsFractionRing.lift_algebraMap ((injective_iff_map_eq_zero _).2 fun a z => c0 a ((hψ _).1 z))⟩

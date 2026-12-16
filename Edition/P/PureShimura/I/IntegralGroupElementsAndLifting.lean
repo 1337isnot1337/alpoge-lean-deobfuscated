@@ -8,7 +8,7 @@ import P.PureShimura.U.UniformizationAndWeightDiagonalLemmas
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.GaloisTorusUnits
+namespace PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits
 open Matrix LatticeModel LatticeModel.TriBits
 open Transfer4 (WeightedLieData)
 open Lie (isAutomorphismMatrix)
@@ -141,4 +141,4 @@ theorem congruence_lifting_assembly (h : FiniteGrowthAlgebra.domainAutomorphismP
   · obtain ⟨f, hf, t⟩ := eq_zero_of_zsmul_eq_zero el quarterMin hc κ hTransport13 σ ((e3 p W m U hTransport13).1 J _ hm') J.pad I'.ok.1.pad.2 φ' (map_ringHom2 b.aut π) hMappedG sl P q (z.comp J.j) e
     exact ⟨f, hf, by rw [ev, ev, ← e, ← mul_assoc]; exact mul22 t padic_congr_refl⟩
 
-end PureShimura2.hCoordBounds.GaloisTorusUnits
+end PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits

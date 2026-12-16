@@ -9,7 +9,7 @@ import P.PureShimura.S.SymmetricDomainKernelAndMetricAxioms
 set_option autoImplicit false
 
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix Complex
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
@@ -123,4 +123,4 @@ theorem invariant_measure_exists_of_closed : liftStatement := by
   haveI : Fact QuadraticFieldExtensionBound := ⟨hG⟩
   exact exists_invariant_measure D
 
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

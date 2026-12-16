@@ -14,11 +14,11 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.V
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration
+namespace PureShimura2.ModularFunctionBounds.V
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration
 open W (realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions approxClosure LipschitzNormBound explicitLipschitzWeightedNorm)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance hasFamilySizeWithAdvice)
-def threeBallSmallnessExplicit : Prop := uniformInDimension (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 16)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D => ∀ t z y k f (r ε : ℝ) (m : ℕ), hPowDiv2.IsAdmissible14 D t z → y ∈ IsTrivialOn D t → D.IsHolomorphicAtIdentity f → (∀ x ∈ IsTrivialOn D t, norm2 D k f x ≤ 1) →
+def threeBallSmallnessExplicit : Prop := uniformInDimension (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 16)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D => ∀ t z y k f (r ε : ℝ) (m : ℕ), SubdataAndModularForms.IsAdmissible14 D t z → y ∈ IsTrivialOn D t → D.IsHolomorphicAtIdentity f → (∀ x ∈ IsTrivialOn D t, norm2 D k f x ≤ 1) →
   c * domainSeparation D z y ≤ 1 → 0 < r → r ≤ 1 → (∀ x ∈ IsTrivialOn D t, approxClosure D r x z → norm2 D k f x ≤ ε) →
     norm2 D k f y ≤ 2 * (2 ^ (c * k) * ε) / r ^ m + 2 ^ (c * k) / 2 ^ m
 theorem threeBallSmallnessExplicit.to_combined_input : threeBallSmallnessExplicit  → ThreeCirclesBound  := by
@@ -163,4 +163,4 @@ theorem translate_bound_assembly (cn : ProjectiveThetaImageInvariance) (tensor2 
   · rw [e, _root_.one_div_pow]
     field_simp
     norm_num
-end PureShimura2.hDivMulLe.V
+end PureShimura2.ModularFunctionBounds.V

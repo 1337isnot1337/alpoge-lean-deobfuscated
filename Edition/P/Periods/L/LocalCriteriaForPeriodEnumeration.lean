@@ -42,7 +42,7 @@ theorem discr_natAbs_le : (discr K).natAbs ≤ discriminantBound3 T δ b := by
   refine le_trans ?_ (le_self_add.trans (le_self_add.trans le_self_add))
   generalize hM : ∑ i, ∑ j, ∑ k, (T i j k).natAbs = M
   let c := (RingOfIntegers.basis K).reindex ((integralBasis K).indexEquiv β)
-  let a (i) : 𝓞 K := ⟨β i, hDenominator2.is_integral_basis_element table i⟩
+  let a (i) : 𝓞 K := ⟨β i, PeriodAndCoordinateBounds.is_integral_basis_element table i⟩
   have t (i j) : (Algebra.traceMatrix ℤ a i j : ℚ) = Algebra.trace ℚ K (β i * β j) :=
     Algebra.coe_trace_int _
   have e := Algebra.discr_of_matrix_vecMul c (c.toMatrix a)
@@ -55,8 +55,8 @@ theorem discr_natAbs_le : (discr K).natAbs ≤ discriminantBound3 T δ b := by
       (M ^ 2 : ℝ))
       fun σ _ => by
         rw [map_mul, norm_mul, sq]
-        exact mul_le_mul (hDenominator2.basis_embedding_norm_le_tensor_sum table hM σ i)
-          (hDenominator2.basis_embedding_norm_le_tensor_sum table hM σ j) (norm_nonneg _) (by positivity)
+        exact mul_le_mul (PeriodAndCoordinateBounds.basis_embedding_norm_le_tensor_sum table hM σ i)
+          (PeriodAndCoordinateBounds.basis_embedding_norm_le_tensor_sum table hM σ j) (norm_nonneg _) (by positivity)
     rw [← trace_eq_sum_embeddings, ← t, sum_const, card_univ, AlgHom.card,
       finrank_eq_card_basis β] at this
     simp only [map_intCast, Complex.norm_intCast, Fintype.card_fin, nsmul_eq_mul] at this
@@ -80,7 +80,7 @@ theorem norm_padic_eq_one_of_large_prime (p : ℕ) [Fact p.Prime] (ι : Algebrai
   obtain ⟨x, hx⟩ := exists_ringOfIntegers_eq2 int
   have x₀ : x ≠ 0 :=
     fun o => δ₀ (funext (Fintype.linearIndependent_iff.1 β.linearIndependent δ (by simp [← hx, o])))
-  rw [discriminantBound3, hDenominator2.power_matrix_eq_left_mul_matrix table, ← Algebra.norm_eq_matrix_det, ← hx,
+  rw [discriminantBound3, PeriodAndCoordinateBounds.power_matrix_eq_left_mul_matrix table, ← Algebra.norm_eq_matrix_det, ← hx,
     ← Algebra.coe_norm_int, Rat.num_intCast] at hp
   obtain ⟨y, hy⟩ := Ideal.mem_span_singleton.1 (Ideal.absNorm_mem (Ideal.span {x}))
   rw [Ideal.absNorm_span_singleton] at hy

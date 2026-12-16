@@ -18,7 +18,7 @@ namespace PureShimura2.WellFormed
 open Matrix Complex PureShimura2.L
 open NormedSpace (exp)
 open W (FrameworkConditions realSquareMatrix)
-open hPowDiv2 (QuadraticFieldExtensionBound domainSeparation hPolar)
+open SubdataAndModularForms (QuadraticFieldExtensionBound domainSeparation hPolar)
 open EntrywiseAnalyticAt (hasFamilySizeWithAdvice)
 open scoped ComplexOrder
 
@@ -315,8 +315,8 @@ theorem mem_framework_of_integral_congruence {α : SquareMatrix D.n ℚ} {q : �
     refine Eq.trans (congrArg (Polynomial.aeval · p) (Matrix.ext fun i j => ?_)) this
     by_cases h : i = j <;> simp [realSquareMatrix, h]
 
-theorem period_setup_exists : hPowDiv2.CongruenceZariskiDensity := fun _ _ _ i c h _ _ w => w _ (mem_framework_of_integral_congruence gp i c h)
-theorem inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists ∧ hPowDiv2.BoundedThetaSetupExists := ⟨fun _ _ _ _ => mem_framework_of_integral_congruence gp, fun D α q _ _ i c h => mem_framework_of_integral_congruence gp i c (by
+theorem period_setup_exists : SubdataAndModularForms.CongruenceZariskiDensity := fun _ _ _ i c h _ _ w => w _ (mem_framework_of_integral_congruence gp i c h)
+theorem inner_frame_apply_eq_matrix_sum : ModularFunctionBounds.BoundedThetaSetupExists ∧ SubdataAndModularForms.BoundedThetaSetupExists := ⟨fun _ _ _ _ => mem_framework_of_integral_congruence gp, fun D α q _ _ i c h => mem_framework_of_integral_congruence gp i c (by
   choose k hk using h
   have := (Algebra.IsIntegral.isIntegral (R := ℤ) (of fun i j => ((α - 1) i j / 3).num * k i j : SquareMatrix D.n ℤ)).map
     (Int.castRingHom ℚ).mapMatrix.toIntAlgHom

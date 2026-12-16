@@ -15,7 +15,7 @@ open Transcendence.K Matrix MvPolynomial Filter Topology
 variable {g M : ℕ} {ι : Type} [Fintype ι] {f f' : (Fin g → ℂ) → ι → ℂ} {Λ Λ' : AddSubgroup (Fin g → ℂ)}
   {Ω Ω' : Matrix (Fin g) (Fin g) ℂ}
 
-open Transcendence.K.hBetaLe5 in
+open Transcendence.K.PiIExponential in
 private theorem thetaValue_torsion_eq_smul_of_thetaNull_eq {N : ℕ} (h : CellAssignment Ω) (h' : CellAssignment Ω') (M₀ : M ≠ 0) (hN : N ∣ M) {κ : ℂ}
     (k : thetaNullValue M Ω = κ • thetaNullValue M Ω') (l : (Fin g → ℤ) × (Fin g → ℤ)) :
     trivialAbelianVariety N Ω (scaledShiftPoint M l) = κ • trivialAbelianVariety N Ω' (scaledShiftPoint M l) := by
@@ -74,7 +74,7 @@ theorem exists_lattice_equiv_of_thetaNull_proportional {L : Type} [Field L] [Num
     obtain ⟨c, c₀, hc⟩ := exists_scale_theta_level_two hZ ((2 : ℝ)⁻¹ • scaledShiftPoint M l)
     obtain ⟨c', -, hc'⟩ := exists_scale_theta_level_two h ((2 : ℝ)⁻¹ • scaledShiftPoint M l)
     rw [smul_inv_smul₀ two_ne_zero] at hc hc'
-    refine ⟨_, smul_inv_smul₀ two_ne_zero _, c⁻¹ * (κ * c'), ?_, fun q => by simp [q, scaledShiftPoint, hBetaLe5.latticePoint_zero]⟩
+    refine ⟨_, smul_inv_smul₀ two_ne_zero _, c⁻¹ * (κ * c'), ?_, fun q => by simp [q, scaledShiftPoint, PiIExponential.latticePoint_zero]⟩
     rw [mul_smul, mul_smul, ← hc', ← hDiv, hc, inv_smul_smul₀ c₀]
   obtain ⟨e, d, ρ, hd, free, -, hρ⟩ := projective_chart_bounds_hold relation_gradient_kernel theta_height_at_division_points simultaneous_torsion_nonvanishing g 2 M L z even_two
     (level_two_tangent_criterion g) M₀ (level (Nat.le_mul_of_pos_left _ (Nat.succ_pos _)))

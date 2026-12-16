@@ -10,7 +10,7 @@ import P.SpecialPoints.L.LocalApproximationCoreStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.Reduction27
+namespace PureShimura2.SubdataAndModularForms.Reduction27
 open Matrix Complex
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
@@ -592,4 +592,4 @@ theorem nsmul_eq_zero_of_mem_kernel (modelDim : ModelDimensionFormula) (quadBoun
       _ = ε * (E⁻¹ * m.toReal) := by ring
       _ ≤ ε * ∫ g, blockMinGram D (of g *ᵥ D.y₀) ^ k ∂ν := by gcongr
 
-end PureShimura2.hPowDiv2.Reduction27
+end PureShimura2.SubdataAndModularForms.Reduction27

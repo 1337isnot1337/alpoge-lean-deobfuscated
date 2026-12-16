@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits MvPolynomial
 open Lie (isAutomorphismMatrix)
 open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over PreservesIntegralityOnKernel)
@@ -86,4 +86,4 @@ theorem frobenius_lift_chart_exists (w : boundedFiberWitnesses) (auxInput5 : The
   obtain ⟨T, _, ψ, i, z, r1, r2, -⟩ := un.1 p _ _ O π' fact_prime J.pad ((e3 p _ _ V (exists_rat_point_near w e.toLoc)).1 _ _ t1) φ v Q o hQPrime hQComap
   exact ⟨J, φ₀, I, T, _, ψ, i, z, l, t2 ▸ (n₀.pull h1).pull t1, r1, by rw [t2, ← RingHom.comp_assoc _ π', r2]; rfl,
     by rw [h1.comp_j_eq, ← t1.comp_j_eq, r2]; rfl⟩)
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

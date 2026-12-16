@@ -9,12 +9,12 @@ import P.AdditionalResults.C.ComplexEmbeddingsAndIndependentTuples
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.Instances3
+namespace PureShimura2.PadicLevelBounds.Instances3
 open Matrix NumberField Finset
 open Module (finrank)
 open L (harm twistMatrix killing_matrix_transpose ad_complexify ad_neg)
 open E (ComplexSubfield)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 
 theorem agreesOn_sup {E F : ComplexSubfield} {σ τ : ℂ ≃+* ℂ} (a : IsRelated2 E σ τ) (b : IsRelated2 F σ τ) : IsRelated2 (E ⊔ F) σ τ := fun _ m =>
   sup_le (c := (RingHom.eqLocusField σ.toRingHom τ.toRingHom).toIntermediateField fun q => by
@@ -274,4 +274,4 @@ theorem haStep (main_statement_of_inputs4 : BoundedSplitPrimeForPairs) (tracePro
     simp only [map_mul8, complexMatrix_map_ringEquiv2, map_sub4, map_one10, left_auxiliary_condition_proof, map_mul, map_pow]
     refine mul_le_one₀ ((mul_le_mul_of_nonneg_right this (by positivity)).trans_eq (by field_simp)) (by positivity)
       (pow_le_one₀ u₁.le (n1 _))
-end PureShimura2.hEAux7.Instances3
+end PureShimura2.PadicLevelBounds.Instances3

@@ -8,7 +8,7 @@ import P.MixedShimura.C.CoordinateDependenceAndPolynomialCounts
 
 set_option autoImplicit false
 noncomputable section
-namespace ShimuraComponentBounds.hVolumeBound
+namespace ShimuraComponentBounds.OptimalSubvarietyBounds
 open Siegel2 MvPolynomial Finset ZilberPink3 GrowthBounds GrowthBounds.U.IterationCountBound
 open MixedShimura2.periodMatrix3 (readIdx)
 variable {P κ : Type} [Fintype κ] {Y : Set P} {θ : P → κ → ℂ} {𝒯 : Finset (Finset κ)} {SpecialSet2 : Set P → Prop} {V : Set P}
@@ -133,4 +133,4 @@ theorem finite_optimal_of_closed (fx : IsTrivialOn) (hM : F.ImportedModel Y θ �
   refine (f.biUnion fun Z m => z Z m.1.1).subset fun W o => ?_
   obtain ⟨Z, m, s⟩ := (hFamilyBound _ f fun Z m => m.1.1.1).2 W o.1 (o.2.1.trans e.le)
   exact Set.mem_biUnion m ⟨o.1, s, fun W' a b c => o.2.2 W' a b (c.trans m.1.2)⟩
-end ShimuraComponentBounds.hVolumeBound
+end ShimuraComponentBounds.OptimalSubvarietyBounds

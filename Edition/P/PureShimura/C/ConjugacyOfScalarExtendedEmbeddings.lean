@@ -9,7 +9,7 @@ import P.PureShimura.S.SpanProjectionOfDomain
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.A
+namespace PureShimura2.SubdataAndModularForms.A
 open Matrix PureShimura2.L PureShimura2.scaleFactor5.SpanProjection
 open W (isLieEmbeddingWithBasepoint boundedIntegralGeneratorData realSquareMatrix isIrreducibleDatum AdmissibleExtension)
 variable {D₀ D : Datum2} {e e' f ω : SquareMatrix D.n ℝ} {ι : Matrix (Fin D.n) (Fin D₀.n) ℚ}
@@ -234,4 +234,4 @@ theorem block_reduction : EmbeddingConjugacy := by
   rw [← mul_assoc, ← mul_assoc, ← k1_2, mul_assoc g, k2, mul_assoc (g * realSquareMatrix ω), i.symm.h]
   simp only [mul_assoc]
 
-end PureShimura2.hPowDiv2.A
+end PureShimura2.SubdataAndModularForms.A

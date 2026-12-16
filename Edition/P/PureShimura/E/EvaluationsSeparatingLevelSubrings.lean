@@ -8,7 +8,7 @@ import P.PureShimura.L.LevelSubringsOfLocalCoordinateRing
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.LatticeModel.hVolumeBound
+namespace PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts
 open MvPowerSeries Matrix
 variable {p : ℕ} {e : Loc p} (r : IsRegularCoweight e) {d j : ℕ} {y : r.O}
 
@@ -102,4 +102,4 @@ theorem recoversCoordinates_of_inputs (hOrderAux : PowerSeriesLiftProperties) (w
   rw [Ideal.span_singleton_pow, Ideal.mem_span_singleton]
   exact (pow_dvd_pow u (by omega)).trans (complement_mul_add n)⟩⟩
 
-end PureShimura2.LatticeModel.hVolumeBound
+end PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts

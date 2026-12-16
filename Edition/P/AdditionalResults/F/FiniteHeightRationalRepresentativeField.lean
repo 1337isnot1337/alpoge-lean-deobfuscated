@@ -8,7 +8,7 @@ import P.AdditionalResults.U.UltraproductSubfieldsAndDerivationFrames
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace DerivationHeights.hErrorNonneg2
+namespace DerivationHeights.TensorHeightEstimates
 open SupplementaryConditions MvPolynomial Module IntermediateField Filter BoundContext ArithmeticBackground ENNReal
 noncomputable section
 
@@ -24,4 +24,4 @@ theorem tuple_height_ne_top_of_coordinates (σ : InfiniteDepthScaling) {ι : Typ
   (primeFieldContext σ).tuple_height_ne_top_of_coordinates a fun i => (supported_iff_rat_rep_and_finite_height σ _).2 (h i)
 
 end
-end DerivationHeights.hErrorNonneg2
+end DerivationHeights.TensorHeightEstimates

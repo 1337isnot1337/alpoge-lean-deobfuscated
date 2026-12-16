@@ -8,8 +8,8 @@ import P.PureShimura.P.PolynomialFunctionsHomogeneousBases
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.FieldPredicate2
-open MvPolynomial Matrix W W.Closure4 hLtMulDivSucc.A Filter Topology
+namespace PureShimura2.SubdataAndModularForms.FieldPredicate2
+open MvPolynomial Matrix W W.Closure4 ModelValuationsAndHeights.A Filter Topology
 
 variable {A κ : Type} [Fintype κ] {Y : Set A} {z : A → κ → ℂ} {σ τ : Type} {d : ℕ}
 def blockProjectionMatrix (a : σ × κ → ℂ) (x : κ → ℂ) (o : σ) : ℂ := ∑ i, a (o, i) * x i
@@ -202,4 +202,4 @@ theorem exists_homogeneous_relation_pderiv_ne_zero {e Δ : ℕ} [IsDomain (Coord
   rw [v3]
   exact (v1 none).symm
 
-end PureShimura2.hPowDiv2.FieldPredicate2
+end PureShimura2.SubdataAndModularForms.FieldPredicate2

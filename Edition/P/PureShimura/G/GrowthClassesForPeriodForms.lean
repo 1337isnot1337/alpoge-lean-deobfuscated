@@ -11,7 +11,7 @@ import P.PureShimura.T.TransportOfCuspDataByGroup
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix Complex
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient toR IsInfinitesimallySymplectic complex_structure_properties gram_bounds extendModuli thetaConstantAtLevel)
 open W (realSquareMatrix reindexRat IsTrivialOn norm2 isIrreducibleDatum)
@@ -21,8 +21,8 @@ open EntrywiseAnalyticAt.P (integral_automorph_props)
 open R (rhoLinear rho_linear_apply)
 open H (idealUnit combinedVector G slashAction2 nilpotentExp blockMinGram_pos hTrivial)
 open N (movesTo)
-open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2 isAut_unipotent_real)
-open scoped N.hBound6
+open ModularFunctionBounds.GradedRelations (mem_coefficientSpace_iff2 isAut_unipotent_real)
+open scoped N.NilpotentOrbitDegeneration
 variable {D : Datum2} {g B M p b k Y : ℕ} {q : ℚ} {r : Fin D.n → MatrixFamily g ℚ} {τ : Vec2 D.n ℝ → CoordinateFamily g} {x y : Vec2 D.n ℝ} {𝒥 f : Vec2 D.n ℝ → ℂ}
   {Γ : Subgroup (IntGL D.n)} {S : Matrix (SymplecticIndex g) (Fin g) ℝ}
 
@@ -72,7 +72,7 @@ theorem norm_bounded_along_moves (L : GradingRep D Γ Y) (hf : coefficientSpace 
       simp only [permutationTags, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; push_cast; ring)] at t'
   obtain ⟨δ, d1, d2, d3⟩ := hR _ (inv_mem g1)
   have m' := EntrywiseAnalyticAt.P.arithmeticAction_mem_of_terms (isAut_unipotent_real d2) t.1
-  rw [← hDivMulLe.GradedRelations.normFromZero_action_eq H.dist_sq_le_of_segment (L.1 d3) t₀.1 ((mem_coefficientSpace_iff2.1 hf).2 _ d3 _ t₀.1), ← chosenPoint_eq idealUnit hx (H.isAut_flow _ _ _) t₀,
+  rw [← ModularFunctionBounds.GradedRelations.normFromZero_action_eq H.dist_sq_le_of_segment (L.1 d3) t₀.1 ((mem_coefficientSpace_iff2.1 hf).2 _ d3 _ t₀.1), ← chosenPoint_eq idealUnit hx (H.isAut_flow _ _ _) t₀,
     chosenPoint_eq idealUnit hx (H.isAut_flow _ _ _) t', ← EntrywiseAnalyticAt.P.arithmeticAction_mul_apply, inv_mul_cancel_right]
   refine (H.normFromZero_le_norm m').trans ((hA ⟨_, m'⟩).trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (add_le_add le_rfl
     (hρ δ d1 _ ((pi_norm_le_iff_of_nonneg (by norm_num)).2 fun j => ?_) x m)) e) a0))
@@ -245,7 +245,7 @@ theorem pow_bound_le_counting_bound (hDistLe6 : Siegel2.ThetaBaseExistence) (gat
     (motive := fun Z => D.IsAdjointDomainShift Z _ _) (EntrywiseAnalyticAt.Y.shift_transport_automorph idealUnit (isAut_unipotent_real d2) a _ (a.hCompact2.2 a2) a3).2⟩).trans
     ((hC ⟨(⟨δ, d2⟩, a), ⟨d1, Set.mem_biUnion g2 a1⟩, rfl⟩).trans (le_abs_self _))
   have k2 := (hEpsSpec _ (siegel_mem_action ε' (periodPoint_mem_siegel h m))).1 _ (s1 (transportCuspData idealUnit (isAut_unipotent_real d2) a))
-  rw [← EntrywiseAnalyticAt.P.arithmeticAction_mul_apply, hDivMulLe.GradedRelations.normFromZero_action_eq H.dist_sq_le_of_segment (L.1 d3.1) m ((mem_coefficientSpace_iff2.1 hf).2 _ d3.1 _ m), hEpsPrime y m, H.normFromZero_sq] at k1_2
+  rw [← EntrywiseAnalyticAt.P.arithmeticAction_mul_apply, ModularFunctionBounds.GradedRelations.normFromZero_action_eq H.dist_sq_le_of_segment (L.1 d3.1) m ((mem_coefficientSpace_iff2.1 hf).2 _ d3.1 _ m), hEpsPrime y m, H.normFromZero_sq] at k1_2
   rw [invariant_under_symplectic L₀ _ (periodPoint_mem_siegel h m)] at k2
   generalize periodDeterminant (Siegel2.act2 ε'.1 (τ y)) (S (transportCuspData idealUnit (isAut_unipotent_real d2) a)) = w at k1_2 k2
   haveI : Nonempty (Siegel2.LayeredIndex g M) := ⟨fun _ => ⟨0, M0⟩⟩
@@ -262,4 +262,4 @@ theorem pow_bound_le_counting_bound (hDistLe6 : Siegel2.ThetaBaseExistence) (gat
     _ = |C'| * ‖thetaConstantAtLevel M (τ y)‖ ^ (4 * b * k) * (C₀ * ((τ y).map im).det ^ b) ^ k := by rw [nu2]; ring
     _ = _ := by rw [← e y (mem_trivialOn_one m)]; ring⟩
 
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

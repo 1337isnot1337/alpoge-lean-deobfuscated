@@ -22,13 +22,13 @@ theorem ExtensionCriterion.specialization_extends {E ι : Type} [Field E] [CharZ
     (hFinite50 : T.Finite) : ∃ u : MvPolynomial ι ℚ, aeval y u ≠ 0 ∧ ∀ (K : Type) [Field K] [CharZero K] (y' : ι → K), IsSpecialization2 y y' → aeval y' u ≠ 0 →
       ∃ (A : Subring E) (φ : A →+* K), T ⊆ A ∧ ∀ P : MvPolynomial ι ℚ, ∃ h : aeval y P ∈ A, φ ⟨_, h⟩ = aeval y' P := by
   have := hFinite50.fintype
-  obtain ⟨u, a, u0, ha⟩ := hData20.den top (Subtype.val : T → E)
+  obtain ⟨u, a, u0, ha⟩ := AffineChartSpecialization.den top (Subtype.val : T → E)
   refine ⟨u, u0, fun K _ _ y' s n => ?_⟩
   obtain ⟨Y, hYInv, rfl⟩ : ∃ Y : Option ι → E, aeval y u * Y none = 1 ∧ Y ∘ some = y :=
     ⟨fun o => o.elim (aeval y u)⁻¹ y, mul_inv_cancel₀ u0, rfl⟩
   obtain ⟨Y', hYInvAlt, rfl⟩ : ∃ Y : Option ι → K, aeval y' u * Y none = 1 ∧ Y ∘ some = y' :=
     ⟨fun o => o.elim (aeval y' u)⁻¹ y', mul_inv_cancel₀ n, rfl⟩
-  obtain ⟨A, φ, h⟩ := ExtensionCriterion.exists_subring_extension_of_ker_le (aeval Y : _ →ₐ[ℚ] E).toRingHom (aeval Y' : _ →ₐ[ℚ] K).toRingHom (hData20.specialization_extends u s hYInv hYInvAlt)
+  obtain ⟨A, φ, h⟩ := ExtensionCriterion.exists_subring_extension_of_ker_le (aeval Y : _ →ₐ[ℚ] E).toRingHom (aeval Y' : _ →ₐ[ℚ] K).toRingHom (AffineChartSpecialization.specialization_extends u s hYInv hYInvAlt)
   refine ⟨A, φ, fun z m => ?_, fun P => ?_⟩
   · have : aeval Y (rename some (a ⟨z, m⟩) * X none) ∈ A := (h _).1
     rwa [map_mul, aeval_rename, aeval_X, ← ha, mul_assoc, hYInv, mul_one] at this

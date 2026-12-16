@@ -12,7 +12,7 @@ public import P.Auxiliary.L.LogOverJLimits
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.GrowthScaleModels.hAsymptotic
+namespace AuxiliaryTheory.GrowthScaleModels.ScaleAsymptotics
 open GrowthScale
 variable {R : GrowthScale} {a b c : ℕ → ℕ}
 
@@ -28,4 +28,4 @@ theorem eventually_le_modulus (hWithinBounds3 : 𝔭.withinBounds R) : ∀ᶠ i 
 
 variable (W : HeightEstimateModel R a b c)
 
-end AuxiliaryTheory.GrowthScaleModels.hAsymptotic
+end AuxiliaryTheory.GrowthScaleModels.ScaleAsymptotics

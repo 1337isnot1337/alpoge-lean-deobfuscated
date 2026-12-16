@@ -7,7 +7,7 @@ import P.PureShimura.P.PadicEmbeddingsAndNormBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.HasBoundedProjectiveCoords
+namespace PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords
 open NumberField Finset
 open Module (finrank)
 open E (ComplexSubfield)
@@ -169,4 +169,4 @@ theorem evalRight : FieldEnlargementBound := fun d => ⟨(d.factorial + d * d) *
   exact Nat.pow_le_pow_left (Nat.mul_le_mul ((Nat.factorial_le hd).trans (Nat.lt_pow_self (by omega)).le)
     (Nat.pow_le_pow_right (by positivity) hd)) 2⟩
 
-end PureShimura2.hEAux7.HasBoundedProjectiveCoords
+end PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords

@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open Matrix MvPowerSeries LatticeModel
 open Lie (isAutomorphismMatrix)
 def PowerOfTwoConstraintsHold : Prop := UniformOverLiftData (degree18 := (PureShimuraBounds2.Y.affineLineGrading 5)) (Sₜ := PureShimuraBounds2.Y.KernelTestBounds.top) fun {p} e r _ => ∀ m (R R' : Type) [CommRing R] [CommRing R'] (a : LocalAlgebraicChart _ m R) (a' : LocalAlgebraicChart _ m R') (U V : degreeFactor2 p e.W m) N
@@ -23,4 +23,4 @@ def PowerOfTwoConstraintsHold : Prop := UniformOverLiftData (degree18 := (PureSh
     Intertwining2 I'.c.φ I'.c.G G' (g * x.map V.j) → f.comp U.j = C → F.comp π = r.ι.comp f → FixesLowVectors r.ρ (F.comp y) →
     (∀ i, IsAlgebraic r.ι.range (F (y (a'.t i)))) → (∀ i j, IsAlgebraic r.ι.range (F (g i j))) →
       PowerOfTwoConstraints π (constantCoeff.comp f) (Set.range y ∪ {u | ∃ i j, u = g i j})
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

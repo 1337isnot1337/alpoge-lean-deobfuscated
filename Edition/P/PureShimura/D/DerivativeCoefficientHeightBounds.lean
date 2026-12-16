@@ -9,9 +9,9 @@ import P.PureShimura.B.BoundedPrimitiveElementDerivatives
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.FieldPredicate2.H
+namespace PureShimura2.SubdataAndModularForms.FieldPredicate2.H
 export PureShimura2.FurtherProperties (IsBoundedAlgebraic HasBoundedRepresentative siegelKernelSpanBound IntegralBoundedRelation Condition BoundedSeminormKernelGenerators boundedCoordinateWitness thetaHeightFromCommutingMatrices LinearDescentOfTrivialTorsionFiber ComplexStructureAlgebraicBound JointCoefficientBound TransformationBound IntegralBasisChange BoxColumnHeightBound denominatorBound ThetaSpanInductionStep uniformDegreeBoundStatement StructuralData boundedProjectiveInversePolynomials thetaRatioHeightBound existsGradedFamily boundedHeightBasis)
-open MvPolynomial Matrix W W.Closure4 hLtMulDivSucc.A Filter Topology
+open MvPolynomial Matrix W W.Closure4 ModelValuationsAndHeights.A Filter Topology
 variable {A κ : Type} [Fintype κ] {Y : Set A} {z : A → κ → ℂ} {σ τ : Type} {d : ℕ}
 
 theorem hInput5 [Fintype τ] [DecidableEq τ] (M : Option τ × κ → ℕ) (D : ℕ) (hM : ∀ i, M i ≤ D) (w : ExponentOfDegree (Option τ) d → ℂ) {B : ℝ}
@@ -107,4 +107,4 @@ theorem degree_bound_statement_holds2 : denominatorBound := by
   obtain ⟨j, -, hj⟩ := Finset.exists_ne_zero_of_sum_ne_zero ((hc ⟨y, hy⟩).symm.trans_ne (e1 ⟨y, hy⟩))
   exact ⟨j, right_ne_zero_of_mul hj⟩
 
-end PureShimura2.hPowDiv2.FieldPredicate2.H
+end PureShimura2.SubdataAndModularForms.FieldPredicate2.H

@@ -24,9 +24,9 @@ def ForAllPeriodSetups (P : Datum2 → ℕ → Prop) : Prop := ∀ D R, isBounde
 def UniformlyBounded3 (P : Datum2 → ℕ → Prop) : Prop := ∀ D R, LatticeExpressionJoinBound.hasBoundedRepresentationData R D → ∃ c ≤ F R, P D c
 
 def AbsoluteConstantsBoundedAtLargeScale : Prop := ∀ R, ScaleAtLeast65536 R → Setup6.absoluteConstsBounded R
-def RankStatement := forAllBoundedDimensions F fun n => rowSchedule fun h : hPowDiv2.RankStatement => h n
-def NumericalBounds := forAllBoundedDimensions F fun n => rowSchedule fun h : hPowDiv2.NumericalBounds => h n
-def uniformAuxiliaryChartBounds := forAllBoundedDimensions F fun n => rowSchedule fun h : hPowDiv2.uniformAuxiliaryChartBounds => h n
+def RankStatement := forAllBoundedDimensions F fun n => rowSchedule fun h : SubdataAndModularForms.RankStatement => h n
+def NumericalBounds := forAllBoundedDimensions F fun n => rowSchedule fun h : SubdataAndModularForms.NumericalBounds => h n
+def uniformAuxiliaryChartBounds := forAllBoundedDimensions F fun n => rowSchedule fun h : SubdataAndModularForms.uniformAuxiliaryChartBounds => h n
 def uniformPointStabilizerBound := ForAllPeriodSetups F fun D => rowSchedule fun h : GeometricPointStabilizers.uniformPointStabilizerBound => h D
 
 def GaloisEquivThetaRatios : Prop := ∀ (D : Datum2) R k, isBoundedDatum D R → (∀ i, D.IsAutomorphicForm 3 k fun y => (S.C D).θ 3 y i) →
@@ -62,11 +62,11 @@ structure Support2 (D : Datum2) (U₀ : RationalSubspace D.n) (R : ℕ) : Prop w
   hFinMod : (S.C D).r 3 ≤ R ∧ flagWeightsSatisfy R ((S.C D).ζ 3)
   x_of_ground_relation_and_m : ∃ c ≤ R, ∃ n ≤ R, conductorInertiaConst S D c n
   hIgnore : ∃ r₀ ≤ R, ∃ _ : Fact r₀.Prime, 2 < r₀ ∧ (∀ y ∈ D.X, y ∈ project2 U₀ → Condition D r₀ y) ∧
-    (∃ c, ∃ c' ≤ R, ∃ ζ, flagWeightsSatisfy R ζ ∧ auxiliaryPrimeGeneratorCondition S D r₀ c c' ζ) ∧ (hPowDiv2.hasBoundedRepresentationData D → ∃ c, ∃ c' ≤ R, exceptionalPrimeFieldCondition S D r₀ c c')
+    (∃ c, ∃ c' ≤ R, ∃ ζ, flagWeightsSatisfy R ζ ∧ auxiliaryPrimeGeneratorCondition S D r₀ c c' ζ) ∧ (SubdataAndModularForms.hasBoundedRepresentationData D → ∃ c, ∃ c' ≤ R, exceptionalPrimeFieldCondition S D r₀ c c')
 def uniformSubspaceArithmeticData : Prop := ∀ D U₀ R, LatticeExpressionJoinBound.boundedSubspaceWithPrime R D U₀ → Support2 S D U₀ (F R)
 
-def uniformRestrictedStabilizerBound := UniformlyBounded3 F fun D => rowSchedule fun h : GeometricPointStabilizers.uniformRestrictedStabilizerBound ∧ hPowDiv2.hasBoundedRepresentationData D => h.1 D h.2
-def DoubleCoverWithSmallBoundary := UniformlyBounded3 F fun D => rowSchedule fun h : GeometricPointStabilizers.DoubleCoverWithSmallBoundary S ∧ hPowDiv2.hasBoundedRepresentationData D => h.1 D h.2
+def uniformRestrictedStabilizerBound := UniformlyBounded3 F fun D => rowSchedule fun h : GeometricPointStabilizers.uniformRestrictedStabilizerBound ∧ SubdataAndModularForms.hasBoundedRepresentationData D => h.1 D h.2
+def DoubleCoverWithSmallBoundary := UniformlyBounded3 F fun D => rowSchedule fun h : GeometricPointStabilizers.DoubleCoverWithSmallBoundary S ∧ SubdataAndModularForms.hasBoundedRepresentationData D => h.1 D h.2
 def uniformPeriodWitnessBound := ForAllPeriodSetups F (UniformConstantBounds.periodWitnessBound S)
 def uniformPeriodConsequence : Prop := ∀ D R, isBoundedDatum D R → UniformConstantBounds.BoundedAuxiliaryConstants S D (F R)
 def uniformCoordinateSystemBound : Prop := ∀ D R, isBoundedDatum D R → H.HasSmallPrimeLevelStructure (F R) (S.C D)

@@ -10,7 +10,7 @@ import P.SpecialPoints.S.ScaleBoundsForLieDomainOperations
 set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
-namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
+namespace PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds
 open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial
 variable {σ κ ι β : Type} [Fintype σ] [Fintype κ] {Z j n w : ℕ} (z : ScaleAtLeast65536 Z) {P : MvPolynomial σ ℂ}
 theorem nat_abs_killing_det_le {D : Datum2} (s : isBoundedDatum D Z) : (killingMatrix2 D.L ℤ).det.natAbs ≤ A 1 Z := by
@@ -26,4 +26,4 @@ theorem fiber_translation_bound_after_action (overflow_le_bucket_capacity : Pure
   obtain ⟨-, -, e, b, -⟩ := map_arithmeticAction2 D D _ _ y a (L.compatible_of_admissible (overflow_le_bucket_capacity D ⊤ y ⟨c.1.1, fun _ _ _ _ => trivial, fun _ _ => L.mem_realSpan_top⟩).2.2.2.2.1)
   exact ⟨((frameworkInput D).2.1 _ (a.2.2.2 y c.1.1)).2 ((congrArg (D.hFinMod · _) b).trans (e.trans (((frameworkInput D).2.1 y c.1.1).1 c.1))),
     Morphism3.modularAction s.1 s.2.1.1 (fun x => K.P.height_bound_map (Rat.castHom ℝ) (q x.1 x.2.1)) c.2⟩
-end PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds

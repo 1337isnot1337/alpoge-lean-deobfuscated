@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HasPermutationExpansion
 open Matrix Complex Siegel2 Siegel2.GaloisActionOnDomainPoints IntermediateField
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 ValuationMatrixBounds frobeniusData_and2 isPrimitiveRoot_level)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 ValuationMatrixBounds frobeniusData_and2 isPrimitiveRoot_level)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 

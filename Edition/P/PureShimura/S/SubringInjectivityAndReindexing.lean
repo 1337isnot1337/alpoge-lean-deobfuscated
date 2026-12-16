@@ -9,7 +9,7 @@ import P.SpecialPoints.J.JacobsonLocalizationAndFieldGenerators
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.matrixSubring2.hFamilyBound2.N
+namespace PureShimura2.matrixSubring2.EtaleSubringBounds.N
 open Set Function PureShimura2.matrixSubring2.P PureShimura2.DerivationTools NumberField Filter Topology Matrix
 open MvPolynomial (aeval X eval₂ eval₂Hom)
 open MatrixGroup (AlgNumbers AuxiliaryBounds TorsionExponents Is)
@@ -213,7 +213,7 @@ theorem exists_compatibleTransport_and_boundedArithmeticModel (pt : DomainPoints
     exact ((R i).2.2.2.2 _ (u0 i)).trans (subring_closure_inv_pow_eq n0 _ _ a₀)
   · rw [hWEq]
     exact mul_ne_zero (Nat.cast_ne_zero.2 (hN.trans_ne (pow_ne_zero _ n0.ne'))) (pow_ne_zero _ ((map_ne_zero T.φ).1 (hδ _ _ _ (a i).hu.1 ▸ div_ne_zero
-      (embedding_ne_zero (u0 i)) (pow_ne_zero _ (embedding_ne_zero ((hFamilyBound2.mem_closure_and_place_divides (a i).toSubringExtensionData).2.choose_spec.2.2.2 (u0 i)))))))
+      (embedding_ne_zero (u0 i)) (pow_ne_zero _ (embedding_ne_zero ((EtaleSubringBounds.mem_closure_and_place_divides (a i).toSubringExtensionData).2.choose_spec.2.2.2 (u0 i)))))))
   · have := congrArg (δ (ε.symm i)) (hb (B, i) p)
     rw [map_pow, map_prod, Finset.prod_insert_of_eq_one_if_notMem (f := fun l => δ (ε.symm i) (m.z (ε.symm l)))
       fun _ => (congrFun (wf i) i).symm.trans (div_self z)] at this
@@ -337,4 +337,4 @@ theorem assembled_bound_of_inputs {F : ℕ → ℕ} (g : PureShimuraBounds2.Mono
       exact ⟨e1, this.1, bounded_etale_lifts_mono ((g.mono hFactLe).trans hFFLe) this.2⟩
   exact ⟨W, ψ, h1, h2, fun p v hp n => hXiSpec p hp (not_le.1 fun h => n (hp.dvd_factorial.2 (by omega))) v.V v.lt, h3⟩
 
-end PureShimura2.matrixSubring2.hFamilyBound2.N
+end PureShimura2.matrixSubring2.EtaleSubringBounds.N

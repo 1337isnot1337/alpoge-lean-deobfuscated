@@ -20,7 +20,7 @@ open Transfer4 (WeightedLieData)
 open Lie (isAutomorphismMatrix)
 open SecondAuxIndex (AdmissibleRing IsUniformizer2)
 open LatticeModel (TorsionApproximation Lift hCofWeight)
-open hCoordBounds (pIdeal tailComplementSum PeriodData frobeniusFixedGroup diagScale)
+open FrobeniusChartsAndTransfer (pIdeal tailComplementSum PeriodData frobeniusFixedGroup diagScale)
 variable {n l p N : ℕ} {H : WeightedLieData n l} {R O W : Type} [CommRing R] [CommRing O] [CommRing W] {μ : Fin l → ℤ} {σ : W →+* W}
 theorem exists_explicit_prime_threshold (fiberWitnesses : LatticeModel.boundedFiberWitnesses) (s : LatticeModel.TaggedSlotIndex) (c₁ : ℕ) : PureShimuraBounds2.Y.ExponentVector ((PureShimuraBounds2.Y.Condition s).conj2 (PureShimuraBounds2.Y.Condition c₁)) (PureShimuraBounds2.Y.affineLineGrading 2) PureShimuraBounds2.Y.Condition fun c => 0 < c ∧ ∀ p (e : LatticeModel.Loc p), e.toTaggedSlotIndex = s → c < p → c₁ < p ∧ p.Prime ∧ TorsionApproximation p e.W ∧
     (pIdeal p e.W).IsMaximal ∧ Lift p e.frobeniusOnValuationRing ∧ (∀ i, |e.H.wt i ⬝ᵥ e.μ| ≤ 1) ∧ Core p e.H e.μ e.frobeniusOnValuationRing ∧ ∃ c₀, HasFiniteCosetRepresentatives e.H c₀ ∧

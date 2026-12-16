@@ -141,7 +141,7 @@ theorem hPowerLower2 (pushout_with_derivations_exists : PushoutProperties) (shif
     have r : ∀ k, (ζ ^ k).1 = x₀ (w ^ k) := fun k => by rw [map_pow, hx0Card, hω]; rfl
     obtain ⟨y₁, c1, rfl, c2⟩ := hCompat (flattenMatrix v x) x₀ (flattenMatrix v x') hx0Mem hx0Val (fun τ => (congrArg _ (τ.2.2 x _ _ b)).trans (r _))
       fun τ => (congrArg _ (τ.2.2 x' _ _ b')).trans (r _)
-    refine ⟨(y₁.comp B.subtype).codRestrict v.V fun r => AsympMonotone.T.mem_valuation_subring_of_integral3 (hCoordBounds.hInitialBound3.isIntegral_of_finite_subring fin (y₁.comp B.subtype) v.V.toSubring
+    refine ⟨(y₁.comp B.subtype).codRestrict v.V fun r => AsympMonotone.T.mem_valuation_subring_of_integral3 (FrobeniusChartsAndTransfer.DualNumberAndFrobeniusLifts.isIntegral_of_finite_subring fin (y₁.comp B.subtype) v.V.toSubring
       (fun _ m => (sup_le (fun _ ⟨r, e⟩ => e ▸ (congrArg (· ∈ v.V) (ringHom_congr_apply c1 r)).mpr (x r).2) fun _ ⟨r, e⟩ => e ▸
         (congrArg (· ∈ v.V) (ringHom_congr_apply c2 r)).mpr (x' r).2 : j.range ⊔ j'.range ≤ v.V.toSubring.comap (y₁.comp B.subtype)) m) r) v.V fun r => r.2,
       Subtype.ext (hx0Card.trans hω), RingHom.ext fun r => Subtype.ext (ringHom_congr_apply c1 r), RingHom.ext fun r => Subtype.ext (ringHom_congr_apply c2 r), ?_⟩

@@ -14,7 +14,7 @@ public import P.Arithmetic.U.UniformizerExistenceProof
 
 noncomputable section
 namespace ArithmeticCore.Deduction2.RationalValues2
-open Polynomial IntermediateField ArithmeticResults.Curves2 ArithmeticCore.hData34
+open Polynomial IntermediateField ArithmeticResults.Curves2 ArithmeticCore.HankelDeterminantsAndCurves
 
 variable {k K : Type} [Field k] [CharZero k] [Field K] [Algebra k K]
 

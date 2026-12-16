@@ -84,7 +84,7 @@ theorem alg_sections_very_dense (t : T ⟶ Spec (.of AlgNumbers)) [LocallyOfFini
     HitsLocallyClosed {P : Spec (.of AlgNumbers) ⟶ T | P ≫ t = 𝟙 _} := fun C V hC hV h => by
   have : LocallyOfFiniteType (Over.mk t).hom := ‹_›
   obtain ⟨_, ⟨P, rfl⟩, k⟩ := alg_closed_points_very_dense (RingHom.id AlgNumbers) (Over.mk t) C V hC hV h
-  exact ⟨P.left, (Over.w P).trans (hSizeBound8.specMap_id2 AlgNumbers), k⟩
+  exact ⟨P.left, (Over.w P).trans (GeometricBaseChange.specMap_id2 AlgNumbers), k⟩
 
 theorem section_eq_zero_of_ev_eq_zero (t : T ⟶ Spec (.of AlgNumbers)) [LocallyOfFiniteType t] [IsReduced T] {s : Γ(T, V)}
     (h : ∀ P : Spec (.of AlgNumbers) ⟶ T, P ≫ t = 𝟙 _ → ⊤ ≤ P ⁻¹ᵁ V → ev P V s = 0) : s = 0 := by
@@ -98,7 +98,7 @@ theorem section_eq_zero_of_ev_eq_zero (t : T ⟶ Spec (.of AlgNumbers)) [Locally
 
 end AdditionRelationLift
 
-open AdditionRelationLift hSizeBound8
+open AdditionRelationLift GeometricBaseChange
 
 open scoped CategoryTheory.MonObj in
 theorem AdditionRelationLift.eval2_add_triple_zero_finite {I : Type} [Finite I] (c : ProjectiveCoordCover A.X I) {x : GeometricPoint2 A → I → AlgNumbers} (hx : ∀ P, c.FieldInequalityAt P.schemeHom (x P))

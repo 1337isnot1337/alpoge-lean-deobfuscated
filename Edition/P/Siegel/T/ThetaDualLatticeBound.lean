@@ -41,7 +41,7 @@ import P.AdditionalResults.C.ComplexEmbeddingsAndFiniteOrbitBounds
 import P.Siegel.T.ThetaLevelCongruences
 
 set_option autoImplicit false
-namespace Siegel2.hErrorNonneg2
+namespace Siegel2.ThetaAndLieBounds
 
 theorem preliminary_hypotheses : PreliminaryHeightHypotheses where
   hA1 := ThetaMatrixArithmetic.translation_rules_hold
@@ -112,4 +112,4 @@ theorem theta_dual_lattice_bound : ThetaMatrixArithmetic.DualPairingDenominatorB
   (preliminary_hypotheses.recursiveBound2 preliminary_hypotheses.auxIndex2 (preliminary_hypotheses.hMulVec4 preliminary_hypotheses.hA1)) preliminary_hypotheses.hDPos3) preliminary_hypotheses.auxStep2
   (preliminary_hypotheses.diagonalEstimates preliminary_hypotheses.hA1 (preliminary_hypotheses.derivationDescent2 preliminary_hypotheses.transcDerivations)) (preliminary_hypotheses.valuativeCert preliminary_hypotheses.hA1)
 
-end Siegel2.hErrorNonneg2
+end Siegel2.ThetaAndLieBounds

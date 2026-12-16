@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.GrowthHypothesis
 open Matrix Complex Finset PureShimura2.L
-open hPowDiv2 (hPolar domainSeparation rho2 ModelDimensionFormula NumericalBounds)
+open SubdataAndModularForms (hPolar domainSeparation rho2 ModelDimensionFormula NumericalBounds)
 open EntrywiseAnalyticAt (tensor2)
 open NormedSpace (exp)
 

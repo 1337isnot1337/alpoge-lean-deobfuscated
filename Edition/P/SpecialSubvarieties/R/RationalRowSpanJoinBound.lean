@@ -13,7 +13,7 @@ import P.MixedShimura.U.UniformSiegelReductionConstant
 set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.GenericValueBounds
-open PureShimura2 PureShimura2.L Matrix Module MixedShimura3 MixedShimura2 Siegel2 MixedShimura2.hCoordBounds
+open PureShimura2 PureShimura2.L Matrix Module MixedShimura3 MixedShimura2 Siegel2 MixedShimura2.ParabolicLieAlgebraBounds
 open GrowthBounds (E)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 theorem rowSpans_sup_of_le_normalizer {G X Y : ℕ} {𝔫 𝔨 : Lie G} (h : SpannedByBounded 𝔫.toSubmodule X) (h' : SpannedByBounded 𝔨.toSubmodule Y) (n : 𝔨 ≤ 𝔫.normalizer) :

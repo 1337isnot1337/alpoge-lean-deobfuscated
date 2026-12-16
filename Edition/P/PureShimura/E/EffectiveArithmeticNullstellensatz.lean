@@ -66,7 +66,7 @@ theorem nullstellensatzDenominatorBound_succ {n c : ℕ} (ih : NullstellensatzDe
   classical
   obtain ⟨i₀, hi⟩ := h2 0
   obtain ⟨e, N, hESpec, e1, hPolynomialSpec, hShiftAux, hShiftCoeffBound⟩ := everyAtom.shear_to_monic_leading_term _ (P i₀) fun h => hi (by rw [h, map_zero])
-  have dg : ∀ {G : MvPolynomial (Fin (n + 1)) ℤ} {B}, HasPermutationExpansion G Y B → G.totalDegree ≤ Y := fun h => (hTwoLeShift.weight_polynomial_matrix_bound _ _ _ _ h).1
+  have dg : ∀ {G : MvPolynomial (Fin (n + 1)) ℤ} {B}, HasPermutationExpansion G Y B → G.totalDegree ≤ Y := fun h => (PolynomialCoefficientEstimates.weight_polynomial_matrix_bound _ _ _ _ h).1
   have u1 := add_two_le_two_pow2 hY
   have hYNonneg : (0 : ℝ) ≤ Y := Nat.cast_nonneg Y
   let w := fun i => (Fintype.equivFin κ i : ℕ)

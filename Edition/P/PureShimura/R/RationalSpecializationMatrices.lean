@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.bigN
 open Matrix Metric Polynomial PureShimura2.L
 open PureShimura2.Transfer4 (queryKey Lower2)
-open PureShimura2.hPowDiv2 (hMem8)
+open PureShimura2.SubdataAndModularForms (hMem8)
 variable {D : Datum2} {V : RationalSubspace D.n} {y : Vec2 D.n ℝ}
 
 def intCast_mulVec_eq {n : ℕ} (G : SquareMatrix n ℤ[X]) (q : ℤ[X]) (s : ℂ) : SquareMatrix n ℂ := (aeval s q)⁻¹ • G.map (aeval s)

@@ -116,7 +116,7 @@ theorem exists_integral_vector_bound {scale27 : ℕ} {D : Datum2} (hDist7 : Pure
   rw [mul_left_comm, abs_mul, abs_mul, sq]
   exact mul_le_mul_of_nonneg_left (mul_le_mul (s i) (s j) (abs_nonneg _) ((abs_nonneg _).trans (s i))) (abs_nonneg _)
 theorem exists_bound7 {scale27 : ℕ} {D : Datum2} (hDist7 : PureShimuraBounds2.EffectiveStabilizerBounds.hzPrimeBound D scale27) (tensor2 : PureShimuraBounds2.EffectiveStabilizerBounds.AuxiliaryDimensionWitnessBound) :
-    ∃ b ≤ PureShimuraBounds2.A 30 scale27, PureShimuraBounds2.Setup6.rowSchedule (fun h : IsolatedFixedPointHeightBound ∧ hPowDiv2.hasBoundedRepresentationData D => h.1 D h.2) b := by
+    ∃ b ≤ PureShimuraBounds2.A 30 scale27, PureShimuraBounds2.Setup6.rowSchedule (fun h : IsolatedFixedPointHeightBound ∧ SubdataAndModularForms.hasBoundedRepresentationData D => h.1 D h.2) b := by
   obtain ⟨c, PP, hParameterCondition, -, -, C, hCSpec, bs⟩ := PureShimuraBounds2.EffectiveStabilizerBounds.B.reduce2 hDist7.red
   obtain ⟨b, shiftedVertexProduct, hb⟩ := exists_integral_vector_bound hDist7 tensor2 hCSpec c
   refine ⟨b, shiftedVertexProduct, fun x δ N h ⟨hPos13, d, A, B, a, a'⟩ m f => ?_⟩

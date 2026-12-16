@@ -9,7 +9,7 @@ import P.MixedShimura.M.MonodromyRepresentationStatements
 set_option autoImplicit false
 set_option linter.deprecated false
 noncomputable section
-namespace MixedShimura2.AnalyticUniformization.hParamEq
+namespace MixedShimura2.AnalyticUniformization.StandardSymplecticRep
 open Matrix Complex Filter Topology Metric Siegel2 Siegel2.AnalyticUniformization MixedShimura2.AnalyticUniformization
 
 theorem inv_mul_cast {g : ℕ} (γ : SubFamily g) : repMatrix ℝ γ⁻¹ * repMatrix ℝ γ = 1 := by
@@ -85,4 +85,4 @@ theorem standard_rep_from_inputs : StandardRepsFromInputs := by
   · intro v _ w
     simp [evalAtMatrix, hNoPrimeFactor] <;> rfl
 
-end MixedShimura2.AnalyticUniformization.hParamEq
+end MixedShimura2.AnalyticUniformization.StandardSymplecticRep

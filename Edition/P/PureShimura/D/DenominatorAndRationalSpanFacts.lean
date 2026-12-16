@@ -11,12 +11,12 @@ import P.PureShimura.R.RationalSubspaceRealSpans
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.CellAssignment
+namespace PureShimura2.PadicLevelBounds.CellAssignment
 open Matrix Polynomial NumberField
 open E (ComplexSubfield)
 open Transfer4 (Lower2)
 open W (reindexRat)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 
 section
 variable {a b c : Type} {p q n m k : ℕ}
@@ -199,4 +199,4 @@ theorem stabilizers_of_galois_fixed (fx : ∀ (F : ComplexSubfield) [FiniteDimen
   rw [modularAction, mulVec_mulVec, ← (commutes_proj_of_commutes_ad R (fun s _ => lie_center_map_aut σ hε s) j).1, ← termIndex b, show σ ∘ Rat.castHom ℂ ∘ a = Rat.castHom ℂ ∘ a from
     funext fun _ => map_ratCast σ _, ← mulVec_mulVec, ← mulVec_mulVec] at this
   exact this.trans (mulVec_zero _).symm
-end PureShimura2.hEAux7.CellAssignment
+end PureShimura2.PadicLevelBounds.CellAssignment

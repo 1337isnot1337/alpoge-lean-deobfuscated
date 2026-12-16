@@ -11,7 +11,7 @@ set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.ProjectiveImageBounds
+namespace PureShimuraBounds2.ThetaCoordinateBounds.ProjectiveImageBounds
 open PureShimura2 PureShimuraBounds2.K PureShimuraBounds2.AlgebraicHeight Matrix MvPolynomial Filter Topology
 open Siegel2 (NonzeroScalarProportional)
 variable {κ κ' Y : Type} {a a' : κ → ℂ} {b b' c c' : κ' → ℂ} {R R' : ℕ}
@@ -87,4 +87,4 @@ theorem boundedCoords_mulVec {L : Matrix κ κ' ℂ} (l : hasBoundedCoords ℂ R
   rw [hx, mulVec_smul] at k
   exact ⟨z, s, s0, fun i => alg_bound_mono (k (i, ())) (double_ack_level_le_ack_six g 9)⟩
 
-end PureShimuraBounds2.hBetaLe5.ProjectiveImageBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.ProjectiveImageBounds

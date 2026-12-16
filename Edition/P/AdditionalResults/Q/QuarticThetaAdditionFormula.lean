@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace GrowthBounds.P
 open Siegel2 Matrix Complex Siegel2.GaloisActionOnDomainPoints
-open Siegel2.hErrorNonneg2 (coordinateVector2 hb hasSum_prod_four_tsum character_sum_vanishes_of_odd)
+open Siegel2.ThetaAndLieBounds (coordinateVector2 hb hasSum_prod_four_tsum character_sum_vanishes_of_odd)
 open Siegel2.AnalyticUniformization (Point3 sym heightSubmodule)
 variable {g : ℕ}
 

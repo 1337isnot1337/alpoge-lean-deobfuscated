@@ -11,7 +11,7 @@ import P.PureShimura.L.LevelSubringsOfLocalCoordinateRing
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.ChartAmalgamation
+namespace PureShimura2.FrobeniusChartsAndTransfer.ChartAmalgamation
 open Matrix LatticeModel LatticeModel.K LatticeModel.TriBits centralizerSet
 open Lie (isAutomorphismMatrix)
 open MvPowerSeries (C constantCoeff)
@@ -46,8 +46,8 @@ theorem scale2 (w : boundedFiberWitnesses) (levelSubgroupEtaleReduction_holds : 
   obtain ⟨I', pl⟩ := ((cn _ _ _ ok e.W rfl e.frobeniusOnValuationRing U (exists_rat_point_near w _) (w.2 p _).2.2.2.1).2 _ I).1 V π hm
   obtain ⟨P, hP2, cm, -⟩ := coordForm M hMPos11 a m b m' N κ V _ _ _ F
   obtain ⟨n1, neg_one_zpow_mul_self3⟩ := (ln _ (exists_rat_point_near w _).2.1).2 _ _ n hn
-  have := hVolumeBound.hermitianDomain2 r
-  have := hVolumeBound.charZero_of_field r
+  have := PowerSeriesFrobeniusLifts.hermitianDomain2 r
+  have := PowerSeriesFrobeniusLifts.charZero_of_field r
   have i := IsFractionRing.injective r.O (FractionRing r.O)
   have := charZero_of_injective_algebraMap i
   have hOrderAux := hOrderAux _ N a m b m' κ _ V.j
@@ -139,7 +139,7 @@ theorem gram_bounds_assembly (w : boundedFiberWitnesses) (power_series_lift_prop
   have W := exists_rat_point_near w e.toLoc
   obtain ⟨-, pa, -, hLocalCondition, -, ac, -⟩ := w.2 p e.toLoc
   have cn := fun U I => ((cn _ _ _ ((complexMatrixEmbedding _ a m).2 _ l).1 e.W rfl e.frobeniusOnValuationRing U W hLocalCondition).2 (4 * N + 1) I).1
-  have := hVolumeBound.hermitianDomain2 r
+  have := PowerSeriesFrobeniusLifts.hermitianDomain2 r
   have := W.2.2.1.isPrime
   obtain ⟨𝔪, hMaximal, le⟩ := P.exists_le_maximal hP.ne_top
   obtain ⟨z, hz, rfl⟩ := (e1 p _ _ U W).2.2.1 𝔪 hMaximal
@@ -179,4 +179,4 @@ theorem reg2 (w : boundedFiberWitnesses) (power_series_lift_properties : PowerSe
   have b := coordinate_agreement_of_inputs w quarterMin auxInput5 hPt hOrderAux coordForm slotDegree sp
   gram_bounds_assembly w power_series_lift_properties el ex quarterMin e1 auxInput5 hPt hFiber6 hFlatRep ar complexMatrixEmbedding cn hNormSmul ch a b (down2 w auxInput5 hPt hFiber6 hFlatRep ar complexMatrixEmbedding hf a b)
 
-end PureShimura2.hCoordBounds.ChartAmalgamation
+end PureShimura2.FrobeniusChartsAndTransfer.ChartAmalgamation

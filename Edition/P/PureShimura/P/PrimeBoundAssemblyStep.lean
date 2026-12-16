@@ -9,12 +9,12 @@ import P.PureShimura.G.GaloisKernelsAndSpectrumCounts
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EffectiveLieBound.B
-open Matrix NumberField Module L hEAux7.AdelicCongruence
+open Matrix NumberField Module L PadicLevelBounds.AdelicCongruence
 open Transfer4 (RulePiece queryKey Lower2 logT)
 open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Val RationalPeriodMap Place2 padicVal)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Val RationalPeriodMap Place2 padicVal)
+open SubdataAndModularForms (hMem8)
 variable {S : Scheme2}
 theorem unit_square_roots_finite_field {D : Datum2} {U₀} (h : Top.boundedSubspaceWithPrime D U₀) : Top.IsVariableOrZero D := let ⟨E, p, a, _⟩ := h.2; ⟨E, p, a⟩
 theorem lt_prime_of_factorial_dvd {p c r : ℕ} (v : RulePiece p) (h : ¬ p ∣ r) (d : c.factorial ∣ r) : c < p :=

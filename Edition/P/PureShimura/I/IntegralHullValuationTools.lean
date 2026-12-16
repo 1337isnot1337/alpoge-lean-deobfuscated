@@ -95,7 +95,7 @@ theorem exists_poly_with_bounded_lead_coeff [Fintype σ] {T : σ → K} (hT : Is
       N = ((∏ i, (ν i).factorial : ℕ) * (Q.coeff 0).coeff ν).natAbs ∧ 0 < N ∧ N ≤ 2 ^ (Z * Z * (Z * Z) + (Z + 1) * Z) := by
   have := hT.isAlgebraic_field
   obtain ⟨Q, -, -, hQProp, hQSpec⟩ := everyAtom.monic_relation_bound σ K T hT x h.1
-  obtain ⟨a, b⟩ := hTwoLeShift.weight_polynomial_matrix_bound σ _ _ _ (hQSpec _ _ (one_le_two_pow_real Z) h 0)
+  obtain ⟨a, b⟩ := PolynomialCoefficientEstimates.weight_polynomial_matrix_bound σ _ _ _ (hQSpec _ _ (one_le_two_pow_real Z) h 0)
   have ne : Q.coeff 0 ≠ 0 := fun e => minpoly.coeff_zero_ne_zero (Algebra.IsIntegral.isIntegral (R := baseKernel T) x) x0
     ((algebraMap (baseKernel T) K).injective (by rw [← Polynomial.coeff_map, ← hQProp, Polynomial.coeff_map, e, map_zero, map_zero]))
   obtain ⟨ν, n1, hNuEq⟩ := Finset.exists_mem_eq_sup _ (support_nonempty.2 ne) fun s : σ →₀ ℕ => s.sum fun _ e => e

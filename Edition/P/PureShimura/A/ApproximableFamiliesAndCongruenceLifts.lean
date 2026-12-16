@@ -15,7 +15,7 @@ set_option pp.deepTerms false
 set_option pp.deepTerms.threshold 3
 set_option pp.maxSteps 90
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix Complex
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient toR IsInfinitesimallySymplectic complex_structure_properties gram_bounds extendModuli thetaConstantAtLevel)
 open W (realSquareMatrix reindexRat IsTrivialOn norm2 isIrreducibleDatum)
@@ -24,8 +24,8 @@ open EntrywiseAnalyticAt.P (integral_automorph_props)
 open R (rhoLinear rho_linear_apply)
 open H (idealUnit combinedVector G slashAction2 nilpotentExp blockMinGram_pos hTrivial)
 open N (movesTo)
-open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2 isAut_unipotent_real)
-open scoped N.hBound6
+open ModularFunctionBounds.GradedRelations (mem_coefficientSpace_iff2 isAut_unipotent_real)
+open scoped N.NilpotentOrbitDegeneration
 variable {D : Datum2} {g B M p b k Y : ℕ} {q : ℚ} {r : Fin D.n → MatrixFamily g ℚ} {τ : Vec2 D.n ℝ → CoordinateFamily g} {x y : Vec2 D.n ℝ} {𝒥 f : Vec2 D.n ℝ → ℂ}
   {Γ : Subgroup (IntGL D.n)} {S : Matrix (SymplecticIndex g) (Fin g) ℝ}
 
@@ -38,10 +38,10 @@ theorem norm_mul_pow_le {ι : Type} [Fintype ι] [Nonempty ι] (v : ι → ℂ) 
   gcongr
   exact (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 h
 theorem approximable_mono_bound {l : SquareMatrix D.n ℚ} {B' : ℕ} (h : ApproximableFamily D l r τ B q) (a : B ≤ B') : ApproximableFamily D l r τ B' q :=
-  ⟨⟨h.inv.1, h.inv.2.1, hDivMulLe.GaloisTransferData.denomBound_mono h.inv.2.2.1 a, fun k => (h.inv.2.2.2.1 k).imp fun _ b => ⟨b.1, b.2.1.trans a, b.2.2⟩,
+  ⟨⟨h.inv.1, h.inv.2.1, ModularFunctionBounds.GaloisTransferData.denomBound_mono h.inv.2.2.1 a, fun k => (h.inv.2.2.2.1 k).imp fun _ b => ⟨b.1, b.2.1.trans a, b.2.2⟩,
     h.inv.2.2.2.2⟩, h.lie, h.lieCenter.imp fun _ => Exists.imp fun _ b => ⟨b.1, fun A m => (b.2.1 A m).imp_left (le_trans' (Nat.cast_le.2 a)),
     b.2.2⟩, fun y m v e => (h.trace_height_bound y m v e).imp_right fun b z => (b z).trans
-      (mul_le_mul_of_nonneg_right (Nat.cast_le.2 a) (hDivMulLe.GaloisTransferData.domainPairMatrix_nonneg m.1 v))⟩
+      (mul_le_mul_of_nonneg_right (Nat.cast_le.2 a) (ModularFunctionBounds.GaloisTransferData.domainPairMatrix_nonneg m.1 v))⟩
 theorem gradingRep_inf_mul {Γ' : Subgroup (IntGL D.n)} {Y' : ℕ} (L : GradingRep D Γ Y) (L' : GradingRep D Γ' Y') : GradingRep D (Γ ⊓ Γ') (Y * Y') :=
   ⟨inf_le_left.trans L.1, Nat.pos_of_ne_zero (Subgroup.relIndex_inf_ne_zero L.2.1.ne' L'.2.1.ne'),
     Subgroup.relIndex_inf_le.trans (Nat.mul_le_mul L.2.2 L'.2.2)⟩
@@ -64,4 +64,4 @@ theorem holomorphic_comp_period_map {u : CoordinateFamily g → ℂ} (a : Siegel
   exact ⟨_, DifferentiableOn.comp a (differentiableOn_pi.2 fun i => differentiableOn_pi.2 (p1 i))
     (Set.forall_mem_image.2 fun y m => Set.mem_of_eq_of_mem (e y m).symm (periodPoint_mem_siegel h m)), fun y m => congrArg u (e y m)⟩
 
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

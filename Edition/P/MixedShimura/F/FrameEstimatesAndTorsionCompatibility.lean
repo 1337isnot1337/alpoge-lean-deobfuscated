@@ -10,7 +10,7 @@ import P.Siegel.T.ThetaDualLatticeBound
 set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.MixedArithmeticBounds
-open Matrix Complex NumberField Siegel2 Siegel2.hErrorNonneg2
+open Matrix Complex NumberField Siegel2 Siegel2.ThetaAndLieBounds
 open MixedShimura2.Special2 (projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio valClosure ThetaLineGaloisCompatibility)
 open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives twistedTranslate)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -56,7 +56,7 @@ theorem arithmetic_estimates_of_ext : BasePeriodBoundsFromExt := by
   have m0 : 0 < m := by omega
   have hI : I ∈ k := ex_pow_eq_ex_mul m0 ▸ pow_mem hk.2.2.1 _
   have D := d3 _ _ _ _ g k η ((d0 _ _ _ _ s s0).1 T) ((d0 _ _ (-hcLe2 τ) _ s s0).2.1 g (two_pow_d_le_D g τ hk.1)) hI hInitialCondition (fun c => by
-    have : (s • hErrorNonneg2.realOrder τ) (ThetaMatrixArithmetic.cellsFromWires c) = s * thetaConstantAtLevel (4 * m) τ fun i => ⟨c i * (2 * m), by
+    have : (s • ThetaAndLieBounds.realOrder τ) (ThetaMatrixArithmetic.cellsFromWires c) = s * thetaConstantAtLevel (4 * m) τ fun i => ⟨c i * (2 * m), by
         have := (c i).2
         nlinarith⟩ := by
       rw [thetaConstantAtLevel, ← val, Pi.smul_apply, smul_eq_mul]

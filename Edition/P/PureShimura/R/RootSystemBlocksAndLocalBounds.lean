@@ -9,13 +9,13 @@ import P.PureShimura.A.ArithmeticPointBoundInputs
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix NumberField
 open L (harm)
 open Transfer4 (Lower2)
 open E (ComplexSubfield IsMinimalFlat)
 open GeometricPointStabilizers (AllIntegral FrameworkConditions IsEquivariantEmbedding DiagonalTorsion ExplicitAbc respectsWeights toFamily2 hScaledBound)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open W (isIrreducibleDatum)
 
 section
@@ -138,4 +138,4 @@ def RetractionForLocalCharts : Prop := ∀ D D' : Datum2, ∃ (c : ℕ) (F₀ : 
   ∀ y y' U U' β e e' ψ (N N' : ℕ), D.IsMinimalLie U y → D'.IsMinimalLie U' y' → ExplicitAbc ψ U U' β e e' → D.PrimePowerOrbitLocalSpec (toFamily2 D U) N → D'.PrimePowerOrbitLocalSpec (toFamily2 D' U') N' →
     productCoeff D.L D'.L e e' ψ ∧ (∀ σ : ℂ ≃+* ℂ, IsRelated2 F₀ σ (.refl ℂ) → e.map σ = e → ψ.map σ = ψ) ∧ ∀ T (R : RootDecomposition D.L T), R.BoxRow e →
       0 < c ∧ IsIntegralWithDenom (c * N ^ 2) e ∧ IsIntegralWithDenom (c * N' ^ 2) e'
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

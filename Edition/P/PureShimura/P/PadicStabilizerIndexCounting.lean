@@ -95,7 +95,7 @@ theorem mul39 {N N' : ℕ} {α β : SquareMatrix n ℚ} (a : Lower2 N α) (b : L
   · rw [show domainActionMatrix ℚ A = _ from a3, show domainActionMatrix ℚ B = _ from hFactorEq, smul_mul_smul_comm, Nat.cast_mul]
   · rw [show domainActionMatrix ℚ B' = _ from hCostLe2, show domainActionMatrix ℚ A' = _ from hCostLe, smul_mul_smul_comm, Nat.cast_mul, mul_comm, Matrix.mul_inv_rev]
 omit [Fact l.Prime] in
-theorem lower_one_intCast (γ : IntGL n) : Lower2 1 (hEAux7.std_properties γ).1 := ⟨one_pos, ((isUnit_iff_isUnit_det _).1 (hEAux7.std_properties γ).isUnit).ne_zero, γ.1, γ⁻¹.1,
+theorem lower_one_intCast (γ : IntGL n) : Lower2 1 (PadicLevelBounds.std_properties γ).1 := ⟨one_pos, ((isUnit_iff_isUnit_det _).1 (PadicLevelBounds.std_properties γ).isUnit).ne_zero, γ.1, γ⁻¹.1,
   by rw [Nat.cast_one, one_smul]; rfl, by rw [Nat.cast_one, one_smul, ← coe_units_inv]; rfl⟩
 omit [Fact l.Prime] in
 theorem exists_finset_representatives {A B : Type} [Inhabited A] {S : Set A} {s : Finset B} {R : A → B → Prop} (h : ∀ a ∈ S, ∃ t ∈ s, R a t) :
@@ -106,7 +106,7 @@ theorem exists_finset_representatives {A B : Type} [Inhabited A] {S : Set A} {s 
     ⟨f t, Finset.mem_image_of_mem f v, (q t ⟨a, u, w⟩).1, t, w, (q t ⟨a, u, w⟩).2⟩⟩
 
 variable {D : Datum2} {𝔥 : centralizerSet D.n ℚ_[l]} {γ : IntGL D.n} {ε T : SquareMatrix D.n ℚ_[l]}
-abbrev toPadicGL (l : ℕ) [Fact l.Prime] : IntGL n →* QuadraticFieldExtensionBound n l := (hEAux7.shiftedCoordEval l).comp hEAux7.std_properties
+abbrev toPadicGL (l : ℕ) [Fact l.Prime] : IntGL n →* QuadraticFieldExtensionBound n l := (PadicLevelBounds.shiftedCoordEval l).comp PadicLevelBounds.std_properties
 theorem toPadicGL_val (γ : IntGL n) : (toPadicGL l γ).1 = intMatrixCastLinearMap l γ.1 := ratCast_intMap_eq_padicCast _
 variable (m 𝔥) in
 def levelSubgroup2 : Subgroup (IntGL D.n) := D.level2 3 ⊓ (SubmoduleModel m D.L 𝔥).comap (toPadicGL l)
@@ -139,13 +139,13 @@ theorem stepIndex (rowSchedule : scaleFactor5.RationalProjection2.spanCondition)
   rw [← hLeMul3, ← hLeMul3, ← coe_units_inv]
   exact this.2
 omit [Fact l.Prime] in
-theorem mem_degreeBlock2 {g : hEAux7.FiniteGrowthAlgebra D.n} (a : D.Hom D g.1) (b : g.1 ∈ linearCombo D.L ℚ) : g ∈ hEAux7.Q D :=
+theorem mem_degreeBlock2 {g : PadicLevelBounds.FiniteGrowthAlgebra D.n} (a : D.Hom D g.1) (b : g.1 ∈ linearCombo D.L ℚ) : g ∈ PadicLevelBounds.Q D :=
   ⟨⟨⟨a.1, harm.inv2 a.1 g.mul_inv⟩, fun X c => (mem_rat_centralizer_iff.1 b X c).symm, fun X c => (mem_rat_centralizer_iff.1 (inv_mem_centralizer b g.mul_inv) X c).symm⟩,
     Subgroup.subset_closure a⟩
 omit [Fact l.Prime] in
 theorem intCast_mem_doubleCentralizer (ul : CongruenceElementsCommuteWithEndos) (h : γ ∈ D.level2 3) : Transfer4.queryKey γ.1 ∈ linearCombo D.L ℚ :=
   mem_rat_centralizer_iff.2 (ul D 2 3 Nat.prime_two le_rfl (by decide) _ (intCast_mem_residues_of_congruence two_pos h))
-theorem toPadic_mem_centralGroup {g : hEAux7.FiniteGrowthAlgebra D.n} (h : g ∈ hEAux7.Q D) : hEAux7.shiftedCoordEval l g ∈ tracedHeight l D.L :=
+theorem toPadic_mem_centralGroup {g : PadicLevelBounds.FiniteGrowthAlgebra D.n} (h : g ∈ PadicLevelBounds.Q D) : PadicLevelBounds.shiftedCoordEval l g ∈ tracedHeight l D.L :=
   have a : harm D.L g.1 := h.1.1.1
   have b : g.1 ∈ linearCombo D.L ℚ := mem_rat_centralizer_iff.2 fun X c => (h.1.2.1 X c).symm
   show harm D.L (hqMem3 ℚ_[l] g.1) ∧ hqMem3 ℚ_[l] g.1 ∈ linearCombo D.L ℚ_[l] from ⟨isAut_map_ringHom (Rat.castHom ℚ_[l]) a, ratCast_mem_centralizer b⟩
@@ -154,45 +154,45 @@ theorem absoluteConsts_mono {Γ Ξ bigSet d} (h : absoluteConstsBounded D Γ big
   let ⟨k, U, x, d, p, q, H⟩ := h
   ⟨k, U, x, d, p, q, fun y u => H y (e u)⟩
 variable (T 𝔥 m) in
-def productOperator (c : ε ∈ adCentralizer D.L ℚ_[l]) (i : ε * ε = ε) (N : ℕ) : Set (hEAux7.FiniteGrowthAlgebra D.n) := {δ | δ ∈ hEAux7.Q D ∧ δ ≠ 1 ∧ Lower2 N δ.1 ∧
-  ∃ κ : tracedHeight l D.L, (hEAux7.shiftedCoordEval l δ * κ.1).1 = κ.1.1 * T ∧ AlgebraicIdempotentExists c i κ ∈ SubmoduleModel m D.L 𝔥}
+def productOperator (c : ε ∈ adCentralizer D.L ℚ_[l]) (i : ε * ε = ε) (N : ℕ) : Set (PadicLevelBounds.FiniteGrowthAlgebra D.n) := {δ | δ ∈ PadicLevelBounds.Q D ∧ δ ≠ 1 ∧ Lower2 N δ.1 ∧
+  ∃ κ : tracedHeight l D.L, (PadicLevelBounds.shiftedCoordEval l δ * κ.1).1 = κ.1.1 * T ∧ AlgebraicIdempotentExists c i κ ∈ SubmoduleModel m D.L 𝔥}
 set_option maxHeartbeats 800000 in
-theorem count_bound_by_cover (exists_fourth_roots : hEAux7.fixedPointOrbitBound) (ul : CongruenceElementsCommuteWithEndos) {w r Δ : ℕ} {z : _ → Fin r → ℂ} (em : W.CoordinateRankEmbedding D 3 w z Δ) (N : ℕ) (c : ε ∈ adCentralizer D.L ℚ_[l])
+theorem count_bound_by_cover (exists_fourth_roots : PadicLevelBounds.fixedPointOrbitBound) (ul : CongruenceElementsCommuteWithEndos) {w r Δ : ℕ} {z : _ → Fin r → ℂ} (em : W.CoordinateRankEmbedding D 3 w z Δ) (N : ℕ) (c : ε ∈ adCentralizer D.L ℚ_[l])
     (i : ε * ε = ε) (b : ‖ε‖ ≤ 1) (h : ∀ a ∈ 𝔥, ε *ᵥ a = a) (t : T * ε = ε * T) : ∃ C, ∀ (m : ℕ) (s : Finset (SquareMatrix D.n ℚ_[l])) Ξ,
     (∀ g, hHeightAux4 D.L g → g * T = T * g → ∃ g' ∈ s, hHeightAux4 D.L g' ∧ ApproxPreserves 𝔥 m (g'⁻¹ * g)) →
     (∀ y ∈ Ξ, y ∈ D.X ∧ ∃ δ ∈ productOperator m 𝔥 T c i N, reindexRat δ.1 y = y) → absoluteConstsBounded D (levelSubgroup2 m 𝔥) Ξ (s.card * C) := by
   obtain ⟨c₀, exists_fourth_roots⟩ := exists_fourth_roots D.n
   refine ⟨(Δ + N + 2) ^ c₀, fun m s Ξ hs hXiBound => ?_⟩
-  have lq : ∀ g ∈ (D.level2 3).map hEAux7.std_properties, g ∈ hEAux7.Q D ∧ Lower2 1 g.1 ∧ hEAux7.shiftedCoordEval l g ∈ rangeSubfield2 l D.L := by
+  have lq : ∀ g ∈ (D.level2 3).map PadicLevelBounds.std_properties, g ∈ PadicLevelBounds.Q D ∧ Lower2 1 g.1 ∧ PadicLevelBounds.shiftedCoordEval l g ∈ rangeSubfield2 l D.L := by
     rintro _ ⟨γ, u, rfl⟩
     exact ⟨mem_degreeBlock2 (intCast_mem_residues_of_congruence two_pos u).1 (intCast_mem_doubleCentralizer ul u), lower_one_intCast γ, congruence_mem_boundedAut u⟩
   have hPreservesGroup : ∀ u : tracedHeight l D.L, u.1 ∈ rangeSubfield2 l D.L → AlgebraicIdempotentExists c i u ∈ rangeSubfield2 l D.L := fun u k => proj_mem_boundedAut b (norm_mul_le_one3 b k.2.1) (norm_mul_le_one3 b k.2.2)
   refine absoluteConsts_mono (exists_fourth_roots D w r z Δ N _ s.card (levelSubgroup2 m 𝔥)
-    (fun δ => {g | δ.2 = δ.1 ∧ g ∈ (D.level2 3).map hEAux7.std_properties ∧ g⁻¹ * δ.1 * g ∈ productOperator m 𝔥 T c i N}) le_rfl em (stabilizer_has_level le_rfl) fun δ => ⟨?_, ?_⟩)
+    (fun δ => {g | δ.2 = δ.1 ∧ g ∈ (D.level2 3).map PadicLevelBounds.std_properties ∧ g⁻¹ * δ.1 * g ∈ productOperator m 𝔥 T c i N}) le_rfl em (stabilizer_has_level le_rfl) fun δ => ⟨?_, ?_⟩)
     fun y u => ?_
   rotate_right
   · obtain ⟨v, δ, a, e⟩ := hXiBound y u
     exact ⟨(δ, δ), 1, ⟨rfl, one_mem _, by simpa using a⟩, y, v, e, e, ((congrArg (· *ᵥ y) realMatrix_one).trans (one_mulVec y)).symm⟩
   · rintro g ⟨e, u, a⟩
     have e' : δ.1 = g * (g⁻¹ * δ.1 * g) * g⁻¹ := by group
-    have o : δ.1 ∈ hEAux7.Q D ∧ Lower2 N δ.1.1 := e' ▸ ⟨mul_mem (mul_mem (lq g u).1 a.1) (inv_mem (lq g u).1), by
+    have o : δ.1 ∈ PadicLevelBounds.Q D ∧ Lower2 N δ.1.1 := e' ▸ ⟨mul_mem (mul_mem (lq g u).1 a.1) (inv_mem (lq g u).1), by
       simpa only [one_mul, mul_one, Units.val_mul] using mul39 (mul39 (lq g u).2.1 a.2.2.1) (lq _ (inv_mem u)).2.1⟩
     refine ⟨(lq g u).1, fun z => a.2.1 (by simp [z]), by simpa [e] using o, fun γ v => ⟨by rw [e], mul_mem v u, ?_⟩⟩
     rwa [show (γ * g)⁻¹ * (γ * δ.1 * γ⁻¹) * (γ * g) = g⁻¹ * δ.1 * g by group]
-  · have e : ∀ g, g ∈ (D.level2 3).map hEAux7.std_properties → g⁻¹ * δ.1 * g ∈ productOperator m 𝔥 T c i N → ∃ κ g' : tracedHeight l D.L, g'.1 = hEAux7.shiftedCoordEval l g ∧
-        AlgebraicIdempotentExists c i κ ∈ SubmoduleModel m D.L 𝔥 ∧ (hEAux7.shiftedCoordEval l δ.1).1 * (g' * κ).1.1 = (g' * κ).1.1 * T := fun g u ⟨_, _, _, κ, a, a'⟩ =>
-      ⟨κ, ⟨_, toPadic_mem_centralGroup (lq g u).1⟩, rfl, a', show _ * (hEAux7.shiftedCoordEval l g * κ.1).1 = (hEAux7.shiftedCoordEval l g * κ.1).1 * T by
+  · have e : ∀ g, g ∈ (D.level2 3).map PadicLevelBounds.std_properties → g⁻¹ * δ.1 * g ∈ productOperator m 𝔥 T c i N → ∃ κ g' : tracedHeight l D.L, g'.1 = PadicLevelBounds.shiftedCoordEval l g ∧
+        AlgebraicIdempotentExists c i κ ∈ SubmoduleModel m D.L 𝔥 ∧ (PadicLevelBounds.shiftedCoordEval l δ.1).1 * (g' * κ).1.1 = (g' * κ).1.1 * T := fun g u ⟨_, _, _, κ, a, a'⟩ =>
+      ⟨κ, ⟨_, toPadic_mem_centralGroup (lq g u).1⟩, rfl, a', show _ * (PadicLevelBounds.shiftedCoordEval l g * κ.1).1 = (PadicLevelBounds.shiftedCoordEval l g * κ.1).1 * T by
         rw [Units.val_mul _ κ.1, mul_assoc, ← a, ← Units.val_mul, ← Units.val_mul, ← Units.val_mul, map_mul, map_mul, map_inv]
         exact congrArg _ (by group)⟩
-    by_cases z : ∃ g, g ∈ (D.level2 3).map hEAux7.std_properties ∧ g⁻¹ * δ.1 * g ∈ productOperator m 𝔥 T c i N
+    by_cases z : ∃ g, g ∈ (D.level2 3).map PadicLevelBounds.std_properties ∧ g⁻¹ * δ.1 * g ∈ productOperator m 𝔥 T c i N
     swap
     · exact ⟨∅, Nat.zero_le _, fun g u => (z ⟨g, u.2⟩).elim⟩
     obtain ⟨g₀, u₀, a₀⟩ := z
     obtain ⟨uNext, g₁, e₀, p₀, q₀⟩ := e g₀ u₀ a₀
     have k₀ : AlgebraicIdempotentExists c i (g₁ * uNext) ∈ rangeSubfield2 l D.L := map_mul (AlgebraicIdempotentExists c i) _ _ ▸ mul_mem (hPreservesGroup _ (e₀ ▸ (lq _ u₀).2.2)) p₀.1
     generalize g₁ * uNext = v at q₀ k₀
-    obtain ⟨s', s1, s2⟩ := exists_finset_representatives (s := s) (S := {g | g ∈ (D.level2 3).map hEAux7.std_properties ∧ g⁻¹ * δ.1 * g ∈ productOperator m 𝔥 T c i N}) (R := fun g t =>
-      ∃ (g' : tracedHeight l D.L) (u : QuadraticFieldExtensionBound D.n l), g'.1 = hEAux7.shiftedCoordEval l g ∧ u.1 = t ∧ u⁻¹ * ((AlgebraicIdempotentExists c i v)⁻¹ * AlgebraicIdempotentExists c i g') ∈ SubmoduleModel m D.L 𝔥) fun g u => by
+    obtain ⟨s', s1, s2⟩ := exists_finset_representatives (s := s) (S := {g | g ∈ (D.level2 3).map PadicLevelBounds.std_properties ∧ g⁻¹ * δ.1 * g ∈ productOperator m 𝔥 T c i N}) (R := fun g t =>
+      ∃ (g' : tracedHeight l D.L) (u : QuadraticFieldExtensionBound D.n l), g'.1 = PadicLevelBounds.shiftedCoordEval l g ∧ u.1 = t ∧ u⁻¹ * ((AlgebraicIdempotentExists c i v)⁻¹ * AlgebraicIdempotentExists c i g') ∈ SubmoduleModel m D.L 𝔥) fun g u => by
         obtain ⟨κ, g', e1, p, q⟩ := e g u.1 u.2
         have k : AlgebraicIdempotentExists c i (v⁻¹ * (g' * κ)) ∈ rangeSubfield2 l D.L := by
           rw [map_mul, map_mul, map_inv]

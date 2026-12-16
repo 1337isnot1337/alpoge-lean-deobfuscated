@@ -10,7 +10,7 @@ public import Mathlib.RingTheory.Valuation.LocalSubring
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 
 namespace FiniteChartIntegralCharacterization
 
@@ -37,4 +37,4 @@ theorem finite_chart_integral_char : FiniteChartIntegralCharacterization := by
   rw [mem_finite_chart_iff_expansion, ← Algebra.adjoin_eq_ring_closure, mem_integralClosure_iff]
   exact Iff.rfl
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

@@ -12,8 +12,8 @@ import P.PureShimura.C.CongruenceReductionSeparation
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.firstRadius
-open Matrix MvPolynomial Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+namespace PureShimura2.ModelValuationsAndHeights.firstRadius
+open Matrix MvPolynomial Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.EntrywiseAnalyticAt.P PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity
 open PureShimura2.heightSubmodule.P (mem_algebraicNumbers_iff3)
 open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (AlgNumbers GaloisRelated)
@@ -151,4 +151,4 @@ theorem embed2 (a2 : Siegel2.F.GaloisTransitivity) (dq : Siegel2.uniformHeightOr
     rw [← reindex_mul, b.inv.2, reindex_one] at this
     exact this
 
-end PureShimura2.hLtMulDivSucc.firstRadius
+end PureShimura2.ModelValuationsAndHeights.firstRadius

@@ -123,7 +123,7 @@ theorem main' {Φ : Type} {ρ : Φ → G →+ G} {φ₁ : Φ} (R : firstRadius �
   linear_combination (norm := abel) u0
 end IsLimitData
 end PureShimura2.N.A
-namespace PureShimura2.N.hBound6
+namespace PureShimura2.N.NilpotentOrbitDegeneration
 open Matrix Complex Filter Topology PureShimura2.L
 open NormedSpace (exp)
 def TaggedIndex (D : Datum2) (B : ℝ) (Y : Vec2 D.n ℝ) : Prop := ∀ x ∈ D.X, ∃ y, D.IsAdjointDomainShift (I • permutationTags Y) x y ∧ (y + (2 : ℝ)⁻¹ • Y) ⬝ᵥ D.twistedKillingForm x *ᵥ (y + (2 : ℝ)⁻¹ • Y) ≤ B
@@ -243,7 +243,7 @@ theorem exists_ultrafilter_cone_data (P : IntGL D.n) {c : ℝ} (c0 : 0 < c) (�
   · obtain ⟨t, t0, q⟩ := (a2 j).2.2.1
     exact ((continuous_const_smul t).continuousAt.eventually (mem_interior_iff_mem_nhds.1 q)).mono fun Y a b =>
       (hs _ (a2 j).1).2.2.2 Y ((u1 _).ge b) t t0 a
-end PureShimura2.N.hBound6
+end PureShimura2.N.NilpotentOrbitDegeneration
 namespace PureShimura2.EntrywiseAnalyticAt.G
 open Matrix Filter Topology PureShimura2.L NormedSpace
 theorem exists_rational_eigenprojections {D : Datum2} {x h : Vec2 D.n ℝ} (t : IsSplitGadget D.L x h) {X : Vec2 D.n ℚ} (hX : countable_algebraicClosure_rat X ∈ traceOrthogonalCenter D.L h)

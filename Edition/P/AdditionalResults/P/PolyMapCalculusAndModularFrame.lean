@@ -16,7 +16,7 @@ open Metric Set Module
 
 noncomputable section
 
-namespace hLambdaBounds
+namespace ModularStripCharts
 
 section basic
 variable {X : Type} {C : LocalAlgebraicChart X}
@@ -141,7 +141,7 @@ theorem two_pow_mono (U : Set ℂ) : IsPolyMap (modularChart U) 1 complex_rho_gr
 theorem hStep16 (U : Set ℂ) : IsPolyMap (modularChart U) 1 hComp10 :=
   complex_right_base_supplement.2 ⟨ArithmeticCompatibleForms.gen (by simp [modularChart]), ArithmeticCompatibleForms.gen (by simp [modularChart])⟩
 
-theorem frame_reduction_of_injective_coord (h0 : hJ8) (hd : ChartClosureRules) {U : Set ℂ} (hU : IsOpen U) (hs : U ⊆ ModularUnlikelyIntersections.upperHalf)
+theorem frame_reduction_of_injective_coord (h0 : ModularDifferentialIdentities) (hd : ChartClosureRules) {U : Set ℂ} (hU : IsOpen U) (hs : U ⊆ ModularUnlikelyIntersections.upperHalf)
     (h : (InjOn complex_rho_grade_two_blocks U ∧ ∀ z ∈ U, hComp10 z ≠ 0) ∨ (InjOn hComp10 U ∧ ∀ z ∈ U, complex_rho_grade_two_blocks z ≠ 0)) : FrameReduction (modularChart U) 5 := by
   have s0 : ∀ z ∈ U, widthBound z ≠ 0 := fun z hz => (h0.1 z (hs hz)).1
   have hCubicIdentityOnU : ∀ z ∈ U, complex_rho_grade_two_blocks z ^ 3 - hComp10 z ^ 2 = 1728 := fun z hz => (h0.1 z (hs hz)).2.2.1
@@ -192,7 +192,7 @@ theorem frame_reduction_of_injective_coord (h0 : hJ8) (hd : ChartClosureRules) {
     rintro g (rfl | rfl | rfl | rfl) e
     exacts [(a3 e).1, (a3 e).2, (a2 e).1, (a2 e).2]
 
-end hLambdaBounds
+end ModularStripCharts
 
 end
 

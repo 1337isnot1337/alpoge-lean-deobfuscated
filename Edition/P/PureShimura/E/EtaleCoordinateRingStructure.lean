@@ -10,7 +10,7 @@ import P.PureShimura.E.EtaleChartsOverWittLikeRings
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.extendLie.R
-open hCoordBounds.E
+open FrobeniusChartsAndTransfer.E
 open Ideal (span)
 open Ideal.Quotient (mk mk_surjective eq_zero_iff_mem)
 open MvPolynomial (eval₂Hom eval₂Hom_X' X)
@@ -195,7 +195,7 @@ theorem padicLift_iff {ι : R →+* S} : tailComplementSum p ι ↔ isChartPlace
 theorem isDomain_quotient_of_padicLift {ι : R →+* S} (i : EquivariantBasisChanges p ι) [IsDomain (R ⧸ I p R)] : IsDomain (S ⧸ I p S) :=
   (RingEquiv.ofBijective _ (frame_compatibility_map_iff.1 i)).symm.toMulEquiv.isDomain _
 theorem torsion_bound_of_projection_inputs : UniversalLiftExists := fun p n R _ t hp ⟨h, _, _⟩ => by
-  refine ⟨by simpa only [padicLift_iff] using hCoordBounds.E.torsion_bound_of_projection_inputs (natCast_isRegular h hp.pos), fun S _ ι c => ?_⟩
+  refine ⟨by simpa only [padicLift_iff] using FrobeniusChartsAndTransfer.E.torsion_bound_of_projection_inputs (natCast_isRegular h hp.pos), fun S _ ι c => ?_⟩
   obtain ⟨c, i⟩ := padicLift_iff.1 c
   have := isDomain_quotient_of_padicLift i
   have := isNoetherianRing_of_finiteType h

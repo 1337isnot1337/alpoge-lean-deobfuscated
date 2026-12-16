@@ -16,9 +16,9 @@ open Metric Set Module
 
 noncomputable section
 
-namespace hJCube
+namespace CuspCharts
 
-open hLambdaBounds
+open ModularStripCharts
 
 theorem fderiv_re_mul_conj {f g : ℂ → ℂ} {f' g' z : ℂ} (hf : HasDerivAt f f' z) (hg : HasDerivAt g g' z) (e : ℂ) :
     fderiv ℝ (fun w => (f w * (starRingEnd ℂ) (g w)).re) z e =
@@ -67,7 +67,7 @@ theorem re_conj_product_identity {c d e : ℂ} :
     Complex.neg_re, Complex.neg_im, pow_two]
   ring
 
-theorem hasDerivAt_weighted_term (h0 : hJ8) (a : ℂ) {z : ℂ} (hz : z ∈ ModularUnlikelyIntersections.upperHalf) (hn : complex_rho_grade_two_blocks z ≠ 0) :
+theorem hasDerivAt_weighted_term (h0 : ModularDifferentialIdentities) (a : ℂ) {z : ℂ} (hz : z ∈ ModularUnlikelyIntersections.upperHalf) (hn : complex_rho_grade_two_blocks z ≠ 0) :
     HasDerivAt (fun w => (w - a) * widthBound w * (seq2 w * seq2 w))
       (widthBound z * seq2 z ^ 2 * (1 + (z - a) * twoPiI * (hParam3 z / 6 + 2 / 3 * (eisensteinSix z / eisensteinFour z)))) z := by
   obtain ⟨s0, -, -, -, hHasDeriv4, -, -, -⟩ := h0.1 z hz
@@ -82,7 +82,7 @@ theorem hasDerivAt_weighted_term (h0 : hJ8) (a : ℂ) {z : ℂ} (hz : z ∈ Modu
   field_simp
   ring
 
-theorem hDistLe5 (h0 : hJ8) (a : ℂ) {z : ℂ} (hz : z ∈ ModularUnlikelyIntersections.upperHalf) (hn : complex_rho_grade_two_blocks z ≠ 0) :
+theorem hDistLe5 (h0 : ModularDifferentialIdentities) (a : ℂ) {z : ℂ} (hz : z ∈ ModularUnlikelyIntersections.upperHalf) (hn : complex_rho_grade_two_blocks z ≠ 0) :
     HasDerivAt (fun w => (w - a) * widthBound w * (taggedConsistencyRows w - hComp10 w * seq2 w))
       (widthBound z * (taggedConsistencyRows z - hComp10 z * seq2 z) + (z - a) * twoPiI * widthBound z ^ 2 *
         ((taggedConsistencyRows z - hComp10 z * seq2 z) ^ 2 / 12 + 720 * seq2 z ^ 2)) z := by
@@ -94,7 +94,7 @@ theorem hDistLe5 (h0 : hJ8) (a : ℂ) {z : ℂ} (hz : z ∈ ModularUnlikelyInter
   linear_combination ((z - a) * twoPiI * widthBound z ^ 2 * complex_rho_grade_two_blocks z * (-1 / 3 - 5 * (complex_rho_grade_two_blocks z * seq2 z - 1) / 12)) * hc +
     ((z - a) * twoPiI * widthBound z ^ 2 * (5 / 12) * seq2 z ^ 2) * hS0Spec
 
-end hJCube
+end CuspCharts
 
 end
 

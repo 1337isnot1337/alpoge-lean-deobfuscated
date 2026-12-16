@@ -11,7 +11,7 @@ public import P.Arithmetic.D.DifferentialsRankOneOverCurve
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 namespace UniformizerDerivativeBound
 
 open Polynomial IntermediateField
@@ -254,4 +254,4 @@ theorem establish_uniformizer_derivative_bound : UniformizerDerivativeBound := b
   rw [← inv_div]
   exact (O.valuation_le_one_iff _).mp (by rw [map_inv₀, hValOne, inv_one])
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

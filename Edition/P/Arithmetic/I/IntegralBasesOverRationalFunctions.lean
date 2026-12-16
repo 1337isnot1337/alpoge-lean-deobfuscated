@@ -12,7 +12,7 @@ public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial IntermediateField
 
 section Reduced
@@ -42,4 +42,4 @@ structure IsNormalizedIntegralBasis {ι : Type} [Fintype ι] (t : K) (ω : ι �
 
 end Reduced
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

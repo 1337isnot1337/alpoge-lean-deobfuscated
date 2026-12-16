@@ -34,8 +34,8 @@ theorem domain_condition_of_ack_bound {D : Datum2} {R b : ℕ} (s : isBoundedDat
   have := everyAtom.real_equivalence_extension.hcLe3 s.1
   have : DomainSizeBound (hcLe3 s.1) D 0 := ⟨s⟩
   obtain ⟨c, -, Z⟩ := GrowthHypothesis.hPrimeCase D.n
-  have o : {v | c * hPowDiv2.domainSeparation D D.y₀ v < 1} ∈ nhds D.y₀ :=
-    (isOpen_lt (by unfold hPowDiv2.domainSeparation hPowDiv2.hPolar; fun_prop) continuous_const).mem_nhds (by simp [hPowDiv2.domainSeparation, hPowDiv2.hPolar])
+  have o : {v | c * SubdataAndModularForms.domainSeparation D D.y₀ v < 1} ∈ nhds D.y₀ :=
+    (isOpen_lt (by unfold SubdataAndModularForms.domainSeparation SubdataAndModularForms.hPolar; fun_prop) continuous_const).mem_nhds (by simp [SubdataAndModularForms.domainSeparation, SubdataAndModularForms.hPolar])
   obtain ⟨q, a, h⟩ := everyAtom.exists_finite_valuation_conditions (Fin D.n) _ (fun v => ∃ x ∈ D.X, ad D.L ℝ v *ᵥ x = 0 ∧ ∀ w, ad D.L ℝ v *ᵥ w = 0 → ad D.L ℝ x *ᵥ w = 0)
     ((hcLe3 s.1).exists_model_with_given_periods 60) (le_affineLineGrading_of_le (hcLe3 s.1) _ 60) (predicate_bound_of_prod_unit (hcLe3 s.1) 60) ⟨D.y₀, mem_interior_iff_mem_nhds.2 (Filter.mem_of_superset o fun v o =>
       (Z D le_rfl _ (mem_connectedComponentIn D.mem) v (le_of_lt o)).imp fun x k => ⟨k.1, (k.2.2.1 x k.1).2 rfl, k.2.2.2⟩)⟩

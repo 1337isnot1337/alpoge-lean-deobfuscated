@@ -59,8 +59,8 @@ theorem derivation_eq_fderiv_chart : FrobeniusValuationExistence := fun l hl w F
   obtain ⟨j, h⟩ := exists_alg_closed_iso_extending (K := ℂ) (Cardinal.aleph0_lt_continuum.trans_eq Cardinal.mk_complex.symm)
     ((nonempty_ringEquiv_complex l).elim fun j => Cardinal.mk_congr j.toEquiv) ι
   replace e : ∀ z ∈ F', ‖j z‖ < 1 ↔ w.ν z < 1 := fun z m => by rw [show j z = _ from h ⟨z, m⟩]; exact e _
-  refine ⟨hEAux7.HasBoundedProjectiveCoords.bracket2 j, (hEAux7.HasBoundedProjectiveCoords.bracket2 j).powAct w.σ F inferInstance fun z m => (e _ (f2 z m)).trans (by rw [(w.fr z).1]; exact (e z (f1 m)).symm),
-    fun s d => ⟨fun z m => (hEAux7.HasBoundedProjectiveCoords.bracket2 j).fix z fun τ c => j.injective (AlgHom.congr_fun (eq_of_coordinates_agree
+  refine ⟨PadicLevelBounds.HasBoundedProjectiveCoords.bracket2 j, (PadicLevelBounds.HasBoundedProjectiveCoords.bracket2 j).powAct w.σ F inferInstance fun z m => (e _ (f2 z m)).trans (by rw [(w.fr z).1]; exact (e z (f1 m)).symm),
+    fun s d => ⟨fun z m => (PadicLevelBounds.HasBoundedProjectiveCoords.bracket2 j).fix z fun τ c => j.injective (AlgHom.congr_fun (eq_of_coordinates_agree
       (ι := ((τ.trans j).toRingHom.comp (algebraMap F ℂ)).toRatAlgHom) (ι' := (j.toRingHom.comp (algebraMap F ℂ)).toRatAlgHom)
       (fun a => ?_) (mt (norm_intCast_lt_one_iff2 l _).1 d)) ⟨z, m⟩), fun m u ζ _ o a b => ?_⟩⟩
   · let f := j.toRingHom.comp (algebraMap (𝓞 F) ℂ)
@@ -68,9 +68,9 @@ theorem derivation_eq_fderiv_chart : FrobeniusValuationExistence := fun l hl w F
     have := residueIdeal_isPrime f i
     obtain ⟨r, t : ‖j _‖ < 1⟩ := upper_companion (l := l) (lowerTail f i) (show ‖f _‖ < 1 by simpa using (norm_intCast_lt_one_iff2 l l).2 dvd_rfl) (a := a)
       ((e _ (f1 (a - a ^ l).1.2)).2 (by
-        have := (w.fr a.1.1).2 (hEAux7.HasBoundedProjectiveCoords.nu_le_one_of_isIntegral ⟨w.ν, w.add7⟩ (map_isIntegral_int (algebraMap F ℂ) a.isIntegral_coe))
+        have := (w.fr a.1.1).2 (PadicLevelBounds.HasBoundedProjectiveCoords.nu_le_one_of_isIntegral ⟨w.ν, w.add7⟩ (map_isIntegral_int (algebraMap F ℂ) a.isIntegral_coe))
         rwa [show w.σ a.1.1 = a.1.1 from (mem_fixingSubgroup_iff IsIntegralAutomorph).1 s _ a.1.2] at this))
-    have t' : ‖j (τ _)‖ < 1 := ((hEAux7.HasBoundedProjectiveCoords.bracket2 j).iso τ c _).trans_lt t
+    have t' : ‖j (τ _)‖ < 1 := ((PadicLevelBounds.HasBoundedProjectiveCoords.bracket2 j).iso τ c _).trans_lt t
     simp only [map_sub, map_intCast] at t t'
     exact degree_blockSum_ge t' t
   · obtain ⟨g, f⟩ := exists_galois_conj_of_pow_eq (x := j u) (y := j (ζ * u)) o (by rw [← map_pow, a, map_natCast])

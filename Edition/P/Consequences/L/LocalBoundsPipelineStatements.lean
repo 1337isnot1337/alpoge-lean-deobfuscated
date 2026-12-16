@@ -53,8 +53,8 @@ def LocalBoundsReduction : Prop := AbsoluteValueRestrictionExistence → Arithme
     LocalAuxiliaryFunctionBounds G → SpecializedFormsCommonZero G → SpecializedFormCoefficientHeight G → SubstitutedFormRestrictions G → WeightedCoordinatePowerBound G → LocalSpecializationBoundsData G'
 
 def MainPipelineReduction : Prop := ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.LogProductFormula2 →
-  ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.InverseNatFiniteLogSum → ArithmeticCore.hData34.heightBound29.WeightedMixedDifferenceBound → ArithmeticCore.hData34.heightBound29.WeightedPositiveDifferenceBound →
-  ArithmeticCore.hData34.heightBound29.WeightedZeroSumLowerBound → ArithmeticCore.hData34.heightBound29.NonarchimedeanDeterminantBound → ArithmeticCore.hData34.heightBound29.LocalLogDerivativeBounds → OrderedDerivativeFamilies → AbsoluteValueRestrictionExistence → EvaluationRatioSeparationReduction → LocalBoundsReduction →
+  ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.InverseNatFiniteLogSum → ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.WeightedMixedDifferenceBound → ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.WeightedPositiveDifferenceBound →
+  ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.WeightedZeroSumLowerBound → ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.NonarchimedeanDeterminantBound → ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.LocalLogDerivativeBounds → OrderedDerivativeFamilies → AbsoluteValueRestrictionExistence → EvaluationRatioSeparationReduction → LocalBoundsReduction →
     PointHeightSmallnessReduction → IndependentEvaluationAssembly
 
 

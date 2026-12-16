@@ -9,7 +9,7 @@ public import P.Consequences.D.DifferentialKernelExpansionStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open ArithmeticResults.Curves2 Finset
 
 section Defs
@@ -66,4 +66,4 @@ def DerivativeToRegularKernelBound : Prop := IteratedDerivativeFiltrationBound �
 def DerivativeToKernelMatrixBound : Prop := KernelCorrectionMatrixIdentity → IteratedDerivativeFiltrationBound → KernelMatrixFiltrationBound
 def KernelCoefficientBoundsReduction : Prop := RegularKernelPartExpansion → RegularKernelCoeffFiltrationBound → KernelMatrixFiltrationBound → KernelCoefficientBounds
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

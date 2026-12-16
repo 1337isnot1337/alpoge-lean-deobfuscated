@@ -8,7 +8,7 @@ import P.PureShimura.R.ReductionCellsPeakFormsAndFourierVanishing
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.ChartAmalgamation
+namespace PureShimura2.SubdataAndModularForms.ChartAmalgamation
 open MvPolynomial Metric Filter Topology Asymptotics
 abbrev Place2 (e : ℕ) := MvPolynomial (Fin e) ℂ
 abbrev ComplexFunction2 (e : ℕ) := (Fin e → ℂ) → ℂ
@@ -160,4 +160,4 @@ theorem vanishing_order_statement_holds : vanishingFunctionFromDivision := fun h
     simp only [map_sum, map_mul, map_pow, eval_X, show ∀ i, eval z (p i) = 0 from congrFun this, mul_zero, Finset.sum_const_zero] at h
     exact eq_zero_of_pow_eq_zero ((mul_eq_zero.1 h.symm).resolve_left t.1)
 
-end PureShimura2.hPowDiv2.ChartAmalgamation
+end PureShimura2.SubdataAndModularForms.ChartAmalgamation

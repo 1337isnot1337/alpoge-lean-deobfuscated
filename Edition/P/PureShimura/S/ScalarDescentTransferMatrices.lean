@@ -8,11 +8,11 @@ import P.PureShimura.S.ScalarDescentControlData
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ScalarDescent
+namespace PureShimura2.ModularFunctionBounds.ScalarDescent
 open Matrix Finset SubmoduleModel PureShimura2.L PureShimura2.Top.U Polynomial
 open NormedSpace (exp)
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum AdmissibleExtension Pair)
-open hPowDiv2 (hPolar GaussianFiltrationData)
+open SubdataAndModularForms (hPolar GaussianFiltrationData)
 open E.Estimates31 (adCentralizer mem_centralizer_iff3 ad_mulVec_of_mem map_ad_intertwine ratVecCast_single_one)
 variable {F : Type} [Field F] [NumberField F] {D₀ D : Datum2} {ι : Matrix (Fin D.n) (Fin D₀.n) ℚ} {ω : F →+* SquareMatrix D.n ℚ} {ε : SquareMatrix D₀.n F}
   {G : Matrix (Fin D₀.n) (Fin D.n) F} {y₀ : Vec2 D₀.n ℝ} {y v : Vec2 D.n ℝ}
@@ -32,7 +32,7 @@ theorem DescentData3.pp (h : v ∈ D.pp y) : G.map τ *ᵥ v ∈ D₀.pp (point2
   obtain ⟨w, rfl⟩ := h
   exact ⟨G.map τ *ᵥ w, by simp only [mulVecLin_apply, mulVec_mulVec, g.ad (y₀ := y₀)]⟩
 theorem DescentData3.mem_hom_iff_intertwines (h₀ : y₀ ∈ D₀.X) (h₁ : reindexRat ι y₀ ∈ D.X) (h : y ∈ D.X) : point2 ε G y₀ τ y ∈ D₀.X := by
-  obtain ⟨v, -, rfl, -⟩ := hPowDiv2.A.exists_nonzero_coeff h₁ h
+  obtain ⟨v, -, rfl, -⟩ := SubdataAndModularForms.A.exists_nonzero_coeff h₁ h
   have a := mem_intertwiner_iff.1 (exp_pair_mem (mem_intertwiner_iff.2 (map_ad_intertwine τ g.l v) :) :)
   have b := mem_intertwiner_iff.1 (exp_pair_mem (mem_intertwiner_iff.2 (show (1 - ε.map τ) * 0 = PureShimura2.ad D₀.L ℝ (G.map τ *ᵥ v) * (1 - ε.map τ) by
     rw [mul_zero, ← mem_centralizer_iff3.1 (g.slotOf τ), ← ad_mulVec_of_mem (g.slotOf τ), mulVec_mulVec, g.one_sub_map_mul_map_eq_zero, zero_mulVec, ad_zero]) :) :)
@@ -74,7 +74,7 @@ theorem DescentData3.hPolar (g : DescentData3 D₀ D ι ω ε G) : v ⬝ᵥ Pure
     hPolar D (reindexRat ι y₀) v = ∑ i, hPolar D₀ y₀ (G.map (τ i) *ᵥ v) := by
   have k : ∀ D : Datum2, PureShimura2.killingMatrix2 D.L ℝ = realSquareMatrix (PureShimura2.killingMatrix2 D.L ℚ) := fun D => Matrix.ext fun _ _ => (Rat.cast_intCast _).symm
   refine ⟨by simpa only [mul_one, k, g.killingMatrix2] using descended_form_apply_eq_sum hτ (X := 1) (Y := fun _ => 1) (by simp) v v, ?_⟩
-  simp only [hPowDiv2.hPolar, Datum2.twistedKillingForm, ← mul_neg, k, g.killingMatrix2]
+  simp only [SubdataAndModularForms.hPolar, Datum2.twistedKillingForm, ← mul_neg, k, g.killingMatrix2]
   refine descended_form_apply_eq_sum hτ (fun i => ?_) v v
   have := mem_intertwiner_iff.2 (g.ad (y := reindexRat ι y₀) (y₀ := y₀) (τ i))
   rw [g.exists_point5] at this
@@ -244,4 +244,4 @@ theorem pair2 {σ : F →+* ℝ} (n : σ j < 0) {z} (hz : ∀ i, P.map (τ i) * 
   rw [hx, mulVec_mulVec, (V.hCommute16 (commute_of_mem_adjoin rfl m).symm).eq, ← mulVec_mulVec, show A *ᵥ _ = _ from u, mulVec_mulVec, V.v.fix]
 end SquareAdjoinWitness
 
-end PureShimura2.hDivMulLe.ScalarDescent
+end PureShimura2.ModularFunctionBounds.ScalarDescent

@@ -12,8 +12,8 @@ import P.PureShimura.C.CramerKernelSpanAndIntegralBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.Ab
-open Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData
+namespace PureShimura2.ModularFunctionBounds.Ab
+open Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn FrameworkConditions HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix)
 open Siegel2 (CoordinateFamily MatrixFamily EventuallyOnPositiveMultiples)
@@ -94,7 +94,7 @@ theorem conj3 (gp : QuadraticFieldExtensionBound) (inner_frame_apply_eq_matrix_s
     rw [mul_assoc, ← mul_assoc (queryKey γ⁻¹), (toRat_mul_inv γ).2, one_mul, mul_assoc, e, mul_assoc]⟩
 theorem mono25 (m : HasCompatibleGaloisLift D B t l) (h : B ≤ B') : HasCompatibleGaloisLift D B' t l := m.imp fun _ a => ⟨⟨a.1.1, a.1.2.1, denomBound_mono a.1.2.2 h⟩, a.2⟩
 theorem isModular_iff {Γ k f} : coefficientSpace D Γ 1 k f ↔ f ∈ D.polynomialGrowthFunctions ∧ ∀ γ ∈ Γ, ∀ y ∈ D.X, f (act2 γ y) = D.idx5 (domainActionMatrix D γ) y ^ k * f y := by
-  simp only [coefficientSpace, hPowDiv2.AsympMonotone, fixedLocus_one, mul_one, one_mul, forall_const]; rfl
+  simp only [coefficientSpace, SubdataAndModularForms.AsympMonotone, fixedLocus_one, mul_one, one_mul, forall_const]; rfl
 theorem mono43 {g r τ q} (h : ApproximableFamily (g := g) D l r τ B q) (a : B ≤ B') : ApproximableFamily D l r τ B' q :=
   ⟨⟨h.inv.1, h.inv.2.1, denomBound_mono h.inv.2.2.1 a, fun k => (h.inv.2.2.2.1 k).imp fun _ b => ⟨b.1, b.2.1.trans a, b.2.2⟩,
     h.inv.2.2.2.2⟩, h.lie, h.lieCenter.imp fun _ => Exists.imp fun _ b => ⟨b.1, fun A m => (b.2.1 A m).imp_left (le_trans' (Nat.cast_le.2 a)),
@@ -198,4 +198,4 @@ theorem grading_rep {M : ℕ} (p : 0 < M) (d : 3 ∣ M) : GradingRep D (D.level2
     fun _ _ h => Subtype.ext (Units.ext h)).trans_eq ?_⟩
   simp [← pow_mul, sq]
 
-end PureShimura2.hDivMulLe.Ab
+end PureShimura2.ModularFunctionBounds.Ab

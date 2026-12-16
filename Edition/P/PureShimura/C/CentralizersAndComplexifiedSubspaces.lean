@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.R
 open Matrix Complex Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.E PureShimura2.LT PureShimura2.E.Estimates31
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 
 theorem exists_generic_element {ι M : Type} [Fintype ι] [AddCommGroup M] [Module ℚ M] [FiniteDimensional ℚ M] (φ : (ι → ℚ) →ₗ[ℚ] End ℚ M)
     (h : ∀ c b, φ c (φ c b) = 0 → φ c b = 0) : ∃ c : ι → ℕ, (∀ i, c i ≤ finrank ℚ M) ∧

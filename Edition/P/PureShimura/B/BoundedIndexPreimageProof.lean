@@ -11,18 +11,18 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.EquivariantBasisChanges
+namespace PureShimura2.PadicLevelBounds.EquivariantBasisChanges
 open Matrix HasTaggedMatrixLimit
 open L (harm adLinear ad_mul_vec_antisymm mem_rationalSpan_iff_forall_functional killing_det_ne_zero killing_eq_trace_ad_mul matrix_ext_of_dot_mul_vec)
 open GeometricPointStabilizers (toFamily2 hScaledBound IsEquivariantEmbedding IsTrivialModOnSubspace)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 section
 variable {n m : ℕ} {U : RationalSubspace n}
 end
 section
 variable {D : Datum2} {U : RationalSubspace D.n} {e : SquareMatrix D.n ℂ}
 end
-theorem bounded_index_preimage_holds [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] : PureShimura2.hEAux7.T.BoundedIndexPreimageSubgroup := fun D D' => ⟨0, fun c _ => ⟨(2 * c + 1) ^ D.n * ((Module.finrank ℂ (SquareMatrix D.n ℂ)).factorial *
+theorem bounded_index_preimage_holds [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] : PureShimura2.PadicLevelBounds.T.BoundedIndexPreimageSubgroup := fun D D' => ⟨0, fun c _ => ⟨(2 * c + 1) ^ D.n * ((Module.finrank ℂ (SquareMatrix D.n ℂ)).factorial *
     (Module.finrank ℂ (SquareMatrix D'.n ℂ)).factorial), fun i q s τ l hl Γ _ ρ ρ' ϱ hRho h => by
   obtain ⟨-, -, -, hRelZero, -, -, N, -, mkLabeled⟩ := τ.pl l hl
   intro Γ₁
@@ -94,4 +94,4 @@ theorem bounded_index_preimage_holds [PureShimuraBounds2.T.Sc] [PureShimuraBound
   have ne := mul_ne_zero hLabel (Subgroup.index_inf_ne_zero hAStable hBStable)
   exact ⟨ne_zero_of_dvd_ne_zero ne hIndexDvd, (Nat.le_of_dvd (Nat.pos_of_ne_zero ne) hIndexDvd).trans
     (Nat.mul_le_mul hLabelProp (Subgroup.index_inf_le.trans (Nat.mul_le_mul A1 hBInd)))⟩⟩⟩
-end PureShimura2.hEAux7.EquivariantBasisChanges
+end PureShimura2.PadicLevelBounds.EquivariantBasisChanges

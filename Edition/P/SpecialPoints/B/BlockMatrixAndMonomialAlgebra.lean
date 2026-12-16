@@ -8,7 +8,7 @@ import Mathlib
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
-namespace PureShimuraBounds2.hBetaLe5.IntegralityBounds
+namespace PureShimuraBounds2.ThetaCoordinateBounds.IntegralityBounds
 open Matrix Finset Function
 open Module (finrank)
 section
@@ -220,4 +220,4 @@ theorem exists_smul_of_tensor_eq (p : ∀ j, 0 < a j) (h : ∀ j, v j ≠ 0) {s 
   rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hNe, ← k, e, Pi.smul_apply, k, smul_eq_mul]; ring
 end
 
-end PureShimuraBounds2.hBetaLe5.IntegralityBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.IntegralityBounds

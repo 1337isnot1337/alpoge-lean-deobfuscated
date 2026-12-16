@@ -12,7 +12,7 @@ set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 80000
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation PureShimuraBounds2 PureShimuraBounds2.WeightedTensor
 variable [Sc] {D : Datum2}
 omit [Sc] in
@@ -39,4 +39,4 @@ theorem effective_adic_degree_bound {r : ℕ} [Fact r.Prime] {Z₀} (h₀ : hBet
     hBetaLe5 D' (K := ℚ_[r]) Z ∧ ν 1 1 ∧ (∀ g a k b, ν g a → ν k b → ν (g * k) (a * b)) ∧
     (∀ i j, i ≠ j → ∀ t : ℚ_[r], ‖t‖ ≤ r → ν (adExp D' (t • Z i j)) (2 ^ c)) ∧ ∀ g a, ν g a → ‖g‖ ≤ a * (X + 2) ^ c :=
   .of_dist_le2 (exists_uniform_const h₀) fun R s => (PureShimuraBounds2.W.exists_uniform_const h₀ (abs_structureConst_le s.1) hz).imp fun c h => ⟨h.1.trans (word_bound_le_ackermann s.1.1 s.2), h.2⟩
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

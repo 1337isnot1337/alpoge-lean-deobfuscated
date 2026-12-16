@@ -10,7 +10,7 @@ import P.PureShimura.S.StructureConstantAdjointAlgebra
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+namespace PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity
 open Matrix PureShimura2.L
 variable {D : Datum2}
 
@@ -62,4 +62,4 @@ theorem exists_weight_projections {c : D.NilpotentConeData} (g : H.HasGradingPro
     exact Finset.sum_congr rfl fun a _ => d a x
   exact ⟨π, h, p1, p2, hPiIdem, fun a => by simpa only [Int.cast_smul_eq_zsmul] using hWeightWt a⟩
 
-end PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+end PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity

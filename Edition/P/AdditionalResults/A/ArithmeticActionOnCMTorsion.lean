@@ -10,7 +10,7 @@ noncomputable section
 namespace TorsionPoints2.P.CMTorsionAction
 open NumberFieldHeights4 CategoryTheory AlgebraicGeometry MonObj Matrix Multiplicative
 open Siegel2 (SymplecticIndex)
-open Siegel2.hErrorNonneg2 (ComplexSubfield)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield)
 
 theorem reduceMod_mul3 {I : Type} [Fintype I] [DecidableEq I] (n : ℕ+) (a b : Matrix I I ProfiniteIntegers) :
     reduceMod4 n (a * b) = reduceMod4 n a * reduceMod4 n b :=

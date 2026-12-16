@@ -10,7 +10,7 @@ public import P.Arithmetic.F.FunctionFieldGenusAndPlaces
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Module
 
 def NearPlaceCountSingle : Prop := ∀ (F K : Type) [Field F] [Field K] [Algebra F K], IsOneVarFunctionField F K →
@@ -26,4 +26,4 @@ def RationalPlacesIncomparable : Prop := ∀ (F K : Type) [Field F] [Field K] [A
 
 def ValuationFiberBoundReduction : Prop := IndependentApproximation2 → RationalPlacesIncomparable → NearPlaceCountSingle
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

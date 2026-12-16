@@ -177,7 +177,7 @@ theorem height_bound_r_add_two (r : ℕ) : True ∧ PureShimuraBounds2.Effective
   · exact (norm_le_mulHeight (σ.toRingHom.comp (algebraMap k ℂ)) ⟨x i, (h i).1⟩).trans ((a i).trans (Real.exp_le_exp.2
       (by simpa only [Nat.cast_one, one_mul] using b 1 Nat.one_le_two_pow)))⟩
 end PureShimura2.GeometricPointStabilizers.HasBoundedProjectiveCoords
-namespace PureShimura2.GeometricPointStabilizers.hFamilyBound2
+namespace PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers
 open MvPolynomial hiding funext
 open Matrix Complex PureShimura2.Z.logT PureShimura2.scaleFactor5.K
 open PureShimura2.LinearGroup (roundedWeight_le_scaled arithmetic_action_inv_apply2 congr_iff_reduce_eq2)
@@ -269,4 +269,4 @@ theorem combined_effective_bound (cn : ProjectiveThetaImageInvariance) (ch : Fun
 theorem effective_stabilizer_bounds_assembly (cn : ProjectiveThetaImageInvariance) (ch : FunctionalTranscendence.PeriodCoordinateTopology) (hOrbit6 : FiniteDegreeClosureCardBound) (ad : ThetaAdditionFormula) (dg : BoundedDegreeAlgebraicRelations) (ind : InducedHomFamilyExists) (hDistLe6 : ThetaBaseExistence) (al : ThetaAlgebraicityFromTorsion) (overflow_le_bucket_capacity : F.SpecialLieStructure)
     (hLower8 : Siegel2.F.ProductExpansionNormBounds) (p2 : Siegel2.F.BinaryPolynomial2) : PureShimuraBounds2.EffectiveStabilizerBounds.explicitStabilizerConstants := fun e =>
   ⟨ZeroEstimates2.factorial_witness_explicit_bound e, (HasBoundedProjectiveCoords.effective_bound_two_e_add_three e).2, (HasBoundedProjectiveCoords.effective_bound_e_add_four e).2, (HasBoundedProjectiveCoords.height_bound_r_add_two e).2, combined_effective_bound cn ch hOrbit6 ad dg ind hDistLe6 al overflow_le_bucket_capacity hLower8 p2 e⟩
-end PureShimura2.GeometricPointStabilizers.hFamilyBound2
+end PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers

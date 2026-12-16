@@ -20,7 +20,7 @@ theorem auxiliary_degree_and_weight_bounds {N q d t u : ℕ} (hN : 2 ≤ N) (hd 
     stageIncrement N q d t ≤ complexityBound N q d t u ∧ substitutionPower N q t ≤ complexityBound N q d t u ∧
         1 ≤ complexityBound N q d t u := by
   obtain ⟨S, hS⟩ : ∃ S, S = N + q + d + t + u + wittOrder N q t + substitutionPower N q t + importedKappa11 N q d t +
-      initialExponent N q d t + hDEq2
+      initialExponent N q d t + weightDenominator
       N q d t + scalarExponent N q t +
     baseWeightBound N q d t + stageIncrement N q d t + stageOverhead N q d t u + stageCost2 N q d t u (d +
         1) + stageExponent3 N q d t u (d + 1) +
@@ -36,29 +36,29 @@ theorem auxiliary_degree_and_weight_bounds {N q d t u : ℕ} (hN : 2 ≤ N) (hd 
   have hNDLeS : wittOrder N q t ≤ S := by omega
   have hrS : substitutionPower N q t ≤ S := by omega
   have hA1 : 1 ≤ importedKappa11 N q d t := by unfold importedKappa11; omega
-  have hTMulSuccLe : initialExponent N q d t * (hDEq2 N q d t + 1) ≤ stageOverhead N q d t u := by
+  have hTMulSuccLe : initialExponent N q d t * (weightDenominator N q d t + 1) ≤ stageOverhead N q d t u := by
     unfold stageOverhead
-    have h1 : initialExponent N q d t * (hDEq2 N q d t + 1) ≤
-        2 * initialExponent N q d t * (2 * importedKappa11 N q d t * hDEq2 N q d t + 2 * importedKappa11 N q d t) +
+    have h1 : initialExponent N q d t * (weightDenominator N q d t + 1) ≤
+        2 * initialExponent N q d t * (2 * importedKappa11 N q d t * weightDenominator N q d t + 2 * importedKappa11 N q d t) +
             initialExponent N q d t +
           2 * stageIncrement N q d t * N := by
-      have hAuxLeKappaMulAdd : hDEq2 N q d t ≤ 2 * importedKappa11 N q d t * hDEq2 N q d t + 2 * importedKappa11 N q d t := by
-        have : hDEq2 N q d t ≤ importedKappa11 N q d t * hDEq2 N q d t := Nat.le_mul_of_pos_left _ hA1
+      have hAuxLeKappaMulAdd : weightDenominator N q d t ≤ 2 * importedKappa11 N q d t * weightDenominator N q d t + 2 * importedKappa11 N q d t := by
+        have : weightDenominator N q d t ≤ importedKappa11 N q d t * weightDenominator N q d t := Nat.le_mul_of_pos_left _ hA1
         rw [mul_assoc]
         omega
-      have h1b : initialExponent N q d t * (hDEq2 N q d t + 1) ≤
-          initialExponent N q d t * (2 * importedKappa11 N q d t * hDEq2 N q d t + 2 * importedKappa11 N q d t) +
+      have h1b : initialExponent N q d t * (weightDenominator N q d t + 1) ≤
+          initialExponent N q d t * (2 * importedKappa11 N q d t * weightDenominator N q d t + 2 * importedKappa11 N q d t) +
               initialExponent N q d t := by
         rw [mul_add, mul_one]
         exact Nat.add_le_add_right (Nat.mul_le_mul_left _ hAuxLeKappaMulAdd) _
-      have hTMulKappaSumLe : initialExponent N q d t * (2 * importedKappa11 N q d t * hDEq2 N q d t + 2 * importedKappa11 N q d t) ≤
-          2 * initialExponent N q d t * (2 * importedKappa11 N q d t * hDEq2 N q d t + 2 * importedKappa11 N q d t) := by
+      have hTMulKappaSumLe : initialExponent N q d t * (2 * importedKappa11 N q d t * weightDenominator N q d t + 2 * importedKappa11 N q d t) ≤
+          2 * initialExponent N q d t * (2 * importedKappa11 N q d t * weightDenominator N q d t + 2 * importedKappa11 N q d t) := by
         exact Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ (by norm_num))
       omega
     have h2 : 1 ≤ d * N * (u + 1) := Nat.one_le_iff_ne_zero.2 (by positivity)
     calc _ ≤ _ := h1
       _ ≤ _ := Nat.le_mul_of_pos_left _ h2
-  have hbase : initialExponent N q d t * (hDEq2 N q d t + 1) + baseWeightBound N q d t + scalarExponent N q t + typeCount N q t + 4 ≤
+  have hbase : initialExponent N q d t * (weightDenominator N q d t + 1) + baseWeightBound N q d t + scalarExponent N q t + typeCount N q t + 4 ≤
       S := by omega
   have hBasePowLeFourth : localWeightBudget N q d t ≤ S ^ 4 := Nat.pow_le_pow_left hbase 4
   have hAuxProductBound : finalWeightBound N (wittOrder N q t) (baseWeightBound N q d t) ≤ 4 * S * (S + 1) * (S + S + 1) := by

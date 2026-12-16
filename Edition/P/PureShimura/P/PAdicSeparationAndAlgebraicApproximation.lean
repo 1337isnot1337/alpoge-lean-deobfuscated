@@ -7,7 +7,7 @@ import P.PureShimura.R.ResidueAgreementSubringOfTwoPoints
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.extendLie.hMonoParams
+namespace PureShimura2.extendLie.PadicChartDescent
 open Matrix PureShimura2.normProduct CompatibleTransport IsLocalRing Filter Topology
 open matrixSubring2 (FrameChartExistence)
 theorem eq_zero_of_dvd_all_pow {p : ℕ} {A : Type} [CommRing A] (c : fiberTranslationCentralizer p A) {r : A} (h : ∀ n : ℕ, (p : A) ^ n ∣ r) : r = 0 :=
@@ -186,4 +186,4 @@ theorem widthFactor (de : existsWeightZeroQuotient) (hBridgeInput : EtaleCoordin
     simp only [mul_assoc, ← Finset.mul_sum, fun i => (t (f i)).model_hom_ext_of_projection (q (f i).2 x y E o)]
     exact (map_sum v.V.subtype (fun i => c i * ∑ j, c' (f i).2 j * x (r (f i).2 j)) _).symm
 
-end PureShimura2.extendLie.hMonoParams
+end PureShimura2.extendLie.PadicChartDescent

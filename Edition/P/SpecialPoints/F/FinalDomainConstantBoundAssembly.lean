@@ -11,7 +11,7 @@ set_option autoImplicit false
 namespace PureShimuraBounds2.UniformConstantBounds
 open PureShimura2
 
-theorem exit (kf : K.boundedPrimitiveElementStatement) (binaryEncode : Setup6.traceDescentBounds) (sg : UniformGenusBound) {F : ℕ → ℕ} {S : Scheme2} (f : SiegelAndGaloisRepresentationInputs S) (g : MonotoneWithAckermannLowerBound F) (lc : hTLarge2.BoundedValuationDuality F) (i : X.transfersDomainBound F S)
+theorem exit (kf : K.boundedPrimitiveElementStatement) (binaryEncode : Setup6.traceDescentBounds) (sg : UniformGenusBound) {F : ℕ → ℕ} {S : Scheme2} (f : SiegelAndGaloisRepresentationInputs S) (g : MonotoneWithAckermannLowerBound F) (lc : LocalizedEtaleBounds.BoundedValuationDuality F) (i : X.transfersDomainBound F S)
     (e : X.uniformPeriodConsequence F S) : Ackermann2.DomainConstantBound (hxPolar F) S := fun D U₀ R h => by
   have i := i D U₀ R h
   obtain ⟨-, _, _, ⟨s, -⟩, -⟩ := h

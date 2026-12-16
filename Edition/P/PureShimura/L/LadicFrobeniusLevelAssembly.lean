@@ -11,13 +11,13 @@ import P.PureShimura.P.PrimePowerTransferOfGaloisElements
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.EffectiveLieBound.hTwoLeShift.N
+namespace PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent.N
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Module Filter
 open Transfer4 (RulePiece queryKey Lower2 logT)
 open E (ComplexSubfield toPadicSquareMatrix IsConjugateAtLevel)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Place2 Condition)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Place2 Condition)
+open SubdataAndModularForms (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 variable {n l p : ℕ} [Fact l.Prime] {L : LieLattice2 n} {κ : ℚ_[l] →+* ℂ} {e g₀ ω : SquareMatrix n ℂ} {g g' W : SquareMatrix n ℚ_[l]} {U : RationalSubspace n}
   {a b : Vec2 n ℚ_[l]} {𝔰 admissibleSet eligibleB : centralizerSet n ℂ}
@@ -45,14 +45,14 @@ theorem exists_ladic_alignment_matrix (hIgnore : LocalAlignmentMatrices) (st : B
       rw [B.padic_cast_map_eq_complex]; exact ((st D V y G.map9.1.1).2.2 e F).2.2.2.2.2 _ (k.action_entry_compatible M q).1 (h1 M q)⟩
   exact ⟨W, hWidthBound, ⟨periodVector3, mem_of_projective_coords hWidthBound v.hp.1 hStep16 ne _ fun M q => (h2 M q).2⟩, mem_of_projective_coords hWidthBound v.hp.1 hStep16 ne _ fun M q => cast_mem_stabilizer (h1 M q), cube_apply_eq_zero,
     fun M q => ⟨h2 M q, fun d => ((hNBoundReal (norm_nonneg _)).1 (hWidthBound M q)).trans (norm_le_of_prime_pow_dvd d)⟩⟩
-end PureShimura2.EffectiveLieBound.hTwoLeShift.N
-namespace PureShimura2.EffectiveLieBound.hTwoLeShift.N
+end PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent.N
+namespace PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent.N
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Module Filter NumberField
 open Transfer4 (RulePiece queryKey Lower2 logT)
 open E (ComplexSubfield toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Place2 Condition)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Place2 Condition)
+open SubdataAndModularForms (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 mem_tensor_iff2 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 open B (mem_fixing_subgroup_iff2 binaryEquiv)
 variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : RationalSubspace D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
@@ -65,14 +65,14 @@ theorem sup_eq_and_ad_mem {C : D.ThetaFamilyData} {y t p} {v : RulePiece p} {E x
   · rw [mem_centralizer_iff2.1 (s2.ge m.1) s p, G.fix_advice.2.2 c' q c m.2, add_zero]
   · rw [ad_mul_vec_antisymm c', mem_centralizer_iff2.1 (s2.ge q.1) b j, neg_zero, add_zero]; exact s1.1.2.1 s p b j
 
-end PureShimura2.EffectiveLieBound.hTwoLeShift.N
-namespace PureShimura2.EffectiveLieBound.hTwoLeShift.N
+end PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent.N
+namespace PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent.N
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Module Filter NumberField
 open Transfer4 (RulePiece queryKey Lower2 logT)
 open E (ComplexSubfield toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Place2 Condition)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Place2 Condition)
+open SubdataAndModularForms (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 mem_tensor_iff2 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 open B (mem_fixing_subgroup_iff2 binaryEquiv)
 variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : RationalSubspace D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
@@ -145,14 +145,14 @@ theorem exists_isTwistedConj_transfer (unipotentCriterion_holds : UnipotentCrite
     refine ⟨e *ᵥ (ν.κ ∘ a), ⟨_, comp_mem_complexify ((mulBound T).le i.2), rfl⟩, ?_⟩
     rw [mulVecLin_apply, mulVec_mulVec, (hDistMul.inv2.mul gg).boundedNormalizedHeight.2.1, ← mulVec_mulVec, ← comp_mulVec, ← mulVec_mulVec, show g *ᵥ a = _ from j,
       mulVecLin_apply, mulVec_mulVec, (mul_inv_and_inv_mul_of_isUnit hDistMul.1.1.1).2, one_mulVec, comp_ratCast_eq]
-end PureShimura2.EffectiveLieBound.hTwoLeShift.N
-namespace PureShimura2.EffectiveLieBound.hTwoLeShift.N
+end PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent.N
+namespace PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent.N
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Module Filter NumberField
 open Transfer4 (RulePiece queryKey Lower2 logT)
 open E (ComplexSubfield toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Place2 Condition)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Place2 Condition)
+open SubdataAndModularForms (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 mem_tensor_iff2 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 open B (mem_fixing_subgroup_iff2 binaryEquiv)
 variable {n l : ℕ} [Fact l.Prime] {D : Datum2} {C : D.ThetaFamilyData} {k : ComplexSubfield} {y : Vec2 D.n ℝ} {R : CompatibleLAdicSystem C k y} {σ : hgLe2 k}
@@ -290,4 +290,4 @@ theorem main_of_inputs5 (slotDegree : BoundedFrobeniusPrime → LocalGaloisTwist
   exact ⟨N, s, ms, Nat.pos_of_dvd_of_pos diagScale (pow_pos P0 j), fun p v σ E x w tPrime δ₀ q n c h => fin hPrimeBound11 scaleChain hFrobenius3 hOmegaAux fun ω m =>
     ⟨boundFn_one, hs ω m p v σ E x w tPrime δ₀ _ q (B.congr_iff_mem_kernel.1 c) h (logT_three_mul v.hp.1 h.1 n) (dvd_mul_left _ _)⟩⟩
 
-end PureShimura2.EffectiveLieBound.hTwoLeShift.N
+end PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent.N

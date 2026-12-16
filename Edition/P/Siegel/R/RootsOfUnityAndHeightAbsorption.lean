@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 HasIntegralHeightBound)
 
 theorem rootsOfUnity_eq_of_close {F : Type} [Field F] (O : ValuationSubring F) {n : ℕ} (hn : O.valuation (n : F) = 1) {a b : F}
     (ha : a ^ n = 1) (hb : b ^ n = 1) (h : O.valuation (a - b) < 1) : a = b := by

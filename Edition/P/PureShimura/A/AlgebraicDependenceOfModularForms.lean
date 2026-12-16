@@ -8,7 +8,7 @@ import P.PureShimura.I.IntegralExtensionsOfSections
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.J
+namespace PureShimura2.SubdataAndModularForms.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
 open PureShimura2.W (directionalDeriv domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
@@ -215,7 +215,7 @@ theorem minpoly_degree_le_mul (lv : F.CanonicalHeights2) (cn : ProjectiveThetaIm
     exact ⟨_, mul_mem i' (inv_mem i), _, rfl, by rw [q, ← arithmeticAction_mul_apply, inv_mul_cancel_right]⟩
 end
 
-theorem dim (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (cn : ProjectiveThetaImageInvariance) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (hyPolar : heightSubmodule.AuxiliaryPolynomialExistence4) (hDistLe6 : ThetaBaseExistence) (bp : finiteCover) (fs : hDivMulLe.LinearProjectiveEmbedding) (hSeparating3 : DerivationFromBoundedRelations)
+theorem dim (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (cn : ProjectiveThetaImageInvariance) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (hyPolar : heightSubmodule.AuxiliaryPolynomialExistence4) (hDistLe6 : ThetaBaseExistence) (bp : finiteCover) (fs : ModularFunctionBounds.LinearProjectiveEmbedding) (hSeparating3 : DerivationFromBoundedRelations)
     (d0 : formDimensionSquareBound) (h0 : E.GlobalSections2) : coordinateDependenceTransfer := by
   intro D₀ s₀ n
   obtain ⟨c₁, H₁⟩ := bp n
@@ -253,4 +253,4 @@ theorem dim (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialL
     Finset.sum_range] at this
   exact ⟨_, fun i => P.coeff i, fun i => mul_comm k _ ▸ (p2 i).1, this⟩
 
-end PureShimura2.hPowDiv2.J
+end PureShimura2.SubdataAndModularForms.J

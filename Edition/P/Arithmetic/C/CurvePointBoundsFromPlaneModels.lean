@@ -19,7 +19,7 @@ import P.Arithmetic.S.SmoothPointGivesPlace
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34.PlaneModels
+namespace ArithmeticCore.HankelDeterminantsAndCurves.PlaneModels
 open Module Polynomial ArithmeticResults.Curves2
 
 namespace UniformPlaneModelPointBound
@@ -199,4 +199,4 @@ private theorem point_bound_of_genus_and_affine_bounds (hγ : GenusBoundByDegree
 theorem uniform_plane_model_point_bound : UniformPlaneModelPointBound :=
   point_bound_of_genus_and_affine_bounds genus_bounded_by_degree smooth_point_gives_place
 
-end ArithmeticCore.hData34.PlaneModels
+end ArithmeticCore.HankelDeterminantsAndCurves.PlaneModels

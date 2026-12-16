@@ -15,8 +15,8 @@ noncomputable section
 namespace PureShimura2.EffectiveLieBound.TransferLemmas
 open Matrix Polynomial PureShimura2.L
 open Transfer4 (queryKey Lower2)
-open hPowDiv2 (hMem8)
-open hEAux7 (Val RationalPeriodMap)
+open SubdataAndModularForms (hMem8)
+open PadicLevelBounds (Val RationalPeriodMap)
 variable {n : ℕ}
 
 def complexMatrixHom : SquareMatrix n ℚ →ₐ[ℚ] SquareMatrix n ℂ := (Algebra.ofId ℚ ℂ).mapMatrix

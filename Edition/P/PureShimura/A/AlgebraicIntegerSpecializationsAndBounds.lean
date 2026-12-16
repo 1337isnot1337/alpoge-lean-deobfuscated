@@ -8,7 +8,7 @@ import P.PureShimura.P.PolynomialSizeAndChartStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H.F
+namespace PureShimura2.ModelValuationsAndHeights.H.F
 open MvPolynomial W W.Closure4 A V K
 open BoundedIntegralClosure (AlgebraicIntegers)
 open Siegel2.F (AlgNumbers)
@@ -350,4 +350,4 @@ theorem rescaleUnit : EmbeddingValuationEquidistribution := fun e n => by
   exact ⟨∏ o, d o, Finset.prod_ne_zero_iff.2 fun o _ => d0 o, CramerKernelSpan.mono (CramerKernelSpan.abelianProd _ d _ fun o _ => d1 o) (by simpa using this),
     Le.mono (heightLe_prod_option ((nz ω).2 mω) rfl d1 d2) this⟩
 
-end PureShimura2.hLtMulDivSucc.H.F
+end PureShimura2.ModelValuationsAndHeights.H.F

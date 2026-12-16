@@ -12,17 +12,17 @@ import P.SpecialPoints.P.ProjectiveClosureAndFixedPointCriteria
 
 set_option autoImplicit false
 set_option synthInstance.maxSize 9999
-namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
-open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial Filter Topology hLtMulDivSucc.K
+namespace PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds
+open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial Filter Topology ModelValuationsAndHeights.K
 open W (domainComplexDimension reindexRat)
 open Morphism3 (hom)
 variable {D : Datum2} {κ : Type} {M w r Z Δ d₀ : ℕ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {y₀ : Vec2 D.n ℝ}
   {η : Vec2 D.n ℝ → Fin r → ℂ} {𝒞 : Vec2 D.n ℝ → Prop}
 open Morphism3 (growthBound_scale finiteIndex vanishing_of_bounds hb bounded_projective_coords_smul)
-open hPowDiv2.J (mem_coeff_space_inf_level grading_rep)
+open SubdataAndModularForms.J (mem_coeff_space_inf_level grading_rep)
 structure PointCountHypotheses : Prop where
-  (lv : PureShimura2.F.CanonicalHeights2) (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) (hDistLe6 : ThetaBaseExistence) (it : HasLocalProductExpansion.AlgebraicRelationProperty) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (ja : hLtMulDivSucc.existsUnitJacobianMinor)
-  (pr : hPowDiv2.QuotientGrowthBound) (id : scaleFactor5.ChartAnalyticityLaws) (dg : HeightDominationExtension) (li : LocalConstancyOfEigenfunction)
+  (lv : PureShimura2.F.CanonicalHeights2) (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) (hDistLe6 : ThetaBaseExistence) (it : HasLocalProductExpansion.AlgebraicRelationProperty) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge) (ja : ModelValuationsAndHeights.existsUnitJacobianMinor)
+  (pr : SubdataAndModularForms.QuotientGrowthBound) (id : scaleFactor5.ChartAnalyticityLaws) (dg : HeightDominationExtension) (li : LocalConstancyOfEigenfunction)
 variable {F : ℕ → ℕ}
 theorem height_dominated_of_expansions (hCubeMul : 3 ∣ M) (h : HasLocalProductExpansion.LaurentPoly D M η w) : Db D w η := ⟨h.1, fun j f a =>
   let ⟨_, p1, p2⟩ := (h.2 j f).1 (homogeneous_of_dvd_level a hCubeMul); (hb p1).imp fun _ c y m => (congrArg norm (p2 y m)).trans_le (c _)⟩
@@ -89,7 +89,7 @@ theorem bounded_wronskian_power_expansion (H : PointCountHypotheses) (add7 : Bou
       (hkSpec y p.1.1 ((v' _ (normExponent (by omega)) y p).mono ((hSelect5 11).ge.trans (normExponent (by omega))))).imp fun _ x =>
         ⟨x.1, fun i => weight_mono4 (x.2.1 i) (la 15 3 (by omega)), fun i => weight_mono4 (x.2.2 i) (la 15 3 (by omega))⟩⟩).mono fun _ p => weight_mono4 p ?_
   exact ((ack_iterate_comp 2 9 _).ge.trans ((ack_monotone 2 (la 16 9 le_rfl)).trans (la 17 2 (by omega)))).trans ((normExponent (show 18 ≤ 99 by omega)).trans_eq (li 99))
-theorem normalized_theta_from_faithful (hDistLe6 : ThetaBaseExistence) (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (pr : hPowDiv2.QuotientGrowthBound) (channelSide : SingletonBaseCriterion) (g : MonotoneWithAckermannLowerBound F) (wr : BoundedWronskianPowerExpansion F) : NormalizedThetaFromFaithful F := fun D R q hs B b M m lv m0 powerFourBound => by
+theorem normalized_theta_from_faithful (hDistLe6 : ThetaBaseExistence) (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge) (pr : SubdataAndModularForms.QuotientGrowthBound) (channelSide : SingletonBaseCriterion) (g : MonotoneWithAckermannLowerBound F) (wr : BoundedWronskianPowerExpansion F) : NormalizedThetaFromFaithful F := fun D R q hs B b M m lv m0 powerFourBound => by
   obtain ⟨w, r, η, hWitnessCondition, l, u, v⟩ := hs B b M m lv m0 powerFourBound
   obtain ⟨β, hβ⟩ := (monoElt D).1
   obtain ⟨cd, c⟩ := ex monoElt hβ
@@ -102,7 +102,7 @@ theorem normalized_theta_from_faithful (hDistLe6 : ThetaBaseExistence) (monoElt 
   have z : ScaleAtLeast65536 (F B) := le_trans (le_trans q.sd.1 b) hBLe
   have e1 : domainComplexDimension D ≤ F B := ((Nat.div_le_self _ _).trans (rank_le_width _)).trans (isBoundedDatum_mono3 q.sd (b.trans hBLe)).2.1.1
   obtain ⟨-, -, -, mulVec_eq_zero_of_det_ne_zero, hBudget6, -⟩ := budget z e1 (le_of_add_le_left l) (le_of_add_le_right l) le_rfl le_rfl
-  have a1 := hBetaLe5.le_ack_iterate2 1 (F B)
+  have a1 := ThetaCoordinateBounds.le_ack_iterate2 1 (F B)
   have nn : ∀ x, F^[102] x ≤ hxPolar (hxPolar F) x := fun x => (ground_iterate_mono_index g (by norm_num) x).trans_eq (congrFun (iterNinetyNine_iterate F 2) x).symm
   rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin] at n1
   refine ⟨_, n, θ, hWitnessCondition.mul_right _, ((Nat.add_le_add_left n1 _).trans (budget (le_trans z a1) (e1.trans a1) ((le_of_add_le_left l).trans a1)
@@ -122,4 +122,4 @@ theorem normalized_theta_from_faithful (hDistLe6 : ThetaBaseExistence) (monoElt 
   rw [hθ, mul_assoc, inv_mul_cancel_left₀ s0, ← hom (this _).1]
   exact weight_mono4 (height_bound_eval (exists_model_with_given_periods 101) (r1 101 (by omega)) (this _).2 fun i => weight_mono4 (σ1 i) ((li 1).ge.trans (normExponent (by omega))))
     (((la 101 1 (by omega)).trans_eq (li 102)).trans (nn B'))
-end PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds

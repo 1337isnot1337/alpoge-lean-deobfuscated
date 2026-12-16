@@ -10,7 +10,7 @@ import P.MixedShimura.L.LieNormalizerCommutatorCriteria
 set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.MixedArithmeticBounds
-open Matrix Complex NumberField Siegel2 Siegel2.hErrorNonneg2
+open Matrix Complex NumberField Siegel2 Siegel2.ThetaAndLieBounds
 open MixedShimura2.Special2 (beta2 depth4)
 open ThetaMatrixArithmetic (IntLatticeEnd queryKey)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra

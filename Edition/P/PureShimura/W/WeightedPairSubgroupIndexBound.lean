@@ -13,13 +13,13 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.R
+namespace PureShimura2.SubdataAndModularForms.R
 open Matrix Complex PureShimura2.L
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR intToRat intMatrixToReal2 IsInfinitesimallySymplectic conjugateTauMatrix complex_structure_properties gram_bounds)
 open Siegel2.GaloisActionOnDomainPoints (local_rules)
 open W (IsBoundedAlgebraic HasBoundedRepresentative IsTrivialOn realSquareMatrix reindexRat IsReduced2 isIrreducibleDatum hasBoundedDenominator)
 open EntrywiseAnalyticAt (blockMinGram tensor2 domainActionMatrix)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul toR_intCast2 up matrix_congr_iff_exists_smul)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul toR_intCast2 up matrix_congr_iff_exists_smul)
 variable {D : Datum2} {g B : ℕ} {q : ℚ} {l : SquareMatrix D.n ℚ} {r : Fin D.n → MatrixFamily g ℚ} {τ : Vec2 D.n ℝ → CoordinateFamily g} {x y v : Vec2 D.n ℝ} {γ : IntGL D.n}
 theorem weighted_pair_subgroup_index_bound (gatherAt : PureShimuraBounds2.WeightedTensor.AdaptedPolynomialBasis) (hRate3 : ReductionTheoryBounds) (exceptionRateNNReal : SmallPointNearFixedLocus) : periodMapEquivariance := fun n g q => by
   obtain ⟨c, approximable_families_have_structure⟩ := approximable_families_have_structure gatherAt hRate3 n g q
@@ -61,13 +61,13 @@ theorem weighted_pair_subgroup_index_bound (gatherAt : PureShimuraBounds2.Weight
       refine Finset.sum_congr rfl fun i _ => congrArg _ (smul_right_injective _ (Nat.cast_ne_zero (R := ℝ).2 z.m0.ne') ?_)
       simpa only [Sum.elim_inl, z.hR, map_smul] using e1 (.inl i)
     refine (hΓ _).2 ⟨(δ a)⁻¹ * δ b, mul_mem a.2 (inv_mem b.2), matrix_congr_iff_exists_smul.2 ?_, cm _, fun x hx => ?_⟩
-    · rw [← Siegel2.hErrorNonneg2.T.inv_mul2 (δ a), Submonoid.coe_mul, map_mul, map_mul, matrix_congr_iff_exists_smul.1 (show Siegel2.CongruentMod N (δ b).1 (δ a).1 from fun i j =>
+    · rw [← Siegel2.ThetaAndLieBounds.T.inv_mul2 (δ a), Submonoid.coe_mul, map_mul, map_mul, matrix_congr_iff_exists_smul.1 (show Siegel2.CongruentMod N (δ b).1 (δ a).1 from fun i j =>
         Int.ModEq.dvd (congrFun (congrFun (congrFun e none) i) j))]
     have f := action_mem_fixed_locus_of_commute a.2 (cm _) (action_mem_fixed_locus_of_commute (inv_mem b.2) (cm _) hx)
     have := hPhiActionEq (act2 b.1⁻¹ x)
     rw [← action_mul5 b.1, mul_inv_cancel, action_one8] at this
     rw [action_mul_apply3 _ _ (signMatrix h hx), ← (complex_structure_properties g).2.1 (Siegel2.GaloisActionOnDomainPoints.integral_action_preserves_siegel gram_bounds (δ a) (signMatrix h f)).1 (Siegel2.GaloisActionOnDomainPoints.integral_action_preserves_siegel gram_bounds (δ b) (signMatrix h hx)).1 (by
-      rw [Siegel2.hErrorNonneg2.T.periodComplexStructure_action gram_bounds _ (signMatrix h f), Siegel2.hErrorNonneg2.T.periodComplexStructure_action gram_bounds _ (signMatrix h hx), (hCenterAux _ f).2, (hCenterAux _ hx).2]
+      rw [Siegel2.ThetaAndLieBounds.T.periodComplexStructure_action gram_bounds _ (signMatrix h f), Siegel2.ThetaAndLieBounds.T.periodComplexStructure_action gram_bounds _ (signMatrix h hx), (hCenterAux _ f).2, (hCenterAux _ hx).2]
       change φ a _ = φ b _
       rw [map_add, map_add, map_smul, map_smul, e2, rho_linear_apply, rho_linear_apply, this]), ← action_mul_apply3 _ _ (signMatrix h f), inv_mul_cancel, symplecticAction_one, action_mul5]
   have q0 : (0 : ℝ) < q := by exact_mod_cast h.inv.2.2.2.2
@@ -101,4 +101,4 @@ theorem weighted_pair_subgroup_index_bound (gatherAt : PureShimuraBounds2.Weight
   generalize (B + N + 2) ^ _ = Y at hSol ⊢
   exact ⟨Γ, ⟨fun γ m => ((hΓ γ).1 m).elim fun _ k => k.1, sol, hSol⟩, fun γ m => ((hΓ γ).1 m).imp fun _ k =>
     ⟨k.2.1, fun y hy => k.2.2.2 y ⟨hy, fx y⟩⟩⟩
-end PureShimura2.hPowDiv2.R
+end PureShimura2.SubdataAndModularForms.R

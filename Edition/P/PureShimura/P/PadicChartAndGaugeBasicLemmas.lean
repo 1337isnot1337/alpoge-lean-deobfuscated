@@ -11,7 +11,7 @@ import P.PureShimura.U.UnipotentGroupFromNilpotentExponentials
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
 open Lie (isAutomorphismMatrix)
 open Transfer4 (WeightedLieData)
@@ -280,4 +280,4 @@ theorem gaugeRelation_of_over {η g φ} (k : (e.selectCoordinateBlock a φ).with
     rw [← e.hH.2.1] at this
     simpa [isGaugeCompatible, Environment.selectCoordinateBlock, a.dt, ite_smul] using this) d
 
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

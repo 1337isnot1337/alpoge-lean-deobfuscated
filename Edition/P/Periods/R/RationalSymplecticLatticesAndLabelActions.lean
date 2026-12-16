@@ -163,7 +163,7 @@ theorem galois_exp_symp {b b' : RatCharSpace (Fin g)} (n₀ : n ≠ 0) (ha : n �
   obtain ⟨z₁, h₁⟩ := exists_int_symp (h.smul_mem_of_mem_integral_lattice n₁ ha) hl'
   obtain ⟨z₂, h₂⟩ := exists_int_symp hl (h'.smul_mem_of_mem_integral_lattice n₁ hb)
   obtain ⟨z₃, h₃⟩ := exists_int_symp hl hl'
-  refine hBetaLe5.ex_eq_of_sub_even (z₁ + z₂ + 2 * n * n * z₃) ?_
+  refine PiIExponential.ex_eq_of_sub_even (z₁ + z₂ + 2 * n * n * z₃) ?_
   rw [ratSymp_nsmul_left] at h₁
   rw [ratSymp_nsmul_right] at h₂
   simp only [ratSymp_add_left, ratSymp_add_right, ratSymp_nsmul_left, ratSymp_nsmul_right, h₃]

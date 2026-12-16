@@ -11,14 +11,14 @@ import P.PureShimura.L.LatticeActionImages
 import P.Siegel.P.PolynomialGrowthAndVandermondeBounds
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.V
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration
+namespace PureShimura2.ModularFunctionBounds.V
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration
 open W (realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions approxClosure LipschitzNormBound)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance hasFamilySizeWithAdvice)
 variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {γ : IntGL D.n} {l : SquareMatrix D.n ℚ} {x y z : Vec2 D.n ℝ} {B T k k₀ Y : ℕ} {f g u : Vec2 D.n ℝ → ℂ}
 
 theorem mem_coefficientSpace_iff2 : coefficientSpace D Γ 1 k f ↔ f ∈ D.polynomialGrowthFunctions ∧ ∀ γ ∈ Γ, ∀ y ∈ D.X, f (act2 γ y) = D.idx5 (domainActionMatrix D γ) y ^ k * f y := by
-  simp only [coefficientSpace, hPowDiv2.AsympMonotone, mem_fixedSet_one_iff, mul_one, one_mul, forall_const]; rfl
+  simp only [coefficientSpace, SubdataAndModularForms.AsympMonotone, mem_fixedSet_one_iff, mul_one, one_mul, forall_const]; rfl
 theorem isAut_unipotent_real (h : γ ∈ D.level2 3) : IsAut2 D.L D.y₀ γ := (((canonical_heights_holds3 D 3).1 γ).1 h).1
 theorem equivariant_of_mem_congruence2 (h : γ ∈ D.level2 3) : D.EquivariantBasisChanges D (queryKey γ) := (canonical_heights_holds3 D 3).2 γ (isAut_unipotent_real h)
 theorem intMatrix_action_eq (γ : IntGL D.n) (y : Vec2 D.n ℝ) : reindexRat (queryKey γ) y = act2 γ y := congrArg (· *ᵥ y) (Matrix.ext fun _ _ => Rat.cast_intCast _)
@@ -323,4 +323,4 @@ theorem bounded_holds (hkLe3 : fixedPointRationalApprox) : vanishingAtSmallPoint
 theorem approximation_holds (gp : QuadraticFieldExtensionBound) (orbit_cover : pairReduction) : nonvanishingAtTranslate := approximation_from_nonvanishing (nonvanishingNeighborhood_holds cn overflow_le_bucket_capacity tensor2 nm torsion_coset_definable_holds left_independent_input_proof dec twisted_norm_sub_bounds selectByKeyOrder) (approximatingTranslateExists gp nm orbit_cover)
 theorem point_vanishing_criterion_holds (gp : QuadraticFieldExtensionBound) (orbit_cover : pairReduction) (hkLe3 : fixedPointRationalApprox) (reduction_framework_holds : BoundedCenterConfiguration) : boundedPointVanishingCriterion := growthBound_scale (nonvanishingNeighborhood_holds cn overflow_le_bucket_capacity tensor2 nm torsion_coset_definable_holds left_independent_input_proof dec twisted_norm_sub_bounds selectByKeyOrder) (approximatingTranslateExists gp nm orbit_cover) hkLe3 reduction_framework_holds
 end
-end PureShimura2.hDivMulLe.V
+end PureShimura2.ModularFunctionBounds.V

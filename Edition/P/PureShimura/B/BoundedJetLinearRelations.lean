@@ -11,8 +11,8 @@ import P.PureShimura.H.HomogeneousVanishingOnRationalGrid
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.RationalPeriodMap
-open Matrix MvPolynomial PureShimura2.hLtMulDivSucc.K
+namespace PureShimura2.ModelValuationsAndHeights.RationalPeriodMap
+open Matrix MvPolynomial PureShimura2.ModelValuationsAndHeights.K
 open W (IsBoundedAlgebraic CoordinateRankEmbedding HolomorphicGrowth domainComplexDimension directionalDeriv directionalJetDet)
 open PureShimura2.GeometricPointStabilizers.bigN (eval_smul_homogeneous7)
 variable {D : Datum2} {M w d d' : ℕ} {S : Set (Vec2 D.n ℝ)} {t f g : Vec2 D.n ℝ → ℂ} {B B' V : ℝ}
@@ -141,4 +141,4 @@ theorem exists_proportional_bounded_weighted_sections (rZ : r ≤ Z) (eZ : domai
   exact ⟨y, hy, left_ne_zero_of_mul ((k I y hy).symm.trans_ne (mul_ne_zero (pow_ne_zero _ (Finset.prod_ne_zero_iff.2 fun j _ q =>
     let ⟨x, hx, n⟩ := p2 j; n (v (some j) q x hx))) fun q => hI (v none q _ EntrywiseAnalyticAt.P.base_point_mem_domain)))⟩
 
-end PureShimura2.hLtMulDivSucc.RationalPeriodMap
+end PureShimura2.ModelValuationsAndHeights.RationalPeriodMap

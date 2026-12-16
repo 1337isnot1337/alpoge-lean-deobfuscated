@@ -13,12 +13,12 @@ set_option exponentiation.threshold 999
 set_option synthInstance.maxHeartbeats 80000
 set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
-local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instWeightedTensor {Sₜ outBound} {indexType3 : Type} {weights16 : indexType3 → ℝ} {w : indexType3 → ℕ} {h : indexType3 → ℕ} {a : indexType3 → ℕ} {κ : indexType3 → ℕ} [instLinear : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weights16 fun idx9 => delta% PureShimura2.hDivMulLe.GradedRelations.hDegBound7 (w idx9) (h idx9) (a idx9) (κ idx9)) outBound] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weights16 fun idx9 => PureShimura2.hDivMulLe.GradedRelations.hDegBound7 (w idx9) (h idx9) (a idx9) (κ idx9)) outBound := instLinear
-local instance PureShimuraBounds2.WeightedTensor.instLinearApproachDegreeBudget {Sₜ outBound} {w : ℕ} {h : ℕ} {a : ℕ} {κ : ℕ} [instLinear : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.hDivMulLe.GradedRelations.hDegBound7 w h a κ)) outBound] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.hDivMulLe.GradedRelations.hDegBound7 w h a κ)) outBound := instLinear
+local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instWeightedTensor {Sₜ outBound} {indexType3 : Type} {weights16 : indexType3 → ℝ} {w : indexType3 → ℕ} {h : indexType3 → ℕ} {a : indexType3 → ℕ} {κ : indexType3 → ℕ} [instLinear : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weights16 fun idx9 => delta% PureShimura2.ModularFunctionBounds.GradedRelations.hDegBound7 (w idx9) (h idx9) (a idx9) (κ idx9)) outBound] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weights16 fun idx9 => PureShimura2.ModularFunctionBounds.GradedRelations.hDegBound7 (w idx9) (h idx9) (a idx9) (κ idx9)) outBound := instLinear
+local instance PureShimuraBounds2.WeightedTensor.instLinearApproachDegreeBudget {Sₜ outBound} {w : ℕ} {h : ℕ} {a : ℕ} {κ : ℕ} [instLinear : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.ModularFunctionBounds.GradedRelations.hDegBound7 w h a κ)) outBound] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.ModularFunctionBounds.GradedRelations.hDegBound7 w h a κ)) outBound := instLinear
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.GradedRelations
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
+namespace PureShimura2.ModularFunctionBounds.GradedRelations
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions domainComplexDimension Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance)
 variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {k : ℕ}
@@ -123,4 +123,4 @@ theorem graded_relations_assembly (cn : ProjectiveThetaImageInvariance) (height_
   have hResidZero : u₀ y * (p y * f i l y - φ y) = 0 := congrFun (hPairEq ▸ hRAux) ⟨(i, l, y), m, a⟩
   rw [← hProdEq]
   linear_combination -hResidZero - u₀ y * huSpec y a.1
-end PureShimura2.hDivMulLe.GradedRelations
+end PureShimura2.ModularFunctionBounds.GradedRelations

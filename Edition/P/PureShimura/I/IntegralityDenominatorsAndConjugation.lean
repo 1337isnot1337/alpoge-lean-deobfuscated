@@ -11,16 +11,16 @@ import P.PureShimura.P.PadicLogarithmOfAutomorphisms
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EffectiveLieBound.SubstitutionDerivativeSystem
-open Matrix NumberField Module L hEAux7.AdelicCongruence B Filter Topology
+open Matrix NumberField Module L PadicLevelBounds.AdelicCongruence B Filter Topology
 open Transfer4 (RulePiece queryKey Lower2 logT ForwardStep)
 open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix IsConjugateAtLevel DiscriminantBoundOfDefinition PolynomialBoundOfLogDescent)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
 open GeometricPointStabilizers.R (supported_on_mono integralSize_mono2 forwardStep_mono span_le_of_real_mem conj_mem_degreeBlock bracket_mem_complexSpan mem_degreeBlock2 complexMatrix_mulVec_ratToComplex map_mulVec2 complexMatrix_map_ringEquiv)
-open hEAux7 (Val RationalPeriodMap Place2 padicVal)
+open PadicLevelBounds (Val RationalPeriodMap Place2 padicVal)
 open PureShimura2.LT (hLowBound3 ad_ratToComplex ratToComplex_ad_mulVec)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open scoped IntermediateField
-open hEAux7 (IsIntegralWithDenom productCoeff Condition)
+open PadicLevelBounds (IsIntegralWithDenom productCoeff Condition)
 section
 variable {n n' : ℕ} {a b : Type}
 theorem exists_nat_smul_integral {ι : Type} [Fintype ι] {z : ι → ℂ} (h : ∀ i, IsAlgebraic ℚ (z i)) : ∃ N : ℕ, 0 < N ∧ AllIntegral ((N : ℂ) • z) := by
@@ -43,7 +43,7 @@ theorem integral_smul_mulVec [Fintype b] {M N : ℕ} {A : Matrix a b ℂ} {x : b
   rw [Nat.cast_mul, mul_smul, ← mulVec_smul, ← smul_mulVec]
   exact IsIntegral.sum _ fun j _ => (p i j).mul (q j)
 theorem integral_complexMatrix_intMatrix (A : SquareMatrix n ℤ) : IsIntegralWithDenom 1 (hMem8 (queryKey A)) := fun i j => by simpa [hMem8, queryKey] using isIntegral_intCast (R := ℤ) (B := ℂ) (A i j)
-theorem valuation_bound_of_integral_smul2 (projectiveNumerator : hEAux7.BoundedSplitPrimeForPairs) (v : Val ℂ) {M N : ℕ} {x : a → ℂ} (p : AllIntegral ((M : ℂ) • x)) (d : M ∣ N) (o : 0 < N) : hEAux7.logT v (v.ν N)⁻¹ x := fun i => by
+theorem valuation_bound_of_integral_smul2 (projectiveNumerator : PadicLevelBounds.BoundedSplitPrimeForPairs) (v : Val ℂ) {M N : ℕ} {x : a → ℂ} (p : AllIntegral ((M : ℂ) • x)) (d : M ∣ N) (o : 0 < N) : PadicLevelBounds.logT v (v.ν N)⁻¹ x := fun i => by
   obtain ⟨c, rfl⟩ := d
   rw [← mul_one (_)⁻¹, le_inv_mul_iff₀ (v.ν.pos (Nat.cast_ne_zero.2 o.ne')), ← map_mul, Nat.cast_mul, mul_right_comm]
   exact (projectiveNumerator 3).2.1 v _ ((p i).mul (isIntegral_natCast c))
@@ -104,15 +104,15 @@ theorem exists_integral_factorization (h : ∀ a, ψ *ᵥ a = 0 → e *ᵥ a = 0
     exact (congrArg Subtype.val (φ.map_smul ⟨_, mem_algebraicClosure_iff.2 (p x j)⟩ (X i x))).symm
 theorem norm_natCast_eq_one_of_not_dvd4 (v : Val ℂ) (N : ℕ) : v.ν N ≤ 1 := v.add7.apply_natCast_le_one (by simp) (by simp)
 theorem exists_scheme_bound_of_orthogonality {v : Val ℂ} {W G π : SquareMatrix n ℂ} {π' : SquareMatrix n' ℂ} {u} {d : ℕ} {r s : ℝ} (h : ψ * W * π = π' * (ψ * W)) (s1 : 1 ≤ s) (hrZeroCond : 0 ≤ r)
-    (o : s * (r * (s * s)) ≤ 1) (a : RationalPeriodMap v s ψ) (b : RationalPeriodMap v s π) (c : RationalPeriodMap v r (W - G)) (f : RationalPeriodMap v 1 ((d : ℂ) • π')) (p : hEAux7.logT v s u)
-    (q : hEAux7.logT v 1 (ψ *ᵥ G *ᵥ u)) : hEAux7.logT v 1 ((d : ℂ) • ψ *ᵥ G *ᵥ π *ᵥ u) := by
+    (o : s * (r * (s * s)) ≤ 1) (a : RationalPeriodMap v s ψ) (b : RationalPeriodMap v s π) (c : RationalPeriodMap v r (W - G)) (f : RationalPeriodMap v 1 ((d : ℂ) • π')) (p : PadicLevelBounds.logT v s u)
+    (q : PadicLevelBounds.logT v 1 (ψ *ᵥ G *ᵥ u)) : PadicLevelBounds.logT v 1 ((d : ℂ) • ψ *ᵥ G *ᵥ π *ᵥ u) := by
   have s0 := one_pos.le.trans s1
-  have t : ∀ {u}, hEAux7.logT v (s * s) u → hEAux7.logT v 1 (ψ *ᵥ (W - G) *ᵥ u) := fun p i =>
+  have t : ∀ {u}, PadicLevelBounds.logT v (s * s) u → PadicLevelBounds.logT v 1 (ψ *ᵥ (W - G) *ᵥ u) := fun p i =>
     (a.mul_vec_eq_of_cm_fixed_torsion (c.mul_vec_eq_of_cm_fixed_torsion p hrZeroCond (by positivity)) s0 (by positivity) i).trans o
   have k : ψ *ᵥ W *ᵥ π *ᵥ u = π' *ᵥ ψ *ᵥ W *ᵥ u := by simp only [mulVec_mulVec, ← Matrix.mul_assoc, h]
   rw [show (d : ℂ) • ψ *ᵥ G *ᵥ π *ᵥ u = ((d : ℂ) • π') *ᵥ (ψ *ᵥ G *ᵥ u + ψ *ᵥ (W - G) *ᵥ u) + -(d : ℂ) • ψ *ᵥ (W - G) *ᵥ π *ᵥ u by
     rw [sub_mulVec, sub_mulVec, mulVec_sub, mulVec_sub, add_sub_cancel, smul_mulVec, k]; module]
-  refine hEAux7.logT.add (one_mul (1 : ℝ) ▸ f.mul_vec_eq_of_cm_fixed_torsion (q.add (t fun i => (p i).trans (le_mul_of_one_le_left s0 s1))) one_pos.le one_pos.le) fun i => ?_
+  refine PadicLevelBounds.logT.add (one_mul (1 : ℝ) ▸ f.mul_vec_eq_of_cm_fixed_torsion (q.add (t fun i => (p i).trans (le_mul_of_one_le_left s0 s1))) one_pos.le one_pos.le) fun i => ?_
   rw [Pi.smul_apply, smul_eq_mul, map_mul, v.ν.map_neg]
   exact (mul_le_of_le_one_left (v.ν.nonneg _) (norm_natCast_eq_one_of_not_dvd4 v d)).trans (t (b.mul_vec_eq_of_cm_fixed_torsion p s0 s0) i)
 variable {l : ℕ} [Fact l.Prime] {L : LieLattice2 n} {L' : LieLattice2 n'}
@@ -138,7 +138,7 @@ theorem exists_logs_intertwining {g : SquareMatrix n ℚ_[l]} {g' : SquareMatrix
   simp only [Function.comp, id, smul_mulVec, mulVec_smul, sub_mulVec, mulVec_sub, one_mulVec]
   rw [show j * m * i * l ^ k = m * (i * j * l ^ k) by ring, h, show i * m * j * l ^ k = m * (i * j * l ^ k) by ring]
 end
-open hEAux7.exponentialTransportMatrix (inj normalize_permutation_endpoints compatibility_holds)
+open PadicLevelBounds.exponentialTransportMatrix (inj normalize_permutation_endpoints compatibility_holds)
 open GeometricPointStabilizers.R (semisimple_commutantSpan exists_transfer_level)
 section
 variable {D : Datum2} {U 𝔱 : RationalSubspace D.n} {y x : Vec2 D.n ℝ}
@@ -159,7 +159,7 @@ theorem conjugate_torus_data {A A' : SquareMatrix D.n ℤ} {δ : SquareMatrix D.
       Lower2 N δ' ∧ finrank ℚ 𝔱 = finrank ℚ tPrime := by
   subst p q
   obtain ⟨hDetFirst, d0, P, Q, hP, hQ⟩ := d
-  have z : ∀ X, queryKey (A * X * A') = queryKey A * queryKey X * queryKey A' := fun X => (hEAux7.HasTaggedMatrixLimit.intMatrix_cast_mul ℚ _ _).trans (congrArg (· * _) (hEAux7.HasTaggedMatrixLimit.intMatrix_cast_mul ℚ _ _))
+  have z : ∀ X, queryKey (A * X * A') = queryKey A * queryKey X * queryKey A' := fun X => (PadicLevelBounds.HasTaggedMatrixLimit.intMatrix_cast_mul ℚ _ _).trans (congrArg (· * _) (PadicLevelBounds.HasTaggedMatrixLimit.intMatrix_cast_mul ℚ _ _))
   generalize queryKey A = g, queryKey A' = g' at *
   have e' := mul_eq_one_comm.1 e
   have v : ∀ b, g *ᵥ g' *ᵥ b = b := fun b => by rw [mulVec_mulVec, e, one_mulVec]
@@ -179,7 +179,7 @@ theorem conjugate_torus_data {A A' : SquareMatrix D.n ℤ} {δ : SquareMatrix D.
 theorem mem_spectrum_iff_exists_eigenvector {n : ℕ} {A : SquareMatrix n ℂ} {z} : z ∈ spectrum ℂ A ↔ ∃ b ≠ 0, z • b = A *ᵥ b := by
   simp only [spectrum.mem_iff, isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not, ← exists_mulVec_eq_zero_iff, sub_mulVec,
     Algebra.algebraMap_eq_smul_one, smul_mulVec, one_mulVec, sub_eq_zero]
-theorem isAnalyticallyIrreducible_map_mulVecLin (wf : WellFormed) {e K} (s : hEAux7.Condition D.L e) (c : eligible D.L e (intervalProjection2 e 𝔱)) (f : GaloisCompatibility D.L e (intervalProjection2 e 𝔱) K) {g : SquareMatrix D.n ℚ} (h : harm D.L g)
+theorem isAnalyticallyIrreducible_map_mulVecLin (wf : WellFormed) {e K} (s : PadicLevelBounds.Condition D.L e) (c : eligible D.L e (intervalProjection2 e 𝔱)) (f : GaloisCompatibility D.L e (intervalProjection2 e 𝔱) K) {g : SquareMatrix D.n ℚ} (h : harm D.L g)
     (o : IsUnit (hMem8 g)) (k : Commute (hMem8 g) e) : IsAnalyticallyIrreducible D K e (𝔱.map g.mulVecLin) := fun ν m₀ e1 hE2 sp a u₀ => by
   have on := (span_le_of_real_mem (W := 𝔱.map g.mulVecLin) (S := (degreeBlock 𝔱).map (hMem8 g).mulVecLin)).2 fun _ ⟨a, u, e⟩ => e ▸ ⟨_, mem_degreeBlock2 u, complexMatrix_mulVec_ratToComplex g a⟩
   have j := mulVec_injective_iff_isUnit.2 o
@@ -204,7 +204,7 @@ theorem isAnalyticallyIrreducible_map_mulVecLin (wf : WellFormed) {e K} (s : hEA
   exact Submodule.subset_span ⟨τ, mem_fixing_subgroup_iff2.1 t1, ((map_mulVec2 τ _ ν).trans (by rw [complexMatrix_map_ringEquiv, this]; rfl)).symm⟩
 end
 theorem outputMatrix {S : Scheme2} (lv : F.CanonicalHeights2) (minLie : F.MinimalLieDomainProperties) (estimates_of_bounded_fibers : UnitOrbitFiniteness) (val : DiscreteValueAndLogHeightBounds) (main_step_holds : LocalAlignmentMatrices) (log : LogarithmExistence) (wf : WellFormed) (ta : FixesCombinedOffsets) (exists_iterated_contraction : BoundedSymplecticDiagonalization) (main_statement_of_component_inputs : BoundedDiagonalTorsion)
-    (gen : PrimeToPTorsionGeneration) (projectiveNumerator : hEAux7.BoundedSplitPrimeForPairs) : UniformPeriodBoundReduction S := fun hAux ty D' D => by
+    (gen : PrimeToPTorsionGeneration) (projectiveNumerator : PadicLevelBounds.BoundedSplitPrimeForPairs) : UniformPeriodBoundReduction S := fun hAux ty D' D => by
   refine ⟨1, ?_⟩
   rintro k y R U t B - gp y' R' U' β e e' ψ F p v σ E d m x w 𝔱 δ ex slotDegree ev ⟨hFrame, r₀, γ, c, f, δ₁, mk, hIgnore, -, sixteenSymplecticForm, hStepLog, -⟩ coordinateTransforms secondFactor m0 H M hMValid
   rw [ev] at mk
@@ -242,8 +242,8 @@ theorem outputMatrix {S : Scheme2} (lv : F.CanonicalHeights2) (minLie : F.Minima
       (mem_normalizer_complexify_iff.1 (mem_normalizer_iff4.2 (ad_map_ringHom u.κ A ▸ mulVec_mem_of_mem_adjoin2 (restrictedStabilizer (matchesActivity_rho R mk) (hAux D _ y γ _ mk (admissible_minimal_subspace htU.1.1)) u.κ) (map_mem_adjoin u.κ (hLog.2 A a1).1)))))
     have hIntertwine : ∀ a ∈ degreeBlock U, ad D'.L ℂ (u.κ ∘ A') *ᵥ hMem8 β *ᵥ a = hMem8 β *ᵥ ad D.L ℂ (u.κ ∘ A) *ᵥ a :=
       (span_le_of_real_mem (S := ((ad D'.L ℂ _).mulVecLin ∘ₗ (hMem8 β).mulVecLin).eqLocus ((hMem8 β).mulVecLin ∘ₗ (ad D.L ℂ _).mulVecLin))).2 fun a h => by
-        have := congrArg (u.κ ∘ ·) (a3 (toPadicMatrix β) (indexMap2 a) fun j => (congrArg (_ *ᵥ ·) (hEAux7.AdelicCongruence.comp_mulVec_eq_map_mulVec2 (Rat.castHom ℚ_[l]) β a)).symm.trans (H l j a h))
-        simp only [hEAux7.AdelicCongruence.comp_mulVec_eq_map_mulVec2, ad_map_ringHom, embed_comp_ratVec, show (toPadicMatrix β).map u.κ = hMem8 β from Matrix.ext fun _ _ => map_ratCast u.κ _] at this
+        have := congrArg (u.κ ∘ ·) (a3 (toPadicMatrix β) (indexMap2 a) fun j => (congrArg (_ *ᵥ ·) (PadicLevelBounds.AdelicCongruence.comp_mulVec_eq_map_mulVec2 (Rat.castHom ℚ_[l]) β a)).symm.trans (H l j a h))
+        simp only [PadicLevelBounds.AdelicCongruence.comp_mulVec_eq_map_mulVec2, ad_map_ringHom, embed_comp_ratVec, show (toPadicMatrix β).map u.κ = hMem8 β from Matrix.ext fun _ _ => map_ratCast u.κ _] at this
         exact this
     have hKerMap : ∀ z, ad D.L ℂ (u.κ ∘ A) *ᵥ z = 0 → ad D'.L ℂ (u.κ ∘ A') *ᵥ ψ *ᵥ z = 0 := fun z h0 => by
       obtain ⟨a, h, q : e *ᵥ a = e *ᵥ z⟩ := hAeExtra.ge ⟨z, rfl⟩
@@ -263,7 +263,7 @@ theorem outputMatrix {S : Scheme2} (lv : F.CanonicalHeights2) (minLie : F.Minima
     · rw [Matrix.mul_assoc, hm, mulVec_mulVec, cm.eq, ← mulVec_mulVec, ← Matrix.mul_assoc, hSlotApply.2.2.2.2, mulVec_mulVec, Matrix.mul_assoc]
     rw [← mulVec_mulVec]
     refine hKerMap _ ((mulVec_mulVec _ _ _).trans (conj_mem_degreeBlock (V := ⊥) (fun a h => ?_) s hs))
-    rw [← mulVec_mulVec, ← embed_comp_ratVec u.κ, ← hEAux7.AdelicCongruence.comp_mulVec_eq_map_mulVec2]
+    rw [← mulVec_mulVec, ← embed_comp_ratVec u.κ, ← PadicLevelBounds.AdelicCongruence.comp_mulVec_eq_map_mulVec2]
     exact (ad_embed_eq_zero_iff _).2 (ad_mulVec_eq_zero_of_fixed a1 (fx a h))
   obtain ⟨N₁, n1, hSep⟩ := gradedProjector hIgnore.sep.1
   obtain ⟨N₂, neg_one_zpow_mul_self3, _, topGram⟩ := exists_transfer_level minLie htU ex.1 slotDegree 1

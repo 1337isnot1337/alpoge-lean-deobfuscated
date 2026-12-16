@@ -24,7 +24,7 @@ lemma coord_eq_evalCoeffs (E : Ext) (M : ℕ) {T : CoordinateFamily (g + r)} (hT
 lemma toR_J2 : toR (J (Fin g) ℚ) = J (Fin g) ℝ := by ext (i | i) (j | j) <;> simp [toR, J, one_apply, apply_ite (Rat.cast : ℚ → ℝ)]
 lemma cast_J2 : intToRat (J (Fin g) ℤ) = J (Fin g) ℚ := by ext (i | i) (j | j) <;> simp [intToRat, J, one_apply]
 lemma symplectic_shift_cocycle (τ : CoordinateFamily g) (x y z : SymplecticIndex g → ℝ) {γ : MatrixFamily g ℝ} (hγ : γᵀ * J (Fin g) ℝ * γ = J (Fin g) ℝ) :
-    ex ((-symplecticPairing2 (γ *ᵥ z) (γ *ᵥ y) / 2 : ℝ) : ℂ) * twistedTranslate (-J (Fin g) ℤ) x (hErrorNonneg2.realOrder τ) (z + y) =
+    ex ((-symplecticPairing2 (γ *ᵥ z) (γ *ᵥ y) / 2 : ℝ) : ℂ) * twistedTranslate (-J (Fin g) ℤ) x (ThetaAndLieBounds.realOrder τ) (z + y) =
       ex ((-symplecticPairing2 x z / 2 : ℝ) : ℂ) * lowerTail τ (x + z) y := by
   have : symplecticPairing2 (γ *ᵥ z) (γ *ᵥ y) = symplecticPairing2 z y := by
     rw [symplecticPairing2, symplecticPairing2, ← vecMul_transpose γ z, ← dotProduct_mulVec, mulVec_mulVec, mulVec_mulVec, hγ]

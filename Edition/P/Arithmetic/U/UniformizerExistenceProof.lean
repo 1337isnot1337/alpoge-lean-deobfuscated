@@ -12,7 +12,7 @@ public import P.Arithmetic.F.FiniteChartIntegralBasis
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial IntermediateField
 open scoped IntermediateField.algebraAdjoinAdjoin
 
@@ -140,4 +140,4 @@ theorem uniformizer_exists : UniformizerExistence := by
     have : FiniteDimensional k⟮t⁻¹⟯ K := by rw [heq]; exact hfin
     exact exists_uniformizer_of_nontrivial ht' hO h hx
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

@@ -22,18 +22,18 @@ structure InfinitePlaceData (N q d t : ℕ) (B : Fin q → Matrix (Fin N) (Fin N
   inj : Function.Injective num
   zero : ∀ ρ, ρ ∉ Set.range num → ε ρ = 0
   hYHeight : ∀ b i, HeightElimination.logHouse (y b i) ≤ (1 + 1 / (8 * (N : ℝ))) * J
-  epsilonHeightLe : ∀ ρ, HeightElimination.logHouse (ε ρ) ≤ (2 * importedKappa11 N q d t + 1 / (2 * hDEq2 N q d t)) * J
+  epsilonHeightLe : ∀ ρ, HeightElimination.logHouse (ε ρ) ≤ (2 * importedKappa11 N q d t + 1 / (2 * weightDenominator N q d t)) * J
   hThetaHeight : HeightElimination.logHouse θ ≤ 2 * importedKappa11 N q d t * J
   hEpsCombHeight : ∀ w i b, HeightElimination.logHouse (ε (num w) * ∑ j, B (matrixIndex2 w) i j * y b j) ≤
-    (2 * importedKappa11 N q d t + c w i + 1 / (2 * hDEq2 N q d t)) * J
+    (2 * importedKappa11 N q d t + c w i + 1 / (2 * weightDenominator N q d t)) * J
   hEpsThetaHeight : ∀ w, HeightElimination.logHouse (ε (num w) * θ) ≤ (3 * importedKappa11 N q d t - infinitePlaceWeightSum q t
-      (c w) + 1 / (2 * hDEq2 N q d t)) * J
-  scaledThetaHeightLe : HeightElimination.logHouse ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ) ≤
-    ((2 * importedKappa11 N q d t + 1 / (2 * hDEq2 N q d t)) * hDEq2 N q d t + 2 * importedKappa11 N q d t) * J
-  hPowNeZero : (∑ ρ, ε ρ) ^ hDEq2 N q d t * θ ≠ 0
-  coefficientBound3 : ((d : ℝ) * (2 * importedKappa11 N q d t * hDEq2 N q d t + importedKappa11 N q d t) -
+      (c w) + 1 / (2 * weightDenominator N q d t)) * J
+  scaledThetaHeightLe : HeightElimination.logHouse ((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ) ≤
+    ((2 * importedKappa11 N q d t + 1 / (2 * weightDenominator N q d t)) * weightDenominator N q d t + 2 * importedKappa11 N q d t) * J
+  hPowNeZero : (∑ ρ, ε ρ) ^ weightDenominator N q d t * θ ≠ 0
+  coefficientBound3 : ((d : ℝ) * (2 * importedKappa11 N q d t * weightDenominator N q d t + importedKappa11 N q d t) -
       importedKappa9 N q t * ∑ w : InfinitePlace F, ∑ i, (w.mult : ℝ) * c w i - d * N * importedKappa8 N q - d) * J ≤
-    Real.log |(Algebra.norm ℤ ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ) : ℝ)|
+    Real.log |(Algebra.norm ℤ ((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ) : ℝ)|
 
 structure FinitePlaceData (N q d t : ℕ) (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F))
     (T : Finset (FinitePlace F))
@@ -44,14 +44,14 @@ structure FinitePlaceData (N q d t : ℕ) (B : Fin q → Matrix (Fin N) (Fin N) 
   hMHeight2 : ArithmeticCore.integerLogHeight M ≤ o
   uNeZero : ∀ g, u g ≠ 0
   hScaledEq3 : ∀ f i b, (M : 𝓞 F) ^ substitutionPower N q t * ∑ j, B f i j * y b j = u (f, i) ^ substitutionPower N q t * y' (f, i, b)
-  sumProdEqPower : ∑ f, A f * ∏ f' ∈ Finset.univ.erase f, ∏ i, u (f', i) ^ hRenameD N q t = (M : 𝓞 F) ^ scalarExponent N q t
+  sumProdEqPower : ∑ f, A f * ∏ f' ∈ Finset.univ.erase f, ∏ i, u (f', i) ^ complementProductExponent N q t = (M : 𝓞 F) ^ scalarExponent N q t
   huHeight : ∀ g, HeightElimination.logHouse (u g) ≤ (8 * (d : ℝ) * N + 8) * J
   yPrimeHeightLe : ∀ x, HeightElimination.logHouse (y' x) ≤ defaultVariableWeight N q d t * J
   hAHeight : ∀ g, HeightElimination.logHouse (A g) ≤ defaultVariableWeight N q d t * J
   auxiliary_structure_of_components : importedKappa9 N q t * finiteExponentExcessSum T a - importedKappa9 N q t *
       d * J / (4 * ((t : ℝ) + 1)) - 6 * d * N * importedKappa8
       N q * J ≤
-    ∑ g, (hRenameD N q t : ℝ) * Real.log |(Algebra.norm ℤ (u g) : ℝ)|
+    ∑ g, (complementProductExponent N q t : ℝ) * Real.log |(Algebra.norm ℤ (u g) : ℝ)|
 
 structure MinorPairData (N q d t u : ℕ) (y : Fin (N - 1) → Fin N → 𝓞 F) (o J : ℝ) (j₁ j₂ : Fin N)
     (shiftCoeff2 : ℕ)
@@ -123,7 +123,7 @@ def MinorPairDataExistence (growthBound3 : ℕ → ℕ → ℕ → ℕ → ℕ �
 def InitialExponentInequality : Prop :=
   ∀ (N q d t u : ℕ) (S E psiCoeff radius6 x J : ℝ), 2 ≤ N → 1 ≤ d → 0 < J →
     S * J - E ≤ -((d : ℝ) * J / ((t : ℝ) + 1)) →
-    ((d : ℝ) * (2 * importedKappa11 N q d t * hDEq2 N q d t + importedKappa11 N q d t) - importedKappa9 N q t *
+    ((d : ℝ) * (2 * importedKappa11 N q d t * weightDenominator N q d t + importedKappa11 N q d t) - importedKappa9 N q t *
         S - d * N * importedKappa8 N
         q - d) * J ≤ psiCoeff →
     importedKappa9 N q t * E - importedKappa9 N q t * d * J / (4 * ((t : ℝ) + 1)) - 6 * d * N * importedKappa8 N q * J ≤ radius6 →
@@ -140,7 +140,7 @@ def PositiveIndexExponentInequality : Prop :=
           nullExponent N q d t u j * (x / J)
 
 def combinedHeightThreshold (parameterBound2 cN growthBound3 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (N q d t u : ℕ) : ℕ :=
-  (scalarExponent N q t + substitutionPower N q t + hDEq2 N q d t * d + d + 4) * (parameterBound2 N q d t u +
+  (scalarExponent N q t + substitutionPower N q t + weightDenominator N q d t * d + d + 4) * (parameterBound2 N q d t u +
       cN N q d t u + growthBound3 N q d t u + 1)
 
 def ArithmeticDataAssembly : Prop :=
@@ -149,7 +149,7 @@ def ArithmeticDataAssembly : Prop :=
       PositiveIndexExponentInequality →
     NormAndPlaceLowerBounds → IntegralSolutionExistence (combinedHeightThreshold parameterBound2 cN growthBound3)
 
-def infinitePlaceHeightThreshold (N q d t _ : ℕ) : ℕ := 8 * (N + 1) * (hDEq2 N q d t + 1) * importedKappa24 N d
+def infinitePlaceHeightThreshold (N q d t _ : ℕ) : ℕ := 8 * (N + 1) * (weightDenominator N q d t + 1) * importedKappa24 N d
 
 def importedKappa26 (N q d t _u : ℕ) : ℕ :=
   importedKappa3 d * (2 + typeCount N q t * d + (d + 2) * scalarExponent N q t * typeCount N q t + scalarExponent N q t * typeCount N

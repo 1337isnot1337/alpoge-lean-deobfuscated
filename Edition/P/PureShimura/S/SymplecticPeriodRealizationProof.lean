@@ -15,7 +15,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe
+namespace PureShimura2.ModularFunctionBounds
 open Matrix SymplecticModel
-theorem symplectic_period_realization_explicit_holds (hBase44 : hPowDiv2.boundedSymplecticBasisChange) : symplecticPeriodRealizationExplicit := fun m => .up (.ofA ⟨_, PureShimuraBounds2.SymplecticPeriods.symplectic_realization_witness m⟩ fun R b s => PureShimuraBounds2.SymplecticPeriods.exists_bounded_choice m R b s)
-end PureShimura2.hDivMulLe
+theorem symplectic_period_realization_explicit_holds (hBase44 : SubdataAndModularForms.boundedSymplecticBasisChange) : symplecticPeriodRealizationExplicit := fun m => .up (.ofA ⟨_, PureShimuraBounds2.SymplecticPeriods.symplectic_realization_witness m⟩ fun R b s => PureShimuraBounds2.SymplecticPeriods.exists_bounded_choice m R b s)
+end PureShimura2.ModularFunctionBounds

@@ -42,7 +42,7 @@ theorem equivariantBasisChanges_of_hom_det (h : D.Hom D δ) (d : Lower2 N δ) : 
 theorem reindex_fixed_of_kernel_fixed (h : ∀ b, ad D.L ℚ t *ᵥ b = 0 → δ *ᵥ b = b) (k : IsKilledByAd D x t) : reindexRat δ x = x := by
   exact (realSpan_le_iff (W := LinearMap.eqLocus (realMatrix δ).mulVecLin .id)).2 (fun b m => (realMatrix_mulVec_cast δ b).trans (congrArg countable_algebraicClosure_rat (h b m)))
     (scaleFactor5.SpecialPointStructure.nsmul_eq_zero_of_mem_kernel.2 x k)
-theorem complex_map_eq_real_map_ofReal (δ : SquareMatrix D.n ℚ) : hPowDiv2.hMem8 δ = (realMatrix δ).map Complex.ofReal := by
+theorem complex_map_eq_real_map_ofReal (δ : SquareMatrix D.n ℚ) : SubdataAndModularForms.hMem8 δ = (realMatrix δ).map Complex.ofReal := by
   exact Matrix.ext fun _ _ => (Complex.ofReal_ratCast _).symm
 theorem exists_integral_conjugate (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (lv : F.CanonicalHeights2) (h : D.EquivariantBasisChanges D δ) (d : Lower2 N δ) (g : γ ∈ D.level2 (3 * N ^ 2)) :
     ∃ γ' ∈ D.level2 3, Transfer4.queryKey γ'.1 * δ = δ * Transfer4.queryKey γ.1 := by
@@ -83,8 +83,8 @@ theorem projector_det_of_translate (cn : EntrywiseAnalyticAt.ProjectiveThetaImag
 theorem lo {M' : ℕ} (a : M ∣ M') : D.level2 M' ≤ D.level2 M := by
   exact Subgroup.closure_mono fun _ h => ⟨h.1, sameValueAt_of_dvd a h.2⟩
 theorem mono17 {M' d' : ℕ} (h : leftKer D (D.level2 M') V y d) (a : M ∣ M') (b : d ≤ d') : leftKer D (D.level2 M) V y d' := by
-  exact fun k => hFamilyBound2.dimBound_mono (h k) (fun f m => ⟨m.1, fun γ c => m.2 γ (lo a c)⟩) le_rfl (Nat.mul_le_mul_right _ b)
-theorem copyIndex {S : Scheme2} (exceptionRateNNReal : hPowDiv2.ModelProjectiveEmbeddingBounds S) (c : hPowDiv2.hasBoundedRepresentationData D) : ∃ w r z Δ, CoordinateRankEmbedding D 3 w (r := r) z Δ := by
+  exact fun k => OrbitClosuresAndStabilizers.dimBound_mono (h k) (fun f m => ⟨m.1, fun γ c => m.2 γ (lo a c)⟩) le_rfl (Nat.mul_le_mul_right _ b)
+theorem copyIndex {S : Scheme2} (exceptionRateNNReal : SubdataAndModularForms.ModelProjectiveEmbeddingBounds S) (c : SubdataAndModularForms.hasBoundedRepresentationData D) : ∃ w r z Δ, CoordinateRankEmbedding D 3 w (r := r) z Δ := by
   obtain ⟨_, _, _, h⟩ := exceptionRateNNReal D c D.n
   obtain ⟨_, _, _, _, _, _, _, _, c⟩ := c
   obtain ⟨w, e, -⟩ := (h D 1 ((killingMatrix2 D.L ℤ).det.natAbs + 3) 3 c.cut.chartData2.1 le_rfl ⟨⟨1, one_pos, by omega, fun i j => by

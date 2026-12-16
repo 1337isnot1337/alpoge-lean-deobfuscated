@@ -20,8 +20,8 @@ open private isPeriodEncoding_joinAt_of_certificate from P.Periods.B.BoundedEnco
 
 theorem thetaValueTable_restrict_iff [DecidableEq AlgNumbers] {N M t : ℕ} (hL : reductionConstant g ≤ M) (h₄ : 4 ∣ M) (hN : N ∣ M) (ht : M ≤ t)
     {ξ : AlgNumbers} {w : LayeredIndex (Fin g) t → LayeredIndex (Fin g) N → AlgNumbers} : (IsThetaValueTable2 ξ (M := M) w → ∃ y : LayeredIndex (Fin g) M → AlgNumbers,
-      (∀ r, ∃ l b, y r = w l b) ∧ IsAlgebraicThetaNull ξ y ∧ ∀ l b, w l b = twistedThetaSum ξ y (hBetaLe5.up l) ((M / N) • hBetaLe5.up b)) ∧
-        ∀ y : LayeredIndex (Fin g) M → AlgNumbers, IsAlgebraicThetaNull ξ y → (∀ l b, w l b = twistedThetaSum ξ y (hBetaLe5.up l) ((M / N) • hBetaLe5.up b)) →
+      (∀ r, ∃ l b, y r = w l b) ∧ IsAlgebraicThetaNull ξ y ∧ ∀ l b, w l b = twistedThetaSum ξ y (PiIExponential.up l) ((M / N) • PiIExponential.up b)) ∧
+        ∀ y : LayeredIndex (Fin g) M → AlgNumbers, IsAlgebraicThetaNull ξ y → (∀ l b, w l b = twistedThetaSum ξ y (PiIExponential.up l) ((M / N) • PiIExponential.up b)) →
           IsThetaValueTable2 ξ (M := M) w := by
   have hM : M ≠ 0 := (lt_of_lt_of_le (by unfold reductionConstant; positivity) hL).ne'
   have := NeZero.mk hM
@@ -30,7 +30,7 @@ theorem thetaValueTable_restrict_iff [DecidableEq AlgNumbers] {N M t : ℕ} (hL 
   · let y (r : LayeredIndex (Fin g) M) : AlgNumbers := w (fun i => (r.1 i).castLE ht, fun i => (r.2 i).castLE ht) 0
     have hy : thetaNullValue M Ω = c • (e ∘ y) := funext fun r => by
       refine Eq.trans ?_ (h _ 0)
-      rw [theta_const_eq_translate hPos22, show point2 (0 : LayeredIndex (Fin g) N) = 0 by ext <;> simp [point2], hBetaLe5.translate_zero2, thetaNullValue, hBetaLe5.torsionPoint_eq_inv_smul]
+      rw [theta_const_eq_translate hPos22, show point2 (0 : LayeredIndex (Fin g) N) = 0 by ext <;> simp [point2], PiIExponential.translate_zero2, thetaNullValue, PiIExponential.torsionPoint_eq_inv_smul]
       rfl
     refine ⟨y, fun r => ⟨_, _, rfl⟩, (theta_criterion_iff_proportional_theta hL h₄ e.injective he).2 ⟨Ω, hPos22, c, c₀, hy⟩,
       fun l b => e.injective (mul_left_cancel₀ c₀ ?_)⟩
@@ -87,8 +87,8 @@ theorem combined_node_tags_sound_complete (table : ∀ i j, β i * β j = ∑ k,
     refine (ThetaCertificate.mk.injEq ..).mpr ⟨Set.coe_toFinset _, funext₂ fun l a => (map_twistedThetaSum ..).trans (hyProp l a).symm,
       funext fun a => ?_, funext₂ e₂, funext fun i => (num _).trans (e₃ i),
       .trans (congrArg _ (funext₂ fun _ _ => num _)) equations3.symm⟩
-    obtain ⟨a', u⟩ : ∃ a' : LayeredIndex (Fin g) (16 * k), hBetaLe5.up a' = (2 * k) • hBetaLe5.up a :=
-      ⟨(fun i => ⟨_, lt (i := a.1 i)⟩, fun i => ⟨_, lt (i := a.2 i)⟩), by simp [hBetaLe5.up, funext_iff]⟩
+    obtain ⟨a', u⟩ : ∃ a' : LayeredIndex (Fin g) (16 * k), PiIExponential.up a' = (2 * k) • PiIExponential.up a :=
+      ⟨(fun i => ⟨_, lt (i := a.1 i)⟩, fun i => ⟨_, lt (i := a.2 i)⟩), by simp [PiIExponential.up, funext_iff]⟩
     rw [← z₂ a a' u, hyProp, u, smul_smul, certificateTableEntry, map_twistedThetaSum,
       show certificateDenominator g k / 8 = certificateDenominator g k / (16 * k) * (2 * k) by
       rw [certificateDenominator, Nat.mul_div_cancel_left _ (by positivity)]

@@ -10,8 +10,8 @@ import P.SpecialPoints.A.AlgebraicHeightBoundsForPowers
 
 set_option autoImplicit false
 set_option synthInstance.maxSize 9999
-namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
-open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial Filter Topology hLtMulDivSucc.K
+namespace PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds
+open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial Filter Topology ModelValuationsAndHeights.K
 open W (domainComplexDimension reindexRat)
 open Morphism3 (hom)
 variable {D : Datum2} {κ : Type} {M w r Z Δ d₀ : ℕ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {y₀ : Vec2 D.n ℝ}
@@ -51,9 +51,9 @@ theorem embed2 [Fintype κ] (c : complementDigitSum D β cd) (z : ScaleAtLeast65
     homogeneous_prod2 Finset.univ fun i _ => fg i, ⟨x, x1, Finset.prod_ne_zero_iff.2 fun i _ e => (hQTensor i).elim fun u h => h.2 (hxSpec i e u h.1)⟩,
       fun y h J => ?_⟩
   have al : ∀ i o, flagWeightsSatisfy (A 6 Z) (eval (fun o => t y * V y (p i o)) (pderiv o (Q i))) := fun i o =>
-    weight_mono4 (height_bound_eval (Z := A 5 Z) ((hcLe3 z).exists_model_with_given_periods 5) (hCardLe.trans (hBetaLe5.le_ack_iterate2 5 Z)) (AlgebraicHeight.permutation_expansion_mono (polynomial_bound_pderiv (Z := A 4 Z) ((hcLe3 z).exists_model_with_given_periods 4) (hQSpec i) o) (ack_iterate_comp 1 4 Z).le)
-      fun o => weight_mono4 (t1 y h _) (hBetaLe5.le_ack_iterate2 5 Z)) (ack_iterate_comp 1 5 Z).le
-  have hBound := hBetaLe5.le_ack_iterate2 6 Z
+    weight_mono4 (height_bound_eval (Z := A 5 Z) ((hcLe3 z).exists_model_with_given_periods 5) (hCardLe.trans (ThetaCoordinateBounds.le_ack_iterate2 5 Z)) (AlgebraicHeight.permutation_expansion_mono (polynomial_bound_pderiv (Z := A 4 Z) ((hcLe3 z).exists_model_with_given_periods 4) (hQSpec i) o) (ack_iterate_comp 1 4 Z).le)
+      fun o => weight_mono4 (t1 y h _) (ThetaCoordinateBounds.le_ack_iterate2 5 Z)) (ack_iterate_comp 1 5 Z).le
+  have hBound := ThetaCoordinateBounds.le_ack_iterate2 6 Z
   refine ⟨_, _, ⟨ack_iterate_comp 1 6 Z ▸ bounded_det_pow (Z := A 6 Z) ((hcLe3 z).exists_model_with_given_periods 6) (by omega) (l.2.2.trans hBound)
     (a := of fun i k => eval (fun o => t y * V y (p (J i) o)) (pderiv (some k) (Q (J i)))) fun i k => al _ _,
       ack_iterate_comp 1 6 Z ▸ bounded_prod_neg_pow (Z := A 6 Z) ((hcLe3 z).exists_model_with_given_periods 6) (by omega) (l.2.2.trans hBound) fun i => al (J i) none⟩, ?_, fun g =>
@@ -74,10 +74,10 @@ theorem scaled_coordinate_bound (z : ScaleAtLeast65536 Z) {r' a : ℕ} {η₁ : 
   refine ⟨k, fun u => div_ne_zero t0 t1 (by rw [← hk, u, zero_pow p.ne']), fun y m ⟨_, σ, s0, s1⟩ => ?_⟩
   obtain ⟨s, hs⟩ := IsAlgClosed.exists_pow_nat_eq (σ / t) p
   have al : ∀ (T : MvPolynomial (Fin r') ℂ) (u : ℂ), T.IsHomogeneous 1 → (∀ μ, flagWeightsSatisfy Z (T.coeff μ)) → u ^ a = σ * eval (η' y) T →
-      flagWeightsSatisfy (A 3 Z) u := fun T u a b e => ack_iterate_comp 2 1 Z ▸ height_bound_of_mul_fourth_pow_eq_one (Z := A 1 Z) ((hcLe3 z).exists_model_with_given_periods 1) p (l.1.trans (hBetaLe5.le_ack_iterate2 1 Z)) (height_bound_eval z (by simpa using l.2)
+      flagWeightsSatisfy (A 3 Z) u := fun T u a b e => ack_iterate_comp 2 1 Z ▸ height_bound_of_mul_fourth_pow_eq_one (Z := A 1 Z) ((hcLe3 z).exists_model_with_given_periods 1) p (l.1.trans (ThetaCoordinateBounds.le_ack_iterate2 1 Z)) (height_bound_eval z (by simpa using l.2)
         ⟨a.totalDegree_le.trans (le_trans (by decide) z), b⟩ s1) (by rw [hom a, pow_one, e])
   refine ⟨s, fun u => div_ne_zero s0 t0 (by rw [← hs, u, zero_pow p.ne']), fun i => al _ _ (e i).1 (e i).2.1 ?_,
     fun i => al _ _ (e' i).1 (e' i).2.1 ?_⟩
   · rw [mul_pow, hs, show η y i ^ a = _ from (e i).2.2 y m]; field_simp
   · rw [mul_pow, mul_pow, hs, hk, show η₁ y i ^ a = _ from (e' i).2.2 y m]; field_simp
-end PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds

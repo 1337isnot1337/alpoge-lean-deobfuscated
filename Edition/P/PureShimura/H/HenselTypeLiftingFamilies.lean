@@ -8,7 +8,7 @@ import P.PureShimura.M.ModPReductionsAndEtaleCharts
 import P.PureShimura.S.SeparableRootsAndEtaleNeighborhoods
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.AuxiliaryHypothesis
+namespace PureShimura2.FrobeniusChartsAndTransfer.AuxiliaryHypothesis
 open LatticeModel LatticeModel.AuxiliaryHypothesis Polynomial
 open MvPowerSeries (constantCoeff)
 open Ideal (span mem_span_singleton)
@@ -221,4 +221,4 @@ theorem gauss_lemma2 : RootAdjunctionStatement := fun p W _ m U w d P P0 => by
   obtain rfl := e.2.1
   exact c θ u r e (MvPowerSeries.isUnit_iff_constantCoeff.2 un)
 
-end PureShimura2.hCoordBounds.AuxiliaryHypothesis
+end PureShimura2.FrobeniusChartsAndTransfer.AuxiliaryHypothesis

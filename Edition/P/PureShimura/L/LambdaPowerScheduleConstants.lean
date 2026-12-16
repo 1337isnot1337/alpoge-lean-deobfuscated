@@ -10,7 +10,7 @@ import P.PureShimura.H.HolomorphicRatioAndLocalExpansion
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.RationalPeriodMap
+namespace PureShimura2.ModelValuationsAndHeights.RationalPeriodMap
 open Matrix PureShimura2.W.CramerKernelSpan
 open W (IsBoundedAlgebraic)
 theorem linear_power_bound_encoded {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) {n : ℕ} (_ : n ≤ level10) : PureShimuraBounds2.Schedule.PolynomialGrowth2 (PureShimuraBounds2.A 30 level10) fun x => (n + 1) * (x ^ (1 + n ^ 2 + n) * (n + 1) ^ n * 1) + x := by
@@ -19,8 +19,8 @@ theorem composite_bound_encoded {level10 : ℕ} (hContainsSL : PureShimuraBounds
     ((V + V * (V * V + 1) + V ^ (n + 1) + cubicTagBound n V + 2) ^ c₁ + V) + (V * (V * V + 1) + (V * (V * V + 1) + V * (V * (V * (V * V))))) := by
   simp only [cubicTagBound, b1]
   repeat' first | (with_reducible first | apply PureShimuraBounds2.Schedule.growth_add2 hContainsSL | apply PureShimuraBounds2.Schedule.pm hContainsSL | apply PureShimuraBounds2.Schedule.scale2 hContainsSL | exact PureShimuraBounds2.Schedule.growth_id hContainsSL | exact PureShimuraBounds2.Schedule.weight_polynomial_matrix_bound hContainsSL | exact PureShimuraBounds2.Schedule.two_pow_mono hContainsSL | exact PureShimuraBounds2.Schedule.hStep16 hContainsSL | apply PureShimuraBounds2.Schedule.growth_const2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | (apply PureShimuraBounds2.Setup6.standardProductBasis; assumption) | assumption) | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide)
-end PureShimura2.hLtMulDivSucc.RationalPeriodMap
-namespace PureShimura2.hLtMulDivSucc.RationalPeriodMap
+end PureShimura2.ModelValuationsAndHeights.RationalPeriodMap
+namespace PureShimura2.ModelValuationsAndHeights.RationalPeriodMap
 open Matrix PureShimura2.W.CramerKernelSpan
 open W (IsBoundedAlgebraic)
 theorem exists_bound_discriminant_estimates {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) {n c₁ : ℕ} (h0 : n ≤ level10) (h1 : c₁ ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 32 level10, PureShimuraBounds2.Schedule.rowSchedule (fun _ : True => exists_pow_bound_with_upper_bound n c₁) c := by
@@ -36,12 +36,12 @@ theorem exists_bound_discriminant_estimates {level10 : ℕ} (hContainsSL : PureS
     rw [traceOrthogonalCenter]; push_cast; gcongr
   have h3 : (0 : ℝ) ≤ traceOrthogonalCenter n Δ := Nat.cast_nonneg _
   exact ⟨(Δ + B + 2) ^ a, by linarith, by linarith, (hb _ (by linarith)).trans_eq (pow_mul _ _ _).symm⟩
-end PureShimura2.hLtMulDivSucc.RationalPeriodMap
-namespace PureShimura2.hLtMulDivSucc.RationalPeriodMap
-open Matrix PureShimura2.hLtMulDivSucc.K
+end PureShimura2.ModelValuationsAndHeights.RationalPeriodMap
+namespace PureShimura2.ModelValuationsAndHeights.RationalPeriodMap
+open Matrix PureShimura2.ModelValuationsAndHeights.K
 open W (IsBoundedAlgebraic HasBoundedRepresentative HolomorphicGrowth domainComplexDimension directionalJetDet)
 set_option maxSynthPendingDepth 3 in
-theorem lam_power_const_of_integrality {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) (monoElt : ModelChartReductionBridge) (pr : hPowDiv2.QuotientGrowthBound) {n : ℕ} (h0 : n ≤ level10) (li : ∃ c ≤ level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : W.LinearRelationBound => h n) c) :
+theorem lam_power_const_of_integrality {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) (monoElt : ModelChartReductionBridge) (pr : SubdataAndModularForms.QuotientGrowthBound) {n : ℕ} (h0 : n ≤ level10) (li : ∃ c ≤ level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : W.LinearRelationBound => h n) c) :
     ∃ c ≤ PureShimuraBounds2.A 32 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : W.existsGoodWronskianScalar => h n) c := by
   obtain ⟨c₁, h1, li⟩ := li
   obtain ⟨c, h2, nu⟩ := exists_bound_discriminant_estimates hContainsSL h0 h1
@@ -140,8 +140,8 @@ theorem lam_power_const_of_integrality {level10 : ℕ} (hContainsSL : PureShimur
     exact h₁ y m s hs i
   · rw [hl, mul_assoc, ← mul_assoc l₁, mul_div_cancel₀ _ n₁]
     exact h₂ y m s hs J
-end PureShimura2.hLtMulDivSucc.RationalPeriodMap
-namespace PureShimura2.hLtMulDivSucc
+end PureShimura2.ModelValuationsAndHeights.RationalPeriodMap
+namespace PureShimura2.ModelValuationsAndHeights
 open Matrix MvPolynomial
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation heightBound24 isGaussValued logDerivIntegral logDerivIntegralityExtends boundedIntegralFromGaloisBound
 theorem explicit_integrality_const (hFinrank13 : ModelChartReductionBridge) (n₀ : ℕ) : PureShimuraBounds2.Schedule.rowSchedule (fun h : W.LinearRelationBound => h n₀) (2 * (2 + n₀ ^ 2 + n₀) + 2) := by
@@ -293,6 +293,6 @@ theorem explicit_integrality_const (hFinrank13 : ModelChartReductionBridge) (n�
       rw [hCoeffSpec14 j y hy, ← hc y hy]
       exact (hPsiRelation y hy j).symm
 theorem integrality_const_level_five {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) (b : ModelChartReductionBridge) {n : ℕ} (_ : n ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 5 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : W.LinearRelationBound => h n) c := ⟨_, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL, explicit_integrality_const b n⟩
-theorem lam_power_const_level_bound {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) (b : ModelChartReductionBridge) (p : hPowDiv2.QuotientGrowthBound) {n : ℕ} (h : n ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 37 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : W.existsGoodWronskianScalar => h n) c :=
-  PureShimuraBounds2.Schedule.exists_le_ack_add (j := 32) (k := 5) (PureShimura2.hLtMulDivSucc.RationalPeriodMap.lam_power_const_of_integrality (PureShimuraBounds2.Setup6.hundred_le_lam hContainsSL) b p (PureShimuraBounds2.Setup6.standardProductBasis h) (integrality_const_level_five hContainsSL b h))
-end PureShimura2.hLtMulDivSucc
+theorem lam_power_const_level_bound {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) (b : ModelChartReductionBridge) (p : SubdataAndModularForms.QuotientGrowthBound) {n : ℕ} (h : n ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 37 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : W.existsGoodWronskianScalar => h n) c :=
+  PureShimuraBounds2.Schedule.exists_le_ack_add (j := 32) (k := 5) (PureShimura2.ModelValuationsAndHeights.RationalPeriodMap.lam_power_const_of_integrality (PureShimuraBounds2.Setup6.hundred_le_lam hContainsSL) b p (PureShimuraBounds2.Setup6.standardProductBasis h) (integrality_const_level_five hContainsSL b h))
+end PureShimura2.ModelValuationsAndHeights

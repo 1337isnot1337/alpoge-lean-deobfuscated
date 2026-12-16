@@ -21,7 +21,7 @@ theorem topDegreeBlock_admissible (D : Datum2) : hasBoundedSpanningSet D.L (degr
     trace_zero], (semisimple_complexSpan (PrimeFiltrationFamily.bot_compatible (mem_connectedComponentIn D.mem)) bot_le).inv.imp fun _ h => ⟨h.1, fun _ _ => height_bound_of_offdiag _, h.2.2⟩⟩
 theorem topDegreeBlock_primitive (h : HasExactLevel D ε) : RestIndex D.L (degreeBlock ⊤) ε := by
   have i : ∀ a b, ε *ᵥ b = b → ε *ᵥ monoElt D.L a b = monoElt D.L a b := fun a b u => by rw [monoElt, mulVec_mulVec, h.2.1, ← mulVec_mulVec, u]
-  refine ⟨h.1, transpose_killing_comm_iff.1 (hEAux7.AdelicCongruence.central_killing_symmetric h.2.1), fun z => h.2.2.prop.1 (by rw [z]; simp), fun _ => height_bound_of_offdiag _, fun a _ => i a, fun W w x m u z b =>
+  refine ⟨h.1, transpose_killing_comm_iff.1 (PadicLevelBounds.AdelicCongruence.central_killing_symmetric h.2.1), fun z => h.2.2.prop.1 (by rw [z]; simp), fun _ => height_bound_of_offdiag _, fun a _ => i a, fun W w x m u z b =>
     (h.2.2.le_of_le (y := W ⊓ LinearMap.range ε.mulVecLin) ⟨(Submodule.ne_bot_iff _).2 ⟨x, ⟨m, x, u⟩, z⟩, eq_top_iff.2 fun a _ =>
       B.mem_normalizer_iff4.2 ?_⟩ inf_le_right ⟨b, rfl⟩).1⟩
   rintro _ ⟨v, c, rfl⟩
@@ -30,10 +30,10 @@ theorem topDegreeBlock_primitive (h : HasExactLevel D ε) : RestIndex D.L (degre
 theorem card_primitive_le_dim {s : Finset (SquareMatrix D.n ℂ)} (h : ∀ ε, ε ∈ s ↔ HasExactLevel D ε) : s.card ≤ D.n :=
   let ⟨_, a, b, _⟩ := (topDegreeBlock_admissible D).exists_scaled_trace_projection
   (Finset.card_le_card fun ε m => (b ε).2 (topDegreeBlock_primitive ((h ε).1 m))).trans a
-theorem primitive_bounded_by_killing_det (h : HasExactLevel D ε) : hEAux7.IsIntegralWithDenom (killingMatrix2 D.L ℤ).det.natAbs ε := by
-  simpa using hEAux7.exponentialTransportMatrix.idempotent_integral_of_compat (q := 1) (q' := 1) (N := 1) (hEAux7.exponentialTransportMatrix.compat_refl (hEAux7.exponentialTransportMatrix.block_statements_of_torsion_inputs (topDegreeBlock_primitive h) (topDegreeBlock_admissible D))) (topDegreeBlock_primitive h) (topDegreeBlock_admissible D)
+theorem primitive_bounded_by_killing_det (h : HasExactLevel D ε) : PadicLevelBounds.IsIntegralWithDenom (killingMatrix2 D.L ℤ).det.natAbs ε := by
+  simpa using PadicLevelBounds.exponentialTransportMatrix.idempotent_integral_of_compat (q := 1) (q' := 1) (N := 1) (PadicLevelBounds.exponentialTransportMatrix.compat_refl (PadicLevelBounds.exponentialTransportMatrix.block_statements_of_torsion_inputs (topDegreeBlock_primitive h) (topDegreeBlock_admissible D))) (topDegreeBlock_primitive h) (topDegreeBlock_admissible D)
     ⟨one_pos, fun a => ⟨a, trivial, fun x _ => by simp⟩⟩ (fun a b => by
-      rw [killing_eq_trace_ad_mul, mul_assoc (PureShimura2.ad _ _ _), hEAux7.AdelicCongruence.ad_mulVec_of_central h.2.1 b, mul_assoc ε, ← h.2.1, ← mul_assoc ε, h.1]) (one_mul _).dvd
+      rw [killing_eq_trace_ad_mul, mul_assoc (PureShimura2.ad _ _ _), PadicLevelBounds.AdelicCongruence.ad_mulVec_of_central h.2.1 b, mul_assoc ε, ← h.2.1, ← mul_assoc ε, h.1]) (one_mul _).dvd
 theorem killing_det_natAbs_pos (D : Datum2) : 0 < (killingMatrix2 D.L ℤ).det.natAbs :=
   Int.natAbs_pos.2 fun z => killing_det_ne_zero (R := ℚ) D.mem ((Int.cast_det (killingMatrix2 D.L ℤ)).symm.trans (by rw [z, Int.cast_zero]))
 theorem killing_det_natAbs_le (h : ∀ i j k, (D.L.c i j k).natAbs ≤ R) :

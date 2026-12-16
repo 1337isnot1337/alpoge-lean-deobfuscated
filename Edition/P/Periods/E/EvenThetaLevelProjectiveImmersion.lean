@@ -25,7 +25,7 @@ private theorem differentiable_theta_level (h : CellAssignment Ω) (N : ℕ) : D
     (fun _ _ => differentiableOn_const _) differentiableOn_id (fun _ _ => h) N).differentiableOn
 
 private theorem ex_mul_pow_combine (t x y : ℂ) (m : ℕ) : ex t * x * (ex t * y) ^ m = ex ((m + 1) * t) * (x * y ^ m) := by
-  rw [mul_pow, add_mul, hBetaLe5.ex_add, one_mul, ex, ex, ← Complex.exp_nat_mul, mul_left_comm (m : ℂ)]
+  rw [mul_pow, add_mul, PiIExponential.ex_add, one_mul, ex, ex, ← Complex.exp_nat_mul, mul_left_comm (m : ℂ)]
   ring
 
 private theorem level_two_products_in_level_span (h : CellAssignment Ω) (hN : Even N) (N₀ : N ≠ 0) : ∃ m : ℕ, ∀ b b', ∃ u : LayeredIndex (Fin g) N → ℂ,
@@ -54,10 +54,10 @@ private theorem level_two_products_in_level_span (h : CellAssignment Ω) (hN : E
       congr 2
       field_simp⟩ fun l => funext fun a => by
       simp only [translateWitt, smul_add, inv_smul_smul₀ N₁, h.thetaTorsion_add_lattice even_two, Pi.smul_apply, smul_eq_mul, ex_mul_pow_combine]
-      rw [← mul_assoc, ← hBetaLe5.ex_add, ← mul_assoc (_ + _ : ℂ), Nat.cast_ofNat, hm, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_left,
-        hBetaLe5.sym_antisymm]
+      rw [← mul_assoc, ← PiIExponential.ex_add, ← mul_assoc (_ + _ : ℂ), Nat.cast_ofNat, hm, PiIExponential.sym_smul_left, PiIExponential.sym_smul_left,
+        PiIExponential.sym_antisymm]
       convert one_mul _
-      convert hBetaLe5.ex_zero
+      convert PiIExponential.ex_zero
       push_cast
       field_simp
       ring
@@ -66,18 +66,18 @@ private theorem level_two_products_in_level_span (h : CellAssignment Ω) (hN : E
   obtain ⟨a, rfl⟩ := P.surjective z
   have k := congrFun hu ((N : ℝ) • a)
   simp only [inv_smul_smul₀ N₁, e, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at k
-  refine mul_left_cancel₀ (hBetaLe5.ex_ne_zero _) (hP ▸ k.trans ?_)
+  refine mul_left_cancel₀ (PiIExponential.ex_ne_zero _) (hP ▸ k.trans ?_)
   rw [Finset.mul_sum, hP]
   exact Finset.sum_congr rfl fun i _ => (congrArg _ (congrFun (h.shifted_eq_exp_smul N a) i)).trans (mul_left_comm _ _ _)
 
 theorem theta_level_projective_immersion (h : CellAssignment Ω) (hN : Even N) (N₀ : N ≠ 0) : IsProjectiveLatticeEmbedding (thetaLevel N Ω) (periodLattice3 Ω) := by
   obtain ⟨P, hP⟩ := h.exists_differential_equiv_rat
   have e : ∀ a, thetaLevel N Ω (P a) = ex (-((N : ℂ) ^ 2 * (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a))) • scaledTranslatedThetaChar N Ω a := fun a => by
-    rw [h.shifted_eq_exp_smul, smul_smul, ← hBetaLe5.ex_add, neg_add_cancel, hBetaLe5.ex_zero, one_smul, hP]
+    rw [h.shifted_eq_exp_smul, smul_smul, ← PiIExponential.ex_add, neg_add_cancel, PiIExponential.ex_zero, one_smul, hP]
   have ne : ∀ z, thetaLevel N Ω z ≠ 0 := fun z => by
     obtain ⟨a, rfl⟩ := P.surjective z
     rw [e]
-    exact smul_ne_zero (hBetaLe5.ex_ne_zero _) (h.thetaTorsion_ne_zero hN N₀ a)
+    exact smul_ne_zero (PiIExponential.ex_ne_zero _) (h.thetaTorsion_ne_zero hN N₀ a)
   obtain ⟨m, hm⟩ := level_two_products_in_level_span h hN N₀
   refine ⟨differentiable_theta_level h N, ne, fun z t κ k => ?_, fun z w => ⟨fun ⟨κ, k⟩ => ?_, fun k => ?_⟩,
     (theta_level_two_lattice_property h).compact⟩
@@ -109,7 +109,7 @@ theorem theta_level_projective_immersion (h : CellAssignment Ω) (hN : Even N) (
     obtain ⟨l, hl⟩ := mem_period_lattice_iff_shift.1 k
     rw [← hP, ← map_sub, P.injective.eq_iff, eq_sub_iff_add_eq'] at hl
     rw [e, e, ← hl, h.thetaTorsion_add_lattice hN, smul_smul]
-    exact ⟨_, by rw [smul_smul, div_mul_cancel₀ _ (hBetaLe5.ex_ne_zero _)]⟩
+    exact ⟨_, by rw [smul_smul, div_mul_cancel₀ _ (PiIExponential.ex_ne_zero _)]⟩
 
 theorem IsIntegralSymplecticEmbedding.exists_transported_theta_immersion (hPos22 : CellAssignment Ω) (h : IsIntegralSymplecticEmbedding Ω Ω' T) (hN : Even N) (N₀ : N ≠ 0) (δ₀ : δ ≠ 0)
     (exponent : ∀ l, ∃ l', T (δ • localShiftPoint l) = localShiftPoint l') : ∃ f L, IsProjectiveLatticeEmbedding f L ∧
@@ -130,7 +130,7 @@ theorem IsIntegralSymplecticEmbedding.exists_transported_theta_immersion (hPos22
     ⟨E.differentiable.comp B.differentiable, fun z => E.ne_zero _, fun z t κ k => ?_, fun z w => ?_,
       Q '' Metric.closedBall 0 (N * δ), (isCompact_closedBall _ _).image Q.continuous, fun z => ?_⟩, mem,
     fun a => ⟨(ex ((N : ℂ) ^ 2 * (hcLe2 ((N : ℝ)⁻¹ • T a).1 ⬝ᵥ remaining_condition Ω ((N : ℝ)⁻¹ • T a))))⁻¹,
-      inv_ne_zero (hBetaLe5.ex_ne_zero _), ?_⟩⟩
+      inv_ne_zero (PiIExponential.ex_ne_zero _), ?_⟩⟩
   · rw [fderiv_comp z (E.differentiable _) B.differentiableAt, B.fderiv] at k
     obtain ⟨a, rfl⟩ := Q.surjective t
     have e : B (Q a) = 0 := E.hNondegenerate16 _ _ _ k
@@ -159,7 +159,7 @@ theorem IsIntegralSymplecticEmbedding.exists_transported_theta_immersion (hPos22
       rw [← hl, ← map_smul, ← smul_sub, mul_smul, Nat.cast_smul_eq_nsmul ℝ δ]
       refine congrArg (fun y => T ((N : ℝ) • δ • y)) ?_
       ext i <;> simp [localShiftPoint]
-  · rw [Function.comp_apply, hB, eq_inv_smul_iff₀ (hBetaLe5.ex_ne_zero _), ← hPos22.shifted_eq_exp_smul]
+  · rw [Function.comp_apply, hB, eq_inv_smul_iff₀ (PiIExponential.ex_ne_zero _), ← hPos22.shifted_eq_exp_smul]
     funext b
     rw [theta_const_eq_translate hPos22, Transcendence.K.scaledTranslatedThetaChar, smul_inv_smul₀ N₁]
 

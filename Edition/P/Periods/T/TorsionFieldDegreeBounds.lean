@@ -97,10 +97,10 @@ private theorem ArithmeticThetaSystem.exists_scalar_conjugation {Γ : Subgroup (
   have h₁ := HasLabelSymmetry.of_dvd3 m₁ (one_dvd _) h
   rw [HasLabelSymmetry, Nat.cast_one, inv_one, one_smul, one_smul, ha] at h₁
   obtain ⟨l, hl, rfl⟩ : ∃ l ∈ X.lattice, a' = a + l := ⟨_, QuotientAddGroup.eq.1 h₁, (add_neg_cancel_left _ _).symm⟩
-  refine ⟨(ex ((q : ℝ) * sym (withTensor l) (withTensor a)))⁻¹, inv_ne_zero (hBetaLe5.ex_ne_zero _), fun F F' h' c => ?_⟩
+  refine ⟨(ex ((q : ℝ) * sym (withTensor l) (withTensor a)))⁻¹, inv_ne_zero (PiIExponential.ex_ne_zero _), fun F F' h' c => ?_⟩
   have e : withTensor (a + l) = withTensor a + withTensor l := by ext <;> simp [withTensor]
   rw [conj_eval_of_section h' c m₀ (mul_smul k n a ▸ X.exponent _ hn) h, e, ← congrFun (h'.2 l hl) (withTensor a), translateWitt,
-    inv_mul_cancel_left₀ (hBetaLe5.ex_ne_zero _)]
+    inv_mul_cancel_left₀ (PiIExponential.ex_ne_zero _)]
 
 theorem ArithmeticThetaSystem.exists_galois_field_sections (X : ArithmeticThetaSystem g k ⊤) (N₀ : N ≠ 0) (hN : Even N) :
     ∃ (L : Type) (_ : Field L) (_ : NumberField L) (_ : IsGalois ℚ L) (i : L →+* ℂ),

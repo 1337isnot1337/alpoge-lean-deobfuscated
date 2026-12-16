@@ -13,7 +13,7 @@ open PureShimura2 Matrix Finset
 open PureShimura2.LieFrameReduction hiding Condition CoordStepRel DensePeriodSubspaceIsTop TriBits
 open PureShimura2.Top (TriBits)
 open PureShimura2.W (reindexRat)
-open PureShimura2.hPowDiv2 (hMem8 Intertwining2)
+open PureShimura2.SubdataAndModularForms (hMem8 Intertwining2)
 section
 variable (R : ℕ) {ι : Type} [Fintype ι] [DecidableEq ι] (E : TriBits) (h : ι → ℂ) (ν : IsIntegralAutomorph → ι → ℤ) (𝔪 subspace3 residueSpace2 : Submodule ℂ (weights5 ι))
 def BoundedRepresentation : Prop := ∃ (k : ℕ) (B : IntSquareMatrix k) (e : Fin k → weights5 ι) (c : Fin k → ℂ) (μ : IsIntegralAutomorph → Fin k → ℤ), (∀ i, Condition R (e i)) ∧ 2 ≤ k ∧ Bᵀ = B ∧
@@ -48,7 +48,7 @@ def BoundedTermModelExists : Prop := ∀ (D : Datum2) R J E r A (P : Lie.Rationa
 def BoundedDescendedSections : Prop := (ForallBoundedRoot fun D J E _ _ _ _ _ _ ρ => ∀ R U t, upperThreshold R E D J ρ → firstCoordsSubmodule ρ (totalVariationDistance U) t → ReducedFourVertexData (F R) t) ∧
   ForallTermModel fun _ _ _ ι _ _ _ _ _ _ m β _ _ _ _ _ => ∀ R X c, ScaleAtLeast65536 R → Fintype.card ι ≤ R → m ≤ R → Condition R β → Condition R X → Intertwines β X c → ReducedFourVertexData (F R) c
 def BoundedSubdatumReduction : Prop := ForallBoundedRoot fun D J E _ _ _ h ν 𝔪 ρ => ∀ R subspace3 U t, upperThreshold R E D J ρ → LieFrameReduction.logT E h ν 𝔪 subspace3 U → BoundedRepresentation R E h ν subspace3 → firstCoordsSubmodule ρ (totalVariationDistance U) t → D.EquivariantBasisChanges D t →
-  reindexRat t J = J → hPowDiv2.HasNonscalarAdjointCommutant D → ∃ H φ c J', boundedSubdatumEmbedding (F R) D t H φ c ∧ reindexRat φ J' + c = J ∧ hPowDiv2.HasNonscalarAdjointCommutant H ∧ hasBoundedFullSymmetricFrame (F R) H ∧
+  reindexRat t J = J → SubdataAndModularForms.HasNonscalarAdjointCommutant D → ∃ H φ c J', boundedSubdatumEmbedding (F R) D t H φ c ∧ reindexRat φ J' + c = J ∧ SubdataAndModularForms.HasNonscalarAdjointCommutant H ∧ hasBoundedFullSymmetricFrame (F R) H ∧
     IsRootOfBoundedPoly H J' E h ν subspace3 (ρ ∘ₗ (hMem8 φ).mulVecLin) ∧ upperThreshold (F R) E H J' (ρ ∘ₗ (hMem8 φ).mulVecLin)
 def BoundedIntertwiningMatrixLift : Prop := ForallTermModel fun D J E ι _ _ h ν _ ρ m β ϱ ψ a _ _ => ∀ R (H H' : Datum2) (φ : Matrix (Fin D.n) (Fin H.n) ℚ)
   (φ' : Matrix (Fin D.n) (Fin H'.n) ℚ) J' weights2 subspace3 residueSpace2 U U' e, ScaleAtLeast65536 R → Fintype.card ι ≤ R → m ≤ R → Condition R β →

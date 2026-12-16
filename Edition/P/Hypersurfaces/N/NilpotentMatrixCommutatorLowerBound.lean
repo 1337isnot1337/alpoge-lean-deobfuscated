@@ -9,7 +9,7 @@ set_option autoImplicit false
 open Matrix
 open scoped InnerProductSpace
 
-namespace SmoothHypersurfaces2.OperatorModel.hCubeMul
+namespace SmoothHypersurfaces2.OperatorModel.NilpotentMatrixCommutatorBounds
 theorem scale2 {r : ℕ} {T : Matrix (Fin r) (Fin r) ℂ} (h : IsNilpotent T) : T ^ r = 0 := by
   have e := sub_eq_zero.1 (Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent h).eq_zero
   have q := Matrix.aeval_self_charpoly T
@@ -74,5 +74,5 @@ theorem exists_pos_mul_norm_sq_le_sum_commutator_sq {r : ℕ} {E : Type} [Normed
     (mul_le_mul_of_nonneg_right b (Finset.sum_nonneg fun _ _ => sq_nonneg _))
   refine le_of_mul_le_mul_left (le_trans (le_of_eq ?_) k) (pow_pos z 2)
   ring
-end SmoothHypersurfaces2.OperatorModel.hCubeMul
-theorem SmoothHypersurfaces2.OperatorModel.nilpotent_bound_of_matrix_norms : SmoothHypersurfaces2.OperatorModel.FrobeniusMatrixProperties → SmoothHypersurfaces2.OperatorModel.NilpotentCommutatorLowerBound := fun h r => SmoothHypersurfaces2.OperatorModel.hCubeMul.exists_pos_mul_norm_sq_le_sum_commutator_sq SmoothHypersurfaces2.OperatorModel.exists_bounded_bezout_coefficients (h r).1 fun Y Z => ((h r).2 Y Z).1
+end SmoothHypersurfaces2.OperatorModel.NilpotentMatrixCommutatorBounds
+theorem SmoothHypersurfaces2.OperatorModel.nilpotent_bound_of_matrix_norms : SmoothHypersurfaces2.OperatorModel.FrobeniusMatrixProperties → SmoothHypersurfaces2.OperatorModel.NilpotentCommutatorLowerBound := fun h r => SmoothHypersurfaces2.OperatorModel.NilpotentMatrixCommutatorBounds.exists_pos_mul_norm_sq_le_sum_commutator_sq SmoothHypersurfaces2.OperatorModel.exists_bounded_bezout_coefficients (h r).1 fun Y Z => ((h r).2 Y Z).1

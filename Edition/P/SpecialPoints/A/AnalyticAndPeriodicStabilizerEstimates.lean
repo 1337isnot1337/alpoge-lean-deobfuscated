@@ -13,7 +13,7 @@ import P.PureShimura.M.MultiplicityEstimateAssembly
 set_option autoImplicit false
 namespace PureShimuraBounds2.EffectiveStabilizerBounds.C
 open PureShimura2 Setup6 Auxiliary56
-theorem derive_analytic_dimension_bound (aut : Siegel2.F.domainAutomorphismProperties) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2 : hPowDiv2.ModelDimensionFormula) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (local_chart_from_base : HasLocalProductExpansion.LocalWeakSpecialCharts) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (S : Scheme2) : EffectiveStabilizerBounds.analyticDimensionBound S :=
+theorem derive_analytic_dimension_bound (aut : Siegel2.F.domainAutomorphismProperties) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2 : SubdataAndModularForms.ModelDimensionFormula) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (local_chart_from_base : HasLocalProductExpansion.LocalWeakSpecialCharts) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (S : Scheme2) : EffectiveStabilizerBounds.analyticDimensionBound S :=
     fun n R specLinear hn ⟨_, a₀, nu⟩ ⟨_, a₁, ch⟩ ⟨_, a₂, ta⟩ => by
   have r := gradedModularAlgebraAxioms_holds overflow_le_bucket_capacity
   have b : ExistsGoodChart S := derivation_package_of_inputs S overflow_le_bucket_capacity section_improvement_holds

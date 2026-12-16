@@ -13,7 +13,7 @@ open MvPolynomial
 theorem exists_jacobian_pow_mul_mem {A : Type} [CommRing A] [IsDomain A] {c : ℕ} {F : Fin c → Poly2 c A} {u : A} (u0 : u ≠ 0) {g : Poly2 c A} (m : C u * g ∈ Ideal.span (Set.range F)) :
     ∃ n, jacobianMinor F id id ^ n * g ∈ Ideal.span (Set.range F) := by
   obtain ⟨r, hr⟩ : ∃ r : Poly2 c A ⧸ Ideal.span (Set.range F), r = Ideal.Quotient.mk _ (jacobianMinor F id id) := ⟨_, rfl⟩
-  have := hMulLe17.flat F Function.injective_id r hr
+  have := JacobianLocalization.flat F Function.injective_id r hr
   obtain ⟨⟨_, n, rfl⟩, w⟩ := (IsLocalization.map_eq_zero_iff (Submonoid.powers r) (Localization.Away r) (Ideal.Quotient.mk _ g)).1
     ((Module.Flat.isSMulRegular_of_nonZeroDivisors (M := Localization.Away r) (mem_nonZeroDivisors_of_ne_zero u0)).right_eq_zero_of_smul (by
       rw [Algebra.smul_def, IsScalarTower.algebraMap_apply A (Poly2 c A ⧸ Ideal.span (Set.range F)), ← map_mul]

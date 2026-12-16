@@ -8,7 +8,7 @@ import P.PureShimura.M.MatrixNeighbourhoodAndScalingLemmas
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hKDLeW
+namespace PureShimura2.HolomorphicDomainCharts
 open Metric Filter Topology Set MeasureTheory
 
 theorem differentiableAt_integral {α ι : Type} [MeasurableSpace α] [Fintype ι] {μ : Measure α} {F : (ι → ℂ) → α → ℂ} {v : ι → ℂ} {r : ℝ} {b : α → ℝ}
@@ -165,4 +165,4 @@ theorem FiniteCoords.proj (J : S.FiniteCoords j w) (st : ∀ g, j g⁻¹ S.y = s
   rw [Complex.ofReal_add] at hIntegralSplit
   linear_combination ψ 0 * hIntegralSplit - integral_add_compl hMeasurable6 f1
 end SubFamily
-end PureShimura2.hKDLeW
+end PureShimura2.HolomorphicDomainCharts

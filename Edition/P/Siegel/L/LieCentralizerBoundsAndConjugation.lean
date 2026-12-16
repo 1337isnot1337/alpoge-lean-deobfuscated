@@ -8,7 +8,7 @@ import P.Siegel.K.KroneckerAdjointEntryBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2.T
+namespace Siegel2.ThetaAndLieBounds.T
 open Matrix Complex Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -278,4 +278,4 @@ theorem both_finiteness_of_orthogonality (gatherAt : AdaptedPolynomialBasis) (h2
     ((h2 g).2.2.1 τ).1] at this
   exact ⟨N, this, b2⟩
 
-end Siegel2.hErrorNonneg2.T
+end Siegel2.ThetaAndLieBounds.T

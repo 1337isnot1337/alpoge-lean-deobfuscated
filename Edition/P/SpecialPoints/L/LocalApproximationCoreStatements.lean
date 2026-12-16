@@ -11,10 +11,10 @@ import P.SpecialPoints.A.AckermannGrowthAndDefinableCoordinates
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.TorusRealizesGoodSet
-open Matrix Complex MeasureTheory Metric PureShimura2 PureShimura2.hPowDiv2
+open Matrix Complex MeasureTheory Metric PureShimura2 PureShimura2.SubdataAndModularForms
 open W (norm2 realSquareMatrix reindexRat IsReduced2 IsTrivialOn FrameworkConditions isLieEmbeddingWithBasepoint isIrreducibleDatum AdmissibleExtension ExponentVector boundedIntegralGeneratorData domainComplexDimension)
 open EntrywiseAnalyticAt (blockMinGram)
-open hDivMulLe (Lift)
+open ModularFunctionBounds (Lift)
 
 def X (k : ℕ) (R : ℝ) : ℝ := Real.exp^[k] R
 def hDivMul2 (c : ℕ) (D : Datum2) : Prop := ∀ x ∈ D.X, ∀ y ∈ D.X, 0 < rho2 D x y ∧ rho2 D x y * (1 + domainSeparation D y x / c) ≤ 1 ∧
@@ -40,7 +40,7 @@ def TwistedTorsionFiberOfHeightBounds : Prop := ∀ (D : Datum2) ν (R : ℕ), i
 def HasBoundedAnnihilator {n : ℕ} {K : Type} [CommRing K] (R : ℕ) (T : SquareMatrix n K) : Prop :=
   ∃ P : Polynomial ℤ, P ≠ 0 ∧ P.natDegree ≤ R ∧ (∀ i, |P.coeff i| ≤ R) ∧ Polynomial.aeval T P = 0
 def ZeroEstimates : Prop := ∀ (D : Datum2) y (t : Fin 2 → SquareMatrix D.n ℝ) (η : ℝ) (R c : ℕ), SourceSlot R D.n → (∀ i, IsAdmissible14 D (t i) y) →
-  (∀ v ∈ D.pp y, (∀ i, t i *ᵥ v = -v) → v = 0) → HasBoundedAnnihilator R (1 + t 0 + (1 + t 1)) → 1 ≤ R * η → X 6 R ≤ c → hDivMulLe.Std.archimedeanSum c η D y t
+  (∀ v ∈ D.pp y, (∀ i, t i *ᵥ v = -v) → v = 0) → HasBoundedAnnihilator R (1 + t 0 + (1 + t 1)) → 1 ≤ R * η → X 6 R ≤ c → ModularFunctionBounds.Std.archimedeanSum c η D y t
 def ConditionalTransferStatement : Prop := EntrywiseAnalyticAt.ProjectiveThetaImageInvariance → FunctionalTranscendence.PeriodCoordinateTopology → HasPairedFlagTransfer → ModelDimensionFormula → QuadraticFieldExtensionBound → liftStatement → LocalIntegrality2 → EffectiveBoundStatement → TwistedTorsionFiberOfHeightBounds → ZeroEstimates
 def BoundedRationalMatrixIsAlgebraic : Prop := ∀ n R (T : SquareMatrix n ℚ), ScaleAtLeast65536 R → n ≤ R → (∀ i j, (T i j).den ≤ R ∧ |(T i j).num| ≤ R) → HasBoundedAnnihilator (A 1 R) T
 def BoundedAnnihilatorTransfer : Prop := ∀ D₀ D ι N Y R (s : SquareMatrix _ ℚ) (T : SquareMatrix _ ℚ), AdmissibleExtension D₀ D ι N Y → T * ι = ι * s → (∀ ω ∈ boundedIntegralGeneratorData D, ω * T = T * ω) → HasBoundedAnnihilator R s →

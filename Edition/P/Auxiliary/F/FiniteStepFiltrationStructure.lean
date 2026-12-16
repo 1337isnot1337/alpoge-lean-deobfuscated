@@ -13,7 +13,7 @@ public import P.Auxiliary.F.FiltrationTailCriteriaPart2
 open Filter Topology MeasureTheory Set
 open scoped NNReal
 noncomputable section
-namespace AuxiliaryTheory.hFiltration5
+namespace AuxiliaryTheory.RealFiltrations
 open ValuedLattice CompleteValuedLattice
 
 variable {L : Type*} [CompleteValuedLattice L]
@@ -85,4 +85,4 @@ theorem exists_finite_step_representation {x : Filtration2 L} (hx : (range x.ste
     obtain ⟨i, rfl⟩ := hr b hb
     exact hle.trans (le_iSup₂_of_le i hab le_rfl)
 
-end AuxiliaryTheory.hFiltration5
+end AuxiliaryTheory.RealFiltrations

@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option linter.all false
 noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.PullbackFixedSpaces
-open Matrix PureShimura2.Z.logT hFamilyBound2
+open Matrix PureShimura2.Z.logT OrbitClosuresAndStabilizers
 open PureShimura2.LinearGroup (roundedWeight_le_scaled arithmetic_action_inv_apply2)
 open PureShimura2.EntrywiseAnalyticAt.P (arithmeticAction_mul_apply arithmeticAction_one_apply)
 open PureShimura2.H (modularAction)

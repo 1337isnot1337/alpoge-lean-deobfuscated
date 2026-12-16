@@ -75,7 +75,7 @@ private theorem exists_compact_theta_representatives {Ω : Matrix (Fin g) (Fin g
     refine congrArg _ (R.injective ?_)
     rw [map_add, el, R.apply_symm_apply, add_sub_cancel]
   refine ⟨_, Set.smul_mem_smul_set ⟨w, hw, rfl⟩, (ex (q * sym ((M : ℝ) • localShiftPoint v) ((M : ℝ) • R.symm w)))⁻¹,
-    (eq_inv_smul_iff₀ (hBetaLe5.ex_ne_zero _)).2 (funext fun j => ?_)⟩
+    (eq_inv_smul_iff₀ (PiIExponential.ex_ne_zero _)).2 (funext fun j => ?_)⟩
   have := congrFun ((h j).period v) ((M : ℝ) • R.symm w)
   rwa [translateWitt, ← ex', Complex.ofReal_natCast] at this
 
@@ -95,7 +95,7 @@ private theorem ThetaTraceModel.eq_zero_of_mulVec_eq_zero3 (Y : ThetaTraceModel 
     simp [e, hF, hR]
   have comp : thetaLevel N Y.Ω = W ∘ F := funext fun z => by
     obtain ⟨a, rfl⟩ := R.surjective z
-    refine smul_right_injective _ (hBetaLe5.ex_ne_zero (N ^ 2 * (hcLe2 a.1 ⬝ᵥ remaining_condition Y.Ω a))) ?_
+    refine smul_right_injective _ (PiIExponential.ex_ne_zero (N ^ 2 * (hcLe2 a.1 ⬝ᵥ remaining_condition Y.Ω a))) ?_
     simp only [Function.comp_apply]
     rw [← map_smul, ← value, hR, ← Y.siegelProof.shifted_eq_exp_smul, hW]
     funext b
@@ -107,7 +107,7 @@ private theorem ThetaTraceModel.eq_zero_of_mulVec_eq_zero3 (Y : ThetaTraceModel 
     refine ⟨_, hC.image R.continuous, Set.subset_univ _, fun z _ => ?_⟩
     obtain ⟨x, rfl⟩ := R.surjective z
     obtain ⟨a, ha, c, hc⟩ := cover x
-    rw [value, value, ← eq_inv_smul_iff₀ (hBetaLe5.ex_ne_zero _), smul_smul, smul_smul] at hc
+    rw [value, value, ← eq_inv_smul_iff₀ (PiIExponential.ex_ne_zero _), smul_smul, smul_smul] at hc
     exact ⟨_, ⟨a, ha, rfl⟩, _, hc⟩
   have cone : Cone Set.univ F := ⟨isOpen_univ, isPreconnected_univ,
     analyticOnNhd_of_differentiableOn2 isOpen_univ hDiff.differentiableOn, fun z _ o => ne z (by rw [o, map_zero]), compact,

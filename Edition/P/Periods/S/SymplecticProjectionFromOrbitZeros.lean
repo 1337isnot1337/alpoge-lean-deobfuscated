@@ -12,7 +12,7 @@ namespace PeriodLatticeRealization
 open Transcendence.K
 
 section
-open Transcendence.K.hBetaLe5 Matrix
+open Transcendence.K.PiIExponential Matrix
 
 variable {g M q : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {F : V (Fin g) → ℂ}
 
@@ -103,7 +103,7 @@ theorem exists_invariant_orbit_projection {g M q : ℕ} {Ω : Matrix (Fin g) (Fi
   · obtain ⟨l', hl⟩ := index ((M : ℝ) • localShiftPoint l) (by rw [AddSubgroup.mem_comap, period]; exact zero_mem _)
     rw [map_smul, ← smul_sub, smul_comm] at hl
     refine ⟨(δ : ℤ) • l + (-1 : ℤ) • l', ?_⟩
-    rw [hBetaLe5.latticePoint_add, hBetaLe5.latticePoint_zsmul, hBetaLe5.latticePoint_zsmul, ← smul_right_injective _ (Nat.cast_ne_zero.2 M₀) hl]
+    rw [PiIExponential.latticePoint_add, PiIExponential.latticePoint_zsmul, PiIExponential.latticePoint_zsmul, ← smul_right_injective _ (Nat.cast_ne_zero.2 M₀) hl]
     simp [smul_sub, Nat.cast_smul_eq_nsmul]
   · simpa [sub_eq_add_neg] using And.intro (h 1) (h (-1))
   · obtain ⟨y, hy⟩ := jet_block_map_eq_top (u (j (p ((δ : ℝ)⁻¹ • x))))

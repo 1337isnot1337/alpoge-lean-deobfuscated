@@ -14,14 +14,14 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SameWeightHeightLe
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A PureShimura2.hPowDiv2.U PureShimura2.hDivMulLe.GaloisTransferData Submodule
+namespace PureShimura2.ModularFunctionBounds.SameWeightHeightLe
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A PureShimura2.SubdataAndModularForms.U PureShimura2.ModularFunctionBounds.GaloisTransferData Submodule
 open scaleFactor5.SpanProjection (IsAdCompatible basePoint_mem restrictedStabilizer hxBound3)
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn FrameworkConditions approxClosure)
 open N.A (cartanInnerProduct IsZeroWeightSupported cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm mk_eq_of_eventuallyEq)
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm mk_eq_of_eventuallyEq)
 open NormedSpace (exp)
-open scoped N.hBound6
+open scoped N.NilpotentOrbitDegeneration
 section
 variable {n W : ℕ} {D H : Datum2} {l : SquareMatrix D.n ℚ} {φ : Matrix (Fin D.n) (Fin H.n) ℚ} {ψ : Matrix (Fin H.n) (Fin D.n) ℚ} {c : Vec2 D.n ℝ} {q : ℚ}
   {y : Vec2 H.n ℝ} {γ : IntGL D.n} {γ' : IntGL H.n}
@@ -120,4 +120,4 @@ theorem grading_rep_pullback_along_embedding (w : ReductionTheoryBounds) (h : Sm
   exact ⟨Γ', ⟨fun _ ⟨_, a, e, f⟩ => let ⟨_, m, e'⟩ := I.upper_companion (v.1 a) f
     Units.ext (intCast_injective3 (evaluation_eq_and_mem_of_height_bounds (growthRate.1 I.L.S.hom.2.1) (e'.symm.trans e))) ▸ m, Nat.card_pos, (Nat.card_le_card_of_injective _ j).trans
     ((Nat.card_eq_finsetCard S).trans_le (s1.trans (pow_add_le_pow I.o.2.2.2 hWidthBound hWidthBound le_rfl c2)))⟩, fun _ => .rfl⟩
-end PureShimura2.hDivMulLe.SameWeightHeightLe
+end PureShimura2.ModularFunctionBounds.SameWeightHeightLe

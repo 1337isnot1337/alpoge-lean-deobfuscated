@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimuraBounds2.Setup6
 open PureShimura2 EffectiveLieBound
 open PureShimura2.Top (IsVariableOrZero boundedSubspaceWithPrime)
-open hPowDiv2 (hasBoundedRepresentationData)
+open SubdataAndModularForms (hasBoundedRepresentationData)
 def rowSchedule {X : Prop} {α : Type} {P : α → Prop} (_ : X → ∃ a, P a) := P
 def witnessRelation {X : Prop} {α β : Type} {P : α → β → Prop} (_ : X → ∃ a b, P a b) := P
 def ternaryWitnessPredicate {X : Prop} {α β γ : Type} {P : α → β → γ → Prop} (_ : X → ∃ a b c, P a b c) := P
@@ -43,7 +43,7 @@ def boundedRepresentationExtras : Prop := hasBoundedRepresentationData D ∧ (�
 
 def frobeniusDegreeConst := rowSchedule fun h : E.PolynomialBoundOfLogDescent => h n
 def primeLevelConst (l : ℕ) [Fact l.Prime] := rowSchedule fun h : E.AdicNormalSubgroupNonvanishing => h n l
-def projectionBoundConst := rowSchedule fun h : hEAux7.FieldEnlargementBound => h n
+def projectionBoundConst := rowSchedule fun h : PadicLevelBounds.FieldEnlargementBound => h n
 def envelopeConst := rowSchedule fun h : E.DiscriminantBoundOfDefinition S => h D
 def envelopeAuxConst := rowSchedule fun h : E.unipotentGrowth S => h D
 def globalConst := rowSchedule fun h : EffectiveBoundStatement => h

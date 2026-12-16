@@ -73,9 +73,9 @@ theorem translate_shift_lattice (h : W.IsSymm) (c a : V (Fin g)) (l : (Fin g →
     translateWitt 1 (c + localShiftPoint l) (thetaChar W) a = ex ((l.1 ⬝ᵥ l.2 : ℤ) + sym c (localShiftPoint l)) * translateWitt 1 c (thetaChar W) a := by
   have e := quadratic_jet_add_lattice (Ω := W) (a + c) l none
   rw [quadratic_jet_none_eq_theta_char h, quadratic_jet_none_eq_theta_char h] at e
-  rw [translateWitt, translateWitt, ← add_assoc, e, ← mul_assoc, ← mul_assoc, ← hBetaLe5.ex_add, ← hBetaLe5.ex_add]
+  rw [translateWitt, translateWitt, ← add_assoc, e, ← mul_assoc, ← mul_assoc, ← PiIExponential.ex_add, ← PiIExponential.ex_add]
   congr 2
-  rw [hBetaLe5.sym_add_left, hBetaLe5.sym_add_left, hBetaLe5.sym_antisymm (localShiftPoint l) a]
+  rw [PiIExponential.sym_add_left, PiIExponential.sym_add_left, PiIExponential.sym_antisymm (localShiftPoint l) a]
   push_cast
   ring
 
@@ -101,7 +101,7 @@ theorem exists_char_permutation_lift (T : ShiftCompatibleCorrespondence (Fin g))
   · have k (b : LayeredIndex (Fin g) M) : thetaCharacteristicPhase b ^ (4 * M ^ 2) = 1 := by
       rw [show 4 * M ^ 2 = 2 * M ^ 2 * 2 by ring, pow_mul, theta_phase_pow_eq_one2, one_pow]
     have k' : γ.phase (point2 b) ^ (4 * M ^ 2) = 1 := by
-      rw [show 4 * M ^ 2 = 4 * M * M by ring, pow_mul, hBetaLe5.torsionPoint_eq_inv_smul, ← scaledShiftPoint, γ.hPhasePow M _ h₂, one_pow]
+      rw [show 4 * M ^ 2 = 4 * M * M by ring, pow_mul, PiIExponential.torsionPoint_eq_inv_smul, ← scaledShiftPoint, γ.hPhasePow M _ h₂, one_pow]
     rw [div_pow, mul_pow, mul_pow, k, k, k', show 4 * M ^ 2 = 2 * M * (2 * M) by ring, pow_mul, phase_pow_eq_one2 hM]
     simp
   · obtain ⟨q, rfl⟩ := γ.map.surjective q
@@ -174,7 +174,7 @@ theorem thetaDeriv_transform (h : T.IsThetaTransformation Ω W κ) (hPos22 : Cel
   have hq : ex (transformPhaseExponent T Ω W a) * ex (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a) = ex (hcLe2 (T.map a).1 ⬝ᵥ remaining_condition W (T.map a)) := by
     rw [← ex_add2, transformPhaseExponent, sub_add_cancel]
   rw [← hq] at e
-  have n0 : thetaCharacteristicPhase (s.map b) ≠ 0 := hBetaLe5.ex_ne_zero _
+  have n0 : thetaCharacteristicPhase (s.map b) ≠ 0 := PiIExponential.ex_ne_zero _
   rw [thetaDeriv_zero_eq_phase_sum, thetaDeriv_zero_eq_phase_sum, (hs b).2]
   apply mul_left_cancel₀ (ex_ne_zero2 (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a))
   field_simp
@@ -194,7 +194,7 @@ theorem thetaConstant_transform (h : T.IsThetaTransformation Ω W κ) (hPos22 : 
 theorem thetaGrad_transform (h : T.IsThetaTransformation Ω W κ) (hPos22 : CellAssignment Ω) (hW : CellAssignment W) {A : Matrix (Fin g) (Fin g) ℂ}
     (hA : ∀ a, remaining_condition W (T.map a) = A *ᵥ remaining_condition Ω a) (e : LayeredIndex (Fin g) M) (j : Fin g) :
     weightedThetaSeries2 {j} M Ω 0 e = κ * s.phase e * ∑ i, weightedThetaSeries2 {i} M W 0 (s.map e) * A i j := by
-  have n0 : thetaCharacteristicPhase (s.map e) ≠ 0 := hBetaLe5.ex_ne_zero _
+  have n0 : thetaCharacteristicPhase (s.map e) ≠ 0 := PiIExponential.ex_ne_zero _
   rw [thetaDeriv_single_eq_jets, h.first_theta_jet_transform hPos22 hW hA, (hs e).1]
   simp only [jets_translate_lattice, thetaDeriv_single_eq_jets, (hs e).2, mul_assoc, ← Finset.mul_sum]
   field_simp

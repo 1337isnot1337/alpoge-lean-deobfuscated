@@ -138,7 +138,7 @@ theorem projected_aeval_eq_smul (r : ∀ i, S.isWeightedLift (k * 1) (V i) (Z i)
   rw [isWeightedLift, map_aeval_homogeneous r q, mul_one, mul_left_inj' (pow_ne_zero _ S.omega_spec.1)] at u
   rw [← l.apply_aeval_eq_aeval_coeffFunctional, u, ← l, map_one, one_mul]
 variable (Γ Z V e χ) in
-structure hSqLeCube : Prop where
+structure WeightedCoordinateModel : Prop where
   re : ∀ i, S.isWeightedLift (k * 1) (V i) (Z i)
   op : Γ ∈ a.Op ∧ ∀ A ∈ a.Op, A.relIndex Γ ≠ 0
   coordForm : ∀ i, a.HasAutomorphyWeight Γ (k * 1) (Z i)
@@ -150,8 +150,8 @@ structure hSqLeCube : Prop where
   p1 : ∀ y, ∃ c ∈ χ, ∀ i ∈ c.support, a.ev y (Z i) ≠ 0
   p2 : ∀ w : κ → ℂ, (∃ c ∈ χ, ∀ i ∈ c.support, w i ≠ 0) → (∀ j (P : MvPolynomial κ ℂ), P.IsHomogeneous j →
     MvPolynomial.aeval Z P = 0 → MvPolynomial.aeval w P = 0) → ∃ y : S.X, ∀ i, w i = a.ev y.2 (Z i) * y.1.1 ^ 1
-namespace hSqLeCube
-variable (m : hSqLeCube Z V Γ e χ)
+namespace WeightedCoordinateModel
+variable (m : WeightedCoordinateModel Z V Γ e χ)
 include m
 theorem perm_apply_eq_of_fixes_torsion (g : γ ∈ Γ) (i : κ) : S.liftedEquations2 γ (m.re i).toMonomial = (m.re i).toMonomial := galoisAction_fix_of_monomial (m.re i) (m.coordForm i γ g) rfl
 theorem fullS (f : S.R) : (∀ γ ∈ Γ, S.liftedEquations2 γ f = f) ↔ f ∈ Algebra.adjoin AlgNumbers (range fun i => (m.re i).toMonomial) := by
@@ -222,6 +222,6 @@ def hFinMod : S.T.termModel where
     (mul_ne_zero n.1 (pow_ne_zero _ y.1.ne_zero))) ((ev_monomial3 (wronskian_power_isWeightedLift m.re fun z => n.1 (by rw [z, map_zero])) rfl y).trans_ne
     (mul_ne_zero (by simp [n.2]) (pow_ne_zero _ y.1.ne_zero)))), binomialMatrix m.re y n.1 n.2⟩
 theorem model_e_eq : m.hFinMod.e = e := rfl
-end hSqLeCube
+end WeightedCoordinateModel
 
 end PureShimura2.FrobeniusNorm.W.WeightedMaximum

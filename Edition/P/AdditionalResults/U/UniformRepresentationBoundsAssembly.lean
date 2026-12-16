@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace TorsionPoints2
 open Matrix Module
-open Siegel2.hErrorNonneg2 (ComplexSubfield)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield)
 open Fintype (card)
 
 structure PreliminaryHeightHypotheses : Prop where

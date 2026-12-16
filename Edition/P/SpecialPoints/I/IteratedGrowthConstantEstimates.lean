@@ -36,7 +36,7 @@ theorem exists_domain_genus_constant_le_A60 {S : Scheme2} (f : SiegelAndGaloisRe
   have B' := Setup6.hundred_le_lam (j := 9 + 2) B
   have := bounded_constant_of_component_bounds (Setup6.hundred_le_lam (j := 20) B') l1 localReg r1 (KillingFormTransport.torsion_input_of_alg_transport (KillingFormTransport.statement_of_coefficientNorm l1)) rfl (Setup6.standardProductBasis (Setup6.up G))
     (DominatesLogIterates.bounded_constant_of_lattice_inputs B' l1 minLie hL1 r1 D (Setup6.up i)).up (FactorNormBound.gram_reduction B' a2 l1 overflow_le_bucket_capacity minLie hL1 r1 D z.io (Setup6.standardProductBasis n) (Setup6.standardProductBasis d))
-    (linear_descent_of_trivial_torsion_fiber3 B' l1 hL1 r1 (KillingFormTransport.statement_of_coefficientNorm l1) D z.io).up (Intertwiners.bounded_constant_of_reduction_inputs B' r1 (hMonoParams.exists_poly_derivation_extends extendLie.isAdmissible.exists_scaled_trace_projection) padic_embedding_statement_holds D z.io).up
+    (linear_descent_of_trivial_torsion_fiber3 B' l1 hL1 r1 (KillingFormTransport.statement_of_coefficientNorm l1) D z.io).up (Intertwiners.bounded_constant_of_reduction_inputs B' r1 (AlgebraicValuationBounds.exists_poly_derivation_extends extendLie.isAdmissible.exists_scaled_trace_projection) padic_embedding_statement_holds D z.io).up
     (PadicLimits.bounded_constant_of_scheme_data B' a3 hXsAux hXsProp hAuxInput13 r1 S D z).up (bounded_constant_of_minor_norm B' l1 routing_lower_bound hCoordProp z) (bounded_constant_of_theta_dependence B' l1 routing_lower_bound hThetaAux24 c2 f1 z).up
   exact this.imp fun _ h => ⟨Setup6.up (h.1.trans_eq (A_comp_eq_add.trans A_comp_eq_add)), h.2⟩
 theorem height_bound_of_growth_and_placement {S : Scheme2} (f : SiegelAndGaloisRepresentationInputs S) (sg : UniformGenusBound) (B : ScaleAtLeast65536 R) {g : ℕ} (h : g ≤ R) : ExistsAckBounded 45 R (binaryPolyConst g) := by
@@ -47,7 +47,7 @@ theorem height_bound_of_growth_and_placement {S : Scheme2} (f : SiegelAndGaloisR
   exact (bounded_constant_of_full_framework (Setup6.hundred_le_lam (Setup6.hundred_le_lam B)) l1 routing_lower_bound hRoutingCost overflow_le_bucket_capacity hStep minLie hElevenStep hAux a1 hThetaAux24 c2 f1 (sg _ _ (Setup6.hundred_le_lam B) (Setup6.standardProductBasis h)) (sg _ _ (Setup6.hundred_le_lam B) G)).imp
     fun _ h => ⟨Setup6.up (h.1.trans_eq (A_comp_eq_add.trans A_comp_eq_add)), h.2⟩
 
-theorem combined_bound_by_iterate_98 (kf : K.boundedPrimitiveElementStatement) (binaryEncode : traceDescentBounds) (sg : UniformGenusBound) {F : ℕ → ℕ} {S : Scheme2} (f : SiegelAndGaloisRepresentationInputs S) (inducedMap : MonotoneWithAckermannLowerBound F) (lc : hTLarge2.BoundedValuationDuality F) :
+theorem combined_bound_by_iterate_98 (kf : K.boundedPrimitiveElementStatement) (binaryEncode : traceDescentBounds) (sg : UniformGenusBound) {F : ℕ → ℕ} {S : Scheme2} (f : SiegelAndGaloisRepresentationInputs S) (inducedMap : MonotoneWithAckermannLowerBound F) (lc : LocalizedEtaleBounds.BoundedValuationDuality F) :
     hasUniformBoundBy S F^[98] := fun D U₀ R B i e => by
   obtain ⟨a2, l1, routing_lower_bound, -, -, -, -, -, -, -, base, a1, -, hThetaAux24, c2, f1⟩ := f.localReg
   obtain ⟨overflow_le_bucket_capacity, minLie, -, t1, hAuxInput13, -, -, conditional_inputs_of_aux_inputs, gen⟩ := f.xs

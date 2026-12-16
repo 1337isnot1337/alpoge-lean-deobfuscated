@@ -14,7 +14,7 @@ namespace UniformBounds2.UniformizerShiftReplacement
 open IntermediateField GT BoundContext Submodule Set Filter
 open DerivationHeights.Frame2 (Frame2 IsCartierOperator2 primesAtTop upperThreshold residueImage2 Corresponds residueImageSpan)
 open DerivationHeights.ModPReduction (boundedStrip ValuationFamily IntegralChangeOfBasis)
-open DerivationHeights.ModPReduction.hPos13 (eventually_reduceSpan_span_pow algebraMap_reduce reduce_surjective2 reduce_one3 eventually_prime2)
+open DerivationHeights.ModPReduction.GradedModuleValuations (eventually_reduceSpan_span_pow algebraMap_reduce reduce_surjective2 reduce_one3 eventually_prime2)
 open Coordinates4 (Qbar)
 open UniformBounds2.FieldTensorLift (boundedStrip_of_fg semilinear_mem_of_pbasis_span pow_mul_pow_combine)
 theorem heightConductorBound_mul_pow_iff {k K σ : Type} [Field k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {D : σ → Derivation k K K} {O : ValuationSubring K} {m q : ℕ} {g π : K} (n : π ≠ 0) :

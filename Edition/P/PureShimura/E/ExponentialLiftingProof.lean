@@ -12,7 +12,7 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 section LocalBounds
 variable {K : Type} [Field K] (v : Val K)
@@ -26,7 +26,7 @@ end ValuationEstimates
 section Approximation7
 variable {n : ℕ} {L : LieLattice2 n} {K : Type} [Field K] [CharZero K]
 end Approximation7
-theorem exponential_lifts_holds [PureShimuraBounds2.T.Sc] : PureShimura2.hEAux7.T.NilpotentExpEstimates := by
+theorem exponential_lifts_holds [PureShimuraBounds2.T.Sc] : PureShimura2.PadicLevelBounds.T.NilpotentExpEstimates := by
   intro c
   refine ⟨c, fun n L K _ _ v b ok => ?_⟩
   obtain ⟨hBLower, hf⟩ := withinBounds_factorial v L ok
@@ -68,4 +68,4 @@ theorem exponential_lifts_holds [PureShimuraBounds2.T.Sc] : PureShimura2.hEAux7.
       _ ≤ b * b ^ i * r := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hRelation hRAux i) hBNonneg) hRelation
       _ = b ^ (i + 1) * r := by ring
       _ ≤ b ^ c * r := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hBLower hi') hRelation
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

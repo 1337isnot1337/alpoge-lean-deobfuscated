@@ -24,10 +24,10 @@ theorem eq_of_valuation_close2 (l : ℕ) (hl : Odd l) (S : Scheme2 (2 * l) ζ u)
     (e : ∀ a, v (κ * u (A *ᵥ a) - u a) < 1) (a : AuxVar2 g) : κ * u (A *ᵥ a) = u a := by
   have h2 : v 2 = 1 := by simpa using hVOne4 2 two_ne_zero
   have relativeMass : l ≠ 0 := hl.pos.ne'
-  have c := congruent_of_theta_values_close v l hl S H h2 (hVOne4 l relativeMass) P G (hMulBound6.matrix_congr_refl 32 1) hA (valuation_eq_one_of_root_of_unity v n0 hκ).le fun a => by
+  have c := congruent_of_theta_values_close v l hl S H h2 (hVOne4 l relativeMass) P G (CongruenceAndGaloisLifting.matrix_congr_refl 32 1) hA (valuation_eq_one_of_root_of_unity v n0 hκ).le fun a => by
     rw [one_mulVec, v.map_sub_swap]; exact e a
   have hCoprime : IsCoprime ((32 : ℕ) : ℤ) (l : ℤ) := Nat.isCoprime_iff_coprime.2 ((Nat.coprime_two_left.2 hl).pow_left 5)
-  choose B hB using fun i j => hCoprime.mul_dvd (hA i j) (hMulBound6.matrix_congr_symm c i j)
+  choose B hB using fun i j => hCoprime.mul_dvd (hA i j) (CongruenceAndGaloisLifting.matrix_congr_symm c i j)
   have b : (4 * (2 * l) * 4 : ℤ) • of B = A - 1 := Matrix.ext fun i j => by
     rw [hB, Matrix.smul_apply, of_apply, smul_eq_mul]; push_cast; ring
   have p : ∀ a, u (A *ᵥ a) = ζ (32 * l * toFamily2 (of B *ᵥ a) a) * u a := fun a => by
@@ -66,8 +66,8 @@ theorem galois_fixes_truncated_values (theta_values_galois_transform : GaloisCon
   rw [Nat.cast_mul, Nat.cast_ofNat] at S
   simp only [r] at e ⊢
   refine eq_of_valuation_close2 (ζ := ζ) v l hl (scheme_of_injective_map j j.injective ?_) (fun a => (S.2 a).imp fun m h z => ?_) hVOne4 (fun n h => ?_)
-    (fun c => ⟨b _, ?_⟩) (hMulBound6.matrix_congr_of_dvd (mul_dvd_mul_left 2 lv.1)
-      (hMulBound6.matrix_congr_trans (hMulBound6.matrix_congr_symm (mk.action_entry_compatible _ _ hPos (dvd_mul_left _ _))) c)) (n := 8 * M ^ 2) (by positivity)
+    (fun c => ⟨b _, ?_⟩) (CongruenceAndGaloisLifting.matrix_congr_of_dvd (mul_dvd_mul_left 2 lv.1)
+      (CongruenceAndGaloisLifting.matrix_congr_trans (CongruenceAndGaloisLifting.matrix_congr_symm (mk.action_entry_compatible _ _ hPos (dvd_mul_left _ _))) c)) (n := 8 * M ^ 2) (by positivity)
     (j.injective ?_) e a
   · simpa only [hζ, hu, modular_uniform_below_budget, div_eq_inv_mul] using scheme_const_mul S.1 (thetaConstantAtLevel M τ c₀)⁻¹
   · exact div_ne_zero h h0 ((hu _).symm.trans ((congrArg j z).trans j.map_zero))

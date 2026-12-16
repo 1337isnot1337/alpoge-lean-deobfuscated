@@ -13,7 +13,7 @@ public import P.Auxiliary.F.FiltrationTailCriteriaPart2
 open Filter Topology MeasureTheory Set
 open scoped NNReal
 noncomputable section
-namespace AuxiliaryTheory.hFiltration5
+namespace AuxiliaryTheory.RealFiltrations
 open ValuedLattice CompleteValuedLattice
 
 variable {L : Type*} [CompleteValuedLattice L]
@@ -178,4 +178,4 @@ theorem levelSets_lp {φ : ℝ → ℝ} (mono : Monotone φ) {C : ℝ} (card_wei
     refine le_iSup₂_of_le (-(a / (2 * (C + 1)))) ?_ le_rfl
     linarith [(bound a (by linarith)).2]
 
-end AuxiliaryTheory.hFiltration5
+end AuxiliaryTheory.RealFiltrations

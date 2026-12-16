@@ -35,7 +35,7 @@ theorem exists_rational_zero_point (h0 : x 0 ≠ 0)
     ∃ z : 𝟙_ (Over (Spec (.of k))) ⟶ X, θ (toUnit _ ≫ z) = 0 := by
   obtain ⟨j, hj⟩ := Function.ne_iff.1 h0
   have m : ∀ i, x 0 i / x 0 j ∈ k := fun i => by
-    have := hTwoLeC.twoVarietyResultProof ℚ
+    have := GaloisActionOnAlgIntegers.twoVarietyResultProof ℚ
     rw [← InfiniteGalois.fixedField_fixingSubgroup k, IntermediateField.mem_fixedField_iff]
     intro γ hγ
     obtain ⟨u, u0, hu⟩ := toMatrix3 ⟨γ.toRingEquiv, (IntermediateField.mem_fixingSubgroup_iff _ _).1 hγ⟩

@@ -36,7 +36,7 @@ theorem exists_controlled_paired_exponent (𝔰 : Sc) {E E₂ : Datum2} {e : Fin
     (hb : ProjectionAndSpanExponent E₂ b) (one_le_I_two : PureShimuraBounds2.K.levelPowerOperator 𝔰 c 5) (alpha_add_three_le_two_pow_I_two : PureShimuraBounds2.K.levelPowerOperator 𝔰 a 5) (one_le_second_constant : PureShimuraBounds2.K.levelPowerOperator 𝔰 b 5) : ∃ k, PureShimuraBounds2.K.levelPowerOperator 𝔰 k 12 ∧ levelCount e k := by
   obtain ⟨k, scaled_second_constant_le_aux, hk⟩ : ∃ k, PureShimuraBounds2.K.levelPowerOperator 𝔰 k 12 ∧ ∀ N : ℕ, ((c * N ^ 2 + 2) ^ a + c * N ^ 2 + 2) ^ b ≤ (N + 2) ^ k :=
     ⟨((c * 2 ^ 2 + 2) ^ a + c * 2 ^ 2 + 2) ^ b, ⟨le_affineLineGrading_of_le 𝔰 _ _⟩, fun N => by
-      have := (PureShimuraBounds2.hTLarge2.eval_lt_add_two_pow_eval_two (((C c * .X ^ 2 + 2) ^ a + C c * .X ^ 2 + 2) ^ b) N).le
+      have := (PureShimuraBounds2.LocalizedEtaleBounds.eval_lt_add_two_pow_eval_two (((C c * .X ^ 2 + 2) ^ a + C c * .X ^ 2 + 2) ^ b) N).le
       simp only [eval_add, eval_mul, eval_pow, eval_C, eval_X, eval_ofNat] at this
       exact this⟩
   refine ⟨k, scaled_second_constant_le_aux, ?_⟩
@@ -73,7 +73,7 @@ theorem controlled_modular_pair_bound (𝔰 : Sc) (a : OptimalSubvarietyInputs) 
   have hRes := MixedShimura2.SymmetricOrbitExtensions.exists_bounded_lie_for_product_orbit (g := g) a.G a.l hyPolar hOptimal6 g r
   obtain ⟨k, scaled_second_constant_le_aux, hk⟩ : ∃ k, PureShimuraBounds2.K.levelPowerOperator 𝔰 k 17 ∧ ∀ N : ℕ, ((N + 2) ^ c + 2) ^ c' + (N + N₀) ≤ (N + 2) ^ k :=
     ⟨((2 + 2) ^ c + 2) ^ c' + (2 + N₀), ⟨le_affineLineGrading_of_le 𝔰 _ _⟩, fun N => by
-      simpa only [eval_add, eval_pow, eval_C, eval_X, eval_ofNat] using (PureShimuraBounds2.hTLarge2.eval_lt_add_two_pow_eval_two (((.X + 2) ^ c + 2) ^ c' + (.X + C N₀)) N).le⟩
+      simpa only [eval_add, eval_pow, eval_C, eval_X, eval_ofNat] using (PureShimuraBounds2.LocalizedEtaleBounds.eval_lt_add_two_pow_eval_two (((.X + 2) ^ c + 2) ^ c' + (.X + C N₀)) N).le⟩
   refine ⟨k, scaled_second_constant_le_aux, ?_⟩
   rintro N s hs p hp ⟨𝔮, n, nN, a1, a2, a3⟩ hS z hz γ₁ γ i₁ i δ₁ d₁ δ d
   obtain ⟨G, g1, ⟨n', g2, hComp10⟩, hG⟩ := hc N _ _ hS

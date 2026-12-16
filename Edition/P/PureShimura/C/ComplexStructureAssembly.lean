@@ -7,8 +7,8 @@ import P.PureShimura.C.ComplexifiedEigenstructure
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ComplexStructure
-open Matrix Polynomial SubmoduleModel hPowDiv2.A
+namespace PureShimura2.ModularFunctionBounds.ComplexStructure
+open Matrix Polynomial SubmoduleModel SubdataAndModularForms.A
 open W (reindexRat realSquareMatrix FrameworkConditions Pair)
 theorem bounded_equiv_of_indep_specialization : ClassificationStatement := fun _ m => ⟨0, fun D ρ ψ a z y t e X q _ R hRAux => by
   obtain ⟨p, a0, hPairSpec⟩ := R.pair
@@ -93,4 +93,4 @@ theorem bounded_equiv_of_indep_specialization : ClassificationStatement := fun _
   show _ = u (i + 1 + 1) *ᵥ v
   rw [show i + 1 + 1 = i by fin_cases i <;> rfl]
   exact sub_eq_zero.1 (funext fun j => Complex.ofReal_injective (congrFun this j))⟩
-end PureShimura2.hDivMulLe.ComplexStructure
+end PureShimura2.ModularFunctionBounds.ComplexStructure

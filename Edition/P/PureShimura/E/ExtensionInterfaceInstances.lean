@@ -10,7 +10,7 @@ import P.PureShimura.E.EtaleChartsOverWittLikeRings
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open LatticeModel
 
 instance : E.EtaleLiftsAlongSurjections := ⟨EtaleLifting.exists_etale_lift_of_surjective⟩
@@ -28,4 +28,4 @@ theorem estimate_inputs : ThetaTruncationEstimates := fun _ _ _ _ U w => ⟨E.is
   fun f d => E.down2 w U.pad U.intervalProjection2 f fun z a => d z a trivial,
   fun h => let ⟨_, _, π, a, b, c⟩ := E.exists_etaleModP_adic_localization_away U.pad.1 h; ⟨U.baseChange10 π a b, π, ⟨rfl, fun _ => rfl⟩, c⟩, E.exists_idempotents_prime_components w U.pad U.intervalProjection2⟩
 
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

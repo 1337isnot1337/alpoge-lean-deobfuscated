@@ -7,10 +7,10 @@ import P.PureShimura.R.RootIdempotentEigenvalueFacts
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.ShiftedBaseIndex
+namespace PureShimura2.PadicLevelBounds.ShiftedBaseIndex
 open Matrix NumberField Instances3
 open L (harm)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 
 theorem hbStep (unit_modulus_count_bound_holds : unitModulusIntegralCountBound) (structProps : structureProperties) : BoundedSubdatumReduction := by
   intro c c₁
@@ -65,4 +65,4 @@ theorem hbStep (unit_modulus_count_bound_holds : unitModulusIntegralCountBound) 
     exact mul_idem_eq_of_root_agree s.R' s.proj2.2.2.1.1 z (this d m) (this d' m') (congrFun e)
   · rw [Fintype.card_fun, Fintype.card_fin]
     exact pow_mul_divisors_card_pow_le ((card s.R').trans (κ.b.quarterMin.2.2.1.2.1.ge.trans ((rank_le_height _).trans (Nat.le_of_add_right_le κ.num.2.1)))) h
-end PureShimura2.hEAux7.ShiftedBaseIndex
+end PureShimura2.PadicLevelBounds.ShiftedBaseIndex

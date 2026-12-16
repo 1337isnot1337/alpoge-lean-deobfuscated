@@ -9,7 +9,7 @@ import P.PureShimura.M.ModularFunctionBoundStatements
 
 set_option autoImplicit false
 
-namespace PureShimura2.hDivMulLe
+namespace PureShimura2.ModularFunctionBounds
 
 theorem exists_unit_bounded_basis (V : Type) [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V] :
     ∃ (e : Fin (Module.finrank ℂ V) → V) (f : Fin (Module.finrank ℂ V) → V →L[ℂ] ℂ),
@@ -148,4 +148,4 @@ theorem rank_le_of_approximating : ZilberPink3 := by
     _ = Module.finrank ℂ V := rank_fin_fun _
     _ ≤ N := by exact_mod_cast hk
 
-end PureShimura2.hDivMulLe
+end PureShimura2.ModularFunctionBounds

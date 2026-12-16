@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.N
+namespace PureShimura2.FrobeniusChartsAndTransfer.N
 open Matrix LatticeModel LatticeModel.TriBits LatticeModel.K LatticeModel.A
 open Datum2 hiding mk
 open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over)
@@ -70,4 +70,4 @@ theorem quasiperiodic_lift_from_tagged_index (output : boundedFiberWitnesses) (q
   obtain rfl := gadget_param_unique κ three_dvd_three_mul hDetermining t t' e'
   obtain ⟨_, _, fa⟩ := fiberwise_lift_transport κ three_dvd_three_mul m ha m' ha' e3 cd l' h h' q q' r r' fa t'.2.1
   exact ⟨_, _, _, _, fa, w, s, rfl, rfl, gadget_transport κ three_dvd_three_mul cd l' h h' q q' r r' t congr_refl2 (mul_supported (x := x₁) (x' := x₂) (e.ι.comp w) _ _)⟩)
-end PureShimura2.hCoordBounds.N
+end PureShimura2.FrobeniusChartsAndTransfer.N

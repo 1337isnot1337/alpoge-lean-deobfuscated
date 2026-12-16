@@ -16,7 +16,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.R
 open Matrix Complex PureShimura2.L PureShimura2.LT PureShimura2.E.Estimates31
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 variable {n : ℕ} (L : LieLattice2 n) (S : Submodule ℂ (Vec2 n ℂ))
 
 abbrev monoElt (a b : Vec2 n ℂ) : Vec2 n ℂ := ad L ℂ a *ᵥ b

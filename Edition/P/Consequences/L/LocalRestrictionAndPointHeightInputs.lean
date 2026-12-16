@@ -100,8 +100,8 @@ def PointHeightSmallnessReduction : Prop := GrowthClosureProperties → PlaceRes
   PointHeightFromLocalSmallness G'
 
 def LocalHeightBoundsAssembly : Prop := ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.LogProductFormula2 →
-  ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.InverseNatFiniteLogSum → ArithmeticCore.hData34.heightBound29.WeightedMixedDifferenceBound → ArithmeticCore.hData34.heightBound29.WeightedPositiveDifferenceBound →
-  ArithmeticCore.hData34.heightBound29.WeightedZeroSumLowerBound → ArithmeticCore.hData34.heightBound29.NonarchimedeanDeterminantBound → ArithmeticCore.hData34.heightBound29.LocalLogDerivativeBounds → OrderedDerivativeFamilies → AbsoluteValueRestrictionExistence → EvaluationRatioSeparationReduction → LocalInverseEvaluationReduction →
+  ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.InverseNatFiniteLogSum → ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.WeightedMixedDifferenceBound → ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.WeightedPositiveDifferenceBound →
+  ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.WeightedZeroSumLowerBound → ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.NonarchimedeanDeterminantBound → ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.LocalLogDerivativeBounds → OrderedDerivativeFamilies → AbsoluteValueRestrictionExistence → EvaluationRatioSeparationReduction → LocalInverseEvaluationReduction →
     PointHeightSmallnessReduction → IndependentEvaluationAssembly
 
 end ArithmeticResults.Curves2

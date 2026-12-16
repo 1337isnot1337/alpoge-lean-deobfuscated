@@ -24,7 +24,7 @@ theorem card_weight_set_le : (σ.weylGroup_finite (Λ := ⊤)).toFinset.card ≤
   simpa using Nat.pow_le_pow_left ((Finset.card_image_le (f := H.wt)).trans_eq (Finset.card_fin n)) n
 include s
 theorem norm_weight_le {y : Vec2 n ℂ} {t ρ} (h : ConjugateToCartanPlusPositive H y t) (r : ∀ i, ‖y i‖ = ρ) (a) : ‖weightEval (H.wt a) t‖ ≤ R ^ 3 * ρ := by
-  have γ := (hCoordBounds.coordDiff.exists_factorial_bound2 σ).1.toTaggedIndex
+  have γ := (FrobeniusChartsAndTransfer.coordDiff.exists_factorial_bound2 σ).1.toTaggedIndex
   obtain ⟨g, g1, p, -, p2, hP2⟩ := h
   obtain ⟨g', -, g2, -⟩ := γ.G_le_units g1
   have h1 := ad_mem_graded_of_support p2

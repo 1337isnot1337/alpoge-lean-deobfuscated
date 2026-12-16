@@ -77,7 +77,7 @@ private theorem exists_theta_system (Y : Ab K e ε (Fin g)) : ∃ X : Arithmetic
       ring
     obtain ⟨m, hm⟩ := RationalLattice.mem_lattice_iff_eq_shift_point.1 hl
     have := congrFun (theta_invariant_double_lattice Y.hFinMod.sg m) ((2 : ℝ) • a)
-    simp only [F, translateWitt, hm, smul_add, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right] at this ⊢
+    simp only [F, translateWitt, hm, smul_add, PiIExponential.sym_smul_left, PiIExponential.sym_smul_right] at this ⊢
     rw [← this, mul_left_comm]
     congr 3
     push_cast
@@ -97,7 +97,7 @@ private theorem exists_theta_system (Y : Ab K e ε (Fin g)) : ∃ X : Arithmetic
     obtain ⟨z, hz⟩ := ratSymp_integral_of_mem_lattice hl hl'
     rw [← Y.hFinMod.ex, hs, (act.2 a (nsmul_mem_lattice_of_dvd2 (dvd_mul_right _ _) hm)).2 b (nsmul_mem_lattice_of_dvd2 (dvd_mul_right _ _) hn), Y.hFinMod.ex]
     generalize m * n = N at hx hy
-    refine (hBetaLe5.ex_eq_of_sub_even (x + y + 2 * N ^ 2 * z) ?_).symm
+    refine (PiIExponential.ex_eq_of_sub_even (x + y + 2 * N ^ 2 * z) ?_).symm
     simp only [hyPolar, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, add_dotProduct, dotProduct_add,
       smul_dotProduct, dotProduct_smul] at hx hy hz ⊢
     norm_cast
@@ -113,11 +113,11 @@ private theorem exists_theta_system (Y : Ab K e ε (Fin g)) : ∃ X : Arithmetic
   obtain ⟨hBase63, l, hl, rfl⟩ := h _ _ hN ha
   obtain ⟨x, hx⟩ := ratSymp_integral_of_mem_lattice hl hBase63
   rw [value, hs, (act.2 _ (nsmul_mem_lattice_of_dvd2 (dvd_mul_right _ _) (smul_comm 2 N a ▸ nsmul_mem hN 2))).1, map_nsmul, ← value,
-    ← congrFun (form.2 _ (nsmul_mem hl (2 * N))) (withTensor (U a)), translateWitt, withTensor_add, hBetaLe5.ex_eq_of_sub_even (t := 0) (4 * x), hBetaLe5.ex_zero,
+    ← congrFun (form.2 _ (nsmul_mem hl (2 * N))) (withTensor (U a)), translateWitt, withTensor_add, PiIExponential.ex_eq_of_sub_even (t := 0) (4 * x), PiIExponential.ex_zero,
     one_mul]
   replace hx := (sym_withTensor _ _).trans (congrArg _ hx)
-  rw [withTensor_nsmul, hBetaLe5.sym_smul_right] at hx
-  rw [withTensor_nsmul, hBetaLe5.sym_smul_left]
+  rw [withTensor_nsmul, PiIExponential.sym_smul_right] at hx
+  rw [withTensor_nsmul, PiIExponential.sym_smul_left]
   norm_cast
   push_cast at hx ⊢
   linear_combination 8 * hx

@@ -158,12 +158,12 @@ theorem exists_fixed_preimage (γ : IsGoodRing H (σ.eqLocus (.id W))) (δ : Adm
   have s := mem_rootSpace_of_injective _ (Subring.subtype_injective _) (γ'.G_le_heightSubmodule hg).2
   exact ⟨g, γ.lift δ (residue _) residue_surjective (SecondAuxIndex.homogeneous_of_subtype_map (γ'.G_le_heightSubmodule hg).1) e' s (inverse_mem_graded e' s)
     (ChevalleyLocal.mem_of_map_mem ⟨γ.map (residue _), δ.map (residue _)⟩ (ResidueField.map (Subring.subtype _)) (map_mem_group (residue W) γ'.two hg)), rfl⟩
-theorem map_mem_vanishesOnScalings (γ : IsGoodRing H (σ.eqLocus (.id W))) {μ g} (hg : g ∈ G H (hPrimeCase ⊤ μ) ⊤) : (σ.eqLocus (.id W)).subtype.mapMatrix g ∈ hCoordBounds.frobeniusFixedGroup H μ σ :=
+theorem map_mem_vanishesOnScalings (γ : IsGoodRing H (σ.eqLocus (.id W))) {μ g} (hg : g ∈ G H (hPrimeCase ⊤ μ) ⊤) : (σ.eqLocus (.id W)).subtype.mapMatrix g ∈ FrobeniusChartsAndTransfer.frobeniusFixedGroup H μ σ :=
   ⟨map_mem_group _ γ.two hg, Matrix.ext fun a b => (g a b).2⟩
 theorem eq_of_generating_elements [IsDomain W] (w : FrobeniusLiftDatum p σ) (hp : 17 < p) (γ : IsGoodRing H (σ.eqLocus (.id W))) (δ : AdmissibleRing H (σ.eqLocus (.id W))) {μ k} {S : Submonoid (SquareMatrix n W)}
-    (h1 : ↑S ⊆ hCoordBounds.frobeniusFixedGroup H μ σ) (h2 : ∀ g ∈ hCoordBounds.frobeniusFixedGroup H μ σ, hCoordBounds.tailComplementSum p k g 1 ∨ g ∈ T H ⊤ → g ∈ S) (h3 : ∀ i, H.wt i ≠ 0 → H.wt i ⬝ᵥ μ = 0 → ∃ h ∈ S, ∃ π,
-      hCoordBounds.RestIndex H π i ∧ (∀ ν (u : Wˣ), hCoordBounds.IsKernelWeight H π i ν → σ u = u → hCoordBounds.tailComplementSum p 1 (h * H.scale2 ν u) (H.scale2 ν u * h)) ∧ ∃ (x : W) (v : _),
-        IsUnit (x ^ (2 * (p - 1)) - 1) ∧ (∃ j, IsUnit (v j)) ∧ π *ᵥ v = v ∧ ∀ j, (p : W) ∣ (h *ᵥ v - x • v) j) : ↑S = hCoordBounds.frobeniusFixedGroup H μ σ := by
+    (h1 : ↑S ⊆ FrobeniusChartsAndTransfer.frobeniusFixedGroup H μ σ) (h2 : ∀ g ∈ FrobeniusChartsAndTransfer.frobeniusFixedGroup H μ σ, FrobeniusChartsAndTransfer.tailComplementSum p k g 1 ∨ g ∈ T H ⊤ → g ∈ S) (h3 : ∀ i, H.wt i ≠ 0 → H.wt i ⬝ᵥ μ = 0 → ∃ h ∈ S, ∃ π,
+      FrobeniusChartsAndTransfer.RestIndex H π i ∧ (∀ ν (u : Wˣ), FrobeniusChartsAndTransfer.IsKernelWeight H π i ν → σ u = u → FrobeniusChartsAndTransfer.tailComplementSum p 1 (h * H.scale2 ν u) (H.scale2 ν u * h)) ∧ ∃ (x : W) (v : _),
+        IsUnit (x ^ (2 * (p - 1)) - 1) ∧ (∃ j, IsUnit (v j)) ∧ π *ᵥ v = v ∧ ∀ j, (p : W) ∣ (h *ᵥ v - x • v) j) : ↑S = FrobeniusChartsAndTransfer.frobeniusFixedGroup H μ σ := by
   have := Fact.mk w.hp
   obtain ⟨ψ, χ, q⟩ := w.exists_residue_compatible_zmod
   let ι := (σ.eqLocus (.id W)).subtype
@@ -219,7 +219,7 @@ theorem eq_of_generating_elements [IsDomain W] (w : FrobeniusLiftDatum p σ) (hp
   have := map_dvd ι ((pow_dvd_pow _ k.le_succ).trans (Ideal.mem_span_singleton.1
     (congrMod_iff_quotient_map_eq.2 (by rw [map_mul, congrMod_iff_quotient_map_eq.1 d, ← map_mul, hTagCap]) r o : (g * s' - 1) r o ∈ _)))
   rwa [map_pow, map_natCast] at this
-theorem estimates_of_frobenius_lift (fiberWitnesses : LatticeModel.boundedFiberWitnesses) : hCoordBounds.SubmonoidGenerationCriterion := fun s => by
+theorem estimates_of_frobenius_lift (fiberWitnesses : LatticeModel.boundedFiberWitnesses) : FrobeniusChartsAndTransfer.SubmonoidGenerationCriterion := fun s => by
   obtain ⟨c, -, hc⟩ := s.hH.1.std_properties
   refine ⟨c + 17, by omega, ?_⟩
   rintro p e rfl hp k S

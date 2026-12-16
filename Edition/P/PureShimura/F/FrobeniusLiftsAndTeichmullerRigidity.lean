@@ -9,7 +9,7 @@ import P.PureShimura.E.EtaleLiftingToValuationRings
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.extendLie.R
-open hCoordBounds.E IsLocalRing Polynomial
+open FrobeniusChartsAndTransfer.E IsLocalRing Polynomial
 open Ideal (span)
 open Ideal.Quotient (mk mk_surjective eq_zero_iff_mem)
 
@@ -193,7 +193,7 @@ theorem exists_integral_conjugate (ex : existsFrobeniusLift) (v : fiberTranslati
 omit hp hWitness g
 theorem valuation_points_conjugate_of_frobenius (ex : existsFrobeniusLift) : SpecializationStatement2 := fun p V n R _ t hp hWitness v g x => ⟨fun Q _ η r g' d => by
   obtain ⟨y, hLiftEq23, y2, -⟩ := exists_point5 hp hWitness g' d
-  obtain ⟨S, _, ι, c, i⟩ := hCoordBounds.E.torsion_bound_of_projection_inputs (natCast_isRegular g.1 hp.pos)
+  obtain ⟨S, _, ι, c, i⟩ := FrobeniusChartsAndTransfer.E.torsion_bound_of_projection_inputs (natCast_isRegular g.1 hp.pos)
   obtain ⟨x, rfl, -⟩ := existsUnique_lift3 c.1 i v pm x
   obtain ⟨z, b, -⟩ := existsUnique_lift3 c.1 i v pm (y.comp η)
   obtain ⟨σ, s, e⟩ := exists_integral_conjugate hp hWitness g ex v c i z x

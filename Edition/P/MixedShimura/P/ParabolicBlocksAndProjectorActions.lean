@@ -161,10 +161,10 @@ theorem exists_projector_and_trace_congruences (E : Ext) {σ : ℂ ≃+* ℂ} {T
   have hDvdIff : ∀ z : ℤ, (N : ℤ) ∣ z ↔ φ z = 0 := fun z => (ZMod.intCast_zmod_eq_zero_iff_dvd z N).symm
   obtain ⟨h1, ⟨u₁, h2⟩, h3⟩ := similitude_block_identities_of_fixed_rows (u := (u N).map φ) (u' := (u' N).map φ) (k := φ k)
     (by
-      have : (_ : MatrixFamily _ ℤ).map φ = (_ : MatrixFamily _ ℤ).map φ := hMulBound6.matrix_congr_iff_exists_smul.1 (huPrimeEq N hPos13)
+      have : (_ : MatrixFamily _ ℤ).map φ = (_ : MatrixFamily _ ℤ).map φ := CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul.1 (huPrimeEq N hPos13)
       rwa [Matrix.map_mul, Matrix.map_one _ (map_zero φ) (map_one φ)] at this)
     (fun j => funext fun x => by simp [mm.row, Pi.single_apply]) (by
-      have : (_ : MatrixFamily _ ℤ).map φ = (_ : MatrixFamily _ ℤ).map φ := hMulBound6.matrix_congr_iff_exists_smul.1 hk
+      have : (_ : MatrixFamily _ ℤ).map φ = (_ : MatrixFamily _ ℤ).map φ := CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul.1 hk
       rwa [Matrix.map_mul, Matrix.map_mul, map_matrix_smul, map_J] at this)
   have cm : ∀ w, blockMatrixAction (P'.map φ) (castBlock ((u N).map φ) * w) = castBlock ((u N).map φ) * blockMatrixAction (P.map φ) w := fun w => by
     have : (rowSchedule (Fin r) (castBlock (u N)) * P).map φ = (P' * rowSchedule (Fin r) (castBlock (u N))).map φ := Matrix.ext fun i j =>
@@ -198,7 +198,7 @@ theorem exists_projector_and_trace_congruences (E : Ext) {σ : ℂ ≃+* ℂ} {T
     beta_reduce
     rw [projectorAction_map, map_matrix_smul, e1, map_natCast]; exact fixed_iff_projectorAction_eq_smul.1 ((hB w).1 hw))
   obtain ⟨r1, r2⟩ := h3 (A.map φ) (φ c) (v.map φ) (X.map φ) (by
-    have : (_ : MatrixFamily _ ℤ).map φ = (_ : MatrixFamily _ ℤ).map φ := hMulBound6.matrix_congr_iff_exists_smul.1 e
+    have : (_ : MatrixFamily _ ℤ).map φ = (_ : MatrixFamily _ ℤ).map φ := CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul.1 e
     rwa [Matrix.map_mul, Matrix.map_mul, parabolicElement_map] at this)
   have hMapEq : (v - c • vectorBlock (u N)).map φ = castBlock ((u N).map φ) * (vectorBlock A).map φ := by
     rw [Matrix.map_sub _ (map_sub φ), map_matrix_smul]; exact r1

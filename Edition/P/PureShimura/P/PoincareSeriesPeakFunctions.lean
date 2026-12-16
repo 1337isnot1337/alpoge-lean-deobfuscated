@@ -10,7 +10,7 @@ import P.PureShimura.V.VanishingOrderAndIntegralDescent
 import P.PureShimura.P.PoincareSeriesLocalApproximation
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix Complex Filter Topology
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2 ProjectiveThetaImageInvariance)
@@ -408,4 +408,4 @@ theorem peak_function_assembly_holds (cn : ProjectiveThetaImageInvariance) (heig
     have hKEq4 : (K : ℝ) = 2 * (1 + c₀) * c₂ * 2 ^ c₂ := by rw [hK]; push_cast; ring
     exact weighted_tail_le_inv_cube K V k c₀ c₂ R hRDivCTwoEq hKEq4 ar k1_2
 
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

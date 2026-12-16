@@ -17,7 +17,7 @@ open L (harm)
 open Transfer4 (RulePiece queryKey Lower2 logT ForwardStep)
 open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Val RationalPeriodMap Place2 Condition productCoeff RootDecomposition)
+open PadicLevelBounds (Val RationalPeriodMap Place2 Condition productCoeff RootDecomposition)
 
 section
 variable {R : Type} [CommRing R] {κ : Type} [Fintype κ] [DecidableEq κ]

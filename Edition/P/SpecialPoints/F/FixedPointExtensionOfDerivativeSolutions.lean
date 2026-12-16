@@ -8,7 +8,7 @@ import P.SpecialPoints.E.EquivariantRigidityOfLocalFunctions
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.CoordPolynomial
+namespace PureShimuraBounds2.ThetaCoordinateBounds.CoordPolynomial
 open PureShimura2 PureShimura2.Datum2 PureShimura2.scaleFactor5 PureShimura2.scaleFactor5.ChartVectorFieldCalculus Matrix Complex Filter Topology
 open Siegel2 (NonzeroScalarProportional)
 open EntrywiseAnalyticAt (domainActionMatrix hasFamilySizeWithAdvice)
@@ -152,4 +152,4 @@ theorem consistency_main : CompatibleLiftAtFixedPoint := fun D K k r θ B σ e �
     fun i => this _ _ _ _ (B'.2.2.1 i) m (finiteness_branch_of_auxiliary_results i)⟩
 end
 
-end PureShimuraBounds2.hBetaLe5.CoordPolynomial
+end PureShimuraBounds2.ThetaCoordinateBounds.CoordPolynomial

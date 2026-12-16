@@ -11,7 +11,7 @@ open Filter Topology Matrix
 open scoped InnerProductSpace
 
 namespace SmoothHypersurfaces2.OperatorModel
-namespace hMulLe17
+namespace OrthogonalProjection
 variable {S : Type} [NormedAddCommGroup S] [InnerProductSpace ℂ S] {r : ℕ}
 
 theorem finrank_le_of_maps_to_of_ker_eq_zero (p q : Submodule ℂ S) [FiniteDimensional ℂ q] (T : Module.End ℂ S) (hm : ∀ u ∈ p, T u ∈ q) (hi : ∀ u ∈ p, T u = 0 → u = 0) :
@@ -98,8 +98,8 @@ theorem harmonic_projection_idempotent (h : HodgeData S) (u : S) : h.H (h.H u) =
   have a2 : h.H (h.D' (h.D (h.G u))) = 0 := LinearMap.congr_fun h.hHD _
   have := congrArg h.H sp
   rwa [map_add, map_add, a1, a2, add_zero, add_zero] at this
-end hMulLe17
-open hMulLe17
+end OrthogonalProjection
+open OrthogonalProjection
 
 theorem frames_of_hodge_bounds : HarmonicTransportExists → TransportNormUpperBound → DualTransportErrorBound → Frames2 := by
   intro hE hN hP S _ _

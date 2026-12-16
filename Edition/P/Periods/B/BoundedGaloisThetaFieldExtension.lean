@@ -45,7 +45,7 @@ theorem exists_galois_field_theta_proportional (t : ExplicitRepresentation A Ω 
     (DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Hypotheses.GeometricPoint2 A)) fin (Torsion5.geometric_divisibility_and_torsion _ A _ T₀).2.le (GeometricPointStabilizers.exists_common_finite_support fin)
   obtain ⟨L₂, _, le₂, root, hRootSpec, -⟩ := FieldOfDefinitionBounds.exists_root_of_unity_field (K := L₁) (ζ := ε (1 / 8)) (N := 16) (by decide)
     (e.injective (by rw [map_pow, hε, map_one, ← zpow_natCast, ← ex_int_mul,
-      hBetaLe5.ex_eq_of_sub_even (t := 0) 1 (by push_cast; ring), hBetaLe5.ex_zero]))
+      PiIExponential.ex_eq_of_sub_even (t := 0) 1 (by push_cast; ring), PiIExponential.ex_zero]))
   obtain ⟨L, _, _, hEmbed, hProp⟩ := exists_galois_closure_degree_le L₂
   rw [t.dim] at firstMinorLogDefect
   refine ⟨L, ‹_›, ‹_›, le₁.trans (le₂.trans hEmbed), hProp.trans (Nat.factorial_le

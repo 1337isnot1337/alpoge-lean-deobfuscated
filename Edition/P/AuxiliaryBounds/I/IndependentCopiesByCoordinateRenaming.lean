@@ -18,7 +18,7 @@ noncomputable section
 namespace ZeroEstimates.Field
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.Locality
 
-namespace hIdeal12
+namespace CoordinateRenaming
 
 theorem exists_disjoint_renamed_supports {D Γ : Type} [DecidableEq D] {V : SampleDomain → Γ} (hV : Loc V) (J : Finset CoordSlot)
     (s : Finset D) : ∃ (h : D → RenamingGroup) (I : D → Finset CoordSlot), (∀ j ∈ s, DependsOn (rename2 (h j) V) (I j : Set CoordSlot)) ∧
@@ -75,7 +75,7 @@ theorem mutuallyIndep_rename {σ : Type} [Fintype σ] {Γ : σ → Type} {Z : �
   have hl' : Loc fun ω => Z α ω = c α := (h.1 α).comp (fun z => z = c α)
   rw [show (fun ω => rename2 g (Z α) ω = c α) = rename2 g (fun ω => Z α ω = c α) from rfl, prob_rename g hl']
 
-end hIdeal12
+end CoordinateRenaming
 
 theorem indep_families_of_indep_pairs {σ : Type} [Fintype σ] {Γ Δ : σ → Type} {A : ∀ α, SampleDomain → Γ α} {B : ∀ α, SampleDomain → Δ α}
     (h : mutuallyIndep fun α => pair2 (A α) (B α)) (h' : ∀ α, Indep (A α) (B α)) :
@@ -98,7 +98,7 @@ theorem exists_indep_renamings_matching {D Γ Δ Θ : Type} [Fintype D] [Decidab
     ∃ g : D → RenamingGroup, (∀ j, rename2 (g j) ℓ = L j) ∧ mutuallyIndep (fun j => pair2 (L j) (rename2 (g j) W)) ∧
       Indep (fun ω j => (L j ω, rename2 (g j) W ω)) Z := by
   obtain ⟨hJ, hZDependsOnJ⟩ := hi.2.1
-  obtain ⟨h, I, h1, h2, h3⟩ := hIdeal12.exists_disjoint_renamed_supports (hℓ.1.pair2 hW) hJ (Finset.univ : Finset D)
+  obtain ⟨h, I, h1, h2, h3⟩ := CoordinateRenaming.exists_disjoint_renamed_supports (hℓ.1.pair2 hW) hJ (Finset.univ : Finset D)
   let C : D → SampleDomain → Γ × Δ := fun j => rename2 (h j) (pair2 ℓ W)
   have hCDependsOn : ∀ j, DependsOn (C j) (I j : Set CoordSlot) := fun j => h1 j (Finset.mem_univ _)
   have hPairwiseDisjoint : Pairwise fun i j => Disjoint (I i) (I j) := fun i j hij =>
@@ -109,7 +109,7 @@ theorem exists_indep_renamings_matching {D Γ Δ Θ : Type} [Fintype D] [Decidab
     dependsOn_of_determined (hCDependsOn j) fun ω ω' e => congrArg Prod.fst e
   have hRenameFamilyNondeg : Uniform2 fun ω j => rename2 (h j) ℓ ω :=
     nondegenerate_family_iff.2 ⟨fun j => hℓ.rename2 (h j), joint_indep_of_disjoint_supports hRenameDependsOn hPairwiseDisjoint⟩
-  have hRenameFamilyIndepZ : Indep (fun ω j => rename2 (h j) ℓ ω) Z := indep_of_disjoint_supports (hIdeal12.depends_on_pi_bi_union hRenameDependsOn) hZDependsOnJ hdis
+  have hRenameFamilyIndepZ : Indep (fun ω j => rename2 (h j) ℓ ω) Z := indep_of_disjoint_supports (CoordinateRenaming.depends_on_pi_bi_union hRenameDependsOn) hZDependsOnJ hdis
   obtain ⟨k, hOneLeK, hConjPair⟩ := conj_pair (hRenameFamilyIndepZ.1.pair2 hRenameFamilyIndepZ.2.1) (hi.1.pair2 hi.2.1)
     (same_law_pair_of_indep hRenameFamilyIndepZ hi (same_law_of_nondegenerate hRenameFamilyNondeg hL) fun _ => rfl)
   have c1 : ∀ j, rename2 (k * h j) ℓ = L j := by
@@ -123,11 +123,11 @@ theorem exists_indep_renamings_matching {D Γ Δ Θ : Type} [Fintype D] [Decidab
     rfl
   refine ⟨fun j => k * h j, c1, ?_, ?_⟩
   · rw [show (fun j => pair2 (L j) (rename2 (k * h j) W)) = fun j => rename2 k (C j) from funext c2]
-    exact hIdeal12.mutuallyIndep_rename (joint_indep_of_disjoint_supports hCDependsOn hPairwiseDisjoint) k
+    exact CoordinateRenaming.mutuallyIndep_rename (joint_indep_of_disjoint_supports hCDependsOn hPairwiseDisjoint) k
   · have e : (fun ω j => (L j ω, rename2 (k * h j) W ω)) = rename2 k (fun ω j => C j ω) := by
       funext ω j
       exact congrFun (c2 j) ω
-    have hCFamilyIndepZ : Indep (fun ω j => C j ω) Z := indep_of_disjoint_supports (hIdeal12.depends_on_pi_bi_union hCDependsOn) hZDependsOnJ hdis
+    have hCFamilyIndepZ : Indep (fun ω j => C j ω) Z := indep_of_disjoint_supports (CoordinateRenaming.depends_on_pi_bi_union hCDependsOn) hZDependsOnJ hdis
     have := hCFamilyIndepZ.rename2 k
     rw [hConjPair] at this
     rw [e]

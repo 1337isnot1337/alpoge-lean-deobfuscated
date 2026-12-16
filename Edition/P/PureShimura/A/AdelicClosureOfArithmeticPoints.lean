@@ -7,7 +7,7 @@ import P.PureShimura.P.PadicCongruenceNeighborhoods
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.AdelicCongruence
+namespace PureShimura2.PadicLevelBounds.AdelicCongruence
 open Matrix L
 open Transfer4 (Lower2 queryKey)
 open W (reindexRat isIrreducibleDatum)
@@ -71,4 +71,4 @@ theorem auxiliary_bound_of_function_estimate (approximate_nilpotent_ad_exp : E.A
     funext l'
     rw [Pi.mul_apply, MonoidHom.mulSingle_apply]
     obtain rfl | e := eq_or_ne l' l <;> simp [*]
-end PureShimura2.hEAux7.AdelicCongruence
+end PureShimura2.PadicLevelBounds.AdelicCongruence

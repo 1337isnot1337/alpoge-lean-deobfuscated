@@ -15,7 +15,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.centralizerSet
+namespace PureShimura2.FrobeniusChartsAndTransfer.centralizerSet
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2 MvPowerSeries
 open Lie (isAutomorphismMatrix)
 open Ideal (mem_span_singleton)
@@ -152,4 +152,4 @@ theorem main_statement_holds3 (w : boundedFiberWitnesses) (rel : FiniteGrowthAlg
     (hgZero2 : GaugeNormalFormUnique) (fb : FrobeniusStructureUnique) (orbitInput2 : FrobeniusDeformationUnique) (nb : DerivationCompatibility2) (complexMatrixEmbedding : LiftAdmissibleAndUnique) (inducedMap : GroupStructureAndHeckeTori) (cm : CommutationTransferAlongCharts) (lw : FrobeniusMatrixNormalForm) (monoElt : AnnihilatingPolynomialExists) (mem_roots_map_of_eval_eq_zero : BaseFrameExists) (preserves_of_rel : EqualizerImageLower) : TaggedSlotExistence :=
   assemble_main_from_lift w hOrderAux quarterMin e1 e2 auxInput5 hPt ga (integral_automorphism_level_two_holds w rel) ty nat hgZero2 monoElt (approximation_density_holds w (integral_automorphism_level_two_holds w rel) mem_roots_map_of_eval_eq_zero preserves_of_rel inducedMap)
     (power_series_lift_holds w hOrderAux auxInput5 (integral_automorphism_level_two_holds w rel) (unit_minor_independent_of_lift ty complexMatrixEmbedding) complexMatrixEmbedding fb cm lw orbitInput2 nb ty nat hgZero2 mem_roots_map_of_eval_eq_zero)
-end PureShimura2.hCoordBounds.centralizerSet
+end PureShimura2.FrobeniusChartsAndTransfer.centralizerSet

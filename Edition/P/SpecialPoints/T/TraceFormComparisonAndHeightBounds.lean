@@ -17,7 +17,7 @@ open HermitianTransfer (PeriodRepresentation)
 open HermitianTransfer.B (rhoLinear zCombination rho_linear_bracket rho_linear_injective affine_commutator_rho central_commutes_rho central_commutes_central to_real_rho_linear to_real_central_linear)
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex hcLe2 toR intMatrixToReal2 IsInfinitesimallySymplectic complex_structure_properties local_uniformization)
 open GrowthBounds (ScaleAtLeast65536 E Le)
-open hPowDiv2 (hPolar symplecticTrace)
+open SubdataAndModularForms (hPolar symplecticTrace)
 variable {D : Datum2} {g m R : ℕ} (c : PeriodRepresentation D.L D.y₀ g m) {y v : Vec2 D.n ℝ} {σ : CoordinateFamily g}
 section
 variable (K : Type) [Field K] [CharZero K]
@@ -70,7 +70,7 @@ theorem domain_mul_comparison_pos_semidef (h : y ∈ D.X) (o : c.Corresponds σ 
   · rw [IsHermitian, conjTranspose_eq_transpose_of_trivial, transpose_mul, show (extendModuli D.L y)ᵀ = _ from (hodgeMetric_posDef2 (mem_periods_of_mem_domain h)).1, comparison_self_adjoint_domain_form]
   have p := ((complex_structure_properties g).1 σ o.1.1).2.2.1
   have := exists_supported_translate_relation p.inv.transpose.posSemidef (p.posSemidef.conjTranspose_mul_mul_same (rhoLinear ℝ c v))
-  rw [mul_assoc _ _ (rhoLinear ℝ c v), mul_assoc, conjTranspose_eq_transpose_of_trivial, Siegel2.hErrorNonneg2.T.adjoin_eq_ev complex_structure_properties o.1.1 (rho_linear_mem_lie_algebra c v),
+  rw [mul_assoc _ _ (rhoLinear ℝ c v), mul_assoc, conjTranspose_eq_transpose_of_trivial, Siegel2.ThetaAndLieBounds.T.adjoin_eq_ev complex_structure_properties o.1.1 (rho_linear_mem_lie_algebra c v),
     HermitianTransfer.U.exceptionRateNNReal complex_structure_properties o, neg_mul, trace_neg] at this
   rwa [star_trivial, comparison_quad_form_eq_neg_trace c h]
 theorem symplectic_index_card_le (b : ScaleAtLeast65536 R) (h : g ≤ R) : Fintype.card (SymplecticIndex g) ≤ E 1 R := GrowthBounds.le_E_one_of_Le b (by
@@ -91,7 +91,7 @@ theorem comparison_matrix_traced_height (lin : BoundedGeneralizedInverse) (n : I
   have r : ∀ i, matrixTracedHeight 0 (E 2 R) (c.ρ i) := fun i x y => .pairSub (s.2.2.1 i x y) (GrowthBounds.le_E _ _)
   exact matrixTracedHeight.mul (b.E 2) (GrowthBounds.le_E_of_le 2 l) (fun i j => .pairSub (g2 i j) le_rfl) fun i j =>
     ((r i).mul (b.E 2) (GrowthBounds.up (symplectic_index_card_le b s.1)) (r j)).translateWitt (b.E 2) (GrowthBounds.up (symplectic_index_card_le b s.1))
-theorem height_dominated_of_entry_bounds (b : ScaleAtLeast65536 R) (h : g ≤ R) {A : MatrixFamily g ℚ} (a : ∀ i j, HeightAtMost2 R (A i j)) : hPowDiv2.Db (E 2 R) A :=
+theorem height_dominated_of_entry_bounds (b : ScaleAtLeast65536 R) (h : g ≤ R) {A : MatrixFamily g ℚ} (a : ∀ i j, HeightAtMost2 R (A i j)) : SubdataAndModularForms.Db (E 2 R) A :=
   ⟨∏ p : SymplecticIndex g × SymplecticIndex g, (A p.1 p.2).den, Finset.prod_pos fun _ _ => Rat.den_pos _, (Finset.prod_le_pow_card _ _ R fun p _ => (a _ _).2).trans
     (GrowthBounds.le_E_succ_of_Le b (by
       rw [Finset.card_univ, Fintype.card_prod]
@@ -103,37 +103,37 @@ theorem convex_on : ApproximationFromGeneralizedInverse := fun lin D g m c R n s
   have hETwo := b.E 2
   have hTowerUpper := GrowthBounds.up (k := 2) (symplectic_index_card_le b s.1)
   choose d d0 d1 d2 using fun k => height_dominated_of_entry_bounds b s.1 (s.2.2.2 k)
-  choose Z hDataZ using fun k => hPowDiv2.T.clear (d2 k)
+  choose Z hDataZ using fun k => SubdataAndModularForms.T.clear (d2 k)
   have hZSingleEq : ∀ k, intMatrixToReal2 (Z k) = zCombination ℝ c (Pi.single k (d k)) := fun k => by
-    rw [← Siegel2.hErrorNonneg2.T.toR_intCast2, show Siegel2.intToRat (Z k) = _ from hDataZ k, Siegel2.hErrorNonneg2.T.toR_smul, zCombination, Fintype.linearCombination_apply_single, Rat.cast_natCast]
+    rw [← Siegel2.ThetaAndLieBounds.T.toR_intCast2, show Siegel2.intToRat (Z k) = _ from hDataZ k, Siegel2.ThetaAndLieBounds.T.toR_smul, zCombination, Fintype.linearCombination_apply_single, Rat.cast_natCast]
     rfl
   refine ⟨_, le_rfl, ⟨⟨by simp, rfl, fun x => by simp, fun y hy => by rwa [show Matrix.map _ _ = _ from realMatrix_one, one_mulVec]⟩, mul_one _,
     ⟨1, one_pos, le_trans (by norm_num) (b.E 3), fun i j => by rw [one_apply]; split_ifs <;> simp⟩,
     fun k => (height_dominated_of_entry_bounds b s.1 (s.2.2.1 k)).imp fun _ h => ⟨h.1, GrowthBounds.up h.2.1, h.2.2⟩, by exact_mod_cast q0⟩,
     fun x x' _ _ => ⟨rho_linear_mem_lie_algebra c x, (rho_linear_bracket c x x').symm⟩, ⟨zCombination ℝ c c.t, Set.range Z, ?_, ?_, fun y hy => ⟨(hBalancedSpec y hy.1).1.1, (hBalancedSpec y hy.1).2⟩⟩,
-    fun y hy v _ => ⟨fun p => by rw [hPowDiv2.R.domainPairMatrix_eq_killing_of_mem hy.1 p, Rat.cast_natCast]; exact bal y hy.1 v p, fun e => ?_⟩⟩
+    fun y hy v _ => ⟨fun p => by rw [SubdataAndModularForms.R.domainPairMatrix_eq_killing_of_mem hy.1 p, Rat.cast_natCast]; exact bal y hy.1 v p, fun e => ?_⟩⟩
   · rw [← Finset.univ_sum_single c.t, map_sum]
     refine sum_mem fun k _ => Set.mem_of_eq_of_mem ?_ (Submodule.smul_mem _ (c.t k / d k) (Submodule.subset_span ⟨_, ⟨k, rfl⟩, hZSingleEq k⟩))
     rw [← map_smul, ← Pi.single_smul, smul_eq_mul, div_mul_cancel₀ _ (Nat.cast_ne_zero.2 (d0 k).ne')]
   · rintro _ ⟨k, rfl⟩
-    refine ⟨?_, hPowDiv2.R.symplectic_cast_iff.1 (by simpa [hZSingleEq] using HermitianTransfer.U.toFamily2 (c := c) local_uniformization 0 _), ?_, fun x _ => by rw [hZSingleEq]; exact central_commutes_rho c _ x⟩
+    refine ⟨?_, SubdataAndModularForms.R.symplectic_cast_iff.1 (by simpa [hZSingleEq] using HermitianTransfer.U.toFamily2 (c := c) local_uniformization 0 _), ?_, fun x _ => by rw [hZSingleEq]; exact central_commutes_rho c _ x⟩
     · have a : matrixTracedHeight 1 (E 2 R) (Siegel2.intToRat (Z k)) := (show Siegel2.intToRat (Z k) = _ from hDataZ k) ▸ matrixTracedHeight.smul (.pairSub (B := d k) ⟨by simp, d0 k⟩ (d1 k))
         fun i j => .pairSub (s.2.2.2 k i j) (GrowthBounds.le_E _ _)
       have j : matrixTracedHeight 1 (E 2 R) (J (Fin g) ℚ) := by
         rintro (i | i) (j | j)
         exacts [tracedHeight.ite6 False .one2, (matrixTracedHeight.one2 i j).neg2, matrixTracedHeight.one2 i j, tracedHeight.ite6 False .one2]
       have := (neg_le_abs _).trans (abs_le_of_heightAtMost (tracedHeight.heightAtMost_E_succ b ((((j.mul hETwo hTowerUpper fun x y => a y x).mul hETwo hTowerUpper j.mono).mul hETwo hTowerUpper a.mono).translateWitt hETwo hTowerUpper)))
-      rw [← Int.cast_le (R := ℚ), symplecticTrace, Int.cast_neg, ← Siegel2.hErrorNonneg2.T.intToRat_trace, Siegel2.hErrorNonneg2.T.rat_matrix_mul, Siegel2.hErrorNonneg2.T.rat_matrix_mul, Siegel2.hErrorNonneg2.T.rat_matrix_mul,
-        Siegel2.hErrorNonneg2.T.intToRat_J, Int.cast_natCast]
+      rw [← Int.cast_le (R := ℚ), symplecticTrace, Int.cast_neg, ← Siegel2.ThetaAndLieBounds.T.intToRat_trace, Siegel2.ThetaAndLieBounds.T.rat_matrix_mul, Siegel2.ThetaAndLieBounds.T.rat_matrix_mul, Siegel2.ThetaAndLieBounds.T.rat_matrix_mul,
+        Siegel2.ThetaAndLieBounds.T.intToRat_J, Int.cast_natCast]
       exact this
     · rintro _ ⟨k', rfl⟩
-      exact hPowDiv2.R.intCast_matrix_injective (by rw [Siegel2.hErrorNonneg2.T.intMatrixToReal_mul3, Siegel2.hErrorNonneg2.T.intMatrixToReal_mul3, hZSingleEq, hZSingleEq]; exact central_commutes_central c _ _)
+      exact SubdataAndModularForms.R.intCast_matrix_injective (by rw [Siegel2.ThetaAndLieBounds.T.intMatrixToReal_mul3, Siegel2.ThetaAndLieBounds.T.intMatrixToReal_mul3, hZSingleEq, hZSingleEq]; exact central_commutes_central c _ _)
   · have p := hodgeMetric_posDef2 (mem_periods_of_mem_domain hy.1)
-    have := hPowDiv2.R.dotProduct_le_trace_mul p (domain_mul_comparison_pos_semidef c hy.1 (hBalancedSpec y hy.1)) v
+    have := SubdataAndModularForms.R.dotProduct_le_trace_mul p (domain_mul_comparison_pos_semidef c hy.1 (hBalancedSpec y hy.1)) v
     rw [comparison_quad_form_eq_neg_trace c hy.1, twistMatrix, add_mulVec, one_mulVec, smul_mulVec, sq, ← mulVec_mulVec, e, mulVec_zero, smul_zero, add_zero, ← sq,
       nonsing_inv_mul_cancel_left _ _ p.det_pos.ne'.isUnit, ← real_cast_comparison,
       show (realMatrix (logDeriv2 c ℚ)).trace = ((logDeriv2 c ℚ).trace : ℚ) from (AddMonoidHom.map_trace (Rat.castHom ℝ) _).symm] at this
     exact this.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast (le_abs_self _).trans (abs_le_of_heightAtMost (tracedHeight.heightAtMost_E_succ b
-      ((comparison_matrix_traced_height lin n s).translateWitt hETwo (GrowthBounds.le_E_of_le 2 (by simpa using n.2.1.1)))))) (hPowDiv2.R.domainPairMatrix_nonneg2 hy.1 v))
+      ((comparison_matrix_traced_height lin n s).translateWitt hETwo (GrowthBounds.le_E_of_le 2 (by simpa using n.2.1.1)))))) (SubdataAndModularForms.R.domainPairMatrix_nonneg2 hy.1 v))
 
 end PureShimuraBounds2.B

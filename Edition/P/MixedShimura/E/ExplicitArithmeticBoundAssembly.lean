@@ -16,7 +16,7 @@ set_option linter.unusedVariables false
 set_option pp.maxSteps 60
 section
 namespace MixedShimura2.MixedArithmeticBounds
-open Matrix Complex NumberField Siegel2 Siegel2.hErrorNonneg2
+open Matrix Complex NumberField Siegel2 Siegel2.ThetaAndLieBounds
 open MixedShimura2.Special2 (projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio valClosure ThetaLineGaloisCompatibility)
 open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives twistedTranslate)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -68,7 +68,7 @@ theorem statement_of_frame_trace (f : Frame) (hExplicitTower : GrowthBounds.Trac
   have m0 : 0 < m := by omega
   have hI : I ∈ k := ex_pow_eq_ex_mul m0 ▸ pow_mem hk.2.2.1 _
   have D := d3 _ _ _ _ g k η ((d0 _ _ _ _ s s0).1 T) ((d0 _ _ (-hcLe2 τ) _ s s0).2.1 g (two_pow_d_le_D g τ hk.1)) hI hInitialCondition (fun c => by
-    have : (s • hErrorNonneg2.realOrder τ) (ThetaMatrixArithmetic.cellsFromWires c) = s * thetaConstantAtLevel (4 * m) τ fun i => ⟨c i * (2 * m), by
+    have : (s • ThetaAndLieBounds.realOrder τ) (ThetaMatrixArithmetic.cellsFromWires c) = s * thetaConstantAtLevel (4 * m) τ fun i => ⟨c i * (2 * m), by
         have := (c i).2
         nlinarith⟩ := by
       rw [thetaConstantAtLevel, ← val, Pi.smul_apply, smul_eq_mul]
@@ -171,7 +171,7 @@ end MixedShimura2.MixedArithmeticBounds
 end
 section
 namespace MixedShimura2.MixedArithmeticBounds
-open Matrix Complex NumberField Siegel2 Siegel2.hErrorNonneg2
+open Matrix Complex NumberField Siegel2 Siegel2.ThetaAndLieBounds
 open MixedShimura2.Special2 (projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio valClosure ThetaLineGaloisCompatibility)
 open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives twistedTranslate)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -236,7 +236,7 @@ end MixedShimura2.MixedArithmeticBounds
 end
 section
 namespace MixedShimura2.MixedArithmeticBounds
-open Matrix Complex NumberField Siegel2 Siegel2.hErrorNonneg2
+open Matrix Complex NumberField Siegel2 Siegel2.ThetaAndLieBounds
 open MixedShimura2.Special2 (projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio valClosure ThetaLineGaloisCompatibility GlobalSections2)
 open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives twistedTranslate)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -290,7 +290,7 @@ theorem assemble_final_from_parts : Ext → GlobalSections2 → HeightAxioms →
   have z0 : ∀ v : MixedShimura2.IsPowerProductForm g r ℝ, v *ᵥ augmentedCoords 0 = 0 := fun v => by simp [show augmentedCoords (0 : Fin r → ℤ) = 0 from funext fun _ => Int.cast_zero]
   have hMulVecSingle : ∀ (v : MixedShimura2.IsPowerProductForm g r ℝ) j, v *ᵥ augmentedCoords (Pi.single j 1) = vᵀ j := fun v j => funext fun i => by
     simp [mulVec, dotProduct, augmentedCoords, Pi.single_apply]
-  have nu : thetaConstantAtLevel M (tau2 T) = valClosure (-J (Fin g) ℤ) (hErrorNonneg2.realOrder (tau2 T)) M 0 := funext fun a => by
+  have nu : thetaConstantAtLevel M (tau2 T) = valClosure (-J (Fin g) ℤ) (ThetaAndLieBounds.realOrder (tau2 T)) M 0 := funext fun a => by
     rw [theta_level_eq_shifted (frame_distance_estimate f) hr.1]
     simp [valClosure, twistedTranslate, logDeriv2, expTwoPiI_zero]
   have s0 := subvector_height_bound h0 h1 rk (ne M M0 rho_inv_mul_rho 0) (fun a => (none, a)) one_ne_zero fun a => by rw [(co (none, a)).2, nu, mul_one]
@@ -315,12 +315,12 @@ theorem assemble_final_from_parts : Ext → GlobalSections2 → HeightAxioms →
   have hDLeDelta : ∀ l, D l ≤ δ := fun l => by exact_mod_cast (a1 l).2.1
   obtain ⟨k₁, _, l1, d1, gp⟩ := gp τ k hk
   replace d1 := d1.trans (Nat.mul_le_mul_left C (Nat.pow_le_pow_left (Nat.cast_le.1 dX) 2))
-  have nz : arithmeticSubgroup (hErrorNonneg2.realOrder τ) := fun P => by
+  have nz : arithmeticSubgroup (ThetaAndLieBounds.realOrder τ) := fun P => by
     obtain ⟨a, ha⟩ := Function.ne_iff.1 (ne 2 two_pos dvd_rfl P)
     exact ⟨a, by convert right_ne_zero_of_mul ha using 3; ext i; simp [ThetaMatrixArithmetic.cellsFromWires, survives]⟩
   replace pt := fun l P k => pt _ _ _ _ (A l) (D l) M P k T' nz (hN1Aux.2 g τ hr.1) (a1 l).1 M0 rho_inv_mul_rho
   have hPos13 : ∀ l, 0 < 2 * D l ^ 2 * M := fun l => by have := (a1 l).1.1; positivity
-  obtain ⟨k₂, _, routing_lower_bound, d2, r2⟩ := exists_common_field_extension4 k₁ (b := β) (P := fun (i : Fin (m * r)) K => firstRadius K (valClosure (-J (Fin g) ℤ) (hErrorNonneg2.realOrder τ) M
+  obtain ⟨k₂, _, routing_lower_bound, d2, r2⟩ := exists_common_field_extension4 k₁ (b := β) (P := fun (i : Fin (m * r)) K => firstRadius K (valClosure (-J (Fin g) ℤ) (ThetaAndLieBounds.realOrder τ) M
       ((D i.divNat : ℝ)⁻¹ • toR (intToRat (upperRightBlock (A i.divNat))) *ᵥ vᵀ i.modNat))) fun i => by
     have G := fun K (le : k₁ ≤ K) σ hσ => gp r v K le (fun j a b => le (l1 ((s1 j).2.2 a b))) σ hσ _ (hPos13 i.divNat)
     obtain ⟨K₁, _, u1, hUpper33, hKOneSpec⟩ := exists_field_with_root_of_unity k₁ (n := 2 * (2 * D i.divNat ^ 2 * M) ^ 2) (by have := hPos13 i.divNat; positivity)
@@ -337,15 +337,15 @@ theorem assemble_final_from_parts : Ext → GlobalSections2 → HeightAxioms →
     gcongr
   clear dg
   have : NumberField k₂ := {}
-  obtain ⟨𝒜, neg_one_zpow_mul_self3, -, hFamilySpec⟩ := n1 _ _ _ g T' (hErrorNonneg2.two_pow_d_le_D g τ hr.1) (by simp) s0.1
+  obtain ⟨𝒜, neg_one_zpow_mul_self3, -, hFamilySpec⟩ := n1 _ _ _ g T' (ThetaAndLieBounds.two_pow_d_le_D g τ hr.1) (by simp) s0.1
   clear n1
-  have p0 : 0 ≤ projectiveHeight (valClosure (-J (Fin g) ℤ) (hErrorNonneg2.realOrder τ) M 0) := s0.1.elim fun t h =>
+  have p0 : 0 ≤ projectiveHeight (valClosure (-J (Fin g) ℤ) (ThetaAndLieBounds.realOrder τ) M 0) := s0.1.elim fun t h =>
     ((h0.1 _ _).1 t h).2.trans_eq ((h0.1 _ _).1 t h).1.symm
-  have hC : c₁ * (projectiveHeight (valClosure (-J (Fin g) ℤ) (hErrorNonneg2.realOrder τ) M 0) + 1) ≤ A₀ * (X + 1) :=
+  have hC : c₁ * (projectiveHeight (valClosure (-J (Fin g) ℤ) (ThetaAndLieBounds.realOrder τ) M 0) + 1) ≤ A₀ * (X + 1) :=
     mul_le_mul ((le_max_right _ _).trans hA) (by linarith [s0.2.1]) (by linarith) (Nat.cast_nonneg _)
   have hCastLeZ : ∀ y : ℕ, y ≤ Z → ∀ {t : ℝ}, t ≤ y → t ≤ Z := fun y h t ht => ht.trans (Nat.cast_le.2 h)
   have R := progression2 _ _ _ g k₂ Z (of fun i : Fin (m * r) => (D i.divNat : ℝ)⁻¹ • toR (intToRat (upperRightBlock (A i.divNat))) *ᵥ vᵀ i.modNat)ᵀ
-    T' (hErrorNonneg2.two_pow_d_le_D g τ hr.1) (by simp) d.1 (Nat.cast_le.2 (d2.trans ((Nat.mul_le_mul_right _ d1).trans (by omega))))
+    T' (ThetaAndLieBounds.two_pow_d_le_D g τ hr.1) (by simp) d.1 (Nat.cast_le.2 (d2.trans ((Nat.mul_le_mul_right _ d1).trans (by omega))))
     (fun i j => hCastLeZ p (by omega) ((abs_neg _).trans_le ((b1 i j).trans hFinrankPowLeP))) s0.1 (hCastLeZ X (by omega) (s0.2.1.trans hX))
     (fun i => by
       have cartanForm_map_one := (hFamilySpec _ ((neg_one_zpow_mul_self3 _).2 (s1 i.modNat).1)).1 _ (hPos13 i.divNat) (dvd_mul_left _ _)
@@ -372,7 +372,7 @@ end MixedShimura2.MixedArithmeticBounds
 end
 section
 namespace MixedShimura2.MixedArithmeticBounds
-open Matrix Complex NumberField Siegel2 Siegel2.hErrorNonneg2
+open Matrix Complex NumberField Siegel2 Siegel2.ThetaAndLieBounds
 open MixedShimura2.Special2 (beta2 depth4 projectiveHeight coordinateRatio ht specializationData4 GlobalSections2)
 open ThetaMatrixArithmetic (IntLatticeEnd queryKey)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra

@@ -10,7 +10,7 @@ import P.PureShimura.E.EigenspaceSumsAndKillingOrthogonality
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.coordDiff
+namespace PureShimura2.FrobeniusChartsAndTransfer.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A LatticeModel LatticeModel.K LatticeModel.A Complex
 open Transfer4 (WeightedLieData)
 open SecondAuxIndex (selectCoordinateBlock torusElement2)
@@ -302,4 +302,4 @@ theorem intervalProjection2 (w : boundedFiberWitnesses) (k : LocalRingLiftAxioms
       · rw [z j (funext fun i => by simpa using o i)]; simp
     · rw [← s.d.mulVec_inv_mulVec x, ← bracket_apply, ← s.d.rational_period_map, map_neg, LinearMap.neg_apply, z' _ (by rw [← mulVec_mulVec, s.d.mulVec_inv_mulVec, (f.ker x).2 a]), neg_zero, mulVec_zero]
 
-end PureShimura2.hCoordBounds.coordDiff
+end PureShimura2.FrobeniusChartsAndTransfer.coordDiff

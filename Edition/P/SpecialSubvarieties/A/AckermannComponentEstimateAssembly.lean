@@ -14,17 +14,17 @@ import P.SpecialPoints.H.HomogeneousIntegralityAndRationality
 set_option autoImplicit false
 namespace ShimuraComponentBounds.J
 open PureShimura2 TwoVarietyReduction
-theorem first_auxiliary_input (o : Hypotheses) : PureShimuraBounds2.hBetaLe5.SchemeClassFromZeroBound :=
-  PureShimuraBounds2.hBetaLe5.ProjectiveImageBounds.weightLevelSet
-theorem four_input_implication (o : Hypotheses) : PureShimuraBounds2.hBetaLe5.CompactRealizationReduction :=
-  PureShimuraBounds2.hBetaLe5.ProjectiveImageBounds.controlledTensor
-theorem four_input_consequence (o : Hypotheses) : PureShimuraBounds2.hBetaLe5.CompactProjectiveRealization :=
+theorem first_auxiliary_input (o : Hypotheses) : PureShimuraBounds2.ThetaCoordinateBounds.SchemeClassFromZeroBound :=
+  PureShimuraBounds2.ThetaCoordinateBounds.ProjectiveImageBounds.weightLevelSet
+theorem four_input_implication (o : Hypotheses) : PureShimuraBounds2.ThetaCoordinateBounds.CompactRealizationReduction :=
+  PureShimuraBounds2.ThetaCoordinateBounds.ProjectiveImageBounds.controlledTensor
+theorem four_input_consequence (o : Hypotheses) : PureShimuraBounds2.ThetaCoordinateBounds.CompactProjectiveRealization :=
   (four_input_implication o) (theta_base_existence o) (prime_zero_locus_nonvanishing_dense o) (sample_domain_and_coordinate_expansion o) (nondegenerate_linear_projection_integrality o)
-theorem paired_input_implication (o : Hypotheses) : PureShimuraBounds2.hBetaLe5.ProjectiveClosureReduction :=
-  PureShimuraBounds2.hBetaLe5.ProjectiveImageBounds.bounded_projective_closure_reduction
-theorem second_paired_input (o : Hypotheses) : PureShimuraBounds2.hBetaLe5.HomogeneousEquationDegreeCutoff :=
-  PureShimuraBounds2.hBetaLe5.HomogeneousCoordinateAlgebra.hIL
-theorem paired_input_consequence (o : Hypotheses) : PureShimuraBounds2.hBetaLe5.BoundedProjectiveClosure :=
+theorem paired_input_implication (o : Hypotheses) : PureShimuraBounds2.ThetaCoordinateBounds.ProjectiveClosureReduction :=
+  PureShimuraBounds2.ThetaCoordinateBounds.ProjectiveImageBounds.bounded_projective_closure_reduction
+theorem second_paired_input (o : Hypotheses) : PureShimuraBounds2.ThetaCoordinateBounds.HomogeneousEquationDegreeCutoff :=
+  PureShimuraBounds2.ThetaCoordinateBounds.HomogeneousCoordinateAlgebra.hIL
+theorem paired_input_consequence (o : Hypotheses) : PureShimuraBounds2.ThetaCoordinateBounds.BoundedProjectiveClosure :=
   (paired_input_implication o) (sample_domain_and_coordinate_expansion o) (second_paired_input o)
 theorem three_step_bound_of_parameter_data (o : Hypotheses) (S : Scheme2) (n : PureShimuraBounds2.J.HasBoundedEqualityExpansion S) : CoreHypotheses2 S :=
   ⟨n.2, FinitenessBranchBridge.uniform_kernel_level_bound (zero_free_region_and_frobenius_prime_inputs o) S, hAnalytic2 (up PureShimuraBounds2.J.scaled_pair_bound_of_family_equation 16 900) (hAnalytic2 (up (PureShimuraBounds2.J.of_groundRelation n) 16 900) (hAnalytic2 (up (domain_projection_congruence_bounds_at_iterated_scale o) 16 900) (up (poly_torsion_level_bound o S n) 16 900))),

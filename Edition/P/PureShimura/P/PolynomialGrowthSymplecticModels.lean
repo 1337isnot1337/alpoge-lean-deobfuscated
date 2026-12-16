@@ -7,7 +7,7 @@ satisfying trace bounds.
 import P.PureShimura.S.SegmentOutputsBlockGluing
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SymplecticModel
+namespace PureShimura2.ModularFunctionBounds.SymplecticModel
 open Matrix Finset Polynomial
 
 def encodedChartWitness (f : ℕ → ℕ) : Prop := ∃ c, ∀ Y, 2 ≤ Y → f Y ≤ Y ^ c
@@ -149,4 +149,4 @@ theorem exists_symplectic_model_of_degree (hBase44 : ∀ m, ∃ c, BoundedSymple
           fun v a b => (z.2 1 v a b).trans (congrArg (· *ᵥ v) (hP 0).symm)⟩) rfl rfl
   have l : (((X + B + 2) ^ k) ^ 5) ^ 4 ≤ (X + B + 2) ^ c := by rw [← pow_mul, ← pow_mul]; exact Nat.pow_le_pow_right (by omega) (by omega)
   exact ⟨φ, φ', a1.mono l, a2, a3, hPhiProp, hPhiCond.trans (Nat.cast_le.2 l)⟩
-end PureShimura2.hDivMulLe.SymplecticModel
+end PureShimura2.ModularFunctionBounds.SymplecticModel

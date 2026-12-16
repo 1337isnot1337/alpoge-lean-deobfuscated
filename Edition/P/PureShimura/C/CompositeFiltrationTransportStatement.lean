@@ -16,8 +16,8 @@ noncomputable section
 namespace PureShimura2.CommutantLifting
 open Matrix
 open W hiding forAllCoordinateEmbeddings hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
-open hPowDiv2 hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
-open hDivMulLe
+open SubdataAndModularForms hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
+open ModularFunctionBounds
 def CompositeTransportStatement : Prop := ∀ D₀ m₀ ρ₀ backMap a₀ z₀ y₀ t₀ e₀ i H₀ φ₀ c₀ y' s₀ j H₁ φ₁ c₁ e₁, GaussianFiltrationData (D := D₀) (m := m₀) ρ₀ backMap a₀ y₀ z₀ t₀ e₀ →
   FixedLocusEmbedding D₀ (t₀ i) H₀ φ₀ c₀ → CutOutInWeight2 H₀ y' s₀ → FixedLocusEmbedding H₀ (s₀ j) H₁ φ₁ c₁ → e₁ * e₀ i = e₁ → (∀ b ∈ Intertwining2 ρ₀ a₀ φ₀, b * hMem8 e₁ = hMem8 e₁ * b) →
   DualityCondition ρ₀ backMap a₀ (reindexRat φ₀ y' + c₀) (φ₀ * φ₁) e₁ → ∀ n, PureShimuraBounds2.WeightedTensor.ExponentVector ((PureShimuraBounds2.WeightedTensor.residualTerm2 ρ₀ backMap a₀ y₀ z₀ t₀ e₀).conj2 ((PureShimuraBounds2.WeightedTensor.transport2 H₀ y' s₀).conj2 ((PureShimuraBounds2.WeightedTensor.Condition φ₀).conj2 ((PureShimuraBounds2.WeightedTensor.Condition H₁).conj2 ((PureShimuraBounds2.WeightedTensor.Condition φ₁).conj2 ((PureShimuraBounds2.WeightedTensor.extendedMatrixBound ρ₀ backMap a₀ (φ₀*φ₁) e₁).conj2 (PureShimuraBounds2.WeightedTensor.Condition n))))))) (PureShimuraBounds2.WeightedTensor.affineLineGrading 72) PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => ∀ D ι X t m ρ ψ a z e q α l e' H φ ι' s l', D.n ≤ n →

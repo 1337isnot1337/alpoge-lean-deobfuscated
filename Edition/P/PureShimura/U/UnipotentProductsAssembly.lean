@@ -14,7 +14,7 @@ set_option autoImplicit false
 set_option linter.unusedSectionVars false
 set_option linter.unusedSimpArgs false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 section
 variable {n : ℕ} (L : LieLattice2 n) {K : Type} [Field K] (v : Val K)
@@ -46,7 +46,7 @@ instance [PureShimuraBounds2.T.Sc] {S : PureShimuraBounds2.T.KernelTestBounds} {
     rw [iteratedExponent, Function.iterate_succ_apply', ← iteratedExponent, stepExponent, pow_succ]
     have : 1 ≤ (3 + (2 + g) * (2 * c + 1) + g + (2 * c + 3)) ^ k := Nat.one_le_pow _ _ (by omega)
     nlinarith [Nat.mul_le_mul_right (2 * c + 3) h, Nat.mul_le_mul_right (3 + (2 + g) * (2 * c + 1) + g) this])
-theorem unipotent_products_of_inputs [PureShimuraBounds2.T.Sc] (hG : PureShimura2.hEAux7.T.GoodReductionBound2) (hE : PureShimura2.hEAux7.T.NilpotentExpEstimates) : PureShimura2.hEAux7.T.UnipotentWordTranslation := by
+theorem unipotent_products_of_inputs [PureShimuraBounds2.T.Sc] (hG : PureShimura2.PadicLevelBounds.T.GoodReductionBound2) (hE : PureShimura2.PadicLevelBounds.T.NilpotentExpEstimates) : PureShimura2.PadicLevelBounds.T.UnipotentWordTranslation := by
   intro c
   obtain ⟨gBound, hGBound⟩ := hG c
   obtain ⟨exponent, hCE⟩ := hE c
@@ -97,4 +97,4 @@ theorem unipotent_products_of_inputs [PureShimuraBounds2.T.Sc] (hG : PureShimura
         rw [e]
         exact (lo L (-h) (i - 1)).add_mem h3 h2
     exact (inv_mul_eq_one.1 hw)
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

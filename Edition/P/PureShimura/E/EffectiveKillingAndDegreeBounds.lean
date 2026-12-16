@@ -111,7 +111,7 @@ theorem torsion_level_from_descent (t0 : F.LevelThreeSpecialSetDescription) (all
     | succ r ih =>
       obtain ⟨b, β, ih⟩ := ih
       obtain ⟨a, hAEq⟩ : ∃ a, a = (1 + c₁ + 1 + 1 + 1) * c₁ + (c₁ + (1 + (c₁ + 1 + 1) * c₁ + 1 + 1) * b + 1 + 1 + 1) * c₁ := ⟨_, rfl⟩
-      have hb := Siegel2.hErrorNonneg2.le_pow_of_le_log_pow a
+      have hb := Siegel2.ThetaAndLieBounds.le_pow_of_le_log_pow a
       refine ⟨(2 + (2 * (a + 1) + 1) * (a + 1)) * 2, GrowthBounds.tower_block_succ_bound exists_model_with_given_periods (by
         rw [hAEq]; have := GrowthBounds.exponent_le_slotDegree (99 * r) c₁
         repeat' first | exact .pairSub (by with_reducible assumption) | exact .of_nat2 (by decide) | with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul),

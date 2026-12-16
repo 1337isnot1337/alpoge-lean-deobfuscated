@@ -203,7 +203,7 @@ def StepDescentProperty : Prop := ∀ D : Datum2, (∀ U t y x, D.IsMinimalLie U
 def relationAxioms : Prop := ∀ D : Datum2, ∃ k : ℕ, ∀ U y x X N₁, D.TorsionMatrixCompatibility U y → U ≤ D.partner y → x ∈ D.subspaceSlice U y → D.PrimePowerOrbitLocalSpec U X → D.KernelTestBounds x N₁ →
   ∃ N, D.KernelTestBounds y N ∧ N ≤ (X + N₁ + 2) ^ k
 def uniformDescentFromAuxiliaryBounds : Prop := AdaptedPolynomialBasis → QuadraticProjectionBound → F.CanonicalHeights2 → F.LieDomainTransportByIsomorphism → FrobeniusNorm → DominatingRationalVectorExists → HeightSizeComparisons → hMulLe17 → hBetaLe5 → ValuationMatrixBounds → StepDescentProperty → relationAxioms → ∀ S, uniformDimensionDescent S
-def LevelThreeDescriptionReduction : Prop := Siegel2.hErrorNonneg2.ValuationBoundStatement → F.LevelThreeSpecialSetDescription → StepDescentProperty → TorsionBoundReduction
+def LevelThreeDescriptionReduction : Prop := Siegel2.ThetaAndLieBounds.ValuationBoundStatement → F.LevelThreeSpecialSetDescription → StepDescentProperty → TorsionBoundReduction
 
 def IsSiegelModel {g : ℕ} (D : Datum2) (ρ : Vec2 D.n ℚ →ₗ[ℚ] Siegel2.MatrixFamily g ℚ) (π : Siegel2.CoordinateFamily g → Vec2 D.n ℝ) : Prop := Function.Injective ρ ∧
   (∀ A, Siegel2.IsInfinitesimallySymplectic A ↔ A ∈ LinearMap.range ρ) ∧ (∀ a, (∃ b, a = matrixCentralizer b) ↔ ∃ B, ρ a = Siegel2.intToRat B) ∧

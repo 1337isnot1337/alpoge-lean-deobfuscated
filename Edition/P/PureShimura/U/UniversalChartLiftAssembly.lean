@@ -15,7 +15,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.N
+namespace PureShimura2.FrobeniusChartsAndTransfer.N
 open Matrix LatticeModel LatticeModel.TriBits IsLocalRing
 open Ideal (mem_span_singleton)
 open Ideal.Quotient (mk)
@@ -85,4 +85,4 @@ theorem universal_chart_lift_data (output : boundedFiberWitnesses) (el : lifting
   · have ok := Witness.selectedChart_withinBounds e ha l
     obtain ⟨I, rfl⟩ := (chart_frobenius_lift_theorem _ _ _ ok _ rfl _ U w κ.lift13).1 x nb.1 hu
     exact congruence_lifting_assembly _ _ _ ok _ rfl _ U w κ.lift13 I k (inner_frame_apply_eq_matrix_sum ha κ e1 inc l I))
-end PureShimura2.hCoordBounds.N
+end PureShimura2.FrobeniusChartsAndTransfer.N

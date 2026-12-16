@@ -14,8 +14,8 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.T
-open Matrix Complex Siegel2 Siegel2.hErrorNonneg2 Siegel2.hErrorNonneg2.T IntermediateField
+namespace PureShimura2.SubdataAndModularForms.T
+open Matrix Complex Siegel2 Siegel2.ThetaAndLieBounds Siegel2.ThetaAndLieBounds.T IntermediateField
 open W (IsBoundedAlgebraic HasBoundedRepresentative)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g m N : ℕ} {τ τ' : CoordinateFamily g} {V : Fin m → MatrixFamily g ℤ}
@@ -87,4 +87,4 @@ theorem commuting_endo_span_height_bound (base : PureShimuraBounds2.WeightedTens
     ((Z _ (by positivity)).1 _ _ (pow_le_pow_right₀ x1 (Nat.le_add_left _ _)) t2)).2.1
   exact ⟨N', ⟨_, ⟨ad, fun A hA B hB => (a3 A hA.1 B hB.1).symm ▸ zero_mem _⟩, hScaled⟩,
     hTag.trans (T.up hTwoLe (by positivity) (T.up hTwoLe (by positivity) le_rfl b) κ)⟩
-end PureShimura2.hPowDiv2.T
+end PureShimura2.SubdataAndModularForms.T

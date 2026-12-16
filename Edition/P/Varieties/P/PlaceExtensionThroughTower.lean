@@ -10,7 +10,7 @@ import P.AdditionalResults.P.PlacesValuationsAndZeroDensity
 noncomputable section
 open MvPolynomial Set UniformBounds2 Cardinal
 namespace ProjectiveVarieties2.K
-namespace hNeg
+namespace ValuationBasisExtension
 theorem ext {k S α β : Type} [Field k] [Field S] [Algebra k S] [Fintype α] [Fintype β] {a : α → S} {b : β → S} (ha : AlgebraicIndependent k a) (hb : AlgebraicIndependent k b)
     {r : ℕ} (h : r + Fintype.card α ≤ Fintype.card β) : ∃ c : Fin r → S, AlgebraicIndependent k (Sum.elim c a) := by
   obtain ⟨t, s, tb⟩ := exists_isTranscendenceBasis_superset (R := k) (s := range a) ha.to_subtype_range
@@ -37,8 +37,8 @@ theorem mk (hTrdegEq5 : Algebra.trdeg k K = (p + r : ℕ)) {u : Fin p → E} {i 
     (Sum.inr_injective.sumElim (Sum.inl_injective.comp Subtype.val_injective) fun _ _ => Sum.inr_ne_inl)
     (Sum.rec (fun j n => ⟨.inr ⟨j, fun e => n (congrArg _ e)⟩, rfl⟩) fun j _ => ⟨.inl j, rfl⟩) (by rw [Sum.comp_elim]; exact h)
   exact ⟨(AdaptedBasisValuations.algebraicIndependent_of_ne_zero l h' ((map_ne_zero (algebraMap E K)).2 (d.1.1.ne_zero i))).isTranscendenceBasis_of_trdeg_le_of_finite (by simp [hTrdegEq5]), l, h'⟩
-end hNeg
-open hNeg in
+end ValuationBasisExtension
+open ValuationBasisExtension in
 theorem place_extension_of_assumptions : ImportedAssumptions → CompatiblePlaceExtension := by
   intro _ k E K _ _ _ _ _ _ _ _ fg p r t1 t2 hCond u i d
   have hTrdegEq5 : Algebra.trdeg k K = (p + r : ℕ) := by rw [← trdeg_add_eq k E, t1, t2, Nat.cast_add]

@@ -14,7 +14,7 @@ import P.AdditionalResults.E.ExponentialTransferProof
 import P.AdditionalResults.G.GeometricBaseChangePointLifts
 import P.AdditionalResults.S.SpectrumCompositionAndPointStructure
 
-namespace Hypotheses.hSizeBound8
+namespace Hypotheses.GeometricBaseChange
 
 open AbelianVarietyArithmetic CategoryTheory AlgebraicGeometry Limits MonObj
 variable {K F : ComplexSubfield} {A : AbelianVariety3 K} {B : AbelianVariety3 F}
@@ -170,4 +170,4 @@ theorem galoisTwist_morphism_comp_structure (h : IsAlgebraicPointMap φ) {g : ab
   rw [Category.assoc, morphism_comp_structure, slotDegree, pullback.lift_snd_assoc, Category.assoc, PointMorphisms.specMap_comp, hg,
     galois_comp_algebra_map]
 
-end Hypotheses.hSizeBound8
+end Hypotheses.GeometricBaseChange

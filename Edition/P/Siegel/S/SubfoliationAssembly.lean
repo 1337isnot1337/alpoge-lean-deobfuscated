@@ -8,7 +8,7 @@ import P.Siegel.L.LieCentralizerBoundsAndConjugation
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2.T
+namespace Siegel2.ThetaAndLieBounds.T
 open Matrix Complex Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -185,4 +185,4 @@ theorem zilber_pink_of_orthogonal_to_both (h2 : GramDeterminantBounds) (d1 : The
   exact ⟨k₁, ⟨m.src, a1, a2 hζ, fun c₀ c => hChoiceSpec (c₀, c)⟩, a3.trans (Nat.mul_le_mul_left _
     (Finset.card_image_le.trans (Finset.card_product _ _).le))⟩
 
-end Siegel2.hErrorNonneg2.T
+end Siegel2.ThetaAndLieBounds.T

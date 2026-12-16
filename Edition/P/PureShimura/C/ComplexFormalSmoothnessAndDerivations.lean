@@ -9,7 +9,7 @@ import P.PureShimura.M.ModelValuationInterfaceStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc
+namespace PureShimura2.ModelValuationsAndHeights
 
 open TrivSqZeroExt
 
@@ -85,4 +85,4 @@ theorem derivation_extension_to_complex : derivationExtends := by
     change snd (inl (ι a) + inr (d a)) = d a
     simp
 
-end PureShimura2.hLtMulDivSucc
+end PureShimura2.ModelValuationsAndHeights

@@ -8,7 +8,7 @@ import P.PureShimura.M.ModularSectionsAndPrimeFieldClosure
 import P.PureShimura.V.ValuationAndHomogeneityToolkit
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.M.hLtMulDivSucc
+namespace PureShimuraBounds2.M.ModelEvaluationBounds
 open PureShimura2 Matrix MvPowerSeries PureShimura2.MatrixGroup PureShimura2.ModPFrobenius PureShimura2.Lattice3 AlgebraicHeight
 open PureShimura2.MatrixGroup.AuxiliaryBounds hiding X ext
 open PureShimura2.Lattice3.Reduction25 hiding splitData_of_large_primes valData_to_split_alias splitData_mono_imp splitData_forall splitData_and splitData_not_dvd algebraic_mem_valuationSubring_eventually splitData_valuation_eq_one splitData_pow_valid_act primeFieldClosure_eventually_of_isogeny
@@ -231,4 +231,4 @@ theorem combine_good_reduction_bounds (hGoodReduction : ModPFrobenius.GoodReduct
   exact hW τ hTauSpec (g i) hu
 
 
-end PureShimuraBounds2.M.hLtMulDivSucc
+end PureShimuraBounds2.M.ModelEvaluationBounds

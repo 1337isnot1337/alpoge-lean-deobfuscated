@@ -14,7 +14,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix Complex
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient toR IsInfinitesimallySymplectic complex_structure_properties gram_bounds extendModuli thetaConstantAtLevel)
 open W (realSquareMatrix reindexRat IsTrivialOn norm2 isIrreducibleDatum)
@@ -24,8 +24,8 @@ open EntrywiseAnalyticAt.P (integral_automorph_props)
 open R (rhoLinear rho_linear_apply)
 open H (idealUnit combinedVector G slashAction2 nilpotentExp blockMinGram_pos hTrivial)
 open N (movesTo)
-open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2 isAut_unipotent_real)
-open scoped N.hBound6
+open ModularFunctionBounds.GradedRelations (mem_coefficientSpace_iff2 isAut_unipotent_real)
+open scoped N.NilpotentOrbitDegeneration
 variable {D : Datum2} {g B M p b k Y : ℕ} {q : ℚ} {r : Fin D.n → MatrixFamily g ℚ} {τ : Vec2 D.n ℝ → CoordinateFamily g} {x y : Vec2 D.n ℝ} {𝒥 f : Vec2 D.n ℝ → ℂ}
   {Γ : Subgroup (IntGL D.n)} {S : Matrix (SymplecticIndex g) (Fin g) ℝ}
 variable (h : ApproximableFamily D 1 r τ B q)
@@ -55,7 +55,7 @@ theorem automorphic_growth_bound_of_inputs (hDistLe6 : PureShimuraBounds2.Weight
     (motive := fun Z => D.IsAdjointDomainShift Z _ _) (EntrywiseAnalyticAt.Y.shift_transport_automorph idealUnit (isAut_unipotent_real d2) a _ (a.hCompact2.2 a2) a3).2⟩).trans
     ((hC ⟨(⟨δ, d2⟩, a), ⟨d1, Set.mem_biUnion g2 a1⟩, rfl⟩).trans (le_abs_self _))
   have hTraceCong := (hEpsSpec _ (siegel_mem_action ε' (periodPoint_mem_siegel h m))).1 _ (s1 (transportCuspData idealUnit (isAut_unipotent_real d2) a))
-  rw [← EntrywiseAnalyticAt.P.arithmeticAction_mul_apply, hDivMulLe.GradedRelations.normFromZero_action_eq H.dist_sq_le_of_segment (L.1 d3.1) m ((mem_coefficientSpace_iff2.1 hf).2 _ d3.1 _ m), hEpsPrime y m, H.normFromZero_sq] at hS2Apply
+  rw [← EntrywiseAnalyticAt.P.arithmeticAction_mul_apply, ModularFunctionBounds.GradedRelations.normFromZero_action_eq H.dist_sq_le_of_segment (L.1 d3.1) m ((mem_coefficientSpace_iff2.1 hf).2 _ d3.1 _ m), hEpsPrime y m, H.normFromZero_sq] at hS2Apply
   rw [invariant_under_symplectic L₀ _ (periodPoint_mem_siegel h m)] at hTraceCong
   generalize periodDeterminant (Siegel2.act2 ε'.1 (τ y)) (S (transportCuspData idealUnit (isAut_unipotent_real d2) a)) = w at hS2Apply hTraceCong
   haveI : Nonempty (Siegel2.LayeredIndex g M) := ⟨fun _ => ⟨0, M0⟩⟩
@@ -71,4 +71,4 @@ theorem automorphic_growth_bound_of_inputs (hDistLe6 : PureShimuraBounds2.Weight
     _ ≤ |C'| * (nu2 M (τ y) ^ (b * k) * C₀ ^ k) := mul_le_mul_of_nonneg_right hS2Apply (by rw [nu2]; positivity)
     _ = |C'| * ‖thetaConstantAtLevel M (τ y)‖ ^ (4 * b * k) * (C₀ * ((τ y).map im).det ^ b) ^ k := by rw [nu2]; ring
     _ = _ := by rw [← e y (mem_trivialOn_one m)]; ring⟩
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

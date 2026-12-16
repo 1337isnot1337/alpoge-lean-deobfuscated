@@ -67,7 +67,7 @@ theorem eventually_hasPermutationExpansion {σ : Type} (f : MvPolynomial σ ℤ)
     rw [map_mul, aeval_X, norm_mul, pow_succ, pow_succ]
     nlinarith [mul_le_mul (hp t ρ h u) (u i) (norm_nonneg _) this]
 theorem eventually_descended_bound {g r M : ℕ} {𝔲 : MixedShimura2.Sub r} (D : MixedShimura2.AsympMonotone g r M 𝔲) : ∀ᶠ R in atTop, HasBoundedPresentation D R := by
-  obtain ⟨N, h⟩ := MixedShimura2.hCoordBounds.exists_bounded_basis3 𝔲
+  obtain ⟨N, h⟩ := MixedShimura2.ParabolicLieAlgebraBounds.exists_bounded_basis3 𝔲
   filter_upwards [eventually_ge_atTop (GrowthBounds.E 95 M), eventually_ge_atTop (g + r), eventually_ge_atTop D.n,
     eventually_all.2 fun i => eventually_ge_atTop (D.α i).degree, eventually_ge_atTop N] with R a b c d e
   exact ⟨⟨a, b⟩, c, d, h.trans (Submodule.span_mono fun _ ⟨a, B, b, c⟩ => ⟨a, B, fun i j => (b i j).trans (Nat.cast_le.2 e), c⟩)⟩

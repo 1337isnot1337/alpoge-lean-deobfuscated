@@ -7,7 +7,7 @@ intertwiner with power growth.
 import P.PureShimura.S.SymplecticBasisFromCyclicBlocks
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SymplecticModel
+namespace PureShimura2.ModularFunctionBounds.SymplecticModel
 open Matrix Finset Polynomial
 
 variable {n n' : Type} [Fintype n] [DecidableEq n] [Fintype n'] [DecidableEq n'] {W d : ℕ} {a ψ e e' π π' s s' : Matrix n n ℚ}
@@ -133,4 +133,4 @@ theorem segmentOutputs_of_ad_stable_pair [NeZero d] {B T : ℕ} {C : Matrix (Fin
   · rw [Matrix.mul_assoc, ← Matrix.mul_assoc Y', y'.hLeftInv7]; simp [m.hKMulYEq]
   · simp only [hU, cast_mul4, ← Matrix.mul_assoc, hRatio, Matrix.mul_assoc _ (R σ') (R σ), cast_mul_eq_one m.hLeftInv7, Matrix.mul_one]
   · simp only [hU', cast_mul4, Matrix.mul_assoc, hY4, ← Matrix.mul_assoc (R τ') (R τ), cast_mul_eq_one m'.hLeftInv7, Matrix.one_mul]
-end PureShimura2.hDivMulLe.SymplecticModel
+end PureShimura2.ModularFunctionBounds.SymplecticModel

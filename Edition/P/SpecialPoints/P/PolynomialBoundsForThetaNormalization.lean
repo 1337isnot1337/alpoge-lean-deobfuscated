@@ -11,7 +11,7 @@ import P.SpecialPoints.D.DoubleAckermannScaleAndPolynomialBounds
 set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.ThetaNormalization2
+namespace PureShimuraBounds2.ThetaCoordinateBounds.ThetaNormalization2
 open PureShimura2 PureShimuraBounds2.K MvPolynomial
 theorem eval_homogeneous_scaled_coords {σ : Type} [Fintype σ] {j : ℕ} {P : MvPolynomial σ ℂ} (p : P.IsHomogeneous j) (s : ℂ) (x : σ → ℂ) :
     eval (fun i => s * x i) P = s ^ j * eval x P := by
@@ -31,11 +31,11 @@ theorem bounded_coordinate_product {Z j r : ℕ} (z : ScaleAtLeast65536 Z) (l : 
   have : levelPowerOperator (hFrame7 z) j 0 := ⟨l⟩
   have : ∀ i, smallCols ℂ (hFrame7 z) (x i) 0 := fun i => ⟨fun _ => s i⟩
   exact weight_mono4 (K.degreeBlock (K := ℂ) (hFrame7 z) 99 (b := ∏ l, x (I l)) (by decide) ()) (double_ack_level_le_ack_six z 99)
-theorem normalized_theta_from_faithful (hDistLe6 : ThetaBaseExistence) (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (pr : hPowDiv2.QuotientGrowthBound) (channelSide : SingletonBaseCriterion) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (wr : BoundedWronskianPowerExpansion F) : NormalizedThetaFromFaithful F := by
+theorem normalized_theta_from_faithful (hDistLe6 : ThetaBaseExistence) (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge) (pr : SubdataAndModularForms.QuotientGrowthBound) (channelSide : SingletonBaseCriterion) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (wr : BoundedWronskianPowerExpansion F) : NormalizedThetaFromFaithful F := by
   intro D R q h B l M m v m0 hM0
   obtain ⟨w, r, η, d, sz, coordTransforms, va⟩ := h B l M m v m0 hM0
   obtain ⟨β, hβ⟩ := (monoElt D).1
-  obtain ⟨cd, c⟩ := hLtMulDivSucc.K.ex monoElt hβ
+  obtain ⟨cd, c⟩ := ModelValuationsAndHeights.K.ex monoElt hβ
   obtain ⟨t, P, t0, hP⟩ := wr D R q h (F B) (l.trans (le_apply_of_ground_relation g B)) M w r η β (level_bound_mono2 v (le_apply_of_ground_relation g B)) sz coordTransforms
     (fun B' b => va B' ((le_apply_of_ground_relation g B).trans b)) hβ
   have hIter : MonotoneWithAckermannLowerBound (hxPolar F) := ground_iterated_scale g (j := 99) (by omega)
@@ -76,4 +76,4 @@ theorem normalized_theta_from_faithful (hDistLe6 : ThetaBaseExistence) (monoElt 
     rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_fin] at this
     simpa only [Sum.elim_inr, map_prod, eval_X] using this
 
-end PureShimuraBounds2.hBetaLe5.ThetaNormalization2
+end PureShimuraBounds2.ThetaCoordinateBounds.ThetaNormalization2

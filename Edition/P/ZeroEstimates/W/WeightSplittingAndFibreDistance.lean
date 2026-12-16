@@ -15,7 +15,7 @@ public import P.PrimeCoordinates.B.BoxSumAndControlledApproxCalculus
 open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
-namespace ZeroEstimates.hAdmissible67
+namespace ZeroEstimates.WeightProfileAndTransport
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ImportedGap
 
 variable {p : ℕ} [Fact p.Prime]
@@ -366,4 +366,4 @@ theorem dist_fibreInterp_le (N : Finset (OnePoint (ZMod p))) (hk : 3 ≤ N.card)
 
 end TransportedFamily
 
-end ZeroEstimates.hAdmissible67
+end ZeroEstimates.WeightProfileAndTransport

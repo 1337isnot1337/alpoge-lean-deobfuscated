@@ -10,7 +10,7 @@ import P.Varieties.H.HomogeneousScalingDeterminants
 set_option autoImplicit false
 
 namespace ProjectiveVarieties2.C
-open MvPolynomial SmoothHypersurfaces2 ProjectiveVarieties2.B hOneLe11 GenericPointBounds
+open MvPolynomial SmoothHypersurfaces2 ProjectiveVarieties2.B HomogeneousMatrixScaling GenericPointBounds
 
 theorem hasFrameWitness_of_foundations : CoreFoundations → HasFrameWitness := by
   intro o N n d k R J _ _ _ _ _ _ G x y D ⟨hG, hBasisProp, e, γ, can⟩ ⟨ge, top⟩ fr

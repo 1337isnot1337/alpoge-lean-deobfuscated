@@ -94,7 +94,7 @@ theorem uniform_tensor_bounds_of_local_inputs : special_conjugation_invariance :
   simp only [aeval_tensor_coeff_eq, aeval_intStep] at H
   have hkOne : (1 : ℝ) ≤ k' := Nat.one_le_cast.2 (by omega)
   have hb : ∀ i, algebraicTupleLogHeight ![1, (R.b i : Qbar)] ≤ k' * U := fun i => by
-    rw [show ![1, (R.b i : Qbar)] = Rat.castHom Qbar ∘ ![1, R.b i] from funext (Fin.forall_fin_two.2 ⟨Rat.cast_one.symm, rfl⟩), C.hTensor4.affineHeight_comp_embedding]
+    rw [show ![1, (R.b i : Qbar)] = Rat.castHom Qbar ∘ ![1, R.b i] from funext (Fin.forall_fin_two.2 ⟨Rat.cast_one.symm, rfl⟩), C.PolynomialHeightBounds.affineHeight_comp_embedding]
     exact R.low i
   have hDeltaPowLe : δ ^ m * 1 ≤ W (W m) := ((mul_one _).trans_le ((boostedConfig 2 0 ((Le.pairSub special_sets_and_minimal_closure).pow (Le.pairSub special_sets_and_minimal_closure)) le_rfl).trans
     (HasLocalSubmoduleApproximation (x := m) (by omega)))).trans (self_le_W _)

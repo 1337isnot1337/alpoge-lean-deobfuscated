@@ -7,8 +7,8 @@ import P.PureShimura.W.WeightBasisAuxiliaryLemmas
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.Ab
-open Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData
+namespace PureShimura2.ModularFunctionBounds.Ab
+open Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn FrameworkConditions HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix)
 open Siegel2 (CoordinateFamily MatrixFamily)
@@ -134,4 +134,4 @@ theorem exists_uniform_constants (hStepBound19 : subdatumConstruction) (adic_lif
   · rw [Sum.elim_inl, Sum.elim_inl, hTransformedEval, mul_pow, ← pow_mul, one_mul]
   · exact (one_mul _).trans (hFFactorization i y m)
 
-end PureShimura2.hDivMulLe.Ab
+end PureShimura2.ModularFunctionBounds.Ab

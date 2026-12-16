@@ -9,7 +9,7 @@ import P.PureShimura.C.CongruenceTorsionApproximation
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.coordDiff
+namespace PureShimura2.FrobeniusChartsAndTransfer.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A LatticeModel Complex Filter Topology
 open Transfer4 (WeightedLieData)
 variable {D : Datum2} {l : ℕ} {𝔱 : RationalSubspace D.n} {H : WeightedLieData D.n l} {P : SquareMatrix D.n ℂ} {σ τ : IsIntegralAutomorph} {i j k o o' : Fin D.n} {x : Vec2 D.n ℂ}
@@ -220,4 +220,4 @@ theorem embed2 {s op m ν h} (r : CommutingSl2Family H s op m ν h) {P' : Square
   · rw [Units.val_zpow_eq_zpow_val, map_zpow₀, hCombined3 o u, ← Units.val_zpow_eq_zpow_val, ← _root_.zpow_mul, t o u i j z, ← mul_assoc,
       ← Units.val_mul, Int.units_mul_self, Units.val_one, one_mul]
 
-end PureShimura2.hCoordBounds.coordDiff
+end PureShimura2.FrobeniusChartsAndTransfer.coordDiff

@@ -56,8 +56,8 @@ theorem point2 : ValuationHeights3.M.RationalPeriodicPointsBounded := by
   choose q' hq' using hxqSpec
   have ex : x = algebraMap ℚ Qbar ∘ q := funext fun i => by rw [hq i]; simp
   have hScaledEq : c • DerivationHeights.map_mem2 D.F x = algebraMap ℚ Qbar ∘ q' := funext fun i => by rw [hq' i]; simp
-  rw [ex, SupplementaryConsequences.C.hTensor4.affineHeight_comp_embedding] at hxU
-  rw [hScaledEq, SupplementaryConsequences.C.hTensor4.affineHeight_comp_embedding] at hyU
+  rw [ex, SupplementaryConsequences.C.PolynomialHeightBounds.affineHeight_comp_embedding] at hxU
+  rw [hScaledEq, SupplementaryConsequences.C.PolynomialHeightBounds.affineHeight_comp_embedding] at hyU
   obtain ⟨m, hm⟩ : ∃ m, q m ≠ 0 := by
     by_contra h
     push_neg at h

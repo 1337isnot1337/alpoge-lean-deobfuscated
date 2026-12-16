@@ -9,7 +9,7 @@ import P.PureShimura.P.PadicLieGroupUnipotentApproximationFramework
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 open Polynomial
 
@@ -170,4 +170,4 @@ theorem good_reduction_bound_holds2 : GoodReductionBound2 := by
     · have : y = 0 := eq_zero_of_weight_out_of_range L hz (by simpa using hI) hy
       subst this; simp
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

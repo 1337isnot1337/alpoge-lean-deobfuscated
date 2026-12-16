@@ -12,8 +12,8 @@ import P.PureShimura.S.Sl2FrameExponentialCoordinates
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.TorusRealizesGoodSet
-open Matrix Complex Metric Filter Topology PureShimura2 PureShimura2.hKDLeW Polynomial
-open hPowDiv2 (hPolar domainSeparation)
+open Matrix Complex Metric Filter Topology PureShimura2 PureShimura2.HolomorphicDomainCharts Polynomial
+open SubdataAndModularForms (hPolar domainSeparation)
 
 theorem norm_le_mul_of_local {E F F' : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F] [NormedAddCommGroup F']
     [NormedSpace ℂ F'] (f : E →L[ℂ] F) (g : E →L[ℂ] F') {K M : ℝ} (h : ∀ a, K * ‖a‖ < 1 → ‖f a‖ ≤ M * ‖g a‖) (a : E) :
@@ -97,7 +97,7 @@ theorem exp_ad_sub_one_weight_le {v : Vec2 D.n ℝ} (p : v ∈ D.pp y) {l : ℝ}
   have hGGPrimeWLeft := (h (g *ᵥ g' *ᵥ w)).1
   have e1 : g *ᵥ g' *ᵥ w = w := by rw [mulVec_mulVec, i, one_mulVec]
   have e2 : g' *ᵥ g *ᵥ w = w := by rw [mulVec_mulVec, mul_eq_one_comm.1 i, one_mulVec]
-  rw [hDivMulLe.Std.domainPairMatrix_automorphism_invariant a] at hGWRight hGGPrimeWLeft
+  rw [ModularFunctionBounds.Std.domainPairMatrix_automorphism_invariant a] at hGWRight hGGPrimeWLeft
   have hQActionDiff := q (g *ᵥ w - w)
   have hInvActionDiff := form_nonneg ⟨y, hy⟩ (w - g' *ᵥ w)
   have hSelf := s w w
@@ -110,7 +110,7 @@ theorem exp_ad_sub_one_weight_le {v : Vec2 D.n ℝ} (p : v ∈ D.pp y) {l : ℝ}
 variable {N : Seminorm ℝ (Vec2 D.n ℝ)} (hN : ∀ v, N v ^ 2 = hPolar D y v)
 include hN
 theorem right_independent_of_basis_change (P : Submonoid (SquareMatrix D.n ℝ)) : (𝓝 (1 : P)).HasBasis (0 < ·) fun r : ℝ => {u | ∀ v, N ((u.1 - 1) *ᵥ v) ≤ r * N v} := by
-  obtain ⟨μ, S, hMuPos, S0, a⟩ := hDivMulLe.Std.eq_zero_of_zsmul_eq_zero hy
+  obtain ⟨μ, S, hMuPos, S0, a⟩ := ModularFunctionBounds.Std.eq_zero_of_zsmul_eq_zero hy
   replace a : ∀ v, √μ * ‖v‖ ≤ N v ∧ N v ≤ √S * ‖v‖ := fun v =>
     ⟨(abs_le_of_sq_le_sq' (by rw [mul_pow, Real.sq_sqrt hMuPos.le, hN]; exact (a v).1) (apply_nonneg N v)).2,
       (abs_le_of_sq_le_sq' (by rw [mul_pow, Real.sq_sqrt S0.le, hN]; exact (a v).2) (by positivity)).2⟩

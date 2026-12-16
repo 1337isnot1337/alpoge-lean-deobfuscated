@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 open Filter Topology Asymptotics Polynomial
 
-namespace ProjectiveVarieties2.OperatorModel.hHost
+namespace ProjectiveVarieties2.OperatorModel.ProjectorCommutatorCalculus
 variable {B A : Type} [NormedAddCommGroup B] [NormedRing A] [NormedAlgebra ℂ A]
 
 theorem isBigO_linear_sub [NormedSpace ℂ B] [FiniteDimensional ℂ B] (θ : B →ₗ[ℂ] A) (s : B) : (fun t => θ (t - s)) =O[𝓝 s] fun t => t - s :=
@@ -76,4 +76,4 @@ theorem wt {T X Y : A} (h : T * X - X * T = (-2 : ℂ) • X) (h' : T * Y - Y * 
   rw [smul_add, ← h', ← neg_neg (2 : ℂ), neg_smul, ← h]
   noncomm_ring
 
-end ProjectiveVarieties2.OperatorModel.hHost
+end ProjectiveVarieties2.OperatorModel.ProjectorCommutatorCalculus

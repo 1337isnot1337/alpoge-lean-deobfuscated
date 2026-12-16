@@ -171,7 +171,7 @@ theorem coeff_bound_option {f : MvPolynomial (Option σ) ℤ} {D : ℕ} {B : ℝ
     rw [Polynomial.eval_map]
     exact (congrArg norm (aeval_eq_eval_option (fun o => o.elim V t) f)).symm.trans_le (h _ ρ h1 (Option.rec (hV.trans_le h1) h2))
 theorem pi_mul_U [Fintype σ] {f : MvPolynomial (Option σ) ℤ} {D : ℕ} {B : ℝ} (h : HasPermutationExpansion f D B) : (U f).natDegree ≤ D :=
-  ((natDegree_optionEquivLeft _ _).trans_le (degreeOf_le_totalDegree f none)).trans (hTwoLeShift.weight_polynomial_matrix_bound _ f D B h).1
+  ((natDegree_optionEquivLeft _ _).trans_le (degreeOf_le_totalDegree f none)).trans (PolynomialCoefficientEstimates.weight_polynomial_matrix_bound _ f D B h).1
 
 theorem exists_relation_with_pderiv_ne_zero [Fintype σ] [CharZero F] {x : Option σ → F} {X : ℕ} (h : Indep (x ∘ some) X) (hn : ¬ Indep x X) :
     ∃ P, Condition (X + X * X) P ∧ aeval x P = 0 ∧ aeval x (pderiv none P) ≠ 0 := by
@@ -184,7 +184,7 @@ theorem exists_relation_with_pderiv_ne_zero [Fintype σ] [CharZero F] {x : Optio
       | zero => exact ⟨rfl, by simpa using s⟩
       | succ k ih =>
         rw [Function.iterate_succ_apply', Function.iterate_succ_apply', pderiv_none_eq_derivative2, ih.1]
-        exact ⟨rfl, ((hTwoLeShift.hStep16 _ _ _ _ none).1 ih.2).mono le_rfl (le_of_eq (by ring))⟩
+        exact ⟨rfl, ((PolynomialCoefficientEstimates.hStep16 _ _ _ _ none).1 ih.2).mono le_rfl (le_of_eq (by ring))⟩
   have top : aeval x ((pderiv none)^[(U f).natDegree] f) ≠ 0 := by
     rw [aeval_eq_eval_option, (e _).1, Polynomial.eq_C_of_natDegree_le_zero ((Polynomial.natDegree_iterate_derivative _ _).trans_eq
       (Nat.sub_self _)), Polynomial.eval₂_C, Polynomial.coeff_iterate_derivative, zero_add, Nat.descFactorial_self,

@@ -96,7 +96,7 @@ theorem directional_deriv_eq_chart_fderiv (c : FunctionalTranscendence.ThetaCoor
   rw [← i.leftInvOn_invFunOn x, ← (c.bij.2 _ x).2.2, w, mulVec_add, mulVec_smul, mulVec_single_one, e]
 theorem wronskian_rep_of_torsion_bounds (lv : PureShimura2.F.CanonicalHeights2) (wz : LinearGroup.WronskianNonvanishing) (F S) : WronskiansFromTorsionValues F S := fun g nm wo hWitnessAux va D M R sd l c k hChartBounds bs => by
   have b := ((S.C D).base M l.1 l.2.1).1
-  have e : c.N = W.domainComplexDimension D := (wz D M _ _ _ l.1 l.2.1 b c _ EntrywiseAnalyticAt.P.base_point_mem_domain).1.trans PureShimura2.hDivMulLe.GradedRelations.dim_top_eq_domainDim
+  have e : c.N = W.domainComplexDimension D := (wz D M _ _ _ l.1 l.2.1 b c _ EntrywiseAnalyticAt.P.base_point_mem_domain).1.trans PureShimura2.ModularFunctionBounds.GradedRelations.dim_top_eq_domainDim
   have r := J.le_ground_apply g
   have h := fun β => wo D R (hWitnessAux D R sd).1 (hWitnessAux D R sd).2 (F (F R)) ((r _).trans (r _)) M k _ _ β ⟨l.1, l.2.1, l.2.2.trans ((r _).trans (r _))⟩
     ((Setup6.ad (j := 8) (sd.1.trans (r R)) (Setup6.standardProductBasis (hChartBounds.trans (r R))) (Setup6.standardProductBasis (nm.nm D M R sd l).r)).trans (g.le _)) ⟨bs.2.2.2.1, weight_property_of_expansion lv bs⟩

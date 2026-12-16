@@ -19,7 +19,7 @@ public import P.Arithmetic.E.EverywhereIntegralConstants
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open Polynomial IntermediateField ArithmeticCore.hData34 ArithmeticCore.hData34.NormalizeTwoLatticeBasis
+open Polynomial IntermediateField ArithmeticCore.HankelDeterminantsAndCurves ArithmeticCore.HankelDeterminantsAndCurves.NormalizeTwoLatticeBasis
 
 namespace TwoChartIntegralBasisExistence
 

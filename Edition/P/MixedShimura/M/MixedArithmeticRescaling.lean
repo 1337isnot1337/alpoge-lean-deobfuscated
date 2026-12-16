@@ -40,7 +40,7 @@ theorem optimal_statement_holds : PointedDifferentialAlgebra.LevelCompatibilityF
     · exact ⟨γ, ((B.mem γ).1 hγ).1, a, rfl⟩
     · exact ⟨⟨-γ.1, SymplecticGroup.neg_mem γ.2⟩, fun j => j.elim0, IsKeyConsistent.nearInteger_neg_of_neg_one a, (IsKeyConsistent.action_neg2 _ _).symm⟩
   have hArithmeticAction : GaloisThetaTransport2 σ T (act2 ε.1 T₁) fun N => ε.1 * u N := ((hComp g r).1 _ _ _ _ m).2.1 _ _ _
-    ((hComp g r).2 ε e0 (hMulBound6.matrix_congr_of_dvd (G.grading_rep.2.1.mul_left 2) e1) T₁ m.tgt)
+    ((hComp g r).2 ε e0 (CongruenceAndGaloisLifting.matrix_congr_of_dvd (G.grading_rep.2.1.mul_left 2) e1) T₁ m.tgt)
   exact ⟨_, (e.trans e2).symm ▸ hArithmeticAction⟩
 
 theorem rank_structure_of_scaled_point (b1 : hBOne) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) {N : ℕ} (hN : 0 < N) (x : SymplecticIndex g → ℤ) (m : Fin r → ℤ) :

@@ -24,15 +24,15 @@ import P.SpecialPoints.I.IsolatedDefinablePointBounds
 import P.SpecialPoints.P.PackagedSlashAndHeightStatements
 
 set_option autoImplicit false
-namespace PureShimuraBounds2.hBetaLe5.everyAtom
+namespace PureShimuraBounds2.ThetaCoordinateBounds.everyAtom
 open PureShimura2
 structure RestIndex : Prop where
   (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (haStep : EntrywiseAnalyticAt.automorphicFormsClosure) (hOrderAux : EntrywiseAnalyticAt.HasPermutationExpansion) (exists_local_poincare_approx : EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.PeakingApproximationHypothesis) (bp : EntrywiseAnalyticAt.finiteCover) (sl : EntrywiseAnalyticAt.localSliceParametrization) (guardedPhi : EntrywiseAnalyticAt.SideFactorFamily) (quarterMin : EntrywiseAnalyticAt.boundedFormsVanishAtCusps) (intCast_mulVec_eq : EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.FiniteMonomialChartCover)
   (ch : PureShimura2.N.BoundedFrobeniusPrime) (idealUnit : PureShimura2.N.domainAutomorphismProperties) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (normExponent : FunctionalTranscendence.DefiningMatrixHeightBound) (hResidueBasis : Z.BoundedResidueBasisDegree) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (hDomainAuto2 : Siegel2.F.domainAutomorphismProperties)
   (lv : PureShimura2.F.CanonicalHeights2) (c2 : PureShimura2.F.hTwoLeC) (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (minLie : PureShimura2.F.MinimalLieDomainProperties) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) (periodLinearMap : PureShimura2.F.FiniteTranslatesMeetingReducedSet)
   (hDistLe6 : ThetaBaseExistence) (gatherAt : PureShimura2.AdaptedPolynomialBasis) (it : HasLocalProductExpansion.AlgebraicRelationProperty) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (nu : HasLocalProductExpansion.NumericalBounds) (finiteIndex : HasLocalProductExpansion.ComponentBoundsTransfer)
-  (tensor2 : hPowDiv2.ModelDimensionFormula) (tr : hPowDiv2.HasPairedFlagTransfer) (gp : hPowDiv2.QuadraticFieldExtensionBound) (pr : hPowDiv2.QuotientGrowthBound) (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) (hDivMul5 : hDivMulLe.HolomorphicDivision2) (f1 : hDivMulLe.LinearProjectiveEmbedding) (fg : hDivMulLe.ProjectiveEmbeddingFromForms) (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (down2 : hLtMulDivSucc.PrimeZeroLocusOpenDense)
-  (ja : hLtMulDivSucc.existsUnitJacobianMinor)
+  (tensor2 : SubdataAndModularForms.ModelDimensionFormula) (tr : SubdataAndModularForms.HasPairedFlagTransfer) (gp : SubdataAndModularForms.QuadraticFieldExtensionBound) (pr : SubdataAndModularForms.QuotientGrowthBound) (inner_frame_apply_eq_matrix_sum : ModularFunctionBounds.BoundedThetaSetupExists) (hDivMul5 : ModularFunctionBounds.HolomorphicDivision2) (f1 : ModularFunctionBounds.LinearProjectiveEmbedding) (fg : ModularFunctionBounds.ProjectiveEmbeddingFromForms) (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge) (down2 : ModelValuationsAndHeights.PrimeZeroLocusOpenDense)
+  (ja : ModelValuationsAndHeights.existsUnitJacobianMinor)
   (hcLe2 : scaleFactor5.torsionLevelFromThreeBounds) (hBlockEnd : scaleFactor5.ConjugationDataLaws) (valuation_criterion_of_bound : scaleFactor5.valuationModelCriterion) (id : scaleFactor5.ChartAnalyticityLaws) (hyPolar : scaleFactor5.AdaptedProfileScheme) (pf : scaleFactor5.ValuationLowerBound2) (logDetDefect : scaleFactor5.BoundedGenericLift2) (sp : scaleFactor5.ModelTransitionBounds) (ignoreExtra : scaleFactor5.ContinuationAlongContractible)
   (shiftedVertexProduct : scaleFactor5.TraceBallsContractibleAndCovering) (b2 : scaleFactor5.TraceBallProperties) (rowSchedule : scaleFactor5.RationalProjection2.spanCondition) (un : scaleFactor5.PolyGrowthCongruentIsUnipotent) (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (flip_conjugate_holds : scaleFactor5.CompactProjectionLaws) (el : scaleFactor5.SpecialPointStructure2) (fx : scaleFactor5.CommutationCriterion) (slotDegree : scaleFactor5.LiftingStatement3)
   (shiftedCoordEval : scaleFactor5.discLiftingCriterion) (hk : scaleFactor5.LevelTransport) (h2 : scaleFactor5.LocalChartsExist) (cast_ad_eq_ad : scaleFactor5.GenusTransferExists)
@@ -60,4 +60,4 @@ theorem everyAtom_holds (b : ∀ G, MonotoneWithAckermannLowerBound G → Normal
   have a := assemble_normalized_theta_bounds H b g en sr hIrredBounds sp de gatherAt
   rw [iterNinetyNine_iterate F] at a ⊢
   exact top H (ground_iterated_scale g (by norm_num)) a (de.mono (ground_iterate_mono_index g (j := 1) (by norm_num))) ((MatrixSubspaceSizeProperties.exists_int_lift_of_reduction g gatherAt).mono (ground_iterate_mono_index g (j := 99) (by norm_num)))
-end PureShimuraBounds2.hBetaLe5.everyAtom
+end PureShimuraBounds2.ThetaCoordinateBounds.everyAtom

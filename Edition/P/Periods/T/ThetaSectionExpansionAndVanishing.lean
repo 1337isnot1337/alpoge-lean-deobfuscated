@@ -27,10 +27,10 @@ theorem IsLatticeSection.mul (h : IsLatticeSection Ω L q F) (h' : IsLatticeSect
   obtain ⟨⟨f, hf, e⟩, p⟩ := h
   obtain ⟨⟨f', hf', e'⟩, p'⟩ := h'
   refine ⟨⟨f * f', hf.mul hf', fun x => ?_⟩, fun l hl => funext fun x => ?_⟩
-  · simp only [Pi.mul_apply, e, e', Nat.cast_add, Complex.ofReal_add, add_mul, hBetaLe5.ex_add]
+  · simp only [Pi.mul_apply, e, e', Nat.cast_add, Complex.ofReal_add, add_mul, PiIExponential.ex_add]
     ring
   · rw [Pi.mul_apply, ← congrFun (p l hl) x, ← congrFun (p' l hl) x]
-    simp only [translateWitt, Pi.mul_apply, Nat.cast_add, Complex.ofReal_add, add_mul, hBetaLe5.ex_add]
+    simp only [translateWitt, Pi.mul_apply, Nat.cast_add, Complex.ofReal_add, add_mul, PiIExponential.ex_add]
     ring
 
 theorem IsLatticeSection.val_translate (hPos22 : CellAssignment Ω) (h : IsLatticeSection Ω L q F) (ht : IsScaledDualVector L q t) :
@@ -39,7 +39,7 @@ theorem IsLatticeSection.val_translate (hPos22 : CellAssignment Ω) (h : IsLatti
   obtain ⟨z, hz⟩ := ht l hl
   conv_rhs => rw [← h.2 l hl]
   rw [translate_translate2, translate_translate2, add_comm, sym_withTensor_eq_ratSymp, sym_withTensor_eq_ratSymp, ratSymp_antisymm2 l]
-  refine congrArg (· • _) (hBetaLe5.ex_eq_of_sub_even z ?_)
+  refine congrArg (· • _) (PiIExponential.ex_eq_of_sub_even z ?_)
   have : (q : ℂ) * (hyPolar t l : ℚ) = z := by exact_mod_cast hz
   push_cast
   linear_combination 2 * this
@@ -66,7 +66,7 @@ theorem holomorphic_of_scaled_argument {c : ℝ} (h : IsHolomorphicAtIdentity Ω
 theorem translate_scaled_argument (c s : ℝ) (b : V (Fin g)) (F : V (Fin g) → ℂ) :
     (translateWitt (s ^ 2 * c) b fun x => F (s • x)) = fun x => translateWitt c (s • b) F (s • x) := by
   funext x
-  rw [translateWitt, translateWitt, smul_add, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right]
+  rw [translateWitt, translateWitt, smul_add, PiIExponential.sym_smul_left, PiIExponential.sym_smul_right]
   congr 2
   push_cast
   ring
@@ -95,20 +95,20 @@ theorem eq_smul_theta_of_translation_law (hPos22 : CellAssignment Ω) (r₀ : r 
     simp [hd, scaledTranslatedTheta, translateWitt, withTensor_zero, sym, ex]
   have := e ((r : ℚ)⁻¹ • ofIntPair2 l) ((nsmul_inv_smul r₀ _).symm ▸ ofIntPair_mem_intLattice l)
   rw [translate_nat_scaled_argument, nsmul_inv_smul r₀, withTensor_ofIntPair] at this
-  rw [this, ← hBetaLe5.ex_intCast]
+  rw [this, ← PiIExponential.ex_intCast]
   exact congrArg (ex · • _) (by simp [ofIntPair2, dotProduct])
 
 theorem translate_theta_of_integral_multiple (hPos22 : CellAssignment Ω) (ha : r • a ∈ intLattice _) (t : RatCharSpace (Fin g)) : translateWitt (r ^ 2 : ℕ) (withTensor a) (scaledTranslatedTheta Ω r t) =
     ex ((r • a).1 ⬝ᵥ (r • a).2 + 2 * hyPolar t (r • a) : ℚ) • scaledTranslatedTheta Ω r t := by
   obtain ⟨l, hl⟩ := mem_intLattice_iff.1 ha
   have := translate_translate2 1 (withTensor t) (withTensor (ofIntPair2 l)) (thetaChar Ω)
-  rw [withTensor_ofIntPair, hPos22.translate_lattice_thetaChar, ← withTensor_ofIntPair, hBetaLe5.translate_smul, ← hBetaLe5.ex_intCast, add_comm, ← withTensor_add2, sym_withTensor_eq_ratSymp, ratSymp_antisymm2] at this
+  rw [withTensor_ofIntPair, hPos22.translate_lattice_thetaChar, ← withTensor_ofIntPair, PiIExponential.translate_smul, ← PiIExponential.ex_intCast, add_comm, ← withTensor_add2, sym_withTensor_eq_ratSymp, ratSymp_antisymm2] at this
   rw [translate_scaled_theta, hl]
   funext x
   have e := congrFun this ((r : ℝ) • x)
   simp only [Pi.smul_apply, smul_eq_mul, scaledTranslatedTheta] at e ⊢
-  rw [Rat.cast_add, hBetaLe5.ex_add, show (((ofIntPair2 l).1 ⬝ᵥ (ofIntPair2 l).2 : ℚ) : ℂ) = (l.1 ⬝ᵥ l.2 : ℤ) by
-    simp [ofIntPair2, dotProduct], mul_right_comm, e, mul_right_comm, ← hBetaLe5.ex_add]
+  rw [Rat.cast_add, PiIExponential.ex_add, show (((ofIntPair2 l).1 ⬝ᵥ (ofIntPair2 l).2 : ℚ) : ℂ) = (l.1 ⬝ᵥ l.2 : ℤ) by
+    simp [ofIntPair2, dotProduct], mul_right_comm, e, mul_right_comm, ← PiIExponential.ex_add]
   congr 2
   push_cast
   ring
@@ -118,7 +118,7 @@ theorem translate_theta_of_even_scale (hPos22 : CellAssignment Ω) (hr : Even r)
   rw [translate_theta_of_integral_multiple hPos22 (nsmul_mem ha r), ratSymp_nsmul_right]
   obtain ⟨l, rfl⟩ := mem_intLattice_iff.1 ha
   obtain ⟨s, rfl⟩ := hr
-  refine congrArg (· • _) (hBetaLe5.ex_eq_of_sub_even (2 * s ^ 2 * (l.1 ⬝ᵥ l.2)) ?_)
+  refine congrArg (· • _) (PiIExponential.ex_eq_of_sub_even (2 * s ^ 2 * (l.1 ⬝ᵥ l.2)) ?_)
   have : (((ofIntPair2 l).1 ⬝ᵥ (ofIntPair2 l).2 : ℚ) : ℂ) = (l.1 ⬝ᵥ l.2 : ℤ) := by simp [ofIntPair2, dotProduct]
   rw [Prod.smul_fst, Prod.smul_snd, smul_dotProduct, dotProduct_smul, nsmul_eq_mul, nsmul_eq_mul, Int.cast_mul, ← this]
   push_cast
@@ -132,7 +132,7 @@ theorem scaled_theta_is_lattice_section (hr : Even r) (ht : IsScaledDualVector X
   rw [mul_one, ← Nat.cast_pow] at this
   refine ⟨this, fun l hl => ?_⟩
   obtain ⟨z, hz⟩ := ht l hl
-  rw [translate_theta_of_even_scale X.siegelProof hr (X.le hl), hz, hBetaLe5.ex_eq_of_sub_even (t := 0) z (by simp)]
+  rw [translate_theta_of_even_scale X.siegelProof hr (X.le hl), hz, PiIExponential.ex_eq_of_sub_even (t := 0) z (by simp)]
   simp [ex]
 
 theorem rescaled_section_periodicity (r₀ : r ≠ 0) (h : IsLatticeSection X.Ω X.lattice (r ^ 2) fun x => G ((r : ℝ) • x)) (l) :
@@ -145,29 +145,29 @@ theorem exists_coord_expansion (r₀ : r ≠ 0) (hr : Even r) (h : IsLatticeSect
         scaledTranslatedTheta X.Ω r (hpq2 b) = ∑ l, ex (u l) • translateWitt (r ^ 2 : ℕ) (withTensor (k • hpq2 l)) F := by
   obtain ⟨G, hG, rfl⟩ := exists_level_one_rescaling r₀ h.1
   have := NeZero.mk (mul_ne_zero r₀ X.ne_zero)
-  choose c hc using hBetaLe5.projection_eq_smul_translate_theta X.siegelProof (hr.mul_right k) hG (rescaled_section_periodicity r₀ h)
+  choose c hc using PiIExponential.projection_eq_smul_translate_theta X.siegelProof (hr.mul_right k) hG (rescaled_section_periodicity r₀ h)
   have card : Fintype.card (LayeredIndex (Fin g) (r * k)) = (r * k) ^ (2 * g) := by simp [two_mul, pow_add]
   have z : (((r * k) ^ (2 * g) : ℕ) : ℂ) ≠ 0 := NeZero.ne _
-  have vector (l : LayeredIndex (Fin g) (r * k)) : r • k • hpq2 l = ofIntPair2 (hBetaLe5.up l) := withTensor_injective (by
-    rw [smul_smul, withTensor_nsmul2, withTensor_ratTorsionRep, hBetaLe5.torsionPoint_eq_inv_smul, smul_inv_smul₀ (NeZero.ne _), withTensor_ofIntPair])
+  have vector (l : LayeredIndex (Fin g) (r * k)) : r • k • hpq2 l = ofIntPair2 (PiIExponential.up l) := withTensor_injective (by
+    rw [smul_smul, withTensor_nsmul2, withTensor_ratTorsionRep, PiIExponential.torsionPoint_eq_inv_smul, smul_inv_smul₀ (NeZero.ne _), withTensor_ofIntPair])
   have part (b) : ∃ u : LayeredIndex (Fin g) (r * k) → ℚ, c b • scaledTranslatedTheta X.Ω r (hpq2 b) =
       ∑ l, ex (u l) • translateWitt (r ^ 2 : ℕ) (withTensor (k • hpq2 l)) fun x => G ((r : ℝ) • x) := by
-    refine ⟨fun l => -2 * hyPolar (hpq2 b) (ofIntPair2 (hBetaLe5.up l)) + ((hBetaLe5.up l).1 ⬝ᵥ (hBetaLe5.up l).2 : ℤ), funext fun x =>
+    refine ⟨fun l => -2 * hyPolar (hpq2 b) (ofIntPair2 (PiIExponential.up l)) + ((PiIExponential.up l).1 ⬝ᵥ (PiIExponential.up l).2 : ℤ), funext fun x =>
       (withTensor_ratTorsionRep b ▸ congrFun (hc b).symm ((r : ℝ) • x) :).trans ?_⟩
-    simp only [hBetaLe5.P, hBetaLe5.S, translate_nat_scaled_argument, vector, ← withTensor_ofIntPair, ← withTensor_ratTorsionRep, sym_withTensor_eq_ratSymp, Finset.sum_apply, Pi.smul_apply,
-      smul_eq_mul, Rat.cast_add, hBetaLe5.ex_add, Rat.cast_intCast, hBetaLe5.ex_intCast, mul_assoc]
+    simp only [PiIExponential.P, PiIExponential.S, translate_nat_scaled_argument, vector, ← withTensor_ofIntPair, ← withTensor_ratTorsionRep, sym_withTensor_eq_ratSymp, Finset.sum_apply, Pi.smul_apply,
+      smul_eq_mul, Rat.cast_add, PiIExponential.ex_add, Rat.cast_intCast, PiIExponential.ex_intCast, mul_assoc]
     simp
   refine ⟨fun b => (((r * k) ^ (2 * g) : ℕ) : ℂ)⁻¹ * c b, fun b nd => mul_eq_zero_of_right _ (by_contra fun c₀ =>
     nd fun l hl => ?_), funext fun x => ?_, fun b => (part b).imp fun u e => ?_⟩
   · obtain ⟨u, e⟩ := part b
     have m : scaledTranslatedTheta X.Ω r (hpq2 b) ∈ latticeSectionSpace X.Ω X.lattice (r ^ 2) := (Submodule.smul_mem_iff _ c₀).1
       (e ▸ Submodule.sum_mem _ fun a _ => Submodule.smul_mem _ _ (h.val_translate X.siegelProof fun y hy => by
-        obtain ⟨z, hz⟩ := PeriodLatticeRealization.exists_int_symp (ofIntPair_mem_intLattice (hBetaLe5.up a)) (X.le hy)
+        obtain ⟨z, hz⟩ := PeriodLatticeRealization.exists_int_symp (ofIntPair_mem_intLattice (PiIExponential.up a)) (X.le hy)
         exact ⟨r * z, by rw [Int.cast_mul, ← hz, ← vector, ratSymp_nsmul_left r]; push_cast; ring⟩))
     obtain ⟨w, hw⟩ := exists_int_of_ex_two_mul (smul_left_injective ℂ (scaled_theta_translate_ne_zero X.siegelProof r₀ (hpq2 b))
       (((translate_theta_of_even_scale X.siegelProof hr (X.le hl) _).symm.trans (m.2 l hl)).trans (one_smul _ _).symm))
     exact ⟨w, by exact_mod_cast hw⟩
-  · have := congrFun (hBetaLe5.sum_projections_eq_card_smul (m := r * k) (F := G)) ((r : ℝ) • x)
+  · have := congrFun (PiIExponential.sum_projections_eq_card_smul (m := r * k) (F := G)) ((r : ℝ) • x)
     simp only [hc, card, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at this
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, scaledTranslatedTheta, withTensor_ratTorsionRep, mul_assoc, ← Finset.mul_sum, this,
       inv_mul_cancel_left₀ z]

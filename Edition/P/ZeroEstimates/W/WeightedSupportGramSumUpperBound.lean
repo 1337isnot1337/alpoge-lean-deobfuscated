@@ -34,8 +34,8 @@ theorem gram_sum_sub_norm_sq_le_profile_error {p : ℕ} [Fact p.Prime] {W : Resi
   classical
   have hp3 : 3 ≤ p := le_trans hk hkp
   have hOneLeKCast : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
-  have hf' : isAdmissibleWeight p (reduceProfile k f) := hAdmissible67.admissible_shave_step k hf
-  have hr : isAdmissibleWeight p (f - reduceProfile k f) := hAdmissible67.admissible_sub_shave_step k hf
+  have hf' : isAdmissibleWeight p (reduceProfile k f) := WeightProfileAndTransport.admissible_shave_step k hf
+  have hr : isAdmissibleWeight p (f - reduceProfile k f) := WeightProfileAndTransport.admissible_sub_shave_step k hf
   have hm : D.m = logMeasure p := D.measure_eq_canonical hp3
   have hShiftEq : ∀ v : Fin k, (fun ω => e₁ ω - ((v : ℕ) : ZMod p) * e₂ ω) =
       fun ω => e₁ ω + (((-((v : ℕ) : ℤ)) : ℤ) : ZMod p) * e₂ ω := by
@@ -100,12 +100,12 @@ theorem gram_sum_sub_norm_sq_le_profile_error {p : ℕ} [Fact p.Prime] {W : Resi
     have h0 : (0 : ℝ) ≤ g μ := (g μ).2
     rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
     nlinarith [hfl μ]
-  have hIntF := hint _ hf'.1 (hAdmissible67.shaveStep_le k f)
+  have hIntF := hint _ hf'.1 (WeightProfileAndTransport.shaveStep_le k f)
   have hIntR := hint _ hr.1 fun μ => (tsub_le_self : f μ - reduceProfile k f μ ≤ f μ)
   have hsq : ∫ μ, (reduceProfile k f μ : ℝ) ^ 2 ∂logMeasure p + ∫ μ, ((f - reduceProfile k f) μ : ℝ) ^ 2 ∂logMeasure p ≤ 4 * l ^ 2 := by
     rw [← integral_add hIntF hIntR]
     refine le_trans (integral_mono (hIntF.add hIntR) (hint f hf.1 fun _ => le_rfl) fun μ => ?_) hf2
-    have hCutLe := hAdmissible67.shaveStep_le k f μ
+    have hCutLe := WeightProfileAndTransport.shaveStep_le k f μ
     have h0 : (0 : ℝ) ≤ reduceProfile k f μ := (reduceProfile k f μ).2
     have h1 : (reduceProfile k f μ : ℝ) ≤ f μ := by exact_mod_cast hCutLe
     simp only [Pi.add_apply, Pi.sub_apply, NNReal.coe_sub hCutLe]
@@ -113,7 +113,7 @@ theorem gram_sum_sub_norm_sq_le_profile_error {p : ℕ} [Fact p.Prime] {W : Resi
   have hNormSq : ∀ s : ℤ, norm2 (T s) ^ 2 =
       ∫ μ, (reduceProfile k f μ : ℝ) ^ 2 ∂logMeasure p + ∫ μ, ((f - reduceProfile k f) μ : ℝ) ^ 2 ∂logMeasure p := by
     intro s
-    rw [hTSpec, hSystem11.norm_sq_shear_box_eq_integrals D he (s : ZMod p) hf' hr, hm]
+    rw [hTSpec, ShearedWeightedPairing.norm_sq_shear_box_eq_integrals D he (s : ZMod p) hf' hr, hm]
   have hNormLe : ∀ s : ℤ, norm2 (T s) ≤ 2 * l := by
     intro s
     have := hNormSq s
@@ -122,14 +122,14 @@ theorem gram_sum_sub_norm_sq_le_profile_error {p : ℕ} [Fact p.Prime] {W : Resi
     intro v
     rw [(c.gram_norm_pushforward _ 0).2, hShiftEq v]
     have key : norm2 (D.digitPartition f fun ω => e₁ ω + (((-((v : ℕ) : ℤ)) : ℤ) : ZMod p) * e₂ ω) ^ 2 ≤ 4 * l ^ 2 := by
-      rw [← inner_self, D.inner_eq_integral_mul hf hf (hSystem11.nondegenerate_shear he ((((-((v : ℕ) : ℤ)) : ℤ) : ZMod p))).toPaired, hm]
+      rw [← inner_self, D.inner_eq_integral_mul hf hf (ShearedWeightedPairing.nondegenerate_shear he ((((-((v : ℕ) : ℤ)) : ℤ) : ZMod p))).toPaired, hm]
       calc ∫ μ, ((f μ : ℝ) * f μ) ∂logMeasure p = ∫ μ, (f μ : ℝ) ^ 2 ∂logMeasure p := by simp only [sq]
         _ ≤ 4 * l ^ 2 := hf2
     nlinarith [normOf_nonneg (D.digitPartition f fun ω => e₁ ω + (((-((v : ℕ) : ℤ)) : ℤ) : ZMod p) * e₂ ω)]
   have hGramV : ∀ v : Fin k, pairing2 (c.shiftIncrement (D.digitPartition f fun ω => e₁ ω - ((v : ℕ) : ZMod p) * e₂ ω))
       ((k : ℝ≥0) • c.shiftIncrement (T (-((v : ℕ) : ℤ)))) = k * ∫ μ, ((f μ : ℝ) * reduceProfile k f μ) ∂logMeasure p := by
     intro v
-    rw [inner_smul_right2, (c.gram_norm_pushforward _ _).1, hShiftEq v, hTSpec, hSystem11.gram_shear_box_eq_integral D he _ hf hf' hr, hm,
+    rw [inner_smul_right2, (c.gram_norm_pushforward _ _).1, hShiftEq v, hTSpec, ShearedWeightedPairing.gram_shear_box_eq_integral D he _ hf hf' hr, hm,
       NNReal.coe_natCast]
   have hNormSmulSq : norm2 ((k : ℝ≥0) • c.shiftIncrement (T Q)) ^ 2 =
       (k : ℝ) ^ 2 * (∫ μ, (reduceProfile k f μ : ℝ) ^ 2 ∂logMeasure p + ∫ μ, ((f - reduceProfile k f) μ : ℝ) ^ 2 ∂logMeasure p) := by

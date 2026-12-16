@@ -9,23 +9,23 @@ import P.PureShimura.C.CongruenceIndexAndProjectiveAssembly
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.ProjectiveImageBounds
-open PureShimura2 PureShimuraBounds2.K PureShimuraBounds2.AlgebraicHeight Matrix PureShimura2.hLtMulDivSucc.K PureShimura2.hDivMulLe.GradedRelations PureShimura2.hDivMulLe.GaloisTransferData
+namespace PureShimuraBounds2.ThetaCoordinateBounds.ProjectiveImageBounds
+open PureShimura2 PureShimuraBounds2.K PureShimuraBounds2.AlgebraicHeight Matrix PureShimura2.ModelValuationsAndHeights.K PureShimura2.ModularFunctionBounds.GradedRelations PureShimura2.ModularFunctionBounds.GaloisTransferData
 open Siegel2 (NonzeroScalarProportional)
 open W (reindexRat realSquareMatrix CoordinateRankEmbedding hasBoundedDenominator domainComplexDimension)
 variable {D : Datum2} {t α : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {B B' N M k k' : ℕ} {f g : Vec2 D.n ℝ → ℂ}
-def CoordinateFamily (t : SquareMatrix D.n ℚ) (B : ℕ) (y : Vec2 D.n ℝ) : Prop := ∃ l, hPowDiv2.HasCompatibleGaloisLift D B t l ∧ reindexRat l y = y ∧ W.SubFamily D B y
+def CoordinateFamily (t : SquareMatrix D.n ℚ) (B : ℕ) (y : Vec2 D.n ℝ) : Prop := ∃ l, SubdataAndModularForms.HasCompatibleGaloisLift D B t l ∧ reindexRat l y = y ∧ W.SubFamily D B y
 def IsNonvanishingForm (M k : ℕ) (f : Vec2 D.n ℝ → ℂ) : Prop := D.IsAutomorphicForm M k f ∧ ∃ y ∈ D.X, f y ≠ 0
 theorem CoordinateFamily.mono (h : CoordinateFamily t B y) (l : B ≤ B') : CoordinateFamily t B' y := h.imp fun _ u => ⟨mono28 u.1 l, u.2.1, mono27 u.2.2 l⟩
 theorem CoordinateFamily.mem_hom_iff_intertwines (h : CoordinateFamily t B y) : y ∈ D.X := h.elim fun _ u => u.2.2.1.1
-theorem CoordinateFamily.modularAction (gp : hPowDiv2.QuadraticFieldExtensionBound) (a : D.EquivariantBasisChanges D α) (m : realSquareMatrix α ∈ W.FrameworkConditions D) (d : hasBoundedDenominator N α) (d' : hasBoundedDenominator N α⁻¹) (h : CoordinateFamily t B y) (l : N * B ≤ B')
+theorem CoordinateFamily.modularAction (gp : SubdataAndModularForms.QuadraticFieldExtensionBound) (a : D.EquivariantBasisChanges D α) (m : realSquareMatrix α ∈ W.FrameworkConditions D) (d : hasBoundedDenominator N α) (d' : hasBoundedDenominator N α⁻¹) (h : CoordinateFamily t B y) (l : N * B ≤ B')
     (l' : B * N ^ 2 * N ≤ B') : CoordinateFamily t B' (reindexRat α y) := by
   obtain ⟨u, ⟨β, ⟨hScaledN, hTagCap, hFirstCard⟩, e⟩, e', s⟩ := h
   have i := mul_eq_one_comm.1 (mul_inv_cancel2 a)
   exact ⟨α * u * α⁻¹, ⟨α * β, ⟨basisChange_mul a hScaledN, (congrArg (· ∈ W.FrameworkConditions D) (L.ratMatrixToReal_mul α β)).mpr (((gp D).2.2.1 _ m).2.2 _ hTagCap),
     denomBound_mono (denomBound_mul d hFirstCard) l⟩, by rw [mul_assoc, ← mul_assoc α⁻¹, i, one_mul, mul_assoc, e, mul_assoc]⟩,
     by rw [← reindexRat_mul, mul_assoc, i, mul_one, reindexRat_mul, e'], mono27 (subFamily_transport a d d' s) l'⟩
-theorem IsNonvanishingForm.mul (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (h : IsNonvanishingForm M k f) (h' : IsNonvanishingForm M k' g) : IsNonvanishingForm M (k + k') fun y => f y * g y := ⟨homogeneous_mul h.1 h'.1, by_contra fun n =>
+theorem IsNonvanishingForm.mul (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge) (h : IsNonvanishingForm M k f) (h' : IsNonvanishingForm M k' g) : IsNonvanishingForm M (k + k') fun y => f y * g y := ⟨homogeneous_mul h.1 h'.1, by_contra fun n =>
   (eq_zero_of_eventually_zero_convex monoElt h.1.1.1 h'.1.1.1 fun y m => by_contra fun z => n ⟨y, m, z⟩).elim (fun u => h.2.elim fun y m => m.2 (u y m.1))
     fun u => h'.2.elim fun y m => m.2 (u y m.1)⟩
 theorem modularForms_sub (h : D.IsAutomorphicForm M k f) (h' : D.IsAutomorphicForm M k g) : D.IsAutomorphicForm M k fun y => f y - g y :=
@@ -40,7 +40,7 @@ theorem exists_iterate_scale {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBo
   (aLeM g h _).trans_eq (Function.iterate_add_apply F i j B).symm⟩
 
 theorem projectiveImage_main : SamplingToRankEmbeddingReduction := fun monoElt gp iso scalarFamily hLemmaA bounded_projective_closure_reduction hLemmaB projective_image_core_assembly bounded_contracting_stabilizers F g D R Q ⟨t, Z⟩ B hB M L => by
-  have lv : ∀ {M b}, 0 < M → 3 ∣ M → M ^ D.n ^ 2 ≤ b → hPowDiv2.GradingRep D (D.level2 M) b := fun p d i => ⟨(grading_rep p d).1, (grading_rep p d).2.1, (grading_rep p d).2.2.trans i⟩
+  have lv : ∀ {M b}, 0 < M → 3 ∣ M → M ^ D.n ^ 2 ≤ b → SubdataAndModularForms.GradingRep D (D.level2 M) b := fun p d i => ⟨(grading_rep p d).1, (grading_rep p d).2.1, (grading_rep p d).2.2.trans i⟩
   have hVanishing : ∀ b, B ≤ b → ∀ {M k k' f V}, 0 < M → 3 ∣ M → M ^ D.n ^ 2 ≤ b → k + k' ≤ b → D.IsAutomorphicForm M k f → IsNonvanishingForm M k' V →
       (∀ y, CoordinateFamily t (F b) y ∧ V y ≠ 0 → f y = 0) → ∀ y ∈ D.X, f y = 0 := fun b hb M k k' f V p d i hSumLe a v h =>
     (eq_zero_of_eventually_zero_convex monoElt a.1.1 v.1.1.1 ((Z b (le_trans hB hb)).1 _ _ hSumLe _ (lv p d i) (mem_coefficientSpace_iff2.2 (homogeneous_mul a v.1)) fun l y m e s =>
@@ -121,7 +121,7 @@ theorem projectiveImage_main : SamplingToRankEmbeddingReduction := fun monoElt g
     (fun h => coord_ne_zero_of_mem E hy (by rw [hL y hy, h, zero_mulVec])) fun x h => hL x h.1.mem_hom_iff_intertwines
   have hTComp : ∀ i, D.IsAutomorphicForm M w fun x => (T *ᵥ z' x) i := fun i => homogeneous_sum2 Finset.univ fun l _ => homogeneous_const_mul (T i l) (E'.coordForm l)
   obtain ⟨τ, hτ⟩ := scalarFamily D _ _ w r (fun x => T *ᵥ z' x) z (grading_rep L.1 L.2.1) (fun i => ⟨mem_coefficientSpace_iff2.2 (hTComp i), mem_coefficientSpace_iff2.2 (E.coordForm i)⟩)
-    ⟨E.pos.2.2.2.1, fun i f h => hDivMulLe.logDisc.exists_const_bound_of_integral (E.int 3 i f three_pos h)⟩ fun x hx i l => sub_eq_zero.1
+    ⟨E.pos.2.2.2.1, fun i f h => ModularFunctionBounds.logDisc.exists_const_bound_of_integral (E.int 3 i f three_pos h)⟩ fun x hx i l => sub_eq_zero.1
       (hVanishing (s₀.affineLineGrading 3) (b₀ 3) L.1 L.2.1 (le_affineLineGrading_of_le s₀ _ _) (le_affineLineGrading_of_le s₀ _ _) (modularForms_sub (homogeneous_mul (hTComp i) (E.coordForm l)) (homogeneous_mul (hTComp l) (E.coordForm i))) (n.mul monoElt n')
         (fun x h => sub_eq_zero.2 (hT x h i l)) x hx)
   have pa : NonzeroScalarProportional (z y) (T *ᵥ z' y) := ⟨τ, fun h => t1 (Matrix.ext fun i => Fintype.linearIndependent_iff.1 hrSpec (T i) (funext fun x => by
@@ -131,4 +131,4 @@ theorem projectiveImage_main : SamplingToRankEmbeddingReduction := fun monoElt g
   exact boundedCoords_mono (boundedCoords_of_proportional (boundedCoords_mulVec (s.exists_model_with_given_periods 26) (le_affineLineGrading_of_le s _ _) (fun i => alg_bound_mono (t2 i) ((hsMono 1 22 4 (by omega)).trans s.up)) ay (dominanceTransferBound pa (coord_ne_zero_of_mem E hy))) (hOrderAux pa))
     (((hsMono 1 26 1 (by omega)).trans s.up).trans_eq (e 99))
 
-end PureShimuraBounds2.hBetaLe5.ProjectiveImageBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.ProjectiveImageBounds

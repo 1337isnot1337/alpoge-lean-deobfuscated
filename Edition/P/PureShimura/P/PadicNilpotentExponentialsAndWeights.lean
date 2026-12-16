@@ -10,7 +10,7 @@ import P.PureShimura.N.NilpotentExponentialUnipotents
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.NilpotentWeightDecomposition
+namespace PureShimura2.PadicLevelBounds.NilpotentWeightDecomposition
 open Matrix Finset PureShimura2.L CellAssignment ModularImageIndex
 section
 variable {n : ℕ} {L : LieLattice2 n} {K : Type} [Field K] [CharZero K] {v : Val K} {x y y' z h : Vec2 n K} {g g' : GL (Fin n) K} {c : ℕ}
@@ -166,4 +166,4 @@ theorem exists_level_constant (hCompat69 : NilpotentExpEstimates) (c : ℕ) : �
       exact ⟨a, this, by simpa using (mono46 this (inv_le_one_of_one_le₀ (integerLogHeight j))).add entryBound_one⟩
   exact (mem_width_iff (by positivity)).2 ⟨mem_lieGroup_of_exponent e, ⟨(k y g e p).2.2, (k _ _ (k y g e p).1 (bounded_neg9 p)).2.2⟩, (k y g e p).2.1⟩
 
-end PureShimura2.hEAux7.NilpotentWeightDecomposition
+end PureShimura2.PadicLevelBounds.NilpotentWeightDecomposition

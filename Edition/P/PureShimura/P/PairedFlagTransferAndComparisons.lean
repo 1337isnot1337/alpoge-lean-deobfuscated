@@ -9,7 +9,7 @@ import P.PureShimura.D.DataDimensionUltraproduct
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.On2
+namespace PureShimura2.FrobeniusChartsAndTransfer.On2
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
 open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over PreservesIntegralityOnKernel queryKey)
 variable {p d N M M' : ℕ} [Fact p.Prime] {D : Datum2} {𝒞 : D.ThetaFamilyData} {α α' β β' : SquareMatrix D.n ℚ} {e : Environment D 𝒞 p} {E E' Z Z' : EnvironmentMatrix e}
@@ -221,4 +221,4 @@ theorem main_reduction4 (w : boundedFiberWitnesses) (hSecondInput6 : UnitOrbitFi
 theorem one2 (w : boundedFiberWitnesses) (auxInput5 : ThetaTruncationEstimates) (complexMatrixEmbedding : frobeniusLiftsExist) (gp : compatibleLevelsExist) (cn : FrobeniusStructureExistence) (hSecondInput6 : UnitOrbitFiniteness) (up : DimensionUltraproductData) (nb : RepSubgroupConjAndIndex) (mem_roots_map_of_eval_eq_zero : ExistsRigidFrame) (preserves_of_rel : MatchingSectionsDense) (coordForm : QuasiperiodicLiftProperties)
     (ge : PrimeToPTorsionGeneration) (exists_theta_specialSet : scaledIntegralityTransitivity) (inducedMap : GoodReductionBound2) : ArithmeticStabilizerStatement := main_reduction4 w hSecondInput6 mem_roots_map_of_eval_eq_zero inducedMap up (exists_supported_translate_relation exists_theta_specialSet gp) (mulVec_surjective w auxInput5 complexMatrixEmbedding cn nb preserves_of_rel ge coordForm (exists_supported_translate_relation exists_theta_specialSet gp))
 
-end PureShimura2.hCoordBounds.On2
+end PureShimura2.FrobeniusChartsAndTransfer.On2

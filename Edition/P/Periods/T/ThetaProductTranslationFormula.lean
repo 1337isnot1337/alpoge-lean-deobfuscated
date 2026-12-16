@@ -8,7 +8,7 @@ import P.AdditionalResults.C.ComplexThetaAdditionIdentity
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix Torsion5
+open Transcendence.K Transcendence.K.PiIExponential Matrix Torsion5
 
 variable {h k r : ℕ} {W : Matrix (Fin h) (Fin h) ℂ} {κ : ℂ} {R : Subring ℂ} {z : V (Fin h)}
 

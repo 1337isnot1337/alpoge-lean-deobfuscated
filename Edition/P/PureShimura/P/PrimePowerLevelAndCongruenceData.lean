@@ -52,7 +52,7 @@ theorem adapted_subgroup_good_of_coprime (is : Is o 1 C M m) (M0 : 0 < M) (hp : 
     ⟨fun n a g => let ⟨_, b, e⟩ := (indicatorWeight is).1 g.2
       conj_mem_adapted_of_coprime (η := g.1) (g := n.1) hp.ne_zero (e ▸ height_one_of_mem_congruence b) (Nat.coprime_one_left p) (by rwa [one_pow, mul_one])⟩⟩
 theorem congruence_fixes_cutOut_vector (C : D.ThetaFamilyData) (h : γ ∈ D.level2 3) {a : Vec2 D.n ℚ} (k : ∀ y ∈ D.X, LinearGroup.IsKilledByAd D y a) : intGLToRatMatrix γ *ᵥ a = a := by
-  obtain ⟨d, d0, A, e⟩ := Siegel2.hMulBound6.exists_denom_bound a
+  obtain ⟨d, d0, A, e⟩ := Siegel2.CongruenceAndGaloisLifting.exists_denom_bound a
   replace e : matrixCentralizer A = (d : ℚ) • a := funext fun i => (e i).symm
   have w := (C.wf _ _ _ (fun _ => γ.1) ((C.one _ (mem_connectedComponentIn D.mem) _ _).2 ⟨γ, h, rfl, fun _ _ => congr_refl2⟩)).2.2.2.2
   have : γ.1 *ᵥ A = A := funext fun i => sub_eq_zero.1 (Int.eq_zero_of_dvd_of_natAbs_lt_natAbs

@@ -85,12 +85,12 @@ end DependencySection
 section ParameterSection
 variable (N q d t u : ℕ)
 
-theorem weightDenominator_mul_initialExponent : hDEq2 N q d t * initialExponent N q d t =
+theorem weightDenominator_mul_initialExponent : weightDenominator N q d t * initialExponent N q d t =
     d * ((wittOrder N q t + 1) * baseWeightBound N q d t + initialExponent N q d t) := by
-  unfold hDEq2 baseWeightBound; ring
+  unfold weightDenominator baseWeightBound; ring
 
-theorem one_le_weightDenominator {d : ℕ} (hd : 1 ≤ d) : 1 ≤ hDEq2 N q d t := by
-  unfold hDEq2
+theorem one_le_weightDenominator {d : ℕ} (hd : 1 ≤ d) : 1 ≤ weightDenominator N q d t := by
+  unfold weightDenominator
   simpa using Nat.mul_le_mul hd (Nat.le_add_left 1 ((wittOrder N q t + 1) * N * (importedKappa9 N q t + importedKappa8 N q)))
 
 theorem four_add_four_mul_le_initialExponent : 4 + 4 * d * N ≤ initialExponent N q d t := by
@@ -103,11 +103,11 @@ theorem four_add_four_mul_le_initialExponent : 4 + 4 * d * N ≤ initialExponent
   unfold initialExponent importedKappa11
   nlinarith [Nat.zero_le ((4 * wittOrder N q t + 4) * (wittOrder N q t + 1) * (substitutionPower N q t + 1))]
 
-theorem initial_cost_le_multiplier_bound : initialExponent N q d t * (hDEq2 N q d t + 1) + baseWeightBound N q d t +
+theorem initial_cost_le_multiplier_bound : initialExponent N q d t * (weightDenominator N q d t + 1) + baseWeightBound N q d t +
     1 ≤ localWeightBudget N q d t := by
   unfold localWeightBudget
-  set S := initialExponent N q d t * (hDEq2 N q d t + 1) + baseWeightBound N q d t + scalarExponent N q t + typeCount N q t + 4
-  calc initialExponent N q d t * (hDEq2 N q d t + 1) + baseWeightBound N q d t + 1 ≤ S := by omega
+  set S := initialExponent N q d t * (weightDenominator N q d t + 1) + baseWeightBound N q d t + scalarExponent N q t + typeCount N q t + 4
+  calc initialExponent N q d t * (weightDenominator N q d t + 1) + baseWeightBound N q d t + 1 ≤ S := by omega
     _ ≤ S ^ 4 := Nat.le_self_pow (by norm_num) S
 
 theorem order_mul_baseWeight_le_complexity : (wittOrder N q t + 1) * baseWeightBound N q d t ≤ complexityBound N q d t u := by
@@ -123,7 +123,7 @@ theorem one_le_complexityBound2 : 1 ≤ complexityBound N q d t u := by
   exact Nat.one_le_pow _ _ (by omega)
 
 theorem nullWeightThreshold_zero_div_degree {d : ℕ} (hd : 1 ≤ d) (h' : ℝ) :
-    nullWeightThreshold N q d t u h' 0 / d = (2 * importedKappa11 N q d t * hDEq2 N q d t + importedKappa11 N q d t +
+    nullWeightThreshold N q d t u h' 0 / d = (2 * importedKappa11 N q d t * weightDenominator N q d t + importedKappa11 N q d t +
         1) * initialExponent N q d t := by
   have : (d : ℝ) ≠ 0 := by exact_mod_cast (show d ≠ 0 by omega)
   simp only [nullWeightThreshold]

@@ -8,7 +8,7 @@ public import P.Arithmetic.N.NearPlaceCountViaApproximation
 
 @[expose] public section
 
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 
 theorem curve_valuation_eq_of_le : RationalPlacesIncomparable := by
   intro F K _ _ _ _ O O' hO hOPrime hle
@@ -20,4 +20,4 @@ theorem curve_valuation_eq_of_le : RationalPlacesIncomparable := by
     (O.valuation_le_one_iff _).mp (le_of_lt (O.mem_nonunits_iff.mp hnon))
   simpa using O.add_mem _ _ hmem (hO.1 c)
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

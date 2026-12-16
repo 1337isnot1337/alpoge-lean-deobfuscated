@@ -27,7 +27,7 @@ theorem uniformCoordinateBound_of_algebraic (fix : UniformBounds2.integralFuncti
   unfold CartierCompatible consistentBlockSum at ld
   unfold FrobeniusFiltrationStable consistentBlockSum at hGroupLaw
   unfold consistentBlockSum
-  filter_upwards [hGroupLaw, ld, (reductionAxioms_holds W hW Qbar Ω).1, (reductionAxioms_holds W hW Qbar R).1, DerivationHeights.ModPReduction.hPos13.eventually_prime2, (residue_degree_trace_compat W hW Ω R).2 τ t D₀ (survives h₀),
+  filter_upwards [hGroupLaw, ld, (reductionAxioms_holds W hW Qbar Ω).1, (reductionAxioms_holds W hW Qbar R).1, DerivationHeights.ModPReduction.GradedModuleValuations.eventually_prime2, (residue_degree_trace_compat W hW Ω R).2 τ t D₀ (survives h₀),
     (residue_degree_trace_compat W hW R R).2 _ _ D' (survives h'), (eventually_gt_atTop (m * (N + ρ) + 1)).filter_mono (inf_le_left : primesAtTop ≤ atTop),
     (reductionAxioms_holds W hW Ω R).2.2.1 _ (finite_range g)] with p c1 c2 one_mem_pow2 hIntegral80 pp hExtension27 hFactor37 hundred_le_lam htPos2 _ C j J hC hp hIndexJ
   replace c1 := c1 C j J hC hp hIndexJ
@@ -37,7 +37,7 @@ theorem uniformCoordinateBound_of_algebraic (fix : UniformBounds2.integralFuncti
   obtain ⟨E₀, f₀, -⟩ := hExtension27
   obtain ⟨Δ, f, hΔ⟩ := hFactor37
   have : IsScalarTower (upperThreshold (W Qbar p)) (upperThreshold (W Ω p)) (upperThreshold (W R p)) := .of_algebraMap_eq fun c => by
-    obtain ⟨c, rfl⟩ := DerivationHeights.ModPReduction.hPos13.reduce_surjective2 _ c
+    obtain ⟨c, rfl⟩ := DerivationHeights.ModPReduction.GradedModuleValuations.reduce_surjective2 _ c
     rw [← reduce_algebraMap2, ← reduce_algebraMap2, ← reduce_algebraMap2, ← IsScalarTower.algebraMap_apply]
   have hReduce : residueImage2 (W R p) ∘ Sum.elim (algebraMap Ω R ∘ t) y =
       Sum.elim (algebraMap (upperThreshold (W Ω p)) (upperThreshold (W R p)) ∘ residueImage2 (W Ω p) ∘ t) (residueImage2 (W R p) ∘ y) := funext fun i => by

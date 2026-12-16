@@ -8,7 +8,7 @@ import Mathlib
 set_option autoImplicit false
 noncomputable section
 open MvPolynomial
-namespace ProjectiveVarieties2.hSplit22
+namespace ProjectiveVarieties2.JordanDecompositionAndDerivations
 variable {k : Type} [Field k] {N : ℕ}
 
 theorem split [IsAlgClosed k] (Y : Matrix (Fin N) (Fin N) k) : ∃ (g : GL (Fin N) k) (y : Fin N → k) (Z : Matrix (Fin N) (Fin N) k),
@@ -159,4 +159,4 @@ theorem both [Fintype L] (y : Fin N → k) (Z : Matrix (Fin N) (Fin N) k) (hData
   have h1 := eq_zero_of_semisimple_add_nilpotent A B (fun q : L × Fin N => y q.2) (fun q => (hA q).trans (linearForm_diagonal y q)) hNilpotentX
     (fun q => ((congrArg A (hB q)).trans (derivation_linearForm_mul hA _ q)).trans ((congrArg (matrixLinearForm · q) cm.symm).trans ((congrArg B (hA q)).trans (derivation_linearForm_mul hB _ q)).symm)) F ad
   exact ⟨(derivation_eq_matrix_pderiv_sum hA F).symm.trans h1, (derivation_eq_matrix_pderiv_sum hB F).symm.trans (by simpa [h1] using ad)⟩
-end ProjectiveVarieties2.hSplit22
+end ProjectiveVarieties2.JordanDecompositionAndDerivations

@@ -8,7 +8,7 @@ import P.PureShimura.P.PadicChartAndGaugeBasicLemmas
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open Matrix LatticeModel LatticeModel.K LatticeModel.A Datum2
 open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex ThetaRatioCoordinates)
 open MvPolynomial (X)
@@ -111,4 +111,4 @@ theorem sector_and_auxiliary_inputs (hEtaleIdempotent : EtaleDiagonalIdempotent)
     by_cases z : i = i' <;> simpa [val, one_apply, z] using this
   · simpa [val] using key 1 fun _ w => (z w).elim
 
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

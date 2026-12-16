@@ -13,10 +13,10 @@ import P.PureShimura.I.IntegralProjectionsAndHeightEstimates
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.EffectiveLieBound.hBOne
-open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.GeometricPointStabilizers.R PureShimura2.hEAux7 Polynomial
+namespace PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants
+open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.GeometricPointStabilizers.R PureShimura2.PadicLevelBounds Polynomial
 open Algebra (adjoin)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open GeometricPointStabilizers.SpecialPointTorsion (PolynomiallyBounded)
 theorem exists_discriminant_const_bound {sizeBound13 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 sizeBound13) (hScaledBound : CentralIdempotentDecomposition) (D : Datum2) (hn : D.n ≤ sizeBound13) (hk : (killingMatrix2 D.L ℤ).det.natAbs ≤ sizeBound13) : ∃ c ≤ PureShimuraBounds2.A 9 sizeBound13, PureShimuraBounds2.Setup6.discriminantConst D c := by
   classical
@@ -76,9 +76,9 @@ theorem exists_discriminant_const_bound {sizeBound13 : ℕ} (exists_model_with_g
       linear_combination -(N' : ℂ) * this
     have := intCast_le_one4 (v := v) (N' * A i j)
     rwa [← e, map_mul, o, one_mul] at this
-end PureShimura2.EffectiveLieBound.hBOne
-namespace PureShimura2.EffectiveLieBound.hBOne
-open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.GeometricPointStabilizers.R PureShimura2.hEAux7
+end PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants
+namespace PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants
+open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.GeometricPointStabilizers.R PureShimura2.PadicLevelBounds
 open Algebra (adjoin commute_of_mem_adjoin_self)
 open GeometricPointStabilizers (centralizerSet toFamily2)
 theorem exists_bound_of_containsSpecialLinear {sizeBound13 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 sizeBound13) (minLie : F.MinimalLieDomainProperties) (D : Datum2) (hn : D.n ≤ sizeBound13) (hk : (killingMatrix2 D.L ℤ).det.natAbs ≤ sizeBound13) : ∃ c ≤ PureShimuraBounds2.A 9 sizeBound13, PureShimuraBounds2.Setup6.analyticConst D c := by
@@ -103,12 +103,12 @@ theorem exists_bound_of_containsSpecialLinear {sizeBound13 : ℕ} (exists_model_
     simpa [hLowBound3, matrixCentralizer, mulVec, dotProduct, Pi.single_apply] using congrFun (sub_eq_zero.1 this).symm i
   rw [this, smul_comm]
   exact fun i j => (map_mul v.ν _ _).trans_le (mul_le_of_le_one_right (v.ν.nonneg _) (k i j))
-end PureShimura2.EffectiveLieBound.hBOne
+end PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants
 namespace PureShimura2.EffectiveLieBound.TransferLemmas
 open Matrix Polynomial PureShimura2.L
 open Transfer4 (queryKey Lower2)
-open hPowDiv2 (hMem8)
-open hEAux7 (Val RationalPeriodMap)
+open SubdataAndModularForms (hMem8)
+open PadicLevelBounds (Val RationalPeriodMap)
 theorem exists_height_const_bound {sizeBound13 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 sizeBound13) (D : Datum2) (sz : PureShimuraBounds2.Setup6.SizeAtMost2 D sizeBound13) (R : ∃ C ≤ sizeBound13, PureShimuraBounds2.Setup6.smallSectionVectors D C) : ∃ c ≤ PureShimuraBounds2.A 12 sizeBound13, PureShimuraBounds2.Setup6.heightConst7 D c := by
   obtain ⟨C, _, R⟩ := R
   obtain ⟨_, hK⟩ := sz

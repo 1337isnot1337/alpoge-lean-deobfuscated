@@ -101,7 +101,7 @@ theorem KernelTestBounds.spliceComm (c : KernelTestBounds D μ₀) (A : IsArithm
     ∃ γ ∈ translationCharacterKernel D Γ 𝒳, ∃ r ∈ G D ℝ 2, hgZero2 ℝ γ.1 = nu2 D s * nu2 D r ∧ matrixSize (nu2 D r) ≤ C := by
   have := h.fintype
   obtain ⟨M, M0, q⟩ := c.localShiftPoint A
-  obtain ⟨F, hFProp, ρ, e⟩ := Siegel2.hMulBound6.exists_denom_bound fun p : (Fin n ⊕ 𝒳) × Fin n => p.1.elim (fun i j => BinaryPolynomial2 D ℚ i j) (fun χ => χ.1 ᵥ* BinaryPolynomial2 D ℚ) p.2
+  obtain ⟨F, hFProp, ρ, e⟩ := Siegel2.CongruenceAndGaloisLifting.exists_denom_bound fun p : (Fin n ⊕ 𝒳) × Fin n => p.1.elim (fun i j => BinaryPolynomial2 D ℚ i j) (fun χ => χ.1 ᵥ* BinaryPolynomial2 D ℚ) p.2
   obtain ⟨C, -, w⟩ := exists_pos_bound_on_ball (continuous_entry_size.comp ((continuous_unipotent (D := D)).comp
     ((continuous_const (y := BinaryPolynomial2 D ℝ)).matrix_mulVec continuous_id))) (M * F)
   refine ⟨C, fun s u => ?_⟩

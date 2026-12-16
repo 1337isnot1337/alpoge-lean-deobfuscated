@@ -7,7 +7,7 @@ index satisfying it.
 import P.MixedShimura.H.HeightWeightsAndSpecialTranslates
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura2.Special2.hTwoLeShift
+namespace MixedShimura2.Special2.OrbitCountingAndSpecialization
 open Matrix Complex Siegel2 Filter Topology Metric
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
@@ -206,4 +206,4 @@ theorem statement_of_curve_inputs (hBase49 : GeometricAndArithmeticHypotheses) (
       have := Real.log_le_self hMNonneg
       linarith
   exact ⟨.inl main, .inl (valuation_bound_mono2 main (fun _ h => ⟨h.1, h.2.1⟩) le_rfl)⟩
-end MixedShimura2.Special2.hTwoLeShift
+end MixedShimura2.Special2.OrbitCountingAndSpecialization

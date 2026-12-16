@@ -19,7 +19,7 @@ open AuxiliaryTheory.AuxiliaryBounds
 open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
-namespace ZeroEstimates.hEstimates6
+namespace ZeroEstimates.ClippedGainIteration
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 
 theorem clipped_gain_le_one {t lam : ℝ} (hl : 0 < lam) (μ : ℝ) : signedRampDifference t lam μ ≤ 1 := by
@@ -250,4 +250,4 @@ theorem log_auxiliary_size_le_seven_mul {S z : ℝ} {Y q n : ℕ} (hS : 1 ≤ S)
   push_cast at hB
   linarith
 
-end ZeroEstimates.hEstimates6
+end ZeroEstimates.ClippedGainIteration

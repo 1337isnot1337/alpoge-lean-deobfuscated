@@ -7,8 +7,8 @@ import P.SpecialPoints.H.HomogeneousRelationDerivativeRows
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
-open PureShimura2 Matrix MvPolynomial Filter Topology hLtMulDivSucc.K
+namespace PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds
+open PureShimura2 Matrix MvPolynomial Filter Topology ModelValuationsAndHeights.K
 open W (domainComplexDimension reindexRat directionalDeriv)
 open scaleFactor5 (isChartAnalyticAt)
 variable {D : Datum2} {σ κ : Type} {M w r j k d : ℕ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {y : Vec2 D.n ℝ}
@@ -39,14 +39,14 @@ theorem theta_tangent_eq_zero_of_proportional (hDistLe6 : ThetaBaseExistence) (M
     (Continuous.tendsto' (by fun_prop) 0 _ (by simp)) (c.op.eventually_mem (c.inv y m).1))
   obtain ⟨v, hvDef⟩ : ∃ v, v = (ε : ℂ) • Fin.tail ξ := ⟨_, rfl⟩
   have v0 : v ≠ 0 := hvDef ▸ smul_ne_zero (by simpa using e0.ne') t
-  have a1 : ∀ s ∈ Metric.ball (0 : ℂ) 1, cd y + s • v ∈ hLtMulDivSucc.SampleDomain D β := fun s q => by
+  have a1 : ∀ s ∈ Metric.ball (0 : ℂ) 1, cd y + s • v ∈ ModelValuationsAndHeights.SampleDomain D β := fun s q => by
     rw [hvDef, smul_smul]
     exact e1 _ (by simpa [abs_of_pos e0] using mul_lt_of_lt_one_left e0 (mem_ball_zero_iff.1 q))
-  have a2 : ∀ i, ∀ s ∈ Metric.ball (0 : ℂ) 1, D.co D.y₀ (hLtMulDivSucc.point2 D β (cd y + s • v)) i = (∑ a, cd y a • β a) i + s * (∑ a, v a • β a) i :=
+  have a2 : ∀ i, ∀ s ∈ Metric.ball (0 : ℂ) 1, D.co D.y₀ (ModelValuationsAndHeights.point2 D β (cd y + s • v)) i = (∑ a, cd y a • β a) i + s * (∑ a, v a • β a) i :=
     fun i s q => by
       rw [← c.co _ (c.mem _ (a1 s q)).1, (c.mem _ (a1 s q)).2]
       simp [add_mul, Finset.sum_add_distrib, Finset.mul_sum, mul_assoc]
-  have := B.theta_tangent_eq_zero_of_proportional (fun s => hLtMulDivSucc.point2 D β (cd y + s • v)) ⟨fun i => DifferentiableOn.congr (by fun_prop) (a2 i), fun s q => (c.mem _ (a1 s q)).1,
+  have := B.theta_tangent_eq_zero_of_proportional (fun s => ModelValuationsAndHeights.point2 D β (cd y + s • v)) ⟨fun i => DifferentiableOn.congr (by fun_prop) (a2 i), fun s q => (c.mem _ (a1 s q)).1,
     1 / 2, by simp; norm_num, fun z => v0 (by
       have := ((c.mem _ (a1 _ (by simp; norm_num))).2.symm.trans (congrArg cd z)).trans (c.mem _ (a1 0 (by simp))).2
       simpa using this)⟩ (-ε * (ξ 0 * k + (∑ a, ξ a.succ * directionalDeriv D (β a) (θ · o ^ w) y) / θ y o ^ w)) fun l => by
@@ -60,4 +60,4 @@ theorem theta_tangent_eq_zero_of_proportional (hDistLe6 : ThetaBaseExistence) (M
   refine v0 (funext (Fintype.linearIndependent_iff.1 c.bs.1 v (funext fun i => Eq.trans ?_ (this i))))
   rw [EventuallyEq.deriv_eq (Filter.eventually_of_mem (Metric.ball_mem_nhds 0 one_pos) (a2 i))]
   simp
-end PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds

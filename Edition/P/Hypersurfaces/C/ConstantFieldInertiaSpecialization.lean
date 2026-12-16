@@ -8,7 +8,7 @@ hypothesis.
 import Mathlib
 set_option autoImplicit false
 
-namespace SmoothHypersurfaces2.hSetup27
+namespace SmoothHypersurfaces2.ConstantFieldInertiaLifting
 open Polynomial
 theorem ring {κ : Type} [Field κ] (O : ValuationSubring κ) (τ : κ ≃+* κ) {a : κ} (ha : τ a = a) (h : ∀ x ∈ O, O.valuation (τ x - x) < 1) :
     ∃ (valSubring6 : ValuationSubring (RatFunc κ)) (σ : RatFunc κ ≃+* RatFunc κ), (∀ p : κ[X], σ (algebraMap _ _ p) = algebraMap κ[X] _ (p.map (τ : κ →+* κ))) ∧ (∀ f ∈ valSubring6, valSubring6.valuation (σ f - f) < 1) ∧
@@ -94,4 +94,4 @@ theorem exists_inertia_lift_of_constants [CharZero k] [Algebra.IsAlgebraic (RatF
       exact (_root_.map_ne_zero _).2 (ha t (hT.mem_toFinset.2 q))
     · rw [eval_map_apply, eval_map_apply, ← map_div₀]
       exact m _ ⟨t, q, rfl⟩
-end SmoothHypersurfaces2.hSetup27
+end SmoothHypersurfaces2.ConstantFieldInertiaLifting

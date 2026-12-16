@@ -12,7 +12,7 @@ import P.PureShimura.P.PeriodDomainEquivalence
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix Filter Topology PureShimura2.L PureShimura2.E PureShimura2.E.TorsionApproximation MeasureTheory
 open W (FrameworkConditions realSquareMatrix approxClosure)
 variable {D : Datum2} {r : ℕ} [hr : Fact r.Prime] [gp : Fact QuadraticFieldExtensionBound] {y : Vec2 D.n ℝ}
@@ -115,4 +115,4 @@ theorem exists_fundamentalDomain_volume_bound (hu : ∀ α ∈ UniformResiduesBe
   exact mul_le_mul_right (iSup_le fun s => by
     rw [← ENNReal.ofReal_sum_of_nonneg fun _ _ => by positivity, ← ENNReal.ofReal_natCast]; exact ENNReal.ofReal_le_ofReal (v3 s)) _
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

@@ -42,7 +42,7 @@ theorem derivation_aeval6 (hd : Dual t δ) (j : Fin e) (p : MvPolynomial (Fin e)
     by_cases e : o = j
     · simp [e]
     · rw [if_neg (Ne.symm e), pderiv_X_of_ne e]; simp) p
-theorem smul_aeval_mem_iff (hO : hPowDiv2.isGaussValued t O) (p : MvPolynomial (Fin e) AlgNumbers) (ρ : ℂ) : ρ * aeval t p ∈ O ↔ ∀ μ, ρ * p.coeff μ ∈ O := by
+theorem smul_aeval_mem_iff (hO : SubdataAndModularForms.isGaussValued t O) (p : MvPolynomial (Fin e) AlgNumbers) (ρ : ℂ) : ρ * aeval t p ∈ O ↔ ∀ μ, ρ * p.coeff μ ∈ O := by
   have := hO (map AlgNumbers.subtype p) (fun μ => by rw [coeff_map]; exact (_ : AlgNumbers).2) ρ
   rw [eval_map] at this
   simp only [coeff_map] at this
@@ -52,7 +52,7 @@ theorem deriv_mem_coordField (hd : Dual t δ) (j : Fin e) (x : ℂ) (hx : x ∈ 
   have h : ∀ p : MvPolynomial (Fin e) AlgNumbers, aeval t p ∈ codeBit_closed t := fun p => mem_coordField_iff.2 ⟨p, 1, by simp⟩
   rw [Derivation.leibniz_div, derivation_aeval6 hd, derivation_aeval6 hd]
   exact mul_mem (pow_mem (inv_mem (h _)) _) (sub_mem (mul_mem (h _) (h _)) (mul_mem (h _) (h _)))
-theorem base_proof (hd : Dual t δ) : hPowDiv2.logDerivIntegral t δ 1 (codeBit_closed t) := by
+theorem base_proof (hd : Dual t δ) : SubdataAndModularForms.logDerivIntegral t δ 1 (codeBit_closed t) := by
   intro O hO f hf j
   obtain ⟨p, q, rfl⟩ := mem_coordField_iff.1 hf
   have h : ∀ p : MvPolynomial (Fin e) AlgNumbers, aeval t p ≠ 0 → (aeval t p)⁻¹ * δ j (aeval t p) ∈ O := fun p p0 => by
@@ -73,7 +73,7 @@ theorem base_proof (hd : Dual t δ) : hPowDiv2.logDerivIntegral t δ 1 (codeBit_
 theorem exists_root2 {c : ℂ} (hc : c ∈ AlgNumbers) {d : ℕ} (d0 : 0 < d) : ∃ b ∈ AlgNumbers, b ^ d = c := by
   obtain ⟨b, rfl⟩ := IsAlgClosed.exists_pow_nat_eq c d0
   exact ⟨b, IsIntegral.of_pow d0 hc, rfl⟩
-theorem exists_algebraic_same_valuation (hO : hPowDiv2.isGaussValued t O) {x : ℂ} (hx : x ∈ codeBit_closed t) : ∃ c ∈ AlgNumbers, O.valuation c = O.valuation x := by
+theorem exists_algebraic_same_valuation (hO : SubdataAndModularForms.isGaussValued t O) {x : ℂ} (hx : x ∈ codeBit_closed t) : ∃ c ∈ AlgNumbers, O.valuation c = O.valuation x := by
   have h : ∀ p : MvPolynomial (Fin e) AlgNumbers, ∃ c ∈ AlgNumbers, O.valuation c = O.valuation (aeval t p) := fun p => by
     by_cases p0 : aeval t p = 0
     · exact ⟨0, zero_mem _, by rw [p0]⟩
@@ -91,7 +91,7 @@ theorem exists_algebraic_same_valuation (hO : hPowDiv2.isGaussValued t O) {x : �
   obtain ⟨a, a1, a2⟩ := h p
   obtain ⟨b, b1, b2⟩ := h q
   exact ⟨a / b, div_mem a1 b1, by rw [map_div₀, map_div₀, a2, b2]⟩
-theorem val (hO : hPowDiv2.isGaussValued t O) {x : ℂ} (hx : IsIntegral (codeBit_closed t) x) : ∃ c ∈ AlgNumbers, O.valuation c = O.valuation x := by
+theorem val (hO : SubdataAndModularForms.isGaussValued t O) {x : ℂ} (hx : IsIntegral (codeBit_closed t) x) : ∃ c ∈ AlgNumbers, O.valuation c = O.valuation x := by
   classical
   by_cases x0 : x = 0
   · exact ⟨0, zero_mem _, by rw [x0]⟩
@@ -117,8 +117,8 @@ theorem val (hO : hPowDiv2.isGaussValued t O) {x : ℂ} (hx : IsIntegral (codeBi
   exact mul_ne_zero (by simpa using Polynomial.mem_support_iff.1 n1) (pow_ne_zero _ x0) h1
 
 theorem logDerivIntegral_of_isGalois (hd : Dual t δ) (E : IntermediateField (codeBit_closed t) ℂ) (L : IntermediateField E ℂ) [FiniteDimensional (codeBit_closed t) E]
-    [FiniteDimensional E L] [IsGalois E L] {ν : ℕ} (h : hPowDiv2.logDerivIntegral t δ ν E.toSubfield) :
-    hPowDiv2.logDerivIntegral t δ (ν * Module.finrank E L) L.toSubfield := by
+    [FiniteDimensional E L] [IsGalois E L] {ν : ℕ} (h : SubdataAndModularForms.logDerivIntegral t δ ν E.toSubfield) :
+    SubdataAndModularForms.logDerivIntegral t δ (ν * Module.finrank E L) L.toSubfield := by
   intro O hO f hf j
   have hAdjoinSubE : ∀ a ∈ codeBit_closed t, a ∈ E := fun a ha => E.algebraMap_mem ⟨a, ha⟩
   have hESubL : ∀ a ∈ E, a ∈ L := fun a ha => L.algebraMap_mem ⟨a, ha⟩
@@ -188,7 +188,7 @@ theorem exists_galois_closure_dvd_factorial {K : Type} [Field K] [CharZero K] [A
       ← Fintype.card_perm, ← Nat.card_eq_fintype_card]
     exact Subgroup.card_dvd_of_injective _ (Polynomial.Gal.galActionHom_injective _ ℂ)
 
-theorem main5 : hPowDiv2.logDerivIntegralityExtends := by
+theorem main5 : SubdataAndModularForms.logDerivIntegralityExtends := by
   refine fun e t δ hd => ⟨base_proof hd, fun E ν μ E' _ _ h hμ => ?_⟩
   obtain ⟨L, h1, _, _, m, rfl⟩ : ∃ L : IntermediateField E ℂ, E' ≤ L ∧ FiniteDimensional E L ∧ IsGalois E L ∧
       Module.finrank E L ∣ μ := by

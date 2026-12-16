@@ -9,11 +9,11 @@ import P.PureShimura.A.ArithmeticGroupCellStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.CellAssignment
+namespace PureShimura2.PadicLevelBounds.CellAssignment
 open Matrix Polynomial
 open L (harm)
 open E (ComplexSubfield)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 
 abbrev IsIntegralAutomorph := ℂ ≃+* ℂ
 section
@@ -198,4 +198,4 @@ theorem IsCompatibleIdempotent.dist_sq_le_of_segment (hε : ε ∈ lieCenter D.L
 theorem IsCompatibleIdempotent.cases {y : Vec2 D₁.n ℚ_[l]} (h : e₁ *ᵥ y = y) (σ : IsIntegralAutomorph) :
     b.J'.map σ *ᵥ (v.κ ∘ y) = 0 ∨ ∃ ρ, v.IsProductDecomp ρ ∧ IsRelated2 F σ ρ ∧ b.J'.map σ *ᵥ (v.κ ∘ y) = ρ ∘ (b.J' *ᵥ (v.κ ∘ y)) :=
   (em (On2 v F σ)).symm.imp (t.idem_mulVec_eq_iff.1 h σ) fun ⟨ρ, p, r⟩ => ⟨ρ, p, r, conj_mulVec_embed_eq_comp b p r y⟩
-end PureShimura2.hEAux7.CellAssignment
+end PureShimura2.PadicLevelBounds.CellAssignment

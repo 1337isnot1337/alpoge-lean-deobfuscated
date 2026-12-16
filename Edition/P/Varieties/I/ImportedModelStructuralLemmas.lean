@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 open MvPolynomial
 
-namespace ProjectiveVarieties2.W.hExponentPos
+namespace ProjectiveVarieties2.W.ChartIdealSaturation
 
 variable {N n : ℕ} {A : Type} [CommRing A] {I : Ideal (Poly2 N A)}
 
@@ -36,7 +36,7 @@ theorem hom {d : ℕ} (h : ∀ f, f ∈ I ↔ IsSaturated2 (Ideal.span {g | g �
   have h1 := Ideal.homogeneous_span (homogeneousSubmodule (Fin N) A) {g | g ∈ I ∧ g.IsHomogeneous d}
     (fun g hg => ⟨d, hg.2⟩) (m + e) he
   erw [decomposition.decompose'_apply] at h1
-  rwa [mul_comm, hSaturation3.homogeneousComponent_mul_of_isHomogeneous7 f _ (by simpa using (isHomogeneous_X A l).pow e) (Nat.le_add_left e m), Nat.add_sub_cancel,
+  rwa [mul_comm, LinearSubstitutionAndCauchyBinet.homogeneousComponent_mul_of_isHomogeneous7 f _ (by simpa using (isHomogeneous_X A l).pow e) (Nat.le_add_left e m), Nat.add_sub_cancel,
     mul_comm] at h1
 
 theorem up {d D : ℕ} (hD : d ≤ D) (h : ∀ f, f ∈ I ↔ IsSaturated2 (Ideal.span {g | g ∈ I ∧ g.IsHomogeneous d}) f) (f : Poly2 N A) :
@@ -66,13 +66,13 @@ theorem prime_saturation_move (hS : SmoothHypersurfaces2.SubstitutionLaws) (hMov
   generalize Matrix.GeneralLinearGroup.map φ g = g'
   generalize I.map (map φ) = M at *
   have hm : ∀ f, f ∈ hom_isSaturated (move g' M) ↔ SmoothHypersurfaces2.subst (g'⁻¹).val f ∈ hom_isSaturated M := fun f => by
-    rw [(hMove6 N k M g').2.2.2.1, ← (hMove6 N k (hom_isSaturated M) g').2.1, (hSaturation3.subst_inv_subst2 hS g' f).1]
+    rw [(hMove6 N k M g').2.2.2.1, ← (hMove6 N k (hom_isSaturated M) g').2.1, (LinearSubstitutionAndCauchyBinet.subst_inv_subst2 hS g' f).1]
   refine ⟨hom_isSaturated (move g' M), ⟨fun e => h1.ne_top ?_, fun {f f'} hf => ?_⟩, fun _ => Iff.rfl, fun f hf hh => ?_⟩
   · rw [Ideal.eq_top_iff_one] at e ⊢
     simpa [SmoothHypersurfaces2.subst] using (hm 1).1 e
   · rw [hm, hm]
     exact h1.mem_or_mem (by simpa [SmoothHypersurfaces2.subst] using (hm _).1 hf)
-  · rw [← (hSaturation3.subst_inv_subst2 hS g' f).1, h3 _ ((hm f).1 hf) ((hS N k f).2.2.1 _ 1 hh)]
+  · rw [← (LinearSubstitutionAndCauchyBinet.subst_inv_subst2 hS g' f).1, h3 _ ((hm f).1 hf) ((hS N k f).2.2.1 _ 1 hh)]
     simp [SmoothHypersurfaces2.subst]
 
 theorem map_map_comp3 {B k : Type} [CommRing B] [CommRing k] (ψ : A →+* B) (φ : B →+* k) :
@@ -106,4 +106,4 @@ theorem exists_point_of_prime_fibers [Nontrivial A] (h : ∀ (k : Type) [Field k
 theorem le {k : Type} [Field k] {w : Fin (n + 1) → Fin N → k} (h : LinearIndependent k w) : n + 1 ≤ N := by
   simpa using h.fintype_card_le_finrank
 
-end ProjectiveVarieties2.W.hExponentPos
+end ProjectiveVarieties2.W.ChartIdealSaturation

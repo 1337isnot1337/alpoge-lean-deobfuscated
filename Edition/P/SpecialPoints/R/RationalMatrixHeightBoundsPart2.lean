@@ -15,7 +15,7 @@ import P.PureShimura.C.CentralizerHeightBounds
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.W.CoordPolynomial
-open Matrix PureShimura2 PureShimura2.L PureShimura2.hDivMulLe.SameWeightHeightLe AlgebraicHeight Submodule
+open Matrix PureShimura2 PureShimura2.L PureShimura2.ModularFunctionBounds.SameWeightHeightLe AlgebraicHeight Submodule
 open PureShimura2.W (boundedIntegralGeneratorData isIrreducibleDatum AdmissibleExtension hasBoundedDenominator)
 
 variable {R N k l : ℕ} {a b c : Type} {M M' : Matrix a b ℚ} {q : ℚ}
@@ -132,10 +132,10 @@ theorem bounds_of_descended_height_witness (algebraic_height_properties : K.alge
   have e : ψ = (q • killingMatrix2 H.L ℚ)⁻¹ * (φᵀ * killingMatrix2 D.L ℚ) := by
     rw [← Y.p, nonsing_inv_mul_cancel_left _ _ (by rw [det_smul]; exact (mul_ne_zero (pow_ne_zero _ Y.q0.ne') d).isUnit)]
   have hAdjE := e ▸ (hAdjK.inv2 g c').mul g c' hMulBound.mono
-  have hApplied := ((hAdjK.mul g c' ((killingMatrix_heightBound g s').inv2 g c')).entrywise_bound_of_index_le g) ⟨0, hDivMulLe.GaloisTransferData.hNormLeR Y.S.hom.1⟩ ⟨0, hDivMulLe.GaloisTransferData.hNormLeR Y.S.hom.1⟩
+  have hApplied := ((hAdjK.mul g c' ((killingMatrix_heightBound g s').inv2 g c')).entrywise_bound_of_index_le g) ⟨0, ModularFunctionBounds.GaloisTransferData.hNormLeR Y.S.hom.1⟩ ⟨0, ModularFunctionBounds.GaloisTransferData.hNormLeR Y.S.hom.1⟩
   rw [smul_mul_assoc, mul_nonsing_inv _ d.isUnit, Matrix.smul_apply, one_apply_eq, smul_eq_mul, mul_one] at hApplied
   have hComponent := (algebraic_height_properties _ _ (exists_approx hApplied)).2.2.2.2.2.2 q rfl
-  have f := fun {m n} {M : Matrix (Fin m) (Fin n) ℚ} (h : ReducedFourVertexData (A 1 R) M) => hDivMulLe.GaloisTransferData.denomBound_mono (den algebraic_height_properties h) (Setup6.toPoint2 g le_rfl)
+  have f := fun {m n} {M : Matrix (Fin m) (Fin n) ℚ} (h : ReducedFourVertexData (A 1 R) M) => ModularFunctionBounds.GaloisTransferData.denomBound_mono (den algebraic_height_properties h) (Setup6.toPoint2 g le_rfl)
   exact ⟨⟨hApplied, by have := hComponent.2; rw [Int.abs_eq_natAbs] at this; exact_mod_cast this, hComponent.1, nat_ceil_le algebraic_height_properties hApplied, nat_ceil_le algebraic_height_properties (bounded_inv hApplied)⟩, hAdjE.entrywise_bound_of_index_le g,
     ⟨f (Q.entrywise_bound_of_index_le (k := 0) g h), f (p0.entrywise_bound_of_index_le g), f ((p0.mono.mul g c' hAdjE).entrywise_bound_of_index_le g)⟩, Y.xs2.elim fun W => (xs2 g algebraic_height_properties kernelBound tt s h W ·)⟩
 theorem exists_bounded_commuting_extension (s₀ : isIrreducibleDatum D) (s : Small2 D.L R) (c : ∀ ω ∈ boundedIntegralGeneratorData D, ω * t = t * ω) (d : hasBoundedDenominator (A 2 R) t) : ∃ c ≤ A 12 R, ∀ D' ι N X, AdmissibleExtension D D' ι N X →

@@ -12,7 +12,7 @@ noncomputable section
 namespace PureShimura2.LieFrameReduction.S
 open Matrix Complex PureShimura2.L PureShimura2.LT.M
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData FrameworkConditions)
-open hPowDiv2 (hMem8 complexRho Intertwining2)
+open SubdataAndModularForms (hMem8 complexRho Intertwining2)
 open LT.A (IsIntegralAutomorph Place2)
 open Top.U (padicVal hqMem3)
 variable {D : Datum2} {J : Vec2 D.n ℝ} {E : TriBits} {ι : Type} [Fintype ι] [DecidableEq ι] {h : ι → ℂ} {ν : IsIntegralAutomorph → ι → ℤ}

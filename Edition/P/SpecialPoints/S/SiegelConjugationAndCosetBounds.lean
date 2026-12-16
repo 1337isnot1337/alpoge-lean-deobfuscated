@@ -10,16 +10,16 @@ import P.SpecialPoints.A.AdjointCoordinateAndCommutatorBounds
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.B.IndexBound
-open Matrix PureShimura2 PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.R
+open Matrix PureShimura2 PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.R
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 extendModuli intMatrixToReal2 IsInfinitesimallySymplectic complex_structure_properties gram_bounds)
 open GrowthBounds (E Le)
 open W (IsTrivialOn realSquareMatrix)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul matrix_congr_iff_exists_smul)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul matrix_congr_iff_exists_smul)
 variable {g R : ℕ}
 
 theorem adjoin_eq_ev {σ : CoordinateFamily g} (h : σ ∈ siegelProof g) (hyPolar : (extendModuli σ)ᵀ = extendModuli σ) {W : MatrixFamily g ℝ} (s : IsInfinitesimallySymplectic W) :
     (extendModuli σ)⁻¹ * Wᵀ * extendModuli σ = hcLe2 σ * W * hcLe2 σ := ext_iff_trace_mul_right.2 fun Y => by
-  rw [← Siegel2.hErrorNonneg2.T.adjoin_eq_ev complex_structure_properties h s, ← trace_transpose (Yᵀ * _)]
+  rw [← Siegel2.ThetaAndLieBounds.T.adjoin_eq_ev complex_structure_properties h s, ← trace_transpose (Yᵀ * _)]
   simp only [transpose_mul, transpose_transpose, hyPolar, mul_assoc]
 theorem pow_bound_le_counting_bound (exists_lower_bound_of_four_places : Siegel2.ExplicitReducedMetricBounds) (hFrame7 : Siegel2.ExplicitIntegerTraceBound) (b : GrowthBounds.ScaleAtLeast65536 R) (gatherAt : SiegelReductionBound g R) (hgLeR : g ≤ R) : ∀ σ ∈ siegelProof g, ∃ δ : Siegel2.SubFamily g,
     ∀ (ι : Type) (A : ι → MatrixFamily g ℤ) (ν : ℝ), 0 < ν → (∀ u, IsInfinitesimallySymplectic (intMatrixToReal2 (A u)) ∧ digitIndex (hcLe2 σ) (intMatrixToReal2 (A u)) ≤ ν ∧
@@ -37,7 +37,7 @@ theorem pow_bound_le_counting_bound (exists_lower_bound_of_four_places : Siegel2
   have t : ∀ u, intMatrixToReal2 (δ.1 * A u * δ⁻¹.1) = intMatrixToReal2 δ.1 * intMatrixToReal2 (A u) * intMatrixToReal2 δ⁻¹.1 := fun u => by rw [intMatrixToReal_mul3, intMatrixToReal_mul3]
   have k : ∀ u, (extendModuli (Siegel2.act2 δ.1 σ))⁻¹ * (intMatrixToReal2 (δ.1 * A u * δ⁻¹.1))ᵀ * extendModuli (Siegel2.act2 δ.1 σ) =
       intMatrixToReal2 δ.1 * (hcLe2 σ * intMatrixToReal2 (A u) * hcLe2 σ) * intMatrixToReal2 δ⁻¹.1 := fun u => by
-    rw [t, adjoin_eq_ev r.1 w.1 (Siegel2.hErrorNonneg2.T.isInfinitesimallySymplectic_conj δ (h u).1), Siegel2.hErrorNonneg2.T.periodComplexStructure_action gram_bounds δ hσ]
+    rw [t, adjoin_eq_ev r.1 w.1 (Siegel2.ThetaAndLieBounds.T.isInfinitesimallySymplectic_conj δ (h u).1), Siegel2.ThetaAndLieBounds.T.periodComplexStructure_action gram_bounds δ hσ]
     simp only [mul_assoc, ← mul_assoc (intMatrixToReal2 δ⁻¹.1) (intMatrixToReal2 δ.1), intMatrixToReal_inv_mul, one_mul]
   refine hFrame7 _ _ ν (Set.range fun u => δ.1 * A u * δ⁻¹.1) w hNuPos ?_ _ ⟨u, rfl⟩ ?_ i j
   · rintro _ ⟨u, rfl⟩

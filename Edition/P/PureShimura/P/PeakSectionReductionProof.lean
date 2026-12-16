@@ -14,7 +14,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix Complex Filter Topology
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2 ProjectiveThetaImageInvariance)
@@ -217,4 +217,4 @@ theorem peak_section_reduction_holds (cn : ProjectiveThetaImageInvariance) (heig
     have hRDivCTwoEq : R / c₂ = 1 / (V : ℝ) := by rw [hR, hδ, hV]; exact inv_div_eq_one_div_nat_cast tReal T c₀ c₂ hTCastEq hTRealPos p2
     have hKCastEq : (K : ℝ) = 2 * (1 + c₀) * c₂ * 2 ^ c₂ := by rw [hK]; push_cast; ring
     exact weighted_tail_le_inv_cube K V k c₀ c₂ R hRDivCTwoEq hKCastEq ar hOneLeK
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

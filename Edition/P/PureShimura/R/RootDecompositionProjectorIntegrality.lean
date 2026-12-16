@@ -10,8 +10,8 @@ import P.PureShimura.R.RootDecompositionAndKillingFormComparison
 set_option autoImplicit false
 set_option pp.maxSteps 400
 noncomputable section
-namespace PureShimura2.EffectiveLieBound.hBOne
-open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.GeometricPointStabilizers.R PureShimura2.hEAux7
+namespace PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants
+open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K PureShimura2.GeometricPointStabilizers.R PureShimura2.PadicLevelBounds
 open Algebra (adjoin commute_of_mem_adjoin_self)
 open GeometricPointStabilizers (centralizerSet toFamily2)
 variable {n : ℕ} {L : LieLattice2 n} {e : SquareMatrix n ℂ} {S T : centralizerSet n ℂ} {s t : Vec2 n ℂ} (R : RootDecomposition L T)
@@ -258,4 +258,4 @@ theorem estimates_of_bounded_fibers : UnitOrbitFiniteness := by
     ((R.norm_charpoly_root_le b hbMem).2 j).1 (hχ j) ⟨fun u => u.elim (fun x => (hbNeZero ⟨(j, none), nofun⟩ ((sub_zero _).trans x.1)).elim) fun ⟨l, x, y⟩ =>
       by_contra fun r => hbNeZero ⟨(l, some j), fun t => r (Option.some.inj t ▸ y)⟩ (sub_eq_zero.2 x), fun u => .inr ⟨j, rfl, u⟩⟩⟩
 
-end PureShimura2.EffectiveLieBound.hBOne
+end PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants

@@ -9,7 +9,7 @@ import P.PureShimura.S.SingletonTagTransferAssembly
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.ThetaNormalization2
+namespace PureShimuraBounds2.ThetaCoordinateBounds.ThetaNormalization2
 open PureShimura2 PureShimuraBounds2.K
 theorem fixed_on_adjoin_of_fixed_on_set (σ : ℂ ≃+* ℂ) {S : Set ℂ} (h : ∀ z ∈ S, σ z = z) {z} (m : z ∈ IntermediateField.adjoin ℚ S) : σ z = z := by
   induction m using IntermediateField.adjoin_induction with
@@ -45,4 +45,4 @@ theorem evaluation_eq_and_mem_of_height_bounds (cn : EntrywiseAnalyticAt.Project
   exact (a1 _).trans ((g.mono (g.mono (max_le (l.trans (a3.trans (le_apply_of_ground_relation g _))) ((Nat.mul_le_mul a2 (m.2.2.trans a3)).trans hFFSqLe)))).trans
     (ground_iterate_mono_index g (j := 5) (k := 99) (by omega) B))
 
-end PureShimuraBounds2.hBetaLe5.ThetaNormalization2
+end PureShimuraBounds2.ThetaCoordinateBounds.ThetaNormalization2

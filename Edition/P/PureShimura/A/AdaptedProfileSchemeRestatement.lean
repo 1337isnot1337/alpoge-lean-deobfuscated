@@ -6,6 +6,6 @@ the same property stated in another namespace.
 import P.PureShimura.P.PolynomialGrowthAndChartPullbacks
 import P.PureShimura.T.ThetaHeightBoundStatementInterfaces
 
-namespace PureShimura2.hPowDiv2.J
+namespace PureShimura2.SubdataAndModularForms.J
 theorem rankStructure (h : Z.AdaptedProfileScheme) : AdaptedProfileScheme := h
-end PureShimura2.hPowDiv2.J
+end PureShimura2.SubdataAndModularForms.J

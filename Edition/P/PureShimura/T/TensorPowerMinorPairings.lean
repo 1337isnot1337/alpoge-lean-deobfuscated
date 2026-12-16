@@ -10,7 +10,7 @@ import P.PureShimura.E.EmbeddingExtensionAndPadicValuations
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ComplexStructure
+namespace PureShimura2.ModularFunctionBounds.ComplexStructure
 open Matrix Polynomial PureShimura2.EntrywiseAnalyticAt.G Function
 open NormedSpace (exp)
 section
@@ -165,4 +165,4 @@ theorem exists_fixed_vector_annihilated {n : ℕ} (r : (Fin n → ℝ) →ₗ[�
   refine ⟨X *ᵥ v, fun h => v0 ?_, by rw [mulVec_mulVec, Matrix.mul_assoc, u, Matrix.mul_one], ?_⟩
   · rw [← one_mulVec v, ← u, ← mulVec_mulVec, h, mulVec_zero]
   · rw [← mulVec_mulVec, mulVec_mulVec _ Y, mulVec_mulVec _ (Y * B), hMulVecZero, mulVec_zero]
-end PureShimura2.hDivMulLe.ComplexStructure
+end PureShimura2.ModularFunctionBounds.ComplexStructure

@@ -17,8 +17,8 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.Std
-open Matrix Complex Filter Topology PureShimura2.hPowDiv2
+namespace PureShimura2.ModularFunctionBounds.Std
+open Matrix Complex Filter Topology PureShimura2.SubdataAndModularForms
 open W (norm2 realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn approxClosure FrameworkConditions isLieEmbeddingWithBasepoint UniformApproximationBound2 isIrreducibleDatum AdmissibleExtension ExponentVector SubFamily)
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance hasFamilySizeWithAdvice)
 open L (hgZero2)
@@ -98,4 +98,4 @@ theorem approx_by_modular_form_explicit_holds (cn : ProjectiveThetaImageInvarian
       rw [ratMatrixToReal_mul, ratMatrixToReal_mul, realMatrix_intCast, realMatrix_intCast, mul_assoc, (cast_integral_matrix_inv_products γ.1).2, mul_one]; rfl, fun x m => (T.1 _ _ q.2 x m).2 γ γ.2⟩,
     fun z => ⟨let ⟨_, _, _, m⟩ := hLiftIntertwiner _ _ z.2; (T.1 _ _ z.2 _ m).1.1, q _ _ z.2⟩⟩
   exact ⟨u, coefficientSpace_of_bounded cn u1 hUBound, fun x m => (hUBound x m).1.trans (Nat.cast_le.2 hKAndConstBounds.2.2), fun i l m x n z => hUSpec ⟨(i, l), m⟩ x n fun _ => hASpec _ _ _ z⟩
-end PureShimura2.hDivMulLe.Std
+end PureShimura2.ModularFunctionBounds.Std

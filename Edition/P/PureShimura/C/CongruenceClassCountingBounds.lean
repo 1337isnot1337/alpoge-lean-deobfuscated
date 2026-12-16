@@ -7,12 +7,12 @@ import P.PureShimura.A.AutomorphismsFixingCellAssignments
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix PureShimura2.L
 open W (realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn approxClosure SubFamily isIrreducibleDatum)
 open N.A (cartanInnerProduct IsZeroWeightSupported TriBits Dual weightFiltration6 SizeAtMost2 inducedMap mem_weightSubmodule_iff weightSubmodule_le_of_basis_mem weightSubmodule_antitone basis_mem_weightSubmodule_self cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
+open scoped N.NilpotentOrbitDegeneration
 open NormedSpace (exp)
 variable {n : ℕ} {D : Datum2} {x x' y u v : Vec2 D.n ℝ} {P P' γ : IntGL D.n} {T : ℝ}
 
@@ -160,4 +160,4 @@ theorem weightLevelSet (l : D.n ≤ n) (t : 2 ≤ T) {A ι : Type} [Fintype ι] 
     · have := dim_sq_mul_le_pow l t ((height_bound_of_offdiag (s a').1).nonneg8 _) ((s a').one2 i)
       linarith [add_bound t this this, show (T ^ (n + 1)) ^ 2 = T ^ (n + n + 1 + 1) by ring]
 
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

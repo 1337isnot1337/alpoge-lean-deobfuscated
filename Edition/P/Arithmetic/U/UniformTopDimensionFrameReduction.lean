@@ -3398,7 +3398,7 @@ theorem frame_reduction_of_dimension_bound (hSpecDimBound : SpecializationDimens
   rw [fd, hFirstEq11]
   exact dim_max_eq_of_packed (c_var_swap_pairs S a ζ d i0 s1 t0)
 
-namespace hDim9
+namespace SpecializationScaleDimension
 
 def specializationScale {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (δ : F → F) (b : Fin 4 → F) : Fin 3 → F :=
@@ -6428,7 +6428,7 @@ theorem specialization_dimension_bound : SpecializationDimensionBound := by
   · rw [← hx]; exact hB.2.2.2 d
   · rw [← hx]; exact (hSelectNe.2 d).1
 
-end hDim9
+end SpecializationScaleDimension
 
 
 theorem frame_reduction_from_specialization (hR : DyadicOcticApproximationBounds) (hC : Choice) (hT : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K]
@@ -6442,7 +6442,7 @@ theorem frame_reduction_from_specialization (hR : DyadicOcticApproximationBounds
         SmallPrimaryBound D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) q)))) :
     size2 (max (selectedSecondaryBound D (S.w d) (S.δ d) a (algebraMap K F z)) (S.projectedUnitValuation 2 * X)) =
       size2 (max (selectedSecondaryBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z)) (S.projectedUnitValuation 2 * X)) := by
-  exact frame_reduction_of_dimension_bound hDim9.specialization_dimension_bound hR hC hT S a z X hz hs hB d h0 hNotIff
+  exact frame_reduction_of_dimension_bound SpecializationScaleDimension.specialization_dimension_bound hR hC hT S a z X hz hs hB d h0 hNotIff
 
 def selectionIndex3 (q : Fin 3 × Bool) : Fin 4 → Fin 4 :=
   if q.1 = 0 then (if q.2 then ![2, 3, 0, 1] else ![0, 1, 2, 3])

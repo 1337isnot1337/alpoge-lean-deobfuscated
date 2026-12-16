@@ -14,7 +14,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.BoundedReductionData
+namespace PureShimura2.SubdataAndModularForms.BoundedReductionData
 open Matrix Filter Topology Metric Siegel4.HasPermutationExpansion
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance)
 open EntrywiseAnalyticAt.P (arithmeticAction_mem_of_terms arithmeticAction_one_apply arithmeticAction_mul_apply action_mul6 finite_coord_valuations_below_one one_le_one_add_norm3)
@@ -98,4 +98,4 @@ theorem poincare_series_of_theta_invariance (cn : ProjectiveThetaImageInvariance
   exact ⟨⟨(EntrywiseAnalyticAt.P.tsum_mem_polynomialGrowth c ho (hu.mul_left _) hTransformBounds).1, fun γ i y hy => K.extendedGroupLaw k ⟨γ, i⟩ hy⟩, ⟨B ^ 2, fun y hy => by
     rw [← Real.sq_sqrt (g y hy).1.le, pow_right_comm, ← mul_pow]
     exact pow_le_pow_left₀ (by positivity) (hB y hy) 2⟩, fun y hy v e => hasSum_apply_of_summable_bound c ho (hu.mul_left _) hTransformBounds hy e⟩
-end PureShimura2.hPowDiv2.BoundedReductionData
+end PureShimura2.SubdataAndModularForms.BoundedReductionData

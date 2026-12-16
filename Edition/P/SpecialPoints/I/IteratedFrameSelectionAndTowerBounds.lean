@@ -61,7 +61,7 @@ theorem htBound6 : algebraicRelationHeightBound := fun k _ s R w z b l ⟨Q, hQD
   rw [← show (fun o : Option (Fin s) => o.elim z w) ∘ extendIndex some none = fun o => o.elim z w from
     funext fun o => by cases o <;> rfl] at hQFormula hDeltaLe
   have c : LocalAlgebraicChart (R + 1) 0 (fun o : Option (Fin s) => o.elim z w) some fun o => o.elim Q fun a => X none - X (some a) :=
-    ⟨fun f p => constantLift (totalDegree_eq_zero_iff_eq_C.1 (Nat.le_zero.1 (hTwoLeShift.weight_polynomial_matrix_bound _ _ _ _ p).1)),
+    ⟨fun f p => constantLift (totalDegree_eq_zero_iff_eq_C.1 (Nat.le_zero.1 (PolynomialCoefficientEstimates.weight_polynomial_matrix_bound _ _ _ _ p).1)),
       Option.rec (Condition.mono hQDefinable R.le_succ) fun a => (bounded_X_sub_X2 none (some a)).mono (by omega),
       Option.rec hQFormula fun a => by simp [extendIndex], Option.rec hDeltaLe fun a => by simp, fun _ => rfl⟩
   have := (MixedShimura2.Special2.ResidueBox.normHeight_le_tupleHeight _ none).trans ((c.ht (le_trans b R.le_succ) (by simpa) (by simp; omega)).trans (mul_le_mul_of_nonneg_right

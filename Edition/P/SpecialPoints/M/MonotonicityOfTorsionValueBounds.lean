@@ -8,9 +8,9 @@ import P.SpecialPoints.I.IteratedGrowthBoundConversions
 import P.PureShimura.A.AutomorphicFormsAndChartDerivations
 
 set_option autoImplicit false
-namespace PureShimuraBounds2.hBetaLe5
+namespace PureShimuraBounds2.ThetaCoordinateBounds
 open PureShimura2 PureShimura2.Datum2
-open hPowDiv2 (GradingRep)
+open SubdataAndModularForms (GradingRep)
 variable {F G : ℕ → ℕ} {D : Datum2} {R R' B B' j k r M : ℕ} {κ : Type}
 theorem ack_iterate_comp (j k R : ℕ) : A j (A k R) = A (j + k) R := (Function.iterate_add_apply _ _ _ _).symm
 theorem ack_monotone (j : ℕ) : Monotone (A j) := (ack_mono_right 6).iterate j
@@ -49,7 +49,7 @@ theorem fiberTranslationCentralizer.mono {y} (h : fiberTranslationCentralizer D 
 theorem HasScaledHomogeneousExpansion.mono {K K' : ℂ → Prop} {η : _ → Fin r → ℂ} {f : _ → κ → ℂ} (h : HasScaledHomogeneousExpansion D K j η f) (l : ∀ z, K z → K' z) : HasScaledHomogeneousExpansion D K' j η f :=
   h.imp fun _ => .imp fun _ u => ⟨u.1, fun i => ⟨(u.2 i).1, fun m => l _ ((u.2 i).2.1 m), (u.2 i).2.2⟩⟩
 theorem faithful_of_theta_system {η : _ → Fin r → ℂ} (h : scaleFactor5.ExpansionTermIndex M k η) : IndependentExpansion D M k η := ⟨h.2.2.2.1, h.2.1, fun j f => ⟨h.2.2.2.2 j f, fun ⟨P, a, b⟩ =>
-  hLtMulDivSucc.K.homogeneous_congr (hLtMulDivSucc.K.homogeneous_eval_weighted (wt := 1) (fun o => (mul_one k).symm ▸ h.2.2.1 o) a) b⟩⟩
+  ModelValuationsAndHeights.K.homogeneous_congr (ModelValuationsAndHeights.K.homogeneous_eval_weighted (wt := 1) (fun o => (mul_one k).symm ▸ h.2.2.1 o) a) b⟩⟩
 variable (f : F ≤ G) (l : R ≤ R')
 include f
 theorem ModularEmbeddingData.mono {Γ} {u : _ → Fin r → ℂ} (h : ModularEmbeddingData F D B Γ k u) : ModularEmbeddingData G D B Γ k u :=
@@ -79,4 +79,4 @@ theorem HasCoordinateColumns.mono (h : HasCoordinateColumns F D R) : HasCoordina
 theorem Has2.mono {P Q : ∀ (_ _ : ℕ) {r : ℕ}, (Vec2 D.n ℝ → Fin r → ℂ) → Prop} (h : Has2 F D P R) (q : ∀ M w r η, @P M w r η → Q M w η) :
     Has2 G D Q R' := fun B b M m x y z => let ⟨w, r, η, a, c, d, e⟩ := h B (l.trans b) M m x y z
   ⟨w, r, η, a, c.trans (f _), q _ _ _ _ d, e.mono f le_rfl⟩
-end PureShimuraBounds2.hBetaLe5
+end PureShimuraBounds2.ThetaCoordinateBounds

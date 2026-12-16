@@ -11,7 +11,7 @@ import P.Siegel.C.ComplexPolynomialCoefficientEstimates
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H
+namespace PureShimura2.ModelValuationsAndHeights.H
 open MvPolynomial W V K
 open BoundedIntegralClosure (AlgebraicIntegers)
 open Siegel2.F (AlgNumbers)
@@ -25,7 +25,7 @@ theorem norm_coeff_le_of_unit_circle {P : ℂ[X]} {c : ℝ} (h : ∀ z, ‖z‖ 
   have hNormOne := w.norm'_eq_one (by omega)
   have e : ∑ k : Fin N, P.eval (ω ^ (k : ℕ)) * (ω ^ m)⁻¹ ^ (k : ℕ) = P.coeff m * N := by
     simp only [eval_eq_sum_range' n1, Finset.sum_mul, mul_assoc, pow_right_comm ω (_ : Fin N), ← mul_pow]
-    rw [Finset.sum_comm, Finset.sum_congr rfl fun i u => by rw [← Finset.mul_sum, Siegel2.FrobeniusProjectiveFiltration.hTwoLeShift.trace_zero_on_real_span w (Finset.mem_range.1 u) hmLt]]
+    rw [Finset.sum_comm, Finset.sum_congr rfl fun i u => by rw [← Finset.mul_sum, Siegel2.FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.trace_zero_on_real_span w (Finset.mem_range.1 u) hmLt]]
     simp [hmLt]
   have := (congrArg norm e).ge.trans ((norm_sum_le _ _).trans (Finset.sum_le_card_nsmul _ _ c fun k _ => by
     simpa [hNormOne] using h (ω ^ (k : ℕ)) (by simp [hNormOne])))
@@ -148,4 +148,4 @@ theorem SizeAtMost2.shiftedPolynomial (h : SizeAtMost2 B Q q) (m : ℕ) : SizeAt
   gcongr
   nlinarith [Real.add_one_le_exp 1, norm_nonneg v]⟩
 
-end PureShimura2.hLtMulDivSucc.H
+end PureShimura2.ModelValuationsAndHeights.H

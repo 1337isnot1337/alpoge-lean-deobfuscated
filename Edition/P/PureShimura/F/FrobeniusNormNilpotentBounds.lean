@@ -9,7 +9,7 @@ import Mathlib
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.hEAux7.Bounds22
+namespace PureShimura2.PadicLevelBounds.Bounds22
 open Matrix Finset
 variable {n : ℕ} {A B J V G θ P : Matrix (Fin n) (Fin n) ℝ} {m η : ℝ}
 
@@ -189,4 +189,4 @@ theorem pow_card_eq_zero_of_isNilpotent {N : Matrix (Fin n) (Fin n) ℚ} (h : Is
   have := aeval_self_charpoly N
   rw [sub_eq_zero.1 (isNilpotent_charpoly_sub_pow_of_isNilpotent h).eq_zero] at this
   simpa using this
-end PureShimura2.hEAux7.Bounds22
+end PureShimura2.PadicLevelBounds.Bounds22

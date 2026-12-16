@@ -8,7 +8,7 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hKDLeW
+namespace PureShimura2.HolomorphicDomainCharts
 open Metric Filter Topology Set
 
 theorem swapLabel {E F : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F] {f : E → F}
@@ -224,4 +224,4 @@ theorem exists_common_translate : ∃ C > 0, ∃ O ∈ 𝓝 (1 : G), ∀ u ∈ O
     have := hNormLe27.trans ((norm_fst_le p).trans (mem_closedBall_zero_iff.1 hp))
     exact mul_le_mul_of_nonneg_left (by linarith) c0.le
 end SubFamily
-end PureShimura2.hKDLeW
+end PureShimura2.HolomorphicDomainCharts

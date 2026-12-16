@@ -11,7 +11,7 @@ noncomputable section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 HasIntegralHeightBound)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 def ExistsSmallNondividingPrime : Prop := ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 0 R₀ ∧

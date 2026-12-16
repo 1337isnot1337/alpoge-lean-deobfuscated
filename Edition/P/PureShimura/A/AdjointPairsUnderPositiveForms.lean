@@ -7,7 +7,7 @@ pairs.
 import Mathlib
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SymplecticModel
+namespace PureShimura2.ModularFunctionBounds.SymplecticModel
 open Matrix Finset
 
 variable {n n' : Type} [Fintype n] [Fintype n'] {G M M' N N' u u' : Matrix n n ℝ} {c c' : ℝ} {x y : n → ℝ}
@@ -188,4 +188,4 @@ theorem uniform_genus_bound_of_auxiliaries {U : Matrix (n ⊕ n) (n ⊕ n) ℝ} 
   · rw [nonsing_inv_nonsing_inv _ u, nonsing_inv_mul_cancel_right _ _ u, ← k, ← mul_assoc, eq_sub_of_add_eq e.1, sub_mul,
       mul_nonsing_inv_cancel_right _ _ u]
     simp
-end PureShimura2.hDivMulLe.SymplecticModel
+end PureShimura2.ModularFunctionBounds.SymplecticModel

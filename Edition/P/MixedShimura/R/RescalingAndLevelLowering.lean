@@ -20,11 +20,11 @@ theorem proportional_trans4 {κ : Type} {x y z : κ → ℂ} (h : NonzeroScalarP
   let ⟨s, a, b⟩ := h; let ⟨t, c, d⟩ := h'; ⟨t * s, mul_ne_zero c a, by rw [d, b, mul_smul]⟩
 theorem FiniteCoords.arithmetic_action_inv_cancel (H : FiniteCoords) {γ : SubFamily (g + r)} {T : CoordinateFamily (g + r)} (a : FixesLowVectors γ) (t : T ∈ siegelBlockMatrices g r) :
     act2 γ.1 (act2 γ⁻¹.1 T) = T ∧ act2 γ⁻¹.1 (act2 γ.1 T) = T :=
-  ⟨by rw [← H.action_mul_apply3 (FixesLowVectors.inv2 a) a t, mul_inv_cancel, hMulBound6.arithmeticAction_one_apply H.routing_lower_bound],
-    by rw [← H.action_mul_apply3 a (FixesLowVectors.inv2 a) t, inv_mul_cancel, hMulBound6.arithmeticAction_one_apply H.routing_lower_bound]⟩
+  ⟨by rw [← H.action_mul_apply3 (FixesLowVectors.inv2 a) a t, mul_inv_cancel, CongruenceAndGaloisLifting.arithmeticAction_one_apply H.routing_lower_bound],
+    by rw [← H.action_mul_apply3 a (FixesLowVectors.inv2 a) t, inv_mul_cancel, CongruenceAndGaloisLifting.arithmeticAction_one_apply H.routing_lower_bound]⟩
 def projectiveStabilizer (H : FiniteCoords) {κ : Type} (θ : CoordinateFamily (g + r) → κ → ℂ) : Subgroup (SubFamily (g + r)) where
   carrier := {γ | FixesLowVectors γ ∧ ∀ T ∈ siegelBlockMatrices g r, NonzeroScalarProportional (θ T) (θ (act2 γ.1 T))}
-  one_mem' := ⟨FixesLowVectors.one2, fun T _ => by rw [hMulBound6.arithmeticAction_one_apply H.routing_lower_bound]; exact proportional_refl _⟩
+  one_mem' := ⟨FixesLowVectors.one2, fun T _ => by rw [CongruenceAndGaloisLifting.arithmeticAction_one_apply H.routing_lower_bound]; exact proportional_refl _⟩
   mul_mem' := fun a b => ⟨FixesLowVectors.mul a.1 b.1, fun T t => by
     rw [H.action_mul_apply3 b.1 a.1 t]; exact proportional_trans4 (b.2 T t) (a.2 _ (H.arithmetic_action_mem b.1 t))⟩
   inv_mem' := fun a => ⟨FixesLowVectors.inv2 a.1, fun T t => proportional_symm4 (by
@@ -159,7 +159,7 @@ theorem theta_add_integer (τ : CoordinateFamily g) (y : SymplecticIndex g → �
       fun j => (n j : ℂ) + -(y (.inr j) : ℂ) := by
     funext j; simp
   simp only [Pi.add_apply]
-  rw [e, ← hMulBound6.ex_add, ← mul_one (ex (_ + (_ - _))), ← hMulBound6.ex_eq_of_integer_shift (∑ j, n j * m (.inl j)), ← hMulBound6.ex_add, symplectic_pairing_eq_sum]
+  rw [e, ← CongruenceAndGaloisLifting.ex_add, ← mul_one (ex (_ + (_ - _))), ← CongruenceAndGaloisLifting.ex_eq_of_integer_shift (∑ j, n j * m (.inl j)), ← CongruenceAndGaloisLifting.ex_add, symplectic_pairing_eq_sum]
   congr 1
   generalize (fun j => (n j : ℂ) + -(y (.inr j) : ℂ)) ⬝ᵥ τ *ᵥ (fun j => (n j : ℂ) + -(y (.inr j) : ℂ)) = q
   push_cast
@@ -190,7 +190,7 @@ theorem fiber_bound_of_surj (hM : 0 < M) (w : SymplecticIndex g → ℤ) (x : La
   refine ⟨ex ((logDeriv2 (fun i => l i) q - logDeriv2 p (q + (fun i => (l i : ℝ)) - p) + ∑ j, (l (.inl j) : ℂ) * l (.inr j)) / 2),
     fun τ y => ?_⟩
   rw [show p + (y + (q + (fun i => (l i : ℝ)) - p)) = q + y + fun i => (l i : ℝ) by abel, theta_add_integer, ← mul_assoc,
-    ← mul_assoc, mul_right_comm, ← hMulBound6.ex_add, ← hMulBound6.ex_add, ← hMulBound6.ex_add]
+    ← mul_assoc, mul_right_comm, ← CongruenceAndGaloisLifting.ex_add, ← CongruenceAndGaloisLifting.ex_add, ← CongruenceAndGaloisLifting.ex_add]
   congr 2
   simp only [logDeriv2, Matrix.mulVec_add, Matrix.mulVec_sub, dotProduct_add, dotProduct_sub, add_dotProduct, sub_dotProduct]
   push_cast; ring

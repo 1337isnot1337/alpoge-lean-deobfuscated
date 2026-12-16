@@ -28,7 +28,7 @@ theorem isLatticeSection_product (hPos22 : CellAssignment Ω) (he : IsSymplectic
   obtain ⟨N', hN'⟩ := he.id_sub.linear
   have scale (a b : V (Fin g)) : ((2 ^ 2 : ℕ) : ℝ) * sym ((c : ℝ) • (a - e a)) ((c : ℝ) • (b - e b)) +
       ((2 ^ 2 : ℕ) : ℝ) * sym ((c : ℝ) • e a) ((c : ℝ) • e b) = (((2 * c) ^ 2 : ℕ) : ℝ) * sym a b := by
-    rw [hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right, ← sym_complement_add_projection he a b]
+    rw [PiIExponential.sym_smul_left, PiIExponential.sym_smul_right, PiIExponential.sym_smul_left, PiIExponential.sym_smul_right, ← sym_complement_add_projection he a b]
     push_cast
     ring
   refine ⟨?_, fun l hl => funext fun x => ?_⟩
@@ -38,7 +38,7 @@ theorem isLatticeSection_product (hPos22 : CellAssignment Ω) (he : IsSymplectic
       (Fin.forall_fin_two.2 ⟨hN', hN⟩) (k := (((2 * c) ^ 2 : ℕ) : ℝ)) (fun a b => by
         rw [Fin.sum_univ_two, ← scale]
         simp only [Matrix.cons_val_zero, Matrix.cons_val_one, LinearMap.sub_apply, LinearMap.id_apply,
-          hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right]
+          PiIExponential.sym_smul_left, PiIExponential.sym_smul_right]
         ring)
     convert this using 1
     funext x
@@ -55,7 +55,7 @@ theorem isLatticeSection_product (hPos22 : CellAssignment Ω) (he : IsSymplectic
     have hex : ex (((((2 * c) ^ 2 : ℕ) : ℝ) : ℂ) * (sym (withTensor l) x : ℂ)) =
         ex ((((2 ^ 2 : ℕ) : ℝ) : ℂ) * (sym (localShiftPoint m₁) ((c : ℝ) • (x - e x)) : ℂ)) *
           ex ((((2 ^ 2 : ℕ) : ℝ) : ℂ) * (sym (localShiftPoint m₂) ((c : ℝ) • e x) : ℂ)) := by
-      rw [← hBetaLe5.ex_add, ← hm₁, ← hm₂]
+      rw [← PiIExponential.ex_add, ← hm₁, ← hm₂]
       congr 1
       exact_mod_cast (scale (withTensor l) x).symm
     rw [s₁, s₂, ← e₁, ← e₂, hex]

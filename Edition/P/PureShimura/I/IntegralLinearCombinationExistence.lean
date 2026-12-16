@@ -9,7 +9,7 @@ import P.PureShimura.P.PolynomialGrowthAndOptionCoefficientLemmas
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.K
+namespace PureShimura2.ModelValuationsAndHeights.K
 open Matrix MvPolynomial W W.Closure4 A Filter Topology
 
 variable {D : Datum2} {M w r Δ Y : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {y : Vec2 D.n ℝ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ}
@@ -30,7 +30,7 @@ theorem basis_self_weighted_system (E : CoordinateRankEmbedding D M w z Δ) : de
   exact ⟨fun i => (mul_one w).symm ▸ E.coordForm i, fun _ => rfl, fun _ _ => rfl⟩
 theorem combination_homogeneous (E : CoordinateRankEmbedding D M w z Δ) (A : Fin (domainComplexDimension D + 1) → Fin r → ℂ) (j : Fin (domainComplexDimension D + 1)) : D.IsAutomorphicForm M w (linearCoordinates z A · j) := by
   exact homogeneous_sum2 _ fun i _ => homogeneous_const_mul _ (E.coordForm i)
-theorem wronskian_combination_homogeneous (pr : hPowDiv2.QuotientGrowthBound) (E : CoordinateRankEmbedding D M w z Δ) (hβ : ExpansionTermIndex D β) (A : Fin (domainComplexDimension D + 1) → Fin r → ℂ) :
+theorem wronskian_combination_homogeneous (pr : SubdataAndModularForms.QuotientGrowthBound) (E : CoordinateRankEmbedding D M w z Δ) (hβ : ExpansionTermIndex D β) (A : Fin (domainComplexDimension D + 1) → Fin r → ℂ) :
     D.IsAutomorphicForm M (w * (domainComplexDimension D + 1) + 1) (directionalJetDet D β (linearCoordinates z A)) := by
   exact (pr D M w _ (linearCoordinates z A) β id E.pos.2.1 E.pos.2.2.1 (combination_homogeneous E A) hβ).1
 theorem subalgebra_eq_top_of_generators2 {M' : ℕ} (E : CoordinateRankEmbedding D M w z Δ) (M0 : 0 < M') (S : depth4 M' w z wt u ι) (h : IntegralOverCoordinates z A) (T : Subalgebra ℂ (CoordinateRing5 D.X wt u))
@@ -53,7 +53,7 @@ theorem complementDigitSum.squareZeroMap {M' : ℕ} (S : depth4 M' w z wt u ι) 
   have hg : ∀ o : Option (Fin (domainComplexDimension D + 1)), IsWeightedHomogeneous wt (o.elim f fun j => linearForm12 ι (A j)) (optionWeights k o) := fun o => by
     cases o
     exacts [hf, S.linearForm12 _]
-  obtain ⟨-, n, n1, H, h1, h2⟩ := hLtMulDivSucc.A.squareZeroMap hd _ ((algebraicIndependent_iff2 fun j => S.x (J j)).2 (by
+  obtain ⟨-, n, n1, H, h1, h2⟩ := ModelValuationsAndHeights.A.squareZeroMap hd _ ((algebraicIndependent_iff2 fun j => S.x (J j)).2 (by
     simpa only [eval_X, S.eq] using c.indicator2 (fun j => (E.coordForm (J j)).1.1) EntrywiseAnalyticAt.P.base_point_mem_domain hIndexJ)) k _ hg h
   refine ⟨n, n1, H, h1, h2, fun j F hF => ?_, fun p hp => ?_⟩
   · rw [← h2, cone_hom_eq_zero_iff_of_weightedHom (estimates6.weightedHomogeneous_aeval hg hF)]
@@ -125,7 +125,7 @@ theorem complementDigitSum.exists_integral_completion_of_dot_one (hy : y ∈ D.X
     cases o <;> simp [hL, Algebra.smul_def]
   exact fun j => mem_of_smul_mem2 T (c := x 0) (left_ne_zero_of_mul hp) (by simpa using T.add_mem (h4 j) (T.smul_mem h5 (x j)))
 set_option maxHeartbeats 800000 in
-theorem complementDigitSum.exists_normalized_integral_combination (pr : hPowDiv2.QuotientGrowthBound) (sd : DenseTransverseLinearMaps) (hy : y ∈ D.X) : ∃ A, IntegralOverCoordinates z A ∧ linearCoordinates z A y = Fin.cons 1 0 ∧ IsSmallAtCusp M z 1 (linearCoordinates z A · 0) ∧
+theorem complementDigitSum.exists_normalized_integral_combination (pr : SubdataAndModularForms.QuotientGrowthBound) (sd : DenseTransverseLinearMaps) (hy : y ∈ D.X) : ∃ A, IntegralOverCoordinates z A ∧ linearCoordinates z A y = Fin.cons 1 0 ∧ IsSmallAtCusp M z 1 (linearCoordinates z A · 0) ∧
     ∀ x ∈ D.X, (∀ j : Fin (domainComplexDimension D), linearCoordinates z A x j.succ = 0) → linearCoordinates z A x 0 ≠ 0 → directionalJetDet D β (linearCoordinates z A) x ≠ 0 := by
   obtain ⟨a, ha, hd⟩ : ∃ a : Fin r → ℂ, a ⬝ᵥ z y = 1 ∧ IsSmallAtCusp M z 1 fun x => a ⬝ᵥ z x := by
     obtain ⟨a, h1, h2⟩ := E.exists_uniform_bound8 y hy
@@ -185,4 +185,4 @@ theorem complementDigitSum.exists_normalized_integral_combination (pr : hPowDiv2
   · refine hNonvanish l x hx h2 h3 (l1 _ (c.inv x hx).1 ?_ ?_) <;> simp only [(c.inv x hx).2]
     exacts [h4, funext fun j => (e1 l x j).symm.trans (h2 j)]
 
-end PureShimura2.hLtMulDivSucc.K
+end PureShimura2.ModelValuationsAndHeights.K

@@ -8,7 +8,7 @@ import P.PureShimura.P.PadicChartAndGaugeBasicLemmas
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
 open Lie (isAutomorphismMatrix)
 open Transfer4 (WeightedLieData)
@@ -195,4 +195,4 @@ theorem slotDegree (w : boundedFiberWitnesses) (hPt : ChartSectionDensityFacts) 
     simp only [rat_cast_int_matrix_mulVec, Matrix.mul_assoc, ratMatrix_mul_inv_of_isogeny t1, Matrix.mul_one] at this
     exact (one_smul _ _).trans this
 
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

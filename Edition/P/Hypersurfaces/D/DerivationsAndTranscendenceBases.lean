@@ -6,7 +6,7 @@ transcendence bases.
 
 import Mathlib
 
-namespace SmoothHypersurfaces2.hFamily7
+namespace SmoothHypersurfaces2.DerivationsAndTranscendence
 open IntermediateField
 open scoped IntermediateField.algebraAdjoinAdjoin
 variable {k K L ι : Type} [Field k] [CharZero k] [Field K] [Field L] [Algebra k K] [Algebra K L] [Algebra k L] [IsScalarTower k K L]
@@ -76,4 +76,4 @@ theorem derivation_eq_sum_transcendence_basis {p : ℕ} {τ : Fin p → K} {δ :
     exact congrArg _ ((congrFun (map_sum (Derivation.coeFnAddMonoidHom : Derivation k K L →+ K → L) _ _) x).trans ((Finset.sum_apply _ _ _).trans (Finset.sum_congr rfl fun a _ => mul_comm _ _)))
   refine sub_eq_zero.1 ((e x).symm.trans (derivation_eq_zero_of_is_algebraic_adjoin _ (Set.forall_mem_range.2 fun a => ?_) (b.isAlgebraic_field.1 x)))
   simp [e, h]
-end SmoothHypersurfaces2.hFamily7
+end SmoothHypersurfaces2.DerivationsAndTranscendence

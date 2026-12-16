@@ -9,7 +9,7 @@ import P.PureShimura.C.ChevalleySubgroupsAndBasicRelations
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.ChartAmalgamation
+namespace PureShimura2.FrobeniusChartsAndTransfer.ChartAmalgamation
 open Matrix LatticeModel LatticeModel.TriBits centralizerSet
 open Ideal (mem_span_singleton mem_span_singleton_self)
 open Ideal.Quotient (mk)
@@ -102,4 +102,4 @@ theorem regularity4 : regularityProp := fun _ _ H s => (curve_point_gives_soluti
   rw [Matrix.map_mul, det_mul, map_weightPowerDiagonal, diagScale, det_diagonal, Finset.prod_pow_eq_pow_sum]
   exact (r.pow _).mul (isUnit_det2 ((γ.mem_lieAut_of_mem_G h).1.map j.mapMatrix)).isRegular⟩
 
-end PureShimura2.hCoordBounds.ChartAmalgamation
+end PureShimura2.FrobeniusChartsAndTransfer.ChartAmalgamation

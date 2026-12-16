@@ -23,7 +23,7 @@ theorem eventually_exists_place_extending {K F : Type} [Field K] [Field F] (f : 
     from RingHom.mem_ker.1 (hs ▸ Submodule.subset_span hP : P ∈ RingHom.ker ((germRingHom4 K).comp ψ)))] with n h
   have le : RingHom.ker ((germRingHom4 K).comp ψ) ≤ RingHom.ker (f.comp ((Pi.evalRingHom _ n).comp ψ)) :=
     hs ▸ Submodule.span_le.2 fun P hP => (congrArg f (h P hP)).trans f.map_zero
-  obtain ⟨z, hz⟩ := hSpecialize6.exists_point_of_bounded _ _ fun P h => le h
+  obtain ⟨z, hz⟩ := AffineLogJacobian.exists_point_of_bounded _ _ fun P h => le h
   refine ⟨z, fun g hg => ?_⟩
   obtain ⟨h1, h2⟩ := hz g (X ⟨g, hg⟩) 1 (by rw [map_one]; exact one_ne_zero) (by
     rw [map_one, mul_one]; exact ((congrArg (germRingHom4 K) (x ⟨g, hg⟩)).trans (out_coe_eq g)).symm)

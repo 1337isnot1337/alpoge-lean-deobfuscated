@@ -11,7 +11,7 @@ import P.PureShimura.R.ReductionExistenceFinal
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix PureShimura2.L LieModule LieAlgebra
 open PureShimura2 Polynomial
 theorem projection_witness_of_irreducible (D : Datum2) (hS : W.isIrreducibleDatum D) : PureShimuraBounds2.EffectiveStabilizerBounds.algebraProjectionWitness D (2 * D.n ^ 2 + 1) := by
@@ -71,12 +71,12 @@ theorem projection_witness_of_irreducible (D : Datum2) (hS : W.isIrreducibleDatu
     rw [Nat.cast_mul, mul_comm (N : ℂ), mul_assoc]
     have hri : IsIntegral ℤ (r : ℂ) := by simpa using (isIntegral_algebraMap (R := ℤ) (A := ℂ) (x := (r : ℤ)))
     exact hri.mul (TaggedMatrixRank.isIntegral_natCast_mul_root hA hχ)
-end PureShimura2.hEAux7
-namespace PureShimura2.hEAux7.CellAssignment
+end PureShimura2.PadicLevelBounds
+namespace PureShimura2.PadicLevelBounds.CellAssignment
 open Matrix NumberField
 open E (ComplexSubfield)
 open W (isIrreducibleDatum AdmissibleExtension)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 theorem exists_indexed_projection_witness (hA : Siegel2.F.domainAutomorphismProperties) (hB : totallyRealDescentStatement) : ∀ D, isIrreducibleDatum D → ∀ f, ∃ c ≤ ((killingMatrix2 D.L ℤ).det.natAbs + 1) * (D.n * f + 1), PureShimuraBounds2.EffectiveStabilizerBounds.indexedProjectionWitness D f c := by
   classical
   refine fun D hDBound f => ⟨((killingMatrix2 D.L ℤ).det.natAbs + 1) * (D.n * f + 1), le_rfl, fun F _ ε tr hf hFieldCondition id ε0 hε sc => ?_⟩
@@ -169,4 +169,4 @@ theorem exists_indexed_projection_witness (hA : Siegel2.F.domainAutomorphismProp
   · rw [Int.natAbs_mul, ← mul_assoc]; exact dvd_mul_right _ _
   · rw [hKillingMulJEq, ← PureShimura2.L.killing_matrix_transpose, ← transpose_mul]; exact hDiscrMulEntryIntegral j i
   · rw [Int.natAbs_mul, mul_comm]; exact dvd_mul_left _ _
-end PureShimura2.hEAux7.CellAssignment
+end PureShimura2.PadicLevelBounds.CellAssignment

@@ -7,7 +7,7 @@ import P.ExplicitBounds.L.LocalSchemesAndExteriorCoordinates
 section
 
 noncomputable section
-namespace ArithBounds.SubspaceTheorem2.hHouse4
+namespace ArithBounds.SubspaceTheorem2.FiltrationPlaceBounds
 open _root_.NumberField
 
 variable {K : Type} [Field K] [NumberField K]
@@ -36,4 +36,4 @@ theorem exp_filtration_eq_place_product {n R : ℕ} (L : Fin R → Fin n → K)
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [Real.exp_nat_mul, Real.exp_log (finite_place_norm_pos v), zpow_neg, zpow_natCast]
 
-end ArithBounds.SubspaceTheorem2.hHouse4
+end ArithBounds.SubspaceTheorem2.FiltrationPlaceBounds

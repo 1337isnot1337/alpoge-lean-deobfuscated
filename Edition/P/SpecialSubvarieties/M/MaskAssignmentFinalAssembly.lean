@@ -25,7 +25,7 @@ theorem low : MixedShimura2.periodMatrix3.DuplicationModelHeightLowerBound :=
 theorem maskAssignment_key_statement (o : CombinedHypotheses) (k : MixedShimura2.periodMatrix3.KeyVanishingStatement) : MixedShimura2.periodMatrix3.TrivialUnipotentOptimal :=
   MixedShimura2.periodMatrix3.maskAssignment_key_statement (optimal_lie_block_assembly ⟨⟩) (optimal_minor_assembly ⟨⟩) (G.homogeneousHeight_holds hDist9_2.alg o.size)
     (MixedShimura2.periodMatrix3.ActiveKeysBounded.integralMatrixAction (optimal_assembled_bundle ⟨⟩) (optimal_lie_block_assembly ⟨⟩) (optimal_theta_assembly ⟨⟩) (optimal_minor_assembly ⟨⟩) uniformThetaBounds_holds hWeight4.alg hPowLe15.pair) o.polynomial_cut_statement_holds (countingCurve_statement_holds o.left_independent_input_proof)
-    (lifted_finiteness_count_of_combined_hypotheses o) (MixedShimura2.periodMatrix3.hFixedPair (optimal_lie_block_assembly ⟨⟩) (optimal_minor_assembly ⟨⟩) FrobeniusProjectiveFiltration.hTwoLeShift.two_pow_mono) k
+    (lifted_finiteness_count_of_combined_hypotheses o) (MixedShimura2.periodMatrix3.hFixedPair (optimal_lie_block_assembly ⟨⟩) (optimal_minor_assembly ⟨⟩) FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.two_pow_mono) k
     (MixedShimura2.periodMatrix3.derive_level_vanishing_bound GrowthBounds.smul_up_eq_self (coeff_norm_holds ⟨⟩) (optimal_lie_block_assembly ⟨⟩) (optimal_defining_matrix_height ⟨⟩))
 
 theorem uniform_of_explicit_tower_bounds (o : CombinedHypotheses) (k : MixedShimura2.periodMatrix3.KeyVanishingStatement) : ComplexMixedOptimalBounds ∧ ComplexJacobiOptimalBounds :=

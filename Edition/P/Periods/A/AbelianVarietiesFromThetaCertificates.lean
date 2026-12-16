@@ -11,7 +11,7 @@ import P.Periods.T.ThetaSpanningProof
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix AbelianVarietyGalois
+open Transcendence.K Transcendence.K.PiIExponential Matrix AbelianVarietyGalois
 
 open CategoryTheory in
 private theorem exists_galois_action_on_points {K : ComplexSubfield} (A : AbelianVariety3 K) (e : AlgNumbers →+* ℂ) :

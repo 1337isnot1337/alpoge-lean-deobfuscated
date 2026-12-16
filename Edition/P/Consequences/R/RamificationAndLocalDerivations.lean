@@ -17,7 +17,7 @@ namespace ArithmeticResults.Curves2
 namespace LocalDerivationEstimates
 
 open Polynomial IntermediateField
-open ArithmeticCore.hData34 (IsUniformizer TowerMatchesFrame ContainsConstants differentialRatio d_mem_uniformizer_span
+open ArithmeticCore.HankelDeterminantsAndCurves (IsUniformizer TowerMatchesFrame ContainsConstants differentialRatio d_mem_uniformizer_span
   establish_uniformizer_derivative_bound)
 open scoped IntermediateField.algebraAdjoinAdjoin
 
@@ -30,13 +30,13 @@ private theorem exists_uniformizer_generating_values [CharZero F] {s : K} (hs : 
   classical
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap F K).injective
   let A := Algebra.adjoin F ({s} : Set K)
-  have : IsPrincipalIdealRing A := ArithmeticCore.hData34.FiniteChartIntegralBasis.isPrincipalIdealRing_adjoin_transcendental hs
+  have : IsPrincipalIdealRing A := ArithmeticCore.HankelDeterminantsAndCurves.FiniteChartIntegralBasis.isPrincipalIdealRing_adjoin_transcendental hs
   let C := integralClosure A K
   have : IsDedekindDomain C := integralClosure.isDedekindDomain (A := A) (K := F⟮s⟯) (L := K)
   have : IsFractionRing C K :=
     integralClosure.isFractionRing_of_finite_extension (A := A) (K := F⟮s⟯) (L := K)
   have hCMemO : ∀ c : C, (c : K) ∈ O := fun c ↦
-    (ArithmeticCore.hData34.FiniteChartIntegralBasis.mem_finite_chart_iff_expansion s c).2 c.2 O hO hsMem
+    (ArithmeticCore.HankelDeterminantsAndCurves.FiniteChartIntegralBasis.mem_finite_chart_iff_expansion s c).2 c.2 O hO hsMem
   let φ : C →+* O := (algebraMap C K).codRestrict O hCMemO
   let p : Ideal C := (IsLocalRing.maximalIdeal O).comap φ
   have hunit : ∀ c : C, c ∉ p → O.valuation (c : K) = 1 := fun c hc ↦ by
@@ -98,7 +98,7 @@ private theorem exists_uniformizer_generating_values [CharZero F] {s : K} (hs : 
     exact hCoeCNeZero ((map_eq_zero _).1 hn)
   have hlt : O.valuation π < 1 := lt_of_le_of_ne hValPiLeOne fun h ↦ by
     rw [hn, h, one_pow] at hValCLtOne; exact lt_irrefl _ hValCLtOne
-  exact ⟨π, ArithmeticCore.hData34.UniformizerExistence.isUniformizer_of_value_generation (ψ ϖ).2 hlt
+  exact ⟨π, ArithmeticCore.HankelDeterminantsAndCurves.UniformizerExistence.isUniformizer_of_value_generation (ψ ϖ).2 hlt
     (fun h ↦ hValPiNe2 (by rw [h, map_zero])) hValPow10, hValPow10⟩
 
 private theorem valuation_eq_pow_sub {O : ValuationSubring K} {π x : K} (hPiNe26 : π ≠ 0)
@@ -121,7 +121,7 @@ private theorem valuation_nat_cast_eq_one2 [CharZero F] {O : ValuationSubring K}
     {N : ℕ} (hN : N ≠ 0) : O.valuation (N : K) = 1 := by
   have hc : (N : K) = algebraMap F K (N : F) := (map_natCast _ _).symm
   rw [hc]
-  refine ArithmeticCore.hData34.UniformizerDerivativeBound.valuation_eq_one_of_unit
+  refine ArithmeticCore.HankelDeterminantsAndCurves.UniformizerDerivativeBound.valuation_eq_one_of_unit
     ((_root_.map_ne_zero _).mpr (Nat.cast_ne_zero.mpr hN)) (hO _) ?_
   rw [← map_inv₀]
   exact hO _
@@ -130,15 +130,15 @@ private theorem derivation_eq_directional_mul [CharZero F] {t : K} (ht : Transce
     [FiniteDimensional F⟮t⟯ K] (D : Derivation F K K) {w : K}
     (hw : KaehlerDifferential.D F K w ≠ 0) (u : K) : D u = differentialRatio F K w u * D w := by
   rw [← D.liftKaehlerDifferential_comp_D u,
-    ArithmeticCore.hData34.UniformizerDerivativeBound.d_eq_directional_derivative_smul ht hw u, map_smul,
+    ArithmeticCore.HankelDeterminantsAndCurves.UniformizerDerivativeBound.d_eq_directional_derivative_smul ht hw u, map_smul,
     D.liftKaehlerDifferential_comp_D, smul_eq_mul]
 
 private theorem uniformizer_differential_ne_zero [CharZero F] {t : K} (ht : Transcendental F t)
     (hfin : FiniteDimensional F⟮t⟯ K) {O : ValuationSubring K} (hO : ContainsConstants F K O) {π : K}
     (hπ : IsUniformizer K O π) : KaehlerDifferential.D F K π ≠ 0 := by
-  have hUniformizerSpec := ArithmeticCore.hData34.RegularDifferentialCriterion.uniformizer_transcendental3 hO hπ
-  have := ArithmeticCore.hData34.UniformizerDifferentialGeneration.finite_dimensional_adjoin_transcendental2 ht hfin hUniformizerSpec
-  exact (ArithmeticCore.hData34.UniformizerDerivativeBound.parameter_differential_ne_zero_spans hUniformizerSpec).1
+  have hUniformizerSpec := ArithmeticCore.HankelDeterminantsAndCurves.RegularDifferentialCriterion.uniformizer_transcendental3 hO hπ
+  have := ArithmeticCore.HankelDeterminantsAndCurves.UniformizerDifferentialGeneration.finite_dimensional_adjoin_transcendental2 ht hfin hUniformizerSpec
+  exact (ArithmeticCore.HankelDeterminantsAndCurves.UniformizerDerivativeBound.parameter_differential_ne_zero_spans hUniformizerSpec).1
 
 private theorem exists_ramification_derivative_data [CharZero F] {t : K} (ht : Transcendental F t)
     (hfin : FiniteDimensional F⟮t⟯ K) (D : Derivation F K K) (hD : D t = 1) {p : F[X]}
@@ -148,9 +148,9 @@ private theorem exists_ramification_derivative_data [CharZero F] {t : K} (ht : T
       O.valuation (D π) * O.valuation π ^ e = O.valuation π := by
   have hAevalNe4 : aeval t p ≠ 0 := fun h => ht ⟨p, hp.ne_zero, h⟩
   obtain ⟨m, w, hWMem3, hw1, hFactor54⟩ :=
-    ArithmeticCore.hData34.UniformizerDerivativeBound.factor_of_truncInvSymPow_eq_zero hO hp hAevalNe4 hπ
+    ArithmeticCore.HankelDeterminantsAndCurves.UniformizerDerivativeBound.factor_of_truncInvSymPow_eq_zero hO hp hAevalNe4 hπ
   refine ⟨m + 1, w, m.succ_pos, hWMem3, hw1, hFactor54, ?_⟩
-  have hDerivativeBound := (ArithmeticCore.hData34.UniformizerDerivativeBound.parameter_differential_ne_zero_spans (K := K) ht).1
+  have hDerivativeBound := (ArithmeticCore.HankelDeterminantsAndCurves.UniformizerDerivativeBound.parameter_differential_ne_zero_spans (K := K) ht).1
   have hDPi2 : D π = differentialRatio F K t π := by
     rw [derivation_eq_directional_mul ht D hDerivativeBound π, hD, mul_one]
   have hPiNe26 : π ≠ 0 := hπ.2.1
@@ -158,11 +158,11 @@ private theorem exists_ramification_derivative_data [CharZero F] {t : K} (ht : T
   have hs0 : differentialRatio F K t π ≠ 0 := by
     intro h0
     apply uniformizer_differential_ne_zero ht hfin hO.1 hπ
-    rw [ArithmeticCore.hData34.UniformizerDerivativeBound.d_eq_directional_derivative_smul ht hDerivativeBound π, h0, zero_smul]
+    rw [ArithmeticCore.HankelDeterminantsAndCurves.UniformizerDerivativeBound.d_eq_directional_derivative_smul ht hDerivativeBound π, h0, zero_smul]
   obtain ⟨h1, h2⟩ := establish_uniformizer_derivative_bound d_mem_uniformizer_span F K t p O π ht hfin hp hO hπ
   have hQuotientNeZero : differentialRatio F K t π * aeval t p / π ≠ 0 :=
     div_ne_zero (mul_ne_zero hs0 hAevalNe4) hPiNe26
-  have hX := ArithmeticCore.hData34.UniformizerDerivativeBound.valuation_eq_one_of_unit hQuotientNeZero h1 (by rwa [inv_div])
+  have hX := ArithmeticCore.HankelDeterminantsAndCurves.UniformizerDerivativeBound.valuation_eq_one_of_unit hQuotientNeZero h1 (by rwa [inv_div])
   rw [← hDPi2, hFactor54, map_div₀, map_mul, map_mul, map_pow, hw1, mul_one,
     div_eq_one_iff_eq hValPiNe3] at hX
   exact hX
@@ -290,7 +290,7 @@ private theorem ramification_index_le_finrank {t : K} (hfin : FiniteDimensional 
     have hValDivEqPow : O.valuation ((c / d : F⟮t⟯) : K) = O.valuation π ^ (m + 1) := by
       rw [IntermediateField.coe_div, map_div₀]
       exact div_eq_of_eq_mul ((Valuation.ne_zero_iff _).mpr hCoeDNeZero) hcd
-    rcases ArithmeticCore.hData34.UniformizerDerivativeBound.valuation_gap_on_parameter_field hO hp hAevalNe4 (SetLike.coe_mem _) hCoeDivNeZero
+    rcases ArithmeticCore.HankelDeterminantsAndCurves.UniformizerDerivativeBound.valuation_gap_on_parameter_field hO hp hAevalNe4 (SetLike.coe_mem _) hCoeDivNeZero
       with h1 | h1
     · rw [hValDivEqPow] at h1
       exact absurd h1 (not_le.mpr (pow_lt_one₀ zero_le hlt (Nat.succ_ne_zero m)))
@@ -354,8 +354,8 @@ private theorem derivation_mem_of_discriminant_unit [CharZero F] {P : F[X][X]} {
     exact mul_mem (d_mem_uniformizer_span F K t ht hfin O π hO hπ f hf)
       ((O.valuation_le_one_iff _).mp hDPi2.le)
   obtain ⟨c, hc⟩ := hdisc
-  have hEvalCMemO : aeval t c ∈ O := ArithmeticCore.hData34.UniformizerDerivativeBound.aeval_mem hO htMem21 c
-  have hEvalDiscrMemO : aeval t P.discr ∈ O := ArithmeticCore.hData34.UniformizerDerivativeBound.aeval_mem hO htMem21 _
+  have hEvalCMemO : aeval t c ∈ O := ArithmeticCore.HankelDeterminantsAndCurves.UniformizerDerivativeBound.aeval_mem hO htMem21 c
+  have hEvalDiscrMemO : aeval t P.discr ∈ O := ArithmeticCore.HankelDeterminantsAndCurves.UniformizerDerivativeBound.aeval_mem hO htMem21 _
   have hValDiscrOne : O.valuation (aeval t P.discr) = 1 := by
     have h := congrArg (fun g => O.valuation (aeval t g)) hc
     simp only [map_pow, map_mul, hr1, one_pow] at h
@@ -365,7 +365,7 @@ private theorem derivation_mem_of_discriminant_unit [CharZero F] {P : F[X][X]} {
   set φ := (aeval t : F[X] →ₐ[F] K).toRingHom with hφ
   have hYMemO : y ∈ O := by
     let ψ : F[X] →+* O :=
-      φ.codRestrict O (fun g => ArithmeticCore.hData34.UniformizerDerivativeBound.aeval_mem hO htMem21 g)
+      φ.codRestrict O (fun g => ArithmeticCore.HankelDeterminantsAndCurves.UniformizerDerivativeBound.aeval_mem hO htMem21 g)
     have hint : IsIntegral O y := ⟨P.map ψ, hMonic91.map ψ, by rw [eval₂_map]; exact hModel34.root⟩
     obtain ⟨z, hz⟩ := IsIntegrallyClosed.isIntegral_iff.mp hint
     rw [← hz]
@@ -460,7 +460,7 @@ private theorem derivation_mem_of_discriminant_unit [CharZero F] {P : F[X][X]} {
     rw [← hMN]
     exact dvd_add (ih (a' - b') (by omega) (D h) (hDMem6 h hHMemB) hM) dvd_rfl
   obtain ⟨denomPoly, hDenomNeZero, hClearDenom2⟩ := exists_polynomial_clearing_denominator hfin hModel34.adjoin_eq π
-  obtain ⟨j, hj⟩ := ArithmeticCore.hData34.UniformizerDerivativeBound.valuation_aeval_eq_prime_pow hTower12 hp hDenomNeZero
+  obtain ⟨j, hj⟩ := ArithmeticCore.HankelDeterminantsAndCurves.UniformizerDerivativeBound.valuation_aeval_eq_prime_pow hTower12 hp hDenomNeZero
   have hValDenomMulPi : O.valuation (aeval t denomPoly * π) = O.valuation π ^ (e * j + 1) := by
     rw [map_mul, hj, hFactor54, map_mul, hw1, mul_one, map_pow, ← pow_mul, pow_succ]
   have hdvd := hEDvdValExponent _ _ (hsub hClearDenom2) hValDenomMulPi
@@ -482,21 +482,21 @@ private theorem exists_uniformizer_derivation_estimate [CharZero F] {P : F[X][X]
   have hr0 : aeval t r ≠ 0 := fun h => ht ⟨r, hr.ne_zero, h⟩
   have hInvEvalNotMemO : (aeval t r)⁻¹ ∉ O := by
     intro h
-    rw [ArithmeticCore.hData34.UniformizerDerivativeBound.valuation_eq_one_of_unit hr0
-      (ArithmeticCore.hData34.UniformizerDerivativeBound.aeval_mem hO htMem21 r) h] at hStrictBound6
+    rw [ArithmeticCore.HankelDeterminantsAndCurves.UniformizerDerivativeBound.valuation_eq_one_of_unit hr0
+      (ArithmeticCore.HankelDeterminantsAndCurves.UniformizerDerivativeBound.aeval_mem hO htMem21 r) h] at hStrictBound6
     exact lt_irrefl _ hStrictBound6
   obtain ⟨p, hp, hLtIdx⟩ := exists_irreducible_eval_lt_one hfin hO htMem21 hInvEvalNotMemO
   have hTower12 : TowerMatchesFrame F K t p O := ⟨hO, htMem21, hLtIdx⟩
   have hpr : p ∣ r := by
     by_contra h
-    rw [ArithmeticCore.hData34.UniformizerDerivativeBound.valuation_aeval_eq_one hTower12
+    rw [ArithmeticCore.HankelDeterminantsAndCurves.UniformizerDerivativeBound.valuation_aeval_eq_one hTower12
       ((hp.coprime_iff_not_dvd).mpr h)] at hStrictBound6
     exact lt_irrefl _ hStrictBound6
   obtain ⟨s, rfl⟩ := hpr
   have hps : ¬ p ∣ s := fun ⟨q, hq⟩ => hp.not_isUnit (hr p ⟨q, by rw [hq]; ring⟩)
   have hs1 : O.valuation (aeval t s) = 1 :=
-    ArithmeticCore.hData34.UniformizerDerivativeBound.valuation_aeval_eq_one hTower12 ((hp.coprime_iff_not_dvd).mpr hps)
-  have hsMem : aeval t s ∈ O := ArithmeticCore.hData34.UniformizerDerivativeBound.aeval_mem hO htMem21 s
+    ArithmeticCore.HankelDeterminantsAndCurves.UniformizerDerivativeBound.valuation_aeval_eq_one hTower12 ((hp.coprime_iff_not_dvd).mpr hps)
+  have hsMem : aeval t s ∈ O := ArithmeticCore.HankelDeterminantsAndCurves.UniformizerDerivativeBound.aeval_mem hO htMem21 s
   obtain ⟨π, hπ, hValPow10⟩ := exists_uniformizer_generating_values ht hO htMem21 ⟨_, hInvEvalNotMemO⟩
   obtain ⟨e, w, he, hWMem3, hw1, hFactor54, hValEq59⟩ := exists_ramification_derivative_data ht hfin D hD hp hTower12 hπ
   have hPiNe26 : π ≠ 0 := hπ.2.1

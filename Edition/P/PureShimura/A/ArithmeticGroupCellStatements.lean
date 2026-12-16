@@ -9,13 +9,13 @@ import P.PureShimura.H.HeckeStabilizerDegreeBoundStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix NumberField
 open L (harm twistMatrix)
 open Transfer4 (Lower2)
 open E (ComplexSubfield IsMinimalFlat)
 open GeometricPointStabilizers (AllIntegral FrameworkConditions IsEquivariantEmbedding DiagonalTorsion ExplicitAbc respectsWeights toFamily2 hScaledBound HasIntegralScaling IsAnalyticallyIrreducible DegreeCompatible IsTrivialModOnSubspace GradingRep absoluteConstsBounded DerivationTools CommensuratesWithLevel IsAdmissibleIsogenyFamily SymplecticGrowth)
-open hPowDiv2 (hMem8 hPolar hasBoundedRepresentationData)
+open SubdataAndModularForms (hMem8 hPolar hasBoundedRepresentationData)
 open W (isIrreducibleDatum AdmissibleExtension reindexRat CoordinateRankEmbedding realSquareMatrix)
 
 abbrev pairConsistencyIndicator := Nat.Primes
@@ -183,4 +183,4 @@ def liftedCellExistsStatement : Prop := ∀ D D' : Datum2, ∀ c f, ∃ c₁ C�
   Module.finrank ℚ i.F ≤ f → ∃ (τ' : SeparationBoundData s) (q₁ : ℕ), q₁ ≤ (q + 2) ^ C' ∧ τ.N ≤ q₁ ^ C' * τ'.N ∧ Nonempty (LiftedCellData τ' c₁ C C' q₁)
 def forAllGenerators (P : ℕ → ∀ {D D' : Datum2} {i : Support2 D D'} {c q : ℕ} {s : BoundedReductionData i c q} {τ : SeparationBoundData s} {c₁ C C' q₁ : ℕ}, LiftedCellData τ c₁ C C' q₁ → Prop) : Prop :=
   ∀ c c₁, ∃ C₀, ∀ C C', C₀ ≤ C → ∃ k, ∀ (D D' : Datum2) (i : Support2 D D') q (s : BoundedReductionData i c q) (τ : SeparationBoundData s) q₁ (κ : LiftedCellData τ c₁ C C' q₁), P k κ
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

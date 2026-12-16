@@ -191,7 +191,7 @@ lemma exists_bounded_cutoff_field (f1 : ThetaMatrixArithmetic.pairedRowProduct) 
   exact (H.mul_mem_cancel_left (inv_mem h.2)).1 (c.2 _ (pr _ (h.1.1.symm_apply_eq.2 e'.symm)))
 
 section
-open Siegel2 Siegel2.hErrorNonneg2
+open Siegel2 Siegel2.ThetaAndLieBounds
 variable (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) {σ : IsIntegralAutomorph} {v w : ℕ → MatrixFamily g ℤ}
 include l1 routing_lower_bound
 lemma reductions_agree_of_same_action (m : GaloisCompatibleData σ τ τ v) (m' : GaloisCompatibleData σ τ τ w) (c : CongruentMod 3 (v 3) 1) (c' : CongruentMod 3 (w 3) 1) {N : ℕ} (hPos13 : 0 < N) :

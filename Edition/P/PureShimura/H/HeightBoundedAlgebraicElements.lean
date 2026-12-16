@@ -202,7 +202,7 @@ theorem relfinrank_bounds_of_orbit_card [Fintype τ] {w : τ → L} {W : Finset 
   exact (Polynomial.hom_eval₂ p _ (g : L →+* L) a).symm.trans ((congrArg _ e).trans (map_zero _))
 theorem isBoundedAlgebraic_scaled_root (hT : IsTranscendenceBasis ℚ T) [Fintype τ] {w : τ → L} {p} {Y ν : ℕ} (hp : IsBoundedMonic p Y) (hPos35 : 0 < ν)
     (hν : ν ≤ 2 ^ Y) (hw : ∀ i, IsBoundedAlgebraic T (ν * w i) Y) {a : L} (e : p.eval₂ (intPolyEval w) a = 0) : IsBoundedAlgebraic T (ν ^ Y * a) (scaledRootBound Y) := by
-  simpa using isBoundedAlgebraic_scaled_root2 hTwoLeShift.weight_polynomial_matrix_bound everyAtom.denominator_clearing_bound3 hT (N := 1) rfl hp.2.1 hp.1.coeff_natDegree one_ne_zero hp.2.2 hPos35 hν hw zero_boundedAlgebraic (by simp)
+  simpa using isBoundedAlgebraic_scaled_root2 PolynomialCoefficientEstimates.weight_polynomial_matrix_bound everyAtom.denominator_clearing_bound3 hT (N := 1) rfl hp.2.1 hp.1.coeff_natDegree one_ne_zero hp.2.2 hPos35 hν hw zero_boundedAlgebraic (by simp)
     ((Polynomial.eval_map _ _).trans e)
 theorem le_boundStep (Y : ℕ) : Y ≤ scaledRootBound Y := Nat.le_add_left _ _
 theorem exists_finset_bounding_root_diffs (hT : IsTranscendenceBasis ℚ T) [Fintype τ] {n : ℕ} {t : Fin n → L} {u : τ → L} {p q} {Y ν : ℕ} (hp : IsBoundedMonic p Y)

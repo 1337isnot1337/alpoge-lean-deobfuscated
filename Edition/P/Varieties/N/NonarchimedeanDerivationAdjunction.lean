@@ -8,7 +8,7 @@ import Mathlib
 set_option autoImplicit false
 
 open IntermediateField Polynomial
-namespace ProjectiveVarieties2.K.hTwoLeShift
+namespace ProjectiveVarieties2.K.UltrametricSumsAndDerivations
 variable {k E L ι : Type} [Field k] [Field E] [Field L] [Algebra k L] [Algebra E L] {v : AbsoluteValue L ℝ} (hNonarch6 : IsNonarchimedean v)
 include hNonarch6
 
@@ -108,4 +108,4 @@ theorem exists_ceilDiv_parameters (μ : ℕ) : ∃ m t d : ℕ, 0 < m ∧ t + 1 
       rw [smul_eq_mul, mul_one] at this
       rw [max_eq_left (Nat.le_add_left 1 t), this, Nat.add_sub_cancel, mul_comm]
 
-end ProjectiveVarieties2.K.hTwoLeShift
+end ProjectiveVarieties2.K.UltrametricSumsAndDerivations

@@ -179,7 +179,7 @@ theorem trace_zero_on_orthogonal_center {𝔥 : Siegel2.Lie g} {τ : Siegel2.Coo
   exact (show x ∈ 𝔥 ∧ (x * z).trace = 0 from
     ((Siegel2.local_uniformization g).2.2.2.2 τ hs).2 _ (mem_real_span_trace_kernel hc hCommH ht) hx).2
 
-theorem exists_scaled_central_remainder {𝔥 : Siegel2.Lie g} {τ : Siegel2.CoordinateFamily g} (hA : Siegel2.hErrorNonneg2.IsCommutingModCentralizer 𝔥 τ) {a : Siegel2.MatrixFamily g ℚ} (ha : a ∈ 𝔥) :
+theorem exists_scaled_central_remainder {𝔥 : Siegel2.Lie g} {τ : Siegel2.CoordinateFamily g} (hA : Siegel2.ThetaAndLieBounds.IsCommutingModCentralizer 𝔥 τ) {a : Siegel2.MatrixFamily g ℚ} (ha : a ∈ 𝔥) :
     ∃ n : ℕ, 0 < n ∧ ∃ m ∈ Siegel2.partner τ, (n : ℚ) • a - m ∈ traceOrthogonalCenter 𝔥 τ := by
   have hs := hA.1.1
   have hFramework := (Siegel2.local_uniformization g).2.2.2.2 τ hs
@@ -206,8 +206,8 @@ theorem exists_scaled_central_remainder {𝔥 : Siegel2.Lie g} {τ : Siegel2.Coo
   show w ∈ lieCenter 𝔥 ∧ (Siegel2.hcLe2 τ * Siegel2.toR w).trace = 0
   exact ⟨Submodule.mem_inf.2 ⟨hw, (show ∀ y ∈ 𝔥, w * y = y * w from hcz)⟩, hTraceZero⟩
 
-theorem lie_eq_inter_trace_orthogonal {𝔥 : Siegel2.Lie g} {τ : Siegel2.CoordinateFamily g} (hA : Siegel2.hErrorNonneg2.IsCommutingModCentralizer 𝔥 τ) :
-    Siegel2.hErrorNonneg2.intStep (Siegel2.partner τ) = (𝔥.toSubmodule : Set (Siegel2.MatrixFamily g ℚ)) ∩ (pp (traceOrthogonalCenter 𝔥 τ) : Set (Siegel2.MatrixFamily g ℚ)) := by
+theorem lie_eq_inter_trace_orthogonal {𝔥 : Siegel2.Lie g} {τ : Siegel2.CoordinateFamily g} (hA : Siegel2.ThetaAndLieBounds.IsCommutingModCentralizer 𝔥 τ) :
+    Siegel2.ThetaAndLieBounds.intStep (Siegel2.partner τ) = (𝔥.toSubmodule : Set (Siegel2.MatrixFamily g ℚ)) ∩ (pp (traceOrthogonalCenter 𝔥 τ) : Set (Siegel2.MatrixFamily g ℚ)) := by
   have hs := hA.1.1
   have le := ((Siegel2.local_uniformization g).2.2.2.2 τ hs).2 𝔥 hA.1.2.2
   have d1 := trace_zero_on_orthogonal_center (𝔥 := 𝔥) hs hA.1.2.2

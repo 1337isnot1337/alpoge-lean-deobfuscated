@@ -56,7 +56,7 @@ theorem inv_E_pos {R : ℕ} (hR : ScaleAtLeast65536 R) : (0 : ℝ) < 1 / E 1 R :
   one_div_pos.2 (Nat.cast_pos.2 (lt_of_lt_of_le (by norm_num) (hR.E 1)))
 theorem exists_subgroup_reduction (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (prod_pow_bounds : Siegel2.N.SiegelReductionBound2) {R : ℕ} (hR : ScaleAtLeast65536 R) (h : g ≤ R) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) :
     ∃ γ : SubFamily (g + r), FixesLowVectors γ ∧ JordanSl2Decomposition (act2 γ.1 T) ∧ IsReducedMixedPoint (1 / E 1 R) (act2 γ.1 T) :=
-  (MixedShimura2.hCoordBounds.exists_low_fixing_reduction G.f.hLTwo l.hML2 l.hOptimalInput l.hSymmetricInput prod_pow_bounds hT).imp fun _ a => ⟨a.1, a.2, a.2.1, integralChange_mono_const (inv_E_pos hR)
+  (MixedShimura2.ParabolicLieAlgebraBounds.exists_low_fixing_reduction G.f.hLTwo l.hML2 l.hOptimalInput l.hSymmetricInput prod_pow_bounds hT).imp fun _ a => ⟨a.1, a.2, a.2.1, integralChange_mono_const (inv_E_pos hR)
     (one_div_le_one_div_of_le (by unfold Siegel2.N.reduce2; positivity) (Nat.cast_le.2 (dimension_constant_le_E_one hR h))) ((prod_pow_bounds g).2 _ a.2.2.1), a.2.2.2⟩
 theorem counts_lt {n : ℕ} (U : Set (MatrixFamily n ℂ)) (T : CoordinateFamily n) : exists_lift_embedding U T < 4 * (n * n) + 1 ∧ periodGraphPairRank U T < 4 * (n * n) + 1 := by
   have hFinrankLeNSq : exists_lift_embedding U T ≤ n * n := (Submodule.finrank_le _).trans (by simp [Module.finrank_matrix])

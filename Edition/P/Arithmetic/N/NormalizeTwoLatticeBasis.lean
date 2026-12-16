@@ -10,7 +10,7 @@ public import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial IntermediateField
 
 namespace NormalizeTwoLatticeBasis
@@ -395,4 +395,4 @@ theorem normalize_two_lattice_basis : NormalizeTwoLatticeBasis := by
   obtain ⟨ω', l₀, h⟩ := exists_normalized_integral_basis hC hK ht hω
   exact ⟨ω', d, l₀, h⟩
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

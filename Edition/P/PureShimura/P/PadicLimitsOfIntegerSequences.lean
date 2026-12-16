@@ -9,11 +9,11 @@ import P.PureShimura.R.RationalSubspaceRealSpans
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.HasTaggedMatrixLimit
+namespace PureShimura2.PadicLevelBounds.HasTaggedMatrixLimit
 open Matrix Filter
 open L (harm mem_span_iff_functionals mem_rationalSpan_iff_forall_functional adLinear)
 open GeometricPointStabilizers (DegreeCompatible IsTrivialModOnSubspace)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 section
 variable {n : ℕ} {L : LieLattice2 n} {K K' : Type} [Field K] [Field K'] {g : GL (Fin n) K}
 def augmentedCoords {ι : Type} (R : Type) [CommRing R] (a : ι → ℤ) : ι → R := fun i => a i
@@ -207,4 +207,4 @@ theorem hIgnore (h' : IsCompatibleLadic ρ' rhoPrime) {β} (f : LinearGroup.cong
 omit h
 theorem ultralimitFiltration : TaggedLimitProperty := fun _ _ _ _ l _ v r => (ex l r).imp fun _ h => ⟨h, fun g => ⟨tensor2 h v g, fun _ =>
   ⟨fun f a m => mem_stabilizer_iff3.2 (perm_apply_eq_of_fixes_torsion h v g f a m), isActiveSlot h v g, fun _ _ _ _ h' f => hIgnore h v g h' f⟩⟩⟩
-end PureShimura2.hEAux7.HasTaggedMatrixLimit
+end PureShimura2.PadicLevelBounds.HasTaggedMatrixLimit

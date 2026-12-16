@@ -11,10 +11,10 @@ import P.PureShimura.A.ArithmeticActionsOnLieDomains
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ScalarDescent
+namespace PureShimura2.ModularFunctionBounds.ScalarDescent
 open Matrix Finset SubmoduleModel PureShimura2.L PureShimura2.Top.U
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum Pair)
-open hPowDiv2 (hPolar)
+open SubdataAndModularForms (hPolar)
 open E.Estimates31 (adCentralizer mem_centralizer_iff3)
 variable {R R' : Type} [Field R] [CharZero R] [Field R'] [CharZero R'] {b c d m : ℕ}
 theorem evalRight {κ : Type} [Fintype κ] {W : Submodule R (κ → R)} {x : κ → R} (h : ∀ φ : R →ₗ[ℚ] ℚ, (fun i => (φ (x i) : R)) ∈ W) : x ∈ W := by
@@ -248,4 +248,4 @@ theorem exists_partition_of_unity (s : ∀ c : SquareMatrix m ℚ, c * a = a * c
   exact ⟨fun k => of fun i j => v j k i, Matrix.ext fun i j => by
     simpa [hΦ, Matrix.sum_apply, one_apply, Pi.single_apply, mul_apply, mulVec, dotProduct] using congrFun (hWitness j) i⟩
 
-end PureShimura2.hDivMulLe.ScalarDescent
+end PureShimura2.ModularFunctionBounds.ScalarDescent

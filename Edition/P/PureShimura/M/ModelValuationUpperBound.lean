@@ -9,7 +9,7 @@ import P.SpecialPoints.P.PredicateBoundsAndQuantifierRules
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.extendLie.hDom5
+namespace PureShimura2.extendLie.ThetaModelValuation
 open PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.MatrixGroup.AuxiliaryBounds.termModel MvPolynomial PureShimura2.AsympMonotone.T
 variable {T : AuxiliaryBounds} {m : T.termModel} {V : ValuationSubring ℂ} {A : Subgroup T.G} {ι : Type} {F : T.X → ℂ} {j p : ℕ}
 open PureShimuraBounds2.K in
@@ -27,4 +27,4 @@ theorem model_valuation_upper_of_ground {ℱ : ℕ → ℕ} (hGround2 : PureShim
   rw [PureShimuraBounds2.Setup6.A_comp_eq_add] at xs
   replace xs : PureShimuraBounds2.M.HasBoundedAlgCoords m (ℱ R) y := PureShimuraBounds2.M.coords_bounded_mono xs hGround2.iter_le_of_le_nine
   exact ⟨y, xs.point2 p hp lt V v, PureShimuraBounds2.M.large_primes_valuation_eq_one (xs.flagWeights_ev k) n p hp lt V v⟩
-end PureShimura2.extendLie.hDom5
+end PureShimura2.extendLie.ThetaModelValuation

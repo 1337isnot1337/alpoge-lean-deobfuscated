@@ -19,7 +19,7 @@ attribute [local irreducible] FixedByInertia DominatedAtUnitPlaces
 
 theorem computablePred_parity_class_values (hν : Computable ν) : ComputablePred fun a => ∀ x y : LayeredIndex (Fin (g a)) 8,
     DominatedAtUnitPlaces (δ a) (realize2 (torsionIndexEquiv (g a) 8) (ν a) x)
-      (realize2 (torsionIndexEquiv (g a) 8) (ν a) '' {b' | ∃ t, hBetaLe5.up b' = hBetaLe5.up y + 2 • t}) := by
+      (realize2 (torsionIndexEquiv (g a) 8) (ν a) '' {b' | ∃ t, PiIExponential.up b' = PiIExponential.up y + 2 • t}) := by
   classical
   have c := computable_torsion_index_range hg (const 8)
   have p := computablePred_lift_scaled_congruent (hg.comp (toPaired (Computable.fst (α := α × ℕ)))) (const 8) (const 8) .snd (snd .fst)
@@ -35,7 +35,7 @@ theorem computablePred_parity_class_values (hν : Computable ν) : ComputablePre
 theorem computablePred_torsion_ratio_fixed (hk : Computable k) (hm : Computable m) (hr : Computable r) (hs : Computable s)
     (hβ : Computable β) (hC : Computable C) (hV : Computable V) :
     ComputablePred fun a => ∀ l z, (torsionIndexEquiv (g a) (k a) z : ℕ) ∈ C a →
-      ∀ t : (Fin (g a) → ℤ) × (Fin (g a) → ℤ), hBetaLe5.up l = r a • (hBetaLe5.up z + k a • t) →
+      ∀ t : (Fin (g a) → ℤ) × (Fin (g a) → ℤ), PiIExponential.up l = r a • (PiIExponential.up z + k a • t) →
         ∀ i j : Fin (m a), FixedByInertia ℚ⟮β a⟯ (δ a)
           (realize2 (torsionIndexEquiv (g a) (s a)) ((V a).getD i []) l / realize2 (torsionIndexEquiv (g a) (s a)) ((V a).getD j []) l) := by
   have π : Computable fun x : (α × ℕ) × ℕ => x.1.1 := toPaired .fst

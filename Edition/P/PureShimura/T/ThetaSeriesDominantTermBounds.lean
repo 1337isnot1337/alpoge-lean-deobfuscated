@@ -11,16 +11,16 @@ import P.PureShimura.M.ModularFunctionBoundStatements
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EntrywiseAnalyticAt.G.I
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.U Filter Topology
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.U Filter Topology
 open W (FrameworkConditions norm2 isIrreducibleDatum)
 open NormedSpace (exp)
-open N.hBound6 (killingBilin twistTerm expAdLinear)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear)
+open scoped N.NilpotentOrbitDegeneration
 open Complex hiding exp
 open P (base_point_mem_domain)
 open H (dist_sq_le_of_segment blockMinGram_pos isAut_of_mem_congruence)
 variable {D : Datum2} {γ : IntGL D.n}
-theorem congruenceSubgroup_mem_real (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) (s : isIrreducibleDatum D) {M : ℕ} (d : 3 ∣ M) (h : γ ∈ D.level2 M) : γ.1.map (Int.castRingHom ℝ) ∈ FrameworkConditions D := by
+theorem congruenceSubgroup_mem_real (inner_frame_apply_eq_matrix_sum : ModularFunctionBounds.BoundedThetaSetupExists) (s : isIrreducibleDatum D) {M : ℕ} (d : 3 ∣ M) (h : γ ∈ D.level2 M) : γ.1.map (Int.castRingHom ℝ) ∈ FrameworkConditions D := by
   choose A hA using fun i j => (Int.natCast_dvd_natCast.2 d).trans ((((canonical_heights_holds3 D M).1 γ).1 h).2 i j)
   convert inner_frame_apply_eq_matrix_sum D (queryKey γ) 1 s ((canonical_heights_holds3 D M).2 γ (isAut_of_mem_congruence h)) (Nat.coprime_one_left 3) (by
     convert (IsIntegral.of_finite ℤ (of A)).map (Int.castRingHom ℚ).mapMatrix.toIntAlgHom using 1
@@ -98,7 +98,7 @@ theorem degreeBoundCondition_of_intMatrix_entriesBounded {p q : Type} [Fintype p
     (by positivity) (by positivity)
 theorem upperRay {b : D.NilpotentConeData} {x y k Y : Vec2 D.n ℝ} {g : SquareMatrix D.n ℂ} (b1 : CuspDirectionData b x k) (hEigen9 : ad D.L ℝ k *ᵥ Y = Y) (t1 : D.IsAdjointDomainShift (I • permutationTags Y) x y)
     (t2 : ∀ σ : ℝ, 0 ≤ σ → ∃ y, D.IsAdjointDomainShift (I • permutationTags (σ • Y)) x y) (g1 : ∀ z, D.bracket2 D.y₀ * g * D.e2 (b.coordVal z) = D.bracket2 D.y₀ * g)
-    (g2 : ‖D.idx5 g x‖ ^ 2 = blockMinGram D x) : ‖D.idx5 g y‖ ^ 2 ≤ blockMinGram D y * hPowDiv2.rho2 D y x := by
+    (g2 : ‖D.idx5 g x‖ ^ 2 = blockMinGram D x) : ‖D.idx5 g y‖ ^ 2 ≤ blockMinGram D y * SubdataAndModularForms.rho2 D y x := by
   obtain ⟨c, rfl⟩ : ∃ c, H.combinedVector b c = Y := (Submodule.mem_span_range_iff_exists_fun ℝ).1 ((b1.top Y).1 hEigen9)
   replace t1 : N.movesTo D (H.G b c I) x y := by rw [H.G, H.nilpotentSum_smul_eq]; exact t1
   have hx := b1.mem.1
@@ -113,9 +113,9 @@ theorem upperRay {b : D.NilpotentConeData} {x y k Y : Vec2 D.n ℝ} {g : SquareM
   rw [← mul_assoc, g2, mul_mul_mul_comm, H.finiteness_branch_of_auxiliary_results hx t1, H.gram_mul_norm_sq_eq hx t1, mul_left_comm, ← sq]
   exact mul_le_mul_of_nonneg_left k1_2 (blockMinGram_pos hx).le
 
-theorem cusp_factor_counting_bound_holds (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) (nu : NumericalBounds) (hKernel7 : boundedIntegralKernelStatement) (hDescent6 : cellEigenspaceBounds) (scaleChain : poincareSeriesConvergence) (n : ℕ) : ∃ c k : ℕ, 0 < k ∧ ∀ D : Datum2, D.n ≤ n → isIrreducibleDatum D →
+theorem cusp_factor_counting_bound_holds (inner_frame_apply_eq_matrix_sum : ModularFunctionBounds.BoundedThetaSetupExists) (nu : NumericalBounds) (hKernel7 : boundedIntegralKernelStatement) (hDescent6 : cellEigenspaceBounds) (scaleChain : poincareSeriesConvergence) (n : ℕ) : ∃ c k : ℕ, 0 < k ∧ ∀ D : Datum2, D.n ≤ n → isIrreducibleDatum D →
     ∃ Φ : ℕ → Vec2 D.n ℝ → ℝ, ∀ T M y x h, CellAssignment D T 1 y x h → 3 ∣ M → T ^ c ≤ M → ∃ E, D.IsAutomorphicForm M k E ∧
-      1 ≤ 2 * (norm2 D k E y * √(hPowDiv2.rho2 D y x ^ k)) ∧ ∀ u ∈ D.X, ‖E u‖ ≤ Φ T u := by
+      1 ≤ 2 * (norm2 D k E y * √(SubdataAndModularForms.rho2 D y x ^ k)) ∧ ∀ u ∈ D.X, ‖E u‖ ≤ Φ T u := by
   obtain ⟨c₁, -, hDescent6⟩ := hDescent6 n
   obtain ⟨ν, hν⟩ : ∃ ν, ν = (n + 1) ^ n := ⟨_, rfl⟩
   obtain ⟨c₂, hCTwoSpec⟩ := exists_bounded_kernel_basis hKernel7 n ν c₁
@@ -169,7 +169,7 @@ theorem cusp_factor_counting_bound_holds (inner_frame_apply_eq_matrix_sum : hDiv
   obtain ⟨ι, γ, i₁, hGammaAux, invGamma, hTrace, hGammaBounds⟩ := tensorEval dist_sq_le_of_segment scaleChain M (k := 2 * m) (degreeBoundCondition_of_intMatrix_entriesBounded _ hProdCardLeNuSq (fun _ _ => hEqOfZEq _ _ 1) (r := 2 * (1 * n * 2 + c₀))
     (one_le_mul_of_one_le_of_one_le (one_le_pow₀ (n := a) T1) (one_le_pow₀ (n := 1 * n * 2 + c₀) C1)) fun u mu => ⟨_, by
       have hK6 := (nu D l u mu _ base_point_mem_domain).2.2.1
-      rw [hPowDiv2.rho2, A.point_map_basepoint_one dist_sq_le_of_segment mu, block_min_gram_base_point dist_sq_le_of_segment, norm_one, one_pow, div_one, mul_one] at hK6
+      rw [SubdataAndModularForms.rho2, A.point_map_basepoint_one dist_sq_le_of_segment mu, block_min_gram_base_point dist_sq_le_of_segment, norm_one, one_pow, div_one, mul_one] at hK6
       refine (div_le_iff₀ (blockMinGram_pos mu)).2 ((le_mul_of_one_le_right (by positivity) (hK6.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀
         (add_nonneg zero_le_one ((domainPairMatrix_eq_quadForm _ _).ge.trans' ((height_bound_of_offdiag base_point_mem_domain).nonneg8 _))) (hCZeroBound u mu).2 _) (blockMinGram_pos mu).le))).trans_eq ?_)
       generalize 1 + ‖u‖ = s
@@ -235,9 +235,9 @@ theorem cusp_factor_counting_bound_holds (inner_frame_apply_eq_matrix_sum : hDiv
   have hTailEst := hermitianDomain2 (xs2 _ _ _ _ · · · hProdCardLeNuSq (bounds_pull P)) t (hGammaBounds y hy).2.of_norm (fun i => ⟨(sp i).1, fun p => ⟨(sp i).2 p.1 p.2,
     (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 (congrFun (congrFun ((cg i₁).trans (cg i).symm) p.1) p.2)⟩⟩) (bounds_pull P) k2 hExponentProductLeM
       (by exact_mod_cast hTPowLeM)
-  have hRatioNonneg : 0 ≤ hPowDiv2.rho2 D y x := div_nonneg (mul_pos gy (blockMinGram_pos hx)).le (sq_nonneg _)
+  have hRatioNonneg : 0 ≤ SubdataAndModularForms.rho2 D y x := div_nonneg (mul_pos gy (blockMinGram_pos hx)).le (sq_nonneg _)
   have hNormSqPos : 0 < ‖D.idx5 g y‖ ^ 2 := k1_2 ▸ mul_pos (pow_pos (Real.exp_pos χ) 2) gy
-  rw [norm2, mul_comm 2 m, pow_mul (blockMinGram D y), pow_mul (hPowDiv2.rho2 D y x), Real.sqrt_sq (pow_nonneg gy.le _), Real.sqrt_sq (pow_nonneg hRatioNonneg _), mul_assoc,
+  rw [norm2, mul_comm 2 m, pow_mul (blockMinGram D y), pow_mul (SubdataAndModularForms.rho2 D y x), Real.sqrt_sq (pow_nonneg gy.le _), Real.sqrt_sq (pow_nonneg hRatioNonneg _), mul_assoc,
     ← mul_pow, ← mul_assoc, mul_comm m 2]
   refine le_trans ?_ (mul_le_mul hTailEst (pow_le_pow_left₀ hNormSqPos.le (upperRay b1 hEigen9 t1 t2 g1 g2) m)
     (pow_nonneg hNormSqPos.le _) ((norm_nonneg _).trans hTailEst))

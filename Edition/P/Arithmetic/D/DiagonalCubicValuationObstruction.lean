@@ -5,7 +5,7 @@ square upper bound on the valuation of t⁶ − 1.
 
 import P.Arithmetic.A.AuxiliaryParameterEstimateAssemblyPart5
 
-namespace ArithmeticCore.hValuation16.CubicValuationObstruction
+namespace ArithmeticCore.DiagonalCubicParameters.CubicValuationObstruction
 
 variable {F : Type} [Field F] (O : ValuationSubring F) {T : F}
 
@@ -93,9 +93,9 @@ theorem valuation_quadratic_form_eq_max (hsq : ∀ w : F, O.valuation w ^ 2 ≠ 
   rw [Valuation.map_add_of_distinct_val _ hValSquaresNe]
   simp only [map_mul, map_pow, hc, one_mul]
 
-end ArithmeticCore.hValuation16.CubicValuationObstruction
+end ArithmeticCore.DiagonalCubicParameters.CubicValuationObstruction
 
-namespace ArithmeticCore.hValuation16
+namespace ArithmeticCore.DiagonalCubicParameters
 
 open CubicValuationObstruction in
 theorem solution_valuation_square_bound : SolutionValuationSquareBound := by
@@ -188,4 +188,4 @@ theorem solution_valuation_square_bound : SolutionValuationSquareBound := by
   · exact h hy
   · exact h hz
 
-end ArithmeticCore.hValuation16
+end ArithmeticCore.DiagonalCubicParameters

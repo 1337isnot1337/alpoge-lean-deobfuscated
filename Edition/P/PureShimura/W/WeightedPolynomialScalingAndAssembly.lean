@@ -43,7 +43,7 @@ theorem top {ι : Type} [Fintype ι] {P : MvPolynomial ι ℂ} (p0 : P ≠ 0) : 
     Polynomial.funext fun s => (map_sum (Polynomial.evalRingHom s) _ _).trans (by
       rw [Polynomial.eval_zero, ← h s, ← congrArg (eval fun o => s * y o) P.sum_homogeneousComponent, map_sum]
       exact Finset.sum_congr rfl fun i _ => (Polynomial.eval_monomial.trans (mul_comm _ _)).trans
-        (Siegel2.hMulBound6.evalTwo_smul_of_isHomogeneous (homogeneousComponent_isHomogeneous i P) (RingHom.id ℂ) s y).symm)
+        (Siegel2.CongruenceAndGaloisLifting.evalTwo_smul_of_isHomogeneous (homogeneousComponent_isHomogeneous i P) (RingHom.id ℂ) s y).symm)
   simpa [Polynomial.coeff_monomial, Finset.mem_range_succ_iff.1 a] using congrArg (·.coeff n) this
 
 def PolynomiallyBounded2 (f : ℕ → ℕ) : Prop := ∃ c, ∀ q, f q ≤ (q + 2) ^ c

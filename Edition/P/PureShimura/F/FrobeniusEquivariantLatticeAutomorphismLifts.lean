@@ -8,7 +8,7 @@ import P.PureShimura.E.EtaleModPFrobeniusLiftSteps
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.GaloisTorusUnits
+namespace PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits
 open Matrix LatticeModel LatticeModel.TriBits
 open Transfer4 (WeightedLieData)
 open Lie (isAutomorphismMatrix)
@@ -150,4 +150,4 @@ theorem blockCoordinates_firstOrder (h : FiniteGrowthAlgebra.domainAutomorphismP
     obtain ⟨f, rfl, -⟩ := b.mulVec_surjective F f ((map_natCast f p).symm.trans m)
     exact ⟨_, RingHom.ker_isPrime f, rfl⟩⟩
 
-end PureShimura2.hCoordBounds.GaloisTorusUnits
+end PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits

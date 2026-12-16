@@ -12,7 +12,7 @@ import P.Siegel.T.ThetaDualLatticeBound
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2
+namespace Siegel2.ThetaAndLieBounds
 open Matrix Complex
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
@@ -255,4 +255,4 @@ theorem uniform_bound_from_frame (f : Frame) (gatherAt : N.SiegelReductionBound2
   rw [GrowthBounds.E_comp] at β
   exact ⟨κ, GrowthBounds.up β, H⟩
 
-end Siegel2.hErrorNonneg2
+end Siegel2.ThetaAndLieBounds

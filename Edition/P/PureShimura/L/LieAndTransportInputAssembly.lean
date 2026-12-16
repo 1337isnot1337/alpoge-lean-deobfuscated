@@ -13,10 +13,10 @@ noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.TransportAssembly
 open Matrix
 
-theorem eigenvalue_rigidity (ad : hEAux7.arithmeticGroupFacts) : CongruenceCommutesCommutant := fun D _ β m ω c =>
-  ((hEAux7.CellAssignment.mem_G_iff.1 ((((ad D).2.1 3 _ (by norm_num)).2 dvd_rfl).1 ⟨β, m, rfl⟩).1.1).2 ω c).symm
+theorem eigenvalue_rigidity (ad : PadicLevelBounds.arithmeticGroupFacts) : CongruenceCommutesCommutant := fun D _ β m ω c =>
+  ((PadicLevelBounds.CellAssignment.mem_G_iff.1 ((((ad D).2.1 3 _ (by norm_num)).2 dvd_rfl).1 ⟨β, m, rfl⟩).1.1).2 ω c).symm
 
-theorem move (tr : hPowDiv2.HasPairedFlagTransfer) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hProjInvariant : EntrywiseAnalyticAt.automorphicFormsClosure) (lv : F.CanonicalHeights2) : RebaseAutomorphyFactor := by
+theorem move (tr : SubdataAndModularForms.HasPairedFlagTransfer) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hProjInvariant : EntrywiseAnalyticAt.automorphicFormsClosure) (lv : F.CanonicalHeights2) : RebaseAutomorphyFactor := by
   intro D y₁ m
   have e := rebase_domain D y₁ m
   obtain ⟨-, -, -, h, j, -, hFirstCond, hSum, hLastCond⟩ := tr (rebase D y₁ m) D (1 : SquareMatrix D.n ℝ) ⟨rank_one.trans (Fintype.card_fin _), rfl,
@@ -32,13 +32,13 @@ theorem move (tr : hPowDiv2.HasPairedFlagTransfer) (cn : EntrywiseAnalyticAt.Pro
   have hComplexify (h : SquareMatrix D.n ℝ) (r : EntrywiseAnalyticAt.hasFamilySizeWithAdvice D h) (G : SquareMatrix D.n ℂ) (s : h.map Complex.ofReal = G) :
       D.idx5 G y * j y = j (h *ᵥ y) * (rebase D y₁ m).idx5 G y := by
     subst s
-    exact (congrArg (fun x => hPowDiv2.realScaledPeriod D h x * j y) (one_mulVec y)).symm.trans
+    exact (congrArg (fun x => SubdataAndModularForms.realScaledPeriod D h x * j y) (one_mulVec y)).symm.trans
       ((hLastCond h h (show h * (1 : SquareMatrix D.n ℝ) = (1 : SquareMatrix D.n ℝ) * h by simp)).2.2 r y p)
   have q := (inv_mul_eq_iff_eq_mul₀ (z _ (r.2 y (e.le p)))).2 (((eq_mul_inv_iff_mul_eq₀ (z y (e.le p))).2
     (hComplexify _ r (γ.1.map (Int.cast : ℤ → ℂ)) (Matrix.ext fun _ _ => Complex.ofReal_intCast _))).trans (mul_assoc _ _ _))
   exact (congrArg ((j (act2 γ y))⁻¹ ^ k * ·) (a.2 γ g y (e.le p))).trans ((mul_assoc _ _ _).symm.trans ((congrArg (· * f y)
     ((mul_pow _ _ k).symm.trans ((congrArg (· ^ k) q).trans (mul_pow _ _ k)))).trans (mul_assoc _ _ _)))
 
-theorem residue_eq_zero_iff10 (hc : Lie.Comparison2) (co : Lie.PeriodDomainCompatibility) (ad : hEAux7.arithmeticGroupFacts) (tr : hPowDiv2.HasPairedFlagTransfer) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hProjInvariant : EntrywiseAnalyticAt.automorphicFormsClosure) (lv : F.CanonicalHeights2) : ModularFormPullback :=
+theorem residue_eq_zero_iff10 (hc : Lie.Comparison2) (co : Lie.PeriodDomainCompatibility) (ad : PadicLevelBounds.arithmeticGroupFacts) (tr : SubdataAndModularForms.HasPairedFlagTransfer) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hProjInvariant : EntrywiseAnalyticAt.automorphicFormsClosure) (lv : F.CanonicalHeights2) : ModularFormPullback :=
   modular_pullback_of_inputs hc co (move tr cn hProjInvariant lv) (embedding_factor_exponent hc co (eigenvalue_rigidity ad))
 end PureShimura2.GeometricPointStabilizers.TransportAssembly

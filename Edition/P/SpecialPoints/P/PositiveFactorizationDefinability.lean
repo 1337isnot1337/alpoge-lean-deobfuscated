@@ -13,9 +13,9 @@ import P.PureShimura.S.SymplecticEmbeddingOfRationalMatrices
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.TorusRealizesGoodSet.Proof4
-open PureShimura2 Matrix NormedSpace Filter Topology PureShimura2.L PureShimura2.hDivMulLe PureShimura2.hDivMulLe.SubmoduleModel PureShimura2.hDivMulLe.ProjectionRank PureShimura2.hPowDiv2.A PureShimuraBounds2.K
+open PureShimura2 Matrix NormedSpace Filter Topology PureShimura2.L PureShimura2.ModularFunctionBounds PureShimura2.ModularFunctionBounds.SubmoduleModel PureShimura2.ModularFunctionBounds.ProjectionRank PureShimura2.SubdataAndModularForms.A PureShimuraBounds2.K
 open W (realSquareMatrix FrameworkConditions)
-open hPowDiv2 (hPolar GaussianFiltrationData)
+open SubdataAndModularForms (hPolar GaussianFiltrationData)
 variable {D : Datum2} {m n : ℕ} {Q g g' u : SquareMatrix D.n ℝ} {y : Vec2 D.n ℝ}
 
 def IsPlaneNorm (Q g g' : SquareMatrix n ℝ) : Prop := ∀ (μ : ℝ) (w : Vec2 n ℝ), gᵀ * Q = Q * g' ∧ g * g' = g' * g ∧ ((g + g') *ᵥ w = μ • w → ¬ w = 0 → 0 < μ)

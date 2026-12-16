@@ -72,10 +72,10 @@ theorem exists_bounded_solution_tuple {P : FieldPredicate2 (γ ⊕ ι)} {c : γ 
   exact_mod_cast (Nat.pow_le_pow_right b1 (by rw [Finset.card_univ]; omega)).trans b
 theorem exists_scalar_height_le {v : α → Qbar} (h : algebraicTupleLogHeight v ≤ H) : ∃ s : Qbar, s ≠ 0 ∧ ∀ i, algebraicTupleLogHeight ![1, (s • v) i] ≤ H := by
   by_cases z : v = 0
-  · exact ⟨1, one_ne_zero, fun i => le_trans (by simpa [z, hCMData.S] using hCMData.S.topPath (H := H)) ((normalized_log_height_nonneg3 v).trans h)⟩
+  · exact ⟨1, one_ne_zero, fun i => le_trans (by simpa [z, AffineHeightClosure.S] using AffineHeightClosure.S.topPath (H := H)) ((normalized_log_height_nonneg3 v).trans h)⟩
   obtain ⟨m, m0⟩ := Function.ne_iff.1 z
   refine ⟨(v m)⁻¹, inv_ne_zero m0, fun i => le_trans (le_of_eq (congrArg algebraicTupleLogHeight (_root_.funext fun k => ?_)))
-    ((hCMData.sub2 ((v m)⁻¹ • v) ![m, i]).trans ((affineHeight_smul3 v (inv_ne_zero m0)).trans_le h))⟩
+    ((AffineHeightClosure.sub2 ((v m)⁻¹ • v) ![m, i]).trans ((affineHeight_smul3 v (inv_ne_zero m0)).trans_le h))⟩
   fin_cases k
   exacts [(inv_mul_cancel₀ m0).symm, rfl]
 
@@ -149,21 +149,21 @@ theorem affineHeight_prod_fin_le (u : ι → Qbar) : algebraicTupleLogHeight (fu
   induction d with
   | zero => simpa using (affineHeight_const (ι := Fin 0 → ι) 1).le
   | succ d ih =>
-    have := hTensor4.ht.mul (u ∘ fun ω : Fin (d + 1) → ι => ω 0) ((fun ω : Fin d → ι => ∏ k, u (ω k)) ∘ Fin.tail)
-    have a := hCMData.sub2 u fun ω : Fin (d + 1) → ι => ω 0
-    have b := hCMData.sub2 (fun ω : Fin d → ι => ∏ k, u (ω k)) (Fin.tail : (Fin (d + 1) → ι) → _)
+    have := PolynomialHeightBounds.ht.mul (u ∘ fun ω : Fin (d + 1) → ι => ω 0) ((fun ω : Fin d → ι => ∏ k, u (ω k)) ∘ Fin.tail)
+    have a := AffineHeightClosure.sub2 u fun ω : Fin (d + 1) → ι => ω 0
+    have b := AffineHeightClosure.sub2 (fun ω : Fin d → ι => ∏ k, u (ω k)) (Fin.tail : (Fin (d + 1) → ι) → _)
     simp only [Fin.prod_univ_succ]
     push_cast
     exact this.trans (by linarith)
 theorem mul_algebraicTupleLogHeight_le_of_pow_eq_sum {y : UniformResiduesBelowDepth ι α β δ t → Qbar} {m : ℕ} (hy : ∀ i, algebraicTupleLogHeight ![1, y i] ≤ m * H) {u v : ι → Qbar}
     (h : ∀ i, u i ^ (t + δ) = ∑ j, dyadicPairEntry y u i j * v j) :
     δ * algebraicTupleLogHeight u ≤ card (ι × (Fin t → ι)) + card (ι × ι × (Fin t → ι)) * (m * H) + algebraicTupleLogHeight v := by
-  have a := hTensor4.ht.lin (fun p => y (inr (inr (inr (inr p))))) ((fun ω : Fin t → ι => ∏ k, u (ω k)) ∘ Prod.snd * v ∘ Prod.fst)
-  have b := hTensor4.ht.mul ((fun ω : Fin t → ι => ∏ k, u (ω k)) ∘ Prod.snd) (v ∘ Prod.fst)
-  have c := hCMData.sub2 (fun ω : Fin t → ι => ∏ k, u (ω k)) (Prod.snd : ι × _ → _)
-  have e := hCMData.sub2 v (Prod.fst : ι × (Fin t → ι) → _)
+  have a := PolynomialHeightBounds.ht.lin (fun p => y (inr (inr (inr (inr p))))) ((fun ω : Fin t → ι => ∏ k, u (ω k)) ∘ Prod.snd * v ∘ Prod.fst)
+  have b := PolynomialHeightBounds.ht.mul ((fun ω : Fin t → ι => ∏ k, u (ω k)) ∘ Prod.snd) (v ∘ Prod.fst)
+  have c := AffineHeightClosure.sub2 (fun ω : Fin t → ι => ∏ k, u (ω k)) (Prod.snd : ι × _ → _)
+  have e := AffineHeightClosure.sub2 v (Prod.fst : ι × (Fin t → ι) → _)
   have f := affineHeight_prod_fin_le (d := t) u
-  have k := hCMData.mul_vec_eq_of_cm_fixed_torsion (x := fun p => y (inr (inr (inr (inr p))))) fun p => hy _
+  have k := AffineHeightClosure.mul_vec_eq_of_cm_fixed_torsion (x := fun p => y (inr (inr (inr (inr p))))) fun p => hy _
   have l := affineHeight_pow u (t + δ)
   simp only [h, dyadicPairEntry, dyadicScale, Finset.sum_mul, mul_assoc] at l
   simp only [Fintype.sum_prod_type, Pi.mul_apply, Function.comp_apply, l] at a

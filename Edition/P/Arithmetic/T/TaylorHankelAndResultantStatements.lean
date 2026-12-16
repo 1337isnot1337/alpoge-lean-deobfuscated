@@ -13,7 +13,7 @@ public import Mathlib.FieldTheory.RatFunc.AsPolynomial
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial
 
 def HankelDetShiftMatrixIdentity : Prop := ∀ (R : Type) [CommRing R] (D : ℕ) (f : PowerSeries R) (P Q : R[X]), Q.coeff 0 = 1 →
@@ -72,4 +72,4 @@ def HyperplaneLinearFormPowerCriterion : Prop := ∀ (k Ω : Type) [Field k] [Ch
       y ∈ scalarExtensionSubspace Ω (Submodule.span k {w : Fin g → k | ∑ i, l i * w i = 0})) →
     ∃ c : k, c ≠ 0 ∧ R = MvPolynomial.C c * (∑ i, MvPolynomial.C (l i) * MvPolynomial.X i) ^ N
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

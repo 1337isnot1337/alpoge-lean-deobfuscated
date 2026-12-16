@@ -9,7 +9,7 @@ import P.AdditionalResults.A.AbstractHeightCriticalPointBounds
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace SupplementaryConsequences.C.hTensor4
+namespace SupplementaryConsequences.C.PolynomialHeightBounds
 open MvPolynomial hiding funext
 open Module SupplementaryConditions.TraceForms
 open Matrix hiding map
@@ -138,7 +138,7 @@ theorem eq_of_comp_equiv_symm_eq (a : j + k ≤ 3 * J) {B n u : ℕ} (b : algebr
   refine (le_of_scaled_height_ineq (this k a) (pow_pos (Nat.cast_pos.2 f.d_pos) _) (Nat.one_le_cast.2 (c.pr j).scaled_adjoint_product_nonneg) (Nat.cast_le.2 (c.le _ a))
     (Nat.cast_nonneg _) (BoundContext.normalized_log_height_nonneg3 _) (BoundContext.normalized_log_height_nonneg3 _) (Nat.cast_nonneg _) b hOne9 c.hWLe3).trans ?_
   rw [θ, ← mul_assoc]
-  exact mul_le_mul_of_nonneg_right (by exact_mod_cast hTensor4.mul_add_le_pow_succ c.D_one_le_D n1 e) (zero_le_one.trans (hOne9.trans c.hWLe3))
+  exact mul_le_mul_of_nonneg_right (by exact_mod_cast PolynomialHeightBounds.mul_add_le_pow_succ c.D_one_le_D n1 e) (zero_le_one.trans (hOne9.trans c.hWLe3))
 theorem chart_coeff_and_critical_bound (a : j ≤ 3 * J) : hWitness @algebraicTupleLogHeight (c.ι j) ≤ (156 * c.D ^ 4 : ℕ) * (c.τ + c.U) ∧
     ∀ t, JacobianDegenerateAt2 (c.ι j) t → algebraicTupleLogHeight t ≤ (352 * c.D ^ 4 : ℕ) * (c.τ + c.U) :=
   coeffHeight_and_critical_bound (Fintype.card_fin 3).le (c.pr j).scaled_adjoint_product_nonneg (c.le j a) (c.pr j).hom.1 (c.pr j).nz ((c.gen j a).mono (Nat.mul_le_mul_left _
@@ -220,4 +220,4 @@ theorem hEstimate13 (a : j ≤ 2 * J) (b : k ≤ J) (u : ℕ) (z : JacobianDegen
 end AffineWeightedSystem
 
 end
-end SupplementaryConsequences.C.hTensor4
+end SupplementaryConsequences.C.PolynomialHeightBounds

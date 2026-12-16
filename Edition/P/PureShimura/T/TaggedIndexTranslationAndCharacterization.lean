@@ -18,7 +18,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.On2
+namespace PureShimura2.FrobeniusChartsAndTransfer.On2
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
 open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over PreservesIntegralityOnKernel queryKey)
 variable {p d N M M' : ℕ} [Fact p.Prime] {D : Datum2} {𝒞 : D.ThetaFamilyData} {α α' β β' : SquareMatrix D.n ℚ} {e : Environment D 𝒞 p} {E E' Z Z' : EnvironmentMatrix e}
@@ -168,4 +168,4 @@ theorem tagged_index_characterization_of_exists (w : boundedFiberWitnesses) (hSe
   exact ⟨γ, l, (by rw [← y, z, mul_assoc, admissible_inv_mul h, mul_one] : α' = castMap2 γ * α)⟩)
 theorem tagged_index_characterization_of_axioms (w : boundedFiberWitnesses) (auxInput5 : ThetaTruncationEstimates) (complexMatrixEmbedding : LiftAdmissibleAndUnique) (gp : GroupStructureAndHeckeTori) (cn : InitialStructureAndFrobeniusCriterion) (hSecondInput6 : FiniteCosetRepresentatives2) (up : DimensionUltraproductEnv) (nb : UniversalChartLiftData) (mem_roots_map_of_eval_eq_zero : BaseFrameExists) (preserves_of_rel : EqualizerImageLower) (coordForm : QuasiperiodicLiftProperties2)
     (ge : TaggedSlotExistence) (exists_theta_specialSet : QuasiperiodicLiftFromTaggedIndex) (inducedMap : TaggedIndexHeightBounds) : TaggedIndexCharacterization := tagged_index_characterization_of_exists w hSecondInput6 mem_roots_map_of_eval_eq_zero inducedMap up (param_assembly exists_theta_specialSet gp) (tagged_index_exists_of_axioms w auxInput5 complexMatrixEmbedding cn nb preserves_of_rel ge coordForm (param_assembly exists_theta_specialSet gp))
-end PureShimura2.hCoordBounds.On2
+end PureShimura2.FrobeniusChartsAndTransfer.On2

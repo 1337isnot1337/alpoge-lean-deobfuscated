@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace TorsionPoints2.P.IsEmbeddingCompatible
 open TorsionPoints2 Polynomial
-open Siegel2.hErrorNonneg2 (ComplexSubfield)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield)
 
 variable (e : AlgebraicClosure ℚ →+* ℂ)
 

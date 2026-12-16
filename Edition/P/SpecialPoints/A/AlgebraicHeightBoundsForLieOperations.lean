@@ -59,9 +59,9 @@ theorem upperThreshold.mono [Fintype ι] {J} {ρ : Vec2 D.n ℂ →ₗ[ℂ] LieF
 end
 theorem bounded_datum_iff_lattice_and_point : isBoundedDatum D R ↔ BoxRow R D.L ∧ IsIrreducibleClosed R D.y₀ := ⟨fun h => ⟨⟨h.1, h.2.1⟩, has_bounded_coords_iff.1 h.2.2⟩, fun h => ⟨h.1.1, h.1.2, has_bounded_coords_iff.2 h.2⟩⟩
 theorem boundedSubspaceWithPrime.to_combined_input {U} (h : boundedSubspaceWithPrime R D U) : Top.boundedSubspaceWithPrime D U := let ⟨_, f, E, ⟨_, _, p, a, _⟩, r, _, c⟩ := h; ⟨f, E, p, a, r, c⟩
-theorem hasBoundedFullSymmetricFrame.to_combined_input (h : hasBoundedFullSymmetricFrame R D) : hPowDiv2.hasBoundedFullSymmetricFrame D := let ⟨_, J, j, E, r, A, P, a, b, c, d, _⟩ := h; ⟨J, j, E, r, A, P, a, b, c, d⟩
-theorem CoordStepRel.to_combined_input {y t} (h : CoordStepRel R D y t) : hPowDiv2.CoordStepRel D y t := let ⟨m, ρ, ψ, a, z, e, d⟩ := h; ⟨m, ρ, ψ, a, z, e, d.chartData2.1⟩
-theorem hasBoundedRepresentationData.to_combined_input (h : hasBoundedRepresentationData R D) : hPowDiv2.hasBoundedRepresentationData D := let ⟨y, t, c⟩ := h; ⟨y, t, c.to_combined_input⟩
+theorem hasBoundedFullSymmetricFrame.to_combined_input (h : hasBoundedFullSymmetricFrame R D) : SubdataAndModularForms.hasBoundedFullSymmetricFrame D := let ⟨_, J, j, E, r, A, P, a, b, c, d, _⟩ := h; ⟨J, j, E, r, A, P, a, b, c, d⟩
+theorem CoordStepRel.to_combined_input {y t} (h : CoordStepRel R D y t) : SubdataAndModularForms.CoordStepRel D y t := let ⟨m, ρ, ψ, a, z, e, d⟩ := h; ⟨m, ρ, ψ, a, z, e, d.chartData2.1⟩
+theorem hasBoundedRepresentationData.to_combined_input (h : hasBoundedRepresentationData R D) : SubdataAndModularForms.hasBoundedRepresentationData D := let ⟨y, t, c⟩ := h; ⟨y, t, c.to_combined_input⟩
 
 section
 variable [CommRing K] [CommRing K'] {x y : K}

@@ -8,7 +8,7 @@ import P.Periods.T.ThetaDoublingHeightInequality
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Height Module Torsion5
+open Transcendence.K Transcendence.K.PiIExponential Height Module Torsion5
 
 variable {g N : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 

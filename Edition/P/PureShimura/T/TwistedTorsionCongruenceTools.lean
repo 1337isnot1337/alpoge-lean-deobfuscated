@@ -9,7 +9,7 @@ import P.PureShimura.A.AdelicUnitGroupMembership
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.OrbitResults
+namespace PureShimura2.FrobeniusChartsAndTransfer.OrbitResults
 open Matrix LatticeModel LatticeModel.TriBits LatticeModel.K LatticeModel.X GaloisTorusUnits IsLocalRing
 open ChartSaturation (congr_iff_map_mk_eq congrMod_of_eq congrMod_symm congrMod_trans congrMod_mul_left congrMod_mul_right contraction_weightScaling contraction_map intMatrixCast3)
 open Lie (isAutomorphismMatrix)
@@ -206,4 +206,4 @@ theorem graded_forms_assembly (k : consistentBlockSum KeyAssumptions) (aut : Fin
   simp only [map_mul] at h₂ h₇
   exact swap (((κ.levelProduct.mem_lieAut_of_mem_G ge).1.map _).mul (hGammaSpec.1.map _)) h₇ h₂ (by rw [← map_mul, h₅, map_mul])
 
-end PureShimura2.hCoordBounds.OrbitResults
+end PureShimura2.FrobeniusChartsAndTransfer.OrbitResults

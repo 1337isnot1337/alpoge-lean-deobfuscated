@@ -14,7 +14,7 @@ namespace GrowthBounds
 open Siegel2 Matrix Complex MvPolynomial
 open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords thetaGradient)
 open Siegel2.N (isSiegelReduced reduce2)
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound intStep)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 HasIntegralHeightBound intStep)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
@@ -113,11 +113,11 @@ def BoundedThetaRatioEquations (g M b : ℕ) : Prop := ∀ c₀ : LayeredIndex g
   ∀ x : LayeredIndex g M → ℂ, (∀ f ∈ 𝓔, aeval (fun o : Option (LayeredIndex g M) => o.elim (ex (1 / (8 * M ^ 2))) x) f = 0) →
     (∃ T, uniformHeightOrSubspace.IsCharacteristicCover T ∧ ∀ c ∈ T, x c ≠ 0) → ∃ τ ∈ siegelProof g, thetaConstantAtLevel M τ c₀ ≠ 0 ∧ valueRatio M c₀ τ = x
 def kernelLevelBound (g M c : ℕ) : Prop := ∀ (τ : CoordinateFamily g) k η, Support2 M k τ → HasIntegralHeightBound M k τ η →
-  ∃ N, hErrorNonneg2.KernelTestBounds τ N ∧ (N : ℝ) ≤ (Module.finrank ℚ k + η + 2) ^ c
+  ∃ N, ThetaAndLieBounds.KernelTestBounds τ N ∧ (N : ℝ) ≤ (Module.finrank ℚ k + η + 2) ^ c
 def dimensionDescentStep (g M c : ℕ) : Prop := ∀ (τ : CoordinateFamily g) k 𝔫 X, Support2 M k τ → IsMinimalLie 𝔫 τ → 𝔫 ≤ partner τ → 𝔫 ≠ ⊥ →
   PrimePowerOrbitLocalSpec (intStep 𝔫) X → ∃ (τ₁ : CoordinateFamily g) (k₁ : ComplexSubfield), Support2 M k₁ τ₁ ∧ Module.finrank ℚ k₁ ≤ Module.finrank ℚ k * (X + 2) ^ c ∧
-    Module.finrank ℚ (partner τ₁) < Module.finrank ℚ (partner τ) ∧ ∀ N₁, hErrorNonneg2.KernelTestBounds τ₁ N₁ → ∃ N, hErrorNonneg2.KernelTestBounds τ N ∧ N ≤ (X + N₁ + 2) ^ c
-def heightOrSubspaceAlt (g M c : ℕ) : Prop := ∀ (τ : CoordinateFamily g) k N, Support2 M k τ → hErrorNonneg2.KernelTestBounds τ N →
+    Module.finrank ℚ (partner τ₁) < Module.finrank ℚ (partner τ) ∧ ∀ N₁, ThetaAndLieBounds.KernelTestBounds τ₁ N₁ → ∃ N, ThetaAndLieBounds.KernelTestBounds τ N ∧ N ≤ (X + N₁ + 2) ^ c
+def heightOrSubspaceAlt (g M c : ℕ) : Prop := ∀ (τ : CoordinateFamily g) k N, Support2 M k τ → ThetaAndLieBounds.KernelTestBounds τ N →
   HasIntegralHeightBound M k τ ((Module.finrank ℚ k * Real.log (3 * N) + 2) ^ c) ∨ ∃ (𝔫 : Lie g) (X : ℕ), 𝔫 ≠ ⊥ ∧
     ThetaMatrixArithmetic.isPerfect (intStep 𝔫) ∧ 𝔫 ≤ partner τ ∧ TorsionMatrixCompatibility 𝔫 τ ∧ PrimePowerOrbitLocalSpec (intStep 𝔫) X ∧
       (X : ℝ) ≤ (Module.finrank ℚ k * Real.log (3 * N) + 2) ^ c

@@ -98,7 +98,7 @@ section
 namespace MixedShimura2.MixedArithmeticBounds
 open Matrix Complex NumberField Siegel2
 open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio valClosure beta2 depth4 UniformFrobeniusCondition GaloisTransportOfNormalizer GlobalSections2 HasPairedFlagTransfer hNPos4 BoundedSeminormKernelGenerators)
-open Siegel2.hErrorNonneg2 (Support2 HasIntegralHeightBound IsOptimalLieSubalgebra)
+open Siegel2.ThetaAndLieBounds (Support2 HasIntegralHeightBound IsOptimalLieSubalgebra)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 def ThetaNormTwoSidedBound (g M b : ℕ) : Prop := ∀ τ : CoordinateFamily g, IsReduced3 (1 / N.reduce2 g) τ → ∀ y,
@@ -107,11 +107,11 @@ def MixedLevelBounds (g M b : ℕ) : Prop := GrowthBounds.Good g M b ∧ ThetaNo
 def PeriodDataHeightBounds : Prop := ∀ g M R₀, GrowthBounds.Good g M R₀ → ∃ e : ℕ, e ≤ GrowthBounds.E 15 R₀ ∧
   ∀ (τ : CoordinateFamily g) k η, IsReduced3 (1 / N.reduce2 g) τ → Support2 M k τ → HasIntegralHeightBound M k τ η →
   let P := (Module.finrank ℚ k + η + 2) ^ e
-  (∀ i j, |hcLe2 τ i j| ≤ P) ∧ imaginaryTrace τ ≤ P ∧ ThetaMatrixArithmetic.Small2 (ThetaMatrixArithmetic.IntLatticeEnd (-hcLe2 τ)) P ∧ ∃ 𝔩, IsOptimalLieSubalgebra 𝔩 τ ∧ ThetaMatrixArithmetic.Small2 (hErrorNonneg2.intStep 𝔩) P
+  (∀ i j, |hcLe2 τ i j| ≤ P) ∧ imaginaryTrace τ ≤ P ∧ ThetaMatrixArithmetic.Small2 (ThetaMatrixArithmetic.IntLatticeEnd (-hcLe2 τ)) P ∧ ∃ 𝔩, IsOptimalLieSubalgebra 𝔩 τ ∧ ThetaMatrixArithmetic.Small2 (ThetaAndLieBounds.intStep 𝔩) P
 def AlgebraicityFieldExtension : Prop := ∀ g M, PointedDifferentialAlgebra.TaggedIndex g M → PointedDifferentialAlgebra.TaggedIndex g (M ^ 2) → ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → g ≤ R₀ → M ≤ R₀ → ∃ C : ℕ, C ≤ GrowthBounds.E 3 R₀ ∧
   ∀ (τ : CoordinateFamily g) k, Support2 M k τ → ∃ k₁ : ComplexSubfield, FiniteDimensional ℚ k₁ ∧ k ≤ k₁ ∧
   Module.finrank ℚ k₁ ≤ C * Module.finrank ℚ k ^ 2 ∧ ∀ r (v : MixedShimura2.IsPowerProductForm g r ℝ) k', k₁ ≤ k' →
-    (∀ j, firstRadius k' (valClosure (-J (Fin g) ℤ) (hErrorNonneg2.realOrder τ) M (vᵀ j))) → GaloisTransportAlongLattice (-J (Fin g) ℤ) (hErrorNonneg2.realOrder τ) k' v
+    (∀ j, firstRadius k' (valClosure (-J (Fin g) ℤ) (ThetaAndLieBounds.realOrder τ) M (vᵀ j))) → GaloisTransportAlongLattice (-J (Fin g) ℤ) (ThetaAndLieBounds.realOrder τ) k' v
 def BoundedRationalTranslationDecomposition : Prop := ∀ g r m, ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → g ≤ R₀ → r ≤ R₀ → m ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 5 R₀ ∧
   ∀ τ ∈ siegelProof g, ∀ (v : MixedShimura2.IsPowerProductForm g r ℝ) (ψ : Fin m → MatrixFamily g ℤ) (D : Fin m → ℕ) (X : ℕ),
   (∀ i j, |v i j| ≤ 1) → (∀ l, 0 < D l ∧ D l ≤ X ∧ intToRat (ψ l) ∈ ThetaMatrixArithmetic.IntLatticeEnd (-hcLe2 τ) ∧ ∀ i j, |ψ l i j| ≤ X) →
@@ -132,7 +132,7 @@ def LieAlgebraGeneratorBounds : Prop := ∀ g r, ∀ R₀ : ℕ, GrowthBounds.Sc
   SpannedByBounded 𝔥.toSubmodule ((X + 2) ^ c)
 def BlockRelationDataBounds : Prop := ∀ g M b, MixedLevelBounds g M b → ∀ r R₀, b ≤ R₀ → r ≤ R₀ → ∃ e : ℕ, e ≤ GrowthBounds.E 16 R₀ ∧
   ∀ (T : CoordinateFamily (g + r)) k (X : ℕ), IsReducedMixedPoint (1 / N.reduce2 g) T → HasBoundedArithmeticData M T k X →
-  ∃ (𝔩 : Lie g) (q : ℕ) (v₀ : MixedShimura2.IsPowerProductForm g r ℤ) (U : _), IsOptimalLieSubalgebra 𝔩 (tau2 T) ∧ ThetaMatrixArithmetic.Small2 (hErrorNonneg2.intStep 𝔩) ((X + 2) ^ e) ∧
+  ∃ (𝔩 : Lie g) (q : ℕ) (v₀ : MixedShimura2.IsPowerProductForm g r ℤ) (U : _), IsOptimalLieSubalgebra 𝔩 (tau2 T) ∧ ThetaMatrixArithmetic.Small2 (ThetaAndLieBounds.intStep 𝔩) ((X + 2) ^ e) ∧
     ThetaMatrixArithmetic.Small2 (ThetaMatrixArithmetic.IntLatticeEnd (-hcLe2 (tau2 T))) ((X + 2) ^ e) ∧ 0 < q ∧ q ≤ (X + 2) ^ e ∧ (∀ i j, |v₀ i j| ≤ (X + 2) ^ e) ∧
     SpannedByBounded U ((X + 2) ^ e) ∧ IsVectorRelationSpace (tau2 T) (lowerUnit T) (hqFixed q v₀) U
 def SpecialPointTorsionOrderBound : Prop := ∀ g M b, MixedLevelBounds g M b → ∀ r R₀, b ≤ R₀ → r ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 17 R₀ ∧

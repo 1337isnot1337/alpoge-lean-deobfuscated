@@ -13,7 +13,7 @@ namespace PeriodLatticeRealization
 open Transcendence.K Matrix AbelianVarietyGalois NumberField IntermediateField
 
 def IsBalancedAtLevelNine {p g : ℕ} [Fact p.Prime] (ι : AlgNumbers →+* PadicAlgCl p) (y : LayeredIndex (Fin g) 9 → AlgNumbers) : Prop :=
-  ∀ a b : LayeredIndex (Fin g) 9, ∃ b' t, hBetaLe5.up b' = hBetaLe5.up b + 3 • t ∧ y b' ≠ 0 ∧ ‖ι (y a)‖ ≤ ‖ι (y b')‖
+  ∀ a b : LayeredIndex (Fin g) 9, ∃ b' t, PiIExponential.up b' = PiIExponential.up b + 3 • t ∧ y b' ≠ 0 ∧ ‖ι (y a)‖ ≤ ‖ι (y b')‖
 
 def IsThreeDominant {p g : ℕ} [Fact p.Prime] (ι : AlgNumbers →+* PadicAlgCl p) (θ : Torsion5.RatCharSpace (Fin g) → AlgNumbers) (a₀ : Torsion5.RatCharSpace (Fin g)) : Prop :=
   θ a₀ ≠ 0 ∧ ∀ a, ‖ι (θ a)‖ ≤ ‖ι (θ a₀)‖ ∧ ∃ b, 3 • b ∈ Torsion5.intLattice (Fin g) ∧ ‖ι (θ (a + b))‖ = ‖ι (θ a₀)‖
@@ -21,10 +21,10 @@ def IsThreeDominant {p g : ℕ} [Fact p.Prime] (ι : AlgNumbers →+* PadicAlgCl
 def HasCompatiblePeriodRepresentations {K : ComplexSubfield} (A : AbelianVariety3 K) : Prop := ∀ e g (F : UniformizationData A e g), ∃ k, ∃ X : ThetaCoverData g k _ _, F.IsUniformizedBy X
 
 structure ThetaCertificate.ThreeTorsionConditions {g k m : ℕ} (c : ThetaCertificate g k m) (K : ComplexSubfield) (δ : AlgNumbers) : Prop where
-  separation2 : ∀ l, hBetaLe5.up l = 0 → ∀ a b : LayeredIndex (Fin g) (16 * k), (∃ t, hBetaLe5.up a = (16 * k / 9) • t) →
-    (∃ t, hBetaLe5.up b = (16 * k / 9) • t) →
-      DominatedAtUnitPlaces δ (c.table l a) (c.table l '' {b' | ∃ t, hBetaLe5.up b' = hBetaLe5.up b + (16 * k / 3) • t})
-  fixed : ∀ l, ∀ a ∈ c.classes, ∀ t, hBetaLe5.up l = (16 * certificateDenominator g k / 3) • (hBetaLe5.up a + k • t) →
+  separation2 : ∀ l, PiIExponential.up l = 0 → ∀ a b : LayeredIndex (Fin g) (16 * k), (∃ t, PiIExponential.up a = (16 * k / 9) • t) →
+    (∃ t, PiIExponential.up b = (16 * k / 9) • t) →
+      DominatedAtUnitPlaces δ (c.table l a) (c.table l '' {b' | ∃ t, PiIExponential.up b' = PiIExponential.up b + (16 * k / 3) • t})
+  fixed : ∀ l, ∀ a ∈ c.classes, ∀ t, PiIExponential.up l = (16 * certificateDenominator g k / 3) • (PiIExponential.up a + k • t) →
     ∀ i j, FixedByInertia K δ (c.value i l / c.value j l)
 
 def ComputableStandardCertificateBounds (β : ℕ → ℕ) : Prop := ∃ H : ℕ → ℕ, Computable H ∧ ∀ (K : ComplexSubfield) [NumberField K] n (A : AbelianVariety3 K),

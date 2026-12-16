@@ -8,7 +8,7 @@ import P.PureShimura.F.FrobeniusLiftsAndTeichmullerRigidity
 
 set_option autoImplicit false
 namespace PureShimura2.extendLie.R
-open hCoordBounds.E
+open FrobeniusChartsAndTransfer.E
 
 theorem root_of_unity_rigidity_holds : rootOfUnityDeterminesAlgebraic := fun p V n R _ t hp _ v g S _ ι c => by
   obtain ⟨-, _, -⟩ := (torsion_bound_of_projection_inputs p n R t hp g).2 S ι c

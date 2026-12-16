@@ -10,7 +10,7 @@ public import P.Arithmetic.H.HomogeneousDirectionalResultantInvariance
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial
 
 namespace ShearResultantTranslation
@@ -107,4 +107,4 @@ theorem shear_resultant_translation_invariant : ShearResultantTranslation := by
     rw [hw₁, hw₂]
     rfl
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

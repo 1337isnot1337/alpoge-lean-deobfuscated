@@ -7,7 +7,7 @@ degree budgets.
 import P.PureShimura.N.NonIntegralValuationDescent
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.GradedRelations
+namespace PureShimura2.ModularFunctionBounds.GradedRelations
 open MvPolynomial Module Finset
 
 theorem pow_le_factorial_mul_choose (J e : ℕ) : (J + 1) ^ e ≤ e.factorial * (J + e).choose e :=
@@ -241,4 +241,4 @@ theorem exists_monic_scaled_relation {f : 𝓕} (m : f ∈ T κ) {N : ℕ} (hN :
       rw [mul_pow] at hc
       linear_combination ρ (aeval s P₁) ^ N * g2 - ρ (aeval s P) * c * f2 - ρ u * ρ (aeval s P) * hc
   exact ⟨K₁, P₁, φ, R, by simp only [hDegBound7] at l hMulRightLe; omega, a1 p1, p0, f1, f2, r⟩
-end PureShimura2.hDivMulLe.GradedRelations
+end PureShimura2.ModularFunctionBounds.GradedRelations

@@ -10,7 +10,7 @@ import P.PureShimura.F.FormalEtaleLiftsAndTwistedDerivations
 import P.PureShimura.Q.QuotientPrimeLyingOver
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open LatticeModel MvPowerSeries EuclideanPlane
 open Ideal (span)
 
@@ -127,4 +127,4 @@ theorem hPt (el : liftingProperty) (e1 : ThetaTruncationEstimates) : ChartSectio
   obtain ⟨M, m1, hIdealLeM⟩ := Ideal.exists_le_maximal (pIdeal p V.S) ((Ideal.ne_top_iff_one _).2 (mt ms.1 n1))
   obtain ⟨Q, -, -, hQMaximal4, hNotMem34⟩ := G _ M hU m1.isPrime (Ideal.mem_span_singleton_self _) ((span_natCast_le_comap3 π).trans (Ideal.comap_mono hIdealLeM))
   exact ms.1 (hNotMem34.le (hQMaximal4 (ms.2 hx)))
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

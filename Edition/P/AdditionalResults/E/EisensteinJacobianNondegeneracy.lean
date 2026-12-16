@@ -197,7 +197,7 @@ theorem isolated_zeros_force_det_zero : ThetaTorsionAndClosedSubgroupBounds := b
     · refine ⟨0, fun i => Fin.elim0 i, fun i => Fin.elim0 i, ?_⟩
       filter_upwards [Metric.isClosed_closedBall.isOpen_compl.mem_nhds hq] with ζ h1 h2
       exact absurd (Metric.ball_subset_closedBall h2.1) h1
-  obtain ⟨c0, hc0⟩ := EllipticZilberPink.hKRate.many_points_give_arc n 0 0 Z Fin.elim0 (‖p‖ + ε / 2) 1 hZProp one_pos
+  obtain ⟨c0, hc0⟩ := EllipticZilberPink.AnalyticArcCounting.many_points_give_arc n 0 0 Z Fin.elim0 (‖p‖ + ε / 2) 1 hZProp one_pos
   let A : Set (Fin n → ℂ) := {z | z ∈ Metric.ball p (ε / 2) ∧ z ≠ p ∧ constrainedValue F z = 0 ∧ (jacobianMatrix6 F z).det ≠ 0}
   have hA : A.Infinite := by
     intro hfin

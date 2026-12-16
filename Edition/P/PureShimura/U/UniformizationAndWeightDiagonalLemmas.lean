@@ -8,7 +8,7 @@ import P.PureShimura.F.FrobeniusEquivariantLatticeAutomorphismLifts
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.GaloisTorusUnits
+namespace PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits
 open Matrix LatticeModel LatticeModel.TriBits
 open Transfer4 (WeightedLieData)
 open Lie (isAutomorphismMatrix)
@@ -155,4 +155,4 @@ theorem exists_idempotent_detecting (hp : p.Prime) (hc : c < p) (κ : isDefinedA
       (by rw [← map_sum, o.complete, map_one]; exact one_ne_zero)
     exact x (by rw [← o.mul_sum_of_mem (s := s) (Finset.mem_filter.2 ⟨Finset.mem_univ i, F, _, f, z, x, h⟩), map_mul, e, mul_zero])
 
-end PureShimura2.hCoordBounds.GaloisTorusUnits
+end PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits

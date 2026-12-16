@@ -213,7 +213,7 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
   have hmem : ∀ i, ∀ f ∈ (x i).1, P.x (.inr i) f ∈ z.A ∧ z.val (P.x (.inr i) f) = residueValue (x i) f :=
     fun i f hf => hxAux.mem (.inr i) f hf
   have hMemOfValNe : ∀ u, z.val u ≠ 0 → u ∈ z.A := fun u hu => by
-    by_contra hn; exact hu (ArithmeticCore.hData34.heightBound29.NumberFieldPlaces.val_eq_zero_of_not_mem z hn)
+    by_contra hn; exact hu (ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.NumberFieldPlaces.val_eq_zero_of_not_mem z hn)
   have hValNeU : ∀ u ∈ U, z.val u ≠ 0 := fun u hu => hz u (hUSub6 u hu)
   have hAuxSubPsi : ∀ f ∈ closureSet, f ∈ Ψ := fun f hf => Finset.mem_union_right _ hf
   have hBasisMemPsi : ∀ a, 𝓑.s a ∈ Ψ := fun a =>
@@ -285,9 +285,9 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
           z.val (coordinateValue P (.inr i) a) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b))) -
             z.val (P.x (.inr i) (𝓑.D (𝓑.s a))) * z.val (coordinateValue P (.inr i) b) := by
         rw [← (hmem i _ hWronskMem).2, map_sub, map_mul, map_mul,
-          ArithmeticCore.hData34.heightBound29.NumberFieldPlaces.val_sub17 z (z.A.mul_mem m1 hDsbMem) (z.A.mul_mem hsbMem hDsaMem),
-          ArithmeticCore.hData34.heightBound29.NumberFieldPlaces.mem_and_val_mul z m1 hDsbMem,
-          ArithmeticCore.hData34.heightBound29.NumberFieldPlaces.mem_and_val_mul z hsbMem hDsaMem]
+          ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.NumberFieldPlaces.val_sub17 z (z.A.mul_mem m1 hDsbMem) (z.A.mul_mem hsbMem hDsaMem),
+          ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.NumberFieldPlaces.mem_and_val_mul z m1 hDsbMem,
+          ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.NumberFieldPlaces.mem_and_val_mul z hsbMem hDsaMem]
         unfold coordinateValue; ring
       rw [hW, ev i _ (hAuxSubPsi _ hu'.2)] at h1
       exact h1
@@ -424,7 +424,7 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
     fun i' hi' => ⟨(hCurveVal i hi).2.2 i' hi', ?_⟩⟩⟩
   · have hLowApp := hlo P.L (P.pd (.inr i)) (P.x (.inr i)) z (x i)
       (S.map ⟨algebraMap F P.L, (algebraMap F P.L).injective⟩) _ (hxB i).2.2.1 (hmem i) hxAux.const
-      (fun f => ArithmeticCore.hData34.heightBound29.EvaluationDerivatives.pd_coordinate_self P i f) hxAux.inv
+      (fun f => ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.EvaluationDerivatives.pd_coordinate_self P i f) hxAux.inv
       (fun u hu => ⟨hPsiMem i u (hAuxSubPsi u (hCandClosed u hu).1), hPsiMem i _ (hAuxSubPsi _ (hCandClosed u hu).2), by
         rw [ev i u (hAuxSubPsi u (hCandClosed u hu).1)]; exact hValNeU _ (hAuxMemU i u (hCandClosed u hu).1)⟩)
       (fun s hs => Finset.mem_map_of_mem _ (by rw [hS]; exact Finset.mem_union_left _ (Finset.mem_union_right _ hs)))

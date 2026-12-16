@@ -35,7 +35,7 @@ theorem level_two_theta_section (hPos22 : CellAssignment Ω) (b : LayeredIndex (
   rw [mul_one, ← Nat.cast_pow] at this
   refine ⟨this, fun l hl => ?_⟩
   obtain ⟨z, hz⟩ := two_mul_pairing_int b hl
-  rw [translate_theta_of_even_scale hPos22 even_two hl, hz, hBetaLe5.ex_eq_of_sub_even (t := 0) z (by simp)]
+  rw [translate_theta_of_even_scale hPos22 even_two hl, hz, PiIExponential.ex_eq_of_sub_even (t := 0) z (by simp)]
   simp [ex]
 
 theorem exists_bounded_witnesses (hPos22 : CellAssignment Ω) {y : V (Fin g)} (hy : ∀ l, y ≠ localShiftPoint l) : ∃ F₁ F₂ : V (Fin g) → ℂ,
@@ -47,13 +47,13 @@ theorem exists_bounded_witnesses (hPos22 : CellAssignment Ω) {y : V (Fin g)} (h
   obtain ⟨P, hP⟩ := hPos22.exists_differential_equiv_rat
   obtain ⟨b₀, hb₀⟩ : ∃ b₀, scaledTranslatedThetaChar 2 Ω 0 b₀ ≠ 0 := Function.ne_iff.1 (by
     rw [hPos22.shifted_eq_exp_smul]
-    exact smul_ne_zero (hBetaLe5.ex_ne_zero _) (E.ne_zero _))
+    exact smul_ne_zero (PiIExponential.ex_ne_zero _) (E.ne_zero _))
   obtain ⟨b, hb⟩ : ∃ b, scaledTranslatedThetaChar 2 Ω 0 b₀ * scaledTranslatedThetaChar 2 Ω y b - scaledTranslatedThetaChar 2 Ω 0 b * scaledTranslatedThetaChar 2 Ω y b₀ ≠ 0 := by
     by_contra! h
     have lin : scaledTranslatedThetaChar 2 Ω y = (scaledTranslatedThetaChar 2 Ω y b₀ / scaledTranslatedThetaChar 2 Ω 0 b₀) • scaledTranslatedThetaChar 2 Ω 0 := funext fun b' => by
       rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hb₀]
       linear_combination h b'
-    rw [hPos22.shifted_eq_exp_smul, hPos22.shifted_eq_exp_smul, smul_smul, ← eq_inv_smul_iff₀ (hBetaLe5.ex_ne_zero _), smul_smul] at lin
+    rw [hPos22.shifted_eq_exp_smul, hPos22.shifted_eq_exp_smul, smul_smul, ← eq_inv_smul_iff₀ (PiIExponential.ex_ne_zero _), smul_smul] at lin
     have mem := (E.fibre _ _).1 ⟨_, lin⟩
     rw [show remaining_condition Ω 0 = 0 by rw [← hP, map_zero], sub_zero] at mem
     obtain ⟨l, hl⟩ := mem_periodLattice_iff4.1 mem

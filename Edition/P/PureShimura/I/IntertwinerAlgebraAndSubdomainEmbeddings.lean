@@ -9,8 +9,8 @@ import P.PureShimura.A.AutomorphismComponentClosedness
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.logDisc
-open Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A Filter Topology
+namespace PureShimura2.ModularFunctionBounds.logDisc
+open Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A Filter Topology
 open NormedSpace (exp)
 open W (FrameworkConditions)
 open EntrywiseAnalyticAt (hasFamilySizeWithAdvice blockMinGram tensor2 ProjectiveThetaImageInvariance)
@@ -195,4 +195,4 @@ theorem automorphy_factor_pow_eq {G : ℝ → SquareMatrix D.n ℂ} {G' : ℝ �
   simp only [d.1, d'.1, EntrywiseAnalyticAt.P.matrixPointMap_one cn hx, EntrywiseAnalyticAt.P.matrixPointMap_one cn (h.mem x hx), one_pow, div_one] at this
   exact (div_eq_one_iff_eq (pow_ne_zero _ ((cn H).1 _ p' _ hx _ r').1)).1 this
 end IsEquivariantEmbedding2
-end PureShimura2.hDivMulLe.logDisc
+end PureShimura2.ModularFunctionBounds.logDisc

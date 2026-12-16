@@ -8,7 +8,7 @@ import Mathlib
 
 noncomputable section
 open MvPolynomial IsLocalRing
-namespace ProjectiveVarieties2.W.hVLe2
+namespace ProjectiveVarieties2.W.ResidueSpecialization
 
 theorem exists_algClosed_lift_of_residue {σ K k : Type} [Field K] [Field k] (O : ValuationSubring K) (φ : O →+* k) (x : σ → k) :
     ∃ (L : Type) (_ : Field L) (_ : IsAlgClosed L) (_ : Algebra K L) (O' : ValuationSubring L) (f : O →+* O') (y : σ → ResidueField O'),
@@ -81,4 +81,4 @@ theorem eval_pderiv_sum_map {k : Type} [CommRing k] {q : ℕ} (f : A →+* B) (�
     eval₂ ρ y (pderiv s (∑ j, u j • map f (G j))) = ∑ l, ρ (u l) * eval₂ (ρ.comp f) y (pderiv s (G l)) := by
   rw [map_sum, eval₂_sum]
   exact Finset.sum_congr rfl fun l _ => by rw [Derivation.map_smul, smul_eq_C_mul, eval₂_mul, eval₂_C, pderiv_map, eval₂_map]
-end ProjectiveVarieties2.W.hVLe2
+end ProjectiveVarieties2.W.ResidueSpecialization

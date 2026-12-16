@@ -48,7 +48,7 @@ section
 namespace MixedShimura2.MixedArithmeticBounds
 open Matrix Complex NumberField Siegel2
 open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio valClosure beta2 depth4 UniformFrobeniusCondition GaloisTransportOfNormalizer GlobalSections2 HasPairedFlagTransfer hNPos4 BoundedSeminormKernelGenerators)
-open Siegel2.hErrorNonneg2 (Support2 HasIntegralHeightBound IsOptimalLieSubalgebra)
+open Siegel2.ThetaAndLieBounds (Support2 HasIntegralHeightBound IsOptimalLieSubalgebra)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 def ThetaQuotientPowerBounds : Prop := ∀ g, ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → g ≤ R₀ → ∃ e : ℕ, e ≤ GrowthBounds.E 1 R₀ ∧

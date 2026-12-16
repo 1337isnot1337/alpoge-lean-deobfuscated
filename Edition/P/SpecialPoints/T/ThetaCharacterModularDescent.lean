@@ -20,7 +20,7 @@ namespace PureShimuraBounds2.B
 open Matrix Complex PureShimura2 MvPolynomial
 open Siegel2 (CoordinateFamily LayeredIndex siegelProof thetaConstantAtLevel diagonal_equalizer_stable GradingRep ratIndicator den complex_structure_properties gram_bounds theta_level_group_properties)
 open Siegel4.ThetaModularProducts (action_mem_and_transforms siegel_domain_bounds exp_decay_mul_poly_bounded isHomogeneous_prod_vars)
-open hPowDiv2 (thetaChar choices)
+open SubdataAndModularForms (thetaChar choices)
 open PureShimura2.EntrywiseAnalyticAt (domainActionMatrix blockMinGram)
 variable {g M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))}
 
@@ -101,7 +101,7 @@ theorem theta_char_transform (l : GradingRep g M 𝒯) (h3 : 3 ∣ M) (hEvenB : 
     (e : thetaConstantAtLevel M (Siegel2.act2 δ.1 (τ y)) = s • thetaConstantAtLevel M (τ y)) : s ^ (2 * b) * 𝒥 (act2 γ y) ^ b = D.idx5 (domainActionMatrix D γ) y ^ (p * b) * 𝒥 y ^ b := by
   obtain ⟨-, -, _, _, _, -, -, -, -, -, bs⟩ := l
   have d : ((3 : ℕ) : ℤ) ∣ (2 * M : ℕ) := Int.natCast_dvd_natCast.2 (h3.mul_left 2)
-  have c : hPowDiv2.queryKey γ * 1 = 1 * hPowDiv2.queryKey γ := (mul_one _).trans (one_mul _).symm
+  have c : SubdataAndModularForms.queryKey γ * 1 = 1 * SubdataAndModularForms.queryKey γ := (mul_one _).trans (one_mul _).symm
   rw [hChoices2 δ s _ (m y u) v e, pow_mul, ← mul_pow (_ ^ p)]
   rcases bs.hLiftCongr δ v with h | h
   · rw [← exceptionRateNNReal.eqv γ t.1 δ (fun i j => d.trans (h i j)) c (fun y u => t.2 y u.1) y (mem_trivialOn_one u), pow_one, mul_pow, mul_comm]

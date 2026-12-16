@@ -9,7 +9,7 @@ import P.PureShimura.M.ModularImageFiniteIndexAssembly
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.IntegralBoundedRelation
+namespace PureShimura2.PadicLevelBounds.IntegralBoundedRelation
 open Matrix Instances3 ShiftedBaseIndex
 open L (harm ad_mul_vec_antisymm ad_neg)
 
@@ -181,4 +181,4 @@ theorem right_base_of_compatible_forms (p1 : largeEntryWitnessStatement) (dom : 
     rw [mulVec_mulVec, CellAssignment.mem_centralizer_singleton_iff2.1 (is.1 m).2, ← mulVec_mulVec, (hRangeIff y).1 p])
   exact rel fin d hRhoPos hDomSpec.w.2.2.2 hV (w0 R sp.1 hDomSpec.mem.1) d0 (fun g m => (is.1 m).1) (fun g m => ⟨(is.1 m).1.1, this g m, this _ (inv_mem m)⟩)
     fun g => let ⟨u, u', p, p', q⟩ := hRest 𝒜 is g g.2; ⟨u, u', key u u' p p', q⟩
-end PureShimura2.hEAux7.IntegralBoundedRelation
+end PureShimura2.PadicLevelBounds.IntegralBoundedRelation

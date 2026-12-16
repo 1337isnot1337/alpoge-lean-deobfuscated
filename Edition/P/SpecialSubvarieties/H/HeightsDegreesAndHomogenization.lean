@@ -164,7 +164,7 @@ theorem weighted_zero_iff_proportional (a : μ → ℂ) {P : MvPolynomial (μ �
 variable [Fintype μ] [Fintype κ]
 theorem weight_le_of_coeff_ne_zero {P : MvPolynomial (μ ⊕ κ) ℤ} {b : ℕ} {B : ℝ} (h : FrobeniusProjectiveFiltration.HasPermutationExpansion P b B) {m : μ ⊕ κ →₀ ℕ} (hm : P.coeff m ≠ 0) :
     Finsupp.weight (wt μ κ) m ≤ b := by
-  refine le_trans ?_ ((le_totalDegree (mem_support_iff.2 hm)).trans (FrobeniusProjectiveFiltration.hTwoLeShift.weight_polynomial_matrix_bound _ P b B h).1)
+  refine le_trans ?_ ((le_totalDegree (mem_support_iff.2 hm)).trans (FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.weight_polynomial_matrix_bound _ P b B h).1)
   rw [Finsupp.weight_apply]
   refine Finset.sum_le_sum fun i _ => ?_
   rcases i with i | i <;> simp
@@ -187,7 +187,7 @@ theorem exists_weighted_homogenization (p2 : FrobeniusProjectiveFiltration.Binar
       P.IsWeightedHomogeneous (wt μ κ) b ∧
       ∀ (a : μ → ℂ) (y : κ → ℂ), y c = 1 → aeval (Sum.elim a y) P = aeval (Sum.elim a y) f := by
   classical
-  obtain ⟨h1, h2⟩ := FrobeniusProjectiveFiltration.hTwoLeShift.weight_polynomial_matrix_bound _ f b _ h
+  obtain ⟨h1, h2⟩ := FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.weight_polynomial_matrix_bound _ f b _ h
   refine ⟨∑ k ∈ Finset.range (b + 1), X (.inr c) ^ (b - k) * weightedHomogeneousComponent (wt μ κ) k f, ?_,
     IsWeightedHomogeneous.sum _ _ _ fun k hk => ?_, fun a y hy => ?_⟩
   · refine (FrobeniusProjectiveFiltration.HasPermutationExpansion.sum2 _ fun k _ => (((FrobeniusProjectiveFiltration.HasPermutationExpansion.X _).pow (b - k)).mul (p2 _ _ b (2 ^ b) (le_trans

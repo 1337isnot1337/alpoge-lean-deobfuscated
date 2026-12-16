@@ -8,7 +8,7 @@ import P.PureShimura.L.LieIntertwinerTransport
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.A
+namespace PureShimura2.SubdataAndModularForms.A
 open Matrix Complex PureShimura2.L
 open W (isLieEmbeddingWithBasepoint FrameworkConditions)
 open EntrywiseAnalyticAt (hasFamilySizeWithAdvice blockMinGram tensor2 ProjectiveThetaImageInvariance)
@@ -123,4 +123,4 @@ theorem model_dimension_formula (cn : ProjectiveThetaImageInvariance) (height_bo
   refine this.trans (exp_mulVec_of_eigenvector ?_)
   rw [smul_mulVec, show D.complexAdjoint y *ᵥ D.co y x = _ from N.ComplexStructureProjections.mulVec_eq_neg_I_of_minusProj_fixed (N.ComplexStructureProjections.ResidueVector hy) (((bounded_frobenius_prime_holds D).1 y hy).2 x hx).1, smul_smul, mul_neg]
 
-end PureShimura2.hPowDiv2.A
+end PureShimura2.SubdataAndModularForms.A

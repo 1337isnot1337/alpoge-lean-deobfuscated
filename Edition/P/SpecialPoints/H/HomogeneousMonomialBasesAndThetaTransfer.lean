@@ -10,7 +10,7 @@ import P.PureShimura.W.WronskianSlashAndTwistedAutomorphy
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.EffectiveStabilizerBounds
-open PureShimura2 Setup6 Matrix MvPolynomial PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.hLtMulDivSucc.T PureShimura2.Z.logT
+open PureShimura2 Setup6 Matrix MvPolynomial PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.ModelValuationsAndHeights.T PureShimura2.Z.logT
 open W (IsBoundedAlgebraic HasBoundedRepresentative ExplicitAbc)
 
 theorem exists_homogeneous_monomial_basis {Y : Type} (X : Set Y) {r : ℕ} (θ : Y → Fin r → ℂ) (w : ℕ) : ∃ (r' : ℕ) (μ : Fin r' → Fin r →₀ ℕ), (∀ i, (μ i).degree = w) ∧
@@ -40,7 +40,7 @@ theorem homogeneous_eval_integral_relation {Y κ : Type} {X : Set Y} {k : ℕ} {
   rcases m with _ | _ | m
   exacts [by simpa using q.neg, by simpa using isHomogeneous_one _ _, by simpa [Polynomial.coeff_X] using isHomogeneous_zero _ _ _]
 
-theorem seq2 (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (S : Scheme2) : thetaComparisonOfDegreeBounds S := by
+theorem seq2 (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge) (S : Scheme2) : thetaComparisonOfDegreeBounds S := by
   rintro D n R R' hR sz ⟨hImageEq, k, hkAux, wt⟩ ⟨c₁, l1, hExponentBound⟩ ⟨c, lc, r, z, hzCondition, hWeightCondition⟩ lR hp
   have kl := killing_det_le_ack hR sz
   have hRLeRPrime : R ≤ R' := (standardProductBasis le_rfl).trans lR
@@ -62,7 +62,7 @@ theorem seq2 (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (S : Scheme2) :
       ⟨∑ i, C (x i) * monomial (μ i) 1, IsHomogeneous.sum _ _ _ fun i _ => (hMonomialHomogeneous i).C_mul _, fun y m => by
         rw [e y m, map_sum]; exact Finset.sum_congr rfl fun i _ => by rw [map_mul, eval_C]⟩⟩)
     (fun i => ⟨homogeneous_eval_integral_relation (hMonomialHomogeneous i), em.int 3 k _ three_pos (mul_comm k w ▸ hMonomialEval i)⟩) (exists_independent_coordinate_subset monoElt em) (fun _ => coordinateRankEmbedding_ne_zero em) fun y m => by
-      obtain ⟨n0, s, s0, p⟩ := hp y (hDivMulLe.GaloisTransferData.mono27 (s2 y m).1 hPowLeAck)
+      obtain ⟨n0, s, s0, p⟩ := hp y (ModularFunctionBounds.GaloisTransferData.mono27 (s2 y m).1 hPowLeAck)
       refine ⟨uniformBasisDegreeBound_mono ⟨n0, s, s0, p⟩ hRPrimeLeMul, uniformBasisDegreeBound_mono (s2 y m).2 ((Nat.cast_le.2 (hPowLeAck.trans lR)).trans hRPrimeLeMul), fun o => ?_, s ^ w, pow_ne_zero _ s0,
         fun i => ?_⟩
       · obtain ⟨i, n1⟩ := Function.ne_iff.1 n0

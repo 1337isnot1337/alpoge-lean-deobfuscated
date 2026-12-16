@@ -10,7 +10,7 @@ import P.PureShimura.D.DegreeBoundsForAlgebraicElements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix PureShimura2.L PureShimura2.LT.A Polynomial IntermediateField
 variable {D : Datum2} {K K' : Type} [Field K] [Field K']
 
@@ -173,4 +173,4 @@ theorem exists_padic_torsion_values_of_frame (h : hasBoundedFullSymmetricFrame D
   · rw [(t.hMemSmul k).congr h]; exact (al σ m k).1
   · rw [(t.hMemSmul k).conj h, (t.hMemSmul k).swapLabel cm, t.isFormula_set_eq]; exact Submodule.smul_mem (W.comap (S σ)) _ (al σ m k).2
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

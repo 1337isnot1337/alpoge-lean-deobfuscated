@@ -12,7 +12,7 @@ open Matrix Complex MvPolynomial
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
-namespace hMulBound6
+namespace CongruenceAndGaloisLifting
 
 theorem slotLabels (h2 : GramDeterminantBounds) (h12 : LieDomainTransportByIsomorphism) (hLocalFinite : LocalFinitenessAndTranslateLifting) (a2 : SecondAuxIndex) (h4 : GaloisCompositionAndLevelFourAction) (t0 : ThetaTranslationAndLevelMonotonicity) (alg : LieDomainAlgebraicityAndIrreducibility) (c1 : PointMorphisms)
     (tr : F.HasPairedFlagTransfer) : DiagonalAbsoluteValueEstimates := by
@@ -121,5 +121,5 @@ theorem hPowerLower2 (h2 : GramDeterminantBounds) (hEnergy6 : SubvarietyBasicPro
     · exact Or.inr ⟨subset_of_closed7 hTransferCondition hτ, h0⟩
     · exact Or.inl (orbit_hull_mono _ (hBSpec x' hx').2 (hBAux τ hτ h0))
 
-end hMulBound6
+end CongruenceAndGaloisLifting
 end Siegel2

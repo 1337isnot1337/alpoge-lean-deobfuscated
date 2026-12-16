@@ -10,7 +10,7 @@ import P.SpecialPoints.S.ScaleBoundsForLieDomainOperations
 set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
-namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
+namespace PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds
 open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial
 variable {σ κ ι β : Type} [Fintype σ] [Fintype κ] {Z j n w : ℕ} (z : ScaleAtLeast65536 Z) {P : MvPolynomial σ ℂ}
 theorem normalize_isHomogeneous_of_offdeg_zero [DecidableEq σ] {c : polynomialGrowthLiftSubring σ j → ℂ} (h : ∀ μ : {μ : polynomialGrowthLiftSubring σ j // Finsupp.weight 1 (normExponent μ) ≠ j}, c μ.1 = 0) :
@@ -63,4 +63,4 @@ theorem exists_bounded_homogeneous_solution (l : Fintype.card σ ≤ Z ∧ j ≤
     exact (e Q ρ).1 h⟩
   exact ⟨fun i => normalize_permutation_endpoints (c.1 i), c.2, fun i => ⟨normalize_isHomogeneous_of_offdeg_zero (c1 i), polynomial_bound_of_coeff_bounds (fun μ => al (.inl (i, μ, ()))) ((le_ack_six_of_scale_bound z _).trans (ack_iterate_mono_index2 (by omega) Z))⟩,
     (e _ _).2 c2⟩
-end PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds

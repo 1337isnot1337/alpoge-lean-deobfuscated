@@ -13,7 +13,7 @@ set_option autoImplicit false
 set_option linter.unusedSectionVars false
 set_option linter.unusedSimpArgs false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 
 section
@@ -264,4 +264,4 @@ theorem finiteness_branch_of_inputs2 (hG : GoodReductionBound2) (hE : NilpotentE
 
 theorem finiteness_branch_holds3 : factorization3 := finiteness_branch_of_inputs2 good_reduction_bound_holds2 unipotent_exponential_bounds unipotent_word_reach hasModularRealizations_holds
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

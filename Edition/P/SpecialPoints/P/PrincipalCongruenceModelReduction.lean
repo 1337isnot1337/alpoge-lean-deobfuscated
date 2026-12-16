@@ -61,7 +61,7 @@ theorem exists_augmented_projective_model (hFlatRep : AugmentedCoordinateModelBo
     (hFlatRep D M k r θ 𝒯 M0 hCubeMul B wt one 1 1 0 (fun _ _ => Fin.elim0) _ 0 _ c one_pos z l redMap p2 c2 hC)
     (re D M k r θ 𝒯 M0 hCubeMul B wt one 1 1 0 (fun _ _ => Fin.elim0) _ 0 one_pos c2)
   exact ⟨n, e, θ', ζ, hModel20, hThetaAgree⟩
-theorem cast_val_of_dvd (aevalTower_aeval_scaled : SeparatingFormsExist) (sh : separatingBasisConstruction) {F : ℕ → ℕ} {R R' : ℕ} (Q : hBetaLe5.BoundedFormData F D R) (h : R ≤ R') (v : hPowDiv2.GradingRep D Γ R') (le : Γ ≤ D.level2 M)
+theorem cast_val_of_dvd (aevalTower_aeval_scaled : SeparatingFormsExist) (sh : separatingBasisConstruction) {F : ℕ → ℕ} {R R' : ℕ} (Q : ThetaCoordinateBounds.BoundedFormData F D R) (h : R ≤ R') (v : SubdataAndModularForms.GradingRep D Γ R') (le : Γ ≤ D.level2 M)
     (i0 : Γ.relIndex (D.level2 M) ≠ 0) (z : ScaleAtLeast65536 c) (l₁ : D.n ≤ c) (l₂ : r ≤ c) (l₃ : k ≤ c) (l₄ : A 1 c ≤ j) :
     ∃ m ≤ F R' * (k * j + 1) ^ W.domainComplexDimension D, ∃ (u : _ → Fin (Γ.relIndex (D.level2 M)) → Fin m → ℂ), ∃ o,
       ApproximableFamily D M (k * j) u Γ o ∧ IntegralBasisChange D Γ (k * j) (u · o) :=
@@ -69,7 +69,7 @@ theorem cast_val_of_dvd (aevalTower_aeval_scaled : SeparatingFormsExist) (sh : s
     (aevalTower_aeval_scaled D M k r θ 𝒯 M0 hCubeMul B wt Γ le c _ z l₁ l₂ l₃ (l₄.trans (Nat.le_mul_of_pos_left j wt.1)))
 theorem mid (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (aevalTower_aeval_scaled : SeparatingFormsExist) (hFlatRep : AugmentedCoordinateModelBound) (re : GramDeterminantAndGenerationBounds) (hFinMod : ProjectiveModelOfCoordinates) (sh : separatingBasisConstruction) (scaleChain : boundedFamilyEquationReplacement) (hChartInverse : basisChartInverseConditions) (hThetaCompare : linearThetaCoordinateComparison) (g1 : scaledPairBoundFromFamilyEquation) (g2 : scaledPairBoundTransfer)
     (hInversePoly : boundedProjectiveInversePolynomials) (hGenerator4 : commonModelFieldGenerator) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R : ℕ} (b : ScaleAtLeast65536 R) (one : ∀ T ∈ 𝒯, T.card = 1) (le : ∀ a, a ∣ M → D.level2 M ≤ D.level2 a)
-    (Q : hBetaLe5.BoundedFormData F D ((scaleOfGrowthBound g b).affineLineGrading 1)) (finiteIndex : Index2 D.L D.y₀ Γ R) (l : M ≤ R) (l' : D.n ≤ R) (n1 : r ≤ (scaleOfGrowthBound g b).affineLineGrading 2) (neg_one_zpow_mul_self3 : k ≤ (scaleOfGrowthBound g b).affineLineGrading 2)
+    (Q : ThetaCoordinateBounds.BoundedFormData F D ((scaleOfGrowthBound g b).affineLineGrading 1)) (finiteIndex : Index2 D.L D.y₀ Γ R) (l : M ≤ R) (l' : D.n ≤ R) (n1 : r ≤ (scaleOfGrowthBound g b).affineLineGrading 2) (neg_one_zpow_mul_self3 : k ≤ (scaleOfGrowthBound g b).affineLineGrading 2)
     (redMap : coeffBound2 ((scaleOfGrowthBound g b).affineLineGrading 9) (· ∈ natSmulCancels D.X θ)) {s r' : ℕ} {Θ : Fin r' → Frame2 D.L D.y₀ → ℂ} {ζ : ℂ} (hs : s ≤ R)
     (mG : ProjectiveModel2 D.L D.y₀ Θ (Γ ⊓ D.level2 M) s ζ) : ExplicitAbc D.L D.y₀ Θ (Γ ⊓ D.level2 M) M ((scaleOfGrowthBound g b).affineLineGrading 40) := by
   have e0 : A 1 ((scaleOfGrowthBound g b).affineLineGrading 2) ≤ (scaleOfGrowthBound g b).affineLineGrading 3 := (ack_iterate_le g b 2 1 le_rfl).trans (scaleOfGrowthBound g b).up
@@ -81,7 +81,7 @@ theorem mid (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateT
   obtain ⟨T, t1, t2⟩ := finiteIndex.2
   obtain ⟨i0, hIndexSpec⟩ := stepIndex (Λ := D.level2 M) fun γ u => t2 γ (((PureShimura2.L.canonical_heights_holds3 D M).1 γ).1 u).1
   rw [← Subgroup.inf_relIndex_right] at i0 hIndexSpec
-  have v := hPowDiv2.J.grading_rep (D := D) PureShimura2.L.canonical_heights_holds3 M0
+  have v := SubdataAndModularForms.J.grading_rep (D := D) PureShimura2.L.canonical_heights_holds3 M0
   rw [inf_eq_left.2 (le 3 hCubeMul)] at v
   have mu := Subgroup.relIndex_mul_relIndex (Γ ⊓ D.level2 M) (D.level2 M) (D.level2 3) inf_le_right (le 3 hCubeMul)
   obtain ⟨j, hJ⟩ : ∃ j, j = s.factorial * A 1 ((scaleOfGrowthBound g b).affineLineGrading 2) := ⟨_, rfl⟩
@@ -108,7 +108,7 @@ theorem mid (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateT
   have hSumLe2 : r + j + m ≤ (scaleOfGrowthBound g b).affineLineGrading 15 := le_affineLineGrading_of_le _ _ _
   have hFScale : F ((scaleOfGrowthBound g b).affineLineGrading 1) ≤ (scaleOfGrowthBound g b).affineLineGrading 12 := ((scaleOfGrowthBound g b).succ_of_scale_by_q 1).ge.trans (scaleOfGrowthBound g b).up
   obtain ⟨Φ, u', q', p1, c1, hPhi, hPhiAux⟩ := scaleChain D M k r θ 𝒯 M0 hCubeMul B wt j N m u _ q _ ((scaleOfGrowthBound g b).exists_model_with_given_periods 12) a3
-    (hBetaLe5.congruence_generation_mono (Q.gen _ le_rfl M ⟨M0, hCubeMul, le_affineLineGrading_of_le _ _ _⟩) hFScale) (P.predicate_bound_mono redMap (scaleOfGrowthBound g b).up) hQ hQAux
+    (ThetaCoordinateBounds.congruence_generation_mono (Q.gen _ le_rfl M ⟨M0, hCubeMul, le_affineLineGrading_of_le _ _ _⟩) hFScale) (P.predicate_bound_mono redMap (scaleOfGrowthBound g b).up) hQ hQAux
   have hSumLe : s + k * j ≤ (scaleOfGrowthBound g b).affineLineGrading 15 := le_affineLineGrading_of_le _ _ _
   have a7 : r + 1 ≤ (scaleOfGrowthBound g b).affineLineGrading 15 := le_affineLineGrading_of_le _ _ _
   obtain ⟨thetaLin, t, a, l1, ch, alpha_add_three_le_two_pow_I_two, d2, one_le_second_constant⟩ := hThetaCompare D M k r θ 𝒯 M0 hCubeMul B wt one _ inf_le_right j m (u' · q') r' Θ s _ ζ hJPos ⟨_, hJ⟩ ((scaleOfGrowthBound g b).exists_model_with_given_periods 15) hSumLe hPhiAux

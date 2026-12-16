@@ -14,15 +14,15 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SubmoduleModel
+namespace PureShimura2.ModularFunctionBounds.SubmoduleModel
 open Matrix Finset NormedSpace Filter Topology
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum FrameworkConditions Pair hasBoundedDenominator IsReduced2 AdmissibleExtension ExponentVector)
-open hPowDiv2 (hPolar queryKey neatCompatibleMonoid GaussianFiltrationData nearTwistedFixedPoint)
-open hPowDiv2.A
+open SubdataAndModularForms (hPolar queryKey neatCompatibleMonoid GaussianFiltrationData nearTwistedFixedPoint)
+open SubdataAndModularForms.A
 variable {D : Datum2} {m : ℕ} {ρ : Fin D.n → SquareMatrix m ℚ} {ψ a : SquareMatrix m ℚ} {z A B : SquareMatrix m ℝ} {t : Fin 2 → SquareMatrix D.n ℚ} {e : Fin 2 → SquareMatrix m ℚ}
   {g h : SquareMatrix D.n ℝ} {x y : Vec2 D.n ℝ}
-open hPowDiv2 (boundedBasisAndDisplacement nearbyBoundedFixedPoint ReductionTheoryBounds SmallPointNearFixedLocus)
-open hDivMulLe.GaloisTransferData
+open SubdataAndModularForms (boundedBasisAndDisplacement nearbyBoundedFixedPoint ReductionTheoryBounds SmallPointNearFixedLocus)
+open ModularFunctionBounds.GaloisTransferData
 variable {X : ℕ} {q : ℚ}
 theorem network_bound_core (hFirstInput5 : ReductionTheoryBounds) (hSecondInput7 : SmallPointNearFixedLocus) (n m : ℕ) : PureShimuraBounds2.WeightedTensor.ExponentVector ((PureShimuraBounds2.WeightedTensor.Condition n).conj2 (PureShimuraBounds2.WeightedTensor.Condition m)) (PureShimuraBounds2.WeightedTensor.affineLineGrading 33) PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => ∀ (D : Datum2) ρ ψ a z y t e X q, D.n ≤ n → HasLocalFactorNetwork (D := D) (m := m) ρ ψ a z y t e X q →
     ∃ x d P P' N w w' Δ, P * P' = 1 ∧ realSquareMatrix ψ * expPeriod ρ z x = Pᵀ * P ∧ (∀ b ∈ BoundedRepresentation ρ a d, b ∈ graphPoint.range) ∧ LatticeExpression (N := N) {b | Commute b (realSquareMatrix a)}
@@ -103,4 +103,4 @@ theorem network_bound_core (hFirstInput5 : ReductionTheoryBounds) (hSecondInput7
   exact ⟨x, d, P, P', N, w, w', Δ, i, hMatrixFactorEq, int, ⟨W.le.1.trans (Nat.le_mul_of_pos_left _ (by omega)), W.le.2.1, pow_mul (X + 2 : ℝ) _ _ ▸
     W.le.2.2⟩, fun j => ⟨le (W.mem j).1, le (W.mem j).2.1, fun p q => pow_mul (X + 2 : ℝ) _ _ ▸ (W.mem j).2.2.1 p q,
       fun p q => pow_mul (X + 2 : ℝ) _ _ ▸ (W.mem j).2.2.2.1 p q, (W.mem j).2.2.2.2⟩, ad ▸ W.eq⟩
-end PureShimura2.hDivMulLe.SubmoduleModel
+end PureShimura2.ModularFunctionBounds.SubmoduleModel

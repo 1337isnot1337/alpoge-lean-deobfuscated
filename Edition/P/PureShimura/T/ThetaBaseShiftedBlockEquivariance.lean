@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.GrowthHypothesis
 open Matrix Complex PureShimura2.L
-open hPowDiv2 (hPolar domainSeparation ModelDimensionFormula RankStatement)
+open SubdataAndModularForms (hPolar domainSeparation ModelDimensionFormula RankStatement)
 
 section
 variable {n : ℕ} {L : LieLattice2 n} {y b b' : Vec2 n ℝ} {N : Seminorm ℝ (Vec2 n ℝ)} {t : SquareMatrix n ℝ}

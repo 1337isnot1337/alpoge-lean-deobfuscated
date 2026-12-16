@@ -8,7 +8,7 @@ import P.PureShimura.E.ExponentialArithmeticLevelBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.LiftedCellExistence
+namespace PureShimura2.PadicLevelBounds.LiftedCellExistence
 open Matrix NumberField Finset LevelBoundAlgebraic
 open Transfer4 (Lower2)
 open E (ComplexSubfield)
@@ -195,4 +195,4 @@ theorem liftedCellExists_of_inputs (reduction_exists_of_domain_props : reduction
       exact ⟨a, a1, fun l => (k1_2 l).level2.2.2.1 (by rw [← M2, ← norm2 l M0]; exact a2 l)⟩
     · exact ⟨t, boundMulOfSpan.1, fun l => by rw [hMulLe18 l hB, inv_mul_cancel]; exact one_mem _⟩
 
-end PureShimura2.hEAux7.LiftedCellExistence
+end PureShimura2.PadicLevelBounds.LiftedCellExistence

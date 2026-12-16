@@ -8,10 +8,10 @@ import P.SpecialPoints.P.ProductDecompositionOfDomains
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.CurveValuation
-open PureShimura2 Matrix Complex PureShimura2.L PureShimura2.hPowDiv2.A PureShimura2.hDivMulLe.logDisc Function IntegralityBounds
+namespace PureShimuraBounds2.ThetaCoordinateBounds.CurveValuation
+open PureShimura2 Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms.A PureShimura2.ModularFunctionBounds.logDisc Function IntegralityBounds
 open W (isIrreducibleDatum)
-open hPowDiv2 (queryKey coefficientSpace GradingRep ModelDimensionFormula realScaledPeriod)
+open SubdataAndModularForms (queryKey coefficientSpace GradingRep ModelDimensionFormula realScaledPeriod)
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance hasFamilySizeWithAdvice)
 open EntrywiseAnalyticAt.P (base_point_mem_domain arithmeticAction_mem_of_terms channelSide)
 open N (isAutomorphismMatrix movesTo)
@@ -125,7 +125,7 @@ theorem rank_eq_of_nonzero_ad_intertwiner (s : isIrreducibleDatum H) (a : ∀ x,
   have := φ.mulVecLin.finrank_range_add_finrank_ker
   rwa [k, finrank_bot, add_zero, Module.finrank_fin_fun] at this
 theorem killing_scale_eq_zero_of_map_eq_zero (s : isIrreducibleDatum H) {q : ℚ} (n : φ = 0) (k : φᵀ * killingMatrix2 D.L ℚ * φ = q • killingMatrix2 H.L ℚ) : q = 0 := by
-  have : NeZero H.n := ⟨(hDivMulLe.GaloisTransferData.hNormLeR s).ne'⟩
+  have : NeZero H.n := ⟨(ModularFunctionBounds.GaloisTransferData.hNormLeR s).ne'⟩
   rw [n, Matrix.mul_zero] at k
   exact (smul_eq_zero.1 k.symm).resolve_right fun e => killing_det_ne_zero (R := ℚ) H.mem (by rw [e, det_zero])
 end
@@ -163,7 +163,7 @@ theorem nonneg8 : 0 ≤ q := by
   by_cases n : α * ι j = 0
   · exact (killing_scale_eq_zero_of_map_eq_zero (c.s j) n k).ge
   · exact_mod_cast (embedding_scale_pos (hTorsionBound2 c h l k n) (c.s j).1).le
-theorem one2 (cn : ProjectiveThetaImageInvariance) (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) (bs : D'.y₀ = realMatrix α *ᵥ D.y₀ + z) {γ : IntGL D'.n} {δ : IntGL (E j).n} {a b n : ℕ} (exists_fourth_roots : (b : ℝ) * q = a)
+theorem one2 (cn : ProjectiveThetaImageInvariance) (inner_frame_apply_eq_matrix_sum : ModularFunctionBounds.BoundedThetaSetupExists) (bs : D'.y₀ = realMatrix α *ᵥ D.y₀ + z) {γ : IntGL D'.n} {δ : IntGL (E j).n} {a b n : ℕ} (exists_fourth_roots : (b : ℝ) * q = a)
     (down2 : D'.n ≤ n) (g : γ ∈ D'.level2 3) (d : δ ∈ (E j).level2 3) (e : castMap2 γ * (α * ι j) = α * ι j * castMap2 δ)
     (f : ∀ t, ad D'.L ℚ t * (α * ι j) = 0 → castMap2 γ *ᵥ t = t) (hy : y ∈ D.X) :
     hgZero2 ℝ γ *ᵥ (realMatrix α *ᵥ y + z) = realMatrix α *ᵥ (realMatrix (ι j) *ᵥ act2 δ (realMatrix (π j) *ᵥ y) + (y - realMatrix (ι j) *ᵥ realMatrix (π j) *ᵥ y)) + z ∧
@@ -209,7 +209,7 @@ theorem all (cn : ProjectiveThetaImageInvariance) {K : Subgroup (IntGL D'.n)} (h
     · rw [Finset.prod_insert n, ← t, ← pj, ← (o j x hx).2, ← r, ← mul_pow, realScaledPeriod, cast_integral_matrix_mul, complexMatrix_mul, point_map_mul_real (hZero5 β b1) (h.mem y hy)]
       rfl
 omit k in
-theorem exists_nonvanishing_pullback_multiplier (cn : ProjectiveThetaImageInvariance) (tensor2 : ModelDimensionFormula) (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) {M b n T W : ℕ} (hCubeMul : 3 ∣ M) {q : Fin m → ℚ} {a : Fin m → ℕ}
+theorem exists_nonvanishing_pullback_multiplier (cn : ProjectiveThetaImageInvariance) (tensor2 : ModelDimensionFormula) (inner_frame_apply_eq_matrix_sum : ModularFunctionBounds.BoundedThetaSetupExists) {M b n T W : ℕ} (hCubeMul : 3 ∣ M) {q : Fin m → ℚ} {a : Fin m → ℕ}
     (sq_le_mul_self : ∀ j, (α * ι j)ᵀ * killingMatrix2 D'.L ℚ * (α * ι j) = q j • killingMatrix2 (E j).L ℚ) (exists_fourth_roots : ∀ j, (b : ℝ) * q j = a j) (down2 : D'.n ≤ n)
     (hFactLe3 : ∀ j, a j * n.factorial ≤ T) {Γ : Subgroup (IntGL D.n)} (t : ∀ β ∈ Γ, IsAut2 D.L D.y₀ β ∧ ∀ j, ∃ δ ∈ (E j).level2 3,
       queryKey δ * π j = π j * queryKey β ∧ ∃ γ ∈ D'.level2 M, castMap2 γ * (α * ι j) = α * ι j * castMap2 δ ∧ ∀ t, ad D'.L ℚ t * (α * ι j) = 0 → castMap2 γ *ᵥ t = t)
@@ -246,4 +246,4 @@ theorem exists_nonvanishing_pullback_multiplier (cn : ProjectiveThetaImageInvari
   rw [mul_right_comm (u _ ^ _), pow_mul (u _) _ W, pow_mul J _ W, ← mul_pow, f2]
   congr 2
   ring
-end PureShimuraBounds2.hBetaLe5.CurveValuation
+end PureShimuraBounds2.ThetaCoordinateBounds.CurveValuation

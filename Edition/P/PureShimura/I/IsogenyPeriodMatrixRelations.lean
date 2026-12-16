@@ -8,15 +8,15 @@ import P.PureShimura.I.IntegralityOfTracedHeightMatrices
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.R
+namespace PureShimura2.SubdataAndModularForms.R
 open Matrix Complex PureShimura2.L
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR intToRat intMatrixToReal2 IsInfinitesimallySymplectic conjugateTauMatrix complex_structure_properties gram_bounds)
 open Siegel2.GaloisActionOnDomainPoints (local_rules)
 open W (IsBoundedAlgebraic HasBoundedRepresentative IsTrivialOn realSquareMatrix reindexRat IsReduced2 isIrreducibleDatum hasBoundedDenominator)
 open EntrywiseAnalyticAt (blockMinGram tensor2 domainActionMatrix)
 open HasLocalProductExpansion (parameterFiber)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 up toR_intCast2)
-open PureShimura2.hPowDiv2.T (clear complexMatrix_smul complexMatrix_intCast)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 up toR_intCast2)
+open PureShimura2.SubdataAndModularForms.T (clear complexMatrix_smul complexMatrix_intCast)
 variable {g : ℕ} {σ σ' : CoordinateFamily g}
 
 open scoped MatrixOrder in
@@ -47,7 +47,7 @@ theorem isogeny_period_relation (h : σ ∈ siegelProof g) (h' : σ' ∈ siegelP
   refine ⟨_, F, q, e, q0, cartanForm_map_one, left_ne_zero_of_mul (b := (periodGraphQuotient σ * (hMem8 φ⁻¹ * fromRows (1 : CoordinateFamily g) (0 : CoordinateFamily g) :) :).det) ?_, fun S => ?_,
     fun s => ?_⟩
   · rw [← det_mul, ← Matrix.mul_assoc, ← e, Matrix.mul_assoc, ← Matrix.mul_assoc (hMem8 φ), ← T.complexMatrix_mul, mul_nonsing_inv _ hPosDef2.isUnit,
-      ← Siegel2.hErrorNonneg2.T.rat_matrix_one, complexMatrix_intCast, map_one, Matrix.one_mul, periodGraphQuotient, fromCols_mul_fromRows]
+      ← Siegel2.ThetaAndLieBounds.T.rat_matrix_one, complexMatrix_intCast, map_one, Matrix.one_mul, periodGraphQuotient, fromCols_mul_fromRows]
     simp
   · generalize (periodGraphQuotient σ' * hMem8 φ).toCols₁ = Λ at e
     rw [hOrderAux, hOrderAux, intCast_map_mul, ← complexMatrix_intCast, hF, complexMatrix_smul,
@@ -62,20 +62,20 @@ theorem isogeny_period_relation (h : σ ∈ siegelProof g) (h' : σ' ∈ siegelP
     have := congrArg transpose c
     rw [transpose_mul, transpose_mul] at this
     rw [Siegel2.extendModuli, Siegel2.extendModuli, ← eq_neg_of_add_eq_zero_left one_le_I_two, ← eq_neg_of_add_eq_zero_left hSymm, conjTranspose_eq_transpose_of_trivial,
-      Siegel2.hErrorNonneg2.T.toR_mul7, Siegel2.hErrorNonneg2.T.toR_mul7, Siegel2.hErrorNonneg2.T.toR_mul7, Siegel2.hErrorNonneg2.T.toR_J, show toR φᵀ = (toR φ)ᵀ from rfl]
+      Siegel2.ThetaAndLieBounds.T.toR_mul7, Siegel2.ThetaAndLieBounds.T.toR_mul7, Siegel2.ThetaAndLieBounds.T.toR_mul7, Siegel2.ThetaAndLieBounds.T.toR_J, show toR φᵀ = (toR φ)ᵀ from rfl]
     linear_combination (norm := noncomm_ring) ((hcLe2 σ)ᵀ * J_squared (Fin g) ℝ * (toR φ)ᵀ - this) * J (Fin g) ℝ * toR φ
   have := dotProduct_le_trace_mul alpha_add_three_le_two_pow_I_two (hPosDef.posSemidef.conjTranspose_mul_mul_same (toR φ)) s
   nth_rw 2 [c2] at this
-  rw [nonsing_inv_mul_cancel_left _ _ alpha_add_three_le_two_pow_I_two.det_pos.ne'.isUnit, trace_neg, Siegel2.hErrorNonneg2.T.trace_to_real2, ← mulVec_mulVec, ← mulVec_mulVec,
+  rw [nonsing_inv_mul_cancel_left _ _ alpha_add_three_le_two_pow_I_two.det_pos.ne'.isUnit, trace_neg, Siegel2.ThetaAndLieBounds.T.trace_to_real2, ← mulVec_mulVec, ← mulVec_mulVec,
     dotProduct_mulVec, conjTranspose_eq_transpose_of_trivial, vecMul_transpose] at this
-  rw [k _ h, k _ h', ← toR_intCast2, hF, Siegel2.hErrorNonneg2.T.toR_smul, smul_mulVec, mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul,
+  rw [k _ h, k _ h', ← toR_intCast2, hF, Siegel2.ThetaAndLieBounds.T.toR_smul, smul_mulVec, mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul,
     Rat.cast_natCast, pow_three, mul_assoc, mul_assoc]
   have s0 : 0 ≤ s ⬝ᵥ Siegel2.extendModuli σ *ᵥ s := k _ h s ▸ abs_nonneg _
   have s1 : 0 ≤ (toR φ *ᵥ s) ⬝ᵥ Siegel2.extendModuli σ' *ᵥ toR φ *ᵥ s := k _ h' _ ▸ abs_nonneg _
   gcongr
   exact this.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hInvertible) s0)
 
-theorem weight_basis_assembly : hDivMulLe.thetaRatioBoundOfInputs := fun hRate3 intCast_mulVec_eq hScaledBound is g => by
+theorem weight_basis_assembly : ModularFunctionBounds.thetaRatioBoundOfInputs := fun hRate3 intCast_mulVec_eq hScaledBound is g => by
   obtain ⟨M₀, m0, hScaledBound⟩ := hScaledBound g
   obtain ⟨M₁, m1, is⟩ := is g
   refine ⟨M₀ * M₁, by positivity, fun M hM hd n q p b c₁ => ?_⟩
@@ -150,4 +150,4 @@ theorem weight_basis_assembly : hDivMulLe.thetaRatioBoundOfInputs := fun hRate3 
     simp only [Sum.elim_inl, Sum.elim_inr, totalVariationDistance, Pi.smul_apply, smul_eq_mul]
     ring
 
-end PureShimura2.hPowDiv2.R
+end PureShimura2.SubdataAndModularForms.R

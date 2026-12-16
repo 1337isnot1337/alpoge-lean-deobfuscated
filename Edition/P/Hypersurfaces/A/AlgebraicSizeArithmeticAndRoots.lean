@@ -7,7 +7,7 @@ import P.Hypersurfaces.A.ArithmeticHeightAndDescentStatements
 import P.Hypersurfaces.I.IntegralInversesAndPolynomialRoots
 set_option autoImplicit false
 
-namespace SmoothHypersurfaces2.hMulLe17
+namespace SmoothHypersurfaces2.AlgebraicSize
 open NumberField Module
 variable {L : Type} [Field L] {A B : ℝ} {x y : L}
 theorem mono (h : Size2 A x) (l : A ≤ B) : Size2 B x := ⟨h.1.imp fun _ q => ⟨q.1, q.2.1.trans l, q.2.2⟩, fun ι => (h.2 ι).trans l⟩
@@ -99,8 +99,8 @@ theorem exists_size_aeval_le_pow {p : ℕ} (P : MvPolynomial (Fin p) ℚ) : ∃ 
     refine ⟨c + 1, fun L _ _ a G G2 h => ?_⟩
     rw [map_mul, MvPolynomial.aeval_X, pow_succ]
     exact mul (hc L a G G2 h) (h i)
-end SmoothHypersurfaces2.hMulLe17
-open SmoothHypersurfaces2.hMulLe17 in
+end SmoothHypersurfaces2.AlgebraicSize
+open SmoothHypersurfaces2.AlgebraicSize in
 theorem SmoothHypersurfaces2.specialized_root_size_bound : SmoothHypersurfaces2.SpecializedRootSizeBound := by
   intro p r Q
   choose c hc using fun i => exists_size_aeval_le_pow (Q.coeff i)

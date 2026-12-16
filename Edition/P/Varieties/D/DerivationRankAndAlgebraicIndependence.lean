@@ -12,7 +12,7 @@ noncomputable section
 
 open MvPolynomial SmoothHypersurfaces2 Set Matrix
 
-namespace ProjectiveVarieties2.E.hRankBounds
+namespace ProjectiveVarieties2.E.DerivationEvaluation
 variable {k L ι J : Type} [Field k] [Field L] [Algebra k L]
 
 theorem eval_zero_mem_of_generic (S : Submodule k L) [Infinite k] (p : Polynomial L) {u : Polynomial k} (u0 : u ≠ 0)
@@ -205,4 +205,4 @@ theorem exists_generic_noether_normalization (o : DirectionsIncluded) [Fintype J
     ext i j
     exact (eval_subst_and_pderiv (algebraMap k L) a η _).2 _
 
-end ProjectiveVarieties2.E.hRankBounds
+end ProjectiveVarieties2.E.DerivationEvaluation

@@ -10,7 +10,7 @@ import P.PureShimura.E.EmbeddingExtensionAndPadicValuations
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ComplexStructure
+namespace PureShimura2.ModularFunctionBounds.ComplexStructure
 open Matrix Polynomial PureShimura2.EntrywiseAnalyticAt.G Function Topology
 open NormedSpace (exp)
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {j α P E T : Matrix ι ι ℂ} {S : Set (Matrix ι ι ℂ)}
@@ -174,4 +174,4 @@ theorem eventually_commute_of_commute_exp (J : Matrix ι ι ℝ) : ∀ᶠ T in �
   simp only [nonsing_inv_mul_cancel_right _ _ i] at this
   simp only [mul_sub, sub_mul, Algebra.commutes, sub_right_inj] at this
   exact this.symm
-end PureShimura2.hDivMulLe.ComplexStructure
+end PureShimura2.ModularFunctionBounds.ComplexStructure

@@ -8,7 +8,7 @@ import P.Siegel.L.LieLatticeReductionCounting
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2.T
+namespace Siegel2.ThetaAndLieBounds.T
 open Matrix Complex Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -129,4 +129,4 @@ theorem special_closure_of_analytic_curve (h2 : GramDeterminantBounds) (h3 : hCo
   · rw [map_mul, map_mul, ← mul_one (reduce2 _ t'), ← hMulOneComm _ (Nat.succ_pos _), ← mul_assoc (reduce2 _ t'),
       ← hCongr _ (Nat.succ_pos _), ← mul_assoc, ← mul_assoc, hMulEqOne _ (Nat.succ_pos _), one_mul]
 
-end Siegel2.hErrorNonneg2.T
+end Siegel2.ThetaAndLieBounds.T

@@ -8,7 +8,7 @@ import P.PureShimura.G.GradedFamilyFrobeniusStatements
 import P.PureShimura.E.EtaleChartUpwardAndMainAssemblies
 
 set_option autoImplicit false
-namespace PureShimura2.hTPowLeM
+namespace PureShimura2.FinitenessBranch
 def AdaptedProfileScheme : Prop := Nonempty Scheme2
 def everyAtom : Prop := (∀ S, normProduct.GoodReductionAndHeckeBounds S) ∧ (∀ S, normProduct.existsUniformFamilyModel S) ∧ (∀ S, normProduct.FrobeniusLiftStatement2 S) ∧ (∀ S, GeometricPointStabilizers.EffectiveConductorInertiaBound S)
-end PureShimura2.hTPowLeM
+end PureShimura2.FinitenessBranch

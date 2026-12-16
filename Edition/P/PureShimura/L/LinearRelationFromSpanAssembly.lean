@@ -15,13 +15,13 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe
+namespace PureShimura2.ModularFunctionBounds
 open Matrix Complex
 open W hiding forAllCoordinateEmbeddings hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
-open hPowDiv2 hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
+open SubdataAndModularForms hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
 open scoped BoundedContinuousFunction
-theorem linear_relation_of_span_explicit_holds : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance → hPowDiv2.InvariantFormDimensionBound → productApproxExpDecayExplicit → MultiplierExistenceExplicitStatement → ZilberPink3 → linearRelationOfSpanExplicit := by
+theorem linear_relation_of_span_explicit_holds : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance → SubdataAndModularForms.InvariantFormDimensionBound → productApproxExpDecayExplicit → MultiplierExistenceExplicitStatement → ZilberPink3 → linearRelationOfSpanExplicit := by
   intro hIdem hExistence hExistsOffset hSetAux hSubspaceEstimate η hη D₀ y₀ t₀ hEstimate n
   obtain ⟨constA, hOffsetSpec, -, hA⟩ := hExistsOffset η hη D₀ y₀ t₀ hEstimate n
   obtain ⟨constL, hExponentSpec, -, hL⟩ := hSetAux D₀ y₀ t₀ hEstimate n
@@ -298,4 +298,4 @@ theorem linear_relation_of_span_explicit_holds : EntrywiseAnalyticAt.ProjectiveT
   have h3 : ‖linearCombFamily f a i l y‖ = 0 := (mul_eq_zero.mp h2).resolve_right hsq.ne'
   rw [norm_eq_zero] at h3
   simpa [linearCombFamily, Finset.sum_apply] using h3
-end PureShimura2.hDivMulLe
+end PureShimura2.ModularFunctionBounds

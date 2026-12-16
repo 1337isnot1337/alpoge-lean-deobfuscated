@@ -10,10 +10,10 @@ import P.Siegel.M.MatrixCongruenceAndThetaOrbitLemmas
 set_option autoImplicit false
 noncomputable section
 namespace Siegel2.FrobeniusInputs
-open Matrix Complex Siegel2.hMulBound6
+open Matrix Complex Siegel2.CongruenceAndGaloisLifting
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
-open Siegel2.hErrorNonneg2 (HodgeDecomposition ValuationFieldModels PeriodMatrixStructure IsCommutingModCentralizer IsOptimalLieSubalgebra)
+open Siegel2.ThetaAndLieBounds (HodgeDecomposition ValuationFieldModels PeriodMatrixStructure IsCommutingModCentralizer IsOptimalLieSubalgebra)
 
 theorem toRat_add (A B : MatrixFamily g ℤ) : intToRat (A + B) = intToRat A + intToRat B := by ext i j; simp [intToRat]
 theorem toRat_sub (A B : MatrixFamily g ℤ) : intToRat (A - B) = intToRat A - intToRat B := by ext i j; simp [intToRat]

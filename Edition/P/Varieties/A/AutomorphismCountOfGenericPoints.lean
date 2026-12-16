@@ -22,10 +22,10 @@ theorem GenericPointModels.exists_model_of_bounded_representation (o : CoreFound
     obtain ⟨P, -, a, b⟩ := hBase.integral Ω (algebraMap K Ω)
     exact X_ne_zero l (b _ ((a _).2 fun _ => ⟨0, Ideal.mul_mem_left _ _ ((f.1 _ 1 (isHomogeneous_X Ω l)).2 ((aeval_X x l).trans z))⟩)
       (isHomogeneous_X Ω l))
-  have top := hData20.embed2 n0 f.2
+  have top := AffineChartSpecialization.embed2 n0 f.2
   have one : ((x l)⁻¹ • x) l = 1 := inv_mul_cancel₀ n0
   have e : ∀ (P : Poly2 N Ω) m, P.IsHomogeneous m → (P ∈ I.map (map (algebraMap K Ω)) ↔ aeval ((x l)⁻¹ • x) P = 0) := fun P m h => by
-    rw [f.1 P m h, hData20.aeval_smul_of_isHomogeneous20 h, mul_eq_zero_iff_left (pow_ne_zero _ (inv_ne_zero n0))]
+    rw [f.1 P m h, AffineChartSpecialization.aeval_smul_of_isHomogeneous20 h, mul_eq_zero_iff_left (pow_ne_zero _ (inv_ne_zero n0))]
   generalize (x l)⁻¹ • x = ξ at top one e
   refine ⟨?_, insert (X l - 1) (map (algebraMap K Ω) '' {g | g ∈ I ∧ g.IsHomogeneous d}), ξ, ?_, fun P => ⟨fun z w h => ?_, GenericPointModels.aeval_eq_zero_of_vanishes_on_zeros ?_⟩, top⟩
   · let _ := ((algebraMap Ω R).comp (algebraMap K Ω)).toAlgebra
@@ -38,7 +38,7 @@ theorem GenericPointModels.exists_model_of_bounded_representation (o : CoreFound
   · rintro _ (rfl | ⟨A, h, rfl⟩)
     · exact (totalDegree_sub _ _).trans (max_le ((totalDegree_X l).trans_le (Nat.le_add_left 1 d)) (totalDegree_one.trans_le (Nat.zero_le _)))
     · exact (h.2.map _).totalDegree_le.trans d.le_succ
-  · refine hData20.eval_eq_zero_of_affine_saturation (G := fun A : {g : Poly2 N K | g ∈ I ∧ g.IsHomogeneous d} => map (algebraMap K Ω) A.1) (c := 1) (w := w) one
+  · refine AffineChartSpecialization.eval_eq_zero_of_affine_saturation (G := fun A : {g : Poly2 N K | g ∈ I ∧ g.IsHomogeneous d} => map (algebraMap K Ω) A.1) (c := 1) (w := w) one
       (fun Q m a b => ?_) (fun A => h _ (.inr ⟨A, A.2, rfl⟩)) (sub_eq_zero.1 (by simpa using h _ (.inl rfl))) P z
     rw [one_smul] at b
     have := ((Ideal.map_mono (show I ≤ hom_isSaturated _ from fun A u => (cut A).1 u)).trans

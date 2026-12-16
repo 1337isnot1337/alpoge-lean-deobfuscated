@@ -8,7 +8,7 @@ import P.PureShimura.L.LargePrimeEnvironmentAndFixedMatrices
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.ChartSaturation
+namespace PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2 IsLocalRing
 open Ideal (mem_span_singleton)
 open Lie (isAutomorphismMatrix)
@@ -126,4 +126,4 @@ theorem conclusion_of_hypotheses (output : boundedFiberWitnesses) (auxInput5 : T
     (congrMod_trans (congrMod_of_eq (by rw [mul_assoc g, nonsing_inv_mul_cancel_left _ _ i])) (congrMod_mul_left g⁻¹ h)) (congrMod_of_eq (by rw [mul_one, one_mul])) (κ.sameWeightHeightLe_of_closure r o))
   exact mem_diagonalEqualizer_iff.2 ⟨m, fun J' z' o' => mul_nonsing_inv _ i ▸ (κ.transfer_mul_right r q o' L).valClosure κ.hasThetaTransport⟩
 
-end PureShimura2.hCoordBounds.ChartSaturation
+end PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation

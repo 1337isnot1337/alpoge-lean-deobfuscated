@@ -42,7 +42,7 @@ theorem normalization_step_bounded {x : Fin (n + 1) → K} (hx : AlgebraicIndepe
       (∀ A : Subring K, (∀ i, x' i ∈ A) → y ∈ A → (N : K)⁻¹ ∈ A → ∀ i, x i ∈ A) ∧ (∀ p ∈ S, p ∈ P) ∧ μ ∣ N ∧ ν ∣ N ∧
       (μ : ℤ) ^ k * intPolyEval x F = ν * S.prod := by
   classical
-  obtain ⟨c, ν, Q, hCSpec, hc, hd, dX, hl, hQ, ev⟩ := Height3.exists_bounded_shear_poly hTwoLeShift.weight_polynomial_matrix_bound everyAtom.shear_to_monic_leading_term hFirstFamily hF
+  obtain ⟨c, ν, Q, hCSpec, hc, hd, dX, hl, hQ, ev⟩ := Height3.exists_bounded_shear_poly PolynomialCoefficientEstimates.weight_polynomial_matrix_bound everyAtom.shear_to_monic_leading_term hFirstFamily hF
   replace ev := ev K (fun i => x i - c i * (x 0 / c 0)) (x 0 / c 0)
   simp only [sub_add_cancel] at ev
   have c0 : (c 0 : K) ≠ 0 := Nat.cast_ne_zero.2 (hc 0).1.ne'

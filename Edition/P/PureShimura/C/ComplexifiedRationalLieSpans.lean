@@ -10,7 +10,7 @@ import P.PureShimura.S.SubLieAlgebraPeriodDomainReduction
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.coordDiff
+namespace PureShimura2.FrobeniusChartsAndTransfer.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A Module Submodule
 open Transfer4 (WeightedLieData)
 variable {n l : ℕ} {L : LieLattice2 n} {Z Z' Z'' : RationalSubspace n} {W : Submodule ℂ (Vec2 n ℂ)}
@@ -173,4 +173,4 @@ theorem rank_statement_holds (a2 : Siegel2.F.GaloisTransitivity) : Sl2SpanTorusE
   · rintro ⟨o, k, rfl | rfl | rfl⟩
     exacts [⟨_, ⟨.inl ⟨o, k⟩, rfl⟩, rfl⟩, ⟨_, ⟨.inr (.inl ⟨o, k⟩), rfl⟩, rfl⟩, ⟨_, ⟨.inr (.inr ⟨o, k⟩), rfl⟩, rfl⟩]
 
-end PureShimura2.hCoordBounds.coordDiff
+end PureShimura2.FrobeniusChartsAndTransfer.coordDiff

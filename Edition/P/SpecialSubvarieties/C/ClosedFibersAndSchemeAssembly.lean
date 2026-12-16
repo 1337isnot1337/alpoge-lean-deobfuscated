@@ -10,7 +10,7 @@ import P.SpecialSubvarieties.P.ProductsOfDefinableSubvarieties
 
 set_option autoImplicit false
 noncomputable section
-namespace ShimuraComponentBounds.hVolumeBound
+namespace ShimuraComponentBounds.OptimalSubvarietyBounds
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial
 open Siegel2.F (coordForm)
 open ZilberPink3 (RankPresentation StepFiber)
@@ -72,4 +72,4 @@ theorem scheme_conclusion_of_branch_inputs (a : OptimalSubvarietyInputs) (y : Li
       (fun Z ⟨l, x, n, e⟩ => ⟨l, x, (((l1 g r B).2 l x).1 n).1, e⟩) hContainsSpecialLinear hIndexCardLeB c1 fun R j l => ⟨isSpecial j, neighborhood j, ⟨(k j).sub, (k j).left_independent_input_proof,
         fun Y Z p hUpLeft hUpRight T hTLower hTUpper => ((k j).up Y Z p hUpLeft hUpRight T hTLower hTUpper).imp fun _ v => ⟨v.1, v.2.trans (add_le_add (Nat.cast_le.2 hConstructionSizeLeB) le_rfl)⟩,
           (k j).low⟩, fun 𝒢 i => optimal_count_bound_mono (k' j R 𝒢 i) (c2 R j l)⟩)⟩
-end ShimuraComponentBounds.hVolumeBound
+end ShimuraComponentBounds.OptimalSubvarietyBounds

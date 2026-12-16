@@ -8,13 +8,13 @@ import P.PureShimura.A.ArithmeticGroupCellStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix NumberField
 open L (harm twistMatrix)
 open Transfer4 (Lower2)
 open E (ComplexSubfield)
 open GeometricPointStabilizers (hScaledBound DegreeCompatible IsTrivialModOnSubspace GradingRep absoluteConstsBounded DerivationTools CommensuratesWithLevel IsAdmissibleIsogenyFamily IsSeparatedSet uniformLevelBound)
-open hPowDiv2 (hMem8 hPolar)
+open SubdataAndModularForms (hMem8 hPolar)
 open W (reindexRat realSquareMatrix)
 
 def IsCompatibleLadic {D : Datum2} {Γ : Type} [Group Γ] (ρ : Γ → ℕ → SquareMatrix D.n ℤ) {l : ℕ} [Fact l.Prime] (ϱ : Γ →* padicGL D.n l) : Prop :=
@@ -70,5 +70,5 @@ def FrobeniusProjectiveFiltration : Prop := forAllGenerators fun k _ _ _ _ _ _ _
 def ModelTransitionBounds : Prop := forAllGenerators fun k _ _ i c _ _ τ _ _ _ q₁ κ => 20 * c ^ 6 ≤ Module.finrank ℚ i.F → ∀ (E Z r : ℕ) (R R' : Finset _), R' ⊆ R →
   κ.g.SeparatedByPoints R' → (q₁ + E) ^ k < τ.N → (q₁ + E) ^ k ≤ Z → r * ((q₁ + E) * i.N.divisors.card) ^ k ≤ R'.card →
   DerivationTools κ.g.Γ κ.M (κ.b.translateWitt R) i.p i.p' E Z r i.x'
-def levelBoundFromInputs : Prop := ∀ S, hPowDiv2.ModelProjectiveEmbeddingBounds S → boundedAbelianFrameLift → conductorBoundStatement → liftedCellExistsStatement → cellCountingStatement → cellOrbitBoundStatement → AdmissibleFamilyFromBasis → BoundedIndexPreimageSubgroup → ModularImageFiniteIndex → ModelTransitionBounds → divisorCountBounds → uniformLevelBound
-end PureShimura2.hEAux7
+def levelBoundFromInputs : Prop := ∀ S, SubdataAndModularForms.ModelProjectiveEmbeddingBounds S → boundedAbelianFrameLift → conductorBoundStatement → liftedCellExistsStatement → cellCountingStatement → cellOrbitBoundStatement → AdmissibleFamilyFromBasis → BoundedIndexPreimageSubgroup → ModularImageFiniteIndex → ModelTransitionBounds → divisorCountBounds → uniformLevelBound
+end PureShimura2.PadicLevelBounds

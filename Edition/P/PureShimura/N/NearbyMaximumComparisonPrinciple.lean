@@ -10,11 +10,11 @@ import P.PureShimura.Z.ZilberPinkInputStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe
+namespace PureShimura2.ModularFunctionBounds
 open Matrix Complex
 open W hiding forAllCoordinateEmbeddings hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
-open hPowDiv2 hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
+open SubdataAndModularForms hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
 
 abbrev rebasedDomain (D : Datum2) (y : Vec2 D.n ℝ) (hy : y ∈ D.X) : Datum2 := ⟨D.n, D.L, y, connectedComponentIn_subset _ _ hy⟩
 
@@ -389,4 +389,4 @@ theorem maxComparison_of_inputs (hTR : HasPairedFlagTransfer) (hStep59 : ModelDi
           (Finset.mem_range.2 (Nat.lt_succ_of_le hn))
   exact nearbyMaximumComparison_mono _ _ hle D X t i (hcf D.n i D ι X t hS hn rfl hbc hex) B Z k f hk hf l hl x hx hBound67 hProd
 
-end PureShimura2.hDivMulLe
+end PureShimura2.ModularFunctionBounds

@@ -118,7 +118,7 @@ theorem commute_of_rational_centralizer {Λ : LieLattice2 n} (a : ∀ α : Squar
 end
 
 variable {p : ℕ} [Fact p.Prime]
-theorem exists_conjugate_bounded (ex : hPowDiv2.sl2TripleExpIdentities) (fx : BoundedSubgroupConjugation) {A : LinearAdMaps n ℚ_[p]} {ε : SquareMatrix n ℚ_[p]} {h : Vec2 n ℚ_[p]} (l : IsNondegenerateLieBracket A) (t : WeightControlled (A h)) (lieCenter : ε ∈ bracketCentralizer A)
+theorem exists_conjugate_bounded (ex : SubdataAndModularForms.sl2TripleExpIdentities) (fx : BoundedSubgroupConjugation) {A : LinearAdMaps n ℚ_[p]} {ε : SquareMatrix n ℚ_[p]} {h : Vec2 n ℚ_[p]} (l : IsNondegenerateLieBracket A) (t : WeightControlled (A h)) (lieCenter : ε ∈ bracketCentralizer A)
     (idem : ε * ε = ε) (fix : ε *ᵥ h = h) (kerFixedField : ∀ ω ∈ bracketCentralizer A, ∀ y, ε *ᵥ y = y → y ≠ 0 → ω *ᵥ y = 0 → ω * ε = 0)
     (exists_iterated_contraction : ∀ b, ε *ᵥ b = b → A h *ᵥ b = 0 → b ∈ Submodule.span ℚ_[p] {v | ∃ ω ∈ bracketCentralizer A, ∃ s, IsKernelCompatible A h s ∧ v = ω *ᵥ s})
     (G : Subgroup (SquareMatrix n ℚ_[p])ˣ) (g1 : ∀ g ∈ G, harm A g.1 ∧ ∀ ω ∈ bracketCentralizer A, Commute ω g.1)
@@ -181,7 +181,7 @@ theorem local_lift_of_symplectic_diag (exists_iterated_contraction : LinearGroup
   · exact (Submodule.eq_bot_iff _).1 (eq_bot_of_top_isCompl c1) a ((c2 a).2 z)
 
 theorem ad_single_eq_structure_constant {Λ : LieLattice2 n} {R : Type} [CommRing R] (i) : ad Λ R (Pi.single i 1) = (Λ.c i).map (Int.cast : ℤ → R) := by simp [ad, Pi.single_apply]
-theorem padic_conjugation_assembly (ex : hPowDiv2.sl2TripleExpIdentities) (fx : BoundedSubgroupConjugation) (approximate_nilpotent_ad_exp : E.ArithmeticElementsLiftToSiegel) (exists_iterated_contraction : LinearGroup.BoundedSymplecticDiagonalization) : ConjugationBoundOfFrame := by
+theorem padic_conjugation_assembly (ex : SubdataAndModularForms.sl2TripleExpIdentities) (fx : BoundedSubgroupConjugation) (approximate_nilpotent_ad_exp : E.ArithmeticElementsLiftToSiegel) (exists_iterated_contraction : LinearGroup.BoundedSymplecticDiagonalization) : ConjugationBoundOfFrame := by
   intro D p _ M ε hFirstAssum hSecondAssum cp _ ⟨⟨idem, lieCenter, hCentral⟩, be⟩ _ ⟨h, fix, t, sp⟩
   have l : IsNondegenerateLieBracket (L.adLinear D.L ℚ_[p]) := ⟨L.ad_mul_vec_antisymm, L.ad_bracket_eq_commutator, fun y z => auxNode (L.killing_det_ne_zero D.mem) fun x => (L.killing_eq_trace_ad_mul x y).trans (z x)⟩
   have ce : ε ∈ bracketCentralizer (L.adLinear D.L ℚ_[p]) := mem_centralizer_iff3.2 fun x => (lieCenter x).symm

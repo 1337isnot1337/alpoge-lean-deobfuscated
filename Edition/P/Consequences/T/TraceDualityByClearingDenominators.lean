@@ -21,7 +21,7 @@ noncomputable section
 namespace ArithmeticResults.Curves2
 namespace TraceDualCriterion
 
-open Polynomial IntermediateField ArithmeticCore.hData34
+open Polynomial IntermediateField ArithmeticCore.HankelDeterminantsAndCurves
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K] {t : K}
 
@@ -164,7 +164,7 @@ theorem trace_duality_of_local_criterion : TraceDualBoundsReduction := by
 
 end TraceDualCriterion
 
-open ArithmeticCore.hData34 in
+open ArithmeticCore.HankelDeterminantsAndCurves in
 theorem trace_dual_denominator_bounds : TraceDualCriterion :=
   TraceDualCriterion.trace_duality_of_local_criterion (trace_criterion_assembly uniformizer_exists d_mem_uniformizer_span regular_differential_criterion establish_uniformizer_derivative_bound
     ramification_power_not_dvd_different establish_local_trace_dual_criterion)

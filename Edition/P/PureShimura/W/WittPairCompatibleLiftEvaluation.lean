@@ -10,7 +10,7 @@ import P.PureShimura.A.AlgebraicPeriodicityAndDualNumberLifts
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.hInitialBound3
+namespace PureShimura2.FrobeniusChartsAndTransfer.DualNumberAndFrobeniusLifts
 open Matrix LatticeModel LatticeModel.K LatticeModel.A Datum2 MvPolynomial
 open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex PreservesIntegralityOnKernel BoxTagIndex SchemeClass)
 
@@ -129,4 +129,4 @@ theorem hClosed4 : CongruencePairAlgebraicity := fun _ _ _ _ => ⟨1, one_pos, f
     let ⟨α, y, v, t⟩ := extended_group_law_consequences hCoprime24 m m' True fun f u => h f fun α y ζ ζ' Γ' v => u α y ζ ζ' Γ' fun _ => v; ⟨α, y, v trivial, t⟩⟩,
     curve_valuation_ratio_cases hCoprime24 m m'⟩⟩
 
-end PureShimura2.hCoordBounds.hInitialBound3
+end PureShimura2.FrobeniusChartsAndTransfer.DualNumberAndFrobeniusLifts

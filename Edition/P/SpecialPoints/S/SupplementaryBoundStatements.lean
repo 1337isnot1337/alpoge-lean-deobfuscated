@@ -15,7 +15,7 @@ open PureShimura2 Matrix MvPolynomial Finset
 open PureShimura2.Lie (RationalSlTwoFrame IsSpecialPoint)
 open PureShimura2.Top (TriBits HasCompatibleGaloisLift)
 open PureShimura2.W (reindexRat isIrreducibleDatum AdmissibleExtension)
-open PureShimura2.hPowDiv2 (hMem8)
+open PureShimura2.SubdataAndModularForms (hMem8)
 open PureShimura2.LT.M (GaloisTraceDual)
 def DominatesIterates (F G : Sc) : Prop := MonotoneWithAckermannLowerBound F ∧ ∀ R, hxPolar F R ≤ G R
 def DominatesLogIterates (F G : Sc) : Prop := MonotoneWithAckermannLowerBound F ∧ ∀ R, integerLogHeight (hxPolar F) R ≤ G R

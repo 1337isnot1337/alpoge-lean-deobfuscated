@@ -9,7 +9,7 @@ import P.PureShimura.P.PadicLieGroupUnipotentApproximationFramework
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 
 section CharacterEstimates
@@ -376,4 +376,4 @@ theorem sl2_case_of_exp_estimates (hProjBound3 : NilpotentExpEstimates) : Sl2Cas
 
 theorem sl2_case_conj_inverse (hProjBound3 : NilpotentExpEstimates) : Sl2CaseConjugateInverse := sl2_case_of_exp_estimates hProjBound3
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

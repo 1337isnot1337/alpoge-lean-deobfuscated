@@ -12,10 +12,10 @@ import P.PureShimura.C.ComplexStructureProjectors
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hKDLeW
+namespace PureShimura2.HolomorphicDomainCharts
 open Matrix Complex Metric Filter Topology
 open W (FrameworkConditions norm2 approxClosure IsTrivialOn FormAlgebra IsCoveringData isLieEmbeddingWithBasepoint)
-open hPowDiv2 (hPolar domainSeparation rho2 realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound NumericalBounds LocalAlgebraicChart RankStatement step2 transverseIntersectionBound)
+open SubdataAndModularForms (hPolar domainSeparation rho2 realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound NumericalBounds LocalAlgebraicChart RankStatement step2 transverseIntersectionBound)
 open EntrywiseAnalyticAt (hasFamilySizeWithAdvice blockMinGram tensor2 ProjectiveThetaImageInvariance)
 open EntrywiseAnalyticAt.P (matrixPointMap_mem_polyGrowth matrixPointMap_one)
 variable {D : Datum2}
@@ -211,4 +211,4 @@ theorem exists_common_translate (tr : HasPairedFlagTransfer) (hkLe3 : ModelDimen
   have a : ∀ v, √(domainSeparation D D.y₀ v) ^ 2 = domainSeparation D D.y₀ v := fun v => Real.sq_sqrt (form_nonneg (hyPos D) _)
   rw [Fin.sum_univ_two]
   nlinarith [a (u 0 *ᵥ D.y₀), a (u 1 *ᵥ D.y₀), sq_nonneg (C * (√(domainSeparation D D.y₀ (u 0 *ᵥ D.y₀)) - √(domainSeparation D D.y₀ (u 1 *ᵥ D.y₀))))]
-end PureShimura2.hKDLeW
+end PureShimura2.HolomorphicDomainCharts

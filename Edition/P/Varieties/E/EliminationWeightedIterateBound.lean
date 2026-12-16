@@ -44,7 +44,7 @@ theorem elimination_weighted_iterate_bound_proof : DirectionsIncluded → LocalA
   have hThetaEq : ∀ (j : ℕ) (v : Fin j → Fin p → ℂ), iteratedFamilyDerivative ϑ (fun w => quarterMin (Φ w : A →+* ℂ) G') (fun w => P.quarterMin (Φ w : A →+* ℂ)) w v =
       iteratedDerivativeVector ϑ δ G' P (Φ w) v := fun j v => congrArg _ (_root_.funext fun i => hCoTop p δ (v i) w (v i) fun x => hSlBound x _)
   have mu' := ((o.linearSubst4 s N A F).2.2.2.1 d mu).1 g.val
-  have cn := fun y => hData24.vanish_iff_vanish_mulVec (Φ y : A →+* ℂ) g (((o.components3 s N d).2 A F mu).2.1 g)
+  have cn := fun y => GramAndLinearCoordinateChange.vanish_iff_vanish_mulVec (Φ y : A →+* ℂ) g (((o.components3 s N d).2 A F mu).2.1 g)
   generalize linearSubst4 g.val F = F' at *
   have hEmbed := (o.linearSubst4 s N A F').2.2.2.2.2.1 ℂ (Φ w : A →+* ℂ)
   have eg : quarterMin (Φ w : A →+* ℂ) (components3 d F') = components3 d (map (Φ w : A →+* ℂ) F') :=
@@ -54,7 +54,7 @@ theorem elimination_weighted_iterate_bound_proof : DirectionsIncluded → LocalA
   have p0 : 0 < B₂ * R ^ e₂ := by positivity
   have hNormInvRho : ‖((ρ⁻¹ : ℝ) : ℂ)‖ = ρ⁻¹ := Complex.norm_of_nonneg (inv_pos.2 hRhoPos).le
   have h := hl p U _ _ _ (c2 _ _ G' P st.base st.top st.patch) _ (fun y => g.val.map (Φ y : A →+* ℂ)) f1
-    (fun i j => sh.2.1 (g.val i j)) (fun y _ => ⟨hData24.det_map_ne_zero _ g, cn y⟩) w mem j (fun i => ((ρ⁻¹ : ℝ) : ℂ) • v i) R
+    (fun i j => sh.2.1 (g.val i j)) (fun y _ => ⟨GramAndLinearCoordinateChange.det_map_ne_zero _ g, cn y⟩) w mem j (fun i => ((ρ⁻¹ : ℝ) : ℂ) • v i) R
     (‖Φ w (coeffEval F' (e.φ t))‖ / (B₂ * R ^ e₂)) hRLarge (by positivity) (fun b α => ⟨by
       rw [quarterMin, coeff_map, hε]
       exact (hc _).1, fun i => by

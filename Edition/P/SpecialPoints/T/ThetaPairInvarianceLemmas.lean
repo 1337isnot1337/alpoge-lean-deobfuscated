@@ -10,7 +10,7 @@ import P.MixedShimura.P.ProjectiveLociAndLieDomainTools
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.ThetaPairInvariance
+namespace PureShimuraBounds2.ThetaCoordinateBounds.ThetaPairInvariance
 open PureShimura2 PureShimura2.HasLocalProductExpansion Matrix MvPolynomial
 open PureShimura2.EntrywiseAnalyticAt (domainActionMatrix)
 variable {D D' : Datum2} {M : ℕ} {Λ : Subgroup (IntGL D.n)} {Y κ κ' ι : Type}
@@ -196,4 +196,4 @@ theorem eq_of_comp_equiv_symm_eq (lv : F.CanonicalHeights2) (ho : HolomorphicFun
   refine mul_eq_zero_of_right _ ((hEvalEq54 _ _).trans ((pow_eq_zero_iff w0.ne').2 (Finset.prod_eq_zero (Finset.mem_univ i₁)
     (div_eq_zero_iff.2 (.inl (((hMemSpace _).2 _ h₁ y v).trans ?_))))))
   simp only [mul_div_cancel₀ _ z, sub_self, zero_pow q0.ne', mul_zero]
-end PureShimuraBounds2.hBetaLe5.ThetaPairInvariance
+end PureShimuraBounds2.ThetaCoordinateBounds.ThetaPairInvariance

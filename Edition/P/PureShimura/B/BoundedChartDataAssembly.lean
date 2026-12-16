@@ -7,7 +7,7 @@ import P.PureShimura.E.EtaleModPLiftingWithFrobenius
 import P.PureShimura.P.PadicCurveLiftsThroughEtaleCharts
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.ramanujanIdentities
+namespace PureShimura2.FrobeniusChartsAndTransfer.ramanujanIdentities
 open LatticeModel
 
 theorem bounded_chart_data_of_lifting (el : liftingProperty) (hOrderAux : PowerSeriesLiftProperties) (w : boundedFiberWitnesses) : ChartPowerSeriesExpansion := fun _ => ⟨1, one_pos, fun p e _ _ r m U V π h d n z hz => by
@@ -24,4 +24,4 @@ theorem bounded_chart_data_of_lifting (el : liftingProperty) (hOrderAux : PowerS
     (fun c => (congrArg z (MvPolynomial.eval₂Hom_C ..)).trans (RingHom.congr_fun hz c)) r.of_boundedStrip.1.2 r.of_boundedStrip.2.2.1 r.ι r.of_boundedStrip.2.2.2
   exact ⟨f, F, RingHom.ext fun c => (congrArg f (MvPolynomial.eval₂Hom_C ..)).symm.trans (f1 c), f2, hLift⟩⟩
 
-end PureShimura2.hCoordBounds.ramanujanIdentities
+end PureShimura2.FrobeniusChartsAndTransfer.ramanujanIdentities

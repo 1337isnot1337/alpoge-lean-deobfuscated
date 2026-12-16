@@ -15,7 +15,7 @@ public import Mathlib.RingTheory.Flat.Basic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 
 namespace BaseChangePreservesCurve
 open Polynomial IntermediateField
@@ -239,4 +239,4 @@ theorem base_change_is_curve : BaseChangePreservesCurve := by
     fun x hx => exists_algebra_map_eq_of_is_algebraic2 hd hx
   exact ⟨⟨_, h1, h2⟩, h3⟩
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

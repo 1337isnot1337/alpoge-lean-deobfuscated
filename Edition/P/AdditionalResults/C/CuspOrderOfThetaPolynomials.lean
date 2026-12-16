@@ -49,7 +49,7 @@ theorem seriesOrder_of_relations (z : r ≠ 0) {l N : ℕ} {x : (Fin l → Layer
       exact Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => mul_self_nonneg _
   replace H := fun (t : ℂ) (k : 0 ≤ t.im) => H _ (siegel_add_smul_one2 s k)
   simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_add, mul_ite, mul_one, mul_zero,
-    Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, if_true, add_div, hBetaLe5.ex_add,
+    Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, if_true, add_div, PiIExponential.ex_add,
     ← mul_assoc, ← Finset.sum_mul] at H
   set A := fun M : Fin g → Fin g → ℤ => (∑ m, x m * row m (ex (1 / r ^ 2)) M) *
     ex ((∑ i, ∑ i', M i i' * Ω i i') / r ^ 2) with hA

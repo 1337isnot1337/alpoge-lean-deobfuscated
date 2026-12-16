@@ -64,9 +64,9 @@ theorem twist_fixes_coordinate_via_wronskian {I : Fin (a.n + 1) → κ} {Q : MvP
   rw [map_mul, p, map_pow] at t
   rw [← div_mul_cancel₀ (V i) n, map_mul, r, mul_assoc]
   exact congrArg _ (mul_left_cancel₀ (left_ne_zero_of_mul n') (by rw [← mul_assoc, ← t, ← mul_pow, mul_comm (π _), ← d, h]))
-variable (m : hSqLeCube Z V Γ e χ)
+variable (m : WeightedCoordinateModel Z V Γ e χ)
 include m
-theorem hSqLeCube.smul {b : AlgNumbers} (exists_injective_family_of_distinct_fibers : b ≠ 0) : hSqLeCube (fun i => Z i * algebraMap ℂ a.H b.1) (fun i => V i * algebraMap AlgNumbers S.F b) Γ e χ := by
+theorem WeightedCoordinateModel.smul {b : AlgNumbers} (exists_injective_family_of_distinct_fibers : b ≠ 0) : WeightedCoordinateModel (fun i => Z i * algebraMap ℂ a.H b.1) (fun i => V i * algebraMap AlgNumbers S.F b) Γ e χ := by
   have n : b.1 ≠ 0 := fun z => exists_injective_family_of_distinct_fibers (Subtype.ext z)
   have v : ∀ y f, a.ev y (f * algebraMap ℂ a.H b.1) = a.ev y f * b.1 := fun y f => by rw [map_mul, AlgHom.commutes]; rfl
   refine ⟨fun i => (m.re i).mul (S.weighted_algebraMap b), m.op, fun i γ g => by rw [map_mul, AlgEquiv.commutes, ← mul_assoc, m.coordForm i γ g],
@@ -82,7 +82,7 @@ theorem hSqLeCube.smul {b : AlgNumbers} (exists_injective_family_of_distinct_fib
   obtain ⟨y, h⟩ := m.p2 w c fun j P p z => u j P p (by rw [aeval_mul_const_of_homogeneous p, z, zero_mul])
   exact ⟨((Units.mk0 _ n)⁻¹ * y.1, y.2), fun i => (h i).trans (by
     rw [v, pow_one, pow_one, mul_assoc]; exact congrArg _ ((Units.mk0 _ n).mul_inv_cancel_left _).symm)⟩
-theorem hSqLeCube.descent_galois_compatible {E : Finset AlgNumbers} (fx : ∀ π : S.F →+* S.F, (∀ c ∈ E, π (algebraMap AlgNumbers _ c) = algebraMap AlgNumbers _ c) →
+theorem WeightedCoordinateModel.descent_galois_compatible {E : Finset AlgNumbers} (fx : ∀ π : S.F →+* S.F, (∀ c ∈ E, π (algebraMap AlgNumbers _ c) = algebraMap AlgNumbers _ c) →
     (∀ i l, V l ≠ 0 → π (V i / V l) = V i / V l) → ∀ i, π (V i) * S.base_scale_input π ^ k = V i) {σ : ℂ ≃+* ℂ} {Λ ℛ} (s : ∀ c ∈ E, σ c.1 = c.1)
     (r : a.CombinedMaskIndex σ Λ ℛ) (l : ∀ N, Λ N ≤ Γ) (p : ∀ y y', ℛ 1 y y' → NonzeroScalarProportional (fun i => σ (a.ev y (Z i))) fun i => a.ev y' (Z i)) :
     ∃ Φ, S.T.IsFrobeniusMatrix σ Φ ∧ (∀ i, Φ (m.hFinMod.z i) = m.hFinMod.z i) ∧ ∀ N (A : Subgroup a.G), 0 < N → (∀ γ ∈ Λ N, γ ∈ A) → ∀ y y' : S.X,

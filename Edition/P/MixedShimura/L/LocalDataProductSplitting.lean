@@ -42,10 +42,10 @@ theorem exists_block (E : Ext) (F : Frame2) {N : ℕ} {T : CoordinateFamily (g +
   have un : ∀ {κ : Type} (b : Matrix (SymplecticIndex g) κ ℚ), intToRat e * b = N • b → ((N : ℚ)⁻¹ • intToRat e) * b = b := fun b k => by
     rw [Matrix.smul_mul, k, ← Nat.cast_smul_eq_nsmul ℚ, inv_smul_smul₀ hNNeZero]
   have hIdem4 : ((N : ℚ)⁻¹ • intToRat e) * ((N : ℚ)⁻¹ • intToRat e) = (N : ℚ)⁻¹ • intToRat e := by
-    rw [Matrix.mul_smul, un (intToRat e) (by rw [← hMulBound6.rat_matrix_mul, e1]; exact map_nsmul (Int.castRingHom ℚ).mapMatrix N e)]
+    rw [Matrix.mul_smul, un (intToRat e) (by rw [← CongruenceAndGaloisLifting.rat_matrix_mul, e1]; exact map_nsmul (Int.castRingHom ℚ).mapMatrix N e)]
   have ad : ((N : ℚ)⁻¹ • intToRat e)ᵀ * J (Fin g) ℚ = J (Fin g) ℚ * ((N : ℚ)⁻¹ • intToRat e) := by
     have := congrArg intToRat e2
-    rw [hMulBound6.rat_matrix_mul, hMulBound6.rat_matrix_mul, show intToRat (J (Fin g) ℤ) = J (Fin g) ℚ from map_J (Fin g) (Int.castRingHom ℚ)] at this
+    rw [CongruenceAndGaloisLifting.rat_matrix_mul, CongruenceAndGaloisLifting.rat_matrix_mul, show intToRat (J (Fin g) ℤ) = J (Fin g) ℚ from map_J (Fin g) (Int.castRingHom ℚ)] at this
     rw [transpose_smul, smul_mul_assoc, mul_smul_comm]; exact congrArg _ this
   have scaleChain : Condition (N ^ 2) ((N : ℚ)⁻¹ • intToRat e) := ⟨N, e, hPos13, Nat.le_self_pow two_ne_zero N,
     Special2.G.int_matrix_bound_iff.1 (by exact_mod_cast be), (smul_inv_smul₀ hNNeZero _).symm⟩

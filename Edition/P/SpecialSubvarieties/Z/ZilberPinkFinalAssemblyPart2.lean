@@ -14,7 +14,7 @@ set_option autoImplicit false
 namespace ZilberPink3.J
 open Siegel2 BundledAxiomProjections
 
-theorem linear_system_small_solution : MixedShimura2.SmallIntegerSolutionStatement := fun κ _ R a b => (MixedShimura2.hCoordBounds.integer_solution_bound_explicit κ R a b).imp fun _ x => ⟨GrowthBounds.up x.1, x.2⟩
+theorem linear_system_small_solution : MixedShimura2.SmallIntegerSolutionStatement := fun κ _ R a b => (MixedShimura2.ParabolicLieAlgebraBounds.integer_solution_bound_explicit κ R a b).imp fun _ x => ⟨GrowthBounds.up x.1, x.2⟩
 
 theorem zilber_pink2 : MixedShimura2.Special2.ApproximableReductionStatement :=
   MixedShimura2.Special2.main_statement_of_auxiliary_inputs (special_group_orbit ⟨⟩) (atypical_estimates ⟨⟩) (local_uniformization2 ⟨⟩) (polynomial_perturbation_bounds2 ⟨⟩) (block_lie_products ⟨⟩) (lie_analytic_base ⟨⟩)

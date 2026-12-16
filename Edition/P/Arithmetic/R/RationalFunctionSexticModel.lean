@@ -9,7 +9,7 @@ noncomputable section
 
 open MvPolynomial ArithmeticCore.V.SchemeSetting2 ArithmeticCore.ImportedLogarithmicSpecialAck
 
-namespace ArithmeticCore.hValuation16.SexticParameterModel
+namespace ArithmeticCore.DiagonalCubicParameters.SexticParameterModel
 
 scoped instance (priority := high) ratFuncAlgebra : Algebra ℚ (RatFunc ℚ) :=
   RatFunc.instAlgebraOfPolynomial ℚ ℚ
@@ -52,4 +52,4 @@ def base_proof : Fin 1 → RatFunc ℚ := fun _ => RatFunc.X
 
 def coeff (i : Fin 2) : RatFunc ℚ := RatFunc.X ^ (i : ℕ) / sexticDenominator
 
-end ArithmeticCore.hValuation16.SexticParameterModel
+end ArithmeticCore.DiagonalCubicParameters.SexticParameterModel

@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.ProjectiveVarieties2
 open Matrix Complex MvPolynomial Filter Topology
-open Siegel2 MixedShimura2 Siegel2.hErrorNonneg2.T
+open Siegel2 MixedShimura2 Siegel2.ThetaAndLieBounds.T
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
@@ -32,15 +32,15 @@ theorem IsIntegerMatrix.scaledBoxBudget {a b : IsPowerProductForm g r ℝ} (h : 
   simpa [MixedShimura2.scaledBoxBudget, sub_eq_add_neg] using ((h'.translateWitt.mul j).mul h).add (((h.translateWitt.mul j).mul h').smul (-1))
 end
 
-def IsBoundedRationalPoint (q Y : ℕ) (T : CoordinateFamily (g + r)) : Prop := T ∈ siegelBlockMatrices g r ∧ (∃ t : MatrixFamily g ℤ, IsInfinitesimallySymplectic t ∧ hErrorNonneg2.RationalSlTwoFrame ⊤ t (tau2 T) ∧
+def IsBoundedRationalPoint (q Y : ℕ) (T : CoordinateFamily (g + r)) : Prop := T ∈ siegelBlockMatrices g r ∧ (∃ t : MatrixFamily g ℤ, IsInfinitesimallySymplectic t ∧ ThetaAndLieBounds.RationalSlTwoFrame ⊤ t (tau2 T) ∧
   |(t * t).trace| ≤ Y) ∧ IsIntegerMatrix ((q : ℝ) • lowerUnit T) ∧ ∃ s, hSignSq T = local_rules s ∧ IsIntegerMatrix ((q : ℝ) • s)
 
 theorem ex_pow_eq_one_of_mul_eq_int {N : ℕ} {z : ℂ} (n : ℤ) (h : N * z = n) : ex z ^ N = 1 := by
   rw [ex, ← exp_nat_mul, mul_left_comm, h, mul_comm, exp_int_mul_two_pi_mul_I]
 
-theorem thetaFunction_eq (τ : CoordinateFamily g) : MixedShimura2.realOrder τ = hErrorNonneg2.realOrder τ := funext fun y => by unfold MixedShimura2.realOrder hErrorNonneg2.realOrder; rfl
+theorem thetaFunction_eq (τ : CoordinateFamily g) : MixedShimura2.realOrder τ = ThetaAndLieBounds.realOrder τ := funext fun y => by unfold MixedShimura2.realOrder ThetaAndLieBounds.realOrder; rfl
 
-variable (f : hErrorNonneg2.Frame)
+variable (f : ThetaAndLieBounds.Frame)
 include f
 
 theorem IsBoundedRationalPoint.act2 (routing_lower_bound : JacobiGroupLiftStatement) (hLevelProps : MixedCoordinateStatement) {q Y : ℕ} {T : CoordinateFamily (g + r)} (h : IsBoundedRationalPoint q Y T) {γ : SubFamily (g + r)} (i : FixesLowVectors γ) :
@@ -67,7 +67,7 @@ theorem IsBoundedRationalPoint.act2 (routing_lower_bound : JacobiGroupLiftStatem
     ring
 
 theorem IsBoundedRationalPoint.exists_integral_scaling_with_conjugate_bound (b1 : hBOne) {M q R : ℕ} (G : GrowthBounds.Good g (M * q) R) (H : GrowthBounds.heightOrSubspaceAlt g (M * q) R) {T : CoordinateFamily (g + r)}
-    (h : IsBoundedRationalPoint q R T) : ∃ (k : hErrorNonneg2.ComplexSubfield) (s : ℂ), (FiniteDimensional ℚ k ∧ Module.finrank ℚ k ≤ GrowthBounds.E 9 R) ∧ s ≠ 0 ∧
+    (h : IsBoundedRationalPoint q R T) : ∃ (k : ThetaAndLieBounds.ComplexSubfield) (s : ℂ), (FiniteDimensional ℚ k ∧ Module.finrank ℚ k ≤ GrowthBounds.E 9 R) ∧ s ≠ 0 ∧
       ∀ i, s * MixedShimura2.co M T i ∈ k ∧ IsIntegral ℤ (s * MixedShimura2.co M T i) ∧ ∀ σ : ℂ ≃+* ℂ, ‖σ (s * MixedShimura2.co M T i)‖ ≤ Real.exp (GrowthBounds.E 17 R) := by
   obtain ⟨hT, ⟨t, t1, t2, hEstimate13⟩, ⟨v, hWitness⟩, S, s1, S', s2⟩ := h
   obtain ⟨k, hKCondition, hKBound, -, s, s0, hs⟩ := exists_field_degree_and_size_bound f G H hT.2 t1 t2 hEstimate13
@@ -75,7 +75,7 @@ theorem IsBoundedRationalPoint.exists_integral_scaling_with_conjugate_bound (b1 
   have hM := G.grading_rep.1
   have M0 : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (mul_ne_zero_iff.1 hM.ne').1
   have q0 : (q : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (mul_ne_zero_iff.1 hM.ne').2
-  have d1 := hErrorNonneg2.preliminary_hypotheses.hTwoPowLe6 f.hOneLeL4 f.hSetup (hErrorNonneg2.preliminary_hypotheses.hD1 f.hOneLeL4)
+  have d1 := ThetaAndLieBounds.preliminary_hypotheses.hTwoPowLe6 f.hOneLeL4 f.hSetup (ThetaAndLieBounds.preliminary_hypotheses.hD1 f.hOneLeL4)
   obtain ⟨m, hm⟩ : ∃ m : Fin r → ℤ, ∀ j, MixedShimura2.pairIndicator i.1 j = m j :=
     ⟨fun j => i.1.elim 0 fun p => if j = p.1.1 ∨ j = p.1.2 then 1 else 0, fun j => by cases i.1 <;> simp [MixedShimura2.pairIndicator]⟩
   obtain ⟨c, ζ, hZetaCondition, hShiftEq⟩ := shift d1 hM hT.2 fun a => (i.2 a : ℕ) * q + M * (v *ᵥ m) a
@@ -88,7 +88,7 @@ theorem IsBoundedRationalPoint.exists_integral_scaling_with_conjugate_bound (b1 
       ζ * thetaConstantAtLevel (M * q) (tau2 T) c := by
     refine Eq.trans ?_ ((((d1 g).2 _ hT.2).2 _).trans hShiftEq)
     rw [thetaFunction_eq]
-    refine congrArg (hErrorNonneg2.realOrder (tau2 T)) (funext fun a => ?_)
+    refine congrArg (ThetaAndLieBounds.realOrder (tau2 T)) (funext fun a => ?_)
     rw [Pi.add_apply]
     generalize (v *ᵥ m) a = y
     push_cast
@@ -122,7 +122,7 @@ theorem IsBoundedRationalPoint.exists_integral_scaling_with_conjugate_bound (b1 
       try ring
   have p : 0 < 8 * (M * q) ^ 2 := by positivity
   rw [hCoeffEq, mul_left_comm]
-  refine ⟨mul_mem (hErrorNonneg2.root_mem_subfield hM hKCondition.2.2.1 x1) (hs c).1, (IsIntegral.of_pow p (x1 ▸ isIntegral_one)).mul (hs c).2.1,
+  refine ⟨mul_mem (ThetaAndLieBounds.root_mem_subfield hM hKCondition.2.2.1 x1) (hs c).1, (IsIntegral.of_pow p (x1 ▸ isIntegral_one)).mul (hs c).2.1,
     fun σ => ?_⟩
   rw [map_mul, norm_mul, norm_eq_one_of_pow_eq_one (show σ ξ ^ _ = 1 by rw [← map_pow, x1, map_one]) p.ne', one_mul]
   exact (hs c).2.2 σ

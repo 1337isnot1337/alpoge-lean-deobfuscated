@@ -15,7 +15,7 @@ open PureShimuraBounds2.Setup6 (up hundred_le_lam constantLift ack_iterate_mono_
 variable {D : Datum2} {y : Vec2 D.n ℝ}
 
 set_option maxHeartbeats 800000 in
-theorem effective_stabilizer_factorization (idealUnit : Siegel2.F.domainAutomorphismProperties) (kf : PureShimuraBounds2.heightSubmodule.boundedFieldGaloisStatement) (paired_common_condition_proof : PureShimuraBounds2.heightSubmodule.BoundedExistenceStatement) {R N₀ : ℕ} (sd : PureShimuraBounds2.isBoundedDatum D R) (hCommY2 : PureShimuraBounds2.hBetaLe5.fiberTranslationCentralizer D R y) (hPos13 : 0 < N₀)
+theorem effective_stabilizer_factorization (idealUnit : Siegel2.F.domainAutomorphismProperties) (kf : PureShimuraBounds2.heightSubmodule.boundedFieldGaloisStatement) (paired_common_condition_proof : PureShimuraBounds2.heightSubmodule.BoundedExistenceStatement) {R N₀ : ℕ} (sd : PureShimuraBounds2.isBoundedDatum D R) (hCommY2 : PureShimuraBounds2.ThetaCoordinateBounds.fiberTranslationCentralizer D R y) (hPos13 : 0 < N₀)
     (hNNeZero2 : N₀ ≤ R) {K : ComplexSubfield} [FiniteDimensional ℚ K] [IsGalois ℚ K] (rk : Module.finrank ℚ K ≤ A 9 R) (hIMem5 : I ∈ K)
     (hcAux7 : ∀ i, permutationTags y i ∈ K) (θ : K) (t0 : PureShimuraBounds2.flagWeightsSatisfy (A 1 R) θ) (t1 : IsIntegral ℤ θ)
     (t2 : Function.Injective fun τ : K ≃ₐ[ℚ] K => (τ θ : ℂ)) : ∃ c ≤ A 60 R, ∀ Z N : ℕ, 2 ≤ Z →

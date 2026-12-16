@@ -164,7 +164,7 @@ theorem RationalPeriodMap.isAut_unipotent_real (l1 : Siegel2.coefficientNorm2) (
   obtain ⟨a, d, a', d', rfl⟩ := jet_block_map_eq_top (e₂ := e₂) w
   obtain ⟨c, k, k'⟩ := h.ex ℚ a d a' d'
   have i : β₂.1.map (Int.castRingHom ℚ) * β₂⁻¹.1.map (Int.castRingHom ℚ) = 1 := by
-    rw [← Matrix.map_mul, Siegel2.hMulBound6.symplectic_val_mul_inv]
+    rw [← Matrix.map_mul, Siegel2.CongruenceAndGaloisLifting.symplectic_val_mul_inv]
     exact Matrix.map_one _ (map_zero _) (map_one _)
   simp only [k, glCast_append_mulVec]
   refine (h.iff.2 ⟨evaluation_eq_and_mem_of_height_bounds i ((q₂.map (Int.castRingHom ℚ) c).symm.trans ?_), rfl⟩).symm

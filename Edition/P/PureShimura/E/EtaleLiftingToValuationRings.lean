@@ -8,7 +8,7 @@ import P.PureShimura.E.EtaleCoordinateRingStructure
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.extendLie.R
-open hCoordBounds.E IsLocalRing
+open FrobeniusChartsAndTransfer.E IsLocalRing
 open Ideal (span)
 open Ideal.Quotient (mk mk_surjective eq_zero_iff_mem)
 open MvPolynomial (eval₂Hom eval₂Hom_X' X)

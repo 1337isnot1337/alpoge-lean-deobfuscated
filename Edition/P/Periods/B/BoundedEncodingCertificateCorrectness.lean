@@ -94,8 +94,8 @@ theorem bounded_encodings_sound_and_complete {k ν : ℕ} (k₀ : k ≠ 0) (nine
     refine (ThetaCertificate.mk.injEq ..).mpr ⟨Set.coe_toFinset _, funext₂ fun l a => (map_twistedThetaSum ..).trans (hShort l a).symm,
       funext fun a => ?_, funext₂ e₂, funext fun i => (num hκ _).trans (e₃ i),
       .trans (congrArg _ (funext₂ fun _ _ => num hκ _)) equations3.symm⟩
-    obtain ⟨a', q⟩ : ∃ a' : LayeredIndex (Fin g) (16 * k), hBetaLe5.up a' = (2 * k) • hBetaLe5.up a :=
-      ⟨(fun i => ⟨_, lt (i := a.1 i)⟩, fun i => ⟨_, lt (i := a.2 i)⟩), by simp [hBetaLe5.up, funext_iff]⟩
+    obtain ⟨a', q⟩ : ∃ a' : LayeredIndex (Fin g) (16 * k), PiIExponential.up a' = (2 * k) • PiIExponential.up a :=
+      ⟨(fun i => ⟨_, lt (i := a.1 i)⟩, fun i => ⟨_, lt (i := a.2 i)⟩), by simp [PiIExponential.up, funext_iff]⟩
     rw [← z₂ a a' q, hShort, q, smul_smul, certificateTableEntry, map_twistedThetaSum,
       show certificateDenominator g k / 8 = certificateDenominator g k / (16 * k) * (2 * k) by
       rw [certificateDenominator, Nat.mul_div_cancel_left _ (by positivity)]

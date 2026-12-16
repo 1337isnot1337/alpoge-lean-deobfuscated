@@ -14,8 +14,8 @@ import P.Siegel.C.CommutantAndKernelBounds
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.hPowDiv2.T
-open Matrix Complex Siegel2 Siegel2.hErrorNonneg2 Siegel2.hErrorNonneg2.T IntermediateField
+namespace PureShimura2.SubdataAndModularForms.T
+open Matrix Complex Siegel2 Siegel2.ThetaAndLieBounds Siegel2.ThetaAndLieBounds.T IntermediateField
 open W (IsBoundedAlgebraic HasBoundedRepresentative)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
@@ -184,8 +184,8 @@ theorem hTagSpec (hq : ∀ g M, 0 < M → ∀ T, T ∈ admissibleFamilies g M �
   have h := ht g M _ lv ⟨hRelation3.mono (GrowthBounds.le_E 30 _), e1, (eqn g M _ hRelation3 lv).mono (GrowthBounds.up le_rfl)⟩
   rw [GrowthBounds.E_comp, GrowthBounds.E_comp] at h
   exact ⟨hRelation3.mono (GrowthBounds.up le_rfl), h⟩
-end PureShimura2.hPowDiv2.T
-namespace PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.T
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix Complex
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient toR IsInfinitesimallySymplectic complex_structure_properties gram_bounds extendModuli thetaConstantAtLevel)
 open W (realSquareMatrix reindexRat IsTrivialOn norm2 isIrreducibleDatum)
@@ -195,8 +195,8 @@ open EntrywiseAnalyticAt.P (integral_automorph_props)
 open R (rhoLinear rho_linear_apply)
 open H (idealUnit combinedVector G slashAction2 nilpotentExp blockMinGram_pos hTrivial)
 open N (movesTo)
-open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2 isAut_unipotent_real)
-open scoped N.hBound6
+open ModularFunctionBounds.GradedRelations (mem_coefficientSpace_iff2 isAut_unipotent_real)
+open scoped N.NilpotentOrbitDegeneration
 theorem explicit_reduction_assembly (red : AdaptedPolynomialBasis) (sg : UniformGenusBound) (up : CongruenceLiftOfLevel) : PureShimuraBounds2.Ackermann2.coefficientNormByThetaPower := fun g M 𝒯 L₀ D r τ B q p b 𝒥 s h hH Γ Y k f L hf => by
   have M0 := L₀.1
   obtain ⟨Γ₁, Y₁, L₁, u⟩ := exists_congruence_subgroup_lift up s h one_pos
@@ -217,7 +217,7 @@ theorem explicit_reduction_assembly (red : AdaptedPolynomialBasis) (sg : Uniform
     (motive := fun Z => D.IsAdjointDomainShift Z _ _) (EntrywiseAnalyticAt.Y.shift_transport_automorph idealUnit (isAut_unipotent_real d2) a _ (a.hCompact2.2 a2) a3).2⟩).trans
     ((hC ⟨(⟨δ, d2⟩, a), ⟨d1, Set.mem_biUnion g2 a1⟩, rfl⟩).trans (le_abs_self _))
   have k2 := (hEpsSpec _ (siegel_mem_action ε' (periodPoint_mem_siegel h m))).1 _ (s1 (transportCuspData idealUnit (isAut_unipotent_real d2) a))
-  rw [← EntrywiseAnalyticAt.P.arithmeticAction_mul_apply, hDivMulLe.GradedRelations.normFromZero_action_eq H.dist_sq_le_of_segment (L.1 d3.1) m ((mem_coefficientSpace_iff2.1 hf).2 _ d3.1 _ m), hEpsPrime y m, H.normFromZero_sq] at k1_2
+  rw [← EntrywiseAnalyticAt.P.arithmeticAction_mul_apply, ModularFunctionBounds.GradedRelations.normFromZero_action_eq H.dist_sq_le_of_segment (L.1 d3.1) m ((mem_coefficientSpace_iff2.1 hf).2 _ d3.1 _ m), hEpsPrime y m, H.normFromZero_sq] at k1_2
   rw [invariant_under_symplectic L₀ _ (periodPoint_mem_siegel h m)] at k2
   generalize periodDeterminant (Siegel2.act2 ε'.1 (τ y)) (S (transportCuspData idealUnit (isAut_unipotent_real d2) a)) = w at k1_2 k2
   haveI : Nonempty (Siegel2.LayeredIndex g M) := ⟨fun _ => ⟨0, M0⟩⟩
@@ -233,4 +233,4 @@ theorem explicit_reduction_assembly (red : AdaptedPolynomialBasis) (sg : Uniform
     _ ≤ |C'| * (nu2 M (τ y) ^ (b * k) * C₀ ^ k) := mul_le_mul_of_nonneg_right k1_2 (by rw [nu2]; positivity)
     _ = |C'| * ‖thetaConstantAtLevel M (τ y)‖ ^ (4 * b * k) * (C₀ * ((τ y).map im).det ^ b) ^ k := by rw [nu2]; ring
     _ = _ := by rw [← e y (mem_trivialOn_one m)]; ring
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

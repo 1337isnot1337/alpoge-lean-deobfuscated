@@ -270,7 +270,7 @@ def BinaryPolynomial2 : Prop :=
 def up {SampleDomain : Type} [Field SampleDomain] [Algebra ℚ SampleDomain] {F : IntermediateField ℚ SampleDomain} {n : ℕ} (u : Fin n → F) :
     Fin n → SampleDomain := fun i => (u i : SampleDomain)
 
-def hErrorNonneg2 : Prop :=
+def MovingInertiaPrimeIdealLogBound : Prop :=
   ∀ (SampleDomain : Type) [Field SampleDomain] [NumberField SampleDomain] [IsGalois ℚ SampleDomain] (F : IntermediateField ℚ SampleDomain) (n μ : ℕ)
     (u : Fin n → F) (θ : ℝ) (H : Subgroup (SampleDomain ≃ₐ[ℚ] SampleDomain)), arithmeticSubgroup u → 0 ≤ θ → BadPrimeLogBound F u θ → hasSmallConjugateRatioMonomial (up u) θ →
     F.fixingSubgroup ≤ H → ((fun σ => powAct σ (up u)) '' (H : Set (SampleDomain ≃ₐ[ℚ] SampleDomain))).ncard ≤ μ →
@@ -280,14 +280,14 @@ def hErrorNonneg2 : Prop :=
       ∑ v ∈ T, Real.log (Ideal.absNorm v.asIdeal : ℝ) ≤
         (Module.finrank ℚ F : ℝ) * (θ + 2 * (μ : ℝ) ^ 2 * (θ + 1))
 
-def hProductNonneg2 : Prop :=
+def MovingInertiaRationalPrimeLogBound : Prop :=
   ∀ (SampleDomain : Type) [Field SampleDomain] [NumberField SampleDomain] [IsGalois ℚ SampleDomain] (F : IntermediateField ℚ SampleDomain) (n D : ℕ)
     (u : Fin n → F) (θ : ℝ), arithmeticSubgroup u → 0 ≤ θ → BadPrimeLogBound F u θ → hasSmallConjugateRatioMonomial (up u) θ → Module.finrank ℚ F ≤ D →
     ∀ Ps : Finset ℕ, (∀ p ∈ Ps, p.Prime ∧ ∃ w : HeightOneSpectrum (𝓞 SampleDomain), (p : 𝓞 SampleDomain) ∈ w.asIdeal ∧
         ∃ σ ∈ Ideal.inertia (SampleDomain ≃ₐ[ℚ] SampleDomain) w.asIdeal, powAct σ (up u) ≠ up u) →
       ∑ p ∈ Ps, Real.log p ≤ 3 * (D : ℝ) ^ 3 * (θ + 1)
 
-def hFirstProduct2 : Prop :=
+def SubfieldDiscriminantBounds : Prop :=
   ∀ (SampleDomain : Type) [Field SampleDomain] [NumberField SampleDomain] [IsGalois ℚ SampleDomain] (K : IntermediateField ℚ SampleDomain) (n μ : ℕ)
     (s : Fin n → K) (θ : ℝ) (H : Subgroup (SampleDomain ≃ₐ[ℚ] SampleDomain)) (Ps : Finset ℕ), arithmeticSubgroup s → 0 ≤ θ → BadPrimeLogBound K s θ →
     hasSmallConjugateRatioMonomial (up s) θ → IntermediateField.adjoin ℚ (Set.range (up s)) = K → K.fixingSubgroup ≤ H →
@@ -326,10 +326,10 @@ def hKRate : Prop :=
 
 def ConjugateRatioStep : Prop := hBOne → hMonoParams → HeightProperties2 → SmallBasisLemma → hMulBound6
 def RamificationBasicsStep : Prop := hBOne → BinaryPolynomial2
-def InertiaRamificationStep : Prop := hBOne → HeightProperties2 → BinaryPolynomial2 → hErrorNonneg2
-def PrimeRamificationStep : Prop := hErrorNonneg2 → hProductNonneg2
-def DiscriminantSubfieldStep : Prop := hErrorNonneg2 → hFirstProduct2
-def ConjugateFieldBoundStep : Prop := hBOne → HeightProperties2 → AuxiliaryHypothesis → hMulBound6 → BinaryPolynomial2 → hProductNonneg2 → hFirstProduct2 → hRate2
+def InertiaRamificationStep : Prop := hBOne → HeightProperties2 → BinaryPolynomial2 → MovingInertiaPrimeIdealLogBound
+def PrimeRamificationStep : Prop := MovingInertiaPrimeIdealLogBound → MovingInertiaRationalPrimeLogBound
+def DiscriminantSubfieldStep : Prop := MovingInertiaPrimeIdealLogBound → SubfieldDiscriminantBounds
+def ConjugateFieldBoundStep : Prop := hBOne → HeightProperties2 → AuxiliaryHypothesis → hMulBound6 → BinaryPolynomial2 → MovingInertiaRationalPrimeLogBound → SubfieldDiscriminantBounds → hRate2
 def ProjectionConstructionStep : Prop := hBOne → hKRate
 
 def isBoundedPolyOverMv {I : Type} (m : Polynomial (MvPolynomial I ℤ)) (δ : ℕ) : Prop :=

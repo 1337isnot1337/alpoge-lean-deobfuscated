@@ -15,7 +15,7 @@ noncomputable section
 open MvPolynomial Set IsLocalRing SmoothHypersurfaces2 SmoothHypersurfaces2.Vojta ProjectiveVarieties2.E ProjectiveVarieties2.SmoothCase2
 
 namespace ProjectiveVarieties2.W
-namespace hPowLe11
+namespace JacobianMinors
 variable {N n d a b σ D : ℕ} {K : Type} [Field K] {O : ValuationSubring K} {I : Ideal (Poly2 N K)}
 
 theorem hom (h : ∀ f ∈ I, ∀ m, homogeneousComponent m f ∈ I) : ∀ f ∈ I.comap (map O.subtype), ∀ m, homogeneousComponent m f ∈ I.comap (map O.subtype) :=
@@ -90,8 +90,8 @@ theorem exists_gens_residue_jacobian_ne_zero [CharZero K] [IsAlgClosed K] (o : D
   rw [show eval₂ (residue O) x (jacobianMinor f id κ) = (Matrix.of fun p j => u p * (Matrix.of fun p j => s p (κ j)) p j).det from
     ((eval₂Hom (residue O) x).map_det _).trans (congrArg Matrix.det (Matrix.ext hu)), Matrix.det_mul_column]
   exact mul_ne_zero (Finset.prod_ne_zero_iff.2 fun p _ => u0 p) hsSpec
-end hPowLe11
-open hPowLe11
+end JacobianMinors
+open JacobianMinors
 
 theorem residual_jacobian_of_inputs : DirectionsIncluded → ArithmeticComputability2 → SmoothnessLaws → algebraicDegreeBound → JacobianPrimitiveElement → NoetherPositionExists → IntegralOverProjection → residualJacobianWitness := by
   rintro o e la ⟨c, cc, hInduction10⟩ sr hFormulaIndex hInterp8

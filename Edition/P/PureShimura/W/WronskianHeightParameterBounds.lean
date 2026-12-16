@@ -8,7 +8,7 @@ import P.PureShimura.I.IntegralLinearCombinationExistence
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.K
+namespace PureShimura2.ModelValuationsAndHeights.K
 open Matrix MvPolynomial W W.Closure4 A Filter Topology
 
 variable {D : Datum2} {M w r Δ Y : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} {y : Vec2 D.n ℝ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ}
@@ -20,7 +20,7 @@ theorem right_independent_of_basis_change (E : CoordinateRankEmbedding D M w z �
   exact ⟨ρ, h, fun y i => (J i).1 y, fun i => (J i).2, fun f hf => (h1 J hJSpec ⟨f, hf⟩).imp fun a ha y hy => ha ⟨y, hy⟩⟩
 variable (c : complementDigitSum D β cd) (E : CoordinateRankEmbedding D M w z Δ)
 include c E
-theorem complementDigitSum.curve_point_gives_solution [Fintype σ] (bs : ThetaBaseExistence) (down2 : PrimeZeroLocusOpenDense) (pr : hPowDiv2.QuotientGrowthBound) (sd : DenseTransverseLinearMaps) (S : depth4 M w z wt u ι) (hd : DegreeBound4 D.X wt u (domainComplexDimension D) Y)
+theorem complementDigitSum.curve_point_gives_solution [Fintype σ] (bs : ThetaBaseExistence) (down2 : PrimeZeroLocusOpenDense) (pr : SubdataAndModularForms.QuotientGrowthBound) (sd : DenseTransverseLinearMaps) (S : depth4 M w z wt u ι) (hd : DegreeBound4 D.X wt u (domainComplexDimension D) Y)
     (w0 : ∀ o, 0 < wt o) {lam : ℂ} (relativeMass : lam ≠ 0) (G : (Fin (domainComplexDimension D + 1) → Fin r → ℂ) → MvPolynomial σ ℂ)
     (hG : ∀ A, IsWeightedHomogeneous wt (G A) (w * (domainComplexDimension D + 1) + 1) ∧ ∀ y ∈ D.X, eval (u y) (G A) = lam * directionalJetDet D β (linearCoordinates z A) y ^ w)
     (N : ℕ) (hN : ∑ o, Y * (domainComplexDimension D + 1) ^ domainComplexDimension D * (Y * (domainComplexDimension D + 1) ^ domainComplexDimension D * (w * (domainComplexDimension D + 1) + 1)) * wt o < N)
@@ -91,7 +91,7 @@ theorem complementDigitSum.scale_ne_zero_of_mem {A : Fin (domainComplexDimension
 def heightParameterBound {R : Type} [Semiring R] (e : ℕ) (Y : R) : R :=
   Y * ((Y + Y * Y) * (Y * (e + 1) ^ e * (Y * (e + 1) ^ e * Y)) + Y + 1) ^ e * (Y + 1)
 set_option maxHeartbeats 800000 in
-theorem complementDigitSum.exists_dividing_polynomial_nonvanishing (bs : ThetaBaseExistence) (down2 : PrimeZeroLocusOpenDense) (pr : hPowDiv2.QuotientGrowthBound) (sd : DenseTransverseLinearMaps) {lam : ℂ} (relativeMass : lam ≠ 0) (hScaleLe25 : Δ * M ^ D.n ^ 2 * w ^ domainComplexDimension D ≤ Y)
+theorem complementDigitSum.exists_dividing_polynomial_nonvanishing (bs : ThetaBaseExistence) (down2 : PrimeZeroLocusOpenDense) (pr : SubdataAndModularForms.QuotientGrowthBound) (sd : DenseTransverseLinearMaps) {lam : ℂ} (relativeMass : lam ≠ 0) (hScaleLe25 : Δ * M ^ D.n ^ 2 * w ^ domainComplexDimension D ≤ Y)
     (y2 : w * (domainComplexDimension D + 1) + 1 ≤ Y) (hRankLe9 : r ≤ Y) (hNestedBoundLe : Δ * M ^ D.n ^ 2 * (w * (w * (domainComplexDimension D + 1) + 1) + 1) ^ domainComplexDimension D ≤ Y)
     (Ξ : Finset (Vec2 D.n ℝ)) (hSubset37 : ↑Ξ ⊆ D.X) : ∃ A : Fin (domainComplexDimension D + 1) → Fin r → ℕ, (∀ j i, A j i ≤ (Ξ.card + 1) * heightParameterBound (domainComplexDimension D) Y) ∧
       IntegralOverCoordinates z (fun j i => A j i) ∧ ∃ n ≤ Y * (domainComplexDimension D + 1) ^ domainComplexDimension D, ∃ H, polynomialGrowthLiftSubring (w * (domainComplexDimension D + 1) + 1) n H ∧
@@ -139,7 +139,7 @@ theorem complementDigitSum.exists_dividing_polynomial_nonvanishing (bs : ThetaBa
     exact h5 (funext fun j => (hRowEq5 j).symm.trans (Finset.sum_eq_zero fun i _ => by rw [h4 i, mul_zero]))
 def combinedHeightBound2 (e : ℕ) (Y L B : ℝ) : ℝ := (Y + 1) * auxiliaryPowerBound e (Y * (e + 1) ^ e) Y (Y * ((e + 1) * (L + 2 * heightParameterBound e Y * Y) + B)) +
   (L + 2 * heightParameterBound e Y * Y) + Y * (e + 1) ^ e * Y
-theorem complementDigitSum.chart2 (bs : ThetaBaseExistence) (down2 : PrimeZeroLocusOpenDense) (pr : hPowDiv2.QuotientGrowthBound) (sd : DenseTransverseLinearMaps) (cast_val_of_dvd : PeriodRepresentationOfChartBounds) {lam : ℂ} {Q : ℕ} {B : ℝ} (hBNonneg : 0 ≤ B)
+theorem complementDigitSum.chart2 (bs : ThetaBaseExistence) (down2 : PrimeZeroLocusOpenDense) (pr : SubdataAndModularForms.QuotientGrowthBound) (sd : DenseTransverseLinearMaps) (cast_val_of_dvd : PeriodRepresentationOfChartBounds) {lam : ℂ} {Q : ℕ} {B : ℝ} (hBNonneg : 0 ≤ B)
     (hL : logBalancedWordCount D M w z β lam Q B) (hScaleLe25 : Δ * M ^ D.n ^ 2 * w ^ domainComplexDimension D ≤ Y) (y2 : w * (domainComplexDimension D + 1) + 1 ≤ Y) (hRankLe9 : r ≤ Y)
     (hNestedBoundLe : Δ * M ^ D.n ^ 2 * (w * (w * (domainComplexDimension D + 1) + 1) + 1) ^ domainComplexDimension D ≤ Y) (hQ : Y * (Y * (domainComplexDimension D + 1) ^ domainComplexDimension D * Y) ≤ Q)
     (Ξ : Finset (Vec2 D.n ℝ)) (hSubset37 : ↑Ξ ⊆ D.X) {B' : ℝ} (hB : combinedHeightBound2 (domainComplexDimension D) Y (Real.log (1 + Ξ.card)) B ≤ B') :
@@ -305,4 +305,4 @@ theorem chart2 : FiniteSetRayWitnessStage := by
     simp only [combinedHeightBound2, auxiliaryPowerBound, heightParameterBound]
     gcongr <;> linarith
 
-end PureShimura2.hLtMulDivSucc.K
+end PureShimura2.ModelValuationsAndHeights.K

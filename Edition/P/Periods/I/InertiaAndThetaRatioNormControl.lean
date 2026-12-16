@@ -42,7 +42,7 @@ theorem ArithmeticThetaSystem.galois_fixes_theta_ratio (X : ArithmeticThetaSyste
     obtain ⟨c, rfl⟩ := Jacobian2.exists_nsmul_preimage two_ne_zero a
     have mem : (2 ^ 2 * k ^ 2 * m) • c ∈ X.lattice := nsmul_mem_of_dvd2 (m := k * (m * 2))
       (by simpa only [mul_smul] using X.exponent _ ha) ⟨2 * k, by ring⟩
-    simpa [scaledTranslatedTheta, translateWitt, sym, withTensor_zero, hBetaLe5.ex_zero, withTensor_nsmul2, -nsmul_eq_mul] using conj_eval_of_section (a' := c)
+    simpa [scaledTranslatedTheta, translateWitt, sym, withTensor_zero, PiIExponential.ex_zero, withTensor_nsmul2, -nsmul_eq_mul] using conj_eval_of_section (a' := c)
       ((latticeSectionSpace _ _ _).smul_mem d (scaled_theta_is_lattice_section even_two dual)) (hd 0 dual) n₀ mem (fix _ (by
         rwa [← QuotientAddGroup.mk_nsmul, QuotientAddGroup.eq_zero_iff, sq, mul_left_comm, mul_smul,
           nsmul_inv_smul (mul_ne_zero two_ne_zero n₀)]))

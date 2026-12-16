@@ -100,7 +100,7 @@ theorem norm2 {S : Set (CoordinateFamily (g + r))} (h : D.KernelTestBounds S N) 
   obtain ⟨ε, e1, x, hx, rfl⟩ := hq
   have a := a₀.mem_lie_domain_iff_admissible.1 hx
   rw [← a₀.lie_domain_eq_of_admissible a]
-  obtain ⟨γ, hγ, red⟩ := MixedShimura2.hCoordBounds.exists_low_fixing_reduction G.f.hLTwo l.hML2 l.hOptimalInput l.hSymmetricInput prod_pow_bounds a.1
+  obtain ⟨γ, hγ, red⟩ := MixedShimura2.ParabolicLieAlgebraBounds.exists_low_fixing_reduction G.f.hLTwo l.hML2 l.hOptimalInput l.hSymmetricInput prod_pow_bounds a.1
   obtain ⟨hGammaSpec, hPowAct⟩ := exists_conjugate_lie2 G γ 𝔥
   obtain ⟨t1, -, t⟩ := eq_zero_of_posDef_adjoint_trace G l hγ hPowAct
   obtain ⟨δ, hδ, i, m⟩ := hΓ γ hγ

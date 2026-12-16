@@ -132,10 +132,10 @@ theorem top (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (j : Gate) 
   have hBijProp := (G.c.bij.2 _ preimage2).2.2
   rw [hTagCapacity] at hCardLe hCostLe
   rw [y2, hCardLe] at hBijProp
-  have hComapProp := FunctionalTranscendence.hTPowLeM.le_finrank_of_ad_injective B.D k (G.point2 (α u)).2 _ _ (E.comap (blockDiagonalMap2 ∘ₗ .inr ℂ _ _)) (fun z hz => by
+  have hComapProp := FunctionalTranscendence.RationalSubspaceAndMatrixCast.le_finrank_of_ad_injective B.D k (G.point2 (α u)).2 _ _ (E.comap (blockDiagonalMap2 ∘ₗ .inr ℂ _ _)) (fun z hz => by
     have := hEval _ (v2 k ((x.minLie _ _ _).2 hResidueMem).2.1 hTwoPowLe z hz)
     rwa [ev_fromBlocks, Siegel2.AnalyticUniformization.ev, Matrix.mul_zero, Matrix.zero_mul, fromBlocks_zero] at this) fun z hz h0 =>
-      FunctionalTranscendence.hTPowLeM.eq_zero_of_ad_compression_eq_zero B.D (hBijProp ▸ (a2 b hScaledLe).1.2) (hBijProp ▸ hCostLe) (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.e2_neg_mul_self B.D.mem (by
+      FunctionalTranscendence.RationalSubspaceAndMatrixCast.eq_zero_of_ad_compression_eq_zero B.D (hBijProp ▸ (a2 b hScaledLe).1.2) (hBijProp ▸ hCostLe) (FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.e2_neg_mul_self B.D.mem (by
         rw [← G.c.op.2.2.2.2, ← mulVec_mulVec]; exact FunctionalTranscendence.HasBoundedAnnihilatingPolynomial.adjoint_holoProj_eigen B.D.mem _)) hz ((mul_assoc _ _ _).trans h0)
   exact (Nat.succ_le_succ (p2.trans ((add_le_add hMapProp (hPart.trans hComapProp)).trans q0))).trans hE
 

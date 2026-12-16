@@ -9,7 +9,7 @@ import P.Shimura.A.ArithmeticSaturationOfAdmissibleLoci
 
 set_option autoImplicit false
 noncomputable section
-namespace ShimuraComponentBounds.hVolumeBound
+namespace ShimuraComponentBounds.OptimalSubvarietyBounds
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MixedShimura3.LevelStructure4 Matrix
 open Siegel2.F (coordForm)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -93,4 +93,4 @@ theorem special_closure_bot : Siegel2.F.hasSpecialClosure (B.X r) (coordForm (st
   rintro _ ⟨⟨l, q, k, u, rfl⟩, s⟩
   obtain ⟨l', i, j⟩ := ThetaConjugacy.exists_admissible_locus_in_saturation a t l1 h.level2.2.1 k (s m)
   exact ThetaConjugacy.orbit_is_invariant_family a ((L2 _ _).2 ((L2 _ _).1 k).1).2.1 ((ThetaConjugacy.locus_mono (canonical_le_of_admissible a i.1 (j ⊥ u)) p).trans i.2)
-end ShimuraComponentBounds.hVolumeBound
+end ShimuraComponentBounds.OptimalSubvarietyBounds

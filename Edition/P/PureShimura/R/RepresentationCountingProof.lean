@@ -8,7 +8,7 @@ import P.PureShimura.U.UnitaryRepresentationCompletions
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open MeasureTheory Filter Topology Set BoundedContinuousFunction RealInnerProductSpace
 
 theorem rep : boundedFrameRescaling := by
@@ -156,4 +156,4 @@ theorem rep : boundedFrameRescaling := by
   exact mul_left_cancel₀ (Nat.cast_ne_zero.2 q0.ne') (mul_right_cancel₀ (hMeasNe 0) ((hCardSum g).trans ((Finset.sum_congr rfl fun q _ =>
     (co _).trans (co _).symm).trans (hCardSum g').symm)))
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

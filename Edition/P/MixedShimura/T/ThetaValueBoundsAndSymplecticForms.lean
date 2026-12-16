@@ -92,9 +92,9 @@ lemma J_int_cast_real : (J (Fin g) ℤ).map (Int.cast : ℤ → ℝ) = J (Fin g)
   ext (i | i) (j | j) <;> simp [J, one_apply]
 lemma neg_J_pairing_eq_neg_symplectic_pairing (x y : SymplecticIndex g → ℝ) : ThetaMatrixArithmetic.logDeriv2 (-J (Fin g) ℤ) x y = -symplecticPairing2 x y := by
   rw [ThetaMatrixArithmetic.logDeriv2, symplecticPairing2, Matrix.map_neg _ Int.cast_neg, J_int_cast_real, neg_mulVec, dotProduct_neg]
-lemma lower_tail_eq_ex_mul (τ : CoordinateFamily g) (x y : SymplecticIndex g → ℝ) : lowerTail τ x y = ex ((-symplecticPairing2 x y / 2 : ℝ) : ℂ) * hErrorNonneg2.realOrder τ (x + y) := by
+lemma lower_tail_eq_ex_mul (τ : CoordinateFamily g) (x y : SymplecticIndex g → ℝ) : lowerTail τ x y = ex ((-symplecticPairing2 x y / 2 : ℝ) : ℂ) * ThetaAndLieBounds.realOrder τ (x + y) := by
   rw [lowerTail]; push_cast; rfl
-lemma thetaTranslate_eq_lowerTail (τ : CoordinateFamily g) (x y : SymplecticIndex g → ℝ) : twistedTranslate (-J (Fin g) ℤ) x (hErrorNonneg2.realOrder τ) y = lowerTail τ x y := by
+lemma thetaTranslate_eq_lowerTail (τ : CoordinateFamily g) (x y : SymplecticIndex g → ℝ) : twistedTranslate (-J (Fin g) ℤ) x (ThetaAndLieBounds.realOrder τ) y = lowerTail τ x y := by
   rw [lower_tail_eq_ex_mul, twistedTranslate, neg_J_pairing_eq_neg_symplectic_pairing, add_comm]; rfl
 lemma zpow_pow_eq_one {x : ℂ} {N : ℕ} (a : ℤ) (e : x ^ N = 1) : (x ^ a) ^ N = 1 := by
   rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, e, _root_.one_zpow]
@@ -117,7 +117,7 @@ lemma lowerTail_shift_factor (τ : CoordinateFamily g) (x : SymplecticIndex g �
     lowerTail τ x ((v + b) *ᵥ augmentedCoords m) * ex (intQuadraticForm (s + local_rules ((2 : ℝ)⁻¹ • scaledBoxBudget b v)) m / 2) =
       ex ((-symplecticPairing2 x (b *ᵥ augmentedCoords m) / 2 : ℝ) : ℂ) * (lowerTail τ (x + b *ᵥ augmentedCoords m) (v *ᵥ augmentedCoords m) * ex (intQuadraticForm s m / 2)) := by
   rw [lower_tail_eq_ex_mul, lower_tail_eq_ex_mul, add_mulVec, quadExp_add, quadExp_localRules, half_scaledBox_quad_eq_neg, sympForm_add_right2, sympForm_add_left2, add_comm (v *ᵥ augmentedCoords m), ← add_assoc,
-    mul_right_comm, ← Siegel2.ValuationGaloisDescent.ex_add, mul_right_comm (ex _) (hErrorNonneg2.realOrder _ _), ← mul_assoc, ← Siegel2.ValuationGaloisDescent.ex_add, ← Siegel2.ValuationGaloisDescent.ex_add]
+    mul_right_comm, ← Siegel2.ValuationGaloisDescent.ex_add, mul_right_comm (ex _) (ThetaAndLieBounds.realOrder _ _), ← mul_assoc, ← Siegel2.ValuationGaloisDescent.ex_add, ← Siegel2.ValuationGaloisDescent.ex_add]
   congr 2; push_cast; ring
 lemma mulVec_rescale_eq {κ : Type} [Fintype κ] {D : ℕ} (A : Matrix (SymplecticIndex g) κ ℤ) {B : Matrix (SymplecticIndex g) κ ℝ}
     (h : ∀ i j, B i j = A i j / D) (N : ℕ) (a : κ → ℤ) : B *ᵥ survives N a = survives (D * N) (A *ᵥ a) := by

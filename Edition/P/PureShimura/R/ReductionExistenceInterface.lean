@@ -11,15 +11,15 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.CellAssignment
+namespace PureShimura2.PadicLevelBounds.CellAssignment
 open Matrix NumberField
 open E (ComplexSubfield)
 open W (isIrreducibleDatum AdmissibleExtension)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 section
 variable {n m : ℕ} {K a : Type} [Field K]
 end
-theorem reduction_exists_of_inputs [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] (hA : Siegel2.F.domainAutomorphismProperties) (hB : totallyRealDescentStatement) : PureShimura2.hEAux7.T.reductionExistsStatement := by
+theorem reduction_exists_of_inputs [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] (hA : Siegel2.F.domainAutomorphismProperties) (hB : totallyRealDescentStatement) : PureShimura2.PadicLevelBounds.T.reductionExistsStatement := by
   classical
   refine fun D hDAdm f => ⟨((killingMatrix2 D.L ℤ).det.natAbs + 1) * (D.n * f + 1), fun F _ ε tr hf hFBound id ε0 hε sc => ?_⟩
   choose x hx using fun φ : F →+* ℂ => (hA F.toSubfield (Module.finBasis ℚ F).equivFun.injective.countable).1 φ
@@ -111,4 +111,4 @@ theorem reduction_exists_of_inputs [PureShimuraBounds2.T.Sc] [PureShimuraBounds2
   · rw [Int.natAbs_mul, ← mul_assoc]; exact dvd_mul_right _ _
   · rw [hKillingMulJEq, ← PureShimura2.L.killing_matrix_transpose, ← transpose_mul]; exact hDiscrMulEntryIntegral j i
   · rw [Int.natAbs_mul, mul_comm]; exact dvd_mul_left _ _
-end PureShimura2.hEAux7.CellAssignment
+end PureShimura2.PadicLevelBounds.CellAssignment

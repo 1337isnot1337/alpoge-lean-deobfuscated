@@ -9,7 +9,7 @@ import P.PureShimura.M.ModelValuationInterfaceStatements
 
 set_option autoImplicit false
 
-namespace PureShimura2.hLtMulDivSucc
+namespace PureShimura2.ModelValuationsAndHeights
 
 open Matrix
 
@@ -188,4 +188,4 @@ theorem dense_transverse_linear_maps : DenseTransverseLinearMaps := by
   · rw [extractCol_updateCol]; exact hj
   · rw [solveColMap_updateCol_eq z j c v hj hcz, extractCol_updateCol]; exact hξ
 
-end PureShimura2.hLtMulDivSucc
+end PureShimura2.ModelValuationsAndHeights

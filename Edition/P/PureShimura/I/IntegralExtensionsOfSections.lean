@@ -9,7 +9,7 @@ import P.PureShimura.S.SlashActionOnGrowthFunctions
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.J
+namespace PureShimura2.SubdataAndModularForms.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
 open PureShimura2.W (directionalDeriv domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
@@ -180,4 +180,4 @@ theorem exists_integral_extension_eval (overflow_le_bucket_capacity : F.SpecialL
       ((eval_homogeneous_scaling (fun m => (p2 m).1) (t ^ w) (f x ^ w) (s x)).trans (mul_eq_zero_of_right _ (hPSpec x x.2))))
     exact (map_pow (ev x t) _ _).trans (by rw [h1]; ring)
 
-end PureShimura2.hPowDiv2.J
+end PureShimura2.SubdataAndModularForms.J

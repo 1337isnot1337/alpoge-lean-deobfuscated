@@ -11,9 +11,9 @@ noncomputable section
 namespace PureShimura2.CommutantLifting
 open Matrix Finset PureShimura2.L
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum FrameworkConditions Pair hasBoundedDenominator AdmissibleExtension ExponentVector)
-open hPowDiv2 (queryKey neatCompatibleMonoid GaussianFiltrationData FixedLocusEmbedding hMem8 complexRho Intertwining2 DualityCondition)
-open hPowDiv2.A hDivMulLe hDivMulLe.GaloisTransferData
-open hDivMulLe.SubmoduleModel hiding M
+open SubdataAndModularForms (queryKey neatCompatibleMonoid GaussianFiltrationData FixedLocusEmbedding hMem8 complexRho Intertwining2 DualityCondition)
+open SubdataAndModularForms.A ModularFunctionBounds ModularFunctionBounds.GaloisTransferData
+open ModularFunctionBounds.SubmoduleModel hiding M
 variable {D H H' : Datum2} {m : ℕ} {ρ : Fin D.n → SquareMatrix m ℚ} {ψ a f : SquareMatrix m ℚ} {z : SquareMatrix m ℝ} {t : Fin 2 → SquareMatrix D.n ℚ} {e : Fin 2 → SquareMatrix m ℚ}
   {φ : Matrix (Fin D.n) (Fin H.n) ℚ} {φ' : Matrix (Fin H.n) (Fin H'.n) ℚ} {c y₀ : Vec2 D.n ℝ} {y : Vec2 H.n ℝ} {l α : SquareMatrix D.n ℚ}
 theorem rhoLinear_single (i : Fin D.n) : rhoRat ρ (Pi.single i 1) = ρ i := by simp [rhoRat]

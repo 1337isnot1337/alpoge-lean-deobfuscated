@@ -8,19 +8,19 @@ import P.SpecialPoints.L.LocalApproximationCoreStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ProjectionRank
+namespace PureShimura2.ModularFunctionBounds.ProjectionRank
 open Matrix NormedSpace SubmoduleModel PureShimura2.L PureShimura2.scaleFactor5.SpanProjection Module
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum FrameworkConditions Pair AdmissibleExtension ExponentVector)
-open hPowDiv2 (hPolar GaussianFiltrationData)
-open hPowDiv2.A
+open SubdataAndModularForms (hPolar GaussianFiltrationData)
+open SubdataAndModularForms.A
 open ScalarDescent (tensor2 mem_kernelImage_iff rank_eq_rank_mul_add_finrank_meet linearCombo slotDegree exp_pair_mem aeval_pair_mem3)
 
 variable {D₀ : Datum2} {m₀ : ℕ} (ρ₀ : Fin D₀.n → SquareMatrix m₀ ℚ) (backMap a₀ : SquareMatrix m₀ ℚ) (z₀ : SquareMatrix m₀ ℝ) (y₀ : Vec2 D₀.n ℝ) (t₀ : Fin 2 → SquareMatrix D₀.n ℚ)
   (e₀ : Fin 2 → SquareMatrix m₀ ℚ)
 def frobeniusPower (η : ℝ) : Prop := ∀ D ι X t m ρ ψ a z e q, AdmissibleExtension D₀ D ι X X → ExponentVector D ι t₀ t → HasLocalFactorNetwork (m := m) ρ ψ a z (reindexRat ι y₀) t e X q →
   shareChannel ρ ψ a z ι ρ₀ backMap a₀ z₀ e₀ e X → ∀ B T (α l : Fin 2 → _) (e' : Fin 2 → _) x,
-    (∀ i, hPowDiv2.neatCompatibleMonoid D B (α i) ∧ l i * α i = α i * t i ∧ HasIntertwiningLift ρ ψ a (realSquareMatrix (α i)) (e i) (e' i)) →
-      hPowDiv2.nearTwistedFixedPoint D (reindexRat ι y₀) t η T l x → (e' 0).rank ≤ (e' 1 * e' 0).rank + (minpoly ℚ a).natDegree
+    (∀ i, SubdataAndModularForms.neatCompatibleMonoid D B (α i) ∧ l i * α i = α i * t i ∧ HasIntertwiningLift ρ ψ a (realSquareMatrix (α i)) (e i) (e' i)) →
+      SubdataAndModularForms.nearTwistedFixedPoint D (reindexRat ι y₀) t η T l x → (e' 0).rank ≤ (e' 1 * e' 0).rank + (minpoly ℚ a).natDegree
 theorem rank_statement_eq_exists_scale : rankDropBound = ∀ D₀ m₀ ρ₀ backMap a₀ z₀ y₀ t₀ e₀, GaussianFiltrationData (D := D₀) (m := m₀) ρ₀ backMap a₀ y₀ z₀ t₀ e₀ → ∃ η > 0, frobeniusPower ρ₀ backMap a₀ z₀ y₀ t₀ e₀ η := rfl
 theorem rank_gap_of_bounded_inputs (pos : GlobalPositivityFromOnePoint) {F : ℕ → ℕ} (inducedMap : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (eta : PureShimuraBounds2.TorusRealizesGoodSet.LocalImmersionStatement F) {R : ℕ} (b : PureShimuraBounds2.ScaleAtLeast65536 R) (sl : PureShimuraBounds2.TorusRealizesGoodSet.BoxRow R D₀) (hMLeR : m₀ ≤ R)
     (ay : PureShimuraBounds2.hasBoundedCoords ℝ R y₀) (al : PureShimuraBounds2.hasBoundedCoords ℝ R (fun i => realSquareMatrix (ρ₀ i), realSquareMatrix backMap, realSquareMatrix a₀, fun i => realSquareMatrix (t₀ i), fun i => realSquareMatrix (e₀ i)))
@@ -157,4 +157,4 @@ theorem rank_gap_of_bounded_inputs (pos : GlobalPositivityFromOnePoint) {F : ℕ
     sub_self, show countable_algebraicClosure_rat (0 : Vec2 m ℚ) = 0 from funext fun _ => Rat.cast_zero, mulVec_zero, zero_add] at this
   exact (mulVec_mulVec _ _ f').symm.trans this
 
-end PureShimura2.hDivMulLe.ProjectionRank
+end PureShimura2.ModularFunctionBounds.ProjectionRank

@@ -9,7 +9,7 @@ import P.PureShimura.G.GaloisDualDeterminantStatement
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H
+namespace PureShimura2.ModelValuationsAndHeights.H
 open MvPolynomial W
 open BoundedIntegralClosure (AlgebraicIntegers)
 
@@ -17,4 +17,4 @@ def IntegralScalingExists : Prop := ∀ e n, ∃ c : ℕ, ∀ (κ : Type) [Finty
   AlgebraicGrowthData ω j o o' q Q w B → ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic ((Q + B + 2) ^ c) d ∧ HeightBoundedAtRoots q (ω ∘ j) ((Q + B + 2) ^ c) w (d * (ω o / ω o'))
 def UniformPeriodBound : Prop := ∀ e, ∃ c, PeriodTranscendenceBound e c
 
-end PureShimura2.hLtMulDivSucc.H
+end PureShimura2.ModelValuationsAndHeights.H

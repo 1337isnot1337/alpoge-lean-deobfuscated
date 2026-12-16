@@ -14,7 +14,7 @@ set_option autoImplicit false
 set_option linter.unusedSectionVars false
 set_option linter.unusedSimpArgs false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 
 section
@@ -585,4 +585,4 @@ theorem unipotent_word_reach_of_estimates (hG : GoodReductionBound2) (hE : Nilpo
 
 theorem unipotent_word_reach : UnipotentWordTranslation := unipotent_word_reach_of_estimates good_reduction_bound_holds2 unipotent_exponential_bounds
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

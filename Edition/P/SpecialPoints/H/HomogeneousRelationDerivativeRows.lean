@@ -10,8 +10,8 @@ import P.PureShimura.W.WronskianCuspSmallnessAndRegularity
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
-open PureShimura2 Matrix MvPolynomial Filter Topology hLtMulDivSucc.K
+namespace PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds
+open PureShimura2 Matrix MvPolynomial Filter Topology ModelValuationsAndHeights.K
 open W (domainComplexDimension reindexRat directionalDeriv)
 open scaleFactor5 (isChartAnalyticAt)
 variable {D : Datum2} {σ κ : Type} {M w r j k d : ℕ} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ} {y : Vec2 D.n ℝ}
@@ -44,4 +44,4 @@ theorem exists_pderiv_none_ne_zero {u : Vec2 D.n ℝ → Option (Fin (domainComp
   refine (c.eq_zero_of_eventually_zero_convex (analytic_eval (RingHom.id ℂ) h _) (c.wronskian_holomorphic fun i => h (some i)) fun x q => coeff_mul_det_eq_zero_of_relation (ρ := fun i => row β (u · (some i)) x)
     (a := fun i => eval (u x) (pderiv (some i) P)) ?_ i).resolve_right fun t => w0 (t y m)
   simpa only [Fintype.sum_option, b x q, zero_smul, zero_add] using vanishing_polynomial_linear_combination c h p z q
-end PureShimuraBounds2.hBetaLe5.WronskianPowerBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.WronskianPowerBounds

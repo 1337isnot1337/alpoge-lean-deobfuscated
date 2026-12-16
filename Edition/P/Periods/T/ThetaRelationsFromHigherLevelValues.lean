@@ -22,7 +22,7 @@ private theorem scale_second_zsmul (e : ℤ) (l : (Fin g → ℤ) × (Fin g → 
   Prod.ext rfl (smul_comm (n : ℤ) e l.2)
 
 private theorem twisted_theta_eq_scaled_lift (z : Fin g → ℂ) (c : ThetaCharacteristic g M) :
-    scaledPhaseCorrectedTheta M n Ω z c = phaseCorrectedThetaValue M Ω z (scaleSecond3 n (hBetaLe5.up c)) :=
+    scaledPhaseCorrectedTheta M n Ω z c = phaseCorrectedThetaValue M Ω z (scaleSecond3 n (PiIExponential.up c)) :=
   congrArg (phaseCorrectedThetaValue M Ω z) (Prod.ext rfl (funext fun j => Nat.cast_mul n (c.2 j)))
 
 private theorem theta_add_level_integer_period (hM : M ≠ 0) (h : CellAssignment Ω) (z : Fin g → ℂ) (m : Fin g → ℤ)
@@ -33,7 +33,7 @@ private theorem theta_add_level_integer_period (hM : M ≠ 0) (h : CellAssignmen
     simp [hcLe2, scaledShiftPoint, localShiftPoint]
   rw [theta_translate_scaled_lattice h, theta_index_add_level_smul hM, e, dotProduct_smul, smul_eq_mul, ← mul_assoc (M : ℤ), ← sq,
     _root_.zpow_mul _ _ (l.1 ⬝ᵥ m), ← Nat.cast_pow (α := ℤ), (isPrimitiveRoot_level_sq_exp hM).zpow_eq_one]
-  simp [hBetaLe5.ex_zero]
+  simp [PiIExponential.ex_zero]
 
 private theorem eval_zero_of_scaled_torsion_vanishing (hM : M ≠ 0) (h₄ : 4 ∣ M) (hk : k ≠ 0) (hn : n.Coprime (M * k)) (h : CellAssignment Ω)
     {G : MvPolynomial (ThetaCharacteristic g M) ℂ} (hG : G.IsHomogeneous k)
@@ -81,12 +81,12 @@ theorem exists_theta_relation_test_vectors (hM : M ≠ 0) (h₄ : 4 ∣ M) (hk :
           ((∀ z, eval (scaledPhaseCorrectedTheta M n Ω z) G = 0) ↔ ∀ a, eval (s ∘ x a) G = 0) := by
   have N₀ := mul_ne_zero hM hk
   have := NeZero.mk N₀
-  choose r hr using hBetaLe5.reduce2 (n := Fin g) (m := M * k)
+  choose r hr using PiIExponential.reduce2 (n := Fin g) (m := M * k)
   choose m hm using fun l => hr l 0
-  replace hm (l) : l = hBetaLe5.up (r l) + ((M * k : ℕ) : ℤ) • m l := by
-    simpa only [show hBetaLe5.up (0 : LayeredIndex (Fin g) (M * k)) = 0 from rfl, zero_add] using hm l
-  let Y (l) : K := ζ ^ (((M * k : ℕ) : ℤ) * ((hBetaLe5.up (r l)).1 ⬝ᵥ (m l).2)) * y (r l)
-  refine ⟨fun a c => ζ ^ (-(a.1 ⬝ᵥ (k : ℤ) • (hBetaLe5.up c).2)) * Y ((k : ℤ) • hBetaLe5.up c + a), ?_⟩
+  replace hm (l) : l = PiIExponential.up (r l) + ((M * k : ℕ) : ℤ) • m l := by
+    simpa only [show PiIExponential.up (0 : LayeredIndex (Fin g) (M * k)) = 0 from rfl, zero_add] using hm l
+  let Y (l) : K := ζ ^ (((M * k : ℕ) : ℤ) * ((PiIExponential.up (r l)).1 ⬝ᵥ (m l).2)) * y (r l)
+  refine ⟨fun a c => ζ ^ (-(a.1 ⬝ᵥ (k : ℤ) • (PiIExponential.up c).2)) * Y ((k : ℤ) • PiIExponential.up c + a), ?_⟩
   rintro s n Ω hn hζ h ⟨κ, hKappa, hκ⟩
   have hz (e : ℤ) : s (ζ ^ e) = ex (2 / (M * k : ℕ) ^ 2) ^ (n * e) := by
     rw [map_zpow₀, hζ, _root_.zpow_mul, zpow_natCast]
@@ -94,16 +94,16 @@ theorem exists_theta_relation_test_vectors (hM : M ≠ 0) (h₄ : 4 ∣ M) (hk :
     rw [hm l, scaleSecond_add2, scale_second_zsmul, theta_index_add_level_smul N₀, ← twisted_theta_eq_scaled_lift, hκ, ← hm l, map_mul, hz,
       mul_left_comm κ]
     simp only [scaleSecond3, dotProduct_smul, smul_eq_mul, mul_left_comm (n : ℤ), Pi.smul_apply, Function.comp_apply]
-  have hx (a) : LatticeDescription s (fun c => ζ ^ (-(a.1 ⬝ᵥ (k : ℤ) • (hBetaLe5.up c).2)) * Y ((k : ℤ) • hBetaLe5.up c + a))
+  have hx (a) : LatticeDescription s (fun c => ζ ^ (-(a.1 ⬝ᵥ (k : ℤ) • (PiIExponential.up c).2)) * Y ((k : ℤ) • PiIExponential.up c + a))
       (scaledPhaseCorrectedTheta M n Ω (remaining_condition Ω (scaledShiftPoint (M * k) (scaleSecond3 n a)))) := by
     obtain ⟨u, hu⟩ : ∃ u, u = scaledShiftPoint (M * k) (scaleSecond3 n a) := ⟨_, rfl⟩
-    refine ⟨_, mul_ne_zero (hBetaLe5.ex_ne_zero (-(hcLe2 u.1 ⬝ᵥ (Ω *ᵥ hcLe2 u.1 + 2 • (0 + hcLe2 u.2))))) hKappa, funext fun c => ?_⟩
+    refine ⟨_, mul_ne_zero (PiIExponential.ex_ne_zero (-(hcLe2 u.1 ⬝ᵥ (Ω *ᵥ hcLe2 u.1 + 2 • (0 + hcLe2 u.2))))) hKappa, funext fun c => ?_⟩
     rw [twisted_theta_eq_scaled_lift, ← theta_scale_level_and_index hk, ← zero_add (remaining_condition Ω _), theta_translate_scaled_lattice h, ← scale_second_zsmul,
       ← scaleSecond_add2, hY, Pi.smul_apply, Function.comp_apply, map_mul s (ζ ^ _) (Y _), hz, ← hu]
     simp only [scaleSecond3, Prod.smul_snd, dotProduct_smul, smul_eq_mul, mul_neg]
     ring
   refine ⟨?_, fun G hG => ⟨fun e a => ?_, fun e => eval_zero_of_scaled_torsion_vanishing hM h₄ hk hn h hG fun a => ?_⟩⟩
-  · simpa [scaleSecond3, scaledShiftPoint, Prod.mk_zero_zero, hBetaLe5.latticePoint_zero, remaining_condition,
+  · simpa [scaleSecond3, scaledShiftPoint, Prod.mk_zero_zero, PiIExponential.latticePoint_zero, remaining_condition,
       show hcLe2 (0 : Fin g → ℝ) = 0 from funext fun _ => Complex.ofReal_zero] using hx 0
   · obtain ⟨d, d₀, hd⟩ := hx a
     have := e (remaining_condition Ω (scaledShiftPoint (M * k) (scaleSecond3 n a)))

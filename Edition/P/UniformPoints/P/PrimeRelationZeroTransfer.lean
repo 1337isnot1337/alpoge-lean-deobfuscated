@@ -23,7 +23,7 @@ theorem teichScale (component_count_of_linear_descent : UniformPoints2.S.compone
   classical
   obtain e | ⟨⟨j₀⟩⟩ := isEmpty_or_nonempty (W →ₐ[k] L)
   · exact ((ENat.card_eq_zero_iff_empty _).2 e).trans_le zero_le
-  have fg := UniformBounds2.hAdjoin9.fg_of_adjoin_finite_eq_top top
+  have fg := UniformBounds2.ValuationSpecialization.fg_of_adjoin_finite_eq_top top
   have := mp k L W fg gt
   obtain ⟨d, hdBound, w, tb, hSlotDegree, h⟩ := box_section_comparison_of_inputs va k L N δ X ξ hAddLawComp id top W gt ⟨j₀⟩
   obtain ⟨c, hcDef⟩ : ∃ c, (δ + 2) ^ 2 ^ (N + 16) = c := ⟨_, rfl⟩

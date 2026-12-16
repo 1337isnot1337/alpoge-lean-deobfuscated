@@ -11,7 +11,7 @@ import P.PureShimura.A.AnalyticMatricesAndEigenprojections
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.J
+namespace PureShimura2.SubdataAndModularForms.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
 open PureShimura2.W (directionalDeriv domainComplexDimension Int)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
@@ -203,4 +203,4 @@ theorem poly_bound_of_growth_relation (hy : y ∈ D.X) (gatherAt : ∃ δ : ℝ,
   rw [div_pow, ← mul_div_assoc, div_le_iff₀ (by positivity), ← le_div_iff₀ (by positivity)] at this
   exact this.trans_eq (by ring)
 
-end PureShimura2.hPowDiv2.J
+end PureShimura2.SubdataAndModularForms.J

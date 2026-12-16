@@ -8,7 +8,7 @@ import P.PureShimura.G.GoodPrimeAdicLiftTransport
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.hPowDiv2
+namespace PureShimura2.FrobeniusChartsAndTransfer.AdicChartLifts
 open Matrix LatticeModel LatticeModel.TriBits
 open PureShimura2.IsPrimrecBoundedIndex (FlatConnectionData withinBounds_zero transport_map connection_trans frobenius_congr_mod_p span_le_comap isChartPlace_span_p flat_connection_self EtaleIdentityChart eq_zero_of_mem_all_pow)
 open Transfer4 (WeightedLieData)
@@ -196,4 +196,4 @@ theorem exp_factorization_assembly : FrobeniusNormalFormBounds := transfer_of_fo
   ⟨K.exists_exp_factorization I.ok.1 P I.ok.2.2 f, fun _ q _ h => have := P.2
     (K.upper_and_transfer_of_level I.ok.1 P I.ok.2.2 f q w.2.1 (uniqueLift (mem_span_singleton_self _) (exists_pth_power_mod_p w) (frobenius_congr_mod_p hProj hWeight)) h).2⟩
 
-end PureShimura2.hCoordBounds.hPowDiv2
+end PureShimura2.FrobeniusChartsAndTransfer.AdicChartLifts

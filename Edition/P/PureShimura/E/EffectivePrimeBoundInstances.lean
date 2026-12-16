@@ -7,7 +7,7 @@ import P.PureShimura.E.EffectivePrimeBoundsForPowerConstraints
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.coordDiff
+namespace PureShimura2.FrobeniusChartsAndTransfer.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra LatticeModel LatticeModel.K LatticeModel.A Complex
 open PureShimura2.LT.A hiding ratVecToComplex rat_cast_single_one rat_cast_int_matrix_mulVec ratCast_matrix_injective
 open Transfer4 (WeightedLieData)
@@ -99,8 +99,8 @@ theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.intervalProjection2 (w : b
       · exact o.elim fun i a => exists_shift.weight_dot_eq_of_entry_ne_zero a ν ▸ rowSchedule i
       · rw [z j (funext fun i => by simpa using o i)]; simp
     · rw [← s.d.mulVec_inv_mulVec x, ← bracket_apply, ← s.d.rational_period_map, map_neg, LinearMap.neg_apply, z' _ (by rw [← mulVec_mulVec, s.d.mulVec_inv_mulVec, (f.ker x).2 a]), neg_zero, mulVec_zero]
-end PureShimura2.hCoordBounds.coordDiff
-namespace PureShimura2.hCoordBounds.coordDiff
+end PureShimura2.FrobeniusChartsAndTransfer.coordDiff
+namespace PureShimura2.FrobeniusChartsAndTransfer.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra LatticeModel LatticeModel.K LatticeModel.A Complex IsLocalRing Filter
 open PureShimura2.LT.A hiding ratVecToComplex rat_cast_single_one rat_cast_int_matrix_mulVec ratCast_matrix_injective
 open Transfer4 (WeightedLieData)
@@ -262,4 +262,4 @@ theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.effective_prime_bound_33 (
     rw [rat_cast_int_matrix_mulVec, rat_cast_int_matrix_mulVec, t1, scaled_C_zero_add_beta_le_C_zero_aux]
     linear_combination (norm := noncomm_ring) e.P₀ * hEq * e.P₀⁻¹            + e.P₀ * netParams e (torusElement2 e.H₀ v) * d.ignoreExtra * g * netParams e (torusElement2 e.H₀ u) * g' * e.P₀⁻¹ -
       e.P₀ * g * netParams e (torusElement2 e.H₀ u) * g' * d.ignoreExtra * netParams e (torusElement2 e.H₀ v) * e.P₀⁻¹
-end PureShimura2.hCoordBounds.coordDiff
+end PureShimura2.FrobeniusChartsAndTransfer.coordDiff

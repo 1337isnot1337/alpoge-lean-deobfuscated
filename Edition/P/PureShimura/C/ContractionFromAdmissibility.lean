@@ -10,7 +10,7 @@ import P.PureShimura.C.CayleyChartComplexProjectors
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.E
+namespace PureShimura2.SubdataAndModularForms.E
 open Matrix Complex PureShimura2.L Metric Filter Topology
 open NormedSpace (exp)
 open scaleFactor5.ContractibleTraceBalls (interp upperTail hIdem4 extend_mul_twist)
@@ -233,4 +233,4 @@ theorem center2 : contractionFromAdmissibility := fun gp hAux D t P hI hW hP pc 
   have u : 0 < hRelation3 _ B' := (posDef_congr_of_rank (hChartPoint _ (ms p.1 p.2 ζ hζ)) (rk j _ k)).det_pos
   exact (congrArg (· ^ _) (g _)).trans ((Real.mul_rpow u.le q.det_pos.le).trans (congrArg (· * _) (Real.rpow_def_of_pos u _)))
 
-end PureShimura2.hPowDiv2.E
+end PureShimura2.SubdataAndModularForms.E

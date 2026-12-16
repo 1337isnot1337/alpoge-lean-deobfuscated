@@ -10,12 +10,12 @@ import P.PureShimura.P.PadicLimitsOfIntegerSequences
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EffectiveLieBound.B
-open Matrix NumberField Module L hEAux7.AdelicCongruence
+open Matrix NumberField Module L PadicLevelBounds.AdelicCongruence
 open Transfer4 (RulePiece queryKey Lower2 logT)
 open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Val RationalPeriodMap Place2 padicVal)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Val RationalPeriodMap Place2 padicVal)
+open SubdataAndModularForms (hMem8)
 open Filter Topology
 section
 variable {n : ℕ} {L : LieLattice2 n} {F : Type} [Field F]
@@ -114,12 +114,12 @@ theorem normalizer_partner_le_normalizer (minLie : F.MinimalLieDomainProperties)
   exact Submodule.subset_span ⟨ω, q, _, c r, by simp only [mulVecLin_apply, mulVec_mulVec, q a]⟩
 section
 variable {D : Datum2} {C : D.ThetaFamilyData} {k : ComplexSubfield} {y : Vec2 D.n ℝ} (R : CompatibleLAdicSystem C k y) {σ : hgLe2 k} {l : ℕ} [Fact l.Prime] {ε : SquareMatrix D.n ℂ} {u}
-theorem matchesActivity_rho (h : C.GaloisCompatibleData σ.1 y y u) : hEAux7.HasTaggedMatrixLimit.matchesActivity (R.ϱ l σ) u := fun i j N o => by simpa [toPadicSquareMatrix, queryKey] using (R.lim σ u h l).2 N o i j
+theorem matchesActivity_rho (h : C.GaloisCompatibleData σ.1 y y u) : PadicLevelBounds.HasTaggedMatrixLimit.matchesActivity (R.ϱ l σ) u := fun i j N o => by simpa [toPadicSquareMatrix, queryKey] using (R.lim σ u h l).2 N o i j
 theorem ultralimitFiltration (h : C.GaloisCompatibleData σ.1 y y u) : HasTaggedMatrixLimit u (R.ϱ l σ) := tendsto_pi_nhds.2 fun i => tendsto_pi_nhds.2 fun j =>
   tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun _ => norm_nonneg _) (fun m => by
     simpa [norm_sub_rev] using matchesActivity_rho R (l := l) h i j _ (pow_pos (Fact.out : l.Prime).pos m))
       (tendsto_pow_atTop_nhds_zero_of_lt_one (norm_nonneg _) (Padic.norm_p_lt_one (p := l))))
-open hEAux7.HasTaggedMatrixLimit in
+open PadicLevelBounds.HasTaggedMatrixLimit in
 theorem restrictedStabilizer {n : ℕ} {U : RationalSubspace n} {g : SquareMatrix n ℚ_[l]} {u} (h : matchesActivity g u) (f : IsModularlyIntertwined u U U) (i : ℚ_[l] →+* ℂ) : ∀ a ∈ degreeBlock U, g.map i *ᵥ a ∈ degreeBlock U :=
   span_cast_le_of_int (K := ℂ) (P := (degreeBlock U).comap (g.map i).mulVecLin) fun a m => by
     have k : g *ᵥ augmentedCoords _ a ∈ Submodule.span ℚ_[l] ((fun x i => (x i : ℚ_[l])) '' (U : Set (Vec2 n ℚ))) := by
@@ -164,7 +164,7 @@ theorem spectrumCard_le_of_rep_bound (hMax2 : SpectrumCardTangentBound) (log : L
     induction m using Submodule.span_induction with
     | mem x m =>
       obtain ⟨ω, c, u, g, a, ⟨τ, f, w⟩, s, p, rfl⟩ := m
-      rw [hEAux7.AdelicCongruence.comp_mulVec_eq_map_mulVec2, padic_cast_map_eq_complex]
+      rw [PadicLevelBounds.AdelicCongruence.comp_mulVec_eq_map_mulVec2, padic_cast_map_eq_complex]
       exact t2 ω c _ (t1 ⟨τ, mem_fixing_subgroup_iff2.2 f⟩ a (by rwa [← tendsto_nhds_unique s (ultralimitFiltration R (σ := ⟨τ, mem_fixing_subgroup_iff2.2 f⟩) w)]))
     | zero => rw [show v.κ ∘ (0 : Vec2 D.n _) = 0 from funext fun _ => map_zero v.κ]; exact T.zero_mem
     | add x z _ _ p q => rw [show v.κ ∘ (x + z) = v.κ ∘ x + v.κ ∘ z from funext fun _ => map_add v.κ _ _]; exact T.add_mem p q
@@ -172,7 +172,7 @@ theorem spectrumCard_le_of_rep_bound (hMax2 : SpectrumCardTangentBound) (log : L
   have hSpanLe : toFamily2 D U ≤ (T.restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℂ).compLeft _) := Submodule.span_le.2 (by
     rintro _ ⟨ω, c, x, m, rfl⟩
     change Rat.castHom ℂ ∘ _ ∈ T
-    rw [hEAux7.AdelicCongruence.comp_mulVec_eq_map_mulVec2, show Rat.castHom ℂ ∘ x = v.κ ∘ (fun i => (x i : ℚ_[l])) from funext fun _ => (map_ratCast v.κ _).symm]
+    rw [PadicLevelBounds.AdelicCongruence.comp_mulVec_eq_map_mulVec2, show Rat.castHom ℂ ∘ x = v.κ ∘ (fun i => (x i : ℚ_[l])) from funext fun _ => (map_ratCast v.κ _).symm]
     exact t2 ω c _ (hMapMem _ (r x m)))
   exact spectrum_bound_of_span hMax2 D.L v.κ v.nm e.1 _ (by rintro _ ⟨g, w, rfl⟩; exact ⟨idempotent_commute_rep v.κ log w e, h g w⟩) _
     ((hT _).1 (T.add_mem (t1 σ a p) (Submodule.span_le.2 (by rintro _ ⟨x, m, rfl⟩; exact hSpanLe m) q)))

@@ -10,7 +10,7 @@ import P.Siegel.S.SymplecticPairingAndLogRatio
 set_option autoImplicit false
 noncomputable section
 namespace Siegel2.FrobeniusInputs
-open Matrix Complex Siegel2.hMulBound6
+open Matrix Complex Siegel2.CongruenceAndGaloisLifting
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 open Siegel2.uniformHeightOrSubspace

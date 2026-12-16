@@ -11,7 +11,7 @@ import P.PureShimura.P.PeakingSeriesAndChartCoverHypotheses
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.H
+namespace PureShimura2.SubdataAndModularForms.H
 open Matrix Complex Filter Topology
 open W (norm2 realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn)
 open EntrywiseAnalyticAt (blockMinGram tensor2 domainActionMatrix ProjectiveThetaImageInvariance hasFamilySizeWithAdvice Control BoundedEquationFamily)
@@ -20,7 +20,7 @@ open N.ComplexStructureProjections (BoundedEntries HasPolynomialCoordinates anal
 open EntrywiseAnalyticAt.Y (chosenPoint movesTo_movedPoint sigma_equivariant chosenPoint_eq rational_action_mul isAutomorphism_e2_shift blockMinGram_mul_norm_sq_eq e2_zero3 matrixPointMap_mem_subalgebra eq_mulVec_of_movesTo_real analyticAt_comp_holomorphic indicatorWeight)
 open EntrywiseAnalyticAt.P (finite_coord_valuations_below_one integral_automorph_props base_point_mem_domain)
 open U
-open scoped N.hBound6
+open scoped N.NilpotentOrbitDegeneration
 open Metric
 open EntrywiseAnalyticAt (ActiveKeysBounded)
 open EntrywiseAnalyticAt.P (relMatrix arithmeticAction_mem_of_terms)
@@ -151,7 +151,7 @@ theorem small_norm_forces_bounded_point (nm : NumericalBounds) {a : D.NilpotentC
 
 theorem boundedCoannihilator (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) (intCast_mulVec_eq : EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.FiniteMonomialChartCover) (nm : NumericalBounds) : QuotientGrowthBound := fun D M w r z β J M0 d hz hβ => by
   obtain ⟨c, -⟩ := height_bound_of_offdiag D
-  refine and_assoc.1 ⟨wronskian_form_and_bounded hFinMod intCast_mulVec_eq c M0 d (hLtMulDivSucc.ModelChartBridge.chart_dim_eq_coordinate_count scaling_zero_iff_components lie_property c) hβ.2 (fun j => hz (J j)) fun _ => rfl, fun C hC2 h => ?_⟩
+  refine and_assoc.1 ⟨wronskian_form_and_bounded hFinMod intCast_mulVec_eq c M0 d (ModelValuationsAndHeights.ModelChartBridge.chart_dim_eq_coordinate_count scaling_zero_iff_components lie_property c) hβ.2 (fun j => hz (J j)) fun _ => rfl, fun C hC2 h => ?_⟩
   obtain ⟨𝒞, f1, f2, hMainProp⟩ := intCast_mulVec_eq D M M0 d
   have n : ∀ y, ‖(‖z y‖ : ℂ)‖ = ‖z y‖ := fun y => by rw [norm_real, norm_norm]
   have : ∀ a ∈ 𝒞, ∃ R, ∀ y ∈ a.set, norm2 D w (fun y => ‖z y‖) y < C → ‖y‖ ≤ R := fun a m => by
@@ -169,4 +169,4 @@ theorem boundedCoannihilator (height_bound_of_offdiag : FunctionalTranscendence.
   rwa [normFromZero_action_eq (isAut_of_mem_congruence i) m.1 (by
     rw [n, n, show z (act2 γ y) = D.idx5 (domainActionMatrix D γ) y ^ w • z y from funext fun l => (hz l).2 γ i y m.1, norm_smul, norm_pow]), norm2, n]
 
-end PureShimura2.hPowDiv2.H
+end PureShimura2.SubdataAndModularForms.H

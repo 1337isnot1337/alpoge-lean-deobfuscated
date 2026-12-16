@@ -11,7 +11,7 @@ import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial IntermediateField
 
 namespace RationalLatticeBasisTransfer
@@ -240,4 +240,4 @@ theorem transfer_rational_lattice_bases : RationalLatticeBasisTransfer := by
     · exact transfer_subring_expansion φ _ Q⁻¹ (inverse_entry_regular_at_infinity Q hQ hDegSpec) f ω' hfExpansion2 x h
     · exact transfer_subring_expansion φ _ Q hQ ω' f hOmegaPrimeEq3 x h
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

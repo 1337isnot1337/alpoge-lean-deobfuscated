@@ -8,7 +8,7 @@ import P.PureShimura.T.ThetaCoordinateProjectionConsistency
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.extendLie.hTwoLeX2
+namespace PureShimura2.extendLie.DegreeProjectionAndEtale
 open PureShimura2.normProduct CompatibleTransport Subring
 open MatrixGroup (AuxiliaryBounds TorsionExponents Is)
 open MatrixGroup.AuxiliaryBounds (iota_injective ext_iota ev_rho rho_mul_apply rho_rho_inv degree_mul4 extended_degree_pow homogeneous_rho homogeneous_algebraMap coeff_torusCoaction_homogeneous torusCoaction_homogeneous torusCoaction_eval_one eq_zero_of_ev eq_of_agree_on_eigenvectors IsTrivialOn)
@@ -136,4 +136,4 @@ theorem etale_reduction_and_chart_transfer : EtaleReductionAndChartTransfer := f
     (.of_mul_eq_one ⟨(N : ℂ)⁻¹, trivial⟩ (Subtype.ext (mul_inv_cancel₀ (Nat.cast_ne_zero.2 fin.2.2.1.ne'))))) L (level_group_properties t.is.1 v L).etale_chart_of_tame_assumption,
     fun _ _ _ => intervalProjection2 (H := H) t fin gen⟩
 
-end PureShimura2.extendLie.hTwoLeX2
+end PureShimura2.extendLie.DegreeProjectionAndEtale

@@ -116,7 +116,7 @@ theorem auxiliary_level_exponent_monotone (N q d t u : ℕ) : Monotone (stageCos
 
 theorem exists_dominating_eighth_power_base (N q d t u : ℕ) : ∃ S : ℕ, complexityBound N q d t u = S ^ 8 ∧
     10 ≤ S ∧ N ≤ S ∧ q ≤ S ∧ d ≤ S ∧
-    wittOrder N q t ≤ S ∧ substitutionPower N q t ≤ S ∧ initialExponent N q d t ≤ S ∧ hDEq2 N q d t ≤ S ∧ scalarExponent N q t ≤ S ∧
+    wittOrder N q t ≤ S ∧ substitutionPower N q t ≤ S ∧ initialExponent N q d t ≤ S ∧ weightDenominator N q d t ≤ S ∧ scalarExponent N q t ≤ S ∧
     typeCount N q t ≤ S ∧ stageExponent3 N q d t u (d + 1) ≤ S :=
   ⟨_, rfl, by
       omega, by
@@ -159,7 +159,7 @@ theorem auxiliary_presentation_bounds : AuxiliaryComplexityBounds := by
   · intro R _ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ x
     refine (relation_polynomial_total_degree_le B matrixIndex M M₀ shiftCoeff2 j₁ j₂ _ _ _ _ x).trans
       (le_eighth_power_of_le_nine_cubes hS ?_)
-    have hProductLeCube : q * N * hRenameD N q t ≤ S ^ 3 := (Nat.mul_le_mul hT
+    have hProductLeCube : q * N * complementProductExponent N q t ≤ S ^ 3 := (Nat.mul_le_mul hT
         ((uProductExponent_le_scalarExponent q t (by omega)).trans hG)).trans h2
     omega
 

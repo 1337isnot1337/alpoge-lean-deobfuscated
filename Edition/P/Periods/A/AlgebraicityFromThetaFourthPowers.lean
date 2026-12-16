@@ -8,7 +8,7 @@ import P.Periods.T.ThetaHeightAtDivisionPoints
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix
+open Transcendence.K Transcendence.K.PiIExponential Matrix
 
 theorem algebraic_of_fourth_power_relations {ι α : Type} [Finite ι] [Fintype α] {y : ι → ℂ}
     (h : ∀ i, ∃ (c : α → ℂ) (r : α → ι), (∀ a, IsAlgebraic ℚ (c a)) ∧ y i ^ 4 = ∑ a, c a * y (r a)) (i : ι) :

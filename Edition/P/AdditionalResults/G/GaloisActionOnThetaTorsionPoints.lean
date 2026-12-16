@@ -19,7 +19,7 @@ variable {g : ℕ} {Ω H : Matrix (Fin g) (Fin g) ℂ} {Λ : AddSubgroup (Fin g 
   {G : AddSubgroup ((Fin g → ℂ) × V (Fin g))}
 namespace GaloisTorsion
 
-open Transcendence.K.hBetaLe5
+open Transcendence.K.PiIExponential
 open IntegralBilinearForms (mem_lattice_iff_exists_shift standardProductBasis standard_product_basis_mem_lattice lattice_le_of_basis_mem2 hbStep bilin_eq_of_nsmul_basis_eq)
 variable {j : V (Fin g) →+ A} {φ : AbelianVarietyArithmetic.Invariant2 (e '' M) →* Module.End ℤ A} {τ : RingAut ℂ}
   {a a' a'' b b' : V (Fin g)} {n : ℕ}
@@ -154,10 +154,10 @@ theorem conj (h : GaloisUniformization Ω j φ) (hσ : ∀ z ∈ M, σ (e z) = e
       ((4⁻¹ : ℝ) • a)) 0
     rw [translateWitt, show (4⁻¹ : ℝ) • (a + 16 • l) = (4⁻¹ : ℝ) • a + 4 • l by module]
     simp only [Pi.smul_apply, smul_eq_mul] at e
-    rw [e, ← mul_assoc, ← hBetaLe5.ex_add, k, ← Nat.cast_smul_eq_nsmul ℝ, ← Nat.cast_smul_eq_nsmul ℝ,
-      hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right, hBetaLe5.sym_antisymm l]
+    rw [e, ← mul_assoc, ← PiIExponential.ex_add, k, ← Nat.cast_smul_eq_nsmul ℝ, ← Nat.cast_smul_eq_nsmul ℝ,
+      PiIExponential.sym_smul_left, PiIExponential.sym_smul_left, PiIExponential.sym_smul_right, PiIExponential.sym_antisymm l]
     push_cast
-    rw [show _ + _ = (0 : ℂ) by ring, hBetaLe5.ex_zero, one_mul]
+    rw [show _ + _ = (0 : ℂ) by ring, PiIExponential.ex_zero, one_mul]
   · obtain ⟨U, d, hU⟩ := hEvalNeg n n0
     refine ⟨P.symm.toLinearEquiv.toLinearMap ∘ₗ U, d, fun a ha => ?_⟩
     obtain ⟨u1, hu1Spec, hUSpec⟩ := hU a ha
@@ -168,7 +168,7 @@ theorem conj (h : GaloisUniformization Ω j φ) (hσ : ∀ z ∈ M, σ (e z) = e
     simp only [η, p]
     refine Eq.trans (congrArg σ ?_) ((congrFun hu1Spec 0).trans (mul_assoc _ _ _))
     have : point2 (0 : LayeredIndex (Fin g) 4) = 0 := by ext <;> simp [point2]
-    rw [Transcendence.K.scaledTranslatedThetaChar, this, hBetaLe5.translate_zero2, Nat.cast_smul_eq_nsmul]
+    rw [Transcendence.K.scaledTranslatedThetaChar, this, PiIExponential.translate_zero2, Nat.cast_smul_eq_nsmul]
 
 variable (j) in
 def Int (B : LinearMap.BilinForm ℝ (V (Fin g))) : Prop :=
@@ -304,7 +304,7 @@ theorem exists_finset_standard_pairing_consistent (h : GaloisUniformization Ω j
 
 end GaloisTorsion
 
-open GaloisTorsion Transcendence.K.hBetaLe5 in
+open GaloisTorsion Transcendence.K.PiIExponential in
 open IntegralBilinearForms (mem_lattice_iff_exists_shift standardProductBasis standard_product_basis_mem_lattice lattice_le_of_basis_mem2 hbStep bilin_eq_of_nsmul_basis_eq) in
 theorem GaloisUniformization.extendedGroupLaw [NumberField M] {j : V (Fin g) →+ A} {φ : AbelianVarietyArithmetic.Invariant2 (e '' M) →* Module.End ℤ A}
     (h : GaloisUniformization Ω j φ) :

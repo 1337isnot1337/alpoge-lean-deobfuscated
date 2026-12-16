@@ -9,23 +9,23 @@ import P.PureShimura.T.TopLevelHeightReductionArgument
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.T
-open Matrix PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.hLtMulDivSucc.K
+namespace PureShimura2.ModelValuationsAndHeights.T
+open Matrix PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.ModelValuationsAndHeights.K
 open W (reindexRat realSquareMatrix AdmissibleExtension isIrreducibleDatum IntegralBoundedRelation IsBoundedAlgebraic HasBoundedRepresentative ExplicitAbc CoordinateRankEmbedding HolomorphicGrowth SubFamily ExponentVector hasBoundedDenominator boundedIntegralGeneratorData logBalancedWordCount)
-open hPowDiv2 (HasCompatibleGaloisLift Span neatCompatibleMonoid)
-open hDivMulLe.GaloisTransferData (denomBound_mono denomBound_mul mono27)
+open SubdataAndModularForms (HasCompatibleGaloisLift Span neatCompatibleMonoid)
+open ModularFunctionBounds.GaloisTransferData (denomBound_mono denomBound_mul mono27)
 open W.BoundedIntegralClosure (bounded_integrality_closure)
 section
 variable (D₀ : Datum2) (y₀ : Vec2 D₀.n ℝ) (t₀ : Fin 2 → SquareMatrix D₀.n ℚ) (n w₀ : ℕ)
-def heightBasisConst := PureShimuraBounds2.Setup6.witnessRelation fun h : hDivMulLe.boundedHeightBasis ∧ hPowDiv2.CoordStepRel D₀ y₀ t₀ => h.1 D₀ y₀ t₀ h.2 n
-def sectionSpanConst (c : ℕ) := PureShimuraBounds2.Setup6.witnessRelation (fun h : hPowDiv2.boundedSectionSpan ∧ 0 < w₀ ∧ hPowDiv2.CutOutInWeight2 D₀ y₀ t₀ => h.1 w₀ h.2.1 D₀ y₀ t₀ h.2.2 n) c ()
-def pointVanishingConst (c : ℕ) := PureShimuraBounds2.Setup6.witnessRelation (fun h : hPowDiv2.boundedPointVanishingCriterion ∧ hPowDiv2.CutOutInWeight2 D₀ y₀ t₀ => h.1 D₀ y₀ t₀ h.2 n) c ()
-def weightBasisConst (c : ℕ) := PureShimuraBounds2.Setup6.witnessRelation (fun h : hDivMulLe.nonvanishingAtTranslate ∧ hPowDiv2.CutOutInWeight2 D₀ y₀ t₀ => h.1 D₀ y₀ t₀ h.2 n) c ()
+def heightBasisConst := PureShimuraBounds2.Setup6.witnessRelation fun h : ModularFunctionBounds.boundedHeightBasis ∧ SubdataAndModularForms.CoordStepRel D₀ y₀ t₀ => h.1 D₀ y₀ t₀ h.2 n
+def sectionSpanConst (c : ℕ) := PureShimuraBounds2.Setup6.witnessRelation (fun h : SubdataAndModularForms.boundedSectionSpan ∧ 0 < w₀ ∧ SubdataAndModularForms.CutOutInWeight2 D₀ y₀ t₀ => h.1 w₀ h.2.1 D₀ y₀ t₀ h.2.2 n) c ()
+def pointVanishingConst (c : ℕ) := PureShimuraBounds2.Setup6.witnessRelation (fun h : SubdataAndModularForms.boundedPointVanishingCriterion ∧ SubdataAndModularForms.CutOutInWeight2 D₀ y₀ t₀ => h.1 D₀ y₀ t₀ h.2 n) c ()
+def weightBasisConst (c : ℕ) := PureShimuraBounds2.Setup6.witnessRelation (fun h : ModularFunctionBounds.nonvanishingAtTranslate ∧ SubdataAndModularForms.CutOutInWeight2 D₀ y₀ t₀ => h.1 D₀ y₀ t₀ h.2 n) c ()
 def lamPowerConst := PureShimuraBounds2.Setup6.rowSchedule fun h : W.existsGoodWronskianScalar => h n
 def frobeniusPrimeConst := PureShimuraBounds2.Setup6.rowSchedule fun h : heightBound24 => h n
 def hypothesisAtLevel := PureShimuraBounds2.Setup6.rowSchedule fun h : W.crossIntegralityBound => h n
-def adicLiftConst := PureShimuraBounds2.Setup6.rowSchedule fun h : hPowDiv2.embeddingFactorizationBound => h n
-def weightBasisRepConst := PureShimuraBounds2.Setup6.rowSchedule fun h : hDivMulLe.ExistsBoundedModularForm => h n
+def adicLiftConst := PureShimuraBounds2.Setup6.rowSchedule fun h : SubdataAndModularForms.embeddingFactorizationBound => h n
+def weightBasisRepConst := PureShimuraBounds2.Setup6.rowSchedule fun h : ModularFunctionBounds.ExistsBoundedModularForm => h n
 variable {D₀}
 def zilberPinkConst := PureShimuraBounds2.Setup6.rowSchedule fun h : ZilberPinkHolds2 t₀ n w₀ => h
 def singularSelectionConst := PureShimuraBounds2.Setup6.rowSchedule fun h : ExistsSubvarietyCover t₀ n => h
@@ -47,12 +47,12 @@ theorem exists_iterated_poly_bound {maxBound3 : ℕ} (hSpecial5 : PureShimuraBou
     rw [iteratedBound4, pow_mul, pow_add _ 7]
     push_cast at v ⊢
     exact pow_le_pow_left₀ (by positivity) (by linarith [h X L l]) _
-end PureShimura2.hLtMulDivSucc.T
-namespace PureShimura2.hLtMulDivSucc.T
-open Matrix PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.hLtMulDivSucc.K
+end PureShimura2.ModelValuationsAndHeights.T
+namespace PureShimura2.ModelValuationsAndHeights.T
+open Matrix PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.ModelValuationsAndHeights.K
 open W (reindexRat AdmissibleExtension isIrreducibleDatum IsBoundedAlgebraic HasBoundedRepresentative ExplicitAbc CoordinateRankEmbedding HolomorphicGrowth ExponentVector logBalancedWordCount scaledOrbitSet Int IsNondegenerate2 uniformDimensionWitnessBound existsGoodWronskianScalar domainComplexDimension)
-open hPowDiv2 (CoordStepRel CutOutInWeight2)
-open hPowDiv2.J (mem_coefficientSpace_iff2 mem_coeff_space_inf_level grading_rep)
+open SubdataAndModularForms (CoordStepRel CutOutInWeight2)
+open SubdataAndModularForms.J (mem_coefficientSpace_iff2 mem_coeff_space_inf_level grading_rep)
 variable {D₀ : Datum2} {y₀ : Vec2 D₀.n ℝ} {t₀ : Fin 2 → SquareMatrix D₀.n ℚ} {n w₀ : ℕ}
 theorem zilber_pink_const_of_basis {maxBound3 : ℕ} (h : ∃ c ≤ maxBound3, heightBasisConst D₀ y₀ t₀ n c w₀) : ∃ c ≤ maxBound3, zilberPinkConst t₀ n w₀ c := by
   obtain ⟨c, p, -, h⟩ := h
@@ -130,7 +130,7 @@ theorem placement_const_of_components {maxBound3 : ℕ} (hSpecial5 : PureShimura
   obtain ⟨lam, h⟩ := h D r M w z (s 0) a.2.1 a.2.2.2.2.2.2.1 e r' u β (s 3) S (s 6) (Nat.cast_nonneg _) b (q.p 0 3 (by omega)) isFormula_set_eq
     bu.1 bu.iff hp
   exact ⟨β, lam, log_balanced_count_mono h le_rfl (by exact_mod_cast q.p 6 7 (a := s 0 + s 6 + 2) (by omega))⟩
-theorem scheme_bound_of_component_consts {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ScaleAtLeast65536 maxBound3) {S : Scheme2} (monoElt : ModelChartReductionBridge) (xs2 : hPowDiv2.thetaFrameFromSpanningSections S) (b₀ : hPowDiv2.HasNonscalarAdjointCommutant D₀) (zp : ∃ c ≤ maxBound3, zilberPinkConst t₀ n w₀ c) {C₁ : ℕ} (_ : C₁ ≤ maxBound3)
+theorem scheme_bound_of_component_consts {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ScaleAtLeast65536 maxBound3) {S : Scheme2} (monoElt : ModelChartReductionBridge) (xs2 : SubdataAndModularForms.thetaFrameFromSpanningSections S) (b₀ : SubdataAndModularForms.HasNonscalarAdjointCommutant D₀) (zp : ∃ c ≤ maxBound3, zilberPinkConst t₀ n w₀ c) {C₁ : ℕ} (_ : C₁ ≤ maxBound3)
     (isFormula_set_eq : singularSelectionConst t₀ n C₁) (em : ∃ c ≤ maxBound3, limitExtensionConst t₀ n w₀ c) (project2 : ∃ c ≤ maxBound3, uniformModelConst t₀ n w₀ c) (lm : ∃ c ≤ maxBound3, placementSizeConst t₀ n w₀ c) :
     ∃ C ≤ PureShimuraBounds2.A 5 maxBound3, C₁ ≤ C ∧ BoundedRelationPrimeExtension t₀ n w₀ S C := by
   obtain ⟨c, _, zp⟩ := zp
@@ -174,19 +174,19 @@ theorem scheme_bound_of_component_consts {maxBound3 : ℕ} (hSpecial5 : PureShim
     exact p'.imp_of_const dvd_rfl (by omega) le_rfl fun y m h => uniformBasisDegreeBound_mono (uniform_basis_bound_of_smul (uniform_basis_bound_of_explicit (B := s 9) slotDegree δ0 w0 (by positivity) m h))
       (by exact_mod_cast (show s 9 + w * s 8 ≤ s 10 by omega))
   obtain ⟨A, h1, h2⟩ := isFormula_set_eq _ (q.shift2 2).down2 D ι t M a2 _ (p.imp_of_const dvd_rfl (show r 4 ≤ _ by omega) le_rfl fun _ _ => id)
-  refine ⟨w, m, z, d, xs2 D M w m z _ A _ (hPowDiv2.J.hundred_le_lam b₀ a.2.2.1) hMData b.2 (holomorphic_growth_mono h1 (show _ ≤ r 2 by omega)) h2, fun s q' l => ?_⟩
+  refine ⟨w, m, z, d, xs2 D M w m z _ A _ (SubdataAndModularForms.J.hundred_le_lam b₀ a.2.2.1) hMData b.2 (holomorphic_growth_mono h1 (show _ ≤ r 2 by omega)) h2, fun s q' l => ?_⟩
   have k : ∀ i, SizeAtMost2 D t M (s i) (s 2) fun y => HasBoundedRepresentative (s (i + 10)) (z y) := fun i => (key _ (q'.shift2 i) (l.trans (by
     rcases i with _ | i
     exacts [le_rfl, le_trans (by omega) (q'.mulVec_mulVec_cancel2 0 (i + 1))]))).imp_of_const dvd_rfl le_rfl (ge s q' l 2) fun _ _ => id
   have e1 := coordinateRankEmbedding_mono hMData (ge s q' l 1)
   have := q'.mulVec_mulVec_cancel2 0 1
   exact ⟨e1, lm _ (q'.mono31 q' (fun _ => le_rfl) 1 10).down2 D ι t M (a.mono (show r 0 ≤ s 1 by omega)) w m z d e1 (k 6), k⟩
-end PureShimura2.hLtMulDivSucc.T
-namespace PureShimura2.hLtMulDivSucc.T
-open Matrix PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.hLtMulDivSucc.K
+end PureShimura2.ModelValuationsAndHeights.T
+namespace PureShimura2.ModelValuationsAndHeights.T
+open Matrix PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.ModelValuationsAndHeights.K
 open W (reindexRat AdmissibleExtension isIrreducibleDatum IsBoundedAlgebraic HasBoundedRepresentative ExplicitAbc CoordinateRankEmbedding ExponentVector RationalImageAndCanonicalHeightBound crossIntegralityBound GaussianRayAgreement)
-open hPowDiv2 (CutOutInWeight2)
-open hPowDiv2.J (mem_coefficientSpace_iff2)
+open SubdataAndModularForms (CutOutInWeight2)
+open SubdataAndModularForms.J (mem_coefficientSpace_iff2)
 variable {D₀ : Datum2} {y₀ : Vec2 D₀.n ℝ} {t₀ : Fin 2 → SquareMatrix D₀.n ℚ} {n w₀ C₀ : ℕ} {S : Scheme2}
 theorem exists_rescaled_relation_of_hypotheses {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ScaleAtLeast65536 maxBound3) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (monoElt : ModelChartReductionBridge) (hZero5 : RationalImageAndCanonicalHeightBound S) (hk : ∃ c ≤ maxBound3, hypothesisAtLevel n c) (aeval_mul_of_eigen : ∃ c ≤ maxBound3, weightBasisConst D₀ y₀ t₀ n c)
     (saturation5 : ∃ c ≤ maxBound3, weightBasisRepConst n c) (cut : CutOutInWeight2 D₀ y₀ t₀) (project2 : ∃ c ≤ maxBound3, uniformModelConst t₀ n w₀ c) (_ : C₀ ≤ maxBound3) (hRelation3 : BoundedRelationPrimeExtension t₀ n w₀ S C₀) : ∃ C ≤ PureShimuraBounds2.A 5 maxBound3, C₀ ≤ C ∧ ∀ s, ReducedFourVertexData C s → ∀ D ι t M w r (z : _ → Fin r → ℂ) D' ι' t' M' w' r' (z' : _ → Fin r' → ℂ)
@@ -219,7 +219,7 @@ theorem exists_rescaled_relation_of_hypotheses {maxBound3 : ℕ} (hSpecial5 : Pu
   have := Q.mulVec_mulVec_cancel2 23 24
   have : 3 ≤ s 1 := le_trans (by norm_num) (Q.p 0 1 (a := 2) (c := 2) (by omega))
   have le := Nat.div_le_self D.n D'.n
-  obtain ⟨radius17, hScaleVarSpec⟩ := hDivMulLe.GaloisTransferData.exists_commuting_lifts D' E p 1 (s 1) t' hRangeAux4 hECondition bp fun i => (ex' i).2
+  obtain ⟨radius17, hScaleVarSpec⟩ := ModularFunctionBounds.GaloisTransferData.exists_commuting_lifts D' E p 1 (s 1) t' hRangeAux4 hECondition bp fun i => (ex' i).2
   have hScaleVarBound : firstCoordsSubmodule t₀ n E (p * ι') (s 1) radius17 3 := ⟨hECondition, en.trans_le down2, growthBound_mono2 (scalar_embedding_comp hRangeAux4 hWitnessBound2 bp) (by omega) le_rfl, fun i => ⟨by
     rw [← Matrix.mul_assoc, (hScaleVarSpec i).1, Matrix.mul_assoc, (ex' i).1, Matrix.mul_assoc], (hScaleVarSpec i).2⟩, three_pos, dvd_rfl, this, by omega⟩
   obtain ⟨gens, hEvenRename, extAux, -, hGens, hQuadraticStep⟩ := hRelation3 E _ _ _ _ hScaleVarBound
@@ -230,7 +230,7 @@ theorem exists_rescaled_relation_of_hypotheses {maxBound3 : ℕ} (hSpecial5 : Pu
   change CoordinateRankEmbedding E 3 gens extAux (s 2) at hE
   change CoordinateRankEmbedding D M w z (s 2) at hLevel18
   obtain ⟨A, iA, hFormNeZero⟩ := aeval_mul_of_eigen E _ _ radius17 hECondition hScaleVarBound.2.1 hScaleVarBound.2.2.1 hScaleVarBound.2.2.2.1 (E.level2 3) 1 k v ⟨le_rfl, by simp, by simp⟩ ⟨mem_coefficientSpace_iff2.2 degree, binaryEncode⟩
-  replace iA : hPowDiv2.neatCompatibleMonoid E (s 4) A := ⟨iA.1, iA.2.1, hDivMulLe.GaloisTransferData.denomBound_mono iA.2.2 (Q.p 3 4 (by omega))⟩
+  replace iA : SubdataAndModularForms.neatCompatibleMonoid E (s 4) A := ⟨iA.1, iA.2.1, ModularFunctionBounds.GaloisTransferData.denomBound_mono iA.2.2 (Q.p 3 4 (by omega))⟩
   have hLevelAux := bp.2.2.2.2.1
   have hNatAbsCastLe := hLevelAux2.2.2.2.2.1
   have bp' : AdmissibleExtension D' E (A * p) (s 4) (s 4) := growthBound_mono2 (scalar_embedding_comp hECondition bp (scalar_embedding_of_basis_change iA.1 iA.2.2 hLevelAux)) (by omega) (by omega)
@@ -264,7 +264,7 @@ theorem exists_rescaled_relation_of_hypotheses {maxBound3 : ℕ} (hSpecial5 : Pu
         fun y _ h => ⟨h.1, uniformBasisDegreeBound_mono h.2 (Nat.cast_le.2 (show s 21 ≤ s 23 by omega))⟩)
   change IsBoundedAlgebraic (s 24) d₁ at hTracePolyBounds
   simp only [smul_smul] at hMulLe17
-  obtain ⟨scaleA, hScaleAPos, hScaleABound, dA⟩ := hDivMulLe.GaloisTransferData.denomBound_inv iA.1 hLevelAux iA.2.2
+  obtain ⟨scaleA, hScaleAPos, hScaleABound, dA⟩ := ModularFunctionBounds.GaloisTransferData.denomBound_inv iA.1 hLevelAux iA.2.2
   replace hScaleABound := hScaleABound.trans (Q.m 4 5 (by omega) (by omega))
   obtain ⟨ρ', hRhoPrimePow⟩ := IsAlgClosed.exists_pow_nat_eq (ρ ^ w) hEPos
   obtain ⟨c', -⟩ := height_bound_of_offdiag D'
@@ -304,7 +304,7 @@ theorem exists_rescaled_relation_of_hypotheses {maxBound3 : ℕ} (hSpecial5 : Pu
     exact_mod_cast (add_le_add b1 b2).trans (by omega)
   refine ⟨_, mul_ne_zero (pow_ne_zero _ hDegreeSpec) (pow_ne_zero _ hRhoSpec), W.CramerKernelSpan.mono (W.CramerKernelSpan.mul (W.CramerKernelSpan.pow hGramBound _) (W.CramerKernelSpan.pow hTracePolyBounds _)) hWeightedSumLe,
     fun η hEtaSpec10 hEtaBound20 => ?_⟩
-  have i' := mul_of_self hEtaSpec10 (hDivMulLe.GaloisTransferData.basisChange_inv iA.1)
+  have i' := mul_of_self hEtaSpec10 (ModularFunctionBounds.GaloisTransferData.basisChange_inv iA.1)
   have d' := den_mul_dvd_mul (mul_pos q0 hPos13) hScaleAPos hEtaBound20 dA
   obtain ⟨j, hj', T1⟩ := T1 _ i' d' (co _ i' d').1 (co _ i' d').2
   have hScaledPowerComparison := explicit_relation_smul (σ := fun y => ρ' * j₁ y ^ w) (τ := fun y => ρ * j₁ y ^ gens) (show ExplicitAbc D'.X _ d₂ gens w
@@ -318,7 +318,7 @@ theorem exists_rescaled_relation_of_hypotheses {maxBound3 : ℕ} (hSpecial5 : Pu
   exact ⟨_, (holomorphicAtIdentitySubalgebra D').mul_mem ((holomorphicAtIdentitySubalgebra D').smul_mem ((holomorphicAtIdentitySubalgebra D').pow_mem hj w) ρ') (holomorphic_comp_equivariant_map L.cayley_param_bijection L.lie_domain_chart_structure c' hOffdiagBound
     (L.realMatrix_mul_ad_eq_ad_mul ⟨bp'.2.2.1, bp'.2.2.2.1⟩) bp'.2.2.2.1 hj'),
     explicit_relation_mono (explicit_relation_trans (explicit_relation_mono hScaledPowerComparison lb) (explicit_relation_mono hMulLe17 hScaleLe24) hGramBound hTracePolyBounds hEPos w0 hShiftPos (mul_pos e0 hEPos)) hWeightedSumLe⟩
-theorem uniform_data_of_inductive_hypotheses {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ScaleAtLeast65536 maxBound3) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (monoElt : ModelChartReductionBridge) (xs2 : hPowDiv2.thetaFrameFromSpanningSections S) (hZero5 : RationalImageAndCanonicalHeightBound S) (cut : CutOutInWeight2 D₀ y₀ t₀) (ln : n ≤ maxBound3) (d₀ : D₀.n ≤ n)
+theorem uniform_data_of_inductive_hypotheses {maxBound3 : ℕ} (hSpecial5 : PureShimuraBounds2.ScaleAtLeast65536 maxBound3) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (monoElt : ModelChartReductionBridge) (xs2 : SubdataAndModularForms.thetaFrameFromSpanningSections S) (hZero5 : RationalImageAndCanonicalHeightBound S) (cut : CutOutInWeight2 D₀ y₀ t₀) (ln : n ≤ maxBound3) (d₀ : D₀.n ≤ n)
     (zp : ∃ c ≤ maxBound3, heightBasisConst D₀ y₀ t₀ n c w₀) (em : ∃ c ≤ maxBound3, sectionSpanConst D₀ y₀ t₀ n w₀ c) (isFormula_set_eq : ∃ c ≤ maxBound3, pointVanishingConst D₀ y₀ t₀ n c)
     (aeval_mul_of_eigen : ∃ c ≤ maxBound3, weightBasisConst D₀ y₀ t₀ n c) (la : ∃ c ≤ maxBound3, lamPowerConst n c) (ch : ∃ c ≤ maxBound3, frobeniusPrimeConst n c) (hk : ∃ c ≤ maxBound3, hypothesisAtLevel n c)
     (re : ∃ c ≤ maxBound3, PureShimuraBounds2.EffectiveStabilizerBounds.dimensionWitness n c) (fa : ∃ c ≤ maxBound3, adicLiftConst n c) (saturation5 : ∃ c ≤ maxBound3, weightBasisRepConst n c) : PureShimuraBounds2.EffectiveStabilizerBounds.uniformAuxiliaryCoordinateData S D₀ n (PureShimuraBounds2.A 99 maxBound3) := by
@@ -352,7 +352,7 @@ theorem uniform_data_of_inductive_hypotheses {maxBound3 : ℕ} (hSpecial5 : Pure
     obtain ⟨k, hIgnore, v, f, nz, p⟩ := (g.2.2 s q.down2 (le_self_add.trans s0.ge)).2.2 4
     obtain ⟨Ξ, h1, h2⟩ := isFormula_set_eq _ (q.shift2 2).down2 D₀ ι₀ t 3 (a.mono ((le_self_add.trans s0.ge).trans (show s 0 ≤ s 2 by omega)))
       (fun y => W.SubFamily D₀ (s 4) y ∧ HasBoundedRepresentative (s 14) (z D₀ 3 y)) ⟨k, hIgnore, v, f, nz, fun y o n => ⟨o.choose_spec.2.2, p y o n⟩⟩
-    exact ⟨Ξ, holomorphic_growth_mono h1 (show Q₀ ≤ s 2 by omega), fun y m => ⟨hDivMulLe.GaloisTransferData.mono27 (h2 y m).2.1 (by omega),
+    exact ⟨Ξ, holomorphic_growth_mono h1 (show Q₀ ≤ s 2 by omega), fun y m => ⟨ModularFunctionBounds.GaloisTransferData.mono27 (h2 y m).2.1 (by omega),
       uniformBasisDegreeBound_mono (h2 y m).2.2 (Nat.cast_le.2 (by omega))⟩⟩
   clear xs x₀ x₁ x₂ x₃ hCPos ln
   obtain ⟨s, Q, s0, hundred_le_lam⟩ : ∃ s, ReducedFourVertexData (C₁ + c₁ + c₂ + n) s ∧ X + n = s 0 ∧ ∀ L : ℝ, 0 ≤ L → ∃ s', ReducedFourVertexData (C₁ + c₁ + c₂ + n) s' ∧
@@ -424,4 +424,4 @@ theorem uniform_data_of_inductive_hypotheses {maxBound3 : ℕ} (hSpecial5 : Pure
   have hMulLe17 := explicit_relation_mul_bounded (pow_scale T1 (Nat.pos_of_mul_pos_left p0)) (W.CramerKernelSpan.pow zp (m p * k - k))
     (le_of_eq_of_le (by rw [← add_mul, ← Nat.cast_add, Nat.add_sub_of_le hIgnore]) hMuMulScaleLe)
   rwa [← pow_add, Nat.sub_add_cancel hIgnore, mul_right_comm (m p) w', mul_right_comm (m p) (e * w)] at hMulLe17
-end PureShimura2.hLtMulDivSucc.T
+end PureShimura2.ModelValuationsAndHeights.T

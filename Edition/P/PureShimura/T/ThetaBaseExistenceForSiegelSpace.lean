@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.LinearGroup.ResidueSubspaceFamily
 open Matrix Complex HermitianTransfer.B PureShimura2.HasLocalProductExpansion Filter Topology Metric
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex LayeredIndex SubFamily IsInfinitesimallySymplectic siegelProof hcLe2 den thetaConstantAtLevel exceptionRateNNReal diagonal_equalizer_stable NonzeroScalarProportional)
-open Siegel2.hMulBound6 (gatherAt matrix_congr_iff_exists_smul matrix_congr_of_dvd symplectic_val_mul_inv)
+open Siegel2.CongruenceAndGaloisLifting (gatherAt matrix_congr_iff_exists_smul matrix_congr_of_dvd symplectic_val_mul_inv)
 variable {g : ℕ} {κ : Type}
 
 theorem hMax2 [Fintype κ] {x : κ → ℂ} (h : x ≠ 0) : ∃ c, x c ≠ 0 ∧ ‖x‖ ≤ ‖x c‖ := by
@@ -62,7 +62,7 @@ theorem degree_le_of_bounded_shear (t0 : Siegel2.ThetaTranslationAndLevelMonoton
   refine ⟨ρ, ζ, fun σ x x' ⟨v, mv, intCast_mulVec_eq⟩ => mv.val.imp fun k a => ⟨a.1, fun c => ?_⟩⟩
   have := a.2 M _ (by positivity) dvd_rfl fun i => ((c i : ℕ) : ℤ)
   simp only [Int.cast_natCast] at this
-  rw [← hρ, ← Siegel2.hMulBound6.theta_eq_of_congr_two_mul_level_sq t0 x' hM (w' := v (2 * M ^ 2) *ᵥ fun i => ((c i : ℕ) : ℤ)) fun i => ?_]
+  rw [← hρ, ← Siegel2.CongruenceAndGaloisLifting.theta_eq_of_congr_two_mul_level_sq t0 x' hM (w' := v (2 * M ^ 2) *ᵥ fun i => ((c i : ℕ) : ℤ)) fun i => ?_]
   · exact this
   · rw [← Pi.sub_apply, ← Matrix.sub_mulVec]
     simp only [Matrix.mulVec, dotProduct]
@@ -133,7 +133,7 @@ theorem main_assembly3 (grading_rep : Siegel2.FrobeniusGradingExists) (a2 : Sieg
     have w := (hEProperty 1 _ (MvPolynomial.isHomogeneous_X ℂ c)).inv β u τ m
     simp only [MvPolynomial.eval_X, a, Pi.smul_apply, smul_eq_mul, mul_pow, mul_one] at w
     beta_reduce
-    rw [← h.act2 hAuxResult (f2 β) m, ht τ m, ht _ (Siegel2.hMulBound6.arithmeticAction_mem_of_terms hAuxResult β m), a]
+    rw [← h.act2 hAuxResult (f2 β) m, ht τ m, ht _ (Siegel2.CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms hAuxResult β m), a]
     simp only [Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib, Fin.prod_const]
     rw [show z ^ (r + 1) = ((den β.1 τ).det ^ q) ^ e by
       rw [hr, pow_mul, mul_right_cancel₀ (pow_ne_zero _ c1) w, pow_right_comm], pow_mul, ← mul_assoc, ← mul_pow, (h2 τ m).2 β _ (f2 β)]
@@ -187,13 +187,13 @@ theorem main_assembly3 (grading_rep : Siegel2.FrobeniusGradingExists) (a2 : Sieg
     obtain ⟨v', m', hVProperty⟩ := (c0 g _ _ _ _ m).1
     have o : 0 < 2 * N ^ 2 := by positivity
     refine ⟨of fun I I' => if (fun l => ρ'.symm (ρ (I l))) = I' then ∏ l, ζ (I l) * ζ' (ρ'.symm (ρ (I l))) else 0, ind fun x' z' => ?_⟩
-    obtain ⟨x, hXProperty⟩ := hSizeBound9 g _ _ _ _ m' _ o _ (Siegel2.hMulBound6.arithmeticAction_mem_of_terms hAuxResult β⁻¹ z')
+    obtain ⟨x, hXProperty⟩ := hSizeBound9 g _ _ _ _ m' _ o _ (Siegel2.CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms hAuxResult β⁻¹ z')
     replace hXProperty := ((hVProperty _ o).2.2 _ _).2 hXProperty
     obtain ⟨k, hKCondition, a1⟩ := a1 σ _ _ hXProperty
     obtain ⟨z, z0, a2⟩ := a2 x' z'
     replace z0 : z ≠ 0 := fun y => pow_ne_zero _ (((hAuxResult g).2.1 β⁻¹).2 x' z').1 (by rw [← z0, y, zero_pow (by positivity)])
     obtain ⟨v₁, m₁, c₁⟩ := hXProperty
-    have e₁ : IsLevelTwist σ x x' fun K => β.1 * v₁ K := ⟨_, v₁, β, m₁, (Siegel2.hMulBound6.arithmetic_action_inv_apply2 hAuxResult β z').symm, fun _ _ => rfl⟩
+    have e₁ : IsLevelTwist σ x x' fun K => β.1 * v₁ K := ⟨_, v₁, β, m₁, (Siegel2.CongruenceAndGaloisLifting.arithmetic_action_inv_apply2 hAuxResult β z').symm, fun _ _ => rfl⟩
     obtain ⟨u₁, a₁⟩ := e₁.orbit_eq_exp_image hAuxResult c0 hSizeBound9 h.toAuxVar2
     have k1_2 : ∀ K, K ∣ M → frameZeroSet K (u₁ K) = frameZeroSet K (u K) := fun K d => by
       have K0 := Nat.pos_of_dvd_of_pos d m0

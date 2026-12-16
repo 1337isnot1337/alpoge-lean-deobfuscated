@@ -11,8 +11,8 @@ import P.PureShimura.G.GaloisEquivariantMatrixDescent
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ComplexStructure
-open Matrix Polynomial SubmoduleModel hPowDiv2.A Topology
+namespace PureShimura2.ModularFunctionBounds.ComplexStructure
+open Matrix Polynomial SubmoduleModel SubdataAndModularForms.A Topology
 open W (reindexRat realSquareMatrix FrameworkConditions Pair)
 open NormedSpace (exp)
 variable {D : Datum2} {m : ℕ} {ρ : Fin D.n → SquareMatrix m ℚ} {ψ a : SquareMatrix m ℚ} {z A B : SquareMatrix m ℝ} {t : Fin 2 → SquareMatrix D.n ℚ} {e : Fin 2 → SquareMatrix m ℚ}
@@ -154,4 +154,4 @@ theorem change_support_weight_bound (hy : y ∈ D.X) (ty : ∀ i, reindexRat (t 
   · rw [← v1, mulVec_mulVec, ← (hCommAux l h i).eq, ← mul_assoc, hIdem]
   · rwa [← (hCommAux l h _).eq, ← mulVec_mulVec, mulVec_mulVec v, ← ((hs l h).1.stabilizer_proj_eq_of_cond_indep c).eq, ← mulVec_mulVec, ← v1, mulVec_mulVec v,
       ← mul_assoc, (hs l h).1.mul (hs l h).1, v1] at v3
-end PureShimura2.hDivMulLe.ComplexStructure
+end PureShimura2.ModularFunctionBounds.ComplexStructure

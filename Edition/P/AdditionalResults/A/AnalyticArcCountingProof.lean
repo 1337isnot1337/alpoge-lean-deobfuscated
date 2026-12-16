@@ -11,7 +11,7 @@ import P.AdditionalResults.E.EllipticRelationRankFramework
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace EllipticZilberPink.hKRate
+namespace EllipticZilberPink.AnalyticArcCounting
 
 open Filter Topology ModularFiniteness.F ModularFiniteness.PointCountReduction ModularFiniteness.F.RepresentableClosure
 
@@ -260,4 +260,4 @@ theorem point_set_locally_analytic : ∀ E, PointMorphisms E := by
 
 end
 
-end EllipticZilberPink.hKRate
+end EllipticZilberPink.AnalyticArcCounting

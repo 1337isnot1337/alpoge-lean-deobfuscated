@@ -42,7 +42,7 @@ theorem hom_ext_of_agree_on_points {X : CategoryTheory.Over (Spec (.of Algebraic
     (h : ∀ P : CategoryTheory.Over.mk (specMap2 (RingHom.id Algebraic2)) ⟶ X, P ≫ f = P ≫ f') : f = f' := by
   have := B.proper
   have : IsSeparated (baseChangedGroupObject B).X.hom := (inferInstance : IsSeparated (pullback.snd B.X.hom (specMap2 (algebraMap K Algebraic2))))
-  exact CategoryTheory.Over.OverMorphism.ext (Hypotheses.hSizeBound8.eq_of_eq_on_rational_sections X.hom (baseChangedGroupObject B).X.hom ((CategoryTheory.Over.w f).trans (CategoryTheory.Over.w f').symm) fun s hs =>
+  exact CategoryTheory.Over.OverMorphism.ext (Hypotheses.GeometricBaseChange.eq_of_eq_on_rational_sections X.hom (baseChangedGroupObject B).X.hom ((CategoryTheory.Over.w f).trans (CategoryTheory.Over.w f').symm) fun s hs =>
     congrArg (fun z : CategoryTheory.Over.mk (specMap2 (RingHom.id Algebraic2)) ⟶ (baseChangedGroupObject B).X => z.left) (h (CategoryTheory.Over.homMk s (hs.trans spec_map_id2.symm))))
 theorem fiber_and_square_reduced_finite_type {X S : Scheme.{0}} {k : Type} [Field k] (f : X ⟶ S) (s : Spec (.of k) ⟶ S) (h1 : IsProper f) (h2 : GeometricallyIntegral f) :
     (LocallyOfFiniteType (pullback.snd f s) ∧ AlgebraicGeometry.IsReduced (pullback f s)) ∧

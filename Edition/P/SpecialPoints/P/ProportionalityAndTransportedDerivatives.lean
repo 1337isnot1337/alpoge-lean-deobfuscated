@@ -13,7 +13,7 @@ import P.PureShimura.E.EigenvectorsOfComplexStructure
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.CoordPolynomial
+namespace PureShimuraBounds2.ThetaCoordinateBounds.CoordPolynomial
 open PureShimura2 PureShimura2.Datum2 PureShimura2.scaleFactor5 PureShimura2.scaleFactor5.ChartVectorFieldCalculus Matrix Complex Filter Topology
 open Siegel2 (NonzeroScalarProportional)
 open EntrywiseAnalyticAt (domainActionMatrix hasFamilySizeWithAdvice)
@@ -38,7 +38,7 @@ structure PointCountHypotheses : Prop where
   hDistLe6 : TraceBallsContractibleAndCovering
   b2 : TraceBallProperties
   rowSchedule : RationalProjection2.spanCondition
-  gp : hPowDiv2.QuadraticFieldExtensionBound
+  gp : SubdataAndModularForms.QuadraticFieldExtensionBound
   hOrderAux : RetractionForLocalCharts
   li : AnalyticDilationRigidity
 section
@@ -185,4 +185,4 @@ theorem expansion_transfer {k' r' a : ℕ} {coeffFamily3 : _ → Fin r' → ℂ}
   exact smul_ne_zero s0 (o.model.ne x hx) (e.symm.trans ((l.self_of_nhdsWithin d.ok.2.1).2.trans (by rw [z, zero_pow B.2.1.ne', zero_smul])))
 end
 
-end PureShimuraBounds2.hBetaLe5.CoordPolynomial
+end PureShimuraBounds2.ThetaCoordinateBounds.CoordPolynomial

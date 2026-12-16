@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 noncomputable section
 namespace CanonicalHeights2.P
-open ThetaArithmetic.T Transcendence.K Transcendence.K.hBetaLe5 Torsion5 Jacobian2 Matrix
+open ThetaArithmetic.T Transcendence.K Transcendence.K.PiIExponential Torsion5 Jacobian2 Matrix
 
 theorem LatticeRationalityAlgebra.hPowLe10 {E I J : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [Fintype I] [Fintype J] {Λ : AddSubgroup E} {X : E → I → ℂ}
     (t : IsProjectiveTorusParametrization (RingHom.id ℂ) Λ X) (L : (I → ℂ) ≃L[ℂ] J → ℂ) : IsProjectiveTorusParametrization (RingHom.id ℂ) Λ (L ∘ X) := by

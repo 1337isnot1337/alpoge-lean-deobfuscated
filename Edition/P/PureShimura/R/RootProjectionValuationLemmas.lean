@@ -9,11 +9,11 @@ import P.PureShimura.R.RationalSubspaceRealSpans
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.Instances3
+namespace PureShimura2.PadicLevelBounds.Instances3
 open Matrix NumberField
 open L (harm ad_mul_vec_antisymm killing_eq_trace_ad_mul ad_transpose_killing killing_matrix_transpose ad_neg)
 open E (ComplexSubfield)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 
 section
 variable {n m : ℕ} {L : LieLattice2 n} {L₁ : LieLattice2 m} {K K' : Type} [Field K] [Field K'] {v : Val K} {r s : ℝ} {ι κ μ : Type}
@@ -197,4 +197,4 @@ theorem compl_proj_map_eq_self {D : Datum2} {x : Vec2 D.n ℝ} {𝔱 : RationalS
     rw [show y = σ ∘ σ.symm ∘ y from funext fun k => by simp, ← mulVec_mulVec, ← comp_mulVec_eq_map_mulVec, compl_proj_fixes_torus R (comp_mem_degreeBlock_of_ringEquiv σ (compl_proj_mulVec_mem_torus R _))]
   rw [← this, map_sub4, map_one10, left_auxiliary_condition_proof, mul_sub, mul_one, Finset.mul_sum, sub_eq_self]
   exact Finset.sum_eq_zero fun k _ => let ⟨j, e⟩ := (r.pr k).2.2.2.2.2 σ; by rw [e, compl_proj_mul_proj_eq_zero]
-end PureShimura2.hEAux7.Instances3
+end PureShimura2.PadicLevelBounds.Instances3

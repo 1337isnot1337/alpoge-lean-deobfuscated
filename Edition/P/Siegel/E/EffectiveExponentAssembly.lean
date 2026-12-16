@@ -691,7 +691,7 @@ theorem exists_exponent_absorbing_bounds (m c : ℕ) (C : ℝ) : ∃ e : ℕ,
   exact ⟨GaloisActionOnDomainPoints.le_pow_of_le_pow2 hW (GaloisActionOnDomainPoints.pow_le_pow_mul4 (by positivity) (GaloisActionOnDomainPoints.add_le_pow_add_add_one hW (GaloisActionOnDomainPoints.add_le_pow_add_add_one hW hDLePow hPowBound35) hPolyBound14) c) (Nat.le_add_right _ _),
     GaloisActionOnDomainPoints.le_pow_of_le_pow2 hW (GaloisActionOnDomainPoints.mul_le_pow_add6 hW (by positivity) (hk.trans (GaloisActionOnDomainPoints.natCast_le_pow hW k))
       (GaloisActionOnDomainPoints.add_le_pow_add_add_one hW (GaloisActionOnDomainPoints.mul_le_pow_add6 hW (by positivity) (GaloisActionOnDomainPoints.add_le_pow_add_add_one hW hDLePow hOneLePowZero) hPowBound35) hOneLePowZero)) (Nat.le_add_left _ _)⟩
-theorem projective_bound (routing_lower_bound : GramDeterminantBounds) (p1 : FrobeniusProjectiveFiltration.hMulBound6) (h3 : FrobeniusProjectiveFiltration.MinpolyLiftBound) (hComp11 : hErrorNonneg2.hTwoLeShift) (hSizeBound9 : GrowthBounds.ReducedEntryBoundFromIntegralSize) : LiftedSourceBounds := by
+theorem projective_bound (routing_lower_bound : GramDeterminantBounds) (p1 : FrobeniusProjectiveFiltration.hMulBound6) (h3 : FrobeniusProjectiveFiltration.MinpolyLiftBound) (hComp11 : ThetaAndLieBounds.hTwoLeShift) (hSizeBound9 : GrowthBounds.ReducedEntryBoundFromIntegralSize) : LiftedSourceBounds := by
   rintro g M m n - R₀ hR ⟨hLevel, hLevelAux, -⟩ hm₀ -
   have hM := hLevel.scaled_adjoint_product_nonneg
   have hC := hSizeBound9 g M R₀ hLevel
@@ -739,11 +739,11 @@ theorem projective_bound (routing_lower_bound : GramDeterminantBounds) (p1 : Fro
   have hPMem : ∀ i, p.2.2 i ∈ k := fun i => by
     have := mul_mem (inv_mem (mul_mem (pow_mem (natCast_mem k q) X) (natCast_mem k N))) (hKCondition i (Finset.mem_univ i))
     rwa [← mul_assoc (_ ^ X), inv_mul_cancel_left₀ s0] at this
-  have hKAdmissible : hErrorNonneg2.Support2 M k (zilber_pink_main p.2) := ⟨hτ, k1_2, hz ▸ hPMem _, fun c₁ c => by
+  have hKAdmissible : ThetaAndLieBounds.Support2 M k (zilber_pink_main p.2) := ⟨hτ, k1_2, hz ▸ hPMem _, fun c₁ c => by
     have := div_mem (hPMem (I.u c)) (hPMem (I.u c₁))
     rwa [(hr c).1, (hr c₁).1, valueRatio, valueRatio, div_div_div_cancel_right₀ h0] at this⟩
   have hq : (1 : ℝ) ≤ q := by exact_mod_cast q0
-  have ho : hErrorNonneg2.HasIntegralHeightBound M k (zilber_pink_main p.2) (X + 2 * (X * W)) := by
+  have ho : ThetaAndLieBounds.HasIntegralHeightBound M k (zilber_pink_main p.2) (X + 2 * (X * W)) := by
     refine ⟨by positivity, (q : ℂ) ^ X * N / thetaConstantAtLevel M (zilber_pink_main p.2) c₀, div_ne_zero s0 h0, fun c => ?_⟩
     rw [div_mul_eq_mul_div, mul_div_assoc, ← valueRatio, ← (hr c).1, mul_assoc]
     refine ⟨hKCondition _ (Finset.mem_univ _), (hi _).1, fun σ => ?_⟩
@@ -854,7 +854,7 @@ end
 
 section
 namespace Siegel2.FrobeniusInputs
-open Matrix Complex Siegel2.hMulBound6
+open Matrix Complex Siegel2.CongruenceAndGaloisLifting
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 open Siegel2.uniformHeightOrSubspace

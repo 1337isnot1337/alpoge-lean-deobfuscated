@@ -8,7 +8,7 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.hInitialBound3
+namespace PureShimura2.FrobeniusChartsAndTransfer.DualNumberAndFrobeniusLifts
 open Module Polynomial
 
 variable {P B V K R R' A S : Type} [CommRing P] [CommRing B] [CommRing V] [CommRing R] [CommRing R'] [CommRing A] [CommRing S]
@@ -214,4 +214,4 @@ theorem smul_mul_eq_iff_of_inv {K m n : Type} [Field K] [Fintype m] [Fintype n] 
   · rw [← u, smul_comm r, ← Matrix.smul_mul r] at t
     simpa [Matrix.mul_assoc, i] using congrArg (· * β) (smul_right_injective _ (mul_ne_zero q0 q0) t).symm
 
-end PureShimura2.hCoordBounds.hInitialBound3
+end PureShimura2.FrobeniusChartsAndTransfer.DualNumberAndFrobeniusLifts

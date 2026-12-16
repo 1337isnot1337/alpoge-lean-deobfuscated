@@ -26,7 +26,7 @@ theorem height_size_bound_holds (G : GeometricAndArithmeticHypotheses) (l : auxi
   have hOneLeR : 1 ≤ R := le_trans (by norm_num) hR
   obtain ⟨_, hSpecial⟩ := Special2.exists_bounded_conjugate_count G l b
     (hgZero2 g M ⟨lv.1, (Nat.factorial_dvd_factorial (GrowthBounds.E_mono_index (by norm_num) _)).trans lv.2⟩).good D
-  obtain ⟨e, be, exists_bounded_int_solution⟩ := hCoordBounds.integer_solution_bound_explicit (Fin D.n) R hR (by rwa [Fintype.card_fin])
+  obtain ⟨e, be, exists_bounded_int_solution⟩ := ParabolicLieAlgebraBounds.integer_solution_bound_explicit (Fin D.n) R hR (by rwa [Fintype.card_fin])
   replace lc := lc g M lv r R hBounds
   have hRLe := le_refl R
   have hELe := le_refl (GrowthBounds.E 40 R)

@@ -12,13 +12,13 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.ComplexRootDecomposition
+namespace PureShimura2.PadicLevelBounds.ComplexRootDecomposition
 open Matrix Finset Complex PureShimura2.L PureShimura2.LT PureShimura2.GeometricPointStabilizers.R HeightsFromUniform LiftedCellExistence PureShimura2.E.Estimates31
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open GeometricPointStabilizers (toFamily2 hScaledBound TorusDecompositionFacts uniformPointStabilizerBound)
 variable {D : Datum2} {U : RationalSubspace D.n} {t : Vec2 D.n ℤ} {a : Vec2 D.n ℚ}
 set_option maxHeartbeats 800000 in
-theorem central_idempotent_data_of_inputs [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] (ty : TorusDecompositionFacts) (el : PureShimura2.GeometricPointStabilizers.T.uniformPointStabilizerBound) (pl : BoundedSplitPrimeForPairs) : PureShimura2.hEAux7.T.centralIdempotentDataStatement := by
+theorem central_idempotent_data_of_inputs [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] (ty : TorusDecompositionFacts) (el : PureShimura2.GeometricPointStabilizers.T.uniformPointStabilizerBound) (pl : BoundedSplitPrimeForPairs) : PureShimura2.PadicLevelBounds.T.centralIdempotentDataStatement := by
   intro D
   have hOverflowBound := polynomial_perturbation_bounds_hold cayley_param_bijection lie_domain_chart_structure bounded_frobenius_prime_holds domain_automorphism_properties3
   have hStepBound := minimalLieDomain_of_inputs cayley_param_bijection lie_domain_chart_structure hOverflowBound (energy_valuation_bounds_hold cayley_param_bijection lie_domain_chart_structure bounded_frobenius_prime_holds)
@@ -249,4 +249,4 @@ theorem central_idempotent_data_of_inputs [PureShimuraBounds2.T.Sc] [PureShimura
       rwa [sub_mulVec, one_mulVec, sub_eq_zero] at o))) (by rw [m1, sub_mulVec, one_mulVec]; exact sub_eq_zero.2 p))) ν hNuBound).trans
         (zero_smul _ _).symm), p'⟩)
   exact h.left_combined_of_linear_input s (fun z o => by rw [← r, monoElt, ad_add, add_mulVec]; exact add_mem (s.sub _ (h.le u) z o) (hAdBlockMem _ (hEpsPreservesTBlock a m) z o)) k
-end PureShimura2.hEAux7.ComplexRootDecomposition
+end PureShimura2.PadicLevelBounds.ComplexRootDecomposition

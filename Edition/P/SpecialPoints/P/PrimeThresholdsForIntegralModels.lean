@@ -12,7 +12,7 @@ import P.SpecialPoints.A.AlgebraicHeightPropertiesAssembly
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.FiniteGrowthAlgebra
-open Matrix PureShimura2 PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A PureShimura2.hCoordBounds.coordDiff PureShimura2.LatticeModel AlgebraicHeight
+open Matrix PureShimura2 PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A PureShimura2.FrobeniusChartsAndTransfer.coordDiff PureShimura2.LatticeModel AlgebraicHeight
 open Transfer4 (WeightedLieData)
 variable {n N l l₀ R b p : ℕ} {H : WeightedLieData N l} {H₀ : WeightedLieData n l₀}
 
@@ -37,7 +37,7 @@ theorem powerOfTwo_bounds (h : ScaleAtLeast65536 R) : 99 ≤ R ∧ R ≤ PowerOf
   ⟨a, ground_le_iterated_scale _ _, (tower_le_level_two a).trans b, (tower_le_level_two a).trans b, (tower_le_level_two a).trans b, tensorPow_mul a _, tensorPow_mul a _, tensorPow_mul a _⟩
 
 open Polynomial in
-theorem exists_integral_lift {a : ℂ} (h : flagWeightsSatisfy R a) (r : 2 ≤ R) {W : Type} [CommRing W] {V : ValuationSubring ℂ} {ι : W →+* V} (k : hCoordBounds.GaloisTorusUnits.PadicValuationEmbedding p ι)
+theorem exists_integral_lift {a : ℂ} (h : flagWeightsSatisfy R a) (r : 2 ≤ R) {W : Type} [CommRing W] {V : ValuationSubring ℂ} {ι : W →+* V} (k : FrobeniusChartsAndTransfer.GaloisTorusUnits.PadicValuationEmbedding p ι)
     (c : PowerOfTwoConstraints R 13 < p) : ∃ w, (ι w : ℂ) = a := by
   have i := (K.EqualityExpansion.algebraic_height_properties R a h).2.2.2.2.1
   have r' : ∀ j, 2 ≤ PowerOfTwoConstraints R j := fun j => r.trans (ground_le_iterated_scale j R)
@@ -82,15 +82,15 @@ theorem weight_det {P : SquareMatrix n ℂ} (c : n ≤ R) (r : 2 ≤ R) (a : ∀
 theorem det_inverse_integral_bound (w : boundedFiberWitnesses) {P : SquareMatrix n ℂ} (c : n ≤ R) (r : 2 ≤ R) (a : ∀ i j, flagWeightsSatisfy R (P i j)) :
     (∃ c : Fin n × Fin n → ℕ, ∑ s, c s ≤ PowerOfTwoConstraints R 30 ∧ ∀ s p (e : Loc p), c s < p → ∃ w, (e.ι w : ℂ) = P s.1 s.2) ∧
       ∃ c ≤ PowerOfTwoConstraints R 30, ∀ p (e : Loc p), c < p → ∃ w, (e.ι w : ℂ) = P.det⁻¹ :=
-  ⟨⟨fun _ => PowerOfTwoConstraints R 13, sum_le_next_level c fun _ => iterated_scale_mono (by omega) R, fun _ _ e => exists_integral_lift (a _ _) r (hCoordBounds.GaloisTorusUnits.supportFiltration w e)⟩, _,
-    (iterate_tower_level_add 13 12).le.trans (iterated_scale_mono (by omega) R), fun _ e => exists_integral_lift (K.EqualityExpansion.bounded_inv (weight_det c r a)) (r.trans (ground_le_iterated_scale _ _)) (hCoordBounds.GaloisTorusUnits.supportFiltration w e)⟩
+  ⟨⟨fun _ => PowerOfTwoConstraints R 13, sum_le_next_level c fun _ => iterated_scale_mono (by omega) R, fun _ _ e => exists_integral_lift (a _ _) r (FrobeniusChartsAndTransfer.GaloisTorusUnits.supportFiltration w e)⟩, _,
+    (iterate_tower_level_add 13 12).le.trans (iterated_scale_mono (by omega) R), fun _ e => exists_integral_lift (K.EqualityExpansion.bounded_inv (weight_det c r a)) (r.trans (ground_le_iterated_scale _ _)) (FrobeniusChartsAndTransfer.GaloisTorusUnits.supportFiltration w e)⟩
 
 def Lower2 (b : ℕ) {σ τ : Type} (M : Matrix σ τ ℂ) : Prop := ∃ D : ℤ, D ≠ 0 ∧ D.natAbs ≤ b ∧ ∀ i j, D * M i j ∈ (Int.castRingHom ℂ).range
 theorem exists_common_denominator_bound (w : boundedFiberWitnesses) {ι σ τ : Type} (T : ι → Matrix σ τ ℂ → Prop) (h : ∀ i M, T i M → Lower2 b M) :
     ∃ c ≤ b, ∀ p (e : Loc p), c < p → ∀ i M, T i M → ∃ M₀ : Matrix σ τ e.W, M₀.map (toComplex2 e) = M := ⟨b, le_rfl, fun p e l i M t => by
   obtain ⟨D, d0, d1, d2⟩ := h i M t
   choose z hz using d2
-  obtain ⟨u, hu⟩ := ((hCoordBounds.GaloisTorusUnits.supportFiltration w e).int fun q => d0 (Int.eq_zero_of_dvd_of_natAbs_lt_natAbs q (d1.trans_lt l))).exists_left_inv
+  obtain ⟨u, hu⟩ := ((FrobeniusChartsAndTransfer.GaloisTorusUnits.supportFiltration w e).int fun q => d0 (Int.eq_zero_of_dvd_of_natAbs_lt_natAbs q (d1.trans_lt l))).exists_left_inv
   refine ⟨of fun i j => u * z i j, Matrix.ext fun i j => ?_⟩
   rw [map_apply, of_apply, map_mul, map_intCast, show (z i j : ℂ) = _ from hz i j, ← mul_assoc, ← map_intCast (toComplex2 e), ← map_mul, hu, map_one, one_mul]⟩
 theorem killing_matrix_cast (L : LieLattice2 n) : killingMatrix2 L ℂ = (Int.castRingHom ℂ).mapMatrix (killingMatrix2 L ℤ) := Matrix.ext fun _ _ => by simp [killingMatrix2]

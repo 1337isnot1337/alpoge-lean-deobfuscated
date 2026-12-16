@@ -13,17 +13,17 @@ import P.PureShimura.L.LatticeActionImages
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix PureShimura2.L
 open W (realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn approxClosure SubFamily isIrreducibleDatum)
 open N.A (cartanInnerProduct IsZeroWeightSupported TriBits Dual weightFiltration6 SizeAtMost2 inducedMap mem_weightSubmodule_iff weightSubmodule_le_of_basis_mem weightSubmodule_antitone basis_mem_weightSubmodule_self cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
-open scoped N.hBound6
-scoped notation:max "𝐐[" D ", " y "]" => N.A.cartanInnerProduct (N.hBound6.killingBilin D) (N.hBound6.twistTerm D y)
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
+open scoped N.NilpotentOrbitDegeneration
+scoped notation:max "𝐐[" D ", " y "]" => N.A.cartanInnerProduct (N.NilpotentOrbitDegeneration.killingBilin D) (N.NilpotentOrbitDegeneration.twistTerm D y)
 variable {n : ℕ} {D : Datum2} {x y u v h : Vec2 D.n ℝ} {g : SquareMatrix D.n ℝ} {P : IntGL D.n} {T : ℝ}
 
 theorem domainPairMatrix_eq_quadForm (y v : Vec2 D.n ℝ) : hPolar D y v = 𝐐[D, y] v v := (mk_eq_of_eventuallyEq y v v).symm
-theorem all_domains (D : Datum2) : auxHeight2 D := N.hBound6.complexDimension2 level_three_special_set_spec_holds integral_grading_basis scaled_integrality_transitivity_holds N.MatrixExponential.exp_properties
+theorem all_domains (D : Datum2) : auxHeight2 D := N.NilpotentOrbitDegeneration.complexDimension2 level_three_special_set_spec_holds integral_grading_basis scaled_integrality_transitivity_holds N.MatrixExponential.exp_properties
   (N.LocalExponentialSurjectivity.main_reduction2 bounded_frobenius_prime_holds domain_automorphism_properties3 (N.HolomorphicSliceChart.relfinrank_bounds_of_orbit_card bounded_frobenius_prime_holds domain_automorphism_properties3) N.MatrixExponential.exp_properties)
 theorem height_bound_of_offdiag (h : y ∈ D.X) : IsZeroWeightSupported (killingBilin D) (twistTerm D y) := isLocalThetaSystem_of_mem (mem_periods_of_mem_domain h)
 
@@ -54,7 +54,7 @@ theorem castVec_mulVec2 {m : ℕ} (A : Matrix (Fin m) (Fin n) ℤ) (v : Vec2 n �
   funext fun i => by simp [mulVec, dotProduct]
 theorem castIntVec_injective : Function.Injective (frameZeroSet (n := n)) := fun a b e => funext fun i => by simpa using congrFun e i
 theorem killing_cast : killingMatrix2 D.L ℝ = (killingMatrix2 D.L ℤ).map (Int.cast : ℤ → ℝ) := rfl
-theorem bracket_castIntVec (a b : Vec2 D.n ℤ) : ⁅frameZeroSet a, frameZeroSet b⁆ = frameZeroSet (ad D.L ℤ a *ᵥ b) := (congrArg (· *ᵥ frameZeroSet b) (N.hBound6.ad_cast_eq_map a)).trans (castVec_mulVec2 _ b).symm
+theorem bracket_castIntVec (a b : Vec2 D.n ℤ) : ⁅frameZeroSet a, frameZeroSet b⁆ = frameZeroSet (ad D.L ℤ a *ᵥ b) := (congrArg (· *ᵥ frameZeroSet b) (N.NilpotentOrbitDegeneration.ad_cast_eq_map a)).trans (castVec_mulVec2 _ b).symm
 theorem killing_form_int (a b : Vec2 D.n ℤ) : killingBilin D (frameZeroSet a) (frameZeroSet b) = (a ⬝ᵥ killingMatrix2 D.L ℤ *ᵥ b : ℤ) := by
   show frameZeroSet a ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ frameZeroSet b = _
   rw [killing_cast, ← castVec_mulVec2]
@@ -200,7 +200,7 @@ theorem projective_chart_result_of_embedding (h : x ∈ D.X) (v : Vec2 D.n ℝ) 
 
 def optionExtend (a : Fin n → ℤ) (o : Option (Fin n)) : ℤ := o.elim 0 a
 theorem reduce_integer_eq (a : Option (Fin D.n) → ℤ) (b : ℤ) : project2 (filtrationSubspace P (a ∘ some) b) = weightFiltration6 (coordinateVector2 P) a b :=
-  le_antisymm (realSpan_le_iff.2 ((Submodule.span_le (p := N.hBound6.hbStep (weightFiltration6 (coordinateVector2 P) a b))).2 (Set.image_subset_iff.2 fun i l =>
+  le_antisymm (realSpan_le_iff.2 ((Submodule.span_le (p := N.NilpotentOrbitDegeneration.hbStep (weightFiltration6 (coordinateVector2 P) a b))).2 (Set.image_subset_iff.2 fun i l =>
     (basis_eq_cast_transpose_row (P := P) i ▸ weightSubmodule_antitone l (basis_mem_weightSubmodule_self i) : frameZeroSet (P.1ᵀ i) ∈ weightFiltration6 (coordinateVector2 P) a b))))
     (weightSubmodule_le_of_basis_mem fun i l => (basis_eq_cast_transpose_row (P := P) i).symm ▸ cast_mem_realSpan (Submodule.subset_span ⟨i, l, rfl⟩))
 theorem rational_functional_pairing (φ : ℝ →ₗ[ℚ] ℚ) (x : Vec2 D.n ℝ) (z : Vec2 D.n ℚ) : (φ ∘ x) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ z = φ (killingBilin D (countable_algebraicClosure_rat z) x) := by
@@ -267,4 +267,4 @@ theorem dual_vector_mem_filtration (i : Fin D.n) : hDist7 P i ∈ weightFiltrati
   rw [killing_pairing_dual_vector, mul_eq_zero]
   exact .inr (by_contra fun z => absurd (mem_weightSubmodule_iff.1 m i z) (by omega))
 
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

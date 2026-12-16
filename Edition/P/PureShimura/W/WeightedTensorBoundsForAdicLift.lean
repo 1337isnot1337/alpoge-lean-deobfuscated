@@ -12,19 +12,19 @@ set_option exponentiation.threshold 999
 set_option synthInstance.maxHeartbeats 80000
 set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
-local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instLinearApproachWeighted {Sₜ stepCount2} {IndexType : Type} {weight6 : IndexType → ℝ} {n : IndexType → ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => delta% PureShimura2.hPowDiv2.U.e2 (n idx9)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => PureShimura2.hPowDiv2.U.e2 (n idx9)) stepCount2 := instApprox
-local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instLinearApproachTensor {Sₜ stepCount2} {IndexType : Type} {weight6 : IndexType → ℝ} {n : IndexType → ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => delta% PureShimura2.hPowDiv2.U.hIdem4 (n idx9)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => PureShimura2.hPowDiv2.U.hIdem4 (n idx9)) stepCount2 := instApprox
-local instance PureShimuraBounds2.WeightedTensor.instLinearApproachE2_2 {Sₜ stepCount2} {n : ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.hPowDiv2.U.e2 n)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.hPowDiv2.U.e2 n)) stepCount2 := instApprox
-local instance PureShimuraBounds2.WeightedTensor.instLinearApproachExpTwoPiI {Sₜ stepCount2} {n : ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.hPowDiv2.U.hIdem4 n)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.hPowDiv2.U.hIdem4 n)) stepCount2 := instApprox
+local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instLinearApproachWeighted {Sₜ stepCount2} {IndexType : Type} {weight6 : IndexType → ℝ} {n : IndexType → ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => delta% PureShimura2.SubdataAndModularForms.U.e2 (n idx9)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => PureShimura2.SubdataAndModularForms.U.e2 (n idx9)) stepCount2 := instApprox
+local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instLinearApproachTensor {Sₜ stepCount2} {IndexType : Type} {weight6 : IndexType → ℝ} {n : IndexType → ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => delta% PureShimura2.SubdataAndModularForms.U.hIdem4 (n idx9)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => PureShimura2.SubdataAndModularForms.U.hIdem4 (n idx9)) stepCount2 := instApprox
+local instance PureShimuraBounds2.WeightedTensor.instLinearApproachE2_2 {Sₜ stepCount2} {n : ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.SubdataAndModularForms.U.e2 n)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.SubdataAndModularForms.U.e2 n)) stepCount2 := instApprox
+local instance PureShimuraBounds2.WeightedTensor.instLinearApproachExpTwoPiI {Sₜ stepCount2} {n : ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.SubdataAndModularForms.U.hIdem4 n)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.SubdataAndModularForms.U.hIdem4 n)) stepCount2 := instApprox
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.BinaryField
-open Matrix NumberField PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A PureShimura2.hPowDiv2.U PureShimura2.hDivMulLe PureShimura2.hDivMulLe.GaloisTransferData PureShimura2.hDivMulLe.SameWeightHeightLe Submodule
+open Matrix NumberField PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A PureShimura2.SubdataAndModularForms.U PureShimura2.ModularFunctionBounds PureShimura2.ModularFunctionBounds.GaloisTransferData PureShimura2.ModularFunctionBounds.SameWeightHeightLe Submodule
 open scaleFactor5.SpanProjection (basePoint_mem)
 open E.Estimates31 (ad_mulVec_of_mem mem_centralizer_iff3)
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector FrameworkConditions)
 open NormedSpace (exp)
-open scoped N.hBound6
+open scoped N.NilpotentOrbitDegeneration
 variable {D' D E : Datum2} {K' K : Type} [Field K'] [Field K] [NumberField K'] [NumberField K] {ρ' : K' →+* SquareMatrix D'.n ℚ} {ρ : K →+* SquareMatrix D.n ℚ}
   {ω : K →+* SquareMatrix E.n ℚ} {j : K' →+* K} {α : Matrix (Fin D.n) (Fin D'.n) ℚ} {ι : Matrix (Fin E.n) (Fin D'.n) ℚ} {N X N' X' : ℕ}
   {β : SquareMatrix D'.n ℚ} {g : SquareMatrix E.n ℚ}
@@ -54,7 +54,7 @@ include s r'
 variable (q : Set.range ω = boundedIntegralGeneratorData E) (b : AdmissibleExtension D' E ι N X) (h : ∀ x, ι * ρ' x = ω (j x) * ι)
 include q b h
 omit s r' q b h
-theorem adic_lift_of_core_statements (w : ReductionTheoryBounds) (z : IntegralKernelBasisBounds) (saturation5 : PullbackFormTransfer) : hPowDiv2.UniformDescentOfSections := fun n => by
+theorem adic_lift_of_core_statements (w : ReductionTheoryBounds) (z : IntegralKernelBasisBounds) (saturation5 : PullbackFormTransfer) : SubdataAndModularForms.UniformDescentOfSections := fun n => by
   classical
   obtain ⟨c, sp⟩ := weighted_tensor_power_bound_transfer w z n
   refine ⟨((n + 1) * n + 1) * (c + 1), fun D D' X l s s' k' => ?_⟩

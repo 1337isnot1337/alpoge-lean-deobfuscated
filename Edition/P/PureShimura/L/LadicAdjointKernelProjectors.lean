@@ -15,7 +15,7 @@ noncomputable section
 namespace PureShimura2.EffectiveLieBound.IsCheapDecodable
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Finset IsUltrametricDist
 open GeometricPointStabilizers (EntriesBounded2 centralizerSet lieNormalizer hHeightAux4)
-open hEAux7 (Place2 RationalPeriodMap logT)
+open PadicLevelBounds (Place2 RationalPeriodMap logT)
 open A (hNBoundReal norm_mulVec_le2 norm_mulVec_le_of_norm_le_one norm_ad_le norm_sub_le_of_le_of_le norm_add_le_of_le4 mem_normalizer_iff4 exists_quasi_inverse_of_ad ad_annihilates_of_mem_adjoin projection_mulVec_of_mem mulVec_mem_of_integralGrading)
 variable {n l : ℕ} [Fact l.Prime] {L : LieLattice2 n} {a x : Vec2 n ℚ_[l]} {g N N' : SquareMatrix n ℚ_[l]} {r : ℝ} {J : Vec2 n ℝ}
 
@@ -75,7 +75,7 @@ theorem ratIndicator (hIndexJ : J ∈ periodPoints2 L) (κ : ℚ_[l] →+* ℂ) 
   obtain ⟨d, rfl⟩ := ln y q
   rw [mulVec_smul, ← hc, smul_comm]
 open Classical in
-theorem proj (projectiveNumerator : hEAux7.BoundedSplitPrimeForPairs) (hIndexJ : J ∈ periodPoints2 L) (t : truncWittVars L a) (h : hHeightAux4 L g) (fx : ∀ x ∈ tensor2 L a, g *ᵥ x = x) (hrZeroCond : 0 < r) (r1 : r ≤ 1) :
+theorem proj (projectiveNumerator : PadicLevelBounds.BoundedSplitPrimeForPairs) (hIndexJ : J ∈ periodPoints2 L) (t : truncWittVars L a) (h : hHeightAux4 L g) (fx : ∀ x ∈ tensor2 L a, g *ᵥ x = x) (hrZeroCond : 0 < r) (r1 : r ≤ 1) :
     ∃ P : SquareMatrix n ℚ_[l], ‖P‖ ≤ 1 ∧ P * P = P ∧ Pᵀ * killingMatrix2 L ℚ_[l] = killingMatrix2 L ℚ_[l] * P ∧
       (∀ x y, P *ᵥ x = x → P *ᵥ y = y → P *ᵥ ad L ℚ_[l] x *ᵥ y = ad L ℚ_[l] x *ᵥ y) ∧ (∀ M, Commute (ad L ℚ_[l] a) M → Commute P M) ∧
       ‖(g - 1) * P‖ ≤ r ∧ ∀ x, ‖x - P *ᵥ x‖ ≤ r⁻¹ * ‖g *ᵥ x - x‖ := by
@@ -108,7 +108,7 @@ theorem proj (projectiveNumerator : hEAux7.BoundedSplitPrimeForPairs) (hIndexJ :
     ⟨fun φ => LinearMap.toMatrix' (AuxiliaryBounds.Φ (g.map v.κ).mulVecLin φ), fun φ c x e => (LinearMap.toMatrix'_mulVec _ x).trans (AuxiliaryBounds.phi_apply_of_eigenvector φ e)⟩
   have lm : ∀ φ s, 0 ≤ s → (∀ c, v.ν (φ c) ≤ s) → RationalPeriodMap v.toVal s (F φ) := fun φ s s0 e i j => by
     rw [← mul_one (F φ), ← p1, mul_sum, Matrix.sum_apply]
-    refine hEAux7.nu_sum_le _ s0 fun μ m => ?_
+    refine PadicLevelBounds.nu_sum_le _ s0 fun μ m => ?_
     rw [show F φ * p μ = φ (χ μ) • p μ from ext_of_mulVec_single fun i => by rw [← mulVec_mulVec, hF φ _ _ (hχ μ _ (hEigen μ m _)), smul_mulVec]]
     exact (map_mul _ _ _).trans_le ((mul_le_of_le_one_right (v.ν.nonneg _) ((hO _).1 ((p2 μ m).1 i j))).trans (e _))
   obtain ⟨ι, hι⟩ : ∃ ι : ℂ → ℂ, ∀ c, ι c = if v.ν (c - 1) < r then 1 else 0 := ⟨_, fun _ => rfl⟩

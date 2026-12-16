@@ -10,7 +10,7 @@ import P.AdditionalResults.T.TraceDualityAndCongruenceLifting
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2
+namespace Siegel2.ThetaAndLieBounds
 open Matrix Complex
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -189,4 +189,4 @@ theorem dyadic_theta_dependence2 : ValuationBoundStatement := by
     exact mul_le_mul (by nlinarith) h (by linarith) (by positivity)
   exact_mod_cast (show (N : ℝ) ≤ _ by linarith).trans (hy.symm.trans_le (pow_le_pow_mul6 (by positivity) h2 2))
 
-end Siegel2.hErrorNonneg2
+end Siegel2.ThetaAndLieBounds

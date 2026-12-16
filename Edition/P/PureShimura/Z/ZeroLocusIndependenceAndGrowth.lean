@@ -10,7 +10,7 @@ import P.PureShimura.D.DehomogenizationAndHeightTransfer
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.V
+namespace PureShimura2.ModelValuationsAndHeights.V
 open MvPolynomial W W.Closure4 A K Pointwise
 open Siegel2.F (AlgNumbers definingIdealOver)
 
@@ -224,4 +224,4 @@ theorem alg_indep_and_monic_of_growth {𝔄 : Type} [CommRing 𝔄] [IsDomain �
   obtain ⟨H, hH⟩ := (optionEquivLeft ℂ τ).surjective (minpoly (MvPolynomial τ ℂ) a)
   exact ⟨ind, H, hH ▸ minpoly.monic hα, hH ▸ minpoly.natDegree_pos hα, by rw [← opt, hH]; exact minpoly.aeval _ a⟩
 
-end PureShimura2.hLtMulDivSucc.V
+end PureShimura2.ModelValuationsAndHeights.V

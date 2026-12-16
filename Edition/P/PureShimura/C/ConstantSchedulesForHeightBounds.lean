@@ -13,7 +13,7 @@ import P.PureShimura.D.DerivationExtensionsAndConjugateDensity
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H.F
+namespace PureShimura2.ModelValuationsAndHeights.H.F
 open MvPolynomial W W.Closure4 A V K
 open BoundedIntegralClosure (AlgebraicIntegers)
 open Siegel2.F (AlgNumbers)
@@ -143,8 +143,8 @@ theorem primrec_bound_fr_composite {level10 : ℕ} (hContainsSL : PureShimuraBou
 theorem exists_fr_constant_bound {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) {e n : ℕ} (a : e ≤ level10) (b : n ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 41 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : EmbeddingValuationEquidistribution => h e n) c :=
   let ⟨c, l, h⟩ := lattice_kernel_generators_bound hContainsSL a
   ⟨_, PureShimuraBounds2.Setup6.segmentProfile hContainsSL (PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide)) le_rfl, rowSchedule_fr_of_core (rowSchedule_core_of_family e c h) fun _ t => primrec_bound_fr_composite hContainsSL a (t.trans b) l⟩
-end PureShimura2.hLtMulDivSucc.H.F
-namespace PureShimura2.hLtMulDivSucc.H.F
+end PureShimura2.ModelValuationsAndHeights.H.F
+namespace PureShimura2.ModelValuationsAndHeights.H.F
 open MvPolynomial W W.Closure4 A V K
 open Siegel2.F (AlgNumbers)
 theorem exists_chart_constant_bound {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) (model_chart_reduction_bridge_holds : ModelChartReductionBridge) {n : ℕ} (_ : n ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 5 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : ChartIntegralityStatement => h n) c := ⟨1 + n ^ 2 + n + n * n + 1, by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL, fun D r M w z Δ hn hM E A M' k a y hYCondition M0 d f v => by
@@ -162,8 +162,8 @@ theorem exists_chart_constant_bound {level10 : ℕ} (hContainsSL : PureShimuraBo
   simp only [pow_add, pow_one, pow_mul]
   refine Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (by omega) (p (by omega) (by gcongr))) (p (by omega) h1))
     ((Nat.pow_le_pow_right (by omega) h1).trans (Nat.pow_le_pow_left (Nat.lt_two_pow_self.trans_le (p (by omega) h1)) _))) (by omega)⟩
-end PureShimura2.hLtMulDivSucc.H.F
-namespace PureShimura2.hLtMulDivSucc.H
+end PureShimura2.ModelValuationsAndHeights.H.F
+namespace PureShimura2.ModelValuationsAndHeights.H
 open MvPolynomial W V K Filter
 open Sum (inl inr)
 open BoundedIntegralClosure (AlgebraicIntegers)
@@ -249,8 +249,8 @@ theorem integral_multiple_schedule (e n c : ℕ) (fr : PureShimuraBounds2.Schedu
       exact Finset.prod_congr rfl fun i _ => (div_mul_cancel₀ _ (left_ne_zero_of_mul (by simpa [b'] using (r2 (i, inr 0)).1 :
         v (inr i) * v (ι i) ≠ 0))).symm
     exact norm_growth_bound_step r1 K0 g2 hNormProdQuotientBound hProdEvalFactorization
-end PureShimura2.hLtMulDivSucc.H
-namespace PureShimura2.hLtMulDivSucc.H.Y
+end PureShimura2.ModelValuationsAndHeights.H
+namespace PureShimura2.ModelValuationsAndHeights.H.Y
 open MvPolynomial W K Filter
 open BoundedIntegralClosure (AlgebraicIntegers)
 theorem local_to_global_schedule {e n c c' : ℕ} (h1 : PureShimuraBounds2.Schedule.rowSchedule (fun h : EmbeddingValuationEquidistribution => exists_model_valuation_bound h e n) c) (h2 : PureShimuraBounds2.Schedule.PolynomialGrowth2 c' fun x => x ^ e * ((e + 1) * (x + 2) * x + (e + 1) * (x + 2) * x + 2) ^ c +
@@ -315,8 +315,8 @@ theorem primrec_bound_local_global {level10 : ℕ} (hContainsSL : PureShimuraBou
 theorem exists_local_global_constant {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) {e n : ℕ} (a : e ≤ level10) (b : n ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 60 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : IntegralScalingExists => h e n) c :=
   let ⟨c, l, h⟩ := F.exists_fr_constant_bound (PureShimuraBounds2.Setup6.hundred_le_lam (j := 1) hContainsSL) (PureShimuraBounds2.Setup6.standardProductBasis a) (PureShimuraBounds2.Setup6.ad (j := 0) hContainsSL b a)
   ⟨_, le_rfl, local_to_global_schedule (integral_multiple_schedule e n c h) (primrec_bound_local_global hContainsSL a (l.trans_eq PureShimuraBounds2.Setup6.A_comp_eq_add))⟩
-end PureShimura2.hLtMulDivSucc.H.Y
-namespace PureShimura2.hLtMulDivSucc.H.Y
+end PureShimura2.ModelValuationsAndHeights.H.Y
+namespace PureShimura2.ModelValuationsAndHeights.H.Y
 open MvPolynomial W K MeasureTheory IntermediateField
 open BoundedIntegralClosure (AlgebraicIntegers)
 open Siegel2.F (AlgNumbers)
@@ -367,4 +367,4 @@ theorem exists_dual_constant_bound {level10 : ℕ} (hContainsSL : PureShimuraBou
   let ⟨_, l, h⟩ := LogDerivativeHeights.log_deriv_height_constant_le_A3 hContainsSL tb a
   let ⟨_, l', h'⟩ := AlgebraicTransitivity.alg_transitivity_constant_le_A3 hContainsSL a
   ⟨_, le_rfl, dual_bound_of_schedules h h' (primrec_bound_dual hContainsSL a l l')⟩
-end PureShimura2.hLtMulDivSucc.H.Y
+end PureShimura2.ModelValuationsAndHeights.H.Y

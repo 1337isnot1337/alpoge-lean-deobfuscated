@@ -10,7 +10,7 @@ import P.Periods.S.SymplecticProjectionFromOrbitZeros
 
 namespace PeriodLatticeRealization.ConcreteEstimates
 
-open Transcendence.K Transcendence.K.hBetaLe5 Torsion5 Matrix ArithmeticThetaSystem
+open Transcendence.K Transcendence.K.PiIExponential Torsion5 Matrix ArithmeticThetaSystem
 
 open private IsWeightedAutomorphic.zero_zsmul_of_zero_nsmul from P.Periods.S.SymplecticProjectionFromOrbitZeros
 

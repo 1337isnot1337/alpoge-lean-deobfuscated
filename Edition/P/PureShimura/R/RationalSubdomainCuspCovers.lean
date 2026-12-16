@@ -57,8 +57,8 @@ theorem exists_finite_cusp_cover (red : AdaptedPolynomialBasis) (periodLinearMap
         funext fun i => RingHom.map_mulVec (Int.castRingHom ℚ) _ (a.N j) i
       rwa [this, ← e, show (castMap2 p.2.1).mulVecLin x = hgZero2 ℚ p.2.1 *ᵥ x from rfl, mulVec_mulVec, (cast_integral_matrix_inv_products _).2, one_mulVec]
 end PureShimura2.EntrywiseAnalyticAt.Y
-namespace PureShimura2.hDivMulLe.logDisc
-open Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A
+namespace PureShimura2.ModularFunctionBounds.logDisc
+open Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A
 open W (FrameworkConditions isIrreducibleDatum AdmissibleExtension)
 open EntrywiseAnalyticAt.P (base_point_mem_domain)
 open scaleFactor5.SpanProjection (IsAdCompatible)
@@ -170,4 +170,4 @@ theorem basis_change_eval_wronskian : IsEquivariantEmbedding2 H D (realMatrix φ
   · rw [← mul_one A, ← e1, Finset.mul_sum]
     exact Finset.sum_eq_zero fun j _ => by
       rw [← (S j).hOrderAux, ← Matrix.mul_assoc, ← Matrix.mul_assoc, c _ (p j).1, Matrix.mul_assoc _ A, z]; simp
-end PureShimura2.hDivMulLe.logDisc
+end PureShimura2.ModularFunctionBounds.logDisc

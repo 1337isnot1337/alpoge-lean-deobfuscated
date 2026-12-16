@@ -9,13 +9,13 @@ import P.PureShimura.P.PadicProjectionsAndRootFields
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.EffectiveLieBound.hTwoLeShift
+namespace PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Module Filter NumberField
 open Transfer4 (RulePiece queryKey Lower2 logT)
 open E (ComplexSubfield toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Place2 Condition)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Place2 Condition)
+open SubdataAndModularForms (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 mem_tensor_iff2 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 open B (mem_fixing_subgroup_iff2 binaryEquiv)
 variable {l : ℕ} [Fact l.Prime] {D : Datum2} {𝔱 V : RationalSubspace D.n} {N d : ℕ} {z : Vec2 D.n ℤ} {f : Polynomial ℤ}
@@ -94,4 +94,4 @@ theorem exists_isTwistedConj_transfer (unipotentCriterion_holds : UnipotentCrite
     refine ⟨e *ᵥ (ν.κ ∘ a), ⟨_, comp_mem_complexify ((mulBound T).le i.2), rfl⟩, ?_⟩
     rw [mulVecLin_apply, mulVec_mulVec, (hDistMul.inv2.mul gg).boundedNormalizedHeight.2.1, ← mulVec_mulVec, ← comp_mulVec, ← mulVec_mulVec, show g *ᵥ a = _ from j,
       mulVecLin_apply, mulVec_mulVec, (mul_inv_and_inv_mul_of_isUnit hDistMul.1.1.1).2, one_mulVec, comp_ratCast_eq]
-end PureShimura2.EffectiveLieBound.hTwoLeShift
+end PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent

@@ -68,8 +68,8 @@ def ApproximateQuadraticFormPrinciple : Prop := ∀ (A : Type) [AddCommGroup A] 
 def ModularTransformationAxioms : Prop := ∀ g (A : Siegel2.MatrixFamily g ℤ) (D : ℕ), 0 < D → Aᵀ * J (Fin g) ℤ * A = ((D : ℤ) ^ 2) • J (Fin g) ℤ →
   ∀ τ ∈ Siegel2.siegelProof g, ∀ τ' ∈ Siegel2.siegelProof g, Siegel2.toR (Siegel2.intToRat A) * Siegel2.hcLe2 τ = Siegel2.hcLe2 τ' * Siegel2.toR (Siegel2.intToRat A) →
   ∃ (s : ℂ) (n : (Siegel2.SymplecticIndex g → Fin (2 * D)) → ℤ) (x : (Siegel2.SymplecticIndex g → Fin (2 * D)) → Siegel2.SymplecticIndex g → ℤ), s ≠ 0 ∧ ∀ y,
-    s * Siegel2.hErrorNonneg2.realOrder τ' ((D : ℝ)⁻¹ • Siegel2.toR (Siegel2.intToRat A) *ᵥ y) =
-      ∑ m, hIdem4 (n m / (8 * D ^ 4)) * twistedTranslate (-J (Fin g) ℤ) (survives (2 * D ^ 2) (x m)) (Siegel2.hErrorNonneg2.realOrder τ) y
+    s * Siegel2.ThetaAndLieBounds.realOrder τ' ((D : ℝ)⁻¹ • Siegel2.toR (Siegel2.intToRat A) *ᵥ y) =
+      ∑ m, hIdem4 (n m / (8 * D ^ 4)) * twistedTranslate (-J (Fin g) ℤ) (survives (2 * D ^ 2) (x m)) (Siegel2.ThetaAndLieBounds.realOrder τ) y
 def hSmulUnit : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (𝒜 : Submodule ℚ (ι → ℝ)) (B : 𝒜 →ₗ[ℚ] 𝒜 →ₗ[ℚ] ℝ)
   (f f' : 𝒜 →ₗ[ℚ] 𝒜) (φ φ' : Matrix ι ι ℚ) (Q : Matrix ι ι ℝ), (∀ x y, B x y = B y x) → (∀ x, 0 ≤ B x x) →
   (∀ x, (f x : ι → ℝ) = ThetaMatrixArithmetic.realMatrix φ *ᵥ x ∧ (f' x : ι → ℝ) = ThetaMatrixArithmetic.realMatrix φ' *ᵥ x) → (∀ x y, B x (f y) = B (f' x) y) →
@@ -111,6 +111,6 @@ def BoundedSeminormKernelGenerators : Prop := ∀ n : ℕ, ∃ c : ℕ, ∀ (ν 
   ∀ a, ν a = 0 → ∃ q : ℤ, q ≠ 0 ∧ q • a ∈ Submodule.span ℤ {b | ν b = 0 ∧ ∀ i, |(b i : ℝ)| ≤ (X + 1) ^ c}
 def SmallHeightRootOfUnityBound : Prop := ∃ c : ℕ, ∀ (k : ComplexSubfield) [NumberField k] (x : k), x ≠ 0 →
   Height.logHeight₁ x * (Module.finrank ℚ k + 2) ^ c < 1 → ∃ e : ℕ, 0 < e ∧ e ≤ (Module.finrank ℚ k + 2) ^ c ∧ x ^ e = 1
-def ThetaHeightReduction : Prop := Siegel2.ThetaBaseExistence → Siegel2.AdaptedPolynomialBasis → Siegel2.hErrorNonneg2.hOneLe11 → Siegel2.hErrorNonneg2.ValuationFieldModels → Siegel2.hErrorNonneg2.IntegerRelationBound → ThetaMatrixArithmetic.hKPow → ThetaMatrixArithmetic.ValuativeCertificate → ThetaTransportProperties → GlobalSections2 → hPos13 → CanonicalThetaHeightBounds → hErrorNonneg2 → hProductNonneg2 → UnipotentCriterion
+def ThetaHeightReduction : Prop := Siegel2.ThetaBaseExistence → Siegel2.AdaptedPolynomialBasis → Siegel2.ThetaAndLieBounds.hOneLe11 → Siegel2.ThetaAndLieBounds.ValuationFieldModels → Siegel2.ThetaAndLieBounds.IntegerRelationBound → ThetaMatrixArithmetic.hKPow → ThetaMatrixArithmetic.ValuativeCertificate → ThetaTransportProperties → GlobalSections2 → hPos13 → CanonicalThetaHeightBounds → hErrorNonneg2 → hProductNonneg2 → UnipotentCriterion
 
 end MixedShimura2.Special2

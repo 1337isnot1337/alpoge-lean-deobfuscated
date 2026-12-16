@@ -8,7 +8,7 @@ import P.PureShimura.U.UniformHolomorphicApproximationOfFamilies
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hKDLeW
+namespace PureShimura2.HolomorphicDomainCharts
 open Metric Filter Topology Set Matrix Complex Pointwise
 variable {n : ℕ}
 
@@ -83,4 +83,4 @@ theorem eq_zero_of_zsmul_eq_zero {J : Matrix (Fin n) (Fin n) ℝ} {t : Fin 2 →
     rw [mulVec_add, mulVec_mulVec, ← map_mul, h1, map_one, one_mulVec, add_comm]
   · simp only [map_sub, map_add, map_mul, map_pow, map_one, sub_mulVec, add_mulVec, one_mulVec, ← mulVec_mulVec, hMapJSqMulVec, mulVec_neg]
     abel
-end PureShimura2.hKDLeW
+end PureShimura2.HolomorphicDomainCharts

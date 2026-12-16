@@ -18,7 +18,7 @@ set_option autoImplicit false
 namespace GrowthBounds.J
 open Siegel2 ZilberPinkAssembly3
 
-theorem dyadic_theta_frame : hErrorNonneg2.Frame :=
+theorem dyadic_theta_frame : ThetaAndLieBounds.Frame :=
   ⟨coeff_norm_holds ⟨⟩, prelim_auxiliary_hypothesis ⟨⟩, atypical_estimates ⟨⟩, local_uniformization2 ⟨⟩, polynomial_perturbation_bounds2 ⟨⟩, stabilizer_finiteness ⟨⟩, subalgebra_gradient_models2 ⟨⟩, galois_twist_scalars ⟨⟩, energy_valuation_bounds2 ⟨⟩, minimal_lie_domain_properties2 ⟨⟩,
     block_lie_products ⟨⟩, lie_domain_transport_by_iso ⟨⟩, prelim_scaling_input ⟨⟩, prelim_reduction_hypothesis ⟨⟩, reduced_metric_complex_bounds ⟨⟩, prelim_reduction_input ⟨⟩, orbit_distance_holds ⟨⟩, quadratic_projection_bound2 ⟨⟩, atypical_branch ⟨⟩,
     preliminary_consequence_input ⟨⟩, atypical_reduction ⟨⟩, galois_inverse_commutant ⟨⟩, galois_action_on_domain_points3 ⟨⟩, galois_transport_lie_domains ⟨⟩⟩

@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimuraBounds2.LatticeExpressionJoinBound.TorsionRigidity
 open PureShimura2 Matrix Finset MvPolynomial PureShimuraBounds2.AlgebraicHeight
 open PureShimura2.Top (TriBits)
-open PureShimura2.hPowDiv2 (hMem8)
+open PureShimura2.SubdataAndModularForms (hMem8)
 open PureShimura2.LT.M (GaloisTraceDual Q map_eq_of_agree_on_field map_aeval_int21)
 variable {F G : Sc} {R m n : ℕ} {σ τ υ ι A A' : Type} [CommRing A] [CommRing A']
 theorem poly_bound_map (f : A →+* A') {P : MvPolynomial σ A} (h : productCoeff R P) : productCoeff R (map f P) :=

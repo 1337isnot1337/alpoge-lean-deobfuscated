@@ -10,11 +10,11 @@ import P.AdditionalResults.G.GaloisEnclosuresWithComplexExtensions
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.R
+namespace PureShimura2.SubdataAndModularForms.R
 open Matrix Complex IntermediateField
 open W (IsBoundedAlgebraic)
 open W.CramerKernelSpan hiding det
-open PureShimura2.hPowDiv2.T (isBoundedAlgebraic_sum2 int_isBoundedAlgebraic)
+open PureShimura2.SubdataAndModularForms.T (isBoundedAlgebraic_sum2 int_isBoundedAlgebraic)
 
 theorem small {t : ℂ} (h : IsIntegral ℤ t) (k : ∀ σ : ℂ ≃+* ℂ, ‖σ t‖ < 1) : t = 0 := by_contra fun t0 => by
   have := adjoin.finiteDimensional (h.tower_top (A := ℚ))
@@ -299,4 +299,4 @@ theorem exists_bounded_algebraic_mul_ratio {p q : ℕ} (lp : p ≤ T) (lq : q �
     exact mul_le_mul ((z h1.1 h4.1).2 σ) ((z h3 h2.1).2 σ) (norm_nonneg _) (Real.exp_pos _).le
 end
 
-end PureShimura2.hPowDiv2.R
+end PureShimura2.SubdataAndModularForms.R

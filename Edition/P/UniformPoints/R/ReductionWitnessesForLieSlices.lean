@@ -18,7 +18,7 @@ open UniformPoints2.V (subst_computed_inputs ResidueIndependenceConditions)
 open DerivationHeights.Frame2 (IsCartierOperator2 primesAtTop residueImage2 Corresponds residueImageSpan exists_cartier_operator)
 open DerivationHeights.ModPReduction (boundedStrip ValuationFamily IntegralChangeOfBasis reductionAxioms_holds residue_degree_trace_compat)
 open DerivationHeights.ModPReduction.Preliminaries12 (mem_reduceSpan_iff)
-open DerivationHeights.ModPReduction.hPos13 (eventually_prime2)
+open DerivationHeights.ModPReduction.GradedModuleValuations (eventually_prime2)
 open Coordinates4 (Qbar)
 def HasReductionWitness {Ω R τ κ : Type} [Field Ω] [Field R] [Algebra Qbar Ω] [Algebra Ω R] [Algebra Qbar R] [Fintype τ] [Fintype κ] [DecidableEq τ] [DecidableEq κ]
     (W : ValuationFamily Qbar) (t : τ → Ω) (y : κ → R) (z : Option κ → R) (s a N n : ℕ) (V : Submodule Ω R) (K : ℕ → Submodule Ω R) (F₀ : ℕ → Set R) (p : ℕ) (G : Set R) : Prop :=

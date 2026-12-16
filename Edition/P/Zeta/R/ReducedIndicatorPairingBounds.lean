@@ -72,7 +72,7 @@ theorem gram_centered_reduced_indicator_le (U : LocalApproximationData h p ℓ A
     pairing2 (U.s.toReductionData7.reduce2 (U.pointPairs i).1).center2 (Filtration2.indicator2 (U.s.toReductionData7.res.red (x.step a))).center2 ≤ U.e := by
   have hm1 := ZeroEstimates.Field.Discretization.mass_eq_one h.toExt
   rw [← ZetaTheory.ImportedHeightTransferSite.b_nu_boolIndicator_eq_gram_centered U.s.toReductionData7.res (U.pointPairs i).1 (x.step a)]
-  have hStepIndicatorEqZero : U.s.toReductionData7.volume3 (U.s.toReductionData7.nu2 (Filtration2.indicator2 (x.step a))) = 0 := ZeroEstimates.Field.Quantitative2.hEmbed10.volume_stageMap_zero _ _
+  have hStepIndicatorEqZero : U.s.toReductionData7.volume3 (U.s.toReductionData7.nu2 (Filtration2.indicator2 (x.step a))) = 0 := ZeroEstimates.Field.Quantitative2.GaussianTruncationApproximation.volume_stageMap_zero _ _
   change U.s.toReductionData7.b (U.pointPairs i).1 (U.s.toReductionData7.nu2 (Filtration2.indicator2 (x.step a))) ≤ U.e
   rw [U.s.selectedShiftedBase_b_eq (U.pointPairs i).1 hStepIndicatorEqZero, U.s.translateWitt_shifted_nu]
   obtain ⟨J₀, hJ₀⟩ := exists_common_list_support U.s.elems (fun z hz => let ⟨I', _, hI'⟩ := U.s.eventually_low_gap_top z hz; ⟨I', hI'⟩)

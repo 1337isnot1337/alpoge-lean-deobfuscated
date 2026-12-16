@@ -9,7 +9,7 @@ import P.PureShimura.S.SymmetricDomainKernelAndMetricAxioms
 set_option autoImplicit false
 
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix Complex
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
@@ -903,4 +903,4 @@ theorem kernel_integral_assembly_holds : kernelIntegralAssembly := by
       _ = ε * (E⁻¹ * m.toReal) := by ring
       _ ≤ ε * ∫ g, blockMinGram D (of g *ᵥ D.y₀) ^ k ∂ν := by gcongr
 
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

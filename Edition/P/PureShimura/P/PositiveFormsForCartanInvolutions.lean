@@ -223,7 +223,7 @@ theorem posDef_of_posDef_on_idempotent_fixed (w : BinaryPolynomial2.WeylComplete
   rw [← mulVec_mulVec, g, mulVec_smul, dotProduct_smul, smul_eq_mul] at this
   exact (mul_pos_iff_of_pos_right (p1.dotProduct_mulVec_pos d)).1 this
 
-theorem scaled_adjoint_product_nonneg (w : BinaryPolynomial2.WeylCompleteReducibility) : hDivMulLe.GlobalPositivityFromOnePoint := by
+theorem scaled_adjoint_product_nonneg (w : BinaryPolynomial2.WeylCompleteReducibility) : ModularFunctionBounds.GlobalPositivityFromOnePoint := by
   rintro D m ρ ψ a y z t e ⟨cut, ⟨pr, a0⟩, hCutCond, -, -, sub⟩
   have h := mem_periods_of_mem_domain cut.chartData2.2.2.2
   obtain ⟨c1, -, hASkew2, hCmAux, widthFactor, hPowerLower, ω, hLowerBound, hCoeffLe, -⟩ := pr.cm
@@ -234,7 +234,7 @@ theorem scaled_adjoint_product_nonneg (w : BinaryPolynomial2.WeylCompleteReducib
     obtain ⟨H, φ, c, y', t', -, -, s⟩ := sub 0
     obtain ⟨H', φ', c', e', s1, s2, -, hASkew⟩ := s 0
     have := mt (hASkew.main_of_bounds.2.2.2 (permutationTags H'.y₀)) fun z => s1.hom.1.1 (ofReal_injective2 z)
-    exact ⟨not_forall.1 fun z => this (by simp [hPowDiv2.complexRho, hPowDiv2.hMem8, z]), fun z => this (by rw [← s2, z]; simp [hPowDiv2.hMem8])⟩
+    exact ⟨not_forall.1 fun z => this (by simp [SubdataAndModularForms.complexRho, SubdataAndModularForms.hMem8, z]), fun z => this (by rw [← s2, z]; simp [SubdataAndModularForms.hMem8])⟩
   let F := (Rat.castHom ℝ).mapMatrix (m := Fin m)
   have hMapTranspose : ∀ M : SquareMatrix m ℚ, F Mᵀ = (F M)ᵀ := fun _ => rfl
   obtain ⟨r, hr⟩ : ∃ r : Vec2 D.n ℝ →ₗ[ℝ] SquareMatrix m ℝ, ∀ x, r x = ∑ k, x k • realSquareMatrix (ρ k) :=
@@ -274,7 +274,7 @@ theorem scaled_adjoint_product_nonneg (w : BinaryPolynomial2.WeylCompleteReducib
   have zc : ∀ M, M * F a = F a * M → M * z = z * M := fun M => Algebra.commute_of_mem_adjoin_singleton_of_commute hPowerLower
   have ye : r y * F (e 0) = F (e 0) * r y := eq_of_rat_dual_maps_eq fun φ => (map_mul_rational φ _ _).2.trans (Eq.trans (by
     rw [hMapLinearSum]; exact (hInvRelation _).1 ((functional_comp_realMatrix_mulVec φ _ y).symm.trans (congrArg _ ty))) (map_mul_rational φ _ _).1.symm)
-  rw [hDivMulLe.IsPositiveDefiniteAt, ← hr]
+  rw [ModularFunctionBounds.IsPositiveDefiniteAt, ← hr]
   rw [← hr] at t1 t2
   change _ * F _ = -F _ at t1
   change ∀ v, F _ *ᵥ v = v → v ≠ 0 → 0 < v ⬝ᵥ (F ψ * _) *ᵥ v at t2

@@ -14,7 +14,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.hPowDiv2
+namespace PureShimura2.FrobeniusChartsAndTransfer.AdicChartLifts
 open Matrix LatticeModel LatticeModel.TriBits
 open PureShimura2.IsPrimrecBoundedIndex (FlatConnectionData withinBounds_zero transport_map connection_trans frobenius_congr_mod_p span_le_comap isChartPlace_span_p flat_connection_self EtaleIdentityChart eq_zero_of_mem_all_pow)
 open Transfer4 (WeightedLieData)
@@ -48,4 +48,4 @@ variable (K : LiftingHypotheses p H μ) (ok : a.withinBounds p H μ Λ) (P : Tor
 include K ok P
 end LiftingHypotheses
 theorem lift_comparison_all_charts : CommutationTransferAlongCharts := PureShimura2.LatticeModel.forAllAdmissibleCharts.up ( large_prime_weight_of_good_prime fun _ _ _ _ _ _ _ K _ _ _ _ ok _ _ _ _ _ _ _ _ _ _ hInput fl f c _ _ _ _ P _ => K.uniformization_comparison ok P hInput fl f c)
-end PureShimura2.hCoordBounds.hPowDiv2
+end PureShimura2.FrobeniusChartsAndTransfer.AdicChartLifts

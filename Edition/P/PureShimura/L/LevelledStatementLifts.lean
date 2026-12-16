@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.OrbitResults
+namespace PureShimura2.FrobeniusChartsAndTransfer.OrbitResults
 open Matrix LatticeModel LatticeModel.TriBits LatticeModel.K LatticeModel.X GaloisTorusUnits IsLocalRing
 open Lie (isAutomorphismMatrix)
 open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over)
@@ -69,4 +69,4 @@ theorem levelled_statement_with_definability (k : LevelledUniform (degree18 := (
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← complexify_mul2, ← complexify_mul2, mul_assoc, map_inv_mul_eq_one, mul_one]
   obtain ⟨Q, hQ⟩ := κ.exists_lifted_frame m κ.hasFrobenius κ.lift13 z
   exact trans9 (symm13 (map_mul_inv_eq_one2 z) (κ.lifted_frames_pullback_intertwined m κ.hasFrobenius κ.lift13 ha cd hβ r₂ hQ hP')) (trans9 (κ.lifted_frames_pullback_intertwined m κ.hasFrobenius κ.lift13 m₀ c1 absoluteHeight_self r₁ hQ hP) c₀))
-end PureShimura2.hCoordBounds.OrbitResults
+end PureShimura2.FrobeniusChartsAndTransfer.OrbitResults

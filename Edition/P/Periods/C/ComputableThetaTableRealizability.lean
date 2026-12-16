@@ -8,7 +8,7 @@ import P.Periods.E.EncodedThetaValueTableRelations
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix AbelianVarietyGalois diagonalEqualizer.K
+open Transcendence.K Transcendence.K.PiIExponential Matrix AbelianVarietyGalois diagonalEqualizer.K
 
 theorem exists_computable_theta_table : ∃ D T : ℕ → ℕ, Computable D ∧ Computable T ∧ ∀ (g N M : ℕ) (W : ℕ → ℕ → AlgNumbers) (y : ℕ → AlgNumbers)
     (ζ : AlgNumbers) (e : AlgNumbers →+* ℂ), M ≠ 0 → 8 ∣ N → N ∣ M → e ζ = ex (1 / M ^ 2) →

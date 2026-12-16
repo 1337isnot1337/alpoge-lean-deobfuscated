@@ -16,7 +16,7 @@ namespace PureShimura2.GeometricPointStabilizers.bigN
 open Matrix Complex Metric PureShimura2.L PureShimura2.Z.Lattice5
 open PureShimura2.EntrywiseAnalyticAt (hasFamilySizeWithAdvice)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
-open PureShimura2.hPowDiv2 (hMem8)
+open PureShimura2.SubdataAndModularForms (hMem8)
 open Siegel2.F (embed2)
 variable {D : Datum2}
 

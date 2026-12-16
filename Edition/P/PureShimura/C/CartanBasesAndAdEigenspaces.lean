@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.R
 open Matrix Complex Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.E PureShimura2.LT PureShimura2.E.Estimates31
 open LieAlgebra (IsSimple)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open Submodule (map comap)
 
 section

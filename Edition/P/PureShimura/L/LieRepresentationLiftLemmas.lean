@@ -11,11 +11,11 @@ import P.PureShimura.E.EntrywiseMatrixHeightBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SubmoduleModel
+namespace PureShimura2.ModularFunctionBounds.SubmoduleModel
 open Matrix Finset NormedSpace Filter Topology
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum FrameworkConditions Pair hasBoundedDenominator IsReduced2 AdmissibleExtension ExponentVector)
-open hPowDiv2 (hPolar queryKey neatCompatibleMonoid GaussianFiltrationData nearTwistedFixedPoint)
-open hPowDiv2.A
+open SubdataAndModularForms (hPolar queryKey neatCompatibleMonoid GaussianFiltrationData nearTwistedFixedPoint)
+open SubdataAndModularForms.A
 variable {D : Datum2} {m : ℕ} {ρ : Fin D.n → SquareMatrix m ℚ} {ψ a : SquareMatrix m ℚ} {z A B : SquareMatrix m ℝ} {t : Fin 2 → SquareMatrix D.n ℚ} {e : Fin 2 → SquareMatrix m ℚ}
   {g h : SquareMatrix D.n ℝ} {x y : Vec2 D.n ℝ}
 
@@ -148,4 +148,4 @@ theorem mem_adjoin_a_of_commute_all (u : A * realSquareMatrix a = realSquareMatr
       (Algebra.self_mem_adjoin_singleton ℝ _)) (s c (h _ ⟨_, .inl rfl, rfl⟩) fun i => h _ ⟨_, .inr ⟨i, rfl⟩, rfl⟩))
     (Set.forall_mem_image.2 (Set.forall_mem_insert.2 ⟨u, Set.forall_mem_range.2 fun i => by simpa only [productMultiplicity_single, realSquareMatrix_eq_cast] using v (Pi.single i 1)⟩))
 
-end PureShimura2.hDivMulLe.SubmoduleModel
+end PureShimura2.ModularFunctionBounds.SubmoduleModel

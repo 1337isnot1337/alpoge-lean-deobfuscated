@@ -9,7 +9,7 @@ import P.AdditionalResults.R.RationalHullOfComplexStructure
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2
+namespace Siegel2.ThetaAndLieBounds
 open Matrix Complex ThetaMatrixArithmetic
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -214,4 +214,4 @@ theorem complex_rho_grade_two_blocks (l1 : coefficientNorm2) (a3 : GaloisInverse
       mul_smul_comm, smul_mul_assoc] at this
     exact smul_right_injective _ (by simp) this
 
-end Siegel2.hErrorNonneg2
+end Siegel2.ThetaAndLieBounds

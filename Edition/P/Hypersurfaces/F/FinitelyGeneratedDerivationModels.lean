@@ -7,7 +7,7 @@ under finitely many derivations.
 import Mathlib
 set_option autoImplicit false
 
-namespace SmoothHypersurfaces2.hFamilyBound2
+namespace SmoothHypersurfaces2.DerivationStableSubalgebras
 variable {k E ι : Type} [Field k] [Field E] [Algebra k E]
 theorem derivation_mem_of_mem_adjoin3 (δ : Derivation k E E) {V : Set E} {A : Subalgebra k E} (l : Algebra.adjoin k V ≤ A) (h : ∀ u ∈ V, δ u ∈ A) : ∀ a ∈ Algebra.adjoin k V, δ a ∈ A := fun a m => by
   induction m using Algebra.adjoin_induction with
@@ -35,4 +35,4 @@ theorem exists_fg_fraction_model_for_derivations [Finite ι] (T : Set E) (δ : �
   exact ⟨_, Subalgebra.fg_def.2 ⟨V, fU.union (Set.finite_iUnion fun i => fU.image _), rfl⟩, .of_field _ _ fun x => ⟨⟨_, l (hNumMem x)⟩, ⟨_, l (ms x)⟩, e x⟩,
     hSubUnion.trans (Set.subset_union_left.trans Algebra.subset_adjoin), fun i => Derivation.mk' ⟨⟨fun x => ⟨δ i x, b i x x.2⟩, fun x y => Subtype.ext (map_add (δ i) x.1 y.1)⟩,
       fun c x => Subtype.ext ((δ i).map_smul c x.1)⟩ fun x y => Subtype.ext ((δ i).leibniz x.1 y.1), fun _ _ => rfl⟩
-end SmoothHypersurfaces2.hFamilyBound2
+end SmoothHypersurfaces2.DerivationStableSubalgebras

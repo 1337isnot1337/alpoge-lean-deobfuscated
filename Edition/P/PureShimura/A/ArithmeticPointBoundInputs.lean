@@ -15,7 +15,7 @@ namespace PureShimura2.GeometricPointStabilizers
 open Matrix Complex NumberField Filter Topology
 open Transfer4 (RulePiece queryKey Lower2 Eqv logT IsAdaptedPoint ForwardStep)
 open W (reindexRat AdmissibleExtension isIrreducibleDatum)
-open hPowDiv2 (hasBoundedRepresentationData hMem8)
+open SubdataAndModularForms (hasBoundedRepresentationData hMem8)
 open E hiding EffectiveConductorInertiaBound ValuationCenterCountBound LinearDescentOfTrivialTorsionFiber combinedStabilizerBound boundedAffineSubspaceLift Ext ValuationCenterFromZeroFree DescendedFunctionFromExt LiftingFromDescendedFunction StabilizerBoundFromExt PeriodWitnessFromExt hLambdaR FrobeniusApproximation consequencesOfThetaComparison LatticeExpression SeparatedByPoints
 open Top (IsVariableOrZero boundedSubspaceWithPrime)
 variable (S : Scheme2)
@@ -50,7 +50,7 @@ structure Ext : Prop where
   lie : Lie.boundedFullFrameExists ∧ Lie.PeriodRepresentationOfChartBounds ∧ Lie.DefiningMatrixHeightBound ∧ Lie.NormalizedKillingSubalgebraExists ∧ Lie.uniformThetaSelfBound ∧ ClassificationStatement ∧ ColumnTransferFromRankEmbeddings
   selectionMatrix : boundedAffineSubspaceLift ∧ FieldOfDefinitionTransfer S ∧ MinimalStratumDescent S ∧ Top.boundedQuotientFamily
   hIgnore : SourceHypotheses.uniformPrimeForSubspacePoints ∧ PadicFrobeniusLift.uniformAuxiliaryPrimeGenerators S ∧ LatticeModel.BoundedSplitDataTransport S ∧ SourceHypotheses.UnipotentClosureVanishing S ∧ SourceHypotheses.GaloisPreservesIntegerSteps S ∧ EffectiveConductorInertiaBound S
-  w : hPowDiv2.ModelProjectiveEmbeddingBounds S ∧ hPowDiv2.boundedSectionSpan ∧ hPowDiv2.heightSubmodule ∧ hPowDiv2.boundedIntegralityClosure
+  w : SubdataAndModularForms.ModelProjectiveEmbeddingBounds S ∧ SubdataAndModularForms.boundedSectionSpan ∧ SubdataAndModularForms.heightSubmodule ∧ SubdataAndModularForms.boundedIntegralityClosure
   ar : UniformDedekindZetaZeroFreeRegion ∧ BoundedFrobeniusPrime ∧ DiscriminantBoundOfDefinition S ∧ unipotentGrowth S ∧ LAdicDensity ∧ SemisimpleTorsionApproximation ∧ ArithmeticElementsLiftToSiegel ∧ UnipotentApproximationInput
 
 section
@@ -168,7 +168,7 @@ def TorusDecompositionFacts : Prop := ∀ (D : Datum2) U y, IsMinimalFlat D U y 
 
 def ValuationCenterFromZeroFree : Prop := Ext S → ValuationCenterCountBound S
 def ExtImpliesTorusDecomposition : Prop := Ext S → TorusDecompositionFacts
-def StabilizerBoundFromExt : Prop := hPowDiv2.ModelProjectiveEmbeddingBounds S → combinedStabilizerBound S
+def StabilizerBoundFromExt : Prop := SubdataAndModularForms.ModelProjectiveEmbeddingBounds S → combinedStabilizerBound S
 def LinearDescentAssembly : Prop := combinedStabilizerBound S → LinearDescentOfTrivialTorsionFiber S
 def LAdicSpanAssembly : Prop := Ext S → LinearDescentOfTrivialTorsionFiber S → TorusDecompositionFacts → LAdicLieSpanContains S
 def MainImplication7 : Prop := Ext S → ValuationCenterCountBound S → LAdicLieSpanContains S → TorusDecompositionFacts → hSizeBound8 S

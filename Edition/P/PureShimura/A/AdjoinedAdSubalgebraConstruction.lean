@@ -12,7 +12,7 @@ import P.PureShimura.C.CentralizerSpansAndKillingDuality
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.BinaryPolynomial2.shift_invariant_of_le
-open Matrix PureShimura2.L PureShimura2.LT.A.K PureShimura2.EffectiveLieBound.hBOne
+open Matrix PureShimura2.L PureShimura2.LT.A.K PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants
 open Algebra (adjoin)
 open W (IsNondegenerateSubalgebra hbStep G)
 open GeometricPointStabilizers.R (span_le_of_real_mem mem_degreeBlock2 bracket_mem_complexSpan)

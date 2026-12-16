@@ -6,7 +6,7 @@ Proves by induction on n that a holomorphic function on the unit disk bounded by
 import P.PureShimura.Z.ZilberPinkInputStatements
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe
+namespace PureShimura2.ModularFunctionBounds
 open Metric
 theorem degree_blockSum_ge : TwoConstantDiskEstimate := by
   intro n
@@ -40,4 +40,4 @@ theorem degree_blockSum_ge : TwoConstantDiskEstimate := by
     rw [g1, g2] at a
     rw [mul_div_assoc]
     linarith
-end PureShimura2.hDivMulLe
+end PureShimura2.ModularFunctionBounds

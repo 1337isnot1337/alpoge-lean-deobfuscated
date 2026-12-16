@@ -30,7 +30,7 @@ private theorem exists_permutation_of_reduction (hM : M ≠ 0) (f : V (Fin g) �
       rw [show 4 * M ^ 2 = 2 * M ^ 2 * 2 by ring, pow_mul, theta_phase_pow_eq_one2, one_pow]
     rw [div_pow, mul_pow, k, k, show 4 * M ^ 2 = 2 * M * (2 * M) by ring, pow_mul, phase_pow_eq_one2 hM]
     simp
-  · rw [hσ, weighted_theta_sum_add_lattice, smul_smul, smul_smul, div_mul_cancel₀ _ (show thetaCharacteristicPhase (σ b) ≠ 0 from hBetaLe5.ex_ne_zero _)]
+  · rw [hσ, weighted_theta_sum_add_lattice, smul_smul, smul_smul, div_mul_cancel₀ _ (show thetaCharacteristicPhase (σ b) ≠ 0 from PiIExponential.ex_ne_zero _)]
 
 theorem ShiftCompatibleCorrespondence.exists_jet_change_of_forward_steps (T : ShiftCompatibleCorrespondence (Fin g)) (hM : M ≠ 0) (h₂ : Even M) :
     ∃ s : ThetaTransformation2 g M, ∀ Ω W κ a, CellAssignment Ω → CellAssignment W → T.IsThetaTransformation Ω W κ →
@@ -40,7 +40,7 @@ theorem ShiftCompatibleCorrespondence.exists_jet_change_of_forward_steps (T : Sh
     (layered_point_reduces_to_zero_of_dvd hM dvd_rfl b)).trans (γ.map_zero.of_level_two_of_even h₂ hM))
     fun b => γ.exists_torsion_preimage_mod_lattice hM h₂ (layered_point_reduces_to_zero_of_dvd hM dvd_rfl b)
   have k (b : LayeredIndex (Fin g) M) : (γ.phase (point2 b) * η b) ^ (4 * M ^ 2) = 1 := by
-    rw [mul_pow, hη, show 4 * M ^ 2 = 4 * M * M by ring, pow_mul, hBetaLe5.torsionPoint_eq_inv_smul, ← scaledShiftPoint, γ.hPhasePow M _ h₂, one_pow,
+    rw [mul_pow, hη, show 4 * M ^ 2 = 4 * M * M by ring, pow_mul, PiIExponential.torsionPoint_eq_inv_smul, ← scaledShiftPoint, γ.hPhasePow M _ h₂, one_pow,
       one_mul]
   refine ⟨⟨σ, σ, Sum.elim (fun b => γ.phase (point2 b) * η b) fun b => γ.phase (point2 b) * η b, hσ, hσ,
     fun r => by cases r <;> exact k _, fun χ hχ q hq => ?_⟩, fun Ω W κ a hPos22 hW h => ?_⟩
@@ -71,7 +71,7 @@ theorem ShiftCompatibleCorrespondence.exists_jet_change_of_forward_steps (T : Sh
     have e : ex (sym (point2 b) a) * ex (sym (scaledShiftPoint 2 T.cellsFromWires) (T.map a + T.map (point2 b))) *
         ex (sym (T.map a + (T.map (point2 b) + scaledShiftPoint 2 T.cellsFromWires)) (-T.map a)) =
         ex (sym (scaledShiftPoint 2 T.cellsFromWires) (T.map (point2 b))) := by
-      rw [← hBetaLe5.ex_add, ← hBetaLe5.ex_add, ← ofReal_add, ← ofReal_add, ← T.sym_map (point2 b)]
+      rw [← PiIExponential.ex_add, ← PiIExponential.ex_add, ← ofReal_add, ← ofReal_add, ← T.sym_map (point2 b)]
       congr 2
       simp only [sym, Prod.fst_add, Prod.snd_add, Prod.fst_neg, Prod.snd_neg, add_dotProduct, dotProduct_add,
         dotProduct_neg, dotProduct_comm (T.map a).2]
@@ -88,8 +88,8 @@ theorem exists_shift_transformation (hM : M ≠ 0) (l : (Fin g → ℤ) × (Fin 
   · rcases r with b | b
     · exact one_pow _
     have M0 : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hM
-    rw [Sum.elim_inr, mul_pow, hη, mul_one, hBetaLe5.torsionPoint_eq_inv_smul, scaledShiftPoint, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right, hBetaLe5.sym_latticePoint]
-    generalize (hBetaLe5.up b).1 ⬝ᵥ l.2 - (hBetaLe5.up b).2 ⬝ᵥ l.1 = k
+    rw [Sum.elim_inr, mul_pow, hη, mul_one, PiIExponential.torsionPoint_eq_inv_smul, scaledShiftPoint, PiIExponential.sym_smul_left, PiIExponential.sym_smul_right, PiIExponential.sym_latticePoint]
+    generalize (PiIExponential.up b).1 ⬝ᵥ l.2 - (PiIExponential.up b).2 ⬝ᵥ l.1 = k
     rw [ex, ← exp_nat_mul, ← exp_int_mul_two_pi_mul_I (2 * k)]
     congr 1
     push_cast

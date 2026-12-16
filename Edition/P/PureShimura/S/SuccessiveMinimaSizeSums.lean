@@ -8,7 +8,7 @@ import P.PureShimura.S.SymmetricDomainKernelAndMetricAxioms
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.E
+namespace PureShimura2.SubdataAndModularForms.E
 open Matrix Finset
 theorem exists_target_of_doubling_steps {X : Type} {S T : X → Prop} {Φ : X → ℝ} (b : ∀ y, S y → Φ y ≤ 1) (s : ∀ y, S y → ¬ T y → ∃ y', S y' ∧ 2 * Φ y ≤ Φ y')
     {x : X} (m : S x) (p : 0 < Φ x) : ∃ y, S y ∧ T y ∧ Φ x ≤ Φ y := by
@@ -217,4 +217,4 @@ theorem exists_contraction_or_minimum_bound (n : ℕ) (s0 : 0 < s) (hBaseCase7 :
     (b.trans (mul_le_mul_of_nonneg_left u (by linarith))) (by linarith)))
   nlinarith [(by positivity : 0 < c * c * H * χ i)]
 
-end PureShimura2.hPowDiv2.E
+end PureShimura2.SubdataAndModularForms.E

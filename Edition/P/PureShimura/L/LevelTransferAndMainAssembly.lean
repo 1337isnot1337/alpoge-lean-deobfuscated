@@ -39,8 +39,8 @@ theorem main_assembly_of_inputs2 (ty : ParallelTransportUnique) (fb : FrobeniusS
   obtain ⟨-, l', P, -⟩ := hOrderAux p 1 _ _ W.hp.1 r.scale2.1.1 r.scale2.1.2.1
   replace l' := l' _ r.scale2.1
   obtain ⟨primes, hPrimesSpec, hPrimeData, st⟩ := r.of_boundedStrip
-  have := hVolumeBound.hermitianDomain2 r
-  have inj : Function.Injective r.ι := (injective_iff_map_eq_zero _).2 fun s h => hVolumeBound.eq_zero_of_infinitely_divisible P.2 (α := {s // r.ι s = 0}) (·.1)
+  have := PowerSeriesFrobeniusLifts.hermitianDomain2 r
+  have inj : Function.Injective r.ι := (injective_iff_map_eq_zero _).2 fun s h => PowerSeriesFrobeniusLifts.eq_zero_of_infinitely_divisible P.2 (α := {s // r.ι s = 0}) (·.1)
     (fun s => let ⟨s', e⟩ := st s.1 (by rw [s.2]; exact dvd_zero _); ⟨1, ⟨s', primes.1.left.mul_left_eq_zero_iff.1 (by
       rw [← map_natCast r.ι, ← map_mul, ← e, s.2])⟩, by rw [mul_one]; exact e⟩) ⟨s, h⟩
   obtain ⟨y, hy⟩ := branchSelector (Ideal.quotientMap _ r.ι (span_natCast_le_comap (p := p) _)) (Ideal.quotientMap_injective' fun s h =>
@@ -61,14 +61,14 @@ theorem main_assembly_of_inputs2 (ty : ParallelTransportUnique) (fb : FrobeniusS
     ⟨∑ i, J i, 2 * ∑ i, J i + ∑ i, D i, by omega, fun i => by
       obtain ⟨c, e⟩ := Nat.exists_eq_add_of_le' (Finset.single_le_sum (fun i _ => (J i).zero_le) (Finset.mem_univ i))
       have := Finset.single_le_sum (fun i _ => (D i).zero_le) (Finset.mem_univ i)
-      exact indexSet (show D i ≤ _ by omega) (by rw [e, pow_add, mul_assoc]; exact mul_mem (hVolumeBound.tau_pow_mem r _ _) (hIndexJ i))⟩
+      exact indexSet (show D i ≤ _ by omega) (by rw [e, pow_add, mul_assoc]; exact mul_mem (PowerSeriesFrobeniusLifts.tau_pow_mem r _ _) (hIndexJ i))⟩
   obtain ⟨u, π, hu, hπ, pd', -⟩ := ad d j hTwiceJLeD
   have := pd'.2.2.1
   have hPiMulTauPow : ∀ z : r.O, π.1 * (r.τ.1 ^ j * z) = p * z := fun z => by
     rw [hπ, mul_assoc, ← mul_assoc _ _ z, ← mul_pow, Units.inv_mul, one_pow, one_mul]
   have le : ∀ (v : r.A d) z, v.1 = p * z → Ideal.span {v} ≤ (Ideal.span {(p : r.O)}).comap (r.A d).subtype := fun v z h =>
     (Ideal.span_singleton_le_iff_mem _).2 (Ideal.mem_span_singleton.2 ⟨z, h⟩)
-  obtain ⟨x₂, ⟨hLiftSpec, t2⟩, -⟩ := o.intervalProjection2 _ _ (isAdicComplete_span_of_mem pd'.2.2.2.2.1) (Ideal.mem_span_singleton.2 ⟨⟨_, hVolumeBound.tau_pow_mem r d j⟩, Subtype.ext
+  obtain ⟨x₂, ⟨hLiftSpec, t2⟩, -⟩ := o.intervalProjection2 _ _ (isAdicComplete_span_of_mem pd'.2.2.2.2.1) (Ideal.mem_span_singleton.2 ⟨⟨_, PowerSeriesFrobeniusLifts.tau_pow_mem r d j⟩, Subtype.ext
     (by simpa using (hPiMulTauPow 1).symm)⟩) ((r.ι.codRestrict _ (iA d)).comp x₁) (fun i => ⟨_, iA d (x₁ (a.t i))⟩ + π * ⟨_, hj (.inl i)⟩)
     fun i => Ideal.mem_span_singleton.2 ⟨_, add_sub_cancel_left _ _⟩
   obtain rfl : (r.A d).subtype.comp x₂ = x := (o.intervalProjection2 _ _ primes.2 (Ideal.mem_span_singleton_self _) _ _ fun i => m1 _).unique

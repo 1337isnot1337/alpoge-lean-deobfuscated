@@ -10,10 +10,10 @@ import P.PureShimura.G.GramFactorContinuityAndBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hKDLeW
+namespace PureShimura2.HolomorphicDomainCharts
 open Matrix Complex Metric Filter Topology MeasureTheory
 open W (FrameworkConditions norm2)
-open hPowDiv2 (domainSeparation realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound NumericalBounds RankStatement liftStatement TwistedTorsionFiberOfHeightBounds FiberDegreeConstancy hasGraphSizeBound isInvariantGroupMeasure)
+open SubdataAndModularForms (domainSeparation realScaledPeriod HasPairedFlagTransfer ModelDimensionFormula QuadraticFieldExtensionBound NumericalBounds RankStatement liftStatement TwistedTorsionFiberOfHeightBounds FiberDegreeConstancy hasGraphSizeBound isInvariantGroupMeasure)
 open EntrywiseAnalyticAt (blockMinGram tensor2 ProjectiveThetaImageInvariance)
 variable {D : Datum2} {gp : QuadraticFieldExtensionBound}
 
@@ -138,4 +138,4 @@ theorem proj (cn : ProjectiveThetaImageInvariance) (height_bound_of_offdiag : Fu
     rw [hSmulY, hBase52]
     exact hPhi g g.2 (by rw [← hSmulY]; exact lt _ (by nlinarith [S.c1, mul_pos hBPos t0]))
   rwa [S.basePoint17, hSmulY, hBase52] at this
-end PureShimura2.hKDLeW
+end PureShimura2.HolomorphicDomainCharts

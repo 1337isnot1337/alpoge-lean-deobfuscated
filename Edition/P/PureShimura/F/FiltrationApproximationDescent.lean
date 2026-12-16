@@ -9,11 +9,11 @@ import P.PureShimura.A.ArithmeticMonodromyReductionSteps
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.CellAssignment
+namespace PureShimura2.PadicLevelBounds.CellAssignment
 open Matrix Polynomial
 open L (harm)
 open E (ComplexSubfield)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 
 theorem additional_joint_input_proof {n l : ℕ} [Fact l.Prime] {x : Fin n → ℚ_[l]} {z : ℚ_[l]} {t : ℝ} {m : ℕ} (ht : t * l ^ m < l)
     (H : ∀ s, 0 ≤ s → (∀ i, ‖x i‖ ≤ s) → ‖z‖ ≤ t * s) {s : ℝ} (s0 : 0 ≤ s) (h : ∀ i, ‖x i‖ ≤ s) : ‖z‖ ≤ ((l : ℝ) ^ m)⁻¹ * s := by
@@ -179,4 +179,4 @@ theorem step_of_residuePowerLifting (hE : ResiduePowerLifting) : DeepCongruenceI
       · exact pt _ (h ▸ s.proj2.1.mu.2.2.2.2.1)
       · rw [h, sub_self, mulVec_zero])
     rwa [mulVec_mulVec, c1, ← mulVec_mulVec, e2] at this
-end PureShimura2.hEAux7.CellAssignment
+end PureShimura2.PadicLevelBounds.CellAssignment

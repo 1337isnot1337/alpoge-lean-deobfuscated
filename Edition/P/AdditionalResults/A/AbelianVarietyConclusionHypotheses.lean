@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace TorsionPoints2
 open NumberFieldHeights4 Module Matrix CategoryTheory MonObj
-open Siegel2.hErrorNonneg2 (ComplexSubfield)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield)
 open Fintype (card)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 

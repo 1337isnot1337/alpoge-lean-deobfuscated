@@ -13,7 +13,7 @@ public import Mathlib.RingTheory.Derivation.Basic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial
 
 section Flow
@@ -55,4 +55,4 @@ def IsTranslationInvariant (H : MvPolynomial (Fin g) k) (w : Fin g → k) : Prop
 
 end AuxiliaryElimination
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

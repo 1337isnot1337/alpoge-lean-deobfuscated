@@ -9,7 +9,7 @@ import P.Periods.E.EntireFunctionZeroSets
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix Complex ArithmeticCore.AbelianHeights2
+open Transcendence.K Transcendence.K.PiIExponential Matrix Complex ArithmeticCore.AbelianHeights2
 
 variable {g M : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 

@@ -81,9 +81,9 @@ theorem translate_shift_period (hN : ∀ l ∈ X.lattice, translateWitt q (withT
     norm_cast
     push_cast
     linear_combination 2 * N * hz
-  refine ⟨?_, (hBetaLe5.ex_eq_of_sub_even (q * N * z) (by rw [e]; push_cast; ring)).trans hBetaLe5.ex_zero⟩
-  conv_rhs => rw [← hN _ (nsmul_mem hl (2 * n)), translate_translate2, smul_smul, mul_comm N, hBetaLe5.sym_antisymm, e]
-  rw [hBetaLe5.ex_eq_of_sub_even (t := 0) (-(q * N * z)) (by push_cast; ring), hBetaLe5.ex_zero, one_smul, withTensor_add2]
+  refine ⟨?_, (PiIExponential.ex_eq_of_sub_even (q * N * z) (by rw [e]; push_cast; ring)).trans PiIExponential.ex_zero⟩
+  conv_rhs => rw [← hN _ (nsmul_mem hl (2 * n)), translate_translate2, smul_smul, mul_comm N, PiIExponential.sym_antisymm, e]
+  rw [PiIExponential.ex_eq_of_sub_even (t := 0) (-(q * N * z)) (by push_cast; ring), PiIExponential.ex_zero, one_smul, withTensor_add2]
 
 theorem weak_translate (h : IsWeakLatticeSection X.Ω X.lattice q F) (t : RatCharSpace (Fin g)) :
     IsWeakLatticeSection X.Ω X.lattice q (translateWitt q (withTensor t) F) := by
@@ -100,7 +100,7 @@ theorem conj_eval_of_weak_period (N₀ : N ≠ 0) (hN : ∀ l ∈ X.lattice, tra
   obtain ⟨x, hx⟩ := exists_labelSymmetry (X := X) σ (mul_ne_zero n₁ m₀) a
   rw [e x (hx.mono (mul_ne_zero n₁ m₀) (dvd_mul_left _ _))]
   obtain ⟨l, hl, rfl⟩ := h.exists_eq_add_nsmul (hx.mono (mul_ne_zero n₁ m₀) (dvd_mul_right _ _)) n₁
-  simpa [translateWitt, sym, hBetaLe5.ex_zero] using congrFun (translate_shift_period hN (h.smul_mem_of_mem_integral_lattice n₁ ha) hl).1 0
+  simpa [translateWitt, sym, PiIExponential.ex_zero] using congrFun (translate_shift_period hN (h.smul_mem_of_mem_integral_lattice n₁ ha) hl).1 0
 
 theorem conj_eval_of_section (h' : IsLatticeSection X.Ω X.lattice q F') (c : ConjugateOnRationalClasses σ.1 (X.action σ) F F') (n₀ : n ≠ 0)
     (ha : n • a ∈ X.lattice) (h : HasLabelSymmetry (X.action σ) (2 * n) a a') : σ.1 (F (withTensor a)) = F' (withTensor a') :=
@@ -159,7 +159,7 @@ theorem conjugate_one (h : IsLatticeSection X.Ω X.lattice q F) : ConjugateOnRat
   obtain ⟨n, n₀, ha⟩ := X.exists_nsmul_mem a
   refine ⟨2 * n * 1, by positivity, fun a' h' => ?_⟩
   obtain ⟨l, hl, rfl⟩ := HasLabelSymmetry.exists_eq_add_nsmul (a' := a) (by rw [map_one]; rfl) h' (by positivity)
-  simpa [translateWitt, sym, hBetaLe5.ex_zero] using congrFun (translate_shift_period (N := 1) (by simpa only [one_smul] using h.2) ha hl).1.symm 0
+  simpa [translateWitt, sym, PiIExponential.ex_zero] using congrFun (translate_shift_period (N := 1) (by simpa only [one_smul] using h.2) ha hl).1.symm 0
 
 theorem conjugate_comp2 (h' : IsLatticeSection X.Ω X.lattice q F') (h'' : IsLatticeSection X.Ω X.lattice q F'')
     (c : ConjugateOnRationalClasses σ.1 (X.action σ) F F') (c' : ConjugateOnRationalClasses τ.1 (X.action τ) F' F'') :

@@ -10,14 +10,14 @@ import P.PureShimura.G.GaloisFixingSubgroupsAndLevels
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EffectiveLieBound.SubstitutionDerivativeSystem
-open Matrix NumberField Module L hEAux7.AdelicCongruence B Filter Topology
+open Matrix NumberField Module L PadicLevelBounds.AdelicCongruence B Filter Topology
 open Transfer4 (RulePiece queryKey Lower2 logT ForwardStep)
 open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix IsConjugateAtLevel DiscriminantBoundOfDefinition PolynomialBoundOfLogDescent)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
 open GeometricPointStabilizers.R (supported_on_mono integralSize_mono2 forwardStep_mono span_le_of_real_mem conj_mem_degreeBlock bracket_mem_complexSpan mem_degreeBlock2 complexMatrix_mulVec_ratToComplex map_mulVec2 complexMatrix_map_ringEquiv)
-open hEAux7 (Val RationalPeriodMap Place2 padicVal)
+open PadicLevelBounds (Val RationalPeriodMap Place2 padicVal)
 open PureShimura2.LT (hLowBound3 ad_ratToComplex ratToComplex_ad_mulVec)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open scoped IntermediateField
 section
 variable {n m : ℕ} {L : LieLattice2 n} {l : ℕ} [Fact l.Prime]
@@ -30,7 +30,7 @@ theorem ad_mulVec_eq_zero_of_fixed {g : SquareMatrix n ℚ_[l]} {a b} (h : BoxIn
     simp [smul_mulVec, sub_mulVec, pow_mulVec_of_fixed e])
 theorem embed_comp_ratVec (κ : ℚ_[l] →+* ℂ) (a : Vec2 n ℚ) : κ ∘ indexMap2 a = hLowBound3 n a := funext fun _ => map_ratCast κ _
 theorem ad_embed_eq_zero_iff (κ : ℚ_[l] →+* ℂ) {a b : Vec2 n ℚ_[l]} : ad L ℂ (κ ∘ a) *ᵥ (κ ∘ b) = 0 ↔ ad L ℚ_[l] a *ᵥ b = 0 := by
-  rw [← ad_map_ringHom, ← hEAux7.AdelicCongruence.comp_mulVec_eq_map_mulVec2]
+  rw [← ad_map_ringHom, ← PadicLevelBounds.AdelicCongruence.comp_mulVec_eq_map_mulVec2]
   exact ⟨fun h => funext fun i => (map_eq_zero κ).1 (congrFun h i), fun h => h ▸ funext fun _ => map_zero κ⟩
 theorem mem_baseChange_of_ad_zero {t : Vec2 n ℚ} {b} (h : ad L ℂ (hLowBound3 n t) *ᵥ b = 0) : b ∈ degreeBlock (LinearMap.ker (ad L ℚ t).mulVecLin) :=
   mem_rationalSpan_iff_forall_functional.2 fun φ => funext fun i => by
@@ -58,7 +58,7 @@ theorem of_rational_approx {U : RationalSubspace D.n} {N N' : ℕ} (o : 0 < N') 
     ∀ x ∈ U, ((N : ℚ) • matrixCentralizer a - matrixCentralizer b) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0) : D.PrimePowerOrbitLocalSpec U N' := ⟨o, fun a => by
   obtain ⟨b, b', f, u, k⟩ := h a
   exact ⟨b', f ▸ U.smul_mem q u, fun x v => by rw [f, ← e, mul_smul, ← smul_sub, smul_dotProduct, k x v, smul_zero]⟩⟩
-theorem main_theorem8 (gen : PrimeToPTorsionGeneration) (hBaseInput15 : StripCentralizerStructure) (hFlatRep : FixedVectorCommutation) (log : LogarithmExistence) (hIndex2 : NumberFieldGaloisIndex) (main_statement_of_component_inputs : BoundedDiagonalTorsion) (projectiveNumerator : hEAux7.BoundedSplitPrimeForPairs) : ExtImpliesLocalDataBounds S := fun x ty D U₀ s cr => by
+theorem main_theorem8 (gen : PrimeToPTorsionGeneration) (hBaseInput15 : StripCentralizerStructure) (hFlatRep : FixedVectorCommutation) (log : LogarithmExistence) (hIndex2 : NumberFieldGaloisIndex) (main_statement_of_component_inputs : BoundedDiagonalTorsion) (projectiveNumerator : PadicLevelBounds.BoundedSplitPrimeForPairs) : ExtImpliesLocalDataBounds S := fun x ty D U₀ s cr => by
   obtain ⟨r₀, _, r2, hRSpec⟩ := x.hIgnore.1 D U₀ s
   obtain ⟨_, _, _, _, _, _, _, _, d⟩ := cr
   obtain ⟨c, c', -, hIgnore⟩ := x.hIgnore.2.2.1 x.ar.1 D (unit_square_roots_finite_field s) ⟨by_contra fun e => d.cut.chartData2.1.1 (funext fun i => absurd i.pos e),

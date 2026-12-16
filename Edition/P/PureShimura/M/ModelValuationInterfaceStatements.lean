@@ -9,7 +9,7 @@ import P.PureShimura.M.ModularFunctionBoundStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc
+namespace PureShimura2.ModelValuationsAndHeights
 open Matrix MvPolynomial
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation heightBound24 isGaussValued logDerivIntegral logDerivIntegralityExtends boundedIntegralFromGaloisBound
 open EntrywiseAnalyticAt (blockMinGram)
@@ -47,24 +47,24 @@ def heightBound24 : Prop := forAllCoordinateEmbeddings fun c D _ M w z Δ => ∀
   ∀ Ξ : Finset _, ↑Ξ ⊆ D.X → ∃ s 𝔇, GaussianRayAgreement D z Ξ ((Δ + B + Real.log (1 + Ξ.card) + 2) ^ c) s 𝔇 ∧ (∃ h, IsGoodSection D β M w s 𝔇 h) ∧
     ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic ((Δ + B + Real.log (1 + Ξ.card) + 2) ^ c) d ∧ IntegralBoundedRelation D.X ((Δ + B + Real.log (1 + Ξ.card) + 2) ^ c)
       (w * (domainComplexDimension D + 1) + 1) (fun y => d * (lam * directionalJetDet D β s y ^ w)) s
-def ModelProjectiveEmbeddingBounds (S : Scheme2) : Prop := ∀ D₀, hPowDiv2.hasBoundedRepresentationData D₀ → ∀ n, ∃ (c : ℕ) (r : Datum2 → ℕ → ℕ)
+def ModelProjectiveEmbeddingBounds (S : Scheme2) : Prop := ∀ D₀, SubdataAndModularForms.hasBoundedRepresentationData D₀ → ∀ n, ∃ (c : ℕ) (r : Datum2 → ℕ → ℕ)
   (z : ∀ D M, Vec2 D.n ℝ → Fin (r D M) → ℂ), ∀ D ι X M, isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι X X → 0 < M → 3 ∣ M → M ≤ X →
   (∃ w, CoordinateRankEmbedding D M w (z D M) ((X + 2) ^ c) ∧ scaledOrbitSet D M w ((S.C D).θ M) (z D M) ∧ ∀ Ξ : Finset _, ↑Ξ ⊆ D.X →
     ∃ s 𝔇 β h, GaussianRayAgreement D (z D M) Ξ ((X + Real.log (1 + Ξ.card) + 2) ^ c) s 𝔇 ∧ IsGoodSection D β M w s 𝔇 h) ∧
   ∀ D' ι' M', isIrreducibleDatum D' → AdmissibleExtension D₀ D' ι' X X → 0 < M' → 3 ∣ M' → M' ≤ X → ∃ w w' : ℕ, 0 < w ∧ 0 < w' ∧ w + w' ≤ (X + 2) ^ c ∧
     ∀ N : ℕ, 0 < N → ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic ((X + Real.log N + 2) ^ c) d ∧ ∀ α, AdmissibleExtension D' D α N X → (∀ i k, (α i k).den ∣ N) →
       ∃ j, D'.IsHolomorphicAtIdentity j ∧ ExplicitAbc D'.X ((X + Real.log N + 2) ^ c) d w w' (fun y => j y • z D M (reindexRat α y)) (z D' M')
-theorem model_embedding_bounds_to_lift (S : Scheme2) (h : ModelProjectiveEmbeddingBounds S) : hPowDiv2.ModelProjectiveEmbeddingBounds S := fun D₀ h₀ n => by
+theorem model_embedding_bounds_to_lift (S : Scheme2) (h : ModelProjectiveEmbeddingBounds S) : SubdataAndModularForms.ModelProjectiveEmbeddingBounds S := fun D₀ h₀ n => by
   obtain ⟨c, r, z, hz⟩ := h D₀ h₀ n
   refine ⟨c, r, z, fun D ι X M a b c d e f => ?_⟩
   obtain ⟨⟨w, h1, h2, h3⟩, h4⟩ := hz D ι X M a b c d e f
   exact ⟨⟨w, h1, h2⟩, fun Ξ hXi => let ⟨s, 𝔇, _, _, h5, _⟩ := h3 Ξ hXi; ⟨s, 𝔇, h5⟩, h4⟩
 def LocalExpansionAssembly : Prop := ModelChartReductionBridge → LinearRelationBound
-def LambdaPowerConstancyStage : Prop := ModelChartReductionBridge → hPowDiv2.QuotientGrowthBound → LinearRelationBound → existsGoodWronskianScalar
+def LambdaPowerConstancyStage : Prop := ModelChartReductionBridge → SubdataAndModularForms.QuotientGrowthBound → LinearRelationBound → existsGoodWronskianScalar
 def UniformDimensionBoundStage : Prop := ModelChartReductionBridge → LinearRelationBound → uniformDimensionWitnessBound
 def UniformizationReduction : Prop := ModelChartReductionBridge → existsUnitJacobianMinor → GaloisTransportOfLieDomains → GaloisTransportOfHomomorphisms → LevelThreeSpecialSetSpec → ∀ S, RationalImageAndCanonicalHeightBound S
-def FiniteSetRayWitnessStage : Prop := ThetaBaseExistence → ModelChartReductionBridge → hPowDiv2.QuotientGrowthBound → PrimeZeroLocusOpenDense → PeriodRepresentationOfChartBounds → DenseTransverseLinearMaps → heightBound24
-def DomainComparisonMultiplierStage : Prop := ThetaBaseExistence → ModelChartReductionBridge → hPowDiv2.QuotientGrowthBound → PrimeZeroLocusOpenDense → derivationExtends → ChartBallJacobianDetBound → existsUnitJacobianMinor → analyticFiber → zeroTubeVolumeBound → remezPolynomialBound → logDerivValencyBound → heightBound24 → crossIntegralityBound
-def uniformFromCore : Prop := ∀ S, ModelChartReductionBridge → hPowDiv2.boundedSectionSpan → hPowDiv2.boundedPointVanishingCriterion → hDivMulLe.boundedHeightBasis → hPowDiv2.thetaFrameFromSpanningSections S → RationalImageAndCanonicalHeightBound S → existsGoodWronskianScalar → heightBound24 → crossIntegralityBound → uniformDimensionWitnessBound → hPowDiv2.embeddingFactorizationBound → hDivMulLe.nonvanishingAtTranslate → hDivMulLe.ExistsBoundedModularForm → ModelProjectiveEmbeddingBounds S
+def FiniteSetRayWitnessStage : Prop := ThetaBaseExistence → ModelChartReductionBridge → SubdataAndModularForms.QuotientGrowthBound → PrimeZeroLocusOpenDense → PeriodRepresentationOfChartBounds → DenseTransverseLinearMaps → heightBound24
+def DomainComparisonMultiplierStage : Prop := ThetaBaseExistence → ModelChartReductionBridge → SubdataAndModularForms.QuotientGrowthBound → PrimeZeroLocusOpenDense → derivationExtends → ChartBallJacobianDetBound → existsUnitJacobianMinor → analyticFiber → zeroTubeVolumeBound → remezPolynomialBound → logDerivValencyBound → heightBound24 → crossIntegralityBound
+def uniformFromCore : Prop := ∀ S, ModelChartReductionBridge → SubdataAndModularForms.boundedSectionSpan → SubdataAndModularForms.boundedPointVanishingCriterion → ModularFunctionBounds.boundedHeightBasis → SubdataAndModularForms.thetaFrameFromSpanningSections S → RationalImageAndCanonicalHeightBound S → existsGoodWronskianScalar → heightBound24 → crossIntegralityBound → uniformDimensionWitnessBound → SubdataAndModularForms.embeddingFactorizationBound → ModularFunctionBounds.nonvanishingAtTranslate → ModularFunctionBounds.ExistsBoundedModularForm → ModelProjectiveEmbeddingBounds S
 
-end PureShimura2.hLtMulDivSucc
+end PureShimura2.ModelValuationsAndHeights

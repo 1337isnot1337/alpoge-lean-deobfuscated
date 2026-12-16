@@ -9,10 +9,10 @@ import P.PureShimura.G.GradedAutomorphicFunctionAlgebra
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.WeightProof
+namespace PureShimura2.ModularFunctionBounds.WeightProof
 open Matrix Siegel2 SubmoduleModel
 open W (reindexRat realSquareMatrix FrameworkConditions IsTrivialOn Pair hasBoundedDenominator)
-open hPowDiv2 (symplecticTrace Db hPolar neatCompatibleMonoid ApproximableFamily taggedConsistencyRows IsBoundedIsogeny2 SeparatedByPoints queryKey)
+open SubdataAndModularForms (symplecticTrace Db hPolar neatCompatibleMonoid ApproximableFamily taggedConsistencyRows IsBoundedIsogeny2 SeparatedByPoints queryKey)
 variable {m g g' X Y B : ℕ} {D : Datum2} {ρ : Fin D.n → SquareMatrix m ℚ} {ψ a e' e₂ : SquareMatrix m ℚ} {z : SquareMatrix m ℝ} {t : Fin 2 → SquareMatrix D.n ℚ} {e : Fin 2 → SquareMatrix m ℚ}
   {x x' y : Vec2 D.n ℝ} {q : ℚ} {i : Fin 2} {l l' : SquareMatrix D.n ℚ} {S T : Matrix (SymplecticIndex g) (Fin m ⊕ SymplecticIndex g') ℚ}
   {S' T' : Matrix (Fin m ⊕ SymplecticIndex g') (SymplecticIndex g) ℚ} {σ : CoordinateFamily g'} {h k : SquareMatrix D.n ℝ}
@@ -156,4 +156,4 @@ theorem sector_and_auxiliary_inputs (d : Db Y S) (d' : Db Y S') {A : Set (Vec2 D
   exact (complex_structure_properties g).2.1 (ok v).1 (ac _ (ok u).1).1 (((IsUnit.of_mul_eq_one _ hMulInv).map (Rat.castHom ℝ).mapMatrix).mul_right_cancel
     (((eq y u _ v).2 (hMapEq ▸ hGammaBound y u.2)).symm.trans (ac _ (ok u).1).2))
 
-end PureShimura2.hDivMulLe.WeightProof
+end PureShimura2.ModularFunctionBounds.WeightProof

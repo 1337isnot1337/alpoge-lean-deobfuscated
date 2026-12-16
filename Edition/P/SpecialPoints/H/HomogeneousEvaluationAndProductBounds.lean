@@ -12,10 +12,10 @@ set_option autoImplicit false
 set_option linter.all false
 noncomputable section
 namespace PureShimuraBounds2.HomogeneousEvaluationBounds
-open PureShimura2 Matrix PureShimura2.L MvPolynomial PureShimuraBounds2.K PureShimuraBounds2.Setup6 PureShimuraBounds2.Ackermann2 PureShimuraBounds2.hBetaLe5.ThetaPairInvariance
+open PureShimura2 Matrix PureShimura2.L MvPolynomial PureShimuraBounds2.K PureShimuraBounds2.Setup6 PureShimuraBounds2.Ackermann2 PureShimuraBounds2.ThetaCoordinateBounds.ThetaPairInvariance
 open Siegel2 (MatrixFamily SymplecticIndex LayeredIndex NonzeroScalarProportional intToRat toR intMatrixToReal2 thetaConstantAtLevel siegelProof)
-open hBetaLe5 (HasBoundedProjectiveCoords fiberTranslationCentralizer complex_invariant_mono)
-open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2 grading_rep)
+open ThetaCoordinateBounds (HasBoundedProjectiveCoords fiberTranslationCentralizer complex_invariant_mono)
+open ModularFunctionBounds.GradedRelations (mem_coefficientSpace_iff2 grading_rep)
 attribute [local irreducible] PureShimuraBounds2.A
 variable {g R : ℕ} {D : Datum2}
 theorem hScaledBound (relation_consequence_of_bounds : MinimalSubspaceSpanBound) {ρ π} (s : LinearGroup.IsSiegelModel (g := g) D ρ π) (exists_model_with_given_periods : ScaleAtLeast65536 R) (nR : D.n ≤ R) (scaleMatReal : g ≤ R) (h1 : ∀ i, ReducedFourVertexData R (ρ (Pi.single i 1)))
@@ -31,8 +31,8 @@ theorem hScaledBound (relation_consequence_of_bounds : MinimalSubspaceSpanBound)
   let U : Set (MatrixFamily g ℤ) := {M | (∃ x ∈ D.partner (π τ), intToRat M = ρ x) ∧ ∀ p q, |M p q| ≤ A 12 R}
   have hUComm : ∀ M ∈ U, ∀ M' ∈ U, M * M' = M' * M := by
     rintro M ⟨⟨x, u, e⟩, -⟩ M' ⟨⟨x', u', e'⟩, -⟩
-    refine Siegel2.hErrorNonneg2.T.intToRat_injective ?_
-    rw [Siegel2.hErrorNonneg2.T.rat_matrix_mul, Siegel2.hErrorNonneg2.T.rat_matrix_mul, e, e', ← sub_eq_zero, ← s.2.2.2.1, mem_centralizer_iff2.1 (LinearGroup.CoordinateAgreement.shift_derivation_eq_bot_iff.1 cm u') x u, map_zero]
+    refine Siegel2.ThetaAndLieBounds.T.intToRat_injective ?_
+    rw [Siegel2.ThetaAndLieBounds.T.rat_matrix_mul, Siegel2.ThetaAndLieBounds.T.rat_matrix_mul, e, e', ← sub_eq_zero, ← s.2.2.2.1, mem_centralizer_iff2.1 (LinearGroup.CoordinateAgreement.shift_derivation_eq_bot_iff.1 cm u') x u, map_zero]
   have sp : Siegel2.hcLe2 τ ∈ Submodule.span ℝ ((fun M : MatrixFamily g ℤ => M.map (Int.cast : ℤ → ℝ)) '' U) := by
     generalize e : Submodule.span ℝ ((fun M : MatrixFamily g ℤ => M.map (Int.cast : ℤ → ℝ)) '' U) = W
     rw [s.2.2.2.2.2 τ m]
@@ -52,7 +52,7 @@ theorem hScaledBound (relation_consequence_of_bounds : MinimalSubspaceSpanBound)
     rintro (p | p) (q | q) <;> simp [J, one_apply] <;> split_ifs <;> simp
   exact ⟨m, U, fun M u => ⟨hUComm M u, (Commute.span_left (by
     rintro _ ⟨M', u', rfl⟩
-    exact (Siegel2.hErrorNonneg2.T.intMatrixToReal_mul3 _ _).symm.trans ((congrArg intMatrixToReal2 (hUComm M' u' M u)).trans (Siegel2.hErrorNonneg2.T.intMatrixToReal_mul3 _ _))) _ sp).eq, (neg_le_abs _).trans
+    exact (Siegel2.ThetaAndLieBounds.T.intMatrixToReal_mul3 _ _).symm.trans ((congrArg intMatrixToReal2 (hUComm M' u' M u)).trans (Siegel2.ThetaAndLieBounds.T.intMatrixToReal_mul3 _ _))) _ sp).eq, (neg_le_abs _).trans
       ((abs_sum_le_card_mul_bound fun p => abs_matrix_mul_entry_le_card_mul (abs_matrix_mul_entry_le_card_mul (abs_matrix_mul_entry_le_card_mul j (N := Mᵀ) fun p q => u.2 q p) j) u.2 p p).trans (Int.ofNat_le.2 (by repeat' first | exact standardProductBasis ‹_› | exact up ‹_› | exact constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply Setup6.ad exists_model_with_given_periods | apply segmentProfile exists_model_with_given_periods | apply scale2 exists_model_with_given_periods)))⟩, sp⟩
 theorem homogeneous_eval_mem_mul_grade {κ : Type} {Λ k j} {s : Vec2 D.n ℝ → κ → ℂ} (h : ∀ i, (s · i) ∈ invariantFormsSubmodule Λ k) {P : MvPolynomial κ ℂ} (p : P.IsHomogeneous j) :
     (fun y => eval (s y) P) ∈ invariantFormsSubmodule Λ (k * j) := ⟨HasLocalProductExpansion.eval_poly_mem_holomorphic_growth (fun i => (h i).1) P, fun γ u y v =>
@@ -75,14 +75,14 @@ theorem exists_mul_and_card_le {F : ℕ → ℕ} (hGrowth38 : MonotoneWithAckerm
   generalize Fintype.card σ = c at *
   refine ⟨_, rfl, le_trans ?_ (hGrowth38.le R), le_trans ?_ (hGrowth38.le R), le_trans ?_ (hGrowth38.le R), le_trans ?_ (hGrowth38.le R)⟩ <;>
   repeat' first | exact standardProductBasis ‹_› | exact constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply Setup6.ad exists_model_with_given_periods | apply segmentProfile exists_model_with_given_periods | apply scale2 exists_model_with_given_periods
-theorem combined_bound_of_structural_inputs (go : ZilberPink3.UniformThetaBoundsAndRelations) (lv : PureShimura2.F.CanonicalHeights2) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (nu : HasLocalProductExpansion.NumericalBounds) (cl : hBetaLe5.SchemeClassFromZeroBound) : ShimuraComponentBounds.H.nearbyFixedPointAssembly := by
+theorem combined_bound_of_structural_inputs (go : ZilberPink3.UniformThetaBoundsAndRelations) (lv : PureShimura2.F.CanonicalHeights2) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (nu : HasLocalProductExpansion.NumericalBounds) (cl : ThetaCoordinateBounds.SchemeClassFromZeroBound) : ShimuraComponentBounds.H.nearbyFixedPointAssembly := by
   intro siegel_height_statement_assembly _ _ relation_consequence_of_bounds _ hRelation hHeight F S hGrowth38 nm hPaired val g D ρ π s M R hEight hScale scaleMatReal sd h1
   obtain ⟨⟨hGo, -⟩, hT⟩ := (go g M (hEight.mono (by decide) le_rfl)).pure
   have hRM : logT M R := ⟨hEight.1, hEight.dvd_of_le (by norm_num) (GrowthBounds.le_E_of_le 8 (by omega)), hGo.le.1.trans hScale⟩
   obtain ⟨Λ, k, m, H, t, hLambda, km, ht, H0, hBounds⟩ := siegel_height_statement_assembly g D ρ π s M _ R hGo.grading_rep hRM.2.1 sd.1 scaleMatReal hRM.2.2 sd.2.1.1
   obtain ⟨rr, ⟨w, hW, ⟨𝒯, b, -⟩, hRr, hRr2, -, full⟩, -⟩ := nm.nm D M R sd hRM
   obtain ⟨e, e1, hE⟩ := hRelation g M _ hGo hT
-  replace val : hBetaLe5.Val F D R ((S.C D).θ M) := val D M R sd hRM
+  replace val : ThetaCoordinateBounds.Val F D R ((S.C D).θ M) := val D M R sd hRM
   generalize (S.C D).θ M = θ at *
   have Q := (hPaired D R sd).1
   have hLe := (grading_rep (D := D) hRM.1 hRM.2.1).1
@@ -109,7 +109,7 @@ theorem combined_bound_of_structural_inputs (go : ZilberPink3.UniformThetaBounds
     obtain ⟨τ, o, rfl⟩ := s.2.2.2.2.1.2.2 c.1.1
     have z := u0.trans hF4
     obtain ⟨K, k1_2, k2, -, a, a0, hA⟩ := hE _ _ (hScaledBound relation_consequence_of_bounds s exists_model_with_given_periods (sd.2.1.1.trans z) (scaleMatReal.trans z) (fun i => matrix_height_bound_mono2 (h1 i) z) o (c.mono (u _)))
-    have v := scale2 (j := 31) exists_model_with_given_periods (Setup6.ad (j := 30) (b := 2) exists_model_with_given_periods le_rfl (constantLift exists_model_with_given_periods (by decide))) (up (e1.trans (hBetaLe5.ack_monotone 30 (hScale.trans z))))
+    have v := scale2 (j := 31) exists_model_with_given_periods (Setup6.ad (j := 30) (b := 2) exists_model_with_given_periods le_rfl (constantLift exists_model_with_given_periods (by decide))) (up (e1.trans (ThetaCoordinateBounds.ack_monotone 30 (hScale.trans z))))
     refine ⟨a ^ m / H (π τ), div_ne_zero (pow_ne_zero _ a0) (H0 _ c.1.1), fun I => ?_⟩
     rw [← mul_assoc, div_mul_cancel₀ _ (H0 _ c.1.1), ht τ o, ← Fin.prod_const, ← Finset.prod_mul_distrib]
     exact AlgebraicHeight.alg_bound_mono (AlgebraicHeight.bounded_prod3 ((Finset.card_fin m).trans_le (standardProductBasis (standardProductBasis (m1.trans ((u _).trans hF4))))) fun l _ => hHeight _ K _ (hundred_le_lam exists_model_with_given_periods) k1_2.2.1
@@ -132,7 +132,7 @@ theorem combined_bound_of_structural_inputs (go : ZilberPink3.UniformThetaBounds
       fun γ i => ⟨i.1, _, rfl, i.2⟩
   obtain ⟨r, -, e⟩ := (b.sep _ x y p).2 ⟨γ, i, q ▸ e⟩
   refine (congrArg (eval · P) (funext fun i => ?_)).trans ((MixedShimura2.toFiltration_smul2 hP (c * r * (a ^ m / H (π τ))) _).trans (mul_eq_zero_of_right _
-    (Q.growthBound_scale _ u0 Λ _ ((Nat.mul_le_mul_left _ l).trans hD2) _ (hBetaLe5.subgroup_bound_mono hLambda ((le_of_le_ack hGrowth38 le_rfl).trans (u _))) (mem_coefficientSpace_iff2.2 (homogeneous_eval_mem_mul_grade f1 hP)) z _ x)))
+    (Q.growthBound_scale _ u0 Λ _ ((Nat.mul_le_mul_left _ l).trans hD2) _ (ThetaCoordinateBounds.subgroup_bound_mono hLambda ((le_of_le_ack hGrowth38 le_rfl).trans (u _))) (mem_coefficientSpace_iff2.2 (homogeneous_eval_mem_mul_grade f1 hP)) z _ x)))
   simp only [e, Pi.smul_apply, smul_eq_mul]
   ring
 end PureShimuraBounds2.HomogeneousEvaluationBounds

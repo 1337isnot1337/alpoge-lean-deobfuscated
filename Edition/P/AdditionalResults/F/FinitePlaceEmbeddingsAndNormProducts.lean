@@ -33,7 +33,7 @@ theorem exists_padic_embedding_above (w : FinitePlace6 K) : Nonempty (Coordinate
     rw [show ((p : 𝓞 AlgNumbers) : AlgNumbers) = p from map_natCast (algebraMap (𝓞 AlgNumbers) AlgNumbers) p, map_natCast,
       ArithmeticAuxiliaries.norm_nat_cast_lt_one_iff_dvd]
   have hpMem : (p : 𝓞 AlgNumbers) ∈ Q := by rwa [← h2, Ideal.mem_comap, map_natCast] at hPrime
-  obtain ⟨g, hg⟩ := hTwoLeC.exists_galois_conj_of_under_eq ℚ (PadicPrimeIdeal.padicPrimeIdeal e) Q (Ideal.ext fun x => by
+  obtain ⟨g, hg⟩ := GaloisActionOnAlgIntegers.exists_galois_conj_of_under_eq ℚ (PadicPrimeIdeal.padicPrimeIdeal e) Q (Ideal.ext fun x => by
     obtain ⟨n, rfl⟩ := Rat.ringOfIntegersEquiv.symm.surjective x
     rw [Ideal.mem_comap, Ideal.mem_comap, eq_intCast, map_intCast, key _ inferInstance m1,
       key _ h1.isPrime hpMem])

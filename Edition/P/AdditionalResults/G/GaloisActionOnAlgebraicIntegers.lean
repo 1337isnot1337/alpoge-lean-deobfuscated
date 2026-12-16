@@ -5,7 +5,7 @@ integers, and proves transitivity on prime ideals above the same base prime.
 
 import P.AdditionalResults.A.AlgebraicNumberInertiaPredicates
 
-namespace Hypotheses.hTwoLeC
+namespace Hypotheses.GaloisActionOnAlgIntegers
 
 open NumberField IntermediateField AbelianVarietyArithmetic
 section
@@ -51,4 +51,4 @@ variable {p : ℕ} [hp : Fact p.Prime] (e : AlgNumbers →+* PadicAlgCl p)
 end
 
 variable {p p' : ℕ} [Fact p.Prime] [Fact p'.Prime] {e : AlgNumbers →+* PadicAlgCl p} {e' : AlgNumbers →+* PadicAlgCl p'}
-end Hypotheses.hTwoLeC
+end Hypotheses.GaloisActionOnAlgIntegers

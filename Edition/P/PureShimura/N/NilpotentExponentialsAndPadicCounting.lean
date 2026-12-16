@@ -135,7 +135,7 @@ theorem expTower (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (ch :
   have m0 : ∀ a, 0 < M * l ^ (a + 1) := fun a => Nat.mul_pos M0 (pow_pos integerLogHeight _)
   have base_ad_cube_mul_vec : ∀ a, 3 ∣ M * l ^ (a + 1) := fun a => hCubeMul.trans (mul_dvd_mul_left _ (dvd_pow_self _ a.succ_ne_zero))
   choose r θ 𝒯 b using fun a => hDistLe6 D _ (m0 a) (base_ad_cube_mul_vec a)
-  choose k G using fun a => hFamilyBound2.exists_graded_framework (b a)
+  choose k G using fun a => OrbitClosuresAndStabilizers.exists_graded_framework (b a)
   have e : ∀ (g : boundedSubgroup o) γ, castMap2 γ = g.1.1 → (∀ x, g • x = act2 γ x) ∧ (realMatrix g.1.1).map Complex.ofReal = γ.1.map Int.cast := fun g γ p =>
     ⟨fun x => (congrArg (reindexRat · x) p).symm.trans (actOn_intCast_eq_arithmeticAction γ x), p ▸ Matrix.ext fun _ _ => by simp [realMatrix, castMap2]⟩
   have F : ∀ a, automorphicFunctions D.X (fun g : boundedSubgroup o => D.idx5 ((realMatrix g.1.1).map Complex.ofReal)) (EntrywiseAnalyticAt.P.relMatrix D) (DominatesLogIterates o a) = modularFormSet D (D.level2 (M * l ^ a)) := fun a =>
@@ -152,14 +152,14 @@ theorem expTower (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (ch :
   · exact congrArg (D.idx5 · x) ((congrArg (Matrix.map · Complex.ofReal) (ratMatrixToReal_mul _ _)).trans (Matrix.map_mul (f := Complex.ofRealHom)))
   · simpa using conj_mem_levelSubgroup_of_normBall (a := a + 1) (by omega) (levelSubgroup_subset_unitBall (one_mem (DominatesLogIterates o 0))) m
   · obtain ⟨γ, u, v⟩ := mem_levelSubgroup_iff.1 m
-    rw [hFamilyBound2.eq_of_action_eq (roundedWeight_le_scaled (base_ad_cube_mul_vec 0) u) (one_mem _) p (by rw [← (e g γ v).1, q, EntrywiseAnalyticAt.P.arithmeticAction_one_apply])] at v
+    rw [OrbitClosuresAndStabilizers.eq_of_action_eq (roundedWeight_le_scaled (base_ad_cube_mul_vec 0) u) (one_mem _) p (by rw [← (e g γ v).1, q, EntrywiseAnalyticAt.P.arithmeticAction_one_apply])] at v
     exact Subtype.ext (Units.ext (v.symm.trans cast_integral_matrix_one))
   · obtain ⟨γ, v, w⟩ := ((b a).sep x p y q).1 u
     obtain ⟨g, s, t⟩ := exists_mem_levelSubgroup_of_principal (o := o) v
     exact ⟨g, s, w.trans ((e g γ t.symm).1 x).symm⟩
   · have t := al D _ _ _ _ (m0 a) (base_ad_cube_mul_vec a) (b a) ⊤ D.y₀ ⟨EntrywiseAnalyticAt.P.base_point_mem_domain, fun _ _ _ _ => trivial, fun _ _ => mem_realSpan_top⟩
     rwa [show orbitSet (D.level2 _) (D.subspaceSlice ⊤ D.y₀) = D.X from Set.Subset.antisymm (by rintro _ ⟨γ, g, y, n, rfl⟩; exact action_mem_domain2 g n.1)
-      fun y n => hFamilyBound2.mem_orbit_self2 ⟨n, mem_realSpan_top⟩, Datum2.hFinMod, inf_eq_right.2 fun _ _ => mem_realSpan_top] at t
+      fun y n => OrbitClosuresAndStabilizers.mem_orbit_self2 ⟨n, mem_realSpan_top⟩, Datum2.hFinMod, inf_eq_right.2 fun _ _ => mem_realSpan_top] at t
 theorem gammaOrbit_eq (W : Set (Vec2 D.n ℝ)) : hbMem (DominatesLogIterates o a) W = orbitSet (D.level2 (M * l ^ a)) W := Set.ext fun _ =>
   ⟨fun ⟨g, m, x, p, e⟩ => let ⟨γ, u, v⟩ := mem_levelSubgroup_iff.1 m; ⟨γ, u, x, p, e.trans ((congrArg (reindexRat · x) v).symm.trans (actOn_intCast_eq_arithmeticAction γ x))⟩,
     fun ⟨γ, m, x, p, e⟩ => let ⟨g, u, v⟩ := exists_mem_levelSubgroup_of_principal (o := o) m; ⟨g, u, x, p, e.trans ((congrArg (reindexRat · x) v).trans (actOn_intCast_eq_arithmeticAction γ x)).symm⟩⟩
@@ -175,7 +175,7 @@ theorem algRoot (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (ch : 
   obtain ⟨c₀, e₀⟩ := norm_exp_nilpotent_le_pow h
   obtain ⟨c₁, e₁⟩ := exists_separated_family_in_ball o haStep (hNormHeight2 sp hEps) (by omega) hTrace h z0
   have m0 : ∀ a, 0 < M * l ^ (a + 1) := fun a => by positivity
-  have hMemF : ∀ k f, D.IsAutomorphicForm 3 k f → f ∈ T.F 0 k := fun k f p => (hTSpec 0).2.1 ▸ hFamilyBound2.weighted_sections_antitone (roundedWeight_le_scaled (by simpa using hZeroAddShift)) p
+  have hMemF : ∀ k f, D.IsAutomorphicForm 3 k f → f ∈ T.F 0 k := fun k f p => (hTSpec 0).2.1 ▸ OrbitClosuresAndStabilizers.weighted_sections_antitone (roundedWeight_le_scaled (by simpa using hZeroAddShift)) p
   have hEPos := E.pos.2.2.2.1
   have hApprox : hApprox14 T z w := ⟨hEPos, fun i => hMemF _ _ (E.coordForm i), fun y n => Function.ne_iff.1 fun e : z y = 0 => (E.exists_uniform_bound8 y (t1 ▸ n)).elim
     fun a h => h.1 (by rw [e, dotProduct_zero]), fun a k f p => by
@@ -184,7 +184,7 @@ theorem algRoot (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (ch : 
     fun _ _ _ _ _ _ _ _ _ _ G i v w a _ b c => HodgeDecomposition.exists_indep_subcoords_of_integral G i v w a b c, k1_2, k2⟩
   have hTransfer : ∀ a W, T.IsIrreducibleClosed a W → IsIrreducibleClosed D (M * l ^ (a + 1)) W := fun a W s => by
     have : ∀ Y, Siegel2.F.Closed2 D.X {f | ∃ k, D.IsAutomorphicForm (M * l ^ (a + 1)) k f} Y ↔ T.approxClosure a Y := fun Y => by
-      rw [AuxiliaryBounds.approxClosure_iff, hFamilyBound2.closed_iff, (hTSpec a).2.1, t1]
+      rw [AuxiliaryBounds.approxClosure_iff, OrbitClosuresAndStabilizers.closed_iff, (hTSpec a).2.1, t1]
       exact and_congr_right fun _ => forall₃_congr fun _ _ _ => ⟨fun ⟨f, ⟨k, p⟩, q⟩ => ⟨k, f, p, q⟩, fun ⟨k, f, p, q⟩ => ⟨f, ⟨k, p⟩, q⟩⟩
     exact ⟨(this _).2 s.1, s.2.1, fun Y Y' p q => s.2.2 Y Y' ((this _).1 p) ((this _).1 q)⟩
   obtain ⟨K, hK⟩ : ∃ K, K = 2 * S.card * ((W.domainComplexDimension D).factorial * (2 * w + 1) ^ W.domainComplexDimension D) * Δ * M ^ D.n ^ 2 := ⟨_, rfl⟩
@@ -203,7 +203,7 @@ theorem algRoot (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (ch : 
   have hMono : Monotone fun i => m * C ^ i := fun _ _ e => Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by omega) e)
   obtain ⟨j, hjNe⟩ := hApprox.ne x (t1 ▸ x1)
   obtain ⟨i, id, H⟩ := exists_level_card_bound hApprox (t2 ▸ fx) hS hOrbit6 (d := W.domainComplexDimension D) (Δ := fun a => Δ * (M * l ^ (a + 1)) ^ D.n ^ 2) (ℓ := fun i => c₀ * (m * C ^ i + 1))
-    (U := fun i => UniformBounds2 o h (m * C ^ i) B) (y := y) (fun a R d C Y e δ => hFamilyBound2.group_compatibility_of_lifts hModelInput9 (T.hFinMod a) R)
+    (U := fun i => UniformBounds2 o h (m * C ^ i) B) (y := y) (fun a R d C Y e δ => OrbitClosuresAndStabilizers.group_compatibility_of_lifts hModelInput9 (T.hFinMod a) R)
     (fun a => ⟨(hTSpec a).2.2.1, (hTSpec a).2.2.2, fun k f p => by_contra fun n => by
       rw [(hTSpec a).2.1] at p
       rw [t1] at n

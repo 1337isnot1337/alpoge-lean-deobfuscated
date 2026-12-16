@@ -152,7 +152,7 @@ theorem hermitianDomain2 {M : Fin (e + 1) → κ → ℤ} {n : ℕ} {H G : MvPol
     (l : ((n * k + n + 1 : ℕ) : ℝ) ^ (e + 2) + B₃ + Fintype.card κ + n ≤ B) : IntegralBoundedRelation Y B k (fun y => d * a y) b := by
   classical
   refine ⟨h, fun y hy s β z => ?_⟩
-  have hHomog11 : IsWeightedHomogeneous (hLtMulDivSucc.A.optionWeights k) G (n * k) := fun μ m => h1 (mem_support_iff.1 (g1 (mem_support_iff.2 m)))
+  have hHomog11 : IsWeightedHomogeneous (ModelValuationsAndHeights.A.optionWeights k) G (n * k) := fun μ m => h1 (mem_support_iff.1 (g1 (mem_support_iff.2 m)))
   have wt : ∀ μ ∈ G.support, μ none * k + ∑ j, μ (some j) = n * k := fun μ m => by
     simpa [Finsupp.weight_eq_sum, Fintype.sum_option] using hHomog11 (mem_support_iff.1 m)
   have cd : G.support.card ≤ (n * k + n + 1) ^ (e + 2) := by
@@ -162,10 +162,10 @@ theorem hermitianDomain2 {M : Fin (e + 1) → κ → ℤ} {n : ℕ} {H G : MvPol
     have := h2 μ (g1 m)
     exact Finset.mem_coe.2 (Fintype.mem_piFinset.2 fun o => Finset.mem_range.2 (Nat.lt_succ_of_le
       ((Finset.single_le_sum (f := μ) (fun _ _ => Nat.zero_le _) (Finset.mem_univ o)).trans (by rw [Fintype.sum_option]; omega))))
-  have o := hDivMulLe.GradedRelations.hDist7 h hy fun i => (z i).to_combined_input
+  have o := ModularFunctionBounds.GradedRelations.hDist7 h hy fun i => (z i).to_combined_input
   by_cases hPos40 : β < 0
   · refine ⟨o.1, o.2, .inl (norm_le_zero_iff.1 (le_of_forall_pos_le_add fun ε e0 => ?_))⟩
-    have := (hDivMulLe.GradedRelations.hDist7 h hy (l := s) (β' := (Real.log ε - B) / k) fun i => by
+    have := (ModularFunctionBounds.GradedRelations.hDist7 h hy (l := s) (β' := (Real.log ε - B) / k) fun i => by
       rw [by_contra fun c => hPos40.not_ge ((z i).nonneg_of_ne_zero c)]; exact W.CramerKernelSpan.topPath).2 (RingEquiv.refl ℂ)
     rwa [mul_div_cancel₀ _ (Nat.cast_ne_zero.2 hK6.ne'), add_sub_cancel, Real.exp_log e0, ← zero_add ε] at this
   rw [not_lt] at hPos40
@@ -185,12 +185,12 @@ theorem hermitianDomain2 {M : Fin (e + 1) → κ → ℤ} {n : ℕ} {H G : MvPol
       have := wt _ (mem_support_iff.2 m)
       simp only [Finsupp.optionElim_apply_none, Finsupp.optionElim_apply_some, Nat.add_eq_left] at this
       exact Finset.sum_eq_zero_iff.1 this j (Finset.mem_univ j)
-  obtain ⟨N, n1, hNRepresentation, hNBound⟩ := (hKProperties.sup2 l1).exists_root_of_pow_eq (p := hPowDiv2.FieldPredicate2.toFamily2 G (ignoreExtra M fun i => s * b y i)) (d := s ^ k * a y) (y := n)
-    (fun c => d0 (by simpa [hPowDiv2.FieldPredicate2.toFamily2, c2] using congrArg (Polynomial.coeff · n) c)) (fun i => by
-      rw [hPowDiv2.FieldPredicate2.toFamily2, Polynomial.coeff_map]
+  obtain ⟨N, n1, hNRepresentation, hNBound⟩ := (hKProperties.sup2 l1).exists_root_of_pow_eq (p := SubdataAndModularForms.FieldPredicate2.toFamily2 G (ignoreExtra M fun i => s * b y i)) (d := s ^ k * a y) (y := n)
+    (fun c => d0 (by simpa [SubdataAndModularForms.FieldPredicate2.toFamily2, c2] using congrArg (Polynomial.coeff · n) c)) (fun i => by
+      rw [SubdataAndModularForms.FieldPredicate2.toFamily2, Polynomial.coeff_map]
       exact eval₂_mem (fun μ _ => by rw [optionEquivLeft_coeff_coeff]; exact c1 _) fun j => sum_mem fun i _ =>
         mul_mem (intCast_mem _ _) ((le_sup_right : L ≤ _) (hLBound i (Finset.mem_univ i))))
-    ((hPowDiv2.FieldPredicate2.exists_coordinate_polynomial G fun o => o.elim (s ^ k * a y) (ignoreExtra M fun i => s * b y i)).trans (Eq.trans (congrArg (eval · G) (funext fun o => by
+    ((SubdataAndModularForms.FieldPredicate2.exists_coordinate_polynomial G fun o => o.elim (s ^ k * a y) (ignoreExtra M fun i => s * b y i)).trans (Eq.trans (congrArg (eval · G) (funext fun o => by
       cases o <;> simp [ignoreExtra, Finset.mul_sum, mul_left_comm])) ((estimates6.eval2_pow_mul_of_isWeightedHomogeneous (RingHom.id ℂ) hHomog11 s _).trans (mul_eq_zero_of_right _ (hComp11 y hy)))))
     (le_trans (Nat.cast_le.2 (Polynomial.natDegree_map_le.trans ((natDegree_optionEquivLeft ℂ G).le.trans
       (degreeOf_le_iff.2 fun μ m => h2 μ (g1 m))))) (ex n))

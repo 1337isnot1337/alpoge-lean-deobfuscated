@@ -9,7 +9,7 @@ set_option autoImplicit false
 
 open MvPolynomial Set
 
-namespace UniformBounds2.hAdjoin9
+namespace UniformBounds2.ValuationSpecialization
 variable {k Ω L ι ν σ : Type} [Field k] [Field Ω] [Field L] {O : ValuationSubring L}
 
 theorem comap_valuation_isEquiv5 (f : Ω →+* L) (O : ValuationSubring L) : (O.comap f).valuation.IsEquiv (O.valuation.comap f) :=
@@ -371,4 +371,4 @@ theorem pre {R μ : Type} [Field R] [Finite μ] [Algebra Ω R] [Algebra R L] [Al
   rw [Valuation.comap_apply, ← aeval_algebraMap_apply, e₁]
   exact valuation_aeval_eq_one_of_not_mem_vars _ _ _ hInj t i (U _ _) ht P p0 n
 
-end UniformBounds2.hAdjoin9
+end UniformBounds2.ValuationSpecialization

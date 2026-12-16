@@ -15,7 +15,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.On2
+namespace PureShimura2.FrobeniusChartsAndTransfer.On2
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra
 open Transfer4 (WeightedLieData)
 open SecondAuxIndex (AdmissibleRing)
@@ -40,4 +40,4 @@ theorem integrality_statement : integralConjugationStatement := fun n l H σ => 
   obtain ⟨δ, ⟨-, k, hk, s⟩, -⟩ := (h F ⟨r, trivial, q⟩ A).1 ⟨⟨⟨A, A', e, mul_eq_one_comm.1 e⟩, rfl⟩, a⟩
   exact intervalGrading γ w a e (K_eq_G_top (γ.map O.toSubring.subtype).two ▸ hk) (Support2.smul (g := δ.map Int.cast) (fun _ _ => intCast_mem O _) m)
     (by rw [Matrix.smul_mul, ← s, smul_smul, q, one_smul])
-end PureShimura2.hCoordBounds.On2
+end PureShimura2.FrobeniusChartsAndTransfer.On2

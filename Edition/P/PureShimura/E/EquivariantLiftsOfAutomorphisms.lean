@@ -8,8 +8,8 @@ import P.PureShimura.I.IntertwinerAlgebraAndSubdomainEmbeddings
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.logDisc
-open Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A Filter Topology
+namespace PureShimura2.ModularFunctionBounds.logDisc
+open Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A Filter Topology
 open NormedSpace (exp)
 open W (FrameworkConditions)
 open EntrywiseAnalyticAt (hasFamilySizeWithAdvice blockMinGram tensor2 ProjectiveThetaImageInvariance)
@@ -131,4 +131,4 @@ theorem blockMinGram (hy : y ∈ H.X) : blockMinGram D (φ *ᵥ y + z) ^ b = blo
   rw [eq_inv_of_mul_eq_one_right p, eq_inv_of_mul_eq_one_right r, inv_pow, inv_pow, pow_right_comm, ← norm_pow, l.j _ base_point_mem_domain,
     norm_pow, pow_right_comm]
 end IsEquivariantEmbedding2
-end PureShimura2.hDivMulLe.logDisc
+end PureShimura2.ModularFunctionBounds.logDisc

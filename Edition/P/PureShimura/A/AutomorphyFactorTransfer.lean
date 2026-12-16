@@ -13,8 +13,8 @@ import P.PureShimura.A.AutomorphicFormsAndChartDerivations
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.logDisc
-open Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A
+namespace PureShimura2.ModularFunctionBounds.logDisc
+open Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A
 open W (FrameworkConditions isIrreducibleDatum AdmissibleExtension reindexRat CoordinateRankEmbedding Int)
 open EntrywiseAnalyticAt (ProjectiveThetaImageInvariance domainActionMatrix ActiveKeysBounded)
 open EntrywiseAnalyticAt.P (base_point_mem_domain)
@@ -160,7 +160,7 @@ theorem exists_automorphy_factor2 (cn : ProjectiveThetaImageInvariance) (k : Mod
     b.2.2.2.1, b.2.2.2.2.1.trans (by omega), b.2.2.2.2.2⟩ (by rw [Int.abs_eq_natAbs]; omega)
   refine (fg H _ _ (e * w) _ _ s' (SpecialPointAlgebraicity.grading_rep (mul_pos hMPos q0) (hAuxPos.mul_right q)) (mul_pos e0 hExtraPos) (fun i => GradedRelations.mem_coefficientSpace_iff2.2 (coordForm M _ w _ hAuxPos
     (fun γ' g => (congruence_level_transfer M γ' g).imp fun _ p => ⟨lm (dvd_mul_left _ _) p.1, p.2⟩) (E.coordForm i))) fun k f F => ?_).2 _ _ k f
-      (SpecialPointAlgebraicity.grading_rep (mul_pos three_pos M0) (dvd_mul_right _ _)) (GradedRelations.mem_coefficientSpace_iff2.2 (hLtMulDivSucc.K.homogeneous_of_dvd_level F (dvd_mul_left _ _)))
+      (SpecialPointAlgebraicity.grading_rep (mul_pos three_pos M0) (dvd_mul_right _ _)) (GradedRelations.mem_coefficientSpace_iff2.2 (ModelValuationsAndHeights.K.homogeneous_of_dvd_level F (dvd_mul_left _ _)))
   obtain ⟨K, K0, hK⟩ := exists_congruence_level_lift s' b.2.1 b.2.2.1
   obtain ⟨n, ws⟩ := lie_domain_eq_of_admissible s' s b
   obtain ⟨𝒞, f1, f2, hCover⟩ := EntrywiseAnalyticAt.Y.exists_finite_cusp_cover red periodLinearMap cn homogeneous4 bp D (M * K) _ _ (mul_pos hMPos K0) n
@@ -177,7 +177,7 @@ theorem exists_automorphy_factor2 (cn : ProjectiveThetaImageInvariance) (k : Mod
       c2))).exists_bound_of_continuousOn (t1.continuousOn.mono (Set.prod_mono (Metric.closedBall_subset_ball
         (Real.one_lt_exp_iff.2 (by positivity))) hModRel))
     obtain ⟨R, hR⟩ := c1.isBounded.exists_norm_le
-    obtain ⟨C, hC⟩ := exists_const_bound_of_integral (E.int _ k₀ _ (mul_pos hMPos K0) (hLtMulDivSucc.K.homogeneous_pow3 hGBound w))
+    obtain ⟨C, hC⟩ := exists_const_bound_of_integral (E.int _ k₀ _ (mul_pos hMPos K0) (ModelValuationsAndHeights.K.homogeneous_pow3 hGBound w))
     refine ⟨|T| * ((|boundConst| * (1 + |R|) ^ boundExp) ^ w * (1 + |C| / ε ^ w)) ^ k, fun y m ⟨t, t0, x, x1, tr⟩ => ?_⟩
     obtain ⟨x, hXMem, rfl⟩ := a1 x1
     have i0 : ∀ j, 0 ≤ (I * t j).im := fun j => by simpa using t0 j
@@ -227,5 +227,5 @@ theorem automorphy_transfer_holds : PullbackFormTransfer := fun D H φ N X s s' 
 theorem exists_uniform_bound6 : ExistsBoundedModularForm := fun n => (congruence_level_transfer n).imp fun _ l D H φ N a s s' b d => by
   obtain ⟨q, q0, hQAux, t⟩ := l D H φ N a s s' b d
   obtain ⟨j, hFirstCond, hSum, hCubic, hEstimate⟩ := exists_automorphy_factor2 cn k inner_frame_apply_eq_matrix_sum red periodLinearMap homogeneous4 bp sl guardedPhi fg congruence_level_transfer D H φ N N s s' b
-  exact ⟨q, j, q0, hQAux, hSum, hFirstCond, fun M w f F => hCubic _ _ w f (dvd_mul_right 3 M) (t M) (hLtMulDivSucc.K.homogeneous_of_dvd_level F (dvd_mul_left _ _)), hEstimate⟩
-end PureShimura2.hDivMulLe.logDisc
+  exact ⟨q, j, q0, hQAux, hSum, hFirstCond, fun M w f F => hCubic _ _ w f (dvd_mul_right 3 M) (t M) (ModelValuationsAndHeights.K.homogeneous_of_dvd_level F (dvd_mul_left _ _)), hEstimate⟩
+end PureShimura2.ModularFunctionBounds.logDisc

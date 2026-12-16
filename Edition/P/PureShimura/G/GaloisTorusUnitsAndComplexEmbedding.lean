@@ -12,7 +12,7 @@ import P.PureShimura.S.StructureMatrixOrbitFiniteness
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.GaloisTorusUnits
+namespace PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits
 open Matrix LatticeModel LatticeModel.TriBits coordDiff
 open Transfer4 (WeightedLieData)
 open FiniteGrowthAlgebra.SecondAuxIndex (selectCoordinateBlock torusElement2)
@@ -117,4 +117,4 @@ theorem auxiliary_bound_of_function_estimate (a2 : Siegel2.F.GaloisTransitivity)
     exact Finset.dvd_sum fun j _ => (dvd_sub_comm.1 (hz j)).mul_left _
   · simp [h, (hx i).2 h]
 
-end PureShimura2.hCoordBounds.GaloisTorusUnits
+end PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits

@@ -58,12 +58,12 @@ theorem graded_family_of_auxiliary_results (fn : GaloisTransportOfHomomorphisms)
   have : chartDataProperties := by apply pointAtSix.valuation_point_comparison_holds <;> assumption
   have : RelativeScaledBasisBound := by apply pointAtSix.eval2 <;> assumption
   have : exists_canonical_frobenius_evaluation := by apply pointAtSix.main_assembly4 <;> assumption
-  have : chartAlgebraExistence := by apply hMonoParams.residue_agreement_statement_of_inputs <;> assumption
-  have : chartMorphismUniqueness := by apply hMonoParams.exists_congruence_elt_of_activity <;> assumption
-  have : ChartAdmissibilityStatement := by apply hMonoParams.hom_isSaturated <;> assumption
-  exact weightedColumnBlocks S (hDom5.thetaPowerProducts full_model_reduction_of_tower pairModel_property star monoElt exists_pow_periodic binaryEncode coprime_similitude_spec_holds hLattice7 progression2 (agreeOff holds_of_chartData) hTwoLeX2.heights_statement_holds hTwoLeX2.leading_block_matrix_bound (alpha_vanishes_on_grade_two hTwoLeX2.leading_block_matrix_bound hFnSpec norm2 exceptionRateNNReal) hTwoLeX2.etale_reduction_and_chart_transfer (matrixSubring2.hFamilyBound2.ack_iterate_bound vb matrixSubring2.chart_points_realized_holds) invariant_integrality_holds S all)
+  have : chartAlgebraExistence := by apply PadicChartDescent.residue_agreement_statement_of_inputs <;> assumption
+  have : chartMorphismUniqueness := by apply PadicChartDescent.exists_congruence_elt_of_activity <;> assumption
+  have : ChartAdmissibilityStatement := by apply PadicChartDescent.hom_isSaturated <;> assumption
+  exact weightedColumnBlocks S (ThetaModelValuation.thetaPowerProducts full_model_reduction_of_tower pairModel_property star monoElt exists_pow_periodic binaryEncode coprime_similitude_spec_holds hLattice7 progression2 (agreeOff holds_of_chartData) DegreeProjectionAndEtale.heights_statement_holds DegreeProjectionAndEtale.leading_block_matrix_bound (alpha_vanishes_on_grade_two DegreeProjectionAndEtale.leading_block_matrix_bound hFnSpec norm2 exceptionRateNNReal) DegreeProjectionAndEtale.etale_reduction_and_chart_transfer (matrixSubring2.EtaleSubringBounds.ack_iterate_bound vb matrixSubring2.chart_points_realized_holds) invariant_integrality_holds S all)
     (by apply HeightBoundStatement3.hGlb <;> assumption) (by apply ArithmeticComputability.pre_finiteness_statement_holds <;> assumption) (by apply ArithmeticComputability.finiteness_statement_holds <;> assumption) (by apply ArithmeticComputability.finiteness_branch_of_auxiliary_results <;> assumption)
-    (by apply ChartAmalgamation.slotLabels <;> assumption) (by apply hMonoParams.widthFactor <;> assumption) (by apply ExtendStep.hPowerLower2 <;> assumption) (by apply ArithmeticComputability.hLowerBound6 <;> assumption)
+    (by apply ChartAmalgamation.slotLabels <;> assumption) (by apply PadicChartDescent.widthFactor <;> assumption) (by apply ExtendStep.hPowerLower2 <;> assumption) (by apply ArithmeticComputability.hLowerBound6 <;> assumption)
     (by apply ExtendCore.hC8Le <;> assumption) (by apply ChartAmalgamation.inertia_of_inputs <;> assumption) inj
 
 end PureShimura2.extendLie

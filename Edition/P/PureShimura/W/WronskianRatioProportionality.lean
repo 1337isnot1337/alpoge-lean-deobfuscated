@@ -9,8 +9,8 @@ import P.PureShimura.B.BoundedJetLinearRelations
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.RationalPeriodMap
-open Matrix PureShimura2.hLtMulDivSucc.K
+namespace PureShimura2.ModelValuationsAndHeights.RationalPeriodMap
+open Matrix PureShimura2.ModelValuationsAndHeights.K
 open W (IsBoundedAlgebraic HasBoundedRepresentative HolomorphicGrowth domainComplexDimension directionalJetDet)
 
 theorem ne_zero_and_exists_smul_of_proportional {κ : Type} {a b : κ → ℂ} {i : κ} (n : a i ≠ 0) (h : ∀ l, b l * a i = b i * a l) : a ≠ 0 ∧ ∃ s : ℂ, b = s • a :=
@@ -112,4 +112,4 @@ theorem lam : LambdaPowerConstancyStage := fun base pr li n => by
   · rw [hl, mul_assoc, ← mul_assoc l₁, mul_div_cancel₀ _ n₁]
     exact h₂ y m s hs J
 
-end PureShimura2.hLtMulDivSucc.RationalPeriodMap
+end PureShimura2.ModelValuationsAndHeights.RationalPeriodMap

@@ -97,7 +97,7 @@ lemma exists_finite_index_subgroup_dualityCondition (l1 : Siegel2.coefficientNor
       ⟨natCast_mem _ _, fun x p q j => coordWeight hRange (integral_bound_of_level down2 x p q j)⟩, ⟨rep_injOn_complexSpan r.2.2.1, fun x p => ⟨rep_bracket_compat r x p, fun o p' q => coordWeight d3 ?_,
         fun o p' q => coordWeight d2 (dualValuation sp.1 p o p' q)⟩⟩, ?_⟩ fun Γ' _ hOneLeI2 hAlphaLe hCapBound => ?_⟩
   · obtain ⟨v, v1, v2, v3⟩ := o σ s
-    obtain ⟨w, e⟩ := exists_factor_of_reduction_eq ((blockStatement_reduction_eq l1 routing_lower_bound (h σ).2 v1 v2 j).trans ((Siegel2.hErrorNonneg2.congr_iff_reduce_eq.1 v3).trans ((map_one _).trans (map_one (hFlatRep j)).symm)))
+    obtain ⟨w, e⟩ := exists_factor_of_reduction_eq ((blockStatement_reduction_eq l1 routing_lower_bound (h σ).2 v1 v2 j).trans ((Siegel2.ThetaAndLieBounds.congr_iff_reduce_eq.1 v3).trans ((map_one _).trans (map_one (hFlatRep j)).symm)))
     rw [p2, eq_add_of_sub_eq e, ← RingHom.mapMatrix_apply, map_add, map_one, add_sub_cancel_right]
     convert mul_mem hj (padicInt_image_mem_valuationSubring P (w p q)) using 1
     simp [mul_left_comm, mul_assoc]
@@ -175,7 +175,7 @@ lemma Control.fin (x0 : 0 < x) (h : Control (Y * 2 ^ x.primeFactors.card) x e) :
   exact mul_le_mul_of_nonneg_left k (by positivity)
 end
 
-theorem global_construction_of_inputs (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (base : Siegel2.ThetaBaseExistence) (a1 : Siegel2.NormalizedThetaGaloisExistence) (hThetaAux24 : Siegel2.hErrorNonneg2.ThetaStandardAndRational) (c2 : ThetaMatrixArithmetic.LevelFourPeriodicVectorsFixed) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (overflow_le_bucket_capacity : F.SpecialLieStructure)
+theorem global_construction_of_inputs (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (base : Siegel2.ThetaBaseExistence) (a1 : Siegel2.NormalizedThetaGaloisExistence) (hThetaAux24 : Siegel2.ThetaAndLieBounds.ThetaStandardAndRational) (c2 : ThetaMatrixArithmetic.LevelFourPeriodicVectorsFixed) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (overflow_le_bucket_capacity : F.SpecialLieStructure)
     (minLie : F.MinimalLieDomainProperties) (t1 : StabilizerFixesCentralizerModLevel) (S : Scheme2) : GradedFamilyReduction S := fun pl hSurj12 re sp lc hAuxInput13 hExtStab aeval_mul_of_eigen ge tor fl D U₀ s => by
   classical
   obtain ⟨c₀, hSurj12⟩ := hSurj12 D

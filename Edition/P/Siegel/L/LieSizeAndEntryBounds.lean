@@ -11,7 +11,7 @@ import P.Siegel.T.ThetaLevelCongruences
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2
+namespace Siegel2.ThetaAndLieBounds
 open Matrix Complex
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
@@ -169,4 +169,4 @@ theorem exists_lift_congr_pm_one (hMulLeftLe : GaloisCompositionAndLevelFourActi
   refine ⟨_, (hMulLeftLe g).1 σ _ _ _ _ _ _ mk ((hMulLeftLe g).2 γ τ' mk.tgt hParity), ?_⟩
   simpa only [congr_iff_reduce_eq, map_mul, u4, map_one, mul_one] using hParity
 
-end Siegel2.hErrorNonneg2
+end Siegel2.ThetaAndLieBounds

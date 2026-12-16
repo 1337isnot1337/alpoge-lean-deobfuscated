@@ -8,7 +8,7 @@ import P.PureShimura.L.LocalToGlobalHeightStatement
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H.Y
+namespace PureShimura2.ModelValuationsAndHeights.H.Y
 open MvPolynomial W K Filter
 open BoundedIntegralClosure (AlgebraicIntegers)
 
@@ -86,4 +86,4 @@ theorem size2 (fr : EmbeddingValuationEquidistribution) : IntegralScalingExists 
     exacts [by simpa using t', (norm_coeff_ratio_le (rootPolynomial_coeff_zero_ne_zero (n0 i)) ((natDegree_restrict_le_totalDegree i).trans (n1 i)) φ (k i) _).trans t,
       (congrArg (‖φ ·‖) (hDivSubSwap _ i l)).trans_le (by rw [map_neg, norm_neg]; exact (k i _ (hRootMem i l)).trans t')]
 
-end PureShimura2.hLtMulDivSucc.H.Y
+end PureShimura2.ModelValuationsAndHeights.H.Y

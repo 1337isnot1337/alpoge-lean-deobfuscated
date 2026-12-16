@@ -28,13 +28,13 @@ theorem ratio_scalar_descends [Algebra Ω L] [Fintype ι] {M κ d : ℕ} {I : Id
     (i : LinearIndependent Ω fun l => Ideal.Quotient.mk I (P l)) : LinearIndependent K fun l => aeval z (P l) := by
   refine Fintype.linearIndependent_iff.2 fun c u l => (Module.forall_dual_apply_eq_zero_iff Ω _).1 fun φ =>
     Fintype.linearIndependent_iff.1 i (fun l => φ (c l)) ?_ l
-  have := (hErrorNonneg2.mem_map_iff_forall_linear I _).1 (mem_hom_iff_intertwines ((hErrorNonneg2.trdeg_quotient_eq_of_map_isPrime I p).symm.trans t) (Ideal.map_le_iff_le_comap (K := RingHom.ker (aeval (R := K) _)).2
+  have := (TensorHeightEstimates.mem_map_iff_forall_linear I _).1 (mem_hom_iff_intertwines ((TensorHeightEstimates.trdeg_quotient_eq_of_map_isPrime I p).symm.trans t) (Ideal.map_le_iff_le_comap (K := RingHom.ker (aeval (R := K) _)).2
     fun Q q => ?_) e a (F := ∑ l, C (c l) * map (algebraMap Ω K) (P l)) (.sum _ _ _ fun l _ => ((m l).map _).C_mul _)
     (by simpa [aeval_map_algebraMap, Algebra.smul_def] using u)) φ
-  · rw [show hErrorNonneg2.conjugationEndomorphism φ _ = _ from map_sum (AddMonoidHom.mk' _ (hErrorNonneg2.conjugation_add φ)) _ _] at this
+  · rw [show TensorHeightEstimates.conjugationEndomorphism φ _ = _ from map_sum (AddMonoidHom.mk' _ (TensorHeightEstimates.conjugation_add φ)) _ _] at this
     refine Eq.trans ?_ ((map_sum _ _ _).symm.trans (Ideal.Quotient.eq_zero_iff_mem.2 this))
     exact Finset.sum_congr rfl fun l _ => congrArg (Ideal.Quotient.mk I) (by
-      rw [AddMonoidHom.mk'_apply, hErrorNonneg2.conjugation_mul_map, hErrorNonneg2.project_coefficients_C]; exact smul_eq_C_mul _ _)
+      rw [AddMonoidHom.mk'_apply, TensorHeightEstimates.conjugation_mul_map, TensorHeightEstimates.project_coefficients_C]; exact smul_eq_C_mul _ _)
   refine (aeval_map_algebraMap K _ Q).trans ?_
   rw [← sum_homogeneousComponent Q, map_sum]
   exact Finset.sum_eq_zero fun j _ => (homogeneousEvaluation (homogeneousComponent_isHomogeneous j Q) _ _).trans (mul_eq_zero_of_left
@@ -105,7 +105,7 @@ theorem _root_.DynamicalHeightDescent.P.gen (al : AlgebraicDependenceBound4) (hF
   obtain ⟨n, ⟨S⟩⟩ : ∃ n, Nonempty (Fin (n + 1) ≃ Fin R.q ⊕ Fin m × Fin κ) := ⟨_, ⟨(Fintype.equivFinOfCardEq (Nat.succ_pred_eq_of_pos
     (Fintype.card_pos_iff.2 ⟨.inr (⟨0, by omega⟩, ⟨0, D.pos⟩)⟩)).symm).symm⟩⟩
   have hTransBasis := (isTranscendenceBasis_equiv S).2 ty
-  choose IsUniformizingCoord hD using fun a => hErrorNonneg2.exists_derivation_of_transcendenceBasis3 hTransBasis fun b => if a = b then 1 else 0
+  choose IsUniformizingCoord hD using fun a => TensorHeightEstimates.exists_derivation_of_transcendenceBasis3 hTransBasis fun b => if a = b then 1 else 0
   have cr : DualTranscendenceBasis ℚ IsUniformizingCoord (v ∘ finiteIndex R m ∘ S) := ⟨hTransBasis, hD⟩
   let P := fun a l i => aeval (x i) (A.P a l)
   have hAlgebraic : ∀ i l, IsAlgebraic (Algebra.adjoin R.Ω (range fun p : Fin κ => x i (R.e p.succ))) (x i l) := fun i l => by

@@ -160,8 +160,8 @@ theorem exists_level_data_of_invariant_form : ThetaUniformizationExistence := by
     ring
   · obtain ⟨v, hv⟩ := s.exists_theta_translate_coefficients (t := point2 b) fun y hy => by
       obtain ⟨l, hl⟩ := X.integral _ ((hY y).symm.trans hy)
-      rw [(inv_smul_eq_iff₀ r₀).1 hl, hBetaLe5.torsionPoint_eq_inv_smul, smul_smul, sym_smul_left2, sym_smul_right2, sym_latticePoint2]
-      generalize (hBetaLe5.up b).1 ⬝ᵥ l.2 - (hBetaLe5.up b).2 ⬝ᵥ l.1 = z
+      rw [(inv_smul_eq_iff₀ r₀).1 hl, PiIExponential.torsionPoint_eq_inv_smul, smul_smul, sym_smul_left2, sym_smul_right2, sym_latticePoint2]
+      generalize (PiIExponential.up b).1 ⬝ᵥ l.2 - (PiIExponential.up b).2 ⬝ᵥ l.1 = z
       exact ⟨z, by push_cast; field_simp⟩
     refine (Submodule.mem_span_range_iff_exists_fun ℂ).2 ⟨v, funext fun x => ?_⟩
     rw [theta_const_eq_translate X.siegelProof, ← hYMem, hv, Finset.sum_apply]

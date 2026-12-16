@@ -116,14 +116,14 @@ namespace PureShimura2.LinearGroup.EffectiveHeightBounds4
 open Matrix PureShimura2.L PureShimura2.Datum2 PureShimura2.LinearGroup.HeightBoundedSubspaces
 open PureShimura2.PrimeFiltrationFamily (int_cast_mulVec_rat twisted_killing_pairing_eq)
 open Siegel2 (intMatrixToReal2)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 pair2 gradedProjector count2)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 pair2 gradedProjector count2)
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
 variable {n : ℕ} {D : Datum2} {U W : RationalSubspace D.n} {x y w z : Vec2 D.n ℝ} {N : ℕ} {v : SquareMatrix D.n ℤ} {t : Vec2 D.n ℤ} {γ : IntGL D.n}
 def comparisonStatement (D : Datum2) (P P' : IntGL D.n) (c : ℝ) := PureShimuraBounds2.Setup6.rowSchedule fun h : IntertwinerEntryBound ∧ 0 < c => h.1 D P P' c h.2
 def reductionChartWitness2 (D : Datum2) (P : IntGL D.n) (c : ℝ) := PureShimuraBounds2.Setup6.rowSchedule fun h : QuadraticProjectionBound ∧ 0 < c => h.1 D P c h.2
 theorem pair_witness_of_large_bound {rankBound3 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 rankBound3) {P P' : IntGL D.n} {c : ℝ} (hc : 0 < c) (_ : D.n ≤ rankBound3) (l : c⁻¹ ≤ rankBound3) (s : PureShimuraBounds2.CellAssignment rankBound3 P) (s' : PureShimuraBounds2.CellAssignment rankBound3 P') {b : ℕ}
     (u : PureShimuraBounds2.A 12 rankBound3 ≤ b) : comparisonStatement D P P' c b := by
-  obtain ⟨C, c1, H⟩ := Siegel2.hErrorNonneg2.T.paired_lie_bounds_of_inputs (κ := Fin D.n) Siegel2.dominance_closure_properties hc (PureShimuraBounds2.Setup6.hundred_le_lam exists_model_with_given_periods (j := 1)) (by simpa using PureShimuraBounds2.Setup6.ad exists_model_with_given_periods (j := 0) (PureShimuraBounds2.Setup6.standardProductBasis ‹_›) (PureShimuraBounds2.Setup6.standardProductBasis ‹_›))
+  obtain ⟨C, c1, H⟩ := Siegel2.ThetaAndLieBounds.T.paired_lie_bounds_of_inputs (κ := Fin D.n) Siegel2.dominance_closure_properties hc (PureShimuraBounds2.Setup6.hundred_le_lam exists_model_with_given_periods (j := 1)) (by simpa using PureShimuraBounds2.Setup6.ad exists_model_with_given_periods (j := 0) (PureShimuraBounds2.Setup6.standardProductBasis ‹_›) (PureShimuraBounds2.Setup6.standardProductBasis ‹_›))
     (l.trans (Nat.cast_le.2 (PureShimuraBounds2.Setup6.standardProductBasis le_rfl)))
   have hp : ∀ q : Fin D.n × Fin D.n, |(P'.1 q.1 q.2 : ℝ)| ≤ rankBound3 := fun q => by exact_mod_cast (s' _ _).1
   have hp' : ∀ q : Fin D.n × Fin D.n, |(P⁻¹.1 q.1 q.2 : ℝ)| ≤ rankBound3 := fun q => by exact_mod_cast (s _ _).2

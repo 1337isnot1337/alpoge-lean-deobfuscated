@@ -79,7 +79,7 @@ theorem exists_integral_theta_bound (hyPolar : ThetaTorsionAxiomsStatement) (tr 
       obtain ⟨f, sf, hfEq5⟩ := inv c hc
       rw [mul_comm (_ ^ D), mul_assoc, inv_pow _ X, le_inv_mul_iff₀ (pow_pos (pos O hJWNeZero) X), mul_one, ← map_pow,
         ← map_pow j, ← hfEq5, map_mul j, map_mul, hx, mul_comm, ja]
-      exact mul_le_mul' (FrobeniusProjectiveFiltration.valuation_eval_le_pow_totalDegree hValNInvGe hValXiLe (FrobeniusProjectiveFiltration.hTwoLeShift.weight_polynomial_matrix_bound _ _ _ _ sf).1) le_rfl⟩
+      exact mul_le_mul' (FrobeniusProjectiveFiltration.valuation_eval_le_pow_totalDegree hValNInvGe hValXiLe (FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.weight_polynomial_matrix_bound _ _ _ _ sf).1) le_rfl⟩
   rw [add_mul e, mul_add, add_mul, add_mul, add_mul, add_mul] at hY
   generalize hE : e * (r ^ 2 + 1) = E at hY
   generalize hEDef15 : e' * (r ^ 2 + 1) = E' at hY

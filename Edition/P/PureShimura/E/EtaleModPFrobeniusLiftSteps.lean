@@ -9,7 +9,7 @@ import P.PureShimura.P.PadicFrobeniusAuxiliaryAlgebra
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.GaloisTorusUnits
+namespace PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits
 open Matrix LatticeModel LatticeModel.TriBits
 open Transfer4 (WeightedLieData)
 open Lie (isAutomorphismMatrix)
@@ -142,4 +142,4 @@ theorem rel (ex : liftExists4) (el : liftingProperty) (hp : p.Prime) (γ : IsGoo
   rw [← m, hUnique ((Ideal.quotientMap _ z' (pm z')).comp r) ⟨Ideal.Quotient.ringHom_ext ?_, (congrArg (fun f : B →+* _ => v.map f) m).trans ((t z').1 y2)⟩]
   rw [RingHom.comp_assoc, ← hQuotientCondition, ← RingHom.comp_assoc, m, RingHom.comp_assoc, theta_mem_projective_cone]; rfl
 
-end PureShimura2.hCoordBounds.GaloisTorusUnits
+end PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits

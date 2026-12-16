@@ -12,7 +12,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
-theorem MixedShimura2.hCoordBounds.lie_algebra_size_at_most_of_tower_le (l : MixedShimura2.auxiliaryForms) {g r R : ℕ} (hB : GrowthBounds.ScaleAtLeast65536 R) (hg : g ≤ R) (hr : r ≤ R) {𝔭 : Siegel2.Lie (g + r)} (h : ∀ A, A ∈ 𝔭 ↔ MixedShimura2.IsParabolicInfinitesimal A)
+theorem MixedShimura2.ParabolicLieAlgebraBounds.lie_algebra_size_at_most_of_tower_le (l : MixedShimura2.auxiliaryForms) {g r R : ℕ} (hB : GrowthBounds.ScaleAtLeast65536 R) (hg : g ≤ R) (hr : r ≤ R) {𝔭 : Siegel2.Lie (g + r)} (h : ∀ A, A ∈ 𝔭 ↔ MixedShimura2.IsParabolicInfinitesimal A)
     {N : ℕ} (n : GrowthBounds.E 9 R ≤ N) : MixedShimura2.SizeAtMost2 𝔭 N := by
   obtain ⟨f, pf, hf⟩ := inter_parabolic_bounded l.hML2 _ (dimension_bounds_of_tower hB hg hr le_rfl) (𝔭 := 𝔭.toSubmodule) h
   have := hf ⊤ 0 ⟨∅, fun _ h => h.elim, fun x => ⟨fun _ _ h => h.elim, fun _ => trivial⟩⟩
@@ -56,8 +56,8 @@ theorem iterated_conclusion_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndA
       rw [k]
       exact ⟨(hp' _ m.1).2.1.ge u.1, hFlipMem p u, sub_mem (i0 p) (i0 o)⟩
   have H := ht g M lv ⟨r, 𝔲, 𝒟, B.up h'⟩ f' (F R) ⟨⟨⟨hAffineType.1.1.trans l1, hAffineType.1.2.trans l1⟩, hAffineType.2.1.trans l1, fun i => (hAffineType.2.2.1 i).trans l1,
-    MixedShimura2.hCoordBounds.generator_bound_mono hAffineType.2.2.2 l1⟩, isBoundedDatum_mono4 hComm l1, isBoundedDatum_mono4 hWidthBound l1, hChartData, fun i j k => PureShimuraBounds2.AlgebraicHeight.alg_bound_mono (hRhoSpec i j k) l1⟩ (𝔭, U) (o.1, B.flipFirstBlock o)
-    ⟨(hp' _ m.1).1, hFlipMem o m, u1, i0 o⟩ ⟨MixedShimura2.hCoordBounds.lie_algebra_size_at_most_of_tower_le a.l b hg hr hp (iterate_bound_step inducedMap (m := 0) b le_rfl), 2, le_trans (by decide) (b.trans l1), hLeMul⟩
+    MixedShimura2.ParabolicLieAlgebraBounds.generator_bound_mono hAffineType.2.2.2 l1⟩, isBoundedDatum_mono4 hComm l1, isBoundedDatum_mono4 hWidthBound l1, hChartData, fun i j k => PureShimuraBounds2.AlgebraicHeight.alg_bound_mono (hRhoSpec i j k) l1⟩ (𝔭, U) (o.1, B.flipFirstBlock o)
+    ⟨(hp' _ m.1).1, hFlipMem o m, u1, i0 o⟩ ⟨MixedShimura2.ParabolicLieAlgebraBounds.lie_algebra_size_at_most_of_tower_le a.l b hg hr hp (iterate_bound_step inducedMap (m := 0) b le_rfl), 2, le_trans (by decide) (b.trans l1), hLeMul⟩
   have hLogT : PureShimuraBounds2.logT M R := ⟨m0, base_ad_cube_mul_vec, hM⟩
   have v3 : PureShimuraBounds2.logT 3 R := ⟨three_pos, dvd_rfl, le_trans (by decide) b⟩
   have z0 : ∀ n, PureShimuraBounds2.hasBoundedCoords ℝ R (0 : Vec2 n ℝ) := fun _ _ => PureShimuraBounds2.AlgebraicHeight.bounded_zero3 (le_trans (by decide) b)

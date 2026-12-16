@@ -11,7 +11,7 @@ set_option autoImplicit false
 
 noncomputable section
 namespace Siegel2.IsKeyConsistent
-open Matrix Complex Filter Topology Siegel2.uniformHeightOrSubspace Siegel2.GaloisActionOnDomainPoints Siegel2.hMulBound6
+open Matrix Complex Filter Topology Siegel2.uniformHeightOrSubspace Siegel2.GaloisActionOnDomainPoints Siegel2.CongruenceAndGaloisLifting
 open MvPolynomial (eval C X aeval monomial)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}

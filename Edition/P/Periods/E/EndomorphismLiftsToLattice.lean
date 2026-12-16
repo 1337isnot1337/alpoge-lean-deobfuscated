@@ -30,14 +30,14 @@ theorem endAddHom_isAlgebraicPointMap (f : A.X ⟶ A.X) [IsMonHom f] :
 theorem endAddHom_compatible_points (f : A.X ⟶ A.X) [IsMonHom f]
     (h : Hypotheses.IsAlgebraicPointMap (A := model5 A) (B := model5 A) (endAddHom f : GeometricPoint2 A →+ GeometricPoint2 A))
     (e : AlgNumbers →+* ℂ) (P : Hypotheses.CoordinateFamily (model5 A) (e.comp (algebraMap K AlgNumbers))) :
-    (Hypotheses.hSizeBound8.ext h e rfl rfl P).schemeHom = P.schemeHom ≫ f.left := by
-  have hm : Hypotheses.hSizeBound8.pointMapMorphism h = Limits.pullback.fst _ _ ≫ f.left := Hypotheses.hSizeBound8.ext_of_points
-    ((Hypotheses.hSizeBound8.morphism_comp_structure h).trans (by
+    (Hypotheses.GeometricBaseChange.ext h e rfl rfl P).schemeHom = P.schemeHom ≫ f.left := by
+  have hm : Hypotheses.GeometricBaseChange.pointMapMorphism h = Limits.pullback.fst _ _ ≫ f.left := Hypotheses.GeometricBaseChange.ext_of_points
+    ((Hypotheses.GeometricBaseChange.morphism_comp_structure h).trans (by
       rw [Category.assoc, Over.w]
       exact Limits.pullback.condition.symm))
-    (fun P => (Hypotheses.hSizeBound8.basePoint_comp_morphism h P).trans (by rw [Hypotheses.hSizeBound8.point_lift_fst_assoc]; rfl))
-  change Hypotheses.hSizeBound8.pointToPullback e rfl P ≫ Hypotheses.hSizeBound8.pointMapMorphism h = _
-  rw [hm, Hypotheses.hSizeBound8.point_lift_fst_assoc]
+    (fun P => (Hypotheses.GeometricBaseChange.basePoint_comp_morphism h P).trans (by rw [Hypotheses.GeometricBaseChange.point_lift_fst_assoc]; rfl))
+  change Hypotheses.GeometricBaseChange.pointToPullback e rfl P ≫ Hypotheses.GeometricBaseChange.pointMapMorphism h = _
+  rw [hm, Hypotheses.GeometricBaseChange.point_lift_fst_assoc]
 
 end EndomorphismLifts
 

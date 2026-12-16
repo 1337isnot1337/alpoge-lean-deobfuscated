@@ -9,7 +9,7 @@ import P.PureShimura.S.SymmetricDomainKernelAndMetricAxioms
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Complex Metric
 
 def rootOfUnity3 (N : ℕ) : ℂ := exp (2 * Real.pi * I / N)
@@ -349,4 +349,4 @@ theorem separately_near_holo_approx : LocalIntegrality2 := by
         linarith
     _ ≤ ε := by linarith
 
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

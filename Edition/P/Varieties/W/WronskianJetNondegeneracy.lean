@@ -7,7 +7,7 @@ nondegenerate point with independent tangent conditions.
 import Mathlib
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.C.hTwoLeShift
+namespace ProjectiveVarieties2.C.FirstJetWronskian
 open MvPolynomial Matrix
 variable {k R : Type} [Field k] [Field R] [Algebra k R] {N n : ℕ}
 
@@ -72,4 +72,4 @@ theorem point2 [IsAlgClosed k] {J : Type} {G : J → MvPolynomial (Fin N) k} {x 
     fun a j => by simpa [T, eval_rename] using g j a.succ, fun c c0 c1 => eq_zero_of_vecMul_eq_zero q.2 (_root_.funext (Fin.cases ?_ fun a => ?_))⟩
   · simpa [T, vecMul, dotProduct, eval_rename] using c0
   · simpa [T, vecMul, dotProduct, eval_rename] using c1 a
-end ProjectiveVarieties2.C.hTwoLeShift
+end ProjectiveVarieties2.C.FirstJetWronskian

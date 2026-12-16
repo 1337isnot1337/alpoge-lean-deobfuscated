@@ -11,7 +11,7 @@ namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2)
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 HasIntegralHeightBound)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 def BoundedPointsAndRepresentations : Prop := ∀ g M m n, logT g M → ∀ R₀ : ℕ, GrowthBounds.ScaleAtLeast65536 R₀ → GrowthBounds.HeightAlternativeHypotheses g M R₀ → m ≤ R₀ → n ≤ R₀ → ∃ c : ℕ, c ≤ GrowthBounds.E 20 R₀ ∧

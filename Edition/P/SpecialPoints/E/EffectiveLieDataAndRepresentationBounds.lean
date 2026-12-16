@@ -16,7 +16,7 @@ open PureShimura2 Matrix MvPolynomial
 open PureShimura2.Lie (RationalSlTwoFrame IsSpecialPoint CoordinateRankEmbedding graphPoint isMinuscule wronskianDet2)
 open PureShimura2.Top (TriBits FrameReduction HasCompatibleGaloisLift IteratedContraction)
 open PureShimura2.W (reindexRat realSquareMatrix isIrreducibleDatum AdmissibleExtension)
-open PureShimura2.hPowDiv2 (hMem8 complexRho Intertwining2 FixedLocusEmbedding GaussianFiltrationData)
+open PureShimura2.SubdataAndModularForms (hMem8 complexRho Intertwining2 FixedLocusEmbedding GaussianFiltrationData)
 abbrev Sc := ℕ → ℕ
 abbrev IsIntegralAutomorph := ℂ ≃+* ℂ
 abbrev IntSquareMatrix (r : ℕ) := Matrix (Fin r) (Fin r) ℤ
@@ -38,10 +38,10 @@ def boundedSubspaceWithPrime (U₀ : RationalSubspace D.n) : Prop := hasBoundedS
   ∃ r ≤ R, r.Prime ∧ 3 < r ∧ IteratedContraction r (Module.finrank ℚ U₀) E
 def hasBoundedFullSymmetricFrame : Prop := isBoundedDatum D R ∧ ∃ J ∈ D.X, ∃ (E : _) (r : ℕ) (A : IntSquareMatrix r) (P : RationalSlTwoFrame D.L J E A ⊤), IsSpecialPoint E ∧ P.IsGaloisCompatible2 ∧ Aᵀ = A ∧ 2 ≤ r ∧ SubFamily R P
 def boundedPointAndTorus (c : Vec2 D.n ℝ) (𝔱 : RationalSubspace D.n) : Prop := isBoundedDatum D R ∧ normProduct.IsAdaptedSelfCentralizingSubspace D c 𝔱 ∧ hasBoundedSpanningSet R 𝔱 ∧ IsIrreducibleClosed R c
-def boundedPointAndMatrixPair (y : Vec2 D.n ℝ) (t : Fin 2 → SquareMatrix D.n ℚ) : Prop := hPowDiv2.CutOutInWeight2 D y t ∧ hasBoundedFullSymmetricFrame R D ∧ IsIrreducibleClosed R y ∧ ∀ i, ReducedFourVertexData R (t i)
+def boundedPointAndMatrixPair (y : Vec2 D.n ℝ) (t : Fin 2 → SquareMatrix D.n ℚ) : Prop := SubdataAndModularForms.CutOutInWeight2 D y t ∧ hasBoundedFullSymmetricFrame R D ∧ IsIrreducibleClosed R y ∧ ∀ i, ReducedFourVertexData R (t i)
 def boundedSubdatumEmbedding (t : SquareMatrix D.n ℚ) (H : Datum2) (φ : Matrix (Fin D.n) (Fin H.n) ℚ) (c : Vec2 D.n ℝ) : Prop := FixedLocusEmbedding D t H φ c ∧ isBoundedDatum H R ∧ ReducedFourVertexData R φ ∧ IsIrreducibleClosed R c
 variable {D} {m k : ℕ} (ρ : Fin D.n → SquareMatrix m ℚ) (ψ a : SquareMatrix m ℚ)
-def boundedPolynomialMatrixLift (y : Vec2 D.n ℝ) (φ : Matrix (Fin D.n) (Fin k) ℚ) (e : SquareMatrix m ℚ) : Prop := hPowDiv2.DualityCondition ρ ψ a y φ e ∧ ReducedFourVertexData R e ∧
+def boundedPolynomialMatrixLift (y : Vec2 D.n ℝ) (φ : Matrix (Fin D.n) (Fin k) ℚ) (e : SquareMatrix m ℚ) : Prop := SubdataAndModularForms.DualityCondition ρ ψ a y φ e ∧ ReducedFourVertexData R e ∧
   ∃ Ψ : SquareMatrix m (MvPolynomial (Fin m × Fin m) ℚ), (∀ i j, productCoeff R (Ψ i j)) ∧ ∀ g G : SquareMatrix m ℂ, G = Ψ.map (aeval fun i => g i.1 i.2) →
     gᵀ * hMem8 ψ * g = hMem8 ψ → g * (1 - hMem8 e) = 1 - hMem8 e → (∀ c ∈ Intertwining2 ρ a φ, hMem8 e * c * hMem8 e * g = g * (hMem8 e * c * hMem8 e)) →
     (∀ p ∈ Algebra.adjoin ℂ {hMem8 a}, p * p = p → (1 - p + p * g).det = 1) →
@@ -122,7 +122,7 @@ def boundedCommonFieldExtension : Prop := ∀ R (s : Finset TriBits) n, ScaleAtL
 def boundedAffineSubspaceLift : Prop := ∀ (D : Datum2) R, isBoundedDatum D R → ∃ D' α z U₀, HasCompatibleGaloisLift D D' α z ∧ boundedSubspaceWithPrime (F R) D' U₀ ∧ ReducedFourVertexData (F R) α ∧ IsIrreducibleClosed (F R) z ∧
   ∀ y ∈ D.X, realMatrix α *ᵥ y + z ∈ project2 U₀
 def affineSubspaceLiftFromInputs : Prop := ∀ F, MonotoneWithAckermannLowerBound F → frameCoordinateAndSubspaceBounds F → BoundedToriAndFrameReductions F → boundedFullFrameExists F → boundedWeightRealization F → ResiduePowerLifting F → boundedAbelianFrameLift F → DensePeriodSubspaceIsTop F → boundedQuotientFamily F → BlockDiagonalFactorization F → boundedCommonFieldExtension F → boundedAffineSubspaceLift (hxPolar F)
-def positiveRepresentationTraceBounds : Prop := ∀ (D : Datum2) R, isIrreducibleDatum D → hPowDiv2.HasNonscalarAdjointCommutant D → hasBoundedFullSymmetricFrame R D → ∃ y t m ϱ ψ a z e, BoundedRepresentationData (D := D) (m := m) (F R) ϱ ψ a y z t e ∧
+def positiveRepresentationTraceBounds : Prop := ∀ (D : Datum2) R, isIrreducibleDatum D → SubdataAndModularForms.HasNonscalarAdjointCommutant D → hasBoundedFullSymmetricFrame R D → ∃ y t m ϱ ψ a z e, BoundedRepresentationData (D := D) (m := m) (F R) ϱ ψ a y z t e ∧
   (realSquareMatrix ψ * NormedSpace.exp ((Real.pi / 2) • LieFrameReduction.matrix_point_norm_two_sided ϱ z y)).PosDef ∧ ∃ q : ℚ, 0 < q ∧ flagWeightsSatisfy (F R) q ∧ ∀ i, ∀ y ∈ D.X, reindexRat (t i) y = y →
     ∀ v ∈ D.pp y, reindexRat (t i) v = v → ((∑ k, v k • realSquareMatrix (ϱ k)) ^ 2 * realSquareMatrix (e i)).trace = q * (v ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ v)
 def boundedEmbeddingWithoutPeriodRep : Prop := ∀ (D₁ : Datum2) R, isBoundedDatum D₁ R → isIrreducibleDatum D₁ → (¬ ∃ g m, Nonempty (HermitianTransfer.PeriodRepresentation D₁.L D₁.y₀ g m)) →

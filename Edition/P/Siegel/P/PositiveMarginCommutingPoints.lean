@@ -10,7 +10,7 @@ import P.Siegel.P.PolynomialLatticeIndexBound
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2.T
+namespace Siegel2.ThetaAndLieBounds.T
 open Matrix Complex Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ} {t : MatrixFamily g ℝ} {τ τ' : CoordinateFamily g}
@@ -283,4 +283,4 @@ theorem exists_commuting_point_in_orbit (h5 : SpecialLieStructure) (h6 : SiegelC
   exact ⟨τ₁, ⟨m1.1.1, m1.2⟩, n1.1, (sub_eq_zero.1 ((h5 g 𝔫 τ₁ n1).2.1 _ (sub_mem_comm_iff.1 (commutator_mem5 n1 ht))
     fun Z hZ => by rw [trace_commutator_mul2, hTraceZero _ (commutator_mem5 n1 hZ) (hCommAnticommutes Z)])).symm⟩
 
-end Siegel2.hErrorNonneg2.T
+end Siegel2.ThetaAndLieBounds.T

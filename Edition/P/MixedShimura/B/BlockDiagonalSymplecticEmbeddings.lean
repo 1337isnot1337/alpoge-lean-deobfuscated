@@ -13,7 +13,7 @@ noncomputable section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2
 open MixedShimura2.MixedArithmeticBounds (rowSchedule Ext)
-open MixedShimura2.hCoordBounds (HasBoundedIntEntries intMatrixCast2 matrixFlatten quadratic_schedule_bound intVecToComplex DefiningMatrices HasBoundedIntegerCoefficients)
+open MixedShimura2.ParabolicLieAlgebraBounds (HasBoundedIntEntries intMatrixCast2 matrixFlatten quadratic_schedule_bound intVecToComplex DefiningMatrices HasBoundedIntegerCoefficients)
 variable {g r : ℕ}
 variable {g₀ g₁ : ℕ}
 
@@ -130,8 +130,8 @@ theorem denominator_iff_bounded_entries {m n : Type} [Fintype m] [Fintype n] {D 
 theorem boundedEntries_matrixBlock_iff {D X : ℕ} (h : D ≤ X) {a : MatrixFamily g ℚ} {v : MixedShimura2.IsPowerProductForm g r ℚ} {v' : Matrix (Fin r) (SymplecticIndex g) ℚ} {S : ReducedFourVertexData r ℚ} :
     HasBoundedIntEntries X ((D : ℚ) • matrixBlock a v v' S 1 1) ↔
       HasBoundedIntEntries X ((D : ℚ) • a) ∧ HasBoundedIntEntries X ((D : ℚ) • v) ∧ HasBoundedIntEntries X ((D : ℚ) • v') ∧ HasBoundedIntEntries X ((D : ℚ) • S) := by
-  have h1 := hCoordBounds.boundedInt_iff_entries.1 (((hCoordBounds.boundedInt_one (n := Fin r)).smul D).mono ((mul_one D).trans_le h))
-  simp only [hCoordBounds.boundedInt_iff_entries, (e3 g r).surjective.forall, Matrix.smul_apply, hCoordBounds.blocks_reindex_apply] at h1 ⊢
+  have h1 := ParabolicLieAlgebraBounds.boundedInt_iff_entries.1 (((ParabolicLieAlgebraBounds.boundedInt_one (n := Fin r)).smul D).mono ((mul_one D).trans_le h))
+  simp only [ParabolicLieAlgebraBounds.boundedInt_iff_entries, (e3 g r).surjective.forall, Matrix.smul_apply, ParabolicLieAlgebraBounds.blocks_reindex_apply] at h1 ⊢
   refine ⟨fun H => ⟨fun i j => H (.inl i) (.inl j), fun i j => H (.inl i) (.inr (.inr j)),
     fun i j => H (.inr (.inl i)) (.inl j), fun i j => H (.inr (.inl i)) (.inr (.inr j))⟩, fun ⟨a1, a2, a3, hBlockLast⟩ => ?_⟩
   have z : ∃ z : ℤ, |z| ≤ X ∧ (z : ℚ) = (D : ℚ) • (0 : ℚ) := ⟨0, by simp, by simp⟩

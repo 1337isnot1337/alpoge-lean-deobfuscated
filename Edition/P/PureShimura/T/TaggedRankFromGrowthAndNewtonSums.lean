@@ -101,7 +101,7 @@ theorem extended_group_law_consequences {S : Scheme2} (cn : EntrywiseAnalyticAt.
       _ ≤ _ := by gcongr; exact Nat.one_le_pow _ _ three_pos
   · exact ((Submodule.iSup_mul _ _).trans_le (iSup_le fun i => (Submodule.mul_iSup _ _).trans_le (iSup_le fun j =>
       Submodule.mul_le.2 fun a u b v => Submodule.mem_iSup_of_mem _ (hOther.inducedMap.2.2 i j a u b v)))) (Submodule.mul_mem_mul u v)
-  replace m : r ∈ Point3 M w (D.level2 M) k := Submodule.span_mono (by exact fun _ ⟨f, a, b⟩ => ⟨f, GeometricPointStabilizers.hFamilyBound2.weighted_sections_antitone lv.2.2.1 a, b⟩) m
+  replace m : r ∈ Point3 M w (D.level2 M) k := Submodule.span_mono (by exact fun _ ⟨f, a, b⟩ => ⟨f, GeometricPointStabilizers.OrbitClosuresAndStabilizers.weighted_sections_antitone lv.2.2.1 a, b⟩) m
   choose v hWitness using (hTraceSpan k r m).2
   refine ⟨_, Multiset.mem_map.2 ⟨i₀, Finset.mem_univ_val _, ext fun y t => (hWitness i₀ y t).trans (e₀ k r m y t)⟩,
     coeff_charpoly_mem _ v fun j => ?_⟩

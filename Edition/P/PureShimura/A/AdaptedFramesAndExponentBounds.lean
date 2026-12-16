@@ -105,7 +105,7 @@ theorem exists_pos_pow_bound (c₁ c₂ c₃ : ℕ) : ∃ c : ℕ, 0 < c ∧ ∀
       (add_le_pow_succ_add2 h (add_le_pow_succ_add2 h (v.trans_eq (pow_one X).symm) (add_le_pow_succ_add2 h (add_le_pow_succ_add2 h (pow_mem_of_mem2 n.cast_nonneg w) (pow_mem_of_mem2 n.cast_nonneg w)) (pow_mem_of_mem2 n.cast_nonneg w)))
         (h.trans_eq (pow_one X).symm))))))) (Nat.le_succ _)⟩
 open MvPowerSeries in
-theorem exists_weightTriangular_series_denominator_bound {S : Scheme2} (joint_consequence_of_inputs : GeometricPointStabilizers.DoubleCoverWithSmallBoundary S) (uniform_bound_of_inputs : GeometricPointStabilizers.uniformRestrictedStabilizerBound) (hSupport32 : ChartFillsSpecialLocus) (hEightBlockHom : AlgebraicSeriesCoeffHeightBound) (fl : ConjugatePairSeriesRelation) (embedding6 : LiftCoeffHeightBound) (cr : hPowDiv2.hasBoundedRepresentationData D)
+theorem exists_weightTriangular_series_denominator_bound {S : Scheme2} (joint_consequence_of_inputs : GeometricPointStabilizers.DoubleCoverWithSmallBoundary S) (uniform_bound_of_inputs : GeometricPointStabilizers.uniformRestrictedStabilizerBound) (hSupport32 : ChartFillsSpecialLocus) (hEightBlockHom : AlgebraicSeriesCoeffHeightBound) (fl : ConjugatePairSeriesRelation) (embedding6 : LiftCoeffHeightBound) (cr : SubdataAndModularForms.hasBoundedRepresentationData D)
     (g : normProduct.GlobalChartModel (S.C D) s.s K N) (fd : FiniteDimensional ℚ K) (c₁ : ℕ) : ∃ c₂ : ℕ, ∀ ξ y (E : Frame2 s D) k η U t Λ
     (q c : SquareMatrix s.s.N ℂ) (B n : ℕ) θ (X : ℝ),
     g.On2 ξ y E → (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η → IsAdaptedChartData s U t y Λ (q * E) → D.PrimePowerOrbitLocalSpec U B → isAutomorphismMatrix s.H.L q → isWeightTriangular s.H s.μ q →

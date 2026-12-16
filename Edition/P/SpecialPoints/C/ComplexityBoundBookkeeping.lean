@@ -11,10 +11,10 @@ import P.SpecialPoints.C.CoreQuantitativeTheoremAssembly
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.IntegralityBounds
-open PureShimura2 Matrix Complex PureShimura2.L PureShimura2.hPowDiv2.A PureShimura2.hDivMulLe.logDisc Function
+namespace PureShimuraBounds2.ThetaCoordinateBounds.IntegralityBounds
+open PureShimura2 Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms.A PureShimura2.ModularFunctionBounds.logDisc Function
 open W (isIrreducibleDatum AdmissibleExtension domainComplexDimension reindexRat)
-open hPowDiv2 (queryKey coefficientSpace GradingRep ModelDimensionFormula)
+open SubdataAndModularForms (queryKey coefficientSpace GradingRep ModelDimensionFormula)
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance)
 open EntrywiseAnalyticAt.P (base_point_mem_domain arithmeticAction_mem_of_terms)
 open Setup6 (standardProductBasis constantLift scale2 segmentProfile toPoint2)
@@ -42,4 +42,4 @@ theorem ne_zero_of_height_dominated (hOrderAux : EntrywiseAnalyticAt.HasPermutat
   obtain ⟨C, c⟩ := h.2 _ _ p.1
   exact left_ne_zero_of_mul q (by simpa [z] using c y hy)
 
-end PureShimuraBounds2.hBetaLe5.IntegralityBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.IntegralityBounds

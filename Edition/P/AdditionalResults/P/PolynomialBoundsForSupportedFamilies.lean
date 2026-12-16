@@ -9,7 +9,7 @@ import P.AdditionalResults.E.ExplicitBoundsFinalAssembly
 set_option autoImplicit false
 noncomputable section
 namespace TorsionPoints2.P
-open Siegel2 Siegel2.hErrorNonneg2 ZilberPinkAssembly3 Matrix Complex IntermediateField
+open Siegel2 Siegel2.ThetaAndLieBounds ZilberPinkAssembly3 Matrix Complex IntermediateField
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 theorem TowerBounds3.change_support_weight_bound (hDoubleG : PeriodMatrixStructure) {g M R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : g ≤ R₀) (hKernelLevelBound : GrowthBounds.kernelLevelBound g M R₀) (lt : GrowthBounds.dimensionDescentStep g M R₀)

@@ -86,7 +86,7 @@ theorem cond_mem_grid_and_coords {I : RefinementWitness g r M m} {c₀ T T'} {s 
   j.rec ⟨h.1, h.2.2.1, funext fun c => (h.2.2.2.2.2 c).1.symm⟩
     ⟨h.2.1, h.2.2.2.1, funext fun c => (h.2.2.2.2.2 c).2.symm⟩
 
-theorem admissible_of_index (routing_lower_bound : GramDeterminantBounds) (hComp11 : hErrorNonneg2.hTwoLeShift) (hSizeBound9 : hErrorNonneg2.IntegerRelationBound) (f2 : ThetaMatrixArithmetic.BinaryField) (c1 : ThetaMatrixArithmetic.PointMorphisms) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) (hPullData : ComplexStructureEquivariance)
+theorem admissible_of_index (routing_lower_bound : GramDeterminantBounds) (hComp11 : ThetaAndLieBounds.hTwoLeShift) (hSizeBound9 : ThetaAndLieBounds.IntegerRelationBound) (f2 : ThetaMatrixArithmetic.BinaryField) (c1 : ThetaMatrixArithmetic.PointMorphisms) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) (hPullData : ComplexStructureEquivariance)
     (hAuxRel2 : ProductCompatibilityStatement) (b1 : hBOne) {c 𝒯} (hRelation3 : Good g M c 𝒯) (b : ThetaFamilyStructure g r M 𝒯) (lc : LieSizeBound (g + g) M) :
     ∃ C e : ℕ, ∀ (I : RefinementWitness g r M m) c₀ T T' (s : Fin m → ℂ) (k : ComplexSubfield) [FiniteDimensional ℚ k] (D : ℂ) (η P : ℝ),
       FieldInequalityAt I c₀ T T' s → D ≠ 0 → 1 ≤ η → (∀ i, s i ∈ k ∧ D * s i ∈ k ∧ IsIntegral ℤ (D * s i) ∧
@@ -304,7 +304,7 @@ theorem exists_pow_eval_lower_bound (routing_lower_bound : GramDeterminantBounds
       ⟨(congrFun (o false).2.2 c).symm, (congrFun (o true).2.2 c).symm⟩⟩
 
 theorem uniformization_of_combined_hypotheses (routing_lower_bound : GramDeterminantBounds) (hSum8 : AnalyticUniformization.hLambdaBounds) (hAuxInput12 : AnalyticUniformization.ActionCocycleIdentities) (hStep53 : AnalyticUniformization.hJCube) (c0 : AnalyticUniformization.ArithmeticComputability) (ci : AnalyticUniformization.InverseFunctionTheorem2) (c2 : AnalyticUniformization.LevelFourPeriodicVectorsFixed) (p1 : FrobeniusProjectiveFiltration.hMulBound6)
-    (guardedPhi : FrobeniusProjectiveFiltration.ResiduePowerLifting) (h3 : FrobeniusProjectiveFiltration.MinpolyLiftBound) (dq : uniformHeightOrSubspace.galoisClosedDescent) (re : uniformHeightOrSubspace.BoundedSeminormKernelGenerators) (frameEquations : uniformHeightOrSubspace.BoundedDefiningMatrices) (op : uniformHeightOrSubspace.boundedRationalInteriorBall) (hComp11 : hErrorNonneg2.hTwoLeShift) (hSizeBound9 : hErrorNonneg2.IntegerRelationBound)
+    (guardedPhi : FrobeniusProjectiveFiltration.ResiduePowerLifting) (h3 : FrobeniusProjectiveFiltration.MinpolyLiftBound) (dq : uniformHeightOrSubspace.galoisClosedDescent) (re : uniformHeightOrSubspace.BoundedSeminormKernelGenerators) (frameEquations : uniformHeightOrSubspace.BoundedDefiningMatrices) (op : uniformHeightOrSubspace.boundedRationalInteriorBall) (hComp11 : ThetaAndLieBounds.hTwoLeShift) (hSizeBound9 : ThetaAndLieBounds.IntegerRelationBound)
     (f2 : ThetaMatrixArithmetic.BinaryField) (c1 : ThetaMatrixArithmetic.PointMorphisms) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) (hPullData : ComplexStructureEquivariance) (hPullCompat : MumfordTateAlgebraStatement) (hAuxRel2 : ProductCompatibilityStatement) (b1 : hBOne) (coordinate_properties_of_theta_hypotheses : isBoundedMeasurable2)
     (gc : GaloisTransportExists) (cl : uniformThetaSelfBound) : CountingCurveExistenceStatement := fun g r M m n ⟨_, lv, lc⟩ => by
   obtain ⟨c', 𝒯, hRelation3, hT⟩ := lv g (.inl rfl)

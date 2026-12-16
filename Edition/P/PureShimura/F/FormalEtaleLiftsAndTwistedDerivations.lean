@@ -7,7 +7,7 @@ combinations, and proving étaleness cancels on the right.
 import Mathlib
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.EuclideanPlane
+namespace PureShimura2.FrobeniusChartsAndTransfer.EuclideanPlane
 open Ideal.Quotient
 open Ideal (span)
 
@@ -279,4 +279,4 @@ theorem exists_mul_mem_of_mem_ideal_map [IsNoetherianRing S] (h : HasCompatibleG
   rw [sub_mul, one_mul]
   exact Ideal.Quotient.eq.1 e.symm
 end
-end PureShimura2.hCoordBounds.EuclideanPlane
+end PureShimura2.FrobeniusChartsAndTransfer.EuclideanPlane

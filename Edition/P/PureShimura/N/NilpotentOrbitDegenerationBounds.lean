@@ -9,7 +9,7 @@ import P.PureShimura.A.AutomorphicFormGrowthInputs
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.N.hBound6
+namespace PureShimura2.N.NilpotentOrbitDegeneration
 open Matrix Complex Filter Topology PureShimura2.L
 open NormedSpace (exp)
 variable {D : Datum2} {m : ℕ} (N : Fin m → Vec2 D.n ℤ)
@@ -122,4 +122,4 @@ theorem degeneration_estimate_of_inputs (s2 : Siegel2.WeightedMaximum) (idealUni
   · rw [Datum2.NilpotentConeData.coordVal, isAutomorphism_of_congruence, ← a3 Y u4]
     exact hFinalCondition
 
-end PureShimura2.N.hBound6
+end PureShimura2.N.NilpotentOrbitDegeneration

@@ -14,7 +14,7 @@ import P.PureShimura.L.LocalOrbitParametrizationByExponential
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.PolynomialChartFunctions
+namespace PureShimuraBounds2.ThetaCoordinateBounds.PolynomialChartFunctions
 open PureShimura2 PureShimura2.H PureShimura2.L PureShimura2.H.SpecialPointTorsion Matrix
 open Complex hiding exp
 open NormedSpace (exp)
@@ -116,7 +116,7 @@ theorem embed2 {K : ComplexSubfield} [FiniteDimensional ℚ K] [IsGalois ℚ K] 
   rw [List.map_map, show (fun σ : ℂ ≃+* ℂ => (segmentProfile D y a).map σ) ∘ s = ι ∘ fun τ : K ≃ₐ[ℚ] K => m.map τ from funext e,
     ← List.map_map, ← map_list_prod]
   exact Matrix.ext fun i j => (map_ratCast (algebraMap K ℂ) _).symm.trans (congrArg (algebraMap K ℂ) (hg i j))
-theorem hProd5 (idealUnit : Siegel2.F.domainAutomorphismProperties) (gp : hPowDiv2.QuadraticFieldExtensionBound) {K : ComplexSubfield} [FiniteDimensional ℚ K] [IsGalois ℚ K] (hIMem7 : I ∈ K) (hyMem19 : ∀ i, permutationTags y i ∈ K)
+theorem hProd5 (idealUnit : Siegel2.F.domainAutomorphismProperties) (gp : SubdataAndModularForms.QuadraticFieldExtensionBound) {K : ComplexSubfield} [FiniteDimensional ℚ K] [IsGalois ℚ K] (hIMem7 : I ∈ K) (hyMem19 : ∀ i, permutationTags y i ∈ K)
     {O : ValuationSubring ℂ} (haAux7 : a ∈ K) (a0 : a ≠ 0) (v1 : O.valuation a < 1)
     (v2 : ∀ σ : ℂ ≃+* ℂ, (∃ τ : K ≃ₐ[ℚ] K, τ ≠ 1 ∧ ∀ z : K, σ z = τ z) → O.valuation (σ a) = 1) :
     ∃ (g g' : SquareMatrix D.n ℚ) (l : List (ℂ ≃+* ℂ)), l.length ≤ Module.finrank ℚ K ∧
@@ -264,4 +264,4 @@ theorem bounded_contracting_stabilizers : ContractingStabilizerReduction := fun 
   exact ⟨g * g, sz _ (algebraic_height_properties _ _ k).2.2.1 g e, u ▸ sz _ k g' e', n⟩
 end
 
-end PureShimuraBounds2.hBetaLe5.PolynomialChartFunctions
+end PureShimuraBounds2.ThetaCoordinateBounds.PolynomialChartFunctions

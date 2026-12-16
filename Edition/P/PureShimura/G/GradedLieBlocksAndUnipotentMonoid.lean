@@ -144,7 +144,7 @@ theorem SubFamily.act2 (χ) (a : ε *ᵥ x = x) (b : x ∈ LaurentPoly A d 0) : 
   exact ⟨fun y z => by rw [k.2 y z, mulVec_zero], _, Subalgebra.smul_mem _ w (χ c), fun y z => by
     rw [e, mem_weightSpace_iff_diag_mulVec.1 (mem_weightSpace_iff.1 z c p), mulVec_smul, smul_mulVec], fun y z => by
     rw [e, mem_weightSpace_iff_diag_mulVec.1 (mem_weightSpace_iff.1 z c p), mulVec_smul, smul_mulVec, Pi.neg_apply, Int.cast_neg, neg_smul]⟩
-theorem SubFamily.exists_root_of_pow_eq (ex : hPowDiv2.sl2TripleExpIdentities) {t : K} (t0 : t ≠ 0) {a} (f : d a ≠ 0) : (∀ x ∈ LaurentPoly A d (· a), ∃ φ ∈ bracketCentralizer A, x = φ *ᵥ Pi.single a 1) ∧
+theorem SubFamily.exists_root_of_pow_eq (ex : SubdataAndModularForms.sl2TripleExpIdentities) {t : K} (t0 : t ≠ 0) {a} (f : d a ≠ 0) : (∀ x ∈ LaurentPoly A d (· a), ∃ φ ∈ bracketCentralizer A, x = φ *ᵥ Pi.single a 1) ∧
     ∃ η ∈ extendedDegree A d, η a = 2 ∧ tau2 t η ∈ rowProfile A ∧ ∀ c ∈ extendedDegree A d, 2 * ∑ b, η b * c b = c a * ∑ b, η b * η b := by
   classical
   have l := σ.toIsNondegenerateLieBracket

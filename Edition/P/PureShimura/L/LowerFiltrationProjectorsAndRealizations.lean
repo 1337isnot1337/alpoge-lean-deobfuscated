@@ -12,7 +12,7 @@ set_option autoImplicit false
 set_option linter.unusedSectionVars false
 set_option linter.unusedSimpArgs false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 
 section
@@ -233,4 +233,4 @@ theorem modular_realizations_of_inputs2 (hG : GoodReductionBound2) (hE : Nilpote
 
 theorem hasModularRealizations_holds : hasModularRealizations := modular_realizations_of_inputs2 good_reduction_bound_holds2 unipotent_exponential_bounds unipotent_word_reach
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

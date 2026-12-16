@@ -17,14 +17,14 @@ namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2)
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 HasIntegralHeightBound)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g M m : ℕ}
 
 def SchemeClass (a : AuxVar2 g) (c : LayeredIndex g M) : Prop := ∀ i, (2 * M : ℤ) ∣ 4 * ((c i : ℕ) : ℤ) - M * a i
 def IsCharacteristicCover (T : Finset (LayeredIndex g M)) : Prop := T.card = 4 ^ g ∧ ∀ a : AuxVar2 g, ∃ c ∈ T, SchemeClass a c
 def kernelLevelBound (g M : ℕ) : Prop := ∃ c : ℕ, ∀ (τ : CoordinateFamily g) k η, Support2 M k τ → HasIntegralHeightBound M k τ η →
-  ∃ N, hErrorNonneg2.KernelTestBounds τ N ∧ (N : ℝ) ≤ (Module.finrank ℚ k + η + 2) ^ c
+  ∃ N, ThetaAndLieBounds.KernelTestBounds τ N ∧ (N : ℝ) ≤ (Module.finrank ℚ k + η + 2) ^ c
 def logT (g M : ℕ) : Prop :=
   16 ∣ M ∧ (∃ 𝒯, GradingRep g M 𝒯 ∧ ∀ T, T ∈ 𝒯 ↔ IsCharacteristicCover T) ∧ NormalizedThetaGaloisAtLevel g M ∧ kernelLevelBound g M
 structure BoundedIndexData (g M m : ℕ) where

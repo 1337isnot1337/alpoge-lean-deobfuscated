@@ -16,7 +16,7 @@ noncomputable section
 namespace PureShimuraBounds2.EffectiveStabilizerBounds
 open PureShimura2 Setup6 EffectiveBounds3 Matrix
 open PureShimura2.Top (boundedSubspaceWithPrime)
-open hPowDiv2 (hasBoundedRepresentationData)
+open SubdataAndModularForms (hasBoundedRepresentationData)
 abbrev existsBounded (R : ℕ) (P : ℕ → Prop) : Prop := ∃ c ≤ R, P c
 variable (S : Scheme2) (D D' : Datum2) (U₀ : RationalSubspace D.n) (shiftedIndexPrime : RationalSubspace D'.n) (n s a R : ℕ)
 
@@ -37,12 +37,12 @@ def thetaStabilizerWitness := rowSchedule fun h : GeometricPointStabilizers.Thet
 def jointConsequenceWitness := rowSchedule fun h : GeometricPointStabilizers.DoubleCoverWithSmallBoundary S ∧ hasBoundedRepresentationData D => h.1 D h.2
 def combinedStabilizerWitness := rowSchedule fun h : GeometricPointStabilizers.combinedStabilizerBound S ∧ hasBoundedRepresentationData D => h.1 D h.2
 def firstJointWitness := rowSchedule fun h : GeometricPointStabilizers.LinearDescentOfTrivialTorsionFiber S ∧ hasBoundedRepresentationData D => h.1 D h.2
-def algebraProjectionWitness := rowSchedule fun h : hEAux7.BoundedDenominatorStatement ∧ W.isIrreducibleDatum D => h.1 D h.2
-def indexedProjectionWitness := rowSchedule fun h : hEAux7.reductionExistsStatement ∧ W.isIrreducibleDatum D => h.1 D h.2 n
+def algebraProjectionWitness := rowSchedule fun h : PadicLevelBounds.BoundedDenominatorStatement ∧ W.isIrreducibleDatum D => h.1 D h.2
+def indexedProjectionWitness := rowSchedule fun h : PadicLevelBounds.reductionExistsStatement ∧ W.isIrreducibleDatum D => h.1 D h.2 n
 def simpleDomainStabilizerWitness := witnessRelation fun h : GeometricPointStabilizers.simpleDomainStabilizerBound ∧ W.isIrreducibleDatum D => h.1 D h.2
-def numericalBoundsWitness := rowSchedule fun h : hPowDiv2.NumericalBounds => h n
-def localChartWitness := rowSchedule fun h : hPowDiv2.RankStatement => h n
-def auxiliaryChartWitness := rowSchedule fun h : hPowDiv2.uniformAuxiliaryChartBounds => h n
+def numericalBoundsWitness := rowSchedule fun h : SubdataAndModularForms.NumericalBounds => h n
+def localChartWitness := rowSchedule fun h : SubdataAndModularForms.RankStatement => h n
+def auxiliaryChartWitness := rowSchedule fun h : SubdataAndModularForms.uniformAuxiliaryChartBounds => h n
 def dimensionWitness := rowSchedule fun h : W.uniformDimensionWitnessBound => h n
 def analyticDimensionWitness := rowSchedule fun h : Auxiliary56.analyticDimensionBound S => h n
 def periodicCoordinateWitness := rowSchedule fun h : Auxiliary56.consequencesOfThetaComparison S ∧ hasBoundedRepresentationData D ∧ AlgebraicIdempotentExists.HasBoundedAnnihilatingPolynomial (S.C D) => h.1 D h.2.1 h.2.2 n
@@ -51,8 +51,8 @@ def pairedDomainWitness (j : ℕ) := rowSchedule fun h : rowSchedule (fun h : Ge
 def pairedSubspaceWitness := rowSchedule fun h : GeometricPointStabilizers.geomProduct S ∧ boundedSubspaceWithPrime D U₀ ∧ hasBoundedRepresentationData D ∧ boundedSubspaceWithPrime D' shiftedIndexPrime => h.1 D U₀ D' shiftedIndexPrime h.2.1 h.2.2.1 h.2.2.2
 def homomorphismWitness (α : GeometricPointStabilizers.SymplecticGrowth D D') := rowSchedule fun h : E.FieldOfDefinitionTransfer S ∧ D.Hom D' α => h.1 D D' α h.2
 def periodWitness2 := rowSchedule fun h : E.uniformPeriodWitnessBound S => h D
-def auxiliaryCoordinateWitness := extractTriplePredicate fun h : hPowDiv2.ModelProjectiveEmbeddingBounds S ∧ hasBoundedRepresentationData D => h.1 D h.2 n
-def strongCoordinateWitness := extractTriplePredicate fun h : hLtMulDivSucc.ModelProjectiveEmbeddingBounds S ∧ hasBoundedRepresentationData D => h.1 D h.2 n
+def auxiliaryCoordinateWitness := extractTriplePredicate fun h : SubdataAndModularForms.ModelProjectiveEmbeddingBounds S ∧ hasBoundedRepresentationData D => h.1 D h.2 n
+def strongCoordinateWitness := extractTriplePredicate fun h : ModelValuationsAndHeights.ModelProjectiveEmbeddingBounds S ∧ hasBoundedRepresentationData D => h.1 D h.2 n
 
 structure hzPrimeBound : Prop where
   hundred_le_lam : ScaleAtLeast65536 R
@@ -90,7 +90,7 @@ def simpleDomainStabilizerBound : Prop := factorialSpanModulusBound → ∀ D R 
 def uniformRestrictedStabilizerBound : Prop := ∀ D n R, hasBoundedRepresentationData D → ScaleAtLeast65536 R → Setup6.SizeAtMost2 D R → n ≤ R → existsBounded R (simpleDomainStabilizerWitness D n) → boundedCoordinateWitness S D (n + D.n) R → existsBounded (A 30 R) (restrictedStabilizerWitness D)
 def analyticDimensionBound : Prop := ∀ n R, ScaleAtLeast65536 R → n ≤ R → existsBounded R (numericalBoundsWitness n) → existsBounded R (localChartWitness n) → existsBounded R (auxiliaryChartWitness n) → existsBounded (A 60 R) (analyticDimensionWitness S n)
 def indexedSchemeStabilizerBound : Prop := ∀ D n R, hasBoundedRepresentationData D → ScaleAtLeast65536 R → D.n ≤ R → existsBounded R (periodicCoordinateWitness S D n) → existsBounded R (analyticDimensionWitness S n) → existsBounded R (thetaStabilizerWitness S D) → existsBounded (A 40 R) (indexedSchemeStabilizerWitness S D n)
-def ThetaProjectiveCoordinateBound : Prop := ∀ F, MonotoneWithAckermannLowerBound F → ExplicitInequalities2 F S → ∀ D R y, isBoundedDatum D R → hBetaLe5.fiberTranslationCentralizer D R y → hBetaLe5.HasBoundedProjectiveCoords (hxPolar F R) ((S.C D).θ 3 y)
+def ThetaProjectiveCoordinateBound : Prop := ∀ F, MonotoneWithAckermannLowerBound F → ExplicitInequalities2 F S → ∀ D R y, isBoundedDatum D R → ThetaCoordinateBounds.fiberTranslationCentralizer D R y → ThetaCoordinateBounds.HasBoundedProjectiveCoords (hxPolar F R) ((S.C D).θ 3 y)
 def thetaComparisonOfDegreeBounds : Prop := ∀ D n R R', ScaleAtLeast65536 R → Setup6.SizeAtMost2 D R → levelThreeThetaData S D R → existsBounded R (dimensionWitness D.n) → uniformAuxiliaryCoordinateData S D n R → A 20 R ≤ R' →
   (∀ y, W.SubFamily D (A 20 R) y → W.HasBoundedRepresentative R' ((S.C D).θ 3 y)) → boundedThetaComparisonData S D n (A 9 R')
 def consequencesOfThetaComparison : Prop := ∀ D n R, hasBoundedRepresentationData D → ScaleAtLeast65536 R → Setup6.SizeAtMost2 D R → boundedThetaComparisonData S D (n + D.n) R →

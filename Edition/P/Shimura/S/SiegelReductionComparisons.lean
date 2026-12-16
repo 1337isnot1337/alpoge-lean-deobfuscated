@@ -149,7 +149,7 @@ theorem trace_mul_neg (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (
     rw [q'] at t'
     rw [map_one]
     refine AuxiliaryBounds.model_hom_ext_of_projection (h.basisCombination_injective_zmod three_pos) (mul_one 1) (fun z => ?_) .one2
-    rcases cg with cg | cg <;> simpa [Siegel2.hMulBound6.matrix_congr_iff_exists_smul.1 cg] using t' z
+    rcases cg with cg | cg <;> simpa [Siegel2.CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul.1 cg] using t' z
   obtain ⟨𝔩, hLattice⟩ := MixedShimura2.exists_conjugate_lie2 a.G γ l.1
   obtain ⟨t1, -, t2⟩ := MixedShimura2.eq_zero_of_posDef_adjoint_trace a.G a.l i hLattice
   refine ⟨(𝔩, l.2.map (castMap2 η).mulVecLin), hLattice, rfl, fun N ⟨hTraceBounds, N', topGram, hThreeTermRatio⟩ => ⟨t1 N hTraceBounds, N', topGram, PrimeFiltrationFamily.projection_level_map_aut hEta hThreeTermRatio⟩, fun z n => ?_⟩

@@ -13,7 +13,7 @@ namespace PureShimura2.LT.A
 open Matrix PureShimura2.L PureShimura2.Lie Complex
 open PureShimura2.LieFrameReduction (IsRootOfBoundedPoly weights5 IsIntegralMatrix2 degree4 blockProjectionMatrix totalVariationDistance HasLocalProductExpansion fiberTranslationCentralizer Condition IsAdmissibleConjugator logT TrivialAnticommutant firstCoordsSubmodule DensePeriodSubspaceIsTop)
 open PureShimura2.W (reindexRat realSquareMatrix boundedIntegralGeneratorData)
-open PureShimura2.hPowDiv2 (hMem8)
+open PureShimura2.SubdataAndModularForms (hMem8)
 
 section
 variable {n r : ℕ} {L : LieLattice2 n} {E : IntermediateField ℚ ℂ} {A : Matrix (Fin r) (Fin r) ℤ}

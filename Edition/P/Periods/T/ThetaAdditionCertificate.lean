@@ -14,7 +14,7 @@ open scoped Polynomial AlgebraicGeometry
 
 namespace AdditionCertificate
 
-open Transcendence.K.hBetaLe5
+open Transcendence.K.PiIExponential
 
 open private theta_four_term_addition theta_product_addition_shifted exists_char_theta_nonzero from P.Periods.T.ThetaAdditionFormulas
 

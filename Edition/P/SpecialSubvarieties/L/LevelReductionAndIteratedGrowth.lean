@@ -15,7 +15,7 @@ set_option synthInstance.maxSize 150150
 set_option synthInstance.maxHeartbeats 400000
 noncomputable section
 namespace ShimuraComponentBounds.EntrywiseAnalyticAt
-open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial PureShimuraBounds2.K PureShimuraBounds2.U.isDefinedAtLevel Set hVolumeBound
+open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial PureShimuraBounds2.K PureShimuraBounds2.U.isDefinedAtLevel Set OptimalSubvarietyBounds
 open PureShimuraBounds2 (ScaleAtLeast65536 A MonotoneWithAckermannLowerBound hxPolar integerLogHeight coeffBound2 scaledThetaPairs isBoundedDatum)
 open GrowthBounds (Le E le_E_one_of_Le)
 open Siegel2 (NonzeroScalarProportional)

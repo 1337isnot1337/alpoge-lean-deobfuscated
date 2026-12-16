@@ -8,7 +8,7 @@ import P.PureShimura.S.SubringChartsAndValueCompatibility
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.extendLie.hMonoParams
+namespace PureShimura2.extendLie.PadicChartDescent
 open Matrix PureShimura2.normProduct CompatibleTransport Filter Topology
 open matrixSubring2 (isChartPlace IsCompatibleGauge EquivariantBasisChanges natSmulCancels UniformResiduesBelowDepth continuous_ad FrameChartExistence frameTransitionCompatibility)
 theorem morphism_descends_along_injective {A A' B F : Type} [CommRing A] [CommRing A'] [CommRing B] [CommRing F] {N n : ℕ} {P : isChartPlace A N n} {P' : isChartPlace A' N n}
@@ -85,4 +85,4 @@ theorem exists_congruence_elt_of_activity (de : existsWeightZeroQuotient) (hBrid
       rw [translate_one, h'.on, ex]
       exact ⟨w _ _ t, congrArg (fun g => Matrix.map g _ * _) g.symm⟩
 
-end PureShimura2.extendLie.hMonoParams
+end PureShimura2.extendLie.PadicChartDescent

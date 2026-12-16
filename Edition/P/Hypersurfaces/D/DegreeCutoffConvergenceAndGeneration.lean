@@ -6,7 +6,7 @@ quantitative tail bound, and generation from vacuum vectors.
 import P.Hypersurfaces.L.LadderOperatorsAndPerturbationBounds
 set_option autoImplicit false
 
-namespace SmoothHypersurfaces2.OperatorModel.hFour4
+namespace SmoothHypersurfaces2.OperatorModel.DegreeCutoff
 open Filter Topology
 open scoped InnerProductSpace
 variable {ι V S : Type} [Fintype ι] [DecidableEq ι] [NormedAddCommGroup V] [InnerProductSpace ℂ V] [NormedAddCommGroup S] [InnerProductSpace ℂ S]
@@ -87,8 +87,8 @@ theorem cutoff_mem_of_creation_invariant (e : ∀ i u α, co (c' i u) α = ((Rea
     rw [← sub_add_cancel (π (k + 1) u) (π k u)]
     exact W.add_mem (L k _ fun β z => by rw [map_sub, Pi.sub_apply, p, p, if_congr (by omega : _ ↔ ∑ i, β i < k) rfl rfl, sub_self]) a
 
-end SmoothHypersurfaces2.OperatorModel.hFour4
+end SmoothHypersurfaces2.OperatorModel.DegreeCutoff
 
-open SmoothHypersurfaces2.OperatorModel.hFour4 in
+open SmoothHypersurfaces2.OperatorModel.DegreeCutoff in
 theorem SmoothHypersurfaces2.OperatorModel.cutoff_properties_of_coefficients : SmoothHypersurfaces2.OperatorModel.CoordActionImpliesTopology := fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ s o =>
-  ⟨fin (hFour4.has_sum_coeff_norm_sq s.inner) o.cut, hFour4.tendsto_cutoff (hFour4.has_sum_coeff_norm_sq s.inner) o.down o.cut, cutoff_tail_bound (hFour4.has_sum_coeff_norm_sq s.inner) o.down o.cut, cutoff_mem_of_creation_invariant (hFour4.has_sum_coeff_norm_sq s.inner) o.down o.cut o.up⟩
+  ⟨fin (DegreeCutoff.has_sum_coeff_norm_sq s.inner) o.cut, DegreeCutoff.tendsto_cutoff (DegreeCutoff.has_sum_coeff_norm_sq s.inner) o.down o.cut, cutoff_tail_bound (DegreeCutoff.has_sum_coeff_norm_sq s.inner) o.down o.cut, cutoff_mem_of_creation_invariant (DegreeCutoff.has_sum_coeff_norm_sq s.inner) o.down o.cut o.up⟩

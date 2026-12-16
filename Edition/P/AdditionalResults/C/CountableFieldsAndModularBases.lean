@@ -103,7 +103,7 @@ theorem card_le_trdeg_of_indep2 {n : ℕ} {hK6 : IntermediateField ℚ ℂ} {ξ 
           exact ⟨s, rfl⟩
         · rw [AlgebraicIndependent.matroid_indep_iff]
           exact h.to_subtype_range
-  rw [← TorusUnlikelyIntersections.hErrorNonneg2.trDeg_toNat_cast] at h1
+  rw [← TorusUnlikelyIntersections.TranscendenceDegreeComparison.trDeg_toNat_cast] at h1
   exact_mod_cast h1
 
 theorem isAlgebraic_of_compatible_ringHom {K1 K2 : Type} [Field K1] [Field K2] [Algebra K1 ℂ] [Algebra K2 ℂ] (φ : K1 →+* K2)
@@ -161,7 +161,7 @@ theorem exists_transcendence_basis_subset3 {n : ℕ} (hK6 : IntermediateField �
     ∃ I : Finset (Fin n), I ⊆ T1 ∧ AlgebraicIndependent hK6 (fun i : I => x i) ∧
       (∀ i, IsAlgebraic (IntermediateField.adjoin hK6 (x '' (I : Set (Fin n)))) (x i)) ∧ I.card = rangeTrDeg hK6 x := by
   classical
-  obtain ⟨I', hIPrimeSpec2, hIPrimeAux, hIPrimeSpec⟩ := TorusUnlikelyIntersections.hErrorNonneg2.exists_trBasis_subset hK6 ℂ T1 (fun t : T1 => x t)
+  obtain ⟨I', hIPrimeSpec2, hIPrimeAux, hIPrimeSpec⟩ := TorusUnlikelyIntersections.TranscendenceDegreeComparison.exists_trBasis_subset hK6 ℂ T1 (fun t : T1 => x t)
   let I : Finset (Fin n) := I'.map (Function.Embedding.subtype _)
   have hImageIEqRange : x '' (I : Set (Fin n)) = Set.range (fun t : I' => x t) := by
     ext z
@@ -202,9 +202,9 @@ theorem exists_transcendence_basis_subset3 {n : ℕ} (hK6 : IntermediateField �
   · have hcard : I.card = I'.card := Finset.card_map _
     rw [hcard, hIPrimeSpec2]
     apply le_antisymm
-    · exact EllipticZilberPink.hErrorProduct.trDeg_le_of_isAlgebraic_adjoin _ _ fun t => (isAlgebraic_algebraMap (R := IntermediateField.adjoin hK6 (Set.range x))
+    · exact EllipticZilberPink.TranscendenceDegreeAndGerms.trDeg_le_of_isAlgebraic_adjoin _ _ fun t => (isAlgebraic_algebraMap (R := IntermediateField.adjoin hK6 (Set.range x))
         (A := ℂ) ⟨x t, IntermediateField.subset_adjoin _ _ ⟨t, rfl⟩⟩)
-    · exact EllipticZilberPink.hErrorProduct.trDeg_le_of_isAlgebraic_adjoin _ _ fun i => by rw [← hImageTEqRange]; exact h i
+    · exact EllipticZilberPink.TranscendenceDegreeAndGerms.trDeg_le_of_isAlgebraic_adjoin _ _ fun i => by rw [← hImageTEqRange]; exact h i
 
 theorem exists_modular_representatives {n : ℕ} (ξ : Fin n → ℂ) (J : Finset (Fin n)) :
     ∃ S : Finset (Fin n), Disjoint S J ∧ (∀ i ∈ S, ∀ a ∈ S, i ≠ a → ∀ N, ¬ IsModularRelated N (ξ i) (ξ a)) ∧

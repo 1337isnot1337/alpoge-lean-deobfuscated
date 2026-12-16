@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.ProjectiveVarieties2
 open Matrix Complex MvPolynomial Filter Topology
-open Siegel2 MixedShimura2 Siegel2.hErrorNonneg2.T
+open Siegel2 MixedShimura2 Siegel2.ThetaAndLieBounds.T
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
@@ -58,7 +58,7 @@ theorem exists_resultant_form_bound {μ κ : Type} {n e : ℕ} (j : Fin n → κ
 theorem exists_rank_presentation_of_samples (c1 : ThetaMatrixArithmetic.PointMorphisms) {M n e d η R : ℕ} {V : Set (CoordinateFamily (g + r))} (hV : GrowthBounds.IsCutOutByHomogeneousEquations (siegelBlockMatrices g r) (MixedShimura2.co M) Set.univ e V)
     {p : Fin n → CoordinateFamily (g + r)} (hp : ∀ j, p j ∈ V) (h0 : ∀ k ≤ e, ∀ P : MvPolynomial (PreservesUpper g r M) ℂ, P.IsHomogeneous k →
       (∀ j, eval (MixedShimura2.co M (p j)) P = 0) → ∀ T ∈ V, eval (MixedShimura2.co M T) P = 0)
-    (ar : ∀ j, ∃ (k : hErrorNonneg2.ComplexSubfield) (s : ℂ), (FiniteDimensional ℚ k ∧ Module.finrank ℚ k ≤ d) ∧ s ≠ 0 ∧ ∀ i, s * MixedShimura2.co M (p j) i ∈ k ∧
+    (ar : ∀ j, ∃ (k : ThetaAndLieBounds.ComplexSubfield) (s : ℂ), (FiniteDimensional ℚ k ∧ Module.finrank ℚ k ≤ d) ∧ s ≠ 0 ∧ ∀ i, s * MixedShimura2.co M (p j) i ∈ k ∧
       IsIntegral ℤ (s * MixedShimura2.co M (p j) i) ∧ ∀ σ : ℂ ≃+* ℂ, ‖σ (s * MixedShimura2.co M (p j) i)‖ ≤ Real.exp η)
     (b : n * Fintype.card (PreservesUpper g r M) * (η + 1) + (d ^ n + ((n + 1).factorial + e * (n + 1))) ≤ R) :
     ∃ μ ≤ R, ∃ (ρ : Fin μ → ℂ) (𝒢 : Set (MvPolynomial (Fin μ ⊕ PreservesUpper g r M) ℤ)), RankPresentation R 𝒢 ∧ RelationInput ρ R R ∧
@@ -100,7 +100,7 @@ theorem exists_rank_presentation_of_samples (c1 : ThetaMatrixArithmetic.PointMor
     simp only [Nat.succ_eq_add_one] at *; omega))).le (pow_le_pow_right₀ hYMem (by
     simp only [Nat.succ_eq_add_one] at *; omega)) (by positivity) (by positivity)), m, f1⟩
 
-theorem htSpec (fx : GrowthBounds.IsTrivialOn) (f : hErrorNonneg2.Frame) (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (fb : factorization3) (hTowerInput : GrowthBounds.AnalyticCurveSelection) (ms : BoundedLiftNormalizerStatement) (al : dimensionFormula 6)
+theorem htSpec (fx : GrowthBounds.IsTrivialOn) (f : ThetaAndLieBounds.Frame) (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (fb : factorization3) (hTowerInput : GrowthBounds.AnalyticCurveSelection) (ms : BoundedLiftNormalizerStatement) (al : dimensionFormula 6)
     (go : UniformThetaBoundsAndRelations) (cn : CountingToAnalyticCurve) (dg : SpecialCountAndDegreeBounds) : BoundedLieOrbitEquations := by
   intro g M lv r R hRLarge 𝔥 T h sz
   have lo : ∀ k ≤ 8, logT k g M := fun k e => ⟨lv.1, (Nat.factorial_dvd_factorial (GrowthBounds.E_mono_index e _)).trans lv.2⟩
@@ -176,7 +176,7 @@ theorem htSpec (fx : GrowthBounds.IsTrivialOn) (f : hErrorNonneg2.Frame) (G : Ge
   have hPure := (go g (M * (2 * q')) ⟨Nat.mul_pos lv.1 (by omega), hLvSix.2.mul_right _⟩).pure
   have hELe : GrowthBounds.E 95 (M * (2 * q')) ≤ GrowthBounds.E 146 R := (GrowthBounds.E_mono 95 (GrowthBounds.le_E_succ_of_Le (k := 50) hR (by
     have := GrowthBounds.le_E_of_le 50 A.le.1; have := GrowthBounds.up (k := 50) hSampleDeg; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound))).trans_eq (GrowthBounds.E_comp 95 51 R)
-  refine exists_rank_presentation_of_samples hErrorNonneg2.preliminary_hypotheses.hOneLe2 cut (fun j => mem_orbit_hull _ (hTMem j)) (fun k k1_2 P hP H => ?_) (fun j => IsBoundedRationalPoint.exists_integral_scaling_with_conjugate_bound f fb.hB1
+  refine exists_rank_presentation_of_samples ThetaAndLieBounds.preliminary_hypotheses.hOneLe2 cut (fun j => mem_orbit_hull _ (hTMem j)) (fun k k1_2 P hP H => ?_) (fun j => IsBoundedRationalPoint.exists_integral_scaling_with_conjugate_bound f fb.hB1
     (hPure.1.1.mono hELe) (hPure.2.mono hELe) ?_) (GrowthBounds.le_E_succ_of_Le (k := 179) hR (by
       have := GrowthBounds.up (k := 179) n1; have := GrowthBounds.up (k := 179) hCardLeE; have := GrowthBounds.up (k := 179) e1; have := GrowthBounds.up (k := 179) (GrowthBounds.E_comp 9 146 R).le; have := GrowthBounds.up (k := 179) (GrowthBounds.E_comp 17 146 R).le; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound))
   · rintro _ ⟨δ, hδ, T', h', rfl⟩

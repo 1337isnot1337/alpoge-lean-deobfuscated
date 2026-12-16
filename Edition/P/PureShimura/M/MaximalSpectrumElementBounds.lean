@@ -14,8 +14,8 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.SpectrumMaximizingElements
 open Matrix Polynomial PureShimura2.L PureShimura2.GeometricPointStabilizers.SpecialPointTorsion
-open hEAux7 (RootDecomposition)
-open hEAux7.CellAssignment (modularAction scaleFilter comp_injective4 valuation_pointX_nonneg_of_torsion ratVec_mem_span_iff span_le_of_real_mem mem_of_proj_vanish_or_mem matrix_eq_of_agree_torus_roots)
+open PadicLevelBounds (RootDecomposition)
+open PadicLevelBounds.CellAssignment (modularAction scaleFilter comp_injective4 valuation_pointX_nonneg_of_torsion ratVec_mem_span_iff span_le_of_real_mem mem_of_proj_vanish_or_mem matrix_eq_of_agree_torus_roots)
 open Transfer4 (queryKey Lower2)
 variable {D : Datum2} {U : RationalSubspace D.n} {x y : Vec2 D.n ℝ}
 
@@ -206,7 +206,7 @@ theorem projectionStabilizerBound_of_hypotheses (a2 : Siegel2.F.GaloisTransitivi
   refine ⟨x, 𝔱, δ, ⟨⟨⟨m.1, e ▸ scaleFactor5.SpecialPointStructure.nsmul_eq_zero_of_mem_kernel.1, e ▸ scaleFactor5.SpecialPointStructure.nsmul_eq_zero_of_mem_kernel.2 x (hd t tt)⟩, le_antisymm (fun a q => (hMemKerIff a).2 (mem_centralizer_iff2.1 q t tt))
     fun a q => mem_centralizer_iff2.2 fun s w => comp_injective4 (Rat.castHom ℂ) (by rw [modularAction, scaleFilter, hAdKillsComplexSpan s w _ (ratVec_mem_span_iff.2 q), valuation_pointX_nonneg_of_torsion]), fun a => ⟨fun q =>
       comp_injective4 (Rat.castHom ℂ) ((modularAction _ _ _).trans ((d0 _ (ratVec_mem_span_iff.2 q)).trans (by rw [hPeriod, one_smul]))), fun q => ratVec_mem_span_iff.1 (mem_of_proj_vanish_or_mem R le_rfl fun j =>
-        .inl ?_)⟩⟩, ⟨hNSpec, ⟨N, hEAux7.CellAssignment.scale2 le_rfl n1, hSampleDegrees⟩, sector_and_auxiliary_inputs fun r q => hEAux7.CellAssignment.matrix_map_injective (Rat.castHom ℂ) ?_, (growthRate R).trans (Nat.add_le_add_right ?_ _)⟩,
+        .inl ?_)⟩⟩, ⟨hNSpec, ⟨N, PadicLevelBounds.CellAssignment.scale2 le_rfl n1, hSampleDegrees⟩, sector_and_auxiliary_inputs fun r q => PadicLevelBounds.CellAssignment.matrix_map_injective (Rat.castHom ℂ) ?_, (growthRate R).trans (Nat.add_le_add_right ?_ _)⟩,
     ⟨m.1, realSpan_le_realSpan_iff.2 us m.2⟩, hKerLeU.trans (us.trans le_sup_left)⟩, hKerLeU⟩
   · have s : R.π j * δ.map (Rat.cast : ℚ → ℂ) = aeval (R.α j (intCast_mulVec_eq t)) P • R.π j := matrix_eq_of_agree_torus_roots R (fun s w => by
       rw [← mulVec_mulVec, d0 s w, mulVec_smul, smul_mulVec, (R.consequence_of_common_and_shared j).2.2.2 s w, smul_zero, smul_zero]) fun i => by
@@ -220,7 +220,7 @@ theorem projectionStabilizerBound_of_hypotheses (a2 : Siegel2.F.GaloisTransitivi
     exact by_contra fun z => Option.some_ne_none j (bi ((smul_left_injective ℂ z (this.trans (one_smul _ _).symm)).trans hPeriod.symm))
   · have w {μ : ℂ} {v} (s : δ.map (Rat.cast : ℚ → ℂ) *ᵥ v = μ • v) : (aeval δ r).map (Rat.cast : ℚ → ℂ) *ᵥ v = (0 : SquareMatrix D.n ℂ) *ᵥ v := by
       rw [LinearGroup.SpecialPointFixing.ev s, zero_mulVec]; exact smul_eq_zero.2 (or_iff_not_imp_right.2 fun z => q _ (hMinpolyEvalZero z s))
-    rw [hEAux7.CellAssignment.inverse_matching_holds]
+    rw [PadicLevelBounds.CellAssignment.inverse_matching_holds]
     exact matrix_eq_of_agree_torus_roots R (fun s u => w (d0 s u)) fun j => w (d1 j)
   · refine (Nat.eq_zero_or_pos _).elim (fun z => z.trans_le (Nat.zero_le _)) fun z => Nat.le_sub_one_of_lt ?_
     simpa using indexWeight (minpoly.ne_zero_of_finite ℚ δ) bi fun o => by

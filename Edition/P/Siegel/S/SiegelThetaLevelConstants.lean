@@ -43,8 +43,8 @@ def GaloisThetaTwistProperty : Prop := ∀ g L, 0 < L → galoisThetaLevel g ∣
       κ * exceptionRateNNReal τ' fun i => ((((fromBlocks (k • 1) 0 0 1 : MatrixFamily g ℤ) *ᵥ y) i : ℤ) : ℚ) / L
 
 def ThetaRatioHeightBound2 (level2 : ℕ → ℕ) (A : ℕ → ℕ → ℕ) (B : ℕ → ℕ) : Prop := ∀ g, 0 < level2 g ∧ ∀ M, 0 < M → level2 g ∣ M →
-  ∀ (τ : CoordinateFamily g) (k : hErrorNonneg2.ComplexSubfield) [NumberField k] (c₀ : LayeredIndex g M) (y : LayeredIndex g M → k),
-    hErrorNonneg2.Support2 M k τ → thetaConstantAtLevel M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = valueRatio M c₀ τ c) →
+  ∀ (τ : CoordinateFamily g) (k : ThetaAndLieBounds.ComplexSubfield) [NumberField k] (c₀ : LayeredIndex g M) (y : LayeredIndex g M → k),
+    ThetaAndLieBounds.Support2 M k τ → thetaConstantAtLevel M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = valueRatio M c₀ τ c) →
     Height.logHeight y ≤ A g M * (Module.finrank ℚ k : ℝ) ^ B g * (1 + Real.log |(NumberField.discr k : ℝ)|)
 
 def ThetaAlgebraicRelationProperty (level2 : ℕ → ℕ) (rel : ℕ → ℕ → ℕ) : Prop := ∀ g, 0 < level2 g ∧ ∀ M, 0 < M → level2 g ∣ M →

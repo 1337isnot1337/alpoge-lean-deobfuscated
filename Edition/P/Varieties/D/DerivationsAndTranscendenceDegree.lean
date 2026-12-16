@@ -10,7 +10,7 @@ noncomputable section
 
 open MvPolynomial Set
 
-namespace ProjectiveVarieties2.hDerivData
+namespace ProjectiveVarieties2.AlgebraicIndependenceAndDerivations
 
 variable {k K σ ι : Type} [Field k] [Field K] [Algebra k K]
 
@@ -156,4 +156,4 @@ theorem mem_prime_of_tangent_independent [PerfectField k] [Fintype σ] [Fintype 
   rw [show ψ ∘ (fun l => Ideal.Quotient.mk P (X (a l))) = x ∘ a from funext fun l => (e _).trans (aeval_X x (a l))]
   exact algebraicIndependent_of_derivations D l
 
-end ProjectiveVarieties2.hDerivData
+end ProjectiveVarieties2.AlgebraicIndependenceAndDerivations

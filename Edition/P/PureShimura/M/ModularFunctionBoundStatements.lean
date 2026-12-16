@@ -8,11 +8,11 @@ import P.PureShimura.T.ThetaPeriodMapFrameworkStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe
+namespace PureShimura2.ModularFunctionBounds
 open Matrix Complex
 open W hiding forAllCoordinateEmbeddings hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
-open hPowDiv2 hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
+open SubdataAndModularForms hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
 open Siegel2 (CoordinateFamily MatrixFamily EventuallyOnPositiveMultiples)
 
 def IsPositiveDefiniteAt {D : Datum2} {m : ℕ} (ρ : Fin D.n → SquareMatrix m ℚ) (ψ : SquareMatrix m ℚ) (z : SquareMatrix m ℝ) (y : Vec2 D.n ℝ) : Prop :=
@@ -22,7 +22,7 @@ def BoundedThetaSetupExists : Prop := ∀ (D : Datum2) (α : SquareMatrix D.n �
   IsIntegral ℤ (((q : ℚ) / 3) • (α - 1)) → realSquareMatrix α ∈ FrameworkConditions D
 def MainReduction3 : Prop := ∀ D, isIrreducibleDatum D → ∃ (J : _) (m : ℕ) (A : SquareMatrix m ℤ) (e f : _), BoundedRepresentation D J A e f
 def ReductionToMain : Prop := Lie.boundedFullFrameExists → MainReduction3
-def ThetaSetupFromQuantitativeBounds : Prop := MainReduction3 → CongruenceZariskiDensity → boundedRepresentatives → BoundedThetaSetupExists ∧ hPowDiv2.BoundedThetaSetupExists
+def ThetaSetupFromQuantitativeBounds : Prop := MainReduction3 → CongruenceZariskiDensity → boundedRepresentatives → BoundedThetaSetupExists ∧ SubdataAndModularForms.BoundedThetaSetupExists
 
 section
 variable (D : Datum2) (y₀ : Vec2 D.n ℝ) (t : Fin 2 → SquareMatrix D.n ℚ) (η : ℝ) (Γ : Subgroup (IntGL D.n)) (B T k : ℕ)
@@ -129,6 +129,6 @@ def ExistsBoundedModularForm : Prop := ∀ n, ∃ c : ℕ, ∀ (D D' : Datum2) p
   ∃ (q : ℕ) (j : Vec2 D'.n ℝ → ℂ), 0 < q ∧ q ≤ (N + 2) ^ c ∧ D'.IsHolomorphicAtIdentity j ∧ (∀ y ∈ D'.X, j y ≠ 0) ∧ (∀ M w f, D.IsAutomorphicForm M w f →
     D'.IsAutomorphicForm (M * q) (D.n / D'.n * w) fun y => j y ^ w * f (reindexRat p y)) ∧ ∀ M w r (z : Vec2 D.n ℝ → Fin r → ℂ) Δ M' k f, CoordinateRankEmbedding D M w z Δ →
       0 < M' → D'.IsAutomorphicForm M' (D.n / D'.n * w * k) f → Int D'.X Set.univ k f fun y => j y ^ w • z (reindexRat p y)
-def uniformFromCore : Prop := ∀ S, hPowDiv2.boundedSectionSpan → boundedPointVanishingCriterion → boundedHeightBasis → thetaFrameFromSpanningSections S → RationalImageAndCanonicalHeightBound S → hPowDiv2.boundedIntegralityClosure → existsGoodWronskianScalar → heightBound24 → crossIntegralityBound → uniformDimensionWitnessBound → hPowDiv2.embeddingFactorizationBound → nonvanishingAtTranslate → ExistsBoundedModularForm → hPowDiv2.ModelProjectiveEmbeddingBounds S
+def uniformFromCore : Prop := ∀ S, SubdataAndModularForms.boundedSectionSpan → boundedPointVanishingCriterion → boundedHeightBasis → thetaFrameFromSpanningSections S → RationalImageAndCanonicalHeightBound S → SubdataAndModularForms.boundedIntegralityClosure → existsGoodWronskianScalar → heightBound24 → crossIntegralityBound → uniformDimensionWitnessBound → SubdataAndModularForms.embeddingFactorizationBound → nonvanishingAtTranslate → ExistsBoundedModularForm → SubdataAndModularForms.ModelProjectiveEmbeddingBounds S
 
-end PureShimura2.hDivMulLe
+end PureShimura2.ModularFunctionBounds

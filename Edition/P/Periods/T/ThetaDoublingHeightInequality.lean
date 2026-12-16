@@ -9,7 +9,7 @@ import P.Periods.T.ThetaQuarticRootOfUnityRelations
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Height Module Matrix Torsion5
+open Transcendence.K Transcendence.K.PiIExponential Height Module Matrix Torsion5
 
 variable {g N : ℕ} {L : Type} [Field L] [NumberField L] {o : DenseThetaOrbit g N L} {η : ℝ}
 

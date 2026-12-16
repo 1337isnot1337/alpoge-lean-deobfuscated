@@ -8,7 +8,7 @@ import P.SpecialPoints.I.IteratedGrowthBoundInstances
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.HeightSizeComparisons.hFLe3
+namespace PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds
 open PureShimura2 PureShimura2.L Matrix Complex Filter Topology Metric MvPolynomial
 open PureShimura2.FunctionalTranscendence (base_scale_input fderiv_eq_jacobian_mulVec)
 open PureShimura2.FunctionalTranscendence.WronskianJacobian (mem_polynomialGrowth_of_eqOn)
@@ -196,4 +196,4 @@ theorem left_supplement_of_base (ch : N.BoundedFrobeniusPrime) (idealUnit : N.do
     beta_reduce
     rw [submatrix_mul_equiv, mul_mul_of_mul_eq (show zetaD K _ e _ * secondDerivData K _ e Ψ _ = 1 from one2 K m (P _ hWitness)), Matrix.one_mul]; rfl
 
-end PureShimuraBounds2.HeightSizeComparisons.hFLe3
+end PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds

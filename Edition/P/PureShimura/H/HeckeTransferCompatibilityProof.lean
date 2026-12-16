@@ -12,7 +12,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.N
+namespace PureShimura2.FrobeniusChartsAndTransfer.N
 open Matrix LatticeModel LatticeModel.TriBits LatticeModel.K
 open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over)
 open MvPolynomial (eval₂Hom)
@@ -54,4 +54,4 @@ theorem hecke_transfer_compatibility (output : boundedFiberWitnesses) (quarterMi
       ((congrArg (π.comp i₂).comp j₁).trans hm.1))
   · convert etale_coord_comp κ m hb o' e3 t using 3 with i
     exact ((DFunLike.congr_fun k₃ _).trans (congrArg (π.comp y₂) (hPairAux.1 i))).symm)
-end PureShimura2.hCoordBounds.N
+end PureShimura2.FrobeniusChartsAndTransfer.N

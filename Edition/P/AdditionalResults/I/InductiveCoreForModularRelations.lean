@@ -165,7 +165,7 @@ theorem modular_relation_of_core_false : Core False → ModularRelationFromDefec
   have hMinRank : HasModularRankAtMost (complexZeroLocus q) (sInf {r | HasModularRankAtMost (complexZeroLocus q) r}) := Nat.sInf_mem (s := {r | HasModularRankAtMost (complexZeroLocus q) r}) ⟨n, hasModularRank_card _⟩
   have htd : quotientTranscendenceDegree q ≤ rangeTrDeg K (restrictToFinset T' x) := by
     have := hr.trans (trdeg_range_le_slots ModularFiniteness.S.AlgebraicMatroidTrdeg.trdeg_union_algebraic_holds ModularFiniteness.Z.ComplexAutomorphisms2.kernel_level_algebraic_holds hT.1 hxp K)
-    rw [← TorusUnlikelyIntersections.hErrorNonneg2.trDeg_toNat_cast] at this
+    rw [← TorusUnlikelyIntersections.TranscendenceDegreeComparison.trDeg_toNat_cast] at this
     exact_mod_cast this
   have hst : HasLocalProductExpansion K δ (quotientTranscendenceDegree p) (restrictToFinset T' x) := fun S hS => by
     obtain ⟨G, hGSpec, g1, g2, hComp10, hComp11⟩ := hd (S.image e) (by rw [Finset.card_image_of_injective _ he, hS])

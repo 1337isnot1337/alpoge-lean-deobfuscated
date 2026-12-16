@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 noncomputable section
 open MvPolynomial NumberField
-namespace ProjectiveVarieties2.C.hFinalCond
+namespace ProjectiveVarieties2.C.DedekindIdealGenerators
 theorem exists_two_generators {A : Type} [CommRing A] [IsDedekindDomain A] (J : Ideal A) : ∃ x y, J = Ideal.span {x, y} := by
   obtain rfl | n := eq_or_ne J ⊥
   · exact ⟨0, 0, by simp⟩
@@ -79,4 +79,4 @@ theorem exists_integral_homogeneous_generators {N D c : ℕ} (l : 2 * (D + 1) ^ 
   | zero => rw [map_zero]; exact zero_mem _
   | add f g _ _ p q => rw [map_add]; exact add_mem p q
   | smul a f _ p => rw [smul_eq_C_mul, map_mul, map_C, ← smul_eq_C_mul]; exact Submodule.smul_mem _ _ p
-end ProjectiveVarieties2.C.hFinalCond
+end ProjectiveVarieties2.C.DedekindIdealGenerators

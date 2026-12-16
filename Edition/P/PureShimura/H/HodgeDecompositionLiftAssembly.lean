@@ -6,7 +6,7 @@ combines it with prior inputs to derive prime-to-p torsion generation.
 import P.PureShimura.B.BoundedLatticeElementsAndChartApproximation
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.centralizerSet
+namespace PureShimura2.FrobeniusChartsAndTransfer.centralizerSet
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2 MvPowerSeries
 open Lie (isAutomorphismMatrix)
 open Ideal (mem_span_singleton)
@@ -146,4 +146,4 @@ theorem weightedMaximum_holds (w : boundedFiberWitnesses) (rel : FiniteGrowthAlg
   gen w hOrderAux quarterMin e1 e2 auxInput5 hPt ga (integral_automorphism_statement_holds w rel) ty nat hgZero2 monoElt (complex_rho_grade_one_blocks w (integral_automorphism_statement_holds w rel) mem_roots_map_of_eval_eq_zero preserves_of_rel inducedMap)
     (complex_rho_grade_two_blocks w hOrderAux auxInput5 (integral_automorphism_statement_holds w rel) (basisThreePointLimit ty complexMatrixEmbedding) complexMatrixEmbedding fb cm lw orbitInput2 nb ty nat hgZero2 mem_roots_map_of_eval_eq_zero)
 
-end PureShimura2.hCoordBounds.centralizerSet
+end PureShimura2.FrobeniusChartsAndTransfer.centralizerSet

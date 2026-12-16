@@ -58,7 +58,7 @@ def liftedBinaryFormProduct2 (p : ℕ) [Fact p.Prime] (N q d t : ℕ)
       i), X (PresentationVariable.fifthSingleton, i)] (h i))
 
 def localWeightBudget (N q d t : ℕ) : ℕ :=
-  (initialExponent N q d t * (hDEq2 N q d t + 1) + baseWeightBound N q d t + scalarExponent N q t + typeCount N q t + 4) ^ 4
+  (initialExponent N q d t * (weightDenominator N q d t + 1) + baseWeightBound N q d t + scalarExponent N q t + typeCount N q t + 4) ^ 4
 
 def halfWeightBudget (N q d t u : ℕ) : ℕ := complexityBound N q d t u / 2
 

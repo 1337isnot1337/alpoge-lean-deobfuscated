@@ -9,7 +9,7 @@ import P.Periods.T.ThetaJetAnalyticityAndDerivatives
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix Complex Topology
+open Transcendence.K Transcendence.K.PiIExponential Matrix Complex Topology
 
 def AlgebraicThetaPointsAbundant : Prop := ∀ g M, M ≠ 0 → 2 ∣ M →
   (∃ (L : Type) (_ : Field L) (_ : NumberField L), Nonempty (AlgebraicThetaPoint g M L)) ∧ (g ≠ 0 → Set.Infinite

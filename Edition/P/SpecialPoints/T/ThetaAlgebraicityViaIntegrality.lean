@@ -10,7 +10,7 @@ import P.SpecialPoints.I.IntegralExtensionPointLifting
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.B.ThetaAlgebraicity2
-open Matrix MvPolynomial PureShimura2 PureShimura2.hDivMulLe.GradedRelations
+open Matrix MvPolynomial PureShimura2 PureShimura2.ModularFunctionBounds.GradedRelations
 open Siegel2 (NonzeroScalarProportional)
 variable {κ σ τ : Type}
 

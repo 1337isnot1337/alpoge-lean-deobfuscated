@@ -17,7 +17,7 @@ variable {g m : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {σ : RingAut ℂ}
 theorem aut_conjugate_of_scaled_theta (s : CellAssignment Ω) {a a'} {d : ℂ} (h : ∀ b, σ (scaledTranslatedThetaChar m Ω a b) = d * scaledTranslatedThetaChar m Ω a' b) :
     IsAutConjugate (thetaLevel m Ω) σ (remaining_condition Ω a) (remaining_condition Ω a') := by
   simp only [s.shifted_eq_exp_smul, Pi.smul_apply, smul_eq_mul, map_mul] at h
-  exact ⟨_, funext fun b => ((eq_inv_mul_iff_mul_eq₀ ((map_ne_zero σ).2 (hBetaLe5.ex_ne_zero _))).2 (h b)).trans (by
+  exact ⟨_, funext fun b => ((eq_inv_mul_iff_mul_eq₀ ((map_ne_zero σ).2 (PiIExponential.ex_ne_zero _))).2 (h b)).trans (by
     rw [← mul_assoc d, ← mul_assoc]
     rfl)⟩
 
@@ -138,7 +138,7 @@ theorem galois_action_theta_conjugate [NumberField K] (t : ExplicitRepresentatio
       obtain ⟨a, rfl⟩ := P.surjective z
       rw [← map_nsmul, hP, mem] at q
       obtain ⟨a, rfl⟩ := rat n₀ q
-      exact ⟨_ * c, levelThetaCoord m ε θ a, hP ▸ ((eq_inv_smul_iff₀ (hBetaLe5.ex_ne_zero _)).2 (s.shifted_eq_exp_smul m (withTensor a)).symm).trans
+      exact ⟨_ * c, levelThetaCoord m ε θ a, hP ▸ ((eq_inv_smul_iff₀ (PiIExponential.ex_ne_zero _)).2 (s.shifted_eq_exp_smul m (withTensor a)).symm).trans
         (funext fun b => by rw [Pi.smul_apply, val]; exact (mul_assoc _ _ _).symm)⟩⟩
   have fin {m : ℕ} (h : Even m) (d : m ∣ M) (n : ℕ) (a a') (n₀ : n ≠ 0) (q : j (n • a) = 0)
       (p : conjugateMap A hσ (j a) = j a') : IsAutConjugate (thetaLevel m X.Ω) σ (remaining_condition X.Ω a) (remaining_condition X.Ω a') := by

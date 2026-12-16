@@ -28,7 +28,7 @@ theorem lift {O K : Set (Fin N → ℂ)} (o : IsOpen O) (hAnalytic2 : ∀ v ∈ 
       ∃ g, ContinuousOn g O ∧ (∀ v ∈ O, g v ∈ O ∧ p (g v) = p v) ∧ ∃ x ∈ K, v = g x) (m : v₀ ∈ O) (r : 0 < ρ) :
     ∃ σ, DifferentiableOn ℂ σ (ball (p v₀) ρ) ∧ σ (p v₀) = v₀ ∧ ∀ w ∈ ball (p v₀) ρ, σ w ∈ O ∧ p (σ w) = w := by
   classical
-  have c := hLtMulDivSucc.covering_map_criterion O _ (p ∘ Subtype.val) (ball (p v₀) ρ) {f | Continuous f ∧ ∀ x, p (f x) = p x}
+  have c := ModelValuationsAndHeights.covering_map_criterion O _ (p ∘ Subtype.val) (ball (p v₀) ρ) {f | Continuous f ∧ ∀ x, p (f x) = p x}
     (ContinuousOn.restrict fun v a => (hAnalytic2 v a).1.continuousAt.continuousWithinAt) isOpen_ball
     (IsLocalHomeomorphOn.comp (t := O) (fun v a => (exists_strict_deriv_equiv (hAnalytic2 v a).1 (hAnalytic2 v a).2).elim fun T h =>
       ⟨h.toOpenPartialHomeomorph p, h.mem_toOpenPartialHomeomorph_source, rfl⟩)

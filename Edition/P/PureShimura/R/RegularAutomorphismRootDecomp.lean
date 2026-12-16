@@ -9,7 +9,7 @@ import P.PureShimura.R.RootSystemBlocksAndLocalBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix PureShimura2.L LieModule LieAlgebra
 
 section Relations2
@@ -1108,7 +1108,7 @@ section Maps
 open PureShimura2 Polynomial
 variable {n : ℕ} {L : LieLattice2 n} {δ : SquareMatrix n ℚ} {𝔱 : Submodule ℚ (Fin n → ℚ)}
 
-theorem TaggedMatrixRank.spectralProj_mem_adjoin (l : ℂ) : TaggedMatrixRank.blockProjectionMatrix (TaggedMatrixRank.complexifiedMatrix δ) (TaggedMatrixRank.toFamily2 δ) l ∈ Algebra.adjoin ℂ {hPowDiv2.hMem8 δ} :=
+theorem TaggedMatrixRank.spectralProj_mem_adjoin (l : ℂ) : TaggedMatrixRank.blockProjectionMatrix (TaggedMatrixRank.complexifiedMatrix δ) (TaggedMatrixRank.toFamily2 δ) l ∈ Algebra.adjoin ℂ {SubdataAndModularForms.hMem8 δ} :=
   Polynomial.aeval_mem_adjoin_singleton ℂ (TaggedMatrixRank.complexifiedMatrix δ)
 
 theorem TaggedMatrixRank.map_mulVec_comp4 (σ : ℂ →+* ℂ) (M : SquareMatrix n ℂ) (w : Fin n → ℂ) : M.map σ *ᵥ (σ ∘ w) = σ ∘ (M *ᵥ w) :=
@@ -1706,4 +1706,4 @@ theorem exists_bounded_root_decomp : BoundedDenominatorStatement := by
 
 end Main
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

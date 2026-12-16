@@ -9,7 +9,7 @@ import P.PureShimura.M.ModularSectionsAndOrbitDescent
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.GeometricPointStabilizers.hFamilyBound2
+namespace PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers
 open MvPolynomial hiding funext
 open Matrix Complex PureShimura2.Z.logT PureShimura2.scaleFactor5.K
 open PureShimura2.LinearGroup (roundedWeight_le_scaled arithmetic_action_inv_apply2 congr_iff_reduce_eq2)
@@ -271,4 +271,4 @@ theorem ext_fixes_invariant (cn : ProjectiveThetaImageInvariance) (ch : Function
         (hPowLe _ _ (Nat.pow_le_pow_left nn 2))) (p1 _ 3 _ _ (le_trans (by nlinarith [Nat.zero_le (w ^ 3)]) (q 3))
           (Nat.pow_le_pow_left      (finrank_div_le_dim.trans nn) 2)))
 
-end PureShimura2.GeometricPointStabilizers.hFamilyBound2
+end PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers

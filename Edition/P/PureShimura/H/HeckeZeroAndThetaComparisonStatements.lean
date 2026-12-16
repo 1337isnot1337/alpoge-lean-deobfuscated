@@ -12,7 +12,7 @@ namespace PureShimura2.AlgebraicIdempotentExists
 open Matrix Complex Filter Topology Asymptotics
 open Transfer4 (RulePiece queryKey Lower2 Eqv logT IsAdaptedPoint ForwardStep)
 open W (reindexRat AdmissibleExtension isIrreducibleDatum IntegralBoundedRelation IsBoundedAlgebraic HasBoundedRepresentative Le ExplicitAbc CoordinateRankEmbedding scaledOrbitSet GaussianRayAgreement)
-open hPowDiv2 (hasBoundedRepresentationData)
+open SubdataAndModularForms (hasBoundedRepresentationData)
 open E (ComplexSubfield absoluteGaloisGroup)
 open GeometricPointStabilizers (SymplecticGrowth isAutomorphicOfWeight GradingRep IsSeparatedSet ThetaHeightUnderHeckeBound)
 open Siegel2 (NonzeroScalarProportional)
@@ -73,7 +73,7 @@ def consequencesOfThetaComparison : Prop := ∀ D₀, hasBoundedRepresentationDa
     (∀ Ξ : Finset _, ↑Ξ ⊆ D.X → ∃ s 𝔇, GaussianRayAgreement D z Ξ ((X + Real.log (1 + Ξ.card) + 2) ^ c) s 𝔇) ∧
     ∃ w₁ w₂ : ℕ, w₁ + w₂ ≤ (X + 2) ^ c ∧ ∀ (N : ℕ) α, AdmissibleExtension D₀ D α N X → (∀ i k, (α i k).den ∣ N) → 0 < N →
       encodedChartWitness ((S.C D₀).θ 3) z α w₁ w₂ ((X + Real.log N + 2) ^ c)
-def ThetaComparisonAssembly : Prop := hPowDiv2.boundedIntegralityClosure → thetaComparisonOfDegreeBounds → FaithfulEmbeddingsFromColumns → hPowDiv2.ModelProjectiveEmbeddingBounds S → consequencesOfThetaComparison S ∧ ThetaHeightUnderHeckeBound S
+def ThetaComparisonAssembly : Prop := SubdataAndModularForms.boundedIntegralityClosure → thetaComparisonOfDegreeBounds → FaithfulEmbeddingsFromColumns → SubdataAndModularForms.ModelProjectiveEmbeddingBounds S → consequencesOfThetaComparison S ∧ ThetaHeightUnderHeckeBound S
 
 def modularFormSpanningBound : Prop := ∀ n, ∃ c : ℕ, ∀ (D : Datum2) Γ M Z Ξ, D.n ≤ n → GradingRep D Γ M → IsSeparatedSet D Γ Z Ξ → ∀ j k : ℕ, (Z + 2) ^ c * (j + 1) ≤ k →
   ∃ f : Fin (Ξ.card * j ^ complexDimension2 D.L D.y₀) → Vec2 D.n ℝ → ℂ, (∀ i, isAutomorphicOfWeight D Γ k (f i)) ∧

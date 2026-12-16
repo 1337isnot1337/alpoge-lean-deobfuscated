@@ -19,26 +19,26 @@ section
 variable {s n g m j : ℕ} {f : Fin (s + 1) → ℤ} (k : ℕ) (ζ : CompanionAlgebra f) (y : LayeredIndex (Fin g) (certificateDenominator g k) → CompanionAlgebra f)
 
 def certificateTableEntry {r t : ℕ} (l : LayeredIndex (Fin g) t) (b : LayeredIndex (Fin g) r) : CompanionAlgebra f :=
-  twistedThetaSum ζ y (hBetaLe5.up l) ((certificateDenominator g k / r) • hBetaLe5.up b)
+  twistedThetaSum ζ y (PiIExponential.up l) ((certificateDenominator g k / r) • PiIExponential.up b)
 
 def CertificateConditions2 (Z : Finset (CompanionAlgebra f)) (κ : Fin n → CompanionAlgebra f) (δ : CompanionAlgebra f) (c : Finset (LayeredIndex (Fin g) k))
     (v : Fin m → LayeredIndex (Fin g) (16 * k * certificateDenominator g k) → CompanionAlgebra f) (o : Fin m → CompanionAlgebra f)
     (F : Fin j → (Fin (relationDegree2 g (16 * k)) → Fin m) → CompanionAlgebra f) : Prop :=
   let M := certificateDenominator g k
   let t := fun (b : LayeredIndex (Fin g) (16 * k)) (l : LayeredIndex (Fin g) (16 * k * M)) =>
-    if ∀ a ∈ c, (k : ℤ) ∣ (hBetaLe5.up b).1 ⬝ᵥ (hBetaLe5.up a).2 - (hBetaLe5.up b).2 ⬝ᵥ (hBetaLe5.up a).1 then certificateTableEntry k ζ y l b else 0
+    if ∀ a ∈ c, (k : ℤ) ∣ (PiIExponential.up b).1 ⬝ᵥ (PiIExponential.up a).2 - (PiIExponential.up b).2 ⬝ᵥ (PiIExponential.up a).1 then certificateTableEntry k ζ y l b else 0
   let z := fun {r : ℕ} (b : LayeredIndex (Fin g) r) => certificateTableEntry k ζ y (0 : LayeredIndex (Fin g) 1) b
-  ((∃ a ∈ c, hBetaLe5.up a = 0) ∧ IsAlgebraicThetaNull ζ y) ∧ (minorRank2 (Sum.elim v t) = minorRank2 v ∧ minorRank2 v = minorRank2 t) ∧
+  ((∃ a ∈ c, PiIExponential.up a = 0) ∧ IsAlgebraicThetaNull ζ y) ∧ (minorRank2 (Sum.elim v t) = minorRank2 v ∧ minorRank2 v = minorRank2 t) ∧
     ((∀ i l, ∑ μ, F i μ * ∏ a, v (μ a) l = 0) ∧ minorRank2 F +
       minorRank2 (fun l (μ : Fin (relationDegree2 g (16 * k)) → Fin m) => ∏ a, v (μ a) l) = m ^ relationDegree2 g (16 * k)) ∧
-    (∀ l, hBetaLe5.up l = 0 → ∀ i, v i l = o i) ∧
+    (∀ l, PiIExponential.up l = 0 → ∀ i, v i l = o i) ∧
     (∀ a b : LayeredIndex (Fin g) 8, ImportedBelowScaled Z torsionPairIndex
-      (fun b' : LayeredIndex (Fin g) 8 => if ModEqPair 2 (hBetaLe5.up b') (hBetaLe5.up b) then z b' else 0) (2 * δ) (z a)) ∧
-    (∀ a b : LayeredIndex (Fin g) (16 * k), ModEqPair (16 * k / 9) (hBetaLe5.up a) 0 → ModEqPair (16 * k / 9) (hBetaLe5.up b) 0 →
+      (fun b' : LayeredIndex (Fin g) 8 => if ModEqPair 2 (PiIExponential.up b') (PiIExponential.up b) then z b' else 0) (2 * δ) (z a)) ∧
+    (∀ a b : LayeredIndex (Fin g) (16 * k), ModEqPair (16 * k / 9) (PiIExponential.up a) 0 → ModEqPair (16 * k / 9) (PiIExponential.up b) 0 →
       ImportedBelowScaled Z torsionPairIndex
-        (fun b' : LayeredIndex (Fin g) (16 * k) => if ModEqPair (16 * k / 3) (hBetaLe5.up b') (hBetaLe5.up b) then z b' else 0) (3 * δ) (z a)) ∧
-    ∀ l, ∀ a ∈ c, ∀ i i', (ModEqPair (4 * M * k) (hBetaLe5.up l) ((4 * M) • hBetaLe5.up a) → RatioInvariantOrScaledDivisibility Z κ (2 * δ) (v i l) (v i' l)) ∧
-      (ModEqPair (16 * M / 3 * k) (hBetaLe5.up l) ((16 * M / 3) • hBetaLe5.up a) → RatioInvariantOrScaledDivisibility Z κ (3 * δ) (v i l) (v i' l))
+        (fun b' : LayeredIndex (Fin g) (16 * k) => if ModEqPair (16 * k / 3) (PiIExponential.up b') (PiIExponential.up b) then z b' else 0) (3 * δ) (z a)) ∧
+    ∀ l, ∀ a ∈ c, ∀ i i', (ModEqPair (4 * M * k) (PiIExponential.up l) ((4 * M) • PiIExponential.up a) → RatioInvariantOrScaledDivisibility Z κ (2 * δ) (v i l) (v i' l)) ∧
+      (ModEqPair (16 * M / 3 * k) (PiIExponential.up l) ((16 * M / 3) • PiIExponential.up a) → RatioInvariantOrScaledDivisibility Z κ (3 * δ) (v i l) (v i' l))
 
 instance (Z : Finset (CompanionAlgebra f)) (κ : Fin n → CompanionAlgebra f) (δ : CompanionAlgebra f) (c : Finset (LayeredIndex (Fin g) k))
     (v : Fin m → LayeredIndex (Fin g) (16 * k * certificateDenominator g k) → CompanionAlgebra f) (o : Fin m → CompanionAlgebra f)

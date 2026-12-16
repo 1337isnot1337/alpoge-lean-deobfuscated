@@ -9,7 +9,7 @@ import P.Periods.A.AbelianVarietyIsomorphismFromCharts
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix AbelianVarietyGalois
+open Transcendence.K Transcendence.K.PiIExponential Matrix AbelianVarietyGalois
 
 variable {g k m n : ℕ} {K : ComplexSubfield}
 

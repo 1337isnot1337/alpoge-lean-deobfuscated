@@ -19,7 +19,7 @@ theorem good_reduction_away_from_S_of_inputs : GoodReductionInputs → Irreducib
   obtain ⟨π, ir⟩ := IsDiscreteValuationRing.exists_irreducible O
   have e : I = hom_isSaturated (Ideal.span {g | g ∈ I ∧ g.IsHomogeneous d}) := Ideal.ext cut
   have a : ∀ g, ImportedIsSmooth n (move g I) ∧ hom_isSaturated (move g I) = move g I ∧ Hom (move g I) := fun g => ⟨((o.additionLawsExistIff N n K I).2 scaleChain).1 g,
-    (o.move N K I g).2.2.2.1.trans (congrArg _ ((congrArg hom_isSaturated e).trans ((o.sat N K _).2.1.trans e.symm))), SpecialFiberLinearForms.hDist8 o.subst o.move (W.hExponentPos.hom cut) g⟩
+    (o.move N K I g).2.2.2.1.trans (congrArg _ ((congrArg hom_isSaturated e).trans ((o.sat N K _).2.1.trans e.symm))), SpecialFiberLinearForms.hDist8 o.subst o.move (W.ChartIdealSaturation.hom cut) g⟩
   obtain ⟨a1, a2, a3⟩ := a g₀
   have p₀ := cn N n K O π _ hODvr ir a1 a2 a3 s₀ _ (IsLocalRing.residue O)
   obtain ⟨g, hg, sp⟩ := hEntrywise N n K O π _ hODvr ir a1 a2 a3 s₀ (by rw [← SpecialFiberLinearForms.comap_saturation_residue ir.maximalIdeal_eq]; exact Ideal.comap_isPrime _ _)
@@ -35,7 +35,7 @@ theorem good_reduction_away_from_S_of_inputs : GoodReductionInputs → Irreducib
     exact mul_ne_zero (u.isUnit.map φ).ne_zero (pow_ne_zero m z) h
   have q : φ = (IsFractionRing.lift inj : K →+* k).comp O.subtype := RingHom.ext fun x => (IsFractionRing.lift_algebraMap inj x).symm
   generalize (IsFractionRing.lift inj : K →+* k) = ψ at q
-  rw [q, ← W.hExponentPos.map_map_comp3, (o.closure N K K O O (RingHom.id _) _ fun _ => rfl).1] at hf
+  rw [q, ← W.ChartIdealSaturation.map_map_comp3, (o.closure N K K O O (RingHom.id _) _ fun _ => rfl).1] at hf
   obtain ⟨P, -, h2, h3⟩ := hScaledLe.integral k ψ
   exact h3 f ((h2 f).2 hf) h1
 

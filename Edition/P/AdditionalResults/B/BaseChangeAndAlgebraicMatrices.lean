@@ -42,14 +42,14 @@ open Algebra.TensorProduct (productMap includeLeft includeRight)
 theorem exists_algebraic_matrix_of_point_map {F : ComplexSubfield} {B : AbelianVariety3 F} {φ : Hypotheses.GeometricPoint2 A →+ Hypotheses.GeometricPoint2 B} (h : IsAlgebraicPointMap φ) (a : CoordinateChart A) (b : CoordinateChart B) :
     ∃ J : Matrix (Fin (dim B)) (Fin (dim A)) AlgNumbers, ∀ (e : AlgNumbers →+* ℂ) σ σ' (p : e.comp (algebraMap K AlgNumbers) = σ)
       (p' : e.comp (algebraMap F AlgNumbers) = σ') (u : _ →+ CoordinateFamily A σ) (v : _ →+ CoordinateFamily B σ'), IsNormalizedExponential a.t u → IsNormalizedExponential b.t v →
-        ∀ z, hSizeBound8.ext h e p p' (u z) = v (J.map e *ᵥ z) := by
+        ∀ z, GeometricBaseChange.ext h e p p' (u z) = v (J.map e *ᵥ z) := by
   obtain ⟨C⟩ := nonempty_etale_chart_of_dim A
   have : Algebra.IsAlgebraic ℚ AlgNumbers := AlgebraicClosure.isAlgebraic ℚ
   let e₀ : AlgNumbers →+* ℂ := (IsAlgClosed.lift : AlgNumbers →ₐ[ℚ] ℂ).toRingHom
   obtain ⟨u₀, hU⟩ := a.exp (e₀.comp (algebraMap K AlgNumbers))
   obtain ⟨v₀, hv₀⟩ := b.exp (e₀.comp (algebraMap F AlgNumbers))
   obtain ⟨c, hc⟩ := C.exists_matrix_derivative_relation (C.zero_mem_iff_chart_origin_mem.1 (u₀.map_zero ▸ hU.mem)) a.t
-  let j : Spec (.of (C.S ⊗[K] AlgNumbers)) ⟶ hSizeBound8.baseChangedScheme A := pullback.lift
+  let j : Spec (.of (C.S ⊗[K] AlgNumbers)) ⟶ GeometricBaseChange.baseChangedScheme A := pullback.lift
     (specMapOfRingHom (includeLeft (R := K) (S := K) (B := AlgNumbers)).toRingHom ≫ hasCompatibleGaloisLift C.θ)
     (specMapOfRingHom (includeRight (R := K) (A := C.S)).toRingHom) (by
       rw [Category.assoc, show hasCompatibleGaloisLift C.θ ≫ A.X.hom = specMapOfRingHom (algebraMap K C.S) from Over.w C.θ,
@@ -57,16 +57,16 @@ theorem exists_algebraic_matrix_of_point_map {F : ComplexSubfield} {B : AbelianV
       exact congrArg specMapOfRingHom (Algebra.TensorProduct.includeLeftRingHom_comp_algebraMap))
   have key : ∀ {Ω : Type} [CommRing Ω] (e : AlgNumbers →+* Ω) (P : CoordinateFamily A (e.comp (algebraMap K AlgNumbers)))
       (w : C.S ⊗[K] AlgNumbers →+* Ω) (z : C.S →+* Ω), (∀ r, w (r ⊗ₜ 1) = z r) → (∀ q, w (1 ⊗ₜ q) = e q) →
-      P.schemeHom = specMapOfRingHom z ≫ hasCompatibleGaloisLift C.θ → (hSizeBound8.ext h e rfl rfl P).schemeHom = specMapOfRingHom w ≫ j ≫ hSizeBound8.pointMapMorphism h := by
+      P.schemeHom = specMapOfRingHom z ≫ hasCompatibleGaloisLift C.θ → (GeometricBaseChange.ext h e rfl rfl P).schemeHom = specMapOfRingHom w ≫ j ≫ GeometricBaseChange.pointMapMorphism h := by
     intro Ω _ e P w z h1 h2 h3
     rw [← Category.assoc]
-    refine congrArg (· ≫ hSizeBound8.pointMapMorphism h) (pullback.hom_ext ?_ ?_)
-    · rw [hSizeBound8.point_lift_fst, Category.assoc, pullback.lift_fst, ← Category.assoc, ← specMap_comp3, h3]
+    refine congrArg (· ≫ GeometricBaseChange.pointMapMorphism h) (pullback.hom_ext ?_ ?_)
+    · rw [GeometricBaseChange.point_lift_fst, Category.assoc, pullback.lift_fst, ← Category.assoc, ← specMap_comp3, h3]
       exact congrArg (specMapOfRingHom · ≫ _) (RingHom.ext h1).symm
-    · rw [hSizeBound8.point_lift_snd, Category.assoc, pullback.lift_snd, ← specMap_comp3]
+    · rw [GeometricBaseChange.point_lift_snd, Category.assoc, pullback.lift_snd, ← specMap_comp3]
       exact congrArg specMapOfRingHom (RingHom.ext h2).symm
   have h0 : ⊤ ≤ (specMapOfRingHom (productMap ((Algebra.ofId K AlgNumbers).comp C.o) (AlgHom.id K AlgNumbers)).toRingHom ≫
-      j ≫ hSizeBound8.pointMapMorphism h) ⁻¹ᵁ b.U := by
+      j ≫ GeometricBaseChange.pointMapMorphism h) ⁻¹ᵁ b.U := by
     rw [← key (RingHom.id AlgNumbers) 0 _ ((Algebra.ofId K AlgNumbers).comp C.o).toRingHom (by simp) (by simp)
       (congrArg hasCompatibleGaloisLift C.one_eq_translate_comp), map_zero]
     have := hv₀.mem
@@ -100,9 +100,9 @@ theorem exists_algebraic_matrix_of_point_map {F : ComplexSubfield} {B : AbelianV
       | zero => simp
       | tmul a b => simp [hYTensor, z0]
       | add a b h k => simp only [map_add, h, k]
-  have hEventually : ∀ᶠ x in 𝓝 0, (((hSizeBound8.ext h e rfl rfl).comp u) x).schemeHom = specMapOfRingHom (Y x) ≫ j ≫ hSizeBound8.pointMapMorphism h :=
+  have hEventually : ∀ᶠ x in 𝓝 0, (((GeometricBaseChange.ext h e rfl rfl).comp u) x).schemeHom = specMapOfRingHom (Y x) ≫ j ≫ GeometricBaseChange.pointMapMorphism h :=
     hZRest.mono fun x hx => key e _ _ _ (hYTensorOne x) (y2 x) hx
-  have hw : IsHolomorphicAtIdentity ((hSizeBound8.ext h e rfl rfl).comp u) := ⟨map_zero _, fun W s hs => by
+  have hw : IsHolomorphicAtIdentity ((GeometricBaseChange.ext h e rfl rfl).comp u) := ⟨map_zero _, fun W s hs => by
     obtain ⟨hFirst, hSecond⟩ := eventually_mem_and_eval_diff_at_zero _ hDiff (hEventually.self_of_nhds ▸ hs) s
     exact ⟨(hFirst.and hEventually).mono fun x hx => hx.2 ▸ hx.1,
       hSecond.congr_of_eventuallyEq (hEventually.mono fun x hx => congrArg (ev · W s) hx)⟩⟩

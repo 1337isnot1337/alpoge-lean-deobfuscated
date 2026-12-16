@@ -11,7 +11,7 @@ import P.Heights.E.EndomorphismProjectionOntoSubspace
 set_option autoImplicit false
 
 open TorsionPoints2 in
-theorem CanonicalHeights2.P.EndomorphismProjection.exists_bounded_endomorphism_proj (sharedConsequence2 : kernelBoundTransfer) (minimalSpanBound : MinimalSubspaceSpanBound) (consequence_of_common_and_shared : SiegelProjectionStatement) (num : TorsionPoints2.NumericalBounds) {h R : ℕ} {k : Siegel2.hErrorNonneg2.ComplexSubfield} {W : Siegel2.CoordinateFamily h}
+theorem CanonicalHeights2.P.EndomorphismProjection.exists_bounded_endomorphism_proj (sharedConsequence2 : kernelBoundTransfer) (minimalSpanBound : MinimalSubspaceSpanBound) (consequence_of_common_and_shared : SiegelProjectionStatement) (num : TorsionPoints2.NumericalBounds) {h R : ℕ} {k : Siegel2.ThetaAndLieBounds.ComplexSubfield} {W : Siegel2.CoordinateFamily h}
     (sc : Sc h R) (fd : FiniteDimensional ℚ k) (valuation_condition_algebraic_iff : TorsionPoints2.Over k W) : ∃ N ≤ TorsionPoints2.scale2 99 R (Module.finrank ℚ k),
       TorsionPoints2.Proj (TorsionPoints2.Hom (.ofComplexStructure (-Siegel2.hcLe2 W)) (.ofComplexStructure (-Siegel2.hcLe2 W)) ⊥) N := by
   obtain ⟨γ, 𝔥, red, adm, toMatrix3⟩ := sharedConsequence2 h R k W sc fd valuation_condition_algebraic_iff

@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 
 namespace PureShimura2.AlgebraicIdempotentExists.Q
-open Matrix Complex Filter Topology Asymptotics Metric PureShimura2.hPowDiv2
+open Matrix Complex Filter Topology Asymptotics Metric PureShimura2.SubdataAndModularForms
 open Transfer4 (IsAdaptedPoint)
 open W (domainComplexDimension)
 open PureShimura2.EntrywiseAnalyticAt (domainActionMatrix tensor2 blockMinGram ProjectiveThetaImageInvariance)
@@ -34,7 +34,7 @@ theorem exists_bounded_coeffs_det_ne_zero (j : ℕ) : ∃ (m : ℕ) (g : Fin j �
 
 variable (cn : ProjectiveThetaImageInvariance) (modelDim2 : ModelDimensionFormula) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (N : IsPlaneNorm c D)
 include cn modelDim2 height_bound_of_offdiag N
-theorem norm_le_of_vanishingOrder_in_chart {β : (Fin (domainComplexDimension D) → ℂ) →L[ℂ] Vec2 D.n ℂ} {χ} (hy : y ∈ D.X) (h : hPowDiv2.LocalAlgebraicChart c' D 1 y β χ) {F : Vec2 D.n ℝ → ℂ} (m : F ∈ D.polynomialGrowthFunctions)
+theorem norm_le_of_vanishingOrder_in_chart {β : (Fin (domainComplexDimension D) → ℂ) →L[ℂ] Vec2 D.n ℂ} {χ} (hy : y ∈ D.X) (h : SubdataAndModularForms.LocalAlgebraicChart c' D 1 y β χ) {F : Vec2 D.n ℝ → ℂ} (m : F ∈ D.polynomialGrowthFunctions)
     {B : ℝ} (b : ∀ x ∈ D.X, W.norm2 D (k + 1) F x ≤ B) (o : IsAdaptedPoint D F y (k + 1)) {a : Fin (domainComplexDimension D) → ℂ} (ha : ‖a‖ < 1) :
     W.norm2 D (k + 1) F (χ a) ≤ B * (2 ^ c * ‖a‖) ^ (k + 1) := by
   obtain ⟨ch, -⟩ := height_bound_of_offdiag D
@@ -145,7 +145,7 @@ theorem chartsCombined (nu : NumericalBounds) (ta : uniformAuxiliaryChartBounds)
   have N : IsPlaneNorm c₀ D := fun x a y b => let ⟨u1, hLeMul3, hMemCover2, u4, _⟩ := nu D l x a y b
     ⟨u1, hLeMul3, hMemCover2, ((modelDim2 D y b).2.2.1 x a).2.2.1, u4⟩
   have hPtSpec2 := fun y : Ξ => (hL y y.2).1
-  have : ∀ y : Ξ, ∃ β χ, hPowDiv2.LocalAlgebraicChart c₁ D 1 y.1 (d := domainComplexDimension D) β χ := fun y => by
+  have : ∀ y : Ξ, ∃ β χ, SubdataAndModularForms.LocalAlgebraicChart c₁ D 1 y.1 (d := domainComplexDimension D) β χ := fun y => by
     obtain ⟨d, -, e, h⟩ := localCharts_of_scaled_bounds D l 1 y ⟨⟨⟨by simp, by simp⟩, fun y q => by rwa [one_mulVec]⟩, mul_one _, one_mulVec _, hPtSpec2 y⟩
     obtain rfl := e rfl
     exact h

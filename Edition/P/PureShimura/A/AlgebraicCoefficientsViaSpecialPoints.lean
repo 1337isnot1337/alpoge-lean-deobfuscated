@@ -14,7 +14,7 @@ import P.PureShimura.F.FullRankThetaSelection
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+namespace PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity
 open Matrix MvPolynomial Filter Topology PureShimura2.EntrywiseAnalyticAt.P PureShimura2.L
 open PureShimura2.heightSubmodule (flagWeightsSatisfy)
 open PureShimura2.heightSubmodule.P (mem_algebraicNumbers_iff3)
@@ -129,7 +129,7 @@ theorem xs2 (a2 : Siegel2.F.GaloisTransitivity) (inertia_of_inputs : F.InertiaFi
   obtain ⟨k, wt⟩ := bs.full
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero wt.1.ne'
   obtain ⟨a, a0, ha⟩ := heightSubmodule.P.exists_homogeneous_form c a2 canonical_heights_holds3 hInter frameworkInput inertia_of_inputs wo wz disjoint_center pc hk p d wt
-  obtain ⟨⟨β, hβ⟩, -⟩ := hLtMulDivSucc.ModelChartBridge.model_chart_reduction_bridge_holds cayley_param_bijection lie_domain_chart_structure height_bound_of_offdiag D
+  obtain ⟨⟨β, hβ⟩, -⟩ := ModelValuationsAndHeights.ModelChartBridge.model_chart_reduction_bridge_holds cayley_param_bijection lie_domain_chart_structure height_bound_of_offdiag D
   have al : ∀ x, D.IsSpecialPoint x → ∃ i, C.θ M x i ≠ 0 ∧ ∀ j, flagWeightsSatisfy (embed2 (C.θ M) i x j) := fun x h => (Function.ne_iff.1 (bs.model.ne x h.1)).imp
     fun i n => ⟨n, heightSubmodule.P.isAlgebraic_projectiveEmbedding a2 frameworkInput inertia_of_inputs pc hk p d h ((canonical_heights_holds3 D 1).2 1 (isAut_of_mem_congruence (D.level2 1).one_mem)) i⟩
   have coordForm : ∀ i, D.IsAutomorphicForm M (k + 1) fun y => C.θ M y i := fun i =>
@@ -153,4 +153,4 @@ theorem xs2 (a2 : Siegel2.F.GaloisTransitivity) (inertia_of_inputs : F.InertiaFi
   rw [div_pow, hQSpec x h.1, hQAltSpec x h.1, mul_div_mul_left _ _ a0, weightedProductSum n cartanForm_map_one, weightedProductSum n r1, mul_div_mul_left _ _ (pow_ne_zero _ n)]
   exact mem_algebraicNumbers_iff3.1 (div_mem (ev Q complement_mul_add) (ev Q' r2))
 
-end PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+end PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity

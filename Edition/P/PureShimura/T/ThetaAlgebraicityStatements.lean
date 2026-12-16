@@ -7,7 +7,7 @@ via homogeneous polynomial relations of controlled degree.
 import P.PureShimura.T.ThetaPeriodMapFrameworkStatements
 
 set_option autoImplicit false
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open W (isIrreducibleDatum AdmissibleExtension)
 def uniformDegreeBoundStatement : Prop := ∀ g, Siegel2.EventuallyOnPositiveMultiples fun M => ∀ D₀ n q p b c₁, isIrreducibleDatum D₀ → HasNonscalarAdjointCommutant D₀ → 0 < b → 0 < p → choices g M b → ∃ c : ℕ,
   ∀ D ι r τ B 𝒥 Γ d k, isIrreducibleDatum D → D.n ≤ n → AdmissibleExtension D₀ D ι B B → ApproximableFamily (g := g) D 1 r τ B q → thetaChar D 1 τ p b 𝒥 → GradingRep D Γ B → d ≤ B →
@@ -18,4 +18,4 @@ def thetaAlgebraicityStatement : Prop := ∀ g, Siegel2.EventuallyOnPositiveMult
   HasSmoothConeCharts D.X z (W.domainComplexDimension D) ∧ ∀ k f, coefficientSpace D Γ 1 (p * k) f → W.Int D.X Set.univ (2 * b * k) (fun y => f y / 𝒥 y ^ k) z ∧
     ∃ (i : ℕ) (P Q : MvPolynomial _ ℂ), P.IsHomogeneous (i + 2 * b * k) ∧ Q.IsHomogeneous i ∧ (∃ y ∈ D.X, eval (z y) Q ≠ 0) ∧
       ∀ y ∈ D.X, f y / 𝒥 y ^ k * eval (z y) Q = eval (z y) P
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

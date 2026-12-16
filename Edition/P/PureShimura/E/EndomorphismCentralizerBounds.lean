@@ -20,8 +20,8 @@ import P.Siegel.P.ProjectionBoundFromMatrixEstimates
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.T
-open Matrix Complex Siegel2 Siegel2.hErrorNonneg2 Siegel2.hErrorNonneg2.T IntermediateField
+namespace PureShimura2.SubdataAndModularForms.T
+open Matrix Complex Siegel2 Siegel2.ThetaAndLieBounds Siegel2.ThetaAndLieBounds.T IntermediateField
 open W (IsBoundedAlgebraic HasBoundedRepresentative)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g m N : ℕ} {τ τ' : CoordinateFamily g} {V : Fin m → MatrixFamily g ℤ}
@@ -173,7 +173,7 @@ theorem kernel_test_bound (base : Siegel2.ThetaBaseExistence) (g : ℕ) {c : ℝ
   exact ⟨N', ⟨_, ⟨ad, fun A hA B hB => (a3 A hA.1 B hB.1).symm ▸ zero_mem _⟩, hScaled⟩,
     hTag.trans (T.up scaled_C_zero_add_beta_le_C_zero_aux (by positivity) (T.up scaled_C_zero_add_beta_le_C_zero_aux (by positivity) le_rfl b) κ)⟩
 
-theorem endomorphism_bound_assembly (base : Siegel2.ThetaBaseExistence) (gatherAt : Siegel2.AdaptedPolynomialBasis) (g1 : NormalizedThetaGaloisExistence) (ht : hErrorNonneg2.uniformHeightOrSubspace) : thetaHeightFromCommutingMatrices := fun g => by
+theorem endomorphism_bound_assembly (base : Siegel2.ThetaBaseExistence) (gatherAt : Siegel2.AdaptedPolynomialBasis) (g1 : NormalizedThetaGaloisExistence) (ht : ThetaAndLieBounds.uniformHeightOrSubspace) : thetaHeightFromCommutingMatrices := fun g => by
   obtain ⟨c, hc, gatherAt⟩ := gatherAt g
   obtain ⟨M₀, m0, bs⟩ := base g c hc
   obtain ⟨M₁, m1, ht⟩ := ht g
@@ -248,4 +248,4 @@ theorem endomorphism_bound_assembly (base : Siegel2.ThetaBaseExistence) (gatherA
     rintro _ ⟨x, hx, y, hy, rfl⟩
     exact a3 x (le hx) y (le hy)
 
-end PureShimura2.hPowDiv2.T
+end PureShimura2.SubdataAndModularForms.T

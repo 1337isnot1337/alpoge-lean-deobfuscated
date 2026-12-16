@@ -7,12 +7,12 @@ import P.PureShimura.I.IntegralLatticeKillingFormTools
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix PureShimura2.L
 open W (realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn approxClosure SubFamily isIrreducibleDatum)
 open N.A (cartanInnerProduct IsZeroWeightSupported TriBits Dual weightFiltration6 SizeAtMost2 inducedMap mem_weightSubmodule_iff weightSubmodule_le_of_basis_mem weightSubmodule_antitone basis_mem_weightSubmodule_self cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
+open scoped N.NilpotentOrbitDegeneration
 variable {D : Datum2} {T C : ℕ} {x y h : Vec2 D.n ℝ} {t : SquareMatrix D.n ℚ}
 
 theorem mulVec_fix_of_cell_assignment (c : 3 ≤ C) (s : CellAssignment D T C y x h) (a : N.isAutomorphismMatrix D (realSquareMatrix t)) (d : hasBoundedDenominator T t) (e : realSquareMatrix t *ᵥ y = y) : realSquareMatrix t *ᵥ h = h := by
@@ -88,4 +88,4 @@ theorem torsion_coset_definable_holds (u : cellCoverExists) : nearbyBoundedFixed
 
 theorem core_statement_holds : nearbyFixedPointAssembly := fun _ u _ => torsion_coset_definable_holds u
 
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

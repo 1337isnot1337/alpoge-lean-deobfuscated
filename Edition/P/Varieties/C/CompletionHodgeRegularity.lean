@@ -10,7 +10,7 @@ open Filter Topology UniformSpace
 open scoped InnerProductSpace
 open SmoothHypersurfaces2 SmoothHypersurfaces2.OperatorModel
 namespace ProjectiveVarieties2.OperatorModel
-namespace hMulLe17
+namespace CompletionHodgeRegularity
 variable {S : Type} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
 def continuousToEndAlgHom : (S →L[ℂ] S) →ₐ[ℂ] Module.End ℂ S where
   toFun := toEnd3
@@ -71,7 +71,7 @@ theorem exists_preimage_fixed_projectors (pl : SpectralProjectorFacts) (hKaehler
   · rw [← completion_apply_coe3, t1]
     exact hPerpStable _ _ (add_mem nm hm) _ (hPerpStable _ _ (sub_mem nm hm) _ hu)
   · exact (ContinuousLinearMap.ext_iff.1 cm t).trans (congrArg (fun v => prob n k (P.N + P.h) v) hMapZeroId)
-end hMulLe17
+end CompletionHodgeRegularity
 
 theorem harmonic_regularity_lift : ExtendedLaws → Regular2 → harmonicRegularityLift := by
   intro H reg n V _ _ _ G Z K k a ha ty loc
@@ -95,7 +95,7 @@ theorem harmonic_regularity_lift : ExtendedLaws → Regular2 → harmonicRegular
     have e' : G.zerothOrderOp (G.rep (K.ι a) c) (c x) = G.zerothOrderOp (G.zerothOrderOp f) (c x) := Finset.sum_congr rfl fun j _ => by rw [antiholomorphicPartial, antiholomorphicPartial, e]
     rw [(((H.D2 n V G Z).1 (K.ι (K.P.halfDifferentialMinusCommutator a)) x).2 c ((H.D1 n Z).1 c hc).1 hx).1, (hOpsSpec c a hc _ (c.map_source hx)).1, e', z, map_zero, map_zero]
     rfl)
-  obtain ⟨s, s1, s2, hThreeTerm, hThreeTermSpec⟩ := hMulLe17.exists_preimage_fixed_projectors H.A1 H.kaehlerIds H.orthogonalSolvability H.filtrationModule K.P hAdmissible64 fb (hSl2Transfer _ _ hCompatDiff g1) (hSl2Transfer _ _ hCompatSum g2) ha h0 h1
+  obtain ⟨s, s1, s2, hThreeTerm, hThreeTermSpec⟩ := CompletionHodgeRegularity.exists_preimage_fixed_projectors H.A1 H.kaehlerIds H.orthogonalSolvability H.filtrationModule K.P hAdmissible64 fb (hSl2Transfer _ _ hCompatDiff g1) (hSl2Transfer _ _ hCompatSum g2) ha h0 h1
     (K.inj (funext fun x => (hOps _ _ _ hCompatSum a x).trans (ty x).2)) fun u l p => reg n V G Z K u a l p h1 loc
   exact ⟨s, s1, s2, fun x => ⟨(hGraphSpec _).1 ((hOps _ _ _ hCompatDiff s x).symm.trans (congrFun (congrArg K.ι hThreeTerm) x)),
     (hOps _ _ _ hCompatSum s x).symm.trans (congrFun (congrArg K.ι hThreeTermSpec) x)⟩⟩

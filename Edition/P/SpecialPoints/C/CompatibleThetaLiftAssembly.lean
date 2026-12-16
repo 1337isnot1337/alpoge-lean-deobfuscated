@@ -10,7 +10,7 @@ import P.SpecialPoints.I.IntegralityAndGrowthEstimates
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.HeightBound3
+namespace PureShimuraBounds2.ThetaCoordinateBounds.HeightBound3
 open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial Filter Topology
 open Siegel2 (NonzeroScalarProportional)
 open scaleFactor5 (HasBoundedDuplicationModel LocalAlgebraicChart ExpansionTermIndex translateFamily)
@@ -57,7 +57,7 @@ theorem small_point_map_of_rational (overflow_le_bucket_capacity : PureShimura2.
   exact ⟨((frameworkInput D).2.1 _ (h.2.2.2 y c.1.1)).2 ((congrArg (D.hFinMod · _) b).trans (a.trans (((frameworkInput D).2.1 y c.1.1).1 c.1))),
     Morphism3.modularAction z n (fun x => EqualityExpansion.height_bound_map (Rat.castHom ℝ) (q x.1 x.2.1)) c.2⟩
 theorem height_dominated_of_expansion (m : 3 ∣ M) (b : ExpansionTermIndex M k θ) : Db D k θ := ⟨b.2.1, fun j f h =>
-  let ⟨_, p, e⟩ := b.2.2.2.2 j f (hLtMulDivSucc.K.homogeneous_of_dvd_level h m)
+  let ⟨_, p, e⟩ := b.2.2.2.2 j f (ModelValuationsAndHeights.K.homogeneous_of_dvd_level h m)
   (Morphism3.hb p).imp fun _ h y hy => (congrArg _ (e y hy)).trans_le (h _)⟩
 theorem height_dominated_scaled_monomial (p : 0 < a) (h : Db D k u) : Db D (k * a * 1) (hVertical D a u) := ⟨mul_pos (mul_pos h.1 p) one_pos, fun j f m => by
   rw [mul_one, mul_assoc] at m
@@ -75,7 +75,7 @@ theorem totalVariationDistance (g : MonotoneWithAckermannLowerBound F) (t : Fini
   refine (t D R (q.mono f le_rfl) B b M _ _ η 1 _ _ l (by simpa using z) (faithful_of_theta_system bs) (v.mono f le_rfl) (fun I => ?_)
     (height_dominated_scaled_monomial (Nat.pos_of_mul_pos_left bs.2.1) complexDimension2) fun B' b' y c => ?_).mono fun x h =>
       weight_mono4 h (congrFun (Function.iterate_mul F 3 9) B).ge
-  · have := hLtMulDivSucc.K.homogeneous_prod2 Finset.univ (F := fun l y => u y (I l)) (a := fun _ => k) fun l _ => coordForm _
+  · have := ModelValuationsAndHeights.K.homogeneous_prod2 Finset.univ (F := fun l y => u y (I l)) (a := fun _ => k) fun l _ => coordForm _
     rwa [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_comm, ← mul_one (k * a)] at this
   have o : B ≤ F^[2] B' := le_trans b' (ground_iterate_mono_index g (j := 0) (by omega) B')
   exact (bounded_proj_coords_monomials (le_trans q.sd.1 (b.trans o)) (le_trans ((Nat.le_mul_of_pos_left a complexDimension2.1).trans (by omega)) o) (v' B' b' y c)).mono
@@ -97,7 +97,7 @@ theorem homogeneous_coeff_of_slash {f} (m : D.IsAutomorphicForm M k f) : D.IsAut
 open PureShimura2.L PureShimura2.LinearGroup.SubmoduleModel in
 theorem height_dominated_translate (lv : PureShimura2.F.CanonicalHeights2) (dg : HeightDominationExtension) (p : 0 < d) (m : Db D k θ) : Db D k (translateFamily D β k θ) := ⟨m.1, fun j f coordForm => by
   have i' := mul_eq_one_comm.1 i
-  refine ((dg D k _ θ m).2 _ _ j _ (hPowDiv2.J.grading_rep lv (by positivity)) (hPowDiv2.J.mem_coeff_space_inf_level (homogeneous_coeff_of_slash K cn hc ce h' h i' a₂ a₁ coordForm))).imp fun C e y hy => ?_
+  refine ((dg D k _ θ m).2 _ _ j _ (SubdataAndModularForms.J.grading_rep lv (by positivity)) (SubdataAndModularForms.J.mem_coeff_space_inf_level (homogeneous_coeff_of_slash K cn hc ce h' h i' a₂ a₁ coordForm))).imp fun C e y hy => ?_
   have e₁ : f y = scaleFactor5.certificateBoxes D (realMatrix β) (k * j) (scaleFactor5.certificateBoxes D (realMatrix β') (k * j) f) y := by
     rw [slash_slash_eq_slash_mul cn _ (isGood_realMatrix_of_rational h) hy, ← ratMatrixToReal_mul, i', realMatrix_one, slash_one_apply cn hy]
   refine le_of_eq_of_le (congrArg _ (e₁.trans (div_eq_inv_mul _ _))) ?_
@@ -150,7 +150,7 @@ theorem compatible_lifts_assembly (lv : PureShimura2.F.CanonicalHeights2) (overf
   have b' : ∀ j, R ≤ s.affineLineGrading j := fun j => le_trans hB (b j)
   have f2 : F ≤ F^[2] := ground_iterate_mono_index g (j := 1) (by omega)
   obtain ⟨c, cm⟩ : ∃ c, fiberTranslationCentralizer D (s.affineLineGrading 1) c := by_contra fun n => one_ne_zero (Q.growthBound_scale B hB (D.level2 3) 0 (Nat.zero_le _) (fun _ => 1)
-    ⟨le_rfl, by simp, (Subgroup.relIndex_self _).trans_le (L.1.trans_le L.2.2)⟩ (hPowDiv2.J.mem_coefficientSpace_iff2.2 ⟨(EntrywiseAnalyticAt.P.relMatrix D).one_mem, fun _ _ _ _ =>
+    ⟨le_rfl, by simp, (Subgroup.relIndex_self _).trans_le (L.1.trans_le L.2.2)⟩ (SubdataAndModularForms.J.mem_coefficientSpace_iff2.2 ⟨(EntrywiseAnalyticAt.P.relMatrix D).one_mem, fun _ _ _ _ =>
       ((mul_one _).trans (pow_zero _)).symm⟩) (fun y h => (n ⟨y, h.mono (e 1).ge⟩).elim) _ EntrywiseAnalyticAt.P.base_point_mem_domain)
   obtain ⟨α, a1, a2, hAlphaSpec⟩ := bounded_contracting_stabilizers D _ c (isBoundedDatum_mono3 Q.sd (b' 1)) cm
   replace a1 := rational_matrix_bound_mono a1 ((aLeM g (n := 3) (by omega) _).trans_eq (hIterateAdd 3 1))
@@ -176,7 +176,7 @@ theorem compatible_lifts_assembly (lv : PureShimura2.F.CanonicalHeights2) (overf
     have y := hY B hB M (lm M m n)
     have z := (Y.bs M (lm M m n).1 m).2
     ((Nat.dvd_factorial z.2.1 ((le_of_add_le_left y.1).trans (e 1).ge)).trans wd).imp fun a hSizeEq5 => ⟨hSizeEq5, hValTransfer hSizeEq5 (le_of_add_le_right y.1)
-      (fun i => hLtMulDivSucc.K.homogeneous_of_dvd_level (z.2.2.1 i) (n.mul_right _)) (height_dominated_of_expansion m z) (y.2.mono f2 (b 11))⟩
+      (fun i => ModelValuationsAndHeights.K.homogeneous_of_dvd_level (z.2.2.1 i) (n.mul_right _)) (height_dominated_of_expansion m z) (y.2.mono f2 (b 11))⟩
   have hBaseSpec := (Y.bs 3 three_pos dvd_rfl).2
   have hScaleChain := hY B hB 3 (lm 3 dvd_rfl L.2.1)
   obtain ⟨ε, hEpsilonSpec, -⟩ := hIdempotentExists D
@@ -186,7 +186,7 @@ theorem compatible_lifts_assembly (lv : PureShimura2.F.CanonicalHeights2) (overf
     (conj_proportional (f _ (by omega)) ((v _ le_rfl c (cm.mono s.up)).mono (hIterateAdd 1 7).le))
     (hbStep (s.exists_model_with_given_periods _) ((le_of_add_le_right sz).trans s.up) (f _ (by omega))
       (complex_invariant_mono (co D R Q _ (b' _) _ _ _ η (level_bound_mono2 L' s.up) sz bs (v.mono le_rfl s.up)) (hIterateAdd 9 _).le)) hFactorSpec
-    (hValTransfer rfl (le_of_add_le_right hScaleChain.1) (fun j => homogeneous_coeff_of_slash K cn hc ce h h' i (den a1) (den a2) (hLtMulDivSucc.K.homogeneous_of_dvd_level (hBaseSpec.2.2.1 j) L.2.1))
+    (hValTransfer rfl (le_of_add_le_right hScaleChain.1) (fun j => homogeneous_coeff_of_slash K cn hc ce h h' i (den a1) (den a2) (ModelValuationsAndHeights.K.homogeneous_of_dvd_level (hBaseSpec.2.2.1 j) L.2.1))
       (height_dominated_translate K cn hc ce h h' i (den a1) (den a2) lv dg (Nat.factorial_pos _) (height_dominated_of_expansion dvd_rfl hBaseSpec)) fun B' o y c => by
         rw [translate_family_apply]
         exact Morphism3.bounded_projective_coords_smul (hScaleChain.2 _ (((b 11).trans o).trans (le_apply_of_ground_relation g _)) _ ((small_point_map_of_rational overflow_le_bucket_capacity map_arithmeticAction2 frameworkInput (le_trans (s.exists_model_with_given_periods 11) o)
@@ -216,4 +216,4 @@ theorem compatible_lifts_assembly (lv : PureShimura2.F.CanonicalHeights2) (overf
   simp only [map_sum, map_mul, map_C, map_X]
   exact Finset.sum_congr rfl fun l _ => congrArg (C · * _) (f _ (by omega) _ (weight_mono4 (g1 i l) (hIterateAdd 9 1).le))
 
-end PureShimuraBounds2.hBetaLe5.HeightBound3
+end PureShimuraBounds2.ThetaCoordinateBounds.HeightBound3

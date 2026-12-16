@@ -37,7 +37,7 @@ theorem isLinearApproach_unipotent (c : ℚ) {a : ℕ → MatrixFamily g ℚ} {v
 theorem conj_sub_decomp {R : Type} [Ring R] {P E A G E' d : R} (h : G * E' = A * G) :
     P * E - A * P = (P - G * d) * E - A * (P - G * d) + G * (d * E - E' * d) := by
   rw [mul_sub G, ← mul_assoc G E', h]; noncomm_ring
-theorem cellsFromWires (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hUniformization7 : LocalUniformization) (minLie : MinimalLieDomainProperties) (hDoubleG : hErrorNonneg2.PeriodMatrixStructure) (hGaloisTransport : GaloisTransportOfLieDomains) (m1 : LieBlockAlgebraStatement) (hRouting4 : JacobiGroupLiftStatement) (hHeightBound41 : MixedCoordinateStatement) (hF : RelativeScaledBasisBound)
+theorem cellsFromWires (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hUniformization7 : LocalUniformization) (minLie : MinimalLieDomainProperties) (hDoubleG : ThetaAndLieBounds.PeriodMatrixStructure) (hGaloisTransport : GaloisTransportOfLieDomains) (m1 : LieBlockAlgebraStatement) (hRouting4 : JacobiGroupLiftStatement) (hHeightBound41 : MixedCoordinateStatement) (hF : RelativeScaledBasisBound)
     (b1 : hBOne) (m : GaloisThetaTransport2 σ T T' u) (s : IsCompatibleSplitPresentation 𝔲 T B L₀) : ∃ β B', IsLowFixingSymplectic β ∧ tau2 (rationalSymplecticAction β T') = tau2 T' ∧ IsCompatibleSplitPresentation 𝔲 (rationalSymplecticAction β T') B' L₀ ∧
       Module.finrank ℚ B' = Module.finrank ℚ B ∧ ApproximateIntertwining (fun K => ratMatrixToComplex β * hMem8 (u K)) (castBlockCommutatorPreimage (mk true (Siegel2.partner (tau2 T)) B L₀))
         (castBlockCommutatorPreimage (mk true (Siegel2.partner (tau2 T')) B' L₀)) := by
@@ -89,7 +89,7 @@ theorem cellsFromWires (l1 : coefficientNorm2) (routing_lower_bound : GramDeterm
   have := congrArg ratMatrixToComplex (c1 K)
   rw [rat_matrix_to_complex_mul, rat_matrix_to_complex_mul] at this
   exact conj_sub_decomp this
-theorem transport_preserves_dim_of_inputs (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hUniformization7 : LocalUniformization) (minLie : MinimalLieDomainProperties) (hTransport9 : LieDomainTransportByIsomorphism) (g1 : NormalizedThetaGaloisExistence) (hDoubleG : hErrorNonneg2.PeriodMatrixStructure) (hGaloisTransport : GaloisTransportOfLieDomains) (m1 : LieBlockAlgebraStatement)
+theorem transport_preserves_dim_of_inputs (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hUniformization7 : LocalUniformization) (minLie : MinimalLieDomainProperties) (hTransport9 : LieDomainTransportByIsomorphism) (g1 : NormalizedThetaGaloisExistence) (hDoubleG : ThetaAndLieBounds.PeriodMatrixStructure) (hGaloisTransport : GaloisTransportOfLieDomains) (m1 : LieBlockAlgebraStatement)
     (hRouting4 : JacobiGroupLiftStatement) (hHeightBound41 : MixedCoordinateStatement) (hSymplecticInput : ComplexStructureEquivariance) (hSlotBound7 : MumfordTateAlgebraStatement) (hTransferRow : ConjugationTransportStatement) (hAdmissible43 : UnipotentDecompositionStatement) (hF : RelativeScaledBasisBound) (b1 : hBOne) (ga : GaloisTransportExistence) (g2 : GaloisTransportUnique)
     (hMainInput3 : GaloisTransportGroupoid) : TransportPreservesDimension := by
   intro g r

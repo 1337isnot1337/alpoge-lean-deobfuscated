@@ -10,11 +10,11 @@ import P.PureShimura.C.CuspNeighbourhoodLowerBounds
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EntrywiseAnalyticAt.G.I
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.U Filter Topology
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.U Filter Topology
 open W (FrameworkConditions norm2 isIrreducibleDatum)
 open NormedSpace (exp)
-open N.hBound6 (killingBilin twistTerm expAdLinear)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear)
+open scoped N.NilpotentOrbitDegeneration
 open Complex hiding exp
 open P (base_point_mem_domain integral_automorph_props)
 open B (DegreeBoundCondition LayeredIndex intCast_map_mul unitBound3)
@@ -30,7 +30,7 @@ theorem partitionEntropy (A : SquareMatrix D.n ℝ) (i j : Fin D.n) : (hgZero2 �
   rw [basis_repr_eq_inv_mulVec, mulVec_mulVec, mulVec_single_one]
   rfl
 theorem extendModuli (e : D.twistedKillingForm x = F'ᵀ * F') (v : Vec2 D.n ℝ) : 𝐐[D, x] v v = (F' *ᵥ v) ⬝ᵥ F' *ᵥ v := by
-  rw [N.hBound6.mk_eq_of_eventuallyEq, e, ← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose]
+  rw [N.NilpotentOrbitDegeneration.mk_eq_of_eventuallyEq, e, ← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose]
 theorem form_basis_eq_one (u : F * F' = 1) (e : D.twistedKillingForm x = F'ᵀ * F') (j : Fin D.n) : 𝐐[D, x] (F *ᵥ Pi.single j 1) (F *ᵥ Pi.single j 1) = 1 := by
   rw [extendModuli e, mulVec_mulVec, mul_eq_one_comm.1 u, one_mulVec, single_dotProduct, one_mul, Pi.single_eq_same]
 theorem entriesBounded_frame_mul (s : BoundedSubdatumReduction D x P T) (e : D.twistedKillingForm x = F'ᵀ * F') : EntriesBounded2 (F' * hgZero2 ℝ P) (T ^ 1) := fun i j => exists_fourth_roots s.2.1 (le_trans (by
@@ -112,7 +112,7 @@ theorem exists_exponents_int_matrix_entriesBounded (nu : NumericalBounds) (n ν 
       R.det ^ 2 = 1 → Function.Injective (Z.map (Int.castRingHom ℂ)).vecMul →
       Z.map (Int.castRingHom ℝ) = σ • (W * rho2 (Fin N) p * rho2 (Fin N) F * L) →
       Z.map (Int.castRingHom ℂ) = (σ : ℂ) • (R * Matrix.map (W * rho2 (Fin N) k * rho2 (Fin N) F * L) ofRealHom) →
-      j ^ 2 * hPowDiv2.rho2 D (p *ᵥ y) x = σ ^ 2 * G →
+      j ^ 2 * SubdataAndModularForms.rho2 D (p *ᵥ y) x = σ ^ 2 * G →
         T ≤ T ^ a * ℓ ^ 2 / G * j ^ 2 ∧ EntriesBounded2 (Z.map (Int.castRingHom ℝ)) ((T ^ a * ℓ ^ 2 / G * j ^ 2) ^ (e + 1)) := by
   obtain ⟨c₀, c0, nu⟩ := nu n
   obtain ⟨b, hb⟩ : ∃ b : ℕ → ℕ, b = fun i => ν + (ν + c + i * n) := ⟨_, rfl⟩
@@ -136,7 +136,7 @@ theorem exists_exponents_int_matrix_entriesBounded (nu : NumericalBounds) (n ν 
   have q0 : 0 ≤ domainSeparation D x (p *ᵥ y) := (domainPairMatrix_eq_quadForm _ _).ge.trans' ((height_bound_of_offdiag s.1).nonneg8 _)
   have a1 : 1 ≤ T ^ (ν + b (hIdem4 n) + b (hIdem4 n) + ν.factorial) := one_le_pow₀ (by linarith)
   rw [pow_succ T]
-  generalize T ^ (ν + b (hIdem4 n) + b (hIdem4 n) + ν.factorial) = A, hPowDiv2.rho2 D (p *ᵥ y) x = ρ, domainSeparation D x (p *ᵥ y) = δ at *
+  generalize T ^ (ν + b (hIdem4 n) + b (hIdem4 n) + ν.factorial) = A, SubdataAndModularForms.rho2 D (p *ᵥ y) x = ρ, domainSeparation D x (p *ᵥ y) = δ at *
   obtain ⟨u, hu⟩ : ∃ u, u = A * T * ℓ ^ 2 / G * j ^ 2 := ⟨_, rfl⟩
   have hURhoEq : u * ρ = T * ((σ * ℓ) ^ 2 * A) := by rw [hu, mul_assoc, hDualPairing]; field_simp
   have hURhoLe : u * ρ ≤ u := mul_le_of_le_one_right (by rw [hu]; positivity) ((le_mul_of_one_le_right hNu.le

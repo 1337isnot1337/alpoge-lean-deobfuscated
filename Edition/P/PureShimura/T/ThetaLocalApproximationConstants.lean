@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.GrowthHypothesis
 open Matrix Complex PureShimura2.L
-open hPowDiv2 (hPolar domainSeparation rho2 ModelDimensionFormula)
+open SubdataAndModularForms (hPolar domainSeparation rho2 ModelDimensionFormula)
 
 theorem local_approximation_linear_bound (hkLe3 : ModelDimensionFormula) (n : ℕ) (D : Datum2) (hn : D.n ≤ n) : PureShimuraBounds2.TorusRealizesGoodSet.hDivMul2 (8 * n + 4) D := fun x hx y hy => by
   obtain ⟨⟨a1, a2, a3⟩, -⟩ := rho_bounds hx hy (c := 8 * n + 4) (by omega)
@@ -120,6 +120,6 @@ theorem local_approximation_quadratic_bound (hkLe3 : ModelDimensionFormula) (n :
 
 end PureShimura2.GrowthHypothesis
 
-theorem PureShimuraBounds2.TorusRealizesGoodSet.Reduction27.hNormHeight2 (hkLe3 : PureShimura2.hPowDiv2.ModelDimensionFormula) : PureShimuraBounds2.TorusRealizesGoodSet.DimensionBoundOfQuadraticLowerBound := fun n R h =>
+theorem PureShimuraBounds2.TorusRealizesGoodSet.Reduction27.hNormHeight2 (hkLe3 : PureShimura2.SubdataAndModularForms.ModelDimensionFormula) : PureShimuraBounds2.TorusRealizesGoodSet.DimensionBoundOfQuadraticLowerBound := fun n R h =>
   ⟨le_trans (Nat.le_mul_of_pos_right _ (by positivity)) h, by nlinarith, 8 * n + 4, by nlinarith, 32 * (16 * (n + 1)) ^ 2, by nlinarith, by omega,
     fun D l => ⟨PureShimura2.GrowthHypothesis.local_approximation_linear_bound hkLe3 n D l, PureShimura2.GrowthHypothesis.local_approximation_quadratic_bound hkLe3 n D l⟩⟩

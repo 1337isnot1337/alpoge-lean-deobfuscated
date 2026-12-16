@@ -7,7 +7,7 @@ import P.PureShimura.S.SenOperatorFrameworkStatements
 import P.PureShimura.C.ContinuousGaloisExtensionOverClosedFields
 
 set_option autoImplicit false
-namespace PureShimura2.MainAssembly2.hInitialBound3
+namespace PureShimura2.MainAssembly2.ValuedFieldModels
 open PureShimura2.uniformHeightOrSubspace
 
 theorem exists_separating_element3 : GaloisSeparatingElementExists := fun _ ν K b r hp add7 lt hK iso hb r1 => DiscriminantPrimeFactorBound.exists_separating_element3 ν K b r hp add7 lt hK iso hb r1
@@ -23,4 +23,4 @@ theorem is_galois_of_algebraic_alg_closed : GaloisActionOnDomainPoints := fun p 
   obtain ⟨σ, s1, s2⟩ := g2 z
   exact (g σ s1).imp fun τ t => ⟨t.1, fun i ζ e => (t.2 ζ (s2 i ζ e).1).trans (s2 i ζ e).2⟩
 
-end PureShimura2.MainAssembly2.hInitialBound3
+end PureShimura2.MainAssembly2.ValuedFieldModels

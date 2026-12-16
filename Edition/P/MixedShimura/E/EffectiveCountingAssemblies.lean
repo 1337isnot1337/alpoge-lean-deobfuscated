@@ -458,7 +458,7 @@ theorem uniform_entry_bound_of_projection (l1 : coefficientNorm2) (e1 : ThetaMat
       · rw [mul_one]; exact hb _ _
       · rw [mul_zero, abs_zero]; linarith)
     (fun x hx => span_induction_cast (matrixOfProdLinearEquiv g r ℝ).symm.toLinearMap _ (fun b hb => by
-      obtain ⟨F, hF, z, hz⟩ := hMulBound6.exists_denom_bound fun p : SymplecticIndex g × Fin r => b p.1 p.2
+      obtain ⟨F, hF, z, hz⟩ := CongruenceAndGaloisLifting.exists_denom_bound fun p : SymplecticIndex g × Fin r => b p.1 p.2
       have e : ThetaMatrixArithmetic.augmentedCoords z = (F : ℝ) • (matrixOfProdLinearEquiv g r ℝ).symm (cast2 ℝ b) := funext fun p => by
         show (z p : ℝ) = F * (b p.1 p.2 : ℝ)
         exact_mod_cast (hz p).symm

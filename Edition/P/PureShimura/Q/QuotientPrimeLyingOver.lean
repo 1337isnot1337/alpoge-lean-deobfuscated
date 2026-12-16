@@ -6,7 +6,7 @@ ideals across compatible quotient maps of rings, relating primes containing the 
 import Mathlib
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.EuclideanPlane
+namespace PureShimura2.FrobeniusChartsAndTransfer.EuclideanPlane
 open Ideal.Quotient
 open Ideal (span)
 
@@ -69,4 +69,4 @@ theorem hermitianDomain2 (hIndexJ : J.IsPrime) {K : Ideal V} (l : J ≤ K) (h : 
     rw [RingHom.comp_apply, eq_zero_iff_mem.2 h, map_zero]))
   obtain ⟨Q, hQMaximal4, hNotMem34, hComapLe2⟩ := Ideal.exists_ideal_comap_le_prime (f := π) (J.comap π) K (h.trans a)
   exact hQMaximal4.le.trans (eq_of_comap_eq2 hf e hIndexJ hNotMem34 le_rfl (l.trans hQMaximal4) (le_antisymm (Ideal.comap_mono (l.trans hQMaximal4)) hComapLe2)).ge
-end PureShimura2.hCoordBounds.EuclideanPlane
+end PureShimura2.FrobeniusChartsAndTransfer.EuclideanPlane

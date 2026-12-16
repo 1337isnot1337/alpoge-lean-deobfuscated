@@ -9,8 +9,8 @@ import P.PureShimura.C.CongruenceIndexAndProjectiveAssembly
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.ProjectiveImageBounds
-open PureShimura2 Matrix MvPolynomial PureShimura2.W PureShimura2.W.Closure4 PureShimura2.hLtMulDivSucc PureShimura2.hLtMulDivSucc.A PureShimura2.hLtMulDivSucc.K Filter Topology
+namespace PureShimuraBounds2.ThetaCoordinateBounds.ProjectiveImageBounds
+open PureShimura2 Matrix MvPolynomial PureShimura2.W PureShimura2.W.Closure4 PureShimura2.ModelValuationsAndHeights PureShimura2.ModelValuationsAndHeights.A PureShimura2.ModelValuationsAndHeights.K Filter Topology
 open Siegel2 (NonzeroScalarProportional)
 
 theorem mem_closure_of_homogeneous_equations {Y κ : Type} {X : Set Y} {s : Y → κ → ℂ} {p : κ → ℂ} (h : InZariskiClosure X s p) : p ∈ transport2 X 1 s := fun P hP => by
@@ -65,7 +65,7 @@ theorem commutant_bound_of_pow_sub (c : complementDigitSum D β cd) (down2 : Pri
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hK6.ne'
   have hCoordSpec12 : ∀ i, D.IsAutomorphicForm M ((k + 1) * 1) (θ · i) := fun i => (hk 1 _).2 ⟨X i, isHomogeneous_X _ i, fun _ _ => (eval_X _).symm⟩
   obtain ⟨i, hi⟩ := Function.ne_iff.1 n0
-  have S : hLtMulDivSucc.K.depth4 M w (fun y (_ : Fin 1) => u y i) 1 u fun _ => i := ⟨fun o => (mul_one w).symm ▸ coordForm o, fun _ => rfl, fun _ _ => rfl⟩
+  have S : ModelValuationsAndHeights.K.depth4 M w (fun y (_ : Fin 1) => u y i) 1 u fun _ => i := ⟨fun o => (mul_one w).symm ▸ coordForm o, fun _ => rfl, fun _ _ => rfl⟩
   set w' : σ ⊕ Fin r' → ℕ := Sum.elim (fun _ => w * 1) fun _ => k + 1 with hw'
   set u' : Vec2 D.n ℝ → σ ⊕ Fin r' → ℂ := fun y => Sum.elim (u y) (θ y) with hu'
   have := c.hermitianDomain2 (M := M) (k := 1) (wt := w') (u := u') fun o => by
@@ -121,9 +121,9 @@ theorem controlledTensor : CompactRealizationReduction := fun bs down2 monoElt f
     rw [norm_smul] at a2
     exact ⟨(x, _), ⟨hx, mem_closedBall_zero_iff.2 ((le_div_iff₀ δ0).2 ((mul_le_mul_of_nonneg_left (hδ x hx)
       (norm_nonneg _)).trans a2.le))⟩, rfl⟩) (hO.inter_closure ⟨⟨e0, lt_add_one _⟩,
-        commutant_bound_of_pow_sub c down2 b w0 coordForm (fun k f h => hLSpec _ _ k f (hDivMulLe.GradedRelations.grading_rep M0 d3) (hDivMulLe.GradedRelations.mem_coefficientSpace_iff2.2 h)) (nz _ EntrywiseAnalyticAt.P.base_point_mem_domain) (mem_closure_of_homogeneous_equations hp)⟩)
+        commutant_bound_of_pow_sub c down2 b w0 coordForm (fun k f h => hLSpec _ _ k f (ModularFunctionBounds.GradedRelations.grading_rep M0 d3) (ModularFunctionBounds.GradedRelations.mem_coefficientSpace_iff2.2 h)) (nz _ EntrywiseAnalyticAt.P.base_point_mem_domain) (mem_closure_of_homogeneous_equations hp)⟩)
   refine ⟨q.1, hq.1, q.2, fun z => ?_, eq.symm⟩
   rw [← eq] at e0
   simp [z] at e0
 
-end PureShimuraBounds2.hBetaLe5.ProjectiveImageBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.ProjectiveImageBounds

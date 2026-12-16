@@ -7,7 +7,7 @@ critical-point heights through linear algebra and explicit numeric inequalities.
 import Mathlib
 set_option autoImplicit false
 
-namespace SupplementaryConsequences.C.hTensor4
+namespace SupplementaryConsequences.C.PolynomialHeightBounds
 open MvPolynomial Fintype
 noncomputable section
 variable {k ι κ σ τ : Type} [Field k] [Fintype ι] [Fintype κ]
@@ -274,4 +274,4 @@ theorem sampleDegrees (d : 1 ≤ D) (b1 : 1 ≤ b) : (D + 2) ^ 3 * D ^ 2 + (72 *
     _ ≤ _ := by gcongr; omega
 
 end
-end SupplementaryConsequences.C.hTensor4
+end SupplementaryConsequences.C.PolynomialHeightBounds

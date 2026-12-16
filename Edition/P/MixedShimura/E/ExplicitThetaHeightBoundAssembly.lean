@@ -262,7 +262,7 @@ theorem frobenius_step_of_ext : MixedArithmeticBounds.Ext → PointedDifferentia
     · exact ⟨γ, ((B.mem γ).1 hγ).1, a, rfl⟩
     · exact ⟨⟨-γ.1, SymplecticGroup.neg_mem γ.2⟩, fun j => j.elim0, IsKeyConsistent.nearInteger_neg_of_neg_one a, (IsKeyConsistent.action_neg2 _ _).symm⟩
   have hArithmeticAction : GaloisThetaTransport2 σ T (act2 ε.1 T₁) fun N => ε.1 * u N := ((hComp10 g r).1 _ _ _ _ m).2.1 _ _ _
-    ((hComp10 g r).2 ε e0 (hMulBound6.matrix_congr_of_dvd (G.grading_rep.2.1.mul_left 2) e1) T₁ m.tgt)
+    ((hComp10 g r).2 ε e0 (CongruenceAndGaloisLifting.matrix_congr_of_dvd (G.grading_rep.2.1.mul_left 2) e1) T₁ m.tgt)
   exact ⟨_, (e.trans e2).symm ▸ hArithmeticAction⟩
 theorem uniform_height_of_ext : MixedArithmeticBounds.Ext → MixedArithmeticBounds.ThetaQuotientPowerBounds := by
   rintro ⟨-, -, -, -, -, ⟨-, b1, -⟩, -⟩ g R₀ hR hg
@@ -619,7 +619,7 @@ theorem height_bound_of_nonvanishing (nz : ThetaNonvanishing4) : Ext → GlobalS
   generalize ha : c * ((r * (Y + 2)) ^ 2 + 1) = a at ok
   have exists_injective_family_of_distinct_fibers : ∀ i j, realMatrix (hqFixed q v₀) i j = v₀ i j / q := fun i j => by simp [realMatrix, hqFixed, div_eq_inv_mul]
   have hKey : ∀ (A : ReducedFourVertexData r ℤ), (∀ i j, |A i j| ≤ Y + 2) → ∀ N', N' ∣ 2 * D ^ 2 * 2 * q → ∀ x : SymplecticIndex g × Fin r → ℤ,
-      withinBounds k' Z (r * a) (r * a) ((∏ j, twistedTranslate (-J (Fin g) ℤ) (survives N' fun i => x (i, j)) (hErrorNonneg2.realOrder (tau2 T))
+      withinBounds k' Z (r * a) (r * a) ((∏ j, twistedTranslate (-J (Fin g) ℤ) (survives N' fun i => x (i, j)) (ThetaAndLieBounds.realOrder (tau2 T))
         fun i => flattenMatrix ((lowerUnit T + realMatrix (hqFixed q v₀)) * A.map (Int.cast : ℤ → ℝ)) (i, j)) *
           ex ((∑ j, intQuadraticForm (shiftedCentralBlock T (hqFixed q v₀)) fun i => A i j) / 2) / ϑ ^ r) := fun A hA N' d x => by
     have := withinBounds.abelianProd (k := k') (Z := Z) (a := a) (b := a) Finset.univ
@@ -635,8 +635,8 @@ theorem height_bound_of_nonvanishing (nz : ThetaNonvanishing4) : Ext → GlobalS
       ← ex_sum3, ← Finset.sum_div] at this
     simp only [thetaTranslate_eq_lowerTail]
     exact this
-  have hTheta := ((hErrorNonneg2.theta_standard_rational E.fr.hOneLeL4 E.fr.hSetup (hErrorNonneg2.dist2 E.fr.hOneLeL4) g).2 _ hτ).1
-  have hNz := nz _ _ _ _ g hTheta (hErrorNonneg2.two_pow_d_le_D g _ hτ)
+  have hTheta := ((ThetaAndLieBounds.theta_standard_rational E.fr.hOneLeL4 E.fr.hSetup (ThetaAndLieBounds.dist2 E.fr.hOneLeL4) g).2 _ hτ).1
+  have hNz := nz _ _ _ _ g hTheta (ThetaAndLieBounds.two_pow_d_le_D g _ hτ)
   have two : ∀ A B : ReducedFourVertexData r ℤ, (∀ i j, |A i j| ≤ Y + 2) → (∀ i j, |B i j| ≤ Y + 2) →
       (D : ℝ)⁻¹ • ((2 : ℝ) • ThetaMatrixArithmetic.realMatrix (queryKey P) - (D : ℝ) • 1) *ᵥ flattenMatrix ((lowerUnit T + realMatrix (hqFixed q v₀)) * A.map (Int.cast : ℤ → ℝ)) =
         flattenMatrix ((lowerUnit T + realMatrix (hqFixed q v₀)) * B.map (Int.cast : ℤ → ℝ)) → ∃ F G : ℂ, F ≠ 0 ∧ withinBounds k' Z (r * a) (r * a) F ∧

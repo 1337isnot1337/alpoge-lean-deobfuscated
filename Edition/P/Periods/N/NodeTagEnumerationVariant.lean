@@ -51,7 +51,7 @@ theorem exists_certificate_candidate (table : ∀ i j, β i * β j = ∑ k, T i 
       InertiaFixesTorsionAbove ν z)
     (unit : ∀ (p : ℕ) [Fact p.Prime] (ι : AlgebraicClosureRat →+* PadicAlgCl p), ν < p → ‖ι (2 * encodingCode β δ)‖ = 1)
     (real : IsGaloisEmbedding2 (boundedRoots f B) φ) (hκ : ∀ i, φ (κ i) = β i)
-    (short : ∀ z, IsHeightBounded2 H z → ∃ x ∈ powerBasisCombinations f (hDenominator2.boundedRationals3 B), φ x = z) :
+    (short : ∀ z, IsHeightBounded2 H z → ∃ x ∈ powerBasisCombinations f (PeriodAndCoordinateBounds.boundedRationals3 B), φ x = z) :
     (∀ x ∈ certificateCandidates2 g k κ q T δ H B ζ, ∃ c, x.RepresentsCertificate2 φ β c ∧ c.IsValidCertificate3 K ν ∧
       c.HasGoodReductionAwayFrom K (2 * encodingCode β δ) ∧
       c.CertificateRationality K (3 * encodingCode β δ) ∧ c.TableCompatibility3 (φ ζ) q R) ∧
@@ -88,7 +88,7 @@ theorem exists_certificate_candidate (table : ∀ i j, β i * β j = ∑ k, T i 
   obtain rfl : φ ∘ y = y' := funext e₁
   choose v mv e₂ using fun i l => short _ (small.2 _ (.inr (.inl ⟨i, l, rfl⟩)))
   have coord {z} (m : z ∈ K) (h : IsHeightBounded2 H z) :
-    ∃ u ∈ hDenominator2.boundedRationalCoordinates T ((H + 1) ^ (3 * n)), encodingCode β u = z := by
+    ∃ u ∈ PeriodAndCoordinateBounds.boundedRationalCoordinates T ((H + 1) ^ (3 * n)), encodingCode β u = z := by
     have e := congrArg Subtype.val (β.sum_repr ⟨z, m⟩)
     exact ⟨_, coords_mem_bounded_of_height table (by rwa [e]), e⟩
   obtain ⟨z₁, z₂⟩ := valid.zero 0 rfl
@@ -128,7 +128,7 @@ theorem exists_presentation_minimal_eq (table : ∀ i j, β i * β j = ∑ k, T 
     ∃ (s : ℕ) (f : Fin (s + 1) → ℤ) (κ : Fin n → CompanionAlgebra f) (ζ : CompanionAlgebra f)
       (φ : CompanionAlgebra f →+* AlgebraicClosureRat),
       IsGaloisEmbedding2 (boundedRoots f B) φ ∧ (∀ i, φ (κ i) = β i) ∧
-        (∀ z, IsHeightBounded2 H z → ∃ x ∈ powerBasisCombinations f (hDenominator2.boundedRationals3 B), φ x = z) ∧
+        (∀ z, IsHeightBounded2 H z → ∃ x ∈ powerBasisCombinations f (PeriodAndCoordinateBounds.boundedRationals3 B), φ x = z) ∧
         IsPrimitiveRoot (φ ζ) (2 * certificateDenominator g k ^ 2) ∧
           minimalCodeUnion (candidateEncodingSets T δ g k q d H B) = minimalRelatedEncodings (boundedRoots f B) κ q d
             (certificateCandidates2 g k κ q T δ H B ζ) := by

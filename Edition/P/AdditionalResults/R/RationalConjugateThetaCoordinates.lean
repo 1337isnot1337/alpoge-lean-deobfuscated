@@ -46,11 +46,11 @@ theorem exists_conjugate_theta_nonvanishing (s : CellAssignment Ω) (σ : RingAu
   obtain ⟨i, hi⟩ := sym_integral_on_lattice (u1 _ hm) l1
   rw [show U ((4 * m) • c) = U₀ ((4 * m) • c) + 4 • m • (U c - U₀ c) by
     rw [map_nsmul, map_nsmul, ← mul_smul, smul_sub, add_sub_cancel], e0, Pi.smul_apply,
-    Pi.smul_apply, p _ (nsmul_mem l1 m), hBetaLe5.ex_eq_of_sub_even (t := 0) (2 * i) (by
-      rw [mul_smul, map_nsmul, ← Nat.cast_smul_eq_nsmul ℝ, hBetaLe5.sym_smul_left] at hi
-      rw [← Nat.cast_smul_eq_nsmul ℝ m, hBetaLe5.sym_smul_right, hi]
+    Pi.smul_apply, p _ (nsmul_mem l1 m), PiIExponential.ex_eq_of_sub_even (t := 0) (2 * i) (by
+      rw [mul_smul, map_nsmul, ← Nat.cast_smul_eq_nsmul ℝ, PiIExponential.sym_smul_left] at hi
+      rw [← Nat.cast_smul_eq_nsmul ℝ m, PiIExponential.sym_smul_right, hi]
       push_cast
-      ring), hBetaLe5.ex_zero, one_mul] at e1
+      ring), PiIExponential.ex_zero, one_mul] at e1
   obtain rfl : d₀ = d := mul_right_cancel₀ (right_ne_zero_of_mul ne) e1
   have hScaleMem : ∀ {a}, n • a ∈ standardLattice2 g → (n * (m * (4 * m))) • a ∈ standardLattice2 g := fun e => by
     rw [mul_comm]
@@ -85,11 +85,11 @@ theorem translate_eq_sign_mul_on_torsion (s : CellAssignment Ω) (p : ∀ l ∈ 
   obtain ⟨j, hj⟩ := sym_integral_on_lattice m hMem
   obtain ⟨o, ho⟩ := sym_integral_on_lattice hMem hl1
   rw [translateWitt, add_add_add_comm, ← smul_add, p _ (add_mem hl1 hMem), p _ hl1, mul_left_comm ((-1) ^ _), ← c1,
-    ← mul_assoc, ← mul_assoc, ← hBetaLe5.ex_add, ← hBetaLe5.ex_add]
+    ← mul_assoc, ← mul_assoc, ← PiIExponential.ex_add, ← PiIExponential.ex_add]
   congr 1
-  refine hBetaLe5.ex_eq_of_sub_even (4 * i + 2 * j + 8 * o) ?_
-  simp only [← Nat.cast_smul_eq_nsmul ℝ, hBetaLe5.sym_add_left, hBetaLe5.sym_add_right, hBetaLe5.sym_smul_left,
-    hBetaLe5.sym_smul_right, hi, hj, ho, hBetaLe5.sym_antisymm (a := l₃) (b := y)]
+  refine PiIExponential.ex_eq_of_sub_even (4 * i + 2 * j + 8 * o) ?_
+  simp only [← Nat.cast_smul_eq_nsmul ℝ, PiIExponential.sym_add_left, PiIExponential.sym_add_right, PiIExponential.sym_smul_left,
+    PiIExponential.sym_smul_right, hi, hj, ho, PiIExponential.sym_antisymm (a := l₃) (b := y)]
   push_cast
   ring
 

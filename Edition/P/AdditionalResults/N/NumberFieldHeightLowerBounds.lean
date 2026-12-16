@@ -54,8 +54,8 @@ theorem point2 : DynamicalHeightDescent.M.BoundedPointLowerBound := by
   choose q' hq' using hxqSpec
   have ex : x = algebraMap BaseField Qbar ∘ q := funext hq
   have hScaledEq : c • DerivationHeights.map_mem2 D.F x = algebraMap BaseField Qbar ∘ q' := funext hq'
-  rw [ex, SupplementaryConsequences.C.hTensor4.affineHeight_comp_embedding] at hxU
-  rw [hScaledEq, SupplementaryConsequences.C.hTensor4.affineHeight_comp_embedding] at hyU
+  rw [ex, SupplementaryConsequences.C.PolynomialHeightBounds.affineHeight_comp_embedding] at hxU
+  rw [hScaledEq, SupplementaryConsequences.C.PolynomialHeightBounds.affineHeight_comp_embedding] at hyU
   obtain ⟨m, hm⟩ : ∃ m, q m ≠ 0 := by
     by_contra h
     push_neg at h

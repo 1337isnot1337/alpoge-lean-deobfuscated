@@ -8,11 +8,11 @@ import P.PureShimura.M.ModularFunctionBoundStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe
+namespace PureShimura2.ModularFunctionBounds
 open Matrix Complex
 open W hiding forAllCoordinateEmbeddings hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
-open hPowDiv2 hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
+open SubdataAndModularForms hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
 open Siegel2 (CoordinateFamily MatrixFamily)
 
 section
@@ -90,4 +90,4 @@ def ResiduePowerLifting : Prop := ∀ D₀ m₀ ρ₀ backMap a₀ z₀ y₀ t�
 def residueLiftingOfInputs : Prop := boundedIntegralKernelStatement → boundedUnitGenerators → BoundedResidueBasisDegree → ResiduePowerLifting
 def fieldConstructionOfInputs : Prop := QuadraticFieldExtensionBound → NumericalBounds → boundedBasisAndDisplacement → boundedIntegralKernelStatement → nearbyBoundedFixedPoint → BoundedThetaSetupExists → AuxiliaryPolynomialExistence4 → GlobalPositivityFromOnePoint → linearGrowth → BoundedResidueBasisDegree → rankDropBound → ClassificationStatement → symplecticPeriodRealization → subdatumConstruction → ResiduePowerLifting → boundedFieldConstruction
 
-end PureShimura2.hDivMulLe
+end PureShimura2.ModularFunctionBounds

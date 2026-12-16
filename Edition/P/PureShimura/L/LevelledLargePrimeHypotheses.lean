@@ -17,7 +17,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.ChartSaturation
+namespace PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2 IsLocalRing
 open Ideal (mem_span_singleton)
 open Transfer4 (WeightedLieData)
@@ -58,7 +58,7 @@ theorem core_structure_of_uniqueness (𝔥 : SaturationHypotheses) : forAllLarge
 variable {e} {k : ℕ} {J J' : LocalLiftData e k} {z : J.U.S →+* e.W} {z' : J'.U.S →+* e.W} {α β : SquareMatrix D.n ℚ} {y : Vec2 D.n ℝ} {E E' E₀ : EnvironmentMatrix e}
   {g g' c h s : MatrixGroup e} {𝔥 : SaturationHypotheses}
 namespace LargePrimeInputs
-open PureShimura2.hCoordBounds.ChartSaturation.BoundedHypotheses
+open PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation.BoundedHypotheses
 variable (κ : LargePrimeInputs e 𝔥) {A : Type} [CommRing A] {φ : A →+* A}
 include κ
 theorem hasThetaTransport : IsPadicHenselRing p e.W := exists_rat_point_near 𝔥.output e.toLoc
@@ -143,4 +143,4 @@ theorem trans (s : z ∈ J.U.coefficientSpace) (s' : z' ∈ J'.U.coefficientSpac
   rw [mul_assoc g, ← mul_assoc h]
   exact congrMod_mul_right _ hg
 end LargePrimeInputs
-end PureShimura2.hCoordBounds.ChartSaturation
+end PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation

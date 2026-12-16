@@ -8,7 +8,7 @@ import P.Siegel.D.DyadicThetaDependenceHypotheses
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2
+namespace Siegel2.ThetaAndLieBounds
 open Matrix Complex
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
@@ -255,4 +255,4 @@ theorem uniform_descent_from_aux_bounds : uniformDescentFromAuxiliaryBounds := b
   obtain ⟨N, cN, hN⟩ := both_finiteness_of_orthogonality 𝔫 τ τ₁ X N₁ hTransformedPos.1 le w de h
   exact ⟨N, back N cN, hN.trans (Nat.pow_le_pow_right (by omega) (by omega))⟩
 
-end Siegel2.hErrorNonneg2
+end Siegel2.ThetaAndLieBounds

@@ -12,7 +12,7 @@ namespace Torsion5
 open Complex Transcendence Transcendence.K
 namespace ThetaProjection
 
-open hBetaLe5 Matrix
+open PiIExponential Matrix
 section
 variable {n : Type} [Fintype n] [DecidableEq n] {Ω : Matrix n n ℂ} {F : V n → ℂ} {m : ℕ}
 

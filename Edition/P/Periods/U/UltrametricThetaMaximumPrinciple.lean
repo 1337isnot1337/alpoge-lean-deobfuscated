@@ -123,12 +123,12 @@ private theorem le_max_and_exists_attains_near {j : ℕ} (remaining_condition : 
 end Size
 
 private theorem up_shift_iff_mem_lattice {b b' : LayeredIndex (Fin g) 9} :
-    (∃ t, hBetaLe5.up b' = hBetaLe5.up b + 3 • t) ↔ 3 • (hpq2 b' - hpq2 b) ∈ intLattice (Fin g) := by
+    (∃ t, PiIExponential.up b' = PiIExponential.up b + 3 • t) ↔ 3 • (hpq2 b' - hpq2 b) ∈ intLattice (Fin g) := by
   have k : ∀ {x y : ℕ} {z : ℤ}, (x : ℤ) = y + 3 • z ↔ 3 • ((x : ℚ) / 9 - y / 9) = z := fun {x y z} => by
     rw [← Int.cast_inj (α := ℚ), nsmul_eq_mul, nsmul_eq_mul]
     push_cast
     constructor <;> intro <;> linarith
-  simp only [TwistedTheta.mem_int_lattice_iff, Prod.ext_iff, funext_iff, hBetaLe5.up, hpq2, TwistedTheta.hApprox13, Prod.fst_add, Prod.snd_add, Prod.smul_fst,
+  simp only [TwistedTheta.mem_int_lattice_iff, Prod.ext_iff, funext_iff, PiIExponential.up, hpq2, TwistedTheta.hApprox13, Prod.fst_add, Prod.snd_add, Prod.smul_fst,
     Prod.smul_snd, Prod.fst_sub, Prod.snd_sub, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, Nat.cast_ofNat, k]
 
 omit [NumberField L] in

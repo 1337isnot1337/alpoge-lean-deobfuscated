@@ -10,7 +10,7 @@ import P.PureShimura.F.FrobeniusIterateDivisibility
 import P.PureShimura.D.DerivationsOfFrobeniusLifts
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.centralizerSet
+namespace PureShimura2.FrobeniusChartsAndTransfer.centralizerSet
 open Matrix LatticeModel LatticeModel.TriBits TensorProduct
 open Lie (isAutomorphismMatrix)
 open Transfer4 (WeightedLieData)
@@ -192,4 +192,4 @@ theorem lift_exists (G : LatticeModel.TriBits.TaggedIndex H μ A) (i : Function.
       simp only [Matrix.map_mul, killingMatrix_map2, transpose_map]; exact L.harm.killingMatrix2 h.2 (mul_nonsing_inv _ (isUnit_det2 h.1)))]
     exact G.k)), fun x => Matrix.map_injective i (by simp only [Matrix.map_mul, ← ad_map_ringHom, ← map_mulVec_comp3]; exact h.2 _)⟩
 
-end PureShimura2.hCoordBounds.centralizerSet
+end PureShimura2.FrobeniusChartsAndTransfer.centralizerSet

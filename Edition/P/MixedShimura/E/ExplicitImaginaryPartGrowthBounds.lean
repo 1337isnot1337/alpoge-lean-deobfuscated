@@ -196,9 +196,9 @@ theorem graph_entry_bound_explicit (hPullData : ComplexStructureEquivariance) {q
         (by norm_num))))).trans (by linarith), norm_zero.trans_le (by linarith), norm_zero.trans_le (by linarith),
     (o _ a b (by simp)).trans (by linarith)]
 
-theorem normalizer_and_graph_bounds_of_estimates (routing_lower_bound : GramDeterminantBounds) (hComp11 : hErrorNonneg2.hTwoLeShift) (f2 : ThetaMatrixArithmetic.BinaryField) (c1 : ThetaMatrixArithmetic.PointMorphisms) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement)
+theorem normalizer_and_graph_bounds_of_estimates (routing_lower_bound : GramDeterminantBounds) (hComp11 : ThetaAndLieBounds.hTwoLeShift) (f2 : ThetaMatrixArithmetic.BinaryField) (c1 : ThetaMatrixArithmetic.PointMorphisms) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement)
     (hAuxRel2 : ProductCompatibilityStatement) (b1 : hBOne) {c 𝒯} (hRelation3 : Good g M c 𝒯) (b : ThetaFamilyStructure g r M 𝒯) {auxConst3 hTwoLeC K e q : ℕ}
-    (H1 : ∀ (τ : CoordinateFamily g) k η, IsReduced3 c τ → hErrorNonneg2.Support2 M k τ → hErrorNonneg2.HasIntegralHeightBound M k τ η →
+    (H1 : ∀ (τ : CoordinateFamily g) k η, IsReduced3 c τ → ThetaAndLieBounds.Support2 M k τ → ThetaAndLieBounds.HasIntegralHeightBound M k τ η →
       ∀ i j, |hcLe2 τ i j| ≤ auxConst3 * ((Module.finrank ℚ k + 1) * η + 1)) (H2 : DominantSetImBound r 𝒯 hTwoLeC)
     (hGraphApprox : ∀ (T : CoordinateFamily (g + r)) (c P : ℝ), IsReducedMixedPoint c T → 1 ≤ P → Control P (hcLe2 (tau2 T)) → (∀ i j, |(hSignSq T i j).im| ≤ P) → Control (K * P) (inducedMap T))
     (hPreserve3 : NormalizerSizePolyBound (g + g) (r + r) M e) (hq : Fintype.card (PreservesUpper (g + g) (r + r) M × PreservesUpper (g + g) (r + r) M) = q) :
@@ -280,7 +280,7 @@ theorem exists_level32_quotient_card (G : ℕ) : ∃ (R : Type) (_ : Monoid R) (
     (Fintype.card_congr Matrix.of.symm).trans (by simp), fun _ h => GaloisActionOnDomainPoints.congr_iff_limMatrix_eq.2 (h.trans (map_one _).symm)⟩
 
 theorem uniform_bound_of_hypotheses (hSum8 : AnalyticUniformization.hLambdaBounds) (hAuxInput12 : AnalyticUniformization.ActionCocycleIdentities) (hStep53 : AnalyticUniformization.hJCube) (c0 : AnalyticUniformization.ArithmeticComputability) (ci : AnalyticUniformization.InverseFunctionTheorem2) (c2 : AnalyticUniformization.LevelFourPeriodicVectorsFixed) (p1 : FrobeniusProjectiveFiltration.hMulBound6)
-    (guardedPhi : FrobeniusProjectiveFiltration.ResiduePowerLifting) (h3 : FrobeniusProjectiveFiltration.MinpolyLiftBound) (re : uniformHeightOrSubspace.SmallRelationTransfer) (frameEquations : uniformHeightOrSubspace.BoundedDefiningPolynomialsExist) (op : uniformHeightOrSubspace.boundedRationalInteriorBall) (hComp11 : hErrorNonneg2.hTwoLeShift) (hSizeBound9 : GrowthBounds.ReducedEntryBoundFromIntegralSize)
+    (guardedPhi : FrobeniusProjectiveFiltration.ResiduePowerLifting) (h3 : FrobeniusProjectiveFiltration.MinpolyLiftBound) (re : uniformHeightOrSubspace.SmallRelationTransfer) (frameEquations : uniformHeightOrSubspace.BoundedDefiningPolynomialsExist) (op : uniformHeightOrSubspace.boundedRationalInteriorBall) (hComp11 : ThetaAndLieBounds.hTwoLeShift) (hSizeBound9 : GrowthBounds.ReducedEntryBoundFromIntegralSize)
     (f2 : ThetaMatrixArithmetic.BinaryField) (c1 : ThetaMatrixArithmetic.PointMorphisms) (X₀ : B.ThetaTransformationHypotheses) (hAuxRel2 : ProductCompatibilityStatement) {R₁ : ℕ} (G : ZilberPink3.ThetaBoundsAndRelations g M (GrowthBounds.E 95 M))
     (hT : ∀ U, U ∈ admissibleFamilies g M ↔ IsCharacteristicCover U) (polynomial_cut_statement_holds : ZilberPink3.BoundedThetaChartEquations) (lv : ZilberPink3.logT 6 g M) (hRankBound10 : ZilberPink3.layeredSizeAtMost g r M R₁)
     (lc : NormalizerSizePolyBound (g + g) (r + r) M (GrowthBounds.E 41 R₁)) : LambdaSystemBound g r M (GrowthBounds.E 42 R₁) := fun m n R₀ hR hb hm₀ hn₀ => by

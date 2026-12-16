@@ -8,7 +8,7 @@ import P.PureShimura.R.ReductionSchemeAxiomsAssembly
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.extendLie.hMonoParams
+namespace PureShimura2.extendLie.PadicChartDescent
 open Matrix PureShimura2.normProduct CompatibleTransport
 open matrixSubring2 (isChartPlace IsCompatibleGauge EquivariantBasisChanges natSmulCancels UniformResiduesBelowDepth continuous_ad intervalGrading hbStep FrameChartExistence)
 section
@@ -100,4 +100,4 @@ theorem GaussianFiltrationData.intervalProjection2 (hBridgeInput : EtaleCoordina
   have e := (k _ _).1.2 δ.hModLoc.intervalProjection2
   ⟨(k _ _).1.1 δ.inducedMap.1, ((hBridgeInput _ _ _ e).2.2.2.1 _ _).1.1 δ.inducedMap.1, e⟩
 
-end PureShimura2.extendLie.hMonoParams
+end PureShimura2.extendLie.PadicChartDescent

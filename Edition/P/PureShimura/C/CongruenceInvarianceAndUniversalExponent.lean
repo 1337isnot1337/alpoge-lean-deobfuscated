@@ -12,8 +12,8 @@ import P.PureShimura.C.CayleyParametrizationOfDomain
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.Std
-open Matrix Complex Filter Topology PureShimura2.hPowDiv2
+namespace PureShimura2.ModularFunctionBounds.Std
+open Matrix Complex Filter Topology PureShimura2.SubdataAndModularForms
 open W (norm2 realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn approxClosure FrameworkConditions isLieEmbeddingWithBasepoint UniformApproximationBound2 isIrreducibleDatum AdmissibleExtension ExponentVector SubFamily)
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance hasFamilySizeWithAdvice)
 open L (hgZero2)
@@ -203,4 +203,4 @@ theorem standard_statement (cn : ProjectiveThetaImageInvariance) (tr : HasPaired
     fun z => ⟨let ⟨_, _, _, m⟩ := hLiftIntertwiner _ _ z.2; (T.1 _ _ z.2 _ m).1.1, q _ _ z.2⟩⟩
   exact ⟨u, coefficientSpace_of_bounded cn u1 hUBound, fun x m => (hUBound x m).1.trans (Nat.cast_le.2 hK6.2.2), fun i l m x n z => hUSpec ⟨(i, l), m⟩ x n fun _ => hASpec _ _ _ z⟩
 
-end PureShimura2.hDivMulLe.Std
+end PureShimura2.ModularFunctionBounds.Std

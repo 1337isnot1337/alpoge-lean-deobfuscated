@@ -8,7 +8,7 @@ import P.PureShimura.A.AlgebraicClosureFieldsAndGenericity
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H.X
+namespace PureShimura2.ModelValuationsAndHeights.H.X
 open MvPolynomial W V K
 open BoundedIntegralClosure (AlgebraicIntegers)
 open Siegel2.F (AlgNumbers)
@@ -18,7 +18,7 @@ abbrev Db {e : ℕ} (B : ℝ) (k : ℕ) (a : ℂ) (t : Fin e → ℂ) : Prop :=
 abbrev PortIndex {e : ℕ} (k : ℕ) (a : ℂ) (t : Fin e → ℂ) : Prop :=
   Int (Set.univ : Set Unit) AlgNumbers k (fun _ => a) fun _ => (Fin.cons 1 t : Fin (e + 1) → ℂ)
 def SchemeClass (e : ℕ) (c : ℝ) : Prop := ∀ (t : Fin e → ℂ) (k : ℕ) (B : ℝ) (a : ℂ), AlgebraicIndependent ℚ t → PortIndex k a t →
-  (∀ O, hPowDiv2.isGaussValued t O → a ∈ O) → IsMaximalFiber t 2 (Real.exp B) a → Db (B + c * k) k a t
+  (∀ O, SubdataAndModularForms.isGaussValued t O → a ∈ O) → IsMaximalFiber t 2 (Real.exp B) a → Db (B + c * k) k a t
 def TaggedMatrixRank (c : ℕ) : Prop := ∀ (κ : Type) (t : κ → ℂ) (x : Fin 2 → ℂ) Q f, (∀ i, firstRadius Q t (x i)) → firstRadius Q x f → firstRadius ((Q + 2) ^ c) t f
 variable {c₃ extraCoeff r r' Q Q' Q₂ w w' ν μ : ℕ} {B a₁ a₂ c₄ : ℝ} {d d' : ℂ}
 theorem db_of_jacobian_det_product {e e' m m' : ℕ} (h : e' = e) (pt : PeriodTranscendenceBound e c₃) (cl : SchemeClass e c₄) (rk : TaggedMatrixRank extraCoeff) {t : Fin e' → ℂ} {x : Fin e → ℂ} {δ} {b : Fin r → ℂ}
@@ -51,7 +51,7 @@ theorem db_of_jacobian_det_product {e e' m m' : ℕ} (h : e' = e) (pt : PeriodTr
   rw [← hμ] at p1
   have eA : A = (μ * (d * (u / G) * (Matrix.of fun i j => δ i (x j)).det ^ w)) ^ w' * (d' * G') ^ w := by rw [hA, hK]; ring
   obtain ⟨l1, hUnitCondition⟩ := le_of_mem hDistOne (Set.mem_univ ())
-  have hOneMulTMem : ∀ O, hPowDiv2.isGaussValued t O → ∀ j, 1 * t j ∈ O := fun O o j => by
+  have hOneMulTMem : ∀ O, SubdataAndModularForms.isGaussValued t O → ∀ j, 1 * t j ∈ O := fun O o j => by
     simpa using (ValuationDerivations.smul_aeval_mem_iff o (X j) 1).2 fun μ => by rw [coeff_X]; split_ifs <;> simp
   generalize d * (u / G) * (Matrix.of fun i j => δ i (x j)).det ^ w = g at *
   refine cl t w _ A ((LogDerivativeHeights.indicator2 du).restrictScalars (algebraMap ℚ AlgNumbers).injective) i (fun O o => eA ▸ mul_mem (pow_mem (p1 O o) _)
@@ -158,7 +158,7 @@ def b2 (c₂ c₃ extraCoeff : ℕ) (Y : ℝ) : ℝ := c₃ * Y * (Y + Y + extra
 def boundPolynomial (a₁ a₂ c Y : ℝ) : ℝ := Y * (a₁ + (Y + a₂)) + Y * Y + c * Y + Y * Y
 theorem logBalancedWordCount_anti (h : logBalancedWordCount D M w z β lam Q B) (l : Q' ≤ Q) : logBalancedWordCount D M w z β lam Q' B :=
   let ⟨a, b, S, c, d⟩ := h; ⟨a, b, S, ⟨c.1, fun k u => c.2 k (u.trans l)⟩, d⟩
-theorem spanProductsTransfer_holds (model_chart_reduction_bridge_holds : ModelChartReductionBridge) (hxBound3 : derivationExtends) (cl : hPowDiv2.boundedIntegralFromGaloisBound) (chart_integrality_from_bridge_holds : ChartIntegralityStatement) (pt : ∀ e, ∃ c, PeriodTranscendenceBound e c) (ignoreExtra : EstimateStatement) : SpanProductsTransfer := fun n => by
+theorem spanProductsTransfer_holds (model_chart_reduction_bridge_holds : ModelChartReductionBridge) (hxBound3 : derivationExtends) (cl : SubdataAndModularForms.boundedIntegralFromGaloisBound) (chart_integrality_from_bridge_holds : ChartIntegralityStatement) (pt : ∀ e, ∃ c, PeriodTranscendenceBound e c) (ignoreExtra : EstimateStatement) : SpanProductsTransfer := fun n => by
   choose c₃ pt using pt
   choose c₄ cl using cl
   obtain ⟨extraCoeff, rk⟩ := AlgebraicTransitivity.algebraic_transitivity 2
@@ -210,4 +210,4 @@ theorem spanProductsTransfer_holds (model_chart_reduction_bridge_holds : ModelCh
   · exact add_le_add (add_le_add (add_le_add (mul_le_mul hWPrimeLeY (by linarith) (by linarith) hRightNonneg) (mul_le_mul hWLeY hBOneLeY hPowNonneg hRightNonneg))
       (mul_le_mul (le_abs_self _) hWLeY w.cast_nonneg hAbsConstNonneg)) (mul_le_mul hWLeY hBOneLeY hPowNonneg hRightNonneg)
 
-end PureShimura2.hLtMulDivSucc.H.X
+end PureShimura2.ModelValuationsAndHeights.H.X

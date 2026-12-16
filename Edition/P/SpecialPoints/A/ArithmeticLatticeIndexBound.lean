@@ -8,11 +8,11 @@ import P.SpecialPoints.S.SiegelConjugationAndCosetBounds
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.B.IndexBound
-open Matrix PureShimura2 PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.R
+open Matrix PureShimura2 PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.R
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 extendModuli intMatrixToReal2 IsInfinitesimallySymplectic complex_structure_properties gram_bounds)
 open GrowthBounds (E Le)
 open W (IsTrivialOn realSquareMatrix)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul matrix_congr_iff_exists_smul)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul matrix_congr_iff_exists_smul)
 
 theorem defectIdeal (exists_lower_bound_of_four_places : Siegel2.ExplicitReducedMetricBounds) (hFrame7 : Siegel2.ExplicitIntegerTraceBound) : LatticeIndexBound := fun D g r τ B q N R Λ ⟨b, hScaleChain, y, hy, yR⟩ h hGatherAt hLatticeInput hIndexInput hRatMatrixToReal hThetaTranslateNorm reducedFiltrationStepEstimate hLambdaAux3 hΛ => by
   have fx : ∀ v, realSquareMatrix (1 : SquareMatrix D.n ℚ) *ᵥ v = v := fun v => by rw [show realSquareMatrix 1 = 1 from realMatrix_one, one_mulVec]
@@ -50,7 +50,7 @@ theorem defectIdeal (exists_lower_bound_of_four_places : Siegel2.ExplicitReduced
       refine Finset.sum_congr rfl fun i _ => congrArg _ (smul_right_injective _ m0 ?_)
       simpa only [A, Sum.elim_inl, z.hR, map_smul] using e1 (.inl i)
     refine hΛ _ ((δ a)⁻¹ * δ b) (matrix_congr_iff_exists_smul.2 ?_) ⟨((canonical_heights_holds3 D 3).1 _).2 ⟨hLevelOnePreserves (a * b⁻¹), fun i j => ?_⟩, fun x hx => ?_⟩
-    · rw [← Siegel2.hErrorNonneg2.T.inv_mul2 (δ a), Submonoid.coe_mul, map_mul, map_mul, matrix_congr_iff_exists_smul.1 (show Siegel2.CongruentMod N (δ b).1 (δ a).1 from fun i j =>
+    · rw [← Siegel2.ThetaAndLieBounds.T.inv_mul2 (δ a), Submonoid.coe_mul, map_mul, map_mul, matrix_congr_iff_exists_smul.1 (show Siegel2.CongruentMod N (δ b).1 (δ a).1 from fun i j =>
         Int.ModEq.dvd (congrFun (congrFun (congrFun e none) i) j))]
     · rw [Units.val_mul, ← Units.mul_inv b.1, ← sub_mul, mul_apply]
       exact Finset.dvd_sum fun k _ => (Int.ModEq.dvd (e' i k).symm).mul_right _
@@ -59,7 +59,7 @@ theorem defectIdeal (exists_lower_bound_of_four_places : Siegel2.ExplicitReduced
     have := hPhiActionEq (act2 b.1⁻¹ x)
     rw [← action_mul5 b.1, mul_inv_cancel, action_one8] at this
     rw [action_mul_apply3 _ _ (signMatrix h hx), ← (complex_structure_properties g).2.1 (Siegel2.GaloisActionOnDomainPoints.integral_action_preserves_siegel gram_bounds (δ a) (signMatrix h f)).1 (Siegel2.GaloisActionOnDomainPoints.integral_action_preserves_siegel gram_bounds (δ b) (signMatrix h hx)).1 (by
-      rw [Siegel2.hErrorNonneg2.T.periodComplexStructure_action gram_bounds _ (signMatrix h f), Siegel2.hErrorNonneg2.T.periodComplexStructure_action gram_bounds _ (signMatrix h hx), (hCenterAux _ f).2, (hCenterAux _ hx).2]
+      rw [Siegel2.ThetaAndLieBounds.T.periodComplexStructure_action gram_bounds _ (signMatrix h f), Siegel2.ThetaAndLieBounds.T.periodComplexStructure_action gram_bounds _ (signMatrix h hx), (hCenterAux _ f).2, (hCenterAux _ hx).2]
       change φ a _ = φ b _
       rw [map_add, map_add, map_smul, map_smul, e2, rho_linear_apply, rho_linear_apply, this]), ← action_mul_apply3 _ _ (signMatrix h f), inv_mul_cancel, symplecticAction_one, action_mul5]
   have hThreeLeR : 3 ≤ R := le_trans (by omega) (show 65536 ≤ R from b)
@@ -78,9 +78,9 @@ theorem defectIdeal (exists_lower_bound_of_four_places : Siegel2.ExplicitReduced
     (Nat.cast_pos.2 (by omega)) fun u => by
       have f := hActionMem a y hy
       obtain i | i := u
-      · obtain ⟨b1, hSecondCond⟩ := z.digitIndex h f (fx (hPowDiv2.frameZeroSet (a.1.1 *ᵥ P.1ᵀ i)))
-        rw [show hPolar D (act2 a y) (hPowDiv2.frameZeroSet (a.1.1 *ᵥ P.1ᵀ i)) = hPolar D y (hPowDiv2.frameZeroSet (P.1ᵀ i)) by
-          rw [castVec_mulVec2]; exact PureShimura2.hPowDiv2.A.Is.hPolar (m := D.mem) (m' := D.mem) ⟨(cast_integral_matrix_inv_products a.1).1, cast_matrix_intertwines_ad (hLevelOnePreserves a)⟩ y _, Rat.cast_natCast] at hSecondCond
+      · obtain ⟨b1, hSecondCond⟩ := z.digitIndex h f (fx (SubdataAndModularForms.frameZeroSet (a.1.1 *ᵥ P.1ᵀ i)))
+        rw [show hPolar D (act2 a y) (SubdataAndModularForms.frameZeroSet (a.1.1 *ᵥ P.1ᵀ i)) = hPolar D y (SubdataAndModularForms.frameZeroSet (P.1ᵀ i)) by
+          rw [castVec_mulVec2]; exact PureShimura2.SubdataAndModularForms.A.Is.hPolar (m := D.mem) (m' := D.mem) ⟨(cast_integral_matrix_inv_products a.1).1, cast_matrix_intertwines_ad (hLevelOnePreserves a)⟩ y _, Rat.cast_natCast] at hSecondCond
         refine ⟨b1, hSecondCond.trans ((mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hP i) (sq_nonneg _)) (by positivity)).trans
           (by exact_mod_cast hLeftSummandLeNu)), ?_⟩
         show _ * intMatrixToReal2 (hControl5 S _) * _ ∈ _

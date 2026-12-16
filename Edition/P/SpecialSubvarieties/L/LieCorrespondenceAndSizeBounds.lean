@@ -16,6 +16,6 @@ theorem pair2 (h : BoundedLieOrbitEquations) : BoundedLieCorrespondenceEquations
 
 theorem size (g M r : ℕ) (𝔲 : MixedShimura2.Sub r) (D : MixedShimura2.AsympMonotone g r M 𝔲) (R : ℕ) (l : logT 9 g M) (f : layeredSizeAtMost g r M R) :
     D.KernelTestBounds (MixedShimura2.siegelBlockMatrices g r) (GrowthBounds.E 9 R) :=
-  MixedShimura2.hCoordBounds.kernel_test_bounds_grid (optimal_assembled_bundle ⟨⟩) (optimal_lie_block_assembly ⟨⟩) D (f.hundred_le_lam l).1 (f.hundred_le_lam l).2.1 (f.hundred_le_lam l).2.2.1
+  MixedShimura2.ParabolicLieAlgebraBounds.kernel_test_bounds_grid (optimal_assembled_bundle ⟨⟩) (optimal_lie_block_assembly ⟨⟩) D (f.hundred_le_lam l).1 (f.hundred_le_lam l).2.1 (f.hundred_le_lam l).2.2.1
 
 end ZilberPink3.J

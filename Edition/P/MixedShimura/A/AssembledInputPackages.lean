@@ -54,7 +54,7 @@ theorem jetIndex_package  : JetIndex where
   hBlockBase := MixedShimura2.AnalyticUniformization.imaginary_ratio_estimate
   hJoinStep := MixedShimura2.AnalyticUniformization.matrix_growth_of_half_plane_bounds
   hStep52 := MixedShimura2.AnalyticUniformization.hermitian_length_from_inputs
-  hUniform13 := MixedShimura2.AnalyticUniformization.hParamEq.standard_rep_from_inputs
+  hUniform13 := MixedShimura2.AnalyticUniformization.StandardSymplecticRep.standard_rep_from_inputs
   hHT := MixedShimura2.AnalyticUniformization.rep_closed_sum_tensor
   hDZeroBase := MixedShimura2.AnalyticUniformization.matrix_coefficients_from_inputs
   hLimitInput2 := MixedShimura2.AnalyticUniformization.local_algebraicity

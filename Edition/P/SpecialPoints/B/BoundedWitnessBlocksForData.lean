@@ -16,7 +16,7 @@ noncomputable section
 namespace PureShimuraBounds2.WeightedTensor
 open PureShimura2 Matrix
 open PureShimura2.W (reindexRat realSquareMatrix)
-open PureShimura2.hPowDiv2 (hMem8 complexRho Intertwining2 FixedLocusEmbedding GaussianFiltrationData DualityCondition CoordStepRel hasBoundedRepresentationData)
+open PureShimura2.SubdataAndModularForms (hMem8 complexRho Intertwining2 FixedLocusEmbedding GaussianFiltrationData DualityCondition CoordStepRel hasBoundedRepresentationData)
 def rowSchedule {X : Prop} {α : Type} {P : α → Prop} (_ : X → ∃ a, P a) := P
 def witnessPredicate {X : Prop} {P : ℕ → Prop} (_ : X → Siegel2.EventuallyOnPositiveMultiples P) := P
 def liftPred {X : Prop} {P : ℕ → ℕ → Prop} (_ : X → Siegel2.EventuallyOnPositiveMultiples fun M => ∃ c, P M c) := P
@@ -36,7 +36,7 @@ def polyWitnessBlock (φ : Matrix (Fin D.n) (Fin k) ℚ) (e : SquareMatrix m ℚ
 abbrev extendedMatrixBound (φ : Matrix (Fin D.n) (Fin k) ℚ) (e : SquareMatrix m ℚ) : KernelTestBounds := (Condition e).conj2 (polyWitnessBlock ρ ψ a φ e)
 variable (y : Vec2 D.n ℝ) (z : SquareMatrix m ℝ) (t : Fin 2 → SquareMatrix D.n ℚ) (e : Fin 2 → SquareMatrix m ℚ)
 abbrev residualTerm2 : KernelTestBounds := (transport2 D y t).conj2 ((Condition m).conj2 ((Condition ρ).conj2 ((Condition ψ).conj2 ((Condition a).conj2 ((pointwiseTest fun p : _ × _ => z p.1 p.2).conj2 (Condition e))))))
-def nestedReductionData (Q : KernelTestBounds → Prop) : Prop := GaussianFiltrationData ρ ψ a y z t e ∧ Q (residualTerm2 ρ ψ a y z t e) ∧ ∀ i, ∃ H φ c y' t', FixedLocusEmbedding D (t i) H φ c ∧ hPowDiv2.CutOutInWeight2 H y' t' ∧
+def nestedReductionData (Q : KernelTestBounds → Prop) : Prop := GaussianFiltrationData ρ ψ a y z t e ∧ Q (residualTerm2 ρ ψ a y z t e) ∧ ∀ i, ∃ H φ c y' t', FixedLocusEmbedding D (t i) H φ c ∧ SubdataAndModularForms.CutOutInWeight2 H y' t' ∧
   Q ((transport2 H y' t').conj2 (scaledOrbitSet H φ c)) ∧ ∀ j, ∃ H' φ' c' e', FixedLocusEmbedding H (t' j) H' φ' c' ∧ e' * e i = e' ∧ (∀ b ∈ Intertwining2 ρ a φ, b * hMem8 e' = hMem8 e' * b) ∧
     DualityCondition ρ ψ a (reindexRat φ y' + c) (φ * φ') e' ∧ Q ((scaledOrbitSet H' φ' c').conj2 (extendedMatrixBound ρ ψ a (φ * φ') e'))
 end
@@ -44,7 +44,7 @@ def reductionDataBlock (D : Datum2) (y : Vec2 D.n ℝ) (t : Fin 2 → SquareMatr
 abbrev extendedPointMatrixBound (D : Datum2) (y : Vec2 D.n ℝ) (t : Fin 2 → SquareMatrix D.n ℚ) : KernelTestBounds := (transport2 D y t).conj2 (reductionDataBlock D y t)
 def existsTest (D : Datum2) : KernelTestBounds := .of_dist_le2 fun R => ∃ y t, CoordStepRel D y t ∧ (extendedPointMatrixBound D y t).p R
 def subdatumBlock {H : Datum2} (s : SquareMatrix H.n ℚ) : KernelTestBounds := .of_dist_le2 fun R => ∃ H' φ' c', FixedLocusEmbedding H s H' φ' c' ∧ (scaledOrbitSet H' φ' c').p R
-instance instSizedStepWitness {D : Datum2} {t} : HasSizeBound3 (hDivMulLe.AuxiliaryBounds D t) := ⟨fun W => .all fun i => ((transport2 (W.H i) (W.y i) (W.s i)).conj2 (scaledOrbitSet (W.H i) (W.φ i) (W.c i))).conj2
+instance instSizedStepWitness {D : Datum2} {t} : HasSizeBound3 (ModularFunctionBounds.AuxiliaryBounds D t) := ⟨fun W => .all fun i => ((transport2 (W.H i) (W.y i) (W.s i)).conj2 (scaledOrbitSet (W.H i) (W.φ i) (W.c i))).conj2
   (.all fun j => subdatumBlock (W.s i j))⟩
 variable [Sc] {S T U : KernelTestBounds} {i j k : ℕ} {β : Type} {F : β → KernelTestBounds} {P Q : β → Prop}
 theorem representativeOrZero {X : (KernelTestBounds → Prop) → Prop} (m : ∀ Q Q' : KernelTestBounds → Prop, (∀ T, Q T → Q' T) → X Q → X Q') (o : X fun _ => True) :
@@ -121,7 +121,7 @@ def AdaptedPolynomialBasis : Prop := ∀ g, ExponentVector (Condition g) (affine
 def ThetaBaseExistence : Prop := ∀ g (c : ℝ), 0 < c → BoundedEventuallyOnPositiveMultiples (affineLineGrading 1) ((Condition g).conj2 (Lower c)) fun M => 4 ∣ M ∧ ∃ 𝒯, Siegel2.Base g M c 𝒯
 def NormalizedThetaGaloisExistence : Prop := ∀ g, BoundedEventuallyOnPositiveMultiples (affineLineGrading 1) (Condition g) (witnessPredicate fun h : Siegel2.NormalizedThetaGaloisExistence => h g)
 def FrobeniusGradingExists : Prop := ∀ g, BoundedEventuallyOnPositiveMultiples (affineLineGrading 1) (Condition g) (witnessPredicate fun h : Siegel2.FrobeniusGradingExists => h g)
-def uniformHeightOrSubspace : Prop := ∀ g, BoundedEventuallyOnPositiveMultiples (affineLineGrading 1) (Condition g) fun M => ExponentVector ((Condition g).conj2 (Condition M)) (affineLineGrading 1) Condition (liftPred (fun h : Siegel2.hErrorNonneg2.uniformHeightOrSubspace => h g) M)
+def uniformHeightOrSubspace : Prop := ∀ g, BoundedEventuallyOnPositiveMultiples (affineLineGrading 1) (Condition g) fun M => ExponentVector ((Condition g).conj2 (Condition M)) (affineLineGrading 1) Condition (liftPred (fun h : Siegel2.ThetaAndLieBounds.uniformHeightOrSubspace => h g) M)
 instance AdaptedPolynomialBasis.coe : Coe AdaptedPolynomialBasis Siegel2.AdaptedPolynomialBasis := ⟨fun h g => (h g).to_combined_input⟩
 instance ThetaBaseExistence.coe : Coe ThetaBaseExistence Siegel2.ThetaBaseExistence := ⟨fun h g c p => (h g c p).to_combined_input⟩
 instance FrobeniusGradingExists.coe : Coe FrobeniusGradingExists Siegel2.FrobeniusGradingExists := ⟨fun h g => (h g).to_combined_input⟩

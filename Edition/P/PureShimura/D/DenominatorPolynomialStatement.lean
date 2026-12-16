@@ -13,8 +13,8 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.FieldPredicate2.H
-open MvPolynomial Matrix W W.Closure4 hLtMulDivSucc.A Filter Topology
+namespace PureShimura2.SubdataAndModularForms.FieldPredicate2.H
+open MvPolynomial Matrix W W.Closure4 ModelValuationsAndHeights.A Filter Topology
 variable {A κ : Type} [Fintype κ] {Y : Set A} {z : A → κ → ℂ} {σ τ : Type} {d : ℕ}
 theorem denominator_polynomial_statement_holds : PureShimura2.FurtherProperties.homogeneousDenominatorFamily := by
   classical
@@ -66,4 +66,4 @@ theorem denominator_polynomial_statement_holds : PureShimura2.FurtherProperties.
   obtain ⟨c, hc⟩ := hSum J hFirstCond ⟨y, hy⟩
   obtain ⟨j, -, hj⟩ := Finset.exists_ne_zero_of_sum_ne_zero ((hc ⟨y, hy⟩).symm.trans_ne (e1 ⟨y, hy⟩))
   exact ⟨j, right_ne_zero_of_mul hj⟩
-end PureShimura2.hPowDiv2.FieldPredicate2.H
+end PureShimura2.SubdataAndModularForms.FieldPredicate2.H

@@ -288,7 +288,7 @@ theorem second_step_of_all_inputs : Ext → GaloisTransportUnique → GlobalSect
   obtain ⟨U₁, u₁, mk₁, -⟩ := gc _ r M M0 hLevelOne.is_galois_of_algebraic_alg_closed σ (fixes_root_of_fixes_level_root M0 z) _ n₁
   obtain ⟨γ, hGammaMem, hGammaSpec, rfl⟩ := exists_lowFixing_relating_conjugates E (hAux _ r M _ _ hLevelSum) hUSpec hTransport10
   obtain ⟨γ₀, hGammaZeroMem, hGammaZeroSpec, e₀⟩ := exists_lowFixing_relating_conjugates E (hAux _ r M _ _ hLevelZero) hZSpec hUZeroSpec
-  have hGammaZeroBound := hQ g₀ (by omega) γ₀ 1 1 _ Z _ _ hGammaZeroMem lowFixing_one hGammaZeroSpec (hMulBound6.rat_matrix_one ▸ Lower2.int 1) (symmetric_subspace_sup hu t.1.2.1) nb
+  have hGammaZeroBound := hQ g₀ (by omega) γ₀ 1 1 _ Z _ _ hGammaZeroMem lowFixing_one hGammaZeroSpec (CongruenceAndGaloisLifting.rat_matrix_one ▸ Lower2.int 1) (symmetric_subspace_sup hu t.1.2.1) nb
   rw [← e₀, ((E.fr.hL2 _).2.2.1 _).1] at hGammaZeroBound
   obtain ⟨uTwo, mk₂, -⟩ := ((E.is_galois_of_algebraic_alg_closed.2.1 _ _).1 σ _ _ _ (((E.is_galois_of_algebraic_alg_closed.2.1 _ _).1 σ _ _ _ mk₁).2.2.1 _ _ _ _ _ mk₀)).2.2.2 r (degree4 r)
   change GaloisThetaTransport2 σ (diagonalPullProduct _ _) (diagonalPullProduct _ _) _ at mk₂

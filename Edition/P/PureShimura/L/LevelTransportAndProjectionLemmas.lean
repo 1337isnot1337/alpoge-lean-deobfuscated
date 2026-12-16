@@ -113,8 +113,8 @@ theorem conj_mem_of_congruence_translate {γ : IntGL D.n} (w : γ ∈ D.level2 3
     ((C.one _ (arithmeticAction_mem_of_terms w h) x fun _ => γ⁻¹.1).2 ⟨γ⁻¹, inv_mem w, by rw [← PrimeFiltrationFamily.arithmeticAction_mul_apply, inv_mul_cancel, PrimeFiltrationFamily.arithmeticAction_one_apply], fun _ _ => congr_refl2⟩)⟩,
     (HasAdicLimit.const _).mul (HasAdicLimit.mul t (.const _))⟩
 variable (l) in
-theorem exists_lift_of_congruence (ul : CongruenceElementsCommuteWithEndos) (x : CentralizerExtensionData ι) (a : D₀.Hom D ι) {γ : IntGL D₀.n} (w : γ ∈ D₀.level2 3) : ∃ γ' : IntGL D.n, hEAux7.std_properties γ' ∈ hEAux7.Q D ∧
-    (hEAux7.std_properties γ').1 * ι = ι * Transfer4.queryKey γ.1 ∧ (toPadicGL l γ').1 = x.ex _ (intMatrixCastLinearMap l γ.1) := by
+theorem exists_lift_of_congruence (ul : CongruenceElementsCommuteWithEndos) (x : CentralizerExtensionData ι) (a : D₀.Hom D ι) {γ : IntGL D₀.n} (w : γ ∈ D₀.level2 3) : ∃ γ' : IntGL D.n, PadicLevelBounds.std_properties γ' ∈ PadicLevelBounds.Q D ∧
+    (PadicLevelBounds.std_properties γ').1 * ι = ι * Transfer4.queryKey γ.1 ∧ (toPadicGL l γ').1 = x.ex _ (intMatrixCastLinearMap l γ.1) := by
   have q := intCast_mem_doubleCentralizer ul w
   have i := x.exp_mul_exp_neg2 q (cast_integral_matrix_inv_products γ).1
   have e := fun A => x.ex_map (Int.castRingHom ℚ) A
@@ -122,7 +122,7 @@ theorem exists_lift_of_congruence (ul : CongruenceElementsCommuteWithEndos) (x :
     (show Matrix.map _ _ = Matrix.map _ _ by rw [Matrix.map_mul, e, e, Matrix.map_one _ (map_zero _) (map_one _)]; exact i)
   have hY0Mem : D₀.y₀ ∈ D₀.X := mem_connectedComponentIn D₀.mem
   have r : x.ex ℚ (Transfer4.queryKey γ.1) * ι = ι * Transfer4.queryKey γ.1 := x.ex_mul_embedding_eq q
-  have e' : (hEAux7.std_properties ⟨_, _, i', mul_eq_one_comm.1 i'⟩).1 = x.ex ℚ (Transfer4.queryKey γ.1) := e _
+  have e' : (PadicLevelBounds.std_properties ⟨_, _, i', mul_eq_one_comm.1 i'⟩).1 = x.ex ℚ (Transfer4.queryKey γ.1) := e _
   refine ⟨_, mem_degreeBlock2 (e' ▸ hom_of_preserves_domain (x.ex_preserves_lieHom q (intCast_mem_residues_of_congruence two_pos w).1.1) i (a.2 _ hY0Mem) ?_) (e' ▸ x.ex_mem_centralizer q), e' ▸ r,
     (toPadicGL_val _).trans (x.ex_map (Int.castRingHom ℚ_[l]) γ.1)⟩
   rw [show ι.map _ *ᵥ _ = reindexRat ι D₀.y₀ from rfl, ← reindexRat_mul, r, reindexRat_mul, reindexRat_integral_action]
@@ -133,21 +133,21 @@ theorem proj_mem_of_close_norm {c : ε ∈ adCentralizer D.L ℚ_[l]} {i : ε * 
   obtain ⟨g', j, a, b⟩ := exists_inverse_norm_le_one (d.trans_lt (pow_lt_one₀ hrZeroCond.le trace_duality_and_real_span z.ne'))
   exact ⟨⟨cornerExtend_isAut c i u.2.1, a, Units.inv_eq_of_mul_eq_one_right j ▸ b⟩, approxPreserves_of_close (SubmoduleModel m D.L 𝔥).one_mem.2 d⟩
 set_option maxHeartbeats 800000 in
-theorem conj_mem3 (c : ε ∈ adCentralizer D.L ℚ_[l]) (i : ε * ε = ε) (e1 : ‖ε‖ ≤ 1) (h : ∀ a ∈ 𝔥, ε *ᵥ a = a) {b t : hEAux7.FiniteGrowthAlgebra D.n} {γ : IntGL D.n}
-    {ν g W v : QuadraticFieldExtensionBound D.n l} {κ G : SquareMatrix D.n ℚ_[l]} {j d s : ℕ} (hBMem10 : b ∈ hEAux7.Q D) (hT7 : t ∈ hEAux7.Q D) (hGamma3 : hEAux7.std_properties γ ∈ hEAux7.Q D) (t1 : t ≠ 1)
+theorem conj_mem3 (c : ε ∈ adCentralizer D.L ℚ_[l]) (i : ε * ε = ε) (e1 : ‖ε‖ ≤ 1) (h : ∀ a ∈ 𝔥, ε *ᵥ a = a) {b t : PadicLevelBounds.FiniteGrowthAlgebra D.n} {γ : IntGL D.n}
+    {ν g W v : QuadraticFieldExtensionBound D.n l} {κ G : SquareMatrix D.n ℚ_[l]} {j d s : ℕ} (hBMem10 : b ∈ PadicLevelBounds.Q D) (hT7 : t ∈ PadicLevelBounds.Q D) (hGamma3 : PadicLevelBounds.std_properties γ ∈ PadicLevelBounds.Q D) (t1 : t ≠ 1)
     (hBDenom : Lower2 (l ^ j) b.1) (nb : ‖ratMatrixCastHom ℚ_[l] b.1‖ ≤ l ^ j ∧ ‖ratMatrixCastHom ℚ_[l] b.1⁻¹‖ ≤ l ^ j) (dt : Lower2 d t.1) (z : 0 < m) (hMLeJ3 : m ≤ j)
     (k1_2 : ‖κ - 1‖ < ‖(l : ℚ_[l])‖ ^ m) (k2 : ratMatrixCastHom _ b.1 = κ * G) (hLower8 : ratMatrixCastHom _ b.1 * ε = κ * ε) (e : toPadicGL l γ = ν * g * W * v)
-    (hν : ν ∈ tracedHeight l D.L) (n : ‖ν.1 - 1‖ ≤ ‖(l : ℚ_[l])‖ ^ (3 * j)) (hg : g ∈ tracedHeight l D.L) (hGMemSystem : g ∈ SubmoduleModel m D.L 𝔥) (hCommute28 : Commute v (hEAux7.shiftedCoordEval l t))
-    (rowSchedule : ∀ T ∈ ({W * hEAux7.shiftedCoordEval l t * W⁻¹, (W * hEAux7.shiftedCoordEval l t * W⁻¹)⁻¹} : Set _), ‖G * g.1 * T.1 * (G * g.1)⁻¹‖ ≤ l ^ s) :
-    b * hEAux7.std_properties γ * t * (b * hEAux7.std_properties γ)⁻¹ ∈ productOperator m 𝔥 (W * hEAux7.shiftedCoordEval l t * W⁻¹).1 c i (d * l ^ s) := by
+    (hν : ν ∈ tracedHeight l D.L) (n : ‖ν.1 - 1‖ ≤ ‖(l : ℚ_[l])‖ ^ (3 * j)) (hg : g ∈ tracedHeight l D.L) (hGMemSystem : g ∈ SubmoduleModel m D.L 𝔥) (hCommute28 : Commute v (PadicLevelBounds.shiftedCoordEval l t))
+    (rowSchedule : ∀ T ∈ ({W * PadicLevelBounds.shiftedCoordEval l t * W⁻¹, (W * PadicLevelBounds.shiftedCoordEval l t * W⁻¹)⁻¹} : Set _), ‖G * g.1 * T.1 * (G * g.1)⁻¹‖ ≤ l ^ s) :
+    b * PadicLevelBounds.std_properties γ * t * (b * PadicLevelBounds.std_properties γ)⁻¹ ∈ productOperator m 𝔥 (W * PadicLevelBounds.shiftedCoordEval l t * W⁻¹).1 c i (d * l ^ s) := by
   obtain ⟨κ', hKappa, -⟩ := exists_inverse_norm_le_one (k1_2.trans_le norm_prime_pow_le_one)
   obtain ⟨κ, rfl⟩ := IsUnit.of_mul_eq_one _ hKappa
-  obtain rfl : G = (κ⁻¹ * hEAux7.shiftedCoordEval l b).1 := ((Units.inv_mul_eq_iff_eq_mul κ).2 k2).symm
-  have q : hEAux7.shiftedCoordEval l (b * hEAux7.std_properties γ * t * (b * hEAux7.std_properties γ)⁻¹) = hEAux7.shiftedCoordEval l b * ν * g * (W * hEAux7.shiftedCoordEval l t * W⁻¹) * (hEAux7.shiftedCoordEval l b * ν * g)⁻¹ := by
-    rw [map_mul, map_mul, map_inv, map_mul, show hEAux7.shiftedCoordEval l (hEAux7.std_properties γ) = _ from e, mul_assoc _ _ (hEAux7.shiftedCoordEval l t), mul_assoc _ v, hCommute28.eq]
+  obtain rfl : G = (κ⁻¹ * PadicLevelBounds.shiftedCoordEval l b).1 := ((Units.inv_mul_eq_iff_eq_mul κ).2 k2).symm
+  have q : PadicLevelBounds.shiftedCoordEval l (b * PadicLevelBounds.std_properties γ * t * (b * PadicLevelBounds.std_properties γ)⁻¹) = PadicLevelBounds.shiftedCoordEval l b * ν * g * (W * PadicLevelBounds.shiftedCoordEval l t * W⁻¹) * (PadicLevelBounds.shiftedCoordEval l b * ν * g)⁻¹ := by
+    rw [map_mul, map_mul, map_inv, map_mul, show PadicLevelBounds.shiftedCoordEval l (PadicLevelBounds.std_properties γ) = _ from e, mul_assoc _ _ (PadicLevelBounds.shiftedCoordEval l t), mul_assoc _ v, hCommute28.eq]
     group
-  have n1 : ‖(hEAux7.shiftedCoordEval l b * ν * (hEAux7.shiftedCoordEval l b)⁻¹).1 - 1‖ < 1 := by
-    rw [show (hEAux7.shiftedCoordEval l b * ν * (hEAux7.shiftedCoordEval l b)⁻¹).1 - 1 = ratMatrixCastHom _ b.1 * (ν.1 - 1) * ratMatrixCastHom _ b.1⁻¹ by
+  have n1 : ‖(PadicLevelBounds.shiftedCoordEval l b * ν * (PadicLevelBounds.shiftedCoordEval l b)⁻¹).1 - 1‖ < 1 := by
+    rw [show (PadicLevelBounds.shiftedCoordEval l b * ν * (PadicLevelBounds.shiftedCoordEval l b)⁻¹).1 - 1 = ratMatrixCastHom _ b.1 * (ν.1 - 1) * ratMatrixCastHom _ b.1⁻¹ by
       rw [mul_sub, sub_mul, mul_one, ← map_mul, ← coe_units_inv, b.mul_inv, map_one]; rfl]
     refine ((norm_mul₃_le).trans (mul_le_mul (mul_le_mul nb.1 n (norm_nonneg _) (by positivity)) nb.2 (norm_nonneg _)
       (by positivity))).trans_lt (lt_of_eq_of_lt ?_ (pow_lt_one₀ (hrZeroCond (l := l)).le trace_duality_and_real_span (z.trans_le hMLeJ3).ne'))
@@ -157,12 +157,12 @@ theorem conj_mem3 (c : ε ∈ adCentralizer D.L ℚ_[l]) (i : ε * ε = ε) (e1 
   obtain ⟨κ₁, hKappaSpec, a1, a2⟩ := exists_inverse_norm_le_one (norm_mul_sub_one_lt le_rfl n1 (k1_2.trans_le norm_prime_pow_le_one))
   rw [← Units.val_mul] at hKappaSpec a1
   rw [← Units.inv_eq_of_mul_eq_one_right hKappaSpec] at a2
-  have hGens : ∀ T ∈ ({W * hEAux7.shiftedCoordEval l t * W⁻¹, (W * hEAux7.shiftedCoordEval l t * W⁻¹)⁻¹} : Set _),
-      ‖(hEAux7.shiftedCoordEval l b * ν * g * T * (hEAux7.shiftedCoordEval l b * ν * g)⁻¹).1‖ ≤ l ^ s := fun T u => by
+  have hGens : ∀ T ∈ ({W * PadicLevelBounds.shiftedCoordEval l t * W⁻¹, (W * PadicLevelBounds.shiftedCoordEval l t * W⁻¹)⁻¹} : Set _),
+      ‖(PadicLevelBounds.shiftedCoordEval l b * ν * g * T * (PadicLevelBounds.shiftedCoordEval l b * ν * g)⁻¹).1‖ ≤ l ^ s := fun T u => by
     have := rowSchedule T u
     rw [← Units.val_mul, ← coe_units_inv, ← Units.val_mul, ← Units.val_mul] at this
-    rw [show hEAux7.shiftedCoordEval l b * ν * g * T * (hEAux7.shiftedCoordEval l b * ν * g)⁻¹ = hEAux7.shiftedCoordEval l b * ν * (hEAux7.shiftedCoordEval l b)⁻¹ * κ * (κ⁻¹ * hEAux7.shiftedCoordEval l b * g * T *
-      (κ⁻¹ * hEAux7.shiftedCoordEval l b * g)⁻¹) * (hEAux7.shiftedCoordEval l b * ν * (hEAux7.shiftedCoordEval l b)⁻¹ * κ)⁻¹ by group]
+    rw [show PadicLevelBounds.shiftedCoordEval l b * ν * g * T * (PadicLevelBounds.shiftedCoordEval l b * ν * g)⁻¹ = PadicLevelBounds.shiftedCoordEval l b * ν * (PadicLevelBounds.shiftedCoordEval l b)⁻¹ * κ * (κ⁻¹ * PadicLevelBounds.shiftedCoordEval l b * g * T *
+      (κ⁻¹ * PadicLevelBounds.shiftedCoordEval l b * g)⁻¹) * (PadicLevelBounds.shiftedCoordEval l b * ν * (PadicLevelBounds.shiftedCoordEval l b)⁻¹ * κ)⁻¹ by group]
     exact (hProd5 a2 _).trans ((norm_mul_le_of_norm_le_one a1 _).trans this)
   have d1 := mul39 hBDenom (lower_one_intCast γ)
   refine ⟨mul_mem (mul_mem (mul_mem hBMem10 hGamma3) hT7) (inv_mem (mul_mem hBMem10 hGamma3)), fun z => t1 (conj_eq_one_iff.1 z),
@@ -176,6 +176,6 @@ theorem conj_mem3 (c : ε ∈ adCentralizer D.L ℚ_[l]) (i : ε * ε = ε) (e1 
   · rw [map_mul, map_mul]
     refine mul_mem (mul_mem (proj_mem_of_close_norm z ?_) (proj_mem_of_close_norm z ((norm_mul_le_of_norm_le_one e1 _).trans (n.trans (pow_le_pow_of_le_one hrZeroCond.le trace_duality_and_real_span.le (by omega))))))
       ⟨proj_mem_boundedAut e1 (norm_mul_le_one3 e1 hGMemSystem.1.2.1) (norm_mul_le_one3 e1 hGMemSystem.1.2.2), (approxPreserves_proj_iff h).2 hGMemSystem.2⟩
-    rw [mul_sub, ← mem_filtration_iff2.1 (toPadic_mem_centralGroup hBMem10).2 ε c, show (hEAux7.shiftedCoordEval l b).1 * ε = _ from hLower8, mul_one, ← sub_one_mul]
+    rw [mul_sub, ← mem_filtration_iff2.1 (toPadic_mem_centralGroup hBMem10).2 ε c, show (PadicLevelBounds.shiftedCoordEval l b).1 * ε = _ from hLower8, mul_one, ← sub_one_mul]
     exact (hProd5 e1 _).trans k1_2.le
 end PureShimura2.E7

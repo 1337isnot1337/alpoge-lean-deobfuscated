@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.R
 open Matrix Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.E PureShimura2.LT Siegel2.FrobeniusProjectiveFiltration
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 variable {D D' : Datum2} {U : RationalSubspace D.n} {y : Vec2 D.n ℝ}
 
 theorem commutant_bound_of_pow_sub (minLie : F.MinimalLieDomainProperties) {α : SymplecticGrowth D D'} (h : D.Hom D' α) (t : D.IsMinimalLie U y) : hasBoundedSpanningSet D'.L (degreeBlock (toFamily2 D' (U.map α.mulVecLin))) ∧

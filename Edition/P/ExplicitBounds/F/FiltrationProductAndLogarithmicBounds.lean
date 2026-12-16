@@ -8,7 +8,7 @@ import P.ExplicitBounds.L.LocalNormsAndHeightProductBounds
 section
 
 noncomputable section
-namespace ArithBounds.SubspaceTheorem2.hHouse4
+namespace ArithBounds.SubspaceTheorem2.FiltrationPlaceBounds
 open _root_.NumberField Matrix
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
@@ -263,4 +263,4 @@ theorem filtration_log_terms_le {n k R : ℕ} (hk : k ≤ n) (hR : 1 ≤ R) {h�
   linarith [hP0, hPH1Nonneg, hm1, hMulH1, hKeyMul, hPowMul, m1, hKeySq, hKeyCube, hKeyLin, hKeyTwoSq, hKeyRLin,
       hKeyRSq, hKeyRCube, hKLogFactLe, hKH1Le, hTerm, hRTerm, hKRTerm, hLogFactChooseLe]
 
-end ArithBounds.SubspaceTheorem2.hHouse4
+end ArithBounds.SubspaceTheorem2.FiltrationPlaceBounds

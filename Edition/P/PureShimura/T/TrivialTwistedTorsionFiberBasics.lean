@@ -12,7 +12,7 @@ import P.PureShimura.F.FrobeniusTransportMatrices
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.OrbitResults
+namespace PureShimura2.FrobeniusChartsAndTransfer.OrbitResults
 open Matrix LatticeModel LatticeModel.TriBits LatticeModel.K LatticeModel.X GaloisTorusUnits IsLocalRing
 open Lie (isAutomorphismMatrix)
 open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over)
@@ -164,4 +164,4 @@ theorem twisted_torsion_assembly (k : consistentBlockSum KeyAssumptions) (aut : 
   rw [s₂, ← e.hH.2.2, this] at h₁
   rw [sub_dotProduct]; omega
 
-end PureShimura2.hCoordBounds.OrbitResults
+end PureShimura2.FrobeniusChartsAndTransfer.OrbitResults

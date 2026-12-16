@@ -10,7 +10,7 @@ import P.Siegel.C.ComplexAutomorphismToolkit
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.CayleyChart
+namespace PureShimura2.PadicLevelBounds.CayleyChart
 open E (ComplexSubfield)
 open scoped IntermediateField
 variable {F L : ComplexSubfield} {σ τ : ℂ ≃+* ℂ} {z θ : ℂ}
@@ -68,4 +68,4 @@ theorem specialPoint_sup (c : Lie.IsSpecialPoint L) (t : IsTotallyRealGaloisNumb
       charactersAgreeOn_sup (σ := starRingAut.trans σ) (τ := σ.trans starRingAut) (fun z m => (c.2.2 σ z m).2)
         (fun z m => (congrArg σ (t.2 z m σ).2).trans (t.2 _ (t.2 z m σ).1 σ).2.symm) z m⟩⟩
 
-end PureShimura2.hEAux7.CayleyChart
+end PureShimura2.PadicLevelBounds.CayleyChart

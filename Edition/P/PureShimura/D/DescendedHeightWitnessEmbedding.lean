@@ -8,14 +8,14 @@ import P.PureShimura.L.LocalBoxesAndCommutingSpans
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SameWeightHeightLe
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A PureShimura2.hPowDiv2.U PureShimura2.hDivMulLe.GaloisTransferData Submodule
+namespace PureShimura2.ModularFunctionBounds.SameWeightHeightLe
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A PureShimura2.SubdataAndModularForms.U PureShimura2.ModularFunctionBounds.GaloisTransferData Submodule
 open scaleFactor5.SpanProjection (IsAdCompatible basePoint_mem restrictedStabilizer hxBound3)
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn FrameworkConditions approxClosure)
 open N.A (cartanInnerProduct IsZeroWeightSupported cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm mk_eq_of_eventuallyEq)
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm mk_eq_of_eventuallyEq)
 open NormedSpace (exp)
-open scoped N.hBound6
+open scoped N.NilpotentOrbitDegeneration
 section
 variable {D₀ D H : Datum2} {ι : Matrix (Fin D.n) (Fin D₀.n) ℚ} {N X : ℕ} {ω A B : SquareMatrix D.n ℚ} {A₀ B₀ : SquareMatrix D₀.n ℚ}
 theorem hqMem3 {R : Type} [CommRing R] {a b : ℕ} {A B : Matrix (Fin a) (Fin b) R} (h : ∀ v, A *ᵥ v = B *ᵥ v) : A = B :=
@@ -256,4 +256,4 @@ theorem down2 (d : hasBoundedDenominator W ψ) (w : 1 ≤ W * q) (m' : y ∈ H.X
     ((mul_assoc _ _ _).trans_le (mul_le_mul_of_nonneg_left p W.cast_nonneg))) z (by positivity)
 end EmbeddingData
 
-end PureShimura2.hDivMulLe.SameWeightHeightLe
+end PureShimura2.ModularFunctionBounds.SameWeightHeightLe

@@ -56,7 +56,7 @@ theorem hgIntegrable {L : Type} [Field L] {O : ValuationSubring L} (f : Polynomi
   rw [e, Valuation.map_neg] at h1
   refine h1.symm.trans_lt (Valuation.map_sum_lt _ one_ne_zero fun i hi => ?_)
   rw [mul_comm]
-  refine hAdjoin9.small ?_ (hc i)
+  refine ValuationSpecialization.small ?_ (hc i)
   rw [map_pow]
   exact pow_lt_one₀ zero_le' v (Nat.sub_ne_zero_of_lt (Finset.mem_range.1 hi))
 
@@ -81,7 +81,7 @@ theorem general_type_of_algebraic_base_change (sub : GeneralTypeStableUnderBaseC
       exact e ▸ hk c
     exact range_subset_iff.2 fun c => this (hAdjoinRangeTop ▸ mem_top : c ∈ adjoin k (range p))
   have hAlgebraic : Algebra.IsAlgebraic N M := ⟨fun x => (isAlgebraic_algebraMap_iff (A := S) (algebraMap M S).injective).1 (mem_algebraicClosure_iff.1 (le x.2))⟩
-  have a1 : GeneralType2 M S := sub F' M S L' g' gt (hAdjoin9.fg_top_over_intermediate_base fg) ⟨fun x => hAdjoin9.up (A := adjoin N (range g)) (adjoin M (range g')) (fun a =>
+  have a1 : GeneralType2 M S := sub F' M S L' g' gt (ValuationSpecialization.fg_top_over_intermediate_base fg) ⟨fun x => ValuationSpecialization.up (A := adjoin N (range g)) (adjoin M (range g')) (fun a =>
     (adjoin_le_iff (T := (adjoin M (range g')).restrictScalars N)).2 (fun y hy => subset_adjoin M _ hy) a.2) (al.isAlgebraic x)⟩
   refine down2 N M S S (AlgHom.id N S) fg ⟨top_unique fun x _ => subset_adjoin M _ ⟨x, rfl⟩, ?_⟩ a1
   have z : Algebra.trdeg N M = 0 := by
@@ -142,7 +142,7 @@ theorem exists_specialization_subalgebra {k F F' π : Type} [Field k] [Field F] 
     · rw [← V.valuation_le_one_iff, map_div₀, div_le_one₀ pa]; exact hMax g hg
   refine ⟨Algebra.adjoin k₂ (range η ∪ insert a ((fun g => aeval η g / a) '' (G : Set (MvPolynomial π k)))), a,
     Subalgebra.fg_def.2 ⟨_, (finite_range η).union ((G.finite_toSet.image _).insert a), rfl⟩, Algebra.subset_adjoin (.inr (mem_insert _ _)), a0,
-    fun u => hValGZero.ne (hAdjoin9.valuation_eq_one_of_mem_inv_mem8 a0 hAuxGZero (RegularZeroBounds _ u)), fun O hO s' => ?_⟩
+    fun u => hValGZero.ne (ValuationSpecialization.valuation_eq_one_of_mem_inv_mem8 a0 hAuxGZero (RegularZeroBounds _ u)), fun O hO s' => ?_⟩
   · have hη : ∀ i, η i ∈ O := fun i => hO (Algebra.subset_adjoin (.inl ⟨i, rfl⟩))
     have hk : ∀ c : k, algebraMap k F c ∈ O := fun c => by
       rw [IsScalarTower.algebraMap_apply k k₂ F]
@@ -150,10 +150,10 @@ theorem exists_specialization_subalgebra {k F F' π : Type} [Field k] [Field F] 
     refine ⟨hη, fun P q => ?_⟩
     have hPSpan : P ∈ Submodule.span (MvPolynomial π k) (G : Set (MvPolynomial π k)) := hG.ge (RingHom.mem_ker.2 q)
     refine Submodule.span_induction (p := fun P _ => O.valuation (aeval η P) < 1) (fun g hg => ?_) (by simp) (fun x y _ _ hx hy => ?_) (fun c x _ hx => ?_) hPSpan
-    · have := hAdjoin9.small s' (hO (Algebra.subset_adjoin (.inr (mem_insert_of_mem _ ⟨g, hg, rfl⟩))))
+    · have := ValuationSpecialization.small s' (hO (Algebra.subset_adjoin (.inr (mem_insert_of_mem _ ⟨g, hg, rfl⟩))))
       rwa [mul_div_cancel₀ _ a0] at this
     · rw [map_add]; exact Valuation.map_add_lt _ hx hy
-    · rw [smul_eq_mul, map_mul, mul_comm]; exact hAdjoin9.small hx (hAdjoin9.aeval_mem7 hk hη c)
+    · rw [smul_eq_mul, map_mul, mul_comm]; exact ValuationSpecialization.small hx (ValuationSpecialization.aeval_mem7 hk hη c)
 end UniformPoints2.GeneralTypeSpecializationAndCovers.Y
 end
 
@@ -195,7 +195,7 @@ theorem gauss_sum_eval_lt_one_iff {y : σ → L} {η : π → F} {y' : σ → L'
     (G : ∀ P : MvPolynomial σ F, O.valuation (aeval y P) = P.support.sup fun α => O.valuation (algebraMap F L (P.coeff α))) (hIndepPrime : AlgebraicIndependent F' y')
     (d : ∀ P : MvPolynomial π k, O.valuation (algebraMap F L (aeval η P)) < 1 ↔ aeval p P = 0) (b : MvPolynomial (σ ⊕ π) k) :
     O.valuation (aeval (Sum.elim y (algebraMap F L ∘ η)) b) < 1 ↔ aeval (Sum.elim y' (algebraMap F' L' ∘ p)) b = 0 := by
-  rw [hAdjoin9.aeval_sum_elim_eq_aeval_map, hAdjoin9.aeval_sum_elim_eq_aeval_map, G]
+  rw [ValuationSpecialization.aeval_sum_elim_eq_aeval_map, ValuationSpecialization.aeval_sum_elim_eq_aeval_map, G]
   generalize sumAlgEquiv k σ π b = B
   have e1 : aeval y' (map (aeval p : _ →ₐ[k] F').toRingHom B) = 0 ↔ ∀ α, aeval p (B.coeff α) = 0 :=
     ⟨fun h α => (coeff_map (aeval p : _ →ₐ[k] F').toRingHom B α).symm.trans (congrArg (·.coeff α) (algebraicIndependent_iff.1 hIndepPrime _ h)), fun h => by
@@ -226,19 +226,19 @@ theorem valuation_lt_one_of_eval_eq_zero {ν : Type} (hk : ∀ c : k, algebraMap
   have de : (R.map (aeval ζ' : _ →ₐ[k] L').toRingHom).natDegree = e :=
     le_antisymm (Polynomial.natDegree_map_le.trans hd) (hMinDegree2 _ hMapNe8 (fun i => by rw [Polynomial.coeff_map]; exact hAevalAdjoin _) (by rw [Polynomial.eval_map]; exact hEvalZero89))
   have ce : aeval ζ' (R.coeff e) ≠ 0 := fun z => hMapNe8 (Polynomial.leadingCoeff_eq_zero.1 (by rw [Polynomial.leadingCoeff, de, Polynomial.coeff_map]; exact z))
-  have hθ : θ ∈ O := hgIntegrable (R.map (aeval ζ : _ →ₐ[k] L).toRingHom) e (Polynomial.natDegree_map_le.trans hd) (fun i => by rw [Polynomial.coeff_map]; exact hAdjoin9.aeval_mem7 hk hζ _)
-    (by rw [Polynomial.coeff_map]; exact le_antisymm ((O.valuation_le_one_iff _).2 (hAdjoin9.aeval_mem7 hk hζ _)) (not_lt.1 fun l => ce ((LE _).1 l))) (by rw [Polynomial.eval_map]; exact hRoot43)
+  have hθ : θ ∈ O := hgIntegrable (R.map (aeval ζ : _ →ₐ[k] L).toRingHom) e (Polynomial.natDegree_map_le.trans hd) (fun i => by rw [Polynomial.coeff_map]; exact ValuationSpecialization.aeval_mem7 hk hζ _)
+    (by rw [Polynomial.coeff_map]; exact le_antisymm ((O.valuation_le_one_iff _).2 (ValuationSpecialization.aeval_mem7 hk hζ _)) (not_lt.1 fun l => ce ((LE _).1 l))) (by rw [Polynomial.eval_map]; exact hRoot43)
   refine ⟨hθ, fun Q q0 => ?_⟩
-  obtain ⟨S, _, _, φ, -, -, hc, ev⟩ := hAdjoin9.exists_residue_map2 (σ := ν) hk
+  obtain ⟨S, _, _, φ, -, -, hc, ev⟩ := ValuationSpecialization.exists_residue_map2 (σ := ν) hk
   have hc' : ∀ c : k, φ ⟨algebraMap k L c, hk c⟩ = algebraMap k S c := fun c => (hc c).elim fun _ h => h
   let zetaAdj : ν → adjoin k (range ζ') := fun i => ⟨ζ' i, subset_adjoin k _ ⟨i, rfl⟩⟩
   have c'' : ∀ b : MvPolynomial ν k, ((aeval zetaAdj b : adjoin k (range ζ')) : L') = aeval ζ' b := fun b => (aeval_algebraMap_apply L' zetaAdj b).symm
-  obtain ⟨g, hg⟩ := lift' zetaAdj (hAdjoin9.gen ζ') (fun m => φ ⟨ζ m, hζ m⟩) fun P => (ev ζ hζ P).trans ((LE P).trans
+  obtain ⟨g, hg⟩ := lift' zetaAdj (ValuationSpecialization.gen ζ') (fun m => φ ⟨ζ m, hζ m⟩) fun P => (ev ζ hζ P).trans ((LE P).trans
     ⟨fun h => Subtype.ext ((c'' P).trans h), fun h => (c'' P).symm.trans (congrArg Subtype.val h)⟩)
   have gc : g.toRingHom.comp (aeval zetaAdj : _ →ₐ[k] adjoin k (range ζ')).toRingHom = (aeval fun m => φ ⟨ζ m, hζ m⟩ : MvPolynomial ν k →ₐ[k] S).toRingHom :=
     congrArg AlgHom.toRingHom (MvPolynomial.algHom_ext (f := g.comp (aeval zetaAdj)) (g := aeval fun m => φ ⟨ζ m, hζ m⟩) fun i => by simp [hg])
-  let ψ : MvPolynomial ν k →+* O := (aeval ζ : _ →ₐ[k] L).toRingHom.codRestrict O (hAdjoin9.aeval_mem7 hk hζ)
-  have pc : φ.comp ψ = (aeval fun m => φ ⟨ζ m, hζ m⟩ : MvPolynomial ν k →ₐ[k] S).toRingHom := RingHom.ext fun b => (hAdjoin9.reverse2 hk φ hc' ζ hζ b).symm
+  let ψ : MvPolynomial ν k →+* O := (aeval ζ : _ →ₐ[k] L).toRingHom.codRestrict O (ValuationSpecialization.aeval_mem7 hk hζ)
+  have pc : φ.comp ψ = (aeval fun m => φ ⟨ζ m, hζ m⟩ : MvPolynomial ν k →ₐ[k] S).toRingHom := RingHom.ext fun b => (ValuationSpecialization.reverse2 hk φ hc' ζ hζ b).symm
   have co : ∀ T : Polynomial (MvPolynomial ν k), ((T.eval₂ ψ ⟨θ, hθ⟩ : O) : L) = T.eval₂ (aeval ζ : _ →ₐ[k] L).toRingHom θ := fun T =>
     (Polynomial.hom_eval₂ T ψ O.subtype ⟨θ, hθ⟩).trans (congrArg (fun h => T.eval₂ h θ) (RingHom.ext fun _ => rfl))
   have hPhiEval : ∀ T : Polynomial (MvPolynomial ν k), φ (T.eval₂ ψ ⟨θ, hθ⟩) = (T.map (aeval zetaAdj : _ →ₐ[k] adjoin k (range ζ')).toRingHom).eval₂ g.toRingHom (φ ⟨θ, hθ⟩) := fun T => by
@@ -304,7 +304,7 @@ def hat (R : MvPolynomial (Option σ) (MvPolynomial π k)) : Polynomial (MvPolyn
 theorem nat_degree_hat_le (R : MvPolynomial (Option σ) (MvPolynomial π k)) : (hat R).natDegree ≤ R.degreeOf none := Polynomial.natDegree_map_le.trans (natDegree_optionEquivLeft _ R).le
 theorem aeval_comp_sum_alg_equiv_symm (y : σ → L) (η : π → F) : (aeval (Sum.elim y (algebraMap F L ∘ η)) : _ →ₐ[k] L).toRingHom.comp (sumAlgEquiv k σ π).symm.toRingHom =
     (aeval y : MvPolynomial σ F →ₐ[F] L).toRingHom.comp (map (aeval η : _ →ₐ[k] F).toRingHom) := RingHom.ext fun B => by
-  have := hAdjoin9.aeval_sum_elim_eq_aeval_map y η ((sumAlgEquiv k σ π).symm B)
+  have := ValuationSpecialization.aeval_sum_elim_eq_aeval_map y η ((sumAlgEquiv k σ π).symm B)
   rw [AlgEquiv.apply_symm_apply] at this
   exact this
 theorem eval_hat_eq_aeval (w : Option σ → L) (η : π → F) (R : MvPolynomial (Option σ) (MvPolynomial π k)) :
@@ -350,7 +350,7 @@ theorem exists_compatible_residue_embedding {F L S₀ S : Type} [Field F] [Field
   have kl : RingHom.ker φ₀ ≤ RingHom.ker (φ.comp inc) := fun a h => by
     have v := (local_hom_eq_zero_iff_valuation_lt_one φ₀ hLocal71 a).1 (RingHom.mem_ker.1 h)
     refine RingHom.mem_ker.2 ((local_hom_eq_zero_iff_valuation_lt_one φ lo (inc a)).2 ?_)
-    exact (hAdjoin9.comap_valuation_isEquiv5 (algebraMap F L) O).lt_one_iff_lt_one.1 v
+    exact (ValuationSpecialization.comap_valuation_isEquiv5 (algebraMap F L) O).lt_one_iff_lt_one.1 v
   exact ⟨m, RingHom.liftOfSurjective φ₀ hSurj40 ⟨φ.comp inc, kl⟩, fun a => RingHom.liftOfRightInverse_comp_apply φ₀ _ _ ⟨φ.comp inc, kl⟩ a⟩
 
 section
@@ -381,14 +381,14 @@ theorem fin (hk : ∀ c : k, algebraMap k L c ∈ O) {w : Option σ → L} {η :
   let f : σ ⊕ Y → Option (σ ⊕ π) := fun i => some (Sum.map id Subtype.val i)
   have hCompEq : (fun o : Option (σ ⊕ π) => o.elim (w' none) (Sum.elim (w' ∘ some) (algebraMap F' L' ∘ p))) ∘ f = Sum.elim (w' ∘ some) (algebraMap F' L' ∘ fun j : Y => p j) :=
     funext fun i => by cases i <;> rfl
-  refine ⟨hξ, fun Q => ⟨hAdjoin9.inj hk hξ f (fun j => ?_) N' (fun B hB => ?_) Q, N' Q⟩⟩
+  refine ⟨hξ, fun Q => ⟨ValuationSpecialization.inj hk hξ f (fun j => ?_) N' (fun B hB => ?_) Q, N' Q⟩⟩
   · rw [hCompEq, ← Algebra.adjoin_range_eq_range_aeval]
     exact hTrBasis.isAlgebraic.isAlgebraic _
   · have e1 : aeval ((fun o : Option (σ ⊕ π) => o.elim (w none) (Sum.elim (w ∘ some) (algebraMap F L ∘ η))) ∘ f) B =
         aeval (Sum.elim (w ∘ some) (algebraMap F L ∘ η)) (rename (Sum.map id Subtype.val) B) := by
       rw [aeval_rename]; rfl
     rw [e1]
-    refine le_antisymm ((O.valuation_le_one_iff _).2 (hAdjoin9.aeval_mem7 hk hζ _)) (not_lt.1 fun l => hB (algebraicIndependent_iff.1 hTrBasis.1 B ?_))
+    refine le_antisymm ((O.valuation_le_one_iff _).2 (ValuationSpecialization.aeval_mem7 hk hζ _)) (not_lt.1 fun l => hB (algebraicIndependent_iff.1 hTrBasis.1 B ?_))
     have := (LE _).1 l
     rw [aeval_rename] at this
     exact (congrArg (fun v => aeval v B) (funext fun i => by cases i <;> rfl)).trans this
@@ -429,7 +429,7 @@ theorem general_type_of_same_relations (sub : GeneralTypeStableUnderBaseChange) 
     (hRelations6 : aeval w' (map (aeval p : _ →ₐ[k] F').toRingHom R) = 0) (hMapNe8 : map (aeval p : _ →ₐ[k] F').toRingHom R ≠ 0)
     (hd : R.degreeOf none ≤ (minpoly (adjoin F' (range (w' ∘ some))) (w' none)).natDegree) (gt : GeneralType2 F' L') {Y : Set π} (hY : IsTranscendenceBasis k fun j : Y => p j)
     (eq : ∀ P : MvPolynomial π k, aeval p P = 0 → aeval η P = 0) : GeneralType2 F L := by
-  have t : ∀ a ≠ (0 : L), (⊤ : ValuationSubring L).valuation a = 1 := fun a n => hAdjoin9.valuation_eq_one_of_mem_inv_mem8 n trivial trivial
+  have t : ∀ a ≠ (0 : L), (⊤ : ValuationSubring L).valuation a = 1 := fun a n => ValuationSpecialization.valuation_eq_one_of_mem_inv_mem8 n trivial trivial
   have lt : ∀ a : L, (⊤ : ValuationSubring L).valuation a < 1 ↔ a = 0 := fun a => ⟨fun l => by_contra fun n => l.ne (t a n), fun e => by rw [e, map_zero]; exact zero_lt_one⟩
   have G : ∀ P : MvPolynomial σ F, (⊤ : ValuationSubring L).valuation (aeval (w ∘ some) P) = P.support.sup fun α => (⊤ : ValuationSubring L).valuation (algebraMap F L (P.coeff α)) := fun P => by
     by_cases p0 : P = 0
@@ -443,7 +443,7 @@ theorem general_type_of_same_relations (sub : GeneralTypeStableUnderBaseChange) 
     cases o with
     | none => exact ⟨_, hg none⟩
     | some s => exact ⟨_, hg (some (.inl s))⟩
-  refine general_type_of_algebraic_base_change sub down2 p hpGen g (fun c => IsScalarTower.algebraMap_apply k F L c ▸ isAlgebraic_algebraMap _) (fun l => ?_) (hAdjoin9.fg_of_adjoin_finite_eq_top hwGen)
+  refine general_type_of_algebraic_base_change sub down2 p hpGen g (fun c => IsScalarTower.algebraMap_apply k F L c ▸ isAlgebraic_algebraMap _) (fun l => ?_) (ValuationSpecialization.fg_of_adjoin_finite_eq_top hwGen)
     ⟨fun x => isAlgebraic_algebraMap (⟨x, (hwGen.ge.trans (adjoin.mono _ _ _ (range_subset_iff.2 hw))) mem_top⟩ : adjoin F (range g))⟩ gt
   exact (show g (algebraMap F' L' (p l)) = algebraMap F L (η l) from hg (some (.inr l))) ▸ isAlgebraic_algebraMap _
 
@@ -456,9 +456,9 @@ theorem general_type_of_valuation_reduction (dvr_of_transcendence_center : adapt
     {valSubring3 : ValuationSubring F} {t : Z → F} {i : Z} (d₀ : IsValuationAdaptedBasis k₂ valSubring3 t i) (hEtaMem19 : ∀ l, η l ∈ valSubring3) (hk₂ : ∀ c : k₂, algebraMap k₂ F c ∈ valSubring3) (hk₀ : ∀ c : k, algebraMap k F c ∈ valSubring3)
     (d₁ : ∀ P : MvPolynomial π k, valSubring3.valuation (aeval η P) < 1 ↔ aeval p P = 0) : GeneralType2 F L := by
   classical
-  obtain ⟨relativeDimensionGain2, hIndexMem5, -, -, -, rs₀⟩ := dvr_of_transcendence_center k₂ F (hAdjoin9.fg_of_adjoin_finite_eq_top hEtaAdjoin) Z _ t i d₀
+  obtain ⟨relativeDimensionGain2, hIndexMem5, -, -, -, rs₀⟩ := dvr_of_transcendence_center k₂ F (ValuationSpecialization.fg_of_adjoin_finite_eq_top hEtaAdjoin) Z _ t i d₀
   obtain ⟨O, rfl, G⟩ := BoundContext.exists_valuation_extension_sup_coeff valSubring3 (w ∘ some) hIndep93
-  have v := hAdjoin9.comap_valuation_isEquiv5 (algebraMap F L) O
+  have v := ValuationSpecialization.comap_valuation_isEquiv5 (algebraMap F L) O
   have hComap : ∀ x ∈ O.comap (algebraMap F L), algebraMap F L x ∈ O := fun x h => ValuationSubring.mem_comap.1 h
   have hk : ∀ c : k, algebraMap k L c ∈ O := fun c => IsScalarTower.algebraMap_apply k F L c ▸ hComap _ (hk₀ c)
   have d : ∀ P : MvPolynomial π k, O.valuation (algebraMap F L (aeval η P)) < 1 ↔ aeval p P = 0 := fun P => Iff.trans v.lt_one_iff_lt_one.symm (d₁ P)
@@ -472,15 +472,15 @@ theorem general_type_of_valuation_reduction (dvr_of_transcendence_center : adapt
     exact h0 _ ((coeff_map (aeval η : _ →ₐ[k] F).toRingHom R α).symm.trans (congrArg (·.coeff α) z)))
   have isFormula_tangent_determined := is_basis_of_dependent_option hwGen hIndep93 fun a => hMapRNeZero (algebraicIndependent_iff.1 a _ hAevalZero24)
   have d' : IsValuationAdaptedBasis k₂ O (Sum.elim (algebraMap F L ∘ t) (w ∘ some)) (.inl i) := by
-    refine ⟨hAdjoin9.vertexProduct d₀.1 isFormula_tangent_determined, v.lt_one_iff_lt_one.1 d₀.2.1, fun P p0 n => ?_⟩
-    refine hAdjoin9.valuation_aeval_eq_one_of_not_mem_vars (k := k₂) (valSubring3 := O.comap (algebraMap F L)) (algebraMap F L) (w ∘ some) id Function.injective_id t i (fun ht P p0 => ?_) d₀.2.2 P p0 n
+    refine ⟨ValuationSpecialization.vertexProduct d₀.1 isFormula_tangent_determined, v.lt_one_iff_lt_one.1 d₀.2.1, fun P p0 n => ?_⟩
+    refine ValuationSpecialization.valuation_aeval_eq_one_of_not_mem_vars (k := k₂) (valSubring3 := O.comap (algebraMap F L)) (algebraMap F L) (w ∘ some) id Function.injective_id t i (fun ht P p0 => ?_) d₀.2.2 P p0 n
     obtain ⟨β, h⟩ := ne_zero_iff.1 ((map_ne_zero_iff _ (sumAlgEquiv k₂ σ {j // j ≠ i}).injective).2 p0)
-    rw [hAdjoin9.aeval_sum_elim_eq_aeval_map]
+    rw [ValuationSpecialization.aeval_sum_elim_eq_aeval_map]
     refine gauss_eval_eq_one_of_unit_coeff G _ _ β (fun a => hComap _ ?_) (v.eq_one_iff_eq_one.1 (ht _ h))
-    exact hAdjoin9.aeval_mem7 hk₂ (fun j : {j // j ≠ i} => hIndexMem5 j.1) a
-  have fL : FinitelyGeneratedExtension k₂ L := hAdjoin9.fg_top_trans_of_tower (hAdjoin9.fg_of_adjoin_finite_eq_top hEtaAdjoin) (hAdjoin9.fg_of_adjoin_finite_eq_top hwGen)
+    exact ValuationSpecialization.aeval_mem7 hk₂ (fun j : {j // j ≠ i} => hIndexMem5 j.1) a
+  have fL : FinitelyGeneratedExtension k₂ L := ValuationSpecialization.fg_top_trans_of_tower (ValuationSpecialization.fg_of_adjoin_finite_eq_top hEtaAdjoin) (ValuationSpecialization.fg_of_adjoin_finite_eq_top hwGen)
   obtain ⟨relativeDimensionGain, hDimSpec, -, -, -, reduceInteger⟩ := dvr_of_transcendence_center k₂ L fL (Z ⊕ σ) O _ _ d'
-  obtain ⟨S, _, _, φ, hSurj40, lo, hc, -⟩ := hAdjoin9.exists_residue_map2 (k := k₂) (σ := Empty) relativeDimensionGain.2
+  obtain ⟨S, _, _, φ, hSurj40, lo, hc, -⟩ := ValuationSpecialization.exists_residue_map2 (k := k₂) (σ := Empty) relativeDimensionGain.2
   obtain ⟨intLift, hIntLift⟩ := reduceInteger S φ (fun o => φ ⟨_, hDimSpec o.1⟩) hSurj40 lo hc fun o => ⟨_, rfl⟩
   letI : Algebra k S := ((algebraMap k₂ S).comp (algebraMap k k₂)).toAlgebra
   haveI : IsScalarTower k k₂ S := .of_algebraMap_eq fun _ => rfl
@@ -488,13 +488,13 @@ theorem general_type_of_valuation_reduction (dvr_of_transcendence_center : adapt
     obtain ⟨h, e⟩ := hc (algebraMap k k₂ c)
     exact (congrArg φ (Subtype.ext (IsScalarTower.algebraMap_apply k k₂ L c))).trans e
   obtain ⟨g, hg⟩ := lift' (fun o : Option (σ ⊕ π) => o.elim (w' none) (Sum.elim (w' ∘ some) (algebraMap F' L' ∘ p))) (combined_generators_adjoin_eq_top hpGen hwPrimeGen) (fun o => φ ⟨_, hξ o⟩) fun Q => by
-    rw [hAdjoin9.reverse2 hk φ hPhiAlg _ hξ Q, local_hom_eq_zero_iff_valuation_lt_one φ lo]
+    rw [ValuationSpecialization.reverse2 hk φ hPhiAlg _ hξ Q, local_hom_eq_zero_iff_valuation_lt_one φ lo]
     exact iff Q
   refine hBasisSpecialization k₂ F L S Z σ t _ i _ φ (fun o => φ ⟨_, hDimSpec (.inl o.1)⟩) fL d₀.1 d' hSurj40 lo hc (fun o => ⟨_, rfl⟩) ?_
   refine general_type_of_algebraic_base_change sub down2 p hpGen g (fun c => isAlgebraic_algebraMap
     (⟨_, (adjoin k₂ (range fun o : {j // j ≠ i} => φ ⟨_, hDimSpec (.inl o.1)⟩)).algebraMap_mem (algebraMap k k₂ c)⟩ : adjoin k₂ (range fun o : {j // j ≠ i} => φ ⟨_, hDimSpec (.inl o.1)⟩)))
-    (fun l => ?_) (hAdjoin9.fg_top_over_intermediate_base intLift) (hAdjoin9.isAlgebraic_of_basis_subset hIntLift _ ?_) gt
-  · obtain ⟨S₀, _, _, φ₀, hPhiZero, hLocal71, hc₀, -⟩ := hAdjoin9.exists_residue_map2 (k := k₂) (σ := Empty) relativeDimensionGain2.2
+    (fun l => ?_) (ValuationSpecialization.fg_top_over_intermediate_base intLift) (ValuationSpecialization.isAlgebraic_of_basis_subset hIntLift _ ?_) gt
+  · obtain ⟨S₀, _, _, φ₀, hPhiZero, hLocal71, hc₀, -⟩ := ValuationSpecialization.exists_residue_map2 (k := k₂) (σ := Empty) relativeDimensionGain2.2
     obtain ⟨-, hReindex7⟩ := rs₀ S₀ φ₀ (fun o => φ₀ ⟨_, hIndexMem5 o.1⟩) hPhiZero hLocal71 hc₀ fun o => ⟨_, rfl⟩
     obtain ⟨m, ι, hι⟩ := exists_compatible_residue_embedding rfl φ₀ hPhiZero hLocal71 φ lo
     let ιa : S₀ →ₐ[k₂] S := { ι with
@@ -539,15 +539,15 @@ theorem general_type_of_strict_specialization (coordWeight : ValuationExtensionE
   obtain ⟨A, a, hAProp, hAAux, a0, ia, hA⟩ := exists_specialization_subalgebra k₂ η p h0 h2 ne
   have hEtaAdjoin : adjoin k₂ (range η) = ⊤ := top_unique fun x _ =>
     (adjoin_le_iff (T := (adjoin k₂ (range η)).restrictScalars k)).2 (subset_adjoin k₂ _) (hEtaGen ▸ mem_top : x ∈ adjoin k (range η))
-  obtain ⟨Z, hZBasis⟩ := hAdjoin9.right_independent_of_basis_change (k := k₂) η hEtaAdjoin
+  obtain ⟨Z, hZBasis⟩ := ValuationSpecialization.right_independent_of_basis_change (k := k₂) η hEtaAdjoin
   have := Fintype.ofFinite Z
-  obtain ⟨valSubring3, t, i, d₀, hDecomp, va⟩ := coordWeight k₂ F (hAdjoin9.fg_of_adjoin_finite_eq_top hEtaAdjoin) Z _ A a hZBasis hAProp hAAux a0 ia
+  obtain ⟨valSubring3, t, i, d₀, hDecomp, va⟩ := coordWeight k₂ F (ValuationSpecialization.fg_of_adjoin_finite_eq_top hEtaAdjoin) Z _ A a hZBasis hAProp hAAux a0 ia
   obtain ⟨hEtaMem19, N₀⟩ := hA valSubring3 hDecomp va
   have hk₂ : ∀ c : k₂, algebraMap k₂ F c ∈ valSubring3 := fun c => hDecomp (A.algebraMap_mem c)
   have hk₀ : ∀ c : k, algebraMap k F c ∈ valSubring3 := fun c => hk₂ (algebraMap k k₂ c)
   have U₀ : ∀ Q : MvPolynomial Y k, Q ≠ 0 → valSubring3.valuation (aeval (η ∘ Subtype.val) Q) = 1 := fun Q q0 =>
-    hAdjoin9.localPairing (k := k₂) hk₂ (a := ⟨aeval (fun j : Y => η j) Q, hKTwoDef ▸ aeval_mem_adjoin_range _ Q⟩) fun z => q0 (algebraicIndependent_iff.1 iY Q (congrArg Subtype.val z))
-  have d₁ : ∀ P : MvPolynomial π k, valSubring3.valuation (aeval η P) < 1 ↔ aeval p P = 0 := fun P => ⟨hAdjoin9.inj hk₀ hEtaMem19 (Subtype.val : Y → π) (fun j => by
+    ValuationSpecialization.localPairing (k := k₂) hk₂ (a := ⟨aeval (fun j : Y => η j) Q, hKTwoDef ▸ aeval_mem_adjoin_range _ Q⟩) fun z => q0 (algebraicIndependent_iff.1 iY Q (congrArg Subtype.val z))
+  have d₁ : ∀ P : MvPolynomial π k, valSubring3.valuation (aeval η P) < 1 ↔ aeval p P = 0 := fun P => ⟨ValuationSpecialization.inj hk₀ hEtaMem19 (Subtype.val : Y → π) (fun j => by
     rw [← Algebra.adjoin_range_eq_range_aeval]
     exact hY.isAlgebraic.isAlgebraic _) N₀ U₀ P, N₀ P⟩
   exact general_type_of_valuation_reduction dvr_of_transcendence_center sub down2 hBasisSpecialization hpGen h0 hwGen hwPrimeGen hIndep93 hIndepPrime hAevalZero24 hRelations6 hMapNe8 hd gt hY hEtaAdjoin d₀ hEtaMem19 hk₂ hk₀ d₁

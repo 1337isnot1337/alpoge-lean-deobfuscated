@@ -8,7 +8,7 @@ import P.AdditionalResults.M.MultihomogeneousLawGaloisDescent
 import P.AdditionalResults.C.ComplexTorusEmbeddingProperties
 import P.AdditionalResults.S.SpectrumCompositionAndPointStructure
 
-namespace Hypotheses.hSizeBound8
+namespace Hypotheses.GeometricBaseChange
 
 open AbelianVarietyArithmetic CategoryTheory AlgebraicGeometry Limits MonObj
 variable {K F : ComplexSubfield} {A : AbelianVariety3 K} {B : AbelianVariety3 F}
@@ -50,4 +50,4 @@ noncomputable def overHomOfComp {e : AlgNumbers →+* Ω} (ha : e.comp (algebraM
 
 end Add
 
-end Hypotheses.hSizeBound8
+end Hypotheses.GeometricBaseChange

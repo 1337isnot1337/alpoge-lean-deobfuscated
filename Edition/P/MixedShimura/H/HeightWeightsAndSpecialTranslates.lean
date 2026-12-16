@@ -11,7 +11,7 @@ import P.MixedShimura.T.ThetaHeightAndDependencePrinciples
 import P.Siegel.V.ValuationHeightAlternativeLemmas
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura2.Special2.hTwoLeShift
+namespace MixedShimura2.Special2.OrbitCountingAndSpecialization
 open Matrix Complex Siegel2 Filter Topology Metric
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
@@ -196,4 +196,4 @@ theorem exists_weight_encoding_dot_self (r : ℕ) : ∃ normSq8 : UpperIndex r �
   refine ⟨?_, (Finset.card_filter_le _ _).trans (by simp), fun _ => Finset.card_pos.2 ⟨p.1.1, by simp⟩⟩
   simp only [Option.elim, pairIndicator, dotProduct, Finset.card_filter, Nat.cast_sum]
   exact Finset.sum_congr rfl fun j _ => by split_ifs <;> simp
-end MixedShimura2.Special2.hTwoLeShift
+end MixedShimura2.Special2.OrbitCountingAndSpecialization

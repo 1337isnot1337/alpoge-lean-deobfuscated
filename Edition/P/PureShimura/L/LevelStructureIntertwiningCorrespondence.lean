@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.LinearGroup.ResidueSubspaceFamily
 open Matrix HermitianTransfer.B
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex SubFamily IsInfinitesimallySymplectic siegelProof hcLe2 intToRat toR CongruentMod coefficientNorm2 GramDeterminantBounds LocalUniformization ArithmeticComputability GaloisCompositionAndLevelFourAction ConjugateExistenceAtEveryLevel)
-open Siegel2.hMulBound6 (gatherAt matrix_congr_iff_exists_smul matrix_congr_refl matrix_congr_symm matrix_congr_trans matrix_congr_of_dvd congrMod_mul symplectic_val_mul_inv symplectic_inv_mul_val)
+open Siegel2.CongruenceAndGaloisLifting (gatherAt matrix_congr_iff_exists_smul matrix_congr_refl matrix_congr_symm matrix_congr_trans matrix_congr_of_dvd congrMod_mul symplectic_val_mul_inv symplectic_inv_mul_val)
 variable {g n N : ℕ} {L : LieLattice2 n}
 def AuxiliaryBounds {R : Type} [CommRing R] (b : Fin n → MatrixFamily g ℤ) (w : MatrixFamily g R) (u : SquareMatrix n R) : Prop :=
   ∀ x, w * taggedConsistencyRows R b x = taggedConsistencyRows R b (u *ᵥ x) * w
@@ -100,18 +100,18 @@ theorem IsLevelTwist.exists_lift_mod (h : IsLevelTwist σ τ τ' w) (p : 0 < N) 
   exact ⟨_, fun N => β.1 * v' N, ⟨x', v', β, m', rfl, fun _ _ => rfl⟩, by rw [e N p, map_mul, map_mul, matrix_congr_iff_exists_smul.1 q]⟩
 include routing_lower_bound
 theorem IsLevelTwist.mem_hom_iff_intertwines (h : IsLevelTwist σ τ τ' w) : τ ∈ siegelProof g ∧ τ' ∈ siegelProof g :=
-  let ⟨_, _, β, m, e, _⟩ := h; ⟨m.src, e ▸ Siegel2.hMulBound6.arithmeticAction_mem_of_terms routing_lower_bound β m.tgt⟩
+  let ⟨_, _, β, m, e, _⟩ := h; ⟨m.src, e ▸ Siegel2.CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms routing_lower_bound β m.tgt⟩
 theorem IsLevelTwist.of_dist_le2 (m : Siegel2.GaloisCompatibleData σ τ τ' w) : IsLevelTwist σ τ τ' w :=
-  ⟨τ', w, 1, m, (Siegel2.hMulBound6.arithmeticAction_one_apply routing_lower_bound τ').symm, fun _ _ => congrArg _ (one_mul _).symm⟩
+  ⟨τ', w, 1, m, (Siegel2.CongruenceAndGaloisLifting.arithmeticAction_one_apply routing_lower_bound τ').symm, fun _ _ => congrArg _ (one_mul _).symm⟩
 include c0
 include hComp11 in
 theorem correspondence_refl_iff (t : τ ∈ siegelProof g) : IsLevelTwist (RingEquiv.refl ℂ) τ τ' w ↔
     ∃ β : SubFamily g, τ' = Siegel2.act2 β.1 τ ∧ ∀ N, 0 < N → gatherAt N (w N) = gatherAt N β.1 := by
   have m := (hComp11 g).2 1 τ t (.inl (matrix_congr_refl _ _))
-  rw [Siegel2.hMulBound6.arithmeticAction_one_apply routing_lower_bound] at m
+  rw [Siegel2.CongruenceAndGaloisLifting.arithmeticAction_one_apply routing_lower_bound] at m
   refine ⟨fun ⟨x, v, β, m', e, q⟩ => ?_, fun ⟨β, e, q⟩ => ⟨τ, _, β, m, e, fun N p => (q N p).trans (congrArg _ (mul_one _).symm)⟩⟩
-  obtain ⟨δ, rfl, r⟩ := (c0 g _ _ _ _ m).2 1 x v ((Siegel2.hMulBound6.arithmeticAction_one_apply routing_lower_bound τ).symm ▸ m')
-  refine ⟨β * δ, e.trans (Siegel2.hMulBound6.arithmeticAction_mul_apply routing_lower_bound _ _ t).symm, fun N p => ?_⟩
+  obtain ⟨δ, rfl, r⟩ := (c0 g _ _ _ _ m).2 1 x v ((Siegel2.CongruenceAndGaloisLifting.arithmeticAction_one_apply routing_lower_bound τ).symm ▸ m')
+  refine ⟨β * δ, e.trans (Siegel2.CongruenceAndGaloisLifting.arithmeticAction_mul_apply routing_lower_bound _ _ t).symm, fun N p => ?_⟩
   have := matrix_congr_iff_exists_smul.1 (r N p)
   rw [OneMemClass.coe_one, mul_one, mul_one] at this
   rw [q N p, map_mul, this, ← map_mul]; rfl
@@ -119,9 +119,9 @@ include hSizeBound9
 theorem IsLevelTwist.inv2 (h : IsLevelTwist σ τ τ' w) : ∃ w', IsLevelTwist σ.symm τ' τ w' ∧ ∀ N, 0 < N → gatherAt N (w' N) * gatherAt N (w N) = 1 := by
   obtain ⟨x, v, β, m, rfl, e⟩ := h
   obtain ⟨v', m', q⟩ := (c0 g _ _ _ _ m).1
-  obtain ⟨y, v'', m'', -⟩ := hSizeBound9 g _ _ _ _ m' 1 one_pos _ (Siegel2.hMulBound6.arithmeticAction_mem_of_terms routing_lower_bound β m.tgt)
+  obtain ⟨y, v'', m'', -⟩ := hSizeBound9 g _ _ _ _ m' 1 one_pos _ (Siegel2.CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms routing_lower_bound β m.tgt)
   obtain ⟨δ, rfl, r⟩ := (c0 g _ _ _ _ m').2 β y v'' m''
-  refine ⟨fun N => δ⁻¹.1 * v'' N, ⟨_, v'', δ⁻¹, m'', (Siegel2.hMulBound6.action_inv_action3 routing_lower_bound δ m.src).symm, fun _ _ => rfl⟩, fun N p => ?_⟩
+  refine ⟨fun N => δ⁻¹.1 * v'' N, ⟨_, v'', δ⁻¹, m'', (Siegel2.CongruenceAndGaloisLifting.action_inv_action3 routing_lower_bound δ m.src).symm, fun _ _ => rfl⟩, fun N p => ?_⟩
   rw [e N p, ← map_mul, mul_assoc, ← mul_assoc (v'' N), map_mul, map_mul, matrix_congr_iff_exists_smul.1 (r N p), ← map_mul, ← map_mul, mul_assoc,
     ← mul_assoc, symplectic_inv_mul_val, one_mul, matrix_congr_iff_exists_smul.1 (q N p).1, map_one]
 theorem IsLevelTwist.exists_inverse_mod2 (h : IsLevelTwist σ τ τ' w) (p : 0 < N) : ∃ z, gatherAt N (w N) * z = 1 :=
@@ -145,7 +145,7 @@ theorem IsLevelTwist.mul (h : IsLevelTwist σ τ τ' w) (h' : IsLevelTwist σ' �
   obtain ⟨y, v', β', m', rfl, e'⟩ := h'
   obtain ⟨z, v₃, m₃, -⟩ := hSizeBound9 g _ _ _ _ m' 1 one_pos _ m.tgt
   obtain ⟨δ, rfl, r⟩ := (c0 g _ _ _ _ m₃).2 β y v' m'
-  refine ⟨z, _, β' * δ, (hComp11 g).1 _ _ _ _ _ _ _ m m₃, (Siegel2.hMulBound6.arithmeticAction_mul_apply routing_lower_bound _ _ m₃.tgt).symm, fun N p => ?_⟩
+  refine ⟨z, _, β' * δ, (hComp11 g).1 _ _ _ _ _ _ _ m m₃, (Siegel2.CongruenceAndGaloisLifting.arithmeticAction_mul_apply routing_lower_bound _ _ m₃.tgt).symm, fun N p => ?_⟩
   rw [map_mul, e N p, e' N p, ← map_mul, mul_assoc, ← mul_assoc (v' N), map_mul, map_mul, matrix_congr_iff_exists_smul.1 (r N p), ← map_mul, ← map_mul,
     mul_assoc, ← mul_assoc]
   rfl
@@ -156,11 +156,11 @@ variable {D : Datum2} {b : Fin D.n → MatrixFamily g ℤ} {π : CoordinateFamil
 include routing_lower_bound h
 theorem termModel.act2 {β : SubFamily g} {γ : IntGL D.n} (a : AuxiliaryBounds b β.1 γ.1) {τ : CoordinateFamily g} (t : τ ∈ siegelProof g) : π (Siegel2.act2 β.1 τ) = act2 γ (π τ) := by
   have i : toR (intToRat β.1) * toR (intToRat β⁻¹.1) = 1 := by
-    rw [← toR_mul, ← Siegel2.hMulBound6.rat_matrix_mul, symplectic_val_mul_inv, Siegel2.hMulBound6.rat_matrix_one]; exact map_one (Rat.castHom ℝ).mapMatrix
+    rw [← toR_mul, ← Siegel2.CongruenceAndGaloisLifting.rat_matrix_mul, symplectic_val_mul_inv, Siegel2.CongruenceAndGaloisLifting.rat_matrix_one]; exact map_one (Rat.castHom ℝ).mapMatrix
   have := (((routing_lower_bound g).2.2.2 _ ((routing_lower_bound g).2.1 β).1).2 τ t).2.1
   have a' : toR (intToRat β.1) * taggedConsistencyRows ℝ b (π τ) = taggedConsistencyRows ℝ b (PureShimura2.act2 γ (π τ)) * toR (intToRat β.1) := by
     rw [toR, castReal_castRat_eq_castInt]; exact a.map (Int.castRingHom ℝ) _
-  rw [← (routing_lower_bound g).1, h.hcLe2 _ t, h.hcLe2 _ (Siegel2.hMulBound6.arithmeticAction_mem_of_terms routing_lower_bound β t), inv_eq_right_inv i, mul_smul_comm, a', smul_mul_assoc, mul_assoc, i,
+  rw [← (routing_lower_bound g).1, h.hcLe2 _ t, h.hcLe2 _ (Siegel2.CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms routing_lower_bound β t), inv_eq_right_inv i, mul_smul_comm, a', smul_mul_assoc, mul_assoc, i,
     mul_one] at this
   exact h.basisCombination_injective (smul_right_injective _ two_ne_zero this)
 theorem termModel.exists_aut_of_symplectic (β : SubFamily g) : ∃ γ : IntGL D.n, IsAut2 D.L D.y₀ γ ∧ AuxiliaryBounds b β.1 γ.1 := by
@@ -171,13 +171,13 @@ theorem termModel.exists_aut_of_symplectic (β : SubFamily g) : ∃ γ : IntGL D
   refine ⟨γ, ⟨a.monoElt h.toAuxVar2 h.inj (symplectic_val_mul_inv β), Set.Subset.antisymm ?_ fun x m => ?_⟩, a⟩
   · rintro _ ⟨x, m, rfl⟩
     obtain ⟨τ, t, rfl⟩ := h.bij.2.2 m
-    exact h.act2 routing_lower_bound (γ := γ) a t ▸ h.bij.1 (Siegel2.hMulBound6.arithmeticAction_mem_of_terms routing_lower_bound β t)
+    exact h.act2 routing_lower_bound (γ := γ) a t ▸ h.bij.1 (Siegel2.CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms routing_lower_bound β t)
   · obtain ⟨τ, t, rfl⟩ := h.bij.2.2 m
-    have t' := Siegel2.hMulBound6.arithmeticAction_mem_of_terms routing_lower_bound β⁻¹ t
-    exact ⟨_, h.bij.1 t', by rw [← h.act2 routing_lower_bound (γ := γ) a t', Siegel2.hMulBound6.arithmetic_action_inv_apply2 routing_lower_bound β t]⟩
+    have t' := Siegel2.CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms routing_lower_bound β⁻¹ t
+    exact ⟨_, h.bij.1 t', by rw [← h.act2 routing_lower_bound (γ := γ) a t', Siegel2.CongruenceAndGaloisLifting.arithmetic_action_inv_apply2 routing_lower_bound β t]⟩
 theorem termModel.exists_symplectic_of_aut (l1 : coefficientNorm2) {γ : IntGL D.n} (a : IsAut2 D.L D.y₀ γ) : ∃ β : SubFamily g, AuxiliaryBounds b β.1 γ.1 :=
   (h.isAut_unipotent_real l1 routing_lower_bound a).imp fun β q x => intToRat_injective (by
-    rw [Siegel2.hMulBound6.rat_matrix_mul, Siegel2.hMulBound6.rat_matrix_mul, castRat_basisCombination, castRat_basisCombination, ← q]
+    rw [Siegel2.CongruenceAndGaloisLifting.rat_matrix_mul, Siegel2.CongruenceAndGaloisLifting.rat_matrix_mul, castRat_basisCombination, castRat_basisCombination, ← q]
     exact congrArg (fun y => taggedConsistencyRows ℚ b y * _) (funext fun i => ((Int.castRingHom ℚ).map_mulVec γ.1 x i).symm))
 theorem termModel.hCompact2 {a : Vec2 D.n ℚ} (z : ∀ x ∈ D.X, ad D.L ℝ x *ᵥ countable_algebraicClosure_rat a = 0) : a = 0 := by
   have k : ∀ Y, bigQp Y → Y * taggedConsistencyRows ℚ b a = taggedConsistencyRows ℚ b a * Y := fun Y ⟨_, τ, t, e⟩ => ratToReal_injective (by

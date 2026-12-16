@@ -27,7 +27,7 @@ theorem IsAlgebraicThetaNull.isPrimitiveRoot (h : IsAlgebraicThetaNull ζ y) (hM
   exact .mk_of_lt ζ (by positivity) h.1.1 fun j h₀ hj => h.1.2 j (mem_Ioo.2 ⟨h₀, hj⟩)
 
 private theorem compatible_half_iff_reducesTo_two (hM : M ≠ 0) (h₄ : 4 ∣ M) (b : LayeredIndex (Fin g) M) (l : (Fin g → ℤ) × (Fin g → ℤ)) :
-    ModEqPair (M / 2) (hBetaLe5.up b) ((M / 4) • l) ↔ CongruentModLattice 2 (point2 b) (scaledShiftPoint 4 l) := by
+    ModEqPair (M / 2) (PiIExponential.up b) ((M / 4) • l) ↔ CongruentModLattice 2 (point2 b) (scaledShiftPoint 4 l) := by
   obtain ⟨m, rfl⟩ := h₄
   have m₀ : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (right_ne_zero_of_mul hM)
   have key (u : ℕ) (v k : ℤ) : (u : ℝ) / (4 * m : ℕ) - ((4 : ℕ) : ℝ)⁻¹ * v = ((2 : ℕ) : ℝ)⁻¹ * k ↔
@@ -37,7 +37,7 @@ private theorem compatible_half_iff_reducesTo_two (hM : M ≠ 0) (h₄ : 4 ∣ M
     field_simp
     constructor <;> intro h <;> linarith
   rw [show 4 * m / 2 = 2 * m by omega, show 4 * m / 4 = m by omega]
-  simp only [ModEqPair, CongruentModLattice, scaledShiftPoint, point2, localShiftPoint, hBetaLe5.up, Prod.ext_iff, funext_iff, Prod.fst_sub, Prod.snd_sub,
+  simp only [ModEqPair, CongruentModLattice, scaledShiftPoint, point2, localShiftPoint, PiIExponential.up, Prod.ext_iff, funext_iff, Prod.fst_sub, Prod.snd_sub,
     Prod.smul_fst, Prod.smul_snd, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, nsmul_eq_mul, key, forall_and]
   refine ⟨fun ⟨h, h'⟩ => ?_, fun ⟨k, h, h'⟩ => ⟨fun i => ⟨_, h i⟩, fun i => ⟨_, h' i⟩⟩⟩
   choose k hk using h
@@ -45,7 +45,7 @@ private theorem compatible_half_iff_reducesTo_two (hM : M ≠ 0) (h₄ : 4 ∣ M
   exact ⟨(k, k'), hk, hk'⟩
 
 theorem exists_compatible_lift_iff_quarter_cover (hM : M ≠ 0) (h₄ : 4 ∣ M) (p : LayeredIndex (Fin g) M → Prop) :
-    (∀ a : LayeredIndex (Fin g) 4, ∃ b, ModEqPair (M / 2) (hBetaLe5.up b) ((M / 4) • hBetaLe5.up a) ∧ p b) ↔ ∃ χ, IsCharacteristicCover2 χ ∧ ∀ c, p (χ c) := by
+    (∀ a : LayeredIndex (Fin g) 4, ∃ b, ModEqPair (M / 2) (PiIExponential.up b) ((M / 4) • PiIExponential.up a) ∧ p b) ↔ ∃ χ, IsCharacteristicCover2 χ ∧ ∀ c, p (χ c) := by
   simp only [compatible_half_iff_reducesTo_two hM h₄]
   refine ⟨fun h => ?_, fun ⟨χ, hχ, hp⟩ a => (hχ _ (reduces_to_zero_iff.2 ⟨_, rfl⟩)).elim fun c hc => ⟨_, hc, hp c⟩⟩
   choose χ h₁ h₂ using fun c : LayeredIndex (Fin g) 2 => h (fun i => (c.1 i).castLE (by norm_num), fun i => (c.2 i).castLE (by norm_num))
@@ -90,7 +90,7 @@ private theorem vanishing_iff_interpolation_orthogonal (hL : reductionConstant g
     (∀ q ∈ thetaNullLocus g M, eval q (∑ μ, C (c μ) * ∏ j, X (μ j)) = 0) ↔
       ∀ d, c ⬝ᵥ gramConstrainedSum (t := thetaLocusComplexityBound g M ^ 3 * D) (ex (1 / M ^ 2)) d = 0 := by
   have hM : M ≠ 0 := (lt_of_lt_of_le (by unfold reductionConstant; positivity) hL).ne'
-  have sq : ex (1 / M ^ 2) ^ 2 = ex (2 / M ^ 2) := by rw [sq, ← hBetaLe5.ex_add, ← add_div, one_add_one_eq_two]
+  have sq : ex (1 / M ^ 2) ^ 2 = ex (2 / M ^ 2) := by rw [sq, ← PiIExponential.ex_add, ← add_div, one_add_one_eq_two]
   have coeff : ∀ (d) (n : Sym2 (Fin g) →₀ ℕ), (∀ i j, n s(i, j) = d i j) →
       c ⬝ᵥ gramConstrainedSum (t := thetaLocusComplexityBound g M ^ 3 * D) (ex (1 / M ^ 2)) d = MvPowerSeries.coeff n
         (aeval (formalThetaConstant M (ex (2 / M ^ 2))) (∑ μ, C (c μ) * ∏ j, X (μ j) : MvPolynomial _ ℂ)) := fun d n h => by
@@ -112,7 +112,7 @@ theorem theta_criterion_iff_proportional_theta (hL : reductionConstant g ≤ M) 
   classical
   have hM : M ≠ 0 := (lt_of_lt_of_le (by unfold reductionConstant; positivity) hL).ne'
   have prim := isPrimitiveRoot_exp_inv_sq hM
-  have ne (b : LayeredIndex (Fin g) M) : thetaCharacteristicPhase b ≠ 0 := hBetaLe5.ex_ne_zero _
+  have ne (b : LayeredIndex (Fin g) M) : thetaCharacteristicPhase b ≠ 0 := PiIExponential.ex_ne_zero _
   have cone : (∃ Ω, CellAssignment Ω ∧ ∃ κ : ℂ, κ ≠ 0 ∧ thetaNullValue M Ω = κ • (e ∘ y)) ↔
       (fun b => thetaCharacteristicPhase b * e (y b)) ∈ thetaNullLocus g M := by
     refine exists_congr fun Ω => and_congr_right fun h => ⟨fun ⟨κ, hKappaNe6, k⟩ => ⟨κ⁻¹, inv_ne_zero hKappaNe6, funext fun b => ?_⟩,

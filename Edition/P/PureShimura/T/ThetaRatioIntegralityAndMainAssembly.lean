@@ -7,7 +7,7 @@ import P.PureShimura.T.ThetaCoordinatesOnProjectiveModel
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.extendLie.hDom5
+namespace PureShimura2.extendLie.ThetaModelValuation
 open Matrix PureShimura2.normProduct CompatibleTransport PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.MatrixGroup.AuxiliaryBounds.termModel PureShimura2.AsympMonotone.T
 open MatrixGroup (AuxiliaryBounds TorsionExponents Is harm)
 variable {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {K : TriBits} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {ε : m.κ ≃ Fin (C.r 3)} {W : CompatibleTransport D C s K}
@@ -152,4 +152,4 @@ theorem thetaPowerProducts (full_model_reduction_of_tower : isBoundedMeasurable2
     (star T m _ p hDelta.bigraded_power_criterion.hRelation3 B σ Φ x q (intervalProjection2 M B c L q) hPhi13 (fun a k h => i a h k) hPhiSpec co pt rat (mv x x u (by rwa [pointToModel_eq_pr])
       (cg _ (hThreeCoprimeP.mul_left c)) fun k => (fx _ (le.2.2 (hWittInputs k))).symm) f h).imp_right And.left) pt act⟩
 
-end PureShimura2.extendLie.hDom5
+end PureShimura2.extendLie.ThetaModelValuation

@@ -15,7 +15,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.centralizerSet
+namespace PureShimura2.FrobeniusChartsAndTransfer.centralizerSet
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2 MvPowerSeries
 open Lie (isAutomorphismMatrix)
 open Transfer4 (WeightedLieData)
@@ -90,4 +90,4 @@ theorem approximation_density_holds (w : boundedFiberWitnesses) (base15 : integr
     ← Matrix.mul_assoc (_ * E'), ← Matrix.mul_assoc (_ * E'), hEstimatePrime, Matrix.mul_assoc _ (netParams e F), ← Matrix.mul_smul, ← Matrix.smul_mul,
     ← Matrix.mul_smul, v, complexify_mul2 _ F, ← Matrix.mul_assoc _ _ (netParams e F), cm, Matrix.mul_assoc _ _ (netParams e F), ← hUSpec, complexify_mul2 ε'⁻¹, complexify_mul2 _ ε₀]
   simp only [Matrix.mul_assoc, ratMatrix_mul_inv_of_isogeny hb, Matrix.mul_one])
-end PureShimura2.hCoordBounds.centralizerSet
+end PureShimura2.FrobeniusChartsAndTransfer.centralizerSet

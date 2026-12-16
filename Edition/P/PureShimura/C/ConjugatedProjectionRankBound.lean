@@ -10,11 +10,11 @@ import P.PureShimura.C.ConjugacyOfScalarExtendedEmbeddings
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ProjectionRank
+namespace PureShimura2.ModularFunctionBounds.ProjectionRank
 open Matrix NormedSpace Filter Topology SubmoduleModel PureShimura2.L PureShimura2.scaleFactor5.SpanProjection
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum FrameworkConditions Pair AdmissibleExtension ExponentVector)
-open hPowDiv2 (hPolar GaussianFiltrationData)
-open hPowDiv2.A
+open SubdataAndModularForms (hPolar GaussianFiltrationData)
+open SubdataAndModularForms.A
 variable {D D₀ : Datum2} {m : ℕ} {ρ : Fin D.n → SquareMatrix m ℚ} {ψ a : SquareMatrix m ℚ} {z A A' Y : SquareMatrix m ℝ} {t : Fin 2 → SquareMatrix D.n ℚ} {e : Fin 2 → SquareMatrix m ℚ}
   {g g' : SquareMatrix D.n ℝ} {y : Vec2 D.n ℝ}
 
@@ -131,4 +131,4 @@ theorem quadratic_bound_transfer {y} (h : y ∈ D₀.X) (h' : reindexRat ι y �
   rw [← mulVec_mulVec, ← mulVec_mulVec _ s, ← mul_mul_self_eq_self S, ← mulVec_mulVec _ _ s, ← pairForm_pull_section c S, mulVec_mulVec _ _ s, S.hOrderAux]
   exact ((pairForm_proj_le h' c.1 c.2.1 _).trans (k _)).trans (mul_le_mul_of_nonneg_left (pairForm_pull_section c S y u ▸ pairForm_proj_le h S.pm.1 S.pm.2.1 u) hBaseCase7)
 
-end PureShimura2.hDivMulLe.ProjectionRank
+end PureShimura2.ModularFunctionBounds.ProjectionRank

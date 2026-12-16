@@ -28,6 +28,6 @@ theorem theta_scaled_level_eq (c₀ : 0 < c) (h : c * M = N) (Ω : Matrix (Fin g
 
 theorem theta_char_eq_level_zero (c₀ : 0 < c) (h : c * 8 = N) {Ω : Matrix (Fin g) (Fin g) ℂ} (hPos22 : Ω.IsSymm)
     (b : LayeredIndex (Fin g) 8) : thetaNullValue 8 Ω b = trivialAbelianVariety N Ω 0 (scaleIndex c₀ h b) := by
-  simp [thetaNullValue, trivialAbelianVariety, jetMatrix, point_scale_index, sym, jets_none_eq_theta hPos22, hBetaLe5.ex_zero]
+  simp [thetaNullValue, trivialAbelianVariety, jetMatrix, point_scale_index, sym, jets_none_eq_theta hPos22, PiIExponential.ex_zero]
 
 end PeriodLatticeRealization.ConcreteEstimates.LevelScaling

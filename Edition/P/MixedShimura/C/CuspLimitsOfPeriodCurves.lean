@@ -8,7 +8,7 @@ import P.MixedShimura.P.PackedStagesAndCenteredEmbeddings
 import P.MixedShimura.L.LevelGroupActionAndDimensionLemmas
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura2.Special2.hTwoLeShift
+namespace MixedShimura2.Special2.OrbitCountingAndSpecialization
 open Matrix Complex Siegel2 Filter Topology Metric
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
@@ -160,4 +160,4 @@ theorem hVolumeLim (hFiniteOrbits : GeometricAndArithmeticHypotheses) (l : auxil
         mul_div_cancel₀ _ p2])
     rw [e0, mul_zero] at this
     exact Finset.prod_ne_zero_iff.1 hLeMul3 c hMemT6 this
-end MixedShimura2.Special2.hTwoLeShift
+end MixedShimura2.Special2.OrbitCountingAndSpecialization

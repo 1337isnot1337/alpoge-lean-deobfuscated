@@ -7,7 +7,7 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.AdelicCongruence
+namespace PureShimura2.PadicLevelBounds.AdelicCongruence
 open Matrix
 variable {n : ℕ}
 theorem isIntegral_sub_of_commute {R : Type} [Ring R] [Algebra ℤ R] {a b : R} (h : a * b = b * a) (p : IsIntegral ℤ a) (q : IsIntegral ℤ b) :
@@ -115,4 +115,4 @@ theorem apply_eq_zero_of_exp_vanish (δ : Matrix (Fin n) (Fin n) ℝ) (Φ : Matr
   have := Φ.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt 0 (hasDerivAt_exp_smul_const' δ (0 : ℝ))
   rw [zero_smul, NormedSpace.exp_zero, mul_one] at this
   exact this.unique ((hasDerivAt_const 0 0).congr_of_eventuallyEq (.of_forall h))
-end PureShimura2.hEAux7.AdelicCongruence
+end PureShimura2.PadicLevelBounds.AdelicCongruence

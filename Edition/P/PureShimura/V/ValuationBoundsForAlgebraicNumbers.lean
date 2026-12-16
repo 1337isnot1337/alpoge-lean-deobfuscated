@@ -7,7 +7,7 @@ import P.PureShimura.G.GaloisCompatibilityHypotheses
 import P.PureShimura.E.EtaleCoordinateFrameworkStatements
 
 set_option autoImplicit false
-namespace PureShimura2.HasPermutationExpansion.hMonoParams
+namespace PureShimura2.HasPermutationExpansion.AlgebraicValuationBounds
 theorem low {q : ℕ} (hq : q.Prime) {O : ValuationSubring ℂ} (l : O.valuation (q : ℂ) < 1) {a : ℂ} (h : IsAlgebraic ℚ a) (z : a ≠ 0) :
     ∃ m : ℕ, O.valuation (q : ℂ) ^ m ≤ O.valuation a := by
   obtain ⟨n, n0, i⟩ := ((IsFractionRing.isAlgebraic_iff ℤ ℚ ℂ).2 h.inv).exists_integral_multiple
@@ -69,4 +69,4 @@ theorem exists_poly_derivation_extends (hSetupInput : extendLie.boundedQuotientF
   · obtain ⟨t, h⟩ := k _ m al.inv (inv_ne_zero a0) fun σ i => by rw [map_inv₀, u q O σ hq n l i]
     exact ⟨-t, by rw [zpow_neg, zpow_natCast, ← h, map_inv₀, inv_inv]⟩
 
-end PureShimura2.HasPermutationExpansion.hMonoParams
+end PureShimura2.HasPermutationExpansion.AlgebraicValuationBounds

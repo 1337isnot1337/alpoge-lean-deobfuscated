@@ -327,7 +327,7 @@ theorem laurent_upper {m} {r : Fin a → ℝ} (z : ∀ j, m < j → r j = 0) : L
   · simp [z j c]
 theorem exists_upper_of_nonneg_orbit_step (k : Fin a) (hx : x ∈ D.X) (z : ∀ m : Fin a, m < k.1 + 1 → ℓ m = 0) (u : Upper X p l ℓ x) {t : ℝ} (t0 : 0 ≤ t)
     (tr : ImaginaryOrbitRelation N (t • selectCoordinateBlock k) x y) : ∃ c ≤ 0, Upper (slotDegree 6 X) p l (ℓ + Pi.single k c) y := by
-  have mv : D.IsAdjointDomainShift (I • permutationTags (expWeightedAd h ℓ *ᵥ _)) (expWeightedAd h ℓ *ᵥ x) (expWeightedAd h ℓ *ᵥ y) := PureShimura2.N.hBound6.sigma_equivariant _ _ _ _ tr
+  have mv : D.IsAdjointDomainShift (I • permutationTags (expWeightedAd h ℓ *ᵥ _)) (expWeightedAd h ℓ *ᵥ x) (expWeightedAd h ℓ *ᵥ y) := PureShimura2.N.NilpotentOrbitDegeneration.sigma_equivariant _ _ _ _ tr
   rw [linear_combination_smul, mulVec_smul, norm_charpoly_root_le (h := h) (w := U N (selectCoordinateBlock k)) (fun _ => 2) fun m c => s.laurent_upper fun j v => ite_eq_right fun v' => c (z m (by omega)), smul_smul, ← linear_combination_smul] at mv
   generalize e : t * _ = t' at mv
   have t1 : 0 ≤ t' := e ▸ mul_nonneg t0 (Real.exp_pos _).le

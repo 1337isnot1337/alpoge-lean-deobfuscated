@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option pp.deepTerms false
 set_option pp.deepTerms.threshold 5
 set_option pp.maxSteps 150
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix Submodule
 open Siegel2 (MatrixFamily SymplecticIndex toR IsInfinitesimallySymplectic)
 variable {g : ℕ}
@@ -79,4 +79,4 @@ theorem exists_lagrangian_reduction {ι : Type} {n : ι → MatrixFamily g ℚ} 
   · refine (Matrix.map_mul (f := Rat.castHom ℝ)).symm.trans ?_
     rw [Matrix.mul_smul, hCombined3, smul_zero, Matrix.map_zero _ (map_zero _)]
 
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

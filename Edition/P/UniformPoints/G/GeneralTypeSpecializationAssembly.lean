@@ -13,7 +13,7 @@ theorem general_type_specialization_of_inputs (coordWeight : UniformBounds2.Valu
   letI : Algebra k L' := ((algebraMap F' L').comp (algebraMap k F')).toAlgebra
   haveI : IsScalarTower k F' L' := .of_algebraMap_eq fun _ => rfl
   have h0 : ∀ P : MvPolynomial π k, aeval η P = 0 → aeval p P = 0 := fun P e => RingHom.mem_ker.1 (le (RingHom.mem_ker.2 e))
-  obtain ⟨Y, hY⟩ := hAdjoin9.right_independent_of_basis_change p hpGen
+  obtain ⟨Y, hY⟩ := ValuationSpecialization.right_independent_of_basis_change p hpGen
   by_cases e : ∀ P : MvPolynomial π k, aeval p P = 0 → aeval η P = 0
   · exact general_type_of_same_relations sub down2 hpGen h0 hwGen hwPrimeGen hIndexCondition hAlgIndep hProductCondition hRelations6 hRankCondition hd gt hY e
   · push_neg at e

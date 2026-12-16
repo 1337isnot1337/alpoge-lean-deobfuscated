@@ -497,7 +497,7 @@ namespace ArithmeticCore.PolynomialElimination
 theorem auxiliaryToCertificateFamily_holds : AuxiliaryToCertificateFamily := by
   intro hc l
   have hpc : E.params5.NonzeroSizeBoundedExistence (E.params5.combinedOffset + 2) (E.params5.basePowerFourBound l) l :=
-    E.params5.hLowWeight.size_bounded_of_matrix_auxiliary _ _ _ (E.params5.hLowWeight.matrix_auxiliary_of_mass_gap 2 3 _ _ _ (E.params5.hLowWeight.uniform_power_four_mass_gap 2 4 E.params5.baseOffset E.params5.growthScale
+    E.params5.MassGapToSizeBounds.size_bounded_of_matrix_auxiliary _ _ _ (E.params5.MassGapToSizeBounds.matrix_auxiliary_of_mass_gap 2 3 _ _ _ (E.params5.MassGapToSizeBounds.uniform_power_four_mass_gap 2 4 E.params5.baseOffset E.params5.growthScale
       (by norm_num [E.params5.baseOffset]) (by norm_num [E.params5.baseOffset, E.params5.growthScale]) l))
   refine hc (E.params5.combinedOffset + 2) (E.params5.basePowerFourBound l) l (Nat.succ_pos _) fun p _ K _ _ _ r hr => ?_
   exact hpc p K r _ hr (by nlinarith)

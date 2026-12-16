@@ -75,8 +75,8 @@ theorem finsum_gram_conj_eq_card_mul_moments
   classical
   haveI : Fintype (L ≃ₐ[ℚ] L) := Fintype.ofFinite _
   rw [finsum_eq_sum_of_fintype]
-  obtain ⟨a0, ha0⟩ := hFiltration5.exists_step_eq_top_of_finite_range hy.1
-  obtain ⟨stepIndex, hStepEqTop⟩ := hFiltration5.exists_step_eq_top_of_finite_range hu.1
+  obtain ⟨a0, ha0⟩ := RealFiltrations.exists_step_eq_top_of_finite_range hy.1
+  obtain ⟨stepIndex, hStepEqTop⟩ := RealFiltrations.exists_step_eq_top_of_finite_range hu.1
   have hGeneratedTopI : SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted h.W.F I) Unit ⊤ := ha0 ▸ hyI a0
   have hGeneratedTopJ : SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted h.W.F J) Unit ⊤ := hStepEqTop ▸ hStepGen stepIndex
   have hst : ∀ S T, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted h.W.F I) Unit S → SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted h.W.F J) Unit T →

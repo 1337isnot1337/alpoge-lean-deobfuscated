@@ -15,7 +15,7 @@ import P.PureShimura.C.CongruenceInvarianceAndUniversalExponent
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.WeightedTensor.EquivariantApproximation
-open Matrix PureShimura2 PureShimura2.hPowDiv2 PureShimura2.hDivMulLe.Std
+open Matrix PureShimura2 PureShimura2.SubdataAndModularForms PureShimura2.ModularFunctionBounds.Std
 open W (realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension)
 
 theorem genericFiberMap {m n : ℕ} {ι : Matrix (Fin m) (Fin n) ℚ} {a b : Matrix (Fin m) (Fin m) ℚ} {a' b' : Matrix (Fin n) (Fin n) ℚ} (h : a * ι = ι * a')
@@ -28,7 +28,7 @@ theorem scaled_succ_sq_le_fourth_pow {n R : ℕ} (l : n ≤ R) (r : 65536 ≤ R)
     _ = 32768 * 1 * R ^ 2 := by ring
     _ ≤ R * R * R ^ 2 := by gcongr <;> omega
     _ = R ^ 4 := by ring
-theorem model_bound_of_growth_and_coordinates (tensor2 : ModelDimensionFormula) (sp : TorusRealizesGoodSet.ZeroEstimates) (quarterMin : hDivMulLe.BoundedCenterConfiguration) {η : ℝ} (hBaseCase7 : 0 < η) {D₀ : Datum2} {y₀ t₀} (C : hPowDiv2.CutOutInWeight2 D₀ y₀ t₀) {n R : ℕ} (b : PureShimuraBounds2.ScaleAtLeast65536 R)
+theorem model_bound_of_growth_and_coordinates (tensor2 : ModelDimensionFormula) (sp : TorusRealizesGoodSet.ZeroEstimates) (quarterMin : ModularFunctionBounds.BoundedCenterConfiguration) {η : ℝ} (hBaseCase7 : 0 < η) {D₀ : Datum2} {y₀ t₀} (C : SubdataAndModularForms.CutOutInWeight2 D₀ y₀ t₀) {n R : ℕ} (b : PureShimuraBounds2.ScaleAtLeast65536 R)
     (s : ((transport2 D₀ y₀ t₀).conj2 ((Condition n).conj2 (Lower η))).p R) (D : Datum2) (ι X t) (a : isIrreducibleDatum D) (l : D.n ≤ n) (u : AdmissibleExtension D₀ D ι X X) (v : W.ExponentVector D ι t₀ t) :
     archimedeanSum (A 1 (A 1 R)) η D (reindexRat ι y₀) fun i => realSquareMatrix (t i) := by
   obtain ⟨_, _, -, quarterMin⟩ := quarterMin D₀ y₀ t₀ C n
@@ -44,6 +44,6 @@ theorem model_bound_of_growth_and_coordinates (tensor2 : ModelDimensionFormula) 
     (fun i => let k := realInvolution_of_equivariant (hTagCap i).1 (hTagCap i).2.1; ⟨k.1, k.2, (hTagCap i).2.2.1, hy⟩) hScaled m ((inv_mul_cancel₀ hBaseCase7.ne').ge.trans
       (mul_le_mul_of_nonneg_right (((le_abs_self _).trans s.2.2).trans (Nat.cast_le.2 r1)) hBaseCase7.le)) (TorusRealizesGoodSet.iterExp_le_ackermann (by omega))
 theorem exponent_arith_bound (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (tr : HasPairedFlagTransfer) (tensor2 : ModelDimensionFormula) (gp : QuadraticFieldExtensionBound) (ha : liftStatement) (selectByKeyOrder : latticePointPackingBound) : TorusRealizesGoodSet.ZeroEstimates :=
-  TorusRealizesGoodSet.exponent_arith_bound cn height_bound_of_offdiag tr tensor2 gp ha TorusRealizesGoodSet.auxiliary_bound_of_function_estimate TorusRealizesGoodSet.vanishing_of_lattice_translates (hPowDiv2.Reduction27.nsmul_eq_zero_of_mem_kernel tensor2 gp selectByKeyOrder)
+  TorusRealizesGoodSet.exponent_arith_bound cn height_bound_of_offdiag tr tensor2 gp ha TorusRealizesGoodSet.auxiliary_bound_of_function_estimate TorusRealizesGoodSet.vanishing_of_lattice_translates (SubdataAndModularForms.Reduction27.nsmul_eq_zero_of_mem_kernel tensor2 gp selectByKeyOrder)
 
 end PureShimuraBounds2.WeightedTensor.EquivariantApproximation

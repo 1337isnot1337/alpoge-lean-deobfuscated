@@ -8,7 +8,7 @@ import P.Siegel.A.AlgebraicHeightBoundHypotheses
 import P.Siegel.I.IntegralHullHeightBounds
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.FrobeniusProjectiveFiltration.hTwoLeShift
+namespace Siegel2.FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates
 open MvPolynomial Complex Metric
 
 theorem trace_zero_on_real_span {N : ℕ} {ω : ℂ} (h : IsPrimitiveRoot ω N) {a b : ℕ} (ha : a < N) (hb : b < N) :
@@ -142,4 +142,4 @@ theorem hStep16 : hErrorNonneg2 := by
   · obtain ⟨n, a, h1, h2⟩ := WfDvdMonoid.max_power_factor' h (x := X i) fun u => by
       simpa using u.map constantCoeff
     exact ⟨n, a, h2, h1⟩
-end Siegel2.FrobeniusProjectiveFiltration.hTwoLeShift
+end Siegel2.FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates

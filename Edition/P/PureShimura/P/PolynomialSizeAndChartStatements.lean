@@ -9,7 +9,7 @@ import P.PureShimura.I.IntegralLinearCombinationExistence
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H
+namespace PureShimura2.ModelValuationsAndHeights.H
 open MvPolynomial W V K
 open BoundedIntegralClosure (AlgebraicIntegers)
 open Siegel2.F (AlgNumbers)
@@ -51,6 +51,6 @@ def WronskianJacobianBound : Prop := ∀ (D : Datum2) (M w : ℕ) β (s : Vec2 D
     ψ 0 = extendProfiles (s y) → DifferentiableOn ℂ ψ (Metric.ball 0 1) → (∀ v ∈ Metric.ball 0 1, Fin.cons 1 (ψ v) ∈ 𝒰) →
       ‖a y‖ ^ (N * (domainComplexDimension D + 1)) * ‖s y 0 ^ (domainComplexDimension D + 1) * (fderiv ℂ ψ 0).det‖ ^ (w * (N + 1) * (domainComplexDimension D + 1) + 1) ≤
         K * ‖directionalJetDet D β s y‖ ^ (w * (N + 1) * (domainComplexDimension D + 1))
-def WronskianBoundFromBridge : Prop := ModelChartReductionBridge → hPowDiv2.QuotientGrowthBound → ChartBallJacobianDetBound → WronskianJacobianBound
+def WronskianBoundFromBridge : Prop := ModelChartReductionBridge → SubdataAndModularForms.QuotientGrowthBound → ChartBallJacobianDetBound → WronskianJacobianBound
 
-end PureShimura2.hLtMulDivSucc.H
+end PureShimura2.ModelValuationsAndHeights.H

@@ -14,7 +14,7 @@ noncomputable section
 
 open Module Polynomial
 
-namespace ArithmeticCore.hData34.ValuationFiberBoundReduction
+namespace ArithmeticCore.HankelDeterminantsAndCurves.ValuationFiberBoundReduction
 
 variable {F K : Type} [Field F] [Field K] [Algebra F K]
 
@@ -162,9 +162,9 @@ theorem linear_independent_of_residue_conditions (hTransc12 : Transcendental F t
   exact Subtype.ext ((mul_eq_zero.1 h0).resolve_right hD)
 
 end Family
-end ArithmeticCore.hData34.ValuationFiberBoundReduction
+end ArithmeticCore.HankelDeterminantsAndCurves.ValuationFiberBoundReduction
 
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 
 theorem valuation_fiber_bound_reduction : ValuationFiberBoundReduction := by
   intro hsep hTraceBound F K _ _ _ hC t hTransc12 a
@@ -190,6 +190,6 @@ theorem valuation_fiber_bound_reduction : ValuationFiberBoundReduction := by
     exact_mod_cast hT
   omega
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves
 
 end

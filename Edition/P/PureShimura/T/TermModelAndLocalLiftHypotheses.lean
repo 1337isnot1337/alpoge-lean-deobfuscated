@@ -9,7 +9,7 @@ import P.PureShimura.C.CartanWeightsAndSurjections
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.coordDiff
+namespace PureShimura2.FrobeniusChartsAndTransfer.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A LatticeModel
 open Transfer4 (WeightedLieData)
 open SecondAuxIndex (selectCoordinateBlock torusElement2)
@@ -44,4 +44,4 @@ def GaloisEquivThetaRatios : Prop := forAllLargePrimeData fun {D _ p _} e _ => �
     ((∀ (σ : IsIntegralAutomorph) V, IsWeightVector e.H₀ e.H₀ (e.P₀⁻¹ * e.P₀.map σ) V → (w ᵥ* V) ⬝ᵥ ν = 0) → selectCoordinateBlock u w = 1)
 def GaloisTorusImplication : Prop := boundedFiberWitnesses → TermModelForAllData → GaloisEquivThetaRatios → FrameTorusTranslations
 
-end PureShimura2.hCoordBounds.coordDiff
+end PureShimura2.FrobeniusChartsAndTransfer.coordDiff

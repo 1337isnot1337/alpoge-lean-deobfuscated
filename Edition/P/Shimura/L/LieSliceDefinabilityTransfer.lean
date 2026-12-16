@@ -11,7 +11,7 @@ import P.MixedShimura.B.BlockLieActionsAndProductLoci
 
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura3.hTwoLeC
+namespace MixedShimura3.LiePairRepresentation
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S MixedShimura3.L MixedShimura3.EmbeddingDomains MixedDatum MixedShimura2.LT.BlockSum
 open LinearGroup.isChartPlace (hJT concat_add smul_concat map_concat_comp concat_inj_iff concat_zero block_diag_mulVec_concat)
 open Siegel2 (CoordinateFamily MatrixFamily)
@@ -214,4 +214,4 @@ theorem slice_definability_transfer : GenericFiberCorrespondence := fun _ _ _ _ 
   let ⟨_, p⟩ := exists_projected_rho_lift e a
   ⟨fun _ => one2 e a p q m, fun _ _ s _ => eq_of_comp_equiv_symm_eq e a p q s m⟩
 
-end MixedShimura3.hTwoLeC
+end MixedShimura3.LiePairRepresentation

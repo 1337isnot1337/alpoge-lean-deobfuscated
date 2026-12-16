@@ -15,7 +15,7 @@ namespace PureShimura2.EffectiveLieBound.AuxiliaryBounds
 open Matrix Finset NumberField
 open E (ComplexSubfield)
 open GeometricPointStabilizers (centralizerSet wt integerAdjointEigenspaceSum)
-open hEAux7 (Condition Place2)
+open PadicLevelBounds (Condition Place2)
 variable {n : ℕ} {L : LieLattice2 n} {e g ω : SquareMatrix n ℂ} {𝔰 : centralizerSet n ℂ} {h x y : Vec2 n ℂ} {S : Finset ℤ} {π : ℤ → SquareMatrix n ℂ} {f f' : ℤ → ℂ}
 
 theorem ad_mulVec_mem_of_generators (s : Condition L e) (a : e *ᵥ x = x) (b : e *ᵥ y = y) : e *ᵥ ad L ℂ x *ᵥ y = ad L ℂ x *ᵥ y := by

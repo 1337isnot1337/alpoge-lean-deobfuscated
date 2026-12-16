@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.ProjectiveVarieties2
 open Matrix Complex MvPolynomial Filter Topology
-open Siegel2 MixedShimura2 Siegel2.hErrorNonneg2.T
+open Siegel2 MixedShimura2 Siegel2.ThetaAndLieBounds.T
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 variable {M : ℕ}
@@ -65,7 +65,7 @@ theorem isTranslationBound_line_of_two {w u : W g r} {T} {a b : ℝ} (n : a ≠ 
   exact ⟨h.1, ⟨h.1.2, (e s).2 (by simpa [hLower8] using (e a).1 h.2.1.2)⟩, by simpa [k1_2] using h.2.2.1, by
     simpa [k2] using h.2.2.2⟩
 
-variable (f : hErrorNonneg2.Frame) (hLevelProps : MixedCoordinateStatement) (b1 : hBOne) (hTowerInput : GrowthBounds.AnalyticCurveSelection)
+variable (f : ThetaAndLieBounds.Frame) (hLevelProps : MixedCoordinateStatement) (b1 : hBOne) (hTowerInput : GrowthBounds.AnalyticCurveSelection)
 include f hLevelProps b1 hTowerInput
 
 theorem segment_in_zero_set_of_local {P : MvPolynomial (PreservesUpper g r M) ℂ} {w u : W g r} {ε : ℝ} (c : ∀ s ∈ Set.Icc (0 : ℝ) 1, IsStrictlyPositiveForm ε (w + s • u).1)

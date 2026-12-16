@@ -12,7 +12,7 @@ noncomputable section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2
 open MixedShimura2.MixedArithmeticBounds (rowSchedule Ext)
-open MixedShimura2.hCoordBounds (HasBoundedIntEntries intMatrixCast2 matrixFlatten quadratic_schedule_bound intVecToComplex DefiningMatrices HasBoundedIntegerCoefficients)
+open MixedShimura2.ParabolicLieAlgebraBounds (HasBoundedIntEntries intMatrixCast2 matrixFlatten quadratic_schedule_bound intVecToComplex DefiningMatrices HasBoundedIntegerCoefficients)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
@@ -29,12 +29,12 @@ theorem Control.mul [Fintype m] {A : Matrix k m ℚ} (h : Control X A) (h' : Con
   fun i j => (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_card_nsmul _ _ ((X : ℚ) * Y) fun l _ => by
     rw [abs_mul]; exact mul_le_mul (h i l) (h' l j) (abs_nonneg _) (Nat.cast_nonneg _)).trans_eq (by simp))
 theorem entry_bound_of_scaled (h0 : 0 < D) (h : HasBoundedIntEntries X ((D : ℚ) • A)) : Control X A := fun i j => by
-  obtain ⟨z, h1, h2⟩ := hCoordBounds.boundedInt_iff_entries.1 h i j
+  obtain ⟨z, h1, h2⟩ := ParabolicLieAlgebraBounds.boundedInt_iff_entries.1 h i j
   have h3 : |(z : ℚ)| ≤ X := by exact_mod_cast h1
   rw [h2, Matrix.smul_apply, smul_eq_mul, abs_mul, Nat.abs_cast] at h3
   exact (le_mul_of_one_le_left (abs_nonneg _) (by exact_mod_cast h0)).trans h3
-theorem scaled_bound_of_entry_bound (h : HasBoundedIntEntries X ((D : ℚ) • A)) (h' : Control Y A) : HasBoundedIntEntries (D * Y) ((D : ℚ) • A) := hCoordBounds.boundedInt_iff_entries.2 fun i j => by
-  obtain ⟨z, -, h2⟩ := hCoordBounds.boundedInt_iff_entries.1 h i j
+theorem scaled_bound_of_entry_bound (h : HasBoundedIntEntries X ((D : ℚ) • A)) (h' : Control Y A) : HasBoundedIntEntries (D * Y) ((D : ℚ) • A) := ParabolicLieAlgebraBounds.boundedInt_iff_entries.2 fun i j => by
+  obtain ⟨z, -, h2⟩ := ParabolicLieAlgebraBounds.boundedInt_iff_entries.1 h i j
   refine ⟨z, ?_, h2⟩
   have : |(z : ℚ)| ≤ D * Y := by
     rw [h2, Matrix.smul_apply, smul_eq_mul, abs_mul, Nat.abs_cast]
@@ -46,12 +46,12 @@ theorem denom_int_mul_mul {D : ℕ} {α : MatrixFamily g ℚ} (h : Lower2 D α) 
   ⟨h0, A * Z * B, (rat_matrix_mul _ _).trans (by rw [rat_matrix_mul, show intToRat Z = _ from hDataZ, mul_smul_comm, smul_mul_assoc])⟩
 theorem rat_matrix_one : intToRat (1 : MatrixFamily g ℤ) = 1 := Matrix.map_one _ Int.cast_zero Int.cast_one
 
-theorem exists_poly_reduction_bound (fr : hErrorNonneg2.Frame) (g : ℕ) : ∃ f, hCoordBounds.Poly f ∧ ∀ α ∈ symplecticGroup (Fin g) ℚ, ∀ D, Lower2 D α →
+theorem exists_poly_reduction_bound (fr : ThetaAndLieBounds.Frame) (g : ℕ) : ∃ f, ParabolicLieAlgebraBounds.Poly f ∧ ∀ α ∈ symplecticGroup (Fin g) ℚ, ∀ D, Lower2 D α →
     ∃ γ : SubFamily g, Control (f D) (intToRat γ.1 * α) := by
   obtain ⟨c₀, c0, red⟩ := fr.reduction_const g
   obtain ⟨c, hc, hCBound⟩ := fr.reduction_exists2 g c₀ c0
-  refine ⟨_, (hCoordBounds.Poly.const (Fintype.card (SymplecticIndex g))).mul (((hCoordBounds.Poly.const (Fintype.card (SymplecticIndex g))).mul ((hCoordBounds.Poly.const 1).mul
-    (hCoordBounds.Poly.id2.mul (hCoordBounds.Poly.const ⌈c⁻¹⌉₊)))).mul (.const 1)), fun α hα D hD => ?_⟩
+  refine ⟨_, (ParabolicLieAlgebraBounds.Poly.const (Fintype.card (SymplecticIndex g))).mul (((ParabolicLieAlgebraBounds.Poly.const (Fintype.card (SymplecticIndex g))).mul ((ParabolicLieAlgebraBounds.Poly.const 1).mul
+    (ParabolicLieAlgebraBounds.Poly.id2.mul (ParabolicLieAlgebraBounds.Poly.const ⌈c⁻¹⌉₊)))).mul (.const 1)), fun α hα D hD => ?_⟩
   have e1 : ((I • 1 : CoordinateFamily g).map im) = 1 := by ext i j; by_cases h : i = j <;> simp [h, Matrix.one_apply]
   have e2 : ((I • 1 : CoordinateFamily g).map re) = 0 := by ext i j; by_cases h : i = j <;> simp [h, Matrix.one_apply]
   have hi : (I • 1 : CoordinateFamily g) ∈ siegelProof g := ⟨isSymm_one.smul I, e1 ▸ PosDef.one⟩
@@ -118,8 +118,8 @@ theorem abs_shift_sub_half_le {x x' y : ℚ} {K : ℕ} (h : |(x : ℝ) + x'| ≤
 theorem reduction_of_ext : RepresentativeFromExt := by
   rintro ⟨fr, -, -, ⟨m1, rho_inv_mul_rho, -⟩, -⟩ g r
   obtain ⟨f, hf, H⟩ := exists_poly_reduction_bound fr g
-  obtain ⟨e, he⟩ := hCoordBounds.Poly.id2.mul ((hf.add (.const 1)).add (((hCoordBounds.Poly.const (Fintype.card (SymplecticIndex g))).mul
-    ((hCoordBounds.Poly.const (Fintype.card (SymplecticIndex g) * (1 * 1))).mul hf)).add
+  obtain ⟨e, he⟩ := ParabolicLieAlgebraBounds.Poly.id2.mul ((hf.add (.const 1)).add (((ParabolicLieAlgebraBounds.Poly.const (Fintype.card (SymplecticIndex g))).mul
+    ((ParabolicLieAlgebraBounds.Poly.const (Fintype.card (SymplecticIndex g) * (1 * 1))).mul hf)).add
       (.const (1 + Fintype.card (SymplecticIndex g) * (Fintype.card (SymplecticIndex g) * (1 * 1) * 1)))))
   refine ⟨e, fun α D hα hD => ?_⟩
   obtain ⟨a, ha, b, c, hc, rfl⟩ := (((rho_inv_mul_rho g r).1 ℚ).1 α).1 hα
@@ -129,7 +129,7 @@ theorem reduction_of_ext : RepresentativeFromExt := by
     ⟨of fun i j => -round ((intToRat γ₀.1 * b) i j), fun i j => by
       rw [Matrix.add_apply, map_apply, of_apply, Int.cast_neg, neg_add_eq_sub]
       exact (abs_sub_round _).trans (by norm_num)⟩
-  obtain ⟨γ, hγ, c', h3, h4⟩ := (rho_inv_mul_rho g r).2.2.2 γ₀ b' _ ((hc.add ((hCoordBounds.pairing_is_symm2 (m1 := m1) (v := b'.map Int.cast)
+  obtain ⟨γ, hγ, c', h3, h4⟩ := (rho_inv_mul_rho g r).2.2.2 γ₀ b' _ ((hc.add ((ParabolicLieAlgebraBounds.pairing_is_symm2 (m1 := m1) (v := b'.map Int.cast)
     (v' := intToRat γ₀.1 * b)).smul (2 : ℚ)⁻¹)).map (Rat.cast : ℚ → ℝ))
   refine ⟨γ, hγ, ?_⟩
   obtain ⟨-, Y, hYRepresentation, y⟩ := denominator_iff_bounded_entries.1 (denom_int_mul_mul hD γ.1 1)
@@ -180,14 +180,14 @@ theorem lowFixing_mul2 {α β : MatrixFamily (g + r) ℚ} (h : IsLowFixingSymple
 theorem block_reduction_of_ext : TransformedPairBoundReduction := by
   rintro ⟨fr, -, -, ⟨m1, rho_inv_mul_rho, hFrameEstimate, hPullData, -, hFrameAux, -⟩, -⟩ hCore hConstExists2 g r
   obtain ⟨c, hConstExists2⟩ := hConstExists2 (g + g) (r + r)
-  have k := hCoordBounds.Poly.const (Fintype.card (SymplecticIndex ((g + g) + (r + r))))
-  have p := (hCoordBounds.Poly.id2.add (.const 2)).pow c
-  obtain ⟨e, he⟩ := k.mul ((k.mul (p.mul .id2)).mul (k.mul ((k.mul ((hCoordBounds.Poly.const 1).mul p)).mul (.const 1))))
+  have k := ParabolicLieAlgebraBounds.Poly.const (Fintype.card (SymplecticIndex ((g + g) + (r + r))))
+  have p := (ParabolicLieAlgebraBounds.Poly.id2.add (.const 2)).pow c
+  obtain ⟨e, he⟩ := k.mul ((k.mul (p.mul .id2)).mul (k.mul ((k.mul ((ParabolicLieAlgebraBounds.Poly.const 1).mul p)).mul (.const 1))))
   refine ⟨e, fun α α' D 𝔲 Y T T' h h' ⟨D_one_pos, Z, hDataZ⟩ ⟨_, Z', hZ'⟩ _ ⟨𝔮, N, n1, hNCondition, ⟨δ, hδ, hDeltaRelation⟩, hPairCondition⟩ => ?_⟩
   have hμ := blockSum_lowFixing h h'
-  have hMuEstimate := hCoordBounds.det_isUnit_of_lowFixing hμ
+  have hMuEstimate := ParabolicLieAlgebraBounds.det_isUnit_of_lowFixing hμ
   have hToCMulInv : ∀ {A : MatrixFamily (g + r) ℚ}, IsLowFixingSymplectic A → MixedShimura2.toC A * (MixedShimura2.toC A)⁻¹ = 1 := fun {A} h =>
-    mul_nonsing_inv _ ((Rat.castHom ℂ).map_det A ▸ (hCoordBounds.det_isUnit_of_lowFixing h).map (Rat.castHom ℂ))
+    mul_nonsing_inv _ ((Rat.castHom ℂ).map_det A ▸ (ParabolicLieAlgebraBounds.det_isUnit_of_lowFixing h).map (Rat.castHom ℂ))
   have act : ∀ T ∈ siegelBlockMatrices g r, ∀ T' ∈ siegelBlockMatrices g r, rationalSymplecticAction (left_auxiliary_condition_proof α α') (reindexedBlockDiagonal T T') = reindexedBlockDiagonal (rationalSymplecticAction α T) (rationalSymplecticAction α' T') :=
     fun T a T' a' => by
       obtain ⟨b1, b2, -⟩ := (hPullData g r T a).2.2.2 α h
@@ -200,7 +200,7 @@ theorem block_reduction_of_ext : TransformedPairBoundReduction := by
         show MixedShimura2.toC (left_auxiliary_condition_proof α α') = left_auxiliary_condition_proof (MixedShimura2.toC α) (MixedShimura2.toC α') from blockSum_map2 (Rat.castHom ℂ) _ _,
         inv_eq_right_inv (B := left_auxiliary_condition_proof (MixedShimura2.toC α)⁻¹ (MixedShimura2.toC α')⁻¹) (by rw [block_sum_mul_block_sum, hToCMulInv h, hToCMulInv h', blockSum_one]), block_sum_mul_block_sum, block_sum_mul_block_sum]
   obtain ⟨hT, hT'⟩ := ((hCore g r g r).1 _ _).1.1 hNCondition.1
-  obtain ⟨hQLower, hQUpper⟩ := hCoordBounds.exists_conj_image hMuEstimate 𝔮
+  obtain ⟨hQLower, hQUpper⟩ := ParabolicLieAlgebraBounds.exists_conj_image hMuEstimate 𝔮
   have hBlockLower : Lower2 D (left_auxiliary_condition_proof α α') := ⟨D_one_pos, left_auxiliary_condition_proof Z Z', (blockSum_map2 (Int.castRingHom ℚ) _ _).trans (by
     erw [hDataZ, hZ']; rw [block_sum_eq_up_add_up, block_sum_eq_up_add_up, up_smul, up_smul, smul_add])⟩
   have hν := lowFixing_mul2 hμ ((rho_inv_mul_rho _ _).2.2.1 _ (Special2.G.fixes_low_inv hδ)).1
@@ -208,30 +208,30 @@ theorem block_reduction_of_ext : TransformedPairBoundReduction := by
   obtain ⟨E, hEPos, -, ib⟩ := bounded_matrix_iff_exists_denominator.1 (hGammaBound.mono (Nat.pow_le_pow_left (show D + 2 ≤ D + N + 2 by omega) c))
   refine ⟨hQLower, (D + N + 2) ^ e, by push_cast; gcongr, act T hT T' hT' ▸ (((hFrameAux _ _ _ hμ).2.2.2 _ _ hQUpper).2.2 _ hNCondition.1).2.1 hNCondition,
     ⟨γ, hγ, fun A hA => ?_⟩, fun T₀ h0 T₁ h1 ad => ?_⟩
-  · rw [← hCoordBounds.conj_inv_conj3 hMuEstimate A] at hA ⊢
-    show hCoordBounds.conjLinear (left_auxiliary_condition_proof α α') ((left_auxiliary_condition_proof α α')⁻¹ * A * left_auxiliary_condition_proof α α') ∈ _
+  · rw [← ParabolicLieAlgebraBounds.conj_inv_conj3 hMuEstimate A] at hA ⊢
+    show ParabolicLieAlgebraBounds.conjLinear (left_auxiliary_condition_proof α α') ((left_auxiliary_condition_proof α α')⁻¹ * A * left_auxiliary_condition_proof α α') ∈ _
     refine Submodule.mem_comap.1 (Submodule.span_le.2 ?_ (hDeltaRelation ((hQUpper _).2 hA)))
     rintro A ⟨a1, B, a2, a3⟩
     show left_auxiliary_condition_proof α α' * A * (left_auxiliary_condition_proof α α')⁻¹ ∈ Submodule.span ℚ _
     have hECastNonzero : (E : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hEPos.ne'
     refine (Submodule.smul_mem_iff _ (mul_ne_zero hECastNonzero hECastNonzero)).1 (Submodule.subset_span ⟨hQLower.smul_mem _ ((hQUpper A).1 a1), ?_⟩)
-    obtain ⟨B', b1, b2⟩ := ((ib.mul (hCoordBounds.HasBoundedIntEntries.mono ⟨B, a2, a3⟩ (Nat.le_add_left N D))).mul
+    obtain ⟨B', b1, b2⟩ := ((ib.mul (ParabolicLieAlgebraBounds.HasBoundedIntEntries.mono ⟨B, a2, a3⟩ (Nat.le_add_left N D))).mul
       ((J_has_bounded_int_entries.mul ib.translateWitt).mul J_has_bounded_int_entries).neg2).mono (he (D + N))
     refine ⟨B', b1, b2.trans ?_⟩
-    have hDeltaEstimate := hCoordBounds.det_isUnit_of_lowFixing ((rho_inv_mul_rho _ _).2.2.1 _ hδ).1
+    have hDeltaEstimate := ParabolicLieAlgebraBounds.det_isUnit_of_lowFixing ((rho_inv_mul_rho _ _).2.2.1 _ hδ).1
     rw [transpose_smul, mul_smul_comm, smul_mul_assoc (E : ℚ) (J _ ℚ * _), ← smul_neg,
-      ← symplectic_inv_eq_neg_J_mul_transpose_mul_J (lowFixing_mul2 ((rho_inv_mul_rho _ _).2.2.1 _ hγ).1 hν).1, Matrix.mul_inv_rev, Matrix.mul_inv_rev, hCoordBounds.rat_matrix_inv, hCoordBounds.rat_matrix_inv, inv_inv,
-      ← hCoordBounds.rat_matrix_inv δ]
+      ← symplectic_inv_eq_neg_J_mul_transpose_mul_J (lowFixing_mul2 ((rho_inv_mul_rho _ _).2.2.1 _ hγ).1 hν).1, Matrix.mul_inv_rev, Matrix.mul_inv_rev, ParabolicLieAlgebraBounds.rat_matrix_inv, ParabolicLieAlgebraBounds.rat_matrix_inv, inv_inv,
+      ← ParabolicLieAlgebraBounds.rat_matrix_inv δ]
     show _ = _ * ((E * E : ℚ) • (left_auxiliary_condition_proof α α' * A * (left_auxiliary_condition_proof α α')⁻¹)) * _
     simp only [smul_mul_assoc, mul_smul_comm, smul_smul, mul_assoc, nonsing_inv_mul_cancel_left _ _ hDeltaEstimate]
   · rw [← (((hFrameAux _ _ _ h).2.2.2 _ _ ((hFrameAux _ _ _ h).2.1 𝔲)).2.2 T hT).2.2.1] at h0
     obtain ⟨T₀, h0, rfl⟩ := h0
     obtain ⟨b1, -, b2⟩ := (hPullData g r T₁ h1).2.2.2 _ (hFrameAux _ _ _ h').1
     have first_index_card_le_two_pow_T := b2 _ h'
-    rw [mul_nonsing_inv _ (hCoordBounds.det_isUnit_of_lowFixing h'), ((fr.hL2 _).2.2.1 _).1] at first_index_card_le_two_pow_T
+    rw [mul_nonsing_inv _ (ParabolicLieAlgebraBounds.det_isUnit_of_lowFixing h'), ((fr.hL2 _).2.2.1 _).1] at first_index_card_le_two_pow_T
     rw [first_index_card_le_two_pow_T, ← (((hFrameAux _ _ _ h').2.2.2 _ _ ((hFrameAux _ _ _ h').2.2.1 𝔲 T' hT')).2.2 T' hT').2.2.1]
     refine ⟨_, hPairCondition T₀ h0 _ b1 ?_, rfl⟩
-    have hSingleLe2 := (((hFrameAux _ _ _ (hFrameAux _ _ _ hμ).1).2.2.2 _ _ (hCoordBounds.lie_conjugacy_inv hMuEstimate hQUpper)).2.2 _ ad.1).2.1 ad
+    have hSingleLe2 := (((hFrameAux _ _ _ (hFrameAux _ _ _ hμ).1).2.2.2 _ _ (ParabolicLieAlgebraBounds.lie_conjugacy_inv hMuEstimate hQUpper)).2.2 _ ad.1).2.1 ad
     rwa [first_index_card_le_two_pow_T, ← act _ h0.1 _ b1, ← ((hPullData _ _ _ (((hCore g r g r).1 _ _).1.2 ⟨h0.1, b1⟩)).2.2.2 _ hμ).2.2 _ (hFrameAux _ _ _ hμ).1,
       nonsing_inv_mul _ hMuEstimate, ((fr.hL2 _).2.2.1 _).1] at hSingleLe2
 

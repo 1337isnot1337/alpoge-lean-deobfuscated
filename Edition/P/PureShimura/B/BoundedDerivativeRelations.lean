@@ -10,7 +10,7 @@ import P.PureShimura.A.AffineSubstitutionAndCauchyEstimates
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.RationalPeriodMap
+namespace PureShimura2.ModelValuationsAndHeights.RationalPeriodMap
 open Matrix PureShimura2.W.CramerKernelSpan
 open W (IsBoundedAlgebraic)
 variable {V : ℝ}
@@ -90,4 +90,4 @@ theorem exists_pow_bound_with_upper_bound (n c₁ : ℕ) : ∃ c : ℕ, ∀ (Δ 
   have h3 : (0 : ℝ) ≤ traceOrthogonalCenter n Δ := Nat.cast_nonneg _
   exact ⟨(Δ + B + 2) ^ a, by linarith, by linarith, (hb _ (by linarith)).trans_eq (pow_mul _ _ _).symm⟩
 
-end PureShimura2.hLtMulDivSucc.RationalPeriodMap
+end PureShimura2.ModelValuationsAndHeights.RationalPeriodMap

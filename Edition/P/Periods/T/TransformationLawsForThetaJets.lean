@@ -94,8 +94,8 @@ theorem ShiftCompatibleCorrespondence.IsThetaTransformation.exists_second_deriva
   have h1 := (HasDerivAt.fun_sum (u := Finset.univ) fun i _ =>
     (hasDerivAt_theta_jet_along_line hW d (T.map a) i).mul_const (A i j)).const_mul (κ * ex (sym (scaledShiftPoint 2 T.cellsFromWires) (T.map c)))
   have h2 := (hasDerivAt_theta_jet_along_line hPos22 c a j).unique (h1.congr_of_eventuallyEq (.of_forall fun t => by
-    simp only [h.first_theta_jet_transform hPos22 hW hA, hd, map_add, map_smul, ← T.sym_map c, hBetaLe5.sym_add_left, hBetaLe5.sym_add_right,
-      ofReal_add, hBetaLe5.ex_add, add_assoc, mul_assoc, ← Finset.mul_sum]
+    simp only [h.first_theta_jet_transform hPos22 hW hA, hd, map_add, map_smul, ← T.sym_map c, PiIExponential.sym_add_left, PiIExponential.sym_add_right,
+      ofReal_add, PiIExponential.ex_add, add_assoc, mul_assoc, ← Finset.mul_sum]
     ring))
   have h3 (i) : Summable fun l => (characteristicShift d l ᵥ* A) k * (characteristicShift d l i * term W d l) * A i j := by
     simp only [vecMul, dotProduct, Finset.sum_mul]

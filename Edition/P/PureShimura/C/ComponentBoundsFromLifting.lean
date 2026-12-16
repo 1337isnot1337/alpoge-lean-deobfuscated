@@ -11,12 +11,12 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.CellAssignment
+namespace PureShimura2.PadicLevelBounds.CellAssignment
 open Matrix Polynomial
 open L (harm)
 open E (ComplexSubfield)
-open hPowDiv2 (hMem8)
-theorem component_bounds_of_lifting [PureShimuraBounds2.T.Sc] (hE : ResiduePowerLifting) : PureShimura2.hEAux7.T.ComponentBoundsAssembly := by
+open SubdataAndModularForms (hMem8)
+theorem component_bounds_of_lifting [PureShimuraBounds2.T.Sc] (hE : ResiduePowerLifting) : PureShimura2.PadicLevelBounds.T.ComponentBoundsAssembly := by
   refine fun c₁ => ⟨3, fun D D' D₁ i c q q₁ s τ b δ w δ₀ coordWeight hc hTorusRefl hRhoInv co l m β hβ => ?_⟩
   have sp := main_statement_of_component_inputs τ l m
   refine ⟨fun ρ d g => sp ρ d fun z m => g z m.2, ?_⟩
@@ -104,4 +104,4 @@ theorem component_bounds_of_lifting [PureShimuraBounds2.T.Sc] (hE : ResiduePower
       mem_stabilizer_iff3.2 (by rw [← h1, ← a1.mul_vec_eq_of_cm_fixed_torsion, mem_stabilizer_iff3.1 c.2])⟩
     exact mem_centralizer_singleton_iff2.2 (t.eq_of_intertwines_on_fixed (by rw [← mul_assoc, he]) (by rw [← mul_assoc, (mem_G_iff.1 g).2 _ (t.dist_sq_le_of_segment hε), mul_assoc, he]) (r.mul a1)
       (a1.mul r) (mem_centralizer_singleton_iff2.1 this))
-end PureShimura2.hEAux7.CellAssignment
+end PureShimura2.PadicLevelBounds.CellAssignment

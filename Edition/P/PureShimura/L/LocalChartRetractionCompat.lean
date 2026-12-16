@@ -10,14 +10,14 @@ import P.PureShimura.R.RealSpectrumAndIntegrality
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.exponentialTransportMatrix
+namespace PureShimura2.PadicLevelBounds.exponentialTransportMatrix
 open Matrix
 open L (ad_mul_vec_antisymm killing_det_ne_zero matrix_ext_of_dot_mul_vec pos_coeff)
 open LT (hLowBound3 galois_symm_cancel ad_ratToComplex ratToComplex_ad_mulVec galois_smul map_ne_zero3)
 open E.Estimates31 (adCentralizer mem_centralizer_iff3 ratCastMatrix_mem_adCentralizer killingForm_centralizer_symm adjoin_eq_ev)
 open GeometricPointStabilizers (toFamily2 ExplicitAbc IsEquivariantEmbedding AllIntegral)
 open GeometricPointStabilizers.R (RestIndex hasBoundedSpanningSet monoElt bounded_generated_field_properties localRelation_iff_minimalProjector semisimple_commutantSpan transpose_killing_comm_iff toFamily_le_iff le_commutantSpan complex_commutant_preserves_span span_le_of_real_mem conj_mem_degreeBlock bracket_mem_complexSpan mem_degreeBlock2 complexMatrix_mulVec_ratToComplex map_mulVec2 complexMatrix_map_ringEquiv ringEquiv_mem_complexSpan forall_of_forall_conj)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 section
 variable {n n' : ℕ} {L : LieLattice2 n} {L' : LieLattice2 n'} {S : Submodule ℂ (Vec2 n ℂ)} {e : SquareMatrix n ℂ} {e' : SquareMatrix n' ℂ}
   {ψ : Matrix (Fin n') (Fin n) ℂ}
@@ -202,4 +202,4 @@ theorem energy (hStructProps : structureProperties) (minLie : F.MinimalLieDomain
     exact idempotent_integral_of_compat (compat_refl p.1) (localRelation_iff_minimalProjector.1 t.fac.1) s d k (mul_dvd_mul (Nat.dvd_factorial q0 cartanForm_map_one) (dvd_mul_right _ _))
   · obtain ⟨-, ⟨q, q', q0, cartanForm_map_one, -, -, k⟩, -⟩ := hStructProps _ _ _ _ ℂ T R e e' ψ (killing_det_ne_zero D.mem) (killing_det_ne_zero D'.mem) p sl
     exact idempotent_integral_of_compat p (localRelation_iff_minimalProjector.1 t.fac.2) s' d' k (mul_dvd_mul (Nat.dvd_factorial q0 cartanForm_map_one) (dvd_mul_left _ _))
-end PureShimura2.hEAux7.exponentialTransportMatrix
+end PureShimura2.PadicLevelBounds.exponentialTransportMatrix

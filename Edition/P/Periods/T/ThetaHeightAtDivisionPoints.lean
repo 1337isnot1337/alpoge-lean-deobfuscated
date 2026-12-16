@@ -7,7 +7,7 @@ import P.Periods.T.ThetaConstantsAsLineBundleSections
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix Height
+open Transcendence.K Transcendence.K.PiIExponential Matrix Height
 
 theorem log_height_eq_of_abs_eq {L ι : Type} [Field L] [NumberField L] {x y : ι → L}
     (h : ∀ (v : AbsoluteValue L ℝ) i, v (x i) = v (y i)) : logHeight x = logHeight y := by

@@ -11,7 +11,7 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.ModularImageIndex
+namespace PureShimura2.PadicLevelBounds.ModularImageIndex
 open Matrix Finset LevelBoundAlgebraic LiftedCellExistence
 open E (ComplexSubfield)
 open W (reindexRat)
@@ -22,7 +22,7 @@ section
 variable {D D₁ : Datum2} {F : ComplexSubfield} {ε : SquareMatrix D.n ℂ} {q : ℕ} (b : GaloisTransferData D D₁ F ε q)
 end
 variable {D D' : Datum2} {i : Support2 D D'} {c q c₁ C C' q₁ : ℕ} {s : BoundedReductionData i c q} {τ : SeparationBoundData s}
-theorem modularImageFiniteIndex_holds [PureShimuraBounds2.T.Sc] (lim : TaggedLimitProperty) (step_of_residuePowerLifting : PureShimura2.hEAux7.T.DeepCongruenceInPGroup) (left_independent_input_proof : PadicCosetCountBound) (ex : ResiduePowerLifting) (arithmetic_group_properties_hold : arithmeticGroupFacts) (divisor_bound_holds : PureShimura2.hEAux7.T.divisorCountBounds) : PureShimura2.hEAux7.T.ModularImageFiniteIndex := by
+theorem modularImageFiniteIndex_holds [PureShimuraBounds2.T.Sc] (lim : TaggedLimitProperty) (step_of_residuePowerLifting : PureShimura2.PadicLevelBounds.T.DeepCongruenceInPGroup) (left_independent_input_proof : PadicCosetCountBound) (ex : ResiduePowerLifting) (arithmetic_group_properties_hold : arithmeticGroupFacts) (divisor_bound_holds : PureShimura2.PadicLevelBounds.T.divisorCountBounds) : PureShimura2.PadicLevelBounds.T.ModularImageFiniteIndex := by
   intro C₃ c c₁
   obtain ⟨C₀, step_of_residuePowerLifting⟩ := step_of_residuePowerLifting c c₁
   refine ⟨C₀, fun C C' hC => ?_⟩
@@ -112,4 +112,4 @@ theorem modularImageFiniteIndex_holds [PureShimuraBounds2.T.Sc] (lim : TaggedLim
     rw [Nat.cast_pow, norm_pow, norm2 l κ.g.pos.2.1, Nat.factorization_eq_zero_of_not_dvd (mt (κ.g.pos.2.2.2 l).2 t), pow_zero,
       inv_one, one_pow, sub_eq_add_neg]
     exact entryBound_one.add (neg4 (intMatrix_bounded_one _))
-end PureShimura2.hEAux7.ModularImageIndex
+end PureShimura2.PadicLevelBounds.ModularImageIndex

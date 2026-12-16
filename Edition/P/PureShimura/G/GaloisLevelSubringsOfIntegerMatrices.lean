@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.HasPermutationExpansion
 open Matrix Complex Siegel2 Siegel2.GaloisActionOnDomainPoints
-open Siegel2.hErrorNonneg2 (ComplexSubfield ValuationMatrixBounds ThetaStandardAndRational trace_form_nondegenerate frobeniusData_and2)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield ValuationMatrixBounds ThetaStandardAndRational trace_form_nondegenerate frobeniusData_and2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ} (k : ComplexSubfield) (τ : CoordinateFamily g) {N N' : ℕ}
 
@@ -102,7 +102,7 @@ theorem projector_eq_frame_formula (l1 : coefficientNorm2) (routing_lower_bound 
     (FiniteDimensional ℚ k ∧ ∀ σ : ℂ ≃+* ℂ, (∀ a ∈ k, σ a = a) → ∃ v, GaloisCompatibleData σ τ τ v) → IsMinimalLie 𝔩 τ → 𝔩 ≤ Siegel2.partner τ →
       ∃ b : ℕ, b ≤ (Module.finrank ℚ k + 2) ^ c ∧ PrimePowerOrbitLocalSpec (𝔩 : Set (MatrixFamily g ℚ)) b ∧ ∀ A, intToRat A ∈ 𝔩 → ∀ N, 0 < N →
         ∃ B ∈ AddSubgroup.closure (galoisFixedValues k τ N), CongruentMod N (b • A) B := by
-  have zilber_pink_of_orthogonal_to_both := Siegel2.hErrorNonneg2.T.zilber_pink_of_orthogonal_to_both routing_lower_bound hThetaAux24 f1
+  have zilber_pink_of_orthogonal_to_both := Siegel2.ThetaAndLieBounds.T.zilber_pink_of_orthogonal_to_both routing_lower_bound hThetaAux24 f1
   obtain ⟨c, d1⟩ := den locUnif energyBounds minLie hBlock5 defectIdeal base zilber_pink_of_orthogonal_to_both hBaseAux9 g
   obtain ⟨e, d2⟩ := den locUnif energyBounds minLie hBlock5 defectIdeal base zilber_pink_of_orthogonal_to_both hBaseAux9 (FrameworkConditions g)
   obtain ⟨C, d3⟩ := exists_bounded_ext_with_level_three l1 routing_lower_bound base a1 hThetaAux24 c2 f1 g

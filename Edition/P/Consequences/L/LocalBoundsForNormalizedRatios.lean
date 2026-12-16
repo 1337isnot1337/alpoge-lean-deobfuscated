@@ -81,7 +81,7 @@ theorem log_abs_scaled_ratio_le {F : Type} [Field F] (w : AbsoluteValue F ℝ) {
   linarith
 
 theorem log_abs_scaled_determinant_le {F : Type} [Field F] (w : AbsoluteValue F ℝ)
-    (hValBound10 : ArithmeticCore.hData34.heightBound29.NonarchimedeanDeterminantBound) (hw : IsNonarchimedean w) {A : Type} [Fintype A]
+    (hValBound10 : ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.NonarchimedeanDeterminantBound) (hw : IsNonarchimedean w) {A : Type} [Fintype A]
     (σ σ' α β : A → F) {s integerShift κ₁ d : F} {lam ε₀ ε₁ : ℝ}
     (hs : s = integerShift / κ₁ * ((∑ a, α a * σ a) * (∑ b, β b * σ' b) - (∑ b, β b * σ b) * (∑ a, α a * σ' a)) / d ^ 3)
     (hs0 : s ≠ 0) (hNumNeZero4 : integerShift ≠ 0) (hκ₁ : κ₁ ≠ 0) (hd : d ≠ 0)
@@ -182,7 +182,7 @@ theorem combined_error_bounds {mCard g₂ E rhoMax lo ρ etaV U Q : ℝ} (hCardN
     rw [hQ]; nlinarith
   exact ⟨by linarith, hSumLe⟩
 
-open ArithmeticCore.hData34.heightBound29.NumberFieldPlaces in
+open ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.NumberFieldPlaces in
 theorem ratio_derivative_via_log_derivative {F K : Type} [Field F] [Field K] [Algebra F K] {𝓑 : IntegralBasisData F K} {M : Type}
     [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M) (o : M) (a₀ a₁ : 𝓑.Index2) (i : M)
     (z : RationalPoint2 P.L F) (hr0 : relativeEvalRatio P j o a₀ a₁ i ≠ 0)
@@ -202,7 +202,7 @@ theorem ratio_derivative_via_log_derivative {F K : Type} [Field F] [Field K] [Al
   simp only [div_eq_mul_inv, mul_inv, inv_inv]
   ring
 
-open ArithmeticCore.hData34.heightBound29.NumberFieldPlaces ArithmeticCore.hData34.heightBound29.EvaluationDerivatives in
+open ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.NumberFieldPlaces ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.EvaluationDerivatives in
 theorem ratio_derivative_determinant_formula {F K : Type} [Field F] [Field K] [Algebra F K] {𝓑 : IntegralBasisData F K} {M : Type}
     [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M) {o i : M} (a₀ a₁ : 𝓑.Index2)
     (z : RationalPoint2 P.L F) (hi : i ∉ Set.range j) (hiNeO : o ≠ i)

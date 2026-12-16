@@ -125,7 +125,7 @@ theorem recursive_exponent_monotone (N q d t u : ℕ) : Monotone (presentationAc
     omega
 
 theorem exists_common_eighth_power_bound (N q d t u : ℕ) : ∃ S : ℕ, auxiliaryBound N q d t u = S ^ 8 ∧ 10 ≤ S ∧ N ≤ S ∧ q ≤ S ∧ d ≤ S ∧
-    hShift4 N q t ≤ S ∧ scaledShiftBound N q t ≤ S ∧ hTendstoH N q d t ≤ S ∧ hMapEq13 N q d t ≤ S ∧ shiftDifferenceBound N q t ≤ S ∧
+    presentationQuadraticDegree N q t ≤ S ∧ scaledShiftBound N q t ≤ S ∧ presentationInitialExponent N q d t ≤ S ∧ presentationEnergyExponent N q d t ≤ S ∧ shiftDifferenceBound N q t ≤ S ∧
     presentationStepExponent N q d t u (d + 1) ≤ S :=
   ⟨_, rfl, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by
       omega, by omega⟩

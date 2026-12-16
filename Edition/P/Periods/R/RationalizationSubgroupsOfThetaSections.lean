@@ -10,7 +10,7 @@ import P.AdditionalResults.R.RationalLatticeAndPadicValueGroup
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Torsion5 Matrix
+open Transcendence.K Transcendence.K.PiIExponential Torsion5 Matrix
 
 def vanishingShiftSubgroup {E : Type} [AddCommGroup E] {S : Set (E → ℂ)} (neg : ∀ F ∈ S, (fun a => F (-a)) ∈ S) (M : AddSubgroup E) :
     AddSubgroup E where

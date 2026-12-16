@@ -60,8 +60,8 @@ theorem torsion_card_eq_of_base_change : SiegelPairingReduction := by
     exact congrArg (fun y => (2 : ℝ) • taggedConsistencyRows ℝ b y) (eq_on_span_of_eq_on (f := (ad E.L ℝ (π τ')).mulVecLin ∘ₗ (realMatrix β).mulVecLin)
       (f' := (realMatrix β).mulVecLin ∘ₗ (ad D.L ℝ y').mulVecLin)
       (fun x p => (congrArg (ad E.L ℝ (π τ') *ᵥ ·) (rat_cast_mulVec_real β x).symm).trans (hMapSpec x p).2) p)
-  · refine Siegel2.hMulBound6.matrix_congr_trans (a N o (A₀ *ᵥ x) A _ (by rw [hA, intCast_mulVec_eq_smul_mulVec eA, map_smul, e _ p]) (castRat_basisCombination _))
-      (Siegel2.hMulBound6.congrMod_mul ?_ (Siegel2.hMulBound6.matrix_congr_refl _ _))
+  · refine Siegel2.CongruenceAndGaloisLifting.matrix_congr_trans (a N o (A₀ *ᵥ x) A _ (by rw [hA, intCast_mulVec_eq_smul_mulVec eA, map_smul, e _ p]) (castRat_basisCombination _))
+      (Siegel2.CongruenceAndGaloisLifting.congrMod_mul ?_ (Siegel2.CongruenceAndGaloisLifting.matrix_congr_refl _ _))
     obtain rfl : B = taggedConsistencyRows ℤ b (B₀ *ᵥ x') := intToRat_injective (by rw [hB, castRat_basisCombination, intCast_mulVec_eq_smul_mulVec eB, map_smul]; rfl)
     have j : ∀ i, (N : ℤ) ∣ (w N *ᵥ A₀ *ᵥ x - B₀ *ᵥ x') i := fun i => by
       rw [show w N *ᵥ A₀ *ᵥ x - B₀ *ᵥ x' = (w N * A₀ - B₀ * u N) *ᵥ x + B₀ *ᵥ ((u N - u (d * N)) *ᵥ x + (u (d * N) *ᵥ x - x')) by

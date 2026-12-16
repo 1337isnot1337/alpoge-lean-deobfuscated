@@ -9,7 +9,7 @@ import P.PureShimura.G.GaloisPermutationOfRootVectors
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.coordDiff
+namespace PureShimura2.FrobeniusChartsAndTransfer.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A LatticeModel LatticeModel.K LatticeModel.A Complex IsLocalRing
 open Transfer4 (WeightedLieData)
 open SecondAuxIndex (selectCoordinateBlock torusElement2)
@@ -133,4 +133,4 @@ theorem exists_cayley_transform_unit (k : LocalRingLiftAxioms) (l : 2 < p) (t : 
   · simpa using (hRatioFormula (toComplex2 e)).symm
   · simp [hx, hy, div_eq_mul_inv, sub_eq_add_neg]
 
-end PureShimura2.hCoordBounds.coordDiff
+end PureShimura2.FrobeniusChartsAndTransfer.coordDiff

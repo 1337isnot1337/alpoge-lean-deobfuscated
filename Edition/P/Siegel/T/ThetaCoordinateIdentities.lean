@@ -9,7 +9,7 @@ import P.Siegel.R.RiemannThetaSeriesConvergence
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2
+namespace Siegel2.ThetaAndLieBounds
 open Matrix Complex Siegel2.GaloisActionOnDomainPoints
 variable {g : ℕ}
 
@@ -215,4 +215,4 @@ theorem two_pow_d_le_D : ThetaSymplecticStatement := by
     refine congrArg₂ _ (by simp) ((teich_scale_quartic_identity τ _ _ _ _ _ _ _ _).symm.trans ?_)
     congr 3 <;> simp only [Equiv.ofBijective_apply, φ, ψ, hb, map_add, map_sub] <;> module
 
-end Siegel2.hErrorNonneg2
+end Siegel2.ThetaAndLieBounds

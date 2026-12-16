@@ -11,11 +11,11 @@ import P.PureShimura.A.AnalyticAndGaloisHypotheses
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5
+namespace PureShimuraBounds2.ThetaCoordinateBounds
 open PureShimura2 PureShimura2.Datum2 Matrix MvPolynomial Filter Topology
 open Siegel2 (NonzeroScalarProportional)
 open W (isIrreducibleDatum AdmissibleExtension domainComplexDimension reindexRat realSquareMatrix)
-open hPowDiv2 (coefficientSpace GradingRep Span)
+open SubdataAndModularForms (coefficientSpace GradingRep Span)
 open scaleFactor5 (HasBoundedDuplicationModel LocalAlgebraicChart ExpansionTermIndex padicGL IsCompactFactorProjection ParameterFiberPair translateFamily)
 
 def HasBoundedProjectiveCoords {κ : Type} (b : ℕ) (x : κ → ℂ) : Prop := x ≠ 0 ∧ ∃ s : ℂ, s ≠ 0 ∧ ∀ i, flagWeightsSatisfy b (s * x i)
@@ -41,10 +41,10 @@ def Has2 (P : ∀ (_ _ : ℕ) {r : ℕ}, (Vec2 D.n ℝ → Fin r → ℂ) → Pr
 def FormAlgebra (c : Vec2 D.n ℝ) (α : SquareMatrix D.n ℚ) : Prop := padicGL D α ∧ realSquareMatrix α ∈ W.FrameworkConditions D ∧ reindexRat α c = c ∧ ∃ (O : ValuationSubring ℂ) (π : ℂ), π ≠ 0 ∧
   O.valuation π < 1 ∧ LinearMap.range (D.pm c).mulVecLin ≤ ⨆ l, ⨆ _ : O.valuation l = O.valuation π,
     Module.End.eigenspace (scaleFactor5.ratMatrixToComplex D α).mulVecLin l
-def FixedPointSamplingData (R : ℕ) : Prop := ∃ t, ∀ B ≥ R, (∀ Γ, ∀ k ≤ B, ∀ f, GradingRep D Γ B → coefficientSpace D Γ 1 k f → (∀ l y, hPowDiv2.HasCompatibleGaloisLift D (F B) t l → reindexRat l y = y →
+def FixedPointSamplingData (R : ℕ) : Prop := ∃ t, ∀ B ≥ R, (∀ Γ, ∀ k ≤ B, ∀ f, GradingRep D Γ B → coefficientSpace D Γ 1 k f → (∀ l y, SubdataAndModularForms.HasCompatibleGaloisLift D (F B) t l → reindexRat l y = y →
     W.SubFamily D (F B) y → f y = 0) → ∀ y ∈ D.X, f y = 0) ∧ ∀ M, logT M B → ∃ w, (∀ r (z : _ → Fin r → ℂ), LinearIndependentCoords D z → Span D D.X (D.IsAutomorphicForm M w) z →
   W.CoordinateRankEmbedding D M w z (F B)) ∧ ∀ B' ≥ B, ∃ (r : ℕ) (z : _ → Fin r → ℂ) (w' : ℕ) (v : _), LinearIndependentCoords D z ∧ Span D D.X (D.IsAutomorphicForm M w) z ∧ w' ≤ F B ∧
-    hDivMulLe.IsNonvanishingForm2 D (D.level2 M) w' v ∧ ∀ l y, hPowDiv2.HasCompatibleGaloisLift D B' t l → reindexRat l y = y → W.SubFamily D B' y → v y ≠ 0 → HasBoundedProjectiveCoords (F B') (z y)
+    ModularFunctionBounds.IsNonvanishingForm2 D (D.level2 M) w' v ∧ ∀ l y, SubdataAndModularForms.HasCompatibleGaloisLift D B' t l → reindexRat l y = y → W.SubFamily D B' y → v y ≠ 0 → HasBoundedProjectiveCoords (F B') (z y)
 def HasBoundedRankEmbeddings (R : ℕ) : Prop := ∀ B ≥ R, ∀ M, logT M B → ∃ (w r : ℕ) (z : _ → Fin r → ℂ), W.CoordinateRankEmbedding D M w z (F B) ∧ Val F D B z
 def HasScaledHomogeneousExpansion (K : ℂ → Prop) (j : ℕ) (η : Vec2 D.n ℝ → Fin r → ℂ) (f : Vec2 D.n ℝ → κ → ℂ) : Prop := ∃ (t : ℂ) (P : κ → MvPolynomial (Fin r) ℂ),
   t ≠ 0 ∧ ∀ i, (P i).IsHomogeneous j ∧ (∀ m, K ((P i).coeff m)) ∧ ∀ y ∈ D.X, f y i = t * eval (η y) (P i)
@@ -134,4 +134,4 @@ def PeriodCoordinatesSatisfyDomain : Prop := ∀ (D : Datum2) R M w r (θ : _ �
     ImportedModel D.L D.y₀ ϑ M (A 20 R) ζ ∧ algElem ∈ IntermediateField.adjoin ℚ {ζ} ∧ (∀ i, productCoeff (A 1 R) (P i)) ∧
       ∀ y B, IsAdaptedFrame2 D.L D.y₀ y B → NonzeroScalarProportional (fun i => eval (θ y) (P i)) (ϑ · B)
 
-end PureShimuraBounds2.hBetaLe5
+end PureShimuraBounds2.ThetaCoordinateBounds

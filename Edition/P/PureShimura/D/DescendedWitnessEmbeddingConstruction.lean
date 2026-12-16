@@ -15,20 +15,20 @@ set_option exponentiation.threshold 999
 set_option synthInstance.maxHeartbeats 80000
 set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
-local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instLinearApproachTensor3 {Sₜ stepCount2} {IndexType : Type} {weight6 : IndexType → ℝ} {n : IndexType → ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => delta% PureShimura2.hPowDiv2.U.e2 (n idx9)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => PureShimura2.hPowDiv2.U.e2 (n idx9)) stepCount2 := instApprox
-local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instLinearApproachWeighted2 {Sₜ stepCount2} {IndexType : Type} {weight6 : IndexType → ℝ} {n : IndexType → ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => delta% PureShimura2.hPowDiv2.U.hIdem4 (n idx9)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => PureShimura2.hPowDiv2.U.hIdem4 (n idx9)) stepCount2 := instApprox
-local instance PureShimuraBounds2.WeightedTensor.instLinearApproachE2_5 {Sₜ stepCount2} {n : ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.hPowDiv2.U.e2 n)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.hPowDiv2.U.e2 n)) stepCount2 := instApprox
-local instance PureShimuraBounds2.WeightedTensor.instLinearApproachExpTwoPiI2 {Sₜ stepCount2} {n : ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.hPowDiv2.U.hIdem4 n)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.hPowDiv2.U.hIdem4 n)) stepCount2 := instApprox
+local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instLinearApproachTensor3 {Sₜ stepCount2} {IndexType : Type} {weight6 : IndexType → ℝ} {n : IndexType → ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => delta% PureShimura2.SubdataAndModularForms.U.e2 (n idx9)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => PureShimura2.SubdataAndModularForms.U.e2 (n idx9)) stepCount2 := instApprox
+local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instLinearApproachWeighted2 {Sₜ stepCount2} {IndexType : Type} {weight6 : IndexType → ℝ} {n : IndexType → ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => delta% PureShimura2.SubdataAndModularForms.U.hIdem4 (n idx9)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weight6 fun idx9 => PureShimura2.SubdataAndModularForms.U.hIdem4 (n idx9)) stepCount2 := instApprox
+local instance PureShimuraBounds2.WeightedTensor.instLinearApproachE2_5 {Sₜ stepCount2} {n : ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.SubdataAndModularForms.U.e2 n)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.SubdataAndModularForms.U.e2 n)) stepCount2 := instApprox
+local instance PureShimuraBounds2.WeightedTensor.instLinearApproachExpTwoPiI2 {Sₜ stepCount2} {n : ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.SubdataAndModularForms.U.hIdem4 n)) stepCount2] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.SubdataAndModularForms.U.hIdem4 n)) stepCount2 := instApprox
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SameWeightHeightLe
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A PureShimura2.hPowDiv2.U PureShimura2.hDivMulLe.GaloisTransferData Submodule
+namespace PureShimura2.ModularFunctionBounds.SameWeightHeightLe
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A PureShimura2.SubdataAndModularForms.U PureShimura2.ModularFunctionBounds.GaloisTransferData Submodule
 open scaleFactor5.SpanProjection (IsAdCompatible basePoint_mem restrictedStabilizer hxBound3)
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn FrameworkConditions approxClosure)
 open N.A (cartanInnerProduct IsZeroWeightSupported cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm mk_eq_of_eventuallyEq)
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm mk_eq_of_eventuallyEq)
 open NormedSpace (exp)
-open scoped N.hBound6
+open scoped N.NilpotentOrbitDegeneration
 theorem exists_embedding_of_descended_witness (overflow_le_bucket_capacity : F.SpecialLieStructure) (sp : LinearGroup.BoundedSymplecticDiagonalization) (w : ReductionTheoryBounds) (h : SmallPointNearFixedLocus) {D₀ H₀ : Datum2} {t₀ φ₀ backMap c₀ q} (Y : EmbeddingData D₀ H₀ t₀ φ₀ backMap c₀ q) (tt : t₀ * t₀ = 1)
     (s₀ : isIrreducibleDatum D₀) (n : ℕ) : PureShimuraBounds2.WeightedTensor.ExponentVector ((PureShimuraBounds2.WeightedTensor.Condition D₀).conj2 ((PureShimuraBounds2.WeightedTensor.Condition t₀).conj2 ((PureShimuraBounds2.WeightedTensor.Condition H₀).conj2 ((PureShimuraBounds2.WeightedTensor.Condition φ₀).conj2 (PureShimuraBounds2.WeightedTensor.Condition n))))) (PureShimuraBounds2.WeightedTensor.affineLineGrading 34) PureShimuraBounds2.WeightedTensor.Condition fun k => ∀ W D ι l, withinBounds n W D → AdmissibleExtension D₀ D ι W W → Intertwines3 ι l t₀ → ∃ H φ ψ ι',
       BoundedEmbeddingData n (W ^ k) D H l φ ψ (realMatrix ι *ᵥ c₀) q ∧ φ * ι' = ι * φ₀ ∧ AdmissibleExtension H₀ H ι' (W ^ k) (W ^ k) := by
@@ -118,4 +118,4 @@ theorem descended_embedding_statement_holds (overflow_le_bucket_capacity : F.Spe
   obtain ⟨u1, hLeMul3, hUpper37⟩ := u (X + B + T + 2) T (by omega) (by omega)
   exact (c _ D H l φ ψ _ q (I.mono u1) y m).imp (fun a s => mono27 (a (mono27 s hLeMul3)) (hUpper37 _ (by omega)))
     fun a s => mono27 (a (mono27 s hLeMul3)) (hUpper37 _ (by omega))
-end PureShimura2.hDivMulLe.SameWeightHeightLe
+end PureShimura2.ModularFunctionBounds.SameWeightHeightLe

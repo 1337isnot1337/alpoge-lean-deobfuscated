@@ -9,7 +9,7 @@ import P.Siegel.T.ThetaFormsAndAnalyticAlgebraicityCriteria
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.J
+namespace PureShimura2.SubdataAndModularForms.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
 open PureShimura2.W (directionalDeriv domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
@@ -324,4 +324,4 @@ theorem zero_count_dimension_bound (ch : N.BoundedFrobeniusPrime) (lv : F.Canoni
   exact_mod_cast le_trans (by beta_reduce; rw [show X + (k + k₀) + 2 + 3 = X + 1 + 1 + (k + k₀) + 1 + 2 by ring]; omega)
     ((hBaseSpec (X + (k + k₀) + 2) (by omega)).trans (Nat.pow_le_pow_left hLtPowLog.le _))
 
-end PureShimura2.hPowDiv2.J
+end PureShimura2.SubdataAndModularForms.J

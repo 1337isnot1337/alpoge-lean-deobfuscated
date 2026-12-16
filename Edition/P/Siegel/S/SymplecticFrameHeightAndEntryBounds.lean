@@ -10,7 +10,7 @@ import P.Siegel.E.ExplicitTowerBoundDerivations
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2.T
+namespace Siegel2.ThetaAndLieBounds.T
 open Matrix Complex
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -290,4 +290,4 @@ theorem exists_reduced_point_bounded_entries {c : ℝ} (c0 : 0 < c) {R : ℕ} (h
   exact entry_bound f c0 hR hκ hcR a3 r' ((b2 _ _ hLSpec).2.1 γ rfl D e) e' (fun A hA => p' A hA (by
     rw [mul_zero, zero_mul, z0, mul_zero, zero_mul])) i j
 
-end Siegel2.hErrorNonneg2.T
+end Siegel2.ThetaAndLieBounds.T

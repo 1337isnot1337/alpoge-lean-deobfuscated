@@ -13,7 +13,7 @@ open PureShimura2 PureShimura2.Datum2 MvPolynomial ThetaEval
 open Closure3 (natSmulCancels evalFamily4 IsAdmissible14 hasLocalProjectiveInverse hasAnalyticFiberTransitions ThetaCoordinateChange)
 open HasLocalProductExpansion (AutomorphyHypothesis)
 
-def IntegralBasisChange (D : Datum2) (Γ : Subgroup (IntGL D.n)) (w : ℕ) {m : ℕ} (η : Vec2 D.n ℝ → Fin m → ℂ) : Prop := hBetaLe5.LinearIndependentCoords D η ∧
+def IntegralBasisChange (D : Datum2) (Γ : Subgroup (IntGL D.n)) (w : ℕ) {m : ℕ} (η : Vec2 D.n ℝ → Fin m → ℂ) : Prop := ThetaCoordinateBounds.LinearIndependentCoords D η ∧
   (∀ i, (η · i) ∈ D.polynomialGrowthFunctions ∧ AutomorphyHypothesis D Γ w (η · i)) ∧ ∀ φ ∈ D.polynomialGrowthFunctions, AutomorphyHypothesis D Γ w φ → ∃ c : Fin m → ℂ, ∀ y ∈ D.X, φ y = c ⬝ᵥ η y
 def ExplicitAbc {n r' : ℕ} (L : LieLattice2 n) (J : Fin n → ℝ) (Θ : Fin r' → Frame2 L J → ℂ) (Λ : Subgroup (GL (Fin n) ℤ)) (M R : ℕ) : Prop :=
   ∃ (r : ℕ) (θ : Fin r → Frame2 L J → ℂ) (ξ : ℂ) (𝒬 : Set (Fin r → MvPolynomial (Fin r') ℂ)), ProjectiveModel2 L J Θ Λ R ξ ∧ ImportedModel L J θ M R ξ ∧
@@ -21,7 +21,7 @@ def ExplicitAbc {n r' : ℕ} (L : LieLattice2 n) (J : Fin n → ℝ) (Θ : Fin r
       ∀ y ∈ hermitianDomain2 L J, ∀ x ∈ cone2 L J Θ {y}, (∀ P ∈ 𝒬, evalFamily4 P x = 0 ∨ evalFamily4 P x ∈ cone2 L J θ {y}) ∧ ∃ P ∈ 𝒬, evalFamily4 P x ≠ 0
 
 def separatingBasisConstruction : Prop := ∀ (D : Datum2) M w d, ∀ Γ ≤ D.level2 M, 3 ∣ M → Γ.relIndex (D.level2 M) ≠ 0 →
-  (∀ n (f : _ → Fin n → ℂ), (∀ i, hPowDiv2.coefficientSpace D Γ 1 w (f · i)) → hBetaLe5.LinearIndependentCoords D f → n ≤ d) →
+  (∀ n (f : _ → Fin n → ℂ), (∀ i, SubdataAndModularForms.coefficientSpace D Γ 1 w (f · i)) → ThetaCoordinateBounds.LinearIndependentCoords D f → n ≤ d) →
   (∀ y ∈ D.X, ∃ f ∈ D.polynomialGrowthFunctions, AutomorphyHypothesis D Γ w f ∧ f y ≠ 0 ∧ ∀ β ∈ D.level2 M, β ∉ Γ → f (act2 β y) = 0) →
     ∃ m ≤ d, ∃ (u : _ → Fin (Γ.relIndex (D.level2 M)) → Fin m → ℂ), ∃ o, ApproximableFamily D M w u Γ o ∧ IntegralBasisChange D Γ w (u · o)
 def boundedFamilyEquationReplacement : Prop := ForAllLatticeBases fun D M k r θ _ => ∀ j N m (u : _ → Fin N → Fin m → ℂ) Γ o b, ScaleAtLeast65536 b → D.n + r + j + N + m ≤ b → congruenceGeneration D M b →
@@ -44,7 +44,7 @@ def commonModelFieldGenerator : Prop := ∀ b, ScaleAtLeast65536 b → ∃ ξ, (
   ∀ n (L : LieLattice2 n) J r (θ : Fin r → Frame2 L J → ℂ) Γ ζ, ProjectiveModel2 L J θ Γ b ζ → ProjectiveModel2 L J θ Γ (A 9 b) ξ
 def boundedPrincipalModelReduction : Prop := everyAtom fun L J M s => ∀ Γ, Index2 L J Γ s → ∀ r (Θ : Fin r → Frame2 L J → ℂ) ζ, ProjectiveModel2 L J Θ (Γ ⊓ level2 L J M) s ζ →
   ∃ R < ackermannBound2 s, s ≤ R ∧ ScaleAtLeast65536 R ∧ ExplicitAbc L J Θ (Γ ⊓ level2 L J M) M R
-def principalModelReductionFromInputs : Prop := SeparatingFormsExist → AugmentedCoordinateModelBound → GramDeterminantAndGenerationBounds → ProjectiveModelOfCoordinates → separatingBasisConstruction → boundedFamilyEquationReplacement → basisChartInverseConditions → linearThetaCoordinateComparison → scaledPairBoundFromFamilyEquation → scaledPairBoundTransfer → boundedProjectiveInversePolynomials → commonModelFieldGenerator → ∀ F, ReductionInputs F → hBetaLe5.BoundedFormProperty F → boundedPrincipalModelReduction
+def principalModelReductionFromInputs : Prop := SeparatingFormsExist → AugmentedCoordinateModelBound → GramDeterminantAndGenerationBounds → ProjectiveModelOfCoordinates → separatingBasisConstruction → boundedFamilyEquationReplacement → basisChartInverseConditions → linearThetaCoordinateComparison → scaledPairBoundFromFamilyEquation → scaledPairBoundTransfer → boundedProjectiveInversePolynomials → commonModelFieldGenerator → ∀ F, ReductionInputs F → ThetaCoordinateBounds.BoundedFormProperty F → boundedPrincipalModelReduction
 def ThetaTorsionAndClosedSubgroupBounds : Prop := EquationHeightBound → boundedPrincipalModelReduction → OrderedLevels → ArithmeticIntersectionBounds
 
 end PureShimuraBounds2.ProjectiveModelReduction

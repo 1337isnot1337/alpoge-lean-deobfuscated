@@ -9,7 +9,7 @@ import P.PureShimura.M.ModelValuationInterfaceStatements
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.firstRadius
+namespace PureShimura2.ModelValuationsAndHeights.firstRadius
 open Module
 open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (AlgNumbers)
@@ -67,4 +67,4 @@ theorem units_finite_and_card_le (n : ℕ) {L : ℕ} [NeZero L] : Finite (Square
   show Nat.card (Fin n → Fin n → ZMod L) = _
   rw [Nat.card_fun, Nat.card_fun, Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin, ← pow_mul, sq]
 
-end PureShimura2.hLtMulDivSucc.firstRadius
+end PureShimura2.ModelValuationsAndHeights.firstRadius

@@ -16,7 +16,7 @@ noncomputable section
 namespace ArithmeticResults.Curves2
 
 open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds Finset
-open ArithmeticCore.hData34 (copyTaylorCoeff inversePowerTaylorCoeff kernelCorrectionTaylorCoeff dualBasisKernel regularKernelCoeff)
+open ArithmeticCore.HankelDeterminantsAndCurves (copyTaylorCoeff inversePowerTaylorCoeff kernelCorrectionTaylorCoeff dualBasisKernel regularKernelCoeff)
 
 namespace MixedDerivativeRestriction
 
@@ -511,7 +511,7 @@ end MixedDerivativeRestriction
 open MixedDerivativeRestriction in
 theorem mixed_derivative_restriction_bound : MixedDerivativeRestriction := by
   intro _ hSumIntDet F K _ _ _ _ 𝓑 y H q Γ M _ _ x L S P z Y 𝒪 hPl hN hΓ hx hz hT l n i j hL
-  rw [ArithmeticCore.hData34.regular_kernel_part_coeff_spec F K 𝓑 M P Y 𝒪 l n i j]
+  rw [ArithmeticCore.HankelDeterminantsAndCurves.regular_kernel_part_coeff_spec F K 𝓑 M P Y 𝒪 l n i j]
   exact mixed_coefficient_mem_pull hSumIntDet hx hPl hN hΓ hT hz l n i j hL
 
 end ArithmeticResults.Curves2

@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.GrowthHypothesis
 open Matrix Complex Finset PureShimura2.L
-open hPowDiv2 (hPolar domainSeparation rho2 ModelDimensionFormula NumericalBounds)
+open SubdataAndModularForms (hPolar domainSeparation rho2 ModelDimensionFormula NumericalBounds)
 open EntrywiseAnalyticAt (tensor2)
 open NormedSpace (exp)
 
@@ -228,7 +228,7 @@ theorem discriminant_estimates_le_bound (hkLe3 : ModelDimensionFormula) : Numeri
   · rw [e, e, e, ← mul_pow, ← sq_abs (v ⬝ᵥ _)]
     exact ⟨pow_le_pow_left₀ (apply_nonneg _ _) (m.monoElt v w) 2, pow_le_pow_left₀ (abs_nonneg _) (m.kl v w) 2⟩⟩
 
-theorem hPrimeCase : hPowDiv2.CharacterizationStatement := fun _ => ⟨400, by norm_num, fun D _ x hx v hv => by
+theorem hPrimeCase : SubdataAndModularForms.CharacterizationStatement := fun _ => ⟨400, by norm_num, fun D _ x hx v hv => by
   have h := mem_periods_of_mem_domain hx
   obtain ⟨N, m⟩ := exists_plane_norm h
   have e : ∀ v, domainSeparation D x v = N (v - x) ^ 2 := fun v => (m.sq _).symm

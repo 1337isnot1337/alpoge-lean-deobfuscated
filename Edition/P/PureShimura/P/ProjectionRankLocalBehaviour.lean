@@ -10,7 +10,7 @@ import P.PureShimura.T.TraceDualBasesOfMatrixAlgebras
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ProjectionRank
+namespace PureShimura2.ModularFunctionBounds.ProjectionRank
 open Matrix Module Filter Topology ScalarDescent
 variable {m : ℕ} {Q a E N F G : M m ℝ}
 
@@ -112,4 +112,4 @@ theorem exists_commuting_decomposition (s : aᵀ * Q = -(Q * a)) (u : IsUnit a) 
   rw [← mulVec_mulVec, ← mulVec_mulVec w, ← k, mulVec_add, mulVec_add, mulVec_smul, mulVec_smul, mulVec_smul, mulVec_smul, h',
     mulVec_mulVec n, mulVec_mulVec n, ← c.eq, ← ((hCommuteAdjoin f hFSpec).mul_right hb).eq, ← mulVec_mulVec, h', mulVec_mulVec]
 
-end PureShimura2.hDivMulLe.ProjectionRank
+end PureShimura2.ModularFunctionBounds.ProjectionRank

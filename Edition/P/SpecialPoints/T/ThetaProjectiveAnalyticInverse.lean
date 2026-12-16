@@ -10,7 +10,7 @@ import P.PureShimura.L.LocalChartAnalyticity
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.PolynomialChartFunctions
+namespace PureShimuraBounds2.ThetaCoordinateBounds.PolynomialChartFunctions
 open PureShimura2 Matrix Complex Filter Topology Metric PureShimura2.scaleFactor5.Ab
 open MvPolynomial (eval)
 open Siegel2 (NonzeroScalarProportional)
@@ -106,4 +106,4 @@ theorem energy (normExponent : FunctionalTranscendence.DefiningMatrixHeightBound
   filter_upwards [o, eq_zero_of_eventually_zero_convex g, t.eventually hLast10, t.eventually (a1.continuousAt.eventually_ne a3)] with v h1 h2 h3 h4
   exact ⟨(K.bij.1 _ h1).1, (hJPropSecond _ h4).symm ▸ h3 fun j P q w => h2 P ((eventually_nhdsWithin_iff_chart K.toThetaCoordinateChange m').1 (z j P q w))⟩
 
-end PureShimuraBounds2.hBetaLe5.PolynomialChartFunctions
+end PureShimuraBounds2.ThetaCoordinateBounds.PolynomialChartFunctions

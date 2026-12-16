@@ -8,7 +8,7 @@ import P.Siegel.D.DyadicThetaDependenceHypotheses
 
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2.T
+namespace Siegel2.ThetaAndLieBounds.T
 open Matrix Complex Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
@@ -64,4 +64,4 @@ theorem trace_commutator_mul2 {R : Type} [CommRing R] (a b c : MatrixFamily g R)
   rw [sub_mul, mul_sub, trace_sub, trace_sub, mul_assoc b, trace_mul_comm b, mul_assoc, mul_assoc]
 theorem J_mul_hodgeMetric (τ : CoordinateFamily g) : J (Fin g) ℝ * extendModuli τ = hcLe2 τ := by simp [extendModuli, ← mul_assoc, J_squared]
 
-end Siegel2.hErrorNonneg2.T
+end Siegel2.ThetaAndLieBounds.T

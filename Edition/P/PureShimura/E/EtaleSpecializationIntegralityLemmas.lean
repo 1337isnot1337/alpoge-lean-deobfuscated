@@ -8,7 +8,7 @@ import P.PureShimura.P.PolynomialSizeAndShiftLemmas
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H.hMonoParams
+namespace PureShimura2.ModelValuationsAndHeights.H.IntegralityAndLevelBounds
 open MvPolynomial W V K Matrix
 open BoundedIntegralClosure (AlgebraicIntegers boundedIntegral_iff_integral_coeffs bounded_integrality_closure)
 open Siegel2.F (AlgNumbers)
@@ -168,4 +168,4 @@ theorem matrixBlock (U : Matrix (Fin e) (Fin e) ℤ) (h : U.det = 1) {c : ℕ} (
     change ((0 : ℤ) : ℂ) * x 0 + ∑ i : Fin e, (U j i : ℂ) * x i.succ = ∑ i : Fin e, (U j i : ℂ) * x i.succ
     simp
 
-end PureShimura2.hLtMulDivSucc.H.hMonoParams
+end PureShimura2.ModelValuationsAndHeights.H.IntegralityAndLevelBounds

@@ -140,7 +140,7 @@ end JInvariantProperties
 
 open JInvariantProperties
 
-theorem chart_extension_holds : hJ8 → AdjointPairs → ChartCountingTransferProperties → AlgebraicAdjoinRules → FrameStabilityRules → ChartClosureRules → DominatesAckEight → JInvariantProperties := by
+theorem chart_extension_holds : ModularDifferentialIdentities → AdjointPairs → ChartCountingTransferProperties → AlgebraicAdjoinRules → FrameStabilityRules → ChartClosureRules → DominatesAckEight → JInvariantProperties := by
   rintro ⟨hInvJNonneg, -⟩ k1_2 - hDefinedOver hcAux7 hHeightBound47 hMulBound7 D ⟨hU, hB, hN, p2, hTwoPowLeAck, baseFn, lam, alpha, a, g, hBoundedDef, hScalarsFormula, hAdEqNeg, d1, d2, hg, H⟩
   replace hInvJNonneg := fun z hz => hInvJNonneg z (hU hz)
   have t0 : twoPiI ≠ 0 := Complex.two_pi_I_ne_zero

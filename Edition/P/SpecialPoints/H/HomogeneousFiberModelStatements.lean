@@ -52,7 +52,7 @@ def Pair {n : ℕ} (L : LieLattice2 n) (J : Fin n → ℝ) (Λ : Subgroup (GL (F
 def SeparatingFormsExist : Prop := ForAllLatticeBases fun D M k r _ _ => ∀ Γ ≤ D.level2 M, ∀ b w, ScaleAtLeast65536 b → D.n ≤ b → r ≤ b → k ≤ b → A 1 b ≤ w → ∀ y ∈ D.X,
   ∃ f ∈ D.polynomialGrowthFunctions, AutomorphyHypothesis D Γ w f ∧ f y ≠ 0 ∧ ∀ β ∈ D.level2 M, β ∉ Γ → f (act2 β y) = 0
 def EquivariantFamilyOfSeparatingForms : Prop := ∀ (D : Datum2) M w d, ∀ Γ ≤ D.level2 M, 3 ∣ M → Γ.relIndex (D.level2 M) ≠ 0 →
-  (∀ n (f : _ → Fin n → ℂ), (∀ i, hPowDiv2.coefficientSpace D Γ 1 w (f · i)) → hBetaLe5.LinearIndependentCoords D f → n ≤ d) →
+  (∀ n (f : _ → Fin n → ℂ), (∀ i, SubdataAndModularForms.coefficientSpace D Γ 1 w (f · i)) → ThetaCoordinateBounds.LinearIndependentCoords D f → n ≤ d) →
   (∀ y ∈ D.X, ∃ f ∈ D.polynomialGrowthFunctions, AutomorphyHypothesis D Γ w f ∧ f y ≠ 0 ∧ ∀ β ∈ D.level2 M, β ∉ Γ → f (act2 β y) = 0) →
     ∃ m ≤ d, ∃ (u : _ → Fin (Γ.relIndex (D.level2 M)) → Fin m → ℂ), ∃ o, ApproximableFamily D M w u Γ o
 def AuxiliaryPolynomialExistence4 : Prop := ∀ (D : Datum2) M k (κ μ : Type) [Fintype μ] (θ : _ → κ → ℂ) j N (u : _ → Fin N → μ → ℂ), LaurentPoly D M θ k → TaggedSlotIndex D M (k * j) u →
@@ -87,7 +87,7 @@ def ProjectiveModelOfCoordinates : Prop := ∀ b, ScaleAtLeast65536 b → ∃ ζ
 def EquationHeightBound : Prop := ∀ n (L : LieLattice2 n) J r (θ : Fin r → Frame2 L J → ℂ) Λ R ζ Γ V, ProjectiveModel2 L J θ Λ R ζ → Λ ≤ Γ → Closed2 L J Γ V →
   ∃ (δ D : ℕ) (K : IntermediateField ℚ ℂ), FinitelyGeneratedOfDegree2 D K ∧ ζ ∈ K ∧ CutOutOverField2 L J θ K δ V
 def BoundedModelPairsExist : Prop := everyAtom fun L J M s => ∀ Γ, Index2 L J Γ s → Pair L J (Γ ⊓ level2 L J M) M (ackermannBound2 s)
-def ModelPairConstruction : Prop := SeparatingFormsExist → EquivariantFamilyOfSeparatingForms → BoundedFiberPolynomialExists → AugmentedCoordinateModelBound → GramDeterminantAndGenerationBounds → ProjectiveModelOfCoordinates → ∀ F, ReductionInputs F → hBetaLe5.BoundedFormProperty F → BoundedModelPairsExist
+def ModelPairConstruction : Prop := SeparatingFormsExist → EquivariantFamilyOfSeparatingForms → BoundedFiberPolynomialExists → AugmentedCoordinateModelBound → GramDeterminantAndGenerationBounds → ProjectiveModelOfCoordinates → ∀ F, ReductionInputs F → ThetaCoordinateBounds.BoundedFormProperty F → BoundedModelPairsExist
 def ThetaTorsionAndClosedSubgroupBounds : Prop := EquationHeightBound → BoundedModelPairsExist → OrderedLevels → existsModelWithBounds
 
 end PureShimuraBounds2.ThetaEval

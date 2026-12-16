@@ -227,8 +227,8 @@ theorem HasBoundedCommonDenominator.exists_lattice_matrix_factorization {n H B :
   | ⟨_, _, d0, a, b⟩, l => fun i j => AlgebraicHeight.alg_bound_mono (R := H) (exists_bounded_annihilator_of_mul_eq d0 a (b i j).1 (b i j).2) l
 theorem cone2 (D : Datum2) : ∀ᶠ u : ℝ in atTop, ‖D.y₀‖ ≤ u ∧ ∀ v : Vec2 D.n ℝ, ‖v - u • D.y₀‖ ≤ 1 → ∃ x ∈ D.X, ad D.L ℝ x *ᵥ v = 0 := by
   obtain ⟨c, -, h⟩ := GrowthHypothesis.hPrimeCase D.n
-  have k : Continuous fun v => c * hPowDiv2.domainSeparation D D.y₀ v := by unfold hPowDiv2.domainSeparation hPowDiv2.hPolar; fun_prop
-  obtain ⟨ε, ε0, e⟩ := Metric.eventually_nhds_iff.1 ((k.tendsto D.y₀).eventually (gt_mem_nhds (a := 1) (by simp [hPowDiv2.domainSeparation, hPowDiv2.hPolar])))
+  have k : Continuous fun v => c * SubdataAndModularForms.domainSeparation D D.y₀ v := by unfold SubdataAndModularForms.domainSeparation SubdataAndModularForms.hPolar; fun_prop
+  obtain ⟨ε, ε0, e⟩ := Metric.eventually_nhds_iff.1 ((k.tendsto D.y₀).eventually (gt_mem_nhds (a := 1) (by simp [SubdataAndModularForms.domainSeparation, SubdataAndModularForms.hPolar])))
   filter_upwards [eventually_ge_atTop ‖D.y₀‖, eventually_gt_atTop ε⁻¹] with u a o
   refine ⟨a, fun v hV => ?_⟩
   have u0 := (inv_pos.2 ε0).trans o

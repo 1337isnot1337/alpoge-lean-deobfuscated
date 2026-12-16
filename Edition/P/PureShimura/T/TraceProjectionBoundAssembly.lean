@@ -12,13 +12,13 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.Instances3
+namespace PureShimura2.PadicLevelBounds.Instances3
 open Matrix NumberField
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 section
 variable {n m : ℕ} {L : LieLattice2 n} {L₁ : LieLattice2 m}
 end
-theorem traceProjectionValuationBound_holds [PureShimuraBounds2.T.Sc] (main_statement_of_inputs4 : BoundedSplitPrimeForPairs) (exists_iterated_contraction : PureShimura2.hEAux7.T.BoundedSymplecticDiagonalization) (intervalGrading : PureShimura2.hEAux7.T.GoodReductionBound2) : PureShimura2.hEAux7.T.TraceProjectionValuationBound := fun c c₁ => by
+theorem traceProjectionValuationBound_holds [PureShimuraBounds2.T.Sc] (main_statement_of_inputs4 : BoundedSplitPrimeForPairs) (exists_iterated_contraction : PureShimura2.PadicLevelBounds.T.BoundedSymplecticDiagonalization) (intervalGrading : PureShimura2.PadicLevelBounds.T.GoodReductionBound2) : PureShimura2.PadicLevelBounds.T.TraceProjectionValuationBound := fun c c₁ => by
   obtain ⟨C₀, h₀⟩ := exists_iterated_contraction c₁
   obtain ⟨C₃, h₃⟩ := intervalGrading c₁
   refine ⟨C₀, fun C C' hC => ?_⟩
@@ -110,4 +110,4 @@ theorem traceProjectionValuationBound_holds [PureShimuraBounds2.T.Sc] (main_stat
       rw [Int.cast_zero, zero_smul]
       exact (s.R'.norm_charpoly_root_le _ hw).1 _ (by have := compl_proj_mulVec_mem_torus s.R' (Pi.single k 1); rwa [mulVec_single_one] at this)))) (fun p => hEq p k) p
   exact this
-end PureShimura2.hEAux7.Instances3
+end PureShimura2.PadicLevelBounds.Instances3

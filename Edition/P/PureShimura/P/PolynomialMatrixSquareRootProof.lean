@@ -15,7 +15,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.PolynomialMatrixSquareRoots
+namespace PureShimura2.SubdataAndModularForms.PolynomialMatrixSquareRoots
 open Matrix Polynomial Finset
 section
 variable {R : Type} [CommRing R] (n : ℕ)
@@ -25,4 +25,4 @@ theorem polynomial_matrix_square_root_exists : PolynomialMatrixSquareRoot := fun
   have := PureShimuraBounds2.WeightedTensor.FieldInequalityAt.logDetDefect l
   have := PureShimuraBounds2.WeightedTensor.FieldInequalityAt.logDetDefect l'
   exact ⟨c, r, h⟩
-end PureShimura2.hPowDiv2.PolynomialMatrixSquareRoots
+end PureShimura2.SubdataAndModularForms.PolynomialMatrixSquareRoots

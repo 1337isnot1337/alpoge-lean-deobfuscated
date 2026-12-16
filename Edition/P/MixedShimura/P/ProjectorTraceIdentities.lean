@@ -135,7 +135,7 @@ theorem beta (nz : ThetaNonvanishing4) : PointedDifferentialAlgebra.TraceBoundsF
   generalize ha : c * ((r * (Y + 2)) ^ 2 + 1) = a at ok
   have hRealMatrixEq : ∀ i j, realMatrix (hqFixed q v₀) i j = v₀ i j / q := fun i j => by simp [realMatrix, hqFixed, div_eq_inv_mul]
   have hKey : ∀ (A : ReducedFourVertexData r ℤ), (∀ i j, |A i j| ≤ Y + 2) → ∀ N', N' ∣ 2 * D ^ 2 * 2 * q → ∀ x : SymplecticIndex g × Fin r → ℤ,
-      withinBounds k' Z (r * a) (r * a) ((∏ j, twistedTranslate (-J (Fin g) ℤ) (survives N' fun i => x (i, j)) (hErrorNonneg2.realOrder (tau2 T))
+      withinBounds k' Z (r * a) (r * a) ((∏ j, twistedTranslate (-J (Fin g) ℤ) (survives N' fun i => x (i, j)) (ThetaAndLieBounds.realOrder (tau2 T))
         fun i => flattenMatrix ((lowerUnit T + realMatrix (hqFixed q v₀)) * A.map (Int.cast : ℤ → ℝ)) (i, j)) *
           ex ((∑ j, intQuadraticForm (shiftedCentralBlock T (hqFixed q v₀)) fun i => A i j) / 2) / ϑ ^ r) := fun A hA N' d x => by
     have := withinBounds.abelianProd (k := k') (Z := Z) (a := a) (b := a) Finset.univ
@@ -151,8 +151,8 @@ theorem beta (nz : ThetaNonvanishing4) : PointedDifferentialAlgebra.TraceBoundsF
       ← ex_sum3, ← Finset.sum_div] at this
     simp only [thetaTranslate_eq_lowerTail]
     exact this
-  have hTheta := ((hErrorNonneg2.theta_standard_rational E.fr.hOneLeL4 E.fr.hSetup (hErrorNonneg2.dist2 E.fr.hOneLeL4) g).2 _ hτ).1
-  have hNz := nz _ _ _ _ g hTheta (hErrorNonneg2.two_pow_d_le_D g _ hτ)
+  have hTheta := ((ThetaAndLieBounds.theta_standard_rational E.fr.hOneLeL4 E.fr.hSetup (ThetaAndLieBounds.dist2 E.fr.hOneLeL4) g).2 _ hτ).1
+  have hNz := nz _ _ _ _ g hTheta (ThetaAndLieBounds.two_pow_d_le_D g _ hτ)
   have two : ∀ A B : ReducedFourVertexData r ℤ, (∀ i j, |A i j| ≤ Y + 2) → (∀ i j, |B i j| ≤ Y + 2) →
       (D : ℝ)⁻¹ • ((2 : ℝ) • ThetaMatrixArithmetic.realMatrix (queryKey P) - (D : ℝ) • 1) *ᵥ flattenMatrix ((lowerUnit T + realMatrix (hqFixed q v₀)) * A.map (Int.cast : ℤ → ℝ)) =
         flattenMatrix ((lowerUnit T + realMatrix (hqFixed q v₀)) * B.map (Int.cast : ℤ → ℝ)) → ∃ F G : ℂ, F ≠ 0 ∧ withinBounds k' Z (r * a) (r * a) F ∧

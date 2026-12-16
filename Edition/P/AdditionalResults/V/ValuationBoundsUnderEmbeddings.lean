@@ -205,7 +205,7 @@ theorem ht (al : AlgebraicDependenceBound4) (valuation5 : NullstellensatzBound) 
     ⟨E.F, inferInstance, inferInstance, algebraMap E.F Qbar, τ.codRestrict E.F a, fun i => ⟨x i, b (x i).2⟩, rfl, fun _ => rfl, c⟩
   have hEvalCompat : ∀ [Algebra ℤ K.F] (P : MvPolynomial κ ℤ), σ (aeval ξ P) = algebraMap K.F Qbar (aeval x P) := fun P => by rw [ringHom_aeval4, ringHom_aeval4, _root_.funext x1]
   have hLogHouseEq : ∀ {ι : Type} [Fintype ι] (a : ι → K.F) (b : ι → E), (∀ i, σ (b i) = algebraMap K.F Qbar (a i)) → SupplementaryConditions.logHouse a = SupplementaryConditions.logHouse b := fun a b h =>
-    (SupplementaryConsequences.C.hTensor4.affineHeight_comp_embedding _ a).symm.trans ((congrArg algebraicTupleLogHeight (_root_.funext h).symm).trans (SupplementaryConsequences.C.hTensor4.affineHeight_comp_embedding σ b))
+    (SupplementaryConsequences.C.PolynomialHeightBounds.affineHeight_comp_embedding _ a).symm.trans ((congrArg algebraicTupleLogHeight (_root_.funext h).symm).trans (SupplementaryConsequences.C.PolynomialHeightBounds.affineHeight_comp_embedding σ b))
   replace s1 := fun l => up baseEmbed (s1 l)
   replace s2 := s2 E baseEmbed
   replace conclusion_of_auxiliary_hypotheses := conclusion_of_auxiliary_hypotheses E baseEmbed
@@ -226,7 +226,7 @@ theorem ht (al : AlgebraicDependenceBound4) (valuation5 : NullstellensatzBound) 
   replace v0 := (f2 ξ m).1 v0
   refine ⟨by rw [hAevalSumElim]; exact (map_ne_zero σ).2 v0.1.1, fun a β hβ => ?_⟩
   rw [_root_.funext fun i => hAevalSumElim (p a i), show algebraicTupleLogHeight (fun i => σ (ev ξ (m ∘ inl) (p a i))) = SupplementaryConditions.logHouse fun i =>
-    ev ξ (m ∘ inl) (p a i) / ev ξ (m ∘ inl) q from (SupplementaryConsequences.C.hTensor4.affineHeight_comp_embedding σ fun i => ev ξ (m ∘ inl) (p a i)).trans
+    ev ξ (m ∘ inl) (p a i) / ev ξ (m ∘ inl) q from (SupplementaryConsequences.C.PolynomialHeightBounds.affineHeight_comp_embedding σ fun i => ev ξ (m ∘ inl) (p a i)).trans
       ((SupplementaryConditions.logHouse_smul _ (inv_ne_zero v0.1.2)).symm.trans (congrArg _ (_root_.funext fun i => (div_eq_inv_mul _ _).symm))),
     hLogHouseEq (fun k => aeval x (s a k)) (fun k => aeval ξ (s a k)) fun k => hEvalCompat (s a k)]
   have u0 : ∀ β i, ev (ξ ∘ S) m (u β i) ≠ 0 := fun β i => Finset.prod_ne_zero_iff.1

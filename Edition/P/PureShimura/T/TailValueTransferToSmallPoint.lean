@@ -8,7 +8,7 @@ import P.PureShimura.E.ExplicitSizeCostBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.E
+namespace PureShimura2.SubdataAndModularForms.E
 open Matrix Complex PureShimura2.L Metric Finset
 open W (isIrreducibleDatum boundedIntegralGeneratorData realSquareMatrix IsReduced2 isLieEmbeddingWithBasepoint IsTrivialOn norm2)
 open EntrywiseAnalyticAt (hasFamilySizeWithAdvice blockMinGram tensor2)
@@ -154,8 +154,8 @@ theorem _root_.PureShimuraBounds2.TorusRealizesGoodSet.Approx4.auxNode : PureShi
       norm_pow, norm_inv, mul_assoc, ← mul_assoc (_ ^ k), ← mul_pow, inv_mul_cancel₀ z, one_pow, one_mul]
   obtain ⟨x', u, v, l⟩ := tail_value_transfer_to_small_point tr hBound106 gp successiveMinimum center2 (EntrywiseAnalyticAt.P.channelSide hy) D (Z := Z) ⟨⟨hI.1.1, fun x m => e.ge (hI.1.2 x (e.le m))⟩, hI.2.1, hI.2.2.1,
     e.ge hy⟩ hP ir hNormHeight2 hMuLeR hm hcLeR matrixCentralizer thetaAtLevel hDValid hRankData (fun ω o => A.mem_span_rational_commutant fun x => by
-      rw [(Matrix.mul_one ω).symm.trans (o.trans (Matrix.one_mul P)), hP.2.2 x]) hK6 (hDivMulLe.Std.isHolomorphic_mul_pow ((hTrAux f).1 hf) hjSpec.1 k)
+      rw [(Matrix.mul_one ω).symm.trans (o.trans (Matrix.one_mul P)), hP.2.2 x]) hK6 (ModularFunctionBounds.Std.isHolomorphic_mul_pow ((hTrAux f).1 hf) hjSpec.1 k)
     (fun x m => (hSliceEq x m.1).trans_le (b x ((fx x).1 m))) ((fx x).2 auxiliary_comparison) ((one_mulVec x).symm ▸ exceptionRateNNReal)
   exact ⟨x', (fx _).1 u, one_mulVec x' ▸ v, by rwa [hSliceEq _ u.1, hSliceEq _ (e.ge auxiliary_comparison.1)] at l⟩
 
-end PureShimura2.hPowDiv2.E
+end PureShimura2.SubdataAndModularForms.E

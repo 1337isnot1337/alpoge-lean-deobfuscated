@@ -80,7 +80,7 @@ theorem newtonSolution_eq (f : Fin s → MvPolynomial (Fin s) (WittVector p K)) 
   rw [ht]
 
 omit [CharP K p] in
-theorem hPolarFamily {S : Type} [CommRing S] [CharP S p] [Algebra K S] (Ψ : Filtration2 S)
+theorem eval2_coeff_succ_mem_filtration {S : Type} [CommRing S] [CharP S p] [Algebra K S] (Ψ : Filtration2 S)
     (hMono14 : Monotone Ψ.F) (hc : ∀ r : K, algebraMap K S r ∈ Ψ.F 0) (κ α β g : ℕ)
     (P : MvPolynomial (Fin s) (WittVector p K)) (hP : P.totalDegree ≤ g)
     (b : Fin s → WittVector p S)
@@ -243,7 +243,7 @@ theorem newtonSolution_mem_filtration (f : Fin s → MvPolynomial (Fin s) (WittV
       (τ : ℤ) * (p : ℤ) ^ (k + 1) + (α * (k + 1) - β - τ : ℤ) * (p : ℤ) ^ (k + 1) := by ring
   rw [hsplit]
   refine sum_mem fun l _ => Ψ.mul (hM k i l) (sub_mem (hY k l hk) ?_)
-  refine hPolarFamily p Ψ hMono14 hc κ α β g (f l) (hf l) _ k ?_ ?_ ?_ _ ?_ ?_ ?_
+  refine eval2_coeff_succ_mem_filtration p Ψ hMono14 hc κ α β g (f l) (hf l) _ k ?_ ?_ ?_ _ ?_ ?_ ?_
   · intro l'
     rw [WittDegree.DegreeBounds2.coeff_translateWitt, ite_eq_left_of_eq_true _ _ (eq_true (Nat.zero_le k))]
     exact h0 l'

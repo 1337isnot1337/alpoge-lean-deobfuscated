@@ -12,7 +12,7 @@ set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 noncomputable section
 namespace PureShimuraBounds2.Closure3.right2
-open PureShimura2 PureShimuraBounds2.K PureShimuraBounds2.U.isDefinedAtLevel PureShimuraBounds2.F.hMulLe17
+open PureShimura2 PureShimuraBounds2.K PureShimuraBounds2.U.isDefinedAtLevel PureShimuraBounds2.F.TowerBounds
 
 theorem auxiliary_power_bounds {b₀ b k κ : ℕ} (n δ e : ℕ) (h : 16 ≤ b) (l₀ : b₀ ≤ b) (l₁ : k ≤ b) (l : 16 * b * b ≤ κ) :
     slotDegree 3 b * ((slotDegree 3 b₀ * (countingSlotDegree n b₀ (k * δ + 1) (16 * b₀ * (b * e)) + 1)) ^ 8 +
@@ -28,17 +28,17 @@ theorem auxiliary_power_bounds {b₀ b k κ : ℕ} (n δ e : ℕ) (h : 16 ≤ b)
   have u' : k * δ + 1 + 16 * b₀ * 1 + b₀ ≤ (δ + e + κ) ^ 2 := by omega
   have hKappaLeSum : κ ≤ δ + e + κ := le_add_self
   generalize δ + e + κ = x at *
-  have z := F.hMulLe17.exponent_le_slotDegree (2 + (n ^ 2 + 60)) x
-  have w : slotDegree 3 b ≤ slotDegree (2 + (n ^ 2 + 60)) x := F.hMulLe17.slot_degree_mono (by omega) (by omega)
+  have z := F.TowerBounds.exponent_le_slotDegree (2 + (n ^ 2 + 60)) x
+  have w : slotDegree 3 b ≤ slotDegree (2 + (n ^ 2 + 60)) x := F.TowerBounds.slot_degree_mono (by omega) (by omega)
   have v : ∀ {t}, t ≤ x ^ 2 → (slotDegree 3 b₀ * (slotDegree (n ^ 2 + 60) t + 1)) ^ 8 ≤ slotDegree (2 + (n ^ 2 + 60)) x ^ 24 := fun u => by
-    have v := (F.hMulLe17.slot_degree_mono (le_refl (n ^ 2 + 60)) (u.trans (F.hMulLe17.pow_le_slot_degree_two (by omega) (by omega)))).trans_eq (slotDegree_add ..).symm
+    have v := (F.TowerBounds.slot_degree_mono (le_refl (n ^ 2 + 60)) (u.trans (F.TowerBounds.pow_le_slot_degree_two (by omega) (by omega)))).trans_eq (slotDegree_add ..).symm
     generalize slotDegree (2 + (n ^ 2 + 60)) x = y at *
     exact (Nat.pow_le_pow_left (Nat.mul_le_mul ((slot_degree_mono_arg 3 l₀).trans w) ((Nat.succ_le_succ v).trans
       (by nlinarith : y + 1 ≤ y * y))) 8).trans_eq (by ring)
   have v1 := v u
   have v2 := v u'
-  refine le_trans ?_ (((F.hMulLe17.pow_le_slot_degree_two (k := 1 + 25 * b) (by omega) (by omega)).trans_eq (slotDegree_add (2 + (n ^ 2 + 60)) 2 x).symm).trans
-    (F.hMulLe17.slot_degree_mono (by omega) le_rfl))
+  refine le_trans ?_ (((F.TowerBounds.pow_le_slot_degree_two (k := 1 + 25 * b) (by omega) (by omega)).trans_eq (slotDegree_add (2 + (n ^ 2 + 60)) 2 x).symm).trans
+    (F.TowerBounds.slot_degree_mono (by omega) le_rfl))
   generalize slotDegree (2 + (n ^ 2 + 60)) x = y at *
   have p : 0 < y ^ 24 := pow_pos (by omega) _
   have p' : y ^ 24 * 3 ≤ y ^ 25 := Nat.mul_le_mul_left _ (by omega)

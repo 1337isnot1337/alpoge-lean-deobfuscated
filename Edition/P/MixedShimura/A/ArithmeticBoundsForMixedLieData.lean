@@ -13,7 +13,7 @@ noncomputable section
 namespace MixedShimura2.MixedArithmeticBounds
 open Matrix Complex NumberField Siegel2
 open MixedShimura2.Special2 (ComplexSubfield projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio valClosure beta2 depth4 UniformFrobeniusCondition GaloisTransportOfNormalizer GlobalSections2 HasPairedFlagTransfer hNPos4 BoundedSeminormKernelGenerators)
-open Siegel2.hErrorNonneg2 (Support2 HasIntegralHeightBound IsOptimalLieSubalgebra)
+open Siegel2.ThetaAndLieBounds (Support2 HasIntegralHeightBound IsOptimalLieSubalgebra)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
@@ -34,10 +34,10 @@ def IsCentralRelationSpace (s : CoordinateFamily r) (U : Submodule ℚ (MixedShi
 
 def BasePeriodBounds : Prop := ∀ g (c : ℝ), 0 < c → EventuallyOnPositiveMultiples fun M => ∃ e : ℕ, ∀ (τ : CoordinateFamily g) k η, IsReduced3 c τ → Support2 M k τ → HasIntegralHeightBound M k τ η →
   let P := (Module.finrank ℚ k + η + 2) ^ e
-  (∀ i j, |hcLe2 τ i j| ≤ P) ∧ imaginaryTrace τ ≤ P ∧ ThetaMatrixArithmetic.Small2 (ThetaMatrixArithmetic.IntLatticeEnd (-hcLe2 τ)) P ∧ ∃ 𝔩, IsOptimalLieSubalgebra 𝔩 τ ∧ ThetaMatrixArithmetic.Small2 (hErrorNonneg2.intStep 𝔩) P
+  (∀ i j, |hcLe2 τ i j| ≤ P) ∧ imaginaryTrace τ ≤ P ∧ ThetaMatrixArithmetic.Small2 (ThetaMatrixArithmetic.IntLatticeEnd (-hcLe2 τ)) P ∧ ∃ 𝔩, IsOptimalLieSubalgebra 𝔩 τ ∧ ThetaMatrixArithmetic.Small2 (ThetaAndLieBounds.intStep 𝔩) P
 def QuadraticFieldExtensionBound : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ C : ℕ, ∀ (τ : CoordinateFamily g) k, Support2 M k τ → ∃ k₁ : ComplexSubfield, FiniteDimensional ℚ k₁ ∧ k ≤ k₁ ∧
   Module.finrank ℚ k₁ ≤ C * Module.finrank ℚ k ^ 2 ∧ ∀ r (v : MixedShimura2.IsPowerProductForm g r ℝ) k', k₁ ≤ k' →
-    (∀ j, firstRadius k' (valClosure (-J (Fin g) ℤ) (hErrorNonneg2.realOrder τ) M (vᵀ j))) → GaloisTransportAlongLattice (-J (Fin g) ℤ) (hErrorNonneg2.realOrder τ) k' v
+    (∀ j, firstRadius k' (valClosure (-J (Fin g) ℤ) (ThetaAndLieBounds.realOrder τ) M (vᵀ j))) → GaloisTransportAlongLattice (-J (Fin g) ℤ) (ThetaAndLieBounds.realOrder τ) k' v
 def NormalizedEvaluationBound : Prop := ∀ g, ∃ e : ℕ, ∀ r M, 4 ∣ M → 0 < M → ∀ T ∈ siegelBlockMatrices g r, ∀ c₀, thetaConstantAtLevel M (tau2 T) c₀ ≠ 0 →
   ∀ (N n : ℕ) (x : SymplecticIndex g → ℤ) (m : Fin r → ℤ), 0 < N → ∑ j, |m j| ≤ n → Le (e * (n ^ 2 + 1))
     ![thetaFourierTerm T (ThetaMatrixArithmetic.survives N x) m / thetaConstantAtLevel M (tau2 T) c₀] ((fun p : Fin 2 × _ => ![1, 1 / 2] p.1 * coordinateRatio (co M T) p.2) ^ (e * (n ^ 2 + 1)))
@@ -73,12 +73,12 @@ def ConjugatedNormalizerSizeBound : Prop := ∀ g r, ∃ c : ℕ, ∀ (𝔩 𝔢
     (jacobiBlockMatrix 1 (hqFixed q v₀) (hqFixed q' s₀))⁻¹ = toSubmodule2 c a v S ∧ IsInfinitesimallySymplectic a ∧ (∃ b ∈ 𝔩, a - b ∈ 𝔢) ∧ ∀ w ∈ U, a * w ∈ U) →
   SpannedByBounded 𝔥.toSubmodule ((X + 2) ^ c)
 def periodMatrix3 : Prop := ∀ g (c : ℝ), 0 < c → EventuallyOnPositiveMultiples fun M => ∀ r, ∃ e : ℕ, ∀ (T : CoordinateFamily (g + r)) k (X : ℕ), IsReducedMixedPoint c T → HasBoundedArithmeticData M T k X →
-  ∃ (𝔩 : Lie g) (q : ℕ) (v₀ : MixedShimura2.IsPowerProductForm g r ℤ) (U : _), IsOptimalLieSubalgebra 𝔩 (tau2 T) ∧ ThetaMatrixArithmetic.Small2 (hErrorNonneg2.intStep 𝔩) ((X + 2) ^ e) ∧
+  ∃ (𝔩 : Lie g) (q : ℕ) (v₀ : MixedShimura2.IsPowerProductForm g r ℤ) (U : _), IsOptimalLieSubalgebra 𝔩 (tau2 T) ∧ ThetaMatrixArithmetic.Small2 (ThetaAndLieBounds.intStep 𝔩) ((X + 2) ^ e) ∧
     ThetaMatrixArithmetic.Small2 (ThetaMatrixArithmetic.IntLatticeEnd (-hcLe2 (tau2 T))) ((X + 2) ^ e) ∧ 0 < q ∧ q ≤ (X + 2) ^ e ∧ (∀ i j, |v₀ i j| ≤ (X + 2) ^ e) ∧
     SpannedByBounded U ((X + 2) ^ e) ∧ IsVectorRelationSpace (tau2 T) (lowerUnit T) (hqFixed q v₀) U
 
 structure Ext : Prop where
-  fr : hErrorNonneg2.Frame
+  fr : ThetaAndLieBounds.Frame
   hCombined3 : ThetaMatrixArithmetic.IntegralScalingHeightBound
   thetaArith : ThetaMatrixArithmetic.AnalyticRigidity
   zero_add_shift_eq_mixed_add_zero : LieBlockAlgebraStatement ∧ JacobiGroupLiftStatement ∧ MixedCoordinateStatement ∧ ComplexStructureEquivariance ∧ MumfordTateAlgebraStatement ∧ ConjugationTransportStatement ∧ UnipotentDecompositionStatement

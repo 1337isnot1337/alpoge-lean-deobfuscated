@@ -10,7 +10,7 @@ import P.MixedShimura.S.SymplecticOrthogonalComplementEstimates
 set_option autoImplicit false
 set_option linter.deprecated false
 noncomputable section
-namespace MixedShimura2.hCoordBounds
+namespace MixedShimura2.ParabolicLieAlgebraBounds
 open Matrix Complex Siegel2 Filter Topology
 open GrowthBounds (E ScaleAtLeast65536 Le)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -70,7 +70,7 @@ theorem parabolic_parts_bounded (m1 : LieBlockAlgebraStatement) {𝔮 : Lie (g +
     rwa [e, e2]
 def isGenericCommutant (𝔫 : Lie g) (t : MatrixFamily g ℚ) : Prop := ∀ τ, Siegel2.TorsionMatrixCompatibility 𝔫 τ → ∃ τ' ∈ Siegel2.lieLocus 𝔫 τ, hcLe2 τ' * toR t = toR t * hcLe2 τ' ∧
   ∀ A ∈ 𝔫, A * t = t * A → hcLe2 τ' * toR A = toR A * hcLe2 τ'
-theorem exists_small_generic_element (overflow_le_bucket_capacity : SpecialLieStructure) (t1 : hErrorNonneg2.HeightSizeComparisons) (g R : ℕ) (d1 : Fintype.card (SymplecticIndex g) ≤ R) (d2 : Fintype.card (SymplecticIndex g × SymplecticIndex g) ≤ R) :
+theorem exists_small_generic_element (overflow_le_bucket_capacity : SpecialLieStructure) (t1 : ThetaAndLieBounds.HeightSizeComparisons) (g R : ℕ) (d1 : Fintype.card (SymplecticIndex g) ≤ R) (d2 : Fintype.card (SymplecticIndex g × SymplecticIndex g) ≤ R) :
     ∃ f, Place2 18 R f ∧ ∀ (𝔫 : Lie g) X, SpannedByBounded 𝔫.toSubmodule X → ∃ t ∈ 𝔫, HasBoundedIntEntries (f X) t ∧ isGenericCommutant 𝔫 t := by
   have k := kernel_bound_explicit_poly R (SymplecticIndex g × SymplecticIndex g)
   have n := Place2.const R (Fintype.card (SymplecticIndex g))
@@ -209,7 +209,7 @@ theorem decomposition_transport_conj (routing_lower_bound : GramDeterminantBound
   rw [nonsing_inv_nonsing_inv _ hu] at ack_iterate_bound
   exact ⟨T', a1, ack_iterate_bound ▸ hAuxOfMem, ((h6 _ _ ci).2.2 T' a1.1).2.2.2.symm.trans a3⟩
 
-theorem zilber_pink_statement_holds (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hLocalUnif2 : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (s1 : WeightedSlTwoNormEstimate) (mulVec_eq_zero_of_det_ne_zero : ReducedBoundProperties) (t1 : hErrorNonneg2.HeightSizeComparisons) (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement)
+theorem zilber_pink_statement_holds (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (hLocalUnif2 : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (s1 : WeightedSlTwoNormEstimate) (mulVec_eq_zero_of_det_ne_zero : ReducedBoundProperties) (t1 : ThetaAndLieBounds.HeightSizeComparisons) (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement)
     (hPullData : ComplexStructureEquivariance) (hPullCompat : MumfordTateAlgebraStatement) (hAuxBound24 : ConjugationTransportStatement) (hAdmissible42 : UnipotentDecompositionStatement) (hInput33 : WeaklySpecialLatticeStatement) (hModel16 : PointedDifferentialAlgebra.UniformSiegelReductionBound) (hgZero2 : ZilberPink3.UniformThetaBoundsAndRelations) (mu : ZilberPink3.boundedModelExistence) :
     ZilberPink3.BoundedLieDecomposition := by
   intro g M lv r R₀ hBounds 𝔲 𝔫 T hN hu' hS
@@ -319,4 +319,4 @@ theorem zilber_pink_statement_holds (l1 : coefficientNorm2) (routing_lower_bound
       ((Nat.le_add_left _ _).trans (Nat.le_add_right _ _)))
       (generator_bound_mono (boundedBasis_of_definingEquations ((definingEquations_of_boundedBasis r1).inf2 (orthogonal_bounded_equations s1 (logDeriv2 g r ℚ) fun x hx => boundedInt_iff_entries.2 fun i j =>
         (hx.translateWitt.mul (symplectic_form_int_bounded.mul (boundedInt_single i j))).exists_int_trace_le_card_mul))) (Nat.le_add_left _ _)) (generator_bound_mono r2 (by omega))
-end MixedShimura2.hCoordBounds
+end MixedShimura2.ParabolicLieAlgebraBounds

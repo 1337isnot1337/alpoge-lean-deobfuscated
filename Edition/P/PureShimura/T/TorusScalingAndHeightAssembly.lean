@@ -9,10 +9,10 @@ import P.PureShimura.G.GaloisFieldCompositumLemmas
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.HeightsFromUniform
+namespace PureShimura2.PadicLevelBounds.HeightsFromUniform
 open Matrix Finset LiftedCellExistence ModularImageIndex PureShimura2.L
 open E (ComplexSubfield)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 section
 variable {n : ℕ} {L : LieLattice2 n} {K : Type} [Field K] {a y : Vec2 n K} {c : ℕ} {i : ℤ}
 theorem mem_wt_iff2 : y ∈ wt L a i ↔ ad L K a *ᵥ y = (i : K) • y := Module.End.mem_eigenspace_iff
@@ -170,4 +170,4 @@ theorem composeLeft (pl : BoundedSplitPrimeForPairs) {l : pairConsistencyIndicat
   exact fun i j => (v.nm _).ge.trans (by
     simpa using (mono46 this (le_max_left _ _)).add (mono46 entryBound_one (le_max_right _ _)) i j)
 end
-end PureShimura2.hEAux7.HeightsFromUniform
+end PureShimura2.PadicLevelBounds.HeightsFromUniform

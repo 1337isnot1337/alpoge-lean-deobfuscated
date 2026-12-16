@@ -10,7 +10,7 @@ import P.PureShimura.C.ComplexStructureEigenspaces
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.N.hBound6
+namespace PureShimura2.N.NilpotentOrbitDegeneration
 open Matrix Complex Filter Topology PureShimura2.L
 open NormedSpace (exp)
 variable (D : Datum2)
@@ -143,4 +143,4 @@ theorem reduce2 (s2 : Siegel2.WeightedMaximum) (P : IntGL D.n) {c : ℝ} (c0 : 0
   · have := b i u
     rwa [k, single_dotProduct, one_mul] at this
 
-end PureShimura2.N.hBound6
+end PureShimura2.N.NilpotentOrbitDegeneration

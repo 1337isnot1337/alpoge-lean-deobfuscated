@@ -11,7 +11,7 @@ noncomputable section
 
 open MvPolynomial ArithmeticCore.V.SchemeSetting2 ArithmeticCore.ImportedLogarithmicSpecialAck
 
-namespace ArithmeticCore.hValuation16.SexticParameterModel
+namespace ArithmeticCore.DiagonalCubicParameters.SexticParameterModel
 
 theorem quadratic_power_change_coordinate (f w g : RatFunc ℚ) (hw : w ≠ 0) (hg : g ≠ 0)
     (hD : KaehlerDifferential.D ℚ (RatFunc ℚ) w = g • KaehlerDifferential.D ℚ (RatFunc ℚ) RatFunc.X) :
@@ -115,4 +115,4 @@ theorem sextic_quadratic_forms_regular : sexticDivisorData.HasIndependentRegular
   · fin_cases i
     simp [power2, coeff, base_proof, smul_smul, div_eq_mul_inv]
 
-end ArithmeticCore.hValuation16.SexticParameterModel
+end ArithmeticCore.DiagonalCubicParameters.SexticParameterModel

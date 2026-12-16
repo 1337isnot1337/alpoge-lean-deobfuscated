@@ -7,7 +7,7 @@ translations on theta values.
 import P.MixedShimura.T.ThetaArithmeticStatementInterfaces
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura2.MixedArithmeticBounds.hTwoLeShift
+namespace MixedShimura2.MixedArithmeticBounds.ThetaTranslationPairing
 open Matrix Complex MixedShimura2.Special2
 open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives twistedTranslate thetaChar cellsFromWires IsRat)
 variable {ι : Type} [Fintype ι] {E : Matrix ι ι ℤ} {θ : (ι → ℝ) → ℂ}
@@ -145,4 +145,4 @@ theorem theta_structure_properties : ThetaStructureProperties := by
         simp only [smul_eq_mul]; push_cast; field_simp; ring
     exact (mul_eq_zero.1 (congrFun this i)).resolve_right (hc i)
 
-end MixedShimura2.MixedArithmeticBounds.hTwoLeShift
+end MixedShimura2.MixedArithmeticBounds.ThetaTranslationPairing

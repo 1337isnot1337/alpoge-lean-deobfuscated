@@ -8,7 +8,7 @@ import P.PureShimura.C.ChartVectorFieldCalculus
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.HeightSizeComparisons.hFLe3
+namespace PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds
 open PureShimura2 PureShimura2.L Matrix Complex
 open PureShimura2.FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (holoProj_mulVec_eq antiholoProj_mulVec_eq adjoint_holoProj_eigen adjoint_antiholoProj_eigen holoProj_eq_self_of_eigen positive_proj_eq_self_of_eigen_I)
 variable {D : Datum2} {N : ℕ}
@@ -183,4 +183,4 @@ def WeightedSlTwoNormEstimate : Matrix (smallCols K.N ⊕ Fin D.n) (Fin D.n) ℂ
 theorem weighted_rows_mul_conj_proj : WeightedSlTwoNormEstimate K * D.bracket2 D.y₀ = WeightedSlTwoNormEstimate K := by
   simp only [WeightedSlTwoNormEstimate, fromRows_mul, Matrix.zero_mul, ← lift_mul_killing_eq_conj_proj K, mul_mul_of_mul_eq (killing_mul_lift_eq_one K), Matrix.one_mul]
 
-end PureShimuraBounds2.HeightSizeComparisons.hFLe3
+end PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds

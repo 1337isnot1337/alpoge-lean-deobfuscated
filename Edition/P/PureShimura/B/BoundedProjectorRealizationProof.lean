@@ -12,13 +12,13 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.NilpotentWeightDecomposition
+namespace PureShimura2.PadicLevelBounds.NilpotentWeightDecomposition
 open Matrix Finset PureShimura2.L CellAssignment ModularImageIndex
 section
 variable {n : ℕ} {L : LieLattice2 n} {K : Type} [Field K] {h y z : Vec2 n K} {g : GL (Fin n) K} {i j : ℤ}
 end
 set_option maxHeartbeats 800000 in
-theorem bounded_projector_realization_core [PureShimuraBounds2.T.Sc] (hCompat69 : PureShimura2.hEAux7.T.NilpotentExpEstimates) (intervalGrading : PureShimura2.hEAux7.T.GoodReductionBound2) (left_independent_input_proof : PadicCosetCountBound) : PureShimura2.hEAux7.T.BoundedProjectorRealization := by
+theorem bounded_projector_realization_core [PureShimuraBounds2.T.Sc] (hCompat69 : PureShimura2.PadicLevelBounds.T.NilpotentExpEstimates) (intervalGrading : PureShimura2.PadicLevelBounds.T.GoodReductionBound2) (left_independent_input_proof : PadicCosetCountBound) : PureShimura2.PadicLevelBounds.T.BoundedProjectorRealization := by
   intro c
   obtain ⟨baseExponent, hSpec52⟩ := exp_congruence_core hCompat69 c
   obtain ⟨_, hExistsPermutation⟩ := weight_projectors_core intervalGrading c
@@ -149,4 +149,4 @@ theorem bounded_projector_realization_core [PureShimuraBounds2.T.Sc] (hCompat69 
     (div_pos (p _) (p _)).le)).trans this
   rw [mul_inv_le_iff₀ (p _), ← mul_div_assoc, div_le_iff₀ (p _), ← pow_add, ← pow_add] at this
   exact this.trans (pow_le_pow_of_le4 (by linarith))
-end PureShimura2.hEAux7.NilpotentWeightDecomposition
+end PureShimura2.PadicLevelBounds.NilpotentWeightDecomposition

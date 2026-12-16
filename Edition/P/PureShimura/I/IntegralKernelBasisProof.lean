@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix
 theorem integral_kernel_basis_bounds_holds : IntegralKernelBasisBounds := by
   intro n
@@ -175,4 +175,4 @@ theorem integral_kernel_basis_bounds_holds : IntegralKernelBasisBounds := by
     have hfin := factorial_bound_le_pow n X hX2 hNLeX
     have := (hNBound2.trans hfin).trans (hPowLe (8 * n ^ 2 + 15 * n) (by omega))
     exact_mod_cast this
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

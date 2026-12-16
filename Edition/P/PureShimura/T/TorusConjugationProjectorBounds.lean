@@ -9,7 +9,7 @@ import P.PureShimura.P.PadicLieGroupUnipotentApproximationFramework
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 open L (harm)
 
@@ -460,4 +460,4 @@ theorem bounded_diagonalization_of_projectors (hG : GoodReductionBound2) : Bound
     exact div_le_div_of_nonneg_right (pow_le_pow_right₀ hb1 (by omega)) (by positivity)
   · rw [e2]; exact vecBound_mono2 (torus_inv_vecBound_of_kt d hg hk y hy hb) (le_self_pow₀ hb1 (by omega))
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

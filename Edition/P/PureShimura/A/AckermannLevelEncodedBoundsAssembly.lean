@@ -10,7 +10,7 @@ import P.PureShimura.M.MatrixTwistAndBoundPolynomialAssembly
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H.hMonoParams
+namespace PureShimura2.ModelValuationsAndHeights.H.IntegralityAndLevelBounds
 open MvPolynomial W V K Matrix LevelReduction
 open BoundedIntegralClosure (AlgebraicIntegers bounded_integrality_closure)
 open Closure4 (boundedIntegral_mono)
@@ -20,15 +20,15 @@ theorem bound_polynomial_encoded {bound23 : ℕ} (hContainsSL : PureShimuraBound
   repeat' first | (with_reducible first | apply PureShimuraBounds2.Schedule.growth_add2 hContainsSL | apply PureShimuraBounds2.Schedule.pm hContainsSL | apply PureShimuraBounds2.Schedule.scale2 hContainsSL | exact PureShimuraBounds2.Schedule.growth_id hContainsSL | exact PureShimuraBounds2.Schedule.weight_polynomial_matrix_bound hContainsSL | exact PureShimuraBounds2.Schedule.two_pow_mono hContainsSL | exact PureShimuraBounds2.Schedule.hStep16 hContainsSL | apply PureShimuraBounds2.Schedule.growth_const2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | (apply PureShimuraBounds2.Setup6.standardProductBasis; assumption) | assumption) | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide)
 theorem nested_power_bound_encoded {bound23 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 bound23) {a b : ℕ} (_ : a ≤ bound23) (_ : b ≤ PureShimuraBounds2.A 20 bound23) : PureShimuraBounds2.Schedule.PolynomialGrowth2 (PureShimuraBounds2.A 21 bound23) fun x => ((x + 3) ^ a + 1 + x + 2) ^ b := by
   repeat' first | (with_reducible first | apply PureShimuraBounds2.Schedule.growth_add2 hContainsSL | apply PureShimuraBounds2.Schedule.pm hContainsSL | apply PureShimuraBounds2.Schedule.scale2 hContainsSL | exact PureShimuraBounds2.Schedule.growth_id hContainsSL | exact PureShimuraBounds2.Schedule.weight_polynomial_matrix_bound hContainsSL | exact PureShimuraBounds2.Schedule.two_pow_mono hContainsSL | exact PureShimuraBounds2.Schedule.hStep16 hContainsSL | apply PureShimuraBounds2.Schedule.growth_const2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL | apply PureShimuraBounds2.Setup6.ad hContainsSL | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL | apply PureShimuraBounds2.Setup6.scale2 hContainsSL | (apply PureShimuraBounds2.Setup6.standardProductBasis; assumption) | assumption) | exact PureShimuraBounds2.Setup6.constantLift hContainsSL (by decide)
-end PureShimura2.hLtMulDivSucc.H.hMonoParams
-namespace PureShimura2.hLtMulDivSucc.H.hMonoParams
+end PureShimura2.ModelValuationsAndHeights.H.IntegralityAndLevelBounds
+namespace PureShimura2.ModelValuationsAndHeights.H.IntegralityAndLevelBounds
 open MvPolynomial W V K Matrix LevelReduction
 open BoundedIntegralClosure (AlgebraicIntegers bounded_integrality_closure)
 open Closure4 (boundedIntegral_mono)
 open Siegel2.F (AlgNumbers)
 set_option maxHeartbeats 800000 in
-theorem uniform_schedule_of_component_bounds {bound23 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 bound23) (bs : ThetaBaseExistence) (monoElt : ModelChartReductionBridge) (pr : hPowDiv2.QuotientGrowthBound) (down2 : PrimeZeroLocusOpenDense) (hAnalytic2 : WronskianJacobianBound) {n : ℕ} (h0 : n ≤ bound23)
-    (slotDegree : ∀ e ≤ n, ∃ c ≤ bound23, PureShimuraBounds2.Schedule.rowSchedule (fun h : analyticFiber => h e) c) (ch : ∃ c ≤ bound23, PureShimuraBounds2.Schedule.rowSchedule (fun h : hLtMulDivSucc.heightBound24 => h n) c)
+theorem uniform_schedule_of_component_bounds {bound23 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 bound23) (bs : ThetaBaseExistence) (monoElt : ModelChartReductionBridge) (pr : SubdataAndModularForms.QuotientGrowthBound) (down2 : PrimeZeroLocusOpenDense) (hAnalytic2 : WronskianJacobianBound) {n : ℕ} (h0 : n ≤ bound23)
+    (slotDegree : ∀ e ≤ n, ∃ c ≤ bound23, PureShimuraBounds2.Schedule.rowSchedule (fun h : analyticFiber => h e) c) (ch : ∃ c ≤ bound23, PureShimuraBounds2.Schedule.rowSchedule (fun h : ModelValuationsAndHeights.heightBound24 => h n) c)
     (hRowSchedule : ∃ c ≤ bound23, PureShimuraBounds2.Schedule.rowSchedule (fun h : ChartIntegralityStatement => h n) c) (size2 : ∀ e ≤ n, ∃ c ≤ bound23, PureShimuraBounds2.Schedule.rowSchedule (fun h : IntegralScalingExists => h e (e + 2)) c) :
     ∃ c ≤ PureShimuraBounds2.A 21 bound23, PureShimuraBounds2.Schedule.rowSchedule (fun h : H.EstimateStatement => h n) c := by
   classical
@@ -183,4 +183,4 @@ theorem uniform_schedule_of_component_bounds {bound23 : ℕ} (hContainsSL : Pure
     generalize lam * directionalJetDet D β (linearCoordinates z A) y ^ w = G, linearCoordinates z A y 0 = t at g1 s1
     field_simp
     ring
-end PureShimura2.hLtMulDivSucc.H.hMonoParams
+end PureShimura2.ModelValuationsAndHeights.H.IntegralityAndLevelBounds

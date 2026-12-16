@@ -22,7 +22,7 @@ open HermitianTransfer (PeriodRepresentation)
 open Siegel2 (CoordinateFamily MatrixFamily Lie LayeredIndex siegelProof thetaConstantAtLevel diagonal_equalizer_stable CongruentMod NonzeroScalarProportional IsReduced3 GradingRep IsAdmissibleExtension admissibleFamilies)
 open GrowthBounds (ScaleAtLeast65536 E CoordDual IsCutOutByThetaEquations)
 open GrowthBounds.U (Sub OptimalWithin2 logT OptimalCountBound)
-open hPowDiv2 (ApproximableFamily thetaChar choices)
+open SubdataAndModularForms (ApproximableFamily thetaChar choices)
 
 section
 variable {D : Datum2} {g m : ℕ} (c : PeriodRepresentation D.L D.y₀ g m) (τ : Vec2 D.n ℝ → CoordinateFamily g)

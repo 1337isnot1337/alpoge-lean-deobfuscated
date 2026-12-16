@@ -10,7 +10,7 @@ import P.PureShimura.C.CramerKernelSpanAndIntegralBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc
+namespace PureShimura2.ModelValuationsAndHeights
 open Matrix MvPolynomial
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation heightBound24 isGaussValued logDerivIntegral logDerivIntegralityExtends boundedIntegralFromGaloisBound
 
@@ -347,4 +347,4 @@ theorem local_expansion_assembly3 : LocalExpansionAssembly := by
       rw [hCoeffSpec14 j y hy, ← hc y hy]
       exact (hPsiRelation y hy j).symm
 
-end PureShimura2.hLtMulDivSucc
+end PureShimura2.ModelValuationsAndHeights

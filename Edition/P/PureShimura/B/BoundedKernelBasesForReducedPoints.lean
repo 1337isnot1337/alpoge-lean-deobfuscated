@@ -8,12 +8,12 @@ import P.PureShimura.R.RationalMatrixCastsAndReductionCounting
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
+namespace PureShimura2.SubdataAndModularForms.U
 open Matrix PureShimura2.L
 open W (realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn approxClosure SubFamily isIrreducibleDatum)
 open N.A (cartanInnerProduct IsZeroWeightSupported TriBits Dual weightFiltration6 SizeAtMost2 inducedMap mem_weightSubmodule_iff weightSubmodule_le_of_basis_mem weightSubmodule_antitone basis_mem_weightSubmodule_self cartanForm_smul)
-open N.hBound6 (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear auxHeight2 mk_eq_of_eventuallyEq isLocalThetaSystem_of_mem)
+open scoped N.NilpotentOrbitDegeneration
 variable {n : ℕ} {D : Datum2} {x u : Vec2 D.n ℝ} {P : IntGL D.n} {T : ℝ}
 
 theorem cast_dotProduct_eq (a b : Vec2 n ℤ) : ((a ⬝ᵥ b : ℤ) : ℝ) = frameZeroSet a ⬝ᵥ frameZeroSet b := by simp [dotProduct]
@@ -102,9 +102,9 @@ theorem height_bound_of_coordinate_selection {B B' : ℝ} {w x' : Vec2 D.n ℝ} 
   have sk : ∀ {a b : Vec2 D.n ℝ}, ⁅a, b⁆ = 0 → ⁅b, a⁆ = 0 := fun q => by rw [← lie_skew, q, neg_zero]
   have a1 : ∀ u ∈ S, ∀ u' : Vec2 D.n ℝ, ⁅w, u'⁆ = 0 → ⁅u, u'⁆ = 0 := fun u a u' b =>
     (Submodule.span_le (p := LinearMap.ker (N.A.ad u))).2 (Set.range_subset_iff.2 fun j => sk ((hS u).1 a j)) (k1_2.2.1 u' fun _ => b)
-  have a2 : ∀ a ∈ N.hBound6.hbStep S, ∀ b ∈ N.hBound6.hbStep S, ad D.L ℚ a *ᵥ b = 0 := fun a p b q => funext fun i => Rat.cast_eq_zero.1
+  have a2 : ∀ a ∈ N.NilpotentOrbitDegeneration.hbStep S, ∀ b ∈ N.NilpotentOrbitDegeneration.hbStep S, ad D.L ℚ a *ᵥ b = 0 := fun a p b q => funext fun i => Rat.cast_eq_zero.1
     (congrFun ((ad_cast_mulVec_cast a b).symm.trans (a1 _ p _ (sk (a1 _ q w (lie_self w))))) i)
-  have a3 : D.IsAdmissibleExtension (N.hBound6.hbStep S) x' := ⟨m, fun a p b q => a2 a p b q ▸ zero_mem _, Submodule.span_le.2 (Set.range_subset_iff.2 fun j => by
+  have a3 : D.IsAdmissibleExtension (N.NilpotentOrbitDegeneration.hbStep S) x' := ⟨m, fun a p b q => a2 a p b q ▸ zero_mem _, Submodule.span_le.2 (Set.range_subset_iff.2 fun j => by
     obtain ⟨⟨a, r⟩, -, q⟩ := k2.1 j
     rw [← r] at q ⊢
     exact cast_mem_realSpan ((hS _).2 q)) (k2.2.1 x' fun j => sk (h _ ((k1_2.1 j).2.2 ())))⟩
@@ -197,4 +197,4 @@ theorem rational_point_approximation_holds (w : boundedBasisAndDisplacement) (z 
 
 theorem kernel_basis_statement_holds : fixedPointApproxAssembly := fun _ => rational_point_approximation_holds
 
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

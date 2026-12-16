@@ -205,7 +205,7 @@ theorem exists_orbit_subset_with_same_saturation (blockSumEmbedding : ThetaFamil
     (u₀ : modular_uniform_below_budget g 𝔲 ≤ 𝔪) (h : orbitSet (degree_closure_realization g r M) (lieLocus 𝔩 T) ⊆ orbitSet (degree_closure_realization g r M) (lieLocus 𝔪 T₀)) :
     ∃ liePrime T', IsAdmissibleExtension liePrime T' ∧ modular_uniform_below_budget g 𝔲 ≤ liePrime ∧ lieLocus liePrime T' ⊆ lieLocus 𝔪 T₀ ∧ orbitSet (degree_closure_realization g r M) (lieLocus 𝔩 T) = orbitSet (degree_closure_realization g r M) (lieLocus liePrime T') := by
   have one : ∀ T : CoordinateFamily (g + r), act2 (1 : SubFamily (g + r)).1 T = T := fun T => by
-    rw [arithmetic_action_of_mem, show intToRat (1 : SubFamily (g + r)).1 = 1 from hMulBound6.rat_matrix_one]; exact ((Y.H.routing_lower_bound _).2.2.1 T).1
+    rw [arithmetic_action_of_mem, show intToRat (1 : SubFamily (g + r)).1 = 1 from CongruenceAndGaloisLifting.rat_matrix_one]; exact ((Y.H.routing_lower_bound _).2.2.1 T).1
   have hLieCondition : ∀ {𝔨 : Lie (g + r)} {T}, IsAdmissibleExtension 𝔨 T → TorsionMatrixCompatibility 𝔨 T := fun a => (((Y.hGridInvariance g r).2.2 _ a.1).2.2.1 _ a).1
   have : Countable (MatrixFamily (g + r) ℤ) := inferInstanceAs (Countable (SymplecticIndex (g + r) → SymplecticIndex (g + r) → ℤ))
   obtain ⟨D, Φ, Ξ, c⟩ := Y.hFinalStep8 g r 𝔩 T (hLieCondition a)

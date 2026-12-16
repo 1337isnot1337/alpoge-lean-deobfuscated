@@ -12,7 +12,7 @@ import P.AdditionalResults.E.EllipticRelationRankFramework
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace EllipticZilberPink.hErrorProduct
+namespace EllipticZilberPink.TranscendenceDegreeAndGerms
 
 open Filter Topology ModularUnlikelyIntersections CyclicIsogenyBounds
 open ModularFiniteness.Z (hyp)
@@ -57,7 +57,7 @@ theorem trDeg_germ_le_of_vanishing {F F' ι : Type} [Field F] [Field F'] [CharZe
     (v : ℕ → ι → F) (w : ℕ → ι → F') (h : ∀ G : MvPolynomial ι ℚ,
       (∀ᶠ m in hyp, MvPolynomial.aeval (v m) G = 0) → ∀ᶠ m in hyp, MvPolynomial.aeval (w m) G = 0) :
     rangeTrDeg ℚ (intStep w) ≤ rangeTrDeg ℚ (intStep v) :=
-  TorusUnlikelyIntersections.hErrorNonneg2.dyadicDependence_holds.1 ℚ _ _ ι _ _ fun G hG => by
+  TorusUnlikelyIntersections.TranscendenceDegreeComparison.dyadicDependence_holds.1 ℚ _ _ ι _ _ fun G hG => by
     rw [aeval_germ_eq_ofFun, germ_ofFun_eq_zero_iff] at hG ⊢
     exact h G hG
 
@@ -80,7 +80,7 @@ theorem trDeg_add_base_le {C F ι κ : Type} [Field C] [Field F] [CharZero C] [C
   have h3 : TorusUnlikelyIntersections.scale2 (fun l => Pi.single (Sum.inr l) 1) (Sum.elim P c) = c := funext fun l => by
     unfold TorusUnlikelyIntersections.scale2 TorusUnlikelyIntersections.minorDet3
     rw [Finset.prod_eq_single (Sum.inr l) (fun j _ h => by simp [h]) (by simp)]; simp
-  have h4 := TorusUnlikelyIntersections.hErrorNonneg2.dyadicDependence_holds.2.2.1 C F (ι ⊕ κ) κ Empty Empty.elim (Sum.elim P c)
+  have h4 := TorusUnlikelyIntersections.TranscendenceDegreeComparison.dyadicDependence_holds.2.2.1 C F (ι ⊕ κ) κ Empty Empty.elim (Sum.elim P c)
     (fun l => Pi.single (Sum.inr l) 1) (fun l => by
       obtain ⟨u, hu⟩ := h2 l
       rw [h3, ← hu]; exact IntermediateField.algebraMap_mem _ _)
@@ -167,4 +167,4 @@ theorem no_local_model_of_base : ∀ E {s} (κ : Fin s → ℂ), Base E κ → C
 
 end
 
-end EllipticZilberPink.hErrorProduct
+end EllipticZilberPink.TranscendenceDegreeAndGerms

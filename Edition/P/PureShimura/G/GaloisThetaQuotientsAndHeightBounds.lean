@@ -54,7 +54,7 @@ theorem galois_transport_theta_quotient (cn : EntrywiseAnalyticAt.ProjectiveThet
   obtain ⟨γ, g, rfl⟩ := controlled_approx_of_same_point c1 a1 c2 a2 (LinearGroup.sameValueAt_trans hAlphaPrimeSpec (LinearGroup.sameValueAt_symm a3))
   exact ⟨x, hXMem, fun i j => by rw [hXSpec, slash_invariant_congruence cn (w i) g a1 hXMem]⟩
 
-theorem heights_bounded_of_inputs (aut : Siegel2.F.domainAutomorphismProperties) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (sl : LinearGroup.SL) (hBridge3 : hLtMulDivSucc.ModelChartReductionBridge) (fn : GaloisTransportOfHomomorphisms) (hProd5 : ThetaCoordinateCompatibility)
+theorem heights_bounded_of_inputs (aut : Siegel2.F.domainAutomorphismProperties) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (sl : LinearGroup.SL) (hBridge3 : ModelValuationsAndHeights.ModelChartReductionBridge) (fn : GaloisTransportOfHomomorphisms) (hProd5 : ThetaCoordinateCompatibility)
     (exceptionRateNNReal : ∃ e w w' : ℕ, 0 < e ∧ 0 < w ∧ 0 < w' ∧ e + w + w' ≤ c ∧ ∀ N : ℕ, 0 < N → ∃ d, d ≠ 0 ∧
       IsBoundedAlgebraic ((_root_.Real.log N + 2) ^ c) d ∧ ∀ α, AdmissibleExtension D D α N ((killingMatrix2 D.L ℤ).det.natAbs + 3) → (∀ i k, (α i k).den ∣ N) → ∃ j, D.IsHolomorphicAtIdentity j ∧
         ExplicitAbc D.X ((_root_.Real.log N + 2) ^ c) d w w' (fun y i => j y * C.θ 3 (W.reindexRat α y) i ^ e) (C.θ 3))
@@ -98,8 +98,8 @@ theorem heights_bounded_of_inputs (aut : Siegel2.F.domainAutomorphismProperties)
     exact le_antisymm (ciSup_le fun i => mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (v'.ν.nonneg _) (theta_val_le_max v' y i) _) (v'.ν.nonneg _))
       (r ▸ le_ciSup (f := fun i => v'.ν s * v'.ν (C.θ 3 y i) ^ e₀) (Set.finite_range _).bddAbove i)
   have o : v'.ν d ^ 2 * translationRatio C k α x v' ^ (e₀ * w) ≤ translationRatio C k α x' v' ^ (e₀ * w) := sq_mul_le_of_two_sided_bound (C := C) (v := v') hBridge3
-    (f := fun y => J y ^ w * D.idx5 (ratMatrixToComplex α) y ^ (k * (e₀ * w))) ((hLtMulDivSucc.K.holomorphicAtIdentitySubalgebra D).mul_mem
-      ((hLtMulDivSucc.K.holomorphicAtIdentitySubalgebra D).pow_mem hJ _) ((hLtMulDivSucc.K.holomorphicAtIdentitySubalgebra D).pow_mem (EntrywiseAnalyticAt.P.matrixPointMap_mem_polyGrowth cn _).1 _)) (R := fun y => translationRatio C k α y v' ^ (e₀ * w)) (A := A ^ (e₀ * w))
+    (f := fun y => J y ^ w * D.idx5 (ratMatrixToComplex α) y ^ (k * (e₀ * w))) ((ModelValuationsAndHeights.K.holomorphicAtIdentitySubalgebra D).mul_mem
+      ((ModelValuationsAndHeights.K.holomorphicAtIdentitySubalgebra D).pow_mem hJ _) ((ModelValuationsAndHeights.K.holomorphicAtIdentitySubalgebra D).pow_mem (EntrywiseAnalyticAt.P.matrixPointMap_mem_polyGrowth cn _).1 _)) (R := fun y => translationRatio C k α y v' ^ (e₀ * w)) (A := A ^ (e₀ * w))
     (e := e₀ * w) (e' := w') (v'.ν.pos d1) (fun y m => by
       have r := coord_ratio_pos (C := C) (k := k) (v := v') cn a m
       have hFirstEst := valuation_sup_pow_le_of_relation v' t1 baseIndicator hWidthBound m

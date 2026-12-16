@@ -12,7 +12,7 @@ import P.SpecialPoints.A.AlgebraicHeightCalculus
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.TorusRealizesGoodSet
-open Matrix PureShimura2 PureShimura2.hPowDiv2 AlgebraicHeight
+open Matrix PureShimura2 PureShimura2.SubdataAndModularForms AlgebraicHeight
 
 theorem auxiliary_bound_of_function_estimate : LocalIntegrality2 := fun e _ Ψ b h d => ConeVanishingIdealPrimeDependence.auxiliary_bound_of_function_estimate e d Ψ b h
 theorem gram_volume_gain : GramVolumeGainInequality := fun _ _ _ _ _ _ _ _ hQ hA r hRange hT hu _ h => GramDeterminantEstimates2.gram_volume_gain hQ hA r hRange hT hu h

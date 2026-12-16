@@ -63,7 +63,7 @@ theorem exists_homogeneous_action_pullback (X : ThetaTransformationHypotheses) (
   simp only [id, Pi.smul_apply, smul_eq_mul, map_mul, eval_C, eval_X, mul_assoc]
 end MixedShimura2.B.ThetaTransformationHypotheses
 
-namespace MixedShimura2.hCoordBounds
+namespace MixedShimura2.ParabolicLieAlgebraBounds
 theorem exists_low_fixing_reduction (routing_lower_bound : GramDeterminantBounds) (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) (prod_pow_bounds : N.SiegelReductionBound2) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) :
     ∃ δ : SubFamily (g + r), FixesLowVectors δ ∧ ZilberPink3.JordanSl2Decomposition (act2 δ.1 T) := by
   obtain ⟨γ, hc⟩ := (prod_pow_bounds g).1 (tau2 T) hT.2
@@ -92,7 +92,7 @@ theorem exists_low_fixing_reduction (routing_lower_bound : GramDeterminantBounds
     fun i j => le_of_eq_of_le (congrArg abs ?_) ((hs i j).trans (by norm_num))⟩
   exact (congrArg re (congrFun (congrFun hFirstTerm i) j)).trans
     ((add_assoc (hSignSq T i j).re (realMatrix s i j) _).symm.trans (add_right_comm _ _ _))
-end MixedShimura2.hCoordBounds
+end MixedShimura2.ParabolicLieAlgebraBounds
 
 namespace MixedShimura2.C
 theorem exists_linear_coordinate_chart {𝔲 : Sub r} (hyPolar : ∀ S ∈ 𝔲, S.IsSymm) (c : UpperIndex r → LayeredIndex g M) : ∃ Z : coefficientSpace g r M 𝔲, (∀ i, (Z.β' i).degree = 1) ∧

@@ -8,7 +8,7 @@ import P.PureShimura.F.FrobeniusLiftsAndPowerSeriesStrips
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open Matrix MvPowerSeries LatticeModel
 open Transfer4 (WeightedLieData)
 open Lie (isAutomorphismMatrix)
@@ -178,4 +178,4 @@ def CanonicalCoordinateExistence : Prop := ForAllLargePrimes fun p _ _ H μ Λ _
   (∀ i, c.t i = X i ∧ constantCoeff (c.φ (X i)) = 0 ∧ ∀ w, c.d i (C w) = 0) → c.φ.comp C = C.comp σ → c.G = hCofWeight p H μ _ →
   (∀ i, ActiveKeysBounded H μ Λ (c.A i)) ∧ ∀ b, ∃! q, constantCoeff q = 1 ∧ c.φ q = q ^ p ∧ ∀ i, c.d i q = q * c.A i b
 
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

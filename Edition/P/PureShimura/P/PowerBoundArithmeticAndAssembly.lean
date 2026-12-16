@@ -14,8 +14,8 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.GradedRelations.H
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
+namespace PureShimura2.ModularFunctionBounds.GradedRelations.H
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions domainComplexDimension Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance)
 open W (IntegralBoundedRelation BoundedSeminormKernelGenerators)
@@ -175,4 +175,4 @@ theorem height_framework_assembly (routing_lower_bound : Siegel2.GramDeterminant
     fin _ fun y c l β h j => FurtherProperties.P.mono ((e1 j).2 y c l β h) (add_le_add_left ?_ _)⟩
   norm_cast
   exact (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) c1)
-end PureShimura2.hDivMulLe.GradedRelations.H
+end PureShimura2.ModularFunctionBounds.GradedRelations.H

@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.FunctionalTranscendence
 open Matrix Complex Siegel2.AnalyticUniformization MixedShimura2.AnalyticUniformization PureShimura2.L
 
-namespace hTPowLeM
+namespace RationalSubspaceAndMatrixCast
 variable {n : ℕ} {L : LieLattice2 n}
 
 theorem mem_real_span_iff_rho_add_central {U : RationalSubspace n} {x : Vec2 n ℝ} (h : ∀ f : ℝ →ₗ[ℚ] ℚ, (fun i => f (x i)) ∈ U) : x ∈ project2 U := by
@@ -243,9 +243,9 @@ theorem le_finrank_of_ad_injective (D : Datum2) (U : RationalSubspace D.n) (y : 
     Subtype.ext (h2 z z.2.2 (congrArg Subtype.val hz)))
   rw [finrank_real_of_complex] at this
   exact Nat.div_le_of_le_mul this
-end hTPowLeM
+end RationalSubspaceAndMatrixCast
 
-open hTPowLeM in
+open RationalSubspaceAndMatrixCast in
 theorem degree_le_of_bounded_shear (lv : F.CanonicalHeights2) (minLie : F.MinimalLieDomainProperties) (commutator_span_proof : CommutatorSpanStatement) (reduction_main2 : ChartVariationExists) : CanonicalHeightBoundForInducedHom := by
   intro D c M a ρ WeightControlled AdmissibleSubspaceSequence h₁ h₂ hg d e _ _ h S Γ hcov hconn
   obtain ⟨R, r1, r2⟩ := reduction_main2 D c M a ρ WeightControlled AdmissibleSubspaceSequence h₁ h₂ hg
@@ -267,7 +267,7 @@ theorem degree_le_of_bounded_shear (lv : F.CanonicalHeights2) (minLie : F.Minima
       Finset.smul_sum] at this
     exact this.trans (Finset.sum_congr rfl fun i _ => smul_smul _ _ _)
 
-open hTPowLeM in
+open RationalSubspaceAndMatrixCast in
 theorem top (minLie : F.MinimalLieDomainProperties) (hc : Lie.Comparison2) (coe : Lie.PeriodDomainCompatibility) : uniformFromCore := by
   intro D c M a ρ WeightControlled AdmissibleSubspaceSequence h₁ h₂ hg B Γ U 𝔥 E v hV hB hm h1 h2 h3 _
   obtain ⟨hBij, y2⟩ := c.bij.1 v hV

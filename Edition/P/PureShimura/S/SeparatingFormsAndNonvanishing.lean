@@ -15,8 +15,8 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.V
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration
+namespace PureShimura2.ModularFunctionBounds.V
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration
 open W (realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions approxClosure LipschitzNormBound explicitLipschitzWeightedNorm)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance hasFamilySizeWithAdvice)
 variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {γ : IntGL D.n} {l : SquareMatrix D.n ℚ} {x y z : Vec2 D.n ℝ} {B T k k₀ Y : ℕ} {f g u : Vec2 D.n ℝ → ℂ}
@@ -169,4 +169,4 @@ include cn overflow_le_bucket_capacity tensor2 nm torsion_coset_definable_holds 
 theorem nonvanishing_at_translate_explicit_holds (gp : QuadraticFieldExtensionBound) (orbit_cover : BoundedRationalFrameApprox) : nonvanishingAtTranslateExplicit := nonvanishing_at_translate_of_neighborhood (nonvanishing_neighborhood_explicit_holds cn overflow_le_bucket_capacity tensor2 nm torsion_coset_definable_holds left_independent_input_proof dec twisted_norm_sub_bounds selectByKeyOrder) (approximating_translate_explicit_holds gp nm orbit_cover)
 theorem combined_bound_explicit_holds (gp : QuadraticFieldExtensionBound) (orbit_cover : BoundedRationalFrameApprox) (hkLe3 : SmallFixedPointApprox) (reduction_framework_holds : CenterConfigurationExplicitStatement) : GaloisPointVanishingCriterion := combined_bound_of_neighborhood_translate (nonvanishing_neighborhood_explicit_holds cn overflow_le_bucket_capacity tensor2 nm torsion_coset_definable_holds left_independent_input_proof dec twisted_norm_sub_bounds selectByKeyOrder) (approximating_translate_explicit_holds gp nm orbit_cover) hkLe3 reduction_framework_holds
 end
-end PureShimura2.hDivMulLe.V
+end PureShimura2.ModularFunctionBounds.V

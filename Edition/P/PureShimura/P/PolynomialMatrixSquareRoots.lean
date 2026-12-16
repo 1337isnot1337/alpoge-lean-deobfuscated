@@ -7,7 +7,7 @@ matrices whose square evaluates to q² times a given matrix.
 import P.PureShimura.Z.ZilberPinkSubdatumAndModularFormStatements
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.PolynomialMatrixSquareRoots
+namespace PureShimura2.SubdataAndModularForms.PolynomialMatrixSquareRoots
 open Matrix Polynomial Finset
 
 theorem exists_symm_matrix_sq_eq_sum_sq {R ι : Type} [CommRing R] (s : Finset ι) (x : ι → R) :
@@ -198,4 +198,4 @@ theorem exists_polynomial_square_root_matrix : polynomialMatrixSquareRoot := by
     show E * O * R ^ 2 = (E - X * O) * (O * R ^ 2) + (O * R - C (q 0 : ℤ)) * (X * (O * R + C (q 0 : ℤ))) + q 0 ^ 2 • X by
       simp only [map_natCast, nsmul_eq_mul, Nat.cast_pow]; ring,
     map_add, map_add, map_mul, hEvalZero, map_mul _ (_ - _), hEvalZero2, zero_mul, zero_mul, zero_add, zero_add, map_nsmul, aeval_X]
-end PureShimura2.hPowDiv2.PolynomialMatrixSquareRoots
+end PureShimura2.SubdataAndModularForms.PolynomialMatrixSquareRoots

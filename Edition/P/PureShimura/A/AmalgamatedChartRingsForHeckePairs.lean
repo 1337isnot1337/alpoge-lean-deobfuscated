@@ -28,7 +28,7 @@ theorem constantLift_le_integralClosure_of_ratCast (h : ∀ r : ℚ, (r : W.F) �
   (Algebra.IsIntegral.isIntegral (R := ℚ) c).map_of_comp_eq ((Rat.castHom W.F).codRestrict T h) _ (Subsingleton.elim _ _)
 theorem map_mem_subfield_of_generators_mem (o : W.PolynomialAction O L i T) (q : ∀ r : ℚ, (r : W.F) ∈ T) (f : ∀ l, W.f i l ∈ T) {F : Type} [Field F] [IsAlgClosed F] (ε : T →+* F)
     (k : Subfield F) (c : ∀ x, IsIntegral k x → x ∈ k) (m : ∀ l, ε ⟨_, f l⟩ ∈ k) (a : T) : ε a ∈ k := by
-  obtain ⟨χ, e⟩ := hCoordBounds.hInitialBound3.ext (inclusion (le_intClosure (S := T))) (fun b => let ⟨P, u, z⟩ := b.2
+  obtain ⟨χ, e⟩ := FrobeniusChartsAndTransfer.DualNumberAndFrobeniusLifts.ext (inclusion (le_intClosure (S := T))) (fun b => let ⟨P, u, z⟩ := b.2
     ⟨P, u, Subtype.ext ((Polynomial.hom_eval₂ P _ (W.normalization4 T).subtype b).trans z)⟩) ε fun b u => by
       rw [show b = 0 from Subtype.ext (congrArg Subtype.val u :), map_zero]
   obtain ⟨h, hm, -, h0, hi, ha⟩ := exists_nonzero_invertible_level_element o

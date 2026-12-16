@@ -10,7 +10,7 @@ import P.Siegel.H.HodgeTraceMinimizationAndRigidity
 set_option autoImplicit false
 set_option linter.deprecated false
 noncomputable section
-namespace MixedShimura2.hCoordBounds
+namespace MixedShimura2.ParabolicLieAlgebraBounds
 open Matrix Complex Siegel2 Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
@@ -24,7 +24,7 @@ theorem special_sets_and_minimal_closure (l1 : coefficientNorm2) (exists_singlet
   obtain ⟨N, hN, h1⟩ := (overflow_le_bucket_capacity g 𝔫 τ₀ h).2.2.1
   obtain ⟨t, h2, h3⟩ := h1 (J (Fin g) ℤ)
   refine ⟨_, h2, fun τ hτ => ?_⟩
-  obtain ⟨τ', h4, h5⟩ := Siegel2.hErrorNonneg2.T.zilber_pink_main l1 exists_singleton_norm_lower_bound overflow_le_bucket_capacity hLevel21 hSubalgModels hGaloisTwist energyBounds g 𝔫 τ N t hτ hN h2 h3
+  obtain ⟨τ', h4, h5⟩ := Siegel2.ThetaAndLieBounds.T.zilber_pink_main l1 exists_singleton_norm_lower_bound overflow_le_bucket_capacity hLevel21 hSubalgModels hGaloisTwist energyBounds g 𝔫 τ N t hτ hN h2 h3
   exact ⟨τ', h4, h5.2 _ h2 rfl, h5.2⟩
 
 theorem symplectic_form_int_bounded : HasBoundedIntEntries 1 (J (Fin g) ℚ) := ⟨_, symplecticJ_entry_bound, int_cast_symplecticJ ℚ⟩
@@ -268,4 +268,4 @@ theorem estimates_of_tangent_lift (routing_lower_bound : GramDeterminantBounds) 
   obtain ⟨𝔨, ⟨-, T₁, k1_2, k2⟩, hLower8⟩ := key
   exact k2 ((hInput33 g r 𝔨 T₁ (hAdmissibleSpec k1_2).1).2.2.1 T' hT' ((hAdmissibleSpec k1_2).2.symm ▸ hLower8))
 
-end MixedShimura2.hCoordBounds
+end MixedShimura2.ParabolicLieAlgebraBounds

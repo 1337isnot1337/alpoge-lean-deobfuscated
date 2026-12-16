@@ -26,7 +26,7 @@ namespace R
 variable {k F ι : Type} [Field k] [Field F] [Algebra k F]
 
 theorem x_transcendence_basis_of_generators [Fintype ι] (x : ι → F) : ∃ I : Finset ι, I.card = rangeTrDeg k x ∧ AlgebraicIndependent k (fun i : I => x i) ∧
-    ∀ i, IsAlgebraic (IntermediateField.adjoin k (Set.range fun i : I => x i)) (x i) := TorusUnlikelyIntersections.hErrorNonneg2.dyadicDependence_holds.2.2.2 k F ι x
+    ∀ i, IsAlgebraic (IntermediateField.adjoin k (Set.range fun i : I => x i)) (x i) := TorusUnlikelyIntersections.TranscendenceDegreeComparison.dyadicDependence_holds.2.2.2 k F ι x
 
 theorem algebraicIndependent_of_card_le_trdeg2 [Fintype ι] {x : ι → F} (h : Fintype.card ι ≤ rangeTrDeg k x) : AlgebraicIndependent k x := by
   obtain ⟨I, a, b, -⟩ := x_transcendence_basis_of_generators (k := k) x
@@ -206,7 +206,7 @@ theorem derivation_from_bounded_relations : DerivationFromBoundedRelations := by
   classical
   intro K F ι _ _ _ _ _ δ η l h1 h2
   obtain ⟨I, a, b, -⟩ := x_transcendence_basis_of_generators (k := K) η
-  obtain ⟨D, hD⟩ := TorusUnlikelyIntersections.hFirstProduct2.basisExtension_holds K F I _ b fun i => l i
+  obtain ⟨D, hD⟩ := TorusUnlikelyIntersections.DerivationPrescription.basisExtension_holds K F I _ b fun i => l i
   refine ⟨D, fun j => by_contra fun ne => ?_⟩
   have hj : j ∉ I := fun h => ne (hD ⟨j, h⟩)
   have key : ∀ d ≤ δ, ¬ UniformPowerComparison K d η (insert j I) := fun d => by

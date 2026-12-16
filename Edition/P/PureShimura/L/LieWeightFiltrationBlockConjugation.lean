@@ -10,7 +10,7 @@ import P.PureShimura.T.TorusConjugationProjectorBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 open L (harm)
 
@@ -913,4 +913,4 @@ theorem bounded_quotient_family_of_inputs2 (hBase53 : factorization3) (hU : Unip
   refine ⟨m₁, hm₁, u'⁻¹, hUPrimeInv, ?_⟩
   rw [hX]; exact mul_mem hA hB
 
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

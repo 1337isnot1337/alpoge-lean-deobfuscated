@@ -8,7 +8,7 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.ScalarDescent
+namespace PureShimura2.ModularFunctionBounds.ScalarDescent
 open Matrix Polynomial Finset Module
 abbrev M (m : ℕ) (R : Type) := Matrix (Fin m) (Fin m) R
 variable {m n : ℕ}
@@ -234,4 +234,4 @@ theorem admissible_of_index (n : ℕ) : ∃ c : ℕ, ∀ (F : Type) [Field F] [N
       (Field.primitive_element_iff_algHom_eq_of_eval ℚ ℂ (fun _ => IsAlgClosed.splits _) _ φ₀).2 fun φ e => by_contra fun k =>
         hβ φ (by rw [if_neg (Ne.symm k)]; simpa [ev, sub_eq_zero] using e), IntermediateField.top_toSubalgebra]
 
-end PureShimura2.hDivMulLe.ScalarDescent
+end PureShimura2.ModularFunctionBounds.ScalarDescent

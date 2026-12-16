@@ -107,7 +107,7 @@ theorem TorsionUniformization.theta_transport_of_fixes_level_eight [NumberField 
     rw [v, mul_assoc, ← this, inv_mul_cancel_left₀ ((map_ne_zero σ).2 c0)]
   · have := (hU _ (l1 a ha)).2.2 _ (l1 b hb)
     simp only [IntegralBilinearForms.hbStep, LinearMap.mk₂_apply] at this
-    simp only [map_smul, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right] at this
+    simp only [map_smul, PiIExponential.sym_smul_left, PiIExponential.sym_smul_right] at this
     rw [← hσ, X.hFinMod.ex, X.hFinMod.ex, ← Complex.ofReal_ratCast, ← Complex.ofReal_ratCast, ← sym_to_real,
       ← sym_to_real, v, v]
     convert this using 3 <;> push_cast <;> ring

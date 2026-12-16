@@ -11,7 +11,7 @@ import P.Siegel.M.MatrixCastAndRealSpan
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.T
+namespace PureShimura2.SubdataAndModularForms.T
 open Matrix Complex Siegel2
 open Siegel2.GaloisActionOnDomainPoints hiding hMem8 realSquareMatrix matrixCentralizer
 open W (IsBoundedAlgebraic HasBoundedRepresentative)
@@ -184,7 +184,7 @@ theorem first_joint_of_inputs : LinearDescentAssembly := fun exceptionRateNNReal
       rw [hF', neg_mul, ← neg_one_smul ℤ, intToRat_smul, rat_matrix_mul, rat_matrix_mul, rat_matrix_mul, ratCast_transpose, intToRat_J, hF, symplecticTrace]
       simp
       ring
-    rw [← toR_intCast_eq_real, hErrorNonneg2.T.trace_to_real2, this]
+    rw [← toR_intCast_eq_real, ThetaAndLieBounds.T.trace_to_real2, this]
     have : (q₀ : ℚ) ^ 2 * symplecticTrace φ ≤ N ^ 2 * N := (mul_le_mul_of_nonneg_left hAscending (by positivity)).trans (by gcongr)
     exact_mod_cast this
   have hSpectrumNonzeroNormLe : ∀ x ∈ spectrum ℂ ((F' * F).map (Int.cast : ℤ → ℂ)), x ≠ 0 ∧ ‖x‖ ≤ (N ^ 3 : ℕ) := fun x hx => by
@@ -266,4 +266,4 @@ theorem first_joint_of_inputs : LinearDescentAssembly := fun exceptionRateNNReal
       ring
     · rw [Fintype.card_fin, Nat.cast_mul, mul_left_comm, mul_assoc]
 
-end PureShimura2.hPowDiv2.T
+end PureShimura2.SubdataAndModularForms.T

@@ -7,7 +7,7 @@ automorphisms act on truncated theta values.
 import P.MixedShimura.C.CountingCriterionCoordinateFacts
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura2.Special2.hTwoLeShift
+namespace MixedShimura2.Special2.OrbitCountingAndSpecialization
 open Matrix Complex Siegel2 Filter Topology Metric
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
@@ -203,4 +203,4 @@ theorem valuation_transfer_centered (hA : ModularThetaTransformStatement) (lw : 
     submodule_system_transfer ι (algebraMap (G.K l T ξ) 𝕃) (fun a => (e a).symm) hA lw ⟨_, coordinate_mem_field I.ζ⟩ ⟨_, coordinate_mem_field I.z⟩ fun x hx =>
       ⟨⟨⟨_, encoded_value_mem_field false hx⟩, h.2.2 false x hx, rfl⟩, ⟨_, encoded_value_mem_field true hx⟩, h.2.2 true x hx, rfl⟩⟩⟩
 end
-end MixedShimura2.Special2.hTwoLeShift
+end MixedShimura2.Special2.OrbitCountingAndSpecialization

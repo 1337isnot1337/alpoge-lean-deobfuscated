@@ -14,7 +14,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.GaloisTorusUnits
+namespace PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits
 open Matrix LatticeModel LatticeModel.TriBits
 open Transfer4 (WeightedLieData)
 open Lie (isAutomorphismMatrix)
@@ -44,4 +44,4 @@ theorem exists_level_two_constant (h : FiniteGrowthAlgebra.automorphismDecompSta
 theorem level_two_consequence (h : FiniteGrowthAlgebra.automorphismDecompStatement) : GroupMembershipDescends := fun _ _ _ σ => let (.intro (b := _) c ⟨c0, κ⟩) := exists_level_two_constant h σ
   ⟨c, c0, fun _ _ _ hp hc _ _ _ _ _ j a _ _ f hf =>
     ⟨a, fun _ _ f' => (κ.hermitianDomain2 (factorial_isUnit_of_lt_prime hp hc j) a f').2 ((κ.hermitianDomain2 (factorial_isUnit_of_lt_prime hp hc j) a f).1 hf)⟩⟩
-end PureShimura2.hCoordBounds.GaloisTorusUnits
+end PureShimura2.FrobeniusChartsAndTransfer.GaloisTorusUnits

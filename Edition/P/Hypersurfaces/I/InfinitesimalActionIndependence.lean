@@ -8,7 +8,7 @@ set_option autoImplicit false
 
 open MvPolynomial Finset Matrix
 namespace SmoothHypersurfaces2
-namespace hBOne
+namespace MvPolynomialWeightsAndDerivatives
 section
 variable {k σ : Type} [Field k]
 theorem weight_monomial_induction (P : ℕ → MvPolynomial σ k → Prop) (u : σ → ℕ) (hC : ∀ a, P 0 (C a)) (hX : ∀ i, P (u i) (X i))
@@ -138,6 +138,6 @@ theorem exists_det_coeff_ne_zero_of_smooth [IsAlgClosed K] {L : Type} [Field L] 
     simp only [map_sum, map_zero, C_mul', Derivation.map_smul, Derivation.leibniz, pderiv_X, smul_eq_mul, smul_add, sum_add_distrib, Fintype.sum_prod_type,
       Pi.single_apply, mul_ite, mul_one, mul_zero, smul_ite, smul_zero, sum_ite_eq', mem_univ, ite_true, pp l] at t
     simpa only [sum_mul, smul_mul_assoc, of_apply, Matrix.neg_apply, neg_smul, sum_neg_distrib] using eq_neg_of_add_eq_zero_left t
-end hBOne
-theorem exists_infinitesimal_action_minor : SubstitutionLaws → NonzeroTransDet := fun _ _ _ L _ _ _ d h s => hBOne.exists_det_coeff_ne_zero_of_smooth (algebraMap L (AlgebraicClosure L)) d h (s _ _)
+end MvPolynomialWeightsAndDerivatives
+theorem exists_infinitesimal_action_minor : SubstitutionLaws → NonzeroTransDet := fun _ _ _ L _ _ _ d h s => MvPolynomialWeightsAndDerivatives.exists_det_coeff_ne_zero_of_smooth (algebraMap L (AlgebraicClosure L)) d h (s _ _)
 end SmoothHypersurfaces2

@@ -25,9 +25,9 @@ include hg hδ
 attribute [local irreducible] FixedByInertia DominatedAtUnitPlaces
 
 theorem computablePred_divisible_coset_values (hν : Computable ν) (hr : Computable r) (hc : Computable c) (hq : Computable q) :
-    ComputablePred fun a => ∀ x y : LayeredIndex (Fin (g a)) (r a), (∃ t, hBetaLe5.up x = c a • t) → (∃ t, hBetaLe5.up y = c a • t) →
+    ComputablePred fun a => ∀ x y : LayeredIndex (Fin (g a)) (r a), (∃ t, PiIExponential.up x = c a • t) → (∃ t, PiIExponential.up y = c a • t) →
       DominatedAtUnitPlaces (δ a) (realize2 (torsionIndexEquiv (g a) (r a)) (ν a) x)
-        (realize2 (torsionIndexEquiv (g a) (r a)) (ν a) '' {b' | ∃ t, hBetaLe5.up b' = hBetaLe5.up y + q a • t}) := by
+        (realize2 (torsionIndexEquiv (g a) (r a)) (ν a) '' {b' | ∃ t, PiIExponential.up b' = PiIExponential.up y + q a • t}) := by
   classical
   have n := computable_torsion_index_range hg hr
   have π : Computable fun x : (α × ℕ) × ℕ => x.1.1 := toPaired .fst

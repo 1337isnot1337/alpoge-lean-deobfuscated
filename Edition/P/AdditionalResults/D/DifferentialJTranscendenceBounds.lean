@@ -48,7 +48,7 @@ theorem card_add_one_le_trdeg_sum (rat : RationalImageAndCanonicalHeightBound) {
     Fintype.card ι + 1 ≤ rangeTrDeg C t + rangeTrDeg C (jInvariantFromQR Q R) := by
   rcases ModularFiniteness.AlgIndependence.differential_rank_dichotomy_holds C ℂ D (fun f hf => ⟨⟨f, hC f hf⟩, rfl⟩) ι t P Q R (fun i => (h i).1) (fun i => (h i).2.1)
     (fun i => (h i).2.2) with h1 | ⟨i, k, hik, h1, h2⟩
-  · rw [← TorusUnlikelyIntersections.hErrorNonneg2.trDeg_toNat_cast, ← TorusUnlikelyIntersections.hErrorNonneg2.trDeg_toNat_cast] at h1
+  · rw [← TorusUnlikelyIntersections.TranscendenceDegreeComparison.trDeg_toNat_cast, ← TorusUnlikelyIntersections.TranscendenceDegreeComparison.trDeg_toNat_cast] at h1
     exact_mod_cast h1
   obtain ⟨H, H0, hHSpec⟩ := ModularFiniteness.Z.ArcTranscendence.exists_relation_of_trdeg_le_one _ _ h1
   obtain ⟨G, hGNonzero, hGSpec⟩ := ModularFiniteness.Z.ArcTranscendence.exists_relation_of_trdeg_le_one _ _ h2
@@ -138,7 +138,7 @@ theorem exists_slotIndex_card_le_of_ramanujanSystem (rat : RationalImageAndCanon
     let : Algebra k C := (IntermediateField.inclusion hKLeC).toAlgebra
     have : IsScalarTower k C ℂ := .of_algebraMap_eq fun _ => rfl
     have := ModularFiniteness.S.AlgebraicMatroidTrdeg.trdeg_base_extension_le_holds k C ℂ (Set.range fun i : T1 => x i)
-    rw [← TorusUnlikelyIntersections.hErrorNonneg2.trDeg_toNat_cast, ← TorusUnlikelyIntersections.hErrorNonneg2.trDeg_toNat_cast, ← hAlphaAddThreeLeTwoPowITwo] at this
+    rw [← TorusUnlikelyIntersections.TranscendenceDegreeComparison.trDeg_toNat_cast, ← TorusUnlikelyIntersections.TranscendenceDegreeComparison.trDeg_toNat_cast, ← hAlphaAddThreeLeTwoPowITwo] at this
     exact_mod_cast this
   have hsub : (J \ fiberTranslationCentralizer).image a ⊆ T := fun b hb => by
     obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hb

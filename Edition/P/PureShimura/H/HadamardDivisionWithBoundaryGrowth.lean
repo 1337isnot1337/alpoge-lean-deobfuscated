@@ -9,7 +9,7 @@ import P.PureShimura.R.ReductionCellsPeakFormsAndFourierVanishing
 set_option autoImplicit false
 
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Metric Filter Topology
 
 lemma hasDerivAt_update2 {e : ℕ} {f : (Fin e → ℂ) → ℂ} {z : Fin e → ℂ} (hf : DifferentiableAt ℂ f z)
@@ -651,4 +651,4 @@ theorem hadamard_division_growth : hadamardDivisionGrowth := by
         mul_le_mul_of_nonneg_right (hnorm.trans (mul_le_mul_of_nonneg_left hib hK3Nonneg)) hda.le
     _ = K₃ / a := by field_simp
 
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

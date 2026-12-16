@@ -19,7 +19,7 @@ variable {a : gramBoundConstant} {k j w e N : ℕ} {f g f' g' : a.H} {S : Weight
 
 theorem thetaProducts_sqLeCube {𝒯} (b : a.IsFreeSeparatingTheta Γ w θ 𝒯) (u : ∀ i, S.isWeightedLift w (v i) (θ i)) (hk : k = w * (e + 1)) {χ} (hχ : ∀ c, c ∈ χ ↔
     c.degree = Fintype.card κ + 1 ∧ ∃ A ∈ 𝒯, ∀ l ∈ A, ∃ i ∈ c.support, ∃ j, i j = l) [Fintype (Fin (e + 1) → κ)] :
-    hSqLeCube (fun I : Fin (e + 1) → κ => ∏ l, θ (I l)) (fun I => ∏ l, v (I l)) Γ (Fintype.card κ + 1) χ := by
+    WeightedCoordinateModel (fun I : Fin (e + 1) → κ => ∏ l, θ (I l)) (fun I => ∏ l, v (I l)) Γ (Fintype.card κ + 1) χ := by
   classical
   have cn : ∀ i l, ∏ r : Fin (e + 1), θ (Fin.cons (α := fun _ => κ) i (fun _ => l) r) = θ i * θ l ^ e := fun i l => by
     simp [Fin.prod_univ_succ]
@@ -166,7 +166,7 @@ theorem exists_compatible_ringHom : ∃ π : S.F →+* S.F, ∀ x, UniformPowerC
   exact ⟨.mk' ⟨⟨π, comparison_unique2 m (p 1) ⟨1, one_pos, 1, 1, 1, 1, one_ne_zero, one_ne_zero, by simp, by simp,
     fun _ _ _ => ⟨1, by simp⟩⟩⟩, fun x z => comparison_unique2 m (p _) (compatible_add_mul m (p x) (p z)).2⟩
     fun x z => comparison_unique2 m (p _) (compatible_add_mul m (p x) (p z)).1, p⟩
-variable {χ : Finset (κ →₀ ℕ)} (b : hSqLeCube θ v Γ e χ) (p : ∀ x, UniformPowerComparison σ ℛ x (π x)) (fx : ∀ i, π (v i) * S.base_scale_input π ^ k = v i)
+variable {χ : Finset (κ →₀ ℕ)} (b : WeightedCoordinateModel θ v Γ e χ) (p : ∀ x, UniformPowerComparison σ ℛ x (π x)) (fx : ∀ i, π (v i) * S.base_scale_input π ^ k = v i)
 include b p fx
 omit m p in
 theorem twisted_map_fixes_generator (i : κ) : slotDegree π (b.re i).toMonomial.1 = (b.re i).toMonomial.1 := (twistMap_monomial _ _ _ 1).trans (congrArg _ (by rw [pow_one, fx]))

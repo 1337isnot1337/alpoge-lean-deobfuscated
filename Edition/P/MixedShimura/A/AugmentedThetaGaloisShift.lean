@@ -9,18 +9,18 @@ import P.MixedShimura.F.FrameEstimatesAndTorsionCompatibility
 set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.MixedArithmeticBounds
-open Matrix Complex NumberField Siegel2 Siegel2.hErrorNonneg2
+open Matrix Complex NumberField Siegel2 Siegel2.ThetaAndLieBounds
 open MixedShimura2.Special2 (projectiveHeight HasBoundedAnnihilatingPolynomial coordinateRatio valClosure ThetaLineGaloisCompatibility)
 open ThetaMatrixArithmetic (logDeriv2 augmentedCoords survives twistedTranslate)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
-theorem lowerTail_eq_shift (τ : CoordinateFamily g) (x y : SymplecticIndex g → ℝ) : lowerTail τ x y = twistedTranslate (-J (Fin g) ℤ) x (hErrorNonneg2.realOrder τ) y := by
+theorem lowerTail_eq_shift (τ : CoordinateFamily g) (x y : SymplecticIndex g → ℝ) : lowerTail τ x y = twistedTranslate (-J (Fin g) ℤ) x (ThetaAndLieBounds.realOrder τ) y := by
   rw [lowerTail, twistedTranslate, add_comm, logDeriv2, show (-J (Fin g) ℤ).map (Int.cast : ℤ → ℝ) = GaloisActionOnDomainPoints.realSquareMatrix (-J (Fin g) ℤ) from rfl, map_neg, GaloisActionOnDomainPoints.realCast_J,
     neg_mulVec, dotProduct_neg, ThetaMatrixArithmetic.hIdem4, ex, ofReal_div, ofReal_neg, ofReal_ofNat]
   rfl
 
-theorem genericFiber_eq_valClosure (M : ℕ) (τ : CoordinateFamily g) (y : SymplecticIndex g → ℝ) : eval2 M τ y = valClosure (-J (Fin g) ℤ) (hErrorNonneg2.realOrder τ) M y := funext fun c => by
+theorem genericFiber_eq_valClosure (M : ℕ) (τ : CoordinateFamily g) (y : SymplecticIndex g → ℝ) : eval2 M τ y = valClosure (-J (Fin g) ℤ) (ThetaAndLieBounds.realOrder τ) M y := funext fun c => by
   rw [eval2, lowerTail_eq_shift, valClosure]
   congr 1
 
@@ -36,7 +36,7 @@ theorem augment_symplectic_pairing (x x' : SymplecticIndex g → ℤ) (b n b' n'
 
 theorem theta_augmented_shift_formula (b1 : hBOne) (N : ℕ) (n : Fin r → ℤ) (T : CoordinateFamily (g + r)) (hT : T ∈ siegelBlockMatrices g r) (j : ℤ) (x : SymplecticIndex g → ℤ)
     (b : Fin r → ℤ) : (rankStructure T fun i => ((augment x b (j • -n) i : ℤ) : ℚ) / N) =
-      twistedTranslate (-J (Fin g) ℤ) (survives N x) (hErrorNonneg2.realOrder (tau2 T)) (((j : ℝ) / N) • lowerUnit T *ᵥ augmentedCoords n) * (ex ((fun l => (j * n l / N : ℂ)) ⬝ᵥ
+      twistedTranslate (-J (Fin g) ℤ) (survives N x) (ThetaAndLieBounds.realOrder (tau2 T)) (((j : ℝ) / N) • lowerUnit T *ᵥ augmentedCoords n) * (ex ((fun l => (j * n l / N : ℂ)) ⬝ᵥ
         hSignSq T *ᵥ (fun l => (j * n l / N : ℂ)) / 2) * ex (1 / (2 * N ^ 2 : ℕ)) ^ (j * n ⬝ᵥ b)) := by
   convert ((b1 g r).1 T hT).1 (fun i => x i / N) (fun i => b i / N) (fun l => j * n l / N) using 2
   · refine funext ((e3 g r).surjective.forall.2 ?_)
@@ -67,8 +67,8 @@ theorem augment_smul_add (j : ℤ) (n : Fin r → ℤ) (x x' : SymplecticIndex g
   funext ((e3 g r).surjective.forall.2 (by rintro (i | i | i) <;> simp [add_comm]))
 
 theorem galois_transport_shifted_theta (b1 : hBOne) {σ} {T T' : CoordinateFamily (g + r)} {u} (mk : GaloisThetaTransport2 σ T T' u) {N : ℕ} (hPos13 : 0 < N) (n : Fin r → ℤ) :
-    ∃ c, ∀ j : ℤ, ∃ s, ∀ a, σ (twistedTranslate (-J (Fin g) ℤ) (survives N a) (hErrorNonneg2.realOrder (tau2 T)) (((j : ℝ) / N) • lowerUnit T *ᵥ augmentedCoords n)) =
-      s * twistedTranslate (-J (Fin g) ℤ) (survives N (castBlock (u (2 * N ^ 2)) *ᵥ a)) (hErrorNonneg2.realOrder (tau2 T')) (((j : ℝ) / N) • (lowerUnit T' *ᵥ augmentedCoords n + augmentedCoords c)) := by
+    ∃ c, ∀ j : ℤ, ∃ s, ∀ a, σ (twistedTranslate (-J (Fin g) ℤ) (survives N a) (ThetaAndLieBounds.realOrder (tau2 T)) (((j : ℝ) / N) • lowerUnit T *ᵥ augmentedCoords n)) =
+      s * twistedTranslate (-J (Fin g) ℤ) (survives N (castBlock (u (2 * N ^ 2)) *ᵥ a)) (ThetaAndLieBounds.realOrder (tau2 T')) (((j : ℝ) / N) • (lowerUnit T' *ᵥ augmentedCoords n + augmentedCoords c)) := by
   obtain ⟨κ, -, h⟩ := mk.val
   replace h := h N _ (by positivity) dvd_rfl
   obtain ⟨k, -, hk⟩ := mk.mul (2 * N ^ 2) (by positivity)
@@ -93,9 +93,9 @@ theorem galois_transport_shifted_theta (b1 : hBOne) {σ} {T T' : CoordinateFamil
   have l := augment_smul_add (g := g) j n
   have := h (augment (j • 0 + a) (0 + j • 0) (j • -n))
   have z := isPrimitiveRoot_ex_inv (n := 2 * N ^ 2) (by positivity)
-  have e := congrFun (shift_shift (E := -J (Fin g) ℤ) (survives N (j • c)) (survives N (castBlock U *ᵥ a)) (hErrorNonneg2.realOrder (tau2 T')))
+  have e := congrFun (shift_shift (E := -J (Fin g) ℤ) (survives N (j • c)) (survives N (castBlock U *ᵥ a)) (ThetaAndLieBounds.realOrder (tau2 T')))
     (((j : ℝ) / N) • lowerUnit T' *ᵥ augmentedCoords n)
-  rw [twistedTranslate, ← scaledChar_add, hErrorNonneg2.pairing_ex_pow, Pi.smul_apply, smul_eq_mul, show castBlock U *ᵥ a ⬝ᵥ (-J (Fin g) ℤ) *ᵥ j • c = j * n ⬝ᵥ b +
+  rw [twistedTranslate, ← scaledChar_add, ThetaAndLieBounds.pairing_ex_pow, Pi.smul_apply, smul_eq_mul, show castBlock U *ᵥ a ⬝ᵥ (-J (Fin g) ℤ) *ᵥ j • c = j * n ⬝ᵥ b +
     (2 * N ^ 2 : ℕ) * -(j * augment a 0 0 ⬝ᵥ m *ᵥ augment 0 0 (-n)) by
       rw [neg_mulVec, mulVec_smul, dotProduct_neg, dotProduct_smul, dotProduct_comm n, smul_eq_mul]
       linear_combination j * o, zpow_add₀ (GaloisActionOnDomainPoints.ex_ne_zero _), _root_.zpow_mul _ (_ : ℕ), zpow_natCast, z.pow_eq_one,

@@ -13,7 +13,7 @@ public import P.PrimeCoordinates.A.AdmissibleFieldsOrthogonalCone
 open MeasureTheory
 open scoped NNReal
 noncomputable section
-namespace ZeroEstimates.hAdmissible67
+namespace ZeroEstimates.WeightProfileAndTransport
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates
 
 theorem shaveStep_le (k : ℕ) (f : ℝ → ℝ≥0) (μ : ℝ) : reduceProfile k f μ ≤ f μ :=
@@ -102,4 +102,4 @@ theorem shave_step_energy_identity (k : ℕ) {f : ℝ → ℝ≥0} (hf : isAdmis
   field_simp
   linear_combination hPointwiseIdentity
 
-end ZeroEstimates.hAdmissible67
+end ZeroEstimates.WeightProfileAndTransport

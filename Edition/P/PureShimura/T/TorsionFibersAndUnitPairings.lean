@@ -8,7 +8,7 @@ import P.PureShimura.S.SaturationAndCongruencesModPPowers
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.OrbitResults
+namespace PureShimura2.FrobeniusChartsAndTransfer.OrbitResults
 open Matrix LatticeModel LatticeModel.TriBits LatticeModel.K LatticeModel.X GaloisTorusUnits IsLocalRing
 open Lie (isAutomorphismMatrix)
 open normProduct (IsBoundedIsogeny translateWitt ratMatrixToComplex Over)
@@ -105,4 +105,4 @@ theorem deep (eps : EtaleDiagonalIdempotent) (i : normProduct.inSomeLocalChart e
 theorem auxNode {w : e.W} (h : IsUnit (e.ι w)) : ¬ (p : e.W) ∣ w := fun d => p_mem_maximalIdeal e.toLoc (isUnit_of_dvd_unit (p_dvd_map_of_p_dvd e.ι d) h)
 end FactorialHypotheses
 
-end PureShimura2.hCoordBounds.OrbitResults
+end PureShimura2.FrobeniusChartsAndTransfer.OrbitResults

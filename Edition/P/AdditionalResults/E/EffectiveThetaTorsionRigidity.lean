@@ -93,15 +93,15 @@ theorem exists_symplectic_theta_lift (s : CellAssignment Ω) (s' : CellAssignmen
     refine ((hContSection s j).continuousAt.div c' hj).congr ((c'.eventually_ne hj).mono fun y e => ?_)
     exact (div_eq_iff e).2 (congrFun (hx y) j)
   let β : V ν →ₗ[ℝ] V ν →ₗ[ℝ] ℝ := LinearMap.mk₂ ℝ (fun a b => sym a b - sym (T a) (T b))
-    (fun _ _ _ => by simp only [map_add, Transcendence.K.hBetaLe5.sym_add_left]; ring)
-    (fun _ _ _ => by simp only [map_smul, Transcendence.K.hBetaLe5.sym_smul_left, smul_eq_mul]; ring)
-    (fun _ _ _ => by simp only [map_add, Transcendence.K.hBetaLe5.sym_add_right]; ring)
-    (fun _ _ _ => by simp only [map_smul, Transcendence.K.hBetaLe5.sym_smul_right, smul_eq_mul]; ring)
+    (fun _ _ _ => by simp only [map_add, Transcendence.K.PiIExponential.sym_add_left]; ring)
+    (fun _ _ _ => by simp only [map_smul, Transcendence.K.PiIExponential.sym_smul_left, smul_eq_mul]; ring)
+    (fun _ _ _ => by simp only [map_add, Transcendence.K.PiIExponential.sym_add_right]; ring)
+    (fun _ _ _ => by simp only [map_smul, Transcendence.K.PiIExponential.sym_smul_right, smul_eq_mul]; ring)
   have q : ∀ l a, x (a + localShiftPoint l) = exp (Real.pi * I * 4 * β a (localShiftPoint l)) * x a := fun l a => by
     obtain ⟨l', e⟩ := i l
     have := s.thetaTorsion_add_lattice even_two a l
     rw [hx, hx a, map_add, e, s'.thetaTorsion_add_lattice even_two, smul_smul, smul_smul, ← e] at this
-    rw [eq_div_of_mul_eq (Transcendence.K.hBetaLe5.ex_ne_zero _) (smul_left_injective ℂ (n' _) this), mul_div_right_comm,
+    rw [eq_div_of_mul_eq (Transcendence.K.PiIExponential.ex_ne_zero _) (smul_left_injective ℂ (n' _) this), mul_div_right_comm,
       ex, ex, ← exp_sub]
     congr 2
     simp only [β, LinearMap.mk₂_apply]
@@ -113,7 +113,7 @@ theorem exists_symplectic_theta_lift (s : CellAssignment Ω) (s' : CellAssignmen
       (fun a b l => by simp [mul_add]) (q l) (q l')
     have := ofReal_injective (mul_left_cancel₀ (by simp) this)
     simp only [β, LinearMap.mk₂_apply] at this ⊢
-    rw [Transcendence.K.hBetaLe5.sym_antisymm (localShiftPoint l'), Transcendence.K.hBetaLe5.sym_antisymm (T (localShiftPoint l'))] at this
+    rw [Transcendence.K.PiIExponential.sym_antisymm (localShiftPoint l'), Transcendence.K.PiIExponential.sym_antisymm (T (localShiftPoint l'))] at this
     linarith
   refine ⟨T, LinearMap.toMatrix' u.toLinearMap, ⟨one_ne_zero, fun a b => ?_, fun a => ?_, fun l => ?_⟩, k⟩
   · exact (sub_eq_zero.1 (LinearMap.congr_fun (Transcendence.K.linearMap_eq_zero_of_lattice (N := β.flip b) fun l =>
@@ -135,12 +135,12 @@ theorem exists_torsion_rigidity_bound : ∃ Φ, IsComputableIncreasingBound Φ �
   have := NeZero.mk m0
   have n₀ := s.thetaTorsion_ne_zero even_two two_ne_zero
   have k' : ∀ a, IsTorsionOfOrder m a → ∃ x : ℂ, scaledTranslatedThetaChar 2 Ω a = x • scaledTranslatedThetaChar 2 Ω' a := fun a ⟨_, l, e⟩ => by
-    obtain ⟨r, hr⟩ := Transcendence.K.hBetaLe5.reduce2 (m := m) l
+    obtain ⟨r, hr⟩ := Transcendence.K.PiIExponential.reduce2 (m := m) l
     obtain ⟨l', e'⟩ := hr 0
-    rw [show Transcendence.K.hBetaLe5.up (0 : LayeredIndex ν m) = 0 from rfl, zero_add, zero_add] at e'
+    rw [show Transcendence.K.PiIExponential.up (0 : LayeredIndex ν m) = 0 from rfl, zero_add, zero_add] at e'
     obtain rfl : a = point2 r + localShiftPoint l' := by
-      rw [Transcendence.K.hBetaLe5.torsionPoint_eq_inv_smul, ← inv_smul_smul₀ (NeZero.ne (m : ℝ)) a, e, e', Transcendence.K.hBetaLe5.latticePoint_add,
-        Transcendence.K.hBetaLe5.latticePoint_zsmul, smul_add, Int.cast_natCast, inv_smul_smul₀ (NeZero.ne _)]
+      rw [Transcendence.K.PiIExponential.torsionPoint_eq_inv_smul, ← inv_smul_smul₀ (NeZero.ne (m : ℝ)) a, e, e', Transcendence.K.PiIExponential.latticePoint_add,
+        Transcendence.K.PiIExponential.latticePoint_zsmul, smul_add, Int.cast_natCast, inv_smul_smul₀ (NeZero.ne _)]
     obtain ⟨x, hx⟩ := k r
     exact ⟨x, by rw [s.thetaTorsion_add_lattice even_two, s'.thetaTorsion_add_lattice even_two, hx, smul_comm]⟩
   obtain ⟨P', hP'⟩ := s'.exists_differential_equiv_rat
@@ -168,7 +168,7 @@ theorem exists_torsion_rigidity_bound : ∃ Φ, IsComputableIncreasingBound Φ �
     rw [map_sub, (Ideal.span_le (I := RingHom.ker (MvPolynomial.eval (scaledTranslatedThetaChar 2 Ω a)))).2 (by
       rintro _ ⟨p, rfl⟩
       simp [mul_comm]) q₁] at this
-    exact pow_ne_zero _ hi (by simpa using this)) (k' 0 ⟨m0, 0, by simp [Transcendence.K.hBetaLe5.latticePoint_zero]⟩)
+    exact pow_ne_zero _ hi (by simpa using this)) (k' 0 ⟨m0, 0, by simp [Transcendence.K.PiIExponential.latticePoint_zero]⟩)
   refine ⟨T, u, r, fun l => ?_⟩
   obtain ⟨x, p⟩ := t ((m : ℝ)⁻¹ • localShiftPoint l)
   obtain ⟨y, q⟩ := k' ((m : ℝ)⁻¹ • localShiftPoint l) ⟨m0, l, smul_inv_smul₀ (NeZero.ne _) _⟩

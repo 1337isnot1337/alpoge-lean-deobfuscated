@@ -17,7 +17,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open Matrix LatticeModel LatticeModel.K LatticeModel.A LatticeModel.TriBits Datum2
 open Lie (isAutomorphismMatrix)
 open Transfer4 (WeightedLieData)
@@ -122,4 +122,4 @@ theorem lift_difference_adjusted (w : boundedFiberWitnesses) (hPt : ChartSection
   · have := congrArg (fun z : EnvironmentMatrix e => z * ratMatrixToComplex α⁻¹) w₂
     simp only [rat_cast_int_matrix_mulVec, Matrix.mul_assoc, ratMatrix_mul_inv_of_isogeny t1, Matrix.mul_one] at this
     exact (one_smul _ _).trans this)
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

@@ -9,7 +9,7 @@ import P.PureShimura.A.ArithmeticQuotientAxiomChain
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix Complex
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
@@ -118,4 +118,4 @@ def QuotientGrowthBound : Prop := ∀ (D : Datum2) M w r (z : Vec2 D.n ℝ → F
       ∀ y ∈ D.X \ orbitSet (D.level2 M) K, C ≤ ‖z y‖ * √(blockMinGram D y ^ w)
 def sectionSpanFromJacobian : Prop := finiteCover → DenseGenericProjection → DerivationFromBoundedRelations → holomorphicQuotientIsModular → coordinateDependenceTransfer → QuotientGrowthBound → boundedSectionSpan
 
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

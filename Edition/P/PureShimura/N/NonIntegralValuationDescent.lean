@@ -7,7 +7,7 @@ polynomial rings.
 import P.PureShimura.Z.ZilberPinkInputStatements
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.PowerInjectivity
+namespace PureShimura2.ModularFunctionBounds.PowerInjectivity
 open MvPolynomial nonZeroDivisors
 
 theorem exists_valuationSubring_of_not_integral {R L : Type} [CommRing R] [IsDomain R] [UniqueFactorizationMonoid R] [Field L] [Algebra R L] [FaithfulSMul R L]
@@ -145,4 +145,4 @@ theorem denominator_bound : IntegralityFromHomogeneousIdeal := by
   rw [Module.finrank_fintype_fun_eq_card, Fintype.card_coe, Finset.card_finsuppAntidiag_nat_eq_choose, Finset.card_univ,
     Fintype.card_fin, show e + 1 + (K - a) - 1 = K - a + e by omega, Nat.choose_symm_add] at this
   omega
-end PureShimura2.hDivMulLe.PowerInjectivity
+end PureShimura2.ModularFunctionBounds.PowerInjectivity

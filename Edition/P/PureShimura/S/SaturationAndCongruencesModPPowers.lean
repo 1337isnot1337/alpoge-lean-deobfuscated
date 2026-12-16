@@ -9,7 +9,7 @@ import P.PureShimura.W.WeightProjectorAndShiftMatrixAlgebra
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.ChartSaturation
+namespace PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation
 open Matrix LatticeModel LatticeModel.TriBits IsLocalRing
 open Ideal (span mem_span_singleton mem_span_singleton_self)
 open Ideal.Quotient (mk)
@@ -200,4 +200,4 @@ theorem commutesWithFrobenius_of_uniformization (I : LiftingInputData p H μ σ 
   let ⟨_, b, c⟩ := I.fr.2.2.2
   uniformization_matrix_unique hp P o ok (uniformization_map b e) h ▸ commutesWithCalc_map2 c e
 
-end PureShimura2.hCoordBounds.ChartSaturation
+end PureShimura2.FrobeniusChartsAndTransfer.ChartSaturation

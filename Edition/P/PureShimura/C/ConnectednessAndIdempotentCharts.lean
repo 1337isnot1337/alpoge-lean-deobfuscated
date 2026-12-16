@@ -10,7 +10,7 @@ import P.PureShimura.F.FirstOrderTaylorEstimates
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.N
+namespace PureShimura2.FrobeniusChartsAndTransfer.N
 open LatticeModel IsLocalRing
 open scoped TensorProduct
 open Ideal (span mem_span_singleton subset_span)
@@ -291,4 +291,4 @@ theorem up (e1 : ThetaTruncationEstimates) (e3 : ChartDerivationBasis) (n : maxi
   exact ⟨z', (jet_row_reconstruction_of_inputs c el eps w U.pad U.intervalProjection2 (b.symm.trans (by ext <;> simp [t', h.2])) fun f => sub_add_sub_cancel _ _ (ζ f) ▸
     add_mem (l (Ideal.Quotient.eq.1 (DFunLike.congr_fun a (π f)))) (k f)).symm⟩
 
-end PureShimura2.hCoordBounds.N
+end PureShimura2.FrobeniusChartsAndTransfer.N

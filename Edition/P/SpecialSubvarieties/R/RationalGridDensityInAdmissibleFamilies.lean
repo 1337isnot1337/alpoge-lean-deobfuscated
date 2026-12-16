@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.ProjectiveVarieties2
 open Matrix Complex MvPolynomial Filter Topology
-open Siegel2 MixedShimura2 Siegel2.hErrorNonneg2.T
+open Siegel2 MixedShimura2 Siegel2.ThetaAndLieBounds.T
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 variable {M : ℕ}
@@ -62,7 +62,7 @@ theorem integral_of_scaled_lam {N q : ℕ} (hyIntegral4 : IsIntegerMatrix ((q : 
 
 theorem exists_integral_symplectic_bound (h1 : coefficientNorm2) {N Y : ℕ} {X : ℝ} (hPos13 : (N : ℝ) ≠ 0) {u : MatrixFamily g ℝ} (z : IsIntegerMatrix ((N : ℝ) • u)) (x1 : IsStrictlyPositiveForm 1 u)
     (scaled_C_zero_add_beta_le_C_zero_aux : ∀ i j, |u i j| ≤ X) (mulVec_eq_zero_of_det_ne_zero : (Fintype.card (SymplecticIndex g) * (Fintype.card (SymplecticIndex g) * (N * X * (N * X))) : ℝ) ≤ Y) {τ : CoordinateFamily g}
-    (h : CommutesWithRealPart u τ) : ∃ t : MatrixFamily g ℤ, IsInfinitesimallySymplectic t ∧ hErrorNonneg2.RationalSlTwoFrame ⊤ t τ ∧ |(t * t).trace| ≤ Y := by
+    (h : CommutesWithRealPart u τ) : ∃ t : MatrixFamily g ℤ, IsInfinitesimallySymplectic t ∧ ThetaAndLieBounds.RationalSlTwoFrame ⊤ t τ ∧ |(t * t).trace| ≤ Y := by
   obtain ⟨t, ht⟩ := z
   change intMatrixToReal2 t = _ at ht
   refine ⟨t, inf_symplectic_cast_real_iff.1 ?_, ⟨trivial, fun B _ e => commute_of_commute h1 x1 h (smul_right_injective _ hPos13 ?_)⟩, ?_⟩
@@ -95,7 +95,7 @@ theorem eval_zero_of_real_vanishing (b1 : hBOne) (P : MvPolynomial (PreservesUpp
   simp only [re_add_im] at this
   exact this
 
-theorem exists_dense_rational_points (f : hErrorNonneg2.Frame) (b1 : hBOne) (hLevelProps : MixedCoordinateStatement) {𝔩 : Lie (g + r)} {𝔥 : Lie g} {B : Submodule ℚ (IsPowerProductForm g r ℚ)} {L : MixedShimura2.Sub r}
+theorem exists_dense_rational_points (f : ThetaAndLieBounds.Frame) (b1 : hBOne) (hLevelProps : MixedCoordinateStatement) {𝔩 : Lie (g + r)} {𝔥 : Lie g} {B : Submodule ℚ (IsPowerProductForm g r ℚ)} {L : MixedShimura2.Sub r}
     {N q Y R : ℕ} {X : ℝ} (hPos13 : (N : ℝ) ≠ 0) (hyIntegral4 : IsIntegerMatrix ((q : ℝ) • y)) (c1 : IsIntegerMatrix ((q : ℝ) • c))
     (d1 : ∀ T, MixedShimura2.IsAdmissibleExtension 𝔩 T → ∃ τ v s, s.IsSymm ∧ (Siegel2.IsAdmissibleExtension 𝔥 τ ∧ v ∈ baseChangeSubmodule ℝ B ∧ s ∈ baseChangeSubmodule ℂ L) ∧
       T = point2 τ (v + y) (s + local_rules (c + (2 : ℝ)⁻¹ • scaledBoxBudget y v)))
@@ -162,7 +162,7 @@ theorem lam_fst {a b c : ℕ} (A : Fin a → MatrixFamily g ℤ) (B : Fin b → 
 theorem nondeg_mono_eps {t : MatrixFamily g ℝ} {ε δ : ℝ} (h : IsStrictlyPositiveForm ε t) (h0 : 0 < δ) (e : δ ≤ ε) : IsStrictlyPositiveForm δ t := by
   simpa using IsStrictlyPositiveForm.add (δ := ε - δ) (a := 0) (u := 0) (by simpa using h) h0 (by simp [IsInfinitesimallySymplectic]) (by simp) (by simpa using e)
 
-variable (f : hErrorNonneg2.Frame) (b1 : hBOne) (hTowerInput : GrowthBounds.AnalyticCurveSelection) (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (cn : CountingToAnalyticCurve)
+variable (f : ThetaAndLieBounds.Frame) (b1 : hBOne) (hTowerInput : GrowthBounds.AnalyticCurveSelection) (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (cn : CountingToAnalyticCurve)
 include f b1 hTowerInput G l cn
 
 theorem mem_zeroSet_of_grid {R : ℕ} (lv : logT 6 g M) (hGrowth35 : layeredSizeAtMost g r M R) (A : GrowthBounds.Good g M R) {𝒯}

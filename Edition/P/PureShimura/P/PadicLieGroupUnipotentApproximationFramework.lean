@@ -9,7 +9,7 @@ import P.PureShimura.L.LieLatticeHodgeSpecifications
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 open L (harm)
 
@@ -151,4 +151,4 @@ def BoundedSymplecticDiagonalization : Prop := UniformlyBoundedProperty fun C C'
     Control (padicVal l) (l ^ (4 * a + C' * β)) g ∧ RationalPeriodMap (padicVal l) (l ^ (C' * β)) (g.1 * (1 - d.e₁)) ∧ ∀ y ∈ lo L d.h' 0, logT (padicVal l) 1 y →
       ∃ y' ∈ lo L d.h' 0, logT (padicVal l) (l ^ (C' * β) / l ^ a) (g.1 *ᵥ y - y')) ∧
   ∀ y, ad L ℚ_[l] y * d.e = 0 → logT (padicVal l) 1 ((k * t)⁻¹.1 *ᵥ y) → logT (padicVal l) (l ^ (C' * β)) (d.t₀⁻¹.1 *ᵥ y)
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

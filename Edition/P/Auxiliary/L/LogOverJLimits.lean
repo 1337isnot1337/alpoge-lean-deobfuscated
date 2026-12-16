@@ -13,7 +13,7 @@ public import P.Auxiliary.S.SignTableDiagonalApproxHardness
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.GrowthScaleModels.hAsymptotic
+namespace AuxiliaryTheory.GrowthScaleModels.ScaleAsymptotics
 open GrowthScale
 variable {R : GrowthScale}
 
@@ -27,4 +27,4 @@ theorem tendsto_linear_log_div_J (s k : ℝ) :
   refine h.congr' (((R.hIndexJ.mono_left R.hU).eventually_gt_atTop 0).mono fun i hi => ?_)
   field_simp
 
-end AuxiliaryTheory.GrowthScaleModels.hAsymptotic
+end AuxiliaryTheory.GrowthScaleModels.ScaleAsymptotics

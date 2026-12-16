@@ -8,7 +8,7 @@ import P.SpecialPoints.U.UniformUnitriangularBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hTLarge2
+namespace PureShimuraBounds2.LocalizedEtaleBounds
 open PureShimura2 PureShimura2.BinaryPolynomial2 PureShimura2.BinaryPolynomial2.W Matrix PureShimura2.L PureShimuraBounds2.K
 open PureShimura2.Lie (monoElt)
 
@@ -56,4 +56,4 @@ theorem localized_etale_lifts_double_iterate (hCore14 : ToralNormalizerStability
   jacobson_etale_lifts_localize hCore14 v2 ⟨g.mono.iterate 99, fun R => (g.le R).trans (Function.id_le_iterate_of_id_le (fun x =>
     (Function.id_le_iterate_of_id_le (fun x => (lt_ack_right 6 x).le) 9 x).trans (g.le x)) 98 _)⟩ (iterated_bound_of_ground_relation adjugateTracePairing g)
 
-end PureShimuraBounds2.hTLarge2
+end PureShimuraBounds2.LocalizedEtaleBounds

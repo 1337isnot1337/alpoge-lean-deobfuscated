@@ -150,7 +150,7 @@ theorem exists_twist_by_automorphism {κ : Type} [Fintype κ] (σ : ℂ ≃+* �
   have e1 : (eval b).comp (C.comp σ.toRingHom) = σ.toRingHom := RingHom.ext fun _ => eval_C _
   have e2 : (fun i => eval b (∑ j, C (B i j) * MvPolynomial.X j)) = fun i => s * (σ.toRingHom ∘ a) i :=
     funext fun i => .trans (by simp [mulVec, dotProduct]) (congrFun e i)
-  rw [eval_eval₂, e1, e2, Siegel2.hMulBound6.evalTwo_smul_of_isHomogeneous h, mul_eq_zero, or_iff_right (pow_ne_zero _ s0), ← eval₂_comp]
+  rw [eval_eval₂, e1, e2, Siegel2.CongruenceAndGaloisLifting.evalTwo_smul_of_isHomogeneous h, mul_eq_zero, or_iff_right (pow_ne_zero _ s0), ← eval₂_comp]
   exact σ.map_eq_zero_iff.symm
 theorem closed_image_under_matching {A κ : Type} [Fintype κ] {X W : Set A} {θ : A → κ → ℂ} {R : A → A → Prop} {σ : ℂ ≃+* ℂ} (B : Matrix κ κ ℂ)
     (h : ∀ x x', R x x' → x ∈ X ∧ x' ∈ X ∧ NonzeroScalarProportional (fun i => σ (θ x i)) (B *ᵥ θ x')) (o : ∀ x' ∈ X, ∃ x, R x x')

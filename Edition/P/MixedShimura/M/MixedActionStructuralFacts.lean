@@ -32,7 +32,7 @@ theorem block_lift_central_entry {R : Type} [Field R] (γ : MatrixFamily g R) (b
 theorem FixesLowVectors.mul {γ δ : SubFamily (g + r)} (a : FixesLowVectors γ) (b : FixesLowVectors δ) : FixesLowVectors (γ * δ) := fun j => by
   rw [show (γ * δ).1 = γ.1 * δ.1 from rfl, ← Matrix.mulVec_mulVec, b j, a j]
 theorem FixesLowVectors.inv2 {γ : SubFamily (g + r)} (a : FixesLowVectors γ) : FixesLowVectors γ⁻¹ := fun j => by
-  conv_lhs => rw [← a j, Matrix.mulVec_mulVec, hMulBound6.symplectic_inv_mul_val, Matrix.one_mulVec]
+  conv_lhs => rw [← a j, Matrix.mulVec_mulVec, CongruenceAndGaloisLifting.symplectic_inv_mul_val, Matrix.one_mulVec]
 theorem FixesLowVectors.one2 : FixesLowVectors (1 : SubFamily (g + r)) := fun _ => Matrix.one_mulVec _
 def hBoxCompat {m n : Type} (A : Matrix m n ℤ) : Matrix m n ℚ := A.map Int.cast
 structure IsBlockLift (γ : SubFamily (g + r)) (γ₀ : SubFamily g) (b : IsPowerProductForm g r ℤ) (c : ReducedFourVertexData r ℚ) : Prop where
@@ -54,7 +54,7 @@ variable (H : FiniteCoords)
 include H
 theorem rat_mem_symplecticGroup (γ : SubFamily g) : intToRat γ.1 ∈ symplecticGroup (Fin g) ℚ := ((H.routing_lower_bound g).2.1 γ).1
 theorem base_block_eq_of_lift {γ : SubFamily (g + r)} {γ₀ b c} (d : IsBlockLift γ γ₀ b c) : castBlock γ.1 = γ₀.1 :=
-  hMulBound6.intToRat_injective ((congrArg castBlock d.eq).trans (((H.rho_inv_mul_rho g r).1 ℚ).2.2 _ (H.rat_mem_symplecticGroup γ₀) _ _).1)
+  CongruenceAndGaloisLifting.intToRat_injective ((congrArg castBlock d.eq).trans (((H.rho_inv_mul_rho g r).1 ℚ).2.2 _ (H.rat_mem_symplecticGroup γ₀) _ _).1)
 theorem exists_scaled_trace_projection {γ : SubFamily (g + r)} (h : FixesLowVectors γ) : ∃ γ₀ b c, IsBlockLift γ γ₀ b c := by
   obtain ⟨witness, γ₀, b, c, -, e⟩ := (H.rho_inv_mul_rho g r).2.2.1 γ h
   obtain ⟨γ', -, b', c', hyPolar, e'⟩ := (((H.rho_inv_mul_rho g r).1 ℚ).1 _).1 witness
@@ -102,12 +102,12 @@ theorem arithmetic_action_mem (h : FixesLowVectors γ) (hT : T ∈ siegelBlockMa
   rw [arithmetic_action_of_mem]; exact ((H.hPullData g r T hT).2.2.2 _ ((H.rho_inv_mul_rho g r).2.2.1 γ h).1).1
 theorem action_mul_apply3 (h : FixesLowVectors γ) (h' : FixesLowVectors δ) (hT : T ∈ siegelBlockMatrices g r) : act2 (δ * γ).1 T = act2 δ.1 (act2 γ.1 T) := by
   simp only [arithmetic_action_of_mem]
-  rw [show intToRat (δ * γ).1 = intToRat δ.1 * intToRat γ.1 from hMulBound6.rat_matrix_mul _ _]
+  rw [show intToRat (δ * γ).1 = intToRat δ.1 * intToRat γ.1 from CongruenceAndGaloisLifting.rat_matrix_mul _ _]
   exact ((H.hPullData g r T hT).2.2.2 _ ((H.rho_inv_mul_rho g r).2.2.1 γ h).1).2.2 _ ((H.rho_inv_mul_rho g r).2.2.1 δ h').1
 theorem tau_arithmetic_action {γ₀ b c} (d : IsBlockLift γ γ₀ b c) (hT : T ∈ siegelBlockMatrices g r) : tau2 (act2 γ.1 T) = act2 γ₀.1 (tau2 T) := by
   obtain ⟨τ, hτ, v, s, hs, rfl⟩ := H.rep hT
   rw [H.action_on_grid_components hτ v hs d, H.tau_point_to_model hτ v hs,
-    H.tau_point_to_model (hMulBound6.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ) _ (hs.add (complexify_isSymm (H.shift_isSymm _ _ d.hyPolar v)))]
+    H.tau_point_to_model (CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ) _ (hs.add (complexify_isSymm (H.shift_isSymm _ _ d.hyPolar v)))]
 theorem det_den_eq_det_den_base {γ₀ b c} (d : IsBlockLift γ γ₀ b c) (T : CoordinateFamily (g + r)) : (den γ.1 T).det = (den γ₀.1 (tau2 T)).det := by
   rw [(H.base_ad_cube_mul_vec g r).2.2.1 γ d.gammaValid, H.base_block_eq_of_lift d]
 theorem det_den_ne_zero (h : FixesLowVectors γ) (hT : T ∈ siegelBlockMatrices g r) : (den γ.1 T).det ≠ 0 := by
@@ -116,9 +116,9 @@ theorem det_den_ne_zero (h : FixesLowVectors γ) (hT : T ∈ siegelBlockMatrices
 theorem topBlock_mul (h : FixesLowVectors γ) (h' : FixesLowVectors δ) : castBlock (δ * γ).1 = castBlock δ.1 * castBlock γ.1 := by
   obtain ⟨γ₀, b, c, d⟩ := H.exists_scaled_trace_projection h
   obtain ⟨δ₀, b', c', d'⟩ := H.exists_scaled_trace_projection h'
-  refine hMulBound6.intToRat_injective ?_
+  refine CongruenceAndGaloisLifting.intToRat_injective ?_
   change castBlock (intToRat (δ.1 * γ.1)) = _
-  rw [H.base_block_eq_of_lift d, H.base_block_eq_of_lift d', hMulBound6.rat_matrix_mul, hMulBound6.rat_matrix_mul, d.eq, d'.eq, (((H.rho_inv_mul_rho g r).1 ℚ).2.2 _ (H.rat_mem_symplecticGroup δ₀) _ _).2.1]
+  rw [H.base_block_eq_of_lift d, H.base_block_eq_of_lift d', CongruenceAndGaloisLifting.rat_matrix_mul, CongruenceAndGaloisLifting.rat_matrix_mul, d.eq, d'.eq, (((H.rho_inv_mul_rho g r).1 ℚ).2.2 _ (H.rat_mem_symplecticGroup δ₀) _ _).2.1]
   exact (((H.rho_inv_mul_rho g r).1 ℚ).2.2 _ (mul_mem (H.rat_mem_symplecticGroup δ₀) (H.rat_mem_symplecticGroup γ₀)) _ _).1
 theorem den_det_mul (h : FixesLowVectors γ) (h' : FixesLowVectors δ) (hT : T ∈ siegelBlockMatrices g r) :
     (den (δ * γ).1 T).det = (den δ.1 (act2 γ.1 T)).det * (den γ.1 T).det := by
@@ -135,7 +135,7 @@ theorem im_fiber_arithmetic_action (h : FixesLowVectors γ) (hT : T ∈ siegelBl
   obtain ⟨γ₀, b, c, d⟩ := H.exists_scaled_trace_projection h
   obtain ⟨τ, hτ, v, s, hs, rfl⟩ := H.rep hT
   rw [H.action_on_grid_components hτ v hs d, H.subspaceBlock_pointToModel hτ v hs,
-    H.subspaceBlock_pointToModel (hMulBound6.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ) _ (hs.add (complexify_isSymm (H.shift_isSymm _ _ d.hyPolar v)))]
+    H.subspaceBlock_pointToModel (CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ) _ (hs.add (complexify_isSymm (H.shift_isSymm _ _ d.hyPolar v)))]
   ext i j; simp [local_rules]
 theorem symmetric_corner_translation (hT : T ∈ siegelBlockMatrices g r) {S : CoordinateFamily r} (hS : S.IsSymm) : T + idempotent_combination_mul g S ∈ siegelBlockMatrices g r ∧
     tau2 (T + idempotent_combination_mul g S) = tau2 T ∧ hSignSq (T + idempotent_combination_mul g S) = hSignSq T + S ∧
@@ -147,23 +147,23 @@ theorem symmetric_corner_translation (hT : T ∈ siegelBlockMatrices g r) {S : C
   refine ⟨H.mem_hom_iff_intertwines hτ v (hs.add hS), e, by rw [H.subspaceBlock_pointToModel hτ v hs, H.subspaceBlock_pointToModel hτ v (hs.add hS)], fun γ h => ?_⟩
   obtain ⟨γ₀, b, c, d⟩ := H.exists_scaled_trace_projection h
   rw [H.det_den_eq_det_den_base d, H.det_den_eq_det_den_base d, e, H.action_on_grid_components hτ v hs d, H.action_on_grid_components hτ v (hs.add hS) d, add_right_comm,
-    H.point_to_model_add_corner (hMulBound6.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ) _ (hs.add (complexify_isSymm (H.shift_isSymm _ _ d.hyPolar v)))]
+    H.point_to_model_add_corner (CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms H.routing_lower_bound γ₀ hτ) _ (hs.add (complexify_isSymm (H.shift_isSymm _ _ d.hyPolar v)))]
   exact ⟨rfl, rfl⟩
 end FiniteCoords
 
 theorem exists_finite_congruence_representatives (N : ℕ) (hN : 0 < N) (P : SubFamily (g + r) → Prop) : ∃ G : Set (SubFamily (g + r)), G.Finite ∧
     ∀ γ, P γ → ∃ γ' ∈ G, P γ' ∧ CongruentMod N (γ'⁻¹ * γ).1 1 ∧ CongruentMod N (γ * γ'⁻¹).1 1 := by
   haveI : NeZero N := ⟨hN.ne'⟩
-  have : ∀ x : MatrixFamily (g + r) (ZMod N), ∃ γ' : SubFamily (g + r), ∀ γ, P γ → hMulBound6.gatherAt N γ.1 = x → P γ' ∧ hMulBound6.gatherAt N γ'.1 = x := fun x => by
-    by_cases h : ∃ γ, P γ ∧ hMulBound6.gatherAt N γ.1 = x
+  have : ∀ x : MatrixFamily (g + r) (ZMod N), ∃ γ' : SubFamily (g + r), ∀ γ, P γ → CongruenceAndGaloisLifting.gatherAt N γ.1 = x → P γ' ∧ CongruenceAndGaloisLifting.gatherAt N γ'.1 = x := fun x => by
+    by_cases h : ∃ γ, P γ ∧ CongruenceAndGaloisLifting.gatherAt N γ.1 = x
     · exact h.imp fun _ a _ _ _ => a
     · exact ⟨1, fun γ a b => absurd ⟨γ, a, b⟩ h⟩
   choose f hf using this
   refine ⟨_, Set.finite_range f, fun γ h => ⟨_, ⟨_, rfl⟩, (hf _ γ h rfl).1, ?_, ?_⟩⟩
-  · have := hMulBound6.congrMod_mul (hMulBound6.matrix_congr_refl N (f (hMulBound6.gatherAt N γ.1))⁻¹.1) (hMulBound6.matrix_congr_iff_exists_smul.2 (hf _ γ h rfl).2.symm)
-    rwa [hMulBound6.symplectic_inv_mul_val] at this
-  · have := hMulBound6.congrMod_mul (hMulBound6.matrix_congr_iff_exists_smul.2 (hf _ γ h rfl).2.symm) (hMulBound6.matrix_congr_refl N (f (hMulBound6.gatherAt N γ.1))⁻¹.1)
-    rwa [hMulBound6.symplectic_val_mul_inv] at this
+  · have := CongruenceAndGaloisLifting.congrMod_mul (CongruenceAndGaloisLifting.matrix_congr_refl N (f (CongruenceAndGaloisLifting.gatherAt N γ.1))⁻¹.1) (CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul.2 (hf _ γ h rfl).2.symm)
+    rwa [CongruenceAndGaloisLifting.symplectic_inv_mul_val] at this
+  · have := CongruenceAndGaloisLifting.congrMod_mul (CongruenceAndGaloisLifting.matrix_congr_iff_exists_smul.2 (hf _ γ h rfl).2.symm) (CongruenceAndGaloisLifting.matrix_congr_refl N (f (CongruenceAndGaloisLifting.gatherAt N γ.1))⁻¹.1)
+    rwa [CongruenceAndGaloisLifting.symplectic_val_mul_inv] at this
 
 section
 variable {E n : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [Fintype n] [DecidableEq n] {s : Set E}

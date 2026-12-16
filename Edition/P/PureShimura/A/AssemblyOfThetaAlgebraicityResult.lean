@@ -13,18 +13,18 @@ import P.Siegel.T.ThetaLogApproximationAndSeparation
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
-open Matrix Filter Topology W.Closure4 hLtMulDivSucc.A
+namespace PureShimura2.SubdataAndModularForms.U
+open Matrix Filter Topology W.Closure4 ModelValuationsAndHeights.A
 open MvPolynomial (eval X aeval)
 open Siegel2 (CoordinateFamily MatrixFamily siegelProof periodGraphInclusion conjugateTauMatrix gram_bounds thetaConstantAtLevel NonzeroScalarProportional LayeredIndex)
 open W (realSquareMatrix IsTrivialOn isIrreducibleDatum Int domainComplexDimension AdmissibleExtension)
 open EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
-open hLtMulDivSucc (point2 SampleDomain)
-open hLtMulDivSucc.K (complementDigitSum)
+open ModelValuationsAndHeights (point2 SampleDomain)
+open ModelValuationsAndHeights.K (complementDigitSum)
 open H (blockMinGram_pos)
-open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2 isAut_unipotent_real)
+open ModularFunctionBounds.GradedRelations (mem_coefficientSpace_iff2 isAut_unipotent_real)
 
-theorem main_assembly5 (hDistLe6 : Siegel2.ThetaBaseExistence) (gatherAt : Siegel2.AdaptedPolynomialBasis) (fl : Siegel2.AlgebraicLocusFromLocalCharts) (overflow_le_bucket_capacity : F.SpecialLieStructure) (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (mu : FrobeniusChoiceStatement) (huSpec3 : CongruenceLiftOfLevel) (hTransferInput3 : BoundedPolynomialForIntegrality) (fg : hDivMulLe.ProjectiveEmbeddingFromForms)
+theorem main_assembly5 (hDistLe6 : Siegel2.ThetaBaseExistence) (gatherAt : Siegel2.AdaptedPolynomialBasis) (fl : Siegel2.AlgebraicLocusFromLocalCharts) (overflow_le_bucket_capacity : F.SpecialLieStructure) (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge) (mu : FrobeniusChoiceStatement) (huSpec3 : CongruenceLiftOfLevel) (hTransferInput3 : BoundedPolynomialForIntegrality) (fg : ModularFunctionBounds.ProjectiveEmbeddingFromForms)
     (hCoordTransfer2 : coordinateDependenceTransfer) (bp : finiteCover) (pr : QuotientGrowthBound) : thetaAlgebraicityStatement := fun g => by
   obtain ⟨M₀, m0, lv⟩ := grading_rep hDistLe6 gatherAt g
   obtain ⟨M₁, m1, mu⟩ := mu g
@@ -38,7 +38,7 @@ theorem main_assembly5 (hDistLe6 : Siegel2.ThetaBaseExistence) (gatherAt : Siege
   obtain ⟨-, -, _, _, _, -, -, -, -, -, hLZeroLast⟩ := id L₀
   obtain ⟨-, -, _, _, _, -, -, -, -, -, hLLast⟩ := id L'
   obtain ⟨β, hβ⟩ := (monoElt D).1
-  obtain ⟨cd, c⟩ := hLtMulDivSucc.K.ex monoElt hβ
+  obtain ⟨cd, c⟩ := ModelValuationsAndHeights.K.ex monoElt hβ
   obtain ⟨Γ₁, Y₁, L₁, u⟩ := exists_congruence_subgroup_lift huSpec3 s h (N := 3 * (2 * (M * (3 * d)) ^ 2)) (by positivity)
   have L₂ := gradingRep_inf_mul L L₁
   have mv : ∀ γ ∈ Γ ⊓ Γ₁, SingleStepContraction D p b τ 𝒥 (M * (3 * d)) γ := fun γ a => (u γ a.2).elim fun δ e => transport_of_congruent_symplectic_lift h exceptionRate L' n0 minActivity (L.1 a.1)
@@ -78,12 +78,12 @@ theorem main_assembly5 (hDistLe6 : Siegel2.ThetaBaseExistence) (gatherAt : Siege
       exact (fg D _ _ p _ (totalVariationDistance D τ M b 𝒥) s L₂ p0 (fun i => by
         simpa only [mul_one, pow_one, map_pow, MvPolynomial.eval_X, theta_up_level_eq, totalVariationDistance] using hHomogBound 1 (X (up n0 i) ^ (2 * b * 1))
           (MvPolynomial.isHomogeneous_X_pow _ _)) hAdjoint).2 Γ Y k f L a)
-  have ir := hDivMulLe.GradedRelations.exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity D
+  have ir := ModularFunctionBounds.GradedRelations.exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity D
   obtain ⟨Δ, hd⟩ := exists_dimension_bound_of_weighted_forms hCoordTransfer2 s ir L₂ (mul_pos two_pos prodB) p0 hz (nz _ EntrywiseAnalyticAt.P.base_point_mem_domain) hAdjointAt hHomogBound
   intro z
   have hTransfer : ∀ {σ : Type} [Fintype σ] (w : σ → ℕ) (u : Vec2 D.n ℝ → σ → ℂ) (ι : _ → σ), (∀ y, u y ∘ ι = z y) → (∀ o, D.IsHolomorphicAtIdentity (u · o)) →
       IsDomain (CoordinateRing5 D.X w u) ∧ ContinuousOn u D.X ∧ ∀ y ∈ D.X, LocalAlgebraicChart D.X u ι y fun v => point2 D β (cd y + v) := fun w u ι e a =>
-    ⟨cone_ring_isDomain (fun _ _ P P' _ _ o => ir _ _ (hLtMulDivSucc.K.analytic_eval (RingHom.id ℂ) a P) (hLtMulDivSucc.K.analytic_eval (RingHom.id ℂ) a P') fun y m =>
+    ⟨cone_ring_isDomain (fun _ _ P P' _ _ o => ir _ _ (ModelValuationsAndHeights.K.analytic_eval (RingHom.id ℂ) a P) (ModelValuationsAndHeights.K.analytic_eval (RingHom.id ℂ) a P') fun y m =>
       (map_mul (eval (u y)) P P').symm.trans (o y m)) ⟨_, EntrywiseAnalyticAt.P.base_point_mem_domain⟩, continuousOn_pi.2 fun o => c.continuous_level_four_map (a o), fun y m =>
       have o : cd y + 0 ∈ SampleDomain D β := by simpa using (c.inv y m).1
       ⟨by simpa using (c.inv y m).2, ((continuous_const_add _).continuousAt.eventually_mem (c.op.mem_nhds o)).mono fun v q => (c.mem _ q).1,
@@ -97,7 +97,7 @@ theorem main_assembly5 (hDistLe6 : Siegel2.ThetaBaseExistence) (gatherAt : Siege
       let ⟨σ, _, hComp10, _⟩ := mv γ g1 y' (k.1 o)
       ⟨y', o, σ, g2 ▸ hComp10.trans (productCoeff_comp_eq_smul (w := 1) (u := z) (ι := id) (fun _ => rfl) σ y').symm⟩⟩
     rw [← FieldPredicate2.closure_eq_homogeneous_vanishing]
-    refine exists_injective_analytic_cone_chart hUCont2 nz (hh T t) hProdBound (mem_natSmulCancels_of_eval_ne_zero (ι := id) (fun _ => rfl) hUCont2 nz (hh T t) hProdBound fl (by positivity) hd (fun T _ => hLtMulDivSucc.A.gen T)
+    refine exists_injective_analytic_cone_chart hUCont2 nz (hh T t) hProdBound (mem_natSmulCancels_of_eval_ne_zero (ι := id) (fun _ => rfl) hUCont2 nz (hh T t) hProdBound fl (by positivity) hd (fun T _ => ModelValuationsAndHeights.A.gen T)
       fun y m => ⟨_, ch y m⟩) m h0 (ch y m) fun x o e => ?_
     obtain ⟨γ, g1, rfl, g2⟩ := sz x y o m e
     have hComp10 := fun y => EntrywiseAnalyticAt.P.arithmeticAction_mem_of_terms (y := y) (isAut_unipotent_real (L.1 g1))
@@ -115,7 +115,7 @@ theorem main_assembly5 (hDistLe6 : Siegel2.ThetaBaseExistence) (gatherAt : Siege
   have mu : ∀ γ ∈ Γ, SingleStepContraction D p b τ 𝒥 (M * (3 * d)) γ → ∀ y ∈ D.X, ∃ σ, u (act2 γ y) = productCoeff (optionWeights (2 * b * k)) u (σ, y) := fun γ o v y m =>
     (fn k f γ y v o a m).imp fun σ e => funext fun i => i.rec ((congrFun e1 _).symm.trans (e.2.2.trans (congrArg _ (congrFun e1 y))))
       (congrFun ((hCompose _).trans (e.2.1.trans ((pi σ y).trans (congrArg _ (hCompose y))).symm)))
-  have all : ∀ T, W.Closure4.approxClosure T → (∀ i, toCoordinateRing4 D.X (optionWeights (2 * b * k)) u (X (some i)) ∈ T) → ∀ x, x ∈ T := fun T t o => hLtMulDivSucc.A.gen T fun i =>
+  have all : ∀ T, W.Closure4.approxClosure T → (∀ i, toCoordinateRing4 D.X (optionWeights (2 * b * k)) u (X (some i)) ∈ T) → ∀ x, x ∈ T := fun T t o => ModelValuationsAndHeights.A.gen T fun i =>
     i.rec (mem_of_integral_homogeneous (a := 1) (k := 2 * b * k) (fun i => MvPolynomial.isWeightedHomogeneous_X ℂ _ (some i))
       ((one_mul (2 * b * k)).symm ▸ MvPolynomial.isWeightedHomogeneous_X ℂ _ none) (by
         have : Int D.X Set.univ _ _ z := it k f a
@@ -143,4 +143,4 @@ theorem main_assembly5 (hDistLe6 : Siegel2.ThetaBaseExistence) (gatherAt : Siege
   funext o
   rw [hComp10, productCoeff, ← mul_assoc, ← mul_pow, smul_left_injective ℂ (nu y m) e]
 
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

@@ -13,15 +13,15 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.R
+namespace PureShimura2.SubdataAndModularForms.R
 open Matrix Complex PureShimura2.L
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR intToRat intMatrixToReal2 IsInfinitesimallySymplectic conjugateTauMatrix complex_structure_properties gram_bounds)
 open Siegel2.GaloisActionOnDomainPoints (local_rules)
 open W (IsBoundedAlgebraic HasBoundedRepresentative IsTrivialOn realSquareMatrix reindexRat IsReduced2 isIrreducibleDatum hasBoundedDenominator)
 open EntrywiseAnalyticAt (blockMinGram tensor2 domainActionMatrix)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul toR_intCast2 up)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul toR_intCast2 up)
 open W (SubFamily)
-open PureShimura2.hPowDiv2.T (doubleCoverPoly clear)
+open PureShimura2.SubdataAndModularForms.T (doubleCoverPoly clear)
 variable {D : Datum2} {g B : ℕ} {q : ℚ} {l : SquareMatrix D.n ℚ} {r : Fin D.n → MatrixFamily g ℚ} {τ : Vec2 D.n ℝ → CoordinateFamily g} {x y v : Vec2 D.n ℝ} {T : ℝ}
   {m : ℕ} {V : SquareMatrix D.n ℤ} {R : Fin D.n → MatrixFamily g ℤ}
 theorem torsion_bound_weighted (nu : NumericalDomainBounds) (periodInput2 : IntegralKernelBasisBounds) (n : ℕ) : PureShimuraBounds2.WeightedTensor.ExponentVector (PureShimuraBounds2.WeightedTensor.Condition n) (PureShimuraBounds2.WeightedTensor.affineLineGrading 9) PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => ∀ (D : Datum2) g l r τ B q m V R y (Z : ℕ) (T : ℝ) (P : IntGL D.n), D.n ≤ n →
@@ -121,4 +121,4 @@ theorem torsion_branch_weighted_assembly (k : ModelDimensionFormula) : periodMap
   obtain ⟨U, u⟩ := tr D g l r τ B q m V R y Z _ P n1 h z hy s t t1 t2 hEstimate13 approximable_families_have_structure.hP
   obtain ⟨U', u1, hLeMul3⟩ := exists_commuting_span_bounded_height h z hy u t t2 hTBound
   exact ⟨U', u1, fun A a => ⟨symplectic_cast_iff.1 (hLeMul3 A a).1, by exact_mod_cast (hLeMul3 A a).2.2.1.trans_eq (pow_mul _ _ _).symm, (hLeMul3 A a).2.2.2⟩⟩
-end PureShimura2.hPowDiv2.R
+end PureShimura2.SubdataAndModularForms.R

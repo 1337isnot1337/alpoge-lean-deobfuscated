@@ -27,7 +27,7 @@ theorem ratIndicator : ExistsSeparatingRelations := by
     have := LinearMap.pi_apply_eq_sum_univ ((q μ).comp L.symm.toLinearMap) (L S)
     rw [LinearMap.comp_apply, LinearEquiv.coe_coe, L.symm_apply_apply] at this
     exact this.trans (Finset.sum_congr rfl fun m _ => mul_comm _ _)
-  obtain ⟨F, hF, z, hz⟩ := hMulBound6.exists_denom_bound (Pi.single μ 1 - ∑ m : s, Pi.single m.1 (c m) : weights5 r → ℚ)
+  obtain ⟨F, hF, z, hz⟩ := CongruenceAndGaloisLifting.exists_denom_bound (Pi.single μ 1 - ∑ m : s, Pi.single m.1 (c m) : weights5 r → ℚ)
   have off : ∀ μ' ∉ s, (z μ' : ℚ) = F * (Pi.single μ 1 : weights5 r → ℚ) μ' := fun μ' h => by
     rw [← hz, Pi.sub_apply, Finset.sum_apply,
       Finset.sum_eq_zero fun (m : s) _ => Pi.single_eq_of_ne (fun e : μ' = m.1 => h (e ▸ m.2)) _, sub_zero]

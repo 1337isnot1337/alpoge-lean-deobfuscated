@@ -511,8 +511,23 @@ Write $E_N(s)=\prod_{\mathfrak p\mid N}(1-\mathrm N\mathfrak p^{-s})$ for the Eu
 ([`badEulerFactor`](../Edition/P/SpecialSubvarieties/D/DedekindZetaAuxiliaryFunctions.lean#L24-L26), `P.M08264 18–20`).
 For $\operatorname{Re}s>1$, $\zeta_K(s)E_N(s)=\prod_{\chi'}L(s,\chi')$, the product over all characters modulo $N$
 ([`dedekindZeta_mul_badEuler_eq_prod_LFunction`](../Edition/P/SpecialSubvarieties/C/CyclotomicZetaFactorization.lean#L21-L44), `P.M04336 16–39`).
-Its proof compares logarithms.
+Its proof compares the exponents in the exponential formulas.
 For $\operatorname{Re}s>1$, $\zeta_K$, $1/E_N$ and each $L(s,\chi')$ are exponentials of L-series with coefficients of the form $\Lambda(n)/\log n$.
+
+**The Dedekind zeta exponential.** [`dedekindZeta_eq_exp_series`](../Edition/P/Analytic/H/HeckeLSeriesEulerLogarithm.lean#L116-L119) (`P.M64436 110–113`) uses the trivial Hecke character of $K$.
+For that character, its L-series is $\zeta_K$ and its twisted von Mangoldt coefficient is the ordinary number-field coefficient $\Lambda_K(n)$: the two rewrites are [`P.M64436 93–103`](../Edition/P/Analytic/H/HeckeLSeriesEulerLogarithm.lean#L99-L109).
+[`lSeries_eq_exp_log_series`](../Edition/P/Analytic/H/HeckeLSeriesEulerLogarithm.lean#L68-L71) (`P.M64436 62–65`) applies the convolution lemma with $f$ the Hecke L-series coefficients and $g$ the twisted von Mangoldt coefficients.
+It supplies $f(1)=1$, summability of both series on $\operatorname{Re}s>1$, and the divisor-sum identity $g*f=f\log n$, then takes the exponential identity from the first projection ([`lseries_exp_and_logDeriv_of_convolution`](../Edition/P/Analytic/L/LSeriesExponentialLogDerivative.lean#L17-L22), `P.M20614 11–16`).
+In that lemma, with $h(n)=g(n)/\log n$, the convolution identity makes the derivative of $L(f,s)\exp(-L(h,s))$ zero, where $L(f,s)$ denotes the series with coefficients $f$.
+The product is constant on the half-plane; along the real axis at $+\infty$ the two series tend to their coefficients at $1$, so the constant is $f(1)\exp(-h(1))=1$
+([`P.M20614 44–62`](../Edition/P/Analytic/L/LSeriesExponentialLogDerivative.lean#L50-L68), [`P.M20614 63–94`](../Edition/P/Analytic/L/LSeriesExponentialLogDerivative.lean#L69-L100)).
+
+**The Dirichlet L-function exponential.** For a character $\chi'$ modulo $N$, [`LFunction_eq_exp_LSeries`](../Edition/P/SpecialSubvarieties/D/DirichletLFunctionExpLog.lean#L31-L35) (`P.M69284 26–30`) makes two Mathlib rewrites on $\operatorname{Re}s>1$: first from $L(s,\chi')$ to the L-series of $\chi'$ itself, then from that series to the exponential of the series with coefficients $\chi'(n)\Lambda(n)/\log n$.
+The factorization also needs that last series to be summable, not just an expression for its exponential.
+In [`summable_char_mangoldt_div_log`](../Edition/P/SpecialSubvarieties/D/DirichletLFunctionExpLog.lean#L15-L29) (`P.M69284 10–24`), $|\chi'(n)|\le1$ and $0\le\Lambda(n)\le\log n$ bound the norm of each coefficient by $1$.
+Division by zero gives zero in Lean, so this bound still holds at $\log n=0$.
+The bounded-coefficient L-series test then gives summability for $\operatorname{Re}s>1$.
+
 The von Mangoldt function of $K$ splits as $\sum_{\chi'}\chi'(n)\Lambda(n)$ plus the contribution of the primes above $N$
 ([`mangoldt_eq_sum_chars_add_bad`](../Edition/P/SpecialSubvarieties/C/CyclotomicMangoldtCharacterSum.lean#L20-L23), `P.M28472 15–18`).
 Its proof checks the identity one $n$ at a time ([`P.M28472 15–75`](../Edition/P/SpecialSubvarieties/C/CyclotomicMangoldtCharacterSum.lean#L20-L80)).
@@ -527,11 +542,31 @@ There are $\varphi(N)/f$ of them ([`primesAbove_card_mul_orderOf_eq_totient`](..
 The primes over $(p)$ in Mathlib's sense are exactly the nonzero prime ideals containing $p$, which is the set being counted ([`P.M03382 26–52`](../Edition/P/SpecialSubvarieties/C/CyclotomicPrimeSplittingCount.lean#L31-L57)).
 The equation $p^{fj}=p^k$ has the one solution $j=k/f$ when $f\mid k$ and none otherwise, so each of those ideals contributes $f\log p$ or $0$ ([`P.M57149 32–73`](../Edition/P/SpecialSubvarieties/C/CyclotomicMangoldtPrimePowers.lean#L37-L78)).
 Summing, $\Lambda_K(p^k)$ is $\varphi(N)\log p$ when $f\mid k$ and $0$ otherwise ([`mangoldt_prime_pow_eq_ite`](../Edition/P/SpecialSubvarieties/C/CyclotomicMangoldtPrimePowers.lean#L20-L94), `P.M57149 15–89`), which is the character side ([`P.M28472 42–57`](../Edition/P/SpecialSubvarieties/C/CyclotomicMangoldtCharacterSum.lean#L47-L62)).
-So $Z(s)E_N(s)=(s-1)\prod_{\chi'}L(s,\chi')$ for $\operatorname{Re}s>1$
+
+**The bad-prime Euler product.**
+The identity [`badEulerProduct_eq_exp_neg_lSeries`](../Edition/P/SpecialSubvarieties/B/BadPrimeEulerProductAnalytic.lean#L87-L95) (`P.M05590 82–90`) used in the factorization already holds for $\operatorname{Re}s>0$ and needs only $N\ne0$ and a number field $K$, not cyclotomicity.
+The prime ideals containing $N$ form a finite set because they divide the nonzero principal ideal $(N)$
+([`finite_primes_containing_nat_cast2`](../Edition/P/SpecialSubvarieties/B/BadPrimeLSeriesLogarithm.lean#L19-L25), `P.M80679 13–19`).
+For one such prime with norm $q$, its contribution to $B_N(n)/\log n$ is $1/k$ if $n=q^k$ for $k\ge1$, and zero otherwise: in the contributing case $\log(q^k)=k\log q$ and $q\ge2$
+([`coeff_div_log_eq_sum_primes_containing`](../Edition/P/SpecialSubvarieties/B/BadPrimeLSeriesLogarithm.lean#L32-L63), `P.M80679 26–57`).
+The [one-prime series](../Edition/P/SpecialSubvarieties/L/LogEulerFactorDirichletSeries.lean#L14-L58) (`P.M55028 9–53`) reindexes along the injection $k\mapsto q^k$: the term at $k=0$ is zero, and for $k\ge1$ it is $(q^{-s})^k/k$.
+Since $|q^{-s}|=q^{-\operatorname{Re}s}<1$, this is the Taylor series for $-\log(1-q^{-s})$.
+[`lSeries_badPrime_eq_neg_log`](../Edition/P/SpecialSubvarieties/B/BadPrimeLSeriesLogarithm.lean#L79-L94) (`P.M80679 73–88`) uses summability of each one-prime series to sum these identities over the finite set.
+Back in `badEulerProduct_eq_exp_neg_lSeries`, the minus sign cancels the minus on each logarithm, and `Complex.exp_sum` turns the exponential of the finite sum into a product.
+Each $1-q^{-s}$ is [nonzero by the same norm bound](../Edition/P/SpecialSubvarieties/B/BadPrimeEulerProductAnalytic.lean#L35-L49) (`P.M05590 30–44`), so `Complex.exp_log` recovers that factor.
+
+**Assembling the factorization.**
+Write $S_K$, $S_{\chi'}$ and $S_B$ for the series at $s$ with coefficients $\Lambda_K(n)/\log n$, $\chi'(n)\Lambda(n)/\log n$ and $B_N(n)/\log n$, respectively.
+The proof first divides the Mangoldt identity by $\log n$ coefficient by coefficient, distributing the division across the finite sum ([`P.M04336 24–30`](../Edition/P/SpecialSubvarieties/C/CyclotomicZetaFactorization.lean#L29-L35)).
+It then obtains $S_K=\sum_{\chi'}S_{\chi'}+S_B$ by linearity of the L-series, using summability for each character and [`lSeriesSummable_badPrimeCoeffs`](../Edition/P/SpecialSubvarieties/B/BadPrimeLSeriesLogarithm.lean#L73-L76) (`P.M80679 67–70`) for the bad-prime term ([`P.M04336 20–23`](../Edition/P/SpecialSubvarieties/C/CyclotomicZetaFactorization.lean#L25-L28), [`P.M04336 31–36`](../Edition/P/SpecialSubvarieties/C/CyclotomicZetaFactorization.lean#L36-L41)).
+Thus $\zeta_K(s)E_N(s)=\exp(S_K)\exp(-S_B)=\exp(\sum_{\chi'}S_{\chi'})$; the bad-prime series cancels inside the exponential.
+Exponentiating the finite sum gives the product of the individual $L(s,\chi')$ ([`P.M04336 37–39`](../Edition/P/SpecialSubvarieties/C/CyclotomicZetaFactorization.lean#L42-L44)).
+Substituting $Z(s)=(s-1)\zeta_K(s)$ then gives $Z(s)E_N(s)=(s-1)\prod_{\chi'}L(s,\chi')$ for $\operatorname{Re}s>1$
 ([`P.M90489 36–39`](../Edition/P/SpecialSubvarieties/D/DirichletGRHFromDedekindRiemann.lean#L41-L44)).
-$E_N$ is a finite product of entire functions
+
+For continuation, $E_N$ is entire: [`badEulerProduct_eq_finset_prod`](../Edition/P/SpecialSubvarieties/B/BadPrimeEulerProductAnalytic.lean#L51-L66) (`P.M05590 46–61`) rewrites it as a finite product, and each function $s\mapsto 1-q^{-s}$ is entire since $q\ne0$
 ([`differentiable_badEulerProduct`](../Edition/P/SpecialSubvarieties/B/BadPrimeEulerProductAnalytic.lean#L97-L108), `P.M05590 92–103`),
-and each $L(s,\chi')$ is differentiable away from $s=1$.
+while each $L(s,\chi')$ is differentiable away from $s=1$.
 Both sides are therefore differentiable on $\mathbb C\setminus\{1\}$, which is connected.
 The identity theorem there extends the identity to every $s\ne1$
 ([`eq_off_point_of_eq_right_halfplane`](../Edition/P/SpecialSubvarieties/A/AnalyticContinuationUniqueness.lean#L14-L31), `P.M59122 9–26`).
@@ -842,7 +877,7 @@ neither pure proof repeats.
 ([`P.M69385 6–10`](../Edition/P/SpecialSubvarieties/D/DoubleExponentialReductionChoice.lean#L12-L16))
 has the form: for any proposition $P$ and any $k$ producing $P$ from a growth
 function $F$ with `ReductionInputs F` and `BoundedFormProperty F` (reading name
-`hBetaLe5.BoundedFormProperty`), the conclusion $P$ holds. It sets
+`ThetaCoordinateBounds.BoundedFormProperty`), the conclusion $P$ holds. It sets
 $o:=\langle h\rangle$, eliminates the source choice to obtain $S$ and $n$, writes
 `use 14`, and applies $k$ at $F':=\mathrm{hxPolar}^{[900]}F$: the resulting
 `ReductionInputs F'` has most components transported by `.at g l 900` (the second

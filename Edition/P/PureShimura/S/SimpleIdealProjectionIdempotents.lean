@@ -452,11 +452,11 @@ theorem ad_map_ringHom7 {R S : Type} [CommRing R] [CommRing S] (φ : R →+* S) 
   simp [ad, Matrix.sum_apply, map_sum, map_mul, Matrix.map_apply]
 
 theorem commute_ad_of_mem_generators {ω : SquareMatrix D.n ℚ} (hω : ω ∈ W.boundedIntegralGeneratorData D) (a : Vec2 D.n ℂ) :
-    hPowDiv2.hMem8 ω * ad D.L ℂ a = ad D.L ℂ a * hPowDiv2.hMem8 ω := by
-  have hb : ∀ z : Vec2 D.n ℚ, hPowDiv2.hMem8 ω * ad D.L ℂ (fun i => (z i : ℂ)) = ad D.L ℂ (fun i => (z i : ℂ)) * hPowDiv2.hMem8 ω := by
+    SubdataAndModularForms.hMem8 ω * ad D.L ℂ a = ad D.L ℂ a * SubdataAndModularForms.hMem8 ω := by
+  have hb : ∀ z : Vec2 D.n ℚ, SubdataAndModularForms.hMem8 ω * ad D.L ℂ (fun i => (z i : ℂ)) = ad D.L ℂ (fun i => (z i : ℂ)) * SubdataAndModularForms.hMem8 ω := by
     intro z
     have e : ad D.L ℂ (fun i => (z i : ℂ)) = (ad D.L ℚ z).map (Rat.castHom ℂ) := by rw [ad_map_ringHom7]; rfl
-    have em : hPowDiv2.hMem8 ω = ω.map (Rat.castHom ℂ) := rfl
+    have em : SubdataAndModularForms.hMem8 ω = ω.map (Rat.castHom ℂ) := rfl
     rw [e, em, ← Matrix.map_mul, ← Matrix.map_mul, hω z]
   rw [pi_eq_sum_univ a]
   simp only [ad_eq_ad_linear, map_sum, map_smul, Finset.mul_sum, Finset.sum_mul, mul_smul_comm, smul_mul_assoc]
@@ -587,17 +587,17 @@ theorem sum_mulVec4 {ι : Type} (s : Finset ι) (A : ι → SquareMatrix D.n ℂ
   rfl
 
 theorem generator_mem_span_projections {ω : SquareMatrix D.n ℚ} (hω : ω ∈ W.boundedIntegralGeneratorData D) :
-    hPowDiv2.hMem8 ω ∈ Submodule.span ℂ (((atomIdeals_finite D).toFinset.image projectionMatrix2 : Finset (SquareMatrix D.n ℂ)) : Set (SquareMatrix D.n ℂ)) := by
+    SubdataAndModularForms.hMem8 ω ∈ Submodule.span ℂ (((atomIdeals_finite D).toFinset.image projectionMatrix2 : Finset (SquareMatrix D.n ℂ)) : Set (SquareMatrix D.n ℂ)) := by
   classical
   have hX := commute_ad_of_mem_generators hω
-  have ex : ∀ I : LieIdeal ℂ 𝕍, ∃ c, I ∈ atomIdeals D → actsAsScalar I (hPowDiv2.hMem8 ω) c := by
+  have ex : ∀ I : LieIdeal ℂ 𝕍, ∃ c, I ∈ atomIdeals D → actsAsScalar I (SubdataAndModularForms.hMem8 ω) c := by
     intro I
     by_cases hI : I ∈ atomIdeals D
     · obtain ⟨c, hc⟩ := exists_actsAsScalar hX hI
       exact ⟨c, fun _ => hc⟩
     · exact ⟨0, fun h => absurd h hI⟩
   choose c hc using ex
-  have e : hPowDiv2.hMem8 ω = ∑ I ∈ (atomIdeals_finite D).toFinset, c I • projectionMatrix2 I := by
+  have e : SubdataAndModularForms.hMem8 ω = ∑ I ∈ (atomIdeals_finite D).toFinset, c I • projectionMatrix2 I := by
     apply matrix_ext_on_atoms
     intro K hK x hx
     rw [sum_mulVec4, hc K hK x hx, Finset.sum_eq_single K]
@@ -613,20 +613,20 @@ theorem generator_mem_span_projections {ω : SquareMatrix D.n ℚ} (hω : ω ∈
 
 theorem mem_span_generators_of_commute {X : SquareMatrix D.n ℂ}
     (hX : ∀ z : Vec2 D.n ℚ, X * (ad D.L ℚ z).map (Rat.castHom ℂ) = (ad D.L ℚ z).map (Rat.castHom ℂ) * X) :
-    X ∈ Submodule.span ℂ (hPowDiv2.hMem8 '' W.boundedIntegralGeneratorData D) := by
+    X ∈ Submodule.span ℂ (SubdataAndModularForms.hMem8 '' W.boundedIntegralGeneratorData D) := by
   classical
   let b := Basis.ofVectorSpace ℚ ℂ
   let coeffMatrix : Basis.ofVectorSpaceIndex ℚ ℂ → SquareMatrix D.n ℚ := fun α => Matrix.of fun i j => b.repr (X i j) α
   let S := Finset.univ.biUnion (fun p : Fin D.n × Fin D.n => (b.repr (X p.1 p.2)).support)
   have hS : ∀ i j, (b.repr (X i j)).support ⊆ S := fun i j =>
     Finset.subset_biUnion_of_mem (fun p : Fin D.n × Fin D.n => (b.repr (X p.1 p.2)).support) (Finset.mem_univ (i, j))
-  have hXe : X = ∑ α ∈ S, b α • hPowDiv2.hMem8 (coeffMatrix α) := by
+  have hXe : X = ∑ α ∈ S, b α • SubdataAndModularForms.hMem8 (coeffMatrix α) := by
     ext i j
     rw [Matrix.sum_apply]
     conv_lhs => rw [← b.linearCombination_repr (X i j)]
     rw [Finsupp.linearCombination_apply, Finsupp.sum_of_support_subset _ (hS i j)]
     · refine Finset.sum_congr rfl fun α _ => ?_
-      simp only [Matrix.smul_apply, hPowDiv2.hMem8, Matrix.map_apply, Matrix.of_apply, smul_eq_mul, coeffMatrix, Rat.smul_def]
+      simp only [Matrix.smul_apply, SubdataAndModularForms.hMem8, Matrix.map_apply, Matrix.of_apply, smul_eq_mul, coeffMatrix, Rat.smul_def]
       ring
     · intro α _
       exact zero_smul _ _
@@ -652,7 +652,7 @@ local notation "𝕍" => ComplexLieCarrier D.L
 local notation "𝕛" => carrierEquiv D.L
 local notation "𝔽" => algebraicClosure ℚ ℂ
 
-theorem projectionMatrix_mem_span_generators {I : LieIdeal ℂ 𝕍} (hI : I ∈ atomIdeals D) : projectionMatrix2 I ∈ Submodule.span ℂ (hPowDiv2.hMem8 '' W.boundedIntegralGeneratorData D) := by
+theorem projectionMatrix_mem_span_generators {I : LieIdeal ℂ 𝕍} (hI : I ∈ atomIdeals D) : projectionMatrix2 I ∈ Submodule.span ℂ (SubdataAndModularForms.hMem8 '' W.boundedIntegralGeneratorData D) := by
   apply mem_span_generators_of_commute
   intro z
   rw [ad_map_ringHom7]
@@ -694,11 +694,11 @@ theorem aeval_mulVec_of_eigen {A : SquareMatrix D.n ℂ} {x : Vec2 D.n ℂ} {c :
     rw [e1, map_mul (Polynomial.aeval A), map_mul (Polynomial.aeval c), Polynomial.aeval_X, Polynomial.aeval_X,
       ← mulVec_mulVec, h, mulVec_smul, hk, smul_smul, mul_comm]
 
-theorem isAlgebraic_scalar_of_generator {ω : SquareMatrix D.n ℚ} {I : LieIdeal ℂ 𝕍} (hI : I ∈ atomIdeals D) {c : ℂ} (h : actsAsScalar I (hPowDiv2.hMem8 ω) c) :
+theorem isAlgebraic_scalar_of_generator {ω : SquareMatrix D.n ℚ} {I : LieIdeal ℂ 𝕍} (hI : I ∈ atomIdeals D) {c : ℂ} (h : actsAsScalar I (SubdataAndModularForms.hMem8 ω) c) :
     IsAlgebraic ℚ c := by
   obtain ⟨x, hx, x0⟩ := exists_ne_zero_mem_idealSubspace hI
-  have hcp : Polynomial.aeval (hPowDiv2.hMem8 ω) ω.charpoly = 0 := by
-    have e : hPowDiv2.hMem8 ω = (Algebra.ofId ℚ ℂ).mapMatrix ω := rfl
+  have hcp : Polynomial.aeval (SubdataAndModularForms.hMem8 ω) ω.charpoly = 0 := by
+    have e : SubdataAndModularForms.hMem8 ω = (Algebra.ofId ℚ ℂ).mapMatrix ω := rfl
     rw [e, Polynomial.aeval_algHom_apply, Matrix.aeval_self_charpoly, map_zero]
   refine ⟨ω.charpoly, (Matrix.charpoly_monic ω).ne_zero, ?_⟩
   have := aeval_mulVec_of_eigen (h x hx) ω.charpoly
@@ -725,16 +725,16 @@ theorem hasAlgebraicEntries_one : hasAlgebraicEntries (1 : SquareMatrix D.n ℂ)
   · exact one_mem _
   · exact zero_mem _
 
-theorem hasAlgebraicEntries_ratCast (ω : SquareMatrix D.n ℚ) : hasAlgebraicEntries (hPowDiv2.hMem8 ω) := fun i j => by
+theorem hasAlgebraicEntries_ratCast (ω : SquareMatrix D.n ℚ) : hasAlgebraicEntries (SubdataAndModularForms.hMem8 ω) := fun i j => by
   show ((ω i j : ℚ) : ℂ) ∈ 𝔽
   rw [← eq_ratCast (algebraMap ℚ ℂ)]
   exact (algebraicClosure ℚ ℂ).algebraMap_mem _
 
 theorem exists_generator_separating_atoms {I J : LieIdeal ℂ 𝕍} (hI : I ∈ atomIdeals D) (hIndexJ : J ∈ atomIdeals D) (h : I ≠ J) :
-    ∃ ω ∈ W.boundedIntegralGeneratorData D, ∃ c d, actsAsScalar I (hPowDiv2.hMem8 ω) c ∧ actsAsScalar J (hPowDiv2.hMem8 ω) d ∧ c ≠ d := by
+    ∃ ω ∈ W.boundedIntegralGeneratorData D, ∃ c d, actsAsScalar I (SubdataAndModularForms.hMem8 ω) c ∧ actsAsScalar J (SubdataAndModularForms.hMem8 ω) d ∧ c ≠ d := by
   by_contra hcon
   push Not at hcon
-  have key : ∀ X ∈ Submodule.span ℂ (hPowDiv2.hMem8 '' W.boundedIntegralGeneratorData D), ∃ c, actsAsScalar I X c ∧ actsAsScalar J X c := by
+  have key : ∀ X ∈ Submodule.span ℂ (SubdataAndModularForms.hMem8 '' W.boundedIntegralGeneratorData D), ∃ c, actsAsScalar I X c ∧ actsAsScalar J X c := by
     intro X hX
     induction hX using Submodule.span_induction with
     | mem x hx =>
@@ -803,10 +803,10 @@ theorem projectionMatrix_isAlgebraic {I : LieIdeal ℂ 𝕍} (hI : I ∈ atomIde
     by_cases hIndexJ : J ∈ atomIdeals D ∧ J ≠ I
     · obtain ⟨ω, hω, c, d, hc, hd, hcd⟩ := exists_generator_separating_atoms hI hIndexJ.1 (Ne.symm hIndexJ.2)
       have cd : c - d ≠ 0 := sub_ne_zero.2 hcd
-      have mk : ∀ K, ∀ c', actsAsScalar K (hPowDiv2.hMem8 ω) c' →
-          actsAsScalar K ((c - d)⁻¹ • (hPowDiv2.hMem8 ω + (-d) • 1)) ((c - d)⁻¹ * (c' + -d * 1)) :=
+      have mk : ∀ K, ∀ c', actsAsScalar K (SubdataAndModularForms.hMem8 ω) c' →
+          actsAsScalar K ((c - d)⁻¹ • (SubdataAndModularForms.hMem8 ω + (-d) • 1)) ((c - d)⁻¹ * (c' + -d * 1)) :=
         fun K c' h' => actsAsScalar_smul _ (actsAsScalar_add h' (actsAsScalar_smul (-d) (actsAsScalar_one K)))
-      refine ⟨(c - d)⁻¹ • (hPowDiv2.hMem8 ω + (-d) • 1), fun _ _ => ⟨?_, ?_, ?_, ?_⟩⟩
+      refine ⟨(c - d)⁻¹ • (SubdataAndModularForms.hMem8 ω + (-d) • 1), fun _ _ => ⟨?_, ?_, ?_, ?_⟩⟩
       · exact actsAsScalar_congr (mk I c hc) (by rw [mul_one, ← sub_eq_add_neg, inv_mul_cancel₀ cd])
       · exact actsAsScalar_congr (mk J d hd) (by rw [mul_one, add_neg_cancel, mul_zero])
       · intro K hK

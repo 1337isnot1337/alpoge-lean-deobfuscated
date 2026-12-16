@@ -8,7 +8,7 @@ import P.SpecialPoints.L.LieLatticeBoundFrameworks
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hTLarge2
+namespace PureShimuraBounds2.LocalizedEtaleBounds
 open PureShimura2 PureShimura2.BinaryPolynomial2 PureShimura2.BinaryPolynomial2.W Matrix Module PureShimura2.L Filter
 open PureShimura2.Lie (Sub)
 
@@ -167,4 +167,4 @@ theorem jacobson_etale_lifts_localize (hCore14 : ToralNormalizerStability) (v2 :
   (etaleLift_bound_of_genericLift hCore14 v2 lF iterated_bound_of_ground_relation).mono fun R => ((id_le_iterate 8 _).trans (g.le (F R))).trans ((Function.id_le_iterate_of_id_le lF 97 _).trans_eq
     (Function.iterate_add_apply F 97 2 R).symm)
 
-end PureShimuraBounds2.hTLarge2
+end PureShimuraBounds2.LocalizedEtaleBounds

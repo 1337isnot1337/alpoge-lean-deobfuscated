@@ -8,7 +8,7 @@ import P.PureShimura.P.PeriodMatricesAndCompatibleForms
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.R
+namespace PureShimura2.SubdataAndModularForms.R
 open Matrix Complex PureShimura2.L
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR intToRat intMatrixToReal2 IsInfinitesimallySymplectic conjugateTauMatrix complex_structure_properties gram_bounds)
 open Siegel2.GaloisActionOnDomainPoints (local_rules)
@@ -132,7 +132,7 @@ theorem automorphy_factor_transform (s1 : IsSeparatelyHolomorphic genericFiberMa
   rw [(c a).2 x hx, sub_eq_zero.1 ((div_eq_zero_iff.1 this).resolve_right three_ne_zero), one_mul]
 end
 
-theorem weight_basis_from_core_statements (k : ModelDimensionFormula) (gatherAt : Siegel2.AdaptedPolynomialBasis) (nu : NumericalBounds) (hRate3 : boundedBasisAndDisplacement) (periodInput2 : boundedIntegralKernelStatement) (sp : ComplexStructureAlgebraicBound) (exceptionRateNNReal : nearbyBoundedFixedPoint) (hkLe3 : fixedPointRationalApprox) : hDivMulLe.jacobianPowerRepresentation2 := fun n g =>
+theorem weight_basis_from_core_statements (k : ModelDimensionFormula) (gatherAt : Siegel2.AdaptedPolynomialBasis) (nu : NumericalBounds) (hRate3 : boundedBasisAndDisplacement) (periodInput2 : boundedIntegralKernelStatement) (sp : ComplexStructureAlgebraicBound) (exceptionRateNNReal : nearbyBoundedFixedPoint) (hkLe3 : fixedPointRationalApprox) : ModularFunctionBounds.jacobianPowerRepresentation2 := fun n g =>
   ⟨1, one_pos, fun D l r τ B q p b 𝒥 C n1 s1 h a _ C0 e => by
     rw [one_mul, one_mul, pow_one]
     refine ⟨⟨a, holomorphic h k⟩, ⟨C, C0, e⟩, fun γ m δ c1 c2 finiteness_branch_of_auxiliary_results x hx => ?_⟩
@@ -145,4 +145,4 @@ theorem weight_basis_from_core_statements (k : ModelDimensionFormula) (gatherAt 
     obtain ⟨_, _, -, t1, t2⟩ := (t Z _ le_rfl).2 y hy s
     exact automorphy_factor_transform h hB P hy t1.1 t2.1 ⟨(γ, δ), m, c1, c2, finiteness_branch_of_auxiliary_results⟩ hx⟩
 
-end PureShimura2.hPowDiv2.R
+end PureShimura2.SubdataAndModularForms.R

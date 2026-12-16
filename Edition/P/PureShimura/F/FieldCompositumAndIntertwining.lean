@@ -9,14 +9,14 @@ import P.PureShimura.C.CommutationBaseChangeAndLogBounds
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EffectiveLieBound.SubstitutionDerivativeSystem
-open Matrix NumberField Module L hEAux7.AdelicCongruence B Filter Topology
+open Matrix NumberField Module L PadicLevelBounds.AdelicCongruence B Filter Topology
 open Transfer4 (RulePiece queryKey Lower2 logT ForwardStep)
 open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix IsConjugateAtLevel DiscriminantBoundOfDefinition PolynomialBoundOfLogDescent)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
 open GeometricPointStabilizers.R (supported_on_mono integralSize_mono2 forwardStep_mono span_le_of_real_mem conj_mem_degreeBlock bracket_mem_complexSpan mem_degreeBlock2 complexMatrix_mulVec_ratToComplex map_mulVec2 complexMatrix_map_ringEquiv)
-open hEAux7 (Val RationalPeriodMap Place2 padicVal)
+open PadicLevelBounds (Val RationalPeriodMap Place2 padicVal)
 open PureShimura2.LT (hLowBound3 ad_ratToComplex ratToComplex_ad_mulVec)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open scoped IntermediateField
 section
 section
@@ -41,7 +41,7 @@ theorem base_proof (D : Datum2) {ζ : ℂ} (a : IsAlgebraic ℚ ζ) : ∃ c : �
   exact ⟨k₀ ⊔ ℚ⟮ζ⟯, _, sup_le_sup_right l _, le_sup_right (a := k₀) (IntermediateField.mem_adjoin_simple_self ℚ ζ),
     supported_on_mono i' le_sup_left inferInstance, integralSize_mono2 o' le_sup_left le_rfl, mul_pos d0 hrZeroCond, fixedness_mul_sup (hIndex2 k₀).2 u,
     log_mul_le (scaled_C_zero_add_beta_le_C_zero_aux k o.1) d0 hrZeroCond (by rwa [Nat.cast_natAbs, Int.cast_abs]) (log_le_pow_self (scaled_C_zero_add_beta_le_C_zero_aux k o.1) r)⟩
-variable (mk : CompatibleSystemsExist) (projectiveNumerator : hEAux7.BoundedSplitPrimeForPairs)
+variable (mk : CompatibleSystemsExist) (projectiveNumerator : PadicLevelBounds.BoundedSplitPrimeForPairs)
 include mk projectiveNumerator
 theorem exists_simultaneous_prime_bound (main_statement_of_inputs4 : BoundedSplitPrimeForPairs S) (assembled_statement_of_inputs : BoundedIdempotentDenominators S) {D U₀ D' shiftedIndexPrime} (s : Top.boundedSubspaceWithPrime D U₀) (s' : Top.boundedSubspaceWithPrime D' shiftedIndexPrime) (a : ℕ) {n₀ : ℕ} (n0 : 0 < n₀) :
     ∃ N₀ : ℕ, 0 < N₀ ∧ n₀ ∣ N₀ ∧ ∃ c : ℕ, ∀ y ∈ project2 U₀, ∀ y' ∈ project2 shiftedIndexPrime, ∀ k η (k₁ : ComplexSubfield) (r₁ : ℕ), (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η →
@@ -139,19 +139,19 @@ theorem trace_duality_and_real_span (consequence_of_common_and_shared : BoundedI
   push_cast
   exact mul_le_pow_add7 x (mul_le_pow_add7 x (natCast_le_pow_self3 x b) (pow_le_pow_mul5 ((u ..).2.trans bp) 2)) (pow_le_pow_mul5 (((u ..).2.trans bp').trans (pow_le_pow_mul5 (add_le_pow_succ_add x (weight_polynomial_matrix_bound le_rfl) ((u ..).1.trans bp)) c)) 2)
 end
-open hEAux7.HasTaggedMatrixLimit (matchesActivity matchesActivity_const span_cast_le_of_int) in
+open PadicLevelBounds.HasTaggedMatrixLimit (matchesActivity matchesActivity_const span_cast_le_of_int) in
 theorem intertwine_of_matches_activity {n n' l : ℕ} [Fact l.Prime] {g : SquareMatrix n ℚ_[l]} {g' : SquareMatrix n' ℚ_[l]} {u u' U β} (h : matchesActivity g u) (h' : matchesActivity g' u')
     (k : LinearGroup.congruentIntertwinerOn u u' U β β) : ∀ a ∈ U, g' *ᵥ indexMap2 (β *ᵥ a) = toPadicMatrix β *ᵥ g *ᵥ indexMap2 a := fun a m => by
   obtain ⟨d, A, B, d0, a1, a2, e⟩ := k
-  have q : ∀ {A : Matrix _ _ ℤ}, A.map (Int.cast : ℤ → ℚ) = (d : ℚ) • β → hEAux7.height_mul2 ℚ_[l] A = (d : ℚ_[l]) • toPadicMatrix β := fun e =>
-    Matrix.ext fun i j => by simpa [hEAux7.height_mul2, toPadicMatrix] using congrArg (Rat.cast : ℚ → ℚ_[l]) (congrFun₂ e i j)
-  have : (g' * hEAux7.height_mul2 ℚ_[l] A) *ᵥ indexMap2 a = (hEAux7.height_mul2 ℚ_[l] B * g) *ᵥ indexMap2 a := span_cast_le_of_int (P := (mulVecLin _).eqLocus (mulVecLin _)) (fun a m => funext fun i =>
+  have q : ∀ {A : Matrix _ _ ℤ}, A.map (Int.cast : ℤ → ℚ) = (d : ℚ) • β → PadicLevelBounds.height_mul2 ℚ_[l] A = (d : ℚ_[l]) • toPadicMatrix β := fun e =>
+    Matrix.ext fun i j => by simpa [PadicLevelBounds.height_mul2, toPadicMatrix] using congrArg (Rat.cast : ℚ → ℚ_[l]) (congrFun₂ e i j)
+  have : (g' * PadicLevelBounds.height_mul2 ℚ_[l] A) *ᵥ indexMap2 a = (PadicLevelBounds.height_mul2 ℚ_[l] B * g) *ᵥ indexMap2 a := span_cast_le_of_int (P := (mulVecLin _).eqLocus (mulVecLin _)) (fun a m => funext fun i =>
     ((h'.mul (matchesActivity_const A)).mul_vec_eq_of_cm_fixed_torsion a i).eq (((matchesActivity_const B).mul h).mul_vec_eq_of_cm_fixed_torsion a i) fun N p => by simpa [sub_mulVec] using e N p a m i)
       (Submodule.subset_span ⟨a, m, rfl⟩)
   rw [q a1, q a2, Matrix.mul_smul, Matrix.smul_mul, smul_mulVec, smul_mulVec, ← mulVec_mulVec, ← mulVec_mulVec] at this
-  exact (congrArg (g' *ᵥ ·) (hEAux7.AdelicCongruence.comp_mulVec_eq_map_mulVec2 (Rat.castHom ℚ_[l]) β a)).trans
+  exact (congrArg (g' *ᵥ ·) (PadicLevelBounds.AdelicCongruence.comp_mulVec_eq_map_mulVec2 (Rat.castHom ℚ_[l]) β a)).trans
     (smul_right_injective _ (Nat.cast_ne_zero (R := ℚ_[l]).2 d0.ne') this)
-theorem rank_and_reduction_of_inputs {S : Scheme2} (hMem54 : DiscriminantBoundOfDefinition S) (hIndex2 : NumberFieldGaloisIndex) (mk : CompatibleSystemsExist) (projectiveNumerator : hEAux7.BoundedSplitPrimeForPairs) (expBound2 : PolynomialBoundOfLogDescent) : SecondAssemblyReduction S := by
+theorem rank_and_reduction_of_inputs {S : Scheme2} (hMem54 : DiscriminantBoundOfDefinition S) (hIndex2 : NumberFieldGaloisIndex) (mk : CompatibleSystemsExist) (projectiveNumerator : PadicLevelBounds.BoundedSplitPrimeForPairs) (expBound2 : PolynomialBoundOfLogDescent) : SecondAssemblyReduction S := by
   intro main_statement_of_inputs4 assembled_statement_of_inputs hAuxiliaryInput zeta_zeros_proof hFunctionInput out f D U₀ D' shiftedIndexPrime s cr s'
   obtain ⟨a, n₀, n0, hAuxiliarySpec⟩ := hAuxiliaryInput D U₀ s cr
   obtain ⟨N₀, hPos13, coordWeight, c, h⟩ := exists_simultaneous_prime_bound hMem54 hIndex2 mk projectiveNumerator main_statement_of_inputs4 assembled_statement_of_inputs s s' (1 * a + (1 + 1 + 1) + 1) n0

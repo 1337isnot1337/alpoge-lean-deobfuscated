@@ -10,7 +10,7 @@ import P.Siegel.V.ValuationsAndThetaTransformations
 import P.Siegel.V.ValuationTransferForGeneratedField
 set_option autoImplicit false
 noncomputable section
-namespace MixedShimura2.Special2.hTwoLeShift
+namespace MixedShimura2.Special2.OrbitCountingAndSpecialization
 open Matrix Complex Siegel2 Filter Topology Metric
 open Siegel2.AnalyticUniformization (Point3 sym ParameterFiberPair StepFiber IsEquivariantSheetCover upperHalf actFiber act5)
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
@@ -142,4 +142,4 @@ theorem exists_exponent_integral_truncated (hi : TruncatedSpanValuationBound) (l
     refine (mul_le_mul' (pow_le_pow_right_of_le_one' hValNoneLeOne (hE.resolve_left (by simp))) this).trans_eq ?_
     rw [pow_mul, ← mul_pow, mul_inv_cancel₀ hValNonePowPos.ne', one_pow]
 end
-end MixedShimura2.Special2.hTwoLeShift
+end MixedShimura2.Special2.OrbitCountingAndSpecialization

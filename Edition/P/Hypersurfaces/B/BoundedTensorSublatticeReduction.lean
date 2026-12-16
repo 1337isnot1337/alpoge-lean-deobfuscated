@@ -8,5 +8,5 @@ import P.Hypersurfaces.F.FinitelyGeneratedDerivationModels
 set_option autoImplicit false
 
 namespace SmoothHypersurfaces2
-theorem bounded_tensor_sublattice : ExistsDerivationStableFiniteModel := fun _ _ _ _ _ _ _ T δ => hFamilyBound2.exists_fg_fraction_model_for_derivations T δ
+theorem bounded_tensor_sublattice : ExistsDerivationStableFiniteModel := fun _ _ _ _ _ _ _ T δ => DerivationStableSubalgebras.exists_fg_fraction_model_for_derivations T δ
 end SmoothHypersurfaces2

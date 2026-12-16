@@ -7,7 +7,7 @@ tower.
 import P.Arithmetic.M.MinorBoundQuotientStatements
 
 noncomputable section
-namespace ArithmeticCore.PointBounds2.hClosure24
+namespace ArithmeticCore.PointBounds2.TowerAndLinearFormBounds
 open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open StatementData (expTower)
 
@@ -115,4 +115,4 @@ theorem log_add_two_bound_tower_le (hS : heightScaleProperties) {g n : ℕ} (hn 
   log_add_two_bound_le_of_four_mul hS (Nat.add_le_add_right (hn.trans ((le_genus_poly_bound g).trans (le_tower 3 _))) 1)
     (four_mul_tower_genus_bound_le g) F
 
-end ArithmeticCore.PointBounds2.hClosure24
+end ArithmeticCore.PointBounds2.TowerAndLinearFormBounds

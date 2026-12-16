@@ -8,7 +8,7 @@ import P.AdditionalResults.I.IteratedExponentialTowerCalculus
 import P.Siegel.D.DyadicThetaDependenceHypotheses
 set_option autoImplicit false
 noncomputable section
-namespace Siegel2.hErrorNonneg2
+namespace Siegel2.ThetaAndLieBounds
 open Matrix Complex
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
@@ -36,4 +36,4 @@ def KernelTestTransferBound : Prop := ∀ g, ∀ R₀ : ℕ, GrowthBounds.ScaleA
   ∀ (𝔫 : Lie g) τ τ₁ X N₁, TorsionMatrixCompatibility 𝔫 τ → 𝔫 ≤ partner τ → τ₁ ∈ lieLocus 𝔫 τ → PrimePowerOrbitLocalSpec (intStep 𝔫) X →
   KernelTestBounds τ₁ N₁ → ∃ N, KernelTestBounds τ N ∧ N ≤ (X + N₁ + 2) ^ κ
 
-end Siegel2.hErrorNonneg2
+end Siegel2.ThetaAndLieBounds

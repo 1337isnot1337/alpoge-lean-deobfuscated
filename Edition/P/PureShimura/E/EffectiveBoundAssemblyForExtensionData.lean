@@ -15,9 +15,9 @@ noncomputable section
 namespace PureShimura2.CommutantLifting
 open Matrix Finset PureShimura2.L
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum FrameworkConditions Pair hasBoundedDenominator AdmissibleExtension ExponentVector)
-open hPowDiv2 (queryKey neatCompatibleMonoid GaussianFiltrationData FixedLocusEmbedding hMem8 complexRho Intertwining2 DualityCondition CutOutInWeight2 HasCompatibleGaloisLift)
-open hPowDiv2.A hDivMulLe hDivMulLe.GaloisTransferData
-open hDivMulLe.SubmoduleModel hiding M
+open SubdataAndModularForms (queryKey neatCompatibleMonoid GaussianFiltrationData FixedLocusEmbedding hMem8 complexRho Intertwining2 DualityCondition CutOutInWeight2 HasCompatibleGaloisLift)
+open SubdataAndModularForms.A ModularFunctionBounds ModularFunctionBounds.GaloisTransferData
+open ModularFunctionBounds.SubmoduleModel hiding M
 open PureShimuraBounds2 (ReducedFourVertexData flagWeightsSatisfy HeightAtMost2)
 
 def EffectiveHeightBound2 : Prop := ∀ D₀ m₀ ρ₀ backMap a₀ z₀ y₀ t₀ e₀ i H₀ φ₀ c₀ y' s₀ j H₁ φ₁ c₁ e₁ n R, PureShimuraBounds2.ScaleAtLeast65536 R → n ≤ R → m₀ ≤ R → Datum2.n D₀ ≤ R →

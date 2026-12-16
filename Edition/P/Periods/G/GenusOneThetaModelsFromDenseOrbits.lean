@@ -114,12 +114,12 @@ private theorem diagonal_torsion_of_theta_null (h : CellAssignment Ω) (N₀ : N
   have e₁ : scaledShiftPoint (N * n) ((N ^ 2 : ℤ) • l) = (N : ℝ) • a := by
     have : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 n₀
     have : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 N₀
-    rw [scaledShiftPoint, hBetaLe5.latticePoint_zsmul, ← hl, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, smul_smul]
+    rw [scaledShiftPoint, PiIExponential.latticePoint_zsmul, ← hl, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, smul_smul]
     congr 1
     push_cast
     field_simp
   refine ⟨(ex (N ^ 2 * (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a)))⁻¹ * κ, x, ?_⟩
-  rw [mul_smul, eq_inv_smul_iff₀ (hBetaLe5.ex_ne_zero _), hP, ← h.shifted_eq_exp_smul, theta_eq_theta_at_scaled_argument h, ← e₁]
+  rw [mul_smul, eq_inv_smul_iff₀ (PiIExponential.ex_ne_zero _), hP, ← h.shifted_eq_exp_smul, theta_eq_theta_at_scaled_argument h, ← e₁]
   exact funext fun b => by rw [Pi.smul_apply, hx, smul_eq_mul, mul_div_cancel₀ _ hKappaNe6]
 
 private theorem DenseThetaOrbit.exists_abelian_variety_point {L : Type} [Field L] [NumberField L] (o : DenseThetaOrbit g N L) (N₀ : N ≠ 0)
@@ -143,7 +143,7 @@ private theorem DenseThetaOrbit.exists_abelian_variety_point {L : Type} [Field L
     exact T.apply_symm_apply _))
   have ker (v) : u v = 0 ↔ v ∈ periodLattice3 o.Ω := SetLike.ext_iff.1 hu.ker v
   have co (x) : c.FieldInequalityAt (u (remaining_condition o.Ω x)).schemeHom (scaledTranslatedThetaChar N o.Ω x) :=
-    (hu.co _).smul.2 ⟨Units.mk0 _ (hBetaLe5.ex_ne_zero _), h.shifted_eq_exp_smul N x⟩
+    (hu.co _).smul.2 ⟨Units.mk0 _ (PiIExponential.ex_ne_zero _), h.shifted_eq_exp_smul N x⟩
   have local_generator_dvd_ideal_section (j : ℕ) : scaledTranslatedThetaChar N o.Ω (j • (N : ℝ)⁻¹ • o.a) = trivialAbelianVariety N o.Ω (j • o.a) := by
     rw [theta_eq_theta_at_scaled_argument h, smul_comm, smul_inv_smul₀ N₁]
   obtain ⟨κ, hKappaNe6, hκ⟩ := o.hMatchesClass 1
@@ -169,9 +169,9 @@ private theorem DenseThetaOrbit.exists_abelian_variety_point {L : Type} [Field L
       exact congrFun (h.shifted_eq_exp_smul N a) _⟩
   · obtain ⟨n, rfl⟩ := exists_lattice_shift_of_period_mem h ((ker _).1 ((rep _).symm.trans k))
     funext a
-    rw [translateWitt, h.thetaTorsion_add_lattice even, Pi.smul_apply, smul_eq_mul, ← mul_assoc, ← hBetaLe5.ex_add, hBetaLe5.sym_antisymm]
+    rw [translateWitt, h.thetaTorsion_add_lattice even, Pi.smul_apply, smul_eq_mul, ← mul_assoc, ← PiIExponential.ex_add, PiIExponential.sym_antisymm]
     convert one_mul _
-    convert hBetaLe5.ex_zero
+    convert PiIExponential.ex_zero
     push_cast
     ring
   · exact Submodule.subset_span ⟨r.symm b, funext fun x => by simp only [r.apply_symm_apply, theta_eq_theta_at_scaled_argument h]⟩

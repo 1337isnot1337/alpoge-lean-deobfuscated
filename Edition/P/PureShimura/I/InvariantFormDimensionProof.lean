@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.J
+namespace PureShimura2.SubdataAndModularForms.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
 open PureShimura2.W (directionalDeriv domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
@@ -29,7 +29,7 @@ variable {B : Type} [CommRing B] [IsDomain B] [Algebra ℂ B] [Algebra (HasBound
   (e3 : ∀ k f, coefficientSpace D Γ 1 k f → ∃ b, ∀ x t, ev x t b = t ^ k * f x) (l : GradingRep D Γ Y)
 include e1 e2 w0 e3 l
 end
-theorem invariant_dimension_bound_holds (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (cn : ProjectiveThetaImageInvariance) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (hyPolar : heightSubmodule.AuxiliaryPolynomialExistence4) (hDistLe6 : ThetaBaseExistence) (bp : BoundedWeightDominatingSections) (fs : hDivMulLe.LinearProjectiveEmbedding) (hSeparating3 : SectionInterpolationVanishing)
+theorem invariant_dimension_bound_holds (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (cn : ProjectiveThetaImageInvariance) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (hyPolar : heightSubmodule.AuxiliaryPolynomialExistence4) (hDistLe6 : ThetaBaseExistence) (bp : BoundedWeightDominatingSections) (fs : ModularFunctionBounds.LinearProjectiveEmbedding) (hSeparating3 : SectionInterpolationVanishing)
     (d0 : ModularFormDimSqBound) (h0 : E.GlobalSections2) : InvariantFormDimensionBound := by
   intro D₀ s₀ n
   obtain ⟨c₁, H₁⟩ := bp n
@@ -66,4 +66,4 @@ theorem invariant_dimension_bound_holds (lv : F.CanonicalHeights2) (overflow_le_
   rw [Polynomial.aeval_def, Polynomial.eval₂_eq_sum_range, Finset.sum_range_succ, p1.coeff_natDegree, map_one, one_mul, add_comm,
     Finset.sum_range] at this
   exact ⟨_, fun i => P.coeff i, fun i => mul_comm k _ ▸ (p2 i).1, this⟩
-end PureShimura2.hPowDiv2.J
+end PureShimura2.SubdataAndModularForms.J

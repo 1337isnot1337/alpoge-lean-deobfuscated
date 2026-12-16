@@ -11,7 +11,7 @@ import P.PureShimura.L.LocalToGlobalHeightStatement
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H.hMonoParams
+namespace PureShimura2.ModelValuationsAndHeights.H.IntegralityAndLevelBounds
 open MvPolynomial W V K Matrix LevelReduction
 open BoundedIntegralClosure (AlgebraicIntegers bounded_integrality_closure)
 open Closure4 (boundedIntegral_mono)
@@ -26,7 +26,7 @@ def adjugateTracePairing (e c c' c'' : ℕ) (Y : ℝ) : ℝ := auxiliaryBound6 e
   (e + 1 + (e + 1).factorial * ((Y + 2) ^ c) ^ (e + 1)) + 2 * Y
 
 set_option maxHeartbeats 800000 in
-theorem main_statement_of_hypotheses (bs : ThetaBaseExistence) (monoElt : ModelChartReductionBridge) (pr : hPowDiv2.QuotientGrowthBound) (down2 : PrimeZeroLocusOpenDense) (slotDegree : analyticFiber) (ch : hLtMulDivSucc.heightBound24) (hRowSchedule : ChartIntegralityStatement) (hAnalytic2 : WronskianJacobianBound) (size2 : IntegralScalingExists) :
+theorem main_statement_of_hypotheses (bs : ThetaBaseExistence) (monoElt : ModelChartReductionBridge) (pr : SubdataAndModularForms.QuotientGrowthBound) (down2 : PrimeZeroLocusOpenDense) (slotDegree : analyticFiber) (ch : ModelValuationsAndHeights.heightBound24) (hRowSchedule : ChartIntegralityStatement) (hAnalytic2 : WronskianJacobianBound) (size2 : IntegralScalingExists) :
     H.EstimateStatement := fun n => by
   classical
   obtain ⟨c₁, ch⟩ := ch n
@@ -179,4 +179,4 @@ theorem main_statement_of_hypotheses (bs : ThetaBaseExistence) (monoElt : ModelC
     field_simp
     ring
 
-end PureShimura2.hLtMulDivSucc.H.hMonoParams
+end PureShimura2.ModelValuationsAndHeights.H.IntegralityAndLevelBounds

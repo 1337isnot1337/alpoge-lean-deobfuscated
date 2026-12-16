@@ -9,7 +9,7 @@ import Mathlib
 set_option autoImplicit false
 noncomputable section
 
-namespace ProjectiveVarieties2.W.hPowDiv2
+namespace ProjectiveVarieties2.W.IntegralResidueLifting
 open MvPolynomial
 
 theorem exists_lift_of_isIntegral {A B k : Type} [CommRing A] [CommRing B] [Field k] [Algebra A B] [Algebra.IsIntegral A B]
@@ -326,4 +326,4 @@ theorem exists_pderiv_eq_smul_linear_coeffs (N c D : ℕ) (K L : Type) [Field K]
       simpa using h)
   simpa only [d] using this
 
-end ProjectiveVarieties2.W.hPowDiv2
+end ProjectiveVarieties2.W.IntegralResidueLifting

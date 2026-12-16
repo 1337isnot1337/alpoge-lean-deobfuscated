@@ -10,7 +10,7 @@ noncomputable section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2
 open MixedShimura2.MixedArithmeticBounds (rowSchedule Ext)
-open MixedShimura2.hCoordBounds (HasBoundedIntEntries intMatrixCast2 matrixFlatten quadratic_schedule_bound intVecToComplex DefiningMatrices HasBoundedIntegerCoefficients)
+open MixedShimura2.ParabolicLieAlgebraBounds (HasBoundedIntEntries intMatrixCast2 matrixFlatten quadratic_schedule_bound intVecToComplex DefiningMatrices HasBoundedIntegerCoefficients)
 variable {g r : ℕ}
 variable {g₀ g₁ : ℕ}
 
@@ -31,7 +31,7 @@ theorem atypical_framework_holds : ProductIdentitiesReduction := by
         (Matrix.map_mul (f := ofRealHom)).trans (by rw [incl_map]; rfl)
       have hToCZeroEq : MixedShimura2.toC (lowerRightBlock2 (g₀ + g₁) r) = toSubmodule2 1 0 0 0 := (map_to_submodule _ _ _ _ (Rat.castHom ℂ).toAddMonoidHom).trans (by simp)
       rw [(hMul _ r _ a1).2.2.1, (hMul _ r _ h₀).2.2.1, (hMul _ r _ h₁).2.2.1, hSymAgree, a3, hIterateT, up_add_mul_embed_sum, pairing_direct_sum, up_ih_parabolicElement, up_ih_parabolicElement, hToCZeroEq,
-        hCoordBounds.to_submodule_add_to_submodule (m1 := m1), hCoordBounds.smul_to_submodule (m1 := m1), hCoordBounds.to_submodule_sub_to_submodule (m1 := m1)]
+        ParabolicLieAlgebraBounds.to_submodule_add_to_submodule (m1 := m1), ParabolicLieAlgebraBounds.smul_to_submodule (m1 := m1), ParabolicLieAlgebraBounds.to_submodule_sub_to_submodule (m1 := m1)]
       simp only [r1, r2, hToCMulEq]
       congr 1
       · simp
@@ -55,14 +55,14 @@ theorem atypical_framework_holds : ProductIdentitiesReduction := by
       have hGammaBound := ((hBound2 _ r).2.1 (tau2 T₁) h₁.2 (lowerUnit T₁) _ (hBlockSecond h₁)).2.2.2.2 γ hγ b c hc
       rw [((hBound2 _ r).1 _ h₁).1] at hGammaBound
       obtain ⟨c1, c2, hCoeffBound40, slotLabels, -⟩ := (hBound2 _ r).2.1 _ c0 (toR γ * lowerUnit T₁ + realMatrix b) _ ((hBlockSecond h₁).add (((hc.map (Rat.cast : ℚ → ℝ)).add
-        ((hCoordBounds.pairing_is_symm2 (m1 := m1) (v := realMatrix b) (v' := toR γ * lowerUnit T₁)).smul (2 : ℝ)⁻¹)).map ofReal))
+        ((ParabolicLieAlgebraBounds.pairing_is_symm2 (m1 := m1) (v := realMatrix b) (v' := toR γ * lowerUnit T₁)).smul (2 : ℝ)⁻¹)).map ofReal))
       refine ⟨jacobiBlockMatrix (extendByIdentity2 g₀ γ) (coordinateInclusionMatrix ℚ (Fin.natAdd g₀ : Fin g₁ → _) * b) c,
         (((hRhoInvMulRho _ r).1 ℚ).1 _).2 ⟨_, s1, _, c, hc, rfl⟩, ?_, ?_⟩
       · obtain ⟨hDOnePos, X, x1, hBetaLe⟩ := denominator_iff_bounded_entries.1 hD
         obtain ⟨hOneLeY, y2, hCubeAux, hDeltaFourth⟩ := (boundedEntries_matrixBlock_iff x1).1 hBetaLe
-        have hNatAddBlock : HasBoundedIntEntries 1 (coordinateInclusionMatrix ℚ (Fin.natAdd g₀ : Fin g₁ → _)) := hCoordBounds.boundedInt_one.sub' _ _
-        have i0 : HasBoundedIntEntries 1 (coordinateInclusionMatrix ℚ (Fin.castAdd g₁ : Fin g₀ → _)) := hCoordBounds.boundedInt_one.sub' _ _
-        have hCombinedSmul := (((i0.mul hCoordBounds.boundedInt_one).mul i0.translateWitt).smul D).add ((hNatAddBlock.mul hOneLeY).mul hNatAddBlock.translateWitt)
+        have hNatAddBlock : HasBoundedIntEntries 1 (coordinateInclusionMatrix ℚ (Fin.natAdd g₀ : Fin g₁ → _)) := ParabolicLieAlgebraBounds.boundedInt_one.sub' _ _
+        have i0 : HasBoundedIntEntries 1 (coordinateInclusionMatrix ℚ (Fin.castAdd g₁ : Fin g₀ → _)) := ParabolicLieAlgebraBounds.boundedInt_one.sub' _ _
+        have hCombinedSmul := (((i0.mul ParabolicLieAlgebraBounds.boundedInt_one).mul i0.translateWitt).smul D).add ((hNatAddBlock.mul hOneLeY).mul hNatAddBlock.translateWitt)
         have hFirstProduct := hNatAddBlock.mul y2
         have hSecondProduct := hCubeAux.mul hNatAddBlock.translateWitt
         rw [Matrix.mul_smul, Matrix.smul_mul, ← smul_add] at hCombinedSmul
@@ -88,7 +88,7 @@ theorem atypical_framework_holds : ProductIdentitiesReduction := by
         rw [hIteratePrime _ s1 _ c hc, hGammaBound]
         erw [combined_eq_pointToModel_blockDiag h₀ c1, c2, hCoeffBound40, slotLabels]
         rw [c2] at d1
-        rw [t1, t2, up_add_mul_embed_sum, pairing_direct_sum, hCoordBounds.pairing_zero_left4, (fr.hOneLeL4 _).2.1 d0 d1 (by
+        rw [t1, t2, up_add_mul_embed_sum, pairing_direct_sum, ParabolicLieAlgebraBounds.pairing_zero_left4, (fr.hOneLeL4 _).2.1 d0 d1 (by
           rw [hDZeroSpec, periodMap_blockDiag (τ₀ := tau2 T₀) (τ₁ := tau2 T₁) h₀.2 h₁.2, periodMap_blockDiag (τ₀ := tau2 T₀) h₀.2 c0, hCZeroSpec, t1,
             inv_eq_right_inv (B := up (Fin.castAdd g₁) 1 + up (Fin.natAdd g₀) (toR γ)⁻¹) (by
               rw [up_add_mul_up_add, mul_nonsing_inv _ hDetUnit, mul_one, up_castAdd_add_up_natAdd]), up_add_mul_up_add, up_add_mul_up_add, one_mul, mul_one])]

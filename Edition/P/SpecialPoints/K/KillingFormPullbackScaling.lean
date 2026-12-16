@@ -11,10 +11,10 @@ import P.PureShimura.C.CongruenceActionPairSubgroup
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.MatrixSubspaceSizeProperties
-open PureShimura2 PureShimura2.Datum2 Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.U PureShimura2.hDivMulLe.logDisc Submodule
+namespace PureShimuraBounds2.ThetaCoordinateBounds.MatrixSubspaceSizeProperties
+open PureShimura2 PureShimura2.Datum2 Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.U PureShimura2.ModularFunctionBounds.logDisc Submodule
 open NormedSpace (exp)
-open scoped PureShimura2.N.hBound6
+open scoped PureShimura2.N.NilpotentOrbitDegeneration
 variable {H D : Datum2} {φ : Matrix (Fin D.n) (Fin H.n) ℚ} {z : Vec2 D.n ℝ} {q : ℚ}
 
 theorem smul_up_eq_self (c : ad D.L ℝ z * realMatrix φ = 0) (x : Vec2 H.n ℝ) : exp (ad D.L ℝ (realMatrix φ *ᵥ x)) *ᵥ z = z := funext fun i => by
@@ -28,7 +28,7 @@ theorem form_pullback_eq (a : ∀ x, φ * ad H.L ℚ x = ad D.L ℚ (φ *ᵥ x) 
   have t : twistMatrix D.L (realMatrix φ *ᵥ y + z) * realMatrix φ = realMatrix φ * twistMatrix H.L y :=
     intertwines_add intertwines_one2 (intertwines_smul _ (intertwines_sq (by rw [ad_add, Matrix.add_mul, real_ad_intertwine a, c, add_zero])))
   have k' : (realMatrix φ)ᵀ * killingMatrix2 D.L ℝ * realMatrix φ = (q : ℝ) • killingMatrix2 H.L ℝ := by
-    rw [← hDivMulLe.SameWeightHeightLe.realMatrix_killingMatrix, ← hDivMulLe.SameWeightHeightLe.realMatrix_killingMatrix, show (realMatrix φ)ᵀ = realMatrix φᵀ from rfl, ← ratMatrixToReal_mul, ← ratMatrixToReal_mul, k, hDivMulLe.SameWeightHeightLe.cast_smul6]
+    rw [← ModularFunctionBounds.SameWeightHeightLe.realMatrix_killingMatrix, ← ModularFunctionBounds.SameWeightHeightLe.realMatrix_killingMatrix, show (realMatrix φ)ᵀ = realMatrix φᵀ from rfl, ← ratMatrixToReal_mul, ← ratMatrixToReal_mul, k, ModularFunctionBounds.SameWeightHeightLe.cast_smul6]
   show -((realMatrix φ *ᵥ u) ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ twistMatrix D.L _ *ᵥ realMatrix φ *ᵥ u) = q * -(u ⬝ᵥ killingMatrix2 H.L ℝ *ᵥ twistMatrix H.L y *ᵥ u)
   rw [intertwines_mulVec t, ← vecMul_transpose _ u, ← dotProduct_mulVec, mulVec_mulVec, mulVec_mulVec, k', smul_mulVec, dotProduct_smul,
     smul_eq_mul, mul_neg]
@@ -92,7 +92,7 @@ theorem exists_int_lift_of_reduction {F : ℕ → ℕ} (g : MonotoneWithAckerman
     rw [castVec_mulVec2, castVec_mulVec2, hAMapR, smul_mulVec, mulVec_smul, mulVec_smul]
   have key : ∀ γ : H.level2 3, ∃ δ ∈ D.level2 3, ∀ s, HasCoordinatePowerBound b (1 + ((23 + 1) * b + (23 + 1) + 2) + 1) (frameZeroSet (δ.1 *ᵥ v γ s)) := fun γ => by
     have hGamma := congruence_has_family_property γ.2
-    obtain ⟨w, -, hw, -⟩ := PureShimura2.hPowDiv2.A.exists_nonzero_coeff EntrywiseAnalyticAt.P.base_point_mem_domain (hGamma.2 _ EntrywiseAnalyticAt.P.base_point_mem_domain)
+    obtain ⟨w, -, hw, -⟩ := PureShimura2.SubdataAndModularForms.A.exists_nonzero_coeff EntrywiseAnalyticAt.P.base_point_mem_domain (hGamma.2 _ EntrywiseAnalyticAt.P.base_point_mem_domain)
     have G := exp_ad_preserves_domain D (realMatrix φ *ᵥ w)
     have x1 : realMatrix φ *ᵥ hgZero2 ℝ γ.1 *ᵥ H.y₀ + z = exp (ad D.L ℝ (realMatrix φ *ᵥ w)) *ᵥ (realMatrix φ *ᵥ H.y₀ + z) := by
       rw [mulVec_add, smul_up_eq_self hRangeBound3, intertwines_mulVec (show exp (ad D.L ℝ (realMatrix φ *ᵥ w)) * realMatrix φ = realMatrix φ * exp (ad H.L ℝ w) from
@@ -110,7 +110,7 @@ theorem exists_int_lift_of_reduction {F : ℕ → ℕ} (g : MonotoneWithAckerman
         simp [Finset.sum_apply, Pi.single_apply, R.factorial_ne_zero], mulVec_sum, mulVec_sum]
       exact sum_mem fun j _ => by
         rw [mulVec_smul (hgZero2 ℝ γ.1), mulVec_smul (realMatrix φ), ← hCastMul]; exact smul_mem _ _ (subset_span ⟨.inl j, rfl⟩)
-    refine (realSpan_le_iff (U := PureShimura2.N.hBound6.hbStep (span ℝ (Set.range fun s => frameZeroSet (v γ s))))).2 (fun _ => id) (mem_real_span_iff_rho_add_central.2 fun f => ?_)
+    refine (realSpan_le_iff (U := PureShimura2.N.NilpotentOrbitDegeneration.hbStep (span ℝ (Set.range fun s => frameZeroSet (v γ s))))).2 (fun _ => id) (mem_real_span_iff_rho_add_central.2 fun f => ?_)
     obtain ⟨c, hc⟩ := a2 (f ∘ z) fun p => by
       have := congrFun (functional_comp_ad_mulVec (L := D.L) f z (φ *ᵥ Pi.single p.2 1)) p.1
       rw [← realMatrix_mulVec_cast, mulVec_mulVec, hRangeBound3, zero_mulVec, mulVec_mulVec, mulVec_single_one] at this
@@ -120,12 +120,12 @@ theorem exists_int_lift_of_reduction {F : ℕ → ℕ} (g : MonotoneWithAckerman
   choose δ d1 d2 using key
   let Γ : Subgroup (IntGL H.n) :=
     { carrier := {γ ∈ H.level2 3 | ∃ γ' ∈ D.level2 M, castMap2 γ' * φ = φ * castMap2 γ ∧ ∀ t, ad D.L ℚ t * φ = 0 → castMap2 γ' *ᵥ t = t}
-      mul_mem' := fun ⟨m, _, a, e, f⟩ ⟨m', _, a', e', f'⟩ => ⟨mul_mem m m', _, mul_mem a a', hDivMulLe.SameWeightHeightLe.mul_intertwine2 e e', fun t c =>
+      mul_mem' := fun ⟨m, _, a, e, f⟩ ⟨m', _, a', e', f'⟩ => ⟨mul_mem m m', _, mul_mem a a', ModularFunctionBounds.SameWeightHeightLe.mul_intertwine2 e e', fun t c =>
         (congrArg (· *ᵥ t) (cast_integral_matrix_mul _ _)).trans ((mulVec_mulVec ..).symm.trans ((congrArg _ (f' t c)).trans (f t c)))⟩
       one_mem' := ⟨one_mem _, 1, one_mem _, by simp [castMap2], fun t _ => by simp [castMap2]⟩
-      inv_mem' := fun ⟨m, γ', a, e, f⟩ => ⟨inv_mem m, _, inv_mem a, hDivMulLe.SameWeightHeightLe.inv_intertwine e, fun t c => (congrArg _ (f t c).symm).trans
+      inv_mem' := fun ⟨m, γ', a, e, f⟩ => ⟨inv_mem m, _, inv_mem a, ModularFunctionBounds.SameWeightHeightLe.inv_intertwine e, fun t c => (congrArg _ (f t c).symm).trans
         ((mulVec_mulVec ..).trans ((congrArg (· *ᵥ t) (cast_integral_matrix_inv_products γ').2).trans (one_mulVec t)))⟩ }
-  obtain ⟨hOneLeITwo, hAlphaLePowITwo⟩ := PureShimura2.hPowDiv2.R.stepIndex Γ (H.level2 3) (b ^ (1 + ((23 + 1) * b + (23 + 1) + 2) + 1))
+  obtain ⟨hOneLeITwo, hAlphaLePowITwo⟩ := PureShimura2.SubdataAndModularForms.R.stepIndex Γ (H.level2 3) (b ^ (1 + ((23 + 1) * b + (23 + 1) + 2) + 1))
     (fun γ (p : ((Fin H.n ⊕ Fin D.n) ⊕ Fin D.n) × Fin D.n) => p.1.elim (fun s => (δ γ).1 *ᵥ v γ s) (fun i j => (δ γ).1 i j % M) p.2) (by
       rintro γ ⟨s | i, j⟩
       · rw [Nat.cast_pow]; exact (congrArg abs (castIntVec_apply _ j)).ge.trans (d2 γ s j)
@@ -156,4 +156,4 @@ theorem exists_int_lift_of_reduction {F : ℕ → ℕ} (g : MonotoneWithAckerman
   simp only [Fintype.card_prod, Fintype.card_sum, Fintype.card_fin]
   exact Nat.mul_le_mul (by omega) hDAux
 
-end PureShimuraBounds2.hBetaLe5.MatrixSubspaceSizeProperties
+end PureShimuraBounds2.ThetaCoordinateBounds.MatrixSubspaceSizeProperties

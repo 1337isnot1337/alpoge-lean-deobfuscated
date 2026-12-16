@@ -15,10 +15,10 @@ open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Finset
 open Transfer4 (queryKey Lower2 logT)
 open E (toPadicSquareMatrix)
 open GeometricPointStabilizers (EntriesBounded2 hHeightAux4 indexMap2 toFamily2)
-open hEAux7 (pairConsistencyIndicator FiniteGrowthAlgebra padicGL shiftedCoordEval std_properties)
-open hEAux7.Ab (FinitenessEstimates)
+open PadicLevelBounds (pairConsistencyIndicator FiniteGrowthAlgebra padicGL shiftedCoordEval std_properties)
+open PadicLevelBounds.Ab (FinitenessEstimates)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one norm_add_le_of_le4 norm_sub_le_of_le_of_le unitBallSubring integralAuto_iff)
-open hTwoLeShift (norm_intMatrix_le_one norm_le_of_prime_pow_dvd norm_and_inv_le_one mul_inv_and_inv_mul_of_isUnit)
+open PrimePowerGaloisDescent (norm_intMatrix_le_one norm_le_of_prime_pow_dvd norm_and_inv_le_one mul_inv_and_inv_mul_of_isUnit)
 section
 variable {n l : ℕ} [Fact l.Prime] {u x : padicGL n l} {α β : FiniteGrowthAlgebra n} {q M : ℕ}
 variable (n l) in
@@ -42,7 +42,7 @@ theorem pair_quad_conj (α : FiniteGrowthAlgebra n) (X : SquareMatrix n ℚ) : t
   (map_mul (ratMatrixCastHom ℚ_[l]) (α⁻¹.1 * X) α.1).trans (congrArg (· * (shiftedCoordEval l α).1) (map_mul (ratMatrixCastHom ℚ_[l]) α⁻¹.1 X))
 theorem hPolar {A : SquareMatrix n ℤ} (e : (q : ℚ) • (α.1 - 1) = (M : ℚ) • queryKey A) (d : ¬ l ∣ q) : ‖(shiftedCoordEval l α).1 - 1‖ ≤ ‖(M : ℚ_[l])‖ := by
   have := norm_pair_quad_smul (l := l) q (α.1 - 1)
-  rw [e, norm_pair_quad_smul, hTwoLeShift.norm_natCast_eq_one_of_not_dvd4 d, one_mul] at this
+  rw [e, norm_pair_quad_smul, PrimePowerGaloisDescent.norm_natCast_eq_one_of_not_dvd4 d, one_mul] at this
   rw [show (shiftedCoordEval l α).1 - 1 = toPadicSquareMatrix (α.1 - 1) from ((map_sub (ratMatrixCastHom ℚ_[l]) _ _).trans (congrArg _ (map_one _))).symm, ← this]
   exact mul_le_of_le_one_right (norm_nonneg _) (norm_intMatrix_le_one A)
 theorem gl_conj_mem_variation (h : Lower2 q α.1) (d : ¬ l ∣ q) : shiftedCoordEval l α ∈ rangeSubfield2 n l := by
@@ -50,7 +50,7 @@ theorem gl_conj_mem_variation (h : Lower2 q α.1) (d : ¬ l ∣ q) : shiftedCoor
   have a' := norm_intMatrix_le_one (l := l) A
   have b' := norm_intMatrix_le_one (l := l) B
   rw [← coe_units_inv] at b
-  simp only [a, b, norm_pair_quad_smul, hTwoLeShift.norm_natCast_eq_one_of_not_dvd4 d, one_mul] at a' b'
+  simp only [a, b, norm_pair_quad_smul, PrimePowerGaloisDescent.norm_natCast_eq_one_of_not_dvd4 d, one_mul] at a' b'
   exact levelStepCount.2 ⟨a', b'⟩
 theorem lower_mul2 (h : Lower2 q α.1) (h' : Lower2 M β.1) : Lower2 (q * M) (α * β).1 := by
   obtain ⟨p, -, A, B, a, b⟩ := h
@@ -60,11 +60,11 @@ theorem lower_mul2 (h : Lower2 q α.1) (h' : Lower2 M β.1) : Lower2 (q * M) (α
     by rw [z, b, b', smul_mul_smul_comm, Nat.cast_mul, Units.val_mul, Matrix.mul_inv_rev, mul_comm]⟩
 theorem exists_int_of_padic_norm_le {X : SquareMatrix n ℚ} (h : ∀ l : pairConsistencyIndicator, ‖(toPadicSquareMatrix X : SquareMatrix n ℚ_[l])‖ ≤ 1) : ∃ A, queryKey A = X :=
   ⟨of fun i j => (X i j).num, Matrix.ext fun i j => Rat.coe_int_num_of_den_eq_one (Nat.eq_one_iff_not_exists_prime_dvd.2 fun p a =>
-    haveI := Fact.mk a; a.coprime_iff_not_dvd.1 (hEAux7.AdelicCongruence.coprime_den_of_norm_le_one ((matrix_norm_le_iff zero_le_one).1 (h ⟨p, a⟩) i j)))⟩
+    haveI := Fact.mk a; a.coprime_iff_not_dvd.1 (PadicLevelBounds.AdelicCongruence.coprime_den_of_norm_le_one ((matrix_norm_le_iff zero_le_one).1 (h ⟨p, a⟩) i j)))⟩
 theorem projectiveCoords_unique {p : ℕ} {w : ℕ → IntGL n} {W W' : SquareMatrix n ℚ_[l]} (h : HasBoundedProjectiveCoords p w W) (h' : HasBoundedProjectiveCoords p w W') (pp : p.Prime) (hStep16 : 3 < p) (ne : l ≠ p) : W = W' :=
   eq_of_forall_dist_le fun ε e => by
     obtain ⟨j, hj⟩ := (eventually_norm_pow_mul_lt (l := l) 1 e).exists
-    have lv := hTwoLeShift.logT_three_mul pp hStep16 fun d : p ∣ l ^ j => ne ((Nat.prime_dvd_prime_iff_eq pp Fact.out).1 (pp.dvd_of_dvd_pow d)).symm
+    have lv := PrimePowerGaloisDescent.logT_three_mul pp hStep16 fun d : p ∣ l ^ j => ne ((Nat.prime_dvd_prime_iff_eq pp Fact.out).1 (pp.dvd_of_dvd_pow d)).symm
     rw [dist_eq_norm, ← sub_sub_sub_cancel_right _ _ (toPadicSquareMatrix (queryKey (w (3 * l ^ j)).1))]
     exact ((norm_sub_le_of_le_of_le ((hNBoundReal (norm_nonneg _)).1 (h _ lv)) ((hNBoundReal (norm_nonneg _)).1 (h' _ lv))).trans (norm_le_of_prime_pow_dvd (dvd_mul_left _ _))).trans
       (by rw [mul_one] at hj; exact hj.le)

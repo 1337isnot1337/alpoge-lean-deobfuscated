@@ -15,7 +15,7 @@ set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 set_option linter.deprecated false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 section SymmetricForms
 variable {K : Type} [Field K] {v : Val K} {ι κ : Type}
@@ -60,7 +60,7 @@ instance [PureShimuraBounds2.T.Sc] {S : PureShimuraBounds2.T.KernelTestBounds} {
     PureShimuraBounds2.T.Control S (PureShimuraBounds2.T.Condition (doubleScaledExponent baseExp levelExp thirdExp)) i := isLinearApproach_of_le (b := scaledExponent baseExp levelExp thirdExp * thirdExp + scaledExponent baseExp levelExp thirdExp) le_rfl
 instance [PureShimuraBounds2.T.Sc] {S : PureShimuraBounds2.T.KernelTestBounds} {i : ℕ} (baseExp levelExp thirdExp : ℕ) [PureShimuraBounds2.T.Control S (PureShimuraBounds2.T.Condition (doubleScaledExponent baseExp levelExp thirdExp + projectorExponent baseExp levelExp thirdExp + wordExponent2 levelExp thirdExp)) i] :
     PureShimuraBounds2.T.Control S (PureShimuraBounds2.T.Condition (totalExponent2 baseExp levelExp thirdExp)) i := isLinearApproach_of_le (b := doubleScaledExponent baseExp levelExp thirdExp + projectorExponent baseExp levelExp thirdExp + wordExponent2 levelExp thirdExp) le_rfl
-theorem algebra_projection_bounds_of_inputs [PureShimuraBounds2.T.Sc] (intervalGrading : T.GoodReductionBound2) (fb : PureShimura2.hEAux7.T.factorization3) (hProjAux5 : PureShimura2.hEAux7.T.UnipotentWordTranslation) (hProjBound3 : PureShimura2.hEAux7.T.NilpotentExpEstimates) : PureShimura2.hEAux7.T.Sl2CaseConjugateBounded := by
+theorem algebra_projection_bounds_of_inputs [PureShimuraBounds2.T.Sc] (intervalGrading : T.GoodReductionBound2) (fb : PureShimura2.PadicLevelBounds.T.factorization3) (hProjAux5 : PureShimura2.PadicLevelBounds.T.UnipotentWordTranslation) (hProjBound3 : PureShimura2.PadicLevelBounds.T.NilpotentExpEstimates) : PureShimura2.PadicLevelBounds.T.Sl2CaseConjugateBounded := by
   intro c
   obtain ⟨baseExp, hLocalDistanceBound⟩ := intervalGrading c
   obtain ⟨levelExp, hCF⟩ := fb c
@@ -293,4 +293,4 @@ theorem algebra_projection_bounds_of_inputs [PureShimuraBounds2.T.Sc] (intervalG
   · have hinv : ((T⁻¹ * u * T) * (T⁻¹ * u' * T) * m)⁻¹ = m⁻¹ * (T⁻¹ * u' * T)⁻¹ * (T⁻¹ * u * T)⁻¹ := by group
     rw [hinv, Units.val_mul, Units.val_mul]
     exact matBound_pow_mono hb1 (le_of_eq (by unfold totalExponent2; ring)) (matBound_pow_mul hBNonneg (matBound_pow_mul hBNonneg hMInvPeriod hV1') hUU')
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

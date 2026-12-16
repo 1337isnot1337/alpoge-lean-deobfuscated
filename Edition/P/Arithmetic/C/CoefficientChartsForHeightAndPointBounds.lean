@@ -9,7 +9,7 @@ public import P.Arithmetic.G.GenericPlaneModelCoefficientCharts
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open NumberField Module Polynomial ArithmeticResults.Curves2
 
 def ModelHeightImprovementOnChart (𝒟 : Set ℕ) (g n₀ n : ℕ) (A η : ℝ) (I : Ideal (CoefficientRing n)) (f : CoefficientRing n) : Prop :=
@@ -62,4 +62,4 @@ def GenericToPrimeChartHeightImprovement : Prop := ∀ 𝒟 : Set ℕ, GenericMo
 
 def GenericToPrimeChartPointBound : Prop := ∀ 𝒟 : Set ℕ, GenericModelDichotomy → GenericModelExceptionalPointBound 𝒟 → PrimeChartExceptionalPointBound 𝒟
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

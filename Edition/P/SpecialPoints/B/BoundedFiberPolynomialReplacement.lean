@@ -15,7 +15,7 @@ set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
 noncomputable section
 namespace PureShimuraBounds2.ThetaEval.ProjectiveImageBounds
-open PureShimura2 PureShimuraBounds2.K MvPolynomial PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hLtMulDivSucc.K Function
+open PureShimura2 PureShimuraBounds2.K MvPolynomial PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModelValuationsAndHeights.K Function
 open Closure3 (natSmulCancels)
 open FunctionalTranscendence.HasBoundedAnnihilatingPolynomial (isAut_of_mem_congruence)
 section
@@ -88,7 +88,7 @@ theorem exists_bounded_joint_factorization (exists_common_evaluation_basis2 : Bo
   have := nn (Fintype.card (Fin m)) 3 ((Fintype.card_fin m).trans_le (by omega))
   have d1 := P.predicate_bound_mono (distinct_fiber_predicate_bound (μ := Fin m) (j := j) (N := N) (d := N * (j + 1)) (hFrame7 exists_model_with_given_periods) d0) (double_ack_level_le_ack_six exists_model_with_given_periods 50)
   obtain ⟨a', p, q, e⟩ := exists_common_evaluation_basis2 _ (A 1 b) _ (HasDistinctWeightedFibers Y j N) (hCoeffIdentity Y j N) (exists_model_with_given_periods.trans (P.le_ack_iterate2 1 b)) l1 hFactorialLe d1 d2 h a g
-  exact ⟨a', p, polynomial_bound_of_coeff_bounds (fun i => AlgebraicHeight.alg_bound_mono (q (i, ())) ((hBetaLe5.ack_iterate_comp 9 1 b).trans_le (hBetaLe5.ack_iterate_mono_index2 (by omega) b))) (hCardLe.trans (hBetaLe5.ack_iterate_mono_index2 (by omega) b)), e⟩
+  exact ⟨a', p, polynomial_bound_of_coeff_bounds (fun i => AlgebraicHeight.alg_bound_mono (q (i, ())) ((ThetaCoordinateBounds.ack_iterate_comp 9 1 b).trans_le (ThetaCoordinateBounds.ack_iterate_mono_index2 (by omega) b))) (hCardLe.trans (ThetaCoordinateBounds.ack_iterate_mono_index2 (by omega) b)), e⟩
 variable {r j d m : ℕ} {θ : Vec2 D.n ℝ → Fin r → ℂ} {ν : Type} [Fintype ν] [DecidableEq ν] (W : HasLocalProductExpansion.LaurentPoly D M θ k)
 theorem theta_mem_projective_cone {y} (hy : y ∈ D.X) : θ y ∈ natSmulCancels D.X θ := ⟨y, hy, 1, one_ne_zero, (one_smul _ _).symm⟩
 include W
@@ -126,13 +126,13 @@ theorem exists_pair_joint_factorization (sym : AuxiliaryPolynomialExistence4) (g
   have z := pow_ne_zero j t0
   obtain ⟨f, rfl⟩ := (pm (p y hy t t0) (injective_smul_of_ne_zero (hInjective y hy) z) w).1 h
   exact ⟨(pm ((v3 i).1 y hy t t0) (injective_smul_of_ne_zero (v2 i y hy) z) _).2 ⟨f, rfl⟩, (pm ((v3 i').1 y hy t t0) (injective_smul_of_ne_zero (v2 i' y hy) z) _).2 ⟨f, rfl⟩⟩
-theorem fin (monoElt : hLtMulDivSucc.ModelChartReductionBridge) {u : _ → Fin N → Fin m → ℂ} {Γ o} (intCast_mulVec_eq : ApproximableFamily D M (k * j) u Γ o) {Φ₀ Φ} (p₀ : ∀ y ∈ D.X, HasWeightedFiberFactorization Φ₀ j (θ y) (u y))
+theorem fin (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge) {u : _ → Fin N → Fin m → ℂ} {Γ o} (intCast_mulVec_eq : ApproximableFamily D M (k * j) u Γ o) {Φ₀ Φ} (p₀ : ∀ y ∈ D.X, HasWeightedFiberFactorization Φ₀ j (θ y) (u y))
     (gc : ∀ y ∈ D.X, ∃ v : Fin N → Fin m → ℂ, Injective v ∧ pairConsistencyIndicator Φ (θ y) v) (g g' : Fin m → ν) {c : polynomialGrowthLiftSubring (Fin r ⊕ Option ν) d → ℂ}
     (gc' : HasDistinctWeightedFibers (· ∈ natSmulCancels D.X θ) j N c) (h : ∀ x ∈ natSmulCancels D.X θ, ∀ w : Fin N → ν → ℂ, pairConsistencyIndicator (normalize_permutation_endpoints c) x w →
       pairConsistencyIndicator Φ₀ x (fun q => w q ∘ g) ∧ pairConsistencyIndicator Φ x fun q => w q ∘ g') : ∃ u' : _ → Fin N → Fin m → ℂ, ∃ o', ApproximableFamily D M (k * j) u' Γ o' ∧ Corresponds Φ D u' θ j := by
   obtain ⟨sh, inj, le, st, tr⟩ := intCast_mulVec_eq
   obtain ⟨β, hβ⟩ := (monoElt D).1
-  obtain ⟨cd, ch⟩ := hLtMulDivSucc.K.ex monoElt hβ
+  obtain ⟨cd, ch⟩ := ModelValuationsAndHeights.K.ex monoElt hβ
   obtain ⟨w, ⟨hWidthBound, hGeodesicDist⟩, -, ternaryWeights, C, hScaleLe⟩ := exists_injective_family_of_distinct_fibers W compatible_family_of_fiber_data n0 gc'
   obtain ⟨y₀, m₀, modelPoint⟩ := ch.modelPoint (fun (p : Fin N × Fin N × Fin m) y => w y p.1 (g p.2.2) - u y p.2.1 p.2.2) fun p =>
     (holomorphicAtIdentitySubalgebra D).sub_mem (hWidthBound _ _).1 (sh.1 _ _).1
@@ -155,7 +155,7 @@ theorem fin (monoElt : hLtMulDivSucc.ModelChartReductionBridge) {u : _ → Fin N
     fun y hy t t0 => (h _ ⟨y, hy, t, t0, rfl⟩ _ (ternaryWeights y hy t t0)).2, C, fun y hy => le_trans ?_ (hScaleLe y hy)⟩
   exact (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun q => (pi_norm_comp_le _ _).trans (norm_le_pi_norm _ q)
 attribute [local irreducible] normalize_permutation_endpoints A
-theorem transfer_family_of_joint_factorization (monoElt : hLtMulDivSucc.ModelChartReductionBridge) {u : _ → Fin N → Fin m → ℂ} {Γ o} (intCast_mulVec_eq : ApproximableFamily D M (k * j) u Γ o) {c₀ c : polynomialGrowthLiftSubring (Fin r ⊕ Option (Fin m)) d → ℂ}
+theorem transfer_family_of_joint_factorization (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge) {u : _ → Fin N → Fin m → ℂ} {Γ o} (intCast_mulVec_eq : ApproximableFamily D M (k * j) u Γ o) {c₀ c : polynomialGrowthLiftSubring (Fin r ⊕ Option (Fin m)) d → ℂ}
     (p₀ : ∀ y ∈ D.X, HasWeightedFiberFactorization (normalize_permutation_endpoints c₀) j (θ y) (u y)) (gc : HasDistinctWeightedFibers (· ∈ natSmulCancels D.X θ) j N c)
     (e : hCoeffIdentity (· ∈ natSmulCancels D.X θ) j N (c₀, c) ∨ hCoeffIdentity (· ∈ natSmulCancels D.X θ) j N (c, c₀)) :
     ∃ u' : _ → Fin N → Fin m → ℂ, ∃ o', ApproximableFamily D M (k * j) u' Γ o' ∧ Corresponds (normalize_permutation_endpoints c) D u' θ j := by
@@ -165,7 +165,7 @@ theorem transfer_family_of_joint_factorization (monoElt : hLtMulDivSucc.ModelCha
   obtain ⟨c', a, h⟩ | ⟨c', a, h⟩ := e
   · exact fin cn W compatible_family_of_fiber_data n0 @pm monoElt intCast_mulVec_eq p₀ g Sum.inl Sum.inr (c := c') a fun x i w p => ⟨(h x i w p).1, (h x i w p).2⟩
   · exact fin cn W compatible_family_of_fiber_data n0 @pm monoElt intCast_mulVec_eq p₀ g Sum.inr Sum.inl (c := c') a fun x i w p => ⟨(h x i w p).2, (h x i w p).1⟩
-theorem exists_bounded_fiber_polynomial (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (sym : AuxiliaryPolynomialExistence4) (exists_common_evaluation_basis2 : BoundedRelatedRepresentativeProperty) {u : _ → Fin N → Fin m → ℂ} {Γ o} (exists_model_with_given_periods : ScaleAtLeast65536 b) (l : D.n + r + j + N + m ≤ b)
+theorem exists_bounded_fiber_polynomial (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge) (sym : AuxiliaryPolynomialExistence4) (exists_common_evaluation_basis2 : BoundedRelatedRepresentativeProperty) {u : _ → Fin N → Fin m → ℂ} {Γ o} (exists_model_with_given_periods : ScaleAtLeast65536 b) (l : D.n + r + j + N + m ≤ b)
     (ge : congruenceGeneration D M b) (complex_invariant_of_bounded_image : coeffBound2 b (· ∈ natSmulCancels D.X θ)) (intCast_mulVec_eq : ApproximableFamily D M (k * j) u Γ o) : ∃ (Φ : MvPolynomial (Fin r ⊕ Option (Fin m)) ℂ)
       (u' : _ → Fin N → Fin m → ℂ), ∃ o', productCoeff (A 20 b) Φ ∧ ApproximableFamily D M (k * j) u' Γ o' ∧ Corresponds Φ D u' θ j := by
   obtain ⟨c₀, g₀, p₀⟩ := exists_fiber_polynomial_of_injective_family W sym intCast_mulVec_eq.1 intCast_mulVec_eq.2.1
@@ -175,7 +175,7 @@ theorem exists_bounded_fiber_polynomial (monoElt : hLtMulDivSucc.ModelChartReduc
   obtain ⟨u', o', h⟩ := transfer_family_of_joint_factorization cn W compatible_family_of_fiber_data n0 @pm monoElt intCast_mulVec_eq p₀ gc e
   exact ⟨normalize_permutation_endpoints c, u', o', al, h⟩
 omit W n0 pm
-theorem bounded_polynomial_data (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (sym : AuxiliaryPolynomialExistence4) (shiftDerivation : existsWeightZeroQuotient) (exists_common_evaluation_basis2 : BoundedRelatedRepresentativeProperty) : BoundedFiberPolynomialExists := by
+theorem bounded_polynomial_data (monoElt : ModelValuationsAndHeights.ModelChartReductionBridge) (sym : AuxiliaryPolynomialExistence4) (shiftDerivation : existsWeightZeroQuotient) (exists_common_evaluation_basis2 : BoundedRelatedRepresentativeProperty) : BoundedFiberPolynomialExists := by
   intro D M k r θ _ _ _ B W j N m u Γ o b
   exact exists_bounded_fiber_polynomial cn W compatible_family_of_fiber_data B.model.ne (fun h i => ((shiftDerivation _ _ _ _ _ _ h).2.1 i).2) monoElt sym exists_common_evaluation_basis2
 

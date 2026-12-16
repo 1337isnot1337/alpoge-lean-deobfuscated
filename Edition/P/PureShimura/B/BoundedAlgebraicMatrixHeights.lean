@@ -9,7 +9,7 @@ import P.PureShimura.F.FurtherPropertiesHypothesisCatalogue
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.R.H
+namespace PureShimura2.SubdataAndModularForms.R.H
 export PureShimura2.FurtherProperties (IsBoundedAlgebraic HasBoundedRepresentative ComplexStructureAlgebraicBound BoxColumnHeightBound thetaHeightFromCommutingMatrices LinearDescentOfTrivialTorsionFiber thetaRatioHeightBound JointCoefficientBound InBoundedDegreeField)
 open Matrix Complex IntermediateField
 open FurtherProperties.P hiding det star
@@ -112,18 +112,18 @@ theorem exists_bounded_algebraic_mul_ratio {p q : ℕ} (lp : p ≤ T) (lq : q �
   rw [show d ^ q * α ^ p * β' ^ q * (c / c') = d ^ q * β' ^ q * (c / c' * α ^ p) by ring, ← periodVector3]
   exact mul_mem (mul_mem (pow_mem (routing_lower_bound 0) q) (pow_mem (routing_lower_bound 1) q)) (mul_mem (div_mem (pow_mem (routing_lower_bound 3) p) (pow_mem (routing_lower_bound 4) q)) (pow_mem (routing_lower_bound 2) q))
 end
-end PureShimura2.hPowDiv2.R.H
-namespace PureShimura2.hPowDiv2.R.H
+end PureShimura2.SubdataAndModularForms.R.H
+namespace PureShimura2.SubdataAndModularForms.R.H
 open Matrix Complex PureShimura2.L
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR intToRat intMatrixToReal2 IsInfinitesimallySymplectic conjugateTauMatrix complex_structure_properties gram_bounds)
 open Siegel2.GaloisActionOnDomainPoints (local_rules)
 open W (IsTrivialOn realSquareMatrix reindexRat IsReduced2 isIrreducibleDatum hasBoundedDenominator)
 open EntrywiseAnalyticAt (blockMinGram tensor2 domainActionMatrix)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul toR_intCast2 up)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul toR_intCast2 up)
 open EntrywiseAnalyticAt.P (base_point_mem_domain det_lift_mul_gram degree4 E liftToGenericFiber)
 open HasLocalProductExpansion (parameterFiber)
 open W (SubFamily)
-open PureShimura2.hPowDiv2.T (doubleCoverPoly)
+open PureShimura2.SubdataAndModularForms.T (doubleCoverPoly)
 variable {D : Datum2} {g B : ℕ} {q : ℚ} {l : SquareMatrix D.n ℚ} {r : Fin D.n → MatrixFamily g ℚ} {τ : Vec2 D.n ℝ → CoordinateFamily g} {x y v : Vec2 D.n ℝ} {ξ : Vec2 D.n ℂ}
   {σ : CoordinateFamily g} {T : ℝ} {B₀ : Frame2 D.L D.y₀}
 section
@@ -202,7 +202,7 @@ theorem height_bound_of_coordinate_selection (gatherAt : Siegel2.AdaptedPolynomi
   obtain ⟨U', u1, hLeMul3⟩ := exists_commuting_span_bounded_height h z hy u t t2 hTCond
   obtain ⟨tauWitness, -, hTauWitnessSpec, -⟩ := (complex_structure_properties g).1 _ (signMatrix h hy)
   have cs := (nu D n1 y hy.1 y hy.1).2.2.2.2.2.2.2
-  refine ⟨P, δ, reduction_statement.mono (by linarith) l1, ?_, hMatrixBound (sp _ _ _ U' _ _ _ (by simp) t' (Siegel2.hErrorNonneg2.T.inv_mul2 δ) hTauWitnessSpec
+  refine ⟨P, δ, reduction_statement.mono (by linarith) l1, ?_, hMatrixBound (sp _ _ _ U' _ _ _ (by simp) t' (Siegel2.ThetaAndLieBounds.T.inv_mul2 δ) hTauWitnessSpec
     (by rw [pow_three, tauWitness, mul_neg_one]) u1 fun A a => ⟨fun i j => ?_, (hLeMul3 A a).2.2.2, ?_⟩)⟩
   · rw [iSmulAd, ad_complexify]
     refine hMatrixBound (sp _ _ _ (ad D.L ℤ '' U) _ _ _ (by simp; omega) t' P.mul_inv (hodgeMetric_posDef2 (mem_periods_of_mem_domain hy.1)) (mem_periods_of_mem_domain hy.1).1
@@ -230,8 +230,8 @@ theorem height_bound_of_coordinate_selection (gatherAt : Siegel2.AdaptedPolynomi
   · have : _ = _ := (hLeMul3 A a).1
     rw [Siegel2.extendModuli]
     linear_combination (norm := ((try simp only [mul_add, add_mul, mul_sub, sub_mul, smul_mul_assoc, mul_smul_comm, mul_assoc, mul_one, one_mul, mul_neg, neg_mul, mul_zero, zero_mul, pow_succ, pow_zero]); module)) -this * hcLe2 (τ y) - J (Fin g) ℝ * (hLeMul3 A a).2.1
-end PureShimura2.hPowDiv2.R.H
-namespace PureShimura2.hPowDiv2.R.H
+end PureShimura2.SubdataAndModularForms.R.H
+namespace PureShimura2.SubdataAndModularForms.R.H
 open Matrix Complex PureShimura2.L
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR intToRat intMatrixToReal2 IsInfinitesimallySymplectic conjugateTauMatrix complex_structure_properties gram_bounds)
 open Siegel2.GaloisActionOnDomainPoints (local_rules)
@@ -239,7 +239,7 @@ open W (IsTrivialOn realSquareMatrix reindexRat IsReduced2 isIrreducibleDatum ha
 open EntrywiseAnalyticAt (blockMinGram tensor2 domainActionMatrix)
 open HasLocalProductExpansion (parameterFiber)
 open W (SubFamily)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 intMatrixToReal_inv_mul)
 variable {D : Datum2} {g B : ℕ} {q : ℚ} {l : SquareMatrix D.n ℚ} {r : Fin D.n → MatrixFamily g ℚ} {τ : Vec2 D.n ℝ → CoordinateFamily g} {x y : Vec2 D.n ℝ} {B₀ : Frame2 D.L D.y₀}
   {T : ℝ} {σ : CoordinateFamily g}
 section
@@ -377,7 +377,7 @@ theorem reduction_chain (k : ModelDimensionFormula) (gatherAt : Siegel2.AdaptedP
   have g2 := fun y hy => quotient_mul_inclusion3 (conjugateTauMatrix (τ y)) (τ y) ▸ det_sub_conj_ne_zero (signMatrix h hy)
   obtain ⟨P', δ', k', s1', s2'⟩ := (sc Z _ le_rfl).2 x hx hZSpec
   obtain ⟨U', hUPrimeDetNeZero, hUPrimeSupplement, hUPrimeSpec⟩ := exists_basis_change_traced_height (gram_det_ne_zero_and_projection_eq hB hx.1).1 ((upperProj_eq D x).symm.trans (gram_det_ne_zero_and_projection_eq hB hx.1).2) s1' P'.mul_inv
-  obtain ⟨W', hWPrimeDetNeZero, hWPrimeSupplement, hWPrimeSpec⟩ := exists_basis_change_traced_height (g2 x hx) (complex_structure_eq_period_projection (signMatrix h hx)) s2' (Siegel2.hErrorNonneg2.T.inv_mul2 δ')
+  obtain ⟨W', hWPrimeDetNeZero, hWPrimeSupplement, hWPrimeSpec⟩ := exists_basis_change_traced_height (g2 x hx) (complex_structure_eq_period_projection (signMatrix h hx)) s2' (Siegel2.ThetaAndLieBounds.T.inv_mul2 δ')
   have c0 : ∀ y ∈ IsTrivialOn D (realSquareMatrix l), ∀ {u w : ℂ}, u ≠ 0 → w ≠ 0 → 𝒥 y * w ^ b / u ^ p ≠ 0 := fun y hy u w u0 w0 => by
     simp [(P.2 y hy).1, u0, w0]
   refine ⟨(𝒥 x * W'.det ^ b / U'.det ^ p)⁻¹, inv_ne_zero (c0 x hx hUPrimeDetNeZero hWPrimeDetNeZero), fun T₀ y f s T₁ l1 => ?_⟩
@@ -393,7 +393,7 @@ theorem reduction_chain (k : ModelDimensionFormula) (gatherAt : Siegel2.AdaptedP
   obtain ⟨⟨t, t2, hEstimate13⟩, sc⟩ := sc T₀ T₁ (by exact_mod_cast (Nat.pow_le_pow_right (by omega) e2).trans l1)
   obtain ⟨P₁, δ, k₁, s1, s2⟩ := sc y hy s
   obtain ⟨U, u0, u1, hLeMul3⟩ := exists_basis_change_traced_height (gram_det_ne_zero_and_projection_eq hB hy.1).1 ((upperProj_eq D y).symm.trans (gram_det_ne_zero_and_projection_eq hB hy.1).2) s1 P₁.mul_inv
-  obtain ⟨W, w0, hWidthBound, periodVector3⟩ := exists_basis_change_traced_height (g2 y hy) (complex_structure_eq_period_projection (signMatrix h hy)) s2 (Siegel2.hErrorNonneg2.T.inv_mul2 δ)
+  obtain ⟨W, w0, hWidthBound, periodVector3⟩ := exists_basis_change_traced_height (g2 y hy) (complex_structure_eq_period_projection (signMatrix h hy)) s2 (Siegel2.ThetaAndLieBounds.T.inv_mul2 δ)
   have d1 := hCastKLeT (Fintype.card (Fin D.n)) (by simp; omega)
   have d2 := hCastKLeT (Fintype.card (SymplecticIndex g)) (by simp; omega)
   have d3 := hCastKLeT (complexDimension2 D.L D.y₀) ((Nat.div_le_self _ _).trans ((rank_le_width _).trans (by omega)))
@@ -436,7 +436,7 @@ theorem reduction_chain (k : ModelDimensionFormula) (gatherAt : Siegel2.AdaptedP
       intToComplex δ'.1 * ((1 + coordinateLinearMap r (Ξ *ᵥ a)) * (periodGraphInclusion (τ x) * W')) := fun a => by
     rw [show Ξ *ᵥ a = ∑ k, a k • Ξᵀ k from funext fun i => by simp [mulVec, dotProduct, mul_comm], map_sum, Matrix.add_mul,
       Matrix.one_mul, Matrix.mul_add, Matrix.sum_mul, Matrix.mul_sum]
-    simp only [Matrix.mul_assoc, intToComplex_mul_cancel (Siegel2.hErrorNonneg2.T.inv_mul2 δ'), map_smul, Matrix.smul_mul, Matrix.mul_smul]
+    simp only [Matrix.mul_assoc, intToComplex_mul_cancel (Siegel2.ThetaAndLieBounds.T.inv_mul2 δ'), map_smul, Matrix.smul_mul, Matrix.mul_smul]
   obtain ⟨d, d0, hDCond, hDSpec⟩ := exists_denominator_bound t (hCastKLeT _ (by simp; omega)) (k := 15) (x := assemble_differential_row_bounds (intToComplex δ'.1 * (periodGraphInclusion (τ y) * W)))
     (v := fun a : Fin D.n → Fin (Fintype.card (Fin g) + 1) => assemble_differential_row_bounds (intToComplex δ'.1 * ((1 + coordinateLinearMap r (Ξ *ᵥ fun i => (a i : ℕ))) * (periodGraphInclusion (τ x) * W'))))
     (fun a I => matrixTracedHeight.det t hRoutingCountLe fun i j => by
@@ -450,20 +450,20 @@ theorem reduction_chain (k : ModelDimensionFormula) (gatherAt : Siegel2.AdaptedP
         Matrix.mul_assoc (1 + _), ← Matrix.mul_assoc (intToComplex _), minors_mul_eq_det_smul]
       simp only [← hConjugatedSumEq]
       exact Submodule.smul_mem _ _ (exists_bounded_coeffs_det_ne_zero _ _ _))
-    fun I => IsSeparatelyHolomorphic.det (S := algebraicIntegers) fun i j => (intToComplex_entries_mem _ _).mul (periodVector3.algebraicIntegers (Siegel2.hErrorNonneg2.T.inv_mul2 δ)) _ _
+    fun I => IsSeparatelyHolomorphic.det (S := algebraicIntegers) fun i j => (intToComplex_entries_mem _ _).mul (periodVector3.algebraicIntegers (Siegel2.ThetaAndLieBounds.T.inv_mul2 δ)) _ _
   obtain ⟨E, hECond, hEProperty, E2⟩ := exists_bounded_algebraic_mul_ratio t (hCastKLeT p (by omega)) (hCastKLeT b (by omega)) (0 : Fin D.n → Fin (Fintype.card (Fin g) + 1))
     (c0 y hy u0 w0) (c0 x hx hUPrimeDetNeZero hWPrimeDetNeZero)
     ⟨admissibility_along_disc t d1 d3 P₁.mul_inv hLeMul3 fun i j => hAbsPairingLe y hy.1 _ _ (k₁.hP i) (k₁.hP j), hMatrixTransform (gram_det_ne_zero_and_projection_eq hB hy.1).1 u0 u0, hIntegerMatrixAction _ u1 u1⟩
-    ⟨admissibility_along_disc t d2 hRoutingCountLe (Siegel2.hErrorNonneg2.T.inv_mul2 δ) periodVector3 (hAbsConjJEntryLe _), hIntegerMatrixAction _ hWidthBound hWidthBound⟩
+    ⟨admissibility_along_disc t d2 hRoutingCountLe (Siegel2.ThetaAndLieBounds.T.inv_mul2 δ) periodVector3 (hAbsConjJEntryLe _), hIntegerMatrixAction _ hWidthBound hWidthBound⟩
     (admissibility_along_disc t d1 d3 P'.mul_inv hUPrimeSpec fun i j => hAbsPairingLe x hx.1 _ _ (k'.hP i) (k'.hP j))
-    ⟨admissibility_along_disc t d2 hRoutingCountLe (Siegel2.hErrorNonneg2.T.inv_mul2 δ') hWPrimeSpec (hAbsConjJEntryLe _), hMatrixTransform (hkLe3 x hx x hx) hWPrimeDetNeZero hWPrimeDetNeZero⟩ ⟨hDCond, d0⟩ (p0 y hy U W U W u0 u0) (p0 x hx U' W' U' W' hUPrimeDetNeZero hUPrimeDetNeZero)
+    ⟨admissibility_along_disc t d2 hRoutingCountLe (Siegel2.ThetaAndLieBounds.T.inv_mul2 δ') hWPrimeSpec (hAbsConjJEntryLe _), hMatrixTransform (hkLe3 x hx x hx) hWPrimeDetNeZero hWPrimeDetNeZero⟩ ⟨hDCond, d0⟩ (p0 y hy U W U W u0 u0) (p0 x hx U' W' U' W' hUPrimeDetNeZero hUPrimeDetNeZero)
     (fun a => ⟨hFixedVector x hx y hy (Ξ *ᵥ fun i => (a i : ℕ)) ((x1 _).2 ⟨_, rfl⟩) U W U' W' u0 hUPrimeDetNeZero, IsSeparatelyHolomorphic.det (S := algebraicIntegers) ((IsSeparatelyHolomorphic.mul (fun i j =>
       IsIntegral.map (starRingEnd ℂ).toIntAlgHom (hLeMul3.algebraicIntegers P₁.mul_inv j i)) (intToComplex_entries_mem _ _)).mul ((scaled_C_zero_add_beta_le_C_zero_aux _).mul (hUPrimeSpec.algebraicIntegers P'.mul_inv)))⟩) (by
       simp only [Pi.zero_apply, Fin.val_zero, Nat.cast_zero, ← Pi.zero_def, mulVec_zero, e0, map_zero, add_zero, Matrix.one_mul]
       exact ⟨hIntegerMatrixAction _ u1 hUPrimeSupplement, hIntegerMatrixAction _ hWidthBound hWPrimeSupplement, hMatrixTransform (hkLe3 x hx y hy) w0 hWPrimeDetNeZero, hermitian_det_degree_bound t d1 d3 P₁.mul_inv P'.mul_inv hLeMul3 hUPrimeSpec _,
-        hermitian_det_degree_bound t d2 hRoutingCountLe (Siegel2.hErrorNonneg2.T.inv_mul2 δ) (Siegel2.hErrorNonneg2.T.inv_mul2 δ') periodVector3 hWPrimeSpec _⟩) fun s hs => by
+        hermitian_det_degree_bound t d2 hRoutingCountLe (Siegel2.ThetaAndLieBounds.T.inv_mul2 δ) (Siegel2.ThetaAndLieBounds.T.inv_mul2 δ') periodVector3 hWPrimeSpec _⟩) fun s hs => by
       have := hDSpec (s • fun I => ∏ j, ((periodGraphInclusion (τ y) * W)ᴴ * intToComplex (J (Fin g) ℤ) * intToComplex δ'⁻¹.1) j (I j))
-      simp only [smul_dotProduct, ← det_mul_eq_dot_minors, Matrix.mul_assoc _ (intToComplex δ'⁻¹.1), intToComplex_mul_cancel (Siegel2.hErrorNonneg2.T.inv_mul2 δ'), smul_eq_mul] at this
+      simp only [smul_dotProduct, ← det_mul_eq_dot_minors, Matrix.mul_assoc _ (intToComplex δ'⁻¹.1), intToComplex_mul_cancel (Siegel2.ThetaAndLieBounds.T.inv_mul2 δ'), smul_eq_mul] at this
       exact mul_left_comm d s _ ▸ this hs
   obtain ⟨I, hI⟩ := exists_nonzero_expansion_minor (τ y) δ
   have fin : (T₁ : ℝ) ^ 23 ≤ (T₁ + 2) ^ c := (pow_le_pow_left₀ (by positivity) (by linarith) _).trans (pow_le_pow_of_le6 (by linarith) (by omega))
@@ -477,7 +477,7 @@ theorem reduction_chain (k : ModelDimensionFormula) (gatherAt : Siegel2.AdaptedP
     · convert hint _ (hAbsPairingLe y hy.1 _ _ (S.2 i) (k₁.hP j)) using 1
       rw [Matrix.mul_assoc]
       simp [mul_apply, dotProduct, mulVec, killingMatrix2, Siegel2.GaloisActionOnDomainPoints.intToComplex_apply]
-  · convert isBoundedAlgebraic_mul t hEProperty (hInd2 t (isBoundedAlgebraic_pow t (hCastKLeT b (by omega)) (pair2 t d2 hRoutingCountLe (Siegel2.hErrorNonneg2.T.inv_mul2 δ) periodVector3
+  · convert isBoundedAlgebraic_mul t hEProperty (hInd2 t (isBoundedAlgebraic_pow t (hCastKLeT b (by omega)) (pair2 t d2 hRoutingCountLe (Siegel2.ThetaAndLieBounds.T.inv_mul2 δ) periodVector3
       (M := (S.1.map (Int.cast : ℤ → ℂ))ᵀ * (J (Fin g) ℂ)ᵀ) fun i j => hInd2 t (k := 1) ?_))) using 1
     · rw [Sum.elim_inr, hOrderAux, ← Matrix.mul_assoc, det_mul _ W, ← (periodGraph_adjoint_relations (signMatrix h hy).1).2, ← det_transpose (_ * _ * _), transpose_mul,
         transpose_mul, transpose_transpose, Matrix.mul_assoc]
@@ -490,16 +490,16 @@ theorem reduction_chain (k : ModelDimensionFormula) (gatherAt : Siegel2.AdaptedP
         · exact pow_one _) using 1
       rw [J_transpose, ← intToComplex_J, Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
       simp [mul_apply, dotProduct, mulVec, Siegel2.GaloisActionOnDomainPoints.intToComplex_apply, -Fintype.sum_sum_type]
-end PureShimura2.hPowDiv2.R.H
-namespace PureShimura2.hPowDiv2.R.H
+end PureShimura2.SubdataAndModularForms.R.H
+namespace PureShimura2.SubdataAndModularForms.R.H
 open Matrix Complex PureShimura2.L
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 periodGraphQuotient periodGraphInclusion toR intToRat intMatrixToReal2 IsInfinitesimallySymplectic conjugateTauMatrix complex_structure_properties gram_bounds)
 open Siegel2.GaloisActionOnDomainPoints (local_rules)
 open W (IsTrivialOn realSquareMatrix reindexRat IsReduced2 isIrreducibleDatum hasBoundedDenominator)
 open EntrywiseAnalyticAt (blockMinGram tensor2 domainActionMatrix)
 open HasLocalProductExpansion (parameterFiber)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 up toR_intCast2)
-open PureShimura2.hPowDiv2.T (clear complexMatrix_smul complexMatrix_intCast)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 up toR_intCast2)
+open PureShimura2.SubdataAndModularForms.T (clear complexMatrix_smul complexMatrix_intCast)
 variable {g : ℕ} {σ σ' : CoordinateFamily g}
 theorem weight_basis_assembly : boundedBasisAndDisplacement → PeriodMapProperties → thetaHeightFromCommutingMatrices → LinearDescentOfTrivialTorsionFiber → thetaRatioHeightBound := fun hRate3 intCast_mulVec_eq hScaledBound is g => by
   obtain ⟨M₀, m0, hScaledBound⟩ := hScaledBound g
@@ -575,4 +575,4 @@ theorem weight_basis_assembly : boundedBasisAndDisplacement → PeriodMapPropert
   · convert hInd2 t (isBoundedAlgebraic_mul t (isBoundedAlgebraic_mul t (m₁ a1) (m₁ hMulLeftLe)) (m₂ (.inl i))) (k' := 5) using 1
     simp only [Sum.elim_inl, Sum.elim_inr, totalVariationDistance, Pi.smul_apply, smul_eq_mul]
     ring
-end PureShimura2.hPowDiv2.R.H
+end PureShimura2.SubdataAndModularForms.R.H

@@ -11,13 +11,13 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.LiftedCellExistence
+namespace PureShimura2.PadicLevelBounds.LiftedCellExistence
 open Matrix NumberField Finset LevelBoundAlgebraic
 open Transfer4 (Lower2)
 open E (ComplexSubfield)
 variable {D D' : Datum2} {i : Support2 D D'} {c q : ℕ} {s : BoundedReductionData i c q}
 set_option maxHeartbeats 800000 in
-theorem liftedCellExists_holds [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] (reduction_exists_of_domain_props : PureShimura2.hEAux7.T.reductionExistsStatement) (component_bounds_assembly : PureShimura2.hEAux7.T.ComponentBoundsAssembly) (heightsStatement_of_uniform : PureShimura2.hEAux7.T.heightsStatementFromUniform) (la : PureShimura2.hEAux7.T.WeightOneCaseOrbitCount) (lb : PureShimura2.hEAux7.T.Sl2CaseOrbitCount) (hAuxInput17 : uniformApprox) (hProjection2 : PureShimura2.hEAux7.T.Sl2CaseConjugateInverse) (auxiliary_bound_of_function_estimate : LocalIntegrality2) (arithmetic_group_properties_hold : arithmeticGroupFacts) : PureShimura2.hEAux7.T.liftedCellExistsStatement := by
+theorem liftedCellExists_holds [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] (reduction_exists_of_domain_props : PureShimura2.PadicLevelBounds.T.reductionExistsStatement) (component_bounds_assembly : PureShimura2.PadicLevelBounds.T.ComponentBoundsAssembly) (heightsStatement_of_uniform : PureShimura2.PadicLevelBounds.T.heightsStatementFromUniform) (la : PureShimura2.PadicLevelBounds.T.WeightOneCaseOrbitCount) (lb : PureShimura2.PadicLevelBounds.T.Sl2CaseOrbitCount) (hAuxInput17 : uniformApprox) (hProjection2 : PureShimura2.PadicLevelBounds.T.Sl2CaseConjugateInverse) (auxiliary_bound_of_function_estimate : LocalIntegrality2) (arithmetic_group_properties_hold : arithmeticGroupFacts) : PureShimura2.PadicLevelBounds.T.liftedCellExistsStatement := by
   intro D D' c f
   by_cases hNoSol : W.isIrreducibleDatum D
   swap
@@ -147,4 +147,4 @@ theorem liftedCellExists_holds [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.H
     · obtain ⟨a, a1, a2⟩ := auxiliary_bound_of_function_estimate D₁ b.quarterMin.1 τ'.𝓛 hTLeL M M0 (fun l m => (hProjection2 _ _ _ _ _ _ _ _ _ (d l m) hB).1) fun l m => (hLocalSpec19 l m).1 hB
       exact ⟨a, a1, fun l => (k1_2 l).level2.2.2.1 (by rw [← M2, ← norm2 l M0]; exact a2 l)⟩
     · exact ⟨t, boundMulOfSpan.1, fun l => by rw [hMulLe18 l hB, inv_mul_cancel]; exact one_mem _⟩
-end PureShimura2.hEAux7.LiftedCellExistence
+end PureShimura2.PadicLevelBounds.LiftedCellExistence

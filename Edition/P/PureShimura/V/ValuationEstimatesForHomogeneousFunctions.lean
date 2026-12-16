@@ -11,7 +11,7 @@ import P.PureShimura.V.ValuationIntegralityCriterion
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.extendLie.hDom5
+namespace PureShimura2.extendLie.ThetaModelValuation
 open PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.MatrixGroup.AuxiliaryBounds.termModel MvPolynomial PureShimura2.AsympMonotone.T
 variable {T : AuxiliaryBounds} {m : T.termModel} {V : ValuationSubring ℂ} {A : Subgroup T.G} {ι : Type} {F : T.X → ℂ} {j p : ℕ}
 
@@ -194,4 +194,4 @@ theorem upper_companion {v : normProduct.Place2 p} (h : normProduct.isRulePieceV
   rw [e, hJSpec, map_inv₀, norm_inv] at z
   exact z.not_gt ((one_lt_inv₀ (norm_pos_iff.2 ((map_ne_zero J).2 n))).2 this)
 
-end PureShimura2.extendLie.hDom5
+end PureShimura2.extendLie.ThetaModelValuation

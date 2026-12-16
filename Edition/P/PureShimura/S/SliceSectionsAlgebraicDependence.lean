@@ -14,7 +14,7 @@ import P.PureShimura.M.MatrixExponentialProperties
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.GeometricPointStabilizers.hFamilyBound2
+namespace PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers
 open MvPolynomial hiding funext
 open Matrix Complex Filter Topology Metric PureShimura2.Z.logT PureShimura2.scaleFactor5.K
 open PureShimura2.L (hgZero2 cayley_param_bijection lie_domain_chart_structure canonical_heights_holds3)
@@ -339,4 +339,4 @@ theorem trace_mul_neg (cn : ProjectiveThetaImageInvariance) (ch : FunctionalTran
   simp only [Pi.smul_apply, smul_eq_mul, certificateBoxes, hMulInv, mul_div_assoc', ← Finset.sum_div] at this
   exact (div_eq_zero_iff.1 this).resolve_right (pow_ne_zero _ (spliceComm cn hZero5 hQMem18).1)
 
-end PureShimura2.GeometricPointStabilizers.hFamilyBound2
+end PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers

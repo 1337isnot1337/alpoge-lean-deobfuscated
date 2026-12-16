@@ -118,7 +118,7 @@ theorem addition_law_of_theta_relations {k : Type} [Field k] {r : ℕ} {e : ℚ 
 
 end
 
-open hBetaLe5
+open PiIExponential
 
 theorem rational_theta_coords_eq_complex (m : ℕ) (a : RatCharSpace (Fin g)) :
     levelThetaCoord m (fun t => ex t) (fun a => thetaChar Ω (withTensor a)) a = scaledTranslatedThetaChar m Ω (withTensor a) := by
@@ -147,7 +147,7 @@ theorem inj (h : CellAssignment Ω) {a a' : V (Fin g)} {c : ℂ} (k : scaledTran
       c * translateWitt 1 ((4 : ℝ)⁻¹ • localShiftPoint x) (thetaChar Ω) ((4 : ℝ) • a') := fun x => by
     obtain ⟨r, hr⟩ := reduce2 (m := 4) x
     obtain ⟨l, hl⟩ := hr 0
-    rw [show hBetaLe5.up (0 : LayeredIndex (Fin g) 4) = 0 from rfl, zero_add, zero_add] at hl
+    rw [show PiIExponential.up (0 : LayeredIndex (Fin g) 4) = 0 from rfl, zero_add, zero_add] at hl
     have e := translate_translate2 1 (point2 r) (localShiftPoint l) (thetaChar Ω)
     rw [h.translate_lattice_thetaChar, translate_smul, show point2 r + localShiftPoint l = (4 : ℝ)⁻¹ • localShiftPoint x by
       rw [hl, latticePoint_add, latticePoint_zsmul, smul_add, Int.cast_natCast, torsionPoint_eq_inv_smul]; simp [smul_smul]] at e
@@ -159,7 +159,7 @@ theorem inj (h : CellAssignment Ω) {a a' : V (Fin g)} {c : ℂ} (k : scaledTran
     rw [mul_left_comm, ← e2, hScaleEq, mul_left_comm]
   have k₂ : ∀ x a i, scaledTranslatedThetaChar 2 Ω ((2 : ℝ) • a + (8 : ℝ)⁻¹ • localShiftPoint x) i =
       ex (sym (point2 i) ((4 : ℝ)⁻¹ • localShiftPoint x) : ℝ) * ex (-sym (localShiftPoint x) a : ℝ) *
-        translateWitt 1 ((4 : ℝ)⁻¹ • localShiftPoint (x + (2 : ℤ) • hBetaLe5.up i)) (thetaChar Ω) ((4 : ℝ) • a) := fun x a i => by
+        translateWitt 1 ((4 : ℝ)⁻¹ • localShiftPoint (x + (2 : ℤ) • PiIExponential.up i)) (thetaChar Ω) ((4 : ℝ) • a) := fun x a i => by
     rw [Transcendence.K.scaledTranslatedThetaChar, translateWitt, translateWitt, torsionPoint_eq_inv_smul, latticePoint_add, latticePoint_zsmul, ← mul_assoc, ← ex_add, ← ex_add]
     congr 2
     · simp only [smul_add, smul_smul, sym_add_left, sym_add_right, sym_smul_left, sym_smul_right]
@@ -173,7 +173,7 @@ theorem inj (h : CellAssignment Ω) {a a' : V (Fin g)} {c : ℂ} (k : scaledTran
     funext i
     simp only [Pi.smul_apply, smul_eq_mul, k₂, k₁]
     linear_combination (ex (sym (point2 i) ((4 : ℝ)⁻¹ • localShiftPoint x) : ℝ) * c *
-      translateWitt 1 ((4 : ℝ)⁻¹ • localShiftPoint (x + (2 : ℤ) • hBetaLe5.up i)) (thetaChar Ω) ((4 : ℝ) • a')) *
+      translateWitt 1 ((4 : ℝ)⁻¹ • localShiftPoint (x + (2 : ℤ) • PiIExponential.up i)) (thetaChar Ω) ((4 : ℝ) • a')) *
         (z (sym (localShiftPoint x) a) - z (sym (localShiftPoint x) a'))
   obtain ⟨l, hl⟩ := h.exists_lattice_of_levelTwo_proportional ((eq_inv_smul_iff₀ (ex_ne_zero _)).2 (k₃ 0) |>.trans (smul_smul _ _ _))
   rw [latticePoint_zero, smul_zero, add_zero, add_zero] at hl

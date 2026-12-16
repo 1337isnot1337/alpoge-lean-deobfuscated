@@ -13,7 +13,7 @@ set_option autoImplicit false
 set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.ThetaNormalization2
+namespace PureShimuraBounds2.ThetaCoordinateBounds.ThetaNormalization2
 open PureShimura2 PureShimuraBounds2.K Matrix Filter Topology
 variable {D : Datum2} {R : ℕ}
 theorem countable_ad_commuting_idempotents : {p : SquareMatrix D.n ℂ | p * p = p ∧ ∀ x, ad D.L ℂ x * p = p * ad D.L ℂ x}.Countable := by
@@ -161,4 +161,4 @@ theorem exists_normalizing_level (overflow_le_bucket_capacity : F.SpecialLieStru
     congr 1
     field_simp
 
-end PureShimuraBounds2.hBetaLe5.ThetaNormalization2
+end PureShimuraBounds2.ThetaCoordinateBounds.ThetaNormalization2

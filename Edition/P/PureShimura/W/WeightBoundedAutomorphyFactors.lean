@@ -14,7 +14,7 @@ noncomputable section
 namespace PureShimura2.LinearGroup.ResidueSubspaceFamily
 open Matrix Complex HermitianTransfer.B PureShimura2.HasLocalProductExpansion Filter Topology Metric
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex LayeredIndex SubFamily IsInfinitesimallySymplectic siegelProof hcLe2 intToRat toR toC periodGraphInclusion den IsHolomorphicOnSiegel thetaConstantAtLevel exceptionRateNNReal diagonal_equalizer_stable NonzeroScalarProportional)
-open Siegel2.hMulBound6 (gatherAt matrix_congr_iff_exists_smul matrix_congr_of_dvd symplectic_val_mul_inv)
+open Siegel2.CongruenceAndGaloisLifting (gatherAt matrix_congr_iff_exists_smul matrix_congr_of_dvd symplectic_val_mul_inv)
 open PureShimura2.EntrywiseAnalyticAt (domainActionMatrix)
 variable {g : ℕ}
 section
@@ -54,7 +54,7 @@ theorem termModel.frame_exists_with_weight_bound : ∃ (F : CoordinateFamily g �
   refine ⟨fun τ i j => l (periodLinearMap τ (B j)) i, p, q, p0, q0, fun i j => ⟨LinearMap.proj i ∘ₗ l, B j, fun _ => rfl⟩, fun τ t =>
     ⟨⟨h.bij.1 t, hMax2 fun x => smul_right_injective _ (two_ne_zero (α := ℂ)) ?_, ?_⟩, fun β γ a =>
       ⟨LinearMap.toMatrix B B (cg (den β.1 τ)), hMax2 fun x => evaluation_eq_and_mem_of_height_bounds (w := β.1.map (Int.castRingHom ℂ)) (w' := β⁻¹.1.map (Int.castRingHom ℂ))
-        (by rw [← Matrix.map_mul, Siegel2.hMulBound6.symplectic_val_mul_inv]; exact map_one (Int.castRingHom ℂ).mapMatrix) ?_,
+        (by rw [← Matrix.map_mul, Siegel2.CongruenceAndGaloisLifting.symplectic_val_mul_inv]; exact map_one (Int.castRingHom ℂ).mapMatrix) ?_,
         by rw [LinearMap.det_toMatrix, projection_mul_identity _ (((Siegel2.gram_bounds g).2.1 β).2 τ t).1]⟩⟩⟩
   · have e : toC (Siegel2.hcLe2 τ) = (2 : ℂ) • taggedConsistencyRows ℂ b fun i => π τ i := by
       rw [h.hcLe2 τ t, ← map_smul, ← map_smul]
@@ -103,7 +103,7 @@ theorem termModel.automorphy_factor_with_weight_bound (fr : LocalStructureStatem
   · obtain ⟨u, u1, hUSpec⟩ := (f2 τ m).2 β γ a
     obtain ⟨w, -, hWidthBound, hTwoDistLe⟩ := (k' τ m).2
     beta_reduce
-    rw [ht τ m, ht _ (Siegel2.hMulBound6.arithmeticAction_mem_of_terms Siegel2.gram_bounds β m), ← hUSpec, ← mul_pow, ← mul_pow, hTwoDistLe, ← (k _ (h.bij.1 m)).2.2.2.2.1, e,
+    rw [ht τ m, ht _ (Siegel2.CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms Siegel2.gram_bounds β m), ← hUSpec, ← mul_pow, ← mul_pow, hTwoDistLe, ← (k _ (h.bij.1 m)).2.2.2.2.1, e,
       show d (domainActionMatrix D γ * parameterFiber D B (π τ) :) = (E * (domainActionMatrix D γ * parameterFiber D B (π τ))).det from e _, ← det_mul, ← det_mul]
     exact congrArg (fun M => det M ^ p) ((Matrix.mul_assoc _ _ _).trans ((congrArg (E * ·) (u1.symm.trans
       (by rw [hWidthBound]; exact (Matrix.mul_assoc _ _ _).symm : _ = domainActionMatrix D γ * parameterFiber D B (π τ) * w))).trans (Matrix.mul_assoc _ _ _).symm))
@@ -126,7 +126,7 @@ theorem siegel_height_statement_assembly (a2 : Siegel2.SecondAuxIndex) (lc : Sie
   have r2 : g + g ≤ AlgebraicHeight.scale2 R := by nlinarith [AlgebraicHeight.square_le_bound R]
   have hRGe : 65536 ≤ R := hRLarge
   have hNSqLe : N ^ 2 ≤ R * R := (pow_two N).trans_le (Nat.mul_le_mul hNLeR hNLeR)
-  obtain ⟨hDelta26, hWeightSpec⟩ := hPowDiv2.T.level_structure_assembly g N 𝒯 hParams
+  obtain ⟨hDelta26, hWeightSpec⟩ := SubdataAndModularForms.T.level_structure_assembly g N 𝒯 hParams
   obtain ⟨e, e0, hELe, hDelta26⟩ : ∃ e, 0 < e ∧ e ≤ A 2 R ∧ ∀ (δ : SubFamily g) (z : ℂ), ∀ τ ∈ siegelProof g, δ ∈ diagonal_equalizer_stable g N →
       thetaConstantAtLevel N (Siegel2.act2 δ.1 τ) = z • thetaConstantAtLevel N τ → z ^ (2 * e) = (den δ.1 τ).det ^ e :=
     ⟨_, mul_pos (mul_pos (by decide) (pow_pos hParams.1 2)) (Nat.factorial_pos _), segmentProfile hRLarge ((Nat.mul_le_mul (by omega) hNSqLe).trans hCubeLe)
@@ -169,7 +169,7 @@ theorem siegel_height_statement_assembly (a2 : Siegel2.SecondAuxIndex) (lc : Sie
     obtain ⟨z, -, a⟩ := (s1 β).1 u τ m
     have w := hDelta26 β z τ m u a
     beta_reduce
-    rw [← h.act2 hBase (f2 β) m, ht τ m, ht _ (Siegel2.hMulBound6.arithmeticAction_mem_of_terms hBase β m), a]
+    rw [← h.act2 hBase (f2 β) m, ht τ m, ht _ (Siegel2.CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms hBase β m), a]
     simp only [Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib, Fin.prod_const]
     rw [show z ^ (r + 1) = ((den β.1 τ).det ^ q) ^ e by
       rw [hr, pow_mul, w, pow_right_comm], pow_mul, ← mul_assoc, ← mul_pow, (h2 τ m).2 β _ (f2 β)]

@@ -50,7 +50,7 @@ theorem hkLe3 (d : ‖(killingMatrix2 L ℚ_[l]).det‖ = 1) (h : ∀ y, ‖y‖
   exact h _ (by rw [Pi.norm_single, norm_one])
 theorem norm_trace_lt_one_of_pow (h : ‖N‖ ≤ 1) {k : ℕ} (h' : ‖N ^ k‖ < 1) : ‖N.trace‖ < 1 := exists_supported_translate_relation ((matrix_norm_le_iff zero_le_one).1 h) ((norm_lt_iff_entries one_pos).1 h')
 
-theorem projection_conj_bound_of_inputs (projectiveNumerator : hEAux7.BoundedSplitPrimeForPairs) (is : NilpotentBracketExists) : UnipotentConjugationSeparation := by
+theorem projection_conj_bound_of_inputs (projectiveNumerator : PadicLevelBounds.BoundedSplitPrimeForPairs) (is : NilpotentBracketExists) : UnipotentConjugationSeparation := by
   rintro n L l _ ⟨J, hBound⟩ ln d a π V g s t pj hAbsSumLe hTSpec hQuadBound fx hReduce hRangeZero
   have l1 : (0 : ℝ) < l := Nat.cast_pos.2 (Fact.out : l.Prime).pos
   have hNLtL : n < l := by omega

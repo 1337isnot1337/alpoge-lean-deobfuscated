@@ -67,7 +67,7 @@ theorem LogHeightBoundedByThetaHeight.denseThetaOrbitBound_of_lower {d c D : ℕ
   have mor (n : ℕ) : (j (n • a)).schemeHom = specMap2 (e.comp (algebraMap K AlgNumbers)) ≫ (n • P).schemeHom := by
     rw [map_nsmul, hj]
     exact congrArg AbelianVarietyGalois.CoordinateFamily.schemeHom ((congrArg (n • ·) ha).trans (map_nsmul _ n P).symm)
-  have value (b) : ∃ κ : ℂ, κ ≠ 0 ∧ trivialAbelianVariety N Ω (N • b) = κ • thetaLevel N Ω (remaining_condition Ω b) := ⟨_, hBetaLe5.ex_ne_zero _, by
+  have value (b) : ∃ κ : ℂ, κ ≠ 0 ∧ trivialAbelianVariety N Ω (N • b) = κ • thetaLevel N Ω (remaining_condition Ω b) := ⟨_, PiIExponential.ex_ne_zero _, by
     rw [← s.shifted_eq_exp_smul, ← Nat.cast_smul_eq_nsmul ℝ]
     exact funext fun c => theta_const_eq_translate s _ c⟩
   have rep (n : ℕ) : ∃ y, LatticeDescription (e.comp (algebraMap L AlgNumbers)) y (trivialAbelianVariety N Ω (n • N • a)) := by

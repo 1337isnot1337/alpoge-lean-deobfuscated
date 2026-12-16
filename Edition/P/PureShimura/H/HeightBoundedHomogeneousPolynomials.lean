@@ -9,9 +9,9 @@ import P.PureShimura.P.ProjectiveHeightBoundsForModularForms
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.IsFreeSeparatingTheta.H
+namespace PureShimura2.SubdataAndModularForms.IsFreeSeparatingTheta.H
 export PureShimura2.FurtherProperties (IsBoundedAlgebraic HasBoundedRepresentative siegelKernelSpanBound IntegralBoundedRelation Condition BoundedSeminormKernelGenerators boundedCoordinateWitness thetaHeightFromCommutingMatrices LinearDescentOfTrivialTorsionFiber ComplexStructureAlgebraicBound JointCoefficientBound TransformationBound IntegralBasisChange BoxColumnHeightBound denominatorBound ThetaSpanInductionStep uniformDegreeBoundStatement StructuralData boundedProjectiveInversePolynomials thetaRatioHeightBound existsGradedFamily boundedHeightBasis)
-open MvPolynomial Matrix W W.Closure4 hLtMulDivSucc.A hPowDiv2.FieldPredicate2
+open MvPolynomial Matrix W W.Closure4 ModelValuationsAndHeights.A SubdataAndModularForms.FieldPredicate2
 variable {A κ ι : Type} {β β' : ℝ} {d d' : ℕ}
 theorem isBoundedAlgebraic_sum2 (s : Finset ι) {f : ι → ℂ} (h : ∀ i ∈ s, IsBoundedAlgebraic β (f i)) (c : s.card ≤ Real.exp β') : IsBoundedAlgebraic (β' + β) (∑ i ∈ s, f i) := by
   simpa using FurtherProperties.P.ratio_scalar_descends s 1 f h (by simpa using c)
@@ -149,4 +149,4 @@ theorem exists_common_evaluation_basis2 {Y : Set A} {z : A → κ → ℂ} {e Δ
     simp only [re, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul, Finset.mul_sum, mul_assoc]
     exact Finset.sum_comm
 
-end PureShimura2.hPowDiv2.IsFreeSeparatingTheta.H
+end PureShimura2.SubdataAndModularForms.IsFreeSeparatingTheta.H

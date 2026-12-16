@@ -9,7 +9,7 @@ import P.PureShimura.R.RootSystemBlocksAndLocalBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.CellAssignment
+namespace PureShimura2.PadicLevelBounds.CellAssignment
 open Matrix Polynomial
 open L (harm)
 
@@ -226,4 +226,4 @@ theorem matBound_of_denominator_conj (v : Place2 l) {a b : Type} {q : ℕ} (h : 
   rw [← inv_nu_eq_pow v h, ← mul_one (v.ν q)⁻¹, le_inv_mul_iff₀ p]
   simpa using this
 end
-end PureShimura2.hEAux7.CellAssignment
+end PureShimura2.PadicLevelBounds.CellAssignment

@@ -347,7 +347,7 @@ $\kappa s\le1-\eta$ that comes with it absorbs $(1+4/a)^{2n-1}$.
 (`w066494`, `P.M02091 61–206`) applies the lemma with $a=e$ and
 $s=(\nu+2)/(e+4)$ for its natural-number parameters `e` and `ν`
 ([lines 197–198](../Edition/P/Roth/B/BinomialFactorParameterSelection.lean#L197-L198), `P.M02091 192–193`).
-The choice of those parameters is not traced here.
+The choice of those parameters is traced below.
 
 [`binomial_upper_tail_scaling`](../Edition/P/Roth/B/BinomialUpperTailConvexity.lean#L69-L74)
 (`w607924`, `P.M48624 63–68`) derives scaling from two facts: $B_n$ is convex on
@@ -405,6 +405,96 @@ argument of `explicit_bounds_of_reductions`. There
 `ExtendedAdmissibleKappa` to `SimpleOrSqrtKappa`
 ([line 171](../Edition/P/Roth/R/ReductionChainToMainBounds.lean#L171), `P.M41319 165`),
 and the Ridout implication is applied to the result.
+
+### Choosing the binomial factor parameters ($n\ge3$)
+
+In [the parameter selection](../Edition/P/Roth/B/BinomialFactorParameterSelection.lean#L66-L211)
+(`w066494`, `P.M02091 61–206`), use the tail scaling bound above. Assume
+$n\ge3$, $D\ge3$, `ThueSiegelAdmissible n D κ`, and $2\beta\le D-\kappa$ for $\beta=1/(t+1)$.
+The problem is to find a point $s=(\nu+2)/(e+4)$ far enough **below**
+$1/\kappa$ for the strict tail bound, while keeping $t_0=\nu+4-4n$
+large enough for the factor estimate with exponent $\kappa+\beta$.
+
+#### Leave room before rounding
+
+The proof [sets the size parameters](../Edition/P/Roth/B/BinomialFactorParameterSelection.lean#L69-L80)
+(`P.M02091 64–75`) to
+
+$$
+e=32nD^2(t+1),\qquad K=(D-1)(n+2)(e+1),\qquad
+h=\operatorname{certificateDegreeBound}(2(n-1),e)+K+4n.
+$$
+
+It also takes the grouping radius $r=2n(D+1)(t+1)$ and the prescribed
+auxiliary degree bound $k$ (`truncatedAuxDegreeBound`). Put
+$\eta=\beta/(4\kappa)$. The identities $\beta e=32nD^2$ and
+$4\kappa\eta=\beta$ govern the two bounds. Since $0<\beta\le1$ and
+$\kappa\ge2$, we have $0<\eta\le1/8$, so
+$(\kappa+\beta)(1-\eta)\ge\kappa+\beta/2$
+([lines 121–133](../Edition/P/Roth/B/BinomialFactorParameterSelection.lean#L121-L133),
+`P.M02091 116–128`).
+
+Set $x_*=(1-\eta)(e+4)/\kappa$ (Lean's `x`). Because $\kappa\le D$,
+the term $16\kappa nD$ is at most $16nD^2=\beta e/2$. Thus
+
+$$
+\kappa(e+4+16nD)\le(\kappa+\beta/2)(e+4)
+ \le(\kappa+\beta)(1-\eta)(e+4),
+\qquad
+e+4+16nD\le(\kappa+\beta)x_*\le D x_*.
+$$
+
+This is [the room available before taking the floor](../Edition/P/Roth/B/BinomialFactorParameterSelection.lean#L134-L149)
+(`P.M02091 129–144`), where the last inequality uses
+$\kappa+\beta\le D$. In particular $x_*\ge16n$. The proof
+[takes $N=\lfloor x_*\rfloor$](../Edition/P/Roth/B/BinomialFactorParameterSelection.lean#L150-L165)
+(`P.M02091 145–160`), gets $4n+2\le N$, and sets
+$\nu=N-2$ and $t_0=N+2-4n$. The lower bound on $N$ ensures these
+natural subtractions do not truncate the intended values.
+
+#### The floor serves both bounds
+
+From $N\le x_*$ we get $\kappa N\le(1-\eta)(e+4)$, hence
+$2(\nu+2)\le e+4$ by $\kappa\ge2$.
+[The same bound](../Edition/P/Roth/B/BinomialFactorParameterSelection.lean#L166-L176)
+(`P.M02091 161–171`) yields $t_0\le e$ and then $Dt_0\le K$.
+For $s=N/(e+4)$, the upper bound on $N$ gives $\kappa s\le1-\eta$.
+Also $\kappa\eta e=8nD^2$, so $\kappa\le D^2$ gives $8n/e\le\eta$.
+These are the two inequalities that
+[let the proof invoke the strict tail lemma](../Edition/P/Roth/B/BinomialFactorParameterSelection.lean#L184-L198)
+(`P.M02091 179–193`).
+
+In the other direction, $x_*<N+1$ gives $t_0-2>x_*-(4n+1)$.
+Multiplying by $\kappa+\beta$ costs at most $D(4n+1)$ out of the
+$16nD$ reserved above, so $(\kappa+\beta)(t_0-2)\ge e+4$.
+The [degree bound gives $4(D+2)/k\le1$](../Edition/P/Roth/B/BinomialFactorParameterSelection.lean#L177-L183)
+(`P.M02091 172–178`). Together these give the last inequality in
+[`factorParameterConditions`](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L94-L97)
+(`w526686`, `P.M77217 88–91`):
+
+$$
+e+3+\frac{4(D+2)}k\le(\kappa+\beta)(t_0-2).
+$$
+
+The theorem [packages the factor conditions](../Edition/P/Roth/B/BinomialFactorParameterSelection.lean#L200-L209)
+(`P.M02091 195–204`), using $\beta r=2n(D+1)$ for the grouping radius.
+It [packages the certificate conditions](../Edition/P/Roth/B/BinomialFactorParameterSelection.lean#L210-L211)
+(`P.M02091 205–206`) separately. For
+[`BinaryCertificateParameters`](../Edition/P/Roth/B/BinaryWittAuxiliaryConstructionCriteria.lean#L107-L109)
+(`w977675`, `P.M58536 101–103`), the relation
+$t_0+4(n-1)=\nu$ follows from the definitions, the lower bound on $K$
+follows from $t_0\le e$, and the bound on $h$ holds by its definition.
+The degree bound $k$ covers $5h+e$ and $(2D)^3$.
+
+In [the $n\ge3$ branch of the auxiliary existence proof](../Edition/P/Roth/F/FactorAuxiliaryAndCountingReductions.lean#L143-L148)
+(`P.M04309 138–143`), the
+[`BinomialTailAuxiliaryCriterion`](../Edition/P/Roth/B/BinaryWittAuxiliaryConstructionCriteria.lean#L54-L56)
+(`w078308`, `P.M58536 48–50`) uses $e>0$, $2(\nu+2)\le e+4$, and
+the strict inequality to supply the common weighted auxiliary. The assembly
+then uses it and the certificate conditions to obtain the uniform factor
+auxiliary bound. This branch is where
+`assemble_auxiliary_estimate` uses `binomial_factor_parameter_selection`;
+the $n=2$ branch uses the depth-two construction instead.
 
 ## Where the explicit constant enters
 

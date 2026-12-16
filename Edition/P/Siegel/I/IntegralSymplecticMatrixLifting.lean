@@ -13,7 +13,7 @@ open Matrix Complex MvPolynomial
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
-namespace hMulBound6
+namespace CongruenceAndGaloisLifting
 
 theorem exists_denom_bound {ι : Type} [Fintype ι] (q : ι → ℚ) : ∃ F : ℕ, 0 < F ∧ ∃ r : ι → ℤ, ∀ i, (F : ℚ) * q i = r i := by
   refine ⟨∏ i, (q i).den, Finset.prod_pos fun i _ => (q i).den_pos, ?_⟩
@@ -161,5 +161,5 @@ theorem exists_lift_of_reduced_symplectic {N : ℕ} {A : MatrixFamily g ℤ} (h 
   rw [Nat.cast_one, one_smul, ← e, hDataZ, Submodule.mem_bot]
   ext i j; simp [intToRat]
 
-end hMulBound6
+end CongruenceAndGaloisLifting
 end Siegel2

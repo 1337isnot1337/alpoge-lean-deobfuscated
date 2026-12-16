@@ -14,11 +14,11 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe
+namespace PureShimura2.ModularFunctionBounds
 open Matrix Complex
 open W hiding forAllCoordinateEmbeddings hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
-open hPowDiv2 hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
+open SubdataAndModularForms hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
 open scoped Classical
 def MultiplierExistenceExplicitStatement : Prop := uniformTransferStatementTop (degree19 := (PureShimuraBounds2.WeightedTensor.affineLineGrading 48)) (Sₜ := PureShimuraBounds2.WeightedTensor.KernelTestBounds.top) fun c D X _ t => ∀ B k₀, (X + 2) ^ c ≤ k₀ → ∃ u₀, IsNonvanishingForm2 D (D.level2 3) k₀ u₀ ∧ (∀ y ∈ D.X, norm2 D k₀ u₀ y ≤ 1) ∧
   ∀ Γ Y k f (C : ℝ) i l, GradingRep D Γ Y → HasCompatibleGaloisLift D B (t i) l → coefficientSpace D Γ l k f → (∃ C', ∀ y ∈ IsTrivialOn D (realSquareMatrix l), norm2 D (k₀ + k) (u₀ * f) y ≤ C') ∧
@@ -40,4 +40,4 @@ def DomainTransitionExplicitStatement : Prop := uniformDiscriminantStatement (de
 theorem DomainTransitionExplicitStatement.to_combined_input : DomainTransitionExplicitStatement  → DomainModelTransitionAndLift  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance DomainTransitionExplicitStatement.coe : Coe (DomainTransitionExplicitStatement ) (DomainModelTransitionAndLift ) := ⟨DomainTransitionExplicitStatement.to_combined_input⟩
-end PureShimura2.hDivMulLe
+end PureShimura2.ModularFunctionBounds

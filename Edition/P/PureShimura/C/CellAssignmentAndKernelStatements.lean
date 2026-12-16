@@ -14,7 +14,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix Complex
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
@@ -84,4 +84,4 @@ theorem ModularFormDimSqBound.to_combined_input : ModularFormDimSqBound  → for
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance ModularFormDimSqBound.coe : Coe (ModularFormDimSqBound ) (formDimensionSquareBound ) := ⟨ModularFormDimSqBound.to_combined_input⟩
 def DimensionBoundReduction : Prop := HasPairedFlagTransfer → ModelDimensionFormula → QuadraticFieldExtensionBound → NumericalDomainBounds → LocalChartExistence → EmbeddingConjugacy → SmallPointNearFixedLocus → ModularFormTailDecay → IsGenericPair → PeakSectionApprox → BoundedFixedPointRepresentatives → ModularFormDimSqBound
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

@@ -6,7 +6,7 @@ density.
 
 import P.Arithmetic.D.DiagonalCubicParameterCriteria
 
-namespace ArithmeticCore.hValuation16
+namespace ArithmeticCore.DiagonalCubicParameters
 
 def IntegralityOfCubicRatioSquareObstruction : Prop :=
   CubicRatioSquareObstruction → Integral
@@ -123,4 +123,4 @@ theorem conclusions_of_inputs_and_proofs (s : SolutionAndUniformizerSteps)
     s.combinedResult globalInput2 verticalInput verticalStep initialConsequence multiplicityInput multiplicity frameStep
   exact ⟨integral, combinedResult, rigidityCriterion, integrality6⟩
 
-end ArithmeticCore.hValuation16
+end ArithmeticCore.DiagonalCubicParameters

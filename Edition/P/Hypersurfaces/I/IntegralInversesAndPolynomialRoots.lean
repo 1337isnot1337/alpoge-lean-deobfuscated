@@ -6,7 +6,7 @@ integrality of scaled polynomial roots, and establishes a complex root estimate.
 import Mathlib
 set_option autoImplicit false
 
-namespace SmoothHypersurfaces2.hMulLe17
+namespace SmoothHypersurfaces2.AlgebraicSize
 open NumberField Polynomial Module
 variable {L : Type} [Field L]
 theorem inv_integral_denominator_and_norm_bound [NumberField L] {r : ℕ} (hr : finrank ℚ L ≤ r) {z : L} (hz : IsIntegral ℤ z) (z0 : z ≠ 0) {A : ℝ} (A1 : 1 ≤ A) (h : ∀ ι : L →+* ℂ, ‖ι z‖ ≤ A) :
@@ -42,4 +42,4 @@ theorem norm_root_le_of_coeff_bounds {f : ℂ[X]} {y : ℂ} {A B : ℝ} (hfNe2 :
   have s : ((Finset.range f.natDegree).sup fun i => ‖f.coeff i‖₊) ≤ (⟨A, hANonneg17⟩ : NNReal) := Finset.sup_le fun i hi => h i (Finset.mem_range.1 hi)
   rw [div_eq_mul_inv, ← norm_inv] at q
   exact q.trans (add_le_add_left (mul_le_mul (NNReal.coe_le_coe.2 s) l (norm_nonneg _) hANonneg17) 1)
-end SmoothHypersurfaces2.hMulLe17
+end SmoothHypersurfaces2.AlgebraicSize

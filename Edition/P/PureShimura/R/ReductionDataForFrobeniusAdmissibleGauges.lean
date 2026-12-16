@@ -10,7 +10,7 @@ import P.PureShimura.U.UnitPreservingTranslationConditions
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open Matrix LatticeModel Datum2
 open Lie (isAutomorphismMatrix)
 open normProduct (GaussianRayAgreement IsBoundedIsogeny translateWitt ratMatrixToComplex Over PreservesIntegralityOnKernel)
@@ -160,4 +160,4 @@ def RetractionInputsImplication : Prop := boundedFiberWitnesses → frobeniusLif
   QuasiperiodicLiftProperties → QuasiperiodicLiftUniqueness → TorsionReductionRigidity → ChartExtensionStatement → GramDeterminantAndGenerationBounds → TaggedLiftExistence → RetractionForLocalCharts
 def CongruenceTransferInputsImplication : Prop := boundedFiberWitnesses → EtaleDiagonalIdempotent → ChartDerivationBasis → SubgroupClosureAndRationality → RepSubgroupConjAndIndex → ModPSpanWitness → ExistsRigidFrame → congruenceTransferAlongCovers
 
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

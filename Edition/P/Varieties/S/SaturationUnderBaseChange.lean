@@ -8,7 +8,7 @@ import P.Varieties.H.HypothesisPackagesAndMainAssembly
 
 noncomputable section
 open MvPolynomial
-namespace ProjectiveVarieties2.K.hPowDiv2
+namespace ProjectiveVarieties2.K.SaturationBaseChange
 variable {N n d : ℕ} {A B J K : Type} [CommRing A] [CommRing B] [Field K]
 
 theorem gen_map2 (ψ : A →+* B) (G : J → Poly2 N A) : gen (quarterMin ψ G) = (gen G).map (map ψ) := by
@@ -61,4 +61,4 @@ theorem exists_homogeneous_generators_of_saturated2 [IsNoetherianRing A] {I : Id
   rw [gen, Subtype.range_coe_subtype, Finset.setOf_mem, ← show Ideal.span _ = Ideal.span (s : Set (Poly2 N A)) from v]
   exact Ideal.ext fun f => (h f).symm
 
-end ProjectiveVarieties2.K.hPowDiv2
+end ProjectiveVarieties2.K.SaturationBaseChange

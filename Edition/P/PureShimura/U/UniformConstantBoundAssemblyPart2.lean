@@ -21,9 +21,9 @@ open Algebra (adjoin)
 open Transfer4 (RulePiece queryKey Lower2)
 open E (ComplexSubfield toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers (spectrumCard EntriesBounded2 hHeightAux4 SpectrumCardAlgebraic Ext)
-open hEAux7 (RationalPeriodMap padicVal)
+open PadicLevelBounds (RationalPeriodMap padicVal)
 open EffectiveLieBound (CompatibleLAdicSystem hgLe2 EffectiveBoundStatement NumberFieldGaloisIndex BoundedIndexNonvanishingSubgroup UnipotentCriterion LocalAlignmentMatrices CentralizerSeparabilityBound CentralIdempotentDecomposition CompatibleSystemsExist)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 theorem bounds_of_trace_descent (hIndex2 : NumberFieldGaloisIndex) {c : ℕ} (h : PureShimuraBounds2.Setup6.globalConst c) : PureShimuraBounds2.UniformConstantBounds.shiftAuxConst c := fun k _ A τ r p₀ n hrZeroCond ⟨k', _, o⟩ u u' => by
   have := binaryEquiv k
   obtain ⟨p, v, a, b, b', ⟨g, d, e⟩, f⟩ := h (A.map (hgLe2 k).subtype) τ r {p₀} ⟨k ⊔ k', inferInstance, fun σ m =>
@@ -44,9 +44,9 @@ open Algebra (adjoin)
 open Transfer4 (RulePiece queryKey Lower2)
 open E (ComplexSubfield toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers (spectrumCard EntriesBounded2 hHeightAux4 SpectrumCardAlgebraic Ext)
-open hEAux7 (RationalPeriodMap padicVal)
+open PadicLevelBounds (RationalPeriodMap padicVal)
 open EffectiveLieBound (CompatibleLAdicSystem hgLe2 EffectiveBoundStatement NumberFieldGaloisIndex BoundedIndexNonvanishingSubgroup UnipotentCriterion LocalAlignmentMatrices CentralizerSeparabilityBound CentralIdempotentDecomposition CompatibleSystemsExist)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 variable {S : Scheme2} (coordWeight : BoundedIndexNonvanishingSubgroup) (ne : SpectrumCardAlgebraic) (unipotentCriterion_holds : UnipotentCriterion)
 include coordWeight ne unipotentCriterion_holds
 theorem bound_of_galois_descent (binaryEncode : PureShimuraBounds2.Setup6.traceDescentBounds) (D : Datum2) (l : ℕ) [Fact l.Prime] {c : ℕ} (h : PureShimuraBounds2.Setup6.torsionFiberConst (Fin D.n) l (2 * D.n ^ 2) 1 c) :
@@ -75,12 +75,12 @@ section
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EffectiveLieBound.B
-open Matrix NumberField Module L hEAux7.AdelicCongruence
+open Matrix NumberField Module L PadicLevelBounds.AdelicCongruence
 open Transfer4 (RulePiece queryKey Lower2 logT)
 open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Val RationalPeriodMap Place2 padicVal)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Val RationalPeriodMap Place2 padicVal)
+open SubdataAndModularForms (hMem8)
 variable {S : Scheme2}
 theorem uniform_bound_of_descent_bound {D : Datum2} {c n : ℕ} (h : PureShimuraBounds2.Setup6.conductorInertiaConst S D c n) : PureShimuraBounds2.UniformConstantBounds.tensorBoxConst S D (c + 4 * (n ^ 2 + 1) + 1) := by
   intro y k η R N X a b hPos13 p q
@@ -304,9 +304,9 @@ open Algebra (adjoin)
 open Transfer4 (RulePiece queryKey Lower2)
 open E (ComplexSubfield toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers (spectrumCard EntriesBounded2 hHeightAux4 SpectrumCardAlgebraic Ext)
-open hEAux7 (RationalPeriodMap padicVal)
+open PadicLevelBounds (RationalPeriodMap padicVal)
 open EffectiveLieBound (CompatibleLAdicSystem hgLe2 EffectiveBoundStatement NumberFieldGaloisIndex BoundedIndexNonvanishingSubgroup UnipotentCriterion LocalAlignmentMatrices CentralizerSeparabilityBound CentralIdempotentDecomposition CompatibleSystemsExist)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 variable {S : Scheme2} (coordWeight : BoundedIndexNonvanishingSubgroup) (ne : SpectrumCardAlgebraic) (unipotentCriterion_holds : UnipotentCriterion)
 include coordWeight ne unipotentCriterion_holds
 variable (vanishing_of_lattice_translates : BoundedFrobeniusPrime → EffectiveBoundStatement) (hIndex2 : NumberFieldGaloisIndex) (main_step_holds : LocalAlignmentMatrices) (x : Ext S)
@@ -332,9 +332,9 @@ open Algebra (adjoin)
 open Transfer4 (RulePiece queryKey Lower2)
 open E (ComplexSubfield toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers (spectrumCard EntriesBounded2 hHeightAux4 SpectrumCardAlgebraic Ext)
-open hEAux7 (RationalPeriodMap padicVal)
+open PadicLevelBounds (RationalPeriodMap padicVal)
 open EffectiveLieBound (CompatibleLAdicSystem hgLe2 EffectiveBoundStatement NumberFieldGaloisIndex BoundedIndexNonvanishingSubgroup UnipotentCriterion LocalAlignmentMatrices CentralizerSeparabilityBound CentralIdempotentDecomposition CompatibleSystemsExist)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 variable {S : Scheme2} (coordWeight : BoundedIndexNonvanishingSubgroup) (ne : SpectrumCardAlgebraic) (unipotentCriterion_holds : UnipotentCriterion)
 include coordWeight ne unipotentCriterion_holds
 variable (vanishing_of_lattice_translates : BoundedFrobeniusPrime → EffectiveBoundStatement) (hIndex2 : NumberFieldGaloisIndex) (main_step_holds : LocalAlignmentMatrices) (x : Ext S)
@@ -405,13 +405,13 @@ theorem sizeCeiling_bound (kf : PureShimuraBounds2.K.boundedPrimitiveElementStat
   obtain ⟨frobElement, -, g1, g2, ⟨_, -, hFrobFix⟩, -⟩ := hIgnore.frob
   have hFixed : realMatrix δ *ᵥ z = z := realSpan_le_iff (W := (realMatrix δ).mulVecLin.eqLocus .id).2 (fun a h => (realMatrix_mulVec_cast δ a).trans (congrArg countable_algebraicClosure_rat (g2 a h))) hIgnore.tor.1.2.2
   have cm : Commute (ad D.L ℝ z) (realMatrix θ) := Algebra.commute_of_mem_adjoin_singleton_of_commute
-    (map_mem_adjoin (Rat.castHom ℝ) e1) ((hEAux7.AdelicCongruence.isHom_intMatrixToReal (Rat.castHom ℝ) g1.1 z).trans (congrArg (ad D.L ℝ · * _) hFixed)).symm
+    (map_mem_adjoin (Rat.castHom ℝ) e1) ((PadicLevelBounds.AdelicCongruence.isHom_intMatrixToReal (Rat.castHom ℝ) g1.1 z).trans (congrArg (ad D.L ℝ · * _) hFixed)).symm
   obtain ⟨sep, -⟩ := id z hIgnore.tor.1.1 θ n n' (p ^ j') dual_pairing_bound_of_tensor_power.1 cm.eq.symm
     (fun ω h => (Algebra.commute_of_mem_adjoin_singleton_of_commute e1 ((hScalarAction D).1 𝔱 δ (Submodule.ext fun b =>
       mem_centralizer_iff2.trans (hIgnore.tor.2.1 b).symm) ⟨(isUnit_iff_isUnit_det _).2 hFrobFix.2.1.isUnit, g1.1⟩ g2 ω h).symm).eq.symm) iSup_fin_two_eq_max hPeriod hPeriodAux
   obtain ⟨β, 𝒮, hBetaPos, hBetaLower, hBetaBound, hBetaAux2⟩ := small a2 w.hp.1 (mem_periods_of_mem_domain hIgnore.tor.1.1).2 (by
     rw [mul_neg, neg_mul, ← mul_assoc, mul_assoc _ _ (realMatrix θ), ((Commute.one_left _).add_left ((cm.pow_left 2).smul_left 2)).eq, ← mul_assoc]
-    exact congrArg (-(· * _)) ((hEAux7.AdelicCongruence.isHom_intMatrixToReal (Rat.castHom ℝ) dual_pairing_bound_of_tensor_power.1).killingMatrix2 (mul_nonsing_inv _
+    exact congrArg (-(· * _)) ((PadicLevelBounds.AdelicCongruence.isHom_intMatrixToReal (Rat.castHom ℝ) dual_pairing_bound_of_tensor_power.1).killingMatrix2 (mul_nonsing_inv _
       ((Rat.castHom ℝ).map_det θ ▸ iSup_fin_two_eq_max.2.1.isUnit.map _)))) sep iSup_fin_two_eq_max hPeriod hPeriodAux
   refine ⟨p, β, 𝒮, w.hp.1, first_size_le_two_pow_T, hBetaPos, ?_, hBetaBound, fun l _ P lp => ?_⟩
   · rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_mul, Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),

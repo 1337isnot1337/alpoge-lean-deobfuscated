@@ -20,7 +20,7 @@ public import P.Arithmetic.R.RationalMatrixDiagonalFactorization
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial IntermediateField
 open scoped IntermediateField.algebraAdjoinAdjoin
 
@@ -531,4 +531,4 @@ theorem genus_bounded_by_degree : GenusBoundByDegree := by
       rw [← hm₁, ← hM.natDegree_eq]
       exact hIndexWeightEq.1
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

@@ -9,7 +9,7 @@ import P.Siegel.N.NormalizedConjugateThetaExistence
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.T.K
+namespace PureShimura2.SubdataAndModularForms.T.K
 open Matrix Complex Siegel2
 open Siegel2.GaloisActionOnDomainPoints hiding hMem8 realSquareMatrix matrixCentralizer
 class RootOfUnityField where
@@ -215,4 +215,4 @@ theorem all (hQPos18 : 0 < κ.Q) (h : T.everyAtom s B τ) (m : ∀ i, s * thetaC
     κ.Q * (a (.inl j) * a (.inr j)))) ?_)) (m r)
   simp only [Finset.sum_div, Finset.mul_sum, Int.cast_sum]
   exact Finset.sum_congr rfl fun j _ => by push_cast; field_simp⟩
-end PureShimura2.hPowDiv2.T.K
+end PureShimura2.SubdataAndModularForms.T.K

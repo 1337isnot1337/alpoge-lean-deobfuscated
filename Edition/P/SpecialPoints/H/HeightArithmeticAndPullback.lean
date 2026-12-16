@@ -11,10 +11,10 @@ import P.SpecialPoints.A.AdjointIntertwiningRealCast
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.CurveValuation
+namespace PureShimuraBounds2.ThetaCoordinateBounds.CurveValuation
 open PureShimura2 Matrix PureShimura2.L Function IntegralityBounds
 open W (isIrreducibleDatum)
-open hPowDiv2 (queryKey coefficientSpace GradingRep ModelDimensionFormula)
+open SubdataAndModularForms (queryKey coefficientSpace GradingRep ModelDimensionFormula)
 open EntrywiseAnalyticAt.P (base_point_mem_domain channelSide)
 section
 variable {S j n : ℕ} (b : ScaleAtLeast65536 S) {K : Type} [Field K] {x y : K} {H D : Datum2}
@@ -42,7 +42,7 @@ theorem hDegBound7 {φ : Matrix (Fin D.n) (Fin H.n) ℚ} {q : ℚ} (hSmallH : Sm
     ∃ a : ℕ, (Z.factorial : ℝ) * q = a ∧ a ≤ Z.factorial * Z := by
   obtain ⟨i, t, n⟩ : ∃ i t, killingMatrix2 H.L ℚ i t ≠ 0 := by
     by_contra! z
-    have : NeZero H.n := ⟨(hDivMulLe.GaloisTransferData.hNormLeR s).ne'⟩
+    have : NeZero H.n := ⟨(ModularFunctionBounds.GaloisTransferData.hNormLeR s).ne'⟩
     exact killing_det_ne_zero (R := ℚ) H.mem (by rw [show killingMatrix2 H.L ℚ = 0 from Matrix.ext z, det_zero])
   have a := bounded_matrix_mul2 b hSmallD.1 (bounded_matrix_mul2 b hSmallD.1 (P := φᵀ) (fun i j => h j i) (killing_matrix_bound_of_small b hSmallD)) (rational_matrix_bound_mono h (ack_iterate_mono_index2 (by omega) S)) i t
   rw [k, Matrix.smul_apply, smul_eq_mul] at a
@@ -77,7 +77,7 @@ theorem agreeOff {M w r Z : ℕ} {η : Vec2 D.n ℝ → Fin r → ℂ} (h : scal
   rw [LinearMap.pi_apply_eq_sum_univ, Finset.sum_apply]
   exact Finset.sum_congr rfl fun k _ => mul_comm _ _
 
-theorem finite_set_pullback_reduction (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2 : ModelDimensionFormula) (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) (g : MonotoneWithAckermannLowerBound F) : FiniteSetPullbackReduction F := fun de hArg hs D D' α z M R s s' lv sq az p => by
+theorem finite_set_pullback_reduction (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2 : ModelDimensionFormula) (inner_frame_apply_eq_matrix_sum : ModularFunctionBounds.BoundedThetaSetupExists) (g : MonotoneWithAckermannLowerBound F) : FiniteSetPullbackReduction F := fun de hArg hs D D' α z M R s s' lv sq az p => by
   obtain ⟨m, E, π, ι, c, e⟩ := exists_scaled_trace_projection de s
   have h : mappedPoly D D' (realMatrix α) z := ⟨MatrixSubspaceSizeProperties.real_ad_intertwine p.lie, p.lieCenter.1, p.mem⟩
   have r := le_apply_of_ground_relation g R
@@ -125,4 +125,4 @@ theorem finite_set_pullback_reduction (cn : EntrywiseAnalyticAt.ProjectiveThetaI
   · obtain ⟨w, r, η, v, k⟩ := hExistsW j
     obtain ⟨f, x, y⟩ := agreeOff k v (fun i : Ξ => realMatrix (π j) *ᵥ i.1) fun i => smooth_hypersurfaces_result (c.h j) (t i.2)
     exact ⟨f, x, fun i m => y ⟨i, m⟩⟩
-end PureShimuraBounds2.hBetaLe5.CurveValuation
+end PureShimuraBounds2.ThetaCoordinateBounds.CurveValuation

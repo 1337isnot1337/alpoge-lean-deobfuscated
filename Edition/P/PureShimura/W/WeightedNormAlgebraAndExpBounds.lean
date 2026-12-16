@@ -8,11 +8,11 @@ import Mathlib
 import P.PureShimura.M.ModularFunctionBoundStatements
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe
+namespace PureShimura2.ModularFunctionBounds
 open Matrix Complex
 open W hiding forAllCoordinateEmbeddings hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
-open hPowDiv2 hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
+open SubdataAndModularForms hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
 open Siegel2 (CoordinateFamily MatrixFamily EventuallyOnPositiveMultiples)
 
 theorem realSquareMatrix_one {m : ℕ} : realSquareMatrix (1 : SquareMatrix m ℚ) = 1 := by
@@ -123,34 +123,34 @@ theorem polyGrowth_const_mul2 {m : ℕ} {S : Set (Vec2 m ℝ)} {f : Vec2 m ℝ �
   refine ⟨‖c‖ * C, j, fun y hy => ?_⟩
   rw [norm_mul, mul_assoc]; exact mul_le_mul_of_nonneg_left (h y hy) (norm_nonneg c)
 
-theorem asympMonotone_add {D : Datum2} {l : SquareMatrix D.n ℚ} {f g : Vec2 D.n ℝ → ℂ} (hf : hPowDiv2.AsympMonotone D l f) (hg : hPowDiv2.AsympMonotone D l g) :
-    hPowDiv2.AsympMonotone D l (f + g) := by
-  unfold hPowDiv2.AsympMonotone at *
+theorem asympMonotone_add {D : Datum2} {l : SquareMatrix D.n ℚ} {f g : Vec2 D.n ℝ → ℂ} (hf : SubdataAndModularForms.AsympMonotone D l f) (hg : SubdataAndModularForms.AsympMonotone D l g) :
+    SubdataAndModularForms.AsympMonotone D l (f + g) := by
+  unfold SubdataAndModularForms.AsympMonotone at *
   exact ⟨isHolomorphic_add2 hf.1 hg.1, polyGrowth_add2 hf.2 hg.2⟩
 
-theorem asympMonotone_sub2 {D : Datum2} {l : SquareMatrix D.n ℚ} {f g : Vec2 D.n ℝ → ℂ} (hf : hPowDiv2.AsympMonotone D l f) (hg : hPowDiv2.AsympMonotone D l g) :
-    hPowDiv2.AsympMonotone D l (f - g) := by
-  unfold hPowDiv2.AsympMonotone at *
+theorem asympMonotone_sub2 {D : Datum2} {l : SquareMatrix D.n ℚ} {f g : Vec2 D.n ℝ → ℂ} (hf : SubdataAndModularForms.AsympMonotone D l f) (hg : SubdataAndModularForms.AsympMonotone D l g) :
+    SubdataAndModularForms.AsympMonotone D l (f - g) := by
+  unfold SubdataAndModularForms.AsympMonotone at *
   refine ⟨isHolomorphic_sub2 hf.1 hg.1, ?_⟩
   obtain ⟨C, j, h⟩ := polyGrowth_add2 hf.2 (polyGrowth_neg2 hg.2)
   exact ⟨C, j, fun y hy => by simpa [sub_eq_add_neg] using h y hy⟩
 
-theorem asympMonotone_mul {D : Datum2} {l : SquareMatrix D.n ℚ} {f g : Vec2 D.n ℝ → ℂ} (hf : hPowDiv2.AsympMonotone D l f) (hg : hPowDiv2.AsympMonotone D l g) :
-    hPowDiv2.AsympMonotone D l (f * g) := by
-  unfold hPowDiv2.AsympMonotone at *
+theorem asympMonotone_mul {D : Datum2} {l : SquareMatrix D.n ℚ} {f g : Vec2 D.n ℝ → ℂ} (hf : SubdataAndModularForms.AsympMonotone D l f) (hg : SubdataAndModularForms.AsympMonotone D l g) :
+    SubdataAndModularForms.AsympMonotone D l (f * g) := by
+  unfold SubdataAndModularForms.AsympMonotone at *
   exact ⟨isHolomorphic_mul hf.1 hg.1, polyGrowth_mul2 hf.2 hg.2⟩
 
-theorem asympMonotone_smul {D : Datum2} {l : SquareMatrix D.n ℚ} {f : Vec2 D.n ℝ → ℂ} (hf : hPowDiv2.AsympMonotone D l f) (c : ℂ) :
-    hPowDiv2.AsympMonotone D l (c • f) := by
-  unfold hPowDiv2.AsympMonotone at *
+theorem asympMonotone_smul {D : Datum2} {l : SquareMatrix D.n ℚ} {f : Vec2 D.n ℝ → ℂ} (hf : SubdataAndModularForms.AsympMonotone D l f) (c : ℂ) :
+    SubdataAndModularForms.AsympMonotone D l (c • f) := by
+  unfold SubdataAndModularForms.AsympMonotone at *
   exact ⟨isHolomorphic_smul2 hf.1 c, polyGrowth_const_mul2 c hf.2⟩
 
-theorem asympMonotone_zero {D : Datum2} {l : SquareMatrix D.n ℚ} : hPowDiv2.AsympMonotone D l (0 : Vec2 D.n ℝ → ℂ) := by
-  unfold hPowDiv2.AsympMonotone
+theorem asympMonotone_zero {D : Datum2} {l : SquareMatrix D.n ℚ} : SubdataAndModularForms.AsympMonotone D l (0 : Vec2 D.n ℝ → ℂ) := by
+  unfold SubdataAndModularForms.AsympMonotone
   exact ⟨isHolomorphic_zero2, 0, 0, fun y _ => by simp⟩
 
-theorem asympMonotone_of_one {D : Datum2} {u : Vec2 D.n ℝ → ℂ} (hu : hPowDiv2.AsympMonotone D 1 u) (l : SquareMatrix D.n ℚ) : hPowDiv2.AsympMonotone D l u := by
-  unfold hPowDiv2.AsympMonotone at *
+theorem asympMonotone_of_one {D : Datum2} {u : Vec2 D.n ℝ → ℂ} (hu : SubdataAndModularForms.AsympMonotone D 1 u) (l : SquareMatrix D.n ℚ) : SubdataAndModularForms.AsympMonotone D l u := by
+  unfold SubdataAndModularForms.AsympMonotone at *
   obtain ⟨h1, C, j, h⟩ := hu
   exact ⟨h1, C, j, fun y hy => h y (mem_fixedSet_one_iff.mpr (mem_domain_of_mem_fixedSet hy))⟩
 
@@ -160,7 +160,7 @@ theorem modular_transform_eq {D : Datum2} {Γ : Subgroup (IntGL D.n)} {K : ℕ} 
   exact hWitness.2 γ hγ (by rw [mul_one, one_mul]) y (mem_fixedSet_one_iff.mpr hy)
 
 theorem asympMonotone_of_coefficientSpace2 {D : Datum2} {Γ : Subgroup (IntGL D.n)} {K : ℕ} {v : Vec2 D.n ℝ → ℂ} (hWitness : coefficientSpace D Γ 1 K v) :
-    hPowDiv2.AsympMonotone D 1 v := by
+    SubdataAndModularForms.AsympMonotone D 1 v := by
   unfold coefficientSpace at hWitness; exact hWitness.1
 
 theorem coefficientSpace_add {D : Datum2} {Γ : Subgroup (IntGL D.n)} {K : ℕ} {v w : Vec2 D.n ℝ → ℂ}
@@ -446,4 +446,4 @@ theorem large_degree_of_universal_and_quotient : productApproxOfApprox := by
   intro i l hl y hy
   exact le_trans (hv1 i l hl y hy) (half_pow_two_mul_le_exp_neg κ)
 
-end PureShimura2.hDivMulLe
+end PureShimura2.ModularFunctionBounds

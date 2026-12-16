@@ -10,9 +10,9 @@ import P.PureShimura.M.MinimalLieDomainAssembly
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.ComplexRootDecomposition
+namespace PureShimura2.PadicLevelBounds.ComplexRootDecomposition
 open Matrix Finset Complex PureShimura2.L PureShimura2.LT PureShimura2.GeometricPointStabilizers.R HeightsFromUniform LiftedCellExistence PureShimura2.E.Estimates31
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open GeometricPointStabilizers (toFamily2 hScaledBound TorusDecompositionFacts uniformPointStabilizerBound)
 variable {D : Datum2} {U : RationalSubspace D.n} {t : Vec2 D.n ℤ} {a : Vec2 D.n ℚ}
 theorem ad_mulVec_eq_zero_of_mem_center (h : a ∈ D.lieCenter U) : ∀ b ∈ toFamily2 D U, ad D.L ℚ a *ᵥ b = 0 :=
@@ -255,4 +255,4 @@ theorem main_assembly7 (ty : TorusDecompositionFacts) (el : uniformPointStabiliz
         (zero_smul _ _).symm), p'⟩)
   exact h.left_combined_of_linear_input s (fun z o => by rw [← r, monoElt, ad_add, add_mulVec]; exact add_mem (s.sub _ (h.le u) z o) (hAdBlockMem _ (hEpsPreservesTBlock a m) z o)) k
 
-end PureShimura2.hEAux7.ComplexRootDecomposition
+end PureShimura2.PadicLevelBounds.ComplexRootDecomposition

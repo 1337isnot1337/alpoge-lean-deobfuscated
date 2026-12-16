@@ -91,10 +91,10 @@ theorem exists_compatible_system : ∃ Y, X.IsLaw2 Y := by
       ((map_nsmul_eq_zero_iff_of_action (hU y hb).1 _).2 hb)
     obtain ⟨v, hV⟩ := sym_integral_of_map_eq_zero ((map_nsmul_eq_zero_iff_of_action h _).2 ha)
       (show X.map (U y - y') = 0 by rw [map_sub, ← (hU y hb).1, h', sub_self])
-    rw [map_nsmul, map_nsmul, ← add_sub_cancel x' (U x), smul_add, hBetaLe5.sym_add_left] at e
+    rw [map_nsmul, map_nsmul, ← add_sub_cancel x' (U x), smul_add, PiIExponential.sym_add_left] at e
     nth_rewrite 1 [← add_sub_cancel y' (U y)] at e
-    simp only [smul_add, hBetaLe5.sym_add_right, sym_nsmul_left, sym_nsmul_right] at e hu hV ⊢
-    refine ((congrArg (fun t => σ.1 (ex t)) (by push_cast; ring)).trans e).trans (hBetaLe5.ex_eq_of_sub_even (4 * (u + v)) ?_)
+    simp only [smul_add, PiIExponential.sym_add_right, sym_nsmul_left, sym_nsmul_right] at e hu hV ⊢
+    refine ((congrArg (fun t => σ.1 (ex t)) (by push_cast; ring)).trans e).trans (PiIExponential.ex_eq_of_sub_even (4 * (u + v)) ?_)
     rw [Int.cast_mul, Int.cast_add, ← Complex.ofReal_intCast u, ← Complex.ofReal_intCast v, ← hu, ← hV]
     push_cast
     ring
@@ -105,7 +105,7 @@ theorem exists_compatible_system : ∃ Y, X.IsLaw2 Y := by
       have e : point2 (0 : LayeredIndex (Fin g) (16 * k)) = 0 := by ext <;> simp [point2]
       have := congrFun z (((16 : ℕ) : ℝ)⁻¹ • point2 b)
       rw [nsmul_inv_cast_smul (by norm_num), val_translate, e, if_pos (show IsDualLatticeVector _ _ from fun l _ => ⟨0, by simp [sym]⟩),
-        hBetaLe5.translate_zero2] at this
+        PiIExponential.translate_zero2] at this
       exact hb (by simp [Transcendence.K.scaledTranslatedThetaChar, translateWitt, this])
     obtain ⟨N, N₀, ha, -⟩ := order a a
     refine ⟨N, N₀, fun a' h => ?_⟩
@@ -138,7 +138,7 @@ theorem IsLaw2.section_iff_scaled_lattice_theta {F : V (Fin g) → ℂ} : IsLatt
   have s₀ : ((16 * t : ℕ) : ℝ) ≠ 0 := by positivity
   have key (l a) : translateWitt ((16 * t) ^ 2 : ℕ) l (fun a => F (((16 * t : ℕ) : ℝ) • a)) a =
       translateWitt 1 (16 • t • l) F (((16 * t : ℕ) : ℝ) • a) := by
-    rw [translateWitt, translateWitt, smul_add, ← mul_smul, ← Nat.cast_smul_eq_nsmul ℝ, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right]
+    rw [translateWitt, translateWitt, smul_add, ← mul_smul, ← Nat.cast_smul_eq_nsmul ℝ, PiIExponential.sym_smul_left, PiIExponential.sym_smul_right]
     congr 2
     push_cast
     ring
@@ -181,7 +181,7 @@ theorem IsLaw2.invariant_system_of_spanning_sections {ι : Type} {ψ : ι → V 
     beta_reduce
     rw [value hx, value hx', ArithmeticThetaSystem.conj_eval_of_section (form i) (fixed σ i) n₀ mem hy,
       ← congrFun ((form i).2 _ (nsmul_mem hl n)) (withTensor (n • x')), translateWitt, withTensor_add2, sym_withTensor_eq_ratSymp, ratSymp_nsmul_left, ← ratSymp_nsmul_right, hz,
-      hBetaLe5.ex_eq_of_sub_even (t := 0) (128 * t ^ 2 * z) (by push_cast; ring), hBetaLe5.ex_zero, one_mul]
+      PiIExponential.ex_eq_of_sub_even (t := 0) (128 * t ^ 2 * z) (by push_cast; ring), PiIExponential.ex_zero, one_mul]
   have := Submodule.mem_map_of_mem (f := LinearMap.funLeft ℂ ℂ fun a => ((16 * t : ℕ) : ℝ)⁻¹ • a)
     (hSpan35 _ ((h.section_iff_scaled_lattice_theta t₀).2 (is_lattice_theta_translate_value b)))
   rw [Submodule.map_span, ← Set.range_comp] at this

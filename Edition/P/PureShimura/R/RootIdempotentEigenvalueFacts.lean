@@ -9,11 +9,11 @@ import P.PureShimura.R.RingHomMapsOfWeightSpaces
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.ShiftedBaseIndex
+namespace PureShimura2.PadicLevelBounds.ShiftedBaseIndex
 open Matrix NumberField Instances3
 open L (harm ad_mul_vec_antisymm ad_smul)
 open E (ComplexSubfield)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 
 theorem encard_le_card_mul_pow_of_smul_rel {ι P V M : Type} [Fintype ι] [Fintype P] [SMul ℂ V] {S : Set M} {X : Set ℂ} {B : ℕ} (exists_root_vector_image_eq_smul : M → P → Prop) (f : M → ι → V)
     (hX : X.encard ≤ B) (a : ∀ A ∈ S, ∃ p, exists_root_vector_image_eq_smul A p) (b : ∀ A ∈ S, ∀ A' ∈ S, ∀ p, exists_root_vector_image_eq_smul A p → exists_root_vector_image_eq_smul A' p → ∀ i, ∃ χ ∈ X, f A i = χ • f A' i)
@@ -219,4 +219,4 @@ theorem intStep : HasLocalProductExpansion (s.L ⊔ s.L' ⊔ i.F) := .sup2 (.sup
 include s in
 theorem withTensor {a b : Type} {A : Matrix a b ℂ} (h : entriesInField i.F A) (σ : ℂ ≃+* ℂ) : (A.map σ).map powAct = A.map σ :=
   Matrix.ext fun a b => (s.fl.1.2 _ (s.fl.1.2 _ (h a b) σ).1 σ).2
-end PureShimura2.hEAux7.ShiftedBaseIndex
+end PureShimura2.PadicLevelBounds.ShiftedBaseIndex

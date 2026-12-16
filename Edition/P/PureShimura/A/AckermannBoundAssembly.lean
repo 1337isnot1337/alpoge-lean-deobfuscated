@@ -10,7 +10,7 @@ import P.PureShimura.P.PrimitiveElementsAndNoetherNormalization
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.matrixSubring2.hFamilyBound2
+namespace PureShimura2.matrixSubring2.EtaleSubringBounds
 open Set Function PureShimura2.matrixSubring2.P PureShimura2.DerivationTools NumberField Filter Topology Matrix
 open MvPolynomial (aeval X eval₂)
 open MatrixGroup (AlgNumbers AuxiliaryBounds TorsionExponents Is)
@@ -210,4 +210,4 @@ theorem ack_iterate_bound (vb : ExpansionWitness) (pt : DomainPointsHaveHermitia
       rw [← o.eqv] at q' ⊢
       exact (hCoeffLe13 i i' g x ((sl i x).1 q) ((sl i' _).1 q')).imp fun _ h => ⟨fun u v => (hProjectionValIff _ _ _).2 (h.1 u v), h.2⟩
 
-end PureShimura2.matrixSubring2.hFamilyBound2
+end PureShimura2.matrixSubring2.EtaleSubringBounds

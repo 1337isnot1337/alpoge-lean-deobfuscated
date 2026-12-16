@@ -56,7 +56,7 @@ theorem commutator_eq_two_mul (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyt
   obtain ⟨e, e1, ms⟩ := ZilberPink3.S.extension_degree_bound_of_hyp prod_pow_bounds ms g M hLevelSix r R hDegree15
   obtain ⟨G, g2, hG⟩ := exists_finite_coset_representatives5 (r := r) (B := B) a x₀ lv.1 (dvd_trans ⟨2, rfl⟩ hg.grading_rep.2.1)
   have red : ∀ z ∈ B.X r, ∃ γ, MixedShimura2.FixesLowVectors γ ∧ ∃ δ ∈ B.D.level2 3, IsAdmissiblePoint2 (F R) (modularAction γ δ z) := fun z m =>
-    let ⟨γ, u, v⟩ := MixedShimura2.hCoordBounds.exists_low_fixing_reduction a.G.f.hLTwo a.l.hML2 a.l.hOptimalInput a.l.hSymmetricInput prod_pow_bounds m.1
+    let ⟨γ, u, v⟩ := MixedShimura2.ParabolicLieAlgebraBounds.exists_low_fixing_reduction a.G.f.hLTwo a.l.hML2 a.l.hOptimalInput a.l.hSymmetricInput prod_pow_bounds m.1
     let ⟨δ, u', v'⟩ := (hGrowth.red _ R s1).1 _ m.2
     ⟨γ, u, δ, u', v, v'⟩
   have q0 : R ≤ F^[3] R := iterate_mono_count (m := 0) inducedMap (by norm_num) R
@@ -67,7 +67,7 @@ theorem commutator_eq_two_mul (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyt
   have up : E 1 (F^[3] R) ≤ PureShimuraBounds2.hxPolar F R := (iterate_bound_step inducedMap (hR.mono q0) le_rfl).trans (iterate_mono_count (n := 99) inducedMap (by norm_num) R)
   have hRCondition := (hGrowth.nm.nm _ M R s1 ⟨lv.1, h3, m1.trans hDegree15.1⟩).r
   refine ⟨?_, fun N => ?_⟩
-  · obtain ⟨𝔥, T, t1, t2, hTSpec⟩ := MixedShimura2.hCoordBounds.kernel_test_bounds_grid a.G a.l D hR g1 r1
+  · obtain ⟨𝔥, T, t1, t2, hTSpec⟩ := MixedShimura2.ParabolicLieAlgebraBounds.kernel_test_bounds_grid a.G a.l D hR g1 r1
     have c := ((hELeFR 9 (by norm_num)).trans hFRLeIterThree).trans ((GrowthBounds.le_E 1 _).trans up)
     have hyPos : B.D.y₀ ∈ B.D.X := N.HeightCounting.hyPos
     refine ⟨(𝔥, ⊤), (T, B.D.y₀), ⟨t1, MixedShimura3.L.paired_point_mem_domain ⟨t1.1, hyPos⟩, fun _ _ _ _ => trivial, L.mem_realSpan_top⟩, ⟨MixedShimura2.budget_mono2 t2 c, 1,

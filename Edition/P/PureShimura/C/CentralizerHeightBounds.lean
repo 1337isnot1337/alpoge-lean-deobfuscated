@@ -9,8 +9,8 @@ import P.SpecialPoints.M.MatrixWordSpanningWithDenominators
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.GaloisTransferData
-open Matrix PureShimura2.L PureShimura2.scaleFactor5.SpanProjection PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A PureShimuraBounds2.W
+namespace PureShimura2.ModularFunctionBounds.GaloisTransferData
+open Matrix PureShimura2.L PureShimura2.scaleFactor5.SpanProjection PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A PureShimuraBounds2.W
 open W (boundedIntegralGeneratorData isIrreducibleDatum AdmissibleExtension hasBoundedDenominator)
 variable {D₀ : Datum2} {H d : ℕ}
 theorem _root_.PureShimuraBounds2.W.ad_single_eq_structureConstants (D : Datum2) (K : Type) [CommRing K] (a) : ad D.L K (Pi.single a 1) = (D.L.c a).map (↑) := by
@@ -80,4 +80,4 @@ theorem _root_.PureShimuraBounds2.W.ext (s₀ : isIrreducibleDatum D₀) {s : Sq
     rw [Matrix.smul_apply, smul_eq_mul, mul_mul_mul_comm, Finset.mul_sum, ← Nat.sub_add_cancel (l l'), pow_add, mul_assoc]
     exact mul_mem (sum_mem fun p _ => mul_left_comm (C l' p : ℚ) u _ ▸ mul_mem (intCast_mem _ _) (hUSpec _ _))
       (mul_mem (pow_mem (natCast_mem _ _) _) (hTSpec _ i j))
-end PureShimura2.hDivMulLe.GaloisTransferData
+end PureShimura2.ModularFunctionBounds.GaloisTransferData

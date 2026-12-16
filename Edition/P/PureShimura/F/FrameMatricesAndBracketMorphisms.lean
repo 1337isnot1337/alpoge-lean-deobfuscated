@@ -12,7 +12,7 @@ import P.AdditionalResults.C.ComplexEmbeddingsAndIndependentTuples
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.coordDiff
+namespace PureShimura2.FrobeniusChartsAndTransfer.coordDiff
 open Matrix PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.LT.A LatticeModel Complex
 open Transfer4 (WeightedLieData)
 open SecondAuxIndex (selectCoordinateBlock torusElement2)
@@ -222,4 +222,4 @@ theorem tor {g g' : SquareMatrix D.n ℂ} (a : RationalPeriodMap D.L D.L g) (e :
   exact ⟨u, by rw [← k, ← mul_assoc, d.r, one_mul]⟩
 end termModel
 
-end PureShimura2.hCoordBounds.coordDiff
+end PureShimura2.FrobeniusChartsAndTransfer.coordDiff

@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.R
 open Matrix Complex PureShimura2.L PureShimura2.LinearGroup PureShimura2.E PureShimura2.LT PureShimura2.LT.M
 open NormedSpace (exp)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 open Lie (Ab IsInvariantFamily IsSpecialPoint)
 variable {n : ℕ} (L : LieLattice2 n) {ι : Type} [Fintype ι] [DecidableEq ι] (R : Vec2 n ℂ →ₗ[ℂ] Matrix ι ι ℂ) (S : Submodule ℂ (Vec2 n ℂ))
 

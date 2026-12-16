@@ -8,7 +8,7 @@ import P.PureShimura.C.ClampedSupremumAndLocalChartSystem
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hKDLeW
+namespace PureShimura2.HolomorphicDomainCharts
 open Metric Filter Topology Set
 
 theorem small (a : ℝ) {b : ℝ} (hb : 0 < b) : ∀ᶠ τ in 𝓝[>] (0 : ℝ), a * τ < b :=
@@ -168,4 +168,4 @@ theorem local_oscillation_bound (hη : 0 < η) {ε : ℝ} (hε : 0 < ε) : ∃ �
         nlinarith [mul_le_mul_of_nonneg_left u c0.le]) a b x hx z hz (S.invariant2 g _ _ ▸ cartanForm_map_one) (S.invariant2 g _ _ ▸ complement_mul_add)
   simpa using this.trans s2
 end SubFamily
-end PureShimura2.hKDLeW
+end PureShimura2.HolomorphicDomainCharts

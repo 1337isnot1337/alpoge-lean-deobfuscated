@@ -12,9 +12,9 @@ noncomputable section
 namespace PureShimura2.CommutantLifting
 open Matrix Finset PureShimura2.L
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData isIrreducibleDatum FrameworkConditions Pair hasBoundedDenominator AdmissibleExtension ExponentVector)
-open hPowDiv2 (queryKey neatCompatibleMonoid GaussianFiltrationData FixedLocusEmbedding hMem8 complexRho Intertwining2 DualityCondition)
-open hPowDiv2.A hDivMulLe hDivMulLe.GaloisTransferData
-open hDivMulLe.SubmoduleModel hiding M
+open SubdataAndModularForms (queryKey neatCompatibleMonoid GaussianFiltrationData FixedLocusEmbedding hMem8 complexRho Intertwining2 DualityCondition)
+open SubdataAndModularForms.A ModularFunctionBounds ModularFunctionBounds.GaloisTransferData
+open ModularFunctionBounds.SubmoduleModel hiding M
 
 theorem exists_equivariant_lift {D H : Datum2} {m : ℕ} {ρ : Fin D.n → SquareMatrix m ℚ} {ψ a : SquareMatrix m ℚ} {z : SquareMatrix m ℝ} {t : Fin 2 → SquareMatrix D.n ℚ} {e : Fin 2 → SquareMatrix m ℚ}
     {φ : Matrix (Fin D.n) (Fin H.n) ℚ} {c : Vec2 D.n ℝ} (p : Pair D m ρ ψ a z t e) (u : Embedding4 H D φ c) (inj : Function.Injective (rhoLinear ρ))
@@ -66,7 +66,7 @@ theorem exists_equivariant_lift {D H : Datum2} {m : ℕ} {ρ : Fin D.n → Squar
     rw [hGDef3, map_add, sk.one2, add_mul, add_mul, one_mul, congrArg (· * E) eg, e2]
     simp only [map_nsmul, mul_add, add_mul, one_mul, smul_mul_assoc, mul_smul_comm, mul_assoc]
     module
-  refine ⟨γ, hPowDiv2.U.mem_congruence_of_residue hm hx.2.1 (ex ▸ hx'.2.1) cg, commute_of_fixed_iff hm (cast_integral_matrix_inv_products γ).1 hL hInvol7 fun v => ?_, u.upper_companion hm (mulVec_injective_iff_isUnit.2
+  refine ⟨γ, SubdataAndModularForms.U.mem_congruence_of_residue hm hx.2.1 (ex ▸ hx'.2.1) cg, commute_of_fixed_iff hm (cast_integral_matrix_inv_products γ).1 hL hInvol7 fun v => ?_, u.upper_companion hm (mulVec_injective_iff_isUnit.2
     (.of_mul_eq_one _ (cast_integral_matrix_inv_products γ).1)) k gc hx.1 hx'.1 ex, ex, fun y r => ?_⟩
   · rw [cr, cr, ← hγ, ← commute_conj_iff hOneLe11 (x := E) (y := rhoLinear ρ v), ← hCommEG.eq, mul_assoc E, i, mul_one]
   rw [← (hCommute15 r).eq, ← mul_assoc, ← hMulEq20, mul_assoc, (hCommute15 r).eq, ← mul_assoc, hApply, mul_assoc, hMulEq20, s, mul_assoc]

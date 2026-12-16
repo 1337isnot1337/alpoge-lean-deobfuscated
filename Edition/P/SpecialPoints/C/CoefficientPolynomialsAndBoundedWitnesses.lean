@@ -10,7 +10,7 @@ import P.SpecialPoints.C.CoreQuantitativeTheoremAssembly
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.HomogeneousCoordinateAlgebra
+namespace PureShimuraBounds2.ThetaCoordinateBounds.HomogeneousCoordinateAlgebra
 set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 400000
 open PureShimuraBounds2.K MvPolynomial
@@ -80,4 +80,4 @@ theorem exists_root_of_pow_eq {n : ℕ} {c : Fin n → (κ → Fin N) → ℂ} {
       fun i => eval x (smooth_hypersurfaces_result (e i) (c i)))).ne_zero).subset fun τ m => ?_).countable) ()
   simpa [Polynomial.eval_finset_sum] using m
 
-end PureShimuraBounds2.hBetaLe5.HomogeneousCoordinateAlgebra
+end PureShimuraBounds2.ThetaCoordinateBounds.HomogeneousCoordinateAlgebra

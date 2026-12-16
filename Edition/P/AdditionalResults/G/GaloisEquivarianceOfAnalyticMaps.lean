@@ -64,7 +64,7 @@ theorem ExplicitRepresentation.level_four_conjugate_relation (h : ExplicitRepres
     have e1 := fun i => congrFun hd i
     have e2 := fun i => congrFun v' i
     simp only [v, map_mul, k, Pi.smul_apply, smul_eq_mul, ← hP] at e1 e2
-    refine mul_left_cancel₀ (mul_ne_zero d0 (hx ▸ hBetaLe5.ex_ne_zero _ : x ≠ 0)) ?_
+    refine mul_left_cancel₀ (mul_ne_zero d0 (hx ▸ PiIExponential.ex_ne_zero _ : x ≠ 0)) ?_
     simp only [Function.comp, Pi.mul_apply]
     rw [mul_mul_mul_comm, mul_mul_mul_comm d x, ← e1, ← e1, ← e2, ← e2]
     ring
@@ -73,7 +73,7 @@ theorem ExplicitRepresentation.level_four_conjugate_relation (h : ExplicitRepres
   replace hl : thetaLevel 4 Ω (P a') l ≠ 0 := hl
   have v' := s.shifted_eq_exp_smul 4 a
   generalize hx : ex _ = x at v'
-  have x0 : σ x ≠ 0 := (map_ne_zero σ).2 (hx ▸ hBetaLe5.ex_ne_zero _)
+  have x0 : σ x ≠ 0 := (map_ne_zero σ).2 (hx ▸ PiIExponential.ex_ne_zero _)
   have E : σ ∘ thetaLevel 4 Ω (remaining_condition Ω a) =
       (d * q (P a') l / (σ x * thetaLevel 4 Ω (P a') l)) • thetaLevel 4 Ω (remaining_condition Ω a') := funext fun i => by
     have := congrFun hd i

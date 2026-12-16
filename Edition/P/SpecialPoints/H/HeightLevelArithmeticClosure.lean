@@ -36,7 +36,7 @@ theorem IsPadicLimit (p : flagWeightsSatisfy (A j R) a) (q : n ≤ A j R) : flag
   exact height_bound_mono6 this (((hFrame7 (hundred_le_lam B (j := j))).intStep 0 4).trans (scale_le_next_iterate _ 1))
 theorem polynomial_bound_const_mul {P : MvPolynomial σ ℂ} (p : flagWeightsSatisfy (A j R) a) (q : productCoeff (A j R) P) : productCoeff (A (j + 1) R) (C a * P) :=
   ⟨(smul_eq_C_mul P a ▸ totalDegree_smul_le a P).trans (up q.1 j.le_succ), fun m => (coeff_C_mul m a P).symm ▸ matchesActivity_rho B p (q.2 m)⟩
-theorem height_bound_coord_div_coord {x : σ → ℂ} (h : hBetaLe5.HasBoundedProjectiveCoords R x) (i i' : σ) : flagWeightsSatisfy (A 1 R) (x i / x i') :=
+theorem height_bound_coord_div_coord {x : σ → ℂ} (h : ThetaCoordinateBounds.HasBoundedProjectiveCoords R x) (i i' : σ) : flagWeightsSatisfy (A 1 R) (x i / x i') :=
   let ⟨_, _, s, e⟩ := h; mul_div_mul_left _ _ s ▸ weights_div B (j := 0) (e i) (e i')
 variable [Fintype σ] (c : Fintype.card σ ≤ A j R)
 include c
@@ -70,7 +70,7 @@ theorem extendedDegree.up {K K' q} {α g : SquareMatrix n ℚ} (h : extendedDegr
   (h v μ u).imp fun _ h => ⟨⟨e h.1.1, h.1.2⟩, h.2⟩
 theorem bounded_datum_mono3 (h : isBoundedDatum D R) (e : R ≤ R') : isBoundedDatum D R' :=
   ⟨h.1.trans e, ⟨h.2.1.1.trans e, fun i j k => (h.2.1.2 i j k).trans (Int.ofNat_le.2 e)⟩, fun i => AlgebraicHeight.alg_bound_mono (h.2.2 i) e⟩
-theorem fiberTranslation_mono (h : hBetaLe5.fiberTranslationCentralizer D R y) (e : R ≤ R') : hBetaLe5.fiberTranslationCentralizer D R' y := ⟨h.1, fun i => AlgebraicHeight.alg_bound_mono (h.2 i) e⟩
+theorem fiberTranslation_mono (h : ThetaCoordinateBounds.fiberTranslationCentralizer D R y) (e : R ≤ R') : ThetaCoordinateBounds.fiberTranslationCentralizer D R' y := ⟨h.1, fun i => AlgebraicHeight.alg_bound_mono (h.2 i) e⟩
 
 def IsPowerBounded2 (c : ℕ) (f : ℕ → ℕ) : Prop := ∀ X : ℕ, 2 ≤ X → f X ≤ X ^ c
 variable {c c' : ℕ} {f g : ℕ → ℕ}

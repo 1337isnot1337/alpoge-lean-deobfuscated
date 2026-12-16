@@ -8,7 +8,7 @@ import P.PureShimura.W.WeightBlockDecomposition
 import P.PureShimura.L.LocalDifferentialModelConstruction
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.ModPFrobenius.hSqLeCube
+namespace PureShimura2.ModPFrobenius.EigenbasisAutomorphyHolomorphy
 open Matrix Complex Filter Topology PureShimura2.L PureShimura2.MatrixGroup PureShimura2.ModPFrobenius.IsIntegralAutomorph
 open normProduct (ratMatrixToComplex translateWitt)
 variable {D : Datum2} {𝔱 : RationalSubspace D.n} (ρ : firstRadius D 𝔱) {g : SquareMatrix D.n ℂ} {T : AuxiliaryBounds}
@@ -201,4 +201,4 @@ theorem torsion_statement_of_inputs (ch : N.BoundedFrobeniusPrime) (idealUnit : 
     refine o.inj.1 (Matrix.map_injective (Rat.cast_injective (α := ℂ)) ((hMatMapMul _ _).trans (.trans (matrix_ext_of_basis_mulVec ρ.e fun i => ?_) (hMatMapMul _ _).symm)))
     simp only [← mulVec_mulVec, hl, hl', mulVec_smul, smul_comm (l i)]
 
-end PureShimura2.ModPFrobenius.hSqLeCube
+end PureShimura2.ModPFrobenius.EigenbasisAutomorphyHolomorphy

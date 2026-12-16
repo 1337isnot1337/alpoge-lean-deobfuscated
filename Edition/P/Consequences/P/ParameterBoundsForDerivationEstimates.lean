@@ -112,7 +112,7 @@ theorem residue_ratio_quot_of_size (hB : PolynomialBoundProperties) {k K : Type}
     simp [hw, hs, coordinateValue]
   have hMapDerivNumerator : ∀ a, ∀ i ∉ Set.range j, f (derivNumerator a i) = D * P.pd (.inr i) (normalizedEvaluation P j a i) := by
     intro a i hi
-    rw [ArithmeticCore.hData34.heightBound29.EvaluationDerivatives.pd_normalized_evaluation P j hi]
+    rw [ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.EvaluationDerivatives.pd_normalized_evaluation P j hi]
     simp only [derivNumerator, map_sum, map_mul, hMapAdjugate, hfX, Finset.mul_sum]
     refine Finset.sum_congr rfl fun b _ => ?_
     rw [← mul_assoc, hdc]
@@ -166,7 +166,7 @@ theorem residue_ratio_quot_of_size (hB : PolynomialBoundProperties) {k K : Type}
   have hWeightRightI := hNormEvalNe a₁ i hij
   have hWeightLeftO := hNormEvalNe a₀ o ho
   have hWeightRightO := hNormEvalNe a₁ o ho
-  have hWronsk := ArithmeticCore.hData34.heightBound29.EvaluationDerivatives.residue_ratio_eq_derivative_quotient P j a₀ a₁ hij hoNe hWeightLeftI hWeightLeftO hWeightRightO
+  have hWronsk := ArithmeticCore.HankelDeterminantsAndCurves.heightBound29.EvaluationDerivatives.residue_ratio_eq_derivative_quotient P j a₀ a₁ hij hoNe hWeightLeftI hWeightLeftO hWeightRightO
   have hPdIdentity : P.pd (.inr i) (relativeEvalRatio P j o a₀ a₁ i) = normalizedFactor2 P j o a₀ a₁ i * normalizedEvaluation P j a₀ i := by
     unfold ArithmeticResults.Curves2.normalizedFactor2
     rw [div_mul_cancel₀ _ hWeightLeftI]

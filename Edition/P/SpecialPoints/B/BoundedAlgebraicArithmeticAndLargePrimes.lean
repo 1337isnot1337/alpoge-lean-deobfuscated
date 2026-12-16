@@ -145,7 +145,7 @@ theorem UnramifiedAndSplitPrimeBound.smul_up_eq_self (fieldInput2 : UnramifiedAn
     setB (F R) fun p v => ∀ σ, BoundedGraphInput v.V 1 σ ∨ (IteratedContraction (boundedAlgField R) v.V p ∧ BoundedGraphInput v.V p σ) → ∀ a ∈ boundedAlgField R, σ a = a := valData_mono_imp (fieldInput2 R B).1 fun _ _ _ k => k.2
 theorem UnramifiedAndSplitPrimeBound.expansionTermIndex_bound (fieldInput2 : UnramifiedAndSplitPrimeBound F) (R : ℕ) (B : 65536 ≤ R := by omega) : ExpansionTermIndex (max R (F R)) fun _ v => ∀ c ∈ boundedAlgField R, c ∈ v.V → c ∈ hwLe.natSmulCancels.IsRootOfBoundedPoly v :=
   splitData_mono_imp (splitData_and (splitData_hypothesis R) (valData_to_split (fieldInput2 R B).1)) fun p v hp k c h i =>
-    let ⟨z, e⟩ := extendLie.hDom5.exists_int_close_of_frobenius_fixed hp v.lt i (k.1 c h i)
+    let ⟨z, e⟩ := extendLie.ThetaModelValuation.exists_int_close_of_frobenius_fixed hp v.lt i (k.1 c h i)
     ⟨z, _, k.2.1 _ (sub_mem h (intCast_mem _ z)) e, by rw [mul_div_cancel₀ _ (Nat.cast_ne_zero.2 hp.ne_zero), add_sub_cancel]⟩
 theorem UnramifiedAndSplitPrimeBound.mem_reduction_domain (fieldInput2 : UnramifiedAndSplitPrimeBound F) (h : flagWeightsSatisfy R c) (B : 65536 ≤ R := by omega) : ExpansionTermIndex (max R (F R)) fun _ v => c ∈ hwLe.natSmulCancels.IsRootOfBoundedPoly v :=
   splitData_mono_imp (splitData_and (fieldInput2.expansionTermIndex_bound R) (valData_to_split (valData_mem h))) fun _ _ _ k => k.1 c (mem_boundedField h) k.2

@@ -7,7 +7,7 @@ import P.AdditionalResults.I.IteratedHomogeneousMapsAndValuations
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace DerivationHeights.hErrorNonneg2
+namespace DerivationHeights.TensorHeightEstimates
 open MvPolynomial IntermediateField Filter BoundContext ArithmeticBackground ENNReal InfiniteDepthScaling Matrix
 noncomputable section
 variable {σ : InfiniteDepthScaling} {Ω : Type} [Field Ω] [CharZero Ω] [Algebra Ω σ.Q]
@@ -230,4 +230,4 @@ theorem uniform_tensor_bounds_of_local_inputs : special_conjugation_invariance :
   exact quartic_symmetries D.toDenseDynamicalData hom hb ν (hx i)
 
 end
-end DerivationHeights.hErrorNonneg2
+end DerivationHeights.TensorHeightEstimates

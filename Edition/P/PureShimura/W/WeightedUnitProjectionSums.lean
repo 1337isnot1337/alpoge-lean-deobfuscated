@@ -12,7 +12,7 @@ import P.PureShimura.E.ExponentialOrbitDescriptions
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+namespace PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity
 open Matrix NumberField PureShimura2.L PureShimura2.E.Estimates31
 open W (isIrreducibleDatum boundedIntegralGeneratorData)
 open NormedSpace (exp)
@@ -121,4 +121,4 @@ theorem exists_small_congruence_power_combination (s : isIrreducibleDatum D) (b 
   obtain ⟨r, hr⟩ := (Submodule.mem_span_range_iff_exists_fun ℚ).1 (hEnergyAux.ge (Submodule.mem_top : x ∈ _))
   exact ⟨r, by rw [hSumComm, hr]⟩
 
-end PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+end PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity

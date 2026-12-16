@@ -145,7 +145,7 @@ end PureShimura2.W.AlgebraicTransitivity
 namespace PureShimura2.W.Dehomogenization
 open MvPolynomial MeasureTheory liftData7
 open Siegel2.F (AlgNumbers)
-theorem monic_height_constant_of_remez (aut : Siegel2.F.domainAutomorphismProperties) (tb : zeroTubeVolumeBound) (e : ℕ) {c : ℝ} (hc : PureShimuraBounds2.Schedule.rowSchedule (fun h : remezPolynomialBound => h e) c) : PureShimuraBounds2.Schedule.rowSchedule (fun h : hPowDiv2.boundedIntegralFromGaloisBound => h e) |c| := by
+theorem monic_height_constant_of_remez (aut : Siegel2.F.domainAutomorphismProperties) (tb : zeroTubeVolumeBound) (e : ℕ) {c : ℝ} (hc : PureShimuraBounds2.Schedule.rowSchedule (fun h : remezPolynomialBound => h e) c) : PureShimuraBounds2.Schedule.rowSchedule (fun h : SubdataAndModularForms.boundedIntegralFromGaloisBound => h e) |c| := by
   intro t k B a ht hi hO hM
   have ht' : AlgebraicIndependent AlgNumbers t := ht.algebraicClosure
   obtain ⟨n, P, hP⟩ := exists_monic_power_family aut t ht' k a hi
@@ -219,7 +219,7 @@ theorem monic_height_constant_of_remez (aut : Siegel2.F.domainAutomorphismProper
   rw [mul_comm |c| (_ : ℕ), Real.exp_nat_mul] at hExpLe
   calc _ ≤ Real.exp |c| ^ (d * (k * N)) * ((Real.exp B ^ N) ^ d * n ^ d) * ‖x‖ ^ (d * (k * N)) := by gcongr
     _ = _ := by rw [Real.exp_add, mul_comm |c|, Real.exp_nat_mul]; ring
-theorem monic_height_constant_le_A1 {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) (aut : Siegel2.F.domainAutomorphismProperties) (tb : zeroTubeVolumeBound) {e : ℕ} (l : e ≤ level10) : ∃ c : ℝ, |c| ≤ PureShimuraBounds2.A 1 level10 ∧ PureShimuraBounds2.Schedule.rowSchedule (fun h : hPowDiv2.boundedIntegralFromGaloisBound => h e) c :=
+theorem monic_height_constant_le_A1 {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ScaleAtLeast65536 level10) (aut : Siegel2.F.domainAutomorphismProperties) (tb : zeroTubeVolumeBound) {e : ℕ} (l : e ≤ level10) : ∃ c : ℝ, |c| ≤ PureShimuraBounds2.A 1 level10 ∧ PureShimuraBounds2.Schedule.rowSchedule (fun h : SubdataAndModularForms.boundedIntegralFromGaloisBound => h e) c :=
   let ⟨c, a, b⟩ := remez_constant_le_A1 hContainsSL l; ⟨_, (abs_abs c).trans_le a, monic_height_constant_of_remez aut tb e b⟩
 end PureShimura2.W.Dehomogenization
 namespace PureShimura2.W.LogDerivativeHeights

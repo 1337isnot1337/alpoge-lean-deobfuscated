@@ -13,9 +13,9 @@ namespace ProjectiveVarieties2.OperatorModel
 open Module Complex
 open scoped ComplexConjugate
 
-theorem hOneLe11.form_model_of_frame_reduction {V : Type} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V] {n : ℕ}
+theorem ExteriorFockRepresentation.form_model_of_frame_reduction {V : Type} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V] {n : ℕ}
     [FiniteDimensional ℂ (E n →L[ℝ] ℂ)] (hSesqSwap : ∀ q : V →ₗ[ℂ] V →ₗ⋆[ℂ] ℂ, ∃ Q : V →L⋆[ℂ] V →L[ℂ] ℂ, ∀ u v, Q u v = q v u)
-    {e : (E n →L[ℝ] ℂ) →ₗ[ℂ] End ℂ V} {c : Dual ℂ (E n →L[ℝ] ℂ) →ₗ[ℂ] End ℂ V} {o : V} (p : hOneLe11.IsFockRepresentation e c o) : Nonempty (FormFiberModel n V) := by
+    {e : (E n →L[ℝ] ℂ) →ₗ[ℂ] End ℂ V} {c : Dual ℂ (E n →L[ℝ] ℂ) →ₗ[ℂ] End ℂ V} {o : V} (p : ExteriorFockRepresentation.IsFockRepresentation e c o) : Nonempty (FormFiberModel n V) := by
   obtain ⟨κ, hκ⟩ : ∃ κ : (E n →L[ℝ] ℂ) →ₗ⋆[ℂ] (E n →L[ℝ] ℂ), ∀ ξ, κ ξ = conjForm ξ :=
     ⟨{ toFun := conjForm
        map_add' := fun x y => ContinuousLinearMap.ext fun z => map_add (starRingEnd ℂ) (x z) (y z)
@@ -53,7 +53,7 @@ theorem hOneLe11.form_model_of_frame_reduction {V : Type} [NormedAddCommGroup V]
       ring
     · ring
   have dec : ∀ ξ : E n →L[ℝ] ℂ, ξ = ∑ j, (α j ξ • coordProj2 j + β j ξ • κ (coordProj2 j)) := fun ξ => ContinuousLinearMap.ext fun y => by
-    rw [hOneLe11.split ξ y, ContinuousLinearMap.sum_apply]
+    rw [ExteriorFockRepresentation.split ξ y, ContinuousLinearMap.sum_apply]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, ContinuousLinearMap.smul_apply, hα, hβ, hConjApply, hCoordApply, smul_eq_mul, smul_eq_mul]
   obtain ⟨q, hBoundedDef, hScalarsFormula, hEvalAdNeg, hTensor⟩ := p.exists_hermitian_form_of_dual_bases κ hInvol coordProj2 α β h1 h2 h3 dec
@@ -78,8 +78,8 @@ theorem hOneLe11.form_model_of_frame_reduction {V : Type} [NormedAddCommGroup V]
     exact congrArg (fun f : Fin n → V →L[ℂ] V => (List.ofFn f).prod o) (funext fun j => he (coordProj2 j))
   refine ⟨⟨e', i', o, fun A => Ψ (Γ A), Q, fun ξ ζ => ?_, fun X Y => ?_, fun ξ X => ?_, fun X => ?_, fun S a b => ?_, fun A => ?_,
     fun A ξ => ?_, fun ξ u v => ?_, fun X u v => ?_, fun u v => ?_, ?_⟩⟩
-  · rw [he, he, ← map_mul Ψ, ← map_mul Ψ, ← map_add Ψ, hOneLe11.swap p.wedge_anticomm, map_zero]
-  · rw [hi, hi, ← map_mul Ψ, ← map_mul Ψ, ← map_add Ψ, hOneLe11.swap p.cc, map_zero]
+  · rw [he, he, ← map_mul Ψ, ← map_mul Ψ, ← map_add Ψ, ExteriorFockRepresentation.swap p.wedge_anticomm, map_zero]
+  · rw [hi, hi, ← map_mul Ψ, ← map_mul Ψ, ← map_add Ψ, ExteriorFockRepresentation.swap p.cc, map_zero]
   · have k : e ξ * c (ev X) + c (ev X) * e ξ = ξ X • 1 := LinearMap.ext fun u => by
       rw [LinearMap.add_apply, End.mul_apply, End.mul_apply, p.eCommute, hEvApply, add_sub_cancel]
       rfl
@@ -98,7 +98,7 @@ theorem hOneLe11.form_model_of_frame_reduction {V : Type} [NormedAddCommGroup V]
 
 theorem form_models_exist_proof : FormModelsExist := fun n => by
   have : FiniteDimensional ℂ (E n →L[ℝ] ℂ) := Module.Finite.of_restrictScalars_finite ℝ ℂ _
-  obtain ⟨m, e, c, o, p⟩ := hOneLe11.exists_fockRepresentation (E n →L[ℝ] ℂ)
-  exact ⟨m, hOneLe11.form_model_of_frame_reduction hOneLe11.exists_continuous_flip_sesqForm p⟩
+  obtain ⟨m, e, c, o, p⟩ := ExteriorFockRepresentation.exists_fockRepresentation (E n →L[ℝ] ℂ)
+  exact ⟨m, ExteriorFockRepresentation.form_model_of_frame_reduction ExteriorFockRepresentation.exists_continuous_flip_sesqForm p⟩
 
 end ProjectiveVarieties2.OperatorModel

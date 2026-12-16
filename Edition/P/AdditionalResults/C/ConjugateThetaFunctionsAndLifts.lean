@@ -11,7 +11,7 @@ import P.AdditionalResults.A.AbelianVarietiesFromThetaCoordinates
 
 namespace Jacobian2.J
 
-open Matrix AbelianVarietyArithmetic ThetaArithmetic ThetaArithmetic.T Torsion5 Transcendence.K Filter Topology hBetaLe5
+open Matrix AbelianVarietyArithmetic ThetaArithmetic ThetaArithmetic.T Torsion5 Transcendence.K Filter Topology PiIExponential
 open scoped ComplexOrder
 variable {g : ℕ} {Ω Ω' H N : Matrix (Fin g) (Fin g) ℂ} {Λ : AddSubgroup (Fin g → ℂ)} {σ : RingAut ℂ}
   {G : AddSubgroup ((Fin g → ℂ) × V (Fin g))} {ϑ : (Fin g → ℂ) → LayeredIndex (Fin g) 4 → ℂ}

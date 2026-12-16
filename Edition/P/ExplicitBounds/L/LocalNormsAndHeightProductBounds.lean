@@ -7,7 +7,7 @@ import P.ExplicitBounds.C.CompoundMatricesAndBoundedAnnihilators
 section
 
 noncomputable section
-namespace ArithBounds.SubspaceTheorem2.hHouse4
+namespace ArithBounds.SubspaceTheorem2.FiltrationPlaceBounds
 open ArithmeticCore ArithmeticCore.Roth2.Subspace2
 open _root_.NumberField Matrix
 
@@ -272,4 +272,4 @@ theorem weighted_wedge_coordinate_bound {R : ℕ} {v : AbsoluteValue K ℝ} {κ 
         field_simp
         ring
 
-end ArithBounds.SubspaceTheorem2.hHouse4
+end ArithBounds.SubspaceTheorem2.FiltrationPlaceBounds

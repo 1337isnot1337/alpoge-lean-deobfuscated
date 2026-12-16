@@ -9,7 +9,7 @@ set_option autoImplicit false
 
 noncomputable section
 namespace CanonicalHeights2.P
-open MvPolynomial Transcendence.K Transcendence.K.hBetaLe5 Torsion5 Jacobian2 AnalyticPolynomialRelations
+open MvPolynomial Transcendence.K Transcendence.K.PiIExponential Torsion5 Jacobian2 AnalyticPolynomialRelations
 open scoped Matrix
 variable {h : ℕ} {W : Matrix (Fin h) (Fin h) ℂ}
 

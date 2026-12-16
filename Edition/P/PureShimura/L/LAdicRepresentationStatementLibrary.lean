@@ -16,8 +16,8 @@ open L (harm)
 open Transfer4 (RulePiece queryKey Lower2 logT ForwardStep)
 open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Val RationalPeriodMap Place2 Condition productCoeff RootDecomposition)
-open hPowDiv2 (hMem8 hasBoundedRepresentationData)
+open PadicLevelBounds (Val RationalPeriodMap Place2 Condition productCoeff RootDecomposition)
+open SubdataAndModularForms (hMem8 hasBoundedRepresentationData)
 open PureShimura2.Top (IsVariableOrZero boundedSubspaceWithPrime)
 variable (S : Scheme2)
 
@@ -29,7 +29,7 @@ def IsFixedByInertia (r : ℕ) (N : Subgroup IsIntegralAutomorph) : Prop := ∀ 
 def EffectiveBoundStatement : Prop := ∃ c : ℕ, ∀ (N : Subgroup IsIntegralAutomorph) (τ : IsIntegralAutomorph) (r : ℕ) (𝓑 : Finset ℕ), ContainsNumberFieldGaloisGroup N → (∀ σ ∈ N, τ * σ * τ⁻¹ ∈ N) → 0 < r → IsFixedByInertia r N →
   ∃ (p : ℕ) (v : RulePiece p), PadicFrobeniusLift.tailComplementSum v ∧ ¬ p ∣ r ∧ p ∉ 𝓑 ∧ τ⁻¹ * v.σ ∈ N ∧ (p : ℝ) ≤ (N.index + Real.log r + 𝓑.card + 2) ^ c
 def NumberFieldGaloisIndex : Prop := ∀ (k : ComplexSubfield) [NumberField k], (hgLe2 k).index = finrank ℚ k ∧ IsFixedByInertia (discr k).natAbs (hgLe2 k)
-def FrobeniusValuationExistence : Prop := ∀ (l : ℕ) [Fact l.Prime] (w : RulePiece l) (F : ComplexSubfield) [NumberField F], ∃ v : Place2 l, (∃ τ, v.IsProductDecomp τ ∧ hEAux7.IsRelated2 F τ w.σ) ∧
+def FrobeniusValuationExistence : Prop := ∀ (l : ℕ) [Fact l.Prime] (w : RulePiece l) (F : ComplexSubfield) [NumberField F], ∃ v : Place2 l, (∃ τ, v.IsProductDecomp τ ∧ PadicLevelBounds.IsRelated2 F τ w.σ) ∧
   (w.σ ∈ hgLe2 F → ¬ (l : ℤ) ∣ discr F → (∀ z ∈ F, z ∈ v.κ.range) ∧ ∀ (m : ℕ) (u : ℂ), ∀ ζ ∈ F, 0 < m → u ^ m = l → ζ ^ m = 1 →
     ∃ τ, v.IsProductDecomp τ ∧ τ u = ζ * u)
 def DiscreteValueAndLogHeightBounds : Prop := ∀ (p : ℕ) (z : ℂ), p.Prime → IsAlgebraic ℚ z → (∀ (l : ℕ) [Fact l.Prime] (v : Place2 l), l ≠ p → v.ν z ≤ 1) →

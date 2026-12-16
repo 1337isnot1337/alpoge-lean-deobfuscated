@@ -11,7 +11,7 @@ import P.PureShimura.B.BoundedAlgebraicCoefficientArithmetic
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.J
+namespace PureShimura2.SubdataAndModularForms.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
 open PureShimura2.W (directionalDeriv domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
@@ -24,7 +24,7 @@ variable {D : Datum2} {M k w j : ℕ} {f : Vec2 D.n ℝ → ℂ} {Γ : Subgroup 
 theorem trivialOn_one_eq : IsTrivialOn D (realSquareMatrix 1) = D.X := Set.ext fun y => and_iff_left (by
   rw [realSquareMatrix, Matrix.map_one _ Rat.cast_zero Rat.cast_one, one_mulVec])
 theorem mem_coefficientSpace_iff2 : coefficientSpace D Γ 1 k f ↔ f ∈ D.polynomialGrowthFunctions ∧ HasLocalProductExpansion.AutomorphyHypothesis D Γ k f := by
-  simp only [coefficientSpace, hPowDiv2.AsympMonotone, trivialOn_one_eq, mul_one, one_mul, forall_const]; rfl
+  simp only [coefficientSpace, SubdataAndModularForms.AsympMonotone, trivialOn_one_eq, mul_one, one_mul, forall_const]; rfl
 theorem mem_coeff_space_inf_level (h : D.IsAutomorphicForm M k f) : coefficientSpace D (D.level2 M ⊓ D.level2 3) 1 k f := mem_coefficientSpace_iff2.2 ⟨h.1, fun γ i => h.2 γ i.1⟩
 theorem grading_rep (lv : F.CanonicalHeights2) (p : 0 < M) : GradingRep D (D.level2 M ⊓ D.level2 3) (M ^ D.n ^ 2) := by
   haveI : NeZero M := ⟨p.ne'⟩
@@ -109,7 +109,7 @@ theorem norm_pow_small_off_compact (cn : ProjectiveThetaImageInvariance) {ζ : V
   linarith
 theorem dim_eq_chart_dim (ch : N.BoundedFrobeniusPrime) (overflow_le_bucket_capacity : F.SpecialLieStructure) (c : ThetaCoordinateChange D) : domainComplexDimension D = c.N := by
   rw [← FinitelyGeneratedOfDegree2.periodModel_top_basepoint_eq ch overflow_le_bucket_capacity c, Datum2.hFinMod, FinitelyGeneratedOfDegree2.mem_realSpan_top, top_inf_eq]; rfl
-theorem exists_integral_generating_sections (lv : F.CanonicalHeights2) (fs : hDivMulLe.LinearProjectiveEmbedding) (p : 0 < M) (d : 3 ∣ M) (w0 : 0 < w) {r : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} (a : ∀ i, D.IsAutomorphicForm M w (z · i))
+theorem exists_integral_generating_sections (lv : F.CanonicalHeights2) (fs : ModularFunctionBounds.LinearProjectiveEmbedding) (p : 0 < M) (d : 3 ∣ M) (w0 : 0 < w) {r : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} (a : ∀ i, D.IsAutomorphicForm M w (z · i))
     (b : ∀ k f, D.IsAutomorphicForm M (w * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖z y‖ ^ k) : ∃ s : Vec2 D.n ℝ → Fin (domainComplexDimension D + 1) → ℂ,
       (∀ i, D.IsAutomorphicForm M w (s · i)) ∧ IsNondegenerate2 D.X s ∧ (∀ Γ Y k f, GradingRep D Γ Y → coefficientSpace D Γ 1 (w * k) f → Int D.X Set.univ k f s) ∧
         ∀ M' k f, 0 < M' → D.IsAutomorphicForm M' (w * k) f → Int D.X Set.univ k f s := by
@@ -120,7 +120,7 @@ theorem exists_integral_generating_sections (lv : F.CanonicalHeights2) (fs : hDi
       fun M' k f p q => h2 _ _ k f (grading_rep lv p) (mem_coeff_space_inf_level q)⟩
 
 theorem copyIndex (ch : N.BoundedFrobeniusPrime) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (cn : ProjectiveThetaImageInvariance) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (hDistLe6 : ThetaBaseExistence) (bp : finiteCover)
-    (fs : hDivMulLe.LinearProjectiveEmbedding) (hSeparating3 : DerivationFromBoundedRelations) (hDivStep : holomorphicQuotientIsModular) (hDim10 : coordinateDependenceTransfer) (pr : QuotientGrowthBound) : boundedSectionSpan := by
+    (fs : ModularFunctionBounds.LinearProjectiveEmbedding) (hSeparating3 : DerivationFromBoundedRelations) (hDivStep : holomorphicQuotientIsModular) (hDim10 : coordinateDependenceTransfer) (pr : QuotientGrowthBound) : boundedSectionSpan := by
   intro w₀ p₀ D₀ y₀ t₀ hInitialCondition n
   obtain ⟨c₁, H₁⟩ := bp n
   obtain ⟨c₂, H₂⟩ := hSeparating3 n
@@ -214,4 +214,4 @@ theorem copyIndex (ch : N.BoundedFrobeniusPrime) (hc : Lie.Comparison2) (ce : Li
       rw [p2 y m, ← zero_smul ℂ (θ y), TranscendenceData.toFiltration_smul2 p1, pow_zero, one_mul]
     exact fun y m => (e y m).trans (e _ base_point_mem_domain).symm
 
-end PureShimura2.hPowDiv2.J
+end PureShimura2.SubdataAndModularForms.J

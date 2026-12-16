@@ -189,15 +189,15 @@ theorem chartData2 (rel : UniformPoints2.ComputableRelationDegreeForRatios) (sec
   have hRel := rel σ k N hN X L ξ a b cut gen ha hb
   obtain ⟨w, top, hw⟩ : ∃ w : Fin σ → W, adjoin k (range w) = ⊤ ∧ ∀ i, W.val (w i) = aeval ξ (a i) / aeval ξ b := by
     subst hW
-    exact ⟨_, hAdjoin9.gen _, fun _ => rfl⟩
+    exact ⟨_, ValuationSpecialization.gen _, fun _ => rfl⟩
   have hBEvalNeZero : aeval ξ b ≠ 0 := fun z => hWNeBot (hW.trans (adjoin_eq_bot_iff.2 (range_subset_iff.2 fun i => by
     rw [z, div_zero]; exact zero_mem _)))
   have hNotAlg : ¬ Algebra.IsAlgebraic k W := fun _ => hWNeBot (eq_bot_of_isAlgClosed_of_isAlgebraic W)
   refine ⟨W, L, inferInstance, inferInstance, inferInstance, inferInstance, W.val, ξ, ?_⟩
   generalize W.val = j at hw
   obtain ⟨n, z, D₀, m, g, hZProp, du, m0, hm, hGNe, hRelZero, r1⟩ := hGenAux
-  have fg : FinitelyGeneratedExtension k W := hAdjoin9.fg_of_adjoin_finite_eq_top top
-  obtain ⟨Y, hY⟩ := hAdjoin9.right_independent_of_basis_change w top
+  have fg : FinitelyGeneratedExtension k W := ValuationSpecialization.fg_of_adjoin_finite_eq_top top
+  obtain ⟨Y, hY⟩ := ValuationSpecialization.right_independent_of_basis_change w top
   obtain ⟨hn, s, ty⟩ := card_le_and_exists_basis_reindex hY hZProp
   obtain ⟨D, hDCoord, -⟩ := (hDualDerivations k W fg (Fin n) _ ty).1
   obtain ⟨hDetNe, hDSpec⟩ := (hDualDerivations k W fg (Fin n) z hZProp).2 _ D hDCoord

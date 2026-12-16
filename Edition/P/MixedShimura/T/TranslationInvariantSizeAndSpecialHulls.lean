@@ -76,7 +76,7 @@ theorem commutes_of_partner_lie (hUniformization7 : LocalUniformization) {τ : C
     ∀ a ∈ Siegel2.partner τ, ∀ X ∈ 𝒯, a * X = X * a := fun a ha =>
   let ⟨𝔷, p, q⟩ := (hUniformization7 g).2.2.2.1 𝒯
   (p a).1 (((hUniformization7 g).2.2.2.2 τ hτ).2 𝔷 ((q _).2 h) ha)
-theorem translationSize_of_commutators (hUniformization7 : LocalUniformization) (minLie : MinimalLieDomainProperties) (hDoubleG : hErrorNonneg2.PeriodMatrixStructure) (hGaloisTransport : GaloisTransportOfLieDomains) {τ τ' : CoordinateFamily g} {u : ℕ → MatrixFamily g ℤ} (m : GaloisCompatibleData σ τ τ' u) :
+theorem translationSize_of_commutators (hUniformization7 : LocalUniformization) (minLie : MinimalLieDomainProperties) (hDoubleG : ThetaAndLieBounds.PeriodMatrixStructure) (hGaloisTransport : GaloisTransportOfLieDomains) {τ τ' : CoordinateFamily g} {u : ℕ → MatrixFamily g ℤ} (m : GaloisCompatibleData σ τ τ' u) :
     ApproximateIntertwining (fun K => hMem8 (u K)) (derivedSubmodule (Siegel2.partner τ)) (derivedSubmodule (Siegel2.partner τ')) := fun A hA => by
   obtain ⟨-, -, ⟨𝔩, H⟩, h, -⟩ := hDoubleG g τ m.src
   obtain ⟨sourceParam, t', c, -, -, le, -⟩ := (hGaloisTransport g σ τ τ' u m).2 𝔩 H.1

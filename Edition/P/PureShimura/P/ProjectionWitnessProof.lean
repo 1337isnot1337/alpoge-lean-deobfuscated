@@ -11,7 +11,7 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix PureShimura2.L LieModule LieAlgebra
 section Relations2
 variable {n : ℕ} (L : LieLattice2 n)
@@ -91,7 +91,7 @@ variable {n : ℕ} {L : LieLattice2 n} {δ : SquareMatrix n ℚ} {𝔱 : Submodu
 end IsSpecialPoint
 section Main
 open PureShimura2 Polynomial
-theorem projection_witness_holds [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] : PureShimura2.hEAux7.T.BoundedDenominatorStatement := by
+theorem projection_witness_holds [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T.HasSizeBound Datum2] [hzPrimeBound] : PureShimura2.PadicLevelBounds.T.BoundedDenominatorStatement := by
   intro D hS
   refine ⟨2 * D.n ^ 2 + 1, ?_⟩
   intro y U t E x 𝔱 δ hT
@@ -151,4 +151,4 @@ theorem projection_witness_holds [PureShimuraBounds2.T.Sc] [PureShimuraBounds2.T
     have hri : IsIntegral ℤ (r : ℂ) := by simpa using (isIntegral_algebraMap (R := ℤ) (A := ℂ) (x := (r : ℤ)))
     exact hri.mul (TaggedMatrixRank.isIntegral_natCast_mul_root hA hχ)
 end Main
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

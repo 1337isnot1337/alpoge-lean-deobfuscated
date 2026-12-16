@@ -31,7 +31,7 @@ end
 def UniformProjectionAndSpanExponentBound : Prop := ∀ D R, ScaleAtLeast65536 R → Setup6.SizeAtMost2 D R → ∃ c ≤ A 30 R, ProjectionAndSpanExponent D c
 def MinimalSubspaceSpanBound : Prop := ∀ (D : Datum2) R z, ScaleAtLeast65536 R → D.n ≤ R → hasBoundedCoords ℝ R z → D.shiftDerivation (D.partner z) = ⊥ → LinearGroup.SpannedByBounded (D.partner z) (A 9 R)
 def boundedProductDatum : Prop := ∀ D D' R, isBoundedDatum D R → isBoundedDatum D' R → isBoundedDatum (TranscendenceData.prodDatum D D') (A 1 R)
-def FiniteCosetRepresentatives : Prop := ∀ (D : Datum2) b B Γ, congruenceGeneration D 3 b → hPowDiv2.GradingRep D Γ B → ∀ γ ∈ D.level2 3, ∃ t ∈ D.level2 3, CellAssignment ((D.n * b + 1) ^ B) t ∧ γ * t⁻¹ ∈ Γ
+def FiniteCosetRepresentatives : Prop := ∀ (D : Datum2) b B Γ, congruenceGeneration D 3 b → SubdataAndModularForms.GradingRep D Γ B → ∀ γ ∈ D.level2 3, ∃ t ∈ D.level2 3, CellAssignment ((D.n * b + 1) ^ B) t ∧ γ * t⁻¹ ∈ Γ
 def reductionToFiniteFamilyBounds : Prop := ∀ F, MonotoneWithAckermannLowerBound F → PureShimuraBounds2.AdaptedPolynomialBasis F → uniformReductionFamilyBound (hxPolar F)
 def IntegralVectorBoundsFromDefinability : Prop := ∀ F, MonotoneWithAckermannLowerBound F → ValuationMatrixBounds.DefinableBasicSetsAtPeriodPoints F → uniformIntegralVectorBound (hxPolar F)
 def dimensionDescentFromFiniteFamily : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) R, ScaleAtLeast65536 R → Setup6.SizeAtMost2 D R → boundedReductionFamily D R → boundedIntegralVector D R → dimensionDescentStep C (A 99 R)
@@ -57,8 +57,8 @@ theorem admissible_of_index {F S} (n : ∀ D, SourceSlot (S.C D)) (a : uniformKe
   obtain rfl : C = S.C D := h.choose_spec.trans (n D).choose_spec.symm
   exact ⟨a D R s, b D R s, c D R s⟩
 
-def IrreducibleDatumRowScheduleBound : Prop := ∀ D R, isBoundedDatum D R → isIrreducibleDatum D → ∃ c ≤ F R, rowSchedule (fun h : hPowDiv2.coordinateDependenceTransfer ∧ isIrreducibleDatum D => h.1 D h.2 D.n) c
-def VanishingCriterionRowScheduleBound : Prop := ∀ n R, ScaleAtLeast65536 R → n ≤ R → ∃ c ≤ F R, rowSchedule (fun h : hPowDiv2.vanishingAtSmallPointsCriterion => h n) c
-def SubfamilyStabilityFromBounds : Prop := ∀ F, MonotoneWithAckermannLowerBound F → PureShimuraBounds2.AdaptedPolynomialBasis F → LatticeExpressionJoinBound.tripleNormLimit F → hBetaLe5.SubFamilyStable (hxPolar F)
-def IrreducibleFormBoundsFromRowSchedules : Prop := FiniteCosetRepresentatives → ∀ F, MonotoneWithAckermannLowerBound F → PureShimuraBounds2.AdaptedPolynomialBasis F → hBetaLe5.SubFamilyStable F → IrreducibleDatumRowScheduleBound F → VanishingCriterionRowScheduleBound F → hBetaLe5.IrreducibleFormBounds (hxPolar F)
+def IrreducibleDatumRowScheduleBound : Prop := ∀ D R, isBoundedDatum D R → isIrreducibleDatum D → ∃ c ≤ F R, rowSchedule (fun h : SubdataAndModularForms.coordinateDependenceTransfer ∧ isIrreducibleDatum D => h.1 D h.2 D.n) c
+def VanishingCriterionRowScheduleBound : Prop := ∀ n R, ScaleAtLeast65536 R → n ≤ R → ∃ c ≤ F R, rowSchedule (fun h : SubdataAndModularForms.vanishingAtSmallPointsCriterion => h n) c
+def SubfamilyStabilityFromBounds : Prop := ∀ F, MonotoneWithAckermannLowerBound F → PureShimuraBounds2.AdaptedPolynomialBasis F → LatticeExpressionJoinBound.tripleNormLimit F → ThetaCoordinateBounds.SubFamilyStable (hxPolar F)
+def IrreducibleFormBoundsFromRowSchedules : Prop := FiniteCosetRepresentatives → ∀ F, MonotoneWithAckermannLowerBound F → PureShimuraBounds2.AdaptedPolynomialBasis F → ThetaCoordinateBounds.SubFamilyStable F → IrreducibleDatumRowScheduleBound F → VanishingCriterionRowScheduleBound F → ThetaCoordinateBounds.IrreducibleFormBounds (hxPolar F)
 end PureShimuraBounds2.Ackermann2

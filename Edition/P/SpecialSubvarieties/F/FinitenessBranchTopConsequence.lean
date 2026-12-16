@@ -5,4 +5,4 @@ supplied auxiliary hypothesis.
 
 import P.PureShimura.T.TopLevelHeightReductionArgument
 
-theorem ZilberPinkReduction.finiteness_consequence_of_top (c : PureShimura2.FunctionalTranscendence.PeriodCoordinateTopology) : PureShimura2.hLtMulDivSucc.uniformFromCore := PureShimura2.hLtMulDivSucc.T.top c
+theorem ZilberPinkReduction.finiteness_consequence_of_top (c : PureShimura2.FunctionalTranscendence.PeriodCoordinateTopology) : PureShimura2.ModelValuationsAndHeights.uniformFromCore := PureShimura2.ModelValuationsAndHeights.T.top c

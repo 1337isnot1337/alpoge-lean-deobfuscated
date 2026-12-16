@@ -130,7 +130,7 @@ theorem variableWeight_nonneg (hd : 1 ≤ d) (c : Fin d → Fin N → ℝ) (h' :
   have hOneLeKappaSum : (1 : ℝ) ≤ importedKappa9 N q t + importedKappa8 N q := by exact_mod_cast hls
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hNNonneg : (0 : ℝ) ≤ N := by positivity
-  have he : (0 : ℝ) ≤ 1 / (2 * hDEq2 N q d t) := by positivity
+  have he : (0 : ℝ) ≤ 1 / (2 * weightDenominator N q d t) := by positivity
   have hl : (0 : ℝ) ≤ importedKappa9 N q t := by positivity
   have hs : (0 : ℝ) ≤ importedKappa8 N q := by positivity
   rcases x with _ | _ | ⟨ρ, i, b⟩ | ρ | _ | _ | _ | k
@@ -182,7 +182,7 @@ theorem auxiliary_null_membership_of_bounds : ProductClosureAssembly := by
   have hwa : variableWeight N q d t c h' PresentationVariable.a = (1 + 1 / (4 * d)) * h' := rfl
   have hwc : variableWeight N q d t c h' PresentationVariable.fifthSingleton = (1 + 1 / (4 * d)) * h' := rfl
   have hWeightKappa : variableWeight N q d t c h' PresentationVariable.energy =
-      (2 * importedKappa11 N q d t + 1 / (2 * hDEq2 N q d t)) * hDEq2 N q d t + 2 * importedKappa11 N q d t := rfl
+      (2 * importedKappa11 N q d t + 1 / (2 * weightDenominator N q d t)) * weightDenominator N q d t + 2 * importedKappa11 N q d t := rfl
   have hWeightG : variableWeight N q d t c h' PresentationVariable.g = N := rfl
   obtain ⟨ex, hex⟩ := hC p (PresentationVariable N q d) (PresentationEquation N q d) d (wittOrder N q t) (complexityBound N q d t u)
     (halfWeightBudget N q d t u) (stageIncrement N q d t) (d * (initialExponent N q d t + stageIncrement N q d t))
@@ -191,7 +191,7 @@ theorem auxiliary_null_membership_of_bounds : ProductClosureAssembly := by
         (nullWeightThreshold N q d t u h')
     (nullExponent N q d t u) (stageExponent3 N q d t u) PresentationVariable.a PresentationVariable.fifthSingleton
         PresentationVariable.seventhSingleton PresentationVariable.eighthSingleton M₀ (liftedEnergyGProduct p N q d t)
-    (d * (initialExponent N q d t * ((2 * importedKappa11 N q d t + 1 / (2 * hDEq2 N q d t)) * hDEq2 N q d t +
+    (d * (initialExponent N q d t * ((2 * importedKappa11 N q d t + 1 / (2 * weightDenominator N q d t)) * weightDenominator N q d t +
         2 * importedKappa11 N q d t) +
       stageIncrement N q d t * N)) h δ hd (by simp [PresentationVariable.a, PresentationVariable.fifthSingleton,
           PresentationVariable.one2]) hMExtra

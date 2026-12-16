@@ -10,7 +10,7 @@ import P.PureShimura.V.ValuationEstimatesForHomogeneousFunctions
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.extendLie.hDom5
+namespace PureShimura2.extendLie.ThetaModelValuation
 open Matrix PureShimura2.normProduct CompatibleTransport PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.MatrixGroup.AuxiliaryBounds.termModel MvPolynomial PureShimura2.AsympMonotone.T
 open MatrixGroup (AuxiliaryBounds TorsionExponents Is harm)
 variable {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {K : TriBits} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {ε : m.κ ≃ Fin (C.r 3)} {W : CompatibleTransport D C s K}
@@ -178,4 +178,4 @@ theorem witnessRelation (invariant_integrality_holds : FrobeniusNorm.invariantIn
   rw [(h _).model_hom_ext_of_projection ((consistentBlockSum_of_degree t (hb l).2 (e' l) z).mul ((A.inv2 u z').pow k)), inv_div, div_pow, pow_mul]
   field_simp
 
-end PureShimura2.extendLie.hDom5
+end PureShimura2.extendLie.ThetaModelValuation

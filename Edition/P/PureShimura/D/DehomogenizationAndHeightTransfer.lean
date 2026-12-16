@@ -76,7 +76,7 @@ theorem ultralimitFiltration {τ ρ K : ℝ} (hPos41 : 0 ≤ ρ) (h : ∀ N : �
   rw [div_pow, lt_div_iff₀ (pow_pos hPos41 N)] at hN
   exact absurd (h N) (not_le.2 hN)
 
-theorem transcendence_main2 (aut : Siegel2.F.domainAutomorphismProperties) (hControl5 : remezPolynomialBound) (tb : zeroTubeVolumeBound) : hPowDiv2.boundedIntegralFromGaloisBound := by
+theorem transcendence_main2 (aut : Siegel2.F.domainAutomorphismProperties) (hControl5 : remezPolynomialBound) (tb : zeroTubeVolumeBound) : SubdataAndModularForms.boundedIntegralFromGaloisBound := by
   intro e
   obtain ⟨c, hc⟩ := hControl5 e
   refine ⟨|c|, fun t k B a ht hi hO hM => ?_⟩

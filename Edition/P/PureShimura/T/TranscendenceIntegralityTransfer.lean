@@ -8,7 +8,7 @@ import P.PureShimura.P.PolynomialSizeAndChartStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H.F
+namespace PureShimura2.ModelValuationsAndHeights.H.F
 open MvPolynomial W W.Closure4 A V K
 open Siegel2.F (AlgNumbers)
 
@@ -105,4 +105,4 @@ theorem chart_integrality_from_bridge_holds : ChartIntegralityFromBridge := fun 
   refine Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (by omega) (p (by omega) (by gcongr))) (p (by omega) h1))
     ((Nat.pow_le_pow_right (by omega) h1).trans (Nat.pow_le_pow_left (Nat.lt_two_pow_self.trans_le (p (by omega) h1)) _))) (by omega)⟩
 
-end PureShimura2.hLtMulDivSucc.H.F
+end PureShimura2.ModelValuationsAndHeights.H.F

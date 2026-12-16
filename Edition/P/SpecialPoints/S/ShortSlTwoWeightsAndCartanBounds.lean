@@ -30,14 +30,14 @@ theorem identities_of_sl2_and_cube_eq_zero {K A : Type} [Field K] [CharZero K] [
     linear_combination (norm := noncomm_ring) a3 * (H * H + 3 * H + 2) - F * hECubic * (H - 5) + F * F * a1 * (H + 1)⟩
 
 variable {G : Type} [LieRing G] [LieAlgebra ℝ G] {e h f y u v w : G} {l : ℝ}
-structure hBetaLe5 (e h f : G) : Prop where
+structure IsShortSlTwoTriple (e h f : G) : Prop where
   c : ∀ u : G, ⁅e, ⁅e, ⁅e, u⁆⁆⁆ = 0
   hBracketEF : ⁅e, f⁆ = h
   he : ⁅h, e⁆ = (2 : ℝ) • e
   hf : ⁅h, f⁆ = (-2 : ℝ) • f
 
-namespace hBetaLe5
-variable (T : hBetaLe5 e h f)
+namespace IsShortSlTwoTriple
+variable (T : IsShortSlTwoTriple e h f)
 include T
 theorem adjoint_weight_identities (u : G) : ⁅e, ⁅e, ⁅h, u⁆⁆⁆ = (-2 : ℝ) • ⁅e, ⁅e, u⁆⁆ ∧
     ⁅h, ⁅h, ⁅h, ⁅h, ⁅h, u⁆⁆⁆⁆⁆ = (5 : ℝ) • ⁅h, ⁅h, ⁅h, u⁆⁆⁆ - (4 : ℝ) • ⁅h, u⁆ := by
@@ -69,19 +69,19 @@ theorem exists_scaled_trace_projection (u : G) : ∃ a b c d g : G, u = a + b + 
   refine ⟨s 0 (1 / 12) (-1 / 24) (-1 / 12) (1 / 24), s 0 (-2 / 3) (2 / 3) (1 / 6) (-1 / 6), s 1 0 (-5 / 4) 0 (1 / 4),
     s 0 (2 / 3) (2 / 3) (-1 / 6) (-1 / 6), s 0 (-1 / 12) (-1 / 24) (1 / 12) (1 / 24), ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
   simp only [s, lie_add, lie_smul, (T.adjoint_weight_identities u).2] <;> module
-end hBetaLe5
+end IsShortSlTwoTriple
 
 variable {κ : G →ₗ[ℝ] G →ₗ[ℝ] ℝ} {θ : G →ₗ[ℝ] G}
 theorem killing_eq_zero_of_weight_sum_ne_zero (C : IsZeroWeightSupported κ θ) {k : ℝ} (a : ⁅h, u⁆ = l • u) (b : ⁅h, v⁆ = k • v) (n : l + k ≠ 0) : κ u v = 0 := by
   have := C.inv2 h u v
   simp only [a, b, map_smul, LinearMap.smul_apply, smul_eq_mul] at this
   exact (mul_eq_zero.1 (by linarith)).resolve_left n
-theorem hBetaLe5.eq_zero_of_orthogonal_opposite_weight (T : hBetaLe5 e h f) (C : IsZeroWeightSupported κ θ) (a : ⁅h, u⁆ = l • u) (n : ∀ w, ⁅h, w⁆ = -l • w → κ w u = 0) : u = 0 := by
+theorem IsShortSlTwoTriple.eq_zero_of_orthogonal_opposite_weight (T : IsShortSlTwoTriple e h f) (C : IsZeroWeightSupported κ θ) (a : ⁅h, u⁆ = l • u) (n : ∀ w, ⁅h, w⁆ = -l • w → κ w u = 0) : u = 0 := by
   have z : ∀ (k : ℝ) w, ⁅h, w⁆ = k • w → κ u w = 0 := fun k w b =>
     (eq_or_ne (l + k) 0).elim (fun c => (C.symm _ _).trans (n w (by rwa [neg_eq_of_add_eq_zero_right c]))) (killing_eq_zero_of_weight_sum_ne_zero C a b)
   obtain ⟨a, b, c, d, g, s, a1, hbNuNonneg, c1, d1, g1⟩ := T.exists_scaled_trace_projection (θ u)
   exact C.eq_zero_of_self_eq_zero (by simp only [IsZeroWeightSupported.mk_eq_of_eventuallyEq, s, map_add, z _ _ a1, z _ _ hbNuNonneg, z _ _ c1, z _ _ d1, z _ _ g1, add_zero, neg_zero])
-theorem hBetaLe5.enc2 (T : hBetaLe5 e h f) (C : IsZeroWeightSupported κ θ) (n : ∀ w, ⁅h, w⁆ = (2 : ℝ) • w → κ w u = 0) : ∃ b c d g : G, u = b + c + d + g ∧
+theorem IsShortSlTwoTriple.enc2 (T : IsShortSlTwoTriple e h f) (C : IsZeroWeightSupported κ θ) (n : ∀ w, ⁅h, w⁆ = (2 : ℝ) • w → κ w u = 0) : ∃ b c d g : G, u = b + c + d + g ∧
     ⁅h, b⁆ = (-1 : ℝ) • b ∧ ⁅h, c⁆ = (0 : ℝ) • c ∧ ⁅h, d⁆ = (1 : ℝ) • d ∧ ⁅h, g⁆ = (2 : ℝ) • g ∧
       ((∀ w, ⁅h, w⁆ = (1 : ℝ) • w → κ w u = 0) → b = 0) := by
   obtain ⟨a, b, c, d, g, rfl, a1, hbNuNonneg, c1, d1, g1⟩ := T.exists_scaled_trace_projection u
@@ -91,7 +91,7 @@ theorem hBetaLe5.enc2 (T : hBetaLe5 e h f) (C : IsZeroWeightSupported κ θ) (n 
   exact ⟨b, c, d, g, by rw [zero_add], hbNuNonneg, c1, d1, g1, fun n => T.eq_zero_of_orthogonal_opposite_weight C hbNuNonneg fun w m => by
     rw [neg_neg] at m
     simpa [killing_eq_zero_of_weight_sum_ne_zero C m c1 (by norm_num), killing_eq_zero_of_weight_sum_ne_zero C m d1 (by norm_num), killing_eq_zero_of_weight_sum_ne_zero C m g1 (by norm_num)] using n w m⟩
-theorem hBetaLe5.lift (T : hBetaLe5 e h f) (C : IsZeroWeightSupported κ θ) (a : ⁅h, u⁆ = (1 : ℝ) • u) (b : ⁅h, v⁆ = (2 : ℝ) • v)
+theorem IsShortSlTwoTriple.lift (T : IsShortSlTwoTriple e h f) (C : IsZeroWeightSupported κ θ) (a : ⁅h, u⁆ = (1 : ℝ) • u) (b : ⁅h, v⁆ = (2 : ℝ) • v)
     (n : ∀ w, ⁅h, w⁆ = (1 : ℝ) • w ∨ ⁅h, w⁆ = (2 : ℝ) • w → κ w (θ (h + u + v)) = 0) : θ (h + u + v) = -(h + u + v) := by
   obtain ⟨b', c, d, g, s, -, c1, d1, g1, z⟩ := T.enc2 C fun w m => n w (.inr m)
   obtain rfl := z fun w m => n w (.inl m)
@@ -129,7 +129,7 @@ theorem cartan_form_lie_y (u v : G) : cartanInnerProduct κ θ u ⁅y, v⁆ = κ
 theorem twisted_form_self_eq_bracket_formula (u : G) : cartanInnerProduct κ θ u u = 2 * cartanInnerProduct κ θ ⁅y, u⁆ ⁅y, u⁆ - κ u u := by
   rw [P.cartan_form_lie_y, P.inv2, IsZeroWeightSupported.mk_eq_of_eventuallyEq, P.exceptionRateNNReal, map_add, map_smul, smul_eq_mul]; ring
 theorem complement_mul_add (u : G) : cartanInnerProduct κ θ ⁅y, ⁅y, u⁆⁆ ⁅y, ⁅y, u⁆⁆ = cartanInnerProduct κ θ ⁅y, u⁆ ⁅y, u⁆ := by rw [P.cartan_form_lie_y, P.cartan_form_lie_y, P.inv2, P.finalCost, map_neg, neg_neg]
-theorem neg2 (T : hBetaLe5 e h f) {c : G} (a : ⁅h, u⁆ = (1 : ℝ) • u) (b : ⁅h, v⁆ = (2 : ℝ) • v) (d : ⁅h, c⁆ = (2 : ℝ) • c)
+theorem neg2 (T : IsShortSlTwoTriple e h f) {c : G} (a : ⁅h, u⁆ = (1 : ℝ) • u) (b : ⁅h, v⁆ = (2 : ℝ) • v) (d : ⁅h, c⁆ = (2 : ℝ) • c)
     (m : ⁅y, h + u + v - ⁅y, c⁆⁆ = 0) : θ (h + u + v) = -(h + u + v) := T.lift P.toIsZeroWeightSupported a b fun w n => by
   obtain ⟨l, hlPos, n⟩ : ∃ l : ℝ, 0 < l ∧ ⁅h, w⁆ = l • w := n.elim (⟨1, one_pos, ·⟩) (⟨2, two_pos, ·⟩)
   have := P.inv2 c w y
@@ -139,7 +139,7 @@ theorem neg2 (T : hBetaLe5 e h f) {c : G} (a : ⁅h, u⁆ = (1 : ℝ) • u) (b 
   simpa [killing_eq_zero_of_weight_sum_ne_zero P.toIsZeroWeightSupported n (k := 0) (v := h) (by simp) (by linarith), killing_eq_zero_of_weight_sum_ne_zero P.toIsZeroWeightSupported n a (by linarith),
     killing_eq_zero_of_weight_sum_ne_zero P.toIsZeroWeightSupported n b (by linarith)] using this.symm
 variable [FiniteDimensional ℝ G]
-theorem star (T : hBetaLe5 e h f) (hy : ∀ a m w : G, ⁅y, m⁆ = a → ⁅y, a⁆ = -m → ⁅h, w⁆ = (1 : ℝ) • w → ∀ ε > 0, ∃ (t : ℝ) (θ' : G →ₗ[ℝ] G),
+theorem star (T : IsShortSlTwoTriple e h f) (hy : ∀ a m w : G, ⁅y, m⁆ = a → ⁅y, a⁆ = -m → ⁅h, w⁆ = (1 : ℝ) • w → ∀ ε > 0, ∃ (t : ℝ) (θ' : G →ₗ[ℝ] G),
     IsZeroWeightSupported κ θ' ∧ cartanInnerProduct κ θ' w w ≤ ε ∧ θ' (m + t • ⁅e, a⁆ - (t ^ 2 / 2) • ⁅e, ⁅e, m⁆⁆) = -(m + t • ⁅e, a⁆ - (t ^ 2 / 2) • ⁅e, ⁅e, m⁆⁆)) :
     ∃ u v c : G, ⁅h, u⁆ = (1 : ℝ) • u ∧ ⁅h, v⁆ = (2 : ℝ) • v ∧ ⁅h, c⁆ = (2 : ℝ) • c ∧ ⁅y, h + u + v - ⁅y, c⁆⁆ = 0 := by
   have C := P.toIsZeroWeightSupported
@@ -226,7 +226,7 @@ theorem bound_of_iterated_halving {S : G → Prop} {φ ν : G → ℝ} {B c : �
   obtain ⟨j, hj⟩ := pow_unbounded_of_one_lt B one_lt_two
   exact (k j u m).trans (mul_le_mul_of_nonneg_right (add_le_add_left ((div_le_one (by positivity)).2 hj.le) _) (n u))
 
-theorem weighted_cartan_sq_le (P : CoordinateFamily κ θ y) (T : hBetaLe5 e h f) (ν : Seminorm ℝ G) {c t : ℝ} (c1 : 1 ≤ c) (t0 : 0 ≤ t)
+theorem weighted_cartan_sq_le (P : CoordinateFamily κ θ y) (T : IsShortSlTwoTriple e h f) (ν : Seminorm ℝ G) {c t : ℝ} (c1 : 1 ≤ c) (t0 : 0 ≤ t)
     (monoElt : ∀ a b, ν ⁅a, b⁆ ≤ c * (ν a * ν b)) (killingBilin : ∀ a, -κ a a ≤ (c * ν a) ^ 2) (hyQuadBound : cartanInnerProduct κ θ y y ≤ c ^ 2)
     (ne : ∀ u, ν ⁅e, u⁆ ≤ c * ν u) (hfBracketBound : ∀ u, ν ⁅f, u⁆ ≤ c * ν u)
     (hy : ∀ u m, m = ⁅y, u - (t ^ 2 / 2) • ⁅e, ⁅e, u⁆⁆ - ⁅y, t • ⁅e, u⁆⁆⁆ → cartanInnerProduct κ θ m m ≤ (c * ν u) ^ 2) (l : ℤ)

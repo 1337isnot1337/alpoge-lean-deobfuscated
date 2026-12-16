@@ -7,7 +7,7 @@ approximation bounds for complex structures.
 import P.PureShimura.A.AdjointPairsUnderPositiveForms
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.SymplecticModel
+namespace PureShimura2.ModularFunctionBounds.SymplecticModel
 open Matrix Finset
 
 section
@@ -123,4 +123,4 @@ theorem HasCyclicBasis.exists_integer_posDef_combination (hMulLe17 : 2 ≤ T) (h
       _ = 2 * 2 * E ^ 5 := by ring
       _ ≤ E * E * E ^ 5 := by gcongr
       _ = _ := by ring
-end PureShimura2.hDivMulLe.SymplecticModel
+end PureShimura2.ModularFunctionBounds.SymplecticModel

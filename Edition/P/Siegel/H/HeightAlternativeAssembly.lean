@@ -246,7 +246,7 @@ section
 namespace Siegel2.uniformHeightOrSubspace.AnalyticRigidity
 open Matrix Complex
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 HasIntegralHeightBound)
 set_option maxHeartbeats 1600000 in
 theorem explicit_cost_le_pow_of_bounded_params (n c2 finiteness_branch_of_auxiliary_results slotLabels widthFactor hPowerLower2 R₀ : ℕ) (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hNLeR3 : n ≤ R₀) (hC2Le7 : c2 ≤ R₀) (hBranchLe : finiteness_branch_of_auxiliary_results ≤ R₀) (hSlotsLe : slotLabels ≤ R₀) (hThresholdLe : widthFactor ≤ R₀) (hPowerLowerLe : hPowerLower2 ≤ R₀) :
     ∃ c : ℕ, c ≤ GrowthBounds.E 1 R₀ ∧ ∀ X, 2 ≤ X → ∀ l N, l ≤ hFixQ n c2 X ^ hPowerLower2 → N ≤ (X + l) ^ slotLabels →
@@ -479,7 +479,7 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace.AnalyticRigidity
 open Matrix Complex NumberField IsDedekindDomain
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 HasIntegralHeightBound)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 theorem exists_index_layout_realizing_values (g M : ℕ) : ∃ (m : ℕ) (I : BoundedIndexData g M m), m = 4 * (M ^ (2 * g) + 1) ∧ ∀ (F : Type) (z ζ χ χ' : F) (u u' ρ ρ' : LayeredIndex g M → F),
     ∃ ξ : Fin m → F, ξ I.z = z ∧ ξ I.ζ = ζ ∧ ξ I.χ = χ ∧ ξ I.χ' = χ' ∧ (∀ c, ξ (I.u c) = u c) ∧
@@ -570,7 +570,7 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace.AnalyticRigidity
 open Matrix Complex NumberField
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 HasIntegralHeightBound)
 variable {g M : ℕ}
 theorem prime_log_sum_bound (hC : BoundedTorsionLevels) (hH : boundedFieldExtensionStatement) (h1 : InertiaRelationAtAlgebraicPoint) (hIndexJ : CartanConjugacy) (hTenPowLe3 : ThetaGaloisTransportAndAlgebraicity) (lv : logT g M) (R₀ : ℕ) (hR : GrowthBounds.ScaleAtLeast65536 R₀)
     (hHeightAlt : GrowthBounds.HeightAlternativeHypotheses g M R₀) : ∃ c : ℕ, c ≤ GrowthBounds.E 32 R₀ ∧ ∀ (τ : CoordinateFamily g) (k : ComplexSubfield)
@@ -796,7 +796,7 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace.AnalyticRigidity
 open Matrix Complex NumberField
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 HasIntegralHeightBound)
 variable {g M : ℕ}
 theorem combine_classification_and_both_cases : BoundedTorsionLevels → InertiaRelationAtAlgebraicPoint → RamifiedDigitRelation → CartanConjugacy → boundedCommonFieldExtension → boundedFieldExtensionStatement → ThetaGaloisTransportAndAlgebraicity → SpecialLieStructure → AdaptedProfileScheme → HeightGapAlternative := by
   intro hC h1 h2 hIndexJ hB hH hT h5 _ g M lv R₀ hR hHeightAlt
@@ -906,7 +906,7 @@ end
 section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 HasIntegralHeightBound)
 theorem explicit_tower_of_inputs : LogDiscriminantPrimeSumBound → EffectiveConductorInertiaBound → HeightGapAlternative → ThetaMatrixArithmetic.IntegralScalingHeightBound → MinimalLieDomainProperties → GrowthBounds.algebraicRelationHeightBound := by
   intro hD hDegreeHyp hExistsConst3 hF hL g M R₀ lv hHeightAlt
   have hR := hHeightAlt.1.hundred_le_lam

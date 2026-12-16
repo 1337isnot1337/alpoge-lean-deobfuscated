@@ -10,7 +10,7 @@ import P.PureShimura.E.EffectiveArithmeticInputStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix Complex MvPolynomial
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix)
@@ -208,4 +208,4 @@ def thetaFrameAssembly : Prop := GaloisTransportOfLieDomains → LevelThreeSpeci
 def integralDerivationConsequence : Prop := heightSubmodule → logDerivIntegralityExtends
 def uniformFromCore : Prop := ∀ S, boundedSectionSpan → boundedPointVanishingCriterion → boundedHeightBasis → thetaFrameFromSpanningSections S → RationalImageAndCanonicalHeightBound S → boundedIntegralityClosure → existsGoodWronskianScalar → heightBound24 → crossIntegralityBound → uniformDimensionWitnessBound → embeddingFactorizationBound → ModelProjectiveEmbeddingBounds S
 
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

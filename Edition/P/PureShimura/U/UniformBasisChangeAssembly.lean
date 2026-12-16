@@ -8,9 +8,9 @@ import P.PureShimura.B.BoundedCoordinateDescentData
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.Ab.H
+namespace PureShimura2.ModularFunctionBounds.Ab.H
 export PureShimura2.FurtherProperties (IsBoundedAlgebraic HasBoundedRepresentative siegelKernelSpanBound IntegralBoundedRelation Condition BoundedSeminormKernelGenerators boundedCoordinateWitness thetaHeightFromCommutingMatrices LinearDescentOfTrivialTorsionFiber ComplexStructureAlgebraicBound JointCoefficientBound TransformationBound IntegralBasisChange BoxColumnHeightBound denominatorBound ThetaSpanInductionStep uniformDegreeBoundStatement StructuralData boundedProjectiveInversePolynomials thetaRatioHeightBound existsGradedFamily boundedHeightBasis)
-open Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData
+open Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn FrameworkConditions HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance)
 open Siegel2 (CoordinateFamily MatrixFamily)
@@ -200,4 +200,4 @@ theorem global_construction_of_inputs (cn : ProjectiveThetaImageInvariance) (mu 
     (h g η D ι X t B α r τ M (u * k) T s down2 hLeY ex M0 hCubeMul hkLe3 pl _ (le_trans ?_ (this.trans_eq (by push_cast; rfl))))
   exact_mod_cast Nat.pow_le_pow_left (by omega) _
 
-end PureShimura2.hDivMulLe.Ab.H
+end PureShimura2.ModularFunctionBounds.Ab.H

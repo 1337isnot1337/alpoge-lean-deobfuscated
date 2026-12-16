@@ -26,7 +26,7 @@ private theorem exists_analytic_lift (F : UniformizationData A e g) (F' : Unifor
   obtain ⟨T, k⟩ := exists_linear_lift_of_geometric_hom (A := model5 A) (B := model5 B) (e := e) (t := F.parameter) (t' := F'.parameter)
     (u := F.exp) (u' := F'.exp) h ⟨F.uniformization2.1, F.uniformization2.2, F.uniformization2.3, F.uniformization2.4⟩
     ⟨F'.uniformization2.1, F'.uniformization2.2, F'.uniformization2.3, F'.uniformization2.4⟩
-  exact ⟨T, fun P z p => (Hypotheses.hSizeBound8.ext_map_eq_map h rfl rfl P).symm.trans ((congrArg _ p).trans (k z))⟩
+  exact ⟨T, fun P z p => (Hypotheses.GeometricBaseChange.ext_map_eq_map h rfl rfl P).symm.trans ((congrArg _ p).trans (k z))⟩
 
 private theorem exists_hom_of_exp_kernel [NumberField K] (F : UniformizationData A e g) (F' : UniformizationData B e g') {T : Matrix _ _ ℂ}
     (k : ∀ z, F.exp z = 0 → F'.exp (T *ᵥ z) = 0) : ∃ φ : GeometricPoint2 A →+ GeometricPoint2 B, IsGeometricHom φ ∧

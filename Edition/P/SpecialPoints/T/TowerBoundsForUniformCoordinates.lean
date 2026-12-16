@@ -9,7 +9,7 @@ import P.SpecialPoints.A.AckermannIterationScaleCalculus
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.F.hMulLe17
+namespace PureShimuraBounds2.F.TowerBounds
 open PureShimura2 PureShimura2.Datum2
 variable {a b k t x κ : ℕ}
 
@@ -116,4 +116,4 @@ theorem adjoin_eq_top_of_tower_generators : AutomorphicZilberPinkReduction := fu
     (ok.hcLe2 D _ M _ sd (hSCover D) l) (by omega) ((N.nm D M _ sd l).r.trans (ok.inducedMap.1.hAtZero3 _)) (k.trans k') (by omega))
   exact ⟨q, θ', ζ, u⟩
 
-end PureShimuraBounds2.F.hMulLe17
+end PureShimuraBounds2.F.TowerBounds

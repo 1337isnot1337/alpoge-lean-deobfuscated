@@ -138,7 +138,7 @@ theorem lift (hRelation3 : BoundedRelationPrimeExtension) (hR : ScaleAtLeast6553
     ((F.hSegment s.S'.θ s.i' W).comap (specializeLeft2 s.a)) ⟨Ideal.comap_isPrime _ _, fun P h =>
       (eval_partial_eval _ _ P).symm.trans ((hMemIdealIff _).1 (Ideal.mem_comap.1 h) _ periodVector3 s.ne.2),
       fun f a b => Ideal.mem_comap.2 <| (hMemIdealIff _).2 fun τ t1 t2 => by
-        obtain ⟨P, p1, p2, hPSpec⟩ := exists_weighted_homogenization FrobeniusProjectiveFiltration.hTwoLeShift.two_pow_mono a s.i'
+        obtain ⟨P, p1, p2, hPSpec⟩ := exists_weighted_homogenization FrobeniusProjectiveFiltration.PolynomialCoefficientEstimates.two_pow_mono a s.i'
         have hLeSelf : Le 0 (E 2 R) (E 2 R) := Le.pairSub le_rfl
         rw [eval_partial_eval, eval_map_int_cast_eq_aeval, ← hPSpec _ _ (div_self t2), weighted_zero_iff_proportional _ p2 (proportional_normalized t2)]
         refine (hWCompat t1).2 P ⟨⟨p1.mono (GrowthBounds.le_E_succ_of_Le hR (hLeSelf.add hLeSelf).mono) ?_, _, p2⟩, ?_⟩

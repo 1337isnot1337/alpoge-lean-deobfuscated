@@ -95,9 +95,9 @@ theorem pow (x : ShiftedNatPowerBound a f) (k : ℕ) : ShiftedNatPowerBound (a *
   pow_mul (N + 2) a k ▸ Nat.pow_le_pow_left (x N) k
 theorem comp (x : ShiftedNatPowerBound a f) (y : ShiftedNatPowerBound b h) : ShiftedNatPowerBound ((b + 2 + 1) * a) fun N => f (h N) := fun N =>
   (x _).trans ((y.add (const 2)).pow a N)
-theorem rowSchedule (κ : Type) [Fintype κ] : ShiftedNatPowerBound ((Fintype.card κ).factorial + (1 + 1 + 1) * Fintype.card κ) (hCoordBounds.rowSchedule κ) :=
+theorem rowSchedule (κ : Type) [Fintype κ] : ShiftedNatPowerBound ((Fintype.card κ).factorial + (1 + 1 + 1) * Fintype.card κ) (ParabolicLieAlgebraBounds.rowSchedule κ) :=
   (const _).mul ((id2.add (const 1)).pow _)
 theorem quadratic_schedule_bound (κ : Type) [Fintype κ] : ShiftedNatPowerBound ((Fintype.card κ + (1 + 1) + 2 + 1) *
-    ((Fintype.card κ).factorial + (1 + 1 + 1) * Fintype.card κ)) (hCoordBounds.quadratic_schedule_bound κ) := (rowSchedule κ).comp ((const _).mul (id2.mul id2))
+    ((Fintype.card κ).factorial + (1 + 1 + 1) * Fintype.card κ)) (ParabolicLieAlgebraBounds.quadratic_schedule_bound κ) := (rowSchedule κ).comp ((const _).mul (id2.mul id2))
 end ShiftedNatPowerBound
 end MixedShimura2

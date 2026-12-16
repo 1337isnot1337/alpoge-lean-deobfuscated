@@ -9,7 +9,7 @@ import P.PureShimura.P.PeriodicAnalyticDescentToPolydisc
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+namespace PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity
 open Complex Filter Topology Metric
 
 theorem reduce2 {P : ℝ} (P0 : 0 < P) (x : ℝ) : ∃ (n : ℤ) (r : ℝ), 0 ≤ r ∧ r ≤ P ∧ x = P * n + r :=
@@ -61,4 +61,4 @@ theorem exists_factor_pow_analytic_nonvanishing {E : Type} [NormedAddCommGroup E
   exact (natCast_le_analyticOrderAt (s Θ a 0 (mem_ball_self hRadiusPos))).2 ⟨_, s H h1 0 (mem_ball_self hRadiusPos),
     mem_of_superset (ball_mem_nhds 0 hRadiusPos) fun q m => (h2 (q, p.2) ⟨m, hp.2⟩).trans (by rw [sub_zero, smul_eq_mul])⟩
 
-end PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+end PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity

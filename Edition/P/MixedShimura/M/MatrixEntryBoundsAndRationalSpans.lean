@@ -8,7 +8,7 @@ import P.MixedShimura.B.BlockParabolicLieAlgebra
 set_option autoImplicit false
 set_option linter.deprecated false
 noncomputable section
-namespace MixedShimura2.hCoordBounds
+namespace MixedShimura2.ParabolicLieAlgebraBounds
 open Matrix Complex Siegel2 Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
@@ -171,4 +171,4 @@ theorem exists_poly_bound_lie_components (l1 : coefficientNorm2) (routing_lower_
     rw [← e1, symPart_blocks, ← (b2 rfl rfl).2 rfl]
     exact (components_mem_of_grading_normalizes m1 hp hw b1).2.2
 
-end MixedShimura2.hCoordBounds
+end MixedShimura2.ParabolicLieAlgebraBounds

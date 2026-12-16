@@ -10,7 +10,7 @@ import P.MixedShimura.H.HeightsOfThetaValueVectors
 set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.MixedArithmeticBounds
-open Matrix Complex NumberField Siegel2 Siegel2.hErrorNonneg2
+open Matrix Complex NumberField Siegel2 Siegel2.ThetaAndLieBounds
 open MixedShimura2.Special2 (beta2 depth4 projectiveHeight coordinateRatio ht specializationData4 GlobalSections2)
 open ThetaMatrixArithmetic (IntLatticeEnd queryKey)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -99,12 +99,12 @@ theorem size_at_most_of_transformed (x : Ext) {γ : SubFamily (g + r)} (hγ : Fi
   have c := duplication_normalizer_inf hPullCompat hRedInput hGammaProperties ((hRedInput g r _ hGammaProperties).2.2.1 ⊥ T hT)
   rw [← (f.hL2 _).1] at c
   refine ((hRedInput g r _ (hRedInput g r _ hGammaProperties).1).2.2.2 (beta2 ⊥ (act2 γ.1 T)) _ fun A => ?_).1 γ⁻¹ (inv_eq_left_inv (by
-    rw [← hErrorNonneg2.T.rat_matrix_mul, ← Submonoid.coe_mul, inv_mul_cancel]; exact hErrorNonneg2.T.rat_matrix_one)) N ⟨1, fun j => one_mulVec _,
+    rw [← ThetaAndLieBounds.T.rat_matrix_mul, ← Submonoid.coe_mul, inv_mul_cancel]; exact ThetaAndLieBounds.T.rat_matrix_one)) N ⟨1, fun j => one_mulVec _,
       h.trans (Submodule.span_mono fun A h => And.intro h.1 (h.2.imp fun B h => And.intro h.1 ?_))⟩
   · refine Iff.trans ?_ (c _).symm
     simp only [nonsing_inv_nonsing_inv _ u, mul_assoc, mul_nonsing_inv_cancel_left _ _ u, mul_nonsing_inv _ u, mul_one]
     rfl
-  · rw [inv_one, show intToRat (1 : SubFamily (g + r)).1 = 1 from hErrorNonneg2.T.rat_matrix_one, one_mul, mul_one]
+  · rw [inv_one, show intToRat (1 : SubFamily (g + r)).1 = 1 from ThetaAndLieBounds.T.rat_matrix_one, one_mul, mul_one]
     exact h.2
 
 theorem mixed_bounds_from_normalizer : MixedBoundsFromNormalizerData := by

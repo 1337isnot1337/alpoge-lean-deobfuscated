@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.J
+namespace PureShimura2.SubdataAndModularForms.J
 open Matrix Complex Filter Topology Metric HermitianTransfer.B PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P PureShimura2.LinearGroup.Ab PureShimura2.heightSubmodule.P
 open PureShimura2.W (directionalDeriv domainComplexDimension Int IsNondegenerate2 isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData ExpansionTermIndex CoordinateRankEmbedding norm2 IsReduced2 approxClosure IsTrivialOn isLieEmbeddingWithBasepoint IsGenericPair reindexRat realSquareMatrix hasBoundedDenominator)
 open PureShimura2.FunctionalTranscendence (ThetaCoordinateChange)
@@ -23,7 +23,7 @@ open MvPolynomial (eval aeval IsHomogeneous)
 open Siegel2.FrobeniusProjectiveFiltration
 variable {D : Datum2} {M k w j : ℕ} {f : Vec2 D.n ℝ → ℂ} {Γ : Subgroup (IntGL D.n)} {κ : Type}
 theorem bounded_coordinate_embedding_holds (ch : N.BoundedFrobeniusPrime) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (cn : ProjectiveThetaImageInvariance) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (hDistLe6 : ThetaBaseExistence) (bp : BoundedWeightDominatingSections)
-    (fs : hDivMulLe.LinearProjectiveEmbedding) (hSeparating3 : SectionInterpolationVanishing) (hDivStep : holomorphicQuotientIsModular) (hDim10 : InvariantFormDimensionBound) (pr : QuotientGrowthBound) : BoundedCoordinateEmbedding := by
+    (fs : ModularFunctionBounds.LinearProjectiveEmbedding) (hSeparating3 : SectionInterpolationVanishing) (hDivStep : holomorphicQuotientIsModular) (hDim10 : InvariantFormDimensionBound) (pr : QuotientGrowthBound) : BoundedCoordinateEmbedding := by
   intro w₀ p₀ D₀ y₀ t₀ hInitialCondition n
   obtain ⟨c₁, H₁⟩ := bp n
   obtain ⟨c₂, H₂⟩ := hSeparating3 n
@@ -117,4 +117,4 @@ theorem bounded_coordinate_embedding_holds (ch : N.BoundedFrobeniusPrime) (hc : 
     have e : ∀ y ∈ D.X, φ y = eval 0 P := fun y m => by
       rw [p2 y m, ← zero_smul ℂ (θ y), TranscendenceData.toFiltration_smul2 p1, pow_zero, one_mul]
     exact fun y m => (e y m).trans (e _ base_point_mem_domain).symm
-end PureShimura2.hPowDiv2.J
+end PureShimura2.SubdataAndModularForms.J

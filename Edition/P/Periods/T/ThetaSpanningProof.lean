@@ -15,7 +15,7 @@ variable {g k : ℕ} {C : Type} [AddCommGroup C] {Γ : Subgroup (RingAut ℂ)} {
 theorem ThetaCoverData.translate_theta_by_kernel {l : V (Fin g)} (hl : X.map l = 0) (t : V (Fin g)) :
     translateWitt 1 (16 • l) (translateWitt 1 t (thetaChar X.Ω)) = ex (2 * sym ((16 : ℝ) • t) l) • translateWitt 1 t (thetaChar X.Ω) := by
   conv_rhs => rw [← (ThetaCoverData.is_lattice_theta_char (X := X)).2 l hl]
-  rw [translate_translate2, translate_translate2, add_comm, hBetaLe5.sym_antisymm _ t, sym_nsmul_right, hBetaLe5.sym_smul_left, smul_smul, ← hBetaLe5.ex_add]
+  rw [translate_translate2, translate_translate2, add_comm, PiIExponential.sym_antisymm _ t, sym_nsmul_right, PiIExponential.sym_smul_left, smul_smul, ← PiIExponential.ex_add]
   congr 2
   push_cast
   ring
@@ -43,8 +43,8 @@ theorem lattice_theta_spanning : LatticeThetaSpanning := by
       refine ih (fun b => (1 - ex (2 * sym ((16 : ℝ) • point2 a) l))⁻¹ * (c b *
         (ex (2 * sym ((16 : ℝ) • point2 b) l) - ex (2 * sym ((16 : ℝ) • point2 a) l)))) ?_ fun b hb h => hc b ?_ ?_
       · have e' := hF.2 l hl
-        conv_lhs at e' => rw [e, hBetaLe5.translate_finset_sum]
-        simp only [hBetaLe5.translate_smul, ThetaCoverData.translate_theta_by_kernel hl] at e'
+        conv_lhs at e' => rw [e, PiIExponential.translate_finset_sum]
+        simp only [PiIExponential.translate_smul, ThetaCoverData.translate_theta_by_kernel hl] at e'
         simp only [mul_smul, ← Finset.smul_sum, sub_smul, smul_sub, Finset.sum_sub_distrib, e',
           smul_comm (c _) (ex (2 * sym ((16 : ℝ) • point2 a) l)), ← e]
         rw [← smul_sub, eq_inv_smul_iff₀ ne, sub_smul, one_smul]

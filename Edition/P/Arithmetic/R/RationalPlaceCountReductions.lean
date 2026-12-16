@@ -12,7 +12,7 @@ public import P.Arithmetic.H.HeightAndFinitenessInputs
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open NumberField Height Module
 
 def HasUniformPlaneModelsByGenus : Prop := ∀ g : ℕ, 2 ≤ g → ∃ n : ℕ, ∀ (F : Type) [Field F] [CharZero F] (K : Type) [Field K]
@@ -49,4 +49,4 @@ def RationalPlaceBoundAssembly : Prop := HasUniformPlaneModelsByGenus → Degree
 
 def SmallModelAssembly : Prop := HasUniformPlaneModelsByGenus → SmallModelMono → FarPlacesFew Set.univ → ManyNearPlacesSmallModel Set.univ → ManyPointsSmallModel
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

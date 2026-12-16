@@ -10,7 +10,7 @@ import P.PureShimura.H.HolomorphicMatrixEntriesAndChartVolume
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.E
+namespace PureShimura2.SubdataAndModularForms.E
 open Matrix Complex PureShimura2.L Metric Finset
 open W (isIrreducibleDatum boundedIntegralGeneratorData realSquareMatrix IsReduced2 isLieEmbeddingWithBasepoint IsTrivialOn norm2)
 open EntrywiseAnalyticAt (hasFamilySizeWithAdvice blockMinGram tensor2)
@@ -225,4 +225,4 @@ theorem auxNode : genericPairAssembly := fun tr hGen gp nu localCharts_of_scaled
   exact pow_le_pow_right₀ (by linarith) ((Nat.mul_le_mul_left _ (by omega : k + 1 ≤ 2 * k)).trans
     ((mul_assoc _ _ _).ge.trans (Nat.mul_le_mul_right _ (by omega))))
 
-end PureShimura2.hPowDiv2.E
+end PureShimura2.SubdataAndModularForms.E

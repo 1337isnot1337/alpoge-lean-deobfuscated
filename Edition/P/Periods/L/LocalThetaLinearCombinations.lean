@@ -68,7 +68,7 @@ theorem exists_local_theta_linear_combination : ThetaRatioFunctionExpansion := b
       have d₀ : d ≠ 0 := fun o => (theta_level_projective_immersion s (even_iff_two_dvd.2 (.trans (by decide) hBound)) hM.ne').2
         (remaining_condition Ω b) (funext fun c => by simpa [o] using congrFun hd c)
       simp only [Function.comp, T.symm_apply_apply, v, s.shifted_eq_exp_smul, Pi.smul_apply, smul_eq_mul, mul_assoc,
-        mul_div_mul_left _ _ hKappaInj, mul_left_comm (thetaCharacteristicPhase _), mul_div_mul_left _ _ (hBetaLe5.ex_ne_zero _), map_div₀, map_mul,
+        mul_div_mul_left _ _ hKappaInj, mul_left_comm (thetaCharacteristicPhase _), mul_div_mul_left _ _ (PiIExponential.ex_ne_zero _), map_div₀, map_mul,
         phase, congrFun hd, mul_div_mul_left _ _ d₀]
   refine ⟨n, a, fun k => (A.toOver.left.germToFunctionField O).hom (f k), fun V₀ o ⟨z₀, m⟩ =>
     ⟨fun k z => ev (CoordinateFamily.schemeHom (A := B) (u (T z))) O (f k),

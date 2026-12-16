@@ -8,7 +8,7 @@ import P.PureShimura.A.ArithmeticGroupRigidityInputs
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open RealInnerProductSpace W
 section
 variable {H G : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
@@ -112,4 +112,4 @@ theorem invariant_projection_statement : HeisenbergMatrixCoefficient := by
   have b := mul_le_mul_of_nonneg_right (abs_le_of_sq_le_sq' (hIterate j).2 (norm_nonneg u)).2 (norm_nonneg v)
   nlinarith [mul_le_mul_of_nonneg_left e (show (0 : ℝ) ≤ 2 ^ j by positivity)]
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

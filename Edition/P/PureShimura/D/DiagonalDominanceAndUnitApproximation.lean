@@ -9,7 +9,7 @@ import P.PureShimura.A.ArithmeticPeriodDomainDatum
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+namespace PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity
 open NumberField InfinitePlace Module
 open Fintype (card)
 
@@ -83,4 +83,4 @@ theorem exists_units_convex_combination_spanning [IsTotallyReal K] (h : 1 < finr
   rw [Finset.card_univ, nsmul_eq_mul, ← div_le_one δ0, mul_comm, mul_div_assoc]
   linarith [mul_nonneg n0 (zero_le_one.trans d1.le)]
 
-end PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+end PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity

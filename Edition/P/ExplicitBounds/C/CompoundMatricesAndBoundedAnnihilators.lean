@@ -8,7 +8,7 @@ import P.ExplicitBounds.C.CauchyBinetAndCompoundMatrixAction
 section
 
 noncomputable section
-namespace ArithBounds.SubspaceTheorem2.hHouse4
+namespace ArithBounds.SubspaceTheorem2.FiltrationPlaceBounds
 open Matrix
 
 variable {A : Type} [Field A] {n : ℕ}
@@ -358,4 +358,4 @@ theorem exists_bounded_nonzero_annihilator {N : ℕ} (hN : 1 ≤ N) {ι : Type} 
       Nat.add_sub_cancel]
     exact h
 
-end ArithBounds.SubspaceTheorem2.hHouse4
+end ArithBounds.SubspaceTheorem2.FiltrationPlaceBounds

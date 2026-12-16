@@ -10,7 +10,7 @@ import P.PureShimura.T.ThetaRatioIntegralityAndMainAssembly
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.extendLie.hDom5
+namespace PureShimura2.extendLie.ThetaModelValuation
 open Matrix PureShimura2.normProduct CompatibleTransport PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.MatrixGroup.AuxiliaryBounds.termModel PureShimura2.AsympMonotone.T
 open MatrixGroup (AuxiliaryBounds TorsionExponents Is harm)
 variable {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {K : TriBits} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {ε : m.κ ≃ Fin (C.r 3)} {W : CompatibleTransport D C s K}
@@ -82,4 +82,4 @@ theorem first_stage_iterated_of_inputs {ℱ : ℕ → ℕ} {S : Scheme2} (hGroun
   exact ⟨_, _, u, mk, cg M c, fun Ψ act _ _ => uniform_period_consequence2 A t heights_statement_holds binaryEncode hDelta.bigraded_power_criterion.hRelation3 lv L q baseVal mk (cg _ (hThreeCoprimeP.mul_left c)) semilinear_of_twist mv (fun f h =>
     (star T m _ p hDelta.bigraded_power_criterion.hRelation3 B σ Φ x q (intervalProjection2 M B c L q) semilinear_of_twist (fun a k h => i a h k) hPhiProp co pt rat (mv x x u (by rwa [pointToModel_eq_pr])
       (cg _ (hThreeCoprimeP.mul_left c)) fun k => (fx _ (le.2.2 (hXSat k))).symm) f h).imp_right And.left) pt act⟩
-end PureShimura2.extendLie.hDom5
+end PureShimura2.extendLie.ThetaModelValuation

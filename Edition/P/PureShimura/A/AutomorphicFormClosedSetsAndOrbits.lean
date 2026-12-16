@@ -62,7 +62,7 @@ theorem le_dim_iff_exists_indep (k1_2 : AdjointPairs) (k2 : OperatorAnticommutat
     refine ⟨Fin.cons c j, fun d P p z => ?_⟩
     have u : ∀ x : Fin (n + 1) → ℂ, x 0 ≠ 0 → aeval (fun i : Fin n => x i.succ / x 0) (aeval (Fin.cons 1 X : Fin (n + 1) → MvPolynomial (Fin n) ℂ) P) =
         (x 0)⁻¹ ^ d * aeval x P := fun x x0 => by
-      rw [comp_aeval_apply, ← hFamilyBound2.degree_scaleCols_le p]
+      rw [comp_aeval_apply, ← OrbitClosuresAndStabilizers.degree_scaleCols_le p]
       exact congrArg (aeval · P) (funext (Fin.cases (by simp [x0]) fun i => by simp [div_eq_inv_mul]))
     have := hj (aeval (Fin.cons 1 X : Fin (n + 1) → _) P) (by
       rintro _ ⟨x, ⟨q, x0⟩, rfl⟩
@@ -87,7 +87,7 @@ theorem eq_zero_of_triangular [Fintype ι] {𝓕 : ℕ → Set (A → ℂ)} {B :
     (hm : ∀ i j, m i j ∈ 𝓕 C) (hu : ∀ i, u i ∈ 𝓕 k) (hyPos : y₀ ∈ B) (d : ∀ i j, m i j y₀ = 0 ↔ i ≠ j)
     (z : ∀ y ∈ B, ∀ i, ∑ j, m i j y * u j y = 0) (i : ι) : ∀ y ∈ B, u i y = 0 := by
   classical
-  refine IsIntegralZeroSet.nz I (hFamilyBound2.det g hm) ⟨y₀, hyPos, ?_⟩ _ _ (hu i) fun y hy => mul_eq_zero.2 (or_iff_not_imp_left.2 fun n =>
+  refine IsIntegralZeroSet.nz I (OrbitClosuresAndStabilizers.det g hm) ⟨y₀, hyPos, ?_⟩ _ _ (hu i) fun y hy => mul_eq_zero.2 (or_iff_not_imp_left.2 fun n =>
     congrFun (Matrix.eq_zero_of_mulVec_eq_zero n (v := fun j => u j y) (funext (z y hy))) i)
   rw [← Matrix.IsDiag.diagonal_diag (A := Matrix.of fun i j => m i j y₀) fun i j n => (d i j).2 n, Matrix.det_diagonal]
   exact Finset.prod_ne_zero_iff.2 fun i _ e => (d i i).1 e rfl
@@ -155,7 +155,7 @@ theorem translate_eq_zero_iff (m : x ∈ T.Ω) : T.certificateBoxes g k f x = 0 
   div_eq_zero_iff.trans (or_iff_left (pow_ne_zero _ (T.spliceComm g g x m).1))
 theorem mem_forms_of_le (e : a ≤ b) (hf : f ∈ T.F a k) : f ∈ T.F b k := ⟨hf.1, fun γ c => hf.2 γ (T.anti e c)⟩
 theorem approxClosure_iff : T.approxClosure a W ↔ W ⊆ T.Ω ∧ ∀ y ∈ T.Ω, y ∉ W → ∃ k, ∃ f ∈ T.F a k, (∀ x ∈ W, f x = 0) ∧ f y ≠ 0 :=
-  hFamilyBound2.closed_iff.trans (and_congr_right fun l => forall₃_congr fun y m _ => ⟨fun ⟨f, p, q⟩ => let ⟨_, d⟩ := coord_poly_mem_weight_space (T.hFinMod a) p; ⟨_, f, d, q⟩,
+  OrbitClosuresAndStabilizers.closed_iff.trans (and_congr_right fun l => forall₃_congr fun y m _ => ⟨fun ⟨f, p, q⟩ => let ⟨_, d⟩ := coord_poly_mem_weight_space (T.hFinMod a) p; ⟨_, f, d, q⟩,
     fun ⟨k, f, p, q⟩ => let ⟨P, u, v⟩ := exists_homogeneous_zero_iff (T.hFinMod a) p
       ⟨_, ⟨k, P, u, fun _ => trivial, rfl⟩, fun x n => (v x (l n)).1 (q.1 x n), mt (v y m).2 q.2⟩⟩)
 theorem gammaOrbit_subset_of_closed (c : T.approxClosure a W) : hbMem (T.Γ a) W ⊆ W := by

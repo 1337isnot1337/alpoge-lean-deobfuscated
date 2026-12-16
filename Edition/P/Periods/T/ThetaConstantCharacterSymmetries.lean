@@ -13,7 +13,7 @@ open Transcendence.K AbelianVarietyArithmetic diagonalEqualizer.stepFiber
 
 variable {g M : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
-open hBetaLe5 in
+open PiIExponential in
 theorem theta_constant_of_negated_char (h : CellAssignment Ω) {b b' : LayeredIndex (Fin g) M} {l} (e : point2 b' = -point2 b + localShiftPoint l) :
     ArithmeticCore.AbelianHeights2.thetaConstant M Ω b' = ex (-2 * ((point2 b).1 ⬝ᵥ (localShiftPoint l).2) : ℝ) * ArithmeticCore.AbelianHeights2.thetaConstant M Ω b := by
   have c : ((l.1 ⬝ᵥ l.2 : ℤ) : ℝ) = (localShiftPoint l).1 ⬝ᵥ (localShiftPoint l).2 := by simp [localShiftPoint, dotProduct]
@@ -37,7 +37,7 @@ theorem exists_quarter_shifted_char {m : ℕ} (m₀ : m ≠ 0) (o : Fin g) (t : 
   · by_cases hj : j = o <;> simp [point2, hj] <;> field_simp <;> ring
   · simp [point2]; field_simp; ring
 
-open hBetaLe5 in
+open PiIExponential in
 theorem exists_sqrt_neg_one_of_theta_point (g₀ : g ≠ 0) (h : CellAssignment Ω) (M₀ : M ≠ 0) (h4 : 4 ∣ M) {L : Type} [Field L] {i : L →+* ℂ} {y}
     (hy : ArithmeticCore.AbelianHeights2.isScaledEmbedding i (ArithmeticCore.AbelianHeights2.thetaConstant M Ω) y) : ∃ x, i x = Complex.I := by
   obtain ⟨m, rfl⟩ := h4
@@ -88,7 +88,7 @@ theorem eighth_root_fixed_of_torsion_fixed (g₀ : g ≠ 0) {K : ComplexSubfield
   have k := pr 256 _ _ _ _ (by norm_num) (tor (Pi.single o 1, 0)) (tor (0, Pi.single o 1)) ⟨_, fx _ (tor _)⟩
     ⟨_, fx _ (tor _)⟩
   have s : sym ((256 : ℝ)⁻¹ • localShiftPoint (Pi.single o 1, 0)) ((256 : ℝ)⁻¹ • localShiftPoint (0, Pi.single o 1)) = 1 / 65536 := by
-    rw [hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right, hBetaLe5.sym_latticePoint]
+    rw [PiIExponential.sym_smul_left, PiIExponential.sym_smul_right, PiIExponential.sym_latticePoint]
     simp
     norm_num
   rw [ThetaArithmetic.T.IntegralBilinearForms.hbStep, LinearMap.mk₂_apply, s, ← ex_nat_mul, ← ex_nat_mul] at k

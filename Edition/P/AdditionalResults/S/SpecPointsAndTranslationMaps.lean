@@ -28,7 +28,7 @@ variable {K F M M' : ComplexSubfield} {A : AbelianVariety3 K} {B : AbelianVariet
   {j' : V (Fin g') →+ KernelTestBounds B e} {X : Ab M e ε (Fin g)} {Y : Ab M' e ε (Fin g')}
   {π : RatCharSpace (Fin g) →+ Hypotheses.GeometricPoint2 A} {π' : RatCharSpace (Fin g') →+ Hypotheses.GeometricPoint2 B}
 section
-open Limits hSizeBound8 MonObj
+open Limits GeometricBaseChange MonObj
 
 theorem exists_ringHom_of_mem_open_range {Z : Scheme.{0}} (y : Spec (.of ℂ) ⟶ Z) {R : CommRingCat.{0}} (θ : Spec R ⟶ Z)
     [IsOpenImmersion θ] (h : y (IsLocalRing.closedPoint ℂ) ∈ Set.range θ) :

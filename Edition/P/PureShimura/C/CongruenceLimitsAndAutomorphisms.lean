@@ -49,7 +49,7 @@ theorem affine_system_integralAut (h : LimitWitness S U₀ y k v E x w 𝔱 W) :
 theorem affine_system_uniformization (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) (h : LimitWitness S U₀ y k v E x w 𝔱 W) : CommutesWithGenerators D W :=
   uniformizationHoms_of_limit (caseIndex_of_affine_system h) fun z q j => congruence_commutes_with_centralizer2 eq_zero_of_posDef_conj (S.C D) (h.hIgnore j).1 z q _ (integerLogHeight j)
 omit [Fact l.Prime] in
-theorem isIrreducibleDatum_of_adicLift (h : hPowDiv2.hasBoundedRepresentationData D) : isIrreducibleDatum D := let ⟨_, _, _, _, _, _, _, _, d⟩ := h; d.cut.chartData2.1
+theorem isIrreducibleDatum_of_adicLift (h : SubdataAndModularForms.hasBoundedRepresentationData D) : isIrreducibleDatum D := let ⟨_, _, _, _, _, _, _, _, d⟩ := h; d.cut.chartData2.1
 theorem scalarSpan_le_of_mem {V : Set (Vec2 D.n ℚ_[l])} {N : centralizerSet D.n (isPrimrecApproximation l)} (h : ∀ a ∈ V, ε *ᵥ (padicAlgebraMap l ∘ a) ∈ N) : matrixImageSpan ε V ≤ N :=
   Submodule.span_le.2 fun _ ⟨a, u, e⟩ => e ▸ h a u
 theorem mem_scalarSpan_of_mem {V : Set (Vec2 D.n ℚ_[l])} {a} (h : a ∈ V) : ε *ᵥ (padicAlgebraMap l ∘ a) ∈ matrixImageSpan ε V := Submodule.subset_span ⟨a, h, rfl⟩

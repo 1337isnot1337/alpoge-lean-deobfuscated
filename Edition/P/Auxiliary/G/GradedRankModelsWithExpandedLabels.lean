@@ -11,7 +11,7 @@ public import P.Auxiliary.S.ShiftDataAndRealizationsPart2
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace AuxiliaryTheory.hFamily24
+namespace AuxiliaryTheory.GradedRankModels
 variable {T : Type} [Preorder T] (τ : ShiftData T) {ρ κ κ' : Type} [Fintype ρ] [Fintype κ] [Fintype κ']
 
 theorem r_zero_le (φ : ℝ) (l : κ → T) : τ.r φ (0 : Matrix ρ κ ℤ) l ≤ 0 := by
@@ -140,4 +140,4 @@ theorem rank_eq_original_of_below (hNonempty12 : 𝓛.Nonempty) {l : κ → T} (
   funext p
   exact expanded_label_of_below (hl p.1) p.2
 
-end AuxiliaryTheory.hFamily24
+end AuxiliaryTheory.GradedRankModels

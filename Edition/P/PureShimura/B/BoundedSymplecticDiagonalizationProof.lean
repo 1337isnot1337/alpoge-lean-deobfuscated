@@ -11,7 +11,7 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7
+namespace PureShimura2.PadicLevelBounds
 open Matrix
 open L (harm)
 section gen
@@ -36,7 +36,7 @@ section Torus
 variable {n : ℕ} {L : LieLattice2 n} {l : ℕ} [Fact l.Prime] {c a β : ℕ} {B : Prop} {δ w t : padicGL n l}
   (d : SameWeightHeightLe L l c a β B δ w t)
 end Torus
-theorem symplectic_diagonalization_of_bounds [PureShimuraBounds2.T.Sc] (hG : PureShimura2.hEAux7.T.GoodReductionBound2) : PureShimura2.hEAux7.T.BoundedSymplecticDiagonalization := by
+theorem symplectic_diagonalization_of_bounds [PureShimuraBounds2.T.Sc] (hG : PureShimura2.PadicLevelBounds.T.GoodReductionBound2) : PureShimura2.PadicLevelBounds.T.BoundedSymplecticDiagonalization := by
   intro c
   obtain ⟨constC, hGSpec⟩ := hG c
   refine ⟨0, fun C _ => ⟨2 * constC + 3, fun n L l _ a β B δ w t d => ?_⟩⟩
@@ -56,4 +56,4 @@ theorem symplectic_diagonalization_of_bounds [PureShimuraBounds2.T.Sc] (hG : Pur
     rw [e2]
     exact div_le_div_of_nonneg_right (pow_le_pow_right₀ hb1 (by omega)) (by positivity)
   · rw [e2]; exact vecBound_mono2 (torus_inv_vecBound_of_kt d hg hk y hy hb) (le_self_pow₀ hb1 (by omega))
-end PureShimura2.hEAux7
+end PureShimura2.PadicLevelBounds

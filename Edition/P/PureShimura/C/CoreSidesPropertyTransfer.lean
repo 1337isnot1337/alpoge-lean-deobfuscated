@@ -9,7 +9,7 @@ import P.PureShimura.P.ProjectiveBlockCoordinateLimitPoints
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H.LevelReduction
+namespace PureShimura2.ModelValuationsAndHeights.H.LevelReduction
 open MvPolynomial W V K
 open BoundedIntegralClosure (AlgebraicIntegers)
 open Siegel2.F (AlgNumbers)
@@ -33,7 +33,7 @@ theorem exists_poly_of_integralRootBound {τ : Type} [Fintype τ] {x : τ → �
   rw [Polynomial.eval₂_map, ← b]
   exact congrArg (P.eval₂ · _) (ringHom_ext (fun r => by simp [ι]) fun k => by simp)
 
-theorem analyticOnNhd_of_differentiableOn (bs : ThetaBaseExistence) (down2 : PrimeZeroLocusOpenDense) (pr : hPowDiv2.QuotientGrowthBound) (hAnalytic2 : WronskianJacobianBound) (c : complementDigitSum D β cd) (E : CoordinateRankEmbedding D M w z Δ) (bounds_pull : IntegralOverCoordinates z A)
+theorem analyticOnNhd_of_differentiableOn (bs : ThetaBaseExistence) (down2 : PrimeZeroLocusOpenDense) (pr : SubdataAndModularForms.QuotientGrowthBound) (hAnalytic2 : WronskianJacobianBound) (c : complementDigitSum D β cd) (E : CoordinateRankEmbedding D M w z Δ) (bounds_pull : IntegralOverCoordinates z A)
     {𝒰 : Set (Fin (domainComplexDimension D + 1) → ℂ)} (cast_val_of_dvd : IsCoveringMapOn (fun p : D.X × ℂˣ => (p.2 : ℂ) • linearCoordinates z A p.1) 𝒰)
     (w0 : ∀ y ∈ D.X, ∀ l : ℂ, l • linearCoordinates z A y ∈ 𝒰 → directionalJetDet D β (linearCoordinates z A) y ≠ 0) {q : Fin (domainComplexDimension D) → MvPolynomial (Fin (domainComplexDimension D)) AlgebraicIntegers} {C : ℝ}
     (slotDegree : ∀ x, (∀ j, evalAlgebraic x (q j) ≠ 0) → ∃ f, ∃ ψ : (Fin (domainComplexDimension D) → ℂ) → Fin (domainComplexDimension D) → ℂ, IsRootTuple q x f ∧ ψ 0 = x ∧
@@ -63,4 +63,4 @@ theorem analyticOnNhd_of_differentiableOn (bs : ThetaBaseExistence) (down2 : Pri
     (hRAux.trans (mul_le_mul_of_nonneg_right (le_abs_self C) (norm_nonneg _))) b
   simpa only [chartCoordinates5, logDeriv2, Option.elim_none, Option.elim_some, norm_mul, norm_div, norm_pow, mul_assoc] using this
 
-end PureShimura2.hLtMulDivSucc.H.LevelReduction
+end PureShimura2.ModelValuationsAndHeights.H.LevelReduction

@@ -11,7 +11,7 @@ set_option synthInstance.maxHeartbeats 200000
 open PureShimuraBounds2.X
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.HasBoundedProjectiveCoords
+namespace PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords
 open NumberField Finset
 open Module (finrank)
 open E (ComplexSubfield)
@@ -21,7 +21,7 @@ open E.CompletionExtension Polynomial Filter Topology
 open scoped IntermediateField
 variable [NumberField K]
 variable {l : ℕ} [hl : Fact l.Prime]
-theorem divisor_count_bounds_core [PureShimuraBounds2.T.Sc] : PureShimura2.hEAux7.T.divisorCountBounds := fun k => ⟨(k ^ k) ^ 2 ^ k, fun N h => by
+theorem divisor_count_bounds_core [PureShimuraBounds2.T.Sc] : PureShimura2.PadicLevelBounds.T.divisorCountBounds := fun k => ⟨(k ^ k) ^ 2 ^ k, fun N h => by
   rw [Nat.card_divisors h.ne']
   refine ⟨?_, pow_card_le_prod _ _ 2 fun p c => Nat.succ_le_succ ((Nat.prime_of_mem_primeFactors c).factorization_pos_of_dvd
     h.ne' (Nat.dvd_of_mem_primeFactors c))⟩
@@ -40,4 +40,4 @@ theorem divisor_count_bounds_core [PureShimuraBounds2.T.Sc] : PureShimura2.hEAux
       (Nat.pow_le_pow_left (Nat.prime_of_mem_primeFactors c).two_le a))
   rw [one_mul]
   exact (Nat.pow_le_pow_left Nat.lt_two_pow_self k).trans ((pow_right_comm 2 a k).trans_le (Nat.pow_le_pow_left (not_lt.1 e) a))⟩
-end PureShimura2.hEAux7.HasBoundedProjectiveCoords
+end PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords

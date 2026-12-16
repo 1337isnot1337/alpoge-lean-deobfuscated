@@ -150,7 +150,7 @@ theorem termModel.exists_equivariant_adapted_frame : ∃ (F : CoordinateFamily g
   refine ⟨fun τ i j => l (periodLinearMap τ (B j)) i, p, q, p0, q0, fun i j => ⟨LinearMap.proj i ∘ₗ l, B j, fun _ => rfl⟩, fun τ t =>
     ⟨⟨h.bij.1 t, hInjective fun x => smul_right_injective _ (two_ne_zero (α := ℂ)) ?_, ?_⟩, fun β γ a =>
       ⟨LinearMap.toMatrix B B (cg (den β.1 τ)), hInjective fun x => evaluation_eq_and_mem_of_height_bounds (w := β.1.map (Int.castRingHom ℂ)) (w' := β⁻¹.1.map (Int.castRingHom ℂ))
-        (by rw [← Matrix.map_mul, Siegel2.hMulBound6.symplectic_val_mul_inv]; exact map_one (Int.castRingHom ℂ).mapMatrix) ?_,
+        (by rw [← Matrix.map_mul, Siegel2.CongruenceAndGaloisLifting.symplectic_val_mul_inv]; exact map_one (Int.castRingHom ℂ).mapMatrix) ?_,
         by rw [LinearMap.det_toMatrix, hDetPow _ (((Siegel2.gram_bounds g).2.1 β).2 τ t).1]⟩⟩⟩
   · have e : toC (Siegel2.hcLe2 τ) = (2 : ℂ) • taggedConsistencyRows ℂ b fun i => π τ i := by
       rw [h.hcLe2 τ t, ← map_smul, ← map_smul]
@@ -235,7 +235,7 @@ theorem termModel.wt (fr : LocalStructureStatement) (coordForm : HermitianTransf
   · obtain ⟨u, u1, hUSpec⟩ := (f2 τ m).2 β γ a
     obtain ⟨w, -, hWidthBound, hTwoDistLe⟩ := (k' τ m).2
     beta_reduce
-    rw [ht τ m, ht _ (Siegel2.hMulBound6.arithmeticAction_mem_of_terms Siegel2.gram_bounds β m), ← hUSpec, ← mul_pow, ← mul_pow, hTwoDistLe, ← (k _ (h.bij.1 m)).2.2.2.2.1, e,
+    rw [ht τ m, ht _ (Siegel2.CongruenceAndGaloisLifting.arithmeticAction_mem_of_terms Siegel2.gram_bounds β m), ← hUSpec, ← mul_pow, ← mul_pow, hTwoDistLe, ← (k _ (h.bij.1 m)).2.2.2.2.1, e,
       show d (domainActionMatrix D γ * parameterFiber D B (π τ) :) = (E * (domainActionMatrix D γ * parameterFiber D B (π τ))).det from e _, ← det_mul, ← det_mul]
     exact congrArg (fun M => det M ^ p) ((Matrix.mul_assoc _ _ _).trans ((congrArg (E * ·) (u1.symm.trans
       (by rw [hWidthBound]; exact (Matrix.mul_assoc _ _ _).symm : _ = domainActionMatrix D γ * parameterFiber D B (π τ) * w))).trans (Matrix.mul_assoc _ _ _).symm))

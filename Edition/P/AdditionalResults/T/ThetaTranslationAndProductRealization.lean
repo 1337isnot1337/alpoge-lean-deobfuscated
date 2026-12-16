@@ -37,7 +37,7 @@ theorem exists_continuous_real_extension (φ : RatCharSpace n →ₗ[ℚ] RatCha
 
 theorem theta_invariant_double_lattice (h : CellAssignment Ω) (l : (n → ℤ) × (n → ℤ)) : translateWitt 1 ((2 : ℝ) • localShiftPoint l) (thetaChar Ω) = thetaChar Ω := by
   have := h.translate_lattice_thetaChar ((2 : ℤ) • l)
-  rw [hBetaLe5.latticePoint_zsmul, Int.cast_ofNat] at this
+  rw [PiIExponential.latticePoint_zsmul, Int.cast_ofNat] at this
   rw [this, Prod.smul_fst, smul_dotProduct, smul_eq_mul, _root_.zpow_mul]
   simp
 
@@ -47,11 +47,11 @@ theorem half_shift_invariant_double_lattice (h : CellAssignment Ω) {u l : RatCh
   obtain ⟨x, hx⟩ := RationalLattice.mem_lattice_iff_eq_shift_point.1 hl
   have := translate_translate2 1 (withTensor u) (withTensor (2 • l)) (thetaChar Ω)
   rw [withTensor_nsmul 2 l, hx, Nat.cast_ofNat, theta_invariant_double_lattice h] at this
-  rw [translate_translate2, withTensor_nsmul 2 l, hx, Nat.cast_ofNat, this, add_comm, hBetaLe5.sym_antisymm (withTensor u)]
+  rw [translate_translate2, withTensor_nsmul 2 l, hx, Nat.cast_ofNat, this, add_comm, PiIExponential.sym_antisymm (withTensor u)]
   congr 1
-  refine hBetaLe5.ex_eq_of_sub_even z ?_
-  rw [← hx, hBetaLe5.sym_smul_left, hBetaLe5.sym_antisymm, ← Rat.cast_intCast (α := ℂ), ← hz, ← Complex.ofReal_ratCast,
-    ← sym_withTensor, withTensor_nsmul, hBetaLe5.sym_smul_left]
+  refine PiIExponential.ex_eq_of_sub_even z ?_
+  rw [← hx, PiIExponential.sym_smul_left, PiIExponential.sym_antisymm, ← Rat.cast_intCast (α := ℂ), ← hz, ← Complex.ofReal_ratCast,
+    ← sym_withTensor, withTensor_nsmul, PiIExponential.sym_smul_left]
   push_cast
   ring
 
@@ -71,7 +71,7 @@ theorem exists_holomorphic_periodic_product (h : EquivariantBasisChanges Ω Ω' 
       (p := fun x => remaining_condition Ω' (T i x) = A i *ᵥ remaining_condition Ω x) x
       (isClosed_eq (by unfold remaining_condition hcLe2; fun_prop) (by unfold remaining_condition hcLe2; fun_prop)) fun a => by
         rw [hT, hA]) (by simpa using s), fun l => funext fun x => ?_⟩⟩
-  obtain ⟨w, hw⟩ := RationalLattice.exists_rational_preimage (hBetaLe5.isRat_latticePoint l)
+  obtain ⟨w, hw⟩ := RationalLattice.exists_rational_preimage (PiIExponential.isRat_latticePoint l)
   have hEq := RationalLattice.mem_lattice_iff_eq_shift_point.2 ⟨l, hw⟩
   rw [translateWitt, ← s, ← hw, ← withTensor_nsmul, Complex.ofReal_sum, Finset.mul_sum,
     show ∀ f : ι → ℂ, ex (∑ i, f i) = ∏ i, ex (f i) from fun f => by
@@ -116,35 +116,35 @@ theorem EquivariantBasisChanges.left_common_of_level_four_rigidity (h : Equivari
     simp only [t1, theta_translate_eq_algebraic k', Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, map_prod]
   generalize hF : (fun a => ∏ i, translateWitt 1 (withTensor (hpq2 β)) (thetaChar Ω') (T i a)) = F at s1 s2
   replace v : ∀ a, F (withTensor a) = _ := fun a => (congrFun hF _).symm.trans (v a)
-  choose κ hκ using hBetaLe5.projection_eq_smul_translate_theta hPos22 (even_two_mul N) s1 s2
+  choose κ hκ using PiIExponential.projection_eq_smul_translate_theta hPos22 (even_two_mul N) s1 s2
   obtain ⟨b, hb⟩ : ∃ b, κ b ≠ 0 := by
     by_contra! z
-    have := congrFun (hBetaLe5.sum_projections_eq_card_smul (m := 2 * N) (F := F)) (withTensor 0)
+    have := congrFun (PiIExponential.sum_projections_eq_card_smul (m := 2 * N) (F := F)) (withTensor 0)
     simp only [hκ, z, zero_smul, Finset.sum_const_zero, Pi.zero_apply, Pi.smul_apply, v, map_zero,
       Finset.prod_const, Finset.card_univ, map_pow, ← mul_pow] at this
     exact smul_ne_zero (Nat.cast_ne_zero.2 Fintype.card_ne_zero) (pow_ne_zero _ hβ) this.symm
   refine ⟨-hpq2 b, hpq2 β, c' ^ Fintype.card ι / κ b, by
     rw [smul_neg]; exact neg_mem (LatticeResidues.nsmul_torsion_rep_mem N2 b), LatticeResidues.nsmul_torsion_rep_mem two_ne_zero _, fun a => ?_⟩
   have p := congrFun (hκ b) (withTensor (a - hpq2 b))
-  rw [Pi.smul_apply, translateWitt, ← withTensor_ratTorsionRep2, ← withTensor_add, sub_add_cancel, sym_withTensor, smul_eq_mul, hBetaLe5.P,
+  rw [Pi.smul_apply, translateWitt, ← withTensor_ratTorsionRep2, ← withTensor_add, sub_add_cancel, sym_withTensor, smul_eq_mul, PiIExponential.P,
     Finset.sum_apply] at p
   rw [div_mul_eq_mul_div, eq_div_iff hb, mul_comm, map_sum, Finset.mul_sum]
-  refine mul_left_cancel₀ (hBetaLe5.ex_ne_zero _) ((mul_left_comm _ _ _).trans (p.symm.trans ?_))
+  refine mul_left_cancel₀ (PiIExponential.ex_ne_zero _) ((mul_left_comm _ _ _).trans (p.symm.trans ?_))
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun x _ => ?_
-  have e₁ : localShiftPoint (hBetaLe5.up x) = withTensor ((2 * N) • hpq2 x) := by
-    rw [withTensor_nsmul, withTensor_ratTorsionRep2, hBetaLe5.torsionPoint_eq_inv_smul, smul_inv_smul₀ (Nat.cast_ne_zero.2 N2)]
-  have e₂ : (((hBetaLe5.up x).1 ⬝ᵥ (hBetaLe5.up x).2 : ℤ) : ℂ) =
+  have e₁ : localShiftPoint (PiIExponential.up x) = withTensor ((2 * N) • hpq2 x) := by
+    rw [withTensor_nsmul, withTensor_ratTorsionRep2, PiIExponential.torsionPoint_eq_inv_smul, smul_inv_smul₀ (Nat.cast_ne_zero.2 N2)]
+  have e₂ : (((PiIExponential.up x).1 ⬝ᵥ (PiIExponential.up x).2 : ℤ) : ℂ) =
       (((2 * N) • hpq2 x).1 ⬝ᵥ ((2 * N) • hpq2 x).2 : ℚ) := by
     have : ((2 * N : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.2 N2
     rw [show (2 * N) • hpq2 x = (fun i => (x.1 i : ℚ), fun i => (x.2 i : ℚ)) from Prod.ext
       (funext fun i => (nsmul_eq_mul _ _).trans (mul_div_cancel₀ _ this))
       (funext fun i => (nsmul_eq_mul _ _).trans (mul_div_cancel₀ _ this))]
-    simp [hBetaLe5.up, dotProduct]
-  simp only [Pi.smul_apply, hBetaLe5.S, translateWitt, smul_eq_mul, e₁, e₂, ← withTensor_ratTorsionRep2, ← withTensor_add, sym_withTensor, v]
+    simp [PiIExponential.up, dotProduct]
+  simp only [Pi.smul_apply, PiIExponential.S, translateWitt, smul_eq_mul, e₁, e₂, ← withTensor_ratTorsionRep2, ← withTensor_add, sym_withTensor, v]
   generalize (2 * N) • hpq2 x = w, hpq2 b = y
   rw [map_mul e (E _), k'.ex, show a - y + w = a + w + -y by abel, ← mul_assoc, ← mul_assoc,
-    ← hBetaLe5.ex_add, ← hBetaLe5.ex_add, mul_left_comm (c' ^ _), ← mul_assoc (ex _) (ex _), ← hBetaLe5.ex_add]
+    ← PiIExponential.ex_add, ← PiIExponential.ex_add, mul_left_comm (c' ^ _), ← mul_assoc (ex _) (ex _), ← PiIExponential.ex_add]
   congr 2
   simp only [hyPolar, Prod.fst_sub, Prod.snd_sub, Prod.fst_add, Prod.snd_add, Prod.fst_neg, Prod.snd_neg,
     dotProduct_add, dotProduct_sub, sub_dotProduct, add_dotProduct, neg_dotProduct, dotProduct_comm y.2, dotProduct_comm w.2,

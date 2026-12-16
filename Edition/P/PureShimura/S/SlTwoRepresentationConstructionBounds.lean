@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.LieFrameReduction.S
 open Matrix Complex PureShimura2.L PureShimura2.LT.M
 open W (reindexRat realSquareMatrix boundedIntegralGeneratorData FrameworkConditions)
-open hPowDiv2 (hMem8 complexRho Intertwining2)
+open SubdataAndModularForms (hMem8 complexRho Intertwining2)
 open LT.A (IsIntegralAutomorph Place2)
 open Top.U (padicVal hqMem3)
 open PureShimuraBounds2.LatticeExpressionJoinBound (DominatesIterates BoundedLinearSystemSolutions BoundedNumberFieldAndConjugates frameCoordinateAndSubspaceBounds BoundedFrameMatrixExists self_le_ground exists_model_with_given_periods large_growth_iterate up b2 height_bound_one height_bound_map bound_of_injective_map height_bound_mul height_bound_sub height_bound_neg height_bound_prod height_bound_sum_mul matrix_height_bound_mul matrix_height_bound_sum matrix_height_bound_ad bounded_datum_iff_lattice_and_point bounded_datum_mono)

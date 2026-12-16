@@ -16,7 +16,7 @@ import P.PureShimura.N.NormalizedFormsAndDimensionCounting
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.W.LocalChart
-open Matrix PureShimura2 PureShimura2.hPowDiv2 PureShimuraBounds2.TorusRealizesGoodSet
+open Matrix PureShimura2 PureShimura2.SubdataAndModularForms PureShimuraBounds2.TorusRealizesGoodSet
 open PureShimura2.W (norm2 realSquareMatrix reindexRat IsReduced2 IsTrivialOn isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData)
 open PureShimuraBounds2.K (hcLe3 levelPowerOperator le_affineLineGrading_of_le)
 
@@ -57,8 +57,8 @@ theorem norm_propagation_bound (s₀ : isIrreducibleDatum D₀) (D : Datum2) (ι
   rw [one_apply]
   split_ifs
   exacts [⟨this, this⟩, ⟨R.zero_le, this⟩]
-theorem local_chart_bound_of_transition (quarterMin : hDivMulLe.BoundedCenterConfiguration) (hk : hDivMulLe.DomainModelTransitionAndLift) {y₀ t₀} (c : hPowDiv2.CutOutInWeight2 D₀ y₀ t₀) (ay : hasBoundedCoords ℝ R y₀) (sq : ∀ i, ReducedFourVertexData R (t₀ i)) (D : Datum2) (ι X t) (s : isIrreducibleDatum D)
-    (l' : D.n ≤ n) (b : AdmissibleExtension D₀ D ι X X) (e : W.ExponentVector D ι t₀ t) (i : Fin 2) : hDivMulLe.NearbyMaximumComparison (A 892 R) D X t i := by
+theorem local_chart_bound_of_transition (quarterMin : ModularFunctionBounds.BoundedCenterConfiguration) (hk : ModularFunctionBounds.DomainModelTransitionAndLift) {y₀ t₀} (c : SubdataAndModularForms.CutOutInWeight2 D₀ y₀ t₀) (ay : hasBoundedCoords ℝ R y₀) (sq : ∀ i, ReducedFourVertexData R (t₀ i)) (D : Datum2) (ι X t) (s : isIrreducibleDatum D)
+    (l' : D.n ≤ n) (b : AdmissibleExtension D₀ D ι X X) (e : W.ExponentVector D ι t₀ t) (i : Fin 2) : ModularFunctionBounds.NearbyMaximumComparison (A 892 R) D X t i := by
   intro B Z k f hK6 hf u hIgnoreExtra x m hMBound hLast
   obtain ⟨_, _, -, hB⟩ := quarterMin D₀ y₀ t₀ c n
   obtain ⟨_, hH⟩ := hk n
@@ -66,10 +66,10 @@ theorem local_chart_bound_of_transition (quarterMin : hDivMulLe.BoundedCenterCon
   obtain ⟨u1, hUOneSpec, hUOneRel⟩ := q B u hIgnoreExtra
   obtain ⟨α, ⟨-, g, -⟩, eα⟩ := hIgnoreExtra
   have hFamilySizeG : EntrywiseAnalyticAt.hasFamilySizeWithAdvice D (realSquareMatrix α) := connectedComponentIn_subset {g : SquareMatrix D.n ℝ | EntrywiseAnalyticAt.hasFamilySizeWithAdvice D g} 1 g
-  have hIntertwine : realSquareMatrix u * realSquareMatrix α = realSquareMatrix α * realSquareMatrix (t i) := by rw [← hDivMulLe.realSquareMatrix_mul, ← hDivMulLe.realSquareMatrix_mul, eα]
+  have hIntertwine : realSquareMatrix u * realSquareMatrix α = realSquareMatrix α * realSquareMatrix (t i) := by rw [← ModularFunctionBounds.realSquareMatrix_mul, ← ModularFunctionBounds.realSquareMatrix_mul, eα]
   obtain ⟨P, p1, p2, hPCond, hPExtra⟩ := c.nd i
-  exact h D₀ y₀ (t₀ i) P n R a l ay (sq i) c.chartData2.1 c.chartData2.2.2.2 (c.inv i).2.2.1 ⟨p2, hPCond, hDivMulLe.span_commutes_ad D₀ P p1⟩ hPExtra D ι X (t i) s l' b
-    (e i).1 (e i).2 _ _ hFamilySizeG.1 hIntertwine ⟨(hH D X l' s b.2.2.2.2.1 _ u 0 0 u1 hUOneRel).1, by rw [← hDivMulLe.realSquareMatrix_mul, hUOneSpec, realSquareMatrix_one3], by
+  exact h D₀ y₀ (t₀ i) P n R a l ay (sq i) c.chartData2.1 c.chartData2.2.2.2 (c.inv i).2.2.1 ⟨p2, hPCond, ModularFunctionBounds.span_commutes_ad D₀ P p1⟩ hPExtra D ι X (t i) s l' b
+    (e i).1 (e i).2 _ _ hFamilySizeG.1 hIntertwine ⟨(hH D X l' s b.2.2.2.2.1 _ u 0 0 u1 hUOneRel).1, by rw [← ModularFunctionBounds.realSquareMatrix_mul, hUOneSpec, realSquareMatrix_one3], by
       rw [mulVec_mulVec, hIntertwine, ← mulVec_mulVec]; exact congrArg _ ty, hFamilySizeG.2 _ (b.2.2.2.1 _ c.chartData2.2.2.2)⟩ Z k f hK6 hf hMBound x m hLast
 
 end PureShimuraBounds2.W.LocalChart

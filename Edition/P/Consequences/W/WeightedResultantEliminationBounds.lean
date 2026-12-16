@@ -255,7 +255,7 @@ private theorem exists_resultant_family_fin (L : Type) [Field L] [CharZero L] (g
     (hWitness : v ∉ W) :
     ∃ (i₁ : Fin ℋ.card) (hLevel13 : Finset (MvPolynomial (Fin g) L)),
       InvariantHomogeneousSystem (W ⊔ Submodule.span L {v}) (n ^ 2) hLevel13 ∧ hLevel13.card ≤ n * ℋ.card ∧
-        ∀ H' ∈ hLevel13, ∃ κ : Fin (n * ℋ.card), H' = ArithmeticCore.hData34.eliminationResultants n v
+        ∀ H' ∈ hLevel13, ∃ κ : Fin (n * ℋ.card), H' = ArithmeticCore.HankelDeterminantsAndCurves.eliminationResultants n v
           (ℋ.equivFin.symm i₁ : MvPolynomial (Fin g) L)
               (fun i => (ℋ.equivFin.symm i : MvPolynomial (Fin g) L)) κ := by
   classical
@@ -264,7 +264,7 @@ private theorem exists_resultant_family_fin (L : Type) [Field L] [CharZero L] (g
   have hMemH6 : ∀ i, enumH i ∈ ℋ := fun i => (ℋ.equivFin.symm i).2
   have hsurj : ∀ H ∈ ℋ, ∃ i, enumH i = H := fun H hH => ⟨ℋ.equivFin ⟨H, hH⟩, by simp [enumH]⟩
   have hZeroIff : ∀ y : Fin g → AlgebraicClosure L,
-      (∀ i, MvPolynomial.aeval y (enumH i) = 0) ↔ y ∈ ArithmeticCore.hData34.scalarExtensionSubspace
+      (∀ i, MvPolynomial.aeval y (enumH i) = 0) ↔ y ∈ ArithmeticCore.HankelDeterminantsAndCurves.scalarExtensionSubspace
           (AlgebraicClosure L) W := by
     intro y
     refine ⟨fun h => hs.zeros y fun H hH => ?_, fun h i => ?_⟩
@@ -288,27 +288,27 @@ private theorem exists_resultant_family_fin (L : Type) [Field L] [CharZero L] (g
     MvPolynomial.IsHomogeneous.sum _ _ _ fun j _ => by
       rw [MvPolynomial.smul_eq_C_mul]
       exact (hs.homogeneous _ (hMemH6 j)).C_mul _
-  have hScaledEq2 : ∀ κ, ArithmeticCore.hData34.eliminationResultants n v (enumH i₁) enumH κ =
-      ArithmeticCore.hData34.directionalResultant n v (enumH i₁) (H₂ κ) := fun κ => rfl
-  refine ⟨i₁, Finset.univ.image (ArithmeticCore.hData34.eliminationResultants n v (enumH i₁) enumH), ⟨?_, ?_, ?_⟩,
+  have hScaledEq2 : ∀ κ, ArithmeticCore.HankelDeterminantsAndCurves.eliminationResultants n v (enumH i₁) enumH κ =
+      ArithmeticCore.HankelDeterminantsAndCurves.directionalResultant n v (enumH i₁) (H₂ κ) := fun κ => rfl
+  refine ⟨i₁, Finset.univ.image (ArithmeticCore.HankelDeterminantsAndCurves.eliminationResultants n v (enumH i₁) enumH), ⟨?_, ?_, ?_⟩,
     Finset.card_image_le.trans (by simp), fun H' hOneLeH3 => ?_⟩
   · intro G hG
     obtain ⟨κ, -, rfl⟩ := Finset.mem_image.mp hG
     rw [hScaledEq2, sq]
-    exact ArithmeticCore.hData34.shear_resultant_isHomogeneous L g n v _ _ (hs.homogeneous _ (hMemH6 i₁)) (hH₂ κ)
+    exact ArithmeticCore.HankelDeterminantsAndCurves.shear_resultant_isHomogeneous L g n v _ _ (hs.homogeneous _ (hMemH6 i₁)) (hH₂ κ)
   · intro G hG w hw
     obtain ⟨κ, -, rfl⟩ := Finset.mem_image.mp hG
     obtain ⟨w₀, hw₀, z, hz', rfl⟩ := Submodule.mem_sup.mp hw
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hz'
-    have hinv := ArithmeticCore.hData34.shear_resultant_translation_invariant L g n v _ _ (hs.homogeneous _ (hMemH6 i₁)) (hH₂ κ)
-    have ti₂ : ArithmeticCore.hData34.IsTranslationInvariant (H₂ κ) w₀ := by
-      unfold ArithmeticCore.hData34.IsTranslationInvariant
+    have hinv := ArithmeticCore.HankelDeterminantsAndCurves.shear_resultant_translation_invariant L g n v _ _ (hs.homogeneous _ (hMemH6 i₁)) (hH₂ κ)
+    have ti₂ : ArithmeticCore.HankelDeterminantsAndCurves.IsTranslationInvariant (H₂ κ) w₀ := by
+      unfold ArithmeticCore.HankelDeterminantsAndCurves.IsTranslationInvariant
       simp only [H₂, map_sum, map_smul]
       exact Finset.sum_congr rfl fun j _ => by rw [hs.invariant _ (hMemH6 j) w₀ hw₀]
     rw [hScaledEq2]
     exact translation_invariant_add (hinv.2 w₀ (hs.invariant _ (hMemH6 i₁) w₀ hw₀) ti₂) (hinv.1 c)
   · intro y hy
-    exact (ArithmeticCore.hData34.line_common_zero_criterion L (AlgebraicClosure L) g n ℋ.card enumH W v i₁
+    exact (ArithmeticCore.HankelDeterminantsAndCurves.line_common_zero_criterion L (AlgebraicClosure L) g n ℋ.card enumH W v i₁
       (fun j => hs.homogeneous _ (hMemH6 j)) hZeroIff hv₁ y).mp
       fun κ => hy _ (Finset.mem_image_of_mem _ (Finset.mem_univ κ))
   · obtain ⟨κ, -, rfl⟩ := Finset.mem_image.mp hOneLeH3
@@ -367,7 +367,7 @@ private theorem exists_invariant_system_of_resultants (L A : Type) [Field L] [Ch
       congr 1
       funext j a
       simp
-    rw [segmentPoint_rename, ArithmeticCore.hData34.eliminationResultants,
+    rw [segmentPoint_rename, ArithmeticCore.HankelDeterminantsAndCurves.eliminationResultants,
       segmentPoint_directional_resultant (fun j => u j ∘ e.symm) (φ v) j₀ (by rw [hu]; rfl), linear_substitution_sum_smul]
     congr 2
     · rw [← hCastEq13 i₁, hRenameEval]

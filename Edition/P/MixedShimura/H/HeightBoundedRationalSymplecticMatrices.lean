@@ -12,7 +12,7 @@ noncomputable section
 namespace MixedShimura2.PointedDifferentialAlgebra
 open Matrix Complex Siegel2
 open MixedShimura2.MixedArithmeticBounds (rowSchedule Ext)
-open MixedShimura2.hCoordBounds (HasBoundedIntEntries intMatrixCast2 matrixFlatten quadratic_schedule_bound intVecToComplex DefiningMatrices HasBoundedIntegerCoefficients)
+open MixedShimura2.ParabolicLieAlgebraBounds (HasBoundedIntEntries intMatrixCast2 matrixFlatten quadratic_schedule_bound intVecToComplex DefiningMatrices HasBoundedIntegerCoefficients)
 variable {g r : ℕ}
 
 section scaleChain
@@ -24,7 +24,7 @@ theorem Condition.mono (h : Condition X α) (hX : X ≤ Y) : Condition Y α :=
 theorem Condition.scaled_adjoint_product_nonneg (h : Condition X α) : 0 < X := let ⟨_, a, b, _⟩ := bounded_matrix_iff_exists_denominator.1 h; a.trans_le b
 theorem height_of_entry_bound (h : HasBoundedIntEntries X α) (hX : 0 < X) : Condition X α := bounded_matrix_iff_exists_denominator.2 ⟨1, one_pos, hX, by simpa using h⟩
 def F (c X : ℕ) : ℕ := (c + 2) * (X * X)
-theorem poly_growth_comp (c : ℕ) {f : ℕ → ℕ} (h : hCoordBounds.Poly f) : hCoordBounds.Poly fun N => F c (f N) := (hCoordBounds.Poly.const _).mul (h.mul h)
+theorem poly_growth_comp (c : ℕ) {f : ℕ → ℕ} (h : ParabolicLieAlgebraBounds.Poly f) : ParabolicLieAlgebraBounds.Poly fun N => F c (f N) := (ParabolicLieAlgebraBounds.Poly.const _).mul (h.mul h)
 theorem le_bound_function (c X : ℕ) : X ≤ F c X := (Nat.le_mul_self X).trans (Nat.le_mul_of_pos_left _ (by omega))
 theorem Condition.up (c : ℕ) (h : Condition X α) : Condition (F c X) α := h.mono (le_bound_function c X)
 theorem Condition.mul [Fintype m] {c : ℕ} (hc : Fintype.card m ≤ c + 2) {α : Matrix k m ℚ} (h : Condition X α) (h' : Condition X β) :
@@ -46,7 +46,7 @@ theorem Condition.add (c : ℕ) (h : Condition X α) (h' : Condition X β) : Con
 theorem Condition.sub2 (c : ℕ) (h : Condition X α) (h' : Condition X β) : Condition (F c X) (α - β) := sub_eq_add_neg α β ▸ h.add c h'.neg2
 end scaleChain
 
-theorem inclusionMatrix_entry_bound {g₀ : ℕ} (f : Fin g₀ → Fin g) : HasBoundedIntEntries 1 (coordinateInclusionMatrix ℚ f) := hCoordBounds.boundedInt_one.sub' _ _
+theorem inclusionMatrix_entry_bound {g₀ : ℕ} (f : Fin g₀ → Fin g) : HasBoundedIntEntries 1 (coordinateInclusionMatrix ℚ f) := ParabolicLieAlgebraBounds.boundedInt_one.sub' _ _
 def twoByTwoBlockMatrix (a b c d : ℚ) : MatrixFamily 1 ℚ := fromBlocks (of fun _ _ => a) (of fun _ _ => b) (of fun _ _ => c) (of fun _ _ => d)
 theorem J_one_eq_block2 : J (Fin 1) ℚ = twoByTwoBlockMatrix 0 (-1) 1 0 := by ext (x | x) (y | y) <;> simp [twoByTwoBlockMatrix, J, Subsingleton.elim x y]
 theorem one_eq_block2 : (1 : MatrixFamily 1 ℚ) = twoByTwoBlockMatrix 1 0 0 1 := by
@@ -60,7 +60,7 @@ theorem block2_sub (a b c d a' b' c' d' : ℚ) : twoByTwoBlockMatrix a b c d - t
   ext (x | x) (y | y) <;> rfl
 theorem height_block2 {X D : ℕ} (h : 0 < D) (h' : D ≤ X) {a b c d : ℚ}
     (H : ∀ x ∈ [a, b, c, d], ∃ z : ℤ, |z| ≤ X ∧ (z : ℚ) = D * x) : Condition X (twoByTwoBlockMatrix a b c d) :=
-  bounded_matrix_iff_exists_denominator.2 ⟨D, h, h', hCoordBounds.boundedInt_iff_entries.2 (by rintro (i | i) (j | j) <;> exact H _ (by simp [twoByTwoBlockMatrix]))⟩
+  bounded_matrix_iff_exists_denominator.2 ⟨D, h, h', ParabolicLieAlgebraBounds.boundedInt_iff_entries.2 (by rintro (i | i) (j | j) <;> exact H _ (by simp [twoByTwoBlockMatrix]))⟩
 
 theorem exists_normalizing_symplectic_conj {η : MatrixFamily g ℚ} (h1 : η * η = η) (h2 : ηᵀ * J (Fin g) ℚ = J (Fin g) ℚ * η) (i : Fin g)
     (ha : η (.inl i) (.inl i) ≠ 0) {X : ℕ} (hX : Condition X η) : ∃ β β' : MatrixFamily g ℚ, βᵀ * J (Fin g) ℚ = J (Fin g) ℚ * β' ∧
@@ -81,9 +81,9 @@ theorem exists_normalizing_symplectic_conj {η : MatrixFamily g ℚ} (h1 : η * 
     simp [Matrix.mul_apply, J, Matrix.one_apply] at a1 a2 a3
     ext (x | x) (y | y) <;> simp [Subsingleton.elim x y] <;> linarith
   have s0 := height_of_entry_bound ((inclusionMatrix_entry_bound fun _ : Fin 1 => i).mono hX.scaled_adjoint_product_nonneg) hX.scaled_adjoint_product_nonneg
-  have s1 := height_of_entry_bound ((hCoordBounds.boundedInt_one (n := SymplecticIndex g)).mono hX.scaled_adjoint_product_nonneg) hX.scaled_adjoint_product_nonneg
+  have s1 := height_of_entry_bound ((ParabolicLieAlgebraBounds.boundedInt_one (n := SymplecticIndex g)).mono hX.scaled_adjoint_product_nonneg) hX.scaled_adjoint_product_nonneg
   obtain ⟨D, d1, d2, d3⟩ := bounded_matrix_iff_exists_denominator.1 hX
-  obtain ⟨z, hzAbsLe, hzEq⟩ := hCoordBounds.boundedInt_iff_entries.1 d3 (.inl i) (.inl i)
+  obtain ⟨z, hzAbsLe, hzEq⟩ := ParabolicLieAlgebraBounds.boundedInt_iff_entries.1 d3 (.inl i) (.inl i)
   rw [Matrix.smul_apply, smul_eq_mul] at hzEq
   generalize η (.inl i) (.inl i) = a at ha hConjDiag hzEq
   generalize (coordinateInclusionMatrix ℚ fun _ : Fin 1 => i) = ι at *
@@ -108,7 +108,7 @@ theorem exists_normalizing_symplectic_conj {η : MatrixFamily g ℚ} (h1 : η * 
       height_block2 (Int.natAbs_pos.2 z0) hNatAbsLe fun x hx => hm x (by grind), height_block2 (Int.natAbs_pos.2 z0) hNatAbsLe fun x hx => hm x (by grind),
       height_block2 d1 d2 fun x hx => hn x (by grind), height_block2 d1 d2 fun x hx => hn x (by grind), ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     simp only [J_one_eq_block2, one_eq_block2, block2_mul, block2_transpose, block2_smul, block2_sub] <;> congr 1 <;> simp [ha]
-  have s2 := height_of_entry_bound ((hCoordBounds.boundedInt_one (n := SymplecticIndex 1)).mono hX.scaled_adjoint_product_nonneg) hX.scaled_adjoint_product_nonneg
+  have s2 := height_of_entry_bound ((ParabolicLieAlgebraBounds.boundedInt_one (n := SymplecticIndex 1)).mono hX.scaled_adjoint_product_nonneg) hX.scaled_adjoint_product_nonneg
   have c1 : Fintype.card (SymplecticIndex g) ≤ g + g + 2 := by simp
   have c2 : Fintype.card (SymplecticIndex 1) ≤ g + g + 2 := by simp
   have h3 : ∀ M : Matrix (SymplecticIndex g) (SymplecticIndex 1) ℚ, η * (η * M) = η * M := fun M => by rw [← Matrix.mul_assoc, h1]
@@ -159,12 +159,12 @@ theorem exists_normalizing_symplectic_conj {η : MatrixFamily g ℚ} (h1 : η * 
 
 theorem diagonalize_symplectic_idempotent : BoundedSymplecticDiagonalization := fun g => by
   have c1 : Fintype.card (SymplecticIndex g) ≤ g + g + 2 := by simp
-  have H : ∀ S : Finset (Fin g), ∃ f, hCoordBounds.Poly f ∧ ∀ (X : ℕ) (ε : MatrixFamily g ℚ), Condition X ε → ε * ε = ε →
+  have H : ∀ S : Finset (Fin g), ∃ f, ParabolicLieAlgebraBounds.Poly f ∧ ∀ (X : ℕ) (ε : MatrixFamily g ℚ), Condition X ε → ε * ε = ε →
       εᵀ * J (Fin g) ℚ = J (Fin g) ℚ * ε → ∃ α ∈ symplecticGroup (Fin g) ℚ, ∃ η, Condition (f X) α ∧ Condition (f X) η ∧ η * η = η ∧
         ηᵀ * J (Fin g) ℚ = J (Fin g) ℚ * η ∧ α * ε = η * α ∧ ∀ j ∈ S, ∃ t : ℚ, (t = 0 ∨ t = 1) ∧
           η * coordinateInclusionMatrix ℚ (fun _ : Fin 1 => j) = t • coordinateInclusionMatrix ℚ fun _ : Fin 1 => j := fun S => by
     induction S using Finset.induction_on with
-    | empty => exact ⟨_, hCoordBounds.Poly.id2, fun X ε a b c => ⟨1, one_mem _, ε, height_of_entry_bound (hCoordBounds.boundedInt_one.mono a.scaled_adjoint_product_nonneg) a.scaled_adjoint_product_nonneg, a, b, c, by simp,
+    | empty => exact ⟨_, ParabolicLieAlgebraBounds.Poly.id2, fun X ε a b c => ⟨1, one_mem _, ε, height_of_entry_bound (ParabolicLieAlgebraBounds.boundedInt_one.mono a.scaled_adjoint_product_nonneg) a.scaled_adjoint_product_nonneg, a, b, c, by simp,
         by simp⟩⟩
     | insert i S hi ih =>
       obtain ⟨f, hf, ih⟩ := ih
@@ -178,7 +178,7 @@ theorem diagonalize_symplectic_idempotent : BoundedSymplecticDiagonalization := 
         by_cases h0 : η (.inl i) (.inl i) = 0
         · obtain ⟨β, β', k1_2, k2, hLower8, hPowEq19, hMulLe18, hFlip⟩ := exists_normalizing_symplectic_conj (η := 1 - η) (by rw [sub_mul, mul_sub, mul_sub, h4]; simp)
             (by rw [transpose_sub, sub_mul, mul_sub, h5]; simp) i (by simp [h0])
-            ((height_of_entry_bound (hCoordBounds.boundedInt_one.mono h3.scaled_adjoint_product_nonneg) h3.scaled_adjoint_product_nonneg).sub2 (g + g) h3)
+            ((height_of_entry_bound (ParabolicLieAlgebraBounds.boundedInt_one.mono h3.scaled_adjoint_product_nonneg) h3.scaled_adjoint_product_nonneg).sub2 (g + g) h3)
           refine ⟨β, β', k1_2, k2, hLower8, hPowEq19, ⟨0, .inl rfl, ?_⟩, fun j hj => ?_⟩
           · rw [mul_sub, sub_mul, mul_one, mul_eq_one_comm.1 k2, Matrix.sub_mul, Matrix.one_mul, sub_eq_self] at hMulLe18
             rw [hMulLe18, zero_smul]

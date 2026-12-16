@@ -8,7 +8,7 @@ import P.PureShimura.T.TotallyRealScalarRestriction
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.CellAssignment
+namespace PureShimura2.PadicLevelBounds.CellAssignment
 open Matrix Module PureShimura2.L PureShimura2.Top.U NumberField PureShimura2.E.Estimates31
 
 theorem localShift_holds : totallyRealDescentStatement := by
@@ -102,4 +102,4 @@ theorem localShift_holds : totallyRealDescentStatement := by
     exact (show _ = (b : F) from e) ▸ b.isIntegral_coe
 
 theorem reduction_exists_of_domain_props (hA : Siegel2.F.domainAutomorphismProperties) : reductionExistsStatement := reduction_exists_of_descent hA localShift_holds
-end PureShimura2.hEAux7.CellAssignment
+end PureShimura2.PadicLevelBounds.CellAssignment

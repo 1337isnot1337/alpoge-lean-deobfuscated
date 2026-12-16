@@ -20,8 +20,8 @@ theorem theta_form_pow {q : ℕ} (h : IsLatticeSection Ω lattice2 q F) (n : ℕ
   induction n with
   | zero =>
     refine ⟨⟨fun _ => 1, differentiable_const 1, fun x => ?_⟩, fun l _ => funext fun x => ?_⟩
-    · simp [hBetaLe5.ex_zero]
-    · simp [translateWitt, hBetaLe5.ex_zero]
+    · simp [PiIExponential.ex_zero]
+    · simp [translateWitt, PiIExponential.ex_zero]
   | succ n ih =>
     rw [pow_succ, Nat.succ_mul]
     exact ih.mul h

@@ -14,7 +14,7 @@ public import P.Arithmetic.T.TensorProductDerivationExtension
 namespace ArithmeticResults.Curves2
 
 theorem curve_base_change_with_derivations : ArithmeticResults.Curves2.CurveBaseChangeWithDerivations :=
-  ArithmeticCore.hData34.base_change_assembly ArithmeticCore.hData34.tensor_isDomain_of_curve ArithmeticCore.hData34.base_change_is_curve
-    ArithmeticCore.hData34.exists_tensor_fraction_derivation
+  ArithmeticCore.HankelDeterminantsAndCurves.base_change_assembly ArithmeticCore.HankelDeterminantsAndCurves.tensor_isDomain_of_curve ArithmeticCore.HankelDeterminantsAndCurves.base_change_is_curve
+    ArithmeticCore.HankelDeterminantsAndCurves.exists_tensor_fraction_derivation
 
 end ArithmeticResults.Curves2

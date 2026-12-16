@@ -7,7 +7,7 @@ import P.PureShimura.L.LevelSubringsOfLocalCoordinateRing
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.LatticeModel.hVolumeBound
+namespace PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts
 open MvPowerSeries IsLocalRing
 
 theorem pieceRange (hOrderAux : PowerSeriesLiftProperties) (cp : UniversalLiftExists) (wt : boundedFiberWitnesses) : StripDataExists := fun _ => ⟨1, one_pos, fun p e _ _ => by
@@ -116,4 +116,4 @@ theorem eq_zero_of_zsmul_eq_zero (hOrderAux : PowerSeriesLiftProperties) : Produ
     · obtain rfl := Subsingleton.elim k 0
       fin_cases i <;> fin_cases j <;> simp [Fin.rev]⟩
 
-end PureShimura2.LatticeModel.hVolumeBound
+end PureShimura2.LatticeModel.PowerSeriesFrobeniusLifts

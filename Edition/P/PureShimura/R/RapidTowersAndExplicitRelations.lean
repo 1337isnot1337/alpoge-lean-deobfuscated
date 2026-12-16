@@ -12,11 +12,11 @@ import P.PureShimura.A.AutomorphismComponentClosedness
 set_option autoImplicit false
 noncomputable section
 
-namespace PureShimura2.hLtMulDivSucc.T
-open Matrix PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.hLtMulDivSucc.K
+namespace PureShimura2.ModelValuationsAndHeights.T
+open Matrix PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.ModelValuationsAndHeights.K
 open W (reindexRat realSquareMatrix AdmissibleExtension isIrreducibleDatum IntegralBoundedRelation IsBoundedAlgebraic HasBoundedRepresentative ExplicitAbc CoordinateRankEmbedding HolomorphicGrowth SubFamily ExponentVector hasBoundedDenominator boundedIntegralGeneratorData logBalancedWordCount)
-open hPowDiv2 (HasCompatibleGaloisLift Span neatCompatibleMonoid)
-open hDivMulLe.GaloisTransferData (denomBound_mono denomBound_mul mono27)
+open SubdataAndModularForms (HasCompatibleGaloisLift Span neatCompatibleMonoid)
+open ModularFunctionBounds.GaloisTransferData (denomBound_mono denomBound_mul mono27)
 open W.BoundedIntegralClosure (bounded_integrality_closure)
 
 def ReducedFourVertexData (C : ℕ) (s : ℕ → ℕ) : Prop := ∀ i j, i < j → (6 * s i + 2) ^ (C + 6) ≤ s j
@@ -106,15 +106,15 @@ theorem scalar_embedding_comp {ι : Matrix (Fin D.n) (Fin D₀.n) ℚ} {p : Matr
     (b : AdmissibleExtension D E p N' X') : AdmissibleExtension D₀ E (p * ι) (N' * N) X' := by
   refine ⟨denomBound_mul b.1 a.1, ((rank_mul_le_right _ _).trans_eq a.2.1).antisymm ?_, fun x => by
     rw [Matrix.mul_assoc, a.2.2.1, ← Matrix.mul_assoc, b.2.2.1, mulVec_mulVec, Matrix.mul_assoc],
-    fun y m => reindexRat_mul p ι y ▸ b.2.2.2.1 _ (a.2.2.2.1 y m), b.2.2.2.2.1, fun v _ => hDivMulLe.GaloisTransferData.gen b (fun ω o x =>
-      (Submodule.mem_comap (f := ω.mulVecLin ∘ₗ p.mulVecLin)).1 (hDivMulLe.GaloisTransferData.gen a (fun ω' o' x => Submodule.mem_comap.2 ?_) x)) v⟩
+    fun y m => reindexRat_mul p ι y ▸ b.2.2.2.1 _ (a.2.2.2.1 y m), b.2.2.2.2.1, fun v _ => ModularFunctionBounds.GaloisTransferData.gen b (fun ω o x =>
+      (Submodule.mem_comap (f := ω.mulVecLin ∘ₗ p.mulVecLin)).1 (ModularFunctionBounds.GaloisTransferData.gen a (fun ω' o' x => Submodule.mem_comap.2 ?_) x)) v⟩
   · have := p.mulVecLin.finrank_range_add_finrank_ker
     rw [show Module.finrank ℚ (LinearMap.range p.mulVecLin) = D.n from b.2.1, Module.finrank_fin_fun, add_eq_left,
       Submodule.finrank_eq_zero, LinearMap.ker_eq_bot] at this
     refine a.2.1.symm.trans_le ?_
     rw [rank, rank, mulVecLin_mul, LinearMap.range_comp]
     exact (Submodule.equivMapOfInjective _ this _).finrank_eq.le
-  · obtain ⟨ω₁, o₁, e⟩ := hDivMulLe.GaloisTransferData.exists_centralizer_transport s b o'
+  · obtain ⟨ω₁, o₁, e⟩ := ModularFunctionBounds.GaloisTransferData.exists_centralizer_transport s b o'
     refine Submodule.subset_span ⟨ω * ω₁, x, fun u => by rw [mul_assoc, o₁ u, ← mul_assoc, o u, mul_assoc], ?_⟩
     show ω *ᵥ p *ᵥ ω' *ᵥ ι *ᵥ x = _
     rw [mulVec_mulVec _ p, e]
@@ -137,11 +137,11 @@ theorem On2.modularAction {y a} (h : On2 D t B y) (i : neatCompatibleMonoid D N 
     On2 D t B' (reindexRat a y) := by
   obtain ⟨f, ⟨α, b, e⟩, e', s⟩ := h
   have u := Z.logT.isUnit_det_of_basisChange i.1
-  exact ⟨a * f * a⁻¹, ⟨a * α, ⟨hDivMulLe.GaloisTransferData.basisChange_mul i.1 b.1, (congrArg (· ∈ W.FrameworkConditions D) (show realSquareMatrix (a * α) = realSquareMatrix a * realSquareMatrix α from
-    Matrix.map_mul (f := Rat.castHom ℝ))).mpr (((hPowDiv2.A.fourPermutations D).2.2.1 _ i.2.1).2.2 _ b.2.1), denomBound_mono (denomBound_mul i.2.2 b.2.2) l⟩, by
+  exact ⟨a * f * a⁻¹, ⟨a * α, ⟨ModularFunctionBounds.GaloisTransferData.basisChange_mul i.1 b.1, (congrArg (· ∈ W.FrameworkConditions D) (show realSquareMatrix (a * α) = realSquareMatrix a * realSquareMatrix α from
+    Matrix.map_mul (f := Rat.castHom ℝ))).mpr (((SubdataAndModularForms.A.fourPermutations D).2.2.1 _ i.2.1).2.2 _ b.2.1), denomBound_mono (denomBound_mul i.2.2 b.2.2) l⟩, by
       rw [mul_assoc, nonsing_inv_mul_cancel_left _ _ u, mul_assoc, e, mul_assoc]⟩, by
     rw [← reindexRat_mul, nonsing_inv_mul_cancel_right _ _ u, reindexRat_mul, e'],
-    mono27 (hDivMulLe.GaloisTransferData.subFamily_transport i.1 i.2.2 (hDivMulLe.GaloisTransferData.denomBound_inv i.1 k i.2.2) s) l'⟩
+    mono27 (ModularFunctionBounds.GaloisTransferData.subFamily_transport i.1 i.2.2 (ModularFunctionBounds.GaloisTransferData.denomBound_inv i.1 k i.2.2) s) l'⟩
 def SizeAtMost2 (D : Datum2) (t : Fin 2 → SquareMatrix D.n ℚ) (M B K : ℕ) (P : Vec2 D.n ℝ → Prop) : Prop :=
   ∃ k ≤ K, ∃ v, D.IsAutomorphicForm M k v ∧ (∃ y ∈ D.X, v y ≠ 0) ∧ ∀ y, On2 D t B y → v y ≠ 0 → P y
 theorem SizeAtMost2.imp_of_const (h : SizeAtMost2 D t M B K P) (d : M ∣ M') (l : B' ≤ B) (l' : K ≤ K') (i : ∀ y ∈ D.X, P y → P' y) : SizeAtMost2 D t M' B' K' P' :=
@@ -201,4 +201,4 @@ theorem exists_independent_coordinate_subset (monoElt : ModelChartReductionBridg
   let ⟨β, b⟩ := (monoElt D).1; let ⟨_, c⟩ := ex monoElt b
   (h.theta_tangent_eq_zero_of_proportional β b _ EntrywiseAnalyticAt.P.base_point_mem_domain).imp fun I n => induced_by_period_of_wronskian_ne_zero c (fun j => (h.coordForm (I j)).1.1) EntrywiseAnalyticAt.P.base_point_mem_domain n
 
-end PureShimura2.hLtMulDivSucc.T
+end PureShimura2.ModelValuationsAndHeights.T

@@ -138,9 +138,9 @@ theorem rational_hull_bound (G : GeometricAndArithmeticHypotheses) (l : auxiliar
     exact (congrArg (blockDilation (M : ℚ)) this.symm).trans (block_dilation_cancel (mul_inv_cancel₀ n) _)
   · rintro B ⟨witness, Z, hZSpec, hEntryBound⟩
     exact ⟨witness, Z, hZSpec, fun i j => le_trans (by exact_mod_cast hEntryBound i j) hx⟩
-  · have u : IsUnit (intToRat δ.1).det := hCoordBounds.det_isUnit_of_lowFixing ((l.hOptimalInput g r).2.2.1 δ p).1
-    have hA := z ((c _).2 (by rwa [hCoordBounds.conj_inv_conj3 u]))
-    rw [← hCoordBounds.conj_inv_conj3 u B]
+  · have u : IsUnit (intToRat δ.1).det := ParabolicLieAlgebraBounds.det_isUnit_of_lowFixing ((l.hOptimalInput g r).2.2.1 δ p).1
+    have hA := z ((c _).2 (by rwa [ParabolicLieAlgebraBounds.conj_inv_conj3 u]))
+    rw [← ParabolicLieAlgebraBounds.conj_inv_conj3 u B]
     refine (Submodule.mem_comap (f := (LinearMap.mulRight ℚ (intToRat δ.1)⁻¹).comp
       (LinearMap.mulLeft ℚ (intToRat δ.1)))).1 (Submodule.span_le.2 ?_ hA)
     rintro A ⟨y, Z, hZCondition, hImageEq⟩

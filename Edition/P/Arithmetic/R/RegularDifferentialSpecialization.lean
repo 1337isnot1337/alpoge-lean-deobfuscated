@@ -9,7 +9,7 @@ public import P.Consequences.C.CurveSpecializationAndHeightReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open NumberField Module Polynomial IntermediateField ArithmeticCore.V StatementData ArithmeticResults.Curves2
 
 def ModelSpecializationExistence : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (G : k[X][X]) (t y : K),
@@ -39,4 +39,4 @@ def CurveSpecializationFromCover : Prop := PeriodRepresentation → ForwardStep 
 
 def GenusReductionFromBasisInputs : Prop := BasisSpecialization → CurveSpecializationFromCover → GenusSpecializationReduction
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

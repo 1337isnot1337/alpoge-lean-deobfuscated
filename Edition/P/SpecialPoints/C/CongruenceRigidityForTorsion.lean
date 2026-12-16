@@ -30,7 +30,7 @@ theorem exists_bounded_factorial_clear_denominators {ι : Type} {f : ι → ℚ}
   rw [Int.abs_eq_natAbs, Int.natAbs_mul, Int.natAbs_natCast]
   exact Nat.cast_le.2 (Nat.mul_le_mul (Nat.le_of_dvd B.factorial_pos ⟨_, (hs i).trans (mul_comm _ _)⟩) (h i).1)
 
-theorem den (l1 : coefficientNorm2) (locUnif : LocalUniformization) (hBlock5 : BlockLieProducts) (hAux48 : Siegel2.hErrorNonneg2.LieSizeExponentBound) : ThetaHeightBoundOfGeneratingSet := fun D g m c R ⟨b, _⟩ ⟨hDeg18, _, h1, h2⟩ => by
+theorem den (l1 : coefficientNorm2) (locUnif : LocalUniformization) (hBlock5 : BlockLieProducts) (hAux48 : Siegel2.ThetaAndLieBounds.LieSizeExponentBound) : ThetaHeightBoundOfGeneratingSet := fun D g m c R ⟨b, _⟩ ⟨hDeg18, _, h1, h2⟩ => by
   obtain ⟨κ, k1_2, k2⟩ := hAux48 g 1 one_pos R b hDeg18 (by rw [inv_one]; exact Nat.one_le_cast.2 (le_trans (by norm_num) b))
   obtain ⟨N, n1, hLt8⟩ := (k2 c.logHeight2 c.τ₀ ((hBlock5 g _).2.1 _ (scaleFilter locUnif (base_point_corresponds c l1))).1).2 (R ! * R : ℕ) (Nat.cast_nonneg _) fun A a => by
     have s : ∀ Y ∈ c.logHeight2, (∀ i j, HeightAtMost2 R (Y i j)) → Y ∈ Submodule.span ℚ {x | x ∈ (c.logHeight2 : Set (MatrixFamily g ℚ)) ∧ ∃ z : MatrixFamily g ℤ, x = ThetaMatrixArithmetic.queryKey z ∧

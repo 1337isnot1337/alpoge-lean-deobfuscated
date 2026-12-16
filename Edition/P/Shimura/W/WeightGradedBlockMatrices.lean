@@ -19,7 +19,7 @@ open Siegel2 (SymplecticIndex)
 open Siegel2.AnalyticUniformization (isLieSubalgebra isInertConjugate)
 open MixedShimura2.AnalyticUniformization (frameZeroSet)
 open PureShimura2.FunctionalTranscendence (ParameterFiberPair IsEquivariantSheetCover conjAction3)
-open PureShimura2.FunctionalTranscendence.hTPowLeM (map_rat_mul ratCastMatrixHom castMatrix_ad castMatrix_smul)
+open PureShimura2.FunctionalTranscendence.RationalSubspaceAndMatrixCast (map_rat_mul ratCastMatrixHom castMatrix_ad castMatrix_smul)
 
 section
 variable {p : Type} [Fintype p] [DecidableEq p]

@@ -8,11 +8,11 @@ import P.PureShimura.G.GaloisConjugateProjectionLifts
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.CellAssignment
+namespace PureShimura2.PadicLevelBounds.CellAssignment
 open Matrix Polynomial
 open L (harm)
 open E (ComplexSubfield)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 
 theorem comm_of_idempotent_split {R : Type} [Ring R] {e k d : R} (a : e * k = k * e) (b : e * d = d * e) (c : k * (1 - e) = 1 - e)
     (h : e * (d * k) = e * (k * d) ∨ d * k * e = k * d * e) : d * k = k * d := by
@@ -137,4 +137,4 @@ theorem IsCompatibleIdempotent.hasActiveRole {c c' : ℕ} {E E' : Vec2 D₁.n �
   · obtain ⟨a1, a2, a3, hActionBound, m, hExponentBound⟩ := T.two n
     exact ⟨up hx a1, t.mem_weightSpace_of_transfer hε hE a2, t.mem_weightSpace_of_transfer hε hF a3, t.transfer_injective_on_fixed (by rw [mulVec_mulVec, t.dist_sq_le_of_segment hε, ← mulVec_mulVec, hF]) hx
       (((ad_intertwines_transfer hε E).mul_vec_eq_of_cm_fixed_torsion E').trans hActionBound), m, fun y i p w n => hExponentBound _ i (hProjFixesImage p) (transfer_mem_weightSpace hε w) (mt (nz p) n)⟩
-end PureShimura2.hEAux7.CellAssignment
+end PureShimura2.PadicLevelBounds.CellAssignment

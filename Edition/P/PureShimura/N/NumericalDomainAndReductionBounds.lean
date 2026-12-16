@@ -15,7 +15,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix Complex
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
@@ -56,4 +56,4 @@ def BoundedGeneratorAlgebraField : Prop := uniformDiscriminantStatement (degree1
 theorem BoundedGeneratorAlgebraField.to_combined_input : BoundedGeneratorAlgebraField  → boundedUnitGenerators  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance BoundedGeneratorAlgebraField.coe : Coe (BoundedGeneratorAlgebraField ) (boundedUnitGenerators ) := ⟨BoundedGeneratorAlgebraField.to_combined_input⟩
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

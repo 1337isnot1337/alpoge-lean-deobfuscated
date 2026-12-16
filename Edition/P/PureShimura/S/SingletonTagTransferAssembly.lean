@@ -16,9 +16,9 @@ open EntrywiseAnalyticAt (domainActionMatrix)
 open Siegel2 (NonzeroScalarProportional)
 open ModularDescentOfCorrespondences (jetCorrespondence_congr jetCorrespondence_smul proportional_theta_at_correspondence slash_eq_of_congruence)
 namespace ChartAssembly.Assembly8
-variable {D : Datum2} {K : LocalAlgebraicChart D} {Y : PureShimuraBounds2.hBetaLe5.depth4 D} {N w : ℕ} {x y : Vec2 D.n ℝ} {c d : HasBoundedDuplicationModel D} {f g : ComplexFunction2 D} {ζ : ℂ} {e : SquareMatrix D.n ℝ}
+variable {D : Datum2} {K : LocalAlgebraicChart D} {Y : PureShimuraBounds2.ThetaCoordinateBounds.depth4 D} {N w : ℕ} {x y : Vec2 D.n ℝ} {c d : HasBoundedDuplicationModel D} {f g : ComplexFunction2 D} {ζ : ℂ} {e : SquareMatrix D.n ℝ}
   {u v : ℕ → SquareMatrix D.n ℤ} (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hcLe2 : torsionLevelFromThreeBounds) (hBlockEnd : ConjugationDataLaws) (it : ChartAnalyticityLaws) (haStep : EntrywiseAnalyticAt.automorphicFormsClosure) (c2 : F.hTwoLeC) (un : PolyGrowthCongruentIsUnipotent) (finiteIndex : HasLocalProductExpansion.ComponentBoundsTransfer)
-theorem first_index_card_le_two_pow_T (Y : PureShimuraBounds2.hBetaLe5.depth4 D) : ExpansionTermIndex 3 (Y.w 3) (Y.η 3) := (Y.bs 3 three_pos dvd_rfl).2
+theorem first_index_card_le_two_pow_T (Y : PureShimuraBounds2.ThetaCoordinateBounds.depth4 D) : ExpansionTermIndex 3 (Y.w 3) (Y.η 3) := (Y.bs 3 three_pos dvd_rfl).2
 theorem proportional_symm9 {κ : Type} {a b : κ → ℂ} : NonzeroScalarProportional a b → NonzeroScalarProportional b a := fun ⟨s, h, e⟩ => ⟨s⁻¹, inv_ne_zero h, by rw [e, inv_smul_smul₀ h]⟩
 theorem proportional_trans8 {κ : Type} {a b c : κ → ℂ} : NonzeroScalarProportional a b → NonzeroScalarProportional b c → NonzeroScalarProportional a c := fun ⟨s, h, e⟩ ⟨t, h', e'⟩ =>
   ⟨t * s, mul_ne_zero h' h, by rw [e', e, mul_smul]⟩
@@ -60,7 +60,7 @@ theorem jet_row_reconstruction_of_inputs (hPos13 : 0 < N) (ModularTransformation
 include finiteIndex
 theorem exists_mask_index_congr_one (el : SpecialPointStructure2) (shiftedCoordEval : discLiftingCriterion) (hk : LevelTransport) {N₀ : ℕ} (hPos13 : 0 < N₀) (H : KillingDualReconstruction.Assembly8.hasCoherentConjugatorFamily D e N₀) (he : IsCompactFactorProjection D e) :
     ∀ M (c : HasBoundedDuplicationModel D), 0 < M → 3 ∣ M → c.σ ζ = ζ →
-    (∀ i j, c.σ (e i j) = e i j) → ParameterFiberPair c.σ (K.IsComponentwiseRelated · (Y.w 3) (Y.η 3) (Y.η 3)) → PureShimuraBounds2.hBetaLe5.TaggedIndex K Y (N₀ * M) c → ∃ u, CombinedMaskIndex K Y ζ c u ∧ sameValueAt M (u M) 1 := by
+    (∀ i j, c.σ (e i j) = e i j) → ParameterFiberPair c.σ (K.IsComponentwiseRelated · (Y.w 3) (Y.η 3) (Y.η 3)) → PureShimuraBounds2.ThetaCoordinateBounds.TaggedIndex K Y (N₀ * M) c → ∃ u, CombinedMaskIndex K Y ζ c u ∧ sameValueAt M (u M) 1 := by
   intro M c M0 hNilComm z s T G
   obtain ⟨ν, t, hν⟩ := hk D K _ _ _ (first_index_card_le_two_pow_T Y) e c he s G.1 T
   have nu : ∀ N, 0 < N → 3 ∣ N → ∀ f f', TaggedMatrixRank D (Y.w N) f → D.IsAutomorphicForm N (Y.w N) f' → K.J c (Y.w N) f f' → ∀ γ ∈ D.level2 3, ∀ β,
@@ -116,11 +116,11 @@ theorem exists_mask_index_congr_one (el : SpecialPointStructure2) (shiftedCoordE
 include hcLe2 un
 theorem exists_transfer_with_singleton_tags (overflow_le_bucket_capacity : F.SpecialLieStructure) (rowSchedule : RationalProjection2.spanCondition) (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (ignoreExtra : ContinuationAlongContractible) (hDistLe6 : TraceBallsContractibleAndCovering) (shiftedCoordEval : discLiftingCriterion) (hk : LevelTransport)
     (he : IsCompactFactorProjection D e) {N₀ : ℕ} (n0 : 0 < N₀) (mk : KillingDualReconstruction.Assembly8.hasCoherentConjugatorFamily D e N₀) (ζ : ℕ → ℂ) (hZetaProps : ∀ M, 0 < M → 3 ∣ M → IsAlgebraic ℚ (ζ M) ∧
-      ∀ σ : ℂ ≃+* ℂ, σ (ζ M) = ζ M → σ (ζ 3) = ζ 3 ∧ (∀ i j, σ (e i j) = e i j) ∧ ParameterFiberPair σ (PureShimuraBounds2.hBetaLe5.TaggedIndex K Y (N₀ * M))) :
+      ∀ σ : ℂ ≃+* ℂ, σ (ζ M) = ζ M → σ (ζ 3) = ζ 3 ∧ (∀ i j, σ (e i j) = e i j) ∧ ParameterFiberPair σ (PureShimuraBounds2.ThetaCoordinateBounds.TaggedIndex K Y (N₀ * M))) :
     ∃ C : D.ThetaFamilyData, C.r = Y.r ∧ C.θ ≍ Y.η ∧ C.ζ = ζ ∧ ∀ M, 0 < M → 3 ∣ M → ∀ T ∈ C.𝒯 M, T.card = 1 := by
   obtain ⟨N₁, ι, _, γ, n1, hGammaMemN, hGammaSpec⟩ := exists_level_separating_family overflow_le_bucket_capacity rowSchedule hIdempotentExists flip_conjugate_holds D
   have X := exists_mask_index_congr_one (K := K) (Y := Y) (ζ := ζ 3) cn hBlockEnd it haStep c2 finiteIndex el shiftedCoordEval hk n0 mk he
-  have tt : ∀ {σ N}, ParameterFiberPair σ (PureShimuraBounds2.hBetaLe5.TaggedIndex K Y N) → ParameterFiberPair σ (K.IsComponentwiseRelated · (Y.w 3) (Y.η 3) (Y.η 3)) := fun T y m =>
+  have tt : ∀ {σ N}, ParameterFiberPair σ (PureShimuraBounds2.ThetaCoordinateBounds.TaggedIndex K Y N) → ParameterFiberPair σ (K.IsComponentwiseRelated · (Y.w 3) (Y.η 3) (Y.η 3)) := fun T y m =>
     ⟨(T y m).1.imp fun _ k => ⟨k.1, k.2.1, k.2.2.1⟩, (T y m).2.imp fun _ k => ⟨k.1, k.2.1, k.2.2.1⟩⟩
   have hExistsMask : ∀ M (σ : ℂ ≃+* ℂ), 0 < M → 3 ∣ M → σ (ζ M) = ζ M → ∀ y ∈ D.X, ∃ c u, c.σ = σ ∧ c.y = y ∧ CombinedMaskIndex K Y (ζ 3) c u ∧ sameValueAt M (u M) 1 ∧
       NonzeroScalarProportional (σ ∘ Y.η M y) (Y.η M c.y') := fun M σ a b s y m => by

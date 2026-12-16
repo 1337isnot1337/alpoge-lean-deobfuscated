@@ -8,7 +8,7 @@ import P.MixedShimura.S.SymplecticOrthogonalComplementEstimates
 set_option autoImplicit false
 set_option linter.deprecated false
 noncomputable section
-namespace MixedShimura2.hCoordBounds
+namespace MixedShimura2.ParabolicLieAlgebraBounds
 open Matrix Complex Siegel2 Filter Topology
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r r' : ℕ}
@@ -312,4 +312,4 @@ theorem estimates_of_local_uniformization (l1 : coefficientNorm2) (routing_lower
   rw [pull_action_unipotent D m1 routing_lower_bound rho_inv_mul_rho base_ad_cube_mul_vec hPullData b hs hY.1] at e1
   exact ⟨Y, hY, by rw [← can _ (pull_mem_and_coordinates D base_ad_cube_mul_vec hY.1).1, e1, can X hX.1]⟩
 
-end MixedShimura2.hCoordBounds
+end MixedShimura2.ParabolicLieAlgebraBounds

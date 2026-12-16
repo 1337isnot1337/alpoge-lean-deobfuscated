@@ -8,7 +8,7 @@ import P.PureShimura.P.PolynomialSizeAndShiftLemmas
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.H
+namespace PureShimura2.ModelValuationsAndHeights.H
 open MvPolynomial W V K Filter
 open Sum (inl inr)
 open BoundedIntegralClosure (AlgebraicIntegers)
@@ -210,4 +210,4 @@ theorem size2 (fr : EmbeddingValuationEquidistribution) (e n : ℕ) : ∀ᶠ c :
     rw [← Real.exp_nat_mul, ← Real.exp_add, ← Real.exp_add]
     exact Real.exp_le_exp.2 hOneLeY
 
-end PureShimura2.hLtMulDivSucc.H
+end PureShimura2.ModelValuationsAndHeights.H

@@ -12,8 +12,8 @@ import P.PureShimura.L.LieIntertwinerTransport
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.Auxiliary56.hKPow
-open Matrix PureShimura2.Z.logT PureShimura2.AlgebraicIdempotentExists PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.GeometricPointStabilizers.hFamilyBound2 PureShimura2.scaleFactor5.K hEPos8
+namespace PureShimura2.Auxiliary56.DiscretenessAndSeparatedSets
+open Matrix PureShimura2.Z.logT PureShimura2.AlgebraicIdempotentExists PureShimura2.AlgebraicIdempotentExists.Q PureShimura2.GeometricPointStabilizers.OrbitClosuresAndStabilizers PureShimura2.scaleFactor5.K BoundMonotonicityAndRationalAction
 open Transfer4 (logT IsAdaptedPoint queryKey)
 open W (reindexRat HasBoundedRepresentative)
 open GeometricPointStabilizers (IsSeparatedSet IsAdmissibleIsogenyFamily KernelTestBounds)
@@ -22,14 +22,14 @@ open EntrywiseAnalyticAt.P (relMatrix arithmeticAction_mul_apply arithmeticActio
 open scaleFactor5 (certificateBoxes)
 variable {D : Datum2}
 
-theorem exists_discreteness_constant (D : Datum2) : ∃ Z : ℕ, ∀ γ ∈ D.level2 3, Z * hPowDiv2.hPolar D D.y₀ (act2 γ D.y₀ - D.y₀) < 1 → γ = 1 := by
+theorem exists_discreteness_constant (D : Datum2) : ∃ Z : ℕ, ∀ γ ∈ D.level2 3, Z * SubdataAndModularForms.hPolar D D.y₀ (act2 γ D.y₀ - D.y₀) < 1 → γ = 1 := by
   have hyPos : D.y₀ ∈ D.X := mem_connectedComponentIn D.mem
   obtain ⟨C, C0, h⟩ := EntrywiseAnalyticAt.P.exists_entry_bound_of_automorph (D := D) L.cayley_param_bijection
   obtain ⟨T, hT⟩ := exists_nat_ge (C * ((1 + ‖D.y₀‖) * (1 + (1 + ‖D.y₀‖))))
   have fin : {A : SquareMatrix D.n ℤ | ∀ i, A i ∈ {a : Fin D.n → ℤ | ∀ j, a j ∈ Set.Icc (-T : ℤ) T}}.Finite :=
     .pi' fun _ => .pi' fun _ => Set.finite_Icc _ _
   obtain ⟨c, c0, hc⟩ := ((isCompact_sphere 0 1).union ((fin.image fun A => A.map (Int.cast : ℤ → ℝ) *ᵥ D.y₀ - D.y₀).diff
-    (t := {0})).isCompact).exists_forall_le' (f := hPowDiv2.hPolar D D.y₀) (a := 0)
+    (t := {0})).isCompact).exists_forall_le' (f := SubdataAndModularForms.hPolar D D.y₀) (a := 0)
     (continuous_id.dotProduct (continuous_const.matrix_mulVec continuous_id)).continuousOn fun v m =>
       (L.hodgeMetric_posDef2 D.mem).dotProduct_mulVec_pos (m.elim (fun a z => by simp [z] at a) (·.2))
   obtain ⟨Z, hInvCLeZ⟩ := exists_nat_ge c⁻¹
@@ -45,7 +45,7 @@ theorem exists_discreteness_constant (D : Datum2) : ∃ Z : ℕ, ∀ γ ∈ D.le
   generalize act2 γ D.y₀ - D.y₀ = v at l
   have v0 : ‖v‖ ≠ 0 := (one_pos.trans_le l).ne'
   have := hc (‖v‖⁻¹ • v) (.inl (by simp [norm_smul, v0]))
-  rw [← smul_inv_smul₀ v0 v, hPowDiv2.hPolar, mulVec_smul, smul_dotProduct, dotProduct_smul]
+  rw [← smul_inv_smul₀ v0 v, SubdataAndModularForms.hPolar, mulVec_smul, smul_dotProduct, dotProduct_smul]
   exact this.trans (le_trans (le_mul_of_one_le_left (c0.le.trans this) l) (le_mul_of_one_le_left
     (mul_nonneg (norm_nonneg _) (c0.le.trans this)) l))
 theorem eval2 (cn : ProjectiveThetaImageInvariance) (D : Datum2) : ∃ Z : ℕ, ∀ Γ N, GeometricPointStabilizers.GradingRep D Γ N → ∃ Ξ : Finset _, Γ.relIndex (D.level2 3) ≤ Ξ.card ∧ IsSeparatedSet D Γ Z Ξ := by
@@ -62,7 +62,7 @@ theorem eval2 (cn : ProjectiveThetaImageInvariance) (D : Datum2) : ∃ Z : ℕ, 
   refine ⟨action_mem_domain2 (r1 q) hyPos, fun y' m' γ g o => ?_⟩
   obtain ⟨q', -, rfl⟩ := Finset.mem_image.1 m'
   have e := h _ (mul_mem (inv_mem (r1 q)) (mul_mem (l.2.2.2 g) (r1 q'))) (lt_of_eq_of_lt (congrArg _
-    (((hPowDiv2.A.isIntertwiner_of_aut (realAut_of_intAut cn (r1 q))).hPolar (a' := D.y₀) (m' := D.mem) _ _).symm.trans (congrArg _ ((mulVec_sub _ _ _).trans
+    (((SubdataAndModularForms.A.isIntertwiner_of_aut (realAut_of_intAut cn (r1 q))).hPolar (a' := D.y₀) (m' := D.mem) _ _).symm.trans (congrArg _ ((mulVec_sub _ _ _).trans
       (congrArg (· - _) ((arithmeticAction_mul_apply _ _ _).symm.trans (by rw [mul_inv_cancel_left, arithmeticAction_mul_apply]))))))) o)
   rw [inv_mul_eq_one] at e
   obtain rfl := hPowLe45 q q' (by rwa [e, mul_inv_cancel_right])
@@ -271,4 +271,4 @@ theorem counting_bound_holds (cn : ProjectiveThetaImageInvariance) (height_bound
   rw [← reindexRat_mul, ← e1, reindexRat_mul]
   exact hGConclusion _ (Finset.mem_union_right _ ((hP' _).2 ⟨α, sub i, g, a, rfl⟩)) o
 
-end PureShimura2.Auxiliary56.hKPow
+end PureShimura2.Auxiliary56.DiscretenessAndSeparatedSets

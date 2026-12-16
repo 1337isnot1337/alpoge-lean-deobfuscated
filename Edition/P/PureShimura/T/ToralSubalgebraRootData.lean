@@ -11,7 +11,7 @@ import P.PureShimura.S.SemisimpleChevalleyGenerators
 set_option autoImplicit false
 set_option pp.maxSteps 400
 noncomputable section
-namespace PureShimura2.EffectiveLieBound.hBOne
+namespace PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants
 open Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A.K Module
 open GeometricPointStabilizers (centralizerSet lieNormalizer)
 
@@ -147,4 +147,4 @@ theorem root_system_of_toral : ComponentProjectionExists := by
     fun i j k => h1 (LinearMap.ext fun s => by rw [← hβ, ← hβ, k s s.2]),
     fun i => (e3 i).symm ▸ ⟨(c i).2, hPairSelfTwo i, fun j => (hβ j _).symm ▸ hCartanPairing i j⟩⟩⟩
 
-end PureShimura2.EffectiveLieBound.hBOne
+end PureShimura2.EffectiveLieBound.CentralizersAndDiscriminants

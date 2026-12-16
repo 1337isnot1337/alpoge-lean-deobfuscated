@@ -54,7 +54,7 @@ theorem exists_torsion_representation {g : ℕ} (a : RatCharSpace (Fin g)) : ∃
 
 theorem exists_term_model_of_algebraic {g : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} (h : CellAssignment Ω) (e : AlgNumbers →+* ℂ) {κ : ℂ} (hKappaNe6 : κ ≠ 0)
     (alg : ∀ b, IsAlgebraic ℚ (thetaNullValue 8 Ω b / κ)) : ∃ (E : ℚ → AlgNumbers) (θ : RatCharSpace (Fin g) → AlgNumbers), ArithmeticThetaValues e Ω κ E θ := by
-  choose E hE using fun t : ℚ => exists_preimage_of_isAlgebraic3 e (hBetaLe5.isAlgebraic_ex_rat t)
+  choose E hE using fun t : ℚ => exists_preimage_of_isAlgebraic3 e (PiIExponential.isAlgebraic_ex_rat t)
   have (a : RatCharSpace (Fin g)) : ∃ z, e z = thetaChar Ω (withTensor a) / κ := by
     refine exists_preimage_of_isAlgebraic3 e ?_
     obtain ⟨M, l, M₀, two, hl⟩ := exists_torsion_representation a

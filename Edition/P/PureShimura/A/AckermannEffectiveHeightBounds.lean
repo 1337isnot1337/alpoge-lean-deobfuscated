@@ -15,7 +15,7 @@ namespace PureShimura2.LinearGroup.EffectiveHeightBounds4
 open Matrix PureShimura2.L PureShimura2.Datum2 PureShimura2.LinearGroup.HeightBoundedSubspaces
 open PureShimura2.PrimeFiltrationFamily (int_cast_mulVec_rat twisted_killing_pairing_eq)
 open Siegel2 (intMatrixToReal2)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 pair2 gradedProjector count2)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 pair2 gradedProjector count2)
 variable {D : Datum2}
 theorem cell_projection_bound_of_effective {P : IntGL D.n} {c : ℝ} {C : ℕ} (H : PureShimuraBounds2.EffectiveStabilizerBounds.positiveParameterWitness D P c C) : ∀ U y N, D.IntegralChangeOfBasis P c y → D.TorsionMatrixCompatibility U y → D.PrimePowerOrbitLocalSpec U N →
     SpannedByBounded U (C * N ^ 2) ∧ ∃ v, D.IsCellProjection U N v ∧ ∀ i j, |(v i j : ℝ)| ≤ (C * N ^ 2 : ℕ) := by
@@ -114,7 +114,7 @@ end PureShimura2.GeometricPointStabilizers.R
 namespace PureShimura2.GeometricPointStabilizers.R
 open Matrix Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.E PureShimura2.LT Siegel2.FrobeniusProjectiveFiltration
 open Top (boundedSubspaceWithPrime)
-open hPowDiv2 (hMem8 hasBoundedRepresentationData)
+open SubdataAndModularForms (hMem8 hasBoundedRepresentationData)
 variable {S : Scheme2} {D D' D'' : Datum2}
 theorem exists_bounded_presentation3 {level16 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 level16) (ty : TorusDecompositionFacts) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (t1 : HeightSizeComparisons) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) {α : SymplecticGrowth D D'} {𝒰 R₀}
     (expDot : PureShimuraBounds2.EffectiveStabilizerBounds.BoundedHomAndStabilizerData S 𝒰 R₀ α) (lR : R₀ ≤ level16) (r1 : ∀ W ∈ 𝒰, ∃ c ≤ level16, PureShimuraBounds2.Setup6.KillingProjectionExponent S D' W c) : ∃ c ≤ PureShimuraBounds2.A 60 level16,
@@ -201,7 +201,7 @@ theorem exists_bound_exponent (hCombined3 : IntegralScalingHeightBound) (overflo
 end PureShimura2.GeometricPointStabilizers.R
 namespace PureShimura2.GeometricPointStabilizers.R
 open Matrix Module PureShimura2.L PureShimura2.LinearGroup PureShimura2.E PureShimura2.LT Siegel2.FrobeniusProjectiveFiltration
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 theorem rational_matrix_height_bound {level16 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 level16) {m n : ℕ} {β : LinearGroup.weights5 m n ℚ} (h : PureShimuraBounds2.ReducedFourVertexData level16 β) : ∃ B ≤ PureShimuraBounds2.A 1 level16, hScaled3 B (hMem8 β) :=
   ⟨_, PureShimuraBounds2.Setup6.toPoint2 (j := 0) exists_model_with_given_periods le_rfl, _, level16.factorial_pos, le_rfl, fun i j =>
     (PureShimuraBounds2.K.everyAtom.algebraic_height_properties level16 _ (PureShimuraBounds2.K.EqualityExpansion.height_bound_map (Rat.castHom ℂ) (h i j))).2.2.2.2.1⟩

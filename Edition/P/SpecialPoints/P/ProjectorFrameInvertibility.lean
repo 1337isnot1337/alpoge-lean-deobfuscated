@@ -8,7 +8,7 @@ import P.SpecialPoints.K.KillingFormFrameConjugation
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.HeightSizeComparisons.hFLe3
+namespace PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds
 open PureShimura2 PureShimura2.L Matrix Complex
 variable {D : Datum2} (K : scaleFactor5.LocalAlgebraicChart D) {e Ψ g g' g₂ g₂' z z' : SquareMatrix D.n ℂ} {J J' J₂ conjJ : SquareMatrix K.N ℂ} (m : CentralProjectionAndInverse e Ψ) (p : CoordinateFamily e g g' J J')
 include m
@@ -132,4 +132,4 @@ theorem expAdFlow (v : Vec2 D.n ℂ) : ((∃ u, g *ᵥ killingLift K *ᵥ u = v)
     rw [LogarithmicSupports, mul_diagonal]
     rcases c with ((c | c) | c) | c <;> simp
 
-end PureShimuraBounds2.HeightSizeComparisons.hFLe3
+end PureShimuraBounds2.HeightSizeComparisons.AnalyticChartBounds

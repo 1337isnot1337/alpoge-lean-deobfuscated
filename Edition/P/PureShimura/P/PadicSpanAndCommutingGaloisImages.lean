@@ -13,13 +13,13 @@ import P.PureShimura.K.KillingOrthogonalComplementsAndProjections
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.EffectiveLieBound.hTwoLeShift
+namespace PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent
 open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Module Filter
 open Transfer4 (RulePiece queryKey Lower2 logT)
 open E (ComplexSubfield toPadicSquareMatrix IsConjugateAtLevel)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Place2 Condition)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Place2 Condition)
+open SubdataAndModularForms (hMem8)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one integralAuto_iff diagonal_equalizer_stable mem_normalizer_iff4 norm_sub_le_of_le_of_le norm_add_le_of_le4)
 variable {n l p : ℕ} [Fact l.Prime] {L : LieLattice2 n} {κ : ℚ_[l] →+* ℂ} {e g₀ ω : SquareMatrix n ℂ} {g g' W : SquareMatrix n ℚ_[l]} {U : RationalSubspace n}
   {a b : Vec2 n ℚ_[l]} {𝔰 admissibleSet eligibleB : centralizerSet n ℂ}
@@ -140,4 +140,4 @@ theorem fin (hPrimeBound11 : GaloisTwistNormalization) {𝔰 eligibleC : central
   (hPrimeBound11 _).elim fun _ j => j _ e 𝔰 (killing_det_ne_zero D.mem) scaleChain c eligibleC K a a' (h _ m).1 (h _ m).2.1 fun ω u =>
     let ⟨ω', p, q⟩ := cast_val_of_dvd ω u; let ⟨τ, r, g, t, u⟩ := (h ω' p).2.2
     ⟨τ, r, g, t, u.1, fun ν i => (u.2 ν i).trans (by rw [q ν i.1])⟩
-end PureShimura2.EffectiveLieBound.hTwoLeShift
+end PureShimura2.EffectiveLieBound.PrimePowerGaloisDescent

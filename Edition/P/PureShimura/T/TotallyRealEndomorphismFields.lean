@@ -11,7 +11,7 @@ import P.PureShimura.A.ArithmeticAutomorphismsOfDomain
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 noncomputable section
-namespace PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+namespace PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity
 open Matrix Complex NumberField Module Polynomial PureShimura2.L PureShimura2.E.Estimates31 PureShimura2.Z.Lattice5
 open W (isIrreducibleDatum boundedIntegralGeneratorData)
 variable {D : Datum2}
@@ -66,4 +66,4 @@ theorem exists_mem_congruenceSubgroup_of_inverse {B A' : SquareMatrix D.n ℤ} (
   · simp only [add_sub_cancel_left]
     exact Dvd.intro _ rfl
 
-end PureShimura2.hPowDiv2.SpecialPointAlgebraicity
+end PureShimura2.SubdataAndModularForms.SpecialPointAlgebraicity

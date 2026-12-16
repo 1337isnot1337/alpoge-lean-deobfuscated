@@ -74,7 +74,7 @@ open L (harm)
 open Transfer4 (RulePiece queryKey Lower2 logT ForwardStep)
 open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix IsConjugateAtLevel BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Val RationalPeriodMap Place2 Condition productCoeff RootDecomposition)
+open PadicLevelBounds (Val RationalPeriodMap Place2 Condition productCoeff RootDecomposition)
 theorem exists_bounded_polynomial_coset (hN : UnipotentCriterion) (κ : Type) [Fintype κ] [DecidableEq κ] (l : ℕ) [Fact l.Prime] (d s : ℕ) :
     ∃ c ≤ l ^ ((Fintype.card κ + 1) ^ (s * d) * (Fintype.card κ + 1) ^ (s * d)), PureShimuraBounds2.Setup6.torsionFiberConst κ l d s c := by
   have hNormBound : ∀ (n l : ℕ) [Fact l.Prime] (i : ℚ_[l] →+* ℂ) (g : Matrix (Fin n) (Fin n) ℚ_[l]),
@@ -205,12 +205,12 @@ theorem exists_bounded_polynomial_coset (hN : UnipotentCriterion) (κ : Type) [F
     exact Finset.prod_ne_zero_iff.mp h' j (Finset.mem_univ j)
 end PureShimura2.EffectiveLieBound
 namespace PureShimura2.EffectiveLieBound.B
-open Matrix NumberField Module L hEAux7.AdelicCongruence
+open Matrix NumberField Module L PadicLevelBounds.AdelicCongruence
 open Transfer4 (RulePiece queryKey Lower2 logT)
 open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Val RationalPeriodMap Place2 padicVal)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Val RationalPeriodMap Place2 padicVal)
+open SubdataAndModularForms (hMem8)
 open MvPolynomial (eval)
 theorem exists_bounded_prime_in_coset {c : ℕ} (h : PureShimuraBounds2.Setup6.globalConst c) (hIndex2 : NumberFieldGaloisIndex) : ∀ (k : ComplexSubfield) [FiniteDimensional ℚ k] (A : Subgroup (hgLe2 k)) (τ : hgLe2 k) (r : ℕ),
     (∀ x ∈ A, τ * x * τ⁻¹ ∈ A) → 0 < r → PolynomialAction A → IsFixedByInertia r (hgLe2 k) → ContainsInertiaAwayFrom r A → ∃ (p : ℕ) (v : RulePiece p), ∃ g ∈ A, PadicFrobeniusLift.tailComplementSum v ∧ ¬ p ∣ r ∧
@@ -251,12 +251,12 @@ theorem exists_bounded_index_subgroup (ne : PureShimuraBounds2.Setup6.traceDesce
     exact (t ⟨ε, (a ε).2 f⟩ τ u).trans (theta_structure_properties ε ((R.ϱ l (g ⟨ε, (a ε).2 f⟩)).map i) ((R.ϱ l (g₀ * g₁ * x)).map i) this)
 end PureShimura2.EffectiveLieBound.B
 namespace PureShimura2.EffectiveLieBound.B
-open Matrix NumberField Module L hEAux7.AdelicCongruence
+open Matrix NumberField Module L PadicLevelBounds.AdelicCongruence
 open Transfer4 (RulePiece queryKey Lower2 logT)
 open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Val RationalPeriodMap Place2 padicVal)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Val RationalPeriodMap Place2 padicVal)
+open SubdataAndModularForms (hMem8)
 variable {S : Scheme2}
 theorem exists_log_bound_for_kernel_tower {rank8 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 rank8) {D : Datum2} (x : ∃ c ≤ rank8, ∃ n ≤ rank8, PureShimuraBounds2.Setup6.conductorInertiaConst S D c n) : ∃ c ≤ PureShimuraBounds2.A 9 rank8, ∀ {y k η} (R : CompatibleLAdicSystem (S.C D) k y) (N : ℕ) (X : ℝ), (S.C D).Support2 k y →
     (S.C D).HasIntegralHeightBound k y η → 0 < N → finrank ℚ k + η + 2 ≤ X → N ≤ X ^ 4 → ∃ r : ℕ, 0 < r ∧ Real.log r ≤ X ^ c ∧
@@ -332,12 +332,12 @@ theorem paired_galois_bound_of_prime_inputs {rank8 : ℕ} (exists_model_with_giv
     (Subgroup.index_inf_le.trans (Nat.mul_le_mul (kernel_index_le R M0).2 (kernel_index_le R' M0).2)))))
 end PureShimura2.EffectiveLieBound.B
 namespace PureShimura2.EffectiveLieBound.B
-open Matrix NumberField Module L hEAux7.AdelicCongruence
+open Matrix NumberField Module L PadicLevelBounds.AdelicCongruence
 open Transfer4 (RulePiece queryKey Lower2 logT)
 open E (ComplexSubfield IsMinimalFlat toPadicSquareMatrix BoundedFrobeniusPrime)
 open GeometricPointStabilizers hiding Place2 GeneralPosition2 IteratedContraction
-open hEAux7 (Val RationalPeriodMap Place2 padicVal)
-open hPowDiv2 (hMem8)
+open PadicLevelBounds (Val RationalPeriodMap Place2 padicVal)
+open SubdataAndModularForms (hMem8)
 open Filter Topology
 variable {S : Scheme2}
 theorem subspace_bound_of_padic_inputs {rank8 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 rank8) (minLie : F.MinimalLieDomainProperties) (hMax2 : SpectrumCardTangentBound) (unipotentCriterion_holds : UnipotentCriterion) (log : LogarithmExistence) (hScalarAction : CentralIdempotentDecomposition) (main_step_holds : LocalAlignmentMatrices) (main_statement_of_component_inputs : BoundedDiagonalTorsion) (correctedSubmonoid : GenericElementIsStrip)

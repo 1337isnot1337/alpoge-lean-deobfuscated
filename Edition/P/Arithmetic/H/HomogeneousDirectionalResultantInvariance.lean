@@ -10,7 +10,7 @@ public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 
 def ShearResultantTranslation : Prop := ∀ (k : Type) [Field k] (g n : ℕ) (v : Fin g → k) (H₁ H₂ : MvPolynomial (Fin g) k),
   H₁.IsHomogeneous n → H₂.IsHomogeneous n →
@@ -18,4 +18,4 @@ def ShearResultantTranslation : Prop := ∀ (k : Type) [Field k] (g n : ℕ) (v 
       ∀ w : Fin g → k, IsTranslationInvariant H₁ w → IsTranslationInvariant H₂ w →
         IsTranslationInvariant (directionalResultant n v H₁ H₂) w
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

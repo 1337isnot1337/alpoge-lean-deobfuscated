@@ -8,7 +8,7 @@ import P.PureShimura.F.FundamentalDomainVolumeCovering
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open MeasureTheory Filter Topology Set BoundedContinuousFunction
 variable {𝒢 : Type} [Group 𝒢]
 def IsLeftInvariant (L : Subgroup 𝒢) (f : 𝒢 → ℝ) : Prop := ∀ γ ∈ L, ∀ x, f (γ * x) = f x
@@ -83,4 +83,4 @@ theorem integral_fundamentalDomain_unfold [Countable L] (h : IsFundamentalDomain
     (integral_tsum (f := fun (l : L) x => f (l * x) * κ (g⁻¹ * (l * x))) (fun l => (height_bound_of_offdiag.comp (continuous_const_mul l.1)).aestronglyMeasurable)
       ((h.lintegral_eq_tsum'' _).symm.trans_ne n.2.ne))
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

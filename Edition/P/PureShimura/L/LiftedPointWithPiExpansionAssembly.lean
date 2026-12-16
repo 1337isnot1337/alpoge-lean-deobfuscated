@@ -8,7 +8,7 @@ import P.PureShimura.P.PowerSeriesExpansionAtGoodPoints
 set_option autoImplicit false
 set_option pp.maxSteps 25
 noncomputable section
-namespace PureShimura2.Lattice3.hInitialBound3
+namespace PureShimura2.Lattice3.PowerSeriesExpansions
 open Matrix MvPowerSeries PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius
 variable {T : AuxiliaryBounds} {m : T.termModel} {V : ValuationSubring ℂ} {p : ℕ} {x : T.X} {I : LayeredIndex m} {τ : ExponentVector T}
 
@@ -139,4 +139,4 @@ theorem goodReduction_of_hypotheses (u0 : UniformConstantsImplication) (interval
   simp only [map_mul, map_pow, map_natCast] at this
   exact mul_left_cancel₀ (pow_ne_zero j p0) this
 
-end PureShimura2.Lattice3.hInitialBound3
+end PureShimura2.Lattice3.PowerSeriesExpansions

@@ -17,7 +17,7 @@ open Siegel2 ZilberPinkAssembly3
 theorem profileMoment : P.ThetaAnalyticFoundations := P.M.exp_growth_properties_hold (uniformization_exponential_fact ⟨⟩)
 theorem mem_admissible_iff (g M : ℕ) (hM : 0 < M) (T : Finset (LayeredIndex g M)) : T ∈ admissibleFamilies g M ↔ uniformHeightOrSubspace.IsCharacteristicCover T :=
   mem_halfCharacteristicSets.trans (Relations2.frame_set_iff_alt hM T)
-theorem htBound6 : algebraicRelationHeightBound := explicit_bound_of_core_inputs explicit_bounds_bundle.2.2.2.2.2.1 hErrorNonneg2.siegel_entry_bound_holds
+theorem htBound6 : algebraicRelationHeightBound := explicit_bound_of_core_inputs explicit_bounds_bundle.2.2.2.2.2.1 ThetaAndLieBounds.siegel_entry_bound_holds
 
 structure CombinedHypotheses : Prop where
   top : uniformFromCore
@@ -35,6 +35,6 @@ theorem combine_explicit_coordinate_bounds (o : CombinedHypotheses) : CombinedEx
   have c := P.thetaDecomposition_holds profileMoment
   o.top o.good uniform_coordinate_bounds_of_core explicit_projection_entry_bound
     (o.weight_bound_assembly profileMoment o.baseEstimate (o.shiftDerivation profileMoment c o.baseEstimate (P.quartic_relation_proof profileMoment c P.theta_quartic_addition_holds o.baseEstimate)) (o.stepEstimate2 profileMoment c o.baseEstimate)) tower_bound_of_regular_zero_estimates o.left_independent_input_proof
-    (hErrorNonneg2.tower_bound_from_frame dyadic_theta_frame o.lieTrace_divisibility_bound) (o.eqn (uniform_height_key_assembly ⟨⟩) o.cut) htBound6 (hErrorNonneg2.explicit_bound_from_frame dyadic_theta_frame)
+    (ThetaAndLieBounds.tower_bound_from_frame dyadic_theta_frame o.lieTrace_divisibility_bound) (o.eqn (uniform_height_key_assembly ⟨⟩) o.cut) htBound6 (ThetaAndLieBounds.explicit_bound_from_frame dyadic_theta_frame)
 
 end GrowthBounds.J

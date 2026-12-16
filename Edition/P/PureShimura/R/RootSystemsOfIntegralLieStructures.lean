@@ -155,7 +155,7 @@ theorem sl2_raise_lower_ne_zero {G M : Type} [LieRing G] [LieAlgebra ℂ G] [Add
   exact hk (smul_eq_zero.mp key.symm |>.resolve_right hWitness)
 
 section
-variable {n : ℕ} {L : LieLattice2 n} {T : Submodule ℂ (Vec2 n ℂ)} (R : hEAux7.RootDecomposition L T)
+variable {n : ℕ} {L : LieLattice2 n} {T : Submodule ℂ (Vec2 n ℂ)} (R : PadicLevelBounds.RootDecomposition L T)
 
 theorem root_bracket_mem_torus (i : Fin R.m) : ad L ℂ (R.z i) *ᵥ R.z (R.conjIndex2 i) ∈ T := (R.co i).1
 theorem root_eval_bracket_eq_cartan (i j : Fin R.m) : R.α j (ad L ℂ (R.z i) *ᵥ R.z (R.conjIndex2 i)) = (R.A i j : ℂ) := ((R.co i).2.2 j).1
@@ -267,7 +267,7 @@ theorem killingForm_smul_right (x y : Vec2 n ℂ) (c : ℂ) : killingForm3 L x (
 end
 
 section
-variable {n : ℕ} {L : LieLattice2 n} {T : Submodule ℂ (Vec2 n ℂ)} (R : hEAux7.RootDecomposition L T)
+variable {n : ℕ} {L : LieLattice2 n} {T : Submodule ℂ (Vec2 n ℂ)} (R : PadicLevelBounds.RootDecomposition L T)
 
 theorem killingForm_coroot (j : Fin R.m) (s : Vec2 n ℂ) (hs : s ∈ T) :
     killingForm3 L (ad L ℂ (R.z j) *ᵥ R.z (R.conjIndex2 j)) s = R.α j s * killingForm3 L (R.z j) (R.z (R.conjIndex2 j)) := by
@@ -356,7 +356,7 @@ theorem ad_pow_weight_shift (x v : Vec2 n ℂ) (a b : Vec2 n ℂ → ℂ) (hx : 
 end
 
 section
-variable {n : ℕ} {L : LieLattice2 n} {T : Submodule ℂ (Vec2 n ℂ)} (R : hEAux7.RootDecomposition L T)
+variable {n : ℕ} {L : LieLattice2 n} {T : Submodule ℂ (Vec2 n ℂ)} (R : PadicLevelBounds.RootDecomposition L T)
 
 theorem coroot_isSl2Triple (j : Fin R.m) :
     IsSl2Triple (adEnd2 L (ad L ℂ (R.z j) *ᵥ R.z (R.conjIndex2 j))) (adEnd2 L (R.z j)) (adEnd2 L (R.z (R.conjIndex2 j))) where
@@ -438,7 +438,7 @@ theorem exists_difference_root (V : Submodule ℂ (Vec2 n ℂ)) (hV : Lie.Sub L 
 
 end
 
-theorem mem_of_cartan_span : ∀ n (L : LieLattice2 n) T (R : hEAux7.RootDecomposition L T) (V : Submodule ℂ (Vec2 n ℂ)), (periodPoints2 L).Nonempty →
+theorem mem_of_cartan_span : ∀ n (L : LieLattice2 n) T (R : PadicLevelBounds.RootDecomposition L T) (V : Submodule ℂ (Vec2 n ℂ)), (periodPoints2 L).Nonempty →
     Lie.Sub L V → (∀ j, R.z j ∈ V → R.z (R.conjIndex2 j) ∈ V) → ∀ i,
       (R.A · i) ∈ Submodule.span ℤ ((fun j => (R.A · j)) '' {j | R.z j ∈ V}) → R.z i ∈ V := by
   intro n L T R V _ hV hng i hi

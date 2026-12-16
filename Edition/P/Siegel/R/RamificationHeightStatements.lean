@@ -10,7 +10,7 @@ noncomputable section
 namespace Siegel2.uniformHeightOrSubspace
 open Matrix Complex
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 HasIntegralHeightBound)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 def thetaRigidity : Prop := ∀ g (l : ℕ), l.Prime → Odd l → ∀ τ ∈ siegelProof g, ∀ (s κ : ℂ) (O : ValuationSubring ℂ) (a b : MatrixFamily g ℤ),
@@ -74,5 +74,5 @@ def MainReduction10 : Prop := FinitenessStatement2 → PeriodRepresentationOfCha
   BoundedThetaActionMatrices → CoordinateDenominatorBound → LocalStructure3 → AnalyticUniformization.hLambdaBounds → AnalyticUniformization.ActionCocycleIdentities → AnalyticUniformization.recursive_bound_spec → CanonicalHeights2
 def AuxReduction : Prop := FrobeniusProjectiveFiltration.ModelWithNormalizedGenerator → FrobeniusProjectiveFiltration.AuxiliaryElementExists → FrobeniusProjectiveFiltration.vanishingCriterion → TypePreservedUnderSpecialization → CanonicalHeights2 → BoundedGeneratorsOfTorsionField → BoundedDegreeAlgebraicRelations → RelationTransferToFunctionField → valuationTransfer → DiscreteValueAndLogHeightBounds → PrimeSumHeightBound → BoundedExistenceStatement → SchemeClassFromZeroBound
 def MainStepReduction2 : Prop := SchemeClassFromZeroBound → InertiaRelationAtAlgebraicPoint → RamifiedDigitRelation → CartanConjugacy → boundedCommonFieldExtension → boundedFieldExtensionStatement → ThetaGaloisTransportAndAlgebraicity → SpecialLieStructure → AdaptedProfileScheme → PrimeSumHeightBound2
-def FinalTheoremReduction : Prop := FrobeniusCharacterization → NormalizedThetaGaloisExistence → hErrorNonneg2.uniformKernelLevelBound → ThetaRatioHeightBound → FieldEnlargementBound → EffectiveConductorInertiaBound → PrimeSumHeightBound2 → ThetaMatrixArithmetic.IntegralScalingHeightBound → MinimalLieDomainProperties → hErrorNonneg2.uniformHeightOrSubspace
+def FinalTheoremReduction : Prop := FrobeniusCharacterization → NormalizedThetaGaloisExistence → ThetaAndLieBounds.uniformKernelLevelBound → ThetaRatioHeightBound → FieldEnlargementBound → EffectiveConductorInertiaBound → PrimeSumHeightBound2 → ThetaMatrixArithmetic.IntegralScalingHeightBound → MinimalLieDomainProperties → ThetaAndLieBounds.uniformHeightOrSubspace
 end Siegel2.uniformHeightOrSubspace

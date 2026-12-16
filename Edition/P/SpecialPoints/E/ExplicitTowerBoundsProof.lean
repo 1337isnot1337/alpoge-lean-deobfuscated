@@ -11,7 +11,7 @@ import P.SpecialPoints.A.AlgebraicHeightBoundsForLieOperations
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.F.hMulLe17
+namespace PureShimuraBounds2.F.TowerBounds
 open PureShimura2 PureShimura2.Datum2 PureShimuraBounds2.U.CoordPolynomial
 
 theorem sigma_equivariant {n r M R k : ℕ} {L : LieLattice2 n} {J J' : Fin n → ℝ} (m : J' ∈ hermitianDomain2 L J) {θ' : Fin r → Frame2 L J' → ℂ} {ζ C c} (a : ImportedModel L J' θ' M R ζ)
@@ -68,4 +68,4 @@ theorem explicit_tower_bounds_holds : Q.uniformFromCore := fun sp fr cm F ok hF 
       exact ⟨η, ⟨P, p.1, z p.2.1, p.2.2⟩, 𝓔, fun P h => z (x P h), y⟩, cm D M Γ M0 u v T⟩
   exact ⟨q, θ', ζ, u⟩
 
-end PureShimuraBounds2.F.hMulLe17
+end PureShimuraBounds2.F.TowerBounds

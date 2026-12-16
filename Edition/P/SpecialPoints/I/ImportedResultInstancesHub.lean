@@ -64,19 +64,19 @@ theorem valuation_compactness_input : PureShimura2.ModPFrobenius.isotropic_rank_
 theorem valuation_bound_input : PureShimura2.ModPFrobenius.isotropic_lines_card_le_succ := PureShimura2.ModPFrobenius.isotropic_vectors_dim_three
 theorem valuation_compactness_bounds : PureShimura2.ModPFrobenius.LimitStructureStatement := PureShimura2.ModPFrobenius.valuation_compactness_and_bounds2
 theorem holomorphic_height_comparison : PureShimura2.ModPFrobenius.HolomorphicCoordinateHeightComparison := PureShimura2.ModPFrobenius.P.composeLeft finite_fiber_dependence
-theorem height_comparison_consequence : PureShimura2.Lattice3.frobenius_lift_of_scaled_point := PureShimura2.Lattice3.hInitialBound3.main_of_good_point_and_comparison finite_fiber_dependence holomorphic_height_comparison
+theorem height_comparison_consequence : PureShimura2.Lattice3.frobenius_lift_of_scaled_point := PureShimura2.Lattice3.PowerSeriesExpansions.main_of_good_point_and_comparison finite_fiber_dependence holomorphic_height_comparison
 theorem reduction_bound_consequence : PureShimura2.MatrixGroup.FrameChartExistence := PureShimura2.MatrixGroup.IntegralSpecialization2.frame_chart_exists good_reduction_bound2
 theorem reduction_finiteness_consequence : PureShimura2.Lattice3.factorial_power_intertwined_mod_subgroup := PureShimura2.Lattice3.P.twisted_minor_bound_holds reduction_bound_consequence finite_fiber_dependence
 theorem orbit_closure_step : PureShimura2.Lattice3.BasepointSplitReductionAssembly := PureShimura2.Lattice3.polynomialGrowthLiftSubring.fixed_point_statement_of_inputs
 theorem top_column_parameter : PureShimura2.ModPFrobenius.UniformConstantsImplication := PureShimura2.ModPFrobenius.P.parameterCoord
-theorem eight_block_decomposition : PureShimura2.Lattice3.SimultaneousDiagonalization := PureShimura2.Lattice3.hInitialBound3.norm_charpoly_root_le top_column_parameter good_reduction_bound2
+theorem eight_block_decomposition : PureShimura2.Lattice3.SimultaneousDiagonalization := PureShimura2.Lattice3.PowerSeriesExpansions.norm_charpoly_root_le top_column_parameter good_reduction_bound2
 theorem norm_side_bound : PureShimura2.Lattice3.div_prime_integral_of_galois_fixed := PureShimura2.Lattice3.N.exists_homogeneous_criterion
 theorem right_intermediate_consequence2 : PureShimura2.ModPFrobenius.DensePeriodSubspaceIsTop := PureShimura2.ModPFrobenius.P.sub2
 theorem p_side_estimate : PureShimura2.Lattice3.LinearLeafMapIntoTarget := PureShimura2.Lattice3.P.reduction_holds
 theorem p_side_complement : PureShimura2.Lattice3.integral_closure_graded_description := PureShimura2.Lattice3.P.integral_subring_characterization_holds
 theorem n_side_estimate : PureShimura2.Lattice3.exists_canonical_frobenius_evaluation := PureShimura2.Lattice3.N.main_assembly4
-theorem proportional_chain : PureShimura2.Lattice3.exists_lifted_point_with_pi_expansion := PureShimura2.Lattice3.hInitialBound3.goodReduction_of_hypotheses top_column_parameter good_reduction_bound2 total_gram_statement right_intermediate_consequence2 p_side_estimate p_side_bound_input p_side_complement n_side_estimate
-theorem bounded_coordinate_enlargement : PureShimura2.Lattice3.SymplecticValuationCriterion := PureShimura2.Lattice3.hInitialBound3.statement_of_lifted_pi_expansion good_reduction_bound2 p_side_bound_input proportional_chain
+theorem proportional_chain : PureShimura2.Lattice3.exists_lifted_point_with_pi_expansion := PureShimura2.Lattice3.PowerSeriesExpansions.goodReduction_of_hypotheses top_column_parameter good_reduction_bound2 total_gram_statement right_intermediate_consequence2 p_side_estimate p_side_bound_input p_side_complement n_side_estimate
+theorem bounded_coordinate_enlargement : PureShimura2.Lattice3.SymplecticValuationCriterion := PureShimura2.Lattice3.PowerSeriesExpansions.statement_of_lifted_pi_expansion good_reduction_bound2 p_side_bound_input proportional_chain
 theorem smul_cancellation_consequence : PureShimura2.Lattice3.TorusSimilitudePadicApprox := PureShimura2.hwLe.natSmulCancels.torus_similitude_padic_approx_holds bounded_representation_exists
 theorem final_bound_combiner : PureShimura2.Lattice3.PrimePowerOrbitAssembly := PureShimura2.Lattice3.prime_power_orbit_assembly
 theorem exception_rate_bound : PureShimura2.ModPFrobenius.boundedCoordinateWitness := PureShimura2.ModPFrobenius.P.exceptionRateNNReal
@@ -180,11 +180,11 @@ theorem degreeBlock : PointMorphisms ∧ hTwoLeC ∧ FieldEmbeddingTransfer ∧ 
   have : chartDataProperties := by apply pointAtSix.valuation_point_comparison_holds <;> assumption
   have : RelativeScaledBasisBound := by apply pointAtSix.eval2 <;> assumption
   have : exists_canonical_frobenius_evaluation := by apply pointAtSix.main_assembly4 <;> assumption
-  have : chartAlgebraExistence := by apply hMonoParams.residue_agreement_statement_of_inputs <;> assumption
-  have : chartMorphismUniqueness := by apply hMonoParams.exists_congruence_elt_of_activity <;> assumption
-  have : ChartAdmissibilityStatement := by apply hMonoParams.hom_isSaturated <;> assumption
+  have : chartAlgebraExistence := by apply PadicChartDescent.residue_agreement_statement_of_inputs <;> assumption
+  have : chartMorphismUniqueness := by apply PadicChartDescent.exists_congruence_elt_of_activity <;> assumption
+  have : ChartAdmissibilityStatement := by apply PadicChartDescent.hom_isSaturated <;> assumption
   exact ⟨by apply ArithmeticComputability.pre_finiteness_statement_holds <;> assumption, by apply ArithmeticComputability.finiteness_statement_holds <;> assumption, by apply ArithmeticComputability.finiteness_branch_of_auxiliary_results <;> assumption,
-    by apply ChartAmalgamation.slotLabels <;> assumption, by apply hMonoParams.widthFactor <;> assumption, by apply ExtendStep.hPowerLower2 <;> assumption, by apply ArithmeticComputability.hLowerBound6 <;> assumption,
+    by apply ChartAmalgamation.slotLabels <;> assumption, by apply PadicChartDescent.widthFactor <;> assumption, by apply ExtendStep.hPowerLower2 <;> assumption, by apply ArithmeticComputability.hLowerBound6 <;> assumption,
     by apply ExtendCore.hC8Le <;> assumption, by apply ChartAmalgamation.inertia_of_inputs <;> assumption, ‹_›, ‹_›, ‹_›, ‹_›, by apply HeightBoundStatement3.hGlb <;> assumption⟩
 theorem point_morphisms_holds : PureShimura2.extendLie.PointMorphisms := (degreeBlock o).1
 theorem algebraic_integer_galois : PureShimura2.extendLie.hTwoLeC := (degreeBlock o).2.1
@@ -223,9 +223,9 @@ theorem secondary_bound_statement : PureShimura2.HeightCountStatement.congruence
 theorem secondary_reduction_statement : PureShimura2.HeightCountStatement.frameRelationCongruenceInvariance := PureShimura2.HeightCountStatement.frame_relation_congruence_invariance
 theorem valuation_model_statement : PureShimura2.IsPrimrecBoundedIndex.EtaleChartLiftingStatement := PureShimura2.IsPrimrecBoundedIndex.etaleChartLifting_holds
 theorem valuation_model_bound : PureShimura2.IsPrimrecBoundedIndex.AnalyticCurveStatement := PureShimura2.IsPrimrecBoundedIndex.filteredWindow
-theorem modular_form_section_exists : PureShimura2.extendLie.FormCharacterization := PureShimura2.extendLie.hTwoLeX2.heights_statement_holds
-theorem first_aux_index_holds : PureShimura2.extendLie.FirstAuxIndex := PureShimura2.extendLie.hTwoLeX2.leading_block_matrix_bound
-theorem gradient_stability_holds : PureShimura2.extendLie.EtaleReductionAndChartTransfer := PureShimura2.extendLie.hTwoLeX2.etale_reduction_and_chart_transfer
+theorem modular_form_section_exists : PureShimura2.extendLie.FormCharacterization := PureShimura2.extendLie.DegreeProjectionAndEtale.heights_statement_holds
+theorem first_aux_index_holds : PureShimura2.extendLie.FirstAuxIndex := PureShimura2.extendLie.DegreeProjectionAndEtale.leading_block_matrix_bound
+theorem gradient_stability_holds : PureShimura2.extendLie.EtaleReductionAndChartTransfer := PureShimura2.extendLie.DegreeProjectionAndEtale.etale_reduction_and_chart_transfer
 theorem mahler_core_statement : PureShimura2.matrixSubring2.DiscreteValueAndLogHeightBounds := PureShimura2.matrixSubring2.discrete_value_height_bounds_holds
 theorem mahler_auxiliary_bound : PureShimura2.matrixSubring2.jetCombinationExtension := PureShimura2.matrixSubring2.exists_chart_algebra_containing
 theorem mahler_auxiliary_estimate : PureShimura2.matrixSubring2.DomainPointsHaveHermitianLifts := PureShimura2.matrixSubring2.chart_points_realized_holds

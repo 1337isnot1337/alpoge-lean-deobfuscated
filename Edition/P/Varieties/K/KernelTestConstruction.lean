@@ -174,14 +174,14 @@ theorem computable_kernel_bound : DirectionsIncluded → ArithmeticToolkit → E
   have hChainT := ((le_mul_of_one_le_right (zero_le_one.trans T1) D1).trans (hOptionElim.heightBound19 (g m) 0 _ 0 0 _ 0 R G2).1).trans hChain
   have hPair := (polynomial_bound_arith (u := u) (by omega) le_rfl le_rfl le_rfl).1
   have hIntBound : ∀ j ≤ d, Size2 (rowSchedule C' (finrank ℚ K) (H * D)) (j : K) ∧ IsAdapted (M * d.factorial) fun O : ValuationSubring K => (j : K) ∈ O := fun j h =>
-    ⟨hMulLe17.mono ((BoundedAlgebraicNumber.natCast_bounded t (by omega)).size hTSize hBetaSize) hChainT, fun O _ => natCast_mem O j⟩
+    ⟨AlgebraicSize.mono ((BoundedAlgebraicNumber.natCast_bounded t (by omega)).size hTSize hBetaSize) hChainT, fun O _ => natCast_mem O j⟩
   obtain q | ⟨(α | j) | x | x, q⟩ := y2 i
   · rw [q, ← Nat.cast_zero]
     exact hIntBound 0 d.zero_le
   all_goals rw [← q]
-  · exact ⟨hMulLe17.mono (sF α) (hHLe.trans (hOptionElim.heightBound19 C' 0 _ 0 0 _ 0 R hOneLeHD).1), fun O h => (go O (un O h).1).elim fun F₀ x =>
+  · exact ⟨AlgebraicSize.mono (sF α) (hHLe.trans (hOptionElim.heightBound19 C' 0 _ 0 0 _ 0 R hOneLeHD).1), fun O h => (go O (un O h).1).elim fun F₀ x =>
       Set.mem_of_eq_of_mem ((congrArg (·.coeff α.1) x.1).symm.trans (coeff_map _ _ _)) (F₀.coeff α.1).2⟩
   · exact hIntBound j j.is_le
-  · exact ⟨hMulLe17.mono (r1 _ _).1 hChain, (r1 _ _).2⟩
-  · exact ⟨hMulLe17.mono (r2 _ _).1 hChain, (r2 _ _).2⟩
+  · exact ⟨AlgebraicSize.mono (r1 _ _).1 hChain, (r1 _ _).2⟩
+  · exact ⟨AlgebraicSize.mono (r2 _ _).1 hChain, (r2 _ _).2⟩
 end ProjectiveVarieties2.E

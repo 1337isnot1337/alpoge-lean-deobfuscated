@@ -16,7 +16,7 @@ import P.PureShimura.A.ArithmeticActionsOnLieDomains
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.Ackermann2
-open PureShimura2 PureShimura2.Datum2 Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hDivMulLe.GradedRelations Setup6
+open PureShimura2 PureShimura2.Datum2 Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.ModularFunctionBounds.GradedRelations Setup6
 open W (SubFamily reindexRat hasBoundedDenominator)
 
 variable {D : Datum2}
@@ -60,7 +60,7 @@ theorem bounded_special_point_map {F : ℕ → ℕ} (g : MonotoneWithAckermannLo
     (a : D.EquivariantBasisChanges D α) (q : ReducedFourVertexData R α) (q' : ReducedFourVertexData R α⁻¹) : SubFamily D (hxPolar F R) (reindexRat α y) := by
   have hFactorial : ∀ β : SquareMatrix D.n ℚ, ReducedFourVertexData R β → hasBoundedDenominator R.factorial β := fun β h =>
     ⟨R.factorial, Nat.factorial_pos R, le_rfl, fun i j => Nat.dvd_factorial (β i j).den_pos (den_and_abs_num_le_of_height_bound (h i j)).1⟩
-  refine hDivMulLe.GaloisTransferData.mono27 (hDivMulLe.GaloisTransferData.subFamily_transport a (hFactorial α q) (hFactorial _ q') sp) ?_
+  refine ModularFunctionBounds.GaloisTransferData.mono27 (ModularFunctionBounds.GaloisTransferData.subFamily_transport a (hFactorial α q) (hFactorial _ q') sp) ?_
   have hS := s.1
   have f1 : R.factorial ≤ A 1 R := toPoint2 hS le_rfl
   have f2 : R.factorial ^ 2 ≤ A 2 R := scale2 hS f1 (constantLift hS (by decide))
@@ -69,7 +69,7 @@ theorem bounded_special_point_map {F : ℕ → ℕ} (g : MonotoneWithAckermannLo
   have e : F R ≤ hxPolar F R := nat_le_iterate_of_bound g (j := 0) (by decide)
   exact (up hBoundFour (by decide : 4 ≤ 9)).trans ((g.le R).trans e)
 theorem exists_bounded_congruence_translate {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (red : PureShimuraBounds2.AdaptedPolynomialBasis F) (hSignSq : LatticeExpressionJoinBound.tripleNormLimit F) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) {R : ℕ} {y : Vec2 D.n ℝ}
-    (s : isBoundedDatum D R) (sp : SubFamily D R y) : ∃ γ ∈ D.level2 3, hBetaLe5.fiberTranslationCentralizer D (hxPolar F R) (act2 γ y) := by
+    (s : isBoundedDatum D R) (sp : SubFamily D R y) : ∃ γ ∈ D.level2 3, ThetaCoordinateBounds.fiberTranslationCentralizer D (hxPolar F R) (act2 γ y) := by
   obtain ⟨hY, zero_domain_bound, N, hN, U, hA, hU, den⟩ := sp
   have hYX : y ∈ D.X := hY.1
   have c : D.IsSpecialPoint y := ((frameworkInput D).2.1 y hYX).2 zero_domain_bound

@@ -120,7 +120,7 @@ theorem exists_transformed_polynomial {κ : Type} [Fintype κ] (σ : ℂ ≃+* �
   have e₁ : (eval b).comp (C.comp (σ : ℂ →+* ℂ)) = σ := RingHom.ext fun _ => eval_C _
   have e₂ : (fun i => eval b (∑ j, C (A i j) * MvPolynomial.X j)) = fun i => s * (σ ∘ a) i :=
     funext fun i => .trans (by simp [mulVec, dotProduct]) (congrFun e i)
-  rw [eval_eval₂, e₁, e₂, Siegel2.hMulBound6.evalTwo_smul_of_isHomogeneous h, mul_eq_zero, or_iff_right (pow_ne_zero _ s0), ← σ.map_eq_zero_iff]
+  rw [eval_eval₂, e₁, e₂, Siegel2.CongruenceAndGaloisLifting.evalTwo_smul_of_isHomogeneous h, mul_eq_zero, or_iff_right (pow_ne_zero _ s0), ← σ.map_eq_zero_iff]
   exact Eq.congr_left (eval₂_comp (σ : ℂ →+* ℂ) a P)
 
 theorem pre_finiteness_statement_holds (hPrimeCase : CharacterizationStatement) (m0 : FrobeniusNorm) : PointMorphisms := by
@@ -142,7 +142,7 @@ theorem slotLabels (base : ThetaBaseExistence) (hPrimeCase : CharacterizationSta
   intro D T σ x' x u U y B co m hn hx' hB exists_torsion_mul_eval_ne_zero h
   obtain ⟨u', m', fl⟩ := eq_of_comp_equiv_symm_eq m0 m
   suffices ∀ n, 0 < n → ∃ Y ∈ {Y | ∃ γ ∈ D.level2 3, Y = act2 γ '' D.subspaceSlice U y ∧ x ∈ Y}, ∀ b ∈ B, ∃ z ∈ Y, T.IsConjugateAtLevel σ u n b z by
-    obtain ⟨_, ⟨γ, a, rfl, b⟩, c⟩ := Siegel2.hMulBound6.exists_uniform_witness_of_dvd_mono (((fieldInput2 D U y hn).1 {x} (Set.singleton_subset_iff.2 (T.wf _ _ _ _ m).2.1)
+    obtain ⟨_, ⟨γ, a, rfl, b⟩, c⟩ := Siegel2.CongruenceAndGaloisLifting.exists_uniform_witness_of_dvd_mono (((fieldInput2 D U y hn).1 {x} (Set.singleton_subset_iff.2 (T.wf _ _ _ _ m).2.1)
       isCompact_singleton).subset (by exact fun Y ⟨γ, a, e, b⟩ => ⟨⟨γ, isAut_unipotent_real a, e⟩, x, b, rfl⟩))
       (fun Y n => ∀ b ∈ B, ∃ z ∈ Y, T.IsConjugateAtLevel σ u n b z) (fun Y n n' p d c b k => (c b k).imp fun _ => And.imp_right (conj_level_of_dvd m p d)) this
     exact ⟨γ, a, b, c⟩

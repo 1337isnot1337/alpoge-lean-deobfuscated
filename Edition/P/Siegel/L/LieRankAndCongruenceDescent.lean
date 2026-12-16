@@ -13,7 +13,7 @@ open Matrix Complex MvPolynomial
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
-namespace hMulBound6
+namespace CongruenceAndGaloisLifting
 
 theorem eq_of_le_of_finrank_le2 {𝔩 𝔪 : Lie g} (h : 𝔩 ≤ 𝔪) (r : Module.finrank ℚ 𝔪 ≤ Module.finrank ℚ 𝔩) : 𝔩 = 𝔪 :=
   LieSubalgebra.toSubmodule_injective
@@ -199,5 +199,5 @@ theorem conj : GaloisTransportReduction := by
   have := eq_of_le_of_finrank_le2 (inf_le_left : liePrime ⊓ liePart2 ≤ liePrime) (r.le.trans (finrank_le_of_mapsIntegerSteps c0 finiteness_branch_of_auxiliary_results mk k₁))
   exact this ▸ inf_le_right.trans l1
 
-end hMulBound6
+end CongruenceAndGaloisLifting
 end Siegel2

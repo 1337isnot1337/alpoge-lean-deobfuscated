@@ -12,7 +12,7 @@ open Complex Matrix
 
 variable {n : Type} [Fintype n] [DecidableEq n] {Ω Ω' : Matrix n n ℂ} {F : V n → ℂ} {m : ℕ}
 
-namespace hBetaLe5
+namespace PiIExponential
 
 theorem ex_add (s t : ℂ) : ex (s + t) = ex s * ex t := by rw [ex, ex, ex, mul_add, exp_add]
 
@@ -277,9 +277,9 @@ theorem translate_theta_comp {u : V n} {l l' : (n → ℤ) × (n → ℤ)} (e : 
 
 end
 
-end hBetaLe5
+end PiIExponential
 
-open hBetaLe5
+open PiIExponential
 
 theorem CellAssignment.span_bounded_elements_eq_top (h : CellAssignment Ω) (hm : Even m) (h0 : m ≠ 0) (hF : IsHolomorphicAtIdentity Ω 1 F)
     (hl : ∀ l, translateWitt 1 ((m : ℝ) • localShiftPoint l) F = F) :

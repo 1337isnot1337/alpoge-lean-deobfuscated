@@ -12,7 +12,7 @@ noncomputable section
 namespace TorsionPoints2
 open NumberFieldHeights4 CategoryTheory AlgebraicGeometry MonObj Module Matrix Multiplicative
 open Siegel2 (SymplecticIndex)
-open Siegel2.hErrorNonneg2 (ComplexSubfield)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield)
 open Fintype (card)
 
 abbrev GroupSchemeOver (F : Type) [Field F] := Grp (CategoryTheory.Over (Spec (.of F)))

@@ -45,7 +45,7 @@ theorem adapted_uniform_bounds_of_inputs : ImportedFoundations → IntegralityCe
     obtain ⟨pt, -, -, up⟩ := hGlConj N d K R (Fin q) _ x fa.1 g1
     obtain ⟨⟨R', _, _, j, hjSpec⟩, up⟩ := up (AlgebraicClosure K) (algebraMap K _)
     obtain ⟨p, m, τ, π, ind, hPiNeZero, hTauSpec, fr⟩ := fb N n d K R R' (Fin q) ι y _ x j top fa pt g2 hComp hArithInv hjSpec
-    obtain ⟨u₀, w, u0, hw⟩ := hData20.den top τ
+    obtain ⟨u₀, w, u0, hw⟩ := AffineChartSpecialization.den top τ
     replace hw : ∀ a, aeval y (w a) = aeval y u₀ * τ a := fun a => (hw a).symm.trans (mul_comm _ _)
     obtain ⟨u', a', hUnitNe, h1⟩ := exceptionRate K ι e.t p m y (fun l => coeffEval2 G (e.φ l)) τ π top ind hPiNeZero (fun O v => by
       have t : ((∀ i, y i ∈ O) ∧ hasIntegralModel (N - (n + 1)) O (eval2 G y)) ↔

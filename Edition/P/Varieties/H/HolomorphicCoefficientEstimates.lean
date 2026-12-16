@@ -17,7 +17,7 @@ noncomputable section
 
 open Filter Topology Metric Set
 
-namespace ProjectiveVarieties2.OperatorModel.hEstimate14
+namespace ProjectiveVarieties2.OperatorModel.HolomorphicEstimates
 variable {B F : Type} [NormedAddCommGroup B] [NormedSpace ℂ B] [NormedAddCommGroup F] [NormedSpace ℂ F]
 
 theorem mapsTo_ball_closedBall {h : B → F} {x : B} {r ε : ℝ} (hrPos16 : 0 < r) (b : ∀ y ∈ ball x r, ‖h y‖ ≤ ε) :
@@ -98,4 +98,4 @@ theorem contDiffOn_of_differentiableOn2 [FiniteDimensional ℂ B] {O : Set B} (o
     exact contDiffOn_succ_of_fderiv_apply d (fun e => absurd e (by simp)) fun v =>
       (ih _ (differentiableOn_fderiv_apply o d v)).congr fun x m => by rw [fderivWithin_of_isOpen o m]
 
-end ProjectiveVarieties2.OperatorModel.hEstimate14
+end ProjectiveVarieties2.OperatorModel.HolomorphicEstimates

@@ -142,7 +142,7 @@ theorem bounded_fibre_interp_int {n w ν : ℕ} (h : M + δ ≤ n) (h' : R.s ≤
   exact (((hBaseTail.pow hDeltaBound).up (i := 4 * ν + 3 + 1 + 1)).mul hProdBound).up
 theorem valuation_fibre_interp_int [Field A] (O : ValuationSubring A) (w ν : ℕ) (v : Fin R.s ⊕ Fin m × Fin (M + 1) → A) : maxValuation2 O (intStep R w ν v) =
     max 1 (maxValuation2 O (v ∘ .inl)) ^ ((R.s + 1) * δ ^ ν) * ∏ i, maxValuation2 O ((fun x l => hFixedPair (v ∘ .inl ∘ R.f l) x)^[ν] fun l => v (.inr (i, l))) ^ w := by
-  rw [← hErrorNonneg2.max_valuation_option_one]
+  rw [← TensorHeightEstimates.max_valuation_option_one]
   obtain ⟨o, p⟩ := exists_valuation_eq_coordinate O fun o : Option (Fin R.s) => o.elim 1 (v ∘ .inl)
   choose J q using fun i => exists_valuation_eq_coordinate O ((fun x l => hFixedPair (v ∘ .inl ∘ R.f l) x)^[ν] fun l => v (.inr (i, l)))
   refine le_antisymm (Finset.sup_le fun u _ => ?_) (le_trans (le_of_eq ?_) (InfiniteDepthScaling.valuation_le_sup_valuation O _ (o, J))) <;>

@@ -16,7 +16,7 @@ namespace PureShimura2.GeometricPointStabilizers
 open Matrix Complex MvPolynomial
 open Transfer4 (queryKey Lower2 Eqv)
 open W (reindexRat AdmissibleExtension isIrreducibleDatum CoordinateRankEmbedding IsBoundedAlgebraic HasBoundedRepresentative)
-open hPowDiv2 (hasBoundedRepresentationData hMem8)
+open SubdataAndModularForms (hasBoundedRepresentationData hMem8)
 open E (ComplexSubfield IsConjugateAtLevel RationalSlTwoFrame ColumnTransferFromRankEmbeddings)
 open LinearGroup (SpannedByBounded)
 variable (S : Scheme2)

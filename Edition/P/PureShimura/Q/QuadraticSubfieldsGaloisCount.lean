@@ -8,7 +8,7 @@ import P.PureShimura.P.PadicEmbeddingsAndNormBounds
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.HasBoundedProjectiveCoords
+namespace PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords
 open NumberField Finset
 open Module (finrank)
 open E (ComplexSubfield)
@@ -122,4 +122,4 @@ theorem hqMem3 : FieldDegreeStatement := by
   · exact d.trans (this.2 d).symm
   · exact ((s σ p).resolve_left d).trans ((s τ p).resolve_left (mt this.1 d)).symm
 
-end PureShimura2.hEAux7.HasBoundedProjectiveCoords
+end PureShimura2.PadicLevelBounds.HasBoundedProjectiveCoords

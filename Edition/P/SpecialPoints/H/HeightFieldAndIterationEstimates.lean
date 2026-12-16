@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimuraBounds2.heightSubmodule.CoordPolynomial
 open Matrix Complex MvPolynomial PureShimura2 PureShimura2.Datum2 PureShimura2.H PureShimura2.H.ConjugateThetaCoordinates PureShimura2.H.SpecializationSeparation PureShimura2.EntrywiseAnalyticAt PureShimura2.EntrywiseAnalyticAt.P Setup6
 open PureShimura2.heightSubmodule hiding flagWeightsSatisfy
-open PureShimura2.heightSubmodule.hHost (finiteness_of_uniform_weight_bounds valuation_lt_one_iff_dvd2 proj_arithmeticAction_eq_conj valuation_conj_lt_one)
+open PureShimura2.heightSubmodule.ValuationConjugation (finiteness_of_uniform_weight_bounds valuation_lt_one_iff_dvd2 proj_arithmeticAction_eq_conj valuation_conj_lt_one)
 open PureShimuraBounds2.H (Le)
 open Siegel2.FrobeniusProjectiveFiltration (intPolyEval)
 open scoped IntermediateField
@@ -22,7 +22,7 @@ theorem complex_invariant_mono2 {α : Type} [FiniteCoords ℂ α] {R R' : ℕ} {
   h w a w' a' fun P Q p p' => q P Q ⟨p.1.trans e, fun m => coefficient_bound_mono2 (p.2 m) e⟩ ⟨p'.1.trans e, fun m => coefficient_bound_mono2 (p'.2 m) e⟩
 theorem datum_bound_mono2 {D : Datum2} {R R' : ℕ} (h : isBoundedDatum D R) (e : R ≤ R') : isBoundedDatum D R' :=
   ⟨h.1.trans e, ⟨h.2.1.1.trans e, fun i j k => (h.2.1.2 i j k).trans (Int.ofNat_le.2 e)⟩, fun i => coefficient_bound_mono2 (h.2.2 i) e⟩
-theorem bounded_special_point_mono {D : Datum2} {R R' : ℕ} {y : Vec2 D.n ℝ} (h : hBetaLe5.fiberTranslationCentralizer D R y) (e : R ≤ R') : hBetaLe5.fiberTranslationCentralizer D R' y := ⟨h.1, fun i => coefficient_bound_mono2 (h.2 i) e⟩
+theorem bounded_special_point_mono {D : Datum2} {R R' : ℕ} {y : Vec2 D.n ℝ} (h : ThetaCoordinateBounds.fiberTranslationCentralizer D R y) (e : R ≤ R') : ThetaCoordinateBounds.fiberTranslationCentralizer D R' y := ⟨h.1, fun i => coefficient_bound_mono2 (h.2 i) e⟩
 theorem bounded_generated_field_mono {R R' : ℕ} (e : R ≤ R') : ValuedField R ≤ ValuedField R' := IntermediateField.adjoin.mono _ _ _ fun _ h => coefficient_bound_mono2 h e
 theorem extended_degree_mono {n : ℕ} {K K' : ComplexSubfield} {q : ℕ} {α g : SquareMatrix n ℚ} (h : extendedDegree K q α g) (e : K ≤ K') : extendedDegree K' q α g := fun v μ u =>
   (h v μ u).imp fun _ h => ⟨⟨e h.1.1, h.1.2⟩, h.2⟩

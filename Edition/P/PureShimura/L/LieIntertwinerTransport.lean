@@ -12,7 +12,7 @@ import P.PureShimura.L.LocalOrbitParametrizationByExponential
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.A
+namespace PureShimura2.SubdataAndModularForms.A
 open Matrix Complex PureShimura2.L
 open W (isLieEmbeddingWithBasepoint FrameworkConditions)
 open EntrywiseAnalyticAt (hasFamilySizeWithAdvice blockMinGram tensor2 ProjectiveThetaImageInvariance)
@@ -50,7 +50,7 @@ lemma Is.killingMatrix2 : gᵀ * killingMatrix2 L' ℝ * g = killingMatrix2 L �
     ← mul_assoc, trace_mul_comm, mul_assoc, ← i.h, ← mul_assoc _ g, ← i.h, mul_assoc g, ← mul_assoc g', i.e', one_mul]
 lemma Is.hPolar (y v : Vec2 n ℝ) : hPolar ⟨n, L', a', m'⟩ (g *ᵥ y) (g *ᵥ v) = hPolar ⟨n, L, a, m⟩ y v := by
   have p := (SemiconjBy.pow_right (i.h y) 2).eq
-  unfold hPowDiv2.hPolar Datum2.twistedKillingForm
+  unfold SubdataAndModularForms.hPolar Datum2.twistedKillingForm
   dsimp only
   rw [mulVec_mulVec, ← vecMul_transpose g v, ← dotProduct_mulVec, mulVec_mulVec, ← i.killingMatrix2]
   simp only [mul_neg, neg_mul, mul_assoc, mul_add, add_mul, mul_smul_comm, smul_mul_assoc, p, mul_one, one_mul]
@@ -156,4 +156,4 @@ lemma exp_mulVec_of_eigenvector {n : ℕ} {M : SquareMatrix n ℂ} {v : Vec2 n �
   show (_ • M ^ s) *ᵥ v = _
   rw [smul_mulVec, p, smul_assoc]
 
-end PureShimura2.hPowDiv2.A
+end PureShimura2.SubdataAndModularForms.A

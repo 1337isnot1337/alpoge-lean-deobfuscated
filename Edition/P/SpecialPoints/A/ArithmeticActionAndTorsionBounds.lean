@@ -10,7 +10,7 @@ import P.PureShimura.L.LieDomainTransportUnderIsomorphism
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.Ackermann2
-open PureShimura2 PureShimura2.Datum2 Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hDivMulLe.GradedRelations Setup6
+open PureShimura2 PureShimura2.Datum2 Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.ModularFunctionBounds.GradedRelations Setup6
 open W (SubFamily isIrreducibleDatum domainComplexDimension reindexRat)
 
 variable {D : Datum2}
@@ -104,7 +104,7 @@ theorem torsion_bound_from_period_generation : IrreducibleFormBoundsFromRowSched
     obtain ⟨c, hc, e⟩ := hDimAux D.n B exists_model_with_given_periods hDim12.2.1.1
     refine e D _ le_rfl hSCondition identity_map_killing_det_bound.2.2.2.2.1 Γ B k f lv sec fun y sp => ?_
     have hRLeDetPowAddB : R ≤ ((killingMatrix2 D.L ℤ).det.natAbs + 1 + B + k + 2) ^ c + B := hB.trans le_add_self
-    obtain ⟨⟨γ, hγ, cm, al⟩, -⟩ := consequence_of_torsion_point_inputs D _ y (bounded_datum_mono4 s hRLeDetPowAddB) (hDivMulLe.GaloisTransferData.mono27 sp le_self_add)
+    obtain ⟨⟨γ, hγ, cm, al⟩, -⟩ := consequence_of_torsion_point_inputs D _ y (bounded_datum_mono4 s hRLeDetPowAddB) (ModularFunctionBounds.GaloisTransferData.mono27 sp le_self_add)
     have gen := (red D B hDim12).2.2 3 (by decide) ((show 3 ≤ 65536 by decide).trans exists_model_with_given_periods)
     obtain ⟨t, ht, st, hδ⟩ := cos D (F B) B Γ gen lv γ⁻¹ (inv_mem hγ)
     have hYMemDomain : y ∈ D.X := sp.1.1

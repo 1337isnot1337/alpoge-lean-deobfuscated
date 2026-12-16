@@ -8,7 +8,7 @@ import P.Periods.D.DuplicationViaHalfProducts
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix MvPolynomial
+open Transcendence.K Transcendence.K.PiIExponential Matrix MvPolynomial
 
 variable {g q k m m' d : ℕ} {C C' : Type} [AddCommGroup C] [AddCommGroup C'] {Γ : Subgroup (RingAut ℂ)}
   {Y : ThetaEmbeddedCover g q m C Γ} {Y' : ThetaEmbeddedCover g q m' C' Γ}

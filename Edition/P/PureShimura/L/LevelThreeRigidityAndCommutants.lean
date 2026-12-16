@@ -234,22 +234,22 @@ theorem commute_of_commute_pow_congr_three (g g' b : SquareMatrix n ℤ) (h1 : g
 theorem dual_rat_mul (φ : Module.Dual ℚ ℂ) (q : ℚ) (z : ℂ) : φ ((q : ℂ) * z) = q * φ z := by
   rw [← Rat.smul_def, map_smul, smul_eq_mul]
 
-theorem map_dual_cast_mul (φ : Module.Dual ℚ ℂ) (P : SquareMatrix n ℚ) (e : SquareMatrix n ℂ) : (hPowDiv2.hMem8 P * e).map φ = P * e.map φ := by
-  ext i j; simp only [Matrix.map_apply, Matrix.mul_apply, hPowDiv2.hMem8, map_sum, dual_rat_mul]
+theorem map_dual_cast_mul (φ : Module.Dual ℚ ℂ) (P : SquareMatrix n ℚ) (e : SquareMatrix n ℂ) : (SubdataAndModularForms.hMem8 P * e).map φ = P * e.map φ := by
+  ext i j; simp only [Matrix.map_apply, Matrix.mul_apply, SubdataAndModularForms.hMem8, map_sum, dual_rat_mul]
 
-theorem map_dual_mul_cast (φ : Module.Dual ℚ ℂ) (P : SquareMatrix n ℚ) (e : SquareMatrix n ℂ) : (e * hPowDiv2.hMem8 P).map φ = e.map φ * P := by
-  ext i j; simp only [Matrix.map_apply, Matrix.mul_apply, hPowDiv2.hMem8, map_sum]
+theorem map_dual_mul_cast (φ : Module.Dual ℚ ℂ) (P : SquareMatrix n ℚ) (e : SquareMatrix n ℂ) : (e * SubdataAndModularForms.hMem8 P).map φ = e.map φ * P := by
+  ext i j; simp only [Matrix.map_apply, Matrix.mul_apply, SubdataAndModularForms.hMem8, map_sum]
   exact Finset.sum_congr rfl fun k _ => by rw [mul_comm, dual_rat_mul, mul_comm]
 
 theorem eq_zero_of_dual_maps_zero (M : SquareMatrix n ℂ) (h : ∀ φ : Module.Dual ℚ ℂ, M.map φ = 0) : M = 0 := by
   ext i j; exact (Module.forall_dual_apply_eq_zero_iff ℚ (M i j)).1 fun φ => congrFun₂ (h φ) i j
 
 theorem commute_of_commute_pow_complex (A : SquareMatrix n ℚ) (m : ℕ) (hA : ∀ X : SquareMatrix n ℚ, X * A ^ m = A ^ m * X → X * A = A * X)
-    (e : SquareMatrix n ℂ) (he : e * hPowDiv2.hMem8 (A ^ m) = hPowDiv2.hMem8 (A ^ m) * e) : e * hPowDiv2.hMem8 A = hPowDiv2.hMem8 A * e := by
+    (e : SquareMatrix n ℂ) (he : e * SubdataAndModularForms.hMem8 (A ^ m) = SubdataAndModularForms.hMem8 (A ^ m) * e) : e * SubdataAndModularForms.hMem8 A = SubdataAndModularForms.hMem8 A * e := by
   refine sub_eq_zero.1 (eq_zero_of_dual_maps_zero _ fun φ => ?_)
   have h := congrArg (fun M : SquareMatrix n ℂ => M.map φ) he
   simp only [map_dual_cast_mul, map_dual_mul_cast] at h
-  have : (e * hPowDiv2.hMem8 A - hPowDiv2.hMem8 A * e).map φ = (e * hPowDiv2.hMem8 A).map φ - (hPowDiv2.hMem8 A * e).map φ := by
+  have : (e * SubdataAndModularForms.hMem8 A - SubdataAndModularForms.hMem8 A * e).map φ = (e * SubdataAndModularForms.hMem8 A).map φ - (SubdataAndModularForms.hMem8 A * e).map φ := by
     ext i j; simp [Matrix.map_apply]
   rw [this, map_dual_cast_mul, map_dual_mul_cast, hA _ h, sub_self]
 end Mat
@@ -390,14 +390,14 @@ theorem DiagonalTorsionFromInverse (minLie : F.MinimalLieDomainProperties) : Bou
       rw [ad_mul_vec_antisymm]; exact neg_mem (ha' b hb)
     exact ext_iff_mulVec.2 fun x => by
       rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]; exact (f.mul_eq_smul_one_of_reverse s N x).symm
-  · obtain ⟨z, -, hz⟩ := f.lieCenter s (ω := hPowDiv2.hMem8 ω) (ratCastMatrix_mem_adCentralizer (mem_centralizer_iff3.2 hω)) (PureShimura2.GeometricPointStabilizers.R.complex_commutant_preserves_span (mem_centralizer_iff3.2 hω))
+  · obtain ⟨z, -, hz⟩ := f.lieCenter s (ω := SubdataAndModularForms.hMem8 ω) (ratCastMatrix_mem_adCentralizer (mem_centralizer_iff3.2 hω)) (PureShimura2.GeometricPointStabilizers.R.complex_commutant_preserves_span (mem_centralizer_iff3.2 hω))
     exact ⟨z, hz⟩
   · refine le_antisymm LinearMap.map_le_range ?_
     rintro _ ⟨b, rfl⟩
     obtain ⟨a, ha, hab⟩ := f.jet_block_map_eq_top s b
     exact ⟨a, ha, hab⟩
   · obtain ⟨conjugator, hcg⟩ := principal_three_le_aut_subgroup D hγ
-    have hG : hPowDiv2.hMem8 (Transfer4.queryKey γ.1) = hgZero2 ℂ γ := by ext i j; simp [hPowDiv2.hMem8, Transfer4.queryKey]
+    have hG : SubdataAndModularForms.hMem8 (Transfer4.queryKey γ.1) = hgZero2 ℂ γ := by ext i j; simp [SubdataAndModularForms.hMem8, Transfer4.queryKey]
     have gi := cast_integral_matrix_inv_products (R := ℂ) γ
     have hS : ∀ a ∈ degreeBlock (PureShimura2.GeometricPointStabilizers.toFamily2 D U), hgZero2 ℂ γ *ᵥ a ∈ degreeBlock (PureShimura2.GeometricPointStabilizers.toFamily2 D U) :=
       PureShimura2.GeometricPointStabilizers.R.conj_mem_degreeBlock fun a ha => by rw [← hG, PureShimura2.GeometricPointStabilizers.R.complexMatrix_mulVec_ratToComplex]; exact PureShimura2.GeometricPointStabilizers.R.mem_degreeBlock2 (hGammaCond a ha)
@@ -442,7 +442,7 @@ theorem DiagonalTorsionFromInverse (minLie : F.MinimalLieDomainProperties) : Bou
     have hEntriesDivThree : ∀ i j, ∃ c, (γ.1 - 1) i j = 3 * c := fun i j => by
       obtain ⟨c, hc⟩ := hcg i j; exact ⟨c, by rw [hc]; norm_num⟩
     choose b hb using hEntriesDivThree
-    have hComplexMatrixPow : hPowDiv2.hMem8 (Transfer4.queryKey γ.1 ^ m) = hPowDiv2.hMem8 (Transfer4.queryKey γ.1) ^ m := map_pow (Rat.castHom ℂ).mapMatrix _ m
+    have hComplexMatrixPow : SubdataAndModularForms.hMem8 (Transfer4.queryKey γ.1 ^ m) = SubdataAndModularForms.hMem8 (Transfer4.queryKey γ.1) ^ m := map_pow (Rat.castHom ℂ).mapMatrix _ m
     have := commute_of_commute_pow_complex (Transfer4.queryKey γ.1) m (fun X hX => commute_of_commute_pow_congr_three γ.1 γ⁻¹.1 b
         (by rw [← Units.val_mul, mul_inv_cancel, Units.val_one]) (by rw [← Units.val_mul, inv_mul_cancel, Units.val_one])
         (fun i j => hb i j) m hm0 X hX) e (by rw [hComplexMatrixPow, hG]; exact hCommutePow)

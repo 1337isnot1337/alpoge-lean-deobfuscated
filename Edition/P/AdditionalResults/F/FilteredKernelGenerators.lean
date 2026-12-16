@@ -66,7 +66,7 @@ theorem spec {A₀ E L : Type} [CommRing A₀] [Field E] [Field L] [IsAlgClosed 
     rw [map_mul, ha, zero_mul, hA, eq_comm, map_eq_zero_iff _ hα] at h1
     rw [h1, map_zero] at e
     exact (IsLocalization.map_units A s).mul_left_eq_zero.1 e
-  obtain ⟨ψ, hψ⟩ := TorusUnlikelyIntersections.hNonneg33.lift_along_integral_extension A (integralClosure A E) L (fun a a' h => hi (congrArg Subtype.val h))
+  obtain ⟨ψ, hψ⟩ := TorusUnlikelyIntersections.IntegralExtensionLifts.lift_along_integral_extension A (integralClosure A E) L (fun a a' h => hi (congrArg Subtype.val h))
     (IsLocalization.Away.lift b hb.isUnit)
   refine ⟨(integralClosure A E).toSubring, (algebraMap A (integralClosure A E)).comp (algebraMap _ A), ψ, hA,
     fun a => (hψ _).trans (IsLocalization.Away.lift_eq b hb.isUnit a), fun m u ⟨c, hc⟩ h => ?_⟩

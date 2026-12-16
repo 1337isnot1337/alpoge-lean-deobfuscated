@@ -11,7 +11,7 @@ open Metric Filter Topology in
 theorem ProjectiveVarieties2.disk_bound_of_schwarz_disk_bound : SmoothHypersurfaces2.OperatorModel.SchwarzDiskBound → ProjectiveVarieties2.DiskBoundFromMetric := by
   intro hAux N n d a b J c R θ G m hMono f
   obtain ⟨e, he, e1⟩ : ∃ e : Fin 1 → ℂ, (fun _ => 1) = e ∧ ‖e‖ = 1 := ⟨_, rfl, (pi_norm_const (1 : ℂ)).trans norm_one⟩
-  have v : ∀ y, ProjectiveVarieties2.pairingGramDet d θ G y = ‖ProjectiveVarieties2.directionalPairing d θ G y e‖ ^ 2 := fun y => (ProjectiveVarieties2.hData24.one2 _).trans (congrArg (fun u => ‖ProjectiveVarieties2.directionalPairing d θ G y u‖ ^ 2)
+  have v : ∀ y, ProjectiveVarieties2.pairingGramDet d θ G y = ‖ProjectiveVarieties2.directionalPairing d θ G y e‖ ^ 2 := fun y => (ProjectiveVarieties2.GramAndLinearCoordinateChange.one2 _).trans (congrArg (fun u => ‖ProjectiveVarieties2.directionalPairing d θ G y u‖ ^ 2)
     ((funext fun i => by rw [Subsingleton.elim i 0, Pi.single_eq_same]).trans he))
   have mt : ∀ t ∈ ball (0 : ℂ) R, t • e ∈ ball (0 : Fin 1 → ℂ) R := fun t h => by rwa [mem_ball_zero_iff, norm_smul, e1, mul_one, ← mem_ball_zero_iff]
   have hCont : ContinuousOn (fun t : ℂ => ProjectiveVarieties2.pairingGramDet d θ G (t • e)) (ball 0 R) :=

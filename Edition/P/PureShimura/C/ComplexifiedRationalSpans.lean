@@ -8,11 +8,11 @@ import P.PureShimura.C.ConjugationStableMinimalProjectors
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hEAux7.EquivariantBasisChanges
+namespace PureShimura2.PadicLevelBounds.EquivariantBasisChanges
 open Matrix HasTaggedMatrixLimit
 open L (harm adLinear ad_mul_vec_antisymm mem_rationalSpan_iff_forall_functional killing_det_ne_zero killing_eq_trace_ad_mul matrix_ext_of_dot_mul_vec)
 open GeometricPointStabilizers (toFamily2 hScaledBound IsEquivariantEmbedding IsTrivialModOnSubspace)
-open hPowDiv2 (hMem8)
+open SubdataAndModularForms (hMem8)
 section
 variable {n m : ℕ} {U : RationalSubspace n}
 def ratToComplexLinear (n : ℕ) : Vec2 n ℚ →ₗ[ℚ] Vec2 n ℂ := (Algebra.linearMap ℚ ℂ).compLeft _
@@ -124,4 +124,4 @@ theorem idempotent_bound_holds : BoundedIndexPreimageSubgroup := fun D D' => ⟨
   have ne := mul_ne_zero hLabel (Subgroup.index_inf_ne_zero hAStable hBStable)
   exact ⟨ne_zero_of_dvd_ne_zero ne hIndexDvd, (Nat.le_of_dvd (Nat.pos_of_ne_zero ne) hIndexDvd).trans
     (Nat.mul_le_mul hLabelProp (Subgroup.index_inf_le.trans (Nat.mul_le_mul A1 hBInd)))⟩⟩⟩
-end PureShimura2.hEAux7.EquivariantBasisChanges
+end PureShimura2.PadicLevelBounds.EquivariantBasisChanges

@@ -21,7 +21,7 @@ theorem chart_bound_mono {c : scaleFactor5.LocalAlgebraicChart D} (h : HeightSiz
     (Metric.closedBall_subset_closedBall (inv_anti₀ (ValuationMatrixBounds.growth_pos (b := a) (y := y)) (ValuationMatrixBounds.growth_mono l)) w)⟩,
     let ⟨e, Ψ, p, q, s, t, u⟩ := h.mid; ⟨e, Ψ, p, q, s, t, fun i j => (u i j).imp (·.trans l') (·.trans l')⟩⟩
 theorem wt {η : Vec2 D.n ℝ → Fin r → ℂ} (h : scaleFactor5.ExpansionTermIndex M k η) : HasLocalProductExpansion.LaurentPoly D M η k := ⟨h.2.1, fun j f => ⟨h.2.2.2.2 j f, fun ⟨_, p, q⟩ =>
-  hLtMulDivSucc.K.homogeneous_congr (hLtMulDivSucc.K.homogeneous_eval_weighted (wt := 1) (fun o => (mul_one k).symm ▸ h.2.2.1 o) p) q⟩⟩
+  ModelValuationsAndHeights.K.homogeneous_congr (ModelValuationsAndHeights.K.homogeneous_eval_weighted (wt := 1) (fun o => (mul_one k).symm ▸ h.2.2.1 o) p) q⟩⟩
 theorem frameRelation_refl (D : Datum2) : SymplecticGrowth D D 1 0 := ⟨fun x => by simp, ⟨by ext i j; simp [ad, Matrix.mul_apply],
   le_bot_iff.1 (Submodule.span_le.2 (by
     rintro _ ⟨x, -, y, h, rfl⟩

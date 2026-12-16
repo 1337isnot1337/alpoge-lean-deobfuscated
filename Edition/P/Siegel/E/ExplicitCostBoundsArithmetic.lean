@@ -10,7 +10,7 @@ noncomputable section
 namespace Siegel2.uniformHeightOrSubspace.AnalyticRigidity
 open Matrix Complex
 open Siegel2.FrobeniusProjectiveFiltration (integralHull integralClosureSubring baseKernel val intPolyEval ImportedModel SeparatedByPoints IsSaturated2 diagonalEqualizer HasPermutationExpansion)
-open Siegel2.hErrorNonneg2 (ComplexSubfield Support2 HasIntegralHeightBound)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield Support2 HasIntegralHeightBound)
 
 def cubicFactor (n X : ℕ) : ℕ := (n + 3) * X * X
 def degreeBound23 (n c X : ℕ) : ℕ := c * (cubicFactor n X * (n + 4 + (X ^ c + 1) * cubicFactor n X) ^ n) + 1

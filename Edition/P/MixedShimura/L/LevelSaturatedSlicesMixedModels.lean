@@ -9,7 +9,7 @@ import P.MixedShimura.L.LevelSaturatedSlicesClosure
 set_option autoImplicit false
 set_option linter.unusedVariables false
 noncomputable section
-namespace MixedShimura2.hPowLe11
+namespace MixedShimura2.LevelSaturatedSlices
 open Siegel2 MixedShimura2.C Filter Topology MvPolynomial Matrix
 open Siegel2.F (coordForm embed2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -37,10 +37,10 @@ theorem _root_.MixedCoordinateModels.cast_val_of_dvd {level8 : ℕ} (lb : MixedC
   have e := (l.indepBound g r _ 𝔩 𝔮 ⊥ 𝔲 _ _ sl ub c1 hDeltaSpec c2).2.1
   rw [s2.mixed_dim_eq_kernel_add_projected l c2, m.mixed_dim_eq_kernel_add_projected l c1, ← (l.indepBound g r _ 𝔩 𝔮 ⊥ 𝔲 _ _ sl ub m s1 s2).2.1] at e
   exact ⟨δ, ⟨t.1, t.2.2.trans (add_left_cancel e)⟩, γ, u, t.2.1.ge (mem_own_lie_domain 𝔩 c1.1)⟩
-end MixedShimura2.hPowLe11
+end MixedShimura2.LevelSaturatedSlices
 end
 noncomputable section
-namespace MixedShimura2.hPowLe11
+namespace MixedShimura2.LevelSaturatedSlices
 open Siegel2 MixedShimura2.C Filter Topology MvPolynomial Matrix
 open Siegel2.F (coordForm embed2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -67,5 +67,5 @@ theorem _root_.MixedCoordinateModels.level_saturated_slices_proof {level8 : ℕ}
     exact ⟨γ, u, y, hy, e⟩
   rintro _ ⟨γ, u, y, hy, rfl⟩
   exact closure_mem_of_proportional ⟨hy.1, fun _ _ e => e y hy⟩ (arithmeticAction_mem_of_terms a.G a.l (fixes_low_of_mem_level_group a.l u) hy.1) (((b.mem γ).1 u).2 y hy.1)
-end MixedShimura2.hPowLe11
+end MixedShimura2.LevelSaturatedSlices
 end

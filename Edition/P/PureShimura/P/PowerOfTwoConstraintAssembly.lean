@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds.hPowDiv2
+namespace PureShimura2.FrobeniusChartsAndTransfer.AdicChartLifts
 open Matrix LatticeModel LatticeModel.TriBits
 open PureShimura2.IsPrimrecBoundedIndex (FlatConnectionData withinBounds_zero transport_map connection_trans frobenius_congr_mod_p span_le_comap isChartPlace_span_p flat_connection_self EtaleIdentityChart eq_zero_of_mem_all_pow)
 open Transfer4 (WeightedLieData)
@@ -89,4 +89,4 @@ theorem power_of_two_constraints_hold (hFiberWitness : boundedFiberWitnesses) (h
   rintro _ (⟨u, rfl⟩ | ⟨i, j, rfl⟩)
   · exact ⟨_, (RingHom.congr_fun hFstEq u).symm⟩
   · exact ⟨_, congrFun (congrFun ((inv_map (bounded_det2 hScaledNOneLe) β).trans ((congrArg _ hSndEq.symm).trans (nonsing_inv_nonsing_inv _ (bounded_det2 hFAux)))) i) j⟩
-end PureShimura2.hCoordBounds.hPowDiv2
+end PureShimura2.FrobeniusChartsAndTransfer.AdicChartLifts

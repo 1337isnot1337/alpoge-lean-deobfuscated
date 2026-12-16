@@ -13,19 +13,19 @@ open Matrix PureShimura2.L PureShimura2.E.TorsionApproximation Finset
 open Transfer4 (queryKey Lower2 logT)
 open E (toPadicSquareMatrix)
 open GeometricPointStabilizers (EntriesBounded2 hHeightAux4 indexMap2 toFamily2)
-open hEAux7 (pairConsistencyIndicator FiniteGrowthAlgebra padicGL shiftedCoordEval std_properties)
-open hEAux7.Ab (FinitenessEstimates)
+open PadicLevelBounds (pairConsistencyIndicator FiniteGrowthAlgebra padicGL shiftedCoordEval std_properties)
+open PadicLevelBounds.Ab (FinitenessEstimates)
 open A (hNBoundReal norm_mulVec_le_of_norm_le_one norm_add_le_of_le4 norm_sub_le_of_le_of_le unitBallSubring integralAuto_iff)
-open hTwoLeShift (norm_intMatrix_le_one norm_le_of_prime_pow_dvd norm_and_inv_le_one mul_inv_and_inv_mul_of_isUnit)
+open PrimePowerGaloisDescent (norm_intMatrix_le_one norm_le_of_prime_pow_dvd norm_and_inv_le_one mul_inv_and_inv_mul_of_isUnit)
 
 theorem relfinrank_bounds_of_orbit_card (ta : FixesCombinedOffsets) (hOrbitBound3 : heightsStatementFromUniform) (hbMem : UnipotentConjugationSeparation) (hIgnore : LocalAlignmentMatrices) (hNormSmul : PrimeToPTorsionGeneration) (st : BoundedDiagonalTorsion) (S : Scheme2) : ChartAnalyticityImplication S := fun hBase ty D => by
   classical
-  obtain ⟨c₁, ta⟩ := hTwoLeShift.tor ta D
+  obtain ⟨c₁, ta⟩ := PrimePowerGaloisDescent.tor ta D
   obtain ⟨c₂, hOrbitBound3⟩ := hOrbitBound3 D
   obtain ⟨c₀, hc⟩ : ∃ c₀, c₀ = (2 * D.n + 3).factorial * (killingMatrix2 D.L ℤ).det.natAbs := ⟨_, rfl⟩
   refine ⟨c₁ + (c₁ + 2) * c₂ + 1 + c₀ + 2 * D.n, fun k y R U t B _ G p v σ E x w 𝔱 δ₀ hDelta0 h => ?_⟩
   obtain ⟨-, N₀, z, f, d₁, n0, ta⟩ := ta h
-  have nm := (hTwoLeShift.sup_eq_and_ad_mem st G h).2 _ ((ta.ker _).1.2 (ad_mulVec_self _))
+  have nm := (PrimePowerGaloisDescent.sup_eq_and_ad_mem st G h).2 _ ((ta.ker _).1.2 (ad_mulVec_self _))
   obtain ⟨witness, r₀, γ, c, e', δ, mk, hModel, hRest⟩ := h
   rw [hDelta0] at mk
   obtain ⟨d₂, d2, d3, hOrbitBound3⟩ := hOrbitBound3 𝔱 x _ z f d₁ hModel.tor.1 ta
@@ -52,26 +52,26 @@ theorem relfinrank_bounds_of_orbit_card (ta : FixesCombinedOffsets) (hOrbitBound
     obtain ⟨nd, W, hNd, hWSpec⟩ := (hB l).1 m
     obtain ⟨W', hWAuxSpec, hDistGeo, -, -, ternaryWeights⟩ := hIgnore D _ _ y R σ p v r₀ γ c E e' x w 𝔱 δ₀ δ witness mk hModel l (hPrimeLarge l m).2
     obtain rfl := projectiveCoords_unique hNd hWAuxSpec v.hp.1 witness (hPrimeLarge l m).2
-    have hCompat := hTwoLeShift.mem_of_projective_coords hNd v.hp.1 witness (hPrimeLarge l m).2 _ fun M q => hTwoLeShift.cast_mem_stabilizer (h1 M q)
+    have hCompat := PrimePowerGaloisDescent.mem_of_projective_coords hNd v.hp.1 witness (hPrimeLarge l m).2 _ fun M q => PrimePowerGaloisDescent.cast_mem_stabilizer (h1 M q)
     simp only [hc, l.2.dvd_mul, not_or] at nd
     obtain ⟨s, q, A, s1, s2, mulVec_eq_zero_of_det_ne_zero, exists_lower_bound_of_four_places, hFrame7, hBoundSpec6⟩ := hOrbitBound3 l M nd.1.1.1.2 M0 countable_mvPolynomial2
     obtain ⟨s, rfl⟩ := (isUnit_iff_isUnit_det s).2 exists_lower_bound_of_four_places.2.1.isUnit
     have hCoprime := levelStepCount.1 (gl_conj_mem_variation exists_lower_bound_of_four_places (l.2.coprime_iff_not_dvd.1 (mulVec_eq_zero_of_det_ne_zero.of_dvd_right (dvd_mul_right _ _)).symm))
-    obtain ⟨π, pj⟩ := hTwoLeShift.blockProjectionMatrix (l := l) tg.1.2.1 hN1Spec nd.1.1.2
+    obtain ⟨π, pj⟩ := PrimePowerGaloisDescent.blockProjectionMatrix (l := l) tg.1.2.1 hN1Spec nd.1.1.2
     obtain ⟨r1, r2⟩ := R.lim σ γ mk l
     obtain ⟨Z, hTraceBounds, topGram, hThreeTermRatio⟩ := hbMem _ D.L l ⟨_, D.mem⟩ (by have := (hPrimeLarge l m).1; omega) (by
         rw [← killingMatrix_mapMatrix (Int.castRingHom ℚ_[l]), ← RingHom.map_det, eq_intCast]
         exact (Padic.norm_int_le_one _).antisymm (not_lt.1 fun a => nd.1.2.2 (Int.natCast_dvd.1 (Padic.norm_intCast_lt_one_iff.1 a))))
-      _ π _ (W⁻¹ * R.ϱ l σ * W) (shiftedCoordEval l s).1 (hTwoLeShift.truncWittVars_of_not_dvd ta nd.1.1.1.1) pj (hTwoLeShift.cast_mem_normalizer_padicSpan nm) (hTwoLeShift.heightAux_mul (hTwoLeShift.heightAux_mul (hTwoLeShift.heightAux_inv hDistGeo) r1) hDistGeo)
+      _ π _ (W⁻¹ * R.ϱ l σ * W) (shiftedCoordEval l s).1 (PrimePowerGaloisDescent.truncWittVars_of_not_dvd ta nd.1.1.1.1) pj (PrimePowerGaloisDescent.cast_mem_normalizer_padicSpan nm) (PrimePowerGaloisDescent.heightAux_mul (PrimePowerGaloisDescent.heightAux_mul (PrimePowerGaloisDescent.heightAux_inv hDistGeo) r1) hDistGeo)
       (integralAuto_iff.2 ⟨isAut_map_ringHom (Rat.castHom ℚ_[l]) s1.1, hCoprime.1, _, (shiftedCoordEval l s).mul_inv, hCoprime.2⟩)
-      (hTwoLeShift.mulBound (l := l) ta ▸ hTwoLeShift.padicSpan_le (S := LinearMap.eqLocus (mulVecLin _) .id ⊓ LinearMap.eqLocus (mulVecLin _) .id) fun b a =>
+      (PrimePowerGaloisDescent.mulBound (l := l) ta ▸ PrimePowerGaloisDescent.padicSpan_le (S := LinearMap.eqLocus (mulVecLin _) .id ⊓ LinearMap.eqLocus (mulVecLin _) .id) fun b a =>
         ⟨show (W⁻¹ * R.ϱ l σ * W) *ᵥ indexMap2 b = indexMap2 b by rw [← mulVec_mulVec, ← mulVec_mulVec, ternaryWeights b a, mulVec_mulVec, (mul_inv_and_inv_mul_of_isUnit hDistGeo.1.1).2, one_mulVec],
-          (hTwoLeShift.ratMatrix_mulVec_cast2 _ b).trans (congrArg indexMap2 (s2 b a))⟩) (hTwoLeShift.mulBound (l := l) ta ▸ hBoundSpec6) fun a => hWSpec fun b q => by
+          (PrimePowerGaloisDescent.ratMatrix_mulVec_cast2 _ b).trans (congrArg indexMap2 (s2 b a))⟩) (PrimePowerGaloisDescent.mulBound (l := l) ta ▸ hBoundSpec6) fun a => hWSpec fun b q => by
         obtain ⟨⟨b, q'⟩, e⟩ := LinearMap.injective_iff_surjective.1 (show Function.Injective (W.mulVecLin.restrict hCompat) from fun _ _ e =>
           Subtype.ext (mulVec_injective_iff_isUnit.2 hDistGeo.1.1 (congrArg Subtype.val e))) ⟨b, q⟩
         obtain rfl : W *ᵥ b = _ := congrArg Subtype.val e
         obtain ⟨b₀, hb0Spec, hTagCapacity⟩ := a b q'
-        refine ⟨W *ᵥ b₀, ⟨hCompat _ hb0Spec.1, _, hTwoLeShift.mulBound (l := l) ta ▸ hb0Spec.2, rfl⟩, ?_⟩
+        refine ⟨W *ᵥ b₀, ⟨hCompat _ hb0Spec.1, _, PrimePowerGaloisDescent.mulBound (l := l) ta ▸ hb0Spec.2, rfl⟩, ?_⟩
         rw [← mulVec_sub]
         refine (norm_mulVec_le_of_norm_le_one (norm_and_inv_le_one hDistGeo).1 _).trans (hTagCapacity.trans (mul_le_mul_of_nonneg_left (le_trans (le_of_eq ?_) (norm_mulVec_le_of_norm_le_one (norm_and_inv_le_one hDistGeo).2 _)) (by positivity)))
         rw [mulVec_sub, mulVec_mulVec, mulVec_mulVec, mulVec_mulVec, (mul_inv_and_inv_mul_of_isUnit hDistGeo.1.1).2, one_mulVec]
@@ -100,7 +100,7 @@ theorem relfinrank_bounds_of_orbit_card (ta : FixesCombinedOffsets) (hOrbitBound
         have := (hPrimeLarge l (hT m)).1; omega)).mul_left (wittAdditionPullback (notMem_erase l T) _))
     clear key
     obtain ⟨N, hN⟩ : ∃ N, N = 3 * ∏ a ∈ T, a.1 ^ D.n := ⟨_, rfl⟩
-    have lv : logT p N := hN ▸ hTwoLeShift.logT_three_mul v.hp.1 witness (v.hp.1.coprime_iff_not_dvd.1 (wittAdditionPullback (l := ⟨p, v.hp.1⟩) (fun a => (hPrimeLarge _ (hT a)).2 rfl) _).symm)
+    have lv : logT p N := hN ▸ PrimePowerGaloisDescent.logT_three_mul v.hp.1 witness (v.hp.1.coprime_iff_not_dvd.1 (wittAdditionPullback (l := ⟨p, v.hp.1⟩) (fun a => (hPrimeLarge _ (hT a)).2 rfl) _).symm)
     have hNSqValid : logT p (N ^ 2) := ⟨pow_pos lv.1 _, lv.2.1.pow two_ne_zero, lv.2.2.pow_left _⟩
     have hPowDvd : ∀ l ∈ T, l.1 ^ D.n ∣ N := fun l m => hN ▸ (dvd_prod_of_mem (fun a : pairConsistencyIndicator => a.1 ^ D.n) m).mul_left _
     obtain ⟨g, g1, g2⟩ := exists_pow_eval_lower_bound 𝒢 u T u1
@@ -129,7 +129,7 @@ theorem relfinrank_bounds_of_orbit_card (ta : FixesCombinedOffsets) (hOrbitBound
           rw [Padic.norm_p, ← mul_pow, inv_mul_cancel₀ (Nat.cast_ne_zero.2 l.2.ne_zero), one_pow])
         exact ⟨k _ (norm_nonneg _) (ackermann_bound_add_one_le_of_lt (inv_mem (weight_one l)) (norm_left_le_of_mul (inv_mem ((g2 l).1 m)) (by simpa using (u1 l m).1.1))),
           k _ (norm_nonneg _) (norm_left_le_of_mul (weight_one l) (ackermann_bound_add_one_le_of_lt ((g2 l).1 m) (by simpa only [_root_.mul_inv_rev, inv_mul_cancel_right, mul_inv_cancel_right] using (u1 l m).1.2)))⟩
-      · exact (levelStepCount.1 (mul_mem (weight_one l) ((g2 l).2 m))).imp (mul_le_one₀ (hEAux7.AdelicCongruence.norm_natCast_le_one7 N) (norm_nonneg _)) (mul_le_one₀ (hEAux7.AdelicCongruence.norm_natCast_le_one7 N) (norm_nonneg _))
+      · exact (levelStepCount.1 (mul_mem (weight_one l) ((g2 l).2 m))).imp (mul_le_one₀ (PadicLevelBounds.AdelicCongruence.norm_natCast_le_one7 N) (norm_nonneg _)) (mul_le_one₀ (PadicLevelBounds.AdelicCongruence.norm_natCast_le_one7 N) (norm_nonneg _))
     obtain ⟨A₁, e1⟩ := exists_int_of_padic_norm_le fun l => (norm_pair_quad_smul N (ω * g).1).trans_le (hNormBound l).1
     obtain ⟨A₂, e2⟩ := exists_int_of_padic_norm_le fun l => (norm_pair_quad_smul N (ω * g)⁻¹.1).trans_le (hNormBound l).2
     obtain ⟨A₃, hA3Spec⟩ := exists_int_of_padic_norm_le (X := (ω * g)⁻¹.1 * queryKey (γ (N ^ 2)) * (ω * g).1) fun l => by
@@ -158,7 +158,7 @@ theorem relfinrank_bounds_of_orbit_card (ta : FixesCombinedOffsets) (hOrbitBound
     · exact (matrix_norm_le_iff zero_le_one).2 fun i => (n0 ▸ i).elim0
     have := (hProd5 (norm_intMatrix_le_one A) _).trans (levelStepCount.1 (mul_mem ((s2 l a.1).1 b) ((g2 l).1 a.1))).1
     rwa [← hConjEq, mul_assoc, show toPadicSquareMatrix _ * toPadicSquareMatrix _ = _ from (map_mul (ratMatrixCastHom ℚ_[l]) _ _).symm, ← hProdEq, ← e, Nat.cast_smul_eq_nsmul, map_nsmul, mul_smul_comm,
-      ← Nat.cast_smul_eq_nsmul ℚ_[l], norm_smul, hTwoLeShift.norm_natCast_eq_one_of_not_dvd4 (l.2.coprime_iff_not_dvd.1
+      ← Nat.cast_smul_eq_nsmul ℚ_[l], norm_smul, PrimePowerGaloisDescent.norm_natCast_eq_one_of_not_dvd4 (l.2.coprime_iff_not_dvd.1
         (c.of_dvd_right ((dvd_pow_self _ n0.ne').trans (hPowDvd l a.1))).symm), one_mul] at this
   have fin : 𝔅.Finite := by_contra fun i => let ⟨T, a, b⟩ := Set.Infinite.exists_subset_card_eq i E
     (hPowCardLe T a).not_gt (b ▸ Nat.lt_two_pow_self)

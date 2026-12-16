@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.FiniteGrowthAlgebra
 open Matrix PureShimura2 PureShimura2.L PureShimura2.FiniteGrowthAlgebra PureShimura2.matrixSubring2 AlgebraicHeight IsLocalRing
-open hCoordBounds.coordDiff (bracket_morphism_iff_ad mul_diagonal_comm_iff)
+open FrobeniusChartsAndTransfer.coordDiff (bracket_morphism_iff_ad mul_diagonal_comm_iff)
 open Transfer4 (WeightedLieData)
 variable {R b : ℕ}
 

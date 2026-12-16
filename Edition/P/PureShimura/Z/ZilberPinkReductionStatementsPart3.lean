@@ -50,7 +50,7 @@ def UnipotentCriterion : Prop := ForAllPrimes fun e _ => ∀ Λ b j ϱ (n : ℕ)
 def MainReductionFromNeatness : Prop := FiniteGrowthAlgebra.BoundedSeminormKernelGenerators → GlobalPositivityFromOnePoint → WeightSupportKernelCharacterization → AdKernelInvariantUnderLift → liftCondition2 → UnipotentCriterion → FrobeniusLevelReduction
 
 def HasBoundedDenominator2 (B : ℝ) (x : ℂ) : Prop := ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic B d ∧ IsBoundedAlgebraic B (d * x)
-def RankEmbeddingsFromSampling : Prop := ∀ D, Top.IsVariableOrZero D → Lie.IsIrreducibleRational D.L → hPowDiv2.hasBoundedRepresentationData D
+def RankEmbeddingsFromSampling : Prop := ∀ D, Top.IsVariableOrZero D → Lie.IsIrreducibleRational D.L → SubdataAndModularForms.hasBoundedRepresentationData D
 def GaloisConjugateCurveStability : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) (s : TaggedSlotIndex) K N (g : normProduct.GlobalChartModel C s.s K N) x y E (σ : ℂ ≃+* ℂ) u M S Z w w', Top.IsVariableOrZero D → 0 < M →
   3 ∣ M → g.On2 x y E → (∀ r, σ (x r) = x r) → σ (C.ζ 3) = C.ζ 3 → C.GaloisCompatibleData σ y y u → LinearGroup.approxClosure D M S →
   IsNilpotentFrameCurve s E Z w → IsNilpotentFrameCurve s E (σ ∘ Z) w' →
@@ -87,7 +87,7 @@ def SupportEquationsHeightBound : Prop := ∀ s : TaggedSlotIndex, (∀ a : Vec2
     isWeightTriangular s.H s.μ (ex s.H (-Z) * q.map MvPowerSeries.C * ex s.H W) → (∀ i (ν : _ →₀ ℕ), ν.degree ≤ 3 → HasBoundedDenominator2 X ((W i).coeff ν)) →
     (∃ L : SquareMatrix s.s.N ℂ, (∀ i j, HasBoundedDenominator2 (X ^ c) (L i j)) ∧ ∀ a, compatLocus s Λ (q *ᵥ a) ↔ L *ᵥ a = 0) ∧
       (Λ = ⊤ → (∀ i (ν : _ →₀ ℕ), ν.degree ≤ 3 → HasBoundedDenominator2 X ((Z i).coeff ν)) → ∀ i j, HasBoundedDenominator2 (X ^ c) (q i j))
-def boundedFieldExtensionStatement (S : Scheme2) : Prop := ∀ D (g : DominatesLogIterates D (S.C D)), Top.IsVariableOrZero D → hPowDiv2.hasBoundedRepresentationData D → ∃ c : ℕ, ∀ a ∈ g.𝒢, ∀ x y E k η U t (B : ℕ), a.On2 x y E →
+def boundedFieldExtensionStatement (S : Scheme2) : Prop := ∀ D (g : DominatesLogIterates D (S.C D)), Top.IsVariableOrZero D → SubdataAndModularForms.hasBoundedRepresentationData D → ∃ c : ℕ, ∀ a ∈ g.𝒢, ∀ x y E k η U t (B : ℕ), a.On2 x y E →
   (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η → GeneralPosition2 D U t y → D.PrimePowerOrbitLocalSpec U B → (∀ i, |t i| ≤ B) → ∃ L : Fin 2 → SquareMatrix g.s.N ℂ,
     (∀ l i j, HasBoundedDenominator2 ((Module.finrank ℚ k + η + B + 2) ^ c) (L l i j)) ∧ ∀ z, z ∈ E.mulVec '' compatibleVectors D U t y ↔ ∀ l, L l *ᵥ z = 0
 def BoundedFieldExtensionReduction : Prop := ∀ S, GeometricPointStabilizers.DoubleCoverWithSmallBoundary S → GeometricPointStabilizers.uniformRestrictedStabilizerBound → ThetaWithPolyHeightExists → FrameRigidityStatement → ChartFillsSpecialLocus → AdaptedChartExistence → WeightSupportKernelCharacterization → AlgebraicSeriesCoeffHeightBound → ConjugatePairSeriesRelation → LiftCoeffHeightBound → SupportEquationsHeightBound → boundedFieldExtensionStatement S
@@ -106,6 +106,6 @@ def BoundedBadPrimeProduct : Prop := ∀ n : ℕ, ∃ c : ℕ, ∀ (k : H.Comple
     ∀ p (v : RulePiece p), ¬ p ∣ r → (∀ i, v.ν (b i) ≤ 1) ∧ ((∀ i, v.σ (b i) = b i) →
       ∀ a ∈ IntermediateField.adjoin ℚ (Set.range b), ∀ ε : ℝ, 0 < ε → ∃ q : ℚ, v.ν (a - q) < ε)
 def MainTheoremReduction : Prop := ∀ S, Top.RelativeScaledBasisBound → FiniteGrowthAlgebra.BoundedSeminormKernelGenerators → boundedFiberWitnesses → frobeniusLiftsExist → factorization3 → LatticeModel.AdaptedPolynomialBasis → tubeRelationProperties → galoisConjugationProperties → RankEmbeddingsFromSampling → AdaptedChartExistence → GaloisStableSpecialFiber S → boundedFieldExtensionStatement S → CartanConjugacy → BoundedBadPrimeProduct → AuxFieldAndModelExists S
-def AuxiliarySchemeReduction : Prop := ∀ S, hPowDiv2.ModelProjectiveEmbeddingBounds S → H.GaloisEquivThetaRatios → GaloisTransportOfHomomorphisms → RankEmbeddingsFromSampling → ThetaCoordinateCompatibility → ResidueBox S
+def AuxiliarySchemeReduction : Prop := ∀ S, SubdataAndModularForms.ModelProjectiveEmbeddingBounds S → H.GaloisEquivThetaRatios → GaloisTransportOfHomomorphisms → RankEmbeddingsFromSampling → ThetaCoordinateCompatibility → ResidueBox S
 
 end PureShimura2.TangentSymplecticCorrespondence

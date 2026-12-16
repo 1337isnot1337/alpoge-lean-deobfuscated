@@ -12,7 +12,7 @@ import P.PureShimura.S.SuccessiveMinimaReductionTheory
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.TorusRealizesGoodSet.GramContraction
-open Matrix Complex Metric PureShimura2 PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.GrowthHypothesis
+open Matrix Complex Metric PureShimura2 PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.GrowthHypothesis
 variable {n j : ℕ} {L : LieLattice2 n} {x y b : Vec2 n ℝ} {N : Seminorm ℝ (Vec2 n ℝ)} (m : IsPlaneNorm L y N) (h : y ∈ periodPoints2 L)
 include m h
 theorem twisted_product_linearization_bound (k : b ∈ shiftedVertexProduct L y) {r : ℝ} (l : N (twistedBlock L y b - y) ≤ r) (l' : N b ≤ r) {u : Vec2 n ℝ} (o : N u ≤ 1) :
@@ -206,7 +206,7 @@ theorem center2 : contractionFromAdmissibility := fun _ castMap2 D t P R c d β 
           (one i 1 _ ((mul_le_mul_of_nonneg_right (abs_im_le_norm _) hRPos22.le).trans b) (by linarith [p0 _ (ms i 0)]))
     obtain ⟨z, hz⟩ := al Finset.univ
     rw [Finset.univ_sum_single, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hz
-    have k := hDivMulLe.ProjectionRank.pairForm_proj_le hI.2.2.2 (fun x => (id.2.2 x).symm) id.2.1 (ad D.L ℝ (ρ a) *ᵥ B *ᵥ u - B *ᵥ z)
+    have k := ModularFunctionBounds.ProjectionRank.pairForm_proj_le hI.2.2.2 (fun x => (id.2.2 x).symm) id.2.1 (ad D.L ℝ (ρ a) *ᵥ B *ᵥ u - B *ᵥ z)
     rw [mulVec_sub, mulVec_mulVec _ P, id.2.2, ← mulVec_mulVec, hProjFix, mulVec_mulVec z] at k
     have k' := (hSpec z).trans (mul_le_mul_of_nonneg_left (k.trans ((e _).trans_le (pow_le_pow_left₀ (apply_nonneg _ _)
       (hz.trans (mul_le_mul_of_nonneg_right hBoundInput (by positivity))) 2))) (by linarith))

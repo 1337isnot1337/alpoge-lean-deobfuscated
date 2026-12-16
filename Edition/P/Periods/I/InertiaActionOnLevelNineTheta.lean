@@ -59,8 +59,8 @@ theorem IsThreeDominant.norm_theta_diff_lt {M : AbelianVarietyArithmetic.Complex
     rw [show withTensor (hpq2 b) = point2 b by ext <;> simp [point2, withTensor, hpq2], ← hb]
     refine if_pos fun l hl => ?_
     obtain ⟨l, rfl⟩ := nine l hl
-    refine ⟨16 * ((hBetaLe5.up b).1 ⬝ᵥ l.2 - (hBetaLe5.up b).2 ⬝ᵥ l.1), ?_⟩
-    rw [hb, hBetaLe5.torsionPoint_eq_inv_smul, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_left, hBetaLe5.sym_smul_right, hBetaLe5.sym_latticePoint]
+    refine ⟨16 * ((PiIExponential.up b).1 ⬝ᵥ l.2 - (PiIExponential.up b).2 ⬝ᵥ l.1), ?_⟩
+    rw [hb, PiIExponential.torsionPoint_eq_inv_smul, PiIExponential.sym_smul_left, PiIExponential.sym_smul_left, PiIExponential.sym_smul_right, PiIExponential.sym_latticePoint]
     push_cast
     ring
   obtain ⟨κ, exceptionRateNNReal⟩ : ∃ κ, ∀ x, κ * thetaChar X.Ω (withTensor x) = e (Y.θ x / Y.θ a₀) := ⟨(Y.c * e (Y.θ a₀))⁻¹, fun x => by
@@ -116,7 +116,7 @@ theorem IsThreeDominant.norm_theta_diff_lt {M : AbelianVarietyArithmetic.Complex
         fun o => pos.ne' (by simpa [o] using y₂.symm), div_self h.1, map_one]) (fun i l => by
       have m₀ : 3 ^ i ≠ 0 := by positivity
       obtain ⟨x, hx⟩ := RationalLattice.exists_rational_preimage (x := (k * 9) • scaledShiftPoint ((3 ^ i) ^ 2) l) ⟨(3 ^ i) ^ 2, ((k * 9 : ℕ) : ℤ) • l,
-        by positivity, by rw [smul_comm, scaledShiftPoint, smul_inv_smul₀ (by positivity), hBetaLe5.latticePoint_zsmul, Int.cast_natCast,
+        by positivity, by rw [smul_comm, scaledShiftPoint, smul_inv_smul₀ (by positivity), PiIExponential.latticePoint_zsmul, Int.cast_natCast,
           Nat.cast_smul_eq_nsmul]⟩
       have o : X.map ((3 ^ i) ^ 2 • withTensor x) = 0 := by
         rw [hx, smul_comm, scaledShiftPoint, nsmul_inv_cast_smul (by positivity), X.exponent]

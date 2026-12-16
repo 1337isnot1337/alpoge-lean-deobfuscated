@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 open MvPolynomial Set
 
-namespace ProjectiveVarieties2.W.hPowLe11
+namespace ProjectiveVarieties2.W.JacobianMinors
 variable {N c : ℕ}
 
 theorem exists_det_ne_zero_of_ker_trivial {k α : Type} [Field k] (u : α → Fin c → k) (h : ∀ v : Fin c → k, (∀ a, ∑ j, u a j * v j = 0) → v = 0) :
@@ -163,4 +163,4 @@ theorem lift {A : Type} [CommRing A] [IsLocalRing A] (g : GL (Fin N) (IsLocalRin
     rw [RingHom.map_det, RingHom.mapMatrix_apply, e]
     exact g.det_ne_zero))
   exact ⟨u.unit, Units.ext e⟩
-end ProjectiveVarieties2.W.hPowLe11
+end ProjectiveVarieties2.W.JacobianMinors

@@ -84,7 +84,7 @@ theorem segre_closed_of_polynomial_maps {N N' : FinSuccPolynomial M R.Ω} {e e' 
   obtain ⟨C, hPderivC, f⟩ := f
   refine ⟨C * ofFunction m B, by rw [det_mul]; exact mul_ne_zero hPderivC (tensor_power_det_ne_zero d), fun L _ _ _ _ n₀ IsUniformizingCoord y x c i u => ?_⟩
   obtain ⟨η, a, z, f⟩ := f L n₀ IsUniformizingCoord y x c i u
-  have originalWittFamily : ∀ s H, aeval (x s) H ∈ adjoin R.Ω (Set.range x.uncurry) := fun s => hErrorNonneg2.aeval_mem _ fun l => subset_adjoin _ _ ⟨(s, l), rfl⟩
+  have originalWittFamily : ∀ s H, aeval (x s) H ∈ adjoin R.Ω (Set.range x.uncurry) := fun s => TensorHeightEstimates.aeval_mem _ fun l => subset_adjoin _ _ ⟨(s, l), rfl⟩
   have z' := fun s => mt (fourPermutations R i s _ _ h').1 n'
   refine ⟨η * ∏ s, aeval (x s) N / aeval (x s) N', mul_mem a (prod_mem fun s _ => div_mem (originalWittFamily s N) (originalWittFamily s N')),
     mul_ne_zero z (Finset.prod_ne_zero_iff.2 fun s _ => div_ne_zero (mt (fourPermutations R i s _ _ h).1 n) (z' s)), fun J => ?_⟩
@@ -109,7 +109,7 @@ theorem one2 (al : AlgebraicDependenceBound4) (hFlatRep : CommonDenominatorBound
     cases ε a
     exacts [v _, u _]
   have originalWittFamily : ∀ s l, x s l ∈ adjoin R.Ω (Set.range x.uncurry) := fun s l => subset_adjoin _ _ ⟨(s, l), rfl⟩
-  choose IsUniformizingCoord hD using fun a => hErrorNonneg2.exists_derivation_of_transcendenceBasis3 t1 fun b => if a = b then 1 else 0
+  choose IsUniformizingCoord hD using fun a => TensorHeightEstimates.exists_derivation_of_transcendenceBasis3 t1 fun b => if a = b then 1 else 0
   obtain ⟨η, a, z, f⟩ := f L n IsUniformizingCoord y x ⟨t1, hD⟩ i (hInduction (· ∈ adjoin R.Ω (Set.range x.uncurry)) (originalWittFamily 0) fun _ => IntermediateField.algebraMap_mem _ _)
   have s1 := R.le
   have s2 : R.q ≤ R.s := by simpa using Fintype.card_le_of_embedding R.S
@@ -138,9 +138,9 @@ theorem one2 (al : AlgebraicDependenceBound4) (hFlatRep : CommonDenominatorBound
     exact this
   obtain ⟨q, -, q0, k⟩ := hFlatRep ℚ L n IsUniformizingCoord y ⟨t1, hD⟩ _ _ _ _ _ (F _ (self_le_T _ _)) F' (Set.range_subset_iff.2
     (hInduction (· ∈ Set.range (Sum.elim (algebraMap R.Ω L ∘ R.β) (x 0))) (fun l => ⟨.inr l, rfl⟩) fun l => ⟨.inl l, rfl⟩))
-  simp only [hErrorNonneg2.max_valuation_comp_equiv] at k
+  simp only [TensorHeightEstimates.max_valuation_comp_equiv] at k
   have mm : ∀ J, η * (C.map (algebraMap R.Ω L) *ᵥ toTensor2 P x) J ∈ adjoin R.Ω (Set.range x.uncurry) := fun J => mul_mem a (sum_mem fun T _ =>
-    mul_mem (IntermediateField.algebraMap_mem _ (C J T)) (prod_mem fun s _ => hErrorNonneg2.aeval_mem _ (originalWittFamily s) (P (T s))))
+    mul_mem (IntermediateField.algebraMap_mem _ (C J T)) (prod_mem fun s _ => TensorHeightEstimates.aeval_mem _ (originalWittFamily s) (P (T s))))
   choose p dp hEvalEq using fun u => k _ (mem_adjoin_rat_of_mem_adjoin R.top x (mm fun _ => u)) (δ ^ 0) Nat.one_pos (f _)
   have hTFortyThree : T 30 (T 8 (T 3 j)) ≤ T 43 j + 1 := (T_comp_le (k := 12) (T_comp_le (k := 3) le_rfl)).trans (Nat.le_succ _)
   choose P' h1 h2 h3 using fun u => exists_homogenization12 R.β (x1 0) ((dp u).trans hTFortyThree)

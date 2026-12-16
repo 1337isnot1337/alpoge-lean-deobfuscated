@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.QuantitativeReduction.TenVarPoly]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hCoordBounds
+namespace PureShimura2.FrobeniusChartsAndTransfer
 open Matrix LatticeModel Datum2
 open Lie (isAutomorphismMatrix)
 open normProduct (GaussianRayAgreement IsBoundedIsogeny translateWitt ratMatrixToComplex Over PreservesIntegralityOnKernel)
@@ -105,4 +105,4 @@ def AdjustedDegreeFactorization : Prop := forAllLargePrimesEnv (degree18 := (Pur
   ∀ (O : Type) [CommRing O] φ (z : U.S →+* O) x' Γ, IsFrobeniusLiftExtension p φ φ (RingHom.id O) → exponentialTransportMatrix e N a a' κ (z.comp U.j) (z.comp I.x) x' Γ →
     ∃ (T : Type) (_ : CommRing T) (ψ : T →+* T) (i : O →+* T), ∃ n ∈ PeriodData p e.H e.μ e.frobeniusOnValuationRing N, ∃ (V : LocalChart4 e) (w : V.S →+* T), ∃ π y g, IsFrobeniusLiftExtension p φ ψ i ∧
       TaggedSlotIndex N a' κ I n V π y g ∧ w.comp π = i.comp z ∧ w.comp y = i.comp x' ∧ (g * n.map V.j * I.e.map π).map w = Γ.map i
-end PureShimura2.hCoordBounds
+end PureShimura2.FrobeniusChartsAndTransfer

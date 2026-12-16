@@ -21,7 +21,7 @@ import P.Auxiliary.F.FiltrationConstructionsAndMaps
 
 noncomputable section
 open scoped NNReal
-namespace ZeroEstimates.Field.Quantitative2.hEmbed10
+namespace ZeroEstimates.Field.Quantitative2.GaussianTruncationApproximation
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZeroEstimates.Field
 
 section IndexSet
@@ -93,4 +93,4 @@ theorem exists_bounded_near_stage_realized (p : Place2 L) {x : h.W.M.F} (hx : In
 
 end Host
 
-end ZeroEstimates.Field.Quantitative2.hEmbed10
+end ZeroEstimates.Field.Quantitative2.GaussianTruncationApproximation

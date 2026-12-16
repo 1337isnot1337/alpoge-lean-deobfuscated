@@ -20,7 +20,7 @@ theorem ramificationIdx_eq_one_of_inertia_fixes {K L : ComplexSubfield} [NumberF
   rw [← hKL] at hy
   have h0 : t ≠ 0 := fun e => WithZero.exp_ne_zero (by rw [← ht, e, map_zero])
   have le {a b : L} (hb : b ≠ 0) (e : ‖E.e a‖ = ‖E.e b‖) : v.valuation L a ≤ v.valuation L b := by
-    rw [← div_le_one₀ (zero_lt_iff.2 ((map_ne_zero _).2 hb)), ← map_div₀, Hypotheses.hFamilyEq.valuation_le_one_iff_norm_le_one3 E,
+    rw [← div_le_one₀ (zero_lt_iff.2 ((map_ne_zero _).2 hb)), ← map_div₀, Hypotheses.PlaceValuationNormComparison.valuation_le_one_iff_norm_le_one3 E,
       IntermediateField.coe_div, map_div₀, norm_div, e]
     exact div_self_le_one _
   have e := le_antisymm (le h0 hy.symm) (le (fun e => h0 (by simpa [e] using hy)) hy)
@@ -84,7 +84,7 @@ theorem level_structure_field_bound : levelStructureFieldBound := by
       obtain ⟨phase, k⟩ := galois_action_theta_conjugate (hσ := hσ) tr principal hM.ne' hBound (hτ _ ⟨⟨ε (1 / 8), root _ (e.injective (by
         obtain ⟨k, rfl⟩ := hBound
         rw [map_pow, hε, map_one, ← zpow_natCast, ← ex_int_mul,
-          hBetaLe5.ex_eq_of_sub_even (t := 0) (16 * k ^ 2) (by push_cast; ring), hBetaLe5.ex_zero]))⟩, (hε _).trans (by simp)⟩) fun Q o => by
+          PiIExponential.ex_eq_of_sub_even (t := 0) (16 * k ^ 2) (by push_cast; ring), PiIExponential.ex_zero]))⟩, (hε _).trans (by simp)⟩) fun Q o => by
         obtain ⟨Q, rfl⟩ := exists_geometric_torsion_lift (torsion_card_of_geometric_torsion Torsion5.geometric_divisibility_and_torsion) rfl N₀ o
         exact ((FixingAutomorphisms.map_map_of_comp_eq2 rfl _ _ (comp_embedding_eq_of_fixes hσ) Q).trans (FixingAutomorphisms.map_map_of_comp_eq2 (RingHom.ext fun z => (hγ z).symm) _ _ _ Q).symm).trans
           (congrArg _ (((fix γ).1 fun z m => e.injective ((hγ z).symm.trans (hτ _ ⟨⟨z, m⟩, rfl⟩))).2 Q
@@ -96,7 +96,7 @@ theorem level_structure_field_bound : levelStructureFieldBound := by
   simp only [one_pow, pow_one] at hy
   clear y
   choose y hy using hy
-  have := hTwoLeC.twoVarietyResultProof K
+  have := GaloisActionOnAlgIntegers.twoVarietyResultProof K
   have : IsScalarTower ℚ K L := .of_algebraMap_eq' (Subsingleton.elim _ _)
   have : Normal K ι.fieldRange := IntermediateField.normal_iff_forall_map_le'.2 fun δ => by
     rintro _ ⟨_, ⟨z, rfl⟩, rfl⟩
@@ -117,7 +117,7 @@ theorem level_structure_field_bound : levelStructureFieldBound := by
       show hcLe2 (0 : Fin A.dim → ℝ) = 0 from rfl] at v
     rw [Pi.smul_apply, Function.comp_apply, hy, smul_eq_mul, mul_left_comm, mul_div_cancel₀ _ n₀,
       theta_constant_eq_phase_mul_char s.1]
-    simpa [hBetaLe5.ex_zero] using Or.inl v
+    simpa [PiIExponential.ex_zero] using Or.inl v
   let v : AbelianVarietyGalois.FinitePlace6 L := ⟨p, ‹_›, Ideal.ne_bot_of_liesOver_of_ne_bot w.ne_bot p⟩
   rw [show w = v.under (𝓞 K) from IsDedekindDomain.HeightOneSpectrum.ext hpOver.1] at hw hf
   have nd : ((4 * M ^ 2 : ℕ) : 𝓞 K) ∉ (v.under (𝓞 K)).asIdeal := fun c => hf

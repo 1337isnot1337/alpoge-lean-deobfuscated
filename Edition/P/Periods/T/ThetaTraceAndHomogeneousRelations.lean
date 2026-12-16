@@ -9,7 +9,7 @@ import P.Periods.T.ThetaSeriesRatiosSeparatePoints
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix ArithmeticCore.AbelianHeights2 MvPolynomial
+open Transcendence.K Transcendence.K.PiIExponential Matrix ArithmeticCore.AbelianHeights2 MvPolynomial
 
 variable {g M k : ℕ} {Ω Ω' : Matrix (Fin g) (Fin g) ℂ}
 

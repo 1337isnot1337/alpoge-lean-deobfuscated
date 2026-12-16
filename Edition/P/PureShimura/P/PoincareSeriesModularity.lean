@@ -11,7 +11,7 @@ import P.PureShimura.L.LocalAnalyticIdealNilpotence
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.BoundedReductionData
+namespace PureShimura2.SubdataAndModularForms.BoundedReductionData
 open Matrix Filter Topology Metric Siegel4.HasPermutationExpansion
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance)
 open EntrywiseAnalyticAt.P (arithmeticAction_mem_of_terms arithmeticAction_one_apply arithmeticAction_mul_apply action_mul6 finite_coord_valuations_below_one one_le_one_add_norm3)
@@ -71,9 +71,9 @@ theorem _root_.PureShimuraBounds2.ThetaEval.BasisChartInverses.poincare_series_m
       generalize 1 + ‖y‖ = t
       ring⟩
   exact ⟨(EntrywiseAnalyticAt.P.tsum_mem_polynomialGrowth c ho (hu.mul_left _) hUniformGrowthBound).1, fun γ i y hy => K.extendedGroupLaw k ⟨γ, i⟩ hy⟩
-end PureShimura2.hPowDiv2.BoundedReductionData
+end PureShimura2.SubdataAndModularForms.BoundedReductionData
 
-namespace PureShimura2.hPowDiv2.J
+namespace PureShimura2.SubdataAndModularForms.J
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance SideFactorFamily)
 open EntrywiseAnalyticAt.P (relMatrix arithmeticAction_mem_of_terms arithmeticAction_one_apply arithmeticAction_mul_apply one_le_one_add_norm3 matrixPointMap_one)
 
@@ -117,4 +117,4 @@ theorem _root_.PureShimuraBounds2.ThetaEval.BasisChartInverses.separating_forms_
     rw [e, EntrywiseAnalyticAt.certificateBoxes, arithmeticAction_one_apply, show domainActionMatrix D 1 = 1 from Matrix.map_one _ Int.cast_zero Int.cast_one, matrixPointMap_one cn hy, one_pow, div_one, shiftedCoordEval, sub_self]
     exact g2
   · rw [← arithmeticAction_mul_apply, hVanishOnNontrivialOrbit _ (mul_mem (le γ.2) i) fun e => q (by rw [eq_inv_of_mul_eq_one_right e]; exact inv_mem γ.2), zero_div]
-end PureShimura2.hPowDiv2.J
+end PureShimura2.SubdataAndModularForms.J

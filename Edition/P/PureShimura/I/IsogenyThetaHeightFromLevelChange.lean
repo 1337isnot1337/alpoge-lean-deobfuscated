@@ -13,7 +13,7 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.T.H
+namespace PureShimura2.SubdataAndModularForms.T.H
 open Matrix Complex Siegel2
 open Siegel2.GaloisActionOnDomainPoints hiding hMem8 realSquareMatrix matrixCentralizer
 open FurtherProperties (IsBoundedAlgebraic)
@@ -53,7 +53,7 @@ theorem isogeny_theta_height_from_level_change : FurtherProperties.thetaHeightLe
       rw [hF', neg_mul, ← neg_one_smul ℤ, intToRat_smul, rat_matrix_mul, rat_matrix_mul, rat_matrix_mul, ratCast_transpose, intToRat_J, hF, symplecticTrace]
       simp
       ring
-    rw [← toR_intCast_eq_real, hErrorNonneg2.T.trace_to_real2, this]
+    rw [← toR_intCast_eq_real, ThetaAndLieBounds.T.trace_to_real2, this]
     have : (q₀ : ℚ) ^ 2 * symplecticTrace φ ≤ N ^ 2 * N := (mul_le_mul_of_nonneg_left hLatticeCondition (by positivity)).trans (by gcongr)
     exact_mod_cast this
   have hSpectrumNonzeroNormLe : ∀ x ∈ spectrum ℂ ((F' * F).map (Int.cast : ℤ → ℂ)), x ≠ 0 ∧ ‖x‖ ≤ (N ^ 3 : ℕ) := fun x hx => by
@@ -138,4 +138,4 @@ theorem isogeny_theta_height_from_level_change : FurtherProperties.thetaHeightLe
       ring
     · simp only [Fintype.card_sum, Fintype.card_fin]
       exact le_of_eq (by push_cast; ring)
-end PureShimura2.hPowDiv2.T.H
+end PureShimura2.SubdataAndModularForms.T.H

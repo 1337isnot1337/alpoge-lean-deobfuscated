@@ -8,7 +8,7 @@ import P.PureShimura.A.ArithmeticGroupRigidityInputs
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.M
+namespace PureShimura2.SubdataAndModularForms.M
 open Matrix Polynomial Finset
 open IsNilpotent (exp exp_eq_sum exp_add_of_commute)
 section
@@ -191,4 +191,4 @@ theorem nilpotent_exp_identities_proof : sl2TripleExpIdentities := by
   rw [← mulVec_mulVec, ← mulVec_smul, ← u, mulVec_mulVec, mulVec_mulVec, w, hD m v hEigenvector, smul_smul, ← zpow_add₀ t0]
   congr 2; omega
 
-end PureShimura2.hPowDiv2.M
+end PureShimura2.SubdataAndModularForms.M

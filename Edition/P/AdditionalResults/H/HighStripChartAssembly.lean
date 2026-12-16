@@ -15,11 +15,11 @@ open Metric Set Module
 
 noncomputable section
 
-namespace hJCube
+namespace CuspCharts
 
-open hLambdaBounds
+open ModularStripCharts
 
-theorem exists_domain_containing (h0 : hJ8) (hd : ChartClosureRules) (a : ℝ) :
+theorem exists_domain_containing (h0 : ModularDifferentialIdentities) (hd : ChartClosureRules) (a : ℝ) :
     ∃ D, unitMonomialSupport D ∧ {z : ℂ | |z.re - a| ≤ 1 / 8 ∧ 20 ≤ z.im} ⊆ D.U := by
   set c0 := Complex.exp (twoPiI * a / 3) with hc0
   let O : Set ℂ := {z | |z.re - a| < 1 ∧ 12 < z.im}
@@ -44,7 +44,7 @@ theorem exists_domain_containing (h0 : hJ8) (hd : ChartClosureRules) (a : ℝ) :
   let U : Set ℂ := {z | z ∈ O ∧ 0 < h z}
   have hU : IsOpen U := isOpen_pos_subset hO (ch.mono hOSubsetK)
   have hUSubset2 : U ⊆ ModularUnlikelyIntersections.upperHalf := fun z hz => HasZeroCountBound z (hOSubsetK hz.1)
-  have hinj : InjOn complex_rho_grade_two_blocks U := fun z hz w hw e => hJCube.inj h0 hz.1.2 hw.1.2 (by
+  have hinj : InjOn complex_rho_grade_two_blocks U := fun z hz w hw e => CuspCharts.inj h0 hz.1.2 hw.1.2 (by
     have k1_2 := abs_lt.1 hz.1.1
     have k2 := abs_lt.1 hw.1.1
     rw [abs_lt]
@@ -62,7 +62,7 @@ theorem exists_domain_containing (h0 : hJ8) (hd : ChartClosureRules) (a : ℝ) :
   have hGeneratorsSubset : (modularChart U).G ⊆ ((modularChart U).adjoinComplex seq2).G :=
     fun g hg => mem_insert_of_mem _ (mem_insert_of_mem _ hg)
   have u : ∀ {d : ℕ} {f : ℂ → ℝ}, ArithmeticCompatibleForms (modularChart U) d f → ArithmeticCompatibleForms ((modularChart U).adjoinComplex seq2) d f :=
-    fun hf => hLambdaBounds.up (C := modularChart U) (D := (modularChart U).adjoinComplex seq2) subset_rfl hGeneratorsSubset hf
+    fun hf => ModularStripCharts.up (C := modularChart U) (D := (modularChart U).adjoinComplex seq2) subset_rfl hGeneratorsSubset hf
   have p2' : IsPolyMap ((modularChart U).adjoinComplex seq2) 1 complex_rho_grade_two_blocks := fun l => u (two_pow_mono U l)
   have hExtendedCondition : IsPolyMap ((modularChart U).adjoinComplex seq2) 1 hComp10 := fun l => u (hStep16 U l)
   have hThetaDegreeOne : IsPolyMap ((modularChart U).adjoinComplex seq2) 1 seq2 :=
@@ -136,10 +136,10 @@ theorem exists_domain_containing (h0 : hJ8) (hd : ChartClosureRules) (a : ℝ) :
   rw [hDBound]
   exact ⟨⟨by linarith [hz.1], by linarith [hz.2]⟩, rotated_rho_re_pos_in_box h0 a hz.1 hz.2⟩
 
-end hJCube
+end CuspCharts
 
-open hJCube in
-theorem hJCube_of_hJ : hJ8 → AdjointPairs → ChartClosureRules → hJCube := fun h0 _ hd a => exists_domain_containing h0 hd a
+open CuspCharts in
+theorem hJCube_of_hJ : ModularDifferentialIdentities → AdjointPairs → ChartClosureRules → CuspStripChartCover := fun h0 _ hd a => exists_domain_containing h0 hd a
 
 end
 

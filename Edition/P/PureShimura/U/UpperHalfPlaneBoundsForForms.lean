@@ -10,7 +10,7 @@ import Mathlib.Analysis.Complex.PhragmenLindelof
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.H
+namespace PureShimura2.SubdataAndModularForms.H
 open Matrix Complex Filter Topology
 open W (norm2 realSquareMatrix reindexRat hasBoundedDenominator IsReduced2 IsTrivialOn)
 open EntrywiseAnalyticAt (blockMinGram tensor2 domainActionMatrix ProjectiveThetaImageInvariance hasFamilySizeWithAdvice Control BoundedEquationFamily)
@@ -19,7 +19,7 @@ open N.ComplexStructureProjections (BoundedEntries HasPolynomialCoordinates anal
 open EntrywiseAnalyticAt.Y (chosenPoint movesTo_movedPoint sigma_equivariant chosenPoint_eq rational_action_mul isAutomorphism_e2_shift blockMinGram_mul_norm_sq_eq e2_zero3 matrixPointMap_mem_subalgebra eq_mulVec_of_movesTo_real analyticAt_comp_holomorphic indicatorWeight)
 open EntrywiseAnalyticAt.P (finite_coord_valuations_below_one integral_automorph_props base_point_mem_domain)
 open U
-open scoped N.hBound6
+open scoped N.NilpotentOrbitDegeneration
 
 theorem norm_le_of_upper_halfplane_bound {F : ℂ → ℂ} {A M : ℝ} {e : ℕ} (d : ∀ ζ : ℂ, 0 ≤ ζ.im → DifferentiableAt ℂ F ζ)
     (g : ∀ ζ : ℂ, 0 ≤ ζ.im → ‖F ζ‖ ≤ A * (1 + ‖ζ‖) ^ e) (b : ∀ s : ℝ, ‖F s‖ ≤ M) : ‖F I‖ ≤ M := by
@@ -204,4 +204,4 @@ theorem subgroup_bound_of_coset_cover (hDescent6 : cellEigenspaceBounds) : Bound
   rw [mul_pow, ← mul_assoc]
   exact mul_le_mul_of_nonneg_right k1_2 (by positivity)
 
-end PureShimura2.hPowDiv2.H
+end PureShimura2.SubdataAndModularForms.H

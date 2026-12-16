@@ -13,7 +13,7 @@ import P.PureShimura.P.PoincareSeriesLocalApproximation
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.hEAux7.Ab
+namespace PureShimura2.PadicLevelBounds.Ab
 open Matrix
 open L (harm hgZero2 canonical_heights_holds3)
 open Transfer4 (Lower2 queryKey)
@@ -190,7 +190,7 @@ theorem cover_translate_orbit (h : g ∈ FinitenessEstimates D) (s : Finset (Int
   have := e y m
   simp only [← mul_div_assoc, ← Finset.sum_div] at this
   refine (div_eq_zero_iff.1 this).resolve_right (pow_ne_zero _ ?_)
-  rw [show hPowDiv2.hMem8 g.1 = (realMatrix g.1).map Complex.ofReal from Matrix.ext fun _ _ => (Complex.ofReal_ratCast _).symm]
+  rw [show SubdataAndModularForms.hMem8 g.1 = (realMatrix g.1).map Complex.ofReal from Matrix.ext fun _ _ => (Complex.ofReal_ratCast _).symm]
   exact (scaleFactor5.K.spliceComm cn (scaleFactor5.K.isGood_realMatrix_of_rational (first_joint_of_inputs h)) m.1).1
 theorem covering_of_coset_finset (Ω : Finset (FiniteGrowthAlgebra D.n ⧸ Γ.map std_properties)) : ∀ 𝒜 : Set (FiniteGrowthAlgebra D.n), (∀ g ∈ 𝒜, g ∈ FinitenessEstimates D ∧ ∀ γ ∈ HasLocalProductExpansion D (D.subspaceSlice U x), ↑(std_properties γ * g) ∈ Ω) →
     absoluteConstsBounded D Γ {y | ∃ g ∈ 𝒜, y ∈ reindexRat g⁻¹.1 '' D.subspaceSlice U x} (Ω.card * ((Δ + D.n) ^ (2 * D.n) * d)) := by
@@ -297,4 +297,4 @@ theorem boundExists (fx : FixedPointDegreeSumBound) : fixedPointOrbitBound := by
   rw [reindexRat_mappedLift, ← e] at this
   exact ⟨_, fin.mem_toFinset.2 v, _, this, _, (h δ g u).2.2.2 _ ⟨γ, principalCongruenceSubgroup_anti (dvd_mul_right _ _) a, rfl⟩, _,
     (mem_scheme_fixedSpace_iff this).2 ⟨reindexRat_mappedLift γ x ▸ arithmeticAction_mem_of_terms a m, f.powAct _⟩, by rw [_root_.mul_inv_rev, reindexRat_mul, reindexRat_inv_apply]⟩
-end PureShimura2.hEAux7.Ab
+end PureShimura2.PadicLevelBounds.Ab

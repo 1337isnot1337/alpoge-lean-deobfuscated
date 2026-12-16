@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace TorsionPoints2.P.SiegelDataPowers
 open Matrix
-open Siegel2.hErrorNonneg2 (ComplexSubfield)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield)
 open Fintype (card)
 
 variable {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]

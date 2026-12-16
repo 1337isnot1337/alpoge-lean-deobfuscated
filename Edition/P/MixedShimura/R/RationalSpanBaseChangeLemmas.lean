@@ -9,7 +9,7 @@ import P.MixedShimura.B.BlockParabolicLieAlgebra
 set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.FieldDegreeStatement
-open Matrix Complex Siegel2 MixedShimura2.hCoordBounds Module
+open Matrix Complex Siegel2 MixedShimura2.ParabolicLieAlgebraBounds Module
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 

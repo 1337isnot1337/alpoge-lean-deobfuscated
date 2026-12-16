@@ -15,7 +15,7 @@ noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.SpecialPointTorsion
 open Matrix PureShimura2.L PureShimura2.LinearGroup PureShimura2.LinearGroup.HeightBoundedSubspaces PureShimura2.LinearGroup.EffectiveHeightBounds4 PureShimura2.LinearGroup.CoordinateAgreement
 open Siegel2 (intMatrixToReal2)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 count2)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 count2)
 open Polynomial (C eval_add eval_mul eval_pow eval_C eval_X eval_ofNat eval_one)
 variable {D : Datum2} {U V : RationalSubspace D.n} {x x' y : Vec2 D.n ℝ} {t : Vec2 D.n ℤ} {γ : IntGL D.n} {natSmulCancels : D.ThetaFamilyData} {σ : ℂ ≃+* ℂ} {u v : ℕ → SquareMatrix D.n ℤ}
 

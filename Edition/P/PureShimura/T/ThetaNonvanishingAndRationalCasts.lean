@@ -12,7 +12,7 @@ import P.Siegel.R.RationalSymplecticActionOnSiegelSpace
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.T
+namespace PureShimura2.SubdataAndModularForms.T
 open Matrix Complex Siegel2
 open Siegel2.GaloisActionOnDomainPoints hiding hMem8 realSquareMatrix matrixCentralizer
 open W (IsBoundedAlgebraic HasBoundedRepresentative)
@@ -176,7 +176,7 @@ theorem exceptionRateNNReal (base : Siegel2.ThetaBaseExistence) : boundedCoordin
   obtain ⟨m', hMPrimeSpec, b'⟩ := H (M * N) (by positivity) (hd.mul_right N)
   have a : everyAtom (2 ^ g * s) (6 * g + B) τ := by
     obtain rfl : M = 2 * (2 * m) := by omega
-    exact all (hErrorNonneg2.theta_standard_rational complex_structure_properties base (hErrorNonneg2.dist2 complex_structure_properties)) hτ (by omega) s0 hs
+    exact all (ThetaAndLieBounds.theta_standard_rational complex_structure_properties base (ThetaAndLieBounds.dist2 complex_structure_properties)) hτ (by omega) s0 hs
   have s1 : 2 ^ g * s ≠ 0 := by simp [s0]
   have hTwoLeBase : 2 ≤ B + N + 2 := by have : (0 : ℝ) ≤ N := N.cast_nonneg; linarith
   have hExpBound : 3 * g * N + 4 * g * (2 * N ^ 4 * M ^ 2 : ℕ) + 2 * (6 * g + B) ≤ (B + N + 2) ^ (15 * g + 8 * g * M ^ 2 + 2 + 4) := by
@@ -226,4 +226,4 @@ theorem zeroShift (base : Siegel2.ThetaBaseExistence) : FrobeniusChoiceStatement
       mul_div_cancel_left₀ _ (Nat.cast_ne_zero.2 hM.ne'), ex_intCast, one_mul, RingEquiv.refl_apply] at this
     rw [Pi.smul_apply, this, smul_eq_mul, inv_mul_cancel_left₀ hKappa]
 
-end PureShimura2.hPowDiv2.T
+end PureShimura2.SubdataAndModularForms.T

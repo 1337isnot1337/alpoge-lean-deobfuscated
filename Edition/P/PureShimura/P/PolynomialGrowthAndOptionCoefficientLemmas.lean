@@ -9,7 +9,7 @@ import P.PureShimura.B.BoundedIntegralityClosureProperties
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hLtMulDivSucc.K
+namespace PureShimura2.ModelValuationsAndHeights.K
 open Matrix MvPolynomial W W.Closure4 A Filter Topology
 
 theorem eval_coeff_zero_option_equiv {τ : Type} (H : MvPolynomial (Option τ) ℂ) (x : τ → ℂ) :
@@ -115,4 +115,4 @@ theorem empty2 {𝔄 : Type} [CommRing 𝔄] [Algebra ℂ 𝔄] (𝔞 : Ideal �
     · simp [Ideal.Quotient.eq_zero_iff_mem.2 ha]
     · cases j using Fin.cases <;> simp [Ideal.Quotient.eq_zero_iff_mem.2 (hs _)]
 
-end PureShimura2.hLtMulDivSucc.K
+end PureShimura2.ModelValuationsAndHeights.K

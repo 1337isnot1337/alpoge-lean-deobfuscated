@@ -40,7 +40,7 @@ theorem importedPureShimuraEffectiveBound : AckermannComponentBoundsForm :=
       (U.EquationHeightBound.equation_height_bound_of_inputs (primary_structure_derived ⟨⟩) (auxiliary_estimate_input ⟨⟩) (combined_primary_estimate ⟨⟩) (defining_matrix_height_bound5 ⟨⟩)))
     l (U.ProductEquationBound.product_equation_proof smul_up_eq_self b g U.FiniteGrowthAlgebra.inducedMap U.AlgebraicRelationProperty.published_result)
     (U.DescentVanishing.of_dist_le2 smul_up_eq_self (core_frame_statement ⟨⟩) (theta_bound_above_imaginary_floor ⟨⟩) (theta_invariance_input ⟨⟩) (prelim_consequence ⟨⟩) U.FiniteGrowthAlgebra.inducedMap U.AlgebraicRelationProperty.published_result l) (U.IterationCountBound.derive_level_vanishing_bound J.mem_admissible_iff smul_up_eq_self)
-    (U.base_case_and_squaring_holds smul_up_eq_self J.mem_admissible_iff growth_at_twentieth_iterate explicit_projection_entry_bound weight_bound_assembly tower_bound_of_regular_zero_estimates combined_hypotheses.left_independent_input_proof (hErrorNonneg2.tower_bound_from_frame J.dyadic_theta_frame lie_congruence_divisibility)
-      (combined_hypotheses.eqn (uniform_height_key_assembly ⟨⟩) combined_hypotheses.cut) J.htBound6 (hErrorNonneg2.explicit_bound_from_frame J.dyadic_theta_frame))
+    (U.base_case_and_squaring_holds smul_up_eq_self J.mem_admissible_iff growth_at_twentieth_iterate explicit_projection_entry_bound weight_bound_assembly tower_bound_of_regular_zero_estimates combined_hypotheses.left_independent_input_proof (ThetaAndLieBounds.tower_bound_from_frame J.dyadic_theta_frame lie_congruence_divisibility)
+      (combined_hypotheses.eqn (uniform_height_key_assembly ⟨⟩) combined_hypotheses.cut) J.htBound6 (ThetaAndLieBounds.explicit_bound_from_frame J.dyadic_theta_frame))
 
 end GrowthBounds.ExplicitBoundsAndTwoVarietyInputs
