@@ -725,6 +725,34 @@ generators. When $\det B$ is a unit, $BB^{-1}=I$, so
 $\sigma_{B^{-1}}\circ\sigma_B=\sigma_{BB^{-1}}=\mathrm{id}$. The
 left inverse proves the injectivity used by the primitive lift.
 
+#### Converting the integral grading to normalized Witt weight
+
+The substitution proof grades $X_{\ell,j}$ by the integer $p^j$.
+For an exponent vector $a$, write $d(a)=\sum_{\ell,j}a_{\ell,j}p^j$.
+The name [`degreeFiltration`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L20-L30)
+(`P.M93850 14–23`) does not mean that its piece $F_N$ contains
+all degrees at most $N$: it is the additive subgroup of polynomials
+homogeneous of weighted degree $N$. Multiplying elements of $F_N$
+and $F_M$ gives an element of $F_{N+M}$.
+
+By the [coordinate weight definition](../Edition/P/CoordinateModels/W/WeightedWittCoordinatePolynomials.lean#L39-L41)
+(`P.M36453 34–36`), the normalized weight of $X_{\ell,j}$ is
+$p^{j+1}/p^n$ in either slot. In
+[`index_weight_eq_scaled_weight`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L33-L39)
+(`P.M93850 26–32`), Lean compares the two finite support sums
+term by term and factors out the common scalar:
+
+$$
+\operatorname{indexWeight}(p,1,a)=d(a)\frac{p}{p^n}.
+$$
+
+Thus [`totalDegree_le_of_mem_filtration`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L41-L48)
+(`P.M93850 34–41`) yields an equality of weights on the support,
+despite the `le` in its name. For each $a$ with nonzero coefficient in
+$P\in F_N$, homogeneity gives $d(a)=N$; the scaling identity then gives
+normalized weight $Np/p^n$. This lets the substitution proof work in the
+integral grading and return to `exactWeight` at the end.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
