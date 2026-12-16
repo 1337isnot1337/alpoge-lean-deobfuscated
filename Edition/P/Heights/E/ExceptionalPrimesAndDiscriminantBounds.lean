@@ -1,6 +1,9 @@
 /- Reading edition
-Bounds the total logarithmic norm of primes dividing an integer, constructs nonarchimedean
-absolute values from p-adic embeddings, and establishes explicit growth estimates.
+Bounds the sum of logarithmic norms of the prime ideals containing an integer by the
+degree times the logarithm of that integer. Also constructs a nonarchimedean absolute
+value from an embedding into the p-adic algebraic closure, and proves explicit growth
+estimates, including an Ackermann bound. The name sum_product_of_injective_placement is
+an archive name for the absolute value construction. No sum or product is formed there.
 -/
 
 import Mathlib
