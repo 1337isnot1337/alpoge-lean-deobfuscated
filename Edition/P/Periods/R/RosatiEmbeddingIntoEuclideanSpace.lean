@@ -2,10 +2,11 @@
 P.M63514 · How does the endomorphism ring of a polarized period lattice sit in Euclidean space?
 
 j is a real square matrix and End(j) is the ring of integer matrices that commute with j. Let E be
-a principal polarization: an integer matrix with Eᵀ = −E, jᵀE positive definite and det E = ±1
-(P.M65233). Put a* = E⁻¹ aᵀ E. The theorem (source lines 54–92) embeds End(j) additively in the
-real matrices of the same size, with their entries as Euclidean coordinates. The adjoint map is
-a ↦ a*, and ‖a‖² = trace(a a*), which is called rosatiTrace E a.
+a principal polarization for j. This means that j² = −1 and that E is an integer matrix with
+Eᵀ = −E, jᵀE positive definite and det E = ±1 (P.M65233). Put a* = E⁻¹ aᵀ E. The theorem (source
+lines 54–92) embeds End(j) additively in the real matrices of the same size, with their entries as
+Euclidean coordinates. The adjoint map is a ↦ a*, and ‖a‖² = trace(a a*), which is called
+rosatiTrace E a.
 
 For example, let j = E be the matrix of rotation by 90 degrees. Then End(j) consists of the
 matrices x + y j with x, y integers, (x + y j)* = x − y j, and ‖x + y j‖² = 2(x² + y²).
