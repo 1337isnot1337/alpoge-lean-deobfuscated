@@ -473,8 +473,35 @@ That last step is a six-part tuple.
 It fills the six fields in order with the two derived inputs, then
 `base_analytic_result`, `character_result`,
 `completed_hecke_growth_bound_holds` and `exists_character_of_extension`.
-Those four established inputs, and the Dirichlet derivation, are used by
-statement.
+Those four established inputs are used by statement.
+
+The Dirichlet derivation `dirichlet_grh_of_internal_erh`
+([`P.M31378 7–8`](../Edition/P/SpecialSubvarieties/S/StageHypothesesFromDedekindERH.lean#L12-L13))
+forwards to `PairBounds2.dirichlet_grh_of_internal_erh`
+([`P.M90489 13–46`](../Edition/P/SpecialSubvarieties/D/DirichletGRHFromDedekindRiemann.lean#L18-L51)).
+Let $\chi$ be a character modulo $N$ with $L(s,\chi)=0$ and $0<\operatorname{Re}s<1$, so $s\ne1$.
+The proof takes $K=\mathbb Q(\zeta_N)$ and the function $Z$ that `internalERH` gives for $K$.
+Write $E_N(s)=\prod_{\mathfrak p\mid N}(1-\mathrm N\mathfrak p^{-s})$ for the Euler factors of $K$ at the primes above $N$
+([`badEulerFactor`](../Edition/P/SpecialSubvarieties/D/DedekindZetaAuxiliaryFunctions.lean#L24-L26), `P.M08264 18–20`).
+For $\operatorname{Re}s>1$, $\zeta_K(s)E_N(s)=\prod_{\chi'}L(s,\chi')$, the product over all characters modulo $N$
+([`dedekindZeta_mul_badEuler_eq_prod_LFunction`](../Edition/P/SpecialSubvarieties/C/CyclotomicZetaFactorization.lean#L21-L44), `P.M04336 16–39`).
+Its proof compares logarithms.
+For $\operatorname{Re}s>1$, $\zeta_K$, $1/E_N$ and each $L(s,\chi')$ are exponentials of L-series with coefficients of the form $\Lambda(n)/\log n$.
+The von Mangoldt function of $K$ splits as $\sum_{\chi'}\chi'(n)\Lambda(n)$ plus the contribution of the primes above $N$
+([`mangoldt_eq_sum_chars_add_bad`](../Edition/P/SpecialSubvarieties/C/CyclotomicMangoldtCharacterSum.lean#L20-L23), `P.M28472 15–18`, used by statement).
+So $Z(s)E_N(s)=(s-1)\prod_{\chi'}L(s,\chi')$ for $\operatorname{Re}s>1$
+([`P.M90489 36–39`](../Edition/P/SpecialSubvarieties/D/DirichletGRHFromDedekindRiemann.lean#L41-L44)).
+$E_N$ is a finite product of entire functions
+([`differentiable_badEulerProduct`](../Edition/P/SpecialSubvarieties/B/BadPrimeEulerProductAnalytic.lean#L97-L108), `P.M05590 92–103`),
+and each $L(s,\chi')$ is differentiable away from $s=1$.
+Both sides are therefore differentiable on $\mathbb C\setminus\{1\}$, which is connected.
+The identity theorem there extends the identity to every $s\ne1$
+([`eq_off_point_of_eq_right_halfplane`](../Edition/P/SpecialSubvarieties/A/AnalyticContinuationUniqueness.lean#L14-L31), `P.M59122 9–26`).
+At the zero of $L(s,\chi)$ the right side vanishes.
+On the left, $E_N(s)\ne0$ for $\operatorname{Re}s>0$, because there it equals the exponential of minus an L-series
+([`badEulerProduct_ne_zero`](../Edition/P/SpecialSubvarieties/B/BadPrimeEulerProductAnalytic.lean#L110-L112), `P.M05590 105–107`).
+Hence $Z(s)=0$, and the third clause of `internalERH` gives $\operatorname{Re}s=1/2$
+([`P.M90489 41–46`](../Edition/P/SpecialSubvarieties/D/DirichletGRHFromDedekindRiemann.lean#L46-L51)).
 
 **Specialization.** [`P.M90928 8–12`](../Edition/P/SpecialSubvarieties/C/ClosedEncodingConsequences.lean#L13-L17)
 is five one-line theorems, each the corresponding conditional internal theorem
