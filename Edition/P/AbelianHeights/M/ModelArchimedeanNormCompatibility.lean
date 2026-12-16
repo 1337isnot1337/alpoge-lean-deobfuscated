@@ -38,7 +38,7 @@ theorem finiteDimensional_adjoin3 (m : ImportedTopFormModel L F g) :
     FiniteDimensional (IntermediateField.adjoin L (Set.range fun j => (m.coord j : F))) F := by
   set E := IntermediateField.adjoin L (Set.range fun j => (m.coord j : F))
   haveI : Algebra.IsAlgebraic E F := m.isTranscendenceBasis.isAlgebraic_field
-  obtain ⟨S, hS⟩ := m.toAlgebra2
+  obtain ⟨S, hS⟩ := m.ringFinitelyGenerated
   have hL : IntermediateField.adjoin L (S : Set F) = ⊤ := by
     rw [eq_top_iff]
     intro f _

@@ -60,8 +60,8 @@ theorem weighted_filtration_monotone : Monotone (weightFiltration5 (R := R) w).F
   (mem_weight_bound_subgroup w).2 fun b hb => ((mem_weight_bound_subgroup w).1 hP b hb).trans hxy
 
 theorem mem_iff_weighted_degree_le {N : ℕ} {P : MvPolynomial σ R} :
-    P ∈ admissible2 w (N : ℤ) ↔ WeightedDegeneration w N P := by
-  simp only [mem_weight_bound_subgroup, WeightedDegeneration, Nat.cast_le]
+    P ∈ admissible2 w (N : ℤ) ↔ WeightedDegreeAtMost w N P := by
+  simp only [mem_weight_bound_subgroup, WeightedDegreeAtMost, Nat.cast_le]
 
 theorem pow_mem_filtration2 {S : Type} [CommRing S] (Φ : Filtration2 S) {a : S} {x : ℤ} (h : a ∈ Φ.F x) (k : ℕ) :
     a ^ k ∈ Φ.F (k * x) := by
@@ -171,7 +171,7 @@ theorem coeff_substitutionFactor_mem_weight {R : Type} [CommRing R] {s m : ℕ} 
 variable (K : Type) [Field K] [CharP K p]
 
 theorem witt_substitution_preserves_weight {s m : ℕ} {R : Type} [CommRing R] [Algebra K R] (e : Fin s → ℤ) (i₀ : Fin s)
-    (Q : ChartPolynomial R s m) (N : ℕ) (hQ : WeightedDegeneration (chartVariableWeight p) N Q) : WeightedDegeneration (chartVariableWeight p) N (wittPowerSubstitution p R m e i₀ Q) := by
+    (Q : ChartPolynomial R s m) (N : ℕ) (hQ : WeightedDegreeAtMost (chartVariableWeight p) N Q) : WeightedDegreeAtMost (chartVariableWeight p) N (wittPowerSubstitution p R m e i₀ Q) := by
   rcases subsingleton_or_nontrivial R with hR | hR
   · intro b hb
     exact absurd (Subsingleton.elim _ _) (mem_support_iff.mp hb)

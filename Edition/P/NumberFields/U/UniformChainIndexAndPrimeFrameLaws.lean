@@ -8,7 +8,7 @@ import P.NumberFields.B.BoundedFiltrationAndFullCopyLaws
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 open ArithmeticCore.E.InfiniteDepthScaling (scaledCoordWeight hasNormalizedWeights)
@@ -112,7 +112,7 @@ def FrobeniusValueBound : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : T
       ∀ (T : A.M.F) (ε : ℝ), 0 ≤ ε →
   (∀ l < K.j₀, dist T (R.h l • T) ≤ ε) →
   Real.log (q : ℕ) * (A.bracket2 q).b T (R.point2 q m) ≤
-      K.invLogPow 11 * K.J * norm2 T.center2 + (K.Q : ℝ) ^ 10 * K.lam * K.J * ε
+      K.invLogPow 11 * K.J * norm2 T.centerByFirstMoment + (K.Q : ℝ) ^ 10 * K.lam * K.J * ε
 def TowerHeightBound2 : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (K : ValueContext A n)
     (dep : ι → ℕ) (τ : ι → ℝ≥0),
   K.Admissible6 → RectangleRepresentation K dep τ → ∀ (R : ReductionData4 K dep τ) (q : Nat.Primes) (m : ℕ), Good R q m →

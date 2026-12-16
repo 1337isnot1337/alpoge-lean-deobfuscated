@@ -13,7 +13,7 @@ export PureShimura2.FurtherProperties (IsBoundedAlgebraic HasBoundedRepresentati
 open Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn FrameworkConditions HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix)
-open Siegel2 (CoordinateFamily MatrixFamily FrobeniusData)
+open Siegel2 (CoordinateFamily MatrixFamily EventuallyOnPositiveMultiples)
 open NormedSpace (exp)
 section
 variable {κ κ' : Type} {β β' : ℝ} {x : κ → ℂ} {x' : κ' → ℂ}

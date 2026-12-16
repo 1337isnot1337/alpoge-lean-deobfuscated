@@ -27,8 +27,8 @@ def IsMonotoneSubadditive (M : ℕ) (B : Set (CoordinateFamily g)) (𝔩 : Lie g
 def IrreducibleLieLiftAtLevel (g M : ℕ) : Prop := ∀ W : Set (CoordinateFamily g), Subvariety2 (thetaForms M) W →
   ∃ (B : Set (CoordinateFamily g)) (h : CoordinateFamily g → ℂ) (𝔩 : Lie g), B ⊆ W ∧ h ∈ thetaForms M ∧ (∃ τ ∈ W, h τ ≠ 0) ∧
     (∀ τ ∈ W, h τ ≠ 0 → τ ∈ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) B) ∧ IsAnalyticallyIrreducible B ∧ (∀ τ ∈ B, IsMinimalLie 𝔩 τ ∧ B ⊆ scheme_bound_of_auxiliary_inputs 𝔩 τ) ∧ IsMonotoneSubadditive M B 𝔩
-theorem lie_domain_algebraicity_by_level : ThetaAlgebraicityFromTorsion = ∀ g, FrobeniusData (LieDomainAlgebraicityAtLevel g) := rfl
-theorem irreducible_lie_lift_by_level : PrimeFiltrationFamily = ∀ g, FrobeniusData (IrreducibleLieLiftAtLevel g) := rfl
+theorem lie_domain_algebraicity_by_level : ThetaAlgebraicityFromTorsion = ∀ g, EventuallyOnPositiveMultiples (LieDomainAlgebraicityAtLevel g) := rfl
+theorem irreducible_lie_lift_by_level : PrimeFiltrationFamily = ∀ g, EventuallyOnPositiveMultiples (IrreducibleLieLiftAtLevel g) := rfl
 def AdmissibleLevel (g M : ℕ) : Prop := 0 < M ∧ ∀ M', 0 < M' → M ∣ M' → ∃ 𝒯, GradingRep g M' 𝒯
 def IsConjugateAtLevel (σ : ℂ ≃+* ℂ) (u : ℕ → MatrixFamily g ℤ) (N : ℕ) (τ τ' : CoordinateFamily g) : Prop :=
   ∃ u₁, GaloisCompatibleData σ τ τ' u₁ ∧ CongruentMod N (u₁ N) (u N)

@@ -9,7 +9,7 @@ open MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.LiftedConvolution
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace MapVectorGridSumFormula
 variable {A : LocalExpansionData} (ℓ : Nat.Primes) {y z : A.M.F} {δ R : ℝ}

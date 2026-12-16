@@ -15,7 +15,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoundedRoots
+namespace AuxiliaryTheory.GrowthScaleModels.BoundedRoots
 variable {R : GrowthScale} {S : FinitePlace2 R}
 
 def threeBranchMatrices (k : ℕ) : Fin (k + 1) → ℤ := fun v => -((v : ℕ) : ℤ)
@@ -172,4 +172,4 @@ theorem evaluation_height_le_slope {𝔭 : Place2} (h : 𝔭.withinBounds R) (hy
     exact F.ht
   linarith [S.D_le_ht hy]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoundedRoots
+end AuxiliaryTheory.GrowthScaleModels.BoundedRoots

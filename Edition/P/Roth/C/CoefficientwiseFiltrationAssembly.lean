@@ -276,7 +276,7 @@ theorem lifted_relations_of_frobenius_deriv (hKappa19 : BoundedHomogeneousDeriva
       rw [map_mul, ← mul_assoc]
       have h1 := hK1 I₂ (by push_cast at hI₂ ⊢; linarith)
       have h2 : ev K (fun _ : Fin 2 => m + 1) u A ∈ weightAtMost p (fun _ : ι => m + 1) K 1 ((N : ℕ) * (δ₀ : ℝ)) :=
-        SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) hu hA
+        SevenSlotEmbedding.ev_mem_weightAtMost (fun _ => le_rfl) hu hA
       have h3 := Submodule.mul_mem_mul h1 h2
       rw [mul_assoc] at h3
       exact (Submodule.mul_le.2 fun _ ha _ hb => Submodule.mul_mem_mul ha (weight_at_most_mul_le6 _ _ hb)) h3

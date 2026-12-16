@@ -12,7 +12,7 @@ import P.Auxiliary.S.SingleLevelElementsAndShearBounds
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints scaledCoordWeight hasNormalizedWeights)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)

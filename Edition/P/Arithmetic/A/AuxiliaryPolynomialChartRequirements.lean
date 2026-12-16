@@ -35,7 +35,7 @@ def FilteredTaylorEstimate : Prop := ∀ (Λ W σ : Type) [CommRing Λ] [CommRin
 def WittSuccessorCoeffFormula : Prop := ∀ (Λ S σ : Type) [CommRing Λ] [CommRing S] [CharP S p] [Fintype σ] [DecidableEq σ]
   (c : Λ →+* WittVector p S) (a : σ → WittVector p S) (P : MvPolynomial σ Λ) (j : ℕ),
   (eval₂ c a P).coeff (j + 1) = ∑ i, (eval₂ c a (pderiv i P)).coeff 0 ^ p ^ (j + 1) * (a i).coeff (j + 1) +
-    (eval₂ c (fun i => EquivariantBasisChanges.translateWitt j (a i)) P).coeff (j + 1)
+    (eval₂ c (fun i => FilteredWittAux.truncWitt j (a i)) P).coeff (j + 1)
 
 def WittCoeffFormulaOfTaylorEstimate : Prop := FilteredTaylorEstimate → WittSuccessorCoeffFormula p
 
@@ -77,7 +77,7 @@ def ChartSubstitutionBounds : Prop := ∀ (s H m g l c w₀ D : ℕ) (R : Type) 
   (∀ α ≥ 8 * g, ∀ j : Fin m, HasChartCoefficientBound p K Φ g α i₀ ((α * ((j : ℕ) + 1) - 4 * g : ℤ) * (p : ℤ) ^ ((j : ℕ) + 1))
     (C (M' ^ p ^ ((j : ℕ) + 1)) * η j)) →
   (∀ b ∈ Q.support, InChartWeightWindow p l c w₀ b) → (∀ b, Q.coeff b ∈ Φ.F D) →
-  WeightedDegeneration (chartVariableWeight p) w₀ (scaledRowSubstitution i₀ η M' (l * p ^ m) Q) ∧
+  WeightedDegreeAtMost (chartVariableWeight p) w₀ (scaledRowSubstitution i₀ η M' (l * p ^ m) Q) ∧
     ∀ y ≥ c, ∀ b, InChartWeightWindow p l y w₀ b → (scaledRowSubstitution i₀ η M' (l * p ^ m) Q).coeff b ∈ Φ.F (D + 25 * g * s * y * p ^ m)
 
 def ChartBoundsOfPolynomialFiltration : Prop := ChartPolynomialFiltrationProperties p K → ChartSubstitutionBounds p K
@@ -89,14 +89,14 @@ def ChartNormalizationProperties : Prop := ∀ (s H m l c w₀ D : ℕ) (R : Typ
   (ξ compositeMap : Fin s → R) (Q : ChartPolynomial R s m),
   (∀ i, ξ i * compositeMap i = 1 ∧ ξ i ∈ Φ.F 1 ∧ compositeMap i ∈ Φ.F 1) → (∀ b ∈ Q.support, InChartWeightWindow p l c w₀ b) →
   (∀ b, Q.coeff b ∈ Φ.F D) →
-  WeightedDegeneration (chartVariableWeight p) w₀ (normalizeChartVariables p ξ compositeMap (l * p ^ m) Q) ∧
+  WeightedDegreeAtMost (chartVariableWeight p) w₀ (normalizeChartVariables p ξ compositeMap (l * p ^ m) Q) ∧
     (∀ b, (normalizeChartVariables p ξ compositeMap (l * p ^ m) Q).coeff b ∈ Φ.F (D + s * c * p ^ m)) ∧
     ∀ (A : Type) [CommRing A] (f : R →+* A) (x : Fin s × Fin m → A), eval₂ f x Q =
       f (∏ i, ξ i) ^ (l * p ^ m) *
         eval₂ f (fun v => x v * f (compositeMap v.1) ^ p ^ ((v.2 : ℕ) + 1)) (normalizeChartVariables p ξ compositeMap (l * p ^ m) Q)
 
 def PowerSubstitutionPreservesFiltration : Prop := ∀ (s m : ℕ) (R : Type) [CommRing R] [Algebra K R] (e : Fin s → ℤ) (i₀ : Fin s) (Q : ChartPolynomial R s m),
-  (∀ N, WeightedDegeneration (chartVariableWeight p) N Q → WeightedDegeneration (chartVariableWeight p) N (wittPowerSubstitution p R m e i₀ Q)) ∧
+  (∀ N, WeightedDegreeAtMost (chartVariableWeight p) N Q → WeightedDegreeAtMost (chartVariableWeight p) N (wittPowerSubstitution p R m e i₀ Q)) ∧
   (∀ V : Submodule K R, (∀ b, Q.coeff b ∈ V) → ∀ b, (wittPowerSubstitution p R m e i₀ Q).coeff b ∈ V) ∧
   ∀ (A : Type) [CommRing A] (f : R →+* A) (v' : Fin s × Fin m → A), eval₂ f v' (wittPowerSubstitution p R m e i₀ Q) =
     eval₂ f (fun v => ((mul_vec_eq_of_cm_fixed_torsion p 1 (fun j => v' (i₀, j)) ^ (e v.1 % (p : ℤ) ^ m).toNat *

@@ -54,7 +54,7 @@ theorem nsmul_eq_zero_of_mem_kernel (al : AlgebraicDependenceBound4) (coeff12 : 
     obtain ⟨P, p, dg, e⟩ := (al k _ _ _ _ _ _ F).1 (.C (of fun j j' => X (j, c j')).det * .X +
       .C (of fun j j' => X (j, Function.update c l i j')).det) (algebraMap Ω _ (x l)) (Polynomial.natDegree_linear_le.trans (by omega))
       (fun m => by
-        have := fun f => (linearSubstitution (Ω := k) (ι := Fin r × ι) f).trans (show r ≤ g + g * g + 1 by omega)
+        have := fun f => (liftDepth (Ω := k) (ι := Fin r × ι) f).trans (show r ≤ g + g * g + 1 by omega)
         rcases m with _ | _ | m <;> simp [this, Polynomial.coeff_X])
       (fun z => d (by simpa [D] using congrArg (·.coeff 1) z)) (by simpa [Polynomial.eval₂_add, Polynomial.eval₂_mul, D] using cr l)
     exact coeff12 k Ω τ β _ _ b ⟨fb.1, fb.2.1.trans g1, fun l => (fb.2.2 l).imp fun _ h => ⟨h.1, h.2.1.trans g1, h.2.2⟩⟩

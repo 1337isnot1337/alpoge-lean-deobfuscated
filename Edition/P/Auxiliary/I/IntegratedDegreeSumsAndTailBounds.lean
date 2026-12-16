@@ -1,6 +1,6 @@
 /- Reading edition
-Computes integrated degree for indicator and finite step filtrations, proves a comparison
-principle, and bounds both weighted tails by the squared norm.
+For f ⊥ = 0, computes integratedDegree on indicator2 and finite breakpoint filtrations
+and proves step comparison. Layer cake bounds both t-weighted tails by norm2 x ^ 2.
 -/
 
 module
@@ -36,13 +36,13 @@ theorem integrable_centered_step_of_finite {f : L → ℝ} (h0 : f ⊥ = 0) {x :
   simp only [Pi.add_apply, top_inf_eq, hc]
   split_ifs <;> ring
 
-theorem integratedDegree_le_of_step_le {f g : L → ℝ} (hAtZero3 : f ⊥ = 0) (hStepAux5 : g ⊥ = 0) {x :
+theorem integratedDegree_le_of_step_le {f g : L → ℝ} (hfBot : f ⊥ = 0) (hgBot : g ⊥ = 0) {x :
     Filtration2 L} (hx : (range x.step).Finite)
     (pos : ∀ a > 0, f (x.step a) ≤ g (x.step a)) (neg : ∀ a ≤ 0, f (x.step a) - f ⊤ ≤ g (x.step a) - g ⊤) :
     integratedDegree f x ≤ integratedDegree g x := by
-  rw [integratedDegree_eq_integral_of_int (integrable_centered_step_of_finite hAtZero3 hx),
-      integratedDegree_eq_integral_of_int (integrable_centered_step_of_finite hStepAux5 hx)]
-  refine integral_mono (integrable_centered_step_of_finite hAtZero3 hx) (integrable_centered_step_of_finite hStepAux5 hx) fun a => ?_
+  rw [integratedDegree_eq_integral_of_int (integrable_centered_step_of_finite hfBot hx),
+      integratedDegree_eq_integral_of_int (integrable_centered_step_of_finite hgBot hx)]
+  refine integral_mono (integrable_centered_step_of_finite hfBot hx) (integrable_centered_step_of_finite hgBot hx) fun a => ?_
   dsimp only
   split_ifs with h
   exacts [neg a h, by simpa using pos a (not_le.1 h)]
@@ -108,7 +108,7 @@ theorem integratedDegree_eq_sum_of_breakpoints {x : Filtration2 L} {n : ℕ} {β
   · exact Finset.sum_congr rfl fun i _ => by rw [Real.volume_real_Ioc_of_le (hβ i.castSucc_lt_succ).le]
 
 private theorem lintegral_sq_le_normFromZero_sq (x : Filtration2 L) {f : ℝ → ℝ} (hf : ∀ a, f a ^ (2 : ℝ) ≤ a ^ 2) :
-    ∫⁻ a, ENNReal.ofReal (f a ^ (2 : ℝ)) ∂x.extendedGroupLaw ≤ ENNReal.ofReal (norm2 x ^ 2) := by
+    ∫⁻ a, ENNReal.ofReal (f a ^ (2 : ℝ)) ∂x.marginalMeasure ≤ ENNReal.ofReal (norm2 x ^ 2) := by
   rw [norm_sq_eq_integral_sq, ofReal_integral_eq_lintegral_ofReal (memLp_two_id2 x).integrable_sq (.of_forall fun a => sq_nonneg a)]
   exact lintegral_mono fun a => ENNReal.ofReal_le_ofReal (hf a)
 

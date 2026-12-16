@@ -1,7 +1,7 @@
 /- Reading edition
-Relates restricted heights to block matrix heights, establishes a corrected
-supermodularity inequality, and bounds evaluation heights for bounded integral
-filtrations.
+Proves shear and block volume bounds. For generated inputs with S₀.map t = ⊤, the
+modularity gap (join plus meet minus both inputs) of restricted volume plus degree is at
+least the log-weighted join defect minus 4|ι|. Bounds Laurent evaluation volume at |x| ≥ 1.
 -/
 
 module
@@ -26,7 +26,7 @@ theorem degree_le_of_bounded_shear (hS : A.Generated S) (hS' : A.Generated S') {
     Matrix κ ι' ℚ} {g : Matrix ι ι' ℚ} {N : ℝ}
     (hN : 0 < N) (hg : entriesBoundedBy g N) (h₁ : (S'.map g : A.M.Sub ι) ≤ S) (h₂ : S' ≤ SubmoduleModel.Sub.comap2 (t' - t * g) ⊥)
     (h₃ : (S'.map t' : A.M.Sub κ) = S.map t) :
-    d.rationalVolume S' t' ≤ d.rationalVolume S t + FiniteRankModel.size2 (M := A.M) (S.map t) * Real.log N +
+    d.rationalVolume S' t' ≤ d.rationalVolume S t + FiniteRankModel.relativeDimension (M := A.M) (S.map t) * Real.log N +
       3 * sizeLogCost (Fintype.card ι + Fintype.card ι') :=
   DegreeEstimates2.degree_le_of_bounded_shear d hS hS' hN hg h₁ h₂ h₃
 theorem degree_blockSum_ge (hS : A.Generated S) (hS' : A.Generated S') {t₁ : Matrix κ ι ℚ} {t₂ : Matrix κ' ι' ℚ} (t₃ : Matrix κ ι' ℚ)
@@ -43,11 +43,11 @@ theorem degree_scaleCols_add_eq [DecidableEq ι] (hS : A.Generated S) (hS' : A.G
       d.rationalVolume (blockSum2 S S') (Matrix.fromCols t t') +
         d.rationalVolume (blockSum2 S S' ⊓ SubmoduleModel.Sub.comap2 (Matrix.fromCols t t') ⊥)
           (Matrix.fromCols (1 : Matrix ι ι ℚ) (0 : Matrix ι ι' ℚ)) +
-        FiniteRankModel.size2 (M := A.M) (S'.map t') * Real.log |(x : ℝ)| :=
+        FiniteRankModel.relativeDimension (M := A.M) (S'.map t') * Real.log |(x : ℝ)| :=
   DegreeEstimates2.degree_scaleCols_add_eq d hS hS' t t' hx
-theorem height_fst_le [DecidableEq ι] {X : A.M.Sub (ι ⊕ ι')} (hX : A.Generated X) :
+theorem rationalVolume_leftProjection_le [DecidableEq ι] {X : A.M.Sub (ι ⊕ ι')} (hX : A.Generated X) :
     d.rationalVolume X (Matrix.fromCols (1 : Matrix ι ι ℚ) (0 : Matrix ι ι' ℚ)) ≤ sizeLogCost (Fintype.card ι + Fintype.card ι') :=
-  DegreeEstimates2.height_fst_le d hX
+  DegreeEstimates2.rationalVolume_leftProjection_le d hX
 
 variable {S₀ : A.M.Sub ι} {t : Matrix Unit ι ℚ} {U U' : A.M.Sub Unit}
 theorem restrictedHeight_bot (h₀ : A.Generated S₀) : d.restrictedVolume S₀ t ⊥ = 0 :=
@@ -59,14 +59,14 @@ theorem restrictedHeight_block_error_le (h₀ : A.Generated S₀) (ht : (S₀.ma
     A.Generated U) {q : ℚ} (hq : 0 < q)
     (hn : entriesBoundedBy t q) : |d.restrictedVolume S₀ t U - (d.rationalVolume S₀ t - d.rationalVolume (blockSum2 S₀ U)
         (Matrix.fromCols t (q • 1)) +
-      FiniteRankModel.size2 U * Real.log q)| ≤ 3 * sizeLogCost (2 * Fintype.card ι + 1) :=
+      FiniteRankModel.relativeDimension U * Real.log q)| ≤ 3 * sizeLogCost (2 * Fintype.card ι + 1) :=
   DegreeEstimates2.restrictedHeight_block_error_le d h₀ ht hU hq hn
-theorem height_le_restrictedHeight_of_factor (h₀ : A.Generated S₀) (hS' : A.Generated S') {t' : Matrix Unit ι' ℚ}
+theorem rationalVolume_le_restrictedVolume_of_factor (h₀ : A.Generated S₀) (hS' : A.Generated S') {t' : Matrix Unit ι' ℚ}
     {g : Matrix ι ι' ℚ} {q : ℚ} (hq : q ≠ 0)
     (hg : entriesBoundedBy g 1) (h₁ : (S'.map g : A.M.Sub ι) ≤ S₀) (h₂ : S' ≤ SubmoduleModel.Sub.comap2 (t' - q • (t * g)) ⊥) :
-    d.rationalVolume S' t' ≤ d.restrictedVolume S₀ t (S'.map t') + FiniteRankModel.size2 (M := A.M) (S'.map t') * Real.log |(q : ℝ)| +
+    d.rationalVolume S' t' ≤ d.restrictedVolume S₀ t (S'.map t') + FiniteRankModel.relativeDimension (M := A.M) (S'.map t') * Real.log |(q : ℝ)| +
       3 * sizeLogCost (Fintype.card ι + Fintype.card ι') :=
-  DegreeEstimates2.height_le_restrictedHeight_of_factor d h₀ hS' hq hg h₁ h₂
+  DegreeEstimates2.rationalVolume_le_restrictedVolume_of_factor d h₀ hS' hq hg h₁ h₂
 theorem restrictedHeight_deg_sup_inf_bound (h₀ : A.Generated S₀) (ht : (S₀.map t : A.M.Sub Unit) = ⊤) (hU :
     A.Generated U) (hU' : A.Generated U') :
     (d.restrictedVolume S₀ t U + d.deg U) + (d.restrictedVolume S₀ t U' + d.deg U') + ∑' ℓ : Nat.Primes,
@@ -75,13 +75,13 @@ theorem restrictedHeight_deg_sup_inf_bound (h₀ : A.Generated S₀) (ht : (S₀
   DegreeEstimates2.restrictedHeight_deg_sup_inf_bound d h₀ ht hU hU'
 theorem _root_.AuxiliaryTheory.ArithmeticModel.generated_of_integral_steps {z : A.M.F} (hz : A.isFiniteBasic z)
     (R : ℕ) : A.Generated (stepTensor z R) :=
-  generated_sigma_tensor fun _ => hz.2 _
+  generated_productSub fun _ => hz.2 _
 theorem _root_.AuxiliaryTheory.ArithmeticModel.map_tower_eq_top {z : A.M.F} {R : ℕ} (hz : LocalModels.IsIntegerStep z R)
     {x : ℚ} (hx : x ≠ 0) :
     ((stepTensor z R).map (laurentEvaluation x R) : A.M.Sub Unit) = ⊤ :=
   DegreeEstimates2.map_tower_eq_top hz hx
 theorem degree_tower_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ (z : A.M.F) (R : ℕ) (x : ℚ), A.isFiniteBasic z → LocalModels.IsIntegerStep z R → 1 ≤ |x| →
-    d.rationalVolume (stepTensor z R) (laurentEvaluation x R) ≤ z.mean2 * Real.log |(x : ℝ)| + C * R ^ 2 * Real.log (2 * R) :=
+    d.rationalVolume (stepTensor z R) (laurentEvaluation x R) ≤ z.firstMoment * Real.log |(x : ℝ)| + C * R ^ 2 * Real.log (2 * R) :=
   ⟨160, by norm_num, fun _ _ _ hfin hz hx => DegreeEstimates2.degree_tower_le d hfin hz hx⟩
 
 end DegreeTheory

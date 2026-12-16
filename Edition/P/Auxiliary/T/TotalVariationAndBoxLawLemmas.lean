@@ -15,7 +15,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 set_option linter.unusedSectionVars false
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 theorem measurable_of_local {α : Type} [MeasurableSpace α] {f : SampleDomain → α} (h : Loc f) : Measurable f := by
   obtain ⟨I, hI⟩ := h
@@ -459,4 +459,4 @@ theorem DisjointCoordinateStabilizers.exists_subgroup {ι : Type} {H : ι → Se
     rw [hH a]; ext k; simp [Subgroup.mem_pi, coordinateStabilizer]; exact Iff.rfl⟩
 end GrowthScale
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

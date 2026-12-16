@@ -9,7 +9,7 @@ import P.AdditionalResults.F.FinitePlaceHeightsAndOrbitZeros
 set_option autoImplicit false
 
 namespace IntegralBasis.IntegralChangeOfBasis
-open DerivationHeights.IntegralChangeOfBasis MvPolynomial Filter BoundContext E291425
+open DerivationHeights.IntegralChangeOfBasis MvPolynomial Filter BoundContext ArithmeticBackground
 variable {ι K : Type} [Fintype ι] [Field K] [NumberField K]
 theorem affineHeight_outer_mul_le {ι' : Type} [Fintype ι'] (x : ι → Qbar) (y : ι' → Qbar) : algebraicTupleLogHeight (fun p : ι × ι' => x p.1 * y p.2) ≤ algebraicTupleLogHeight x + algebraicTupleLogHeight y := by
   by_cases h : x = 0 ∨ y = 0
@@ -34,7 +34,7 @@ theorem affine_height_embedding_eq_normalized (e : K →ₐ[ℚ] Qbar) (x : ι �
     mul_div_mul_right _ _ (Nat.cast_ne_zero.2 this.ne')]
 theorem logHeight_iterate_le2 {N e : ℕ} (e2 : 2 ≤ e) (f : SupportingContext.ProjectiveEndomorphism K N e) (x : Fin (N + 1) → K) :
     ∃ C, ∀ n, Height.logHeight (f.act2^[n] x) ≤ f.canonicalHeight8 x * e ^ n + C := by
-  obtain ⟨C, h⟩ := E291425.homogeneous_map_height_estimate f.F e f.hom f.hTrivialZero
+  obtain ⟨C, h⟩ := ArithmeticBackground.homogeneous_map_height_estimate f.F e f.hom f.hTrivialZero
   have C0 := (abs_nonneg _).trans (h 0)
   have e1 : (2 : ℝ) ≤ e := by exact_mod_cast e2
   have p : ∀ n, (0 : ℝ) < e ^ n := fun n => by positivity

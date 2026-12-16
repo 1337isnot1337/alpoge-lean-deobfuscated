@@ -370,7 +370,7 @@ theorem eval_mem_auxiliary_span_mul (hAuxFactorization : auxiliaryEvaluationFact
       simpa using homogeneous_frobenius_lift_mem_weight_at_most (p := p) (dep := auxVarDepth r m) (fun _ => Nat.le_add_left 1 m) (isHomogeneous_X (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) y)
     have hab : frobeniusLiftVar p _ r m AuxVar2.unitA * frobeniusLiftVar p _ r m AuxVar2.unitB ∈ weightAtMost p (auxVarDepth r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) 1 (1 + 1) :=
       mul_mem_weightAtMost (hX AuxVar2.unitA) (hX AuxVar2.unitB)
-    have hDegreeCalc := SevenSlotEmbedding.ev_mem_degreeSubmodule (p := p) (dep := auxVarDepth r m) (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (m := m)
+    have hDegreeCalc := SevenSlotEmbedding.ev_mem_weightAtMost (p := p) (dep := auxVarDepth r m) (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (m := m)
       (fun _ => le_rfl) (c := r + 1) (z := auxiliaryWittPair p _ r m) (witt_degree_bound_le_succ r m) hA
     rw [show (frobeniusLiftVar p _ r m AuxVar2.unitA * frobeniusLiftVar p _ r m AuxVar2.unitB) ^ unitFactorExponent r s l m * CoordinateFamily *
         ev (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (constantDepth 2 (m + 1)) (auxiliaryWittPair p _ r m) A =

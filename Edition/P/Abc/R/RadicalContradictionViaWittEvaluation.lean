@@ -1,6 +1,6 @@
 /- Reading edition
-A small radical forces a product to vanish after Witt evaluation. But the chosen prime
-divides neither b nor c, so Frobenius and a + b = c make each factor nonzero.
+Selection and stage two force (b^(p^m) (a^(p^m) + b^(p^m)))^(2κ+1) to vanish for a small
+radical above the cutoff. Frobenius replaces the sum by c^(p^m), impossible since p ∤ bc.
 -/
 
 import P.Abc.A.AuxiliaryPolynomialExports
@@ -25,12 +25,12 @@ private theorem evalWitt_frobeniusLift {ι : Type} (p : ℕ) [Fact p.Prime] (K :
     exact (ev_X (integerWittPoint p K z) _).trans (integerWittPoint_coeff_zero z l)
   exact DFunLike.congr_fun h f
 
-private theorem contradiction_of_ordered_triple (hS : RelationAndFactorBounds) (hT : PointAndWeights) (hSecondStage :
+private theorem contradiction_of_ordered_triple (hS : RelationAndFactorBounds) (hT : PointAndWeights) (hSecondStageMembership :
     SecondStageMembership)
     {j r m D N κ k B a b c : ℕ} (hj : 0 < j) (hr : 0 < r) (hm : 1 ≤ m) (hDN : 2 * D ≤ N)
         (hG : DegreeBalance j r m D N)
     (hk : minimumSize r N κ ≤ k) (hB : 2 ≤ B) (hC : HasCertificate r m D N κ)
-    (hPrimeSelection : PrimeSelectionBound (PointIndex r) (Fin 3) (StageFactorIndex r) (m + 1) 2 k B B)
+    (hPrimeSelection : PrimeSelectionVanishing (PointIndex r) (Fin 3) (StageFactorIndex r) (m + 1) 2 k B B)
     (ha : 0 < a) (hab : a ≤ b) (hABCoprime : a.Coprime b) (hc : a + b = c) (hBc : (B : ℝ) ≤ Real.log c)
     (hSmallRadical : Real.log (StatementData.abcRadical (a * b * c)) ≤ (1 - 1 / j) * Real.log c) : False := by
   have hL : 2 ≤ Real.log c := le_trans (by exact_mod_cast hB) hBc
@@ -73,7 +73,7 @@ private theorem contradiction_of_ordered_triple (hS : RelationAndFactorBounds) (
       obtain ⟨h1, h2, h3, h4⟩ := hst s hs
       exact ⟨fun f => ⟨hPolynomialBounds.2 s f, (h1 f).1, (h1 f).2.1, by linarith [(h1 f).2.2]⟩, h2, h3, h4⟩)
     hBCNonzero hBCHeight
-  have hK := hSecondStage p r m D N κ k τ hC hm hDN hk hkp (fun l => ⟨(hτ l).1, (hτ l).2.2⟩)
+  have hK := hSecondStageMembership p r m D N κ k τ hC hm hDN hk hkp (fun l => ⟨(hτ l).1, (hτ l).2.2⟩)
   have h0 := hF _ hK
   rw [evalWitt_frobeniusLift] at h0
   simp only [map_pow, map_mul, map_add, aeval_X, hza, hzb] at h0
@@ -89,13 +89,13 @@ private theorem contradiction_of_ordered_triple (hS : RelationAndFactorBounds) (
   exact pow_ne_zero _ (mul_ne_zero (pow_ne_zero _ hBCastNonzero) hFrobeniusSumNonzero) h0
 
 theorem log_radical_bound_of_second_stage : ContradictionReduction := by
-  intro hS hT hSecondStage j r m D N κ k B hj hr hm hDN hG hk hB hC hPrimeSelection a b c ha hb hABCoprime hc hBc
+  intro hS hT hSecondStageMembership j r m D N κ k B hj hr hm hDN hG hk hB hC hPrimeSelection a b c ha hb hABCoprime hc hBc
   by_contra hNotLogRadicalBound
   have hSmallRadical := not_lt.1 hNotLogRadicalBound
   rcases le_total a b with hab | hba
-  · exact contradiction_of_ordered_triple hS hT hSecondStage hj hr hm hDN hG hk hB hC hPrimeSelection ha hab
+  · exact contradiction_of_ordered_triple hS hT hSecondStageMembership hj hr hm hDN hG hk hB hC hPrimeSelection ha hab
       hABCoprime hc hBc hSmallRadical
-  · refine contradiction_of_ordered_triple hS hT hSecondStage hj hr hm hDN hG hk hB hC hPrimeSelection hb hba
+  · refine contradiction_of_ordered_triple hS hT hSecondStageMembership hj hr hm hDN hG hk hB hC hPrimeSelection hb hba
       hABCoprime.symm (by omega) hBc ?_
     rwa [mul_comm b a]
 

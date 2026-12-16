@@ -50,7 +50,7 @@ private theorem logHouse_coordinate_factor_le {d : ℕ} {θ : 𝓞 F} {f : ℤ[X
     {co : 𝓞 F →+ (Fin d → ℤ)} (hT : IntegralCoordinateData F d θ f Δ co) (a : ℕ) :
     ArithmeticCore.HeightElimination.logHouse (quotientCoeff f θ a) ≤
       (d + 1) * coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + d := by
-  have hθ : ArithmeticCore.HeightElimination.logHouse θ ≤ coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := hT.hLogHouseLe3
+  have hθ : ArithmeticCore.HeightElimination.logHouse θ ≤ coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := hT.generatorLogHouseBound
   have hK : 0 ≤ (d + 1) * (coordinateHeightFactor d : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F :=
     mul_nonneg (by positivity) (by linarith [one_le_log_discr_bound (F := F)])
   have h := log_house_sum_le_add_card (Finset.range (f.natDegree - a)) (fun i => f.coeff (a + 1 + i) • θ ^ i)
@@ -58,7 +58,7 @@ private theorem logHouse_coordinate_factor_le {d : ℕ} {θ : 𝓞 F} {f : ℤ[X
       rw [Finset.mem_range, hT.natDegree_eq] at hi
       have := mul_le_mul (Nat.cast_le.2 (by omega : i ≤ d)) hθ (log_house_nonneg4 θ) d.cast_nonneg
       have : ArithmeticCore.integerLogHeight (f.coeff (a + 1 + i)) ≤ coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F :=
-        hT.coeffHeight3 (a + 1 + i)
+        hT.coeffHeightBound (a + 1 + i)
       linarith [log_house_int_smul_le (f.coeff (a + 1 + i)) (θ ^ i), logHouse_pow_le θ i]
   have : ((f.natDegree - a : ℕ) : ℝ) ≤ d := by rw [hT.natDegree_eq]; exact_mod_cast d.sub_le a
   rw [Finset.card_range] at h
@@ -75,7 +75,7 @@ theorem congruence_comap_of_no_small_relation {d : ℕ} {θ : 𝓞 F} {f : ℤ[X
   classical
   intro l hl hlCond
   have hD := one_le_log_discr_bound (F := F)
-  have hθ : ArithmeticCore.HeightElimination.logHouse θ ≤ coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := hT.hLogHouseLe3
+  have hθ : ArithmeticCore.HeightElimination.logHouse θ ≤ coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := hT.generatorLogHouseBound
   have hOneLeB4 : (1 : ℝ) ≤ B := by exact_mod_cast hB
   have hK : 0 ≤ (d + 1) * (coordinateHeightFactor d : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F :=
     mul_nonneg (by positivity) (by linarith)
@@ -222,7 +222,7 @@ theorem exists_independent_small_congruences (d : ℕ) (μ : Type) [Fintype μ] 
   have hBLeExp : (B : ℝ) ≤ Real.exp (L - C₁ * D) := Nat.floor_le (Real.exp_pos _).le
   have hExpLtBAdd : Real.exp (L - C₁ * D) < B + 1 := Nat.lt_floor_add_one _
   obtain ⟨θ, f, Δ, co, hT⟩ := exists_integral_coordinate_data2 F d hd
-  have hθ : ArithmeticCore.HeightElimination.logHouse θ ≤ K * D := hT.hLogHouseLe3
+  have hθ : ArithmeticCore.HeightElimination.logHouse θ ≤ K * D := hT.generatorLogHouseBound
   have hsize : (M : ℝ) * B * Real.exp (Y + (d + 1) * K * D) < w := calc
     _ ≤ Real.exp M * Real.exp (L - C₁ * D) * Real.exp (Y + (d + 1) * K * D) := by
         gcongr

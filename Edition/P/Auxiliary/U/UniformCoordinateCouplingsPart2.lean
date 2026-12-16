@@ -14,7 +14,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates
+namespace AuxiliaryTheory.GrowthScaleModels.UniformCoordinates
 open PrimeCoordinates
 
 section Uniform2
@@ -182,4 +182,4 @@ theorem exists_nearby_uniform_residue {Γ : Type} {N q l₁ l₂ : ℕ} [NeZero 
     gcongr
     omega
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates
+end AuxiliaryTheory.GrowthScaleModels.UniformCoordinates

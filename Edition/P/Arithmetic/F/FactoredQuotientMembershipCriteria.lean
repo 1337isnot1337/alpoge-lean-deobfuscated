@@ -44,7 +44,7 @@ def wittShearProperties : Prop := ∀ (p : ℕ) [Fact p.Prime] (r m : ℕ), 2 �
 
 def shearedQuotientSupport : Prop := ∀ (p : ℕ) [Fact p.Prime] (r s l m : ℕ) (P : CoordPolynomial (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (constantDepth 2 (m + 1)))
   (CoordinateFamily : CoordPolynomial (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (auxVarDepth r m)), 2 ≤ r → 2 * s + 1 ≤ l → r ^ 2 < p →
-  P ∈ hasSizeBound p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) m (r ^ 2) l ((8 * (m + 1) ^ 2 : ℕ) : ℝ) s →
+  P ∈ auxiliarySpace p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) m (r ^ 2) l ((8 * (m + 1) ^ 2 : ℕ) : ℝ) s →
   ev (p := p) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (constantDepth 2 (m + 1)) (auxiliaryWittPair p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) r m) P =
       (frobeniusLiftVar p _ r m AuxVar2.unitA * frobeniusLiftVar p _ r m AuxVar2.unitB) ^ unitFactorExponent r s l m * CoordinateFamily →
   ∀ a ∈ (additiveCorrection p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) r m CoordinateFamily).support, shearedSupportCondition p r s l m a

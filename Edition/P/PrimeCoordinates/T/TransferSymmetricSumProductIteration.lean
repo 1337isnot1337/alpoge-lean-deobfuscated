@@ -26,10 +26,10 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n C₀ : ℕ} (hA
 include h₀
 theorem _root_.ArithmeticCore.canTransfer.remaining_condition
     [ArithmeticCore.canTransfer.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j : ℕ), j < n → ∀ (B : BudgetBox s n C₀ j) (G y : A.M.F)
-    (R D D' ε ε' ς e : ℝ), OffCoordinateLift d 𝒮 B G ε' D' → SumProductState d 𝒮 B y R D ε → HasLabelSymmetry B y G ς e →
-    ForMostGoodPrimes (ε + ε' + ς) fun p => ∃ yo, TaggedSlotIndex (𝒮 p).T j (ε * s.lam) yo ∧
+    (R D D' ε ε' ς e : ℝ), OffCoordinateLift d 𝒮 B G ε' D' → RationalLiftState d 𝒮 B y R D ε → ApproxBoxInvariance B y G ς e →
+    ForMostGoodPrimes (ε + ε' + ς) fun p => ∃ yo, TowerApproxBounds (𝒮 p).T j (ε * s.lam) yo ∧
       ApproxPrimeShift (𝒮 p).T s j (e + 2 * ε * s.lam + 4 * ε' * s.lam) (s.budget n C₀ (ex n j)) yo ∧
-      dist (A.restrictValue p.1 y) ((𝒮 p).shiftIncrement (yo B.X)) ≤ ε * s.lam := by
+      dist (A.reduceFiltration p.1 y) ((𝒮 p).pushforward (yo B.X)) ≤ ε * s.lam := by
   filter_upwards [ArithmeticCore.canTransfer.eventually_scale_bounds,
     ArithmeticCore.canTransfer.eventually_coord_primePowerApprox n h₀] with s hs hat 𝒮 j hj B G y R D D' ε ε' ς e hG hy move
   refine ((hy.shadow.conj2 hG.lift).conj2 move).mono le_rfl ?_
@@ -42,7 +42,7 @@ include hA
 theorem _root_.ArithmeticCore.canTransfer.iterate (b : ℕ) (hb : 0 < b)
     [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hAlpha8 : 9 * b + 18 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ a : ℕ, a = 12 * b + 21 ∧ (∀ c : ℕ, 2 * c + 900 ≤ ArithmeticCore.canTransfer.logT.be → ∃ C' : ℕ, C' = 2 * c + 899 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j : ℕ),
     j < n → ∀ (B : BudgetBox s n C₀ j) (G : A.M.F), OffCoordinateLift d 𝒮 B G (s.invLogPow a) (s.lam ^ c) →
-    ∃ y, SumProductState d 𝒮 B y (s.lam ^ 3) (s.lam ^ C') (s.invLogPow b) ∧ HasLabelSymmetry B y G (s.invLogPow b) (3 * (s.invLogPow b * s.lam) + 1))) := by
+    ∃ y, RationalLiftState d 𝒮 B y (s.lam ^ 3) (s.lam ^ C') (s.invLogPow b) ∧ ApproxBoxInvariance B y G (s.invLogPow b) (3 * (s.invLogPow b * s.lam) + 1))) := by
   obtain ⟨a₁, hCPos6, hBase4⟩ := ArithmeticCore.canTransfer.one2 (n := n) hA h₀ (b + (2 * b + 3)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   obtain ⟨a₂, hcNe6, hStepDistLe⟩ := ArithmeticCore.canTransfer.exists_energy_decrement (n := n) hA h₀ (b + (2 * b + 3)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨a₁ + a₂, by omega, fun c hExp3 => ?_⟩
@@ -57,7 +57,7 @@ theorem _root_.ArithmeticCore.canTransfer.iterate (b : ℕ) (hb : 0 < b)
     with s hs hBase4 hStepDistLe hLamLowerBound hIndexJ 𝒮 j hj B G hG
   clear hAlpha8 hExp3 hCPos6 hcNe6 hFirstConstant hSecondConstant
   set ε := s.invLogPow (b + (2 * b + 3)) with hε
-  have hl := hs.eventually_lam_pos
+  have hl := hs.lam_pos
   have ht := hs.t
   have hε0 : 0 < ε := hs.errorBound_pos _
   set M := ⌊2 * s.t ^ (2 * b + 2)⌋₊ + 1 with hM
@@ -82,10 +82,10 @@ theorem _root_.ArithmeticCore.canTransfer.iterate (b : ℕ) (hb : 0 < b)
   have sq : s.invLogPow b ^ 2 = s.invLogPow (2 * b) := by rw [Sc.invLogPow, Sc.invLogPow, ← pow_mul, mul_comm]
   refine (exists_of_finite_descent (M := M) (N := fun y => norm2 y ^ 2) (N₀ := (s.t * s.lam) ^ 2)
     (κ := s.invLogPow (2 * b) * s.lam ^ 2 / 2)
-    (St := fun i y => SumProductState d 𝒮 B y (s.lam ^ 2 + i * (4 * s.lam * s.t)) (s.lam ^ C₁ + i * s.lam ^ C₂) ((i + 1) * ε))
-    (Good := fun y => HasLabelSymmetry B y G (s.invLogPow b) (3 * (s.invLogPow b * s.lam) + 1))
+    (St := fun i y => RationalLiftState d 𝒮 B y (s.lam ^ 2 + i * (4 * s.lam * s.t)) (s.lam ^ C₁ + i * s.lam ^ C₂) ((i + 1) * ε))
+    (Good := fun y => ApproxBoxInvariance B y G (s.invLogPow b) (3 * (s.invLogPow b * s.lam) + 1))
     (by have := hs.errorBound_pos (2 * b); positivity) (fun _ => sq_nonneg _) ?_ ?_ ?_).elim
-    fun i ⟨hi, y, hy, move⟩ => ⟨y, sumProductState_mono hs hy (hStepBounds i hi).1 (hStepBounds i hi).2.1 (hStepBounds i hi).2.2, move⟩
+    fun i ⟨hi, y, hy, move⟩ => ⟨y, rationalLiftState_mono hs hy (hStepBounds i hi).1 (hStepBounds i hi).2.1 (hStepBounds i hi).2.2, move⟩
   · have h₁ : s.t ^ (2 * b + 2) * s.invLogPow (2 * b) = s.t ^ 2 := by
       have := hs.t_pow_mul_errorBound_add (2 * b) 0
       rw [zero_add, Sc.invLogPow, Sc.invLogPow, pow_zero] at this
@@ -104,7 +104,7 @@ theorem _root_.ArithmeticCore.canTransfer.iterate (b : ℕ) (hb : 0 < b)
     rcases le_or_gt Ψ ((s.invLogPow b * s.lam) ^ 2) with small | hLogLarge
     · have : √Ψ ≤ s.invLogPow b * s.lam := Real.sqrt_le_iff.2 ⟨(mul_pos (hs.errorBound_pos b) hl).le, small⟩
       exact .inl (ForMostGoodPrimes.mono move (hs.errorBound_antitone (by omega)) fun _ hp => hp.trans (by linarith))
-    · refine .inr ⟨y', sumProductState_mono hs hy' ?_ ?_ ?_, ?_⟩
+    · refine .inr ⟨y', rationalLiftState_mono hs hy' ?_ ?_ ?_, ?_⟩
       iterate 3 exact le_of_eq (by push_cast; ring)
       rw [mul_pow, sq] at hLogLarge
       linarith [mul_le_mul_of_nonneg_right (hs.hundred_mul_errorBound_le_of_lt (show 2 * b < b + (2 * b + 3) by omega)) (sq_nonneg s.lam),
@@ -125,7 +125,7 @@ theorem _root_.ArithmeticCore.canTransfer.eq_zero_of_zsmul_eq_zero {j : ℕ} (hj
   clear hAlpha8 hExp3 hCPos6 hcNe6
   obtain ⟨B, G, hG⟩ := hcZero 𝒮
   obtain ⟨y, hy, move⟩ := hLe10 𝒮 j hj B G (offCoordinateLift_mono_error hG (hs.errorBound_antitone (by omega)))
-  have small := mul_le_mul_of_nonneg_right (hs.hundred_mul_errorBound_succ_le a') hs.eventually_lam_pos.le
+  have small := mul_le_mul_of_nonneg_right (hs.hundred_mul_errorBound_succ_le a') hs.lam_pos.le
   refine ⟨B.firstIndex, y, hy.rat, (hper 𝒮 j hj B G y _ _ _ _ _ _ _ (offCoordinateLift_mono_error hG (hs.errorBound_antitone (show a' + 1 ≤ _ by omega)))
     hy move).mono (by linarith [hs.hundred_mul_errorBound_succ_le a', hs.errorBound_pos (a' + 1)]) fun p ⟨yo, sh, hp, controlled_approx_of_same_point⟩ =>
       ⟨yo, sh.mono (by linarith), hp.mono (by linarith), controlled_approx_of_same_point.trans (by linarith)⟩⟩

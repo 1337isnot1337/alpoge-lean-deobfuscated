@@ -201,7 +201,7 @@ private theorem height_ratio_le_quarter {m k : ℕ} (E : ArithmeticModel.Integra
       _ = X ^ 80 := by ring
   linarith
 
-attribute [-instance] AuxiliaryTheory.EffectiveMixedShimuraModelForm.instFactPrimeValNat_p AuxiliaryTheory.EffectiveMixedShimuraModelForm.instNeZeroNatHPowValPrime_p
+attribute [-instance] AuxiliaryTheory.GrowthScaleModels.instFactPrimeValNat_p AuxiliaryTheory.GrowthScaleModels.instNeZeroNatHPowValPrime_p
 
 theorem energy_increment_ge (hT : 100 ≤ T) (hn : ∀ P ∈ ω.S, n * Real.log P ≤ T)
     (hcard : (Fintype.card (Option (σ₀ ⊕ σ₁)) : ℝ) ≤ T) (hb : ∀ α, IsDecreasingProfile n (b α))

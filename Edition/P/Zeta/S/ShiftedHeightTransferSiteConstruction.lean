@@ -102,7 +102,7 @@ theorem shifted_b_eq_translateWitt_sub (y : h.W.M.F) {n : s.matrixBlock.stageFac
 
 end ShiftedSiteHelpers
 
-theorem joinedRays : ∀ x x' : PartitionPath CoordSlot, x.IsAdapted2 → x'.IsAdapted2 → Filtration2.IsOpposite (h.W.F x) (h.W.F x') →
+theorem joinedRays : ∀ x x' : PartitionPath CoordSlot, x.IsFinitelyAdapted → x'.IsFinitelyAdapted → Filtration2.IsOpposite (h.W.F x) (h.W.F x') →
     ∀ n : s.matrixBlock.stageFactor.T.toMeasuredLattice.X, s.matrixBlock.stageFactor.volume3 n = 0 →
       s.matrixBlock.stageFactor.b (h.W.F x) n + s.matrixBlock.stageFactor.b (h.W.F x') n ≤ 0 := by
   intro x x' hx hx' hAgree n hn

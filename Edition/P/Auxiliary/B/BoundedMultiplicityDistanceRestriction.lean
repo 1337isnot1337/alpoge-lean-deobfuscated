@@ -86,7 +86,7 @@ theorem grid_bounded_expansion [Nontrivial Λ] (hpos : Function.Injective pos) (
     rw [Fintype.card_prod, Fintype.card_coe]
     exact Nat.mul_le_mul ((card_le_univ _).trans_eq (by simp)) (by simp)
   · exact (IntRestricts.sub' (fun _ (w : Fin n → Compatibility κ → Fin (2 ^ u)) e => r e (fun j => w j (coarsenBoundary e)) 0)
-      fun _ => rfl).intRestricts_trans ((hR i.1).2 i.2).1
+      fun _ => rfl).trans_height_restriction ((hR i.1).2 i.2).1
   · have h1 := hZSpec fun e => r e fun j => x (hm (coarsenBoundary e)) j (coarsenBoundary e)
     rw [one_mul, ← sum_coe_sort (s := admissibleMultiplicityFamilies (κ * h) k 1 _ _)] at h1
     beta_reduce

@@ -1,7 +1,7 @@
 /- Reading edition
-Defines stage submodules, coordinate embeddings and congruence conditions, then formulates
-weight, height and constraint satisfaction estimates for the enlarged Witt polynomial
-ring.
+Defines nullStage, congruence, and stage embeddings, and formulates grid-to-global
+FiltrationTransfer, integer PolynomialEvaluationHeightBound, and EmbeddedWeightBounds.
+Also states TranslatedWeightCongruence and three constraint statements assuming it.
 -/
 
 import P.ExplicitBounds.P.PrimeDefectConstraintConstruction
@@ -56,8 +56,8 @@ def PolynomialEvaluationHeightBound : Prop :=
 section
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} (p : ℕ) [Fact p.Prime]
     (N : ℝ)
-def SatisfiesConstraint (y : PointBounds2 ι s (tupleGridBound ι n s k) → PrimeDefects ι κ φ s → ℤ)
-    (w : LatticeExpression (ArithmeticCore.Constraint (PrimeDefects ι κ φ s) (PointBounds2 ι s (tupleGridBound ι n s k))))
+def SatisfiesConstraint (y : EvaluationPointIndex ι s (tupleGridBound ι n s k) → DefectCoordSlot ι κ φ s → ℤ)
+    (w : LatticeExpression (ArithmeticCore.Constraint (DefectCoordSlot ι κ φ s) (EvaluationPointIndex ι s (tupleGridBound ι n s k))))
     (Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ n s)) : Prop :=
   ∃ h : Q ∈ truncatedSpace p (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) N,
       (⟨Q, h⟩ : truncatedSpace p (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) N) ∈
@@ -73,7 +73,7 @@ def embedStage (i : Fin s) :
     (defectDepth ι κ φ n s) :=
   rename (stageCoord (κ := κ) (φ := φ) n i)
 
-def defectVariables : CoordinateFamily p (PrimeDefects ι κ φ s) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+def defectVariables : CoordinateFamily p (DefectCoordSlot ι κ φ s) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
     (defectDepth ι κ φ n s)) :=
     wittVariables p (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p)
 
@@ -88,7 +88,7 @@ def RelationMonomialConstraint : Prop := TranslatedWeightCongruence →
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →
   ∀ (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (p : ℕ) [Fact p.Prime]
       (N : ℝ)
-    (y' : PointBounds2 ι s (tupleGridBound ι n s k) → PrimeDefects ι κ φ s → ℤ), (∀ c, (ρ c).totalDegree ≤ k) →
+    (y' : EvaluationPointIndex ι s (tupleGridBound ι n s k) → DefectCoordSlot ι κ φ s → ℤ), (∀ c, (ρ c).totalDegree ≤ k) →
         TupleCongruent p n y' (evaluationTuple (s := s) (k := k) n z ρ u) →
     ∀ (i : Fin s) (B : WittMultiIndex (fun _ : κ => n)) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
         (defectDepth ι κ φ n s))
@@ -105,7 +105,7 @@ def LiftPowerConstraint : Prop := TranslatedWeightCongruence →
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →
   ∀ (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (p : ℕ) [Fact p.Prime]
       (N : ℝ)
-    (y' : PointBounds2 ι s (tupleGridBound ι n s k) → PrimeDefects ι κ φ s → ℤ),
+    (y' : EvaluationPointIndex ι s (tupleGridBound ι n s k) → DefectCoordSlot ι κ φ s → ℤ),
         (∀ j, j < s → ∀ f, (u j f).totalDegree ≤ k) →
         TupleCongruent p n y' (evaluationTuple (s := s) (k := k) n z ρ u) →
     ∀ (i : Fin s) (f : φ) (gg : ℝ) (E : ℕ) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
@@ -121,15 +121,15 @@ def TaylorRemainderConstraint : Prop := TranslatedWeightCongruence →
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →
   ∀ (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (p : ℕ) [Fact p.Prime]
       (N : ℝ)
-    (y' : PointBounds2 ι s (tupleGridBound ι n s k) → PrimeDefects ι κ φ s → ℤ),
+    (y' : EvaluationPointIndex ι s (tupleGridBound ι n s k) → DefectCoordSlot ι κ φ s → ℤ),
         TupleCongruent p n y' (evaluationTuple (s := s) (k := k) n z ρ u) →
     ∀ (i : Fin s) (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n))
-        (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ n s)) (otherWeight weightBound : ℝ),
-      0 < (i : ℕ) → C ∈ weightAtMost p _ _ 1 otherWeight → A ∈ weightAtMost p _ _ 1 weightBound → otherWeight + weightBound < N →
+        (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ n s)) (weightBoundC weightBound : ℝ),
+      0 < (i : ℕ) → C ∈ weightAtMost p _ _ 1 weightBoundC → A ∈ weightAtMost p _ _ 1 weightBound → weightBoundC + weightBound < N →
       ∃ S : Finset (WittMultiIndex (fun _ : ι => n)), (∀ J ∈ S, indexWeight p 1 J ≤ 2 * baseMargin k s * N ∧
           embedStage (κ := κ) (φ := φ) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *
             ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (stageDifference (κ := κ) (φ := φ) (n := n) p i)
-                (monomial J 1) ∈ weightAtMost p _ _ 1 otherWeight ∧
+                (monomial J 1) ∈ weightAtMost p _ _ 1 weightBoundC ∧
           ∀ i' : Fin s, i' < i → embedStage (κ := κ) (φ := φ) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *
             ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (stageDifference (κ := κ) (φ := φ) (n := n) p i)
                 (monomial J 1) ∈

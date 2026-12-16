@@ -9,7 +9,7 @@ import P.NumberFields.B.BoxEstimateLawsForHeightFiltrations
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 
@@ -56,21 +56,21 @@ def point2 (w : σ → 𝒜 → A.CoordPolynomial) (a : σ × Fin n → ℝ≥0)
   S.ξ P.1 E (Matrix.of fun α l => P.2 (w α l)) a
 def StructuralData (Z : 𝒜 → IntegerObservable) (p : ℝ) : Prop := ∀ P ∈ S.W, ∃ E : PrimePowerApproximation A n P 𝒜, ModApprox ((P.1 : ℕ) ^ n) Z E p
 def IsFrameApproximationAtPrime (P : A.pairConsistencyIndicator) (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (a : σ × Fin n → ℝ≥0) (y : A.M.F) (e p : ℝ) : Prop :=
-  IsFrameAtPrime P w ∧ ∀ E : PrimePowerApproximation A n P 𝒜, ModApprox ((P.1 : ℕ) ^ n) Z E p → dist (A.restrictValue P y) (S.point2 w a P E) ≤ e
+  IsFrameAtPrime P w ∧ ∀ E : PrimePowerApproximation A n P 𝒜, ModApprox ((P.1 : ℕ) ^ n) Z E p → dist (A.reduceFiltration P y) (S.point2 w a P E) ≤ e
 def IsWittRepresentation (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (a : σ × Fin n → ℝ≥0) (y : A.M.F) (e p m : ℝ) : Prop :=
   S.ForMostGoodPrimes m fun P => S.IsFrameApproximationAtPrime P Z w a y e p
 def HasIndependentInvariantApprox (I : Finset CoordSlot) (y : A.M.F) (δ e m : ℝ) : Prop :=
   S.ForMostGoodPrimes m fun P => ∃ (Γ : Type) (E : SampleDomain → Γ) (x : (A.upper_companion P).M.F), Indep E (PrimeCoordinates.restrictTo I) ∧
-    (∀ h : finiteRenamingGroup, rename2 h E = E → h • x = x) ∧ (∀ g : finiteRenamingGroup, Indep (rename2 g E) E → dist x (g • x) ≤ δ) ∧ dist (A.restrictValue P y) x ≤ e
+    (∀ h : finiteRenamingGroup, rename2 h E = E → h • x = x) ∧ (∀ g : finiteRenamingGroup, Indep (rename2 g E) E → dist x (g • x) ≤ δ) ∧ dist (A.reduceFiltration P y) x ≤ e
 def HasModApproxInvariantApprox (F : 𝒜 → IntegerObservable) (y : A.M.F) (e p m : ℝ) : Prop :=
   S.ForMostGoodPrimes m fun P => ∀ E : PrimePowerApproximation A n P 𝒜, ModApprox ((P.1 : ℕ) ^ n) F E p →
-    ∃ x : (A.upper_companion P).M.F, (∀ h : finiteRenamingGroup, (∀ α, rename2 h (E α) = E α) → h • x = x) ∧ dist (A.restrictValue P y) x ≤ e
+    ∃ x : (A.upper_companion P).M.F, (∀ h : finiteRenamingGroup, (∀ α, rename2 h (E α) = E α) → h • x = x) ∧ dist (A.reduceFiltration P y) x ≤ e
 def GridBoundary (I : Finset CoordSlot) (F : 𝒜 → IntegerObservable) (g : finiteRenamingGroup) (p m : ℝ) : Prop :=
   S.ForMostGoodPrimes m fun P => ∃ E : PrimePowerApproximation A n P 𝒜, ModApprox ((P.1 : ℕ) ^ n) F E p ∧ Indep (fun ω α => rename2 g (E α) ω) (PrimeCoordinates.restrictTo I)
 structure WittWeightAtLeast (I : Finset CoordSlot) (Φ : A.M.F → ℝ) {j : ℕ} (h : Fin j → finiteRenamingGroup) (a₀ a₁ a' μ : ℝ) : Prop where
   box : ∀ y z : A.M.F, S.ActiveKeysBounded y → S.ActiveKeysBounded z → Φ y + Φ z - μ ≤ Φ (y ⊞₂ z)
-  inv : ∀ (g : finiteRenamingGroup) (y : A.M.F), E.HasBoundedFibers.IsRenamingAwayFrom I g → S.ActiveKeysBounded y → Φ y - a' * norm2 y.center2 ≤ Φ (g • y)
-  le : ∀ (y : A.M.F) (ε : ℝ), S.ActiveKeysBounded y → 0 ≤ ε → (∀ l, dist y (h l • y) ≤ ε) → Φ y ≤ a₀ * norm2 y.center2 + a₁ * ε
+  inv : ∀ (g : finiteRenamingGroup) (y : A.M.F), E.HasBoundedFibers.IsRenamingAwayFrom I g → S.ActiveKeysBounded y → Φ y - a' * norm2 y.centerByFirstMoment ≤ Φ (g • y)
+  le : ∀ (y : A.M.F) (ε : ℝ), S.ActiveKeysBounded y → 0 ≤ ε → (∀ l, dist y (h l • y) ≤ ε) → Φ y ≤ a₀ * norm2 y.centerByFirstMoment + a₁ * ε
 end IntervalDimensionModel
 
 variable {A : LocalExpansionData} {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ]

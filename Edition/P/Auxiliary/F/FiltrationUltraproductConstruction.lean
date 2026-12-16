@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs unique ultraproduct filtrations from uniformly approximable families using left
-limits of coordinate steps and proves convergence of joint integrals for continuous
-functions of quadratic growth.
+For uniformly approximable families, constructs the unique filtration by taking
+left limits of ultralimit steps. Weak convergence of joint measures and tail bounds
+yield convergence of integrals of continuous functions of at most quadratic growth.
 -/
 
 module
@@ -38,20 +38,20 @@ theorem integrable_norm_sq_jointMeasure (x y : Filtration2 L) : Integrable (fun 
     (ae_of_all _ fun p => (Real.norm_of_nonneg (sq_nonneg _)).trans_le (prod_norm_sq_le_sum_sq p))
 
 theorem joint_tail_le_truncation_errors (x y : Filtration2 L) (A : ℝ≥0) :
-    ∫ p, reductionDefect A p ∂jointMeasure x y ≤ dist x (x.truncate2 A) ^ 2 + dist y (y.truncate2 A) ^ 2 := by
+    ∫ p, squaredNormExcess A p ∂jointMeasure x y ≤ dist x (x.truncate2 A) ^ 2 + dist y (y.truncate2 A) ^ 2 := by
   have cont := continuous_squaredExcess (E := ℝ) A
   have hSquaredExcessXIntegrable := integrable_squaredExcess (integrable_norm_sq_distribution x) A
   have hSquaredExcessYIntegrable := integrable_squaredExcess (integrable_norm_sq_distribution y) A
   rw [dist_sq_truncate_eq_integral, dist_sq_truncate_eq_integral]
   rw [← map_fst_jointMeasure x y] at hSquaredExcessXIntegrable ⊢
   rw [← map_snd_jointMeasure x y] at hSquaredExcessYIntegrable ⊢
-  have hMeasFst := hSquaredExcessXIntegrable.comp_measurable measurable_fst
-  have hMeasSnd := hSquaredExcessYIntegrable.comp_measurable measurable_snd
+  have hIntFst := hSquaredExcessXIntegrable.comp_measurable measurable_fst
+  have hIntSnd := hSquaredExcessYIntegrable.comp_measurable measurable_snd
   rw [integral_map measurable_fst.aemeasurable cont.aestronglyMeasurable,
     integral_map measurable_snd.aemeasurable cont.aestronglyMeasurable]
-  refine (integral_mono (integrable_squaredExcess (integrable_norm_sq_jointMeasure x y) A) (hMeasFst.add hMeasSnd) fun p => ?_).trans_eq
-    (integral_add hMeasFst hMeasSnd)
-  simp only [reductionDefect, Pi.add_apply, Function.comp_apply, Prod.norm_def]
+  refine (integral_mono (integrable_squaredExcess (integrable_norm_sq_jointMeasure x y) A) (hIntFst.add hIntSnd) fun p => ?_).trans_eq
+    (integral_add hIntFst hIntSnd)
+  simp only [squaredNormExcess, Pi.add_apply, Function.comp_apply, Prod.norm_def]
   rcases le_total ‖p.1‖ ‖p.2‖ with h | h
   · rw [max_eq_right h]; linarith [sq_nonneg (max (‖p.1‖ - A) 0)]
   · rw [max_eq_left h]; linarith [sq_nonneg (max (‖p.2‖ - A) 0)]
@@ -62,7 +62,7 @@ variable {I : Type} {𝒰 : Ultrafilter I} {L : I → Type u} [∀ i, CompleteVa
 
 theorem uniformlyApproximableAlong.exists_joint_tail_bound (hx : uniformlyApproximableAlong 𝒰 x) (hy :
     uniformlyApproximableAlong 𝒰 y) (ε : ℝ) (hε : 0 < ε) :
-    ∃ A, ∀ᶠ i in (𝒰 : Filter I), ∫ p, reductionDefect A p ∂jointMeasure (x i) (y i) ≤ ε := by
+    ∃ A, ∀ᶠ i in (𝒰 : Filter I), ∫ p, squaredNormExcess A p ∂jointMeasure (x i) (y i) ≤ ε := by
   obtain ⟨A, hA⟩ := hx.pair2 hy (Real.sqrt_pos.2 (half_pos hε))
   refine ⟨A, hA.mono fun i hi => (joint_tail_le_truncation_errors _ _ A).trans ?_⟩
   linarith [pow_le_pow_left₀ dist_nonneg hi.1 2, pow_le_pow_left₀ dist_nonneg hi.2 2, Real.sq_sqrt (half_pos hε).le]
@@ -83,7 +83,7 @@ theorem leftLimitStep_le_forwardStep (x : ∀ i, Filtration2 (L i)) {a b : ℝ} 
 theorem tendsto_jointMeasure_Ici_prod (x y : ∀ i, Filtration2 (L i)) (a b : ℝ) :
     Tendsto (fun i => (jointMeasure (x i) (y i)).real (Ici a ×ˢ Ici b)) 𝒰 (𝓝 (val (forwardStep U x a ⊓ forwardStep U y b))) := by
   simp only [jointMeasure_Ici_prod_Ici, forwardStep, ← map_inf U.cls]
-  exact U.tendsto_val_of_dist_tendsto_zero _
+  exact U.tendsto_val_cls _
 
 theorem limit_measure_Ici_prod_eq {γ : Measure (ℝ × ℝ)} [IsFiniteMeasure γ] (h : WeaklyConverges (fun i => jointMeasure (x i) (y i)) 𝒰 γ)
     (a b : ℝ) : γ.real (Ici a ×ˢ Ici b) = val (leftLimitStep U x a ⊓ leftLimitStep U y b) := by
@@ -157,11 +157,11 @@ theorem isFiltration_leftLimitStep (hx : uniformlyApproximableAlong 𝒰 x) : Is
     rcases min_choice p.1 p.2 with h | h <;> rw [h] <;> linarith [sq_nonneg p.1, sq_nonneg p.2]
 
 structure isUltraproductFiltration (x : ∀ i, Filtration2 (L i)) (z : Filtration2 N) : Prop where
-  hNonzero14 : uniformlyApproximableAlong 𝒰 x
+  uniformlyApproximable : uniformlyApproximableAlong 𝒰 x
   step : ∀ a, z.step a = leftLimitStep U x a
 
 theorem exists_ultraproduct_filtration (hx : uniformlyApproximableAlong 𝒰 x) : ∃ z, isUltraproductFiltration U x z :=
-    ⟨.of_dist_le2 _ (isFiltration_leftLimitStep U hx), hx, fun _ => rfl⟩
+    ⟨.ofIsFiltration _ (isFiltration_leftLimitStep U hx), hx, fun _ => rfl⟩
 
 variable {U} {z w : Filtration2 N}
 
@@ -172,11 +172,11 @@ theorem isUltraproductFiltration.tendsto_integral_jointMeasure (hx : isUltraprod
     isUltraproductFiltration U y w) {f : ℝ × ℝ → ℝ} (hf : Continuous f) {C : ℝ}
     (hC : ∀ p, |f p| ≤ C * (1 + p.1 ^ 2 + p.2 ^ 2)) :
     Tendsto (fun i => ∫ p, f p ∂jointMeasure (x i) (y i)) 𝒰 (𝓝 (∫ p, f p ∂jointMeasure z w)) := by
-  obtain ⟨γ, _, hγ, int⟩ := exists_joint_limit_integrable_sq U hx.hNonzero14 hy.hNonzero14
+  obtain ⟨γ, _, hγ, int⟩ := exists_joint_limit_integrable_sq U hx.uniformlyApproximable hy.uniformlyApproximable
   have hCNonneg : 0 ≤ C := by simpa using (abs_nonneg _).trans (hC 0)
   rw [jointMeasure_unique z w fun a b => by rw [limit_measure_Ici_prod_eq U hγ, hx.step, hy.step]]
   refine hγ.tendsto_integral_of_quadratic_growth (fun i => integrable_norm_sq_jointMeasure _ _) int
-      (hx.hNonzero14.exists_joint_tail_bound hy.hNonzero14) hf (K := 2 * C)
+      (hx.uniformlyApproximable.exists_joint_tail_bound hy.uniformlyApproximable) hf (K := 2 * C)
     fun p => (hC p).trans ?_
   nlinarith [mul_le_mul_of_nonneg_left (sq_add_sq_le_two_norm_sq p) hCNonneg]
 

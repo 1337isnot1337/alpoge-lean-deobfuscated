@@ -9,19 +9,19 @@ import P.Arithmetic.F.FrobeniusDataAndParameterBoundsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.QuantitativeTransfer
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
 
 theorem rpow_div_twenty_eq_pow2 {J : ℝ} (hIndexJ : 0 ≤ J) (m : ℕ) : J ^ ((m : ℝ) / 20) = (J ^ (1 / 20 : ℝ)) ^ m := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul hIndexJ]; congr 1; ring
 
-theorem witt_representation_mono {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ] (S : FrobeniusData d n)
+theorem witt_representation_mono {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ] (S : PrimePowerApproximationData d n)
     {Z : σ → IntegerObservable} {a : σ × Fin n → ℝ≥0} {y : A.M.F} {e e' p m m' : ℝ}
     (h : IsWittRepresentation S Z a y e p m) (he : e ≤ e') (hm : m ≤ m') : IsWittRepresentation S Z a y e' p m' := by
   obtain ⟨B, hB, hq⟩ := h
   exact ⟨B, hB.trans hm, fun P hP hPSpec E hE => (hq P hP hPSpec E hE).trans he⟩
 
 theorem normalize_with_positions {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable} {α γ : σ} {y : A.M.F} {ρ k H : ℕ}
-    {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (b C : ℕ)
+    {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (b C : ℕ)
     (J t X : ℝ) (a : σ × Fin n → ℝ≥0) (e p m : ℝ) (s : ℤ × ℤ)
     (hN : ParameterSet S b J t) (hB : ContainsSpecialLinear2 n b C S.c₀ J t) (hXNonneg21 : 0 ≤ X) (hXLe9 : X ≤ t)
     (ha : ∑ x, (a x : ℝ) ≤ X ^ 3) (hkReal : 0 < k) (hkLe8 : (k : ℝ) ≤ X ^ 9) (hH : (H : ℝ) ≤ X ^ 10)

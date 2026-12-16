@@ -18,9 +18,9 @@ section ModuleBasics
 variable {R W : Type} [CommRing R] [AddCommGroup W] [Module R W] {ι κ n : Type} [DecidableEq n]
 
 theorem arithmeticAction_tensor_identity [Fintype ι] [Fintype n] (t : Matrix κ ι ℤ) (y : ι × n → W) :
-    act2 W (intMatrixCast R (matrixTensorIdentity n t)) y = fun p => act2 W (intMatrixCast R t) (fun i => y (i, p.2)) p.1 := by
+    matrixAction W (intMatrixCast R (matrixTensorIdentity n t)) y = fun p => matrixAction W (intMatrixCast R t) (fun i => y (i, p.2)) p.1 := by
   funext p
-  rw [arithmeticAction_apply, arithmeticAction_apply, Fintype.sum_prod_type]
+  rw [matrixAction_apply, matrixAction_apply, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Finset.sum_eq_single p.2 (fun c _ hc => by simp [intMatrixCast, matrixTensorIdentity, Ne.symm hc]) (by simp)]
   simp [intMatrixCast, matrixTensorIdentity]
@@ -63,20 +63,20 @@ include st
 
 theorem e_block_sum (S : N.Sub ι) (S' : N.Sub κ) :
     st.e (ι ⊕ κ) (S.blockSum S') =
-      ArithmeticModel.perm_matrix (Equiv.sumProdDistrib ι κ n).symm (ArithmeticModel.blockSum2 (st.e ι S) (st.e κ S')) := by
+      ArithmeticModel.reindexSub (Equiv.sumProdDistrib ι κ n).symm (ArithmeticModel.blockSum2 (st.e ι S) (st.e κ S')) := by
   have h : (S.blockSum S' : N.Sub (ι ⊕ κ)) = S.comap2 (selectionMatrix 𝔽 Sum.inl) ⊓ S'.comap2 (selectionMatrix 𝔽 Sum.inr) :=
     SubmoduleModel.Sub.ext2 fun x => by
-      simp only [SubmoduleModel.Sub.mem_prod2, SubmoduleModel.Sub.mem_inf2, SubmoduleModel.Sub.mem_comap2, arithmeticAction_selection_apply]; rfl
+      simp only [SubmoduleModel.Sub.mem_prod2, SubmoduleModel.Sub.mem_inf2, SubmoduleModel.Sub.mem_comap2, matrixAction_selection_apply]; rfl
   rw [h, map_inf, st.comap, st.comap, restrict_scalars_selection_matrix2, restrict_scalars_selection_matrix2]
   refine SubmoduleModel.Sub.ext2 fun x => ?_
-  simp only [SubmoduleModel.Sub.mem_inf2, SubmoduleModel.Sub.mem_comap2, arithmeticAction_selection_apply, MatrixAndDegreeTheory.mem_reindex, SubmoduleModel.Sub.mem_prod2]
+  simp only [SubmoduleModel.Sub.mem_inf2, SubmoduleModel.Sub.mem_comap2, matrixAction_selection_apply, MatrixAndDegreeTheory.mem_reindex, SubmoduleModel.Sub.mem_prod2]
   rfl
 
 end Stable
 
 theorem tau_projLeft_sumProdDistrib {A : ArithmeticModel} {ι κ n : Type} [Fintype ι] [Fintype κ] [Fintype n] [DecidableEq n]
     (X : A.M.Sub ((ι ⊕ κ) × n)) :
-    A.tau2 (projLeft (ι × n) (κ × n)) (ArithmeticModel.perm_matrix (Equiv.sumProdDistrib ι κ n) X) = A.tau2 (matrixTensorIdentity n (projLeft ι κ)) X := by
+    A.tau2 (projLeft (ι × n) (κ × n)) (ArithmeticModel.reindexSub (Equiv.sumProdDistrib ι κ n) X) = A.tau2 (matrixTensorIdentity n (projLeft ι κ)) X := by
   have h : (matrixTensorIdentity n (projLeft ι κ)).submatrix (Equiv.refl (ι × n)).symm (Equiv.sumProdDistrib ι κ n).symm =
       projLeft (ι × n) (κ × n) := by
     funext ⟨i, a⟩ q

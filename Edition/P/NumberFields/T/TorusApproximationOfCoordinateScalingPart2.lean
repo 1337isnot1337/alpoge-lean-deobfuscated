@@ -9,10 +9,10 @@ import P.CoordinateModels.F.FourPointTorusCancellation
 open Filter
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector)
 
-variable {p : ℕ} [Fact p.Prime] {m : ℕ} {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : TorusOrbits m Ω κ}
+variable {p : ℕ} [Fact p.Prime] {m : ℕ} {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : EquivariantGaussianEmbedding m Ω κ}
 
 private theorem update_smul_comm (c s : ResidueClosureWittVectors p) (v : WittCoordinates3 p) (a : ℕ) :
     (c • v).update a (s * (c • v) a) = c • v.update a (s * v a) := by
@@ -21,7 +21,7 @@ private theorem update_smul_comm (c s : ResidueClosureWittVectors p) (v : WittCo
   · simp [mul_left_comm]
   · simp [Finsupp.update_apply, h]
 
-private theorem coordGrading_cancels_zeta {a : ℕ} (ha : a ≠ 0) {N : Condition p m} (hN : N.FG) (h : N ≤ toFamily2 (basisVector 0)) :
+private theorem coordGrading_cancels_zeta {a : ℕ} (ha : a ≠ 0) {N : Condition p m} (hN : N.FG) (h : N ≤ spanSingleton (basisVector 0)) :
     (X.coordGrading a).CancelsOnSteps (X.ζ N) := by
   have hBotSpecialization := CoordinateSplitting.homogeneous_single_of_split (N := N) (N' := ⊥) (a := a)
     (h.trans (CoordinateSplitting.basisLine_le_hyp_of_ne 1 (Ne.symm ha))) bot_le 1
@@ -30,35 +30,35 @@ private theorem coordGrading_cancels_zeta {a : ℕ} (ha : a ≠ 0) {N : Conditio
 
 private theorem over_compatible_tor_smul {a : ℕ} (ha : a ≠ 0) (D : ℕ) (r : (PrimeFieldClosure p)ˣ) {y : Ω.F} (hy : X.Over {N | compatibleAt 1 0 N} y) :
     X.Over {N | compatibleAt 1 0 N} (unitAction2 ((X.coordGrading a).tor p D r) • y) := by
-  refine TorusOrbits.Over.scaleParameter ?_ hy
+  refine EquivariantGaussianEmbedding.Over.unit_smul ?_ hy
   rw [GradingRep.tor_val]
-  refine TorusOrbits.CommutesOver.subst_computed_inputs ?_ ?_ _
+  refine EquivariantGaussianEmbedding.CommutesOver.of_evalCalc ?_ ?_ _
   · rw [X.coordGrading_up]
-    exact TorusOrbits.Over.zeta (CoordinateSplitting.other_basisLine_hyp_compatible ha).1
+    exact EquivariantGaussianEmbedding.Over.zeta (CoordinateSplitting.other_basisLine_hyp_compatible ha).1
   · rw [X.coordGrading_down]
-    exact TorusOrbits.Over.zeta (CoordinateSplitting.other_basisLine_hyp_compatible ha).2
+    exact EquivariantGaussianEmbedding.Over.zeta (CoordinateSplitting.other_basisLine_hyp_compatible ha).2
 
 theorem line_law_torus_move : LineLawTorusMove := by
   intro lim cancel hAuxCondition p _ m Ω κ X O a t v j y ha hNz hj ⟨hy, hYAux⟩
   have hk : m + 1 - j ≤ m + 1 := Nat.sub_le _ _
-  have hActionLinearCombo : ∀ D, unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • X.ζ (linearCombo (basisVector 0) (m + 1 - j)) =
-      X.ζ (linearCombo (basisVector 0) (m + 1 - j)) := fun D =>
+  have hActionLinearCombo : ∀ D, unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • X.ζ (cyclicSubmodule (basisVector 0) (m + 1 - j)) =
+      X.ζ (cyclicSubmodule (basisVector 0) (m + 1 - j)) := fun D =>
     PairedCoordinateShears.tor_smul_eq_of_cancels (coordGrading_cancels_zeta ha (linePoint_fg _ _) (CoordinateSplitting.linePoint_le_span _ _)) D _
-  have hActionFixesBasisFamily : ∀ D, unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • X.ζ (toFamily2 (basisVector 0)) = X.ζ (toFamily2 (basisVector 0)) := fun D =>
+  have hActionFixesBasisFamily : ∀ D, unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • X.ζ (spanSingleton (basisVector 0)) = X.ζ (spanSingleton (basisVector 0)) := fun D =>
     PairedCoordinateShears.tor_smul_eq_of_cancels (coordGrading_cancels_zeta ha (Submodule.fg_span_singleton _) le_rfl) D _
-  have hActionSumEq : ∀ D, (unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • y ⊞₂ X.ζ (linearCombo (basisVector 0) (m + 1 - j))) ⊞₂ X.ζ (toFamily2 (basisVector 0)) =
-      unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • O.pt ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v) ⊞₂ X.ζ (toFamily2 (basisVector 0)) := by
+  have hActionSumEq : ∀ D, (unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • y ⊞₂ X.ζ (cyclicSubmodule (basisVector 0) (m + 1 - j))) ⊞₂ X.ζ (spanSingleton (basisVector 0)) =
+      unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • O.pt ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v) ⊞₂ X.ζ (spanSingleton (basisVector 0)) := by
     intro D
     calc _ = unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) •
-          ((y ⊞₂ X.ζ (linearCombo (basisVector 0) (m + 1 - j))) ⊞₂ X.ζ (toFamily2 (basisVector 0))) := by
+          ((y ⊞₂ X.ζ (cyclicSubmodule (basisVector 0) (m + 1 - j))) ⊞₂ X.ζ (spanSingleton (basisVector 0))) := by
           rw [ValPreservingAut.smul_box, ValPreservingAut.smul_box, hActionLinearCombo, hActionFixesBasisFamily]
       _ = _ := by rw [hYAux, ValPreservingAut.smul_box, hActionFixesBasisFamily]
   have h0 : ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v) 0 = 0 := by simp [hNz]
   obtain ⟨c, hc⟩ := O.lim_mem a t _ ha h0
   rw [update_smul_comm] at hc
-  have hEventuallyControlledSum : ∀ᶠ D in atTop, ControlledApprox ((unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • y ⊞₂ X.ζ (linearCombo (basisVector 0) (m + 1 - j))) ⊞₂
-      X.ζ (toFamily2 (basisVector 0))) (O.pt ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v.update a (WittVector.teichmuller p (t : PrimeFieldClosure p) * v a)) ⊞₂
-      X.ζ (toFamily2 (basisVector 0))) (|c| / (p : ℝ) ^ D) := hc.mono fun D hD => by
+  have hEventuallyControlledSum : ∀ᶠ D in atTop, ControlledApprox ((unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • y ⊞₂ X.ζ (cyclicSubmodule (basisVector 0) (m + 1 - j))) ⊞₂
+      X.ζ (spanSingleton (basisVector 0))) (O.pt ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v.update a (WittVector.teichmuller p (t : PrimeFieldClosure p) * v a)) ⊞₂
+      X.ζ (spanSingleton (basisVector 0))) (|c| / (p : ℝ) ^ D) := hc.mono fun D hD => by
     rw [hActionSumEq]
     refine (hD.box (ControlledApprox.refl2 _ le_rfl)).mono ?_
     rw [add_zero]
@@ -78,6 +78,6 @@ theorem line_law_torus_move : LineLawTorusMove := by
   refine ⟨y', ⟨hAuxCondition p m Ω κ X _ _ y' (fun D => over_compatible_tor_smul ha D _ hy) hy', ?_⟩, hy'⟩
   obtain ⟨c', hc'⟩ := hy'
   refine (lim p Ω _).2.1 _ _ ⟨c', hc'.mono fun D hD => ?_⟩ ⟨|c|, hEventuallyControlledSum⟩
-  simpa using (hD.box (ControlledApprox.refl2 (X.ζ (linearCombo (basisVector 0) (m + 1 - j))) le_rfl)).box (ControlledApprox.refl2 (X.ζ (toFamily2 (basisVector 0))) le_rfl)
+  simpa using (hD.box (ControlledApprox.refl2 (X.ζ (cyclicSubmodule (basisVector 0) (m + 1 - j))) le_rfl)).box (ControlledApprox.refl2 (X.ζ (spanSingleton (basisVector 0))) le_rfl)
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex

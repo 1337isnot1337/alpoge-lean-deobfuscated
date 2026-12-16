@@ -1,6 +1,6 @@
 /- Reading edition
-Defines two three-point filtration families and a finite-slope sum from paired level
-functions, and proves that renaming commutes with three-point evaluation.
+In a dense model with valid windows, ordered levels and a uniform pair, the two shifted
+triples give equal projective limits. Squared fiber error is at most 2(ηl)²·windowLogWidth η.
 -/
 
 module
@@ -28,13 +28,13 @@ private theorem smul_threePointFamily (σ : RenamingGroup) (a b c : W.M.F) (v : 
   unfold threePointFun
   split_ifs <;> rfl
 
-theorem shifted_triples_of_nondegenerate_pair (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η l) (j : ℕ) {X Y : SampleDomain → ZMod (p ^ (j + 1))}
+theorem shifted_triples_of_nondegenerate_pair (h : PrimeCoordinates.WindowParams p η l) (L : OrderedLevels D η l) (j : ℕ) {X Y : SampleDomain → ZMod (p ^ (j + 1))}
     (hE : Uniform2 (pair2 X Y)) :
     let x := LevelFunction.mul (lo η l).toNNReal (L.G (j + 1))
     let y := LevelFunction.mul (lo η l).toNNReal ((L.G j).up (j + 1))
     projectiveLimit p (threePoints p) (middleShiftedTriple x y X Y) = projectiveLimit p (threePoints p) (firstShiftedTriple x y X Y) ∧
       ∀ s : ZMod p, dist (supportFiberLimit p (threePoints p) (middleShiftedTriple x y X Y) (embed2 p s)) (finiteSlopeSum x y X Y s) ^ 2 ≤
-        2 * (η * l) ^ 2 * dyadicScale η := by
+        2 * (η * l) ^ 2 * windowLogWidth η := by
   intro x y
   obtain ⟨O, hG', -⟩ := L.step j
   have hG := L.good j
@@ -42,20 +42,20 @@ theorem shifted_triples_of_nondegenerate_pair (h : PrimeCoordinates.Orthogonal2 
     simpa using hG'.smul h hG (lo η l).toNNReal
   have ex := hx.symmetric2.eqv
   have hYEqv : Eqv y := (O.lift_smul_up_zero h hG _).symmetric2.eqv
-  obtain ⟨σ, firstStandardForm, secondStandardForm⟩ := ProjectiveLifts.exists_renaming_of_fiberCount_eq hE
+  obtain ⟨σ, hFirstForm, hSecondForm⟩ := ProjectiveLifts.exists_rename_uniform_pair hE
   have sum : ∀ c : ZMod (p ^ (j + 1)), σ • x (fun ω => X ω + c * Y ω) =
       x fun ω => ThreePointGrowth.firstStandardForm p j ω + c * ThreePointGrowth.secondStandardForm p j ω := fun c => by
-    rw [ex σ _ (hE.pair_add_function_of_snd (c * ·)).toPaired, ThreePointGrowth.firstStandardForm, ThreePointGrowth.secondStandardForm, ← firstStandardForm, ← secondStandardForm]
+    rw [ex σ _ (hE.pair_add_function_of_snd (c * ·)).uniform_fst, ThreePointGrowth.firstStandardForm, ThreePointGrowth.secondStandardForm, ← hFirstForm, ← hSecondForm]
     rfl
   have hSumOne := sum 1
   simp only [one_mul] at hSumOne
   refine ⟨ThreePointGrowth.projectiveLimit_eq_of_eq_off_support fun s hs => MulAction.injective σ ?_, fun s => ?_⟩
   · obtain ⟨middleShift, hMiddleShiftLimit⟩ := ThreePointGrowth.lift_middle_shift_limit h hG hx (.inl hs)
     obtain ⟨shiftWitness, hRight2⟩ := ThreePointGrowth.lift_first_shift_limit h hG hx (.inl hs)
-    simp only [ThreePointGrowth.smul_supportFiberLimit, middleShiftedTriple, firstShiftedTriple, smul_threePointFamily, smul_box2, ex σ _ hE.toPaired, ex σ _ hE.snd, hYEqv σ _ hE.snd, hSumOne, firstStandardForm, secondStandardForm]
-    exact O.graphSubgroup_injective h hG middleShift shiftWitness (hMiddleShiftLimit.trans hRight2.symm)
+    simp only [ThreePointGrowth.smul_supportFiberLimit, middleShiftedTriple, firstShiftedTriple, smul_threePointFamily, smul_box2, ex σ _ hE.uniform_fst, ex σ _ hE.snd, hYEqv σ _ hE.snd, hSumOne, hFirstForm, hSecondForm]
+    exact O.inducedMap_injective h hG middleShift shiftWitness (hMiddleShiftLimit.trans hRight2.symm)
   · rw [← dist_smul σ]
-    simp only [ThreePointGrowth.smul_supportFiberLimit, middleShiftedTriple, finiteSlopeSum, smul_threePointFamily, smul_box2, ex σ _ hE.toPaired, ex σ _ hE.snd, hYEqv σ _ hE.snd, hSumOne, sum, firstStandardForm, secondStandardForm]
+    simp only [ThreePointGrowth.smul_supportFiberLimit, middleShiftedTriple, finiteSlopeSum, smul_threePointFamily, smul_box2, ex σ _ hE.uniform_fst, ex σ _ hE.snd, hYEqv σ _ hE.snd, hSumOne, sum, hFirstForm, hSecondForm]
     exact ThreePointGrowth.window_lift_finite_slope_estimate h hG hx s
 
 end AuxiliaryTheory.CoordinateModels

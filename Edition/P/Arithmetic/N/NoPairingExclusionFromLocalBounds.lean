@@ -99,7 +99,7 @@ theorem some_no_pairing_exclusion_reduction : SomeNoPairingExclusionReduction :=
     rw [← e1, map_div₀, ← hOthersEq j hj, ← map_div₀]
     have m := fun δ a => mem_bounded_products_mono (M := 200) (by norm_num) (mem_bounded_products_of_mem4 one_pos (coord_mem_comparison_list D δ u a))
     refine C.dvd_order_of_not_mem_reduction_defect (u i / u j) (fun δ q => sub δ q (div_mem_bounded_products (by norm_num) (coord_mem_comparison_list D δ u i) (coord_mem_comparison_list D δ u j)
-      (s.ne j))) _ (fun e => (C.S e.1).w e.2 (u j) = n746359 ((C.S e.1).w e.2) u ∧ C.height e.1 ≤ C.height x)
+      (s.ne j))) _ (fun e => (C.S e.1).w e.2 (u j) = maxCoordValuation ((C.S e.1).w e.2) u ∧ C.height e.1 ≤ C.height x)
       (fun e e' he lt p a => ?_) (fun e p => (C.kinds e.1 e.2).imp_right ?_) x d hd' ⟨valuation_eq_max_iff.2 fun a => ?_, le_rfl⟩
     · obtain ⟨-, -, l, -, t⟩ := C.edge e e' he
       exact ⟨direction_max_of_base_max_no_symmetry s.ne _ (fun mm => absurd (least _ mm) (not_le.2 (lt.trans_le p.2))) (valuation_eq_max_iff.2 fun r => DirectionalValuationSystem.base_indicator_le_of_direction_le _ e'.2

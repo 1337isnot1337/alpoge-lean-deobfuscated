@@ -9,7 +9,7 @@ import P.NumberFields.I.IntervalModelApproximationLawsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 
@@ -72,7 +72,7 @@ def freeCoordinateCost {r : ℕ} (x : ℝ) (I : Finset (Fin r)) : ℝ := 2 * x *
 def localApproxSumStatement : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) (P : A.pairConsistencyIndicator) {𝒜 σ 𝒜' σ' : Type} [Fintype 𝒜] [DecidableEq 𝒜]
   [Fintype σ] [DecidableEq σ] [Fintype 𝒜'] [DecidableEq 𝒜'] [Fintype σ'] [DecidableEq σ'] (Z : 𝒜 → IntegerObservable) (Z' : 𝒜' → IntegerObservable)
   (w : σ → 𝒜 → A.CoordPolynomial) (w' : σ' → 𝒜' → A.CoordPolynomial) a a' (y y' : A.M.F) (e e' p t : ℝ), P ∈ S.W → (∀ α, Loc (Z α)) → (∀ α, Loc (Z' α)) →
-  S.IsFrameApproximationAtPrime P Z w a y e p → S.IsFrameApproximationAtPrime P Z' w' a' y' e' p → dist (A.restrictValue P (y ⊞₂ y')) (A.restrictValue P y ⊞₂ A.restrictValue P y') ≤ t →
+  S.IsFrameApproximationAtPrime P Z w a y e p → S.IsFrameApproximationAtPrime P Z' w' a' y' e' p → dist (A.reduceFiltration P (y ⊞₂ y')) (A.reduceFiltration P y ⊞₂ A.reduceFiltration P y') ≤ t →
   S.IsFrameApproximationAtPrime P (Sum.elim Z Z') (blockDiagWeights w w') (sumWeightVector a a') (y ⊞₂ y') (e + e' + t) p
 def WittRepresentationTransfer : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (L : LiftParameters A n), L.Admissible6 → ∀ {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ] {𝒜' : Type} [Fintype 𝒜']
   [DecidableEq 𝒜'] (Z : 𝒜 → IntegerObservable) (Z' : 𝒜' → IntegerObservable) (φ : (𝒜 → ℤ) → 𝒜' → ℤ) (w : σ → 𝒜 → A.CoordPolynomial) (w' : σ → 𝒜' → A.CoordPolynomial)

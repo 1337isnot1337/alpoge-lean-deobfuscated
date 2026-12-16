@@ -14,7 +14,7 @@ open Filter Topology Asymptotics
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open MetricCone
 namespace FinitePlace2
@@ -87,7 +87,7 @@ private theorem false_of_mem_primeSupport_coprime {a b : ℕ} (h : Nat.Coprime a
   ℓ.2.ne_one (Nat.eq_one_of_dvd_coprimes h (Nat.dvd_of_mem_primeFactors (mem_support_iff_mem_primeFactors.1 ha))
     (Nat.dvd_of_mem_primeFactors (mem_support_iff_mem_primeFactors.1 hb)))
 
-theorem _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm.exists_local_data_of_coprime_blocks {A : ArithmeticModel} {m : ℕ} (hm : 0 < m) (v : Fin m → ℕ)
+theorem _root_.AuxiliaryTheory.GrowthScaleModels.exists_local_data_of_coprime_blocks {A : ArithmeticModel} {m : ℕ} (hm : 0 < m) (v : Fin m → ℕ)
     (n : Fin m → ∀ ℓ, A.X ℓ) (hn : ∀ k ℓ, (A.pl ℓ).volume3 (n k ℓ) = 0) :
     ∃ (ν : ArithmeticModel.LocalPointData A) (c : Nat.Primes → Fin m), (∀ ℓ ∈ ν.supp, ℓ ∈ supportFunction (v (c ℓ))) ∧
       (∀ ℓ, ν.n ℓ = n (c ℓ) ℓ) ∧ ((Pairwise fun k k' => Nat.Coprime (v k) (v k')) → ∀ f : ∀ ℓ, A.X ℓ → ℝ,
@@ -201,4 +201,4 @@ theorem weighted_dist_sum_le {n : S.LocalSequence} (hn : S.IsBoundedVolumeZeroFa
   exact mul_le_mul_of_nonneg_right hi.le (by positivity)
 
 end FinitePlace2
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

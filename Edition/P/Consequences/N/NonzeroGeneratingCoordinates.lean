@@ -69,9 +69,9 @@ def pairOfGenerators (W : ι → C) {n : ℕ} (shiftDerivation : Basis (Fin n) (
     induction b using Fin.cases with
     | zero => simp [paddedCoordinates] at h'
     | succ b => exact nonzero_entry_ne_zero W _ (by simpa [paddedCoordinates] using h')
-  auxProof := adjoin_pair_coords_eq_top W
+  coordinatesGenerateField := adjoin_pair_coords_eq_top W
   n := n
-  shiftDerivation := shiftDerivation
+  basisOfQDerivations := shiftDerivation
   r := 1
   g _ := 1
   deg _ := 0

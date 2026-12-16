@@ -79,7 +79,7 @@ theorem ignoreExtra (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStru
   have : levelPowerOperator (scaleOfGrowthBound g sd.1) m 0 := ⟨p1.ge.trans (φ.rank_le_height.trans sd.2.1.1)⟩
   have : smallCols ℝ (scaleOfGrowthBound g sd.1) (φ.map (Int.cast : ℤ → ℝ)) 1 := ⟨fun j => height_bound_map (Int.castRingHom ℝ) (p2 j.1 j.2.1)⟩
   obtain ⟨y, ⟨theta_mem_projective_cone, y2⟩, hySpec⟩ := (ValuationMatrixBounds.real_bounded_witness (S := fun x => x ∈ D.X ∧ ∃ z, φ.map (Int.cast : ℤ → ℝ) *ᵥ z = x) (large_growth_iterate g sd.1 60)
-    (o097893 (scaleOfGrowthBound g sd.1) _ 60) (predicate_bound_of_prod_unit (scaleOfGrowthBound g sd.1) 60) ⟨theta_mem_projective_cone.1, (hMemReduceIff y).1 theta_mem_projective_cone.2⟩).1
+    (le_affineLineGrading_of_le (scaleOfGrowthBound g sd.1) _ 60) (predicate_bound_of_prod_unit (scaleOfGrowthBound g sd.1) 60) ⟨theta_mem_projective_cone.1, (hMemReduceIff y).1 theta_mem_projective_cone.2⟩).1
   have h : D.IsAdmissibleExtension U y := ⟨theta_mem_projective_cone, s, (hMemReduceIff y).2 y2⟩
   replace hySpec : IsIrreducibleClosed (F^[61] R) y := (has_bounded_coords_iff.1 hySpec).mono ((ack_le_ground g _).trans (Function.iterate_succ_apply' F 60 R).ge)
   obtain ⟨H, φ, inj, hom, la, z⟩ := exists_sub_domain_embedding overflow_le_bucket_capacity sp (derived_span_admissible h) (hInvol h)

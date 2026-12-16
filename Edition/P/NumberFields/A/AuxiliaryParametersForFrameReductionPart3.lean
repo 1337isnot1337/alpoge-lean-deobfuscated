@@ -15,8 +15,8 @@ end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm NumberField Module
-open ArithmeticCore.E (FrobeniusData ParameterSet ContainsSpecialLinear2 hWMeasurable)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels NumberField Module
+open ArithmeticCore.E (PrimePowerApproximationData ParameterSet ContainsSpecialLinear2 hWMeasurable)
 
 def numberFieldHeightThreshold (E C : ℕ) (F : Type) [Field F] [NumberField F] : ℝ := C * (logRootDiscriminant F + (1 + Real.log (finrank ℚ F)) ^ E)
 abbrev AuxiliaryPresentation (F : Type) [Field F] [NumberField F] (n U : ℕ) : Type :=
@@ -56,7 +56,7 @@ def frameValueContext (S : IntervalDimensionModel A n) (Q V U j₀ : ℕ) (J t :
   ρ₁ := (liftContext S V U J t).ρ
   k := Q ^ 122
   j₀ := j₀
-structure FrameReduction (S₀ : FrobeniusData A.d₀ n) (S : IntervalDimensionModel A n) (b C Q V U p j₀ : ℕ) (J t : ℝ) (G : AuxiliaryPresentation A.F n U) (Ω : BoundedIntegralSpanningFamily A.F) :
+structure FrameReduction (S₀ : PrimePowerApproximationData A.d₀ n) (S : IntervalDimensionModel A n) (b C Q V U p j₀ : ℕ) (J t : ℝ) (G : AuxiliaryPresentation A.F n U) (Ω : BoundedIntegralSpanningFamily A.F) :
     Prop where
   par : ParameterRegime A.F n Q V U p j₀ J t
   num : ParameterSet S₀ b J t
@@ -71,22 +71,22 @@ def AuxiliaryParameterExistence : Prop := ∀ (F : Type) [Field F] [NumberField 
 def sizeGridBounds : Prop := ∀ (F : Type) [Field F] [NumberField F] (n Q V U p j₀ : ℕ) (J t : ℝ) (G : AuxiliaryPresentation F n U),
   ParameterRegime F n Q V U p j₀ J t → (∀ z ∈ levelGrid p G.r (V * J) G.ℓ t, t ^ 2 ≤ z ∧ z ≤ 2 * J ∧ z ≤ V * J / (U : ℝ) ^ 4) ∧
     100 * (n : ℝ) * (levelGrid p G.r (V * J) G.ℓ t).card ≤ t ^ 3
-def FrameReductionEstimates : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {S₀ : FrobeniusData A.d₀ n} {S : IntervalDimensionModel A n} {b C Q V U p j₀ : ℕ} {J t : ℝ}
+def FrameReductionEstimates : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {S₀ : PrimePowerApproximationData A.d₀ n} {S : IntervalDimensionModel A n} {b C Q V U p j₀ : ℕ} {J t : ℝ}
   {G : AuxiliaryPresentation A.F n U} {Ω : BoundedIntegralSpanningFamily A.F}, FrameReduction S₀ S b C Q V U p j₀ J t G Ω →
   t ^ 20 ≤ (S.lam : ℝ) ∧ (S.lam : ℝ) * t ^ 29 ≤ J ^ (1 / 10 : ℝ) ∧ Real.exp (-t) ≤ J⁻¹ ∧
     (Q ^ 100 * V ≤ U ∧ G.r + 1 ≤ U ∧ Ω.r ≤ U) ∧ S.sizeLogCost ≤ J ^ (3 / 5 : ℝ) ∧ 0 ≤ S.levelBounds3 ∧ S.levelBounds3 ≤ 24 * J ^ 5 ∧ S.translateWitt ≤ 1 / t ∧
     J ^ 8 ≤ S.card ∧ J ^ (1 / 5 : ℝ) ≤ S.depth5 ∧ (S.depth5 : ℝ) ≤ J ^ (1 / 4 : ℝ) ∧ 11 * n + 20 ≤ t
-def LiftContextBounds : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {S₀ : FrobeniusData A.d₀ n} {S : IntervalDimensionModel A n} {b C Q V U p j₀ : ℕ} {J t : ℝ}
+def LiftContextBounds : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {S₀ : PrimePowerApproximationData A.d₀ n} {S : IntervalDimensionModel A n} {b C Q V U p j₀ : ℕ} {J t : ℝ}
   {G : AuxiliaryPresentation A.F n U} {Ω : BoundedIntegralSpanningFamily A.F}, FrameReduction S₀ S b C Q V U p j₀ J t G Ω → (liftContext S V U J t).ParameterConditions
-def GridPointsBase : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {S₀ : FrobeniusData A.d₀ n} {S : IntervalDimensionModel A n} {b C Q V U p j₀ : ℕ} {J t : ℝ}
+def GridPointsBase : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {S₀ : PrimePowerApproximationData A.d₀ n} {S : IntervalDimensionModel A n} {b C Q V U p j₀ : ℕ} {J t : ℝ}
   {G : AuxiliaryPresentation A.F n U} {Ω : BoundedIntegralSpanningFamily A.F}, FrameReduction S₀ S b C Q V U p j₀ J t G Ω →
   ∀ z ∈ levelGrid p G.r (V * J) G.ℓ t, (liftContext S V U J t).Base z
-def PresentationLiftCondition : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {S₀ : FrobeniusData A.d₀ n} {S : IntervalDimensionModel A n} {b C Q V U p j₀ : ℕ} {J t : ℝ}
+def PresentationLiftCondition : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {S₀ : PrimePowerApproximationData A.d₀ n} {S : IntervalDimensionModel A n} {b C Q V U p j₀ : ℕ} {J t : ℝ}
   {G : AuxiliaryPresentation A.F n U} {Ω : BoundedIntegralSpanningFamily A.F}, FrameReduction S₀ S b C Q V U p j₀ J t G Ω →
   AdmissibleScale (liftContext S V U J t) G (6 * n * (p + 1) ^ n)
-def FrameValueContextBounds : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {S₀ : FrobeniusData A.d₀ n} {S : IntervalDimensionModel A n} {b C Q V U p j₀ : ℕ} {J t : ℝ}
+def FrameValueContextBounds : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {S₀ : PrimePowerApproximationData A.d₀ n} {S : IntervalDimensionModel A n} {b C Q V U p j₀ : ℕ} {J t : ℝ}
   {G : AuxiliaryPresentation A.F n U} {Ω : BoundedIntegralSpanningFamily A.F}, FrameReduction S₀ S b C Q V U p j₀ J t G Ω → (frameValueContext S Q V U j₀ J t Ω).Admissible6
-def FrameContextLaws : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {S₀ : FrobeniusData A.d₀ n} {S : IntervalDimensionModel A n} {b C Q V U p j₀ : ℕ} {J t : ℝ}
+def FrameContextLaws : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {S₀ : PrimePowerApproximationData A.d₀ n} {S : IntervalDimensionModel A n} {b C Q V U p j₀ : ℕ} {J t : ℝ}
   {G : AuxiliaryPresentation A.F n U} {Ω : BoundedIntegralSpanningFamily A.F}, FrameReduction S₀ S b C Q V U p j₀ J t G Ω →
   (frameValueContext S Q V U j₀ J t Ω).RowRepresentationExistence ∧ (frameValueContext S Q V U j₀ J t Ω).BoundedRepresentation2
 def LatticeRealizationOfStageHypotheses : Prop := ∀ (F : Type) [Field F] [NumberField F] (T : RuleSystem) (s : CoordinateModels.InfiniteDepthScaling) (m : ℕ) (J : ℝ),

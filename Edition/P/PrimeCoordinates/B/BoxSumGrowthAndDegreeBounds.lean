@@ -98,12 +98,12 @@ theorem degree_smul_map (g : RenamingGroup) (x : W.M.F) (S : W.M.Sub ι) :
   have e : weightedIndicatorSum (g • x) ((W.act.hom g).app ι S) = weightedIndicatorSum x S := funext fun a => by
     rw [weightedIndicatorSum, weightedIndicatorSum, smul_step, ← SubmoduleModel.Hom.app_pow, ← SubmoduleModel.Hom.app_inf, W.hActDim, W.hActDim]
   simp only [degree5, e]
-theorem supported_on_of_adapted {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (h : x.Adapted2 I) : SupportedOn I (W.F x) :=
+theorem supported_on_of_adapted {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (h : x.AdaptedTo I) : SupportedOn I (W.F x) :=
   supported_of_adapted_path h
 theorem exists_disjoint_support_of_generated {I : Finset CoordSlot} {S : W.M.Sub ι} (hS : SubmoduleModel.Generated (disjointGenerators W I) ι S) :
     ∃ I', Disjoint I I' ∧ ∀ (g : RenamingGroup) J, Renaming g.1 J → Disjoint I' J →
       (W.act.hom g).app ι S = S := by
-  have key : ∃ I', Disjoint I I' ∧ SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 W.F I') ι S := by
+  have key : ∃ I', Disjoint I I' ∧ SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted W.F I') ι S := by
     induction hS with
     | gen hU => obtain ⟨I', hd, hU⟩ := hU; exact ⟨I', hd, .gen hU⟩
     | bot => exact ⟨∅, Finset.disjoint_empty_right _, .bot _⟩

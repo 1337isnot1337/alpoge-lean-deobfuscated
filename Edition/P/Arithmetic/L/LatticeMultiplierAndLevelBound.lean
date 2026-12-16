@@ -54,7 +54,7 @@ theorem level_factor_le_pow {A K c k e : ℕ} (hK : K ≤ A ^ 2) (hc : 6 * c ^ 2
     _ ≤ A ^ e := Nat.pow_le_pow_right (by omega) he
 
 theorem level_constant_le_bound {d m : ℕ} (hd : d ≤ m) :
-    6 * (10 ^ 1800) ^ 2 * (360 * CyclicIsogenyBounds.stripRegion (levelConstant (6 * m)) 1 d ^ (CyclicIsogenyBounds.k1_2 + 2)) ^ 360 ≤ levelExponentBound m := by
+    6 * (10 ^ 1800) ^ 2 * (360 * CyclicIsogenyBounds.isogenyBoundFactor (levelConstant (6 * m)) 1 d ^ (CyclicIsogenyBounds.k1_2 + 2)) ^ 360 ≤ levelExponentBound m := by
   have hm : 6 * m < 2 ^ (6 * m) := Nat.lt_two_pow_self
   have hTwoPowLe : 2 ^ 2 ^ 14 ≤ levelConstant (6 * m) :=
     Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right two_pos (by omega))
@@ -64,7 +64,7 @@ theorem level_constant_le_bound {d m : ℕ} (hd : d ≤ m) :
       _ = 2 ^ (10 + 6 * m * 5) := by rw [← pow_mul, ← pow_add]
       _ ≤ levelConstant (6 * m) := Nat.pow_le_pow_right two_pos
           (le_trans (by omega) (Nat.lt_two_pow_self (n := 5000 * 2 ^ (6 * m))).le)
-  have hK : CyclicIsogenyBounds.stripRegion (levelConstant (6 * m)) 1 d ≤ levelConstant (6 * m) ^ 2 := by
+  have hK : CyclicIsogenyBounds.isogenyBoundFactor (levelConstant (6 * m)) 1 d ≤ levelConstant (6 * m) ^ 2 := by
     refine Nat.ceil_le.2 ?_
     have : 1024 * levelConstant (6 * m) * (6 * d) ^ (1 + 4) ≤ levelConstant (6 * m) ^ 2 := by
       rw [mul_right_comm, sq]

@@ -8,7 +8,7 @@ import P.NumberFields.B.BoxDefectStatementsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace BaseGradedFamilyBound
 

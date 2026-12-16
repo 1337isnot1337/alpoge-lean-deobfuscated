@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs renamings that match local random variables exactly or approximately and uses
-coordinate swaps to separate the supports of mutually independent variables.
+Builds equal-law, total-variation, and conditional-permutation renamings, avoids a
+support via involutive swaps, and separates independent families via disjoint copies.
 -/
 
 module
@@ -18,7 +18,7 @@ variable {Γ Δ Θ : Type}
 
 theorem conj {Z Z' : SampleDomain → Γ} {I : Finset CoordSlot} (h : DependsOn Z (I : Set CoordSlot)) (h' :
     DependsOn Z' (I : Set CoordSlot))
-    (hl : ApproxEqualJointLaws Z Z') : ∃ g : RenamingGroup, Renaming g.1 I ∧ rename2 g Z = Z' := by
+    (hl : SameLaw Z Z') : ∃ g : RenamingGroup, Renaming g.1 I ∧ rename2 g Z = Z' := by
   obtain ⟨g, hg, e⟩ := exists_renaming_of_fiberCount_eq I Z Z' (dependsOn_iff_kerOn.1 h) (dependsOn_iff_kerOn.1 h') fun a => by
     have l := hl a
     rw [prob_eq_local (Locality.dependsOn_of_determined h (Locality.determined_comp Z (· = a))),
@@ -29,14 +29,14 @@ theorem conj {Z Z' : SampleDomain → Γ} {I : Finset CoordSlot} (h : DependsOn 
     convert l
   exact ⟨⟨g, I, hg⟩, hg, funext fun ω => by simpa using (e (g.symm ω)).symm⟩
 
-theorem conj' {Z Z' : SampleDomain → Γ} (h : Loc Z) (h' : Loc Z') (hl : ApproxEqualJointLaws Z Z') : ∃ g :
+theorem conj' {Z Z' : SampleDomain → Γ} (h : Loc Z) (h' : Loc Z') (hl : SameLaw Z Z') : ∃ g :
     RenamingGroup, rename2 g Z = Z' :=
   let ⟨_, hI, hI'⟩ := Locality.exists_common_dependence h h'
   (conj hI hI' hl).imp fun _ => And.right
 
 namespace Locality
 theorem conj_pair {Z Y : SampleDomain → Γ} {Z' Y' : SampleDomain → Δ} (h : Loc (pair2 Z Z')) (h' : Loc (pair2 Y Y'))
-    (hl : ApproxEqualJointLaws (pair2 Z Z') (pair2 Y Y')) : ∃ g : RenamingGroup, rename2 g Z = Y ∧ rename2 g Z' = Y' :=
+    (hl : SameLaw (pair2 Z Z') (pair2 Y Y')) : ∃ g : RenamingGroup, rename2 g Z = Y ∧ rename2 g Z' = Y' :=
   (conj' h h' hl).imp fun _ e =>
     ⟨funext fun ω => congrArg Prod.fst (congrFun e ω), funext fun ω => congrArg Prod.snd (congrFun e ω)⟩
 
@@ -96,9 +96,9 @@ theorem exists_renaming_mismatch_le {Z Z' : SampleDomain → Γ} {I : Finset Coo
 theorem exists_renaming_conditional_perm [Fintype Γ] {E : SampleDomain → Γ} {Z : SampleDomain →
     Δ} (hE : Uniform2 E) (h : Indep E Z) (e : Δ → Γ ≃ Γ) :
     ∃ g : RenamingGroup, rename2 g E = (fun ω => e (Z ω) (E ω)) ∧ rename2 g Z = Z :=
-  let ⟨hu, hi⟩ := h.shearMatrix hE e
+  let ⟨hu, hi⟩ := h.uniform_and_indep_fiberwise_equiv hE e
   Locality.conj_pair (h.1.pair2 h.2.1) (hi.1.pair2 hi.2.1) (Locality.same_law_pair_of_indep h hi
-      (Locality.same_law_of_nondegenerate hE hu) fun _ => rfl)
+      (Locality.same_law_of_uniform hE hu) fun _ => rfl)
 
 theorem Renaming.rename_eq_of_disjoint {g : RenamingGroup} {I J : Finset CoordSlot} (h : Renaming g.1 I) (hd :
     Disjoint I J) {Z : SampleDomain → Γ}
@@ -154,7 +154,7 @@ theorem exists_involutive_swap_disjoint (I J : Finset CoordSlot) : ∃ (g : Rena
   exact fix n fun h => (Finset.mem_union.1 h).elim hn hn'
 
 theorem isInvolutiveSwap.depends_on_rename {g : RenamingGroup} {I I' J : Finset CoordSlot} (h :
-    isInvolutiveSwap g I I') (hIndexJ : Disjoint J (I ∪ I')) {Z : SampleDomain → Γ}
+    isInvolutiveSwap g I I') (hDisjointJ : Disjoint J (I ∪ I')) {Z : SampleDomain → Γ}
     (hDataZ : DependsOn Z ((J ∪ I : Finset CoordSlot) : Set CoordSlot)) :
     DependsOn (rename2 g Z) ((J ∪ I' : Finset CoordSlot) : Set CoordSlot) := by
   obtain ⟨τ, hg, -, image, fix⟩ := h
@@ -162,7 +162,7 @@ theorem isInvolutiveSwap.depends_on_rename {g : RenamingGroup} {I I' J : Finset 
   refine hDataZ fun n hn => ?_
   rw [hg, Locality.permute_sample_symm_apply, Locality.permute_sample_symm_apply]
   refine e (permuteIndex τ n) (Finset.mem_union.2 ((Finset.mem_union.1 hn).imp (fun hn => ?_) fun hn => ?_))
-  · have := Finset.disjoint_left.1 hIndexJ hn
+  · have := Finset.disjoint_left.1 hDisjointJ hn
     rw [Finset.mem_union, not_or] at this
     rwa [fix n this.1 this.2]
   · exact image ▸ Finset.mem_image_of_mem _ hn
@@ -176,14 +176,14 @@ theorem exists_renaming_disjoint_support {Z : SampleDomain → Γ} (h : Loc Z) (
   simpa using hg.depends_on_rename (J := ∅) (Finset.disjoint_empty_left _) (Z := Z) (by simpa using hI)
 end Locality
 
-theorem mutuallyIndep.exists_injective_variable_code {σ : Type} [Fintype σ] {Γ : σ → Type} {Z : ∀ α, SampleDomain →
+theorem mutuallyIndep.exists_renaming_disjoint_supports {σ : Type} [Fintype σ] {Γ : σ → Type} {Z : ∀ α, SampleDomain →
     Γ α} (h : mutuallyIndep Z) :
     ∃ (g : RenamingGroup) (I : σ → Finset CoordSlot), Pairwise (fun α β => Disjoint (I α) (I β)) ∧
       ∀ α, DependsOn (rename2 g (Z α)) (I α : Set CoordSlot) := by
   obtain ⟨I, hI⟩ := Loc.stack h.1
   let c : σ → ℕ := fun α => Fintype.equivFin σ α
   have inj : Function.Injective c := Fin.val_injective.comp (Fintype.equivFin σ).injective
-  choose k agreeOn _ _ using fun α => exists_renaming_realizing_copy (c α) I
+  choose k hCopyAgree _ _ using fun α => exists_renaming_realizing_copy (c α) I
   have hDisjoint7 : Pairwise fun α β => Disjoint (I.image (CoordSlot.copyIndex (c α))) (I.image (CoordSlot.copyIndex
       (c β))) := fun α β ne =>
     Finset.disjoint_left.2 fun n hn hn' => by
@@ -191,7 +191,7 @@ theorem mutuallyIndep.exists_injective_variable_code {σ : Type} [Fintype σ] {�
       obtain ⟨m', -, e⟩ := Finset.mem_image.1 hn'
       exact ne (inj (CoordSlot.copyIndex_inj e).1).symm
   have dep : ∀ α, DependsOn (rename2 (k α) (Z α)) (I.image (CoordSlot.copyIndex (c α)) : Finset CoordSlot) := fun α => by
-    rw [dependsOn_iff_kerOn, CoordIndex.On2, ← agreeOn α, ker_rename, CoordIndex.move_le_move_iff]
+    rw [dependsOn_iff_kerOn, ConfigPartition.DependsOnlyOn, ← hCopyAgree α, ker_rename, ConfigPartition.move_le_move_iff]
     exact dependsOn_iff_kerOn.1 fun _ _ e => congrFun (hI e) α
   have ind := Locality.joint_indep_of_disjoint_supports dep hDisjoint7
   obtain ⟨g, hg⟩ := conj' (Loc.stack h.1) (Loc.stack ind.1) fun a => by

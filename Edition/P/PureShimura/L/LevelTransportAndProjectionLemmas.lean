@@ -129,7 +129,7 @@ theorem exists_lift_of_congruence (ul : CongruenceElementsCommuteWithEndos) (x :
   exact a.2 _ (arithmeticAction_mem_of_terms w hY0Mem)
 theorem proj_mem_of_close_norm {c : ε ∈ adCentralizer D.L ℚ_[l]} {i : ε * ε = ε} (z : 0 < m) {u : tracedHeight l D.L} (d : ‖ε * (u.1.1 - 1)‖ ≤ ‖(l : ℚ_[l])‖ ^ m) :
     AlgebraicIdempotentExists c i u ∈ SubmoduleModel m D.L 𝔥 := by
-  rw [show ε * (u.1.1 - 1) = (AlgebraicIdempotentExists c i u).1 - 1 from show _ = f670928 ε _ - 1 by rw [f670928]; noncomm_ring] at d
+  rw [show ε * (u.1.1 - 1) = (AlgebraicIdempotentExists c i u).1 - 1 from show _ = cornerExtend ε _ - 1 by rw [cornerExtend]; noncomm_ring] at d
   obtain ⟨g', j, a, b⟩ := exists_inverse_norm_le_one (d.trans_lt (pow_lt_one₀ hrZeroCond.le trace_duality_and_real_span z.ne'))
   exact ⟨⟨cornerExtend_isAut c i u.2.1, a, Units.inv_eq_of_mul_eq_one_right j ▸ b⟩, approxPreserves_of_close (SubmoduleModel m D.L 𝔥).one_mem.2 d⟩
 set_option maxHeartbeats 800000 in

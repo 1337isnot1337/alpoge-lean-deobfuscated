@@ -248,10 +248,10 @@ theorem nonempty_lift_int (n R t : ℕ) (F : MvPolynomial (Fin 2) ℤ) {B : Coor
               (wittValueDifference p n).coeff v.1.2 := aeval_X _ _
           rw [e]
           simpa [coordWeight] using difference_coeff_mem_exactWeight p n v.2) a (poly.coeff a)
-      rw [mem_weightedDegGeOne]
+      rw [mem_weightAtLeast_iff]
       intro b hb
       rw [mem_exactWeight_iff.1 hm b hb]
-      exact mem_weightedDegGeOne.1 hPolyMem a ha
+      exact mem_weightAtLeast_iff.1 hPolyMem a ha
     · have hc : (substitutionHom p n R F).comp (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) (fun _ => wittValueDifference p n)) =
           (renameBinaryToFactorSystem p n R).comp (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) (fun _ => binaryFormWittEval p n F)) := by
         apply MvPolynomial.algHom_ext
@@ -269,7 +269,7 @@ theorem nonempty_lift_int (n R t : ℕ) (F : MvPolynomial (Fin 2) ℤ) {B : Coor
     obtain ⟨Q, hQ, hQx⟩ := hx
     refine ⟨renameBinaryToExtended p n c * Q, ?_, ?_⟩
     · have h0 : renameBinaryToExtended p n c ∈ weightAtLeast p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) fiberWeights 0 :=
-        mem_weightedDegGeOne.2 fun b _ => indexWeight_nonneg hnn b
+        mem_weightAtLeast_iff.2 fun b _ => indexWeight_nonneg hnn b
       simpa using mul_mem_weight_ge h0 hQ
     · rw [map_mul, ← AlgHom.comp_apply, graph_substitution_comp_binary_rename, hQx, smul_eq_mul, map_mul]
 
@@ -298,10 +298,10 @@ theorem exists_homogeneous_witt_lift : LiftExistsStatement := by
   have hWeightMem8 : normalForm ∈ weightAtLeast p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) fiberWeights t := by
     rw [hQEstimate2]
     refine Submodule.sum_mem _ fun a ha => ?_
-    rw [mem_weightedDegGeOne]
+    rw [mem_weightAtLeast_iff]
     intro b hb
     rw [hsupp a _ b hb]
-    exact mem_weightedDegGeOne.1 hQMem a (Finset.mem_filter.1 ha).1
+    exact mem_weightAtLeast_iff.1 hQMem a (Finset.mem_filter.1 ha).1
   refine ⟨normalForm, Submodule.mem_inf.2 ⟨hNormalMem, hWeightMem8⟩, ?_⟩
   have hAMem : renameBinaryToFactorSystem p n R A ∈
       exactWeight p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p) (fun l => (extendedGraphWeight R d l : ℝ)) E := by

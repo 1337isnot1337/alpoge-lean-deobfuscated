@@ -1,6 +1,6 @@
 /- Reading edition
-Transfers a model indexed by a binary index type to one indexed by pairs of natural
-numbers, assembling each required field from corresponding constructions.
+Shows Nonempty (PointModel CoordSlot) from a PointModel BinaryIndex by keeping M
+and mass and transferring the filtration and Δ functionals via BinaryToPair limits.
 -/
 
 module

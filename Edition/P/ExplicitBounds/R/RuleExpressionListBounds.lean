@@ -1,6 +1,6 @@
 /- Reading edition
-Combines constraint monotonicity, atom counts and validity estimates to bound the total
-size of the rule expression list and verify its required members.
+Proves ruleSizeBounds for valid rules. Given lifted count, validity and rule bounds,
+verifies certificateList T s members, atom bounds and atom sum at most 35m^3.
 -/
 
 import P.ExplicitBounds.L.LatticeRealizationCertificates
@@ -40,10 +40,10 @@ theorem rule_bounds_of_valid : ruleSizeBounds := by
   have hsize : atomCount (r.K T.o) ≤ T.k :=
     (List.le_sum_of_mem (List.mem_map_of_mem hr)).trans hT.size
   have hEveryAtom : (r.K T.o).everyAtom (Constraint.withinBounds T.k) := hK.mono fun _ ha => ha.1
-  rw [Rule2.K, LatticeExpression.everyAtom_supList] at hEveryAtom
+  rw [SelectionRule.K, LatticeExpression.everyAtom_supList] at hEveryAtom
   obtain ⟨⟨-, -, hAtomSpec, hγ⟩, hListSpec⟩ := hEveryAtom
   have hSizeBound := hsize
-  rw [Rule2.K, atomCount_joinExpressions] at hSizeBound
+  rw [SelectionRule.K, atomCount_joinExpressions] at hSizeBound
   have hθ : r.T.Nonempty ∧ 0 ≤ r.θ ∧ r.θ ≤ (T.k : ℝ) := hS
   refine ⟨hS.mono (withinBounds_mono hk), hK.mono fun a ha => withinBounds_mono hk a ha.1, hsize, hAtomSpec,
     hγ, ?_, fun f hf => ?_⟩
@@ -62,20 +62,20 @@ theorem rule_bounds_of_valid : ruleSizeBounds := by
       ⟨Finset.singleton_nonempty _, hθ.2.1, hθ.2.2.trans hKCastLe⟩⟩
 
 theorem assemble_rule_expression_bounds : certificateListBounds_of_components := by
-  intro hW hPrelim hAtomBound hR hQ T s m h
-  have hPrelimValid : ∀ x ∈ certificateList T s, x.everyAtom (StageAtom.IsBounded2 T m) := by
+  intro hW hFalseLiftValid hTrueLiftValid hR hQ T s m h
+  have hCertAtomsBounded : ∀ x ∈ certificateList T s, x.everyAtom (StageAtom.IsBounded2 T m) := by
     intro x hx
     obtain ⟨r, hr, hx⟩ := List.mem_flatMap.1 hx
     have hS : (scaleTagged T s true r.S).everyAtom (StageAtom.IsBounded2 T m) :=
-      (hAtomBound T s m h r.z r.T r.θ (h.valid2.rule r hr).1).mono
+      (hTrueLiftValid T s m h r.z r.T r.θ (h.valid2.rule r hr).1).mono
           fun _ ha => ha.1
     simp only [List.mem_cons, List.mem_flatMap, List.not_mem_nil, or_false] at hx
     rcases hx with rfl | rfl | ⟨f, hf, rfl | rfl⟩
     · exact hS
-    · exact ⟨hS, (hPrelim T s m h _ (h.valid2.rule r hr).2.1).mono fun _ ha => ha.1⟩
-    · exact ⟨hS, (hPrelim T s m h _ ((hR T h.valid2 r hr).2 f hf).1).mono fun _ ha => ha.1⟩
+    · exact ⟨hS, (hFalseLiftValid T s m h _ (h.valid2.rule r hr).2.1).mono fun _ ha => ha.1⟩
+    · exact ⟨hS, (hFalseLiftValid T s m h _ ((hR T h.valid2 r hr).2 f hf).1).mono fun _ ha => ha.1⟩
     · have ht := ((hQ T h.valid2 T.k le_rfl r hr).2.2.2.2.2.2 f hf).2.2.2.2
-      exact ⟨hS, (hAtomBound T s m h r.z {f.ϖ} r.θ ht).mono fun _ ha => ha.1⟩
+      exact ⟨hS, (hTrueLiftValid T s m h r.z {f.ϖ} r.θ ht).mono fun _ ha => ha.1⟩
   set c := 7 * m ^ 2
   have hAtomCountMulLe : ∀ b x, atomCount (scaleTagged T s b x) ≤ c * atomCount x := hW T s m h
   have hAtomCount : ∀ b a, atomCount (scaleTagged T s b (.atom a)) ≤ c := fun b a => by
@@ -103,7 +103,7 @@ theorem assemble_rule_expression_bounds : certificateListBounds_of_components :=
     _ ≤ c * 3 * m := Nat.mul_le_mul_left _ (h.valid2.size.trans h.k_le_m)
     _ = 21 * m ^ 3 := by simp only [c]; ring
     _ ≤ 35 * m ^ 3 := Nat.mul_le_mul_right _ (by norm_num)
-  refine ⟨fun x hx => ⟨hPrelimValid x hx, (List.le_sum_of_mem (List.mem_map_of_mem hx)).trans hAtomCountSumLe⟩,
+  refine ⟨fun x hx => ⟨hCertAtomsBounded x hx, (List.le_sum_of_mem (List.mem_map_of_mem hx)).trans hAtomCountSumLe⟩,
     hAtomCountSumLe, fun r hr => ?_⟩
   have hmem : ∀ x, x ∈ _ → x ∈ certificateList T s := fun x hx => List.mem_flatMap.2 ⟨r, hr, hx⟩
   refine ⟨hmem _ List.mem_cons_self, hmem _ (List.mem_cons_of_mem _ List.mem_cons_self),

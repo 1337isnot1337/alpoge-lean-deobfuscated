@@ -24,8 +24,8 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryThe
 variable {w : ZeroEstimates.Setup2}
 
 theorem generated_steps_smul_of_swap {g : RenamingGroup} {I I' : Finset CoordSlot} (hg : isInvolutiveSwap g I I') {u : w.A.M.F}
-    (h : ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 w.A.F I) Unit (u.step a)) :
-    ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 w.A.F I') Unit ((g • u).step a) := by
+    (h : ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted w.A.F I) Unit (u.step a)) :
+    ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted w.A.F I') Unit ((g • u).step a) := by
   obtain ⟨τ, hg1, hinv, hTauSpec, -⟩ := hg
   have hsymm : ∀ k m, (τ k).symm m = τ k m := fun k m => by
     have h := congrArg Prod.snd (hinv (k, m))

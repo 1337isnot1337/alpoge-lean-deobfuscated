@@ -11,7 +11,7 @@ open MeasureTheory Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory MetricCone CompleteCATZeroSpace NumberField AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory MetricCone CompleteCATZeroSpace NumberField AuxiliaryTheory.GrowthScaleModels
 
 structure LocalExpansionData where
   F : Type

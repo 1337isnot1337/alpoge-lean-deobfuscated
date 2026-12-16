@@ -13,7 +13,7 @@ public import P.Auxiliary.S.StableCoprimeBlockApproximation
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.Approximation13
+namespace AuxiliaryTheory.GrowthScaleModels.Approximation13
 open ExpBounds
 variable {R : GrowthScale} {σ : Type} [Fintype σ]
 
@@ -128,4 +128,4 @@ theorem rpow_three_quarters_mul_le {m v : ℝ} (hm : 0 ≤ m) (hWitness : 0 < v)
     _ ≤ _ := mul_le_of_le_one_left (by positivity)
       (Real.rpow_le_one (by positivity) h (by norm_num))
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.Approximation13
+end AuxiliaryTheory.GrowthScaleModels.Approximation13

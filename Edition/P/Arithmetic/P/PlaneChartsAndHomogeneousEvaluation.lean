@@ -79,7 +79,7 @@ def chartX (s : Fin 3 → L) : L := s 1 / s 0
 def chartY (s : Fin 3 → L) : L := s 2 / s 0
 
 structure BasePointFreeGeneratingTriple (A : Divisor3 k L) (s : Fin 3 → L) : Prop where
-  mem : ∀ i, s i ∈ combinedStageValue A
+  mem : ∀ i, s i ∈ riemannRochSpace A
   free : ∀ P, AttainsDivisorBound A (s 0) P ∨ AttainsDivisorBound A (s 1) P
   transcendental : Transcendental k (chartX s)
   heightBound22 : adjoin k {chartX s, chartY s} = ⊤

@@ -13,7 +13,7 @@ public import P.Auxiliary.P.PrimePowerFiltrationCombinationLawsPart3
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ElementaryShear
+namespace AuxiliaryTheory.GrowthScaleModels.ElementaryShear
 open MetricCone PrimeCoordinates Function
 
 variable {σ : Type} [Fintype σ] [DecidableEq σ] {α γ : σ}
@@ -142,4 +142,4 @@ theorem comb_shear_eq_double_swap {s t : ZMod p} (hst : s ≠ t)
     absurd ((Equiv.swap α γ).surjective q.1) hq
   rw [comb_shear_eq_double_of_tail_ge hE hNonzero 𝒥 hst.symm h, hsub]; simp only [Equiv.coe_toEmbedding]; rw [double_shear_swap hNonzero s t]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ElementaryShear
+end AuxiliaryTheory.GrowthScaleModels.ElementaryShear

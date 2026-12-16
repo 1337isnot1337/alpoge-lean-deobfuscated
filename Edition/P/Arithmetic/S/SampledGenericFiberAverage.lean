@@ -1,6 +1,6 @@
 /- Reading edition
-Selects one node from each block and bounds the mean squared distance to normalized
-generic fibers using single-coordinate changes and a Gram estimate.
+Selects one node per block to bound mean squared distance of constant-norm z to
+k⁻¹-scaled generic fibers via averaging, fiber_dist_le_of_one_change, and Gram bounds.
 -/
 
 import P.Arithmetic.P.PreliminaryLevelApproximationFramework
@@ -31,43 +31,43 @@ theorem fiber_dist_le_of_one_change [Infinite K] (D D' : LocalModels.Data2 M k) 
     { g := D.g ∘ b.succAbove, det := fun v => D.det _,
       pairwise_first_rows_independent := fun v w h => D.pairwise_first_rows_independent (b.succAbove_right_injective.ne h),
       z := D.z ∘ b.succAbove, R := D.R ∘ b.succAbove, int := fun v => D.int _ }
-  have controlled_approx_of_same_point : ∀ E : LocalModels.Data2 M (j + 1), dist (E.supportFiltration.eval2 p) ((drop E).supportFiltration.eval2 p) ≤ norm2 (E.z b) := fun E => by
+  have hDropDist : ∀ E : LocalModels.Data2 M (j + 1), dist (E.supportFiltration.eval2 p) ((drop E).supportFiltration.eval2 p) ≤ norm2 (E.z b) := fun E => by
     refine (LocalModels.dist_supportFiltration_eval_le E (drop E) rfl p hp).trans_eq ?_
     rw [Finset.sum_eq_single b (fun a _ ha => by simp [drop, Function.update_of_ne ha]) (by simp)]
     simp [drop, norm2]
   have left : ∀ E : LocalModels.Data2 M (j + 1), (∀ a ≠ b, E.g a = D.g a) → (∀ a ≠ b, E.z a = D.z a) →
-      (drop E).supportFiltration.eval2 p = droppedData.supportFiltration.eval2 p := fun E hE hFiberCondition => by
+      (drop E).supportFiltration.eval2 p = droppedData.supportFiltration.eval2 p := fun E hE hZEq => by
     have := LocalModels.support_genericFiber_reindex_translate droppedData (drop E) b.succAboveEmb 0
       (fun v => ⟨1, by simp [drop, droppedData, hE _ (b.succAbove_ne v)]⟩)
-      (fun v => by simp [drop, droppedData, hFiberCondition _ (b.succAbove_ne v)])
+      (fun v => by simp [drop, droppedData, hZEq _ (b.succAbove_ne v)])
       (fun w hw => by
         obtain rfl : w = b := by simpa using hw
         simp [drop]) p 1 one_ne_zero
     simpa using this
   have e₁ := left D (fun _ _ => rfl) (fun _ _ => rfl)
   have e₂ := left D' (fun a ha => (hg a ha).symm) (fun a ha => (hz a ha).symm)
-  have n₁ := controlled_approx_of_same_point D
-  have n₂ := controlled_approx_of_same_point D'
+  have n₁ := hDropDist D
+  have n₂ := hDropDist D'
   rw [e₁] at n₁
   rw [e₂] at n₂
   linarith [dist_triangle_right (D.supportFiltration.eval2 p) (D'.supportFiltration.eval2 p) (droppedData.supportFiltration.eval2 p)]
 
 
-def branchSpace {m' : ℕ} (σ : Fin k → Fin m') (a : Fin k) : ℕ := (finProdFinEquiv (a, σ a) : ℕ) + 1
+def sampleNodeIndex {m' : ℕ} (σ : Fin k → Fin m') (a : Fin k) : ℕ := (finProdFinEquiv (a, σ a) : ℕ) + 1
 
-theorem nodeIndex_cast_injective {m' : ℕ} (σ : Fin k → Fin m') : Function.Injective (branchSpace σ) := fun _ _ h =>
+theorem nodeIndex_injective {m' : ℕ} (σ : Fin k → Fin m') : Function.Injective (sampleNodeIndex σ) := fun _ _ h =>
   (Prod.mk.inj (finProdFinEquiv.injective (Fin.ext (Nat.succ_injective h)))).1
 
-theorem nodeIndex_mem {m' : ℕ} (σ : Fin k → Fin m') (a : Fin k) : 1 ≤ branchSpace σ a ∧ branchSpace σ a ≤ k * m' :=
+theorem nodeIndex_mem {m' : ℕ} (σ : Fin k → Fin m') (a : Fin k) : 1 ≤ sampleNodeIndex σ a ∧ sampleNodeIndex σ a ≤ k * m' :=
   ⟨Nat.le_add_left 1 _, (finProdFinEquiv (a, σ a)).2⟩
 
 theorem node_index_update_self {m' : ℕ} (σ : Fin k → Fin m') (b : Fin k) (i : Fin m') :
-    branchSpace (Function.update σ b i) b = (finProdFinEquiv (b, i) : ℕ) + 1 := by
-  simp [branchSpace]
+    sampleNodeIndex (Function.update σ b i) b = (finProdFinEquiv (b, i) : ℕ) + 1 := by
+  simp [sampleNodeIndex]
 
 theorem node_index_update_ne {m' : ℕ} (σ : Fin k → Fin m') {a b : Fin k} (h : a ≠ b) (i : Fin m') :
-    branchSpace (Function.update σ b i) a = branchSpace σ a := by
-  simp [branchSpace, Function.update_of_ne h]
+    sampleNodeIndex (Function.update σ b i) a = sampleNodeIndex σ a := by
+  simp [sampleNodeIndex, Function.update_of_ne h]
 
 variable [CharZero K]
 
@@ -109,21 +109,21 @@ theorem choose_samples : sampledFiberAverageEstimate := by
   intro K _ _ M k m' R z r hk hm hz hr
   classical
   have : NeZero m' := ⟨by omega⟩
-  let D : (Fin k → Fin m') → LocalModels.Data2 M k := fun σ => chartData z hz (branchSpace σ) (nodeIndex_cast_injective σ)
+  let D : (Fin k → Fin m') → LocalModels.Data2 M k := fun σ => chartData z hz (sampleNodeIndex σ) (nodeIndex_injective σ)
   let h : (Fin k → Fin m') → ℕ → M.F := fun σ x => (D σ).supportFiltration.eval2 ((x : K), 1)
   let G : (Fin k → Fin m') → ℝ := fun σ => (D σ).supportFiltration.genericInner (D σ).supportFiltration
-  let f : Fin k → (Fin k → Fin m') → ℝ := fun b σ => pairing2 (z (branchSpace σ b)) (h σ (branchSpace σ b))
+  let f : Fin k → (Fin k → Fin m') → ℝ := fun b σ => pairing2 (z (sampleNodeIndex σ b)) (h σ (sampleNodeIndex σ b))
   let q : (Fin k → Fin m') → Fin k → Fin m' → ℝ := fun σ b i =>
-    pairing2 (z (branchSpace (Function.update σ b i) b)) (h σ (branchSpace (Function.update σ b i) b))
+    pairing2 (z (sampleNodeIndex (Function.update σ b i) b)) (h σ (sampleNodeIndex (Function.update σ b i) b))
   have hRNonneg : 0 ≤ r := hr 0 ▸ dist_nonneg
-  have deg : ∀ σ, G σ ≤ ∑ b, f b σ := fun σ => generic_inner_le_sum_node_gram z hz (branchSpace σ) (nodeIndex_cast_injective σ)
+  have deg : ∀ σ, G σ ≤ ∑ b, f b σ := fun σ => generic_inner_le_sum_node_gram z hz (sampleNodeIndex σ) (nodeIndex_injective σ)
   have move : ∀ σ b i, f b (Function.update σ b i) - q σ b i ≤ 2 * r ^ 2 := fun σ b i => by
     refine (inner_sub_le_norm_mul_dist _ _ _).trans ?_
-    have controlled_approx_of_same_point : dist (h (Function.update σ b i) (branchSpace (Function.update σ b i) b))
-        (h σ (branchSpace (Function.update σ b i) b)) ≤ r + r :=
+    have hUpdateDist : dist (h (Function.update σ b i) (sampleNodeIndex (Function.update σ b i) b))
+        (h σ (sampleNodeIndex (Function.update σ b i) b)) ≤ r + r :=
       (fiber_dist_le_of_one_change (D (Function.update σ b i)) (D σ) b
         (fun a ha => by simp [D, chartData, node_index_update_ne σ ha])
-        (fun a ha => by simp [D, chartData, node_index_update_ne σ ha]) (GenericFiberSampling.pointToModel_ne_zero (K := K) _)).trans_eq
+        (fun a ha => by simp [D, chartData, node_index_update_ne σ ha]) (GenericFiberSampling.affinePoint_ne_zero (K := K) _)).trans_eq
         (congrArg₂ (· + ·) (hr _) (hr _))
     rw [hr]
     nlinarith
@@ -153,15 +153,15 @@ theorem choose_samples : sampledFiberAverageEstimate := by
     rw [expect_add_distrib, e, zero_add] at le
     exact le.trans (expect_le univ_nonempty fun σ _ => bound σ)
   obtain ⟨σ, -, hσ⟩ := exists_le_of_expect_le univ_nonempty mean
-  refine ⟨branchSpace σ, D σ, nodeIndex_mem σ, fun a => rfl, fun a => rfl, fun a => rfl, ?_⟩
-  have norm : ∀ x : ℕ, norm2 (h σ x) ^ 2 = G σ := fun x => ((D σ).supportFiltration.generic_self_eq_fiber_norm_sq (GenericFiberSampling.pointToModel_ne_zero _)).symm
+  refine ⟨sampleNodeIndex σ, D σ, nodeIndex_mem σ, fun a => rfl, fun a => rfl, fun a => rfl, ?_⟩
+  have norm : ∀ x : ℕ, norm2 (h σ x) ^ 2 = G σ := fun x => ((D σ).supportFiltration.generic_self_eq_fiber_norm_sq (GenericFiberSampling.affinePoint_ne_zero _)).symm
   have term : ∀ s : Fin (k * m'), dist (z (s + 1)) ((k : ℝ≥0)⁻¹ • h σ (s + 1)) ^ 2 =
       r ^ 2 + (k : ℝ)⁻¹ ^ 2 * G σ - 2 * (k : ℝ)⁻¹ * pairing2 (z (s + 1)) (h σ (s + 1)) := fun s => by
     rw [dist_sq_eq_norm_sq_sub_inner, normOf_smul, inner_smul_right2, hr, mul_pow, norm]
     push_cast
     ring
   have zero : norm2 ((k : ℝ≥0)⁻¹ • (D σ).supportFiltration.eval2 (0, 1)) ^ 2 = (k : ℝ)⁻¹ ^ 2 * G σ := by
-    rw [normOf_smul, mul_pow, ← (D σ).supportFiltration.generic_self_eq_fiber_norm_sq (GenericFiberSampling.pointToModel_ne_zero _)]
+    rw [normOf_smul, mul_pow, ← (D σ).supportFiltration.generic_self_eq_fiber_norm_sq (GenericFiberSampling.affinePoint_ne_zero _)]
     push_cast
     rfl
   have : NeZero (k * m') := ⟨Nat.mul_ne_zero hk.ne' hm.ne'⟩

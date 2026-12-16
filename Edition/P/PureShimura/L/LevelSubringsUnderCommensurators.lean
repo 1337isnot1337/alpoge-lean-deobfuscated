@@ -54,7 +54,7 @@ theorem constants_le_comap_action (h : constantLift W.F O ≤ T) : constantLift 
 variable (A : W.FieldOfDefinition H N)
 include A
 theorem polynomial_action_of_commensurator (k : IsBoundedIsogeny D D d α) (o : W.PolynomialAction O M i S) (o' : W.PolynomialAction O' M' i' S') (n : W.ζ 1 i ≠ 0) (n' : W.ζ 1 i' ≠ 0) (f' : ∀ l, W.f i' l ∈ S')
-    (hL : FrobeniusData L) (e : M ∣ L) (e' : M' * d ^ 2 ∣ L) (r : S ≤ T) (r' : W.pS α S' ≤ T) (v : T ≤ W.logT L)
+    (hL : IsPositiveMultipleOfThree L) (e : M ∣ L) (e' : M' * d ^ 2 ∣ L) (r : S ≤ T) (r' : W.pS α S' ≤ T) (v : T ≤ W.logT L)
     (w : T ≤ W.normalization4 (S ⊔ W.pS α S' ⊔ constantLift W.F ⊤)) : W.PolynomialAction ⊤ L i T := by
   obtain ⟨h, m, hl, h0, hi, ha⟩ := exists_nonzero_invertible_level_element o
   obtain ⟨g, m', hgMem, hgNeZero, gi, ga⟩ := exists_nonzero_invertible_level_element o'

@@ -13,7 +13,7 @@ public import P.Auxiliary.T.TotalVariationAndBoxLawLemmas
 open Filter Topology MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators ENNReal
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 section ImportedGeneralCase
 variable {α β : Type} [MeasurableSpace α] [MeasurableSpace β] [DiscreteMeasurableSpace α] [DiscreteMeasurableSpace β]
@@ -279,4 +279,4 @@ theorem tvDist_pi_box_mod_le_sum {σ : Type} [Fintype σ] (z : σ → ℝ) (Q : 
   exact total_variation_pi_le_sum _ _
 end Box
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

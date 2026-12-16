@@ -13,7 +13,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.E (IntegerObservable IsAdapted renameFamily2)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 SeparatedByPoints)
 
@@ -78,7 +78,7 @@ theorem adapted_inverse_rename_of_left_inverse {𝒜 : Type} {Z : 𝒜 → Integ
     (hoff : IsAdapted (renameFamily2 g Z) (map_mem2 φ Z) π) (hψ : ∀ v, ψ (φ v) = v) : IsAdapted (renameFamily2 g⁻¹ Z) (map_mem2 ψ Z) π := by
   let e : SampleDomain ≃ᵐ SampleDomain :=
     { toEquiv := g.1, measurable_toFun := measurable_renaming g, measurable_invFun := measurable_renaming g⁻¹ }
-  have hP : pairConsistencyIndicator.map e = pairConsistencyIndicator := map_renaming_eq_self g
+  have hP : uniformProductMeasure.map e = uniformProductMeasure := map_renaming_eq_self g
   unfold IsAdapted PrimeCoordinates.prob at hoff ⊢
   refine le_trans (measureReal_mono (s₂ := e ⁻¹' {ω | ∃ α, renameFamily2 g Z α ω ≠ map_mem2 φ Z α ω})
     fun ω hω => ?_) (le_of_eq_of_le ?_ hoff)
@@ -191,7 +191,7 @@ end
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open ArithmeticCore.E (IntegerObservable IsAdapted renameFamily2)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 
@@ -232,7 +232,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E.InfiniteDepthScaling (SeparatedByPoints)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
@@ -242,9 +242,9 @@ private theorem paired_rows_separated {ι : Type} {dep : ι → ℕ} :
 
 private theorem paired_weight_comparison_of_le {ι : Type} {dep : ι → ℕ} {n : ℕ} (s t : SignedDigitExpansion dep → ℝ≥0)
     (ξ : ℝ≥0) (β : SignedDigitExpansion dep) (hst : s β ≤ t β) (l : ℕ) :
-    level2 (fun j : Fin n => (ξ • G.wt (n := n) dep s t) ((β, false), j)) l ≤
-      level2 (fun j : Fin n => (ξ • G.wt (n := n) dep s t) ((β, true), j)) l := by
-  unfold level2
+    tailWeight (fun j : Fin n => (ξ • G.wt (n := n) dep s t) ((β, false), j)) l ≤
+      tailWeight (fun j : Fin n => (ξ • G.wt (n := n) dep s t) ((β, true), j)) l := by
+  unfold tailWeight
   have hmul : ξ * s β ≤ ξ * t β := by gcongr
   refine Finset.sum_le_sum fun j _ => ?_
   simp only [Pi.smul_apply, smul_eq_mul, G.wt, Bool.false_eq_true, ite_true, ite_false]
@@ -279,7 +279,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 SeparatedByPoints)
 

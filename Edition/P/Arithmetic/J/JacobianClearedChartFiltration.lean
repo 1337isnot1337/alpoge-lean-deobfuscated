@@ -61,7 +61,7 @@ private lemma aeval_reducedCoeffs_eq {p : ℕ} {K A : Type} [Field K] [CommRing 
     (η : Fin n × Fin M → ChartPolynomial (MvPolynomial (Fin n) K) n M) (q : ChartPolynomial (MvPolynomial (Fin n) K) n M)
     (x₀ : Fin n → A) (g y : Fin n × Fin M → A)
     (hη : ∀ v, aeval x₀ Δ ^ (2 * chartVariableWeight p v) * y v = eval₂ (aeval x₀).toRingHom g (η v))
-    (hw : WittAuxiliary.WeightedDegeneration (chartVariableWeight p) w q) :
+    (hw : WittAuxiliary.WeightedDegreeAtMost (chartVariableWeight p) w q) :
     eval₂ (aeval x₀).toRingHom g (reducedCoeffs p K D w Δ η q) = aeval x₀ Δ ^ (2 * w) *
       ∑ b ∈ q.support, aeval x₀ (q.coeff b) *
         (∏ i, x₀ i ^ (D * p ^ M - Finsupp.weight (rowPrimePowerWeight p i) b)) * ∏ v ∈ b.support, y v ^ b v := by
@@ -154,9 +154,9 @@ private lemma totalDegree_det_le2 {R : Type} [CommRing R] {n : ℕ}
   · rwa [Units.neg_smul, one_smul, totalDegree_neg]
 
 private lemma weightedDegeneration_pow {ι R : Type} [CommRing R] {w : ι → ℕ} {N : ℕ} {P : MvPolynomial ι R}
-    (h : WeightedDegeneration w N P) (k : ℕ) : WeightedDegeneration w (k * N) (P ^ k) := by
+    (h : WeightedDegreeAtMost w N P) (k : ℕ) : WeightedDegreeAtMost w (k * N) (P ^ k) := by
   induction k with
-  | zero => simpa using WeightedDegeneration.C (w := w) 0 (1 : R)
+  | zero => simpa using WeightedDegreeAtMost.C (w := w) 0 (1 : R)
   | succ k ih => rw [pow_succ, Nat.succ_mul]; exact ih.mul h
 
 private lemma weight_homogenizedWittCoeff_eq_sum {p n m : ℕ} (b : Fin n × Fin m →₀ ℕ) :
@@ -208,12 +208,12 @@ private lemma totalDegree_coeff_reducedCoeffs_le (p : ℕ) (K : Type) [Field K] 
 
 private lemma weightedDegeneration_reducedCoeffs (p : ℕ) (K : Type) [Field K] {n m : ℕ} (D w N : ℕ)
     (Δ : MvPolynomial (Fin n) K) (η : Fin n × Fin m → ChartPolynomial (MvPolynomial (Fin n) K) n m)
-    (q : ChartPolynomial (MvPolynomial (Fin n) K) n m) (hη : ∀ v, WeightedDegeneration (chartVariableWeight p) (chartVariableWeight p v) (η v))
+    (q : ChartPolynomial (MvPolynomial (Fin n) K) n m) (hη : ∀ v, WeightedDegreeAtMost (chartVariableWeight p) (chartVariableWeight p v) (η v))
     (hwt : ∀ b ∈ q.support, Finsupp.weight (chartVariableWeight p) b ≤ N) :
-    WeightedDegeneration (chartVariableWeight p) N (reducedCoeffs p K D w Δ η q) := by
+    WeightedDegreeAtMost (chartVariableWeight p) N (reducedCoeffs p K D w Δ η q) := by
   unfold reducedCoeffs
-  refine WeightedDegeneration.sum2 fun b hb => ?_
-  refine ((WeightedDegeneration.C 0 _).mul (WeightedDegeneration.abelianProd fun v _ => weightedDegeneration_pow (hη v) (b v))).mono ?_
+  refine WeightedDegreeAtMost.sum2 fun b hb => ?_
+  refine ((WeightedDegreeAtMost.C 0 _).mul (WeightedDegreeAtMost.finset_prod fun v _ => weightedDegeneration_pow (hη v) (b v))).mono ?_
   rw [zero_add, ← weight_homogenizedWittCoeff_eq_sum]
   exact hwt b hb
 
@@ -245,7 +245,7 @@ private lemma mem_weightAtMost_of_le6 {γ γ' : ℝ} (h : γ ≤ γ') {Q : Coord
 
 private lemma mem_weightAtLeast_of_le {γ γ' : ℝ} (h : γ' ≤ γ) {Q : CoordPolynomial K dep} (hQ : Q ∈ weightAtLeast p dep K ω γ) :
     Q ∈ weightAtLeast p dep K ω γ' :=
-  mem_weightedDegGeOne.2 fun a ha => h.trans (mem_weightedDegGeOne.1 hQ a ha)
+  mem_weightAtLeast_iff.2 fun a ha => h.trans (mem_weightAtLeast_iff.1 hQ a ha)
 
 private lemma eq_zero_of_mem_support_C2 {r : K} {a : WittMultiIndex dep} (ha : a ∈ (C r : CoordPolynomial K dep).support) :
     a = 0 := by
@@ -263,7 +263,7 @@ private lemma prod_mem_weight_bounds {α : Type} (s : Finset α) (f : α → Coo
   induction s using Finset.induction_on with
   | empty =>
     rw [Finset.prod_empty, Finset.sum_empty, ← C_1]
-    exact ⟨C_mem_weightAtMost_zero2 1, mem_weightedDegGeOne.2 fun _ ha => by rw [eq_zero_of_mem_support_C2 ha, indexWeight, map_zero]⟩
+    exact ⟨C_mem_weightAtMost_zero2 1, mem_weightAtLeast_iff.2 fun _ ha => by rw [eq_zero_of_mem_support_C2 ha, indexWeight, map_zero]⟩
   | insert i s hi ih =>
     rw [Finset.prod_insert hi, Finset.sum_insert hi]
     obtain ⟨h1, h2⟩ := ih fun j hj => h j (by simp [hj])
@@ -279,7 +279,7 @@ private lemma X_pow_mem_weight_bounds (v : CoordIndex dep) (c : ℕ) :
     simp only [one_ne_zero, ↓reduceIte, Finset.mem_singleton] at ha
     subst ha
     simp [indexWeight, Finsupp.weight_apply, Finsupp.sum_single_index]
-  exact ⟨mem_weightAtMost_iff.2 fun a ha => (h a ha).le, mem_weightedDegGeOne.2 fun a ha => (h a ha).ge⟩
+  exact ⟨mem_weightAtMost_iff.2 fun a ha => (h a ha).le, mem_weightAtLeast_iff.2 fun a ha => (h a ha).ge⟩
 
 end Auxiliary48
 
@@ -435,12 +435,12 @@ theorem chart_filtration_of_low_row_vanishing (p : ℕ) [Fact p.Prime] (K σ ν 
       (evalWittPolynomial p K x (Matrix.of fun i j => pderiv j (reindexPolynomials e ρ i)).det).coeff 0 ^
           (2 * chartVariableWeight p v) * (x v.1).coeff (v.2 + 1) = eval₂ (aeval fun l => (x l).coeff 0).toRingHom
         (fun v' => (evalWittPolynomial p K x (reindexPolynomials e ρ v'.1)).coeff (v'.2 + 1)) (η v))
-    (hBounds24 : ∀ v, WeightedDegeneration (chartVariableWeight p) (chartVariableWeight p v) (η v) ∧
+    (hBounds24 : ∀ v, WeightedDegreeAtMost (chartVariableWeight p) (chartVariableWeight p v) (η v) ∧
       ∀ b, ((η v).coeff b).totalDegree ≤ 4 * (card (σ ⊕ ν) + 1) * (2 ^ δ + 1) * chartVariableWeight p v)
     (hg : card (σ ⊕ ν) ≤ g) (hρ : ∀ i, (ρ i).totalDegree ≤ 2 ^ δ)
     (q : ChartPolynomial (MvPolynomial (Fin (card (σ ⊕ ν))) K) (card (σ ⊕ ν)) (2 ^ l))
     (hq : ∀ b, q.coeff b ∈ wittCoeffSpace p K (card (σ ⊕ ν)) (2 ^ l))
-    (hw : WeightedDegeneration (chartVariableWeight p) (g * 2 ^ l * (l + 10 * g + 10) * p ^ 2 ^ l) q)
+    (hw : WeightedDegreeAtMost (chartVariableWeight p) (g * 2 ^ l * (l + 10 * g + 10) * p ^ 2 ^ l) q)
     (hWeightLarge : ∀ b, (∃ i, Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l) →
       (reducedCoeffs p K (l + 10 * g + 10) (g * 2 ^ l * (l + 10 * g + 10) * p ^ 2 ^ l)
         (reductionDet (p := p) (reindexPolynomials e ρ)) η q).coeff b = 0) :
@@ -497,7 +497,7 @@ theorem chart_filtration_of_low_row_vanishing (p : ℕ) [Fact p.Prime] (K σ ν 
     refine Finset.sup_le fun a ha => ?_
     rw [Finsupp.sum_fintype _ _ (fun _ => rfl)]
     exact (Finset.sum_le_sum (g := fun _ => p ^ 2 ^ l) fun i _ => hmem ha i).trans (by simp)
-  have hR2 : WeightedDegeneration (chartVariableWeight p) (g * 2 ^ l * (l + 10 * g + 10) * p ^ 2 ^ l) R :=
+  have hR2 : WeightedDegreeAtMost (chartVariableWeight p) (g * 2 ^ l * (l + 10 * g + 10) * p ^ 2 ^ l) R :=
     weightedDegeneration_reducedCoeffs p K _ _ _ _ η q (fun v => (hBounds24 v).1) (fun b hb => hw b hb)
   have hfl : ∀ c : MvPolynomial (Fin (card (σ ⊕ ν))) K,
       (aeval fun l => (x l).coeff 0).toRingHom c ∈

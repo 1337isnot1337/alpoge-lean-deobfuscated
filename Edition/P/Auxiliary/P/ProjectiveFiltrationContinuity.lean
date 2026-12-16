@@ -1,6 +1,6 @@
 /- Reading edition
-Extends continuous inequalities from generated projective filtrations to arbitrary ones
-and proves continuity of local pairings and generic fibers using Lipschitz bounds.
+Density and truncation give the local pairing against z a Lipschitz constant ‖z‖
+in the projective filtration. Evaluation at a fixed point is 1-Lipschitz.
 -/
 
 module
@@ -26,8 +26,8 @@ theorem le_of_le_on_generated_pairs {F G : ProjectiveFiltration Λ M → Project
         G (c.generatedFiltration Λ f) (c'.generatedFiltration Λ f)) (ξ η : ProjectiveFiltration Λ M) :
     F ξ η ≤ G ξ η := by
   refine (isClosed_le hF hG).closure_subset (a := (ξ, η)) (Metric.mem_closure_iff.2 fun ε hε => ?_)
-  obtain ⟨f, -, c, c', hCurveSpec, hTangentSpec⟩ := ProjectiveFiltration.exists_analytic_tangent_curve ξ η (half_pos hε) 0
-  exact ⟨(c.generatedFiltration Λ f, c'.generatedFiltration Λ f), h f c c', (max_le hCurveSpec hTangentSpec).trans_lt (half_lt_self hε)⟩
+  obtain ⟨f, -, c, c', hApproxXi, hApproxEta⟩ := ProjectiveFiltration.exists_joint_generated_approx ξ η (half_pos hε) 0
+  exact ⟨(c.generatedFiltration Λ f, c'.generatedFiltration Λ f), h f c c', (max_le hApproxXi hApproxEta).trans_lt (half_lt_self hε)⟩
 
 theorem le_of_le_on_generated {F G : ProjectiveFiltration Λ M → ℝ} (hF : Continuous F) (hG : Continuous G)
     (h : ∀ f (c : SaturatedFiltration M), F (c.generatedFiltration Λ f) ≤ G (c.generatedFiltration Λ f)) (ξ :
@@ -56,8 +56,8 @@ theorem local_pairing_sub_le_norm_mul_dist : ProjectiveFiltration.localPairing s
 @[fun_prop] theorem continuous_localPairing : Continuous (ProjectiveFiltration.localPairing s z : ProjectiveFiltration Λ M → ℝ) :=
   (LipschitzWith.of_le_add_mul' (norm2 z) fun ξ η => sub_le_iff_le_add'.1 (local_pairing_sub_le_norm_mul_dist ξ η s z)).continuous
 
-theorem continuous_genericFiber : Continuous fun ξ : ProjectiveFiltration Λ M => ξ.eval2 s :=
-  (LipschitzWith.mk_one fun ξ η => ProjectiveFiltration.dist_genericFiber_le ξ η s).continuous
+theorem continuous_eval : Continuous fun ξ : ProjectiveFiltration Λ M => ξ.eval2 s :=
+  (LipschitzWith.mk_one fun ξ η => ProjectiveFiltration.dist_eval_le ξ η s).continuous
 
 end GeneratedLocalPairing
 end LocalModels

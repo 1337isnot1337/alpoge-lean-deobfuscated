@@ -1,7 +1,7 @@
 /- Reading edition
-Proves closure of weighted degree and order bounds under algebra operations, relates them
-to a grading polynomial and divisibility, and builds weight filtrations through which
-evaluation of homogeneous polynomials lands.
+Proves closure of weighted degree and order bounds, relates them to gradingPoly
+(giving divisibility results over domains), defines weightFiltration2, and bounds
+aeval of homogeneous (or weight ≤ x for monotone Φ.F) polynomials in any Filtration2.
 -/
 
 module
@@ -39,19 +39,19 @@ end WeightedBounds
 
 open WeightedBounds
 
-theorem WeightedDegeneration.mono {N N' : ℕ} {P : MvPolynomial σ R} (h : WeightedDegeneration w N P) (hN :
-    N ≤ N') : WeightedDegeneration w N' P :=
+theorem WeightedDegreeAtMost.mono {N N' : ℕ} {P : MvPolynomial σ R} (h : WeightedDegreeAtMost w N P) (hN :
+    N ≤ N') : WeightedDegreeAtMost w N' P :=
   fun a ha => (h a ha).trans hN
 theorem WeightedOrderAtLeast.mono {s s' : ℕ} {P : MvPolynomial σ R} (h : WeightedOrderAtLeast w s P) (hs :
     s' ≤ s) : WeightedOrderAtLeast w s' P :=
   fun a ha => hs.trans (h a ha)
-theorem WeightedDegeneration.topPath (N : ℕ) : WeightedDegeneration w N (0 : MvPolynomial σ R) := fun a ha => by simp at ha
-theorem WeightedOrderAtLeast.topPath (s : ℕ) : WeightedOrderAtLeast w s (0 : MvPolynomial σ R) := fun a ha => by simp at ha
-theorem WeightedOrderAtLeast.map_const_bot (P : MvPolynomial σ R) : WeightedOrderAtLeast w 0 P := fun _ _ => Nat.zero_le _
-theorem WeightedDegeneration.C (N : ℕ) (c : R) : WeightedDegeneration w N (C c : MvPolynomial σ R) := fun a ha => by
+theorem WeightedDegreeAtMost.zero_poly (N : ℕ) : WeightedDegreeAtMost w N (0 : MvPolynomial σ R) := fun a ha => by simp at ha
+theorem WeightedOrderAtLeast.zero_poly (s : ℕ) : WeightedOrderAtLeast w s (0 : MvPolynomial σ R) := fun a ha => by simp at ha
+theorem WeightedOrderAtLeast.zero_bound (P : MvPolynomial σ R) : WeightedOrderAtLeast w 0 P := fun _ _ => Nat.zero_le _
+theorem WeightedDegreeAtMost.C (N : ℕ) (c : R) : WeightedDegreeAtMost w N (C c : MvPolynomial σ R) := fun a ha => by
   rw [eq_zero_of_mem_support_C ha]; simp
-theorem WeightedDegeneration.add {N : ℕ} {P Q : MvPolynomial σ R} (h : WeightedDegeneration w N P) (h' :
-    WeightedDegeneration w N Q) : WeightedDegeneration w N (P + Q) := by
+theorem WeightedDegreeAtMost.add {N : ℕ} {P Q : MvPolynomial σ R} (h : WeightedDegreeAtMost w N P) (h' :
+    WeightedDegreeAtMost w N Q) : WeightedDegreeAtMost w N (P + Q) := by
   classical
   intro a ha
   rcases Finset.mem_union.mp (support_add ha) with h1 | h1
@@ -62,21 +62,21 @@ theorem WeightedOrderAtLeast.add {s : ℕ} {P Q : MvPolynomial σ R} (h : Weight
   intro a ha
   rcases Finset.mem_union.mp (support_add ha) with h1 | h1
   exacts [h a h1, h' a h1]
-theorem WeightedDegeneration.neg2 {N : ℕ} {P : MvPolynomial σ R} (h : WeightedDegeneration w N P) : WeightedDegeneration w N (-P) :=
+theorem WeightedDegreeAtMost.neg2 {N : ℕ} {P : MvPolynomial σ R} (h : WeightedDegreeAtMost w N P) : WeightedDegreeAtMost w N (-P) :=
   fun a ha => h a (by simpa using ha)
 theorem WeightedOrderAtLeast.neg2 {s : ℕ} {P : MvPolynomial σ R} (h : WeightedOrderAtLeast w s P) : WeightedOrderAtLeast w s (-P) :=
   fun a ha => h a (by simpa using ha)
-theorem WeightedDegeneration.smul {N : ℕ} {P : MvPolynomial σ R} (c : R) (h : WeightedDegeneration w N P) :
-    WeightedDegeneration w N (c • P) := by
+theorem WeightedDegreeAtMost.smul {N : ℕ} {P : MvPolynomial σ R} (c : R) (h : WeightedDegreeAtMost w N P) :
+    WeightedDegreeAtMost w N (c • P) := by
   intro a ha; apply h; rw [mem_support_iff] at ha ⊢; intro h0; apply ha; simp [coeff_smul, h0]
 theorem WeightedOrderAtLeast.smul {s : ℕ} {P : MvPolynomial σ R} (c : R) (h : WeightedOrderAtLeast w s P) :
     WeightedOrderAtLeast w s (c • P) := by
   intro a ha; apply h; rw [mem_support_iff] at ha ⊢; intro h0; apply ha; simp [coeff_smul, h0]
-theorem WeightedDegeneration.sum2 {ι : Type*} {t : Finset ι} {N : ℕ} {P : ι → MvPolynomial σ R}
-    (h : ∀ i ∈ t, WeightedDegeneration w N (P i)) : WeightedDegeneration w N (∑ i ∈ t, P i) := by
+theorem WeightedDegreeAtMost.sum2 {ι : Type*} {t : Finset ι} {N : ℕ} {P : ι → MvPolynomial σ R}
+    (h : ∀ i ∈ t, WeightedDegreeAtMost w N (P i)) : WeightedDegreeAtMost w N (∑ i ∈ t, P i) := by
   classical
   induction t using Finset.induction_on with
-  | empty => simpa using WeightedDegeneration.topPath N
+  | empty => simpa using WeightedDegreeAtMost.zero_poly N
   | insert i t hi ih =>
     rw [Finset.sum_insert hi]
     exact (h i (by simp)).add (ih fun j hj => h j (by simp [hj]))
@@ -84,12 +84,12 @@ theorem WeightedOrderAtLeast.sum2 {ι : Type*} {t : Finset ι} {s : ℕ} {P : ι
     (h : ∀ i ∈ t, WeightedOrderAtLeast w s (P i)) : WeightedOrderAtLeast w s (∑ i ∈ t, P i) := by
   classical
   induction t using Finset.induction_on with
-  | empty => simpa using WeightedOrderAtLeast.topPath s
+  | empty => simpa using WeightedOrderAtLeast.zero_poly s
   | insert i t hi ih =>
     rw [Finset.sum_insert hi]
     exact (h i (by simp)).add (ih fun j hj => h j (by simp [hj]))
-theorem WeightedDegeneration.mul {N N' : ℕ} {P Q : MvPolynomial σ R} (h : WeightedDegeneration w N P) (h' : WeightedDegeneration w N' Q) :
-    WeightedDegeneration w (N + N') (P * Q) := by
+theorem WeightedDegreeAtMost.mul {N N' : ℕ} {P Q : MvPolynomial σ R} (h : WeightedDegreeAtMost w N P) (h' : WeightedDegreeAtMost w N' Q) :
+    WeightedDegreeAtMost w (N + N') (P * Q) := by
   classical
   intro a ha
   obtain ⟨b, hb, c, hc, rfl⟩ := Finset.mem_add.mp (support_mul P Q ha)
@@ -100,24 +100,24 @@ theorem WeightedOrderAtLeast.mul {s s' : ℕ} {P Q : MvPolynomial σ R} (h : Wei
   intro a ha
   obtain ⟨b, hb, c, hc, rfl⟩ := Finset.mem_add.mp (support_mul P Q ha)
   rw [map_add]; exact add_le_add (h b hb) (h' c hc)
-theorem WeightedDegeneration.abelianProd {ι : Type*} {t : Finset ι} {N : ι → ℕ} {P : ι → MvPolynomial σ R}
-    (h : ∀ i ∈ t, WeightedDegeneration w (N i) (P i)) : WeightedDegeneration w (∑ i ∈ t, N i) (∏ i ∈ t, P i) := by
+theorem WeightedDegreeAtMost.finset_prod {ι : Type*} {t : Finset ι} {N : ι → ℕ} {P : ι → MvPolynomial σ R}
+    (h : ∀ i ∈ t, WeightedDegreeAtMost w (N i) (P i)) : WeightedDegreeAtMost w (∑ i ∈ t, N i) (∏ i ∈ t, P i) := by
   classical
   induction t using Finset.induction_on with
-  | empty => simpa using (WeightedDegeneration.C (w := w) 0 (1 : R))
+  | empty => simpa using (WeightedDegreeAtMost.C (w := w) 0 (1 : R))
   | insert i t hi ih =>
     rw [Finset.prod_insert hi, Finset.sum_insert hi]
     exact (h i (by simp)).mul (ih fun j hj => h j (by simp [hj]))
-theorem WeightedOrderAtLeast.abelianProd {ι : Type*} {t : Finset ι} {s : ι → ℕ} {P : ι → MvPolynomial σ R}
+theorem WeightedOrderAtLeast.finset_prod {ι : Type*} {t : Finset ι} {s : ι → ℕ} {P : ι → MvPolynomial σ R}
     (h : ∀ i ∈ t, WeightedOrderAtLeast w (s i) (P i)) : WeightedOrderAtLeast w (∑ i ∈ t, s i) (∏ i ∈ t, P i) := by
   classical
   induction t using Finset.induction_on with
-  | empty => simpa using (WeightedOrderAtLeast.map_const_bot (w := w) (1 : MvPolynomial σ R))
+  | empty => simpa using (WeightedOrderAtLeast.zero_bound (w := w) (1 : MvPolynomial σ R))
   | insert i t hi ih =>
     rw [Finset.prod_insert hi, Finset.sum_insert hi]
     exact (h i (by simp)).mul (ih fun j hj => h j (by simp [hj]))
-theorem weighted_degree_iff_total (N : ℕ) (P : MvPolynomial σ R) : WeightedDegeneration w N P ↔ weightedTotalDegree w P ≤ N := by
-  simp [WeightedDegeneration, weightedTotalDegree, Finset.sup_le_iff]
+theorem weighted_degree_iff_total (N : ℕ) (P : MvPolynomial σ R) : WeightedDegreeAtMost w N P ↔ weightedTotalDegree w P ≤ N := by
+  simp [WeightedDegreeAtMost, weightedTotalDegree, Finset.sup_le_iff]
 
 namespace WeightedBounds
 variable (w) in
@@ -193,17 +193,17 @@ theorem order_iff_X_pow_dvd (s : ℕ) (P : MvPolynomial σ R) :
 
 open Classical in
 theorem mem_supported_iff_weighted (t : Set σ) (P : MvPolynomial σ R) :
-    P ∈ supported R t ↔ WeightedDegeneration (fun v => if v ∈ t then 0 else 1) 0 P := by
+    P ∈ supported R t ↔ WeightedDegreeAtMost (fun v => if v ∈ t then 0 else 1) 0 P := by
   rw [mem_supported]
   constructor
   · intro h a ha
     rw [Nat.le_zero, Finsupp.weight_apply, Finsupp.sum]
     apply Finset.sum_eq_zero
-    intro v hWitness
-    have : v ∈ t := h (Finset.mem_coe.2 ((mem_vars v).2 ⟨a, ha, hWitness⟩))
+    intro v hvSupport
+    have : v ∈ t := h (Finset.mem_coe.2 ((mem_vars v).2 ⟨a, ha, hvSupport⟩))
     simp [this]
-  · intro h v hWitness
-    obtain ⟨a, ha, hva⟩ := (mem_vars v).1 (Finset.mem_coe.1 hWitness)
+  · intro h v hvVars
+    obtain ⟨a, ha, hva⟩ := (mem_vars v).1 (Finset.mem_coe.1 hvVars)
     by_contra hvt
     have h1 := h a ha
     rw [Nat.le_zero, Finsupp.weight_apply, Finsupp.sum, Finset.sum_eq_zero_iff] at h1
@@ -216,15 +216,15 @@ theorem weightedTotalDegree_mul [IsDomain R] {P Q : MvPolynomial σ R} (hP : P �
     weightedTotalDegree w (P * Q) = weightedTotalDegree w P + weightedTotalDegree w Q := by
   rw [← natDegree_gradingPoly (mul_ne_zero hP hQ), ← natDegree_gradingPoly hP, ← natDegree_gradingPoly hQ, map_mul]
   exact Polynomial.natDegree_mul (fun h => hP (eq_zero_of_gradingPoly_eq_zero h)) (fun h => hQ (eq_zero_of_gradingPoly_eq_zero h))
-theorem WeightedDegeneration.of_dvd3 [IsDomain R] {N : ℕ} {P Q : MvPolynomial σ R} (h : WeightedDegeneration w N P) (hP : P ≠ 0)
-    (hd : Q ∣ P) : WeightedDegeneration w N Q := by
+theorem WeightedDegreeAtMost.of_dvd3 [IsDomain R] {N : ℕ} {P Q : MvPolynomial σ R} (h : WeightedDegreeAtMost w N P) (hP : P ≠ 0)
+    (hd : Q ∣ P) : WeightedDegreeAtMost w N Q := by
   obtain ⟨S, rfl⟩ := hd
   have hQ : Q ≠ 0 := left_ne_zero_of_mul hP
   have hS : S ≠ 0 := right_ne_zero_of_mul hP
   rw [weighted_degree_iff_total] at h ⊢
   rw [weightedTotalDegree_mul hQ hS] at h
   omega
-theorem WeightedOrderAtLeast.of_const_mul_error [IsDomain R] {s : ℕ} {P U : MvPolynomial σ R} (h : WeightedOrderAtLeast w s (U * P))
+theorem WeightedOrderAtLeast.of_mul_constantCoeff_ne_zero [IsDomain R] {s : ℕ} {P U : MvPolynomial σ R} (h : WeightedOrderAtLeast w s (U * P))
     (hU : constantCoeff U ≠ 0) : WeightedOrderAtLeast w s P := by
   rw [order_iff_X_pow_dvd] at h ⊢
   rw [map_mul] at h
@@ -271,7 +271,7 @@ theorem weight_nat_cast (a : σ →₀ ℕ) :
     Finsupp.weight (fun v => (w v : ℤ)) a = (Finsupp.weight w a : ℕ) := by
   simp [Finsupp.weight_apply, Finsupp.sum, Nat.cast_sum, nsmul_eq_mul]
 theorem mem_weightFiltration_iff_degree {N : ℕ} {P : MvPolynomial σ R} :
-    P ∈ (weightFiltration2 R fun v => (w v : ℤ)).F N ↔ WeightedDegeneration w N P := by
+    P ∈ (weightFiltration2 R fun v => (w v : ℤ)).F N ↔ WeightedDegreeAtMost w N P := by
   rw [mem_weightFiltration_iff]
   refine forall₂_congr fun a _ => ?_
   rw [weight_nat_cast, Nat.cast_le]
@@ -293,7 +293,7 @@ theorem Filtration2.pow {S : Type*} [CommRing S] (Φ : Filtration2 S) {x : ℤ} 
     rw [pow_succ]
     convert this using 2
     push_cast; ring
-theorem Filtration2.abelianProd {S ι : Type*} [CommRing S] (Φ : Filtration2 S) {t : Finset ι} {x : ι → ℤ} {a : ι → S}
+theorem Filtration2.prod_mem {S ι : Type*} [CommRing S] (Φ : Filtration2 S) {t : Finset ι} {x : ι → ℤ} {a : ι → S}
     (h : ∀ i ∈ t, a i ∈ Φ.F (x i)) : ∏ i ∈ t, a i ∈ Φ.F (∑ i ∈ t, x i) := by
   classical
   induction t using Finset.induction_on with
@@ -311,7 +311,7 @@ theorem Filtration2.term {S : Type*} [CommRing S] [Algebra R S] (Φ : Filtration
     (hg : ∀ v ∈ P.vars, g v ∈ Φ.F (u v)) (a : σ →₀ ℕ) (ha : a ∈ P.support) :
     algebraMap R S (AddMonoidAlgebra.coeff P a) * ∏ i ∈ a.support, g i ^ a i ∈ Φ.F (Finsupp.weight u a) := by
   have h2 : ∏ i ∈ a.support, g i ^ a i ∈ Φ.F (∑ i ∈ a.support, (a i : ℤ) * u i) :=
-    WittAuxiliary.Filtration2.abelianProd Φ fun i hi => WittAuxiliary.Filtration2.pow Φ (hg i ((mem_vars i).2 ⟨a, ha, hi⟩)) (a i)
+    WittAuxiliary.Filtration2.prod_mem Φ fun i hi => WittAuxiliary.Filtration2.pow Φ (hg i ((mem_vars i).2 ⟨a, ha, hi⟩)) (a i)
   have := Φ.mul (hR (AddMonoidAlgebra.coeff P a)) h2
   rw [zero_add] at this
   convert this using 2

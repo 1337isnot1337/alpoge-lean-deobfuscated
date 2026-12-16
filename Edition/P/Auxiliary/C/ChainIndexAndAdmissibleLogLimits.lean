@@ -14,7 +14,7 @@ import P.Auxiliary.C.CongruenceLevelBound
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ExpBounds
+namespace AuxiliaryTheory.GrowthScaleModels.ExpBounds
 open GrowthScale
 variable {R : GrowthScale}
 
@@ -153,4 +153,4 @@ theorem chain_property_of_depth_lt (hn : 0 < R.n) (hWithinBounds3 : 𝔭.withinB
           mul_le_mul_of_nonneg_right hm' (Real.exp_pos _).le
       _ = _ := by ring
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ExpBounds
+end AuxiliaryTheory.GrowthScaleModels.ExpBounds

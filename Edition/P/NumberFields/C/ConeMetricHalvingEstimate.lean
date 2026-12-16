@@ -9,7 +9,7 @@ import P.Auxiliary.M.MetricConeInnerProductsAndAddition
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
 
 theorem cone_halving_distance_bound : ConeHalvingDistanceBound := by
   intro X _ _ _ y z r e hr hd hRadiusCondition he

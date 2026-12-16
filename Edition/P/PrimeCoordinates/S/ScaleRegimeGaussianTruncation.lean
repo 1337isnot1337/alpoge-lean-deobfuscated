@@ -52,7 +52,7 @@ private theorem ceil_moment_factor_le_exp_neg {t σ a : ℝ} (ht : 2 ≤ t) (ha 
     _ = Real.exp (-⌈t⌉₊) := by rw [← Real.exp_nat_mul, mul_neg_one]
     _ ≤ Real.exp (-t) := Real.exp_le_exp.2 (neg_le_neg (Nat.le_ceil t))
 theorem _root_.ArithmeticCore.Scales.eventually_dist_truncate_le_rate (c : ℕ)
-    (hBeLower2 : 4 * c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ {L : Type} [CompleteValuedLattice L] (x : Filtration2 L) (a : ℝ≥0), HasGaussianMoments x →
+    (hBeLower2 : 4 * c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ {L : Type} [CompleteValuedLattice L] (x : Filtration2 L) (a : ℝ≥0), HasGaussianEvenMomentBounds x →
     (a : ℝ) ≤ s.lam ^ c → 10 * √(ArithmeticCore.Scales.encoding_of_combined_input s) * norm2 x ≤ a → dist x (x.truncate2 a) ≤ s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.Scales.eventually_log_J_le,
     ArithmeticCore.Scales.eventually_scale_pos,
@@ -69,7 +69,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_dist_truncate_le_rate (c : ℕ)
     exact (invLambdaPow c).le
   refine (pow_le_pow_iff_left₀ dist_nonneg (invLambdaPow c).le two_ne_zero).1 ?_
   calc dist x (x.truncate2 a) ^ 2 ≤ a ^ 2 * (2 * ⌈(ArithmeticCore.Scales.encoding_of_combined_input s)⌉₊ * norm2 x ^ 2 / a ^ 2) ^ ⌈(ArithmeticCore.Scales.encoding_of_combined_input s)⌉₊ :=
-        hx.dist_truncate_eq le_rfl pos (Nat.ceil_pos.2 (by linarith))
+        hx.dist_truncate_sq_le le_rfl pos (Nat.ceil_pos.2 (by linarith))
     _ ≤ (s.lam ^ c) ^ 2 * Real.exp (-(ArithmeticCore.Scales.encoding_of_combined_input s)) := by
         gcongr
         exact ceil_moment_factor_le_exp_neg ht pos (normOf_nonneg x) hσ

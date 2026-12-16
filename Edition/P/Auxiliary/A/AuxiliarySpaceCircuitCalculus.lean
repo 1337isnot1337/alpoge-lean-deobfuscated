@@ -23,7 +23,7 @@ noncomputable section
 variable [V₀ : Val]
 lemma bool_indicator_and (p q : Prop) : (indicator2 (p ∧ q) : LaurentPoly) = indicator2 p * indicator2 q := (indicator_mul ..).symm
 lemma indicator_forall_eq_prod {J : Type} [Fintype J] (p : J → Prop) : (indicator2 (∀ j, p j) : LaurentPoly) = ∏ j, indicator2 (p j) := (prod_boolIndicator ..).symm
-lemma Carry2.sum_indicator_eq_mul {A} [Fintype A] {p : A → Prop} {q : Prop} (a : A) (h : ∀ b, p b ↔ b = a ∧ q) :
+lemma Carry2.sum_indicator_of_unique {A} [Fintype A] {p : A → Prop} {q : Prop} (a : A) (h : ∀ b, p b ↔ b = a ∧ q) :
     ∑ b, (indicator2 (p b) : LaurentPoly) = indicator2 q := by
   simp only [h, bool_indicator_and]
   rw [sum_eq_single a (fun b _ hb => by simp [indicator2, hb]) (by simp)]; simp [indicator2]
@@ -49,7 +49,7 @@ lemma comp (h : hasSizeBound s Φ) {g : (κ → F) → ι → F} (hg : ∀ i, De
   cases arg c t
   exacts [e _ _, rfl]
 lemma val {f g k : (ι → F) → F} (hf : DependsOnOneCoord f) (hg : DependsOnOneCoord g) (hk : DependsOnOneCoord k) (p : F → F → F → LaurentPoly)
-    (hp : ∀ a b c, IsSign (p a b c) := by solve_witt_identities) : hasSizeBound 1 fun x => p (f x) (g x) (k x) := by
+    (hp : ∀ a b c, IsSign (p a b c) := by solve_isSign) : hasSizeBound 1 fun x => p (f x) (g x) (k x) := by
   choose q hq using hp
   refine comp (Φ := fun v : Fin 3 → F => p (v 0) (v 1) (v 2)) (g := fun x => ![f x, g x, k x])
     ⟨Empty, Unit, inferInstance, inferInstance, fun _ => Sum.elim .inl fun _ => .inl 0,
@@ -68,15 +68,15 @@ lemma of_has_mono [Nonempty ι] {i : ℕ} {ψ : (κ → F) → SignType × ℤ} 
 omit V₀ in
 lemma lift' {V V' : Val} (h : V.Le V') (H : @hasSizeBound V _ s Φ) : @hasSizeBound V' _ s Φ := by
   obtain ⟨A, C, _, _, arg, rel, h1, h2, h3⟩ := H
-  choose indexChoice r e using fun c => LocalRelation.nonempty_lift_int h (rel c)
-  refine ⟨A, C, _, _, fun c t => arg c (r c t), indexChoice, h1, h2, fun x => (h3 x).trans ?_⟩
+  choose relLifted r e using fun c => LocalRelation.exists_lift_of_le h (rel c)
+  refine ⟨A, C, _, _, fun c t => arg c (r c t), relLifted, h1, h2, fun x => (h3 x).trans ?_⟩
   exact sum_congr rfl fun a _ => prod_congr rfl fun c _ => (e c _).symm
 lemma lift (H : hasPlainSizeBound s Φ) : hasSizeBound s Φ := lift' (Val.empty_le V₀) H
 lemma one2 {f g k : (ι → F) → F} (hf : DependsOnOneCoord f) (hg : DependsOnOneCoord g) (hk : DependsOnOneCoord k) (p : F → F → F → Prop) :
     hasSizeBound 1 fun x => indicator2 (p (f x) (g x) (k x)) := val hf hg hk fun a b c => indicator2 (p a b c)
 lemma prod_sum_size {J : Type} [Fintype J] {s : J → ℕ} {Φ : J → (ι → F) → LaurentPoly} (h : ∀ j, hasSizeBound (s j) (Φ j)) :
     hasSizeBound (∑ j, s j) fun x => ∏ j, Φ j x := by
-  choose A C one_le_I_two one_le_second_constant arg rel h1 h2 h3 using h
+  choose A C instFinA instFinC arg rel h1 h2 h3 using h
   refine ⟨Σ j, A j, Σ j, C j, inferInstance, inferInstance,
     fun c t => (arg c.1 c.2 t).map id (Sigma.mk c.1), fun c => rel c.1 c.2,
     by simpa using sum_le_sum fun j _ => h1 j, by simpa using sum_le_sum fun j _ => h2 j, fun x => ?_⟩
@@ -101,7 +101,7 @@ lemma sum2 {B : Type} [Fintype B] {Φ : (ι ⊕ B → F) → LaurentPoly} (h : h
   rcases arg c t with (_ | _) | _ <;> rfl
 lemma elim {B : Type} [Fintype B] {p : (ι ⊕ B → F) → Prop} {q : (ι → F) → Prop}
     (h : hasSizeBound s fun x => indicator2 (p x)) (f : (ι → F) → B → F) (e : ∀ x b, p (Sum.elim x b) ↔ b = f x ∧ q x) :
-    hasSizeBound (Fintype.card B + s) fun x => indicator2 (q x) := h.sum2.mono le_rfl fun x => Carry2.sum_indicator_eq_mul _ (e x)
+    hasSizeBound (Fintype.card B + s) fun x => indicator2 (q x) := h.sum2.mono le_rfl fun x => Carry2.sum_indicator_of_unique _ (e x)
 end hasSizeBound
 
 lemma Carry2.binary_lt_with_carry (n : ℕ) : ∀ {ι : Type} {a b : (ι → F) → Fin n → F} {ci co : (ι → F) → F}, (∀ i, DependsOnOneCoord fun x => a x i) →
@@ -158,11 +158,11 @@ lemma hasSizeBound.concat_binary_lt [Nonempty ι] {n n'} {a b : (ι → F) → F
     rw [Nat.succ_mul] at this; omega
 
 lemma indicator_eq_one_self (a : F) : indicator2 (a = 1) = a := Comp.indicator_eq_one_eq_self a
-lemma auxiliarySpace_iff : hasSizeBound s Φ ↔ ∃ (A natSmulCancels : Type) (_ : Fintype A) (_ : Fintype natSmulCancels) (arg : natSmulCancels → RelationInput → ι ⊕ A)
-    (rel : natSmulCancels → LocalRelation), card A ≤ s ∧ card natSmulCancels ≤ s ∧
+lemma auxiliarySpace_iff : hasSizeBound s Φ ↔ ∃ (A Constraint : Type) (_ : Fintype A) (_ : Fintype Constraint) (arg : Constraint → RelationInput → ι ⊕ A)
+    (rel : Constraint → LocalRelation), card A ≤ s ∧ card Constraint ≤ s ∧
     ∀ x, Φ x = ∑ a : A → F, ∏ c, (rel c).ev fun t => Sum.elim x a (arg c t) := Iff.rfl
 lemma of_size_le (h : hasSizeBound s Φ) (hs : s ≤ s') : hasSizeBound s' Φ := h.mono hs fun _ => rfl
-lemma congr_fun2 (h : hasSizeBound s Φ) (e : ∀ x, Ψ x = Φ x) : hasSizeBound s Ψ := h.mono le_rfl fun x => (e x).symm
+lemma hasSizeBound_of_pointwise_eq (h : hasSizeBound s Φ) (e : ∀ x, Ψ x = Φ x) : hasSizeBound s Ψ := h.mono le_rfl fun x => (e x).symm
 lemma reindex_vars (h : hasSizeBound s Φ) (r : ι → κ) : hasSizeBound s fun x => Φ fun i => x (r i) := h.comp fun _ => DependsOnOneCoord.coord3 _
 lemma atom_relation {f g k : (ι → F) → F} (hf : DependsOnOneCoord f) (hg : DependsOnOneCoord g) (hk : DependsOnOneCoord k) (p : F → F → F → Prop) :
     hasSizeBound 1 fun x => indicator2 (p (f x) (g x) (k x)) := hasSizeBound.one2 hf hg hk p
@@ -181,29 +181,29 @@ lemma elim_unique_witness {B : Type} [Fintype B] {p : (ι ⊕ B → F) → Prop}
 
 lemma hasGraphSizeBound.use [Fintype κ] {g : (ι → F) → κ → F} (h : hasGraphSizeBound s g) {Φ : (ι ⊕ κ → F) → LaurentPoly} (h' : hasSizeBound s' Φ) :
     hasSizeBound (Fintype.card κ + (s + s')) fun x => Φ (Sum.elim x (g x)) :=
-  congr_fun2 (sum_aux_vars ((hasSizeBound.lift h).mul h')) fun x => (sum_indicator_eq_mul_right (g x) fun b => Φ (Sum.elim x b)).symm
+  hasSizeBound_of_pointwise_eq (sum_aux_vars ((hasSizeBound.lift h).mul h')) fun x => (sum_indicator_eq_mul_right (g x) fun b => Φ (Sum.elim x b)).symm
 
-def growthRate {J : Type} [Fintype J] (S : J → Prop) (j : J) : ℕ :=
+def selectedRank {J : Type} [Fintype J] (S : J → Prop) (j : J) : ℕ :=
   #{i | S i ∧ Fintype.equivFin J i < Fintype.equivFin J j}
 def valueAtRank {J V : Type} [Fintype J] [Zero V] (S : J → Prop) (v : J → V) (i : ℕ) : V :=
-  if h : ∃ j, S j ∧ growthRate S j = i then v h.choose else 0
+  if h : ∃ j, S j ∧ selectedRank S j = i then v h.choose else 0
 section
 variable {J V : Type} [Fintype J] [Zero V] {S : J → Prop} {v : J → V} {i j : J}
-lemma rank_lt_card (h : S j) : growthRate S j < #{j | S j} :=
+lemma rank_lt_card (h : S j) : selectedRank S j < #{j | S j} :=
   card_lt_card ⟨fun i hi => by simp at hi ⊢; exact hi.1, fun hh => by simpa [h] using @hh j⟩
-lemma rank_injective (h : S i) (h' : S j) (e : growthRate S i = growthRate S j) : i = j := by
-  have k : ∀ i j, S i → Fintype.equivFin J i < Fintype.equivFin J j → growthRate S i < growthRate S j := fun i j h l =>
+lemma rank_injective (h : S i) (h' : S j) (e : selectedRank S i = selectedRank S j) : i = j := by
+  have k : ∀ i j, S i → Fintype.equivFin J i < Fintype.equivFin J j → selectedRank S i < selectedRank S j := fun i j h l =>
     card_lt_card ⟨fun a ha => by simp at ha ⊢; exact ⟨ha.1, ha.2.trans l⟩,
       fun hh => by simpa [h, l] using @hh i⟩
   rcases lt_trichotomy (Fintype.equivFin J i) (Fintype.equivFin J j) with l | l | l
   exacts [absurd e (k _ _ h l).ne, (Equiv.injective _) l, absurd e (k _ _ h' l).ne']
-lemma exists_rank_eq {n : ℕ} (h : n < #{j | S j}) : ∃ j, S j ∧ growthRate S j = n := by
-  have := surj_on_of_inj_on_of_card_le (s := {j | S j}) (t := range #{j | S j}) (fun j _ => growthRate S j)
+lemma exists_rank_eq {n : ℕ} (h : n < #{j | S j}) : ∃ j, S j ∧ selectedRank S j = n := by
+  have := surj_on_of_inj_on_of_card_le (s := {j | S j}) (t := range #{j | S j}) (fun j _ => selectedRank S j)
     (fun a ha => mem_range.2 (rank_lt_card (by simpa using ha)))
     (fun a b ha hb => rank_injective (by simpa using ha) (by simpa using hb)) (by simp) n (mem_range.2 h)
   simpa [eq_comm] using this
-lemma compact_at_rank (h : S j) : valueAtRank S v (growthRate S j) = v j := by
-  have : ∃ i, S i ∧ growthRate S i = growthRate S j := ⟨j, h, rfl⟩
+lemma compact_at_rank (h : S j) : valueAtRank S v (selectedRank S j) = v j := by
+  have : ∃ i, S i ∧ selectedRank S i = selectedRank S j := ⟨j, h, rfl⟩
   rw [valueAtRank, dif_pos this, rank_injective this.choose_spec.1 h this.choose_spec.2]
 lemma compact_of_card_le {n : ℕ} (h : #{j | S j} ≤ n) : valueAtRank S v n = 0 :=
   dif_neg fun ⟨_, a, b⟩ => by have := rank_lt_card a; omega

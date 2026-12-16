@@ -17,16 +17,16 @@ theorem logJacobian_ne_zero_of_transcendence_basis (P : Pair) {w : Fin P.n → P
     (hw : IsTranscendenceBasis ℚ w) : P.logJacobian2 w ≠ 0 := by
   classical
   have hw0 : ∀ i, w i ≠ 0 := fun i => hw.1.ne_zero i
-  set A : Matrix (Fin P.n) (Fin P.n) P.K := Matrix.of fun i j => P.shiftDerivation j (w i) with hA
-  have hsplit : (Matrix.of fun i j => P.shiftDerivation j (w i) / w i) =
+  set A : Matrix (Fin P.n) (Fin P.n) P.K := Matrix.of fun i j => P.basisOfQDerivations j (w i) with hA
+  have hsplit : (Matrix.of fun i j => P.basisOfQDerivations j (w i) / w i) =
       Matrix.diagonal (fun i => (w i)⁻¹) * A := by
     ext i j
     simp [hA, Matrix.diagonal_mul, div_eq_inv_mul]
   have hsurj : Function.Surjective A.mulVec := by
     intro v
     obtain ⟨D, hD⟩ := ArithmeticCore.V.Northcott3.exists_derivation_of_transcendence_basis2 hw v
-    refine ⟨P.shiftDerivation.repr D, funext fun i => ?_⟩
-    have h := congrArg (fun E : Derivation ℚ P.K P.K => E (w i)) (P.shiftDerivation.sum_repr D)
+    refine ⟨P.basisOfQDerivations.repr D, funext fun i => ?_⟩
+    have h := congrArg (fun E : Derivation ℚ P.K P.K => E (w i)) (P.basisOfQDerivations.sum_repr D)
     have key : ∀ (t : Finset (Fin P.n)) (f : Fin P.n → Derivation ℚ P.K P.K),
         (∑ j ∈ t, f j) (w i) = ∑ j ∈ t, f j (w i) := by
       intro t f

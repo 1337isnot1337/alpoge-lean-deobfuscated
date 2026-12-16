@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds per-fiber mass and weighted mass sums by total weights and derives the
-weighted-mass approximation specification for the constructed scale parameters.
+Bounds weightedLevelMass and weightedMass by total weights, then uses TowerApproximation2
+to prove hasSmallRepresentatives for canonicalParameters under CanonicalScaleConditions.
 -/
 
 import P.ExplicitBounds.C.CanonicalScaleNumericalBounds
@@ -8,16 +8,16 @@ import P.ExplicitBounds.E.ExplicitBoundStatementBundles
 
 open scoped NNReal
 noncomputable section
-namespace ArithBounds.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+namespace ArithBounds.PrimeFrameApproximation
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 private theorem mass_nonneg {n : ℕ} {κ : ℝ} (hκ : 0 ≤ κ) (a : Fin n → ℝ≥0) :
-    0 ≤ EffectiveMixedShimuraModelForm.mass2 n κ a :=
+    0 ≤ GrowthScaleModels.weightedLevelMass n κ a :=
   Finset.sum_nonneg fun j _ => mul_nonneg (by positivity) hκ
 
 private theorem mass_le_dim_mul_sum {n : ℕ} {κ : ℝ} (hκ : 0 ≤ κ) (a : Fin n → ℝ≥0) :
-    EffectiveMixedShimuraModelForm.mass2 n κ a ≤ n * κ * ∑ j, (a j : ℝ) := by
-  rw [EffectiveMixedShimuraModelForm.mass2, Finset.mul_sum]
+    GrowthScaleModels.weightedLevelMass n κ a ≤ n * κ * ∑ j, (a j : ℝ) := by
+  rw [GrowthScaleModels.weightedLevelMass, Finset.mul_sum]
   refine Finset.sum_le_sum fun j _ => ?_
   have hj : ((j : ℕ) : ℝ) + 1 ≤ n := by exact_mod_cast j.isLt
   have ha : (0 : ℝ) ≤ a j := (a j).2
@@ -29,12 +29,12 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (K : ScaleParamete
 private theorem weightedMass_bounds {σ : Type} [Fintype σ] (z : σ → ℝ) (a : σ × Fin n → ℝ≥0)
     {B : ℝ} (hz : ∀ α, 0 ≤ z α ∧ z α ≤ B) :
     0 ≤ K.weightedMass z a ∧ K.weightedMass z a ≤ B * (n * K.level.κ) * ∑ x, (a x : ℝ) := by
-  have hκ := K.level.hKNonneg7
+  have hκ := K.level.kappaNonneg
   refine ⟨Finset.sum_nonneg fun α _ => mul_nonneg (mass_nonneg hκ _) (hz α).1, ?_⟩
   rw [Fintype.sum_prod_type, Finset.mul_sum]
   refine Finset.sum_le_sum fun α _ => ?_
   have hs : 0 ≤ ∑ j, (a (α, j) : ℝ) := Finset.sum_nonneg fun j _ => (a (α, j)).2
-  calc EffectiveMixedShimuraModelForm.mass2 n K.level.κ (fun j => a (α, j)) * z α
+  calc GrowthScaleModels.weightedLevelMass n K.level.κ (fun j => a (α, j)) * z α
       ≤ (n * K.level.κ * ∑ j, (a (α, j) : ℝ)) * B :=
         mul_le_mul (mass_le_dim_mul_sum hκ _) (hz α).2 (hz α).1 (by positivity)
     _ = B * (n * K.level.κ) * ∑ j, (a (α, j) : ℝ) := by ring
@@ -44,13 +44,13 @@ end ScaleParameters
 namespace CanonicalScaleConditions
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {S : PrimeFrameData d n} {b C : ℕ} {J t : ℝ} {Q : ℕ}
 
-theorem weightedMass_scale_spec (h : CanonicalScaleConditions S b C J t Q) :
+theorem canonicalParameters_hasSmallRepresentatives (h : CanonicalScaleConditions S b C J t Q) :
     (canonicalParameters S b J t Q).hasSmallRepresentatives := by
   intro σ _ _ Z z a hz hcard hsum
   have hU := h.numerical_bounds
-  obtain ⟨hInitialBound, -, hlt, hAuxBound, -⟩ := h.bounds2
+  obtain ⟨hInitialBound, -, hlt, htPowLeJTenth, -⟩ := h.base_scale_and_exp_bounds
   obtain ⟨-, hTransfer4⟩ := TowerApproximation2.scale_approximation_statements
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, hTransferAux, _⟩ := TowerApproximation2.general_approximation_statements
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, hApproxMono, _⟩ := TowerApproximation2.general_approximation_statements
   have hQPowPos : ∀ i : ℕ, (0 : ℝ) < (Q : ℝ) ^ i := hU.q_pow_pos
   have hOneLePow : ∀ i : ℕ, (1 : ℝ) ≤ (Q : ℝ) ^ i := hU.one_le_q_pow_real
   have hQPowGrowth : ∀ {i j : ℕ}, i < j → 100 * (Q : ℝ) ^ i ≤ (Q : ℝ) ^ j := hU.hundred_mul_q_pow_le_real
@@ -62,7 +62,7 @@ theorem weightedMass_scale_spec (h : CanonicalScaleConditions S b C J t Q) :
   have hQPowLeT : ∀ i ≤ 200, (Q : ℝ) ^ i ≤ t := fun i hi => (hU.q_pow_mono hi).trans h.t_lower_bound
   have hOneLeT : 1 ≤ t := (hOneLePow 0).trans (hQPowLeT 0 (by norm_num))
   have hTPos : 0 < t := by linarith
-  have hJ1 : 1 ≤ J := hU.eventually_one_le_J
+  have hJ1 : 1 ≤ J := hU.one_le_J
   have hJPos : 0 < J := by linarith
   set L : ℝ := (S.lam : ℝ)
   have hLNonneg : 0 ≤ L := S.lam.2
@@ -77,7 +77,7 @@ theorem weightedMass_scale_spec (h : CanonicalScaleConditions S b C J t Q) :
   have hst : s ≤ t ^ 3 :=
     hSLeQPow.trans ((hQPowLeT 28 (by norm_num)).trans (le_self_pow₀ hOneLeT (by norm_num)))
   obtain ⟨y, truncatedSupportFiber, hIntAux, -, hD, hComparison⟩ :=
-    hTransfer4 S b C J t Z z 0 a h.num h.hundred_le_lam hz (Real.rpow_nonneg hJPos.le _) hCardMulNLeTPowSeven hst
+    hTransfer4 S b C J t Z z 0 a h.num h.largeScaleConditions hz (Real.rpow_nonneg hJPos.le _) hCardMulNLeTPowSeven hst
   have hErrorSumBound : 4 * s / t ^ 3 + (1 + s) / t ^ 4 ≤ 1 / (Q : ℝ) ^ 60 := by
     have h1 : 4 * s / t ^ 3 ≤ 4 * s / t :=
       div_le_div_of_nonneg_left (by positivity) hTPos (le_self_pow₀ hOneLeT (by norm_num))
@@ -96,7 +96,7 @@ theorem weightedMass_scale_spec (h : CanonicalScaleConditions S b C J t Q) :
     have h1 : 100 ≤ J ^ (1 / 6 : ℝ) := calc
       (100 : ℝ) ≤ t := by linarith
       _ ≤ t ^ (b + 30) := le_self_pow₀ hOneLeT (by omega)
-      _ ≤ J ^ (1 / 10 : ℝ) := hAuxBound
+      _ ≤ J ^ (1 / 10 : ℝ) := htPowLeJTenth
       _ ≤ J ^ (1 / 6 : ℝ) := Real.rpow_le_rpow_of_exponent_le hJ1 (by norm_num)
     have h2 : J ^ (-1 / 3 : ℝ) = J ^ (1 / 6 : ℝ) * J ^ (-1 / 2 : ℝ) := by
       rw [← Real.rpow_add hJPos]; norm_num
@@ -104,7 +104,7 @@ theorem weightedMass_scale_spec (h : CanonicalScaleConditions S b C J t Q) :
     exact mul_le_mul_of_nonneg_right h1 (Real.rpow_nonneg hJPos.le _)
   set K := canonicalParameters S b J t Q
   have hZBounds : ∀ α, 0 ≤ z α ∧ z α ≤ 2 * J := fun α =>
-    ⟨S.hSqLe15 _ (hz α).1, (h.num.sizes _ (hz α).1).2⟩
+    ⟨S.sizesNonneg _ (hz α).1, (h.num.sizes _ (hz α).1).2⟩
   obtain ⟨hg0, hg⟩ := K.weightedMass_bounds z a hZBounds
   set X : ℝ := L ^ 2 * J with hX
   have hXNonneg : 0 ≤ X := by positivity
@@ -150,11 +150,11 @@ theorem weightedMass_scale_spec (h : CanonicalScaleConditions S b C J t Q) :
       _ ≤ J ^ (5 / 4 : ℝ) := Real.rpow_le_rpow_of_exponent_le hJ1 (by norm_num)
   refine ⟨y, ⟨hIntAux, hD1⟩, ⟨⟨truncatedSupportFiber, hIntAux.mono ?_, ?_⟩, ?_⟩, ?_⟩
   · rw [one_mul]
-    exact Nat.floor_le_floor ((pow_le_pow_right₀ hOneLeT (by omega)).trans hAuxBound)
+    exact Nat.floor_le_floor ((pow_le_pow_right₀ hOneLeT (by omega)).trans htPowLeJTenth)
   · change d.D y ≤ ((1 : ℕ) : ℝ) * J ^ 2
     rw [Nat.cast_one, one_mul, ← Real.rpow_two]
     exact hD1.trans (Real.rpow_le_rpow_of_exponent_le hJ1 (by norm_num))
-  · refine hTransferAux S Z _ y _ _ _ _ _ _ hComparison ?_ ?_ ?_
+  · refine hApproxMono S Z _ y _ _ _ _ _ _ hComparison ?_ ?_ ?_
     · rw [← Finset.sum_div, ← mul_div_assoc]
       calc L * (4 * s / t ^ 3 + (1 + s) / t ^ 4) ≤ L * (1 / (Q : ℝ) ^ 60) :=
             mul_le_mul_of_nonneg_left hErrorSumBound hLNonneg
@@ -170,4 +170,4 @@ theorem weightedMass_scale_spec (h : CanonicalScaleConditions S b C J t Q) :
 
 end CanonicalScaleConditions
 
-end ArithBounds.InfiniteDepthScaling
+end ArithBounds.PrimeFrameApproximation

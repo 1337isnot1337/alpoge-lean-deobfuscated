@@ -12,7 +12,7 @@ import P.Auxiliary.C.CATZeroGeodesicInterpolationPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
 open AuxiliaryTheory.PrimeCoordinates (pair2 ApproxEqualJointLaws)
 
 namespace EquivariantRenamingTransfer

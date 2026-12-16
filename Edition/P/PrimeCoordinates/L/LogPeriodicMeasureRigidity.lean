@@ -48,10 +48,10 @@ private theorem integral_period_shift (a : ℝ) :
 private theorem integral_eq_of_le_all (hm : m Set.univ = m' Set.univ)
     (h : ∀ u, ∫ μ, w (c μ - u) ∂m ≤ ∫ μ, w (c μ - u) ∂m') (u : ℝ) :
     ∫ μ, w (c μ - u) ∂m = ∫ μ, w (c μ - u) ∂m' := by
-  by_contra hNonzero
+  by_contra hNe
   have lt := intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt (lt_add_one u)
     (continuous_integral_shift hw hper hc m).continuousOn (continuous_integral_shift hw hper hc m').continuousOn (fun x _ => h x)
-    ⟨u, ⟨le_rfl, (lt_add_one u).le⟩, (h u).lt_of_ne hNonzero⟩
+    ⟨u, ⟨le_rfl, (lt_add_one u).le⟩, (h u).lt_of_ne hNe⟩
   rw [integral_period_shift hw hper hc, integral_period_shift hw hper hc, Measure.real, Measure.real, hm] at lt
   exact lt_irrefl _ lt
 end Periodic

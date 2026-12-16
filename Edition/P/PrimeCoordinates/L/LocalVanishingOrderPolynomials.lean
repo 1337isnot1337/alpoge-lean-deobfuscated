@@ -163,13 +163,13 @@ theorem projectiveVanishingOrder_mul (b : OnePoint k) {D E : ℕ} {p q : k[X]} (
 
 theorem VanishesToOrder.exists_const_sub_raise_order {b : OnePoint k} {D m : ℕ} {p q : k[X]} (hp : VanishesToOrder b D m p) (hq : VanishesToOrder b D m q)
     (hp' : ¬ VanishesToOrder b D (m + 1) p) : ∃ a : k, VanishesToOrder b D (m + 1) (q - C a * p) := by
-  obtain ⟨p', f670928⟩ := hp
+  obtain ⟨p', hPFactor⟩ := hp
   obtain ⟨q', eq⟩ := hq
-  have h0 : p'.coeff 0 ≠ 0 := fun h => hp' (by rw [VanishesToOrder, f670928, pow_succ]; exact mul_dvd_mul_left _ (X_dvd_iff.2 h))
+  have h0 : p'.coeff 0 ≠ 0 := fun h => hp' (by rw [VanishesToOrder, hPFactor, pow_succ]; exact mul_dvd_mul_left _ (X_dvd_iff.2 h))
   refine ⟨q'.coeff 0 / p'.coeff 0, ?_⟩
   have hx : X ∣ q' - C (q'.coeff 0 / p'.coeff 0) * p' := by
     rw [X_dvd_iff, coeff_sub, coeff_C_mul, div_mul_cancel₀ _ h0, sub_self]
-  rw [VanishesToOrder, localPolynomial_sub, localPolynomial_C_mul, f670928, eq, pow_succ,
+  rw [VanishesToOrder, localPolynomial_sub, localPolynomial_C_mul, hPFactor, eq, pow_succ,
     show X ^ m * q' - C (q'.coeff 0 / p'.coeff 0) * (X ^ m * p') =
       X ^ m * (q' - C (q'.coeff 0 / p'.coeff 0) * p') by ring]
   exact mul_dvd_mul_left _ hx

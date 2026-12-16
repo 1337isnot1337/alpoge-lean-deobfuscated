@@ -1,7 +1,7 @@
 /- Reading edition
-Expands universal quantification over the four cell sides and proves explicit
-edge-dimension bounds for the full diagonal indicator and any integral tensor on cell
-sides.
+Expands ∀ over CellSide via orderedCellSides. For finite Y, edgeDiagonal restrictions
+give pairedCellSide EdgeDimensionBound |Y|^![1,1,1,0] for diagonalIndicator univ and,
+for nonempty Y, |Y|^![1,1,2,0] for any integral T on CellSide → Y.
 -/
 
 module

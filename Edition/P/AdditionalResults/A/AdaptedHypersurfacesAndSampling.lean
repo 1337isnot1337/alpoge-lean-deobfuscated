@@ -12,7 +12,7 @@ end ValuationHeights3.CompatibleReduction
 namespace DynamicalHeightDescent.CompatibleReduction
 open ValuationHeights3 ValuationHeights3.CompatibleReduction
 variable [HeightEliminationData]
-open MvPolynomial BoundContext E291425 Matrix DerivationHeights SupplementaryConsequences
+open MvPolynomial BoundContext ArithmeticBackground Matrix DerivationHeights SupplementaryConsequences
 open Fintype (card)
 noncomputable section
 attribute [local irreducible] SupplementaryConsequences.slotDegree

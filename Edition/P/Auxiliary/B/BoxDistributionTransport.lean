@@ -13,7 +13,7 @@ import P.Auxiliary.P.ProductMeasuresAndUniformIntegerBoxesPart2
 open Filter Topology MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators ENNReal
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.Encoding2
+namespace AuxiliaryTheory.GrowthScaleModels.Encoding2
 
 section ImportedGeneralCase
 variable {α β γ : Type} [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
@@ -276,4 +276,4 @@ theorem pi_block_map_error_le_sum (μ ν : κ ⊕ κ ⊕ τ → Measure ℤ) [�
     (add_le_add (total_variation_pi_le_sum _ _) (total_variation_pi_le_sum _ _)))
 end FiniteIndexTypes
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.Encoding2
+end AuxiliaryTheory.GrowthScaleModels.Encoding2

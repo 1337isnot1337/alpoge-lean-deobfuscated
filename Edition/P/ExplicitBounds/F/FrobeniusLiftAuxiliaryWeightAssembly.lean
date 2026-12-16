@@ -15,7 +15,7 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 private theorem weight_at_least_of_le {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K] {ω
     : ι → ℝ}
     {x y : ℝ} {Q : CoordPolynomial K dep} (hQ : Q ∈ weightAtLeast p dep K ω x) (h : y ≤ x) : Q ∈ weightAtLeast p dep K ω y :=
-  mem_weightedDegGeOne.2 fun a ha => h.trans (mem_weightedDegGeOne.1 hQ a ha)
+  mem_weightAtLeast_iff.2 fun a ha => h.trans (mem_weightAtLeast_iff.1 hQ a ha)
 
 private theorem auxiliary_filtration_of_le {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {m N : ℕ} {x y : ℝ}
     {Q : CoordPolynomial K fun _ : Fin (N + 1) => m + 1} (hQ : Q ∈ vanishingOrderSubmodule p K m N x) (h : y ≤

@@ -13,7 +13,7 @@ public import Mathlib.Data.ZMod.Basic
 namespace TensorRestrictions
 open Finset
 
-def RatRestricts {K V X Y : Type} [Field K] [Fintype V] [DecidableEq V] [Fintype Y]
+def TensorRestricts {K V X Y : Type} [Field K] [Fintype V] [DecidableEq V] [Fintype Y]
     (S : (V → X) → K) (T : (V → Y) → K) : Prop :=
   ∃ A : V → X → Y → K, ∀ x, S x = ∑ y : V → Y, (∏ v, A v (x v) (y v)) * T y
 

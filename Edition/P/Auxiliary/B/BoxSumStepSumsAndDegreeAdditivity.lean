@@ -17,7 +17,7 @@ open scoped NNReal BigOperators
 
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoxAdditivity
+namespace AuxiliaryTheory.GrowthScaleModels.BoxAdditivity
 open MetricCone
 
 section Order
@@ -195,7 +195,7 @@ theorem indicator_comparable_of_le {U U' : L} (h : U' ≤ U) : StepsComparable (
 
 end Preliminaries
 
-section EffectiveMixedShimuraModelForm
+section BoxSumHeights
 variable {A : ArithmeticModel} (d : DegreeTheory A) {y y' : A.M.F} {ρ ρ' : ℕ}
 
 private theorem degree_eq_neg_sum_step_degrees (h : LocalModels.IsIntegerStep y ρ) :
@@ -290,6 +290,6 @@ theorem exists_truncate_rep_stepsIn (compatibility_of_successive_data : A.isFini
     have v₂ : ⌈-m⌉ < (n : ℤ) + 1 := by exact_mod_cast (show ((⌈-m⌉ : ℤ) : ℝ) < n + 1 by linarith)
     omega
 
-end EffectiveMixedShimuraModelForm
+end BoxSumHeights
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoxAdditivity
+end AuxiliaryTheory.GrowthScaleModels.BoxAdditivity

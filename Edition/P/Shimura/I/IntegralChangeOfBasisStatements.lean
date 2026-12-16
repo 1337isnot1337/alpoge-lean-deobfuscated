@@ -16,7 +16,7 @@ def integralBaseChangeFinite : Prop := ForAllBoundedTuples fun _ r B => ∀ P (c
   ∀ x : B.P r, MixedShimura2.IsReducedMixedPoint c x.1 → B.D.IntegralChangeOfBasis P c x.2 → ∃ p ∈ F, IntegralChangeOfBasis p.1 p.2 c' x
 def integralChangeProduct : Prop := LinearGroup.ForAllThetaCoordinateModels fun D D' E e => ∀ P P' (c : ℝ), 0 < c → ∃ (Q : IntGL E.n) (c' : ℝ), 0 < c' ∧
   ∀ y y', D.IntegralChangeOfBasis P c y → D'.IntegralChangeOfBasis P' c y' → E.IntegralChangeOfBasis Q c' (LinearGroup.prob e y y')
-def ClosedSetLevelIndependence : Prop := ∀ g, Siegel2.FrobeniusData fun M => 3 ∣ M → ∀ L M', 0 < L → M ∣ L → 0 < M' → M ∣ M' → ∀ r (B : MixedDatum g) (κ κ' : Type) [Fintype κ] [Fintype κ']
+def ClosedSetLevelIndependence : Prop := ∀ g, Siegel2.EventuallyOnPositiveMultiples fun M => 3 ∣ M → ∀ L M', 0 < L → M ∣ L → 0 < M' → M ∣ M' → ∀ r (B : MixedDatum g) (κ κ' : Type) [Fintype κ] [Fintype κ']
   (θ : Vec2 B.D.n ℝ → κ → ℂ) (θ' : Vec2 B.D.n ℝ → κ' → ℂ) 𝒯 blockFamily2, B.D.Base M θ 𝒯 → B.D.Base M' θ' blockFamily2 → ∀ W,
     Siegel2.F.Closed2 (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) W ↔ Siegel2.F.Closed2 (B.X r) (coordForm (stateAt (MixedShimura2.co L) θ')) W ∧ relfinrank_bounds_of_orbit_card M W = W
 def closedSetEquivalence : Prop := forAllPeriodPoints fun _ D μ₀ => ∀ Γ W, IsArithmeticSubgroup D μ₀ Γ → (Siegel2.F.Closed2 (hermitianDomain2 D μ₀) (forms2 D μ₀ Γ) W ↔

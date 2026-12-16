@@ -12,15 +12,15 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector)
 
-variable {p : ℕ} [Fact p.Prime] {m : ℕ} {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : TorusOrbits m Ω κ}
+variable {p : ℕ} [Fact p.Prime] {m : ℕ} {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : EquivariantGaussianEmbedding m Ω κ}
 
 def lineLawHolds (O : WittOrbitPoints X) (v : WittCoordinates3 p) (j : ℕ) (y : Ω.F) : Prop :=
   X.Over {N | compatibleAt 1 0 N} y ∧
-    (y ⊞₂ X.ζ (linearCombo (basisVector 0) (m + 1 - j))) ⊞₂ X.ζ (toFamily2 (basisVector 0)) =
-        O.pt ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v) ⊞₂ X.ζ (toFamily2 (basisVector 0))
+    (y ⊞₂ X.ζ (cyclicSubmodule (basisVector 0) (m + 1 - j))) ⊞₂ X.ζ (spanSingleton (basisVector 0)) =
+        O.pt ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v) ⊞₂ X.ζ (spanSingleton (basisVector 0))
 
 def IsSwapGenerator (g : LinearGroup p m) (i : ℕ) : Prop := ∀ l, g.1 (basisVector l) = basisVector (Equiv.swap 0 i l)
 
@@ -36,53 +36,53 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector)
 
 def ZeroDistanceEq : Prop := ∀ (L : Type) [CompleteValuedLattice L] (x y : Filtration2 L), ControlledApprox x y 0 → x = y
 
 def ShiftCancellation : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ)
-    (X : TorusOrbits m Ω κ) (x y : Ω.F) (k : ℕ) (c : ℝ),
+    (X : EquivariantGaussianEmbedding m Ω κ) (x y : Ω.F) (k : ℕ) (c : ℝ),
   k ≤ m + 1 → X.Over {N | compatibleAt 1 0 N} x → X.Over {N | compatibleAt 1 0 N} y →
-  ControlledApprox ((x ⊞₂ X.ζ (linearCombo (basisVector 0) k)) ⊞₂ X.ζ (toFamily2 (basisVector 0)))
-      ((y ⊞₂ X.ζ (linearCombo (basisVector 0) k)) ⊞₂ X.ζ (toFamily2 (basisVector 0))) c → ControlledApprox x y c
+  ControlledApprox ((x ⊞₂ X.ζ (cyclicSubmodule (basisVector 0) k)) ⊞₂ X.ζ (spanSingleton (basisVector 0)))
+      ((y ⊞₂ X.ζ (cyclicSubmodule (basisVector 0) k)) ⊞₂ X.ζ (spanSingleton (basisVector 0))) c → ControlledApprox x y c
 
 def OverClosedUnderLimits : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ)
-    (X : TorusOrbits m Ω κ) (𝒩 : Set (Condition p m)) (x : ℕ → Ω.F) (y : Ω.F),
+    (X : EquivariantGaussianEmbedding m Ω κ) (𝒩 : Set (Condition p m)) (x : ℕ → Ω.F) (y : Ω.F),
   (∀ D, X.Over 𝒩 (x D)) → HasGeometricApproximation p x y → X.Over 𝒩 y
 
 def TeichmullerWordApprox : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (w : WittCoordinates3 p), w 0 = 0 →
   ∃ u : List (LevelVector p m × PrimeFieldClosure p), (∀ l ∈ u, l.1 0 = 0) ∧ (teichmullerWordSum u).CompatibleOrder (m + 1) w
 
 def OrbitPointCompatInvariance : Prop := FiltrationApproximationLaws → TeichmullerWordApprox → ∀ (p : ℕ) [Fact p.Prime] (m : ℕ)
-    (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) (X : TorusOrbits m Ω κ) (O : WittOrbitPoints X) (w w' : WittCoordinates3 p),
+    (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) (X : EquivariantGaussianEmbedding m Ω κ) (O : WittOrbitPoints X) (w w' : WittCoordinates3 p),
   w 0 = 0 → w' 0 = 0 → w.CompatibleOrder (m + 1) w' → O.pt w = O.pt w'
 
 def OrbitLineBaseCase : Prop := FiltrationApproximationLaws → ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ)
-    (X : TorusOrbits m Ω κ) (O : WittOrbitPoints X) (a : LevelVector p m) (j : ℕ),
-  a 0 = 0 → IsPrimitive2 a → j ≤ m + 1 → lineLawHolds O (liftLevelVector a) j (X.ζ (linearCombo a j))
+    (X : EquivariantGaussianEmbedding m Ω κ) (O : WittOrbitPoints X) (a : LevelVector p m) (j : ℕ),
+  a 0 = 0 → IsPrimitive2 a → j ≤ m + 1 → lineLawHolds O (liftLevelVector a) j (X.ζ (cyclicSubmodule a j))
 
 def LineLawGeneratorMove : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ)
-    (X : TorusOrbits m Ω κ) (O : WittOrbitPoints X) (g : LinearGroup p m) (v : WittCoordinates3 p) (j : ℕ) (y : Ω.F),
+    (X : EquivariantGaussianEmbedding m Ω κ) (O : WittOrbitPoints X) (g : LinearGroup p m) (v : WittCoordinates3 p) (j : ℕ) (y : Ω.F),
   v 0 = 0 → g.1 (basisVector 0) = basisVector 0 → modularAction g (hyp 1 0) = hyp 1 0 → lineLawHolds O v j y →
       lineLawHolds O (liftedGeneratorAction g v) j (X.a g • y)
 
 def LineLawTorusMove : Prop := FiltrationApproximationLaws → ShiftCancellation → OverClosedUnderLimits → ∀ (p : ℕ) [Fact p.Prime] (m : ℕ)
-    (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) (X : TorusOrbits m Ω κ) (O : WittOrbitPoints X) (a : ℕ) (t : (PrimeFieldClosure p)ˣ)
+    (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) (X : EquivariantGaussianEmbedding m Ω κ) (O : WittOrbitPoints X) (a : ℕ) (t : (PrimeFieldClosure p)ˣ)
   (v : WittCoordinates3 p) (j : ℕ) (y : Ω.F), a ≠ 0 → v 0 = 0 → j ≤ m + 1 → lineLawHolds O v j y →
   ∃ y', lineLawHolds O (v.update a (WittVector.teichmuller p (t : PrimeFieldClosure p) * v a)) j y' ∧
     HasGeometricApproximation p (fun D => unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • y) y'
 
 def SwapFixesLineZeta : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ)
-    (X : TorusOrbits m Ω κ) (g : LinearGroup p m) (i : ℕ) (a : LevelVector p m) (j : ℕ),
-  a 0 = 0 → a i = 0 → IsSwapGenerator g i → X.a g • X.ζ (linearCombo a j) = X.ζ (linearCombo a j)
+    (X : EquivariantGaussianEmbedding m Ω κ) (g : LinearGroup p m) (i : ℕ) (a : LevelVector p m) (j : ℕ),
+  a 0 = 0 → a i = 0 → IsSwapGenerator g i → X.a g • X.ζ (cyclicSubmodule a j) = X.ζ (cyclicSubmodule a j)
 
 def SwapCommutation : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (g s : LinearGroup p m) (i : ℕ), IsSwapGenerator s i →
     g.1 (basisVector 0) = basisVector 0 →
   g.1 (basisVector i) = basisVector i → modularAction g (hyp 1 0) = hyp 1 0 → modularAction g (hyp 1 i) = hyp 1 i → s * g = g * s
 
 def SwapFixesTorusLimit : Prop := FiltrationApproximationLaws → ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ)
-    (X : TorusOrbits m Ω κ) (s : LinearGroup p m) (i a : ℕ) (t : (PrimeFieldClosure p)ˣ) (y y' : Ω.F),
+    (X : EquivariantGaussianEmbedding m Ω κ) (s : LinearGroup p m) (i a : ℕ) (t : (PrimeFieldClosure p)ˣ) (y y' : Ω.F),
   IsSwapGenerator s i → a ≠ 0 → a ≠ i → X.a s • y = y →
   HasGeometricApproximation p (fun D => unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • y) y' → X.a s • y' = y'
 
@@ -115,7 +115,7 @@ end
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector)
 
 variable {p : ℕ} [Fact p.Prime] {m : ℕ}
@@ -160,7 +160,7 @@ theorem orbitLines_of_orbitPoints (digits : teichmullerExpansionModPow) (zero : 
     have hIMemPair : i ∈ ({0, i} : Finset ℕ) := by simp
     refine closureCriterion hEvalSingle toPoint p m {0, i} (C i) ?_ ?_ ?_ ?_ v hu ?_
     · intro a ha hF _ _ j hj
-      exact ⟨X.ζ (linearCombo a j), base lim p m Ω κ X O a j (hF 0 hZeroMemPair) ha hj,
+      exact ⟨X.ζ (cyclicSubmodule a j), base lim p m Ω κ X O a j (hF 0 hZeroMemPair) ha hj,
         fun s hs => swapFixesLine p m Ω κ X s i a j (hF 0 hZeroMemPair) (hF i hIMemPair) hs⟩
     · intro v v' hWitness hInSet2 hVPrime hc _ _ j hj
       obtain ⟨y, hy, hs⟩ := hWitness (hInSet2 0 hZeroMemPair) (hInSet2 i hIMemPair) j hj
@@ -241,18 +241,18 @@ end
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector)
 
 namespace ShiftCancellation
 
-variable {p : ℕ} [Fact p.Prime] {m : ℕ} {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : TorusOrbits m Ω κ}
+variable {p : ℕ} [Fact p.Prime] {m : ℕ} {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : EquivariantGaussianEmbedding m Ω κ}
 
-theorem compatibleAt_positivelyHomogeneous {N : Condition p m} (h : compatibleAt 1 0 N) : PositivelyHomogeneous (Finsupp.single 0 1) N := by
+theorem compatibleAt_positivelyHomogeneous {N : Condition p m} (h : compatibleAt 1 0 N) : SplitsByLevel (Finsupp.single 0 1) N := by
   rcases h with ⟨-, le⟩ | ⟨-, mem⟩
   · simpa using CoordinateSplitting.homogeneous_single_of_split (N' := ⊥) le bot_le 1
-  · have line : toFamily2 (basisVector 0) ≤ N := (Submodule.span_singleton_le_iff_mem _ _).2 mem
-    have split : N = hyp 1 0 ⊓ N ⊔ toFamily2 (basisVector 0) := by
+  · have line : spanSingleton (basisVector 0) ≤ N := (Submodule.span_singleton_le_iff_mem _ _).2 mem
+    have split : N = hyp 1 0 ⊓ N ⊔ spanSingleton (basisVector 0) := by
       rw [sup_comm, ← sup_inf_assoc_of_le _ line,
           (CoordinateSplitting.isCompl_basisLine_hyp (p := p) (m := m) 0).sup_eq_top,
         top_inf_eq]
@@ -265,7 +265,7 @@ theorem coordGradingZero_cancels_of_over {x : Ω.F} (hx : X.Over {N | compatible
   have hIdApply : mapFilt (FiniteRankModel.PreservesDim.id2 Ω) x = x := Filtration2.ext rfl
   rwa [hIdApply] at eval_pairing_cancels
 
-theorem coordGradingZero_cancels_basisLine (k : ℕ) : (X.coordGrading 0).CancelsOnSteps (X.ζ (linearCombo (basisVector 0) k)) := by
+theorem coordGradingZero_cancels_basisLine (k : ℕ) : (X.coordGrading 0).CancelsOnSteps (X.ζ (cyclicSubmodule (basisVector 0) k)) := by
   have hBotAux := CoordinateSplitting.homogeneous_single_of_split (p := p) (m := m) (N := ⊥) bot_le
       (CoordinateSplitting.linePoint_le_span (basisVector 0) k) 1
   rw [bot_sup_eq] at hBotAux
@@ -276,15 +276,15 @@ end ShiftCancellation
 open ShiftCancellation in
 theorem shift_cancellation : ShiftCancellation := by
   intro p _ m Ω κ X x y k c hk hx hy h
-  have hz : Filtration2.IsOpposite (X.ζ (toFamily2 (basisVector 0))) (X.coordGrading 0).down2 := X.coordGrading_up 0 ▸ (X.coordGrading 0).of_equiv2
-  have hXCoordSpec := (X.coordGrading 0).of_equiv2.compatible_box (coordGradingZero_cancels_of_over hx) (coordGradingZero_cancels_basisLine k)
-  have hYCoordSpec := (X.coordGrading 0).of_equiv2.compatible_box (coordGradingZero_cancels_of_over hy) (coordGradingZero_cancels_basisLine k)
+  have hz : Filtration2.IsOpposite (X.ζ (spanSingleton (basisVector 0))) (X.coordGrading 0).down2 := X.coordGrading_up 0 ▸ (X.coordGrading 0).up_down_opposite
+  have hXCoordSpec := (X.coordGrading 0).up_down_opposite.compatible_box (coordGradingZero_cancels_of_over hx) (coordGradingZero_cancels_basisLine k)
+  have hYCoordSpec := (X.coordGrading 0).up_down_opposite.compatible_box (coordGradingZero_cancels_of_over hy) (coordGradingZero_cancels_basisLine k)
   rw [X.coordGrading_up 0] at hXCoordSpec hYCoordSpec
-  have controlled_approx_of_same_point := h.field_point_ext_of_base_change hz hXCoordSpec hYCoordSpec
-  have sup : (⊥ : Condition p m) ⊔ linearCombo (PrimeCoordinates.survives 1 0) k = linearCombo (basisVector 0) k := bot_sup_eq _
+  have controlled_approx_of_same_point := h.cancel_box_right hz hXCoordSpec hYCoordSpec
+  have sup : (⊥ : Condition p m) ⊔ cyclicSubmodule (PrimeCoordinates.basisImage 1 0) k = cyclicSubmodule (basisVector 0) k := bot_sup_eq _
   rw [← sup] at controlled_approx_of_same_point
-  have hBotResult := TorusOrbits.controlled_approx_cancel_line (g := 1) (l := 0) hk Submodule.fg_bot bot_le hx hy controlled_approx_of_same_point
-  simpa [X.additionLawsExistIff.bot, box_zero] using hBotResult
+  have hBotResult := EquivariantGaussianEmbedding.controlled_approx_cancel_line (g := 1) (l := 0) hk Submodule.fg_bot bot_le hx hy controlled_approx_of_same_point
+  simpa [X.isGaussianEmbedding.bot, box_zero] using hBotResult
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
 

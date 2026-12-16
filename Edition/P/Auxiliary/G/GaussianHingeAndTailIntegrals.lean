@@ -1,6 +1,6 @@
 /- Reading edition
-Derives scaling laws and a shifted asymptotic limit for Gaussian hinge expectations, then
-proves integrability and vanishing integral of the centered Gaussian tail.
+Proves gaussianHinge scaling for d ≥ 0, the φ·scaledGaussianTail d β shift limit
+for φ ≥ 0, and integrability and zero integral of the centered Gaussian tail.
 -/
 
 module

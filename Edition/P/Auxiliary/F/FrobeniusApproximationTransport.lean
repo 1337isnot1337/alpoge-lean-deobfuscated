@@ -1,7 +1,7 @@
 /- Reading edition
-Transports saturated family approximations through coordinate changes and Frobenius
-operations, then derives degree comparisons and uniqueness results using cofinite distance
-convergence.
+Transports ControlledApprox and normalizedEvalAt under size-preserving homs, GL(2, K)
+actions, and Frobenius pull and step, giving degree bounds. Over infinite K, proves
+generator extension, pushforward limits, and cofinite order, equality, and val.
 -/
 
 module
@@ -21,11 +21,11 @@ open ValuedLattice
 variable {K : Type} [Field K] {Λ : FrobeniusData K} {M N : FiniteRankModel.{0} K}
 
 section Hom
-variable (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel) (hφ : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit A) = FiniteRankModel.size2 A)
+variable (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel) (hφ : ∀ A : M.Sub Unit, FiniteRankModel.relativeDimension (M := N) (φ.app Unit A) = FiniteRankModel.relativeDimension A)
 include hφ
 
 theorem hom_at (𝔟 : SaturatedFamily M) (f : ℕ) (s : OnePoint K) : (𝔟.hom φ).at Λ f s = φ.app Unit (𝔟.at Λ f s) :=
-  𝔟.generic_fiber_hom φ hφ _
+  𝔟.eval_hom φ hφ _
 
 theorem approx_hom {x : OnePoint K → M.Sub Unit} {f : ℕ} {𝔟 : SaturatedFamily M} {ε : ℝ} (h : ControlledApprox Λ x f 𝔟 ε) :
     ControlledApprox Λ (M := N) (fun s => φ.app Unit (x s)) f (𝔟.hom φ) ε :=
@@ -35,7 +35,7 @@ theorem approx_hom {x : OnePoint K → M.Sub Unit} {f : ℕ} {𝔟 : SaturatedFa
 
 theorem hom_frobeniusLocalPairing (𝔟 : SaturatedFamily M) (f : ℕ) (s : OnePoint K) (z : M.F) :
     (𝔟.hom φ).normalizedEvalAt Λ f s (FiniteRankModel.mapFiltration φ hφ z) = 𝔟.normalizedEvalAt Λ f s z := by
-  rw [SaturatedFamily.normalizedEvalAt, ← FiniteRankModel.isoTransfer_smul, SaturatedFamily.local_pairing_hom (by simp [det_chartMatrix]), SaturatedFamily.normalizedEvalAt]
+  rw [SaturatedFamily.normalizedEvalAt, ← FiniteRankModel.mapFiltration_smul, SaturatedFamily.local_pairing_hom (by simp [det_chartMatrix]), SaturatedFamily.normalizedEvalAt]
 end Hom
 
 section GeneralLinear
@@ -57,13 +57,13 @@ def frobeniusRootMatrix (Λ : FrobeniusData K) (f : ℕ) (γ : GL (Fin 2) K) : G
   Matrix.GeneralLinearGroup.map ((Λ.φ.symm : K →+* K) ^ f) γ
 
 theorem frobeniusRoot_smul (f : ℕ) (γ : GL (Fin 2) K) (s : OnePoint K) :
-    Λ.exists_root_of_pow_eq f (γ • s) = frobeniusRootMatrix Λ f γ • Λ.exists_root_of_pow_eq f s := by
-  simpa only [FrobeniusData.exists_root_of_pow_eq, frobeniusRootMatrix, RingHom.coe_pow, RingHom.coe_coe] using onePoint_map_smul ((Λ.φ.symm : K →+* K) ^ f) γ s
+    Λ.down f (γ • s) = frobeniusRootMatrix Λ f γ • Λ.down f s := by
+  simpa only [FrobeniusData.down, frobeniusRootMatrix, RingHom.coe_pow, RingHom.coe_coe] using onePoint_map_smul ((Λ.φ.symm : K →+* K) ^ f) γ s
 
 theorem changeCoordinates_at (γ : GL (Fin 2) K) (𝔟 : SaturatedFamily M) (f : ℕ) (s : OnePoint K) :
     (𝔟.changeCoordinates (frobeniusRootMatrix Λ f γ)).at Λ f s = 𝔟.at Λ f (γ • s) := by
-  obtain ⟨c, hc, e⟩ := exists_smul_pointToModel_action (frobeniusRootMatrix Λ f γ) (Λ.exists_root_of_pow_eq f s)
-  rw [SaturatedFamily.at, SaturatedFamily.at, SaturatedFamily.generic_fiber_change_coordinates, e, SaturatedFamily.eval_smul_of_ne_zero _ _ hc, frobeniusRoot_smul]
+  obtain ⟨c, hc, e⟩ := exists_smul_pointToModel_action (frobeniusRootMatrix Λ f γ) (Λ.down f s)
+  rw [SaturatedFamily.at, SaturatedFamily.at, SaturatedFamily.eval_change_coordinates, e, SaturatedFamily.eval_smul_of_ne_zero _ _ hc, frobeniusRoot_smul]
 
 theorem approx_changeCoordinates (γ : GL (Fin 2) K) {x : OnePoint K → M.Sub Unit} {f : ℕ} {𝔟 : SaturatedFamily M} {ε : ℝ}
     (h : ControlledApprox Λ x f 𝔟 ε) : ControlledApprox Λ (fun s => x (γ • s)) f (𝔟.changeCoordinates (frobeniusRootMatrix Λ f γ)) ε :=
@@ -98,9 +98,9 @@ theorem frobeniusPairing_changeCoordinates (γ : GL (Fin 2) K) (𝔟 : Saturated
 end GeneralLinear
 
 theorem pull_at (𝔟 : SaturatedFamily M) (f : ℕ) (s : OnePoint K) : (𝔟.pull Λ).at Λ f s = 𝔟.at Λ f (Λ.up 1 s) := by
-  rw [SaturatedFamily.at, SaturatedFamily.at, SaturatedFamily.generic_fiber_pull _ _ _ (pointToModel_ne_zero _), ← FrobeniusData.pointToModel_up_one, FrobeniusData.down_up_comm]
+  rw [SaturatedFamily.at, SaturatedFamily.at, SaturatedFamily.eval_pull _ _ _ (pointToModel_ne_zero _), ← FrobeniusData.pointToModel_up_one, FrobeniusData.down_up_comm]
 
-theorem at_succ (𝔟 : SaturatedFamily M) (f : ℕ) (s : OnePoint K) : 𝔟.at Λ (f + 1) s = 𝔟.at Λ f (Λ.exists_root_of_pow_eq 1 s) := by
+theorem at_succ (𝔟 : SaturatedFamily M) (f : ℕ) (s : OnePoint K) : 𝔟.at Λ (f + 1) s = 𝔟.at Λ f (Λ.down 1 s) := by
   cases s <;> rfl
 
 theorem approx_pull {x : OnePoint K → M.Sub Unit} {f : ℕ} {𝔟 : SaturatedFamily M} {ε : ℝ} (h : ControlledApprox Λ x f 𝔟 ε) :
@@ -108,8 +108,8 @@ theorem approx_pull {x : OnePoint K → M.Sub Unit} {f : ℕ} {𝔟 : SaturatedF
   ⟨(𝔟.pull_growth_and_degree Λ).2.1.2 h.1, fun s => (pull_at 𝔟 f s).symm ▸ h.2 (Λ.up 1 s)⟩
 
 theorem approx_succ {x : OnePoint K → M.Sub Unit} {f : ℕ} {𝔟 : SaturatedFamily M} {ε : ℝ} (h : ControlledApprox Λ x f 𝔟 ε) :
-    ControlledApprox Λ (fun s => x (Λ.exists_root_of_pow_eq 1 s)) (f + 1) 𝔟 ε :=
-  ⟨h.1, fun s => (at_succ 𝔟 f s).symm ▸ h.2 (Λ.exists_root_of_pow_eq 1 s)⟩
+    ControlledApprox Λ (fun s => x (Λ.down 1 s)) (f + 1) 𝔟 ε :=
+  ⟨h.1, fun s => (at_succ 𝔟 f s).symm ▸ h.2 (Λ.down 1 s)⟩
 
 theorem pull_frobeniusPairing_smul (𝔟 : SaturatedFamily M) (f : ℕ) (s : OnePoint K) (z : M.F) :
     (𝔟.pull Λ).normalizedEvalAt Λ f s ((Λ.q : ℝ≥0) • z) = Λ.q * 𝔟.normalizedEvalAt Λ f (Λ.up 1 s) z := by
@@ -126,9 +126,9 @@ theorem mul_degree_le_of_approx {x : ApproximableFamily Λ M} {y : ApproximableF
     a * y.degree4 ≤ b * x.degree4 := by
   simp only [ApproximableFamily.degree4, ENNReal.mul_iSup, ENNReal.mul_iInf_of_ne (Nat.cast_ne_zero.2 ha) (ENNReal.natCast_ne_top a),
     ENNReal.mul_iInf_of_ne (Nat.cast_ne_zero.2 hb) (ENNReal.natCast_ne_top b)]
-  refine iSup₂_mono fun ε _ => le_iInf₂ fun f 𝔟 => le_iInf fun controlled_approx_of_same_point => ?_
-  obtain ⟨g, 𝔠, hAdmissible, le⟩ := h ε f 𝔟 controlled_approx_of_same_point
-  refine iInf₂_le_of_le g 𝔠 (iInf_le_of_le hAdmissible ?_)
+  refine iSup₂_mono fun ε _ => le_iInf₂ fun f 𝔟 => le_iInf fun hxApprox => ?_
+  obtain ⟨g, 𝔠, hyApprox, le⟩ := h ε f 𝔟 hxApprox
+  refine iInf₂_le_of_le g 𝔠 (iInf_le_of_le hyApprox ?_)
   rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul a.cast_nonneg,
     ← ENNReal.ofReal_mul b.cast_nonneg]
   exact ENNReal.ofReal_le_ofReal le
@@ -147,17 +147,17 @@ theorem le_of_le_on_generators {c c' : ApproximableFamily Λ M → ℝ} {A A' : 
     (Continuous.tendsto' (by fun_prop) 0 _ (by simp)).mono_left nhdsWithin_le_nhds
   refine ge_of_tendsto lim (eventually_nhdsWithin_of_forall fun ε hε => ?_)
   obtain ⟨f, 𝔟, hb⟩ := x.2 ε hε
-  have controlled_approx_of_same_point : √(dist2 x (ApproximableFamily.gen Λ f 𝔟 hb.1)) ≤ √ε := Real.sqrt_le_sqrt ((ApproximableFamily.dist_le_iff_forall ..).2 hb.2)
-  have h₁ := (hc x _).trans (mul_le_mul_of_nonneg_left controlled_approx_of_same_point hA)
-  have h₂ := (hc' _ x).trans (mul_le_mul_of_nonneg_left (valDist_comm x _ ▸ controlled_approx_of_same_point) hA')
+  have hSqrtDistLe : √(dist2 x (ApproximableFamily.gen Λ f 𝔟 hb.1)) ≤ √ε := Real.sqrt_le_sqrt ((ApproximableFamily.dist_le_iff_forall ..).2 hb.2)
+  have h₁ := (hc x _).trans (mul_le_mul_of_nonneg_left hSqrtDistLe hA)
+  have h₂ := (hc' _ x).trans (mul_le_mul_of_nonneg_left (valDist_comm x _ ▸ hSqrtDistLe) hA')
   linarith [h f 𝔟 hb.1]
 
-theorem localPairing_map_of_generators {F : ApproximableFamily Λ M → ApproximableFamily Λ N} (hF : Monotone F) (hWitness : ∀ x, val (F x) = val x) {k : ℝ} (hk : 0 ≤ k)
+theorem localPairing_map_of_generators {F : ApproximableFamily Λ M → ApproximableFamily Λ N} (hF : Monotone F) (hValEq : ∀ x, val (F x) = val x) {k : ℝ} (hk : 0 ≤ k)
     {s s' : OnePoint K} {z : M.F} {z' : N.F}
     (h : ∀ f 𝔟 h, ApproximableFamily.localPairing s' z' (F (ApproximableFamily.gen Λ f 𝔟 h)) = k * 𝔟.normalizedEvalAt Λ f s z) (x : ApproximableFamily Λ M) :
     ApproximableFamily.localPairing s' z' (F x) = k * ApproximableFamily.localPairing s z x := by
   have left : ∀ x y, ApproximableFamily.localPairing s' z' (F x) - ApproximableFamily.localPairing s' z' (F y) ≤ norm2 z' * √(dist2 x y) := fun x y =>
-    (ApproximableFamily.extension_sub_le ..).trans (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (valDist_map_le hF hWitness x y)) (normOf_nonneg _))
+    (ApproximableFamily.extension_sub_le ..).trans (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (valDist_map_le hF hValEq x y)) (normOf_nonneg _))
   have right : ∀ x y : ApproximableFamily Λ M, k * ApproximableFamily.localPairing s z x - k * ApproximableFamily.localPairing s z y ≤ k * norm2 z * √(dist2 x y) := fun x y => by
     rw [← mul_sub, mul_assoc]
     exact mul_le_mul_of_nonneg_left (ApproximableFamily.extension_sub_le ..) hk
@@ -169,21 +169,21 @@ section DimensionPreservingMap
 variable (d : FiniteRankModel.DimensionPreservingMap M N)
 
 omit [Infinite K] in
-theorem dist_graphSubgroup_le (A B : M.Sub Unit) : dist2 (d.inducedMap Unit A) (d.inducedMap Unit B) ≤ dist2 A B :=
+theorem dist_inducedMap_le (A B : M.Sub Unit) : dist2 (d.inducedMap Unit A) (d.inducedMap Unit B) ≤ dist2 A B :=
   valDist_map_le (L' := N.Sub Unit) (d.inducedMap Unit).monotone (d.rank_split_eq Unit) A B
 
 theorem tendsto_dist_pushforward_at {𝔟 : SaturatedFamily M} (h : 𝔟.HasFiniteDegree) (f : ℕ) :
     Tendsto (fun s => dist2 ((𝔟.pushforward2 d).at Λ f s) (d.inducedMap Unit (𝔟.at Λ f s))) cofinite (𝓝 0) :=
   (𝔟.pushforward_degree_and_eval_limit d h).2.2.2.comp (Function.LeftInverse.injective (Λ.up_down2 f)).tendsto_cofinite
 
-theorem exists_cofinite_graph_approx (x : ApproximableFamily Λ M) :
+theorem exists_cofinite_inducedMap_approx (x : ApproximableFamily Λ M) :
     ∃ c : ApproximableFamily Λ N, Tendsto (fun s => dist2 (c.1 s) (d.inducedMap Unit (x.1 s))) cofinite (𝓝 0) :=
   ApproximableFamily.exists_limit_of_approx fun ε hε => by
     obtain ⟨f, 𝔟, hb⟩ := x.2 _ (half_pos hε)
     refine ⟨ApproximableFamily.gen Λ f _ (𝔟.pushforward_degree_and_eval_limit d hb.1).1, ?_⟩
     filter_upwards [(tendsto_dist_pushforward_at (Λ := Λ) d hb.1 f).eventually_lt_const (half_pos hε)] with s hs
     have h₁ := valDist_triangle ((𝔟.pushforward2 d).at Λ f s) (d.inducedMap Unit (𝔟.at Λ f s)) (d.inducedMap Unit (x.1 s))
-    have h₂ := dist_graphSubgroup_le d (𝔟.at Λ f s) (x.1 s)
+    have h₂ := dist_inducedMap_le d (𝔟.at Λ f s) (x.1 s)
     exact h₁.trans (by linarith [hb.2 s, valDist_comm (x.1 s) (𝔟.at Λ f s)])
 end DimensionPreservingMap
 

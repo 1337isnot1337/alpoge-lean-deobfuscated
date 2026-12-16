@@ -1,6 +1,6 @@
 /- Reading edition
-Converts scaled real approximations into bounded dyadic approximations by truncating small
-terms, absorbing integral terms and controlling the resulting error.
+Truncates tails and absorbs h = 0 terms to convert bounded scaled real approximations
+into HasDyadicApproximation, and groups equal exponents into lo + hi subset sums.
 -/
 
 module
@@ -14,13 +14,13 @@ open Finset
 namespace AuxiliaryTheory.FourPointObstruction
 open SignedSumProduct
 
-variable {X : Type} {a : X → ℤ} {Good IsGrowth : (X → ℤ) → Prop} {J J' lo hi acc z b : ℕ}
+variable {X : Type} {a : X → ℤ} {Good TargetGood : (X → ℤ) → Prop} {J J' lo hi acc z b : ℕ}
 
-theorem HasDyadicApproximation.of_finset_sum {ι : Type} (s : Finset ι) (h0 : Good 0) (hhi : 0 < hi) (hIndexJ : #s ≤ J)
+theorem HasDyadicApproximation.of_finset_sum {ι : Type} (s : Finset ι) (h0 : Good 0) (hhi : 0 < hi) (hCardLe : #s ≤ J)
     (t : ι → X → ℤ) (h : ι → ℤ) (E Z : X → ℤ) (ht : ∀ j ∈ s, Good (t j) ∧ -(lo : ℤ) ≤ h j ∧ h j < hi)
     (H : ∀ x, (a x : ℚ) = ∑ j ∈ s, (2 : ℚ) ^ h j * t j x + E x / (2 : ℚ) ^ lo + (2 : ℚ) ^ hi * Z x ∧
       |(E x : ℚ) / (2 : ℚ) ^ lo| ≤ 1 / 2 ^ acc ∧ |Z x| ≤ 2 ^ z) : HasDyadicApproximation a Good J lo hi acc z := by
-  obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := s) (β := Fin J) (by simpa using hIndexJ)
+  obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := s) (β := Fin J) (by simpa using hCardLe)
   have he := e.injective
   refine ⟨Function.extend e (fun j => t j) 0, Function.extend e (fun j => h j) 0, E, Z, fun j => ?_, fun x => ?_⟩
   · by_cases hj : ∃ i, e i = j
@@ -101,7 +101,7 @@ private theorem truncation_error_and_integer_bound {a Z : ℤ} {t : Fin J → �
 
 theorem has_dyadic_approx_of_scaled_error {X : Type} {a : X → ℤ} {Good : (X → ℤ) → Prop} (h0 : Good 0) {J J' lo hi acc z b : ℕ}
     (hhi : 0 < hi) (t : Fin J → X → ℤ) (ht : ∀ j, Good (t j)) (h : Fin J → ℕ) (Z : X → ℤ)
-    (hb : ∀ x, |a x| ≤ 2 ^ b ∧ ∑ j, |t j x| ≤ 2 ^ b) (hlo : acc + b + 1 ≤ lo) (hz : b + 2 ≤ z) (hIndexJ : J ≤ J')
+    (hb : ∀ x, |a x| ≤ 2 ^ b ∧ ∑ j, |t j x| ≤ 2 ^ b) (hlo : acc + b + 1 ≤ lo) (hz : b + 2 ≤ z) (hJLe : J ≤ J')
     (H : ∀ x, |(1 / 2 ^ hi : ℝ) * a x - ∑ j, (t j x : ℝ) / 2 ^ h j - Z x| ≤ 1 / 2 ^ (hi + acc + 1)) :
     HasDyadicApproximation a Good J' lo hi acc z := by
   set s : Finset (Fin J) := {j | 0 < h j ∧ h j ≤ hi + lo} with hs
@@ -119,7 +119,7 @@ theorem has_dyadic_approx_of_scaled_error {X : Type} {a : X → ℤ} {Good : (X 
     push_cast
     rw [this]
     ring
-  refine HasDyadicApproximation.of_finset_sum s h0 hhi ((card_le_univ s).trans (by simpa using hIndexJ)) t (fun j => hi - h j) E W
+  refine HasDyadicApproximation.of_finset_sum s h0 hhi ((card_le_univ s).trans (by simpa using hJLe)) t (fun j => hi - h j) E W
     (fun j hj => ?_) fun x => ?_
   · have := (mem_filter.1 hj).2
     exact ⟨ht j, by omega, by omega⟩
@@ -130,9 +130,9 @@ theorem has_dyadic_approx_of_scaled_error {X : Type} {a : X → ℤ} {Good : (X 
     push_cast at h1 ⊢
     simpa only [hW, Int.cast_add, Int.cast_sum] using h1
 
-theorem HasDyadicApproximation.of_sum_closed {X : Type} {a : X → ℤ} {Good IsGrowth : (X → ℤ) → Prop} {J lo hi acc z : ℕ}
-    (hsum : ∀ (t : Fin J → X → ℤ) (s : Finset (Fin J)), (∀ j, Good (t j)) → IsGrowth (∑ j ∈ s, t j))
-    (h : HasDyadicApproximation a Good J lo hi acc z) : HasDyadicApproximation a IsGrowth (lo + hi) lo hi acc z := by
+theorem HasDyadicApproximation.of_sum_closed {X : Type} {a : X → ℤ} {Good TargetGood : (X → ℤ) → Prop} {J lo hi acc z : ℕ}
+    (hsum : ∀ (t : Fin J → X → ℤ) (s : Finset (Fin J)), (∀ j, Good (t j)) → TargetGood (∑ j ∈ s, t j))
+    (h : HasDyadicApproximation a Good J lo hi acc z) : HasDyadicApproximation a TargetGood (lo + hi) lo hi acc z := by
   obtain ⟨t, h, E, Z, ht, H⟩ := h
   let g : Fin J → Fin (lo + hi) := fun j => ⟨(h j + lo).toNat, by have := (ht j).2; omega⟩
   refine ⟨fun e => ∑ j with g j = e, t j, fun e => (e : ℤ) - lo, E, Z,

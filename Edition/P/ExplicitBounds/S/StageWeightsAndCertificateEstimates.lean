@@ -1,6 +1,6 @@
 /- Reading edition
-Defines decreasing stage weights and proves weighted sum, recurrence, congruent evaluation
-and length certificate estimates used in the polynomial grid argument.
+Defines vertexWeight. From FiltrationTransfer, AdmissibleLength, congruence, size and rule
+bounds, shows grid length ≤ 1 / DiscreteGridParameters.sz k and stage length < 1 by recurrence.
 -/
 
 import P.ExplicitBounds.S.StagePolynomialEvaluationAndCongruence
@@ -55,47 +55,47 @@ theorem eval_eq_zero_of_translated_modEq {y y' : ι → ℤ} {T : Finset ι} {x 
 
 theorem length_t_atoms_le_of_modEq {N e : ℝ} {k : ℕ} {y : V → ι → ℤ} {len : LatticeExpression (Constraint ι V) →
     LatticeExpression (Constraint ι V) → ℝ}
-    (additionLawsExistIff : AdmissibleLength p dep N e k y len) (hN : 0 ≤ N) {z w : V} {T T' : Finset ι} {a c : ℝ}
+    (hAdmissibleLen : AdmissibleLength p dep N e k y len) (hN : 0 ≤ N) {z w : V} {T T' : Finset ι} {a c : ℝ}
     (hT : T.Nonempty)
     (sub : T ⊆ T') (hc : a + 2 * e ≤ c) (hCongr4 : ∀ l ∈ T, y w l ≡ y z l [ZMOD (p : ℤ) ^ dep l]) :
     len (.atom (.t z T' a)) (.atom (.t w T c)) ≤ 1 / k :=
-  additionLawsExistIff.upper z w [] T T' a c hT sub fun _ _ h =>
+  hAdmissibleLen.upper z w [] T T' a c hT sub fun _ _ h =>
     eval_eq_zero_of_translated_modEq (mul_nonneg (by linarith) hN) hCongr4 (h w List.mem_cons_self)
 end ImportedGeneralCase
 
-def vertexWeight {ι : Type} {s B : ℕ} (e : ℝ) : PointBounds2 ι s B → ℝ
+def vertexWeight {ι : Type} {s B : ℕ} (e : ℝ) : EvaluationPointIndex ι s B → ℝ
   | .inr (.inl i) => (3 + 2 * ((s : ℝ) - (i : ℕ))) * e
   | _ => 0
 
 theorem vertexWeight_stage_bounds {ι : Type} {s B : ℕ} {e : ℝ} (he : 0 ≤ e) (i : Fin s) :
-    3 * e ≤ vertexWeight e (.inr (.inl i) : PointBounds2 ι s B) ∧
-        vertexWeight e (.inr (.inl i) : PointBounds2 ι s B) ≤
+    3 * e ≤ vertexWeight e (.inr (.inl i) : EvaluationPointIndex ι s B) ∧
+        vertexWeight e (.inr (.inl i) : EvaluationPointIndex ι s B) ≤
         (3 + 2 * s) * e := by
   have h₁ : ((i : ℕ) : ℝ) ≤ s := Nat.cast_le.2 i.2.le
   have h₂ : (0 : ℝ) ≤ (i : ℕ) := Nat.cast_nonneg _
   exact ⟨mul_le_mul_of_nonneg_right (by linarith) he, mul_le_mul_of_nonneg_right (by linarith) he⟩
 
-variable [Size2] {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} {p : ℕ}
+variable [DiscreteGridParameters] {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} {p : ℕ}
   [Fact p.Prime]
   {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ} {u : ℕ → φ → MvPolynomial ι ℤ} {N e : ℝ}
-  {y' : PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k) → PrimeDefects ι κ φ s → ℤ}
-  {len : LatticeExpression (Constraint (PrimeDefects ι κ φ s) (PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k))) →
-      LatticeExpression (Constraint (PrimeDefects ι κ φ s) (PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k))) → ℝ}
+  {y' : EvaluationPointIndex ι s (PrimeDefectBounds.tupleGridBound ι n s k) → DefectCoordSlot ι κ φ s → ℤ}
+  {len : LatticeExpression (Constraint (DefectCoordSlot ι κ φ s) (EvaluationPointIndex ι s (PrimeDefectBounds.tupleGridBound ι n s k))) →
+      LatticeExpression (Constraint (DefectCoordSlot ι κ φ s) (EvaluationPointIndex ι s (PrimeDefectBounds.tupleGridBound ι n s k))) → ℝ}
 
 theorem grid_extension_stage_estimate (span : FiltrationTransfer) (hL : SizeConditions ι κ φ n s k) (hk : 1 ≤ k) (hn : 0 < n)
     (hρ : ∀ c, (ρ c).totalDegree ≤ k ∧ (p : ℤ) ^ n ∣ eval z (ρ c))
     (hu : ∀ j, j < s → ∀ f, (u j f).totalDegree ≤ k)
-    (hp : Size2.sz k < p) (hN : 0 < N) (hy : TupleCongruent p n y'
+    (hp : DiscreteGridParameters.sz k < p) (hN : 0 < N) (hy : TupleCongruent p n y'
         (evaluationTuple (s := s) (k := k) n z ρ u)) (he : 0 ≤ e)
-    (additionLawsExistIff : AdmissibleLength p (defectDepth ι κ φ n s) N e (Size2.sz k) y' len) (i : Fin s) {a : ℝ}
+    (hAdmissibleLen : AdmissibleLength p (defectDepth ι κ φ n s) N e (DiscreteGridParameters.sz k) y' len) (i : Fin s) {a : ℝ}
     (ha : a + 5 * e ≤ baseMargin k s) :
     len (.atom (.t (.inr (.inl i)) (stageSlots κ i) a)) (gridConstraint κ n i) ≤
-        1 / (Size2.sz k : ℕ) := by
+        1 / (DiscreteGridParameters.sz k : ℕ) := by
   have hθ := hL.pos
-  have hSizeBound := Validity.theta_le_one (s := s) hk
+  have hBaseMarginLeOne := Validity.theta_le_one (s := s) hk
   have dep : ∀ l, defectDepth ι κ φ n s l ≤ n := fun l => by unfold defectDepth; split <;> omega
   obtain ⟨ws, hws, mem⟩ : ∃ ws, (gridConstraint κ n i :
-      LatticeExpression (Constraint (PrimeDefects ι κ φ s) (PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k)))) =
+      LatticeExpression (Constraint (DefectCoordSlot ι κ φ s) (EvaluationPointIndex ι s (PrimeDefectBounds.tupleGridBound ι n s k)))) =
       joinedThresholdExpr (.inr (.inr (i, fun _ => 0))) ws (stageSlots κ i) (2 * baseMargin k s) ∧ ∀ g,
           .inr (.inr (i, extendGridIndex g)) ∈ ws := by
     classical
@@ -106,7 +106,7 @@ theorem grid_extension_stage_estimate (span : FiltrationTransfer) (hL : SizeCond
     rw [List.map_map]
     rfl
   rw [hws]
-  refine additionLawsExistIff.upper _ _ ws _ _ a _ ⟨_, Validity.unit_mem_stageSet i⟩ subset_rfl fun q hq hind => ?_
+  refine hAdmissibleLen.upper _ _ ws _ _ a _ ⟨_, Validity.unit_mem_stageSet i⟩ subset_rfl fun q hq hind => ?_
   have hx : (1 + 3 * e) * baseMargin k s ≤ 2 * baseMargin k s - a - 2 * e := by nlinarith
   generalize 2 * baseMargin k s - a - 2 * e = x at hx hind
   have hx0 : 0 < x := lt_of_lt_of_le (by positivity) hx
@@ -129,7 +129,7 @@ theorem grid_extension_stage_estimate (span : FiltrationTransfer) (hL : SizeCond
       · simp
     · simp [stagePolynomial]
   have hgr : ∀ ω : Fin (Fintype.card ι) → ℤ, (∀ a, 0 ≤ ω a ∧ ω a ≤
-      Size2.exists_bounded_coeffs_det_ne_zero (Fintype.card ι) n (gridMultiplier k s)) →
+      DiscreteGridParameters.gridDepthBound (Fintype.card ι) n (gridMultiplier k s)) →
       q ∈ translatedWeightAbove (defectDepth ι κ φ n s) (PrimeFieldClosure p) (integerWittPoint p (PrimeFieldClosure p) fun l =>
           eval ω (stagePolynomial (Fintype.equivFin ι) ρ u i l))
         (indicatorWeight2 (stageSlots κ i)) (0 + x * N) := by
@@ -155,8 +155,8 @@ theorem grid_extension_stage_estimate (span : FiltrationTransfer) (hL : SizeCond
         [ZMOD (p : ℤ) ^ defectDepth ι κ φ n s l]
     rw [hEvalEq]
     exact (hy _ l).of_dvd (pow_dvd_pow _ (dep l))
-  have key := span (Fintype.card ι) n (gridMultiplier k s) p (lt_trans hL.exists_bounded_coeffs_det_ne_zero hp) (PrimeFieldClosure p)
-      (PrimeDefects ι κ φ s)
+  have key := span (Fintype.card ι) n (gridMultiplier k s) p (lt_trans hL.tupleGridBound_lt_sz hp) (PrimeFieldClosure p)
+      (DefectCoordSlot ι κ φ s)
       (defectDepth ι κ φ n s)
     (stagePolynomial (Fintype.equivFin ι) ρ u i) k (stageSlots κ i) ((1 + 3 * e) * N) (x * N) 0 q dep hTotalDegLe
         (mul_pos hx0 hN) hM
@@ -171,32 +171,32 @@ theorem grid_extension_stage_estimate (span : FiltrationTransfer) (hL : SizeCond
 theorem grid_extension_length_estimate (span : FiltrationTransfer) (hL : SizeConditions ι κ φ n s k) (hk : 1 ≤ k) (hn : 0 < n)
     (hρ : ∀ c, (ρ c).totalDegree ≤ k ∧ (p : ℤ) ^ n ∣ eval z (ρ c))
     (hu : ∀ j, j < s → ∀ f, (u j f).totalDegree ≤ k)
-    (hp : Size2.sz k < p) (hN : 0 < N) (hy : TupleCongruent p n y'
+    (hp : DiscreteGridParameters.sz k < p) (hN : 0 < N) (hy : TupleCongruent p n y'
         (evaluationTuple (s := s) (k := k) n z ρ u)) (he : 0 ≤ e)
-    (importedHeightGapProof : (2 * s + 8) * e ≤ baseMargin k s) (attachUnit :
-        (8 * (k : ℝ) ^ 4 + 2) ^ s * (32 * k ^ 4 + 1 + 1 / baseMargin k s) ≤ Size2.sz k)
-    (additionLawsExistIff : AdmissibleLength p (defectDepth ι κ φ n s) N e (Size2.sz k) y' len) {x : ParameterTuple ι φ s k}
-    {dp : PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k) → PrimeDefects ι κ φ s → ℝ} {dq : Fin s → φ → ℝ}
+    (hSlackMarginLe : (2 * s + 8) * e ≤ baseMargin k s) (hSzLowerBound :
+        (8 * (k : ℝ) ^ 4 + 2) ^ s * (32 * k ^ 4 + 1 + 1 / baseMargin k s) ≤ DiscreteGridParameters.sz k)
+    (hAdmissibleLen : AdmissibleLength p (defectDepth ι κ φ n s) N e (DiscreteGridParameters.sz k) y' len) {x : ParameterTuple ι φ s k}
+    {dp : EvaluationPointIndex ι s (PrimeDefectBounds.tupleGridBound ι n s k) → DefectCoordSlot ι κ φ s → ℝ} {dq : Fin s → φ → ℝ}
     (hDp : ∀ (i : Fin s) (f : φ), dp (.inr (.inl i)) (.inr (.inr (.inl (i, f)))) = dq i f)
     (hGap2 : tupleSumBounds x dq)
-    (hR : satisfiesRuleBounds (tupleRuleSystem ι κ φ n s k x) (vertexWeight e) len dp (2 * e) (1 / (Size2.sz k : ℕ)))
+    (hR : satisfiesRuleBounds (tupleRuleSystem ι κ φ n s k x) (vertexWeight e) len dp (2 * e) (1 / (DiscreteGridParameters.sz k : ℕ)))
     (i : Fin s) :
     len (.atom (.t (.inr (.inl i)) (stageSlots κ i)
-        (vertexWeight e (.inr (.inl i) : PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k)))))
+        (vertexWeight e (.inr (.inl i) : EvaluationPointIndex ι s (PrimeDefectBounds.tupleGridBound ι n s k)))))
         (stageExpression κ n x i) < 1 := by
   have hθ := hL.pos
   have hkOne : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have hSzPos : (0 : ℝ) < Size2.sz k := by
-    exact_mod_cast (show 0 < Size2.sz k by have := Size2.hundred_le_lam k; omega)
+  have hSzPos : (0 : ℝ) < DiscreteGridParameters.sz k := by
+    exact_mod_cast (show 0 < DiscreteGridParameters.sz k by have := DiscreteGridParameters.cubic_le_sz k; omega)
   have s0 : (0 : ℝ) ≤ s := Nat.cast_nonneg s
-  obtain ⟨η, hη⟩ : ∃ η : ℝ, η = 1 / (Size2.sz k : ℕ) := ⟨_, rfl⟩
+  obtain ⟨η, hη⟩ : ∃ η : ℝ, η = 1 / (DiscreteGridParameters.sz k : ℕ) := ⟨_, rfl⟩
   have hEtaPos : 0 < η := hη ▸ one_div_pos.2 hSzPos
-  let S : Fin s → LatticeExpression (Constraint (PrimeDefects ι κ φ s) (PointBounds2 ι s
+  let S : Fin s → LatticeExpression (Constraint (DefectCoordSlot ι κ φ s) (EvaluationPointIndex ι s
       (PrimeDefectBounds.tupleGridBound ι n s k))) := fun i =>
     .atom (.t (.inr (.inl i)) (stageSlots κ i)
-        (vertexWeight e (.inr (.inl i) : PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k))))
+        (vertexWeight e (.inr (.inl i) : EvaluationPointIndex ι s (PrimeDefectBounds.tupleGridBound ι n s k))))
   have top : ∀ i : Fin s, vertexWeight e (.inr (.inl i) :
-      PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k)) + 5 * e ≤
+      EvaluationPointIndex ι s (PrimeDefectBounds.tupleGridBound ι n s k)) + 5 * e ≤
       baseMargin k s :=
       fun i => by
     linarith [(vertexWeight_stage_bounds (ι := ι) (B := PrimeDefectBounds.tupleGridBound ι n s k) he i).2]
@@ -206,20 +206,20 @@ theorem grid_extension_length_estimate (span : FiltrationTransfer) (hL : SizeCon
     intro j
     simp only [r]
     split_ifs
-    · exact add_nonneg (additionLawsExistIff.nonneg _ _) hEtaPos.le
+    · exact add_nonneg (hAdmissibleLen.nonneg _ _) hEtaPos.le
     · exact le_rfl
   have hLenBaseLe : ∀ i : Fin s, len (S i) (relationConstraint κ n) ≤ η := fun i => hη ▸
-    length_t_atoms_le_of_modEq additionLawsExistIff hN.le ⟨_, Validity.unit_mem_baseSet⟩ (baseSet_subset_stageSet i) (by linarith [top i])
+    length_t_atoms_le_of_modEq hAdmissibleLen hN.le ⟨_, Validity.unit_mem_baseSet⟩ (baseSet_subset_stageSet i) (by linarith [top i])
       fun l hl => pointData_congruence_of_modEq hn hy (pointData_eq_on_baseSet z ρ u i l hl)
   have hLenPairLe : ∀ i j : Fin s, j < i → len (S i) (S j) ≤ η := fun i j h => by
     rw [hη]
-    refine length_t_atoms_le_of_modEq additionLawsExistIff hN.le ⟨_, Validity.unit_mem_stageSet j⟩ (stageSet_mono h.le) ?_
+    refine length_t_atoms_le_of_modEq hAdmissibleLen hN.le ⟨_, Validity.unit_mem_stageSet j⟩ (stageSet_mono h.le) ?_
       fun l hl => pointData_congruence_of_modEq hn hy (pointData_eq_on_earlier_stage z ρ u h.le l hl)
     have : ((j : ℕ) : ℝ) + 1 ≤ (i : ℕ) := by exact_mod_cast (show (j : ℕ) + 1 ≤ i from h)
     show (3 + 2 * ((s : ℝ) - (i : ℕ))) * e + 2 * e ≤ (3 + 2 * ((s : ℝ) - (j : ℕ))) * e
     nlinarith
   have hLenIndexLe : ∀ i : Fin s, len (S i) (gridConstraint κ n i) ≤ η := fun i => hη ▸
-    grid_extension_stage_estimate span hL hk hn hρ hu hp hN hy he additionLawsExistIff i (top i)
+    grid_extension_stage_estimate span hL hk hn hρ hu hp hN hy he hAdmissibleLen i (top i)
   have hpre : ∀ (i : Fin s) (j : ℕ), j ≤ i → len (S i) (prefixExpression κ n x j) ≤ ∑ j' ∈ Finset.range j,
       r j' + η := by
     intro i j
@@ -232,8 +232,8 @@ theorem grid_extension_length_estimate (span : FiltrationTransfer) (hL : SizeCon
       intro hj
       have hjs : j < s := lt_of_le_of_lt (Nat.le_of_succ_le hj) i.2
       rw [prefixExpression, dif_pos hjs, Finset.sum_range_succ]
-      refine (additionLawsExistIff.inf_le _ _ _).trans ?_
-      have h₁ := additionLawsExistIff.triangle (S i) (S ⟨j, hjs⟩) (stageExpression κ n x ⟨j, hjs⟩)
+      refine (hAdmissibleLen.inf_le _ _ _).trans ?_
+      have h₁ := hAdmissibleLen.triangle (S i) (S ⟨j, hjs⟩) (stageExpression κ n x ⟨j, hjs⟩)
       have h₂ := hLenPairLe i ⟨j, hjs⟩ hj
       have h₃ : r j = _ := hrj ⟨j, hjs⟩
       have h₄ := ih (by omega)
@@ -247,10 +247,10 @@ theorem grid_extension_length_estimate (span : FiltrationTransfer) (hL : SizeCon
     have hD : len (S i) (prefixExpression κ n x i ⊓ gridConstraint κ n i ⊓ relationConstraint κ n) ≤
         ∑ j ∈ Finset.range i,
         r j + 3 * η := by
-      linarith [additionLawsExistIff.inf_le (S i) (prefixExpression κ n x i ⊓ gridConstraint κ n i) (relationConstraint κ n),
-          additionLawsExistIff.inf_le (S i) (prefixExpression κ n x i) (gridConstraint κ n i),
+      linarith [hAdmissibleLen.inf_le (S i) (prefixExpression κ n x i ⊓ gridConstraint κ n i) (relationConstraint κ n),
+          hAdmissibleLen.inf_le (S i) (prefixExpression κ n x i) (gridConstraint κ n i),
         hLenBaseLe i, hLenIndexLe i, hpre i i le_rfl]
-    have hNonneg := additionLawsExistIff.nonneg (S i) (stageExpression κ n x i)
+    have hNonneg := hAdmissibleLen.nonneg (S i) (stageExpression κ n x i)
     have hsum : ((stageRule κ n x i (prefixExpression κ n x i)).pl.map fun f =>
         dp (stageRule κ n x i (prefixExpression κ n x i)).z f.ϖ * f.g).sum =
         ∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true),
@@ -264,7 +264,7 @@ theorem grid_extension_length_estimate (span : FiltrationTransfer) (hL : SizeCon
             (le_max_left _ _),
           add_le_add hD ?_⟩
         rw [hη]
-        exact length_t_atoms_le_of_modEq additionLawsExistIff hN.le (Finset.singleton_nonempty _)
+        exact length_t_atoms_le_of_modEq hAdmissibleLen hN.le (Finset.singleton_nonempty _)
           (Finset.singleton_subset_iff.2 (pieceIndex_mem_stageSet i i f₀))
           ((add_le_add le_rfl (by linarith : 2 * e ≤ 5 * e)).trans (top i))
           fun l _ => Int.ModEq.refl _) hη.ge)
@@ -278,7 +278,7 @@ theorem grid_extension_length_estimate (span : FiltrationTransfer) (hL : SizeCon
     have hc : 20 * baseMargin k s ≤ stageScale k s (i + 1) * errorScale k :=
       calc 20 * baseMargin k s ≤ 20 * (k : ℝ) ^ 2 * baseMargin k s :=
             mul_le_mul_of_nonneg_right (by nlinarith) hθ.le
-        _ ≤ _ := hc1 ▸ mul_le_mul_of_nonneg_right (first_stageCoefficient_le hk (by omega)) (errorScale_nonneg k)
+        _ ≤ _ := hc1 ▸ mul_le_mul_of_nonneg_right (stageScale_one_le hk (by omega)) (errorScale_nonneg k)
     have hScaleEq : stageScale k s (i + 1) * (k : ℝ) ^ 2 / 3 =
         stageScale k s (i + 1) * errorScale k / 2 * (8 * k ^ 4) := by
       unfold errorScale; field_simp; ring
@@ -287,16 +287,16 @@ theorem grid_extension_length_estimate (span : FiltrationTransfer) (hL : SizeCon
         dq i f * weightGain k s (i + 1) (x.2.2.1 i f) = S₀
       at hListBound hGapFirst hGapSecond
     generalize len (S i) (stageExpression κ n x i) = X at hListBound hNonneg
-    generalize ∑ j ∈ Finset.range i, r j = Condition at hListBound hSumNonneg
+    generalize ∑ j ∈ Finset.range i, r j = partialSum at hListBound hSumNonneg
     generalize stageScale k s (i + 1) * errorScale k = c at hc hGapFirst hGapSecond
     have h₁ : c / 2 * X ≤ (S₀ - stageWeightThreshold k s (i + 1) (tupleGamma x i) - 2 * e) * X :=
       mul_le_mul_of_nonneg_right (by nlinarith) hNonneg
-    have h₂ : S₀ * (Condition + 3 * η + η) ≤ c / 2 * (8 * k ^ 4) * (Condition + 3 * η + η) :=
+    have h₂ : S₀ * (partialSum + 3 * η + η) ≤ c / 2 * (8 * k ^ 4) * (partialSum + 3 * η + η) :=
       mul_le_mul_of_nonneg_right hGapSecond (by linarith)
     have h₃ : η ≤ c / 2 * (1 / baseMargin k s * η) := by
       rw [← mul_assoc, mul_one_div]
       exact le_mul_of_one_le_left hEtaPos.le ((one_le_div hθ).2 (by linarith))
-    have h₄ : X ≤ 8 * k ^ 4 * (Condition + 3 * η + η) + 1 / baseMargin k s * η :=
+    have h₄ : X ≤ 8 * k ^ 4 * (partialSum + 3 * η + η) + 1 / baseMargin k s * η :=
       le_of_mul_le_mul_left (a := c / 2) (by rw [mul_add, ← mul_assoc]; linarith) (by linarith)
     linarith
   have hB : 0 < (32 * (k : ℝ) ^ 4 + 1 + 1 / baseMargin k s) * η := by positivity
@@ -304,7 +304,7 @@ theorem grid_extension_length_estimate (span : FiltrationTransfer) (hL : SizeCon
   have one := Finset.single_le_sum (fun j _ => hr0 j) (Finset.mem_range.2 i.2)
   have last : (8 * (k : ℝ) ^ 4 + 2) ^ s * ((32 * k ^ 4 + 1 + 1 / baseMargin k s) * η) ≤ 1 := by
     rw [← mul_assoc, hη, mul_one_div, div_le_one hSzPos]
-    exact attachUnit
+    exact hSzLowerBound
   have := hrj i
   change len (S i) (stageExpression κ n x i) < 1
   linarith

@@ -42,7 +42,7 @@ theorem exists_support_of_finiteBasic (h : Ext L) {y : h.W.M.F} (hy : h.isFinite
     if hS : h.W.Generated S then (exists_finite_support_generated (W := h.W) hS).choose else ∅
   refine ⟨hy.1.toFinset.biUnion f, supported_of_steps_in_approx_closure fun t => FiniteRankModel.generated_mem_approxClosure ?_⟩
   have hw : h.W.Generated (y.step t) := hy.2 t
-  have hf : SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 h.W.F (f (y.step t))) Unit (y.step t) := by
+  have hf : SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted h.W.F (f (y.step t))) Unit (y.step t) := by
     simp only [f, dif_pos hw]; exact (exists_finite_support_generated (W := h.W) hw).choose_spec
   exact generated_mono2 (supported_steps_mono (W := h.W) (Finset.subset_biUnion_of_mem f
     (hy.1.mem_toFinset.mpr ⟨t, rfl⟩))) hf

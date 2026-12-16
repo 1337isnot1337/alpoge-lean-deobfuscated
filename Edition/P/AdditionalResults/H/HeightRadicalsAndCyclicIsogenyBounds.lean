@@ -57,7 +57,7 @@ def IsogenyHeightBound (c κ : ℝ) : Prop :=
     ¬ HasNonScalarRationalEndomorphism W → HasStableCyclicSubgroup W N →
       (N : ℝ) ≤ c * ((Module.finrank ℚ K : ℝ) * (1 + affineHeight2 W.j)) ^ κ
 
-def stripRegion (A : ℝ) (B : ℕ) (d : ℕ) : ℕ := ⌈1024 * A * (6 * (d : ℝ)) ^ (B + 4)⌉₊
+def isogenyBoundFactor (A : ℝ) (B : ℕ) (d : ℕ) : ℕ := ⌈1024 * A * (6 * (d : ℝ)) ^ (B + 4)⌉₊
 
 def k1_2 : ℕ := 10 ^ 53
 
@@ -65,20 +65,20 @@ def OrderOrJHeightBound : Prop :=
   ∀ (A : ℝ) (B : ℕ), 1 ≤ A → UniformHeightInequality A B →
     ∀ (K : Type) [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic] (N : ℕ),
       HasStableCyclicSubgroup W N →
-        N ≤ stripRegion A B (Module.finrank ℚ K) ^ k1_2 ∨
-          affineHeight2 W.j ≤ (stripRegion A B (Module.finrank ℚ K) : ℝ) ^ k1_2 * Real.log (6 * N)
+        N ≤ isogenyBoundFactor A B (Module.finrank ℚ K) ^ k1_2 ∨
+          affineHeight2 W.j ≤ (isogenyBoundFactor A B (Module.finrank ℚ K) : ℝ) ^ k1_2 * Real.log (6 * N)
 
 def ConditionalIsogenyOrderBound : Prop :=
   ∀ (A : ℝ) (B : ℕ) (c κ : ℝ), 1 ≤ A → UniformHeightInequality A B → 1 ≤ c → 1 ≤ κ → IsogenyHeightBound c κ →
     ∀ (K : Type) [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic] (N : ℕ),
       ¬ HasNonScalarRationalEndomorphism W → HasStableCyclicSubgroup W N →
-        (N : ℝ) ≤ 6 * c ^ 2 * (2 * κ * (stripRegion A B (Module.finrank ℚ K) : ℝ) ^ (k1_2 + 2)) ^ (2 * κ)
+        (N : ℝ) ≤ 6 * c ^ 2 * (2 * κ * (isogenyBoundFactor A B (Module.finrank ℚ K) : ℝ) ^ (k1_2 + 2)) ^ (2 * κ)
 
 theorem has_stable_cyclic_subgroup_one {K : Type} [Field K] (W : WeierstrassCurve K) : HasStableCyclicSubgroup W 1 :=
   ⟨0, addOrderOf_zero, fun σ => by simp⟩
 
-theorem auxiliary_bound_ge_1024 {A : ℝ} (hA : 1 ≤ A) (B : ℕ) {d : ℕ} (hd : 1 ≤ d) : 1024 ≤ stripRegion A B d := by
-  unfold stripRegion
+theorem auxiliary_bound_ge_1024 {A : ℝ} (hA : 1 ≤ A) (B : ℕ) {d : ℕ} (hd : 1 ≤ d) : 1024 ≤ isogenyBoundFactor A B d := by
+  unfold isogenyBoundFactor
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hOneLeSixD : (1 : ℝ) ≤ 6 * (d : ℝ) := by linarith
   have h1 : (1 : ℝ) ≤ (6 * (d : ℝ)) ^ (B + 4) := one_le_pow₀ hOneLeSixD

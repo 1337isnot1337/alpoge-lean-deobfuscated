@@ -20,7 +20,7 @@ public import P.CoordinateModels.M.MeasurableFunctionalCalculus
 open scoped NNReal BigOperators
 noncomputable section
 namespace ZetaTheory.WittFrameConstruction.WittCoordinates2
-open ZetaTheory.WittFrameConstruction AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ZetaTheory.WittFrameConstruction AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 def CoordinateHyperplaneValueAndSupport : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : ResidueClosureModel p) [W.IsDense] (D : WeightedSupportSystem W) (S : Scheme2 D)

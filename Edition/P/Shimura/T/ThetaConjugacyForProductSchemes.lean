@@ -167,7 +167,7 @@ theorem exists_conjugacy_trivial_mod_three (G : MixedShimura2.GeometricAndArithm
   exact congrMod_mul (matrix_congr_of_dvd (base_ad_cube_mul_vec.mul_left 2) c1) (matrix_congr_trans (m.action_entry_compatible 3 _ h2 d3) (matrix_congr_of_dvd d3 c))
 
 theorem scheme_conjugation_compatibility (a : OptimalSubvarietyInputs) (y : AuxiliaryConstructionInputs) (S : Scheme2) : SchemeConjugationCompatibility S := by
-  refine fun g => MixedShimura2.FrobeniusData.mono (a.b.frobBase g) fun M M0 ⟨c, 𝒯, hg⟩ r 𝔲 𝒟 base_ad_cube_mul_vec B => ?_
+  refine fun g => MixedShimura2.EventuallyOnPositiveMultiples.mono (a.b.frobBase g) fun M M0 ⟨c, 𝒯, hg⟩ r 𝔲 𝒟 base_ad_cube_mul_vec B => ?_
   obtain ⟨baseWitness, al⟩ := (S.C B.D).base M M0 base_ad_cube_mul_vec
   obtain ⟨scalar, z0, hScaledIntegral⟩ := exists_algebraic_fixing_pair (MixedShimura2.mem_algebraic_numbers_iff.1 (MixedShimura2.exp_inv_two_sq_mem_algebraic_numbers M0)) al
   obtain ⟨ζ, z, f⟩ := exists_algebraic_fixing_pair z0 ((S.C B.E).base 3 three_pos dvd_rfl).2

@@ -18,7 +18,7 @@ noncomputable section
 variable {K X V W ι α : Type} [CommRing K]
 
 def indicator2 (p : Prop) : K := if p then 1 else 0
-lemma indicator_eq_one_eq_self (p : Prop) [Decidable p] : (indicator2 p : K) = if p then 1 else 0 := by
+lemma indicator_eq_ite (p : Prop) [Decidable p] : (indicator2 p : K) = if p then 1 else 0 := by
   unfold indicator2; congr
 @[simp] lemma boolIndicator_true : (indicator2 True : K) = 1 := by simp [indicator2]
 @[simp] lemma boolIndicator_false : (indicator2 False : K) = 0 := by simp [indicator2]
@@ -30,9 +30,9 @@ lemma bool_indicator_congr {p q : Prop} (h : p ↔ q) : (indicator2 p : K) = ind
 lemma of_indicator_ne_zero {p : Prop} (h : (indicator2 p : K) ≠ 0) : p := by by_contra hp; simp [hp] at h
 variable [Fintype X] [Fintype V] [Fintype W]
 lemma prod_boolIndicator (p : X → Prop) : (∏ i, indicator2 (p i) : K) = indicator2 (∀ i, p i) := by
-  simp only [indicator_eq_one_eq_self, prod_boole]; congr 1; simp
-@[simp] lemma sum_indicator_eq_mul (a : X) (f : X → K) : ∑ i, indicator2 (a = i) * f i = f a := by simp [indicator_eq_one_eq_self]
-@[simp] lemma sum_indicator_eq_mul_right (a : X) (f : X → K) : ∑ i, indicator2 (i = a) * f i = f a := by simp [indicator_eq_one_eq_self]
+  simp only [indicator_eq_ite, prod_boole]; congr 1; simp
+@[simp] lemma sum_indicator_eq_mul (a : X) (f : X → K) : ∑ i, indicator2 (a = i) * f i = f a := by simp [indicator_eq_ite]
+@[simp] lemma sum_indicator_eq_mul_right (a : X) (f : X → K) : ∑ i, indicator2 (i = a) * f i = f a := by simp [indicator_eq_ite]
 lemma sum_indicator_unique [Fintype α] {Q : α → Prop} {p : Prop} (h1 : ∀ a, Q a → p)
     (h2 : p → ∃! a, Q a) : ∑ a, (indicator2 (Q a) : K) = indicator2 p := by
   by_cases hp : p
@@ -74,17 +74,17 @@ lemma IsSign.indicator2 (p : Prop) : IsSign (indicator2 p : K) := by
   by_cases h : p
   exacts [⟨1, by simp [h]⟩, ⟨0, by simp [h]⟩]
 lemma IsSign.one2 : IsSign (1 : K) := ⟨1, by simp⟩
-lemma IsSign.topPath : IsSign (0 : K) := ⟨0, by simp⟩
+lemma IsSign.zero : IsSign (0 : K) := ⟨0, by simp⟩
 lemma IsSign.neg_one2 : IsSign (-1 : K) := ⟨-1, by simp⟩
 lemma IsSign.coe (s : SignType) : IsSign (s : K) := ⟨s, rfl⟩
 lemma IsSign.mul {a b : K} (h : IsSign a) (h' : IsSign b) : IsSign (a * b) :=
   let ⟨s, e⟩ := h; let ⟨t, e'⟩ := h'; ⟨s * t, by simp [e, e']⟩
-lemma IsSign.abelianProd {f : X → K} (h : ∀ i, IsSign (f i)) : IsSign (∏ i, f i) :=
+lemma IsSign.prod {f : X → K} (h : ∀ i, IsSign (f i)) : IsSign (∏ i, f i) :=
   Finset.prod_induction _ _ (fun _ _ => IsSign.mul) IsSign.one2 fun i _ => h i
 lemma IsSign.ite_guard {p : Prop} {_ : Decidable p} {a b : K} (h : IsSign a) (h' : IsSign b) : IsSign (if p then a else b) := by
   split_ifs <;> assumption
-macro "solve_witt_identities" : tactic => `(tactic| (intros; repeat' first
-  | exact IsSign.indicator2 _ | exact IsSign.one2 | exact IsSign.topPath | exact IsSign.neg_one2 | exact IsSign.coe _ | assumption
+macro "solve_isSign" : tactic => `(tactic| (intros; repeat' first
+  | exact IsSign.indicator2 _ | exact IsSign.one2 | exact IsSign.zero | exact IsSign.neg_one2 | exact IsSign.coe _ | assumption
   | apply IsSign.ite_guard | apply IsSign.mul))
 end
 end AuxiliaryTheory.SignedSumProduct

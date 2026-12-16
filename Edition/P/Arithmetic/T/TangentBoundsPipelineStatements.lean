@@ -17,12 +17,12 @@ open Fintype (card)
 def coord2 (X : GaussianRayAgreement) : Fin (X.m + X.s) → X.K := X.y ∘ finSumFinEquiv.symm
 
 structure AbsoluteFrame (X : GaussianRayAgreement) where
-  shiftDerivation : Basis (Fin (X.m + X.s)) X.K (Derivation ℚ X.K X.K)
+  basisOfQDerivations : Basis (Fin (X.m + X.s)) X.K (Derivation ℚ X.K X.K)
   basis : IsTranscendenceBasis (⊥ : IntermediateField ℚ X.K) (coord2 X)
   fg : (⊤ : IntermediateField (⊥ : IntermediateField ℚ X.K) X.K).FG
   fgTop : (⊤ : IntermediateField ℚ X.K).FG
-  dual : ∀ i j, shiftDerivation i (coord2 X j) = if i = j then 1 else 0
-  vertical : ∀ a, shiftDerivation (Fin.natAdd X.m a) = X.D a
+  dual : ∀ i j, basisOfQDerivations i (coord2 X j) = if i = j then 1 else 0
+  vertical : ∀ a, basisOfQDerivations (Fin.natAdd X.m a) = X.D a
 
 abbrev AbsoluteFrame.chart2 {X : GaussianRayAgreement} (A : AbsoluteFrame X) : GaussianRayAgreement where
   K := X.K
@@ -32,10 +32,10 @@ abbrev AbsoluteFrame.chart2 {X : GaussianRayAgreement} (A : AbsoluteFrame X) : G
   s := X.m + X.s
   T := coord2 X
   basis := A.basis
-  D := A.shiftDerivation
+  D := A.basisOfQDerivations
   vertical i x hx := by
     obtain ⟨q, rfl⟩ := IntermediateField.mem_bot.1 hx
-    exact (A.shiftDerivation i).map_algebraMap q
+    exact (A.basisOfQDerivations i).map_algebraMap q
   dual := A.dual
   γ := Empty
   ι := X.γ ⊕ X.ι
@@ -81,11 +81,11 @@ variable (G : ℕ → ℕ)
 
 def LocalRowLiftBound : Prop := ∀ (X : GaussianRayAgreement) (A : AbsoluteFrame X) (Φ : Finset X.K) (g : ℕ) (J : ℝ), X.Admissible4 g (G g) J →
   X.RepresentsWithOpposite g Φ → ∀ k : Fin X.m, ∃ t : ℚ, t ≠ 0 ∧ ∀ w, ∃ c : Fin X.s → ℚ, ∀ f ∈ Φ,
-    placeNorm w (t * X.row A.shiftDerivation f (Fin.castAdd X.s k) + ∑ a, c a * X.row X.D f a) ≤ bound (J / (g + 1)) w
+    placeNorm w (t * X.row A.basisOfQDerivations f (Fin.castAdd X.s k) + ∑ a, c a * X.row X.D f a) ≤ bound (J / (g + 1)) w
 
 def InvertibleRationalRowBound : Prop := ∀ (X : GaussianRayAgreement) (A : AbsoluteFrame X) (E : Finset Nat.Primes) (Φ : Finset X.K) (g : ℕ) (J : ℝ),
   X.StronglyAdmissible G g J → IsAdmissible8 g X.y Φ → (∀ f ∈ Φ, f ≠ 0) → ∃ e : Matrix (Fin (X.m + X.s)) (Fin (X.m + X.s)) ℚ, e.det ≠ 0 ∧
-    RationalRowValuationBounds E (mass2 E + J / (g + 1)) (fun f : Φ => X.z.val f) fun f : Φ => e *ᵥ X.row A.shiftDerivation f
+    RationalRowValuationBounds E (mass2 E + J / (g + 1)) (fun f : Φ => X.z.val f) fun f : Φ => e *ᵥ X.row A.basisOfQDerivations f
 
 def SpecializedDerivationEstimates : Prop := ∀ (E : IndependentParameterField) [DecidableEq E.τ] (g : ℕ) (ι F : Type) [Fintype ι] [Field F] (x : ι → E.K)
   (D : E.τ → Derivation ℚ E.K E.K) (z : RationalPoint2 E.K F), IsTranscendenceBasis ℚ E.y →

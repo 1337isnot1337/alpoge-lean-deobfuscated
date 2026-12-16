@@ -204,7 +204,7 @@ Given $(n,L,J,\Gamma,s)$ with $J\in\operatorname{periodPoints}_2(L)$, `Small2 L 
    $$
    A\bigl(1,\,A(1,f_2(A(1,\delta+R_{15}))+R_{15})+R_{15}\bigr)\le\operatorname{ack}(21,t_0+m_0+4).
    $$
-   In the shifted scale, $\delta\le S_0$, $R_{15}\le S_{15}$ and $A(1,\delta+R_{15})\le S_{17}$, so [`o097893`](../Edition/P/SpecialPoints/I/IteratedScalesAndCoordinateBounds.lean#L38) (`P.M67588 33`) gives $t_0+m_0+4\le S_{99}$.
+   In the shifted scale, $\delta\le S_0$, $R_{15}\le S_{15}$ and $A(1,\delta+R_{15})\le S_{17}$, so [`le_affineLineGrading_of_le`](../Edition/P/SpecialPoints/I/IteratedScalesAndCoordinateBounds.lean#L38) (`P.M67588 33`) gives $t_0+m_0+4\le S_{99}$.
    By [`scale_at_ninety_nine_le_ack_bound`](../Edition/P/SpecialPoints/P/PairedOrbitsAndTwoVarietyBounds.lean#L53-L60) (`w963564`, `P.M04983 48–55`), $S_{99}\le\operatorname{ack}(20,\delta+s+9)$ ([`P.M76228 76`](../Edition/P/SpecialPoints/E/EffectiveZilberPinkFormulations.lean#L83)).
    Since $\delta+s+9\le21+(\delta+s)+1\le\operatorname{ack}(21,\delta+s)$,
    $$

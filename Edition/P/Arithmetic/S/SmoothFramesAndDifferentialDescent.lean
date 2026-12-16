@@ -33,7 +33,7 @@ end SmoothFrameDescent
 open PointValuesAndUnits in
 theorem descent_of_smooth_frame_comparison (_ : HypWithTraceDescent) : WeilDataDescentUpToScaling := by
   intro K Ω _ _ _ _ Φ δ S L d μ hMu hd
-  obtain ⟨f670928, fa⟩ := surjective_field_map_epi copy_family_assembly L Ω (algebraMap L Ω)
+  obtain ⟨hSpecEpi, fa⟩ := surjective_field_map_epi copy_family_assembly L Ω (algebraMap L Ω)
   obtain ⟨q, hq⟩ := fa _ S.q fun w v => ⟨⟨w, hMu v⟩, rfl⟩
   obtain ⟨un, hUnique⟩ := (copy_family_assembly.placeResidueProperties _ _ q).2.2 Ω (algebraMap L Ω)
   rw [hq] at un hUnique

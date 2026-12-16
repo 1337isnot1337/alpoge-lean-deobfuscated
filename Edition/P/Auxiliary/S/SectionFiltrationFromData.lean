@@ -127,7 +127,7 @@ private theorem high_stepIndex_eq_zero : D.stepIndex (D.degree2 + 1) = 0 := by
   simp [stepIndex]
 
 theorem eval_steps_form_filtration (p : K × K) (hp : D.IsAdapted p) : IsFiltration fun a => (D.product_le_sections (D.stepIndex a)).map (evalRow p _) :=
-  IsFiltration.of_abs_le (fun _ _ h => D.eval_sections_monotone hp.1 (D.stepIndex_antitone h))
+  IsFiltration.of_left_const_of_bounded (fun _ _ h => D.eval_sections_monotone hp.1 (D.stepIndex_antitone h))
     (fun a => (D.stepIndex_left_constant a).imp fun _ ⟨hε, h⟩ => ⟨hε, fun s hs => by rw [h s hs]⟩)
     ⟨-D.degree2, D.eval_sections_eq_top hp D.twice_totalRadius_lt_low_index⟩ ⟨D.degree2 + 1, D.high_stepIndex_eq_zero ▸ eval_zero_length_eq_bot p _⟩
 open Classical in

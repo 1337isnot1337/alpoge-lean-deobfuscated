@@ -16,7 +16,7 @@ import P.Arithmetic.W.WellFormedRuleComponentBoundsPart2
 import P.Arithmetic.P.PrimeScalePositivityAndListSumBounds
 
 namespace ArithmeticCore.NumberFields
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E ArithmeticCore.E.LiftedConstraints
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E ArithmeticCore.E.LiftedConstraints
 open AuxiliaryTheory.CoordinateModels (InfiniteDepthScaling)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 

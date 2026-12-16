@@ -1,7 +1,7 @@
 /- Reading edition
-Defines approximation of scaled tensors modulo integers by bounded rational tensors and
-tracks error and functional bounds through reindexing, movement, products, signed
-transforms, and sums.
+Defines TensorValuation.ControlledApprox for approximating θ * x mod ℤ within δ by
+rational D with |D| ≤ h and F.val ≤ s, and bounds δ, h, s under pullbacks, push, label
+moves, integral tensor products, signedLocalApply, and mod-ℤ linear combinations.
 -/
 
 module
@@ -43,7 +43,7 @@ theorem reindex_pullback [Fintype V'] [DecidableEq V'] {X' : V' → Type} [∀ v
     exact h1 _
   · exact (F.val_le_of_factorization f _ D (fun _ _ => 1) r (fun _ => by simp) y).trans h3
 
-theorem sub2 (H : F.ControlledApprox x y θ δ h s) {S : (∀ v, Y v) → ℚ} (r : ∀ v, Y v → X v)
+theorem pullback (H : F.ControlledApprox x y θ δ h s) {S : (∀ v, Y v) → ℚ} (r : ∀ v, Y v → X v)
     (hS : ∀ z, S z = x fun v => r v (z v)) : F.ControlledApprox S y θ δ h s :=
   reindex_pullback id H r hS
 
@@ -54,7 +54,7 @@ theorem of_push [Fintype V'] [DecidableEq V'] (f : V → V') {y : V' → P} (t :
   refine ⟨fun z => D (fill z), fun z => Z (fill z), fun z => ?_, fun z => h2 _, ?_⟩
   · simpa [AuxiliaryTheory.push, fill] using h1 (fill z)
   · rw [← F.push']
-    refine (F.upper_companion (RatRestricts.sub' (fun v' w v => if f v = v' then w v else t v) fun z => ?_) y).trans h3
+    refine (F.val_le_of_ratRestricts (RatRestricts.sub' (fun v' w v => if f v = v' then w v else t v) fun z => ?_) y).trans h3
     refine congrArg D (funext fun v' => funext fun v => ?_)
     by_cases hWitness : f v = v'
     · subst hWitness
@@ -103,7 +103,7 @@ theorem signedLocalApply (H : F.ControlledApprox x y θ δ h s) (A : ∀ v, U v 
     F.ControlledApprox (AuxiliaryTheory.signedLocalApply A x) y θ (Fintype.card (∀ v, X v) * δ) (Fintype.card (∀ v, X v) * h) s := by
   obtain ⟨D, Z, h1, h2, h3⟩ := H
   refine ⟨AuxiliaryTheory.signedLocalApply A D, fun u => ∑ z : ∀ v, X v, (∏ v, (A v (u v) (z v) : ℤ)) * Z z, fun u => ?_, fun u => ?_,
-    (F.upper_companion ⟨_, fun _ => rfl⟩ y).trans h3⟩
+    (F.val_le_of_ratRestricts ⟨_, fun _ => rfl⟩ y).trans h3⟩
   · convert abs_signed_sum_le_card_mul A u h1 using 2
     simp only [coe_signed_transform_eq_sum, Int.cast_sum, Int.cast_mul, Int.cast_prod, SignType.intCast_cast, mul_sum,
       ← sum_sub_distrib]

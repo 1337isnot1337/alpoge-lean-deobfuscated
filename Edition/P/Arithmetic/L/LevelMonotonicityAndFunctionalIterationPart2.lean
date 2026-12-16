@@ -11,7 +11,7 @@ import P.Auxiliary.C.CoordinateFiltrationsAndIntegerSteps
 
 open scoped NNReal BigOperators
 namespace ArithmeticCore.E.HasBoundedFibers.isWindowWeight.Top
-open ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.HasBoundedFibers AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.HasBoundedFibers AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 theorem level_index_mono_reduction : AuxiliaryLimitReduction := by
   intro _ _ A d n S I y e m e' m' h he hm

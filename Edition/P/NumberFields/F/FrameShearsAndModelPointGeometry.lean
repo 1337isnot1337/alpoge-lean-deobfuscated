@@ -12,7 +12,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 namespace RowShearEstimates
 
@@ -93,10 +93,10 @@ theorem row_shear_reduction : RowShearReduction := by
   have hNormYEq : norm2 Y = r := hY ▸ ((hSecondInput S P _ E hP hTransformedCondition hU).metric a a).2.1
   have hny : ∀ v, norm2 (y v) = r := fun v => hy v ▸ ((hSecondInput S P _ E hP (hWitness v).1 hU).metric a a).2.1
   have hNormXiEq : norm2 (S.ξ P.1 E M a) = r := ((hSecondInput S P w E hP hfr hU).metric a a).2.1
-  have hu : ∀ v, dist (A.restrictValue P (z v)) (y v) ≤ e := fun v => hy v ▸ (hWitness v).2 E hE
+  have hu : ∀ v, dist (A.reduceFiltration P (z v)) (y v) ≤ e := fun v => hy v ▸ (hWitness v).2 E hE
   have hMappedNInjective : Function.Injective fun v => residueProjectivePoint (N v : ZMod P.1) :=
       ElementaryShear.residue_point_injective.comp hCont
-  have hGluedDistLe := (dist_and_norm_charPGlued_le (A.upper_companion P).mass P.1 hMappedNInjective (fun v => A.restrictValue P (z v)) y (wittResiduePoint (P.2 s))).1
+  have hGluedDistLe := (dist_and_norm_charPGlued_le (A.upper_companion P).mass P.1 hMappedNInjective (fun v => A.reduceFiltration P (z v)) y (wittResiduePoint (P.2 s))).1
   have hGluedNormLe := (dist_and_norm_charPGlued_le (A.upper_companion P).mass P.1 hMappedNInjective y y (wittResiduePoint (P.2 s))).2
   set h := perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) y (wittResiduePoint (P.2 s)) with hh
   have hContEstimate := cont.saturated_of_lift_base E M a top bot k N y (P.2 s) hU hfr hinj hint hCont hunit
@@ -112,13 +112,13 @@ theorem row_shear_reduction : RowShearReduction := by
     rw [MetricCone.dist_sq_eq_norm_sq_sub_inner, MetricCone.normOf_smul, MetricCone.inner_smul_right2, hNormYEq, NNReal.coe_natCast]
     have := pow_le_pow_left₀ (normOf_nonneg h) hNormHLe 2
     nlinarith
-  have hsum : ∑ v, dist (A.restrictValue P (z v)) (y v) ≤ k * e :=
+  have hsum : ∑ v, dist (A.reduceFiltration P (z v)) (y v) ≤ k * e :=
     (Finset.sum_le_sum fun v _ => hu v).trans_eq (by simp)
   rw [hScaledImageEq]
-  calc dist (A.restrictValue P (C.eval2 s)) ((k : ℝ≥0) • Y)
-      ≤ dist (A.restrictValue P (C.eval2 s)) (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.restrictValue P (z v))
+  calc dist (A.reduceFiltration P (C.eval2 s)) ((k : ℝ≥0) • Y)
+      ≤ dist (A.reduceFiltration P (C.eval2 s)) (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.reduceFiltration P (z v))
           (wittResiduePoint (P.2 s))) +
-        dist (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.restrictValue P (z v))
+        dist (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.reduceFiltration P (z v))
             (wittResiduePoint (P.2 s))) h +
         dist h ((k : ℝ≥0) • Y) := dist_triangle4 _ _ _ _
     _ ≤ k * e + √(4 * (k * R) * S.η) + √(2 * k * μ) := by linarith
@@ -135,11 +135,11 @@ open MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.ModelPointGeometry
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.E.InfiniteDepthScaling (SeparatedByPoints)
 
-theorem first_moment_eq_zero_of_matched_generated {L : Type} [CompleteValuedLattice L] {y : Filtration2 L} (h : CoordinateModels.MatchedGenerated y) : y.mean2 = 0 := by
-  rw [Filtration2.mean2, h]
+theorem first_moment_eq_zero_of_matched_generated {L : Type} [CompleteValuedLattice L] {y : Filtration2 L} (h : CoordinateModels.IsCenteredGaussian y) : y.firstMoment = 0 := by
+  rw [Filtration2.firstMoment, h]
   exact integral_id_gaussianReal
 
 theorem sq_pos_part_abs_sub_le_fourth_div_sq {A : ℝ} (hA : 0 < A) (t : ℝ) : max (|t| - A) 0 ^ 2 ≤ t ^ 4 / A ^ 2 := by
@@ -154,12 +154,12 @@ theorem sq_pos_part_abs_sub_le_fourth_div_sq {A : ℝ} (hA : 0 < A) (t : ℝ) : 
     have h₂ : A ^ 2 ≤ |t| ^ 2 := pow_le_pow_left₀ hA.le (by linarith) 2
     exact mul_le_mul h₁ h₂ (by positivity) (by positivity)
 
-theorem dist_truncate_le_two_mul2 {L : Type} [CompleteValuedLattice L] {y : Filtration2 L} (h : CoordinateModels.MatchedGenerated y) {A : ℝ≥0}
+theorem dist_truncate_le_two_mul2 {L : Type} [CompleteValuedLattice L] {y : Filtration2 L} (h : CoordinateModels.IsCenteredGaussian y) {A : ℝ≥0}
     (hA : 0 < A) :
     dist (y.truncate2 A) y ≤ 2 * norm2 y ^ 2 / A := by
   have hA' : (0 : ℝ) < A := hA
   have sq := Filtration2.dist_truncate_sq A y
-  rw [show y.extendedGroupLaw = _ from h, CoordinateModels.CenteredGaussianCombinations.gaussianReal_eq_map_mul (norm2 y),
+  rw [show y.marginalMeasure = _ from h, CoordinateModels.CenteredGaussianCombinations.gaussianReal_eq_map_mul (norm2 y),
     integral_map (by fun_prop) (by fun_prop)] at sq
   have bound : ∫ z, max (|norm2 y * z| - A) 0 ^ 2 ∂gaussianReal 0 1 ≤ ∫ z,
       norm2 y ^ 4 / A ^ 2 * z ^ 4 ∂gaussianReal 0 1 :=
@@ -292,7 +292,7 @@ theorem _root_.ArithmeticCore.NumberFields.SlopeEstimates.model_point_geometry :
       funext x
       simp
     rw [weightDist, h0, ← hip, inner_self, Real.sqrt_sq (normOf_nonneg _)]
-  have hnormal : ∀ a, CoordinateModels.MatchedGenerated (S.point2 w a P E) := fun a => C.normal E _ a hU hw
+  have hnormal : ∀ a, CoordinateModels.IsCenteredGaussian (S.point2 w a P E) := fun a => C.normal E _ a hU hw
   refine ⟨fun a b => ⟨?_, hn a, first_moment_eq_zero_of_matched_generated (hnormal a), hip a b⟩, ?_, ?_, ?_, ?_⟩
   · rw [weightDist, pairing_sub_self, ← hip, ← hip, ← hip, inner_self, inner_self, ← dist_sq_eq_norm_sq_sub_inner, Real.sqrt_sq dist_nonneg]
   · intro a h hh
@@ -310,8 +310,8 @@ theorem _root_.ArithmeticCore.NumberFields.SlopeEstimates.model_point_geometry :
   · intro B _ top bot c hs
     classical
     have key : ∀ s : Finset B, IsFrameAtPrime P (addRowsWithCoefficients top bot (fun β => if β ∈ s then c β else 0) w) ∧
-        ∀ a : σ × Fin n → ℝ≥0, (∀ β, c β = 0 ∨ ∀ l, level2 (fun j => a (top β, j)) l ≤
-            level2 (fun j => a (bot β, j)) l) →
+        ∀ a : σ × Fin n → ℝ≥0, (∀ β, c β = 0 ∨ ∀ l, tailWeight (fun j => a (top β, j)) l ≤
+            tailWeight (fun j => a (bot β, j)) l) →
           S.point2 (addRowsWithCoefficients top bot (fun β => if β ∈ s then c β else 0) w) a P E = S.point2 w a P E := by
       intro s
       induction s using Finset.induction_on with

@@ -26,7 +26,7 @@ def ApproximateDerivation {F : Type} [Field F] (N : F → ℝ) (δ : F → F) : 
   (∀ g h, N (δ (g * h) - g * δ h - h * δ g) ≤ N 2 * (N g * N h)) ∧ N (δ 2 - 2) ≤ N 2 * N 2
 
 def wt {F : Type} [Field F] (w : Valuation F Γ) (b : Fin 4 → F) : ℝ :=
-  (dimExp (w (b 0)) * dimExp (w (b 1))) ^ (1 / 4 : ℝ) / dimExp (n746359 w b) ^ (1 / 2 : ℝ)
+  (dimExp (w (b 0)) * dimExp (w (b 1))) ^ (1 / 4 : ℝ) / dimExp (maxCoordValuation w b) ^ (1 / 2 : ℝ)
 
 def scaleMax (t θ : ℝ) : ℝ := max (max (t * θ ^ (1 / 7 : ℝ)) θ) t
 
@@ -197,7 +197,7 @@ theorem approx_derivation_of_path (F : Type) [Field F] (w : Valuation F Γ) (δ 
     rwa [budget_mul] at this
 
 theorem max_valuation_spec (F : Type) [Field F] (w : Valuation F Γ) (b : Fin 4 → F) :
-    (∃ i, n746359 w b = w (b i)) ∧ ∀ j, w (b j) ≤ n746359 w b := by
+    (∃ i, maxCoordValuation w b = w (b i)) ∧ ∀ j, w (b j) ≤ maxCoordValuation w b := by
   refine ⟨?_, fun j => ?_⟩
   · obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => w (b i))
@@ -224,7 +224,7 @@ theorem budget_properties :
     (∀ (F : Type) [Field F] (w : Valuation F Γ) (δ : F → F),
       IsApproximateDerivation2 2 w δ → ApproximateDerivation (fun g => dimExp (w g)) δ) ∧
     (∀ (F : Type) [Field F] (w : Valuation F Γ) (b : Fin 4 → F),
-      (∃ i, n746359 w b = w (b i)) ∧ ∀ j, w (b j) ≤ n746359 w b) ∧
+      (∃ i, maxCoordValuation w b = w (b i)) ∧ ∀ j, w (b j) ≤ maxCoordValuation w b) ∧
     (∀ (K F : Type) [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
       (S : DirectionalValuationSystem 2 K F D) d g, dimExp (S.w d g) = dimExp (S.projectedUnitValuation g)) := by
   exact ⟨budget_mul, budget_div, budget_pow, budget_nonneg,
@@ -1160,7 +1160,7 @@ theorem weighted_pow_twenty_eight_le (a m T P Q : ℝ) (ha0 : 0 ≤ a) (ha : a �
 theorem normalized_pair_budget_estimates {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (b : Fin 4 → F) (Θ : Γ) (hb : ∀ i, b i ≠ 0)
     (hb01 : b 0 + b 1 ≠ 0) (hl : lam D b ≠ 0) (h2 : w 2 < 1) (hΘ : Θ ≠ 0) (hThetaLtOne4 : Θ < 1)
-    (hTwoNeZero10 : (2 : F) ≠ 0) (hs : w (b 0) ≤ w (b 1)) (h3 : w (b 3) = n746359 w b) (hH : LocalRadiusBounds D w δ b Θ)
+    (hTwoNeZero10 : (2 : F) ≠ 0) (hs : w (b 0) ≤ w (b 1)) (h3 : w (b 3) = maxCoordValuation w b) (hH : LocalRadiusBounds D w δ b Θ)
     (hOrderZero31 : secondaryOrder Θ = 0) :
     Real.sqrt (dimExp Θ) ^ 2 ≤ dimExp (w (b 1)) / dimExp (w (b 3)) ∧
     dimExp (w ((b 0 + b 1) / b 3)) ≤ scaleMax (dimExp (w 2)) (Real.sqrt (dimExp Θ)) * Real.sqrt (dimExp Θ) ∧
@@ -1317,8 +1317,8 @@ theorem lam_exchange_pairs2 {K F : Type} [Field K] [Field F] [Algebra K F] (D : 
   rw [this, block_vector_inv4 D _ (div_ne_zero (hb 1) (hb 3))]
 
 theorem max_valuation_eq_nested_max {F : Type} [Field F] (w : Valuation F Γ) (b : Fin 4 → F) :
-    n746359 w b = max (w (b 0)) (max (w (b 1)) (max (w (b 2)) (w (b 3)))) := by
-  rw [n746359, show (Finset.univ : Finset (Fin 4)) = {0, 1, 2, 3} from rfl]
+    maxCoordValuation w b = max (w (b 0)) (max (w (b 1)) (max (w (b 2)) (w (b 3)))) := by
+  rw [maxCoordValuation, show (Finset.univ : Finset (Fin 4)) = {0, 1, 2, 3} from rfl]
   simp [Finset.sup_insert]
 
 theorem mix_rows_neg_add {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
@@ -1576,7 +1576,7 @@ theorem sort_pairs_spec2 {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 �
 
 theorem weight_fourth_and_exchange {F : Type} [Field F] (w : Valuation F Γ) (N : AbsoluteValue F ℝ)
     (hNormEq44 : ∀ g, N g = dimExp (w g)) (T : Fin 4 → F) (hT : ∀ i, T i ≠ 0)
-    (hn : dimExp (n746359 w T) = N (T 3)) (hn' : dimExp (n746359 w (swapPairs3 T)) = N (T 3))
+    (hn : dimExp (maxCoordValuation w T) = N (T 3)) (hn' : dimExp (maxCoordValuation w (swapPairs3 T)) = N (T 3))
     (h23 : N (T 2) = N (T 3)) :
     0 ≤ wt w T ∧ wt w T ^ 4 = N (T 0) / N (T 3) * (N (T 1) / N (T 3)) ∧
       wt w (swapPairs3 T) = 1 := by
@@ -1707,14 +1707,14 @@ theorem sorted_pair_contraction_bounds (K F : Type) [Field K] [IsAlgClosed K] [C
     rw [Fin.sum_univ_four]; linear_combination hSortedSum01 + hSortedSum23 + hSumZero
   have hSum01NeZero : B 0 + B 1 ≠ 0 := hSortedSum01 ▸ hu.off 0 1 (by decide)
   have hSum23NeZero : B 2 + B 3 ≠ 0 := hSortedSum23 ▸ hu.off 2 3 (by decide)
-  have hSortedSize : n746359 S.projectedUnitValuation B = n746359 S.projectedUnitValuation u := by
+  have hSortedSize : maxCoordValuation S.projectedUnitValuation B = maxCoordValuation S.projectedUnitValuation u := by
     rw [max_valuation_eq_nested_max, max_valuation_eq_nested_max]
     rcases hSortedPerm with ⟨h0, h1⟩ | ⟨h0, h1⟩ <;> rcases hSortedVals with ⟨h2, h3⟩ | ⟨h2, h3⟩ <;>
       rw [h0, h1, h2, h3] <;> ac_rfl
-  have hMaxReindex : n746359 S.projectedUnitValuation (swapPairs3 B) = n746359 S.projectedUnitValuation B := by
+  have hMaxReindex : maxCoordValuation S.projectedUnitValuation (swapPairs3 B) = maxCoordValuation S.projectedUnitValuation B := by
     rw [max_valuation_eq_nested_max, max_valuation_eq_nested_max]; simp only [exchange_pairs_coordinates]; ac_rfl
   obtain ⟨⟨k, hk⟩, -⟩ := hBoundsSpec2 F S.projectedUnitValuation u
-  have hBudgetSizeNeZero : dimExp (n746359 S.projectedUnitValuation u) = N (u k) := by rw [hk, ← hNormEq44]
+  have hBudgetSizeNeZero : dimExp (maxCoordValuation S.projectedUnitValuation u) = N (u k) := by rw [hk, ← hNormEq44]
   have hBLeMax : ∀ j, N (B j) ≤ N (u k) := fun j =>
     (hle _ _).1 (by rw [← hk, ← hSortedSize]; exact (hBoundsSpec2 F S.projectedUnitValuation B).2 j)
   have hSum01Lt : N (B 0 + B 1) < N (u k) := by
@@ -1755,12 +1755,12 @@ theorem sorted_pair_contraction_bounds (K F : Type) [Field K] [IsAlgClosed K] [C
       · rw [← h2, ← h3]; exact h23
       · rw [← h2, ← h3]; exact h23.symm
     rw [(ite_eq_left_of_eq_true _ _ (eq_true hVal23Eq))] at hTraceBound
-    have hn : dimExp (n746359 S.projectedUnitValuation B) = N (B 3) := by rw [hSortedSize, hBudgetSizeNeZero, hc]
-    have hn' : dimExp (n746359 S.projectedUnitValuation (swapPairs3 B)) = N (B 3) := by rw [hMaxReindex, hn]
+    have hn : dimExp (maxCoordValuation S.projectedUnitValuation B) = N (B 3) := by rw [hSortedSize, hBudgetSizeNeZero, hc]
+    have hn' : dimExp (maxCoordValuation S.projectedUnitValuation (swapPairs3 B)) = N (B 3) := by rw [hMaxReindex, hn]
     obtain ⟨hOmegaNonneg4, hω, hwc⟩ := weight_fourth_and_exchange S.projectedUnitValuation N hNormEq44 B hBNeZero hn hn' h23
     have hz := weighted_matrix_le_of_fourth_pow D N B hBNeZero (N 2) θ _ _ hNormNonneg12 hθ.le hMaxBound7 hω h23 _
       (by unfold derivativeFourthPowerValue at hTraceBound; simp only [← hNormEq44, hlt] at hTraceBound; exact hTraceBound)
-    have h3 : S.projectedUnitValuation (B 3) = n746359 S.projectedUnitValuation B :=
+    have h3 : S.projectedUnitValuation (B 3) = maxCoordValuation S.projectedUnitValuation B :=
       le_antisymm ((hBoundsSpec2 F S.projectedUnitValuation B).2 3) (by rw [hSortedSize, hk]; exact (hle _ _).2 hc.ge)
     obtain ⟨g1, g2, reduce_last_normalized_ratio_eq_one, hWronskian4, hRationalDeriv, -⟩ :=
       normalized_pair_budget_estimates D S.projectedUnitValuation S.δ0 B Θ hBNeZero hSum01NeZero hLamNeZero hTwoSmall hThetaNeZero7 hThetaLtOne4 hTwoNeZero hSorted01 h3 hDerivBound19 hThetaOrderZero2
@@ -1781,8 +1781,8 @@ theorem sorted_pair_contraction_bounds (K F : Type) [Field K] [IsAlgClosed K] [C
     have hNormEq45 : N (B 0) = N (B 1) := abs_eq_of_add_lt N hNormRatioOne2 (B 0) (B 1) _ hOrder01 hSum01Lt hNormOneEqMax
     set T := swapPairs3 B with hStepAux3
     have hNormT23 : N (T 2) = N (T 3) := hNormEq45
-    have hn : dimExp (n746359 S.projectedUnitValuation T) = N (T 3) := by rw [hMaxReindex, hSortedSize, hBudgetSizeNeZero]; exact hNormOneEqMax.symm
-    have hn' : dimExp (n746359 S.projectedUnitValuation (swapPairs3 T)) = N (T 3) := by
+    have hn : dimExp (maxCoordValuation S.projectedUnitValuation T) = N (T 3) := by rw [hMaxReindex, hSortedSize, hBudgetSizeNeZero]; exact hNormOneEqMax.symm
+    have hn' : dimExp (maxCoordValuation S.projectedUnitValuation (swapPairs3 T)) = N (T 3) := by
       rw [exchange_pairs_involutive, hSortedSize, hBudgetSizeNeZero]; exact hNormOneEqMax.symm
     obtain ⟨hOmegaNonneg4, hω, hwc⟩ := weight_fourth_and_exchange S.projectedUnitValuation N hNormEq44 T hExchangeNeZero hn hn' hNormT23
     rw [exchange_pairs_involutive] at hwc
@@ -1806,7 +1806,7 @@ theorem sorted_pair_contraction_bounds (K F : Type) [Field K] [IsAlgClosed K] [C
         unfold derivativeFourthPowerValue at hTraceBound
         simp only [← hNormEq44, hlt] at hTraceBound
         exact weighted_matrix_le_of_fourth_pow D N T hExchangeNeZero (N 2) θ _ _ hNormNonneg12 hθ.le hMaxBound7 hω hNormT23 _ hTraceBound
-    have h3 : S.projectedUnitValuation (T 3) = n746359 S.projectedUnitValuation T :=
+    have h3 : S.projectedUnitValuation (T 3) = maxCoordValuation S.projectedUnitValuation T :=
       le_antisymm ((hBoundsSpec2 F S.projectedUnitValuation T).2 3)
         (by rw [hMaxReindex, hSortedSize, hk]; exact (hle _ _).2 hNormOneEqMax.ge)
     obtain ⟨g1, g2, reduce_last_normalized_ratio_eq_one, hWronskian4, hRationalDeriv, -⟩ :=
@@ -1838,7 +1838,7 @@ theorem base_budget_strict_mono {K F : Type} [Field K] [Field F] [Algebra K F] {
   · exact absurd (hle _ _ hy hx (by rw [S.real2, S.real2]) hc) (not_le.2 h)
 
 theorem max_valuation_of_constant {F : Type} [Field F] (w : Valuation F Γ) (b : Fin 4 → F) (m : Γ)
-    (hb : ∀ i, w (b i) = m) : n746359 w b = m :=
+    (hb : ∀ i, w (b i) = m) : maxCoordValuation w b = m :=
   le_antisymm (Finset.sup_le fun i _ => (hb i).le)
     ((hb 0).symm.le.trans (Finset.le_sup (f := fun i => w (b i)) (Finset.mem_univ 0)))
 
@@ -1864,15 +1864,15 @@ theorem lam_exchange_of_denoms_ne_zero {K F : Type} [Field K] [Field F] [Algebra
 
 theorem all_maximal_of_symmetry_small_sum {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (S : DirectionalValuationSystem 2 K F D) (u : Fin 4 → F) (hs : ∑ i, u i = 0) (hu : ∀ i, u i ≠ 0)
-    (hNormEq45 : S.projectedUnitValuation (u 0 + u 1) < n746359 S.projectedUnitValuation u) (hM : HasNonconstantReduction u S) : ∀ i, S.projectedUnitValuation (u i) = n746359 S.projectedUnitValuation u := by
-  have h23 : S.projectedUnitValuation (u 2 + u 3) < n746359 S.projectedUnitValuation u := by
+    (hNormEq45 : S.projectedUnitValuation (u 0 + u 1) < maxCoordValuation S.projectedUnitValuation u) (hM : HasNonconstantReduction u S) : ∀ i, S.projectedUnitValuation (u i) = maxCoordValuation S.projectedUnitValuation u := by
+  have h23 : S.projectedUnitValuation (u 2 + u 3) < maxCoordValuation S.projectedUnitValuation u := by
     have e : u 2 + u 3 = -(u 0 + u 1) := by
       rw [Fin.sum_univ_four] at hs
       linear_combination hs
     rw [e, Valuation.map_neg]
     exact hNormEq45
-  have pair : ∀ a b : F, S.projectedUnitValuation (a + b) < n746359 S.projectedUnitValuation u → S.projectedUnitValuation a = n746359 S.projectedUnitValuation u →
-      S.projectedUnitValuation b = n746359 S.projectedUnitValuation u := by
+  have pair : ∀ a b : F, S.projectedUnitValuation (a + b) < maxCoordValuation S.projectedUnitValuation u → S.projectedUnitValuation a = maxCoordValuation S.projectedUnitValuation u →
+      S.projectedUnitValuation b = maxCoordValuation S.projectedUnitValuation u := by
     intro a b hab ha
     have e : b = (a + b) + -a := by ring
     rw [e, Valuation.map_add_eq_of_lt_right _ (by rwa [Valuation.map_neg, ha]),
@@ -1880,34 +1880,34 @@ theorem all_maximal_of_symmetry_small_sum {K F : Type} [Field K] [Field F] [Alge
   by_contra hNonzero
   push Not at hNonzero
   obtain ⟨k, hk⟩ := hNonzero
-  have key : (S.projectedUnitValuation (u 0) = n746359 S.projectedUnitValuation u ∨ S.projectedUnitValuation (u 1) = n746359 S.projectedUnitValuation u) →
-      (S.projectedUnitValuation (u 2) = n746359 S.projectedUnitValuation u ∨ S.projectedUnitValuation (u 3) = n746359 S.projectedUnitValuation u) → False := by
+  have key : (S.projectedUnitValuation (u 0) = maxCoordValuation S.projectedUnitValuation u ∨ S.projectedUnitValuation (u 1) = maxCoordValuation S.projectedUnitValuation u) →
+      (S.projectedUnitValuation (u 2) = maxCoordValuation S.projectedUnitValuation u ∨ S.projectedUnitValuation (u 3) = maxCoordValuation S.projectedUnitValuation u) → False := by
     intro h1 h2
-    have a0 : S.projectedUnitValuation (u 0) = n746359 S.projectedUnitValuation u := h1.elim id (pair _ _ (by rwa [add_comm]))
-    have a1 : S.projectedUnitValuation (u 1) = n746359 S.projectedUnitValuation u := pair _ _ hNormEq45 a0
-    have a2 : S.projectedUnitValuation (u 2) = n746359 S.projectedUnitValuation u := h2.elim id (pair _ _ (by rwa [add_comm]))
-    have a3 : S.projectedUnitValuation (u 3) = n746359 S.projectedUnitValuation u := pair _ _ h23 a2
+    have a0 : S.projectedUnitValuation (u 0) = maxCoordValuation S.projectedUnitValuation u := h1.elim id (pair _ _ (by rwa [add_comm]))
+    have a1 : S.projectedUnitValuation (u 1) = maxCoordValuation S.projectedUnitValuation u := pair _ _ hNormEq45 a0
+    have a2 : S.projectedUnitValuation (u 2) = maxCoordValuation S.projectedUnitValuation u := h2.elim id (pair _ _ (by rwa [add_comm]))
+    have a3 : S.projectedUnitValuation (u 3) = maxCoordValuation S.projectedUnitValuation u := pair _ _ h23 a2
     fin_cases k
     all_goals first | exact hk a0 | exact hk a1 | exact hk a2 | exact hk a3
   obtain ⟨i, j, hi, hj⟩ := hM
   suffices hc : ∃ c : K, S.projectedUnitValuation (u j / u i - algebraMap K F c) < 1 by
     obtain ⟨c, hc⟩ := hc
     exact hj c hc
-  have hNormNeZero8 : n746359 S.projectedUnitValuation u ≠ 0 := by
+  have hNormNeZero8 : maxCoordValuation S.projectedUnitValuation u ≠ 0 := by
     rw [← hi]
     exact (Valuation.ne_zero_iff _).2 (hu i)
-  have hlt : ∀ x : F, S.projectedUnitValuation x < n746359 S.projectedUnitValuation u → S.projectedUnitValuation (x / u i) < 1 := by
+  have hlt : ∀ x : F, S.projectedUnitValuation x < maxCoordValuation S.projectedUnitValuation u → S.projectedUnitValuation (x / u i) < 1 := by
     intro x hx
     rw [Valuation.map_div, hi, div_lt_one₀ (lt_of_le_of_ne zero_le (Ne.symm hNormNeZero8))]
     exact hx
-  by_cases hjn : S.projectedUnitValuation (u j) = n746359 S.projectedUnitValuation u
+  by_cases hjn : S.projectedUnitValuation (u j) = maxCoordValuation S.projectedUnitValuation u
   · by_cases hij : j = i
     · subst hij
       refine ⟨1, ?_⟩
       rw [div_self (hu j), map_one, sub_self, Valuation.map_zero]
       exact zero_lt_one
     · refine ⟨-1, ?_⟩
-      have hsum : S.projectedUnitValuation (u j + u i) < n746359 S.projectedUnitValuation u := by
+      have hsum : S.projectedUnitValuation (u j + u i) < maxCoordValuation S.projectedUnitValuation u := by
         fin_cases i <;> fin_cases j
         all_goals first
           | exact absurd rfl hij
@@ -1960,12 +1960,12 @@ theorem lower_bound_of_label_symmetry (K F : Type) [Field K] [IsAlgClosed K] [Ch
   obtain ⟨hmul, -, hBudgetDiv, hnn, hz, -, -, hmax, -, hle, -, habs, hap, -⟩ := budget_properties
   obtain ⟨hAbsMul, hna, hNormRatioOne⟩ := habs F S.projectedUnitValuation
   have hImportedBound := all_maximal_of_symmetry_small_sum S u hu.eq hu.ne hNormEq45 hM
-  have hReindexMax : ∀ i, S.projectedUnitValuation (swapPairs3 u i) = n746359 S.projectedUnitValuation u := by
+  have hReindexMax : ∀ i, S.projectedUnitValuation (swapPairs3 u i) = maxCoordValuation S.projectedUnitValuation u := by
     intro i
     fin_cases i <;> simp [swapPairs3, hImportedBound]
   have hRangeAux6 : reindex_eq_ordered_or_swapped S.projectedUnitValuation u = u := by simp [reindex_eq_ordered_or_swapped, hImportedBound]
   have hExchangeSorted : reindex_eq_ordered_or_swapped S.projectedUnitValuation (swapPairs3 u) = swapPairs3 u := by simp [reindex_eq_ordered_or_swapped, hReindexMax]
-  have hNormNeZero8 : n746359 S.projectedUnitValuation u ≠ 0 := by
+  have hNormNeZero8 : maxCoordValuation S.projectedUnitValuation u ≠ 0 := by
     rw [← hImportedBound 0]
     exact (Valuation.ne_zero_iff _).2 (hu.ne 0)
   obtain ⟨hBudgetLeOne, hSqrtNonneg13, hSqrtLtOne, hParamSpec, hb⟩ := sorted_pair_contraction_bounds K F D u hu S L Θ hN hDataZ
@@ -1984,7 +1984,7 @@ theorem lower_bound_of_label_symmetry (K F : Type) [Field K] [IsAlgClosed K] [Ch
   have h2 : S.projectedUnitValuation 2 < 1 := by simpa using S.small
   obtain ⟨-, hsG, -, -, -, hMixBound⟩ := normalized_pair_budget_estimates D S.projectedUnitValuation S.δ0 u Θ hu.ne (hu.off 0 1 (by decide))
     hLamSwap4 h2 hThetaNeZero7 hThetaLtOne4 (two_ne_zero_of_char_zero_base K F) (by rw [hImportedBound, hImportedBound]) (hImportedBound 3) hDerivBound19 hThetaOrderZero2
-  have hBudgetSizeNeZero : dimExp (n746359 S.projectedUnitValuation u) ≠ 0 := fun h => hNormNeZero8 ((hz _).1 h)
+  have hBudgetSizeNeZero : dimExp (maxCoordValuation S.projectedUnitValuation u) ≠ 0 := fun h => hNormNeZero8 ((hz _).1 h)
   have hSortedEstimate := hMixBound (base_budget_strict_mono S _ _ (by rw [hImportedBound 1]; exact hNormEq45))
   rw [hImportedBound 1, hImportedBound 3, div_self hBudgetSizeNeZero, Real.sqrt_one, mul_one] at hSortedEstimate
   have hWeighted : ApproximateDerivation hAbsMul S.δ0 := by
@@ -2890,10 +2890,10 @@ theorem budget_eq_weighted_point_y_pow_four {K F : Type} [Field K] [Field F] [Al
       (wt w v * dimExp (w (mixedQuadraticCorrection D δ v (if w (v 0) < w (v 1) then 1 / 7 else 0)))) ^ 4 := by
   obtain ⟨hmul, hBudgetOne2, hBudgetDiv, h0, -⟩ := budget_properties
   have hx := mul_nonneg (h0 (w (v 0))) (h0 (w (v 1)))
-  have hy := h0 (n746359 w v)
+  have hy := h0 (maxCoordValuation w v)
   have e1 : ((dimExp (w (v 0)) * dimExp (w (v 1))) ^ (1 / 4 : ℝ)) ^ 4 = dimExp (w (v 0)) * dimExp (w (v 1)) := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hx]; norm_num
-  have e2 : (dimExp (n746359 w v) ^ (1 / 2 : ℝ)) ^ 4 = dimExp (n746359 w v) ^ 2 := by
+  have e2 : (dimExp (maxCoordValuation w v) ^ (1 / 2 : ℝ)) ^ 4 = dimExp (maxCoordValuation w v) ^ 2 := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hy]; norm_num
   unfold hTripleLeQuadruple wt
   rw [hBudgetOne2, map_mul, map_mul, map_pow, hmul, hmul, hBudgetDiv, hBudgetDiv, mul_pow, div_pow, e1, e2]
@@ -2971,7 +2971,7 @@ theorem sorted_budget_eq_permuted_fourth {K F : Type} [Field K] [Field F] [Algeb
     rw [hBudgetEq4, hBudgetEq4]
     rcases hπ with (rfl | ⟨rfl, -⟩) | (⟨rfl, -⟩ | ⟨rfl, -⟩) <;>
       simp [Equiv.swap_apply_def, mul_comm]
-  have hBudgetEq2 : dimExp (n746359 w' (B ∘ π)) = dimExp (n746359 w B) := by
+  have hBudgetEq2 : dimExp (maxCoordValuation w' (B ∘ π)) = dimExp (maxCoordValuation w B) := by
     obtain ⟨⟨i, hi⟩, hle⟩ := hnA F w B
     obtain ⟨⟨j, hj⟩, hle'⟩ := hnA F w' (B ∘ π)
     apply le_antisymm

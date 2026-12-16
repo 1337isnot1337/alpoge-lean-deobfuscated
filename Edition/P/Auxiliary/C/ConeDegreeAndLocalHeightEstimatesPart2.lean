@@ -79,7 +79,7 @@ def boxDegreeDefect (y z : A.M.F) : ℝ :=
 
 variable (C : ℝ)
 
-def DiscretizationBound : Prop := ∀ (x : PartitionPath CoordSlot) δ θ (h : 0 < δ) (a : ℝ≥0), x.IsAdapted2 →
+def DiscretizationBound : Prop := ∀ (x : PartitionPath CoordSlot) δ θ (h : 0 < δ) (a : ℝ≥0), x.IsFinitelyAdapted →
   A.isFiniteBasic (((A.F x).discretize δ θ h).truncate2 a) ∧ d.D (((A.F x).discretize δ θ h).truncate2 a) ≤ C * (norm2 (A.F x) + δ)
 
 def BoxDefectLowerBound : Prop := ∀ y z δ R, 0 < δ → δ ≤ R → A.isFiniteBasic y → A.isFiniteBasic z → GridBounded y δ R → GridBounded z δ R →

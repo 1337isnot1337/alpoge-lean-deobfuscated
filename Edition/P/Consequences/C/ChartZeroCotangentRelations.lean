@@ -17,12 +17,12 @@ open MvPolynomial TrivSqZeroExt
 theorem chart_cotangent_relations_holds : InfinitesimalFormExistence := by
   intro k _ r ι ρ T o e h0
   refine ⟨InfinitesimalFormExistence.additive_at_identity_of_zero_chart T h0, ?_⟩
-  have hex : ∀ b, ∃ c : Fin (r + 1) → Fin (r + 1) → MvPolynomial (Fin (r + 1)) k, T.degreeBound30 b →
+  have hex : ∀ b, ∃ c : Fin (r + 1) → Fin (r + 1) → MvPolynomial (Fin (r + 1)) k, T.IsChartIndex b →
       ∀ (R : Type) [CommRing R] [Algebra k R] (x y : Fin (r + 1) → R) (P Q : T.CoordinateFamily (DualNumber R)),
         T.FieldInequalityAt P b (fun l => inl (x l) + inr (y l)) → T.FieldInequalityAt Q b (fun l => inl (x l)) →
         T.FieldInequalityAt (P - Q) o fun a => inl (algebraMap k R (e a)) + inr (∑ l, aeval x (c a l) * y l) := by
     intro b
-    by_cases hb : T.degreeBound30 b
+    by_cases hb : T.IsChartIndex b
     · obtain ⟨c, hc⟩ := InfinitesimalFormExistence.exists_polynomial_infinitesimal_difference T h0 hb
       exact ⟨c, fun _ => hc⟩
     · exact ⟨0, fun h => absurd h hb⟩
@@ -44,7 +44,7 @@ theorem chart_cotangent_relations_holds : InfinitesimalFormExistence := by
       sub_eq_zero, Finset.sum_mul]
     exact Finset.sum_congr rfl fun j _ => by ring
   · intro R _ _ b x y P Q hP hQ
-    by_cases hb : T.degreeBound30 b
+    by_cases hb : T.IsChartIndex b
     swap
     · exact InfinitesimalFormExistence.chart_of_invalid_chart T hP hb _ _ _
     have hxb : x b = 1 := by simpa using congrArg TrivSqZeroExt.fst (T.pointLift hQ).1

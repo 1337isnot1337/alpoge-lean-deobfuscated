@@ -1,6 +1,6 @@
 /- Reading edition
-Uses finite chains of covers to diagonalize blocks supported on initial coordinates and
-derive an induction principle that increments one diagonal level at a time.
+Uses finite cover chains to diagonalize submodules supported in a finite block, split
+tame submodules and induct from N₀ to finitely generated N ≥ N₀ by raising one level.
 -/
 
 module
@@ -30,27 +30,27 @@ private theorem low_eq_diagonal_one (d : ℕ) : low p m d = diagonal2 (1 : Linea
   rintro _ ⟨l, hl, rfl⟩
   exact Set.mem_of_eq_of_mem (gen ⟨l, hl⟩).symm (DiagonalBlocks.gen_mem_diagonal 1 _ ⟨l, hl⟩)
 
-theorem exists_nat_cutoff_of_le_atTop {d : ℕ} (h : N ≤ low p m d) : ∃ (g : LinearGroup p m) (j : Fin d → ℕ),
+theorem exists_diagonal_of_le_low {d : ℕ} (h : N ≤ low p m d) : ∃ (g : LinearGroup p m) (j : Fin d → ℕ),
     finitaryLinearGroup.Support2 g d ∧ finitaryLinearGroup.Support2 g⁻¹ d ∧ (∀ l, j l ≤ m + 1) ∧ N = diagonal2 g j := by
   have chain := cover_chain_of_le_fg (low_fg d) h
   clear h
   induction chain using Relation.ReflTransGen.head_induction_on with
   | refl => exact ⟨1, _, MixedLift.one_supported_in_range d, MixedLift.supportedOn_inv (MixedLift.one_supported_in_range d),
       fun _ => le_rfl, low_eq_diagonal_one d⟩
-  | head cast_val_of_dvd _ ih =>
+  | head hCov _ ih =>
     obtain ⟨g, j, hg, -, hj, rfl⟩ := ih
-    obtain ⟨g', l, hg', -, -, eq⟩ := DiagonalBlocks.covBy_diagonal_change_basis hj cast_val_of_dvd
+    obtain ⟨g', l, hg', -, -, eq⟩ := DiagonalBlocks.covBy_diagonal_change_basis hj hCov
     refine ⟨g * g', _, MixedLift.supportedOn_mul hg hg', MixedLift.supportedOn_inv (MixedLift.supportedOn_mul hg hg'), fun k => ?_, eq⟩
     exact (update_le_self_iff.2 (Nat.sub_le _ _) k).trans (hj k)
 
-theorem isTame.exists_splitting_of_ker_le_range (h : isTame N) : ∃ g, Split2 g N := by
+theorem isTame.exists_split (h : isTame N) : ∃ g, Split2 g N := by
   rcases h with fg | cof
   · obtain ⟨d, hd⟩ := fg_iff_le_low.1 fg
-    obtain ⟨g, j, -, -, hj, eq⟩ := exists_nat_cutoff_of_le_atTop hd
+    obtain ⟨g, j, -, -, hj, eq⟩ := exists_diagonal_of_le_low hd
     exact ⟨g, d, j, hj, .inl eq⟩
   · obtain ⟨d, hd⟩ := Filter.eventually_atTop.1 cof
-    obtain ⟨g, j, hg, -, hj, eq⟩ := exists_nat_cutoff_of_le_atTop (N := N ⊓ low p m d) inf_le_right
-    have target_matches : eventually_low_gap_top g d = eventually_low_gap_top 1 d := congrArg (Submodule.span _)
+    obtain ⟨g, j, hg, -, hj, eq⟩ := exists_diagonal_of_le_low (N := N ⊓ low p m d) inf_le_right
+    have target_matches : tailCoordinateSpan g d = tailCoordinateSpan 1 d := congrArg (Submodule.span _)
         (Set.image_congr fun l hl => hg.1 l hl)
     exact ⟨g, d, j, hj, .inr (by rw [target_matches, ← eq]; exact eq_low_sup_tail hd)⟩
 
@@ -61,12 +61,12 @@ theorem fg_diagonal_increment_induction (hN : N.FG) (le : N₀ ≤ N) {P : Condi
   clear le
   induction chain with
   | refl => exact h₀
-  | tail chain cast_val_of_dvd ih =>
-    have below := ih (fg_of_le hN cast_val_of_dvd.le)
+  | tail chain hCov ih =>
+    have below := ih (fg_of_le hN hCov.le)
     have le := Relation.reflTransGen_le_of_le (r := (· ≤ ·)) (fun _ _ => CovBy.le) _ _ chain
     obtain ⟨d, hd⟩ := fg_iff_le_low.1 hN
-    obtain ⟨g, j, -, -, hj, rfl⟩ := exists_nat_cutoff_of_le_atTop hd
-    obtain ⟨g', l, -, pos, target_matches, rfl⟩ := DiagonalBlocks.covBy_diagonal_change_basis hj cast_val_of_dvd
+    obtain ⟨g, j, -, -, hj, rfl⟩ := exists_diagonal_of_le_low hd
+    obtain ⟨g', l, -, pos, target_matches, rfl⟩ := DiagonalBlocks.covBy_diagonal_change_basis hj hCov
     have hl := hj l
     have up := step _ d _ l
       (fun k => (update_le_self_iff.2 (Nat.sub_le _ _) k).trans (hj k))

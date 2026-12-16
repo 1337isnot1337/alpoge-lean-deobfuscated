@@ -15,7 +15,7 @@ variable {g r : ℕ}
 open MvPolynomial
 open N
 
-theorem growth_statement_of_inputs2 (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (b : factorization3) : GrowthStatement := fun g => FrobeniusData.mono (FrobeniusData.conj2 (b.frobBase g) (b.frobStep g))
+theorem growth_statement_of_inputs2 (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (b : factorization3) : GrowthStatement := fun g => EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (b.frobBase g) (b.frobStep g))
     fun M _ ⟨⟨c, 𝒯, hg⟩, ha⟩ r 𝔲 D V hV p hp => by
   have hs := (ha r 𝔲 D).1
   have cl := fun p hp => (hs.sub _ (hs.least p hp).1.1).1.1
@@ -51,7 +51,7 @@ theorem growth_statement_of_inputs2 (G : GeometricAndArithmeticHypotheses) (l : 
     exact ((closed_image_of_fixesLow G b hg D hi (cl T h)).2.2.trans_le this).trans_eq
       (congrArg₂ _ (closed_image_of_fixesLow G b hg D hγ (cl p hp)).2.2 b2.symm)
 
-theorem adapted_valuation_estimates_of_bounds (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (nb : PointCountingStatement) : AdaptedValuationEstimates := fun g => FrobeniusData.mono (nb g) fun M _ nb r 𝔲 D V hV ε hε => by
+theorem adapted_valuation_estimates_of_bounds (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (nb : PointCountingStatement) : AdaptedValuationEstimates := fun g => EventuallyOnPositiveMultiples.mono (nb g) fun M _ nb r 𝔲 D V hV ε hε => by
   have key : ∀ g' r' (hg : g = g') (hr : r = r') (β : CoordinateFamily (g + r) → CoordinateFamily (g' + r')), (∀ T i j,
       β T (i.cast (by rw [hg, hr])) (j.cast (by rw [hg, hr])) = T i j) → ∀ 𝔥 : Lie (g + r), ∃ hPrime7 : Lie (g' + r'),
         (∀ T, IsAdmissibleExtension hPrime7 (β T) ↔ IsAdmissibleExtension 𝔥 T) ∧ ∀ N, SizeAtMost2 𝔥 N → SizeAtMost2 hPrime7 N := by

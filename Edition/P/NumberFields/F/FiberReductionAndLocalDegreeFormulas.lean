@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds fiber reduction errors by section dimension differences, constructs coprime
-evaluation basis changes, and expresses local filtration values as sums of adjusted
-degrees.
+Bounds fiber reduction errors by differences of section dimensions. Computes
+kernels, images and squared norms on adapted fibers, changes to a coprime
+evaluation basis and writes local values as negative sums of adjusted degrees.
 -/
 
 import P.NumberFields.J.JetExtensionArithmeticFramework
@@ -15,7 +15,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
   ArithmeticCore.NumberFields.BoxEstimates
 
 namespace FiberReductionEstimates
@@ -24,13 +24,13 @@ variable {A : LocalExpansionData}
 private theorem rel_eval_row_le_dim_sub_dim {k : ℕ} (E : A.B.IntegralSupportData k) {π : A.pairConsistencyIndicator} {E' : LocalModels.Data2 (A.upper_companion π).M k}
     (h : E.IsReduction π E')
     (s q : A.CoordPolynomial) (e : ℕ) :
-    ValuedLattice.rel ((E'.product_le_sections e).map (evalRow (π.upper_companion s, π.upper_companion q) e) : (A.upper_companion π).M.Sub Unit)
-      (A.reduce2 π ((E.product_le_sections e).map (evalRow ((s : A.F), (q : A.F)) e))) ≤
-          FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e) := by
-  have low := A.B.red_sub2 π (evalRow (s, q) e) (E.product_le_sections e)
+    ValuedLattice.rel ((E'.sectionSpace e).map (evalRow (π.upper_companion s, π.upper_companion q) e) : (A.upper_companion π).M.Sub Unit)
+      (A.reduce2 π ((E.sectionSpace e).map (evalRow ((s : A.F), (q : A.F)) e))) ≤
+          FiniteRankModel.relativeDimension (E'.sectionSpace e) - FiniteRankModel.relativeDimension (E.sectionSpace e) := by
+  have low := A.B.red_sub2 π (evalRow (s, q) e) (E.sectionSpace e)
   rw [LocalModels.map_evalRow, toFieldMatrix, LocalModels.map_evalRow] at low
   refine (ValuedLattice.rel_anti_right _ low).trans ?_
-  rw [← FiniteRankModel.rel_toReal, ← A.B.dim_red π (E.product_le_sections e),
+  rw [← FiniteRankModel.rel_toReal, ← A.B.dim_red π (E.sectionSpace e),
     ← FiniteRankModel.rel_toReal_eq_dim_sub (GenericFiberDegreeEstimates.GenericFiberReductionDistanceBound.red_sections_le E h e)]
   exact ENNReal.toReal_mono (FiniteRankModel.rel_ne_top _ _) (MeasuredSystem.rel_map_le _ _ _ _)
 
@@ -43,49 +43,49 @@ private theorem adapted_of_reduction_adapted {k : ℕ} (E : A.B.IntegralSupportD
     simp [h₁, h₂]
   have int : (E.mappedLift v 0 0 : A.CoordPolynomial) * s + (E.mappedLift v 0 1 : A.CoordPolynomial) * q = 0 := by
     apply RingOfIntegers.coe_injective
-    simpa [LocalModels.Data2.ratio_scalar_descends, E.cast v, intMatrixCast] using h₀
-  simpa [LocalModels.Data2.ratio_scalar_descends, h.1 v, intMatrixCast] using congrArg π.upper_companion int
+    simpa [LocalModels.Data2.formValue, E.cast v, intMatrixCast] using h₀
+  simpa [LocalModels.Data2.formValue, h.1 v, intMatrixCast] using congrArg π.upper_companion int
 
 private theorem dist_reduce_generic_fiber_sq_le {k : ℕ} (E : A.B.IntegralSupportData k) (π : A.pairConsistencyIndicator) (E' : LocalModels.Data2 (A.upper_companion π).M k)
     (s q : A.CoordPolynomial)
     (h : E.IsReduction π E') (hs' : E'.IsAdapted (π.upper_companion s, π.upper_companion q)) :
-    dist (A.restrictValue π (E.eval2 ((s : A.F), (q : A.F)))) (E'.eval2 (π.upper_companion s, π.upper_companion q)) ^ 2 ≤
-      4 * E.degree2 * ∑ j ∈ Finset.range (2 * E.degree2),
-          (FiniteRankModel.size2 (E'.product_le_sections (j + 1)) - FiniteRankModel.size2 (E.product_le_sections (j + 1))) := by
+    dist (A.reduceFiltration π (E.eval2 ((s : A.F), (q : A.F)))) (E'.eval2 (π.upper_companion s, π.upper_companion q)) ^ 2 ≤
+      4 * E.totalRadius * ∑ j ∈ Finset.range (2 * E.totalRadius),
+          (FiniteRankModel.relativeDimension (E'.sectionSpace (j + 1)) - FiniteRankModel.relativeDimension (E.sectionSpace (j + 1))) := by
   have hp := adapted_of_reduction_adapted E h hs'
-  have hTotalRadiusEq : E'.degree2 = E.degree2 := by rw [LocalModels.Data2.degree2, h.2.2, LocalModels.Data2.degree2]
-  have hx : GridBounded (E'.eval2 (π.upper_companion s, π.upper_companion q)) 1 E.degree2 :=
+  have hTotalRadiusEq : E'.totalRadius = E.totalRadius := by rw [LocalModels.Data2.totalRadius, h.2.2, LocalModels.Data2.totalRadius]
+  have hx : GridBounded (E'.eval2 (π.upper_companion s, π.upper_companion q)) 1 E.totalRadius :=
     grid_bounded_one_iff_integer_step.2 (hTotalRadiusEq ▸ E'.supportFiltration_eval_of_adapted hs' ▸ E'.supportFiltration_eval_boundedBy hs'.1)
-  have hy : GridBounded (A.restrictValue π (E.eval2 ((s : A.F), (q : A.F)))) 1 E.degree2 :=
+  have hy : GridBounded (A.reduceFiltration π (E.eval2 ((s : A.F), (q : A.F)))) 1 E.totalRadius :=
     grid_bounded_one_iff_integer_step.2 (LocalExpansionData.bounded_by_reduce π (E.supportFiltration_eval_of_adapted hp ▸ E.supportFiltration_eval_boundedBy hp.1))
-  have mean : (E'.eval2 (π.upper_companion s, π.upper_companion q)).mean2 =
-      (A.restrictValue π (E.eval2 ((s : A.F), (q : A.F)))).mean2 := by
+  have mean : (E'.eval2 (π.upper_companion s, π.upper_companion q)).firstMoment =
+      (A.reduceFiltration π (E.eval2 ((s : A.F), (q : A.F)))).firstMoment := by
     rw [LocalExpansionData.degree_reduce, ← E.supportFiltration_eval_of_adapted hp, ← E'.supportFiltration_eval_of_adapted hs', E.supportFiltration_degree_eq_sum hp.1, E'.supportFiltration_degree_eq_sum hs'.1]
     exact Finset.sum_congr rfl fun v _ => by rw [h.2.1 v]; exact LocalExpansionData.degree_reduce π (E.z v)
   have l1 : ∫ a, ValuedLattice.rel ((E'.eval2 (π.upper_companion s, π.upper_companion q)).step a)
-      ((A.restrictValue π (E.eval2 ((s : A.F), (q : A.F)))).step a) ≤
-      ∑ j ∈ Finset.range (2 * E.degree2), (FiniteRankModel.size2 (E'.product_le_sections (j + 1)) - FiniteRankModel.size2 (E.product_le_sections (j + 1))) := by
-    rw [integral_eq_sum_ceil_grid one_pos (r := E.degree2) (fun a => by rw [← hx.1, ← hy.1])
-      (fun a ha => ValuedLattice.rel_eq_zero_of_le (by rw [hy.bounded2.low a (mul_one (E.degree2 : ℝ) ▸ ha)]; exact
+      ((A.reduceFiltration π (E.eval2 ((s : A.F), (q : A.F)))).step a) ≤
+      ∑ j ∈ Finset.range (2 * E.totalRadius), (FiniteRankModel.relativeDimension (E'.sectionSpace (j + 1)) - FiniteRankModel.relativeDimension (E.sectionSpace (j + 1))) := by
+    rw [integral_eq_sum_ceil_grid one_pos (r := E.totalRadius) (fun a => by rw [← hx.1, ← hy.1])
+      (fun a ha => ValuedLattice.rel_eq_zero_of_le (by rw [hy.bounded2.low a (mul_one (E.totalRadius : ℝ) ▸ ha)]; exact
                                                           le_top))
-      (fun a ha => ValuedLattice.rel_eq_zero_of_le (by rw [hx.2.2 a (mul_one (E.degree2 : ℝ) ▸ ha)]; exact bot_le))]
+      (fun a ha => ValuedLattice.rel_eq_zero_of_le (by rw [hx.2.2 a (mul_one (E.totalRadius : ℝ) ▸ ha)]; exact bot_le))]
     simp only [one_mul, mul_one]
     rw [SupportReduction.sum_Ioc_eq_sum_fin _ fun a => ValuedLattice.rel ((E'.eval2 (π.upper_companion s, π.upper_companion q)).step a)
-      ((A.restrictValue π (E.eval2 ((s : A.F), (q : A.F)))).step a)]
+      ((A.reduceFiltration π (E.eval2 ((s : A.F), (q : A.F)))).step a)]
     refine Finset.sum_le_sum fun j _ => ?_
     rw [LocalExpansionData.step_reduce, SupportReduction.eval_step_eq_map_evalRow E.toData2 hp, ← hTotalRadiusEq,
         SupportReduction.eval_step_eq_map_evalRow E' hs']
     exact rel_eval_row_le_dim_sub_dim E h s q _
   have law := (Filtration2.dist_sq_and_norm_sq_sub_le hx.bounded2 hy.bounded2).1
-  rw [Filtration2.integral_abs_sub_of_degree_eq mean, dist_comm] at law
-  nlinarith [mul_le_mul_of_nonneg_left l1 (E.degree2.cast_nonneg (α := ℝ))]
+  rw [Filtration2.integral_abs_sub_of_firstMoment_eq mean, dist_comm] at law
+  nlinarith [mul_le_mul_of_nonneg_left l1 (E.totalRadius.cast_nonneg (α := ℝ))]
 
 private theorem adapted_smul_and_generic_fiber_eq {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} {k : ℕ}
     (D : LocalModels.Data2 M k) (p : K × K) {c : K}
     (hc : c ≠ 0) (hp : D.IsAdapted p) : D.IsAdapted (c • p) ∧ D.eval2 (c • p) = D.eval2 p := by
   have off : D.IsAdapted (c • p) := by
     refine ⟨smul_ne_zero hc hp.1, fun v h' => hp.2 v ?_⟩
-    simp only [LocalModels.Data2.ratio_scalar_descends, Prod.smul_fst, Prod.smul_snd, smul_eq_mul] at h' ⊢
+    simp only [LocalModels.Data2.formValue, Prod.smul_fst, Prod.smul_snd, smul_eq_mul] at h' ⊢
     have : c * (D.g v 0 0 * p.1 + D.g v 0 1 * p.2) = 0 := by rw [← h']; ring
     exact (mul_eq_zero.1 this).resolve_left hc
   refine ⟨off, ?_⟩
@@ -97,7 +97,7 @@ open FiberReductionEstimates
 
 theorem fiber_reduction_estimates : FiberReductionEstimates := by
   intro A k R H N z C
-  have rr : (C.E.degree2 : ℝ) = k * R := by exact_mod_cast TowerExcessBound.total_radius_eq_mul C
+  have rr : (C.E.totalRadius : ℝ) = k * R := by exact_mod_cast TowerExcessBound.total_radius_eq_mul C
   refine ⟨TowerExcessBound.symmetricTowerExcess C.E, TowerExcessBound.torsionSum C.E,
     ⟨TowerExcessBound.symmetricTowerExcess_nonneg GenericFiberDegreeEstimates.section_dimension_defect_bound C.E,
         TowerExcessBound.sum_tower_excess_le_dim_mul GenericFiberDegreeEstimates.section_dimension_defect_bound C.E⟩,
@@ -141,7 +141,7 @@ theorem fiber_reduction_estimates : FiberReductionEstimates := by
     have hu := ((unit v).map (WittVector.constantCoeff (p := P.1))).ne_zero
     rw [map_sub, map_intCast] at hu
     change σ.coeff 0 - _ ≠ 0 at hu
-    simpa [LocalModels.Data2.ratio_scalar_descends, hE.1 v, C.mappedLift v, ClassWordReduction.branchSpace, hUpperSPrime, sub_eq_add_neg] using hu
+    simpa [LocalModels.Data2.formValue, hE.1 v, C.mappedLift v, ClassWordReduction.negativeShearMatrix, hUpperSPrime, sub_eq_add_neg] using hu
   have hPairSmul : (P.upper_companion s, P.upper_companion (Q : A.CoordPolynomial)) = (Q : algClosureZMod P.1) • (P.upper_companion s', (1 : algClosureZMod P.1)) := by
     rw [hUpperSPrime, hUpperS, hUpperQ]
     simp [Prod.smul_mk]
@@ -167,14 +167,14 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 
 namespace AdaptedFiberIdentities
 variable {A : LocalExpansionData} {k R H : ℕ} {N : Fin k → ℤ} {z : Fin k → A.M.F}
 
-theorem linear_form_apply_pair (C : A.SaturatedFiltration k R H N z) (v : Fin k) (a b : A.F) : C.E.ratio_scalar_descends v (a, b) =
+theorem linear_form_apply_pair (C : A.SaturatedFiltration k R H N z) (v : Fin k) (a b : A.F) : C.E.formValue v (a, b) =
     a - (N v : A.F) * b := by
-  simp [LocalModels.Data2.ratio_scalar_descends, C.E.cast v, C.mappedLift v, intMatrixCast, ClassWordReduction.branchSpace]
+  simp [LocalModels.Data2.formValue, C.E.cast v, C.mappedLift v, intMatrixCast, ClassWordReduction.negativeShearMatrix]
   ring
 
 theorem agreeOff (C : A.SaturatedFiltration k R H N z) {s : A.CoordPolynomial} {Q : ℕ} (hs : ∀ v, s ≠ N v * Q) (hQ : 0 < Q) :
@@ -189,7 +189,7 @@ theorem adapted_neg_pair (C : A.SaturatedFiltration k R H N z) {a b : A.F} (hp :
   · rw [linear_form_apply_pair] at h ⊢
     linear_combination -h
 
-theorem total_radius_eq_mul2 (C : A.SaturatedFiltration k R H N z) : C.E.degree2 = k * R := by simp [LocalModels.Data2.degree2, C.range]
+theorem total_radius_eq_mul2 (C : A.SaturatedFiltration k R H N z) : C.E.totalRadius = k * R := by simp [LocalModels.Data2.totalRadius, C.range]
 
 theorem cast_eval_row (s : A.CoordPolynomial) (Q e : ℕ) :
     toFieldMatrix (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) e) = LocalModels.evalRow ((s : A.F), (Q : A.F)) e := by
@@ -213,15 +213,15 @@ theorem isIntegerStep_even_smul (C : A.SaturatedFiltration k R H N z) {p : A.F �
   rw [← C.E.supportFiltration_eval_of_adapted hp, ← total_radius_eq_mul2 C]
   exact C.E.supportFiltration_eval_boundedBy hp.1
 
-theorem mean2 (C : A.SaturatedFiltration k R H N z) {p : A.F × A.F} (hp : C.E.IsAdapted p) : (C.E.eval2 p).mean2 = ∑ v,
-    (z v).mean2 := by
+theorem mean2 (C : A.SaturatedFiltration k R H N z) {p : A.F × A.F} (hp : C.E.IsAdapted p) : (C.E.eval2 p).firstMoment = ∑ v,
+    (z v).firstMoment := by
   rw [← C.E.supportFiltration_eval_of_adapted hp, C.E.supportFiltration_degree_eq_sum hp.1]
   simp [C.component2]
 
 theorem int_kernel_eq_inf_ker_of_smul (C : A.SaturatedFiltration k R H N z) {s : A.CoordPolynomial} {Q : ℕ} (hs : ∀ v, s ≠ N v * Q) (hQ : 0 < Q)
     (j : ℕ) :
-    C.E.product_le_sections (j + 1) ⊓ SubmoduleModel.Sub.comap2 (toFieldMatrix (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1))) (⊥ : A.M.Sub Unit) =
-      (C.E.product_le_sections j).map (toFieldMatrix (LocalModels.shiftMatrix (Q : A.CoordPolynomial) (-s) j)) := by
+    C.E.sectionSpace (j + 1) ⊓ SubmoduleModel.Sub.comap2 (toFieldMatrix (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1))) (⊥ : A.M.Sub Unit) =
+      (C.E.sectionSpace j).map (toFieldMatrix (LocalModels.shiftMatrix (Q : A.CoordPolynomial) (-s) j)) := by
   have hp := agreeOff C hs hQ
   rw [cast_eval_row, cast_shift_matrix, LocalModels.comap_evalRow_bot_eq_map_shiftMatrix hp.1, ← C.E.sections_comap_linear (adapted_neg_pair C hp) j,
       SubmoduleModel.Sub.map_comap_eq2,
@@ -229,7 +229,7 @@ theorem int_kernel_eq_inf_ker_of_smul (C : A.SaturatedFiltration k R H N z) {s :
 
 theorem int_image_eq_map_of_smul (C : A.SaturatedFiltration k R H N z) {s : A.CoordPolynomial} {Q : ℕ} (hs : ∀ v, s ≠ N v * Q) (hQ : 0 < Q)
     (j : ℕ) :
-    (C.E.product_le_sections (j + 1)).map (toFieldMatrix (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1))) =
+    (C.E.sectionSpace (j + 1)).map (toFieldMatrix (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1))) =
       (vectorJet C s Q).step ((k * R : ℕ) - (j : ℝ)) := by
   have hp := agreeOff C hs hQ
   have idx : C.E.stepIndex ((k * R : ℕ) - (j : ℝ)) = j + 1 := by
@@ -237,7 +237,7 @@ theorem int_image_eq_map_of_smul (C : A.SaturatedFiltration k R H N z) {s : A.Co
       Int.ceil_intCast]
     omega
   rw [vectorJet, C.E.eval_step_eq_map hp, cast_eval_row]
-  exact congrArg (fun e => (C.E.product_le_sections e).map (LocalModels.evalRow ((s : A.F), (Q : A.F)) e)) idx.symm
+  exact congrArg (fun e => (C.E.sectionSpace e).map (LocalModels.evalRow ((s : A.F), (Q : A.F)) e)) idx.symm
 
 private theorem sum_range_sum_range_eq_weighted_sum (a : ℕ → ℝ) (n : ℕ) :
     ∑ j ∈ Finset.range n, ∑ i ∈ Finset.range j, a i = ∑ i ∈ Finset.range n, (n - 1 - i) * a i := by
@@ -250,10 +250,10 @@ private theorem sum_range_sum_range_eq_weighted_sum (a : ℕ → ℝ) (n : ℕ) 
     exact Finset.sum_congr rfl fun i _ => by ring
 
 theorem sum_dim_sub_weighted_dim_eq_norm_sq_sub (C : A.SaturatedFiltration k R H N z) {p : A.F × A.F} (hp : C.E.IsAdapted p) :
-    ∑ j ∈ Finset.range (2 * (k * R)), (FiniteRankModel.size2 (C.E.product_le_sections j) - j * FiniteRankModel.size2
+    ∑ j ∈ Finset.range (2 * (k * R)), (FiniteRankModel.relativeDimension (C.E.sectionSpace j) - j * FiniteRankModel.relativeDimension
         ((C.E.eval2 p).step ((k * R : ℕ) - (j : ℝ)))) =
       norm2 (C.E.eval2 p) ^ 2 - (k * R : ℝ) ^ 2 := by
-  simp only [C.E.dim_product_eq_sum_steps hp.1, C.E.supportFiltration_eval_of_adapted hp, total_radius_eq_mul2 C]
+  simp only [C.E.dim_sections_eq_sum_steps hp.1, C.E.supportFiltration_eval_of_adapted hp, total_radius_eq_mul2 C]
   rw [(isIntegerStep_even_smul C hp).norm_sq_eq_weighted_step_sum, A.mass2, mul_one, Finset.sum_sub_distrib, sum_range_sum_range_eq_weighted_sum,
       ← Finset.sum_sub_distrib]
   push_cast
@@ -292,12 +292,12 @@ private theorem sym_pow_mul_shift_matrix {R : Type} [CommRing R] (g : Matrix (Fi
   ext i j
   have hc : (multMatrix (C α * linearForm g 0 + C β * linearForm g 1) e (e + 1) * symPowMatrix g e) i j =
       (multMatrix (C α * linearForm g 0 + C β * linearForm g 1) e (e + 1) *ᵥ
-        PolynomialAction2.conjugationEndomorphism e (linearForm g 0 ^ (j : ℕ) * linearForm g 1 ^ (e - 1 - j))) i := rfl
+        PolynomialAction2.coeffVector e (linearForm g 0 ^ (j : ℕ) * linearForm g 1 ^ (e - 1 - j))) i := rfl
   have h₁ : e + 1 - 1 - (j + 1) = e - 1 - j := by omega
   have h₂ : e + 1 - 1 - j = e - 1 - j + 1 := by omega
   rw [shiftMatrix_eq_multMatrix (α * g 0 0 + β * g 1 0), hl, hc,
     PolynomialAction2.multMatrix_mulVec_coeffVector _ (PolynomialAction2.degree_linearForm_pow_mul_pow_lt g j), mul_shiftMatrix_apply]
-  simp only [symPowMatrix, PolynomialAction2.conjugationEndomorphism, Fin.val_succ, Fin.val_castSucc, h₁, h₂,
+  simp only [symPowMatrix, PolynomialAction2.coeffVector, Fin.val_succ, Fin.val_castSucc, h₁, h₂,
       ← coeff_mul_C, ← coeff_add]
   exact congrArg (coeff · i) (by ring)
 
@@ -338,7 +338,7 @@ namespace LocalValueDegreeSum
 theorem localHeight_bot (A : LocalExpansionData) (q : Nat.Primes) (n : A.X q) : A.B.localHeight q (⊥ : A.M.Sub Unit) n = 0 := by
   rw [ArithmeticModel2.localHeight, A.B.embeddingEq, (A.bracket2 q).lift_bot, Closed2.heightAt_bot n.pt.2]
 
-theorem localHeight_top_of_volume_zero (A : LocalExpansionData) (q : Nat.Primes) {n : A.X q} (hn : (A.bracket2 q).volume3 n = 0) :
+theorem localHeight_top_of_volume_zero (A : LocalExpansionData) (q : Nat.Primes) {n : A.X q} (hn : (A.bracket2 q).relativeVolume n = 0) :
     A.B.localHeight q (⊤ : A.M.Sub Unit) n = 0 := by
   have top := Closed2.heightAt_origin_pow (ι := Unit) n.pt.2
   rw [Closed2.pow_unit] at top
@@ -350,13 +350,13 @@ theorem adjusted_degree_bot (A : LocalExpansionData) (q : Nat.Primes) (n : A.X q
   rw [degreeWithLocalHeight, localHeight_bot A q n, mul_zero, add_zero]
   exact A.deg_bot
 
-theorem adjusted_degree_top_of_volume_zero (A : LocalExpansionData) (q : Nat.Primes) {n : A.X q} (hn : (A.bracket2 q).volume3 n = 0) :
+theorem adjusted_degree_top_of_volume_zero (A : LocalExpansionData) (q : Nat.Primes) {n : A.X q} (hn : (A.bracket2 q).relativeVolume n = 0) :
     degreeWithLocalHeight A q n (⊤ : A.M.Sub Unit) = 0 := by
   rw [degreeWithLocalHeight, localHeight_top_of_volume_zero A q hn, mul_zero, add_zero]
   exact A.deg_top
 
 theorem local_value_eq_neg_integral_degree (A : LocalExpansionData) (q : Nat.Primes) {n : A.X q} {y : A.M.F}
-    (hn : (A.bracket2 q).volume3 n = 0)
+    (hn : (A.bracket2 q).relativeVolume n = 0)
     (hy : A.isFiniteBasic y) : A.localFiltrationValue q n y = -∫ a, degreeWithLocalHeight A q n (y.step a) := by
   have hb : Integrable fun a => Real.log q * A.B.localHeight q (y.step a) n :=
     (Filtration2.integrable_step_of_finite_range hy.1 (fun S => A.B.localHeight q S n) (localHeight_bot A q n)

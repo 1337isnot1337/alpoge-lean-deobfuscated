@@ -1,7 +1,7 @@
 /- Reading edition
-Defines generated fixed elements, an abstract system of additive homogeneous combinations
-of coordinates with Gram and restriction laws, and a fiber identity giving exact norm and
-distance formulas.
+Defines IsGeneratedFixed and CombinationSystem for uniform ZMod (p^n) families with Gram,
+shear, shift, independence, and moment axioms, plus constrainedValue and
+SatisfiesFiberIdentity giving exact supportFiberLimit norm and distance laws for |N| ≥ 3.
 -/
 
 module
@@ -28,7 +28,7 @@ structure CombinationSystem (n : ℕ) (η : ℝ) (Λ : Finset ℝ) where
   weighted_sum_smul : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) (t : ℝ≥0) a,
     Uniform2 (fun ω α => E α ω) → comb E (t • a) = t • comb E a
   gram : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a b, Uniform2 (fun ω α => E α ω) →
-    pairing2 (comb E a) (comb E b) = ∑ α, ∑ l, ∑ j, ∑ j', (a (α, l, j) * b (α, l, j') : ℝ) * (min (j : ℕ) j' + 1) * dyadicScale η
+    pairing2 (comb E a) (comb E b) = ∑ α, ∑ l, ∑ j, ∑ j', (a (α, l, j) * b (α, l, j') : ℝ) * (min (j : ℕ) j' + 1) * windowLogWidth η
   sub : ∀ {σ τ : Type} [Fintype σ] [DecidableEq σ] [Fintype τ] (E : σ → SampleDomain → ZMod (p ^ n)) (i : τ ↪ σ) a,
     Uniform2 (fun ω α => E α ω) → (∀ q, q.1 ∉ Set.range i → a q = 0) → comb E a = comb (E ∘ i) fun q => a (i q.1, q.2)
   hEquivariant : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a (g : RenamingGroup),
@@ -37,7 +37,7 @@ structure CombinationSystem (n : ℕ) (η : ℝ) (Λ : Finset ℝ) where
     Uniform2 (fun ω α => E α ω) → Uniform2 (fun ω α => E' α ω) →
     (∀ α l (j : Fin n), a (α, l, j) ≠ 0 → ∀ ω, (p : ZMod (p ^ n)) ^ ((j : ℕ) + 1) ∣ E α ω - E' α ω) →
     comb E a = comb E' a
-  shearMatrix : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a (α γ : σ) (β : (ZMod (p ^ n))ˣ)
+  shear_invariance : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a (α γ : σ) (β : (ZMod (p ^ n))ˣ)
     (χ : ZMod (p ^ n)) (i : Fin 2), α ≠ γ → Uniform2 (fun ω α => E α ω) →
     (∀ l (m : ℕ), ∑ j : Fin n, (if m + i ≤ (j : ℕ) then a (α, l, j) else 0) ≤
       ∑ j : Fin n, if m ≤ (j : ℕ) then a (γ, l, j) else 0) →
@@ -46,9 +46,9 @@ structure CombinationSystem (n : ℕ) (η : ℝ) (Λ : Finset ℝ) where
     Uniform2 E → Indep E Z → (∀ l, ∑ j, a ((), l, j) ≤ ϱ) →
     comb (fun _ : Unit => fun ω => E ω + κ (Z ω)) a ⊞₂ ϱ • partitionValue W Z = comb (fun _ : Unit => E) a ⊞₂ ϱ • partitionValue W Z
   mass : ∀ (E : SampleDomain → ZMod (p ^ n)) a, Uniform2 E →
-    pairing2 (comb (fun _ : Unit => E) a) (partitionValue W E) = ∑ l, ∑ j, (a ((), l, j) : ℝ) * (j + 1) * dyadicScale η
-  independent_combination : ∀ {Δ : Type} (E : SampleDomain → ZMod (p ^ n)) (Z : SampleDomain → Δ) a, Uniform2 E → Indep E Z →
-    pairing2 (comb (fun _ : Unit => E) a) (partitionValue W fun ω => (E ω, Z ω)) = ∑ l, ∑ j, (a ((), l, j) : ℝ) * (j + 1) * dyadicScale η
+    pairing2 (comb (fun _ : Unit => E) a) (partitionValue W E) = ∑ l, ∑ j, (a ((), l, j) : ℝ) * (j + 1) * windowLogWidth η
+  mass_pair_of_indep : ∀ {Δ : Type} (E : SampleDomain → ZMod (p ^ n)) (Z : SampleDomain → Δ) a, Uniform2 E → Indep E Z →
+    pairing2 (comb (fun _ : Unit => E) a) (partitionValue W fun ω => (E ω, Z ω)) = ∑ l, ∑ j, (a ((), l, j) : ℝ) * (j + 1) * windowLogWidth η
   combination_mem : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a,
     Uniform2 (fun ω α => E α ω) → IsGenerated W (comb E a)
   prod : ∀ {σ Δ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) (Z : SampleDomain → Δ) a b
@@ -57,12 +57,12 @@ structure CombinationSystem (n : ℕ) (η : ℝ) (Λ : Finset ℝ) where
   pos : ∀ {Δ : Type} (E : SampleDomain → ZMod (p ^ n)) (Z : SampleDomain → Δ) a (y : W.M.F), Uniform2 E → Loc Z → IsGeneratedFixed W Z y →
     0 ≤ pairing2 (comb (fun _ : Unit => E) a) y
   moment : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a (k : ℕ),
-    Uniform2 (fun ω α => E α ω) → Integrable (fun t : ℝ => t ^ (2 * k)) (comb E a).extendedGroupLaw ∧
-      ∫ t, t ^ (2 * k) ∂(comb E a).extendedGroupLaw ≤ (Nat.doubleFactorial (2 * k - 1) : ℝ) * norm2 (comb E a) ^ (2 * k)
+    Uniform2 (fun ω α => E α ω) → Integrable (fun t : ℝ => t ^ (2 * k)) (comb E a).marginalMeasure ∧
+      ∫ t, t ^ (2 * k) ∂(comb E a).marginalMeasure ≤ (Nat.doubleFactorial (2 * k - 1) : ℝ) * norm2 (comb E a) ^ (2 * k)
   combination_bound : ∀ (E E' : SampleDomain → ZMod (p ^ n)) a (ϱ : ℝ≥0), Uniform2 E → Uniform2 E' → (∀ l, ∑ j, a ((), l, j) ≤ ϱ) →
     dist (comb (fun _ : Unit => E) a) (comb (fun _ : Unit => E') a) ≤ 4 * ϱ * √(H fun ω => E ω - E' ω)
   mean : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a,
-    Uniform2 (fun ω α => E α ω) → (comb E a).mean2 = 0
+    Uniform2 (fun ω α => E α ω) → (comb E a).firstMoment = 0
   unit : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a (β : σ → (ZMod (p ^ n))ˣ),
     Uniform2 (fun ω α => E α ω) → comb (fun α ω => β α * E α ω) a = comb E a
 
@@ -80,7 +80,7 @@ def CombinationSystem.SatisfiesFiberIdentity {n η Λ} (𝒥 : CombinationSystem
     Uniform2 (fun ω => (E₁ ω, E₂ ω)) → 3 ≤ N.card →
     let h := supportFiberLimit p (N.map (embed2 p))
       (fun v => (lo η l).toNNReal • 𝒥.constrainedValue l j E₁ E₂ (Function.invFun (embed2 p) v)) (embed2 p s)
-    norm2 h ^ 2 = N.card ^ 2 * lo η l ^ 2 * (2 * j + 1) * dyadicScale η - 2 * N.card * lo η l * (upperWindow η l - lo η l) +
+    norm2 h ^ 2 = N.card ^ 2 * lo η l ^ 2 * (2 * j + 1) * windowLogWidth η - 2 * N.card * lo η l * (upperWindow η l - lo η l) +
       (upperWindow η l ^ 2 - lo η l ^ 2) ∧
     dist h (((N.card : ℝ≥0) * (lo η l).toNNReal) • 𝒥.constrainedValue l j E₁ E₂ s) ^ 2 = upperWindow η l ^ 2 - lo η l ^ 2
 end CombinationSystem

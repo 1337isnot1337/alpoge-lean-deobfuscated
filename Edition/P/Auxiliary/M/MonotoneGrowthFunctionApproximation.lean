@@ -1,7 +1,7 @@
 /- Reading edition
-Defines growth function approximations with distance and normalized degree bounds and
-proves their eventual simultaneous existence on finite chains with prescribed top and
-bottom values.
+Defines Good ε-approximations of ApproximableFamily by finite-degree SaturatedFamily
+in dist2 and degree4 / Λ.Q f. On finite chains of finite degree4 and ε > 0, pullback
+and submodularity give eventually monotone maps sending ⊤, ⊥ to const ⊤, ⊥.
 -/
 
 module
@@ -22,33 +22,33 @@ namespace GrowthApproximation
 
 structure Good (x : ApproximableFamily Λ M) (f : ℕ) (𝔟 : SaturatedFamily M) (ε : ℝ) : Prop where
   fin : 𝔟.HasFiniteDegree
-  controlled_approx_of_same_point : dist2 x (ApproximableFamily.gen Λ f 𝔟 fin) ≤ ε
+  dist_le_tolerance : dist2 x (ApproximableFamily.gen Λ f 𝔟 fin) ≤ ε
   dg : 𝔟.degree4 / Λ.Q f ≤ x.degree4.toReal + ε
 
 theorem Good.mono {x : ApproximableFamily Λ M} {f : ℕ} {𝔟 : SaturatedFamily M} {ε ε' : ℝ} (h : Good x f 𝔟 ε) (le : ε ≤ ε') : Good x f 𝔟 ε' :=
-  ⟨h.fin, h.controlled_approx_of_same_point.trans le, h.dg.trans (add_le_add_right le _)⟩
+  ⟨h.fin, h.dist_le_tolerance.trans le, h.dg.trans (add_le_add_right le _)⟩
 
 theorem Good.pull {x : ApproximableFamily Λ M} {f : ℕ} {𝔟 : SaturatedFamily M} {ε : ℝ} (h : Good x f 𝔟 ε) : Good x (f + 1) (𝔟.pull Λ) ε where
   fin := (𝔟.pull_growth_and_degree Λ).2.1.2 h.fin
-  controlled_approx_of_same_point := by rw [ApproximableFamily.gen_succ_pull f h.fin]; exact h.controlled_approx_of_same_point
+  dist_le_tolerance := by rw [ApproximableFamily.gen_succ_pull f h.fin]; exact h.dist_le_tolerance
   dg := by
     have hq : (Λ.q : ℝ) ≠ 0 := by exact_mod_cast Λ.q_pos.ne'
     have hQ : (Λ.Q (f + 1) : ℝ) = Λ.q * Λ.Q f := by simp [FrobeniusData.Q, pow_succ']
     rw [(𝔟.pull_growth_and_degree Λ).2.2, hQ, mul_div_mul_left _ _ hq]
     exact h.dg
 
-theorem eventually_exists_growth_function {x : ApproximableFamily Λ M} (hx : x.degree4 ≠ ∞) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ f in atTop, ∃ 𝔟, Good x f 𝔟 ε := by
-  obtain ⟨f₀, -, 𝔟, controlled_approx_of_same_point, dg⟩ := ApproximableFamily.exists_approx_energy x hx hε 0
-  refine eventually_atTop.2 ⟨f₀, Nat.le_induction ⟨𝔟, controlled_approx_of_same_point.1, ?_, dg⟩ fun f _ ⟨𝔠, h⟩ => ⟨_, h.pull⟩⟩
-  exact (ApproximableFamily.dist_le_iff_forall x (ApproximableFamily.gen Λ f₀ 𝔟 controlled_approx_of_same_point.1) ε).2 controlled_approx_of_same_point.2
+theorem eventually_exists_good {x : ApproximableFamily Λ M} (hx : x.degree4 ≠ ∞) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ f in atTop, ∃ 𝔟, Good x f 𝔟 ε := by
+  obtain ⟨f₀, -, 𝔟, hApprox, dg⟩ := ApproximableFamily.exists_approx_energy x hx hε 0
+  refine eventually_atTop.2 ⟨f₀, Nat.le_induction ⟨𝔟, hApprox.1, ?_, dg⟩ fun f _ ⟨𝔠, h⟩ => ⟨_, h.pull⟩⟩
+  exact (ApproximableFamily.dist_le_iff_forall x (ApproximableFamily.gen Λ f₀ 𝔟 hApprox.1) ε).2 hApprox.2
 
 omit [Infinite K] in
 theorem gen_const_apply (f : ℕ) (S : M.Sub Unit) (h) : (ApproximableFamily.gen Λ f (SaturatedFamily.const S) h).1 = fun _ => S :=
   funext fun _ => SaturatedFamily.eval_const2 S _
 
-theorem is_growth_function_const (f : ℕ) (S : M.Sub Unit) {ε : ℝ} (hε : 0 ≤ ε) : Good (ApproximableFamily.constantLift Λ S) f (SaturatedFamily.const S) ε where
+theorem good_const (f : ℕ) (S : M.Sub Unit) {ε : ℝ} (hε : 0 ≤ ε) : Good (ApproximableFamily.constantLift Λ S) f (SaturatedFamily.const S) ε where
   fin := (SaturatedFamily.const_finiteDegree_and_degree_zero S).1
-  controlled_approx_of_same_point := by rwa [show ApproximableFamily.gen Λ f (SaturatedFamily.const S) _ = ApproximableFamily.constantLift Λ S from Subtype.ext (gen_const_apply f S _), valDist_self]
+  dist_le_tolerance := by rwa [show ApproximableFamily.gen Λ f (SaturatedFamily.const S) _ = ApproximableFamily.constantLift Λ S from Subtype.ext (gen_const_apply f S _), valDist_self]
   dg := by rw [(SaturatedFamily.const_finiteDegree_and_degree_zero S).2, ApproximableFamily.energy_basic_eq_zero]; simpa using hε
 
 theorem normalized_degree_lower_bound {x : ApproximableFamily Λ M} (hx : x.degree4 ≠ ∞) {ε : ℝ} (hε : 0 < ε) : ∃ η > 0, ∀ f 𝔡 (h : 𝔡.HasFiniteDegree),
@@ -59,27 +59,27 @@ theorem normalized_degree_lower_bound {x : ApproximableFamily Λ M} (hx : x.degr
   have lt : ENNReal.ofReal (x.degree4.toReal - ε) < x.degree4 := (ENNReal.ofReal_lt_iff_lt_toReal h₀.le hx).2 (by linarith)
   obtain ⟨η, lt⟩ := lt_iSup_iff.1 lt
   obtain ⟨hη, lt⟩ := lt_iSup_iff.1 lt
-  refine ⟨η, hη, fun f 𝔡 h controlled_approx_of_same_point => (ENNReal.ofReal_le_ofReal_iff (nonneg f 𝔡)).1 (lt.le.trans ?_)⟩
-  exact iInf₂_le_of_le f 𝔡 (iInf_le _ ⟨h, (ApproximableFamily.dist_le_iff_forall x (ApproximableFamily.gen Λ f 𝔡 h) η).1 controlled_approx_of_same_point⟩)
+  refine ⟨η, hη, fun f 𝔡 h hDistBound => (ENNReal.ofReal_le_ofReal_iff (nonneg f 𝔡)).1 (lt.le.trans ?_)⟩
+  exact iInf₂_le_of_le f 𝔡 (iInf_le _ ⟨h, (ApproximableFamily.dist_le_iff_forall x (ApproximableFamily.gen Λ f 𝔡 h) η).1 hDistBound⟩)
 
-theorem reduction_baseChange {x y : ApproximableFamily Λ M} (le : y ≤ x) (hx : x.degree4 ≠ ∞) (hy : y.degree4 ≠ ∞) {ε : ℝ} (hε : 0 < ε) :
+theorem exists_good_le_of_le {x y : ApproximableFamily Λ M} (le : y ≤ x) (hx : x.degree4 ≠ ∞) (hy : y.degree4 ≠ ∞) {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∀ᶠ f in atTop, ∀ 𝔠, Good x f 𝔠 δ → ∃ 𝔟 ≤ 𝔠, Good y f 𝔟 ε := by
   obtain ⟨η, hη, env⟩ := normalized_degree_lower_bound hx (ε := ε / 3) (by positivity)
   have hδ : 0 < min (ε / 3) (η / 2) := by positivity
   have δ₁ := min_le_left (ε / 3) (η / 2)
   have δ₂ := min_le_right (ε / 3) (η / 2)
-  refine ⟨_, hδ, (eventually_exists_growth_function hy hδ).mono fun f ⟨𝔟, hFamily14⟩ 𝔠 hMem32 => ?_⟩
-  have both := dist_sup_inf_le_add y (ApproximableFamily.gen Λ f 𝔟 hFamily14.fin) x (ApproximableFamily.gen Λ f 𝔠 hMem32.fin)
+  refine ⟨_, hδ, (eventually_exists_good hy hδ).mono fun f ⟨𝔟, hGoodY⟩ 𝔠 hGoodX => ?_⟩
+  have both := dist_sup_inf_le_add y (ApproximableFamily.gen Λ f 𝔟 hGoodY.fin) x (ApproximableFamily.gen Λ f 𝔠 hGoodX.fin)
   rw [sup_eq_right.2 le, inf_eq_left.2 le, ← ApproximableFamily.gen_inf, ← ApproximableFamily.gen_sup] at both
-  have hFiniteDegreeApprox := hFamily14.controlled_approx_of_same_point
-  have hSpecApprox := hMem32.controlled_approx_of_same_point
-  refine ⟨𝔟.inf2 𝔠, fun _ => inf_le_right, hFamily14.fin.inf2 hMem32.fin, ?_, ?_⟩
-  · linarith [valDist_nonneg x (ApproximableFamily.gen Λ f (𝔟.join2 𝔠) (hFamily14.fin.join2 hMem32.fin))]
-  · have join := env f _ (hFamily14.fin.join2 hMem32.fin)
-      (by linarith [valDist_nonneg y (ApproximableFamily.gen Λ f (𝔟.inf2 𝔠) (hFamily14.fin.inf2 hMem32.fin))])
-    have sub := div_le_div_of_nonneg_right (SaturatedFamily.drop hFamily14.fin hMem32.fin ∅) (Λ.Q f).coe_nonneg
+  have hDistY := hGoodY.dist_le_tolerance
+  have hDistX := hGoodX.dist_le_tolerance
+  refine ⟨𝔟.inf2 𝔠, fun _ => inf_le_right, hGoodY.fin.inf2 hGoodX.fin, ?_, ?_⟩
+  · linarith [valDist_nonneg x (ApproximableFamily.gen Λ f (𝔟.join2 𝔠) (hGoodY.fin.join2 hGoodX.fin))]
+  · have join := env f _ (hGoodY.fin.join2 hGoodX.fin)
+      (by linarith [valDist_nonneg y (ApproximableFamily.gen Λ f (𝔟.inf2 𝔠) (hGoodY.fin.inf2 hGoodX.fin))])
+    have sub := div_le_div_of_nonneg_right (SaturatedFamily.drop hGoodY.fin hGoodX.fin ∅) (Λ.Q f).coe_nonneg
     rw [Finset.sum_empty, add_zero, add_div, add_div] at sub
-    linarith [hFamily14.dg, hMem32.dg]
+    linarith [hGoodY.dg, hGoodX.dg]
 
 theorem eventually_monotone_approximation (s : Finset (ApproximableFamily Λ M)) (chain : IsChain (· ≤ ·) (s : Set (ApproximableFamily Λ M))) (hs : ∀ x ∈ s, x.degree4 ≠ ∞)
     {ε : ℝ} (hε : 0 < ε) : ∀ᶠ f in atTop, ∃ F : ApproximableFamily Λ M → SaturatedFamily M, MonotoneOn F s ∧ ∀ x ∈ s, Good x f (F x) ε := by
@@ -95,14 +95,14 @@ theorem eventually_monotone_approximation (s : Finset (ApproximableFamily Λ M))
         MonotoneOn F s → (∀ x ∈ s, Good x f (F x) δ) → ∃ 𝔠, Good x f 𝔠 δ ∧ ∀ x' ∈ s, 𝔠 ≤ F x' := by
       rcases s.eq_empty_or_nonempty with rfl | ne
       · exact ⟨ApproximableFamily.constantLift Λ ⊤, by simp [ApproximableFamily.energy_basic_eq_zero], le_top.trans ApproximableFamily.const_top.ge,
-          fun f δ F hδ _ _ => ⟨_, is_growth_function_const f ⊤ hδ, by simp⟩⟩
+          fun f δ F hδ _ _ => ⟨_, good_const f ⊤ hδ, by simp⟩⟩
       · obtain ⟨x, hx, min⟩ := s.exists_min_image val ne
         exact ⟨x, hs' x hx, cmp _ (by simp) _ (by simp [hx]) (low x hx), fun f δ F _ mono good =>
           ⟨F x, good x hx, fun x' hx' => mono hx hx' (cmp _ (by simp [hx]) _ (by simp [hx']) (min x' hx'))⟩⟩
-    obtain ⟨δ, hδ, ext⟩ := reduction_baseChange le hx (hs y (by simp)) hε
+    obtain ⟨δ, hδ, ext⟩ := exists_good_le_of_le le hx (hs y (by simp)) hε
     filter_upwards [ext, ih hChain hs' (lt_min hδ hε)] with f ext ⟨F, mono, good⟩
-    obtain ⟨𝔠, hMem32, below⟩ := least f δ F hδ.le mono fun x hx => (good x hx).mono (min_le_left _ _)
-    obtain ⟨𝔟, hExt, hFamily14⟩ := ext 𝔠 hMem32
+    obtain ⟨𝔠, hGoodX, below⟩ := least f δ F hδ.le mono fun x hx => (good x hx).mono (min_le_left _ _)
+    obtain ⟨𝔟, hExt, hGoodY⟩ := ext 𝔠 hGoodX
     have hUpdateEq : ∀ x ∈ s, Function.update F y 𝔟 x = F x := fun x hx =>
       Function.update_of_ne (ne_of_mem_of_not_mem hx hy) _ _
     refine ⟨Function.update F y 𝔟, fun a ha b hb hab => ?_, fun a ha => ?_⟩
@@ -138,8 +138,8 @@ theorem eventually_monotone_approx_with_ends (s : Finset (ApproximableFamily Λ 
     simpa only [G, ite_eq_right h₁, ite_eq_right h₂] using mono ha hb hab
   · by_cases h : a = ⊤ ∨ a = ⊥
     · rcases h with rfl | rfl
-      · rw [top, ← ApproximableFamily.const_top]; exact is_growth_function_const f ⊤ hε.le
-      · rw [bot, ← ApproximableFamily.const_bot]; exact is_growth_function_const f ⊥ hε.le
+      · rw [top, ← ApproximableFamily.const_top]; exact good_const f ⊤ hε.le
+      · rw [bot, ← ApproximableFamily.const_bot]; exact good_const f ⊥ hε.le
     · simpa only [G, ite_eq_right h] using good a ha
 
 end GrowthApproximation

@@ -50,7 +50,7 @@ theorem height_transfer_of_chart_data (h : ConeInputs) (atlas : MonomialAtlasExi
   have w₄ : ∀ z, P.w 4 (η z) = X.x z.2.2 := fun z => show X.x (ε (η z)).2.2 = _ by rw [hη]
   have model : Nonempty (ImportedModel ℚ X.K) :=
     let Y := ZeroCoordinateReplacement.pair2 X.one X.top X.D hB ⟨j₀, ne⟩
-    ⟨⟨M, Y.x, Y.x_zero, Y.x_ne, Y.auxProof⟩⟩
+    ⟨⟨M, Y.x, Y.x_zero, Y.x_ne, Y.coordinatesGenerateField⟩⟩
   have trdeg : HasTrdeg2 ℚ X.K X.n := ⟨_, X.basis⟩
   obtain ⟨A, a, l, hAtlasSpec⟩ := atlas ℚ X.K X.n P model trdeg (fun i => ⟨η (i₀, j₀, 0), by
     fin_cases i

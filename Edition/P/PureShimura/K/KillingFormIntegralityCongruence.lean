@@ -55,7 +55,7 @@ theorem killing_intertwine_transpose {π s} (a : adjointProjector D e) (S : Sc D
     simp only [← Matrix.mul_assoc]
     rw [← S.pm.1 u, Matrix.mul_assoc _ s π, Matrix.mul_assoc _ s π, mul_assoc _ (s * π) (s * π), S.pm.2.1]
   rw [← S.isFormula_set_eq, ← S.hOrderAux, ← Matrix.mul_assoc s, ← Matrix.mul_assoc, k, Matrix.mul_assoc, S.hOrderAux, Matrix.mul_assoc, ← a.1.killingMatrix2, ← Matrix.mul_assoc,
-    ← transpose_mul, S.f670928]
+    ← transpose_mul, S.idem_mul_proj]
 theorem den (s : isIrreducibleDatum D) (s' : isIrreducibleDatum D') (b : AdmissibleExtension D' D p N X) {q : ℕ} {P : Matrix _ _ ℤ} (hParam3 : P.map (Int.cast : ℤ → ℝ) = (q : ℝ) • realMatrix p) {T : SquareMatrix D.n ℚ} {Z : SquareMatrix D'.n ℤ}
     (h : T * p = p * LinearGroup.queryKey Z) (c : ∀ ω ∈ boundedIntegralGeneratorData D, ω * T = T * ω) : ∃ B, LinearGroup.queryKey B = ((killingMatrix2 D.L ℤ).det * (killingMatrix2 D'.L ℤ).det * q ^ 2 : ℤ) • T := by
   obtain ⟨r, e, σ, a, e1, -, S, -⟩ := transportModel s' s b

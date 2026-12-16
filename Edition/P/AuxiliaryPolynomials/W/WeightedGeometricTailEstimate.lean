@@ -44,13 +44,13 @@ private theorem prod_le_of_succ_ratio (A B : ℕ → ℝ≥0∞)
       _ ≤ (∏ j : Fin n, B j) * (((n + 2 : ℕ) : ℝ≥0∞) * B n) := mul_le_mul_right (h n) _
       _ = ((n + 1 + 1 : ℕ) : ℝ≥0∞) * ((∏ j : Fin n, B j) * B n) := by push_cast; ring
 
-private theorem log_factor_cons (p : ℕ) {n : ℕ} (a : ℕ) (β : Fin n → ℕ) :
+private theorem tailLevelWeightedDegree_cons (p : ℕ) {n : ℕ} (a : ℕ) (β : Fin n → ℕ) :
     tailLevelWeightedDegree p (Fin.cons a β : Fin (n + 1) → ℕ) =
       p * a + ∑ j : Fin n, ((j : ℕ) + 2) * p ^ ((j : ℕ) + 2) * β j := by
   simp only [tailLevelWeightedDegree, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, Fin.val_zero, Fin.val_succ]
   ring_nf
 
-private theorem weighted_degree_cons (p : ℕ) {n : ℕ} (a : ℕ) (β : Fin n → ℕ) :
+private theorem tailSlotDegree_cons (p : ℕ) {n : ℕ} (a : ℕ) (β : Fin n → ℕ) :
     tailSlotDegree p (Fin.cons a β : Fin (n + 1) → ℕ) = p * a + ∑ j : Fin n, p ^ ((j : ℕ) + 2) * β j := by
   simp only [tailSlotDegree, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, Fin.val_zero, Fin.val_succ]
   ring_nf
@@ -97,10 +97,10 @@ private theorem multiindex_geometric_tail_le {p : ℕ} (hp : 0 < p) {y : ℝ≥0
   have hTsumEq : ∑' α : Fin (n + 1) → ℕ, y ^ tailLevelWeightedDegree p α =
       (1 - y ^ p)⁻¹ * ∏ j : Fin n, (1 - y ^ (((j : ℕ) + 2) * p ^ ((j : ℕ) + 2)))⁻¹ := by
     rw [tsum_fin_succ_cons]
-    simp_rw [log_factor_cons, pow_add, ENNReal.tsum_mul_right, tsum_pow_mul_eq_inv_one_sub, ENNReal.tsum_mul_left]
+    simp_rw [tailLevelWeightedDegree_cons, pow_add, ENNReal.tsum_mul_right, tsum_pow_mul_eq_inv_one_sub, ENNReal.tsum_mul_left]
     rw [tsum_weighted_pow_eq_prod_inv]
   rw [tsum_fin_succ_cons]
-  simp_rw [weighted_degree_cons, log_factor_cons]
+  simp_rw [tailSlotDegree_cons, tailLevelWeightedDegree_cons]
   calc ∑' β : Fin n → ℕ, ∑' a : ℕ, (if g < p * a + ∑ j : Fin n, p ^ ((j : ℕ) + 2) * β j
           then y ^ (p * a + ∑ j : Fin n, ((j : ℕ) + 2) * p ^ ((j : ℕ) + 2) * β j) else 0)
         ≤ ∑' β : Fin n → ℕ,

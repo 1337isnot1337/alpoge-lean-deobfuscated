@@ -1,7 +1,7 @@
 /- Reading edition
-Uses the CAT(0) convexity inequality to prove geodesic concavity for a parameterized
-family of functions along a curve, then passes to the limit to show geodesic concavity of
-the limiting function.
+In a complete CAT(0) space, drops the nonnegative squared-distance term in
+dist_sq_interp_le to prove geodesic concavity of rayPairingApprox γ · s for any curve γ
+and s, then passes to the limit for busemannSlope γ when γ is a constant-speed geodesic.
 -/
 
 module

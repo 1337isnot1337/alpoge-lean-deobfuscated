@@ -10,7 +10,7 @@ open MeasureTheory ProbabilityTheory
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.E.CoordIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ModularEquidistribution
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ModularEquidistribution
 
 theorem depends_on_family_of_coordinates {ρ : Type} {Z : ρ → IntegerObservable} {I : Finset CoordSlot}
     (h : ∀ α, DependsOn (Z α) (I : Set CoordSlot)) :
@@ -23,36 +23,36 @@ theorem map_pair_eq_prod_of_disjoint {Γ Δ : Type} [MeasurableSpace Γ] [Measur
     [DiscreteMeasurableSpace Δ] [Countable Γ] [Countable Δ] {f : SampleDomain → Γ} {g : SampleDomain → Δ}
     {I I' : Finset CoordSlot}
     (hf : DependsOn f (I : Set CoordSlot)) (hg : DependsOn g (I' : Set CoordSlot)) (hd : Disjoint I I') :
-    pairConsistencyIndicator.map (fun ω => (f ω, g ω)) = (pairConsistencyIndicator.map f).prod (pairConsistencyIndicator.map g) :=
+    uniformProductMeasure.map (fun ω => (f ω, g ω)) = (uniformProductMeasure.map f).prod (uniformProductMeasure.map g) :=
   (indepFun_of_indep (AuxiliaryTheory.PrimeCoordinates.indep_of_disjoint_supports hf hg hd)).map_prod_eq_prod_map_map
     (measurable_of_local ⟨I, hf⟩).aemeasurable (measurable_of_local ⟨I', hg⟩).aemeasurable
 
 theorem joint_shift_dist_le_sum_add_tail {σ τ : Type} [Fintype σ] [Fintype τ] (lowerFamily2 : SampleDomain → σ → ℤ)
     (tailFamily coordZ : SampleDomain → τ → ℤ) (w N : τ → ℝ)
     (hLocX7 : Loc lowerFamily2) (secondIndex : Loc tailFamily) (hLocZ6 : Loc coordZ) (hN : ∀ β, 0 ≤ N β)
-    (hind : pairConsistencyIndicator.map (fun ω => (coordZ ω, (lowerFamily2 ω, tailFamily ω))) =
-      (Measure.pi fun β => box_estimate_of_components (w β)).prod (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω))) :
-    totalVariationDistance (pairConsistencyIndicator.map fun ω => (coordZ ω + tailFamily ω, (lowerFamily2 ω, tailFamily ω)))
-             ((Measure.pi fun β => box_estimate_of_components (w β)).prod (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω))) ≤
-      (∑ β, 2 * N β / Real.exp (w β)) + pairConsistencyIndicator.real {ω | ∃ β, N β < |(tailFamily ω β : ℝ)|} := by
+    (hind : uniformProductMeasure.map (fun ω => (coordZ ω, (lowerFamily2 ω, tailFamily ω))) =
+      (Measure.pi fun β => integerBoxLaw (w β)).prod (uniformProductMeasure.map fun ω => (lowerFamily2 ω, tailFamily ω))) :
+    totalVariationDistance (uniformProductMeasure.map fun ω => (coordZ ω + tailFamily ω, (lowerFamily2 ω, tailFamily ω)))
+             ((Measure.pi fun β => integerBoxLaw (w β)).prod (uniformProductMeasure.map fun ω => (lowerFamily2 ω, tailFamily ω))) ≤
+      (∑ β, 2 * N β / Real.exp (w β)) + uniformProductMeasure.real {ω | ∃ β, N β < |(tailFamily ω β : ℝ)|} := by
   have hPairLow : Loc fun ω => (lowerFamily2 ω, tailFamily ω) := hLocX7.pair2 secondIndex
   have hLocTriple : Loc fun ω => (coordZ ω, (lowerFamily2 ω, tailFamily ω)) := hLocZ6.pair2 hPairLow
-  have hm : (pairConsistencyIndicator.map fun ω => (coordZ ω + tailFamily ω, (lowerFamily2 ω, tailFamily ω))) =
-      ((Measure.pi fun β => box_estimate_of_components (w β)).prod (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω))).map
+  have hm : (uniformProductMeasure.map fun ω => (coordZ ω + tailFamily ω, (lowerFamily2 ω, tailFamily ω))) =
+      ((Measure.pi fun β => integerBoxLaw (w β)).prod (uniformProductMeasure.map fun ω => (lowerFamily2 ω, tailFamily ω))).map
         (fun c => (c.1 + c.2.2, c.2)) := by
     rw [← hind, Measure.map_map Measurable.of_discrete (measurable_of_local hLocTriple)]
     rfl
-  have hProb3 : (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω)).real {v | ∃ β, N β < |(v.2 β : ℝ)|} =
-      pairConsistencyIndicator.real {ω | ∃ β, N β < |(tailFamily ω β : ℝ)|} := by
+  have hProb3 : (uniformProductMeasure.map fun ω => (lowerFamily2 ω, tailFamily ω)).real {v | ∃ β, N β < |(v.2 β : ℝ)|} =
+      uniformProductMeasure.real {ω | ∃ β, N β < |(tailFamily ω β : ℝ)|} := by
     rw [map_measureReal_apply (measurable_of_local hPairLow) MeasurableSet.of_discrete]
     rfl
   rw [hm, ← hProb3]
-  refine tvDist_skew_prod_le (Measure.pi fun β => box_estimate_of_components (w β)) (Measure.pi fun β => box_estimate_of_components (w β))
-    (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω)) (fun v x => x + v.2) {v | ∃ β, N β < |(v.2 β : ℝ)|}
+  refine tvDist_skew_prod_le (Measure.pi fun β => integerBoxLaw (w β)) (Measure.pi fun β => integerBoxLaw (w β))
+    (uniformProductMeasure.map fun ω => (lowerFamily2 ω, tailFamily ω)) (fun v x => x + v.2) {v | ∃ β, N β < |(v.2 β : ℝ)|}
     (Finset.sum_nonneg fun β _ => by have := hN β; positivity) fun v hVMem => ?_
   have hv' : ∀ β, |(v.2 β : ℝ)| ≤ N β := fun β => not_lt.1 fun h => hVMem ⟨β, h⟩
-  have e : (Measure.pi fun β => box_estimate_of_components (w β)).map (fun x => x + v.2) =
-      Measure.pi fun β => (box_estimate_of_components (w β)).map (· + v.2 β) := by
+  have e : (Measure.pi fun β => integerBoxLaw (w β)).map (fun x => x + v.2) =
+      Measure.pi fun β => (integerBoxLaw (w β)).map (· + v.2 β) := by
     rw [← Measure.pi_map_pi (f := fun β (x : ℤ) => x + v.2 β) fun _ =>
         Measurable.of_discrete.aemeasurable]
     rfl
@@ -64,57 +64,57 @@ theorem joint_shift_dist_le_sum_add_tail {σ τ : Type} [Fintype σ] [Fintype τ
 theorem tv_sum_family_shifted_box_le {σ τ : Type} [Fintype σ] [Fintype τ] (lowerFamily2 : SampleDomain → σ → ℤ)
     (tailFamily coordZ : SampleDomain → τ → ℤ) (z : σ → ℝ)
     (w N : τ → ℝ) (π π' : ℝ) (hLocX7 : Loc lowerFamily2) (secondIndex : Loc tailFamily) (hLocZ6 : Loc coordZ) (hN : ∀ β, 0 ≤ N β)
-    (hind : pairConsistencyIndicator.map (fun ω => (coordZ ω, (lowerFamily2 ω, tailFamily ω))) =
-      (Measure.pi fun β => box_estimate_of_components (w β)).prod (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω)))
-    (hc : totalVariationDistance (pairConsistencyIndicator.map lowerFamily2) (Measure.pi fun α => box_estimate_of_components (z α)) ≤ π)
-    (hProb3 : pairConsistencyIndicator.real {ω | ∃ β, N β < |(tailFamily ω β : ℝ)|} ≤ π') :
-    totalVariationDistance (pairConsistencyIndicator.map fun ω i => Sum.elim (lowerFamily2 ω) (coordZ ω + tailFamily ω) i)
-             (Measure.pi fun i => box_estimate_of_components (Sum.elim z w i)) ≤
+    (hind : uniformProductMeasure.map (fun ω => (coordZ ω, (lowerFamily2 ω, tailFamily ω))) =
+      (Measure.pi fun β => integerBoxLaw (w β)).prod (uniformProductMeasure.map fun ω => (lowerFamily2 ω, tailFamily ω)))
+    (hc : totalVariationDistance (uniformProductMeasure.map lowerFamily2) (Measure.pi fun α => integerBoxLaw (z α)) ≤ π)
+    (hProb3 : uniformProductMeasure.real {ω | ∃ β, N β < |(tailFamily ω β : ℝ)|} ≤ π') :
+    totalVariationDistance (uniformProductMeasure.map fun ω i => Sum.elim (lowerFamily2 ω) (coordZ ω + tailFamily ω) i)
+             (Measure.pi fun i => integerBoxLaw (Sum.elim z w i)) ≤
       π + π' + ∑ β, 2 * N β / Real.exp (w β) := by
   have hPairLow : Loc fun ω => (lowerFamily2 ω, tailFamily ω) := hLocX7.pair2 secondIndex
   have hPairLoc : Loc fun ω => (coordZ ω + tailFamily ω, (lowerFamily2 ω, tailFamily ω)) :=
       (hLocZ6.pair2 hPairLow).comp fun c => (c.1 + c.2.2, c.2)
-  set P := Measure.pi fun β => box_estimate_of_components (w β) with hP
+  set P := Measure.pi fun β => integerBoxLaw (w β) with hP
   set g : (τ → ℤ) × ((σ → ℤ) × (τ → ℤ)) → (σ ⊕ τ → ℤ) := fun c => Sum.elim c.2.1 c.1 with hg
   set h : (σ → ℤ) × (τ → ℤ) → (σ ⊕ τ → ℤ) := fun c => Sum.elim c.1 c.2 with hh
   have h1 := joint_shift_dist_le_sum_add_tail lowerFamily2 tailFamily coordZ w N hLocX7 secondIndex hLocZ6 hN hind
-  have h2 := total_variation_map_le (pairConsistencyIndicator.map fun ω => (coordZ ω + tailFamily ω, (lowerFamily2 ω, tailFamily ω)))
-      (P.prod (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω))) g
-  have e1 : (pairConsistencyIndicator.map fun ω => (coordZ ω + tailFamily ω, (lowerFamily2 ω, tailFamily ω))).map g =
-      pairConsistencyIndicator.map fun ω i => Sum.elim (lowerFamily2 ω) (coordZ ω + tailFamily ω) i := by
+  have h2 := total_variation_map_le (uniformProductMeasure.map fun ω => (coordZ ω + tailFamily ω, (lowerFamily2 ω, tailFamily ω)))
+      (P.prod (uniformProductMeasure.map fun ω => (lowerFamily2 ω, tailFamily ω))) g
+  have e1 : (uniformProductMeasure.map fun ω => (coordZ ω + tailFamily ω, (lowerFamily2 ω, tailFamily ω))).map g =
+      uniformProductMeasure.map fun ω i => Sum.elim (lowerFamily2 ω) (coordZ ω + tailFamily ω) i := by
     rw [Measure.map_map Measurable.of_discrete (measurable_of_local hPairLoc)]
     rfl
-  have e2 : (P.prod (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω))).map g = ((pairConsistencyIndicator.map lowerFamily2).prod P).map h := by
-    calc (P.prod (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω))).map g
-        = ((P.prod (pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω))).map Prod.swap).map
+  have e2 : (P.prod (uniformProductMeasure.map fun ω => (lowerFamily2 ω, tailFamily ω))).map g = ((uniformProductMeasure.map lowerFamily2).prod P).map h := by
+    calc (P.prod (uniformProductMeasure.map fun ω => (lowerFamily2 ω, tailFamily ω))).map g
+        = ((P.prod (uniformProductMeasure.map fun ω => (lowerFamily2 ω, tailFamily ω))).map Prod.swap).map
             (fun c : ((σ → ℤ) × (τ → ℤ)) × (τ → ℤ) => Sum.elim c.1.1 c.2) := by
           rw [Measure.map_map Measurable.of_discrete measurable_swap]
           rfl
-      _ = ((pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω)).prod P).map
+      _ = ((uniformProductMeasure.map fun ω => (lowerFamily2 ω, tailFamily ω)).prod P).map
             (fun c : ((σ → ℤ) × (τ → ℤ)) × (τ → ℤ) => Sum.elim c.1.1 c.2) := by
           rw [Measure.prod_swap]
-      _ = (((pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω)).prod P).map (Prod.map Prod.fst id)).map h := by
+      _ = (((uniformProductMeasure.map fun ω => (lowerFamily2 ω, tailFamily ω)).prod P).map (Prod.map Prod.fst id)).map h := by
           rw [Measure.map_map Measurable.of_discrete Measurable.of_discrete]
           rfl
-      _ = (((pairConsistencyIndicator.map fun ω => (lowerFamily2 ω, tailFamily ω)).map Prod.fst).prod (P.map id)).map h := by
+      _ = (((uniformProductMeasure.map fun ω => (lowerFamily2 ω, tailFamily ω)).map Prod.fst).prod (P.map id)).map h := by
           rw [Measure.map_prod_map _ _ Measurable.of_discrete measurable_id]
-      _ = ((pairConsistencyIndicator.map lowerFamily2).prod P).map h := by
+      _ = ((uniformProductMeasure.map lowerFamily2).prod P).map h := by
           rw [Measure.map_id, Measure.map_map measurable_fst (measurable_of_local hPairLow)]
           rfl
-  have hPiSumEq : Measure.pi (fun i => box_estimate_of_components (Sum.elim z w i)) =
-      ((Measure.pi fun α => box_estimate_of_components (z α)).prod P).map h := by
+  have hPiSumEq : Measure.pi (fun i => integerBoxLaw (Sum.elim z w i)) =
+      ((Measure.pi fun α => integerBoxLaw (z α)).prod P).map h := by
     rw [hh, hP, PiMeasureBox.map_sum_elim_pi]
     congr 1
     funext i
     cases i <;> rfl
-  have h3 := total_variation_map_le ((pairConsistencyIndicator.map lowerFamily2).prod P) ((Measure.pi fun α => box_estimate_of_components (z α)).prod P) h
-  have h4 := total_variation_prod_le (pairConsistencyIndicator.map lowerFamily2) (Measure.pi fun α => box_estimate_of_components (z α)) P P
+  have h3 := total_variation_map_le ((uniformProductMeasure.map lowerFamily2).prod P) ((Measure.pi fun α => integerBoxLaw (z α)).prod P) h
+  have h4 := total_variation_prod_le (uniformProductMeasure.map lowerFamily2) (Measure.pi fun α => integerBoxLaw (z α)) P P
   rw [total_variation_self, add_zero] at h4
   rw [e1, e2] at h2
   rw [hPiSumEq]
-  have h5 := total_variation_triangle (pairConsistencyIndicator.map fun ω i => Sum.elim (lowerFamily2 ω) (coordZ ω + tailFamily ω) i)
-      (((pairConsistencyIndicator.map lowerFamily2).prod P).map h)
-    (((Measure.pi fun α => box_estimate_of_components (z α)).prod P).map h)
+  have h5 := total_variation_triangle (uniformProductMeasure.map fun ω i => Sum.elim (lowerFamily2 ω) (coordZ ω + tailFamily ω) i)
+      (((uniformProductMeasure.map lowerFamily2).prod P).map h)
+    (((Measure.pi fun α => integerBoxLaw (z α)).prod P).map h)
   linarith
 
 theorem box_approx_extend_shifted_family : profileExtensionByShiftedFamily := by
@@ -126,14 +126,14 @@ theorem box_approx_extend_shifted_family : profileExtensionByShiftedFamily := by
     intro x y hxy
     exact Prod.ext (hZDependsOn hxy) (hYDependsOn hxy)
   have hind := map_pair_eq_prod_of_disjoint hVDependsOn dA hd.symm
-  have hVl : (pairConsistencyIndicator.map fun ω β => V β ω) = Measure.pi fun β => box_estimate_of_components (w β) := hV.2
+  have hVl : (uniformProductMeasure.map fun ω β => V β ω) = Measure.pi fun β => integerBoxLaw (w β) := hV.2
   rw [hVl] at hind
   refine ⟨?_, ?_⟩
   · rintro (α | β)
     · exact hc.1 α
     · exact (PrimeCoordinates.Loc.pair2 ⟨I', hV.1 β⟩ ⟨I, hY β⟩).comp fun c => c.1 + c.2
   · have e : extendedGroupLaw (Sum.elim Z fun β ω => V β ω + Y β ω) =
-        pairConsistencyIndicator.map fun ω i => Sum.elim (fun α => Z α ω) ((fun β => V β ω) + fun β => Y β ω) i := by
+        uniformProductMeasure.map fun ω i => Sum.elim (fun α => Z α ω) ((fun β => V β ω) + fun β => Y β ω) i := by
       unfold extendedGroupLaw
       congr 1
       funext ω i

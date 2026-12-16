@@ -12,7 +12,7 @@ open AuxiliaryTheory
 theorem exists_compatible_reduction (A : ArithmeticModel) (P : Nat.Primes) :
     ∃ r : FrobeniusPointReduction A.toEquivariantModel (A.placeEmbedding P) (algClosureZMod P), ∀ {ι κ : Type} [Fintype ι] [Fintype κ]
       (t : Matrix κ ι (algClosureZMod P)) (S : A.M.Sub ι),
-      FiniteRankModel.size2 (M := r.res.M) ((r.red S).map (t.map fun x => x ^ (P : ℕ))) = FiniteRankModel.size2 (M :=
+      FiniteRankModel.relativeDimension (M := r.res.M) ((r.red S).map (t.map fun x => x ^ (P : ℕ))) = FiniteRankModel.relativeDimension (M :=
           r.res.M) ((r.red S).map t) := by
   have : Fact (P : ℕ).Prime := ⟨P.2⟩
   obtain ⟨r, hr⟩ := exists_frobenius_base_change (K' := algClosureZMod P) (restrictFrobeniusPointReduction (ZMod P)
@@ -30,8 +30,8 @@ noncomputable def _root_.AuxiliaryTheory.ArithmeticModel.withChosenReductions (A
     dim_red := fun P => (chosenReduction A P).dim_red
     redStep := fun P => (chosenReduction A P).redStep
     map_renaming_eq_action := fun P => (chosenReduction A P).map_renaming_eq_action
-    red_add := fun P => (chosenReduction A P).red_add
-    red_shift_bounds := fun P => (chosenReduction A P).red_shift_bounds }
+    red_blockSum := fun P => (chosenReduction A P).red_blockSum
+    red_map_bounds := fun P => (chosenReduction A P).red_map_bounds }
 
 theorem chosen_reductions_compatible (A : ArithmeticModel) : FrobeniusInvariantImageDimension A.withChosenReductions :=
   fun P _ _ _ _ t S => (exists_compatible_reduction A P).choose_spec t S

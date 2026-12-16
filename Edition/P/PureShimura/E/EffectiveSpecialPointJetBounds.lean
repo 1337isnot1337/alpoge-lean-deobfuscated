@@ -36,7 +36,7 @@ theorem exists_effective_stabilizer_system : ∃ ψ, R.Sub ψ (G * criterion_of_
     (∀ t, PureShimuraBounds2.flagWeightsSatisfy (PureShimuraBounds2.A 9 heightIndexData) (R.ev (Γ t))) ∧ R.ev (aeval Γ P) = 1 ∧ (∀ i, Γ (u i) = e' * τ (t i) ∧ Γ (u' i) = l • ψ (e' * τ (t i))) ∧
     (∀ a t, aeval Γ P * R.d a (Γ t) = ∑ r, aeval Γ (Q t r) * R.d a (Γ (u (I r)))) ∧
     ∃ J, (∀ r s, PureShimuraBounds2.flagWeightsSatisfy (PureShimuraBounds2.A 72 heightIndexData) (J r s)) ∧ (of fun r s => R.ev (aeval Γ (Q (u' (I r)) s))) = l • J ∧
-      J * e721402 R ((fun i => e' * τ (t i)) ∘ I) = e721402 R ((fun i => e' * τ (t i)) ∘ I) * matrixBlock 1 0 (G * criterion_of_coordinate_denominators α * B) := by
+      J * evalWronskianMatrix R ((fun i => e' * τ (t i)) ∘ I) = evalWronskianMatrix R ((fun i => e' * τ (t i)) ∘ I) * matrixBlock 1 0 (G * criterion_of_coordinate_denominators α * B) := by
   obtain ⟨ψ, s1, s2⟩ := X.sub α a b
   obtain ⟨M, -, -, f₁, -⟩ := exists_level_wronskian_automorphic c lv wo sl w a
   obtain ⟨ι, _, Γ, u, P, Q, p1, p2, hStep16, transpose_mul_killingForm_comm, hAux12⟩ := uniform_linear_dependence_bounded X a2 hc ce cn lv overflow_le_bucket_capacity frameworkInput inertia_of_inputs wo wz disjoint_center sl pc hk w g h h0 hI he ht a b ch hAnalytic32 complexDimension2 pd J₀
@@ -70,7 +70,7 @@ variable {O : ValuationSubring ℂ} {γ : O.ValueGroup} (gammaMatrix : 1 < γ)
 include gammaMatrix hγ
 theorem exists_effective_diagonalization (hEightBlockHom : PureShimuraBounds2.heightSubmodule.SimultaneousDiagonalization) (sp : ⨆ μ, Module.End.eigenspace (criterion_of_coordinate_denominators α).mulVecLin μ = ⊤) : ∃ (P : SquareMatrix c.N ℂ) (Λ : Fin c.N → ℂ), P.det ≠ 0 ∧
     P⁻¹ * G * criterion_of_coordinate_denominators α * (B * P) = diagonal Λ ∧ (∀ a, PureShimuraBounds2.flagWeightsSatisfy (PureShimuraBounds2.A 30 (PureShimuraBounds2.A 72 heightIndexData)) (Λ a)) ∧
-      ∀ i j, PureShimuraBounds2.flagWeightsSatisfy (PureShimuraBounds2.A 30 (PureShimuraBounds2.A 72 heightIndexData)) (e721402 (quarterMin R P) ((fun i => e' * τ (t i)) ∘ I) i j) := by
+      ∀ i j, PureShimuraBounds2.flagWeightsSatisfy (PureShimuraBounds2.A 30 (PureShimuraBounds2.A 72 heightIndexData)) (evalWronskianMatrix (quarterMin R P) ((fun i => e' * τ (t i)) ∘ I) i j) := by
   obtain ⟨ψ, -, l, -, -, -, -, ι, _, Γ, u, u', P, Q, -, p2, -, transpose_mul_killingForm_comm, -, J, hFirstCond, -, hSum8⟩ :=
     exists_effective_stabilizer_system X a2 hc ce cn lv overflow_le_bucket_capacity frameworkInput inertia_of_inputs wo wz disjoint_center sl pc hk w g h h0 hI he ht a b ch hAnalytic32 complexDimension2 pd J₀
   obtain ⟨P, Λ, p, cartanForm_map_one, complement_mul_add, theta_structure_properties⟩ := hEightBlockHom _ _ J _ _ (hundred_le_lam J₀.sd.1.1) (standardProductBasis (by have := J₀.sd.2.2.2; have := w.1; omega)) hFirstCond
@@ -88,7 +88,7 @@ theorem exists_effective_diagonalization (hEightBlockHom : PureShimuraBounds2.he
   exact ⟨P, Λ, p, by rw [← nonsing_inv_mul_cancel_left _ (diagonal Λ) p.isUnit, ← cartanForm_map_one]; simp only [Matrix.mul_assoc], complement_mul_add,
     (basis_change_eval_wronskian R P _).symm ▸ theta_structure_properties⟩
 theorem effective_jet_size_of_diagonalized (li : PureShimuraBounds2.heightSubmodule.DifferentialJetSizeBound) (kf : PureShimuraBounds2.heightSubmodule.boundedFieldGaloisStatement) {Λ : Fin c.N → ℂ} (d : G * criterion_of_coordinate_denominators α * B = diagonal Λ) (complement_mul_add : ∀ a, PureShimuraBounds2.flagWeightsSatisfy (PureShimuraBounds2.A 102 heightIndexData) (Λ a))
-    (theta_structure_properties : ∀ i j, PureShimuraBounds2.flagWeightsSatisfy (PureShimuraBounds2.A 102 heightIndexData) (e721402 R ((fun i => e' * τ (t i)) ∘ I) i j)) :
+    (theta_structure_properties : ∀ i j, PureShimuraBounds2.flagWeightsSatisfy (PureShimuraBounds2.A 102 heightIndexData) (evalWronskianMatrix R ((fun i => e' * τ (t i)) ∘ I) i j)) :
     ∃ c ≤ PureShimuraBounds2.A 160 heightIndexData, ∀ M, N.SizeAtMost2 (ValuedField (PureShimuraBounds2.A 110 heightIndexData)) (R.towerCombinationSystem (fun i => e' * τ (t i)) M) (2 ^ (M + 2) ^ c) := by
   obtain ⟨ψ, s, l, -, -, l1, relativeMass, ι, _, Γ, u, u', P, Q, p1, p2, hStep16, transpose_mul_killingForm_comm, hAux12, J, -, hFirstCond, hSum8⟩ :=
     exists_effective_stabilizer_system X a2 hc ce cn lv overflow_le_bucket_capacity frameworkInput inertia_of_inputs wo wz disjoint_center sl pc hk w g h h0 hI he ht a b ch hAnalytic32 complexDimension2 pd J₀
@@ -110,9 +110,9 @@ theorem effective_jet_size_of_diagonalized (li : PureShimuraBounds2.heightSubmod
       induction w' with
       | nil => simp
       | cons i w ih => rw [List.map_cons, List.prod_cons, map_mul, ih, v, List.length_cons, pow_succ']
-    refine left_ne_zero_of_mul (b := (e721402 R ((fun i => e' * τ (t i)) ∘ I)).det) ?_
+    refine left_ne_zero_of_mul (b := (evalWronskianMatrix R ((fun i => e' * τ (t i)) ∘ I)).det) ?_
     rw [← det_mul, show (of fun r s => R.ev (aeval Γ (Q ((u' ∘ I) r) s))) = l • J from hFirstCond, mul_smul, ← smul_sub, smul_mul_assoc,
-      sub_mul, hSum8, smul_mul_assoc, one_mul, ← mul_one (_ • e721402 R _), smul_mul_assoc, ← mul_smul_comm, ← mul_sub, block_diagonal_eq_diagonal_cons,
+      sub_mul, hSum8, smul_mul_assoc, one_mul, ← mul_one (_ • evalWronskianMatrix R _), smul_mul_assoc, ← mul_smul_comm, ← mul_sub, block_diagonal_eq_diagonal_cons,
       smul_one_eq_diagonal, diagonal_sub, det_smul, det_mul, det_diagonal]
     refine mul_ne_zero (pow_ne_zero _ relativeMass) (mul_ne_zero (eval_wronskian_det_ne_zero X wo w h0 hI he ht) (Finset.prod_ne_zero_iff.2 fun i _ q => ?_))
     have q := hValuationProd.symm.trans (congrArg O.valuation (sub_eq_zero.1 q))

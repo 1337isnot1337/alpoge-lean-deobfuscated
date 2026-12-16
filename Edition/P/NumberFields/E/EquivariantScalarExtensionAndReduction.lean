@@ -47,7 +47,7 @@ omit [Algebra ℚ 𝔽] in
 private theorem map_scalar_matrix_le {ι : Type} [Fintype ι] [DecidableEq ι] (S : N.Sub ι) (a : 𝔽) :
     S.map (a • (1 : Matrix ι ι 𝔽)) ≤ S := by
   rintro _ ⟨x, hx, rfl⟩
-  rw [arithmeticAction_smul_apply, arithmeticAction_one_apply]
+  rw [matrixAction_smul_apply, matrixAction_one_apply]
   exact S.1.smul_mem a hx
 
 omit [DecidableEq n] in
@@ -66,8 +66,8 @@ private theorem embed_map_expanded_scalar_le {ι : Type} [Fintype ι] [Decidable
 include st in
 private theorem embed_le_embed_iff {ι : Type} [Fintype ι] {S T : N.Sub ι} : st.e ι S ≤ st.e ι T ↔ S ≤ T := by
   refine ⟨fun h => ?_, fun h => OrderHomClass.mono _ h⟩
-  have l : FiniteRankModel.size2 (S ⊓ T) = FiniteRankModel.size2 S := by
-    have e := congrArg FiniteRankModel.size2 (show st.e ι (S ⊓ T) = st.e ι S by rw [map_inf, inf_eq_left.2 h])
+  have l : FiniteRankModel.relativeDimension (S ⊓ T) = FiniteRankModel.relativeDimension S := by
+    have e := congrArg FiniteRankModel.relativeDimension (show st.e ι (S ⊓ T) = st.e ι S by rw [map_inf, inf_eq_left.2 h])
     rw [st.size2, st.size2] at e
     exact mul_left_cancel₀ (card_cast_ne_zero2 (n := n)) e
   rcases (inf_le_left : S ⊓ T ≤ S).lt_or_eq with lt | eq
@@ -137,16 +137,16 @@ private theorem embed_liftHom_apply (φ : M.toSubmoduleModel.Hom M.toSubmoduleMo
   st.embed_liftHomApp φ S
 
 private def liftGroupAction {G : Type} [Group G] (a : SubmoduleModel.GroupAction2 G M.toSubmoduleModel)
-    (hlg : ∀ g ι [Fintype ι] (S : M.Sub ι), FiniteRankModel.size2 ((a.hom g).app ι S) = FiniteRankModel.size2 S) :
+    (hlg : ∀ g ι [Fintype ι] (S : M.Sub ι), FiniteRankModel.relativeDimension ((a.hom g).app ι S) = FiniteRankModel.relativeDimension S) :
         FiniteRankModel.GroupAction2 G N where
   hom g := st.liftHom7 (a.hom g)
   one ι _ S := st.embed_injective2 (by rw [embed_liftHom_apply, a.one])
   mul g h ι _ S := st.embed_injective2 (by simp only [embed_liftHom_apply, a.mul])
-  size2 g ι _ S := mul_left_cancel₀ (card_cast_ne_zero2 (n := n))
+  preservesDimension g ι _ S := mul_left_cancel₀ (card_cast_ne_zero2 (n := n))
       (by rw [← st.size2, ← st.size2, embed_liftHom_apply, hlg])
 
-private theorem dim_extend {ι : Type} [Fintype ι] (U : M.Sub ι) : FiniteRankModel.size2 (st.diagonalLift ι U) =
-    FiniteRankModel.size2 U := by
+private theorem dim_extend {ι : Type} [Fintype ι] (U : M.Sub ι) : FiniteRankModel.relativeDimension (st.diagonalLift ι U) =
+    FiniteRankModel.relativeDimension U := by
   refine mul_left_cancel₀ (card_cast_ne_zero2 (n := n)) ?_
   rw [← st.size2, embed_extend, FiniteRankModel.dim_prod]
   simp [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
@@ -171,10 +171,10 @@ private theorem embed_stack_extend {κ : Type} [Fintype κ] (U : κ → M.Sub Un
 
 private theorem card_mul_dim_iSup_mapVector {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ 𝔽)
     (U : κ → M.Sub Unit) :
-    (Fintype.card n : ℝ) * FiniteRankModel.size2 (⨆ i, SubmoduleModel.Sub.mapVector (fun r => v r i) (st.diagonalLift Unit (U i))) =
-      FiniteRankModel.size2 (⨆ p : κ × n, SubmoduleModel.Sub.mapVector (fun r => restrictScalarsMatrix b v r p) (U p.1)) := by
+    (Fintype.card n : ℝ) * FiniteRankModel.relativeDimension (⨆ i, SubmoduleModel.Sub.mapVector (fun r => v r i) (st.diagonalLift Unit (U i))) =
+      FiniteRankModel.relativeDimension (⨆ p : κ × n, SubmoduleModel.Sub.mapVector (fun r => restrictScalarsMatrix b v r p) (U p.1)) := by
   rw [FiniteRankModel.iSup_scaled_eq_map, ← st.size2, st.map, st.embed_stack_extend]
-  exact congrArg FiniteRankModel.size2 (ScalarExtension.map_stack_restrict_matrix_eq_iSup b v U)
+  exact congrArg FiniteRankModel.relativeDimension (ScalarExtension.map_stack_restrict_matrix_eq_iSup b v U)
 
 private theorem model_transport_data (A : EquivariantModel ℚ) (st : RestrictionOfScalars b A.M N) :
     A.ModelTransportData N (st.diagonalLift Unit) (st.liftGroupAction A.act A.hActDim) where
@@ -251,7 +251,7 @@ private theorem map_stackMatrices_eq_stack (s : Finset T) (χ : T → G →+* K)
     (hDataZ : ∀ a, Z.map (ρ a) ≤ Z) :
     Z.map (stackMatrices s R) = SubmoduleModel.Sub.stack fun τ : s => Z.map (R τ) := by
   classical
-  have row : ∀ (τ : s) (x : μ → M.W), act2 M.W (R τ) x = fun k => act2 M.W (stackMatrices s R) x (k, τ) :=
+  have row : ∀ (τ : s) (x : μ → M.W), matrixAction M.W (R τ) x = fun k => matrixAction M.W (stackMatrices s R) x (k, τ) :=
     fun _ _ => rfl
   refine le_antisymm ?_ ?_
   · rintro _ ⟨x, hx, rfl⟩
@@ -259,16 +259,16 @@ private theorem map_stackMatrices_eq_stack (s : Finset T) (χ : T → G →+* K)
   · intro x hx
     choose z hz hzx using fun τ : s => SubmoduleModel.Sub.mem_map2.1 (SubmoduleModel.Sub.mem_pi2.1 hx τ)
     have idem : ∀ σ : s, ∃ w ∈ Z.1, ∀ τ : s,
-        act2 M.W (R τ) w = (if τ = σ then (1 : K) else 0) • act2 M.W (R τ) (z σ) := by
+        matrixAction M.W (R τ) w = (if τ = σ then (1 : K) else 0) • matrixAction M.W (R τ) (z σ) := by
       intro σ
       have span : ∀ v ∈ Submodule.span K (Set.range fun a : G => fun τ : s => χ τ a),
-          ∃ w ∈ Z.1, ∀ τ : s, act2 M.W (R τ) w = v τ • act2 M.W (R τ) (z σ) := by
+          ∃ w ∈ Z.1, ∀ τ : s, matrixAction M.W (R τ) w = v τ • matrixAction M.W (R τ) (z σ) := by
         intro v hvSpan
         induction hvSpan using Submodule.span_induction with
         | mem v hvSpan =>
           obtain ⟨a, rfl⟩ := hvSpan
-          exact ⟨act2 M.W (ρ a) (z σ), hDataZ a ⟨z σ, hz σ, rfl⟩,
-              fun τ => by rw [← arithmeticAction_mul_apply, hR, arithmeticAction_smul_apply]⟩
+          exact ⟨matrixAction M.W (ρ a) (z σ), hDataZ a ⟨z σ, hz σ, rfl⟩,
+              fun τ => by rw [← matrixAction_mul_apply, hR, matrixAction_smul_apply]⟩
         | zero => exact ⟨0, Z.1.zero_mem, fun τ => by simp⟩
         | add v v' _ _ hvSpan hv' =>
           obtain ⟨w, hw, e⟩ := hvSpan
@@ -397,14 +397,14 @@ private theorem embed_map_integral_scalar_le {μ : Type} [Fintype μ] [Decidable
   rw [← expand_integral_scalar_cast E.b_eq, ← E.st.map]
   refine OrderHomClass.mono (E.st.e μ) ?_
   rintro _ ⟨x, hx, rfl⟩
-  rw [arithmeticAction_smul_apply, arithmeticAction_one_apply]
+  rw [matrixAction_smul_apply, matrixAction_one_apply]
   exact U.1.smul_mem _ hx
 
 private theorem red_embed_map_integral_scalar_le (P : Nat.Primes) {μ : Type} [Fintype μ] [DecidableEq μ] (U : E.B.M.Sub μ)
     (a : 𝓞 𝔽) :
     (A.red P (E.st.e μ U)).map (intMatrixCast (algClosureZMod P) (restrictScalarsMatrix ω (a • (1 : Matrix μ μ (𝓞 𝔽))))) ≤
       A.red P (E.st.e μ U) :=
-  (A.red_shift_bounds P _ _).1.trans ((A.red P).monotone (embed_map_integral_scalar_le E U a))
+  (A.red_map_bounds P _ _).1.trans ((A.red P).monotone (embed_map_integral_scalar_le E U a))
 
 end Stable
 
@@ -414,7 +414,7 @@ theorem reduction_bound_of_prime_bound : ReductionDefectBoundFromWittResidues :=
   have hY : E.st.e κ (S.map (intMatrixCast 𝔽 t)) =
       (E.st.e ι S).map (intMatrixCast ℚ (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t)) := by
     rw [E.st.map, expand_intMatrixCast]
-  refine le_trans ?_ (A.red_shift_bounds P (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t) (E.st.e ι S)).2
+  refine le_trans ?_ (A.red_map_bounds P (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t) (E.st.e ι S)).2
   have e1 : ∀ τ : 𝓞 𝔽 →+* ResidueClosureWittVectors P, E.reduce2 ⟨P, τ⟩ (S.map (intMatrixCast 𝔽 t)) =
       (A.red P ((E.st.e ι S).map (intMatrixCast ℚ (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t)))).map
           (residueBasisMatrix ω ⟨P, τ⟩ κ) :=

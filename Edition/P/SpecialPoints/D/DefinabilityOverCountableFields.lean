@@ -123,7 +123,7 @@ theorem eval_eq_zero_of_homogeneous_vanishing (v : IsCutOutByHomogeneousEquation
   have : levelPowerOperator (hcLe3 b) (Fintype.card κ') 0 := ⟨c'⟩
   have := (IsBoundedDefinable.of_dist_le2 (s := hcLe3 b) g).comp
   have i := ((defectIdeal ((κ → Fin (R + 1)) → (κ → Fin (R + 1)) → ℂ) κ' _ (fun p => ∃ z : κ → ℂ, scaledThetaPairs X θ θ' (z, p.2) ∧
-    ∀ l, ∑ m, p.1 l m * ∏ i, z i ^ (m i : ℕ) = 0) a ((hcLe3 b).exists_model_with_given_periods 23) (o097893 _ _ _) (o097893 _ _ _) (predicate_bound_at_level (hcLe3 b) 23)).2 _ (mem_insert _ _)).1
+    ∀ l, ∑ m, p.1 l m * ∏ i, z i ^ (m i : ℕ) = 0) a ((hcLe3 b).exists_model_with_given_periods 23) (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _) (predicate_bound_at_level (hcLe3 b) 23)).2 _ (mem_insert _ _)).1
   have q : ∀ y ∈ X, ∀ s : ℂ, s ≠ 0 → ((∀ l, ∑ m, a l m * ∏ i, (s • θ y) i ^ (m i : ℕ) = 0) ↔ y ∈ V) := fun y u s s0 => by
     rw [r, forall_mem_image, e]
     refine (forall₂_congr fun P p => ?_).trans (and_iff_right u).symm

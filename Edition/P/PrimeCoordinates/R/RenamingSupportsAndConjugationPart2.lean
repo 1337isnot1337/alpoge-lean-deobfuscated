@@ -48,7 +48,7 @@ theorem disjoint_renamings_commute {g h : RenamingGroup} {I I' : Finset CoordSlo
   · rw [hg.1 _ n hn]
     exact hh.2 _ _ (fun m hm => (hg.1 ω m (Finset.disjoint_right.1 hd hm)).symm) n hn'
   rw [hg.1 _ n hn, hh.1 _ n hn', hh.1 _ n hn', hg.1 _ n hn]
-def FixesAndPreserves (Y Y' : CoordIndex CoordSlot) (g : RenamingGroup) : Prop :=
+def FixesAndPreserves (Y Y' : ConfigPartition CoordSlot) (g : RenamingGroup) : Prop :=
   (∀ ω, Y (g.1 ω) ω) ∧ ∀ ω ω', Y' ω ω' → Y' (g.1 ω) (g.1 ω')
 theorem fixesAndPreserves_iff_disjoint {I : Finset CoordSlot} {g : RenamingGroup} :
     FixesAndPreserves (agreeOn I) (agreeOff I) g ↔ ∃ I', Renaming g.1 I' ∧ Disjoint I I' := by
@@ -69,9 +69,9 @@ theorem fixesAndPreserves_iff_disjoint {I : Finset CoordSlot} {g : RenamingGroup
   by_cases hn' : n ∈ I'
   · exact hg.2 ω ω' (fun m hm => h m (Finset.disjoint_right.1 hI hm)) n hn'
   simpa [hg.1 ω n hn', hg.1 ω' n hn'] using h n hn
-private theorem move_iff_symm_apply {Y : CoordIndex CoordSlot} {k : Equiv.Perm SampleDomain} {a b : SampleDomain} :
+private theorem move_iff_symm_apply {Y : ConfigPartition CoordSlot} {k : Equiv.Perm SampleDomain} {a b : SampleDomain} :
     Y.move k a b ↔ Y (k.symm a) (k.symm b) := Iff.rfl
-theorem fixesAndPreserves_move_iff_conj {Y Y' : CoordIndex CoordSlot} (k g : RenamingGroup) :
+theorem fixesAndPreserves_move_iff_conj {Y Y' : ConfigPartition CoordSlot} (k g : RenamingGroup) :
     FixesAndPreserves (Y.move k.1) (Y'.move k.1) g ↔ FixesAndPreserves Y Y' (k⁻¹ * g * k) := by
   simp only [FixesAndPreserves, move_iff_symm_apply, Subgroup.coe_mul, Subgroup.coe_inv, Equiv.Perm.mul_apply]
   exact ⟨fun ⟨h1, h2⟩ => ⟨fun ω => by simpa using h1 (k.1 ω), fun ω ω' h => by

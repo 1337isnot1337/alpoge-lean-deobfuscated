@@ -1,7 +1,7 @@
 /- Reading edition
-Transfers fibre interpolation statements from the projective line over a prime field to
-its image under the projective embedding, giving congruence, Gram lower bounds,
-orthogonality preservation, and box additivity.
+Pulls supportFiberLimit back via embed2 p to fibreInterp on OnePoint (ZMod p). Proves
+congruence, a Gram sum lower bound, opposite-pair orthogonality preservation with
+single-point shifts, and box additivity under RepresentsWithOpposite on a box cone.
 -/
 
 module
@@ -36,8 +36,8 @@ theorem sum_gram_le_projective_op_gram (u : M.F) : ∑ v ∈ C, pairing2 u (z v)
   exact this
 
 open Classical in
-theorem fibre_interp_add_const_smul {n n' : M.F} (hn : n ⊞₂ n' = 0) (hk : ∀ v ∈ C, MetricCone.Orthogonal2 n n' (z v)) :
-    MetricCone.Orthogonal2 n n' (fibreInterp p C z s) ∧
+theorem fibreInterp_orthogonal_and_box_single {n n' : M.F} (hn : n ⊞₂ n' = 0) (hk : ∀ v ∈ C, MetricCone.PairingSumZero n n' (z v)) :
+    MetricCone.PairingSumZero n n' (fibreInterp p C z s) ∧
       ∀ a ∈ C, fibreInterp p C (fun v => if v = a then z v ⊞₂ n else z v) s = fibreInterp p C z s ⊞₂ n := by
   have hPointwiseConsequence := forall_mem_map_invFun fun v hWitness => (Filtration2.IsOpposite.compatible_iff_inner_add_eq_zero hn _).2 (hk v hWitness)
   refine ⟨(Filtration2.IsOpposite.compatible_iff_inner_add_eq_zero hn _).1 (support_fiber_cancels_on_steps p _ _ _ hn hPointwiseConsequence), fun a ha => ?_⟩
@@ -46,7 +46,7 @@ theorem fibre_interp_add_const_smul {n n' : M.F} (hn : n ⊞₂ n' = 0) (hk : �
   refine Eq.trans (supportFiberLimit_congr p _ _ _ _ fun v _ => ?_) this
   split_ifs <;> simp [*]
 
-theorem projective_op_box_smul2 {P : Set M.F} (hP : IsBoxCone P) {x : OnePoint (ZMod p) → M.F}
+theorem fibreInterp_box_add_of_represents {P : Set M.F} (hP : IsBoxCone P) {x : OnePoint (ZMod p) → M.F}
     {φ : OnePoint (ZMod p) → M.F → ℝ} (hz : ∀ v ∈ C, z v ∈ P) (hx : ∀ v, RepresentsWithOpposite P (x v) (φ v)) {y : M.F}
     (hy : RepresentsWithOpposite P y fun u => ∑ v ∈ C, φ v u) : fibreInterp p C (fun v => z v ⊞₂ x v) s = fibreInterp p C z s ⊞₂ y := by
   classical
@@ -54,21 +54,21 @@ theorem projective_op_box_smul2 {P : Set M.F} (hP : IsBoxCone P) {x : OnePoint (
       fibreInterp p C (fun v => if v ∈ D then z v ⊞₂ x v else z v) s = fibreInterp p C z s ⊞₂ y := by
     intro D
     induction D using Finset.induction_on with
-    | empty => exact fun _ => ⟨0, RepresentsWithOpposite.topPath hP, by simp⟩
+    | empty => exact fun _ => ⟨0, RepresentsWithOpposite.zero_represents_zero hP, by simp⟩
     | insert a D ha ih =>
       intro hD
       obtain ⟨y, hy, e⟩ := ih ((Finset.subset_insert a D).trans hD)
-      obtain ⟨n', hWitnessIndex, par⟩ := (hx a).exists_opposite_orthogonal_on
+      obtain ⟨n', hOpp, par⟩ := (hx a).exists_opposite_pairingSumZero
       have mem : ∀ v ∈ C, (if v ∈ D then z v ⊞₂ x v else z v) ∈ P := fun v hWitness => by
         split_ifs
         exacts [hP.box _ (hz v hWitness) _ (hx v).mem, hz v hWitness]
       refine ⟨y ⊞₂ x a, (hy.box hP (hx a)).congr fun u _ => by rw [Finset.sum_insert ha, add_comm], ?_⟩
-      rw [← MetricCone.Orthogonal2.box_assoc2 hWitnessIndex (fibre_interp_add_const_smul hWitnessIndex fun v hWitness => par _ (hz v hWitness)).1 (par y hy.mem), ← e,
-        ← (fibre_interp_add_const_smul hWitnessIndex fun v hWitness => par _ (mem v hWitness)).2 a (hD (Finset.mem_insert_self a D))]
+      rw [← MetricCone.PairingSumZero.box_assoc2 hOpp (fibreInterp_orthogonal_and_box_single hOpp fun v hWitness => par _ (hz v hWitness)).1 (par y hy.mem), ← e,
+        ← (fibreInterp_orthogonal_and_box_single hOpp fun v hWitness => par _ (mem v hWitness)).2 a (hD (Finset.mem_insert_self a D))]
       refine projective_op_congr fun v _ => ?_
-      by_cases hWitness : v = a
-      · simp [hWitness, ha]
-      · simp [hWitness]
+      by_cases hva : v = a
+      · simp [hva, ha]
+      · simp [hva]
   obtain ⟨y', hy', e⟩ := part C subset_rfl
   rw [hy.unique2 hy' fun _ _ => rfl, ← e]
   exact projective_op_congr fun v hWitness => (ite_eq_left hWitness).symm

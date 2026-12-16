@@ -55,7 +55,7 @@ include pd hρ
 omit scaleChain in
 theorem representation_bounds_under_map {a : B} (h : SubmoduleReindexing R ρ a) : logT c ρ a 8 ∧ logT c υ (φ a) 9 := by
   obtain ⟨f, p, rfl⟩ := h
-  have := logT.budget (c := c) (υ := ρ) (j := 8) (n := ⟨pd.1.1.trans (o097893 c R 8)⟩) p
+  have := logT.budget (c := c) (υ := ρ) (j := 8) (n := ⟨pd.1.1.trans (le_affineLineGrading_of_le c R 8)⟩) p
   exact ⟨this, this.ev φ hρ⟩
 include hy
 theorem frame_equation_bound (hn : ∀ b, logT c υ (n b) 9) (i) : logT c υ (frameEquations P m J φ n y i) 30 := by
@@ -73,10 +73,10 @@ theorem frame_equation_bound (hn : ∀ b, logT c υ (n b) 9) (i) : logT c υ (fr
     exact .of_dist_le2 30
 theorem frame_polynomial_discrepancy_bound (hz : ∀ b, logT c υ (z b) 8) {Q} (q : Q ∈ 𝒬) (h : SizeAtMost2 R Q) : logT c υ (framePolynomialDiscrepancy P φ y z Q) 30 := by
   have := lie_dimension_bound (c := c) scaleChain
-  have : logT c υ (aeval (hgZero2 y *ᵥ z) Q) 13 := logT.ev (.id U) (n := ⟨o097893 c _ 12⟩) (.budget (n := ⟨o097893 c _ 12⟩) h) fun t => by
+  have : logT c υ (aeval (hgZero2 y *ᵥ z) Q) 13 := logT.ev (.id U) (n := ⟨le_affineLineGrading_of_le c _ 12⟩) (.budget (n := ⟨le_affineLineGrading_of_le c _ 12⟩) h) fun t => by
     simp only [RingHom.id_apply, mulVec, dotProduct, hgZero2, of_apply]; exact .of_dist_le2 12
   have d := (pd.2.2.2 Q q).1.trans r.le
-  have : levelPowerOperator c (P.τ Q).support.card 1 := ⟨(support_card_and_exponent_bounds (o097893 c _ 0) d).trans (c.intStep 0 1)⟩
+  have : levelPowerOperator c (P.τ Q).support.card 1 := ⟨(support_card_and_exponent_bounds (le_affineLineGrading_of_le c _ 0) d).trans (c.intStep 0 1)⟩
   have := logT.sum2 (c := c) (υ := υ) (t := (P.τ Q).support) (f := fun e => φ ((P.τ Q).coeff e) * ∏ i, z i ^ e i) fun e u => by
     have := (representation_bounds_under_map pd hρ ((pd.2.2.2 Q q).2 e)).2
     have (i : Fin s.N) : levelPowerOperator c (e i) 0 := ⟨(monomial_le_degreeOf i u).trans ((degreeOf_le_totalDegree _ i).trans d)⟩
@@ -95,7 +95,7 @@ theorem frame_solution_derivative_bounds (h : frameEquations P m J φ n y = 0) {
   have d1 (i : σ) : logT c υ (d (φ (ρ i))) 9 := by
     rw [show d (φ (ρ i)) = φ (P.d b (ρ i)) by simp [cn.1 (ρ i), hd]]
     exact (representation_bounds_under_map pd hρ ((pd.2.1 b).2.1 i)).2
-  have (i : Fin s.N) := logT.shiftDerivation φ (n := ⟨o097893 c _ 9⟩) (representation_bounds_under_map pd hρ (pd.2.2.1 i).1).1.up (fun t => (hρ t).up) d d1
+  have (i : Fin s.N) := logT.shiftDerivation φ (n := ⟨le_affineLineGrading_of_le c _ 9⟩) (representation_bounds_under_map pd hρ (pd.2.2.1 i).1).1.up (fun t => (hρ t).up) d d1
   have u : y none * frameDeterminantProduct m J (hgZero2 y) = 1 := sub_eq_zero.1 (congrFun h none)
   have d2 (i : Fin s.N) : logT c υ (a i) 30 := by
     have e : a = (y none * (m * (2 * (PureShimura2.killingMatrix2 s.L U).det) * (hgZero2 y).det)) • (normalizationMatrix J (hgZero2 y)).adjugate *ᵥ normalizationMatrix J (hgZero2 y) *ᵥ a := by
@@ -109,8 +109,8 @@ theorem frame_solution_derivative_bounds (h : frameEquations P m J φ n y = 0) {
     simp only [mul_apply, Matrix.map_apply]
     exact .of_dist_le2 40
   refine ⟨d1, d2, Option.forall.2 ⟨?_, fun p => (d3 p).up⟩⟩
-  have : levelPowerOperator c (Fintype.card (Fin s.N × Fin s.N)) 8 := ⟨o097893 c _ 8⟩
-  have : logT c υ (d (frameDeterminantProduct m J (hgZero2 y))) 44 := logT.shiftDerivation (x := fun p => y (some p)) (.id U) (n := ⟨o097893 c _ 40⟩)
+  have : levelPowerOperator c (Fintype.card (Fin s.N × Fin s.N)) 8 := ⟨le_affineLineGrading_of_le c _ 8⟩
+  have : logT c υ (d (frameDeterminantProduct m J (hgZero2 y))) 44 := logT.shiftDerivation (x := fun p => y (some p)) (.id U) (n := ⟨le_affineLineGrading_of_le c _ 40⟩)
     (frame_determinant_bounds (g := hgZero2 y) scaleChain fun i j => (logT.coord3 (υ := fun p => y (some p)) (i, j)).up).2.2.up (fun t => (hy _).up) d d3
   rw [d.leibniz_of_mul_eq_one u, smul_eq_mul]
   exact .of_dist_le2 50
@@ -121,12 +121,12 @@ theorem frame_solution_ring_bound {N : ℕ} (g : ContainsSpecialLinear2 N) (l : 
   have : levelPowerOperator (hcLe3 g) R 0 := ⟨l⟩
   have := lie_dimension_bound (c := hcLe3 g) scaleChain
   have : levelPowerOperator (hcLe3 g) (Fintype.card σ) 0 := ⟨pd.1.1.trans l⟩
-  have : levelPowerOperator (hcLe3 g) (Fintype.card τ) 8 := ⟨(Fintype.card_congr ε).trans_le (o097893 _ _ 8)⟩
+  have : levelPowerOperator (hcLe3 g) (Fintype.card τ) 8 := ⟨(Fintype.card_congr ε).trans_le (le_affineLineGrading_of_le _ _ 8)⟩
   have (b : Fin s.N) : levelPowerOperator (hcLe3 g) (n b) 0 := ⟨hn b⟩
   have v (t) : logT (hcLe3 g) (Sum.elim (C ∘ ρ) X ∘ ε : _ → MvPolynomial (FrameVariable s) B) (Sum.elim (C ∘ ρ) X t) 8 := ε.apply_symm_apply t ▸ .coord3 _
   choose f f1 f2 using fun i => (frame_equation_bound (m := N) (J := J) (φ := C.comp (.id B)) (n := C ∘ Nat.cast ∘ n) (y := X) scaleChain pd
     (fun i => v (.inl i)) (fun j => v (.inr j)) (fun b => by simp only [Function.comp, map_natCast]; exact .of_dist_le2 9) i).toC
-  refine ⟨o097893 (hcLe3 g) _ 50, eq_top_iff.2 fun a _ => ?_, ?_⟩
+  refine ⟨le_affineLineGrading_of_le (hcLe3 g) _ 50, eq_top_iff.2 fun a _ => ?_, ?_⟩
   · rw [ε.surjective.range_comp]
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
     induction a using MvPolynomial.induction_on with
@@ -164,9 +164,9 @@ include g scaleChain hQ
 theorem nz (h : ∀ δ ∈ S, ∀ i j, flagWeightsSatisfy R (δ i j)) {p : ℕ} (l : A 4 R < p) (k : Type) [Field k] [CharP k p] : PreservesNonzeroCoefficientNumerators 𝒬 S k := fun δ d Q q e u => by
   have := lie_dimension_bound (c := hcLe3 g) scaleChain
   have a : productCoeff ((hcLe3 g).affineLineGrading 2) (map (Int.castRingHom ℚ) Q) := permutation_expansion_mono ⟨(Finset.sup_mono (support_map_subset _ _)).trans (hQ Q q).1,
-    fun m => by rw [coeff_map]; exact of_int_cast_abs_le ((hQ Q q).2 m) (eq_zero_of_zsmul_eq_zero g)⟩ (o097893 _ R 2)
-  have b := FieldClosureComparison.productCoeff_sub (permutation_expansion_mono (boundedPoly_bind (f := δ.map C *ᵥ X) (o097893 _ _ 2) (o097893 _ _ 2) (eq_zero_of_zsmul_eq_zero ((hcLe3 g).exists_model_with_given_periods 2)) (fun t => permutation_expansion_mono (poly_bound_sum_monomials (o097893 _ _ 1)
-    fun j _ => permutation_expansion_mono (boundedPoly_mul (o097893 (hcLe3 g) _ 0) (boundedPoly_C (h δ d t j)) (poly_bound_X (eq_zero_of_zsmul_eq_zero g) j) (eq_zero_of_zsmul_eq_zero g)) ((hcLe3 g).intStep 0 8)) ((hcLe3 g).intStep 1 4)) a)
+    fun m => by rw [coeff_map]; exact of_int_cast_abs_le ((hQ Q q).2 m) (eq_zero_of_zsmul_eq_zero g)⟩ (le_affineLineGrading_of_le _ R 2)
+  have b := FieldClosureComparison.productCoeff_sub (permutation_expansion_mono (boundedPoly_bind (f := δ.map C *ᵥ X) (le_affineLineGrading_of_le _ _ 2) (le_affineLineGrading_of_le _ _ 2) (eq_zero_of_zsmul_eq_zero ((hcLe3 g).exists_model_with_given_periods 2)) (fun t => permutation_expansion_mono (poly_bound_sum_monomials (le_affineLineGrading_of_le _ _ 1)
+    fun j _ => permutation_expansion_mono (boundedPoly_mul (le_affineLineGrading_of_le (hcLe3 g) _ 0) (boundedPoly_C (h δ d t j)) (poly_bound_X (eq_zero_of_zsmul_eq_zero g) j) (eq_zero_of_zsmul_eq_zero g)) ((hcLe3 g).intStep 0 8)) ((hcLe3 g).intStep 1 4)) a)
     ((hcLe3 g).intStep 2 28)) (permutation_expansion_mono a (hcLe3 g).up) (eq_zero_of_zsmul_eq_zero ((hcLe3 g).exists_model_with_given_periods 3))
   rw [show bind₁ _ _ = _ from (substitute_eq_linearSubstitution δ Q).symm] at b
   have := ((everyAtom.algebraic_height_properties _ _ (height_bound_map (Rat.castHom ℂ) ((permutation_expansion_mono b ((hcLe3 g).intStep 3 8)).2 e))).2.2.2.2.2.2 _ rfl).2
@@ -178,7 +178,7 @@ theorem exists_bounded_frame_formula : ∃ Φ : (Fin s.N → Fin s.N × Fin s.N)
   classical
   have := lie_dimension_bound (c := hcLe3 g) scaleChain
   have : levelPowerOperator (hcLe3 g) (Fintype.card σ) 0 := ⟨pd.1.1⟩
-  have : levelPowerOperator (hcLe3 g) (Fintype.card (σ ⊕ Fin s.N ⊕ FrameVariable s ⊕ Fin s.N)) 8 := ⟨o097893 _ _ 8⟩
+  have : levelPowerOperator (hcLe3 g) (Fintype.card (σ ⊕ Fin s.N ⊕ FrameVariable s ⊕ Fin s.N)) 8 := ⟨le_affineLineGrading_of_le _ _ 8⟩
   have v := logT.coord3 (c := hcLe3 g) (υ := (Sum.elim (C ∘ ρ) X : _ → MvPolynomial (Fin s.N ⊕ FrameVariable s ⊕ Fin s.N) B))
   choose f f1 f2 using fun J i => (frame_equation_bound (m := 1) (J := J) (φ := C) (n := X ∘ .inl) (y := X ∘ .inr ∘ .inl) scaleChain pd (fun i => v (.inl i))
     (fun j => v (.inr _)) (fun b => (v (.inr _)).up) i).toC
@@ -210,7 +210,7 @@ theorem bounded_valuation_frame_solutions : Ab (A 91 R) fun _ V => ∀ x : B →
     have := everyAtom.complex_equivalence_extension.hcLe3 g
     have := (f1 J).comp
     simp only [f2] at h ⊢
-    exact ⟨J, exists_bounded_coeffs_det_ne_zero defectIdeal ((hcLe3 g).exists_model_with_given_periods 60) (o097893 _ _ 60) (o097893 _ _ 60) (S := fun p => ∃ y, Φ J (p, y)) (predicate_bound_at_level (hcLe3 g) 60) hBCond h⟩
+    exact ⟨J, exists_bounded_coeffs_det_ne_zero defectIdeal ((hcLe3 g).exists_model_with_given_periods 60) (le_affineLineGrading_of_le _ _ 60) (le_affineLineGrading_of_le _ _ 60) (S := fun p => ∃ y, Φ J (p, y)) (predicate_bound_at_level (hcLe3 g) 60) hBCond h⟩
   obtain ⟨Z, hDataZ⟩ : ∃ Z : (σ → ℂ) → Prop, Z = fun ξ => ∃ x : B →+* ℂ, ξ = x ∘ ρ := ⟨_, rfl⟩
   have hWitnessBound : valuedInvariant (A 90 R) fun V (_ : Unit) => ∀ ξ, Z ξ → (∀ i, ξ i ∈ V) → ∃ J, ∃ n : Fin s.N → Fin ((hcLe3 g).affineLineGrading 64 + 1), ∃ y, (∀ j, y j ∈ V) ∧
       Φ J ((ξ, fun t => (n t).1), y) := by
@@ -255,7 +255,7 @@ theorem normalize_with_positions (hDomainAuto : Siegel2.F.domainAutomorphismProp
   have : levelPowerOperator (hcLe3 g') R 0 := ⟨l'⟩
   have := lie_dimension_bound (c := hcLe3 g') scaleChain
   have : levelPowerOperator (hcLe3 g') (Fintype.card σ) 0 := ⟨pd.1.1.trans l'⟩
-  have : levelPowerOperator (hcLe3 g') (Fintype.card (Fin (Fintype.card (σ ⊕ FrameVariable s)))) 8 := ⟨o097893 _ _ 8⟩
+  have : levelPowerOperator (hcLe3 g') (Fintype.card (Fin (Fintype.card (σ ⊕ FrameVariable s)))) 8 := ⟨le_affineLineGrading_of_le _ _ 8⟩
   have a (t) : logT (hcLe3 g') (algebraMap _ (Localization.Away e) ∘ Sum.elim (hShiftIndep3 P N J (.id B) (Nat.cast ∘ n) ∘ ρ)
       (frameCoordinate P N J (.id B) (Nat.cast ∘ n)) ∘ κ) (algebraMap _ _ (Sum.elim (hShiftIndep3 P N J (.id B) (Nat.cast ∘ n) ∘ ρ)
       (frameCoordinate P N J (.id B) (Nat.cast ∘ n)) t)) 8 := κ.apply_symm_apply t ▸ .coord3 _

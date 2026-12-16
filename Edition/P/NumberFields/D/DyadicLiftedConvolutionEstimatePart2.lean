@@ -8,7 +8,7 @@ import P.NumberFields.L.LiftedConvolutionEstimateConditionsPart2
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.BoxBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 variable {A : LocalExpansionData}
 

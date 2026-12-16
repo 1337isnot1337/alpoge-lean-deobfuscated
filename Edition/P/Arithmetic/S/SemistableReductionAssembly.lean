@@ -18,18 +18,18 @@ theorem model_results_of_inputs (h1 : ComponentGermUniquenessReduction) (h2 : Co
     ModelProperties ∧ BooleanVertexApprox ∧ (TransitivityStatement → ImportedModelsCofinite → SplitModelsExist) :=
   have stepOne := h1 G K W
   have ac := h5 G K (h2 G K) (h4 G K stepOne (h3 G K W))
-  have m768693 := h7 G K stepOne
-  have ins := hMidpointInsertion (hSplitData4 G K (hSaturatedLift G.saturated_of_lift_base) m768693) h12 hInsertedModel (h13 G K m768693 (hSplitIntegrality G K (hMidIntegrality G K))) (hInsertionWeight G K (hSplitSlope G K m768693))
+  have hMidValuation := h7 G K stepOne
+  have ins := hMidpointInsertion (hSplitData4 G K (hSaturatedLift G.saturated_of_lift_base) hMidValuation) h12 hInsertedModel (h13 G K hMidValuation (hSplitIntegrality G K (hMidIntegrality G K))) (hInsertionWeight G K (hSplitSlope G K hMidValuation))
     (hInsertionOrthogonal G K)
   have re := hInsertionDegree K.skel
   have st := hShortChainSlope G K
   have ta := hNodeExpansion G K W
   have hChain := hContractedModelExists G K (hChainExpansion G K ta (h21 G K W st (hDegreeTwoTwist G K ta))) (h23 K.skel) (hContractedModel G K st (hShortChainIntegrality G K))
   have ha := hBalancedValuation G K
-  have hRes := hEquivariantSymmetry G K ac m768693 ha
+  have hRes := hEquivariantSymmetry G K ac hMidValuation ha
   have hPowInst := hSymmetricInsertion ins ha hRes
   ⟨⟨K.skel, K.gaussSum, K.vertex, K.coord, K.factor, K.split, K.inside, K.middle, K.stepBound8, K.degree, K.fill,
-    K.move, ac, K.jetData, W.map_inl3, W.chains⟩, hRootStrips G K W (h32 G K m768693 ins re hChain),
+    K.move, ac, K.jetData, W.map_inl3, W.chains⟩, hRootStrips G K W (h32 G K hMidValuation ins re hChain),
     fun c n => h31 K n re hPowInst (hNegativeDegree K c hChain hRes) (hZeroDegreeNode K c re hChain hRes hPowInst (hUniformMassGap K.skel) (hUniformGap K.skel))⟩
 
 end ArithmeticCore.ValuedFunctionFields.SemistableReduction2

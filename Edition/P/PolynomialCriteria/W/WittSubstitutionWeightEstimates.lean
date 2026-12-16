@@ -69,9 +69,9 @@ end Prime
 theorem substitution_weight_bounds : SubstitutionWeightBounds := by
   intro p _ K _ r m
   refine ⟨fun v e γ P _ hP => ?_, fun γ Q _ hQ => ?_⟩
-  · have h := SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) (fun l => local_jet_tuple_witt_degree_bound p K m v e l) hP
+  · have h := SevenSlotEmbedding.ev_mem_weightAtMost (fun _ => le_rfl) (fun l => local_jet_tuple_witt_degree_bound p K m v e l) hP
     simpa using h
-  · have h := SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) (fun l => relation_witt_tuple_degree_bound p K m r l) hQ
+  · have h := SevenSlotEmbedding.ev_mem_weightAtMost (fun _ => le_rfl) (fun l => relation_witt_tuple_degree_bound p K m r l) hQ
     simpa using h
 
 end ArithmeticCore.AbcCriteria

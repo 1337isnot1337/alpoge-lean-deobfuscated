@@ -9,12 +9,12 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmetic
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 theorem constrainedValue_sub_le_of_same_degree (t2 : hMulLe17) {A : ArithmeticModel} (d : DegreeTheory A) {q : Nat.Primes} {p : A.X q}
-    (hp : (A.pl q).volume3 p = 0) {T T' : A.M.Sub Unit} (hIndexWeightEq : d.deg T' = d.deg T) :
-    constrainedValue d q p T - Real.log (q : ℕ) * (√(ValuedLattice.dist2 T T') * dist p ImportedChain.o) ≤ constrainedValue d q p T' := by
+    (hp : (A.pl q).relativeVolume p = 0) {T T' : A.M.Sub Unit} (hIndexWeightEq : d.deg T' = d.deg T) :
+    constrainedValue d q p T - Real.log (q : ℕ) * (√(ValuedLattice.dist2 T T') * dist p IntegrableChain.o) ≤ constrainedValue d q p T' := by
   have h := (t2 A d q p p hp hp).2.2.1 T T'
   have hLogBound28 : 0 ≤ Real.log (q : ℕ) := Real.log_nonneg (Nat.one_le_cast.mpr q.2.one_lt.le)
   have hb := mul_le_mul_of_nonneg_left (abs_le.1 h).2 hLogBound28
@@ -92,7 +92,7 @@ theorem witnessCase_holds : WitnessCaseReduction := by
   have hinv : ∀ g : finiteRenamingGroup, constrainedValue d a.q (g • a.Λ) (actOnSub A g T₀) = constrainedValue d a.q a.Λ T₀ :=
     fun g => (scalingLaws.exact.t1 A d a.q g a.Λ).2.1 T₀ hBaseAdmissible
   have hIndexWeightEq : ∀ g : finiteRenamingGroup, d.deg (actOnSub A g T₀) = d.deg T₀ := fun g => d.act g T₀ hBaseAdmissible
-  have hvol : ∀ g : finiteRenamingGroup, (A.pl a.q).volume3 (g • a.Λ) = 0 := fun g => (A.height_smul_origin_fixed a.q g a.Λ).1.trans a.volume3
+  have hvol : ∀ g : finiteRenamingGroup, (A.pl a.q).relativeVolume (g • a.Λ) = 0 := fun g => (A.height_smul_origin_fixed a.q g a.Λ).1.trans a.volume3
   have hsum := invLogPow_four_seven_ten_le_two hN
   have hIndexJ := hN.j_pos
   have hErrorSevenPos := hN.errorBound_pos 7
@@ -110,17 +110,17 @@ theorem witnessCase_holds : WitnessCaseReduction := by
     have hc := constrainedValue_sub_le_of_same_degree scalingLaws.exact.t2 d (hvol (a.mv z)) (T := actOnSub A (a.mv z) T₀) (T' := T₀)
       (hIndexWeightEq (a.mv z)).symm
     rw [hinv] at hc
-    have hdist : dist (a.mv z • a.Λ) ImportedChain.o = dist a.Λ ImportedChain.o := by
-      calc dist (a.mv z • a.Λ) ImportedChain.o = dist (a.mv z • a.Λ) (a.mv z • (ImportedChain.o : A.X a.q)) := by
-            rw [(A.height_smul_origin_fixed a.q (a.mv z) ImportedChain.o).2]
-        _ = dist a.Λ ImportedChain.o := dist_smul _ _ _
-    have hlip : Real.log (a.q : ℕ) * dist (a.mv z • a.Λ) ImportedChain.o ≤ (K.Q : ℝ) ^ 8 * K.lam * K.J := by
+    have hdist : dist (a.mv z • a.Λ) IntegrableChain.o = dist a.Λ IntegrableChain.o := by
+      calc dist (a.mv z • a.Λ) IntegrableChain.o = dist (a.mv z • a.Λ) (a.mv z • (IntegrableChain.o : A.X a.q)) := by
+            rw [(A.height_smul_origin_fixed a.q (a.mv z) IntegrableChain.o).2]
+        _ = dist a.Λ IntegrableChain.o := dist_smul _ _ _
+    have hlip : Real.log (a.q : ℕ) * dist (a.mv z • a.Λ) IntegrableChain.o ≤ (K.Q : ℝ) ^ 8 * K.lam * K.J := by
       rw [hdist]
       exact a.distBound2
-    have hm : Real.log (a.q : ℕ) * (√(ValuedLattice.dist2 (actOnSub A (a.mv z) T₀) T₀) * dist (a.mv z • a.Λ) ImportedChain.o) ≤
+    have hm : Real.log (a.q : ℕ) * (√(ValuedLattice.dist2 (actOnSub A (a.mv z) T₀) T₀) * dist (a.mv z • a.Λ) IntegrableChain.o) ≤
         K.invLogPow 7 * K.J := log_mul_sqrt_le_invLogPow_seven hN hd dist_nonneg hlip
     have hc' : constrainedValue d a.q a.Λ T₀ - Real.log (a.q : ℕ) * (√(ValuedLattice.dist2 (actOnSub A (a.mv z) T₀) T₀) *
-        dist (a.mv z • a.Λ) ImportedChain.o) ≤ constrainedValue d a.q (a.mv z • a.Λ) T₀ := hc
+        dist (a.mv z • a.Λ) IntegrableChain.o) ≤ constrainedValue d a.q (a.mv z • a.Λ) T₀ := hc
     clear hv1 hMoveZRelation hMoveZeroRelation hc hlip hdist hinv hIndexWeightEq hvol hZeroMoveIdentity hBaseAdmissible
     linarith
   · rw [hZNonneg3, a.actOn_zero, one_smul]

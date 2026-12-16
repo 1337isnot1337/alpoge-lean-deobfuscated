@@ -19,7 +19,7 @@ set_option autoImplicit false
 namespace CanonicalHeights2.Poly
 open ArithmeticCore.Effective.DualAssembly
 
-theorem level2 : P.TopFormTransfer.FrobeniusData := ⟨(importedProjectiveLevelBound · 0), _, _, squared_level_factor_estimate, fun g => ⟨projectiveLevelBound_pos g 0,
+theorem level2 : P.TopFormTransfer.HasEffectiveThetaLevels := ⟨(importedProjectiveLevelBound · 0), _, _, squared_level_factor_estimate, fun g => ⟨projectiveLevelBound_pos g 0,
   (((by decide : Even 8).mul_right _).mul_right _), Dvd.intro_left _ rfl,
   (Nat.add_le_add_right (Nat.le_add_left _ _) 1).trans (projective_height_error_le_ack g 0 0)⟩⟩
 
@@ -51,7 +51,7 @@ theorem polynomial_input : ImportedInputs where
 
 theorem importedLangSilvermanProof : ImportedLangSilverman := point_bound_of_sublevel_bound (preliminary_hypotheses polynomial_input TorsionPoints2.twoVarietyResultProof)
 theorem auxiliary_polynomial_bound : heightBound_of_small_generators := sublevel_bound_of_hypotheses (preliminary_hypotheses polynomial_input TorsionPoints2.twoVarietyResultProof)
-theorem importedHeightGapProof : DegreeBalance := height_gap_and_subgroup_count (preliminary_hypotheses polynomial_input TorsionPoints2.twoVarietyResultProof)
+theorem importedHeightGapProof : HeightGapAndSubgroupCount := height_gap_and_subgroup_count (preliminary_hypotheses polynomial_input TorsionPoints2.twoVarietyResultProof)
 theorem additional_polynomial_bound : regulatorBounds := independent_family_bounds (preliminary_hypotheses polynomial_input TorsionPoints2.twoVarietyResultProof)
 theorem cmFieldPropertiesProof : CMFieldProperties2 := ⟨fun K _ A m c P => ⟨(exists_witness_above_cubic_threshold (preliminary_hypotheses polynomial_input TorsionPoints2.twoVarietyResultProof) K A m c).1 P,
   (exists_witness_above_cubic_threshold (preliminary_hypotheses polynomial_input TorsionPoints2.twoVarietyResultProof) K A m c).2.2 P⟩, P.vertexAtPlace ArithmeticCore.AbelianHeights2.theta_height_discriminant_bound importedAllVarietiesOccurInFamilies⟩

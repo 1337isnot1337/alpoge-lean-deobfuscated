@@ -9,7 +9,7 @@ import P.NumberFields.B.BoxEstimateLawsForHeightFiltrationsPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def BoxDefectLowerBound : Prop :=
   ∀ (A : LocalExpansionData) (y z : A.M.F) (R : ℕ), 1 ≤ R → A.isFiniteBasic y → A.isFiniteBasic z → LocalModels.IsIntegerStep y R → LocalModels.IsIntegerStep z R →

@@ -18,54 +18,54 @@ open MetricCone CompleteCATZeroSpace
 namespace SystemTransform
 variable (W : SystemTransform) {ρ κ ρ' κ' : Type}
 
-theorem map_preserves_admissibility {x : PartitionPath CoordSlot} (h : x.IsAdapted2) : (W.weightedCopies x).IsAdapted2 :=
+theorem map_preserves_admissibility {x : PartitionPath CoordSlot} (h : x.IsFinitelyAdapted) : (W.weightedCopies x).IsFinitelyAdapted :=
   Exists.elim h fun _ hI => ⟨_, W.supported_weighted_copies hI⟩
 
-theorem map_system_admissible [DecidableEq ρ] {s : Scheme2 CoordSlot ρ κ} (h : s.IsStandard PartitionPath.IsAdapted2) :
-    (s.mapPaths W.weightedCopies).IsStandard PartitionPath.IsAdapted2 :=
+theorem map_system_admissible [DecidableEq ρ] {s : PathScheme CoordSlot ρ κ} (h : s.IsStandard PartitionPath.IsFinitelyAdapted) :
+    (s.mapPaths W.weightedCopies).IsStandard PartitionPath.IsFinitelyAdapted :=
   ⟨fun i => W.map_preserves_admissibility (h.1 i), h.2⟩
 
-theorem map_matrix_combine (s : Scheme2 CoordSlot ρ κ) (u : Matrix ρ κ' ℤ) (s' : Scheme2 CoordSlot ρ' κ') :
-    (s.glue2 u s').mapPaths W.weightedCopies = (s.mapPaths W.weightedCopies).glue2 u (s'.mapPaths W.weightedCopies) := by
-  unfold Scheme2.glue2 Scheme2.mapPaths
+theorem map_matrix_combine (s : PathScheme CoordSlot ρ κ) (u : Matrix ρ κ' ℤ) (s' : PathScheme CoordSlot ρ' κ') :
+    (s.glueWith u s').mapPaths W.weightedCopies = (s.mapPaths W.weightedCopies).glueWith u (s'.mapPaths W.weightedCopies) := by
+  unfold PathScheme.glueWith PathScheme.mapPaths
   congr 1
   funext i
   cases i <;> rfl
 
-private theorem map_paths_weighted_copies_combine (s : Scheme2 CoordSlot ρ κ) (s' : Scheme2 CoordSlot ρ' κ') :
-    (s.sum2 s').mapPaths W.weightedCopies = (s.mapPaths W.weightedCopies).sum2 (s'.mapPaths W.weightedCopies) :=
+private theorem map_paths_weighted_copies_combine (s : PathScheme CoordSlot ρ κ) (s' : PathScheme CoordSlot ρ' κ') :
+    (s.directSum s').mapPaths W.weightedCopies = (s.mapPaths W.weightedCopies).directSum (s'.mapPaths W.weightedCopies) :=
   W.map_matrix_combine s 0 s'
 
 theorem map_towerEval (x x' : PartitionPath CoordSlot) (ϑ : ℝ) :
-    (Scheme2.pair2 x x' ϑ).mapPaths W.weightedCopies = Scheme2.pair2 (W.weightedCopies x) (W.weightedCopies x') ϑ := by
-  unfold Scheme2.pair2 Scheme2.mapPaths
+    (PathScheme.pairOfPaths x x' ϑ).mapPaths W.weightedCopies = PathScheme.pairOfPaths (W.weightedCopies x) (W.weightedCopies x') ϑ := by
+  unfold PathScheme.pairOfPaths PathScheme.mapPaths
   congr 1
   funext b
   cases b <;> rfl
 
-theorem map_scale2 (s : Scheme2 CoordSlot ρ κ) {ξ : ℝ} (hξ : 0 < ξ) :
-    (s.scale_transfer_props ξ).mapPaths W.weightedCopies = (s.mapPaths W.weightedCopies).scale_transfer_props ξ := by
-  unfold Scheme2.scale_transfer_props Scheme2.mapPaths
+theorem map_scale2 (s : PathScheme CoordSlot ρ κ) {ξ : ℝ} (hξ : 0 < ξ) :
+    (s.rescaleTime ξ).mapPaths W.weightedCopies = (s.mapPaths W.weightedCopies).rescaleTime ξ := by
+  unfold PathScheme.rescaleTime PathScheme.mapPaths
   congr 1
   funext i
   exact W.weighted_copies_scale hξ _
 
-theorem exists_move_commuting_with_map [DecidableEq ρ] [Fintype κ] {s : Scheme2 CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsAdapted2)
+theorem exists_move_commuting_with_map [DecidableEq ρ] [Fintype κ] {s : PathScheme CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsFinitelyAdapted)
     {g : Equiv.Perm (Config CoordSlot)} (hg : IsLocalRenaming g) : ∃ g', IsLocalRenaming g' ∧
       (s.mapPaths (PartitionPath.move g)).mapPaths W.weightedCopies = (s.mapPaths W.weightedCopies).mapPaths (PartitionPath.move g') := by
   obtain ⟨I₀, hI₀⟩ := hg
   obtain ⟨I₁, hI₁⟩ := PartitionPath.exists_common_support s.x hs.1
   obtain ⟨g', hg', e⟩ := W.exists_move_weighted_copies (hI₀.mono (Finset.subset_union_left : I₀ ⊆ I₀ ∪ I₁))
   refine ⟨g', hg', ?_⟩
-  unfold Scheme2.mapPaths
+  unfold PathScheme.mapPaths
   congr 1
   funext i
   exact e _ ((hI₁ i).mono2 Finset.subset_union_right)
 
-theorem map_add_of_disjoint {s : Scheme2 CoordSlot ρ κ} {I I' : Finset CoordSlot} {x' : PartitionPath CoordSlot} (hs : s.On2 I) (hx' : x'.Adapted2 I')
+theorem map_add_of_disjoint {s : PathScheme CoordSlot ρ κ} {I I' : Finset CoordSlot} {x' : PartitionPath CoordSlot} (hs : s.AllPathsAdaptedTo I) (hx' : x'.AdaptedTo I')
     (hd : Disjoint I I') :
     (s.mapPaths fun x => x.add x').mapPaths W.weightedCopies = (s.mapPaths W.weightedCopies).mapPaths fun x => x.add (W.weightedCopies x') := by
-  unfold Scheme2.mapPaths
+  unfold PathScheme.mapPaths
   congr 1
   funext i
   exact W.weighted_copies_add_of_disjoint (hs i) hx' hd
@@ -74,8 +74,8 @@ end SystemTransform
 section Valid
 variable {ρ κ ρ' κ' : Type} [DecidableEq ρ] [DecidableEq ρ'] {Q : PartitionPath CoordSlot → Prop}
 
-private theorem sum_preserves_predicate {s : Scheme2 CoordSlot ρ κ} {s' : Scheme2 CoordSlot ρ' κ'} (h : s.IsStandard Q) (h' : s'.IsStandard Q) :
-    (s.sum2 s').IsStandard Q := by
+private theorem sum_preserves_predicate {s : PathScheme CoordSlot ρ κ} {s' : PathScheme CoordSlot ρ' κ'} (h : s.IsStandard Q) (h' : s'.IsStandard Q) :
+    (s.directSum s').IsStandard Q := by
   refine ⟨fun i => ?_, fun j => ?_⟩
   · cases i
     · exact h.1 _
@@ -83,21 +83,21 @@ private theorem sum_preserves_predicate {s : Scheme2 CoordSlot ρ κ} {s' : Sche
   · cases j with
     | inl j =>
       obtain ⟨i, hi⟩ := h.2 j
-      exact ⟨Sum.inl i, fun j' => by cases j' <;> simp [Scheme2.sum2, Scheme2.glue2, hi]⟩
+      exact ⟨Sum.inl i, fun j' => by cases j' <;> simp [PathScheme.directSum, PathScheme.glueWith, hi]⟩
     | inr j =>
       obtain ⟨i, hi⟩ := h'.2 j
-      exact ⟨Sum.inr i, fun j' => by cases j' <;> simp [Scheme2.sum2, Scheme2.glue2, hi]⟩
+      exact ⟨Sum.inr i, fun j' => by cases j' <;> simp [PathScheme.directSum, PathScheme.glueWith, hi]⟩
 
-private theorem diag_preserves_predicate {x : ρ → PartitionPath CoordSlot} (hx : ∀ j, Q (x j)) (β : ρ → ℝ) : (Scheme2.diagonal2 x β).IsStandard Q :=
+private theorem diag_preserves_predicate {x : ρ → PartitionPath CoordSlot} (hx : ∀ j, Q (x j)) (β : ρ → ℝ) : (PathScheme.diagonal x β).IsStandard Q :=
   ⟨hx, fun j => ⟨j, fun _ => Matrix.one_apply⟩⟩
 
 end Valid
 
-private theorem isAdapted_scale_of_pos {x : PartitionPath CoordSlot} (h : x.IsAdapted2) {ξ : ℝ} (hξ : 0 < ξ) : (x.scale_transfer_props ξ).IsAdapted2 :=
-  Exists.elim h fun _ hI => ⟨_, hI.scale_transfer_props hξ⟩
+private theorem isAdapted_scale_of_pos {x : PartitionPath CoordSlot} (h : x.IsFinitelyAdapted) {ξ : ℝ} (hξ : 0 < ξ) : (x.rescaleTime ξ).IsFinitelyAdapted :=
+  Exists.elim h fun _ hI => ⟨_, hI.rescaleTime hξ⟩
 
 structure TransformLimit {I : Type*} (l : Filter I) (W : I → SystemTransform) (f f' : Functional CoordSlot) : Prop where
-  tendsto : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : Scheme2 CoordSlot ρ κ), s.IsStandard PartitionPath.IsAdapted2 →
+  tendsto : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : PathScheme CoordSlot ρ κ), s.IsStandard PartitionPath.IsFinitelyAdapted →
     Tendsto (fun i => f (s.mapPaths (W i).weightedCopies)) l (𝓝 (f' s))
 
 namespace TransformLimit
@@ -105,15 +105,15 @@ variable {I : Type*} {l : Filter I} [l.NeBot] {W : I → SystemTransform} {f f' 
   {ρ κ ρ' κ' : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] [Fintype ρ'] [DecidableEq ρ'] [Fintype κ']
 include lim
 
-theorem eq {s : Scheme2 CoordSlot ρ κ} {s' : Scheme2 CoordSlot ρ' κ'} (hs : s.IsStandard PartitionPath.IsAdapted2) (hs' : s'.IsStandard PartitionPath.IsAdapted2)
+theorem eq {s : PathScheme CoordSlot ρ κ} {s' : PathScheme CoordSlot ρ' κ'} (hs : s.IsStandard PartitionPath.IsFinitelyAdapted) (hs' : s'.IsStandard PartitionPath.IsFinitelyAdapted)
     (h : ∀ i, f (s.mapPaths (W i).weightedCopies) = f (s'.mapPaths (W i).weightedCopies)) : f' s = f' s' :=
   tendsto_nhds_unique ((lim.tendsto s hs).congr h) (lim.tendsto s' hs')
 
-theorem le {s : Scheme2 CoordSlot ρ κ} {s' : Scheme2 CoordSlot ρ' κ'} (hs : s.IsStandard PartitionPath.IsAdapted2) (hs' : s'.IsStandard PartitionPath.IsAdapted2)
+theorem le {s : PathScheme CoordSlot ρ κ} {s' : PathScheme CoordSlot ρ' κ'} (hs : s.IsStandard PartitionPath.IsFinitelyAdapted) (hs' : s'.IsStandard PartitionPath.IsFinitelyAdapted)
     (h : ∀ i, f (s.mapPaths (W i).weightedCopies) ≤ f (s'.mapPaths (W i).weightedCopies)) : f' s ≤ f' s' :=
   le_of_tendsto_of_tendsto' (lim.tendsto s hs) (lim.tendsto s' hs') h
 
-theorem additionLawsExistIff (h : BoxEstimates PartitionPath.IsAdapted2 f) : BoxEstimates PartitionPath.IsAdapted2 f' where
+theorem additionLawsExistIff (h : IsAdmissibleFunctional PartitionPath.IsFinitelyAdapted f) : IsAdmissibleFunctional PartitionPath.IsFinitelyAdapted f' where
   add s s' hs hs' := by
     refine tendsto_nhds_unique (lim.tendsto _ (sum_preserves_predicate hs hs')) ?_
     refine ((lim.tendsto s hs).add (lim.tendsto s' hs')).congr fun i => ?_
@@ -125,20 +125,20 @@ theorem additionLawsExistIff (h : BoxEstimates PartitionPath.IsAdapted2 f) : Box
   mono s s' p p' q hs hs' hpp hp'p hWitness hx :=
     lim.le hs' hs fun i => h.mono _ _ p p' q ((W i).map_system_admissible hs) ((W i).map_system_admissible hs') hpp hp'p hWitness
       fun a b hq => ⟨congrArg (W i).weightedCopies (hx a b hq).1, (hx a b hq).2⟩
-  degree_blockSum_ge s u s' hs hs' hb := by
+  sum_le_glue s u s' hs hs' hb := by
     refine lim.le (sum_preserves_predicate hs hs') hb fun i => ?_
     have hb' := (W i).map_system_admissible hb
     rw [SystemTransform.map_matrix_combine] at hb'
     rw [SystemTransform.map_paths_weighted_copies_combine, SystemTransform.map_matrix_combine]
-    exact h.degree_blockSum_ge _ u _ ((W i).map_system_admissible hs) ((W i).map_system_admissible hs') hb'
+    exact h.sum_le_glue _ u _ ((W i).map_system_admissible hs) ((W i).map_system_admissible hs') hb'
   move s g hs hg := by
-    have hWitness : (s.mapPaths (PartitionPath.move g)).IsStandard PartitionPath.IsAdapted2 := ⟨fun i => (hs.1 i).move hg, hs.2⟩
+    have hWitness : (s.mapPaths (PartitionPath.move g)).IsStandard PartitionPath.IsFinitelyAdapted := ⟨fun i => (hs.1 i).move hg, hs.2⟩
     refine lim.eq hWitness hs fun i => ?_
     obtain ⟨g', hg', e⟩ := (W i).exists_move_commuting_with_map hs hg
     rw [e]
     exact h.move _ g' ((W i).map_system_admissible hs) hg'
   context s I I' x' hs hSqrtIRelation hx' hxAdd hd := by
-    have hWitness : (s.mapPaths fun x => x.add x').IsStandard PartitionPath.IsAdapted2 :=
+    have hWitness : (s.mapPaths fun x => x.add x').IsStandard PartitionPath.IsFinitelyAdapted :=
       ⟨fun i => ⟨_, (hSqrtIRelation i).add hxAdd hd⟩, hs.2⟩
     refine lim.eq hWitness hs fun i => ?_
     rw [(W i).map_add_of_disjoint hSqrtIRelation hxAdd hd]
@@ -148,14 +148,14 @@ theorem additionLawsExistIff (h : BoxEstimates PartitionPath.IsAdapted2 f) : Box
     tendsto_nhds_unique (lim.tendsto (s.withShifts fun i => s.β i + c) hs)
       (((lim.tendsto s hs).add_const _).congr fun i => (h.raise _ c ((W i).map_system_admissible hs)).symm)
 
-theorem scale_transfer_props {Δ : ℕ → Functional CoordSlot} (h : importedIsModel PartitionPath.IsAdapted2 f Δ) (s : Scheme2 CoordSlot ρ κ) {ξ : ℝ} (hξ : 0 < ξ)
-    (hs : s.IsStandard PartitionPath.IsAdapted2) : f' (s.scale_transfer_props ξ) = ξ * f' s := by
-  have hWitness : (s.scale_transfer_props ξ).IsStandard PartitionPath.IsAdapted2 := ⟨fun i => isAdapted_scale_of_pos (hs.1 i) hξ, hs.2⟩
+theorem map_rescaleTime {Δ : ℕ → Functional CoordSlot} (h : IsPartitionModel PartitionPath.IsFinitelyAdapted f Δ) (s : PathScheme CoordSlot ρ κ) {ξ : ℝ} (hξ : 0 < ξ)
+    (hs : s.IsStandard PartitionPath.IsFinitelyAdapted) : f' (s.rescaleTime ξ) = ξ * f' s := by
+  have hWitness : (s.rescaleTime ξ).IsStandard PartitionPath.IsFinitelyAdapted := ⟨fun i => isAdapted_scale_of_pos (hs.1 i) hξ, hs.2⟩
   refine tendsto_nhds_unique (lim.tendsto _ hWitness) (((lim.tendsto s hs).const_mul ξ).congr fun i => ?_)
   rw [(W i).map_scale2 s hξ]
   exact (h.scale _ ξ hξ ((W i).map_system_admissible hs)).symm
 
-theorem convexOn_weights {Δ : ℕ → Functional CoordSlot} (h : importedIsModel PartitionPath.IsAdapted2 f Δ) (s : Scheme2 CoordSlot ρ κ) (hs : s.IsStandard PartitionPath.IsAdapted2) :
+theorem convexOn_weights {Δ : ℕ → Functional CoordSlot} (h : IsPartitionModel PartitionPath.IsFinitelyAdapted f Δ) (s : PathScheme CoordSlot ρ κ) (hs : s.IsStandard PartitionPath.IsFinitelyAdapted) :
     ConvexOn ℝ Set.univ fun β => f' (s.withShifts β) := by
   refine ⟨convex_univ, ?_⟩
   intro β _ β' _ a b ha hb hab
@@ -167,9 +167,9 @@ theorem convexOn_weights {Δ : ℕ → Functional CoordSlot} (h : importedIsMode
   simp only [smul_eq_mul] at hi
   exact hi
 
-theorem transfer_prime_family_laws {Δ Δ' : ℕ → Functional CoordSlot} (h : PrimeDefects PartitionPath.IsAdapted2 f Δ)
-    (hPrimeRel : ∀ ℓ : ℕ, ℓ.Prime → TransformLimit l W (Δ ℓ) (Δ' ℓ)) : PrimeDefects PartitionPath.IsAdapted2 f' Δ' where
-  additionLawsExistIff ℓ hℓ := (hPrimeRel ℓ hℓ).additionLawsExistIff (h.additionLawsExistIff ℓ hℓ)
+theorem transfer_prime_family_laws {Δ Δ' : ℕ → Functional CoordSlot} (h : PrimeDefects PartitionPath.IsFinitelyAdapted f Δ)
+    (hPrimeRel : ∀ ℓ : ℕ, ℓ.Prime → TransformLimit l W (Δ ℓ) (Δ' ℓ)) : PrimeDefects PartitionPath.IsFinitelyAdapted f' Δ' where
+  prime_functional_axioms ℓ hℓ := (hPrimeRel ℓ hℓ).additionLawsExistIff (h.prime_functional_axioms ℓ hℓ)
   prime ℓ hℓ _ _ _ _ _ _ s k hs hs' := (hPrimeRel ℓ hℓ).eq hs' hs fun i =>
     h.prime ℓ hℓ _ k ((W i).map_system_admissible hs) ((W i).map_system_admissible hs')
   le ℓ hℓ _ _ _ _ _ s hs :=
@@ -187,32 +187,32 @@ end TransformLimit
 namespace LimitConstruction
 variable (P : LimitConstruction) {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ]
 
-theorem exists_uniform_J_bound {s : Scheme2 CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsAdapted2) :
+theorem exists_uniform_J_bound {s : PathScheme CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsFinitelyAdapted) :
     ∃ C, ∀ W : SystemTransform, P.J (s.mapPaths W.weightedCopies) ≤ C := by
-  have z : (PartitionPath.topPath : PartitionPath CoordSlot).IsAdapted2 := ⟨∅, PartitionPath.topPath_adapted⟩
-  refine ⟨integratedStepDimension s.v (fun _ => P.F PartitionPath.topPath) s.β + ∑ i, (s.x i).norm, fun W => ?_⟩
-  have hx : ∀ i, (W.weightedCopies (s.x i)).IsAdapted2 := fun i => W.map_preserves_admissibility (hs.1 i)
-  have hd : ∀ i, dist (P.F (W.weightedCopies (s.x i))) (P.F PartitionPath.topPath) = (s.x i).norm := fun i => by
+  have z : (PartitionPath.zeroPath : PartitionPath CoordSlot).IsFinitelyAdapted := ⟨∅, PartitionPath.topPath_adapted⟩
+  refine ⟨integratedStepDimension s.v (fun _ => P.F PartitionPath.zeroPath) s.β + ∑ i, (s.x i).norm, fun W => ?_⟩
+  have hx : ∀ i, (W.weightedCopies (s.x i)).IsFinitelyAdapted := fun i => W.map_preserves_admissibility (hs.1 i)
+  have hd : ∀ i, dist (P.F (W.weightedCopies (s.x i))) (P.F PartitionPath.zeroPath) = (s.x i).norm := fun i => by
     obtain ⟨I, hI⟩ := hx i
     rw [P.rep.dist_eq_quantileDist chainClosure_reachable P.model (hx i) z hI.compatible_zero2, hI.dist_zero_eq_norm, W.norm_weighted_copies (hs.1 i)]
   rw [← P.rep.deg _ (W.map_system_admissible hs), integrated_column_dimension_eq_integral]
   show integratedStepDimension s.v (fun i => P.F (W.weightedCopies (s.x i))) s.β ≤ _
-  have e := abs_column_integral_sub_le_sum_dist P.rep.mass hs.2 (fun i => P.F (W.weightedCopies (s.x i))) (fun _ => P.F PartitionPath.topPath) s.β
+  have e := abs_column_integral_sub_le_sum_dist P.rep.mass hs.2 (fun i => P.F (W.weightedCopies (s.x i))) (fun _ => P.F PartitionPath.zeroPath) s.β
   simp only [hd] at e
-  linarith [le_abs_self (integratedStepDimension s.v (fun i => P.F (W.weightedCopies (s.x i))) s.β - integratedStepDimension s.v (fun _ => P.F PartitionPath.topPath) s.β)]
+  linarith [le_abs_self (integratedStepDimension s.v (fun i => P.F (W.weightedCopies (s.x i))) s.β - integratedStepDimension s.v (fun _ => P.F PartitionPath.zeroPath) s.β)]
 
-theorem exists_uniform_abs_bound {f : Functional CoordSlot} (hf : NestedPowerBound PartitionPath.IsAdapted2 P.J f) {s : Scheme2 CoordSlot ρ κ}
-    (hs : s.IsStandard PartitionPath.IsAdapted2) : ∃ C, ∀ W : SystemTransform, |f (s.mapPaths W.weightedCopies)| ≤ C := by
+theorem exists_uniform_abs_bound {f : Functional CoordSlot} (hf : NestedPowerBound PartitionPath.IsFinitelyAdapted P.J f) {s : PathScheme CoordSlot ρ κ}
+    (hs : s.IsStandard PartitionPath.IsFinitelyAdapted) : ∃ C, ∀ W : SystemTransform, |f (s.mapPaths W.weightedCopies)| ≤ C := by
   obtain ⟨C, hC⟩ := P.exists_uniform_J_bound hs
   choose c hc using hs.2
   have low : ∀ W : SystemTransform, ∑ j, s.β (c j) ≤ f (s.mapPaths W.weightedCopies) := fun W => by
     classical
-    have hx : ∀ j, (W.weightedCopies (s.x (c j))).IsAdapted2 := fun j => W.map_preserves_admissibility (hs.1 (c j))
+    have hx : ∀ j, (W.weightedCopies (s.x (c j))).IsFinitelyAdapted := fun j => W.map_preserves_admissibility (hs.1 (c j))
     refine (hf.additionLawsExistIff.diag (fun j => W.weightedCopies (s.x (c j))) (fun j => s.β (c j)) hx).symm.le.trans ?_
     refine hf.additionLawsExistIff.mono _ _ 1 1 (Matrix.of fun i j => if i = c j then 1 else 0) (W.map_system_admissible hs)
       (diag_preserves_predicate hx _) (Matrix.one_mul 1) (Matrix.one_mul 1) ?_ fun i j hq => ?_
     · ext j' j
-      simp [Scheme2.diagonal2, Scheme2.mapPaths, Matrix.mul_apply, Matrix.one_apply, hc]
+      simp [PathScheme.diagonal, PathScheme.mapPaths, Matrix.mul_apply, Matrix.one_apply, hc]
     · have e : i = c j := by
         by_contra hNonzero
         exact hq (by simp [hNonzero])
@@ -222,7 +222,7 @@ theorem exists_uniform_abs_bound {f : Functional CoordSlot} (hf : NestedPowerBou
   · linarith [low W, le_max_right C (-∑ j, s.β (c j))]
   · exact (hf.le _ (W.map_system_admissible hs)).trans ((hC W).trans (le_max_left _ _))
 
-theorem transform_limit_ultralimit_weighted_copies {f : Functional CoordSlot} (hf : NestedPowerBound PartitionPath.IsAdapted2 P.J f) {I : Type*} (𝒰 : Ultrafilter I)
+theorem transform_limit_ultralimit_weighted_copies {f : Functional CoordSlot} (hf : NestedPowerBound PartitionPath.IsFinitelyAdapted P.J f) {I : Type*} (𝒰 : Ultrafilter I)
     (W : I → SystemTransform) : TransformLimit 𝒰 W f fun s => exists_ultrafilter_limit 𝒰 fun i => f (s.mapPaths (W i).weightedCopies) where
   tendsto s hs := by
     obtain ⟨C, hC⟩ := P.exists_uniform_abs_bound hf hs

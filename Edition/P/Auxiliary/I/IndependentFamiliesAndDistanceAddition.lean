@@ -1,6 +1,6 @@
 /- Reading edition
-Defines independence by multiplicativity of values on row and column constraints, then
-derives a convolution identity and a squared distance formula under a degree equality.
+Independence makes dimension multiplicative on products. For closed independent families at
+unit mass, joint laws convolve and squared distances add if the first pair has equal means.
 -/
 
 module
@@ -61,51 +61,51 @@ end SubmoduleModel.Closed2
 namespace SubmoduleModel.Sub
 variable {M : SubmoduleModel.{u} R} {ι ι' κ : Type} [Fintype ι] [Fintype ι'] [Fintype κ]
 private theorem mem_tensor {S : M.Sub ι} {T : M.Sub κ} {x : ι × κ → M.W} :
-    x ∈ (S.vectorTimesRow T).1 ↔ (∀ k, (fun i => x (i, k)) ∈ S.1) ∧ ∀ i, (fun k => x (i, k)) ∈ T.1 := by
+    x ∈ (S.submoduleProduct T).1 ↔ (∀ k, (fun i => x (i, k)) ∈ S.1) ∧ ∀ i, (fun k => x (i, k)) ∈ T.1 := by
   refine and_congr mem_pi2 (mem_comap2.trans ?_)
-  rw [arithmeticAction_of_selection_entries Prod.swap _ (fun k => by simp) fun k i h => ite_eq_right fun e => h (by simp [e])]
+  rw [matrixAction_of_selection_entries Prod.swap _ (fun k => by simp) fun k i h => ite_eq_right fun e => h (by simp [e])]
   exact mem_pi2
 open Classical in
 theorem tensor_swap_eq_comap (S : M.Sub ι) (T : M.Sub κ) :
-    T.vectorTimesRow S = (S.vectorTimesRow T).comap2 fun (p : ι × κ) (q : κ × ι) => if p = q.swap then 1 else 0 :=
+    T.submoduleProduct S = (S.submoduleProduct T).comap2 fun (p : ι × κ) (q : κ × ι) => if p = q.swap then 1 else 0 :=
   ext2 fun x => by
     refine Iff.trans ?_ mem_comap2.symm
-    rw [arithmeticAction_of_selection_entries Prod.swap _ (fun k => by simp) fun k i h => ite_eq_right fun e => h (by simp [e])]
+    rw [matrixAction_of_selection_entries Prod.swap _ (fun k => by simp) fun k i h => ite_eq_right fun e => h (by simp [e])]
     exact mem_tensor.trans (and_comm.trans (mem_tensor (x := fun k => x k.swap)).symm)
 open Classical in
 theorem tensor_unit_eq_comap (S : M.Sub ι) (U : M.Sub Unit) :
-    S.vectorTimesRow U = (S ⊓ U.pow ι).comap2 fun (i : ι) (p : ι × Unit) => if i = p.1 then 1 else 0 :=
+    S.submoduleProduct U = (S ⊓ U.pow ι).comap2 fun (i : ι) (p : ι × Unit) => if i = p.1 then 1 else 0 :=
   ext2 fun x => by
     refine Iff.trans ?_ mem_comap2.symm
-    rw [arithmeticAction_of_selection_entries (fun i => (i, ())) _ (fun k => by simp) fun k i h => ite_eq_right fun e => h (by simp [e])]
-    exact mem_tensor.trans (and_congr ⟨fun h => h (), fun h _ => h⟩ (mem_step_iff_fixed (x := fun i => x (i, ()))).symm)
+    rw [matrixAction_of_selection_entries (fun i => (i, ())) _ (fun k => by simp) fun k i h => ite_eq_right fun e => h (by simp [e])]
+    exact mem_tensor.trans (and_congr ⟨fun h => h (), fun h _ => h⟩ (mem_pow (x := fun i => x (i, ()))).symm)
 
 private theorem pi_inf_const (V : κ → M.Sub Unit) (U : M.Sub Unit) :
     (stack fun i => V i ⊓ U) = stack V ⊓ U.pow (Unit × κ) :=
   ext2 fun x => by
-    simp only [mem_inf2, mem_pi2, mem_step_iff_fixed, forall_and, Prod.forall]
+    simp only [mem_inf2, mem_pi2, mem_pow, forall_and, Prod.forall]
     exact and_congr Iff.rfl ⟨fun h _ => h, fun h => h ()⟩
 end SubmoduleModel.Sub
 
 namespace FiniteRankModel
 variable {M : FiniteRankModel.{u} R} {ι κ : Type} [Fintype ι] [Fintype κ]
 private theorem val_comap_permutation (e : κ ≃ ι) (t : Matrix κ ι R) (h₁ : ∀ k, t k (e k) = 1)
-    (h₀ : ∀ k i, i ≠ e k → t k i = 0) (X : M.Sub κ) : size2 (M := M) (X.comap2 t) = size2 X := by
+    (h₀ : ∀ k i, i ≠ e k → t k i = 0) (X : M.Sub κ) : relativeDimension (M := M) (X.comap2 t) = relativeDimension X := by
   have hMapEq : (X.comap2 t).map t = X := SubmoduleModel.Sub.ext2 fun y => by
-    simp only [SubmoduleModel.Sub.mem_map2, SubmoduleModel.Sub.mem_comap2, arithmeticAction_of_selection_entries e t h₁ h₀]
+    simp only [SubmoduleModel.Sub.mem_map2, SubmoduleModel.Sub.mem_comap2, matrixAction_of_selection_entries e t h₁ h₀]
     exact ⟨fun ⟨x, hx, h⟩ => h ▸ hx, fun hy => ⟨y ∘ e.symm, by simpa using hy, by simp⟩⟩
   have ker : X.comap2 t ⊓ SubmoduleModel.Sub.comap2 t ⊥ = ⊥ := bot_unique fun x hx => SubmoduleModel.Sub.mem_bot2.2 <| by
     have := SubmoduleModel.Sub.mem_bot2.1 (SubmoduleModel.Sub.mem_comap2.1 hx.2)
-    rw [arithmeticAction_of_selection_entries e t h₁ h₀] at this
+    rw [matrixAction_of_selection_entries e t h₁ h₀] at this
     exact funext fun i => by simpa using congrFun this (e.symm i)
   rw [dim_eq_map_add_ker t, hMapEq, ker, dim_bot, add_zero]
 open Classical in
-private theorem val_tensor_comm (S : M.Sub ι) (T : M.Sub κ) : size2 (M := M) (T.vectorTimesRow S) = size2 (M := M) (S.vectorTimesRow T) := by
+private theorem val_tensor_comm (S : M.Sub ι) (T : M.Sub κ) : relativeDimension (M := M) (T.submoduleProduct S) = relativeDimension (M := M) (S.submoduleProduct T) := by
   rw [SubmoduleModel.Sub.tensor_swap_eq_comap]
   exact val_comap_permutation (Equiv.prodComm ι κ) _ (fun k => by simp) (fun k i h => ite_eq_right fun e => h (by simp [e])) _
 open Classical in
 private theorem val_tensor_unit (S : M.Sub ι) (U : M.Sub Unit) :
-    size2 (M := M) (S.vectorTimesRow U) = size2 (M := M) (S ⊓ U.pow ι) := by
+    relativeDimension (M := M) (S.submoduleProduct U) = relativeDimension (M := M) (S ⊓ U.pow ι) := by
   rw [SubmoduleModel.Sub.tensor_unit_eq_comap]
   exact val_comap_permutation (Equiv.prodPUnit ι).symm _ (fun k => by simp)
     (fun k i h => ite_eq_right fun e => h (by simp [e])) _
@@ -114,7 +114,7 @@ end FiniteRankModel
 
 def FiniteRankModel.Indep (M : FiniteRankModel.{u} R) (𝒲 otherFamily : ∀ (ι : Type) [Fintype ι], Set (M.Sub ι)) : Prop :=
   ∀ {ι κ : Type} [Fintype ι] [Fintype κ], ∀ S ∈ 𝒲 ι, ∀ T ∈ otherFamily κ,
-    FiniteRankModel.size2 (M := M) (S.vectorTimesRow T) = FiniteRankModel.size2 S * FiniteRankModel.size2 T
+    FiniteRankModel.relativeDimension (M := M) (S.submoduleProduct T) = FiniteRankModel.relativeDimension S * FiniteRankModel.relativeDimension T
 
 namespace FiniteRankModel.Indep
 variable {M : FiniteRankModel.{u} R} {𝒲 otherFamily : ∀ (ι : Type) [Fintype ι], Set (M.Sub ι)} {ι ι' κ : Type} [Fintype ι]
@@ -124,10 +124,10 @@ theorem symm (h : M.Indep 𝒲 otherFamily) : M.Indep otherFamily 𝒲 := fun T 
 variable (h : M.Indep 𝒲 otherFamily) (c : SubmoduleModel.Closed2 𝒲) (c' : SubmoduleModel.Closed2 otherFamily)
 include h c c'
 theorem val_inf_pow_eq_mul {S : M.Sub ι} (hS : S ∈ 𝒲 ι) {U : M.Sub Unit} (hU : U ∈ otherFamily Unit) :
-    FiniteRankModel.size2 (M := M) (S ⊓ U.pow ι) = FiniteRankModel.size2 S * FiniteRankModel.size2 U := by
+    FiniteRankModel.relativeDimension (M := M) (S ⊓ U.pow ι) = FiniteRankModel.relativeDimension S * FiniteRankModel.relativeDimension U := by
   rw [← val_tensor_unit, h S hS U hU]
 theorem matrixImage_inf_const (v : Matrix ι κ R) {V : κ → M.Sub Unit} (hV : ∀ i, V i ∈ 𝒲 Unit) {U : M.Sub Unit}
-    (hU : U ∈ otherFamily Unit) : SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun i => V i ⊓ U) = SubmoduleModel.Sub.span_bounded_elements_eq_top v V ⊓ U.pow ι := by
+    (hU : U ∈ otherFamily Unit) : SubmoduleModel.Sub.matrixCombination v (fun i => V i ⊓ U) = SubmoduleModel.Sub.matrixCombination v V ⊓ U.pow ι := by
   rw [SubmoduleModel.Sub.combine_eq_stack_map, SubmoduleModel.Sub.combine_eq_stack_map, SubmoduleModel.Sub.pi_inf_const]
   generalize (fun j (p : Unit × κ) => v j p.2 : Matrix ι (Unit × κ) R) = t
   have hS := c.stack_mem_of_forall_mem hV
@@ -147,11 +147,11 @@ theorem distribution_sum_eq_convolution (hy' : ∀ a, y'.step a ∈ 𝒲 Unit) (
     Filtration2.jointMeasure (y ⊞₂ z) (y' ⊞₂ z') = ((Filtration2.jointMeasure y y').prod (Filtration2.jointMeasure z z')).map fun p => p.1 + p.2 :=
   (h.indep_unitSublattices c c').distribution_sum_eq_convolution hy hz hy' hz'
 theorem dist_sum_sq_eq_add (hy' : ∀ a, y'.step a ∈ 𝒲 Unit) (hz' : ∀ a, z'.step a ∈ otherFamily Unit)
-    (h0 : y.mean2 = y'.mean2) : dist (y ⊞₂ z) (y' ⊞₂ z') ^ 2 = dist y y' ^ 2 + dist z z' ^ 2 :=
+    (h0 : y.firstMoment = y'.firstMoment) : dist (y ⊞₂ z) (y' ⊞₂ z') ^ 2 = dist y y' ^ 2 + dist z z' ^ 2 :=
   (h.indep_unitSublattices c c').dist_sum_sq_eq_add hy hz hy' hz' hm h0
 end FiniteRankModel.Indep
 
-theorem DisjointDimensionProduct.linear_independent_of_cover {N : Type} [SizedIndex N] [DecidableEq N] {K : Type} [Field K] {M : FiniteRankModel.{u} K}
+theorem DisjointDimensionProduct.indep_of_disjoint {N : Type} [SizedIndex N] [DecidableEq N] {K : Type} [Field K] {M : FiniteRankModel.{u} K}
     {Q : PartitionPath N → Prop} {F : PartitionPath N → M.F} (h : DisjointDimensionProduct Q F) {I I' : Finset N} (hd : Disjoint I I') :
     M.Indep (fun ι _ => {S | SubmoduleModel.Generated (supportedSteps Q F I) ι S}) fun ι _ => {S | SubmoduleModel.Generated (supportedSteps Q F I') ι S} :=
   fun S hS T hT => h I I' hd S T hS hT

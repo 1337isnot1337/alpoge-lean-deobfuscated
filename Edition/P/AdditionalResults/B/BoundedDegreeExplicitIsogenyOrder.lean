@@ -32,8 +32,8 @@ def LargeOrderFrameHeightBound : Prop :=
   ∀ (A : ℝ) (B : ℕ), 1 ≤ A →
     ∀ (K : Type) [Field K] [NumberField K], BoundedDegreeHeightInequality (6 * Module.finrank ℚ K) A B →
     ∀ (W : WeierstrassCurve K) [W.IsElliptic] (N : ℕ) (T : CoordinateFamily W),
-      AdmissibleSetup W N T → stripRegion A B (Module.finrank ℚ K) ^ k1_2 < N → ∀ fr : Frame W,
-        fr.H ≤ (stripRegion A B (Module.finrank ℚ K) : ℝ) * (Core.towerBound4 (stripRegion A B (Module.finrank ℚ K)) : ℝ) *
+      AdmissibleSetup W N T → isogenyBoundFactor A B (Module.finrank ℚ K) ^ k1_2 < N → ∀ fr : Frame W,
+        fr.H ≤ (isogenyBoundFactor A B (Module.finrank ℚ K) : ℝ) * (Core.towerBound4 (isogenyBoundFactor A B (Module.finrank ℚ K)) : ℝ) *
           Real.log (6 * N)
 
 theorem large_order_frame_height_bound (hTwoTorsion3 : TwoTorsionFieldDegreeBound) (hFieldTransfer2 : G.WeightedRadicalMonotonicity) (hLogRadical2 : G.NormalizedLogRadicalFormula) (hInput28 : LambdaRadicalBound) (hRhoBound24 : LambdaDiscriminantTrichotomy) :
@@ -53,7 +53,7 @@ theorem large_order_frame_height_bound (hTwoTorsion3 : TwoTorsionFieldDegreeBoun
   have hd' := hTwoTorsion3 K W
   have hUApplied := hU (ratAdjoin fr.lambdaInSplittingField) (hAdjoinDegreeLe.trans hd') lambdaInAdjoin hMassNe2 hLambdaNeOne
   clear hU
-  generalize hkDef2 : stripRegion A B (Module.finrank ℚ K) = k at *
+  generalize hkDef2 : isogenyBoundFactor A B (Module.finrank ℚ K) = k at *
   have hk' : (1024 : ℝ) ≤ k := by exact_mod_cast hk
   have hCore := LegendreHeightReduction.one_le_log_six_mul hNPos
   have hM : (1 : ℝ) ≤ (Core.towerBound4 k : ℝ) := by
@@ -129,7 +129,7 @@ theorem large_order_frame_height_bound (hTwoTorsion3 : TwoTorsionFieldDegreeBoun
 
 theorem order_or_j_height_of_frame_bound (hHyp7 : G.LegendreJHeightBound) (hANe4 : LargeOrderFrameHeightBound) : BoundedDegreeOrderOrJHeight := by
   intro A B hA K _ _ hU W _ N hS
-  by_cases hN : N ≤ stripRegion A B (Module.finrank ℚ K) ^ k1_2
+  by_cases hN : N ≤ isogenyBoundFactor A B (Module.finrank ℚ K) ^ k1_2
   · exact Or.inl hN
   · right
     rw [not_le] at hN
@@ -149,13 +149,13 @@ theorem order_or_j_height_of_frame_bound (hHyp7 : G.LegendreJHeightBound) (hANe4
 theorem order_bound_of_order_or_j_height (h0 : BoundedDegreeOrderOrJHeight) : BoundedDegreeIsogenyOrderBound := by
   intro A B c κ hA hc hκ hIE K _ _ hU W _ N hNPos2 hS
   have hd : 1 ≤ Module.finrank ℚ K := Module.finrank_pos
-  have hThresholdLe : (1024 : ℝ) ≤ (stripRegion A B (Module.finrank ℚ K) : ℝ) := by
+  have hThresholdLe : (1024 : ℝ) ≤ (isogenyBoundFactor A B (Module.finrank ℚ K) : ℝ) := by
     exact_mod_cast auxiliary_bound_ge_1024 hA B hd
   have hdk := HeightElimination2.degree_le_auxiliary_bound hA B (Module.finrank ℚ K)
   have hIEApplied := hIE K W N hNPos2 hS
   have hMassNe2 := h0 A B hA K hU W N hS
   generalize k1_2 = e at hMassNe2 ⊢
-  set k : ℝ := (stripRegion A B (Module.finrank ℚ K) : ℝ) with hk
+  set k : ℝ := (isogenyBoundFactor A B (Module.finrank ℚ K) : ℝ) with hk
   have hX : 1 ≤ k ^ e := one_le_pow₀ (by linarith)
   have hPowAddTwo : k ^ (e + 2) = k ^ e * k ^ 2 := pow_add _ _ _
   rw [hPowAddTwo]

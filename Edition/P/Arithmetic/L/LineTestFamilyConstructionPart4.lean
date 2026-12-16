@@ -145,7 +145,7 @@ theorem choose_test_family : testFamilyEstimate := by
     obtain ⟨v, rfl⟩ := hx
     obtain ⟨i, e⟩ := hx'
     exact hd i v (OnePoint.coe_injective e)
-  have test := EffectiveMixedShimuraModelForm.gram_lower_bound_of_disjoint p V.mass _ _ hDisjoint (by rw [card_node_support hc']; exact hThreeLeK) (nodeValues (branchSpace (h + 2)) a)
+  have test := GrowthScaleModels.gram_lower_bound_of_disjoint p V.mass _ _ hDisjoint (by rw [card_node_support hc']; exact hThreeLeK) (nodeValues (branchSpace (h + 2)) a)
     (fun _ => 0) (nodeValues c' z)
     (fun v => ⟨node_values_first_moment_zero ha v, Filtration2.first_moment_eq_zero2, node_values_first_moment_zero (fun i => (hRegularFamily _).2.1) v⟩) (k : ℝ≥0)
     (by rw [card_node_support hc']; simp) ((σ : AlgebraicClosure (ZMod p)) : OnePoint _)

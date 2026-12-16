@@ -36,10 +36,10 @@ theorem power_mem_span_product {S V : Submodule Ω R} {θ d s scaleElem X E v P 
   have hJEq : J = m * (B + w') + 1 + c * r := by
     zify at hIndexJ hr hw ⊢
     linear_combination hIndexJ + m * hw + c * hr
-  have f670928 : Q + 1 = m * (B + w') + 1 + (B + w') := by rw [hQEq]; ring
+  have hQSuccEq : Q + 1 = m * (B + w') + 1 + (B + w') := by rw [hQEq]; ring
   have hAQEq : a * (Q + 1) = a * J + r + M := by
-    zify at hJEq f670928 hr hw hM ⊢
-    linear_combination a * f670928 - a * hJEq - a * hw + (c * a + 1) * hr + hM
+    zify at hJEq hQSuccEq hr hw hM ⊢
+    linear_combination a * hQSuccEq - a * hJEq - a * hw + (c * a + 1) * hr + hM
   obtain ⟨n, hn⟩ : ∃ n, (l + 2) * (Q + 1) = B + w' + l * w' + A + M + n := Nat.exists_eq_add_of_le (by
     have : w' ≤ Q + 1 := by omega
     nlinarith [Nat.mul_le_mul_left l this, Nat.zero_le (m * (B + w'))])
@@ -59,7 +59,7 @@ theorem power_mem_span_product {S V : Submodule Ω R} {θ d s scaleElem X E v P 
   have eT : (span Ω {θ ^ a} * S * V ^ a) ^ J = span Ω {θ ^ a} ^ J * (S ^ (m * (B + w') + 1) * ((S ^ c) ^ r * V ^ (a * J))) := by
     rw [mul_pow, mul_pow, ← pow_mul V, ← pow_mul S, ← mul_assoc (S ^ _), ← pow_add, ← hJEq, mul_assoc]
   rw [div_pow, mul_pow, mul_pow] at hProdMem4
-  rw [eT, div_pow, mul_pow, mul_pow, mul_pow, e₁, e₃, pow_succ ω, show s ^ (Q + 1) = s ^ (m * (B + w') + 1) * s ^ (B + w') by rw [f670928, pow_add],
+  rw [eT, div_pow, mul_pow, mul_pow, mul_pow, e₁, e₃, pow_succ ω, show s ^ (Q + 1) = s ^ (m * (B + w') + 1) * s ^ (B + w') by rw [hQSuccEq, pow_add],
     field_identity_rearrange d0 (pow_ne_zero _ s0) (right_ne_zero_of_mul (hHGEq.trans_ne (pow_ne_zero Q hDenNeZero))) (pow_ne_zero Q w0) w0 e₅]
   exact mul_mem_mul (mul_mem_mul (pow_mem_pow _ (mem_span_singleton_self _) _) (mul_mem_mul (pow_mem_pow _ ms _)
     (le (mul_mem_mul (pow_mem_pow _ (mem_span_singleton_self _) _) hProdMem4)))) (mem_span_singleton_self _)

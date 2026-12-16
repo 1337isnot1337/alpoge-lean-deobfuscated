@@ -1,7 +1,7 @@
 /- Reading edition
-Proves monotonicity of the null ideal family, existence of congruence lifts modulo prime
-powers, and deduces the original vanishing property from vanishing for the lowered system
-at congruent integer points.
+Proves null_monotone and scaledCongruence lifts mod p^n for prime p not dividing q.
+Under size bounds <= k, 0 < n, J > 0, and arithmeticHypotheses, deduces
+wittVanishingCondition at z from loweredSystem at congruent lifts by stage induction.
 -/
 
 import P.ExplicitBounds.L.LoweredParameterBounds
@@ -33,9 +33,9 @@ variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ}
 theorem vanishing_of_lowered (hι : Fintype.card ι ≤ k) (hκ : Fintype.card κ ≤ k)
     (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hnk : n ≤ k) (hs : s ≤ k) {degreeBound7 : ℕ} {J : ℝ}
     {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ} {u : ℕ → φ → MvPolynomial ι ℤ} {g : ℕ → φ → ℕ}
-    {τ : ι → ℝ} {γ : ℕ → ℝ} {q : ℕ} (hIndexJ : 0 < J) (hC : ConstantTuple2.arithmeticHypotheses s k degreeBound7 J z ρ u g τ γ)
+    {τ : ι → ℝ} {γ : ℕ → ℝ} {q : ℕ} (hJPos : 0 < J) (hC : ConstantTuple2.arithmeticHypotheses s k degreeBound7 J z ρ u g τ γ)
     (p : ℕ) [Fact p.Prime] (hpq : ¬ (p : ℤ) ∣ q)
-    (hSolution2 : ∀ z', scaledCongruence q ((p : ℤ) ^ n) (numeratorValue n k q J z u)
+    (hLoweredVanishing : ∀ z', scaledCongruence q ((p : ℤ) ^ n) (numeratorValue n k q J z u)
         (exponentValue n k q J τ z u) z' →
       ConstantTuple2.wittVanishingCondition n s (sizeBound k) p z' (loweredSystem n k τ ρ u)
         (fun j f => X (factorVar s j f)) g (targetExponent n k τ u) (shiftedGamma k γ)) :
@@ -53,9 +53,9 @@ theorem vanishing_of_lowered (hι : Fintype.card ι ≤ k) (hκ : Fintype.card �
     intro hj P hP
     obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.1 hP
     rw [map_add, ih (by omega) a ha, zero_add]
-    obtain ⟨hle, hAuxBound⟩ := stage_member_lifts hn hι hκ hφ hnk hs hIndexJ hC p
+    obtain ⟨hle, hLiftedMem⟩ := stage_member_lifts hn hι hκ hφ hnk hs hJPos hC p
       (by omega) hb
     exact lifted_vanishing_transfer k hn J z u τ hpq _ hle hz'
-      (hSolution2 z' hz' _ (null_monotone (by omega : j + 1 ≤ s) hAuxBound))
+      (hLoweredVanishing z' hz' _ (null_monotone (by omega : j + 1 ≤ s) hLiftedMem))
 
 end ArithBounds.WeightedHomogenization

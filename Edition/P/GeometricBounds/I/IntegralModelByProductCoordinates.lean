@@ -49,8 +49,8 @@ private def productCoordinateModel (W : ImportedModel k K) {d : ℕ} (y : Fin (d
   x j := W.x (productIndexEquiv W.M d j).1 * y (productIndexEquiv W.M d j).2.succ
   x_zero := by simp [product_index_equiv_zero, W.x_zero, h1]
   x_ne j := mul_ne_zero (W.x_ne _) fun h => Fin.succ_ne_zero _ (hy (h.trans h0.symm))
-  auxProof := by
-    rw [eq_top_iff, ← W.auxProof, IntermediateField.adjoin_le_iff]
+  coordinatesGenerateField := by
+    rw [eq_top_iff, ← W.coordinatesGenerateField, IntermediateField.adjoin_le_iff]
     rintro _ ⟨a, rfl⟩
     apply IntermediateField.subset_adjoin
     exact ⟨(productIndexEquiv W.M d).symm (a, 0), by simp [h1]⟩

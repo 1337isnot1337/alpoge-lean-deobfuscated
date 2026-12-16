@@ -44,15 +44,15 @@ theorem iSup_neg_nat_step_eq_top (x : Filtration2 L) : ⨆ n : ℕ, x.step (-n) 
 
 theorem step_mem_center_of_opposite {K : Sublattice L} (closed : ValuedLattice.valClosure (K : Set L) ⊆ K) {x x' :
     Filtration2 L} (h : Filtration2.IsOpposite x x')
-    (hx : ∀ a, x.step a ∈ K) (hx' : ∀ a, x'.step a ∈ K) (eval_pairing_cancels : ∀ S ∈ K, Filtration2.IsCellSplit x x' S) (a : ℝ) :
-    x.step a ∈ centerIdeal K := by
-  have dense : Dense {t | 0 < x.extendedGroupLaw {b | id b = t}}ᶜ :=
+    (hx : ∀ a, x.step a ∈ K) (hx' : ∀ a, x'.step a ∈ K) (hSplit : ∀ S ∈ K, Filtration2.IsCellSplit x x' S) (a : ℝ) :
+    x.step a ∈ latticeCenter K := by
+  have dense : Dense {t | 0 < x.marginalMeasure {b | id b = t}}ᶜ :=
     (Measure.countable_meas_level_set_pos measurable_id).dense_compl ℝ
   obtain ⟨u, mono, mem, lim⟩ := dense.exists_seq_strictMono_tendsto a
   rw [← iInf_step_of_tendsto_below x (fun n => (mem n).1) lim]
   refine iInf_mem_center_of_antitone closed (fun n => ?_) fun _ _ l => x.anti (mono.monotone l)
-  have null : x.extendedGroupLaw {u n} = 0 := by simpa using (mem n).2
-  exact ⟨_, hx _, hx' _, h.isCompl_step_of_no_atom null, fun S hS => (h.isCellSplit_iff S).1 (eval_pairing_cancels S hS) _ null⟩
+  have null : x.marginalMeasure {u n} = 0 := by simpa using (mem n).2
+  exact ⟨_, hx _, hx' _, h.isCompl_step_of_no_atom null, fun S hS => (h.isCellSplit_iff S).1 (hSplit S hS) _ null⟩
 
 section Cells
 variable {Ω : Type*} [MeasurableSpace Ω] (C : MeasureLattice Ω L)
@@ -79,23 +79,23 @@ theorem cell_eq_compl_of_isCompl {E F : Set Ω} (hE : MeasurableSet E) (hF : Mea
 theorem exists_ereal_level_set_model (x : Filtration2 L) (hx : ∀ a, ∃ E, MeasurableSet E ∧ C.cell E = x.step a) :
     ∃ g : Ω → EReal, Measurable g ∧ ∀ a : ℝ, C.cell {ω | a ≤ g ω} = x.step a := by
   classical
-  choose E measurable_coe_real cell using hx
+  choose E hMeasE cell using hx
   refine ⟨fun ω => ⨅ q : ℚ, if ω ∈ E q then ⊤ else ((q : ℝ) : EReal),
-    .iInf fun q => .ite (measurable_coe_real q) measurable_const measurable_const, fun a => ?_⟩
+    .iInf fun q => .ite (hMeasE q) measurable_const measurable_const, fun a => ?_⟩
   have : Nonempty {q : ℚ // (q : ℝ) < a} := (exists_rat_lt a).elim fun q hq => ⟨⟨q, hq⟩⟩
   rw [← iInf_rat_step_below]
   simp only [← cell]
-  rw [← cell_iInter2 C fun q : {q : ℚ // (q : ℝ) < a} => measurable_coe_real q.1]
+  rw [← cell_iInter2 C fun q : {q : ℚ // (q : ℝ) < a} => hMeasE q.1]
   congr 1
   ext ω
   simp only [mem_ofPred_eq, le_iInf_iff, mem_iInter, Subtype.forall]
   refine forall_congr' fun q => ?_
   by_cases hq : ω ∈ E q <;> simp [hq]
 
-theorem exists_model_at_tower_stage (x : Filtration2 L) (hx : ∀ a, ∃ E, MeasurableSet E ∧ C.cell E = x.step a) :
+theorem exists_real_level_set_model (x : Filtration2 L) (hx : ∀ a, ∃ E, MeasurableSet E ∧ C.cell E = x.step a) :
     ∃ f : Ω → ℝ, Measurable f ∧ ∀ a, C.cell {ω | a ≤ f ω} = x.step a := by
-  obtain ⟨g, measurable_coe_real, cell⟩ := exists_ereal_level_set_model C x hx
-  have hMeasLevel : ∀ a : ℝ, MeasurableSet {ω | a ≤ g ω} := fun a => measurableSet_le measurable_const measurable_coe_real
+  obtain ⟨g, hMeasG, cell⟩ := exists_ereal_level_set_model C x hx
+  have hMeasLevel : ∀ a : ℝ, MeasurableSet {ω | a ≤ g ω} := fun a => measurableSet_le measurable_const hMeasG
   have high : C.ν (⋂ n : ℕ, {ω | ((n : ℝ) : EReal) ≤ g ω}) = 0 :=
     measure_eq_zero_of_cell_eq_bot C (.iInter fun n => hMeasLevel n) (by
       simp only [C.cell_iInter fun n : ℕ => hMeasLevel n, cell, iInf_nat_step_eq_bot])
@@ -109,8 +109,8 @@ theorem exists_model_at_tower_stage (x : Filtration2 L) (hx : ∀ a, ∃ E, Meas
     refine EReal.coe_toReal (fun e => h₁ (mem_iInter.2 fun n => le_top.trans e.ge)) fun e => ?_
     obtain ⟨n, hn⟩ := mem_iUnion.1 (not_not.1 h₂)
     exact EReal.coe_ne_bot _ (le_bot_iff.1 (hn.trans e.le))
-  refine ⟨fun ω => (g ω).toReal, measurable_coe_real.ereal_toReal, fun a => ?_⟩
-  have hMeasToRealLe : MeasurableSet {ω | a ≤ (g ω).toReal} := measurableSet_le measurable_const measurable_coe_real.ereal_toReal
+  refine ⟨fun ω => (g ω).toReal, hMeasG.ereal_toReal, fun a => ?_⟩
+  have hMeasToRealLe : MeasurableSet {ω | a ≤ (g ω).toReal} := measurableSet_le measurable_const hMeasG.ereal_toReal
   rw [← cell]
   refine (C.cell_mono_ae hMeasToRealLe (hMeasLevel a) ?_).antisymm (C.cell_mono_ae (hMeasLevel a) hMeasToRealLe ?_)
   · filter_upwards [real] with ω hω h using (EReal.coe_le_coe_iff.2 h).trans hω.le
@@ -134,25 +134,25 @@ theorem cell_neg_level_set_of_opposite {x x' : Filtration2 L} (h : Filtration2.I
   exact ⟨fun l n => l.trans_lt (lt n), fun l => ge_of_tendsto' lim fun n => (l n).le⟩
 end Cells
 
-theorem exists_cellDecomposition {J : Type} {x x' : J → Filtration2 L} (h : Filtration2.CompatibleOppositePairs x x') :
+theorem exists_measureLattice {J : Type} {x x' : J → Filtration2 L} (h : Filtration2.CompatibleOppositePairs x x') :
     ∃ C : MeasureLattice (J → ℝ) L, (∀ j a, C.cell {p | a ≤ p j} = (x j).step a ∧ C.cell {p | a ≤ -p j} = (x' j).step a) ∧
       ∀ S, (∀ j, Filtration2.IsCellSplit (x j) (x' j) S) → C.IsCellSplit S := by
-  have hCellSpec := fun j => (h.of_equiv2 j).compatible_elements_closed
+  have hSplitClosed := fun j => (h.isOpposite j).compatible_elements_closed
   let K : Sublattice L :=
     { carrier := {S | ∀ j, Filtration2.IsCellSplit (x j) (x' j) S}
-      supClosed' := fun _ hS _ hT j => (hCellSpec j).2.2.1 (hS j) (hT j)
-      infClosed' := fun _ hS _ hT j => (hCellSpec j).2.2.2.1 (hS j) (hT j) }
+      supClosed' := fun _ hS _ hT j => (hSplitClosed j).2.2.1 (hS j) (hT j)
+      infClosed' := fun _ hS _ hT j => (hSplitClosed j).2.2.2.1 (hS j) (hT j) }
   have closed : ValuedLattice.valClosure (K : Set L) ⊆ K := fun S hS j =>
-    (hCellSpec j).2.2.2.2 fun ε hε => (hS ε hε).imp fun _ hT => ⟨hT.1 j, hT.2⟩
-  have mem : ∀ j a, (x j).step a ∈ K := fun j a i => (h.eval_pairing_cancels i j).1 a
-  have mem' : ∀ j a, (x' j).step a ∈ K := fun j a i => (h.eval_pairing_cancels i j).2 a
-  obtain ⟨Ω, _, C, cells, cut⟩ := exists_cell_decomposition (K := K) (fun j => (hCellSpec j).1) (fun j => (hCellSpec j).2.1) closed
-  have step := fun j a => cells _ (step_mem_center_of_opposite closed (h.of_equiv2 j) (mem j) (mem' j) (fun _ hS => hS j) a)
+    (hSplitClosed j).2.2.2.2 fun ε hε => (hS ε hε).imp fun _ hT => ⟨hT.1 j, hT.2⟩
+  have mem : ∀ j a, (x j).step a ∈ K := fun j a i => (h.cancelsOnSteps i j).1 a
+  have mem' : ∀ j a, (x' j).step a ∈ K := fun j a i => (h.cancelsOnSteps i j).2 a
+  obtain ⟨Ω, _, C, cells, cut⟩ := exists_cell_decomposition (K := K) (fun j => (hSplitClosed j).1) (fun j => (hSplitClosed j).2.1) closed
+  have step := fun j a => cells _ (step_mem_center_of_opposite closed (h.isOpposite j) (mem j) (mem' j) (fun _ hS => hS j) a)
   have hCellMem := fun j a =>
-    cells _ (step_mem_center_of_opposite closed (h.of_equiv2 j).symm (mem' j) (mem j) (fun _ hS => (hS j).symm) a)
-  choose f measurable_coe_real cell using fun j => exists_model_at_tower_stage C (x j) (step j)
-  exact ⟨C.comap2 (fun ω j => f j ω) (Measurable.of_eval measurable_coe_real),
-    fun j a => ⟨cell j a, cell_neg_level_set_of_opposite C (h.of_equiv2 j) (hCellMem j) (measurable_coe_real j) (cell j) a⟩,
-    fun S hS E hE => cut S hS _ (Measurable.of_eval measurable_coe_real hE)⟩
+    cells _ (step_mem_center_of_opposite closed (h.isOpposite j).symm (mem' j) (mem j) (fun _ hS => (hS j).symm) a)
+  choose f hMeasF cell using fun j => exists_real_level_set_model C (x j) (step j)
+  exact ⟨C.pushforward (fun ω j => f j ω) (Measurable.of_eval hMeasF),
+    fun j a => ⟨cell j a, cell_neg_level_set_of_opposite C (h.isOpposite j) (hCellMem j) (hMeasF j) (cell j) a⟩,
+    fun S hS E hE => cut S hS _ (Measurable.of_eval hMeasF hE)⟩
 
 end AuxiliaryTheory.MeasureLatticeRepresentation

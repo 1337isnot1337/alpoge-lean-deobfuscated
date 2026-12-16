@@ -35,7 +35,7 @@ theorem scheme_conclusion_of_branch_inputs (a : OptimalSubvarietyInputs) (y : Li
         (StepFiber (BoxCombinatorics.piPower j (B.X r)) (BoxCombinatorics.scale2 (stateAt (MixedShimura2.co M) ((S.C B.D).θ M))) 𝒢 (0 : Fin 0 → ℂ)) := fun j => by
     obtain ⟨E, e, p, -⟩ := scale2 B.D j
     obtain ⟨B', rfl⟩ := am (g * j) E
-    obtain ⟨M₀, m0, z⟩ := MixedShimura2.FrobeniusData.conj2 (lm (g * j)) (zp (g * j))
+    obtain ⟨M₀, m0, z⟩ := MixedShimura2.EventuallyOnPositiveMultiples.conj2 (lm (g * j)) (zp (g * j))
     have m := Nat.mul_pos h.level2.1 m0
     have hMulRight := h.level2.2.1.mul_right M₀
     obtain ⟨h', z⟩ := z (M * M₀) m (dvd_mul_left _ _)

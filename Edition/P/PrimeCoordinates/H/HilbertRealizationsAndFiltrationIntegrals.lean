@@ -1,7 +1,7 @@
 /- Reading edition
-Extends compatible filtration pairs through Hilbert space limits and constructs an
-integral realizing products of admissible functions as pairings and almost everywhere sums
-as certified sums.
+Closes Hilbert realizations of filtration pairs under sums, differences, ℝ≥0-scaling
+and limits. For finite measure n and compatible monotone E matching n.real (Iic s),
+builds Integral J with pairings ∫ φ * ψ ∂n and a.e. sum, ℝ≥0-scaling and equality.
 -/
 
 module
@@ -20,22 +20,22 @@ variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} 
 
 section Rep
 variable {H ι : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H] (E : ι → EquivariantFiltrationPair a) (e : ι → H)
-inductive DegreeCompatible : EquivariantFiltrationPair a → H → Prop
-  | gen (i) : DegreeCompatible (E i) (e i)
-  | sum {A B C f g} : IsCompatibleDecomposition A B C → DegreeCompatible A f → DegreeCompatible B g → DegreeCompatible C (f + g)
-  | diff {A B C f g} : IsCompatibleDecomposition A B C → DegreeCompatible A f → DegreeCompatible C g → DegreeCompatible B (g - f)
-  | smul {A f} (c : ℝ≥0) : DegreeCompatible A f → DegreeCompatible (c • A) ((c : ℝ) • f)
-  | lim {A : ℕ → EquivariantFiltrationPair a} {f : ℕ → H} {B g} : (∀ k, DegreeCompatible (A k) (f k)) → HasTaggedMatrixLimit A B →
-      (∀ W, (∀ k, Compatible3 (A k) W) → Compatible3 B W) → Tendsto f atTop (𝓝 g) → DegreeCompatible B g
+inductive HilbertRealization : EquivariantFiltrationPair a → H → Prop
+  | gen (i) : HilbertRealization (E i) (e i)
+  | sum {A B C f g} : IsCompatibleDecomposition A B C → HilbertRealization A f → HilbertRealization B g → HilbertRealization C (f + g)
+  | diff {A B C f g} : IsCompatibleDecomposition A B C → HilbertRealization A f → HilbertRealization C g → HilbertRealization B (g - f)
+  | smul {A f} (c : ℝ≥0) : HilbertRealization A f → HilbertRealization (c • A) ((c : ℝ) • f)
+  | lim {A : ℕ → EquivariantFiltrationPair a} {f : ℕ → H} {B g} : (∀ k, HilbertRealization (A k) (f k)) → HasPairLimit A B →
+      (∀ W, (∀ k, Compatible3 (A k) W) → Compatible3 B W) → Tendsto f atTop (𝓝 g) → HilbertRealization B g
 variable {E e} {A B W : EquivariantFiltrationPair a} {f g w : H}
-theorem DegreeCompatible.realizations_compatible (h : DegreeCompatible E e A f) (hW : ∀ i, Compatible3 (E i) W) : Compatible3 A W := by
+theorem HilbertRealization.realizations_compatible (h : HilbertRealization E e A f) (hW : ∀ i, Compatible3 (E i) W) : Compatible3 A W := by
   induction h with
   | gen i => exact hW i
   | sum hs _ _ h₁ h₂ => exact hs.realizations_compatible h₁ h₂
   | diff hs _ _ h₁ h₂ => exact hs.compatible_right_of_sum h₁ h₂
   | smul c _ h₁ => exact compatible_smul_left h₁ c
   | lim _ _ hc _ h₁ => exact hc W h₁
-theorem DegreeCompatible.pairing_eq_inner_of_generators (h : DegreeCompatible E e A f) (hW : ∀ i, Compatible3 (E i) W) (hw : ∀ i, pairing4 (E i) W = ⟪e i, w⟫_ℝ) :
+theorem HilbertRealization.pairing_eq_inner_of_generators (h : HilbertRealization E e A f) (hW : ∀ i, Compatible3 (E i) W) (hw : ∀ i, pairing4 (E i) W = ⟪e i, w⟫_ℝ) :
     pairing4 A W = ⟪f, w⟫_ℝ := by
   induction h with
   | gen i => exact hw i
@@ -49,15 +49,15 @@ theorem DegreeCompatible.pairing_eq_inner_of_generators (h : DegreeCompatible E 
     exact tendsto_nhds_unique (hl.pairing4 W) (by simpa only [h₁] using hf.inner tendsto_const_nhds)
 variable (hc : ∀ i j, Compatible3 (E i) (E j)) (he : ∀ i j, pairing4 (E i) (E j) = ⟪e i, e j⟫_ℝ)
 include hc he
-theorem DegreeCompatible.pair2 (h : DegreeCompatible E e A f) (h' : DegreeCompatible E e B g) : Compatible3 A B ∧ pairing4 A B = ⟪f, g⟫_ℝ := by
+theorem HilbertRealization.pair2 (h : HilbertRealization E e A f) (h' : HilbertRealization E e B g) : Compatible3 A B ∧ pairing4 A B = ⟪f, g⟫_ℝ := by
   have h₁ : ∀ i, Compatible3 (E i) B := fun i => (h'.realizations_compatible fun j => hc j i).symm
   refine ⟨h.realizations_compatible h₁, h.pairing_eq_inner_of_generators h₁ fun i => ?_⟩
   rw [pairing_comm2, h'.pairing_eq_inner_of_generators (fun j => hc j i) fun j => he j i, real_inner_comm]
-theorem DegreeCompatible.dist_eq2 (h : DegreeCompatible E e A f) (h' : DegreeCompatible E e B g) : dist (A.f 0) (B.f 0) = dist f g := by
+theorem HilbertRealization.dist_eq2 (h : HilbertRealization E e A f) (h' : HilbertRealization E e B g) : dist (A.f 0) (B.f 0) = dist f g := by
   rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, dist_sq_eq_pairing_expansion, (h.pair2 hc he h).2, (h'.pair2 hc he h').2,
     (h.pair2 hc he h').2, dist_eq_norm, norm_sub_sq_real, real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq]
   ring
-theorem is_closed_realizable_vectors : IsClosed {f | ∃ A, DegreeCompatible E e A f} := by
+theorem is_closed_realizable_vectors : IsClosed {f | ∃ A, HilbertRealization E e A f} := by
   refine IsSeqClosed.isClosed fun f g hf hg => ?_
   choose A hA using hf
   have hCauchyAtZero : CauchySeq fun k => (A k).f 0 := by
@@ -71,8 +71,8 @@ end Rep
 variable {n : Measure ℝ}
 structure Integral (a : GroupAction2 (finitaryGL p) M) (n : Measure ℝ) where
   I : (ℝ → ℝ) → EquivariantFiltrationPair a
-  compat : ∀ {φ ψ}, IsAdmissibleExtension n φ → IsAdmissibleExtension n ψ → Compatible3 (I φ) (I ψ)
-  pairing2 : ∀ {φ ψ}, IsAdmissibleExtension n φ → IsAdmissibleExtension n ψ → pairing4 (I φ) (I ψ) = ∫ x, φ x * ψ x ∂n
+  compat : ∀ {φ ψ}, IsNonnegL2 n φ → IsNonnegL2 n ψ → Compatible3 (I φ) (I ψ)
+  pairing2 : ∀ {φ ψ}, IsNonnegL2 n φ → IsNonnegL2 n ψ → pairing4 (I φ) (I ψ) = ∫ x, φ x * ψ x ∂n
 
 theorem inner_to_lp_eq_integral_mul {φ ψ : ℝ → ℝ} (hφ : MemLp φ 2 n) (hψ : MemLp ψ 2 n) :
     ⟪hφ.toLp φ, hψ.toLp ψ⟫_ℝ = ∫ x, φ x * ψ x ∂n := by
@@ -84,7 +84,7 @@ theorem inner_to_lp_eq_integral_mul {φ ψ : ℝ → ℝ} (hφ : MemLp φ 2 n) (
 theorem exists_representation [IsFiniteMeasure n] (E : ℝ → EquivariantFiltrationPair a) (hc : ∀ s t, Compatible3 (E s) (E t))
     (hle : ∀ s t, s ≤ t → Le (E s) (E t)) (hip : ∀ s t, s ≤ t → pairing4 (E s) (E t) = n.real (Iic s)) :
     ∃ J : Integral a n, (∀ t, Eqv (J.I ((Iic t).indicator 1)) (E t)) ∧
-      ∀ W, (∀ t, Compatible3 (E t) W) → ∀ φ, IsAdmissibleExtension n φ → Compatible3 (J.I φ) W := by
+      ∀ W, (∀ t, Compatible3 (E t) W) → ∀ φ, IsNonnegL2 n φ → Compatible3 (J.I φ) W := by
   let e : ℝ → Lp ℝ 2 n := fun t => indicator2 n (measurableSet_Iic (a := t))
   have hInnerOfLe : ∀ s t, s ≤ t → ⟪e s, e t⟫_ℝ = n.real (Iic s) := fun s t hst => by
     simp only [e, indicator2]
@@ -93,7 +93,7 @@ theorem exists_representation [IsFiniteMeasure n] (E : ℝ → EquivariantFiltra
     rcases le_total s t with h | h
     · rw [hip s t h, hInnerOfLe s t h]
     · rw [pairing_comm2, hip t s h, real_inner_comm, hInnerOfLe t s h]
-  have hex : ∀ f : Lp ℝ 2 n, 0 ≤ᵐ[n] f → ∃ A, DegreeCompatible E e A f := fun f hf => by
+  have hex : ∀ f : Lp ℝ 2 n, 0 ≤ᵐ[n] f → ∃ A, HilbertRealization E e A f := fun f hf => by
     refine closed_cone_of_Ioc_indicators (is_closed_realizable_vectors hc he) ?_ ?_ ?_ hf
     · rintro f ⟨A, hA⟩ g ⟨B, hB⟩
       exact ⟨_, .sum (is_sum_box (hA.pair2 hc he hB).1) hA hB⟩
@@ -102,14 +102,14 @@ theorem exists_representation [IsFiniteMeasure n] (E : ℝ → EquivariantFiltra
     · intro s t hst
       obtain ⟨V, hV⟩ := hle s t hst
       refine ⟨V, ?_⟩
-      convert DegreeCompatible.diff hV (.gen s) (.gen t) using 1
+      convert HilbertRealization.diff hV (.gen s) (.gen t) using 1
       rw [eq_sub_iff_add_eq, add_comm]
       simp only [e, indicator2]
       rw [← indicatorConstLp_disjoint_union _ _ _ _ (Iic_disjoint_Ioc le_rfl)]
       congr 1
       exact Iic_union_Ioc_eq_Iic hst
-  have hex' : ∀ φ, ∃ A, ∀ h : IsAdmissibleExtension n φ, DegreeCompatible E e A (h.1.toLp φ) := fun φ => by
-    by_cases h : IsAdmissibleExtension n φ
+  have hex' : ∀ φ, ∃ A, ∀ h : IsNonnegL2 n φ, HilbertRealization E e A (h.1.toLp φ) := fun φ => by
+    by_cases h : IsNonnegL2 n φ
     · obtain ⟨A, hA⟩ := hex (h.1.toLp φ) (by filter_upwards [h.1.coeFn_toLp, h.2] with x h₁ h₂ using h₁ ▸ h₂)
       exact ⟨A, fun _ => hA⟩
     · exact ⟨E 0, fun h' => absurd h' h⟩
@@ -117,26 +117,26 @@ theorem exists_representation [IsFiniteMeasure n] (E : ℝ → EquivariantFiltra
   refine ⟨⟨I, fun hφ hψ => ((hI _ hφ).pair2 hc he (hI _ hψ)).1,
     fun hφ hψ => ((hI _ hφ).pair2 hc he (hI _ hψ)).2.trans (inner_to_lp_eq_integral_mul _ _)⟩, fun t => ?_,
     fun W hW φ hφ => (hI φ hφ).realizations_compatible hW⟩
-  have hφ : IsAdmissibleExtension n ((Iic t).indicator 1) := (IsAdmissibleExtension.const zero_le_one).indicator3 measurableSet_Iic
-  have r₁ : DegreeCompatible E e (I _) (e t) := hI _ hφ
-  have r₂ : DegreeCompatible E e (E t) (e t) := .gen t
+  have hφ : IsNonnegL2 n ((Iic t).indicator 1) := (IsNonnegL2.const zero_le_one).indicator3 measurableSet_Iic
+  have r₁ : HilbertRealization E e (I _) (e t) := hI _ hφ
+  have r₂ : HilbertRealization E e (E t) (e t) := .gen t
   refine eqv_of_pairing_expansion_nonpos (r₁.pair2 hc he r₂).1 ?_
   rw [(r₁.pair2 hc he r₁).2, (r₂.pair2 hc he r₂).2, (r₁.pair2 hc he r₂).2]
   linarith
 
 namespace Integral
 variable (J : Integral a n) {φ ψ χ : ℝ → ℝ}
-theorem sum_certificate_of_ae_add (hφ : IsAdmissibleExtension n φ) (hψ : IsAdmissibleExtension n ψ) (hχ : IsAdmissibleExtension n χ) (h : ∀ᵐ x ∂n, χ x = φ x + ψ x) :
+theorem sum_certificate_of_ae_add (hφ : IsNonnegL2 n φ) (hψ : IsNonnegL2 n ψ) (hχ : IsNonnegL2 n χ) (h : ∀ᵐ x ∂n, χ x = φ x + ψ x) :
     IsCompatibleDecomposition (J.I φ) (J.I ψ) (J.I χ) := by
-  have key : ∀ {ω}, IsAdmissibleExtension n ω → pairing4 (J.I χ) (J.I ω) = pairing4 (J.I φ) (J.I ω) + pairing4 (J.I ψ) (J.I ω) := fun hω => by
-    rw [J.pairing2 hχ hω, J.pairing2 hφ hω, J.pairing2 hψ hω, ← integral_add (hφ.integrable_mul_comp hω) (hψ.integrable_mul_comp hω)]
+  have key : ∀ {ω}, IsNonnegL2 n ω → pairing4 (J.I χ) (J.I ω) = pairing4 (J.I φ) (J.I ω) + pairing4 (J.I ψ) (J.I ω) := fun hω => by
+    rw [J.pairing2 hχ hω, J.pairing2 hφ hω, J.pairing2 hψ hω, ← integral_add (hφ.integrable_prod hω) (hψ.integrable_prod hω)]
     refine integral_congr_ae ?_
     filter_upwards [h] with x hx
     rw [hx, add_mul]
   exact sum_certificate_of_pairings (J.compat hφ hψ) (J.compat hφ hχ) (J.compat hψ hχ) (key hφ) (key hψ) (key hχ)
-theorem eqv_smul (c : ℝ≥0) (hφ : IsAdmissibleExtension n φ) (hψ : IsAdmissibleExtension n ψ) (h : ∀ᵐ x ∂n, ψ x = c * φ x) :
+theorem eqv_smul (c : ℝ≥0) (hφ : IsNonnegL2 n φ) (hψ : IsNonnegL2 n ψ) (h : ∀ᵐ x ∂n, ψ x = c * φ x) :
     Eqv (J.I ψ) (c • J.I φ) := by
-  have key : ∀ {ω}, IsAdmissibleExtension n ω → pairing4 (J.I ψ) (J.I ω) = c * pairing4 (J.I φ) (J.I ω) := fun hω => by
+  have key : ∀ {ω}, IsNonnegL2 n ω → pairing4 (J.I ψ) (J.I ω) = c * pairing4 (J.I φ) (J.I ω) := fun hω => by
     rw [J.pairing2 hψ hω, J.pairing2 hφ hω, ← integral_const_mul]
     refine integral_congr_ae ?_
     filter_upwards [h] with x hx
@@ -144,7 +144,7 @@ theorem eqv_smul (c : ℝ≥0) (hφ : IsAdmissibleExtension n φ) (hψ : IsAdmis
   refine eqv_of_pairing_expansion_nonpos (compatible_smul_right (J.compat hψ hφ) c) ?_
   rw [pairing_smul_left, pairing_smul_right, pairing_smul_right, key hψ, pairing_comm2 (J.I φ) (J.I ψ), key hφ]
   linarith
-theorem torsion_eq_iff_mod_eq (hφ : IsAdmissibleExtension n φ) (hψ : IsAdmissibleExtension n ψ) (h : ψ =ᵐ[n] φ) : Eqv (J.I ψ) (J.I φ) := by
+theorem eqv_of_ae_eq (hφ : IsNonnegL2 n φ) (hψ : IsNonnegL2 n ψ) (h : ψ =ᵐ[n] φ) : Eqv (J.I ψ) (J.I φ) := by
   simpa only [EquivariantFiltrationPair.one_smul3] using J.eqv_smul 1 hφ hψ (h.mono fun x hx => by simpa using hx)
 end Integral
 

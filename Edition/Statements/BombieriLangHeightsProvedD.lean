@@ -10,8 +10,8 @@ import P.AdditionalResults.S.SingleModuleImportPart3
 namespace PolynomialModel
 
 theorem definitions_eq :
-    @BombieriLangHeights.Arithmetic.VojtaInequality.SchemeSetting.SearchProcedure = @_root_.ArithmeticCore.V.SchemeSetting2.SearchProcedure2 ∧
-    @BombieriLangHeights.Arithmetic.VojtaInequality.SchemeSetting.SearchProcedure.val = @_root_.ArithmeticCore.V.SchemeSetting2.SearchProcedure2.val ∧
+    @BombieriLangHeights.Arithmetic.VojtaInequality.SchemeSetting.SearchProcedure = @_root_.ArithmeticCore.V.SchemeSetting2.SignedPolynomialCode ∧
+    @BombieriLangHeights.Arithmetic.VojtaInequality.SchemeSetting.SearchProcedure.val = @_root_.ArithmeticCore.V.SchemeSetting2.SignedPolynomialCode.val ∧
     @BombieriLangHeights.Arithmetic.Hyperbolic.Space = @_root_.ArithmeticCore.Hyperbolic2.ComplexVec ∧
     @BombieriLangHeights.Arithmetic.SearchHeights.zerosOf = @_root_.ArithmeticCore.SearchHeights2.commonZerosAtParameter :=
   ⟨rfl, rfl, rfl, rfl⟩

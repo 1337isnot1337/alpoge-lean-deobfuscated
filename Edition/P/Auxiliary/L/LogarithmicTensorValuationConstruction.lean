@@ -1,6 +1,6 @@
 /- Reading edition
-Evaluates a functional on tensors pushed along their labels and proves the bounds and
-multiplicative identities needed to construct a logarithmic tensor valuation.
+For a normalized multiplicative functional, defines labeled height by pushforward
+and derives a sum bound using tensor powers. Its logarithm gives a tensor valuation.
 -/
 
 module
@@ -22,7 +22,7 @@ variable {P V : Type} {X Y : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fin
 def labeledHeight (φ : TensorRestrictions.FiniteTensor ℚ P → ℝ) (y : V → P) (T : (∀ v, X v) → ℚ) : ℝ :=
     φ (TensorRestrictions.ofFunction (push y T))
 
-variable (h : TensorRestrictions.SubFamily φ) (y : V → P)
+variable (h : TensorRestrictions.NormMultFunctional φ) (y : V → P)
 include h
 
 theorem labeledHeight_nonneg (T : (∀ v, X v) → ℚ) : 0 ≤ labeledHeight φ y T := h.nonneg2 _
@@ -31,21 +31,21 @@ theorem labeledHeight_zero : labeledHeight φ y (0 : (∀ v, X v) → ℚ) = 0 :
 
 theorem one_le_labeledHeight {T : (∀ v, X v) → ℚ} (hT : T ≠ 0) : 1 ≤ labeledHeight φ y T := by
   obtain ⟨t, ht⟩ := Function.ne_iff.1 hT
-  exact h.one_le_height _ (fun _ => t) ht
+  exact h.one_le_of_ne_zero _ (fun _ => t) ht
 
 theorem labeledHeight_mono {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (H : RatRestricts S T) : labeledHeight φ y S ≤ labeledHeight φ y T :=
-  h.upper_companion (H.push y)
+  h.mono_ofFunction (H.push y)
 
 theorem labeledHeight_tensor (S : (∀ v, X v) → ℚ) (T : (∀ v, Y v) → ℚ) :
     labeledHeight φ y (tensor2 S T) = labeledHeight φ y S * labeledHeight φ y T := by
   refine Eq.trans (le_antisymm ?_ ?_) (h.mul' (push y S) (push y T))
-  · exact h.sub2 (fun _ x => (fun v => (x v).1, fun v => (x v).2)) fun _ => rfl
-  · exact h.sub2 (fun _ x v => (x.1 v, x.2 v)) fun _ => rfl
+  · exact h.mono_of_subst (fun _ x => (fun v => (x v).1, fun v => (x v).2)) fun _ => rfl
+  · exact h.mono_of_subst (fun _ x v => (x.1 v, x.2 v)) fun _ => rfl
 
-theorem labeledHeight_tensorPow (T : (∀ v, X v) → ℚ) (n : ℕ) : labeledHeight φ y (scale2 n T) = labeledHeight φ y T ^ n := by
+theorem labeledHeight_tensorPow (T : (∀ v, X v) → ℚ) (n : ℕ) : labeledHeight φ y (tensorPow n T) = labeledHeight φ y T ^ n := by
   refine Eq.trans (le_antisymm ?_ ?_) (h.pow (push y T) n)
-  · exact h.sub2 (fun _ x i v => x v i) fun _ => rfl
-  · exact h.sub2 (fun _ x v i => x i v) fun _ => rfl
+  · exact h.mono_of_subst (fun _ x i v => x v i) fun _ => rfl
+  · exact h.mono_of_subst (fun _ x v i => x i v) fun _ => rfl
 
 theorem labeledHeight_sum_le {ι : Type} (s : Finset ι) (W : ι → (∀ v, X v) → ℚ) :
     labeledHeight φ y (∑ i ∈ s, W i) ≤ ∑ i ∈ s, labeledHeight φ y (W i) := by
@@ -56,7 +56,7 @@ theorem labeledHeight_sum_le {ι : Type} (s : Finset ι) (W : ι → (∀ v, X v
 omit y in
 theorem labeledHeight_push {V' : Type} [Fintype V'] [DecidableEq V'] (f : V → V') (T : (∀ v, X v) → ℚ) (y : V' → P) :
     labeledHeight φ y (push f T) = labeledHeight φ (y ∘ f) T :=
-  le_antisymm (h.sub2 (fun _ x v => x (f v) v) fun _ => rfl) (h.sub2 (fun _ x _ => x) fun _ => rfl)
+  le_antisymm (h.mono_of_subst (fun _ x v => x (f v) v) fun _ => rfl) (h.mono_of_subst (fun _ x _ => x) fun _ => rfl)
 
 theorem labeledHeight_le_one_of_constant (T : (∀ v, X v) → ℚ) (hy : ∀ u v, y u = y v) : labeledHeight φ y T ≤ 1 := by
   obtain ⟨p, hp⟩ : ∃ p, ∀ v, y v = p := by
@@ -81,12 +81,12 @@ theorem labeledHeight_add_le_max_mul [Nonempty V] {S T : (∀ v, X v) → ℚ} (
   have hk' : k + (n - k) = n := by have := mem_range.1 hk; omega
   have hunit : labeledHeight φ y (diagonalIndicator (A := powersetCard k (univ : Finset (Fin n))) univ) ≤ u ^ n := by
     rw [hu, ← labeledHeight_tensorPow h]
-    refine labeledHeight_mono h y ((diagonal_le_of_card_le (B := Fin n → Bool) _ ?_).trans (tensorPow_diagonal _ n).2).upper_companion
+    refine labeledHeight_mono h y ((diagonal_le_of_card_le (B := Fin n → Bool) _ ?_).trans (tensorPow_diagonal _ n).2).toRatRestricts
     simpa using Nat.choose_le_two_pow n k
   refine (labeledHeight_mono h y (hres k)).trans ?_
   rw [labeledHeight_tensor h, labeledHeight_tensor h, labeledHeight_tensorPow h, labeledHeight_tensorPow h, mul_pow, mul_comm (m ^ n)]
   have hS0 := labeledHeight_nonneg h y S
-  have hPowBound := labeledHeight_nonneg h y T
+  have hTNonneg := labeledHeight_nonneg h y T
   calc _ ≤ u ^ n * (m ^ k * m ^ (n - k)) := by gcongr; exacts [le_max_left .., le_max_right ..]
     _ = u ^ n * m ^ n := by rw [← pow_add, hk']
 
@@ -115,6 +115,6 @@ noncomputable def logTensorValuation : TensorValuation P where
     gcongr
     rcases max_choice (labeledHeight φ y S) (labeledHeight φ y T) with H | H <;> rw [H]
     exacts [le_max_left .., le_max_right ..]
-  preservesRelation2 T y hy := log_labeledHeight_eq_zero_of_constant h y T hy
+  constLabel_zero T y hy := log_labeledHeight_eq_zero_of_constant h y T hy
 
 end AuxiliaryTheory.RationalPoint2

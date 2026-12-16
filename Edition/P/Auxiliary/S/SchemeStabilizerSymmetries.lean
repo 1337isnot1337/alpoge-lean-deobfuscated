@@ -41,7 +41,7 @@ theorem slice_invariant_of_perm_and_maps {V : Type} {X Λ : V → Type} [Fintype
   · rw [slice_eq_zero_of_counts_ne c T h, slice_eq_zero_of_counts_ne c T fun h' => h fun v => (hn v).symm.trans (h' v)]
 
 variable {ρ κ : Type} [Fintype ρ] [Fintype κ] {I : Finset BinaryIndex} {E : Finset ℝ} {j n : ℕ}
-  {s : Scheme2 BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
+  {s : PathScheme BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
 
 def permuteWordPositions (g : Equiv.Perm (Fin (2 ^ j))) : Equiv.Perm (SchemeAlphabet ρ κ I j) :=
   (Equiv.refl _).prodCongr (g.arrowCongr (Equiv.refl _))

@@ -19,7 +19,7 @@ theorem dist_finsetBoxSum_le_sum_dist {X σ : Type} [MetricSpace X] [MetricCone 
   | nil => simp
   | cons a l ih =>
     simp only [List.map_cons, List.foldr_cons, List.sum_cons]
-    exact (dist_box_eq_of_compatible _ _ _ _).trans (add_le_add le_rfl ih)
+    exact (dist_box_le_add_dist _ _ _ _).trans (add_le_add le_rfl ih)
 
 theorem nondegenerate_coord3 {k N : ℕ} [NeZero N] {E : SampleDomain → Fin k → ZMod N} (hE : Uniform2 E) (a : Fin k) :
     Uniform2 fun ω => E ω a :=
@@ -59,7 +59,7 @@ theorem modulus_strictAnti_on_chain {n : ℕ} {q : ℕ → ℕ} {J : ℝ} (hInde
     · exact step.trans (ih h (by omega))
     · exact step
 
-theorem chain_name_ne_of_index_ne {n : ℕ} {q : ℕ → ℕ} [∀ i, NeZero (q i)] (c : ImportedChain n q) {J : ℝ} (hIndexJ : 1 < J)
+theorem chain_name_ne_of_index_ne {n : ℕ} {q : ℕ → ℕ} [∀ i, NeZero (q i)] (c : BoxChain n q) {J : ℝ} (hIndexJ : 1 < J)
     (hq : ∀ i < n, (q (i + 1) : ℝ) * J ^ 45 ≤ q i) (hTwoLeQ2 : ∀ i, 2 ≤ q i) {a b : ℕ} (hab : a ≠ b) (ha : a ≤ n)
     (hb : b ≤ n) : c.name a ≠ c.name b := by
   intro h
@@ -74,7 +74,7 @@ theorem chain_name_ne_of_index_ne {n : ℕ} {q : ℕ → ℕ} [∀ i, NeZero (q 
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense]
 
-theorem smul_transfer {n : ℕ} {l : ℝ≥0} {η : ℝ} {D : WeightedSupportSystem W} (L : OrderedLevels D η l) (h : PrimeCoordinates.Orthogonal2 p η l)
+theorem smul_transfer {n : ℕ} {l : ℝ≥0} {η : ℝ} {D : WeightedSupportSystem W} (L : OrderedLevels D η l) (h : PrimeCoordinates.WindowParams p η l)
     {F : SampleDomain → Fin n → ZMod (p ^ n)} (hF : Uniform2 F) (g : RenamingGroup) : g • scaledLevelSum L n F = scaledLevelSum L n (rename2 g F) := by
   rw [scaledLevelSum, scaledLevelSum, smul_finset_box_sum]
   refine congrArg _ (funext fun a => ?_)
@@ -82,11 +82,11 @@ theorem smul_transfer {n : ℕ} {l : ℝ≥0} {η : ℝ} {D : WeightedSupportSys
   rfl
 
 theorem scaled_level_dist_le_half {n : ℕ} {l θ R : ℝ≥0} {t J η : ℝ} {D : WeightedSupportSystem W} (L : OrderedLevels D η l)
-    (h : PrimeCoordinates.Orthogonal2 p η l) (hN : CutParameters p n l θ R t J) {j : ℕ} (hj : j ≤ n) {A C : SampleDomain → ZMod (p ^ n)}
+    (h : PrimeCoordinates.WindowParams p η l) (hN : CutParameters p n l θ R t J) {j : ℕ} (hj : j ≤ n) {A C : SampleDomain → ZMod (p ^ n)}
     (hA : Uniform2 A) (hC : Uniform2 C) (hτ : prob (fun ω => A ω ≠ C ω) ≤ 2 * J⁻¹ ^ 3) :
     dist (lowerScaleNN η l • (L.G j).up n A) (lowerScaleNN η l • (L.G j).up n C) ≤ 1 / 2 := by
   have r := (L.good j).up_properties h hj
-  have hIndexJ : 16 ≤ J := by nlinarith [hN.partitionEntropy.2.1, hN.partitionEntropy.2.2]
+  have hIndexJ : 16 ≤ J := by nlinarith [hN.logModulusBounds.2.1, hN.logModulusBounds.2.2]
   have hi : J⁻¹ ≤ 1 / 16 := by
     rw [inv_eq_one_div]
     exact one_div_le_one_div_of_le (by norm_num) hIndexJ
@@ -99,16 +99,16 @@ theorem scaled_level_dist_le_half {n : ℕ} {l θ R : ℝ≥0} {t J η : ℝ} {D
   have m := dist_le_entropy_of_approx_le (eqv_smul r.1.eqv (lowerScaleNN η l)) (app_le_app_iff.1 (r.2.2.1.smul (lowerScaleNN η l))) hA hC hτ hτ2
   have hcard : Real.log (Fintype.card (ZMod (p ^ n))) ≤ J := by
     rw [ZMod.card, Nat.cast_pow, Real.log_pow]
-    exact hN.partitionEntropy.1.trans hN.partitionEntropy.2.2
+    exact hN.logModulusBounds.1.trans hN.logModulusBounds.2.2
   have hlo : (lowerScaleNN η l : ℝ) ≤ l := by
     rw [lowerScaleNN, Real.coe_toNNReal']
     refine max_le ?_ l.2
     unfold lo
-    nlinarith [h.hEtaNonneg3, l.2]
+    nlinarith [h.eta_pos, l.2]
   have hsq : √(Real.binEntropy (2 * J⁻¹ ^ 3) + 2 * J⁻¹ ^ 3 * Real.log (Fintype.card (ZMod (p ^ n)))) ≤
       √(Real.binEntropy (2 * J⁻¹ ^ 3) + 2 * J⁻¹ ^ 3 * J) :=
     Real.sqrt_le_sqrt (by gcongr)
-  have f := hN.conditionalEntropy_le_error_bound
+  have f := hN.scaled_binEntropy_bound
   have s0 := Real.sqrt_nonneg (Real.binEntropy (2 * J⁻¹ ^ 3) + 2 * J⁻¹ ^ 3 * J)
   have s1 := Real.sqrt_nonneg
     (Real.binEntropy (2 * J⁻¹ ^ 3) + 2 * J⁻¹ ^ 3 * Real.log (Fintype.card (ZMod (p ^ n))))
@@ -119,11 +119,11 @@ end ShearedChainTransferBound
 
 theorem shifted_box_estimate : ShearedChainTransferBound := by
   intro p _ _ W _ n l θ R t J η δ D L q _ c I u i v E hN hP hq hTwoLeQ2 hI hu hA hv hE hF2
-  have hIndexJ : 16 ≤ J := by nlinarith [hN.partitionEntropy.2.1, hN.partitionEntropy.2.2]
+  have hIndexJ : 16 ≤ J := by nlinarith [hN.logModulusBounds.2.1, hN.logModulusBounds.2.2]
   have hJ1 : (1 : ℝ) < J := by linarith
   have hi1 : (i : ℕ) + 1 ≤ n := i.2
-  have hVertexLeft := (c.top_and_neg_decomposition i).1
-  have hVertexRight := (c.top_and_neg_decomposition i).2
+  have hVertexLeft := (c.box_endpoints i).1
+  have hVertexRight := (c.box_endpoints i).2
   set g := (c.box i).g v with hg
   have hRenaming : Renaming g.1 I := by
     refine ((c.box i).reindex2 v).mono ?_
@@ -148,7 +148,7 @@ theorem shifted_box_estimate : ShearedChainTransferBound := by
     rw [hVertexLeft, hVertexRight] at this
     exact this
   have hDetermined : ∀ a : ℕ, a ≤ n → determinedBy (c.X a) (restrictTo I) := fun a ha =>
-    RenamingInvariance.pair_index_mutual_dependence ((coord_dependsOn_singleton _ _).mono
+    RenamingInvariance.determinedBy_restrictTo_of_dependsOn ((coord_dependsOn_singleton _ _).mono
       (Finset.coe_subset.2 (Finset.singleton_subset_iff.2 (hI a ha))))
   have hXs : ∀ {k : ℕ} (f : Fin k → ℕ), (∀ a, f a ≤ n) →
       determinedBy (fun ω a => project2 (p ^ n) (lift2 (c.X (f a))) ω) (restrictTo I) := fun f hf ω ω' e =>
@@ -160,7 +160,7 @@ theorem shifted_box_estimate : ShearedChainTransferBound := by
     TowerApproximation.indep_of_determined_left hF2 fun ω ω' e => by unfold shearAndTruncate; rw [e]
   have hDetInverse : determinedBy (restrictTo I) (rename2 g⁻¹ (restrictTo I)) := by
     have d : determinedBy (rename2 g (restrictTo I)) (restrictTo I) :=
-      RenamingInvariance.pair_index_mutual_dependence (Locality.dependsOn_rename hRenaming fun ω ω' e =>
+      RenamingInvariance.determinedBy_restrictTo_of_dependsOn (Locality.dependsOn_rename hRenaming fun ω ω' e =>
         funext fun m => e m (Finset.mem_coe.2 m.2))
     simpa only [inv_rename_cancel] using EquivariantIndependence.determinedBy_rename d g⁻¹
   have hF : Uniform2 (rename2 g⁻¹ (shearAndTruncate E i v)) := hB.rename2 g⁻¹

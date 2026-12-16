@@ -27,7 +27,7 @@ def joinedRays : ImportedModel ℚ (RatFunc ℚ) where
   x := ![1, RatFunc.X]
   x_zero := rfl
   x_ne b := by fin_cases b <;> simp [RatFunc.X_ne_zero]
-  auxProof := by
+  coordinatesGenerateField := by
     exact top_unique ((RatFunc.adjoin_X (K := ℚ)).symm.le.trans
       (IntermediateField.adjoin.mono ℚ _ _ (Set.singleton_subset_iff.2 (Set.mem_range.2 ⟨1, rfl⟩))))
 

@@ -133,13 +133,13 @@ theorem sum_map_range_eq_sum_fin {β : Type} [AddCommMonoid β] {n : ℕ} {f : F
 
 variable {g r l t : ℕ}
 
-def e721402 (g r l : ℕ) : Fin ((r ^ g * r ^ g) ^ l) ≃ (Fin l → LayeredIndex (Fin g) r) :=
+def decodeIndexEquiv (g r l : ℕ) : Fin ((r ^ g * r ^ g) ^ l) ≃ (Fin l → LayeredIndex (Fin g) r) :=
   finFunctionFinEquiv.symm.trans (Equiv.piCongrRight fun _ => (clampIndex g r).symm)
 
 theorem decode_index_digits (c : Fin ((r ^ g * r ^ g) ^ l)) (j : Fin l) :
-    digit2 (r ^ g * r ^ g) c j = clampIndex g r (e721402 g r l c j) ∧
-      ∀ i : Fin g, highDigit g r c j i = (e721402 g r l c j).1 i ∧ lowDigit g r c j i = (e721402 g r l c j).2 i := by
-  refine ⟨by simp [e721402, digit2], fun i => ⟨rfl, rfl⟩⟩
+    digit2 (r ^ g * r ^ g) c j = clampIndex g r (decodeIndexEquiv g r l c j) ∧
+      ∀ i : Fin g, highDigit g r c j i = (decodeIndexEquiv g r l c j).1 i ∧ lowDigit g r c j i = (decodeIndexEquiv g r l c j).2 i := by
+  refine ⟨by simp [decodeIndexEquiv, digit2], fun i => ⟨rfl, rfl⟩⟩
 
 def decodeShift (g t l : ℕ) (d : Fin (((2 * t + 1) ^ g) ^ l)) (j : Fin l) (i : Fin g) : ℤ := decodeCentered g t d j i
 
@@ -175,7 +175,7 @@ theorem list_trace_eq_matrix_trace (M : Fin g → Fin g → ℤ) : translateWitt
   congrArg Int.toNat (sum_map_range_eq_sum_fin fun i => by simp [matrixToList])
 
 theorem encodedGram_eq (c : Fin ((r ^ g * r ^ g) ^ l)) (d : Fin (((2 * t + 1) ^ g) ^ l)) :
-    encodedGram g r l c t d = matrixToList (shiftedGramEntry (e721402 g r l c) (decodeShift g t l d)) :=
+    encodedGram g r l c t d = matrixToList (shiftedGramEntry (decodeIndexEquiv g r l c) (decodeShift g t l d)) :=
   map_range_eq_ofFn fun i => map_range_eq_ofFn fun i' => sum_map_range_eq_sum_fin fun j => by
     rw [((decode_index_digits c j).2 i).1, ((decode_index_digits c j).2 i').1]
     rfl
@@ -187,7 +187,7 @@ theorem map_algebraic_zpow (z : ℤ) : e (intPow ζ z) = e ζ ^ z := by
   obtain ⟨n, rfl | rfl⟩ := z.eq_nat_or_neg <;> simp
 
 theorem rowCoefficient_eq_row (c : Fin ((r ^ g * r ^ g) ^ l)) {M : Fin g → Fin g → ℤ} (h : ∑ i, M i i = t) :
-    e (matrixCoefficient ζ g r l c t (matrixToList M)) = row (e721402 g r l c) (e ζ) M := by
+    e (matrixCoefficient ζ g r l c t (matrixToList M)) = row (decodeIndexEquiv g r l c) (e ζ) M := by
   rw [row, h, Finset.sum_filter, matrixCoefficient, sum_map_range_eq_sum_fin (f := fun d => _) fun _ => rfl, map_sum]
   refine Finset.sum_bij (fun d _ => decodeShift g t l d) (fun d _ => (decode_box_injective_and_range.2 _).2 ⟨d, rfl⟩)
     (fun _ _ _ _ h => decode_box_injective_and_range.1 h) (fun f m => ((decode_box_injective_and_range.2 f).1 m).imp fun d h => ⟨Finset.mem_univ _, h⟩)
@@ -203,7 +203,7 @@ theorem relationRow_sum_eq_zero_iff (N : ℕ) (x : List ℕ → k) {M : Fin g �
       ∑ m : Fin l → LayeredIndex (Fin g) r, x (List.ofFn fun j => clampIndex g r (m j)) * row m (e ζ) M = 0) := by
   rw [relationRow, list_trace_eq_matrix_trace]
   split_ifs with c
-  · rw [List.map_map, ← (e721402 g r l).sum_comp, imp_iff_right c]
+  · rw [List.map_map, ← (decodeIndexEquiv g r l).sum_comp, imp_iff_right c]
     refine Eq.congr_left (sum_map_range_eq_sum_fin fun c => ?_)
     rw [← rowCoefficient_eq_row e ζ c (Int.toNat_of_nonneg h).symm, ← map_range_eq_ofFn fun j => (decode_index_digits c j).1]
     rfl
@@ -229,7 +229,7 @@ theorem exists_computable_row_equations [Primcodable AlgNumbers] [tailComplement
     obtain ⟨m, -, n'⟩ := Finset.exists_ne_zero_of_sum_ne_zero n
     obtain ⟨f, u, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero (right_ne_zero_of_mul n')
     obtain ⟨u, rfl⟩ := Finset.mem_filter.1 u
-    obtain ⟨c, rfl⟩ := (e721402 g r l).surjective m
+    obtain ⟨c, rfl⟩ := (decodeIndexEquiv g r l).surjective m
     obtain ⟨d, rfl⟩ := ((decode_box_injective_and_range (t := N)).2 f).1 (by
       simp only [intBox, Fintype.mem_piFinset, Finset.mem_Icc] at u ⊢
       intro j i

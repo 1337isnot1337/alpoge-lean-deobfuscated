@@ -74,7 +74,7 @@ theorem _root_.ArithmeticCore.Scale3.ScaleBounds3.J_le_cube : s.J ≤ s.J ^ 3 :=
   le_self_pow₀ (h.one_le_height.trans h.J) three_ne_zero
 end ScaleBounds3
 theorem _root_.ArithmeticCore.Scale3.eventually_one_le_base (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀)
-    [ArithmeticCore.Scale3.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, 1 ≤ s.base_proof n C₀ := by
+    [ArithmeticCore.Scale3.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, 1 ≤ s.baseSizeBound n C₀ := by
   filter_upwards [ArithmeticCore.Scale3.eventually_size_and_log_bounds n h,
     ArithmeticCore.Scale3.eventually_le_log 1 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))] with s hD ht
   refine Nat.one_le_iff_ne_zero.2 fun h0 => ?_

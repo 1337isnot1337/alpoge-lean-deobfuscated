@@ -11,7 +11,7 @@ import P.Auxiliary.L.LocalLawsAndBoxCouplings
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open ArithmeticCore.E (IntegerObservable JointLawApproximation HasEntropyCost)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 

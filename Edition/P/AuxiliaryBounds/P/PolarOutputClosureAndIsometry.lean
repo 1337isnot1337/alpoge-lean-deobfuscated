@@ -35,12 +35,12 @@ theorem InAdaptedPathRange.smul {u : h.W.M.F} (hu : InAdaptedPathRange h u) (t :
   obtain ⟨x, hx, rfl⟩ := hu
   by_cases ht : t = 0
   · subst ht
-    refine ⟨PartitionPath.topPath, ⟨∅, PartitionPath.topPath_adapted⟩, ?_⟩
+    refine ⟨PartitionPath.zeroPath, ⟨∅, PartitionPath.topPath_adapted⟩, ?_⟩
     rw [MetricCone.zero_smul2]
     exact h.W.embed_base_eq_zero
-  · refine ⟨x.scale_transfer_props t, ?_, h.W.scale t x ht hx⟩
+  · refine ⟨x.rescaleTime t, ?_, h.W.scale t x ht hx⟩
     obtain ⟨I, hI2⟩ := hx
-    exact ⟨I, hI2.scale_transfer_props (NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr ht))⟩
+    exact ⟨I, hI2.rescaleTime (NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr ht))⟩
 
 theorem partition_element_output {Γ : Type} {Z : SampleDomain → Γ} (hDataZ : Loc Z) : InAdaptedPathRange h (partitionValue h.W Z) := by
   exact ⟨_, partitionPath_isAdapted hDataZ, rfl⟩

@@ -1,7 +1,7 @@
 /- Reading edition
-Builds a constant saturated filtration from a finite-range filtration, identifies its
-generic fibers and jets, and bounds Gram pairings of generic fibers by the square root of
-the self-intersection pairing.
+Lifts finite-range filtrations to constant saturated ones and shows norm(c.eval p)
+= sqrt(c.intersectionPairing c) for p != 0. For infinite K, cofinite limits r of
+pairing(z, c.eval s) exist and obey q r <= pairing(c.jets g q, z^q) for det g != 0.
 -/
 
 module
@@ -22,14 +22,14 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 theorem Scaling.exists_left_const_of_finite_range {L : Type*} [CompleteValuedLattice L] {x : Filtration2 L} (hx : (Set.range x.step).Finite) (a : ℝ) :
     ∃ ε > 0, ∀ s ∈ Set.Ioc (a - ε) a, x.step s = x.step a := by
   have fin : ((val '' Set.range x.step) \ {val (x.step a)}).Finite := (hx.image _).sdiff
-  obtain ⟨l, hl, controlled_approx_of_same_point⟩ := (nhdsLT_basis a).eventually_iff.1
+  obtain ⟨l, hl, hValAvoid⟩ := (nhdsLT_basis a).eventually_iff.1
     ((x.tendsto_val_step_left a).eventually (fin.isClosed.isOpen_compl.mem_nhds fun h => h.2 rfl))
   refine ⟨a - l, sub_pos.2 hl, fun s hs => ?_⟩
   rcases hs.2.eq_or_lt with rfl | lt
   · rfl
   have e : val (x.step s) = val (x.step a) := by
     by_contra ne
-    exact controlled_approx_of_same_point ⟨by simpa using hs.1, lt⟩ ⟨Set.mem_image_of_mem _ (Set.mem_range_self s), ne⟩
+    exact hValAvoid ⟨by simpa using hs.1, lt⟩ ⟨Set.mem_image_of_mem _ (Set.mem_range_self s), ne⟩
   exact (ValuedLattice.eq_of_le_of_val_le (x.anti lt.le) e.le).symm
 
 private theorem le_of_forall_pos_le_add_mul {a b C : ℝ} (h : ∀ δ > 0, a ≤ b + C * δ) : a ≤ b := by
@@ -44,7 +44,7 @@ def constOfFiniteRange (y : M.F) (hy : (Set.range y.step).Finite) : SaturatedFil
   step a := SaturatedFamily.const (y.step a)
   fin := (hy.image SaturatedFamily.const).subset (Set.range_subset_iff.2 fun a => ⟨_, ⟨a, rfl⟩, rfl⟩)
   deg _ := (SaturatedFamily.const_finiteDegree_and_degree_zero _).1
-  anti _ _ h _ := sigmaTensor_mono fun _ => y.anti h
+  anti _ _ h _ := productSub_mono fun _ => y.anti h
   left a := (Scaling.exists_left_const_of_finite_range hy a).imp fun _ h => ⟨h.1, fun s hs => congrArg _ (h.2 s hs)⟩
   low := (Filtration2.boundedStep_of_finite_range hy).low.imp fun _ => congrArg _
   high := (Filtration2.boundedStep_of_finite_range hy).high.imp fun _ => congrArg _
@@ -75,8 +75,8 @@ theorem tendsto_gram_genericFiber_const (y : M.F) (hy) : Tendsto (fun s : OnePoi
 theorem exists_tendsto_gram_genericFiber (z : M.F) :
     ∃ r, Tendsto (fun s : OnePoint K => pairing2 z (c.eval2 (point2 s))) cofinite (𝓝 r) := by
   refine cauchy_map_iff_exists_tendsto.1 (Metric.cauchy_iff.2 ⟨map_neBot, fun ε hε => ?_⟩)
-  obtain ⟨y, hy, -, controlled_approx_of_same_point⟩ := z.exists_finite_step_approx (ε := ε / 4 / (√(c.intersectionPairing c) + 1)) (by positivity)
-  rw [lt_div_iff₀ (by positivity)] at controlled_approx_of_same_point
+  obtain ⟨y, hy, -, hDistLt⟩ := z.exists_finite_step_approx (ε := ε / 4 / (√(c.intersectionPairing c) + 1)) (by positivity)
+  rw [lt_div_iff₀ (by positivity)] at hDistLt
   refine ⟨Metric.ball ((constOfFiniteRange y hy).intersectionPairing c) (ε / 2), ?_, fun u hu v hvMem =>
     (dist_triangle_right u v _).trans_lt ((add_lt_add hu hvMem).trans_eq (add_halves ε))⟩
   rw [mem_map]
@@ -92,17 +92,17 @@ theorem mul_limit_le_gram_jets {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0)
     (hr : Tendsto (fun s : OnePoint K => pairing2 z (c.eval2 (point2 s))) cofinite (𝓝 r)) (q : ℕ) :
     q * r ≤ pairing2 (c.jets g hg q) (coordinateFiltration fun _ => z) := by
   refine le_of_forall_pos_le_add_mul (C := q * √(c.intersectionPairing c) + norm2 (c.jets g hg q) * √q) fun δ hδ => ?_
-  obtain ⟨y, hy, -, controlled_approx_of_same_point⟩ := z.exists_finite_step_approx hδ
+  obtain ⟨y, hy, -, hDistZyLt⟩ := z.exists_finite_step_approx hδ
   have h₁ : r - (constOfFiniteRange y hy).intersectionPairing c ≤ √(c.intersectionPairing c) * δ :=
     le_of_tendsto' (hr.sub (c.tendsto_gram_genericFiber_const y hy)) fun s =>
-      (c.gram_sub_le_sqrt_pairing_mul_dist z y s).trans (mul_le_mul_of_nonneg_left controlled_approx_of_same_point.le (Real.sqrt_nonneg _))
+      (c.gram_sub_le_sqrt_pairing_mul_dist z y s).trans (mul_le_mul_of_nonneg_left hDistZyLt.le (Real.sqrt_nonneg _))
   have h₂ := (jet_rankScalingMap hg q).scaled_intersectionPairing_le_inner (c := constOfFiniteRange y hy) (c' := c) (x := (constOfFiniteRange y hy).jets g hg q)
     (y := c.jets g hg q) (fun _ => rfl) fun _ => rfl
   rw [jets_constOfFiniteRange, inner_comm] at h₂
   have sum : dist (coordinateFiltration fun _ : Fin q => y) (coordinateFiltration fun _ => z) ≤ √q * δ := by
     rw [← Real.sqrt_sq dist_nonneg, dist_coordinateFiltration_sq, Finset.sum_const, Finset.card_fin, nsmul_eq_mul,
       Real.sqrt_mul q.cast_nonneg, Real.sqrt_sq dist_nonneg, dist_comm]
-    exact mul_le_mul_of_nonneg_left controlled_approx_of_same_point.le (Real.sqrt_nonneg _)
+    exact mul_le_mul_of_nonneg_left hDistZyLt.le (Real.sqrt_nonneg _)
   have h₃ := (inner_sub_le_norm_mul_dist (c.jets g hg q) _ _).trans (mul_le_mul_of_nonneg_left sum (normOf_nonneg _))
   have h₄ := mul_le_mul_of_nonneg_left h₁ (q.cast_nonneg (α := ℝ))
   linarith

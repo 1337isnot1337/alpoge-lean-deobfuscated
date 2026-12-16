@@ -18,7 +18,7 @@ public import P.PrimeCoordinates.T.TransportedFamilyWeightsAndGramIdentities
 open scoped BigOperators
 noncomputable section
 namespace ZetaTheory.WittFrameConstruction.WittCoordinates2.WittVectors
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ZetaTheory.WittFrameConstruction
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ZetaTheory.WittFrameConstruction
 open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
 open AuxiliaryTheory.PrimeCoordinates (Uniform2 uniform_fibers_surjective_add_hom)
 

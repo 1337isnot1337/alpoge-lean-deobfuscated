@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes breakpoint minimality, scaling compatibility, vanishing radius bounds, and
-eventual pair bounds for partition path approximations, and obtains a limiting rank with
-exponential scaling.
+Re-exports Transfer2 results for canonicalConfig into PlanarValuation, covering minimal
+breakpoints, scaling and reflection, vanishing radius, eventual pair and disjoint-union
+matrixPair bounds, plus existence and reflection of limit ranks with exponential tag scaling.
 -/
 
 module
@@ -21,12 +21,12 @@ namespace AuxiliaryTheory.PlanarValuation
 
 variable {I I' : Finset BinaryIndex} {x : PartitionPath BinaryIndex} {j : ℕ}
 
-theorem breakpoints_valid_of_adapted (hx : x.IsAdapted2) : IsBreakpointSet x (minimalBreakpoints x) :=
+theorem breakpoints_valid_of_adapted (hx : x.IsFinitelyAdapted) : IsBreakpointSet x (minimalBreakpoints x) :=
     Transfer2.breakpoints_valid_of_adapted hx
 theorem breakpoints_subset {E : Finset ℝ} (h : IsBreakpointSet x E) : minimalBreakpoints x ⊆ E := Transfer2.breakpoints_subset h
-theorem top_path_approximation_trivial : (canonicalConfig I j PartitionPath.topPath).IsBasis2 := Transfer2.top_path_approximation_trivial
-theorem approx_scaled_path_eqv (hx : x.IsAdapted2) {y : ℝ} (hy : 0 ≤ y) : (canonicalConfig I j (shift3 x y)).Eqv
-    ((canonicalConfig I j x).scale_transfer_props y) :=
+theorem zero_path_approximation_trivial : (canonicalConfig I j PartitionPath.zeroPath).EqvIdentity := Transfer2.zero_path_approximation_trivial
+theorem approx_scaled_path_eqv (hx : x.IsFinitelyAdapted) {y : ℝ} (hy : 0 ≤ y) : (canonicalConfig I j (scaleOrTop x y)).Eqv
+    ((canonicalConfig I j x).scaleGeometryAndWeights y) :=
   Transfer2.approx_scaled_path_eqv hx hy
 theorem approx_dual_eqv : (canonicalConfig I j x).reflect2.Eqv (canonicalConfig I j x) := Transfer2.approx_dual_eqv
 theorem tendsto_radius_bound_zero (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) : Tendsto (fun j =>
@@ -49,7 +49,7 @@ theorem eventual_disjoint_path_estimate (F : Flat) (hd : Disjoint I I') {ι κ :
       (fun i => ((canonicalConfig I j (a i).c.1).mul (canonicalConfig I' j (a i).c.2)).up (a i).h) m).ex F 1
     P ≤ η * Q ∧ Q ≤ η * P := Transfer2.eventual_disjoint_path_estimate F hd b a m hb ha hη
 
-theorem exists_eigen_rank_limit (F : Flat) : ∃ r, IsLimitRelation F r ∧ r.IsEigen := Transfer2.exists_eigen_rank_limit F
+theorem exists_eigen_rank_limit (F : Flat) : ∃ r, IsLimitRelation F r ∧ r.IsTagHomogeneous := Transfer2.exists_eigen_rank_limit F
 
 theorem IsLimitRelation.reflect2 {F F' : Flat} (hm : IsVerticalReflection F F') {r} (h : IsLimitRelation F r) :
     IsLimitRelation F' r.reflect2 :=

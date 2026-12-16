@@ -1,7 +1,7 @@
 /- Reading edition
-Defines stacked and Boolean-shifted pairing systems, shows rank subadditivity over sum
-types, and derives a polynomial inequality relating limits of stacked exponential values
-to single-copy limits.
+For l > 0, eventually nonempty types, and vanishing radii, proves stackedSystem has
+ultralimit N bounded below via rank subadditivity from boolShiftSystem limit T, pair
+limit P, and E = exp β. For T>=0, E,P>0, n+1<=EP, (n+1)P^n(T-EP-(n+1)/(EP)) <= N.
 -/
 
 module
@@ -52,32 +52,32 @@ theorem rank_add_sum_le_comp_injective (b : R) (a : ι → C) {e : μ → ι} (h
   linarith
 end rank
 
-theorem eigen_tag_shift_eq_exp_mul {C R : Type} {r : TaggedMatrixRank C R} (hr : r.IsEigen) (b : Tag R) (c : C) (h : ℝ) :
+theorem eigen_tag_shift_eq_exp_mul {C R : Type} {r : TaggedMatrixRank C R} (hr : r.IsTagHomogeneous) (b : Tag R) (c : C) (h : ℝ) :
     r.one2 b ⟨c, h⟩ = Real.exp h * r.one2 b ⟨c, 0⟩ := by
   have key := hr.col (fun _ : Unit => b) (fun _ : Unit => ⟨c, 0⟩) 1 h
   simpa [Function.comp_def, Tag.up, OrderedMatrixRank.one2] using key
 
-def stackedSystem {A : Type} [Fintype A] (l : ℝ) (c : Compatibility A) (n : ℕ) : WeightedTensor :=
-  matrixPair l (fun _ : Unit => Compatibility.stack fun _ : Fin (n + 1) => Compatibility.basis2 A)
-    (fun i : Fin (n + 1) => Compatibility.stack fun p => if p = i then Compatibility.basis2 A else c) fun _ _ => 1
+def stackedSystem {A : Type} [Fintype A] (l : ℝ) (c : WeightedTensorFamily A) (n : ℕ) : WeightedTensor :=
+  matrixPair l (fun _ : Unit => WeightedTensorFamily.stack fun _ : Fin (n + 1) => WeightedTensorFamily.basis2 A)
+    (fun i : Fin (n + 1) => WeightedTensorFamily.stack fun p => if p = i then WeightedTensorFamily.basis2 A else c) fun _ _ => 1
 
-def boolShiftSystem {A : Type} [Fintype A] (l : ℝ) (c : Compatibility A) (β : ℝ) : WeightedTensor :=
-  matrixPair l (fun _ : Unit => Compatibility.basis2 A) (fun o : Bool => if o then c.up β else Compatibility.basis2 A) fun _ _ => 1
+def boolShiftSystem {A : Type} [Fintype A] (l : ℝ) (c : WeightedTensorFamily A) (β : ℝ) : WeightedTensor :=
+  matrixPair l (fun _ : Unit => WeightedTensorFamily.basis2 A) (fun o : Bool => if o then c.up β else WeightedTensorFamily.basis2 A) fun _ _ => 1
 
-def selectiveStack {A P : Type} [Fintype A] [Fintype P] (c : Compatibility A) (f : P → Bool) : Compatibility (P → A) :=
-  Compatibility.stack fun p => if f p then c else Compatibility.basis2 A
+def selectiveStack {A P : Type} [Fintype A] [Fintype P] (c : WeightedTensorFamily A) (f : P → Bool) : WeightedTensorFamily (P → A) :=
+  WeightedTensorFamily.stack fun p => if f p then c else WeightedTensorFamily.basis2 A
 
-theorem selective_stack_up_eq {A P : Type} [Fintype A] [Fintype P] (c : Compatibility A) (f : P → Bool) (l β : ℝ) :
+theorem selective_stack_up_eq {A P : Type} [Fintype A] [Fintype P] (c : WeightedTensorFamily A) (f : P → Bool) (l β : ℝ) :
     (selectiveStack c f).up (l * ∑ p, if f p then β else 0) =
-      Compatibility.stack fun p => if f p then c.up (l * β) else Compatibility.basis2 A := by
+      WeightedTensorFamily.stack fun p => if f p then c.up (l * β) else WeightedTensorFamily.basis2 A := by
   rw [selectiveStack, mul_sum, ← stack_up_eq_up_sum]
   congr 1
   funext p
   cases f p <;> simp [up_zero]
 
-theorem selective_stack_radius_le {A P : Type} [Fintype A] [Fintype P] (c : Compatibility A) (f : P → Bool) :
+theorem selective_stack_radius_le {A P : Type} [Fintype A] [Fintype P] (c : WeightedTensorFamily A) (f : P → Bool) :
     (selectiveStack c f).radius2 ≤ Fintype.card P * c.radius2 := by
-  refine (Compatibility.radius_stack_le_sum _).trans ?_
+  refine (WeightedTensorFamily.radius_stack_le_sum _).trans ?_
   rw [← nsmul_eq_mul, ← card_univ]
   refine sum_le_card_nsmul _ _ _ fun p _ => ?_
   cases f p
@@ -85,11 +85,11 @@ theorem selective_stack_radius_le {A P : Type} [Fintype A] [Fintype P] (c : Comp
   · simp
 
 variable (F : Flat) {S : Type} (𝒰 : Ultrafilter S) {𝒜 : S → Type} [∀ σ, Fintype (𝒜 σ)] {l P : ℝ}
-  {c : ∀ σ, Compatibility (𝒜 σ)}
+  {c : ∀ σ, WeightedTensorFamily (𝒜 σ)}
 
 theorem tendsto_selective_stack_ex {ι : Type} [Fintype ι] [DecidableEq ι] (hA : ∀ᶠ σ in (𝒰 : Filter S), Nonempty (𝒜 σ))
-    (hl : 0 < l) (hP : Tendsto (fun σ => (pair2 l (Compatibility.basis2 _) (c σ)).ex F l) 𝒰 (𝓝 P)) (f : ι → Bool) :
-    Tendsto (fun σ => (pair2 l (Compatibility.stack fun _ : ι => Compatibility.basis2 (𝒜 σ)) (selectiveStack (c σ) f)).ex F l) 𝒰
+    (hl : 0 < l) (hP : Tendsto (fun σ => (pair2 l (WeightedTensorFamily.basis2 _) (c σ)).ex F l) 𝒰 (𝓝 P)) (f : ι → Bool) :
+    Tendsto (fun σ => (pair2 l (WeightedTensorFamily.stack fun _ : ι => WeightedTensorFamily.basis2 (𝒜 σ)) (selectiveStack (c σ) f)).ex F l) 𝒰
       (𝓝 (∏ p, if f p then P else 1)) := by
   simp only [selectiveStack, pair_ex_stack]
   refine tendsto_finsetProd _ fun p _ => ?_
@@ -99,16 +99,16 @@ theorem tendsto_selective_stack_ex {ι : Type} [Fintype ι] [DecidableEq ι] (hA
 
 theorem exists_stack_limit_inequality (hA : ∀ᶠ σ in (𝒰 : Filter S), Nonempty (𝒜 σ)) (hl : 0 < l)
     (hc : Tendsto (fun σ => (c σ).radius2) 𝒰 (𝓝 0))
-    (hP : Tendsto (fun σ => (pair2 l (Compatibility.basis2 _) (c σ)).ex F l) 𝒰 (𝓝 P)) {β T : ℝ}
+    (hP : Tendsto (fun σ => (pair2 l (WeightedTensorFamily.basis2 _) (c σ)).ex F l) 𝒰 (𝓝 P)) {β T : ℝ}
     (hT : Tendsto (fun σ => (boolShiftSystem l (c σ) (l * β)).ex F l) 𝒰 (𝓝 T)) (n : ℕ) :
     ∃ N, Tendsto (fun σ => (stackedSystem l (c σ) n).ex F l) 𝒰 (𝓝 N) ∧
       T ^ (n + 1) + (n + 1) * (Real.exp β * P) ^ n ≤ Real.exp β ^ n * N + (Real.exp β * P + 1) ^ (n + 1) := by
   have hFamilyAux := tendsto_selective_stack_ex F 𝒰 (ι := Fin (n + 1)) hA hl hP
   obtain ⟨r, hr, hshift⟩ := exists_eigen_rank_ultralimit F 𝒰 hl (fun (f : Fin (n + 1) → Bool) σ => selectiveStack (c σ) f)
-    (fun (_ : Unit) σ => Compatibility.stack fun _ : Fin (n + 1) => Compatibility.basis2 (𝒜 σ))
-    (fun f => squeeze_zero (fun _ => Compatibility.radius_nonneg _) (fun σ => selective_stack_radius_le _ f)
+    (fun (_ : Unit) σ => WeightedTensorFamily.stack fun _ : Fin (n + 1) => WeightedTensorFamily.basis2 (𝒜 σ))
+    (fun f => squeeze_zero (fun _ => WeightedTensorFamily.radius_nonneg _) (fun σ => selective_stack_radius_le _ f)
         (by simpa using hc.const_mul _))
-    (fun _ => squeeze_zero (fun _ => Compatibility.radius_nonneg _) (fun σ => Compatibility.radius_stack_le_sum _)
+    (fun _ => squeeze_zero (fun _ => WeightedTensorFamily.radius_nonneg _) (fun σ => WeightedTensorFamily.radius_stack_le_sum _)
         (by simp [basis_radius]))
     fun f _ => ⟨_, (hFamilyAux f).eventually_le_const (lt_add_one _)⟩
   let a : (Fin (n + 1) → Bool) → Tag (Fin (n + 1) → Bool) := fun f => ⟨f, ∑ p, if f p then β else 0⟩
@@ -128,8 +128,8 @@ theorem exists_stack_limit_inequality (hA : ∀ᶠ σ in (𝒰 : Filter S), None
     simp [h]
   have hTPowLower : T ^ (n + 1) ≤ r.onesRank (fun _ : Unit => ⟨(), 0⟩) a := by
     refine le_of_tendsto_of_tendsto' (hT.pow _) (hr (fun _ : Unit => ⟨(), 0⟩) a fun _ _ => 1) fun σ => ?_
-    have h := matrix_pair_ex_pow_le_stack F (P := Fin (n + 1)) l hl (Compatibility.basis2 (𝒜 σ))
-      fun o : Bool => if o then (c σ).up (l * β) else Compatibility.basis2 _
+    have h := matrix_pair_ex_pow_le_stack F (P := Fin (n + 1)) l hl (WeightedTensorFamily.basis2 (𝒜 σ))
+      fun o : Bool => if o then (c σ).up (l * β) else WeightedTensorFamily.basis2 _
     simpa only [Fintype.card_fin, mul_zero, neg_zero, up_zero, a, selective_stack_up_eq, boolShiftSystem] using h
   refine ⟨r.onesRank (fun _ : Unit => ⟨(), 0⟩) fun i => ⟨e i, 0⟩, ?_, ?_⟩
   · refine (hr (fun _ : Unit => ⟨(), 0⟩) (fun i => ⟨e i, 0⟩) fun _ _ => 1).congr fun σ => ?_

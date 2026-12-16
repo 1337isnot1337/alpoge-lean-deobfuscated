@@ -99,7 +99,7 @@ theorem mono (a : OptimalSubvarietyInputs) {𝒯} (b : MixedShimura2.ThetaFamily
   rw [← h2 k.1]
   exact (hs k).trans (by rw [Pi.smul_apply, smul_eq_mul]; ring)
 
-theorem coordinate_comparison_holds (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) : CoordinateComparisonAndActionGraphs := fun g => MixedShimura2.FrobeniusData.mono (a.b.frobBase g) fun M _ ⟨c, 𝒮, hg⟩ r 𝔲 D _ B κ _ θ 𝒯 b => by
+theorem coordinate_comparison_holds (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) : CoordinateComparisonAndActionGraphs := fun g => MixedShimura2.EventuallyOnPositiveMultiples.mono (a.b.frobBase g) fun M _ ⟨c, 𝒮, hg⟩ r 𝔲 D _ B κ _ θ 𝒯 b => by
   have hBoundAux := a.b.hMLeB2 g r M c 𝒮 hg
   obtain ⟨_, m⟩ := (a.b.hDefMatrix g r M c 𝒮 hg).1
   obtain ⟨N, hN⟩ := MixedShimura2.C.exists_common_monomial_degree D

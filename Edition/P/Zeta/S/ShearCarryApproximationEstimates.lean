@@ -199,9 +199,9 @@ theorem filtered_shifted_shear_stack {w : ZeroEstimates.Setup2} {sc : InfiniteDe
       ((1 : ℝ≥0) • partitionValue w.A.toEquivariantModel fun o => e.shearCarryIndicator v (X o))) ≤ _
     refine (dist_triangle _ (AuxiliaryTheory.MetricCone.box (coneSum Finset.univ u)
       ((1 : ℝ≥0) • partitionValue w.A.toEquivariantModel fun o => e.shearCarryIndicator v (X o))) _).trans ?_
-    have h1 := AuxiliaryTheory.EffectiveMixedShimuraModelForm.cone_dist_box_left_le (coneSum Finset.univ u) p
+    have h1 := AuxiliaryTheory.GrowthScaleModels.cone_dist_box_left_le (coneSum Finset.univ u) p
       ((1 : ℝ≥0) • partitionValue w.A.toEquivariantModel fun o => e.shearCarryIndicator v (X o))
-    have h2 := AuxiliaryTheory.EffectiveMixedShimuraModelForm.cone_dist_box_left_le ((1 : ℝ≥0) • partitionValue w.A.toEquivariantModel fun o => e.shearCarryIndicator v (X o))
+    have h2 := AuxiliaryTheory.GrowthScaleModels.cone_dist_box_left_le ((1 : ℝ≥0) • partitionValue w.A.toEquivariantModel fun o => e.shearCarryIndicator v (X o))
       (coneSum Finset.univ u) (coneSum Finset.univ fun α => (ζ α).Y fun o => e.shearMatrix v (X o) α)
     rw [AuxiliaryTheory.MetricCone.box_comm _ (coneSum Finset.univ u), AuxiliaryTheory.MetricCone.box_comm _ (coneSum Finset.univ _)] at h2
     have hTPos : 0 < sc.T := lt_of_lt_of_le (by positivity) hT.1

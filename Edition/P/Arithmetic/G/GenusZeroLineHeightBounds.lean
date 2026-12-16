@@ -13,7 +13,7 @@ variable {K L : Type} [Field K] [IsAlgClosed K] [Field L] [Algebra K L] [hasGrap
 
 theorem const (x : Place2 K L) {w : L} (h : ∀ P : Place2 K L, P.1 w ≤ 1) : w = algebraMap K L (x.ev w) := by
   classical
-  have : w - algebraMap K L (x.ev w) ∈ combinedStageValue (-point2 x) := mem_riemann_roch_iff_valuation_le.2 fun P => by
+  have : w - algebraMap K L (x.ev w) ∈ riemannRochSpace (-point2 x) := mem_riemann_roch_iff_valuation_le.2 fun P => by
     by_cases e : P = x
     · subst e
       simpa using valuation_le_exp_pred_of_lt (n := 0) (P.valuation_sub_ev_lt_one (h P))
@@ -21,14 +21,14 @@ theorem const (x : Place2 K L) {w : L} (h : ∀ P : Place2 K L, P.1 w ≤ 1) : w
   rwa [riemann_roch_eq_bot_of_degree_neg (by simp), Submodule.mem_bot, sub_eq_zero] at this
 
 omit [IsAlgClosed K] [hasGraphSizeBound K L] in
-theorem le_one_of_ne_pole3 {x P : Place2 K L} {t : L} (h : t ∈ combinedStageValue (point2 x)) (e : P ≠ x) : P.1 t ≤ 1 := by
+theorem le_one_of_ne_pole3 {x P : Place2 K L} {t : L} (h : t ∈ riemannRochSpace (point2 x)) (e : P ≠ x) : P.1 t ≤ 1 := by
   classical
   simpa [Finsupp.single_apply, e, Ne.symm e] using mem_riemann_roch_iff_valuation_le.1 h P
 
 omit [IsAlgClosed K] [hasGraphSizeBound K L] in
 theorem ev_algebraMap3 (P : Place2 K L) (a : K) : P.ev (algebraMap K L a) = a := P.ev_eq_of_residue (by simp)
 
-theorem wittForm {x : Place2 K L} {t z u : L} (ht : t ∈ combinedStageValue (point2 x)) (hValNeg4 : x.ord2 t = -1) (hz : z ∈ combinedStageValue (point2 x))
+theorem wittForm {x : Place2 K L} {t z u : L} (ht : t ∈ riemannRochSpace (point2 x)) (hValNeg4 : x.ord2 t = -1) (hz : z ∈ riemannRochSpace (point2 x))
     (ou : x.ord2 u = 1) (e : x.ev (z * u) = 1) : x.ev (t⁻¹ / u) ≠ 0 ∧
       ∃ c, ∀ P ≠ x, P.ev z = x.ev (t⁻¹ / u) * P.ev t + c := by
   have t0 : t ≠ 0 := fun h => by simp [h, Place2.ord2] at hValNeg4
@@ -62,7 +62,7 @@ theorem wittForm {x : Place2 K L} {t z u : L} (ht : t ∈ combinedStageValue (po
   rw [← this]
   ring
 
-theorem ev_ne_zero_and_differences {m : ℕ} {x : Place2 K L} {y : Fin m → Place2 K L} {t : L} {Δ : QuadraticRecursion K L} {b : Set K} (ht : t ∈ combinedStageValue (point2 x))
+theorem ev_ne_zero_and_differences {m : ℕ} {x : Place2 K L} {y : Fin m → Place2 K L} {t : L} {Δ : QuadraticRecursion K L} {b : Set K} (ht : t ∈ riemannRochSpace (point2 x))
     (hValNeg4 : x.ord2 t = -1) (ap : IsDistinctPoints x y) (G : Δ.Good 0 x) (w : Δ.SupportedIn 0 x y b) : x.ev (t⁻¹ / Δ.u) ≠ 0 ∧
       ∀ j j', ∃ p ∈ b, ∃ q ∈ b, x.ev (t⁻¹ / Δ.u) * ((y j).ev t - (y j').ev t) = p - q := by
   obtain ⟨hz, -, e⟩ := G.pole 1 (by simp)

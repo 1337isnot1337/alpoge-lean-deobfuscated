@@ -29,13 +29,13 @@ namespace ExhaustiveFamily
 variable (ex : ExhaustiveFamily U I E)
 include ex
 
-theorem eventually_local {x : PartitionPath BinaryIndex} (hx : x.ImportedChain) : ∀ᶠ a in (U : Filter ι), Local2 (I a) (E a) x := by
+theorem eventually_local {x : PartitionPath BinaryIndex} (hx : x.IsPosAdapted) : ∀ᶠ a in (U : Filter ι), Local2 (I a) (E a) x := by
   obtain ⟨I₀, hI⟩ := hx.1
   obtain ⟨E₀, hE⟩ := exists_breakpoint_set hx.1
   filter_upwards [ex.names I₀, ex.levels E₀ hE.1] with a h₁ h₂
   exact ⟨hx, PartitionPathRenaming.mono8 hI h₁, hE.mono h₂ (ex.pos a)⟩
 
-theorem valid [DecidableEq ρ] [Finite κ] {s : Scheme2 BinaryIndex ρ κ} (hs : s.IsStandard PartitionPath.ImportedChain) :
+theorem valid [DecidableEq ρ] [Finite κ] {s : PathScheme BinaryIndex ρ κ} (hs : s.IsStandard PartitionPath.IsPosAdapted) :
     ∀ᶠ a in (U : Filter ι), s.IsStandard (Local2 (I a) (E a)) := by
   filter_upwards [eventually_all.2 fun i => ex.eventually_local (hs.1 i)] with a ha using ⟨ha, hs.2⟩
 
@@ -53,7 +53,7 @@ variable [Fintype ρ] [DecidableEq ρ] [Fintype κ] [Fintype ρ'] [DecidableEq �
   {J : Functional BinaryIndex} {ℓ : ℕ}
 
 namespace admissibleDefect
-variable {I : Finset BinaryIndex} {E : Finset ℝ} {f : Functional BinaryIndex} (h : admissibleDefect I E f J ℓ) {s : Scheme2 BinaryIndex ρ κ}
+variable {I : Finset BinaryIndex} {E : Finset ℝ} {f : Functional BinaryIndex} (h : admissibleDefect I E f J ℓ) {s : PathScheme BinaryIndex ρ κ}
   (hs : s.IsStandard (Local2 I E))
 include h hs
 
@@ -63,10 +63,10 @@ theorem val_sum_le_log_card {c : ρ → κ} (hc : ∀ j j', s.v j' (c j) = if j'
   rw [← h.2.2 (fun j => s.x (c j)) (fun j => s.β (c j)) hd]
   refine PreservesSchemeData.le h.1.mono (is_standard_diagonal hd _) hs (e := Equiv.refl ρ) ⟨fun j i => ?_, fun _ => rfl,
     fun _ => rfl⟩
-  simp [Scheme2.diagonal2, Matrix.one_apply, hc]
+  simp [PathScheme.diagonal, Matrix.one_apply, hc]
 
-theorem field_point_ext_of_base_change {t : Scheme2 BinaryIndex ρ' κ'} (ht : t.IsStandard (Local2 I E)) {c : ℝ}
-    (e : f (t.sum2 s) = f (s.sum2 s) + c) : f t = f s + c := by
+theorem field_point_ext_of_base_change {t : PathScheme BinaryIndex ρ' κ'} (ht : t.IsStandard (Local2 I E)) {c : ℝ}
+    (e : f (t.directSum s) = f (s.directSum s) + c) : f t = f s + c := by
   have h₁ := h.2.1 t s ht hs
   have h₂ := h.2.1 s s hs hs
   linarith
@@ -78,7 +78,7 @@ def ultralimitFunctional (U : Ultrafilter ι) (f : ι → Functional BinaryIndex
 variable {f : ι → Functional BinaryIndex} (h : ∀ᶠ a in (U : Filter ι), admissibleDefect (I a) (E a) (f a) J ℓ)
 include h
 
-theorem tendsto_ultralimitFunctional {s : Scheme2 BinaryIndex ρ κ}
+theorem tendsto_ultralimitFunctional {s : PathScheme BinaryIndex ρ κ}
     (hs : ∀ᶠ a in (U : Filter ι), s.IsStandard (Local2 (I a) (E a))) :
     Tendsto (fun a => f a s) U (𝓝 (ultralimitFunctional U f s)) := by
   obtain ⟨a₀, h₀⟩ := hs.exists
@@ -88,12 +88,12 @@ theorem tendsto_ultralimitFunctional {s : Scheme2 BinaryIndex ρ κ}
   exact abs_le_max_abs_abs (ha.val_sum_le_log_card hsa hc) (ha.1.le s hsa)
 
 omit [Fintype ρ'] [DecidableEq ρ'] [Fintype κ'] in
-theorem ultralimit_eq_add_of_eventually {s : Scheme2 BinaryIndex ρ κ} {t : Scheme2 BinaryIndex ρ' κ'}
+theorem ultralimit_eq_add_of_eventually {s : PathScheme BinaryIndex ρ κ} {t : PathScheme BinaryIndex ρ' κ'}
     (hs : ∀ᶠ a in (U : Filter ι), s.IsStandard (Local2 (I a) (E a)))
     {c : ℝ} (e : ∀ᶠ a in (U : Filter ι), f a t = f a s + c) : ultralimitFunctional U f t = ultralimitFunctional U f s + c :=
   ultrafilterLimit_eq_of_tendsto (((tendsto_ultralimitFunctional h hs).add_const c).congr' (e.mono fun _ => Eq.symm))
 
-theorem ultralimit_mono_of_eventually {s : Scheme2 BinaryIndex ρ κ} {t : Scheme2 BinaryIndex ρ' κ'}
+theorem ultralimit_mono_of_eventually {s : PathScheme BinaryIndex ρ κ} {t : PathScheme BinaryIndex ρ' κ'}
     (hs : ∀ᶠ a in (U : Filter ι), s.IsStandard (Local2 (I a) (E a)))
     (ht : ∀ᶠ a in (U : Filter ι), t.IsStandard (Local2 (I a) (E a)))
     (e : ∀ᶠ a in (U : Filter ι), f a s ≤ f a t) : ultralimitFunctional U f s ≤ ultralimitFunctional U f t :=
@@ -102,7 +102,7 @@ theorem ultralimit_mono_of_eventually {s : Scheme2 BinaryIndex ρ κ} {t : Schem
 variable (ex : ExhaustiveFamily U I E)
 include ex
 
-theorem ultralimit_boxEstimates : BoxEstimates PartitionPath.ImportedChain (ultralimitFunctional U f) where
+theorem ultralimit_boxEstimates : IsAdmissibleFunctional PartitionPath.IsPosAdapted (ultralimitFunctional U f) where
   add s s' hs hs' := by
     have v := ex.valid hs
     have v' := ex.valid hs'
@@ -116,10 +116,10 @@ theorem ultralimit_boxEstimates : BoxEstimates PartitionPath.ImportedChain (ultr
     refine ultralimit_mono_of_eventually h (ex.valid hs') (ex.valid hs) ?_
     filter_upwards [h, ex.valid hs, ex.valid hs'] with a ha h₁ h₂
     exact ha.1.mono s s' p p' q h₁ h₂ hp hp' hWitness hq
-  degree_blockSum_ge s u s' hs hs' hb := by
+  sum_le_glue s u s' hs hs' hb := by
     refine ultralimit_mono_of_eventually h (ex.valid (is_standard_sum4 hs hs')) (ex.valid hb) ?_
     filter_upwards [h, ex.valid hs, ex.valid hs', ex.valid hb] with a ha h₁ h₂ h₃
-    exact ha.1.degree_blockSum_ge s u s' h₁ h₂ h₃
+    exact ha.1.sum_le_glue s u s' h₁ h₂ h₃
   move s g hs hg := by
     refine (ultralimit_eq_add_of_eventually h (ex.valid hs) (c := 0) ?_).trans (add_zero _)
     filter_upwards [h, ex.valid hs, ex.rename hg] with a ha h₁ hr
@@ -143,7 +143,7 @@ theorem ultralimit_primeDefects {P : ι → Finset ℕ}
     (primeDivisors : ∀ ℓ : ℕ, ℓ.Prime → ∀ᶠ a in (U : Filter ι), ℓ ∈ P a)
     {Δ : ι → ℕ → Functional BinaryIndex} (scaledGermValuation : ∀ a, ∀ ℓ ∈ P a, admissibleDefect (I a) (E a) (Δ a ℓ) J ℓ)
     (star : ∀ a, HasDefectEntropyBound (I a) (E a) J (P a) (Δ a)) :
-    PrimeDefects PartitionPath.ImportedChain J fun ℓ => ultralimitFunctional U fun a => Δ a ℓ := by
+    PrimeDefects PartitionPath.IsPosAdapted J fun ℓ => ultralimitFunctional U fun a => Δ a ℓ := by
   have hst (ℓ : ℕ) (hℓ : ℓ.Prime) : ∀ᶠ a in (U : Filter ι), admissibleDefect (I a) (E a) (Δ a ℓ) J ℓ :=
     (primeDivisors ℓ hℓ).mono fun a ha => scaledGermValuation a ℓ ha
   refine ⟨fun ℓ hℓ => ultralimit_boxEstimates (hst ℓ hℓ) ex, fun ℓ hℓ => ?_, fun ℓ hℓ => ?_, ?_⟩

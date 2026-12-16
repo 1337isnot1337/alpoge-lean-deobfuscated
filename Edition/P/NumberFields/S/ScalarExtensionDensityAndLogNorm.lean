@@ -27,7 +27,7 @@ private theorem comap_blockDiagonal_stack {M : FiniteRankModel.{0} ℚ} {ι κ J
     (t : Matrix κ ι ℚ) (B : M.Sub κ) :
     (SubmoduleModel.Sub.stack fun _ : J => B).comap2 (Matrix.blockDiagonal fun _ : J => t) = SubmoduleModel.Sub.stack fun _ : J =>
         B.comap2 t :=
-  SubmoduleModel.Sub.ext fun x => by simp only [SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_pi2, ScalarExtension.arithmeticAction_blockDiagonal]
+  SubmoduleModel.Sub.ext fun x => by simp only [SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_pi2, ScalarExtension.matrixAction_blockDiagonal]
 
 namespace EquivariantScalarExtension
 variable {A : ArithmeticModel} {𝔽 : Type} [Field 𝔽] [NumberField 𝔽] {ω : Basis (Fin (finrank ℚ 𝔽)) ℤ (𝓞 𝔽)}
@@ -40,8 +40,8 @@ private theorem embed_le_embed_iff {ι : Type} [Fintype ι] {S T : E.B.M.Sub ι}
     S ≤ T := by
   refine ⟨fun h => ?_, fun h => OrderHomClass.mono (E.st.e ι) h⟩
   have h1 : E.st.e ι (S ⊓ T) = E.st.e ι S := by rw [map_inf, inf_eq_left.2 h]
-  have h2 : FiniteRankModel.size2 (S ⊓ T) = FiniteRankModel.size2 S := by
-    have h3 := congrArg FiniteRankModel.size2 h1
+  have h2 : FiniteRankModel.relativeDimension (S ⊓ T) = FiniteRankModel.relativeDimension S := by
+    have h3 := congrArg FiniteRankModel.relativeDimension h1
     rw [E.st.size2, E.st.size2] at h3
     exact mul_left_cancel₀ card_fin_finrank_pos.ne' h3
   exact inf_eq_left.1 (inf_le_left.eq_of_not_lt fun hlt => (FiniteRankModel.dim_strictMono hlt).ne h2)
@@ -70,8 +70,8 @@ private theorem ext_comap {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix �
     E.ext ι (U.comap2 t) = (E.ext κ U).comap2 (t.map (algebraMap ℚ 𝔽)) :=
   E.embed_injective2 (by rw [E.st.comap, E.st_ext, E.st_ext, expand_rational_matrix_eq_blockDiag, comap_blockDiagonal_stack])
 
-private theorem dim_ext {ι : Type} [Fintype ι] (U : A.M.Sub ι) : FiniteRankModel.size2 (E.ext ι U) =
-    FiniteRankModel.size2 U := by
+private theorem dim_ext {ι : Type} [Fintype ι] (U : A.M.Sub ι) : FiniteRankModel.relativeDimension (E.ext ι U) =
+    FiniteRankModel.relativeDimension U := by
   have h := E.st.size2 (E.ext ι U)
   rw [E.st_ext, FiniteRankModel.dim_prod, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h
   exact (mul_left_cancel₀ card_fin_finrank_pos.ne' h).symm
@@ -85,7 +85,7 @@ private theorem dist_ext {ι : Type} [Fintype ι] (U V : A.M.Sub ι) :
 private theorem map_smul_one_le {ι : Type} [Fintype ι] [DecidableEq ι] (c : 𝔽) (S : E.B.M.Sub ι) :
     S.map (c • (1 : Matrix ι ι 𝔽)) ≤ S := by
   rintro _ ⟨x, hx, rfl⟩
-  rw [arithmeticAction_smul_apply, arithmeticAction_one_apply]
+  rw [matrixAction_smul_apply, matrixAction_one_apply]
   exact S.1.smul_mem c hx
 
 private theorem sum_repr_one_mul_repr_mul_basis {n : Type} [Fintype n] [DecidableEq n] (b : Basis n ℚ 𝔽)
@@ -105,10 +105,10 @@ private theorem map_injMatrix_ext_embed {ι : Type} [Fintype ι] [DecidableEq ι
   rw [E.st.map, E.st_ext]
   refine le_antisymm ?_ fun x hx => ?_
   · rintro _ ⟨v, hv, rfl⟩
-    have key : AuxiliaryTheory.act2 A.M.W (restrictScalarsMatrix E.b (basisBlockMatrix E.b ι)) v =
-        ∑ m, AuxiliaryTheory.act2 A.M.W (restrictScalarsMatrix E.b (E.b m • (1 : Matrix ι ι 𝔽))) fun p => v (p, m) := by
+    have key : AuxiliaryTheory.matrixAction A.M.W (restrictScalarsMatrix E.b (basisBlockMatrix E.b ι)) v =
+        ∑ m, AuxiliaryTheory.matrixAction A.M.W (restrictScalarsMatrix E.b (E.b m • (1 : Matrix ι ι 𝔽))) fun p => v (p, m) := by
       funext ⟨i, k⟩
-      simp only [arithmeticAction_apply, Finset.sum_apply, restrictScalarsMatrix, basisBlockMatrix, Matrix.of_apply, Matrix.smul_apply,
+      simp only [matrixAction_apply, Finset.sum_apply, restrictScalarsMatrix, basisBlockMatrix, Matrix.of_apply, Matrix.smul_apply,
         Matrix.one_apply, Algebra.leftMulMatrix_eq_repr_mul, Fintype.sum_prod_type]
       simp only [smul_eq_mul, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, map_zero,
           Finsupp.coe_zero, Pi.zero_apply,
@@ -125,7 +125,7 @@ private theorem map_injMatrix_ext_embed {ι : Type} [Fintype ι] [DecidableEq ι
   · refine ⟨fun q => E.b.repr 1 q.2 • x q.1, SubmoduleModel.Sub.mem_pi2.2 fun m =>
         (E.st.e ι S).1.smul_mem (E.b.repr 1 m) hx, ?_⟩
     funext ⟨i, k⟩
-    simp only [arithmeticAction_apply, restrictScalarsMatrix, basisBlockMatrix, Matrix.of_apply, Algebra.leftMulMatrix_eq_repr_mul,
+    simp only [matrixAction_apply, restrictScalarsMatrix, basisBlockMatrix, Matrix.of_apply, Algebra.leftMulMatrix_eq_repr_mul,
         Fintype.sum_prod_type]
     simp only [ite_mul, zero_mul, map_zero, Finsupp.coe_zero, Pi.zero_apply, zero_smul,
       apply_ite (fun y : 𝔽 => E.b.repr y k), ite_smul, Finset.sum_ite_irrel, Finset.sum_const_zero,

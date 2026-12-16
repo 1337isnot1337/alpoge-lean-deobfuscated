@@ -1,7 +1,7 @@
 /- Reading edition
-Transfers integrability through positive-part inequalities, derives recursive even-moment
-bounds for sums under mixed-moment hypotheses, and represents dominated finitely additive
-set functions by measures.
+Transfers exp and (with equal-mean probabilities and exp moments) |t|^n integrability
+under max (t - c) 0 dominance, bounds even sum moments via zero mixed moments and
+factored X_j^2, and turns finitely additive 0 ≤ q ≤ m.real into a finite measure.
 -/
 
 module
@@ -101,26 +101,26 @@ section HasAllMoments
 variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω} {f g : Ω → ℝ}
 
 structure HasAllMoments (ν : Measure Ω) (f : Ω → ℝ) : Prop where
-  measurable_coe_real : Measurable f
+  measurable_fn : Measurable f
   int : ∀ n : ℕ, Integrable (fun ω => |f ω| ^ n) ν
 
 namespace HasAllMoments
 theorem integrable2 (h : HasAllMoments ν f) : Integrable f ν :=
-  (integrable_norm_iff h.measurable_coe_real.aestronglyMeasurable).1 (by simpa using h.int 1)
+  (integrable_norm_iff h.measurable_fn.aestronglyMeasurable).1 (by simpa using h.int 1)
 
 theorem const [IsFiniteMeasure ν] (c : ℝ) : HasAllMoments ν fun _ => c := ⟨measurable_const, fun _ => integrable_const _⟩
 
 theorem add (hf : HasAllMoments ν f) (hg : HasAllMoments ν g) : HasAllMoments ν fun ω => f ω + g ω := by
-  have measurable_coe_real := hf.measurable_coe_real.add hg.measurable_coe_real
-  refine ⟨measurable_coe_real, fun n => (((hf.int n).add (hg.int n)).const_mul (2 ^ (n - 1))).mono'
-    (measurable_coe_real.abs.pow_const n).aestronglyMeasurable (ae_of_all _ fun ω => ?_)⟩
+  have hMeasSum := hf.measurable_fn.add hg.measurable_fn
+  refine ⟨hMeasSum, fun n => (((hf.int n).add (hg.int n)).const_mul (2 ^ (n - 1))).mono'
+    (hMeasSum.abs.pow_const n).aestronglyMeasurable (ae_of_all _ fun ω => ?_)⟩
   rw [Real.norm_of_nonneg (by positivity)]
   exact (pow_le_pow_left₀ (abs_nonneg _) (abs_add_le _ _) n).trans (add_pow_le (abs_nonneg _) (abs_nonneg _) n)
 
 theorem mul (hf : HasAllMoments ν f) (hg : HasAllMoments ν g) : HasAllMoments ν fun ω => f ω * g ω := by
-  have measurable_coe_real := hf.measurable_coe_real.mul hg.measurable_coe_real
-  refine ⟨measurable_coe_real, fun n => ((hf.int (n * 2)).add (hg.int (n * 2))).mono'
-    (measurable_coe_real.abs.pow_const n).aestronglyMeasurable (ae_of_all _ fun ω => ?_)⟩
+  have hMeasProd := hf.measurable_fn.mul hg.measurable_fn
+  refine ⟨hMeasProd, fun n => ((hf.int (n * 2)).add (hg.int (n * 2))).mono'
+    (hMeasProd.abs.pow_const n).aestronglyMeasurable (ae_of_all _ fun ω => ?_)⟩
   rw [Real.norm_of_nonneg (by positivity), abs_mul, mul_pow, Pi.add_apply, pow_mul, pow_mul]
   nlinarith [sq_nonneg (|f ω| ^ n - |g ω| ^ n), pow_nonneg (abs_nonneg (f ω)) n, pow_nonneg (abs_nonneg (g ω)) n]
 

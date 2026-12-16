@@ -42,7 +42,7 @@ end N
 open N
 
 theorem curve_invariance_of_inputs (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (b : factorization3) (ju : CurveAtypicalityStatement) (aevalTower_aeval_scaled : GrowthStatement) : CurveInvarianceStatement := fun g =>
-    FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (b.frobBase g) (ju g)) (aevalTower_aeval_scaled g))
+    EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (b.frobBase g) (ju g)) (aevalTower_aeval_scaled g))
     fun M _ ⟨⟨⟨c, 𝒯, hg⟩, ju⟩, aevalTower_aeval_scaled⟩ r 𝔲 D V T₁ hV hT₁ h1 h2 ⟨t₀, t1, t2⟩ => by
   have z0 := mem_ball_self (x := (0 : ℂ)) one_pos
   have hp := hT₁.2 0 z0

@@ -18,7 +18,7 @@ def thetaSum (Ω : Matrix (Fin g) (Fin g) ℂ) (a : V (Fin g)) (z : Fin g → �
 
 theorem translate_eq_thetaSum (h : Ω.IsSymm) (c a : V (Fin g)) :
     translateWitt 1 c (thetaChar Ω) a = ex (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a) * thetaSum Ω c (remaining_condition Ω a) := by
-  rw [translateWitt, ofReal_one, one_mul, ← jets_none_eq_theta h, jet_eq_truncatedFamily_split, thetaSum, ← tsum_mul_left, ← tsum_mul_left]
+  rw [translateWitt, ofReal_one, one_mul, ← jets_none_eq_theta h, jet_eq_truncatedFamily_chart, thetaSum, ← tsum_mul_left, ← tsum_mul_left]
   exact tsum_congr fun l => by simp only [Option.elim, one_mul]; rw [theta_term_translate h c a l]
 
 theorem thetaDeriv_eq_phase_tsum (s : Multiset (Fin g)) (z : Fin g → ℂ) (b : LayeredIndex (Fin g) M) :
@@ -47,14 +47,14 @@ theorem thetaDeriv_zero_eq_phase_sum (z : Fin g → ℂ) (b : LayeredIndex (Fin 
 
 theorem thetaDeriv_single_eq_jets (j : Fin g) (b : LayeredIndex (Fin g) M) :
     weightedThetaSeries2 {j} M Ω 0 b = thetaCharacteristicPhase b * jets Ω (point2 b) (some j) := by
-  rw [thetaDeriv_eq_phase_tsum, jet_eq_truncatedFamily_split]
+  rw [thetaDeriv_eq_phase_tsum, jet_eq_truncatedFamily_chart]
   congr 1
   refine tsum_congr fun l => ?_
   simp [multisetMonomial, characteristicShift, point2, ex_zero2]
 
 theorem jets_translate_lattice (a : V (Fin g)) (l : (Fin g → ℤ) × (Fin g → ℤ)) (j : Option (Fin g)) :
     jets Ω (a + localShiftPoint l) j = ex ((l.1 ⬝ᵥ l.2 : ℤ) + sym a (localShiftPoint l)) * jets Ω a j := by
-  rw [jet_eq_truncatedFamily_split, jet_eq_truncatedFamily_split, ← (Equiv.addRight l.1).tsum_eq (fun n => j.elim 1 (characteristicShift a n) * term Ω a n),
+  rw [jet_eq_truncatedFamily_chart, jet_eq_truncatedFamily_chart, ← (Equiv.addRight l.1).tsum_eq (fun n => j.elim 1 (characteristicShift a n) * term Ω a n),
     ← tsum_mul_left]
   refine tsum_congr fun n => ?_
   have e : characteristicShift (a + localShiftPoint l) n = characteristicShift a (n + l.1) := by

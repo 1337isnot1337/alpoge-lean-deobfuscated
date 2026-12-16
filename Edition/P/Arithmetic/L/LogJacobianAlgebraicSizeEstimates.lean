@@ -20,19 +20,19 @@ variable {G : ℕ → ℕ} {X : GaussianRayAgreement} (A : AbsoluteFrame X)
 
 theorem alg_of_size_log_derivative2 (hSizeBounds6 : Size2.ArithmeticSizeBounds G) (hD : Size2.DerivationSizeBound G) {g : ℕ} (hy : AlgebraicIndependent ℚ X.y)
     (hms : X.m + X.s ≤ g) (r : Fin (X.m + X.s)) {x : X.K} (hx : AlgOfSize2 (g + 2) X.y x) :
-    AlgOfSize2 (G (G (g + 2))) X.y (A.shiftDerivation r x / x) := by
+    AlgOfSize2 (G (G (g + 2))) X.y (A.basisOfQDerivations r x / x) := by
   let E := HeightBoundAssembly.GaussianRayAgreement.toIndependentParameterField3 X hy
   have hcard : card (Fin X.m ⊕ Fin X.s) ≤ g + 2 := by
     simp only [Fintype.card_sum, Fintype.card_fin]
     omega
-  have hShiftGraded : E.StructuralData (g + 2) fun i => A.shiftDerivation r (E.y i) := by
+  have hShiftGraded : E.StructuralData (g + 2) fun i => A.basisOfQDerivations r (E.y i) := by
     refine ⟨hcard, hcard, fun (i : Fin X.m ⊕ Fin X.s) => ?_⟩
-    change AlgOfSize2 (g + 2) X.y (A.shiftDerivation r (X.y i))
+    change AlgOfSize2 (g + 2) X.y (A.basisOfQDerivations r (X.y i))
     rw [shiftDerivation_y]
     split_ifs
     · exact HeightBoundAssembly.alg_of_size_mono2 (Compatibility.TowerPlaceSumComparison.alg_of_size_one X.y) (by omega)
     · exact Size2.BoundedLinearSystemSolution.alg_of_size_zero X.y (by omega)
-  have hd : AlgOfSize2 (G (g + 2)) X.y (A.shiftDerivation r x) := hD E (g + 2) (A.shiftDerivation r) x hShiftGraded hx
+  have hd : AlgOfSize2 (G (g + 2)) X.y (A.basisOfQDerivations r x) := hD E (g + 2) (A.basisOfQDerivations r) x hShiftGraded hx
   have hi : AlgOfSize2 (G (g + 2)) X.y x⁻¹ := (hSizeBounds6 E (g + 2) x x hx hx).2.2.2.1
   rw [div_eq_mul_inv]
   exact (hSizeBounds6 E (G (g + 2)) _ _ hd hi).2.1
@@ -40,7 +40,7 @@ theorem alg_of_size_log_derivative2 (hSizeBounds6 : Size2.ArithmeticSizeBounds G
 theorem alg_of_size_shift_derivation_determinant (hG : Good G) (hSizeBounds6 : Size2.ArithmeticSizeBounds G) (hD : Size2.DerivationSizeBound G) (hR : Size2.QuotientClosure G) {g : ℕ}
     (hy : AlgebraicIndependent ℚ X.y) (hms : X.m + X.s ≤ g) {ι : Type} [Fintype ι] [DecidableEq ι]
     (σ : ι → Fin (X.m + X.s)) (u : ι → X.K) (hι : card ι ≤ g) (hu : ∀ i, AlgOfSize2 (g + 2) X.y (u i)) :
-    AlgOfSize2 (G (G (G (g + 2)))) X.y (logJacobianDet (fun a => A.shiftDerivation (σ a)) u) := by
+    AlgOfSize2 (G (G (G (g + 2)))) X.y (logJacobianDet (fun a => A.basisOfQDerivations (σ a)) u) := by
   let E := HeightBoundAssembly.GaussianRayAgreement.toIndependentParameterField3 X hy
   unfold logJacobianDet
   refine (hR E (G (G (g + 2))) ι).2 _ ?_ fun a i => alg_of_size_log_derivative2 A hSizeBounds6 hD hy hms (σ a) (hu i)

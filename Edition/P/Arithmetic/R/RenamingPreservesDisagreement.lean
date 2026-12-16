@@ -9,7 +9,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.CoordIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E
 
 def renamingMeasurableEquiv (g : finiteRenamingGroup) : SampleDomain ≃ᵐ SampleDomain where
   toEquiv := g.1.symm
@@ -18,11 +18,11 @@ def renamingMeasurableEquiv (g : finiteRenamingGroup) : SampleDomain ≃ᵐ Samp
 
 theorem disagreement_rename : disagreementRenaming := by
   intro σ _ Z Z' π g _ _ h
-  have hP : pairConsistencyIndicator.map (renamingMeasurableEquiv g) = pairConsistencyIndicator := map_renaming_eq_self g⁻¹
+  have hP : uniformProductMeasure.map (renamingMeasurableEquiv g) = uniformProductMeasure := map_renaming_eq_self g⁻¹
   have hs : {ω | ∃ α, renameFamily2 g Z α ω ≠ renameFamily2 g Z' α ω} =
       (renamingMeasurableEquiv g) ⁻¹' {ω | ∃ α, Z α ω ≠ Z' α ω} := rfl
-  have he : pairConsistencyIndicator.real ((renamingMeasurableEquiv g) ⁻¹' {ω | ∃ α, Z α ω ≠ Z' α ω}) =
-      pairConsistencyIndicator.real {ω | ∃ α, Z α ω ≠ Z' α ω} := by
+  have he : uniformProductMeasure.real ((renamingMeasurableEquiv g) ⁻¹' {ω | ∃ α, Z α ω ≠ Z' α ω}) =
+      uniformProductMeasure.real {ω | ∃ α, Z α ω ≠ Z' α ω} := by
     simp only [Measure.real]
     rw [← (renamingMeasurableEquiv g).map_apply, hP]
   unfold IsAdapted prob at h ⊢

@@ -16,8 +16,8 @@ theorem pair_sum_mem_cone_generators (δ : F → F) (u : Fin 4 → F) (i j : Fin
     List.mem_append_left _ (List.mem_append_left _ (List.mem_ofFn.2 ⟨j, rfl⟩))⟩))
 
 theorem nu_corrected_difference_lt_radius [IsAlgClosed K] [CharZero K] (hS : RadiusProperties) {u : Fin 4 → F} (s : NondegenerateSolution D u) {w : Valuation F Γ}
-    {δ q : F → F} (h2 : w 2 < 1) (ap : IsApproximateDerivation2 2 w δ) (fr : QuadraticCorrectionBounds w δ q) (N : LocalConfiguration D w u) (un : ∀ i, w (u i) = n746359 w u)
-    (hX : pairingGrowth D w δ u < f670928 D w u ^ 14) :
+    {δ q : F → F} (h2 : w 2 < 1) (ap : IsApproximateDerivation2 2 w δ) (fr : QuadraticCorrectionBounds w δ q) (N : LocalConfiguration D w u) (un : ∀ i, w (u i) = maxCoordValuation w u)
+    (hX : pairingGrowth D w δ u < pairValuationSup D w u ^ 14) :
     nu2 w u (hAConditions D δ q u / u 0 - u 3 / u 2 * (logDeriv2 D (u 1 / u 3) * logDeriv2 D (u 0 / u 1) / u 2)) < pairingGrowth D w δ u := by
   have hSApplied := hS K F D u s w δ q h2 ap fr
   have hTwoNeZero : (2 : F) ≠ 0 := by
@@ -70,7 +70,7 @@ theorem nu_corrected_difference_lt_radius [IsAlgClosed K] [CharZero K] (hS : Rad
     (by have j : w ((∏ i, u i) * scaledPairSumHalfSymbol D δ u ^ 7 * u 3 ^ 3) = symbolOrMinorSize D w δ u := by
           rw [symbolOrMinorSize, if_pos N, map_mul, map_pow w (u 3), hUn3]
         have a : symbolOrMinorSize D w δ u ^ 14 ≤ pairingGrowth D w δ u := Z ▸ le_max_of_le_right (le_max_right _ _)
-        have b : (pairMaxRatio w u * f670928 D w u) ^ 6 * symbolOrMinorSize D w δ u ^ 8 ≤ pairingGrowth D w δ u := Z ▸ le_max_of_le_right (le_max_left _ _)
+        have b : (pairMaxRatio w u * pairValuationSup D w u) ^ 6 * symbolOrMinorSize D w δ u ^ 8 ≤ pairingGrowth D w δ u := Z ▸ le_max_of_le_right (le_max_left _ _)
         rw [pairMaxRatio, un 0, un 1, hUn2, hUn3, max_self, min_self, div_self (hUn3 ▸ (pos v3).ne'), one_mul] at b
         rw [map_pow, j, ← pow_mul, show 2 * 7 = 6 + 8 from rfl, pow_add]
         exact hKey 5 7 (lt_of_pow_lt_pow_left₀ 14 zero_le' (a.trans_lt hX)) b)) le_rfl
@@ -86,13 +86,13 @@ theorem nu_corrected_difference_lt_radius [IsAlgClosed K] [CharZero K] (hS : Rad
           map_div₀, map_div₀, hUn3, un 1, ← pp_eq_valuation_of_maximal_coord hUn3]
         have := pp_le_pair_max (D := D) w u 1 3
         refine pow_le_pow_left₀ zero_le' ?_ 7
-        rw [div_eq_mul_inv, div_eq_mul_inv (_ * f670928 D w u ^ 2)]
+        rw [div_eq_mul_inv, div_eq_mul_inv (_ * pairValuationSup D w u ^ 2)]
         exact mul_le_mul_left (mul_le_mul_right (pow_le_pow_left₀ zero_le' this 2) _) _))
   have hKey0 := key (u 0 * logDeriv2 D (u 0 / u 1) / u 3) (one (f := (u 0 / u 2) ^ 6 * (u 3 / u 2) ^ 6)
     (k := weightedLogDerivSeventhPower D u 0 1 3 * weightedLogDerivSeventhPower D u 0 1 3) (by rw [P]; unfold weightedLogDerivSeventhPower; generalize logDeriv2 D (u 0 / u 1) = x; field_simp)
     (by simp only [map_mul, map_pow, hRatioThreeTwoOne, hRatio02, one_pow, mul_one])
-    (by have a : (f670928 D w u * o153732 D w u) ^ 7 ≤ pairingGrowth D w δ u := Z ▸ le_max_of_le_left (le_max_left _ _)
-        have b : pp D w u 0 1 ≤ o153732 D w u := le_max_left _ _
+    (by have a : (pairValuationSup D w u * pairValuationMax D w u) ^ 7 ≤ pairingGrowth D w δ u := Z ▸ le_max_of_le_left (le_max_left _ _)
+        have b : pp D w u 0 1 ≤ pairValuationMax D w u := le_max_left _ _
         rw [mul_pow] at a
         rw [map_mul, ← pp_eq_valuation_of_maximal_coord hUn3, mul_pow]
         exact lt_of_le_of_lt (by gcongr) (hKey 6 6 N.1 a)))

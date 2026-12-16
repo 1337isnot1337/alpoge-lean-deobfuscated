@@ -8,7 +8,7 @@ import P.Arithmetic.Q.QuantitativeWittTransferEstimatesPart2
 
 open scoped NNReal BigOperators
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.FinalReduction2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
 
 theorem conclusion_of_window_estimates : TransferOfCoreFiberLaws := by
   intro _hV hDim hRank hF

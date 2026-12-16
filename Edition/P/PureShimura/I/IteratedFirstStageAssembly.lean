@@ -50,8 +50,8 @@ theorem first_stage_iterated_of_inputs {ℱ : ℕ → ℕ} {S : Scheme2} (hGroun
   have nd : ∀ p : ℕ, p.Prime → ¬ p ∣ N₀ → Place2 p → (¬ p ∣ 3 * Nat.card (GL (Fin D.n) (ZMod 3)) ∧ ℱ R < p ∧ ℱ R < p) ∧ ℱ R < p ∧ ℱ R < p :=
     fun p hp n v => have q := not_le.1 (mt (fun h => (hp.dvd_factorial.2 h).trans hRLe) n)
       ⟨⟨((PureShimuraBounds2.M.large_primes_valid_act hGround5 R D.n three_pos :) p hp q v.V v.lt).2 3 Nat.prime_three dvd_rfl, q, q⟩, q, q⟩
-  have hTripleSquareLevel : ∀ d, 0 < d → FrobeniusData (3 * d ^ 2) := fun d h => ⟨by positivity, dvd_mul_right _ _⟩
-  refine ⟨s, l, H, -ν, N₀, _, W, sh, ⟨PureShimuraBounds2.M.small_mono3 hQSpec.sz.1 (hGround5.m768693 _), hRefineBound, k₀, sz⟩, (Nat.factorial_dvd_factorial (by omega)).trans hRLe, le.1.1, A, fun p hp n v d hd => ?_, hIgnore, fun p hp n v r m₀ δ hDelta => ?_⟩ <;>
+  have hTripleSquareLevel : ∀ d, 0 < d → IsPositiveMultipleOfThree (3 * d ^ 2) := fun d h => ⟨by positivity, dvd_mul_right _ _⟩
+  refine ⟨s, l, H, -ν, N₀, _, W, sh, ⟨PureShimuraBounds2.M.small_mono3 hQSpec.sz.1 (hGround5.le_apply_self _), hRefineBound, k₀, sz⟩, (Nat.factorial_dvd_factorial (by omega)).trans hRLe, le.1.1, A, fun p hp n v d hd => ?_, hIgnore, fun p hp n v r m₀ δ hDelta => ?_⟩ <;>
     obtain ⟨⟨p0, p1, p2⟩, hPSpec, hPBound⟩ := nd p hp n v
   · obtain ⟨B, L, q, u⟩ := b.2.2.2.2 _ (hTripleSquareLevel d hd.1).1 (hTripleSquareLevel d hd.1).2
     exact ⟨a3 _ _ B (hTripleSquareLevel d hd.1) (valuation_natCast_eq_one_of_not_dvd5 hp v.lt n) L (pairModel_property T m _ p (hRelation3 p hp p1 _ v.lt) B q (u p hp ⟨(hTripleSquareLevel d hd.1).1, fun r a c =>
@@ -62,7 +62,7 @@ theorem first_stage_iterated_of_inputs {ℱ : ℕ → ℕ} {S : Scheme2} (hGroun
   have hThreeCoprimeP := (hp.coprime_iff_not_dvd.2 hPNotDvdThree).symm
   have intervalProjection2 : ∀ (M : ℕ) B, M.Coprime p → isBoundedMeasurable2.GradingRep (D' := D) o 1 M B → m.logT B → m.EtaleIdentityChart v.V B := fun M B c L q =>
     hDelta.bigraded_power_criterion.intervalProjection2 M B c q.le fun g γ h e => (L g).2 ⟨γ, h, by simpa using e⟩
-  have et' : ∀ M, FrobeniusData M → M.Coprime p → W.EtaleIdentityChart v.V.toSubring M := fun M lv c =>
+  have et' : ∀ M, IsPositiveMultipleOfThree M → M.Coprime p → W.EtaleIdentityChart v.V.toSubring M := fun M lv c =>
     let ⟨_, L, q, _⟩ := b.2.2.2.2 M lv.1 lv.2; a3 _ M _ lv (valuation_natCast_eq_one_of_not_dvd5 hp v.lt n) L (intervalProjection2 M _ c L q)
   have pr : ∀ a ∈ PureShimuraBounds2.M.boundedAlgField R', a ∈ v.V → ∃ z : ℤ, (a - z) / p ∈ v.V := fun a h k => (exists_int_close_of_frobenius_fixed hp v.lt k (hDelta.one a h k)).imp fun z =>
     un p v hp n _ (sub_mem h (intCast_mem _ z))

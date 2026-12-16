@@ -17,7 +17,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ZetaTheory.WittFrameConstruction.WittCoordinates2.WittVectors
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ZetaTheory.WittFrameConstruction
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ZetaTheory.WittFrameConstruction
 
 def TeichmullerShearBaseOfTransport : Prop := ControlledLimitLaws → FrameLeftInvarianceOfBaseInvariance → TeichmullerDiagonalBaseOfTransport → ForAdmissibleFrameCombinations fun {p} _ _ _ {n} ζ ξ _ =>
   frameTransport ξ → ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a (α γ : σ) (i : ℕ)

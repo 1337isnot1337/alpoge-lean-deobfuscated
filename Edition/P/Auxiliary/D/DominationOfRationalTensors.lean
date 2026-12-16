@@ -1,7 +1,7 @@
 /- Reading edition
-Develops domination and equivalence relations between rational-valued tensors, proving
-compatibility with products, powers, pushforwards, sums and diagonals, plus nonvanishing,
-integrality and denominator-clearing results.
+Develops IntRestricts, RatRestricts and mutual integral Equivalent on rational
+tensors across tensor products, powers, pushforwards, sums and diagonals. Proves
+denominator clearing, Integral closure, push_update and supportLogLe restriction.
 -/
 
 module
@@ -21,7 +21,7 @@ set_option linter.unusedSectionVars false
 variable {V V' : Type} {X Y Z : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] [∀ v, Fintype (Y v)]
   [∀ v, Fintype (Z v)]
 
-theorem IntRestricts.upper_companion {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h : IntRestricts S T) : RatRestricts S T :=
+theorem IntRestricts.toRatRestricts {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h : IntRestricts S T) : RatRestricts S T :=
   let ⟨_, hA⟩ := h; ⟨_, hA⟩
 
 protected theorem IntRestricts.trans {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} {U : (∀ v, Z v) → ℚ} (h : IntRestricts S T)
@@ -53,16 +53,16 @@ protected theorem IntRestricts.bigTensor {ι : Type} [Fintype ι] [DecidableEq �
     IntRestricts (bigTensor S) (bigTensor T) :=
   int_restriction_iff_restrictsOver_bot.2 (RestrictsOver.bigTensor fun i => int_restriction_iff_restrictsOver_bot.1 (h i))
 
-protected theorem IntRestricts.scale2 {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h : IntRestricts S T) (n : ℕ) : IntRestricts (scale2 n S) (scale2 n T) :=
+protected theorem IntRestricts.tensorPow {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h : IntRestricts S T) (n : ℕ) : IntRestricts (tensorPow n S) (tensorPow n T) :=
   IntRestricts.bigTensor (X := fun _ : Fin n => X) (Y := fun _ : Fin n => Y) fun _ => h
 
 protected theorem IntRestricts.push [Fintype V'] [DecidableEq V'] {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h : IntRestricts S T)
     (f : V → V') : IntRestricts (push f S) (push f T) :=
   int_restriction_iff_restrictsOver_bot.2 ((int_restriction_iff_restrictsOver_bot.1 h).push f)
 
-theorem IntRestricts.curve_coordinates_integral_over_x {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h : IntRestricts S T) (hT : Integral T) :
+theorem IntRestricts.preserves_integral {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h : IntRestricts S T) (hT : Integral T) :
     Integral S :=
-  integral_iff_mem_bot.2 ((int_restriction_iff_restrictsOver_bot.1 h).mem_hom_iff_intertwines (integral_iff_mem_bot.1 hT))
+  integral_iff_mem_bot.2 ((int_restriction_iff_restrictsOver_bot.1 h).mem_of_mem (integral_iff_mem_bot.1 hT))
 
 protected theorem IntRestricts.sum2 [Nonempty V] {ι : Type} [Fintype ι] [DecidableEq ι] {S : ι → (∀ v, X v) → ℚ}
     {T : (∀ v, Y v) → ℚ} (h : ∀ i, IntRestricts (S i) T) :
@@ -89,9 +89,9 @@ protected theorem RatRestricts.sub2 {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v)
   restriction_iff_restrictsOver_top.2 (RestrictsOver.sub2 a (fun _ _ => Subring.mem_top _) g h)
 
 theorem RatRestricts.sub' {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (g : ∀ v, X v → Y v)
-    (h : ∀ x, S x = T fun v => g v (x v)) : RatRestricts S T := (IntRestricts.sub' g h).upper_companion
+    (h : ∀ x, S x = T fun v => g v (x v)) : RatRestricts S T := (IntRestricts.sub' g h).toRatRestricts
 
-protected theorem RatRestricts.refl2 (S : (∀ v, X v) → ℚ) : RatRestricts S S := (IntRestricts.refl2 S).upper_companion
+protected theorem RatRestricts.refl2 (S : (∀ v, X v) → ℚ) : RatRestricts S S := (IntRestricts.refl2 S).toRatRestricts
 
 protected theorem RatRestricts.tensor2 {X' Y' : V → Type} [∀ v, Fintype (Y' v)] {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ}
     {S' : (∀ v, X' v) → ℚ} {T' : (∀ v, Y' v) → ℚ} (h : RatRestricts S T) (h' : RatRestricts S' T') : RatRestricts (tensor2 S S') (tensor2 T T') :=
@@ -102,7 +102,7 @@ protected theorem RatRestricts.bigTensor {ι : Type} [Fintype ι] [DecidableEq �
     RatRestricts (bigTensor S) (bigTensor T) :=
   restriction_iff_restrictsOver_top.2 (RestrictsOver.bigTensor fun i => restriction_iff_restrictsOver_top.1 (h i))
 
-protected theorem RatRestricts.scale2 {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h : RatRestricts S T) (n : ℕ) : RatRestricts (scale2 n S) (scale2 n T) :=
+protected theorem RatRestricts.tensorPow {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h : RatRestricts S T) (n : ℕ) : RatRestricts (tensorPow n S) (tensorPow n T) :=
   RatRestricts.bigTensor (X := fun _ : Fin n => X) (Y := fun _ : Fin n => Y) fun _ => h
 
 protected theorem RatRestricts.push [Fintype V'] [DecidableEq V'] {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h : RatRestricts S T)
@@ -135,7 +135,7 @@ theorem RatRestricts.prod_coeff_dominated [Nonempty V] (a : ∀ v, X v → ℚ) 
       rw [Pi.smul_apply, smul_eq_mul, inv_mul_cancel₀ hy₀, mul_one]
   exact h.trans (RatRestricts.smul _ T)
 
-protected theorem RatRestricts.scaleParameter [Nonempty V] {A : Type} [Fintype A] [DecidableEq A] (T : (∀ v, X v) → ℚ) (e : A → ∀ v, X v)
+protected theorem RatRestricts.restricts_diagonal_of_support_subset_range [Nonempty V] {A : Type} [Fintype A] [DecidableEq A] (T : (∀ v, X v) → ℚ) (e : A → ∀ v, X v)
     (h : ∀ x, T x ≠ 0 → x ∈ Set.range e) : RatRestricts T (diagonalIndicator (A := A) (univ : Finset V)) := by
   classical
   let one : (V → Unit) → ℚ := fun _ => 1
@@ -184,7 +184,7 @@ theorem bigTensor_ne_zero {ι : Type} [Fintype ι] {X : ι → V → Type} {T : 
   choose x hx using fun i => Function.ne_iff.1 (h i)
   exact Function.ne_iff.2 ⟨fun v i => x i v, prod_ne_zero_iff.2 fun i _ => hx i⟩
 
-theorem tensorPow_ne_zero {T : (∀ v, X v) → ℚ} (hT : T ≠ 0) (n : ℕ) : scale2 n T ≠ 0 :=
+theorem tensorPow_ne_zero {T : (∀ v, X v) → ℚ} (hT : T ≠ 0) (n : ℕ) : tensorPow n T ≠ 0 :=
   bigTensor_ne_zero (X := fun _ : Fin n => X) fun _ => hT
 
 theorem push_ne_zero {T : (∀ v, X v) → ℚ} (hT : T ≠ 0) (f : V → V') : push f T ≠ 0 := by
@@ -202,7 +202,7 @@ protected theorem Integral.bigTensor {ι : Type} [Fintype ι] {X : ι → V → 
     (h : ∀ i, Integral (T i)) : Integral (bigTensor T) :=
   integral_iff_mem_bot.2 fun _ => prod_mem fun i _ => integral_iff_mem_bot.1 (h i) _
 
-protected theorem Integral.scale2 {T : (∀ v, X v) → ℚ} (hT : Integral T) (n : ℕ) : Integral (scale2 n T) :=
+protected theorem Integral.tensorPow {T : (∀ v, X v) → ℚ} (hT : Integral T) (n : ℕ) : Integral (tensorPow n T) :=
   Integral.bigTensor (X := fun _ : Fin n => X) fun _ => hT
 
 protected theorem Integral.push {T : (∀ v, X v) → ℚ} (hT : Integral T) (f : V → V') : Integral (push f T) :=
@@ -231,20 +231,20 @@ theorem tensor_assoc2 (S : (∀ v, X v) → ℚ) (T : (∀ v, Y v) → ℚ) (U :
     Equivalent (tensor2 (tensor2 S T) U) (tensor2 S (tensor2 T U)) :=
   Equivalent.of_equiv3 (fun _ => Equiv.prodAssoc _ _ _) fun _ => mul_assoc _ _ _
 
-theorem tensorPow_add (T : (∀ v, X v) → ℚ) (m n : ℕ) : Equivalent (scale2 (m + n) T) (tensor2 (scale2 m T) (scale2 n T)) :=
+theorem tensorPow_add (T : (∀ v, X v) → ℚ) (m n : ℕ) : Equivalent (tensorPow (m + n) T) (tensor2 (tensorPow m T) (tensorPow n T)) :=
   Equivalent.of_equiv3 (fun _ => (Fin.appendEquiv m n).symm) fun _ => Fin.prod_univ_add _
 
-theorem tensorPow_mul (T : (∀ v, X v) → ℚ) (m n : ℕ) : Equivalent (scale2 (m * n) T) (scale2 m (scale2 n T)) := by
+theorem tensorPow_mul (T : (∀ v, X v) → ℚ) (m n : ℕ) : Equivalent (tensorPow (m * n) T) (tensorPow m (tensorPow n T)) := by
   refine Equivalent.of_equiv3
     (fun _ => (Equiv.arrowCongr finProdFinEquiv.symm (Equiv.refl _)).trans (Equiv.curry _ _ _)) fun z => ?_
-  rw [scale2, ← finProdFinEquiv.prod_comp, Fintype.prod_prod_type]
+  rw [tensorPow, ← finProdFinEquiv.prod_comp, Fintype.prod_prod_type]
   rfl
 
-theorem tensorPow_one (T : (∀ v, X v) → ℚ) : Equivalent (scale2 1 T) T :=
+theorem tensorPow_one (T : (∀ v, X v) → ℚ) : Equivalent (tensorPow 1 T) T :=
   Equivalent.of_equiv3 (fun _ => Equiv.funUnique _ _) fun _ => Fin.prod_univ_one _
 
 theorem tensorPow_tensor (S : (∀ v, X v) → ℚ) (T : (∀ v, Y v) → ℚ) (n : ℕ) :
-    Equivalent (scale2 n (tensor2 S T)) (tensor2 (scale2 n S) (scale2 n T)) :=
+    Equivalent (tensorPow n (tensor2 S T)) (tensor2 (tensorPow n S) (tensorPow n T)) :=
   Equivalent.of_equiv3 (fun _ => Equiv.arrowProdEquivProdArrow _ _ _) fun _ => prod_mul_distrib
 
 theorem diagonal_le_of_card_le {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B] [Nonempty B] (S : Finset V)
@@ -261,7 +261,7 @@ theorem tensor_diagonal {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [De
     simp only [tensor2, diagonalIndicator, Equiv.refl_apply, Prod.ext_iff, forall_and, ite_zero_mul_ite_zero, mul_one]
 
 theorem tensorPow_diagonal {A : Type} [Fintype A] [DecidableEq A] (S : Finset V) (n : ℕ) :
-    Equivalent (scale2 n (diagonalIndicator (A := A) S)) (diagonalIndicator (A := Fin n → A) S) := by
+    Equivalent (tensorPow n (diagonalIndicator (A := A) S)) (diagonalIndicator (A := Fin n → A) S) := by
   refine Equivalent.of_equiv3 (fun _ => Equiv.refl _) fun z => ?_
   change ∏ i, diagonalIndicator S (fun v => z v i) = diagonalIndicator S z
   by_cases hz : ∀ u ∈ S, ∀ v ∈ S, z u = z v
@@ -336,8 +336,8 @@ theorem IntRestricts.push_update [Fintype V'] [DecidableEq V'] (T : (∀ v, X v)
         · intro t ht
           have : e t ≠ z q v := fun h => ht (B.equivFin.symm_apply_eq.1 (Subtype.ext h))
           simp [this]
-      · have hNonzero : ∀ t, e t ≠ z q v := fun t h => hm (h ▸ (B.equivFin.symm t).2)
-        simp only [hNonzero, ite_false, Int.cast_zero, zero_mul, sum_const_zero]
+      · have hImageNe : ∀ t, e t ≠ z q v := fun t h => hm (h ▸ (B.equivFin.symm t).2)
+        simp only [hImageNe, ite_false, Int.cast_zero, zero_mul, sum_const_zero]
         by_contra hT
         exact hm (by simpa using hB _ hT)
     rw [hsum]

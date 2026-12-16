@@ -1,7 +1,7 @@
 /- Reading edition
-Develops membership, extensionality and composition lemmas for matrix images of
-subobjects, showing left-invertible or injective integer matrices preserve dimension and
-have zero defect, with a subadditive defect bound for products.
+Gives matrixAction and membership formulas. Injective integer matrices admit rational
+left inverses and preserve relativeDimension. A left inverse over ℤ forces zero
+globalMapDefect. Under composition the defect is bounded by the sum along the two maps.
 -/
 
 module
@@ -17,30 +17,30 @@ namespace SubmoduleMatrixLemmas
 universe u
 variable {ι κ μ : Type} [Fintype ι] [Fintype κ] [Fintype μ]
 
-section GroupAction2
+section MatrixActionAndSize
 variable {R : Type} [CommRing R]
 
-theorem arithmeticAction_apply {W : Type u} [AddCommGroup W] [Module R W] {κ : Type} (t : Matrix κ ι R) (x : ι → W) (k : κ) :
-    act2 W t x k = ∑ i, t k i • x i := rfl
+theorem matrixAction_apply {W : Type u} [AddCommGroup W] [Module R W] {κ : Type} (t : Matrix κ ι R) (x : ι → W) (k : κ) :
+    matrixAction W t x k = ∑ i, t k i • x i := rfl
 
-theorem arithmeticAction_mul_apply {W : Type u} [AddCommGroup W] [Module R W] {μ : Type} (s : Matrix μ κ R) (t : Matrix κ ι R)
-    (x : ι → W) : act2 W (s * t) x = act2 W s (act2 W t x) := by
+theorem matrixAction_mul_apply {W : Type u} [AddCommGroup W] [Module R W] {μ : Type} (s : Matrix μ κ R) (t : Matrix κ ι R)
+    (x : ι → W) : matrixAction W (s * t) x = matrixAction W s (matrixAction W t x) := by
   funext m
-  simp only [arithmeticAction_apply, Matrix.mul_apply, Finset.sum_smul, Finset.smul_sum, mul_smul]
+  simp only [matrixAction_apply, Matrix.mul_apply, Finset.sum_smul, Finset.smul_sum, mul_smul]
   exact Finset.sum_comm
 
-theorem arithmeticAction_one_apply {W : Type u} [AddCommGroup W] [Module R W] [DecidableEq ι] (x : ι → W) :
-    act2 W (1 : Matrix ι ι R) x = x := by
+theorem matrixAction_one_apply {W : Type u} [AddCommGroup W] [Module R W] [DecidableEq ι] (x : ι → W) :
+    matrixAction W (1 : Matrix ι ι R) x = x := by
   funext i
-  simp [arithmeticAction_apply, Matrix.one_apply]
+  simp [matrixAction_apply, Matrix.one_apply]
 
 variable {M : SubmoduleModel.{u} R}
 
 theorem mem_map2 {t : Matrix κ ι R} {S : M.Sub ι} {y : κ → M.W} :
-    y ∈ (S.map t).1 ↔ ∃ x ∈ S.1, act2 M.W t x = y := Submodule.mem_map
+    y ∈ (S.map t).1 ↔ ∃ x ∈ S.1, matrixAction M.W t x = y := Submodule.mem_map
 
 theorem mem_comap2 {t : Matrix κ ι R} {S : M.Sub κ} {x : ι → M.W} :
-    x ∈ (S.comap2 t).1 ↔ act2 M.W t x ∈ S.1 := Submodule.mem_comap
+    x ∈ (S.comap2 t).1 ↔ matrixAction M.W t x ∈ S.1 := Submodule.mem_comap
 
 theorem mem_inf2 {S S' : M.Sub ι} {x : ι → M.W} : x ∈ (S ⊓ S').1 ↔ x ∈ S.1 ∧ x ∈ S'.1 := Submodule.mem_inf
 
@@ -54,12 +54,12 @@ theorem sub_ext {S S' : M.Sub ι} (h : ∀ x, x ∈ S.1 ↔ x ∈ S'.1) : S = S'
 
 theorem map_map2 (s : Matrix μ κ R) (t : Matrix κ ι R) (S : M.Sub ι) : (S.map t).map s = S.map (s * t) := by
   refine sub_ext fun z => ?_
-  simp only [mem_map2, arithmeticAction_mul_apply]
+  simp only [mem_map2, matrixAction_mul_apply]
   exact ⟨fun ⟨_, ⟨x, hx, e⟩, e'⟩ => ⟨x, hx, e ▸ e'⟩, fun ⟨x, hx, e⟩ => ⟨_, ⟨x, hx, rfl⟩, e⟩⟩
 
 theorem map_one2 [DecidableEq ι] (S : M.Sub ι) : S.map (1 : Matrix ι ι R) = S := by
   refine sub_ext fun z => ?_
-  simp only [mem_map2, arithmeticAction_one_apply]
+  simp only [mem_map2, matrixAction_one_apply]
   exact ⟨fun ⟨_, hx, e⟩ => e ▸ hx, fun h => ⟨z, h, rfl⟩⟩
 
 theorem inf_comap_bot_eq_bot_of_left_inv [DecidableEq ι] {t : Matrix κ ι R} {s : Matrix ι κ R} (h : s * t = 1)
@@ -67,7 +67,7 @@ theorem inf_comap_bot_eq_bot_of_left_inv [DecidableEq ι] {t : Matrix κ ι R} {
   refine sub_ext fun x => ?_
   rw [mem_inf2, mem_comap2, mem_bot2, mem_bot2]
   refine ⟨fun ⟨_, hx⟩ => ?_, fun hx => ?_⟩
-  · rw [← arithmeticAction_one_apply (R := R) x, ← h, arithmeticAction_mul_apply, hx, map_zero]
+  · rw [← matrixAction_one_apply (R := R) x, ← h, matrixAction_mul_apply, hx, map_zero]
   · rw [hx, map_zero]
     exact ⟨S.1.zero_mem, rfl⟩
 
@@ -81,17 +81,17 @@ theorem rel_le_rel_map_of_left_inv (N : MeasuredSystem.{u} R) [DecidableEq ι] {
   have := N.rel_map_le s (X.map t) (Y.map t)
   rwa [map_map2, map_map2, h, map_one2, map_one2] at this
 
-theorem dim_nonneg {N : FiniteRankModel.{u} R} (S : N.Sub ι) : 0 ≤ FiniteRankModel.size2 S := ENNReal.toReal_nonneg
+theorem dim_nonneg {N : FiniteRankModel.{u} R} (S : N.Sub ι) : 0 ≤ FiniteRankModel.relativeDimension S := ENNReal.toReal_nonneg
 
-theorem dim_map_le {N : FiniteRankModel.{u} R} (t : Matrix κ ι R) (S : N.Sub ι) : FiniteRankModel.size2 (M := N) (S.map t) ≤ FiniteRankModel.size2 S := by
+theorem dim_map_le {N : FiniteRankModel.{u} R} (t : Matrix κ ι R) (S : N.Sub ι) : FiniteRankModel.relativeDimension (M := N) (S.map t) ≤ FiniteRankModel.relativeDimension S := by
   rw [FiniteRankModel.dim_eq_map_add_ker t S]
   exact le_add_of_nonneg_right (dim_nonneg _)
 
 theorem dim_map_eq_of_left_inv {N : FiniteRankModel.{u} R} [DecidableEq ι] {t : Matrix κ ι R} {s : Matrix ι κ R} (h : s * t = 1)
-    (S : N.Sub ι) : FiniteRankModel.size2 (M := N) (S.map t) = FiniteRankModel.size2 S := by
+    (S : N.Sub ι) : FiniteRankModel.relativeDimension (M := N) (S.map t) = FiniteRankModel.relativeDimension S := by
   rw [FiniteRankModel.dim_eq_map_add_ker t S, inf_comap_bot_eq_bot_of_left_inv h, FiniteRankModel.dim_bot, add_zero]
 
-end GroupAction2
+end MatrixActionAndSize
 
 omit [Fintype ι] [Fintype μ] in
 theorem castMatrix_mul (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) : intMatrixCast ℚ (s * t) = intMatrixCast ℚ s * intMatrixCast ℚ t :=
@@ -118,11 +118,11 @@ theorem exists_left_inv_of_injective [DecidableEq ι] {g : Matrix κ ι ℤ} (hg
 variable {A : ArithmeticModel}
 open ArithmeticModel
 
-theorem intMap_intMap (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : commutant_bound_of_pow_sub s (commutant_bound_of_pow_sub t S) = commutant_bound_of_pow_sub (s * t) S := by
-  rw [commutant_bound_of_pow_sub, commutant_bound_of_pow_sub, commutant_bound_of_pow_sub, map_map2, castMatrix_mul]
+theorem intMap_intMap (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : integerMatrixImage s (integerMatrixImage t S) = integerMatrixImage (s * t) S := by
+  rw [integerMatrixImage, integerMatrixImage, integerMatrixImage, map_map2, castMatrix_mul]
 
 theorem dim_intMap_of_injective {g : Matrix κ ι ℤ} (hg : Function.Injective g.mulVec) (S : A.M.Sub ι) :
-    FiniteRankModel.size2 (commutant_bound_of_pow_sub g S) = FiniteRankModel.size2 S := by
+    FiniteRankModel.relativeDimension (integerMatrixImage g S) = FiniteRankModel.relativeDimension S := by
   classical
   obtain ⟨s, hs⟩ := exists_left_inv_of_injective hg
   exact dim_map_eq_of_left_inv hs S
@@ -140,14 +140,14 @@ theorem tsum_log_weighted_add_le {f₁ f₂ g₁ g₂ : Nat.Primes → ℝ≥0�
   exact mul_le_mul_right (h ℓ) _
 
 theorem defect_mul_le (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
-    A.globalMapDefect (s * t) S ≤ A.globalMapDefect s (commutant_bound_of_pow_sub t S) + A.globalMapDefect t S := by
+    A.globalMapDefect (s * t) S ≤ A.globalMapDefect s (integerMatrixImage t S) + A.globalMapDefect t S := by
   rw [globalMapDefect, globalMapDefect, globalMapDefect, ← ENNReal.tsum_add]
   refine ENNReal.tsum_le_tsum fun ℓ => ?_
   rw [← mul_add]
   exact mul_le_mul_right (extendedLocalDefect_mul_le ℓ s t S) _
 
 theorem defect_zero_of_reindex (e : κ ≃ ι) {t : Matrix κ ι ℤ} (ht : t = equivMatrix ℤ e.symm) {S : A.M.Sub ι}
-    {a : κ → ℝ} {c : κ → ℕ} {X y} (h : A.Elimination2 κ (commutant_bound_of_pow_sub t S) a c X y) :
+    {a : κ → ℝ} {c : κ → ℕ} {X y} (h : A.Elimination2 κ (integerMatrixImage t S) a c X y) :
     A.globalMapDefect t S = 0 ∧ A.Elimination2 ι S (fun i => a (e.symm i)) (fun i => c (e.symm i)) X y := by
   classical
   have hinv : equivMatrix ℤ e * t = 1 := by
@@ -156,8 +156,8 @@ theorem defect_zero_of_reindex (e : κ ≃ ι) {t : Matrix κ ι ℤ} (ht : t = 
   have hcast : equivMatrix ℚ e = intMatrixCast ℚ (equivMatrix ℤ e) := by
     ext i j
     simp [equivMatrix]
-  have hS : perm_matrix e (commutant_bound_of_pow_sub t S) = S := by
-    rw [perm_matrix, hcast, ← commutant_bound_of_pow_sub, intMap_intMap, hinv, commutant_bound_of_pow_sub, castMatrix_one, map_one2]
+  have hS : reindexSub e (integerMatrixImage t S) = S := by
+    rw [reindexSub, hcast, ← integerMatrixImage, intMap_intMap, hinv, integerMatrixImage, castMatrix_one, map_one2]
   refine ⟨defect_eq_zero_of_left_inv hinv S, ?_⟩
   have := h.perm_matrix e
   rwa [hS] at this

@@ -108,17 +108,17 @@ theorem specialized_tangent_frame_reduction : SpecializedTangentFrameReduction :
     ⟨hPhiFinsetCard, fun φ hφ => hPhiSize3 ⟨φ, hφ⟩⟩ hPhi
   have hv1 : ∀ φ : Φ, z.val (algebraMap Y.K K₁ φ) = ((X.z.val φ : ℚ) : F) := fun φ => (signBit _ (hPhiMem φ)).2
   have hValD : ∀ (φ : Φ) a, z.val (𝒯.D a (algebraMap Y.K K₁ φ) / algebraMap Y.K K₁ φ) =
-      ((X.row A.shiftDerivation φ a : ℚ) : F) := by
+      ((X.row A.basisOfQDerivations φ a : ℚ) : F) := by
     intro φ a
     rw [hD, ← map_div₀]
     exact (signBit _ (hLogDerivMem4 φ a)).2
   have hEval : ∀ l, AbcCriteria.Compatibility.LocalCoefficientRepresentationBounds N (x l) (fun a => z.val (𝒯.D a (x' l) / x' l))
-      (fun φ : Φ => ((X.z.val φ : ℚ) : F)) fun φ a => ((X.row A.shiftDerivation φ a : ℚ) : F) := fun l => by
+      (fun φ : Φ => ((X.z.val φ : ℚ) : F)) fun φ a => ((X.row A.basisOfQDerivations φ a : ℚ) : F) := fun l => by
     have h := hExp F z (hContainsBounded _ (hgLe1.trans hgLe2) (hG.up hG3 (by norm_num))) (x' l) (hx' l).1
     rw [(hx' l).2] at h
     simpa only [hv1, hValD] using h
   have hExistsSpec := hExistsE F ι Φ (Fin (X.m + X.s)) N E (mass2 E + J / (G^[3] g + 1)) x
-    (fun l a => z.val (𝒯.D a (x' l) / x' l)) (fun φ : Φ => X.z.val φ) (fun φ : Φ => X.row A.shiftDerivation φ) e
+    (fun l a => z.val (𝒯.D a (x' l) / x' l)) (fun φ : Φ => X.z.val φ) (fun φ : Φ => X.row A.basisOfQDerivations φ) e
     hNBound hx0 hfq (fun q hq => Finset.mem_subtype.2 (Finset.mem_range.2 (Nat.lt_succ_of_le (Nat.le_of_dvd hNBound hq))))
     hUpperEstimate hEval
   haveI := 𝒯.logDeriv6

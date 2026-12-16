@@ -54,7 +54,7 @@ theorem instance_size_below : InstanceSizeBelow := by
     have E' : ImportedBelow 1 y 42 (initialNumeratorDegree q s l m + (κ + 1)) := (A.up.add hκ).mono (by decide)
     rwa [← add_assoc] at E'
   have P : ImportedBelow 1 y 44 (stageVanishingOrder d q s l m κ (d + 1)) :=
-    ((((n 8).mul D.up).compare_rescaled_matrices (D.add (n₀ 1))).mul E).mono (by decide)
+    ((((n 8).mul D.up).pow_of_lower_tower_bound (D.add (n₀ 1))).mul E).mono (by decide)
   have Z : ImportedBelow 0 y 22 (numeratorPower q m + depthScaledWeightBound s l m + initialNumeratorDegree q s l m) := ((K'.add C).add A).mono (by decide)
   have F := ((((n 100).mul D.up).mul Q.up).mul (R.up.pow 4)).mul (Z.up.add P)
   exact F.mono (by decide)

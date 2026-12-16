@@ -18,7 +18,7 @@ open scoped Classical
 section
 variable {k : Type} [Field k]
 
-def ApproximationCondition (N : ℕ) (y : k) (z : ℕ → k) : Prop := ∃ M ≤ N, ∃ q : SearchProcedure2, encode q ≤ N ∧ (M + 1 : ℕ) * y = q.val (prepend y⁻¹ z)
+def ApproximationCondition (N : ℕ) (y : k) (z : ℕ → k) : Prop := ∃ M ≤ N, ∃ q : SignedPolynomialCode, encode q ≤ N ∧ (M + 1 : ℕ) * y = q.val (prepend y⁻¹ z)
 
 variable (r : ℕ) (x : ℕ → k)
 
@@ -39,9 +39,9 @@ end
 def logSupFirstMoment (L : Type) {Ω ι : Type} [Field L] [Field Ω] [Algebra L Ω] (τ : Ω) (a : ι → Ω) : ℝ :=
   mean2 fun b : NormalizedPlace L τ => Real.log (⨆ i, (b.1 (a i) : ℝ))
 
-def Proj (E : List SearchProcedure2) (r : ℕ) (x : ℕ → ℂ) : Prop := ∃ y : ℕ → ℂ, HasAuxiliarySolution E fun i => if i < 2 * r then x i else y i
+def Proj (E : List SignedPolynomialCode) (r : ℕ) (x : ℕ → ℂ) : Prop := ∃ y : ℕ → ℂ, HasAuxiliarySolution E fun i => if i < 2 * r then x i else y i
 
-def searchCertificateExists (E : List SearchProcedure2) (r n N : ℕ) : Prop := ∃ (γ : ℕ → ℂ) (p : SearchProcedure2), encode p ≤ N ∧
+def searchCertificateExists (E : List SignedPolynomialCode) (r n N : ℕ) : Prop := ∃ (γ : ℕ → ℂ) (p : SignedPolynomialCode), encode p ≤ N ∧
   (∃ τ, p.val (prepend τ γ) ≠ 0) ∧ ∀ τ, p.val (prepend τ γ) ≠ 0 → ∃ x, Proj E r x ∧ HasNonzeroEvenAndOddCoordinates r x ∧ oddIntegralityCertificate r x n N γ τ
 
 def forallDownwardClosedFields (p : ∀ (L Ω : Type) [Field L] [Field Ω] [Algebra L Ω], Ω → Prop) : Prop :=
@@ -70,17 +70,17 @@ def ExistsLevelDownwardClosedSubfield : Prop := ∀ (γ : ℕ → ℂ) (τ : ℂ
   ∃ L : Subfield ℂ, FunctionFieldBase L τ ∧ ∀ i, γ i ∈ L
 
 structure SearchDefinability : Prop where
-  proj : IsDiophantineRel fun (a : List SearchProcedure2 × ℕ) x => Proj a.1 a.2 x
+  proj : IsDiophantineRel fun (a : List SignedPolynomialCode × ℕ) x => Proj a.1 a.2 x
   recursive : IsDiophantineRel fun (r : ℕ) x => HasNonzeroEvenAndOddCoordinates r x
   pos : IsDiophantineRel fun (a : ℕ × ℕ × ℕ × ℕ) x => HasBoundedScaledRatios a.1 x a.2.1 a.2.2.1 a.2.2.2
-  neg : IsDiophantineRel fun (a : List SearchProcedure2 × ℕ × ℕ × ℕ) z => ∃ x, Proj a.1 a.2.1 x ∧ HasNonzeroEvenAndOddCoordinates a.2.1 x ∧
+  neg : IsDiophantineRel fun (a : List SignedPolynomialCode × ℕ × ℕ × ℕ) z => ∃ x, Proj a.1 a.2.1 x ∧ HasNonzeroEvenAndOddCoordinates a.2.1 x ∧
     oddIntegralityCertificate a.2.1 x a.2.2.1 a.2.2.2 (fun i => z (i + 1)) (z 0)
-  searchSpec : IsDiophantineRel fun (a : List SearchProcedure2 × ℕ × ℕ × ℕ) _ => searchCertificateExists a.1 a.2.1 a.2.2.1 a.2.2.2
+  searchSpec : IsDiophantineRel fun (a : List SignedPolynomialCode × ℕ × ℕ × ℕ) _ => searchCertificateExists a.1 a.2.1 a.2.2.1 a.2.2.2
 
-def searchTerminates : Prop := ∀ (E : List SearchProcedure2) (r m : ℕ) (x : ℕ → ℂ), Proj E r x → HasNonzeroEvenAndOddCoordinates r x →
+def searchTerminates : Prop := ∀ (E : List SignedPolynomialCode) (r m : ℕ) (x : ℕ → ℂ), Proj E r x → HasNonzeroEvenAndOddCoordinates r x →
   ∃ n N, HasBoundedScaledRatios r x m n N ∨ searchCertificateExists E r n N
 
-def uniformSearchBound : Prop := ∃ W : ℕ → ℕ, ShiftChainCondition W ∧ ∀ (E : List SearchProcedure2) (r m : ℕ), (∀ (L : Subfield ℂ) (τ : ℂ), FunctionFieldBase L τ →
+def uniformSearchBound : Prop := ∃ W : ℕ → ℕ, ShiftChainCondition W ∧ ∀ (E : List SignedPolynomialCode) (r m : ℕ), (∀ (L : Subfield ℂ) (τ : ℂ), FunctionFieldBase L τ →
   ∀ x, Proj E r x → HasNonzeroEvenAndOddCoordinates r x → logSupFirstMoment L τ (fun i : Fin r => x (2 * i + 1)) ≤ logSupFirstMoment L τ fun i : Fin r => x (2 * i)) →
     ∀ x, Proj E r x → HasNonzeroEvenAndOddCoordinates r x → ∃ n, HasBoundedScaledRatios r x m n (W (encode E + r + m))
 

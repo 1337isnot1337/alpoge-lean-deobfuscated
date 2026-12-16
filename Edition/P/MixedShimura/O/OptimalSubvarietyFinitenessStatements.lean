@@ -45,7 +45,7 @@ def AnalyticCoordinateData.AnalyticUniformization {M : ℕ} (𝒥 : AnalyticCoor
       (∃ T₀ ∈ scheme_bound_of_auxiliary_inputs 𝔫 T, ∀ c k, co M T₀ k / co M T₀ c ∈ C) ∧
       ∀ 𝔮 T₁, IsAdmissibleExtension 𝔮 T₁ → F.compare_of_coordinate_dependence (siegelBlockMatrices g r) (co M) C T ⊆ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔮 T₁) →
         ∃ γ ∈ degree_closure_realization g r M, ∃ nPrime, HasBoundedDuplicationModel (intToRat γ.1) 𝔫 nPrime ∧ nPrime ≤ 𝔮 ∧ IsAdmissibleExtension 𝔮 (act2 γ.1 T)
-def AnalyticChartCoverStatement : Prop := ∀ g, FrobeniusData fun M => ∀ r, ∃ 𝒮 : Set (AnalyticCoordinateData g r M), 𝒮.Finite ∧ (∀ 𝒥 ∈ 𝒮, 𝒥.AnalyticUniformization) ∧
+def AnalyticChartCoverStatement : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r, ∃ 𝒮 : Set (AnalyticCoordinateData g r M), 𝒮.Finite ∧ (∀ 𝒥 ∈ 𝒮, 𝒥.AnalyticUniformization) ∧
   ∀ T ∈ siegelBlockMatrices g r, ∃ 𝒥 ∈ 𝒮, T ∈ 𝒥.Ω
 
 def TaggedLimitProperty : Prop := ∀ (κ : Type) [Fintype κ] (K : Subfield ℂ) (𝒰 : Ultrafilter ℕ) (x : ℕ → κ → ℂ), Countable K →

@@ -12,7 +12,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 theorem binEntropy_inv_le_log_add_one_div {J : ℝ} (hIndexJ : 1 < J) : Real.binEntropy (1 / J) ≤ (Real.log J + 1) / J := by
@@ -110,7 +110,7 @@ theorem eventually_entropy_error_bounds {q : ℕ → ℕ} {c : ℝ} (hc : 0 ≤ 
         _ = t ^ 20 := by ring
         _ = 1 * t ^ 20 := (one_mul _).symm
 
-theorem _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm.GrowthScale.tendsto_sqrt_inv_twentieth_root (R : GrowthScale) :
+theorem _root_.AuxiliaryTheory.GrowthScaleModels.GrowthScale.tendsto_sqrt_inv_twentieth_root (R : GrowthScale) :
     Tendsto (fun i => √(1 / R.encoding_of_combined_input i)) (R.U : Filter ℕ) (𝓝 0) := by
   have ht : Tendsto R.encoding_of_combined_input (R.U : Filter ℕ) atTop := tendsto_atTop.2 R.eventually_le_twentieth_root
   have h := (Real.continuous_sqrt.tendsto 0).comp (tendsto_inv_atTop_zero.comp ht)
@@ -129,4 +129,4 @@ theorem ControlledApprox.tendsto_scaled_norm {S : FinitePlace2 R} {w w' : S.Prim
   simpa using hs.add hdiff
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

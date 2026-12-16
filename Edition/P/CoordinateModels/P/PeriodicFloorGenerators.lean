@@ -1,7 +1,7 @@
 /- Reading edition
-Expands prime-power-periodic sequences in characteristic p using binomial sequences and
-proves that periodic floor functions generate a measurable structure admitting periodic
-reduction.
+Expands p^k-periodic functions on ℤ in CharP K p (prime p) via binomialSequence K (-1)
+(-1). Shows periodicFloorFunctions K p D is closed under multiplication for p ≠ 0 and,
+for 1 < p, periodicReduction p D is measurable for indicatorSpanSets via scaledFloor.
 -/
 
 module
@@ -74,10 +74,10 @@ theorem periodicFloorFunctions_mul (hp : p ≠ 0) (D : ℕ) : ∀ f ∈ periodic
   simp only [Pi.mul_apply, Function.comp_apply]
   rw [scaledFloor_eq_finer_div hp (D + k) l a, scaledFloor_eq_finer_div hp (D + l) k a, add_assoc, add_assoc, add_comm l k]
 
-theorem scaledFloor_reduction_eq_mod (hp : p ≠ 0) (D k : ℕ) (a : ℝ) : scaledFloor p (D + k) (reduce2 p D a) =
+theorem scaledFloor_reduction_eq_mod (hp : p ≠ 0) (D k : ℕ) (a : ℝ) : scaledFloor p (D + k) (periodicReduction p D a) =
     scaledFloor p (D + k) a % (p ^ k : ℕ) := by
   have : (p : ℝ) ≠ 0 := by exact_mod_cast hp
-  rw [Int.emod_def, ← scaledFloor_eq_finer_div hp, scaledFloor, scaledFloor, ← Int.floor_sub_intCast, reduce2]
+  rw [Int.emod_def, ← scaledFloor_eq_finer_div hp, scaledFloor, scaledFloor, ← Int.floor_sub_intCast, periodicReduction]
   congr 1
   push_cast
   field_simp
@@ -100,9 +100,9 @@ theorem tendsto_scaledFloor_div_pow (hp : 1 < p) (D : ℕ) (a : ℝ) :
     exact Int.floor_le _
 
 theorem measurable_reduction_generated (hp : 1 < p) (D : ℕ) :
-    Measurable[.generateFrom (indicatorSpanSets (periodicFloorFunctions K p D))] (reduce2 p D) := by
+    Measurable[.generateFrom (indicatorSpanSets (periodicFloorFunctions K p D))] (periodicReduction p D) := by
   refine @measurable_of_tendsto_metrizable ℝ ℝ (.generateFrom (indicatorSpanSets (periodicFloorFunctions K p D))) _ _ _ _
-    (fun k a => (scaledFloor p (D + k) (reduce2 p D a) : ℝ) / (p : ℝ) ^ (D + k)) _ (fun k => ?_)
+    (fun k a => (scaledFloor p (D + k) (periodicReduction p D a) : ℝ) / (p : ℝ) ^ (D + k)) _ (fun k => ?_)
     (tendsto_pi_nhds.2 fun a => tendsto_scaledFloor_div_pow hp D _)
   refine measurable_of_preimage_indicators fun T _ => ⟨k, fun n => T.indicator 1 (((n % (p ^ k : ℕ) : ℤ) : ℝ) / (p : ℝ) ^ (D + k)),
     fun n => by simp only [Int.add_emod_right], funext fun a => ?_⟩

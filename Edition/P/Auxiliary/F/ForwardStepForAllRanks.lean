@@ -13,7 +13,7 @@ import P.Auxiliary.C.CopyFiltrationExtensions
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 namespace HeightEstimateModel
 variable {R : GrowthScale} {a b c : ℕ → ℕ} (W : HeightEstimateModel R a b c)
@@ -65,4 +65,4 @@ theorem forwardStep_of_withinBounds (hn : 0 < R.n) {𝔭 : Place2} (h : 𝔭.wit
   | inf u => exact W.forwardStep_inf hn h hw hw' h1 h2
 end HeightEstimateModel
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

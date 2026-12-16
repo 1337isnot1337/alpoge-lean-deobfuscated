@@ -28,14 +28,14 @@ theorem eventually_mem_firstCoords (v : CoordSpace p) : ∀ᶠ d in atTop, v ∈
 instance instFiniteFirstCoords (d : ℕ) : Module.Finite (ZMod p) (firstCoordsSubmodule p d) := by
   rw [firstCoordsSubmodule, Finsupp.supported_eq_span_single]
   exact .span_of_finite _ ((Finset.finite_toSet _).image _)
-theorem sup_ker_inf_firstCoords_eq {d : ℕ} {ExpansionTermIndex : Submodule (ZMod p) (CoordSpace p)} (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d) {φ : CoordDual p} {v : CoordSpace p}
-    (hWitness : v ∈ ExpansionTermIndex) (hφ : φ v ≠ 0) : ExpansionTermIndex ⊔ LinearMap.ker φ ⊓ firstCoordsSubmodule p d = firstCoordsSubmodule p d := by
+theorem sup_ker_inf_firstCoords_eq {d : ℕ} {subspace : Submodule (ZMod p) (CoordSpace p)} (hB : subspace ≤ firstCoordsSubmodule p d) {φ : CoordDual p} {v : CoordSpace p}
+    (hvMem : v ∈ subspace) (hφ : φ v ≠ 0) : subspace ⊔ LinearMap.ker φ ⊓ firstCoordsSubmodule p d = firstCoordsSubmodule p d := by
   refine le_antisymm (sup_le hB inf_le_right) fun w hw => ?_
-  have hc : (φ w / φ v) • v ∈ ExpansionTermIndex := ExpansionTermIndex.smul_mem _ hWitness
+  have hc : (φ w / φ v) • v ∈ subspace := subspace.smul_mem _ hvMem
   refine Submodule.mem_sup.2 ⟨_, hc, w - (φ w / φ v) • v, ⟨?_, sub_mem hw (hB hc)⟩, add_sub_cancel _ _⟩
   simp [hφ]
-def subspaceDistSq (ExpansionTermIndex auxSpace : Submodule (ZMod p) (CoordSpace p)) : ℝ :=
-  (finrank (ZMod p) ExpansionTermIndex + finrank (ZMod p) auxSpace - 2 * finrank (ZMod p) (ExpansionTermIndex ⊓ auxSpace : Submodule (ZMod p) (CoordSpace p))) *
+def subspaceDistSq (subspace auxSpace : Submodule (ZMod p) (CoordSpace p)) : ℝ :=
+  (finrank (ZMod p) subspace + finrank (ZMod p) auxSpace - 2 * finrank (ZMod p) (subspace ⊓ auxSpace : Submodule (ZMod p) (CoordSpace p))) *
     Real.log p
 
 abbrev FixedByInitialCoords (j d : ℕ) (u : W.M.F) : Prop := Invariant2 (restrictTo (initialCoordSet (p ^ (j + 1)) evenEmbedding d)) u
@@ -56,16 +56,16 @@ theorem indep_basis_of_not_mem (d : ℕ) : Indep (evenLinearForm (basisVector d 
 theorem reduceCoeffs_basis_ne_zero (d : ℕ) : reduceCoeffs (basisVector d : LevelVector p j) ≠ 0 := fun e =>
   (isUnit_iff_digit_zero_ne_zero (p := p) (n := j) 1).1 isUnit_one (by simpa [reduceCoeffs] using DFunLike.congr_fun e d)
 
-variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G)
-  {ExpansionTermIndex auxSpace : Submodule (ZMod p) (CoordSpace p)} {d₀ d : ℕ}
+variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowParams p η l) {G : LevelFunction W j} (hG : Good D η l j G)
+  {subspace auxSpace : Submodule (ZMod p) (CoordSpace p)} {d₀ d : ℕ}
 include h hG
-theorem fixedByInitialCoords_subspaceLiftSum (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d) : FixedByInitialCoords j d (subspaceLiftSum G ExpansionTermIndex d) := (submoduleValue_polar_fixed_gram_nonneg h hG hB).2.1
+theorem fixedByInitialCoords_subspaceLiftSum (hB : subspace ≤ firstCoordsSubmodule p d) : FixedByInitialCoords j d (subspaceLiftSum G subspace d) := (submoduleValue_polar_fixed_gram_nonneg h hG hB).2.1
 private theorem basis_up_polar_and_fixed (d : ℕ) : InFixedPolar (G.up (j + 1) (evenLinearForm (basisVector d))) ∧ Invariant2 (evenLinearForm (basisVector d : LevelVector p j)) (G.up (j + 1) (evenLinearForm (basisVector d))) :=
   have hSuccessorSpec := (hG.up_properties h j.le_succ).1
-  ⟨hSuccessorSpec.outputNode _ (nondegenerate_of_nonzero_reduction (reduceCoeffs_basis_ne_zero d)), hSuccessorSpec.eqv.perm_apply_eq_of_fixes_torsion (nondegenerate_of_nonzero_reduction (reduceCoeffs_basis_ne_zero d))⟩
+  ⟨hSuccessorSpec.inFixedPolar _ (nondegenerate_of_nonzero_reduction (reduceCoeffs_basis_ne_zero d)), hSuccessorSpec.eqv.invariant_of_uniform (nondegenerate_of_nonzero_reduction (reduceCoeffs_basis_ne_zero d))⟩
 
-theorem gram_subspaceLiftSum_stable (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d₀) {u : W.M.F} (hu : FixedByInitialCoords j d₀ u) (hd : d₀ ≤ d) :
-    pairing2 (subspaceLiftSum G ExpansionTermIndex d) u = pairing2 (subspaceLiftSum G ExpansionTermIndex d₀) u := by
+theorem gram_subspaceLiftSum_stable (hB : subspace ≤ firstCoordsSubmodule p d₀) {u : W.M.F} (hu : FixedByInitialCoords j d₀ u) (hd : d₀ ≤ d) :
+    pairing2 (subspaceLiftSum G subspace d) u = pairing2 (subspaceLiftSum G subspace d₀) u := by
   induction d, hd using Nat.le_induction with
   | base => rfl
   | succ d hd ih =>
@@ -76,50 +76,50 @@ theorem gram_subspaceLiftSum_stable (hB : ExpansionTermIndex ≤ firstCoordsSubm
     rw [submoduleValue_succ h hG hB', box_comm, ← ih]
     simpa using this
 
-theorem box_lift_eq_of_coord_extension (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d₀) (hB' : auxSpace ≤ firstCoordsSubmodule p d₀) {u u' : W.M.F} (hu : FixedByInitialCoords j d₀ u) (hu' : FixedByInitialCoords j d₀ u')
-    (e : subspaceLiftSum G ExpansionTermIndex d₀ ⊞₂ u = subspaceLiftSum G auxSpace d₀ ⊞₂ u') (hd : d₀ ≤ d) : subspaceLiftSum G ExpansionTermIndex d ⊞₂ u = subspaceLiftSum G auxSpace d ⊞₂ u' := by
+theorem box_lift_eq_of_coord_extension (hB : subspace ≤ firstCoordsSubmodule p d₀) (hB' : auxSpace ≤ firstCoordsSubmodule p d₀) {u u' : W.M.F} (hu : FixedByInitialCoords j d₀ u) (hu' : FixedByInitialCoords j d₀ u')
+    (e : subspaceLiftSum G subspace d₀ ⊞₂ u = subspaceLiftSum G auxSpace d₀ ⊞₂ u') (hd : d₀ ≤ d) : subspaceLiftSum G subspace d ⊞₂ u = subspaceLiftSum G auxSpace d ⊞₂ u' := by
   induction d, hd using Nat.le_induction with
   | base => exact e
   | succ d hd ih =>
     have hN := basis_up_polar_and_fixed h hG d
-    have step : ∀ {ExpansionTermIndex : Submodule (ZMod p) (CoordSpace p)} {u : W.M.F}, ExpansionTermIndex ≤ firstCoordsSubmodule p d₀ → FixedByInitialCoords j d₀ u →
-        subspaceLiftSum G ExpansionTermIndex (d + 1) ⊞₂ u = G.up (j + 1) (evenLinearForm (basisVector d)) ⊞₂ (subspaceLiftSum G ExpansionTermIndex d ⊞₂ u) := fun hB hu => by
+    have step : ∀ {subspace : Submodule (ZMod p) (CoordSpace p)} {u : W.M.F}, subspace ≤ firstCoordsSubmodule p d₀ → FixedByInitialCoords j d₀ u →
+        subspaceLiftSum G subspace (d + 1) ⊞₂ u = G.up (j + 1) (evenLinearForm (basisVector d)) ⊞₂ (subspaceLiftSum G subspace d ⊞₂ u) := fun hB hu => by
       have hB := hB.trans (coordinate_space_mono hd)
       rw [submoduleValue_succ h hG hB, (dist_box_and_assoc_of_indep (indep_basis_of_not_mem d) hN.1 hN.2 (fixedByInitialCoords_subspaceLiftSum h hG hB) (hu.mono hd)).2,
         box_comm (subspaceLiftSum G _ d)]
     rw [step hB hu, step hB' hu', ih]
 
-theorem dist_subspaceLiftSum (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d) (hB' : auxSpace ≤ firstCoordsSubmodule p d) : dist (subspaceLiftSum G ExpansionTermIndex d) (subspaceLiftSum G auxSpace d) = √(subspaceDistSq ExpansionTermIndex auxSpace) := by
-  rw [← Real.sqrt_sq (dist_nonneg (x := subspaceLiftSum G ExpansionTermIndex d)), dist_sq_eq_norm_sq_sub_inner, ← inner_self, ← inner_self, (submoduleValue_gram_and_sup_inf h hG hB hB).1,
+theorem dist_subspaceLiftSum (hB : subspace ≤ firstCoordsSubmodule p d) (hB' : auxSpace ≤ firstCoordsSubmodule p d) : dist (subspaceLiftSum G subspace d) (subspaceLiftSum G auxSpace d) = √(subspaceDistSq subspace auxSpace) := by
+  rw [← Real.sqrt_sq (dist_nonneg (x := subspaceLiftSum G subspace d)), dist_sq_eq_norm_sq_sub_inner, ← inner_self, ← inner_self, (submoduleValue_gram_and_sup_inf h hG hB hB).1,
     (submoduleValue_gram_and_sup_inf h hG hB' hB').1, (submoduleValue_gram_and_sup_inf h hG hB hB').1, inf_idem, inf_idem, subspaceDistSq]
   congr 1
   ring
 omit [W.IsDense] h hG in
-theorem subspaceDistSq_nonneg (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d) (hB' : auxSpace ≤ firstCoordsSubmodule p d) : 0 ≤ subspaceDistSq ExpansionTermIndex auxSpace := by
-  have : Module.Finite (ZMod p) ExpansionTermIndex := Submodule.finiteDimensional_of_le hB
+theorem subspaceDistSq_nonneg (hB : subspace ≤ firstCoordsSubmodule p d) (hB' : auxSpace ≤ firstCoordsSubmodule p d) : 0 ≤ subspaceDistSq subspace auxSpace := by
+  have : Module.Finite (ZMod p) subspace := Submodule.finiteDimensional_of_le hB
   have : Module.Finite (ZMod p) auxSpace := Submodule.finiteDimensional_of_le hB'
-  have h₁ : (finrank (ZMod p) (ExpansionTermIndex ⊓ auxSpace : Submodule (ZMod p) (CoordSpace p)) : ℝ) ≤ finrank (ZMod p) ExpansionTermIndex :=
+  have h₁ : (finrank (ZMod p) (subspace ⊓ auxSpace : Submodule (ZMod p) (CoordSpace p)) : ℝ) ≤ finrank (ZMod p) subspace :=
     Nat.cast_le.2 (Submodule.finrank_mono inf_le_left)
-  have h₂ : (finrank (ZMod p) (ExpansionTermIndex ⊓ auxSpace : Submodule (ZMod p) (CoordSpace p)) : ℝ) ≤ finrank (ZMod p) auxSpace :=
+  have h₂ : (finrank (ZMod p) (subspace ⊓ auxSpace : Submodule (ZMod p) (CoordSpace p)) : ℝ) ≤ finrank (ZMod p) auxSpace :=
     Nat.cast_le.2 (Submodule.finrank_mono inf_le_right)
   exact mul_nonneg (by linarith) (Real.log_natCast_nonneg p)
 
-theorem gram_eq_mul_scale_of_le (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d₀) (hd : d₀ ≤ d) : pairing2 (truncatedSum G d) (subspaceLiftSum G ExpansionTermIndex d₀) = d₀ * (j * dyadicScale η) := by
+theorem gram_eq_mul_scale_of_le (hB : subspace ≤ firstCoordsSubmodule p d₀) (hd : d₀ ≤ d) : pairing2 (truncatedSum G d) (subspaceLiftSum G subspace d₀) = d₀ * (j * windowLogWidth η) := by
   rw [← submoduleValue_bot h hG, gram_subspaceLiftSum_stable h hG bot_le (fixedByInitialCoords_subspaceLiftSum h hG hB) hd, (submoduleValue_gram_and_sup_inf h hG bot_le hB).1]
   simp
-theorem gram_base_box_lifts_add (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d₀) (hB' : auxSpace ≤ firstCoordsSubmodule p d₀) (hd : d₀ ≤ d) :
-    pairing2 (truncatedSum G d) (subspaceLiftSum G ExpansionTermIndex d₀ ⊞₂ subspaceLiftSum G auxSpace d₀) = pairing2 (truncatedSum G d) (subspaceLiftSum G ExpansionTermIndex d₀) + pairing2 (truncatedSum G d) (subspaceLiftSum G auxSpace d₀) := by
+theorem gram_base_box_lifts_add (hB : subspace ≤ firstCoordsSubmodule p d₀) (hB' : auxSpace ≤ firstCoordsSubmodule p d₀) (hd : d₀ ≤ d) :
+    pairing2 (truncatedSum G d) (subspaceLiftSum G subspace d₀ ⊞₂ subspaceLiftSum G auxSpace d₀) = pairing2 (truncatedSum G d) (subspaceLiftSum G subspace d₀) + pairing2 (truncatedSum G d) (subspaceLiftSum G auxSpace d₀) := by
   rw [gram_eq_mul_scale_of_le h hG hB hd, gram_eq_mul_scale_of_le h hG hB' hd, ← submoduleValue_bot h hG,
     gram_subspaceLiftSum_stable h hG bot_le ((fixedByInitialCoords_subspaceLiftSum h hG hB).box (fixedByInitialCoords_subspaceLiftSum h hG hB')) hd, submoduleValue_bot h hG, gram_pairs_add_base h hG hB hB',
     gram_eq_mul_scale_of_le h hG hB le_rfl, gram_eq_mul_scale_of_le h hG hB' le_rfl]
-theorem box_disjoint_lifts_and_gram_add (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d₀) (hB' : auxSpace ≤ firstCoordsSubmodule p d₀) (linear_relation_descent : ExpansionTermIndex ⊓ auxSpace = ⊥) (hd : d₀ ≤ d) :
-    subspaceLiftSum G ExpansionTermIndex d ⊞₂ subspaceLiftSum G auxSpace d₀ = subspaceLiftSum G (ExpansionTermIndex ⊔ auxSpace) d₀ ⊞₂ truncatedSum G d ∧
-    pairing2 (truncatedSum G d) (subspaceLiftSum G ExpansionTermIndex d ⊞₂ subspaceLiftSum G auxSpace d₀) = pairing2 (truncatedSum G d) (subspaceLiftSum G ExpansionTermIndex d) + pairing2 (truncatedSum G d) (subspaceLiftSum G auxSpace d₀) := by
+theorem box_disjoint_lifts_and_gram_add (hB : subspace ≤ firstCoordsSubmodule p d₀) (hB' : auxSpace ≤ firstCoordsSubmodule p d₀) (hDisj : subspace ⊓ auxSpace = ⊥) (hd : d₀ ≤ d) :
+    subspaceLiftSum G subspace d ⊞₂ subspaceLiftSum G auxSpace d₀ = subspaceLiftSum G (subspace ⊔ auxSpace) d₀ ⊞₂ truncatedSum G d ∧
+    pairing2 (truncatedSum G d) (subspaceLiftSum G subspace d ⊞₂ subspaceLiftSum G auxSpace d₀) = pairing2 (truncatedSum G d) (subspaceLiftSum G subspace d) + pairing2 (truncatedSum G d) (subspaceLiftSum G auxSpace d₀) := by
   have hS := sup_le hB hB'
-  have e : subspaceLiftSum G ExpansionTermIndex d ⊞₂ subspaceLiftSum G auxSpace d₀ = truncatedSum G d ⊞₂ subspaceLiftSum G (ExpansionTermIndex ⊔ auxSpace) d₀ := by
+  have e : subspaceLiftSum G subspace d ⊞₂ subspaceLiftSum G auxSpace d₀ = truncatedSum G d ⊞₂ subspaceLiftSum G (subspace ⊔ auxSpace) d₀ := by
     rw [← submoduleValue_bot h hG]
     exact box_lift_eq_of_coord_extension h hG hB bot_le (fixedByInitialCoords_subspaceLiftSum h hG hB') (fixedByInitialCoords_subspaceLiftSum h hG hS)
-      (by rw [(submoduleValue_gram_and_sup_inf h hG hB hB').2, linear_relation_descent, box_comm]) hd
+      (by rw [(submoduleValue_gram_and_sup_inf h hG hB hB').2, hDisj, box_comm]) hd
   have self : ∀ x w : W.M.F, pairing2 x (x ⊞₂ w) = pairing2 x x + pairing2 x w := fun x w => by
     rw [pairing2, dist_self_box, normOf_box_sq, inner_self]; ring
   refine ⟨e.trans (box_comm _ _), ?_⟩
@@ -132,16 +132,16 @@ theorem supportedOn_one (d : ℕ) : finitaryLinearGroup.Support2 (1 : LinearGrou
   ⟨fun _ _ => rfl, fun _ hl => Finsupp.support_single_subset.trans (by simpa using hl)⟩
 theorem correction_box_fullLift_eq_zero (d₀ : ℕ) : correctionSum D η l (1 : LinearGroup p j) d₀ ⊞₂ fullLiftSum G d₀ = 0 :=
   (box_comm _ _).trans (lift_opposite_polar_supported_cancels h hG (supportedOn_one d₀)).1
-theorem cancelsAt_f_of_compatible (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d₀) (hd : d₀ ≤ d) :
-    Filtration2.CancelsOnSteps (fullLiftSum G d₀) (correctionSum D η l (1 : LinearGroup p j) d₀) (subspaceLiftSum G ExpansionTermIndex d) := (lift_opposite_polar_supported_cancels h hG (supportedOn_one d₀)).2.2.2.1 ExpansionTermIndex d hB hd
-theorem orthogonal_correction_full_lift (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d₀) (hd : d₀ ≤ d) : MetricCone.Orthogonal2 (correctionSum D η l (1 : LinearGroup p j) d₀) (fullLiftSum G d₀) (subspaceLiftSum G ExpansionTermIndex d) :=
-  MetricCone.Orthogonal2.symm (((lift_opposite_polar_supported_cancels h hG (supportedOn_one d₀)).1.compatible_iff_inner_add_eq_zero _).1 (cancelsAt_f_of_compatible h hG hB hd))
-theorem gram_lift_box_correction_add (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d₀) (hB' : auxSpace ≤ firstCoordsSubmodule p d₀) (hd : d₀ ≤ d) :
-    pairing2 (subspaceLiftSum G ExpansionTermIndex d) (subspaceLiftSum G auxSpace d₀ ⊞₂ correctionSum D η l (1 : LinearGroup p j) d₀) =
-      pairing2 (subspaceLiftSum G ExpansionTermIndex d) (subspaceLiftSum G auxSpace d₀) + pairing2 (subspaceLiftSum G ExpansionTermIndex d) (correctionSum D η l (1 : LinearGroup p j) d₀) :=
-  MetricCone.Orthogonal2.inner_box_left_of_compatible (correction_box_fullLift_eq_zero h hG d₀) (orthogonal_correction_full_lift h hG hB' le_rfl) (orthogonal_correction_full_lift h hG hB hd)
-theorem gram_lift_corrected_eq_zero_of_le (hB : ExpansionTermIndex ≤ auxSpace) (hB' : auxSpace ≤ firstCoordsSubmodule p d₀) (hd : d₀ ≤ d) :
-    pairing2 (subspaceLiftSum G ExpansionTermIndex d) (subspaceLiftSum G auxSpace d₀ ⊞₂ correctionSum D η l (1 : LinearGroup p j) d₀) = 0 := by
+theorem cancelsOnSteps_subspaceLiftSum (hB : subspace ≤ firstCoordsSubmodule p d₀) (hd : d₀ ≤ d) :
+    Filtration2.CancelsOnSteps (fullLiftSum G d₀) (correctionSum D η l (1 : LinearGroup p j) d₀) (subspaceLiftSum G subspace d) := (lift_opposite_polar_supported_cancels h hG (supportedOn_one d₀)).2.2.2.1 subspace d hB hd
+theorem orthogonal_correction_full_lift (hB : subspace ≤ firstCoordsSubmodule p d₀) (hd : d₀ ≤ d) : MetricCone.PairingSumZero (correctionSum D η l (1 : LinearGroup p j) d₀) (fullLiftSum G d₀) (subspaceLiftSum G subspace d) :=
+  MetricCone.PairingSumZero.symm (((lift_opposite_polar_supported_cancels h hG (supportedOn_one d₀)).1.compatible_iff_inner_add_eq_zero _).1 (cancelsOnSteps_subspaceLiftSum h hG hB hd))
+theorem gram_lift_box_correction_add (hB : subspace ≤ firstCoordsSubmodule p d₀) (hB' : auxSpace ≤ firstCoordsSubmodule p d₀) (hd : d₀ ≤ d) :
+    pairing2 (subspaceLiftSum G subspace d) (subspaceLiftSum G auxSpace d₀ ⊞₂ correctionSum D η l (1 : LinearGroup p j) d₀) =
+      pairing2 (subspaceLiftSum G subspace d) (subspaceLiftSum G auxSpace d₀) + pairing2 (subspaceLiftSum G subspace d) (correctionSum D η l (1 : LinearGroup p j) d₀) :=
+  MetricCone.PairingSumZero.inner_box_right_of_pairingSumZero (correction_box_fullLift_eq_zero h hG d₀) (orthogonal_correction_full_lift h hG hB' le_rfl) (orthogonal_correction_full_lift h hG hB hd)
+theorem gram_lift_corrected_eq_zero_of_le (hB : subspace ≤ auxSpace) (hB' : auxSpace ≤ firstCoordsSubmodule p d₀) (hd : d₀ ≤ d) :
+    pairing2 (subspaceLiftSum G subspace d) (subspaceLiftSum G auxSpace d₀ ⊞₂ correctionSum D η l (1 : LinearGroup p j) d₀) = 0 := by
   have hA := hB.trans hB'
   have par : _ + _ = (0 : ℝ) := orthogonal_correction_full_lift h hG hA hd
   rw [fullLiftSum, gram_subspaceLiftSum_stable h hG hA (fixedByInitialCoords_subspaceLiftSum h hG le_rfl) hd, (submoduleValue_gram_and_sup_inf h hG hA le_rfl).1, inf_eq_left.2 hA] at par

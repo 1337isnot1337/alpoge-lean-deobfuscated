@@ -20,9 +20,9 @@ theorem finite_classes_of_effective_bound : ArithmeticComputability2 → Substit
   refine ⟨fun σ => G σ + σ * σ + 4, ((hReplaceComp _ _).2 ((hReplaceComp _ _).2 cG ((hReplaceComp (fun σ => σ) fun σ => σ).2 Computable.id
     Computable.id).2.1).1 (Computable.const 4)).1, fun n d d3 K _ _ S => ?_⟩
   have r1 : 1 ≤ finrank ℚ K := finrank_pos
-  have c1 : 1 ≤ discriminantBound5 S := hTransformEq.one_le_log_norm_discriminant_bound S
+  have c1 : 1 ≤ logConductorSize S := hTransformEq.one_le_log_norm_discriminant_bound S
   have r2 : (1 : ℝ) ≤ 2 * finrank ℚ K := by exact_mod_cast (by omega : 1 ≤ 2 * finrank ℚ K)
-  obtain ⟨T₀, t1, t2⟩ := no K ((2 * finrank ℚ K) ^ G (n + d) * discriminantBound5 S) (one_le_mul_of_one_le_of_one_le (one_le_pow₀ r2) c1)
+  obtain ⟨T₀, t1, t2⟩ := no K ((2 * finrank ℚ K) ^ G (n + d) * logConductorSize S) (one_le_mul_of_one_le_of_one_le (one_le_pow₀ r2) c1)
   choose! g hg using H n d d3 K S
   obtain ⟨T, hTMem, hTSpec⟩ := hTransformEq.exists_finset_representatives_card_le (fun F => F.IsHomogeneous d ∧ IsSmoothForm2 F)
     (fun F => hTransformEq.coeffAtDigits d (subst (g F).val (map (algebraMap _ K) F))) (Fintype.piFinset fun _ => T₀)

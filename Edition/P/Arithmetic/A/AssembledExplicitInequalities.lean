@@ -36,7 +36,7 @@ import P.Vojta.B.BombieriLangFromChartHeightBounds
 namespace ArithmeticCore.ProofSteps
 open ArithmeticCore.V ArithmeticCore.V.Vojta
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates :=
+theorem explicit_inequality_ingredients : ExplicitInequalitySteps :=
   ⟨transcendence_basis_alg_size, derivative_unit_drop, valuation_integrality_criterion, valuation_power_relation, valuation_domination,
     coordinate_valuation_props, log_derivative_extension, integral_closure_adjoin, derivation_integrality, iterated_derivative_bounds,
     derivation_det_facts, change_of_transcendence_basis, effective_monic_relation, integrality_transfer, small_derivative_criterion,
@@ -44,7 +44,7 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates :=
     divisorial_place_estimate, pair_growth_bound, basis_size_bound, global_height_sum, assembled_main_proof,
     lifted_lang_vojta_bounds, lang_vojta_to_bombieri_lang⟩
 
-theorem explicit_inequalities_hold : ExplicitInequalities2 := explicit_inequalities slope_one_ingredients
+theorem explicit_inequalities_hold : ExplicitInequalities2 := explicit_inequalities explicit_inequality_ingredients
 
 theorem ackermann_first_bound : ImportedPairHeightWith fun g => ack 17 (g + 5) := by
   intro g P T m k N f p q hf hd hp hq F _ _ y hy

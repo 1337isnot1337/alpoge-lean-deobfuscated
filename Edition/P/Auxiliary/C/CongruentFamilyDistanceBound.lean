@@ -16,7 +16,7 @@ import P.Auxiliary.H.HybridTelescopingDistanceBounds
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 namespace GrowthScale
 variable {R : GrowthScale} {σ : Type} [Fintype σ] [DecidableEq σ]
@@ -68,4 +68,4 @@ theorem eventually_block_dist_le_epsilon_mul {σ : Type} [Fintype σ] (T : ℝ) 
     (this.trans (by nlinarith [(Nat.cast_nonneg r : (0 : ℝ) ≤ r)]))
 
 end HeightModel
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

@@ -27,7 +27,7 @@ theorem local_penalty_nonneg {A : ArithmeticModel} (d : DegreeTheory A) (q : Nat
 theorem valuation_matrix_bounds : ConstrainedValueSupermodularityBound := by
   intro A d q n S T hS hT
   refine ⟨local_penalty_nonneg d q hS hT, ?_⟩
-  have hSTSpec := d.sup_left hS hT
+  have hSTSpec := d.degree_defect_bound hS hT
   have hb := ArithmeticModel.localHeight_sup_inf_lower q d hS hT n
   have hLogQNonneg : 0 ≤ Real.log q := Real.log_natCast_nonneg _
   have hb' := mul_le_mul_of_nonneg_left hb hLogQNonneg

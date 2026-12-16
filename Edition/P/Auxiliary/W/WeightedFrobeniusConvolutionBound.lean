@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes logarithmic summability of primewise Frobenius defects and combines their join
-and meet identity with an approximate lattice inequality to bound filtration convolution
-sums.
+Under a degree theory and |w ℓ| ≤ c log ℓ, proves join-meet identities for local lift
+defects. For bounded generated filtrations with Y(-r) = Z(-r) and 2r ≤ 2^q, a join-defect
+inequality with error e and χ ⊥ = 0 give a lower bound for the convolution sum of χ.
 -/
 
 module
@@ -24,7 +24,7 @@ def LogSummable (f : Nat.Primes → ℝ≥0∞) : Prop := ∑' ℓ : Nat.Primes,
 namespace LogSummable
 variable {f g : Nat.Primes → ℝ≥0∞}
 
-theorem topPath : LogSummable fun _ => 0 := by simp [LogSummable]
+theorem zero : LogSummable fun _ => 0 := by simp [LogSummable]
 theorem mono (hg : LogSummable g) (h : ∀ ℓ, f ℓ ≤ g ℓ) : LogSummable f :=
   ne_top_of_le_ne_top hg (ENNReal.tsum_le_tsum fun ℓ => by gcongr; exact h ℓ)
 theorem add (hf : LogSummable f) (hg : LogSummable g) : LogSummable fun ℓ => f ℓ + g ℓ := by
@@ -53,7 +53,7 @@ private theorem addition_defect_eq_sup_rel (ℓ : Nat.Primes) (S S' : A.M.Sub Un
       (A.pl ℓ).T.rel (A.placeImage ℓ (S ⊔ S')) (A.placeImage ℓ S ⊔ A.placeImage ℓ S') := by
   have : intMatrixCast ℚ (Matrix.fromCols (1 : Matrix Unit Unit ℤ) (1 : Matrix Unit Unit ℤ)) = Matrix.fromCols 1 1 := by
     ext i (j | j) <;> simp [intMatrixCast]
-  rw [localMapDefect, this, A.blockSum3, SubmoduleModel.Sub.map_blockSum_fromCols, SubmoduleModel.Sub.map_blockSum_fromCols]
+  rw [localMapDefect, this, A.placeImage_blockSum, SubmoduleModel.Sub.map_blockSum_fromCols, SubmoduleModel.Sub.map_blockSum_fromCols]
   simp only [SubmoduleModel.Sub.map_one2]
 
 variable (A) in
@@ -66,25 +66,25 @@ instance : IsModularLattice A.LocalLiftPair where
 def canonicalLift (S : A.M.Sub Unit) : A.LocalLiftPair := (S, fun ℓ => A.placeImage ℓ S)
 
 namespace LocalLiftPair
-def indicator2 (a : A.LocalLiftPair) (ℓ : Nat.Primes) : ℝ≥0∞ := (A.pl ℓ).T.rel (A.placeImage ℓ a.1) (a.2 ℓ)
+def defect (a : A.LocalLiftPair) (ℓ : Nat.Primes) : ℝ≥0∞ := (A.pl ℓ).T.rel (A.placeImage ℓ a.1) (a.2 ℓ)
 
 structure Good (a : A.LocalLiftPair) : Prop where
   word : A.Generated a.1
   le : ∀ ℓ, a.2 ℓ ≤ A.placeImage ℓ a.1
-  fin : LogSummable a.indicator2
+  fin : LogSummable a.defect
 
 variable {a b : A.LocalLiftPair}
 
-theorem canonicalLift_defect_eq_zero (S : A.M.Sub Unit) (ℓ : Nat.Primes) : (canonicalLift S).indicator2 ℓ = 0 := (A.pl ℓ).T.rel_eq_zero_of_le le_rfl
+theorem canonicalLift_defect_eq_zero (S : A.M.Sub Unit) (ℓ : Nat.Primes) : (canonicalLift S).defect ℓ = 0 := (A.pl ℓ).T.rel_eq_zero_of_le le_rfl
 
-theorem canonicalLift_isGrowthFunction {S : A.M.Sub Unit} (h : A.Generated S) : (canonicalLift S).Good :=
-  ⟨h, fun _ => le_rfl, LogSummable.topPath.mono fun ℓ => (canonicalLift_defect_eq_zero S ℓ).le⟩
+theorem canonicalLift_good {S : A.M.Sub Unit} (h : A.Generated S) : (canonicalLift S).Good :=
+  ⟨h, fun _ => le_rfl, LogSummable.zero.mono fun ℓ => (canonicalLift_defect_eq_zero S ℓ).le⟩
 
 theorem defect_sup_add_inf (ha : a.Good) (hb : b.Good) (ℓ : Nat.Primes) :
-    (a ⊔ b).indicator2 ℓ + (a ⊓ b).indicator2 ℓ =
-      a.indicator2 ℓ + b.indicator2 ℓ + (A.pl ℓ).T.rel (A.placeImage ℓ (a.1 ⊔ b.1)) (A.placeImage ℓ a.1 ⊔ A.placeImage ℓ b.1) := by
+    (a ⊔ b).defect ℓ + (a ⊓ b).defect ℓ =
+      a.defect ℓ + b.defect ℓ + (A.pl ℓ).T.rel (A.placeImage ℓ (a.1 ⊔ b.1)) (A.placeImage ℓ a.1 ⊔ A.placeImage ℓ b.1) := by
   have hle : A.placeImage ℓ a.1 ⊔ A.placeImage ℓ b.1 ≤ A.placeImage ℓ (a.1 ⊔ b.1) := (A.placeImage ℓ).mono.le_map_sup _ _
-  simp only [indicator2, Prod.fst_sup, Prod.snd_sup, Prod.fst_inf, Prod.snd_inf, Pi.sup_apply, Pi.inf_apply]
+  simp only [defect, Prod.fst_sup, Prod.snd_sup, Prod.fst_inf, Prod.snd_inf, Pi.sup_apply, Pi.inf_apply]
   rw [lift_inf2, (A.pl ℓ).T.rel_add (sup_le_sup (ha.le ℓ) (hb.le ℓ)) hle, add_assoc,
     ← (A.pl ℓ).T.rel_add_rel_eq_rel_sup_add_rel_inf (ha.le ℓ) (hb.le ℓ), add_comm]
 
@@ -110,8 +110,8 @@ theorem Good.inf2 (ha : a.Good) (hb : b.Good) : (a ⊓ b).Good where
 
 theorem weighted_defect_sup_add_inf (ha : a.Good) (hb : b.Good) {w : Nat.Primes → ℝ} {c : ℝ}
     (hw : ∀ ℓ, |w ℓ| ≤ c * Real.log ℓ) :
-    ∑' ℓ, w ℓ * ((a ⊔ b).indicator2 ℓ).toReal + ∑' ℓ, w ℓ * ((a ⊓ b).indicator2 ℓ).toReal =
-      ∑' ℓ, w ℓ * (a.indicator2 ℓ).toReal + ∑' ℓ, w ℓ * (b.indicator2 ℓ).toReal + ∑' ℓ, w ℓ * A.localJoinDefect ℓ a.1 b.1 := by
+    ∑' ℓ, w ℓ * ((a ⊔ b).defect ℓ).toReal + ∑' ℓ, w ℓ * ((a ⊓ b).defect ℓ).toReal =
+      ∑' ℓ, w ℓ * (a.defect ℓ).toReal + ∑' ℓ, w ℓ * (b.defect ℓ).toReal + ∑' ℓ, w ℓ * A.localJoinDefect ℓ a.1 b.1 := by
   have hs := sup_defect_logSummable d ha hb
   rw [← ((ha.sup2 d hb).fin.summable_weight_mul_toReal hw).tsum_add ((ha.inf2 d hb).fin.summable_weight_mul_toReal hw),
     ← (ha.fin.summable_weight_mul_toReal hw).tsum_add (hb.fin.summable_weight_mul_toReal hw)]
@@ -143,22 +143,22 @@ theorem liftedConvolution_snd (i : ℤ) (ℓ : Nat.Primes) :
   simp only [lift_inf2]
   exact Finset.apply_sup_eq_sup_comp (fun a : A.LocalLiftPair => a.2 ℓ) (fun _ _ => rfl) rfl
 
-theorem liftedConvolution_isGrowthFunction (d : DegreeTheory A) (h : ∀ j, A.Generated (Y j) ∧ A.Generated (Z j)) (i : ℤ) : (liftedConvolution r Y Z i).Good := by
+theorem liftedConvolution_good (d : DegreeTheory A) (h : ∀ j, A.Generated (Y j) ∧ A.Generated (Z j)) (i : ℤ) : (liftedConvolution r Y Z i).Good := by
   unfold liftedConvolution LatticeConvolution.conv
-  exact Finset.sup_induction (canonicalLift_bot ▸ LocalLiftPair.canonicalLift_isGrowthFunction generated_bot) (fun _ ha _ hb => LocalLiftPair.Good.sup2 d ha hb)
-    fun j _ => (LocalLiftPair.canonicalLift_isGrowthFunction (h j).1).inf2 d (LocalLiftPair.canonicalLift_isGrowthFunction (h (i - j)).2)
+  exact Finset.sup_induction (canonicalLift_bot ▸ LocalLiftPair.canonicalLift_good generated_bot) (fun _ ha _ hb => LocalLiftPair.Good.sup2 d ha hb)
+    fun j _ => (LocalLiftPair.canonicalLift_good (h j).1).inf2 d (LocalLiftPair.canonicalLift_good (h (i - j)).2)
 
-theorem weighted_convolution_lower_bound (d : DegreeTheory A) (hY : LatticeConvolution.BoundedFiltration r Y) (hDataZ : LatticeConvolution.BoundedFiltration r Z) {q : ℕ}
+theorem weighted_convolution_lower_bound (d : DegreeTheory A) (hY : LatticeConvolution.BoundedFiltration r Y) (hZ : LatticeConvolution.BoundedFiltration r Z) {q : ℕ}
     (hq : 2 * r ≤ 2 ^ q) (h0 : Y (-r) = Z (-r)) (h : ∀ j, A.Generated (Y j) ∧ A.Generated (Z j))
     (χ : A.M.Sub Unit → ℝ) (h₀ : χ ⊥ = 0) {w : Nat.Primes → ℝ} {c : ℝ} (hw : ∀ ℓ, |w ℓ| ≤ c * Real.log ℓ)
     {e : ℝ} (hχ : ∀ S S', A.Generated S → A.Generated S' →
       χ S + χ S' + ∑' ℓ, w ℓ * A.localJoinDefect ℓ S S' - e ≤ χ (S ⊔ S') + χ (S ⊓ S')) :
     ∑ i ∈ Finset.Ioc (-(r : ℤ)) r, (χ (Y i) + χ (Z i)) +
-        ∑ i ∈ Finset.Ioc (-(2 * r : ℤ)) (2 * r), ∑' ℓ, w ℓ * ((liftedConvolution r Y Z i).indicator2 ℓ).toReal - 2 ^ q * (q + 1) * e ≤
+        ∑ i ∈ Finset.Ioc (-(2 * r : ℤ)) (2 * r), ∑' ℓ, w ℓ * ((liftedConvolution r Y Z i).defect ℓ).toReal - 2 ^ q * (q + 1) * e ≤
       ∑ i ∈ Finset.Ioc (-(2 * r : ℤ)) (2 * r), χ (LatticeConvolution.conv r Y Z i) := by
-  have key := LatticeConvolution.sum_conv_dyadic_bound (canonicalLift_preserves_bounds hY) (canonicalLift_preserves_bounds hDataZ) hq (congrArg canonicalLift h0) LocalLiftPair.Good
-    (fun j => ⟨LocalLiftPair.canonicalLift_isGrowthFunction (h j).1, LocalLiftPair.canonicalLift_isGrowthFunction (h j).2⟩) (fun _ _ => LocalLiftPair.Good.sup2 d)
-    (fun _ _ => LocalLiftPair.Good.inf2 d) (fun a => χ a.1 - ∑' ℓ, w ℓ * (a.indicator2 ℓ).toReal)
+  have key := LatticeConvolution.sum_conv_dyadic_bound (canonicalLift_preserves_bounds hY) (canonicalLift_preserves_bounds hZ) hq (congrArg canonicalLift h0) LocalLiftPair.Good
+    (fun j => ⟨LocalLiftPair.canonicalLift_good (h j).1, LocalLiftPair.canonicalLift_good (h j).2⟩) (fun _ _ => LocalLiftPair.Good.sup2 d)
+    (fun _ _ => LocalLiftPair.Good.inf2 d) (fun a => χ a.1 - ∑' ℓ, w ℓ * (a.defect ℓ).toReal)
     (by rw [← canonicalLift_bot]; simp only [LocalLiftPair.canonicalLift_defect_eq_zero]; simpa [canonicalLift] using h₀) e fun a b ha hb => by
       have := hχ _ _ ha.word hb.word
       have := LocalLiftPair.weighted_defect_sup_add_inf d ha hb hw

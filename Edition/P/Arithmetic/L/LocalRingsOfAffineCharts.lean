@@ -62,7 +62,7 @@ theorem generator_mem_local_span (q : PrimeSpectrum (X.chart2 b)) {ι : Type} [F
 theorem exists_eq_div_of_mem_chart (X : ImportedModel L K) (b : Fin (X.M + 1)) (y : K) :
     ∃ a s : K, a ∈ X.chart2 b ∧ s ∈ X.chart2 b ∧ s ≠ 0 ∧ y = a / s := by
   have htop : IntermediateField.adjoin L (Set.range fun i => X.x i / X.x b) = ⊤ := by
-    rw [eq_top_iff, ← X.auxProof, IntermediateField.adjoin_le_iff]
+    rw [eq_top_iff, ← X.coordinatesGenerateField, IntermediateField.adjoin_le_iff]
     rintro _ ⟨i, rfl⟩
     have h : X.x i = (X.x i / X.x b) / (X.x 0 / X.x b) := by
       have := X.x_ne b

@@ -14,7 +14,7 @@ import P.Auxiliary.C.ChainIndexAndAdmissibleLogLimits
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 namespace HeightModel
 variable {R : GrowthScale} (W : HeightModel R) {σ : Type} [Fintype σ] {𝔭 : Place2}
@@ -296,4 +296,4 @@ theorem nu_fin_levelPoint_add_eq {u : ℕ → ℕ} (hu : (Place2.fin u).withinBo
   exact (dist_le_zero.1 hdist).symm
 
 end HeightEstimateModel
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

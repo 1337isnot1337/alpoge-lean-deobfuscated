@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes limits of finite measure tails, constructs filtrations from square integrable
-tail data, and proves that splitting over disjoint lattice elements persists under meets.
+Tail limits and layer cake prove antitone s is a filtration when val(s a) = ρ[a,∞)
+and mass2 L = ρ(ℝ) for finite ρ with id in L²(ρ). Meets preserve disjoint splits.
 -/
 
 module
@@ -78,21 +78,21 @@ private theorem integrableOn_mul_measure {f : ℝ → ℝ} (hf : Measurable f) (
 end Preliminaries3
 
 theorem isFiltration_of_measure_tail {s : ℝ → L} (anti : Antitone s) (ρ : Measure ℝ) [IsFiniteMeasure ρ]
-    (hρ : MemLp (fun a : ℝ => a) 2 ρ) (hWitness : ∀ a, val (s a) = ρ.real (Ici a)) (hm : mass2 L = ρ.real univ) :
+    (hρ : MemLp (fun a : ℝ => a) 2 ρ) (hValTail : ∀ a, val (s a) = ρ.real (Ici a)) (hm : mass2 L = ρ.real univ) :
     IsFiltration s := by
   have hValAntitone : Antitone fun a => val (s a) := fun a b h => ValuedLattice.val_mono (anti h)
   refine ⟨anti, fun a => ?_, ?_, ?_, ?_, ?_⟩
   · refine ValuedLattice.eq_of_le_of_val_le (le_iInf₂ fun b hb => anti (le_of_lt hb)) ?_
-    rw [hWitness]
+    rw [hValTail]
     refine ge_of_tendsto' (tendsto_measureReal_Ici_from_left a) fun n => ?_
-    rw [← hWitness]
+    rw [← hValTail]
     exact ValuedLattice.val_mono (iInf₂_le (a - 1 / (n + 1)) (sub_lt_self a Nat.one_div_pos_of_nat))
   · refine CompleteValuedLattice.eq_top_of_total_le ?_
     rw [hm]
-    exact le_of_tendsto' tendsto_measureReal_Ici_neg_nat fun n => (hWitness _).ge.trans (ValuedLattice.val_mono (le_iSup s _))
+    exact le_of_tendsto' tendsto_measureReal_Ici_neg_nat fun n => (hValTail _).ge.trans (ValuedLattice.val_mono (le_iSup s _))
   · exact CompleteValuedLattice.eq_bot_of_val_nonpos (ge_of_tendsto' (tendsto_measureReal_Ici_nat_zero (ρ := ρ)) fun n =>
-      (ValuedLattice.val_mono (iInf_le s _)).trans (hWitness _).le)
-  · simp only [hWitness]
+      (ValuedLattice.val_mono (iInf_le s _)).trans (hValTail _).le)
+  · simp only [hValTail]
     exact integrableOn_mul_measure measurable_id hρ
   · have neg : IntegrableOn (fun t => -t * ρ.real {a | -t ≤ -a}) (Iio 0) := by
       have h := integrableOn_mul_measure measurable_neg hρ.neg
@@ -101,7 +101,7 @@ theorem isFiltration_of_measure_tail {s : ℝ → L} (anti : Antitone s) (ρ : M
     refine Integrable.mono' neg (measurable_id.mul (measurable_const.sub hValAntitone.measurable)).aestronglyMeasurable
       (ae_restrict_of_forall_mem measurableSet_Iio fun a ha => ?_)
     rw [Real.norm_of_nonpos (mul_nonpos_of_nonpos_of_nonneg (le_of_lt ha) (sub_nonneg.2 (CompleteValuedLattice.val_le_total _))),
-      ← neg_mul, hWitness, hm, ← measureReal_compl measurableSet_Ici, compl_Ici]
+      ← neg_mul, hValTail, hm, ← measureReal_compl measurableSet_Ici, compl_Ici]
     refine mul_le_mul_of_nonneg_left (measureReal_mono fun t ht => ?_) (neg_nonneg.2 (le_of_lt ha))
     exact neg_le_neg (le_of_lt ht)
 

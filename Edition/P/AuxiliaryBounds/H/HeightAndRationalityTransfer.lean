@@ -97,7 +97,7 @@ theorem reduce_range_and_grid {δ R : ℝ} :
     (IsBoundedBy y R → IsBoundedBy (h.restrictValue p y) R) ∧ (IsDiscreteBounded y δ R → IsDiscreteBounded (h.restrictValue p y) δ R) :=
   ReductionCompatibility3.reduce_range_and_grid h p
 
-theorem reduce_filtration_of_adapted (x : PartitionPath CoordSlot) (hx : x.IsAdapted2) : h.restrictValue p (h.W.F x) = (h.A.res p.1.P).F x :=
+theorem reduce_filtration_of_adapted (x : PartitionPath CoordSlot) (hx : x.IsFinitelyAdapted) : h.restrictValue p (h.W.F x) = (h.A.res p.1.P).F x :=
   ReductionCompatibility3.reduce_filtration_of_adapted h p x hx
 
 theorem nu_action (g : finiteRenamingGroup CoordSlot) (y : h.W.M.F) :
@@ -108,7 +108,7 @@ theorem pairing_action_invariant (g : finiteRenamingGroup CoordSlot) (z : h.W.M.
     (h.stageFactor p).b (h.W.modularAction g z) ((h.localAction p).actOnChains g n) = (h.stageFactor p).b z n :=
   StageEquivariance.pairing_action_invariant h p g z n
 
-theorem dist_nu_eq_dist_centered {x x' : PartitionPath CoordSlot} (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) :
+theorem dist_nu_eq_dist_centered {x x' : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) (hx' : x'.IsFinitelyAdapted) :
     dist ((h.stageFactor p).nu2 (h.W.F x)) ((h.stageFactor p).nu2 (h.W.F x')) = dist (h.W.F x).center2 (h.W.F x').center2 :=
   StageEquivariance.dist_nu_eq_dist_centered h p hx hx'
 

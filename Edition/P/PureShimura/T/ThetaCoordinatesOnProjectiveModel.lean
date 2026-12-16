@@ -107,7 +107,7 @@ theorem hVertical (S : Subring T.R) (z : ∀ k, m.z k ∈ S) {E} (h : E ∈ C.�
         (u' i (E.mem_insert_self i) _)⟩
   rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.finset_sum_apply, ← Finset.add_sum_erase _ _ q]
   simp
-theorem exists_finite_section_generators (lv : FrobeniusData M) (L : isBoundedMeasurable2.GradingRep (D' := D) o 1 M B) {g} (hg : Control v C M i g) : ∃ (ι : Type) (_ : Finite ι) (u : ι → T.R),
+theorem exists_finite_section_generators (lv : IsPositiveMultipleOfThree M) (L : isBoundedMeasurable2.GradingRep (D' := D) o 1 M B) {g} (hg : Control v C M i g) : ∃ (ι : Type) (_ : Finite ι) (u : ι → T.R),
     (∀ a, u a ∈ T.perm_apply_eq_of_fixes_torsion B) ∧ IsLocallyRational2 u (m.z (ε.symm i)) fun x => g (o.pr x) := by
   obtain ⟨w, wt⟩ := (C.base M lv.1 lv.2).1.full
   choose r c u fx ev using fun a : Fin (C.r M) × Fin (C.r M) => exists_sections_realizing_homogeneous (P := X a.2 ^ (T.k - 1) * X a.1) L lv.1 wt (by

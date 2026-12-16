@@ -143,7 +143,7 @@ theorem coordinate_height_reduction : CoordinateHeightReduction2 := by
     · rintro (_ | i)
       exacts [alg_of_size_mono2 (hxs l) hg1, hAlgSize i]
     · intro hi
-      refine ArithmeticCore.V.Northcott3.not_alg_indep_of_derivation_basis P.shiftDerivation (Fin.cons (P.x l) ρ) ?_
+      refine ArithmeticCore.V.Northcott3.not_alg_indep_of_derivation_basis P.basisOfQDerivations (Fin.cons (P.x l) ρ) ?_
       have e : (Fin.cons (P.x l) ρ : Fin (P.n + 1) → P.K) =
           (fun o : Option (Fin P.n) => o.elim (P.x l) ρ) ∘ finSuccEquiv P.n := by
         ext k
@@ -185,7 +185,7 @@ theorem coordinate_height_reduction : CoordinateHeightReduction2 := by
   obtain ⟨h, hHSpec, hhx, hLift⟩ := hPAux E (G^[5] g) (Fin (P.M + 1)) P.x 𝒢
     ⟨(Fintype.card_fin _).trans_le (hGMono.up hNLe (by norm_num)),
       (Fintype.card_fin _).trans_le (hGMono.up hM1 (by norm_num)),
-      fun l => alg_of_size_mono2 (hxs l) (hGMono.le_growth_iterate 5 g)⟩ P.auxProof hFieldSize
+      fun l => alg_of_size_mono2 (hxs l) (hGMono.le_growth_iterate 5 g)⟩ P.coordinatesGenerateField hFieldSize
   obtain ⟨H, hHNonneg, hErrorBound, hEstimate⟩ := hGSize E (G^[6] g) (Fin (P.M + 1)) P.x T h rfl
     (fun l => alg_of_size_mono2 (hxs l) (hGMono.le_growth_iterate 6 g)) hHSpec hhx
   refine ⟨p, q, fun i => ⟨bounded_mono121 (hpb i) (hG.le le_rfl (by norm_num)), hqf i⟩, ?_⟩

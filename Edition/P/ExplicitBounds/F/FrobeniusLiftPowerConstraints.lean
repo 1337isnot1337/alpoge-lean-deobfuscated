@@ -1,6 +1,6 @@
 /- Reading edition
-Uses translation of zeroth Witt coordinates and lower weight bounds on evaluation
-differences to establish the constraint for powers of embedded Frobenius lifts.
+Proves zeroth-Witt translation and weight-≥1 lift-evaluation bounds, deriving
+LiftPowerConstraint via U^E = (π + (U - π))^E split at (gg + baseMargin k s)*N.
 -/
 
 import P.ExplicitBounds.W.WeightedSubmodulePowersAndConstraints
@@ -36,7 +36,7 @@ private theorem map_sub_eval_mem_weightAtLeast {ι : Type} (hω : ∀ l, 0 ≤ �
     ψ F - ((eval g F : ℤ) : CoordPolynomial K dep) ∈ weightAtLeast p dep K ω 1 := by
   have mul {Q : CoordPolynomial K dep} (R : CoordPolynomial K dep) (hQ : Q ∈ weightAtLeast p dep K ω 1) :
       Q * R ∈ weightAtLeast p dep K ω 1 := by
-    simpa using mul_mem_weight_ge hQ (mem_weightedDegGeOne.2 fun a _ => indexWeight_nonneg hω a : R ∈ weightAtLeast p dep K ω 0)
+    simpa using mul_mem_weight_ge hQ (mem_weightAtLeast_iff.2 fun a _ => indexWeight_nonneg hω a : R ∈ weightAtLeast p dep K ω 0)
   induction F using MvPolynomial.induction_on with
   | C a => simp
   | add F G hF hG =>
@@ -74,8 +74,8 @@ theorem mul_pow_mul_mem_translatedWeightAbove [Finite L] (hω : ∀ l, 0 ≤ ω 
 
 variable {ι κ φ : Type} {m s : ℕ}
 
-theorem translate_lift_sub_eval_weight_ge_one {T : Finset (PrimeDefects ι κ φ s)}
-    (hT : ∀ l, Sum.inl l ∈ T) (y : PrimeDefects ι κ φ s → ℤ) (F : MvPolynomial ι ℤ) :
+theorem translate_lift_sub_eval_weight_ge_one {T : Finset (DefectCoordSlot ι κ φ s)}
+    (hT : ∀ l, Sum.inl l ∈ T) (y : DefectCoordSlot ι κ φ s → ℤ) (F : MvPolynomial ι ℤ) :
     translateWitt (defectDepth ι κ φ (m + 1) s) _ (integerWittPoint p _ y) (embedBase p (m + 1)
              (wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) F))) -
       ((eval (fun l => y (.inl l)) F : ℤ) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ (m + 1) s)) ∈
@@ -102,7 +102,7 @@ theorem translate_lift_sub_eval_weight_ge_one {T : Finset (PrimeDefects ι κ φ
   simpa [indicatorWeight2, hT l] using this
 
 theorem lift_power_constraint : LiftPowerConstraint := by
-  intro hmono ι κ φ _ _ _ n s k _ _ _ hn hnk _ z ρ u p _ N y' hu hy i f gg E A hf _ hE hA hN
+  intro hmono ι κ φ _ _ _ n s k _ _ _ hn hnk _ z ρ u p _ N y' hu hy i f gg E A weightBound _ hE hA hN
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hk : (1 : ℝ) ≤ k := Nat.one_le_cast.2 (by omega)
   have hModEq : ∀ v l, evaluationTuple (s := s) (k := k) (m + 1) z ρ u v l ≡ y' v l
@@ -110,7 +110,7 @@ theorem lift_power_constraint : LiftPowerConstraint := by
     fun v l => (hy v l).symm.of_dvd (pow_dvd_pow _ (by unfold defectDepth; split <;> omega))
   have hBase := (embedded_weight_bounds ι κ φ (m + 1) s k (fun _ => 0) u p hn (fun _ => by simp)
     hu).1 i i.2 f
-  have iU := fun y : PrimeDefects ι κ φ s → ℤ => translate_lift_sub_eval_weight_ge_one (p := p) (m := m)
+  have iU := fun y : DefectCoordSlot ι κ φ s → ℤ => translate_lift_sub_eval_weight_ge_one (p := p) (m := m)
     (T := stageSlots (ι := ι) (φ := φ) κ i) (fun l => by simp [stageSlots]) y (u i f)
   generalize embedBase (κ := κ) (φ := φ) (s := s) p (m + 1)
     (wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (u i f))) = U at hBase iU ⊢
@@ -148,7 +148,7 @@ theorem lift_power_constraint : LiftPowerConstraint := by
     refine SevenSlotEmbedding.mul_mem_weightAbove (SevenSlotEmbedding.indicatorWeight_nonneg _)
       (SevenSlotEmbedding.mem_weightAbove_of_atLeast (SevenSlotEmbedding.mem_weightAtLeast_of_exact (hOmegaProp _ j)) ?_) _
     simpa [indicatorWeight2] using hj'
-  · have idx (y : PrimeDefects ι κ φ s → ℤ)
+  · have idx (y : DefectCoordSlot ι κ φ s → ℤ)
         (e : y (.inr (.inr (.inl (i, f)))) = eval (fun l => y (.inl l)) (u i f)) :
         π ^ j * (U - π) ^ (E - j) * A ∈ translatedWeightAbove (defectDepth ι κ φ (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p)
           (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) y) (indicatorWeight2 (stageSlots κ i)) (2 * baseMargin k s * N) := by

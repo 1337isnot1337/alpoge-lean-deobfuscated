@@ -1,7 +1,7 @@
 /- Reading edition
-Develops submodules of level vectors supported on index sets, coordinate filtering maps,
-unipotent group elements built from square-zero maps, and stability of level-compatible
-blocks under filtering and supported linear maps.
+Defines supportedOn, coordinate filters, and level-preserving unipotentOfSquareZero.
+For FG levelCompatible B, proves stability under agreeing weights, sᶜ filters, ⊓
+supportedOn p m sᶜ, and level-preserving maps from B ≤ supportedOn p m s into sᶜ.
 -/
 
 module
@@ -44,16 +44,16 @@ theorem exists_finset_supportedOn_of_fg {B : Condition p m} (h : B.FG) : ∃ s :
 theorem exists_finsupp_eq_on_finset (s : Finset ℕ) (w : ℕ → ℤ) : ∃ k : ℕ →₀ ℤ, ∀ l ∈ s, k l = w l :=
   ⟨Finsupp.indicator s fun l _ => w l, fun _ hl => Finsupp.indicator_of_mem hl _⟩
 
-def restrictedStabilizer (S : Set ℕ) [DecidablePred (· ∈ S)] : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m where
+def filterMap (S : Set ℕ) [DecidablePred (· ∈ S)] : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m where
   toFun := Finsupp.filter (· ∈ S)
   map_add' _ _ := Finsupp.filter_add
   map_smul' _ _ := Finsupp.filter_smul
 
 theorem filterMap_apply (S : Set ℕ) [DecidablePred (· ∈ S)] (v : LevelVector p m) (l : ℕ) :
-    restrictedStabilizer S v l = if l ∈ S then v l else 0 := rfl
+    filterMap S v l = if l ∈ S then v l else 0 := rfl
 
 theorem filter_eq_self_of_mem {S : Set ℕ} [DecidablePred (· ∈ S)] {v : LevelVector p m} (h : v ∈ supportedOn p m S) :
-    restrictedStabilizer S v = v := by
+    filterMap S v = v := by
   ext l
   rw [filterMap_apply]
   split_ifs with hl
@@ -61,16 +61,16 @@ theorem filter_eq_self_of_mem {S : Set ℕ} [DecidablePred (· ∈ S)] {v : Leve
   · exact (mem_supportedOn_iff.1 h l hl).symm
 
 theorem filter_eq_zero_of_mem_compl {S : Set ℕ} [DecidablePred (· ∈ S)] {v : LevelVector p m} (h :
-    v ∈ supportedOn p m Sᶜ) : restrictedStabilizer S v = 0 := by
+    v ∈ supportedOn p m Sᶜ) : filterMap S v = 0 := by
   ext l
   rw [filterMap_apply]
   split_ifs with hl
   · exact mem_supportedOn_iff.1 h l (not_not.2 hl)
   · rfl
 
-theorem eraseCoordinate_apply (a : ℕ) (v : LevelVector p m) (l : ℕ) : consequence_of_common_and_shared a v l =
+theorem eraseCoordinate_apply (a : ℕ) (v : LevelVector p m) (l : ℕ) : eraseCoordLinearMap a v l =
     if l = a then 0 else v l := by
-  by_cases h : l = a <;> simp [consequence_of_common_and_shared, h]
+  by_cases h : l = a <;> simp [eraseCoordLinearMap, h]
 
 def unipotentOfSquareZero (φ : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m) (h2 : ∀ v, φ (φ v) =
     0) (h0 : ∀ᶠ l in atTop, φ (basisVector l) = 0) :
@@ -94,13 +94,13 @@ theorem unipotent_preserves_levels {φ : LevelVector p m →ₗ[ZMod (p ^ (m + 1
     exact add_mem hWitness (hφ v hWitness)
   · exact (unipotentOfSquareZero φ h2 h0).1.apply_symm_apply v
 
-variable [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : TorusOrbits m Ω κ}
+variable [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : EquivariantGaussianEmbedding m Ω κ}
 
 theorem fg_of_le2 {N N' : Condition p m} (h : N'.FG) (le : N ≤ N') : N.FG := by
   have : NeZero (p ^ (m + 1)) := ⟨pow_ne_zero _ (Fact.out : p.Prime).ne_zero⟩
   exact h.of_le le
 
-namespace TorusOrbits
+namespace EquivariantGaussianEmbedding
 namespace levelCompatible
 variable {k k' : ℕ →₀ ℤ} {B : Condition p m}
 
@@ -110,15 +110,15 @@ theorem congr (hB : B.FG) (e : B ≤ supportedOn p m {l | k l = k' l}) (h : X.le
   simpa using h.add h0
 
 theorem map_filter_compl (hB : B.FG) (h : X.levelCompatible k B) (s : Finset ℕ) : X.levelCompatible k (B.map
-    (restrictedStabilizer (↑s)ᶜ)) := by
+    (filterMap (↑s)ᶜ)) := by
   induction s using Finset.induction_on with
   | empty =>
-    have : (restrictedStabilizer (↑(∅ : Finset ℕ))ᶜ : LevelVector p m →ₗ[_] _) = LinearMap.id := by
+    have : (filterMap (↑(∅ : Finset ℕ))ᶜ : LevelVector p m →ₗ[_] _) = LinearMap.id := by
       ext1 v; ext1; ext l; simp [filterMap_apply]
     rwa [this, Submodule.map_id]
   | insert a s _ ih =>
-    have e : (restrictedStabilizer (↑(insert a s))ᶜ : LevelVector p m →ₗ[_] _) =
-        consequence_of_common_and_shared a ∘ₗ restrictedStabilizer (↑s)ᶜ := by
+    have e : (filterMap (↑(insert a s))ᶜ : LevelVector p m →ₗ[_] _) =
+        eraseCoordLinearMap a ∘ₗ filterMap (↑s)ᶜ := by
       refine LinearMap.ext fun v => Finsupp.ext fun l => ?_
       by_cases hl : l = a <;> simp [filterMap_apply, eraseCoordinate_apply, hl]
     rw [e, Submodule.map_comp]
@@ -129,7 +129,7 @@ theorem map_filter_compl (hB : B.FG) (h : X.levelCompatible k B) (s : Finset ℕ
     · simp [eraseCoordinate_apply, hla]
     · exact absurd (Finsupp.erase_ne hla) hl
 
-theorem cut2 (hB : B.FG) (h : X.levelCompatible k B) (s : Finset ℕ) : X.levelCompatible k (B ⊓ supportedOn p m (↑s)ᶜ) := by
+theorem inf_supportedOn_compl (hB : B.FG) (h : X.levelCompatible k B) (s : Finset ℕ) : X.levelCompatible k (B ⊓ supportedOn p m (↑s)ᶜ) := by
   induction s using Finset.induction_on with
   | empty => simpa [supportedOn] using h
   | insert a s _ ih =>
@@ -151,12 +151,12 @@ theorem map_of_disjoint_support (hB : B.FG) {s : Finset ℕ} (hs : B ≤ support
     (hf : ∀ l ∈ s, f (basisVector l) ∈ supportedOn p m (↑s)ᶜ) (hk : ∀ l ∈ s, f (basisVector l) ∈ levelSet p m k (k l))
         (h : X.levelCompatible k B) :
     X.levelCompatible k (B.map f) := by
-  set φ : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m := f ∘ₗ restrictedStabilizer (↑s) with hφ
+  set φ : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m := f ∘ₗ filterMap (↑s) with hφ
   have off : ∀ l, l ∉ s → φ (basisVector l) = 0 := fun l hl => by
     rw [hφ, LinearMap.comp_apply, filter_eq_zero_of_mem_compl (basisVector_mem_supportedOn hl), map_zero]
   have on : ∀ v ∈ supportedOn p m s, φ v = f v := fun v hWitness => by rw [hφ, LinearMap.comp_apply, filter_eq_self_of_mem hWitness]
   have im : ∀ v, φ v ∈ supportedOn p m (↑s)ᶜ := fun v =>
-    map_supportedOn_le hf ⟨restrictedStabilizer (↑s) v, mem_supportedOn_iff.2 fun l hl => by rw [filterMap_apply, ite_eq_right hl], rfl⟩
+    map_supportedOn_le hf ⟨filterMap (↑s) v, mem_supportedOn_iff.2 fun l hl => by rw [filterMap_apply, ite_eq_right hl], rfl⟩
   have h2 : ∀ v, φ (φ v) = 0 := fun v => by
     rw [hφ, LinearMap.comp_apply, filter_eq_zero_of_mem_compl (im v), map_zero]
   have h0 : ∀ᶠ l in atTop, φ (basisVector l) = 0 :=
@@ -165,12 +165,12 @@ theorem map_of_disjoint_support (hB : B.FG) {s : Finset ℕ} (hs : B ≤ support
     by_cases hl : l ∈ s
     · exact on _ (basisVector_mem_supportedOn hl) ▸ hk l hl
     · exact off l hl ▸ zero_mem _
-  have key : X.levelCompatible k ((B.map (LinearMap.id + φ)).map (restrictedStabilizer (↑s)ᶜ)) :=
+  have key : X.levelCompatible k ((B.map (LinearMap.id + φ)).map (filterMap (↑s)ᶜ)) :=
     (h.map (unipotent_preserves_levels h2 h0 hk') (.inl hB)).map_filter_compl (hB.map _) s
   rw [← Submodule.map_comp] at key
   refine map_eq_of_le_ker_sub (fun v hWitness => ?_) ▸ key
-  change restrictedStabilizer (↑s)ᶜ (v + φ v) = f v
+  change filterMap (↑s)ᶜ (v + φ v) = f v
   rw [map_add, filter_eq_self_of_mem (im v), filter_eq_zero_of_mem_compl (by simpa using hs hWitness), zero_add, on v (hs hWitness)]
 end levelCompatible
-end TorusOrbits
+end EquivariantGaussianEmbedding
 end AuxiliaryTheory.CoordinateModels

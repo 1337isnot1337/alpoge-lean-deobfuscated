@@ -8,7 +8,7 @@ import P.NumberFields.T.TwoRowInterpolationBoundAssemblyPart2
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 private theorem interp_two_cons_zero_eq_box {p : ℕ} [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p) {k : ℕ}
     {N : Fin (k + 2) → OnePoint (AlgebraicClosure (ZMod p))} (hN : Function.Injective N) (a b : W.M.F)

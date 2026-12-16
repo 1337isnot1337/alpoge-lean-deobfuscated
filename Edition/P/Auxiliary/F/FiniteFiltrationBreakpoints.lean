@@ -20,7 +20,7 @@ variable {L : Type*} [CompleteValuedLattice L]
 
 theorem step_le_of_dense {x y : Filtration2 L} {D : Set ℝ} (hD : Dense D) (h : ∀ a ∈ D, x.step a ≤ y.step a) (a : ℝ) :
     x.step a ≤ y.step a := by
-  refine le_pointInsertion y fun b hb => ?_
+  refine le_step_of_Iio y fun b hb => ?_
   obtain ⟨d, hd, hBLtD, hda⟩ := hD.exists_between hb
   exact (x.anti hda.le).trans ((h d hd).trans (y.anti hBLtD.le))
 
@@ -45,11 +45,11 @@ theorem isGreatest_lastSupportingIndex (x : Filtration2 L) {a : ℝ} (ha : x.ste
     obtain ⟨c, hc, hbc⟩ := not_bddAbove_iff.1 h b
     exact le_trans hc (x.anti hbc.le)
   have lub := isLUB_csSup ⟨a, le_refl (x.step a)⟩ bdd
-  refine ⟨le_pointInsertion x fun b hb => ?_, lub.1⟩
+  refine ⟨le_step_of_Iio x fun b hb => ?_, lub.1⟩
   obtain ⟨c, hc, hbc⟩ := (lt_isLUB_iff lub).1 hb
   exact le_trans hc (x.anti hbc.le)
 
-theorem exists_lp_isometry_of_opposite_pairs {x : Filtration2 L} (hx : (range x.step).Finite) : ∃ B : Finset ℝ, (∃ b ∈ B, x.step b = ⊤) ∧
+theorem exists_finite_supporting_indices_of_finite_range {x : Filtration2 L} (hx : (range x.step).Finite) : ∃ B : Finset ℝ, (∃ b ∈ B, x.step b = ⊤) ∧
     ∀ a, x.step a ≠ ⊥ → ∃ b ∈ B, a ≤ b ∧ x.step a ≤ x.step b := by
   obtain ⟨a₀, h₀⟩ := exists_step_eq_top_of_finite_range hx
   refine ⟨insert a₀ (hx.toFinset.image (lastSupportingIndex x)), ⟨a₀, by simp, h₀⟩, fun a ha => ?_⟩
@@ -58,7 +58,7 @@ theorem exists_lp_isometry_of_opposite_pairs {x : Filtration2 L} (hx : (range x.
 
 theorem exists_finite_step_representation {x : Filtration2 L} (hx : (range x.step).Finite) : ∃ (n : ℕ) (β : Fin (n + 1) → ℝ),
     StrictMono β ∧ x.step (β 0) = ⊤ ∧ ∀ a, x.step a = ⨆ i, ⨆ _ : a ≤ β i, x.step (β i) := by
-  obtain ⟨B, ⟨b₀, hb₀, top⟩, hB⟩ := exists_lp_isometry_of_opposite_pairs hx
+  obtain ⟨B, ⟨b₀, hb₀, top⟩, hB⟩ := exists_finite_supporting_indices_of_finite_range hx
   obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (Finset.card_ne_zero.2 ⟨b₀, hb₀⟩)
   have hOrderEmbSurj {b : ℝ} (hb : b ∈ B) : ∃ i, B.orderEmbOfFin hn i = b := by
     rwa [← Finset.mem_coe, ← B.range_orderEmbOfFin hn] at hb

@@ -29,13 +29,13 @@ theorem CMFieldProperties2.split_injective (h : I ⊆ J) (h' : I' ⊆ J) (hIndex
   rcases mem_union.1 (hIndexJ n.2) with hn | hn
   exacts [congrArg (·.1 i ⟨n, hn⟩) e.1, congrArg (·.1 i ⟨n, hn⟩) e.2]
 
-private theorem CMFieldProperties2.class_word_eq_iff {Y : CoordIndex BinaryIndex} {ω ω' : CMFieldProperties2 I j} :
+private theorem CMFieldProperties2.class_word_eq_iff {Y : ConfigPartition BinaryIndex} {ω ω' : CMFieldProperties2 I j} :
     ω.component2 Y = ω'.component2 Y ↔ ∀ i, Y (extend2 I (ω.1 i)) (extend2 I (ω'.1 i)) := by
   simp only [funext_iff, CMFieldProperties2.component2, weightLevelSet, Finset.ext_iff, mem_filter, mem_univ, true_and]
   exact forall_congr' fun i => ⟨fun e => (e _).2 (Y.refl' _),
     fun e _ => ⟨Y.trans' (Y.symm' e), Y.trans' e⟩⟩
 
-theorem CMFieldProperties2.shifted_step_inf_eq_iff (h : I ⊆ J) (h' : I' ⊆ J) {Y Y' : CoordIndex BinaryIndex} (hY : Y.On2 I) (hY' : Y'.On2 I')
+theorem CMFieldProperties2.shifted_step_inf_eq_iff (h : I ⊆ J) (h' : I' ⊆ J) {Y Y' : ConfigPartition BinaryIndex} (hY : Y.DependsOnlyOn I) (hY' : Y'.DependsOnlyOn I')
     (ω ω' : CMFieldProperties2 J j) :
     ω.component2 (Y ⊓ Y') = ω'.component2 (Y ⊓ Y') ↔
       (ω.upper_companion h).component2 Y = (ω'.upper_companion h).component2 Y ∧ (ω.upper_companion h').component2 Y' = (ω'.upper_companion h').component2 Y' := by
@@ -43,8 +43,8 @@ theorem CMFieldProperties2.shifted_step_inf_eq_iff (h : I ⊆ J) (h' : I' ⊆ J)
   simp only [CMFieldProperties2.class_word_eq_iff, ← forall_and]
   exact forall_congr' fun _ => Setoid.inf_iff_and
 
-private theorem card_image_inf_le_mul (h : I ⊆ J) (h' : I' ⊆ J) {Y Y' : CoordIndex BinaryIndex} (hY : Y.On2 I)
-    (hY' : Y'.On2 I') :
+private theorem card_image_inf_le_mul (h : I ⊆ J) (h' : I' ⊆ J) {Y Y' : ConfigPartition BinaryIndex} (hY : Y.DependsOnlyOn I)
+    (hY' : Y'.DependsOnlyOn I') :
     #(univ.image (CMFieldProperties2.component2 (Y ⊓ Y') : CMFieldProperties2 J j → ClassWord J j)) ≤
       #(univ.image (CMFieldProperties2.component2 Y : CMFieldProperties2 I j → ClassWord I j)) *
         #(univ.image (CMFieldProperties2.component2 Y' : CMFieldProperties2 I' j → ClassWord I' j)) := by
@@ -57,14 +57,14 @@ private theorem card_image_inf_le_mul (h : I ⊆ J) (h' : I' ⊆ J) {Y Y' : Coor
   obtain ⟨ω, -, rfl⟩ := mem_image.1 (mem_coe.1 hx)
   exact ⟨P ω, by simp [P], hP.extend_apply _ ω⟩
 
-private theorem card_shifted_step_image_pos (hj : #I ≤ j) (Y : CoordIndex BinaryIndex) :
+private theorem card_shifted_step_image_pos (hj : #I ≤ j) (Y : ConfigPartition BinaryIndex) :
     (0 : ℝ) < #(univ.image (CMFieldProperties2.component2 Y : CMFieldProperties2 I j → ClassWord I j)) := by
   obtain ⟨ω⟩ := CMFieldProperties2.nonempty_of_card_le2 hj
   exact_mod_cast card_pos.2 ⟨_, mem_image_of_mem _ (mem_univ ω)⟩
 
 theorem log_image_inf_bounds (I I' : Finset BinaryIndex) (hd : Disjoint I I') :
     ∃ C : ℝ, ∀ (j : ℕ), #(I ∪ I') ≤ j →
-    ∀ Y Y' : CoordIndex BinaryIndex, Y.On2 I → Y'.On2 I' →
+    ∀ Y Y' : ConfigPartition BinaryIndex, Y.DependsOnlyOn I → Y'.DependsOnlyOn I' →
       logClassWordCount (Y ⊓ Y') (I ∪ I') j ≤ logClassWordCount Y I j + logClassWordCount Y' I' j ∧
       logClassWordCount Y I j + logClassWordCount Y' I' j ≤ logClassWordCount (Y ⊓ Y') (I ∪ I') j + C * (j + 1) := by
   obtain ⟨C₁, h₁⟩ := log_count_entropy_error_bound I
@@ -92,7 +92,7 @@ private theorem log_image_agree_on_eq_log_card : logClassWordCount (agreeOn I) I
     simpa [extend2] using congrFun e' n
   rw [logClassWordCount, logBalancedWordCount, card_image_of_injective _ inj, card_univ]
 
-private theorem log_image_le_log_card (hj : #I ≤ j) (Y : CoordIndex BinaryIndex) : logClassWordCount Y I j ≤ logBalancedWordCount I j :=
+private theorem log_image_le_log_card (hj : #I ≤ j) (Y : ConfigPartition BinaryIndex) : logClassWordCount Y I j ≤ logBalancedWordCount I j :=
   Real.log_le_log (card_shifted_step_image_pos hj Y) (by exact_mod_cast card_image_le.trans_eq card_univ)
 
 private theorem balanced_word_card_pos (hj : #I ≤ j) : (0 : ℝ) < Fintype.card (CMFieldProperties2 I j) := by

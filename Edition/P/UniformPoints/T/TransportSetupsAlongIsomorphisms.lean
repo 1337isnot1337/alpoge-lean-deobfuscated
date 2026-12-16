@@ -36,7 +36,7 @@ theorem setups_give_field_counts (up : UniformPoints2.DimensionUltraproduct) (hC
     rw [Nat.cast_succ]
     refine (encard_le_encard fun W lv => ?_).trans ((encard_insert_le _ ⊥).trans (add_le_add a le_rfl))
     refine or_iff_not_imp_left.2 fun n => ?_
-    obtain ⟨r, r1, m, m1, η, f, w⟩ := (g2 σ).2 k L W N l X ξ hLoc24 id ge lv ⟨W.val⟩ (mt o097893 n)
+    obtain ⟨r, r1, m, m1, η, f, w⟩ := (g2 σ).2 k L W N l X ξ hLoc24 id ge lv ⟨W.val⟩ (mt eq_bot_of_top_eq_bot n)
     obtain ⟨κ, w⟩ := w W.val
     exact mem_iUnion₂.2 ⟨(r, m), Finset.mem_product.2 ⟨Finset.mem_range.2 (Nat.lt_succ_of_le r1), Finset.mem_range.2 (Nat.lt_succ_of_le m1)⟩, κ, η, f, w⟩
   rw [← encard_univ]

@@ -9,12 +9,12 @@ import P.NumberFields.A.AdmissibleValueContextInequalitiesPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
-private theorem box_add_centered_eq_centered_box_add {L : Type*} [CompleteValuedLattice L] (u w : Filtration2 L) : u.center2 ⊞₂ w.center2 = (u ⊞₂ w).center2 := by
-  rw [Filtration2.center2, Filtration2.center2, Filtration2.center2, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left,
-    MetricCone.box_comm, Filtration2.translate2_translate2, Filtration2.degree_box, neg_add_rev]
+private theorem box_add_centered_eq_centered_box_add {L : Type*} [CompleteValuedLattice L] (u w : Filtration2 L) : u.centerByFirstMoment ⊞₂ w.centerByFirstMoment = (u ⊞₂ w).centerByFirstMoment := by
+  rw [Filtration2.centerByFirstMoment, Filtration2.centerByFirstMoment, Filtration2.centerByFirstMoment, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left,
+    MetricCone.box_comm, Filtration2.translate2_translate2, Filtration2.firstMoment_box, neg_add_rev]
 
 private theorem sqrt_two_mul_le_of_le {Q m t c : ℝ} (hQ : 0 < Q) (hm : 1 ≤ m) (ht : 0 ≤ t)
     (hc : 2 * c ≤ 2 * m / Q ^ 60 + m ^ 2 * t ^ 2 / Q ^ 24) :
@@ -91,19 +91,19 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
   have hLamQ : 100 * K.lam ≤ (K.Q : ℝ) * K.lam := mul_le_mul_of_nonneg_right hQ hLamNonneg
   have hQPowInvLog : ((K.Q ^ 13 : ℕ) : ℝ) * K.invLogPow 50 = K.invLogPow 37 := by
     rw [Nat.cast_pow]; exact hK.Q_pow_mul_invLogPow rfl
-  have hnx : norm2 x.center2 ≤ K.Q * K.lam := by
+  have hnx : norm2 x.centerByFirstMoment ≤ K.Q * K.lam := by
     have := (abs_le.1 hSecondX.2.2.1).2
     linarith
-  have hnt : norm2 (R.Θ ω).center2 ≤ 8 / 10 * ((K.Q : ℝ) ^ 14 * K.lam) := by
+  have hnt : norm2 (R.Θ ω).centerByFirstMoment ≤ 8 / 10 * ((K.Q : ℝ) ^ 14 * K.lam) := by
     have := (abs_le.1 hSecondThetaSelf.2.2.1).2
     linarith
   have hD : dist (R.Θ ω) (((K.Q ^ 13 : ℕ) : ℝ≥0) • x) ≤ 8 / 10 * ((K.Q : ℝ) ^ 2 * K.lam) := by
     have := (abs_le.1 hSecondTheta.1).2
     linarith
-  have hdc : dist (R.Θ ω).center2 (((K.Q ^ 13 : ℕ) : ℝ≥0) • x).center2 ≤
+  have hdc : dist (R.Θ ω).centerByFirstMoment (((K.Q ^ 13 : ℕ) : ℝ≥0) • x).centerByFirstMoment ≤
       8 / 10 * ((K.Q : ℝ) ^ 2 * K.lam) :=
-    (Filtration2.dist_truncation_le (show AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 from A.mass2) _ _).trans hD
-  have hCenteredSmul : (((K.Q ^ 13 : ℕ) : ℝ≥0) • x).center2 = ((K.Q ^ 13 : ℕ) : ℝ≥0) • x.center2 := Filtration2.truncation_smul _ _
+    (Filtration2.dist_centerByFirstMoment_le (show AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 from A.mass2) _ _).trans hD
+  have hCenteredSmul : (((K.Q ^ 13 : ℕ) : ℝ≥0) • x).centerByFirstMoment = ((K.Q ^ 13 : ℕ) : ℝ≥0) • x.centerByFirstMoment := Filtration2.centerByFirstMoment_smul _ _
   rw [hCenteredSmul] at hdc
   have cN : (((K.Q ^ 13 : ℕ) : ℝ≥0) : ℝ) = (K.Q : ℝ) ^ 13 := by
     rw [NNReal.coe_natCast, Nat.cast_pow]
@@ -119,25 +119,25 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
   have hInvLogAnti : K.invLogPow 11 ≤ K.invLogPow 10 := hK.errorBound_antitone (by norm_num)
   have hErrorPosTen := hK.errorBound_pos 10
   have hErrorPosEleven := hK.errorBound_pos 11
-  have hThetaNormBound : norm2 (R.Θ ω).center2 ≤ (K.Q : ℝ) ^ 13 * norm2 x.center2 + 8 / 10 * ((K.Q : ℝ) ^ 2 * K.lam) := by
-    have h₁ : norm2 (R.Θ ω).center2 ≤ dist (R.Θ ω).center2 (((K.Q ^ 13 : ℕ) : ℝ≥0) • x.center2) +
-        norm2 (((K.Q ^ 13 : ℕ) : ℝ≥0) • x.center2) := dist_triangle _ _ _
+  have hThetaNormBound : norm2 (R.Θ ω).centerByFirstMoment ≤ (K.Q : ℝ) ^ 13 * norm2 x.centerByFirstMoment + 8 / 10 * ((K.Q : ℝ) ^ 2 * K.lam) := by
+    have h₁ : norm2 (R.Θ ω).centerByFirstMoment ≤ dist (R.Θ ω).centerByFirstMoment (((K.Q ^ 13 : ℕ) : ℝ≥0) • x.centerByFirstMoment) +
+        norm2 (((K.Q ^ 13 : ℕ) : ℝ≥0) • x.centerByFirstMoment) := dist_triangle _ _ _
     rw [MetricCone.normOf_smul, cN] at h₁
     linarith
   refine ⟨?_, fun v => ?_⟩
   ·
-    have hd : dist (R.towerSpan q m ω) (R.point2 q m) ≤ m * norm2 (R.Θ ω).center2 := by
+    have hd : dist (R.towerSpan q m ω) (R.point2 q m) ≤ m * norm2 (R.Θ ω).centerByFirstMoment := by
       unfold boundedProductExpansion.towerSpan boundedProductExpansion.point2
       rw [MetricCone.smul_box]
-      refine ((A.bracket2 q).center_properties _ _).1.trans_eq ?_
-      rw [← box_add_centered_eq_centered_box_add, dist_comm, MetricCone.dist_self_box, Filtration2.truncation_smul, MetricCone.normOf_smul,
+      refine ((A.bracket2 q).centeredLift_bounds _ _).1.trans_eq ?_
+      rw [← box_add_centered_eq_centered_box_add, dist_comm, MetricCone.dist_self_box, Filtration2.centerByFirstMoment_smul, MetricCone.normOf_smul,
         NNReal.coe_natCast]
     have h₁ := mul_le_mul_of_nonneg_left hd hLogQPos.le
-    have h₂ : (m : ℝ) * Real.log (q : ℕ) * norm2 (R.Θ ω).center2 ≤ K.L * norm2 (R.Θ ω).center2 :=
+    have h₂ : (m : ℝ) * Real.log (q : ℕ) * norm2 (R.Θ ω).centerByFirstMoment ≤ K.L * norm2 (R.Θ ω).centerByFirstMoment :=
       mul_le_mul_of_nonneg_right hMLogLe (normOf_nonneg _)
     have h₃ := mul_le_mul_of_nonneg_left hThetaNormBound hScaleLPos.le
-    have h₄ : K.L * ((K.Q : ℝ) ^ 13 * norm2 x.center2 + 8 / 10 * ((K.Q : ℝ) ^ 2 * K.lam)) =
-        K.J * norm2 x.center2 + 8 / 10 * (K.invLogPow 11 * K.J) := by
+    have h₄ : K.L * ((K.Q : ℝ) ^ 13 * norm2 x.centerByFirstMoment + 8 / 10 * ((K.Q : ℝ) ^ 2 * K.lam)) =
+        K.J * norm2 x.centerByFirstMoment + 8 / 10 * (K.invLogPow 11 * K.J) := by
       rw [← hLQLam, ← hLQPow]; ring
     have h₅ : K.invLogPow 11 * K.J ≤ K.invLogPow 10 * K.J := mul_le_mul_of_nonneg_right hInvLogAnti hJPos.le
     have h₆ : 0 ≤ K.invLogPow 11 * K.J := by positivity
@@ -146,7 +146,7 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
     unfold boundedProductExpansion.towerSpan boundedProductExpansion.point2
     rw [MetricCone.smul_box]
     have g1 := K.S.additionLawsExistIff.twist.upperRay q ((m : ℝ≥0) • R.y₀) ((m : ℝ≥0) • R.Θ ω) v
-    rw [Filtration2.truncation_smul, MetricCone.inner_smul_right2, NNReal.coe_natCast] at g1
+    rw [Filtration2.centerByFirstMoment_smul, MetricCone.inner_smul_right2, NNReal.coe_natCast] at g1
     have my : K.HasScaledBounds 1 R.y₀ := R.hBase45.1
     have mΘ : K.HasScaledBounds 1 (R.Θ ω) := (R.thetaProp ω).1
     have g2 := K.S.additionLawsExistIff.twist.cross q R.y₀ (R.Θ ω) (1 * K.ρ) (K.Q ^ 24) (m : ℝ≥0) my.1 mΘ.1
@@ -157,11 +157,11 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
       hClosed.trans hK.tr.2
     have hm0 : (0 : ℝ) ≤ m := by linarith
     have hcd : 2 * A.B.localPairingDefect q ((m : ℝ≥0) • R.Θ ω) ((m : ℝ≥0) • R.y₀) ≤
-        2 * m / (K.Q : ℝ) ^ 60 + (m : ℝ) ^ 2 * norm2 (R.Θ ω).center2 ^ 2 / (K.Q : ℝ) ^ 24 := by
+        2 * m / (K.Q : ℝ) ^ 60 + (m : ℝ) ^ 2 * norm2 (R.Θ ω).centerByFirstMoment ^ 2 / (K.Q : ℝ) ^ 24 := by
       have h₁ := g2.trans (mul_le_mul_of_nonneg_left (add_le_add hcol le_rfl) hm0)
       rw [hCastPow] at h₁
-      have h₂ : (m : ℝ) * (1 / (K.Q : ℝ) ^ 60 + m * norm2 (R.Θ ω).center2 ^ 2 / (2 * (K.Q : ℝ) ^ 24)) *
-          2 = 2 * m / (K.Q : ℝ) ^ 60 + (m : ℝ) ^ 2 * norm2 (R.Θ ω).center2 ^ 2 / (K.Q : ℝ) ^ 24 := by
+      have h₂ : (m : ℝ) * (1 / (K.Q : ℝ) ^ 60 + m * norm2 (R.Θ ω).centerByFirstMoment ^ 2 / (2 * (K.Q : ℝ) ^ 24)) *
+          2 = 2 * m / (K.Q : ℝ) ^ 60 + (m : ℝ) ^ 2 * norm2 (R.Θ ω).centerByFirstMoment ^ 2 / (K.Q : ℝ) ^ 24 := by
         field_simp
       linarith
     have hsq := sqrt_two_mul_le_of_le hK.qpow_pos hm1 (normOf_nonneg _) hcd
@@ -177,43 +177,43 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
       have h₃ : K.invLogPow 43 * K.J ≤ K.invLogPow 11 * K.J :=
         mul_le_mul_of_nonneg_right (hK.errorBound_antitone (by norm_num)) hJPos.le
       linarith
-    have hS1 : 0 ≤ 2 / (K.Q : ℝ) ^ 30 + norm2 (R.Θ ω).center2 / (K.Q : ℝ) ^ 12 := by
-      have := normOf_nonneg (R.Θ ω).center2
+    have hS1 : 0 ≤ 2 / (K.Q : ℝ) ^ 30 + norm2 (R.Θ ω).centerByFirstMoment / (K.Q : ℝ) ^ 12 := by
+      have := normOf_nonneg (R.Θ ω).centerByFirstMoment
       positivity
     have hS2 : (m : ℝ) * Real.log (q : ℕ) *
-        (2 / (K.Q : ℝ) ^ 30 + norm2 (R.Θ ω).center2 / (K.Q : ℝ) ^ 12) ≤ 28 / 10 * (K.invLogPow 11 * K.J) := by
+        (2 / (K.Q : ℝ) ^ 30 + norm2 (R.Θ ω).centerByFirstMoment / (K.Q : ℝ) ^ 12) ≤ 28 / 10 * (K.invLogPow 11 * K.J) := by
       have h₁ := mul_le_mul_of_nonneg_right hMLogLe hS1
-      have h₂ : norm2 (R.Θ ω).center2 / (K.Q : ℝ) ^ 12 ≤
+      have h₂ : norm2 (R.Θ ω).centerByFirstMoment / (K.Q : ℝ) ^ 12 ≤
           8 / 10 * ((K.Q : ℝ) ^ 14 * K.lam) / (K.Q : ℝ) ^ 12 := by gcongr
       have h₃ := mul_le_mul_of_nonneg_left h₂ hScaleLPos.le
-      have h₄ : K.L * (2 / (K.Q : ℝ) ^ 30 + norm2 (R.Θ ω).center2 / (K.Q : ℝ) ^ 12) =
-          K.L * (2 / (K.Q : ℝ) ^ 30) + K.L * (norm2 (R.Θ ω).center2 / (K.Q : ℝ) ^ 12) := mul_add _ _ _
+      have h₄ : K.L * (2 / (K.Q : ℝ) ^ 30 + norm2 (R.Θ ω).centerByFirstMoment / (K.Q : ℝ) ^ 12) =
+          K.L * (2 / (K.Q : ℝ) ^ 30) + K.L * (norm2 (R.Θ ω).centerByFirstMoment / (K.Q : ℝ) ^ 12) := mul_add _ _ _
       linarith
-    have hCentered := normOf_nonneg v.center2
+    have hCentered := normOf_nonneg v.centerByFirstMoment
     set cd := A.B.localPairingDefect q ((m : ℝ≥0) • R.Θ ω) ((m : ℝ≥0) • R.y₀) with hcEq
-    have hLogMulLe : Real.log (q : ℕ) * (norm2 v.center2 * √(2 * cd)) ≤
-        norm2 v.center2 * (28 / 10 * (K.invLogPow 11 * K.J)) := by
+    have hLogMulLe : Real.log (q : ℕ) * (norm2 v.centerByFirstMoment * √(2 * cd)) ≤
+        norm2 v.centerByFirstMoment * (28 / 10 * (K.invLogPow 11 * K.J)) := by
       have h₁ := mul_le_mul_of_nonneg_left hsq (mul_nonneg hLogQPos.le hCentered)
       have h₂ := mul_le_mul_of_nonneg_left hS2 hCentered
-      calc Real.log (q : ℕ) * (norm2 v.center2 * √(2 * cd))
-          = Real.log (q : ℕ) * norm2 v.center2 * √(2 * cd) := by ring
-        _ ≤ Real.log (q : ℕ) * norm2 v.center2 *
-            (m * (2 / (K.Q : ℝ) ^ 30 + norm2 (R.Θ ω).center2 / (K.Q : ℝ) ^ 12)) := h₁
-        _ = norm2 v.center2 * ((m : ℝ) * Real.log (q : ℕ) *
-            (2 / (K.Q : ℝ) ^ 30 + norm2 (R.Θ ω).center2 / (K.Q : ℝ) ^ 12)) := by ring
+      calc Real.log (q : ℕ) * (norm2 v.centerByFirstMoment * √(2 * cd))
+          = Real.log (q : ℕ) * norm2 v.centerByFirstMoment * √(2 * cd) := by ring
+        _ ≤ Real.log (q : ℕ) * norm2 v.centerByFirstMoment *
+            (m * (2 / (K.Q : ℝ) ^ 30 + norm2 (R.Θ ω).centerByFirstMoment / (K.Q : ℝ) ^ 12)) := h₁
+        _ = norm2 v.centerByFirstMoment * ((m : ℝ) * Real.log (q : ℕ) *
+            (2 / (K.Q : ℝ) ^ 30 + norm2 (R.Θ ω).centerByFirstMoment / (K.Q : ℝ) ^ 12)) := by ring
         _ ≤ _ := h₂
-    have hip := MetricCone.inner_sub_le_norm_mul_dist v.center2 (((K.Q ^ 13 : ℕ) : ℝ≥0) • x).center2 (R.Θ ω).center2
+    have hip := MetricCone.inner_sub_le_norm_mul_dist v.centerByFirstMoment (((K.Q ^ 13 : ℕ) : ℝ≥0) • x).centerByFirstMoment (R.Θ ω).centerByFirstMoment
     rw [hCenteredSmul, MetricCone.inner_smul_right2, cN] at hip
-    have hDistLe : dist (((K.Q ^ 13 : ℕ) : ℝ≥0) • x.center2) (R.Θ ω).center2 ≤
+    have hDistLe : dist (((K.Q ^ 13 : ℕ) : ℝ≥0) • x.centerByFirstMoment) (R.Θ ω).centerByFirstMoment ≤
         8 / 10 * ((K.Q : ℝ) ^ 2 * K.lam) := by
       rw [dist_comm]; exact hdc
     have hI1 : (m : ℝ) * Real.log (q : ℕ) *
-        (norm2 v.center2 * dist (((K.Q ^ 13 : ℕ) : ℝ≥0) • x.center2) (R.Θ ω).center2) ≤
-        norm2 v.center2 * (8 / 10 * (K.invLogPow 11 * K.J)) := by
+        (norm2 v.centerByFirstMoment * dist (((K.Q ^ 13 : ℕ) : ℝ≥0) • x.centerByFirstMoment) (R.Θ ω).centerByFirstMoment) ≤
+        norm2 v.centerByFirstMoment * (8 / 10 * (K.invLogPow 11 * K.J)) := by
       have h₁ := mul_le_mul hMLogLe (mul_le_mul_of_nonneg_left hDistLe hCentered) (mul_nonneg hCentered dist_nonneg)
         hScaleLPos.le
-      calc _ ≤ K.L * (norm2 v.center2 * (8 / 10 * ((K.Q : ℝ) ^ 2 * K.lam))) := h₁
-        _ = norm2 v.center2 * (8 / 10 * (K.L * ((K.Q : ℝ) ^ 2 * K.lam))) := by ring
+      calc _ ≤ K.L * (norm2 v.centerByFirstMoment * (8 / 10 * ((K.Q : ℝ) ^ 2 * K.lam))) := h₁
+        _ = norm2 v.centerByFirstMoment * (8 / 10 * (K.L * ((K.Q : ℝ) ^ 2 * K.lam))) := by ring
         _ = _ := by rw [hLQLam]
     have hN1 : (m : ℝ) * Real.log (q : ℕ) * (K.Q : ℝ) ^ 13 ≤ K.J := by
       rw [← hLQPow]; exact mul_le_mul_of_nonneg_right hMLogLe (by positivity)
@@ -225,18 +225,18 @@ theorem tower_point_comparison_reduction : TowerPointComparisonReduction := by
     have hJDivPos : 0 < K.J / (K.Q : ℝ) ^ 47 := div_pos hJPos (pow_pos hK.qpow_pos 47)
     have hab : |(m : ℝ) * Real.log (q : ℕ) * (K.Q : ℝ) ^ 13 - K.J| ≤ K.J / (K.Q : ℝ) ^ 47 :=
       abs_le.2 ⟨by linarith, by linarith⟩
-    have hInnerBound := MetricCone.abs_inner_le_norm_mul_norm v.center2 x.center2
-    have hNegBound : -(norm2 v.center2 * (K.invLogPow 46 * K.J)) ≤
-        ((m : ℝ) * Real.log (q : ℕ) * (K.Q : ℝ) ^ 13 - K.J) * pairing2 v.center2 x.center2 := by
-      have h₁ : |((m : ℝ) * Real.log (q : ℕ) * (K.Q : ℝ) ^ 13 - K.J) * pairing2 v.center2 x.center2| ≤
-          K.J / (K.Q : ℝ) ^ 47 * (norm2 v.center2 * (K.Q * K.lam)) := by
+    have hInnerBound := MetricCone.abs_inner_le_norm_mul_norm v.centerByFirstMoment x.centerByFirstMoment
+    have hNegBound : -(norm2 v.centerByFirstMoment * (K.invLogPow 46 * K.J)) ≤
+        ((m : ℝ) * Real.log (q : ℕ) * (K.Q : ℝ) ^ 13 - K.J) * pairing2 v.centerByFirstMoment x.centerByFirstMoment := by
+      have h₁ : |((m : ℝ) * Real.log (q : ℕ) * (K.Q : ℝ) ^ 13 - K.J) * pairing2 v.centerByFirstMoment x.centerByFirstMoment| ≤
+          K.J / (K.Q : ℝ) ^ 47 * (norm2 v.centerByFirstMoment * (K.Q * K.lam)) := by
         rw [abs_mul]
         exact mul_le_mul hab (hInnerBound.trans (mul_le_mul_of_nonneg_left hnx hCentered)) (abs_nonneg _)
           hJDivPos.le
-      have h₂ : K.J / (K.Q : ℝ) ^ 47 * (norm2 v.center2 * (K.Q * K.lam)) =
-          norm2 v.center2 * (K.invLogPow 46 * K.J) := by
+      have h₂ : K.J / (K.Q : ℝ) ^ 47 * (norm2 v.centerByFirstMoment * (K.Q * K.lam)) =
+          norm2 v.centerByFirstMoment * (K.invLogPow 46 * K.J) := by
         rw [ValueContext.Admissible6.invLogPow_eq]; field_simp
-      have := neg_abs_le (((m : ℝ) * Real.log (q : ℕ) * (K.Q : ℝ) ^ 13 - K.J) * pairing2 v.center2 x.center2)
+      have := neg_abs_le (((m : ℝ) * Real.log (q : ℕ) * (K.Q : ℝ) ^ 13 - K.J) * pairing2 v.centerByFirstMoment x.centerByFirstMoment)
       linarith
     have hE : K.invLogPow 46 * K.J + 36 / 10 * (K.invLogPow 11 * K.J) ≤ K.invLogPow 10 * K.J := by
       have h₁ : K.invLogPow 46 * K.J ≤ K.invLogPow 11 * K.J :=

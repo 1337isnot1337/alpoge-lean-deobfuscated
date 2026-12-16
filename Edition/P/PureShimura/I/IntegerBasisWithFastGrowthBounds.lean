@@ -42,7 +42,7 @@ theorem boundedDenominator_holds2 : PureShimuraBounds2.G.BoundedDenominator := f
     simp only [Fintype.card_sum, Fintype.card_fin] at c
     have : levelPowerOperator (ackScale 0 (size_bound_mono_ack hR)) D'.n 0 := ⟨le_trans (by omega) (lt_ack_right 6 R).le⟩
     have : levelPowerOperator (ackScale 0 (size_bound_mono_ack hR)) a 0 := ⟨la⟩
-    refine le_trans ?_ (Nat.pow_le_pow_right (by omega) ((o097893 _ (D'.n.factorial + a * D'.n) 99).trans (iterate_le_ack_nine hR)))
+    refine le_trans ?_ (Nat.pow_le_pow_right (by omega) ((le_affineLineGrading_of_le _ (D'.n.factorial + a * D'.n) 99).trans (iterate_le_ack_nine hR)))
     rw [pow_add, pow_mul]
     exact le_trans (by exact_mod_cast d) (Nat.mul_le_mul_right _ (Nat.lt_pow_self (by omega)).le)
   choose r hr using fun i => show ∃ r : ℤ, v ⬝ᵥ matrixCentralizer (A i) = r by

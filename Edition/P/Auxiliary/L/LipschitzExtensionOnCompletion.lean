@@ -1,7 +1,7 @@
 /- Reading edition
-Extends a pairing from generated points to a Lipschitz function on a completed lattice of
-subobjects, and proves energy bounds, approximation, submodularity and shift and
-monotonicity properties of the extension.
+Over an infinite field, extends normalized evaluation to localPairing with modulus norm2
+z times the square root of dist2. Proves energy bounds, finite-energy approximation,
+submodularity and shift laws. The drop and step-window formulas use FrobeniusData.one2.
 -/
 
 module
@@ -36,14 +36,14 @@ theorem energy_le_of_tendsto (x : ℕ → ApproximableFamily Λ M) (y : Approxim
     (hc : ∀ i, degree4 (x i) ≤ c) : degree4 y ≤ c := LipschitzPairing.energy_le_of_tendsto x y c h hc
 theorem exists_approx_energy (x : ApproximableFamily Λ M) (h : degree4 x ≠ ∞) {ε : ℝ} (hε : 0 < ε) (f₀ : ℕ) :
     ∃ f ≥ f₀, ∃ 𝔟, ControlledApprox Λ x.1 f 𝔟 ε ∧ 𝔟.degree4 / Λ.Q f ≤ (degree4 x).toReal + ε := by
-  obtain ⟨f, hf, 𝔟, hb, hDeg, deg⟩ := ((eventually_ge_atTop f₀).and (LipschitzPairing.exists_approx_energy x h hε)).exists
-  exact ⟨f, hf, 𝔟, (LipschitzPairing.controlledApprox_iff_dist_le hb).2 hDeg, deg⟩
+  obtain ⟨f, hf, 𝔟, hb, hDistLe, deg⟩ := ((eventually_ge_atTop f₀).and (LipschitzPairing.exists_approx_energy x h hε)).exists
+  exact ⟨f, hf, 𝔟, (LipschitzPairing.controlledApprox_iff_dist_le hb).2 hDistLe, deg⟩
 theorem energy_sup_add_inf_le (x y : ApproximableFamily Λ M) : degree4 (x ⊔ y) + degree4 (x ⊓ y) ≤ degree4 x + degree4 y := LipschitzPairing.energy_sup_add_inf_le x y
 theorem drop (x y : ApproximableFamily (FrobeniusData.one2 K) M) (T : Finset (OnePoint K)) :
     degree4 (x ⊔ y) + degree4 (x ⊓ y) + ∑ s ∈ T, ENNReal.ofReal (val (x.1 s ⊓ y.1 s) - val (x ⊓ y)) ≤ degree4 x + degree4 y :=
   LipschitzPairing.drop x y T
 theorem extension_basic (s : OnePoint K) (z : M.F) (S : M.Sub Unit) : localPairing s z (constantLift Λ S) = pairing2 (Filtration2.indicator2 S) z := (extension_spec s z).constantLift S
-theorem extension_zero (s : OnePoint K) (x : ApproximableFamily Λ M) : localPairing s (0 : M.F) x = 0 := (extension_spec s 0).topPath x
+theorem extension_zero (s : OnePoint K) (x : ApproximableFamily Λ M) : localPairing s (0 : M.F) x = 0 := (extension_spec s 0).eval_zero x
 theorem extension_shift (s : OnePoint K) (z : M.F) (a : ℝ) (x : ApproximableFamily Λ M) :
     localPairing s (z.translate2 a) x = localPairing s z x + a * val x := (extension_spec s z).translate2 (extension_spec s _) x
 theorem extension_sub_mono (s : OnePoint K) {x y : ApproximableFamily Λ M} (h : y ≤ x) {z z' : M.F} (hz : ∀ a, z.step a ≤ z'.step a) :

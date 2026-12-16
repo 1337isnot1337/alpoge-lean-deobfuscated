@@ -19,7 +19,7 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
 variable {k K : Type} [Field k] [IsAlgClosed k] [Field K] [Algebra k K] [hasGraphSizeBound k K] {σ : RectangleRepresentation} {ξ υ : K}
   {x : σ.ChartParameterIndex → k}
 
-private theorem chartX_pole_divisor_le {A : Divisor3 k K} {s : Fin 3 → K} (h0 : s 0 ∈ combinedStageValue A) (h1 : s 1 ∈ combinedStageValue A)
+private theorem chartX_pole_divisor_le {A : Divisor3 k K} {s : Fin 3 → K} (h0 : s 0 ∈ riemannRochSpace A) (h1 : s 1 ∈ riemannRochSpace A)
     (hs0 : s 0 ≠ 0) (hx : chartX s ≠ 0) : (principalDivisorOfFunction k (chartX s))⁻ ≤ principalDivisorOfFunction k (s 0) + A := by
   have hmul : chartX s * s 0 = s 1 := div_mul_cancel₀ _ hs0
   have hs1 : s 1 ≠ 0 := hmul ▸ mul_ne_zero hx hs0
@@ -50,7 +50,7 @@ namespace RectangleRepresentation
 
 private theorem Core.chartTriple_mem_four_canonical (h : Core x) (hc : σ.PlaneChartConditions ξ υ (equation2 x) (baseNumerator x))
     (c : σ.Γ) (j : Fin 3) :
-    σ.chartTriple ξ υ (equation2 x) (baseNumerator x) c j ∈ combinedStageValue (((4 : ℕ) : ℤ) • differentialDivisor k ξ) := by
+    σ.chartTriple ξ υ (equation2 x) (baseNumerator x) c j ∈ riemannRochSpace (((4 : ℕ) : ℤ) • differentialDivisor k ξ) := by
   have hm := h.sectionValue_mem_pluricanonicalSpace hc (σ.s c j)
   simp only [sectionValue3, σ.sectionWeight] at hm
   exact hm

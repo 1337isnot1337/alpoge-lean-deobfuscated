@@ -25,9 +25,9 @@ private theorem card_bounded_witt_index_pos (j s : B → ℕ) : 0 < Fintype.card
   Fintype.card_pos_iff.2 ⟨⟨0, fun β => by simp [CoordinateModels.WittPolynomials.slotDegree]⟩⟩
 
 private theorem map_base_change_le2 {K : Type} [Field K] {M : FiniteRankModel.{0} K} {ι : Type}
-    (G : respectsWeights M ι) {S : M.Sub Unit} (hS : G.weightedCoeffBound S) (H : Set ι) : S.mapEnd (G.prob H) ≤ S := by
+    (G : ProjectorGrading M ι) {S : M.Sub Unit} (hS : G.respectsSubmodule S) (H : Set ι) : S.mapEnd (G.setProj H) ≤ S := by
   classical
-  unfold respectsWeights.prob Finsupp.sum
+  unfold ProjectorGrading.setProj Finsupp.sum
   refine Finset.sum_induction _ (fun f => S.mapEnd f ≤ S)
     (fun f g hf hg => (Sub.mapEnd_add_le f g S).trans (sup_le hf hg))
     ((Sub.mapEnd_zero S).trans_le bot_le) fun i _ => ?_
@@ -44,7 +44,7 @@ theorem uniformLiftScale : approxLiftExists := by
   have bound : ∀ β, s β + c * p ^ j β ≤ Finset.univ.sup fun β => s β + c * p ^ j β := fun β =>
     Finset.le_sup (f := fun β => s β + c * p ^ j β) (Finset.mem_univ β)
   have pos : (0 : ℝ) < Fintype.card (BoundedWittIndex p j s) := Nat.cast_pos.2 (card_bounded_witt_index_pos j s)
-  obtain ⟨C⟩ := exists_renaming_of_fiberCount_eq w s
+  obtain ⟨C⟩ := exists_gradedTranslationSpace w s
   obtain ⟨Z⟩ : Nonempty (EmbeddedRealization.ScaledEmbedding C.𝕄 (Fintype.card (BoundedWittIndex p j s) : ℝ)⁻¹) :=
     EmbeddedRealization.scaled_embedding_nonempty C.𝕄 (Fintype.card (BoundedWittIndex p j s) : ℝ≥0)⁻¹
       (inv_ne_zero (Nat.cast_ne_zero.2 (card_bounded_witt_index_pos j s).ne'))
@@ -68,12 +68,12 @@ theorem uniformLiftScale : approxLiftExists := by
     let incl : BoundedWittIndex p j s → BoundedWittIndex p j fun β => s β + c * p ^ j β :=
       fun I => ⟨I.1, fun β => (I.2 β).trans le_self_add⟩
     have inj : Function.Injective incl := fun _ _ e => Subtype.ext (Subtype.mk.inj e)
-    have low := Z.measure_le_dim_lift (inv_pos.2 pos).le inj
+    have low := Z.card_mul_le_dim_lift (inv_pos.2 pos).le inj
       (fun x hx => C.base x fun I hI => hx I fun ⟨I', e⟩ => hI (e ▸ I'.2)) S
     rwa [inv_mul_cancel_left₀ pos.ne'] at low
   ·
-    have nonneg : 0 ≤ size2 S := ENNReal.toReal_nonneg
-    refine (Z.dim_lift_le_measure_add (inv_pos.2 pos).le S).trans ?_
+    have nonneg : 0 ≤ relativeDimension S := ENNReal.toReal_nonneg
+    refine (Z.dim_lift_le_card_mul (inv_pos.2 pos).le S).trans ?_
     rw [← mul_assoc, inv_mul_eq_div]
     exact mul_le_mul_of_nonneg_right ((div_le_iff₀ pos).2 hSpec) nonneg
   ·

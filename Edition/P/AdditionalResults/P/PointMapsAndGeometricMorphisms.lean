@@ -95,7 +95,7 @@ theorem curve_valuation_ratio_cases (f : baseChangedGroupObject A ⟶ baseChange
 end TorsionPoints2.P.GeometricPointMaps
 
 open CategoryTheory MonObj Matrix Multiplicative TorsionPoints2.P.GeometricPointMaps in
-theorem TorsionPoints2.P.supplementary_consequence_of_linear (lin : TorsionPoints2.GaloisAnnihilatorHeightBound) : TorsionPoints2.UniformizationHomDuality := by
+theorem TorsionPoints2.P.supplementary_consequence_of_linear (lin : TorsionPoints2.UniformizedHomMatrixCorrespondence) : TorsionPoints2.UniformizationHomDuality := by
   rintro K _ A B e g g' Φ Φ' u u' ⟨F, j, -, t⟩ ⟨F', j', -, t'⟩ hu hu'
   obtain ⟨l1, hLin⟩ := lin K A B e g g' F F'
   have hCompat : ∀ {f : baseChangedGroupObject A ⟶ baseChangedGroupObject B} {φ : AbelianVarietyGalois.GeometricPoint2 (mollify A) →+ AbelianVarietyGalois.GeometricPoint2 (mollify B)} {a}, (∀ P, toGeometricPoint3 u P ≫ f.hom.hom = toGeometricPoint3 u' (φ P)) →

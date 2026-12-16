@@ -32,12 +32,12 @@ abbrev ClassWord (I : Finset BinaryIndex) (j : ℕ) : Type := Fin (2 ^ j) → Fi
 variable {I J : Finset BinaryIndex} {j : ℕ}
 
 open Classical in
-def weightLevelSet (Y : CoordIndex BinaryIndex) (a : BinaryAssignment I) : Finset (BinaryAssignment I) :=
+def weightLevelSet (Y : ConfigPartition BinaryIndex) (a : BinaryAssignment I) : Finset (BinaryAssignment I) :=
   univ.filter fun b => Y (extend2 I a) (extend2 I b)
 
-def CMFieldProperties2.component2 (Y : CoordIndex BinaryIndex) (ω : CMFieldProperties2 I j) : ClassWord I j := fun i => weightLevelSet Y (ω.1 i)
+def CMFieldProperties2.component2 (Y : ConfigPartition BinaryIndex) (ω : CMFieldProperties2 I j) : ClassWord I j := fun i => weightLevelSet Y (ω.1 i)
 
-def logClassWordCount (Y : CoordIndex BinaryIndex) (I : Finset BinaryIndex) (j : ℕ) : ℝ :=
+def logClassWordCount (Y : ConfigPartition BinaryIndex) (I : Finset BinaryIndex) (j : ℕ) : ℝ :=
   Real.log #(univ.image (CMFieldProperties2.component2 Y : CMFieldProperties2 I j → ClassWord I j))
 
 def logBalancedWordCount (I : Finset BinaryIndex) (j : ℕ) : ℝ := Real.log (Fintype.card (CMFieldProperties2 I j))
@@ -62,7 +62,7 @@ instance : MulAction (Equiv.Perm (Fin (2 ^ j))) (CMFieldProperties2 I j) where
 theorem CMFieldProperties2.smul_apply2 (g : Equiv.Perm (Fin (2 ^ j))) (ω : CMFieldProperties2 I j) (i) :
     (g • ω).1 i = ω.1 (g⁻¹ i) := rfl
 
-theorem CMFieldProperties2.class_word_smul (Y : CoordIndex BinaryIndex) (g : Equiv.Perm (Fin (2 ^ j))) (ω : CMFieldProperties2 I j) :
+theorem CMFieldProperties2.class_word_smul (Y : ConfigPartition BinaryIndex) (g : Equiv.Perm (Fin (2 ^ j))) (ω : CMFieldProperties2 I j) :
     (g • ω).component2 Y = fun i => ω.component2 Y (g⁻¹ i) := rfl
 
 theorem CMFieldProperties2.balanced_restrict (h : I ⊆ J) (ω : CMFieldProperties2 J j) (a : BinaryAssignment I) :
@@ -85,7 +85,7 @@ private theorem extend_apply_subtype (a : BinaryAssignment I) (n : I) : extend2 
 private theorem extend_injective2 : Function.Injective (extend2 I : BinaryAssignment I → Config BinaryIndex) :=
   fun a b h => funext fun n => by simpa [extend_apply_subtype] using congrFun h n
 
-private theorem class_eq_iff_extend_rel {Y : CoordIndex BinaryIndex} {a b : BinaryAssignment I} :
+private theorem class_eq_iff_extend_rel {Y : ConfigPartition BinaryIndex} {a b : BinaryAssignment I} :
     weightLevelSet Y a = weightLevelSet Y b ↔ Y (extend2 I a) (extend2 I b) := by
   refine ⟨fun h => ?_, fun h => ?_⟩
   · have hb : b ∈ weightLevelSet Y b := by simp [weightLevelSet]
@@ -95,7 +95,7 @@ private theorem class_eq_iff_extend_rel {Y : CoordIndex BinaryIndex} {a b : Bina
     simp only [weightLevelSet, mem_filter, mem_univ, true_and]
     exact ⟨Y.trans' (Y.symm' h), Y.trans' h⟩
 
-private theorem CMFieldProperties2.class_word_eq_iff {Y : CoordIndex BinaryIndex} {ω ω' : CMFieldProperties2 I j} :
+private theorem CMFieldProperties2.class_word_eq_iff {Y : ConfigPartition BinaryIndex} {ω ω' : CMFieldProperties2 I j} :
     ω.component2 Y = ω'.component2 Y ↔ ∀ i, Y (extend2 I (ω.1 i)) (extend2 I (ω'.1 i)) := by
   simp only [CMFieldProperties2.component2, funext_iff, class_eq_iff_extend_rel]
 
@@ -108,7 +108,7 @@ instance : MulAction.IsPretransitive (Equiv.Perm (Fin (2 ^ j))) (CMFieldProperti
     obtain ⟨σ, hσ⟩ := BalancedWords.IsBalanced.exists_perm_positions ω.2 ω'.2
     exact ⟨σ⁻¹, Subtype.ext (funext hσ)⟩
 
-theorem exists_breakpoint_set {x : PartitionPath BinaryIndex} (hx : x.IsAdapted2) : ∃ E, IsBreakpointSet x E := by
+theorem exists_breakpoint_set {x : PartitionPath BinaryIndex} (hx : x.IsFinitelyAdapted) : ∃ E, IsBreakpointSet x E := by
   obtain ⟨I, hI⟩ := hx
   classical
   refine ⟨(hI.finite.toFinset.image fun Y => sSup {u | x u = Y}).filter (0 < ·),
@@ -131,11 +131,11 @@ theorem IsBreakpointSet.mono {x : PartitionPath BinaryIndex} {E E' : Finset ℝ}
 theorem CMFieldProperties2.class_word_bot_injective : Function.Injective (CMFieldProperties2.component2 ⊥ : CMFieldProperties2 I j → ClassWord I j) :=
   fun _ _ h => Subtype.ext (funext fun i => extend_injective2 (CMFieldProperties2.class_word_eq_iff.1 h i))
 
-theorem CMFieldProperties2.class_word_eq_of_le {Y Y' : CoordIndex BinaryIndex} (h : Y ≤ Y') {ω ω' : CMFieldProperties2 I j}
+theorem CMFieldProperties2.class_word_eq_of_le {Y Y' : ConfigPartition BinaryIndex} (h : Y ≤ Y') {ω ω' : CMFieldProperties2 I j}
     (e : ω.component2 Y = ω'.component2 Y) : ω.component2 Y' = ω'.component2 Y' :=
   CMFieldProperties2.class_word_eq_iff.2 fun i => h (CMFieldProperties2.class_word_eq_iff.1 e i)
 
-theorem CMFieldProperties2.class_word_eq_iff_restrict (h : I ⊆ J) {Y : CoordIndex BinaryIndex} (hY : Y.On2 I) (ω ω' : CMFieldProperties2 J j) :
+theorem CMFieldProperties2.class_word_eq_iff_restrict (h : I ⊆ J) {Y : ConfigPartition BinaryIndex} (hY : Y.DependsOnlyOn I) (ω ω' : CMFieldProperties2 J j) :
     ω.component2 Y = ω'.component2 Y ↔ (ω.upper_companion h).component2 Y = (ω'.upper_companion h).component2 Y := by
   have k : ∀ b : BinaryAssignment J, Y (extend2 J b) (extend2 I fun n : I => b ⟨n, h n.2⟩) :=
     fun b => hY (PartitionPathRenaming.agree_on_iff.2 fun n hn => by simp [extend2, hn, h hn])
@@ -150,7 +150,7 @@ theorem log_class_word_count_top : logClassWordCount ⊤ I j = 0 := by
     exact CMFieldProperties2.class_word_eq_iff.2 fun _ => trivial)
   rcases Nat.le_one_iff_eq_zero_or_eq_one.1 this with h | h <;> simp [logClassWordCount, h]
 
-theorem log_count_entropy_error_bound (I : Finset BinaryIndex) : ∃ C : ℝ, ∀ (Y : CoordIndex BinaryIndex) (j : ℕ), #I ≤ j →
+theorem log_count_entropy_error_bound (I : Finset BinaryIndex) : ∃ C : ℝ, ∀ (Y : ConfigPartition BinaryIndex) (j : ℕ), #I ≤ j →
     |logClassWordCount Y I j - 2 ^ j * partitionEntropy I Y| ≤ C * (j + 1) := by
   refine ⟨Fintype.card (BinaryAssignment I), fun Y j h => ?_⟩
   have key := BalancedWords.abs_log_card_image_sub_entropy_le (by positivity) (card_positions_eq_mul h) (weightLevelSet Y)
@@ -174,7 +174,7 @@ theorem log_count_entropy_error_bound (I : Finset BinaryIndex) : ∃ C : ℝ, �
   rw [Nat.cast_pow, Nat.cast_ofNat] at key
   exact key.trans (mul_le_mul_of_nonneg_left (by linarith) (by positivity))
 
-theorem scaled_path_log_count_eq_sum {x : PartitionPath BinaryIndex} (hx : x.IsAdapted2) {n : ℕ} (e : Fin (n + 1) → ℝ)
+theorem scaled_path_log_count_eq_sum {x : PartitionPath BinaryIndex} (hx : x.IsFinitelyAdapted) {n : ℕ} (e : Fin (n + 1) → ℝ)
     (he : StrictMono e) (h0 : e 0 = 0)
     (hE : IsBreakpointSet x (univ.image fun α : Fin n => e α.succ)) (I : Finset BinaryIndex) (j : ℕ) :
     scaledPathLogCount x I j =
@@ -198,7 +198,7 @@ theorem scaled_path_log_count_eq_sum {x : PartitionPath BinaryIndex} (hx : x.IsA
       fun β => Or.inl ((he.monotone (Fin.le_last _)).trans_lt ht),
       top_unique (hHighWitness.ge.trans (hI.mono (le_max_right _ _))), log_class_word_count_top]
 
-theorem exists_partition_chain_coordinates (hj : #I ≤ j) {q : ℕ} (Y : Fin (q + 1) → CoordIndex BinaryIndex) (hY : Monotone Y)
+theorem exists_partition_chain_coordinates (hj : #I ≤ j) {q : ℕ} (Y : Fin (q + 1) → ConfigPartition BinaryIndex) (hY : Monotone Y)
     (h0 : Y 0 ≤ agreeOn I) (hq : Y (Fin.last q) = ⊤) :
     ∃ (n : Fin q → ℕ) (e : CMFieldProperties2 I j ≃ ∀ i, Fin (n i)),
       (∀ i, Real.log (n i) = logClassWordCount (Y i.castSucc) I j - logClassWordCount (Y i.succ) I j) ∧
@@ -235,7 +235,7 @@ private theorem exists_assignment_perm_of_renaming {g : Equiv.Perm (Config Binar
   exact ⟨Equiv.ofBijective _ (Finite.injective_iff_bijective.1 inj), key⟩
 
 theorem exists_word_equiv_of_renaming {g : Equiv.Perm (Config BinaryIndex)} (hg : Renaming g I) (j : ℕ) :
-    ∃ e : CMFieldProperties2 I j ≃ CMFieldProperties2 I j, ∀ (Y : CoordIndex BinaryIndex) ω ω',
+    ∃ e : CMFieldProperties2 I j ≃ CMFieldProperties2 I j, ∀ (Y : ConfigPartition BinaryIndex) ω ω',
       (e ω).component2 (Y.move g) = (e ω').component2 (Y.move g) ↔ ω.component2 Y = ω'.component2 Y := by
   obtain ⟨τ, hτ⟩ := exists_assignment_perm_of_renaming hg
   let f (τ : Equiv.Perm (BinaryAssignment I)) (ω : CMFieldProperties2 I j) : CMFieldProperties2 I j :=

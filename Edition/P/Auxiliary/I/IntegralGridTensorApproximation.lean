@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes integrality and exponential coefficient bounds for transformed grid tensor
-powers and constructs integral approximations with congruence and valuation bounds.
+Grid contractions with 0–1 weights preserve integrality. A sequential bound controls their size
+for R > 0. Tail truncation transfers a valuation drop through congruences modulo powers of N.
 -/
 
 module
@@ -38,13 +38,13 @@ variable {T : (∀ v, Input2 v × Wo v) → ℚ} {m R ν : ℕ}
   {θ : (V → Fin m) → (Fin ν → (∀ v, Input2 v) × Fin R) → ℚ}
 
 theorem grid_pow_transform_integral (hT : Integral T) (hθ : ∀ b z, θ b z = 0 ∨ θ b z = 1) :
-    Integral (((gridFamily T m R).scale2 ν).weightedContraction u θ) := fun x => by
+    Integral (((gridFamily T m R).tensorPow ν).weightedContraction u θ) := fun x => by
   rw [PrefixMass.weightedContraction_eq_grid]
   simpa using PrefixMass.gridContraction_int_multiple (N := 1) (e := fun _ => 0) (fun q a v i => ((a i).1 v, u q a i v)) hθ
-    (fun _ w => by simpa using hT.scale2 ν w) x
+    (fun _ w => by simpa using hT.tensorPow ν w) x
 
 theorem grid_pow_transform_abs_le {ord : V → ℕ} {h : ℝ} (hT : HasSequentialBound T ord h) (hR : 0 < R)
-    (hθ : ∀ b z, θ b z = 0 ∨ θ b z = 1) (x) : |((((gridFamily T m R).scale2 ν).weightedContraction u θ x : ℚ) : ℝ)| ≤
+    (hθ : ∀ b z, θ b z = 0 ∨ θ b z = 1) (x) : |((((gridFamily T m R).tensorPow ν).weightedContraction u θ x : ℚ) : ℝ)| ≤
       Real.exp (ν * (m + 1) ^ Fintype.card V * (h + Real.log R)) := by
   have hR' : (1 : ℝ) ≤ R := by exact_mod_cast hR
   rw [PrefixMass.weightedContraction_eq_grid_split]
@@ -65,7 +65,7 @@ theorem exists_grid_pow_integral_approx (F : Flat) (y : V → EuclideanPlane) (h
     (hF : Y ≠ 0 → F.val (mkLabeled Y y) ≤ F.val (mkLabeled T y) - η) (m R : ℕ) :
     ∃ H : ℝ, ∀ (ν : ℕ) u θ, (∀ b z, θ b z = 0 ∨ θ b z = 1) →
       ∃ a : (∀ s : GridBoundary V m, Fin ν → Input2 s.1.2 × Wo s.1.2) → ℚ, Integral a ∧ (∀ x, |(a x : ℝ)| ≤ Real.exp (H * ν)) ∧
-        (∀ x, ∃ n : ℤ, ((gridFamily T m R).scale2 ν).weightedContraction u θ x - a x =
+        (∀ x, ∃ n : ℤ, ((gridFamily T m R).tensorPow ν).weightedContraction u θ x - a x =
           N ^ ⌊(1 - κ) * (ν * (m + 1) ^ Fintype.card V)⌋₊ * n) ∧
         (a ≠ 0 → F.val (mkLabeled a fun s => gridLabel y s.1) ≤
           ν * (m + 1) ^ Fintype.card V * (F.val (mkLabeled T y) + Flat.halfSupportIntegral y * Real.log 4 - κ * η) +
@@ -84,7 +84,7 @@ theorem exists_grid_pow_integral_approx (F : Flat) (y : V → EuclideanPlane) (h
     rw [mul_comm _ (ν : ℝ), Real.exp_nat_mul, Real.exp_log (by positivity), Fintype.card_fun, Fintype.card_fin,
       Nat.cast_pow, ← pow_mul, mul_comm ν, pow_mul, ← mul_pow]
     exact pow_le_pow_left₀ (by positivity) (le_add_of_nonneg_right zero_le_one) ν
-  · rw [PrefixMass.weightedContraction_eq_grid, show scale2 ν T = scale2 ν (Y + E) from congrArg _ hTEqYAddE]
+  · rw [PrefixMass.weightedContraction_eq_grid, show tensorPow ν T = tensorPow ν (Y + E) from congrArg _ hTEqYAddE]
     refine PrefixMass.gridContraction_sub_tail_int_multiple _ hθ hY hN ?_ x
     have := Nat.floor_le (a := (1 - κ) * (ν * (m + 1) ^ Fintype.card V))
       (mul_nonneg (sub_nonneg.2 hκ.2) (by positivity))

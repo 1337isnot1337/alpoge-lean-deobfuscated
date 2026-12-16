@@ -1,7 +1,7 @@
 /- Reading edition
-Proves completeness estimates for uniformly approximable families, synchronizes
-approximation levels, and extends cofinite bounds on intersections, relative values and
-distances to every point.
+Aligns approximation levels by pullback and proves uniform completeness. Over an infinite
+field, cofinite lower bounds for meet valuation and upper bounds for relative deficit and
+distance hold everywhere. Cofinite approximations to arbitrary accuracy yield a cofinite limit.
 -/
 
 module
@@ -20,7 +20,7 @@ open ValuedLattice
 variable {K : Type} [Field K] {Λ : FrobeniusData K} {M : FiniteRankModel.{0} K}
 
 theorem pull_at_succ (𝔟 : SaturatedFamily M) (f : ℕ) : (𝔟.pull Λ).at Λ (f + 1) = 𝔟.at Λ f := funext fun s => by
-  rw [SaturatedFamily.at, SaturatedFamily.at, SaturatedFamily.generic_fiber_pull _ _ _ (pointToModel_ne_zero _),
+  rw [SaturatedFamily.at, SaturatedFamily.at, SaturatedFamily.eval_pull _ _ _ (pointToModel_ne_zero _),
       ← FrobeniusData.pointToModel_up_one, FrobeniusData.up_one_down_succ]
 
 theorem controlledApprox_of_le_level {x : OnePoint K → M.Sub Unit} {f g : ℕ} {𝔟 : SaturatedFamily M} {ε :
@@ -43,13 +43,13 @@ theorem exists_common_controlledApprox (x y : ApproximableFamily Λ M) {ε : ℝ
 theorem val_at_eq_growthRate (𝔟 : SaturatedFamily M) (f : ℕ) (s : OnePoint K) : val (𝔟.at Λ f s) = 𝔟.growthRate :=
     𝔟.dim_eval_eq_growthRate (pointToModel_ne_zero _)
 
-theorem val_apply2 (x : ApproximableFamily Λ M) (s : OnePoint K) : val (x.1 s) = x.growthRate := by
+theorem val_apply2 (x : ApproximableFamily Λ M) (s : OnePoint K) : val (x.1 s) = x.sizeAtInfinity := by
   refine sub_eq_zero.1 (abs_nonpos_iff.1 (le_of_forall_pos_le_add fun ε hε => ?_))
   obtain ⟨f, 𝔟, hb⟩ := x.2 _ (half_pos hε)
   have h₁ := abs_le.1 ((abs_val_sub_le_valDist _ _).trans (hb.2 s))
   have h₂ := abs_le.1 ((abs_val_sub_le_valDist _ _).trans (hb.2 OnePoint.infty))
   rw [val_at_eq_growthRate] at h₁ h₂
-  rw [ApproximableFamily.growthRate, ← FiniteRankModel.val_eq_dim, abs_le]
+  rw [ApproximableFamily.sizeAtInfinity, ← FiniteRankModel.val_eq_dim, abs_le]
   constructor <;> linarith
 
 theorem uniformlyApproximable_of_approx {g : OnePoint K → M.Sub Unit} (h : ∀ ε > 0, ∃ c : ApproximableFamily Λ M,
@@ -65,12 +65,12 @@ theorem exists_limit_of_uniform_dist_bound (c : ℕ → ApproximableFamily Λ M)
     obtain ⟨k, hk⟩ := eventually_atTop.1 (hδ.eventually_lt_const (half_pos hε))
     exact ⟨k, fun m hm n hn => by linarith [h m n s, hk m hm, hk n hn]⟩
   choose b hb using lim
-  have controlled_approx_of_same_point : ∀ n s, dist2 (b s) ((c n).1 s) ≤ δ n := fun n s => by
+  have hLimDistLe : ∀ n s, dist2 (b s) ((c n).1 s) ≤ δ n := fun n s => by
     refine ge_of_tendsto' (by simpa using ((hb s).add hδ).add_const (δ n)) fun m => ?_
     linarith [valDist_triangle (b s) ((c m).1 s) ((c n).1 s), valDist_comm (b s) ((c m).1 s), h m n s]
-  refine ⟨⟨b, uniformlyApproximable_of_approx fun ε hε => ?_⟩, controlled_approx_of_same_point⟩
+  refine ⟨⟨b, uniformlyApproximable_of_approx fun ε hε => ?_⟩, hLimDistLe⟩
   obtain ⟨n, hn⟩ := (hδ.eventually_lt_const hε).exists
-  exact ⟨c n, fun s => (controlled_approx_of_same_point n s).trans hn.le⟩
+  exact ⟨c n, fun s => (hLimDistLe n s).trans hn.le⟩
 
 theorem dist_inf_le_add {L : Type*} [Lattice L] [ValuedLattice L] (a b a' b' : L) :
     dist2 (a ⊓ a') (b ⊓ b') ≤ dist2 a b + dist2 a' b' := by
@@ -80,7 +80,7 @@ theorem dist_sup_le_add {L : Type*} [Lattice L] [ValuedLattice L] (a b a' b' : L
     dist2 (a ⊔ a') (b ⊔ b') ≤ dist2 a b + dist2 a' b' := by
   linarith [dist_sup_inf_le_add a b a' b', valDist_nonneg (a ⊓ a') (b ⊓ b')]
 
-theorem tendsto_root_cofinite (f : ℕ) : Tendsto (Λ.exists_root_of_pow_eq f) cofinite cofinite :=
+theorem tendsto_root_cofinite (f : ℕ) : Tendsto (Λ.down f) cofinite cofinite :=
   (Function.LeftInverse.injective (Λ.up_down2 f)).tendsto_cofinite
 
 variable [Infinite K]
@@ -93,15 +93,15 @@ theorem le_val_inf_of_eventually (x y : ApproximableFamily Λ M) {c : ℝ} (h : 
     (s : OnePoint K) : c ≤ val (x.1 s ⊓ y.1 s) := by
   refine le_of_forall_pos_le_add fun ε hε => ?_
   obtain ⟨f, 𝔞, 𝔟, ha, hb⟩ := exists_common_controlledApprox x y (ε := ε / 4) (by positivity)
-  have controlled_approx_of_same_point : ∀ t, |val (x.1 t ⊓ y.1 t) - val (𝔞.at Λ f t ⊓ 𝔟.at Λ f t)| ≤ ε / 2 := fun t => by
+  have hInfValDiff : ∀ t, |val (x.1 t ⊓ y.1 t) - val (𝔞.at Λ f t ⊓ 𝔟.at Λ f t)| ≤ ε / 2 := fun t => by
     linarith [abs_val_sub_le_valDist (x.1 t ⊓ y.1 t) (𝔞.at Λ f t ⊓ 𝔟.at Λ f t),
       dist_inf_le_add (x.1 t) (𝔞.at Λ f t) (y.1 t) (𝔟.at Λ f t), ha.2 t, hb.2 t]
   have h₁ : c - ε / 2 ≤ (𝔞.inf2 𝔟).growthRate :=
     ge_of_tendsto (tendsto_val_inf_at (Λ := Λ) ha.1 hb.1 f)
-      (h.mono fun t ht => by linarith [(abs_le.1 (controlled_approx_of_same_point t)).2])
-  have h₂ : (𝔞.inf2 𝔟).growthRate ≤ val (𝔞.at Λ f s ⊓ 𝔟.at Λ f s) := SaturatedFamily.scaled_inter_rank_le_val_inf 𝔞 𝔟
+      (h.mono fun t ht => by linarith [(abs_le.1 (hInfValDiff t)).2])
+  have h₂ : (𝔞.inf2 𝔟).growthRate ≤ val (𝔞.at Λ f s ⊓ 𝔟.at Λ f s) := SaturatedFamily.growthRate_inf_le_dim_eval_inf 𝔞 𝔟
       (pointToModel_ne_zero _)
-  linarith [(abs_le.1 (controlled_approx_of_same_point s)).1]
+  linarith [(abs_le.1 (hInfValDiff s)).1]
 
 theorem rel_le_of_eventually (x y : ApproximableFamily Λ M) {ε : ℝ} (h : ∀ᶠ s in cofinite, rel (x.1 s) (y.1 s) ≤ ε)
     (s : OnePoint K) : rel (x.1 s) (y.1 s) ≤ ε := by
@@ -111,7 +111,7 @@ theorem rel_le_of_eventually (x y : ApproximableFamily Λ M) {ε : ℝ} (h : ∀
 theorem dist_le_of_eventually (x y : ApproximableFamily Λ M) {ε : ℝ} (h : ∀ᶠ s in cofinite, dist2 (x.1 s) (y.1 s) ≤ ε)
     (s : OnePoint K) : dist2 (x.1 s) (y.1 s) ≤ ε := by
   simp only [dist_eq_val_sub_two_inf, val_apply2] at h ⊢
-  linarith [le_val_inf_of_eventually x y (c := (x.growthRate + y.growthRate - ε) / 2) (h.mono fun t ht => by linarith) s]
+  linarith [le_val_inf_of_eventually x y (c := (x.sizeAtInfinity + y.sizeAtInfinity - ε) / 2) (h.mono fun t ht => by linarith) s]
 
 theorem le_of_tendsto_rel_zero {x y : ApproximableFamily Λ M} {δ : OnePoint K → ℝ} (hδ : Tendsto δ cofinite (𝓝 0))
     (h : ∀ s, rel (x.1 s) (y.1 s) ≤ δ s) : x ≤ y := fun s =>

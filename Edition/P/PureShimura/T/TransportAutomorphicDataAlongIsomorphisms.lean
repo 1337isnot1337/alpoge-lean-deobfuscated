@@ -20,7 +20,7 @@ variable {D D' : Datum2} {α : Matrix (Fin D'.n) (Fin D.n) ℚ} {β : Matrix (Fi
   {f : Vec2 D'.n ℝ → ℂ} {F : restrictedFunctionAlgebra D}
 
 structure truncated (α : Matrix (Fin D'.n) (Fin D.n) ℚ) (j : Vec2 D.n ℝ → ℂ) : Prop where
-  (m : j ∈ D.polynomialGrowthFunctions) (m768693 : j⁻¹ ∈ D.polynomialGrowthFunctions) (nz : ∀ y ∈ D.X, j y ≠ 0)
+  (m : j ∈ D.polynomialGrowthFunctions) (inv_mem_polynomialGrowth : j⁻¹ ∈ D.polynomialGrowthFunctions) (nz : ∀ y ∈ D.X, j y ≠ 0)
   spliceComm : ∀ g g', D.EquivariantBasisChanges D g → D'.EquivariantBasisChanges D' g' → α * g = g' * α → ∀ y ∈ D.X, D'.idx5 (criterion_of_coordinate_denominators g') (translateWitt α y) * j y = j (translateWitt g y) * D.idx5 (criterion_of_coordinate_denominators g) y
   wr : ∀ (c : ThetaCoordinateChange D) (c' : ThetaCoordinateChange D'), ∃ (e : c'.N + 1 = c.N + 1) (s : ℂ), s ≠ 0 ∧ ∀ f, (∀ i, f i ∈ D'.polynomialGrowthFunctions) → ∀ y ∈ D.X,
     LinearGroup.local_constancy_of_analytic_ring c (fun i x => f i (translateWitt α x)) y * j y = s * LinearGroup.local_constancy_of_analytic_ring c' (f ∘ Fin.cast e) (translateWitt α y)
@@ -57,7 +57,7 @@ theorem exists_level_le_open {A} (o : A ∈ (chartData2 c Y integralInput2).Op) 
   let ⟨_, p, l⟩ := o; (h.exists_level_comparison isInversePair_id p).imp fun N k => ⟨k.1, (h.le (dvd_mul_left N M)).trans (k.2.trans l)⟩
 include Y J
 theorem exists_lift10 (m : f ∈ D'.polynomialGrowthFunctions) (w : ℕ) : ∃ F, Place2 α j w f F := ⟨mk ((relMatrix D).mul_mem (growth_comp_hom (Y.height_bound_of_offdiag D).choose (Y.height_bound_of_offdiag D').choose Y.hc Y.ce h.1 m)
-  ((relMatrix D).pow_mem J.m768693 w)), fun _ => rfl⟩
+  ((relMatrix D).pow_mem J.inv_mem_polynomialGrowth w)), fun _ => rfl⟩
 theorem exists_preimage_of_weighted_pullback (F : restrictedFunctionAlgebra D) (w : ℕ) : ∃ f ∈ D'.polynomialGrowthFunctions, Place2 α j w f F := ⟨_, growth_comp_hom (Y.height_bound_of_offdiag D').choose (Y.height_bound_of_offdiag D).choose Y.hc Y.ce h.2.1
   ((relMatrix D).mul_mem (mem_span_image2 F) ((relMatrix D).pow_mem J.m w)), fun y => by
     simp only [h.scaledBoxBudget, Pi.mul_apply, Pi.pow_apply, extend_apply_of_mem _ y.2, inv_pow, mul_inv_cancel_right₀ (pow_ne_zero w (J.nz _ y.2))]⟩
@@ -90,7 +90,7 @@ theorem model_bound_of_growth_and_coordinates (C : D'.ThetaFamilyData) (p : 0 < 
       (t * LinearGroup.local_constancy_of_analytic_ring c' (fun i x => C.θ M x (I (Fin.cast e i))) (translateWitt α y.1) * (j y)⁻¹) := fun I y => by
     refine (ev_wronskian_eq c Y integralInput2 (θ ∘ I) y).trans ((heightSubmodule.P.wronskian_congr_on_domain c (F' := fun i x => s * (j x)⁻¹ ^ w * C.θ M (translateWitt α x) (I i)) (fun i x m =>
       (extend_apply_of_mem _ m).trans ((hθ ⟨x, m⟩ (I i)).trans (mul_comm _ _))) y.2).trans ?_)
-    exact (heightSubmodule.P.wronskian_mul c Y.hc Y.ce Y.cn y.2 ((relMatrix D).mul_mem ((relMatrix D).algebraMap_mem s) ((relMatrix D).pow_mem J.m768693 w)).1 fun i =>
+    exact (heightSubmodule.P.wronskian_mul c Y.hc Y.ce Y.cn y.2 ((relMatrix D).mul_mem ((relMatrix D).algebraMap_mem s) ((relMatrix D).pow_mem J.inv_mem_polynomialGrowth w)).1 fun i =>
       (growth_comp_hom c c' Y.hc Y.ce h.1 (B.holomorphic (I i))).1).trans (congrArg _ ((eq_mul_inv_iff_mul_eq₀ (J.nz _ y.2)).2
         (W (fun i x => C.θ M x (I i)) (fun i => B.holomorphic (I i)) _ y.2)))
   have X := fun y : D.X => h.1.2 _ y.2

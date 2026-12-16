@@ -10,7 +10,7 @@ import P.Auxiliary.P.PrimeDivisorsAndCodimensionProfiles
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 
 theorem two_add_sqrt_le_div {t lam P R : ℝ} {b : ℕ} (hb : 20 ≤ b) (hP : 1 ≤ P) (ht : 8 * P ≤ t)
     (hLamLowerBound : t ^ b ≤ lam) (hR : R ≤ t ^ (b + 16)) (hSizePos2 : 0 ≤ R) : 2 + √(12 * R + 8) ≤ lam / P := by

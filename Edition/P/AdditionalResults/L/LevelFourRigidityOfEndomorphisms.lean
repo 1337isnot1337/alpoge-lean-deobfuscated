@@ -126,7 +126,7 @@ theorem triv (base_input_of_profinite_integers : ApproximationStatement) (base_c
 end TorsionPoints2.P.LevelFourRigidity
 
 open Matrix TorsionPoints2.P.LevelFourRigidity in
-theorem TorsionPoints2.P.left_common_of_level_four_rigidity (base_input_of_profinite_integers : TorsionPoints2.ApproximationStatement) (base_consequence_proof : TorsionPoints2.CyclicIsogenyBounds) (hZeroBound4 : TorsionPoints2.AlgebraicExtensionZeroBound) : TorsionPoints2.IndexBoundStatement := by
+theorem TorsionPoints2.P.left_common_of_level_four_rigidity (base_input_of_profinite_integers : TorsionPoints2.ApproximationStatement) (base_consequence_proof : TorsionPoints2.CyclicIsogenyBounds) (hZeroBound4 : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy) : TorsionPoints2.IndexBoundStatement := by
   intro Γ ι _ _ _ L χ N Δ right_base_of_compatible_forms left_combined_of_linear_input ⟨witness, pr⟩
   classical
   let π : Δ →* (Matrix ι ι (ZMod 4))ˣ := (((evalFour.mapMatrix : Matrix ι ι ProfiniteIntegers →+* _) : Matrix ι ι ProfiniteIntegers →* _).comp (L.ρ.comp Δ.subtype)).toHomUnits

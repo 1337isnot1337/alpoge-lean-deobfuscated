@@ -11,7 +11,7 @@ namespace ArithmeticCore.Vojta
 namespace ComplexShadow
 open MvPolynomial V.SchemeSetting2 SearchHeights2
 
-theorem val_eq_aeval3 {R : Type} [CommRing R] (v : ℕ → R) (c : SearchProcedure2) :
+theorem val_eq_aeval3 {R : Type} [CommRing R] (v : ℕ → R) (c : SignedPolynomialCode) :
     c.val v = aeval v (c.val (X : ℕ → MvPolynomial ℕ ℤ)) := by
   rw [← val_comp_ring_hom3 (aeval (R := ℤ) v)]; simp only [aeval_X]
 
@@ -66,7 +66,7 @@ theorem common_denominator_adjoin (x : ℕ → ℂ) (l : List ℂ) (hl : ∀ z �
 
 theorem isAlgebraic_iff_exists_code (hc : SignedPolynomialCorrectness) (x : ℕ → ℂ) (t : ℂ) :
     IsAlgebraic (IntermediateField.adjoin ℚ (Set.range x)) t ↔
-      ∃ p : SearchProcedure2, p.val (prepend t x) = 0 ∧ ∃ t', p.val (prepend t' x) ≠ 0 := by
+      ∃ p : SignedPolynomialCode, p.val (prepend t x) = 0 ∧ ∃ t', p.val (prepend t' x) ≠ 0 := by
   constructor
   · rintro ⟨g, hg, hgt⟩
     obtain ⟨D, hD, hP⟩ := common_denominator_adjoin x ((List.range (g.natDegree + 1)).map fun k => (g.coeff k : ℂ))

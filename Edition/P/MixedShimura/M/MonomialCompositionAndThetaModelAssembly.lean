@@ -49,7 +49,7 @@ theorem scale_transfer_props (l : auxiliaryForms) (b1 : hBOne) {T : CoordinateFa
   rw [Pi.smul_apply, (corner_shift_mem_and_coord l b1 h hyPolar).2, ← hw, e, ex_add, smul_eq_mul, mul_assoc]
 
 theorem theta_model_existence_of_inputs (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (b1 : hBOne) (good : unipotentGrowth) (blockSumEmbedding : isBoundedMeasurable2) (cl : uniformThetaSelfBound) : ThetaModelExistence := by
-  refine fun g => FrobeniusData.mono (good g) fun M _ ⟨c₁, 𝒯, hg⟩ r 𝔲 hyPolar => ?_
+  refine fun g => EventuallyOnPositiveMultiples.mono (good g) fun M _ ⟨c₁, 𝒯, hg⟩ r 𝔲 hyPolar => ?_
   classical
   have b := blockSumEmbedding g r M c₁ 𝒯 hg
   obtain ⟨𝔭, T₀, a₀, e₀, -⟩ := exists_full_lie_domain G l (g := g) (r := r)

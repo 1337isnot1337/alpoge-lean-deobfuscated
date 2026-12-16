@@ -1,7 +1,7 @@
 /- Reading edition
-Develops slot degrees, graded subsemirings of polynomials, power gradings, the submonoid
-of exponential polynomials, and shows linear coefficients of exponential polynomials are
-Frobenius powers that are nilpotent.
+Defines slotDegree, gradedSubsemiring, powerGrading and exponentialSubmonoid. Linear
+terms add on unit-constant products. If p = 0 in A and dep l > 0, Witt exponential
+slot-k linear terms are p^k powers of slot 0, whose p^(dep l) power vanishes.
 -/
 
 module
@@ -15,7 +15,7 @@ open MvPolynomial
 
 variable {p : ℕ} {ι : Type} [DecidableEq ι] {dep : ι → ℕ} {A : Type} [CommRing A]
 
-def coord3 (l : ι) (k : ℕ) (h : k < dep l) : CoordIndex dep := ⟨(l, k), h⟩
+def mkCoordIndex (l : ι) (k : ℕ) (h : k < dep l) : CoordIndex dep := ⟨(l, k), h⟩
 
 theorem slot_degree_zero : slotDegree p (0 : WittMultiIndex dep) = 0 := funext fun _ => map_zero _
 
@@ -32,7 +32,7 @@ theorem slot_degree_single (v : CoordIndex dep) (s : ℕ) : slotDegree p (Finsup
   · simp [h, Ne.symm h]
 
 theorem slotDegree_single_coord (l : ι) (k : ℕ) (h : k < dep l) (s : ℕ) :
-    slotDegree p (Finsupp.single (coord3 l k h) s) = Pi.single l (s * p ^ k) :=
+    slotDegree p (Finsupp.single (mkCoordIndex l k h) s) = Pi.single l (s * p ^ k) :=
   slot_degree_single _ _
 
 theorem exists_one_le_slotDegree (hp : 0 < p) {I : WittMultiIndex dep} (hI : I ≠ 0) : ∃ l, 1 ≤ slotDegree p I l := by
@@ -47,7 +47,7 @@ section iso
 variable {σ : Type} [SetLike σ A] [AddSubmonoidClass σ A]
 
 variable (p dep) in
-def EquivariantBasisChanges (Φ : (ι → ℕ) → σ) [SetLike.GradedMonoid Φ] : Subsemiring (CoordPolynomial A dep) where
+def gradedSubsemiring (Φ : (ι → ℕ) → σ) [SetLike.GradedMonoid Φ] : Subsemiring (CoordPolynomial A dep) where
   carrier := {P | ∀ I, P.coeff I ∈ Φ (slotDegree p I)}
   zero_mem' := fun _ => zero_mem _
   add_mem' := fun hP hQ I => add_mem (hP I) (hQ I)
@@ -65,7 +65,7 @@ def EquivariantBasisChanges (Φ : (ι → ℕ) → σ) [SetLike.GradedMonoid Φ]
 variable {Φ : (ι → ℕ) → σ} [SetLike.GradedMonoid Φ]
 
 theorem monomial_mem_gradedSubsemiring {J : WittMultiIndex dep} {a : A} (ha : a ∈ Φ (slotDegree p J)) :
-    monomial J a ∈ EquivariantBasisChanges p dep Φ := fun I => by
+    monomial J a ∈ gradedSubsemiring p dep Φ := fun I => by
   rw [coeff_monomial]
   split_ifs with h
   · exact h ▸ ha
@@ -150,7 +150,7 @@ theorem coeffSpan_gradedMonoid (h : IsWittExponential p T) : SetLike.GradedMonoi
   mul_mem := fun _ _ _ _ hx hy => h.mul_mem2 K hx hy
 
 theorem linear_coeff_eq_pow (hp : (p : A) = 0) (h : IsWittExponential p T) (l : ι) (h0 : 0 < dep l) (k : ℕ) (hk : k < dep l) :
-    T.coeff (Finsupp.single (coord3 l k hk) 1) = T.coeff (Finsupp.single (coord3 l 0 h0) 1) ^ p ^ k := by
+    T.coeff (Finsupp.single (mkCoordIndex l k hk) 1) = T.coeff (Finsupp.single (mkCoordIndex l 0 h0) 1) ^ p ^ k := by
   induction k with
   | zero => simp
   | succ k ih =>
@@ -158,9 +158,9 @@ theorem linear_coeff_eq_pow (hp : (p : A) = 0) (h : IsWittExponential p T) (l : 
     exact (h.coeff_single_pow_p_eq_next hp l k 1 hk).symm
 
 theorem linear_coeff_pow_nilpotent (hp : (p : A) = 0) (h : IsWittExponential p T) (l : ι) (h0 : 0 < dep l) :
-    T.coeff (Finsupp.single (coord3 l 0 h0) 1) ^ p ^ dep l = 0 := by
+    T.coeff (Finsupp.single (mkCoordIndex l 0 h0) 1) ^ p ^ dep l = 0 := by
   obtain ⟨k, hk⟩ : ∃ k, dep l = k + 1 := ⟨dep l - 1, by omega⟩
-  have := h.coeff_last_slot_pow_p_eq_zero hp (coord3 l k (by omega)) hk.symm one_ne_zero
+  have := h.coeff_last_slot_pow_p_eq_zero hp (mkCoordIndex l k (by omega)) hk.symm one_ne_zero
   rw [linear_coeff_eq_pow hp h l h0, ← pow_mul, ← pow_succ, ← hk] at this
   exact this
 

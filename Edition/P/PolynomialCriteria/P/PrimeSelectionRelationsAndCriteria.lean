@@ -41,13 +41,13 @@ section Prime
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m : ℕ)
 def certificateSpace (D N : ℕ) : Submodule K (CoordPolynomial K (constantDepth 2 (m + 1))) :=
   weightAtMost p _ K 1 N ⊓ (⨅ i : Fin 2, weightAtMost p _ K (indicatorWeight2 {i}) ((N : ℝ) - D)) ⊓
-    ⨅ (v : Fin 3) (e : ℕ) (_ : 1 ≤ e) (_ : e ≤ r), vanishingConditions p K m v e (((e : ℝ) - 1) * D - (e + m + 1) * (4 * m + 3))
+    ⨅ (v : Fin 3) (e : ℕ) (_ : 1 ≤ e) (_ : e ≤ r), localVanishingSpace p K m v e (((e : ℝ) - 1) * D - (e + m + 1) * (4 * m + 3))
 def embedTwoVariables : CoordPolynomial K (constantDepth 2 (m + 1)) →ₐ[K] CoordPolynomial K fun _ : PointIndex r => m + 1 :=
   ev K _ fun i => wittVariables p (fun _ : PointIndex r => m + 1) K (.inl i)
-def evaluatedWittTriple : CoordinateFamily p (Fin 3) (CoordPolynomial K fun _ : PointIndex r => m + 1) :=
+def evaluatedWittRelations : CoordinateFamily p (Fin 3) (CoordPolynomial K fun _ : PointIndex r => m + 1) :=
   fun v => aeval (wittVariables p (fun _ : PointIndex r => m + 1) K) (relationPoly r v)
 def stageSpace (D N κ k : ℕ) (τ : PointIndex r → ℝ) : ℕ → Submodule K (CoordPolynomial K fun _ : PointIndex r => m + 1) :=
-  null p K (m + 1) k (evaluatedWittTriple p K r m) τ (stageWeight D N κ τ)
+  null p K (m + 1) k (evaluatedWittRelations p K r m) τ (stageWeight D N κ τ)
     fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom K) (stageFactor r j f)) ^ stageExponent r m D κ j f
 end Prime
 
@@ -72,20 +72,20 @@ def CoordinateSubstitutionSpec : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type)
         ψ Q ∈ weightAtMost p _ K 1 ((r ^ 2 + 1) * γ)) ∧
     ∀ P : CoordPolynomial K (constantDepth 2 (m + 1)), embedTwoVariables p K r m P =
       ev K _ (CoordinateFamily.map (ψ : _ →+* _) (localJetTuple p K m v (e + 1)) + Pi.single (![0, 1,
-          0] v) (evaluatedWittTriple p K r m v)) P
+          0] v) (evaluatedWittRelations p K r m v)) P
 
 def SubstitutionWeightBounds : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m : ℕ),
   (∀ (v : Fin 3) (e : ℕ) (γ : ℝ) (P : CoordPolynomial K (constantDepth 2 (m + 1))), 0 ≤ γ → P ∈ weightAtMost p _ K 1 γ →
     ev K _ (localJetTuple p K m v e) P ∈ weightAtMost p _ K 1 ((e + 1) * γ)) ∧
   ∀ (γ : ℝ) (Q : CoordPolynomial K fun _ : Fin 3 => m + 1), 0 ≤ γ → Q ∈ weightAtMost p _ K 1 γ →
-    ev K _ (evaluatedWittTriple p K r m) Q ∈ weightAtMost p _ K 1 ((r ^ 2 + 1) * γ)
+    ev K _ (evaluatedWittRelations p K r m) Q ∈ weightAtMost p _ K 1 ((r ^ 2 + 1) * γ)
 
 def FactorMembership : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m N G k : ℕ) (v : Fin 3) (e : Fin r) (g : ℝ)
   (P : CoordPolynomial K (constantDepth 2 (m + 1))), (r + 2) ^ 3 * (N + 1) ≤ k → P ∈ weightAtMost p _ K 1 N →
-      P ∈ vanishingConditions p K m v (e + 1) g →
+      P ∈ localVanishingSpace p K m v (e + 1) g →
   (G : ℝ) + (e + m + 2) ≤ g → embedTwoVariables p K r m P ∈
     (Submodule.span K {wittFrobeniusSubstitution p _ K (X (.inr (.inr (v, e)))) ^ G} ⊔ relationSpace p K (m +
-        1) k (evaluatedWittTriple p K r m)) *
+        1) k (evaluatedWittRelations p K r m)) *
       weightAtMost p _ K 1 k
 
 def FirstStageMembership : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m D N κ k : ℕ) (τ : PointIndex r → ℝ), 1 ≤ m →
@@ -121,7 +121,7 @@ def LogRadicalLowerBoundAboveCutoff (j B : ℕ) : Prop := ∀ a b c : ℕ, 0 < a
 
 def LogRadicalBoundOfCertificateAndPrimeSelection : Prop := ∀ j r m D N κ k B : ℕ, 0 < j → 0 < r → 1 ≤ m →
     2 * D ≤ N → DegreeBalance j r m D N → minimumSize r N κ ≤ k →
-  2 ≤ B → HasCertificate r m D N κ → PrimeSelectionBound (PointIndex r) (Fin 3) (StageFactorIndex r) (m + 1) 2 k B B →
+  2 ≤ B → HasCertificate r m D N κ → PrimeSelectionVanishing (PointIndex r) (Fin 3) (StageFactorIndex r) (m + 1) 2 k B B →
       LogRadicalLowerBoundAboveCutoff j B
 
 def CertificateOfAuxiliaryAndElimination : Prop := AuxiliaryPolynomials.AuxiliaryPolynomialExistence →

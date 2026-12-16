@@ -19,7 +19,7 @@ open scoped NNReal BigOperators
 
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone ValuedLattice
 
 namespace FinitePlace2
@@ -198,4 +198,4 @@ theorem scale_transfer_props (S : FinitePlace2 R) : S.exists_geometric_base_chan
   exact (S.laurent_limit_eq_depth_mul_pairing hac hc u ξ x z hu hs).symm.trans (S.laurent_limit_eq_depth_mul_pairing hac hc u' hXi x z hu' (hs.trans e))
 
 end FinitePlace2
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

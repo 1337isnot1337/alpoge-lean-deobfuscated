@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs finitary linear automorphisms of countably supported coordinates over a prime
-field, their dual action, coordinate embeddings, and an involution exchanging vectors with
-covectors.
+Defines finitary automorphisms finitaryGL of finitely supported ZMod p sequences for
+prime p, their dual action, and reindexing. Proves admissible dual-frame transitivity,
+lifts GL2 triple transitivity, and builds the contragredient involution tau2.
 -/
 
 module
@@ -152,7 +152,7 @@ theorem finitaryGL.eventually_fix_coordForm (g : finitaryGL p) : ∀ᶠ n in atT
   obtain ⟨N, hN⟩ := eventually_atTop.1 g.2
   have hsupp : ∀ᶠ n in atTop, ∀ i ∈ Finset.range N, g.1 (e p i) n = 0 :=
     (Finset.eventually_all _).2 fun i _ => eventually_coord_eq_zero _
-  filter_upwards [hsupp, eventually_ge_atTop N] with n hn hSizeCeilingEq
+  filter_upwards [hsupp, eventually_ge_atTop N] with n hn hNLe
   refine dualAction_eq_of_basis fun i => ?_
   rcases lt_or_ge i N with hi | hi
   · rw [coordForm_apply, hn i (Finset.mem_range.2 hi), coordForm_e, ite_eq_right (by omega)]
@@ -168,7 +168,7 @@ private theorem finitaryGL.exists_finitary_swap_of_dual_families {n : ℕ} (v w 
   have := (eventually_all.2 fun i => (hφ i).2).and (eventually_all.2 fun i => (hψ i).2)
   exact this.mono fun m hm => h₃ _ hm.1 hm.2
 
-theorem finitaryGL.exists_partition_chain_coordinates {n : ℕ} (v : Fin n → CoordSpace p) (φ : Fin n →
+theorem finitaryGL.exists_map_dual_frame {n : ℕ} (v : Fin n → CoordSpace p) (φ : Fin n →
     CoordDual p) (hφ : ∀ i, IsAdmissibleForm p (φ i))
     (h : ∀ i j, φ i (v j) = if i = j then 1 else 0) :
     ∃ g : finitaryGL p, ∀ i : Fin n, g.1 (e p i) = v i ∧ dualAction g (coordForm2 p i) = φ i := by
@@ -190,17 +190,17 @@ theorem finitaryGL.exists_partition_chain_coordinates {n : ℕ} (v : Fin n → C
 
 private theorem exists_finite_support_dual (φ : CoordDual p) (N : ℕ) : ∃ ψ : CoordDual p, (∀ᶠ n in atTop, ψ (e p n) = 0) ∧
     ∀ v : CoordSpace p, (∀ n ≥ N, v n = 0) → ψ v = φ v := by
-  refine ⟨Finsupp.linearCombination (ZMod p) fun n => if n < N then φ (e p n) else 0, ?_, fun v hWitness => ?_⟩
+  refine ⟨Finsupp.linearCombination (ZMod p) fun n => if n < N then φ (e p n) else 0, ?_, fun v hvTail => ?_⟩
   · filter_upwards [eventually_ge_atTop N] with n hn
     simp [e, hn.not_gt]
   · have hφ : φ = Finsupp.linearCombination (ZMod p) fun n => φ (e p n) := ext_basis2 fun n => by simp [e]
     rw [hφ, Finsupp.linearCombination_apply, Finsupp.linearCombination_apply]
     refine Finsupp.sum_congr fun n hn => ?_
-    rw [ite_eq_left (lt_of_not_ge fun h => Finsupp.mem_support_iff.1 hn (hWitness n h)), ← hφ]
+    rw [ite_eq_left (lt_of_not_ge fun h => Finsupp.mem_support_iff.1 hn (hvTail n h)), ← hφ]
 
-theorem exists_admissible_dual_forms {n : ℕ} (v : Fin n → CoordSpace p) (hWitness : LinearIndependent (ZMod p) v) :
+theorem exists_admissible_dual_forms {n : ℕ} (v : Fin n → CoordSpace p) (hvIndep : LinearIndependent (ZMod p) v) :
     ∃ φ : Fin n → CoordDual p, (∀ i, IsAdmissibleForm p (φ i)) ∧ ∀ i j, φ i (v j) = if i = j then 1 else 0 := by
-  obtain ⟨φ, hφ⟩ := ProjectiveLineAction.exists_dual_of_linearIndependent v hWitness
+  obtain ⟨φ, hφ⟩ := ProjectiveLineAction.exists_dual_of_linearIndependent v hvIndep
   obtain ⟨N, hN⟩ := eventually_atTop.1 (eventually_all.2 fun i => eventually_coord_eq_zero (v i))
   choose ψ hfin hψ using fun i => exists_finite_support_dual (φ i) N
   have hPsiDual2 : ∀ i j, ψ i (v j) = if i = j then 1 else 0 := fun i j =>
@@ -397,11 +397,11 @@ private theorem perm_tail_outside_or_in_image_tail {ι : ℕ ↪ ℕ} {n : ℕ} 
 
 private theorem perm_eq_embedVector_of_support_lt {ι : ℕ ↪ ℕ} {n : ℕ} {σ : Equiv.Perm ℕ} (hfin) (hσ : ∀ i < n,
     σ i = ι i) {v : CoordSpace p}
-    (hWitness : ∀ m ≥ n, v m = 0) : (ofFinitaryPerm σ hfin).1 v = embedVector ι v := by
+    (hvTail : ∀ m ≥ n, v m = 0) : (ofFinitaryPerm σ hfin).1 v = embedVector ι v := by
   have h : (ofFinitaryPerm (p := p) σ hfin).1.toLinearMap = Finsupp.lmapDomain _ _ σ :=
     ext_basis2 fun m => (ofFinitaryPerm_e σ hfin m).trans Finsupp.mapDomain_single.symm
   refine (LinearMap.congr_fun h v).trans (Finsupp.mapDomain_congr fun m hm => hσ m ?_)
-  exact lt_of_not_ge fun hnm => Finsupp.mem_support_iff.1 hm (hWitness m hnm)
+  exact lt_of_not_ge fun hnm => Finsupp.mem_support_iff.1 hm (hvTail m hnm)
 
 theorem exists_eventually_reindex_sequence (ι : ℕ ↪ ℕ) : ∃ c : ℕ → finitaryGL p, (∀ v, ∀ᶠ n in atTop, (c n).1 v = embedVector ι v) ∧
     (∀ φ, IsAdmissibleForm p φ → ∀ᶠ n in atTop, dualAction (c n) φ = embedForm ι φ) ∧
@@ -423,7 +423,7 @@ theorem exists_eventually_reindex_sequence (ι : ℕ ↪ ℕ) : ∃ c : ℕ → 
   · obtain ⟨N, hN⟩ := eventually_atTop.1 g.2
     have hsupp : ∀ᶠ n in atTop, ∀ i ∈ Finset.range N, ∀ m ≥ n, g.1 (e p i) m = 0 :=
       (Finset.eventually_all _).2 fun i _ => eventually_forall_ge_atTop.2 (eventually_coord_eq_zero _)
-    filter_upwards [hsupp, eventually_ge_atTop N] with n hn hSizeCeilingEq
+    filter_upwards [hsupp, eventually_ge_atTop N] with n hn hNLe
     rw [mul_inv_eq_iff_eq_mul]
     refine finitaryGL.eq_of_agree_on_coordinate_basis fun k => ?_
     change (ofFinitaryPerm (σ n) (hfin n)).1 (g.1 (e p k)) = (reindexHom p ι g).1 ((ofFinitaryPerm (σ n) (hfin n)).1 (e p k))
@@ -433,10 +433,10 @@ theorem exists_eventually_reindex_sequence (ι : ℕ ↪ ℕ) : ∃ c : ℕ → 
       rcases lt_or_ge k N with hk2 | hk2
       · exact perm_eq_embedVector_of_support_lt (hfin n) (hσ n) (hn k (Finset.mem_range.2 hk2))
       · rw [hN k hk2, ofFinitaryPerm_e, embedVector_e, hσ n k hk]
-    rw [hN k (hSizeCeilingEq.trans hk), ofFinitaryPerm_e]
+    rw [hN k (hNLe.trans hk), ofFinitaryPerm_e]
     rcases perm_tail_outside_or_in_image_tail (hσ n) hk with h | ⟨j, hj, h⟩
     · rw [reindexHom_e_of_notMem_range ι g h]
-    · rw [h, ← embedVector_e, reindexHom_embedVector, hN j (hSizeCeilingEq.trans hj)]
+    · rw [h, ← embedVector_e, reindexHom_embedVector, hN j (hNLe.trans hj)]
   · refine ⟨fun n => (σ n).symm m, tendsto_atTop_mono (fun n => ?_) tendsto_id, fun n => by simp⟩
     exact le_of_not_gt fun h => hm ⟨_, (hσ n _ h).symm.trans ((σ n).apply_symm_apply m)⟩
 
@@ -503,7 +503,7 @@ private theorem exists_linear_dual_action (g : finitaryGL p) :
       rw [vectorToForm_e, ← ht, e, Finsupp.linearCombination_single, _root_.one_smul]
   exact ⟨_, LinearMap.congr_fun h⟩
 
-theorem exists_prime_weights_pairing_lower : ∃ τ : finitaryGL p →* finitaryGL p, ∀ g u, dualAction (τ g)
+theorem exists_contragredient_hom : ∃ τ : finitaryGL p →* finitaryGL p, ∀ g u, dualAction (τ g)
     (vectorToForm u) = vectorToForm (g.1 u) := by
   choose T hT using exists_linear_dual_action (p := p)
   have hmul : ∀ g h v, T (g * h) v = T g (T h v) := fun g h v =>
@@ -519,9 +519,9 @@ theorem exists_prime_weights_pairing_lower : ∃ τ : finitaryGL p →* finitary
     fun g u => dualAction_eq_iff.2 fun v => ?_⟩
   change vectorToForm (g.1 u) (T g v) = vectorToForm u v
   rw [vectorToForm_symm, hT, dualAction_apply, LinearEquiv.symm_apply_apply, vectorToForm_symm]
-def tau2 (p : ℕ) [Fact p.Prime] : finitaryGL p →* finitaryGL p := exists_prime_weights_pairing_lower.choose
+def tau2 (p : ℕ) [Fact p.Prime] : finitaryGL p →* finitaryGL p := exists_contragredient_hom.choose
 theorem dualAction_tau_vectorToForm (g : finitaryGL p) (u) : dualAction (tau2 p g) (vectorToForm u) =
-    vectorToForm (g.1 u) := exists_prime_weights_pairing_lower.choose_spec g u
+    vectorToForm (g.1 u) := exists_contragredient_hom.choose_spec g u
 
 private theorem vectorToForm_tau_apply (g : finitaryGL p) (v : CoordSpace p) : vectorToForm ((tau2 p g).1 v) =
     dualAction g (vectorToForm v) := by

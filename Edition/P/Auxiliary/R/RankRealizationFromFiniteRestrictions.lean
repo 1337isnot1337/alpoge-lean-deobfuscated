@@ -1,6 +1,6 @@
 /- Reading edition
-Proves that stacking submodules preserves lattice and matrix operations, then uses an
-ultrafilter construction to obtain a global rank realization from finite restrictions.
+Shows stackSubmodules commutes with lattice and matrix operations, then builds
+RankRealization r from finite restrictions via a countably incomplete ultrafilter.
 -/
 
 module
@@ -29,9 +29,9 @@ theorem mem_stack_submodules (S : ∀ i, (M i).Sub ι) (x : ι → ∀ i, (M i).
 
 omit [Fintype κ] in
 theorem matrix_action_apply_component (t : Matrix κ ι ℚ) (x : ι → ∀ i, (M i).W) (i : I) :
-    (fun k => act2 (∀ i, (M i).W) t x k i) = act2 (M i).W t fun k => x k i := by
+    (fun k => matrixAction (∀ i, (M i).W) t x k i) = matrixAction (M i).W t fun k => x k i := by
   funext k
-  simp [arithmeticAction_apply]
+  simp [matrixAction_apply]
 
 theorem stack_submodules_bot : stackSubmodules (fun i => (⊥ : (M i).Sub ι)) = ⊥ :=
   le_bot_iff.1 fun x hx => mem_bot2.2 (funext₂ fun k i => congrFun (mem_bot2.1 ((mem_stack_submodules _ x).1 hx i)) k)
@@ -63,7 +63,7 @@ theorem stack_submodules_map (t : Matrix κ ι ℚ) (S : ∀ i, (M i).Sub ι) :
 theorem stack_submodules_comap (t : Matrix κ ι ℚ) (S : ∀ i, (M i).Sub κ) :
     stackSubmodules (fun i => (S i).comap2 t) = (stackSubmodules S).comap2 t :=
   ext2 fun x => (mem_stack_submodules _ x).trans <| Iff.trans
-    (forall_congr' fun i => by rw [matrix_action_apply_component t x i]; exact mem_comap2) (mem_stack_submodules S (act2 _ t x)).symm
+    (forall_congr' fun i => by rw [matrix_action_apply_component t x i]; exact mem_comap2) (mem_stack_submodules S (matrixAction _ t x)).symm
 
 theorem stack_column_image (q : Matrix μ ι ℚ) (U : ι → ∀ i, (M i).Sub Unit) :
     stackSubmodules (fun i => span2 q fun j => U j i) = span2 q fun j => stackSubmodules (U j) := by
@@ -77,9 +77,9 @@ theorem stack_column_image (q : Matrix μ ι ℚ) (U : ι → ∀ i, (M i).Sub U
     exact congrArg (· ⊔ _) (stack_submodules_map _ _)
 
 theorem stack_row_preimage (p : Matrix κ μ ℚ) (K : κ → ∀ i, (M i).Sub Unit) :
-    stackSubmodules (fun i => importedIteratedJumpAckermannBound p fun j => K j i) = importedIteratedJumpAckermannBound p fun j => stackSubmodules (K j) := by
+    stackSubmodules (fun i => matrixPreimage p fun j => K j i) = matrixPreimage p fun j => stackSubmodules (K j) := by
   classical
-  unfold importedIteratedJumpAckermannBound
+  unfold matrixPreimage
   induction (Finset.univ : Finset κ) using Finset.induction_on with
   | empty => exact stack_submodules_top
   | insert j s _ ih =>
@@ -96,7 +96,7 @@ theorem realization_of_eventual_relations {I : Type} (𝒰 : Ultrafilter I) (hc 
     (hK : ∀ b b', b ≤ b' → ∀ᶠ i in (𝒰 : Filter I), K b i ≤ K b' i)
     (hN : ∀ {ι κ μ : Type} [Fintype ι] [Fintype κ] [Fintype μ] (a : ι → C) (b : κ → R)
       (p : Matrix κ μ ℚ) (q : Matrix μ ι ℚ), ∀ᶠ i in (𝒰 : Filter I),
-        (M i).rel (span2 q fun j => U (a j) i) (importedIteratedJumpAckermannBound p fun k => K (b k) i) = r.N b a (p * q)) :
+        (M i).rel (span2 q fun j => U (a j) i) (matrixPreimage p fun k => K (b k) i) = r.N b a (p * q)) :
     Nonempty (RankRealization r) := by
   obtain ⟨N, φ, -, hφ⟩ := FiniteRankModel.exists_strict_limit_rel_of_mem_iff 𝒰 M hc
   have key : ∀ (ι : Type) [Fintype ι] (S T : ∀ i, (M i).toSubmoduleModel.Sub ι) (c : ℝ≥0∞),
@@ -110,9 +110,9 @@ theorem realization_of_eventual_relations {I : Type} (𝒰 : Ultrafilter I) (hc 
   have := key _ _ _ _ (hN a b p q)
   rwa [stack_column_image, stack_row_preimage, hom_column_image, hom_apply_row_constraints] at this
 
-def genericFiberProjection (s : Finset C) : s →o C := ⟨Subtype.val, fun _ _ h => h⟩
+def finsetInclusion (s : Finset C) : s →o C := ⟨Subtype.val, fun _ _ h => h⟩
 
-theorem realization_of_finite_restrictions (h : ∀ (s : Finset C) (t : Finset R), Nonempty (RankRealization (r.pull (genericFiberProjection s) (genericFiberProjection t)))) :
+theorem realization_of_finite_restrictions (h : ∀ (s : Finset C) (t : Finset R), Nonempty (RankRealization (r.pull (finsetInclusion s) (finsetInclusion t)))) :
     Nonempty (RankRealization r) := by
   classical
   let I := Finset C × Finset R × ℕ
@@ -122,7 +122,7 @@ theorem realization_of_finite_restrictions (h : ∀ (s : Finset C) (t : Finset R
     (h𝒰 ({a}, ∅, 0)).mono fun i hi => hi.1 (Finset.mem_singleton_self a)
   have hR : ∀ b : R, ∀ᶠ i in (𝒰 : Filter I), b ∈ i.2.1 := fun b =>
     (h𝒰 (∅, {b}, 0)).mono fun i hi => hi.2.1 (Finset.mem_singleton_self b)
-  let ρ : ∀ i : I, RankRealization (r.pull (genericFiberProjection i.1) (genericFiberProjection i.2.1)) := fun i => (h i.1 i.2.1).some
+  let ρ : ∀ i : I, RankRealization (r.pull (finsetInclusion i.1) (finsetInclusion i.2.1)) := fun i => (h i.1 i.2.1).some
   refine realization_of_eventual_relations r 𝒰 ⟨fun n => {i | n ≤ i.2.2}, fun n => ?_, ?_⟩ (fun i => (ρ i).M.toMeasuredSystem)
     (fun a i => if h : a ∈ i.1 then (ρ i).U ⟨a, h⟩ else ⊥) (fun b i => if h : b ∈ i.2.1 then (ρ i).K ⟨b, h⟩ else ⊤)
     (fun a a' e => ?_) (fun b b' e => ?_) fun a b p q => ?_

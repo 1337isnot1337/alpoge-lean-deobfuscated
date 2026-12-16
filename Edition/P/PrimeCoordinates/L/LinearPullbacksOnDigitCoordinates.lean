@@ -27,7 +27,7 @@ theorem coord_eq_iff (hq : 2 ≤ q) {l : ℕ} {ω ω' : SampleDomain} : coord2 q
 variable (q) in
 def ev (ω : SampleDomain) : (ℕ →₀ ZMod q) →ₗ[ZMod q] ZMod q := linearCombination (ZMod q) fun l => coord2 q (ι l) ω
 theorem ev_single_eq (ω : SampleDomain) (l : ℕ) : ev q ι ω (single l 1) = coord2 q (ι l) ω := by simp [ev]
-theorem ev_eq_of_truncate_eq {ω ω' : SampleDomain} {a : ℕ →₀ ZMod q} (h : ∀ l ∈ a.support, ω (digitIndex q (ι l)) =
+theorem ev_eq_of_eq_on_support {ω ω' : SampleDomain} {a : ℕ →₀ ZMod q} (h : ∀ l ∈ a.support, ω (digitIndex q (ι l)) =
     ω' (digitIndex q (ι l))) :
     ev q ι ω a = ev q ι ω' a :=
   Finsupp.sum_congr fun l hl => by simp only [coord2, h l hl]
@@ -84,19 +84,19 @@ theorem arithmeticAction_symm_off_digits (hq : 2 ≤ q) (g : (ℕ →₀ ZMod q)
   slice_apply_off_digits ι ω (fun l => ev q ι ω (g (single l 1))) h
 
 theorem renaming_of_ev_and_basis_support (hq : 2 ≤ q) {π : Equiv.Perm SampleDomain} {g : (ℕ →₀ ZMod q) → ℕ →₀ ZMod q}
-    (forms2 : ∀ ω a, ev q ι (π.symm ω) a = ev q ι ω (g a)) (other : ∀ ω n, (∀ l, digitIndex q (ι l) ≠ n) → π.symm ω n = ω n)
-    {T : Finset ℕ} (eventually_low_gap_top : ∀ l ∉ T, g (single l 1) = single l 1) (controlled_approx_of_same_point :
+    (hEvSymm : ∀ ω a, ev q ι (π.symm ω) a = ev q ι ω (g a)) (other : ∀ ω n, (∀ l, digitIndex q (ι l) ≠ n) → π.symm ω n = ω n)
+    {T : Finset ℕ} (hFixOutside : ∀ l ∉ T, g (single l 1) = single l 1) (hSupportInside :
         ∀ l ∈ T, (g (single l 1)).support ⊆ T) :
     Renaming π (T.image fun l => digitIndex q (ι l)) := by
   refine Renaming.inv2 (g := π.symm) ⟨fun ω => funext fun ⟨n, hn⟩ => ?_, fun ω ω' h => funext fun ⟨n, hn⟩ => ?_⟩
   · by_cases e : ∃ l, digitIndex q (ι l) = n
     · obtain ⟨l, rfl⟩ := e
       refine (coord_eq_iff hq).1 ?_
-      rw [← ev_single_eq, forms2, eventually_low_gap_top l fun hl => hn (Finset.mem_image_of_mem _ hl), ev_single_eq]
+      rw [← ev_single_eq, hEvSymm, hFixOutside l fun hl => hn (Finset.mem_image_of_mem _ hl), ev_single_eq]
     · exact other ω n (not_exists.1 e)
   · obtain ⟨l, hl, rfl⟩ := Finset.mem_image.1 hn
     refine (coord_eq_iff hq).1 ?_
-    rw [← ev_single_eq, ← ev_single_eq, forms2, forms2]
-    exact ev_eq_of_truncate_eq ι fun k hk => congrFun h ⟨_, Finset.mem_image_of_mem _ (controlled_approx_of_same_point l hl hk)⟩
+    rw [← ev_single_eq, ← ev_single_eq, hEvSymm, hEvSymm]
+    exact ev_eq_of_eq_on_support ι fun k hk => congrFun h ⟨_, Finset.mem_image_of_mem _ (hSupportInside l hl hk)⟩
 
 end AuxiliaryTheory.PrimeCoordinates.CoordinateLinearActions

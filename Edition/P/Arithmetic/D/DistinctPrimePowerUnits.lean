@@ -9,7 +9,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmetic
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 theorem isUnit_prime_cast_zmod_prime_pow {q P : Nat.Primes} (h : P ≠ q) (k : ℕ) :
@@ -52,7 +52,7 @@ theorem offDiagonal_holds : OffDiagonalReduction := by
   let e : PrimeCoordinates.Locality.localConfig R.I → (IsPlaneNorm dep → ZMod ((P : ℕ) ^ n)) ≃ (IsPlaneNorm dep → ZMod ((P : ℕ) ^ n)) :=
     fun c => Equiv.piCongrRight fun α => (Units.mulLeft (w α)).trans (Equiv.addLeft (s c α))
   have he : ∀ c x α, e c x α = s c α + (w α : ZMod ((P : ℕ) ^ n)) * x α := fun _ _ _ => rfl
-  obtain ⟨hU, hI⟩ := PrimeCoordinates.Indep.shearMatrix hE.1 hind e
+  obtain ⟨hU, hI⟩ := PrimeCoordinates.Indep.uniform_and_indep_fiberwise_equiv hE.1 hind e
   let E₁ : IsPlaneNorm dep → SampleDomain → ZMod ((P : ℕ) ^ n) := fun α ω => e (PrimeCoordinates.restrictTo R.I ω) (fun α => E α ω) α
   have key : ∀ ω, (∀ α, E α ω = ((R.Z (Sum.inr α) ω : ℤ) : ZMod ((P : ℕ) ^ n))) → ∀ β,
       E₁ β ω = ((map_mem2 (chainPowerSum K dep τ (((q : ℕ) : ℤ) ^ m)) R.Z (base_proof K dep τ β) ω : ℤ) : ZMod ((P : ℕ) ^ n)) := by

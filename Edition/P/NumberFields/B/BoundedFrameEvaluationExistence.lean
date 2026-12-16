@@ -9,7 +9,7 @@ import P.NumberFields.A.AdmissibleValueContextInequalities
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 private theorem exists_weighted_expansion_point (hR : layeredChainIndexLaws) (hG : layeredWeightEstimates) (hK' : hasBoundedWittRepresentatives) (hLemma : UniversalLocalFactorNetworkLaws)
@@ -17,7 +17,7 @@ private theorem exists_weighted_expansion_point (hR : layeredChainIndexLaws) (hG
     {K : ValueContext A n} {dep : ι → ℕ} {τ : ι → ℝ≥0} (a : LocalGeodesicModel K dep τ) (hK : K.Std)
     (hS : RectangleRepresentation K dep τ) (s t : SignedDigitExpansion dep → ℝ≥0) (hst : ∀ β, s β ≤ 1 ∧ t β ≤ 1) :
     ∃ y : A.M.F, A.isFiniteBasic y ∧ K.UniformlyBounded y ∧ K.WittRepresentable a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (G.wt dep s t) y (K.invLogPow 60) 100 1 ∧
-      A.D y ≤ K.affineHeight2 a.finiteBlockFiltration (G.wt dep s t) + K.invLogPow 60 * K.lam * K.J ∧ norm2 y.center2 ≤ K.Q * K.lam ∧
+      A.D y ≤ K.affineHeight2 a.finiteBlockFiltration (G.wt dep s t) + K.invLogPow 60 * K.lam * K.J ∧ norm2 y.centerByFirstMoment ≤ K.Q * K.lam ∧
       A.localFiltrationValue a.q a.Λ y ≤ 2 * K.invLogPow 9 * K.lam * K.J := by
   have hN := hK.num
   have hRAtK := hR K dep τ hN hS
@@ -58,7 +58,7 @@ theorem weighted_filtration_data_construction : frameEvaluationReduction := by
   have hN := hK.num
   have hx : ∀ s t : SignedDigitExpansion dep → ℝ≥0, ∃ y : A.M.F, A.isFiniteBasic y ∧ ((∀ β, s β ≤ 1 ∧ t β ≤ 1) →
       K.UniformlyBounded y ∧ K.WittRepresentable a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (G.wt dep s t) y (K.invLogPow 60) 100 1 ∧
-      A.D y ≤ K.affineHeight2 a.finiteBlockFiltration (G.wt dep s t) + K.invLogPow 60 * K.lam * K.J ∧ norm2 y.center2 ≤ K.Q * K.lam ∧
+      A.D y ≤ K.affineHeight2 a.finiteBlockFiltration (G.wt dep s t) + K.invLogPow 60 * K.lam * K.J ∧ norm2 y.centerByFirstMoment ≤ K.Q * K.lam ∧
       A.localFiltrationValue a.q a.Λ y ≤ 2 * K.invLogPow 9 * K.lam * K.J) := by
     intro s t
     by_cases hst : ∀ β, s β ≤ 1 ∧ t β ≤ 1

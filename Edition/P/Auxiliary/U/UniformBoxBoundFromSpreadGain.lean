@@ -1,6 +1,6 @@
 /- Reading edition
-Combines a three-step box reduction with a uniform spread gain hypothesis to obtain a
-uniform box bound under explicit scale and volume constraints.
+Combining three-step reduction and iteration gives one deduction bound for |J| ≤ 2^(2k) and
+a total of at most k code and key symbols, with budget span λ under the size hypotheses.
 -/
 
 module
@@ -42,10 +42,10 @@ theorem exists_uniform_box_bound {e x c c₂ C C' : ℕ} (h0 : 1 ≤ e) (h1 : 2 
   obtain ⟨γ, eγ⟩ : ∃ γ, γ = r * C + 1 + (stageConst C μ * 4 * c₂ ^ r + growthParam) := ⟨_, rfl⟩
   obtain ⟨D₁, hDOne⟩ : ∃ D₁, D₁ = 8 * stageConst C μ * x ^ r * widthFactor C := ⟨_, rfl⟩
   obtain ⟨δ, hDeltaEq⟩ : ∃ δ, δ = (r * C + 2 + 4 * C' + 3 * 10 ^ 8) * (growthParam + (x ^ r * widthFactor C + 1) + 1) ^ 3 * D₁ := ⟨_, rfl⟩
-  obtain ⟨C'', hGammaMulMuLe, hALeBound, hDeltaAddFourLe, hThreeMulRAddEightLe, hAuxUpperBound,
-      hFinalUpperBound⟩ : ∃ C'', γ * μ ≤ C'' ∧ A ≤ C'' ∧ δ + 4 ≤ C'' ∧ 3 * r + 6 + 2 ≤ C'' ∧
+  obtain ⟨C'', hGammaMulMuLe, hALeBound, hDeltaAddFourLe, hThreeMulRAddEightLe, hTwoCSuccLe,
+      hCLeBound⟩ : ∃ C'', γ * μ ≤ C'' ∧ A ≤ C'' ∧ δ + 4 ≤ C'' ∧ 3 * r + 6 + 2 ≤ C'' ∧
       2 * (C' + 1) ≤ C'' ∧ C ≤ C'' := ⟨γ * μ + A + (δ + 4) + (3 * r + 8) + 2 * (C' + 1) + C, by omega⟩
-  refine ⟨C'', fun V Frame2 T h i₀ i₁ v₀ K n E i W k k₀ z lam v hi hi' hk hz hzAux hLamBound hk₀ hv1 hvAux hVal hFourth => ?_⟩
+  refine ⟨C'', fun V Frame2 T h i₀ i₁ v₀ K n E i W k k₀ z lam v hi hi' hk hz hConstLeZ hLamBound hk₀ hv1 hExpLeV hV0LeV hVolLeTwoPow => ?_⟩
   have hTenPowEightLeT : 10 ^ 8 ≤ T := E.2.2.1
   have n0 : 0 < n := E.2.2.2.1
   have A2 : 2 ≤ A := eA ▸ le_trans (by omega) (Nat.le_mul_of_pos_right _ (by positivity))
@@ -61,7 +61,7 @@ theorem exists_uniform_box_bound {e x c c₂ C C' : ℕ} (h0 : 1 ≤ e) (h1 : 2 
     (le_trans (by omega) (Nat.le_self_pow (by omega) (7 * T))).trans (Nat.le_mul_of_pos_left _ C'.succ_pos)
   have hNDvdProduct : n ∣ n * ((C' + 1) * (7 * T) ^ 5) := dvd_mul_right _ _
   generalize n * ((C' + 1) * (7 * T) ^ 5) = w₀ at *
-  have hΛ : size2 (x ^ (l + 1) * w₀ * (x ^ r * (widthFactor C * T))) ≤ (growthParam + (x ^ r * widthFactor C + 1) + 1) ^ 3 * l ^ 3 := by
+  have hΛ : logCube (x ^ (l + 1) * w₀ * (x ^ r * (widthFactor C * T))) ≤ (growthParam + (x ^ r * widthFactor C + 1) + 1) ^ 3 * l ^ 3 := by
     refine dim_le_cube_mul_cube (by omega) ?_
     rw [add_mul, add_one_mul, pow_add 2, pow_add 2, ← mul_assoc (x ^ r)]
     gcongr
@@ -74,15 +74,15 @@ theorem exists_uniform_box_bound {e x c c₂ C C' : ℕ} (h0 : 1 ≤ e) (h1 : 2 
       _ ≤ 2 ^ (stageConst C μ * 4 * c₂ ^ r * l) * 2 ^ (growthParam * l) := Nat.mul_le_mul (le_two_pow_mul (by omega) _) hβ
       _ ≤ 2 ^ (γ * l) := by rw [← pow_add, ← add_mul]; gcongr; omega
       _ ≤ _ := Nat.pow_le_pow_right two_pos hGammaLLeGammaSum
-  have hCLe4 : C'' ≤ k₀ := (Nat.le_mul_of_pos_right _ (by omega)).trans hk₀
-  have Lv := importedProjectiveLevelBound H H' E (by omega) hcLeX h4 (by omega) (l := l + 1) (κ := γ * (n + l ^ 2)) (k₀ := k₀)
+  have hConstLeK0 : C'' ≤ k₀ := (Nat.le_mul_of_pos_right _ (by omega)).trans hk₀
+  have Lv := recursiveStep_of_box_bounds H H' E (by omega) hcLeX h4 (by omega) (l := l + 1) (κ := γ * (n + l ^ 2)) (k₀ := k₀)
     (W₀ := 2 ^ (T / 2 + k₀)) hScaleParam (by omega) hX (by omega) hNDvdProduct (le_trans
         (by gcongr; omega) hFactorLeNFactor) (hTLeFactor.trans hFactorLeNFactor) le_rfl
     (le_trans (by rw [mul_right_comm]; gcongr) hk₀) (by omega) (by omega) hProductLeTwoPow
     (Nat.pow_le_pow_right two_pos (by omega)) (Nat.pow_le_pow_right two_pos (by omega)) le_rfl
   rw [← eA, ← hDOne] at Lv
-  have hWidthProduct := one_le_dim (x ^ (l + 1) * w₀ * (x ^ r * (widthFactor C * T)))
-  generalize size2 (x ^ (l + 1) * w₀ * (x ^ r * (widthFactor C * T))) = Λ at *
+  have hOneLeSize := one_le_dim (x ^ (l + 1) * w₀ * (x ^ r * (widthFactor C * T)))
+  generalize logCube (x ^ (l + 1) * w₀ * (x ^ r * (widthFactor C * T))) = Λ at *
   obtain ⟨D, hDEq⟩ : ∃ D, D = (r * C + 2 + 2 * C' * (l + 1) + 3 * 10 ^ 8) * Λ * D₁ := ⟨_, rfl⟩
   rw [← hDEq] at Lv
   have D1 : 4000 * (widthFactor C + 1) ≤ D :=
@@ -109,11 +109,11 @@ theorem exists_uniform_box_bound {e x c c₂ C C' : ℕ} (h0 : 1 ≤ e) (h1 : 2 
       _ = (3 * r + 6) * l ^ 2 := by ring
       _ ≤ l ^ (3 * r + 6) * l ^ 2 := Nat.mul_le_mul_right _ (le_pow_bound (by omega) _)
       _ ≤ lam := by rw [← pow_add]; exact hLPowLeLam _ hThreeMulRAddEightLe
-  have hg := pow_log_succ_le_sq (μ := μ) h0 (eA ▸ hA) hz (by omega) (hALeBound.trans hzAux)
+  have hg := pow_log_succ_le_sq (μ := μ) h0 (eA ▸ hA) hz (by omega) (hALeBound.trans hConstLeZ)
   have P0 : 0 < 2 ^ (2 * k) * (k + 1) := by positivity
   have hWLeQuotient : W ≤ v / (2 ^ (2 * k) * (k + 1)) := (Nat.le_div_iff_mul_le P0).2 (mul_assoc W _ _ ▸ hv1)
   have hTwoPowLeQuotient : 2 ^ (T / 2 + k₀) ≤ v / (2 ^ (2 * k) * (k + 1)) := by
-    refine (Nat.le_div_iff_mul_le P0).2 (le_trans ?_ hvAux)
+    refine (Nat.le_div_iff_mul_le P0).2 (le_trans ?_ hExpLeV)
     rw [← mul_assoc, ← pow_add, add_right_comm]
     refine Nat.mul_le_mul_left _ (le_trans ?_ (Nat.pow_le_pow_right (by omega) (show 2 ≤ C'' by omega)))
     have := Nat.mul_le_mul_right T (show 2 ≤ T by omega)
@@ -121,17 +121,17 @@ theorem exists_uniform_box_bound {e x c c₂ C C' : ℕ} (h0 : 1 ≤ e) (h1 : 2 
   have hDivMulLeV := Nat.div_mul_le_self v (2 ^ (2 * k) * (k + 1))
   have hVLtMulDivSucc := Nat.lt_mul_div_succ v P0
   generalize v / (2 ^ (2 * k) * (k + 1)) = W' at *
-  have hPowLe11 : 2 ^ (2 * k) * (k + 1) ≤ W' * (2 ^ (2 * k) * (k + 1)) :=
+  have hStepLeStageWidth : 2 ^ (2 * k) * (k + 1) ≤ W' * (2 ^ (2 * k) * (k + 1)) :=
     Nat.le_mul_of_pos_left _ (lt_of_lt_of_le (by positivity) hTwoPowLeQuotient)
   rw [mul_add_one, mul_comm _ W'] at hVLtMulDivSucc
-  rw [← mul_assoc W'] at hDivMulLeV hVLtMulDivSucc hPowLe11
+  rw [← mul_assoc W'] at hDivMulLeV hVLtMulDivSucc hStepLeStageWidth
   change stageWidth W' k ≤ v at hDivMulLeV
-  have hVLe2 : v ≤ 2 * stageWidth W' k := by rw [stageWidth]; omega
+  have hVLeTwoStageWidth : v ≤ 2 * stageWidth W' k := by rw [stageWidth]; omega
   have y : A ^ (Nat.log μ k + 1) * D * stageWidth W' k ≤ z ^ 2 * lam * v := by gcongr
   have hVolumeProductBound : K * (A ^ (Nat.log μ k + 1) * D * stageWidth W' k) ≤ z ^ 2 * lam * K * v :=
     (Nat.mul_le_mul_left K y).trans (le_of_eq (by ring))
-  have B := basic_companion Lv E.1 E.2.2.2.2.2.1 (by omega) (by omega) A2 D1 (Nat.log μ k + 1) i W' k hi (by omega)
-    (Nat.lt_pow_succ_log_self μ2 k) hk hTwoPowLeQuotient (by have := Nat.mul_le_mul_right v₀ hAuxUpperBound; linarith) (y.trans hFourth)
+  have B := iterated_deduction_box_bound Lv E.1 E.2.2.2.2.2.1 (by omega) (by omega) A2 D1 (Nat.log μ k + 1) i W' k hi (by omega)
+    (Nat.lt_pow_succ_log_self μ2 k) hk hTwoPowLeQuotient (by have := Nat.mul_le_mul_right v₀ hTwoCSuccLe; linarith) (y.trans hVolLeTwoPow)
   exact DeductionBoxBound.mono B ⟨hj, hVolumeProductBound, Nat.mul_le_mul_right _ hVolumeProductBound, le_rfl,
       y⟩ (flat_subinterval E.1 hi hi') hWLeQuotient le_rfl
     (Nat.le_mul_of_pos_left _ (by omega))

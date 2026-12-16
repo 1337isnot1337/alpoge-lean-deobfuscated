@@ -15,7 +15,7 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace AuxiliaryTheory.CoordinateModels
-open EffectiveMixedShimuraModelForm
+open GrowthScaleModels
 
 theorem one_nonempty : one2.Nonempty := ⟨0, by simp [one2]⟩
 

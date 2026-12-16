@@ -1,6 +1,6 @@
 /- Reading edition
-Combines elimination to the lowest Witt layer, supported ideal-power reduction, and
-Frobenius extraction to derive the elimination bound over algebraically closed fields.
+Proves ClosedEliminationOfBasePower from three input reductions, rescaling indexWeight
+by p^m to extract a nonzero exact-weight layer-0 component in derivativeIdeal.
 -/
 
 import P.Elimination.W.WittEliminationAndGridExtensionAssembly
@@ -52,12 +52,12 @@ theorem eliminationOverAlgebraicClosure : ClosedEliminationOfBasePower := by
       push_cast at h1 ⊢
       nlinarith
     exact_mod_cast h3
-  obtain ⟨G, hGSpec2, hGProp, hGBound, hEvalZero⟩ := hExistsG p (CoordIndex (constantDepth r (m +
+  obtain ⟨G, hGNeZero, hGSupported, hGMemElim, hGWeightBound⟩ := hExistsG p (CoordIndex (constantDepth r (m +
       1))) K w _ _ R ρ c hρ hRBound hRs hR hRScaled
   have hGSupportWeight : ∀ a ∈ G.support, indexWeight p 1 a ≤ certificateDegreeBound r m N := by
     intro a ha
     have h1 : (weight w a : ℝ) ≤ (((Fintype.card (CoordIndex (constantDepth r (m + 1))) + 2) * c : ℕ) : ℝ) :=
-      Nat.cast_le.2 (hEvalZero a ha)
+      Nat.cast_le.2 (hGWeightBound a ha)
     rw [weight_eq_index_weight_mul_pow p a, card_constant_depth_witt_coords, hc] at h1
     unfold certificateDegreeBound
     push_cast at h1 ⊢
@@ -65,7 +65,7 @@ theorem eliminationOverAlgebraicClosure : ClosedEliminationOfBasePower := by
         ((r * (m + 1) + 2) * N * (r * m).factorial * (N + 1) ^ (r * m)) * (p : ℝ) ^ m := by
       linarith
     exact le_of_mul_le_mul_right h2 hp0
-  obtain ⟨a₀, ha₀⟩ := MvPolynomial.support_nonempty.2 hGSpec2
+  obtain ⟨a₀, ha₀⟩ := MvPolynomial.support_nonempty.2 hGNeZero
   set G' := PolynomialElimination.comp p _ K (indexWeight p 1 a₀) G with hG'
   have hcoeff : ∀ a, G'.coeff a = if indexWeight p 1 a = indexWeight p 1 a₀ then G.coeff a else 0 := fun a => by
     rw [hG', PolynomialElimination.comp, coeff_weightedHomogeneousComponent]
@@ -88,21 +88,21 @@ theorem eliminationOverAlgebraicClosure : ClosedEliminationOfBasePower := by
     · exact MvPolynomial.mem_support_iff.2 this
     · exact absurd rfl this
   have hGPrimeSupported : G' ∈ supported K {v : CoordIndex (constantDepth r (m + 1)) | v.1.2 = 0} := by
-    rw [MvPolynomial.mem_supported] at hGProp ⊢
+    rw [MvPolynomial.mem_supported] at hGSupported ⊢
     intro v hvMemVars
     obtain ⟨d, hd, hdvNeZero⟩ := (mem_vars_iff_mem_support v).1 hvMemVars
-    exact hGProp ((mem_vars_iff_mem_support v).2 ⟨d, hsupp hd, hdvNeZero⟩)
+    exact hGSupported ((mem_vars_iff_mem_support v).2 ⟨d, hsupp hd, hdvNeZero⟩)
   have hGPrimeMemQ : G' ∈ derivativeIdeal p ((2 * (r * m) + 1) * (1 : ℕ)) Q := by
-    have h := PolynomialElimination.comp_mul_mem_span_of_elimination (δ := indexWeight p 1 a₀) hγ hGBound 1
+    have h := PolynomialElimination.comp_mul_mem_span_of_elimination (δ := indexWeight p 1 a₀) hγ hGMemElim 1
     rw [mul_one] at h
     refine (Submodule.span_le (p := (derivativeIdeal p _ Q).restrictScalars K)).2 ?_ h
     rintro _ ⟨I, hI, A, -, rfl⟩
-    exact Ideal.mul_mem_right _ _ (PolynomialElimination.D_mem_eliminationSpace hI Q)
+    exact Ideal.mul_mem_right _ _ (PolynomialElimination.D_mem_derivativeIdeal hI Q)
   obtain ⟨I, h, δ, hI, hh, hhom, hδ, hLowSpec⟩ := low p K r m G' (indexWeight p 1 a₀) hGPrimeNeZero hGPrimeSupported hGPrimeMem
   refine ⟨h, δ, hh, hhom, ?_, ?_⟩
   · exact_mod_cast hδ.trans (hGSupportWeight a₀ ha₀)
   · rw [hLowSpec]
-    refine PolynomialElimination.eliminationSpace_mono ?_ Q (PolynomialElimination.D_mem_of_mem_eliminationSpace hGPrimeMemQ I)
+    refine PolynomialElimination.derivativeIdeal_mono ?_ Q (PolynomialElimination.D_mem_of_mem_derivativeIdeal hGPrimeMemQ I)
     push_cast
     linarith
 

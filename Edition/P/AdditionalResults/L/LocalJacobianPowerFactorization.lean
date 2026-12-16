@@ -107,7 +107,7 @@ theorem fin {z : Fin n → K} {D : Fin n → Derivation k K K} (f : hFLe3 z D) (
   obtain ⟨h, l⟩ := st V (fun c => le (o c)) hNotOver
   have z0 := zero_le.trans_lt l
   have n0 := (Valuation.pos_iff _).1 z0
-  have h0 : ∀ j, h j ≠ 0 := fun j e => ne_zero_pow m.succ_ne_zero n0 (Matrix.det_eq_zero_of_row_eq_zero j fun a => by simp [generatorPencil, e])
+  have h0 : ∀ j, h j ≠ 0 := fun j e => ne_zero_pow m.succ_ne_zero n0 (Matrix.det_eq_zero_of_row_eq_zero j fun a => by simp [logDerivativeFamily, e])
   obtain ⟨ι, _, e, p, q, r⟩ := SiegelReductionChartProof.split (hVanishing _ (div_ne_zero hStepAux5 n0) (by rwa [map_div₀, div_lt_one₀ z0])) (Finset.univ.image h)
     (Finset.forall_mem_image.2 fun i _ => h0 i)
   refine ⟨ι, inferInstance, e, h, p, fun i => r _ (Finset.mem_image_of_mem h (Finset.mem_univ i)), ?_⟩

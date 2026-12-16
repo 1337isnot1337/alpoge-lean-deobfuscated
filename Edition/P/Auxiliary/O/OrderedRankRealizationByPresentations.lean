@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs monotone column and row presentations and compares augmented block ranks to
-obtain a realization of the original ordered matrix rank.
+For finite preorders C and R, builds monotone column and row presentations and equates
+combined and block ranks to prove every OrderedMatrixRank has a RankRealization.
 -/
 
 module
@@ -42,25 +42,25 @@ theorem monotone_row_presentation : Monotone (rowPresentation C : R → RankPres
   · ext k c
     by_cases e : k = b' <;> simp [rowPresentation, mul_apply, single_apply, one_apply, e, eq_comm]
 
-theorem base_rank_column_presentation (a : ι → C) : base_proof r (columnPresentation R ∘ a) = 0 := by
-  have : localPairing (columnPresentation R ∘ a) = 0 := by
+theorem base_rank_column_presentation (a : ι → C) : baseRank r (columnPresentation R ∘ a) = 0 := by
+  have : constraintMatrix (columnPresentation R ∘ a) = 0 := by
     ext x y
-    simp [localPairing, columnPresentation]
-  rw [base_proof, this, r.zero]
+    simp [constraintMatrix, columnPresentation]
+  rw [baseRank, this, r.zero]
 
 section split
 variable [DecidableEq ι] [DecidableEq κ] (a : ι → C) (b : κ → R) (t : Matrix κ ι ℚ)
 
 def combinedPresentationMatrix : Matrix ((ι ⊕ κ) × R ⊕ κ × R) ((ι ⊕ κ) × C) ℚ :=
-  fromRows (localPairing (Sum.elim (columnPresentation R ∘ a) (rowPresentation C ∘ b))) (outputMatrix (Sum.elim
+  fromRows (constraintMatrix (Sum.elim (columnPresentation R ∘ a) (rowPresentation C ∘ b))) (outputMatrix (Sum.elim
       (columnPresentation R ∘ a) (rowPresentation C ∘ b)) (fromCols t 1))
 def augmentedPresentationMatrix : Matrix (κ ⊕ κ × R ⊕ κ × R) (ι ⊕ κ × C) ℚ :=
-  fromBlocks t 0 0 (fromRows (localPairing (rowPresentation C ∘ b)) (outputMatrix (rowPresentation C ∘ b) 1))
+  fromBlocks t 0 0 (fromRows (constraintMatrix (rowPresentation C ∘ b)) (outputMatrix (rowPresentation C ∘ b) 1))
 
 theorem combined_rank_le_block_rank : r.N (Sum.elim Prod.snd Prod.snd) Prod.snd (combinedPresentationMatrix a b t) ≤
     r.N (Sum.elim b (Sum.elim Prod.snd Prod.snd)) (Sum.elim a Prod.snd) (augmentedPresentationMatrix (C := C) b t) := by
   classical
-  refine val_prod_le_add r
+  refine rank_le_of_ordered_mul r
     (of fun x y => match x, y with
       | .inl (.inr k, s), .inl k' => if k = k' ∧ s = b k then -1 else 0
       | .inl (.inr k, s), .inr (.inr z) => if z = (k, s) ∧ s = b k then 1 else 0
@@ -80,7 +80,7 @@ theorem combined_rank_le_block_rank : r.N (Sum.elim Prod.snd Prod.snd) Prod.snd 
     · exact h.1.ge
     · exact h.2.ge
   · ext (⟨i | k, s⟩ | ⟨k, s⟩) ⟨i' | k', c⟩ <;>
-      simp [combinedPresentationMatrix, augmentedPresentationMatrix, mul_apply, localPairing, outputMatrix,
+      simp [combinedPresentationMatrix, augmentedPresentationMatrix, mul_apply, constraintMatrix, outputMatrix,
           columnPresentation, rowPresentation, Fintype.sum_prod_type, one_apply, ite_and] <;>
       grind
 
@@ -88,7 +88,7 @@ theorem block_rank_le_combined_rank : r.N (Sum.elim b (Sum.elim Prod.snd Prod.sn
     (augmentedPresentationMatrix (C := C) b t) ≤
     r.N (Sum.elim Prod.snd Prod.snd) Prod.snd (combinedPresentationMatrix a b t) := by
   classical
-  refine val_prod_le_add r
+  refine rank_le_of_ordered_mul r
     (of fun x y => match x, y with
       | .inl k, .inl z => if z = (.inr k, b k) then -1 else 0
       | .inl k, .inr z => if z = (k, b k) then 1 else 0
@@ -110,14 +110,14 @@ theorem block_rank_le_combined_rank : r.N (Sum.elim b (Sum.elim Prod.snd Prod.sn
     · exact h.1.ge
     · simp [h]
   · ext (k | ⟨k, s⟩ | ⟨k, s⟩) (i' | ⟨k', c⟩) <;>
-      simp [combinedPresentationMatrix, augmentedPresentationMatrix, mul_apply, localPairing, outputMatrix,
+      simp [combinedPresentationMatrix, augmentedPresentationMatrix, mul_apply, constraintMatrix, outputMatrix,
           columnPresentation, rowPresentation, Fintype.sum_prod_type, one_apply, ite_and]
     grind
 
-theorem rank_increment_from_cols_one : residueCount r (Sum.elim (columnPresentation R ∘ a) (rowPresentation C ∘ b)) (fromCols t 1) =
-    r.N b a t + residueCount r (rowPresentation C ∘ b) (1 : Matrix κ κ ℚ) := by
-  have h : presentationRank r (Sum.elim (columnPresentation R ∘ a) (rowPresentation C ∘ b)) (fromCols t 1) =
-      r.N b a t + presentationRank r (rowPresentation C ∘ b) (1 : Matrix κ κ ℚ) :=
+theorem rank_increment_from_cols_one : rankIncrement r (Sum.elim (columnPresentation R ∘ a) (rowPresentation C ∘ b)) (fromCols t 1) =
+    r.N b a t + rankIncrement r (rowPresentation C ∘ b) (1 : Matrix κ κ ℚ) := by
+  have h : augmentedRank r (Sum.elim (columnPresentation R ∘ a) (rowPresentation C ∘ b)) (fromCols t 1) =
+      r.N b a t + augmentedRank r (rowPresentation C ∘ b) (1 : Matrix κ κ ℚ) :=
     (le_antisymm (combined_rank_le_block_rank r a b t) (block_rank_le_combined_rank r a b t)).trans (r.block _ _ _ _ _ _ 0).1
   rw [← NNReal.coe_inj]
   simp only [NNReal.coe_add, coe_rank_increment, h, base_rank_sum, base_rank_column_presentation, zero_add]
@@ -126,9 +126,9 @@ end split
 
 theorem nonempty_rank_realization : Nonempty (RankRealization r) := by
   classical
-  obtain ⟨M, U, hU, -, hlg⟩ := (presentationGradedRank r).exists_surjective_strict_of_complete
+  obtain ⟨M, U, hU, -, hlg⟩ := (presentationGradedRank r).exists_finiteRank_realization
   have hcols : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (τ : ι → RankPresentation C R) (t : Matrix κ ι ℚ),
-      FiniteRankModel.size2 (M := M) (span2 t (U ∘ τ)) = residueCount r τ t := fun τ t => by
+      FiniteRankModel.relativeDimension (M := M) (span2 t (U ∘ τ)) = rankIncrement r τ t := fun τ t => by
     rw [span2, Finset.sup_univ_eq_iSup]
     exact hlg τ t
   refine ⟨⟨M.toStrictMeasuredSystem, U ∘ columnPresentation R, U ∘ rowPresentation C,

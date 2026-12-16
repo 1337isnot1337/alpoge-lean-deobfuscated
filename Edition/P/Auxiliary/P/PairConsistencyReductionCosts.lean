@@ -1,6 +1,6 @@
 /- Reading edition
-Gives reduction bounds for pair consistency and a related function, combining layer
-counts, index cardinalities and binary encoding lengths into explicit cost estimates.
+Gives ExactReduction bounds from flaggedConsistencyProduct to deductionProduct when
+card J ≤ 2^k, and back to two layered copies under positivity and size bounds.
 -/
 
 module
@@ -30,9 +30,9 @@ theorem pair_reduction_of_card_le_two_pow (T k : ℕ) (Q J CodeBit Kv : Type) [F
       (flaggedConsistencyProduct (T := T) (Q := Q) (J := J) (CodeBit := CodeBit) (Kv := Kv))
       (deductionProduct (Q := Q) (J := J) (CodeBit := Unit ⊕ CodeBit) (Kv := Kv ⊕ Bool × Fin (k + 1))) := by
   obtain ⟨A, _, L, r, h1, h2, h3, h4⟩ := exists_signed_consistency_reduction (J := J) (CodeBit := CodeBit) (Kv := Kv) hIndexJ
-  have H : Reduces _ _ pairConsistencyIndicator Deduction2 := ⟨A, _, L, fun x i => x (r i), h1, h2, h3, fun _ => .coord3 _, h4⟩
+  have H : Reduces _ _ pairConsistencyIndicator keyValueConsistencyIndicator := ⟨A, _, L, fun x i => x (r i), h1, h2, h3, fun _ => .coord3 _, h4⟩
   rw [mul_assoc, mul_assoc]
-  exact (H.abelianProd Q).lift_translation T
+  exact (H.product_copies Q).lift_exactReduction T
 
 private lemma layer_reduction_cost_bounds {G β L n d b τ₁ τ₂ : ℕ} (hGPos4 : 0 < G) (hBetaPos : 0 < β) (n0 : 0 < n) (hPos25 : 0 < L * d)
     (hb : L * d ≤ b) :
@@ -63,7 +63,7 @@ private lemma layer_reduction_cost_bounds {G β L n d b τ₁ τ₂ : ℕ} (hGPo
 
 theorem layered_reduction_bounds {T G β L B n d b τ₁ τ₂ : ℕ} (Q J CodeBit Kv : Type) [Fintype Q] [Fintype J]
     [Fintype CodeBit] [Fintype Kv]
-    (hGPos4 : 0 < G) (hBetaPos : 0 < β) (importedConstantZero : 0 < B) (hIndexJ : card J ≤ G * B * β) (hWitness :
+    (hGPos4 : 0 < G) (hBetaPos : 0 < β) (hPosB : 0 < B) (hIndexJ : card J ≤ G * B * β) (hCodeKvLe :
         card CodeBit + card Kv + 1 ≤ L * d)
     (hb : L * d + card CodeBit + card Kv + 1 ≤ b) (hn : B + L * 2 ^ d ≤ n) (h1 : n * β ≤ 2 ^ τ₁) (h2 : G * n ≤ 2 ^ τ₂) :
     ExactReduction (10 ^ 8 * (L + 1) * card Q * (G * n * β) * (b + τ₁ + τ₂)) 0
@@ -72,10 +72,10 @@ theorem layered_reduction_bounds {T G β L B n d b τ₁ τ₂ : ℕ} (Q J CodeB
         (flaggedConsistencyProduct (Q := Q × Fin L) (J := Fin (2 * (G * n))) (CodeBit := Fin τ₂) (Kv := Fin (β * b)))) := by
   obtain ⟨G, rfl⟩ := Nat.exists_eq_add_one.2 hGPos4
   obtain ⟨β, rfl⟩ := Nat.exists_eq_add_one.2 hBetaPos
-  obtain ⟨B, rfl⟩ := Nat.exists_eq_add_one.2 importedConstantZero
+  obtain ⟨B, rfl⟩ := Nat.exists_eq_add_one.2 hPosB
   have H := (deduction_reduction (J := J) (CodeBit := CodeBit) (Kv := Kv) (sortingAvailable_of_le b d h1)
       (sortingAvailable_of_le ((β + 1) * b) d h2) hIndexJ (by omega)
-    (by omega) hn).abelianProd Q
+    (by omega) hn).product_copies Q
   have H' := H.target (g' := pair2 (productCopies Q (productCopies (Fin L) (productCopies (Fin (G +
       1)) pairConsistencyIndicator))) (productCopies Q (productCopies (Fin L) pairConsistencyIndicator)))
     (fun y k => y (k.elim (fun k => (k.1, k.2.1, .inl k.2.2)) fun k => (k.1, k.2.1, .inr k.2.2))) (fun _ => .coord3 _)
@@ -86,7 +86,7 @@ theorem layered_reduction_bounds {T G β L B n d b τ₁ τ₂ : ℕ} (Q J CodeB
     fun y => by simp only [pair2, productCopies, Fintype.prod_prod_type, Sum.map_inl, Sum.map_inr]
   obtain ⟨c1, c2⟩ := layer_reduction_cost_bounds (τ₁ := τ₁) (τ₂ := τ₂) hGPos4 hBetaPos (show 0 < n by omega)
     (show 0 < L * d by omega) (show L * d ≤ b by omega)
-  have C := (H''.mono (Nat.mul_le_mul_left _ c1) (Nat.mul_le_mul_left _ c2)).lift_translation T
+  have C := (H''.mono (Nat.mul_le_mul_left _ c1) (Nat.mul_le_mul_left _ c2)).lift_exactReduction T
   simp only [pair2, prod_mul_distrib] at C
   exact C.mono (le_of_eq (by ring)) le_rfl (le_of_eq (by ring))
 

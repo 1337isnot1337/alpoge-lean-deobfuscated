@@ -9,12 +9,12 @@ import P.Arithmetic.L.LiftedConstraintLatticeModels
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 
-def nearFixedUnderInverseRenaming : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (S : FrobeniusData d n) {dep : ι → ℕ}
+def nearFixedUnderInverseRenaming : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (S : PrimePowerApproximationData d n) {dep : ι → ℕ}
   (F : IsPlaneNorm dep → IntegerObservable) (z : ι → ℤ) (g : finiteRenamingGroup) (y : A.M.F) (e p p' m : ℝ), (∀ α, Loc (F α)) → IsAdapted (renameFamily2 g F) (G.survives dep z F) p' →
   HasBoundedFibers.HasModApproxInvariantApprox S F y e (p + p') m → HasBoundedFibers.HasModApproxInvariantApprox S F (g⁻¹ • y) e p m
 def ScaledShearNondegeneracyAndTranslation : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} (N q : ℕ) [NeZero N] (SubmodulesInCoordinateSpan : ι → ℕ) (z : ι → ℤ)
@@ -30,7 +30,7 @@ def weightedDegreeLowerBound : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheo
   N * (K.affineHeight2 a.finiteBlockFiltration (G.wt dep s t) - 3 * K.invLogPow 9 * K.lam * K.J) ≤ d.D y
 def existsStepWithValueLowerBound : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] {K : ValueContext d n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
   (a : LocalGeodesicModel K dep τ), K.Admissible6 → RectangleRepresentation K dep τ → ∀ (w : IsPlaneNorm dep × Fin n → ℝ≥0) (x : A.M.F) (b : ℝ), K.WittRepresentable a.F w x (K.invLogPow 60) 100 1 →
-  norm2 x.center2 ≤ K.Q * K.lam → localFiltrationValue d a.q a.Λ x ≤ 2 * K.invLogPow 9 * K.lam * K.J →
+  norm2 x.centerByFirstMoment ≤ K.Q * K.lam → localFiltrationValue d a.q a.Λ x ≤ 2 * K.invLogPow 9 * K.lam * K.J →
   ∃ l : ℤ, b ≤ l ∧ l ≤ b + 2 * K.invLogPow 4 ∧ -(K.invLogPow 4 * K.J) ≤ constrainedValue d a.q a.Λ (x.step l)
 def frameEvaluationExistence : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] {K : ValueContext d n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
   (a : LocalGeodesicModel K dep τ), K.Std → RectangleRepresentation K dep τ → Nonempty a.WeightedFiltrationData
@@ -62,8 +62,8 @@ def RenamingControl : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n 
     HasBoundedFibers.HasModApproxInvariantApprox K.S a.F ((N : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)) (N / (K.Q : ℝ) ^ 15) (90 * K.π) ((K.Q : ℝ) ^ 9 * K.μ)
 def expressionValueGramUpperBound : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] {K : ValueContext d n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
   (a : LocalGeodesicModel K dep τ), K.Admissible6 → RectangleRepresentation K dep τ → ∀ V : a.WeightedFiltrationData, ∀ (ω : ι → ℝ≥0) (p : A.X a.q) (x : LatticeExpression (G.StageDatum dep (ι → ℤ))), (∀ l, ω l ≤ 1) →
-  (A.pl a.q).volume3 p = 0 → HasWeightedPointBounds K a.q a.Λ a.F ω p → x.everyAtom a.withinBounds → atomCount x ≤ K.Q →
-  constrainedValue d a.q p (x.eval V.val) ≤ K.J * pairing2 (Filtration2.indicator2 (x.eval V.val)).center2 (V.x 0 fun β => ω (G.SignedDigitExpansion.slot β)).center2 + K.invLogPow 3 * K.J
+  (A.pl a.q).relativeVolume p = 0 → HasWeightedPointBounds K a.q a.Λ a.F ω p → x.everyAtom a.withinBounds → atomCount x ≤ K.Q →
+  constrainedValue d a.q p (x.eval V.val) ≤ K.J * pairing2 (Filtration2.indicator2 (x.eval V.val)).centerByFirstMoment (V.x 0 fun β => ω (G.SignedDigitExpansion.slot β)).centerByFirstMoment + K.invLogPow 3 * K.J
 def RectangleThreshold : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] {K : ValueContext d n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
   (a : LocalGeodesicModel K dep τ), K.Admissible6 → RectangleRepresentation K dep τ → ∀ V : a.WeightedFiltrationData, ∀ t : SignedDigitExpansion dep → ℝ≥0, (∀ β, t β ≤ 1) → ∃ x' : A.M.F, dist (V.x 0 t) x' ≤ K.invLogPow 10 ∧
   ∀ S : A.M.Sub Unit, (∀ β, S ≤ V.val ⟨0, 0, Pi.single β 1, 0⟩) → S ≤ x'.step 0

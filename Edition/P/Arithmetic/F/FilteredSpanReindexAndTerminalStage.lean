@@ -370,7 +370,7 @@ theorem rename_mem_weight_at_least4 {κ κ' R : Type} [CommRing R] {n : ℕ} (f 
     {P : CoordPolynomial R fun _ : κ' => n}
     (hP : P ∈ weightAtLeast p (fun _ : κ' => n) R 1 γ) :
         rename (reindexWittCoord3 n f) P ∈ weightAtLeast p (fun _ : κ => n) R 1 γ := by
-  rw [mem_weightedDegGeOne] at hP ⊢
+  rw [mem_weightAtLeast_iff] at hP ⊢
   intro b hb
   obtain ⟨u, rfl, hu⟩ := coeff_rename_ne_zero _ P b (mem_support_iff.1 hb)
   rw [indexWeight_mapDomain_reindex]

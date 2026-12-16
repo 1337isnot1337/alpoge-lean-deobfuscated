@@ -15,28 +15,28 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace IntegralSupportDataExist
 
-theorem branch_matrix_det_one (N : ℤ) : (ClassWordReduction.branchSpace N).det = 1 := by
-  simp [ClassWordReduction.branchSpace, Matrix.det_fin_two_of]
+theorem branch_matrix_det_one (N : ℤ) : (ClassWordReduction.negativeShearMatrix N).det = 1 := by
+  simp [ClassWordReduction.negativeShearMatrix, Matrix.det_fin_two_of]
 
 theorem branch_matrix_height_le {N : ℤ} {H : ℕ} (hN : |N| ≤ H) (hH : 1 ≤ H) :
-    matrixHeight (ClassWordReduction.branchSpace N) ≤ H := by
+    matrixHeight (ClassWordReduction.negativeShearMatrix N) ≤ H := by
   unfold matrixHeight
   refine Finset.sup_le fun p _ => ?_
   rcases p with ⟨i, j⟩
-  fin_cases i <;> fin_cases j <;> simp [ClassWordReduction.branchSpace]
+  fin_cases i <;> fin_cases j <;> simp [ClassWordReduction.negativeShearMatrix]
   all_goals first | exact hH | (rw [Int.abs_eq_natAbs] at hN; exact_mod_cast hN)
 
 theorem branch_first_rows_pairwise_independent {F : Type} [Field F] [CharZero F] {k : ℕ} {N : Fin k → ℤ}
     (hN : Function.Injective N) :
-    Pairwise fun v w => intMatrixCast F (ClassWordReduction.branchSpace (N v)) 0 0 * intMatrixCast F
-        (ClassWordReduction.branchSpace (N w)) 0 1 ≠
-      intMatrixCast F (ClassWordReduction.branchSpace (N v)) 0 1 * intMatrixCast F (ClassWordReduction.branchSpace (N w)) 0 0 := by
+    Pairwise fun v w => intMatrixCast F (ClassWordReduction.negativeShearMatrix (N v)) 0 0 * intMatrixCast F
+        (ClassWordReduction.negativeShearMatrix (N w)) 0 1 ≠
+      intMatrixCast F (ClassWordReduction.negativeShearMatrix (N v)) 0 1 * intMatrixCast F (ClassWordReduction.negativeShearMatrix (N w)) 0 0 := by
   intro v w hvw h
-  simp [ClassWordReduction.branchSpace, intMatrixCast] at h
+  simp [ClassWordReduction.negativeShearMatrix, intMatrixCast] at h
   exact hvw (hN h).symm
 
 end IntegralSupportDataExist
@@ -44,13 +44,13 @@ end IntegralSupportDataExist
 open IntegralSupportDataExist in
 theorem exists_integral_support_data : IntegralSupportDataExist := by
   intro A k R H N z hN hle hH hz
-  exact ⟨{ E := { g := fun v => intMatrixCast A.F (ClassWordReduction.branchSpace (N v))
+  exact ⟨{ E := { g := fun v => intMatrixCast A.F (ClassWordReduction.negativeShearMatrix (N v))
                   det := fun v => by rw [← Int.cast_det, branch_matrix_det_one, Int.cast_one]; exact one_ne_zero
                   pairwise_first_rows_independent := branch_first_rows_pairwise_independent hN
                   z := z
                   R := fun _ => R
                   int := fun v => (hz v).2
-                  mappedLift := fun v => ClassWordReduction.branchSpace (N v)
+                  mappedLift := fun v => ClassWordReduction.negativeShearMatrix (N v)
                   cast := fun _ => rfl
                   one := fun v => branch_matrix_det_one (N v)
                   fin := fun v => (hz v).1
@@ -76,7 +76,7 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 namespace GenericFiberDegreeSum
 
@@ -87,19 +87,19 @@ theorem mem_unit_interval_iff_ceil_eq {R j : ℕ} {a : ℝ} : a ∈ Set.Ioc ((R 
   rfl
 
 theorem generic_fiber_index_eq_indicator_sum (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) {p : A.F × A.F} (hp : E.IsAdapted p) (a : ℝ) :
-    A.indexWeight ((E.eval2 p).step a) = ∑ j ∈ Finset.range (2 * E.degree2),
-      (Set.Ioc ((E.degree2 : ℝ) - j - 1) (E.degree2 - j)).indicator
-        (fun _ => A.indexWeight ((E.product_le_sections (j + 1)).map (evalRow p (j + 1)))) a := by
+    A.indexWeight ((E.eval2 p).step a) = ∑ j ∈ Finset.range (2 * E.totalRadius),
+      (Set.Ioc ((E.totalRadius : ℝ) - j - 1) (E.totalRadius - j)).indicator
+        (fun _ => A.indexWeight ((E.sectionSpace (j + 1)).map (evalRow p (j + 1)))) a := by
   rw [E.eval_step_eq_map hp]
   simp only [Set.indicator_apply, mem_unit_interval_iff_ceil_eq]
-  have hidx : E.stepIndex a = ((E.degree2 : ℤ) - ⌈a⌉ + 1).toNat := rfl
+  have hidx : E.stepIndex a = ((E.totalRadius : ℤ) - ⌈a⌉ + 1).toNat := rfl
   generalize E.stepIndex a = e at hidx ⊢
-  by_cases h1 : (E.degree2 : ℤ) < ⌈a⌉
+  by_cases h1 : (E.totalRadius : ℤ) < ⌈a⌉
   · obtain rfl : e = 0 := by omega
-    rw [Finset.sum_eq_zero fun j _ => ite_eq_right (by omega), SubmoduleModel.Sub.eq_of_isEmpty (E.product_le_sections 0) ⊥,
+    rw [Finset.sum_eq_zero fun j _ => ite_eq_right (by omega), SubmoduleModel.Sub.eq_of_isEmpty (E.sectionSpace 0) ⊥,
         SubmoduleModel.Sub.map_bot2,
       A.deg_bot]
-  by_cases h2 : ⌈a⌉ ≤ -(E.degree2 : ℤ)
+  by_cases h2 : ⌈a⌉ ≤ -(E.totalRadius : ℤ)
   · rw [Finset.sum_eq_zero fun j hj => ite_eq_right (by simp at hj; omega),
         E.eval_sections_eq_top hp (by omega), A.deg_top]
   · obtain ⟨j, rfl⟩ : ∃ j, e = j + 1 := ⟨e - 1, by omega⟩
@@ -228,7 +228,7 @@ theorem translated_evaluation_degree_bound : TranslatedEvaluationDegreeBound := 
     congr 1
     ext i j
     fin_cases i <;> fin_cases j <;> simp [shearMatrix4]
-  have hGenerated : ∀ n, A.B.toEquivariantModel.Generated (E.product_le_sections n) :=
+  have hGenerated : ∀ n, A.B.toEquivariantModel.Generated (E.sectionSpace n) :=
       fun n => (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) n n).2
   have hGenE : A.B.toEquivariantModel.Generated (shearedSections E s (e + 1)) := SubmoduleModel.Generated.map _ (hGenerated _)
   have hGenMap : A.B.toEquivariantModel.Generated ((shearedSections E s (e + 1)).map (equivMatrix A.F (finSuccEquivUnitSum e))) :=
@@ -240,13 +240,13 @@ theorem translated_evaluation_degree_bound : TranslatedEvaluationDegreeBound := 
     tsum_nonneg fun _ => mul_nonneg (Real.log_natCast_nonneg _) ENNReal.toReal_nonneg
   have hReindexedMap : ((shearedSections E s (e + 1)).map (equivMatrix A.F (finSuccEquivUnitSum e))).map
       (intMatrixCast A.F (projLeft Unit (Fin e))) =
-      (E.product_le_sections (e + 1)).map (evalRow ((s : A.F), 1) (e + 1)) := by
+      (E.sectionSpace (e + 1)).map (evalRow ((s : A.F), 1) (e + 1)) := by
     rw [shearedSections, hσ, SubmoduleModel.Sub.map_map2, SubmoduleModel.Sub.map_map2, proj_left_mul_split_eq_eval_row, evalRow_mul_symPowMatrix]
     simp [shearMatrix4]
   have hoff : E.IsAdapted (-(s : A.F), -1) := by
     refine ⟨fun h => by simpa using congrArg Prod.snd h, fun v => ?_⟩
     have h := hs.2 v
-    simp only [LocalModels.Data2.ratio_scalar_descends] at h ⊢
+    simp only [LocalModels.Data2.formValue] at h ⊢
     intro h'
     exact h (by linear_combination -h')
   have hReindexedComap : ((shearedSections E s (e + 1)).map (equivMatrix A.F (finSuccEquivUnitSum e))).comap2
@@ -366,7 +366,7 @@ end EvaluationGraphDegreeBound
 open EvaluationGraphDegreeBound in
 theorem evaluation_graph_degree_bound : EvaluationGraphDegreeBound := by
   intro A ι κ _ _ _ _ t Λ hΛ
-  set X := SupportReduction.evalGraphClosure (intMatrixCast A.F t) Λ
+  set X := SupportReduction.graphSubspace (intMatrixCast A.F t) Λ
   have hX : A.B.toEquivariantModel.Generated X :=
     SubmoduleModel.Generated.inf (SubmoduleModel.Generated.blockSum (SubmoduleModel.Generated.top ι) hΛ) (SubmoduleModel.Generated.comap _ (SubmoduleModel.Generated.bot κ))
   have cut := A.dg.cut X hX

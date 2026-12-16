@@ -17,7 +17,7 @@ variable {p : ℕ} [Fact p.Prime]
 def wittDegreeFiltration2 {S : Type} [CommRing S] (Φ : WittAuxiliary.Filtration2 S) (m : ℕ) :
     WittAuxiliary.Filtration2 (WittVector p S) where
   F γ := { carrier := {a | WittAuxiliary.HasWittDegreeBound Φ γ m a}
-           zero_mem' := WittAuxiliary.HasWittDegreeBound.topPath
+           zero_mem' := WittAuxiliary.HasWittDegreeBound.zero_wittVector
            add_mem' := fun ha hb => WittAuxiliary.HasWittDegreeBound.add ha hb
            neg_mem' := fun ha => WittAuxiliary.HasWittDegreeBound.neg2 ha }
   one := WittAuxiliary.HasWittDegreeBound.one2
@@ -152,7 +152,7 @@ private theorem eval_mv_polynomial_mem_filtration (𝔉 : WittAuxiliary.Filtrati
   refine sum_mem fun a ha => ?_
   have hWitness : ∀ v, Sum.elim c x v ∈ 𝔉.F 1 := fun v => by cases v <;> simp [hc, hx]
   have h := 𝔉.mul (WittAuxiliary.Filtration2.intCast2 𝔉 (Q.coeff a))
-    (WittAuxiliary.Filtration2.abelianProd 𝔉 fun i (_ : i ∈ a.support) => WittAuxiliary.Filtration2.pow 𝔉 (hWitness i) (a i))
+    (WittAuxiliary.Filtration2.prod_mem 𝔉 fun i (_ : i ∈ a.support) => WittAuxiliary.Filtration2.pow 𝔉 (hWitness i) (a i))
   refine hMono15 ?_ (by simpa using h)
   have := le_totalDegree ha
   rw [Finsupp.sum] at this

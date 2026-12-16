@@ -1,7 +1,7 @@
 /- Reading edition
-Defines support within radius R for filtrations, shows truncations and finitely valued
-filtrations approximate any filtration in distance, and proves merged filtrations stay
-finitely valued inside lattice-closed classes.
+Defines SupportedIn x R, bounds dist via shiftOverlap, proves density of finite-range
+filtrations valued in any dist2-dense ⊔-closed set with ⊤, ⊥ via truncation and
+discretization, and shows x ⊞₂ y preserves finite range and finite-sSup/sInf closure.
 -/
 
 module
@@ -140,7 +140,7 @@ theorem dist_le_sqrt_of_rel_le {x y : Filtration2 L} {R ε : ℝ} (hR : 0 ≤ R)
         ring
 
 theorem tendsto_dist_truncate (x : Filtration2 L) : Tendsto (fun n : ℕ => dist x (x.truncate2 n)) atTop (𝓝 0) := by
-  have lim : Tendsto (fun n : ℕ => ∫ a, (max (|a| - n) 0) ^ 2 ∂x.extendedGroupLaw) atTop (𝓝 (∫ _, (0 : ℝ) ∂x.extendedGroupLaw)) := by
+  have lim : Tendsto (fun n : ℕ => ∫ a, (max (|a| - n) 0) ^ 2 ∂x.marginalMeasure) atTop (𝓝 (∫ _, (0 : ℝ) ∂x.marginalMeasure)) := by
     refine tendsto_integral_of_dominated_convergence (fun a => a ^ 2) (fun n => by fun_prop)
       (memLp_two_id2 x).integrable_sq (fun n => .of_forall fun a => ?_) (.of_forall fun a => ?_)
     · rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), ← sq_abs a]
@@ -188,17 +188,17 @@ theorem exists_monotone_approx_map {𝒟 : Set L} (top : ⊤ ∈ 𝒟) (bot : �
   classical
   have hcard : (1 : ℝ) ≤ s.card := Nat.one_le_cast.2 (Finset.card_pos.2 ⟨_, hs⟩)
   have hε' : 0 < ε / s.card := by positivity
-  have controlled_approx_of_same_point : ∀ a, ∃ b ∈ 𝒟, dist2 a b ≤ ε / s.card ∧ (a = ⊤ → b = ⊤) ∧ (a = ⊥ → b = ⊥) := fun a => by
+  have hExistsApprox : ∀ a, ∃ b ∈ 𝒟, dist2 a b ≤ ε / s.card ∧ (a = ⊤ → b = ⊤) ∧ (a = ⊥ → b = ⊥) := fun a => by
     by_cases h : a = ⊤ ∨ a = ⊥
     · exact ⟨a, by rcases h with rfl | rfl <;> assumption, by rw [valDist_self]; exact hε'.le, id, id⟩
     · obtain ⟨b, hb, hab⟩ := dense a _ hε'
       exact ⟨b, hb, hab.le, fun e => absurd (.inl e) h, fun e => absurd (.inr e) h⟩
-  choose w hw hErrorLe finiteness_consequence_of_top hVanish6 using controlled_approx_of_same_point
+  choose w hw hErrorLe hwTop hwBot using hExistsApprox
   refine ⟨fun a => (s.filter (· ≤ a)).sup w, fun a b h => Finset.sup_mono fun c hc => ?_, ?_, ?_, fun a => ?_,
     fun a ha => ⟨?_, ?_⟩⟩
   · exact Finset.mem_filter.2 ⟨(Finset.mem_filter.1 hc).1, (Finset.mem_filter.1 hc).2.trans h⟩
-  · exact top_le_iff.1 ((finiteness_consequence_of_top ⊤ rfl).ge.trans (Finset.le_sup (Finset.mem_filter.2 ⟨hs, le_rfl⟩)))
-  · exact le_bot_iff.1 (Finset.sup_le fun c hc => (hVanish6 c (le_bot_iff.1 (Finset.mem_filter.1 hc).2)).le)
+  · exact top_le_iff.1 ((hwTop ⊤ rfl).ge.trans (Finset.le_sup (Finset.mem_filter.2 ⟨hs, le_rfl⟩)))
+  · exact le_bot_iff.1 (Finset.sup_le fun c hc => (hwBot c (le_bot_iff.1 (Finset.mem_filter.1 hc).2)).le)
   · exact Finset.sup_induction bot (fun a ha b hb => sup a ha b hb) fun c _ => hw c
   · calc rel a ((s.filter (· ≤ a)).sup w) ≤ rel a (w a) :=
           rel_anti_right a (Finset.le_sup (f := w) (Finset.mem_filter.2 ⟨ha, le_rfl⟩))
@@ -218,14 +218,14 @@ theorem dense_finite_valued {𝒟 : Set L} (top : ⊤ ∈ 𝒟) (bot : ⊥ ∈ �
   obtain ⟨y, R, hy, hR, hxy⟩ := exists_finite_approx x (half_pos hε)
   have hpos : 0 < 16 * (R : ℝ) ^ 2 + 1 := by positivity
   have hη : 0 < (ε / 2) ^ 2 / (16 * (R : ℝ) ^ 2 + 1) := by positivity
-  obtain ⟨f, mono, ftop, hFAux, hf, controlled_approx_of_same_point⟩ := exists_monotone_approx_map top bot sup dense hy.toFinset
+  obtain ⟨f, mono, ftop, fbot, hf, hRel⟩ := exists_monotone_approx_map top bot sup dense hy.toFinset
     (hy.mem_toFinset.2 ⟨-R, hR.low _ le_rfl⟩) hη
-  let z : Filtration2 L := of_dist_le2 _ (isFiltration_comp_monotone hy hR mono ftop hFAux)
+  let z : Filtration2 L := ofIsFiltration _ (isFiltration_comp_monotone hy hR mono ftop fbot)
   have hz : SupportedIn z R := ⟨fun a ha => (congrArg f (hR.low a ha)).trans ftop,
-    fun a ha => (congrArg f (hR.high a ha)).trans hFAux⟩
+    fun a ha => (congrArg f (hR.high a ha)).trans fbot⟩
   have hyz : dist y z ≤ ε / 2 := by
-    refine (dist_le_sqrt_of_rel_le R.coe_nonneg hR hz (fun a => (controlled_approx_of_same_point _ (hy.mem_toFinset.2 ⟨a, rfl⟩)).1)
-      fun a => (controlled_approx_of_same_point _ (hy.mem_toFinset.2 ⟨a, rfl⟩)).2).trans (Real.sqrt_le_iff.2 ⟨(half_pos hε).le, ?_⟩)
+    refine (dist_le_sqrt_of_rel_le R.coe_nonneg hR hz (fun a => (hRel _ (hy.mem_toFinset.2 ⟨a, rfl⟩)).1)
+      fun a => (hRel _ (hy.mem_toFinset.2 ⟨a, rfl⟩)).2).trans (Real.sqrt_le_iff.2 ⟨(half_pos hε).le, ?_⟩)
     rw [← mul_div_assoc, div_le_iff₀ hpos]
     nlinarith [sq_nonneg (ε / 2)]
   refine ⟨z, ?_, (hy.image f).subset (by rintro _ ⟨a, rfl⟩; exact ⟨_, ⟨a, rfl⟩, rfl⟩), fun a => hf _⟩
@@ -234,7 +234,7 @@ theorem dense_finite_valued {𝒟 : Set L} (top : ⊤ ∈ 𝒟) (bot : ⊥ ∈ �
 
 theorem merge_step_mem_lattice_closure (x y : Filtration2 L) (c : ℝ) :
     (x ⊞₂ y).step c ∈ sInf '' 𝒫 (sSup '' 𝒫 image2 (· ⊓ ·) (range x.step) (range y.step)) := by
-  refine ⟨(fun c' => ⨆ a, x.step a ⊓ y.step (c' - a)) '' Iio c, ?_, by rw [box_step_eq_iSup_int, sInf_image]⟩
+  refine ⟨(fun c' => ⨆ a, x.step a ⊓ y.step (c' - a)) '' Iio c, ?_, by rw [box_step_eq_iInf_iSup_inf, sInf_image]⟩
   rintro _ ⟨c', -, rfl⟩
   refine ⟨range fun a => x.step a ⊓ y.step (c' - a), ?_, rfl⟩
   rintro _ ⟨a, rfl⟩

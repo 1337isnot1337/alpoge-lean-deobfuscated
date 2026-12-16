@@ -12,7 +12,7 @@ public import P.Auxiliary.A.AdjustedDegreeDefectEstimates
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoundedRoots
+namespace AuxiliaryTheory.GrowthScaleModels.BoundedRoots
 open MetricCone
 
 variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {k : ℕ}
@@ -116,4 +116,4 @@ theorem UniformShearSupport.inf2 (h : UniformShearSupport d E ρ D₀ n₀) (hF 
   rw [ht_one_nat hu1, aux_pairing_at_one_eq_zero] at up
   linarith
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoundedRoots
+end AuxiliaryTheory.GrowthScaleModels.BoundedRoots

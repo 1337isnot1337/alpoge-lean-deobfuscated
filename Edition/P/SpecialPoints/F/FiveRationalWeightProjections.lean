@@ -40,7 +40,7 @@ theorem exists_bounded_weight_projections (t : WeightControlled D w) (g : SubFam
   obtain ⟨v, rfl⟩ := (g.2 p).1 ((W p).1 hp)
   have m1 : ∀ p q : Fin D.n × Fin D.n, flagWeightsSatisfy (A 28 R) ((ad D.L ℚ (u p.1) * ad D.L ℚ (u q.1)) p.2 q.2) := fun p q => rat_const_bound_of_index_le (hcLe3 s.1) 28
   have hSmall : ∀ p : Fin D.n × Fin D.n, flagWeightsSatisfy (A 28 R) (u p.1 p.2) := fun p => rat_const_bound_of_index_le (hcLe3 s.1) 28
-  obtain ⟨z, hTraceBounds, topGram⟩ := exists_bounded_rational_solution (Setup6.hundred_le_lam (j := 28) s.1) (o097893 (hcLe3 s.1) _ 28) m1 hSmall (z := fun q => φ (2 * v q.1 * m q.2)) ((k _).2 fun j => by
+  obtain ⟨z, hTraceBounds, topGram⟩ := exists_bounded_rational_solution (Setup6.hundred_le_lam (j := 28) s.1) (le_affineLineGrading_of_le (hcLe3 s.1) _ 28) m1 hSmall (z := fun q => φ (2 * v q.1 * m q.2)) ((k _).2 fun j => by
       have a : φ ∘ h = ∑ i, ad D.L ℚ (u i) *ᵥ fun l => φ (2 * v i * m l) := by
         rw [e1, u1, ad_sum, sum_mulVec, Finset.smul_sum]
         refine (map_sum (φ.compLeft _) _ _).trans (Finset.sum_congr rfl fun i _ => ?_)
@@ -60,7 +60,7 @@ theorem exists_bounded_weight_projections (t : WeightControlled D w) (g : SubFam
       exact Finset.sum_congr rfl fun j _ => by rw [mulVec_smul, ad_cast_mulVec_cast, ad_mul_vec_antisymm, hX, hTraceBounds, neg_neg]
   have : ∀ i, K.smallCols ℚ (hcLe3 s.1) (auxNode i) 9 := fun i => ⟨by unfold auxNode; exact K.degreeBlock (hcLe3 s.1) 9⟩
   have d : PointedDifferentialAlgebra (A 55 R) fun E : Fin 5 → SquareMatrix D.n ℝ => ∑ i, E i = 1 ∧ ∀ i, ad D.L ℝ (countable_algebraicClosure_rat X) * E i = (auxNode i : ℝ) • E i := predicate_bound_at_level (hcLe3 s.1) 55
-  replace d := ((real_bounded_witness (Setup6.hundred_le_lam s.1) (o097893 (hcLe3 s.1) _ 55) d ((a _).2 rfl)).2
+  replace d := ((real_bounded_witness (Setup6.hundred_le_lam s.1) (le_affineLineGrading_of_le (hcLe3 s.1) _ 55) d ((a _).2 rfl)).2
     (Set.Subsingleton.countable fun _ p _ q => ((a _).1 p).trans ((a _).1 q).symm)).1
   exact ⟨π, fun i p q => embed2 (d (i, p, q, ())), fun y m => b y ((W _).2 m), c⟩
 

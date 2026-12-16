@@ -10,8 +10,8 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
-open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory.CoordinateModels (IsCenteredGaussian ControlledApprox mapFilt)
 
 private theorem eq_of_forall_controlled_approx_mul (lim : FiltrationApproximationLaws) {p : ℕ} [Fact p.Prime]
     {M : FiniteRankModel.{0} (PrimeCoordinates.PrimeFieldClosure p)} {x y : M.F}
@@ -59,7 +59,7 @@ theorem frame_weight_laws_of_transport : FrameLinearityOfTransport := by
     have hNAtTwo := hN 2
     simp only [Matrix.one_mul, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
       Matrix.tail_cons, rule.base E _ hE, z.add E a b hE] at n0 n1 hNAtTwo
-    rw [mapFilt, FiniteRankModel.isoTransfer_add] at hNAtTwo
+    rw [mapFilt, FiniteRankModel.mapFiltration_add] at hNAtTwo
     have := hNAtTwo.symm.trans (n0.box n1)
     exact this.mono (by linarith)
   · obtain ⟨E, hE, controlled_approx_of_same_point⟩ := tr (I := Fin 2) (τ := fun _ => σ) Z w (fun _ => 1) ![a, t • a] hDataZ hw
@@ -70,7 +70,7 @@ theorem frame_weight_laws_of_transport : FrameLinearityOfTransport := by
     have n1 := hN 1
     simp only [Matrix.one_mul, Matrix.cons_val_zero, Matrix.cons_val_one, rule.base E _ hE,
       z.smul E t a hE] at n0 n1
-    rw [mapFilt, FiniteRankModel.isoTransfer_smul] at n1
+    rw [mapFilt, FiniteRankModel.mapFiltration_smul] at n1
     have := n1.symm.trans (controlled_approx_smul2 t n0)
     exact this.mono (by nlinarith)
 

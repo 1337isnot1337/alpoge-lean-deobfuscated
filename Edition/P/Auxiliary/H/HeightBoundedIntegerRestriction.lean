@@ -58,7 +58,7 @@ protected theorem HeightRestricts.trans (h : HeightRestricts H S T) (h' : Height
 theorem HeightRestricts.trans_intRestricts (h : HeightRestricts H S T) (h' : IntRestricts T U) : HeightRestricts H S U := by
   simpa using h.trans (h'.toHeightRestricts2 le_rfl)
 
-theorem IntRestricts.intRestricts_trans (h : IntRestricts S T) (h' : HeightRestricts H T U) : HeightRestricts H S U := by
+theorem IntRestricts.trans_height_restriction (h : IntRestricts S T) (h' : HeightRestricts H T U) : HeightRestricts H S U := by
   simpa using (h.toHeightRestricts2 le_rfl).trans h'
 
 protected theorem HeightRestricts.tensor2 {X' Y' : V → Type} [∀ v, Fintype (Y' v)] {S' : (∀ v, X' v) → ℚ}

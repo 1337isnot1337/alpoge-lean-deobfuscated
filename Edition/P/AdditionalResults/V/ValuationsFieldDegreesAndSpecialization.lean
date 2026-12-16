@@ -9,7 +9,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext.D
-open MvPolynomial IntermediateField E291425
+open MvPolynomial IntermediateField ArithmeticBackground
 noncomputable section
 variable {k Ω ι : Type} [Field k] [Field Ω] [Algebra k Ω]
 

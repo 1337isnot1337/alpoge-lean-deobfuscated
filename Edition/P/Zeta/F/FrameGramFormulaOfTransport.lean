@@ -22,7 +22,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ZetaTheory.WittFrameConstruction.WittCoordinates2.WittVectors
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ZetaTheory.WittFrameConstruction
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ZetaTheory.WittFrameConstruction
 open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
 
 namespace FrameGramFormulaOfTransport
@@ -80,7 +80,7 @@ theorem frame_gram_formula_of_transport : FrameGramFormulaOfTransport := by
   obtain ⟨E, hE, hEApprox⟩ := hStepError (I := Bool) (τ := fun _ => σ) Z w (fun _ => (1 : Matrix σ σ (WittRing2 p)))
     (fun i => if i then a else b) fibreInterpInt hw fun _ => is_frame_one7 σ
   have hG := hZeta.gram E a b hE
-  set G := ∑ x, ∑ y, (a x : ℝ) * EffectiveMixedShimuraModelForm.blockMinGram σ n κ x y * b y
+  set G := ∑ x, ∑ y, (a x : ℝ) * GrowthScaleModels.blockMinGram σ n κ x y * b y
   have key : ∀ ε > 0, ε ≤ 1 → |pairing2 (ξ Z w a) (ξ Z w b) - G| ≤
       (norm2 (ξ Z w a) + norm2 (ξ Z w b)) * ε + 1 * ε * ε := by
     intro ε hε _

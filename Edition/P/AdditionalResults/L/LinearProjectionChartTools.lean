@@ -9,7 +9,7 @@ import P.AdditionalResults.H.HomogeneousMapDescentAndIntegrality
 set_option autoImplicit false
 
 namespace ValuationHeights3.M.Approx4
-open MvPolynomial BoundContext E291425 DerivationHeights SupplementaryConsequences
+open MvPolynomial BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences
 open SupplementaryConsequences.C (left_supplement_of_base)
 variable {M κ : ℕ} {K : Type} [Field K] (e : Fin (κ + 1) ↪ Fin (M + 1)) (n : Fin (M + 1) → K)
 theorem blockProjection_isHomogeneous {P : hFLe3 (κ + 1) K} {m : ℕ} (h : P.IsHomogeneous m) : (blockProjectionMatrix e n P).IsHomogeneous m :=

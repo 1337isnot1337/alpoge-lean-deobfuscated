@@ -49,7 +49,7 @@ private theorem _root_.ArithmeticCore.canTransfer.eventually_small_for_most_good
 variable (hA : DegreeEstimates d C) {C₀ : ℕ} (h₀ : 10 ≤ C₀)
 include hA
 private theorem _root_.ArithmeticCore.canTransfer.eventually_exists_rat_approx_partition_path (c : ℕ)
-    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hExp3 : 4 * c + 5 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ x : PartitionPath CoordSlot, x.IsAdapted2 → norm2 (A.F x) ^ 2 ≤ s.t ^ 2 →
+    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hExp3 : 4 * c + 5 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ x : PartitionPath CoordSlot, x.IsFinitelyAdapted → norm2 (A.F x) ^ 2 ≤ s.t ^ 2 →
     ∃ w, IsRat d w (s.t ^ 2) (s.lam ^ 1) ∧ dist w (A.F x) ≤ s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.canTransfer.eventually_dist_truncate_le_rate (c + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_inv_lambda_pow_bounds 2 c (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),

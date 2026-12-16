@@ -70,14 +70,14 @@ theorem gaussian_step_value : GaussianStepValue := by
   rfl
 
 theorem gaussian_step_distance_bound : GaussianStepDistanceBound := by
-  intro L _ x w v e r b hWitness hr law hd
-  have hSqrtVPos : 0 < Real.sqrt (v : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hWitness)
-  have hLawEstimate := gaussian_step_value L w v hWitness law
+  intro L _ x w v e r b hvPos hr law hd
+  have hSqrtVPos : 0 < Real.sqrt (v : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hvPos)
+  have hStepVal := gaussian_step_value L w v hvPos law
   have e1 : Real.sqrt (2 * Real.pi * v) = Real.sqrt v * Real.sqrt (2 * Real.pi) := by
     rw [mul_comm (2 * Real.pi), Real.sqrt_mul v.coe_nonneg]
   have hStepRelLe : ∀ a : ℝ, rel (w.step (a - r)) (w.step a) ≤ r / Real.sqrt (2 * Real.pi * v) := by
     intro a
-    rw [rel, inf_eq_right.2 (w.anti (by linarith)), hLawEstimate, hLawEstimate, e1]
+    rw [rel, inf_eq_right.2 (w.anti (by linarith)), hStepVal, hStepVal, e1]
     have h := gaussian_tail_lipschitz (Real.sqrt v) (a - r) a hSqrtVPos
     rw [show a - r - a = -r by ring, abs_neg, abs_of_pos hr] at h
     exact (le_abs_self _).trans h
@@ -97,7 +97,7 @@ theorem gaussian_step_distance_bound : GaussianStepDistanceBound := by
   linarith
 
 theorem reduced_gaussian_step_distance_bound : ReducedGaussianStepDistanceBound :=
-  fun A P y w v e r b hWitness hr law hd =>
-    gaussian_step_distance_bound _ (A.restrictValue P y) w v e r b hWitness hr law hd
+  fun A P y w v e r b hvPos hr law hd =>
+    gaussian_step_distance_bound _ (A.reduceFiltration P y) w v e r b hvPos hr law hd
 
 end ArithBounds.LatticeReductionBounds

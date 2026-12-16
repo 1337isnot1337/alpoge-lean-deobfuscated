@@ -6,20 +6,20 @@ polynomial coefficients behave predictably under sums, products, powers and diff
 import P.PrimeSelection.U.UniformLengthBoundAssemblyPart2
 
 open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleModel
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 respectsWeights coordinatesOverSlots)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 ProjectorGrading coordinatesOverSlots)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (WittMultiIndex CoordIndex CoordPolynomial dualIndexWeight indicatorWeight2)
 
 noncomputable section
 namespace ArithmeticCore.PrimeBounds.GradedOperators
 
 section Grading
-variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {κ : Type} (G : respectsWeights M κ)
+variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {κ : Type} (G : ProjectorGrading M κ)
 
-theorem set_proj_empty : G.prob ∅ = 0 := by simp [respectsWeights.prob]
+theorem set_proj_empty : G.setProj ∅ = 0 := by simp [ProjectorGrading.setProj]
 
 open Classical in
 theorem set_proj_mul_proj (s : Set κ) (t : κ) :
-    G.prob s * G.π t = if t ∈ s then G.π t else 0 := by
+    G.setProj s * G.π t = if t ∈ s then G.π t else 0 := by
   rw [← G.setProj_singleton t, G.setProj_mul_setProj]
   split_ifs with h
   · rw [Set.inter_eq_right.2 (Set.singleton_subset_iff.2 h)]
@@ -29,11 +29,11 @@ open Classical in
 theorem proj_mul_proj2 (t' t : κ) : G.π t' * G.π t = if t' = t then G.π t else 0 := by
   split_ifs with h
   · rw [h, G.idem]
-  · exact G.trace_zero_on_real_span _ _ h
+  · exact G.proj_mul_proj_eq_zero_of_ne _ _ h
 
 theorem sum_support_proj_eq_one : ∑ u ∈ G.π.support, G.π u = 1 := G.total
 
-theorem set_proj_finset_eq_sum (s : Finset κ) : G.prob ↑s = ∑ u ∈ s, G.π u := by
+theorem set_proj_finset_eq_sum (s : Finset κ) : G.setProj ↑s = ∑ u ∈ s, G.π u := by
   classical
   induction s using Finset.induction_on with
   | empty => simp [set_proj_empty]
@@ -64,7 +64,7 @@ theorem eq_zero_of_blocks_zero {x : M.toSubmoduleModel.endomorphismAlgebra} (h :
         rw [Finset.mul_sum]; exact Finset.sum_eq_zero fun u _ => mul_proj_eq_zero_of_blocks_zero G (h u)
 
 theorem mem_sub_iff_set_proj_fixed {s : Set κ} {x : Unit → M.toSubmoduleModel.W} :
-    x ∈ (G.sub2 s).1 ↔ ∀ i, (G.prob s).1 (x i) = x i := by
+    x ∈ (G.sub2 s).1 ↔ ∀ i, (G.setProj s).1 (x i) = x i := by
   refine ⟨?_, fun h => ⟨x, trivial, funext h⟩⟩
   rintro ⟨y, -, rfl⟩ i
   have e := congrArg (fun f : M.toSubmoduleModel.endomorphismAlgebra => f.1 (y i)) (G.setProj_mul_setProj s s)
@@ -73,9 +73,9 @@ theorem mem_sub_iff_set_proj_fixed {s : Set κ} {x : Unit → M.toSubmoduleModel
 def ConjugationLimitExt [Add κ] (f : M.toSubmoduleModel.endomorphismAlgebra) (δ : κ) : Prop := ∀ t, f * G.π t = G.π (t + δ) * f
 
 theorem set_proj_mul_of_shift [Add κ] {f : M.toSubmoduleModel.endomorphismAlgebra} {δ : κ} (hf : ConjugationLimitExt G f δ)
-    (s : Set κ) : G.prob s * f = f * G.prob {t | t + δ ∈ s} := by
+    (s : Set κ) : G.setProj s * f = f * G.setProj {t | t + δ ∈ s} := by
   classical
-  calc G.prob s * f = ∑ u ∈ G.π.support, G.prob s * (f * G.π u) := by
+  calc G.setProj s * f = ∑ u ∈ G.π.support, G.setProj s * (f * G.π u) := by
         rw [← Finset.mul_sum, ← Finset.mul_sum, sum_support_proj_eq_one, mul_one]
     _ = ∑ u ∈ G.π.support, f * (if u + δ ∈ s then G.π u else 0) := by
         refine Finset.sum_congr rfl fun u _ => ?_
@@ -83,11 +83,11 @@ theorem set_proj_mul_of_shift [Add κ] {f : M.toSubmoduleModel.endomorphismAlgeb
         split_ifs
         · exact (hf u).symm
         · simp
-    _ = f * G.prob {t | t + δ ∈ s} := by
-        rw [← Finset.mul_sum]; simp [respectsWeights.prob, Finsupp.sum]
+    _ = f * G.setProj {t | t + δ ∈ s} := by
+        rw [← Finset.mul_sum]; simp [ProjectorGrading.setProj, Finsupp.sum]
 
 theorem commute_set_proj_of_shift_invariant [Add κ] {f : M.toSubmoduleModel.endomorphismAlgebra} {δ : κ} (hf : ConjugationLimitExt G f δ)
-    {s : Set κ} (hs : ∀ t, t + δ ∈ s ↔ t ∈ s) : Commute f (G.prob s) := by
+    {s : Set κ} (hs : ∀ t, t + δ ∈ s ↔ t ∈ s) : Commute f (G.setProj s) := by
   rw [Commute, SemiconjBy, set_proj_mul_of_shift G hf, show {t | t + δ ∈ s} = s from Set.ext hs]
 
 theorem ConjugationLimitExt.mul [AddSemigroup κ] {f g : M.toSubmoduleModel.endomorphismAlgebra} {δ δ' : κ} (hf : ConjugationLimitExt G f δ)
@@ -107,7 +107,7 @@ theorem mul_apply3 (f g : M.toSubmoduleModel.endomorphismAlgebra) (w : M.toSubmo
 end Grading
 
 section HasWeightLowerBound
-variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {ι : Type} {dep : ι → ℕ} (G : respectsWeights M (CoordIndex dep → ℕ))
+variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {ι : Type} {dep : ι → ℕ} (G : ProjectorGrading M (CoordIndex dep → ℕ))
   {V : Type} [AddCommGroup V] [PartialOrder V] (wt : CoordIndex dep → V)
 
 def HasWeightLowerBound (c c' : (CoordIndex dep → ℕ) → V) (F : AddMonoidAlgebra M.toSubmoduleModel.endomorphismAlgebra (WittMultiIndex dep))
@@ -220,7 +220,7 @@ theorem weight_lower_bound_of_shift {f : M.toSubmoduleModel.endomorphismAlgebra}
   · simp at hNonzero
 
 theorem weight_lower_bound_set_proj {s : Set (CoordIndex dep → ℕ)} (h : ∀ t ∈ s, c t + w ≤ c' t) :
-    HasWeightLowerBound G wt c c' (AddMonoidAlgebra.single 0 (G.prob s)) w := by
+    HasWeightLowerBound G wt c c' (AddMonoidAlgebra.single 0 (G.setProj s)) w := by
   refine weight_lower_bound_single fun t t' hNonzero => ?_
   rw [mul_assoc, set_proj_mul_proj] at hNonzero
   split_ifs at hNonzero with hs

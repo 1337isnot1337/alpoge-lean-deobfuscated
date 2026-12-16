@@ -71,8 +71,8 @@ theorem lci_implies_reduction (fb : FieldExtensionLaws) (lp : LocalPrimeComponen
   obtain ⟨ι, κ, h₀, hG, n⟩ := hGSpec _ φ x on
   rw [eval₂_mul] at n
   have z : ∀ i, eval x (quarterMin φ (G ∘ ι) i) = 0 := fun i => (eval_map _ _ _).trans (on.2 _ (Ideal.subset_span ⟨ι i, rfl⟩))
-  have m768693 : map φ (exists_eval_det_ne_zero_of_indep G ι κ) = exists_eval_det_ne_zero_of_indep (quarterMin φ (G ∘ ι)) id κ := (RingHom.map_det _ _).trans (congrArg _ (Matrix.ext fun i j => pderiv_map.symm))
-  obtain ⟨P, _, hP⟩ := lp N c _ (quarterMin φ (G ∘ ι)) κ x z (by rw [← m768693, eval_map]; exact right_ne_zero_of_mul n)
+  have hMapDetEq : map φ (exists_eval_det_ne_zero_of_indep G ι κ) = exists_eval_det_ne_zero_of_indep (quarterMin φ (G ∘ ι)) id κ := (RingHom.map_det _ _).trans (congrArg _ (Matrix.ext fun i j => pderiv_map.symm))
+  obtain ⟨P, _, hP⟩ := lp N c _ (quarterMin φ (G ∘ ι)) κ x z (by rw [← hMapDetEq, eval_map]; exact right_ne_zero_of_mul n)
   have ev : ∀ f ∈ P.comap (map φ), eval₂ φ x f = 0 := fun f hf => by
     obtain ⟨h, a, b⟩ := (hP _).1 hf
     have q : eval x (h * map φ f) = 0 := (Ideal.span_le (I := RingHom.ker (eval x))).2 (Set.range_subset_iff.2 z) b

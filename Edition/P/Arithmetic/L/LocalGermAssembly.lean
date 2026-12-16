@@ -127,7 +127,7 @@ private theorem val_one2 {K F : Type} [Field K] [Field F] (z : RationalPoint2 K 
   rw [dif_pos z.A.one_mem]
   exact map_one z.φ
 
-private theorem logJacobianDet_eq (P : Pair) (u : Fin P.n → P.K) : logJacobianDet (fun i => P.shiftDerivation i) u = P.logJacobian2 u := by
+private theorem logJacobianDet_eq (P : Pair) (u : Fin P.n → P.K) : logJacobianDet (fun i => P.basisOfQDerivations i) u = P.logJacobian2 u := by
   unfold logJacobianDet Pair.logJacobian2
   rw [← Matrix.det_transpose]
   rfl
@@ -150,9 +150,9 @@ def germOfTranscendenceBasis (P : Pair) (T : Fin P.n → Fin (P.M + 1)) (hT : Is
   s := P.n
   T := P.x ∘ T
   basis := hT
-  D i := P.shiftDerivation i
+  D i := P.basisOfQDerivations i
   dual i j := by
-    show P.shiftDerivation i (P.x (T j)) = _
+    show P.basisOfQDerivations i (P.x (T j)) = _
     rw [hD j i]
     by_cases hij : i = j
     · simp [hij]
@@ -167,7 +167,7 @@ end GermAssembly
 open GermAssembly in
 theorem germ_assembly : EffectiveTranscendence.GermAssembly := by
   intro _ hSR hPLe hCe hProdAux e err hGBound g P T hFewOpt hBControl hDual F _ _ y hy
-  obtain ⟨z, hZMem, hzx, hloc, hGenerates5⟩ := hProdAux P.K F (Fin (P.M + 1)) P.x y P.auxProof hy
+  obtain ⟨z, hZMem, hzx, hloc, hGenerates5⟩ := hProdAux P.K F (Fin (P.M + 1)) P.x y P.coordinatesGenerateField hy
   let 𝒢 := germOfTranscendenceBasis P T hFewOpt.1 hDual z hloc hGenerates5 hZMem
   have hZComp : 𝒢.z.val ∘ 𝒢.T = y ∘ T := funext fun i => congrFun hzx (T i)
   have hn : P.n ≤ g + 1 := hFewOpt.2.1
@@ -189,7 +189,7 @@ theorem germ_assembly : EffectiveTranscendence.GermAssembly := by
   have hCardPow := hcard.trans (Nat.pow_le_pow_right two_pos (size_pow_le_level g P.n hn))
   have hreg : ∀ f, AlgOfSize2 (size (depth g)) (P.x ∘ T) f → 𝒢.weightedSimplex 2 (depth g) f := fun f hf =>
     hSR F (Fin (P.M + 1)) 𝒢 (g + 1) 2 (depth g) P.x hRealizable8
-      (fun b => ⟨hZMem b, sized_of_alg_of_size (le_size_depth g) (hBControl.2.2.1 b)⟩) P.auxProof f
+      (fun b => ⟨hZMem b, sized_of_alg_of_size (le_size_depth g) (hBControl.2.2.1 b)⟩) P.coordinatesGenerateField f
       (sized_of_alg_of_size le_rfl hf)
   rcases hGBound F 𝒢 (g + 1) (g + 1) (depth g) (auxiliarySizeBound2 g) hfin.toFinset hn hRealizable8 (two_pow_depth_cut_le_level g)
     (by have h := Set.ncard_eq_toFinset_card _ hfin; rw [h] at hCardPow; exact hCardPow)

@@ -21,10 +21,10 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n C₀ : ℕ} (hA
 include hA in
 theorem _root_.ArithmeticCore.Scales.hasBoundedInputLifts_zero (a : ℕ) : ArithmeticCore.Scales.HasBoundedInputLifts d n C₀ 0 a 0 := by
   filter_upwards [ArithmeticCore.Scales.eventually_scale_bounds] with s hs 𝒮 V _ _
-  refine ⟨0, (IsRat.topPath hA).mono (by linarith [hs.t]) (by simp), ForMostGoodPrimes.of_forall2 (hs.errorBound_pos a).le fun p E hE => ?_⟩
-  have red : A.restrictValue p.1 0 = 0 := normOf_eq_zero.1 ((degree_reduce p.1 0).2.trans normOf_zero)
+  refine ⟨0, (IsRat.zero_of_estimates hA).mono (by linarith [hs.t]) (by simp), ForMostGoodPrimes.of_forall2 (hs.errorBound_pos a).le fun p E hE => ?_⟩
+  have red : A.reduceFiltration p.1 0 = 0 := normOf_eq_zero.1 ((reduce_firstMoment_and_norm p.1 0).2.trans normOf_zero)
   beta_reduce
-  rw [red, (𝒮 p).T.generator_zero_level E hE.1, ImportedHeightTransferSite.pushforward_zero, dist_self]
+  rw [red, (𝒮 p).T.generator_zero_level E hE.1, TowerTransport.pushforward_zero, dist_self]
   exact (hs.errorBound_pos a).le
 include h₀
 theorem _root_.ArithmeticCore.Scales.offCoordinateLift_of_bounded_lifts {j a c : ℕ} (h : ArithmeticCore.Scales.HasBoundedInputLifts d n C₀ j a c)
@@ -46,8 +46,8 @@ theorem _root_.ArithmeticCore.Scales.norm_le_two_of_good_coord_approx
     ArithmeticCore.Scales.eventually_goodPrimeCount_pos h₀] with s hat hG hP 𝒮 j hj k l ε G hk hε lift
   obtain ⟨p, hp⟩ := ForMostGoodPrimes.exists_of_lt_one lift hε hP
   obtain ⟨E, hE⟩ := hat k l hk p
-  have := norm_le_norm_add_dist (A.restrictValue p.1 G) ((𝒮 p).shiftIncrement ((𝒮 p).T.G j E))
-  rw [(degree_reduce p.1 G).2, (ImportedHeightTransferSite.pushforward_firstMoment_and_norm _ _).2] at this
+  have := norm_le_norm_add_dist (A.reduceFiltration p.1 G) ((𝒮 p).pushforward ((𝒮 p).T.G j E))
+  rw [(reduce_firstMoment_and_norm p.1 G).2, (TowerTransport.pushforward_firstMoment_and_norm _ _).2] at this
   linarith [hp E hE, hG (𝒮 p).T j hj E hE.1]
 include hA
 theorem _root_.ArithmeticCore.Scales.exists_rat_near_stabilizerProj (k c : ℕ) (hk : 2 ≤ k)
@@ -56,9 +56,9 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_near_stabilizerProj (k c : ℕ) 
     IsRat d z R (s.lam ^ c) → 4 * R ≤ s.lam ^ k → (∀ p, Invariant2 (pair2 B.X B.Y) (localLift p)) →
     ∃ w, IsRat d w (s.lam ^ k) (s.lam ^ C') ∧ dist w (stabilizerProj B.X w) ≤ s.invLambdaPow 2 ∧
       norm2 w ≤ 3 * norm2 z + s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) / 5 + 20 ∧ ForMostGoodPrimes (s.invLambdaPow 1) fun p =>
-        let e := 3 * dist (A.restrictValue p.1 z) ((𝒮 p).shiftIncrement (localLift p)) + 20
+        let e := 3 * dist (A.reduceFiltration p.1 z) ((𝒮 p).pushforward (localLift p)) + 20
         let u := cutBoxAtSix (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) B (localLift p)
-        dist (B.g 6 • A.restrictValue p.1 w) ((𝒮 p).shiftIncrement (stabilizerProj B.pointAtSix u)) ≤ e ∧ norm2 (fixedProj u) ≤ e ∧ norm2 (fixedProj (stabilizerProj B.pointAtSix u)) ≤ e) := by
+        dist (B.g 6 • A.reduceFiltration p.1 w) ((𝒮 p).pushforward (stabilizerProj B.pointAtSix u)) ≤ e ∧ norm2 (fixedProj u) ≤ e ∧ norm2 (fixedProj (stabilizerProj B.pointAtSix u)) ≤ e) := by
   obtain ⟨C₁, hScale40, hQ⟩ := ArithmeticCore.Scales.exists_rational_box_approx (n := n) hA h₀ k (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨c + C₁ + 1, by omega, ?_⟩
   filter_upwards [ArithmeticCore.Scales.eventually_scale_bounds,
@@ -118,16 +118,16 @@ theorem _root_.ArithmeticCore.Scales.one2 (a' : ℕ)
   · linarith [hs.hundred_mul_errorBound_succ_le a', hs.errorBound_antitone (show a' + 1 ≤ a₁ + a' + 2 by omega), hs.errorBound_pos (a' + 1)]
   obtain ⟨⟨hp₁, hp₂⟩, hp₃, hp₄, -⟩ := hp
   obtain ⟨E, hE⟩ := hat _ B.secondIndex (one_le_ex n j) p
-  have hz₀ : dist (A.restrictValue p.1 z) ((𝒮 p).shiftIncrement (localLift p)) ≤ 4 * (ε * s.lam) := by
+  have hz₀ : dist (A.reduceFiltration p.1 z) ((𝒮 p).pushforward (localLift p)) ≤ 4 * (ε * s.lam) := by
     have h₁ := controlled_approx_of_same_point p E hE
-    rw [← (𝒮 p).dist_pushforward, box_comm, ImportedHeightTransferSite.pushforward_add, ImportedHeightTransferSite.pushforward_smul, ImportedHeightTransferSite.pushforward_smul,
-      ImportedHeightTransferSite.pushforward_partitionElement _ (nondegenerate_coord2 hq _).1, dist_comm] at h₁
-    have h₂ := dist_box_eq_of_compatible (A.restrictValue p.1 (s.lambdaNNReal • G)) (s.lambdaNNReal • partitionValue (A.res p.1) B.X) (s.lambdaNNReal • (𝒮 p).shiftIncrement ((𝒮 p).T.G j E))
+    rw [← (𝒮 p).dist_pushforward, box_comm, TowerTransport.pushforward_add, TowerTransport.pushforward_smul, TowerTransport.pushforward_smul,
+      TowerTransport.pushforward_partitionElement _ (nondegenerate_coord2 hq _).1, dist_comm] at h₁
+    have h₂ := dist_box_le_add_dist (A.reduceFiltration p.1 (s.lambdaNNReal • G)) (s.lambdaNNReal • partitionValue (A.res p.1) B.X) (s.lambdaNNReal • (𝒮 p).pushforward ((𝒮 p).T.G j E))
       (s.lambdaNNReal • partitionValue (A.res p.1) B.X)
     rw [dist_self, ArithmeticModel.reduce_smul, MetricCone.dist_smul_smul, hs.lambdaNNReal, ← ArithmeticModel.reduce_smul] at h₂
     have h₃ := mul_le_mul_of_nonneg_left (hp₂ E hE) hl.le
-    linarith [dist_triangle4 (A.restrictValue p.1 z) (A.restrictValue p.1 (s.lambdaNNReal • G) ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) B.X)
-      (s.lambdaNNReal • (𝒮 p).shiftIncrement ((𝒮 p).T.G j E) ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) B.X) ((𝒮 p).shiftIncrement (localLift p))]
+    linarith [dist_triangle4 (A.reduceFiltration p.1 z) (A.reduceFiltration p.1 (s.lambdaNNReal • G) ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) B.X)
+      (s.lambdaNNReal • (𝒮 p).pushforward ((𝒮 p).T.G j E) ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) B.X) ((𝒮 p).pushforward (localLift p))]
   have hScaledErrorAOne := mul_le_mul_of_nonneg_right (hs.hundred_mul_errorBound_le_of_lt (show a₁ < a₁ + a' + 2 by omega)) hl.le
   have hScaledErrorASucc := mul_le_mul_of_nonneg_right (hs.hundred_mul_errorBound_le_of_lt (show a' + 1 < a₁ + a' + 2 by omega)) hl.le
   have hScaledErrorA := mul_le_mul_of_nonneg_right (hs.hundred_mul_errorBound_succ_le a') hl.le

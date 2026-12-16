@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs monotone value-preserving maps from the completed lattice to subobjects that
-agree with level subobjects on generated elements, and proves such maps are unique,
-contracting, and compatible with constants.
+For infinite K, constructs monotone value-preserving F from ApproximableFamily Λ M
+to M.Sub Unit extending scaled levelSub on tail generators. Proves F is unique and
+nonexpansive, preserves ⊤ and ⊥, and sends constantLift Λ S to c.cellSplit Unit S.
 -/
 
 module
@@ -26,7 +26,7 @@ theorem smul_smul_zPrime (c : CellDecomposition M) (a b : ℕ) : ((c.smul a).smu
   rw [smul_snd_filtration, smul_snd_filtration, smul_snd_filtration, ← mul_smul, Nat.cast_mul]
 
 def levelSub (Λ : FrobeniusData K) (f : ℕ) (s : OnePoint K) (c : CellDecomposition M) (𝔟 : SaturatedFamily M) : M.Sub Unit :=
-  𝔟.gradedJetSpace (chartMatrix (Λ.exists_root_of_pow_eq f s)) c
+  𝔟.gradedJetSpace (chartMatrix (Λ.down f s)) c
 
 theorem levelSub_congr {f : ℕ} {s : OnePoint K} {c c' : CellDecomposition M} (𝔟 : SaturatedFamily M) (hz : c'.z =
     c.z) (hz' : c'.z' = c.z') :
@@ -42,7 +42,7 @@ theorem levelSub_succ_pull (f : ℕ) (s : OnePoint K) (c : CellDecomposition M) 
 
 variable [Infinite K]
 
-theorem nonempty_lift_int (f k : ℕ) (𝔟 : SaturatedFamily M) (h : 𝔟.HasFiniteDegree) : ∃ otherFamily2 h',
+theorem exists_level_lift (f k : ℕ) (𝔟 : SaturatedFamily M) (h : 𝔟.HasFiniteDegree) : ∃ otherFamily2 h',
     ApproximableFamily.gen Λ (f + k) otherFamily2 h' = ApproximableFamily.gen Λ f 𝔟 h ∧
     ∀ s c, levelSub Λ (f + k) s (c.smul (Λ.q ^ k)) otherFamily2 = levelSub Λ f s c 𝔟 := by
   induction k with
@@ -55,13 +55,13 @@ theorem nonempty_lift_int (f k : ℕ) (𝔟 : SaturatedFamily M) (h : 𝔟.HasFi
     rw [← e', ← levelSub_succ_pull (f + k) s]
     exact levelSub_congr _ (by rw [smul_smul_z, pow_succ']) (by rw [smul_smul_zPrime, pow_succ'])
 
-def four_point_height_bound (Λ : FrobeniusData K) (M : FiniteRankModel.{0} K) (j : ℕ) : Set (ApproximableFamily Λ M) :=
+def tailGenerators (Λ : FrobeniusData K) (M : FiniteRankModel.{0} K) (j : ℕ) : Set (ApproximableFamily Λ M) :=
     {x | ∃ i 𝔟 h, x = ApproximableFamily.gen Λ (j + i) 𝔟 h}
 
-theorem mem_closure_tail (j : ℕ) (x : ApproximableFamily Λ M) : x ∈ ValuedLattice.valClosure (four_point_height_bound Λ M j) :=
+theorem mem_closure_tail (j : ℕ) (x : ApproximableFamily Λ M) : x ∈ ValuedLattice.valClosure (tailGenerators Λ M j) :=
     fun ε hε => by
   obtain ⟨f, 𝔟, h, controlled_approx_of_same_point⟩ := x.2 _ (half_pos hε)
-  obtain ⟨otherFamily2, h', e, -⟩ := nonempty_lift_int (Λ := Λ) f j 𝔟 h
+  obtain ⟨otherFamily2, h', e, -⟩ := exists_level_lift (Λ := Λ) f j 𝔟 h
   rw [Nat.add_comm] at e
   exact ⟨ApproximableFamily.gen Λ f 𝔟 h, ⟨f, otherFamily2, h', e.symm⟩,
     ((ApproximableFamily.dist_le_iff_forall x (ApproximableFamily.gen Λ f 𝔟 h) _).2 controlled_approx_of_same_point).trans_lt
@@ -93,7 +93,7 @@ theorem exists_level_extension (j : ℕ) (s : OnePoint K) (c : CellDecomposition
       ApproximableFamily.gen Λ (j + (i + k)) otherFamily2 h' ∧
       levelSub Λ (j + i) s (c.smul (Λ.q ^ i)) 𝔟 = levelSub Λ (j + (i + k)) s (c.smul (Λ.q ^ (i + k))) otherFamily2 := by
     intro i 𝔟 h k
-    obtain ⟨otherFamily2, h', e, e'⟩ := nonempty_lift_int (Λ := Λ) (j + i) k 𝔟 h
+    obtain ⟨otherFamily2, h', e, e'⟩ := exists_level_lift (Λ := Λ) (j + i) k 𝔟 h
     refine ⟨otherFamily2, h', by rw [← e, Nat.add_assoc], ?_⟩
     rw [← e', Nat.add_assoc]
     exact levelSub_congr _ (by rw [smul_smul_z, pow_add, mul_comm]) (by rw [smul_smul_zPrime, pow_add, mul_comm])
@@ -101,21 +101,21 @@ theorem exists_level_extension (j : ℕ) (s : OnePoint K) (c : CellDecomposition
     ⟨hF.2, fun i 𝔟 h => hF.1 _ _ ⟨i, 𝔟, h, rfl, rfl⟩⟩
   · rintro _ _ _ _ ⟨i, 𝔟, h, rfl, rfl⟩ ⟨k, otherFamily2, h', rfl, rfl⟩
     obtain ⟨𝔠, _, e₁, e₂⟩ := lift (i := i) (h := h) k
-    obtain ⟨liftIndex2, _, e₁', e₂'⟩ := lift (i := k) (h := h') i
+    obtain ⟨liftedFamily, _, e₁', e₂'⟩ := lift (i := k) (h := h') i
     rw [e₁, e₂, e₁', e₂', Nat.add_comm k i]
     exact rel_levelSub_le_rel_gen _ _ _ _ _
   · intro x ε hε
-    obtain ⟨_, ⟨i, 𝔟, h, rfl⟩, controlled_approx_of_same_point⟩ := mem_closure_tail j x ε hε
-    exact ⟨_, ⟨_, i, 𝔟, h, rfl, rfl⟩, controlled_approx_of_same_point⟩
+    obtain ⟨_, ⟨i, 𝔟, h, rfl⟩, hApprox⟩ := mem_closure_tail j x ε hε
+    exact ⟨_, ⟨_, i, 𝔟, h, rfl, rfl⟩, hApprox⟩
   · rintro _ _ ⟨i, 𝔟, h, rfl, rfl⟩
     rw [ApproximableFamily.val_gen, FiniteRankModel.val_eq_dim, levelSub, SaturatedFamily.dim_gradedJetSpace (det_ne_zero2 _)]
 
 theorem eq_of_monotone_agree_on_gen (j : ℕ) {L : Type*} [CompleteValuedLattice L] {F G : ApproximableFamily Λ M →
     L} (hF : Monotone F) (hG : Monotone G)
-    (weightedSlopeSum : ∀ x, val (F x) = val x) (hGPreservesVal : ∀ x, val (G x) = val x)
+    (hFPreservesVal : ∀ x, val (F x) = val x) (hGPreservesVal : ∀ x, val (G x) = val x)
     (h : ∀ i 𝔟 h, F (ApproximableFamily.gen Λ (j + i) 𝔟 h) = G (ApproximableFamily.gen Λ (j + i) 𝔟 h)) (x :
         ApproximableFamily Λ M) : F x = G x :=
-  ValuedLattice.eq_of_agree_on_dense (mem_closure_tail j) (ValuedLattice.valDist_map_le hF weightedSlopeSum)
+  ValuedLattice.eq_of_agree_on_dense (mem_closure_tail j) (ValuedLattice.valDist_map_le hF hFPreservesVal)
       (ValuedLattice.valDist_map_le hG hGPreservesVal)
     (by rintro _ ⟨i, 𝔟, h', rfl⟩; exact h i 𝔟 h') x
 
@@ -130,22 +130,22 @@ include hF
 theorem dist_map_le (x y : ApproximableFamily Λ M) : ValuedLattice.dist2 (F x) (F y) ≤ ValuedLattice.dist2 x y :=
     ValuedLattice.valDist_map_le F.mono hF.val x y
 
-theorem top : F ⊤ = ⊤ := CompleteValuedLattice.eq_top_of_total_le ((hF.val ⊤).trans ApproximableFamily.lattice_unitDim_eq).ge
+theorem top : F ⊤ = ⊤ := CompleteValuedLattice.eq_top_of_total_le ((hF.val ⊤).trans ApproximableFamily.lattice_mass_eq).ge
 
-theorem map_const_bot : F ⊥ = ⊥ := Filtration2.map_bot_of_val_eq F hF.val
+theorem map_bot : F ⊥ = ⊥ := Filtration2.map_bot_of_val_eq F hF.val
 
 theorem map_gen_base (𝔟 : SaturatedFamily M) (h : 𝔟.HasFiniteDegree) : F (ApproximableFamily.gen Λ j 𝔟 h) = levelSub Λ j s c 𝔟 :=
   (hF.gen 0 𝔟 h).trans (levelSub_smul_pow_zero j s c 𝔟)
 
-theorem constantLift (S : M.Sub Unit) : F (ApproximableFamily.constantLift Λ S) = c.cellClosure Unit S := by
+theorem constantLift (S : M.Sub Unit) : F (ApproximableFamily.constantLift Λ S) = c.cellSplit Unit S := by
   rw [const_eq_gen j, hF.map_gen_base, levelSub, SaturatedFamily.gradedJetSpace_const (det_ne_zero2 _)]
 
-theorem smul_pow_eval_eq (i : ℕ) (S : M.Sub Unit) : (c.smul (Λ.q ^ i)).cellClosure Unit S = c.cellClosure Unit S := by
+theorem cellSplit_smul_pow (i : ℕ) (S : M.Sub Unit) : (c.smul (Λ.q ^ i)).cellSplit Unit S = c.cellSplit Unit S := by
   rw [← hF.constantLift, const_eq_gen (j + i), hF.gen, levelSub, SaturatedFamily.gradedJetSpace_const (det_ne_zero2 _)]
 
 theorem map_le_of_le_const {A : M.Sub Unit} (hA : Filtration2.IsCellSplit c.z c.z' A) {x : ApproximableFamily Λ M}
     (hx : x ≤ ApproximableFamily.constantLift Λ A) : F x ≤ A :=
-  (F.mono hx).trans_eq ((hF.constantLift A).trans (c.cellClosure_of_isCellSplit hA))
+  (F.mono hx).trans_eq ((hF.constantLift A).trans (c.cellSplit_of_isCellSplit hA))
 end IsLevelExtension
 
 end LocalModels.LevelMap

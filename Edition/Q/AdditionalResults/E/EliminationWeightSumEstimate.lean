@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the product of the elimination length and degree by a multiple of a positive sum of
-truncated decreasing weights.
+For naturals with δ, W, s > 0, N ≤ Ms, and δW ≤ 2N, proves the truncated sum S = ∑
+(s - iW) over i < δ has S > 0 and δN ≤ 8(M + 1)² S using κ = min(δ, ⌊s/(2W)⌋ + 1).
 -/
 
 module
@@ -42,7 +42,7 @@ theorem weight_sum_pos_and_degree_bound {δ W s M N : ℕ} (hδ : 0 < δ) (hW : 
     have : 2 * M ≤ 8 * (M + 1) ^ 2 := by nlinarith
     calc M * (2 * S) = (2 * M) * S := by ring
       _ ≤ _ := Nat.mul_le_mul_right _ this
-  rcases Nat.lt_or_ge (s / (2 * W) + 1) δ with hlt | hNegOne2
+  rcases Nat.lt_or_ge (s / (2 * W) + 1) δ with hlt | hDeltaLe
   · have hKappaEq : κ = s / (2 * W) + 1 := by omega
     have hSLtKappaMul : s < κ * (2 * W) := by
       rw [hKappaEq, Nat.add_mul, one_mul]; exact Nat.lt_div_mul_add (by omega)

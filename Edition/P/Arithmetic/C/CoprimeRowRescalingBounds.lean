@@ -194,8 +194,8 @@ theorem ArithmeticCore.UniformSelection.Approximation3.approximation_over_prime_
   unfold ArithmeticCore.UniformSelection.Approximation3.PivotReductionOfNormalization ArithmeticCore.UniformSelection.Approximation3.PivotWittReduction ArithmeticCore.UniformSelection.Approximation3.HasWittReduction
   intro hNormAux hpPrime R _ _ s m W V q hqV hqW e i₀ N he hNBound
   obtain ⟨hc1, hChartWeightBound, hc3⟩ := ArithmeticCore.UniformSelection.AuxVar.chartPolynomial p K s m R e i₀ q
-  have hWittWeightBound : WeightedDegeneration (chartVariableWeight p) W (wittPowerSubstitution p R m e i₀ q) := hc1 W hqW
-  have hRowWeightBound : WeightedDegeneration (rowPrimePowerWeight p i₀) (min N W) (wittPowerSubstitution p R m e i₀ q) := fun b hb =>
+  have hWittWeightBound : WeightedDegreeAtMost (chartVariableWeight p) W (wittPowerSubstitution p R m e i₀ q) := hc1 W hqW
+  have hRowWeightBound : WeightedDegreeAtMost (rowPrimePowerWeight p i₀) (min N W) (wittPowerSubstitution p R m e i₀ q) := fun b hb =>
     le_min (hNBound b hb) ((chart_row_weight_le_full_weight p i₀ b).trans (hWittWeightBound b hb))
   obtain ⟨exponents5, het⟩ : ∃ exponents5 : Fin s → ℕ, ∀ i, exponents5 i = (e i % (p : ℤ) ^ m).toNat := ⟨_, fun _ => rfl⟩
   obtain ⟨e', hExponentEq⟩ := exists_inverse_mod_prime_pow p m (e i₀) he

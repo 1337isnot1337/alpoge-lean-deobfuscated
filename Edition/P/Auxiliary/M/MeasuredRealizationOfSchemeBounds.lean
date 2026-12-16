@@ -1,7 +1,7 @@
 /- Reading edition
-Derives measured realizations from nested power bounds, identifies volumes and relative
-values with scheme evaluations, and establishes scaling laws and a path replacement
-estimate.
+Under ChainClosure Q and model hypotheses, builds Realization Q f from
+AdmissibleFunctionalBelow, points in R.T.X from Gaussian bounds, and lifted actions. Proves
+p-adic scaling for prime Δ ℓ, trivial scaling for J, and column-replacement bounds by J.
 -/
 
 module
@@ -23,43 +23,43 @@ universe u
 
 variable {N : Type} [SizedIndex N] [DecidableEq N] {Q : PartitionPath N → Prop} {J f : Functional N} {Δ : ℕ → Functional N}
 
-theorem nonempty_realization (hQ : ChainClosure Q) (h : importedIsModel Q J Δ) (hf : NestedPowerBound Q J f) :
+theorem nonempty_realization (hQ : ChainClosure Q) (h : IsPartitionModel Q J Δ) (hf : AdmissibleFunctionalBelow Q J f) :
     Nonempty (Realization Q f) :=
-  (hf.toShiftData2 hQ h).exists_realization_of_equivalence.map NestedPowerBound.toNestedRealization
+  (hf.toShiftData2 hQ h).real_nonempty.map AdmissibleFunctionalBelow.toNestedRealization
 
 namespace Realization
 variable (R : Realization Q f) (hQ : ChainClosure Q)
 theorem U_mem_lattice {x : PartitionPath N} (hx : Q x) : R.U x ∈ R.T.L Unit := by
   simpa only [Closed2.shift_zero (R.mem x hx)] using R.gen.1 (⟨x, hx⟩, 0)
-private theorem volume_shift_U {x : PartitionPath N} (hx : Q x) (hf : BoxEstimates Q f) (ϑ : ℝ) :
-    R.T.toMeasuredLattice.volume3 (R.T.scale2 (-ϑ) (R.U x)) = ϑ := by
-  have := R.value (Scheme2.diagonal2 (fun _ : Unit => x) fun _ => ϑ) (Scheme2.isStandard_diagonal (fun _ => hx) _)
+private theorem volume_shift_U {x : PartitionPath N} (hx : Q x) (hf : IsAdmissibleFunctional Q f) (ϑ : ℝ) :
+    R.T.toMeasuredLattice.relativeVolume (R.T.scale2 (-ϑ) (R.U x)) = ϑ := by
+  have := R.value (PathScheme.diagonal (fun _ : Unit => x) fun _ => ϑ) (PathScheme.isStandard_diagonal (fun _ => hx) _)
   rw [hf.diag _ _ fun _ => hx, Fintype.sum_unique] at this
-  simpa only [Scheme2.diagonal2, SubmoduleModel.Sub.span_one_unit] using this
+  simpa only [PathScheme.diagonal, SubmoduleModel.Sub.span_one_unit] using this
 private theorem volume_sup_shift_U {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (β β' : ℝ) :
-    R.T.toMeasuredLattice.volume3 (R.T.scale2 (-β) (R.U x) ⊔ R.T.scale2 (-β') (R.U x')) =
-        f (Scheme2.eq_zero_of_zsmul_eq_zero x β x' β') := by
-  rw [← R.value _ (Scheme2.admissible_weighted_pair hx hx' β β'), SubmoduleModel.Sub.span_bool_eq_sup]
+    R.T.toMeasuredLattice.relativeVolume (R.T.scale2 (-β) (R.U x) ⊔ R.T.scale2 (-β') (R.U x')) =
+        f (PathScheme.weightedPair x β x' β') := by
+  rw [← R.value _ (PathScheme.admissible_weighted_pair hx hx' β β'), SubmoduleModel.Sub.span_bool_eq_sup]
   exact congrArg _ (congrArg₂ _ (SubmoduleModel.Sub.mapVector_one _).symm (SubmoduleModel.Sub.mapVector_one _).symm)
-theorem rel_U_level {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (hf : BoxEstimates Q f) (ϑ : ℝ) :
-    (R.T.rel (R.U x) (R.T.scale2 (-ϑ) (R.U x'))).toReal = f (Scheme2.pair2 x x' ϑ) - ϑ := by
+theorem rel_U_level {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (hf : IsAdmissibleFunctional Q f) (ϑ : ℝ) :
+    (R.T.rel (R.U x) (R.T.scale2 (-ϑ) (R.U x'))).toReal = f (PathScheme.pairOfPaths x x' ϑ) - ϑ := by
   have := R.volume_sup_shift_U hx hx' 0 ϑ
   rw [neg_zero, Closed2.shift_zero (R.mem x hx)] at this
   rw [Closed2.rel_toReal (R.U_mem_lattice hx) (Closed2.shift_mem_lattice _ (R.U_mem_lattice hx')), this, R.volume_shift_U hx' hf]
   rfl
-private theorem lattice_rel_shift_U {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (hf : BoxEstimates Q f) (r : ℝ) :
+private theorem lattice_rel_shift_U {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (hf : IsAdmissibleFunctional Q f) (r : ℝ) :
     ValuedLattice.rel (⟨_, R.U_mem_lattice hx⟩ : R.T.L Unit) (ShiftValuedLattice.shift r ⟨_, R.U_mem_lattice hx'⟩) =
-        f (Scheme2.pair2 x x' r) - r := by
+        f (PathScheme.pairOfPaths x x' r) - r := by
   have e : (ShiftValuedLattice.shift r ⟨_, R.U_mem_lattice hx'⟩ : R.T.L Unit) = ⟨_, Closed2.shift_mem_lattice (-r)
       (R.U_mem_lattice hx')⟩ :=
-    Subtype.ext ((R.T.tensorPowEqShift (-r) ⟨_, R.U_mem_lattice hx'⟩).trans (by rw [neg_neg]; rfl)).symm
+    Subtype.ext ((R.T.scale_eq_neg_shift (-r) ⟨_, R.U_mem_lattice hx'⟩).trans (by rw [neg_neg]; rfl)).symm
   have := ValuedLattice.val_sup_add_val_inf2 (⟨_, R.U_mem_lattice hx⟩ : R.T.L Unit) ⟨_,
       Closed2.shift_mem_lattice (-r) (R.U_mem_lattice hx')⟩
   rw [← R.rel_U_level hx hx' hf, Closed2.rel_toReal (R.U_mem_lattice hx) (Closed2.shift_mem_lattice _
       (R.U_mem_lattice hx')), e, ValuedLattice.rel]
   exact sub_eq_sub_iff_add_eq_add.2 this.symm
-private theorem integrable_rel_of_gaussian_bound {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (hf : BoxEstimates Q f) {d : ℝ}
-    (h : ∀ r, f (Scheme2.pair2 x x' r) - r ≤ gaussianHinge d r) : IntegrableOn (fun r =>
+private theorem integrable_rel_of_gaussian_bound {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (hf : IsAdmissibleFunctional Q f) {d : ℝ}
+    (h : ∀ r, f (PathScheme.pairOfPaths x x' r) - r ≤ gaussianHinge d r) : IntegrableOn (fun r =>
       ValuedLattice.rel (⟨_, R.U_mem_lattice hx⟩ : R.T.L Unit) (ShiftValuedLattice.shift r ⟨_, R.U_mem_lattice hx'⟩)) (Set.Ioi 0) := by
   simp only [R.lattice_rel_shift_U hx hx' hf]
   refine integrableOn_of_le_gaussianHinge (fun r r' hr => ?_) (fun r => sub_nonneg.2 (hf.le_value_tower hx hx' r)) h
@@ -67,41 +67,41 @@ private theorem integrable_rel_of_gaussian_bound {x x' : PartitionPath N} (hx : 
   exact ENNReal.toReal_mono (Closed2.rel_ne_top_of_mem_lattice (R.U_mem_lattice hx) (Closed2.shift_mem_lattice _ (R.U_mem_lattice hx')))
     (R.T.rel_anti_right _ (Closed2.shift_antitone (neg_le_neg hr) (R.mem x' hx')))
 include hQ in
-theorem exists_point_of_gaussian_bound (hf : BoxEstimates Q f)
-    (hp : ∀ I x x' ϑ, Q x → Q x' → PartitionPath.Comparable3 I x x' →
-      f (Scheme2.pair2 x x' ϑ) ≤ ϑ + gaussianHinge (PartitionPath.quantileDist I x x') ϑ) {x : PartitionPath N} (hx : Q x) :
-    ∃ n : R.T.X, n.pt.1 = R.U x ∧ R.T.toMeasuredLattice.volume3 (R.U x) = 0 := by
+theorem exists_point_of_gaussian_bound (hf : IsAdmissibleFunctional Q f)
+    (hp : ∀ I x x' ϑ, Q x → Q x' → PartitionPath.ComparableOn I x x' →
+      f (PathScheme.pairOfPaths x x' ϑ) ≤ ϑ + gaussianHinge (PartitionPath.quantileDist I x x') ϑ) {x : PartitionPath N} (hx : Q x) :
+    ∃ n : R.T.X, n.pt.1 = R.U x ∧ R.T.toMeasuredLattice.relativeVolume (R.U x) = 0 := by
   have e : (ShiftValuedLattice.base : R.T.L Unit) = ⟨_, R.U_mem_lattice hQ.zero⟩ :=
     Subtype.ext ((SubmoduleModel.Sub.pow_unit _).trans R.U_zero.symm)
   refine ⟨⟨⟨_, R.U_mem_lattice hx⟩, fun s hs => ?_, ?_, ?_⟩, rfl, ?_⟩
   · have := Closed2.shift_antitone (neg_nonpos.2 hs) (R.mem x hx)
-    rwa [Closed2.shift_zero (R.mem x hx), R.T.tensorPowEqShift (-s) ⟨_, R.U_mem_lattice hx⟩, neg_neg] at this
+    rwa [Closed2.shift_zero (R.mem x hx), R.T.scale_eq_neg_shift (-s) ⟨_, R.U_mem_lattice hx⟩, neg_neg] at this
   · exact e ▸ R.integrable_rel_of_gaussian_bound hx hQ.zero hf fun r => (hQ.tower_zero_bounds hp hx r).1
   · exact e ▸ R.integrable_rel_of_gaussian_bound hQ.zero hx hf fun r => (hQ.tower_zero_bounds hp hx r).2
   · simpa only [neg_zero, Closed2.shift_zero (R.mem x hx)] using R.volume_shift_U hx hf 0
 include hQ in
-theorem exists_point_of_nested_bound (h : importedIsModel Q J Δ) (hf : NestedPowerBound Q J f) {x : PartitionPath N} (hx : Q x) :
-    ∃ n : R.T.X, n.pt.1 = R.U x ∧ R.T.toMeasuredLattice.volume3 (R.U x) = 0 :=
-  R.exists_point_of_gaussian_bound hQ hf.additionLawsExistIff (hf.tower_height_le h) hx
+theorem exists_point_of_nested_bound (h : IsPartitionModel Q J Δ) (hf : AdmissibleFunctionalBelow Q J f) {x : PartitionPath N} (hx : Q x) :
+    ∃ n : R.T.X, n.pt.1 = R.U x ∧ R.T.toMeasuredLattice.relativeVolume (R.U x) = 0 :=
+  R.exists_point_of_gaussian_bound hQ hf.functional_axioms (hf.tower_height_le h) hx
 include hQ in
-private theorem volume_join_shifted_unit_eq {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : Scheme2 N ρ κ)
+private theorem volume_join_shifted_unit_eq {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : PathScheme N ρ κ)
     (hx : ∀ i, Q (s.x i)) (φ : ℝ) :
-    R.T.toMeasuredLattice.volume3 (R.T.joinShiftedUnit φ (SubmoduleModel.Sub.span_bounded_elements_eq_top s.v fun i =>
-        R.T.scale2 (-s.β i) (R.U (s.x i)))) = f (s.joinShiftedUnit φ) := by
-  rw [← R.value _ (Scheme2.admissible_append_identity hQ.zero hx φ), Closed2.joinShiftedUnit,
+    R.T.toMeasuredLattice.relativeVolume (R.T.joinShiftedUnit φ (SubmoduleModel.Sub.matrixCombination s.v fun i =>
+        R.T.scale2 (-s.β i) (R.U (s.x i)))) = f (s.appendIdentity φ) := by
+  rw [← R.value _ (PathScheme.admissible_append_identity hQ.zero hx φ), Closed2.joinShiftedUnit,
       Closed2.shift_pow _ (R.U_zero ▸ R.mem _ hQ.zero),
     ← SubmoduleModel.Sub.span_one_eq_pow, ← SubmoduleModel.Sub.columnSpan_fromCols]
   congr 2
   funext i
-  cases i <;> simp [Scheme2.joinShiftedUnit, R.U_zero]
+  cases i <;> simp [PathScheme.appendIdentity, R.U_zero]
 include hQ in
-theorem volume_span_shift_scale {integerShift : Type} (x x' : integerShift → PartitionPath N) (hx : ∀ a, Q (x a)) (hx' : ∀ a, Q (x' a))
-    (z : ∃ a, x a = PartitionPath.topPath ∧ x' a = PartitionPath.topPath) (c : ℝ)
-    (e : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → integerShift) (β : κ → ℝ),
+theorem volume_span_shift_scale {PathIdx : Type} (x x' : PathIdx → PartitionPath N) (hx : ∀ a, Q (x a)) (hx' : ∀ a, Q (x' a))
+    (z : ∃ a, x a = PartitionPath.zeroPath ∧ x' a = PartitionPath.zeroPath) (c : ℝ)
+    (e : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → PathIdx) (β : κ → ℝ),
       HasStandardBasisColumns v → f ⟨v, fun i => x' (a i), fun i => c * β i⟩ = c * f ⟨v, fun i => x (a i), β⟩) (hc : 0 < c)
-    {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (hWitness : IsRightInvertible v) (a : κ → integerShift) (β : κ → ℝ) :
-    R.T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.T.scale2 (c * β i) (R.U (x' (a i)))) =
-      c * R.T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i =>
+    {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (hWitness : IsRightInvertible v) (a : κ → PathIdx) (β : κ → ℝ) :
+    R.T.toMeasuredLattice.relativeVolume (SubmoduleModel.Sub.matrixCombination v fun i => R.T.scale2 (c * β i) (R.U (x' (a i)))) =
+      c * R.T.toMeasuredLattice.relativeVolume (SubmoduleModel.Sub.matrixCombination v fun i =>
           R.T.scale2 (β i) (R.U (x (a i)))) := by
   classical
   obtain ⟨a₀, h₀, h₀'⟩ := z
@@ -112,12 +112,12 @@ theorem volume_span_shift_scale {integerShift : Type} (x x' : integerShift → P
   have h₁ := R.volume_join_shifted_unit_eq hQ ⟨v, fun i => x (a i), fun i => -β i⟩ (fun i => hx _) φ
   have h₂ := R.volume_join_shifted_unit_eq hQ ⟨v, fun i => x' (a i), fun i => -(c * β i)⟩ (fun i => hx' _) (c * φ)
   have h₃ := e (Matrix.fromCols v 1) (Sum.elim a fun _ => a₀) (Sum.elim (fun i => -β i) fun _ => -φ)
-    (Scheme2.admissible_append_identity (s := ⟨v, fun i => x (a i), β⟩) hQ.zero (fun i => hx _) φ).2
+    (PathScheme.admissible_append_identity (s := ⟨v, fun i => x (a i), β⟩) hQ.zero (fun i => hx _) φ).2
   simp only [neg_neg] at h₁ h₂
-  simp only [Function.comp_apply, id, h₁, h₂, Scheme2.joinShiftedUnit]
+  simp only [Function.comp_apply, id, h₁, h₂, PathScheme.appendIdentity]
   convert h₃.symm using 5 with i i i <;> cases i <;> simp [h₀, h₀']
 include hQ in
-theorem exists_lifted_group_action (hf : BoxEstimates Q f) :
+theorem exists_lifted_group_action (hf : IsAdmissibleFunctional Q f) :
     ∃ a : R.T.GroupAction2 (finiteRenamingGroup N), ∀ (g : finiteRenamingGroup N) x, Q x → a.app g (R.U x) = R.U (x.move g.1) := by
   obtain ⟨a, ha⟩ := R.T.exists_lifted_group_action _ R.gen
     (fun (g : finiteRenamingGroup N) (p : {x // Q x} × ℝ) => (⟨p.1.1.move g.1, hQ.move p.1.2 g.2⟩, p.2)) (fun _ => rfl)
@@ -138,26 +138,26 @@ theorem exists_lifted_group_action (hf : BoxEstimates Q f) :
 
 section Scalar
 variable {q : ℤ} {t : ℝ}
-  (H : ∀ s : Scheme2 N Unit Bool, s.IsStandard Q → (s.scaleColumn true q t).IsStandard Q → f (s.scaleColumn true q t) = f s)
+  (H : ∀ s : PathScheme N Unit Bool, s.IsStandard Q → (s.scaleColumn true q t).IsStandard Q → f (s.scaleColumn true q t) = f s)
 include H
 private theorem volume_sup_smul_shift_eq {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (β β' : ℝ) :
-    R.T.toMeasuredLattice.volume3 (R.T.scale2 (-β) (R.U x) ⊔ (R.T.scale2 (-(β' + t)) (R.U x')).smul q) =
-      R.T.toMeasuredLattice.volume3 (R.T.scale2 (-β) (R.U x) ⊔ R.T.scale2 (-β') (R.U x')) := by
-  have hs := Scheme2.admissible_weighted_pair hx hx' β β'
-  have hs' : ((Scheme2.eq_zero_of_zsmul_eq_zero x β x' β').scaleColumn true q t).IsStandard Q := ⟨hs.1, fun _ => ⟨false, fun _ => rfl⟩⟩
+    R.T.toMeasuredLattice.relativeVolume (R.T.scale2 (-β) (R.U x) ⊔ (R.T.scale2 (-(β' + t)) (R.U x')).smul q) =
+      R.T.toMeasuredLattice.relativeVolume (R.T.scale2 (-β) (R.U x) ⊔ R.T.scale2 (-β') (R.U x')) := by
+  have hs := PathScheme.admissible_weighted_pair hx hx' β β'
+  have hs' : ((PathScheme.weightedPair x β x' β').scaleColumn true q t).IsStandard Q := ⟨hs.1, fun _ => ⟨false, fun _ => rfl⟩⟩
   rw [R.volume_sup_shift_U hx hx', ← H _ hs hs', ← R.value _ hs', SubmoduleModel.Sub.span_bool_eq_sup,
       SubmoduleModel.Sub.smul_eq_map_smul_one, ← SubmoduleModel.Sub.mapVector_const_eq_map_smul_one]
-  simp [Scheme2.scaleColumn, Scheme2.eq_zero_of_zsmul_eq_zero, SubmoduleModel.Sub.mapVector_one]
+  simp [PathScheme.scaleColumn, PathScheme.weightedPair, SubmoduleModel.Sub.mapVector_one]
 include hQ
 private theorem is_eigen_U {x : PartitionPath N} (hx : Q x) : R.T.IsEigen q t (R.U x) := by
   have hC := R.mem x hx
   have hL := R.U_mem_lattice hx
-  have hA := Closed2.smul_mem_C q (R.T.tensorPow_mem (-t) _ hC)
+  have hA := Closed2.smul_mem_C q (R.T.scale_mem (-t) _ hC)
   have h₁ : (R.T.scale2 (-t) (R.U x)).smul q ≤ R.U x := by
     have e := R.volume_sup_smul_shift_eq H hx hx 0 0
     rw [neg_zero, zero_add, Closed2.shift_zero hC, sup_idem, sup_comm] at e
     exact le_sup_left.trans (Closed2.eq_of_le_of_volume_ge hL
-      (R.T.map3 _ _ (Closed2.shift_mem_lattice _ hL) _ hL) le_sup_right e.le).ge
+      (R.T.map_sup_mem _ _ (Closed2.shift_mem_lattice _ hL) _ hL) le_sup_right e.le).ge
   have h₂ : R.U x ≤ (R.T.scale2 (-t) (R.U x)).smul q := Closed2.le_of_le_joinShiftedUnit hC hA fun φ => by
     have e := R.volume_sup_smul_shift_eq H hQ.zero hx (-φ) 0
     rw [neg_neg, neg_zero, zero_add, Closed2.shift_zero hC, R.U_zero, ← SubmoduleModel.Sub.pow_unit R.T.o, sup_comm,
@@ -167,29 +167,29 @@ private theorem is_eigen_U {x : PartitionPath N} (hx : Q x) : R.T.IsEigen q t (R
       (sup_le_sup_right h₁ _) e.ge).ge
   refine ⟨hC, ?_⟩
   nth_rw 2 [le_antisymm h₂ h₁]
-  rw [Closed2.shift_smul _ _ (R.T.tensorPow_mem _ _ hC), ← Closed2.shift_add5 _ _ hC, add_neg_cancel, Closed2.shift_zero hC]
+  rw [Closed2.shift_smul _ _ (R.T.scale_mem _ _ hC), ← Closed2.shift_add5 _ _ hC, add_neg_cancel, Closed2.shift_zero hC]
 private theorem smul_eq_shift_of_mem_closed {ι : Type} [Fintype ι] {S : R.T.Sub ι} (hS : S ∈ R.T.C ι) : S.smul q = R.T.scale2 t S :=
   ((R.U_zero ▸ R.is_eigen_U hQ H hQ.zero : R.T.IsEigen q t R.T.o).of_generated_mem_C R.gen
     (fun p => (R.is_eigen_U hQ H p.1.2).scale2 p.2) hS).eq
 end Scalar
 end Realization
-theorem Realization.place_tree_compatible {ℓ : ℕ} (hℓ : ℓ.Prime) (R : Realization Q (Δ ℓ)) (hQ : ChainClosure Q)
-    (h : importedIsModel Q J Δ) :
+theorem Realization.is_padic_scaling {ℓ : ℕ} (hℓ : ℓ.Prime) (R : Realization Q (Δ ℓ)) (hQ : ChainClosure Q)
+    (h : IsPartitionModel Q J Δ) :
     R.T.isPadicScaling ℓ :=
-  Closed2.prime_property (fun _ hS => R.smul_eq_shift_of_mem_closed hQ (fun s => h.transfer_prime_family_laws.prime ℓ hℓ s true) hS) hℓ
-theorem Realization.is_trivial_scaling (R : Realization Q J) (hQ : ChainClosure Q) (h : importedIsModel Q J Δ) :
+  Closed2.isPadicScaling_of_prime (fun _ hS => R.smul_eq_shift_of_mem_closed hQ (fun s => h.primeDefects.prime ℓ hℓ s true) hS) hℓ
+theorem Realization.is_trivial_scaling (R : Realization Q J) (hQ : ChainClosure Q) (h : IsPartitionModel Q J Δ) :
     R.T.isTrivialScaling := by
   intro ι _ _ S hS q hq
   rw [← SubmoduleModel.Sub.smul_eq_map_smul_one, R.smul_eq_shift_of_mem_closed hQ (fun s => h.unit s true q hq) hS, Closed2.shift_zero hS]
 set_option linter.unusedVariables false in
-theorem NestedPowerBound.scheme_sub_le_sum_pair (hQ : ChainClosure Q) (h : importedIsModel Q J Δ) (hf :
-    NestedPowerBound Q J f) {ρ κ : Type} [Fintype ρ]
-    [DecidableEq ρ] [Fintype κ] (s : Scheme2 N ρ κ) (x' : κ → PartitionPath N) (hs : s.IsStandard Q) (hx' : ∀ i, Q (x' i)) :
-    f s - f ⟨s.v, x', s.β⟩ ≤ ∑ i, J (Scheme2.pair2 (s.x i) (x' i) 0) := by
-  have := hf.additionLawsExistIff.height_replace_columns_le (s := ⟨s.v, x', s.β⟩) ⟨hx', hs.2⟩ hs.1 s.β
+theorem AdmissibleFunctionalBelow.scheme_sub_le_sum_pair (hQ : ChainClosure Q) (h : IsPartitionModel Q J Δ) (hf :
+    AdmissibleFunctionalBelow Q J f) {ρ κ : Type} [Fintype ρ]
+    [DecidableEq ρ] [Fintype κ] (s : PathScheme N ρ κ) (x' : κ → PartitionPath N) (hs : s.IsStandard Q) (hx' : ∀ i, Q (x' i)) :
+    f s - f ⟨s.v, x', s.β⟩ ≤ ∑ i, J (PathScheme.pairOfPaths (s.x i) (x' i) 0) := by
+  have := hf.functional_axioms.height_replace_columns_le (s := ⟨s.v, x', s.β⟩) ⟨hx', hs.2⟩ hs.1 s.β
   refine sub_le_iff_le_add'.2 (this.trans (add_le_add le_rfl (Finset.sum_le_sum fun i _ => ?_)))
-  rw [hf.additionLawsExistIff.weighted_pair_comm (hx' i) (hs.1 i), hf.additionLawsExistIff.weighted_pair_eq_tower_add
+  rw [hf.functional_axioms.weighted_pair_comm (hx' i) (hs.1 i), hf.functional_axioms.weighted_pair_eq_tower_add
       (hs.1 i) (hx' i), sub_self, add_sub_cancel_right]
-  exact hf.le _ (Scheme2.admissible_weighted_pair (hs.1 i) (hx' i) _ _)
+  exact hf.le _ (PathScheme.admissible_weighted_pair (hs.1 i) (hx' i) _ _)
 
 end AuxiliaryTheory

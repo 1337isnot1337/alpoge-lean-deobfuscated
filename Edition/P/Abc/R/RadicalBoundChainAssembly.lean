@@ -1,6 +1,6 @@
 /- Reading edition
-For each j ≥ 2 use the admissible parameters to build a certificate. Dyadic balance and
-uniform prime selection let the contradiction argument rule out a small radical above the cutoff.
+For j ≥ 2, build a certificate and apply uniform prime selection at Witt length depth(j)
++ 1 for two stages. Adding two to the common threshold gives the radical cutoff.
 -/
 
 import P.Abc.P.ParameterChoiceExports
@@ -19,7 +19,7 @@ theorem large_case_of_prime_selection : RadicalBoundOfUniformSelection := by
       (PolynomialElimination.certificateDegreeBound 2 (depth j) (ambientDegree j)) :=
     cert _ _ _ (5 * scaleParameter j) _ _ hT hDepthPos (by omega) (by unfold ambientDegree; omega)
       (hDyadicBalance (depthExponent j) (scaleParameter j) hunit)
-  have hSelectedPrimeBound := hB (PointIndex (rankParameter j)) (Fin 3) (StageFactorIndex (rankParameter j)) (depth j + 1) 2
+  have hSelectionAtUniformThreshold := hB (PointIndex (rankParameter j)) (Fin 3) (StageFactorIndex (rankParameter j)) (depth j + 1) 2
     (3 * rankParameter j + 5) (size j)
     (by simp [Fintype.card_sum, Fintype.card_prod]; omega)
     (by simp)
@@ -28,6 +28,6 @@ theorem large_case_of_prime_selection : RadicalBoundOfUniformSelection := by
   refine deriveRadicalBound j (rankParameter j) (depth j) (degreeParameter j) (ambientDegree j) _ (size j) _ (by omega)
     (by unfold rankParameter; omega) hDepthPos (by unfold ambientDegree; omega) hDegreeBalance le_rfl
     (by unfold cutoffAt; omega) hCertificate ?_
-  exact PrimeSelectionBound.mono hSelectedPrimeBound (by unfold cutoffAt; omega) (by unfold cutoffAt; omega)
+  exact PrimeSelectionVanishing.mono hSelectionAtUniformThreshold (by unfold cutoffAt; omega) (by unfold cutoffAt; omega)
 
 end ArithBounds.Abc.TwoStageMethod

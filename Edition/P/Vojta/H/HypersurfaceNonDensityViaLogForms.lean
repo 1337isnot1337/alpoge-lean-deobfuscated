@@ -167,7 +167,7 @@ theorem non_density_from_hypersurface_model : NonDensityFromHypersurfaceModel :=
       funext i
       rw [Fin.castSucc_zero, W.z_zero, div_div_div_cancel_right₀ hD0, div_one]
     rw [this]
-    exact algebraicIndependent_of_dual_derivs _ (fun j => P.shiftDerivation j) fun i j => W.dual i j
+    exact algebraicIndependent_of_dual_derivs _ (fun j => P.basisOfQDerivations j) fun i j => W.dual i j
   obtain ⟨U, hU⟩ := unbounded_specialization_conductor P 1 _ (by omega) hCoordBound hind K 0
   have htc : ∀ y : Fin (P.M + 1) → K, P.truncCount2 y = 0 := by
     intro y

@@ -106,7 +106,7 @@ theorem exists_uniform_split_support_approx (L : Type) [Field L] [NumberField L]
   have hfin : ∀ v, w.isFiniteBasic (g v • z) := fun v => by
     rw [EquivariantModel.smul_eq_actOn]; exact w.isFiniteBasic_modularAction _ hZSpec
   have hint : ∀ v, LocalModels.IsIntegerStep (g v • z) R := fun v => by
-    rw [EquivariantModel.smul_eq_actOn]; exact AuxiliaryTheory.EffectiveMixedShimuraModelForm.FiltrationApproximation.isIntegerStep_modularAction hGraded _
+    rw [EquivariantModel.smul_eq_actOn]; exact AuxiliaryTheory.GrowthScaleModels.FiltrationApproximation.isIntegerStep_modularAction hGraded _
   obtain ⟨E, hEZEqSmul, hTowerLe, hBounds, hH⟩ : ∃ E : w.ExpansionData k, (∀ v, E.z v = g v • z) ∧
       (∀ v, E.mappedLift v = !![1, ((v : ℕ) : 𝓞 L); 0, 1]) ∧ (∀ v, E.R v = R) ∧ E.H = k :=
     ⟨GenericFiberBounds.unipotentExpansionData w hOneLeK (fun v => g v • z) R hfin hint, fun _ => rfl, fun _ => rfl, fun _ => rfl, rfl⟩

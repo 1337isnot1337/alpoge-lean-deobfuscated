@@ -9,7 +9,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmetic
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -48,7 +48,7 @@ theorem primeException_holds : PrimeExceptionReduction := by
       (fun β => z (G.SignedDigitExpansion.slot β)) R.Z _ _ _ 99 _ hR.separatedByPoints_base fun β => ?_).1 hOff
     by_cases h : ω (G.SignedDigitExpansion.slot β) = τ (G.SignedDigitExpansion.slot β)
     · refine Or.inr fun l => le_of_eq ?_
-      exact congrArg (fun f => level2 f l) (hR.weight_base_eq_true_of_eq ω β h)
+      exact congrArg (fun f => tailWeight f l) (hR.weight_base_eq_true_of_eq ω β h)
     · exact Or.inl (hz _ h)
   have hAuxCard := (auxiliaryInput K hK R.Z R.Z (budget K dep) g R.hCoordFamily (fun α => (hR.size α).2) hR.card.1).2.1
   have hd := (secondConsequence K hK R.Z _ _ _ _ _ _ 99 100 _ _ hAuxCard hSmulEst hFirstEst (by norm_num) (by norm_num) hSixLeQPow)
@@ -59,7 +59,7 @@ theorem primeException_holds : PrimeExceptionReduction := by
     linarith
   have hν : dist (g • R.towerSpan q m ω) (R.towerSpan q m ω) ≤ m * (7 * K.invLogPow 60) := by
     unfold boundedProductExpansion.towerSpan
-    rw [← (A.placeData_actOn q g ((m : ℝ≥0) • (R.y₀ ⊞₂ R.Θ ω)) 0 ImportedChain.o).1]
+    rw [← (A.placeData_actOn q g ((m : ℝ≥0) • (R.y₀ ⊞₂ R.Θ ω)) 0 IntegrableChain.o).1]
     refine ((A.pl q).center_dist_le _ _).trans ?_
     rw [EquivariantModel.actOn_smul, ← EquivariantModel.smul_eq_actOn, MetricCone.dist_smul_smul, NNReal.coe_natCast]
     exact mul_le_mul_of_nonneg_left hActionDistLe (Nat.cast_nonneg m)

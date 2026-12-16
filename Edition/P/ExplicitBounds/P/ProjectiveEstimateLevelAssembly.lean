@@ -12,7 +12,7 @@ import P.ExplicitBounds.I.IntegralCoordinateTransferDefinitions
 namespace ArithBounds.ProjectiveEstimates.OrderedLevels
 open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.Vojta
 
-def PrimeSelectionReduction : Prop := ArithmeticCore.AbcCriteria.UniformBound PrimeSelectionBound
+def PrimeSelectionReduction : Prop := ArithmeticCore.AbcCriteria.UniformBound PrimeSelectionVanishing
     (PrimeBounds.enlargeGrowth PrimeBounds.explicitGrowth) →
   numberFieldVanishingReduction IntegralCoordinateTransfer.transferBound → holdsAfterForwardStep uniformPrimeSelectionBound
 
@@ -59,7 +59,7 @@ structure ProjectiveEstimateInputs : Prop where
   formula : heightRelationFromDecomposition
 
 theorem holds_above_level_seven (s : ProjectiveEstimateInputs)
-    (hPrimeBound7 : ArithmeticCore.AbcCriteria.UniformBound PrimeSelectionBound (PrimeBounds.enlargeGrowth PrimeBounds.explicitGrowth))
+    (hPrimeBound7 : ArithmeticCore.AbcCriteria.UniformBound PrimeSelectionVanishing (PrimeBounds.enlargeGrowth PrimeBounds.explicitGrowth))
     (pass : numberFieldVanishingReduction IntegralCoordinateTransfer.transferBound)
     (clear : WittPerturbations.WittHomogenization) (elim : PolynomialElimination.Elimination)
     (lifts : EffectiveChain.auxiliaryHeightTransfer)

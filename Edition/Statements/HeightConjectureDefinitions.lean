@@ -27,7 +27,7 @@ abbrev toM {L K : Type} [Field L] [Field K] [Algebra L K] {g : ℕ} (m : HeightC
 
 abbrev ofM {L K : Type} [Field L] [Field K] [Algebra L K] {g : ℕ} (m : _root_.ArithmeticCore.AbelianHeights2.ImportedTopFormModel L K g) :
     HeightConjecture.Arithmetic.AbelianHeights.TopFormModel L K g :=
-  ⟨m.ring, m.toAlgebra2, m.isFractionRing, m.coord, m.isTranscendenceBasis, m.coeff, m.coeff_ne_zero⟩
+  ⟨m.ring, m.ringFinitelyGenerated, m.isFractionRing, m.coord, m.isTranscendenceBasis, m.coeff, m.coeff_ne_zero⟩
 
 abbrev toN {L : Type} [Field L] {A : HeightConjecture.Arithmetic.AbelianHeights.AbelianVariety L} {R : Type} [CommRing R] [Algebra R L]
     (N : HeightConjecture.Arithmetic.AbelianHeights.Neron.SmoothModel A R) : _root_.ArithmeticCore.AbelianHeights2.Neron2.ImportedSmoothModel (toA A) R :=
@@ -35,7 +35,7 @@ abbrev toN {L : Type} [Field L] {A : HeightConjecture.Arithmetic.AbelianHeights.
 
 abbrev toStatementSmoothModel {L : Type} [Field L] {A : _root_.ArithmeticCore.AbelianHeights2.AbelianVariety2 L} {R : Type} [CommRing R] [Algebra R L]
     (N : _root_.ArithmeticCore.AbelianHeights2.Neron2.ImportedSmoothModel A R) : HeightConjecture.Arithmetic.AbelianHeights.Neron.SmoothModel (toStatementAbelianVariety A) R :=
-  ⟨N.left, N.hom, N.smooth, N.separated, N.algInst2, N.generic2, N.isPullback⟩
+  ⟨N.left, N.hom, N.smooth, N.separated, N.homQuasiCompact, N.generic2, N.isPullback⟩
 
 abbrev toF {K : Type} [Field K] {A : HeightConjecture.Arithmetic.AbelianHeights.AbelianVariety K}
     (m : HeightConjecture.Arithmetic.AbelianHeights.TopFormModel K A.functionField A.dim) :

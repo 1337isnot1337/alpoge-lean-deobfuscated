@@ -47,7 +47,7 @@ theorem exists_independent_norm_sq_prod_le (A : Matrix (Fin r) (Fin r) ℝ) (d :
   obtain ⟨q, hq⟩ : ∃ q : (Fin r → ℤ) → ℝ, ∀ n, q n = A *ᵥ intToRealVec n ⬝ᵥ A *ᵥ intToRealVec n := ⟨_, fun _ => rfl⟩
   have q0 : ∀ n, 0 ≤ q n := fun n => (Finset.sum_nonneg fun _ _ => mul_self_nonneg _).trans_eq (hq n).symm
   have v0 : ∀ n ≠ 0, A *ᵥ intToRealVec n ≠ 0 := fun n o z => o (funext fun i => Int.cast_eq_zero.1 (congrFun (eq_zero_of_mulVec_eq_zero d z) i))
-  obtain ⟨n, d', hMonotone, m768693⟩ : ∃ n : Matrix (Fin r) (Fin r) ℤ, n.det ≠ 0 ∧ Monotone (fun j => q (n j)) ∧ ∀ m : Matrix (Fin r) (Fin r) ℤ, m.det ≠ 0 → ∑ j, q (n j) ≤ ∑ j, q (m j) := by
+  obtain ⟨n, d', hMonotone, hMinSum⟩ : ∃ n : Matrix (Fin r) (Fin r) ℤ, n.det ≠ 0 ∧ Monotone (fun j => q (n j)) ∧ ∀ m : Matrix (Fin r) (Fin r) ℤ, m.det ≠ 0 → ∑ j, q (n j) ≤ ∑ j, q (m j) := by
     obtain ⟨n, ⟨n0, n1⟩, h⟩ := exists_min_image {n : Matrix (Fin r) (Fin r) ℤ | n.det ≠ 0 ∧ ∑ j, q (n j) ≤ ∑ j, q ((1 : Matrix _ _ ℤ) j)} (fun n => ∑ j, q (n j))
       ((Finite.pi' fun _ => finite_int_vectors_of_mulVec_norm_sq_le A d _).subset fun n m j => (hq _).ge.trans ((Finset.single_le_sum (fun j _ => q0 (n j)) (Finset.mem_univ j)).trans m.2)) ⟨1, by simp, le_rfl⟩
     refine ⟨n.submatrix (Tuple.sort fun j => q (n j)) id, by rw [det_permute]; exact mul_ne_zero (Units.ne_zero _) n0, Tuple.monotone_sort fun j => q (n j), fun m m0 =>
@@ -65,7 +65,7 @@ theorem exists_independent_norm_sq_prod_le (A : Matrix (Fin r) (Fin r) ℝ) (d :
     rw [hc, mulVec_sum, mulVec_sum, Finset.sum_apply] at h
     obtain ⟨i, -, h⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
     rw [mulVec_smul, mulVec_smul, Pi.smul_apply, smul_ne_zero_iff] at h
-    have := m768693 (n.updateRow i m) fun z => mul_ne_zero h.1 hDetNeZero (by
+    have := hMinSum (n.updateRow i m) fun z => mul_ne_zero h.1 hDetNeZero (by
       have := (Int.castRingHom ℝ).map_det (n.updateRow i m)
       rw [z, map_zero, RingHom.mapMatrix_apply, map_updateRow] at this
       exact (det_updateRow_sum _ i c).symm.trans ((congrArg (fun v => (updateRow _ i v).det) hc.symm).trans this.symm))

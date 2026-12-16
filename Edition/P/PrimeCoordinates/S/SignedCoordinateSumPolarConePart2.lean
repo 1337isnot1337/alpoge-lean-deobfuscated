@@ -136,10 +136,10 @@ theorem exists_renaming_even_to_odd (W : ResidueClosureModel p) (j d : ℕ) : �
   have hB : SignedDigitExpansion.move τ (coordinateExpansion evenEmbedding g l) = ⟨rho2 _ oddEmbedding g * τ, {digitIndex (p ^ (j + 1)) (evenEmbedding l)}⟩ := by
     simp [coordinateExpansion, SignedDigitExpansion.move, hc g hg]
   have ht : (SignedDigitExpansion.move τ (coordinateExpansion evenEmbedding g l)).top W = (coordinateExpansion oddEmbedding g l).top W := by
-    rw [hB]; unfold SignedDigitExpansion.top SignedDigitExpansion.coord3; simp [coordinateExpansion, Subgroup.coe_mul, CoordIndex.move_mul, h1]
+    rw [hB]; unfold SignedDigitExpansion.top SignedDigitExpansion.coord3; simp [coordinateExpansion, Subgroup.coe_mul, ConfigPartition.move_mul, h1]
   have hn : (SignedDigitExpansion.move τ (coordinateExpansion evenEmbedding g l)).neg2 W = (coordinateExpansion oddEmbedding g l).neg2 W := by
     refine SignedDigitExpansion.neg_eq_of_agreeOff_eq ?_
-    rw [hB]; unfold SignedDigitExpansion.cast_val_of_dvd; simp [coordinateExpansion, Subgroup.coe_mul, CoordIndex.move_mul, h2]
+    rw [hB]; unfold SignedDigitExpansion.cast_val_of_dvd; simp [coordinateExpansion, Subgroup.coe_mul, ConfigPartition.move_mul, h2]
   rw [smul_principal_comm, ← (SignedDigitExpansion.move_top_neg _ _).1, ← (SignedDigitExpansion.move_top_neg _ _).2, ht, hn]
 
 variable [W.IsDense]

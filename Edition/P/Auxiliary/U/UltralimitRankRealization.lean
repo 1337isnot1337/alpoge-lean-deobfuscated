@@ -37,8 +37,8 @@ private theorem le_of_forall_one_lt_le_mul {u v : ℝ} (h : ∀ η > (1 : ℝ), 
 private theorem tendsto_val_mul_top_path (I' : Finset BinaryIndex) {b : κ → Tag (PartitionPath BinaryIndex)}
     {a : ι → Tag (PartitionPath BinaryIndex)} {m : Matrix κ ι ℚ} {v : ℝ} (h : Tendsto (val F I b a m) hyperUltrafilter (𝓝 v)) :
     Tendsto (fun j => (matrixPair 1
-      (fun k : κ × Unit => ((canonicalConfig I j (b k.1).c).mul (canonicalConfig I' j .topPath)).up (-(b k.1).h))
-      (fun i : ι × Unit => ((canonicalConfig I j (a i.1).c).mul (canonicalConfig I' j .topPath)).up (a i.1).h)
+      (fun k : κ × Unit => ((canonicalConfig I j (b k.1).c).mul (canonicalConfig I' j .zeroPath)).up (-(b k.1).h))
+      (fun i : ι × Unit => ((canonicalConfig I j (a i.1).c).mul (canonicalConfig I' j .zeroPath)).up (a i.1).h)
       (Matrix.kroneckerMap (· * ·) m (1 : Matrix Unit Unit ℚ))).ex F 1) hyperUltrafilter (𝓝 v) := by
   have hSupNormNonneg : ∀ {A : Type} (e : Compatibility A), 0 ≤ e.radius2 := fun e => Real.iSup_nonneg fun _ => norm_nonneg _
   have s0 : ∀ j, 0 ≤ ∑ k, (canonicalConfig I j (b k).c).radius2 := fun j => sum_nonneg fun _ _ => hSupNormNonneg _
@@ -78,8 +78,8 @@ private theorem limit_val_union_eq (hd : Disjoint I I') {b : κ → Tag (Partiti
     (h' : Tendsto (val F (I ∪ I') (fun k : κ × Unit => b k.1) (fun i : ι × Unit => a i.1)
       (Matrix.kroneckerMap (· * ·) m (1 : Matrix Unit Unit ℚ))) hyperUltrafilter (𝓝 v')) : v' = v := by
   have hc := fun {η : ℝ} (hη : 1 < η) => eventual_disjoint_path_estimate F hd
-    (fun k : κ × Unit => ⟨((b k.1).c, .topPath), (b k.1).h⟩)
-    (fun i : ι × Unit => ⟨((a i.1).c, .topPath), (a i.1).h⟩) (Matrix.kroneckerMap (· * ·) m 1)
+    (fun k : κ × Unit => ⟨((b k.1).c, .zeroPath), (b k.1).h⟩)
+    (fun i : ι × Unit => ⟨((a i.1).c, .zeroPath), (a i.1).h⟩) (Matrix.kroneckerMap (· * ·) m 1)
     (fun k => ⟨hb k.1, adapted_chain_top_path I'⟩) (fun i => ⟨ha i.1, adapted_chain_top_path I'⟩) hη
   simp only [(add_zero2 _).1] at hc
   have hq := tendsto_val_mul_top_path I' h
@@ -91,7 +91,7 @@ private theorem limit_val_union_eq (hd : Disjoint I I') {b : κ → Tag (Partiti
 
 set_option warn.classDefReducibility false in
 open Classical in
-def truncatePath (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) : PartitionPath BinaryIndex := if IsAdmissible I x then x else .topPath
+def truncatePath (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) : PartitionPath BinaryIndex := if IsAdmissible I x then x else .zeroPath
 
 theorem truncate_path_admissible (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) : IsAdmissible I (truncatePath I x) := by
   unfold truncatePath; split_ifs with h
@@ -144,7 +144,7 @@ private theorem exists_stable_truncation (x : PartitionPath BinaryIndex) :
   by_cases h : ∃ I, IsAdmissible I x
   · obtain ⟨I, hI⟩ := h
     exact ⟨I, x, hI, fun J hIndexJ => truncate_path_eq_of_admissible (IsAdmissible.mono hI hIndexJ)⟩
-  · exact ⟨∅, .topPath, adapted_chain_top_path ∅, fun J _ => by simp [truncatePath, show ¬IsAdmissible J x from fun hIndexJ => h ⟨J, hIndexJ⟩]⟩
+  · exact ⟨∅, .zeroPath, adapted_chain_top_path ∅, fun J _ => by simp [truncatePath, show ¬IsAdmissible J x from fun hIndexJ => h ⟨J, hIndexJ⟩]⟩
 
 private theorem eventually_const_rank_limit {r : Finset BinaryIndex → TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)}
     (h : ∀ J, LimitRealization F J (r J)) (b : κ → Tag (PartitionPath BinaryIndex)) (a : ι → Tag (PartitionPath BinaryIndex))

@@ -9,7 +9,7 @@ import P.NumberFields.A.AdmissibleValueContextInequalitiesPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 
@@ -104,8 +104,8 @@ theorem lift_transfer_of_inputs : representationTransferReduction := by
     rw [e1, NNReal.coe_inv]
     calc (k : ℝ)⁻¹ * A.D y ≤ (k : ℝ)⁻¹ * (k * D) := by gcongr
       _ = D := by field_simp
-  refine ⟨g • y₃, ⟨f₃.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hYThreeRho g, ?_⟩, ?_⟩
-  · change A.D (A.toEquivariantModel.modularAction g y₃) ≤ D
+  refine ⟨g • y₃, ⟨f₃.modularAction g, FiltrationApproximation.isIntegerStep_actOn hYThreeRho g, ?_⟩, ?_⟩
+  · change A.D (A.toEquivariantModel.actOn g y₃) ≤ D
     rw [A.D_modularAction g f₃]
     calc A.D y₃ ≤ (1 : ℝ≥0) * A.D ((k⁻¹ • y).truncate2 c) := D₃
       _ ≤ A.D (k⁻¹ • y) := by rw [NNReal.coe_one, one_mul]; exact A.D_truncate_le f1 c
@@ -133,17 +133,17 @@ theorem lift_transfer_of_inputs : representationTransferReduction := by
       refine (pl.clip a c cpos).trans ?_
       have := twice_G_div_rho_sub_one_le h hWeightSqLe
       rwa [hCDef8, NNReal.coe_natCast]
-    have d1 : dist (A.restrictValue P y₃) (A.restrictValue P ((k⁻¹ • y).truncate2 c)) ≤ 2 := by
+    have d1 : dist (A.reduceFiltration P y₃) (A.reduceFiltration P ((k⁻¹ • y).truncate2 c)) ≤ 2 := by
       refine ((A.lipschitz_reduce P).dist_le_mul _ _).trans ?_
       rw [NNReal.coe_one, one_mul]
       simpa only [one_smul] using d₃
-    have d2 : dist (A.restrictValue P ((k⁻¹ • y).truncate2 c)) ((L.S.point2 w a P E).truncate2 c) ≤ e := by
+    have d2 : dist (A.reduceFiltration P ((k⁻¹ • y).truncate2 c)) ((L.S.point2 w a P E).truncate2 c) ≤ e := by
       rw [A.reduce_truncate]
       refine ((Filtration2.lipschitz_truncate c).dist_le_mul _ _).trans ?_
       rw [NNReal.coe_one, one_mul]
       exact m1.2 E hE
-    linarith [dist_triangle (A.restrictValue P y₃) (A.restrictValue P ((k⁻¹ • y).truncate2 c)) (L.S.point2 w a P E),
-      dist_triangle (A.restrictValue P ((k⁻¹ • y).truncate2 c)) ((L.S.point2 w a P E).truncate2 c) (L.S.point2 w a P E)]
+    linarith [dist_triangle (A.reduceFiltration P y₃) (A.reduceFiltration P ((k⁻¹ • y).truncate2 c)) (L.S.point2 w a P E),
+      dist_triangle (A.reduceFiltration P ((k⁻¹ • y).truncate2 c)) ((L.S.point2 w a P E).truncate2 c) (L.S.point2 w a P E)]
   have hDistAtYThree := (hDistBound L.S P Z w a y₃ _ _ hP hYThreeEstimate).controlled_approx_of_same_point y₃ _ L.π (by rw [dist_self, zero_add])
     (by linarith)
   obtain ⟨E, hE⟩ := weightedColumnBlocks P hP

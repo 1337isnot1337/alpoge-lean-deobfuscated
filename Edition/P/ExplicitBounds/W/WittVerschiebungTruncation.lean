@@ -1,7 +1,7 @@
 /- Reading edition
-Shows iterated Verschiebung kills low Witt coefficients, powers of Verschiebung images
-vanish after truncation in characteristic p, congruent integers truncate equally, and
-gives an explicit inverse of 1 + m for nilpotent m.
+Shows iterated Verschiebung V kills Witt coefficients below the iterate count, and
+in characteristic p that (V x)^n vanishes under n-truncation and integers congruent
+mod p^n truncate equally. Gives a binomial inverse of (1 + m)^k when m^n = 0.
 -/
 
 import Mathlib.RingTheory.WittVector.Identities

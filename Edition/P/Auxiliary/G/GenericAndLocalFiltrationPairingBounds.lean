@@ -1,6 +1,6 @@
 /- Reading edition
-Relates generic inner products to fiber and jet pairings and derives concavity, distance
-estimates, and two-sided bounds for local pairings of saturated filtrations.
+Over an infinite field, links generic inner products of saturated filtrations to fiber
+and jet pairings and proves local pairing concavity and bounds for invertible g.
 -/
 
 module
@@ -54,7 +54,7 @@ theorem SaturatedFiltration.local_pairing_add_limit_le (z z' : M.F) {r : ℝ}
     (hr : Tendsto (fun s : OnePoint K => pairing2 z' (c.eval2 (point2 s))) cofinite (𝓝 r)) :
     c.localPairing g z + r ≤ c.localPairing g (z ⊞₂ z') := by
   refine le_sub_iff_add_le'.1 (Scaling.le_of_normalized_limits (Scaling.tendsto_mul_div r) (c.tendsto_jetGramDiff_div hg z _) fun q => ?_)
-  have := inner_box_left_of_compatible (c.jets g hg q) (shiftedJetFiltration z q) (coordinateFiltration fun _ => z')
+  have := inner_add_le_inner_box (c.jets g hg q) (shiftedJetFiltration z q) (coordinateFiltration fun _ => z')
   rw [SaturatedFiltration.jetGramDiff, shiftedJetFiltration_box, inner_comm, inner_comm (shiftedJetFiltration z q)]
   linarith [c.mul_limit_le_gram_jets hg hr q]
 set_option linter.unusedSectionVars false in
@@ -105,7 +105,7 @@ theorem SaturatedFiltration.local_pairing_diff_lower_bound (z z' : M.F) :
   linarith [SaturatedFiltration.mul_generic_inner_le_jet_gram hg c c' q]
 set_option linter.unusedSectionVars false in
 set_option linter.unusedVariables false in
-theorem SaturatedFamily.extension_sub_le (h : 𝔟.HasFiniteDegree) (h' : otherFamily2.HasFiniteDegree) (z : M.F) :
+theorem SaturatedFamily.local_pairing_sub_le (h : 𝔟.HasFiniteDegree) (h' : otherFamily2.HasFiniteDegree) (z : M.F) :
     𝔟.localPairing g z - otherFamily2.localPairing g z ≤ norm2 z * √(𝔟.growthRate + otherFamily2.growthRate - 2 * (𝔟.inf2 otherFamily2).growthRate) := by
   refine Scaling.le_of_normalized_limits (u := fun q => 𝔟.jetPairing g z q - otherFamily2.jetPairing g z q) ?_ (Scaling.tendsto_mul_div _) fun q => ?_
   · simpa only [sub_div] using (𝔟.tendsto_jetPairing_div hg z).sub (otherFamily2.tendsto_jetPairing_div hg z)

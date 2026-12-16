@@ -10,7 +10,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CMFieldProperties2.GaussianWittApproximation
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate ArithmeticCore.NumberFields MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate ArithmeticCore.NumberFields MetricCone
 
 def TorusOperatorExpansion : Prop := ∀ (p : ℕ) [Fact p.Prime] {m : ℕ} {Ω M : FiniteRankModel.{0} (PrimeCoordinates.PrimeFieldClosure p)} {κ : ℝ}
   (X : TorusOrbits m Ω κ) {Φ : Ω.toSubmoduleModel.Hom M.toSubmoduleModel} (h : FiniteRankModel.PreservesDim Φ), p ≠ 2 →

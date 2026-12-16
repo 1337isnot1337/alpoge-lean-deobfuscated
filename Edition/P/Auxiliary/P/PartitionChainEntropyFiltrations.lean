@@ -17,19 +17,19 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.PartitionModels
 variable {I : Finset BinaryIndex}
 
-theorem partition_entropy_top (I : Finset BinaryIndex) : partitionEntropy I (⊤ : CoordIndex BinaryIndex) = 0 := by
+theorem partition_entropy_top (I : Finset BinaryIndex) : partitionEntropy I (⊤ : ConfigPartition BinaryIndex) = 0 := by
   unfold partitionEntropy
   exact expect_eq_zero fun a _ => by simp [Setoid.top_def]
 
 open Classical in
-private theorem class_density_pos (Y : CoordIndex BinaryIndex) (a : BinaryAssignment I) :
+private theorem class_density_pos (Y : ConfigPartition BinaryIndex) (a : BinaryAssignment I) :
     (0 : ℝ) < dens (univ.filter fun b : BinaryAssignment I => Y (extend2 I a) (extend2 I b)) := by
   exact_mod_cast Nonempty.dens_pos ⟨a, mem_filter.2 ⟨mem_univ _, Y.iseqv.refl _⟩⟩
 
 private theorem agree_on_extend_restrict (ω : Config BinaryIndex) : agreeOn I ω (extend2 I fun n => ω n) :=
   PartitionPathRenaming.agree_on_iff.2 fun n hn => by simp [extend2, hn]
 
-theorem partition_entropy_lt_of_lt {Y Y' : CoordIndex BinaryIndex} (hY : Y.On2 I) (h : Y < Y') : partitionEntropy I Y' < partitionEntropy I Y := by
+theorem partition_entropy_lt_of_lt {Y Y' : ConfigPartition BinaryIndex} (hY : Y.DependsOnlyOn I) (h : Y < Y') : partitionEntropy I Y' < partitionEntropy I Y := by
   classical
   obtain ⟨hle, hn⟩ := lt_iff_le_not_ge.1 h
   obtain ⟨ω, ω', h1, h2⟩ : ∃ ω ω', Y' ω ω' ∧ ¬ Y ω ω' := by
@@ -85,13 +85,13 @@ theorem integral_eq_sum_of_antitone_grid {q : ℕ} (E : Fin (q + 1) → ℝ) (hE
 
 structure PartitionChain (I : Finset BinaryIndex) where
   q : ℕ
-  Y : Fin (q + 1) → CoordIndex BinaryIndex
+  Y : Fin (q + 1) → ConfigPartition BinaryIndex
   mono : StrictMono Y
   bot : Y 0 = agreeOn I
   top : Y (Fin.last q) = ⊤
 
-theorem exists_chain_containing {S : Set (CoordIndex BinaryIndex)} (hS : S.Finite) (hc : IsChain (· ≤ ·) S)
-    (hI : ∀ Y ∈ S, CoordIndex.On2 Y I) : ∃ c : PartitionChain I, ∀ Y ∈ S, ∃ m, c.Y m = Y := by
+theorem exists_chain_containing {S : Set (ConfigPartition BinaryIndex)} (hS : S.Finite) (hc : IsChain (· ≤ ·) S)
+    (hI : ∀ Y ∈ S, ConfigPartition.DependsOnlyOn Y I) : ∃ c : PartitionChain I, ∀ Y ∈ S, ∃ m, c.Y m = Y := by
   classical
   have hT := (hS.insert ⊤).insert (agreeOn I)
   have lo : ∀ Y ∈ insert (agreeOn I) (insert ⊤ S), agreeOn I ≤ Y := by
@@ -117,8 +117,8 @@ theorem exists_chain_containing {S : Set (CoordIndex BinaryIndex)} (hS : S.Finit
 namespace PartitionChain
 variable (c : PartitionChain I)
 
-theorem on (m : Fin (c.q + 1)) : (c.Y m).On2 I := by
-  rw [CoordIndex.On2, ← c.bot]
+theorem on (m : Fin (c.q + 1)) : (c.Y m).DependsOnlyOn I := by
+  rw [ConfigPartition.DependsOnlyOn, ← c.bot]
   exact c.mono.monotone (Fin.zero_le m)
 
 def e (i : Fin c.q) : ℝ := partitionEntropy I (c.Y i.castSucc) - partitionEntropy I (c.Y i.succ)
@@ -129,7 +129,7 @@ theorem entropy_strict_anti : StrictAnti fun m => partitionEntropy I (c.Y m) :=
 theorem entropy_drop_pos (i : Fin c.q) : 0 < c.e i :=
   sub_pos.2 (c.entropy_strict_anti (Fin.castSucc_lt_succ (i := i)))
 
-structure FrobeniusData (x : PartitionPath BinaryIndex) (ξ : Fin c.q → ℝ) : Prop where
+structure HasLevelThresholds (x : PartitionPath BinaryIndex) (ξ : Fin c.q → ℝ) : Prop where
   nonneg : ∀ i, 0 ≤ ξ i
   eq : ∀ t, 0 < t → ∃ m, x t = c.Y m ∧ ∀ i : Fin c.q, m ≤ i.castSucc ↔ t ≤ ξ i
 
@@ -141,7 +141,7 @@ private theorem join_at_eq_of_pos (hx : IsAdmissible I x) {t : ℝ} (ht : 0 < t)
 private theorem join_at_eq_agree_on_of_nonpos (hx : IsAdmissible I x) {t : ℝ} (ht : t ≤ 0) : x.joinAt I t = agreeOn I := by
   rw [PartitionPath.joinAt, hx.1.2 t ht, bot_sup_eq]
 
-theorem exists_thresholds_of_chain_cover (hx : IsAdmissible I x) (h : ∀ t, ∃ m, c.Y m = x.joinAt I t) : ∃ ξ, c.FrobeniusData x ξ := by
+theorem exists_thresholds_of_chain_cover (hx : IsAdmissible I x) (h : ∀ t, ∃ m, c.Y m = x.joinAt I t) : ∃ ξ, c.HasLevelThresholds x ξ := by
   obtain ⟨t₀, ht₀⟩ := hx.2.high
   have zero (i : Fin c.q) : (0 : ℝ) ∈ {t | x t ≤ c.Y i.castSucc} :=
     (hx.1.2 0 le_rfl).trans_le bot_le
@@ -166,20 +166,20 @@ theorem exists_thresholds_of_chain_cover (hx : IsAdmissible I x) (h : ∀ t, ∃
     · exact (hl s ⟨htSpec, h1.le⟩).symm.trans_le hs
   exact (c.mono (not_le.1 hmi)).not_ge (hm.trans_le this)
 
-theorem apply_zero : c.FrobeniusData PartitionPath.topPath 0 :=
-  ⟨fun _ => le_rfl, fun t ht => ⟨Fin.last _, by simp [PartitionPath.topPath, PartitionPath.F, ht.not_ge, c.top],
+theorem apply_zero : c.HasLevelThresholds PartitionPath.zeroPath 0 :=
+  ⟨fun _ => le_rfl, fun t ht => ⟨Fin.last _, by simp [PartitionPath.zeroPath, PartitionPath.F, ht.not_ge, c.top],
     fun i => by simp [(Fin.castSucc_lt_last i).not_ge, ht.not_ge]⟩⟩
 
-theorem FrobeniusData.shift3 (h : c.FrobeniusData x ξ) {y : ℝ} (hy : 0 ≤ y) : c.FrobeniusData (shift3 x y) (y • ξ) := by
+theorem HasLevelThresholds.shift3 (h : c.HasLevelThresholds x ξ) {y : ℝ} (hy : 0 ≤ y) : c.HasLevelThresholds (shift3 x y) (y • ξ) := by
   rcases hy.eq_or_lt with rfl | hy
   · simpa [PlanarValuation.shift3] using apply_zero
   refine ⟨fun i => mul_nonneg hy.le (h.nonneg i), fun t ht => ?_⟩
   obtain ⟨m, hm, hi⟩ := h.eq (t / y) (div_pos ht hy)
-  exact ⟨m, by simp [PlanarValuation.shift3, hy.not_ge, PartitionPath.scale_transfer_props, hm], fun i => by
+  exact ⟨m, by simp [PlanarValuation.shift3, hy.not_ge, PartitionPath.rescaleTime, hm], fun i => by
     rw [hi, div_le_iff₀' hy]; rfl⟩
 
-theorem FrobeniusData.importedProjectiveLevelBound (h : c.FrobeniusData x ξ) (hx : IsAdmissible I x) (i : Fin c.q) {s : ℝ}
-    (hs : s ∈ Set.Ioc (partitionEntropy I (c.Y i.succ)) (partitionEntropy I (c.Y i.castSucc))) : x.importedProjectiveLevelBound I s = ξ i := by
+theorem HasLevelThresholds.entropyQuantile_eq_on_Ioc (h : c.HasLevelThresholds x ξ) (hx : IsAdmissible I x) (i : Fin c.q) {s : ℝ}
+    (hs : s ∈ Set.Ioc (partitionEntropy I (c.Y i.succ)) (partitionEntropy I (c.Y i.castSucc))) : x.entropyQuantile I s = ξ i := by
   have key (m) : s ≤ partitionEntropy I (c.Y m) ↔ m ≤ i.castSucc := by
     refine ⟨fun hm => not_lt.1 fun H => ?_, fun hm => hs.2.trans (c.entropy_strict_anti.antitone hm)⟩
     exact (hs.1.trans_le hm).not_ge (c.entropy_strict_anti.antitone (Fin.castSucc_lt_iff_succ_le.1 H))
@@ -189,13 +189,13 @@ theorem FrobeniusData.importedProjectiveLevelBound (h : c.FrobeniusData x ξ) (h
     · simp [join_at_eq_agree_on_of_nonpos hx ht, ← c.bot, key, ht.trans (h.nonneg i)]
     · obtain ⟨m, hm, hi⟩ := h.eq t ht
       simp [join_at_eq_of_pos hx ht, hm, key, hi]
-  rw [PartitionPath.importedProjectiveLevelBound, this, csSup_Iic]
+  rw [PartitionPath.entropyQuantile, this, csSup_Iic]
 
-theorem FrobeniusData.quantileInner (h : c.FrobeniusData x ξ) (h' : c.FrobeniusData x' compositeMap) (hx : IsAdmissible I x) (hx' : IsAdmissible I x') :
+theorem HasLevelThresholds.quantileInner (h : c.HasLevelThresholds x ξ) (h' : c.HasLevelThresholds x' compositeMap) (hx : IsAdmissible I x) (hx' : IsAdmissible I x') :
     PartitionPath.quantileInner I x x' = ∑ i, ξ i * compositeMap i * c.e i := by
   have := integral_eq_sum_of_antitone_grid (fun m => partitionEntropy I (c.Y m)) c.entropy_strict_anti.antitone
-    (fun s => x.importedProjectiveLevelBound I s * x'.importedProjectiveLevelBound I s) (fun i => ξ i * compositeMap i)
-    fun i s hs => by rw [h.importedProjectiveLevelBound hx i hs, h'.importedProjectiveLevelBound hx' i hs]
+    (fun s => x.entropyQuantile I s * x'.entropyQuantile I s) (fun i => ξ i * compositeMap i)
+    fun i s hs => by rw [h.entropyQuantile_eq_on_Ioc hx i hs, h'.entropyQuantile_eq_on_Ioc hx' i hs]
   simp only [c.top, c.bot, partition_entropy_top] at this
   exact this
 
@@ -205,7 +205,7 @@ private theorem fin_le_of_castSucc_imp {n : ℕ} (a b : Fin (n + 1))
   exacts [H j le_rfl, Fin.le_last a]
 
 open Classical in
-theorem FrobeniusData.positive_thresholds_are_breakpoints (h : c.FrobeniusData x ξ) : IsBreakpointSet x ((univ.image ξ).filter (0 < ·)) := by
+theorem HasLevelThresholds.positive_thresholds_are_breakpoints (h : c.HasLevelThresholds x ξ) : IsBreakpointSet x ((univ.image ξ).filter (0 < ·)) := by
   refine ⟨fun e he => (mem_filter.1 he).2, fun s t hs hst hE => ?_⟩
   obtain ⟨m, hm, hi⟩ := h.eq s hs
   obtain ⟨m', hm', hi'⟩ := h.eq t (hs.trans_le hst)
@@ -216,7 +216,7 @@ theorem FrobeniusData.positive_thresholds_are_breakpoints (h : c.FrobeniusData x
   rw [hm, hm', le_antisymm (fin_le_of_castSucc_imp _ _ fun i => (iff i).2)
     (fin_le_of_castSucc_imp _ _ fun i => (iff i).1)]
 
-theorem FrobeniusData.positive_threshold_mem_breakpoints (h : c.FrobeniusData x ξ) {E : Finset ℝ} (hE : IsBreakpointSet x E) {i : Fin c.q}
+theorem HasLevelThresholds.positive_threshold_mem_breakpoints (h : c.HasLevelThresholds x ξ) {E : Finset ℝ} (hE : IsBreakpointSet x E) {i : Fin c.q}
     (hi : 0 < ξ i) : ξ i ∈ E := by
   by_contra hn
   have ev : ∀ᶠ t in 𝓝[>] ξ i, ξ i < t ∧ ∀ e ∈ E, e < ξ i ∨ t ≤ e := by
@@ -236,8 +236,8 @@ theorem FrobeniusData.positive_threshold_mem_breakpoints (h : c.FrobeniusData x 
 end PartitionChain
 
 theorem exists_common_chain_thresholds {x x' : PartitionPath BinaryIndex} (hx : IsAdmissible I x) (hx' : IsAdmissible I x')
-    (hc : PartitionPath.Comparable3 I x x') :
-    ∃ (c : PartitionChain I) (ξ compositeMap : Fin c.q → ℝ), c.FrobeniusData x ξ ∧ c.FrobeniusData x' compositeMap := by
+    (hc : PartitionPath.ComparableOn I x x') :
+    ∃ (c : PartitionChain I) (ξ compositeMap : Fin c.q → ℝ), c.HasLevelThresholds x ξ ∧ c.HasLevelThresholds x' compositeMap := by
   have mono {z : PartitionPath BinaryIndex} (hz : IsAdmissible I z) : Monotone (z.joinAt I) :=
     fun _ _ hst => sup_le_sup_right (hz.2.mono hst) _
   have fin {z : PartitionPath BinaryIndex} (hz : IsAdmissible I z) : (Set.range (z.joinAt I)).Finite :=

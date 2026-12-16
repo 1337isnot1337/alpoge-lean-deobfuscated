@@ -1,7 +1,7 @@
 /- Reading edition
-Derives node evaluation, valuation pairing lower and four point abc bounds from section,
-disjoint prime and rational volume estimates, then instantiates each with explicit
-constants.
+Derive node and valuation estimates, then compare the four-form section bounds.
+For n = 3R₀ + R₁ the disjoint-prime, section and Laurent estimates give the
+coefficient 200 + 8·90 + 2·160 + 329 = 1569 of n³ log(2n).
 -/
 
 import P.Auxiliary.S.SupportDegreeAndReductionDefectBounds
@@ -50,7 +50,7 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.valuation_pairing_of_section {C
   intro k E h₀
   exact ⟨EvaluationDefects.totalLocalDefect E, EvaluationDefects.total_local_defect_nonneg E,
       EvaluationDefects.sum_defect_log_le_global_bound d E hC₀ hC h₀,
-    fun u ℓ z' R' hu hoff fin hz => EvaluationDefects.generic_fiber_pairing_lower_bound d E ℓ h₀ hu hoff fin hz⟩
+    fun u ℓ z' R' hu hoff fin hz => EvaluationDefects.local_eval_pairing_lower_bound d E ℓ h₀ hu hoff fin hz⟩
 
 
 theorem _root_.ArithBounds.Abc.ExplicitConstants.valuation_pairing_holds {C : ℝ} (hC : 90 + 96 ≤
@@ -63,34 +63,34 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.valuation_pairing_holds {C : �
 theorem _root_.ArithBounds.Abc.ExplicitConstants.four_point_of_components {C₁ C₂ C₃ C : ℝ} (star :
     d.DisjointPrimeEvaluationBound C₁)
     (hC₁ : 0 ≤ C₁) (hAdjustedSectionBound : d.AdjustedSectionDegreeBound C₂) (hC₂ : 0 ≤ C₂) (hCThreeNonneg : 0 ≤ C₃)
-    (hTower : ∀ (z : A.M.F) (R : ℕ) (x : ℚ), A.isFiniteBasic z → LocalModels.IsIntegerStep z R → 1 ≤ |x| →
-      d.rationalVolume (ArithmeticModel.stepTensor z R) (laurentEvaluation x R) ≤ z.mean2 * Real.log |(x : ℝ)| + C₃ * R ^ 2 *
+    (hLaurentVolumeBound : ∀ (z : A.M.F) (R : ℕ) (x : ℚ), A.isFiniteBasic z → LocalModels.IsIntegerStep z R → 1 ≤ |x| →
+      d.rationalVolume (ArithmeticModel.stepTensor z R) (laurentEvaluation x R) ≤ z.firstMoment * Real.log |(x : ℝ)| + C₃ * R ^ 2 *
           Real.log (2 * R)) (hC : C₁ + 8 * C₂ + 2 * C₃ + 329 ≤ C) : d.FourPointAbcBound C := by
-  intro a b c E R₀ R₁ ν ha hab add hNu hR₀ hR₁
-    fin range importedIteratedJumpAckermannBound off
-  have h : FourPointHeights.FourPointHypotheses a b c E R₀ R₁ ν := ⟨ha, hab, add, hNu, hR₀, hR₁, fin, range,
-      importedIteratedJumpAckermannBound, off⟩
-  have degree2 := h.degree2
+  intro a b c E R₀ R₁ ν ha hab add hCoprimeAB hR₀ hR₁
+    fin range hFourPointRows off
+  have h : FourPointHeights.FourPointHypotheses a b c E R₀ R₁ ν := ⟨ha, hab, add, hCoprimeAB, hR₀, hR₁, fin, range,
+      hFourPointRows, off⟩
+  have totalRadius := h.totalRadius
   have hx : (1 : ℚ) ≤ c / a := (one_le_div (by positivity)).2
                                                  (by exact_mod_cast add ▸ Nat.le_add_right a b)
-  have hTowerBound := hTower _ R₀ (c / a) (fin 0) (h.int 0) (hx.trans (le_abs_self _))
-  rw [abs_of_nonneg (by positivity), Rat.cast_div, Rat.cast_natCast, Rat.cast_natCast] at hTowerBound
+  have hLaurentAtRatio := hLaurentVolumeBound _ R₀ (c / a) (fin 0) (h.int 0) (hx.trans (le_abs_self _))
+  rw [abs_of_nonneg (by positivity), Rat.cast_div, Rat.cast_natCast, Rat.cast_natCast] at hLaurentAtRatio
   have above := h.four_point_height_bound d star
-  have below := h.le_ack_five_factorial_add d hTowerBound
-  have sections := hAdjustedSectionBound h.residue_zero_iff_exists_nsmul ν (2 * E.degree2) (by rw [h.threeBranch_totalRadius]; omega)
-  simp only [FourPointHeights.FourPointHypotheses.residue_zero_iff_exists_nsmul, Fin.sum_univ_three, Fin.castSucc_zero, Fin.castSucc_one,
+  have below := h.fourBranch_adjustedDegree_lower_bound d hLaurentAtRatio
+  have sections := hAdjustedSectionBound h.threeBranchData ν (2 * E.totalRadius) (by rw [h.threeBranch_totalRadius]; omega)
+  simp only [FourPointHeights.FourPointHypotheses.threeBranchData, Fin.sum_univ_three, Fin.castSucc_zero, Fin.castSucc_one,
       Fin.reduceCastSucc,
     Nat.cast_one, Nat.cast_mul, Nat.cast_two, mul_one] at sections
-  change _ ≤ d.adjustedDegree2 ν (h.residue_zero_iff_exists_nsmul.product_le_sections (2 * E.degree2)) at sections
-  have m₁ := FourPointHeights.eventually_error_le_mul_scale (m := 2 * E.degree2 + 2 * R₁) (n := E.degree2) (by omega) (by nlinarith)
-  have m₂ := FourPointHeights.eventually_error_le_mul_scale (m := 4 * R₀ + 3) (n := E.degree2) (by omega) (by nlinarith)
-  have m₃ := FourPointHeights.eventually_error_le_mul_scale (m := (2 * R₀ + 2) * (2 * R₁) + (2 * E.degree2 + 2 * R₁)) (n := E.degree2)
+  change _ ≤ d.adjustedSubspaceDegree ν (h.threeBranchData.sectionSpace (2 * E.totalRadius)) at sections
+  have m₁ := FourPointHeights.sizeLogCost_le_of_le_eight_sq (m := 2 * E.totalRadius + 2 * R₁) (n := E.totalRadius) (by omega) (by nlinarith)
+  have m₂ := FourPointHeights.sizeLogCost_le_of_le_eight_sq (m := 4 * R₀ + 3) (n := E.totalRadius) (by omega) (by nlinarith)
+  have m₃ := FourPointHeights.sizeLogCost_le_of_le_eight_sq (m := (2 * R₀ + 2) * (2 * R₁) + (2 * E.totalRadius + 2 * R₁)) (n := E.totalRadius)
       (by omega) (by nlinarith)
-  have n₀ : (R₀ : ℝ) ≤ E.degree2 := by exact_mod_cast (by omega : R₀ ≤ E.degree2)
-  have n₁ : (R₁ : ℝ) ≤ E.degree2 := by exact_mod_cast (by omega : R₁ ≤ E.degree2)
+  have n₀ : (R₀ : ℝ) ≤ E.totalRadius := by exact_mod_cast (by omega : R₀ ≤ E.totalRadius)
+  have n₁ : (R₁ : ℝ) ≤ E.totalRadius := by exact_mod_cast (by omega : R₁ ≤ E.totalRadius)
   have r₀ : (1 : ℝ) ≤ R₀ := by exact_mod_cast hR₀
   have r₁ : (0 : ℝ) ≤ R₁ := R₁.cast_nonneg
-  generalize (E.degree2 : ℝ) = n at *
+  generalize (E.totalRadius : ℝ) = n at *
   have hn : 1 ≤ n := r₀.trans n₀
   have two : 0 ≤ Real.log 2 := Real.log_nonneg one_le_two
   have l₀ : Real.log 2 ≤ Real.log (2 * n) := Real.log_le_log two_pos (by linarith)
@@ -126,7 +126,7 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.four_point_holds {C : ℝ} (hC 
           ℝ))) (hC₁ := by norm_num) (hAdjustedSectionBound := ArithBounds.Abc.ExplicitConstants.adjusted_section_bound_holds d
                                         (le_refl (90 : ℝ)))
       (hC₂ := by norm_num) (hCThreeNonneg := by norm_num)
-    (hTower := fun _ _ _ hfin hz hx => DegreeEstimates2.degree_tower_le d hfin hz hx) hC
+    (hLaurentVolumeBound := fun _ _ _ hfin hz hx => DegreeEstimates2.degree_tower_le d hfin hz hx) hC
 
 end DegreeTheory
 end ArithBounds.Abc.ExplicitConstants

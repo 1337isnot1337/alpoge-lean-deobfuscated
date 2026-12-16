@@ -73,14 +73,14 @@ theorem transport_unique_mod_congruence (h : C.GaloisCompatibleData σ y y' u) (
   obtain ⟨w, -, c⟩ := exists_inverse2 h
   refine ⟨γ, mem_congruenceSubgroup_iff2.2 ⟨(mem_congruenceSubgroup_iff2.1 k).1, sameValueAt_trans ?_ (sameValueAt_trans (sameValueAt_mul (sameValueAt_symm (sameValueAt_trans e (b M m))) sameValueAt_refl) (c M m).2)⟩, a⟩
   simpa [mul_assoc] using sameValueAt_mul (sameValueAt_refl (A := γ.1)) (sameValueAt_symm (c M m).2)
-theorem CombinedMaskIndex.at (h : CombinedMaskIndex C σ M) (l : FrobeniusData M) (m : y ∈ D.X) : ∃ y' u, C.GaloisCompatibleData σ y y' u ∧ sameValueAt M (u M) 1 :=
+theorem CombinedMaskIndex.at (h : CombinedMaskIndex C σ M) (l : IsPositiveMultipleOfThree M) (m : y ∈ D.X) : ∃ y' u, C.GaloisCompatibleData σ y y' u ∧ sameValueAt M (u M) 1 :=
   let ⟨_, _, _, a, b⟩ := h; let ⟨y', w, c, d⟩ := exists_galoisLink_congruent a l.1 l.2 m; ⟨y', w, c, sameValueAt_trans d b⟩
 theorem transport_refl3 (m : y ∈ D.X) : C.GaloisCompatibleData (.refl ℂ) y y fun _ => 1 := by simpa [arithmeticAction_one_apply] using galoisLink_refl_of_congruence (C := C) (one_mem _) m
 theorem CombinedMaskIndex.refl_identity : CombinedMaskIndex C (.refl ℂ) M := ⟨_, _, _, transport_refl3 (mem_connectedComponentIn D.mem), sameValueAt_refl⟩
-theorem CombinedMaskIndex.symm (h : CombinedMaskIndex C σ M) (l : FrobeniusData M) : CombinedMaskIndex C σ.symm M :=
+theorem CombinedMaskIndex.symm (h : CombinedMaskIndex C σ M) (l : IsPositiveMultipleOfThree M) : CombinedMaskIndex C σ.symm M :=
   let ⟨_, _, _, a, b⟩ := h; let ⟨w, c, d⟩ := exists_inverse2 a
   ⟨_, _, w, c, sameValueAt_trans (by simpa using sameValueAt_mul (sameValueAt_refl (A := w M)) (sameValueAt_symm b)) (d M l.1).1⟩
-theorem CombinedMaskIndex.trans (h : CombinedMaskIndex C σ M) (h' : CombinedMaskIndex C τ M) (l : FrobeniusData M) : CombinedMaskIndex C (σ.trans τ) M :=
+theorem CombinedMaskIndex.trans (h : CombinedMaskIndex C σ M) (h' : CombinedMaskIndex C τ M) (l : IsPositiveMultipleOfThree M) : CombinedMaskIndex C (σ.trans τ) M :=
   let ⟨_, _, _, a, b⟩ := h; let ⟨_, _, c, d⟩ := h'.at l (C.wf _ _ _ _ a).2.1
   ⟨_, _, _, C.mul _ _ _ _ _ _ _ a c, by simpa using sameValueAt_mul d b⟩
 theorem CombinedMaskIndex.of_level_dvd (h : CombinedMaskIndex C σ M) (m : 0 < M) {M' : ℕ} (l : M' ∣ M) : CombinedMaskIndex C σ M' :=
@@ -126,7 +126,7 @@ theorem GroupAction2.normalization4 (h : W.GroupAction2 σ u Ψ) (d : IsProductD
       (congrArg (· ∈ W.Z V.toSubring i) (c x)).mpr (le_sup_left (a := constantLift _ _) (algebraMap_mem5 ((d _ (mem_algebraicClosure_iff.1 x.2)).2 u))))
       (fun l => (congrArg (· ∈ W.Z V.toSubring i) (f l)).mpr (ratio_mem_chartSubring l)) m)
   exact ⟨fun m => Ψ.symm_apply_apply a ▸ k _ _ d.symm h.c' (fun l => Ψ.symm_apply_eq.2 (h.fx i l).symm) _ m, k _ _ d h.c (h.fx i) a⟩
-theorem GroupAction2.B (h : W.GroupAction2 σ u Ψ) (d : IsProductDecomp V σ) (l : FrobeniusData M) : Ψ a ∈ W.B V.toSubring M i ↔ a ∈ W.B V.toSubring M i :=
+theorem GroupAction2.B (h : W.GroupAction2 σ u Ψ) (d : IsProductDecomp V σ) (l : IsPositiveMultipleOfThree M) : Ψ a ∈ W.B V.toSubring M i ↔ a ∈ W.B V.toSubring M i :=
   and_congr (h.lv M l a).1 (h.normalization4 d)
 theorem HasBoundedDuplicationModel.of_sameValueAt {u₁ : SquareMatrix D.n ℤ} (h : W.HasBoundedDuplicationModel σ M u₀ a a') (e : sameValueAt M u₁ u₀) : W.HasBoundedDuplicationModel σ M u₁ a a' := fun y y' w z m c => h y y' w z m (sameValueAt_trans c e)
 theorem HasBoundedDuplicationModel.of_level_dvd (h : W.HasBoundedDuplicationModel σ M u₀ a a') (m : 0 < M') (l : M ∣ M') : W.HasBoundedDuplicationModel σ M' u₀ a a' := fun y y' w z k c =>
@@ -187,28 +187,28 @@ theorem transport_value_unique (k : Invariant2 K σ) (m : C.GaloisCompatibleData
   rw [Ψ.apply_symm_apply] at this
   have := this.model_hom_ext_of_projection ((h x x' w z n (cg _ (dvd_mul_right _ _)) e1).sub2 (h' x x' w z n (cg _ (dvd_mul_right _ _)) e1))
   exact sub_eq_zero.1 ((map_eq_zero Ψ.symm).1 (hEq (by simpa using this)))
-theorem exists_automorph_realizing_transport (k : Invariant2 K σ) (l : FrobeniusData M) (m : CombinedMaskIndex C σ M) : ∃ u Ψ, W.GroupAction2 σ u Ψ ∧ ∀ a ∈ W.logT M, ∀ a', W.HasBoundedDuplicationModel σ M 1 a a' ↔ Ψ a = a' := by
+theorem exists_automorph_realizing_transport (k : Invariant2 K σ) (l : IsPositiveMultipleOfThree M) (m : CombinedMaskIndex C σ M) : ∃ u Ψ, W.GroupAction2 σ u Ψ ∧ ∀ a ∈ W.logT M, ∀ a', W.HasBoundedDuplicationModel σ M 1 a a' ↔ Ψ a = a' := by
   obtain ⟨_, _, u, m, g⟩ := m
   obtain ⟨Ψ, c⟩ := A.act σ _ _ _ k m
   exact ⟨u, Ψ, c, fun a e a' => ⟨fun h => A.transport_value_unique k m l.1 ((c.lv M l a).2 e) (h.of_sameValueAt g), fun h => h ▸ ((c.lv M l a).2 e).of_sameValueAt (sameValueAt_symm g)⟩⟩
-theorem exists_subring_of_fixed_values (k : Invariant2 K σ) (l : FrobeniusData M) : ∃ T : Subring W.F, ∀ a ∈ W.logT M, a ∈ T ↔ W.HasBoundedDuplicationModel σ M 1 a a := by
+theorem exists_subring_of_fixed_values (k : Invariant2 K σ) (l : IsPositiveMultipleOfThree M) : ∃ T : Subring W.F, ∀ a ∈ W.logT M, a ∈ T ↔ W.HasBoundedDuplicationModel σ M 1 a a := by
   by_cases m : CombinedMaskIndex C σ M
   · obtain ⟨_, Ψ, -, h⟩ := A.exists_automorph_realizing_transport k l m
     exact ⟨Ψ.toRingHom.eqLocus (.id _), fun a e => (h a e a).symm⟩
   · exact ⟨⊤, fun a _ => ⟨fun _ y y' u _ q c => (m ⟨y, y', u, q, c⟩).elim, fun _ => trivial⟩⟩
-theorem transport_fixes_base (k : Invariant2 K σ) (l : FrobeniusData M) (m : a ∈ W.S j) : W.HasBoundedDuplicationModel σ M u₀ a a := fun y y' u z q _ e => by
+theorem transport_fixes_base (k : Invariant2 K σ) (l : IsPositiveMultipleOfThree M) (m : a ∈ W.S j) : W.HasBoundedDuplicationModel σ M u₀ a a := fun y y' u z q _ e => by
   obtain ⟨Ψ, c⟩ := A.act σ _ _ _ k q
   exact A.automorph_fixes_of_fixes_field c k m ▸ (c.lv M l a).2 (A.baseChart_le_invariantSubring l.2 m) y y' u z q sameValueAt_refl e
-theorem transport_trans2 (l : FrobeniusData M) (m : CombinedMaskIndex C σ M) (m' : CombinedMaskIndex C τ M) (e : a'' ∈ W.logT M) (h : W.HasBoundedDuplicationModel σ M 1 a a') (h' : W.HasBoundedDuplicationModel τ M 1 a' a'') :
+theorem transport_trans2 (l : IsPositiveMultipleOfThree M) (m : CombinedMaskIndex C σ M) (m' : CombinedMaskIndex C τ M) (e : a'' ∈ W.logT M) (h : W.HasBoundedDuplicationModel σ M 1 a a') (h' : W.HasBoundedDuplicationModel τ M 1 a' a'') :
     W.HasBoundedDuplicationModel (σ.trans τ) M 1 a a'' := A.transport_of_value_condition l.1 e fun y z q =>
   let ⟨_, _, b, c⟩ := m.at l q.1; let ⟨_, _, b', c'⟩ := m'.at l (C.wf _ _ _ _ b).2.1
   ⟨_, _, C.mul _ _ _ _ _ _ _ b b', by simpa using sameValueAt_mul c' c, h' _ _ _ _ b' c' (h _ _ _ _ b c q)⟩
-theorem symm_of_fixed (k : Invariant2 K σ) (l : FrobeniusData M) (m : CombinedMaskIndex C σ M) (e : a' ∈ W.logT M) (h : W.HasBoundedDuplicationModel σ M 1 a a') : W.HasBoundedDuplicationModel σ.symm M 1 a' a := by
+theorem symm_of_fixed (k : Invariant2 K σ) (l : IsPositiveMultipleOfThree M) (m : CombinedMaskIndex C σ M) (e : a' ∈ W.logT M) (h : W.HasBoundedDuplicationModel σ M 1 a a') : W.HasBoundedDuplicationModel σ.symm M 1 a' a := by
   obtain ⟨_, Ψ, c, w⟩ := A.exists_automorph_realizing_transport k.symm l (m.symm l)
   have := A.transport_trans2 l m (m.symm l) ((c.lv M l _).1.2 e) h ((w _ e _).2 rfl)
   rw [RingEquiv.self_trans_symm] at this
   exact (w _ e _).2 (A.ext fun y z q => this _ _ _ _ (transport_refl3 q.1) sameValueAt_refl q).symm
-theorem polynomialAction_of_between (n : V.valuation N = 1) (l : FrobeniusData M) (h : W.S j ≤ S) (h' : S ≤ W.S j ⊔ W.B V.toSubring M (W.i j)) :
+theorem polynomialAction_of_between (n : V.valuation N = 1) (l : IsPositiveMultipleOfThree M) (h : W.S j ≤ S) (h' : S ≤ W.S j ⊔ W.B V.toSubring M (W.i j)) :
     W.PolynomialAction V.toSubring M (W.i j) S := by
   refine ⟨l, h'.trans (sup_le (A.baseChart_le_invariantSubring l.2) inf_le_left), _, A.baseChart_le_invariantSubring l.2 (A.generator_mem_baseChart j), (A.gen j).2.1,
     le_intClosure (le_sup_left (a := S) (h (A.S_le_iff.1 le_rfl).2.2)), fun a m => ?_⟩
@@ -250,7 +250,7 @@ theorem exists_extension_to_sup {ε : S →+* ℂ} (h : W.CoordinateFamily y ε)
   have k := exists_point4 h.mem_hom_iff_intertwines (sup_le h.le (lift_le2 (O := O) fun c _ => (A.eval_apply2 h.mem_hom_iff_intertwines c).mem_hom_iff_intertwines))
   refine ⟨_, fun y' h' => .wittFamily_sup (((k.upper_companion _).model_hom_ext_of_projection h).symm ▸ h') fun ⟨_, c, m, rfl⟩ => ?_⟩
   exact (A.eval_apply2 h.mem_hom_iff_intertwines c).model_hom_ext_of_projection (k.upper_companion le_sup_right ⟨_, c, m, rfl⟩) ▸ A.eval_apply2 h'.mem_hom_iff_intertwines c
-theorem points_differ_by_congruence_iff {ε : S →+* ℂ} (lv : FrobeniusData M) (l : S ≤ W.logT M) (f : W.B O M (W.i j) ≤ S ⊔ constantLift W.F O) (h : W.CoordinateFamily y ε) :
+theorem points_differ_by_congruence_iff {ε : S →+* ℂ} (lv : IsPositiveMultipleOfThree M) (l : S ≤ W.logT M) (f : W.B O M (W.i j) ≤ S ⊔ constantLift W.F O) (h : W.CoordinateFamily y ε) :
     W.CoordinateFamily y' ε ↔ ∃ γ ∈ D.level2 M, y' = PureShimura2.act2 γ y := by
   obtain ⟨ε', k⟩ := A.exists_extension_to_sup (O := ⊤) h
   exact ⟨fun h' => A.sep M _ _ y y' lv (A.exists_ev_ne_zero j) ((k y h).upper_companion (block_top_le_saturation.trans (saturation_le_sup_top f))) ((k y' h').upper_companion _),

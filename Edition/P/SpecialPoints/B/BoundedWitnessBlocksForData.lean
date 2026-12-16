@@ -18,8 +18,8 @@ open PureShimura2 Matrix
 open PureShimura2.W (reindexRat realSquareMatrix)
 open PureShimura2.hPowDiv2 (hMem8 complexRho Intertwining2 FixedLocusEmbedding GaussianFiltrationData DualityCondition CoordStepRel hasBoundedRepresentationData)
 def rowSchedule {X : Prop} {α : Type} {P : α → Prop} (_ : X → ∃ a, P a) := P
-def witnessPredicate {X : Prop} {P : ℕ → Prop} (_ : X → Siegel2.FrobeniusData P) := P
-def liftPred {X : Prop} {P : ℕ → ℕ → Prop} (_ : X → Siegel2.FrobeniusData fun M => ∃ c, P M c) := P
+def witnessPredicate {X : Prop} {P : ℕ → Prop} (_ : X → Siegel2.EventuallyOnPositiveMultiples P) := P
+def liftPred {X : Prop} {P : ℕ → ℕ → Prop} (_ : X → Siegel2.EventuallyOnPositiveMultiples fun M => ∃ c, P M c) := P
 instance instSizedLieLattice (n : ℕ) : HasSizeBound3 (LieLattice2 n) := ⟨fun L => (Condition n).conj2 (Condition L.c)⟩
 instance instSizedDatum : HasSizeBound3 Datum2 := ⟨fun D => .of_dist_le2 fun R => ContainsSpecialLinear2 R ∧ Small2 D.L R ∧ hasBoundedCoords ℝ R D.y₀⟩
 def pointwiseTest {σ K : Type} [CommRing K] (x : σ → K) : KernelTestBounds := ⟨fun R => ∀ i, flagWeightsSatisfy R (x i), fun h l i =>
@@ -109,8 +109,8 @@ theorem encodedChartWitness.of_dist_le2 {f : ℕ → ℕ} (h : ∃ c, ∀ X, 2 �
 theorem exists_nat_ge_bounded (x : ℝ) : ExponentVector (Condition x) 0 Condition fun n : ℕ => x ≤ n := ⟨⌈x⌉₊, Nat.le_ceil x⟩
 theorem exists_nat_gt_bounded (x : ℝ) : ExponentVector (Condition x) 9 Condition fun n : ℕ => x < n := ⟨⌈x⌉₊ + 1, (Nat.le_ceil x).trans_lt (by simp)⟩
 theorem exists_two_pow_gt_bounded (x : ℝ) : ExponentVector (Condition x) 0 Condition fun n : ℕ => x < 2 ^ n := ⟨⌈x⌉₊, (Nat.le_ceil x).trans_lt (by exact_mod_cast Nat.lt_two_pow_self)⟩
-def FrobeniusData (k : ℕ) (S : KernelTestBounds) (P : ℕ → Prop) : Prop := ExponentVector S k Condition fun M₀ : ℕ => 0 < M₀ ∧ ∀ M, 0 < M → M₀ ∣ M → P M
-theorem FrobeniusData.conj2 {P Q : ℕ → Prop} (a : FrobeniusData i S P) (b : FrobeniusData j T Q) : FrobeniusData (Nat.add 1 (Nat.add i j)) (S.conj2 T) fun M => P M ∧ Q M := by
+def BoundedEventuallyOnPositiveMultiples (k : ℕ) (S : KernelTestBounds) (P : ℕ → Prop) : Prop := ExponentVector S k Condition fun M₀ : ℕ => 0 < M₀ ∧ ∀ M, 0 < M → M₀ ∣ M → P M
+theorem BoundedEventuallyOnPositiveMultiples.conj2 {P Q : ℕ → Prop} (a : BoundedEventuallyOnPositiveMultiples i S P) (b : BoundedEventuallyOnPositiveMultiples j T Q) : BoundedEventuallyOnPositiveMultiples (Nat.add 1 (Nat.add i j)) (S.conj2 T) fun M => P M ∧ Q M := by
   obtain ⟨x, u, x0, a⟩ := a.ex
   obtain ⟨y, v, hRel, b⟩ := b.ex
   have : Control (S.conj2 T) (Condition x) i := ⟨fun R s => u.le R s.1⟩
@@ -118,10 +118,10 @@ theorem FrobeniusData.conj2 {P Q : ℕ → Prop} (a : FrobeniusData i S P) (b : 
   exact .intro (x * y) (b := ⟨(Control.mul (i := i) (j := j)).le⟩) ⟨Nat.mul_pos x0 hRel, fun M m d =>
     ⟨a M m ((Nat.dvd_mul_right x y).trans d), b M m ((Nat.dvd_mul_left y x).trans d)⟩⟩
 def AdaptedPolynomialBasis : Prop := ∀ g, ExponentVector (Condition g) (affineLineGrading 1) Lower (rowSchedule fun h : Siegel2.AdaptedPolynomialBasis => h g)
-def ThetaBaseExistence : Prop := ∀ g (c : ℝ), 0 < c → FrobeniusData (affineLineGrading 1) ((Condition g).conj2 (Lower c)) fun M => 4 ∣ M ∧ ∃ 𝒯, Siegel2.Base g M c 𝒯
-def NormalizedThetaGaloisExistence : Prop := ∀ g, FrobeniusData (affineLineGrading 1) (Condition g) (witnessPredicate fun h : Siegel2.NormalizedThetaGaloisExistence => h g)
-def FrobeniusGradingExists : Prop := ∀ g, FrobeniusData (affineLineGrading 1) (Condition g) (witnessPredicate fun h : Siegel2.FrobeniusGradingExists => h g)
-def uniformHeightOrSubspace : Prop := ∀ g, FrobeniusData (affineLineGrading 1) (Condition g) fun M => ExponentVector ((Condition g).conj2 (Condition M)) (affineLineGrading 1) Condition (liftPred (fun h : Siegel2.hErrorNonneg2.uniformHeightOrSubspace => h g) M)
+def ThetaBaseExistence : Prop := ∀ g (c : ℝ), 0 < c → BoundedEventuallyOnPositiveMultiples (affineLineGrading 1) ((Condition g).conj2 (Lower c)) fun M => 4 ∣ M ∧ ∃ 𝒯, Siegel2.Base g M c 𝒯
+def NormalizedThetaGaloisExistence : Prop := ∀ g, BoundedEventuallyOnPositiveMultiples (affineLineGrading 1) (Condition g) (witnessPredicate fun h : Siegel2.NormalizedThetaGaloisExistence => h g)
+def FrobeniusGradingExists : Prop := ∀ g, BoundedEventuallyOnPositiveMultiples (affineLineGrading 1) (Condition g) (witnessPredicate fun h : Siegel2.FrobeniusGradingExists => h g)
+def uniformHeightOrSubspace : Prop := ∀ g, BoundedEventuallyOnPositiveMultiples (affineLineGrading 1) (Condition g) fun M => ExponentVector ((Condition g).conj2 (Condition M)) (affineLineGrading 1) Condition (liftPred (fun h : Siegel2.hErrorNonneg2.uniformHeightOrSubspace => h g) M)
 instance AdaptedPolynomialBasis.coe : Coe AdaptedPolynomialBasis Siegel2.AdaptedPolynomialBasis := ⟨fun h g => (h g).to_combined_input⟩
 instance ThetaBaseExistence.coe : Coe ThetaBaseExistence Siegel2.ThetaBaseExistence := ⟨fun h g c p => (h g c p).to_combined_input⟩
 instance FrobeniusGradingExists.coe : Coe FrobeniusGradingExists Siegel2.FrobeniusGradingExists := ⟨fun h g => (h g).to_combined_input⟩

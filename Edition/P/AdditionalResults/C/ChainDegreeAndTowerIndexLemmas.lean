@@ -10,7 +10,7 @@ set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConsequences.C
 open MvPolynomial Module Matrix SupplementaryConditions.TraceForms
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar FixedSlotDegreeForms CoordDual)
 open BoundContext (algebraicTupleLogHeight)
 noncomputable section
 variable {f : ProjectiveSelfMap 2} {R n J m : ℕ} {ι : Fin 3 → AlgebraicForms 1} {q : AlgebraicForms 2} {A : Fin 2 → AlgebraicForms 2}
@@ -20,17 +20,17 @@ theorem tower_add_le_of_le {j k x y : ℕ} (h : T k x ≤ y) : T (j + k) x ≤ T
   (slotDegree_comp j k _).symm.trans_le (tower_mono_base _ (h.trans (Nat.le_add_right _ _)))
 theorem composeLeft : ChainCompositionLaw := fun f R c j k => by
   induction k with
-  | zero => exact fun _ => ⟨by rw [pow_zero]; rfl, 1, one_ne_zero, fun i => (E291425.HomogeneousSelfMap.one_pull _).trans
+  | zero => exact fun _ => ⟨by rw [pow_zero]; rfl, 1, one_ne_zero, fun i => (ArithmeticBackground.HomogeneousSelfMap.one_pull _).trans
       (by rw [map_one, one_mul]; exact (bind₁_X_right _ i).symm)⟩
   | succ k ih =>
     intro h
     obtain ⟨d1, a, a0, e⟩ := ih (by omega)
     obtain ⟨d2, -, x, x0, e'⟩ := c.step (j + k) (by omega)
     refine ⟨?_, x * a ^ f.d, mul_ne_zero x0 (pow_ne_zero _ a0), fun i => ?_⟩
-    · rw [SupplementaryConditions.TraceForms.comp, E291425.HomogeneousSelfMap.comp_degree, mul_assoc, ← add_assoc, d2, mul_left_comm, d1]; ring
-    · rw [SupplementaryConditions.TraceForms.comp, E291425.HomogeneousSelfMap.comp_pull, ← add_assoc, e', map_mul, algHom_C, algebraMap_eq, map_mul, mul_assoc, map_pow]
+    · rw [SupplementaryConditions.TraceForms.comp, ArithmeticBackground.HomogeneousSelfMap.comp_degree, mul_assoc, ← add_assoc, d2, mul_left_comm, d1]; ring
+    · rw [SupplementaryConditions.TraceForms.comp, ArithmeticBackground.HomogeneousSelfMap.comp_pull, ← add_assoc, e', map_mul, algHom_C, algebraMap_eq, map_mul, mul_assoc, map_pow]
       refine congrArg _ ((bind₁_bind₁ _ _ _).trans (((congrArg (bind₁ · (f.F i)) (funext e)).trans
-        (E291425.aeval_smul_of_is_homogeneous (f.hom i) (C a) _)).trans (congrArg _ (bind₁_bind₁ _ _ _).symm)))
+        (ArithmeticBackground.aeval_smul_of_is_homogeneous (f.hom i) (C a) _)).trans (congrArg _ (bind₁_bind₁ _ _ _).symm)))
 theorem pow_pow2 (f : ProjectiveSelfMap 2) (l k : ℕ) : (f.pow l).pow k = f.pow (l * k) := by
   induction k with
   | zero => rfl

@@ -1,7 +1,7 @@
 /- Reading edition
-Extends the pairing of filtrations at a point s against z from generated elements to a
-function on the completion that is Lipschitz in √dist, using a McShane-type extension
-argument.
+Over infinite K, extends normalizedEvalAt to ApproximableFamily Λ M with modulus
+norm2 z * √dist2 via a McShane infimum, then passes to generator limits to prove
+constant, zero, shift, monotonicity, and FrobeniusData.one2 step-window laws.
 -/
 
 module
@@ -22,15 +22,15 @@ open ValuedLattice ApproximableFamily MetricCone
 variable {K : Type} [Field K] {Λ : FrobeniusData K} {M : FiniteRankModel.{0} K}
 
 theorem exists_extension_of_sub_le_dist {X I : Type*} [Nonempty I] {ρ : X → X → ℝ} (self : ∀ x, ρ x x = 0)
-    (degree_blockSum_ge : ∀ x y w, ρ x w ≤ ρ x y + ρ y w) {g : I → X} {v : I → ℝ} (hWitness : ∀ i j, v i - v j ≤ ρ (g i) (g j)) :
+    (hTriangle : ∀ x y w, ρ x w ≤ ρ x y + ρ y w) {g : I → X} {v : I → ℝ} (hWitness : ∀ i j, v i - v j ≤ ρ (g i) (g j)) :
     ∃ c : X → ℝ, (∀ i, c (g i) = v i) ∧ ∀ x y, c x - c y ≤ ρ x y := by
   have bdd : ∀ x, BddBelow (Set.range fun i => v i + ρ x (g i)) := fun x => by
     obtain ⟨j⟩ := ‹Nonempty I›
-    exact ⟨v j - ρ (g j) x, Set.forall_mem_range.2 fun i => by linarith [hWitness j i, degree_blockSum_ge (g j) x (g i)]⟩
+    exact ⟨v j - ρ (g j) x, Set.forall_mem_range.2 fun i => by linarith [hWitness j i, hTriangle (g j) x (g i)]⟩
   refine ⟨fun x => ⨅ i, v i + ρ x (g i), fun j => le_antisymm ?_ (le_ciInf fun i => by linarith [hWitness j i]),
     fun x y => sub_le_comm.1 (le_ciInf fun i => ?_)⟩
   · exact (ciInf_le (bdd _) j).trans_eq (by rw [self, add_zero])
-  · linarith [ciInf_le (bdd x) i, degree_blockSum_ge x y (g i)]
+  · linarith [ciInf_le (bdd x) i, hTriangle x y (g i)]
 
 theorem sqrt_dist_triangle {L : Type*} [Lattice L] [ValuedLattice L] (x y w : L) : √(dist2 x w) ≤ √(dist2 x y) + √(dist2 y w) := by
   refine Real.sqrt_le_iff.2 ⟨by positivity, (valDist_triangle x y w).trans ?_⟩
@@ -42,12 +42,12 @@ variable [Infinite K]
 theorem pairing_sub_le_norm_mul_sqrt_dist {f g : ℕ} {𝔞 𝔟 : SaturatedFamily M} (ha : 𝔞.HasFiniteDegree) (hb :
     𝔟.HasFiniteDegree) (s : OnePoint K) (z : M.F) :
     𝔞.normalizedEvalAt Λ f s z - 𝔟.normalizedEvalAt Λ g s z ≤ norm2 z * √(dist2 (gen Λ f 𝔞 ha) (gen Λ g 𝔟 hb)) := by
-  obtain ⟨liftedA, ha', hLiftA, -, hLiftAProperty⟩ := nonempty_lift_int (Λ := Λ) ha (le_max_left f g)
-  obtain ⟨otherFamily2, hb', hLiftB, -, hLiftBProperty⟩ := nonempty_lift_int (Λ := Λ) hb (le_max_right f g)
+  obtain ⟨liftedA, ha', hLiftA, -, hLiftAProperty⟩ := exists_stage_lift (Λ := Λ) ha (le_max_left f g)
+  obtain ⟨otherFamily2, hb', hLiftB, -, hLiftBProperty⟩ := exists_stage_lift (Λ := Λ) hb (le_max_right f g)
   rw [← hLiftA, ← hLiftB, ← hLiftAProperty, ← hLiftBProperty, dist_eq_val_sub_two_inf, ← gen_inf, val_gen,
       val_gen, val_gen, SaturatedFamily.normalizedEvalAt, SaturatedFamily.normalizedEvalAt, ← sub_div,
     div_le_iff₀' (coe_Q_pos Λ _), ← mul_assoc, ← normOf_smul]
-  exact SaturatedFamily.extension_sub_le (chartMatrix_det_ne_zero _) _ _ ha' hb' _
+  exact SaturatedFamily.local_pairing_sub_le (chartMatrix_det_ne_zero _) _ _ ha' hb' _
 
 def IsPairingExtension (s : OnePoint K) (z : M.F) (c : ApproximableFamily Λ M → ℝ) : Prop :=
   (∀ f 𝔟 h, c (gen Λ f 𝔟 h) = 𝔟.normalizedEvalAt Λ f s z) ∧ ∀ x y, c x - c y ≤ norm2 z * √(dist2 x y)
@@ -78,13 +78,13 @@ theorem exists_gen_approx_of_le {x y : ApproximableFamily Λ M} (h : y ≤ x) : 
     SaturatedFamily M) (ha : ∀ n, (𝔞 n).HasFiniteDegree)
     (hb : ∀ n, (𝔟 n).HasFiniteDegree), (∀ n, 𝔟 n ≤ 𝔞 n) ∧ Tendsto (fun n => dist2 x (gen Λ (f n) (𝔞 n) (ha n))) atTop (𝓝 0) ∧
       Tendsto (fun n => dist2 y (gen Λ (f n) (𝔟 n) (hb n))) atTop (𝓝 0) := by
-  choose f 𝔞 𝔟 ha hb hxPolar ny using fun n : ℕ => exists_gen_approx_pair x y (Nat.one_div_pos_of_nat (α := ℝ) (n := n))
+  choose f 𝔞 𝔟 ha hb hxDistLe ny using fun n : ℕ => exists_gen_approx_pair x y (Nat.one_div_pos_of_nat (α := ℝ) (n := n))
   have lim : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
   refine ⟨f, 𝔞, fun n => (𝔞 n).inf2 (𝔟 n), ha, fun n => (ha n).inf2 (hb n), fun n =>
       SaturatedFamily.le_iff_pointwise.2 fun _ => inf_le_left,
-    squeeze_zero (fun _ => valDist_nonneg _ _) hxPolar lim,
+    squeeze_zero (fun _ => valDist_nonneg _ _) hxDistLe lim,
     squeeze_zero (fun _ => valDist_nonneg _ _) (fun n => ?_) (by simpa using lim.const_mul 2)⟩
-  simpa only [inf_eq_right.2 h, one_div] using (dist_sup_inf_gen_le (hxPolar n) (ny n)).2
+  simpa only [inf_eq_right.2 h, one_div] using (dist_sup_inf_gen_le (hxDistLe n) (ny n)).2
 
 theorem exists_gen_approx (x : ApproximableFamily Λ M) : ∃ (f : ℕ → ℕ) (𝔞 : ℕ → SaturatedFamily M) (ha : ∀ n, (𝔞 n).HasFiniteDegree),
     Tendsto (fun n => dist2 x (gen Λ (f n) (𝔞 n) (ha n))) atTop (𝓝 0) := by
@@ -121,7 +121,7 @@ theorem pairing_sub_mono {otherFamily2 : SaturatedFamily M} (h : otherFamily2 �
   rw [Filtration2.smul_step_of_ne_zero (Λ.qpow_pos f).ne', Filtration2.smul_step_of_ne_zero (Λ.qpow_pos f).ne']
   exact hz _
 
-theorem eval_neg_point_eq_eval_point : 𝔟.eval2 (kernelVector (chartMatrix s)) = 𝔟.eval2 (point2 s) := by
+theorem eval_kernelVector_chartMatrix : 𝔟.eval2 (kernelVector (chartMatrix s)) = 𝔟.eval2 (point2 s) := by
   rcases kernelVector_chartMatrix_eq_or_neg s with e | e
   · rw [e]
   · rw [e, ← neg_one_smul K, SaturatedFamily.eval_smul_of_ne_zero _ _ (neg_ne_zero.2 one_ne_zero)]
@@ -129,7 +129,7 @@ theorem eval_neg_point_eq_eval_point : 𝔟.eval2 (kernelVector (chartMatrix s))
 theorem pairing_eq_inner_of_bounded {z : M.F} {a : ℝ} (h₀ : z.step a = ⊤) (h₁ : ∀ b > a + 1, z.step b = ⊥) :
     𝔟.normalizedEvalAt (FrobeniusData.one2 K) f s z = pairing2 (Filtration2.indicator2 (𝔟.at (FrobeniusData.one2 K) f s)) z := by
   rw [pairing_trivial_lattice, SaturatedFamily.extension_of_step_window (chartMatrix_det_ne_zero _) _ h₀ h₁,
-      eval_neg_point_eq_eval_point, SaturatedFamily.at, FrobeniusData.one_down]
+      eval_kernelVector_chartMatrix, SaturatedFamily.at, FrobeniusData.one_down]
 end Level
 
 namespace IsPairingExtension
@@ -144,7 +144,7 @@ theorem tendsto_pairing (h : IsPairingExtension s z c) {x : ApproximableFamily �
 theorem constantLift (h : IsPairingExtension s z c) (S : M.Sub Unit) : c (constantLift Λ S) = pairing2 (Filtration2.indicator2 S) z := by
   rw [eq_gen_const, h.1, pairing_level_zero, SaturatedFamily.localPairing_const (chartMatrix_det_ne_zero _)]
 
-theorem topPath (h : IsPairingExtension s 0 c) (x : ApproximableFamily Λ M) : c x = 0 := by
+theorem eval_zero (h : IsPairingExtension s 0 c) (x : ApproximableFamily Λ M) : c x = 0 := by
   obtain ⟨f, 𝔞, ha, lim⟩ := exists_gen_approx x
   exact tendsto_nhds_unique (by simpa only [pairing_zero] using h.tendsto_pairing lim) tendsto_const_nhds
 

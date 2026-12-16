@@ -1,6 +1,6 @@
 /- Reading edition
-Proves divisibility from annihilator inclusion and uses Baer’s criterion over modular
-rings to separate two submodules by a linear functional vanishing on one.
+For q ≠ 0, proves ZMod q divisibility from annihilators and Module.Baer (ZMod q) (ZMod
+q), replacing a functional zero on N ⊓ N' by one matching it on N and zero on N'.
 -/
 
 module
@@ -36,7 +36,7 @@ theorem baer_zmod : Module.Baer (ZMod q) (ZMod q) := fun I g => by
   rw [LinearMap.toSpanSingleton_apply, smul_assoc, smul_eq_mul a, ← hc, ← map_smul]
   rfl
 
-theorem exists_homogeneous_chart_numerator {M : Type} [AddCommGroup M] [Module (ZMod q) M] {N N' : Submodule (ZMod q) M}
+theorem exists_functional_eq_on_zero_on {M : Type} [AddCommGroup M] [Module (ZMod q) M] {N N' : Submodule (ZMod q) M}
     (φ : M →ₗ[ZMod q] ZMod q) (h : ∀ a ∈ N ⊓ N', φ a = 0) :
     ∃ ψ : M →ₗ[ZMod q] ZMod q, (∀ a ∈ N, ψ a = φ a) ∧ ∀ a ∈ N', ψ a = 0 := by
   let f : M →ₗ.[ZMod q] ZMod q := ⟨N, φ.domRestrict N⟩

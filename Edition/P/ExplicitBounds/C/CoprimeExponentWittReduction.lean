@@ -159,10 +159,10 @@ theorem coprime_exponent_reduction : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Fi
     CoprimeReductionFromLemmas p K := by
   intro p _ K _ _ hNormAux hHomog R _ _ s m W V q hqV hqW e i₀ N he hQAux
   have hDegeneration := WeightedMonomials.witt_substitution_preservation p K s m R e i₀ q
-  have hWeightedDegeneration : WeightedDegeneration (chartLevelWeight p) W (wittMonomialSubstitution p R m e i₀ q) :=
+  have hWeightedDegeneration : WeightedDegreeAtMost (chartLevelWeight p) W (wittMonomialSubstitution p R m e i₀ q) :=
       hDegeneration.1 W hqW
   have hCoeffMem3 : ∀ b, (wittMonomialSubstitution p R m e i₀ q).coeff b ∈ V := hDegeneration.2.1 V hqV
-  have hMinDegeneration : WeightedDegeneration (wittBlockWeight p i₀) (min N W) (wittMonomialSubstitution p R m e i₀ q) := fun b hb => by
+  have hMinDegeneration : WeightedDegreeAtMost (wittBlockWeight p i₀) (min N W) (wittMonomialSubstitution p R m e i₀ q) := fun b hb => by
     refine le_min (hQAux b hb) (le_trans ?_ (hWeightedDegeneration b hb))
     simp only [Finsupp.weight_apply, Finsupp.sum, smul_eq_mul]
     refine Finset.sum_le_sum fun v _ => Nat.mul_le_mul_left _ ?_

@@ -8,7 +8,7 @@ import P.Arithmetic.S.ScaleHypothesisParameterChoicePart2
 
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone E E.scaleParams E.PrimeLifting
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone E E.scaleParams E.PrimeLifting
 
 theorem containsSpecialLinear_of_bounds {n : ℕ} {J t : ℝ} (hT : 10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 ≤ t) (hIndexJ : t ^ (levelParameter2 n * 530) ≤ J)
     (hLogBound28 : Real.log J ≤ t) : ContainsSpecialLinear2 n (levelParameter2 n) (levelParameter2 n * 530) 2000 J t := by

@@ -102,7 +102,7 @@ def CoordinateComparisonAndActionGraphs : Prop := ForAllBaseCoordinates fun g r 
       (scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g 𝔲, ⊥) x ⊆ Siegel2.F.compare_of_coordinate_dependence (B.X r) (stateAt (MixedShimura2.co M) θ) K x →
         MixedShimura2.growthRate K (stateAt (MixedShimura2.co M) θ x) = MixedShimura2.growthRate K (stateAt 𝒟.θ θ x) + Module.finrank ℚ 𝔲)) ∧
   ∀ γ, MixedShimura2.FixesLowVectors γ → ∀ δ ∈ B.D.level2 3, Siegel2.F.IsZeroLocusCorrespondence (B.X r) (coordForm (stateAt 𝒟.θ θ)) fun x z => x ∈ B.X r ∧ z = modularAction γ δ x
-def LevelSaturatedSlicesClosed : Prop := ∀ g, Siegel2.FrobeniusData fun M => ∀ r (𝔩 : Siegel2.Lie (g + r)) T, MixedShimura2.TorsionMatrixCompatibility 𝔩 T →
+def LevelSaturatedSlicesClosed : Prop := ∀ g, Siegel2.EventuallyOnPositiveMultiples fun M => ∀ r (𝔩 : Siegel2.Lie (g + r)) T, MixedShimura2.TorsionMatrixCompatibility 𝔩 T →
   Siegel2.F.Closed2 (MixedShimura2.siegelBlockMatrices g r) (coordForm (MixedShimura2.co M)) (Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T))
 def LocalFinitenessOfTranslates : Prop := ForAllBoundedTuples fun _ r B => ∀ M (l : B.L r) x, 0 < M → TorsionMatrixCompatibility l x → ∀ K ⊆ B.X r, IsCompact K →
   {Z | (∃ γ ∈ MixedShimura2.degree_closure_realization _ r M, ∃ δ ∈ B.D.level2 M, Z = modularAction γ δ '' scheme_bound_of_auxiliary_inputs l x) ∧ (Z ∩ K).Nonempty}.Finite ∧ IsClosed (scheme_bound_of_auxiliary_inputs l x ∩ K)
@@ -121,7 +121,7 @@ def ProductCompatibility4 : Prop := ∀ g r (B B' : MixedDatum g) (B₂ : MixedD
     TorsionMatrixCompatibility k₂ (j x') ∧ scheme_bound_of_auxiliary_inputs k₂ (j x') = j '' scheme_bound_of_auxiliary_inputs k x' ∧ hFinMod k₂ (j x') = hFinMod k x') ∧ ∃ c : ℕ,
   ∀ G : ShiftedBaseIndex E₂.n, ∃ U : ShiftedBaseIndex B₂.E.n, (∀ N y, E₂.TorsionMatrixCompatibility G y → E₂.PrimePowerOrbitLocalSpec G N → ∃ N' ≤ (N + 2) ^ c, B₂.E.PrimePowerOrbitLocalSpec U N') ∧
     ∀ 𝔥 (x : B.P r) (x' : B'.P r), IsAdmissibleExtension (B := B₂) (𝔥, U) (MixedShimura2.reindexedBlockDiagonal x.1 x'.1, LinearGroup.prob e x.2 x'.2) ↔ ExplicitAbc B B' e₂ 𝔥 G x x'
-def ProductCorrespondenceClosedOverField : Prop := ∀ g, Siegel2.FrobeniusData fun M => 3 ∣ M → ∀ r 𝔲 otherSub (𝒟 : MixedShimura2.AsympMonotone g r M 𝔲) (otherMono : MixedShimura2.AsympMonotone g r M otherSub) (B B' : MixedDatum g) (E₂ : Datum2) e₂ 𝔥 G
+def ProductCorrespondenceClosedOverField : Prop := ∀ g, Siegel2.EventuallyOnPositiveMultiples fun M => 3 ∣ M → ∀ r 𝔲 otherSub (𝒟 : MixedShimura2.AsympMonotone g r M 𝔲) (otherMono : MixedShimura2.AsympMonotone g r M otherSub) (B B' : MixedDatum g) (E₂ : Datum2) e₂ 𝔥 G
   (κ κ' : Type) [Fintype κ] [Fintype κ'] (θ : Vec2 B.D.n ℝ → κ → ℂ) (θ' : Vec2 B'.D.n ℝ → κ' → ℂ) 𝒯 blockFamily2 (K : Subfield ℂ),
   LinearGroup.IsProductDatum (E := E₂) e₂ → B.D.Base M θ 𝒯 → B'.D.Base M θ' blockFamily2 → AlgNumbers ≤ K → (∀ y, B.D.IsSpecialPoint y → ∀ i j, θ y i / θ y j ∈ K) →
   (∀ y, B'.D.IsSpecialPoint y → ∀ i j, θ' y i / θ' y j ∈ K) → (∀ Y, MixedShimura2.IsAdmissibleExtension 𝔥 Y → ∃ T T', Y = MixedShimura2.reindexedBlockDiagonal T T' ∧
@@ -153,7 +153,7 @@ variable {S a}
 def QuasiperiodicLift.toFamily2 (f : QuasiperiodicLift S a) : SpecialPointSystem := ⟨_, _, _, _, _, _, _, _, _, a.IsSpecial, f.model, f.spec, f.alg, f.orbit, f.arith⟩
 end
 def ForAllSchemeFamilies (Q : ∀ (S : Scheme2) (g M : ℕ), (∀ a : LayeredIndex g M, QuasiperiodicLift S a) → LayeredIndex g M → Prop) : Prop :=
-  ∀ (S : Scheme2) g, Siegel2.FrobeniusData fun M => 3 ∣ M → ∀ f a, Q S g M f a
+  ∀ (S : Scheme2) g, Siegel2.EventuallyOnPositiveMultiples fun M => 3 ∣ M → ∀ f a, Q S g M f a
 def SliceCorrespondenceWithDimension : Prop := ForAllSchemeFamilies fun _ g M f a => ∀ (l : a.B.L a.r) x₀, TorsionMatrixCompatibility l x₀ → MixedShimura2.modular_uniform_below_budget g a.𝔲 ≤ l.1 →
   ∃ 𝔮 ambientLie uPrime2 hAsymp t, ∃ (E' : Datum2), ∃ e', ∃ h : LinearGroup.IsProductDatum (E := E') e', MixedShimura2.AdmissibleLieDecomposition 𝔮 l.1 ambientLie uPrime2 ∧
     (∀ x, TorsionMatrixCompatibility l x → MixedShimura2.IsAdmissibleExtension 𝔮 x.1 ∧ hFinMod l x = hFinMod l x₀ ∧ ∃ x', BoxRow l ambientLie t x x') ∧

@@ -9,7 +9,7 @@ import P.NumberFields.L.LiftCalculusForMonomialRowsPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 open ArithmeticCore.E.InfiniteDepthScaling (scaledCoordWeight hasNormalizedWeights)
@@ -61,7 +61,7 @@ def UniformlyBounded (y : A.M.F) : Prop := A.AdmissibleData K.ρ₀ K.D₁ y
 def TowerSandwichBounds (y : A.M.F) : Prop := A.AdmissibleData (K.Q ^ 10 * K.ρ) ((K.Q : ℝ) ^ 10 * K.ρ * K.D₀) y
 def WittRepresentable {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (a : σ × Fin n → ℝ≥0)
     (y : A.M.F) (e : ℝ) (i c : ℕ) : Prop := K.HasScaledBounds c y ∧ K.S.IsWittRepresentation Z w a y e (i * K.π) (c * K.μ)
-def affineHeight2 {σ : Type} [Fintype σ] (z : σ → ℝ) (a : σ × Fin n → ℝ≥0) : ℝ := ∑ α, EffectiveMixedShimuraModelForm.mass2 n K.S.κ (fun j => a (α, j)) * z α
+def affineHeight2 {σ : Type} [Fintype σ] (z : σ → ℝ) (a : σ × Fin n → ℝ≥0) : ℝ := ∑ α, GrowthScaleModels.mass2 n K.S.κ (fun j => a (α, j)) * z α
 
 structure Admissible6 : Prop where
   Q_lower_bound : 100 ≤ K.Q

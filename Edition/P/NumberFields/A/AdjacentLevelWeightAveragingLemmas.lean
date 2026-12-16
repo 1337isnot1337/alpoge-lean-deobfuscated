@@ -12,13 +12,13 @@ import P.Auxiliary.F.FiltrationTruncationGeometry
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
 
 namespace AdjacentLevelShearLift
 section Weights
 variable {n : ℕ} (j : Fin n)
-theorem tailSum_adjacent_false (l : ℕ) : level2 (fun i => adjacentLevelWeights j (false, i)) l = if l ≤ j then 1 else 0 := by
-  rw [level2, Finset.sum_eq_single j (fun i _ h => by simp [adjacentLevelWeights, h]) (by simp)]
+theorem tailSum_adjacent_false (l : ℕ) : tailWeight (fun i => adjacentLevelWeights j (false, i)) l = if l ≤ j then 1 else 0 := by
+  rw [tailWeight, Finset.sum_eq_single j (fun i _ h => by simp [adjacentLevelWeights, h]) (by simp)]
   simp [adjacentLevelWeights]
 theorem sum_shift_indicator {M : Type} [AddCommMonoid M] (f : ℕ → M) :
     ∑ i : Fin n, (if (i : ℕ) + 1 = j then f i else 0) = if 0 < (j : ℕ) then f (j - 1) else 0 := by
@@ -26,16 +26,16 @@ theorem sum_shift_indicator {M : Type} [AddCommMonoid M] (f : ℕ → M) :
   · rw [Finset.sum_eq_single (⟨j - 1, by omega⟩ : Fin n) (fun i _ hi => if_neg fun e => hi (Fin.ext (by simp; omega))) (by simp),
       if_pos (by simp; omega)]
   · exact Finset.sum_eq_zero fun i _ => if_neg (by omega)
-theorem tailSum_adjacent_true (l : ℕ) : level2 (fun i => adjacentLevelWeights j (true, i)) l = if l + 1 ≤ j then 1 else 0 := by
-  rw [level2, Finset.sum_congr rfl (g := fun i : Fin n => if (i : ℕ) + 1 = j then (if l ≤ (i : ℕ) then 1 else 0) else 0)
+theorem tailSum_adjacent_true (l : ℕ) : tailWeight (fun i => adjacentLevelWeights j (true, i)) l = if l + 1 ≤ j then 1 else 0 := by
+  rw [tailWeight, Finset.sum_congr rfl (g := fun i : Fin n => if (i : ℕ) + 1 = j then (if l ≤ (i : ℕ) then 1 else 0) else 0)
     fun i _ => by simp only [adjacentLevelWeights, if_true]; split_ifs <;> rfl, sum_shift_indicator j fun i => if l ≤ i then (1 : ℝ≥0) else 0]
   split_ifs <;> first | rfl | omega
 theorem compat7 : InterlacingTails (fun i => adjacentLevelWeights j (false, i)) fun i => adjacentLevelWeights j (true, i) := fun l => by
   simp only [tailSum_adjacent_false, tailSum_adjacent_true]
   refine ⟨?_, ?_, le_rfl⟩ <;> split_ifs <;> first | omega | simp
 theorem lattice_unitDim_pi (κ : ℝ) :
-    EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (false, i)) - EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (true, i)) = κ := by
-  rw [EffectiveMixedShimuraModelForm.mass2, EffectiveMixedShimuraModelForm.mass2, Finset.sum_eq_single j (fun i _ h => by simp [adjacentLevelWeights, h]) (by simp),
+    GrowthScaleModels.weightedLevelMass n κ (fun i => adjacentLevelWeights j (false, i)) - GrowthScaleModels.weightedLevelMass n κ (fun i => adjacentLevelWeights j (true, i)) = κ := by
+  rw [GrowthScaleModels.weightedLevelMass, GrowthScaleModels.weightedLevelMass, Finset.sum_eq_single j (fun i _ h => by simp [adjacentLevelWeights, h]) (by simp),
     Finset.sum_congr rfl (g := fun i : Fin n => if (i : ℕ) + 1 = j then (((i : ℕ) : ℝ) + 1) * κ else 0)
       fun i _ => by simp only [adjacentLevelWeights, if_true]; split_ifs <;> simp, sum_shift_indicator j fun i => ((i : ℝ) + 1) * κ]
   split_ifs with h

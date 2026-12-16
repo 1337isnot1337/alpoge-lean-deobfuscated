@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs algebraic integers ζ and α with small nonzero integer product and bounds the
-logarithmic houses of yζʳ and α using norm and discriminant estimates.
+For r ≥ 1 and nonzero y in 𝓞 F, constructs ζ, α in 𝓞 F and nonzero s in ℤ via
+ideal place bounds with ζα = s, small log|s|, and logHouse bounds on yζʳ and α.
 -/
 
 import P.ExplicitBounds.N.NumberFieldReductionParameters
@@ -31,7 +31,7 @@ theorem exists_balancing_factors {F : Type} [Field F] [NumberField F] (r : ℕ) 
   classical
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hr' : (0 : ℝ) < r := by exact_mod_cast hr
-  have hFProp := lD_nonneg F
+  have hLogDiscriminantFactorNonneg := lD_nonneg F
   have hN := (logAbsNorm_bounds y hy).1
   have hy' : (y : F) ≠ 0 := by exact_mod_cast hy
   have hm : ∑ w : InfinitePlace F, (w.mult : ℝ) = finrank ℚ F := by
@@ -87,7 +87,7 @@ theorem exists_balancing_factors {F : Type} [Field F] [NumberField F] (r : ℕ) 
     rfl
   refine ⟨ζ, α, s, hs0, hZetaMul, hLogAbs ▸ hLogNormZetaLe, ?_, ?_⟩
   · refine logHouse_le_of_infinitePlace_le _ (add_nonneg (div_nonneg hN hd.le)
-      (mul_nonneg hr'.le hFProp)) fun w ↦ ?_
+      (mul_nonneg hr'.le hLogDiscriminantFactorNonneg)) fun w ↦ ?_
     have hwy : 0 < w (y : F) := InfinitePlace.pos_iff.2 hy'
     change w ((y : F) * (ζ : F) ^ r) ≤ _
     rw [map_mul, map_pow, ← Real.log_le_iff_le_exp (mul_pos hwy (pow_pos (hZetaPos w) r)),
@@ -96,7 +96,7 @@ theorem exists_balancing_factors {F : Type} [Field F] [NumberField F] (r : ℕ) 
     rw [mul_add, hrgEq] at h
     linear_combination h
   · refine logHouse_le_of_infinitePlace_le _ (add_nonneg
-      (div_nonneg (Real.log_nonneg (le_max_left _ _)) hr'.le) (mul_nonneg hd.le hFProp)) fun w ↦ ?_
+      (div_nonneg (Real.log_nonneg (le_max_left _ _)) hr'.le) (mul_nonneg hd.le hLogDiscriminantFactorNonneg)) fun w ↦ ?_
     have hF : (ζ : F) * α = s := by
       rw [← map_intCast (algebraMap (𝓞 F) F), ← hZetaMul, map_mul]
     have hα' : (α : F) ≠ 0 := right_ne_zero_of_mul (hF ▸ Int.cast_ne_zero.2 hs0)
@@ -113,6 +113,6 @@ theorem exists_balancing_factors {F : Type} [Field F] [NumberField F] (r : ℕ) 
       rw [h3, div_le_div_iff_of_pos_right hr']
       linear_combination log_infinitePlace_le_logHouse y hy w + div_nonneg hN hd.le
     rw [← Real.log_le_iff_le_exp hAlphaPos, hLogAlphaEq, hLogNormZetaEq]
-    linear_combination hWeightedSumLe w + hNegGLe + hFProp + hRhoDef w
+    linear_combination hWeightedSumLe w + hNegGLe + hLogDiscriminantFactorNonneg + hRhoDef w
 
 end ArithBounds.NumberFieldReduction2

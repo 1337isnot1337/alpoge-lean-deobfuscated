@@ -71,13 +71,13 @@ theorem exists_bounded_projection_of_inputs : CoreFoundations → BoundedRelatio
   by_cases nN : n + 1 ≤ N
   swap
   · exact ⟨∅, by rw [Finset.card_empty, Nat.cast_zero]; exact (Real.exp_pos _).le, fun I g => (nN (k I g).1).elim⟩
-  have u1 : 1 ≤ SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 S := by
+  have u1 : 1 ≤ SmoothHypersurfaces2.EffectiveCase2.logConductorSize S := by
     have a : 0 ≤ ∑ v ∈ S, Real.log (Ideal.absNorm v.asIdeal) := Finset.sum_nonneg fun v _ => Real.log_natCast_nonneg _
     have b := Real.log_intCast_nonneg (discr K)
-    rw [SmoothHypersurfaces2.EffectiveCase2.discriminantBound5, Real.log_abs]
+    rw [SmoothHypersurfaces2.EffectiveCase2.logConductorSize, Real.log_abs]
     linarith
   have c0 : (0 : ℝ) ≤ c σ := Nat.cast_nonneg _
-  obtain ⟨T, t1, t2⟩ := o.heightCounting K ((c σ + 1) * SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 S) (by nlinarith)
+  obtain ⟨T, t1, t2⟩ := o.heightCounting K ((c σ + 1) * SmoothHypersurfaces2.EffectiveCase2.logConductorSize S) (by nlinarith)
   obtain ⟨F, f1, f2⟩ := ProjectionHypersurface.count2 (algebraMap K (AlgebraicClosure K)) T (m := n + 1) (σ := σ) u1 (by omega) (by omega) t1
   refine ⟨F.image fun P => Classical.epsilon fun J => BirationalCase2.IsAdmissibleVariety n d S J ∧ ProjectionHypersurface.Q P J, (Nat.cast_le.2 Finset.card_image_le).trans f1, fun I g => ?_⟩
   obtain ⟨-, χ, x0, hTrans10, ht, P, m, q⟩ := k I g

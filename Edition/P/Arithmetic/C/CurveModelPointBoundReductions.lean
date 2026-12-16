@@ -17,13 +17,13 @@ def UniformPlaneModelPointBound : Prop := ∀ n, ∃ c : ℕ, ∀ (k K : Type) [
     (points2 k K).encard ≤ c * ((Prod.fst '' {p : k × k | G.evalEval p.1 p.2 = 0}).encard + 1) ∧
       (G.IsPrimitive → {p : k × k | G.evalEval p.1 p.2 = 0}.encard ≤ (points2 k K).encard + c) ∧ genus2 k K ≤ c
 
-def CurveFixedFieldCorollaryReduction : Prop := UniformPlaneModelPointBound → NumberFieldHeightFacts → ∀ n, HasGaussianFiltrationModel n →
+def CurveFixedFieldCorollaryReduction : Prop := UniformPlaneModelPointBound → NumberFieldHeightFacts → ∀ n, HasPlaneModelOfBoundedDegree n →
   (∀ d, LargeHeightFirstCoordinateBound {d} fun C L => C * (1 + L)) → (∀ d, ModelAndPointHeightReduction n {d} fun C L => C * (1 + L)) → UniformPlaceCountBound
 
-def CurveDiscriminantModelReduction : Prop := UniformPlaneModelPointBound → ∀ n, HasGaussianFiltrationModel n →
+def CurveDiscriminantModelReduction : Prop := UniformPlaneModelPointBound → ∀ n, HasPlaneModelOfBoundedDegree n →
   (LargeHeightFirstCoordinateBound Set.univ fun C L => C * (1 + L)) → (ModelAndPointHeightReduction n Set.univ fun C L => C * (1 + L)) → SmallHeightModelExists
 
-def CurveFixedDegreePointReduction : Prop := UniformPlaneModelPointBound → NumberFieldHeightFacts → ∀ n, HasGaussianFiltrationModel n →
+def CurveFixedDegreePointReduction : Prop := UniformPlaneModelPointBound → NumberFieldHeightFacts → ∀ n, HasPlaneModelOfBoundedDegree n →
   (∀ d, LargeHeightFirstCoordinateBound {d} fun C L => L + C) → (∀ d, ModelAndPointHeightReduction n {d} fun C L => L + C) → DegreeUniformPlaceBound
 
 def CurvePlaneCorollaryReduction : Prop := UniformPlaneModelPointBound → DegreeUniformPlaceBound → PlaneModelZeroCountBound

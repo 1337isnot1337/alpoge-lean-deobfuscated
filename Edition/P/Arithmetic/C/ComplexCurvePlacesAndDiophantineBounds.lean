@@ -3517,7 +3517,7 @@ theorem solution_valuation_constraints (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (
   have hField := hP.field
   have hx0 : x ≠ 0 := fun h => hField.2.1 (h ▸ isAlgebraic_zero)
   have hNonzero : ∀ i, ratio_scalar_descends c 1 x y i ≠ 0 := hField.2.2.2.2.2.1
-  have hnA : ∀ v : Valuation L Γ, ∃ j, n746359 v (ratio_scalar_descends c 1 x y) = v (ratio_scalar_descends c 1 x y j) := by
+  have hnA : ∀ v : Valuation L Γ, ∃ j, maxCoordValuation v (ratio_scalar_descends c 1 x y) = v (ratio_scalar_descends c 1 x y j) := by
     intro v
     obtain ⟨j, -, hj⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => v (ratio_scalar_descends c 1 x y i))
@@ -3529,7 +3529,7 @@ theorem solution_valuation_constraints (n : ℕ) (c : Fin 4 → Fin 3 → ℤ) (
     unfold normalizedCoordOrder
     rw [hj, h i, h j, sub_self]
   have hDisjoint30 : ∀ v : Valuation L Γ, (∀ i, v (ratio_scalar_descends c 1 x y i) ≤ 1) →
-      (∃ j, v (ratio_scalar_descends c 1 x y j) = 1) → n746359 v (ratio_scalar_descends c 1 x y) = 1 := by
+      (∃ j, v (ratio_scalar_descends c 1 x y j) = 1) → maxCoordValuation v (ratio_scalar_descends c 1 x y) = 1 := by
     intro v hle ⟨j, hj⟩
     refine le_antisymm (Finset.sup_le fun i _ => hle i) ?_
     rw [← hj]
@@ -4240,14 +4240,14 @@ theorem four_function_order_bound {L : Type} [Field L] [Algebra ℂ L] {v : Valu
     (ℓ : Fin 4 → L) (hℓ : ∀ i, ℓ i ≠ 0) (μ : ℤ) (hμ : ∃ j, secondaryOrder (v (ℓ j)) = μ)
     (hle : ∀ j, μ ≤ secondaryOrder (v (ℓ j))) (i : Fin 4) : normalizedCoordOrder v ℓ i = secondaryOrder (v (ℓ i)) - μ := by
   obtain ⟨j, hj⟩ := hμ
-  have hsup : n746359 v ℓ = v (ℓ j) := by
+  have hsup : maxCoordValuation v ℓ = v (ℓ j) := by
     apply le_antisymm
     · apply Finset.sup_le
       intro k _
       rw [function_place_le_iff_order_ge hWitness (hℓ k) (hℓ j), hj]
       exact hle k
     · exact Finset.le_sup (f := fun k => v (ℓ k)) (Finset.mem_univ j)
-  show secondaryOrder (v (ℓ i)) - secondaryOrder (n746359 v ℓ) = secondaryOrder (v (ℓ i)) - μ
+  show secondaryOrder (v (ℓ i)) - secondaryOrder (maxCoordValuation v ℓ) = secondaryOrder (v (ℓ i)) - μ
   rw [hsup, hj]
 
 theorem exists_least_small_positive_order (o : Fin 4 → ℤ) : ∃ a : ℕ, 1 ≤ a ∧ a ≤ 7 ∧ (a ≤ 6 → ∃ i, o i = a) ∧

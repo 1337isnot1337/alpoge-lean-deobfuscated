@@ -33,7 +33,7 @@ theorem residue_sum_pow_eq_of_eq (hα : α ∈ adeleSpace k F) (hβ : β ∈ ade
   obtain ⟨constantTerm, hb⟩ := exists_const_approx_of_residues_vanish hx ((1 - (n : ℤ)) • differentialDivisor k x)
     (sub_mem hα hβ) (fun g hg => by
       have hg' : g ∈ pluricanonicalSpace k x n := by
-        show g ∈ combinedStageValue _
+        show g ∈ riemannRochSpace _
         rw [← hW]
         exact hg
       rw [smul_sub, residueSum_sub hx ((adeleSpace k F).smul_mem g hα) ((adeleSpace k F).smul_mem g hβ), h g hg',
@@ -80,7 +80,7 @@ theorem residue_sum_eq_zero_of_pow (hg : 2 ≤ genus2 k F) (hn : 2 ≤ n) (hα :
     rw [sub_smul, one_smul, sub_sub_cancel]
   obtain ⟨hh, hhhSpec⟩ := exists_const_approx_of_residues_vanish hx ((1 - (M : ℤ)) • differentialDivisor k x)
     (adeles_pow_mem hα p) (fun g hg => h g (by
-      show g ∈ combinedStageValue _
+      show g ∈ riemannRochSpace _
       rw [← hW]
       exact hg))
   have hValPowSubLe : ∀ P : Place2 k F, P.1 (α P ^ p - hh) ≤
@@ -90,7 +90,7 @@ theorem residue_sum_eq_zero_of_pow (hg : 2 ≤ genus2 k F) (hn : 2 ≤ n) (hα :
     simp only [Pi.sub_apply, Pi.pow_apply, Finsupp.smul_apply, smul_eq_mul] at h1
     convert h1 using 2
     linear_combination (differentialDivisor k x P) * hM'
-  have hD : derivativeWrt k x hh ∈ combinedStageValue (((p : ℤ) * (1 - n) + 1) • differentialDivisor k x) := by
+  have hD : derivativeWrt k x hh ∈ riemannRochSpace (((p : ℤ) * (1 - n) + 1) • differentialDivisor k x) := by
     refine Submodule.mem_comap.2 fun P => ?_
     have h3 := valuation_deriv_le_of_p_multiple hx P p (hValPowSubLe P)
     rw [map_sub, derivation_pow_char_eq_zero p, zero_sub, Valuation.map_neg] at h3

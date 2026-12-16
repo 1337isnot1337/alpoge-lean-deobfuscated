@@ -12,7 +12,7 @@ open Matrix
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 
@@ -344,8 +344,8 @@ theorem local_representation_of_block_sum (hModelGeom2 : ModelPointGeometry) (mo
       ((N : ℝ≥0) • fun q : σ × Fin n => a (.inl q.1, q.2))
       Sum.inl_injective (fun β j => by simp [scaledBaseWeights]) fun x hx => ?_).2.symm
   · rw [hs]
-    calc dist (A.restrictValue P x) (S.point2 (replicatedBlockRows w w' k) (scaledBaseWeights (N : ℝ≥0) a) P E)
-        ≤ dist (A.restrictValue P x) (S.point2 (replicatedBlockRows w w' k) (∑ i, singleBlockWeights2 a i) P E) +
+    calc dist (A.reduceFiltration P x) (S.point2 (replicatedBlockRows w w' k) (scaledBaseWeights (N : ℝ≥0) a) P E)
+        ≤ dist (A.reduceFiltration P x) (S.point2 (replicatedBlockRows w w' k) (∑ i, singleBlockWeights2 a i) P E) +
           dist (S.point2 (replicatedBlockRows w w' k) (∑ i, singleBlockWeights2 a i) P E)
             (S.point2 (replicatedBlockRows w w' k) (scaledBaseWeights (N : ℝ≥0) a) P E) := dist_triangle _ _ _
       _ ≤ e + δ := add_le_add (hrep.2 E hRepl) (by rw [(additionLawsExistIff.metric _ _).1]; exact hgd)
@@ -395,7 +395,7 @@ theorem lift_distance_reduction : witnessReduction := by
       ⟨local_frame_replicated_block_rows P w w' k hrep.1 hu, fun i => ?_⟩
     exact local_representation_shift_block hModelGeom2 hFrameLaws2 hP hDataZ.1 V w w' k hKernelEq a y _ _ _ i (g i) hrep hu (hoff i)
   have hTranslates : ∀ i, A.AdmissibleData L.ρ (D + c * L.h) (g i • y) := fun i =>
-    ⟨hYMem2.1.modularAction _, FiltrationApproximation.isIntegerStep_modularAction hYMem2.2.1 _, (A.D_modularAction _ hYMem2.1).trans_le hYMem2.2.2⟩
+    ⟨hYMem2.1.modularAction _, FiltrationApproximation.isIntegerStep_actOn hYMem2.2.1 _, (A.D_modularAction _ hYMem2.1).trans_le hYMem2.2.2⟩
   have hCardMulLe : Fintype.card (Fin N) * L.ρ ≤ L.S.depth5 := by
     rw [Fintype.card_fin, hN]
     exact le_trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by have := hL.sizes2.1; omega)

@@ -28,7 +28,7 @@ def joinDefectAwayFrom (A : ArithmeticModel) (q : Nat.Primes) (U U' : A.M.Sub Un
   Preliminaries.globalJoinDefect A U U' - Real.log q * A.localJoinDefect q U U'
 
 def DegreeBound3 {k : ℕ} (E : IntegralSupportData A k) : ℝ :=
-  ∑ v, d.D (E.z v) - d.D (E.eval2 (0, 1)) + 186 * (E.degree2 : ℝ) ^ 2 * Real.log (2 * E.H * E.degree2)
+  ∑ v, d.D (E.z v) - d.D (E.eval2 (0, 1)) + 186 * (E.totalRadius : ℝ) ^ 2 * Real.log (2 * E.H * E.totalRadius)
 
 abbrev actOnSub (A : ArithmeticModel) (g : finiteRenamingGroup CoordSlot) (T : A.M.Sub Unit) : A.M.Sub Unit := (A.act.hom g).app Unit T
 
@@ -36,7 +36,7 @@ def IsRenamingAwayFrom (I : Finset CoordSlot) (g : finiteRenamingGroup CoordSlot
 
 structure WittWeightAtLeast (A : ArithmeticModel) (I : Finset CoordSlot) (Φ : A.M.F → ℝ) (depth5 : ℕ) (a a' μ : ℝ) : Prop where
   box : ∀ y z, A.isFiniteBasic y → A.isFiniteBasic z → LocalModels.IsIntegerStep y depth5 → LocalModels.IsIntegerStep z depth5 → Φ y + Φ z - μ ≤ Φ (y ⊞₂ z)
-  inv : ∀ g y, IsRenamingAwayFrom I g → A.isFiniteBasic y → LocalModels.IsIntegerStep y depth5 → Φ y - a' * norm2 y.center2 ≤ Φ (A.toEquivariantModel.modularAction g y)
-  le : ∀ y, A.isFiniteBasic y → LocalModels.IsIntegerStep y depth5 → Φ y ≤ a * norm2 y.center2
+  inv : ∀ g y, IsRenamingAwayFrom I g → A.isFiniteBasic y → LocalModels.IsIntegerStep y depth5 → Φ y - a' * norm2 y.centerByFirstMoment ≤ Φ (A.toEquivariantModel.actOn g y)
+  le : ∀ y, A.isFiniteBasic y → LocalModels.IsIntegerStep y depth5 → Φ y ≤ a * norm2 y.centerByFirstMoment
 
 end ArithmeticCore.E.IsAdmissibleZeta

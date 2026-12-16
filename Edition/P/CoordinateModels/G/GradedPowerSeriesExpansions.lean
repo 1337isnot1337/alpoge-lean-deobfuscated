@@ -1,7 +1,7 @@
 /- Reading edition
-Defines homogeneous evaluations of multivariate power series and proves that upper
-triangular families with compatible graded expansions are closed under multiplication and
-finite products.
+Defines hom and HasGradedExpansion for unitriangular families in A, proving product
+closure and building single-variable expansions from scaled blocks. Computes G-blocks
+of diagonal conjugations (t ≠ 0) and G'-diagonals when G'.lowerTail = G.lowerTail.
 -/
 
 module
@@ -101,12 +101,12 @@ theorem one2 : HasGradedExpansion G A (1 : (σ → K) → M.toSubmoduleModel.end
     split_ifs with hI
     · simp [hI]
     · simp
-  up τ a b hab := by rw [Pi.one_apply, mul_one, G.trace_zero_on_real_span a b hab.ne']
+  up τ a b hab := by rw [Pi.one_apply, mul_one, G.orthogonal_proj a b hab.ne']
   poly τ a k := by
     rw [Pi.one_apply, mul_one, hom_one]
     split_ifs with hk
     · simp [hk, G.idem]
-    · rw [G.trace_zero_on_real_span a _ (by omega), zero_mul]
+    · rw [G.orthogonal_proj a _ (by omega), zero_mul]
   mem _ := A.one_mem
   coeff_mem I := by
     rw [MvPowerSeries.coeff_one]
@@ -143,7 +143,7 @@ theorem mul (h : HasGradedExpansion G A f c) (h' : HasGradedExpansion G A g d) :
       have := mem_antidiagonal.1 (mem_coe.1 hl')
       simp only at e
       exact Prod.ext (by omega) (by omega)
-    · by_contra hOneLeE4
+    · by_contra hNotOutside
       exact he (mem_image.2 ⟨((e - a).toNat, (a + k - e).toNat), mem_antidiagonal.2 (by simp only; omega),
         by simp only; omega⟩)
   mem τ := A.mul_mem (h.mem τ) (h'.mem τ)
@@ -169,7 +169,7 @@ theorem exists_expansion_of_scaled_blocks {u : M.toSubmoduleModel.endomorphismAl
     rw [mul_assoc, mul_assoc, hU, ← mul_assoc, ← mul_assoc]
     rcases eq_or_ne (a + i) b with rfl | hb
     · rw [G.idem (a + i), hU, add_sub_cancel_right, G.idem]
-    · rw [G.trace_zero_on_real_span _ _ hb, G.trace_zero_on_real_span a _ (by omega), zero_mul, zero_mul, mul_zero]
+    · rw [G.orthogonal_proj _ _ hb, G.orthogonal_proj a _ (by omega), zero_mul, zero_mul, mul_zero]
   refine ⟨singleVariableSeries j U, ?_, fun I a => ?_, fun τ a b hab => ?_, fun τ a k => ?_, fun τ => closed _ fun a b => ?_,
     fun I => ?_⟩
   · rw [coeff_singleVariableSeries, ite_eq_left (by simp)]
@@ -192,7 +192,7 @@ theorem exists_expansion_of_scaled_blocks {u : M.toSubmoduleModel.endomorphismAl
 
 theorem conjugated_block_eq_pow_smul {u : M.toSubmoduleModel.endomorphismAlgebra} (up : ∀ a b, b < a →
     G.π a * u * G.π b = 0) {t : K} (ht : t ≠ 0) (a b : ℤ) :
-    G.π a * (G.subst_computed_inputs (fun i => t⁻¹ ^ i) * u * G.subst_computed_inputs fun i => t ^ i) * G.π b =
+    G.π a * (G.diagonal (fun i => t⁻¹ ^ i) * u * G.diagonal fun i => t ^ i) * G.π b =
       t ^ (b - a).toNat • (G.π a * u * G.π b) := by
   rw [block_diag_mul_diag]
   rcases lt_or_ge b a with hb | hb
@@ -203,21 +203,21 @@ theorem one_block_eq_zero_pow_smul {u : M.toSubmoduleModel.endomorphismAlgebra} 
     (diag : ∀ a, G.π a * u * G.π a = G.π a) (a b : ℤ) :
     G.π a * 1 * G.π b = (0 : K) ^ (b - a).toNat • (G.π a * u * G.π b) := by
   rcases lt_trichotomy a b with hab | rfl | hab
-  · rw [mul_one, G.trace_zero_on_real_span a b hab.ne, zero_pow (by omega), zero_smul]
+  · rw [mul_one, G.orthogonal_proj a b hab.ne, zero_pow (by omega), zero_smul]
   · simp [diag, G.idem]
-  · rw [mul_one, G.trace_zero_on_real_span a b hab.ne', up a b hab, smul_zero]
+  · rw [mul_one, G.orthogonal_proj a b hab.ne', up a b hab, smul_zero]
 
 variable {G' : IntegerGrading M} (h : ∀ i, G'.lowerTail i = G.lowerTail i) (φ : ℤ → K)
 include h
 
-theorem diagonal_block_eq_zero_of_lt {a b : ℤ} (hab : b < a) : G.π a * G'.subst_computed_inputs φ * G.π b = 0 :=
+theorem diagonal_block_eq_zero_of_lt {a b : ℤ} (hab : b < a) : G.π a * G'.diagonal φ * G.π b = 0 :=
     mul_eq_zero_of_proj G' fun e => by
   rw [mul_assoc (G.π a), G'.diagonal_mul_proj, mul_smul_comm, smul_mul_assoc]
   rcases lt_or_ge e a with he | he
   · rw [proj_mul_proj_eq_zero_of_lt h he, zero_mul, smul_zero]
   · rw [mul_assoc, proj_mul_proj_eq_zero_of_lt (fun i => (h i).symm) (hab.trans_le he), mul_zero, smul_zero]
 
-theorem diagonal_block_eq_smul_proj (a : ℤ) : G.π a * G'.subst_computed_inputs φ * G.π a = φ a • G.π a := by
+theorem diagonal_block_eq_smul_proj (a : ℤ) : G.π a * G'.diagonal φ * G.π a = φ a • G.π a := by
   rw [mul_eq_proj_mul_of_single G' a fun e he => ?_, mul_assoc (G.π a), G'.diagonal_mul_proj, mul_smul_comm,
       smul_mul_assoc, proj_mul_proj_mul_proj_self h]
   rw [mul_assoc (G.π a), G'.diagonal_mul_proj, mul_smul_comm, smul_mul_assoc]

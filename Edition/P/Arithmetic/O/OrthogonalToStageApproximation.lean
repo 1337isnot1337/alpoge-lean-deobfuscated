@@ -9,10 +9,10 @@ open Filter Topology MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.UniformDimensionBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open ArithmeticCore.G
-open AuxiliaryTheory.CoordinateModels (LatticeExpression ExponentVector InfiniteDepthScaling dimensionGain)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (GaussianFiltrationData AffineWeightedSystem Orthogonal2 AsympMonotone WittLiftWithBasis coordLevel coordinatesOverSlots ratIndicator eventually_nonempty_geometric_lift nonempty_witt_lift_of_degree_cutoff atomCount)
+open AuxiliaryTheory.CoordinateModels (LatticeExpression PrimePowerPredicate InfiniteDepthScaling dimensionGain)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (GaussianFiltrationData AffineWeightedSystem StripData GeometricRepresentationLift WittLiftWithBasis coordLevel coordinatesOverSlots finsetIndicator eventually_nonempty_geometric_lift nonempty_witt_lift_of_degree_cutoff atomCount)
 
 theorem linear_scale_add_three_le_cube {ρ a : ℝ} (σ : ℝ) (h : max 2 (|ρ + a| + 2) ≤ σ) : ρ * σ + a * σ + 3 ≤ σ ^ 3 ∧ 2 < σ ^ 3 := by
   have h₂ : 2 ≤ σ := (le_max_left _ _).trans h
@@ -22,19 +22,19 @@ theorem linear_scale_add_three_le_cube {ρ a : ℝ} (σ : ℝ) (h : max 2 (|ρ +
 
 section Prime
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
-  {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {κ : ℝ}
-  {E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)} (d : GaussianFiltrationData ζ κ (coordLevel dep) E) {P : Orthogonal2}
+  {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : GrowthScaleModels.PrimePowerCombination W n} {κ : ℝ}
+  {E : IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)} (d : GaussianFiltrationData ζ κ (coordLevel dep) E) {P : StripData}
 
 theorem exists_auxiliary_model_of_prime_bound (ok : P.withinBounds (coordLevel dep) κ) (hCut3 : P.R + P.Δ + 3 ≤ p) (hp : p ≠ 2) :
-    ∃ (D : ℕ) (m : AsympMonotone d.interp P D), Nonempty (WittLiftWithBasis p (dep := dep) m.a.T D P.N) := by
+    ∃ (D : ℕ) (m : GeometricRepresentationLift d.toGeometricPoint P D), Nonempty (WittLiftWithBasis p (dep := dep) m.a.T D P.N) := by
   obtain ⟨c, hc⟩ := d.exists_eventual_translation_data hp
-  obtain ⟨D, hD, hD'⟩ := (hc.and (eventually_nonempty_geometric_lift d.interp ok c)).exists
+  obtain ⟨D, hD, hD'⟩ := (hc.and (eventually_nonempty_geometric_lift d.toGeometricPoint ok c)).exists
   obtain ⟨m⟩ := hD' hD
-  have hΔ : 0 < P.Δ := (mul_pos_iff_of_pos_left ok.ε_pos).1 (lt_of_lt_of_le (by norm_num) ok.hundred_le_lam)
+  have hΔ : 0 < P.Δ := (mul_pos_iff_of_pos_left ok.ε_pos).1 (lt_of_lt_of_le (by norm_num) ok.eight_le_eps_mul_delta)
   have hN : 0 < P.N := (mul_pos_iff_of_pos_left ok.ε_pos).1 (ok.delta_eq_eps_mul_N ▸ hΔ)
-  exact ⟨D, m, nonempty_witt_lift_of_degree_cutoff (dep := dep) m.a.rep (fun I β => m.cut2 hCut3 I β) (by linarith [ok.five_mul_N_le_R])⟩
+  exact ⟨D, m, nonempty_witt_lift_of_degree_cutoff (dep := dep) m.a.rep (fun I β => m.coeff_eq_zero_of_slotDegree_ge hCut3 I β) (by linarith [ok.five_mul_N_le_R])⟩
 
-variable (ok : P.withinBounds (coordLevel dep) κ) (hCut3 : P.R + P.Δ + 3 ≤ p) {D : ℕ} {m : AsympMonotone d.interp P D}
+variable (ok : P.withinBounds (coordLevel dep) κ) (hCut3 : P.R + P.Δ + 3 ≤ p) {D : ℕ} {m : GeometricRepresentationLift d.toGeometricPoint P D}
   (h : WittLiftWithBasis p (dep := dep) m.a.T D P.N)
 
 theorem eval_scale_pair_of_compatibility (hB : ScaleEvalCompatibility) (hCoordinateDependence : ∀ l, 0 < dep l ∧ dep l ≤ n) {s : InfiniteDepthScaling} {σ : ℝ}

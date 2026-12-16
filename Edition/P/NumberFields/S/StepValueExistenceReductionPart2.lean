@@ -9,7 +9,7 @@ import P.NumberFields.A.AdmissibleValueContextInequalitiesPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 theorem coordinate_bound_assembly : stepValueLowerBoundReduction := by
@@ -23,7 +23,7 @@ theorem coordinate_bound_assembly : stepValueLowerBoundReduction := by
   obtain ⟨hfin, hxProp, hxRest⟩ := hx1
   obtain ⟨⟨hrf, hrAux, hrSpec⟩, hrn, -, c, hc1, hcBound, hEstimate⟩ :=
     K.S.additionLawsExistIff.twist.parameter_bounds a.q a.Λ x (1 * K.ρ) L ⌊b⌋ a.volume3 hfin hxProp hLPos2
-  set r := EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses ((⌊b⌋ : ℤ) : ℝ) (L : ℝ≥0) x
+  set r := GrowthScaleModels.UnitIntervalModel.outerFold ((⌊b⌋ : ℤ) : ℝ) (L : ℝ≥0) x
   have hRAtTwo : K.HasScaledBounds 2 r := by
     unfold ValueContext.HasScaledBounds
     refine ⟨hrf, hrAux.mono (by omega), ?_⟩
@@ -54,8 +54,8 @@ theorem coordinate_bound_assembly : stepValueLowerBoundReduction := by
   have hInvLogFourPos := hK.errorBound_pos 4
   have hInvLogTenPos := hK.errorBound_pos 10
   have hInvLogFortyPos := hK.errorBound_pos 40
-  have t1 : K.invLogPow 10 * K.J * norm2 r.center2 ≤ K.invLogPow 9 * (K.lam * K.J) := by
-    calc K.invLogPow 10 * K.J * norm2 r.center2 ≤ K.invLogPow 10 * K.J * (K.Q * K.lam) :=
+  have t1 : K.invLogPow 10 * K.J * norm2 r.centerByFirstMoment ≤ K.invLogPow 9 * (K.lam * K.J) := by
+    calc K.invLogPow 10 * K.J * norm2 r.centerByFirstMoment ≤ K.invLogPow 10 * K.J * (K.Q * K.lam) :=
           mul_le_mul_of_nonneg_left (hrn.trans hxBound) (by positivity)
       _ = (K.Q * K.invLogPow 10) * (K.lam * K.J) := by ring
       _ = K.invLogPow 9 * (K.lam * K.J) := by rw [hQMulInvLogTen]

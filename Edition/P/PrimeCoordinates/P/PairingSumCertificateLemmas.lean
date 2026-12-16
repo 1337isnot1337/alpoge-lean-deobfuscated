@@ -1,7 +1,7 @@
 /- Reading edition
-Collects basic facts about the pairing on profiles, including symmetry, nonnegativity,
-equivalence invariance, uniqueness and cancellation of sum certificates, distance
-identities, and passage of sums and order to limits.
+Proves pairing4, sum-certificate and limit facts. Over infinite perfect char-p K,
+bounds crossPairing, computes extremal A.S^2, and shows (p+1)*pairing4 P R ≤ p*pairing4
+P P + pairing4 R R for compatible extremal P, R if IsAlgClosed K, M.mass2 = 1.
 -/
 
 module
@@ -65,7 +65,7 @@ theorem eqv_zero_of_pairing_self_nonpos (h : Compatible3 A B) (h0 : pairing4 A A
   eqv_of_pairing_expansion_nonpos (compatible_smul_right h 0) (by simpa [pairing_smul_left, pairing_smul_right] using h0)
 theorem sum_certificate_difference {P D D' V R R' : EquivariantFiltrationPair a} (h : IsCompatibleDecomposition P D R) (h' : IsCompatibleDecomposition P D' R') (hV : IsCompatibleDecomposition R V R') :
     IsCompatibleDecomposition D V D' := by
-  have hVEqSymm := (sum_certificate_compatible_left hV).symm
+  have hCompatRRPrime := (sum_certificate_compatible_left hV).symm
   have hP : ∀ {W}, Compatible3 P W → Compatible3 R W → Compatible3 R' W → Compatible3 D W ∧ Compatible3 V W ∧ Compatible3 D' W ∧
       pairing4 D' W = pairing4 D W + pairing4 V W := fun {W} h₁ h₂ h₃ => by
     have hD := h.compatible_right_of_sum h₁ h₂
@@ -74,8 +74,8 @@ theorem sum_certificate_difference {P D D' V R R' : EquivariantFiltrationPair a}
     refine ⟨hD, hV', hD', ?_⟩
     linarith [h.pairing4 h₁ hD, hV.pairing4 h₂ hV', h'.pairing4 h₁ hD']
   have a₁ := hP (compatible_refl P) (sum_certificate_compatible_left h) (sum_certificate_compatible_left h')
-  have a₂ := hP (sum_certificate_compatible_left h).symm (compatible_refl R) hVEqSymm.symm
-  have a₃ := hP (sum_certificate_compatible_left h').symm hVEqSymm (compatible_refl R')
+  have a₂ := hP (sum_certificate_compatible_left h).symm (compatible_refl R) hCompatRRPrime.symm
+  have a₃ := hP (sum_certificate_compatible_left h').symm hCompatRRPrime (compatible_refl R')
   have b₁ := hP a₁.1.symm a₂.1.symm a₃.1.symm
   have b₂ := hP a₁.2.1.symm a₂.2.1.symm a₃.2.1.symm
   have b₃ := hP a₁.2.2.1.symm a₂.2.2.1.symm a₃.2.2.1.symm
@@ -89,34 +89,34 @@ private theorem tendsto_box_add {E : Type*} [MetricSpace E] [MetricCone E] [Comp
     (hx : Tendsto x atTop (𝓝 x')) (hy : Tendsto y atTop (𝓝 y')) :
     Tendsto (fun n => x n ⊞₂ y n) atTop (𝓝 (x' ⊞₂ y')) := by
   simpa only [Function.comp_def] using (continuous_box.tendsto (x', y')).comp (hx.prodMk_nhds hy)
-def HasTaggedMatrixLimit (A : ℕ → EquivariantFiltrationPair a) (B : EquivariantFiltrationPair a) : Prop :=
+def HasPairLimit (A : ℕ → EquivariantFiltrationPair a) (B : EquivariantFiltrationPair a) : Prop :=
   Tendsto (fun n => (A n).f 0) atTop (𝓝 (B.f 0)) ∧ Tendsto (fun n => (A n).h 0) atTop (𝓝 (B.h 0))
-theorem ultraproduct_const (B : EquivariantFiltrationPair a) : HasTaggedMatrixLimit (fun _ => B) B := ⟨tendsto_const_nhds, tendsto_const_nhds⟩
-theorem HasTaggedMatrixLimit.pairing4 {A : ℕ → EquivariantFiltrationPair a} (h : HasTaggedMatrixLimit A B) (W : EquivariantFiltrationPair a) :
+theorem hasPairLimit_const (B : EquivariantFiltrationPair a) : HasPairLimit (fun _ => B) B := ⟨tendsto_const_nhds, tendsto_const_nhds⟩
+theorem HasPairLimit.pairing4 {A : ℕ → EquivariantFiltrationPair a} (h : HasPairLimit A B) (W : EquivariantFiltrationPair a) :
     Tendsto (fun n => pairing4 (A n) W) atTop (𝓝 (pairing4 B W)) :=
   tendsto_gram2 h.1 tendsto_const_nhds
-theorem HasTaggedMatrixLimit.pairing_self {A : ℕ → EquivariantFiltrationPair a} (h : HasTaggedMatrixLimit A B) :
+theorem HasPairLimit.pairing_self {A : ℕ → EquivariantFiltrationPair a} (h : HasPairLimit A B) :
     Tendsto (fun n => EquivariantFiltrationPair.pairing4 (A n) (A n)) atTop (𝓝 (EquivariantFiltrationPair.pairing4 B B)) :=
   tendsto_gram2 h.1 h.1
-theorem HasTaggedMatrixLimit.shift {A : ℕ → EquivariantFiltrationPair a} (h : HasTaggedMatrixLimit A B) (k : ℕ) : HasTaggedMatrixLimit (fun n => A (n + k)) B :=
+theorem HasPairLimit.shift {A : ℕ → EquivariantFiltrationPair a} (h : HasPairLimit A B) (k : ℕ) : HasPairLimit (fun n => A (n + k)) B :=
   ⟨h.1.comp (tendsto_add_atTop_nat k), h.2.comp (tendsto_add_atTop_nat k)⟩
-theorem ultraproduct_smul {c : ℕ → ℝ≥0} {c' : ℝ≥0} {A : ℕ → EquivariantFiltrationPair a} (hc : Tendsto c atTop (𝓝 c')) (h : HasTaggedMatrixLimit A B) :
-    HasTaggedMatrixLimit (fun n => c n • A n) (c' • B) :=
+theorem hasPairLimit_smul {c : ℕ → ℝ≥0} {c' : ℝ≥0} {A : ℕ → EquivariantFiltrationPair a} (hc : Tendsto c atTop (𝓝 c')) (h : HasPairLimit A B) :
+    HasPairLimit (fun n => c n • A n) (c' • B) :=
   ⟨(MetricCone.continuous_smul2.tendsto (c', B.f 0)).comp (hc.prodMk_nhds h.1),
     (MetricCone.continuous_smul2.tendsto (c', B.h 0)).comp (hc.prodMk_nhds h.2)⟩
 theorem limit_of_sum_certificates {X Y Z : ℕ → EquivariantFiltrationPair a} {X' Y' Z' : EquivariantFiltrationPair a} (h : ∀ n, IsCompatibleDecomposition (X n) (Y n) (Z n))
-    (h' : IsCompatibleDecomposition X' Y' Z') (hX : HasTaggedMatrixLimit X X') (hY : HasTaggedMatrixLimit Y Y') : HasTaggedMatrixLimit Z Z' := by
+    (h' : IsCompatibleDecomposition X' Y' Z') (hX : HasPairLimit X X') (hY : HasPairLimit Y Y') : HasPairLimit Z Z' := by
   constructor
   · simp only [(h _).2.1, h'.2.1]
     exact tendsto_box_add hX.1 hY.1
   · simp only [(h _).2.2, h'.2.2]
     exact tendsto_box_add hX.2 hY.2
 theorem le_of_limits {X Y : ℕ → EquivariantFiltrationPair a} {X' Y' : EquivariantFiltrationPair a} (h : ∀ᶠ n in atTop, Le (X n) (Y n))
-    (hXBound9 : ∀ m n, Compatible3 (X m) (X n)) (hXY : ∀ m n, Compatible3 (X m) (Y n)) (hYLe3 : ∀ m n, Compatible3 (Y m) (Y n))
-    (hX : HasTaggedMatrixLimit X X') (hY : HasTaggedMatrixLimit Y Y') : Le X' Y' := by
+    (hXX : ∀ m n, Compatible3 (X m) (X n)) (hXY : ∀ m n, Compatible3 (X m) (Y n)) (hYY : ∀ m n, Compatible3 (Y m) (Y n))
+    (hX : HasPairLimit X X') (hY : HasPairLimit Y Y') : Le X' Y' := by
   obtain ⟨k, hk⟩ := eventually_atTop.1 h
-  exact Le.of_tendsto (fun n => hk (n + k) (Nat.le_add_left k n)) (fun _ _ => hXBound9 _ _) (fun _ _ => hXY _ _)
-    (fun _ _ => hYLe3 _ _) (hX.shift k) (hY.shift k)
+  exact Le.of_tendsto (fun n => hk (n + k) (Nat.le_add_left k n)) (fun _ _ => hXX _ _) (fun _ _ => hXY _ _)
+    (fun _ _ => hYY _ _) (hX.shift k) (hY.shift k)
 
 variable [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K]
 theorem crossPairing_le_half_diff_add {R D π : EquivariantFiltrationPair a} (hX : IsCompatibleDecomposition R D X) (hA : IsCompatibleDecomposition R C A) (hCompatXA : Compatible3 X A) (hR : Compatible3 R π)
@@ -137,7 +137,7 @@ theorem extremal_S_sq_eq (h : A.IsExtremal) : A.S ^ 2 = (p - 1) ^ 2 * pairing4 A
 theorem extremal_pairing_bound [IsAlgClosed K] (hM : M.mass2 = 1) {P R : EquivariantFiltrationPair a} (hP : P.IsExtremal) (hR : R.IsExtremal)
     (h : Compatible3 P R) : (p + 1) * pairing4 P R ≤ p * pairing4 P P + pairing4 R R := by
   have h₁ := S_le_scaled_coordinate_dist hM P hR
-  have h₂ : P.S ^ 2 ≤ importedHeightGapProof P R ^ 2 := pow_le_pow_left₀ (normOf_nonneg _) h₁ 2
+  have h₂ : P.S ^ 2 ≤ scaledCoordinateDist P R ^ 2 := pow_le_pow_left₀ (normOf_nonneg _) h₁ 2
   rw [extremal_S_sq_eq hP, scaled_coordinate_dist_sq h, ← pairing_self, ← pairing_self] at h₂
   linarith
 

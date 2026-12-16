@@ -90,12 +90,12 @@ theorem norm_isogenyPartition_le (β : L ≃ₐ[ℚ] L) {N' : ℕ} [NeZero Y] [N
   exact ZeroEstimates.Field.Quantitative2.PartitionNormBounds.norm_kernel_partition_le T β hY hN l
 
 theorem norm_moved_scaled_partition_le {N' : ℕ} (hY : 2 ≤ Y) (hN : 2 ≤ N') {θ : ℝ≥0} (hθ : 0 < θ) (hθ₁ : θ ≤ 1) (g : RenamingGroup) :
-    norm2 (w.W.F (((PartitionPath.negStep ⊤ (w.branchIndexSet Y N')).scale_transfer_props θ).move g.1)) ≤
+    norm2 (w.W.F (((PartitionPath.negStep ⊤ (w.branchIndexSet Y N')).rescaleTime θ).move g.1)) ≤
       Real.sqrt (2 * (Fintype.card w.D : ℝ) * Real.log ((Y * N' : ℕ) : ℝ) + 2) := by
   exact ZeroEstimates.Field.Quantitative2.PartitionNormBounds.norm_moved_partition_le w hY hN hθ hθ₁ g
 
 theorem moved_scaled_partition_adapted {N' : ℕ} {θ : ℝ≥0} (hθ : 0 < θ) (g : RenamingGroup) :
-    (((PartitionPath.negStep ⊤ (w.branchIndexSet Y N')).scale_transfer_props θ).move g.1).IsAdapted2 := by
+    (((PartitionPath.negStep ⊤ (w.branchIndexSet Y N')).rescaleTime θ).move g.1).IsFinitelyAdapted := by
   exact ZeroEstimates.BranchSampleConstruction.moved_scaled_neg_step_adapted Y (w.cosetFiberSize Y N') hθ g
 
 def branchTestFamily (β : L ≃ₐ[ℚ] L) (N' : ℕ) [NeZero Y] [NeZero N'] (t : ℝ) (θ : ℝ≥0) (hY : 2 ≤ Y) (hN : 2 ≤ N')
@@ -111,7 +111,7 @@ def branchTestFamily (β : L ≃ₐ[ℚ] L) (N' : ℕ) [NeZero Y] [NeZero N'] (t
   houseBound3 v i j := Setup2.house_shear_entry_le (L := L) (by omega) (hHouseLeYSq _) i j
   pathIdentity := rfl
   scaledPartitionFamily i := PartitionPath.F (Setoid.ker (T.affineBranchValue β N' (w.decodeTaggedCoefficients β (T.injectiveOrDefault β hk x i).1)))
-  secondPath i := ((PartitionPath.negStep ⊤ (w.branchIndexSet Y N')).scale_transfer_props θ).move ((T.injectiveOrDefault β hk x i).2 : RenamingGroup).1
+  secondPath i := ((PartitionPath.negStep ⊤ (w.branchIndexSet Y N')).rescaleTime θ).move ((T.injectiveOrDefault β hk x i).2 : RenamingGroup).1
   plus i := ⟨partitionPath_isAdapted (T.loc_isogenyPartition β _), BranchCertificate.moved_scaled_partition_adapted (w := w) (Y := Y) (N' := N') hθ _⟩
   norm_le_of_boundedBy i := ⟨T.norm_isogenyPartition_le β hY hN _, BranchCertificate.norm_moved_scaled_partition_le (w := w) (N' := N') hY hN hθ hθ₁ _⟩
   read i := by simpa using hBranchNeZero _

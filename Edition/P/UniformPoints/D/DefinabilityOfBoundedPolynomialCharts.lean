@@ -50,7 +50,7 @@ theorem polynomial_family_pullback_apply {Δ : EncodedContext} {σ : Δ.α → �
   have a := is_polynomial_comp K m h
   exact a
 theorem polynomial_family_pullback {Δ : EncodedContext} {σ : Δ.α → Γ.α} (μ : HomogeneousSelfMap Γ Δ σ) (h : HasIndexedScaledHomogeneousExpansion Γ A) : HasIndexedScaledHomogeneousExpansion Δ fun x => A (σ x) := by
-  have m := computable_comp3 K μ (m768693 K (Γ := Δ) (ι := fun x => κ (σ x)))
+  have m := computable_comp3 K μ (is_morphism_finiteIndex_fst K (Γ := Δ) (ι := fun x => κ (σ x)))
   have d := isIndex_fiber_snd K (Γ := Δ) (ι := fun x => κ (σ x))
   have a := polynomial_family_pullback_apply K m h d
   exact a
@@ -63,7 +63,7 @@ theorem isFormula_exists_bounded_polynomials (t : IsPrimrecBoundedIndex Γ ι) (
   refine isFormula_congr (isFormula_exists_matrix K y t' (Φ := fun a x => Φ a fun j => polyOfCoeffs9 (x j)) fun Δ σ μ x hx => ?_) fun a =>
     ⟨fun ⟨x, g⟩ => ⟨_, fun j => (e a _).2 ⟨x j, rfl⟩, g⟩, fun ⟨A, g, g'⟩ => ?_⟩
   · refine h Δ σ μ (fun u j => polyOfCoeffs9 (x u j)) ?_
-    have m := m768693 K (Γ := Δ) (ι := fun u => κ (σ u))
+    have m := is_morphism_finiteIndex_fst K (Γ := Δ) (ι := fun u => κ (σ u))
     have M := computable_comp3 K μ m
     have d := isIndex_fiber_snd K (Γ := Δ) (ι := fun u => κ (σ u))
     have x₁ := isMatrix_comp K m hx
@@ -79,7 +79,7 @@ theorem hSubCompl (t : IsPrimrecBoundedIndex Γ ι) (t' : IsPrimrecBoundedIndex 
     IsFormula Γ fun a => IsNormalizedChartPoint (P a) (A a) (z a) (c a) (q a) := by
   have a1 := is_formula_eq_zero K (isScalar_eval K t hP hz)
   have e := isScalar_eval K t (polynomial_family_apply K hA hc) hz
-  have a2 := o153732 K (is_formula_eq_zero K e)
+  have a2 := isFormula_negation K (is_formula_eq_zero K e)
   have a3 := isFormula_forall_index K t' (Φ := fun a i => eval (z a) (A a (c a)) * q a i = eval (z a) (A a i)) fun Δ σ μ i hi => by
     have e₁ := is_scalar_comp K μ e
     have q₁ := isScalar_apply_comp K μ hq hi
@@ -107,9 +107,9 @@ theorem isFormula_exists_chart_point (t : IsPrimrecBoundedIndex Γ ι) (t' : IsP
   have q₁ := is_polynomial_comp K M q0
   have a1 := hSubCompl K t₁ t₂ P₁ A₁ z₁ c₁ hq
   have a2 := isFormula_forall_index K t₂ (Φ := fun u i => q u i ≠ 0) fun _ _ m i hi => by
-    have a := o153732 K (is_formula_eq_zero K (isScalar_apply_comp K m hq hi))
+    have a := isFormula_negation K (is_formula_eq_zero K (isScalar_apply_comp K m hq hi))
     exact a
-  have a3 := o153732 K (is_formula_eq_zero K (isScalar_eval K t₂ q₁ hq))
+  have a3 := isFormula_negation K (is_formula_eq_zero K (isScalar_eval K t₂ q₁ hq))
   have a := isFormula_and2 K a1 (isFormula_and2 K a2 a3)
   exact a
 theorem isFormula_recovers_coordinates (t : IsPrimrecBoundedIndex Γ ι) (t' : IsPrimrecBoundedIndex Γ κ) (hP : IsDefinablePolynomialFamily Γ P) (hA : HasIndexedScaledHomogeneousExpansion Γ A) (hQ : HasIndexedScaledHomogeneousExpansion Γ Q) (hc : Datum2 Γ c) :

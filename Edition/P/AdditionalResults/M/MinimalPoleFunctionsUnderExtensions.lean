@@ -7,7 +7,7 @@ import P.AdditionalResults.P.PlaceRestrictionAndProductFormula
 set_option autoImplicit false
 
 namespace SupplementaryConditions.C
-open E291425 Polynomial
+open ArithmeticBackground Polynomial
 noncomputable section
 variable {k Φ E L : Type} [Field k] [IsAlgClosed k] [CharZero k] [Field Φ] [Algebra k Φ] [OneVariableFunctionField k Φ]
   [Field E] [Algebra k E] [OneVariableFunctionField k E] [Field L] [Algebra k L] [OneVariableFunctionField k L]

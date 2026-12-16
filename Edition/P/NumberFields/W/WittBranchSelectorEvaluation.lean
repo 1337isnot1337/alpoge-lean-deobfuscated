@@ -12,7 +12,7 @@ open AuxiliaryTheory.CoordinateModels.WittPolynomials AuxiliaryTheory.Coordinate
 
 theorem branch_selector_evaluation : BranchSelectorEvaluation := by
   intro p _ ι _ _ dep c A _ hp z l i x
-  rw [algHom_branchSelector, Algebra.algebraMap_self, RingHom.id_apply]
+  rw [algHom_wittCharacterFactor, Algebra.algebraMap_self, RingHom.id_apply]
   refine wittCharacterSeries_congr_coeff (fun k hk => ?_) x
   rw [WittVector.map_coeff, iterFrob_wittVars_coeff hp l i hk, RingHom.coe_coe, map_pow, ev_X, iterateWittFrobenius,
     iterate_frobenius_coeff3 hp]

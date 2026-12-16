@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs infinitely many swaps with pairwise disjoint target supports and proves
-conditional independence and independence from finite collections of other outputs.
+Builds pairwise disjoint involutive swaps avoiding A. From Indep W V and determinedBy
+Z V proves condIndep V (Z, W) Z, and lifts prefix independence to outsideOutputs.
 -/
 
 module
@@ -17,15 +17,15 @@ variable {Γ Δ Θ : Type}
 theorem exists_pairwise_disjoint_swaps (I₁ A : Finset CoordSlot) : ∃ (σ : ℕ → RenamingGroup) (J : ℕ → Finset CoordSlot),
     (∀ i, isInvolutiveSwap (σ i) I₁ (J i)) ∧ (∀ i, Disjoint (J i) (I₁ ∪ A)) ∧
       Pairwise fun i i' => Disjoint (J i) (J i') := by
-  choose σ J remove_basic_tensor swapSupport using exists_involutive_swap_disjoint I₁
+  choose σ J hDisj swapSupport using exists_involutive_swap_disjoint I₁
   let used : ℕ → Finset CoordSlot := fun n => Nat.rec A (fun _ B => B ∪ J B) n
   have step : ∀ n, used (n + 1) = used n ∪ J (used n) := fun _ => rfl
   have mono : Monotone used := monotone_nat_of_le_succ fun n => step n ▸ Finset.subset_union_left
   have lt : ∀ i i', i < i' → Disjoint (J (used i)) (J (used i')) := fun i i' h =>
-    ((remove_basic_tensor (used i')).mono_right (le_trans (le_trans Finset.subset_union_right (mono h))
+    ((hDisj (used i')).mono_right (le_trans (le_trans Finset.subset_union_right (mono h))
       Finset.subset_union_right)).symm
   refine ⟨fun i => σ (used i), fun i => J (used i), fun i => swapSupport _, fun i => ?_, fun i i' h => ?_⟩
-  · exact (remove_basic_tensor (used i)).mono_right (Finset.union_subset_union le_rfl (mono i.zero_le))
+  · exact (hDisj (used i)).mono_right (Finset.union_subset_union le_rfl (mono i.zero_le))
   · exact (lt_or_gt_of_ne h).elim (lt i i') fun h' => (lt i' i h').symm
 
 private theorem prob_congr {A B : SampleDomain → Prop} (h : ∀ ω, A ω ↔ B ω) : prob A = prob B :=
@@ -73,7 +73,7 @@ theorem indep_outsideOutputs {Z : SampleDomain → Γ} {W : ℕ → SampleDomain
     · have new : Indep (W N) (pair2 (W i) (outsideOutputs Z W i N)) := (h N).mono (fun _ _ e => e) fun _ _ e =>
         Prod.ext (congrFun (congrArg Prod.snd e) ⟨i, by omega⟩) (Prod.ext (congrArg Prod.fst e :)
           (funext fun l => congrFun (congrArg Prod.snd e) ⟨l, l.2.1⟩))
-      refine (new.box_assoc2 ih).2.mono (fun _ _ e => e) fun ω ω' e => Prod.ext (congrArg (·.2.1) e) (funext fun l => ?_)
+      refine (new.pair_reassoc ih).2.mono (fun _ _ e => e) fun ω ω' e => Prod.ext (congrArg (·.2.1) e) (funext fun l => ?_)
       by_cases hl : l.1 = N
       · have last : W N ω = W N ω' := congrArg Prod.fst e
         exact show W l ω = W l ω' by rw [hl, last]

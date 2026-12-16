@@ -85,18 +85,18 @@ theorem disc_lifting_criterion_holds (la : existsGoodWronskianScalar) (cm : Isog
     obtain ⟨β, hScaledNLeK, -, hTagCapacity, -⟩ := exists_congruence_relating_pairs H B hEmbedding6 hKTheta (u1.trans (v1.trans t1.symm)) hLeMul3 fun i =>
       congr_eqOn2 H (hUSpec _ _ _ (v3 i)) (fun x hx => by rw [action_realMatrix_cast]; exact hΓ γ m i x hx) fun _ _ => rfl
     exact ⟨β, hScaledNLeK, by rw [← hTagCapacity t1, u4, ← complexMatrix_intMatrix_eq, mul_assoc, mul_assoc, expMap K H T hEmbedding6 (congruence_mem_admissible H hMem), ← mul_assoc, ← mul_assoc, hVSpec]⟩
-  have ch := (H.f670928 D e hEmbedding6).2.2.1 c he
+  have ch := (H.compact_projection_laws D e hEmbedding6).2.2.1 c he
   have l1 : K.lam T ^ k = 1 := mul_right_cancel₀ (pow_ne_zero k (H.hBlockEnd D K c).1) (by
     rw [← mul_pow, hTSpec, one_mul]
     exact la D K k r θ B _ θ (fun x hx => (t x hx).2) _ d _ c ⟨s, rfl, hGSpec⟩ ⟨rfl, rfl, hCond⟩)
   refine ⟨a, hAMem, by rw [← t2, a2, hEstimate13], by rw [← zilber_pink_of_orthogonal_to_both, mul_assoc, mul_assoc, ch, ← mul_assoc, ← mul_assoc, a1], fun j f f' J =>
     (both_finiteness_of_orthogonality _ _ _ _ J).1 ((((H.hBlockEnd D K T).2.2.2.2.2.2.2.2.1 t1).2 _ _ _).2 ⟨hEstimate13 ▸ (properties_and_iff H J).2.1,
       eventually_mem_nhdsWithin.mono fun x hx => ?_⟩)⟩
-  obtain ⟨hTraceBounds, hTopGram⟩ := ((H.f670928 D e hEmbedding6).2.2.2 x hx).1 _ _ a1
+  obtain ⟨hTraceBounds, hTopGram⟩ := ((H.compact_projection_laws D e hEmbedding6).2.2.2 x hx).1 _ _ a1
   rw [pow_mul, l1, one_pow, one_smul, ← slash_eq_of_admissible K H hAMem hx, effective_etale_lifting_of_growth, effective_etale_lifting_of_growth, hTraceBounds, hTopGram]
 
 omit H B in
-theorem hGlb (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hcLe2 : torsionLevelFromThreeBounds) (hBlockEnd : ConjugationDataLaws) (f670928 : CompactProjectionLaws) (it : ChartAnalyticityLaws) (rk : ModularAlgebraicityLaws) (un : PolyGrowthCongruentIsUnipotent) (ignoreExtra : ContinuationAlongContractible) (shiftedVertexProduct : TraceBallsContractibleAndCovering) (el : SpecialPointStructure2)
-    (la : existsGoodWronskianScalar) (cm : IsogenyImageLevelCompatibility) : discLiftingCriterion := disc_lifting_criterion_holds ⟨cn, hcLe2, hBlockEnd, f670928, it, rk, un, ignoreExtra, shiftedVertexProduct, el⟩ la cm
+theorem hGlb (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hcLe2 : torsionLevelFromThreeBounds) (hBlockEnd : ConjugationDataLaws) (hCompactProjection : CompactProjectionLaws) (it : ChartAnalyticityLaws) (rk : ModularAlgebraicityLaws) (un : PolyGrowthCongruentIsUnipotent) (ignoreExtra : ContinuationAlongContractible) (shiftedVertexProduct : TraceBallsContractibleAndCovering) (el : SpecialPointStructure2)
+    (la : existsGoodWronskianScalar) (cm : IsogenyImageLevelCompatibility) : discLiftingCriterion := disc_lifting_criterion_holds ⟨cn, hcLe2, hBlockEnd, hCompactProjection, it, rk, un, ignoreExtra, shiftedVertexProduct, el⟩ la cm
 
 end PureShimura2.scaleFactor5.DominatesLogIterates

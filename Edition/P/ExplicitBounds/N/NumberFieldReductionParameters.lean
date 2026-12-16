@@ -1,6 +1,6 @@
 /- Reading edition
-Defines the logarithmic absolute norm, the sum of logarithmic norms of distinct ideal
-factors, the rational map 4X/(1+X)² and two explicit constants.
+Defines the log absolute norm logNorm2, idealLogRadical over distinct prime ideal
+factors, quadraticTransform 4X/(1+X)^2, bezoutConstant, and heightThreshold3.
 -/
 
 import Mathlib.Algebra.CharZero.Infinite

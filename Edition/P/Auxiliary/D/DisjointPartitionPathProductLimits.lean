@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs product limits for two path families and proves agreement with path addition on
-disjoint supports by comparing their approximating matrix values.
+For ComparisonData and disjoint I, I', obtains IsProductLevelLimit with exponential tag
+scaling, row dominance and agreement under ratio bounds, giving ProductExtension r₀ I I'.
 -/
 
 module
@@ -17,15 +17,15 @@ variable {F F' : Flat} {I I' : Finset BinaryIndex} {r : TaggedMatrixRank (LevelI
 
 abbrev IsProductLevelLimit (F F' : Flat) (I I' : Finset BinaryIndex) (r : TaggedMatrixRank (LevelIndex I × LevelIndex I') (LevelIndex I × LevelIndex I')) : Prop :=
   ConvergesToForm F (levelUltrafilter : Filter (ℕ × TripleIndex)) 1 (fun c z => (reflectedLevelFamily F' I c.1 z).mul (reflectedLevelFamily F' I' c.2 z))
-    (fun k z => (weightedColumnBlocks F I k.1 z).mul (weightedColumnBlocks F I' k.2 z)) r
+    (fun k z => (levelConfigFamily F I k.1 z).mul (levelConfigFamily F I' k.2 z)) r
 
 theorem radius_tendsto_zero_mul {S C C' : Type} {𝒰 : Filter S} {𝒜 ℬ : S → Type} [∀ σ, Fintype (𝒜 σ)] [∀ σ, Fintype (ℬ σ)]
-    {u : C → ∀ σ, Compatibility (𝒜 σ)} {u' : C' → ∀ σ, Compatibility (ℬ σ)} (h : VanishingRadius 𝒰 u) (h' : VanishingRadius 𝒰 u') :
+    {u : C → ∀ σ, WeightedTensorFamily (𝒜 σ)} {u' : C' → ∀ σ, WeightedTensorFamily (ℬ σ)} (h : VanishingRadius 𝒰 u) (h' : VanishingRadius 𝒰 u') :
     VanishingRadius 𝒰 fun (c : C × C') σ => (u c.1 σ).mul (u' c.2 σ) := fun c => by
-  simpa only [Compatibility.radius_mul, max_self] using (h c.1).max (h' c.2)
+  simpa only [WeightedTensorFamily.radius_mul, max_self] using (h c.1).max (h' c.2)
 
 theorem exists_eigen_product_level_limit (hm : IsVerticalReflection F F') (hF : F.PositivelyHomogeneous) (hF' : F'.PositivelyHomogeneous) (I I' : Finset BinaryIndex) :
-    ∃ r, IsProductLevelLimit F F' I I' r ∧ r.IsEigen := by
+    ∃ r, IsProductLevelLimit F F' I I' r ∧ r.IsTagHomogeneous := by
   refine exists_eigen_rank_ultralimit F levelUltrafilter one_pos _ _ (radius_tendsto_zero_mul reflected_level_radius_tendsto_zero reflected_level_radius_tendsto_zero)
     (radius_tendsto_zero_mul level_family_radius_tendsto_zero level_family_radius_tendsto_zero) fun c k => ?_
   obtain ⟨B, hB⟩ := eventually_level_pair_bounded hm hF hF' c.1 k.1
@@ -36,18 +36,18 @@ theorem exists_eigen_product_level_limit (hm : IsVerticalReflection F F') (hF : 
   exact mul_le_mul hB hB' (WeightedTensor.ex_nonneg F 1 _) ((WeightedTensor.ex_nonneg F 1 _).trans hB)
 
 theorem IsProductLevelLimit.reflect2 (hm : IsVerticalReflection F F') (h : IsProductLevelLimit F F' I I' r) : IsProductLevelLimit F' F I I' r.reflect2 := by
-  have h' : ConvergesToForm F' (levelUltrafilter : Filter (ℕ × TripleIndex)) 1 (fun k z => ((weightedColumnBlocks F I k.1 z).mul (weightedColumnBlocks F I' k.2 z)).reflect2)
+  have h' : ConvergesToForm F' (levelUltrafilter : Filter (ℕ × TripleIndex)) 1 (fun k z => ((levelConfigFamily F I k.1 z).mul (levelConfigFamily F I' k.2 z)).reflect2)
       (fun c z => ((reflectedLevelFamily F' I c.1 z).mul (reflectedLevelFamily F' I' c.2 z)).reflect2) r.reflect2 := ConvergesToForm.reflect2 hm @h
   simp only [reflect_mul2, reflect_reflected_level_family] at h'
   exact @h'
 
 theorem IsProductLevelLimit.product_row_le_left (hF : F.PositivelyHomogeneous) (h : IsProductLevelLimit F F' I I' r) {x : PartitionPath BinaryIndex} (hx : IsAdmissible I x)
-    (hσ : 0 < quantileNorm I x) (b : ℝ) (k : LevelIndex I') : r.RowDominatedBy (parameterIndex I x b, k) (pathIndex I PartitionPath.topPath, k) := by
+    (hσ : 0 < quantileNorm I x) (b : ℝ) (k : LevelIndex I') : r.RowDominatedBy (parameterIndex I x b, k) (pathIndex I PartitionPath.zeroPath, k) := by
   rw [parameter_index_of_pos hx hσ]
   exact ConvergesToForm.product_row_le_left F one_pos @h level_family_radius_tendsto_zero (Eventually.of_forall fun z => (level_top_eqv_identity z).2) (eventually_parameter_value_nonpos hF _) k
 
 theorem IsProductLevelLimit.product_row_le_right (hF : F.PositivelyHomogeneous) (h : IsProductLevelLimit F F' I I' r) {x : PartitionPath BinaryIndex} (hx : IsAdmissible I' x)
-    (hσ : 0 < quantileNorm I' x) (b : ℝ) (k : LevelIndex I) : r.RowDominatedBy (k, parameterIndex I' x b) (k, pathIndex I' PartitionPath.topPath) := by
+    (hσ : 0 < quantileNorm I' x) (b : ℝ) (k : LevelIndex I) : r.RowDominatedBy (k, parameterIndex I' x b) (k, pathIndex I' PartitionPath.zeroPath) := by
   rw [parameter_index_of_pos hx hσ]
   exact ConvergesToForm.product_row_le_right F one_pos @h level_family_radius_tendsto_zero (Eventually.of_forall fun z => (level_top_eqv_identity z).2) (eventually_parameter_value_nonpos hF _) k
 
@@ -113,26 +113,26 @@ theorem IsProductLevelLimit.agree_on_supported_paths {r₀ : TaggedMatrixRank (P
 end cover
 
 theorem eventually_nonempty_both_word_types (I I' : Finset BinaryIndex) :
-    ∀ᶠ z in (levelUltrafilter : Filter (ℕ × TripleIndex)), Nonempty (CMFieldProperties2 I z.2.2.2) ∧ Nonempty (CMFieldProperties2 I' z.2.2.2) :=
-  ((eventually_card_le_level_last I).mono fun _ => CMFieldProperties2.nonempty_of_card_le2).and ((eventually_card_le_level_last I').mono fun _ => CMFieldProperties2.nonempty_of_card_le2)
+    ∀ᶠ z in (levelUltrafilter : Filter (ℕ × TripleIndex)), Nonempty (BalancedWord I z.2.2.2) ∧ Nonempty (BalancedWord I' z.2.2.2) :=
+  ((eventually_card_le_level_last I).mono fun _ => BalancedWord.nonempty_of_card_le2).and ((eventually_card_le_level_last I').mono fun _ => BalancedWord.nonempty_of_card_le2)
 
 theorem ComparisonData.nonempty_disjoint_index_witness {r₀ : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)} (S : ComparisonData F F' r₀) (hd : Disjoint I I') :
     Nonempty (ProductExtension r₀ I I') := by
-  obtain ⟨limitA, hA, hsA⟩ := exists_eigen_level_limit S.mirror S.of_le_const_level S.mirrorProperty I
-  obtain ⟨limitB, hB, hsB⟩ := exists_eigen_level_limit S.mirror S.of_le_const_level S.mirrorProperty I'
-  obtain ⟨r, h, hs⟩ := exists_eigen_product_level_limit S.mirror S.of_le_const_level S.mirrorProperty I I'
+  obtain ⟨limitA, hA, hsA⟩ := exists_eigen_level_limit S.mirror S.posHomog S.posHomogMirror I
+  obtain ⟨limitB, hB, hsB⟩ := exists_eigen_level_limit S.mirror S.posHomog S.posHomogMirror I'
+  obtain ⟨r, h, hs⟩ := exists_eigen_product_level_limit S.mirror S.posHomog S.posHomogMirror I I'
   have h' : IsProductLevelLimit F' F I I' r.reflect2 := IsProductLevelLimit.reflect2 S.mirror @h
   exact ⟨{
-    A := S.descend_point_through_preimmersion @hA hsA
-    B := S.descend_point_through_preimmersion @hB hsB
+    A := S.toCoordinateExtension @hA hsA
+    B := S.toCoordinateExtension @hB hsB
     r := r
-    symmetry2 := hs
+    tagHomogeneous := hs
     mul := ConvergesToForm.mul F one_pos @hA @hB @h reflected_level_radius_tendsto_zero level_family_radius_tendsto_zero reflected_level_radius_tendsto_zero level_family_radius_tendsto_zero
       (eventually_nonempty_both_word_types I I')
     agree := fun _ _ m hb ha => IsProductLevelLimit.agree_on_supported_paths m hb ha @h S.limitRelation hd
-    product_column_le_left := fun _ b u hx hσ => OrderedMatrixRank.RowDominatedBy.column_le_of_reflected_row_le (IsProductLevelLimit.product_row_le_left S.mirrorProperty @h' hx hσ (-b) u)
-    product_column_le_right := fun _ b u hx hσ => OrderedMatrixRank.RowDominatedBy.column_le_of_reflected_row_le (IsProductLevelLimit.product_row_le_right S.mirrorProperty @h' hx hσ (-b) u)
-    product_row_le_left := fun _ b τ hx hσ => IsProductLevelLimit.product_row_le_left S.of_le_const_level @h hx hσ b τ
-    product_row_le_right := fun _ b τ hx hσ => IsProductLevelLimit.product_row_le_right S.of_le_const_level @h hx hσ b τ }⟩
+    product_column_le_left := fun _ b u hx hσ => OrderedMatrixRank.RowDominatedBy.column_le_of_reflected_row_le (IsProductLevelLimit.product_row_le_left S.posHomogMirror @h' hx hσ (-b) u)
+    product_column_le_right := fun _ b u hx hσ => OrderedMatrixRank.RowDominatedBy.column_le_of_reflected_row_le (IsProductLevelLimit.product_row_le_right S.posHomogMirror @h' hx hσ (-b) u)
+    product_row_le_left := fun _ b τ hx hσ => IsProductLevelLimit.product_row_le_left S.posHomog @h hx hσ b τ
+    product_row_le_right := fun _ b τ hx hσ => IsProductLevelLimit.product_row_le_right S.posHomog @h hx hσ b τ }⟩
 
 end AuxiliaryTheory.PlanarValuation.PartitionPathLevels

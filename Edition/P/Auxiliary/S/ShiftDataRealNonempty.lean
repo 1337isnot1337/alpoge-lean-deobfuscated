@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that the shift data admit a real model. It extracts a presentation from the
-available construction and applies its pair-model property to produce the witness.
+Every ShiftData τ admits a realization. First interpret the shift data in a lattice, then
+use the chain condition to transport that interpretation to an equivalent closed lattice.
 -/
 
 module
@@ -21,9 +21,9 @@ universe u
 namespace ShiftData
 variable {T : Type} [Preorder T] (τ : ShiftData T)
 
-theorem exists_realization_of_equivalence : Nonempty τ.Real :=
+theorem real_nonempty : Nonempty τ.Real :=
   let ⟨P⟩ := τ.interpretation_nonempty
-  let ⟨_, ⟨e⟩⟩ := P.N.exists_equivalent_closed_lattice P.pairModel_property
+  let ⟨_, ⟨e⟩⟩ := P.N.exists_equivalent_closed_lattice P.shiftChainCondition
   P.exists_realization_of_equivalence e
 
 end ShiftData

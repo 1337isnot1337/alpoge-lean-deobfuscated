@@ -12,7 +12,7 @@ import P.Auxiliary.S.ShearMatricesAndModularReduction
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 
@@ -66,11 +66,11 @@ structure LocalFiltrationValueLaws : Prop where
   pairingNonneg : ∀ (q : Nat.Primes) (n : A.X q) (S T : A.M.Sub Unit), A.Generated S → A.Generated T → 0 ≤ A.B.joinDefectAwayFrom q S T ∧
     A.constrainedValue q n S + A.constrainedValue q n T + A.B.joinDefectAwayFrom q S T ≤ A.constrainedValue q n (S ⊔ T) + A.constrainedValue q n (S ⊓ T) + 4
   parameter_bounds : ∀ (q : Nat.Primes) (n : A.X q) (y : A.M.F) (R L : ℕ) (a : ℤ), (A.bracket2 q).volume3 n = 0 → A.isFiniteBasic y → LocalModels.IsIntegerStep y R →
-    0 < L → A.AdmissibleData (R + L) (A.D y) (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) ∧
-    norm2 (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).center2 ≤ norm2 y.center2 ∧
-    (∀ P, A.restrictValue P (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) = EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) (A.restrictValue P y)) ∧
+    0 < L → A.AdmissibleData (R + L) (A.D y) (GrowthScaleModels.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) ∧
+    norm2 (GrowthScaleModels.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).center2 ≤ norm2 y.center2 ∧
+    (∀ P, A.restrictValue P (GrowthScaleModels.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) = GrowthScaleModels.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) (A.restrictValue P y)) ∧
     ∃ l : ℤ, a < l ∧ l ≤ a + L ∧
-      A.localFiltrationValue q n (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) - A.localFiltrationValue q n y ≤ L * A.constrainedValue q n (y.step l)
+      A.localFiltrationValue q n (GrowthScaleModels.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) - A.localFiltrationValue q n y ≤ L * A.constrainedValue q n (y.step l)
   upperRay : ∀ (q : Nat.Primes) (x Θ T : A.M.F), (A.bracket2 q).b T ((A.bracket2 q).nu2 x) + pairing2 T.center2 Θ.center2 -
     norm2 T.center2 * √(2 * A.B.localPairingDefect q Θ x) ≤ (A.bracket2 q).b T ((A.bracket2 q).nu2 (x ⊞₂ Θ))
   cross : ∀ (q : Nat.Primes) (w Θ : A.M.F) (R N : ℕ) (m : ℝ≥0), A.isFiniteBasic w → A.isFiniteBasic Θ → LocalModels.IsIntegerStep w R → LocalModels.IsIntegerStep Θ R →

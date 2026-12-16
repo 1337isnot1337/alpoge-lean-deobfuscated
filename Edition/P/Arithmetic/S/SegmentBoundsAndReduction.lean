@@ -12,19 +12,19 @@ open AuxiliaryTheory AuxiliaryTheory.ArithmeticModel MetricCone
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 
 def lexKey {A : ArithmeticModel} (q : Nat.Primes) (z x : A.M.F) : ℝ :=
-  (A.pl q).b z ((A.pl q).nu2 x) - pairing2 x.center2 z.center2
+  (A.pl q).b z ((A.pl q).centeredLift x) - pairing2 x.centerByFirstMoment z.centerByFirstMoment
 
 def hTLarge2 : Prop := ∀ (A : ArithmeticModel) (g : finiteRenamingGroup CoordSlot) (m : ℕ) (φ : ℝ) (U U' : A.M.Sub Unit),
   Preliminaries.weightedShiftedRelation A m φ (actOnSub A g U) (actOnSub A g U') = Preliminaries.weightedShiftedRelation A m φ U U'
 
 def BAddLowerBound : Prop := ∀ (A : ArithmeticModel) (q : Nat.Primes) (x Θ T : A.M.F),
-  (A.pl q).b T ((A.pl q).nu2 x) + pairing2 T.center2 Θ.center2 - norm2 T.center2 * √(2 * lexKey q Θ x) ≤
-      (A.pl q).b T ((A.pl q).nu2 (x ⊞₂ Θ))
+  (A.pl q).b T ((A.pl q).centeredLift x) + pairing2 T.centerByFirstMoment Θ.centerByFirstMoment - norm2 T.centerByFirstMoment * √(2 * lexKey q Θ x) ≤
+      (A.pl q).b T ((A.pl q).centeredLift (x ⊞₂ Θ))
 
 def ScaledLexKeyUpperBound : Prop := ∀ (A : ArithmeticModel) (_ : DegreeTheory A) (q : Nat.Primes) (w Θ : A.M.F) (R N : ℕ) (m : ℝ≥0),
     A.isFiniteBasic w → A.isFiniteBasic Θ →
   LocalModels.IsIntegerStep w R → LocalModels.IsIntegerStep Θ R → 0 < N →
-  lexKey q (m • Θ) (m • w) ≤ m * (A.mapVector q ((N : ℝ≥0) • w) Θ + m * norm2 Θ.center2 ^ 2 / (2 * N))
+  lexKey q (m • Θ) (m • w) ≤ m * (A.localBoxDefect q ((N : ℝ≥0) • w) Θ + m * norm2 Θ.centerByFirstMoment ^ 2 / (2 * N))
 
 def LocalRelationBoundOfStepInclusion : Prop := SectionsLeTranslatedSymPowTensor → ValuativeCertificate
 def IntervalBoundOfLocalAndGlobalBounds : Prop := TotalLocalDefectLogSumBound → ValuativeCertificate → growthStatement

@@ -1,6 +1,6 @@
 /- Reading edition
-Builds a sorting network on binary vectors and proves that at most (u + 1)² comparison
-layers suffice to detect inconsistent values sharing a monotone key.
+Sorts arrays indexed by u-bit words with at most u² bitonic layers. Another u layers
+check that values with the same monotone key agree, within the stated (u+1)² bound.
 -/
 
 module
@@ -9,19 +9,19 @@ public import Mathlib.Algebra.CharP.Two
 
 @[expose] public section
 
-namespace TensorRestrictions.sortedRowsIndicator
+namespace TensorRestrictions.BitonicSortingNetwork
 open FiniteConstructions
 set_option linter.unusedSectionVars false
 
 abbrev LayerList (u : ℕ) := List (BinaryVector u × Fin u)
 def consBit {u} (b : ZMod 2) (p : BinaryVector u) : BinaryVector (u + 1) := Fin.cons b p
 def lift {u} (L : LayerList u) : LayerList (u + 1) := L.map fun l => (consBit 0 l.1, l.2.succ)
-def extend5 : ∀ u, LayerList u
+def bitonicMergeLayers : ∀ u, LayerList u
   | 0 => []
-  | u + 1 => (consBit 1 0, 0) :: lift (extend5 u)
-def exists_binary_sort_permutation : ∀ u, LayerList u
+  | u + 1 => (consBit 1 0, 0) :: lift (bitonicMergeLayers u)
+def bitonicSortLayers : ∀ u, LayerList u
   | 0 => []
-  | u + 1 => lift (exists_binary_sort_permutation u) ++ (consBit 1 1, 0) :: lift (extend5 u)
+  | u + 1 => lift (bitonicSortLayers u) ++ (consBit 1 1, 0) :: lift (bitonicMergeLayers u)
 def keyCheckLayers : ∀ u, LayerList u
   | 0 => []
   | u + 1 => (consBit 1 1, 0) :: lift (keyCheckLayers u)
@@ -39,7 +39,7 @@ lemma binary_cons_cases {P : BinaryVector (u + 1) → Prop} (h0 : ∀ p, P (cons
 lemma val_cons_zero (p : BinaryVector u) : val (consBit 0 p) = val p := by simp [val, consBit]
 lemma val_cons_one (p : BinaryVector u) : val (consBit 1 p) = 2 ^ u + val p := by simp [val, consBit, ZMod.val_one]
 lemma zmod_two_one_add_one : (1 + 1 : ZMod 2) = 0 := by decide
-lemma val_one2 (p : BinaryVector u) : val (p + 1) + val p + 1 = 2 ^ u := by
+lemma val_complement_add_val_succ (p : BinaryVector u) : val (p + 1) + val p + 1 = 2 ^ u := by
   induction u with
   | zero => rfl
   | succ u ih =>
@@ -57,8 +57,8 @@ noncomputable def applyLayers : LayerList u → (BinaryVector u → α) → Bina
   | l :: L, it => applyLayers L (compareLayer l it)
 lemma run_append (L L' : LayerList u) (it : BinaryVector u → α) : applyLayers (L ++ L') it = applyLayers L' (applyLayers L it) := by
   induction L generalizing it <;> simp [applyLayers, *]
-lemma key_consistent_append_tail (L L' : LayerList u) (it : BinaryVector u → α) (h : SlotIndex2 key (L ++ L') it) :
-    SlotIndex2 key L' (applyLayers L it) := by
+lemma key_consistent_append_tail (L L' : LayerList u) (it : BinaryVector u → α) (h : LayersKeyConsistent key (L ++ L') it) :
+    LayersKeyConsistent key L' (applyLayers L it) := by
   induction L generalizing it with
   | nil => exact h
   | cons l L ih => exact ih _ h.2
@@ -70,8 +70,8 @@ lemma run_lift_cons (L : LayerList u) (it : BinaryVector (u + 1) → α) (b p) :
   induction L generalizing it with
   | nil => rfl
   | cons l L ih => rw [applyLayers, ← lift_layer_apply_cons]; exact ih _
-lemma key_consistent_of_lift (L : LayerList u) (it : BinaryVector (u + 1) → α) (b) (h : SlotIndex2 key (lift L) it) :
-    SlotIndex2 key L fun p => it (consBit b p) := by
+lemma key_consistent_of_lift (L : LayerList u) (it : BinaryVector (u + 1) → α) (b) (h : LayersKeyConsistent key (lift L) it) :
+    LayersKeyConsistent key L fun p => it (consBit b p) := by
   induction L generalizing it with
   | nil => trivial
   | cons l L ih =>
@@ -105,12 +105,12 @@ lemma input_eq_run_output (L : LayerList u) (hL : ∀ l ∈ L, l.1 l.2 = 1) (it 
     exact e ▸ ih (fun l h => hL l (by simp [h])) _ q
 
 def SortedByValue (it : BinaryVector u → α) : Prop := ∀ p q, val p ≤ val q → it p ≤ it q
-def BinaryIndex (it : BinaryVector u → α) : Prop := ∀ t, ∃ a b, (∀ p, t ≤ it p ↔ a ≤ val p ∧ val p < b) ∨
+def IsBitonic (it : BinaryVector u → α) : Prop := ∀ t, ∃ a b, (∀ p, t ≤ it p ↔ a ≤ val p ∧ val p < b) ∨
   ∀ p, t ≤ it p ↔ ¬ (a ≤ val p ∧ val p < b)
 
-lemma join2 {L : LayerList u} (ih : ∀ it : BinaryVector u → α, BinaryIndex it → SortedByValue (applyLayers L it))
+lemma join2 {L : LayerList u} (ih : ∀ it : BinaryVector u → α, IsBitonic it → SortedByValue (applyLayers L it))
     (it : BinaryVector (u + 1) → α)
-    (h0 : BinaryIndex fun p => it (consBit 0 p)) (h1 : BinaryIndex fun p => it (consBit 1 p))
+    (h0 : IsBitonic fun p => it (consBit 0 p)) (h1 : IsBitonic fun p => it (consBit 1 p))
     (h : ∀ t p q, t ≤ it (consBit 0 p) → t ≤ it (consBit 1 q)) : SortedByValue (applyLayers (lift L) it) := by
   intro p q
   induction p using binary_cons_cases with
@@ -123,10 +123,10 @@ lemma join2 {L : LayerList u} (ih : ∀ it : BinaryVector u → α, BinaryIndex 
       rw [run_lift_cons, run_lift_cons, e, e']; exact fun _ => h _ _ _ le_rfl
   | h1 p =>
     induction q using binary_cons_cases with
-    | h0 q => rw [val_cons_zero, val_cons_one]; have := val_one2 q; omega
+    | h0 q => rw [val_cons_zero, val_cons_one]; have := val_complement_add_val_succ q; omega
     | h1 q => simpa only [val_cons_one, run_lift_cons, add_le_add_iff_left] using ih _ h1 p q
 
-lemma merge_sorts_bitonic (u) : ∀ it : BinaryVector u → α, BinaryIndex it → SortedByValue (applyLayers (extend5 u) it) := by
+lemma merge_sorts_bitonic (u) : ∀ it : BinaryVector u → α, IsBitonic it → SortedByValue (applyLayers (bitonicMergeLayers u) it) := by
   induction u with
   | zero => exact fun it _ p q _ => by rw [Subsingleton.elim p q]
   | succ u ih =>
@@ -139,7 +139,7 @@ lemma merge_sorts_bitonic (u) : ∀ it : BinaryVector u → α, BinaryIndex it �
       by_cases b ≤ 2 ^ u
       · exact ⟨a, b, Or.inl (by omega)⟩
       · exact ⟨b - 2 ^ u, a, Or.inr (by omega)⟩
-    have lt : ∀ p : BinaryVector u, val p < 2 ^ u := fun p => by have := val_one2 p; omega
+    have lt : ∀ p : BinaryVector u, val p < 2 ^ u := fun p => by have := val_complement_add_val_succ p; omega
     refine join2 ih _ (fun t => ?_) (fun t => ?_) fun t p q => ?_ <;>
       obtain ⟨a, b, H | H⟩ := h t <;>
       simp only [cross_layer_cons_zero, compare_layer_cons_one_eq_max, add_zero, le_min_iff, le_max_iff, H, val_cons_zero, val_cons_one]
@@ -153,36 +153,36 @@ lemma merge_sorts_bitonic (u) : ∀ it : BinaryVector u → α, BinaryIndex it �
     · exact ⟨a, b - 2 ^ u, Or.inr fun p => by have := lt p; omega⟩
     all_goals have := lt p; have := lt q; omega
 
-lemma SortedByValue.dyadicThreshold {it : BinaryVector u → α} (h : SortedByValue it) (t : α) : ∃ a, ∀ p, t ≤ it p ↔ a ≤ val p := by
+lemma SortedByValue.exists_threshold {it : BinaryVector u → α} (h : SortedByValue it) (t : α) : ∃ a, ∀ p, t ≤ it p ↔ a ≤ val p := by
   classical
   by_cases e : ∃ n p, val p = n ∧ t ≤ it p
   · obtain ⟨q, e1, e2⟩ := Nat.find_spec e
     exact ⟨_, fun p => ⟨fun h => Nat.find_min' e ⟨p, rfl, h⟩, fun H => e2.trans (h _ _ (e1 ▸ H))⟩⟩
-  · exact ⟨2 ^ u, fun p => iff_of_false (fun h => e ⟨_, p, rfl, h⟩) (by have := val_one2 p; omega)⟩
+  · exact ⟨2 ^ u, fun p => iff_of_false (fun h => e ⟨_, p, rfl, h⟩) (by have := val_complement_add_val_succ p; omega)⟩
 
-lemma sorting_network_sorts (u) : ∀ it : BinaryVector u → α, SortedByValue (applyLayers (exists_binary_sort_permutation u) it) := by
+lemma sorting_network_sorts (u) : ∀ it : BinaryVector u → α, SortedByValue (applyLayers (bitonicSortLayers u) it) := by
   induction u with
   | zero => exact fun it p q _ => by rw [Subsingleton.elim p q]
   | succ u ih =>
     intro it
-    rw [exists_binary_sort_permutation, run_append]
+    rw [bitonicSortLayers, run_append]
     refine join2 (merge_sorts_bitonic u) _ (fun t => ?_) (fun t => ?_) fun t p q => ?_ <;>
-      obtain ⟨a, A⟩ := (ih fun p => it (consBit 0 p)).dyadicThreshold t <;>
-      obtain ⟨b, B⟩ := (ih fun p => it (consBit 1 p)).dyadicThreshold t <;>
+      obtain ⟨a, A⟩ := (ih fun p => it (consBit 0 p)).exists_threshold t <;>
+      obtain ⟨b, B⟩ := (ih fun p => it (consBit 1 p)).exists_threshold t <;>
       simp only [cross_layer_cons_zero, compare_layer_cons_one_eq_max, le_min_iff, le_max_iff, run_lift_cons, A, B]
-    · exact ⟨a, 2 ^ u - b, Or.inl fun p => by have := val_one2 p; omega⟩
-    · exact ⟨2 ^ u - a, b, Or.inr fun p => by have := val_one2 p; omega⟩
-    · have := val_one2 p; have := val_one2 q; omega
+    · exact ⟨a, 2 ^ u - b, Or.inl fun p => by have := val_complement_add_val_succ p; omega⟩
+    · exact ⟨2 ^ u - a, b, Or.inr fun p => by have := val_complement_add_val_succ p; omega⟩
+    · have := val_complement_add_val_succ p; have := val_complement_add_val_succ q; omega
 
 lemma equal_of_sorted_key_checks (hk : Monotone key) (u) : ∀ it : BinaryVector u → α, SortedByValue it →
-    SlotIndex2 key (keyCheckLayers u) it →
+    LayersKeyConsistent key (keyCheckLayers u) it →
     ∀ p q, key (it p) = key (it q) → it p = it q := by
   induction u with
   | zero => exact fun it _ _ p q _ => by rw [Subsingleton.elim p q]
   | succ u ih =>
     rintro it h ⟨h1, h2⟩
     have le : ∀ p q, it (consBit 0 p) ≤ it (consBit 1 q) := fun p q => h _ _ (by
-      rw [val_cons_zero, val_cons_one]; have := val_one2 p; omega)
+      rw [val_cons_zero, val_cons_one]; have := val_complement_add_val_succ p; omega)
     rw [show compareLayer (consBit 1 1, 0) it = it from funext (binary_cons_cases (fun p => by rw [cross_layer_cons_zero,
         min_eq_left (le ..)])
       fun p => by rw [compare_layer_cons_one_eq_max, max_eq_left (le ..)])] at h2
@@ -191,7 +191,7 @@ lemma equal_of_sorted_key_checks (hk : Monotone key) (u) : ∀ it : BinaryVector
     have cr : ∀ p q, key (it (consBit 0 p)) = key (it (consBit 1 q)) → it (consBit 0 p) = it (consBit 1 q) :=
       fun p q e => by
         have a := hk (h (consBit 0 p) (consBit 0 (0 + 1)) (by
-          rw [val_cons_zero, val_cons_zero]; have := val_one2 p; have := val_one2 (0 : BinaryVector u); rw [val_zero2] at this
+          rw [val_cons_zero, val_cons_zero]; have := val_complement_add_val_succ p; have := val_complement_add_val_succ (0 : BinaryVector u); rw [val_zero2] at this
           omega))
         have b := hk (le (0 + 1) 0)
         have c := hk (h (consBit 1 0) (consBit 1 q) (by rw [val_cons_one, val_cons_one, val_zero2]; omega))
@@ -201,32 +201,32 @@ lemma equal_of_sorted_key_checks (hk : Monotone key) (u) : ∀ it : BinaryVector
     exact binary_cons_cases (fun p => binary_cons_cases (hTailIh p) (cr p)) fun p =>
       binary_cons_cases (fun q e => (cr q p e.symm).symm) (g1 p)
 
-theorem exists_grouping_perm_with_size_bound : FiniteConstructions.KeyConsistencyNetwork := by
+theorem keyConsistencyNetwork : FiniteConstructions.KeyConsistencyNetwork := by
   intro u
-  have lm : ∀ u, (extend5 u).length = u := fun u => by induction u <;> simp [extend5, lift, *]
+  have lm : ∀ u, (bitonicMergeLayers u).length = u := fun u => by induction u <;> simp [bitonicMergeLayers, lift, *]
   have hKeyLayersLength : ∀ u, (keyCheckLayers u).length = u := fun u => by induction u <;> simp [keyCheckLayers, lift, *]
-  have hSortLengthLe : ∀ u, (exists_binary_sort_permutation u).length ≤ u ^ 2 := fun u => by
-    induction u <;> simp [exists_binary_sort_permutation, lift, lm]; nlinarith
+  have hSortLengthLe : ∀ u, (bitonicSortLayers u).length ≤ u ^ 2 := fun u => by
+    induction u <;> simp [bitonicSortLayers, lift, lm]; nlinarith
   have hLiftPreservesOne : ∀ {u} {L : LayerList u}, (∀ l ∈ L, l.1 l.2 = 1) → ∀ l ∈ lift L, l.1 l.2 = 1 := fun h l hl => by
     obtain ⟨l, h2, rfl⟩ := List.mem_map.1 hl; exact h l h2
-  have hLayerEvalOne : ∀ u, ∀ l ∈ extend5 u, l.1 l.2 = 1 := fun u => by
+  have hLayerEvalOne : ∀ u, ∀ l ∈ bitonicMergeLayers u, l.1 l.2 = 1 := fun u => by
     induction u with
-    | zero => simp [extend5]
+    | zero => simp [bitonicMergeLayers]
     | succ u ih => exact List.forall_mem_cons.2 ⟨rfl, hLiftPreservesOne ih⟩
-  have hSortEvalOne : ∀ u, ∀ l ∈ exists_binary_sort_permutation u, l.1 l.2 = 1 := fun u => by
+  have hSortEvalOne : ∀ u, ∀ l ∈ bitonicSortLayers u, l.1 l.2 = 1 := fun u => by
     induction u with
-    | zero => simp [exists_binary_sort_permutation]
+    | zero => simp [bitonicSortLayers]
     | succ u ih => exact List.forall_mem_append.2 ⟨hLiftPreservesOne ih, List.forall_mem_cons.2 ⟨rfl,
         hLiftPreservesOne (hLayerEvalOne u)⟩⟩
-  refine ⟨exists_binary_sort_permutation u ++ keyCheckLayers u, by rw [List.length_append, hKeyLayersLength]; nlinarith [hSortLengthLe u],
+  refine ⟨bitonicSortLayers u ++ keyCheckLayers u, by rw [List.length_append, hKeyLayersLength]; nlinarith [hSortLengthLe u],
     fun α β _ _ key hk it => ⟨fun h p q => ?_, ?_⟩⟩
   · obtain ⟨p, e⟩ := input_eq_run_output _ (hSortEvalOne u) it p; obtain ⟨q, e'⟩ := input_eq_run_output _ (hSortEvalOne u) it q
     rw [e, e']; exact equal_of_sorted_key_checks hk u _ (sorting_network_sorts u it) (key_consistent_append_tail _ _ _ h) p q
-  · induction exists_binary_sort_permutation u ++ keyCheckLayers u generalizing it with
+  · induction bitonicSortLayers u ++ keyCheckLayers u generalizing it with
     | nil => exact fun _ => trivial
     | cons l L ih =>
       refine fun h => ⟨fun p => h _ _, ih _ fun p q => ?_⟩
       obtain ⟨p, e⟩ := layer_output_eq_input l it p; obtain ⟨q, e'⟩ := layer_output_eq_input l it q
       rw [e, e']; exact h p q
 
-end TensorRestrictions.sortedRowsIndicator
+end TensorRestrictions.BitonicSortingNetwork

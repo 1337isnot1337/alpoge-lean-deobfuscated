@@ -37,7 +37,7 @@ private theorem algebra_map_surjective_dim_zero {M : ℕ} (hM : 0 < M) {L : Type
 private def trivialTopFormModel {L K : Type} [Field L] [Field K] [Algebra L K]
     (h : Function.Surjective (algebraMap L K)) : ImportedTopFormModel L K 0 where
   ring := ⊤
-  toAlgebra2 := by
+  ringFinitelyGenerated := by
     have htop : (⊤ : Subalgebra L K) = ⊥ :=
       eq_bot_iff.mpr fun x _ => Algebra.mem_bot.mpr (h x)
     rw [htop]

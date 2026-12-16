@@ -25,7 +25,7 @@ lemma weight_prod_eq_sum_weights {A B : Type} [Fintype A] [Fintype B] (a : A × 
   exact Fintype.sum_prod_type _
 
 lemma box_mono_of_depth_eq [Val] {T : ℕ} {ι : Type} [Fintype ι] {Frame2 : Frame} {h i : ℕ} {p q : BoxBudget} {f : (BinaryVector T → ι → F) → LaurentPoly}
-    (H : Box Frame2 h i p f) (e : p.f670928 = q.f670928) (h1 : p.cm ≤ q.cm) (h2 : p.s ≤ q.s) (h3 : p.α ≤ q.α) (h4 : p.S ≤ q.S) :
+    (H : Box Frame2 h i p f) (e : p.span = q.span) (h1 : p.cm ≤ q.cm) (h2 : p.s ≤ q.s) (h3 : p.α ≤ q.α) (h4 : p.S ≤ q.S) :
     Box Frame2 h i q f := by
   obtain ⟨S, _, B, hS, hB, hn, hr⟩ := H
   refine ⟨S, inferInstance, B, hS.trans h4, hasFamilySizeWithAdvice.mono hB h2 h3 fun _ _ => rfl, fun x => ⟨(hn x).1.trans

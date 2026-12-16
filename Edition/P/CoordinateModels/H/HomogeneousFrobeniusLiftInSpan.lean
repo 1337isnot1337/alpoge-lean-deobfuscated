@@ -1,7 +1,7 @@
 /- Reading edition
-Proves uniformly in large characteristic p the existence of a nonzero homogeneous binary
-polynomial of bounded degree whose Frobenius lift lies in the admissible span built from
-auxiliary polynomials.
+Finds s₀ and, for each l, some m and κ. For every prime p > max(r, κ) and
+infinite field K of characteristic p, a nonzero homogeneous binary polynomial of
+degree δ ≤ κ then has wittFrobeniusSubstitution in auxiliaryProductSpace.
 -/
 
 module
@@ -30,9 +30,9 @@ theorem exists_homogeneous_frobenius_lift_mem : ∃ s₀ : ℕ, ∀ l : ℕ, ∃
     rw [mem_exactWeight_iff.1 hγ a ha] at this
     push_cast at this ⊢
     exact this
-  obtain ⟨h, δ, hKappaAux, hh, hδ, hI⟩ := hκ p hp K (Fin 2) (constantDepth 2 (m + 1)) P₁ γ (fun _ => Nat.succ_pos m)
+  obtain ⟨h, δ, hhNeZero, hh, hδ, hI⟩ := hκ p hp K (Fin 2) (constantDepth 2 (m + 1)) P₁ γ (fun _ => Nat.succ_pos m)
     (by simp) h0 hγ hGammaBound
-  refine ⟨h, δ, hKappaAux, hh, hδ, ?_⟩
+  refine ⟨h, δ, hhNeZero, hh, hδ, ?_⟩
   refine Submodule.span_mono ?_ (mem_span_derivative_products hγ (homogeneous_lift_exactWeight (fun _ => Nat.succ_pos m) hh) hI)
   rintro _ ⟨I, hI, A, hA, rfl⟩
   refine ⟨_, ?_, A, hA, rfl⟩

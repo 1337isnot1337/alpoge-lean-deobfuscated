@@ -15,19 +15,19 @@ noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.CommutingPolynomialEvaluation
 open FiniteRankModel SubmoduleModel
 
-variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {ι : Type} (G : respectsWeights M ι)
+variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {ι : Type} (G : ProjectorGrading M ι)
 
-theorem set_proj_empty : G.prob ∅ = 0 := by simp [respectsWeights.prob]
+theorem set_proj_empty : G.setProj ∅ = 0 := by simp [ProjectorGrading.setProj]
 
-theorem set_proj_mul_proj_of_mem {s : Set ι} {i : ι} (h : i ∈ s) : G.prob s * G.π i = G.π i := by
+theorem set_proj_mul_proj_of_mem {s : Set ι} {i : ι} (h : i ∈ s) : G.setProj s * G.π i = G.π i := by
   rw [← G.setProj_singleton, G.setProj_mul_setProj, Set.inter_eq_right.2 (Set.singleton_subset_iff.2 h)]
 
-theorem set_proj_mul_proj_of_not_mem {s : Set ι} {i : ι} (h : i ∉ s) : G.prob s * G.π i = 0 := by
+theorem set_proj_mul_proj_of_not_mem {s : Set ι} {i : ι} (h : i ∉ s) : G.setProj s * G.π i = 0 := by
   rw [← G.setProj_singleton, G.setProj_mul_setProj, Set.inter_singleton_eq_empty.2 h, set_proj_empty G]
 
 theorem mul_set_proj_eq_of_proj {f g : M.toSubmoduleModel.endomorphismAlgebra} {s : Set ι} (h : ∀ i ∈ s, f * G.π i = g * G.π i) :
-    f * G.prob s = g * G.prob s := by
-  simp only [respectsWeights.prob, Finsupp.sum, Finset.mul_sum]
+    f * G.setProj s = g * G.setProj s := by
+  simp only [ProjectorGrading.setProj, Finsupp.sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   split_ifs with hi
   · exact h i hi
@@ -43,10 +43,10 @@ include h
 theorem mul_proj_eq_proj_mul_proj (i : ι) : f * G.π i = G.π (φ i) * f * G.π i := by
   rw [← h, mul_assoc, G.idem]
 
-theorem set_proj_mul_set_proj_of_maps_to (hs : ∀ i ∈ s, φ i ∈ s') : G.prob s' * f * G.prob s = f * G.prob s :=
+theorem set_proj_mul_set_proj_of_maps_to (hs : ∀ i ∈ s, φ i ∈ s') : G.setProj s' * f * G.setProj s = f * G.setProj s :=
   mul_set_proj_eq_of_proj G fun i hi => by rw [mul_assoc, h, ← mul_assoc, set_proj_mul_proj_of_mem G (hs i hi)]
 
-theorem set_proj_mul_eq_zero_of_maps_out (hs : ∀ i ∈ s, φ i ∉ s') : G.prob s' * f * G.prob s = 0 := by
+theorem set_proj_mul_eq_zero_of_maps_out (hs : ∀ i ∈ s, φ i ∉ s') : G.setProj s' * f * G.setProj s = 0 := by
   rw [mul_set_proj_eq_of_proj G (g := 0) fun i hi => by
     rw [mul_assoc, h, ← mul_assoc, set_proj_mul_proj_of_not_mem G (hs i hi), zero_mul, zero_mul], zero_mul]
 
@@ -61,12 +61,12 @@ def transporterSpace (A B : M.Sub Unit) : Submodule K M.toSubmoduleModel.endomor
   zero_mem' := (Sub.mapEnd_zero A).trans_le bot_le
   smul_mem' c f hf := (Sub.endoMap_smul_le c f A).trans hf
 
-def stageSpace (e' e : M.toSubmoduleModel.endomorphismAlgebra) : Submodule K M.toSubmoduleModel.endomorphismAlgebra where
+def sandwichKernel (e' e : M.toSubmoduleModel.endomorphismAlgebra) : Submodule K M.toSubmoduleModel.endomorphismAlgebra where
   carrier := {f | e' * f * e = 0}
   add_mem' {f g} (hf : _ = _) (hg : _ = _) := show _ = _ by rw [mul_add, add_mul, hf, hg, add_zero]
   zero_mem' := show _ = _ by rw [mul_zero, zero_mul]
   smul_mem' c f (hf : _ = _) := show _ = _ by rw [mul_smul_comm, smul_mul_assoc, hf, smul_zero]
 
-theorem mem_sandwich_kernel_iff {e' e f : M.toSubmoduleModel.endomorphismAlgebra} : f ∈ stageSpace e' e ↔ e' * f * e = 0 := .rfl
+theorem mem_sandwich_kernel_iff {e' e f : M.toSubmoduleModel.endomorphismAlgebra} : f ∈ sandwichKernel e' e ↔ e' * f * e = 0 := .rfl
 
 end AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.CommutingPolynomialEvaluation

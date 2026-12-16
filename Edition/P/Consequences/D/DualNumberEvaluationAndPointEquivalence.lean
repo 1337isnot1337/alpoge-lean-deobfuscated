@@ -94,7 +94,7 @@ theorem to_points_has_iff (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅) (
   · obtain ⟨u, hu, rfl⟩ := exists_smul_of_has_coordinates T h2 h
     exact h1.smul hu
 
-theorem to_points_bijective (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅) (hT : ∀ j, T.degreeBound30 j) :
+theorem to_points_bijective (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅) (hT : ∀ j, T.IsChartIndex j) :
     Function.Bijective (toRationalPoint2 (L := L) T hρ hΛ) := by
   refine ⟨fun P Q hPQ => ?_, fun P' => ?_⟩
   · obtain ⟨x, h1, h2⟩ := (exists_point_of_bounded T hρ hΛ P).choose_spec
@@ -107,10 +107,10 @@ theorem to_points_bijective (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅)
     obtain ⟨P, hP⟩ := T.exists_point_of_chart_solution (hT j) (by simp [hj']) (hSmul.satisfies_equations hρ)
     refine ⟨P, importedLogForms.RationalPoint2.Has2.ext ((to_points_has_iff T hρ hΛ P _).mpr (has_of_chart_coordinates T hP)) hSmul⟩
 
-def pointsEquiv (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅) (hT : ∀ j, T.degreeBound30 j) : T.CoordinateFamily L ≃ ω.RationalPoint2 L :=
+def pointsEquiv (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅) (hT : ∀ j, T.IsChartIndex j) : T.CoordinateFamily L ≃ ω.RationalPoint2 L :=
   Equiv.ofBijective _ (to_points_bijective T hρ hΛ hT)
 
-theorem change_point_equiv_has_iff (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅) (hT : ∀ j, T.degreeBound30 j) (P : T.CoordinateFamily L)
+theorem change_point_equiv_has_iff (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅) (hT : ∀ j, T.IsChartIndex j) (P : T.CoordinateFamily L)
     (x : Fin (r + 1) → L) : (pointsEquiv T hρ hΛ hT P).Has2 x ↔ T.Has2 P x :=
   to_points_has_iff T hρ hΛ P x
 

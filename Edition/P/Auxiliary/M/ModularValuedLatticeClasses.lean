@@ -1,7 +1,7 @@
 /- Reading edition
-Introduces lattices carrying a strictly monotone modular real valuation with monotone
-limit properties, a complete variant normalized at the bottom, and a variant with an
-order-automorphism shift scaling the valuation.
+The valuation is strictly increasing and modular, with limits for monotone
+sequences of bounded value. The relative value of a over b is val(a) − val(a ∧
+b). In a shifted lattice, translation by s adds s times the rank to the value.
 -/
 
 module

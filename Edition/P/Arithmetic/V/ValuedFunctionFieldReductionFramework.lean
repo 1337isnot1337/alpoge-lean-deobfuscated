@@ -164,7 +164,7 @@ structure AdaptedReductionData (X : Frame Ω F) (B : Finset Ω) (f : F) : Prop w
   inf : ∀ β : S.ComponentPlace, ¬β.2.OrderAtLeast3 0 (S.X β.1).x → V.IsRegular3 f β
 
 variable (Ω) in
-def o097893 (f : F) (β : S.ComponentPlace) : ℕ := {β' | V.Auxiliary3 Ω f β β'}.ncard
+def identifiedPlaceCount (f : F) (β : S.ComponentPlace) : ℕ := {β' | V.Auxiliary3 Ω f β β'}.ncard
 
 def up (X : Frame Ω F) (f : F) (β : S.ComponentPlace) : ℤ := ∑ᶠ (x) (_ : V.Compatibility2 b f β x), X.K x
 

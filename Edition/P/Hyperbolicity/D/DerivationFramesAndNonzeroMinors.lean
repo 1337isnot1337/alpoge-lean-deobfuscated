@@ -72,7 +72,7 @@ theorem linearIndependent_derivation_frame (Y : ImportedModel k K) {ξ : Fin n �
     intro z
     simp [E]
   have hZero2 : ∀ z, E z = 0 :=
-    derivation_eq_zero_of_generators4 Y.x Y.auxProof E fun i => by simpa [hE, h0] using hLinRel i
+    derivation_eq_zero_of_generators4 Y.x Y.coordinatesGenerateField E fun i => by simpa [hE, h0] using hLinRel i
   have hs : ∀ m : Fin n, g m.succ = 0 := by
     intro m
     have := hZero2 (ξ m)
@@ -116,7 +116,7 @@ theorem derivation_frame_consequence : DominatingMinorSystemExistenceStep := by
     Y.x p.1 * columnMinor (derivationFrame Y.x derivations) p.2
   have hzNe : z (0, α0) ≠ 0 := by simp [z, Y.x_zero, hα0]
   have hadj : IntermediateField.adjoin k (Set.range fun p => z p / z (0, α0)) = ⊤ := by
-    rw [eq_top_iff, ← Y.auxProof]
+    rw [eq_top_iff, ← Y.coordinatesGenerateField]
     apply IntermediateField.adjoin.mono
     rintro _ ⟨b, rfl⟩
     exact ⟨(b, α0), by simp [z, Y.x_zero, hα0]⟩

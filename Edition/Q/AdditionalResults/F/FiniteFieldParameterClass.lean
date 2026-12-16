@@ -21,9 +21,9 @@ set_option linter.unusedSectionVars false
 namespace Wiring2
 class Val where
   K : Type
-  [one_le_I_two : Field K]
-  [alpha_add_three_le_two_pow_I_two : Fintype K]
-attribute [instance] Val.one_le_I_two Val.alpha_add_three_le_two_pow_I_two
+  [fieldK : Field K]
+  [fintypeK : Fintype K]
+attribute [instance] Val.fieldK Val.fintypeK
 open Finset TensorRestrictions Classical
 open W (F)
 open Comp (DependsOnOneCoord binaryEncode binaryEncode_eq_sum binaryEncode_lt_two_pow)

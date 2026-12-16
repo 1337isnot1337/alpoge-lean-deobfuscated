@@ -1,6 +1,6 @@
 /- Reading edition
-Uses scaled pairing inequalities, saturation and passage to limits to deduce P ≤ R from θP
-≤ R when both pairs are compatible extremals and pθ > 1.
+For M.mass2 = 1 and compatible extremals P, R satisfying IsSaturated2 P R, deduces
+Le P R from Le (θ • P) R and 1 < p * θ via ScaledPairingBound and a supremum.
 -/
 
 module
@@ -67,7 +67,7 @@ theorem witness_pairing_difference_le {ε θ σ t : ℝ≥0} (h : Compatible3 P 
   obtain ⟨⟨G, hG⟩, hGComparison⟩ := hQ.le hM
   have hGPCompatible : Compatible3 G P := hG.compatible_right_of_sum hCompatibleYP hPQ.symm
   have hGRCompatible : Compatible3 G R := hG.compatible_right_of_sum hCompatibleYR hCompatibleRQ.symm
-  have h₁ : Le Y ((ε + t) • R) := le_of_sum_certificate hY (is_sum_smul_add R ε t) (by simpa only [EquivariantFiltrationPair.smul_smul2] using hle.smul ε)
+  have h₁ : Le Y ((ε + t) • R) := add_le_add_right_of_decomposition hY (is_sum_smul_add R ε t) (by simpa only [EquivariantFiltrationPair.smul_smul2] using hle.smul ε)
   have h₂ : Le G ((p : ℝ≥0) • Y) := (left_le_sum hG.symm).trans hGComparison (compatible_smul_right hG.1.symm _)
   have h₃ : Le G (((p : ℝ≥0) * (ε + t)) • R) :=
     h₂.trans (by simpa only [EquivariantFiltrationPair.smul_smul2] using h₁.smul p) (compatible_smul_right hGRCompatible _)
@@ -89,10 +89,10 @@ theorem cross_pairing_le_with_error {ε θ σ t : ℝ≥0} (hR : R.IsExtremal) (
   have hN : crossPairing Y R R = ε * crossPairing (θ • P) (σ • R) R := by
     have hsum := is_sum_smul_add R (ε * σ) t
     rw [ht, EquivariantFiltrationPair.one_smul3] at hsum
-    rw [crossPairing_sumCertificate hY hsum (h.smul _ _), ← EquivariantFiltrationPair.smul_smul2, ← EquivariantFiltrationPair.smul_smul2, cross_pairing_smul_both]
+    rw [crossPairing_cancel_common_summand hY hsum (h.smul _ _), ← EquivariantFiltrationPair.smul_smul2, ← EquivariantFiltrationPair.smul_smul2, cross_pairing_smul_both]
   have h₁ := witness_pairing_difference_le hM h hle hd hY hQ hPQ hCompatibleRQ
   have h₂ := norm_sq_le_of_extremal hR hCompatibleYR
-  have h₃ : R.S ^ 2 ≤ importedHeightGapProof R Q ^ 2 := pow_le_pow_left₀ (normOf_nonneg _) (S_le_scaled_coordinate_dist hM R hQ.hPreservesExtremal) 2
+  have h₃ : R.S ^ 2 ≤ scaledCoordinateDist R Q ^ 2 := pow_le_pow_left₀ (normOf_nonneg _) (S_le_scaled_coordinate_dist hM R hQ.isExtremal) 2
   rw [hQ.eq, scaled_coordinate_dist_sq hQ.compat, mul_pow, dist_coordinate_sq_eq_pairing hCompatibleYR, hN, ← pairing_self] at h₂
   rw [scaled_coordinate_dist_sq hCompatibleRQ, ← pairing_self] at h₃
   rw [e Y hCompatibleYP.symm hCompatibleYR.symm, pairing_comm2 P Y, pairing_comm2 R Y, e Q hPQ hCompatibleRQ] at h₂
@@ -159,13 +159,13 @@ theorem le_of_smul_le_of_saturated_extremals (hR : R.IsExtremal) (hP : P.IsExtre
   set A : Set ℝ≥0 := {t | t ≤ 1 ∧ Le (t • P) R}
   have hABddAbove : BddAbove A := ⟨1, fun t ht => ht.1⟩
   have hmem : ∀ {t : ℝ≥0}, Le (t • P) R → min t 1 ∈ A := fun ht => ⟨min_le_right _ _, down (min_le_left _ _) ht⟩
-  obtain ⟨u, -, hu, hUTendstoSup⟩ := exists_seq_tendsto_sSup ⟨_, hmem hle⟩ hABddAbove
-  have hsup : Le (sSup A • P) R := smul_le_of_tendsto h hu fun n => (hUTendstoSup n).2
+  obtain ⟨u, -, hu, huMem⟩ := exists_seq_tendsto_sSup ⟨_, hmem hle⟩ hABddAbove
+  have hsup : Le (sSup A • P) R := smul_le_of_tendsto h hu fun n => (huMem n).2
   by_cases h1 : 1 ≤ sSup A
   · simpa only [EquivariantFiltrationPair.one_smul3] using down h1 hsup
   rw [not_le] at h1
   have hThetaLeSup : θ ≤ sSup A := (min_le_iff.1 (le_csSup hABddAbove (hmem hle))).resolve_right h1.not_ge
-  obtain ⟨θ', hThetaCondition, hle'⟩ := exists_larger_admissible_scale hM hR hP h sat (hθ.trans_le (by gcongr)) h1 hsup
-  exact absurd (le_csSup hABddAbove (hmem hle')) (lt_min hThetaCondition h1).not_ge
+  obtain ⟨θ', hSupLt, hle'⟩ := exists_larger_admissible_scale hM hR hP h sat (hθ.trans_le (by gcongr)) h1 hsup
+  exact absurd (le_csSup hABddAbove (hmem hle')) (lt_min hSupLt h1).not_ge
 
 end AuxiliaryTheory.PrimeCoordinates.AbcCriteria

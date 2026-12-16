@@ -9,7 +9,7 @@ import P.NumberFields.P.ProofStepStatementRegistry
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 section PolynomialElimination
@@ -240,7 +240,7 @@ private lemma isFrame_unit_det_mul {B σ : Type} [Fintype σ] [DecidableEq σ] {
 private theorem wittFrameCombination_unit_mul {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : PrimePowerCombination W n} {ξ : WittFrameCombination W n} {κ : ℝ}
     (hξ : WittFrameCombinationLaws ζ ξ κ) {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ]
     (Z : 𝒜 → SampleDomain → ZMod (p ^ n)) (hDataZ : Uniform2 fun ω α => Z α ω) (a : σ × Fin n → ℝ≥0) (o : σ → ℕ)
-    (hMono27 : ∀ α γ, o α ≤ o γ → ∀ m, level2 (fun j => a (α, j)) m ≤ level2 (fun j => a (γ, j)) m)
+    (hMono27 : ∀ α γ, o α ≤ o γ → ∀ m, tailWeight (fun j => a (α, j)) m ≤ tailWeight (fun j => a (γ, j)) m)
     (G : Matrix σ σ (ResidueClosureWittVectors p)) (hG : IsUnit G.det) (ho : ∀ α β, G α β ≠ 0 → o α ≤ o β)
     (M : Matrix σ 𝒜 (ResidueClosureWittVectors p)) (hM : IsFrame2 M) : ξ Z (G * M) a = ξ Z M a := by
   let Q : Matrix σ σ (ResidueClosureWittVectors p) → Prop := fun G =>
@@ -284,7 +284,7 @@ theorem weight_vector_gram_consequence : weightVectorGramConsequence := by
   have hOrderMono : ∀ α β, g.map P.2 α β ≠ 0 → o α ≤ o β := fun α β h =>
     hg α β fun h0 => h (by simp [h0])
   have hMono27 : ∀ α γ, o α ≤ o γ → ∀ m,
-      level2 (fun j : Fin n => orderIndicator o (α, j)) m ≤ level2 (fun j : Fin n => orderIndicator o (γ, j)) m := by
+      tailWeight (fun j : Fin n => orderIndicator o (α, j)) m ≤ tailWeight (fun j : Fin n => orderIndicator o (γ, j)) m := by
     intro α γ hαγ m
     rw [(baseField S o ho).2.2.1 α m, (baseField S o ho).2.2.1 γ m]
     split_ifs with h1 h2

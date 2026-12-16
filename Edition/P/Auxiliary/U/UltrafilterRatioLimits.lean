@@ -11,7 +11,7 @@ public import P.Auxiliary.T.TotalVariationAndBoxLawLemmas
 
 open Filter Topology
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.RatioLimits
+namespace AuxiliaryTheory.GrowthScaleModels.RatioLimits
 open GrowthScale
 variable {R : GrowthScale}
 
@@ -43,4 +43,4 @@ theorem batched_box_rep_constant_lift_mono {u v : ℕ → ℕ} (hWitness : R.Exp
   refine ⟨C, hC.mono fun i hi => le_trans ?_ hi⟩
   simpa [constantLift] using (Nat.cast_le (α := ℝ)).2 (h i)
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.RatioLimits
+end AuxiliaryTheory.GrowthScaleModels.RatioLimits

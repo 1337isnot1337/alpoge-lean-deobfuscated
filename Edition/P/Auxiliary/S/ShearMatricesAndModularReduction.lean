@@ -14,7 +14,7 @@ public import P.Analytic.N.NineModuleAggregateImport
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ClassWordReduction
+namespace AuxiliaryTheory.GrowthScaleModels.ClassWordReduction
 
 theorem gram_and_dist_of_near_multiple {X : Type*} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] {h u z : X} {k : ℕ} (hk : 0 < k) {r e δ : ℝ}
     (hh : MetricCone.norm2 h ≤ k * r) (hz : MetricCone.norm2 z = r) (pairing2 : k * r ^ 2 - e ≤ MetricCone.pairing2 h z) (controlled_approx_of_same_point : dist u h ≤ δ) :
@@ -131,4 +131,4 @@ theorem dist_reduced_fiber_eval_sq_le {A : ArithmeticModel} {k : ℕ} (E : Arith
   have key := hDistSq5 E' hRenamed off
   rwa [generic_fiber_eq_eval_ratio (W := A.res P) E' hGEq9 hN h₂ off, show E'.z = _ from funext hRenamed.2.1] at key
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ClassWordReduction
+end AuxiliaryTheory.GrowthScaleModels.ClassWordReduction

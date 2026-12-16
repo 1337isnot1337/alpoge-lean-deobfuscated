@@ -7,7 +7,7 @@ import P.NumberFields.T.TaggedBasisAndOrbitLineTransportPart3
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (LevelVector LinearGroup basisVector)
 
 theorem rename_tagged_basis_coord : TaggedCoordinateRenaming := by

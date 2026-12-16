@@ -55,7 +55,7 @@ theorem diophantine_exists_interleave (T : AuxiliaryInputs) {R : α → (ℕ →
     IsDiophantineRel fun a x => ∃ y, R a (interleave6 x y) :=
   T.exElim.ex (R := fun a x y => R a (interleave6 x y)) (diophantine_congr2 h fun a z => by rw [mix_rows_even_odd])
 
-theorem diophantine_searchVal : IsDiophantineRel fun (E : List SearchProcedure2) x => HasAuxiliarySolution E x := ⟨id, Computable.id, fun _ _ => Iff.rfl⟩
+theorem diophantine_searchVal : IsDiophantineRel fun (E : List SignedPolynomialCode) x => HasAuxiliarySolution E x := ⟨id, Computable.id, fun _ _ => Iff.rfl⟩
 
 theorem interp_tree_zero (T : AuxiliaryInputs) : HasDefinableGraph fun (_ : α) (_ : ℕ → ℂ) => (0 : ℂ) :=
   interp_tree_congr2 (T.term.int (f := fun _ => (0 : ℤ)) (Computable.const 0)) fun _ _ => by simp
@@ -107,9 +107,9 @@ theorem term_prepend_cutOut (T : AuxiliaryInputs) : HasDefinableGraph fun (p : �
       (Primrec.pair Primrec.fst (Primrec.nat_sub.comp Primrec.snd (Primrec.const 1))).to_comp Computable.snd))
     fun p _ => prepend_eq_ite 1 _ p.2
 
-def searchProceduresUpTo (N : ℕ) : List SearchProcedure2 := (List.range (N + 1)).filterMap (decode₂ SearchProcedure2)
+def searchProceduresUpTo (N : ℕ) : List SignedPolynomialCode := (List.range (N + 1)).filterMap (decode₂ SignedPolynomialCode)
 
-theorem mem_permIndex_iff {N : ℕ} {q : SearchProcedure2} : q ∈ searchProceduresUpTo N ↔ encode q ≤ N := by
+theorem mem_permIndex_iff {N : ℕ} {q : SignedPolynomialCode} : q ∈ searchProceduresUpTo N ↔ encode q ≤ N := by
   rw [searchProceduresUpTo, List.mem_filterMap]
   constructor
   · rintro ⟨i, hi, h⟩
@@ -125,21 +125,21 @@ theorem computable_permIndex : Computable searchProceduresUpTo :=
 theorem decidable_growthParameters (T : AuxiliaryInputs) {N : α → ℕ} (hN : Computable N) {y : α → (ℕ → ℂ) → ℂ}
     {z : α × ℕ → (ℕ → ℂ) → ℂ} (hy : HasDefinableGraph y) (hz : HasDefinableGraph z) :
     IsDecidableDiophantine fun a x => Vojta.ApproximationCondition (N a) (y a x) fun u => z (a, u) x := by
-  have hy' : HasDefinableGraph fun (b : (α × ℕ) × SearchProcedure2) x => y b.1.1 x :=
-    T.term.comp hy (f := fun b : (α × ℕ) × SearchProcedure2 => b.1.1) (v := fun p : ((α × ℕ) × SearchProcedure2) × ℕ => p.2)
+  have hy' : HasDefinableGraph fun (b : (α × ℕ) × SignedPolynomialCode) x => y b.1.1 x :=
+    T.term.comp hy (f := fun b : (α × ℕ) × SignedPolynomialCode => b.1.1) (v := fun p : ((α × ℕ) × SignedPolynomialCode) × ℕ => p.2)
       (Computable.fst.comp Computable.fst) Computable.snd
-  have hl : HasDefinableGraph fun (b : (α × ℕ) × SearchProcedure2) x => ((b.1.2 + 1 : ℕ) : ℂ) * y b.1.1 x :=
-    T.term.mul (term_natCast T (n := fun b : (α × ℕ) × SearchProcedure2 => b.1.2 + 1)
+  have hl : HasDefinableGraph fun (b : (α × ℕ) × SignedPolynomialCode) x => ((b.1.2 + 1 : ℕ) : ℂ) * y b.1.1 x :=
+    T.term.mul (term_natCast T (n := fun b : (α × ℕ) × SignedPolynomialCode => b.1.2 + 1)
       (Computable.succ.comp (Computable.snd.comp Computable.fst))) hy'
-  have hz' : HasDefinableGraph fun (q : ((α × ℕ) × SearchProcedure2) × ℕ) x => z (q.1.1.1, q.2) x :=
-    T.term.comp hz (f := fun q : ((α × ℕ) × SearchProcedure2) × ℕ => (q.1.1.1, q.2))
-      (v := fun p : (((α × ℕ) × SearchProcedure2) × ℕ) × ℕ => p.2)
+  have hz' : HasDefinableGraph fun (q : ((α × ℕ) × SignedPolynomialCode) × ℕ) x => z (q.1.1.1, q.2) x :=
+    T.term.comp hz (f := fun q : ((α × ℕ) × SignedPolynomialCode) × ℕ => (q.1.1.1, q.2))
+      (v := fun p : (((α × ℕ) × SignedPolynomialCode) × ℕ) × ℕ => p.2)
       (Computable.pair (Computable.fst.comp (Computable.fst.comp Computable.fst)) Computable.snd) Computable.snd
-  have hc : HasDefinableGraph fun (q : ((α × ℕ) × SearchProcedure2) × ℕ) x => prepend (y q.1.1.1 x)⁻¹ (fun u => z (q.1.1.1, u) x) q.2 :=
-    T.term.cons (φ := fun (b : (α × ℕ) × SearchProcedure2) x => (y b.1.1 x)⁻¹)
-      (ψ := fun (q : ((α × ℕ) × SearchProcedure2) × ℕ) x => z (q.1.1.1, q.2) x) (term_inv T hy') hz'
-  have hr : HasDefinableGraph fun (b : (α × ℕ) × SearchProcedure2) x => b.2.val (prepend (y b.1.1 x)⁻¹ fun u => z (b.1.1, u) x) :=
-    T.term.val (c := fun b : (α × ℕ) × SearchProcedure2 => b.2) Computable.snd hc
+  have hc : HasDefinableGraph fun (q : ((α × ℕ) × SignedPolynomialCode) × ℕ) x => prepend (y q.1.1.1 x)⁻¹ (fun u => z (q.1.1.1, u) x) q.2 :=
+    T.term.cons (φ := fun (b : (α × ℕ) × SignedPolynomialCode) x => (y b.1.1 x)⁻¹)
+      (ψ := fun (q : ((α × ℕ) × SignedPolynomialCode) × ℕ) x => z (q.1.1.1, q.2) x) (term_inv T hy') hz'
+  have hr : HasDefinableGraph fun (b : (α × ℕ) × SignedPolynomialCode) x => b.2.val (prepend (y b.1.1 x)⁻¹ fun u => z (b.1.1, u) x) :=
+    T.term.val (c := fun b : (α × ℕ) × SignedPolynomialCode => b.2) Computable.snd hc
   have hq := (T.term.preimage3 (l := fun a' : α × ℕ => searchProceduresUpTo (N a'.1)) (T.term.eq hl hr)
     (computable_permIndex.comp (hN.comp Computable.fst))).2
   have hm := (T.term.below hq (n := fun a => N a + 1) (Computable.succ.comp hN)).2

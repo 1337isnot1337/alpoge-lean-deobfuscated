@@ -1,6 +1,6 @@
 /- Reading edition
-Characterizes source and boundary occurrences of each assigned name and proves uniqueness
-on each side and existence of a matching occurrence on the opposite side.
+Reduces tagged pairing to selected values. With valid data, a good hash and H+1 ≤ 2^b,
+proves injective layer routing and pairs matching node tags uniquely across opposite sides.
 -/
 
 module
@@ -19,14 +19,14 @@ set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-lemma pairing_iff_selected_values {J N T V : Type} (nm : J → Option N) (isActive : J → Prop) (cd : N → T) (hcd : cd.Injective)
-    {ac : J → Prop} {isAscending : J → F} {tg : J → T} {evalCoeffs : J → V} (val : N → V)
-    (hac : ∀ i, ac i ↔ nm i ≠ none) (hro : ∀ i n, nm i = some n → isAscending i = indicator2 (isActive i))
+lemma pairing_iff_selected_values {J N T V : Type} (nm : J → Option N) (isSelected : J → Prop) (cd : N → T) (hcd : cd.Injective)
+    {ac : J → Prop} {roleInd : J → F} {tg : J → T} {slotVal : J → V} (val : N → V)
+    (hac : ∀ i, ac i ↔ nm i ≠ none) (hro : ∀ i n, nm i = some n → roleInd i = indicator2 (isSelected i))
     (hTagEq : ∀ i n, nm i = some n → tg i = cd n)
-    (huniq : ∀ i k n, nm i = some n → nm k = some n → (isActive i ↔ isActive k) → i = k)
-    (hex : ∀ i n, nm i = some n → ∃ k, nm k = some n ∧ (isActive k ↔ ¬ isActive i))
-    (hValEq14 : ∀ i n, nm i = some n → ¬ isActive i → evalCoeffs i = val n) :
-    TaggedPairing ac isAscending tg evalCoeffs ↔ ∀ i n, nm i = some n → isActive i → evalCoeffs i = val n := by
+    (huniq : ∀ i k n, nm i = some n → nm k = some n → (isSelected i ↔ isSelected k) → i = k)
+    (hex : ∀ i n, nm i = some n → ∃ k, nm k = some n ∧ (isSelected k ↔ ¬ isSelected i))
+    (hValEq14 : ∀ i n, nm i = some n → ¬ isSelected i → slotVal i = val n) :
+    TaggedPairing ac roleInd tg slotVal ↔ ∀ i n, nm i = some n → isSelected i → slotVal i = val n := by
   have hNameTransfer : ∀ i k n, nm i = some n → ac k → tg i = tg k → nm k = some n := fun i k n hi hk e => by
     obtain ⟨m, hm⟩ := Option.ne_none_iff_exists'.1 ((hac k).1 hk)
     rw [hTagEq i n hi, hTagEq k m hm] at e
@@ -37,18 +37,18 @@ lemma pairing_iff_selected_values {J N T V : Type} (nm : J → Option N) (isActi
     obtain ⟨j, hjActive, e, r, v, -⟩ := h i (act i n hi)
     have hj := hNameTransfer i j n hi hjActive e
     rw [hro i n hi, hro j n hj] at r
-    exact v.trans (hValEq14 j n hj fun hActive3 => r (bool_indicator_congr (iff_of_true li hActive3)))
+    exact v.trans (hValEq14 j n hj fun lj => r (bool_indicator_congr (iff_of_true li lj)))
   · intro h i hiActive
-    have all : ∀ k n, nm k = some n → evalCoeffs k = val n := fun k n hk => by
-      by_cases hPred : isActive k
+    have all : ∀ k n, nm k = some n → slotVal k = val n := fun k n hk => by
+      by_cases hPred : isSelected k
       exacts [h k n hk hPred, hValEq14 k n hk hPred]
     obtain ⟨n, hi⟩ := Option.ne_none_iff_exists'.1 ((hac i).1 hiActive)
-    obtain ⟨j, hj, hActive3⟩ := hex i n hi
+    obtain ⟨j, hj, hSelOpp⟩ := hex i n hi
     refine ⟨j, act j n hj, by rw [hTagEq i n hi, hTagEq j n hj], ?_, by rw [all i n hi, all j n hj], fun k hkActive e => ?_⟩
     · rw [hro i n hi, hro j n hj]
-      by_cases li : isActive i <;> simp [hActive3, li]
+      by_cases li : isSelected i <;> simp [hSelOpp, li]
     · have hk := hNameTransfer i k n hi hkActive e
-      by_cases hPred : isActive k ↔ isActive i
+      by_cases hPred : isSelected k ↔ isSelected i
       · exact .inl (huniq k i n hk hi hPred)
       · exact .inr (huniq k j n hk hj (by tauto))
 
@@ -56,13 +56,13 @@ lemma masked_pushforward_at_image {J P : Type} [Fintype J] {ν : J → P} (hν :
     maskedPushforward (fun _ => 1) ν v (ν j) = v j := by
   simp only [maskedPushforward, true_and, hν.eq_iff, sum_indicator_eq_mul_right]
 
-lemma LayeredLayout.nameCode_injective (𝓛 : LayeredLayout) : 𝓛.centeredMatrixOfCode.Injective := fun n m h =>
+lemma LayeredLayout.nameCode_injective (𝓛 : LayeredLayout) : 𝓛.nodeCode.Injective := fun n m h =>
   Prod.ext (funext fun t => congrFun h (.inl t)) (𝓛.cn.injective (funext fun t => congrFun h (.inr t)))
 
 namespace Wiring
 variable {𝓛 : LayeredLayout} {p : Wiring 𝓛}
 
-lemma cell_eq_some_iff_exists_source (hp : p.withinBounds) {n : 𝓛.IsPlaneNorm} {c : Fin (𝓛.H + 1)} :
+lemma cell_eq_some_iff_exists_source (hp : p.IsValid) {n : 𝓛.LayerNode} {c : Fin (𝓛.H + 1)} :
     p.layerOf n = some c ↔ ∃ g k s, p.src (g, c, k) s = some n := by
   unfold layerOf
   constructor
@@ -74,49 +74,49 @@ lemma cell_eq_some_iff_exists_source (hp : p.withinBounds) {n : 𝓛.IsPlaneNorm
     have hn : ∃ s : 𝓛.GateIndex × 𝓛.BoxRow, p.src s.1 s.2 = some n := ⟨((g, c, k), s), h⟩
     rw [dite_eq_left hn, (hp.1 n _ _ _ _ hn.choose_spec h).1]
 
-lemma binaryEncode_cellCode_eq_iff (hp : p.withinBounds) (hb : 𝓛.H + 1 ≤ 2 ^ 𝓛.b) (o : BinaryVector 𝓛.T × 𝓛.Cell2) (c : Fin (𝓛.H + 1)) :
-    binaryEncode (p.change_support_weight_bound o) = c ↔ p.layerOf (o.1, .inl o.2) = some c := by
+lemma binaryEncode_cellCode_eq_iff (hp : p.IsValid) (hb : 𝓛.H + 1 ≤ 2 ^ 𝓛.b) (o : BinaryVector 𝓛.T × 𝓛.Cell2) (c : Fin (𝓛.H + 1)) :
+    binaryEncode (p.layerBits o) = c ↔ p.layerOf (o.1, .inl o.2) = some c := by
   obtain ⟨d, hd⟩ := Option.ne_none_iff_exists'.1 (hp.2.1 o.1 o.2)
-  rw [change_support_weight_bound, hd, Option.elim_some, binaryEncode_binaryDecode (d.2.trans_le hb), Option.some_inj, Fin.val_inj]
+  rw [layerBits, hd, Option.elim_some, binaryEncode_binaryDecode (d.2.trans_le hb), Option.some_inj, Fin.val_inj]
 
 structure IsInjectiveLayerRouting (p : Wiring 𝓛) : Prop where
-  inj : (𝓛.ψ p.change_support_weight_bound).Injective
-  cell : ∀ o g q, 𝓛.ψ p.change_support_weight_bound o = (g, .inl q) → p.layerOf (o.1, .inl o.2) = some q.1
+  inj : (𝓛.ψ p.layerBits).Injective
+  cell : ∀ o g q, 𝓛.ψ p.layerBits o = (g, .inl q) → p.layerOf (o.1, .inl o.2) = some q.1
 
-lemma valid_routing_of_withinBounds (hp : p.withinBounds) (hψ : 𝓛.IsGoodHash) (hb : 𝓛.H + 1 ≤ 2 ^ 𝓛.b) : p.IsInjectiveLayerRouting := by
-  obtain ⟨h1, h2⟩ := hψ p.change_support_weight_bound (fun c => by simpa only [binaryEncode_cellCode_eq_iff hp hb] using hp.2.2.2.2 c) fun o => by
+lemma valid_routing_of_withinBounds (hp : p.IsValid) (hψ : 𝓛.IsGoodHash) (hb : 𝓛.H + 1 ≤ 2 ^ 𝓛.b) : p.IsInjectiveLayerRouting := by
+  obtain ⟨h1, h2⟩ := hψ p.layerBits (fun c => by simpa only [binaryEncode_cellCode_eq_iff hp hb] using hp.2.2.2.2 c) fun o => by
     obtain ⟨d, hd⟩ := Option.ne_none_iff_exists'.1 (hp.2.1 o.1 o.2)
     rw [(binaryEncode_cellCode_eq_iff hp hb o d).2 hd]
     exact d.2
   exact ⟨h1, fun o g q h => (binaryEncode_cellCode_eq_iff hp hb o q.1).1 (h2 o g q h)⟩
 
-variable {c : Fin (𝓛.H + 1)} {g : BinaryVector 𝓛.T} {n : 𝓛.IsPlaneNorm}
+variable {c : Fin (𝓛.H + 1)} {g : BinaryVector 𝓛.T} {n : 𝓛.LayerNode}
 
 lemma occurrence_source {s : 𝓛.BlockIndex × 𝓛.BoxRow} : p.nodeTag c g (.inl s) = p.src (g, c, s.1) s.2 := rfl
 
 lemma cell_slot_occurrence_iff (hψ : p.IsInjectiveLayerRouting) {q : Fin 𝓛.π} : p.nodeTag c g (.inr (.inl q)) = some n ↔
-    ∃ o, 𝓛.ψ p.change_support_weight_bound o = (g, .inl (c, q)) ∧ (o.1, .inl o.2) = n := by
+    ∃ o, 𝓛.ψ p.layerBits o = (g, .inl (c, q)) ∧ (o.1, .inl o.2) = n := by
   simp only [nodeTag, Sum.elim_inr, Sum.elim_inl]
   split_ifs with h
   · refine ⟨fun e => ⟨_, h.choose_spec, Option.some.inj e⟩, fun ⟨o, ho, e⟩ => ?_⟩
     rw [hψ.inj (h.choose_spec.trans ho.symm), e]
   · exact iff_of_false nofun fun ⟨o, ho, _⟩ => h ⟨o, ho⟩
 
-lemma overflow_slot_occurrence_iff (hψ : p.IsInjectiveLayerRouting) {r : Fin 𝓛.baseScale2} : p.nodeTag c g (.inr (.inr (.inl r))) = some n ↔
-    ∃ o, 𝓛.ψ p.change_support_weight_bound o = (g, .inr r) ∧ p.layerOf (o.1, .inl o.2) = some c ∧ (o.1, .inl o.2) = n := by
+lemma overflow_slot_occurrence_iff (hψ : p.IsInjectiveLayerRouting) {r : Fin 𝓛.overflowCount} : p.nodeTag c g (.inr (.inr (.inl r))) = some n ↔
+    ∃ o, 𝓛.ψ p.layerBits o = (g, .inr r) ∧ p.layerOf (o.1, .inl o.2) = some c ∧ (o.1, .inl o.2) = n := by
   simp only [nodeTag, Sum.elim_inr, Sum.elim_inl]
   split_ifs with h
   · refine ⟨fun e => ⟨_, h.choose_spec.1, h.choose_spec.2, Option.some.inj e⟩, fun ⟨o, ho, _, e⟩ => ?_⟩
     rw [hψ.inj (h.choose_spec.1.trans ho.symm), e]
   · exact iff_of_false nofun fun ⟨o, ho, hc, _⟩ => h ⟨o, ho, hc⟩
 
-lemma local_slot_occurrence_iff {u : Fin 𝓛.firstRadius × Bool ⊕ Fin 𝓛.layoutScale} : p.nodeTag c g (.inr (.inr (.inr u))) = some n ↔
+lemma local_slot_occurrence_iff {u : Fin 𝓛.internalWireCount × Bool ⊕ Fin 𝓛.externalWireCount} : p.nodeTag c g (.inr (.inr (.inr u))) = some n ↔
     p.layerOf (g, .inr u) = some c ∧ (g, .inr u) = n := by
   simp only [nodeTag, Sum.elim_inr]
   split_ifs with h <;> simp [h]
 
-def nodePort (p : Wiring 𝓛) (n : 𝓛.IsPlaneNorm) : BinaryVector 𝓛.T × 𝓛.PortIndex :=
-  n.2.elim (fun q => ((𝓛.ψ p.change_support_weight_bound (n.1, q)).1, .inr ((𝓛.ψ p.change_support_weight_bound (n.1, q)).2.map Prod.snd .inl)))
+def nodePort (p : Wiring 𝓛) (n : 𝓛.LayerNode) : BinaryVector 𝓛.T × 𝓛.PortIndex :=
+  n.2.elim (fun q => ((𝓛.ψ p.layerBits (n.1, q)).1, .inr ((𝓛.ψ p.layerBits (n.1, q)).2.map Prod.snd .inl)))
     fun u => (n.1, .inr (.inr (.inr u)))
 
 lemma boundaryTarget_not_left : ¬ (p.nodePort n).2.isLeft := by
@@ -138,13 +138,13 @@ lemma boundary_occurrence_iff (hψ : p.IsInjectiveLayerRouting) {i : BinaryVecto
       exact ⟨rfl, hc⟩
   · rintro ⟨rfl, hc⟩
     obtain ⟨g, q | u⟩ := n
-    · rcases ho : 𝓛.ψ p.change_support_weight_bound (g, q) with ⟨g', ⟨d, q'⟩ | r⟩ <;> simp only [nodePort, Sum.elim_inl, ho]
+    · rcases ho : 𝓛.ψ p.layerBits (g, q) with ⟨g', ⟨d, q'⟩ | r⟩ <;> simp only [nodePort, Sum.elim_inl, ho]
       · obtain rfl : d = c := Option.some.inj ((hψ.cell _ _ _ ho).symm.trans hc)
         exact (cell_slot_occurrence_iff hψ).2 ⟨_, ho, rfl⟩
       · exact (overflow_slot_occurrence_iff hψ).2 ⟨_, ho, hc, rfl⟩
     · exact local_slot_occurrence_iff.2 ⟨hc, rfl⟩
 
-lemma occurrence_unique_on_side (hp : p.withinBounds) (hψ : p.IsInjectiveLayerRouting) (i k : BinaryVector 𝓛.T × 𝓛.PortIndex) (hi : p.nodeTag c i.1 i.2 = some n)
+lemma occurrence_unique_on_side (hp : p.IsValid) (hψ : p.IsInjectiveLayerRouting) (i k : BinaryVector 𝓛.T × 𝓛.PortIndex) (hi : p.nodeTag c i.1 i.2 = some n)
     (hk : p.nodeTag c k.1 k.2 = some n) (e : i.2.isLeft ↔ k.2.isLeft) : i = k := by
   by_cases li : i.2.isLeft
   · obtain ⟨g, s | u⟩ := i
@@ -156,7 +156,7 @@ lemma occurrence_unique_on_side (hp : p.withinBounds) (hψ : p.IsInjectiveLayerR
     exact Prod.ext e1.1 (congrArg Sum.inl (Prod.ext e1.2 e2))
   · exact ((boundary_occurrence_iff hψ li).1 hi).1.trans ((boundary_occurrence_iff hψ (mt e.2 li)).1 hk).1.symm
 
-lemma exists_opposite_occurrence (hp : p.withinBounds) (hψ : p.IsInjectiveLayerRouting) (i : BinaryVector 𝓛.T × 𝓛.PortIndex) (hi : p.nodeTag c i.1 i.2 = some n) :
+lemma exists_opposite_occurrence (hp : p.IsValid) (hψ : p.IsInjectiveLayerRouting) (i : BinaryVector 𝓛.T × 𝓛.PortIndex) (hi : p.nodeTag c i.1 i.2 = some n) :
     ∃ k : BinaryVector 𝓛.T × 𝓛.PortIndex, p.nodeTag c k.1 k.2 = some n ∧ (k.2.isLeft ↔ ¬ i.2.isLeft) := by
   by_cases li : i.2.isLeft
   · obtain ⟨g, s | u⟩ := i

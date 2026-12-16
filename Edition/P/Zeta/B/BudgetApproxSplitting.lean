@@ -18,7 +18,7 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryThe
 
 theorem nondegenerate_unit_drop {m N : ℕ} [NeZero N] {E : SampleDomain → Unit × Fin (m + 1) → ZMod N} (hE : Uniform2 E) :
     Uniform2 fun o (i : Fin (m + 1)) => E o ((), i) := by
-  have h := AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates.nondegenerate_comp_equiv hE
+  have h := AuxiliaryTheory.GrowthScaleModels.UniformCoordinates.nondegenerate_comp_equiv hE
     ((Equiv.uniqueProd (Fin (m + 1)) Unit).arrowCongr (Equiv.refl (ZMod N)))
   convert h using 1
   funext o i

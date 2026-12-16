@@ -46,7 +46,7 @@ theorem uniform_power_four_mass_gap : UniformPowerFourMassGap := by
       (fun a => a.wt (copyWeight p i) < l * T) ≤ 2 * F := by
     intro i
     have hl := scaled_mass_bound_of_pow_eq_half (l := l) hp hSqPowEqHalf hT i
-    apply field_point_ext_of_base_change l
+    apply le_of_two_pow_mul_le l
     have hc : (2 : ℝ≥0∞) ^ (l + b) ≤ ((m + 2 : ℕ) : ℝ≥0∞) := by
       have : 2 ^ (l + b) ≤ m + 2 := by
         calc 2 ^ (l + b) ≤ 2 ^ (2 * h) := Nat.pow_le_pow_right (by norm_num) h1
@@ -64,7 +64,7 @@ theorem uniform_power_four_mass_gap : UniformPowerFourMassGap := by
       (fun a => (l + (b + 1 + 2 * c')) * T < a.wt (copyWeight p i)) ≤ 2 * F := by
     intro i
     have hu := two_pow_mul_mass_bound (u := h + c') hp hz h4.le i
-    apply field_point_ext_of_base_change h
+    apply le_of_two_pow_mul_le h
     have hmono := mass_mono (m := m) (z ^ 2) (linearSlotWeight p)
       (A := fun a => (l + (b + 1 + 2 * c')) * T < a.wt (copyWeight p i))
       (B := fun a => 2 * (h + c') * T < a.wt (copyWeight p i)) (fun a ha => lt_of_le_of_lt (by
@@ -104,7 +104,7 @@ theorem uniform_power_four_mass_gap : UniformPowerFourMassGap := by
       (fun a => (∀ i, l * T ≤ a (i, 0)) ∧
         (l + (b + 1 + 2 * c')) * T + 2 * T * E < a.wt (copyTailWeight p i0)) with hS
     have hScaledSumLeMass : 2 ^ E * (2 ^ c' * S) ≤ 2 * 2 ^ ((b + 1) * n) * F := by
-      apply field_point_ext_of_base_change (h + l * n)
+      apply le_of_two_pow_mul_le (h + l * n)
       calc 2 ^ (h + l * n) * (2 ^ E * (2 ^ c' * S)) = 2 ^ (h + c' + E) * 2 ^ (l * n) * S := by ring
         _ ≤ 2 ^ (h + c' + E) * 2 ^ (l * n) * mass2 (m := m) (z ^ 2) (tailSlotWeight p)
             (fun a => (∀ i, l * T ≤ a (i, 0)) ∧ 2 * (h + c' + E) * T < a.wt (copyTailWeight p i0)) := by
@@ -118,7 +118,7 @@ theorem uniform_power_four_mass_gap : UniformPowerFourMassGap := by
       _ ≤ _ := by gcongr
   have s1 : 4 * ((q : ℝ≥0∞) * ∑ i : Fin n, mass2 (m := m) (z ^ 2) (linearSlotWeight p)
       (fun a => a.wt (copyWeight p i) < l * T)) ≤ F := by
-    apply field_point_ext_of_base_change b
+    apply le_of_two_pow_mul_le b
     calc 2 ^ b * (4 * ((q : ℝ≥0∞) * ∑ i : Fin n, mass2 (m := m) (z ^ 2) (linearSlotWeight p)
           (fun a => a.wt (copyWeight p i) < l * T)))
         = 4 * q * ∑ i : Fin n, 2 ^ b * mass2 (m := m) (z ^ 2) (linearSlotWeight p)
@@ -130,7 +130,7 @@ theorem uniform_power_four_mass_gap : UniformPowerFourMassGap := by
       _ ≤ 2 ^ b * F := by gcongr; exact_mod_cast hb
   have s2 : 4 * ((q : ℝ≥0∞) * ∑ i : Fin n, mass2 (m := m) (z ^ 2) (linearSlotWeight p)
       (fun a => (l + (b + 1 + 2 * c')) * T < a.wt (copyWeight p i))) ≤ F := by
-    apply field_point_ext_of_base_change c'
+    apply le_of_two_pow_mul_le c'
     calc 2 ^ c' * (4 * ((q : ℝ≥0∞) * ∑ i : Fin n, mass2 (m := m) (z ^ 2) (linearSlotWeight p)
           (fun a => (l + (b + 1 + 2 * c')) * T < a.wt (copyWeight p i))))
         = 4 * q * ∑ i : Fin n, 2 ^ c' * mass2 (m := m) (z ^ 2) (linearSlotWeight p)
@@ -147,7 +147,7 @@ theorem uniform_power_four_mass_gap : UniformPowerFourMassGap := by
   have hMassSumBound : 4 * ((q : ℝ≥0∞) * ∑' e : Fin n → ℕ, ∑ i0 : Fin n, mass2 (m := m) (z ^ 2) (tailSlotWeight p)
       (fun a => (∀ i, l * T ≤ a (i, 0)) ∧
         (l + (b + 1 + 2 * c')) * T + 2 * T * ∑ i, e i < a.wt (copyTailWeight p i0))) ≤ F := by
-    apply field_point_ext_of_base_change c'
+    apply le_of_two_pow_mul_le c'
     calc 2 ^ c' * (4 * ((q : ℝ≥0∞) * ∑' e : Fin n → ℕ, ∑ i0 : Fin n, mass2 (m := m) (z ^ 2)
           (tailSlotWeight p) (fun a => (∀ i, l * T ≤ a (i, 0)) ∧
             (l + (b + 1 + 2 * c')) * T + 2 * T * ∑ i, e i < a.wt (copyTailWeight p i0))))
@@ -214,11 +214,11 @@ theorem matrix_auxiliary_of_mass_gap : MatrixAuxiliaryOfMassGap := by
       (WittVector p k)) cc a) = 0 := fun cc => hu (none, cc)
   have hsome : ∀ b cc, (u.sum fun a t => t * constraintMatrix p n m l c T (B' b) cc a) = 0 :=
     fun b cc => hu (some b, cc)
-  refine ⟨doubleCoverPoly u, doubleCoverPoly_ne_zero hu0, doubleCoverPoly_supported u, ?_, fun b i => upper_bound_of_constraints (hsome b) i,
-    fun b e i0 i => chart_eval_slot_weight_ge (B' b) e i0 i (weighted_order_of_constraints_eq_zero (hsome b) i),
+  refine ⟨polyOfCoeffs u, polyOfCoeffs_ne_zero hu0, polyOfCoeffs_supported u, ?_, fun b i => upper_bound_of_constraints (hsome b) i,
+    fun b e i0 i => chart_eval_slot_weight_ge (B' b) e i0 i (weighted_order_of_constraints (hsome b) i),
     fun b e i0 => pole_bound_of_constraints (hsome b) e i0⟩
   intro d hd
-  obtain ⟨a, rfl⟩ := exists_copyIndex_of_supported (doubleCoverPoly_supported u) hd
+  obtain ⟨a, rfl⟩ := exists_copyIndex_of_supported (polyOfCoeffs_supported u) hd
   have hWeightLe24 : ∀ i, a.wt (copyWeight p i) ≤ (l + c) * T := fun i => by
     have := upper_bound_of_constraints hnone i (copyIndex a) (by rwa [arithmeticAction_one_apply, ev_witt_variables])
     rwa [weight_copyIndex] at this
@@ -244,7 +244,7 @@ theorem size_bounded_of_matrix_auxiliary : SizeBoundedOfMatrixAuxiliary := by
     push_cast
     nlinarith
   · intro v e he hMem
-    refine mem_vanishingConditions_iff.2 fun I a ha => ?_
+    refine mem_local_jet_space_iff.2 fun I a ha => ?_
     have h := SectorVanishing.vanishing_order_le_exponent hP v (Nat.not_dvd_of_pos_of_lt he (hMem.trans_lt hr)) I ha
     rw [tsub_le_iff_right, tsub_le_iff_right] at h
     have h' := (Nat.cast_le (α := ℝ)).2 h

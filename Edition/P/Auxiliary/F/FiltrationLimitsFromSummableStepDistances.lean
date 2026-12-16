@@ -19,27 +19,27 @@ variable {L : Type*} [CompleteValuedLattice L]
 
 theorem lintegral_le_of_ae_tendsto {μ : Measure ℝ} {f : ℕ → ℝ → ℝ} {g : ℝ → ℝ} {C : ℝ≥0∞} (hf : ∀ n, Measurable (f n))
     (lim : ∀ᵐ a ∂μ, Tendsto (fun n => f n a) atTop (𝓝 (g a)))
-    (rowSchedule : ∀ᶠ n in atTop, ∫⁻ a, ENNReal.ofReal (f n a) ∂μ ≤ C) : ∫⁻ a, ENNReal.ofReal (g a) ∂μ ≤ C :=
+    (hLintegralLe : ∀ᶠ n in atTop, ∫⁻ a, ENNReal.ofReal (f n a) ∂μ ≤ C) : ∫⁻ a, ENNReal.ofReal (g a) ∂μ ≤ C :=
   calc ∫⁻ a, ENNReal.ofReal (g a) ∂μ = ∫⁻ a, liminf (fun n => ENNReal.ofReal (f n a)) atTop ∂μ :=
         lintegral_congr_ae (lim.mono fun _ ha => (ENNReal.tendsto_ofReal ha).liminf_eq.symm)
     _ ≤ liminf (fun n => ∫⁻ a, ENNReal.ofReal (f n a) ∂μ) atTop := lintegral_liminf_le fun n => (hf n).ennreal_ofReal
-    _ ≤ C := liminf_le_of_frequently_le' rowSchedule.frequently
+    _ ≤ C := liminf_le_of_frequently_le' hLintegralLe.frequently
 
 theorem lintegral_step_dist_le (x y : Filtration2 L) :
     ∫⁻ a, ENNReal.ofReal (dist2 (x.step a) (y.step a)) ≤ ENNReal.ofReal (√(mass2 L) * filtrationDist x y) := by
   rw [← ofReal_integral_eq_lintegral_ofReal (integrable_step_dist x y) (.of_forall fun a => valDist_nonneg _ _)]
-  exact ENNReal.ofReal_le_ofReal (integrable_step_dist_and_bound x y)
+  exact ENNReal.ofReal_le_ofReal (integral_step_dist_le x y)
 
 theorem ae_summable_step_dist {x y : ℕ → Filtration2 L} (h : Summable fun n => filtrationDist (x n) (y n)) :
     ∀ᵐ a, Summable fun n => dist2 ((x n).step a) ((y n).step a) := by
-  have measurable_coe_real : ∀ n, Measurable fun a => ENNReal.ofReal (dist2 ((x n).step a) ((y n).step a)) := fun n =>
+  have hMeasStepDist : ∀ n, Measurable fun a => ENNReal.ofReal (dist2 ((x n).step a) ((y n).step a)) := fun n =>
     (measurable_step_dist _ _).ennreal_ofReal
   have fin : ∫⁻ a, ∑' n, ENNReal.ofReal (dist2 ((x n).step a) ((y n).step a)) ≠ ∞ := by
-    rw [lintegral_tsum fun n => (measurable_coe_real n).aemeasurable]
+    rw [lintegral_tsum fun n => (hMeasStepDist n).aemeasurable]
     refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum fun n => lintegral_step_dist_le (x n) (y n))
     rw [← ENNReal.ofReal_tsum_of_nonneg (fun n => mul_nonneg (Real.sqrt_nonneg _) (filtrationDist_nonneg _ _)) (h.mul_left _)]
     exact ENNReal.ofReal_ne_top
-  filter_upwards [ae_lt_top (Measurable.tsum measurable_coe_real) fin] with a ha
+  filter_upwards [ae_lt_top (Measurable.tsum hMeasStepDist) fin] with a ha
   simpa only [ENNReal.toReal_ofReal (valDist_nonneg _ _)] using ENNReal.summable_toReal ha.ne
 
 theorem exists_subseq_step_dist_tendsto_zero {x : ℕ → Filtration2 L} {y : Filtration2 L} (h : Tendsto (fun n => filtrationDist (x n) y) atTop (𝓝 0)) :
@@ -77,9 +77,9 @@ theorem exists_antitone_left_limit_ae {u : ℕ → Filtration2 L} (h : ∀ᵐ a,
       filter_upwards [self_mem_nhdsWithin] with b hb using ValuedLattice.val_mono (below a ha b hb)
     exact eq_of_le_of_val_le (above a ha) le ▸ hs a ha
 
-theorem weighted_abs_tail_le_secondMoment (x : Filtration2 L) : ∫⁻ t in Ioi (0:ℝ), x.extendedGroupLaw {s | t ≤ |s|} * ENNReal.ofReal t ≤
-    ENNReal.ofReal (∫ s, s ^ 2 ∂x.extendedGroupLaw) := by
-  rw [← lintegral_comp_eq_lintegral_meas_le_mul x.extendedGroupLaw (f := fun s => |s|) (g := fun t => t)
+theorem weighted_abs_tail_le_secondMoment (x : Filtration2 L) : ∫⁻ t in Ioi (0:ℝ), x.marginalMeasure {s | t ≤ |s|} * ENNReal.ofReal t ≤
+    ENNReal.ofReal (∫ s, s ^ 2 ∂x.marginalMeasure) := by
+  rw [← lintegral_comp_eq_lintegral_meas_le_mul x.marginalMeasure (f := fun s => |s|) (g := fun t => t)
     (.of_forall fun s => abs_nonneg s) (by fun_prop) (fun t _ => by simp)
     (ae_restrict_of_forall_mem measurableSet_Ioi fun t ht => le_of_lt ht),
     ofReal_integral_eq_lintegral_ofReal (memLp_two_id2 x).integrable_sq (.of_forall fun s => sq_nonneg s)]
@@ -88,13 +88,13 @@ theorem weighted_abs_tail_le_secondMoment (x : Filtration2 L) : ∫⁻ t in Ioi 
   nlinarith [sq_nonneg s]
 
 theorem upper_tail_le_normFromZero_sq (x : Filtration2 L) : ∫⁻ t in Ioi (0:ℝ), ENNReal.ofReal (t * val (x.step t)) ≤
-    ENNReal.ofReal (∫ s, s ^ 2 ∂x.extendedGroupLaw) := by
+    ENNReal.ofReal (∫ s, s ^ 2 ∂x.marginalMeasure) := by
   refine le_trans (setLIntegral_mono' measurableSet_Ioi fun t ht => ?_) (weighted_abs_tail_le_secondMoment x)
   rw [ENNReal.ofReal_mul (le_of_lt ht), ← distribution_Ici, ofReal_measureReal, mul_comm]
   exact mul_le_mul_left (measure_mono fun s hs => le_trans hs (le_abs_self s)) _
 
 theorem lower_tail_le_normFromZero_sq (x : Filtration2 L) : ∫⁻ t in Ioi (0:ℝ), ENNReal.ofReal (t * (mass2 L - val (x.step (-t)))) ≤
-    ENNReal.ofReal (∫ s, s ^ 2 ∂x.extendedGroupLaw) := by
+    ENNReal.ofReal (∫ s, s ^ 2 ∂x.marginalMeasure) := by
   refine le_trans (setLIntegral_mono' measurableSet_Ioi fun t ht => ?_) (weighted_abs_tail_le_secondMoment x)
   rw [ENNReal.ofReal_mul (le_of_lt ht), ← distribution_Iio, ofReal_measureReal, mul_comm]
   exact mul_le_mul_left (measure_mono fun s hs => le_trans (lt_neg.1 hs).le (neg_le_abs s)) _
@@ -112,9 +112,9 @@ theorem eq_zero_of_weighted_integrable {g : ℝ → ℝ} {c : ℝ} (int : Integr
   simpa using (integrableOn_const_iff).1 this
 
 theorem isFiltration_of_ae_limit_bounded {u : ℕ → Filtration2 L} {y : ℝ → L} {B : ℝ} (anti : Antitone y) (left : ∀ a, y a = ⨅ b ∈ Iio a, y b)
-    (lim : ∀ᵐ a, Tendsto (fun n => dist2 ((u n).step a) (y a)) atTop (𝓝 0)) (rowSchedule : ∀ n, ∫ s, s ^ 2 ∂(u n).extendedGroupLaw ≤ B) :
+    (lim : ∀ᵐ a, Tendsto (fun n => dist2 ((u n).step a) (y a)) atTop (𝓝 0)) (hSecondMomentLe : ∀ n, ∫ s, s ^ 2 ∂(u n).marginalMeasure ≤ B) :
     IsFiltration y := by
-  have measurable_coe_real : ∀ {y : ℝ → L}, Antitone y → Measurable fun a => val (y a) := fun anti =>
+  have hMeasVal : ∀ {y : ℝ → L}, Antitone y → Measurable fun a => val (y a) := fun anti =>
     Antitone.measurable fun a b h => ValuedLattice.val_mono (anti h)
   have finite : ∀ {g : ℝ → ℝ}, Measurable g → (∀ t, 0 ≤ g t) →
       ∫⁻ t in Ioi (0:ℝ), ENNReal.ofReal (t * g t) ≤ ENNReal.ofReal B → IntegrableOn (fun t => t * g t) (Ioi 0) :=
@@ -122,16 +122,16 @@ theorem isFiltration_of_ae_limit_bounded {u : ℕ → Filtration2 L} {y : ℝ �
       (ae_restrict_of_forall_mem measurableSet_Ioi fun t ht => mul_nonneg (le_of_lt ht) (g₀ t))).2
         (le.trans_lt ENNReal.ofReal_lt_top)⟩
   have pos : IntegrableOn (fun t => t * val (y t)) (Ioi 0) :=
-    finite (measurable_coe_real anti) (fun _ => CompleteValuedLattice.val_nonneg _) <| lintegral_le_of_ae_tendsto
-      (fun n => measurable_id'.mul (measurable_coe_real (u n).anti))
+    finite (hMeasVal anti) (fun _ => CompleteValuedLattice.val_nonneg _) <| lintegral_le_of_ae_tendsto
+      (fun n => measurable_id'.mul (hMeasVal (u n).anti))
       (ae_restrict_of_ae (lim.mono fun t ht => (tendsto_val_of_dist_tendsto_zero ht).const_mul t))
-      (.of_forall fun n => (upper_tail_le_normFromZero_sq (u n)).trans (ENNReal.ofReal_le_ofReal (rowSchedule n)))
+      (.of_forall fun n => (upper_tail_le_normFromZero_sq (u n)).trans (ENNReal.ofReal_le_ofReal (hSecondMomentLe n)))
   have neg : IntegrableOn (fun t => t * (mass2 L - val (y (-t)))) (Ioi 0) :=
-    finite (((measurable_coe_real anti).comp measurable_neg).const_sub _) (fun _ => sub_nonneg.2 (CompleteValuedLattice.val_le_total _)) <|
-      lintegral_le_of_ae_tendsto (fun n => measurable_id'.mul (((measurable_coe_real (u n).anti).comp measurable_neg).const_sub _))
+    finite (((hMeasVal anti).comp measurable_neg).const_sub _) (fun _ => sub_nonneg.2 (CompleteValuedLattice.val_le_total _)) <|
+      lintegral_le_of_ae_tendsto (fun n => measurable_id'.mul (((hMeasVal (u n).anti).comp measurable_neg).const_sub _))
         (ae_restrict_of_ae (((Measure.measurePreserving_neg volume).quasiMeasurePreserving.ae lim).mono
           fun t ht => ((tendsto_val_of_dist_tendsto_zero ht).const_sub _).const_mul t))
-        (.of_forall fun n => (lower_tail_le_normFromZero_sq (u n)).trans (ENNReal.ofReal_le_ofReal (rowSchedule n)))
+        (.of_forall fun n => (lower_tail_le_normFromZero_sq (u n)).trans (ENNReal.ofReal_le_ofReal (hSecondMomentLe n)))
   refine ⟨anti, left, CompleteValuedLattice.eq_top_of_total_le (sub_nonpos.1 (le_of_eq ?_)), CompleteValuedLattice.eq_bot_of_val_nonpos (le_of_eq ?_), pos, ?_⟩
   · exact eq_zero_of_weighted_integrable neg (sub_nonneg.2 (CompleteValuedLattice.val_le_total _))
       fun t => sub_le_sub_left (ValuedLattice.val_mono (le_iSup y _)) _
@@ -139,7 +139,7 @@ theorem isFiltration_of_ae_limit_bounded {u : ℕ → Filtration2 L} {y : ℝ �
   · rw [← neg_zero] at neg
     simpa using neg.comp_neg_Iio.neg
 
-theorem secondMoment_le_dist_sq_add (x y : Filtration2 L) : ∫ s, s ^ 2 ∂x.extendedGroupLaw ≤ 2 * filtrationDist x y ^ 2 + 2 * ∫ s, s ^ 2 ∂y.extendedGroupLaw := by
+theorem secondMoment_le_dist_sq_add (x y : Filtration2 L) : ∫ s, s ^ 2 ∂x.marginalMeasure ≤ 2 * filtrationDist x y ^ 2 + 2 * ∫ s, s ^ 2 ∂y.marginalMeasure := by
   have i₁ := (memLp_joint_sub x y).integrable_sq.const_mul 2
   have i₂ := (memLp_snd_jointMeasure x y).integrable_sq.const_mul 2
   rw [← map_fst_jointMeasure x y, ← map_snd_jointMeasure x y, integral_map (by fun_prop) (by fun_prop),
@@ -159,13 +159,13 @@ theorem symm_shiftOverlap_le_add_step_dist (x y v : Filtration2 L) (r : ℝ) :
 
 theorem lintegral_symm_shiftOverlap (x y : Filtration2 L) :
     ∫⁻ r in Ioi (0:ℝ), ENNReal.ofReal (shiftOverlap x y r + shiftOverlap y x r) = ENNReal.ofReal (filtrationDist x y ^ 2 / 2) := by
-  have int : IntegrableOn (fun r => shiftOverlap x y r + shiftOverlap y x r) (Ioi 0) := (integrableOn_pair x y).add (integrableOn_pair y x)
+  have int : IntegrableOn (fun r => shiftOverlap x y r + shiftOverlap y x r) (Ioi 0) := (integrableOn_shiftOverlap_Ioi x y).add (integrableOn_shiftOverlap_Ioi y x)
   rw [← ofReal_integral_eq_lintegral_ofReal int (.of_forall fun r => add_nonneg (shiftOverlap_nonneg _ _ _) (shiftOverlap_nonneg _ _ _)),
-    filtrationDist_sq_eq_sum_integrals, integral_add (integrableOn_pair x y) (integrableOn_pair y x), mul_div_cancel_left₀ _ two_ne_zero]
+    filtrationDist_sq_eq_sum_integrals, integral_add (integrableOn_shiftOverlap_Ioi x y) (integrableOn_shiftOverlap_Ioi y x), mul_div_cancel_left₀ _ two_ne_zero]
 
 theorem dist_le_of_integral_step_dist_limit {x y : Filtration2 L} {v : ℕ → Filtration2 L} {C : ℝ} (hC : 0 ≤ C)
     (lim : Tendsto (fun n => ∫ a, dist2 ((v n).step a) (y.step a)) atTop (𝓝 0))
-    (rowSchedule : ∀ᶠ n in atTop, filtrationDist x (v n) ≤ C) : filtrationDist x y ≤ C := by
+    (hDistLe : ∀ᶠ n in atTop, filtrationDist x (v n) ≤ C) : filtrationDist x y ≤ C := by
   have conv : ∀ r, Tendsto (fun n => shiftOverlap x (v n) r + shiftOverlap (v n) x r) atTop (𝓝 (shiftOverlap x y r + shiftOverlap y x r)) := fun r => by
     refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg) (fun n => ?_) lim)
     have h₁ := symm_shiftOverlap_le_add_step_dist x y (v n) r
@@ -175,7 +175,7 @@ theorem dist_le_of_integral_step_dist_limit {x y : Filtration2 L} {v : ℕ → F
     constructor <;> linarith
   have hBound := lintegral_le_of_ae_tendsto (μ := volume.restrict (Ioi 0)) (C := ENNReal.ofReal (C ^ 2 / 2))
     (fun n => (shiftOverlap_antitone x (v n)).measurable.fun_add (shiftOverlap_antitone (v n) x).measurable) (.of_forall conv)
-    (rowSchedule.mono fun n hn => by
+    (hDistLe.mono fun n hn => by
       rw [lintegral_symm_shiftOverlap]
       exact ENNReal.ofReal_le_ofReal (by gcongr; exact filtrationDist_nonneg _ _))
   rw [lintegral_symm_shiftOverlap, ENNReal.ofReal_le_ofReal_iff (by positivity)] at hBound
@@ -195,11 +195,11 @@ theorem exists_limit_of_geometric_tail_bound (u : ℕ → Filtration2 L) (h : �
   have sum : Summable fun n => filtrationDist (u n) (u (n + 1)) :=
     .of_nonneg_of_le (fun n => filtrationDist_nonneg _ _) (fun n => (h n _ _ le_rfl n.le_succ).le) summable_geometric_two
   obtain ⟨s, anti, left, lim⟩ := exists_antitone_left_limit_ae ((ae_summable_step_dist sum).mono fun a => exists_limit_of_summable_dist)
-  have rowSchedule : ∀ n, ∫ s, s ^ 2 ∂(u n).extendedGroupLaw ≤ 2 * 1 ^ 2 + 2 * ∫ s, s ^ 2 ∂(u 0).extendedGroupLaw := fun n => by
+  have hSecondMomentLe : ∀ n, ∫ s, s ^ 2 ∂(u n).marginalMeasure ≤ 2 * 1 ^ 2 + 2 * ∫ s, s ^ 2 ∂(u 0).marginalMeasure := fun n => by
     refine (secondMoment_le_dist_sq_add (u n) (u 0)).trans ?_
     gcongr
     exacts [filtrationDist_nonneg _ _, by simpa using (h 0 n 0 n.zero_le le_rfl).le]
-  let y : Filtration2 L := .of_dist_le2 s (isFiltration_of_ae_limit_bounded anti left lim rowSchedule)
+  let y : Filtration2 L := .ofIsFiltration s (isFiltration_of_ae_limit_bounded anti left lim hSecondMomentLe)
   have hDistEventually : ∀ n, ∀ᶠ m in atTop, filtrationDist (u n) (u m) ≤ (1 / 2) ^ n := fun n =>
     (eventually_ge_atTop n).mono fun m hm => (h n n m le_rfl hm).le
   have hGeomTends : Tendsto (fun n : ℕ => (1 / 2 : ℝ) ^ n) atTop (𝓝 0) := summable_geometric_two.tendsto_atTop_zero

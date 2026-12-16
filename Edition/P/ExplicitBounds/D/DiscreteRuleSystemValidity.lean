@@ -14,7 +14,7 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 open AuxiliaryTheory.CoordinateModels (LatticeExpression dimensionGain)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 
-variable [Size2]
+variable [DiscreteGridParameters]
 
 namespace Validity
 
@@ -42,7 +42,7 @@ theorem everyAtom_supList {α : Type} {q : α → Prop} (x₀ : LatticeExpressio
     simp only [List.foldr_cons, LatticeExpression.everyAtom]
     exact ⟨h a (by simp), ih⟩
 
-private theorem atomCount_ruleK_le {ι V : Type} (o : V) (r : Rule2 ι V) (c : ℕ) (h : ∀ f ∈ r.pl, atomCount f.P ≤ c) :
+private theorem atomCount_ruleK_le {ι V : Type} (o : V) (r : SelectionRule ι V) (c : ℕ) (h : ∀ f ∈ r.pl, atomCount f.P ≤ c) :
     atomCount (r.K o) ≤ 1 + r.pl.length * (c + 1) := by
   have key : ∀ L : List (RulePiece ι V), (∀ f ∈ L, atomCount f.P ≤ c) →
       ((L.map fun f => f.P ⊓ LatticeExpression.atom (Constraint.t o {f.ϖ} (f.g + r.θ))).map atomCount).sum ≤ L.length *
@@ -56,14 +56,14 @@ private theorem atomCount_ruleK_le {ι V : Type} (o : V) (r : Rule2 ι V) (c : �
       have h2 := ih (fun g hg => hL g (by simp [hg]))
       simp only [List.map_cons, List.sum_cons, List.length_cons, atom_count_inf, atomCount_atom]
       nlinarith
-  unfold Rule2.K
+  unfold SelectionRule.K
   rw [atom_count_join_expressions2, atomCount_atom]
   exact Nat.add_le_add_left (key r.pl h) 1
 
-private theorem everyAtom_ruleK {ι V : Type} (o : V) (r : Rule2 ι V) (q : Constraint ι V → Prop) (hc : q
+private theorem everyAtom_ruleK {ι V : Type} (o : V) (r : SelectionRule ι V) (q : Constraint ι V → Prop) (hc : q
     (Constraint.c r.ω r.γ))
     (hAtoms : ∀ f ∈ r.pl, f.P.everyAtom q ∧ q (Constraint.t o {f.ϖ} (f.g + r.θ))) : (r.K o).everyAtom q := by
-  unfold Rule2.K
+  unfold SelectionRule.K
   refine everyAtom_supList (q := q) (LatticeExpression.atom _) hc _ ?_
   intro w hw
   obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hw
@@ -168,98 +168,98 @@ private theorem atomCount_growth_step (W K G k : ℕ) (h : K ≤ 1 + k * (W + G 
 end size_and_rounding_margin_bounds
 
 
-section IndexFamilies2
+section ConstraintBounds
 variable {ι V : Type}
 private theorem withinBounds_t_iff (R : ℕ) (z : V) (T : Finset ι) (θ : ℝ) :
     (Constraint.t z T θ : Constraint ι V).withinBounds R ↔ T.Nonempty ∧ 0 ≤ θ ∧ θ ≤ R := Iff.rfl
 private theorem withinBounds_c_iff (R : ℕ) (ω : ι → ℝ≥0) (γ : ℝ) :
     (Constraint.c ω γ : Constraint ι V).withinBounds R ↔ (∀ l, ω l ≤ 1) ∧ (∃ l, 1 / 2 ≤ ω l) ∧ 0 ≤ γ ∧ γ ≤ R :=
         Iff.rfl
-private theorem supportedOn_c (A : Set V) (ω : ι → ℝ≥0) (γ : ℝ) : (Constraint.c ω γ : Constraint ι V).Support2 A := trivial
-end IndexFamilies2
+private theorem supportedOn_c (A : Set V) (ω : ι → ℝ≥0) (γ : ℝ) : (Constraint.c ω γ : Constraint ι V).supportedAtVertices A := trivial
+end ConstraintBounds
 
 section tupleRuleSystem
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ}
 
-private def smallVertices (ι : Type) (s B : ℕ) : Set (PrimeDefectBounds.PointBounds2 ι s B) := {v | ∀ i, v ≠ .inr (.inl
+private def smallVertices (ι : Type) (s B : ℕ) : Set (PrimeDefectBounds.EvaluationPointIndex ι s B) := {v | ∀ i, v ≠ .inr (.inl
     i)}
 
-private def Good (ι κ φ : Type) (s B k : ℕ) (a : Constraint (PrimeDefectBounds.PrimeDefects ι κ φ s) (PrimeDefectBounds.PointBounds2 ι
+private def ValidConstraint (ι κ φ : Type) (s B k : ℕ) (a : Constraint (PrimeDefectBounds.DefectCoordSlot ι κ φ s) (PrimeDefectBounds.EvaluationPointIndex ι
     s B)) : Prop :=
-  a.withinBounds (Size2.sz k) ∧ a.Support2 (smallVertices ι s B)
+  a.withinBounds (DiscreteGridParameters.sz k) ∧ a.supportedAtVertices (smallVertices ι s B)
 
-private theorem origin_mem_smallVertices (B : ℕ) : (Sum.inl () : PrimeDefectBounds.PointBounds2 ι s B) ∈ smallVertices ι s B :=
+private theorem origin_mem_smallVertices (B : ℕ) : (Sum.inl () : PrimeDefectBounds.EvaluationPointIndex ι s B) ∈ smallVertices ι s B :=
     by simp [smallVertices]
 private theorem gridPoint_mem_smallVertices (B : ℕ) (i : Fin s) (g : ι → Fin (B + 1)) :
-    (Sum.inr (Sum.inr (i, g)) : PrimeDefectBounds.PointBounds2 ι s B) ∈ smallVertices ι s B := by simp [smallVertices]
+    (Sum.inr (Sum.inr (i, g)) : PrimeDefectBounds.EvaluationPointIndex ι s B) ∈ smallVertices ι s B := by simp [smallVertices]
 
 theorem unit_mem_stageSet (i : Fin s) : (Sum.inr (Sum.inr (Sum.inr (Sum.inr
-    ()))) : PrimeDefectBounds.PrimeDefects ι κ φ s) ∈ PrimeDefectBounds.stageSlots κ i := by
+    ()))) : PrimeDefectBounds.DefectCoordSlot ι κ φ s) ∈ PrimeDefectBounds.stageSlots κ i := by
   simp [PrimeDefectBounds.stageSlots]
-theorem unit_mem_baseSet : (Sum.inr (Sum.inr (Sum.inr (Sum.inr ()))) : PrimeDefectBounds.PrimeDefects ι κ φ s) ∈
+theorem unit_mem_baseSet : (Sum.inr (Sum.inr (Sum.inr (Sum.inr ()))) : PrimeDefectBounds.DefectCoordSlot ι κ φ s) ∈
     PrimeDefectBounds.relationSlots κ := by
   simp [PrimeDefectBounds.relationSlots]
 
-private theorem tupleWeight_bounds (hR : 3 ≤ Size2.sz k) (x : ParameterTuple ι φ s k) (l : ι) :
-    2 / (Size2.sz k : ℝ) ≤ (tupleWeight2 x l : ℝ) ∧ (tupleWeight2 x l : ℝ) ≤ 1 - 1 / (Size2.sz k : ℝ) :=
+private theorem tupleCoordWeight_bounds (hR : 3 ≤ DiscreteGridParameters.sz k) (x : ParameterTuple ι φ s k) (l : ι) :
+    2 / (DiscreteGridParameters.sz k : ℝ) ≤ (tupleCoordWeight x l : ℝ) ∧ (tupleCoordWeight x l : ℝ) ≤ 1 - 1 / (DiscreteGridParameters.sz k : ℝ) :=
         by
-  have hWitness : (x.1 l : ℕ) < Size2.sz k := (x.1 l).isLt
+  have hCoordLt : (x.1 l : ℕ) < DiscreteGridParameters.sz k := (x.1 l).isLt
   have hTwoLeMax : 2 ≤ max 2 (x.1 l : ℕ) := le_max_left _ _
-  have hm : max 2 (x.1 l : ℕ) + 1 ≤ Size2.sz k := by
-    have : max 2 (x.1 l : ℕ) ≤ Size2.sz k - 1 := max_le (by omega) (by omega)
+  have hm : max 2 (x.1 l : ℕ) + 1 ≤ DiscreteGridParameters.sz k := by
+    have : max 2 (x.1 l : ℕ) ≤ DiscreteGridParameters.sz k - 1 := max_le (by omega) (by omega)
     omega
-  have e : (tupleWeight2 x l : ℝ) = ((max 2 (x.1 l : ℕ) : ℕ) : ℝ) / (Size2.sz k : ℝ) := by
-    rw [tupleWeight2, NNReal.coe_div, NNReal.coe_natCast, NNReal.coe_natCast]
-  have hSizePos2 : (0 : ℝ) < Size2.sz k := by exact_mod_cast (show 0 < Size2.sz k by omega)
+  have e : (tupleCoordWeight x l : ℝ) = ((max 2 (x.1 l : ℕ) : ℕ) : ℝ) / (DiscreteGridParameters.sz k : ℝ) := by
+    rw [tupleCoordWeight, NNReal.coe_div, NNReal.coe_natCast, NNReal.coe_natCast]
+  have hSizePos2 : (0 : ℝ) < DiscreteGridParameters.sz k := by exact_mod_cast (show 0 < DiscreteGridParameters.sz k by omega)
   have hTwoLeMaxReal : (2 : ℝ) ≤ ((max 2 (x.1 l : ℕ) : ℕ) : ℝ) := by exact_mod_cast hTwoLeMax
-  have hMaxSuccLe : ((max 2 (x.1 l : ℕ) : ℕ) : ℝ) + 1 ≤ Size2.sz k := by exact_mod_cast hm
+  have hMaxSuccLe : ((max 2 (x.1 l : ℕ) : ℕ) : ℝ) + 1 ≤ DiscreteGridParameters.sz k := by exact_mod_cast hm
   rw [e]
   refine ⟨div_le_div_of_nonneg_right hTwoLeMaxReal hSizePos2.le, ?_⟩
   rw [le_sub_iff_add_le, ← add_div, div_le_one hSizePos2]
   exact hMaxSuccLe
 
-private theorem tupleExpWeight_eq_weight_or_one (x : ParameterTuple ι φ s k) (l : PrimeDefectBounds.PrimeDefects ι κ φ s) : (∃ l',
-    primeDefectWeight x l = tupleWeight2 x l') ∨ primeDefectWeight x l = 1 := by
+private theorem tupleExpWeight_eq_weight_or_one (x : ParameterTuple ι φ s k) (l : PrimeDefectBounds.DefectCoordSlot ι κ φ s) : (∃ l',
+    primeDefectWeight x l = tupleCoordWeight x l') ∨ primeDefectWeight x l = 1 := by
   rcases l with l | c | p | ⟨j, l⟩ | u
   exacts [Or.inl ⟨l, rfl⟩, Or.inr rfl, Or.inr rfl, Or.inl ⟨l, rfl⟩, Or.inr rfl]
 
-private theorem tupleExpWeight_bounds (hR : 3 ≤ Size2.sz k) (x : ParameterTuple ι φ s k)
-    (l : PrimeDefectBounds.PrimeDefects ι κ φ s) :
-    2 / (Size2.sz k : ℝ) ≤ (primeDefectWeight x l : ℝ) ∧ (primeDefectWeight x l : ℝ) ≤ 1 := by
-  have hSizePos2 : (0 : ℝ) < Size2.sz k := by exact_mod_cast (show 0 < Size2.sz k by omega)
-  have hThreeLeSize : (3 : ℝ) ≤ Size2.sz k := by exact_mod_cast hR
+private theorem tupleExpWeight_bounds (hR : 3 ≤ DiscreteGridParameters.sz k) (x : ParameterTuple ι φ s k)
+    (l : PrimeDefectBounds.DefectCoordSlot ι κ φ s) :
+    2 / (DiscreteGridParameters.sz k : ℝ) ≤ (primeDefectWeight x l : ℝ) ∧ (primeDefectWeight x l : ℝ) ≤ 1 := by
+  have hSizePos2 : (0 : ℝ) < DiscreteGridParameters.sz k := by exact_mod_cast (show 0 < DiscreteGridParameters.sz k by omega)
+  have hThreeLeSize : (3 : ℝ) ≤ DiscreteGridParameters.sz k := by exact_mod_cast hR
   rcases tupleExpWeight_eq_weight_or_one x l with ⟨l', h⟩ | h
   · rw [h]
-    have hb := tupleWeight_bounds hR x l'
-    have hp : 0 ≤ 1 / (Size2.sz k : ℝ) := by positivity
+    have hb := tupleCoordWeight_bounds hR x l'
+    have hp : 0 ≤ 1 / (DiscreteGridParameters.sz k : ℝ) := by positivity
     exact ⟨hb.1, by linarith [hb.2]⟩
   · rw [h, NNReal.coe_one]
     exact ⟨by rw [div_le_one hSizePos2]; linarith, le_rfl⟩
 
-private theorem tupleExpWeight_le_one (hR : 3 ≤ Size2.sz k) (x : ParameterTuple ι φ s k)
-    (l : PrimeDefectBounds.PrimeDefects ι κ φ s) : primeDefectWeight x l ≤ 1 := by
+private theorem tupleExpWeight_le_one (hR : 3 ≤ DiscreteGridParameters.sz k) (x : ParameterTuple ι φ s k)
+    (l : PrimeDefectBounds.DefectCoordSlot ι κ φ s) : primeDefectWeight x l ≤ 1 := by
   have := (tupleExpWeight_bounds hR x l).2
   exact_mod_cast this
 
 private theorem tupleGamma_bounds (hk : 1 ≤ k) (x : ParameterTuple ι φ s k)
     (i : Fin s) : 0 ≤ tupleGamma x i ∧ tupleGamma x i ≤ (k : ℝ) ^ 2 := by
-  have hSizePos2 : (0 : ℝ) < Size2.sz k :=
-      by exact_mod_cast (show 0 < Size2.sz k by have := Size2.hundred_le_lam k; omega)
-  have hWitness : (x.2.1 i : ℕ) ≤ k * k * Size2.sz k := Nat.lt_succ_iff.1 (x.2.1 i).isLt
-  have hCoordLe : ((x.2.1 i : ℕ) : ℝ) ≤ (k : ℝ) ^ 2 * Size2.sz k := by
-    rw [sq]; exact_mod_cast hWitness
+  have hSizePos2 : (0 : ℝ) < DiscreteGridParameters.sz k :=
+      by exact_mod_cast (show 0 < DiscreteGridParameters.sz k by have := DiscreteGridParameters.cubic_le_sz k; omega)
+  have hCoordLeNat : (x.2.1 i : ℕ) ≤ k * k * DiscreteGridParameters.sz k := Nat.lt_succ_iff.1 (x.2.1 i).isLt
+  have hCoordLe : ((x.2.1 i : ℕ) : ℝ) ≤ (k : ℝ) ^ 2 * DiscreteGridParameters.sz k := by
+    rw [sq]; exact_mod_cast hCoordLeNat
   unfold tupleGamma
   exact ⟨by positivity, by rw [div_le_iff₀ hSizePos2]; exact hCoordLe⟩
 
 
 private theorem atomCount_gridExpression (i : Fin s) :
-    atomCount (gridConstraint κ n i : LatticeExpression (Constraint (PrimeDefectBounds.PrimeDefects ι κ φ s)
-        (PrimeDefectBounds.PointBounds2 ι s
+    atomCount (gridConstraint κ n i : LatticeExpression (Constraint (PrimeDefectBounds.DefectCoordSlot ι κ φ s)
+        (PrimeDefectBounds.EvaluationPointIndex ι s
             (PrimeDefectBounds.tupleGridBound ι n s k)))) = 1 +
             (tupleGridBound ι n s k + 1) ^ Fintype.card ι := by
   classical
-  have key : ∀ {β : Type} (L : List β) (f : β → LatticeExpression (Constraint (PrimeDefectBounds.PrimeDefects ι κ φ s)
-      (PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k)))),
+  have key : ∀ {β : Type} (L : List β) (f : β → LatticeExpression (Constraint (PrimeDefectBounds.DefectCoordSlot ι κ φ s)
+      (PrimeDefectBounds.EvaluationPointIndex ι s (PrimeDefectBounds.tupleGridBound ι n s k)))),
       (∀ b, atomCount (f b) = 1) → ((L.map f).map atomCount).sum = L.length := by
     intro β L f hf
     induction L with
@@ -271,10 +271,10 @@ private theorem atomCount_gridExpression (i : Fin s) :
         Fintype.card_fin]
 
 private theorem stageRule_piece_spec (x : ParameterTuple ι φ s k) (i : Fin s) (P : LatticeExpression (Constraint
-    (PrimeDefectBounds.PrimeDefects ι κ
-    φ s) (PrimeDefectBounds.PointBounds2 ι s
+    (PrimeDefectBounds.DefectCoordSlot ι κ
+    φ s) (PrimeDefectBounds.EvaluationPointIndex ι s
     (PrimeDefectBounds.tupleGridBound ι n s k))))
-    {f : RulePiece (PrimeDefectBounds.PrimeDefects ι κ φ s) (PrimeDefectBounds.PointBounds2 ι s
+    {f : RulePiece (PrimeDefectBounds.DefectCoordSlot ι κ φ s) (PrimeDefectBounds.EvaluationPointIndex ι s
         (PrimeDefectBounds.tupleGridBound ι n s k))} (hf : f ∈
         (stageRule κ n x i P).pl) :
     f.P = P ⊓ gridConstraint κ n i ⊓ PrimeDefectBounds.relationConstraint κ n ∧
@@ -285,14 +285,14 @@ private theorem stageRule_piece_spec (x : ParameterTuple ι φ s k) (i : Fin s) 
   exact ⟨rfl, f', rfl, _, rfl⟩
 
 private theorem stageRule_length_le (hφ : Fintype.card φ ≤ k) (x : ParameterTuple ι φ s k) (i : Fin s)
-    (P : LatticeExpression (Constraint (PrimeDefectBounds.PrimeDefects ι κ φ s) (PrimeDefectBounds.PointBounds2 ι s
+    (P : LatticeExpression (Constraint (PrimeDefectBounds.DefectCoordSlot ι κ φ s) (PrimeDefectBounds.EvaluationPointIndex ι s
         (PrimeDefectBounds.tupleGridBound ι n s k)))) :
         (stageRule κ n x i P).pl.length ≤ k := by
   simp only [stageRule, List.length_map]
   exact (List.length_filter_le _ _).trans (by rw [Finset.length_toList, Finset.card_univ]; exact hφ)
 
 private theorem atomCount_stageRuleK_le (hφ : Fintype.card φ ≤ k) (x : ParameterTuple ι φ s k) (i : Fin s)
-    (P : LatticeExpression (Constraint (PrimeDefectBounds.PrimeDefects ι κ φ s) (PrimeDefectBounds.PointBounds2 ι s
+    (P : LatticeExpression (Constraint (PrimeDefectBounds.DefectCoordSlot ι κ φ s) (PrimeDefectBounds.EvaluationPointIndex ι s
         (PrimeDefectBounds.tupleGridBound ι n s k)))) :
     atomCount ((stageRule κ n x i P).K (.inl ())) ≤ 1 + k * (atomCount P + (1 +
             (tupleGridBound ι n s k + 1) ^ Fintype.card ι) + 2) := by
@@ -343,7 +343,7 @@ private theorem prefix_atomCount_eq_sum (x : ParameterTuple ι φ s k) : ∀ j :
 
 private theorem sum_atom_count_le_size (hL : SizeConditions ι κ φ n s k) (hφ : Fintype.card φ ≤ k)
     (x : ParameterTuple ι φ s k) : ((List.finRange s).map fun i => atomCount
-        (stageExpression κ n x i)).sum ≤ Size2.sz k := by
+        (stageExpression κ n x i)).sum ≤ DiscreteGridParameters.sz k := by
   rw [← List.ofFn_eq_map, List.sum_ofFn]
   have e1 : ∑ i : Fin s, atomCount (stageExpression κ n x i) =
       ∑ i ∈ Finset.range s, (if h : i < s then atomCount (stageExpression κ n x ⟨i, h⟩) else 0) := by
@@ -352,29 +352,29 @@ private theorem sum_atom_count_le_size (hL : SizeConditions ι κ φ n s k) (hφ
     exact Finset.sum_congr rfl fun i _ => by simp [i.isLt]
   have e2 := prefix_atomCount_eq_sum (κ := κ) (n := n) x s
   have h3 := prefix_atomCount_growth_bound (κ := κ) (n := n) hφ x s
-  have hB := hL.cmFieldPropertiesProof
+  have hB := hL.ruleSystemSize_le_sz
   omega
 
 section SizeEstimates
-variable (hk : 1 ≤ k) (hs : s ≤ k) (hR : (k : ℝ) ^ 2 + 2 * k + 2 ≤ Size2.sz k) (hThreeLeSize : 3 ≤ Size2.sz k)
+variable (hk : 1 ≤ k) (hs : s ≤ k) (hR : (k : ℝ) ^ 2 + 2 * k + 2 ≤ DiscreteGridParameters.sz k) (hThreeLeSize : 3 ≤ DiscreteGridParameters.sz k)
 include hk hR
 
 private theorem baseExpression_atoms_valid : (PrimeDefectBounds.relationConstraint κ n : LatticeExpression
-    (Constraint (PrimeDefectBounds.PrimeDefects ι κ φ
-    s) (PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k)))).everyAtom
-    (Good ι κ φ s (PrimeDefectBounds.tupleGridBound ι n s k) k) :=
+    (Constraint (PrimeDefectBounds.DefectCoordSlot ι κ φ
+    s) (PrimeDefectBounds.EvaluationPointIndex ι s (PrimeDefectBounds.tupleGridBound ι n s k)))).everyAtom
+    (ValidConstraint ι κ φ s (PrimeDefectBounds.tupleGridBound ι n s k) k) :=
   ⟨(withinBounds_t_iff _ _ _ _).2 ⟨⟨_, unit_mem_baseSet⟩, theta_nonneg2 hk,
       by nlinarith [theta_le_one (s := s) hk]⟩, origin_mem_smallVertices _⟩
 
 private theorem gridExpression_atoms_valid (i : Fin s) :
-    (gridConstraint κ n i : LatticeExpression (Constraint (PrimeDefectBounds.PrimeDefects ι κ φ s)
-        (PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι
-        n s k)))).everyAtom (Good ι κ φ s
+    (gridConstraint κ n i : LatticeExpression (Constraint (PrimeDefectBounds.DefectCoordSlot ι κ φ s)
+        (PrimeDefectBounds.EvaluationPointIndex ι s (PrimeDefectBounds.tupleGridBound ι
+        n s k)))).everyAtom (ValidConstraint ι κ φ s
         (PrimeDefectBounds.tupleGridBound ι n s k) k) := by
   have h0 := theta_nonneg2 (s := s) hk
   have h1 := theta_le_one (s := s) hk
   unfold gridConstraint
-  refine everyAtom_supList (q := Good ι κ φ s (PrimeDefectBounds.tupleGridBound ι n s k) k) _ ?_ _ ?_
+  refine everyAtom_supList (q := ValidConstraint ι κ φ s (PrimeDefectBounds.tupleGridBound ι n s k) k) _ ?_ _ ?_
   · exact ⟨(withinBounds_t_iff _ _ _ _).2 ⟨⟨_, unit_mem_stageSet i⟩, by linarith, by nlinarith⟩, gridPoint_mem_smallVertices _ i _⟩
   · intro w hw
     obtain ⟨g, -, rfl⟩ := List.mem_map.1 hw
@@ -382,22 +382,22 @@ private theorem gridExpression_atoms_valid (i : Fin s) :
 
 include hs hThreeLeSize in
 private theorem stageRuleK_atoms_valid (x : ParameterTuple ι φ s k) (i : Fin s) (P : LatticeExpression (Constraint
-    (PrimeDefectBounds.PrimeDefects ι κ φ s)
-    (PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k))))
-    (hP : P.everyAtom (Good ι κ φ s (PrimeDefectBounds.tupleGridBound ι n s k) k)) :
-    ((stageRule κ n x i P).K (.inl ())).everyAtom (Good ι κ φ s (PrimeDefectBounds.tupleGridBound ι n s k) k) := by
+    (PrimeDefectBounds.DefectCoordSlot ι κ φ s)
+    (PrimeDefectBounds.EvaluationPointIndex ι s (PrimeDefectBounds.tupleGridBound ι n s k))))
+    (hP : P.everyAtom (ValidConstraint ι κ φ s (PrimeDefectBounds.tupleGridBound ι n s k) k)) :
+    ((stageRule κ n x i P).K (.inl ())).everyAtom (ValidConstraint ι κ φ s (PrimeDefectBounds.tupleGridBound ι n s k) k) := by
   have h0 := theta_nonneg2 (s := s) hk
   have h1 := theta_le_one (s := s) hk
   have hg := tupleGamma_bounds hk x i
   apply everyAtom_ruleK
   · refine ⟨(withinBounds_c_iff _ _ _).2 ⟨fun l => ?_, ⟨Sum.inr (Sum.inr (Sum.inr (Sum.inr ()))), ?_⟩, ?_, ?_⟩,
       supportedOn_c _ _ _⟩
-    · show stageWeight2 κ x i l ≤ 1
-      unfold stageWeight2
+    · show stageSlotWeight κ x i l ≤ 1
+      unfold stageSlotWeight
       split_ifs
       exacts [tupleExpWeight_le_one hThreeLeSize x l, zero_le_one]
-    · show 1 / 2 ≤ stageWeight2 κ x i (Sum.inr (Sum.inr (Sum.inr (Sum.inr ()))))
-      unfold stageWeight2
+    · show 1 / 2 ≤ stageSlotWeight κ x i (Sum.inr (Sum.inr (Sum.inr (Sum.inr ()))))
+      unfold stageSlotWeight
       rw [if_pos (unit_mem_stageSet i)]
       show (1 / 2 : ℝ≥0) ≤ 1
       norm_num
@@ -419,7 +419,7 @@ private theorem stageRuleK_atoms_valid (x : ParameterTuple ι φ s k) (i : Fin s
 
 include hs hThreeLeSize in
 private theorem prefixExpression_atoms_valid (x : ParameterTuple ι φ s k) : ∀ j : ℕ, (prefixExpression κ n x j).everyAtom
-    (Good ι κ φ s (PrimeDefectBounds.tupleGridBound ι n s k) k)
+    (ValidConstraint ι κ φ s (PrimeDefectBounds.tupleGridBound ι n s k) k)
   | 0 => baseExpression_atoms_valid hk hR
   | j + 1 => by
     rw [prefixExpression_succ]
@@ -437,17 +437,17 @@ theorem discrete_rule_system_validity : discreteRuleSystemValidity := by
   intro ι κ φ _ _ _ n s k hι hκ hφ hn hnk hL
   have hs := hL.le
   have hk : 1 ≤ k := by omega
-  have hE : (4 * k ^ 2 + 2 * k + 1) * k ≤ Size2.sz k := by
-    have := Size2.hundred_le_lam k
+  have hE : (4 * k ^ 2 + 2 * k + 1) * k ≤ DiscreteGridParameters.sz k := by
+    have := DiscreteGridParameters.cubic_le_sz k
     nlinarith [Nat.mul_le_mul hk (le_refl (k ^ 2)), Nat.mul_le_mul hk (le_refl k)]
-  have hR : k ^ 2 + 2 * k + 2 ≤ Size2.sz k := by nlinarith
-  have hThreeLeSize : 3 ≤ Size2.sz k := by nlinarith
-  have hSqLeSz : (k : ℝ) ^ 2 + 2 * k + 2 ≤ Size2.sz k := by exact_mod_cast hR
+  have hR : k ^ 2 + 2 * k + 2 ≤ DiscreteGridParameters.sz k := by nlinarith
+  have hThreeLeSize : 3 ≤ DiscreteGridParameters.sz k := by nlinarith
+  have hSqLeSz : (k : ℝ) ^ 2 + 2 * k + 2 ≤ DiscreteGridParameters.sz k := by exact_mod_cast hR
   refine ⟨by nlinarith, fun x => ?_⟩
-  refine ⟨⟨?_, (show n ≤ Size2.sz k
-      by omega), (show 0 < Size2.sz k
+  refine ⟨⟨?_, (show n ≤ DiscreteGridParameters.sz k
+      by omega), (show 0 < DiscreteGridParameters.sz k
       by omega)⟩, ⟨Sum.inr (Sum.inr (Sum.inr (Sum.inr ())))⟩, ?_, ?_, ?_, ?_, ?_⟩
-  · show Fintype.card (PrimeDefectBounds.PrimeDefects ι κ φ s) ≤ Size2.sz k
+  · show Fintype.card (PrimeDefectBounds.DefectCoordSlot ι κ φ s) ≤ DiscreteGridParameters.sz k
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_unit]
     have h1 := Nat.mul_le_mul hs hφ
     have h2 := Nat.mul_le_mul hs hι
@@ -457,15 +457,15 @@ theorem discrete_rule_system_validity : discreteRuleSystemValidity := by
     rcases l with l | c | p | q | u
     exacts [⟨hn, le_rfl⟩, ⟨hn, le_rfl⟩, ⟨Nat.one_pos, hn⟩, ⟨hn, le_rfl⟩, ⟨hn, le_rfl⟩]
   · intro l
-    show 2 / ((Size2.sz k : ℕ) : ℝ) ≤ (primeDefectWeight x l : ℝ) ∧ (primeDefectWeight x l : ℝ) ≤ 2 - 1 /
-        ((Size2.sz k : ℕ) : ℝ)
+    show 2 / ((DiscreteGridParameters.sz k : ℕ) : ℝ) ≤ (primeDefectWeight x l : ℝ) ∧ (primeDefectWeight x l : ℝ) ≤ 2 - 1 /
+        ((DiscreteGridParameters.sz k : ℕ) : ℝ)
     have h := Validity.tupleExpWeight_bounds hThreeLeSize x l
-    have hSizePos2 : (1 : ℝ) ≤ Size2.sz k := by exact_mod_cast (show 1 ≤ Size2.sz k by omega)
-    have : 1 / ((Size2.sz k : ℕ) : ℝ) ≤ 1 := by rw [div_le_one (by linarith)]; exact hSizePos2
+    have hSizePos2 : (1 : ℝ) ≤ DiscreteGridParameters.sz k := by exact_mod_cast (show 1 ≤ DiscreteGridParameters.sz k by omega)
+    have : 1 / ((DiscreteGridParameters.sz k : ℕ) : ℝ) ≤ 1 := by rw [div_le_one (by linarith)]; exact hSizePos2
     exact ⟨h.1, by linarith [h.2]⟩
   · exact Validity.origin_mem_smallVertices _
   · show (((List.finRange s).map fun i => stageRule κ n x i (prefixExpression κ n x i)).map
-      fun r => atomCount (r.K (Sum.inl ()))).sum ≤ Size2.sz k
+      fun r => atomCount (r.K (Sum.inl ()))).sum ≤ DiscreteGridParameters.sz k
     rw [List.map_map]
     exact Validity.sum_atom_count_le_size hL hφ x
   · intro r hr
@@ -473,7 +473,7 @@ theorem discrete_rule_system_validity : discreteRuleSystemValidity := by
     refine ⟨?_, Validity.stageRuleK_atoms_valid hk hs hSqLeSz hThreeLeSize x i _
       (Validity.prefixExpression_atoms_valid hk hs hSqLeSz hThreeLeSize x i),
         ?_⟩
-    · show Constraint.withinBounds (Size2.sz k) (Constraint.t (Sum.inr (Sum.inl i) : PrimeDefectBounds.PointBounds2 ι s
+    · show Constraint.withinBounds (DiscreteGridParameters.sz k) (Constraint.t (Sum.inr (Sum.inl i) : PrimeDefectBounds.EvaluationPointIndex ι s
         (PrimeDefectBounds.tupleGridBound ι n s k)) (PrimeDefectBounds.stageSlots κ i)
         (PrimeDefectBounds.baseMargin k s))
       exact (Validity.withinBounds_t_iff _ _ _ _).2 ⟨⟨_, Validity.unit_mem_stageSet i⟩, Validity.theta_nonneg2 hk,

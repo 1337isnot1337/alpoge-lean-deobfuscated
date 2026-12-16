@@ -47,7 +47,7 @@ theorem exp_pole_divisor_eq_max {f : L} (hf : f ≠ 0) (Q : Place2 K L) : WithZe
   pole_divisor_spec hf Q
 
 theorem exists_multiple_pole_bound {f : L} (hf : f ≠ 0) {x : L} (hx : ∀ Q : Place2 K L, Q.1 f ≤ 1 → Q.1 x ≤ 1) :
-    ∃ n : ℕ, x ∈ combinedStageValue (n • (principalDivisorOfFunction K f)⁻) := by
+    ∃ n : ℕ, x ∈ riemannRochSpace (n • (principalDivisorOfFunction K f)⁻) := by
   by_cases x0 : x = 0
   · exact ⟨0, x0 ▸ Submodule.zero_mem _⟩
   refine ⟨((principalDivisorOfFunction K x)⁻).degree.toNat, mem_riemann_roch_iff_valuation_le.2 fun P => ?_⟩
@@ -75,7 +75,7 @@ theorem exists_multiple_pole_bound {f : L} (hf : f ≠ 0) {x : L} (hx : ∀ Q : 
 theorem trace_poly_degree_le {f : L} (hf : Transcendental K f)
     (hIntClosureIff : ∀ x, x ∈ hScaleBound10 (⊤ : Subring K) f⁻¹ ↔ ∀ Q : Place2 K L, Q.1 f⁻¹ ≤ 1 → Q.1 x ≤ 1)
     (hTraceExists : ∀ x ∈ hScaleBound10 (⊤ : Subring K) f⁻¹, ∃ q : K[X], HasPolynomialTrace f⁻¹ x q)
-    {m : ℕ} {x : L} (hx : x ∈ combinedStageValue (m • (principalDivisorOfFunction K f)⁻)) {p : K[X]} (hp : HasPolynomialTrace f x p) : p.natDegree ≤ m := by
+    {m : ℕ} {x : L} (hx : x ∈ riemannRochSpace (m • (principalDivisorOfFunction K f)⁻)) {p : K[X]} (hp : HasPolynomialTrace f x p) : p.natDegree ≤ m := by
   by_contra hlt'
   have hlt := not_le.1 hlt'
   have p0 : p ≠ 0 := by rintro rfl; simp at hlt

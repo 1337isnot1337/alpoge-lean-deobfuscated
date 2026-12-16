@@ -13,7 +13,7 @@ open AuxiliaryTheory.CoordinateModels.WittPolynomials AuxiliaryTheory.Coordinate
 
 def BranchSelectorEvaluation : Prop := ∀ (p : ℕ) [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (c : ℕ → ℕ)
   (A : Type) [CommRing A], (p : A) = 0 → ∀ (z : CoordinateFamily p ι A) (l : ι) (i : ℕ) (x : A),
-    ev A dep z (branchSelector p dep c l i x) = wittCharacterSeries c (dep l) (iterateWittFrobenius p i (z l)) x
+    ev A dep z (wittCharacterFactor p dep c l i x) = wittCharacterSeries c (dep l) (iterateWittFrobenius p i (z l)) x
 
 def IntegerCharacterSpecialization : Prop := ∀ (p : ℕ) [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ)
   (c : ℕ → ℕ) (K : Type) [CommRing K] (z : ι → ℤ), wittCharacterProduct dep c K (integerWittPoint p K z) =
@@ -26,7 +26,7 @@ def CharacterGeneratorEvaluation : Prop := ∀ (p : ℕ) [Fact p.Prime] {ι : Ty
   (c : ℕ → ℕ) (K : Type) [Field K] [CharP K p] (A : Type) [CommRing A] [Algebra K A] (ν : ι → ℕ → A) (M : ℕ),
     c 0 = 1 → (∀ l i, dep l ≤ i → ν l i = 0) → (∀ l, dep l ≤ M) → ∀ y : CoordinateFamily p ι K,
       gen dep K ν (wittCharacterProduct dep c K y) =
-        ev A dep (CoordinateFamily.map (algebraMap K A) y) (∏ l, ∏ i ∈ Finset.range M, branchSelector p dep c l i (ν l i))
+        ev A dep (CoordinateFamily.map (algebraMap K A) y) (∏ l, ∏ i ∈ Finset.range M, wittCharacterFactor p dep c l i (ν l i))
 
 def TruncatedCharacterDuality : Prop := ∀ (p : ℕ) [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ)
   (K : Type) [Field K] [CharP K p] [Infinite K] (c : ℕ → ℕ), IsWittCharacterSequence p c → ∀ N : ℝ, N ≤ p →
@@ -44,20 +44,20 @@ def WittRepresentationFactorization : Prop := ∀ (p : ℕ) [Fact p.Prime] {ι :
     IsWittCharacterSequence p c → (∀ I (β : CoordIndex dep), p ^ (D + β.1.2 + 1) ≤ slotDegree p I β → t I = 0) → Function.Injective f →
     IsWittExponential p T → (∀ I, f (T.coeff I) = t I) →
     (∀ y : CoordinateFamily p (CoordIndex dep) K, f (ev A (slotLengths dep) (CoordinateFamily.map (algebraMap K A) y) T) = val t y) →
-    ∃ (n : CoordIndex dep → ℕ → A) (M : ℕ), SignedDigitExpansion p (weightedColumnBlocks ht f) D n ∧
+    ∃ (n : CoordIndex dep → ℕ → A) (M : ℕ), CutoffDigitFamily p (pullbackFiltration ht f) D n ∧
         (∀ β : CoordIndex dep, D + β.1.2 + 1 ≤ M) ∧
       ∀ x : CoordinateFamily p (CoordIndex dep) K, val t x =
         f (∏ β, ∏ i ∈ Finset.range M, wittCharacterSeries c (β.1.2 + 1) (WittVector.map (algebraMap K A)
             (iterateWittFrobenius p i (x β))) (n β i))
 
 def NegativePrefixDegreeBound : Prop := ∀ (p : ℕ) [Fact p.Prime] {ι : Type} [DecidableEq ι] (dep : ι → ℕ) (c : ℕ → ℕ)
-  (K : Type) [Field K] [CharP K p] (A : Type) [CommRing A] [Algebra K A] (F : StructuralData K A (CoordIndex dep → ℕ)) (D : ℕ)
-  (n : CoordIndex dep → ℕ → A), SignedDigitExpansion p F D n → IsWittCharacterSequence p c → ∀ (β : CoordIndex dep) (ξ : WittVector p K),
+  (K : Type) [Field K] [CharP K p] (A : Type) [CommRing A] [Algebra K A] (F : GradedSubmoduleFamily K A (CoordIndex dep → ℕ)) (D : ℕ)
+  (n : CoordIndex dep → ℕ → A), CutoffDigitFamily p F D n → IsWittCharacterSequence p c → ∀ (β : CoordIndex dep) (ξ : WittVector p K),
     negativePrefixProduct c D n β ξ ∈ F.G fun w => w β ≤ 2 * p ^ (D + β.1.2) ∧ ∀ β' ≠ β, w β' = 0
 
 def PrefixCancellation : Prop := ∀ (p : ℕ) [Fact p.Prime] {ι : Type} [DecidableEq ι] (dep : ι → ℕ) (c : ℕ → ℕ)
-  (K : Type) [Field K] [CharP K p] (A : Type) [CommRing A] [Algebra K A] (F : StructuralData K A (CoordIndex dep → ℕ)) (D : ℕ)
-  (n : CoordIndex dep → ℕ → A), SignedDigitExpansion p F D n → IsWittCharacterSequence p c →
+  (K : Type) [Field K] [CharP K p] (A : Type) [CommRing A] [Algebra K A] (F : GradedSubmoduleFamily K A (CoordIndex dep → ℕ)) (D : ℕ)
+  (n : CoordIndex dep → ℕ → A), CutoffDigitFamily p F D n → IsWittCharacterSequence p c →
       ∀ (β : CoordIndex dep) (ξ : WittVector p K) (M : ℕ),
     D + β.1.2 + 1 ≤ M →
     (∏ i ∈ Finset.range M, wittCharacterSeries c (β.1.2 + 1) (WittVector.map (algebraMap K A) (iterateWittFrobenius p i ξ)) (n β i)) *
@@ -67,7 +67,7 @@ def PrefixCancellation : Prop := ∀ (p : ℕ) [Fact p.Prime] {ι : Type} [Decid
 
 def TailPolynomialEvaluation : Prop := ∀ (p : ℕ) [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ)
   (c : ℕ → ℕ) (K : Type) [Field K] [CharP K p] [PerfectRing K p] (A : Type) [CommRing A] [Algebra K A]
-  (F : StructuralData K A (CoordIndex dep → ℕ)) (D : ℕ) (n : CoordIndex dep → ℕ → A), SignedDigitExpansion p F D n →
+  (F : GradedSubmoduleFamily K A (CoordIndex dep → ℕ)) (D : ℕ) (n : CoordIndex dep → ℕ → A), CutoffDigitFamily p F D n →
       IsWittCharacterSequence p c →
     ∀ (y : CoordinateFamily p ι K) (x : CoordinateFamily p (CoordIndex dep) K),
       (∀ β : CoordIndex dep, iterateWittFrobenius p (D + β.1.2) (x β) = iterateWittFrobenius p (dep β.1.1 - 1) (y β.1.1)) →
@@ -77,8 +77,8 @@ def TailPolynomialEvaluation : Prop := ∀ (p : ℕ) [Fact p.Prime] {ι : Type} 
 
 def RefactorizationErrorBound : Prop := ∀ (p : ℕ) [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ)
   (c : ℕ → ℕ) (K : Type) [Field K] [CharP K p] (A : Type) [CommRing A] [Algebra K A]
-  (F : StructuralData K A (CoordIndex dep → ℕ)) (D : ℕ) (n : CoordIndex dep → ℕ → A) (M : ℕ) (ν : ι → ℕ → A),
-    Refactorization p c F D n M ν → SignedDigitExpansion p F D n → IsWittCharacterSequence p c → ∀ y : CoordinateFamily p ι K,
+  (F : GradedSubmoduleFamily K A (CoordIndex dep → ℕ)) (D : ℕ) (n : CoordIndex dep → ℕ → A) (M : ℕ) (ν : ι → ℕ → A),
+    Refactorization p c F D n M ν → CutoffDigitFamily p F D n → IsWittCharacterSequence p c → ∀ y : CoordinateFamily p ι K,
       ∏ β : CoordIndex dep, wittCharacterSeries c (dep β.1.1) (WittVector.map (algebraMap K A)
           (iterateWittFrobenius p (dep β.1.1 - 1 - β.1.2) (y β.1.1)))
           (ν β.1.1 (dep β.1.1 - 1 - β.1.2)) - ev A dep (CoordinateFamily.map (algebraMap K A) y) (tailWittPolynomial p c D n) ∈

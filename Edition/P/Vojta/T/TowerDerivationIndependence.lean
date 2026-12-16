@@ -357,17 +357,17 @@ theorem tower_derivation_compatibility : TowerPlaceSumComparisonReduction := by
       exact ⟨y₀ i, hJyZeroEq i⟩
     intro p
     have hp : p ∈ IntermediateField.adjoin ℚ (Set.range P.x) := by
-      rw [P.auxProof]
+      rw [P.coordinatesGenerateField]
       exact IntermediateField.mem_top
     exact hle hp
   obtain ⟨ι', hι'⟩ := nonempty_lift_int J ι hrange
   have hTopFg : (⊤ : IntermediateField ℚ P.K).FG :=
-    ⟨Finset.univ.image P.x, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, P.auxProof]⟩
+    ⟨Finset.univ.image P.x, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, P.coordinatesGenerateField]⟩
   have hT0Eq : T₀ = ι' ∘ (P.x ∘ chosenIndex4) := funext fun k => J.injective (by
     show M.subtype (j (T₀ k)) = J (ι' (P.x (chosenIndex4 k)))
     rw [hι']
     exact congrArg M.subtype ((congrFun hjT k).trans (hCLogT k).symm))
-  have hLogJacEq : ∀ u : Fin P.n → P.K, logJacobianDet P.shiftDerivation u = P.logJacobian2 u := fun u => by
+  have hLogJacEq : ∀ u : Fin P.n → P.K, logJacobianDet P.basisOfQDerivations u = P.logJacobian2 u := fun u => by
     unfold logJacobianDet Pair.logJacobian2
     rw [← Matrix.det_transpose]
     rfl
@@ -375,10 +375,10 @@ theorem tower_derivation_compatibility : TowerPlaceSumComparisonReduction := by
       ∀ (F : Type) [Field F] (z : RationalPoint2 K₀ F), (∀ g ∈ G, g ∈ z.A) → z.val ψ ≠ 0 ∧
         ∀ (w : AbsoluteValue F ℝ) (μ : ℝ), 1 ≤ μ → (∀ c ∈ S, w (z.val c) ≤ μ) → ∀ a, ∃ e : Fin s' → Fin P.n,
           z.val (logJacobianDet D₀ (ι' ∘ 𝒰.u a ∘ e)) ≠ 0 ∧
-          w (z.val ψ * z.val (ι' (logJacobianDet P.shiftDerivation (𝒰.u a)))) ≤ N * μ * w (z.val (logJacobianDet D₀ (ι' ∘ 𝒰.u a ∘ e))) ∧
+          w (z.val ψ * z.val (ι' (logJacobianDet P.basisOfQDerivations (𝒰.u a)))) ≤ N * μ * w (z.val (logJacobianDet D₀ (ι' ∘ 𝒰.u a ∘ e))) ∧
           (IsNonarchimedean w →
-            w (z.val ψ * z.val (ι' (logJacobianDet P.shiftDerivation (𝒰.u a)))) ≤ μ * w (z.val (logJacobianDet D₀ (ι' ∘ 𝒰.u a ∘ e)))) :=
-    contraction ⟨K₀, integerShift, hKappa, hfg, s', T₀, hTransBasis, D₀, hv₀, hd₀⟩ P.K hTopFg ι' P.n P.shiftDerivation (P.x ∘ chosenIndex4) hT0Eq 𝒰.B 𝒰.u
+            w (z.val ψ * z.val (ι' (logJacobianDet P.basisOfQDerivations (𝒰.u a)))) ≤ μ * w (z.val (logJacobianDet D₀ (ι' ∘ 𝒰.u a ∘ e)))) :=
+    contraction ⟨K₀, integerShift, hKappa, hfg, s', T₀, hTransBasis, D₀, hv₀, hd₀⟩ P.K hTopFg ι' P.n P.basisOfQDerivations (P.x ∘ chosenIndex4) hT0Eq 𝒰.B 𝒰.u
       𝒰.ne_zero fun a => by rw [hLogJacEq]; exact 𝒰.jacobian_det_ne_zero2 a
   let t : Fin s' → K₁ := fun k => J (T₀ k)
   let B' := {p : 𝒰.B × (Fin s' → Fin P.n) // logJacobianDet D₀ (ι' ∘ 𝒰.u p.1 ∘ p.2) ≠ 0}
@@ -448,7 +448,7 @@ theorem tower_derivation_compatibility : TowerPlaceSumComparisonReduction := by
           exact hy ⟨pre c, Finset.mem_image_of_mem pre hc⟩
         obtain ⟨e, he0, he1, heSpec⟩ := hCSpec w μ hμ hS β
         have hLogDetNeZero : logJacobianDet D₀ (ι' ∘ 𝒰.u β ∘ e) ≠ 0 := fun h0 => he0 (by rw [h0, val_zero2])
-        have hValLogJacEq : (comapPoint J z).val (ι' (logJacobianDet P.shiftDerivation (𝒰.u β))) = z.val (ι (P.logJacobian2 (𝒰.u β))) := by
+        have hValLogJacEq : (comapPoint J z).val (ι' (logJacobianDet P.basisOfQDerivations (𝒰.u β))) = z.val (ι (P.logJacobian2 (𝒰.u β))) := by
           rw [hValEq14, hι', hLogJacEq]
         have hValEq : (comapPoint J z).val (logJacobianDet D₀ (ι' ∘ 𝒰.u β ∘ e)) = z.val (A ⟨(β, e), hLogDetNeZero⟩).det := by
           rw [hValEq14]

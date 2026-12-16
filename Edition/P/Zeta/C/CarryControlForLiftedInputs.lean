@@ -147,7 +147,7 @@ private theorem nondegenerate_liftedInputs {σ : Type} [Fintype σ] [DecidableEq
       invFun := fun p => (p.1 - h k p.2, p.2)
       left_inv := fun p => by simp
       right_inv := fun p => by simp }
-  have h1 := AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates.nondegenerate_comp_equiv hU (Equiv.piCongrRight sh)
+  have h1 := AuxiliaryTheory.GrowthScaleModels.UniformCoordinates.nondegenerate_comp_equiv hU (Equiv.piCongrRight sh)
   have h2 : (fun ω => (Equiv.piCongrRight sh) (fun k => (X₁ k ω, E k ω, X' k ω))) =
       fun ω k => (liftedInputs ch X₁ E X' k ω, (E k ω, X' k ω)) := by
     funext ω k
@@ -289,7 +289,7 @@ theorem exists_lifted_pairing_lower_bound (hH : BandApproximantExists) : ∃ c :
         have := reduce_quotient_of_no_carry (X₁ k ω) (E k ω) (X' k ω) hdvd (hF.omegaDvdQ k.1) hNotLe4
         simp only [X, liftedInputs, hkMemChoice, ↓reduceIte]
         exact this
-      · refine (AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates.prob_mem_le_card_ratio (hXOneNondeg k) _).trans ?_
+      · refine (AuxiliaryTheory.GrowthScaleModels.UniformCoordinates.prob_mem_le_card_ratio (hXOneNondeg k) _).trans ?_
         refine (carry_proportion_le (hF.omegaDvdQ k.1) (hAbsPos2 k.1)).trans ?_
         have := hτ k.1 hkMemChoice
         push_cast at this ⊢

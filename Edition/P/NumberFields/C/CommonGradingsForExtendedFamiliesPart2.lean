@@ -8,7 +8,7 @@ import P.NumberFields.T.TransportedColumnGradingConditionsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
     AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel
     WeightedSupportSystem Core)
@@ -17,27 +17,27 @@ namespace CommonCompatibleColumnExtension
 
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSupportSystem W}
 
-theorem renamed_grading_one_up {S : Scheme2 D} {U : Set ℝ} {lam : ℝ≥0} {m : ℕ} (R : OrbitLineRealization S U lam m)
+theorem renamed_grading_one_up {S : WindowWeightScheme D} {U : Set ℝ} {lam : ℝ≥0} {m : ℕ} (R : OrbitLineRealization S U lam m)
     (h : finiteRenamingGroup) (a : ℕ) :
-    (transportedCoordGrading R h 1 a).up = h • S.extendedRep (indicatorWeight U) lam (Function.Embedding.refl ℕ)
-        (toFamily2 (basisVector a : LevelVector p m)) := by
+    (transportedCoordGrading R h 1 a).up = h • S.extendedRep (identityIndicatorWeight U) lam (Function.Embedding.refl ℕ)
+        (spanSingleton (basisVector a : LevelVector p m)) := by
   have one : mapFilt (R.X.act.hom_preserves_rank 1) (R.X.coordGrading a).up = (R.X.coordGrading a).up :=
       Filtration2.ext (funext fun _ => R.X.act.one Unit _)
-  rw [← R.val _ (.inl (Submodule.fg_span_singleton _)), ← TorusOrbits.coordGrading_up, ← one]
+  rw [← R.val _ (.inl (Submodule.fg_span_singleton _)), ← EquivariantGaussianEmbedding.coordGrading_up, ← one]
   exact Filtration2.ext (funext fun _ => rfl)
 
-theorem renamed_grading_one_down {S : Scheme2 D} {U : Set ℝ} {lam : ℝ≥0} {m : ℕ} (R : OrbitLineRealization S U lam m)
+theorem renamed_grading_one_down {S : WindowWeightScheme D} {U : Set ℝ} {lam : ℝ≥0} {m : ℕ} (R : OrbitLineRealization S U lam m)
     (h : finiteRenamingGroup) (a : ℕ) :
-    (transportedCoordGrading R h 1 a).down2 = h • S.extendedRep (indicatorWeight U) lam (Function.Embedding.refl ℕ)
+    (transportedCoordGrading R h 1 a).down2 = h • S.extendedRep (identityIndicatorWeight U) lam (Function.Embedding.refl ℕ)
         (hyp (1 : LinearGroup p m) a) := by
   have one : mapFilt (R.X.act.hom_preserves_rank 1) (R.X.coordGrading a).down2 = (R.X.coordGrading a).down2 :=
       Filtration2.ext (funext fun _ => R.X.act.one Unit _)
-  rw [← R.val _ (.inr (cofinite_hyp 1 a)), ← TorusOrbits.coordGrading_down, ← one]
+  rw [← R.val _ (.inr (cofinite_hyp 1 a)), ← EquivariantGaussianEmbedding.coordGrading_down, ← one]
   exact Filtration2.ext (funext fun _ => rfl)
 
-theorem extendedRep_basis_line_supported [W.IsDense] (S : Scheme2 D) {γ : ℝ → ℝ≥0} (hγ : isWindowWeight p γ)
+theorem extendedRep_basis_line_supported [W.IsDense] (S : WindowWeightScheme D) {γ : ℝ → ℝ≥0} (hγ : isWindowWeight p γ)
     (lam : ℝ≥0) (ι : ℕ ↪ ℕ) (m a : ℕ) :
-    PrimeCoordinates.SupportedOn {pairIndex p m ι a} (S.extendedRep γ lam ι (toFamily2 (basisVector a : LevelVector p m))) := by
+    PrimeCoordinates.SupportedOn {pairIndex p m ι a} (S.extendedRep γ lam ι (spanSingleton (basisVector a : LevelVector p m))) := by
   rw [S.extendedRep_of_fg (Submodule.fg_span_singleton _)]
   refine (S.finiteBlockFiltration_properties hγ (Submodule.fg_span_singleton _)).2.1.supported_on_of_depends_on fun ω ω' e =>
       funext fun v => ?_
@@ -49,19 +49,19 @@ theorem extendedRep_basis_line_supported [W.IsDense] (S : Scheme2 D) {γ : ℝ �
 theorem supportedOn_singleton_of_rename {X : Type} [MulAction PrimeCoordinates.RenamingGroup X] {y : X} {n :
     CoordSlot} (hy : PrimeCoordinates.SupportedOn {n} y)
     (σ : Equiv.Perm CoordSlot) (g : PrimeCoordinates.RenamingGroup)
-    (hg : ∀ I : Finset CoordSlot, CoordIndex.move g.1 (agreeOn I) = agreeOn (I.image σ) ∧
-      CoordIndex.move g.1 (agreeOff I) = agreeOff (I.image σ)) :
+    (hg : ∀ I : Finset CoordSlot, ConfigPartition.move g.1 (agreeOn I) = agreeOn (I.image σ) ∧
+      ConfigPartition.move g.1 (agreeOff I) = agreeOff (I.image σ)) :
     PrimeCoordinates.SupportedOn {σ n} (g • y) := by
-  have hB : (PrimeCoordinates.SignedDigitExpansion.mk g {n}).On2 (g • y) := by
+  have hB : (PrimeCoordinates.CoordBlock.mk g {n}).On2 (g • y) := by
     show PrimeCoordinates.SupportedOn {n} (g⁻¹ • g • y)
     rwa [inv_smul_smul]
-  have := (PrimeCoordinates.SignedDigitExpansion.on_iff_of_relations_eq (B := ⟨g, {n}⟩) (B' :=
-      PrimeCoordinates.SignedDigitExpansion.copySupport {σ n}) ?_ ?_ (g • y)).1 hB
-  · simpa [PrimeCoordinates.SignedDigitExpansion.On2, PrimeCoordinates.SignedDigitExpansion.copySupport] using this
-  · show CoordIndex.move g.1 (agreeOn {n}) = CoordIndex.move (1 : PrimeCoordinates.RenamingGroup).1 (agreeOn {σ n})
+  have := (PrimeCoordinates.CoordBlock.on_iff_of_relations_eq (B := ⟨g, {n}⟩) (B' :=
+      PrimeCoordinates.CoordBlock.ofFinset {σ n}) ?_ ?_ (g • y)).1 hB
+  · simpa [PrimeCoordinates.CoordBlock.On2, PrimeCoordinates.CoordBlock.ofFinset] using this
+  · show ConfigPartition.move g.1 (agreeOn {n}) = ConfigPartition.move (1 : PrimeCoordinates.RenamingGroup).1 (agreeOn {σ n})
     rw [(hg _).1, Finset.image_singleton]
     rfl
-  · show CoordIndex.move g.1 (agreeOff {n}) = CoordIndex.move (1 : PrimeCoordinates.RenamingGroup).1 (agreeOff {σ n})
+  · show ConfigPartition.move g.1 (agreeOff {n}) = ConfigPartition.move (1 : PrimeCoordinates.RenamingGroup).1 (agreeOff {σ n})
     rw [(hg _).2, Finset.image_singleton]
     rfl
 
@@ -152,7 +152,7 @@ theorem common_extension_column_gradings : CommonCompatibleColumnExtension := by
     exact (congrFun (carry Y hY hc α) ω).symm
   have level : ∀ (Y : A → PrimeCoordinates.SampleDomain → ZMod (p ^ (m + 1))) (hY : PrimeCoordinates.Uniform2 (fun ω α => Y α ω))
       (hc : ∀ b, PrimeCoordinates.rename2 (chooseBasisRenaming m Y) (V b) = V b) (b : B),
-      ColumnTorusCompatibility (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) (orbitFrameCombination R) (Sum.elim Y V) (.inr b)
+      ColumnTorusCompatibility (S.windowGeneratorSum (identityIndicatorWeight U) (m + 1)) (orbitFrameCombination R) (Sum.elim Y V) (.inr b)
         (transportedCoordGrading R (chooseBasisRenaming m Y * π) 1 (c (.inr b))) := fun Y hY hc b =>
     ⟨postEquiv p W D S U lam m hU hUI ok R (Sum.elim Y V) (chooseBasisRenaming m Y * π) 1 (.inr b)
         (hNondegTranspose Y hY hc) rfl (actOn_one _)

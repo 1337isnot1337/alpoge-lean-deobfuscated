@@ -20,8 +20,8 @@ open MetricCone CompleteCATZeroSpace
 
 theorem ArithmeticModel.genericFiber_add_of_disjoint (A : ArithmeticModel) {k} (E E' E'' : LocalModels.Data2 A.M k) (I I' : Finset CoordSlot)
     (hI : Disjoint I I')
-    (h : ∀ v a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 A.F I) Unit ((E.z v).step a))
-    (h' : ∀ v a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 A.F I') Unit ((E'.z v).step a))
+    (h : ∀ v a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted A.F I) Unit ((E.z v).step a))
+    (h' : ∀ v a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted A.F I') Unit ((E'.z v).step a))
     (hg : E'.g = E.g ∧ E''.g = E.g) (hz : ∀ v, E''.z v = E.z v ⊞₂ E'.z v)
     (p : ℚ × ℚ) (hp : p ≠ 0) :
     (E''.h A.mass).eval2 p = (E.h A.mass).eval2 p ⊞₂ (E'.h A.mass).eval2 p := by

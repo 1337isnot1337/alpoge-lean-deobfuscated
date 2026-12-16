@@ -136,7 +136,7 @@ theorem conductor_of_pair_height : PairHeightConjecture → UnboundedSpecializat
     have h := hind.transcendental ⟨0, hn⟩
     simp only [t, h0, div_zero] at h
     exact absurd isAlgebraic_zero h
-  have hInd := fun y => exists_relation_of_not_indep hind (not_alg_indep_of_derivation_basis P.shiftDerivation (Fin.cons y t))
+  have hInd := fun y => exists_relation_of_not_indep hind (not_alg_indep_of_derivation_basis P.basisOfQDerivations (Fin.cons y t))
   choose L Q hQ hlead using fun b => hInd (P.x b)
   obtain ⟨E, C1, hE, hcomp⟩ := height_le_of_algebraic_relations (F := F) f hNonzero42 P.x Q hQ hlead
   have hFinrankCastPos : (0 : ℝ) < Module.finrank ℚ F := by exact_mod_cast Module.finrank_pos

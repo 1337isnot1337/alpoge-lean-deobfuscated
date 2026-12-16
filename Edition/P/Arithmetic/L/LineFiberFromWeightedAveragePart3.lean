@@ -9,7 +9,7 @@ open scoped NNReal
 noncomputable section
 namespace ArithmeticCore.E.PrimeLifting
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
-open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (branchSpace component2)
+open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (negatedNodeIndex shiftedStep)
 open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale invLogPow residueRatio)
 
 namespace fiberApproxOfModelAndAverage
@@ -76,16 +76,16 @@ theorem approximate_fibre : fiberApproxOfModelAndAverage := by
       intro h0
       rw [h0, NNReal.coe_zero] at hTwoLe
       linarith
-    set Z := hDataZ p.1 (branchSpace (ceilSeventhPower (encoding_of_combined_input s) + 2)) (fun v => exists_rounded_average v • U.x p v) Q
+    set Z := fiberInterpInt p.1 (negatedNodeIndex (ceilSeventhPower (encoding_of_combined_input s) + 2)) (fun v => exists_rounded_average v • U.x p v) Q
     set b := (𝒮 p).T.interpolated j 1 (linearCombo (U.E₁ p) (U.E₂ p) Q) ⊞₂ (𝒮 p).T.G j (U.E₂ p)
     have e0 : total_layout_size_le (encoding_of_combined_input s) • joinedRays (𝒮 p).T j (U.E₁ p) (U.E₂ p) Q = (total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam) • b := by
       rw [← smul_smul]
       rfl
-    have e1 : (𝒮 p).shiftIncrement b = (total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam)⁻¹ • (𝒮 p).shiftIncrement ((total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam) • b) := by
-      rw [ImportedHeightTransferSite.pushforward_smul, smul_smul, inv_mul_cancel₀ hProdNe, one_smul]
-    have d2 : dist ((𝒮 p).shiftIncrement Z) ((𝒮 p).shiftIncrement ((total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam) • b)) ≤
+    have e1 : (𝒮 p).pushforward b = (total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam)⁻¹ • (𝒮 p).pushforward ((total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam) • b) := by
+      rw [TowerTransport.pushforward_smul, smul_smul, inv_mul_cancel₀ hProdNe, one_smul]
+    have d2 : dist ((𝒮 p).pushforward Z) ((𝒮 p).pushforward ((total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam) • b)) ≤
         total_layout_size_le (encoding_of_combined_input s) * (3 * lo (etaOfScale s) s.lam * (inductionError (encoding_of_combined_input s) + (encoding_of_combined_input s)⁻¹ ^ 8)) := by
-      rw [← e0, ImportedHeightTransferSite.dist_pushforward]
+      rw [← e0, TowerTransport.dist_pushforward]
       calc dist Z _ = dist (total_layout_size_le (encoding_of_combined_input s) • (total_layout_size_le (encoding_of_combined_input s))⁻¹ • Z) (total_layout_size_le (encoding_of_combined_input s) • joinedRays (𝒮 p).T j (U.E₁ p) (U.E₂ p) Q) := by
             rw [smul_smul, mul_inv_cancel₀ hSizeNe, one_smul]
         _ = total_layout_size_le (encoding_of_combined_input s) * dist ((total_layout_size_le (encoding_of_combined_input s))⁻¹ • Z) (joinedRays (𝒮 p).T j (U.E₁ p) (U.E₂ p) Q) := MetricCone.dist_smul_smul _ _ _
@@ -94,13 +94,13 @@ theorem approximate_fibre : fiberApproxOfModelAndAverage := by
     have hEtaEq : etaOfScale s = (encoding_of_combined_input s)⁻¹ ^ 2 := rfl
     rw [← hEtaEq] at key
     rw [ArithmeticModel.reduce_smul, e1, MetricCone.dist_smul_smul, coe]
-    have hTri := dist_triangle (A.restrictValue p.1 h) ((𝒮 p).shiftIncrement Z) ((𝒮 p).shiftIncrement ((total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam) • b))
+    have hTri := dist_triangle (A.reduceFiltration p.1 h) ((𝒮 p).pushforward Z) ((𝒮 p).pushforward ((total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam) • b))
     rw [inv_mul_le_iff₀ (by linarith)]
     have hFourteen : 14 = lo (etaOfScale s) s.lam * (14 / lo (etaOfScale s) s.lam) := by field_simp
     have hSizePos : (0 : ℝ) < total_layout_size_le (encoding_of_combined_input s) := by linarith
-    have hsum : dist (A.restrictValue p.1 h) ((𝒮 p).shiftIncrement Z) + total_layout_size_le (encoding_of_combined_input s) * (3 * lo (etaOfScale s) s.lam * (inductionError (encoding_of_combined_input s) + (encoding_of_combined_input s)⁻¹ ^ 8)) ≤
+    have hsum : dist (A.reduceFiltration p.1 h) ((𝒮 p).pushforward Z) + total_layout_size_le (encoding_of_combined_input s) * (3 * lo (etaOfScale s) s.lam * (inductionError (encoding_of_combined_input s) + (encoding_of_combined_input s)⁻¹ ^ 8)) ≤
         (total_layout_size_le (encoding_of_combined_input s) : ℝ) * lo (etaOfScale s) s.lam * (ε₁ + ε₂ + 7 / 2 * inductionError (encoding_of_combined_input s)) := by
-      have hp' : dist (A.restrictValue p.1 h) ((𝒮 p).shiftIncrement Z) ≤ total_layout_size_le (encoding_of_combined_input s) * (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 14) := hp
+      have hp' : dist (A.reduceFiltration p.1 h) ((𝒮 p).pushforward Z) ≤ total_layout_size_le (encoding_of_combined_input s) * (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 14) := hp
       rw [hFourteen] at hp'
       have : (total_layout_size_le (encoding_of_combined_input s) : ℝ) * lo (etaOfScale s) s.lam * (14 / lo (etaOfScale s) s.lam + 3 * (encoding_of_combined_input s)⁻¹ ^ 8) ≤
           (total_layout_size_le (encoding_of_combined_input s) : ℝ) * lo (etaOfScale s) s.lam * (inductionError (encoding_of_combined_input s) / 2) := by gcongr

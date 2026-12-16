@@ -13,7 +13,7 @@ public import P.Auxiliary.R.ResiduePointCombinationGram
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ElementaryShear
+namespace AuxiliaryTheory.GrowthScaleModels.ElementaryShear
 open MetricCone PrimeCoordinates Function
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {η : ℝ} {Λ : Finset ℝ} (𝒥 : PrimeCoordinates.CombinationSystem W n η Λ)
@@ -46,7 +46,7 @@ theorem card_mul_triple_le_gram_combine (hNonzero : α ≠ γ) {b : σ × Λ × 
   refine le_trans (le_of_eq ?_) (sum_gram_le_point_combine T _ s _)
   simp only [key, Finset.sum_const, nsmul_eq_mul]
 
-theorem decomposed_pair_estimate (hNonzero : α ≠ γ) (hK : 𝒥.SatisfiesFiberIdentity) (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) {L : ℝ}
+theorem decomposed_pair_estimate (hNonzero : α ≠ γ) (hK : 𝒥.SatisfiesFiberIdentity) (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4) {L : ℝ}
     (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ L) {b w : σ × Λ × Fin n → ℝ≥0} (hb : ∀ l m, importedHeightGapProof α γ b l m = 0)
     {c : Fin n → ℝ≥0} (hc : ∀ j, c j ≤ 1)
     (hw : w = b + ∑ x : Λ × Fin n, c x.2 • (lo η x.1).toNNReal • squareInterp α γ x.1 x.2)
@@ -72,7 +72,7 @@ theorem decomposed_pair_estimate (hNonzero : α ≠ γ) (hK : 𝒥.SatisfiesFibe
     have hSumErase : ∀ l m, importedHeightGapProof α γ R l m = ∑ y ∈ Finset.univ.erase x,
         (c y.2 : ℝ) * ((lo η y.1).toNNReal * if l = y.1 ∧ m = y.2 then 1 else 0) := fun l m => by
       simp only [hR, hP, tail_diff_add, tail_diff_finset_sum, tail_diff_smul, tail_diff_pair_weight hNonzero, hb, zero_add]
-    have pb := pair_step_lower_bound 𝒥 hE hNonzero hK hη eta_le_one_div_fifty x.1 x.2 (hl x.1 x.1.2) (hc x.2) (R := R)
+    have pb := pair_step_lower_bound 𝒥 hE hNonzero hK hη hEtaLtQuarter x.1 x.2 (hl x.1 x.1.2) (hc x.2) (R := R)
       (fun l m => by rw [hSumErase]; exact Finset.sum_nonneg fun y _ => by positivity)
       (by
         rw [hSumErase]
@@ -107,12 +107,12 @@ theorem decomposed_pair_estimate (hNonzero : α ≠ γ) (hK : 𝒥.SatisfiesFibe
   push_cast at tot ⊢
   linarith
 
-theorem norm_comb_patch_le (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) {L : ℝ} (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ L)
+theorem norm_comb_patch_le (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4) {L : ℝ} (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ L)
     (a : σ × Fin n → ℝ≥0) : MetricCone.norm2 (𝒥.comb E (patchState η Λ a)) ≤ n * ((∑ q, a q : ℝ) * (Λ.card * L)) := by
-  refine (norm_comb_le_total_weight 𝒥 hE (log_nonneg2 hη eta_le_one_div_fifty) (variance_le_one hη eta_le_one_div_fifty) _).trans ?_
+  refine (norm_comb_le_total_weight 𝒥 hE (log_nonneg2 hη hEtaLtQuarter) (variance_le_one hη hEtaLtQuarter) _).trans ?_
   refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
   have hlo : ∀ l : Λ, ((lo η l).toNNReal : ℝ) ≤ L := fun l => by
-    rw [coe_to_nnreal_lo eta_le_one_div_fifty (fun x hx => (hl x hx).1)]
+    rw [coe_to_nnreal_lo hEtaLtQuarter (fun x hx => (hl x hx).1)]
     exact (lo_le_upper hη (hl l l.2).1).trans (hl l l.2).2
   calc ∑ q, (patchState η Λ a q : ℝ) ≤ ∑ q : σ × Λ × Fin n, (a (q.1, q.2.2) : ℝ) * L :=
         Finset.sum_le_sum fun q _ => by
@@ -128,12 +128,12 @@ theorem norm_comb_patch_le (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) {L
 
 omit hE
 
-theorem card_mul_bound_nonneg (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) {L : ℝ} (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ L) :
+theorem card_mul_bound_nonneg (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4) {L : ℝ} (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ L) :
     0 ≤ Λ.card * L := by
   rcases Λ.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
   · simp
   · exact mul_nonneg (Nat.cast_nonneg _)
-      ((lo_pos eta_le_one_div_fifty (hl x hx).1).le.trans ((lo_le_upper hη (hl x hx).1).trans (hl x hx).2))
+      ((lo_pos hEtaLtQuarter (hl x hx).1).le.trans ((lo_le_upper hη (hl x hx).1).trans (hl x hx).2))
 
 theorem combined_error_le_geometric {n k m p : ℕ} {S H L : ℝ} (hS : 0 ≤ S) (hMulNonneg4 : 0 ≤ m * L) (hH : H ≤ k * (n * (S * (m * L)))) :
     m * n * (2 * (k * (2 + 2 * n) * L ^ 2 + H * L) / p) ≤
@@ -154,4 +154,4 @@ theorem combined_error_le_geometric {n k m p : ℕ} {S H L : ℝ} (hS : 0 ≤ S)
   have hmn : (0 : ℝ) ≤ m * n := by positivity
   nlinarith [mul_le_mul_of_nonneg_left h1 hmn]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ElementaryShear
+end AuxiliaryTheory.GrowthScaleModels.ElementaryShear

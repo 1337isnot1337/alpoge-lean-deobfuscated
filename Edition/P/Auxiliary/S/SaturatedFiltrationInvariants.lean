@@ -50,7 +50,7 @@ theorem map_steps_form_filtration {L : Type*} [CompleteValuedLattice L] (f : Sat
     (hb : f (SaturatedFamily.const ⊥) = ⊥) : IsFiltration fun a => f (c.step a) := by
   obtain ⟨a₀, h₀⟩ := c.low
   obtain ⟨a₁, h₁⟩ := c.high
-  refine IsFiltration.of_abs_le (hf.comp_antitone c.anti) (fun a => ?_) ⟨a₀, by simp only [h₀, ht]⟩
+  refine IsFiltration.of_left_const_of_bounded (hf.comp_antitone c.anti) (fun a => ?_) ⟨a₀, by simp only [h₀, ht]⟩
     ⟨a₁, by simp only [h₁, hb]⟩
   obtain ⟨ε, hε, h⟩ := c.left a
   exact ⟨ε, hε, fun s hs => congrArg f (h s hs)⟩

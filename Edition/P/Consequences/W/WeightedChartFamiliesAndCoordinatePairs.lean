@@ -100,9 +100,9 @@ def pair2 (hX : X.satisfiesStageHypotheses g) (shiftDerivation : Basis (X.U ⊕ 
     induction b using Fin.cases with
     | zero => simp [CoordinateHeightReduction.paddedCoordinates] at h
     | succ b => exact CoordinateHeightReduction.nonzero_entry_ne_zero X.W _ (by simpa [CoordinateHeightReduction.paddedCoordinates] using h)
-  auxProof := (CoordinateHeightReduction.adjoin_padded_coordinates_eq_gen X.W).trans hX.genTop
+  coordinatesGenerateField := (CoordinateHeightReduction.adjoin_padded_coordinates_eq_gen X.W).trans hX.genTop
   n := Fintype.card (X.U ⊕ X.T)
-  shiftDerivation := shiftDerivation.reindex (Fintype.equivFin _)
+  basisOfQDerivations := shiftDerivation.reindex (Fintype.equivFin _)
   r := 1
   g _ := 1
   deg _ := 0

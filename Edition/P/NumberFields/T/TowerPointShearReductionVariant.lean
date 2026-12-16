@@ -9,7 +9,7 @@ import P.NumberFields.A.AdmissibleValueContextInequalitiesPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 SeparatedByPoints scaledCoordWeight)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
@@ -67,7 +67,7 @@ theorem tower_point_shear_reduction : shearDisplacementBoundReduction := by
     by_cases h : z (G.SignedDigitExpansion.slot β) = 0
     · exact Or.inl (by simp [h, ValueContext.val])
     · have h' := not_or.1 (mt (hz _) h)
-      exact Or.inr fun l => (congrArg (level2 · l) (shift_eq_of_slot_at_top hR ω β (not_not.1 h'.1) (not_not.1 h'.2))).le
+      exact Or.inr fun l => (congrArg (tailWeight · l) (shift_eq_of_slot_at_top hR ω β (not_not.1 h'.1) (not_not.1 h'.2))).le
   have hGradedFamily : K.S.StructuralData R.Z ((10 : ℕ) * K.π) :=
     ((hStageReduction K hK).2 R.Z (budget K dep τ) R.hCoordFamily hR.card.1).1 (fun α => (hR.size α).2) 10 (by norm_num)
   have hd := secondConsequence K hK R.Z _ _ _ _ _ _ _ 99 100 _ _ hGradedFamily hTranslatedNetwork hBaseNetwork (by norm_num) (by norm_num) hSixLeQPow
@@ -78,7 +78,7 @@ theorem tower_point_shear_reduction : shearDisplacementBoundReduction := by
     linarith
   have hν : dist (g • R.towerSpan q m ω) (R.towerSpan q m ω) ≤ m * (7 * K.invLogPow 60) := by
     unfold boundedProductExpansion.towerSpan
-    rw [← (A.placeData_actOn q g ((m : ℝ≥0) • (R.y₀ ⊞₂ R.Θ ω)) 0 ImportedChain.o).1]
+    rw [← (A.placeData_actOn q g ((m : ℝ≥0) • (R.y₀ ⊞₂ R.Θ ω)) 0 IntegrableChain.o).1]
     refine ((A.bracket2 q).center_dist_le _ _).trans ?_
     rw [EquivariantModel.actOn_smul, ← EquivariantModel.smul_eq_actOn, MetricCone.dist_smul_smul, NNReal.coe_natCast]
     exact mul_le_mul_of_nonneg_left hActionDistLe (Nat.cast_nonneg m)

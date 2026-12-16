@@ -140,7 +140,7 @@ end Exact
 section Model
 variable {K : Type} [Field K] {W : EquivariantModel K}
 
-theorem gaussian_moments_of_adapted {x : PartitionPath CoordSlot} (h : x.IsAdapted2) : HasGaussianMoments (W.F x) := by
+theorem gaussian_moments_of_adapted {x : PartitionPath CoordSlot} (h : x.IsFinitelyAdapted) : HasGaussianMoments (W.F x) := by
   have hn := (W.degree_norm_embed h).2
   have hm : AEMeasurable (fun z : ℝ => x.norm * z) (ProbabilityTheory.gaussianReal 0 1) :=
     (measurable_const_mul _).aemeasurable
@@ -156,7 +156,7 @@ theorem gaussian_moments_of_adapted {x : PartitionPath CoordSlot} (h : x.IsAdapt
       (integrable_pow_gaussianReal (2 * k)).const_mul (x.norm ^ (2 * k))
   · rw [integral_map hm (continuous_pow _).aestronglyMeasurable]
     simp_rw [mul_pow]; rw [integral_const_mul, gaussian_even_moment_eq_doubleFactorial, mul_comm]
-theorem negStep_top_adapted (I : Finset CoordSlot) : (PartitionPath.negStep ⊤ I).IsAdapted2 := ⟨I, PartitionPath.supported_negative_step le_top⟩
+theorem negStep_top_adapted (I : Finset CoordSlot) : (PartitionPath.negStep ⊤ I).IsFinitelyAdapted := ⟨I, PartitionPath.supported_negative_step le_top⟩
 theorem gaussian_moments_partitionElement {Γ : Type} {Z : SampleDomain → Γ} (h : Loc Z) : HasGaussianMoments (partitionValue W Z) := gaussian_moments_of_adapted (partitionPath_isAdapted h)
 theorem indexElement_moments_and_norm_sq (I : Finset CoordSlot) : HasGaussianMoments (indexElement W I) ∧ norm2 (indexElement W I) ^ 2 = H (restrictTo I) := by
   refine ⟨gaussian_moments_of_adapted (negStep_top_adapted I), ?_⟩

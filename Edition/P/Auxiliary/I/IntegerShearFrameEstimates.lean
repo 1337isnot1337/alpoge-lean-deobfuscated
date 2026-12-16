@@ -15,7 +15,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ClassWordReduction
+namespace AuxiliaryTheory.GrowthScaleModels.ClassWordReduction
 variable {R : GrowthScale} (S : FinitePlace2 R) {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerProcess}
   (E : ∀ p : ℕ × Nat.Primes, σ → SampleDomain → ZMod ((p.2 : ℕ) ^ R.n)) (α γ : σ) (w : σ × Fin R.n → ℝ≥0)
 
@@ -61,4 +61,4 @@ theorem eventually_shear_eval_gram_lower (hn : 0 < R.n) (hE : R.PrimePowerApprox
     (residueRatio s₁ s₂ p) hu (by simpa [reduce_prime_pow_int_cast hn] using inj) hRatio8
     (by rw [reduce_prime_pow_int_cast hn, reduce_prime_pow_int_cast hn, residueRatio, div_mul_cancel₀ _ ne])
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ClassWordReduction
+end AuxiliaryTheory.GrowthScaleModels.ClassWordReduction

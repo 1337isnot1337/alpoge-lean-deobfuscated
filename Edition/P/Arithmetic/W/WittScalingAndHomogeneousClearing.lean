@@ -178,7 +178,7 @@ theorem span_mul_le (hL : PeriodRepresentation.weightedSpanLawsStatement) {p : �
     simpa [Nat.cast_mul] using h
   have hA : ∀ d : ℝ, 1 ≤ d → d ≤ k → evaluatedExactWeight2 p K n r d ≤ positiveFilteredSpan p K n k r := by
     intro d h1 h2
-    refine Submodule.map_mono fun P hP => ⟨mem_weightedDegGeOne.2 fun a ha => ?_, mem_weightAtMost_iff.2 fun a ha => ?_⟩
+    refine Submodule.map_mono fun P hP => ⟨mem_weightAtLeast_iff.2 fun a ha => ?_, mem_weightAtMost_iff.2 fun a ha => ?_⟩
     · rw [mem_exactWeight_iff.1 hP a ha]; exact h1
     · rw [mem_exactWeight_iff.1 hP a ha]; exact h2
   rintro _ ⟨P, hP, rfl⟩
@@ -187,7 +187,7 @@ theorem span_mul_le (hL : PeriodRepresentation.weightedSpanLawsStatement) {p : �
   have hm : MvPolynomial.monomial a (P.coeff a) = P.coeff a • MvPolynomial.monomial a (1 : K) := by
     rw [MvPolynomial.smul_monomial, smul_eq_mul, mul_one]
   rw [hm, map_smul]
-  have hMemA := mem_weightedDegGeOne.1 hP.1 a ha
+  have hMemA := mem_weightAtLeast_iff.1 hP.1 a ha
   have hWeightB := mem_weightAtMost_iff.1 hP.2 a ha
   exact Submodule.smul_mem _ _ (mul_le_mul' (hA _ hMemA hWeightB) (hB _ hWeightB) (ev_monomial_mul_mem hL r u a))
 

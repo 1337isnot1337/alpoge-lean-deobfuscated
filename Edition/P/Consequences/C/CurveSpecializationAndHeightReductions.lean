@@ -109,7 +109,7 @@ def PlanePointAndGenusBounds : Prop := ∀ n, ∃ c : ℕ, ∀ (k K : Type) [Fie
     (points2 k K).encard ≤ c * ((Prod.fst '' {p : k × k | G.evalEval p.1 p.2 = 0}).encard + 1) ∧
       (G.IsPrimitive → {p : k × k | G.evalEval p.1 p.2 = 0}.encard ≤ (points2 k K).encard + c) ∧ genus2 k K ≤ c
 
-def HasGaussianFiltrationModel (n : ℕ → ℕ) : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K], IsCurveFunctionField k K →
+def HasPlaneModelOfBoundedDegree (n : ℕ → ℕ) : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K], IsCurveFunctionField k K →
   2 ≤ genus2 k K → ∃ (G : k[X][X]) (t y : K), importedIsModel G t y ∧ DegreeLe2 G (n (genus2 k K))
 
 def TowerConstants2 (𝒟 : Set ℕ) (err : ℝ → ℝ → ℝ) : Prop := ∀ (σ : Type) [Fintype σ] (X : Base σ), ∃ T : Finset X.k, 0 ∉ T ∧
@@ -203,7 +203,7 @@ def GenusSpecializationReduction : Prop := RegularDualBasisExistence → Differe
 def BirationalSpecializationReduction : Prop := ForwardStep → BirationalModelSpecialization
 def AlgebraicHeightReduction : Prop := SmallHeight.GeneratedFieldHeightBound → AlgebraicSpecializationHeightBound
 def PlanePointBoundsOfTraceCriterion : Prop := TraceDualCriterion → PlanePointAndGenusBounds
-def BoundedModelOfDifferentialModel : Prop := RegularDualBasisExistence → DifferentialBasisProperties → ∀ n, Constructions3 n → HasGaussianFiltrationModel n
+def BoundedModelOfDifferentialModel : Prop := RegularDualBasisExistence → DifferentialBasisProperties → ∀ n, Constructions3 n → HasPlaneModelOfBoundedDegree n
 def TowerEstimateReduction : Prop := DualDerivationsExist → ∀ 𝒟 err, LogJacobianHeightBound3 𝒟 err → TowerConstants2 𝒟 err
 def PointHeightBoundReduction : Prop := DifferentialBasisProperties → PeriodRepresentation → AlgebraicSpecializationHeightBound → PointHeightBound
 def RatioDerivativeReduction : Prop := DifferentialBasisProperties → IndependentEvaluationDetNonzero → EvaluationRatioDerivativeProperties
@@ -217,16 +217,16 @@ def LargePointBoundReduction : Prop := HasBoundedFibers → CurveModelSpecializa
 def SmallModelAndPointReduction : Prop := HasBoundedFibers → CurveModelSpecializationDichotomy → GenusPreservedBySpecialization → RegularDualBasisExistence → DifferentialBasisProperties → IndependentCurveCopiesExistence → CurveCopiesEmbedding →
   SimultaneousPointSpecialization → BirationalModelSpecialization → PointHeightBound → EvaluationRatioHeightBounds → SmallHeight.GeneratedFieldHeightBound → ∀ n, BoundedModelOverRatioField n →
     ∀ 𝒟 err, (∀ L, 0 ≤ L → Monotone fun C => err C L) → TowerConstants2 𝒟 err → ErrorBoundedPointCount n 𝒟 err
-def FixedFieldCorollaryReduction : Prop := PlanePointAndGenusBounds → NumberFieldHeightFacts → ∀ n, HasGaussianFiltrationModel n →
+def FixedFieldCorollaryReduction : Prop := PlanePointAndGenusBounds → NumberFieldHeightFacts → ∀ n, HasPlaneModelOfBoundedDegree n →
   (∀ d, LargeHeightPointFiniteness {d} fun C L => C * (1 + L)) → (∀ d, ErrorBoundedPointCount n {d} fun C L => C * (1 + L)) → UniformPlaceCountBound
-def DiscriminantModelBoundReduction : Prop := PlanePointAndGenusBounds → ∀ n, HasGaussianFiltrationModel n →
+def DiscriminantModelBoundReduction : Prop := PlanePointAndGenusBounds → ∀ n, HasPlaneModelOfBoundedDegree n →
   (LargeHeightPointFiniteness Set.univ fun C L => C * (1 + L)) → (ErrorBoundedPointCount n Set.univ fun C L => C * (1 + L)) → SmallHeightModelExists
 def DiscriminantModelCorollaryReduction : Prop := NumberFieldHeightFacts → SmallHeightModelExists → LargeCurvesFinitelyMany
-def FixedDegreePointBoundReduction : Prop := PlanePointAndGenusBounds → NumberFieldHeightFacts → ∀ n, HasGaussianFiltrationModel n →
+def FixedDegreePointBoundReduction : Prop := PlanePointAndGenusBounds → NumberFieldHeightFacts → ∀ n, HasPlaneModelOfBoundedDegree n →
   (∀ d, LargeHeightPointFiniteness {d} fun C L => L + C) → (∀ d, ErrorBoundedPointCount n {d} fun C L => L + C) → DegreeUniformPlaceBound
 def PlaneCorollaryOfDegreePointBound : Prop := PlanePointAndGenusBounds → DegreeUniformPlaceBound → PlaneModelZeroCountBound
 
-theorem assemble_integral_and_thue_corollaries {n : ℕ → ℕ} (compare : PlanePointAndGenusBounds) (facts : NumberFieldHeightFacts) (model : HasGaussianFiltrationModel n)
+theorem assemble_integral_and_thue_corollaries {n : ℕ → ℕ} (compare : PlanePointAndGenusBounds) (facts : NumberFieldHeightFacts) (model : HasPlaneModelOfBoundedDegree n)
     (expTower : ∀ 𝒟 err, LogJacobianHeightBound3 𝒟 err → TowerConstants2 𝒟 err)
     (hMonotoneTransfer : ∀ 𝒟 err, (∀ L, 0 ≤ L → Monotone fun C => err C L) → TowerConstants2 𝒟 err → LargeHeightPointFiniteness 𝒟 err)
     (key : ∀ 𝒟 err, (∀ L, 0 ≤ L → Monotone fun C => err C L) → TowerConstants2 𝒟 err → ErrorBoundedPointCount n 𝒟 err)

@@ -1,7 +1,7 @@
 /- Reading edition
-Defines key consistency for active rows, tracks the last active predecessor, and shows
-adjacent consistency checks suffice under the interval property, yielding small circuits
-computing the indicator.
+Under the key interval property on finite nonempty linear order I, key consistency
+reduces to checking each row against its last active predecessor. This gives a
+sign-valued map of size at most 10^7 |I|(|CodeBit|+|Kv|+1) matching the indicator there.
 -/
 
 module
@@ -29,7 +29,7 @@ variable {I I' CodeBit Kv : Type} {n : ℕ}
 def IsKeyConsistent (X : I → CodeBit ⊕ Option Kv → F) : Prop := ∀ p q, X p (.inr none) = 1 → X q (.inr none) = 1 →
   (∀ t, X p (.inl t) = X q (.inl t)) → ∀ k, X p (.inr k) = X q (.inr k)
 
-def IncidenceData [LT I] (T : CodeBit → Prop) (X : I → CodeBit ⊕ Option Kv → F) : Prop := ∀ p q u, p < q → q < u →
+def ActiveKeysFormIntervals [LT I] (T : CodeBit → Prop) (X : I → CodeBit ⊕ Option Kv → F) : Prop := ∀ p q u, p < q → q < u →
   X p (.inr none) = 1 → X q (.inr none) = 1 → X u (.inr none) = 1 →
   (∀ t, T t → X p (.inl t) = X u (.inl t)) → ∀ t, T t → X p (.inl t) = X q (.inl t)
 
@@ -56,7 +56,7 @@ lemma lastActive_spec (q : Fin (n + 1)) :
 
 def IsCompatible2 : Prop := ∀ p : Fin n, IsKeyConsistent fun c : Bool => X (cond c p.succ (lastActive X p.castSucc))
 
-lemma adjacent_iff_key_consistent (c : IncidenceData (fun _ => True) X) : IsCompatible2 X ↔ IsKeyConsistent X := by
+lemma adjacent_iff_key_consistent (c : ActiveKeysFormIntervals (fun _ => True) X) : IsCompatible2 X ↔ IsKeyConsistent X := by
   refine ⟨fun H p q => ?_, fun H p _ _ => H _ _⟩
   wlog l : p ≤ q generalizing p q
   · exact fun a b t i => (this q p (le_of_not_ge l) b a (fun j => (t j).symm) i).symm
@@ -87,10 +87,10 @@ variable [Fintype CodeBit] [Fintype Kv]
 
 lemma key_consistency_indicator_bound {ι : Type} (u : Bool → CodeBit ⊕ Option Kv → ι) :
     hasPlainSizeBound (10 ^ 6 * (card CodeBit + card Kv + 2)) fun x => indicator2 (IsKeyConsistent fun c i => x (u c i)) :=
-  congr_fun2 (of_size_le (conditional_rule _ _ _ _ (.coord3 (u true (.inr none))) (conditional_rule _ _ _ _
+  hasSizeBound_of_pointwise_eq (of_size_le (conditional_rule _ _ _ _ (.coord3 (u true (.inr none))) (conditional_rule _ _ _ _
       (.coord3 (u false (.inr none)))
     (reindex_vars (deduction_cost_bound (σ := 1) (by simp)) fun y : Bool × _ => u y.1 y.2))) (by simp; omega))
-    fun x => by split_ifs <;> simp [IsKeyConsistent, Deduction2, *]
+    fun x => by split_ifs <;> simp [IsKeyConsistent, keyValueConsistencyIndicator, *]
 
 lemma sizeBound_adjacentConsistency : hasPlainSizeBound (10 ^ 7 * ((n + 1) * (card CodeBit + card Kv + 1)))
     fun x : Fin (n + 1) × (CodeBit ⊕ Option Kv) → F => indicator2 (IsCompatible2 x.curry) := by
@@ -115,7 +115,7 @@ lemma sizeBound_adjacentConsistency : hasPlainSizeBound (10 ^ 7 * ((n + 1) * (ca
 
 lemma exists_sorted_consistency_circuit [Fintype I] [LinearOrder I] [Nonempty I] : ∃ Φ : (I × (CodeBit ⊕ Option Kv) → F) → LaurentPoly,
     hasPlainSizeBound (10 ^ 7 * (card I * (card CodeBit + card Kv + 1))) Φ ∧ (∀ x, IsSign (Φ x)) ∧
-    ∀ x, IncidenceData (fun _ => True) x.curry → Φ x = indicator2 (IsKeyConsistent x.curry) := by
+    ∀ x, ActiveKeysFormIntervals (fun _ => True) x.curry → Φ x = indicator2 (IsKeyConsistent x.curry) := by
   obtain ⟨n, e⟩ := Nat.exists_eq_succ_of_ne_zero (Fintype.card_ne_zero (α := I))
   let o := monoEquivOfFin I e
   refine ⟨_, of_size_le (reindex_vars (sizeBound_adjacentConsistency (n := n)) (Prod.map o id)) (by rw [e]), fun _ => IsSign.indicator2 _,

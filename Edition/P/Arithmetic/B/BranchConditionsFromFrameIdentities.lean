@@ -50,7 +50,7 @@ private theorem order_pow12 (P : Place2 k K) (f : K) (m : ℕ) : P.ord2 (f ^ m) 
   rw [← zpow_natCast, P.order_zpow2]
 
 omit [IsAlgClosed k] [hasGraphSizeBound k K] in
-private theorem neg_divisor_le_order_of_mem {P : Place2 k K} {D : Divisor3 k K} {f : K} (hf : f ≠ 0) (h : f ∈ combinedStageValue D) :
+private theorem neg_divisor_le_order_of_mem {P : Place2 k K} {D : Divisor3 k K} {f : K} (hf : f ≠ 0) (h : f ∈ riemannRochSpace D) :
     -D P ≤ P.ord2 f := by
   have h' : P.1 f ≤ WithZero.exp (D P) := h P
   rw [P.v_eq_sum_V hf, WithZero.exp_le_exp] at h'

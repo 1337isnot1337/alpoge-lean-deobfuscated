@@ -11,7 +11,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 namespace ScaledDepthWitnessOfPairWitness
 
@@ -43,21 +43,21 @@ theorem block_min_gram_pairing_single_weight [Fintype σ] (κ : ℝ) (r : σ × 
   simp only [blockMinGramPairing2, singleWeight, apply_ite NNReal.toReal, NNReal.coe_one, NNReal.coe_zero, mul_ite, mul_one,
     mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   rw [Fintype.sum_prod_type, Finset.sum_eq_single q.1]
-  · simp only [rowMinMoment, EffectiveMixedShimuraModelForm.blockMinGram, ite_true, Finset.mul_sum]
+  · simp only [rowMinMoment, GrowthScaleModels.blockMinGram, ite_true, Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ => by ring
   · intro ρ _ hρ
-    exact Finset.sum_eq_zero fun i _ => by simp [EffectiveMixedShimuraModelForm.blockMinGram, hρ]
+    exact Finset.sum_eq_zero fun i _ => by simp [GrowthScaleModels.blockMinGram, hρ]
   · simp
 
 omit [DecidableEq σ] in
 theorem row_min_moment_zero (r : σ × Fin n → ℝ≥0) (ρ : σ) :
-    rowMinMoment r ρ 0 = (level2 (fun i => r (ρ, i)) 0 : ℝ) := by
-  simp [rowMinMoment, level2]
+    rowMinMoment r ρ 0 = (tailWeight (fun i => r (ρ, i)) 0 : ℝ) := by
+  simp [rowMinMoment, tailWeight]
 
 omit [DecidableEq σ] in
 theorem row_min_moment_succ (r : σ × Fin n → ℝ≥0) (ρ : σ) (k : ℕ) :
-    rowMinMoment r ρ (k + 1) = rowMinMoment r ρ k + (level2 (fun i => r (ρ, i)) (k + 1) : ℝ) := by
-  simp only [rowMinMoment, level2, NNReal.coe_sum, apply_ite NNReal.toReal, NNReal.coe_zero, ← Finset.sum_add_distrib]
+    rowMinMoment r ρ (k + 1) = rowMinMoment r ρ k + (tailWeight (fun i => r (ρ, i)) (k + 1) : ℝ) := by
+  simp only [rowMinMoment, tailWeight, NNReal.coe_sum, apply_ite NNReal.toReal, NNReal.coe_zero, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
   by_cases h : k + 1 ≤ (i : ℕ)
   · rw [ite_eq_left h, min_eq_right h, min_eq_right (by omega : k ≤ (i : ℕ))]
@@ -83,7 +83,7 @@ theorem depth_weight_succ {α γ : σ} (hαγ : α ≠ γ) {k : ℕ} (h : k + 1 
     · simp [adjacentPairWeights, singleWeight, hl, hl']
 
 theorem block_gram_depth_swap_of_tail_eq [Fintype σ] (κ : ℝ) (r : σ × Fin n → ℝ≥0) {α γ : σ} (hαγ : α ≠ γ) (j : Fin n)
-    (hj : level2 (fun i => r (α, i)) j = level2 (fun i => r (γ, i)) j) :
+    (hj : tailWeight (fun i => r (α, i)) j = tailWeight (fun i => r (γ, i)) j) :
     blockMinGramPairing2 κ r (adjacentPairWeights α γ j) = blockMinGramPairing2 κ r (adjacentPairWeights γ α j) := by
   obtain ⟨k, hk⟩ := j
   cases k with
@@ -101,15 +101,15 @@ theorem block_gram_depth_swap_of_tail_eq [Fintype σ] (κ : ℝ) (r : σ × Fin 
     ring
 
 theorem depth_weight_top_tail {α γ : σ} (hαγ : α ≠ γ) (j : Fin n) (m : ℕ) :
-    level2 (fun i => adjacentPairWeights α γ j (α, i)) m = if m ≤ (j : ℕ) then 1 else 0 := by
-  unfold level2
+    tailWeight (fun i => adjacentPairWeights α γ j (α, i)) m = if m ≤ (j : ℕ) then 1 else 0 := by
+  unfold tailWeight
   rw [Finset.sum_eq_single j (fun i _ hi => by simp [adjacentPairWeights, hαγ, hi]) (by simp)]
   simp [adjacentPairWeights]
 
 theorem depth_weight_bot_tail {α γ : σ} (hαγ : α ≠ γ) (j : Fin n) (m : ℕ) :
-    level2 (fun i => adjacentPairWeights α γ j (γ, i)) m = if m + 1 ≤ (j : ℕ) then 1 else 0 := by
+    tailWeight (fun i => adjacentPairWeights α γ j (γ, i)) m = if m + 1 ≤ (j : ℕ) then 1 else 0 := by
   obtain ⟨k, hk⟩ := j
-  unfold level2
+  unfold tailWeight
   cases k with
   | zero => simp [adjacentPairWeights, hαγ.symm]
   | succ k =>
@@ -120,11 +120,11 @@ theorem depth_weight_bot_tail {α γ : σ} (hαγ : α ≠ γ) (j : Fin n) (m : 
     simp [adjacentPairWeights, hαγ.symm]
 
 theorem tail_sum_mul_add (θ : ℝ≥0) (f g : Fin n → ℝ≥0) (m : ℕ) :
-    level2 (fun i => θ * f i + g i) m = θ * level2 f m + level2 g m := by
-  simp only [level2, Finset.mul_sum, ← Finset.sum_add_distrib]
+    tailWeight (fun i => θ * f i + g i) m = θ * tailWeight f m + tailWeight g m := by
+  simp only [tailWeight, Finset.mul_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ => by split_ifs <;> simp
 
-theorem tail_sum_eq_head_add_tail (f : Fin n → ℝ≥0) (i : Fin n) : level2 f i = f i + level2 f ((i : ℕ) + 1) := by
+theorem tail_sum_eq_head_add_tail (f : Fin n → ℝ≥0) (i : Fin n) : tailWeight f i = f i + tailWeight f ((i : ℕ) + 1) := by
   have h : ∀ j : Fin n, (if (i : ℕ) ≤ j then f j else 0) =
       (if i = j then f j else 0) + if (i : ℕ) + 1 ≤ j then f j else 0 := by
     intro j
@@ -135,17 +135,17 @@ theorem tail_sum_eq_head_add_tail (f : Fin n → ℝ≥0) (i : Fin n) : level2 f
       by_cases hle : (i : ℕ) ≤ j
       · rw [ite_eq_left hle, ite_eq_right hij, ite_eq_left (by omega), zero_add]
       · rw [ite_eq_right hle, ite_eq_right hij, ite_eq_right (by omega), zero_add]
-  simp only [level2, h, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+  simp only [tailWeight, h, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 
 theorem exists_depth_split_of_interlacing {n : ℕ} {σ : Type} [DecidableEq σ] {X Y : σ} (hXY : X ≠ Y) {a : σ × Fin n → ℝ≥0}
     (hI : InterlacingTails (fun i => a (X, i)) fun i => a (Y, i)) (j : Fin n) :
     ∃ (θ : ℝ≥0) (r : σ × Fin n → ℝ≥0), θ ≤ 1 ∧ a = θ • adjacentPairWeights X Y j + r ∧
-      (∀ m, level2 (fun i => r (Y, i)) m ≤ level2 (fun i => r (X, i)) m) ∧
-      level2 (fun i => r (X, i)) j = level2 (fun i => r (Y, i)) j := by
+      (∀ m, tailWeight (fun i => r (Y, i)) m ≤ tailWeight (fun i => r (X, i)) m) ∧
+      tailWeight (fun i => r (X, i)) j = tailWeight (fun i => r (Y, i)) j := by
   set e := adjacentPairWeights X Y j with he
-  set θ : ℝ≥0 := level2 (fun i => a (X, i)) j - level2 (fun i => a (Y, i)) j with hθ
-  have hThetaEqDiff : (θ : ℝ) = level2 (fun i => a (X, i)) j - level2 (fun i => a (Y, i)) j :=
+  set θ : ℝ≥0 := tailWeight (fun i => a (X, i)) j - tailWeight (fun i => a (Y, i)) j with hθ
+  have hThetaEqDiff : (θ : ℝ) = tailWeight (fun i => a (X, i)) j - tailWeight (fun i => a (Y, i)) j :=
     NNReal.coe_sub (hI j).1
   have hle : ∀ x, θ * e x ≤ a x := by
     rintro ⟨l, i⟩
@@ -174,7 +174,7 @@ theorem exists_depth_split_of_interlacing {n : ℕ} {σ : Type} [DecidableEq σ]
     funext x
     simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hr]
     exact (add_tsub_cancel_of_le (hle x)).symm
-  have hRowDecomp : ∀ ρ m, (level2 (fun i => a (ρ, i)) m : ℝ) = θ * level2 (fun i => e (ρ, i)) m + level2 (fun i => r (ρ, i)) m := by
+  have hRowDecomp : ∀ ρ m, (tailWeight (fun i => a (ρ, i)) m : ℝ) = θ * tailWeight (fun i => e (ρ, i)) m + tailWeight (fun i => r (ρ, i)) m := by
     intro ρ m
     have h := tail_sum_mul_add θ (fun i => e (ρ, i)) (fun i => r (ρ, i)) m
     have h' : (fun i => a (ρ, i)) = fun i => θ * e (ρ, i) + r (ρ, i) := funext fun i => congrFun hsplit (ρ, i)
@@ -261,7 +261,7 @@ theorem is_frame_update_row_add_smul {M : Matrix σ A (ResidueClosureWittVectors
 
 theorem combination_update_of_tail_le (hr : WittFrameCombinationLaws ζ ξ κ) (hDataZ : Uniform2 (fun ω α => Z α ω)) {M : Matrix σ A (ResidueClosureWittVectors p)}
     (hM : IsFrame2 M) {X Y : σ} (hXY : X ≠ Y) {d : ResidueClosureWittVectors p} (hd : IsUnit d) {b : σ × Fin n → ℝ≥0}
-    (hb : ∀ m, level2 (fun i => b (Y, i)) m ≤ level2 (fun i => b (X, i)) m) :
+    (hb : ∀ m, tailWeight (fun i => b (Y, i)) m ≤ tailWeight (fun i => b (X, i)) m) :
     ξ Z (M.updateRow Y (d • M Y + M X)) b = ξ Z M b := by
   rw [update_row_smul_add_eq_scale_then_add hXY d, hr.shearMatrix Z _ b Y X 0 1 (Ne.symm hXY) hDataZ (isFrame_of_unit_row_scaling hM _ (isUnit_update_one hd))
     (fun m => by simpa using hb m)]
@@ -269,7 +269,7 @@ theorem combination_update_of_tail_le (hr : WittFrameCombinationLaws ζ ξ κ) (
 
 theorem combination_shear_eq_update_swap (hr : WittFrameCombinationLaws ζ ξ κ) (hDataZ : Uniform2 (fun ω α => Z α ω)) {M : Matrix σ A (ResidueClosureWittVectors p)}
     (hM : IsFrame2 M) {X Y : σ} (hXY : X ≠ Y) {d : ResidueClosureWittVectors p} (hd : IsUnit d) {b : σ × Fin n → ℝ≥0}
-    (hb : ∀ m, level2 (fun i => b (Y, i)) m ≤ level2 (fun i => b (X, i)) m) :
+    (hb : ∀ m, tailWeight (fun i => b (Y, i)) m ≤ tailWeight (fun i => b (X, i)) m) :
     ξ Z (rowShear X Y d M) b = ξ Z (M.updateRow Y (d • M Y + M X)) fun q => b (Equiv.swap X Y q.1, q.2) := by
   have hH : IsFrame2 (rowShear X Y d M) := SlopeEstimates.RowShearEstimates.is_frame_add_scaled_rows (SaturatedPairRestrictionLaw.injective_unit_pair_of_ne hXY) d hM
   rw [← combination_update_of_tail_le hr hDataZ hH hXY hd.neg hb,
@@ -289,10 +289,10 @@ theorem combination_shear_eq_update_swap (hr : WittFrameCombinationLaws ζ ξ κ
 
 theorem gram_shear_depth_of_tail_eq (hr : WittFrameCombinationLaws ζ ξ κ) (hDataZ : Uniform2 (fun ω α => Z α ω)) {M : Matrix σ A (ResidueClosureWittVectors p)}
     (hM : IsFrame2 M) {X Y : σ} (hXY : X ≠ Y) {d : ResidueClosureWittVectors p} (hd : IsUnit d) {r : σ × Fin n → ℝ≥0}
-    (hr₁ : ∀ m, level2 (fun i => r (Y, i)) m ≤ level2 (fun i => r (X, i)) m) (j : Fin n)
-    (hr₂ : level2 (fun i => r (X, i)) j = level2 (fun i => r (Y, i)) j) :
+    (hr₁ : ∀ m, tailWeight (fun i => r (Y, i)) m ≤ tailWeight (fun i => r (X, i)) m) (j : Fin n)
+    (hr₂ : tailWeight (fun i => r (X, i)) j = tailWeight (fun i => r (Y, i)) j) :
     pairing2 (ξ Z M r) (ξ Z (rowShear X Y d M) (adjacentPairWeights X Y j)) = blockMinGramPairing2 κ r (adjacentPairWeights X Y j) := by
-  have he : ∀ m, level2 (fun i => adjacentPairWeights X Y j (Y, i)) m ≤ level2 (fun i => adjacentPairWeights X Y j (X, i)) m := by
+  have he : ∀ m, tailWeight (fun i => adjacentPairWeights X Y j (Y, i)) m ≤ tailWeight (fun i => adjacentPairWeights X Y j (X, i)) m := by
     intro m
     rw [depth_weight_top_tail hXY, depth_weight_bot_tail hXY]
     split_ifs <;> first | exact le_rfl | exact zero_le_one | (exfalso; omega)
@@ -333,23 +333,23 @@ theorem scaled_depth_witness_of_pair_witness : ScaledDepthWitnessOfPairWitness :
   have hXiSmul : ∀ t, ξ Z (inverseBasisMatrix top bot t w) (θ • e) = θ • ξ Z (inverseBasisMatrix top bot t w) e := fun t =>
     hr.smul Z _ θ e hDataZ (hframe t)
   refine ⟨hP.fin.smul θ, ?_, ?_, ?_⟩
-  · rw [LocalModels.ProjectiveFiltration.eval_smul_of_ne_zero, hXiSmul]
+  · rw [LocalModels.ProjectiveFiltration.eval_smul, hXiSmul]
     exact congrArg (θ • ·) ((hB _ hsB s rfl).1.trans (hXiEqSingleUpdate s).symm)
   · refine Filter.eventually_cofinite.2 (B₀.finite_toSet.subset fun t ht => ?_)
     by_contra hTNotMem
     apply ht
-    rw [LocalModels.ProjectiveFiltration.eval_smul_of_ne_zero, hXiSmul]
+    rw [LocalModels.ProjectiveFiltration.eval_smul, hXiSmul]
     exact congrArg (θ • ·) ((hB t hTNotMem _ (WittVector.teichmuller_coeff_zero p t)).1.trans (hXiEqSingleUpdate _).symm)
-  have hSmulLeMassDiff : (θ • c).degree4 ≤ θ * (mass2 n κ (fun i => e (top β, i)) - mass2 n κ fun i => e (bot β, i)) := by
+  have hSmulLeMassDiff : (θ • c).degree4 ≤ θ * (weightedLevelMass n κ (fun i => e (top β, i)) - weightedLevelMass n κ fun i => e (bot β, i)) := by
     have h : (θ • c).degree4 = θ * c.degree4 := by
       simp [LocalModels.ProjectiveFiltration.degree4, LocalModels.ProjectiveFiltration.extended_degree_smul, ENNReal.toReal_mul]
     rw [h]
     exact mul_le_mul_of_nonneg_left hP.dg θ.coe_nonneg
   have hSmulEqMassDiff : pairedMassDifference κ top bot (θ • e) =
-      θ * (mass2 n κ (fun i => e (top β, i)) - mass2 n κ fun i => e (bot β, i)) := by
+      θ * (weightedLevelMass n κ (fun i => e (top β, i)) - weightedLevelMass n κ fun i => e (bot β, i)) := by
     unfold pairedMassDifference
     rw [Finset.sum_eq_single β]
-    · simp only [EffectiveMixedShimuraModelForm.mass2, Pi.smul_apply, smul_eq_mul, NNReal.coe_mul, Finset.mul_sum, mul_sub]
+    · simp only [GrowthScaleModels.weightedLevelMass, Pi.smul_apply, smul_eq_mul, NNReal.coe_mul, Finset.mul_sum, mul_sub]
       congr 1 <;> exact Finset.sum_congr rfl fun _ _ => by ring
     · intro β' _ hBetaNe
       have h1 : ∀ i, e (top β', i) = 0 := fun i => he0 _ (by
@@ -360,7 +360,7 @@ theorem scaled_depth_witness_of_pair_witness : ScaledDepthWitnessOfPairWitness :
         rintro (h | h)
         · exact hsep β β' h.symm
         · exact hBetaNe (Sum.inr_injective (@hinj (.inr β') (.inr β) h)))
-      simp [EffectiveMixedShimuraModelForm.mass2, h1, h2]
+      simp [GrowthScaleModels.weightedLevelMass, h1, h2]
     · simp
   have hWitness : ∀ v, pairing2 (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) e) ≤
       c.localPairing (residueProjectivePoint (N v : ZMod p)) (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) := by
@@ -380,7 +380,7 @@ theorem scaled_depth_witness_of_pair_witness : ScaledDepthWitnessOfPairWitness :
       rw [← inner_self]
       exact hr.gram Z w e e hDataZ hw
     have hNormEqXiNorm : norm2 c = norm2 (ξ Z M e) := by
-      rw [← LocalModels.ProjectiveFiltration.normFromZero_genericFiber c ((u.coeff 0 : PrimeCoordinates.PrimeFieldClosure p) : OnePoint (PrimeCoordinates.PrimeFieldClosure p)), hFiberAtU.1, hM, hXiEqSingleUpdate]
+      rw [← LocalModels.ProjectiveFiltration.norm_eval c ((u.coeff 0 : PrimeCoordinates.PrimeFieldClosure p) : OnePoint (PrimeCoordinates.PrimeFieldClosure p)), hFiberAtU.1, hM, hXiEqSingleUpdate]
     have hcon : ScaledDepthWitnessOfPairWitness.blockMinGramPairing2 κ e e ≤ c.localPairing (residueProjectivePoint (N v : ZMod p)) (ξ Z M e) := by
       rw [← hXiWNormSq, hReductionEqCoeff, hM, hXiEqSingleUpdate]
       exact hFiberAtU.2
@@ -394,8 +394,8 @@ theorem scaled_depth_witness_of_pair_witness : ScaledDepthWitnessOfPairWitness :
         rw [dist_sq_eq_norm_sq_sub_inner, normOf_smul, inner_smul_right2, inner_self]
         ring
       exact (pow_left_inj₀ dist_nonneg (mul_nonneg h1 (normOf_nonneg _)) two_ne_zero).1 h2
-    have hcst : pairing2 (LocalModels.ProjectiveFiltration.constantLift (LocalModels.FrobeniusData.iterateFrobenius2 (PrimeCoordinates.PrimeFieldClosure p) p) (ξ Z M r)) c = ScaledDepthWitnessOfPairWitness.blockMinGramPairing2 κ r e := by
-      refine tendsto_nhds_unique (LocalModels.ProjectiveFiltration.tendsto_gram_genericFiber _ c) (tendsto_const_nhds.congr' ?_)
+    have hcst : pairing2 (LocalModels.ProjectiveFiltration.constantLift (LocalModels.FrobeniusData.ofCharP (PrimeCoordinates.PrimeFieldClosure p) p) (ξ Z M r)) c = ScaledDepthWitnessOfPairWitness.blockMinGramPairing2 κ r e := by
+      refine tendsto_nhds_unique (LocalModels.ProjectiveFiltration.tendsto_gram_eval _ c) (tendsto_const_nhds.congr' ?_)
       refine Filter.eventually_cofinite.2 ((Set.Finite.insert OnePoint.infty ((insert (u.coeff 0) B₀).finite_toSet.image
         fun t : PrimeCoordinates.PrimeFieldClosure p => (t : OnePoint (PrimeCoordinates.PrimeFieldClosure p)))).subset ?_)
       intro x hx
@@ -416,7 +416,7 @@ theorem scaled_depth_witness_of_pair_witness : ScaledDepthWitnessOfPairWitness :
         have h2 := SaturatedPairRestrictionLaw.combination_eq_of_agree_on_support hr hDataZ S (hUpdatePreserves (t' - u) (hframe u)) (hUpdatePreserves t' hw)
           (SaturatedPairRestrictionLaw.shear_sub_after_add_scaled_rows hinj β t' u w) he0
         beta_reduce
-        rw [LocalModels.ProjectiveFiltration.genericFiber_constantLift, (hB t hTNotMemBase t' (WittVector.teichmuller_coeff_zero p t)).1, ← h2]
+        rw [LocalModels.ProjectiveFiltration.eval_constantLift, (hB t hTNotMemBase t' (WittVector.teichmuller_coeff_zero p t)).1, ← h2]
         exact (ScaledDepthWitnessOfPairWitness.gram_shear_depth_of_tail_eq hr hDataZ (hframe u) hXY hd hr₁ j hr₂).symm
     have hza : ξ Z M a = theta • ξ Z M e ⊞₂ ξ Z M r := by
       conv_lhs => rw [hsplit]

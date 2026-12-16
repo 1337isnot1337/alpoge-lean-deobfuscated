@@ -166,7 +166,7 @@ theorem hermitianDomain2 {M : Fin (e + 1) → κ → ℤ} {n : ℕ} {H G : MvPol
   by_cases hPos40 : β < 0
   · refine ⟨o.1, o.2, .inl (norm_le_zero_iff.1 (le_of_forall_pos_le_add fun ε e0 => ?_))⟩
     have := (hDivMulLe.GradedRelations.hDist7 h hy (l := s) (β' := (Real.log ε - B) / k) fun i => by
-      rw [by_contra fun c => hPos40.not_ge ((z i).o153732 c)]; exact W.CramerKernelSpan.topPath).2 (RingEquiv.refl ℂ)
+      rw [by_contra fun c => hPos40.not_ge ((z i).nonneg_of_ne_zero c)]; exact W.CramerKernelSpan.topPath).2 (RingEquiv.refl ℂ)
     rwa [mul_div_cancel₀ _ (Nat.cast_ne_zero.2 hK6.ne'), add_sub_cancel, Real.exp_log e0, ← zero_add ε] at this
   rw [not_lt] at hPos40
   have ex : ∀ x : ℝ, x ≤ Real.exp x := fun x => by linarith [FurtherProperties.le_exp_sub_one x]

@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a closed sequence of planar support points approximating every directional
-support value while bounding projected variation by twice the corresponding width.
+For finite nonempty y and η > 0, proves closed-loop variation bounds and builds a
+closed sequence with supportFunction ≤ projection + η and variation ≤ twice the width.
 -/
 
 module
@@ -65,7 +65,7 @@ private theorem sin_mul_projection_identity (φ a b : ℝ) (e : EuclideanPlane) 
   ring
 
 omit [Fintype V] [Nonempty V] in
-theorem IsSupportPoint.lower_left_trace_eq_zero {y : V → EuclideanPlane} {φ a b : ℝ} {p q : EuclideanPlane} (hp :
+theorem IsSupportPoint.projection_anti_on_half_turn {y : V → EuclideanPlane} {φ a b : ℝ} {p q : EuclideanPlane} (hp :
     IsSupportPoint y a p) (hq : IsSupportPoint y b q) (ha : φ ≤ a) (hab : a < b)
     (hb : b ≤ φ + π) : directionalProjection φ q ≤ directionalProjection φ p := by
   rcases ha.eq_or_lt with rfl | ha'
@@ -99,15 +99,15 @@ private theorem abs_projection_sub_le_potential_sub {y : V → EuclideanPlane} {
   have hm : ∀ θ, -directionalProjection φ (P θ) ≤ supportFunction (Set.range y) (φ + π) := fun θ =>
     directional_projection_add_pi φ (P θ) ▸ projection_le_support (bounded_finite_range y) (hP θ).1 (φ + π)
   have hProjectionLeOfBLe : b ≤ φ → directionalProjection φ (P a) ≤ directionalProjection φ (P b) := fun h => by
-    have := (hP a).lower_left_trace_eq_zero (φ := φ - π) (hP b) (by linarith [hφ.2]) hab (by linarith)
+    have := (hP a).projection_anti_on_half_turn (φ := φ - π) (hP b) (by linarith [hφ.2]) hab (by linarith)
     have e := fun p => directional_projection_add_pi (φ - π) p
     rw [sub_add_cancel] at e
     rw [e, e]
     linarith
   have down : φ < a → b ≤ φ + π → directionalProjection φ (P b) ≤ directionalProjection φ (P a) := fun h h' =>
-      (hP a).lower_left_trace_eq_zero (hP b) h.le hab h'
+      (hP a).projection_anti_on_half_turn (hP b) h.le hab h'
   have hProjectionLeOfPiLt : φ + π < a → directionalProjection φ (P a) ≤ directionalProjection φ (P b) := fun h => by
-    have := (hP a).lower_left_trace_eq_zero (φ := φ + π) (hP b) h.le hab (by linarith [hφ.1])
+    have := (hP a).projection_anti_on_half_turn (φ := φ + π) (hP b) h.le hab (by linarith [hφ.1])
     rw [directional_projection_add_pi, directional_projection_add_pi] at this
     linarith
   have := hM a; have := hM b; have := hm a; have := hm b

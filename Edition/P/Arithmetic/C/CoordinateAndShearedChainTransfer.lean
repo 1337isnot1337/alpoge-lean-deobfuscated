@@ -48,28 +48,28 @@ theorem nondegenerate_shear_and_truncate {N : ℕ} [NeZero N] {E : SampleDomain 
 
 variable {l : ℝ≥0} {η : ℝ} {D : WeightedSupportSystem W}
 
-theorem scaled_level_up_fixed_by_stabilizer (L : OrderedLevels D η l) (growthLabelVertex : PrimeCoordinates.Orthogonal2 p η l) {j : ℕ} (hj : j ≤ n)
+theorem scaled_level_up_fixed_by_stabilizer (L : OrderedLevels D η l) (growthLabelVertex : PrimeCoordinates.WindowParams p η l) {j : ℕ} (hj : j ≤ n)
     {E : SampleDomain → ZMod (p ^ n)}
     (hE : Uniform2 E) : InFixedPolar (lowerScaleNN η l • (L.G j).up n E) ∧ Invariant2 E (lowerScaleNN η l • (L.G j).up n E) :=
   have h := ((L.good j).up_properties growthLabelVertex hj).1
-  ⟨(h.outputNode E hE).smul _, fixed_smul (h.eqv.perm_apply_eq_of_fixes_torsion hE) _⟩
+  ⟨(h.inFixedPolar E hE).smul _, fixed_smul (h.eqv.invariant_of_uniform hE) _⟩
 
 theorem split_common_generator_sum (hSumSplit7 : IndependentSumSplit) (hInterpolationSplit : InterpolationConstantSplit) (L : OrderedLevels D η l) {k : ℕ}
     {c : Fin k → ℤ}
     {E : SampleDomain → Fin (n + 1) → ZMod (p ^ n)} {Δ : Type} {Z : SampleDomain → Δ} {y : Fin k → W.M.F}
     (J : Fin n → W.M.F)
     (hIndexJ : ∀ a, J a = lowerScaleNN η l • (L.G (n - a)).up n fun ω => E ω a.castSucc)
-    (growthLabelVertex : PrimeCoordinates.Orthogonal2 p η l)
+    (growthLabelVertex : PrimeCoordinates.WindowParams p η l)
     (hc : Function.Injective fun a => (c a : ZMod p)) (hE : Uniform2 E) (hIndepEZ : Indep E Z)
     (hy : ∀ v, Invariant2 Z (y v))
-    (T : Finset (Fin n)) : hDataZ p c (fun v => coneSum T J ⊞₂ y v) 0 =
-        (k : ℝ≥0) • coneSum T J ⊞₂ hDataZ p c y 0 := by
+    (T : Finset (Fin n)) : fiberInterpInt p c (fun v => coneSum T J ⊞₂ y v) 0 =
+        (k : ℝ≥0) • coneSum T J ⊞₂ fiberInterpInt p c y 0 := by
   have hunif : ∀ b : Fin (n + 1), Uniform2 fun ω => E ω b :=
       fun b => Uniform2.one2 (E := fun α ω => E ω α) hE b
   have hPolarAndFixed : ∀ a, InFixedPolar (J a) ∧ Invariant2 (fun ω => E ω a.castSucc) (J a) := fun a => by
     rw [hIndexJ]; exact scaled_level_up_fixed_by_stabilizer L growthLabelVertex (Nat.sub_le n a) (hunif _)
   have hind : mutuallyIndep fun a (ω : SampleDomain) => E ω (Fin.castSucc a) :=
-    (nondegenerate_family_iff.1 (Uniform2.reindex3 (E := fun α ω => E ω α) hE (Fin.castSucc_injective n))).2
+    (uniform_family_iff.1 (Uniform2.reindex3 (E := fun α ω => E ω α) hE (Fin.castSucc_injective n))).2
   have hc' : Function.Injective fun a => ((c a : ℤ) : AlgebraicClosure (ZMod p)) := fun a b h =>
     hc ((algebraMap (ZMod p) (AlgebraicClosure (ZMod p))).injective
         (by rw [map_intCast, map_intCast]; exact h))
@@ -84,7 +84,7 @@ theorem split_common_generator_sum (hSumSplit7 : IndependentSumSplit) (hInterpol
           ⟨b.castSucc, Finset.mem_image_of_mem _ hb⟩
     have hy' : ∀ v, Invariant2 (pair2 (restrictCoordinates E (T.image Fin.castSucc)) Z) (y v) := fun v =>
       (hy v).mono fun _ _ e => (Prod.ext_iff.1 e).2
-    have hH : Invariant2 (pair2 (restrictCoordinates E (T.image Fin.castSucc)) Z) (hDataZ p c y 0) := fixed_by_stabilizer_eval_int hc' hy' 0
+    have hH : Invariant2 (pair2 (restrictCoordinates E (T.image Fin.castSucc)) Z) (fiberInterpInt p c y 0) := fixed_by_stabilizer_eval_int hc' hy' 0
     rw [hSumSplit7 hind (fun b => hPolarAndFixed b) (Finset.mem_insert_self a T), Finset.erase_insert ha]
     simp only [fun v => (dist_box_and_assoc_of_indep hi (hPolarAndFixed a).1 (hPolarAndFixed a).2 hT (hy' v)).2.symm]
     rw [hIndexJ a, hInterpolationSplit L growthLabelVertex (Nat.sub_le n a) hc (hunif _) hi (fun v => fixed_box hT (hy' v)) _ 0,
@@ -118,9 +118,9 @@ theorem coordinate_average (hSumSplit7 : IndependentSumSplit) (hInterpolationSpl
         (Prod.ext (funext fun b => congrFun (Prod.ext_iff.1 e).1 ⟨b, Finset.mem_insert_of_mem b.2⟩)
           (Prod.ext_iff.1 e).2)
   have hind : Indep (pair2 (fun ω => E ω i.castSucc) fun ω => E ω i.succ)
-      (pair2 (restrictCoordinates E (O.image Fin.castSucc)) Z) := (h₁₂.box_assoc2 (indep_of_complementary_coordinates hE hIndepEZ hsucc)).1
+      (pair2 (restrictCoordinates E (O.image Fin.castSucc)) Z) := (h₁₂.pair_reassoc (indep_of_complementary_coordinates hE hIndepEZ hsucc)).1
   have hPair : Uniform2 (pair2 (fun ω => E ω i.castSucc) fun ω => E ω i.succ) :=
-    nondegenerate_pair_iff.2 ⟨hunif _, hunif _, h₁₂.mono (fun _ _ e => e) fun _ _ e => (Prod.ext_iff.1 e).1⟩
+    uniform_pair_iff.2 ⟨hunif _, hunif _, h₁₂.mono (fun _ _ e => e) fun _ _ e => (Prod.ext_iff.1 e).1⟩
   obtain ⟨x, hx⟩ : ∃ x : ℤ → W.M.F, ∀ s, x s = lowerScaleNN η l • (L.G (n - (i + 1) + 1)).up n
       (linearCombo (fun ω => E ω i.castSucc) (fun ω => E ω i.succ) s) ⊞₂
         lowerScaleNN η l • (L.G (n - (i + 1))).up n fun ω => E ω i.succ := ⟨_, fun _ => rfl⟩
@@ -137,7 +137,7 @@ theorem coordinate_average (hSumSplit7 : IndependentSumSplit) (hInterpolationSpl
       linearCombo (fun ω => E ω i.castSucc) (fun ω => E ω i.succ) v :=
     fun v => by funext ω; simp [shearAndTruncate, linearCombo]
   have hFixedX : ∀ v, Invariant2 (pair2 (fun ω => E ω i.castSucc) fun ω => E ω i.succ) (x v) := fun v => by
-    have hS := ((nondegenerate_family_iff (E := fun a ω => shearAndTruncate E i v ω a)).1 (nondegenerate_shear_and_truncate hE i v)).1 i
+    have hS := ((uniform_family_iff (E := fun a ω => shearAndTruncate E i v ω a)).1 (nondegenerate_shear_and_truncate hE i v)).1 i
     rw [hln] at hS
     rw [hx]
     refine fixed_box ((scaled_level_up_fixed_by_stabilizer L growthLabelVertex (by omega) hS).2.mono fun ω ω' e => ?_)
@@ -145,7 +145,7 @@ theorem coordinate_average (hSumSplit7 : IndependentSumSplit) (hInterpolationSpl
     simp only [linearCombo, pair2, Prod.mk.injEq] at e ⊢
     rw [e.1, e.2]
   have hsplit : ∀ v : ℤ, InFixedPolar (x v) ∧ scaledLevelSum L n (shearAndTruncate E i v) = x v ⊞₂ coneSum O J := fun v => by
-    obtain ⟨hS, hFix⟩ := (nondegenerate_family_iff (E := fun a ω => shearAndTruncate E i v ω a)).1 (nondegenerate_shear_and_truncate hE i v)
+    obtain ⟨hS, hFix⟩ := (uniform_family_iff (E := fun a ω => shearAndTruncate E i v ω a)).1 (nondegenerate_shear_and_truncate hE i v)
     obtain ⟨selectedCoordinates, hSelectedCoordinatesEq⟩ : ∃ selectedCoordinates : Fin n → W.M.F, selectedCoordinates = fun a : Fin n =>
         lowerScaleNN η l • (L.G (n - a)).up n fun ω => shearAndTruncate E i v ω a :=
       ⟨_, rfl⟩
@@ -196,7 +196,7 @@ theorem coordinate_average (hSumSplit7 : IndependentSumSplit) (hInterpolationSpl
   have hc' : Function.Injective fun a => ((c a : ℤ) : AlgebraicClosure (ZMod p)) := fun a b h =>
     hc ((algebraMap (ZMod p) (AlgebraicClosure (ZMod p))).injective
         (by rw [map_intCast, map_intCast]; exact h))
-  have hH : Invariant2 Z (hDataZ p c y 0) := fixed_by_stabilizer_eval_int hc' hy 0
+  have hH : Invariant2 Z (fiberInterpInt p c y 0) := fixed_by_stabilizer_eval_int hc' hy 0
   have hFixedY : ∀ v, Invariant2 (pair2 (restrictCoordinates E (O.image Fin.castSucc)) Z) (coneSum O J ⊞₂ y v) := fun v =>
     fixed_box hPartitionFixed ((hy v).mono fun _ _ e => (Prod.ext_iff.1 e).2)
   have hMain := hLineSplit L growthLabelVertex (by omega) hk hc hPair hind hFixedY hx 0
@@ -206,7 +206,7 @@ theorem coordinate_average (hSumSplit7 : IndependentSumSplit) (hInterpolationSpl
       funext fun v => hTranslatedAddFixed _ _ (hy v), hMain.1,
           split_common_generator_sum hSumSplit7 hInterpolationSplit L J hIndexJ growthLabelVertex hc hE hIndepEZ hy O,
     hTranslatedAddFixed 0 _ (fixed_smul hH _), smul_box, smul_box, smul_smul, inv_mul_cancel₀ hKNe, one_smul]
-  refine (dist_box_eq_of_compatible _ _ _ _).trans ?_
+  refine (dist_box_le_add_dist _ _ _ _).trans ?_
   rw [dist_self, add_zero,
     show x 0 = (k : ℝ≥0)⁻¹ • (k : ℝ≥0) • x 0 by
       rw [smul_smul, inv_mul_cancel₀ hKNe, one_smul], dist_smul_smul2,
@@ -215,18 +215,18 @@ theorem coordinate_average (hSumSplit7 : IndependentSumSplit) (hInterpolationSpl
   have hEtaT : η * t ^ 2 ≤ 1 := by
     calc η * t ^ 2 ≤ t⁻¹ ^ 2 * t ^ 2 := by gcongr
       _ = 1 := by field_simp
-  have hsq : dist (hDataZ p c (fun v => x (c v)) 0) ((k : ℝ≥0) • x 0) ^ 2 * t ^ 2 ≤ (2 * k) ^ 2 := by
+  have hsq : dist (fiberInterpInt p c (fun v => x (c v)) 0) ((k : ℝ≥0) • x 0) ^ 2 * t ^ 2 ≤ (2 * k) ^ 2 := by
     rw [hMain.2, upperWindow, lo]
     have hLSqLe : (l : ℝ) ^ 2 ≤ (k : ℝ) ^ 2 := pow_le_pow_left₀ l.2 hlk 2
     calc (((l : ℝ) * (1 + η / 2)) ^ 2 - ((l : ℝ) * (1 - η / 4)) ^ 2) * t ^ 2 =
           ((l : ℝ) ^ 2 * (η * t ^ 2)) * (3 / 2 + 3 * η / 16) := by ring
       _ ≤ ((l : ℝ) ^ 2 * 1) * 2 := mul_le_mul (mul_le_mul_of_nonneg_left hEtaT (sq_nonneg _))
-          (by linarith [growthLabelVertex.eta_lt_quarter]) (by linarith [growthLabelVertex.hEtaNonneg3]) (by positivity)
+          (by linarith [growthLabelVertex.eta_lt_quarter]) (by linarith [growthLabelVertex.eta_pos]) (by positivity)
       _ ≤ (2 * k) ^ 2 := by nlinarith
-  have hDistInterp : dist (hDataZ p c (fun v => x (c v)) 0) ((k : ℝ≥0) • x 0) ≤ 2 * k / t := by
+  have hDistInterp : dist (fiberInterpInt p c (fun v => x (c v)) 0) ((k : ℝ≥0) • x 0) ≤ 2 * k / t := by
     rw [le_div_iff₀ ht]
-    nlinarith [dist_nonneg (x := hDataZ p c (fun v => x (c v)) 0) (y := (k : ℝ≥0) • x 0)]
-  calc (k : ℝ)⁻¹ * dist (hDataZ p c (fun v => x (c v)) 0) ((k : ℝ≥0) • x 0) ≤ (k : ℝ)⁻¹ * (2 * k / t) :=
+    nlinarith [dist_nonneg (x := fiberInterpInt p c (fun v => x (c v)) 0) (y := (k : ℝ≥0) • x 0)]
+  calc (k : ℝ)⁻¹ * dist (fiberInterpInt p c (fun v => x (c v)) 0) ((k : ℝ≥0) • x 0) ≤ (k : ℝ)⁻¹ * (2 * k / t) :=
         mul_le_mul_of_nonneg_left hDistInterp (by positivity)
     _ = 2 / t := by field_simp
 
@@ -253,7 +253,7 @@ theorem dist_finsetBoxSum_le_sum_dist {X σ : Type} [MetricSpace X] [MetricCone 
   | nil => simp
   | cons a l ih =>
     simp only [List.map_cons, List.foldr_cons, List.sum_cons]
-    exact (dist_box_eq_of_compatible _ _ _ _).trans (add_le_add le_rfl ih)
+    exact (dist_box_le_add_dist _ _ _ _).trans (add_le_add le_rfl ih)
 
 theorem nondegenerate_coord3 {k N : ℕ} [NeZero N] {E : SampleDomain → Fin k → ZMod N} (hE : Uniform2 E) (a : Fin k) :
     Uniform2 fun ω => E ω a :=
@@ -312,7 +312,7 @@ theorem chain_name_ne_of_index_ne {n : ℕ} {q : ℕ → ℕ} [∀ i, NeZero (q 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense]
 
 theorem smul_transfer {n : ℕ} {l : ℝ≥0} {η : ℝ} {D : WeightedSupportSystem W} (L : OrderedLevels D η l)
-    (h : PrimeCoordinates.Orthogonal2 p η l)
+    (h : PrimeCoordinates.WindowParams p η l)
     {F : SampleDomain → Fin n → ZMod (p ^ n)} (hF : Uniform2 F) (g : RenamingGroup) : g • scaledLevelSum L n F =
         scaledLevelSum L n (rename2 g F) := by
   rw [scaledLevelSum, scaledLevelSum, smul_finset_box_sum]
@@ -321,7 +321,7 @@ theorem smul_transfer {n : ℕ} {l : ℝ≥0} {η : ℝ} {D : WeightedSupportSys
   rfl
 
 theorem scaled_level_dist_le_half {n : ℕ} {l θ R : ℝ≥0} {t J η : ℝ} {D : WeightedSupportSystem W} (L : OrderedLevels D η l)
-    (h : PrimeCoordinates.Orthogonal2 p η l) (hN : CutParameters p n l θ R t J) {j : ℕ} (hj : j ≤ n)
+    (h : PrimeCoordinates.WindowParams p η l) (hN : CutParameters p n l θ R t J) {j : ℕ} (hj : j ≤ n)
     {A C : SampleDomain → ZMod (p ^ n)}
     (hA : Uniform2 A) (hC : Uniform2 C) (hτ : prob (fun ω => A ω ≠ C ω) ≤ 2 * J⁻¹ ^ 3) :
     dist (lowerScaleNN η l • (L.G j).up n A) (lowerScaleNN η l • (L.G j).up n C) ≤ 1 / 2 := by
@@ -344,7 +344,7 @@ theorem scaled_level_dist_le_half {n : ℕ} {l θ R : ℝ≥0} {t J η : ℝ} {D
     rw [lowerScaleNN, Real.coe_toNNReal']
     refine max_le ?_ l.2
     unfold lo
-    nlinarith [h.hEtaNonneg3, l.2]
+    nlinarith [h.eta_pos, l.2]
   have hsq : √(Real.binEntropy (2 * J⁻¹ ^ 3) + 2 * J⁻¹ ^ 3 * Real.log
       (Fintype.card (ZMod (p ^ n)))) ≤
       √(Real.binEntropy (2 * J⁻¹ ^ 3) + 2 * J⁻¹ ^ 3 * J) :=
@@ -389,7 +389,7 @@ theorem shifted_box_estimate : ShearedChainTransferBound := by
     rw [hVertexLeft, hVertexRight] at this
     exact this
   have hDetermined : ∀ a : ℕ, a ≤ n → determinedBy (c.X a) (restrictTo I) := fun a ha =>
-    RenamingInvariance.pair_index_mutual_dependence ((coord_dependsOn_singleton _ _).mono
+    RenamingInvariance.determinedBy_restrictTo_of_dependsOn ((coord_dependsOn_singleton _ _).mono
       (Finset.coe_subset.2 (Finset.singleton_subset_iff.2 (hI a ha))))
   have hXs : ∀ {k : ℕ} (f : Fin k → ℕ), (∀ a, f a ≤ n) →
       determinedBy (fun ω a => project2 (p ^ n) (lift2 (c.X (f a))) ω) (restrictTo I) := fun f hf ω ω' e =>
@@ -401,7 +401,7 @@ theorem shifted_box_estimate : ShearedChainTransferBound := by
     TowerApproximation.indep_of_determined_left hF2 fun ω ω' e => by unfold shearAndTruncate; rw [e]
   have hDetInverse : determinedBy (restrictTo I) (rename2 g⁻¹ (restrictTo I)) := by
     have d : determinedBy (rename2 g (restrictTo I)) (restrictTo I) :=
-      RenamingInvariance.pair_index_mutual_dependence (Locality.dependsOn_rename hRenaming fun ω ω' e =>
+      RenamingInvariance.determinedBy_restrictTo_of_dependsOn (Locality.dependsOn_rename hRenaming fun ω ω' e =>
         funext fun m => e m (Finset.mem_coe.2 m.2))
     simpa only [inv_rename_cancel] using EquivariantIndependence.determinedBy_rename d g⁻¹
   have hF : Uniform2 (rename2 g⁻¹ (shearAndTruncate E i v)) := hB.rename2 g⁻¹

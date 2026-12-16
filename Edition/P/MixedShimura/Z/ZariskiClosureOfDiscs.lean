@@ -66,7 +66,7 @@ end N
 open N
 
 theorem curve_atypicality_holds (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (k : Inputs2) (b : factorization3) (a : hasModularRealizations) : CurveAtypicalityStatement := fun g =>
-    FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (b.frobBase g) (b.frobStep g)) (a.hPowResult g))
+    EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (b.frobBase g) (b.frobStep g)) (a.hPowResult g))
     fun M _ ⟨⟨⟨c, 𝒯, hg⟩, ha⟩, as⟩ r 𝔲 D V Z T₁ hV hT₁ hO hOrth hn hr => by
   obtain ⟨c₀, hc⟩ := ((b.hMLeB2 g r M c 𝒯 hg).off _ hO.1).2 none
   obtain ⟨i₀, hi⟩ := Function.ne_iff.1 (D.discriminant_ne_zero_of_adjoint hO.1)

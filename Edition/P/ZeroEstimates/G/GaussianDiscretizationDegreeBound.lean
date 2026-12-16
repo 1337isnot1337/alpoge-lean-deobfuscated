@@ -55,7 +55,7 @@ theorem abs_shifted_ceil_sub_le {δ : ℝ} (θ b : ℝ) (h : 0 < δ) : |θ + δ 
   rw [abs_le]; constructor <;> nlinarith
 
 open Classical in
-theorem finite_basic_truncate_discretize {x : PartitionPath CoordSlot} (hx : x.IsAdapted2) {δ : ℝ} (θ : ℝ) (h : 0 < δ) (a : ℝ≥0) :
+theorem finite_basic_truncate_discretize {x : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) {δ : ℝ} (θ : ℝ) (h : 0 < δ) (a : ℝ≥0) :
     A.isFiniteBasic (((A.F x).discretize δ θ h).truncate2 a) := by
   constructor
   · apply Set.Finite.subset (insert ⊤ (insert ⊥ ((Finset.Icc ⌈(-(a : ℝ) - θ) / δ⌉ ⌈((a : ℝ) - θ) / δ⌉).image
@@ -80,7 +80,7 @@ theorem finite_basic_truncate_discretize {x : PartitionPath CoordSlot} (hx : x.I
     · exact generated_of_mem ⟨x, _, hx, rfl⟩
     · exact generated_of_mem (bot_mem_basicSubs A)
 
-theorem neg_deg_discretized_step_le {x : PartitionPath CoordSlot} (hx : x.IsAdapted2) {δ : ℝ} (θ : ℝ) (h : 0 < δ) (a : ℝ≥0)
+theorem neg_deg_discretized_step_le {x : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) {δ : ℝ} (θ : ℝ) (h : 0 < δ) (a : ℝ≥0)
     (b : ℝ) : -d.deg ((((A.F x).discretize δ θ h).truncate2 a).step b) ≤
       (3 + 4 * √gaussianFourthMoment) * (1 + (b / (x.norm + δ)) ^ 2)⁻¹ := by
   have hK : 0 ≤ (3 + 4 * √gaussianFourthMoment) * (1 + (b / (x.norm + δ)) ^ 2)⁻¹ := by positivity

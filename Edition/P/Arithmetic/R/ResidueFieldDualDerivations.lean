@@ -245,7 +245,7 @@ theorem residue_field_has_model (X : ImportedModel L K) (b : Fin (X.M + 1)) (q :
     | mul y w hy hw h1 h2 =>
       have : (⟨y * w, hsub _ (mul_mem hy hw)⟩ : O) = ⟨y, hsub _ hy⟩ * ⟨w, hsub _ hw⟩ := rfl
       rw [this, map_mul]; exact mul_mem h1 h2
-  refine ⟨{ M := X.M + 1, x := x', x_zero := rfl, x_ne := ?_, auxProof := ?_ }⟩
+  refine ⟨{ M := X.M + 1, x := x', x_zero := rfl, x_ne := ?_, coordinatesGenerateField := ?_ }⟩
   · intro j
     refine Fin.cases one_ne_zero (fun j => ?_) j
     by_cases h : c j = 0 <;> simp [x', h]

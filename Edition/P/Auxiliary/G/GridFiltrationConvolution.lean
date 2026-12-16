@@ -1,6 +1,6 @@
 /- Reading edition
-Expresses convolution of bounded grid filtrations through integer samples, evaluates
-integrals of ceiling step functions and bounds the size of a suitable dyadic grid.
+For δ > 0, integrates finite-support f ⌈a/δ⌉ and discretizes GridBounded ⊞₂,
+reparametrizes ⊞₂, and for x ≥ 1 finds 2^q ≥ 2⌊x⌋₊ with 2^q(q+1) ≤ 24x log(2x).
 -/
 
 module
@@ -47,7 +47,7 @@ variable {L : Type} [CompleteValuedLattice L] {y z : Filtration2 L} {δ R R' : �
 theorem Filtration2.box_step_reparametrize {y' z' : Filtration2 L} {φ ψ : ℝ → ℝ} (θ : ℝ ≃o ℝ) (hφ : Function.Surjective φ)
     (hy : ∀ a, y'.step a = y.step (φ a)) (hz : ∀ b, z'.step b = z.step (ψ b))
     (h : ∀ c a, ψ (c - a) = θ c - φ a) (c : ℝ) : (y' ⊞₂ z').step c = (y ⊞₂ z).step (θ c) := by
-  rw [Filtration2.box_step_eq_iSup_int, Filtration2.box_step_eq_iSup_int]
+  rw [Filtration2.box_step_eq_iInf_iSup_inf, Filtration2.box_step_eq_iInf_iSup_inf]
   refine θ.surjective.iInf_congr θ fun c' => ?_
   simp only [Set.mem_Iio, θ.lt_iff_lt, hy, hz, h]
   exact iInf_congr fun _ => (hφ.iSup_comp fun a => y.step a ⊓ z.step (θ c' - a)).symm
@@ -87,7 +87,7 @@ theorem box_step_eq_discrete_conv (hδ : 0 < δ) (hy : GridBounded y δ R) (hz :
     · rw [hz.step_sub_grid_eq_ceil_sub hδ]
       exact LatticeConvolution.inf_le_conv (hy.sample_bounds_and_top hδ le_rfl).1 hStepAnti _ _
     · exact le_iSup_of_le (j * δ) (by rw [hz.step_sub_grid_eq_ceil_sub hδ])
-  rw [Filtration2.box_step_eq_iSup_int]
+  rw [Filtration2.box_step_eq_iInf_iSup_inf]
   simp only [hsup]
   refine le_antisymm ?_ (le_iInf₂ fun c' hc' => Finset.sup_mono_fun fun j _ => inf_le_inf_left _ (hStepAnti ?_))
   · obtain ⟨c', h₁, h₂⟩ := exists_between ((lt_div_iff₀ hδ).1 (Int.ceil_eq_iff.1 (rfl : ⌈c / δ⌉ = _)).1)
@@ -96,7 +96,7 @@ theorem box_step_eq_discrete_conv (hδ : 0 < δ) (hy : GridBounded y δ R) (hz :
     exact iInf₂_le_of_le c' h₂ (by rw [this])
   · exact sub_le_sub_right (Int.ceil_mono (div_le_div_of_nonneg_right (le_of_lt hc') hδ.le)) j
 
-theorem topPath : GridBounded (0 : Filtration2 L) 1 0 := by
+theorem zero : GridBounded (0 : Filtration2 L) 1 0 := by
   refine ⟨fun a => ?_, by simp [Filtration2.zero_step], fun a ha => by simp [Filtration2.zero_step, ha]⟩
   have : ((⌈a⌉ : ℤ) : ℝ) ≤ 0 ↔ a ≤ 0 := by rw [Int.cast_nonpos, Int.ceil_nonpos]
   simp [Filtration2.zero_step, this]

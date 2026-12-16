@@ -9,8 +9,8 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.G
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
-open AuxiliaryTheory.CoordinateModels (LatticeExpression ExponentVector InfiniteDepthScaling)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
+open AuxiliaryTheory.CoordinateModels (LatticeExpression PrimePowerPredicate InfiniteDepthScaling)
 
 namespace ConstraintReduction
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
@@ -47,7 +47,7 @@ theorem zero_has_log_budget_below {R : GrowthScale} {τ : ι → ℝ≥0} (hτ :
     simp
   rw [e]
   have e' : R.budget (fun _ => (0 : ℝ)) = 0 := by
-    simp only [GrowthScale.budget, GrowthScale.ultralimitFiltration, zero_div]
+    simp only [GrowthScale.budget, GrowthScale.realUltralimit, zero_div]
     exact tendsto_const_nhds.limUnder_eq
   rw [e']
   exact_mod_cast hτ l
@@ -125,10 +125,10 @@ end Map
 
 theorem map_expanded_constraints (s : InfiniteDepthScaling) {U V V' : Type} [Zero V] [Zero V'] (f : V → V') (hf : f 0 = 0) (Y : U → V)
     (x : LatticeExpression (Constraint ι U)) :
-    (x.compose_sum fun a => InfiniteDepthScaling.S dep s (mapConstraint Y a)).map (StageDatum.map f) =
-      x.compose_sum fun a => InfiniteDepthScaling.S dep s (mapConstraint (fun v => f (Y v)) a) := by
+    (x.substituteAtoms fun a => InfiniteDepthScaling.S dep s (mapConstraint Y a)).map (StageDatum.map f) =
+      x.substituteAtoms fun a => InfiniteDepthScaling.S dep s (mapConstraint (fun v => f (Y v)) a) := by
   rw [LatticeExpression.map, LatticeExpression.compose_compose]
-  refine congrArg (LatticeExpression.compose_sum · x) (funext fun a => ?_)
+  refine congrArg (LatticeExpression.substituteAtoms · x) (funext fun a => ?_)
   have e : mapConstraint (fun v => f (Y v)) a = mapConstraint f (mapConstraint Y a) := by cases a <;> rfl
   rw [e, ← map_constraint_stage s f hf]
   rfl
@@ -137,15 +137,15 @@ theorem crtSplit_zero (i m : ℕ) : reduceAt i m (0 : ι → IntegerSequence) = 
   funext l
   simp [reduceAt]
 
-theorem eventually_rel_eval_sub_reduction_le {X : ExponentVector} {R : GrowthScale} {τ : ι → ℝ≥0} (W : InfiniteDepthModel dep X R τ) (s : InfiniteDepthScaling) [Nonempty ι]
+theorem eventually_rel_eval_sub_reduction_le {X : PrimePowerPredicate} {R : GrowthScale} {τ : ι → ℝ≥0} (W : InfiniteDepthModel dep X R τ) (s : InfiniteDepthScaling) [Nonempty ι]
     (hd : ∀ l, 0 < dep l) (h0 : Admissible3 R τ 0) {V : Type} {Y : V → ι → IntegerSequence} (hY : ∀ v, Admissible3 R τ (Y v)) {k : ℕ}
     {q : LatticeExpression (Constraint ι V) × LatticeExpression (Constraint ι V)} (hq : q.1.everyAtom (Constraint.withinBounds k) ∧ q.2.everyAtom (Constraint.withinBounds k)) {δ : ℝ}
     (hδ : 0 < δ) :
     ∀ᶠ p in R.indexedPrimeFilter, |ValuedLattice.rel (W.eval s Y q.1) (W.eval s Y q.2) -
       ValuedLattice.rel (evalConstraintExpr s (W.ζ p) (W.E p) (W.σ p) (fun v l => Y v l p.1) q.1)
         (evalConstraintExpr s (W.ζ p) (W.E p) (W.σ p) (fun v l => Y v l p.1) q.2)| ≤ δ := by
-  have hEventually30 := W.red (q.1.compose_sum fun a => InfiniteDepthScaling.S dep s (mapConstraint Y a)) (q.2.compose_sum fun a => InfiniteDepthScaling.S dep s (mapConstraint Y a))
-    (hq.1.compose_sum fun _ ha => constraint_atoms_bounded_nonzero s hd h0 hY ha) (hq.2.compose_sum fun _ ha => constraint_atoms_bounded_nonzero s hd h0 hY ha)
+  have hEventually30 := W.red (q.1.substituteAtoms fun a => InfiniteDepthScaling.S dep s (mapConstraint Y a)) (q.2.substituteAtoms fun a => InfiniteDepthScaling.S dep s (mapConstraint Y a))
+    (hq.1.substituteAtoms fun _ ha => constraint_atoms_bounded_nonzero s hd h0 hY ha) (hq.2.substituteAtoms fun _ ha => constraint_atoms_bounded_nonzero s hd h0 hY ha)
   filter_upwards [Metric.tendsto_nhds.1 hEventually30 δ hδ] with p hp
   rw [map_expanded_constraints s _ (crtSplit_zero _ _), map_expanded_constraints s _ (crtSplit_zero _ _), Real.dist_eq, abs_sub_comm] at hp
   exact hp.le
@@ -153,7 +153,7 @@ theorem eventually_rel_eval_sub_reduction_le {X : ExponentVector} {R : GrowthSca
 end ConstraintReduction
 
 open ConstraintReduction in
-theorem limit_comparison_of_stage_comparison (X : ExponentVector) : LimitComparisonOfStageComparison X := by
+theorem limit_comparison_of_stage_comparison (X : PrimePowerPredicate) : LimitComparisonOfStageComparison X := by
   intro hD R ι _ _ dep τ W k V Y 𝒲 η hNonzero hKCondition hτ hY hFamilyCondition hη
   have hd : ∀ l, 0 < dep l := fun l => (hKCondition l).1
   have h0 : Admissible3 R τ 0 := zero_has_log_budget_below hτ

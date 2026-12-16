@@ -29,9 +29,9 @@ theorem _root_.ArithmeticCore.canTransfer.exists_rat_indexed_cut_approx (hA : De
     D ≤ s.J → H (restrictTo I) ≤ s.t ^ 2 → θ ≤ 2 * s.lam →
     ∃ w, IsRat d w (3 * R + 2 * s.lam * s.t ^ 2 + 16) (3 * D + s.lam ^ C') ∧
       norm2 w ≤ ∑ v, norm2 (y v) + 2 * s.lam * √(H (restrictTo I)) + 8 ∧
-      ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => ∀ yb : Fin 3 → (A.res p.1).M.F,
-        dist (A.restrictValue p.1 w) (hDataZ (K := AlgebraicClosure (ZMod p.1)) p.1 (fun v => (sampleDegrees v : ℤ)) yb 6 ⊞₂
-          θ • indexElement (A.res p.1) I) ≤ ∑ v, dist (A.restrictValue p.1 (y v)) (yb v) + 15) := by
+      ForMostGoodPrimes (s.invLambdaPow c) fun p : PrimeInDyadicInterval C₀ s.J => ∀ yb : Fin 3 → (A.res p.1).M.F,
+        dist (A.reduceFiltration p.1 w) (fiberInterpInt (K := AlgebraicClosure (ZMod p.1)) p.1 (fun v => (sampleDegrees v : ℤ)) yb 6 ⊞₂
+          θ • indexElement (A.res p.1) I) ≤ ∑ v, dist (A.reduceFiltration p.1 (y v)) (yb v) + 15) := by
   obtain ⟨C₁, hCOneSpec, hCOneBound⟩ := ArithmeticCore.canTransfer.exists_rat_threePoint_approx hA h₀ (c + 3) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   obtain ⟨C₂, hCTwoSpec, neg⟩ := ArithmeticCore.canTransfer.exists_rat_approx_indexElement hA (c + 3) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   obtain ⟨C₃, hCThreeSpec, box⟩ := ArithmeticCore.canTransfer.exists_rat_approx_add_reduction hA h₀ (c + 3) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
@@ -77,7 +77,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_rat_indexed_cut_approx (hA : De
     have hSmulNormBound : norm2 (θ • indexElement A.toEquivariantModel I) ≤ 2 * s.lam * √(H (restrictTo I)) := by
       rw [normOf_smul, hIndexNormEq]
       gcongr
-    have := dist_box_eq_of_compatible h (θ • n₀) 0 0
+    have := dist_box_le_add_dist h (θ • n₀) 0 0
     rw [box_zero] at this
     unfold norm2 at hRatioHeight hSmulNormBound ⊢
     linarith [dist_triangle w (h ⊞₂ θ • n₀) 0, dist_triangle (θ • n₀) (θ • indexElement A.toEquivariantModel I) 0, hInvLambdaPowLeOne (c + 3)]
@@ -85,6 +85,6 @@ theorem _root_.ArithmeticCore.canTransfer.exists_rat_indexed_cut_approx (hA : De
     linarith [anti (show c + 0 + 1 ≤ c + 3 by omega)]
   · have h₃ := (lipschitz_reduce p.1 _ _).trans hSmulDistLeOne
     rw [ArithmeticModel.reduce_smul p.1 θ (indexElement _ I), reduce_indexElement] at h₃
-    refine (dist_triangle _ _ _).trans ((add_le_add h₂ ((dist_box_eq_of_compatible _ _ _ _).trans (add_le_add (h₁ yb) h₃))).trans ?_)
+    refine (dist_triangle _ _ _).trans ((add_le_add h₂ ((dist_box_le_add_dist _ _ _ _).trans (add_le_add (h₁ yb) h₃))).trans ?_)
     linarith [hInvLambdaPowLeOne (c + 3)]
 end AuxiliaryTheory.PrimeCoordinates.Lift

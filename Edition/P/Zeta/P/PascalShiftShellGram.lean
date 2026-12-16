@@ -23,9 +23,9 @@ variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n r : 
 
 def isRowMonotoneWeight (a : Fin (r + 1) × Fin n → ℝ≥0) : Prop :=
   ∀ α γ : Fin (r + 1), α ≤ γ → ∀ k,
-    AuxiliaryTheory.EffectiveMixedShimuraModelForm.level2 (fun j => a (α, j)) k ≤ AuxiliaryTheory.EffectiveMixedShimuraModelForm.level2 (fun j => a (γ, j)) k
+    AuxiliaryTheory.GrowthScaleModels.level2 (fun j => a (α, j)) k ≤ AuxiliaryTheory.GrowthScaleModels.level2 (fun j => a (γ, j)) k
 
-variable {ζ : AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {ξ : WittMatrixFiltrationFamily W n} {κ : ℝ} {Z : Fin (r + 1) → SampleDomain → ZMod (p ^ n)}
+variable {ζ : AuxiliaryTheory.GrowthScaleModels.PrimePowerCombination W n} {ξ : WittMatrixFiltrationFamily W n} {κ : ℝ} {Z : Fin (r + 1) → SampleDomain → ZMod (p ^ n)}
 
 theorem updateRow_add_later_rows_invariant (hξ : IsCompatibleWittMatrixExtension ζ ξ κ) (hDataZ : Uniform2 fun ω α => Z α ω) {a : Fin (r + 1) × Fin n → ℝ≥0}
     (ha : isRowMonotoneWeight a) {w : Matrix (Fin (r + 1)) (Fin (r + 1)) (WittRing2 p)} (hw : IsUnit w.det) (α : Fin (r + 1))
@@ -120,7 +120,7 @@ theorem telescope_antitone_diff_sum {f : ℕ → ℝ≥0} (hf : Antitone f) (l :
     · rw [if_neg h, max_eq_left (by omega : n ≤ l), max_eq_left (by omega : n + 1 ≤ l), tsub_self, add_zero]
 
 theorem shift_increment_profile_eq {m : ℕ} {c : Fin (r + 1) → ℕ → ℝ≥0} (hc : IsTruncatedAntitone (m + 1) c) (i : Fin (r + 1)) (l : ℕ) :
-    AuxiliaryTheory.EffectiveMixedShimuraModelForm.level2 (fun j : Fin (m + 1) => shiftIncrement (m + 1) c (i, j)) l = c i l := by
+    AuxiliaryTheory.GrowthScaleModels.level2 (fun j : Fin (m + 1) => shiftIncrement (m + 1) c (i, j)) l = c i l := by
   have h := telescope_antitone_diff_sum (hc.1 i) l (m + 1)
   rw [hc.2 i (max l (m + 1)) (le_max_right l (m + 1)), tsub_zero] at h
   exact (Fin.sum_univ_eq_sum_range (fun j => if l ≤ j then c i j - c i (j + 1) else 0) (m + 1)).trans h

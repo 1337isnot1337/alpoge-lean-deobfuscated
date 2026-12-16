@@ -74,7 +74,7 @@ theorem exists_geometric_base_change_index (M0 : 0 < M) {T T' : CoordinateFamily
 set_option maxHeartbeats 600000 in
 theorem statement_of_curve_inputs (hBase49 : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (h0 : GlobalSections2) : NonsplitPlaceCountAssembly := by
   intro lw hC h1 hFrobeniusCondition hFrobeniusAux hSigmaTransport wt hM _ g
-  refine FrobeniusData.mono (lw g) fun M M0 lw r => ?_
+  refine EventuallyOnPositiveMultiples.mono (lw g) fun M M0 lw r => ?_
   classical
   obtain ⟨m, I, hI⟩ := exists_refinement_witness_index g r M
   obtain ⟨C, c, hC⟩ := hC g r M m lw

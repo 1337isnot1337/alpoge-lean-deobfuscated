@@ -13,7 +13,7 @@ public import P.Auxiliary.U.UltrafilterProcessLawFramework
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 inductive Place2
   | fin (u : ℕ → ℕ)
@@ -210,4 +210,4 @@ end HeightEstimateModel
 noncomputable def firstErrorBound (n r : ℕ) : ℝ := √(32 * n / r + 64 * n ^ 2 / r ^ 2)
 noncomputable def secondErrorBound (n r : ℕ) : ℝ := 3 * √(8 * firstErrorBound n r + 4 * firstErrorBound n r ^ 2)
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

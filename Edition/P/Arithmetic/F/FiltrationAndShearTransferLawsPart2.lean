@@ -8,16 +8,16 @@ import P.Arithmetic.V.ValueContextAndTransvectionHypothesesPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
-def FrameReductionEstimates : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q →
+def FrameReductionEstimates : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q →
   4000 ≤ t ∧ t ^ 20 ≤ (S.lam : ℝ) ∧ (S.lam : ℝ) * t ^ 29 ≤ J ^ (1 / 10 : ℝ) ∧ t ^ (b + 30) ≤ J ^ (1 / 10 : ℝ) ∧
     Real.exp (-t) ≤ J⁻¹
-def frameNumericalBounds : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q → (frameValueContext S b J t Q).Admissible6
-def frameBoundedRepresentationExistence : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q → (frameValueContext S b J t Q).hasBoundedWittRepresentatives
-def framePrimePowerTransvectionControl : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q → (frameValueContext S b J t Q).hasPrimePowerTransvectionControl
-def frameShiftedTransvectionBound : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q → (frameValueContext S b J t Q).hasShiftedTransvectionBound
+def frameNumericalBounds : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q → (frameValueContext S b J t Q).Admissible6
+def frameBoundedRepresentationExistence : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q → (frameValueContext S b J t Q).hasBoundedWittRepresentatives
+def framePrimePowerTransvectionControl : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q → (frameValueContext S b J t Q).hasPrimePowerTransvectionControl
+def frameShiftedTransvectionBound : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ), FrameReduction S b C J t Q → (frameValueContext S b J t Q).hasShiftedTransvectionBound
 
 structure BoundedFiltrationLaws {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (K : ValueContext d n) : Prop where
   low : ∀ c y, K.HasScaledBounds c y → c ≤ K.Q ^ 60 → K.S.ActiveKeysBounded y

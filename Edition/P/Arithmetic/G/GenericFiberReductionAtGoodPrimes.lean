@@ -9,23 +9,23 @@ import P.Arithmetic.L.LimitEstimatesAndPrimeSystemRequirements
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.DegreeEstimate
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
 
 theorem sum_degree_eq_card_mul_degree {A : ArithmeticModel} (d : DegreeTheory A) {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable} {α γ : σ}
     {y : A.M.F} {ρ k H : ℕ} {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') :
     ∑ v, d.D (F.E.z v) = k * d.D y := by
   have h : ∀ v, d.D (F.E.z v) = d.D y := by
     intro v
-    have e := d.D_modularAction (F.g v)⁻¹ (F.E.fin v)
+    have e := d.D_actOn (F.g v)⁻¹ (F.E.fin v)
     rw [F.component2 v] at e ⊢
-    have back : A.toEquivariantModel.modularAction (F.g v)⁻¹ (F.g v • y) = y := inv_smul_smul (F.g v) y
+    have back : A.toEquivariantModel.actOn (F.g v)⁻¹ (F.g v • y) = y := inv_smul_smul (F.g v) y
     rw [back] at e
     exact e.symm
   simp [h]
 
 theorem total_radius_eq_card_mul_radius {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable} {α γ : σ}
     {y : A.M.F} {ρ k H : ℕ} {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') :
-    (F.E.degree2 : ℝ) = k * ρ := by
+    (F.E.totalRadius : ℝ) = k * ρ := by
   show ((∑ v, F.E.R v : ℕ) : ℝ) = _
   simp [F.range]
 
@@ -35,7 +35,7 @@ theorem degree_estimate_of_adaptedness : ReductionEstimateOfFiberBounds := by
   intro A σ _ _ Z α γ y ρ k H N π' F d n S s T hData hH hT
   obtain ⟨-, hDenNeZero, hDenBound⟩ := hData
   obtain ⟨reductionDefect, hReduction, hReductionBound, hHeightGap⟩ := S.hA.goodReduction F.E
-  have hDegreeEq : (F.E.degree2 : ℝ) = k * ρ := total_radius_eq_card_mul_radius F
+  have hDegreeEq : (F.E.totalRadius : ℝ) = k * ρ := total_radius_eq_card_mul_radius F
   have hsum : ∀ t : Finset Nat.Primes, ∑ P ∈ t, reductionDefect P * Real.log (P : ℕ) ≤ 2 * ((k : ℝ) * ρ) * F.UpperStack S := by
     intro t
     refine (hReductionBound t).trans (le_of_eq ?_)

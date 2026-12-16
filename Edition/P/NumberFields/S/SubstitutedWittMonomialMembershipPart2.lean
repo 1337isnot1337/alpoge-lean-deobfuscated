@@ -85,7 +85,7 @@ theorem has_witt_degree_bound_eval_sub_eval2 (hm : Monotone Φ.F) (f : R →+* W
   have hu0 : ∀ i, WittAuxiliary.HasWittDegreeBound Φ 0 m (u i) := fun i => by
     simpa using ((hu i).mono hm hγ).add (hc i)
   induction P using MvPolynomial.induction_on with
-  | C a => simpa using WittAuxiliary.HasWittDegreeBound.topPath
+  | C a => simpa using WittAuxiliary.HasWittDegreeBound.zero_wittVector
   | add P Q hP hQ =>
     have e : eval₂ f u (P + Q) - eval₂ f c (P + Q) = (eval₂ f u P - eval₂ f c P) + (eval₂ f u Q - eval₂ f c Q) := by
       rw [eval₂_add, eval₂_add]; ring
@@ -393,7 +393,7 @@ theorem ev_paired_substitution_filtration_zero (hn : 0 < n) (ρ : κ → MvPolyn
     (fun c => by rw [MvPolynomial.algebraMap_eq]; exact WittAuxiliary.C_mem_weightFiltration _ c)
     (fun v : CoordIndex (pairedDepth2 κ n) => -(scaledCoordWeight p n (falseCopies κ) v : ℤ)) (pairedSubstitution (n := n) s p ρ) (paired_substitution_coeff_mem_neg p ρ) a
   rw [weight_neg_nat_cast2] at h
-  refine mem_weightedDegGeOne.2 fun b hb => ?_
+  refine mem_weightAtLeast_iff.2 fun b hb => ?_
   have h2 := WittAuxiliary.mem_weightFiltration_iff.1 h b hb
   rw [weight_neg_nat_cast2] at h2
   have h3 : (Finsupp.weight (scaledCoordWeight p n (falseCopies κ)) a : ℝ) ≤
@@ -422,7 +422,7 @@ theorem translate_lifted_point_eval (hn : 0 < n) {k : ℕ} (z : ι → ResidueCl
     (pairedSubstitution (n := n) s p ρ) (paired_coeff_mem_vanishing_filtration z ρ pl i g) a
   rw [weight_neg_nat_cast2] at h
   have h' := AddSubgroup.mem_comap.1 h
-  refine mem_weightedDegGeOne.2 fun b hb => ?_
+  refine mem_weightAtLeast_iff.2 fun b hb => ?_
   have h2 := WittAuxiliary.mem_weightFiltration_iff.1 h' b hb
   rw [weight_neg_nat_cast2] at h2
   have h3 : (Finsupp.weight (scaledCoordWeight p n (trueCopies κ)) a : ℝ) ≤
@@ -497,8 +497,8 @@ theorem copied_relation_monomial_estimate : CopiedRelationMonomialEstimate := by
     have h1 := ev_paired_substitution_filtration_zero (s := s) p hn ρ a
     have h2 : σ (monomial a 1) ∈ weightAbove p (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p)
         (indicatorWeight2 (baseConstraintSlots (ι := ι) (φ := Unit) (s := s) κ)) (errorThreshold2 k s * N) :=
-      mem_weight_gt_iff.2 fun b hb => haAux6.trans_le (mem_weightedDegGeOne.1 h1 b hb)
-    have h3 := mul_mem_weight_gt_of_gt_ge h2 (mem_weightedDegGeOne.2 fun b _ => indexWeight_nonneg (hω _) b : A ∈ weightAtLeast p _ _ _ 0)
+      mem_weight_gt_iff.2 fun b hb => haAux6.trans_le (mem_weightAtLeast_iff.1 h1 b hb)
+    have h3 := mul_mem_weight_gt_of_gt_ge h2 (mem_weightAtLeast_iff.2 fun b _ => indexWeight_nonneg (hω _) b : A ∈ weightAtLeast p _ _ _ 0)
     rw [add_zero] at h3
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ h3
   have hFilteredSum : ∀ g : ι → Fin (b_le_T2 ι n s k + 1),
@@ -518,7 +518,7 @@ theorem copied_relation_monomial_estimate : CopiedRelationMonomialEstimate := by
     have h1 := translate_lifted_point_eval (p := p) (s := s) hn z ρ pl i g a
     have h2 : σ (monomial a 1) ∈ translatedWeightAbove (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p) (y (.inr (.inr (i, g))))
         (indicatorWeight2 (stageSlots2 (ι := ι) (φ := Unit) κ i)) (2 * errorThreshold2 k s * N) :=
-      Submodule.mem_comap.2 (mem_weight_gt_iff.2 fun b hb => hE.trans_le (mem_weightedDegGeOne.1 h1 b hb))
+      Submodule.mem_comap.2 (mem_weight_gt_iff.2 fun b hb => hE.trans_le (mem_weightAtLeast_iff.1 h1 b hb))
     have h3 := mul_mem_vanishing_space (hω _) h2 A
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ h3
   unfold satisfiesExpression

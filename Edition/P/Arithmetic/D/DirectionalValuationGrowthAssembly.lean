@@ -76,12 +76,12 @@ theorem growthFunction_holds : Statement2.Good := by
   exact hZeroLe.false
 
 theorem max_pair_eq_maxValuation {F : Type} [Field F] {w : Valuation F Γ} {a : Fin 4 → F} {ζ : F} (hMapZetaPow : ζ ^ 8 = -1)
-    (hNoSmall2 : ∀ q, ¬ OcticBounds.e721402 w (OcticBounds.selectedColumn a ζ q) < 1) (i j : Fin 4) (h : i ≠ j) : max (w (a i)) (w (a j)) = n746359 w a := by
+    (hNoSmall2 : ∀ q, ¬ OcticBounds.firstPairMaxRatio w (OcticBounds.selectedColumn a ζ q) < 1) (i j : Fin 4) (h : i ≠ j) : max (w (a i)) (w (a j)) = maxCoordValuation w a := by
   have wz : ∀ x, w (ζ * x) = w x := fun x => by
     rw [map_mul, (pow_eq_one_iff_of_nonneg zero_le' (by norm_num : 8 ≠ 0)).1 (show w ζ ^ 8 = 1 by
       rw [← map_pow, hMapZetaPow, Valuation.map_neg, map_one]), one_mul]
-  have key : ∀ i j, (∀ k, w (a k) ≤ max (w (a i)) (w (a j))) → max (w (a i)) (w (a j)) = n746359 w a ∧
-      max (w (a j)) (w (a i)) = n746359 w a := fun i j b => by
+  have key : ∀ i j, (∀ k, w (a k) ≤ max (w (a i)) (w (a j))) → max (w (a i)) (w (a j)) = maxCoordValuation w a ∧
+      max (w (a j)) (w (a i)) = maxCoordValuation w a := fun i j b => by
     obtain ⟨k, hk⟩ := exists_coord_valuation_eq_max w a
     have := le_antisymm (max_le (coord_valuation_le_max w a i) (coord_valuation_le_max w a j)) (hk ▸ b k)
     exact ⟨this, (max_comm _ _).trans this⟩
@@ -116,23 +116,23 @@ theorem balanced_case_of_decay_and_poly (p1 : Statement2.NoSmallSelectedBlock) (
     ⟨fun i => D (a i) / (a i * algebraMap K F hXSpec), fun i j => by
       have := hs.ne i; have := hs.ne j
       rw [la, derivativeBracket]; field_simp⟩
-  have up : ∀ d i, S.w d (a i) = n746359 (S.w d) a → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := fun d i h => by
+  have up : ∀ d i, S.w d (a i) = maxCoordValuation (S.w d) a → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := fun d i h => by
     obtain ⟨k, hk⟩ := exists_coord_valuation_eq_max S.projectedUnitValuation a
     exact le_antisymm (coord_valuation_le_max _ _ _) (hk ▸ base_indicator_le_of_direction_le2 S d (h ▸ coord_valuation_le_max _ _ _))
   have P := fun d => p1 K F D _ _ a _ X (dir_lt_one_of_base_lt_one S d base_two_lt_one) hMapZetaPow hs (hO d)
-  have hOthersMax : ∀ d m, S.w d (a m) ≠ n746359 (S.w d) a → ∀ i, i ≠ m → S.w d (a i) = n746359 (S.w d) a := fun d m h i hi => by
+  have hOthersMax : ∀ d m, S.w d (a m) ≠ maxCoordValuation (S.w d) a → ∀ i, i ≠ m → S.w d (a i) = maxCoordValuation (S.w d) a := fun d m h i hi => by
     have := max_pair_eq_maxValuation hMapZetaPow (P d).1 i m hi
     rcases max_choice (S.w d (a i)) (S.w d (a m)) with b | b
     · exact b.symm.trans this
     · exact (h (b.symm.trans this)).elim
-  have le : ∀ d i j, S.w d (a i) = n746359 (S.w d) a → S.w d (a j) = n746359 (S.w d) a → S.w d (θ j - θ i) ≤ 1 :=
+  have le : ∀ d i j, S.w d (a i) = maxCoordValuation (S.w d) a → S.w d (a j) = maxCoordValuation (S.w d) a → S.w d (θ j - θ i) ≤ 1 :=
     fun d i j hi hj => by
       have b := (P d).2
       rw [← hk, ← dirValuation_eq_base_of_order_zero S d (S.const d hXSpec), pow_le_pow_iff_left₀ zero_le' zero_le' two_ne_zero] at b
       rw [← hθ, map_div₀, div_le_one₀ (zero_lt_iff.2 ((S.w d).ne_zero_iff.2 hMapConstNe)), la, map_div₀, map_mul, hi, hj,
         ← pow_two]
       refine le_trans ?_ b
-      rw [f670928, div_eq_mul_inv, div_eq_mul_inv]
+      rw [normalizedBracketSup, div_eq_mul_inv, div_eq_mul_inv]
       exact mul_le_mul' (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.w d (derivativeBracket D a q.1 q.2))
         (Finset.mem_univ (i, j))) le_rfl
   have reg : ∀ f, (∀ d, S.w d f ≤ 1) → ∃ c : K, ‖c‖ ≤ 1 ∧ S.projectedUnitValuation (f - algebraMap K F c) < 1 := fun f h => by
@@ -141,7 +141,7 @@ theorem balanced_case_of_decay_and_poly (p1 : Statement2.NoSmallSelectedBlock) (
     have := S.projectedUnitValuation.map_sub_le ((base_indicator_le_of_direction_le2 S (h := 1) d ((h d).trans (map_one _).ge)).trans (map_one _).le) hc.le
     rw [sub_sub_cancel] at this
     exact ⟨c, by simpa using (hN c 1).1 (by simpa using this), hc⟩
-  have fin : ∀ (b : Fin 4) (x y : K), ‖x‖ ≤ 1 → ‖y‖ ≤ 1 → (∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
+  have fin : ∀ (b : Fin 4) (x y : K), ‖x‖ ≤ 1 → ‖y‖ ≤ 1 → (∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
       S.projectedUnitValuation (θ i - θ b - algebraMap K F (![x + y, x, y, 0] i - ![x + y, x, y, 0] b)) < 1) →
       ∃ shifts2 : Fin 4 → K, shifts2 3 = 0 ∧ shifts2 0 = shifts2 1 + shifts2 2 ∧ (∀ i, ‖shifts2 i‖ ≤ 1) ∧ logDerivShiftApprox D a hXSpec shifts2 S.projectedUnitValuation ∧
         ∀ d, logDerivShiftApprox D a hXSpec shifts2 (S.w d) := fun b x y hx hy h => by
@@ -154,31 +154,31 @@ theorem balanced_case_of_decay_and_poly (p1 : Statement2.NoSmallSelectedBlock) (
     exacts [(IsUltrametricDist.norm_add_le_max _ _).trans (max_le hx hy), hx, hy, norm_zero.trans_le zero_le_one]
   have maxMinorNorm_eq_submatrix : ∀ {x y : K}, ‖x‖ ≤ 1 → ‖y‖ ≤ 1 → ‖x - y‖ ≤ 1 := fun hx hy => by
     rw [sub_eq_add_neg]; exact (IsUltrametricDist.norm_add_le_max _ _).trans (max_le hx (by rwa [norm_neg]))
-  have hPairMax : ∀ m, S.projectedUnitValuation (a m) ≠ n746359 S.projectedUnitValuation a → ∀ i j, i ≠ m → j ≠ m →
+  have hPairMax : ∀ m, S.projectedUnitValuation (a m) ≠ maxCoordValuation S.projectedUnitValuation a → ∀ i j, i ≠ m → j ≠ m →
       ∃ c : K, ‖c‖ ≤ 1 ∧ S.projectedUnitValuation (θ j - θ i - algebraMap K F c) < 1 := fun m h i j hi hj =>
     reg _ fun d => le d i j (hOthersMax d m (fun z => h (up d m z)) i hi) (hOthersMax d m (fun z => h (up d m z)) j hj)
   have four : ∀ {P : Fin 4 → Prop}, P 0 → P 1 → P 2 → P 3 → ∀ i, P i := fun a b c d i => by
     fin_cases i
     exacts [a, b, c, d]
-  by_cases h0 : S.projectedUnitValuation (a 0) = n746359 S.projectedUnitValuation a
+  by_cases h0 : S.projectedUnitValuation (a 0) = maxCoordValuation S.projectedUnitValuation a
   swap
   · obtain ⟨x, hx, e1⟩ := hPairMax 0 h0 3 1 (by decide) (by decide)
     obtain ⟨y, hy, e2⟩ := hPairMax 0 h0 3 2 (by decide) (by decide)
     exact fin 3 x y hx hy (four (fun z => (h0 z).elim) (fun _ => by simpa using e1) (fun _ => by simpa using e2)
       fun _ => by simp)
-  by_cases h1 : S.projectedUnitValuation (a 1) = n746359 S.projectedUnitValuation a
+  by_cases h1 : S.projectedUnitValuation (a 1) = maxCoordValuation S.projectedUnitValuation a
   swap
   · obtain ⟨x, hx, e1⟩ := hPairMax 1 h1 3 0 (by decide) (by decide)
     obtain ⟨y, hy, e2⟩ := hPairMax 1 h1 3 2 (by decide) (by decide)
     exact fin 3 (x - y) y (maxMinorNorm_eq_submatrix hx hy) hy (four (fun _ => by simpa using e1) (fun z => (h1 z).elim)
       (fun _ => by simpa using e2) fun _ => by simp)
-  by_cases h2' : S.projectedUnitValuation (a 2) = n746359 S.projectedUnitValuation a
+  by_cases h2' : S.projectedUnitValuation (a 2) = maxCoordValuation S.projectedUnitValuation a
   swap
   · obtain ⟨x, hx, e1⟩ := hPairMax 2 h2' 3 0 (by decide) (by decide)
     obtain ⟨y, hy, e2⟩ := hPairMax 2 h2' 3 1 (by decide) (by decide)
     exact fin 3 y (x - y) hy (maxMinorNorm_eq_submatrix hx hy) (four (fun _ => by simpa using e1) (fun _ => by simpa using e2)
       (fun z => (h2' z).elim) fun _ => by simp)
-  by_cases h3 : S.projectedUnitValuation (a 3) = n746359 S.projectedUnitValuation a
+  by_cases h3 : S.projectedUnitValuation (a 3) = maxCoordValuation S.projectedUnitValuation a
   swap
   · obtain ⟨x, hx, e1⟩ := hPairMax 3 h3 0 2 (by decide) (by decide)
     obtain ⟨y, hy, e2⟩ := hPairMax 3 h3 0 1 (by decide) (by decide)
@@ -188,11 +188,11 @@ theorem balanced_case_of_decay_and_poly (p1 : Statement2.NoSmallSelectedBlock) (
     · exact (congrArg (fun c => S.projectedUnitValuation (θ 2 - θ 0 - algebraMap K F c)) (show -y - (-x + -y) = x by ring)).trans_lt e1
   have ga : S.projectedUnitValuation (θ 1 - θ 0 + (θ 3 - θ 2)) < 1 := by
     obtain ⟨e, he⟩ := growthFunction_holds K F D S (Finset.univ.image a) (by simpa using hs.ne) hd
-    have al : ∀ i, S.w e (a i) = n746359 (S.w e) a := fun i => by
+    have al : ∀ i, S.w e (a i) = maxCoordValuation (S.w e) a := fun i => by
       obtain ⟨k, hk⟩ := exists_coord_valuation_eq_max (S.w e) a
       rw [← hk, dirValuation_eq_base_of_order_zero S e (he (a i) (by simp)), dirValuation_eq_base_of_order_zero S e (he (a k) (by simp)),
-        four (P := fun i => S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a) h0 h1 h2' h3 i,
-        four (P := fun i => S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a) h0 h1 h2' h3 k]
+        four (P := fun i => S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a) h0 h1 h2' h3 i,
+        four (P := fun i => S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a) h0 h1 h2' h3 k]
     have b := (p2 K F D _ _ a _ X (dir_lt_one_of_base_lt_one S e base_two_lt_one) hMapZetaPow hs (hO e) al).2.2
     rw [← hk, ← dirValuation_eq_base_of_order_zero S e (S.const e hXSpec), ← map_pow, ← map_mul] at b
     replace b := base_indicator_le_of_direction_le2 S e b
@@ -203,18 +203,18 @@ theorem balanced_case_of_decay_and_poly (p1 : Statement2.NoSmallSelectedBlock) (
     have g := (dir_lt_one_of_base_lt_one S d ga).le
     have hThetaImp : S.w d (θ 1 - θ 0) ≤ 1 → S.w d (θ 2 - θ 3) ≤ 1 := fun z =>
       (congrArg (S.w d) (by ring)).trans_le ((S.w d).map_sub_le z g)
-    by_cases hThirdLe2 : S.w d (a 3) = n746359 (S.w d) a
+    by_cases hThirdLe2 : S.w d (a 3) = maxCoordValuation (S.w d) a
     swap
     · have o := hOthersMax d 3 hThirdLe2
       have := hThetaImp (le d 0 1 (o 0 (by decide)) (o 1 (by decide)))
       exact ⟨(congrArg (S.w d) (by ring)).trans_le
         ((S.w d).map_add_le (le d 2 1 (o 2 (by decide)) (o 1 (by decide))) this), this⟩
-    by_cases hZeroLe : S.w d (a 2) = n746359 (S.w d) a
+    by_cases hZeroLe : S.w d (a 2) = maxCoordValuation (S.w d) a
     swap
     · have o := hOthersMax d 2 hZeroLe
       exact ⟨le d 3 1 hThirdLe2 (o 1 (by decide)), hThetaImp (le d 0 1 (o 0 (by decide)) (o 1 (by decide)))⟩
     refine ⟨?_, le d 3 2 hThirdLe2 hZeroLe⟩
-    by_cases hLastLe3 : S.w d (a 1) = n746359 (S.w d) a
+    by_cases hLastLe3 : S.w d (a 1) = maxCoordValuation (S.w d) a
     · exact le d 3 1 hThirdLe2 hLastLe3
     · exact (congrArg (S.w d) (by ring)).trans_le ((S.w d).map_add_le
         ((S.w d).map_add_le g (le d 3 0 hThirdLe2 (hOthersMax d 1 hLastLe3 0 (by decide)))) (le d 3 2 hThirdLe2 hZeroLe))

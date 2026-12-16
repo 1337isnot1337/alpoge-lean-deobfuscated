@@ -1,7 +1,7 @@
 /- Reading edition
-Defines a scheme assigning level functions to window weights with vanishing, symmetry,
-unit invariance, shift and pairing axioms, and asserts such a scheme exists for primes at
-least seven.
+Defines a window-weight scheme Z γ j for p ≥ 7 with level-0 vanishing, equivariance,
+unit invariance, shift, ControlledApprox, Gram, mass and OrderedLevels-link axioms.
+For dense W and p ≥ 7, proves scheme_nonempty by choosing graded approximations.
 -/
 
 module
@@ -16,37 +16,37 @@ namespace AuxiliaryTheory.CoordinateModels
 open MetricCone PrimeCoordinates
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p}
 
-structure Scheme2 (D : WeightedSupportSystem W) where
+structure WindowWeightScheme (D : WeightedSupportSystem W) where
   Z : (ℝ → ℝ≥0) → ∀ j, LevelFunction W j
-  hScaledBound8 : 7 ≤ p
+  seven_le_prime : 7 ≤ p
   zero : ∀ γ E, isWindowWeight p γ → Uniform2 E → Z γ 0 E = 0
   symmetric2 : ∀ γ j, isWindowWeight p γ → EquivariantPolarFamily (Z γ j)
   unit : ∀ γ j (β : (ZMod (p ^ j))ˣ) E, isWindowWeight p γ → Uniform2 E → Z γ j (fun ω => β * E ω) = Z γ j E
   sh : ∀ γ (n j j' : ℕ) (i : Fin 2), isWindowWeight p γ → j ≤ n → j' ≤ n → j ≤ j' + i →
-    DigitCombination.TaggedSlotIndex ((p : ZMod (p ^ n)) ^ (i : ℕ)) ((Z γ j).up n) ((Z γ j').up n)
-  controlled_approx_of_same_point : ∀ γ j E, isWindowWeight p γ → Uniform2 E → ControlledApprox (prefixPartitionSum W j E) (Z γ j E) (weightedDigitConeSum D j (fun _ => γ) E)
+    DigitCombination.ShearInvariant ((p : ZMod (p ^ n)) ^ (i : ℕ)) ((Z γ j).up n) ((Z γ j').up n)
+  controlledApprox_digitSum : ∀ γ j E, isWindowWeight p γ → Uniform2 E → ControlledApprox (prefixPartitionSum W j E) (Z γ j E) (weightedDigitConeSum D j (fun _ => γ) E)
   gram : ∀ γ γ' (n j j' : ℕ) E, isWindowWeight p γ → isWindowWeight p γ' → j ≤ n → j' ≤ n → Uniform2 E →
     pairing2 ((Z γ j).up n E) ((Z γ' j').up n E) = (min j j' : ℕ) * logInner p γ γ'
   mass : ∀ γ j E, isWindowWeight p γ → Uniform2 E → pairing2 (partitionValue W E) (Z γ j E) = j * logIntegral p γ
-  link : ∀ η l, PrimeCoordinates.Orthogonal2 p η l → joinShiftedUnit η l ⊆ admissibleWindow p → ∀ (L : OrderedLevels D η l) j E, Uniform2 E → Z (windowIndicator η l) j E = L.G j E
+  link : ∀ η l, PrimeCoordinates.WindowParams p η l → scaleWindow η l ⊆ admissibleWindow p → ∀ (L : OrderedLevels D η l) j E, Uniform2 E → Z (windowIndicator η l) j E = L.G j E
 
-abbrev Scheme2.G {D : WeightedSupportSystem W} (S : Scheme2 D) (γ : ℝ → ℝ≥0) (n j : ℕ) : LevelFunction W n := (S.Z γ j).up n
+abbrev WindowWeightScheme.G {D : WeightedSupportSystem W} (S : WindowWeightScheme D) (γ : ℝ → ℝ≥0) (n j : ℕ) : LevelFunction W n := (S.Z γ j).up n
 
 variable [W.IsDense] {D : WeightedSupportSystem W}
 
-theorem scheme_nonempty (D : WeightedSupportSystem W) (hp : 7 ≤ p) : Nonempty (Scheme2 D) := by
+theorem scheme_nonempty (D : WeightedSupportSystem W) (hp : 7 ≤ p) : Nonempty (WindowWeightScheme D) := by
   classical
   let A := fun γ (h : isWindowWeight p γ) => (GradedWeightFamilies.nonempty_graded_approximation D hp h).some
   let Z : (ℝ → ℝ≥0) → ∀ j, LevelFunction W j := fun γ => if h : isWindowWeight p γ then (A γ h).Z else fun _ _ => 0
   have eq : ∀ {γ} (h : isWindowWeight p γ), Z γ = (A γ h).Z := fun h => dite_eq_left h
   exact ⟨{
     Z := Z
-    hScaledBound8 := hp
-    zero γ E h hE := eq h ▸ (A γ h).topPath hE
+    seven_le_prime := hp
+    zero γ E h hE := eq h ▸ (A γ h).level_zero hE
     symmetric2 γ j h := eq h ▸ (A γ h).symmetric2 j
-    unit γ j β E h hE := eq h ▸ (A γ h).scaleParameter β hE
-    sh γ n j j' i h := eq h ▸ (A γ h).shift2 i
-    controlled_approx_of_same_point γ j E h hE := eq h ▸ (A γ h).controlled_approx_of_same_point hE
+    unit γ j β E h hE := eq h ▸ (A γ h).unit_invariant β hE
+    sh γ n j j' i h := eq h ▸ (A γ h).shearInvariant i
+    controlledApprox_digitSum γ j E h hE := eq h ▸ (A γ h).controlledApprox_digitSum hE
     gram γ γ' n j j' E h h' hj hj' hE := by
       rw [eq h, eq h']
       exact (A γ h).blockMinGram (A γ' h') hj hj' hE

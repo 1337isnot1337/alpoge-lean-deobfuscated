@@ -1,7 +1,7 @@
 /- Reading edition
-Builds graded data from rounded truncations at distinct field points and transfers the
-resulting support filtration to a bounded interpolant with explicit height and
-approximation bounds.
+Builds rounded chart data and bounds D.supportFiltration.degree4 ≤ D.totalRadius^2/4
+for infinite K, M.mass2 = 1. For perfect char-p K with truncation bound τ and residual
+β, EvaluationTransfer yields R-bounded χ, totalDegree2 ≤ k*R^2/4, error ≤ τ+1+β.
 -/
 
 module
@@ -41,7 +41,7 @@ def roundedChartData {k : ℕ} (c : Fin k → K) (h : Function.Injective c) (R :
 
 variable [Infinite K] {hM : M.mass2 = 1}
 
-theorem support_degree_le_radius_sq_div_four (hM : M.mass2 = 1) {k : ℕ} (D : LocalModels.Data2 M k) : D.supportFiltration.degree4 ≤ (D.degree2 : ℝ) ^ 2 / 4 := by
+theorem support_degree_le_degree_sq_div_four (hM : M.mass2 = 1) {k : ℕ} (D : LocalModels.Data2 M k) : D.supportFiltration.degree4 ≤ (D.totalRadius : ℝ) ^ 2 / 4 := by
   have pt : ((0, 1) : K × K) ≠ 0 := by simp
   set N := norm2 (D.supportFiltration.eval2 (0, 1))
   have fib : ∀ p ≠ 0, norm2 (D.supportFiltration.eval2 p) = N := fun p hp => by
@@ -56,37 +56,37 @@ theorem support_degree_le_radius_sq_div_four (hM : M.mass2 = 1) {k : ℕ} (D : L
   have sum := Finset.sum_le_sum fun v (_ : v ∈ Finset.univ) => con v
   have deg := D.filtrationScore_supportFiltration
   rw [LocalModels.Data2.filtrationScore, D.supportFiltration.generic_self_eq_fiber_norm_sq pt] at deg
-  rw [← Finset.sum_mul, ← Nat.cast_sum, ← LocalModels.Data2.degree2] at sum
-  nlinarith [sq_nonneg (D.degree2 - 2 * N)]
+  rw [← Finset.sum_mul, ← Nat.cast_sum, ← LocalModels.Data2.totalRadius] at sum
+  nlinarith [sq_nonneg (D.totalRadius - 2 * N)]
 
 theorem exists_bounded_support_lift (L : EvaluationTransfer M hM) {k : ℕ} (D : LocalModels.Data2 M k) : ∃ h : Filtration2 L.S,
-    (∀ s, L.evalAt s h = D.supportFiltration.eval2 (s, 1)) ∧ IsBoundedBy h D.degree2 ∧ L.totalDegree2 h ≠ ∞ ∧ (L.totalDegree2 h).toReal ≤ (D.degree2 : ℝ) ^ 2 / 4 := by
+    (∀ s, L.evalAt s h = D.supportFiltration.eval2 (s, 1)) ∧ IsBoundedBy h D.totalRadius ∧ L.totalDegree2 h ≠ ∞ ∧ (L.totalDegree2 h).toReal ≤ (D.totalRadius : ℝ) ^ 2 / 4 := by
   obtain ⟨h, ev, dg, -⟩ := L.hn D
   have fib : ∀ s, L.evalAt s h = D.supportFiltration.eval2 (s, 1) := fun s => Filtration2.ext (funext (ev s))
   refine ⟨h, fib, (L.evalAt_bounded_iff 0).1 ?_, ne_top_of_le_ne_top ENNReal.ofReal_ne_top dg, ?_⟩
   · rw [fib]
     exact bounded_of_integerStep2 (D.supportFiltration_eval_boundedBy (by simp))
-  · exact ENNReal.toReal_le_of_le_ofReal (by positivity) (dg.trans (ENNReal.ofReal_le_ofReal (support_degree_le_radius_sq_div_four hM D)))
+  · exact ENNReal.toReal_le_of_le_ofReal (by positivity) (dg.trans (ENNReal.ofReal_le_ofReal (support_degree_le_degree_sq_div_four hM D)))
 end SaturatedFiltration
 
 theorem exists_bounded_integer_interpolant {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} {hM : M.mass2 = 1} (L : EvaluationTransfer M hM) (p : ℕ)
     [Fact p.Prime] [CharP K p] [PerfectRing K p] {k : ℕ} (hk : 0 < k)
     (hc : Function.Injective fun v : Fin k => ((((v : ℕ) : ℤ)) : K)) (Φ : ℤ → M.F) (R : ℕ) {β τ : ℝ}
     (clip : ∀ s, dist (Φ s) ((Φ s).truncate2 R) ≤ τ)
-    (hβ : ∀ s, dist (hDataZ p (fun v : Fin k => (v : ℕ)) (fun v => Φ (v : ℕ)) s) ((k : ℝ≥0) • Φ s) ≤ k * β) :
+    (hβ : ∀ s, dist (fiberInterpInt p (fun v : Fin k => (v : ℕ)) (fun v => Φ (v : ℕ)) s) ((k : ℝ≥0) • Φ s) ≤ k * β) :
     ∃ χ : Filtration2 L.S, IsBoundedBy χ R ∧ L.totalDegree2 χ ≠ ∞ ∧ (L.totalDegree2 χ).toReal ≤ k * R ^ 2 / 4 ∧
       ∀ s : ℤ, dist (L.evalAt (s : K) χ) (Φ s) ≤ τ + 1 + β := by
   have pos : (0 : ℝ) < k := by exact_mod_cast hk
   set D := roundedChartData _ hc R fun v : Fin k => Φ (v : ℕ)
-  have degree2 : (D.degree2 : ℝ) = k * R := by simp [LocalModels.Data2.degree2, D, roundedChartData]
+  have totalRadius : (D.totalRadius : ℝ) = k * R := by simp [LocalModels.Data2.totalRadius, D, roundedChartData]
   obtain ⟨h, fib, range, fin, dg⟩ := exists_bounded_support_lift L D
   refine ⟨(k : ℝ≥0)⁻¹ • h, ?_, ?_, ?_, fun s => ?_⟩
-  · simpa [degree2, pos.ne'] using range.smul (k : ℝ≥0)⁻¹
+  · simpa [totalRadius, pos.ne'] using range.smul (k : ℝ≥0)⁻¹
   · rw [L.totalDegree_smul]
     exact ENNReal.mul_ne_top ENNReal.coe_ne_top fin
   · rw [L.totalDegree_smul, ENNReal.toReal_mul, ENNReal.coe_toReal, NNReal.coe_inv, NNReal.coe_natCast, inv_mul_le_iff₀ pos]
-    exact dg.trans_eq (by rw [degree2]; ring)
-  · have hInterpDistLe : dist (hDataZ p (fun v : Fin k => (v : ℕ)) D.z s) (hDataZ p (fun v : Fin k => (v : ℕ)) (fun v => Φ (v : ℕ)) s) ≤
+    exact dg.trans_eq (by rw [totalRadius]; ring)
+  · have hInterpDistLe : dist (fiberInterpInt p (fun v : Fin k => (v : ℕ)) D.z s) (fiberInterpInt p (fun v : Fin k => (v : ℕ)) (fun v => Φ (v : ℕ)) s) ≤
         k * (τ + 1) := by
       refine (dist_eval_int_le_sum p hc _ _ s).trans ((Finset.sum_le_card_nsmul _ _ (τ + 1) fun v _ => ?_).trans_eq
         (by rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]))
@@ -96,7 +96,7 @@ theorem exists_bounded_integer_interpolant {K : Type} [Field K] [Infinite K] {M 
       rw [← mul_smul, inv_mul_cancel₀ (by exact_mod_cast hk.ne'), one_smul]
     rw [L.evalAt_smul, fib, ← eval_int_eq_generic_fiber p hc hM D (fun _ => rfl) s, hScale12, MetricCone.dist_smul_smul, NNReal.coe_inv,
       NNReal.coe_natCast, inv_mul_le_iff₀ pos]
-    linarith [dist_triangle (hDataZ p (fun v : Fin k => (v : ℕ)) D.z s)
-      (hDataZ p (fun v : Fin k => (v : ℕ)) (fun v => Φ (v : ℕ)) s) ((k : ℝ≥0) • Φ s), hβ s]
+    linarith [dist_triangle (fiberInterpInt p (fun v : Fin k => (v : ℕ)) D.z s)
+      (fiberInterpInt p (fun v : Fin k => (v : ℕ)) (fun v => Φ (v : ℕ)) s) ((k : ℝ≥0) • Φ s), hβ s]
 
 end AuxiliaryTheory.PrimeCoordinates.EventMeasure

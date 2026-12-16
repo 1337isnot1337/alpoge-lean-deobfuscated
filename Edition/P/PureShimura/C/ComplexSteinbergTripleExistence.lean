@@ -78,7 +78,7 @@ theorem exists_padic_torsion_values_of_frame (adjugateTracePairing : complexEqui
     (h : hPowDiv2.hasBoundedFullSymmetricFrame D) : ∃ r ≤ A 74 R, ∃ _ : Fact r.Prime, 16 ≤ r ∧ ∃ Z, hBetaLe5 D (K := ℚ_[r]) Z ∧ ∀ i j, ‖Z i j‖ ≤ 1 := by
   obtain ⟨Z, h⟩ := exists_complex_torsion_values h
   have : levelPowerOperator (hcLe3 b) D.n 0 := ⟨l⟩
-  have c : lexKey ℂ (Fin 3 → Fin 3 → Fin D.n → ℂ) ≤ A 40 R := o097893 (hcLe3 b) _ 40
+  have c : lexKey ℂ (Fin 3 → Fin 3 → Fin D.n → ℂ) ≤ A 40 R := le_affineLineGrading_of_le (hcLe3 b) _ 40
   have c0 : ∀ x, lexKey ℂ Unit ≤ x := fun x => Fintype.card_empty.trans_le x.zero_le
   have hContainsSL : ContainsSpecialLinear2 (A 40 R) := b.trans (P.le_ack_iterate2 _ _)
   obtain ⟨Z, h, u⟩ := (wi _ _ _ hContainsSL (c0 _) c _ (torsionValues_definable_bound adjugateTracePairing b l hc) () () Z h).1

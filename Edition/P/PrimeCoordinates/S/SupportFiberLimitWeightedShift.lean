@@ -1,7 +1,7 @@
 /- Reading edition
-Shows the support fiber limit of weighted unipotent orbit vectors plus stable inputs
-splits as a scaled orbit vector plus the fiber limit of the inputs, and transfers
-dimension convergence to vanishing functionals.
+Remove the bounded-step assumption by passing to quotient gradings. When every
+step of y on the nodes is stable under the graded shifts, the weighted support
+limit splits according to limitDensity and limitSlopeMap.
 -/
 
 module
@@ -22,33 +22,33 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} (p : ℕ) [Fact p.Prim
   [IsAlgClosed K]
 
 theorem SL2GradedModel.supportFiberLimit_add_weighted_of_bounded (S : SL2GradedModel M) {m : ℕ} (hS : S.toIntegerGrading.boundedStepSet m) (C : Finset (OnePoint (ZMod p)))
-    (y : OnePoint K → TriBits M) (hy : ∀ v ∈ C, ∀ a, S.BoundedTensorSublattice ((y (embed2 p v)).step a)) (ω : OnePoint (ZMod p) → ℝ≥0)
+    (y : OnePoint K → UnitFiltration M) (hy : ∀ v ∈ C, ∀ a, S.IsStableUnderGradedShifts ((y (embed2 p v)).step a)) (ω : OnePoint (ZMod p) → ℝ≥0)
     (w : OnePoint K → ℝ≥0) (hw : ∀ v ∈ C, w (embed2 p v) = ω v) (s : OnePoint (ZMod p)) :
     supportFiberLimit p (C.map (embed2 p)) (fun v => w v • S.pointFiltration v ⊞₂ y v) (embed2 p s) =
       limitDensity C ω • S.pointFiltration (embed2 p (limitSlopeMap C ω s)) ⊞₂ supportFiberLimit p (C.map (embed2 p)) y (embed2 p s) :=
   ProjectiveSupportFibers.supportFiberLimit_add_weighted_of_bounded p hS C hy hw s
 
 omit [IsAlgClosed K] in
-private theorem tendsto_comp_of_dim_tendsto_zero {O : ℕ → UnitSubobject M} (hO : Tendsto (fun n => FiniteRankModel.size2 (O n)) atTop (𝓝 0)) {F : UnitSubobject M → ℝ}
-    (h₀ : ∀ O, 0 ≤ F O) (h : ∀ {ε : ℝ}, 0 < ε → ∃ δ > 0, ∀ O, FiniteRankModel.size2 O ≤ δ → F O ≤ ε) :
+private theorem tendsto_comp_of_dim_tendsto_zero {O : ℕ → UnitSubobject M} (hO : Tendsto (fun n => FiniteRankModel.relativeDimension (O n)) atTop (𝓝 0)) {F : UnitSubobject M → ℝ}
+    (h₀ : ∀ O, 0 ≤ F O) (h : ∀ {ε : ℝ}, 0 < ε → ∃ δ > 0, ∀ O, FiniteRankModel.relativeDimension O ≤ δ → F O ≤ ε) :
     Tendsto (fun n => F (O n)) atTop (𝓝 0) := by
   refine tendsto_order.2 ⟨fun a ha => .of_forall fun n => ha.trans_le (h₀ _), fun ε hε => ?_⟩
   obtain ⟨δ, hδ, small⟩ := h (half_pos hε)
   exact (hO.eventually_le_const hδ).mono fun n hn => (small _ hn).trans_lt (half_lt_self hε)
 
 theorem SL2GradedModel.supportFiberLimit_add_weighted (S : SL2GradedModel M) (C : Finset (OnePoint (ZMod p)))
-    (y : OnePoint K → TriBits M) (hy : ∀ v ∈ C, ∀ a, S.BoundedTensorSublattice ((y (embed2 p v)).step a)) (ω : OnePoint (ZMod p) → ℝ≥0)
+    (y : OnePoint K → UnitFiltration M) (hy : ∀ v ∈ C, ∀ a, S.IsStableUnderGradedShifts ((y (embed2 p v)).step a)) (ω : OnePoint (ZMod p) → ℝ≥0)
     (w : OnePoint K → ℝ≥0) (hw : ∀ v ∈ C, w (embed2 p v) = ω v) (s : OnePoint (ZMod p)) :
     supportFiberLimit p (C.map (embed2 p)) (fun v => w v • S.pointFiltration v ⊞₂ y v) (embed2 p s) =
       limitDensity C ω • S.pointFiltration (embed2 p (limitSlopeMap C ω s)) ⊞₂ supportFiberLimit p (C.map (embed2 p)) y (embed2 p s) := by
-  choose O m bounded_images_form_sublattice short h₁ h₂ using fun n : ℕ => S.exists_small_invariant_covering_tails (Nat.one_div_pos_of_nat (n := n))
-  have hO : Tendsto (fun n => FiniteRankModel.size2 (O n)) atTop (𝓝 0) :=
+  choose O m hO0 short h₁ h₂ using fun n : ℕ => S.exists_small_invariant_covering_tails (Nat.one_div_pos_of_nat (n := n))
+  have hO : Tendsto (fun n => FiniteRankModel.relativeDimension (O n)) atTop (𝓝 0) :=
     squeeze_zero (fun _ => FiniteRankModel.dim_nonneg _) short tendsto_one_div_add_atTop_nhds_zero_nat
   obtain ⟨x, hx⟩ : ∃ x, x = limitDensity C ω • S.pointFiltration (embed2 p (limitSlopeMap C ω s)) := ⟨_, rfl⟩
   have quot : ∀ n, supportFiberLimit p (C.map (embed2 p))
       (fun v => subquotientFiltration ⊤ (O n) le_top (w v • S.pointFiltration v) ⊞₂ subquotientFiltration ⊤ (O n) le_top (y v)) (embed2 p s) =
       subquotientFiltration ⊤ (O n) le_top x ⊞₂ supportFiberLimit p (C.map (embed2 p)) (fun v => subquotientFiltration ⊤ (O n) le_top (y v)) (embed2 p s) := fun n => by
-    obtain ⟨S', bdd, pointFiltration, keep⟩ := S.exists_bounded_quotient_grading (bounded_images_form_sublattice n) (h₁ n) (h₂ n)
+    obtain ⟨S', bdd, pointFiltration, keep⟩ := S.exists_bounded_quotient_grading (hO0 n) (h₁ n) (h₂ n)
     simp only [hx, subquotientFiltration_smul, ← pointFiltration]
     exact S'.supportFiberLimit_add_weighted_of_bounded p bdd C _ (fun v hv a => keep _ (hy v hv a)) ω w hw s
   rw [← hx]

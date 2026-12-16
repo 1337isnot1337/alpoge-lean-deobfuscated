@@ -9,7 +9,7 @@ import P.Arithmetic.P.PlainLimitDataInterfacesPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.scaleParams.Setup2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 theorem additive_degree_error_bound (t X Y J c L : ℝ) (t1 : 1 ≤ t) (hX : 4 * t ^ 19 ≤ X) (hNormNonneg8 : 0 ≤ Y) (hY : Y ≤ J)
     (hIndexJ : 8 * t ^ 31 ≤ J) (hc0 : 0 ≤ c) (hc : c ≤ t ^ 2) (hL : X ≤ L) :

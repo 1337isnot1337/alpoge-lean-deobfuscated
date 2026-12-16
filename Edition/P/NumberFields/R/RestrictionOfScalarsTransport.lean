@@ -148,7 +148,7 @@ theorem map_nonzero_scalar_eq {K : Type} [Field K] {M : FiniteRankModel.{0} K} {
     [DecidableEq ι] {a : K}
     (ha : a ≠ 0) (S : M.Sub ι) : S.map (a • (1 : Matrix ι ι K)) = S := by
   apply Subtype.ext
-  rw [SubmoduleModel.Sub.val_map, arithmeticAction_smul, arithmeticAction_one, Submodule.map_smul _ _ _ ha, Submodule.map_id]
+  rw [SubmoduleModel.Sub.val_map, matrixAction_smul, matrixAction_one, Submodule.map_smul _ _ _ ha, Submodule.map_id]
 
 end ArithmeticCore.NumberFields
 
@@ -177,7 +177,7 @@ namespace EquivariantScalarExtension
   (h.e ι).apply_symm_apply _
 
 theorem restrictScalarsSub_saturated_growth (S : E.B.M.Sub ι) : T'.isIntegralSaturated (E.restrictScalarsSub ℓ h ι S) ∧ T'.growthRate (E.restrictScalarsSub ℓ h ι S) =
-    FiniteRankModel.size2 S := by
+    FiniteRankModel.relativeDimension S := by
   refine ⟨(h.isIntegralSaturated_transport_iff _).2 (by rw [transport_restrictScalarsSub]; exact (A.pure2 ℓ _).1), ?_⟩
   have key := h.growthRate_transport (E.restrictScalarsSub ℓ h ι S)
   rw [transport_restrictScalarsSub, (A.pure2 ℓ _).2, E.st.size2] at key
@@ -190,23 +190,23 @@ theorem restrictScalarsSub_blockSum (S : E.B.M.Sub ι) (S' : E.B.M.Sub κ) :
     E.restrictScalarsSub ℓ h (ι ⊕ κ) (S.blockSum S') = (E.restrictScalarsSub ℓ h ι S).blockSum (E.restrictScalarsSub ℓ h κ S') := by
   apply (h.e (ι ⊕ κ)).injective
   rw [h.embed_block_sum, transport_restrictScalarsSub, transport_restrictScalarsSub, transport_restrictScalarsSub, E.st.embed_block_sum, ← top_inf_eq ((E.st.e ι S).comap2 _),
-    ← SubmodulePresentations.castMatrix_selectionMatrix (R := ℚ), ← SubmodulePresentations.castMatrix_selectionMatrix (R := ℚ), A.frobeniusLift_comap, A.frobeniusLift_comap,
+    ← SubmodulePresentations.castMatrix_selectionMatrix (R := ℚ), ← SubmodulePresentations.castMatrix_selectionMatrix (R := ℚ), A.placeImage_inf_comap, A.placeImage_inf_comap,
     show A.placeImage ℓ ⊤ = _ from (A.placeEmbedding ℓ).lift_top2 A.mass, inf_assoc]
   refine inf_eq_right.2 ?_
   rw [SubmoduleModel.Sub.le_iff_pointwise]
   intro x hx
   have h1 := (SubmoduleModel.Sub.mem_comap_reindex.1 hx.1)
   have h2 := (SubmoduleModel.Sub.mem_comap_reindex.1 hx.2)
-  rw [SubmoduleModel.Sub.mem_step_iff_fixed]
+  rw [SubmoduleModel.Sub.mem_pow]
   rintro ⟨j | j, m⟩
-  · exact SubmoduleModel.Sub.mem_step_iff_fixed.1 ((A.pure2 ℓ (E.st.e ι S)).1.2.1 h1) (j, m)
-  · exact SubmoduleModel.Sub.mem_step_iff_fixed.1 ((A.pure2 ℓ (E.st.e κ S')).1.2.1 h2) (j, m)
+  · exact SubmoduleModel.Sub.mem_pow.1 ((A.pure2 ℓ (E.st.e ι S)).1.2.1 h1) (j, m)
+  · exact SubmoduleModel.Sub.mem_pow.1 ((A.pure2 ℓ (E.st.e κ S')).1.2.1 h2) (j, m)
 
 theorem restrictScalarsSub_inf_comap (t : Matrix κ ι ℤ) (S : E.B.M.Sub ι) (S' : E.B.M.Sub κ) :
     E.restrictScalarsSub ℓ h ι (S ⊓ S'.comap2 (intMatrixCast 𝔽 t)) =
         E.restrictScalarsSub ℓ h ι S ⊓ (E.restrictScalarsSub ℓ h κ S').comap2 t := by
   apply (h.e ι).injective
-  rw [transport_restrictScalarsSub, map_inf, E.st.transport_comap_intMatrix, A.frobeniusLift_comap, map_inf, h.comap, transport_restrictScalarsSub, transport_restrictScalarsSub]
+  rw [transport_restrictScalarsSub, map_inf, E.st.transport_comap_intMatrix, A.placeImage_inf_comap, map_inf, h.comap, transport_restrictScalarsSub, transport_restrictScalarsSub]
 
 theorem restrictScalarsSub_action_compat (a : T'.GroupAction2 (finiteRenamingGroup CoordSlot))
     (ha : ∀ g ι [Fintype ι] (S : T'.Sub ι), h.e ι (a.app g S) = (A.localAction ℓ).app g (h.e ι S))
@@ -266,7 +266,7 @@ theorem integralMatrixOp_add_le (t t' : Matrix κ ι (𝓞 𝔽)) (X : T'.Sub ι
   intro y hy
   obtain ⟨x, hx, rfl⟩ := SubmoduleModel.Sub.mem_map2.1 hy
   let _ : Module ℤ T.W := T.mod
-  rw [arithmeticAction_add_apply]
+  rw [matrixAction_add_apply]
   exact add_mem (SubmoduleModel.Sub.le_iff_pointwise.1 le_sup_left (SubmoduleModel.Sub.mem_map2.2 ⟨x, hx, rfl⟩))
     (SubmoduleModel.Sub.le_iff_pointwise.1 le_sup_right (SubmoduleModel.Sub.mem_map2.2 ⟨x, hx, rfl⟩))
 
@@ -282,7 +282,7 @@ theorem integralMatrixOp_restrict_le (t : Matrix κ ι (𝓞 𝔽)) (S : E.B.M.S
   change (h.e κ).symm ((h.e ι (E.restrictScalarsSub ℓ h ι S)).map (restrictScalarsMatrix ω t)) ≤
     (h.e κ).symm (A.placeImage ℓ (E.st.e κ (S.map (toFieldMatrix t))))
   rw [transport_restrictScalarsSub, (h.e κ).symm.le_iff_le, E.st.map, restrict_scalars_matrix_to_field E.b_eq]
-  exact A.map_frobenius_lift2 ℓ _ _
+  exact A.map_placeImage_le ℓ _ _
 
 end EquivariantScalarExtension
 end ArithmeticCore.NumberFields
@@ -315,7 +315,7 @@ private theorem map_nonzero_scalar_unit (c : 𝓞 𝔽) (hc : c ≠ 0) (S : E.B.
 private theorem frobenius_map_scalar_le (c : 𝓞 𝔽) (hc : c ≠ 0) (S : E.B.M.Sub Unit) :
     (A.placeImage ℓ (E.st.e Unit S)).map (restrictScalarsMatrix ω (Matrix.of fun _ _ : Unit => c)) ≤
         A.placeImage ℓ (E.st.e Unit S) := by
-  have key := A.map_frobenius_lift2 ℓ (restrictScalarsMatrix ω (Matrix.of fun _ _ : Unit => c)) (E.st.e Unit S)
+  have key := A.map_placeImage_le ℓ (restrictScalarsMatrix ω (Matrix.of fun _ _ : Unit => c)) (E.st.e Unit S)
   rwa [map_nonzero_scalar_unit E c hc S] at key
 
 private theorem frobenius_inf_scalar_image (a : 𝓞 𝔽) (ha : a ≠ 0) (S : E.B.M.Sub Unit) :
@@ -362,9 +362,9 @@ private theorem frobenius_inf_scalar_image (a : 𝓞 𝔽) (ha : a ≠ 0) (S : E
     show restrictScalarsMatrix ω _ * restrictScalarsMatrix ω _ = _
     rw [← blockLeftMul_mul, e1, restrict_scalars_int_matrix_cast, blockDiag_scalar_one]
     exact Matrix.ext fun i j => by simp only [intMatrixCast, Matrix.map_apply, Int.cast_id]
-  have h1 : Z.map (q • 1) = T.scale2 (padicValInt ℓ q) Z := A.place_tree_compatible ℓ Z hZMem q hq
+  have h1 : Z.map (q • 1) = T.scale2 (padicValInt ℓ q) Z := A.place_isPadicScaling ℓ Z hZMem q hq
   have h2 : evalObject ⊓ O.map (q • 1) = T.scale2 (padicValInt ℓ q) evalObject := by
-    rw [A.place_tree_compatible ℓ O hOMem q hq]
+    rw [A.place_isPadicScaling ℓ O hOMem q hq]
     exact hpure.2.2 _ (Nat.cast_nonneg _)
   have h3 : Z.map (q • 1) ≤ evalObject ⊓ O.map (q • 1) := by
     rw [← hRPrimeMulR, ← SubmoduleModel.Sub.map_map2, ← SubmoduleModel.Sub.map_map2, hMapZEqY]
@@ -372,12 +372,12 @@ private theorem frobenius_inf_scalar_image (a : 𝓞 𝔽) (ha : a ≠ 0) (S : E
       (SubmoduleModel.Sub.map_mono2 _ inf_le_right)
   rw [h1, h2] at h3
   rw [← hMapZEqY]
-  exact SubmoduleModel.Sub.map_mono2 _ ((Closed2.shift_le_shift_iff _ hZMem hC).1 h3)
+  exact SubmoduleModel.Sub.map_mono2 _ ((Closed2.scale_le_scale_iff _ hZMem hC).1 h3)
 
 theorem rel_scalar_eq_norm_valuation (hs : E.ScalarLocalDefectFormula fun _ _ _ => True) (a : 𝓞 𝔽) (S : E.B.M.Sub Unit)
     (ha : a ≠ 0) :
     T'.rel (E.restrictScalarsSub ℓ h Unit S) (h.integralMatrixOp ω (Matrix.of fun _ _ : Unit => a) T'.o) =
-      ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) / finrank ℚ 𝔽 * FiniteRankModel.size2 S) := by
+      ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) / finrank ℚ 𝔽 * FiniteRankModel.relativeDimension S) := by
   classical
   have hidx := hs ℓ Unit S a trivial ha
   have e1 : (a • (1 : Matrix Unit Unit (𝓞 𝔽))) = Matrix.of fun _ _ => a := by
@@ -391,11 +391,11 @@ theorem rel_scalar_eq_norm_valuation (hs : E.ScalarLocalDefectFormula fun _ _ _ 
       ((A.pl ℓ).T.o.pow (Unit × Fin (finrank ℚ 𝔽))).map
           (restrictScalarsMatrix ω (Matrix.of fun _ _ : Unit => a)) := by
     rw [TensorIdentityEquivalence.integralMatrixOp, OrderIso.apply_symm_apply, h.transport_unit_object]
-  rw [E.transport_restrictScalarsSub, hEvalUnitEq, ← (A.pl ℓ).T.rel_refl,
+  rw [E.transport_restrictScalarsSub, hEvalUnitEq, ← (A.pl ℓ).T.rel_inf_right,
     frobenius_inf_scalar_image E ℓ a ha S, hidx, Fintype.card_fin] at hrel
   have hd : (0 : ℝ) < finrank ℚ 𝔽 := by exact_mod_cast Module.finrank_pos
-  rw [show (padicValInt ℓ (Algebra.norm ℤ a) : ℝ) / finrank ℚ 𝔽 * FiniteRankModel.size2 S =
-      padicValInt ℓ (Algebra.norm ℤ a) * FiniteRankModel.size2 S / finrank ℚ 𝔽 by
+  rw [show (padicValInt ℓ (Algebra.norm ℤ a) : ℝ) / finrank ℚ 𝔽 * FiniteRankModel.relativeDimension S =
+      padicValInt ℓ (Algebra.norm ℤ a) * FiniteRankModel.relativeDimension S / finrank ℚ 𝔽 by
         ring, ENNReal.ofReal_div_of_pos hd,
     ENNReal.ofReal_natCast, ENNReal.eq_div_iff (by exact_mod_cast hd.ne')
         (ENNReal.natCast_ne_top _)]

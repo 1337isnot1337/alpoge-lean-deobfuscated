@@ -31,11 +31,11 @@ theorem updated_append_at_other {k i : Fin X.m} (h : i ≠ k) (f : X.K) (I : Fin
   simp [eventual_base_mem]
 
 theorem shift_derivation_coordinate (r : Fin (X.m + X.s)) (i : Fin X.m) :
-    A.shiftDerivation r (X.c (X.j i)) = if r = Fin.castAdd X.s i then 1 else 0 := by
+    A.basisOfQDerivations r (X.c (X.j i)) = if r = Fin.castAdd X.s i then 1 else 0 := by
   simpa [coord2, GaussianRayAgreement.y] using A.dual r (Fin.castAdd X.s i)
 
 theorem shiftDerivation_y (r : Fin (X.m + X.s)) (i : Fin X.m ⊕ Fin X.s) :
-    A.shiftDerivation r (X.y i) = if r = finSumFinEquiv i then 1 else 0 := by
+    A.basisOfQDerivations r (X.y i) = if r = finSumFinEquiv i then 1 else 0 := by
   simpa [coord2] using A.dual r (finSumFinEquiv i)
 
 include A in
@@ -48,14 +48,14 @@ theorem vertical_derivation_coordinate_eq_zero (a : Fin X.s) (i : Fin X.m) : X.D
   omega
 
 def specializedLogJacobianMatrix (u : Fin (X.m + X.s) → X.K) : Matrix (Fin (X.m + X.s)) (Fin (X.m + X.s)) ℚ :=
-  Matrix.of fun r i => X.z.val (A.shiftDerivation r (u i) / u i)
+  Matrix.of fun r i => X.z.val (A.basisOfQDerivations r (u i) / u i)
 
 def verticalLogJacobianMatrix (X : GaussianRayAgreement) (I : Fin X.s → X.K) : Matrix (Fin X.s) (Fin X.s) ℚ := Matrix.of fun a b => X.row X.D (I b) a
 
-theorem val_logJacobian_eq_det {u : Fin (X.m + X.s) → X.K} (hu : ∀ r i, A.shiftDerivation r (u i) / u i ∈ X.z.A) :
-    X.z.val (logJacobianDet (⇑A.shiftDerivation) u) = (specializedLogJacobianMatrix A u).det := by
+theorem val_logJacobian_eq_det {u : Fin (X.m + X.s) → X.K} (hu : ∀ r i, A.basisOfQDerivations r (u i) / u i ∈ X.z.A) :
+    X.z.val (logJacobianDet (⇑A.basisOfQDerivations) u) = (specializedLogJacobianMatrix A u).det := by
   unfold logJacobianDet
-  rw [HeightBoundAssembly.val_det8 X.z (Matrix.of fun r i => A.shiftDerivation r (u i) / u i) fun r i => hu r i]
+  rw [HeightBoundAssembly.val_det8 X.z (Matrix.of fun r i => A.basisOfQDerivations r (u i) / u i) fun r i => hu r i]
   rfl
 
 theorem val_vertical_logJacobian_eq_det {I : Fin X.s → X.K} (hI : ∀ a b, X.D a (I b) / I b ∈ X.z.A) :
@@ -65,9 +65,9 @@ theorem val_vertical_logJacobian_eq_det {I : Fin X.s → X.K} (hI : ∀ a b, X.D
   rfl
 
 theorem det_updated_append_factorization (hS : BlockRowDetFormula) (k : Fin X.m) (f : X.K) (I : Fin X.s → X.K) (c : Fin X.s → ℚ)
-    (hc : ∀ b, X.row A.shiftDerivation (I b) (Fin.castAdd X.s k) + ∑ a, c a * X.row X.D (I b) a = 0) :
+    (hc : ∀ b, X.row A.basisOfQDerivations (I b) (Fin.castAdd X.s k) + ∑ a, c a * X.row X.D (I b) a = 0) :
     (specializedLogJacobianMatrix A (eventual_base_mem X k f I)).det = (∏ i ∈ Finset.univ.erase k, X.z.val (X.c (X.j i))⁻¹) * (verticalLogJacobianMatrix X I).det *
-      (X.row A.shiftDerivation f (Fin.castAdd X.s k) + ∑ a, c a * X.row X.D f a) := by
+      (X.row A.basisOfQDerivations f (Fin.castAdd X.s k) + ∑ a, c a * X.row X.D f a) := by
   have h1 : ∀ i ≠ k, ∀ r, specializedLogJacobianMatrix A (eventual_base_mem X k f I) r (Fin.castAdd X.s i) =
       if r = Fin.castAdd X.s i then X.z.val (X.c (X.j i))⁻¹ else 0 := by
     intro i hi r

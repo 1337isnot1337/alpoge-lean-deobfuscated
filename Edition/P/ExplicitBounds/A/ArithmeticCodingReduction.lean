@@ -1,6 +1,6 @@
 /- Reading edition
-Combines the quadratic lower bound on code size with a reduction from enlarged coordinate
-index sets to the stated arithmetic bound.
+Proves numberFieldVanishingReduction transferBound via k^2 ≤ transferBound k,
+integral-coordinate coding, prime selection, Witt norm factorization, and null transfer.
 -/
 
 import P.ExplicitBounds.I.IntegralCoordinateTransferDefinitions
@@ -19,7 +19,7 @@ noncomputable section
 namespace ArithBounds.IntegralCoordinateTransfer
 
 
-theorem code_size_satisfies_reduction : ArithmeticCore.numberFieldVanishingReduction transferBound := by
+theorem transferBound_satisfies_vanishing_reduction : ArithmeticCore.numberFieldVanishingReduction transferBound := by
   refine ⟨sq_le_transfer_bound, ?_⟩
   intro d ι κ _ _ n s k J₀ Q _ _ hdk hSk hnk _ hC F _ _ hF J z ρ u g τ γ M hJ₀ hBound hz hρ hu hM hMAux
   classical

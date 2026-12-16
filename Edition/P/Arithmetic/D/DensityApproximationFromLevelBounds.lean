@@ -1,6 +1,6 @@
 /- Reading edition
-Converts the estimates for all levels into the density approximation property by bounding
-the accumulated error and degree terms with explicit powers of t.
+Proves densityApproxOfAllLevels using exists_combination_with_level_sites, bounding
+the level error by t⁻¹ ^ 5 and the height term by t ^ (growthParameter n * 530).
 -/
 
 import P.Arithmetic.L.LevelInductionApproximationFramework
@@ -10,20 +10,20 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.PrimeLifting
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.CoordinateModels
-open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale invLogPow residueRatio eventually_scale_iff le_T_of_le_million)
+open ArithmeticCore.Scales (ScaleConfig scaleParam etaOfScale invScaleParamPow degreeSlope eventually_scale_iff le_T_of_le_million)
 open ArithmeticCore.E.PreliminaryApproximation (hasLevelRealization exists_combination_with_level_sites)
 
 namespace densityApproxOfAllLevels
 
-theorem log_power_bound_of_le {J t : ℝ} {n k : ℕ} (hIndexJ : 1 ≤ J) (hk : k ≤ n) (h : 5 * (2 * Real.log J + 4) ^ n ≤ √t) :
+theorem log_power_bound_of_le {J t : ℝ} {n k : ℕ} (hOneLeJ : 1 ≤ J) (hk : k ≤ n) (h : 5 * (2 * Real.log J + 4) ^ n ≤ √t) :
     5 * (2 * Real.log J + 4) ^ k ≤ √t :=
-  (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by linarith [Real.log_nonneg hIndexJ]) hk) (by norm_num)).trans h
+  (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by linarith [Real.log_nonneg hOneLeJ]) hk) (by norm_num)).trans h
 
 theorem sqrt_le_self_of_one_le {t : ℝ} (ht : 1 ≤ t) : √t ≤ t := by
   have h1 : 1 ≤ √t := Real.one_le_sqrt.2 ht
   nlinarith [Real.mul_self_sqrt (show 0 ≤ t by linarith)]
 
-theorem combined_error_le_geometric {t X : ℝ} (ht : 1 ≤ t) (h : 5 * X ≤ √t) : (5 * X - 4) * inductionError t ≤ t⁻¹ ^ 5 := by
+theorem combined_error_le_inv_pow_five {t X : ℝ} (ht : 1 ≤ t) (h : 5 * X ≤ √t) : (5 * X - 4) * inductionError t ≤ t⁻¹ ^ 5 := by
   have hs : 0 < √t := Real.sqrt_pos.2 (by linarith)
   have e : (5 * X - 4) * inductionError t = (5 * X - 4) / √t * t⁻¹ ^ 5 := by unfold inductionError; ring
   rw [e]
@@ -41,29 +41,29 @@ end densityApproxOfAllLevels
 
 open densityApproxOfAllLevels in
 theorem conclude_lift_family : densityApproxOfAllLevels := by
-  intro sizes A d h n J t hn hT hIndexJ hCond
+  intro sizes A d h n J t hn hT hPowLeJ hCond
   have hb : 1 ≤ growthParameter n ∧ (12 * 6 + 12) * (n + 1) + 9 ≤ growthParameter n - 1 ∧
       ArithBounds.orderCutoff 2000 n + 4 ≤ growthParameter n - 1 ∧ 10 * ((n + 4) * 10 + 21) ≤ growthParameter n * 530 := by
     unfold growthParameter; omega
   have m₁ : n ≤ ArithBounds.orderCutoff 2000 n := le_trans (le_max_left n 10) (le_max_left _ _)
   have m₂ : 2000 ≤ ArithBounds.orderCutoff 2000 n := le_max_right _ _
   have m₃ : 10 ≤ ArithBounds.orderCutoff 2000 n := le_trans (le_max_right n 10) (le_max_left _ _)
-  let K : logT := ⟨ArithBounds.orderCutoff 2000 n, growthParameter n - 1, 530, t, hb.2.2.1, le_rfl⟩
+  let K : ScaleConfig := ⟨ArithBounds.orderCutoff 2000 n, growthParameter n - 1, 530, t, hb.2.2.1, le_rfl⟩
   have : Scales.Control (n : ℝ) := ⟨Nat.cast_le.2 m₁⟩
   have : Scales.Control ((10 : ℕ) : ℝ) := ⟨Nat.cast_le.2 m₃⟩
   have : Scales.Control (2000 : ℝ) := ⟨by exact_mod_cast m₂⟩
   have all := eventually_scale_iff.1 ((ArithmeticCore.Scales.eventually_size_and_log_bounds n (C₀ :=
       10) (by omega)).and (ArithmeticCore.Scales.eventually_scale_pos.and
     (ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 2 1 (le_T_of_le_million (by norm_num))
-        (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)))))
+        (ArithmeticCore.Scales.with_exponent_bounds (by intro _ _; omega)))))
   have hSevenLeT : (7 : ℝ) ≤ t := (le_T_of_le_million (by norm_num)).trans hT
   have ht : (3 : ℝ) ≤ t := by linarith
   have hSevenLeJ : (7 : ℝ) ≤ J :=
-    hSevenLeT.trans ((le_self_pow₀ (by linarith) (Nat.mul_ne_zero (by omega) (by omega))).trans hIndexJ)
+    hSevenLeT.trans ((le_self_pow₀ (by linarith) (Nat.mul_ne_zero (by omega) (by omega))).trans hPowLeJ)
   have hLogJLeT : Real.log J ≤ t := by
     have := log_power_bound_of_le (k := 1) (by linarith) hn hCond
     linarith [sqrt_le_self_of_one_le (show 1 ≤ t by linarith), Real.log_nonneg (show 1 ≤ J by linarith)]
-  have ok : ∀ l : ℝ, t ^ growthParameter n / 2 ≤ l → l ≤ t ^ growthParameter n → logT.withinBounds ⟨J, l⟩ := fun l hl hl' => by
+  have ok : ∀ l : ℝ, t ^ growthParameter n / 2 ≤ l → l ≤ t ^ growthParameter n → ScaleConfig.withinBounds ⟨J, l⟩ := fun l hl hl' => by
     have hPowLeL : t ^ (growthParameter n - 1) ≤ l :=
       calc t ^ (growthParameter n - 1) = t ^ (growthParameter n - 1) * 2 / 2 := by ring
         _ ≤ t ^ (growthParameter n - 1) * t / 2 := by gcongr; linarith
@@ -73,7 +73,7 @@ theorem conclude_lift_family : densityApproxOfAllLevels := by
     calc l ^ 530 ≤ (t ^ growthParameter n) ^ 530 := pow_le_pow_left₀ (le_trans (by positivity) hPowLeL) hl' 530
       _ ≤ J := by rwa [← pow_mul]
   have H := fun l hl hl' => all ⟨J, l⟩ (ok l hl hl')
-  have e_t : ∀ s : Sc, encoding_of_combined_input s = t := fun _ => rfl
+  have e_t : ∀ s : Sc, scaleParam s = t := fun _ => rfl
   intro Λ hΛ hd
   have hη : (0 : ℝ) < t⁻¹ ^ 2 := by positivity
   have hInvSqLt : t⁻¹ ^ 2 < 1 / 4 := by
@@ -100,13 +100,13 @@ theorem conclude_lift_family : densityApproxOfAllLevels := by
   have adm : PreliminaryApproximation.ScaleAssumptions n 6 (⟨J, l⟩ : Sc) := ⟨hn, by norm_num, hb.2.1, hokL⟩
   obtain ⟨y, hy, hl⟩ := sizes (K := K) (d := d) (C := 2000) (s := ⟨J, l⟩) (fun p => S p.1 p.2.1 p.2.2 l) h adm
     (fun p => hL p.1 p.2.1 p.2.2 l) hCond ((j : ℕ) + 1) hj z hz₀ hz' L hL2
-  have hMonoLe := combined_error_le_geometric (show 1 ≤ t by linarith) hdj
-  obtain ⟨badLocus, hBadCard, hGood⟩ := hl.mono (largerSigma := invLogPow ⟨J, l⟩ 5) (e' := invLogPow ⟨J, l⟩ 5) hMonoLe hMonoLe
+  have hMonoLe := combined_error_le_inv_pow_five (show 1 ≤ t by linarith) hdj
+  obtain ⟨badLocus, hBadCard, hGood⟩ := hl.mono (largerSigma := invScaleParamPow ⟨J, l⟩ 5) (e' := invScaleParamPow ⟨J, l⟩ 5) hMonoLe hMonoLe
   refine ⟨y, badLocus, hy.fin, hy.mean, hy.range.2 _ (by simp [e_t]), ?_, hy.ht.trans ?_, hBadCard, ?_⟩
   · exact top_le_iff.1 (hy.range.1 ▸ y.anti (by simp [e_t]))
   · have h1 := mul_pow_le_pow_of_sqrt_bound (b := growthParameter n) (show 1 ≤ t by linarith) hdj (by linarith [k₁.trans k₂])
       (hΛ l l.2).2 hb.1
-    simp only [ArithmeticCore.Scales.residueRatio, ArithmeticCore.Scales.etaOfScale, e_t]
+    simp only [ArithmeticCore.Scales.degreeSlope, ArithmeticCore.Scales.etaOfScale, e_t]
     push_cast at h1 ⊢
     linarith [h1]
   · intro p h₁ h₂ hp E I hE hI hI' hpr
@@ -115,6 +115,6 @@ theorem conclude_lift_family : densityApproxOfAllLevels := by
     have := hGood ⟨p, h₁, h₂⟩ hp E ⟨hE, (prob_eq_local hDependsOn).trans_le hpr⟩
     rw [hS p h₁ h₂ l j E hE]
     have h5 : (0 : ℝ) ≤ t⁻¹ ^ 5 := by positivity
-    exact this.trans (by simp only [ArithmeticCore.Scales.invLogPow, e_t]; linarith)
+    exact this.trans (by simp only [ArithmeticCore.Scales.invScaleParamPow, e_t]; linarith)
 
 end ArithmeticCore.E.PrimeLifting

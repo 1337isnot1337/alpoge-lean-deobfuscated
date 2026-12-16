@@ -14,7 +14,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.FrameEstimates
 
-theorem gaussianReal_Ici_le_exp {v : ℝ≥0} {c s : ℝ} (hc : 0 < c) (hWitness : (v : ℝ) ≤ c) (hs : 0 ≤ s) :
+theorem gaussianReal_Ici_le_exp {v : ℝ≥0} {c s : ℝ} (hc : 0 < c) (hVarLe : (v : ℝ) ≤ c) (hs : 0 ≤ s) :
     (gaussianReal 0 v).real (Set.Ici s) ≤ Real.exp (-s ^ 2 / (2 * c)) := by
   have hGaussTail := measure_ge_le_exp_mul_mgf (μ := gaussianReal 0 v) (X := id) (t := s / c) s (by positivity)
     (integrable_exp_mul_gaussianReal _)
@@ -35,7 +35,7 @@ private theorem exists_strong_dual_coordinates (φ : StrongDual ℝ ((J → ℝ)
   conv_lhs => rw [split]
   simp only [map_add, map_sum, _root_.map_smul, smul_eq_mul, mul_comm]
 
-theorem gaussian_residual_map_eq_prod (μ : Measure ((J → ℝ) × ℝ)) [IsProbabilityMeasure μ] {v r : J → ℝ} {N : ℝ} (hWitness : ∀ i, 0 ≤ v i)
+theorem gaussian_residual_map_eq_prod (μ : Measure ((J → ℝ) × ℝ)) [IsProbabilityMeasure μ] {v r : J → ℝ} {N : ℝ} (hVarNonneg : ∀ i, 0 ≤ v i)
     (hN : ∑ i, r i ^ 2 * v i ≤ N)
     (law : ∀ (c : J → ℝ) (b : ℝ), μ.map (fun q => ∑ i, c i * q.1 i + b * q.2) =
       gaussianReal 0 (∑ i, c i ^ 2 * v i + 2 * b * ∑ i, c i * (r i * v i) + b ^ 2 * N).toNNReal) :
@@ -55,7 +55,7 @@ theorem gaussian_residual_map_eq_prod (μ : Measure ((J → ℝ) × ℝ)) [IsPro
     rw [mul_sub, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, add_sub_left_comm, ← Finset.sum_sub_distrib,
       add_comm]
     exact congrArg _ (Finset.sum_congr rfl fun i _ => by ring)
-  have pos : 0 ≤ ∑ i, c i ^ 2 * v i := Finset.sum_nonneg fun i _ => mul_nonneg (sq_nonneg _) (hWitness i)
+  have pos : 0 ≤ ∑ i, c i ^ 2 * v i := Finset.sum_nonneg fun i _ => mul_nonneg (sq_nonneg _) (hVarNonneg i)
   have pos' := sub_nonneg.2 hN
   rw [charFunDual_prod]
   simp only [charFunDual_eq_charFun_map_one]
@@ -68,7 +68,7 @@ theorem gaussian_residual_map_eq_prod (μ : Measure ((J → ℝ) × ℝ)) [IsPro
   ring
 
 theorem gaussian_prod_Ici_le (μ : Measure ((J → ℝ) × ℝ)) [IsProbabilityMeasure μ] {v r : J → ℝ} {N w : ℝ}
-    (hWitness : ∀ i, 0 ≤ v i) (hN : ∑ i, r i ^ 2 * v i ≤ N) (hw : 0 < w) (hN' : N - ∑ i, r i ^ 2 * v i ≤ w)
+    (hVarNonneg : ∀ i, 0 ≤ v i) (hN : ∑ i, r i ^ 2 * v i ≤ N) (hw : 0 < w) (hN' : N - ∑ i, r i ^ 2 * v i ≤ w)
     (law : ∀ (c : J → ℝ) (b : ℝ), μ.map (fun q => ∑ i, c i * q.1 i + b * q.2) =
       gaussianReal 0 (∑ i, c i ^ 2 * v i + 2 * b * ∑ i, c i * (r i * v i) + b ^ 2 * N).toNNReal)
     {A : Set (J → ℝ)} (hA : MeasurableSet A) {a s : ℝ} (hs : 0 ≤ s) (h : ∀ q ∈ A, ∑ i, r i * q i + s ≤ a) :
@@ -76,13 +76,13 @@ theorem gaussian_prod_Ici_le (μ : Measure ((J → ℝ) × ℝ)) [IsProbabilityM
   have sub : A ×ˢ Set.Ici a ⊆ (fun q : (J → ℝ) × ℝ => (q.1, q.2 - ∑ i, r i * q.1 i)) ⁻¹' (A ×ˢ Set.Ici s) :=
     fun q hq => ⟨hq.1, le_sub_iff_add_le'.2 ((h _ hq.1).trans hq.2)⟩
   refine (measureReal_mono sub).trans ?_
-  rw [← map_measureReal_apply (by fun_prop) (hA.prod measurableSet_Ici), gaussian_residual_map_eq_prod μ hWitness hN law,
+  rw [← map_measureReal_apply (by fun_prop) (hA.prod measurableSet_Ici), gaussian_residual_map_eq_prod μ hVarNonneg hN law,
       measureReal_prod_prod,
     mul_comm]
   exact mul_le_mul_of_nonneg_right (gaussianReal_Ici_le_exp hw ((Real.coe_toNNReal _ (sub_nonneg.2 hN)).trans_le hN') hs)
     measureReal_nonneg
 
-def flat (B : Type) : logT B ≃ᵐ (B × Bool → ℝ) where
+def flat (B : Type) : SampleSpace B ≃ᵐ (B × Bool → ℝ) where
   toFun ω q := if q.2 then (ω q.1).2 else (ω q.1).1
   invFun x β := (x (β, false), x (β, true))
   left_inv ω := by simp
@@ -90,16 +90,16 @@ def flat (B : Type) : logT B ≃ᵐ (B × Bool → ℝ) where
   measurable_toFun := measurable_pi_iff.2 fun ⟨β, b⟩ => by cases b <;> simp <;> fun_prop
   measurable_invFun := by simp only [Equiv.coe_fn_symm_mk]; fun_prop
 
-theorem flat_apply_false {B : Type} (ω : logT B) (β : B) : flat B ω (β, false) = (ω β).1 := rfl
-theorem flat_apply_true {B : Type} (ω : logT B) (β : B) : flat B ω (β, true) = (ω β).2 := rfl
+theorem flat_apply_false {B : Type} (ω : SampleSpace B) (β : B) : flat B ω (β, false) = (ω β).1 := rfl
+theorem flat_apply_true {B : Type} (ω : SampleSpace B) (β : B) : flat B ω (β, true) = (ω β).2 := rfl
 
 theorem map_flat_eq_pi_gaussianReal {B : Type} [Fintype B] (j : B → ℕ) (κ : ℝ) :
-    (coordinateFamily j κ).map (flat B) = Measure.pi fun q => gaussianReal 0 ((j q.1 + 1) * κ).toNNReal := by
+    (gaussianProductMeasure j κ).map (flat B) = Measure.pi fun q => gaussianReal 0 ((j q.1 + 1) * κ).toNNReal := by
   refine (Measure.pi_eq fun s hs => ?_).symm
   have pre : flat B ⁻¹' Set.univ.pi s = Set.univ.pi fun β => s (β, false) ×ˢ s (β, true) := by
     ext ω
     simp [flat_apply_false, flat_apply_true, forall_and]
-  rw [MeasurableEquiv.map_apply, pre, coordinateFamily, Measure.pi_pi, Fintype.prod_prod_type]
+  rw [MeasurableEquiv.map_apply, pre, gaussianProductMeasure, Measure.pi_pi, Fintype.prod_prod_type]
   simp only [Measure.prod_prod, Fintype.prod_bool, mul_comm]
 
 end AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.FrameEstimates

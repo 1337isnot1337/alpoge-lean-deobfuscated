@@ -25,16 +25,16 @@ theorem Closed2.shift_overlap_eq_rel_shift (T : Closed2) (F G : T.X) (r : ℝ) :
   exact (ENNReal.toReal_ofReal (sub_nonneg.2 (ValuedLattice.strict.monotone inf_le_left))).symm
 
 namespace Realization
-variable (R : Realization Q f) (hQ : ChainClosure Q) (hf : BoxEstimates Q f) (hp : SatisfiesHingeLaw Q f) {x x' : PartitionPath N} {I
+variable (R : Realization Q f) (hQ : ChainClosure Q) (hf : IsAdmissibleFunctional Q f) (hp : SatisfiesHingeLaw Q f) {x x' : PartitionPath N} {I
     : Finset N}
 include hf hp
 
-theorem rel_shift_eq_gaussian_hinge (hx : Q x) (hx' : Q x') (h : PartitionPath.Comparable3 I x x') (ϑ : ℝ) :
+theorem rel_shift_eq_gaussian_hinge (hx : Q x) (hx' : Q x') (h : PartitionPath.ComparableOn I x x') (ϑ : ℝ) :
     (R.T.rel (R.U x) (R.T.scale2 (-ϑ) (R.U x'))).toReal = gaussianHinge (PartitionPath.quantileDist I x x') ϑ := by
   rw [R.rel_U_level hx hx' hf]
   exact sub_eq_iff_eq_add'.2 (hp I x x' ϑ hx hx' h)
 
-private theorem dist_eq_comparable (hx : Q x) (hx' : Q x') (h : PartitionPath.Comparable3 I x x') {n n' : R.T.X} (e : n.pt.1 = R.U x)
+private theorem dist_eq_comparable (hx : Q x) (hx' : Q x') (h : PartitionPath.ComparableOn I x x') {n n' : R.T.X} (e : n.pt.1 = R.U x)
     (e' : n'.pt.1 = R.U x') :
     dist n n' = PartitionPath.quantileDist I x x' * √(4 * ∫ r in Set.Ioi (0 : ℝ), gaussianHinge 1 r) := by
   have d0 : 0 ≤ PartitionPath.quantileDist I x x' := Real.sqrt_nonneg _
@@ -56,22 +56,22 @@ theorem rel_shift_origin_eq_gaussian_hinge (hx : Q x) (c φ : ℝ) :
     (R.T.rel (R.T.scale2 c (R.U x)) (R.T.scale2 φ R.T.o)).toReal = gaussianHinge x.norm (c - φ) := by
   obtain ⟨I, hI⟩ := hQ.plus hx
   have o := R.mem _ hQ.zero
-  have e : R.T.scale2 φ R.T.o = R.T.scale2 c (R.T.scale2 (-(c - φ)) (R.U PartitionPath.topPath)) := by
+  have e : R.T.scale2 φ R.T.o = R.T.scale2 c (R.T.scale2 (-(c - φ)) (R.U PartitionPath.zeroPath)) := by
     rw [← Closed2.shift_add5 _ _ o, R.U_zero]; congr 1; ring
   rw [e, Closed2.rel_tensor_self _ (R.mem x hx) (R.T.tensorPow_mem _ _ o), R.rel_shift_eq_gaussian_hinge hf hp hx hQ.zero
       hI.compatible_zero2,
     hI.dist_zero_eq_norm]
 
 private theorem scaled_point_eq_geodesic (hx : Q x) {ξ compositeMap : ℝ} (h₀ : 0 < compositeMap) (le : compositeMap ≤ ξ) {n n' : R.T.X}
-    (e : n.pt.1 = R.U (x.scale_transfer_props ξ)) (e' : n'.pt.1 = R.U (x.scale_transfer_props compositeMap)) : n' = interp ImportedChain.o n (compositeMap / ξ) := by
+    (e : n.pt.1 = R.U (x.rescaleTime ξ)) (e' : n'.pt.1 = R.U (x.rescaleTime compositeMap)) : n' = interp ImportedChain.o n (compositeMap / ξ) := by
   obtain ⟨I, hI⟩ := hQ.plus hx
   have hξ := h₀.trans_le le
-  have o : (ImportedChain.o : R.T.X).pt.1 = R.U PartitionPath.topPath := (SubmoduleModel.Sub.pow_unit _).trans R.U_zero.symm
-  have d : ∀ {y : ℝ} {m : R.T.X}, 0 < y → m.pt.1 = R.U (x.scale_transfer_props y) →
+  have o : (ImportedChain.o : R.T.X).pt.1 = R.U PartitionPath.zeroPath := (SubmoduleModel.Sub.pow_unit _).trans R.U_zero.symm
+  have d : ∀ {y : ℝ} {m : R.T.X}, 0 < y → m.pt.1 = R.U (x.rescaleTime y) →
       dist ImportedChain.o m = y * x.norm * √(4 * ∫ r in Set.Ioi (0 : ℝ), gaussianHinge 1
           r) := fun hy em => by
-    rw [dist_comm, R.dist_eq_comparable hf hp (hQ.scale hx hy) hQ.zero (hI.scale_transfer_props hy).compatible_zero2 em o,
-      (hI.scale_transfer_props hy).dist_zero_eq_norm, (hQ.plus hx).norm_scale hy]
+    rw [dist_comm, R.dist_eq_comparable hf hp (hQ.scale hx hy) hQ.zero (hI.rescaleTime hy).compatible_zero2 em o,
+      (hI.rescaleTime hy).dist_zero_eq_norm, (hQ.plus hx).norm_scale hy]
   refine CompleteCATZeroSpace.eq_geodesic_of_dist_le ⟨div_nonneg h₀.le hξ.le, (div_le_one hξ).2 le⟩ ?_ ?_
   · rw [d h₀ e', d hξ e]; field_simp; rfl
   · rw [R.dist_eq_comparable hf hp (hQ.scale hx h₀) (hQ.scale hx hξ) (hI.compatible_scales h₀ hξ) e' e,
@@ -79,7 +79,7 @@ private theorem scaled_point_eq_geodesic (hx : Q x) {ξ compositeMap : ℝ} (h�
     field_simp; ring_nf; rfl
 
 theorem inf_shift_scaled_le_shift_scaled (hx : Q x) {ξ compositeMap : ℝ} (h₀ : 0 < compositeMap) (le : compositeMap ≤ ξ) (β : ℝ) :
-    R.T.o ⊓ R.T.scale2 (ξ * β) (R.U (x.scale_transfer_props ξ)) ≤ R.T.scale2 (compositeMap * β) (R.U (x.scale_transfer_props compositeMap)) := by
+    R.T.o ⊓ R.T.scale2 (ξ * β) (R.U (x.rescaleTime ξ)) ≤ R.T.scale2 (compositeMap * β) (R.U (x.rescaleTime compositeMap)) := by
   have hξ := h₀.trans_le le
   have o : R.T.o ∈ R.T.C Unit := R.U_zero ▸ R.mem _ hQ.zero
   have mU := R.mem _ (hQ.scale hx hξ)

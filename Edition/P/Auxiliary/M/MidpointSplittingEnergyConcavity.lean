@@ -1,7 +1,7 @@
 /- Reading edition
-Splits a discretized filtration into even and odd halves whose integrals and heights add
-up, then combines norm bounds and a parallelogram estimate to find a midpoint with nearly
-concave energy.
+Splits a grid-bounded filtration into evenHalf and oddHalf with additive integrals and
+adjustedFiltrationDegree. Under BoxDefectLowerBound C with 0 < δ ≤ r * δ and 0 ≤ Λ,
+parallelogram norm bounds give an approximate midpoint energy bound on ExtendedGridPoint.
 -/
 
 module
@@ -86,72 +86,72 @@ theorem half_box_eq_mid (y z : Filtration2 L) : (1 / 2 : ℝ≥0) • (y ⊞₂ 
 variable (hm : mass2 L = 1)
 include hm
 
-theorem norm_truncation_discretize_le (hδ : 0 < δ) (x : Filtration2 L) : norm2 (x.discretize δ 0 hδ).center2 ≤ norm2 x.center2 + δ := by
-  have hFiltrationBound := (Filtration2.dist_truncation_le hm _ _).trans (Filtration2.dist_discretize_le (θ := 0) hδ x)
+theorem norm_truncation_discretize_le (hδ : 0 < δ) (x : Filtration2 L) : norm2 (x.discretize δ 0 hδ).centerByFirstMoment ≤ norm2 x.centerByFirstMoment + δ := by
+  have hFiltrationBound := (Filtration2.dist_centerByFirstMoment_le hm _ _).trans (Filtration2.dist_discretize_le (θ := 0) hδ x)
   rw [hm, Real.sqrt_one, mul_one, dist_comm] at hFiltrationBound
-  linarith [dist_triangle (x.discretize δ 0 hδ).center2 x.center2 0, show norm2 x.center2 = dist x.center2 0 from rfl,
-    show norm2 (x.discretize δ 0 hδ).center2 = dist (x.discretize δ 0 hδ).center2 0 from rfl]
+  linarith [dist_triangle (x.discretize δ 0 hδ).centerByFirstMoment x.centerByFirstMoment 0, show norm2 x.centerByFirstMoment = dist x.centerByFirstMoment 0 from rfl,
+    show norm2 (x.discretize δ 0 hδ).centerByFirstMoment = dist (x.discretize δ 0 hδ).centerByFirstMoment 0 from rfl]
 
-theorem norm_truncation_le2 {y : Filtration2 L} {R : ℝ} (hR : 0 ≤ R) (hy : GridBounded y δ R) : norm2 y.center2 ≤ R := by
+theorem norm_centerByFirstMoment_le_of_grid {y : Filtration2 L} {R : ℝ} (hR : 0 ≤ R) (hy : GridBounded y δ R) : norm2 y.centerByFirstMoment ≤ R := by
   have := Filtration2.norm_sq_le_of_step_bounds hy.2.1 hy.2.2
   rw [hm, mul_one] at this
-  exact (Filtration2.norm_truncation_le hm y).trans (abs_le_of_sq_le_sq' this hR).2
+  exact (Filtration2.norm_centerByFirstMoment_le hm y).trans (abs_le_of_sq_le_sq' this hR).2
 
 theorem sq_norm_le_parallelogram {y z u : Filtration2 L} {R : ℝ} (hδ : 0 < δ) (hR : δ ≤ R) (hy : GridBounded y δ R) (hz : GridBounded z δ R)
-    (hu : norm2 u.center2 ≤ norm2 (mid y z).center2 + δ) :
-    norm2 u.center2 ^ 2 ≤ (norm2 y.center2 ^ 2 + norm2 z.center2 ^ 2) / 2 - dist y.center2 z.center2 ^ 2 / 4 + 3 * R * δ := by
+    (hu : norm2 u.centerByFirstMoment ≤ norm2 (mid y z).centerByFirstMoment + δ) :
+    norm2 u.centerByFirstMoment ^ 2 ≤ (norm2 y.centerByFirstMoment ^ 2 + norm2 z.centerByFirstMoment ^ 2) / 2 - dist y.centerByFirstMoment z.centerByFirstMoment ^ 2 / 4 + 3 * R * δ := by
   have hRNonneg : 0 ≤ R := hδ.le.trans hR
-  have cn := Filtration2.normOf_truncation_mid_sq_le hm y z
-  have ry := pow_le_pow_left₀ (normOf_nonneg _) (norm_truncation_le2 hm hRNonneg hy) 2
-  have hNormSqLe := pow_le_pow_left₀ (normOf_nonneg _) (norm_truncation_le2 hm hRNonneg hz) 2
-  have hMidNormLe : norm2 (mid y z).center2 ≤ R :=
-    (abs_le_of_sq_le_sq' (by linarith [sq_nonneg (dist y.center2 z.center2)]) hRNonneg).2
+  have cn := Filtration2.normOf_centerByFirstMoment_mid_sq_le hm y z
+  have ry := pow_le_pow_left₀ (normOf_nonneg _) (norm_centerByFirstMoment_le_of_grid hm hRNonneg hy) 2
+  have hNormSqLe := pow_le_pow_left₀ (normOf_nonneg _) (norm_centerByFirstMoment_le_of_grid hm hRNonneg hz) 2
+  have hMidNormLe : norm2 (mid y z).centerByFirstMoment ≤ R :=
+    (abs_le_of_sq_le_sq' (by linarith [sq_nonneg (dist y.centerByFirstMoment z.centerByFirstMoment)]) hRNonneg).2
   have := pow_le_pow_left₀ (normOf_nonneg _) hu 2
   nlinarith
 
-theorem norm_evenHalf_box_le (hδ : 0 < δ) (y z : Filtration2 L) : norm2 (evenHalf hδ (y ⊞₂ z)).center2 ≤ norm2 (mid y z).center2 + δ := by
+theorem norm_evenHalf_box_le (hδ : 0 < δ) (y z : Filtration2 L) : norm2 (evenHalf hδ (y ⊞₂ z)).centerByFirstMoment ≤ norm2 (mid y z).centerByFirstMoment + δ := by
   rw [evenHalf, half_box_eq_mid]; exact norm_truncation_discretize_le hm hδ _
 
-theorem norm_oddHalf_box_le (hδ : 0 < δ) (y z : Filtration2 L) : norm2 (oddHalf hδ (y ⊞₂ z)).center2 ≤ norm2 (mid y z).center2 + δ := by
-  rw [oddHalf, half_box_eq_mid, ← Filtration2.truncation_translate hm (mid y z) (δ / 2)]; exact norm_truncation_discretize_le hm hδ _
+theorem norm_oddHalf_box_le (hδ : 0 < δ) (y z : Filtration2 L) : norm2 (oddHalf hδ (y ⊞₂ z)).centerByFirstMoment ≤ norm2 (mid y z).centerByFirstMoment + δ := by
+  rw [oddHalf, half_box_eq_mid, ← Filtration2.centerByFirstMoment_translate hm (mid y z) (δ / 2)]; exact norm_truncation_discretize_le hm hδ _
 end Lattice
 
 variable {A : ArithmeticModel} (d : DegreeTheory A) (ν : A.LocalPointData)
 
 def ExtendedGridPoint (A : ArithmeticModel) (δ R : ℝ) : Set A.M.F := {y | A.isFiniteBasic y ∧ GridBounded y δ R}
 
-def energy (Λ : ℝ) (y : A.M.F) : ℝ := -d.adjustedD ν y - Λ / 2 * norm2 y.center2 ^ 2
+def energy (Λ : ℝ) (y : A.M.F) : ℝ := -d.adjustedFiltrationDegree ν y - Λ / 2 * norm2 y.centerByFirstMoment ^ 2
 
 theorem mass_eq_one (A : ArithmeticModel) : mass2 (A.M.Sub Unit) = 1 := A.mass
 
-theorem evenHalf_integral {δ : ℝ} (hδ : 0 < δ) {w : A.M.F} (hFiniteBasic3 : A.isFiniteBasic w) : A.isFiniteBasic (evenHalf hδ w) :=
+theorem evenHalf_isFiniteBasic {δ : ℝ} (hδ : 0 < δ) {w : A.M.F} (hFiniteBasic3 : A.isFiniteBasic w) : A.isFiniteBasic (evenHalf hδ w) :=
   (hFiniteBasic3.smul _).discretize 0 hδ
 
-theorem oddHalf_integral {δ : ℝ} (hδ : 0 < δ) {w : A.M.F} (hFiniteBasic3 : A.isFiniteBasic w) : A.isFiniteBasic (oddHalf hδ w) :=
+theorem oddHalf_isFiniteBasic {δ : ℝ} (hδ : 0 < δ) {w : A.M.F} (hFiniteBasic3 : A.isFiniteBasic w) : A.isFiniteBasic (oddHalf hδ w) :=
   ((hFiniteBasic3.smul _).translate2 _).discretize 0 hδ
 
 theorem height_evenHalf_add_oddHalf {δ : ℝ} (hδ : 0 < δ) {r : ℕ} {w : A.M.F} (hFiniteBasic3 : A.isFiniteBasic w) (hw : GridBounded w δ (r * δ + r * δ)) :
-    d.adjustedD ν (evenHalf hδ w) + d.adjustedD ν (oddHalf hδ w) = d.adjustedD ν w := by
-  rw [d.adjustedD_eq_neg_integral ν hFiniteBasic3, d.adjustedD_eq_neg_integral ν (evenHalf_integral hδ hFiniteBasic3), d.adjustedD_eq_neg_integral ν (oddHalf_integral hδ hFiniteBasic3),
-    ← integral_evenHalf_add_oddHalf hδ hw (d.adjustedDegree2 ν) (d.adjustedDegree_bot ν) (d.adjustedDegree_top ν), neg_add]
+    d.adjustedFiltrationDegree ν (evenHalf hδ w) + d.adjustedFiltrationDegree ν (oddHalf hδ w) = d.adjustedFiltrationDegree ν w := by
+  rw [d.adjustedD_eq_neg_integral ν hFiniteBasic3, d.adjustedD_eq_neg_integral ν (evenHalf_isFiniteBasic hδ hFiniteBasic3), d.adjustedD_eq_neg_integral ν (oddHalf_isFiniteBasic hδ hFiniteBasic3),
+    ← integral_evenHalf_add_oddHalf hδ hw (d.adjustedSubspaceDegree ν) (d.adjustedDegree_bot ν) (d.adjustedDegree_top ν), neg_add]
 
 theorem exists_midpoint_energy_bound {C δ Λ : ℝ} (hC : d.BoxDefectLowerBound C) (hδ : 0 < δ) (hΛ : 0 ≤ Λ) {r : ℕ} (hr : δ ≤ r * δ)
     {y z : A.M.F} (hy : y ∈ ExtendedGridPoint A δ (r * δ)) (hz : z ∈ ExtendedGridPoint A δ (r * δ)) :
-    ∃ u ∈ ExtendedGridPoint A δ (r * δ), (energy d ν Λ y + energy d ν Λ z) / 2 + Λ * dist y.center2 z.center2 ^ 2 / 8 -
+    ∃ u ∈ ExtendedGridPoint A δ (r * δ), (energy d ν Λ y + energy d ν Λ z) / 2 + Λ * dist y.centerByFirstMoment z.centerByFirstMoment ^ 2 / 8 -
       (C * (r * δ) * Real.log (2 * (r * δ) / δ) / 2 + 3 / 2 * Λ * (r * δ) * δ) ≤ energy d ν Λ u := by
   have hFiniteBasic3 := hy.1.box hz.1
   have hw := GridBounded.box hδ hy.2 hz.2
   have box := d.adjustedD_boxplus_le ν hC hδ hr hy.1 hz.1 hy.2 hz.2
-  have exists_balanced_address_split := height_evenHalf_add_oddHalf d ν hδ hFiniteBasic3 hw
+  have hAdjustedDSplit := height_evenHalf_add_oddHalf d ν hδ hFiniteBasic3 hw
   have even := mul_le_mul_of_nonneg_left
     (sq_norm_le_parallelogram (mass_eq_one A) hδ hr hy.2 hz.2 (norm_evenHalf_box_le (mass_eq_one A) hδ y z)) hΛ
   have odd := mul_le_mul_of_nonneg_left
     (sq_norm_le_parallelogram (mass_eq_one A) hδ hr hy.2 hz.2 (norm_oddHalf_box_le (mass_eq_one A) hδ y z)) hΛ
-  rcases le_total (d.adjustedD ν (evenHalf hδ (y ⊞₂ z))) (d.adjustedD ν (oddHalf hδ (y ⊞₂ z))) with le | le
-  · refine ⟨_, ⟨evenHalf_integral hδ hFiniteBasic3, evenHalf_bounded hδ hw⟩, ?_⟩
+  rcases le_total (d.adjustedFiltrationDegree ν (evenHalf hδ (y ⊞₂ z))) (d.adjustedFiltrationDegree ν (oddHalf hδ (y ⊞₂ z))) with le | le
+  · refine ⟨_, ⟨evenHalf_isFiniteBasic hδ hFiniteBasic3, evenHalf_bounded hδ hw⟩, ?_⟩
     simp only [energy]
     linarith
-  · refine ⟨_, ⟨oddHalf_integral hδ hFiniteBasic3, oddHalf_bounded hδ hw⟩, ?_⟩
+  · refine ⟨_, ⟨oddHalf_isFiniteBasic hδ hFiniteBasic3, oddHalf_bounded hδ hw⟩, ?_⟩
     simp only [energy]
     linarith
 

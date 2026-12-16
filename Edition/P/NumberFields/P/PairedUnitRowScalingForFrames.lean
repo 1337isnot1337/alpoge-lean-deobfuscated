@@ -9,7 +9,7 @@ import P.NumberFields.A.AdmissibleValueContextInequalities
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 namespace ScaledShearNondegeneracyAndTranslation

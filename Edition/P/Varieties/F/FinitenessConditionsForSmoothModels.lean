@@ -26,9 +26,9 @@ def HasSmoothModelAt (n : ℕ) {K : Type} [Field K] (O : ValuationSubring K) (I 
 
 def FiniteModelClassification (a b : ℕ) (c : ℕ → ℕ → ℕ → ℕ) : Prop := ∀ (N n d : ℕ) (K : Type) [Field K] [NumberField K]
   (S : Finset (HeightOneSpectrum (𝓞 K))), ∃ T : Finset (Ideal (MvPolynomial (Fin N) K)),
-    (T.card : ℝ) ≤ Real.exp (c N d (finrank ℚ K) * discriminantBound5 S) ∧
+    (T.card : ℝ) ≤ Real.exp (c N d (finrank ℚ K) * logConductorSize S) ∧
     (∀ J ∈ T, ∃ G : Set (MvPolynomial (Fin N) K), (∀ f, f ∈ J ↔ IsSaturated2 (Ideal.span G) f) ∧ ∀ f ∈ G,
-      f.totalDegree ≤ c N d (finrank ℚ K) ∧ ∀ α, Height.logHeight₁ (f.coeff α) ≤ c N d (finrank ℚ K) * discriminantBound5 S) ∧
+      f.totalDegree ≤ c N d (finrank ℚ K) ∧ ∀ α, Height.logHeight₁ (f.coeff α) ≤ c N d (finrank ℚ K) * logConductorSize S) ∧
     ∀ I : Ideal (MvPolynomial (Fin N) K), importedIsModel n d a b I → IsLinearlyNormal I →
       (∀ v ∉ S, HasSmoothModelAt n (v.valuation K).valuationSubring I) → ∃ g : GL (Fin N) K, move g I ∈ T
 

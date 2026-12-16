@@ -8,7 +8,7 @@ import P.NumberFields.A.ArithmeticJetReductionStatementsPart2
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace LocalHeightBound2
 variable {A : LocalExpansionData}
@@ -97,7 +97,7 @@ theorem local_height_bound : LocalHeightBound2 := by
     (mul_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg Q)) fun _ i => log_house_eval_row_le hQ hs j i
   rw [Finset.sum_insert hq] at hvol
   have hb := local_height_le_kernel_add_image hChangeBasis hFiltration9 hBound71 hc S (hFinite q)
-  have hlg : FiniteRankModel.size2 (S.map (toFieldMatrix t) : A.M.Sub Unit) ≤ 1 := by
+  have hlg : FiniteRankModel.relativeDimension (S.map (toFieldMatrix t) : A.M.Sub Unit) ≤ 1 := by
     have h := FiniteRankModel.dim_strictMono.monotone (le_top : (S.map (toFieldMatrix t) : A.M.Sub Unit) ≤ ⊤)
     rwa [FiniteRankModel.dim_top, Fintype.card_unit, Nat.cast_one, one_mul, A.mass2] at h
   have hNonneg : 0 ≤ degreeErrorConstant2 A.F := by unfold degreeErrorConstant2; positivity

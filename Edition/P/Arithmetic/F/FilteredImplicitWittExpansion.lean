@@ -160,24 +160,24 @@ theorem witt_component_eval_eq [CharP K p] (hTop : WittSuccessorCoeffFormula p) 
     have ih' := ih (by omega)
     rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
     · exact ih' k hk
-    have hEvalO : ∀ o, EquivariantBasisChanges.translateWitt k ((fun o : Option (Fin s) => o.elim Y x) o) =
+    have hEvalO : ∀ o, FilteredWittAux.truncWitt k ((fun o : Option (Fin s) => o.elim Y x) o) =
         WittVector.map φ (liftedCoords p m y ξ k (rootCoeff p m E) o) := by
       intro o
       ext j
       rcases o with _ | i <;> rcases j with _ | j
-      · simp [EquivariantBasisChanges.translateWitt, WittVector.map_coeff, liftedCoords, coeff_cons_zero, hY, hPhiC]
-      · simp only [EquivariantBasisChanges.translateWitt, WittVector.coeff_mk, WittVector.map_coeff, liftedCoords, Option.elim, coeff_cons_succ, truncSeq]
+      · simp [FilteredWittAux.truncWitt, WittVector.map_coeff, liftedCoords, coeff_cons_zero, hY, hPhiC]
+      · simp only [FilteredWittAux.truncWitt, WittVector.coeff_mk, WittVector.map_coeff, liftedCoords, Option.elim, coeff_cons_succ, truncSeq]
         by_cases h : j < k
         · rw [ite_eq_left (by omega), ite_eq_left h, ih' j h]; rfl
         · rw [ite_eq_right (by omega), ite_eq_right h, map_zero]
-      · simp [EquivariantBasisChanges.translateWitt, WittVector.map_coeff, liftedCoords, coeff_cons_zero, hx, hPhiC]
-      · simp only [EquivariantBasisChanges.translateWitt, WittVector.coeff_mk, WittVector.map_coeff, liftedCoords, Option.elim, coeff_cons_succ, truncSeq]
+      · simp [FilteredWittAux.truncWitt, WittVector.map_coeff, liftedCoords, coeff_cons_zero, hx, hPhiC]
+      · simp only [FilteredWittAux.truncWitt, WittVector.coeff_mk, WittVector.map_coeff, liftedCoords, Option.elim, coeff_cons_succ, truncSeq]
         by_cases h : j < k
         · rw [ite_eq_left (by omega), ite_eq_left h, hPhiSuccCoeff i j (by omega)]
         · rw [ite_eq_right (by omega), ite_eq_right h, map_zero]
     have hT := hTop (WittVector p K) A (Option (Fin s)) (constantLift p K A) (fun o => o.elim Y x) E.P k
     change (evalWittPolynomial2 p K _ E.P).coeff (k + 1) = ∑ o, (evalWittPolynomial2 p K _ (pderiv o E.P)).coeff 0 ^ p ^ (k + 1) * _ +
-      (evalWittPolynomial2 p K (fun o => EquivariantBasisChanges.translateWitt k _) E.P).coeff (k + 1) at hT
+      (evalWittPolynomial2 p K (fun o => FilteredWittAux.truncWitt k _) E.P).coeff (k + 1) at hT
     rw [hP _ hn, funext hEvalO, ← map_aeval_compat φ hPhiAlg, WittVector.map_coeff, Fintype.sum_option] at hT
     have hCoeffZero : ∀ o, (evalWittPolynomial2 p K (fun o : Option (Fin s) => o.elim Y x) (pderiv o E.P)).coeff 0 = f (partialDerivValue p E o) :=
       fun o => eval_witt_coeff_zero f _ _ (by rintro (_ | i) <;> simp [hY, hx]) _

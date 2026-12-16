@@ -71,7 +71,7 @@ theorem nat_cast_mul_mem_weight_at_most {γ : ℝ} (N : ℕ) {Q : CoordPolynomia
 theorem coeff_zero_frobenius_pow_mem_relation (hn : 0 < n) (r : CoordinateFamily p κ (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ν => n)) (i : κ) {t k' : ℕ}
     (ht : 1 ≤ t) (htLe3 : t ≤ k') : ((r i).coeff 0 ^ p ^ (n - 1)) ^ t ∈ relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k' r := by
   rw [← pow_mul, relationSpace]
-  refine ⟨X (zeroCoordIndex9 hn i) ^ (p ^ (n - 1) * t), ⟨mem_weightedDegGeOne.2 fun a ha => ?_, mem_weightAtMost_iff.2 fun a ha => ?_⟩, ?_⟩
+  refine ⟨X (zeroCoordIndex9 hn i) ^ (p ^ (n - 1) * t), ⟨mem_weightAtLeast_iff.2 fun a ha => ?_, mem_weightAtMost_iff.2 fun a ha => ?_⟩, ?_⟩
   · rw [zeroth_coord_pow_index_weight hn i t ha]; exact_mod_cast ht
   · rw [zeroth_coord_pow_index_weight hn i t ha]; exact_mod_cast htLe3
   · change ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : κ => n) r (X (zeroCoordIndex9 hn i) ^ _) = _

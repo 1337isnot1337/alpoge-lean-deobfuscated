@@ -16,7 +16,7 @@ theorem NumberFieldFacts.exists_computable_supported_bound (up : degreeUpgradeWi
   obtain ⟨U, hU, h⟩ := up
   refine ⟨U, hU, fun a b c κ w k N n d K _ _ S => ?_⟩
   obtain ⟨σ, hAdjoint, hkAddTwo, hLower⟩ := k N d (finrank ℚ K) finrank_pos
-  have c0 : 0 ≤ SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 S := add_nonneg (add_nonneg zero_le_one (Finset.sum_nonneg fun v _ => Real.log_natCast_nonneg _))
+  have c0 : 0 ≤ SmoothHypersurfaces2.EffectiveCase2.logConductorSize S := add_nonneg (add_nonneg zero_le_one (Finset.sum_nonneg fun v _ => Real.log_natCast_nonneg _))
     ((Real.log_intCast_nonneg _).trans_eq (Real.log_abs _).symm)
   have l := mul_le_mul_of_nonneg_right (Nat.cast_le.2 hLower) c0
   obtain ⟨T, t1, t2, hTSpec⟩ := w N n (U σ) K S

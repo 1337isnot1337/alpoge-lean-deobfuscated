@@ -19,7 +19,7 @@ variable {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (F
 namespace TorusExtension
 variable {T : ProjectiveGroupFunctor ρ} {t : ℕ} {E : TorusExtension T t}
 
-theorem ChartData.projective_model_of_section_data (hF : InfinitesimalFormExistence) (hρ : Homogeneous2 ρ) (hT : ∀ j, T.degreeBound30 j) (D : E.ChartData) :
+theorem ChartData.projective_model_of_section_data (hF : InfinitesimalFormExistence) (hρ : Homogeneous2 ρ) (hT : ∀ j, T.IsChartIndex j) (D : E.ChartData) :
     E.HasProjectiveLogFormModel := by
   classical
   obtain ⟨n, ρ', hRho, hV, hC⟩ := D.exists_homogeneous_lift_equations hρ hT

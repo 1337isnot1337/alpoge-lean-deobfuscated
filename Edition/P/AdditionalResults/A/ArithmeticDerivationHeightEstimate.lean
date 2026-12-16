@@ -9,7 +9,7 @@ set_option autoImplicit false
 
 noncomputable section
 namespace SupplementaryConditions
-open IntermediateField BoundContext E291425
+open IntermediateField BoundContext ArithmeticBackground
 
 def derivationHeightEstimate : Prop := ∀ (Ω B : Type) [Field Ω] [Algebra Qbar Ω] [Fintype B] (n : ℕ) (D : Fin n → Derivation Qbar Ω Ω)
   (y : Fin n → Ω) (u : B → Fin n → Ω), (∀ a b, D a (y b) = if a = b then 1 else 0) → (∀ β, logJacobianDet2 D (u β) ≠ 0) →

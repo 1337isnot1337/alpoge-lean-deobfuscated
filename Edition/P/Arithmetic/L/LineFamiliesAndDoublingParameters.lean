@@ -30,7 +30,7 @@ private theorem geodesic_dist_le_mul {X : Type} [MetricSpace X] [MetricCone X] [
         rw [smul_box_smul_same, one, one_smul, geodesicPoint]
     _ ≤ dist ((1 - α).toNNReal • x) ((1 - α).toNNReal • x) + dist (α.toNNReal • y)
         (α.toNNReal • x) :=
-        dist_box_eq_of_compatible _ _ _ _
+        dist_box_le_add_dist _ _ _ _
     _ = α * dist y x := by rw [dist_self, zero_add, MetricCone.dist_smul_smul, Real.coe_toNNReal _ hα.1]
 
 section Tower
@@ -40,24 +40,24 @@ variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDe
 include hj hE
 
 private theorem line_norm_and_first_moment (hl : 0 ≤ lo η l) (σ : ℤ) :
-    norm2 (joinedRays T j E₁ E₂ σ) = lineNorm η l j ∧ (joinedRays T j E₁ E₂ σ).mean2 = 0 := by
-  have hL := LevelStepLifting.nondegenerate_line_point_pair hE σ
-  have h₂ := (nondegenerate_pair_iff.1 hE).2.1
-  have sq := WeightedStepFiberCompatibility.scaled_shift_norm_sq (T.up_symmetric (j + 1) hj) (T.up_symmetric j hj.le).eqv hE σ
-  rw [(T.G_norm_sq_and_gaussian_moments (j + 1) hj E₁ (nondegenerate_pair_iff.1 hE).1).1, (T.G_norm_sq_and_gaussian_moments j hj.le E₂ h₂).1] at sq
-  have hsq : norm2 (T.G (j + 1) (linearCombo E₁ E₂ σ) ⊞₂ T.G j E₂) = √((2 * j + 1) * dyadicScale η) := by
-    rw [show (2 * j + 1) * dyadicScale η = ((j + 1 : ℕ) : ℝ) * dyadicScale η + j * dyadicScale η by push_cast; ring, ← sq,
+    norm2 (joinedRays T j E₁ E₂ σ) = lineNorm η l j ∧ (joinedRays T j E₁ E₂ σ).firstMoment = 0 := by
+  have hL := LevelStepLifting.uniform_linearCombo hE σ
+  have h₂ := (uniform_pair_iff.1 hE).2.1
+  have sq := WeightedStepFiberCompatibility.scaled_shift_norm_sq (T.G_equivariant (j + 1) hj) (T.G_equivariant j hj.le).eqv hE σ
+  rw [(T.G_norm_sq_and_gaussian_moments (j + 1) hj E₁ (uniform_pair_iff.1 hE).1).1, (T.G_norm_sq_and_gaussian_moments j hj.le E₂ h₂).1] at sq
+  have hsq : norm2 (T.G (j + 1) (linearCombo E₁ E₂ σ) ⊞₂ T.G j E₂) = √((2 * j + 1) * windowLogWidth η) := by
+    rw [show (2 * j + 1) * windowLogWidth η = ((j + 1 : ℕ) : ℝ) * windowLogWidth η + j * windowLogWidth η by push_cast; ring, ← sq,
       Real.sqrt_sq (normOf_nonneg _)]
   have hSlotEq : joinedRays T j E₁ E₂ σ = lowerScaleNN η l • (T.G (j + 1) (linearCombo E₁ E₂ σ) ⊞₂ T.G j E₂) := by
-    rw [joinedRays, LevelStepLifting.component2, LevelStepLifting.levelStep_one]
+    rw [joinedRays, LevelStepLifting.shiftedStep, LevelStepLifting.levelStep_one]
   refine ⟨by rw [hSlotEq, normOf_smul, lowerScaleNN, Real.coe_toNNReal _ hl, hsq, lineNorm], ?_⟩
-  rw [hSlotEq, Filtration2.degree_smul, Filtration2.degree_box, first_moment_eq_zero_of_fixed_polar ((T.up_symmetric (j + 1) hj).outputNode _ hL),
-    first_moment_eq_zero_of_fixed_polar ((T.up_symmetric j hj.le).outputNode _ h₂), add_zero, mul_zero]
+  rw [hSlotEq, Filtration2.firstMoment_smul, Filtration2.firstMoment_box, first_moment_eq_zero_of_fixed_polar ((T.G_equivariant (j + 1) hj).inFixedPolar _ hL),
+    first_moment_eq_zero_of_fixed_polar ((T.G_equivariant j hj.le).inFixedPolar _ h₂), add_zero, mul_zero]
 
 private theorem line_norm_estimate_of_width_params (width_params_exist : HarmonicBalance p n t η l) :
     lineEstimates W t η l (lineNorm η l j) (joinedRays T j E₁ E₂) := by
-  have hw := LevelStepLifting.joinShiftedUnit width_params_exist.par.hEtaNonneg3 width_params_exist.par.eta_lt_quarter (by linarith [width_params_exist.par.routing_lower_bound])
-  have hLoPos : 0 < lo η l := by linarith [hw.lamLower, width_params_exist.par.routing_lower_bound]
+  have hw := LevelStepLifting.windowScaleBounds_of_lt_quarter width_params_exist.par.eta_pos width_params_exist.par.eta_lt_quarter (by linarith [width_params_exist.par.two_le_l])
+  have hLoPos : 0 < lo η l := by linarith [hw.lamLower, width_params_exist.par.two_le_l]
   have t1 : 1 ≤ t := by linarith [width_params_exist.hundred_le_lam]
   have hThreeLeL : (3 : ℝ) ≤ l := by
     have : t ≤ t ^ 20 := le_self_pow₀ t1 (by norm_num)
@@ -65,12 +65,12 @@ private theorem line_norm_estimate_of_width_params (width_params_exist : Harmoni
   have hThreeLeCeil : 3 ≤ ⌈l⌉₊ := by
     have : (3 : ℝ) ≤ ⌈l⌉₊ := hThreeLeL.trans (Nat.le_ceil l)
     exact_mod_cast this
-  have hCeilLeP : ⌈l⌉₊ ≤ p := Nat.ceil_le.2 (by linarith [width_params_exist.par.lp, width_params_exist.par.routing_lower_bound])
+  have hCeilLeP : ⌈l⌉₊ ≤ p := Nat.ceil_le.2 (by linarith [width_params_exist.par.lp, width_params_exist.par.two_le_l])
   have hCeilPos : (0 : ℝ) < ⌈l⌉₊ := by positivity
   intro σ
   obtain ⟨hLineNorm, hFirstMoment6⟩ := line_norm_and_first_moment T hj hE hLoPos.le σ
   refine ⟨hLineNorm, hFirstMoment6, fun g hg => ?_⟩
-  have hα : 2 * Real.exp (dyadicScale η) / ⌈l⌉₊ ≤ 1 := by
+  have hα : 2 * Real.exp (windowLogWidth η) / ⌈l⌉₊ ≤ 1 := by
     rw [div_le_one hCeilPos]
     have : (3 : ℝ) ≤ ⌈l⌉₊ := by exact_mod_cast hThreeLeCeil
     linarith [hw.scaled_bound_le, hw.small]
@@ -81,7 +81,7 @@ private theorem line_norm_estimate_of_width_params (width_params_exist : Harmoni
     subst hg
     exact norm
   have h₂ : dist (((⌈l⌉₊ : ℝ≥0) * lowerScaleNN η l)⁻¹ • g)
-      (T.interpolated j (1 - 1 / ⌈l⌉₊) (linearCombo E₁ E₂ σ) ⊞₂ T.interpolated j (1 / ⌈l⌉₊) E₂) ≤ η * √(2 * dyadicScale η) / ⌈l⌉₊ := by
+      (T.interpolated j (1 - 1 / ⌈l⌉₊) (linearCombo E₁ E₂ σ) ⊞₂ T.interpolated j (1 / ⌈l⌉₊) E₂) ≤ η * √(2 * windowLogWidth η) / ⌈l⌉₊ := by
     subst hg
     exact controlled_approx_of_same_point
   refine ⟨?_, ?_⟩
@@ -89,19 +89,19 @@ private theorem line_norm_estimate_of_width_params (width_params_exist : Harmoni
     rw [(line_norm_and_first_moment T hj hE hLoPos.le _).1] at this
     rw [scaleGapProduct]
     linarith
-  have hL := LevelStepLifting.nondegenerate_line_point_pair hE σ
-  have hEProp := (nondegenerate_pair_iff.1 hE).2.1
+  have hL := LevelStepLifting.uniform_linearCombo hE σ
+  have hEProp := (uniform_pair_iff.1 hE).2.1
   have hInvCeilMem : (1 / ⌈l⌉₊ : ℝ) ∈ Set.Icc (0 : ℝ) 1 :=
     ⟨by positivity, (div_le_one hCeilPos).2 (by exact_mod_cast (show 1 ≤ ⌈l⌉₊ by omega))⟩
   have hOneSubInvCeilMem : (1 - 1 / ⌈l⌉₊ : ℝ) ∈ Set.Icc (0 : ℝ) 1 :=
       ⟨by linarith [hInvCeilMem.2], by linarith [hInvCeilMem.1]⟩
   have d₁ : dist (T.interpolated j (1 - 1 / ⌈l⌉₊) (linearCombo E₁ E₂ σ)) (T.interpolated j 1 (linearCombo E₁ E₂ σ)) =
-      1 / ⌈l⌉₊ * √(dyadicScale η) := by
+      1 / ⌈l⌉₊ * √(windowLogWidth η) := by
     rw [LevelStepLifting.levelStep_one, LevelStepLifting.dist_levelStep_next T hj hOneSubInvCeilMem hL, sub_sub_cancel]
-  have step : dist (T.G (j + 1) E₂) (T.G j E₂) = √(dyadicScale η) := by
+  have step : dist (T.G (j + 1) E₂) (T.G j E₂) = √(windowLogWidth η) := by
     have := LevelStepLifting.dist_levelStep_next T hj (α := 0) ⟨le_rfl, zero_le_one⟩ hEProp
     rwa [show T.interpolated j 0 E₂ = T.G j E₂ by simp [TowerConstants2.interpolated, geodesicPoint], sub_zero, one_mul, dist_comm] at this
-  have d₂ : dist (T.interpolated j (1 / ⌈l⌉₊) E₂) (T.G j E₂) ≤ 1 / ⌈l⌉₊ * √(dyadicScale η) :=
+  have d₂ : dist (T.interpolated j (1 / ⌈l⌉₊) E₂) (T.G j E₂) ≤ 1 / ⌈l⌉₊ * √(windowLogWidth η) :=
     (geodesic_dist_le_mul hInvCeilMem _ _).trans_eq (by rw [step])
   set c : ℝ≥0 := (⌈l⌉₊ : ℝ≥0) * lowerScaleNN η l with hc
   have hCEq : (c : ℝ) = ⌈l⌉₊ * lo η l := by
@@ -112,15 +112,15 @@ private theorem line_norm_estimate_of_width_params (width_params_exist : Harmoni
     rw [hCEq, NNReal.coe_zero] at this
     exact (mul_pos hCeilPos hLoPos).ne' this
   have hq : (⌈l⌉₊ : ℝ≥0) • joinedRays T j E₁ E₂ σ = c • (T.interpolated j 1 (linearCombo E₁ E₂ σ) ⊞₂ T.G j E₂) := by
-    rw [joinedRays, LevelStepLifting.component2, smul_smul]
+    rw [joinedRays, LevelStepLifting.shiftedStep, smul_smul]
   have hDistLe : dist (c⁻¹ • g) (T.interpolated j 1 (linearCombo E₁ E₂ σ) ⊞₂ T.G j E₂) ≤
-      η * √(2 * dyadicScale η) / ⌈l⌉₊ + (1 / ⌈l⌉₊ * √(dyadicScale η) + 1 / ⌈l⌉₊ * √(dyadicScale η)) :=
-    (dist_triangle _ _ _).trans (add_le_add h₂ ((dist_box_eq_of_compatible _ _ _ _).trans (add_le_add d₁.le d₂)))
-  have hSqrtLeInv : √(dyadicScale η) ≤ t⁻¹ := by
+      η * √(2 * windowLogWidth η) / ⌈l⌉₊ + (1 / ⌈l⌉₊ * √(windowLogWidth η) + 1 / ⌈l⌉₊ * √(windowLogWidth η)) :=
+    (dist_triangle _ _ _).trans (add_le_add h₂ ((dist_box_le_add_dist _ _ _ _).trans (add_le_add d₁.le d₂)))
+  have hSqrtLeInv : √(windowLogWidth η) ≤ t⁻¹ := by
     rw [← Real.sqrt_sq (inv_nonneg.2 (by linarith : (0 : ℝ) ≤ t)), ← width_params_exist.width]
-    exact Real.sqrt_le_sqrt hw.variance_le_two
-  have hSqrtNonneg : 0 ≤ √(dyadicScale η) := Real.sqrt_nonneg _
-  have r2 : √(2 * dyadicScale η) = √2 * √(dyadicScale η) := Real.sqrt_mul (by norm_num) _
+    exact Real.sqrt_le_sqrt hw.windowLogWidth_le
+  have hSqrtNonneg : 0 ≤ √(windowLogWidth η) := Real.sqrt_nonneg _
+  have r2 : √(2 * windowLogWidth η) = √2 * √(windowLogWidth η) := Real.sqrt_mul (by norm_num) _
   have s2 : √2 ≤ 2 := by
     rw [show (2 : ℝ) = √(2 ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
     exact Real.sqrt_le_sqrt (by norm_num)
@@ -129,16 +129,16 @@ private theorem line_norm_estimate_of_width_params (width_params_exist : Harmoni
         = dist (c • (c⁻¹ • g)) (c • (T.interpolated j 1 (linearCombo E₁ E₂ σ) ⊞₂ T.G j E₂)) := by
         rw [hq, smul_smul, mul_inv_cancel₀ c0, one_smul]
     _ = c * dist (c⁻¹ • g) (T.interpolated j 1 (linearCombo E₁ E₂ σ) ⊞₂ T.G j E₂) := MetricCone.dist_smul_smul _ _ _
-    _ ≤ ⌈l⌉₊ * lo η l * (η * √(2 * dyadicScale η) / ⌈l⌉₊ + (1 / ⌈l⌉₊ * √(dyadicScale η) + 1 / ⌈l⌉₊ * √(dyadicScale η))) := by
+    _ ≤ ⌈l⌉₊ * lo η l * (η * √(2 * windowLogWidth η) / ⌈l⌉₊ + (1 / ⌈l⌉₊ * √(windowLogWidth η) + 1 / ⌈l⌉₊ * √(windowLogWidth η))) := by
         rw [← hCEq]
         exact mul_le_mul_of_nonneg_left hDistLe c.coe_nonneg
-    _ = lo η l * ((η * √2 + 2) * √(dyadicScale η)) := by
+    _ = lo η l * ((η * √2 + 2) * √(windowLogWidth η)) := by
         rw [r2]
         field_simp
         ring
     _ ≤ l * (3 * t⁻¹) := by
         refine mul_le_mul hw.lo_le ?_ (mul_nonneg (by nlinarith [Real.sqrt_nonneg 2, hw.pos]) hSqrtNonneg)
-          (by linarith [width_params_exist.par.routing_lower_bound])
+          (by linarith [width_params_exist.par.two_le_l])
         nlinarith
     _ = 3 * l / t := by ring
 end Tower
@@ -149,7 +149,7 @@ theorem level_induction_of_width_params : lineFamilyEstimates := by
   refine ⟨weightedColumnBlocks, fun σ => ?_⟩
   obtain ⟨hLineNorm, hFirstMoment6, hBlockDist⟩ := weightedColumnBlocks σ
   refine ⟨by rw [(S.pushforward_firstMoment_and_norm _).2, hLineNorm], by rw [(S.pushforward_firstMoment_and_norm _).1, hFirstMoment6], fun g hg => ?_⟩
-  have hCeilLeP : ⌈l⌉₊ ≤ p := Nat.ceil_le.2 (by linarith [width_params_exist.par.lp, width_params_exist.par.routing_lower_bound])
+  have hCeilLeP : ⌈l⌉₊ ≤ p := Nat.ceil_le.2 (by linarith [width_params_exist.par.lp, width_params_exist.par.two_le_l])
   obtain ⟨hundred_le_lam, controlled_approx_of_same_point⟩ := hBlockDist _ rfl
   rw [hg, ← S.pushforward_integer_family_operation (positive_index_cast_injective _ hCeilLeP), (S.pushforward_firstMoment_and_norm _).2, ← S.pushforward_smul, S.dist_pushforward]
   exact ⟨hundred_le_lam, controlled_approx_of_same_point⟩
@@ -170,7 +170,7 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone AuxiliaryTheory
 namespace successiveLevelComparison
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ}
 
-theorem exists_power_series_correction (h : Orthogonal2 p η l) (L : OrderedLevels D η l) (j : ℕ) :
+theorem exists_power_series_correction (h : WindowParams p η l) (L : OrderedLevels D η l) (j : ℕ) :
     Le ((L.G j).up (j + 1)) (L.G (j + 1)) ∧ EquivariantPolarFamily (fun E => L.G (j + 1) E ⊞₂ (L.G j).up (j + 1) E) ∧
       Le (fun E => L.G (j + 1) E ⊞₂ (L.G j).up (j + 1) E) fun E =>
           L.G (j + 1) E ⊞₂ (L.G j).up (j + 1) E := by
@@ -339,7 +339,7 @@ private theorem combined_scaled_defect_bound {u L w ν e K D : ℝ} (hu0 : 0 < u
   linarith
 
 private theorem variance_bounds_of_small_width {η : ℝ} (h0 : 0 < η) (h1 : η < 1 / 4) : 3 * η / 4 ≤
-    dyadicScale η * (1 + η / 2) ∧ dyadicScale η ≤ η := by
+    windowLogWidth η * (1 + η / 2) ∧ windowLogWidth η ≤ η := by
   have a0 : 0 < 1 + η / 2 := by linarith
   have hDenomPos5 : 0 < 1 - η / 4 := by linarith
   have q0 : 0 < (1 + η / 2) / (1 - η / 4) := div_pos a0 hDenomPos5
@@ -351,23 +351,23 @@ private theorem variance_bounds_of_small_width {η : ℝ} (h0 : 0 < η) (h1 : η
     exact h
   · have h := Real.log_le_sub_one_of_pos q0
     have h2 : (1 + η / 2) / (1 - η / 4) ≤ 1 + η := by rw [div_le_iff₀ hDenomPos5]; nlinarith
-    unfold dyadicScale
+    unfold windowLogWidth
     linarith
 
 private theorem le_one_add_mul_sq_mul_dyadic_scale {η l : ℝ} (h0 : 0 < η) (h1 : η < 1 / 4) (hl : 0 ≤ l) :
-    scaleGapProduct η l ≤ (1 + η) * (lo η l ^ 2 * dyadicScale η) := by
+    scaleGapProduct η l ≤ (1 + η) * (lo η l ^ 2 * windowLogWidth η) := by
   have hDenomPos5 : 0 < 1 - η / 4 := by linarith
   have hw := (variance_bounds_of_small_width h0 h1).1
   refine le_of_mul_le_mul_right ?_ hDenomPos5
   have hLNonneg7 : 0 ≤ lo η l := by unfold lo; positivity
   have h2 := mul_le_mul_of_nonneg_left hw (sq_nonneg (lo η l))
-  have h3 : 0 ≤ lo η l ^ 2 * dyadicScale η * (η / 4 - η ^ 2 / 4) := by
-    have hNonneg79 : 0 ≤ dyadicScale η := by nlinarith
+  have h3 : 0 ≤ lo η l ^ 2 * windowLogWidth η * (η / 4 - η ^ 2 / 4) := by
+    have hNonneg79 : 0 ≤ windowLogWidth η := by nlinarith
     have : 0 ≤ η / 4 - η ^ 2 / 4 := by nlinarith
     positivity
   calc scaleGapProduct η l * (1 - η / 4) = lo η l ^ 2 * (3 * η / 4) := by unfold scaleGapProduct lo upperWindow; ring
-    _ ≤ lo η l ^ 2 * (dyadicScale η * (1 + η / 2)) := h2
-    _ ≤ (1 + η) * (lo η l ^ 2 * dyadicScale η) * (1 - η / 4) := by nlinarith
+    _ ≤ lo η l ^ 2 * (windowLogWidth η * (1 + η / 2)) := h2
+    _ ≤ (1 + η) * (lo η l ^ 2 * windowLogWidth η) * (1 - η / 4) := by nlinarith
 
 theorem line_norm_bounds : LineNormBounds := by
   intro p n j t η l ε width_params_exist hj ε0 hBoundCond
@@ -381,36 +381,36 @@ theorem line_norm_bounds : LineNormBounds := by
   have us : u * s = 1 := by rw [hu]; exact inv_mul_cancel₀ s0.ne'
   have hULe : u ≤ 1 / 1000 := by nlinarith [mul_le_mul_of_nonneg_left hThousandLeS u0.le]
   have hη : η = u ^ 4 := by rw [width_params_exist.width, ← s2, hu]; ring
-  have hEtaNonneg3 := width_params_exist.par.hEtaNonneg3
+  have eta_pos := width_params_exist.par.eta_pos
   have hParAux := width_params_exist.par.eta_lt_quarter
-  have hl : 0 ≤ l := by linarith [width_params_exist.par.routing_lower_bound]
+  have hl : 0 ≤ l := by linarith [width_params_exist.par.two_le_l]
   have hLNonneg7 : 0 ≤ lo η l := by unfold lo; nlinarith
   have L2 : l / 2 ≤ lo η l := by unfold lo; nlinarith
   have hTUPowEq : t ^ 20 * u ^ 40 = 1 := by rw [← s2, ← pow_mul, ← mul_pow, mul_comm, us]; norm_num
   have hL : 1 ≤ 2 * lo η l * u ^ 40 := by
     have := mul_le_mul_of_nonneg_right width_params_exist.pow (by positivity : (0 : ℝ) ≤ u ^ 40)
     nlinarith [mul_le_mul_of_nonneg_right L2 (by positivity : (0 : ℝ) ≤ u ^ 40)]
-  obtain ⟨hw1, hDyadicBound⟩ := variance_bounds_of_small_width hEtaNonneg3 hParAux
-  have hw : u ^ 4 / 2 ≤ dyadicScale η := by rw [← hη]; nlinarith
-  have hD := le_one_add_mul_sq_mul_dyadic_scale hEtaNonneg3 hParAux hl
+  obtain ⟨hw1, hDyadicBound⟩ := variance_bounds_of_small_width eta_pos hParAux
+  have hw : u ^ 4 / 2 ≤ windowLogWidth η := by rw [← hη]; nlinarith
+  have hD := le_one_add_mul_sq_mul_dyadic_scale eta_pos hParAux hl
   have hOnePlusEta : 1 + η = 1 + u ^ 4 := by rw [hη]
   rw [hOnePlusEta] at hD
   have hD0 : 0 ≤ scaleGapProduct η l := by
     have e : scaleGapProduct η l = lo η l * (l * (3 * η / 4)) := by unfold scaleGapProduct lo upperWindow; ring
     rw [e]
     positivity
-  have hNonneg79 : 0 ≤ dyadicScale η := le_trans (by positivity) hw
+  have hNonneg79 : 0 ≤ windowLogWidth η := le_trans (by positivity) hw
   have hJSuccLeT : (j : ℝ) + 1 ≤ t := by
     have : ((j + 1 : ℕ) : ℝ) ≤ n := by exact_mod_cast hj
     push_cast at this
     linarith [width_params_exist.order]
-  have hSqrtLower : u ^ 2 / 2 ≤ √((2 * j + 1) * dyadicScale η) := by
+  have hSqrtLower : u ^ 2 / 2 ≤ √((2 * j + 1) * windowLogWidth η) := by
     rw [Real.le_sqrt (by positivity) (by positivity)]
-    have : dyadicScale η ≤ (2 * j + 1) * dyadicScale η := le_mul_of_one_le_left hNonneg79 (by linarith)
+    have : windowLogWidth η ≤ (2 * j + 1) * windowLogWidth η := le_mul_of_one_le_left hNonneg79 (by linarith)
     nlinarith
-  have hSqrtUpper : √((2 * j + 1) * dyadicScale η) ≤ 2 * u := by
+  have hSqrtUpper : √((2 * j + 1) * windowLogWidth η) ≤ 2 * u := by
     rw [Real.sqrt_le_left (by positivity)]
-    have h2 : (2 * j + 1) * dyadicScale η ≤ (2 * t) * η :=
+    have h2 : (2 * j + 1) * windowLogWidth η ≤ (2 * t) * η :=
       mul_le_mul (by linarith) hDyadicBound (by linarith) (by positivity)
     have h3 : 2 * t * η = 2 * u ^ 2 := by
       have e : s ^ 2 * u ^ 4 = u ^ 2 * (u * s) ^ 2 := by ring

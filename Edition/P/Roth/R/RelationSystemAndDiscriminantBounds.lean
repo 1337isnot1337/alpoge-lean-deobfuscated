@@ -64,14 +64,14 @@ theorem totalDegree_relationFamily_le (B : Fin q → Matrix (Fin N) (Fin N) R) (
   rcases x with ⟨ρ, i, b⟩ | ρ | k | ⟨g, i, b⟩ | k
   · refine (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ?_)
     refine (totalDegree_mul _ _).trans ?_
-    have := hX (VariableIndex2.f670928 ρ); have := totalDegree_linearForm_le (d := d) (r₁ := r₁) B (matrixIndex ρ) i b; omega
+    have := hX (VariableIndex2.multiIndexScalarVar ρ); have := totalDegree_linearForm_le (d := d) (r₁ := r₁) B (matrixIndex ρ) i b; omega
   · exact (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ((hDegLeTwo _ _).trans (by omega)))
   · fin_cases k
     · refine (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ?_)
       refine (totalDegree_mul _ _).trans ?_
-      have hs : (∑ ρ : Fin d, (X (VariableIndex2.f670928 ρ) : MvPolynomial (VariableIndex2 N q d r₁) R)).totalDegree ≤ 1 :=
+      have hs : (∑ ρ : Fin d, (X (VariableIndex2.multiIndexScalarVar ρ) : MvPolynomial (VariableIndex2 N q d r₁) R)).totalDegree ≤ 1 :=
         totalDegree_finsetSum_le fun ρ _ => hX _
-      have hp := (totalDegree_pow (∑ ρ : Fin d, (X (VariableIndex2.f670928 ρ) : MvPolynomial (VariableIndex2 N q d r₁) R)) e).trans
+      have hp := (totalDegree_pow (∑ ρ : Fin d, (X (VariableIndex2.multiIndexScalarVar ρ) : MvPolynomial (VariableIndex2 N q d r₁) R)) e).trans
         (Nat.mul_le_mul_left e hs)
       have := hX VariableIndex2.oneZero
       omega

@@ -10,7 +10,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.K
 open MvPolynomial Module
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (defectIdeal Over maxValuation2)
 open BoundContext.D BoundContext.exists_common_evaluation_bases Set
 variable {N L W c₀ p₀ : ℕ}
@@ -99,7 +99,7 @@ theorem shadowingRelation.le (s : HeightGrowthHyp w.f' L W w.U) (h : w.shadowing
 theorem iterate_degree_eq (w : OrbitPairSetup N L W c₀ p₀) (k : j + n ≤ L) : (iterComp w.f' j n).d = (iterComp w.f j n).d :=
   iterComp_degree_congr fun i _ => (w.deg _ (by omega)).2.2.1
 end OrbitPairSetup
-theorem iterate_congr_of_action_eq {f : ℕ → E291425.HomogeneousSelfMap Qbar N} {j n : ℕ} {b b' : Fin N → Qbar} (e : act2 (f j) b = act2 (f j) b')
+theorem iterate_congr_of_action_eq {f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N} {j n : ℕ} {b b' : Fin N → Qbar} (e : act2 (f j) b = act2 (f j) b')
     (d : den (f j) b' ≠ 0) (o : withinBounds f j (n + 1) b) : withinBounds f j (n + 1) b' ∧ relfinrank_bounds_of_orbit_card f j b' (n + 1) = relfinrank_bounds_of_orbit_card f j b (n + 1) := by
   have k : ∀ t, relfinrank_bounds_of_orbit_card f j b' (t + 1) = relfinrank_bounds_of_orbit_card f j b (t + 1) := fun t => by
     induction t with

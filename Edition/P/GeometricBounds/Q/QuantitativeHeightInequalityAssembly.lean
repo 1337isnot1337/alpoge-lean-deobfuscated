@@ -52,9 +52,9 @@ theorem assemble_quantitative_inputs {G : ℕ → ℕ} (h₀ : Good G) (addition
   have hPole := l.pole (l.finite LogJacobianBounds.exists_pole_valuation l.place)
   have ce := h₀.holds_above_succ_of_lift 0 fun _ h => HeightTransfer2.alg_of_size_count_of_lift _ _ h
   have hLiftZero := h₀.holds_above_succ_of_lift 0 fun _ h => HeightTransfer2.heightTransfer_holds _ _ h (additionLawsExistIff.at h₀ 0)
-  have m768693 := h₀.holds_above_succ_of_lift 0 fun _ h => HeightTransfer2.minpoly_size_of_box_estimates _ _ h (additionLawsExistIff.at h₀ 0)
+  have hAboveSucc := h₀.holds_above_succ_of_lift 0 fun _ h => HeightTransfer2.minpoly_size_of_box_estimates _ _ h (additionLawsExistIff.at h₀ 0)
   have fa := h₀.holds_above_succ_of_lift 1 fun _ h => HeightTransfer2.bounded_factorization_of_root_bound _ _ h (additionLawsExistIff.at h₀ 1) (hLiftZero.at h₀ 1)
-  have al := h₀.holds_above_succ_of_lift 1 fun _ h => l.logDeriv6 hPole _ _ h (additionLawsExistIff.at h₀ 1) (ce.at h₀ 1) (m768693.at h₀ 1)
+  have al := h₀.holds_above_succ_of_lift 1 fun _ h => l.logDeriv6 hPole _ _ h (additionLawsExistIff.at h₀ 1) (ce.at h₀ 1) (hAboveSucc.at h₀ 1)
   have hSimple := h₀.holds_above_succ_of_lift 2 fun _ h => l.simple _ _ h (additionLawsExistIff.at h₀ 2) (ce.at h₀ 2) (fa.at h₀ 2)
   have hLiftField := h₀.holds_above_succ_of_lift 0 fun _ h => Field.generator_bound_holds _ _ h (additionLawsExistIff.at h₀ 0)
   have re := h₀.holds_above_succ_of_lift 0 fun _ h => change_of_transcendence_basis transcendence_basis_alg_size _ _ h (additionLawsExistIff.at h₀ 0)
@@ -71,7 +71,7 @@ theorem assemble_quantitative_inputs {G : ℕ → ℕ} (h₀ : Good G) (addition
     h₀.holds_above_jump_of_iterated_lift fun _ h => Size2.effective_noether_normalization _ _ h (additionLawsExistIff.at h₀ 0).1 (additionLawsExistIff.at h₀ 0).2.2.2.1,
     ge.next h₀, re.next h₀, st.next h₀,
     h₁.holds_above_jump_of_iterated_lift fun _ h => HeightTransfer2.algebraic_derivative_growth_reduction TensorValuationExtension.simple_root_log_derivative_bound TensorValuationExtension.separated_root_coeff_bound TensorValuationExtension.nearest_root_critical_point _ _ h
-      ((additionLawsExistIff.next h₀).at h₁ 0) ((hLiftZero.next h₀).at h₁ 0) ((m768693.next h₀).at h₁ 0),
+      ((additionLawsExistIff.next h₀).at h₁ 0) ((hLiftZero.next h₀).at h₁ 0) ((hAboveSucc.next h₀).at h₁ 0),
     h₁.holds_above_jump_of_iterated_lift fun _ h => l.model _ _ h ((additionLawsExistIff.next h₀).at h₁ 0) ((al.next h₀).at h₁ 0) ((hSimple.next h₀).at h₁ 0)⟩
 
 theorem height_inequalities_hold_above (p : CombinedExplicitBoundsForm.AuxiliaryParameterEstimates) (s : Preliminaries) (hFacts : ArithmeticModel.FinitePlaceFacts) (localPairScore : Curves2.pairScoreBounds)

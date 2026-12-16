@@ -1,7 +1,7 @@
 /- Reading edition
-Extends endomorphisms of a retract to the ambient space via inclusion and projection,
-yielding a group homomorphism on automorphisms, and builds dual families for linearly
-independent vectors or functionals.
+Extends retract endomorphisms via extendEndo to an automorphism homomorphism. Builds
+dual families from independent vectors (any ι) or functionals (finite ι), and for
+finite ι an involution swapping orthogonal dual pairs fixing their common kernel.
 -/
 
 module
@@ -89,8 +89,8 @@ theorem exists_dual_of_linearIndependent (v : ι → V) (hWitness : LinearIndepe
 theorem exists_vectors_dual_of_linearIndependent (φ : ι → Module.Dual K V) (hφ : LinearIndependent K φ) :
     ∃ v : ι → V, ∀ i j, φ i (v j) = if i = j then 1 else 0 := by
   have hsurj : LinearMap.range (LinearMap.pi φ) = ⊤ := by
-    by_contra hNonzero
-    obtain ⟨f, hLeKer, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 hNonzero)
+    by_contra hNeTop
+    obtain ⟨f, hfNeZero, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 hNeTop)
     have hsum : ∑ i, f (Pi.single i 1) • φ i = 0 := by
       ext x
       have hx : f (LinearMap.pi φ x) = 0 := hf ⟨x, rfl⟩
@@ -99,7 +99,7 @@ theorem exists_vectors_dual_of_linearIndependent (φ : ι → Module.Dual K V) (
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [LinearMap.smul_apply, smul_eq_mul, mul_comm, ← smul_eq_mul, ← map_smul, ← Pi.single_smul]
       simp
-    refine hLeKer (LinearMap.pi_ext' fun i => LinearMap.ext_ring ?_)
+    refine hfNeZero (LinearMap.pi_ext' fun i => LinearMap.ext_ring ?_)
     simpa using Fintype.linearIndependent_iff.1 hφ _ hsum i
   choose v hWitness using fun j => LinearMap.range_eq_top.1 hsurj (Pi.single j 1)
   exact ⟨v, fun i j => by simpa [Pi.single_apply] using congrFun (hWitness j) i⟩

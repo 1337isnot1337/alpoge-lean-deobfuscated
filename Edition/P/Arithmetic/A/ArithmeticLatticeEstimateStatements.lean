@@ -26,11 +26,11 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace ArithmeticCore.E.Preliminaries
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
-open AuxiliaryTheory.EffectiveMixedShimuraModelForm.FinitePlace2 (supportFunction)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
+open AuxiliaryTheory.GrowthScaleModels.AdmissibleModelData (primeFactorFinset)
 
 def weightedShiftedRelation (A : ArithmeticModel) (m : ℕ) (φ : ℝ) (U U' : A.M.Sub Unit) : ℝ :=
-  ∑ ℓ ∈ supportFunction m, Real.log ℓ * LocalRelations.localShiftedRel ℓ (φ * m.factorization ℓ) U U'
+  ∑ ℓ ∈ primeFactorFinset m, Real.log ℓ * LocalRelations.localShiftedRel ℓ (φ * m.factorization ℓ) U U'
 
 def globalJoinDefect (A : ArithmeticModel) (U U' : A.M.Sub Unit) : ℝ := ∑' ℓ : Nat.Primes, Real.log ℓ * A.localJoinDefect ℓ U U'
 

@@ -20,7 +20,7 @@ open scoped NNReal BigOperators
 
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone ValuedLattice
 
 namespace FinitePlace2
@@ -251,4 +251,4 @@ theorem IntegralChangeOfBasis.continuous_val_step_of_gaussian (h : S.IntegralCha
         h.le_val_step_of_tendsto ((tendsto_mul_lam_div_lam c).comp R.tendsto_fst_primesFilter) hc (hG c)))
 
 end FinitePlace2
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

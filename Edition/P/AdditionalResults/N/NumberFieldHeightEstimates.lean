@@ -16,7 +16,7 @@ namespace DynamicalHeightDescent.Setting
 open ValuationHeights3 ValuationHeights3.Setting
 variable [HeightEliminationData]
 open MvPolynomial Height Matrix
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 noncomputable section
 
 theorem cast_div2 (a b : BaseField) : ((a / b : BaseField) : Qbar) = (a : Qbar) / (b : Qbar) := map_div₀ (algebraMap BaseField Qbar) a b

@@ -1,7 +1,7 @@
 /- Reading edition
-Defines bounded local factor networks with edge and vertex variables, proves composition
-rules for equality constraints, and converts networks into explicit linked local
-expansions.
+Defines LocalFunctionFamily, local factor networks, equality routing, and linked local
+expansions. Proves product, vertex-sum, edge-split, and routing closure, converting
+networks with n p ≤ z and N ≤ Z into linked expansions of budget card V * N.
 -/
 
 module
@@ -20,37 +20,37 @@ set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-def o097893 {α : Type} [Fintype α] (p : α → Prop) : ℕ := #{x | p x}
-lemma count_eq_card_filter {α : Type} [Fintype α] (p : α → Prop) [DecidablePred p] : o097893 p = #{x | p x} := by
-  unfold o097893; congr
-lemma count_eq_sum_indicator {α : Type} [Fintype α] (p : α → Prop) [DecidablePred p] : o097893 p = ∑ x, if p x then 1 else 0 := by
+def countSatisfying {α : Type} [Fintype α] (p : α → Prop) : ℕ := #{x | p x}
+lemma count_eq_card_filter {α : Type} [Fintype α] (p : α → Prop) [DecidablePred p] : countSatisfying p = #{x | p x} := by
+  unfold countSatisfying; congr
+lemma count_eq_sum_indicator {α : Type} [Fintype α] (p : α → Prop) [DecidablePred p] : countSatisfying p = ∑ x, if p x then 1 else 0 := by
   rw [count_eq_card_filter, card_filter]
-lemma count_eq_card_subtype {α : Type} [Fintype α] (p : α → Prop) [Fintype {x // p x}] : o097893 p = card {x // p x} :=
+lemma count_eq_card_subtype {α : Type} [Fintype α] (p : α → Prop) [Fintype {x // p x}] : countSatisfying p = card {x // p x} :=
   (Fintype.card_of_subtype _ (by simp)).symm
 lemma count_le_of_surjective_on {α β : Type} [Fintype α] [Fintype β] {p : α → Prop} {q : β → Prop} (f : β → α)
-    (h : ∀ a, p a → ∃ b, q b ∧ f b = a) : o097893 p ≤ o097893 q :=
+    (h : ∀ a, p a → ∃ b, q b ∧ f b = a) : countSatisfying p ≤ countSatisfying q :=
   card_le_card_of_surjOn f fun a ha => by simpa using h a (by simpa using ha)
-@[simp] lemma count_true {α : Type} [Fintype α] : o097893 (fun _ : α => True) = card α := by simp [o097893]
-@[simp] lemma count_false {α : Type} [Fintype α] : o097893 (fun _ : α => False) = 0 := by simp [o097893]
+@[simp] lemma count_true {α : Type} [Fintype α] : countSatisfying (fun _ : α => True) = card α := by simp [countSatisfying]
+@[simp] lemma count_false {α : Type} [Fintype α] : countSatisfying (fun _ : α => False) = 0 := by simp [countSatisfying]
 lemma exists_inl_or_inr {α β : Type} (x : α ⊕ β) : (∃ a, x = .inl a) ∨ ∃ b, x = .inr b := by cases x <;> simp
 
 structure LocalFunctionFamily where
   W : Type
-  [one_le_I_two : Fintype W] [alpha_add_three_le_two_pow_I_two : Zero W]
-  FieldInequalityAt : ∀ Λ : Type, ((Λ → W) → LaurentPoly) → Prop
-  reindex2 : ∀ {Λ Λ' f}, FieldInequalityAt Λ f → ∀ r : Λ → Option Λ', FieldInequalityAt Λ' fun a => f fun i => (r i).elim 0 a
-  eq : ∀ {Λ} (i j : Λ), FieldInequalityAt Λ fun a => indicator2 (a i = a j)
-  constantLift : ∀ {Λ} (c : LaurentPoly), c = 0 ∨ c = 1 → FieldInequalityAt Λ fun _ => c
-attribute [instance] LocalFunctionFamily.one_le_I_two LocalFunctionFamily.alpha_add_three_le_two_pow_I_two
+  [fintypeW : Fintype W] [zeroW : Zero W]
+  AdmissibleAt : ∀ Λ : Type, ((Λ → W) → LaurentPoly) → Prop
+  reindex2 : ∀ {Λ Λ' f}, AdmissibleAt Λ f → ∀ r : Λ → Option Λ', AdmissibleAt Λ' fun a => f fun i => (r i).elim 0 a
+  eq : ∀ {Λ} (i j : Λ), AdmissibleAt Λ fun a => indicator2 (a i = a j)
+  constantLift : ∀ {Λ} (c : LaurentPoly), c = 0 ∨ c = 1 → AdmissibleAt Λ fun _ => c
+attribute [instance] LocalFunctionFamily.fintypeW LocalFunctionFamily.zeroW
 variable {𝓦 : LocalFunctionFamily} {Λ Λ' ι V P J : Type} [Fintype V] {N N' : ℕ} {en : P → Bool → V} {n n' : P → ℕ}
   {g g' : (V → Λ → 𝓦.W) → LaurentPoly}
-lemma LocalFunctionFamily.comp {f} (h : 𝓦.FieldInequalityAt Λ f) (r : Λ → Λ') : 𝓦.FieldInequalityAt Λ' fun a => f fun i => a (r i) :=
+lemma LocalFunctionFamily.comp {f} (h : 𝓦.AdmissibleAt Λ f) (r : Λ → Λ') : 𝓦.AdmissibleAt Λ' fun a => f fun i => a (r i) :=
   𝓦.reindex2 h fun i => some (r i)
 
 def incidentEdge2 (en : P → Bool → V) (k : P ⊕ V) (v : V) : Prop := k.elim (fun p => ∃ b, en p b = v) (· = v)
 def HasLocalFactorNetwork (N : ℕ) (en : P → Bool → V) (n : P → ℕ) (g : (V → Λ → 𝓦.W) → LaurentPoly) : Prop :=
   ∃ (Θ C : Type) (_ : Fintype Θ) (_ : Fintype C) (k : Θ → P ⊕ V) (h : C → V) (A : C → (Λ ⊕ Θ → 𝓦.W) → LaurentPoly),
-    card Θ + card C ≤ N ∧ (∀ p, o097893 (k · = .inl p) ≤ n p) ∧ (∀ c, 𝓦.FieldInequalityAt _ (A c)) ∧
+    card Θ + card C ≤ N ∧ (∀ p, countSatisfying (k · = .inl p) ≤ n p) ∧ (∀ c, 𝓦.AdmissibleAt _ (A c)) ∧
     (∀ c x θ θ', (∀ t, incidentEdge2 en (k t) (h c) → θ t = θ' t) → A c (Sum.elim x θ) = A c (Sum.elim x θ')) ∧
     ∀ x, g x = ∑ θ : Θ → 𝓦.W, ∏ c, A c (Sum.elim (x (h c)) θ)
 
@@ -58,9 +58,9 @@ lemma HasLocalFactorNetwork.mono (h : HasLocalFactorNetwork N en n g) (hc : N �
   obtain ⟨Θ, C, _, _, k, h, A, h1, h2, h3⟩ := h
   exact ⟨Θ, C, _, _, k, h, A, h1.trans hc, fun p => (h2 p).trans (hn p), h3⟩
 lemma HasLocalFactorNetwork.congr (h : HasLocalFactorNetwork N en n g) (e : ∀ x, g' x = g x) : HasLocalFactorNetwork N en n g' := by rwa [funext e]
-lemma HasLocalFactorNetwork.abelianProd [Fintype ι] {g : ι → (V → Λ → 𝓦.W) → LaurentPoly} {n : ι → P → ℕ} {N : ι → ℕ}
+lemma HasLocalFactorNetwork.prod [Fintype ι] {g : ι → (V → Λ → 𝓦.W) → LaurentPoly} {n : ι → P → ℕ} {N : ι → ℕ}
     (h : ∀ i, HasLocalFactorNetwork (N i) en (n i) (g i)) : HasLocalFactorNetwork (∑ i, N i) en (fun p => ∑ i, n i p) fun x => ∏ i, g i x := by
-  choose Θ C one_le_I_two alpha_add_three_le_two_pow_I_two k h A h1 h2 h3 h4 h5 using h
+  choose Θ C fintypeTheta fintypeC k h A h1 h2 h3 h4 h5 using h
   have e : ∀ i (x : Λ → 𝓦.W) (θ : (Σ i, Θ i) → 𝓦.W), (fun j => Sum.elim x θ (Sum.map id (Sigma.mk i) j))
       = Sum.elim x fun t => θ ⟨i, t⟩ := fun i x θ => by ext (j | j) <;> rfl
   refine ⟨Σ i, Θ i, Σ i, C i, inferInstance, inferInstance, fun t => k t.1 t.2, fun t => h t.1 t.2,
@@ -73,11 +73,11 @@ lemma HasLocalFactorNetwork.abelianProd [Fintype ι] {g : ι → (V → Λ → �
   · simp only [h5, ← sum_prod_sigma, e, Fintype.prod_sigma]
 lemma HasLocalFactorNetwork.mul (h : HasLocalFactorNetwork N en n g) (h' : HasLocalFactorNetwork N' en n' g') :
     HasLocalFactorNetwork (N + N') en (fun p => n p + n' p) fun x => g x * g' x := by
-  simpa using HasLocalFactorNetwork.abelianProd (ι := Bool) (g := fun b => cond b g g') (n := fun b => cond b n n')
+  simpa using HasLocalFactorNetwork.prod (ι := Bool) (g := fun b => cond b g g') (n := fun b => cond b n n')
     (N := fun b => cond b N N') (by rintro (_ | _); exacts [h', h])
-lemma HasLocalFactorNetwork.compare_of_coordinate_dependence (v : V) {f : (Λ → 𝓦.W) → LaurentPoly} (h : 𝓦.FieldInequalityAt _ f) : HasLocalFactorNetwork 1 en n fun x => f (x v) :=
+lemma HasLocalFactorNetwork.single_vertex_factor (v : V) {f : (Λ → 𝓦.W) → LaurentPoly} (h : 𝓦.AdmissibleAt _ f) : HasLocalFactorNetwork 1 en n fun x => f (x v) :=
   ⟨Empty, Unit, inferInstance, inferInstance, Empty.elim, fun _ => v, fun _ w => f fun i => w (.inl i),
-    by simp, by simp [o097893], fun _ => LocalFunctionFamily.comp h _, fun _ _ _ _ _ => rfl, fun x => by simp⟩
+    by simp, by simp [countSatisfying], fun _ => LocalFunctionFamily.comp h _, fun _ _ _ _ _ => rfl, fun x => by simp⟩
 lemma HasLocalFactorNetwork.sum_vertex_variables [Fintype Λ'] {g : (V → Λ ⊕ Λ' → 𝓦.W) → LaurentPoly} (h : HasLocalFactorNetwork N en n g) (hm : Λ' → V) :
     HasLocalFactorNetwork (card Λ' + N) en n fun x => ∑ y : Λ' → 𝓦.W, g fun v => Sum.elim (x v) fun l => if hm l = v then y l else 0 := by
   obtain ⟨Θ, C, _, _, k, h, A, h1, h2, h3, h4, h5⟩ := h
@@ -115,20 +115,20 @@ lemma HasLocalFactorNetwork.split {P' : Type} [Fintype P'] {m : ℕ} {e : Bool �
     exacts [b t e ▸ ht, a t v e ▸ ht]
 
 def CanRouteEqualities (𝓦 : LocalFunctionFamily) (N : ℕ) (en : P → Bool → V) (n : P → ℕ) (a b : J → V) : Prop :=
-  ∀ (Λ : Type) (cl hClosure2 : J → Λ), HasLocalFactorNetwork N en n fun x : V → Λ → 𝓦.W => indicator2 (∀ j, x (a j) (cl j) = x (b j) (hClosure2 j))
+  ∀ (Λ : Type) (cl clRight : J → Λ), HasLocalFactorNetwork N en n fun x : V → Λ → 𝓦.W => indicator2 (∀ j, x (a j) (cl j) = x (b j) (clRight j))
 variable {a b c : J → V} [Fintype J]
 lemma CanRouteEqualities.mono (h : CanRouteEqualities 𝓦 N en n a b) (hc : N ≤ N') (hn : ∀ p, n p ≤ n' p) : CanRouteEqualities 𝓦 N' en n' a b :=
   fun _ _ _ => (h _ _ _).mono hc hn
 lemma CanRouteEqualities.trans (h : CanRouteEqualities 𝓦 N en n a b) (h' : CanRouteEqualities 𝓦 N' en n' b c) :
-    CanRouteEqualities 𝓦 (card J + (N + N')) en (fun p => n p + n' p) a c := fun Λ cl hClosure2 =>
-  (((h _ (fun j => .inl (cl j)) .inr).mul (h' _ .inr fun j => .inl (hClosure2 j))).sum_vertex_variables b).congr fun x => by
+    CanRouteEqualities 𝓦 (card J + (N + N')) en (fun p => n p + n' p) a c := fun Λ cl clRight =>
+  (((h _ (fun j => .inl (cl j)) .inr).mul (h' _ .inr fun j => .inl (clRight j))).sum_vertex_variables b).congr fun x => by
     simp only [Sum.elim_inl, Sum.elim_inr, if_true, indicator_mul]
     exact (sum_indicator_unique (fun y h j => (h.1 j).trans (h.2 j)) fun h =>
       ⟨_, ⟨h, fun _ => rfl⟩, fun y h => funext h.2⟩).symm
 lemma CanRouteEqualities.incidentEdge (k : J → Option P) (hk : ∀ j, (k j).elim (a j = b j) fun p => ∃ o o', en p o = a j ∧ en p o' = b j) :
-    CanRouteEqualities 𝓦 (3 * card J) en (fun p => o097893 (k · = some p)) a b := fun Λ cl hClosure2 => by
+    CanRouteEqualities 𝓦 (3 * card J) en (fun p => countSatisfying (k · = some p)) a b := fun Λ cl clRight => by
   refine ⟨J, J × Bool, _, inferInstance, fun j => (k j).elim (.inr (a j)) .inl, fun c => cond c.2 a b c.1,
-    fun c w => indicator2 (w (.inl (cond c.2 cl hClosure2 c.1)) = w (.inr c.1)), by simp; omega, fun p => le_of_eq ?_,
+    fun c w => indicator2 (w (.inl (cond c.2 cl clRight c.1)) = w (.inr c.1)), by simp; omega, fun p => le_of_eq ?_,
     fun c => 𝓦.eq .., fun c x θ θ' H => ?_, fun x => ?_⟩
   · congr! 2 with j; dsimp only; cases k j <;> simp
   · simp only [Sum.elim_inl, Sum.elim_inr]
@@ -142,17 +142,17 @@ lemma CanRouteEqualities.incidentEdge (k : J → Option P) (hk : ∀ j, (k j).el
 
 def HasLinkedLocalExpansion {U C : Type} [Fintype U] [Fintype C] {z : ℕ} (N : ℕ) (en : P → Bool → V) (n : P → ℕ)
     (g : (V → Λ → 𝓦.W) → LaurentPoly) (cl : P × Fin z → U) (lv : V → U → Prop) (op : V → C → (Λ ⊕ U → 𝓦.W) → LaurentPoly) : Prop :=
-  (∀ v c, 𝓦.FieldInequalityAt _ (op v c)) ∧ ∑ v, (o097893 (lv v) + o097893 (op v · ≠ 1)) ≤ N ∧
+  (∀ v c, 𝓦.AdmissibleAt _ (op v c)) ∧ ∑ v, (countSatisfying (lv v) + countSatisfying (op v · ≠ 1)) ≤ N ∧
     ∀ x, g x = ∑ y : V → U → 𝓦.W, (∏ v, indicator2 (∀ u, ¬ lv v u → y v u = 0) *
-      ∏ c, op v c (Sum.elim (x v) (y v))) * indicator2 (GroundRelation en n fun v s => y v (cl s))
+      ∏ c, op v c (Sum.elim (x v) (y v))) * indicator2 (EndpointsAgreeOnPrefix en n fun v s => y v (cl s))
 
-lemma HasLocalFactorNetwork.outputMatrix [Fintype P] {z Z : ℕ} (h : HasLocalFactorNetwork N en n g) (hn : ∀ p, n p ≤ z) (hDataZ : N ≤ Z) :
+lemma HasLocalFactorNetwork.exists_linkedLocalExpansion [Fintype P] {z Z : ℕ} (h : HasLocalFactorNetwork N en n g) (hn : ∀ p, n p ≤ z) (hNLeZ : N ≤ Z) :
     ∃ lv, ∃ op : V → Fin Z → _, HasLinkedLocalExpansion (U := P × Fin z ⊕ Fin Z) (card V * N) en n g Sum.inl lv op := by
   haveI := Val.empty2
   obtain ⟨Θ, C, _, _, k, h, A, h1, h2, h3, h4, h5⟩ := h
   obtain ⟨f⟩ : Nonempty (Θ ↪ Fin Z) := Function.Embedding.nonempty_of_card_le (by simp; omega)
   obtain ⟨f'⟩ : Nonempty (C ↪ Fin Z) := Function.Embedding.nonempty_of_card_le (by simp; omega)
-  have hr : ∀ t p, k t = .inl p → growthRate (k · = .inl p) t < n p := fun t p e =>
+  have hr : ∀ t p, k t = .inl p → selectedRank (k · = .inl p) t < n p := fun t p e =>
     (rank_lt_card (S := (k · = .inl p)) e).trans_le (h2 p)
   choose e a1 a2 using fun t => show ∃ u : P × Fin z ⊕ Fin Z, (∀ v, k t = .inr v → u = .inr (f t)) ∧
       ∀ p (e : k t = .inl p), u = .inl (p, ⟨_, (hr t p e).trans_le (hn p)⟩) by
@@ -178,26 +178,26 @@ lemma HasLocalFactorNetwork.outputMatrix [Fintype P] {z Z : ℕ} (h : HasLocalFa
   let Y : (Θ → 𝓦.W) → V → _ → 𝓦.W := fun θ v s => if Q v s then Function.extend e θ 0 s else 0
   have hY : ∀ θ t v, incidentEdge2 en (k t) v → Y θ v (e t) = θ t := fun θ t v b => by
     simp only [Y]; rw [if_pos ⟨t, rfl, b⟩, he.extend_apply]
-  let shiftValue : Θ → V := fun t => (k t).elim (en · true) id
-  have hShiftIncrement : ∀ t, incidentEdge2 en (k t) (shiftValue t) := fun t => by
-    simp only [shiftValue]; cases k t; exacts [⟨true, rfl⟩, rfl]
+  let anchorVertex : Θ → V := fun t => (k t).elim (en · true) id
+  have hAnchorIncident : ∀ t, incidentEdge2 en (k t) (anchorVertex t) := fun t => by
+    simp only [anchorVertex]; cases k t; exacts [⟨true, rfl⟩, rfl]
   rw [h5]
   refine Fintype.sum_of_injective Y (fun θ θ' h => funext fun t => by
-    rw [← hY θ t _ (hShiftIncrement t), h, hY _ _ _ (hShiftIncrement t)]) _ _ (fun y hy => ?_) fun θ => ?_
+    rw [← hY θ t _ (hAnchorIncident t), h, hY _ _ _ (hAnchorIncident t)]) _ _ (fun y hy => ?_) fun θ => ?_
   · by_contra hNonzero
-    have b1 := of_indicator_ne_zero (right_ne_zero_of_mul hNonzero)
-    have hFactorAux := fun v => of_indicator_ne_zero (left_ne_zero_of_mul
+    have hGroundRel := of_indicator_ne_zero (right_ne_zero_of_mul hNonzero)
+    have hZeroOffSupport := fun v => of_indicator_ne_zero (left_ne_zero_of_mul
       (prod_ne_zero_iff.1 (left_ne_zero_of_mul hNonzero) v (mem_univ v)))
-    refine hy ⟨fun t => y (shiftValue t) (e t), funext₂ fun v s => ?_⟩
+    refine hy ⟨fun t => y (anchorVertex t) (e t), funext₂ fun v s => ?_⟩
     by_cases hQ : Q v s
     · obtain ⟨t, rfl, b⟩ := hQ
       rw [hY _ _ _ b]
-      rcases q : k t with p | u <;> simp only [shiftValue, q] at b ⊢
+      rcases q : k t with p | u <;> simp only [anchorVertex, q] at b ⊢
       · obtain ⟨_ | _, rfl⟩ := b
-        exacts [a2 _ _ q ▸ (b1 p _ (hr t p q)).symm, rfl]
+        exacts [a2 _ _ q ▸ (hGroundRel p _ (hr t p q)).symm, rfl]
       · cases b; rfl
-    · simp only [Y, if_neg hQ]; exact (hFactorAux v s hQ).symm
-  · have b1 : GroundRelation en n fun v s => Y θ v (.inl s) := fun p j _ => by
+    · simp only [Y, if_neg hQ]; exact (hZeroOffSupport v s hQ).symm
+  · have hGroundRel : EndpointsAgreeOnPrefix en n fun v s => Y θ v (.inl s) := fun p j _ => by
       by_cases ht : ∃ t, e t = .inl (p, j)
       · obtain ⟨t, ht⟩ := ht
         rcases q : k t with p' | u
@@ -205,7 +205,7 @@ lemma HasLocalFactorNetwork.outputMatrix [Fintype P] {z Z : ℕ} (h : HasLocalFa
           simp only [← ht]; rw [hY, hY] <;> exact q ▸ ⟨_, rfl⟩
         · simp [a1 _ _ q] at ht
       · simp only [Y]; rw [if_neg, if_neg] <;> exact fun ⟨t, h, _⟩ => ht ⟨t, h⟩
-    simp only [b1, boolIndicator_true, mul_one]
+    simp only [hGroundRel, boolIndicator_true, mul_one]
     rw [prod_congr rfl fun (v : V) _ => by
       rw [bool_indicator_congr (iff_true_intro fun s hs => by simp [Y, hs]), boolIndicator_true, one_mul], prod_comm]
     refine Fintype.prod_of_injective f' f'.injective _ _ (fun c hc => by

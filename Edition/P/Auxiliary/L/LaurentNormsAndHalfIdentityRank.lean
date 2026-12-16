@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds Laurent polynomial norms and combines controlled kernel approximations to derive a
-contradiction for sufficiently accurate low-rank approximations to half the identity
-modulo integers.
+Bounds norms and variable ranges of Laurent polynomials and joined-ray sums. Combines a cycle
+of compatibility bounds into an approximation of I/2 modulo integers. For matrices of size
+2^n with bounded entries, sufficient accuracy and a strict rank gap give a contradiction.
 -/
 
 module
@@ -16,30 +16,30 @@ open Fintype (card)
 noncomputable section
 
 lemma norm_sum_le_pow_two {ι : Type} [Fintype ι] {D a b : ℕ} {f : ι → LaurentPoly} (ha : card ι ≤ 2 ^ a)
-    (hb : ∀ i, norm2 D (f i) ≤ 2 ^ b) : norm2 D (∑ i, f i) ≤ 2 ^ (a + b) := by
+    (hb : ∀ i, weightedCoeffNorm D (f i) ≤ 2 ^ b) : weightedCoeffNorm D (∑ i, f i) ≤ 2 ^ (a + b) := by
   refine (norm_sum_le2 _ _).trans ((sum_le_card_nsmul _ _ _ fun i _ => hb i).trans ?_)
   have : (card ι : ℝ) ≤ 2 ^ a := by exact_mod_cast ha
   rw [card_univ, nsmul_eq_mul, pow_add]
   gcongr
 
-lemma norm_prod_le_pow_two {ι : Type} [Fintype ι] {D b : ℕ} {f : ι → LaurentPoly} (hb : ∀ i, norm2 D (f i) ≤ 2 ^ b) :
-    norm2 D (∏ i, f i) ≤ 2 ^ (card ι * b) := by
+lemma norm_prod_le_pow_two {ι : Type} [Fintype ι] {D b : ℕ} {f : ι → LaurentPoly} (hb : ∀ i, weightedCoeffNorm D (f i) ≤ 2 ^ b) :
+    weightedCoeffNorm D (∏ i, f i) ≤ 2 ^ (card ι * b) := by
   refine (norm_prod_le _ _).trans ((prod_le_prod₀ (fun i _ => normOf_nonneg _ _) fun i _ => hb i).trans_eq ?_)
   rw [prod_const, card_univ, ← pow_mul, mul_comm]
 
-lemma norm_mul_le_pow_add {D a b : ℕ} {u v : LaurentPoly} (hu : norm2 D u ≤ 2 ^ a) (hWitness : norm2 D v ≤ 2 ^ b) :
-    norm2 D (u * v) ≤ 2 ^ (a + b) := by
+lemma norm_mul_le_pow_add {D a b : ℕ} {u v : LaurentPoly} (hu : weightedCoeffNorm D u ≤ 2 ^ a) (hv : weightedCoeffNorm D v ≤ 2 ^ b) :
+    weightedCoeffNorm D (u * v) ≤ 2 ^ (a + b) := by
   rw [pow_add]
-  exact norm_mul_le2.trans (mul_le_mul hu hWitness (normOf_nonneg _ _) (by positivity))
+  exact norm_mul_le2.trans (mul_le_mul hu hv (normOf_nonneg _ _) (by positivity))
 
-lemma norm_mul_sign_le_pow_two {D a : ℕ} {u v : LaurentPoly} (hu : norm2 D u ≤ 2 ^ a) (hWitness : IsSign v) : norm2 D (u * v) ≤ 2 ^ a :=
-  norm_mul_le_pow_add (b := 0) hu (by simpa using hWitness.norm_from_zero_le)
+lemma norm_mul_sign_le_pow_two {D a : ℕ} {u v : LaurentPoly} (hu : weightedCoeffNorm D u ≤ 2 ^ a) (hvSign : IsSign v) : weightedCoeffNorm D (u * v) ≤ 2 ^ a :=
+  norm_mul_le_pow_add (b := 0) hu (by simpa using hvSign.norm_le_one)
 
-lemma norm_pow_two_mono {D a b : ℕ} {u : LaurentPoly} (hu : norm2 D u ≤ 2 ^ a) (h : a ≤ b) : norm2 D u ≤ 2 ^ b :=
+lemma norm_pow_two_mono {D a b : ℕ} {u : LaurentPoly} (hu : weightedCoeffNorm D u ≤ 2 ^ a) (h : a ≤ b) : weightedCoeffNorm D u ≤ 2 ^ b :=
   hu.trans (pow_le_pow_right₀ one_le_two h)
 
-lemma norm_sign_le_pow_two {D a : ℕ} {u : LaurentPoly} (hu : IsSign u) : norm2 D u ≤ 2 ^ a :=
-  hu.norm_from_zero_le.trans (one_le_pow₀ one_le_two)
+lemma norm_sign_le_pow_two {D a : ℕ} {u : LaurentPoly} (hu : IsSign u) : weightedCoeffNorm D u ≤ 2 ^ a :=
+  hu.norm_le_one.trans (one_le_pow₀ one_le_two)
 
 def zeroVarMonomial (h : ℕ) : LaurentPoly := monomialOf (Finsupp.single 0 (h : ℤ))
 
@@ -48,7 +48,7 @@ lemma vars_in_range_zero_monomial (h : ℕ) : VarsInRange 0 1 (zeroVarMonomial h
   simp only [mem_singleton] at this
   omega
 
-lemma norm_zero_monomial_le {D : ℕ} (hD : 0 < D) (h : ℕ) : norm2 D (zeroVarMonomial h) ≤ 2 ^ (h / D + 1) := by
+lemma norm_zero_monomial_le {D : ℕ} (hD : 0 < D) (h : ℕ) : weightedCoeffNorm D (zeroVarMonomial h) ≤ 2 ^ (h / D + 1) := by
   have e : exponentWeight (Finsupp.single 0 (h : ℤ)) = h := by
     rw [exponentWeight, Finsupp.sum_single_index rfl, Int.natAbs_natCast]
   have hD' : (0 : ℝ) < D := by exact_mod_cast hD
@@ -58,28 +58,28 @@ lemma norm_zero_monomial_le {D : ℕ} (hD : 0 < D) (h : ℕ) : norm2 D (zeroVarM
 
 section line
 variable {Γ CellAssignment O T Row Col : Type} [Fintype Γ] [Fintype CellAssignment] {B : ℕ} (e : Fin B → (CellAssignment ≃ O × T))
-  {Ll : Γ → Row → CellAssignment → LaurentPoly} {Lr : Γ → Col → CellAssignment → LaurentPoly} {squareSlot : Fin B →
+  {Ll : Γ → Row → CellAssignment → LaurentPoly} {Lr : Γ → Col → CellAssignment → LaurentPoly} {stepKernel : Fin B →
       Γ × O × O → T → T → LaurentPoly}
 
 lemma mul_line_family (w : LaurentPoly) (xl : Row) (rightPoint : Col) :
-    w * joinedRays e Ll Lr squareSlot xl rightPoint = joinedRays e (fun γ x s => w * Ll γ x s) Lr squareSlot xl rightPoint := by
-  simp only [joinedRays, mul_sum, mul_assoc]
+    w * tripleFormEval e Ll Lr stepKernel xl rightPoint = tripleFormEval e (fun γ x s => w * Ll γ x s) Lr stepKernel xl rightPoint := by
+  simp only [tripleFormEval, mul_sum, mul_assoc]
 
 lemma vars_in_range_line_family {i : ℕ} (e1 : ∀ γ x s, VarsInRange 0 i (Ll γ x s)) (e2 : ∀ γ x s, VarsInRange 0 i (Lr γ x s))
-    (hExpEqPow2 : ∀ j z a b, VarsInRange 0 i (squareSlot j z a b)) (xl : Row) (rightPoint : Col) :
-        VarsInRange 0 i (joinedRays e Ll Lr squareSlot xl rightPoint) :=
-  VarsInRange.sum2 fun _ _ => VarsInRange.sum2 fun _ _ => ((e1 _ _ _).mul (e2 _ _ _)).mul (VarsInRange.abelianProd fun _ _ =>
-      hExpEqPow2 _ _ _ _)
+    (hKernelVars : ∀ j z a b, VarsInRange 0 i (stepKernel j z a b)) (xl : Row) (rightPoint : Col) :
+        VarsInRange 0 i (tripleFormEval e Ll Lr stepKernel xl rightPoint) :=
+  VarsInRange.sum2 fun _ _ => VarsInRange.sum2 fun _ _ => ((e1 _ _ _).mul (e2 _ _ _)).mul (VarsInRange.finset_prod fun _ _ =>
+      hKernelVars _ _ _ _)
 
-lemma norm_line_family_le {D m g : ℕ} (n1 : ∀ γ x s, norm2 D (Ll γ x s) ≤ 2 ^ m) (degreeBound4 : ∀ γ x s, norm2 D (Lr γ x s) ≤ 2 ^ m)
-    (sampleDegrees : ∀ j z a b, norm2 D (squareSlot j z a b) ≤ 2 ^ m) (hΓ : card Γ ≤ 2 ^ g) (hS :
+lemma norm_line_family_le {D m g : ℕ} (n1 : ∀ γ x s, weightedCoeffNorm D (Ll γ x s) ≤ 2 ^ m) (hLrNorm : ∀ γ x s, weightedCoeffNorm D (Lr γ x s) ≤ 2 ^ m)
+    (hKernelNorm : ∀ j z a b, weightedCoeffNorm D (stepKernel j z a b) ≤ 2 ^ m) (hΓ : card Γ ≤ 2 ^ g) (hS :
         card CellAssignment ≤ 2 ^ g) (xl : Row) (rightPoint : Col) :
-    norm2 D (joinedRays e Ll Lr squareSlot xl rightPoint) ≤ 2 ^ ((B + 2) * (g + m)) := by
+    weightedCoeffNorm D (tripleFormEval e Ll Lr stepKernel xl rightPoint) ≤ 2 ^ ((B + 2) * (g + m)) := by
   have hs : card (Fin (B + 1) → CellAssignment) ≤ 2 ^ (g * (B + 1)) := by
     rw [pow_mul]
     simpa using Nat.pow_le_pow_left hS (B + 1)
   refine norm_pow_two_mono (norm_sum_le_pow_two hΓ fun γ => norm_sum_le_pow_two hs fun sg =>
-    norm_mul_le_pow_add (norm_mul_le_pow_add (n1 ..) (degreeBound4 ..)) (norm_prod_le_pow_two fun c => sampleDegrees ..)) (le_of_eq ?_)
+    norm_mul_le_pow_add (norm_mul_le_pow_add (n1 ..) (hLrNorm ..)) (norm_prod_le_pow_two fun c => hKernelNorm ..)) (le_of_eq ?_)
   rw [Fintype.card_fin]
   ring
 end line
@@ -90,13 +90,13 @@ variable {Frame2 : Frame} {h i k c : ℕ} {Z Z' T : Type} [Fintype Z] [Fintype Z
 lemma kernel_approx_reindex {Φ Φ' : Z → T → T → LaurentPoly} (H : kernelApprox Frame2 h i k c Φ Φ') (r : Z' → Z) :
     kernelApprox Frame2 h i k c (fun z => Φ (r z)) fun z => Φ' (r z) :=
   ((kernelApprox.weighted_sum2 (m := 0) (A := Unit) (T' := Unit) H (fun _ _ _ _ => 1) (fun z _ _ _ => r z)
-    (fun _ _ _ _ => IsSign.one2.f670928) fun _ _ _ => by simp).reindex_endpoints (Equiv.punitProd T).symm).congr
+    (fun _ _ _ _ => IsSign.one2.varsInRange) fun _ _ _ => by simp).reindex_endpoints (Equiv.punitProd T).symm).congr
     (fun _ _ _ => by simp) fun _ _ _ => by simp
 
 lemma kernel_approx_diagonal {f f' : Z → LaurentPoly} (H : kernelApprox Frame2 h i k c (fun z (_ _ : Unit) => f z) fun z _ _ => f' z) :
     kernelApprox Frame2 h i k c (fun z (a b : T) => f z * indicator2 (a = b)) fun z a b => f' z * indicator2 (a = b) :=
   ((kernelApprox.weighted_sum2 (m := 0) (A := Unit) (T' := T) H (fun _ a b _ => indicator2 (a = b)) (fun z _ _ _ => z)
-    (fun _ _ _ _ => (IsSign.indicator2 _).f670928) fun _ _ _ => by simpa using norm_indicator_le_one _).reindex_endpoints
+    (fun _ _ _ _ => (IsSign.indicator2 _).varsInRange) fun _ _ _ => by simpa using norm_indicator_le_one _).reindex_endpoints
     (Equiv.prodPUnit T).symm).congr (fun _ _ _ => by simp [mul_comm]) fun _ _ _ => by simp [mul_comm]
 end rw
 
@@ -111,10 +111,10 @@ lemma rho_mono (Frame2 : Frame) (h : ℕ) {i j : ℕ} (hij : i ≤ j) : Frame2.�
   exact le_add_of_nonneg_left (by positivity)
 
 lemma combine_half_identity_approximations {X : Type} [Fintype X] {s h k₀ k₁ k₂ r : ℕ} {ρ₁ ρ₂ : ℝ} {A₁ A₂ A₃ A₄ : X → X → ℚ}
-    (h₀ : ∀ x y, IsNearInteger (2 * k₀ / 2 ^ s) (indicator2 (x = y) / 2 + A₄ x y) (A₁ x y)) (h₁ : IsCompatible2 s h k₁ ρ₁ A₁ A₂)
-    (h₂ : ∀ x y, IsNearInteger (1 / 2 ^ s) (A₂ x y) (A₃ x y)) (h₃ : IsCompatible2 s h k₂ ρ₂ A₃ A₄) (hr : k₀ + k₁ + 1 + k₂ ≤ r) :
+    (h₀ : ∀ x y, CloseModInt (2 * k₀ / 2 ^ s) (indicator2 (x = y) / 2 + A₄ x y) (A₁ x y)) (h₁ : IsCompatible2 s h k₁ ρ₁ A₁ A₂)
+    (h₂ : ∀ x y, CloseModInt (1 / 2 ^ s) (A₂ x y) (A₃ x y)) (h₃ : IsCompatible2 s h k₂ ρ₂ A₃ A₄) (hr : k₀ + k₁ + 1 + k₂ ≤ r) :
     ∃ A : Matrix X X ℚ, (A.rank : ℝ) ≤ ρ₁ + ρ₂ ∧ (∀ x y, |A x y| ≤ 2 ^ (h + 1 + r)) ∧
-      ∀ x y, IsNearInteger (2 * r / 2 ^ s) (indicator2 (x = y) / 2) (A x y) := by
+      ∀ x y, CloseModInt (2 * r / 2 ^ s) (indicator2 (x = y) / 2) (A x y) := by
   obtain ⟨D₁, r₁, a₁, c₁⟩ := h₁
   obtain ⟨D₂, r₂, a₂, c₂⟩ := h₃
   have hr' : (k₀ : ℚ) + k₁ + 1 + k₂ ≤ r := by exact_mod_cast hr
@@ -140,8 +140,8 @@ lemma combine_half_identity_approximations {X : Type} [Fintype X] {s h k₀ k₁
 
 lemma no_low_rank_half_identity_approx {X : Type} [Fintype X] [Nonempty X] {s h r n R Δ : ℕ} (hX : card X = 2 ^ n) (A : Matrix X X ℚ)
     (hA : (A.rank : ℝ) ≤ R * card X / 2 ^ Δ) (ha : ∀ x y, |A x y| ≤ 2 ^ (h + 1 + r))
-    (hc : ∀ x y, IsNearInteger (2 * r / 2 ^ s) (indicator2 (x = y) / 2) (A x y)) (acc : 64 * r * 2 ^ n ≤ 2 ^ s)
-    (auxiliary_structure_of_components : R * (h + r + n + 9) < 2 ^ Δ) : False := by
+    (hc : ∀ x y, CloseModInt (2 * r / 2 ^ s) (indicator2 (x = y) / 2) (A x y)) (acc : 64 * r * 2 ^ n ≤ 2 ^ s)
+    (hRankGapLt : R * (h + r + n + 9) < 2 ^ Δ) : False := by
   have acc' : (64 * r * 2 ^ n : ℚ) ≤ 2 ^ s := by exact_mod_cast acc
   have h1 := card_le_rank_mul_of_close_half_id A ha fun x y => (hc x y).mono (by
     rw [hX, div_le_div_iff₀ (by positivity) (by positivity)]
@@ -156,7 +156,7 @@ lemma no_low_rank_half_identity_approx {X : Type} [Fintype X] [Nonempty X] {s h 
       _ = A.rank * 2 ^ Δ * (h + r + n + 9) := by ring
       _ ≤ R * 2 ^ n * (h + r + n + 9) := Nat.mul_le_mul_right _ h2
       _ = 2 ^ n * (R * (h + r + n + 9)) := by ring
-  exact auxiliary_structure_of_components.not_ge (Nat.le_of_mul_le_mul_left h3 (by positivity))
+  exact hRankGapLt.not_ge (Nat.le_of_mul_le_mul_left h3 (by positivity))
 
 end
 end AuxiliaryTheory.SignedSumProduct.LayeredLineFamily

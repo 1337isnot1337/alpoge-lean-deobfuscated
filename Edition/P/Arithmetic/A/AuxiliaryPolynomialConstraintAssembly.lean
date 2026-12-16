@@ -91,7 +91,7 @@ theorem auxiliary_polynomials_of_inputs : ∀ (p : ℕ) [Fact p.Prime] (K : Type
       (aeval fun v : Fin s × Fin m => (C (𝒯.ξ β v.1 ^ p ^ ((v.2 : ℕ) + 1)) * X v : ChartPolynomial R s m)).toLinearMap, fun _ _ _ => rfl⟩
   let supportCondition := fun u β => (∀ b ∈ (E β u).support, InChartWeightWindow p l c w₀ b) ∧
     ∀ b, (E β u).coeff b ∈ Φ.F (s * p ^ m + 𝒯.rk β * (25 * g * s * c * p ^ m))
-  have pre : ∀ u β, (∀ β', 𝒯.rk β' < 𝒯.rk β → supportCondition u β') → WeightedDegeneration (chartVariableWeight p) w₀ (E β u) ∧
+  have pre : ∀ u β, (∀ β', 𝒯.rk β' < 𝒯.rk β → supportCondition u β') → WeightedDegreeAtMost (chartVariableWeight p) w₀ (E β u) ∧
       (∀ y ≥ c, ∀ b, InChartWeightWindow p l y w₀ b → (E β u).coeff b ∈ Φ.F (s * p ^ m + 25 * g * s ^ 2 * y * p ^ m)) ∧
       ∀ b, InChartWeightWindow p l c w₀ b → (E β u).coeff b ∈ Φ.F (s * p ^ m + 𝒯.rk β * (25 * g * s * c * p ^ m)) := by
     intro u β ih

@@ -14,15 +14,15 @@ open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 theorem every_atom_inf_iff2 {α : Type} (q : α → Prop) (a b : LatticeExpression α) : (a ⊓ b).everyAtom q ↔ a.everyAtom q ∧ b.everyAtom q := Iff.rfl
 
 theorem atom_count_compose_le_mul {α β : Type} (g : α → LatticeExpression β) (c : ℕ) (hg : ∀ a, atomCount (g a) ≤ c) (x : LatticeExpression α) :
-    atomCount (x.compose_sum g) ≤ c * atomCount x := by
+    atomCount (x.substituteAtoms g) ≤ c * atomCount x := by
   induction x with
-  | atom a => simpa [LatticeExpression.compose_sum, atomCount] using hg a
+  | atom a => simpa [LatticeExpression.substituteAtoms, atomCount] using hg a
   | sup x y ih ih' =>
-    simp only [LatticeExpression.compose_sum, atomCount]
+    simp only [LatticeExpression.substituteAtoms, atomCount]
     rw [Nat.mul_add]
     exact Nat.add_le_add ih ih'
   | inf x y ih ih' =>
-    simp only [LatticeExpression.compose_sum, atomCount]
+    simp only [LatticeExpression.substituteAtoms, atomCount]
     rw [Nat.mul_add]
     exact Nat.add_le_add ih ih'
 

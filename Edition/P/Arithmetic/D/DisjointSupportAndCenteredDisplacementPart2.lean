@@ -13,17 +13,17 @@ import P.Auxiliary.A.AgreementSetoidsAndRenamings
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.HasBoundedFibers.isWindowWeight.AvoidsZeroDirection
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.HasBoundedFibers
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.HasBoundedFibers
 
 section Copy
 variable {K : Type} [Field K]
 
 def GeneratedBySupportedSteps (A : EquivariantModel K) (I : Finset CoordSlot) {ι : Type} [Fintype ι] (S : A.M.Sub ι) : Prop :=
-  SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 A.F I) ι S
+  SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted A.F I) ι S
 
 theorem GeneratedBySupportedSteps.mono {A : EquivariantModel K} {I J : Finset CoordSlot} {ι : Type} [Fintype ι] {S : A.M.Sub ι}
     (h : GeneratedBySupportedSteps A I S) (le : I ⊆ J) : GeneratedBySupportedSteps A J S :=
-  SubmoduleModel.Generated.mono (𝒰 := supportedSteps PartitionPath.IsAdapted2 A.F I) (𝒱 := supportedSteps PartitionPath.IsAdapted2 A.F J)
+  SubmoduleModel.Generated.mono (𝒰 := supportedSteps PartitionPath.IsFinitelyAdapted A.F I) (𝒱 := supportedSteps PartitionPath.IsFinitelyAdapted A.F J)
     (fun _ ⟨x, a, hx, on, e⟩ => .gen ⟨x, a, hx, on.mono2 le, e⟩) h
 
 theorem eventually_generated {A : EquivariantModel K} {ι : Type} [Fintype ι] {S : A.M.Sub ι} (h : A.Generated S) :
@@ -41,7 +41,7 @@ theorem eventually_generated {A : EquivariantModel K} {ι : Type} [Fintype ι] {
   | map t _ a => exact a.imp fun _ a => .map t a
   | comap t _ a => exact a.imp fun _ a => .comap t a
 
-theorem exists_disjoint_translate_dist_sq_eq_twice_norm (A : EquivariantModel K) (prod : DisjointDimensionProduct PartitionPath.IsAdapted2 A.F) {y : A.M.F}
+theorem exists_disjoint_translate_dist_sq_eq_twice_norm (A : EquivariantModel K) (prod : DisjointDimensionProduct PartitionPath.IsFinitelyAdapted A.F) {y : A.M.F}
     (fin : (Set.range y.step).Finite) (cmFieldPropertiesProof : ∀ a, A.Generated (y.step a)) (mean : y.mean2 = 0) (N : Finset CoordSlot) :
     ∃ (g : AuxiliaryTheory.finiteRenamingGroup CoordSlot) (I I' : Finset CoordSlot), N ⊆ I ∧ Disjoint I I' ∧ (agreeOn I).move g.1 = agreeOn I' ∧
       dist y (A.modularAction g y) ^ 2 = 2 * MetricCone.norm2 y ^ 2 := by
@@ -51,7 +51,7 @@ theorem exists_disjoint_translate_dist_sq_eq_twice_norm (A : EquivariantModel K)
     (hIndexJ _ (cmFieldPropertiesProof a)).mono ((Finset.subset_biUnion_of_mem J (fin.mem_toFinset.2 ⟨a, rfl⟩)).trans
       Finset.subset_union_left)
   have hStep : ∀ a, GeneratedBySupportedSteps A I' ((A.modularAction g y).step a) := fun a =>
-    (A.act.hom g).generated_app (𝒰 := supportedSteps PartitionPath.IsAdapted2 A.F _) (fun _ ⟨x, b, hx, hI, e⟩ =>
+    (A.act.hom g).generated_app (𝒰 := supportedSteps PartitionPath.IsFinitelyAdapted A.F _) (fun _ ⟨x, b, hx, hI, e⟩ =>
       .gen ⟨_, b, hx.move g.2, hI.move hIDisjoint hIAux, e ▸ A.act_filtration_step g x b hx⟩) (on a)
   have zero : ∀ I a, GeneratedBySupportedSteps A I ((0 : A.M.F).step a) := fun I a => by
     rw [Filtration2.zero_step]

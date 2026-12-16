@@ -12,7 +12,7 @@ namespace MixedShimura3.J
 open PureShimura2 MixedShimura3.L MixedDatum Siegel2.F Matrix Metric MvPolynomial
 open PureShimura2.LinearGroup.isChartPlace (concat_left_part concat_right_part concat_mem_domain_iff co_base_concat concat_apply_equiv)
 open Siegel2 (Orthogonal2 IsHolomorphicAtIdentity HasTranscendenceDegreeAtMost)
-open MixedShimura2 (reindexedBlockDiagonal modular_uniform_below_budget FixesLowVectors blockIndexEquiv FrobeniusData.mono FrobeniusData.conj2 toFiltration_smul2)
+open MixedShimura2 (reindexedBlockDiagonal modular_uniform_below_budget FixesLowVectors blockIndexEquiv EventuallyOnPositiveMultiples.mono EventuallyOnPositiveMultiples.conj2 toFiltration_smul2)
 open MixedShimura2.N (subset_of_closed6 mem_closed_of_proportional projectively_equivalent_symm)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r M : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} {κ S : Type}

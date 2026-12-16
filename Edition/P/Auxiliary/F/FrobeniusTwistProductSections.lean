@@ -1,7 +1,7 @@
 /- Reading edition
-Expresses product sections as infima of transformed families and shows Frobenius power
-maps rescale product sections, step indices and support-filtration generic fibers by the
-power q.
+Verifies the Frobenius exponent condition for prime powers in prime characteristic.
+Uses section pullback and first moments over an infinite field to identify the
+twisted support fiber at nonzero p with q times the original fiber at (p₁^q, p₂^q).
 -/
 
 module
@@ -22,7 +22,7 @@ namespace PolynomialAction
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {k q : ℕ}
 
 theorem productSections_eq_iInf (D : Data2 M k) (e : ℕ) :
-    D.product_le_sections e = ⨅ v, transformedFamily (D.g v) (fun j => (D.z v).step (D.R v - j)) e := rfl
+    D.sectionSpace e = ⨅ v, transformedFamily (D.g v) (fun j => (D.z v).step (D.R v - j)) e := rfl
 
 theorem isFrobeniusPower_of_data (Λ : FrobeniusData K) : IsFrobeniusExponent K Λ.q := by
   refine ⟨Λ.q_pos, fun α β => ?_⟩
@@ -31,7 +31,7 @@ theorem isFrobeniusPower_of_data (Λ : FrobeniusData K) : IsFrobeniusExponent K 
   · simp [Λ.q_pos.ne']
   · have : C α * X + C β = C α * (X - C (-β / α)) := by
       rw [mul_sub, ← C_mul, mul_div_cancel₀ _ h, C_neg, sub_neg_eq_add]
-    rw [this, mul_pow, Λ.poly, ← C_pow, mul_sub, ← C_mul, ← Λ.action_eq_iff_eventually, ← Λ.action_eq_iff_eventually,
+    rw [this, mul_pow, Λ.poly, ← C_pow, mul_sub, ← C_mul, ← Λ.map_eq_pow, ← Λ.map_eq_pow,
         ← map_mul, mul_div_cancel₀ _ h, map_neg,
       C_neg, sub_neg_eq_add]
 
@@ -54,9 +54,9 @@ theorem step_nsmul_sub (hq : 0 < q) {z : M.F} {R : ℕ} (hz : IsIntegerStep z R)
 
 theorem productSections_frobenius (hq : IsFrobeniusExponent K q) (D D' : Data2 M k) (hg : ∀ v a, D.g v 0 a = D'.g v 0 a ^ q)
     (hz : ∀ v, D'.z v = (q : ℝ≥0) • D.z v) (hR : ∀ v, D'.R v = q * D.R v) (e : ℕ) :
-    D'.product_le_sections e = StructuralData.pull q D.product_le_sections e := by
+    D'.sectionSpace e = GradedSubspaceFamily.pull q D.sectionSpace e := by
   have node : ∀ v, transformedFamily (D'.g v) (fun j => (D'.z v).step (D'.R v - j)) e =
-      StructuralData.pull q (transformedFamily (D.g v) fun j => (D.z v).step (D.R v - j)) e := fun v => by
+      GradedSubspaceFamily.pull q (transformedFamily (D.g v) fun j => (D.z v).step (D.R v - j)) e := fun v => by
     rw [← transformedFamily_eq_pull hq.1 (D.det v) (D'.det v) (by rw [linearForm, linearForm, hg, hg, hq.2])
       fun i j h => (D.z v).anti (sub_le_sub_left (Nat.cast_le.2 h) _)]
     simp only [hz, hR, step_nsmul_sub hq.1 (D.int v)]
@@ -64,10 +64,10 @@ theorem productSections_frobenius (hq : IsFrobeniusExponent K q) (D D' : Data2 M
       (⨅ v, B v).comap2 t = ⨅ v, (B v).comap2 t := fun n t B =>
     GaloisConnection.u_iInf (l := SubmoduleModel.Sub.map t) (u := SubmoduleModel.Sub.comap2 t) fun _ _ =>
         SubmoduleModel.Sub.map_le_iff_le_comap2
-  simp only [productSections_eq_iInf, node, StructuralData.pull, comap]
+  simp only [productSections_eq_iInf, node, GradedSubspaceFamily.pull, comap]
   exact iInf_comm
 
-theorem stepIndex_le_mul (hq : 0 < q) (D D' : Data2 M k) (hR : D'.degree2 = q * D.degree2) (a : ℝ) :
+theorem stepIndex_le_mul (hq : 0 < q) (D D' : Data2 M k) (hR : D'.totalRadius = q * D.totalRadius) (a : ℝ) :
     D'.stepIndex a ≤ q * D.stepIndex (a / q) := by
   have hq' : (0 : ℝ) < q := by exact_mod_cast hq
   have h₁ : (q : ℤ) * (⌈a / q⌉ - 1) < ⌈a⌉ := by
@@ -76,7 +76,7 @@ theorem stepIndex_le_mul (hq : 0 < q) (D D' : Data2 M k) (hR : D'.degree2 = q * 
     push_cast
     rw [← lt_div_iff₀' hq']
     linarith
-  have h₂ : (q : ℤ) * ((D.degree2 : ℤ) - ⌈a / q⌉ + 1) ≤ q * D.stepIndex (a / q) :=
+  have h₂ : (q : ℤ) * ((D.totalRadius : ℤ) - ⌈a / q⌉ + 1) ≤ q * D.stepIndex (a / q) :=
     mul_le_mul_of_nonneg_left (Int.self_le_toNat _) (Nat.cast_nonneg q)
   rw [Data2.stepIndex, Int.toNat_le, hR]
   push_cast
@@ -92,8 +92,8 @@ theorem genericFiber_frobenius (hq : IsFrobeniusExponent K q) (D D' : Data2 M k)
   refine Filtration2.eq_of_step_le_of_firstMoment_ge (fun a => ?_) ?_
   · rw [Filtration2.smul_step_of_ne_zero (by exact_mod_cast hq.1.ne'), Data2.supportFiltration_eval_step,
       Data2.supportFiltration_eval_step, NNReal.coe_natCast]
-    have idx := stepIndex_le_mul hq.1 D D' (by simp only [Data2.degree2, hR, Finset.mul_sum]) a
-    let 𝔟 : SaturatedFamily M := ⟨StructuralData.pull q (D.product_le_saturatedFamily (D.stepIndex (a / q))),
+    have idx := stepIndex_le_mul hq.1 D D' (by simp only [Data2.totalRadius, hR, Finset.mul_sum]) a
+    let 𝔟 : SaturatedFamily M := ⟨GradedSubspaceFamily.pull q (D.saturatedFamilyAt (D.stepIndex (a / q))),
         is_saturated_pull hq (D.saturatedFamily_isSaturated _) (D.saturatedFamily_isSaturated _).mul⟩
     have le : D'.generatedFamily (D'.stepIndex a) ≤ 𝔟 := by
       refine D'.generatedFamily_le_of_sections_le ((productSections_frobenius hq D D' hg hz hR _).trans_le
@@ -101,7 +101,7 @@ theorem genericFiber_frobenius (hq : IsFrobeniusExponent K q) (D D' : Data2 M k)
       exact Nat.le_of_lt_succ (Nat.lt_of_not_le fun h => by have := (lt_residue_count_iff2 hr _ _).1 h; omega)
     exact (SaturatedFamily.eval_mono le p).trans (iSup_le fun e => map_evalRow_pull_le hq.1 p e fun n =>
       le_iSup (fun n => ((D.generatedFamily (D.stepIndex (a / q))).b n).map (evalRow (p.1 ^ q, p.2 ^ q) n)) n)
-  · simp only [Filtration2.degree_smul, D.supportFiltration_degree_eq_sum hp', D'.supportFiltration_degree_eq_sum hp,
+  · simp only [Filtration2.firstMoment_smul, D.supportFiltration_degree_eq_sum hp', D'.supportFiltration_degree_eq_sum hp,
       hz, Finset.mul_sum, le_refl]
 
 theorem genericFiber_frobenius_noRadius (hq : IsFrobeniusExponent K q) (D D' : Data2 M k) (hg : ∀ v a, D.g v 0 a = D'.g v 0 a ^ q)

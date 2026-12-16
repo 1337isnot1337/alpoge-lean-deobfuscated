@@ -20,7 +20,7 @@ open Fintype (card)
 noncomputable section
 attribute [local instance] Val.empty2
 
-variable {ι X CodeBit setFamily : Type} [Fintype X]
+variable {ι X CodeBit SecondCodeBit : Type} [Fintype X]
 
 def finiteIndex (z : X) : ℕ := Fintype.equivFin X z
 lemma finiteIndex_injective : (finiteIndex : X → ℕ).Injective := fun _ _ h => Equiv.injective _ (Fin.ext h)
@@ -46,13 +46,13 @@ lemma cycleLabels_spec (ρ : Equiv.Perm X) : (∀ y i, cycleLabels ρ y i < card
       intro y h
       have := ok y
       unfold CycleLabelStep at this
-      obtain ⟨u, u1, hTransBound, twoCoordinateWittTriple⟩ := ih (ρ y) (by omega)
-      exact ⟨u, u1, by omega, twoCoordinateWittTriple.of_apply_right⟩
+      obtain ⟨u, u1, hCycleLabel, hSameCycle⟩ := ih (ρ y) (by omega)
+      exact ⟨u, u1, by omega, hSameCycle.of_apply_right⟩
   refine ⟨a1, hCycleIffEq, fun y z h => ?_⟩
-  obtain ⟨u, u1, hTransBound, twoCoordinateWittTriple⟩ := start _ y rfl
+  obtain ⟨u, u1, hCycleLabel, hSameCycle⟩ := start _ y rfl
   obtain ⟨v, v1, v2, v3⟩ := start _ z rfl
   obtain rfl := a3 u v (by omega) (by omega)
-  exact twoCoordinateWittTriple.symm.trans v3
+  exact hSameCycle.symm.trans v3
 
 omit [Fintype X] in
 lemma iterate_comp_ne_first_involution {μ σ : X → X} (hμ : μ.Involutive) (hMuNoFixed : ∀ z, μ z ≠ z) (hSigmaNoFixed : ∀ z,
@@ -67,12 +67,12 @@ lemma iterate_comp_ne_first_involution {μ σ : X → X} (hμ : μ.Involutive) (
     refine ih ((μ ∘ σ) z) (hσ.injective ?_)
     rw [hμ.injective h, Function.comp_apply, hμ, hσ]
 
-def homogeneous_vanish_of_generic (μ σ : X → X) (z : X) : F := indicator2 (cycleLabels (μ ∘ σ) z 0 < cycleLabels (μ ∘ σ) (μ z) 0)
+def involutionColor (μ σ : X → X) (z : X) : F := indicator2 (cycleLabels (μ ∘ σ) z 0 < cycleLabels (μ ∘ σ) (μ z) 0)
 
 lemma color_flips_under_both_involutions {μ σ : X → X} (hμ : μ.Involutive) (hMuNoFixed : ∀ z, μ z ≠ z) (hσ :
     σ.Involutive) (hSigmaNoFixed : ∀ z, σ z ≠ z)
-    (z : X) : homogeneous_vanish_of_generic μ σ (μ z) = homogeneous_vanish_of_generic μ σ z + 1 ∧
-        homogeneous_vanish_of_generic μ σ (σ z) = homogeneous_vanish_of_generic μ σ z + 1 := by
+    (z : X) : involutionColor μ σ (μ z) = involutionColor μ σ z + 1 ∧
+        involutionColor μ σ (σ z) = involutionColor μ σ z + 1 := by
   obtain ⟨-, a2, a3⟩ := cycleLabels_spec (hμ.toPerm * hσ.toPerm)
   have pre : ∀ y, cycleLabels (μ ∘ σ) (μ (σ y)) 0 = cycleLabels (μ ∘ σ) y 0 := fun y => ((a2 _).2 rfl y).1.symm
   have ne : cycleLabels (μ ∘ σ) z 0 ≠ cycleLabels (μ ∘ σ) (μ z) 0 := fun h => by
@@ -80,7 +80,7 @@ lemma color_flips_under_both_involutions {μ σ : X → X} (hμ : μ.Involutive)
     exact iterate_comp_ne_first_involution hμ hMuNoFixed hSigmaNoFixed hσ n z e
   have := pre (σ z)
   rw [hσ] at this
-  simp only [homogeneous_vanish_of_generic, hμ z, pre, ← this]
+  simp only [involutionColor, hμ z, pre, ← this]
   rcases ne.lt_or_gt with l | l <;> simp [l, l.not_gt, CharTwo.add_self_eq_zero]
 
 lemma label_step_plain_size_bound [Nonempty ι] {w e : ℕ} (he : e < 2 ^ w) {a b : (ι → F) → Fin 3 × Fin w →
@@ -105,19 +105,19 @@ lemma label_step_plain_size_bound [Nonempty ι] {w e : ℕ} (he : e < 2 ^ w) {a 
     or_false, funext_iff, Unique.forall_iff, eq_indicator_iff_one_iff, CycleLabelStep]
   eta_reduce
   generalize (binaryEncode fun t => a x (0, t)) = a0, (binaryEncode fun t => a x (1, t)) = a1, (binaryEncode fun t => a x (2, t)) = a2,
-    (binaryEncode fun t => b x (0, t)) = base_specialization, (binaryEncode fun t => b x (1, t)) = b1,
+    (binaryEncode fun t => b x (0, t)) = b0, (binaryEncode fun t => b x (1, t)) = b1,
         (binaryEncode fun t => b x (2, t)) = b2, (u () = 1) = g
   clear test
   grind
 
-lemma color_verification_size_bound [Fintype CodeBit] [Fintype setFamily] {w : ℕ} (hX : card X < 2 ^ w) {T : (ι → F) → X → CodeBit → F}
-    {S : (ι → F) → X → setFamily → F} {r r' o : (ι → F) → X → F} (hT : ∀ z k, DependsOnOneCoord (T · z k)) (hS : ∀ z k,
+lemma color_verification_size_bound [Fintype CodeBit] [Fintype SecondCodeBit] {w : ℕ} (hX : card X < 2 ^ w) {T : (ι → F) → X → CodeBit → F}
+    {S : (ι → F) → X → SecondCodeBit → F} {r r' o : (ι → F) → X → F} (hT : ∀ z k, DependsOnOneCoord (T · z k)) (hS : ∀ z k,
         DependsOnOneCoord (S · z k))
     (hr : ∀ z, DependsOnOneCoord (r · z)) (hr' : ∀ z, DependsOnOneCoord (r' · z)) (ho : ∀ z,
         DependsOnOneCoord (o · z)) (μ σ : (ι → F) → X → X) :
-    SubmoduleModel (fun x => SquareMatrix (T x) (r x) (μ x) ∧ SquareMatrix (S x) (r' x) (σ x))
-      (20000 * card X * (card CodeBit + card setFamily + w + 1) * (w + 2) ^ 2) fun x => ∀ z, o x z =
-          homogeneous_vanish_of_generic (μ x) (σ x) z := by
+    HasConditionalSizeBound (fun x => IsOppositeFlagPairing (T x) (r x) (μ x) ∧ IsOppositeFlagPairing (S x) (r' x) (σ x))
+      (20000 * card X * (card CodeBit + card SecondCodeBit + w + 1) * (w + 2) ^ 2) fun x => ∀ z, o x z =
+          involutionColor (μ x) (σ x) z := by
   rcases isEmpty_or_nonempty X with _ | ⟨⟨z₀⟩⟩
   · exact ⟨_, representable_one, fun x _ => by simp⟩
   have : Nonempty ι := ⟨(ho z₀).choose⟩
@@ -127,17 +127,17 @@ lemma color_verification_size_bound [Fintype CodeBit] [Fintype setFamily] {w : �
     fun x => μ fun i => x (.inl i)
   have f2 := paired_values_conditional_size hX.le (fun z k => (hS z k).reindex2 Sum.inl) (fun z => (hr' z).reindex2 Sum.inl) (u 1) (u 2)
     fun x => σ fun i => x (.inl i)
-  have hEndpointAux := indicator_forall fun z => indicator_and (label_step_plain_size_bound
+  have hStepColorBound := indicator_forall fun z => indicator_and (label_step_plain_size_bound
       ((finiteIndex_lt_card z).trans hX) (u 0 z) (u 2 z))
     (SignedSumProduct.Carry2.binary_lt_with_carry w (fun t => u 0 z (0, t)) (fun t => u 1 z (0, t)) (.const 0) ((ho z).reindex2 Sum.inl))
-  refine (SubmoduleModel.elim ((f1.mono le_rfl (fun _ h => h.1) fun _ _ => .rfl).and_intro ((f2.mono le_rfl (fun _ h => h.1.2)
-    fun _ _ => .rfl).and_intro (SubmoduleModel.of_dist_le2 hEndpointAux fun _ _ => .rfl))) (fun x t =>
+  refine (HasConditionalSizeBound.elim ((f1.mono le_rfl (fun _ h => h.1) fun _ _ => .rfl).and_intro ((f2.mono le_rfl (fun _ h => h.1.2)
+    fun _ _ => .rfl).and_intro (HasConditionalSizeBound.of_plain_iff hStepColorBound fun _ _ => .rfl))) (fun x t =>
         binaryDecode w (cycleLabels (μ x ∘ σ x)
       (![t.2.1, μ x t.2.1, μ x (σ x t.2.1)] t.1) t.2.2.1) t.2.2.2) fun x b h => ?_).mono ?_ (fun _ h => h)
     fun _ _ => .rfl
   swap
   · simp only [Fintype.card_prod, Fintype.card_fin]
-    generalize card X = n, card CodeBit = k, card setFamily = k'
+    generalize card X = n, card CodeBit = k, card SecondCodeBit = k'
     have a : n * (w + 1) * 1 ≤ n * (w + 1) * (w + 2) ^ 2 := Nat.mul_le_mul_left _ (Nat.pow_pos (by omega))
     nlinarith [Nat.zero_le (n * w), Nat.zero_le (n * k * (w + 2) ^ 2), Nat.zero_le (n * k' * (w + 2) ^ 2),
       Nat.zero_le (n * w * (w + 2) ^ 2), Nat.zero_le (n * (w + 2) ^ 2)]
@@ -145,7 +145,7 @@ lemma color_verification_size_bound [Fintype CodeBit] [Fintype setFamily] {w : �
       Function.Involutive.toPerm _ h.2.pairing_involutive)
   have hRecovery2 : ∀ y i, binaryEncode (binaryDecode w (cycleLabels (μ x ∘ σ x) y i)) = cycleLabels (μ x ∘ σ x) y i :=
       fun y i => binaryEncode_binaryDecode ((a1 y i).trans hX)
-  simp only [U, Sum.elim_inl, Sum.elim_inr, zero_ne_one, and_false, or_false, homogeneous_vanish_of_generic, eq_indicator_iff_one_iff]
+  simp only [U, Sum.elim_inl, Sum.elim_inr, zero_ne_one, and_false, or_false, involutionColor, eq_indicator_iff_one_iff]
   refine ⟨fun ⟨h1, h2, h3⟩ => ?_, fun ⟨h1, h2⟩ => ?_⟩
   · have e1 : ∀ z i, b (1, z, i) = b (0, μ x z, i) := fun z => congrFun (h1 z)
     have e2 : ∀ z i, b (2, z, i) = b (0, μ x (σ x z), i) := fun z i => (congrFun (h2 z) i).trans (e1 _ i)

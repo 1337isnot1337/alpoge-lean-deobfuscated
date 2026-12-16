@@ -15,9 +15,9 @@ variable {A : LocalExpansionData} {ι κ : Type} [Fintype ι] [Fintype κ]
 
 omit [Fintype κ] in
 private theorem arithmeticAction_inclRight (x : ι → A.M.W) :
-    act2 A.M.W (intMatrixCast A.F (inclRight κ ι)) x = Sum.elim (0 : κ → A.M.W) x := by
+    matrixAction A.M.W (intMatrixCast A.F (inclRight κ ι)) x = Sum.elim (0 : κ → A.M.W) x := by
   classical
-  ext (k | i) <;> simp [arithmeticAction_apply, inclRight]
+  ext (k | i) <;> simp [matrixAction_apply, inclRight]
 
 private theorem map_inclRight_eq_blockSum (K : A.M.Sub ι) : K.map (intMatrixCast A.F (inclRight κ ι)) = (⊥ : A.M.Sub κ).blockSum K :=
   SubmoduleModel.Sub.ext2 fun y => by
@@ -45,20 +45,20 @@ private theorem inf_ker_smul_inclRight_eq_bot {q : ℤ} (hq : q ≠ 0) (K : A.M.
     K ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast A.F (q • inclRight κ ι)) (⊥ : A.M.Sub (κ ⊕ ι)) = ⊥ := by
   refine le_bot_iff.1 fun x hx => SubmoduleModel.Sub.mem_bot2.2 ?_
   have h := SubmoduleModel.Sub.mem_bot2.1 (SubmoduleModel.Sub.mem_comap2.1 hx.2)
-  rw [intMatrixCast_smul2, arithmeticAction_smul_apply, arithmeticAction_inclRight] at h
+  rw [intMatrixCast_smul2, matrixAction_smul_apply, arithmeticAction_inclRight] at h
   funext i
   simpa [Int.cast_ne_zero.2 hq] using congrFun h (.inr i)
 
 private theorem tau_smul_inclRight (smul : LocalDefectSmul) (split : LocalDefectSplit) {q : ℤ} (hq : q ≠ 0) (K : A.M.Sub ι) :
-    A.B.tau2 (q • inclRight κ ι) K = FiniteRankModel.size2 K * Real.log |(q : ℝ)| := by
+    A.B.tau2 (q • inclRight κ ι) K = FiniteRankModel.relativeDimension K * Real.log |(q : ℝ)| := by
   classical
-  have hlg : FiniteRankModel.size2 (K.map (intMatrixCast A.F (inclRight κ ι))) = FiniteRankModel.size2 K := by
+  have hlg : FiniteRankModel.relativeDimension (K.map (intMatrixCast A.F (inclRight κ ι))) = FiniteRankModel.relativeDimension K := by
     rw [map_inclRight_eq_blockSum, FiniteRankModel.dim_sum, FiniteRankModel.dim_bot, zero_add]
   have term : ∀ ℓ : Nat.Primes, Real.log ℓ * (A.B.localMapDefect ℓ (q • inclRight κ ι) K).toReal =
-      Real.log ℓ * padicValInt ℓ q * FiniteRankModel.size2 K := fun ℓ => by
+      Real.log ℓ * padicValInt ℓ q * FiniteRankModel.relativeDimension K := fun ℓ => by
     rw [smul A ℓ q _ K hq, split A ℓ _ _ K selRight_mul_inclRight, zero_add, hlg,
       ENNReal.toReal_ofReal (mul_nonneg (Nat.cast_nonneg _) (FiniteRankModel.dim_nonneg _)), mul_assoc]
-  rw [ArithmeticModel2.tau2, funext term, ((hasSum_log_mul_padicValInt q).mul_right (FiniteRankModel.size2 K)).tsum_eq, mul_comm]
+  rw [ArithmeticModel2.tau2, funext term, ((hasSum_log_mul_padicValInt q).mul_right (FiniteRankModel.relativeDimension K)).tsum_eq, mul_comm]
 
 theorem volume_smul_of_axioms (smul : LocalDefectSmul) (split : LocalDefectSplit) (zero : DegBotTopZero) : VolumeSmulIncl := by
   intro A ι κ _ _ K q hK hq

@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that increasing one support bound transforms the corresponding subobject by a matrix
-map, then proves that changing valid bounds preserves filtration steps and evaluations.
+Shows incrementing one bound R v maps sections by shiftMatrix, and over an infinite
+field K proves supportFiltration steps and eval2 are invariant under valid R.
 -/
 
 module
@@ -27,7 +27,7 @@ theorem monotone_shifted_step (D : Data2 M k) (v : Fin k) : Monotone (component2
   fun _ _ h => (D.z v).anti (sub_le_sub_left (Nat.cast_le.2 h) _)
 
 theorem mem_iff_forall_shifted_step {D : Data2 M k} {e : ℕ} {x : Fin e → M.W} :
-    x ∈ (D.product_le_sections e).1 ↔ ∀ v, x ∈ (filteredWindow (D.g v) (component2 D v) e).1 := FiniteRankModel.mem_iInf_of_finite
+    x ∈ (D.sectionSpace e).1 ↔ ∀ v, x ∈ (filteredWindow (D.g v) (component2 D v) e).1 := FiniteRankModel.mem_iInf_of_finite
 
 def withBounds (D : Data2 M k) (R : Fin k → ℕ) (h : ∀ v, IsIntegerStep (D.z v) (R v)) : Data2 M k := { D with R := R, int := h }
 
@@ -41,15 +41,15 @@ theorem exists_common_bounds {N : FiniteRankModel.{0} K} (D : Data2 M k) (D' : D
   ⟨fun v => max (D.R v) (D'.R v), fun v => (D.int v).mono (le_max_left _ _),
     fun v => (D'.int v).mono (le_max_right _ _)⟩
 
-theorem sub_eq_map_of_bound_succ {D D' : Data2 M k} (hg : D'.g = D.g) (hz : D'.z = D.z) {v : Fin k} (hWitness : D'.R v = D.R v + 1)
+theorem sub_eq_map_of_bound_succ {D D' : Data2 M k} (hg : D'.g = D.g) (hz : D'.z = D.z) {v : Fin k} (hRSucc : D'.R v = D.R v + 1)
     (hw : ∀ w ≠ v, D'.R w = D.R w) (e : ℕ) :
-    D'.product_le_sections (e + 1) = (D.product_le_sections e).map (shiftMatrix (D.g v 0 0) (D.g v 0 1) e) := by
+    D'.sectionSpace (e + 1) = (D.sectionSpace e).map (shiftMatrix (D.g v 0 0) (D.g v 0 1) e) := by
   have node : filteredWindow (D'.g v) (component2 D' v) (e + 1) =
       (filteredWindow (D.g v) (component2 D v) e).map (shiftMatrix (D.g v 0 0) (D.g v 0 1) e) := by
     rw [hg]
     refine symPowFamily_cons_bot ?_ (fun j => ?_) e
-    · simpa [component2, hz, hWitness] using (D.int v).2.2
-    · simp [component2, hz, hWitness]
+    · simpa [component2, hz, hRSucc] using (D.int v).2.2
+    · simp [component2, hz, hRSucc]
   have other : ∀ w ≠ v, (filteredWindow (D'.g w) (component2 D' w) (e + 1)).comap2 (shiftMatrix (D.g v 0 0) (D.g v 0 1) e) =
       filteredWindow (D.g w) (component2 D w) e := fun w h => by
     have : component2 D' w = component2 D w := funext fun j => by rw [component2, component2, hz, hw w h]
@@ -67,15 +67,15 @@ theorem sub_eq_map_of_bound_succ {D D' : Data2 M k} (hg : D'.g = D.g) (hz : D'.z
 variable [Infinite K]
 
 theorem generated_le_iff_sub_le {D : Data2 M k} {e : ℕ} {𝔟 : SaturatedFamily M} : D.generatedFamily e ≤ 𝔟 ↔
-    D.product_le_sections e ≤ 𝔟.b e :=
+    D.sectionSpace e ≤ 𝔟.b e :=
   ⟨fun h => (D.sections_le_saturatedFamily le_rfl).trans (h e), D.generatedFamily_le_of_sections_le⟩
 
-theorem generated_eq_of_sub_eq {D : Data2 M k} {D' : Data2 M k'} {e : ℕ} (h : D'.product_le_sections e =
-    D.product_le_sections e) : D'.generatedFamily e = D.generatedFamily e :=
+theorem generated_eq_of_sub_eq {D : Data2 M k} {D' : Data2 M k'} {e : ℕ} (h : D'.sectionSpace e =
+    D.sectionSpace e) : D'.generatedFamily e = D.generatedFamily e :=
   eq_of_forall_ge_iff fun 𝔟 => by rw [generated_le_iff_sub_le, generated_le_iff_sub_le, h]
 
 private theorem step_eq_of_bound_succ {D D' : Data2 M k} (hg : D'.g = D.g) (hz : D'.z = D.z) {v : Fin k}
-    (hWitness : D'.R v = D.R v + 1) (hw : ∀ w ≠ v, D'.R w = D.R w) (hR : D'.degree2 = D.degree2 + 1) (a : ℝ) :
+    (hRSucc : D'.R v = D.R v + 1) (hw : ∀ w ≠ v, D'.R w = D.R w) (hR : D'.totalRadius = D.totalRadius + 1) (a : ℝ) :
     D'.supportFiltration.step a = D.supportFiltration.step a := by
   have row : (D.g v 0 0, D.g v 0 1) ≠ 0 := fun h => D.det v (by
     rw [Matrix.det_fin_two, (Prod.mk_eq_zero.1 h).1, (Prod.mk_eq_zero.1 h).2, zero_mul, zero_mul, sub_zero])
@@ -84,13 +84,13 @@ private theorem step_eq_of_bound_succ {D D' : Data2 M k} (hg : D'.g = D.g) (hz :
     simp only [Data2.stepIndex, hR]
     omega
   · refine eq_of_forall_ge_iff fun 𝔟 => ?_
-    rw [h, generated_le_iff_sub_le, generated_le_iff_sub_le, sub_eq_map_of_bound_succ hg hz hWitness hw,
+    rw [h, generated_le_iff_sub_le, generated_le_iff_sub_le, sub_eq_map_of_bound_succ hg hz hRSucc hw,
         map_le_iff_le_comap2, 𝔟.sat _ _ _ row]
   · rw [h, h']
     exact generated_eq_of_sub_eq (Sub.eq_of_isEmpty _ _)
 
 private theorem step_eq_of_bounds_le {D' : Data2 M k} (a : ℝ) (n : ℕ) : ∀ D : Data2 M k, D'.g = D.g → D'.z = D.z →
-    D.R ≤ D'.R → D'.degree2 = D.degree2 + n → D'.supportFiltration.step a = D.supportFiltration.step a := by
+    D.R ≤ D'.R → D'.totalRadius = D.totalRadius + n → D'.supportFiltration.step a = D.supportFiltration.step a := by
   induction n with
   | zero =>
     intro D hg hz le hR
@@ -103,7 +103,7 @@ private theorem step_eq_of_bounds_le {D' : Data2 M k} (a : ℝ) (n : ℕ) : ∀ 
       (Nat.lt_add_of_pos_right n.succ_pos).trans_eq hR.symm)
     have up : D.R ≤ D.R + Pi.single v 1 := le_self_add
     let D₁ := withBounds D _ fun w => (D.int w).mono (up w)
-    have sum : D₁.degree2 = D.degree2 + 1 := by simp [D₁, withBounds, Data2.degree2, Finset.sum_add_distrib]
+    have sum : D₁.totalRadius = D.totalRadius + 1 := by simp [D₁, withBounds, Data2.totalRadius, Finset.sum_add_distrib]
     refine (ih D₁ hg hz (fun w => ?_) (by omega)).trans (step_eq_of_bound_succ (D := D) (D' := D₁) rfl rfl (v := v)
       (by simp [D₁, withBounds]) (fun w h => by simp [D₁, withBounds, h]) sum a)
     rcases eq_or_ne w v with rfl | h

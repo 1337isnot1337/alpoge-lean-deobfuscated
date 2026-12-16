@@ -26,7 +26,7 @@ structure AuxiliaryInputs : Prop where
 def MutuallyComparable {ι k k' : Type} [CommRing k] [CommRing k'] (x : ι → k) (x' : ι → k') : Prop :=
   ∀ p : MvPolynomial ι ℤ, aeval x p = 0 ↔ aeval x' p = 0
 
-def IsBoundedDiophantine {V : Type} (b : ℕ) (R : (V → ℂ) → Prop) : Prop := ∃ (E : List SearchProcedure2) (v : ℕ → Option V), encode E ≤ b ∧
+def IsBoundedDiophantine {V : Type} (b : ℕ) (R : (V → ℂ) → Prop) : Prop := ∃ (E : List SignedPolynomialCode) (v : ℕ → Option V), encode E ≤ b ∧
   ∀ y, R y ↔ HasAuxiliarySolution E fun i => (v i).elim 0 y
 
 structure GaussianRayAgreement : Type 2 where

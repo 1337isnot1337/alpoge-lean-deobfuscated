@@ -119,7 +119,7 @@ theorem fromBlocks_witness_of_projector {n : ℕ+} (H : AddSubgroup (ι → ZMod
   · rw [fromBlocks_mulVec, hk, zero_mulVec, zero_mulVec, zero_add, add_zero, smul_mulVec, mulVec_smul]
     ext (i | i) <;> rfl
 
-theorem paired_block_construction (adj : AlgebraicExtensionZeroBound) (L : Scheme2 Γ ι) (χ : Γ → ProfiniteIntegers) (X : ℕ) (right_base_of_compatible_forms : ArithmeticCompatibleForms χ L) (avg : LevelFourRigidity (L.sum2 L) ⊤ X) :
+theorem paired_block_construction (adj : IntegralAdjointsAndTraceNondegeneracy) (L : Scheme2 Γ ι) (χ : Γ → ProfiniteIntegers) (X : ℕ) (right_base_of_compatible_forms : ArithmeticCompatibleForms χ L) (avg : LevelFourRigidity (L.sum2 L) ⊤ X) :
     PairedBlockConstruction L X := by
   intro n H st hn hX
   have : Fact (n : ℕ).Prime := ⟨hn⟩
@@ -202,5 +202,5 @@ theorem paired_block_construction (adj : AlgebraicExtensionZeroBound) (L : Schem
 
 end TorsionPoints2.P.PairedBlockConstruction
 
-theorem TorsionPoints2.P.paired_common_condition_proof (hTorsion20 : TorsionPoints2.CyclicIsogenyBounds) (adj : TorsionPoints2.AlgebraicExtensionZeroBound) : TorsionPoints2.BoundedExistenceStatement :=
+theorem TorsionPoints2.P.paired_common_condition_proof (hTorsion20 : TorsionPoints2.CyclicIsogenyBounds) (adj : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy) : TorsionPoints2.BoundedExistenceStatement :=
   fun _ _ _ _ _ L χ X right_base_of_compatible_forms avg => TorsionPoints2.P.PairedBlockConstruction.paired_block_construction adj L χ X right_base_of_compatible_forms avg

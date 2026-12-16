@@ -59,26 +59,26 @@ theorem support_fiber_cancels_on_steps {n n' : TriBits M} (hn : Filtration2.IsOp
         cancelsOnSteps_support_genericFiber n n' hn D (fun v => hD v) q hq b) hk s a
 
 omit [Infinite K] in
-private theorem comp_step_eq_of_threshold {φ : ℝ → ℝ} (h : Filtration2.FrobeniusData φ) (x : TriBits M) {a c : ℝ}
+private theorem comp_step_eq_of_threshold {φ : ℝ → ℝ} (h : Filtration2.MonotoneWithLinearGrowth φ) (x : TriBits M) {a c : ℝ}
     (hc : ∀ b, a ≤ φ b ↔ c ≤ b) :
     (Filtration2.comp φ h x).step a = x.step c := by
   rw [Filtration2.step_comp]
   exact le_antisymm (iSup₂_le fun b hb => x.anti ((hc b).1 hb))
       (le_iSup₂_of_le c ((hc c).2 le_rfl) le_rfl)
 
-private theorem frobeniusData_neg_comp_neg {φ : ℝ → ℝ} (h : Filtration2.FrobeniusData φ) : Filtration2.FrobeniusData fun a => -φ (-a) :=
-  ⟨fun _ _ hab => neg_le_neg (h.mono (neg_le_neg hab)), h.card_weightLevel_sqrt_growth.imp fun _ hC a =>
+private theorem frobeniusData_neg_comp_neg {φ : ℝ → ℝ} (h : Filtration2.MonotoneWithLinearGrowth φ) : Filtration2.MonotoneWithLinearGrowth fun a => -φ (-a) :=
+  ⟨fun _ _ hab => neg_le_neg (h.mono (neg_le_neg hab)), h.linear_growth.imp fun _ hC a =>
       by simpa using hC (-a)⟩
 
-private theorem frobeniusData_floor : Filtration2.FrobeniusData fun a : ℝ => ((⌊a⌋ : ℤ) : ℝ) :=
+private theorem frobeniusData_floor : Filtration2.MonotoneWithLinearGrowth fun a : ℝ => ((⌊a⌋ : ℤ) : ℝ) :=
   ⟨fun _ _ h => Int.cast_le.2 (Int.floor_mono h), 1, fun a => abs_le.2
     ⟨by linarith [Int.lt_floor_add_one a, neg_abs_le a], by linarith [Int.floor_le a, le_abs_self a]⟩⟩
 
-private theorem frobenius_data_mul_left (t : ℝ≥0) : Filtration2.FrobeniusData fun a => (t : ℝ) * a :=
+private theorem frobenius_data_mul_left (t : ℝ≥0) : Filtration2.MonotoneWithLinearGrowth fun a => (t : ℝ) * a :=
   ⟨fun _ _ h => mul_le_mul_of_nonneg_left h t.2, t, fun a => by
     rw [abs_mul, NNReal.abs_eq]; exact mul_le_mul_of_nonneg_left (by linarith [abs_nonneg a]) t.2⟩
 
-private theorem frobenius_data_clamp (A : ℝ≥0) : Filtration2.FrobeniusData fun a => max (-(A : ℝ)) (min A a) :=
+private theorem frobenius_data_clamp (A : ℝ≥0) : Filtration2.MonotoneWithLinearGrowth fun a => max (-(A : ℝ)) (min A a) :=
   ⟨fun _ _ h => max_le_max le_rfl (min_le_min le_rfl h), A, fun a =>
     (abs_le.2 ⟨le_max_left _ _, max_le (by linarith [A.2]) (min_le_left _ _)⟩).trans
       (le_mul_of_one_le_right A.2 (by linarith [abs_nonneg a]))⟩

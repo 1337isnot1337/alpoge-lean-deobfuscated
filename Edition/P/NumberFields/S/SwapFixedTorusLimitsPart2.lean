@@ -8,7 +8,7 @@ import P.NumberFields.W.WittOrbitLineExtensionConditionsPart2
 open Filter
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
     ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector)
 
@@ -40,15 +40,15 @@ theorem modularAction_swap_hyp_zero {s : LinearGroup p m} {i a : ℕ} (hs : IsSw
 
 variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ}
 
-theorem limitSmul_swap_coordGrading (X : TorusOrbits m Ω κ) {s : LinearGroup p m} {i a : ℕ} (hs :
+theorem limitSmul_swap_coordGrading (X : EquivariantGaussianEmbedding m Ω κ) {s : LinearGroup p m} {i a : ℕ} (hs :
     IsSwapGenerator s i) (ha0 : a ≠ 0) (hai : a ≠ i) :
     X.actGrading s (X.coordGrading a) = X.coordGrading a := by
   refine GradingRep.ext ?_ ?_
-  · change X.act.toFiltration3 s (X.coordGrading a).up = (X.coordGrading a).up
-    rw [X.coordGrading_up, X.hEquivariant s _ (.inl (Submodule.fg_span_singleton _)), toFamily2, act_span, Set.image_singleton,
+  · change X.act.actOnFiltration s (X.coordGrading a).up = (X.coordGrading a).up
+    rw [X.coordGrading_up, X.hEquivariant s _ (.inl (Submodule.fg_span_singleton _)), spanSingleton, act_span, Set.image_singleton,
       swap_fixes_other_basis hs ha0 hai]
-  · change X.act.toFiltration3 s (X.coordGrading a).down2 = (X.coordGrading a).down2
-    rw [X.coordGrading_down, X.hEquivariant s _ (.inr (SupportedCoordinates.hyp_of_cofinite a)), modularAction_swap_hyp_zero hs ha0 hai]
+  · change X.act.actOnFiltration s (X.coordGrading a).down2 = (X.coordGrading a).down2
+    rw [X.coordGrading_down, X.hEquivariant s _ (.inr (SupportedCoordinates.isCofinite_hyp a)), modularAction_swap_hyp_zero hs ha0 hai]
 
 end SwapFixesTorusLimit
 

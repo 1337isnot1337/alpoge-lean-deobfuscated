@@ -245,7 +245,7 @@ theorem witt_substitution_weight_bound (i : Fin d) (a : Fin (N - 1) → WittVect
       (dep := fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (n := wittLength N q t + 1) Finset.univ
       (VariableIndex2.y b j, i) (wittLength N q t)
     exact (h1.mul h2).of_eq2 (by simp)
-  simpa using SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) hz (SevenSlotEmbedding.exactWeight_implies_upper_bound hP)
+  simpa using SevenSlotEmbedding.ev_mem_weightAtMost (fun _ => le_rfl) hz (SevenSlotEmbedding.exactWeight_implies_upper_bound hP)
 
 theorem root_expansion_weight_bound (i : Fin d) (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
     {P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => wittLength N q t + 1} {γ : ℝ} (hP : P ∈ exactWeight p _ _ 1 γ) :

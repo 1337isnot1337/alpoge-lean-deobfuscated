@@ -16,7 +16,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open MetricCone
 namespace FinitePlace2
@@ -136,4 +136,4 @@ theorem posHyp (hn : 0 < R.n) : ∀ (Z : Fin 2 → IntegerProcess) z, R.JointBox
   simpa only [zero_add, zero_mul, add_zero, mul_zero] using le_of_tendsto_of_tendsto lhs rhs ev
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

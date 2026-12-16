@@ -40,14 +40,14 @@ def BoundedAtlas (G : ℕ → ℕ) : Prop := ∀ (g : ℕ) (K ι : Type) [Field 
     (∀ l, AlgOfSize2 g Y (w l)) → gen (Sum.elim Y w) = ⊤ → ∃ J ≤ G g, ∃ A : Fin J → JacobianChart (Y ∘ .inl) n,
       CoversValuations A ∧ ∀ j, (A j).s ≤ G g ∧ (∀ i, AlgOfSize2 (G g) Y ((A j).x i)) ∧ (∀ i, Bounded2 (G g) ((A j).ρ i)) ∧
         Bounded2 (G g) (A j).inv
-def SearchCertificateAtlasBound (G : ℕ → ℕ) : Prop := ∀ (a n : ℕ) (w : List SearchProcedure2) (c : List FactorCertificate),
-  checkFactorization (a, n, w) c = true → ∀ (K : Type) [Field K] [CharZero K] (x : ℕ → K),
-    (AlgebraicIndependent ℚ fun i : Fin (a + n) => x i) → (SearchProcedure2.monicPolynomial (a + n) w).val x = 0 →
+def SearchCertificateAtlasBound (G : ℕ → ℕ) : Prop := ∀ (a n : ℕ) (w : List SignedPolynomialCode) (c : List FactorAtlasCertificate),
+  checkFactorizationAndCharts (a, n, w) c = true → ∀ (K : Type) [Field K] [CharZero K] (x : ℕ → K),
+    (AlgebraicIndependent ℚ fun i : Fin (a + n) => x i) → (SignedPolynomialCode.monicPolynomial (a + n) w).val x = 0 →
     (gen fun i : Fin (a + n + 1) => x i) = ⊤ → let g := G (Encodable.encode c)
       ∃ J ≤ g, ∃ A : Fin J → JacobianChart (fun i : Fin a => x i) n, CoversValuations A ∧ ∀ j, (A j).s ≤ g ∧
         (∀ i, QuotOfSize2 g (fun i : Fin (a + n + 1) => x i) ((A j).x i)) ∧ (∀ i, Bounded2 g ((A j).ρ i)) ∧
           Bounded2 g (A j).inv
-def SearchInputEncodingBound (G : ℕ → ℕ) : Prop := ∀ (g a n : ℕ) (w : List SearchProcedure2), a + n + w.length ≤ g →
+def SearchInputEncodingBound (G : ℕ → ℕ) : Prop := ∀ (g a n : ℕ) (w : List SignedPolynomialCode), a + n + w.length ≤ g →
   (∀ p ∈ w, p.length ≤ 2 ^ g ∧ ∀ m ∈ p, m.2.length ≤ g ∧ ∀ i ∈ m.2, i ≤ g) → Encodable.encode (a, n, w) ≤ G g
 def ChartDifferentialExpansion : Prop := ∀ (k K : Type) [Field k] [NumberField k] [Field K] [CharZero K] [Algebra k K] (n : ℕ)
   (y : Fin 0 → K) (A : JacobianChart y n), HasTrdeg2 k K n → IsRegularAffineChart n (Algebra.adjoin k (Set.range A.x)) ∧

@@ -22,23 +22,23 @@ variable {R : Type} [CommRing R] {ι κ : Type} [Fintype ι] [Fintype κ]
 section Ultra
 variable {I : Type} (𝒰 : Ultrafilter I)
 
-def exists_ultrafilter_limit (a : I → ℝ≥0∞) : ℝ≥0∞ := (𝒰.map a).lim
+def ultrafilterLimit (a : I → ℝ≥0∞) : ℝ≥0∞ := (𝒰.map a).lim
 
-theorem tendsto_ultrafilterLimit_of_bounded (a : I → ℝ≥0∞) : Tendsto a 𝒰 (𝓝 (exists_ultrafilter_limit 𝒰 a)) := (𝒰.map a).le_nhds_lim
+theorem tendsto_ultrafilterLimit (a : I → ℝ≥0∞) : Tendsto a 𝒰 (𝓝 (ultrafilterLimit 𝒰 a)) := (𝒰.map a).le_nhds_lim
 
-theorem ultrafilterLimit_const (c : ℝ≥0∞) : exists_ultrafilter_limit 𝒰 (fun _ => c) = c :=
-  tendsto_nhds_unique (tendsto_ultrafilterLimit_of_bounded 𝒰 _) tendsto_const_nhds
+theorem ultrafilterLimit_const (c : ℝ≥0∞) : ultrafilterLimit 𝒰 (fun _ => c) = c :=
+  tendsto_nhds_unique (tendsto_ultrafilterLimit 𝒰 _) tendsto_const_nhds
 
-theorem ultrafilterLimit_add (a b : I → ℝ≥0∞) : exists_ultrafilter_limit 𝒰 (fun i => a i + b i) = exists_ultrafilter_limit 𝒰 a + exists_ultrafilter_limit 𝒰 b :=
-  tendsto_nhds_unique (tendsto_ultrafilterLimit_of_bounded 𝒰 _) ((tendsto_ultrafilterLimit_of_bounded 𝒰 a).add (tendsto_ultrafilterLimit_of_bounded 𝒰 b))
+theorem ultrafilterLimit_add (a b : I → ℝ≥0∞) : ultrafilterLimit 𝒰 (fun i => a i + b i) = ultrafilterLimit 𝒰 a + ultrafilterLimit 𝒰 b :=
+  tendsto_nhds_unique (tendsto_ultrafilterLimit 𝒰 _) ((tendsto_ultrafilterLimit 𝒰 a).add (tendsto_ultrafilterLimit 𝒰 b))
 
 variable (M : I → MeasuredSystem.{u} R)
 
 def ultraproductRel {ι : Type} [Fintype ι] (X Y : (SubmoduleModel.stack fun i => (M i).toSubmoduleModel).Sub ι) : ℝ≥0∞ :=
-  exists_ultrafilter_limit 𝒰 fun i => (M i).rel (piComponent X i) (piComponent Y i)
+  ultrafilterLimit 𝒰 fun i => (M i).rel (piComponent X i) (piComponent Y i)
 
 theorem ultraproductRel_piSub (S T : ∀ i, (M i).toSubmoduleModel.Sub ι) :
-    ultraproductRel 𝒰 M (piSub S) (piSub T) = exists_ultrafilter_limit 𝒰 fun i => (M i).rel (S i) (T i) := by
+    ultraproductRel 𝒰 M (piSub S) (piSub T) = ultrafilterLimit 𝒰 fun i => (M i).rel (S i) (T i) := by
   rw [ultraproductRel, piComponent_piSub, piComponent_piSub]
 
 theorem rel_axioms_product : IsMeasuredSystem (SubmoduleModel.stack fun i => (M i).toSubmoduleModel) (ultraproductRel 𝒰 M) where
@@ -46,10 +46,10 @@ theorem rel_axioms_product : IsMeasuredSystem (SubmoduleModel.stack fun i => (M 
     obtain ⟨S, rfl⟩ := piSub_bijective.2 X
     obtain ⟨T, rfl⟩ := piSub_bijective.2 Y
     simp only [ultraproductRel_piSub, fun i => (M i).rel_eq_zero_of_le (piSub_le_iff.1 h i), ultrafilterLimit_const]
-  rel_refl X Y := by
+  rel_inf_right X Y := by
     obtain ⟨S, rfl⟩ := piSub_bijective.2 X
     obtain ⟨T, rfl⟩ := piSub_bijective.2 Y
-    simp only [← piSub_inf, ultraproductRel_piSub, Pi.inf_apply, MeasuredSystem.rel_refl]
+    simp only [← piSub_inf, ultraproductRel_piSub, Pi.inf_apply, MeasuredSystem.rel_inf_right]
   rel_add {_ _ X Y Z} h h' := by
     obtain ⟨S, rfl⟩ := piSub_bijective.2 X
     obtain ⟨T, rfl⟩ := piSub_bijective.2 Y
@@ -60,7 +60,7 @@ theorem rel_axioms_product : IsMeasuredSystem (SubmoduleModel.stack fun i => (M 
     obtain ⟨T, rfl⟩ := piSub_bijective.2 Y
     simp only [← piSub_map, ← piSub_comap, ← piSub_sup, ultraproductRel_piSub, Pi.sup_apply, MeasuredSystem.rel_map]
 
-def ultraproduct : MeasuredSystem.{u} R := .of_dist_le2 _ (ultraproductRel 𝒰 M) (rel_axioms_product 𝒰 M)
+def ultraproduct : MeasuredSystem.{u} R := .ofIsMeasuredSystem _ (ultraproductRel 𝒰 M) (rel_axioms_product 𝒰 M)
 end Ultra
 
 section Closure
@@ -68,26 +68,26 @@ variable {M : SubmoduleModel.{u} R} {Q : MeasuredSystem.{u} R} (φ : M.Hom Q.toS
 
 theorem isMeasuredSystem_pullback : IsMeasuredSystem M fun {ι} _ A B => Q.rel (φ.app ι A) (φ.app ι B) where
   rel_eq_zero_of_le h := Q.rel_eq_zero_of_le (φ.mono h)
-  rel_refl A B := by rw [φ.app_inf, Q.rel_refl]
+  rel_inf_right A B := by rw [φ.app_inf, Q.rel_inf_right]
   rel_add h h' := Q.rel_add (φ.mono h) (φ.mono h')
   rel_map t A B := by rw [φ.app_sup, φ.mapComm, φ.comapComm, Q.rel_map]
 
-def isUltraproductFiltration (X : Q.toSubmoduleModel.Sub ι) : Prop := ∃ A : ℕ → M.Sub ι, Tendsto (fun n => φ.app ι (A n)) atTop (𝓝 X)
+def memImageClosure (X : Q.toSubmoduleModel.Sub ι) : Prop := ∃ A : ℕ → M.Sub ι, Tendsto (fun n => φ.app ι (A n)) atTop (𝓝 X)
 
-def imageClosureFamily (ι : Type) : Set (Submodule R (ι → Q.W)) := {X | ∃ h : X ∈ Q.D ι, ∀ [Fintype ι], isUltraproductFiltration φ ⟨X, h⟩}
+def imageClosureFamily (ι : Type) : Set (Submodule R (ι → Q.W)) := {X | ∃ h : X ∈ Q.D ι, ∀ [Fintype ι], memImageClosure φ ⟨X, h⟩}
 
 variable {φ} in
 omit [Fintype ι] in
-theorem mem_imageClosureFamily_iff [i : Fintype ι] {X : Q.toSubmoduleModel.Sub ι} : X.1 ∈ imageClosureFamily φ ι ↔ isUltraproductFiltration φ X :=
+theorem mem_imageClosureFamily_iff [i : Fintype ι] {X : Q.toSubmoduleModel.Sub ι} : X.1 ∈ imageClosureFamily φ ι ↔ memImageClosure φ X :=
   ⟨fun h => h.2, fun h => ⟨X.2, fun {j} => by cases Subsingleton.elim i j; exact h⟩⟩
 
-theorem app_mem_imageClosure (A : M.Sub ι) : isUltraproductFiltration φ (φ.app ι A) := ⟨fun _ => A, tendsto_const_nhds⟩
+theorem app_mem_imageClosure (A : M.Sub ι) : memImageClosure φ (φ.app ι A) := ⟨fun _ => A, tendsto_const_nhds⟩
 
 theorem isSubmoduleSystem_imageClosure : IsSubmoduleSystem R Q.W (imageClosureFamily φ) where
   bot_mem ι _ := (mem_imageClosureFamily_iff (X := ⊥)).2 (by simpa using app_mem_imageClosure φ (⊥ : M.Sub ι))
   inf_mem := fun ⟨hX, h⟩ ⟨hY, h'⟩ => by
     obtain ⟨⟨A, hA⟩, B, hB⟩ := And.intro h h'
-    exact (mem_imageClosureFamily_iff (X := ⟨_, hX⟩ ⊓ ⟨_, hY⟩)).2 ⟨fun n => A n ⊓ B n, by simpa using tendsto_val_inf_apply hA hB⟩
+    exact (mem_imageClosureFamily_iff (X := ⟨_, hX⟩ ⊓ ⟨_, hY⟩)).2 ⟨fun n => A n ⊓ B n, by simpa using tendsto_sub_inf hA hB⟩
   sup_mem := fun ⟨hX, h⟩ ⟨hY, h'⟩ => by
     obtain ⟨⟨A, hA⟩, B, hB⟩ := And.intro h h'
     exact (mem_imageClosureFamily_iff (X := ⟨_, hX⟩ ⊔ ⟨_, hY⟩)).2 ⟨fun n => A n ⊔ B n, by simpa using tendsto_sup hA hB⟩
@@ -95,12 +95,12 @@ theorem isSubmoduleSystem_imageClosure : IsSubmoduleSystem R Q.W (imageClosureFa
     obtain ⟨A, hA⟩ := h
     exact (mem_imageClosureFamily_iff (X := Sub.map t ⟨_, hX⟩)).2
       ⟨fun n => (A n).map t, by simpa only [φ.mapComm] using tendsto_map2 t hA⟩
-  closedUnderReindexing t _ := fun ⟨hX, h⟩ => by
+  comap_mem t _ := fun ⟨hX, h⟩ => by
     obtain ⟨A, hA⟩ := h
     exact (mem_imageClosureFamily_iff (X := Sub.comap2 t ⟨_, hX⟩)).2
       ⟨fun n => (A n).comap2 t, by simpa only [φ.comapComm] using tendsto_comap2 t hA⟩
 
-def imageClosureSystem : SubmoduleModel.{u} R := .of_dist_le2 Q.W (imageClosureFamily φ) (isSubmoduleSystem_imageClosure φ)
+def imageClosureSystem : SubmoduleModel.{u} R := .ofAxioms Q.W (imageClosureFamily φ) (isSubmoduleSystem_imageClosure φ)
 
 def imageClosureInclusion : (imageClosureSystem φ).Hom Q.toSubmoduleModel where
   app _ _ :=
@@ -122,9 +122,9 @@ def toImageClosure : M.Hom (imageClosureSystem φ) where
   mapComm t A := Subtype.ext (congrArg Subtype.val (φ.mapComm t A) :)
   comapComm t A := Subtype.ext (congrArg Subtype.val (φ.comapComm t A) :)
 
-def measuredImageClosure : MeasuredSystem.{u} R := .of_dist_le2 (imageClosureSystem φ) _ (isMeasuredSystem_pullback (imageClosureInclusion φ))
+def measuredImageClosure : MeasuredSystem.{u} R := .ofIsMeasuredSystem (imageClosureSystem φ) _ (isMeasuredSystem_pullback (imageClosureInclusion φ))
 
-theorem exists_approx_energy (X : (measuredImageClosure φ).toSubmoduleModel.Sub ι) {ε : ℝ≥0∞} (hε : 0 < ε) :
+theorem exists_edist_app_lt (X : (measuredImageClosure φ).toSubmoduleModel.Sub ι) {ε : ℝ≥0∞} (hε : 0 < ε) :
     ∃ A, edist (φ.app ι A) ((imageClosureInclusion φ).app ι X) < ε := by
   obtain ⟨A, hA⟩ := (mem_imageClosureFamily_iff (X := (imageClosureInclusion φ).app ι X)).1 X.2
   exact ((EMetric.tendsto_nhds.1 hA ε hε).exists).elim fun n hn => ⟨A n, hn⟩
@@ -137,7 +137,7 @@ theorem cauchySeq_of_asymptotic {α : Type*} [UniformSpace α] {a b : ℕ → α
 theorem complete_imageClosure_of_cauchy (h : ∀ ι [Fintype ι] (A : ℕ → M.Sub ι), CauchySeq (fun n => φ.app ι (A n)) →
     ∃ Y, Tendsto (fun n => φ.app ι (A n)) atTop (𝓝 Y)) : (measuredImageClosure φ).Complete2 :=
   complete_of_cauchy_converges fun ι _ X hX => by
-    choose A hA using fun n : ℕ => exists_approx_energy φ (X n) (ENNReal.inv_pos.2 (ENNReal.natCast_ne_top n))
+    choose A hA using fun n : ℕ => exists_edist_app_lt φ (X n) (ENNReal.inv_pos.2 (ENNReal.natCast_ne_top n))
     have hTendstoUnif : Tendsto (fun n => (φ.app ι (A n), (imageClosureInclusion φ).app ι (X n))) atTop (uniformity _) :=
       uniformity_basis_edist.tendsto_right_iff.2 fun ε hε =>
         (ENNReal.tendsto_inv_nat_nhds_zero.eventually_lt_const hε).mono fun n hn => (hA n).trans hn
@@ -161,7 +161,7 @@ theorem tendsto_diagonal_of_cauchySeq {𝒰 : Ultrafilter ℕ} (h𝒰 : (𝒰 : 
   obtain ⟨k, hk⟩ := EMetric.cauchySeq_iff.1 hA ε hε
   refine (eventually_ge_atTop k).mono fun n hn => ?_
   refine ((congrArg₂ (· + ·) (ultraproductRel_piSub 𝒰 (fun _ => M) _ _) (ultraproductRel_piSub 𝒰 (fun _ => M) _ _)).trans
-    (ultrafilterLimit_add 𝒰 _ _).symm).trans_le (le_of_tendsto (tendsto_ultrafilterLimit_of_bounded 𝒰 _) ?_)
+    (ultrafilterLimit_add 𝒰 _ _).symm).trans_le (le_of_tendsto (tendsto_ultrafilterLimit 𝒰 _) ?_)
   exact ((eventually_ge_atTop k).mono fun m hm => (hk n hn m hm).le).filter_mono h𝒰
 
 theorem exists_strict_preserving_rel (M : MeasuredSystem.{u} R) : ∃ (N : StrictMeasuredSystem.{u} R) (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel),
@@ -172,7 +172,7 @@ theorem exists_strict_preserving_rel (M : MeasuredSystem.{u} R) : ∃ (N : Stric
     ⟨_, tendsto_diagonal_of_cauchySeq Nat.hyperfilter_le_atTop (by simpa only [cauchySeq_iff_rel_le, δ, rel_diagonal] using hA)⟩
   refine ⟨N, φ.comp (toImageClosure δ), fun ι _ B ε hε => ?_, fun ι _ A B => (hr ι _ _).trans (rel_diagonal _ M A B)⟩
   obtain ⟨X, rfl⟩ := hs ι B
-  obtain ⟨A, hA⟩ := exists_approx_energy δ X hε
+  obtain ⟨A, hA⟩ := exists_edist_app_lt δ X hε
   exact ⟨A, (congrArg₂ (· + ·) (hr ι _ _) (hr ι _ _)).trans_lt hA⟩
 
 end AuxiliaryTheory.MeasuredSystem2

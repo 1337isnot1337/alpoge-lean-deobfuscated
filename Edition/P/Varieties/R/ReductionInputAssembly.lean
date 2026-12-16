@@ -90,7 +90,7 @@ namespace ProjectiveVarieties2.ProjectiveFiniteness
 theorem torsion_of_smooth_case : Torsion2 := fun a ha =>
   have z := SmoothHypersurfaces2.explicit_bounds_of_ingredients
   D.base_supplement_proof a 0 ha (D.reduction_inputs.uniformFrameStep D.core_hypotheses matrix_traced_height_zero2 (chart_cover_of_implications SmoothHypersurfaces2.algebraic_component_inputs (analytic_component_inputs.primaryReduction z.slopeOneCover
-    (Hyperbolic2.slope_one_ingredients.paired_pointwise_condition z.pointwiseInput z.exists_local_sheets_of_covering)) equation_law_implications algebraic_component_inputs)
+    (Hyperbolic2.hyperbolicity_proof_steps.paired_pointwise_condition z.pointwiseInput z.exists_local_sheets_of_covering)) equation_law_implications algebraic_component_inputs)
     (uniform_frame_exists SmoothHypersurfaces2.algebraic_component_inputs ProjectiveVarieties2.compactness_consequences.1 (SmoothHypersurfaces2.OperatorModel.schwarz_disk_bound_of_support_rules SmoothHypersurfaces2.OperatorModel.log_support_rules) ProjectiveVarieties2.compactness_consequences.2 equation_law_implications algebraic_component_inputs)
     (D.bounded_coefficients_of_frames to_combined_input ImportedLogarithmicSpecialAck.frames_of_log_jacobian_bounds B.adjoin_height_control
       (D.local_derivation_estimates_of_inputs to_combined_input z.compactness ImportedLogarithmicSpecialAck.local_normal_crossing_frame (valuation_containment_bound to_combined_input))) a ha)

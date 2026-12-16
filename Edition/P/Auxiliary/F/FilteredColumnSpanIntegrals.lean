@@ -1,6 +1,6 @@
 /- Reading edition
-Defines the shifted column span dimension profile, proves its monotonicity and continuity
-criteria, and computes interval integrals by adjoining identity columns.
+Shows g i 0 tends to G 0 for antitone maps from interval integrals if G is continuous
+at 0. Gives columnSpanProfile continuity and unit-mass identity-block integrals.
 -/
 
 module
@@ -15,7 +15,7 @@ noncomputable section
 namespace AuxiliaryTheory.ColumnSpanTheory
 universe u
 
-theorem tendsto_zero_of_interval_integrals {I : Type*} {l : Filter I} {g : I → ℝ → ℝ} {G : ℝ → ℝ} (hg : ∀ i, Antitone (g i))
+theorem tendsto_at_zero_of_interval_integrals {I : Type*} {l : Filter I} {g : I → ℝ → ℝ} {G : ℝ → ℝ} (hg : ∀ i, Antitone (g i))
     (hG : Antitone G) (cont : ContinuousAt G 0)
     (h : ∀ a b, Tendsto (fun i => ∫ t in a..b, g i t) l (𝓝 (∫ t in a..b, G t))) :
     Tendsto (fun i => g i 0) l (𝓝 (G 0)) := by
@@ -40,7 +40,7 @@ theorem tendsto_zero_of_interval_integrals {I : Type*} {l : Filter I} {g : I →
 variable {K : Type} [Field K] {M : FiniteRankModel.{u} K} {ρ κ : Type} [Fintype ρ] [Fintype κ]
 
 def columnSpanProfile (v : Matrix ρ κ ℤ) (y : κ → M.F) (β : κ → ℝ) (b : ℝ) : ℝ :=
-  FiniteRankModel.size2 (columnSpan v fun i => (y i).step (b - β i))
+  FiniteRankModel.relativeDimension (columnSpan v fun i => (y i).step (b - β i))
 
 omit [Fintype κ] in
 theorem columnSpanProfile_antitone (v : Matrix ρ κ ℤ) (y : κ → M.F) (β : κ → ℝ) : Antitone (columnSpanProfile v y β) :=

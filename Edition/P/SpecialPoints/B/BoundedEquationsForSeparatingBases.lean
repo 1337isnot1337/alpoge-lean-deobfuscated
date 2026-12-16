@@ -126,10 +126,10 @@ theorem exists_bounded_related_equation (exists_common_evaluation_basis2 : Bound
   have := nn n 0 (by omega)
   have := nn r 2 (by omega)
   have := nn m 2 (by omega)
-  have : levelPowerOperator (hFrame7 exists_model_with_given_periods) (N * (j + 1)) 2 := have := nn j 0 (by omega); have := nn N 0 (by omega); ⟨o097893 _ _ _⟩
+  have : levelPowerOperator (hFrame7 exists_model_with_given_periods) (N * (j + 1)) 2 := have := nn j 0 (by omega); have := nn N 0 (by omega); ⟨le_affineLineGrading_of_le _ _ _⟩
   have := nn j 2 (by omega)
   have := nn N 2 (by omega)
-  have : levelPowerOperator (hFrame7 exists_model_with_given_periods) c 9 := ⟨t1.trans (o097893 _ _ _)⟩
+  have : levelPowerOperator (hFrame7 exists_model_with_given_periods) c 9 := ⟨t1.trans (le_affineLineGrading_of_le _ _ _)⟩
   have l1 : Fintype.card (polynomialGrowthLiftSubring (Fin r ⊕ Option (Fin m)) (N * (j + 1))) ≤ A 1 b := le_ack_six_of_scale_bound exists_model_with_given_periods _
   have hFactorialLe : N.factorial ^ c ≤ A 1 b := le_ack_six_of_scale_bound exists_model_with_given_periods _
   have hCardLe : Fintype.card (Fin r ⊕ Option (Fin m)) * (N * (j + 1)) ≤ A 1 b := le_ack_six_of_scale_bound exists_model_with_given_periods _

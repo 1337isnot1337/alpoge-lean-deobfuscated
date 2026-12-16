@@ -156,7 +156,7 @@ private theorem pair_specialization_estimates (hScaledEq2 : DetPairingExists) (h
     change V.dim ≤ 2 * V.M + 1 + 1 at this
     omega
   set x := V.thetaInterleavedCoords d.θ with hx
-  obtain ⟨E, hE, hEProp⟩ := hScaledEq2 k V.K V.dim (differential_rank_eq_dim k V) d.shiftDerivation
+  obtain ⟨E, hE, hEProp⟩ := hScaledEq2 k V.K V.dim (differential_rank_eq_dim k V) d.basisOfQDerivations
   choose scalar3 hPhiComp hOmegaEq15 using hAtomCount2.2.2
   choose hInPolar nb hna hnb hNumNeZero2 hnab using hPhiComp
   set W := exteriorPower.ιMulti V.K V.dim
@@ -170,7 +170,7 @@ private theorem pair_specialization_estimates (hScaledEq2 : DetPairingExists) (h
   have hPairEval : d.toPair2.logJacobian2 (d.toPair2.x ∘ fun l => evenCoordIndex (T l)) =
       (∏ l, x (evenCoordIndex (T l)))⁻¹ * E W := by
     rw [hW, hE, ← Finset.prod_inv_distrib, ← Matrix.det_mul_column]
-    change (Matrix.of fun i j => d.shiftDerivation j (x (evenCoordIndex (T i))) / x (evenCoordIndex (T i))).det = _
+    change (Matrix.of fun i j => d.basisOfQDerivations j (x (evenCoordIndex (T i))) / x (evenCoordIndex (T i))).det = _
     congr 1
     ext i j
     simp only [Matrix.of_apply, hx, tensor_coord_eq_div]
@@ -260,7 +260,7 @@ private theorem pair_specialization_estimates (hScaledEq2 : DetPairingExists) (h
         exact this
       rw [← hyT]
       exact hBaseCase11 (4 * (g + 1) ^ 2) V.K F V.dim (2 * V.M + 1 + 1) x (fun l => evenCoordIndex (T l)) (p i₁) y'
-        (by nlinarith) d.toPair2.auxProof hAtomCount2.1.2.1 (fun l => algOfSize_mono39 (by nlinarith) (hAtomCount2.1.2.2.1 l))
+        (by nlinarith) d.toPair2.coordinatesGenerateField hAtomCount2.1.2.1 (fun l => algOfSize_mono39 (by nlinarith) (hAtomCount2.1.2.2.1 l))
         (hp i₁) hp1 hspec h0
     · right
       rw [hpz, Height.logHeight_smul_eq_logHeight _ hRhoZero3]

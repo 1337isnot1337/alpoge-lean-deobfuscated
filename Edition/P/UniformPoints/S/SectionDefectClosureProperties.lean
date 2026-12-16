@@ -12,7 +12,7 @@ noncomputable section
 namespace UniformPoints2.DefectProjection.Y
 open MvPolynomial Set ImportedFramework
 open Function (update update_eq_self Injective comp_update)
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open Fintype (card)
 open scoped Classical
 variable {K σ τ : Type} [Field K] [Algebra Qbar K] {g : ℕ}

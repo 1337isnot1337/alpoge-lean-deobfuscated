@@ -8,7 +8,7 @@ import P.NumberFields.V.ValueContextScaleAndParameterBoundsPart3
 
 open scoped NNReal BigOperators
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 private theorem prime_log_sum_bound_smul {g : Nat.Primes → ℝ} {X : ℝ} (h : logWeightedSumBound g X) {k : ℝ}
     (hk : 0 ≤ k) : logWeightedSumBound (fun ℓ => k * g ℓ) (k * X) := by

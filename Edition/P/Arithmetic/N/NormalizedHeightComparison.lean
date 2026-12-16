@@ -34,17 +34,17 @@ theorem chart_height_reduction_proof : ChartHeightReduction2 := by
   intro _ hXBound hDL hTLe hS hGEstimate hPG
   obtain ⟨E, hE, hESpec15⟩ := definable_cone_chart_rel hDL hTLe
   obtain ⟨c, hc, P, hP, hPs⟩ := hS
-  let Q : ((ℕ × SearchProcedure2 × List SearchProcedure2 × List SearchProcedure2) × ℕ) × (List ℕ × ℕ) → Prop := fun q =>
+  let Q : ((ℕ × SignedPolynomialCode × List SignedPolynomialCode × List SignedPolynomialCode) × ℕ) × (List ℕ × ℕ) → Prop := fun q =>
     ∀ b < q.1.1.1, P ((q.1.1.1 + 1, E (q.1.1, b)), q.2.1.getD b 0) ∧ c (q.2.1.getD b 0) q.1.2 ≤ q.2.2
-  have hgd : Computable fun r : (((ℕ × SearchProcedure2 × List SearchProcedure2 × List SearchProcedure2) × ℕ) × (List ℕ × ℕ)) × ℕ =>
+  have hgd : Computable fun r : (((ℕ × SignedPolynomialCode × List SignedPolynomialCode × List SignedPolynomialCode) × ℕ) × (List ℕ × ℕ)) × ℕ =>
       r.1.2.1.getD r.2 0 :=
     (Primrec.list_getD 0).to_comp.comp (Computable.fst.comp (Computable.snd.comp Computable.fst)) Computable.snd
-  have hStepComputable : Computable fun r : (((ℕ × SearchProcedure2 × List SearchProcedure2 × List SearchProcedure2) × ℕ) × (List ℕ × ℕ)) × ℕ =>
+  have hStepComputable : Computable fun r : (((ℕ × SignedPolynomialCode × List SignedPolynomialCode × List SignedPolynomialCode) × ℕ) × (List ℕ × ℕ)) × ℕ =>
       ((r.1.1.1.1 + 1, E (r.1.1.1, r.2)), r.1.2.1.getD r.2 0) :=
     ((Computable.succ.comp (Computable.fst.comp (Computable.fst.comp (Computable.fst.comp Computable.fst)))).pair
       (hE.comp ((Computable.fst.comp (Computable.fst.comp Computable.fst)).pair Computable.snd))).pair hgd
   have hQ : REPred Q :=
-    hXBound.boundedSearch (P := fun r : (((ℕ × SearchProcedure2 × List SearchProcedure2 × List SearchProcedure2) × ℕ) × (List ℕ × ℕ)) × ℕ =>
+    hXBound.boundedSearch (P := fun r : (((ℕ × SignedPolynomialCode × List SignedPolynomialCode × List SignedPolynomialCode) × ℕ) × (List ℕ × ℕ)) × ℕ =>
       P ((r.1.1.1.1 + 1, E (r.1.1.1, r.2)), r.1.2.1.getD r.2 0) ∧ c (r.1.2.1.getD r.2 0) r.1.1.2 ≤ r.1.2.2)
       (n := fun q => q.1.1.1) (hXBound.and (hXBound.comp hP hStepComputable) (ComputablePred.to_re (computablePred_le
         (hc.comp hgd (Computable.snd.comp (Computable.fst.comp Computable.fst)))
@@ -94,7 +94,7 @@ theorem chart_height_reduction_proof : ChartHeightReduction2 := by
     congr 1
     funext j
     exact hxs j
-  have hValConj : ∀ e : SearchProcedure2, e.val (point2 θ (σ ∘ y)) = σ (e.val (point2 t y)) := fun e => by
+  have hValConj : ∀ e : SignedPolynomialCode, e.val (point2 θ (σ ∘ y)) = σ (e.val (point2 t y)) := fun e => by
     rw [ringHom_map_val3]
     congr 1
     funext i

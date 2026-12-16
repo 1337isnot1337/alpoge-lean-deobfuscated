@@ -10,7 +10,7 @@ import P.Arithmetic.P.PartialShearsAndPairedLevelWeights
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -78,7 +78,7 @@ theorem weightLowerBound_holds : WeightLowerBoundReduction := by
   obtain ⟨hStepLeft, hStepRight⟩ := hM.step c y l hYStep
   have hLamEventuallyPos := hK.eventually_lam_pos
   have hQ := hK.qpow_pos
-  unfold LocalGeodesicModel.HasLocalSubmoduleApproximation FrobeniusData.ForMostGoodPrimes
+  unfold LocalGeodesicModel.HasLocalSubmoduleApproximation PrimePowerApproximationData.ForMostGoodPrimes
   refine ⟨hStepLeft, ?_, insert a.q B, ?_, fun P hP hPExtra => ?_⟩
   · have hHundredLeDZero : (100 : ℝ) ≤ K.D₀ := by
       have := hK.hundred_mul_q_pow_le_of_lt_real (i := 0) (j := 60) (by norm_num)
@@ -93,7 +93,7 @@ theorem weightLowerBound_holds : WeightLowerBoundReduction := by
   refine ⟨hPExtra.1, fun E hE => ?_⟩
   set E' : IsPlaneNorm dep → SampleDomain → ZMod ((P : ℕ) ^ n) := fun α ω => G.shearAddHom2 (dep := dep) (fun l => (z l : ZMod ((P : ℕ) ^ n))) (fun α => E α ω) α with hEDef8
   have hPrimePowBound : ModApprox ((P : ℕ) ^ n) (G.survives dep z a.F) E' (90 * K.π) := shear_preserves_residue_condition hH _ z a.F E _ hE
-  have hdy : dist (A.restrictValue P y) (K.S.ζ P E' ((N : ℝ≥0) • G.wt dep s t)) ≤ N * K.invLogPow 52 :=
+  have hdy : dist (A.reduceFiltration P y) (K.S.ζ P E' ((N : ℝ≥0) • G.wt dep s t)) ≤ N * K.invLogPow 52 :=
     hT P hP hPExtra.2 E' (by exact_mod_cast hPrimePowBound)
   have hQNeP : (a.q : ℕ) ≠ (P : ℕ) := fun e => hPExtra.1 (Subtype.ext e.symm)
   have hq : IsUnit ((a.q : ℕ) : ZMod ((P : ℕ) ^ n)) :=
@@ -110,21 +110,21 @@ theorem weightLowerBound_holds : WeightLowerBoundReduction := by
   set y' : A.M.F := (N : ℝ≥0)⁻¹ • y with hDecomp4
   have hzs : K.S.ζ P E' (G.wt dep s t) = (N : ℝ≥0)⁻¹ • K.S.ζ P E' ((N : ℝ≥0) • G.wt dep s t) := by
     rw [← (K.S.scheme_tensor_admissible P hP).smul E' _ _ hPrimePowBound.1, inv_smul_smul₀ hNPos.ne']
-  have hDistReduceZetaLe : dist (A.restrictValue P y') (K.S.ζ P E' (G.wt dep s t)) ≤ K.invLogPow 52 := by
+  have hDistReduceZetaLe : dist (A.reduceFiltration P y') (K.S.ζ P E' (G.wt dep s t)) ≤ K.invLogPow 52 := by
     rw [hzs, hDecomp4, ArithmeticModel.reduce_smul, MetricCone.dist_smul_smul]
-    calc (((N : ℝ≥0)⁻¹ : ℝ≥0) : ℝ) * dist (A.restrictValue P y) (K.S.ζ P E' ((N : ℝ≥0) • G.wt dep s t))
+    calc (((N : ℝ≥0)⁻¹ : ℝ≥0) : ℝ) * dist (A.reduceFiltration P y) (K.S.ζ P E' ((N : ℝ≥0) • G.wt dep s t))
         ≤ (((N : ℝ≥0)⁻¹ : ℝ≥0) : ℝ) * (N * K.invLogPow 52) := mul_le_mul_of_nonneg_left hdy (by positivity)
       _ = K.invLogPow 52 := by
         have : (N : ℝ) ≠ 0 := by exact_mod_cast hN.ne'
         push_cast
         field_simp
   set e := K.invLogPow 52 + K.S.firstStandardForm * ∑ x, (G.wt (n := n) dep s t x : ℝ) with heDef
-  have hDistReduceWLe : dist (A.restrictValue P y') w ≤ e := by
-    calc dist (A.restrictValue P y') w ≤ dist (A.restrictValue P y') (K.S.ζ P E' (G.wt dep s t)) + dist (K.S.ζ P E' (G.wt dep s t)) w :=
+  have hDistReduceWLe : dist (A.reduceFiltration P y') w ≤ e := by
+    calc dist (A.reduceFiltration P y') w ≤ dist (A.reduceFiltration P y') (K.S.ζ P E' (G.wt dep s t)) + dist (K.S.ζ P E' (G.wt dep s t)) w :=
           dist_triangle _ _ _
       _ ≤ e := by rw [dist_comm] at hDistWZetaLe; linarith
   have hex := K.S.exact P hP
-  have hnorm : w.extendedGroupLaw = ProbabilityTheory.gaussianReal 0 (norm2 w ^ 2).toNNReal := hex.normal _ _ hKernelProp
+  have hnorm : w.marginalMeasure = ProbabilityTheory.gaussianReal 0 (norm2 w ^ 2).toNNReal := hex.normal _ _ hKernelProp
   set v : ℝ≥0 := (norm2 w ^ 2).toNNReal with hvDef
   have hLamSqDivLeV : K.lam ^ 2 / 12 ≤ (v : ℝ) := by
     obtain ⟨κ₁, l₁, hz⟩ := hex.zeta

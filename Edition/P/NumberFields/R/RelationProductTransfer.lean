@@ -76,7 +76,7 @@ theorem assemble_lifted_relation_bounds : RelationProductTransferReduction := by
       (LinearMap.mulRight _ (Φ A)), fun _ => Iff.rfl⟩
   rw [AlgHom.toLinearMap_apply, map_mul, ← hZMem, e]
   refine CoverStage.map_mem_of_support_monomials_mem2 _ fun a ha => ?_
-  have lo := mem_weightedDegGeOne.1 (eval_pairProduct_mem_weights hBMem).1 a ha
+  have lo := mem_weightAtLeast_iff.1 (eval_pairProduct_mem_weights hBMem).1 a ha
   have hi := mem_weightAtMost_iff.1 (eval_pairProduct_mem_weights hBMem).2 a ha
   obtain ⟨N, β, a', e1, e2, hDualPairing, hFactorEq, hFactorBound, hFactorRest⟩ := fac a
   have m0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
@@ -101,7 +101,7 @@ theorem assemble_lifted_relation_bounds : RelationProductTransferReduction := by
   rw [hZMem, e1, mul_assoc]
   refine ⟨weightAtMost_mono5 (by linarith) (mul_mem_weightAtMost (mem_scaledWeightAtMost_iff.1 hE2App) hBetaPhiMem), ?_⟩
   rw [HeightNormalization, Nat.add_sub_cancel, hN', (law N N' _ _).1 hE2App (mem_scaledWeightAtMost_iff.2 hBetaPhiMem), (law N 0 0 _).2.2.2.2.2.2.2.2 e2]
-  refine Submodule.mul_mem_mul ⟨monomial a' 1, ⟨mem_weightedDegGeOne.2 fun x hx => ?_, mem_weightAtMost_iff.2 fun x hx => ?_⟩, rfl⟩
+  refine Submodule.mul_mem_mul ⟨monomial a' 1, ⟨mem_weightAtLeast_iff.2 fun x hx => ?_, mem_weightAtMost_iff.2 fun x hx => ?_⟩, rfl⟩
     (weightAtMost_mono5 ?_ ((law N' 0 _ 0).2.2.2.2.2.1 _ (mul_mem_weightAtMost hFactorRest hDA)))
   · rwa [Finset.mem_singleton.1 (support_monomial_subset hx), hDualPairing]
   · rw [Finset.mem_singleton.1 (support_monomial_subset hx), hDualPairing]

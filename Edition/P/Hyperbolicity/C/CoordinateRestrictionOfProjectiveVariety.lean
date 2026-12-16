@@ -175,7 +175,7 @@ abbrev transportModel : ImportedModel F V.functionField2 where
     have h' := congrArg Subtype.val h
     rw [ratioCoords_val, ZeroMemClass.coe_zero] at h'
     exact div_ne_zero (coord_ne_zero3 V hS b) (coord_ne_zero3 V hS 0) h'
-  auxProof := adjoin_ratioCoords_eq_top V hS
+  coordinatesGenerateField := adjoin_ratioCoords_eq_top V hS
 
 theorem aeval_restrictPoly_ratio (hι : Function.Injective ι) (P : MvPolynomial (Fin (V.M + 1)) F) :
     ((aeval (transportModel V hS).x (restrictPoly ι P) : V.functionField2) : V.FracField2) =

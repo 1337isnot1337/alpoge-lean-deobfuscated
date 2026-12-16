@@ -1,7 +1,7 @@
 /- Reading edition
-Evaluates branched restrictions of graded families as sums over chosen markers, and
-establishes placement bounds for valuations including bounds from component estimates,
-tensor powers, and convex combinations of placements.
+Expands weighted contractions of label-attached GradedTensor over label choices
+and proves HasLabelCostBound from uniform contraction, component, and tensor-power
+bounds, plus convex combinations of planar placements for Flat valuations.
 -/
 
 module
@@ -14,10 +14,10 @@ open Finset Filter Topology
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.TensorPowers
 variable {B Z W V A M Q : Type} {X : V → Type} [Fintype B] [DecidableEq B] [Fintype Z] [Fintype W] [Fintype V]
-  [DecidableEq V] [∀ v, Fintype (X v)] [Fintype A] [DecidableEq A] [Fintype M] {T : StructuralData B Z W V X}
+  [DecidableEq V] [∀ v, Fintype (X v)] [Fintype A] [DecidableEq A] [Fintype M] {T : GradedTensor B Z W V X}
 
 omit [Fintype B] [DecidableEq B] [Fintype Z] [Fintype W] [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] in
-theorem tensorPow_ne_zero (h0 : T ≠ 0) (n : ℕ) : T.scale2 n ≠ 0 := by
+theorem tensorPow_ne_zero (h0 : T ≠ 0) (n : ℕ) : T.tensorPow n ≠ 0 := by
   obtain ⟨z, hz⟩ := Function.ne_iff.1 h0
   obtain ⟨w, hw⟩ := Function.ne_iff.1 hz
   obtain ⟨x, hx⟩ := Function.ne_iff.1 hw
@@ -26,19 +26,19 @@ theorem tensorPow_ne_zero (h0 : T ≠ 0) (n : ℕ) : T.scale2 n ≠ 0 := by
 
 omit [Fintype W] [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] [DecidableEq A] in
 open Classical in
-theorem branch_restrict_apply (T : StructuralData B Z W V X) (node : A → B) (choices : B → Finset M) (u : B → Z × M → W)
+theorem branch_restrict_apply (T : GradedTensor B Z W V X) (node : A → B) (choices : B → Finset M) (u : B → Z × M → W)
     (θ : B → Z × M → ℚ) (x : ∀ p, sumFamily X (fun _ : A => M) p) :
     (T.attachLabels node choices).weightedContraction u θ x = ∑ m ∈ Fintype.piFinset choices, if ∀ a, x (.inr a) = m (node a) then
       T.weightedContraction (fun b z => u b (z, m b)) (fun b z => θ b (z, m b)) fun v => x (.inl v) else 0 := by
-  rw [StructuralData.weightedContraction, ← (Equiv.arrowProdEquivProdArrow B (fun _ => Z) fun _ =>
+  rw [GradedTensor.weightedContraction, ← (Equiv.arrowProdEquivProdArrow B (fun _ => Z) fun _ =>
       M).symm.sum_comp, Fintype.sum_prod_type,
     sum_comm, ← sum_subset (subset_univ (Fintype.piFinset choices))]
   · refine sum_congr rfl fun m hm => ?_
     rw [Fintype.mem_piFinset] at hm
-    by_cases hx : ∀ a, x (.inr a) = m (node a) <;> simp [StructuralData.attachLabels, StructuralData.weightedContraction, hm, hx]
+    by_cases hx : ∀ a, x (.inr a) = m (node a) <;> simp [GradedTensor.attachLabels, GradedTensor.weightedContraction, hm, hx]
   · intro m _ hm
     rw [Fintype.mem_piFinset] at hm
-    simp [StructuralData.attachLabels, hm]
+    simp [GradedTensor.attachLabels, hm]
 
 omit [Fintype W] [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] [DecidableEq A] in
 theorem nonempty_of_branch_restrict_ne_zero {node : A → B} {choices : B → Finset M} {u : B → Z × M → W} {θ : B → Z × M → ℚ}
@@ -78,7 +78,7 @@ private def branchFactor (node : A → B) (choices : B → Finset M) (u : B → 
   | .inr b, ξ => ∑ m ∈ choices b, if (∀ a, node a = b → ξ (.inr a) = m) ∧ u b (z b, m) = w b then θ b (z b, m) else 0
 
 omit [DecidableEq V] [∀ v, Fintype (X v)] [DecidableEq A] in
-private theorem push_branch_restrict_eq_sum (T : StructuralData B Z W V X) (node : A → B) (choices : B → Finset M)
+private theorem push_branch_restrict_eq_sum (T : GradedTensor B Z W V X) (node : A → B) (choices : B → Finset M)
     (u : B → Z × M → W) (θ : B → Z × M → ℚ) (ξ : V ⊕ B → ∀ p, sumFamily X (fun _ : A => M) p) :
     push (Sum.map id node) ((T.attachLabels node choices).weightedContraction u θ) ξ = ∑ l : (B → Z) × (B → W),
       (∏ p, branchFactor node choices u θ l.1 l.2 p (ξ p)) * T l.1 l.2 fun v => ξ (.inl v) (.inl v) := by
@@ -93,7 +93,7 @@ private theorem push_branch_restrict_eq_sum (T : StructuralData B Z W V X) (node
     rw [forall_and, funext_iff]
     exact and_congr_left' ⟨fun h a => h _ a rfl, fun h b a hab => hab ▸ h a⟩
   simp only [hiff, Fintype.sum_prod_type]
-  by_cases hx : ∀ a, ξ (.inr (node a)) (.inr a) = m (node a) <;> simp [hx, StructuralData.weightedContraction]
+  by_cases hx : ∀ a, ξ (.inr (node a)) (.inr a) = m (node a) <;> simp [hx, GradedTensor.weightedContraction]
 
 theorem placementBound_of_component_le (F : TensorValuation Q) (y : V → Q) (node : A → B) (c : B → Q) {s : ℝ}
     (h : ∀ z w, F.val (mkLabeled (T z w) y) ≤ s) : HasLabelCostBound F T y node (c ∘ node)
@@ -114,17 +114,17 @@ theorem placementBound_of_component_le (F : TensorValuation Q) (y : V → Q) (no
 theorem val_le_g_mul_sum_log_card (F : TensorValuation Q) (S : (∀ v, X v) → ℚ) (y : V → Q) :
     F.val (mkLabeled S y) ≤ F.g y * ∑ v, Real.log (Fintype.card (X v)) := by
   rcases isEmpty_or_nonempty V with hV | ⟨⟨v₀⟩⟩
-  · simp [F.preservesRelation2 S y fun u => hV.elim u]
+  · simp [F.constLabel_zero S y fun u => hV.elim u]
   · exact F.val_le_of_ball (LabeledTensor.bound_self (mkLabeled S y)) (y v₀) (F.g_nonneg2 y) (F.d_le_g y v₀)
 
-theorem exists_tensorPow_placementBound (F : TensorValuation Q) (T : StructuralData B Z W V X) (y : V → Q) (c : B → Q) : ∃ C, 0 ≤ C ∧
+theorem exists_tensorPow_placementBound (F : TensorValuation Q) (T : GradedTensor B Z W V X) (y : V → Q) (c : B → Q) : ∃ C, 0 ≤ C ∧
     ∀ (A : Type) [Fintype A] [DecidableEq A] (node : A → B) (n : ℕ),
-      HasLabelCostBound F (T.scale2 n) y node (c ∘ node) (n * C) 0 := by
+      HasLabelCostBound F (T.tensorPow n) y node (c ∘ node) (n * C) 0 := by
   refine ⟨F.g y * ∑ v, Real.log (Fintype.card (X v)) +
     F.g (Sum.elim y c) * Real.log (Fintype.card ((B → Z) × (B → W))), ?_, fun A _ _ node n => ?_⟩
   · exact add_nonneg (mul_nonneg (F.g_nonneg2 _) (sum_nonneg fun _ _ => Real.log_natCast_nonneg _))
       (mul_nonneg (F.g_nonneg2 _) (Real.log_natCast_nonneg _))
-  · convert placementBound_of_component_le F y node c fun z w => val_le_g_mul_sum_log_card F (T.scale2 n z w) y using 1
+  · convert placementBound_of_component_le F y node c fun z w => val_le_g_mul_sum_log_card F (T.tensorPow n z w) y using 1
     have hcard : Fintype.card ((B → Fin n → Z) × (B → Fin n → W)) = Fintype.card ((B → Z) × (B → W)) ^ n := by
       simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, mul_pow, ← pow_mul, mul_comm]
     simp only [hcard, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Real.log_pow, ← mul_sum]

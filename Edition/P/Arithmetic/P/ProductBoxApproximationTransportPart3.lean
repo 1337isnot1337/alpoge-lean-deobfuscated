@@ -9,7 +9,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.CoordIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E
 
 theorem is_probability_measure_map {α β : Type} [MeasurableSpace α] [MeasurableSpace β]
     {μ : Measure α} [IsProbabilityMeasure μ] {g : α → β} (hg : Measurable g) :

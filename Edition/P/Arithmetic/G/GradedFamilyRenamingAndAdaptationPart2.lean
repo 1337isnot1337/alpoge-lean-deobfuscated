@@ -9,25 +9,25 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmeticPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ}
 
-private theorem graded_family_mono_parameter (hM : ModularApproximationMonotonicity) (S : FrobeniusData d n) {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable}
+private theorem graded_family_mono_parameter (hM : ModularApproximationMonotonicity) (S : PrimePowerApproximationData d n) {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable}
     {p p' m : ℝ} (h : StructuralData S Z p m) (hp : p ≤ p') : StructuralData S Z p' m := by
   obtain ⟨B, hB, hW⟩ := h
   refine ⟨B, hB, fun P hP hGood17 => ?_⟩
   obtain ⟨E, hE⟩ := hW P hP hGood17
   exact ⟨E, hM _ Z E p p' hE hp⟩
 
-private theorem graded_family_rename (hAuxInput14 : modApproxRenaming) (S : FrobeniusData d n) {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable}
+private theorem graded_family_rename (hAuxInput14 : modApproxRenaming) (S : PrimePowerApproximationData d n) {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable}
     {p m : ℝ} (h : StructuralData S Z p m) (hL : ∀ α, Loc (Z α)) (g : finiteRenamingGroup) : StructuralData S (renameFamily2 g Z) p m := by
   obtain ⟨B, hB, hW⟩ := h
   refine ⟨B, hB, fun P hP hGood17 => ?_⟩
   obtain ⟨E, hE⟩ := hW P hP hGood17
   exact ⟨_, hAuxInput14 _ Z E p hE hL g⟩
 
-private theorem graded_family_of_adapted (hO : modApproxTransferByDisagreement) (S : FrobeniusData d n) {σ : Type} [Fintype σ] [DecidableEq σ] {Z Z' : σ → IntegerObservable}
+private theorem graded_family_of_adapted (hO : modApproxTransferByDisagreement) (S : PrimePowerApproximationData d n) {σ : Type} [Fintype σ] [DecidableEq σ] {Z Z' : σ → IntegerObservable}
     {p m π : ℝ} (h : StructuralData S Z p m) (hDataZ : IsAdapted Z Z' π) : StructuralData S Z' (p + π) m := by
   obtain ⟨B, hB, hW⟩ := h
   refine ⟨B, hB, fun P hP hGood17 => ?_⟩

@@ -51,7 +51,7 @@ theorem coeff_zero_pow_dvd_ev_sig3 {S : Type} [CommRing S] [Algebra K S] {m e M 
     {Q : CoordPolynomial K (constantDepth 2 (m + 1))} (hQ : ev K _ (localJetTuple p K m v e) Q ∈ supportLowerBound p K m g) (hM : (M : ℝ) ≤ g * (p : ℝ) ^ m) :
     (z 1).coeff 0 ^ M ∣ ev K (constantDepth 2 (m + 1)) (fun k => sig v e z (SevenSlotEmbedding.selectedCoordinates k)) Q := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  have h1 : X (parameterCoord m) ^ M ∣ ev K _ (localJetTuple p K m v e) Q := SevenSlotEmbedding.exists_X_pow_mul_of_support_le fun a ha => by
+  have h1 : X (parameterCoord m) ^ M ∣ ev K _ (localJetTuple p K m v e) Q := SevenSlotEmbedding.X_pow_dvd_of_le_support fun a ha => by
     have h2 : g ≤ (a (parameterCoord m) : ℝ) / (p : ℝ) ^ m := hQ ha
     rw [le_div_iff₀ (by positivity)] at h2
     exact_mod_cast hM.trans h2
@@ -91,9 +91,9 @@ theorem unitA_zero_coord_ne_unitB : (zeroCoordIndex8 (r := r) (m := m) AuxVar2.u
   have := congrArg (fun v : CoordIndex (auxVarDepth r m) => v.1.1) h
   simp [zeroCoordIndex8] at this
 
-theorem unitA_pow_dvd_eval_of_vanishing {M : ℕ} {g : ℝ} {P : CoordPolynomial K (constantDepth 2 (m + 1))} (hWitness : P ∈ vanishingConditions p K m 0 r g)
+theorem unitA_pow_dvd_eval_of_vanishing {M : ℕ} {g : ℝ} {P : CoordPolynomial K (constantDepth 2 (m + 1))} (hWitness : P ∈ localVanishingSpace p K m 0 r g)
     (hM : (M : ℝ) ≤ g * (p : ℝ) ^ m) : X (zeroCoordIndex8 AuxVar2.unitA) ^ M ∣ ev K (constantDepth 2 (m + 1)) (auxiliaryWittPair p K r m) P := by
-  have h0 := mem_vanishingConditions_iff.1 hWitness 0
+  have h0 := mem_local_jet_space_iff.1 hWitness 0
   have hd : indexWeight p (1 : Fin 2 → ℝ) (0 : WittMultiIndex (constantDepth 2 (m + 1))) = 0 := map_zero _
   rw [D_zero, Module.End.one_apply, hd, mul_zero, sub_zero] at h0
   have h := coeff_zero_pow_dvd_ev_sig3 (![auxiliaryWittPair p K r m 1, wittVariables p (auxVarDepth r m) K AuxVar2.unitA, wittVariables p (auxVarDepth r m) K AuxVar2.prodA] :
@@ -102,9 +102,9 @@ theorem unitA_pow_dvd_eval_of_vanishing {M : ℕ} {g : ℝ} {P : CoordPolynomial
   rw [← witt_variables_coeff_zero6 (p := p) (K := K)]
   exact h
 
-theorem unitB_pow_dvd_eval_of_vanishing {M : ℕ} {g : ℝ} {P : CoordPolynomial K (constantDepth 2 (m + 1))} (hWitness : P ∈ vanishingConditions p K m 1 r g)
+theorem unitB_pow_dvd_eval_of_vanishing {M : ℕ} {g : ℝ} {P : CoordPolynomial K (constantDepth 2 (m + 1))} (hWitness : P ∈ localVanishingSpace p K m 1 r g)
     (hM : (M : ℝ) ≤ g * (p : ℝ) ^ m) : X (zeroCoordIndex8 AuxVar2.unitB) ^ M ∣ ev K (constantDepth 2 (m + 1)) (auxiliaryWittPair p K r m) P := by
-  have h0 := mem_vanishingConditions_iff.1 hWitness 0
+  have h0 := mem_local_jet_space_iff.1 hWitness 0
   have hd : indexWeight p (1 : Fin 2 → ℝ) (0 : WittMultiIndex (constantDepth 2 (m + 1))) = 0 := map_zero _
   rw [D_zero, Module.End.one_apply, hd, mul_zero, sub_zero] at h0
   have h := coeff_zero_pow_dvd_ev_sig3 (![auxiliaryWittPair p K r m 0, wittVariables p (auxVarDepth r m) K AuxVar2.unitB, wittVariables p (auxVarDepth r m) K AuxVar2.base_specialization] :
@@ -196,7 +196,7 @@ theorem auxiliary_evaluation_factorization : auxiliaryEvaluationFactorization :=
     intro b hb
     have h := le_support_exponent_of_var_pow_dvd (unitB_pow_dvd_eval_of_vanishing hv1 hM) (by rw [hF]; exact single_add_mem_support_var_pow_mul (zeroCoordIndex8 AuxVar2.unitA) _ hb)
     rwa [Finsupp.add_apply, Finsupp.single_apply, if_neg unitA_zero_coord_ne_unitB, zero_add] at h
-  obtain ⟨CoordinateFamily, hFamilyEq⟩ := SevenSlotEmbedding.exists_X_pow_mul_of_support_le hSupportLower
+  obtain ⟨CoordinateFamily, hFamilyEq⟩ := SevenSlotEmbedding.X_pow_dvd_of_le_support hSupportLower
   rw [hFamilyEq] at hF
   have hsupp : ∀ b ∈ CoordinateFamily.support, Finsupp.single (zeroCoordIndex8 AuxVar2.unitA) (p ^ m * unitFactorExponent r s l m) +
       (Finsupp.single (zeroCoordIndex8 AuxVar2.unitB) (p ^ m * unitFactorExponent r s l m) + b) ∈

@@ -65,8 +65,8 @@ theorem substitution_statement_holds : RelationMonomialMembership := by
     have h1 := ev_defectWitt_monomial_mem_filtration (φ := φ) (s := s) p hn ρ a
     have h2 : σ (monomial a 1) ∈ weightAbove p (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p)
         (indicatorWeight2 (baseConstraintSlots (ι := ι) (φ := φ) (s := s) κ)) (errorThreshold2 k s * N) :=
-      mem_weight_gt_iff.2 fun b hb => haAux6.trans_le (mem_weightedDegGeOne.1 h1 b hb)
-    have h3 := mul_mem_weight_gt_of_gt_ge h2 (mem_weightedDegGeOne.2 fun b _ => indexWeight_nonneg (hω _) b : A ∈ weightAtLeast p _ _ _ 0)
+      mem_weight_gt_iff.2 fun b hb => haAux6.trans_le (mem_weightAtLeast_iff.1 h1 b hb)
+    have h3 := mul_mem_weight_gt_of_gt_ge h2 (mem_weightAtLeast_iff.2 fun b _ => indexWeight_nonneg (hω _) b : A ∈ weightAtLeast p _ _ _ 0)
     rw [add_zero] at h3
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ h3
   have hSumEq : ∀ g : ι → Fin (b_le_T2 ι n s k + 1),
@@ -88,7 +88,7 @@ theorem substitution_statement_holds : RelationMonomialMembership := by
     have h2 : σ (monomial a 1) ∈ translatedWeightAbove (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p)
         (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (vertexInput (s := s) (k := k) n z ρ u (.inr (.inr (i, g)))))
         (indicatorWeight2 (stageSlots2 (ι := ι) (φ := φ) κ i)) (2 * errorThreshold2 k s * N) :=
-      Submodule.mem_comap.2 (mem_weight_gt_iff.2 fun b hb => hE.trans_le (mem_weightedDegGeOne.1 h1 b hb))
+      Submodule.mem_comap.2 (mem_weight_gt_iff.2 fun b hb => hE.trans_le (mem_weightAtLeast_iff.1 h1 b hb))
     have h3 := mul_mem_vanishing_space (hω _) h2 A
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ h3
   unfold supportBelow

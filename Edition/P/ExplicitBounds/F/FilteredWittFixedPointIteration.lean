@@ -61,7 +61,7 @@ private theorem degree_bound_sub_pow {z z' : WittVector p R} {γ δ : ℤ} (hz :
     (hz' : WittAuxiliary.HasWittDegreeBound F γ m z') (hd : WittAuxiliary.HasWittDegreeBound F (δ + γ) m (z - z')) (k : ℕ) :
     WittAuxiliary.HasWittDegreeBound F (δ + k * γ) m (z ^ k - z' ^ k) := by
   rcases k with _ | k
-  · simpa using (WittAuxiliary.HasWittDegreeBound.topPath : WittAuxiliary.HasWittDegreeBound F δ m (0 : WittVector p R))
+  · simpa using (WittAuxiliary.HasWittDegreeBound.zero_wittVector : WittAuxiliary.HasWittDegreeBound F δ m (0 : WittVector p R))
   rw [← geom_sum₂_mul]
   refine ((WittAuxiliary.HasWittDegreeBound.sum2 (γ := k * γ) fun i hi => ?_).mul hd).of_eq2 (by push_cast; ring)
   have hi : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
@@ -75,7 +75,7 @@ private theorem degree_bound_sub_monomial (z z' : σ → WittVector p R) (γ : �
     WittAuxiliary.HasWittDegreeBound F (δ + Finsupp.weight γ d) m
       ((d.prod fun v e => z v ^ e) - d.prod fun v e => z' v ^ e) := by
   induction d using Finsupp.induction with
-  | zero => simpa using (WittAuxiliary.HasWittDegreeBound.topPath : WittAuxiliary.HasWittDegreeBound F δ m (0 : WittVector p R))
+  | zero => simpa using (WittAuxiliary.HasWittDegreeBound.zero_wittVector : WittAuxiliary.HasWittDegreeBound F δ m (0 : WittVector p R))
   | single_add v k b _ _ ih =>
     rw [Finsupp.prod_add_index' (fun _ => pow_zero _) (fun _ _ _ => pow_add _ _ _),
       Finsupp.prod_add_index' (fun _ => pow_zero _) (fun _ _ _ => pow_add _ _ _),
@@ -200,7 +200,7 @@ private theorem eval_difference_improves_weight
       · exact absurd (hA l) (Finsupp.mem_support_iff.mp hVMem)
       · rfl
     rw [he, sub_self, mul_zero]
-    exact WittAuxiliary.HasWittDegreeBound.topPath
+    exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
   push Not at hA
   obtain ⟨l, hl⟩ := hA
   have hz (ζ : CoordinateFamily p ν (CoordPolynomial S fun _ : κ => m + 1))
@@ -217,7 +217,7 @@ private theorem eval_difference_improves_weight
     rcases v with l | l
     · exact (hd l).of_eq2 (by simp only [Sum.elim_inl]; ring)
     · simp only [Sum.elim_inr, sub_self]
-      exact WittAuxiliary.HasWittDegreeBound.topPath
+      exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
   refine ((witt_degree_bound_map_const _ (trivial_filtration_degree_zero ((N i).coeff d))).mul (degree_bound_sub_monomial _ _
       _ _ (hz η hη) (hz η' hEtaPrimeBound) hAtIndex d)).mono (coeff_filtration_mono trivial_filtration_mono _) ?_
   have hB : 0 ≤ ∑ k, (d (.inr k) : ℤ) := by positivity
@@ -240,7 +240,7 @@ theorem filtered_witt_approximate_fixed_point : FilteredApproximateFixedPoint :=
       WittAuxiliary.HasWittDegreeBound (scaledWittFiltration p Φ (2 * c)) (-c) m (η r i) ∧
         WittAuxiliary.HasWittDegreeBound (scaledWittFiltration p (trivialFiltration S) 1) (-1) m (η r i) := by
     induction r generalizing i with
-    | zero => simpa [hEtaZero] using ⟨WittAuxiliary.HasWittDegreeBound.topPath, WittAuxiliary.HasWittDegreeBound.topPath⟩
+    | zero => simpa [hEtaZero] using ⟨WittAuxiliary.HasWittDegreeBound.zero_wittVector, WittAuxiliary.HasWittDegreeBound.zero_wittVector⟩
     | succ r ih =>
       rw [hη]
       exact eval_preserves_filtered_degree_bounds hΦ hN hsupp (fun i => (ih i).1) (fun i => (ih i).2) i

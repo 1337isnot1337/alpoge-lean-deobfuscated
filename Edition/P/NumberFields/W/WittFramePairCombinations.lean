@@ -10,7 +10,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace WittSequence
@@ -88,10 +88,10 @@ theorem xi_pair_eq_of_lt_valuation (F : WittFrameCombinationLaws ζ ξ κ) {A : 
   have hw : w = Matrix.of fun _ : Unit => w () := by
     ext u l
     rfl
-  have hSingleShiftBound : ∀ k, level2 (fun j' => (Pi.single (0, j) 1 : Fin 2 × Fin n → ℝ≥0) (0, j')) (k + c) ≤
-      level2 (fun j' => (Pi.single (0, j) 1 : Fin 2 × Fin n → ℝ≥0) (1, j')) k := by
+  have hSingleShiftBound : ∀ k, tailWeight (fun j' => (Pi.single (0, j) 1 : Fin 2 × Fin n → ℝ≥0) (0, j')) (k + c) ≤
+      tailWeight (fun j' => (Pi.single (0, j) 1 : Fin 2 × Fin n → ℝ≥0) (1, j')) k := by
     intro k
-    unfold level2
+    unfold tailWeight
     rw [Finset.sum_eq_zero fun j' _ => ?_]
     · exact bot_le
     · by_cases e : j' = j
@@ -177,14 +177,14 @@ theorem nondegenerate_unit {A : Type} [Fintype A] [DecidableEq A] {Z : A → Sam
   simp
 
 section Dense
-variable [NeZero p] {D : WeightedSupportSystem W} (S : Scheme2 D) (U : Set ℝ) [W.IsDense]
+variable [NeZero p] {D : WeightedSupportSystem W} (S : WindowWeightScheme D) (U : Set ℝ) [W.IsDense]
 
-theorem quartic_vanish_reduce_level (hγ : isWindowWeight p (indicatorWeight U)) {m o : ℕ} (ho : o < m + 1) {L : SampleDomain → ZMod (p ^ (m + 1))}
+theorem quartic_vanish_reduce_level (hγ : isWindowWeight p (identityIndicatorWeight U)) {m o : ℕ} (ho : o < m + 1) {L : SampleDomain → ZMod (p ^ (m + 1))}
     (hL : Uniform2 fun ω (_ : Unit) => L ω) :
-    S.trivial_of_quartic_vanish (indicatorWeight U) (o + 1) (fun _ : Unit => fun ω => PrimeCoordinates.reduce2 p (o + 1) (L ω)) (Pi.single ((), Fin.last o) 1) =
-      S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1) (fun _ : Unit => L) (Pi.single ((), ⟨o, ho⟩) 1) := by
+    S.windowGeneratorSum (identityIndicatorWeight U) (o + 1) (fun _ : Unit => fun ω => PrimeCoordinates.reduce2 p (o + 1) (L ω)) (Pi.single ((), Fin.last o) 1) =
+      S.windowGeneratorSum (identityIndicatorWeight U) (m + 1) (fun _ : Unit => L) (Pi.single ((), ⟨o, ho⟩) 1) := by
   have hL' : Uniform2 fun ω (_ : Unit) => PrimeCoordinates.reduce2 p (o + 1) (L ω) :=
-    nondegenerate_coord_reduction hL (k := fun _ => o + 1) fun _ => by omega
+    uniform_coord_reduction hL (k := fun _ => o + 1) fun _ => by omega
   rw [S.weightedGeneratorSum_single hγ hL', S.weightedGeneratorSum_single hγ hL, Fin.val_last]
   rw [← S.generator_up (n := m + 1) (j := o + 1) (j' := o + 1) le_rfl (by omega)]
   rfl

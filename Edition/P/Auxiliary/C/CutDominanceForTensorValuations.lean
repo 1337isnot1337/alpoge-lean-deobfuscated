@@ -1,6 +1,6 @@
 /- Reading edition
-Uses the four-point inequality to transfer dominance of all weighted graph cuts to
-weighted distance sums for asymptotically monotone tensor valuations.
+Under ¬ FourPointViolation O and F.AsympMonotone O, proves the four-point inequality
+and lifts cut dominance to weighted F.d sums via (F.d u o + F.d v o - F.d u v)/2.
 -/
 
 module

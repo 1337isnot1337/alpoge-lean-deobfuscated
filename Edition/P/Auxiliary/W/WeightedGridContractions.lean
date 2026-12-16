@@ -1,6 +1,6 @@
 /- Reading edition
-Defines grid assignments and weighted contractions, proves expansion, absolute value, and
-divisibility formulas, and identifies contractions of tensor powers of grid families.
+Defines gridAssignment and gridContraction, proves sum expansion, gives |·| bounds
+and N^(∑ e t) divisibility when θ ∈ {0,1}, and rewrites tensor-power contractions.
 -/
 
 module
@@ -79,15 +79,15 @@ variable {Input2 Wo : V → Type} [∀ v, Fintype (Input2 v)] [∀ v, Fintype (W
   (u : (V → Fin m) → (Fin ν → (∀ v, Input2 v) × Fin R) → Fin ν → ∀ v, Wo v)
   (θ : (V → Fin m) → (Fin ν → (∀ v, Input2 v) × Fin R) → ℚ)
 
-theorem weightedContraction_eq_grid : ((gridFamily T m R).scale2 ν).weightedContraction u θ =
-    gridContraction (Ξ := fun v => Fin ν → Input2 v × Wo v) (fun q a v i => ((a i).1 v, u q a i v)) θ fun _ => scale2 ν T := by
+theorem weightedContraction_eq_grid : ((gridFamily T m R).tensorPow ν).weightedContraction u θ =
+    gridContraction (Ξ := fun v => Fin ν → Input2 v × Wo v) (fun q a v i => ((a i).1 v, u q a i v)) θ fun _ => tensorPow ν T := by
   funext x
   refine sum_congr rfl fun z _ => congrArg _ (prod_comm.trans (prod_congr rfl fun t _ => prod_congr rfl fun i _ => ?_))
   refine congrArg T (funext fun v => ?_)
   unfold gridAssignment
   split_ifs <;> rfl
 
-theorem weightedContraction_eq_grid_split (x) : ((gridFamily T m R).scale2 ν).weightedContraction u θ x =
+theorem weightedContraction_eq_grid_split (x) : ((gridFamily T m R).tensorPow ν).weightedContraction u θ x =
     gridContraction (Ξ := fun v => (Fin ν → Input2 v) × (Fin ν → Wo v)) (fun q a v => (fun i => (a i).1 v, fun i => u q a i v)) θ
       (fun _ => pairedTensorPow ν T) fun s => (fun i => (x s i).1, fun i => (x s i).2) := by
   refine sum_congr rfl fun z _ => congrArg _ (prod_comm.trans (prod_congr rfl fun t _ => prod_congr rfl fun i _ => ?_))

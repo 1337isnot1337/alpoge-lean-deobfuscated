@@ -9,7 +9,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmeticPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 
 theorem congruenceStep_holds : CongruenceStepReduction := by
   intro hPrimary hSecondary A d n K hK σ _ _ Z a b y y' e e' i i' c c' hF hy hy' hi hi' hc

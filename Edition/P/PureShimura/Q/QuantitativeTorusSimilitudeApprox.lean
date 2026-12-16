@@ -71,7 +71,7 @@ theorem torus_similitude_padic_approx_quant {F : ℕ → ℕ} (G : PureShimuraBo
         (∀ k, criterion_of_coordinate_denominators θ *ᵥ ρ.e k = l k.1 ^ (1 - (k.2.1 : ℤ)) • ρ.e k) ∧ ∀ σ, (N : ℂ)⁻¹ * (l σ - s' σ) ∈ v.V := fun s' h => by
     let x := ∑ σ, ((s' σ - 1) / (s' σ + 1)) • ρ.e (σ, 1)
     choose b y m e using fun k => ap (∑ σ, _ * ρ.e (σ, 1) k) (sum_mem fun σ _ => mul_mem (div_mem (sub_mem (h σ).1 (one_mem _))
-      (add_mem (h σ).1 (one_mem _))) (s1 _ ((hWt _ k).up (G.m768693 _)))) (sum_mem fun σ _ =>
+      (add_mem (h σ).1 (one_mem _))) (s1 _ ((hWt _ k).up (G.le_apply_self _)))) (sum_mem fun σ _ =>
         mul_mem (mul_mem (sub_mem (mem_of_valuation_le_one2 (h σ).2.1.le) (one_mem _)) (mem_of_valuation_le_one2 (by simp [(h σ).2.2]))) (hA _ _))
     have hO := (o.1.2.1 _).1 (p1 (matrixCentralizer b))
     obtain ⟨α, z⟩ : ∃ α : Fin ρ.r → ℂ, ∀ k, criterion_of_coordinate_denominators (ad D.L ℚ (P *ᵥ matrixCentralizer b)) *ᵥ ρ.e k = (α k.1 * (1 - (k.2.1 : ℂ))) • ρ.e k :=
@@ -149,7 +149,7 @@ theorem torus_similitude_padic_approx_quant {F : ℕ → ℕ} (G : PureShimuraBo
       (.const (killingMatrix2 D.L ℤ))).2 (by rw [limMatrix_mul, limMatrix_mul, preservesLie_complexify, show mul_le_shifted_ack_pow (LinearGroup.queryKey (killingMatrix2 D.L ℤ)) = _ from (LinearGroup.killingMatrix_ratEmbed D.L).symm]; exact w.h.killingMatrix2 w.i) N hPowPos)
     rwa [intMatrixToRat_mul, intMatrixToRat_mul, rat_cast_int_matrix_mulVec, rat_cast_int_matrix_mulVec, map_ratCast_intCast (killingMatrix2 D.L ℤ)] at this
   have hIntegralProd : MultiIndex2 (IntermediateField.adjoin ℚ s).toSubalgebra.toSubring (E' * criterion_of_coordinate_denominators (queryKey (u N)) * E) := (MultiIndex2.mul (fun x y =>
-    s1 _ (hMatBound x y)) (integral_castMatrix _)).mul fun x y => s1 _ ((hEntry x y).up (G.m768693 _))
+    s1 _ (hMatBound x y)) (integral_castMatrix _)).mul fun x y => s1 _ ((hEntry x y).up (G.le_apply_self _))
   have hProdIntegral := (a'.mul mU).mul a
   obtain ⟨X, hXDef⟩ : ∃ X, X = E' * criterion_of_coordinate_denominators (queryKey (u N)) * E := ⟨_, rfl⟩
   have hEq : criterion_of_coordinate_denominators (queryKey (u N)) = E * X * E' := by simp only [hXDef, ← mul_assoc, i', one_mul]; rw [mul_assoc, i', mul_one]

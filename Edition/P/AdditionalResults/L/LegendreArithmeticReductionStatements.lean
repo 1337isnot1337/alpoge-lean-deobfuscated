@@ -105,8 +105,8 @@ def DiscriminantFromPrimeSum : Prop := LargeDiscriminantPrimeSumBound → Binary
 def LargeOrderLambdaHeightBound : Prop :=
   ∀ (A : ℝ) (B : ℕ), 1 ≤ A → UniformHeightInequality A B →
     ∀ (K : Type) [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic] (N : ℕ) (T : CoordinateFamily W),
-      AdmissibleSetup W N T → stripRegion A B (Module.finrank ℚ K) ^ k1_2 < N → ∀ fr : Frame W,
-        fr.H ≤ (stripRegion A B (Module.finrank ℚ K) : ℝ) * (Core.towerBound4 (stripRegion A B (Module.finrank ℚ K)) : ℝ) *
+      AdmissibleSetup W N T → isogenyBoundFactor A B (Module.finrank ℚ K) ^ k1_2 < N → ∀ fr : Frame W,
+        fr.H ≤ (isogenyBoundFactor A B (Module.finrank ℚ K) : ℝ) * (Core.towerBound4 (isogenyBoundFactor A B (Module.finrank ℚ K)) : ℝ) *
           Real.log (6 * N)
 
 def LambdaHeightFromArithmeticBounds : Prop := TwoTorsionFieldDegreeBound → G.WeightedRadicalMonotonicity → G.NormalizedLogRadicalFormula → LambdaRadicalBound → LambdaDiscriminantTrichotomy → LargeOrderLambdaHeightBound

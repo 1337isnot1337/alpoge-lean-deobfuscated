@@ -44,10 +44,10 @@ theorem prime_pow_ne_zero_of_le {e : ℕ} (h : e ≤ m) : (p : ZMod (p ^ (m + 1)
 theorem one_ne_zero' : (1 : ZMod (p ^ (m + 1))) ≠ 0 := by
   simpa using prime_pow_ne_zero_of_le (p := p) (Nat.zero_le m)
 
-theorem zeroth_digit_eq_zero_iff_dvd {c : ZMod (p ^ (m + 1))} : slotCompression p 0 c = 0 ↔ (p : ZMod (p ^ (m + 1))) ∣ c := by
+theorem zeroth_digit_eq_zero_iff_dvd {c : ZMod (p ^ (m + 1))} : basePDigit p 0 c = 0 ↔ (p : ZMod (p ^ (m + 1))) ∣ c := by
   have := prime_pow_dvd_cast_iff (p := p) (a := 1) (Nat.le_add_left 1 m) c.val
   rw [pow_one, pow_one, ZMod.natCast_zmod_val] at this
-  rw [slotCompression, pow_zero, Nat.div_one, ZMod.natCast_eq_zero_iff, this]
+  rw [basePDigit, pow_zero, Nat.div_one, ZMod.natCast_eq_zero_iff, this]
 
 theorem add_order_complementary_prime_pow {i : ℕ} (hi : i ≤ m + 1) : addOrderOf ((p : ZMod (p ^ (m + 1))) ^ (m + 1 - i)) = p ^ i := by
   have pos : 0 < p := (Fact.out : p.Prime).pos
@@ -69,7 +69,7 @@ variable {g : LinearGroup p m} {e e' : ℕ → ℕ} {N : Condition p m}
 theorem mem_box_iff_dvd {a : LevelVector p m} : a ∈ box g e ↔ ∀ l, (p : ZMod (p ^ (m + 1))) ^ e l ∣ g.1.symm a l := Iff.rfl
 
 theorem smul_basis_mem_box {c : ZMod (p ^ (m + 1))} {l : ℕ} (h : (p : ZMod (p ^ (m + 1))) ^ e l ∣ c) :
-    c • PrimeCoordinates.survives g l ∈ box g e := fun k => by
+    c • PrimeCoordinates.basisImage g l ∈ box g e := fun k => by
   rw [map_smul, LinearEquiv.symm_apply_apply, Finsupp.smul_single, smul_eq_mul, mul_one]
   rcases eq_or_ne k l with rfl | ne
   · rwa [Finsupp.single_eq_same]
@@ -77,12 +77,12 @@ theorem smul_basis_mem_box {c : ZMod (p ^ (m + 1))} {l : ℕ} (h : (p : ZMod (p 
     exact dvd_zero _
 
 theorem eq_sum_transformed_basis (g : LinearGroup p m) (a : LevelVector p m) : a = ∑ l ∈ (g.1.symm a).support,
-    g.1.symm a l • PrimeCoordinates.survives g l := by
+    g.1.symm a l • PrimeCoordinates.basisImage g l := by
   conv_lhs => rw [← g.1.apply_symm_apply a, ← (g.1.symm a).sum_single, Finsupp.sum, map_sum]
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [← map_smul, Finsupp.smul_single, smul_eq_mul, mul_one]
 
-theorem box_le_of_pow_smul_mem (h : ∀ l, e l ≤ m → (p : ZMod (p ^ (m + 1))) ^ e l • PrimeCoordinates.survives g l ∈ N) :
+theorem box_le_of_pow_smul_mem (h : ∀ l, e l ≤ m → (p : ZMod (p ^ (m + 1))) ^ e l • PrimeCoordinates.basisImage g l ∈ N) :
     box g e ≤ N := fun a ha => by
   rw [eq_sum_transformed_basis g a]
   refine N.sum_mem fun l _ => ?_
@@ -115,10 +115,10 @@ theorem box_modulus_eq_bot (g : LinearGroup p m) : box g (fun _ => m + 1) = ⊥ 
 
 open Classical in
 theorem span_basis_eq_box (g : LinearGroup p m) (S : Set ℕ) :
-    (.span _ (PrimeCoordinates.survives g '' S) : Condition p m) = box g fun l => if l ∈ S then 0 else m + 1 := by
+    (.span _ (PrimeCoordinates.basisImage g '' S) : Condition p m) = box g fun l => if l ∈ S then 0 else m + 1 := by
   refine le_antisymm (Submodule.span_le.2 ?_) (box_le_of_pow_smul_mem fun l hl => ?_)
   · rintro _ ⟨l, hl, rfl⟩
-    have : (1 : ZMod (p ^ (m + 1))) • PrimeCoordinates.survives g l ∈ box g fun l => if l ∈ S then 0 else m + 1 :=
+    have : (1 : ZMod (p ^ (m + 1))) • PrimeCoordinates.basisImage g l ∈ box g fun l => if l ∈ S then 0 else m + 1 :=
       smul_basis_mem_box (by rw [ite_eq_left hl, pow_zero])
     rwa [one_smul] at this
   · have mem : l ∈ S := by
@@ -128,13 +128,13 @@ theorem span_basis_eq_box (g : LinearGroup p m) (S : Set ℕ) :
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨l, mem, rfl⟩)
 
 theorem is_compl_basis_spans (g : LinearGroup p m) (S : Set ℕ) :
-    IsCompl (.span _ (PrimeCoordinates.survives g '' S) : Condition p m) (.span _ (PrimeCoordinates.survives g '' Sᶜ)) := by
+    IsCompl (.span _ (PrimeCoordinates.basisImage g '' S) : Condition p m) (.span _ (PrimeCoordinates.basisImage g '' Sᶜ)) := by
   rw [span_basis_eq_box, span_basis_eq_box, isCompl_iff, disjoint_iff, codisjoint_iff, box_inf_box, box_sup_box, ← box_modulus_eq_bot g,
     ← box_zero g]
   constructor <;> refine congrArg _ (funext fun l => ?_) <;> by_cases hl : l ∈ S <;> simp [hl]
 
-theorem tail_span_eq_box (g : LinearGroup p m) (d : ℕ) : eventually_low_gap_top g d = box g fun l => if l < d then m + 1 else 0 := by
-  rw [eventually_low_gap_top, span_basis_eq_box]
+theorem tail_span_eq_box (g : LinearGroup p m) (d : ℕ) : tailCoordinateSpan g d = box g fun l => if l < d then m + 1 else 0 := by
+  rw [tailCoordinateSpan, span_basis_eq_box]
   refine congrArg _ (funext fun l => ?_)
   by_cases hl : l < d <;> simp [hl]
 
@@ -150,14 +150,14 @@ theorem diagonal_eq_box (g : LinearGroup p m) {d : ℕ} (j : Fin d → ℕ) :
     exact Submodule.mem_iSup_of_mem (⟨l, lt⟩ : Fin d) (Submodule.mem_span_singleton_self _)
 
 theorem full_diagonal_eq_initial_span (g : LinearGroup p m) (d : ℕ) :
-    (diagonal2 g fun _ : Fin d => m + 1) = .span _ (PrimeCoordinates.survives g '' Set.Iio d) := by
+    (diagonal2 g fun _ : Fin d => m + 1) = .span _ (PrimeCoordinates.basisImage g '' Set.Iio d) := by
   rw [diagonal_eq_box, span_basis_eq_box]
   refine congrArg _ (funext fun l => ?_)
   by_cases hl : l < d <;> simp [hl]
 
-theorem exists_move_weighted_copies (s : ZMod (p ^ (m + 1))) :
-    ∃ t : LinearGroup p m, PrimeCoordinates.survives t 0 = basisVector 0 + s • basisVector 1 ∧ ∀ l, l ≠ 0 →
-        PrimeCoordinates.survives t l = basisVector l := by
+theorem exists_elementary_shear (s : ZMod (p ^ (m + 1))) :
+    ∃ t : LinearGroup p m, PrimeCoordinates.basisImage t 0 = basisVector 0 + s • basisVector 1 ∧ ∀ l, l ≠ 0 →
+        PrimeCoordinates.basisImage t l = basisVector l := by
   let u : ZMod (p ^ (m + 1)) → LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m := fun c =>
     LinearMap.id + (Finsupp.lapply 0).smulRight (c • basisVector 1)
   have hUDef : ∀ c a, u c a = a + a 0 • c • basisVector 1 := fun _ _ => rfl

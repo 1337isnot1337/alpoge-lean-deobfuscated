@@ -10,7 +10,7 @@ import P.Auxiliary.C.ConeGenerationAndReduction
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.DegreeCompatible.isWindowWeight.RenamingCombinationConsequences
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
 
 theorem of_combination_bounds_and_renaming (hV : wittCoordinateLaws) (hDescent10 : PrimePowerCombinationBounds) : RenamingCombinationConsequences := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hLift, -, -, -, incidentLineFiber, hMove, -, -, -, -, -, -, -, hComp, -, -, -⟩ := hV
@@ -18,9 +18,9 @@ theorem of_combination_bounds_and_renaming (hV : wittCoordinateLaws) (hDescent10
   have hzNonneg : 0 ≤ z α := S.sizes_nonneg _ hz
   obtain ⟨g, hg⟩ := hLift (Z α) (z α) π hPiSpec hzNonneg
   obtain ⟨fL, lL, hfL, hL⟩ := S.lift_spec3 (z α) hz j
-  obtain ⟨y, hyMem, hApprox, ny, ly⟩ := FiltrationApproximation.exists_finite_approx_smul d (fL.modularAction g) ξ
-  refine ⟨y, hyMem, ly _ (FiltrationApproximation.isIntegerStep_modularAction lL g), ?_, ?_⟩
-  · rw [d.D_modularAction g fL] at hApprox
+  obtain ⟨y, hyMem, hApprox, ny, ly⟩ := FiltrationApproximation.exists_finite_approx_smul d (fL.actOn g) ξ
+  refine ⟨y, hyMem, ly _ (FiltrationApproximation.isIntegerStep_actOn lL g), ?_, ?_⟩
+  · rw [d.D_actOn g fL] at hApprox
     exact hApprox.trans (mul_le_mul_of_nonneg_left hfL ξ.coe_nonneg)
   intro P hP E hE
   have hPAux := S.scheme_tensor_admissible P hP
@@ -47,25 +47,25 @@ theorem of_combination_bounds_and_renaming (hV : wittCoordinateLaws) (hDescent10
     funext x
     simp only [Pi.smul_apply, Pi.single_apply, smul_eq_mul]
     split_ifs <;> simp
-  have red : A.restrictValue P (ξ • A.toEquivariantModel.modularAction g (S.lift (z α) j)) =
-      ξ • (A.res P).modularAction g (A.restrictValue P (S.lift (z α) j)) := by
+  have red : A.reduceFiltration P (ξ • A.toEquivariantModel.actOn g (S.lift (z α) j)) =
+      ξ • (A.res P).actOn g (A.reduceFiltration P (S.lift (z α) j)) := by
     rw [ArithmeticModel.reduce_smul, ArithmeticModel.reduce_action]
-  have t1 : dist (A.restrictValue P y) (A.restrictValue P (ξ • A.toEquivariantModel.modularAction g (S.lift (z α) j))) ≤ 2 :=
+  have t1 : dist (A.reduceFiltration P y) (A.reduceFiltration P (ξ • A.toEquivariantModel.actOn g (S.lift (z α) j))) ≤ 2 :=
     ((ArithmeticModel.lipschitz_reduce P).dist_le_mul _ _).trans (by simpa using ny)
-  have iso : dist ((A.res P).modularAction g (A.restrictValue P (S.lift (z α) j))) (g • S.ζ P standardEnv (Pi.single ((), j) 1)) ≤ S.eL := by
+  have iso : dist ((A.res P).actOn g (A.reduceFiltration P (S.lift (z α) j))) (g • S.ζ P standardEnv (Pi.single ((), j) 1)) ≤ S.eL := by
     rw [EquivariantModel.smul_eq_actOn, ((A.res P).isometry_actOn g).dist_eq]
     exact hLocalBound
-  have t2 : dist ((A.res P).modularAction g (A.restrictValue P (S.lift (z α) j))) (S.ζ P E (Pi.single (α, j) 1)) ≤
+  have t2 : dist ((A.res P).actOn g (A.reduceFiltration P (S.lift (z α) j))) (S.ζ P E (Pi.single (α, j) 1)) ≤
       S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + π + p) := by
     rw [hZetaOnly]
-    calc _ ≤ dist ((A.res P).modularAction g (A.restrictValue P (S.lift (z α) j))) (g • S.ζ P standardEnv (Pi.single ((), j) 1)) +
+    calc _ ≤ dist ((A.res P).actOn g (A.reduceFiltration P (S.lift (z α) j))) (g • S.ζ P standardEnv (Pi.single ((), j) 1)) +
           dist (g • S.ζ P standardEnv (Pi.single ((), j) 1)) (S.ζ P (E ∘ TaggedLimits.only α) (Pi.single ((), j) 1)) :=
           dist_triangle _ _ _
       _ ≤ S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + π + p) := by
           exact add_le_add iso (by rw [hSmulZeta]; exact hZetaComp)
-  calc dist (A.restrictValue P y) (S.ζ P E (Pi.single (α, j) ξ))
-      ≤ dist (A.restrictValue P y) (A.restrictValue P (ξ • A.toEquivariantModel.modularAction g (S.lift (z α) j))) +
-        dist (A.restrictValue P (ξ • A.toEquivariantModel.modularAction g (S.lift (z α) j))) (S.ζ P E (Pi.single (α, j) ξ)) :=
+  calc dist (A.reduceFiltration P y) (S.ζ P E (Pi.single (α, j) ξ))
+      ≤ dist (A.reduceFiltration P y) (A.reduceFiltration P (ξ • A.toEquivariantModel.actOn g (S.lift (z α) j))) +
+        dist (A.reduceFiltration P (ξ • A.toEquivariantModel.actOn g (S.lift (z α) j))) (S.ζ P E (Pi.single (α, j) ξ)) :=
         dist_triangle _ _ _
     _ ≤ 2 + ξ * (S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + π + p)) := by
         refine add_le_add t1 ?_

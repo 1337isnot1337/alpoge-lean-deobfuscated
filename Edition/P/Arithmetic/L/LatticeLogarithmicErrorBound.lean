@@ -9,7 +9,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmetic
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 
 theorem mul_log_le_sq {c : ℝ} (hc : 0 ≤ c) {R : ℕ} (hR : 1 ≤ R) :
     c * R * Real.log (2 * R) ≤ 2 * c * (R : ℝ) ^ 2 := by
@@ -24,7 +24,7 @@ theorem mul_log_le_sq {c : ℝ} (hc : 0 ≤ c) {R : ℕ} (hR : 1 ≤ R) :
 theorem latticeLipschitz_holds : LatticeLipschitzReduction := by
   intro hBase lattice A d n ι _ _ K dep τ hK hS R q m hG
   obtain ⟨-, hfix, hlip⟩ := lattice K dep τ hK hS R q m hG
-  have hvol : (A.pl q).volume3 (R.point2 q m) = 0 := ((A.pl q).center_properties _ 0).2.1
+  have hvol : (A.pl q).relativeVolume (R.point2 q m) = 0 := ((A.pl q).centeredLift_bounds _ 0).2.1
   have t1 := hBase.exact.t1
   have t2 := hBase.exact.t2
   have hEstimate13 := hBase.exact.hEstimate13
@@ -49,7 +49,7 @@ theorem latticeLipschitz_holds : LatticeLipschitzReduction := by
     have hdist : dist (g⁻¹ • R.point2 q m) (R.point2 q m) = dist (g • R.point2 q m) (R.point2 q m) := by
       rw [← dist_smul g, smul_inv_smul, dist_comm]
     have hLogQNonneg : 0 ≤ Real.log ((q : ℕ) : ℝ) := Real.log_nonneg (by exact_mod_cast q.2.one_lt.le)
-    have hn : 0 ≤ norm2 y.center2 := dist_nonneg
+    have hn : 0 ≤ norm2 y.centerByFirstMoment := dist_nonneg
     have hKValNonneg : 0 ≤ K.invLogPow 60 := (hK.errorBound_pos 60).le
     have hThreeMLogQLeJ : 3 * (m * Real.log ((q : ℕ) : ℝ)) ≤ K.J := by
       have h13 : (100 : ℝ) ≤ (K.Q : ℝ) ^ 13 := by simpa using hK.hundred_mul_q_pow_le_of_lt_real (i := 0) (j := 13) (by norm_num)
@@ -57,23 +57,23 @@ theorem latticeLipschitz_holds : LatticeLipschitzReduction := by
       have hLp := hK.l_pos
       have hThreeKLLe : 3 * K.L ≤ (K.Q : ℝ) ^ 13 * K.L := mul_le_mul_of_nonneg_right (by linarith) hLp.le
       linarith [hG.hi, hK.xs2.1]
-    have hLogQDistLe : Real.log ((q : ℕ) : ℝ) * (norm2 y.center2 * dist (g⁻¹ • R.point2 q m) (R.point2 q m)) ≤
-        K.invLogPow 60 * K.J * norm2 y.center2 := by
+    have hLogQDistLe : Real.log ((q : ℕ) : ℝ) * (norm2 y.centerByFirstMoment * dist (g⁻¹ • R.point2 q m) (R.point2 q m)) ≤
+        K.invLogPow 60 * K.J * norm2 y.centerByFirstMoment := by
       rw [hdist]
-      calc Real.log ((q : ℕ) : ℝ) * (norm2 y.center2 * dist (g • R.point2 q m) (R.point2 q m))
-          ≤ Real.log ((q : ℕ) : ℝ) * (norm2 y.center2 * (m * (3 * K.invLogPow 60))) :=
+      calc Real.log ((q : ℕ) : ℝ) * (norm2 y.centerByFirstMoment * dist (g • R.point2 q m) (R.point2 q m))
+          ≤ Real.log ((q : ℕ) : ℝ) * (norm2 y.centerByFirstMoment * (m * (3 * K.invLogPow 60))) :=
             mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd hn) hLogQNonneg
-        _ = K.invLogPow 60 * norm2 y.center2 * (3 * (m * Real.log ((q : ℕ) : ℝ))) := by ring
-        _ ≤ K.invLogPow 60 * norm2 y.center2 * K.J := mul_le_mul_of_nonneg_left hThreeMLogQLeJ (mul_nonneg hKValNonneg hn)
-        _ = K.invLogPow 60 * K.J * norm2 y.center2 := by ring
-    have hSmulEq : g • y = A.toEquivariantModel.modularAction g y := rfl
+        _ = K.invLogPow 60 * norm2 y.centerByFirstMoment * (3 * (m * Real.log ((q : ℕ) : ℝ))) := by ring
+        _ ≤ K.invLogPow 60 * norm2 y.centerByFirstMoment * K.J := mul_le_mul_of_nonneg_left hThreeMLogQLeJ (mul_nonneg hKValNonneg hn)
+        _ = K.invLogPow 60 * K.J * norm2 y.centerByFirstMoment := by ring
+    have hSmulEq : g • y = A.toEquivariantModel.actOn g y := rfl
     rw [hSmulEq, e1]
     have := (abs_le.1 e2).2
     linarith
   · intro y hy
     have h4 := (t2 A d q (R.point2 q m) (R.point2 q m) hvol hvol).2.2.2.1 y hy.1
-    have hn : 0 ≤ norm2 y.center2 := dist_nonneg
-    calc -localFiltrationValue d q (R.point2 q m) y ≤ Real.log ((q : ℕ) : ℝ) * dist (R.point2 q m) ImportedChain.o * norm2 y.center2 := h4
-      _ ≤ (K.Q : ℝ) ^ 8 * K.lam * K.J * norm2 y.center2 := mul_le_mul_of_nonneg_right hlip hn
+    have hn : 0 ≤ norm2 y.centerByFirstMoment := dist_nonneg
+    calc -localFiltrationValue d q (R.point2 q m) y ≤ Real.log ((q : ℕ) : ℝ) * dist (R.point2 q m) IntegrableChain.o * norm2 y.centerByFirstMoment := h4
+      _ ≤ (K.Q : ℝ) ^ 8 * K.lam * K.J * norm2 y.centerByFirstMoment := mul_le_mul_of_nonneg_right hlip hn
 
 end ArithmeticCore.E.InfiniteDepthScaling

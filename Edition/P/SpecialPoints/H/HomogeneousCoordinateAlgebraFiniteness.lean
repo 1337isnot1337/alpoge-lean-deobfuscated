@@ -105,7 +105,7 @@ theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : Separatin
   have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) (F (F^[2] B)) 3 := ⟨le_rfl⟩
   have hMain := hDivMulLe.GradedRelations.grading_rep (D := D) S.m0 S.base_ad_cube_mul_vec
   have hDim10 := fun k n (f : _ → Fin n → ℂ) (a : ∀ i, D.hFLe3 M k (f · i)) =>
-    Q.dim _ (up 2 B le_rfl) _ k n f (subgroup_bound_mono hMain (o097893 (scaleOfGrowthBound g exists_model_with_given_periods) _ 2)) fun i => mem_coefficientSpace_iff2.2 (a i)
+    Q.dim _ (up 2 B le_rfl) _ k n f (subgroup_bound_mono hMain (le_affineLineGrading_of_le (scaleOfGrowthBound g exists_model_with_given_periods) _ 2)) fun i => mem_coefficientSpace_iff2.2 (a i)
   have dg : ∀ (σ : Type) wt (u : _ → σ → ℂ), (∀ o, D.hFLe3 M (w * wt o) (u · o)) → DegreeBound4 D.X wt u (expTwoPiIDeriv D) (F (F^[2] B) * w ^ expTwoPiIDeriv D) :=
     fun σ wt u a j n P p q => (hDim10 _ n (fun y i => eval (u y) (P i)) (fun i => homogeneous_eval_weighted a (p i)) q).trans (by
       rw [mul_assoc, ← mul_pow, mul_add_one]
@@ -115,15 +115,15 @@ theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : Separatin
   obtain ⟨δ, 𝒟, hDivisor, d1, d0, nm⟩ := IsPlaneNorm.homog_integral_closure_bound _ _ _ _ D.X z (fun j j' P P' a b e => c.eq_zero_of_eventually_zero_convex (S.ev a).1.1 (S.ev b).1.1 fun y m =>
     (map_mul _ _ _).symm.trans (e y m)) (dg _ 1 z (by simpa using S.coordForm)) ⟨A₀, ind⟩
   have eq := fun j f (a : D.hFLe3 M (w * j) f) => S.exists_polynomial_simple_root c ind it a (dg _ _ _ (S.hyPolar a).coordForm)
-  have hScaleFirst : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) (F (F^[2] B) * w ^ expTwoPiIDeriv D * (expTwoPiIDeriv D + 1) ^ expTwoPiIDeriv D) 7 := ⟨o097893 _ _ 7⟩
+  have hScaleFirst : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) (F (F^[2] B) * w ^ expTwoPiIDeriv D * (expTwoPiIDeriv D + 1) ^ expTwoPiIDeriv D) 7 := ⟨le_affineLineGrading_of_le _ _ 7⟩
   beta_reduce at nm
   generalize F (F^[2] B) * w ^ expTwoPiIDeriv D * (expTwoPiIDeriv D + 1) ^ expTwoPiIDeriv D = n₀ at hScaleFirst eq nm hDivisor
   have hScaleIter : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) ((ack 5)^[8] (n₀ + expTwoPiIDeriv D + 16)) 10 := ⟨((ack_mono_right 6).le_iterate_of_le (fun y => ack_mono_left y
-    (by omega : 5 ≤ 6)) 8 _).trans ((ack_iterate_mono_index2 (by omega : 8 ≤ 9) _).trans ((g.le _).trans ((g.mono (o097893 (scaleOfGrowthBound g exists_model_with_given_periods) _ 9)).trans ((scaleOfGrowthBound g exists_model_with_given_periods).succ_of_scale_by_q 9).ge)))⟩
+    (by omega : 5 ≤ 6)) 8 _).trans ((ack_iterate_mono_index2 (by omega : 8 ≤ 9) _).trans ((g.le _).trans ((g.mono (le_affineLineGrading_of_le (scaleOfGrowthBound g exists_model_with_given_periods) _ 9)).trans ((scaleOfGrowthBound g exists_model_with_given_periods).succ_of_scale_by_q 9).ge)))⟩
   generalize (ack 5)^[8] (n₀ + expTwoPiIDeriv D + 16) = N₀ at hScaleIter nm
   obtain ⟨h, hh⟩ : ∃ h, h = m * (N₀ + 1) := ⟨_, rfl⟩
   have h1 : N₀ < h := hh ▸ Nat.le_mul_of_pos_left _ m0
-  have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) h 12 := ⟨hh ▸ o097893 _ _ 12⟩
+  have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) h 12 := ⟨hh ▸ le_affineLineGrading_of_le _ _ 12⟩
   have dec : ∀ j f, D.hFLe3 M (w * j) f → (∃ (m : ℕ) (d : Fin m → ℕ) (c : Fin m → MvPolynomial (Fin r) ℂ) (φ : Fin m → _ → ℂ),
       (∀ t, d t ≤ h ∧ (c t).IsHomogeneous (j - d t) ∧ D.hFLe3 M (w * d t) (φ t)) ∧ ∀ y ∈ D.X, f y = ∑ t, eval (z y) (c t) * φ t y) ∧
       ∃ R : MvPolynomial (Fin r) ℂ, R.IsHomogeneous (δ + j) ∧ ∀ y ∈ D.X, eval (z y) R = f y * eval (z y) 𝒟 := fun j f a => by
@@ -141,11 +141,11 @@ theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : Separatin
     have := (e1 t).2.1
     omega
   obtain ⟨r₀, r2, ⟨hRZero, a1, a2⟩, sp⟩ := hMax2 (hDim10 (w * h))
-  have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) r₀ 16 := ⟨r2.trans (o097893 _ _ 16)⟩
+  have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) r₀ 16 := ⟨r2.trans (le_affineLineGrading_of_le _ _ 16)⟩
   choose n n1 p p1 p2 using fun t => eq h _ (a1 t)
   choose R hSizeBound8 hVolumeBound using fun t => (dec h _ (a1 t)).2
   obtain ⟨N, hN⟩ : ∃ N, N = (n₀ + h + 1) * (n₀ + 1) := ⟨_, rfl⟩
-  have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) N 15 := ⟨hN ▸ o097893 _ _ 15⟩
+  have : levelPowerOperator (scaleOfGrowthBound g exists_model_with_given_periods) N 15 := ⟨hN ▸ le_affineLineGrading_of_le _ _ 15⟩
   have hNLt : ∀ t, (δ + h) * n t + (δ + h) + n t < N := fun t => by
     nlinarith [Nat.mul_le_mul (Nat.add_le_add_right hDivisor h) (n1 t), n1 t]
   have N2 : δ + h < N := by nlinarith [Nat.zero_le ((n₀ + h + 1) * n₀)]
@@ -157,7 +157,7 @@ theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : Separatin
   choose s s0 s1 using fun y : {y // fiberTranslationCentralizer D (F (F^[16] B)) y} => (va _ ((up 16 B le_rfl).trans (le_apply_of_ground_relation g _)) y y.2).2
   have hHomIff : ∀ j ≤ N, ∀ P : MvPolynomial (Fin r) ℂ, P.IsHomogeneous j → ((∀ y : D.X, eval (z y) P = 0) ↔ ∀ y, eval (s y • z y) P = 0) :=
     fun j l P a => ⟨fun e y => by rw [eval_smul_of_isHomogeneous11 a, e ⟨y, y.2.1.1⟩, mul_zero], fun e y => Q.growthBound_scale _ (up 16 B le_rfl) _ _
-      ((Nat.mul_le_mul_left w l).trans (o097893 (scaleOfGrowthBound g exists_model_with_given_periods) _ 16)) _ (subgroup_bound_mono hMain (o097893 (scaleOfGrowthBound g exists_model_with_given_periods) _ 16)) (mem_coefficientSpace_iff2.2 (S.ev a)) (fun y m =>
+      ((Nat.mul_le_mul_left w l).trans (le_affineLineGrading_of_le (scaleOfGrowthBound g exists_model_with_given_periods) _ 16)) _ (subgroup_bound_mono hMain (le_affineLineGrading_of_le (scaleOfGrowthBound g exists_model_with_given_periods) _ 16)) (mem_coefficientSpace_iff2.2 (S.ev a)) (fun y m =>
         (mul_eq_zero.1 ((eval_smul_of_isHomogeneous11 a _ _).symm.trans (e ⟨y, m⟩))).resolve_left (pow_ne_zero _ (s0 _))) y y.2⟩
   have t1 := fun t => (le_of_add_le_left (le_of_add_le_left (hNLt t).le))
   obtain ⟨⟨v₁, v₂, v₃⟩, v1, v2⟩ := (gammaLower.translateWitt (l := l) (x := fun y : D.X => z y) (p := (u₁, secondSeq, u₃)) ⟨fun e => d0.elim fun y m => m.2 (u1 ▸ e ⟨y, m.1⟩),
@@ -169,7 +169,7 @@ theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : Separatin
       refine congrArg _ (Finset.sum_congr rfl fun i _ => ?_)
       rw [show smooth_hypersurfaces_result ((n t - i) * h) _ = p t i from hMemCover2 t (i.castLE (l t)), ← pow_mul_pow_sub (eval (z y) 𝒟) i.2.le]
       ring⟩ t1 N2.le hHomIff).output (R := F^[26] B) ((scaleOfGrowthBound g exists_model_with_given_periods).exists_model_with_given_periods 26) ((Fintype.card_fin r).le.trans (r1.trans (ground_iterate_mono_index g (by omega) B)))
-    (o097893 (scaleOfGrowthBound g exists_model_with_given_periods) _ 26) (o097893 (scaleOfGrowthBound g exists_model_with_given_periods) _ 26) fun y i => s1 y i.1
+    (le_affineLineGrading_of_le (scaleOfGrowthBound g exists_model_with_given_periods) _ 26) (le_affineLineGrading_of_le (scaleOfGrowthBound g exists_model_with_given_periods) _ 26) fun y i => s1 y i.1
   obtain ⟨v3, hInitialBound, hValBound⟩ := v1.translateWitt (x' := fun y : D.X => z y) t1 N2.le fun j l P a => (hHomIff j l P a).symm
   replace v3 : ∃ y ∈ D.X, eval (z y) (smooth_hypersurfaces_result δ v₁) ≠ 0 := by simpa using v3
   have v6 : ∀ t, ∀ y ∈ D.X, ∀ τ, eval (z y) (smooth_hypersurfaces_result δ v₁) ≠ 0 → eval (z y) (smooth_hypersurfaces_result (δ + h) (v₂ t)) = τ * eval (z y) (smooth_hypersurfaces_result δ v₁) →
@@ -185,7 +185,7 @@ theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : Separatin
   have hLinIndep : LinearIndependentCoords D fun y t => η t y := Fintype.linearIndependent_iff.2 fun a e => congrFun (hInitialBound a fun y => by
     simpa [b2 _ _ y.2, ← mul_assoc, ← Finset.sum_mul] using Or.inl (by simpa using congrFun e y))
   have hSp := sp _ b1 hLinIndep
-  refine ⟨w * h, r₀, fun y t => η t y, (hh ▸ dvd_mul_right m _ : m ∣ h).mul_left w, o097893 (scaleOfGrowthBound g exists_model_with_given_periods) _ 99,
+  refine ⟨w * h, r₀, fun y t => η t y, (hh ▸ dvd_mul_right m _ : m ∣ h).mul_left w, le_affineLineGrading_of_le (scaleOfGrowthBound g exists_model_with_given_periods) _ 99,
     ⟨hLinIndep, S.wt hDistLe6 (by omega) b1 hSp fun j f a => (dec j f a).1⟩, fun B' b y k => ?_⟩
   obtain ⟨z0, σ, hSigma, σ1⟩ := va B' b y k
   obtain ⟨i, hi⟩ := Function.ne_iff.1 z0
@@ -193,8 +193,8 @@ theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : Separatin
   have normExponent : ∀ x j, x ≤ F^[j] B → j ≤ 33 → x ≤ F^[33] B' := fun x j a l => a.trans ((ground_iterate_monotone g j b).trans (ground_iterate_mono_index g l B'))
   refine ⟨fun o => pow_ne_zero h hi (by simp [e y k.1.1, show ∀ t, η t y = 0 from congrFun o]), σ ^ h, pow_ne_zero h hSigma, fun t =>
     weight_mono4 (exists_root_of_pow_eq (c := fun i : Fin (n t) => v₃ t (i.castLE (l t))) (x := σ • z y) (e := fun i => (n t - i) * h) (le_trans exists_model_with_given_periods (up 33 B' b))
-      ((Fintype.card_fin r).le.trans (normExponent _ 4 r1 (by omega))) (normExponent _ 15 (o097893 (scaleOfGrowthBound g exists_model_with_given_periods) _ 15) (by omega))
-      ((l t).trans (normExponent _ 15 (o097893 (scaleOfGrowthBound g exists_model_with_given_periods) _ 15) (by omega))) (fun q => weight_mono4 (v2 (.inr (.inr (t, q.1.castLE (l t), q.2))))
+      ((Fintype.card_fin r).le.trans (normExponent _ 4 r1 (by omega))) (normExponent _ 15 (le_affineLineGrading_of_le (scaleOfGrowthBound g exists_model_with_given_periods) _ 15) (by omega))
+      ((l t).trans (normExponent _ 15 (le_affineLineGrading_of_le (scaleOfGrowthBound g exists_model_with_given_periods) _ 15) (by omega))) (fun q => weight_mono4 (v2 (.inr (.inr (t, q.1.castLE (l t), q.2))))
         (normExponent _ 33 ((ack_le_iterate2 g 7 _).trans (Function.iterate_add_apply F 7 26 B).ge) le_rfl)) (fun q => weight_mono4 (σ1 q.1) (ground_iterate_mono_index g (by omega) B')) ?_)
       ((ack_le_iterate2 g 3 _).trans ((Function.iterate_add_apply F 3 33 B').ge.trans (ground_iterate_mono_index g (by omega) B')))⟩
   rw [← mul_zero ((σ ^ h) ^ n t), ← cut2 c ((first_height_le_second_height D).add_mem (homogeneous_pow3 (b1 t) (n t)).1.1 (adjustedPlaceLogSum _ fun i => (homogeneous_mul (S.ev (homogenize_isHomogeneous9 _ _))

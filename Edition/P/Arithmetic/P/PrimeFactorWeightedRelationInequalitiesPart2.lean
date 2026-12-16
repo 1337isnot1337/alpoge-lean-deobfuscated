@@ -15,8 +15,8 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace ArithmeticCore.E.Preliminaries
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
-open AuxiliaryTheory.EffectiveMixedShimuraModelForm.FinitePlace2 (supportFunction)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
+open AuxiliaryTheory.GrowthScaleModels.FinitePlace2 (supportFunction)
 
 namespace WeightedRelationEstimates
 

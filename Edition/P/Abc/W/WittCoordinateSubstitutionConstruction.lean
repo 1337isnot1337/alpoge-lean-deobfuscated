@@ -59,7 +59,7 @@ theorem coordinate_substitution : CoordinateSubstitutionSpec := by
       have h := FiltrationTransfer.hasWittDegreeBound_aeval SevenSlotEmbedding.filtration_mono zero_le_one hu
           (totalDegree_substPoly_le r v e l)
       simpa using h
-    have := SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) hzI hQ
+    have := SevenSlotEmbedding.ev_mem_weightAtMost (fun _ => le_rfl) hzI hQ
     push_cast at this
     exact this
   · intro P
@@ -81,7 +81,7 @@ theorem coordinate_substitution : CoordinateSubstitutionSpec := by
           (Finset.mem_univ e)]
       congr 1
       ring
-    have hrel : WittVector.truncate (m + 1) (evaluatedWittTriple p K r m v) =
+    have hrel : WittVector.truncate (m + 1) (evaluatedWittRelations p K r m v) =
         WittVector.truncate (m + 1) (aeval U (tripleForm r v)) -
           WittVector.truncate (m + 1) (z 1) ^ ((e : ℕ) + 1) * WittVector.truncate
               (m + 1) (z 2) := by

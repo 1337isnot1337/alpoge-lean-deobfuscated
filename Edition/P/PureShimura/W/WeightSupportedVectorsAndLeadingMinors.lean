@@ -141,11 +141,11 @@ theorem IsGoodRing.exists_power_series_correction (γ : IsGoodRing H R) (hm : ha
 theorem sum_eq_sum_nonneg_of_vanish_negative (f : Fin n → R) (e : ∀ b, H.wt b ∈ positiveHalfspace (-ν) → f b = 0) : ∑ b, f b = ∑ b : {b // 0 ≤ H.wt b ⬝ᵥ ν}, f b := by
   rw [← Fintype.sum_subtype_add_sum_subtype (fun b => 0 ≤ H.wt b ⬝ᵥ ν) f,
     Finset.sum_eq_zero fun (b : {b // ¬0 ≤ H.wt b ⬝ᵥ ν}) _ => e b (by simpa [positiveHalfspace] using b.2), add_zero]
-theorem o097893 {v : Fin l → ℤ} : v ∉ positiveHalfspace (-ν) ↔ 0 ≤ v ⬝ᵥ ν := by simp [positiveHalfspace]
+theorem not_mem_positiveHalfspace_neg_iff {v : Fin l → ℤ} : v ∉ positiveHalfspace (-ν) ↔ 0 ≤ v ⬝ᵥ ν := by simp [positiveHalfspace]
 theorem lead_mul (e : g ∈ PrimeFieldClosure2 H R (positiveHalfspace (-ν)) ∨ g' ∈ PrimeFieldClosure2 H R (positiveHalfspace (-ν))ᶜ) : lead H ν (g * g') = lead H ν g * lead H ν g' := by
   rw [lead, lead, lead, ← det_mul]
-  exact congrArg _ (Matrix.ext fun a b => sum_eq_sum_nonneg_of_vanish_negative _ fun c f => e.elim (fun e => mul_eq_zero_of_left (mem_stabilizer_iff_entries_zero.1 e _ _ (o097893.2 a.2) f) _)
-    fun e => mul_eq_zero_of_right _ (mem_stabilizer_iff_entries_zero.1 e _ _ (not_not.2 f) (o097893.2 b.2)))
+  exact congrArg _ (Matrix.ext fun a b => sum_eq_sum_nonneg_of_vanish_negative _ fun c f => e.elim (fun e => mul_eq_zero_of_left (mem_stabilizer_iff_entries_zero.1 e _ _ (not_mem_positiveHalfspace_neg_iff.2 a.2) f) _)
+    fun e => mul_eq_zero_of_right _ (mem_stabilizer_iff_entries_zero.1 e _ _ (not_not.2 f) (not_mem_positiveHalfspace_neg_iff.2 b.2)))
 theorem lead_one : lead H ν (1 : SquareMatrix n R) = 1 := by rw [lead, submatrix_one _ Subtype.val_injective, det_one]
 theorem isUnit_lead (e : g * g' = 1) (f : g ∈ PrimeFieldClosure2 H R (positiveHalfspace (-ν)) ∨ g ∈ PrimeFieldClosure2 H R (positiveHalfspace (-ν))ᶜ) : IsUnit (lead H ν g) :=
   f.elim (fun f => IsUnit.of_mul_eq_one _ (by rw [← lead_mul (Or.inl f), e, lead_one]))
@@ -160,12 +160,12 @@ theorem IsGoodRing.hundred_le_lam (γ : IsGoodRing H R) (hm : harm H.L g) (e : g
       (fun i : {b // 0 ≤ H.wt b ⬝ᵥ ν} => i.1) *ᵥ fun b => y b) a := fun y p a => sum_eq_sum_nonneg_of_vanish_negative _ fun b f => mul_eq_zero_of_right _ (p b (not_not.2 f))
   obtain ⟨u, u1, u', hLeMul3, hWeightOne2, k1_2, k2⟩ := γ.exists_power_series_correction (ν := -ν) hm e hs (fun v => by
       obtain ⟨y, hy⟩ := mulVec_surjective_iff_isUnit.2 l1 fun b => v b
-      have p : (fun b => if f : 0 ≤ H.wt b ⬝ᵥ ν then y ⟨b, f⟩ else 0) ∈ supportedOn2 H R (positiveHalfspace (-ν))ᶜ := fun b f => dif_neg (mt o097893.2 f)
-      refine ⟨_, p, fun a f => sub_eq_zero.2 ((hMulVecEqSubmatrix _ p ⟨a, o097893.1 f⟩).trans ?_)⟩
+      have p : (fun b => if f : 0 ≤ H.wt b ⬝ᵥ ν then y ⟨b, f⟩ else 0) ∈ supportedOn2 H R (positiveHalfspace (-ν))ᶜ := fun b f => dif_neg (mt not_mem_positiveHalfspace_neg_iff.2 f)
+      refine ⟨_, p, fun a f => sub_eq_zero.2 ((hMulVecEqSubmatrix _ p ⟨a, not_mem_positiveHalfspace_neg_iff.1 f⟩).trans ?_)⟩
       rw [show (fun b : {b // 0 ≤ H.wt b ⬝ᵥ ν} => _) = y from funext fun b => dif_pos b.2]
       exact congrFun hy _)
     fun y p q => eq_zero_of_mem_support_and_compl (fun a f => congrFun (mulVec_injective_of_isUnit l1 (a₁ := fun b => y b) (a₂ := 0) (funext fun b => by
-      rw [← hMulVecEqSubmatrix y p, mulVec_zero]; exact q b (o097893.2 b.2))) ⟨a, o097893.1 f⟩) p
+      rw [← hMulVecEqSubmatrix y p, mulVec_zero]; exact q b (not_mem_positiveHalfspace_neg_iff.2 b.2))) ⟨a, not_mem_positiveHalfspace_neg_iff.1 f⟩) p
   have m1 := (γ.mem_upper_iff.1 u1).1.mul hm
   have e1 : u * g * (g' * u') = 1 := by rw [mul_assoc, ← mul_assoc g, e, one_mul, hWeightOne2]
   have e2 := mul_eq_one_comm.1 e1
@@ -198,7 +198,7 @@ theorem TaggedIndex.hCardT (γ : TaggedIndex H R) {A : Subring R} {u' m : Square
   have k2 := (mem_stabilizers_of_nonneg_graded (γ.upper_mem_nonneg_graded hu')).2
   rw [lead_mul (Or.inr k2), lead_mul (Or.inl k1_2)]
   exact ((isUnit_lead (γ.exists_inv_mem hu).choose_spec.2.1 (Or.inl k1_2)).mul (isUnit_lead hm.exists_right_inv.choose_spec (Or.inl
-    (mem_stabilizer_iff_entries_zero.2 fun a b p q => e a b fun t => (o097893.1 p).not_gt (Int.sign_eq_neg_one_iff_neg.1 (t.trans
+    (mem_stabilizer_iff_entries_zero.2 fun a b p q => e a b fun t => (not_mem_positiveHalfspace_neg_iff.1 p).not_gt (Int.sign_eq_neg_one_iff_neg.1 (t.trans
       (Int.sign_eq_neg_one_of_neg (by simpa [positiveHalfspace] using q)))))))).mul (isUnit_lead (γ.exists_inv_mem hu').choose_spec.2.1 (Or.inr k2))
 
 theorem ad_eq_diagonal_of_weight_zero (hy : y ∈ supportedOn2 H R {0}) : ad H.L R y = diagonal fun a => ∑ i, y i * H.L.c i a a := by

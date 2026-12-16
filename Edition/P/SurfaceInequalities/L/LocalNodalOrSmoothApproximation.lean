@@ -7,7 +7,7 @@ localizations, reductions and étale coordinate charts.
 import P.SurfaceInequalities.J.JacobianConstraintMatrixDerivations
 
 noncomputable section
-namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.bmy_inequality_of_estimates
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.fibre_identities_of_node_criteria
 open standard_node_properties MvPolynomial SmoothCurveData
 open scoped TensorProduct
 set_option linter.unusedSectionVars false
@@ -194,4 +194,4 @@ theorem SingularEtaleHypersurfaceChart.controlled_approx_of_node_at_origin (hW :
     rw [map_mul, mul_smul]
     exact hAnnihilator _
 
-end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.bmy_inequality_of_estimates
+end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.fibre_identities_of_node_criteria

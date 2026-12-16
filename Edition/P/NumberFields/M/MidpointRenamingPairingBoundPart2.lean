@@ -12,25 +12,25 @@ import P.Auxiliary.M.MetricConeInnerProductsAndAddition
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
 
 namespace LocalPairingBoundOfApproxInvariance
 variable {A : LocalExpansionData} {q : Nat.Primes}
 theorem midpoint_pairing_lower_bound (midpoint : BusemannDistance) {c : ℝ} (slotDegree : LocalFiltrationValueLaws A c) {U T : A.M.F} {h : finiteRenamingGroup} {R N : ℕ} {μ : ℝ≥0}
     {B θ η ε : ℝ} (fin : A.isFiniteBasic U) (component2 : LocalModels.IsIntegerStep U R) (hθ : 0 < θ) (hθ₁ : θ ≤ 1) (hN : (N : ℝ) * θ ^ 4 = 1)
-    (hB : μ * norm2 U.center2 ≤ B) (hη : μ * η ≤ B ^ 2 * θ ^ 4 / 2) (c₁ : A.B.mapVector q ((N : ℝ≥0) • U) (h • U) ≤ η)
+    (hB : μ * norm2 U.centerByFirstMoment ≤ B) (hη : μ * η ≤ B ^ 2 * θ ^ 4 / 2) (c₁ : A.B.mapVector q ((N : ℝ≥0) • U) (h • U) ≤ η)
     (c₂ : A.B.mapVector q ((N : ℝ≥0) • h • U) U ≤ η) (hT : dist T (h • T) ≤ ε) :
-    (A.bracket2 q).b T ((A.bracket2 q).nu2 (μ • U)) - ε * B - 2 * θ * B * norm2 T.center2 ≤
-      (A.bracket2 q).b T ((A.bracket2 q).nu2 ((2⁻¹ * μ) • (U ⊞₂ h • U))) := by
+    (A.bracket2 q).b T ((A.bracket2 q).centeredLift (μ • U)) - ε * B - 2 * θ * B * norm2 T.centerByFirstMoment ≤
+      (A.bracket2 q).b T ((A.bracket2 q).centeredLift ((2⁻¹ * μ) • (U ⊞₂ h • U))) := by
   have hNPos : 0 < N := Nat.pos_of_ne_zero fun e => by simp [e] at hN
-  have s0 : 0 ≤ μ * norm2 U.center2 := mul_nonneg μ.2 (normOf_nonneg _)
+  have s0 : 0 ≤ μ * norm2 U.centerByFirstMoment := mul_nonneg μ.2 (normOf_nonneg _)
   have importedConstantZero : 0 ≤ B := s0.trans hB
-  have hNuEquivariant : ∀ y z : A.M.F, (A.bracket2 q).nu2 (h • y) = h • (A.bracket2 q).nu2 y ∧
-      (A.bracket2 q).b (h • z) (h • (A.bracket2 q).nu2 y) = (A.bracket2 q).b z ((A.bracket2 q).nu2 y) := fun y z => A.placeData_actOn q h y z _
-  have norm : norm2 (h • U).center2 = norm2 U.center2 := by
-    rw [← (A.bracket2 q).dist_center_origin, ← (A.bracket2 q).dist_center_origin, (hNuEquivariant U U).1, ← _root_.dist_smul h ((A.bracket2 q).nu2 U),
-      (A.height_smul_origin_fixed q h ImportedChain.o).2]
-  have cross : ∀ w Θ : A.M.F, A.isFiniteBasic w → A.isFiniteBasic Θ → LocalModels.IsIntegerStep w R → LocalModels.IsIntegerStep Θ R → norm2 Θ.center2 = norm2 U.center2 →
+  have hNuEquivariant : ∀ y z : A.M.F, (A.bracket2 q).centeredLift (h • y) = h • (A.bracket2 q).centeredLift y ∧
+      (A.bracket2 q).b (h • z) (h • (A.bracket2 q).centeredLift y) = (A.bracket2 q).b z ((A.bracket2 q).centeredLift y) := fun y z => A.placeData_actOn q h y z _
+  have norm : norm2 (h • U).centerByFirstMoment = norm2 U.centerByFirstMoment := by
+    rw [← (A.bracket2 q).dist_centeredLift_origin, ← (A.bracket2 q).dist_centeredLift_origin, (hNuEquivariant U U).1, ← _root_.dist_smul h ((A.bracket2 q).centeredLift U),
+      (A.height_smul_origin_fixed q h IntegrableChain.o).2]
+  have cross : ∀ w Θ : A.M.F, A.isFiniteBasic w → A.isFiniteBasic Θ → LocalModels.IsIntegerStep w R → LocalModels.IsIntegerStep Θ R → norm2 Θ.centerByFirstMoment = norm2 U.centerByFirstMoment →
       A.B.mapVector q ((N : ℝ≥0) • w) Θ ≤ η → A.B.localPairingDefect q (μ • Θ) (μ • w) ≤ B ^ 2 * θ ^ 4 := fun w Θ f f' l l' e hc => by
     refine (slotDegree.cross q w Θ R N μ f f' l l' hNPos).trans ?_
     have inv : (2 * N : ℝ)⁻¹ = θ ^ 4 / 2 := inv_eq_of_mul_eq_one_right (by linarith)
@@ -39,23 +39,23 @@ theorem midpoint_pairing_lower_bound (midpoint : BusemannDistance) {c : ℝ} (sl
     rw [e, div_eq_mul_inv, inv]
     linarith
   have main := midpoint (A.bracket2 q) (μ • U) (μ • h • U) T _
-    (cross U (h • U) fin (fin.modularAction h) component2 (FiltrationApproximation.isIntegerStep_modularAction component2 h) norm c₁)
-    (cross (h • U) U (fin.modularAction h) fin (FiltrationApproximation.isIntegerStep_modularAction component2 h) component2 rfl c₂)
-  have err : √(2 * (B ^ 2 * θ ^ 4) + norm2 (μ • U).center2 * √(B ^ 2 * θ ^ 4)) ≤ 2 * θ * B := by
-    rw [show B ^ 2 * θ ^ 4 = (B * θ ^ 2) ^ 2 by ring, Real.sqrt_sq (by positivity), Filtration2.truncation_smul, normOf_smul]
+    (cross U (h • U) fin (fin.modularAction h) component2 (FiltrationApproximation.isIntegerStep_actOn component2 h) norm c₁)
+    (cross (h • U) U (fin.modularAction h) fin (FiltrationApproximation.isIntegerStep_actOn component2 h) component2 rfl c₂)
+  have err : √(2 * (B ^ 2 * θ ^ 4) + norm2 (μ • U).centerByFirstMoment * √(B ^ 2 * θ ^ 4)) ≤ 2 * θ * B := by
+    rw [show B ^ 2 * θ ^ 4 = (B * θ ^ 2) ^ 2 by ring, Real.sqrt_sq (by positivity), Filtration2.centerByFirstMoment_smul, normOf_smul]
     refine Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩
     have h₁ := mul_le_mul_of_nonneg_right hB (show 0 ≤ B * θ ^ 2 by positivity)
     have h₂ := mul_le_mul_of_nonneg_left (pow_le_one₀ hθ.le hθ₁ (n := 2)) (show 0 ≤ (θ * B) ^ 2 by positivity)
     nlinarith [sq_nonneg (θ * B)]
   have swap : (μ • h • U : A.M.F) = h • μ • U := (A.toEquivariantModel.actOn_smul h μ U).symm
-  have hAbsBound := (abs_le.1 (((A.bracket2 q).center_properties T (h • T)).2.2.2.2 ((A.bracket2 q).nu2 (μ • h • U)) ImportedChain.o
-    ((A.bracket2 q).center_properties _ T).2.1 (A.bracket2 q).height_origin)).1
-  rw [(A.bracket2 q).busemann_origin, (A.bracket2 q).busemann_origin, (A.bracket2 q).dist_center_origin, Filtration2.truncation_smul, normOf_smul, norm] at hAbsBound
-  have hBInvariant : (A.bracket2 q).b (h • T) ((A.bracket2 q).nu2 (μ • h • U)) = (A.bracket2 q).b T ((A.bracket2 q).nu2 (μ • U)) := by
+  have hAbsBound := (abs_le.1 (((A.bracket2 q).centeredLift_bounds T (h • T)).2.2.2.2 ((A.bracket2 q).centeredLift (μ • h • U)) IntegrableChain.o
+    ((A.bracket2 q).centeredLift_bounds _ T).2.1 (A.bracket2 q).height_origin)).1
+  rw [(A.bracket2 q).busemann_origin, (A.bracket2 q).busemann_origin, (A.bracket2 q).dist_centeredLift_origin, Filtration2.centerByFirstMoment_smul, normOf_smul, norm] at hAbsBound
+  have hBInvariant : (A.bracket2 q).b (h • T) ((A.bracket2 q).centeredLift (μ • h • U)) = (A.bracket2 q).b T ((A.bracket2 q).centeredLift (μ • U)) := by
     rw [swap, (hNuEquivariant (μ • U) T).1, (hNuEquivariant (μ • U) T).2]
-  have prod := mul_le_mul ((Filtration2.dist_truncation_le (L := A.M.Sub Unit) A.mass2 T (h • T)).trans hT) hB s0 (dist_nonneg.trans hT)
+  have prod := mul_le_mul ((Filtration2.dist_centerByFirstMoment_le (L := A.M.Sub Unit) A.mass2 T (h • T)).trans hT) hB s0 (dist_nonneg.trans hT)
   have e0 := mul_nonneg (dist_nonneg.trans hT) importedConstantZero
-  have := mul_le_mul_of_nonneg_left err (normOf_nonneg T.center2)
+  have := mul_le_mul_of_nonneg_left err (normOf_nonneg T.centerByFirstMoment)
   rw [mul_smul, smul_box μ]
   linarith
 end LocalPairingBoundOfApproxInvariance
@@ -78,7 +78,7 @@ theorem midpoint_averaging_reduction : frobeniusValueBoundReduction := by
   have hLamLeQPow : K.lam ≤ (K.Q : ℝ) ^ 21 * K.lam := le_mul_of_one_le_left hLamPos.le (hN.one_le_lam_pow 21)
   have root : ∀ l : ℕ, (1 : ℝ) ≤ √2 ^ l ∧ √2 ^ l * √2 ^ l = 2 ^ l := fun l =>
     ⟨one_le_pow₀ (Real.one_le_sqrt.2 one_le_two), by rw [← mul_pow, Real.mul_self_sqrt zero_le_two]⟩
-  have size : ∀ l ≤ K.j₀, ((2⁻¹ ^ l * m : ℝ≥0) : ℝ) * norm2 (R.U l).center2 ≤ m * (g / √2 ^ l + 2 * K.invLogPow 60) := fun l hl => by
+  have size : ∀ l ≤ K.j₀, ((2⁻¹ ^ l * m : ℝ≥0) : ℝ) * norm2 (R.U l).centerByFirstMoment ≤ m * (g / √2 ^ l + 2 * K.invLogPow 60) := fun l hl => by
     have s0 := one_pos.trans_le (root l).1
     refine (mul_le_mul_of_nonneg_left (hRSpec l hl).2 (NNReal.coe_nonneg _)).trans_eq ?_
     push_cast
@@ -100,13 +100,13 @@ theorem midpoint_averaging_reduction : frobeniusValueBoundReduction := by
     have h₅ := mul_le_mul h₁ hN.eta_le_one K.S.inv_sq_pos.le (zero_le_one.trans m1)
     rw [h₂]
     nlinarith
-  have steps : ∀ l ≤ K.j₀, (A.bracket2 q).b T (R.point2 q m) - l * (ε * B + 2 * θ * B * norm2 T.center2) ≤
-      (A.bracket2 q).b T ((A.bracket2 q).nu2 ((2⁻¹ ^ l * m : ℝ≥0) • R.U l)) := fun l hl => by
+  have steps : ∀ l ≤ K.j₀, (A.bracket2 q).b T (R.point2 q m) - l * (ε * B + 2 * θ * B * norm2 T.centerByFirstMoment) ≤
+      (A.bracket2 q).b T ((A.bracket2 q).centeredLift ((2⁻¹ ^ l * m : ℝ≥0) • R.U l)) := fun l hl => by
     induction l with
     | zero => simp [u₀, boundedProductExpansion.point2]
     | succ l ih =>
       have lt : l < K.j₀ := hl
-      have bound : ((2⁻¹ ^ l * m : ℝ≥0) : ℝ) * norm2 (R.U l).center2 ≤ B := by
+      have bound : ((2⁻¹ ^ l * m : ℝ≥0) : ℝ) * norm2 (R.U l).centerByFirstMoment ≤ B := by
         refine (size l lt.le).trans (hB ▸ mul_le_mul_of_nonneg_left ?_ (zero_le_one.trans m1))
         linarith [div_le_self hWeightNonneg (root l).1]
       have step := LocalPairingBoundOfApproxInvariance.midpoint_pairing_lower_bound midpoint K.S.additionLawsExistIff.twist (hRSpec l lt.le).1.1 (hRSpec l lt.le).1.2.1 hThetaPos
@@ -114,8 +114,8 @@ theorem midpoint_averaging_reduction : frobeniusValueBoundReduction := by
         (by rw [hθ]; push_cast; field_simp) bound (eta l) (hG.merge l lt).1 (hG.merge l lt).2 (hT l lt)
       rw [succ, pow_succ', mul_assoc (2⁻¹ : ℝ≥0), Nat.cast_succ]
       linarith [ih lt.le]
-  have last := (abs_le.1 ((A.bracket2 q).abs_busemann_le T ((A.bracket2 q).nu2 ((2⁻¹ ^ K.j₀ * m : ℝ≥0) • R.U K.j₀)))).2
-  rw [(A.bracket2 q).dist_center_origin, Filtration2.truncation_smul, normOf_smul] at last
+  have last := (abs_le.1 ((A.bracket2 q).abs_busemann_le T ((A.bracket2 q).centeredLift ((2⁻¹ ^ K.j₀ * m : ℝ≥0) • R.U K.j₀)))).2
+  rw [(A.bracket2 q).dist_centeredLift_origin, Filtration2.centerByFirstMoment_smul, normOf_smul] at last
   have deep : (K.Q : ℝ) ^ 21 ≤ √2 ^ K.j₀ := by
     refine (mul_self_le_mul_self_iff (by positivity) (by positivity)).2 ?_
     rw [(root _).2, ← pow_add]
@@ -125,14 +125,14 @@ theorem midpoint_averaging_reduction : frobeniusValueBoundReduction := by
       rw [div_le_iff₀ (one_pos.trans_le (root _).1)]
       nlinarith
     linarith
-  have hTSpec := normOf_nonneg T.center2
+  have hTSpec := normOf_nonneg T.centerByFirstMoment
   have hJ0LeQSq : (K.j₀ : ℝ) ≤ (K.Q : ℝ) ^ 2 := by exact_mod_cast hN.depth.2.2
   have importedConstantZero : 0 ≤ B := hB ▸ by positivity
-  have tot : (A.bracket2 q).b T (R.point2 q m) ≤ m * ((K.lam + 2 * K.invLogPow 2) * norm2 T.center2 + (K.Q : ℝ) ^ 23 * K.lam * ε) := by
+  have tot : (A.bracket2 q).b T (R.point2 q m) ≤ m * ((K.lam + 2 * K.invLogPow 2) * norm2 T.centerByFirstMoment + (K.Q : ℝ) ^ 23 * K.lam * ε) := by
     have h₁ := mul_le_mul_of_nonneg_left ((size _ le_rfl).trans (mul_le_mul_of_nonneg_left small (zero_le_one.trans m1))) hTSpec
-    have h₂ := mul_le_mul_of_nonneg_right hJ0LeQSq (show 0 ≤ ε * B + 2 * θ * B * norm2 T.center2 by positivity)
-    have h₃ : (K.Q : ℝ) ^ 2 * (ε * B + 2 * θ * B * norm2 T.center2) =
-        m * (2 * K.invLogPow 2 * norm2 T.center2 + (K.Q : ℝ) ^ 23 * K.lam * ε) := by
+    have h₂ := mul_le_mul_of_nonneg_right hJ0LeQSq (show 0 ≤ ε * B + 2 * θ * B * norm2 T.centerByFirstMoment by positivity)
+    have h₃ : (K.Q : ℝ) ^ 2 * (ε * B + 2 * θ * B * norm2 T.centerByFirstMoment) =
+        m * (2 * K.invLogPow 2 * norm2 T.centerByFirstMoment + (K.Q : ℝ) ^ 23 * K.lam * ε) := by
       rw [hB, hθ, ValueContext.Admissible6.invLogPow_eq]
       field_simp
       ring
@@ -146,12 +146,12 @@ theorem midpoint_averaging_reduction : frobeniusValueBoundReduction := by
     have h₄ := mul_le_mul_of_nonneg_right (hN.hundred_mul_invLogPow_le (i := 11) (j := 15) (by norm_num)) hN.j_pos.le
     have h₅ := mul_pos (hN.errorBound_pos 11) hN.j_pos
     linarith
-  calc _ ≤ Real.log (q : ℕ) * (m * ((K.lam + 2 * K.invLogPow 2) * norm2 T.center2 + (K.Q : ℝ) ^ 23 * K.lam * ε)) :=
+  calc _ ≤ Real.log (q : ℕ) * (m * ((K.lam + 2 * K.invLogPow 2) * norm2 T.centerByFirstMoment + (K.Q : ℝ) ^ 23 * K.lam * ε)) :=
         mul_le_mul_of_nonneg_left tot (Real.log_natCast_nonneg _)
-    _ ≤ K.L * ((K.lam + 2 * K.invLogPow 2) * norm2 T.center2 + (K.Q : ℝ) ^ 23 * K.lam * ε) := by
+    _ ≤ K.L * ((K.lam + 2 * K.invLogPow 2) * norm2 T.centerByFirstMoment + (K.Q : ℝ) ^ 23 * K.lam * ε) := by
         rw [← mul_assoc, mul_comm _ (m : ℝ)]
         exact mul_le_mul_of_nonneg_right hMLogLeL (by positivity)
-    _ = K.L * (K.lam + 2 * K.invLogPow 2) * norm2 T.center2 + (K.Q : ℝ) ^ 10 * K.lam * K.J * ε := by
+    _ = K.L * (K.lam + 2 * K.invLogPow 2) * norm2 T.centerByFirstMoment + (K.Q : ℝ) ^ 10 * K.lam * K.J * ε := by
         rw [← hN.Q_pow_thirteen_mul_L]
         ring
     _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_right fst hTSpec) le_rfl

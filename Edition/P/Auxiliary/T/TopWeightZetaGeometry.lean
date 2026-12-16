@@ -13,7 +13,7 @@ import P.PrimeCoordinates.S.SignedDigitExpansionPartitions
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates
+namespace AuxiliaryTheory.GrowthScaleModels.UniformCoordinates
 open MetricCone PrimeCoordinates
 
 section Weights
@@ -199,4 +199,4 @@ theorem zeta_sum_shear {A B : SampleDomain → ZMod (p ^ n)} (hu : Uniform2 (pai
   rw [l₁, l₂, this]
 end Two
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates
+end AuxiliaryTheory.GrowthScaleModels.UniformCoordinates

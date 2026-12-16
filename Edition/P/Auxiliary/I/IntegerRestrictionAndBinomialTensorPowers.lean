@@ -158,7 +158,7 @@ theorem boundedExpansion_zero_acc_tensorPow [Nonempty V] (S : (∀ v, X v) → �
     (h0 : T ≠ 0) (k : ℕ) (θ : ℝ) : BoundedExpansion θ 0 (Fintype.card (∀ v, X v)) (coeffAbsSum2 T ^ k) S (scale2 k T) := by
   classical
   have hq : ∀ x₀ : ∀ v, X v, HeightRestricts (coeffAbsSum2 T ^ k) (fun x => if x = x₀ then 1 else 0) (scale2 k T) :=
-    fun x₀ => IntRestricts.intRestricts_trans (IntRestricts.sub2 (T := scale2 0 T) (fun v y => if y = x₀ v then 1 else 0)
+    fun x₀ => IntRestricts.trans_height_restriction (IntRestricts.sub2 (T := scale2 0 T) (fun v y => if y = x₀ v then 1 else 0)
       (fun _ _ => Fin.elim0) fun x => by
       simp [apply_ite Int.cast, Fintype.prod_boole, scale2, funext_iff])
       (by simpa [coeffAbsSum2] using HeightRestricts.power_le_power hT h0 (fun y => single_le_sum (f := fun y => |(T y : ℝ)|)

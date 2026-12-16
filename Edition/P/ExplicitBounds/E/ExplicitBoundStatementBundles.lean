@@ -1,6 +1,6 @@
 /- Reading edition
-Assembles the general estimates for modular and filtration approximations into one
-conjunction and the two estimates under scale hypotheses into another.
+Bundles 33 modular, filtration, tower and integer-step laws into generalApproximationStatements,
+and two scale-hypothesis laws into scaleApproximationStatements.
 -/
 
 import P.ExplicitBounds.M.ModularApproximationExistence
@@ -18,7 +18,7 @@ noncomputable section
 
 namespace ArithBounds.TowerApproximation2
 
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 def generalApproximationStatements : Prop :=
   modApproxOfProductUniform ∧ modApproxLinearUpdate ∧ modApproxMatrixImage ∧ filtrationReductionBounds ∧ towerEntropyBound ∧

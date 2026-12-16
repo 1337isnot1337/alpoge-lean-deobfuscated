@@ -96,23 +96,23 @@ theorem embedding_bounds_exist (x : OptimalSubvarietyInputs) (γ : GroundRelatio
   obtain ⟨r, hRSpec, χ, p, S, hSlotLabels⟩ := exists_bounded_characters (s.exists_model_with_given_periods 15) h
   replace hSlotLabels := hasBoundedCoords_mono hSlotLabels (st 20 (by omega))
   have : levelPowerOperator s n 0 := ⟨(hB 0).1⟩
-  have : levelPowerOperator s r 1 := ⟨hRSpec.trans (o097893 s _ _)⟩
+  have : levelPowerOperator s r 1 := ⟨hRSpec.trans (le_affineLineGrading_of_le s _ _)⟩
   obtain ⟨_, _⟩ := certificateBoxes (s := ackScale 0 (s.exists_model_with_given_periods 20)) (hB 20) le_rfl
-  have : levelPowerOperator (ackScale 0 (s.exists_model_with_given_periods 20)) r 0 := ⟨o097893 s _ 20⟩
+  have : levelPowerOperator (ackScale 0 (s.exists_model_with_given_periods 20)) r 0 := ⟨le_affineLineGrading_of_le s _ 20⟩
   have : smallCols ℚ (ackScale 0 (s.exists_model_with_given_periods 20)) χ 0 := ⟨hSlotLabels⟩
   obtain ⟨g, hGSpec, k, rfl, hWidthFactor⟩ := exists_bounded_symplectic_data (s := ackScale 0 (s.exists_model_with_given_periods 20)) h χ p
-  have : levelPowerOperator s g 2 := ⟨hGSpec.trans (o097893 s _ _)⟩
-  have : levelPowerOperator (hcLe3 (s.exists_model_with_given_periods 22)) g 0 := ⟨o097893 s _ 22⟩
-  have : levelPowerOperator (hcLe3 (s.exists_model_with_given_periods 22)) r 0 := ⟨o097893 s _ 22⟩
+  have : levelPowerOperator s g 2 := ⟨hGSpec.trans (le_affineLineGrading_of_le s _ _)⟩
+  have : levelPowerOperator (hcLe3 (s.exists_model_with_given_periods 22)) g 0 := ⟨le_affineLineGrading_of_le s _ 22⟩
+  have : levelPowerOperator (hcLe3 (s.exists_model_with_given_periods 22)) r 0 := ⟨le_affineLineGrading_of_le s _ 22⟩
   have : smallCols ℚ (hcLe3 (s.exists_model_with_given_periods 22)) k.χ 0 := ⟨hasBoundedCoords_mono hSlotLabels s.up⟩
   have : ∀ j, smallCols ℚ (hcLe3 (s.exists_model_with_given_periods 22)) (k.F j) 0 := fun j => ⟨hasBoundedCoords_mono (hWidthFactor j).1.al ((ack_iterate_le_ack_succ_add 4 _ _).trans
-    ((ack_le_ack (by omega) (o097893 s (s.affineLineGrading 20 + (20 * (r * n) + 20)) 21)).trans (st (j := 1) 22 (by omega))))⟩
+    ((ack_le_ack (by omega) (le_affineLineGrading_of_le s (s.affineLineGrading 20 + (20 * (r * n) + 20)) 21)).trans (st (j := 1) 22 (by omega))))⟩
   have hKBound := bounded_section_of_symplectic_data (s := hcLe3 (s.exists_model_with_given_periods 22)) k fun j => (hWidthFactor j).2
-  obtain ⟨⟨_, IsDirectSumDecomposition, E, ρ, π, e, sg, pr⟩, rfl, hRefinedSpec⟩ := main_reduction g ⟨m, L', _, a.periodPoints2 h⟩ _ (o097893 s _ 8) ⟨s.exists_model_with_given_periods 8, small_lie_mono c1 s.up, hOrderSpec⟩
+  obtain ⟨⟨_, IsDirectSumDecomposition, E, ρ, π, e, sg, pr⟩, rfl, hRefinedSpec⟩ := main_reduction g ⟨m, L', _, a.periodPoints2 h⟩ _ (le_affineLineGrading_of_le s _ 8) ⟨s.exists_model_with_given_periods 8, small_lie_mono c1 s.up, hOrderSpec⟩
   obtain ⟨ε, e1, e2⟩ := copyIndex x.G.f.hCoefficientNorm x.l.hML2 x.l.hSymmetricInput x.l.hMFourth h hWitness hs a k S p (sg := sg) (pr := pr)
     (connectedComponentIn_eq ((mem_hermitian_domain_iff_exists_period h₀ hWitness hs).2 ⟨y, q, _, hWitness, _, hs, rfl⟩))
   have := fun i : Fin n => (inferInstance : smallCols ℚ (hcLe3 (s.exists_model_with_given_periods 22)) (Pi.single i 1 : Vec2 n ℚ) 1)
-  refine ⟨g, r, _, _, ε, hB _, o097893 s _ _, bounded_mono241 hRefinedSpec ((hFShift 8).trans_le s.up), fun i j => (congrArg (flagWeightsSatisfy _ <| · i j) e2).mpr (alg_bound_mono (c2 (i, j, ())) s.up),
+  refine ⟨g, r, _, _, ε, hB _, le_affineLineGrading_of_le s _ _, bounded_mono241 hRefinedSpec ((hFShift 8).trans_le s.up), fun i j => (congrArg (flagWeightsSatisfy _ <| · i j) e2).mpr (alg_bound_mono (c2 (i, j, ())) s.up),
     fun i => (congrArg (fun f : _ →ₗ[ℚ] _ => ReducedFourVertexData _ (f _)) e1).mpr (reducedFourVertexData_mono (hKBound _).2 (st 99 (by omega))),
     Submodule.map_le_iff_le_comap.2 ((hB 22).2.2.2.trans (Submodule.span_le.2 fun z o => ?_))⟩
   have : smallCols ℚ (hcLe3 (s.exists_model_with_given_periods 22)) z 1 := ⟨hasBoundedCoords_mono (bounded_coords_of_height o.2) (P.le_ack_iterate2 1 _)⟩

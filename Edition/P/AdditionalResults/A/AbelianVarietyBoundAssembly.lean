@@ -63,11 +63,11 @@ namespace TorsionPoints2
 theorem base_input : ApproximationStatement := P.base_input_of_profinite_integers
 theorem base_consequence : CyclicIsogenyBounds := P.base_consequence_proof base_input
 theorem paired_base_condition : EndomorphismStability := P.stability_properties_of_base base_input base_consequence
-theorem common_input : AlgebraicExtensionZeroBound := P.adjoin_eq_ev base_input
+theorem common_input : IntegralAdjointsAndTraceNondegeneracy := P.integral_adjoints_and_trace_nondegeneracy_of_base base_input
 theorem left_common_condition : IndexBoundStatement := P.left_common_of_level_four_rigidity base_input base_consequence common_input
 theorem shared_intermediate : StableSublatticeRealization := P.shared_intermediate_of_base base_input
 theorem left_intermediate_consequence : KeyVanishingStatement := P.change_support_weight_bound shared_intermediate
-theorem right_common_condition : HomLiftingFromSum := P.right_common_condition_of_base_and_zero_bound base_input base_consequence common_input
+theorem right_common_condition : HomLiftingFromSum := P.hom_lifting_from_sum_of_adjoints base_input base_consequence common_input
 theorem paired_common_condition : BoundedExistenceStatement := P.paired_common_condition_proof base_consequence common_input
 theorem torsion_condition : ConditionalRationalTorsionBound := P.tor
 theorem right_intermediate_consequence : DensePeriodSubspaceIsTop := P.sub2 shared_intermediate
@@ -93,7 +93,7 @@ theorem left_auxiliary_condition : CompatibleSumClosed := P.left_auxiliary_condi
 theorem right_auxiliary_condition : CompatibleConjugateClosed := P.right_auxiliary_of_conjugation
 theorem additional_base_consequence : CompatiblePowerAndIsogenyClosed := P.additional_base_consequence_of_base base_input
 theorem base_witness_condition : PeriodSetupExists := P.base_witness_of_siegel_input base_input (ZilberPinkAssembly3.atypical_reduction ⟨⟩)
-theorem supplementary_condition : boundedPrimitiveElementStatement := P.kerFixedField
+theorem supplementary_condition : BoundedCommonFieldWithConjugation := P.bounded_common_field_with_conjugation
 theorem upper_condition : DimensionUltraproduct := P.up
 theorem upper_companion2 : uniformDimensionWitnessBound := P.upper_companion
 theorem first_supplement : EndOrderFromDual := P.first_supplement_of_conjugation
@@ -105,7 +105,7 @@ theorem cmFieldPropertiesProof : CMFieldProperties2 := P.cm_field_properties
 theorem common_statement_consequence : FixedTorsionBound := P.fixed_torsion_bound_of_cm_properties cmFieldPropertiesProof
 theorem left_base_supplement : AnalyticFrameCoordinates := P.left_supplement_of_base base_input
 theorem right_base_supplement : polynomialClosureProperties := P.right_base_of_compatible_forms base_input
-theorem supplementary_input : GaloisAnnihilatorHeightBound := P.ratio_scalar_descends
+theorem supplementary_input : UniformizedHomMatrixCorrespondence := P.uniformized_hom_matrix_correspondence
 theorem left_combined_supplement : TorsionCompatibilityOfRealizations := P.left_combined_of_linear_input base_input supplementary_input
 theorem right_combined_supplement : TorsionHomDuality := P.right_combined_supplement_proof base_input supplementary_input
 theorem supplementary_consequence : UniformizationHomDuality := P.supplementary_consequence_of_linear supplementary_input
@@ -119,7 +119,7 @@ theorem combined_hypotheses : CombinedHypotheses := ⟨uniform_bounds_of_prelimi
 theorem first_conclusion : EndomorphismOrderFiniteness := first_conclusion_of_hypotheses combined_hypotheses
 theorem second_conclusion : PeriodLatticeFiniteness := second_conclusion_of_hypotheses combined_hypotheses
 theorem twoVarietyResultProof : importedTwoVarietyStatement := two_variety_result_of_hypotheses combined_hypotheses
-theorem exists_abelian_setting (g : ℕ) : NumberFieldHeights4.AdmissibleIndexWords g fun _ => True :=
+theorem exists_abelian_setting (g : ℕ) : NumberFieldHeights4.ExistsAbelianVarietyOfDim g fun _ => True :=
   let ⟨K, n, X, _, _, _, _, _, _, d, _⟩ := PeriodLatticeRealization.exists_period_lattice_realization g
   ⟨K, n, ⟨@CategoryTheory.Grp.mk _ _ _ X.X X.grp, X.proper, X.integral⟩, d, trivial⟩
 

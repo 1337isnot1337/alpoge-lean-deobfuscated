@@ -57,7 +57,7 @@ def heightAlgebraicityForDegrees (q : ℕ → Prop) : Prop :=
 
 def uniformPrimeSelectionBound : Prop := ∀ (d : ℕ) (ι κ : Type) [Fintype ι] [Fintype κ] (n s y k : ℕ),
   d + card ι + card κ + n + s ≤ y → y ≤ k → 0 < n →
-      NumberFieldPrimeSelectionBound d ι κ n s k ((k + 2) ^ G y) ((k + 2) ^ G y)
+      NumberFieldPrimeSelectionVanishing d ι κ n s k ((k + 2) ^ G y) ((k + 2) ^ G y)
 
 def numberFieldWittVanishingBound : Prop := ∀ (d : ℕ) (ι κ : Type) [Fintype ι] [Fintype κ] (n s k : ℕ), 0 < n → 0 < k →
   ∃ ρ : ℝ, 1 ≤ (k + 2) ^ G (d + card ι + card κ + n + s) * ρ ∧

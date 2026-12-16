@@ -1,6 +1,6 @@
 /- Reading edition
-Combines volume identities for envelopes with integrability and continuity estimates to
-express the distance limit along an envelope ray as an integral of centered heights.
+Proves busemannSlope γ H = ∫ β, P.heightIntegrand y H.pt.1 β by truncation for a
+constant-speed geodesic ray γ of ξ • y envelopes from o when y.step has finite range.
 -/
 
 module
@@ -21,13 +21,13 @@ namespace PureLift
 variable {T : Closed2}
 
 theorem volume_sup_add_volume_inf2 {ι : Type} [Fintype ι] {A B : T.Sub ι} (hA : A ∈ T.L ι) (hB : B ∈ T.L ι) :
-    T.toMeasuredLattice.volume3 (A ⊔ B) + T.toMeasuredLattice.volume3 (A ⊓ B) = T.toMeasuredLattice.volume3 A +
-        T.toMeasuredLattice.volume3 B :=
+    T.toMeasuredLattice.relativeVolume (A ⊔ B) + T.toMeasuredLattice.relativeVolume (A ⊓ B) = T.toMeasuredLattice.relativeVolume A +
+        T.toMeasuredLattice.relativeVolume B :=
   MeasuredLattice.volume_sup_add_inf (N := T.toMeasuredLattice) ⟨A, hA⟩ ⟨B, hB⟩
 
-theorem abs_volume_sub_le_dist (F G : T.toMeasuredLattice.X) : |T.toMeasuredLattice.volume3 F.pt.1 -
-    T.toMeasuredLattice.volume3 G.pt.1| ≤ dist F G := by
-  have h := (ValuedLattice.abs_val_sub_le_valDist F.pt G.pt).trans (ImportedChain.dist_map_le F G)
+theorem abs_volume_sub_le_dist (F G : T.toMeasuredLattice.X) : |T.toMeasuredLattice.relativeVolume F.pt.1 -
+    T.toMeasuredLattice.relativeVolume G.pt.1| ≤ dist F G := by
+  have h := (ValuedLattice.abs_val_sub_le_valDist F.pt G.pt).trans (IntegrableChain.dist_pt_le F G)
   rwa [rank_one2, Real.sqrt_one, one_mul] at h
 
 theorem abs_heightAt_sub_le_dist {S : T.Sub Unit} (hS : T.isIntegralSaturated S) (F G : T.toMeasuredLattice.X) :
@@ -40,28 +40,28 @@ theorem abs_heightAt_sub_le_dist {S : T.Sub Unit} (hS : T.isIntegralSaturated S)
   rw [dist_comm] at h₄
   exact abs_le.2 ⟨by linarith, by linarith⟩
 
-theorem heightAt_origin_eq_volume {n : T.Sub Unit} (hn : n ∈ T.L Unit) : T.heightAt T.o n = T.toMeasuredLattice.volume3 n := by
+theorem heightAt_origin_eq_volume {n : T.Sub Unit} (hn : n ∈ T.L Unit) : T.heightAt T.o n = T.toMeasuredLattice.relativeVolume n := by
   simpa [pow_unit] using heightAt_origin_pow (ι := Unit) hn
 
 theorem bounded_origin {φ : ℝ} (hφ : 0 ≤ φ) : T.Bounded2 T.o φ :=
-  ⟨T.pow_le_pow_of_le φ hφ _ origin_mem_C, (shift_zero origin_mem_C).ge.trans (shift_antitone (neg_nonpos.2 hφ) origin_mem_C)⟩
+  ⟨T.scale_le_self φ hφ _ origin_mem_C, (shift_zero origin_mem_C).ge.trans (shift_antitone (neg_nonpos.2 hφ) origin_mem_C)⟩
 
 theorem shift_inf_shift_origin {S : T.Sub Unit} (hS : T.isIntegralSaturated S) {φ M : ℝ} (h : φ ≤ M) :
     T.scale2 (-M) S ⊓ T.scale2 (-φ) T.o = T.scale2 (-φ) S := by
   have pure := hS.2.2 (M - φ) (sub_nonneg.2 h)
   rw [pow_unit] at pure
   rw [show -φ = -M + (M - φ) by ring, shift_add5 _ _ origin_mem_C, shift_add5 _ _ hS.1,
-    ← shift_inf _ hS.1 (T.tensorPow_mem _ _ origin_mem_C), pure]
+    ← shift_inf _ hS.1 (T.scale_mem _ _ origin_mem_C), pure]
 
 private theorem volume_inf_eq_heightAt_add {S G n : T.Sub Unit} {φ M : ℝ} (hS : T.isIntegralSaturated S) (hG :
     G ∈ T.L Unit) (hn : n ∈ T.L Unit)
     (hb : T.Bounded2 n φ) (hM : φ ≤ M) (low : T.scale2 (-φ) S ≤ G) (high : G ≤ T.scale2 (-M) S ⊔ T.scale2 φ T.o) :
-    T.toMeasuredLattice.volume3 (n ⊓ G) = T.heightAt S n + (T.toMeasuredLattice.volume3 (G ⊓ T.scale2 φ T.o) -
-        T.toMeasuredLattice.volume3 (T.scale2 φ T.o) +
-      T.toMeasuredLattice.volume3 (T.scale2 (-φ) S ⊔ T.scale2 φ T.o) - φ * T.growthRate S) := by
+    T.toMeasuredLattice.relativeVolume (n ⊓ G) = T.heightAt S n + (T.toMeasuredLattice.relativeVolume (G ⊓ T.scale2 φ T.o) -
+        T.toMeasuredLattice.relativeVolume (T.scale2 φ T.o) +
+      T.toMeasuredLattice.relativeVolume (T.scale2 (-φ) S ⊔ T.scale2 φ T.o) - φ * T.growthRate S) := by
   have hE : T.scale2 φ T.o ∈ T.L Unit := shift_mem_lattice φ origin_mem_L
   have hW : T.scale2 (-φ) S ⊔ T.scale2 φ T.o ∈ T.L Unit := by
-    simpa only [pow_unit] using T.supShiftedOriginMem φ _ (T.tensorPow_mem (-φ) S hS.1)
+    simpa only [pow_unit] using T.supShiftedOriginMem φ _ (T.scale_mem (-φ) S hS.1)
   have meet : n ⊓ G ⊔ T.scale2 φ T.o = n ⊓ (T.scale2 (-φ) S ⊔ T.scale2 φ T.o) := by
     rw [inf_sup_assoc_of_le _ hb.1]
     refine le_antisymm (le_inf inf_le_left ?_) (inf_le_inf_left n (sup_le_sup_right low _))
@@ -81,14 +81,14 @@ variable {𝔏 : Type} [CompleteValuedLattice 𝔏] {P : T.PureLift 𝔏} {s : �
 
 theorem IsEnvelope.volume_inf_sub_eq_heightAt (h : P.IsEnvelope s G) (hs : IsBoundedStep s) (hn : n ∈ T.L Unit) {φ : ℝ} (hφ : 0 ≤ φ)
     (hb : T.Bounded2 n φ) (e : s (-φ) = s φ) :
-    T.toMeasuredLattice.volume3 (n ⊓ G) - T.toMeasuredLattice.volume3 (T.o ⊓ G) = T.heightAt (P.placeImage (s φ)) n := by
+    T.toMeasuredLattice.relativeVolume (n ⊓ G) - T.toMeasuredLattice.relativeVolume (T.o ⊓ G) = T.heightAt (P.placeImage (s φ)) n := by
   obtain ⟨R, hR, -, top⟩ := hs.exists_radius
   have high : G ≤ T.scale2 (-(R + φ)) (P.placeImage (s φ)) ⊔ T.scale2 φ T.o := h.le_of_upper_bound fun β => by
     rcases le_total β (-φ) with h₁ | h₁
-    · exact (((shift_le_shift_iff _ (P.lift_mem_C _) origin_mem_C).2 (P.lift_le_origin _)).trans
+    · exact (((scale_le_scale_iff _ (P.lift_mem_C _) origin_mem_C).2 (P.lift_le_origin _)).trans
         (shift_antitone (by linarith) origin_mem_C)).trans le_sup_right
     rcases le_total β R with h₂ | h₂
-    · exact (((shift_le_shift_iff _ (P.lift_mem_C _) (P.lift_mem_C _)).2 (P.placeImage.monotone (e ▸ hs.anti h₁))).trans
+    · exact (((scale_le_scale_iff _ (P.lift_mem_C _) (P.lift_mem_C _)).2 (P.placeImage.monotone (e ▸ hs.anti h₁))).trans
         (shift_antitone (by linarith) (P.lift_mem_C _))).trans le_sup_left
     · rw [top β h₂, P.lift_bot, shift_bot]
       exact bot_le
@@ -99,7 +99,7 @@ theorem IsEnvelope.volume_inf_sub_eq_heightAt (h : P.IsEnvelope s G) (hs : IsBou
 
 variable (P) in
 def heightIntegrand (y : Filtration2 𝔏) (n : T.Sub Unit) (β : ℝ) : ℝ :=
-  T.heightAt (P.placeImage (y.step β)) n - if β < 0 then T.toMeasuredLattice.volume3 n else 0
+  T.heightAt (P.placeImage (y.step β)) n - if β < 0 then T.toMeasuredLattice.relativeVolume n else 0
 
 theorem heightIntegrand_eq_zero_of_step {y : Filtration2 𝔏} (hn : n ∈ T.L Unit) {β : ℝ} (h : β < 0 ∧ y.step β = ⊤ ∨
     0 ≤ β ∧ y.step β = ⊥) :
@@ -108,55 +108,55 @@ theorem heightIntegrand_eq_zero_of_step {y : Filtration2 𝔏} (hn : n ∈ T.L U
   · rw [heightIntegrand, h₂, P.lift_top2, heightAt_origin_eq_volume hn, ite_eq_left h₁, sub_self]
   · rw [heightIntegrand, h₂, P.lift_bot, heightAt_bot hn, ite_eq_right h₁.not_gt, sub_self]
 
-private def centeredIntersectionMeasure (F : T.toMeasuredLattice.X) (n : T.Sub Unit) (ξ : ℝ≥0) (a : ℝ) : ℝ :=
-  T.toMeasuredLattice.volume3 (n ⊓ T.scale2 (ξ * a) F.pt.1) - T.toMeasuredLattice.volume3 (T.o ⊓ T.scale2 (ξ * a) F.pt.1) -
-    if a < 0 then T.toMeasuredLattice.volume3 n else 0
+private def volumeIntegrand (F : T.toMeasuredLattice.X) (n : T.Sub Unit) (ξ : ℝ≥0) (a : ℝ) : ℝ :=
+  T.toMeasuredLattice.relativeVolume (n ⊓ T.scale2 (ξ * a) F.pt.1) - T.toMeasuredLattice.relativeVolume (T.o ⊓ T.scale2 (ξ * a) F.pt.1) -
+    if a < 0 then T.toMeasuredLattice.relativeVolume n else 0
 
 private theorem dist_sq_sub_div_eq_integral (F H : T.toMeasuredLattice.X) {ξ : ℝ≥0} (hξ : 0 < ξ) :
-    (dist ImportedChain.o F ^ 2 - dist H F ^ 2) / (2 * ξ) = ∫ a, centeredIntersectionMeasure F H.pt.1 ξ a := by
-  have hXiNonzero : (0 : ℝ) < ξ := hξ
+    (dist IntegrableChain.o F ^ 2 - dist H F ^ 2) / (2 * ξ) = ∫ a, volumeIntegrand F H.pt.1 ξ a := by
+  have hXiPos : (0 : ℝ) < ξ := hξ
   have comp := Measure.integral_comp_mul_left (fun β => val (H.pt ⊓ ShiftValuedLattice.shift β F.pt) -
-    val ((ImportedChain.o : T.toMeasuredLattice.X).pt ⊓ ShiftValuedLattice.shift β F.pt) -
-      if 0 < β then val H.pt - val (ImportedChain.o : T.toMeasuredLattice.X).pt else 0) (-ξ)
-  rw [← ImportedChain.dist_sq_sub_eq_integral, inv_neg, abs_neg, abs_of_pos (inv_pos.2 hXiNonzero), smul_eq_mul] at comp
+    val ((IntegrableChain.o : T.toMeasuredLattice.X).pt ⊓ ShiftValuedLattice.shift β F.pt) -
+      if 0 < β then val H.pt - val (IntegrableChain.o : T.toMeasuredLattice.X).pt else 0) (-ξ)
+  rw [← IntegrableChain.dist_sq_sub_eq_integral, inv_neg, abs_neg, abs_of_pos (inv_pos.2 hXiPos), smul_eq_mul] at comp
   rw [dist_comm _ F, dist_comm _ F, ← div_div, div_eq_inv_mul, ← comp]
   refine integral_congr_ae (.of_forall fun a => ?_)
   have sign : 0 < -(ξ : ℝ) * a ↔ a < 0 := by
     rw [neg_mul, neg_pos]
-    exact ⟨fun h => neg_of_mul_neg_right h hXiNonzero.le, mul_neg_of_pos_of_neg hXiNonzero⟩
-  have base : val (ImportedChain.o : T.toMeasuredLattice.X).pt = 0 := ShiftValuedLattice.heightOrigin
+    exact ⟨fun h => neg_of_mul_neg_right h hXiPos.le, mul_neg_of_pos_of_neg hXiPos⟩
+  have base : val (IntegrableChain.o : T.toMeasuredLattice.X).pt = 0 := ShiftValuedLattice.heightOrigin
   have shift : T.scale2 (ξ * a) F.pt.1 = (ShiftValuedLattice.shift (-ξ * a) F.pt).1 := by rw [shift_coe, neg_mul, neg_neg]
-  simp only [centeredIntersectionMeasure, sign, base, sub_zero, shift, ← origin_point]
+  simp only [volumeIntegrand, sign, base, sub_zero, shift, ← origin_point]
   rfl
 
 private theorem measurable_volumeIntegrand (F : T.toMeasuredLattice.X) (hn : n ∈ T.L Unit) (ξ : ℝ≥0) :
-    Measurable (centeredIntersectionMeasure F n ξ) := by
-  have anti : ∀ m ∈ T.L Unit, Antitone fun a : ℝ => T.toMeasuredLattice.volume3 (m ⊓ T.scale2 (ξ * a) F.pt.1) := fun m hm a b h =>
+    Measurable (volumeIntegrand F n ξ) := by
+  have anti : ∀ m ∈ T.L Unit, Antitone fun a : ℝ => T.toMeasuredLattice.relativeVolume (m ⊓ T.scale2 (ξ * a) F.pt.1) := fun m hm a b h =>
     volume_mono2 ((T.L Unit).inf_mem hm (shift_mem_lattice _ F.pt.2)) ((T.L Unit).inf_mem hm (shift_mem_lattice _ F.pt.2))
-      (inf_le_inf_left m (shift_antitone (mul_le_mul_of_nonneg_left h ξ.coe_nonneg) (T.closure3 _ F.pt.2)))
+      (inf_le_inf_left m (shift_antitone (mul_le_mul_of_nonneg_left h ξ.coe_nonneg) (T.lattice_le_closed _ F.pt.2)))
   exact ((anti n hn).measurable.sub (anti _ origin_mem_L).measurable).sub
     (Measurable.ite measurableSet_Iio measurable_const measurable_const)
 
 private theorem abs_volumeIntegrand_le (F H : T.toMeasuredLattice.X) (ξ : ℝ≥0) (a : ℝ) :
-    |centeredIntersectionMeasure F H.pt.1 ξ a| ≤ 2 * dist H ImportedChain.o := by
-  have h₁ := (ValuedLattice.abs_val_sub_le_valDist _ _).trans ((ValuedLattice.valDist_inf_le H.pt (ImportedChain.o :
+    |volumeIntegrand F H.pt.1 ξ a| ≤ 2 * dist H IntegrableChain.o := by
+  have h₁ := (ValuedLattice.abs_val_sub_le_valDist _ _).trans ((ValuedLattice.valDist_inf_le H.pt (IntegrableChain.o :
       T.toMeasuredLattice.X).pt
-    ⟨_, shift_mem_lattice (ξ * a) F.pt.2⟩).trans (ImportedChain.dist_map_le H ImportedChain.o))
-  have h₂ := abs_volume_sub_le_dist H ImportedChain.o
+    ⟨_, shift_mem_lattice (ξ * a) F.pt.2⟩).trans (IntegrableChain.dist_pt_le H IntegrableChain.o))
+  have h₂ := abs_volume_sub_le_dist H IntegrableChain.o
   rw [rank_one2, Real.sqrt_one, one_mul] at h₁
-  rw [show T.toMeasuredLattice.volume3 (ImportedChain.o : T.toMeasuredLattice.X).pt.1 =
+  rw [show T.toMeasuredLattice.relativeVolume (IntegrableChain.o : T.toMeasuredLattice.X).pt.1 =
       0 from T.toMeasuredLattice.height_origin Unit, sub_zero] at h₂
-  have h₃ : |if a < 0 then T.toMeasuredLattice.volume3 H.pt.1 else 0| ≤ dist H ImportedChain.o := by
+  have h₃ : |if a < 0 then T.toMeasuredLattice.relativeVolume H.pt.1 else 0| ≤ dist H IntegrableChain.o := by
     split_ifs
     exacts [h₂, by simp]
-  rw [centeredIntersectionMeasure, ← origin_point, two_mul]
+  rw [volumeIntegrand, ← origin_point, two_mul]
   exact (abs_sub _ _).trans (add_le_add h₁ h₃)
 
 variable {y : Filtration2 𝔏} {F : T.toMeasuredLattice.X} {ξ : ℝ≥0} {φ : ℝ}
 
 private theorem volumeIntegrand_eq_heightIntegrand (hy : (range y.step).Finite) (h : P.IsEnvelope (ξ • y).step F.pt.1) (hξ : 0 < ξ)
     (hn : n ∈ T.L Unit) (hφ : 0 ≤ φ) (hb : T.Bounded2 n φ) {a : ℝ} (e₁ : y.step (a - φ / ξ) = y.step a)
-    (e₂ : y.step (a + φ / ξ) = y.step a) : centeredIntersectionMeasure F n ξ a = P.heightIntegrand y n a := by
+    (e₂ : y.step (a + φ / ξ) = y.step a) : volumeIntegrand F n ξ a = P.heightIntegrand y n a := by
   have hXiNonzero : (ξ : ℝ) ≠ 0 := NNReal.coe_ne_zero.2 hξ.ne'
   have hs := boundedStep_of_finite_range (finite_range_smul hy ξ)
   have step : ∀ c, (ξ • y).step (c - -(ξ * a)) = y.step (a + c / ξ) := fun c => by
@@ -166,18 +166,18 @@ private theorem volumeIntegrand_eq_heightIntegrand (hy : (range y.step).Finite) 
     ring
   have := (h.scale2 hs (-(ξ * a))).volume_inf_sub_eq_heightAt (hs.sub2 _) hn hφ hb (by rw [step, step, e₂, neg_div, ← sub_eq_add_neg, e₁])
   rw [neg_neg, step, e₂] at this
-  rw [centeredIntersectionMeasure, this, heightIntegrand]
+  rw [volumeIntegrand, this, heightIntegrand]
 
 variable {γ : ℝ≥0 → T.toMeasuredLattice.X} {c : ℝ}
 
 private theorem rayPairing_eq_integral_of_bounded (hy : (range y.step).Finite) (h : ∀ ξ, P.IsEnvelope (ξ • y).step (γ ξ).pt.1)
-    (h₀ : γ 0 = ImportedChain.o) (H : T.toMeasuredLattice.X) (hφ : 0 ≤ φ) (hb : T.Bounded2 H.pt.1 φ) :
+    (h₀ : γ 0 = IntegrableChain.o) (H : T.toMeasuredLattice.X) (hφ : 0 ≤ φ) (hb : T.Bounded2 H.pt.1 φ) :
     busemannSlope γ H = ∫ β, P.heightIntegrand y H.pt.1 β := by
   obtain ⟨R, hR, low, high⟩ := (boundedStep_of_finite_range hy).exists_radius
   have small : Tendsto (fun ξ : ℝ≥0 => φ / ξ) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop (NNReal.tendsto_coe_atTop.2 tendsto_id)
   refine rayPairing_eq_of_tendsto (Tendsto.congr' ?_ (tendsto_integral_filter_of_dominated_convergence
-    (F := fun ξ => centeredIntersectionMeasure (γ ξ) H.pt.1 ξ) ((Icc (-(R + φ)) (R + φ)).indicator fun _ => 2 * dist H ImportedChain.o)
+    (F := fun ξ => volumeIntegrand (γ ξ) H.pt.1 ξ) ((Icc (-(R + φ)) (R + φ)).indicator fun _ => 2 * dist H IntegrableChain.o)
     (.of_forall fun ξ => (measurable_volumeIntegrand _ H.pt.2 ξ).aestronglyMeasurable) ?_
     ((integrableOn_const measure_Icc_lt_top.ne).integrable_indicator measurableSet_Icc) ?_))
   · filter_upwards [eventually_gt_atTop 0] with ξ hξ
@@ -203,10 +203,10 @@ private theorem rayPairing_eq_integral_of_bounded (hy : (range y.step).Finite) (
     exact (volumeIntegrand_eq_heightIntegrand hy (h ξ) hξ H.pt.2 hφ hb e₁ e₂).symm
 
 theorem integrable_heightIntegrand (hy : (range y.step).Finite) (hn : n ∈ T.L Unit) : Integrable (P.heightIntegrand y n) := by
-  have int := integrable_step_of_finite_range hy (fun S => T.heightAt (P.placeImage S) n - val S * T.toMeasuredLattice.volume3 n)
+  have int := integrable_step_of_finite_range hy (fun S => T.heightAt (P.placeImage S) n - val S * T.toMeasuredLattice.relativeVolume n)
     (by rw [P.lift_bot, heightAt_bot hn, CompleteValuedLattice.val_bot, zero_mul, sub_self])
     (by rw [P.lift_top2, heightAt_origin_eq_volume hn, ← mass2, P.mass_eq_one, one_mul, sub_self])
-  refine (int.add ((boundedStep_of_finite_range hy).integrable_profile.mul_const (T.toMeasuredLattice.volume3 n))).congr
+  refine (int.add ((boundedStep_of_finite_range hy).integrable_profile.mul_const (T.toMeasuredLattice.relativeVolume n))).congr
       (.of_forall fun β => ?_)
   simp only [Pi.add_apply, level2, heightIntegrand, P.mass_eq_one]
   split_ifs <;> ring
@@ -233,10 +233,10 @@ private theorem continuous_integral_heightIntegrand (hy : (range y.step).Finite)
     ring
 
 theorem rayPairing_eq_integral_heightIntegrand (hy : (range y.step).Finite) (h : ∀ ξ, P.IsEnvelope (ξ • y).step (γ ξ).pt.1)
-    (upperRay : isConstSpeedGeodesic γ c) (h₀ : γ 0 = ImportedChain.o) (H : T.toMeasuredLattice.X) : busemannSlope γ H =
+    (hGeod : isConstSpeedGeodesic γ c) (h₀ : γ 0 = IntegrableChain.o) (H : T.toMeasuredLattice.X) : busemannSlope γ H =
         ∫ β, P.heightIntegrand y H.pt.1 β := by
   obtain ⟨tr, e, lim, -⟩ := exists_truncation_tendsto H
-  refine tendsto_nhds_unique ((upperRay.continuous_rayPairing.tendsto H).comp lim)
+  refine tendsto_nhds_unique ((hGeod.continuous_rayPairing.tendsto H).comp lim)
     ((((continuous_integral_heightIntegrand hy).tendsto H).comp lim).congr fun φ => ?_)
   have hb := bounded_origin (T := T) (Nat.cast_nonneg φ)
   refine (rayPairing_eq_integral_of_bounded hy h h₀ (tr φ) (Nat.cast_nonneg φ) ?_).symm

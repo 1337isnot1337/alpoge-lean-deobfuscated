@@ -39,8 +39,8 @@ theorem polynomial_model_eval_bound (z : FrobeniusNorm m R) (h : HasBoundedAlgCo
   exact alg_bound_mono e ((iterate_le_A_one_of_large z.1).trans inducedMap.iter_le_of_le_nine)
 theorem integral_model_eval_bound (z : FrobeniusNorm m R) (h : HasBoundedAlgCoords m R x) (k : IsBoundedIntegral m R f) : flagWeightsSatisfy (F (F R)) (T.ev x f) := by
   obtain ⟨Q, a, b, c, e⟩ := k
-  have B : ContainsSpecialLinear2 (F R) := z.1.trans (inducedMap.m768693 R)
-  refine alg_bound_mono (bounded_of_root (p := Q.map (T.ev x : T.R →+* ℂ)) (K.P.eq_zero_of_zsmul_eq_zero B) (a.map _).ne_zero (Polynomial.natDegree_map_le.trans (b.trans (inducedMap.m768693 R)))
+  have B : ContainsSpecialLinear2 (F R) := z.1.trans (inducedMap.le_apply_self R)
+  refine alg_bound_mono (bounded_of_root (p := Q.map (T.ev x : T.R →+* ℂ)) (K.P.eq_zero_of_zsmul_eq_zero B) (a.map _).ne_zero (Polynomial.natDegree_map_le.trans (b.trans (inducedMap.le_apply_self R)))
     (fun i => ?_) ?_) ((iterate_le_A_one_of_large B).trans inducedMap.iter_le_of_le_nine)
   · rw [Polynomial.coeff_map]; exact polynomial_model_eval_bound inducedMap z h (c i)
   · exact (Polynomial.eval_map_apply (T.ev x : T.R →+* ℂ) f).trans (by rw [e, map_zero])
@@ -50,7 +50,7 @@ theorem height_bound_of_mul_fourth_pow_eq_one {s : ℂ} {b : ℕ} (h : flagWeigh
     (Polynomial.expand_aeval ..).trans e⟩
   rw [Polynomial.coeff_expand exists_injective_family_of_distinct_fibers]
   split_ifs
-  · exact (c _).trans (Nat.cast_le.2 (inducedMap.m768693 R))
+  · exact (c _).trans (Nat.cast_le.2 (inducedMap.le_apply_self R))
   · simp
 theorem exists_bounded_rescaled_lift (L : RationalPeriodMap T T') (z : FrobeniusNorm m' R) (ry : HasBoundedAlgCoords m' R y) (hxBounded : HasBoundedAlgCoords m R x) (smul_of_isIntegral : BoxOutputIndex m' R m L) (lb : L.b ≤ R)
     (h : ∀ t : ℂˣ, ∃ u : ℂˣ, x = u • L.l (t • y)) :
@@ -66,7 +66,7 @@ theorem exists_bounded_rescaled_lift (L : RationalPeriodMap T T') (z : Frobenius
 theorem discriminant_eval_valuation_one (z : HasBoundedModelData m R) (h : HasBoundedAlgCoords m R x) {c I} (n : T.ev x (logHeight2 m c I) ≠ 0) : Ab (F R) fun _ V => V.valuation (T.ev x (logHeight2 m c I)) = 1 := by
   simp only [logHeight2, map_mul, mul_ne_zero_iff] at n ⊢
   intro p hp t V v
-  have l := (inducedMap.m768693 R).trans_lt t
+  have l := (inducedMap.le_apply_self R).trans_lt t
   rw [large_primes_valuation_eq_one (h.flagWeights_ev _) n.2.1 p hp l V v, large_primes_valuation_eq_one (polynomial_model_eval_bound inducedMap z.1 h (z.2 I)) n.2.2 p hp t V v, mul_one, mul_one]
   simp only [termModel.degree_le_of_bounded_shear, Finsupp.prod, map_prod, map_pow]
   exact Finset.prod_eq_one fun i q => by rw [large_primes_valuation_eq_one (h.flagWeights_ev i) ((m.map_monomial_ne_zero_iff (T.ev x : T.R →+* ℂ)).1 n.1 i q) p hp l V v, one_pow]

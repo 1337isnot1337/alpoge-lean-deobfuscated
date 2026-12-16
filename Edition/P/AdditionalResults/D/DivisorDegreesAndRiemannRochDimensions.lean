@@ -33,9 +33,9 @@ theorem IsTranscendentalParameter.inv2 (h : IsTranscendentalParameter K t) : IsT
 theorem IsTranscendentalParameter.exists_place_valuation_sub_constant_lt_one (h : IsTranscendentalParameter K t) (a : K) : ∃ P : Place2 K F, P.1 (t - algebraMap K F a) < 1 :=
   V.exists_place_valuation_sub_constant_lt_one h.tr a
 
-theorem IsTranscendentalParameter.lead (_ : IsTranscendentalParameter K t) (D : Divisor3 K F) (P : Place2 K F) : ∃ l : combinedStageValue D →ₗ[K] K,
-    (∀ f : combinedStageValue D, l f = P.ev (f * P.u ^ (D P))) ∧
-      ∀ f : combinedStageValue D, l f = 0 ↔ (f : F) ∈ combinedStageValue (D - point2 P) := V.lead D P
+theorem IsTranscendentalParameter.lead (_ : IsTranscendentalParameter K t) (D : Divisor3 K F) (P : Place2 K F) : ∃ l : riemannRochSpace D →ₗ[K] K,
+    (∀ f : riemannRochSpace D, l f = P.ev (f * P.u ^ (D P))) ∧
+      ∀ f : riemannRochSpace D, l f = 0 ↔ (f : F) ∈ riemannRochSpace (D - point2 P) := V.lead D P
 
 theorem IsTranscendentalParameter.valuation_sub_ev_lt_one (_ : IsTranscendentalParameter K t) (P : Place2 K F) {f : F} (hf : P.1 f ≤ 1) :
     P.1 (f - algebraMap K F (P.ev f)) < 1 := P.valuation_sub_ev_lt_one hf
@@ -247,7 +247,7 @@ theorem finrank_adjoin_eq_of_mutual_mem {x y : F} (h₁ : x ∈ K⟮y⟯) (h₂ 
   congrArg (fun K : IntermediateField K F => finrank K F)
     (le_antisymm (adjoin_simple_le_iff.2 h₁) (adjoin_simple_le_iff.2 h₂))
 
-theorem riemann_roch_neg_place_eq_bot (h : IsTranscendentalParameter K t) (P : Place2 K F) : combinedStageValue (-point2 P) = ⊥ := by
+theorem riemann_roch_neg_place_eq_bot (h : IsTranscendentalParameter K t) (P : Place2 K F) : riemannRochSpace (-point2 P) = ⊥ := by
   refine eq_bot_iff.2 fun f hf => ?_
   rw [mem_riemann_roch_iff_valuation_le] at hf
   rcases constant_or_transcendental K f with ⟨a, rfl⟩ | k
@@ -262,16 +262,16 @@ theorem riemann_roch_neg_place_eq_bot (h : IsTranscendentalParameter K t) (P : P
     rw [← exp_zero, exp_le_exp]
     simpa using (Finsupp.single_nonneg (a := 1) (i := P)).2 zero_le_one Q
 
-theorem exists_power_series_correction (h : IsTranscendentalParameter K t) (D : Divisor3 K F) (P : Place2 K F) [FiniteDimensional K (combinedStageValue (D - point2 P))] :
-    FiniteDimensional K (combinedStageValue D) ∧ divisorSpaceDimension D ≤ divisorSpaceDimension (D - point2 P) + 1 := by
+theorem exists_power_series_correction (h : IsTranscendentalParameter K t) (D : Divisor3 K F) (P : Place2 K F) [FiniteDimensional K (riemannRochSpace (D - point2 P))] :
+    FiniteDimensional K (riemannRochSpace D) ∧ divisorSpaceDimension D ≤ divisorSpaceDimension (D - point2 P) + 1 := by
   obtain ⟨l, -, hl⟩ := h.lead D P
-  let e : LinearMap.ker l →ₗ[K] combinedStageValue (D - point2 P) :=
-    ((combinedStageValue D).subtype ∘ₗ (LinearMap.ker l).subtype).codRestrict _ fun f => (hl _).1 f.2
+  let e : LinearMap.ker l →ₗ[K] riemannRochSpace (D - point2 P) :=
+    ((riemannRochSpace D).subtype ∘ₗ (LinearMap.ker l).subtype).codRestrict _ fun f => (hl _).1 f.2
   have hInj : Function.Injective e := fun f g k =>
-    Subtype.ext (Subtype.ext (congrArg (fun x : combinedStageValue (D - point2 P) => (x : F)) k))
+    Subtype.ext (Subtype.ext (congrArg (fun x : riemannRochSpace (D - point2 P) => (x : F)) k))
   have := Module.Finite.of_injective e hInj
   have := Module.Finite.equiv l.quotKerEquivRange.symm
-  have : FiniteDimensional K (combinedStageValue D) := Module.Finite.of_submodule_quotient (LinearMap.ker l)
+  have : FiniteDimensional K (riemannRochSpace D) := Module.Finite.of_submodule_quotient (LinearMap.ker l)
   refine ⟨this, ?_⟩
   have h1 := l.finrank_range_add_finrank_ker
   have h2 := LinearMap.finrank_le_finrank_of_injective hInj
@@ -280,10 +280,10 @@ theorem exists_power_series_correction (h : IsTranscendentalParameter K t) (D : 
   unfold divisorSpaceDimension
   omega
 
-theorem finite_dimensional_and_dimension_le_of_sub (h : IsTranscendentalParameter K t) {E : Divisor3 K F} (hE : 0 ≤ E) : ∀ D : Divisor3 K F, FiniteDimensional K (combinedStageValue (D - E)) →
-    FiniteDimensional K (combinedStageValue D) ∧ (divisorSpaceDimension D : ℤ) ≤ divisorSpaceDimension (D - E) + E.degree := by
-  refine nonneg_finsupp_induction (p := fun E : Divisor3 K F => ∀ D : Divisor3 K F, FiniteDimensional K (combinedStageValue (D - E)) →
-    FiniteDimensional K (combinedStageValue D) ∧ (divisorSpaceDimension D : ℤ) ≤ divisorSpaceDimension (D - E) + E.degree)
+theorem finite_dimensional_and_dimension_le_of_sub (h : IsTranscendentalParameter K t) {E : Divisor3 K F} (hE : 0 ≤ E) : ∀ D : Divisor3 K F, FiniteDimensional K (riemannRochSpace (D - E)) →
+    FiniteDimensional K (riemannRochSpace D) ∧ (divisorSpaceDimension D : ℤ) ≤ divisorSpaceDimension (D - E) + E.degree := by
+  refine nonneg_finsupp_induction (p := fun E : Divisor3 K F => ∀ D : Divisor3 K F, FiniteDimensional K (riemannRochSpace (D - E)) →
+    FiniteDimensional K (riemannRochSpace D) ∧ (divisorSpaceDimension D : ℤ) ≤ divisorSpaceDimension (D - E) + E.degree)
     (fun D k => ⟨by rwa [sub_zero] at k, by simp⟩) (fun E P _ ih D k => ?_) hE
   rw [← sub_sub] at k ⊢
   obtain ⟨a, b⟩ := exists_power_series_correction h (D - E) P
@@ -305,8 +305,8 @@ theorem linear_independent_of_cover (h : Transcendental K t) {n : ℕ} {b : Fin 
   exact linearIndependent_smul (l1.comp _ (Fin.val_injective (n := r))) hb
 
 theorem card_le_bound {ι : Type} [Fintype ι] {s : ι → F} (h : LinearIndependent K s) {D : Divisor3 K F}
-    [FiniteDimensional K (combinedStageValue D)] (m : ∀ i, s i ∈ combinedStageValue D) : Fintype.card ι ≤ divisorSpaceDimension D :=
-  (LinearIndependent.of_comp (v := fun q => (⟨_, m q⟩ : combinedStageValue D)) (combinedStageValue D).subtype
+    [FiniteDimensional K (riemannRochSpace D)] (m : ∀ i, s i ∈ riemannRochSpace D) : Fintype.card ι ≤ divisorSpaceDimension D :=
+  (LinearIndependent.of_comp (v := fun q => (⟨_, m q⟩ : riemannRochSpace D)) (riemannRochSpace D).subtype
     h).fintype_card_le_finrank
 
 theorem IsTranscendentalParameter.exists_divisor (h : IsTranscendentalParameter K t) {f : F} (hf : f ≠ 0) : ∃ D : Divisor3 K F, hasDivisor f D := by
@@ -326,10 +326,10 @@ theorem IsTranscendentalParameter.exists_divisor (h : IsTranscendentalParameter 
 theorem IsPoleDivisor.nonneg2 {H : Divisor3 K F} (hH : IsPoleDivisor t H) : 0 ≤ H := fun v =>
   exp_le_exp.1 ((le_max_left _ _).trans (hH v).ge)
 
-theorem IsTranscendentalParameter.finite_dimensional (h : IsTranscendentalParameter K t) (D : Divisor3 K F) : FiniteDimensional K (combinedStageValue D) := by
+theorem IsTranscendentalParameter.finite_dimensional (h : IsTranscendentalParameter K t) (D : Divisor3 K F) : FiniteDimensional K (riemannRochSpace D) := by
   obtain ⟨P, -⟩ := h.exists_place_valuation_sub_constant_lt_one 0
   refine (finite_dimensional_and_dimension_le_of_sub h (E := (D + point2 P) ⊔ 0) le_sup_right D ?_).1
-  have : combinedStageValue (D - (D + point2 P) ⊔ 0) ≤ ⊥ := riemann_roch_neg_place_eq_bot h P ▸ divisor_space_mono (by
+  have : riemannRochSpace (D - (D + point2 P) ⊔ 0) ≤ ⊥ := riemann_roch_neg_place_eq_bot h P ▸ divisor_space_mono (by
     rw [sub_le_iff_le_add', ← sub_eq_add_neg, le_sub_iff_add_le]
     exact le_sup_left)
   rw [le_bot_iff.1 this]
@@ -358,7 +358,7 @@ theorem IsTranscendentalParameter.degree_pole_divisor_eq_finrank (h : IsTranscen
     · rw [map_inv₀, exp_neg, hH P, e]
   let b := finBasis K⟮t⟯ F
   choose D hD using fun i => h.exists_divisor (b.ne_zero i)
-  obtain ⟨C, C0, hC⟩ : ∃ C : Divisor3 K F, 0 ≤ C ∧ ∀ i, b i ∈ combinedStageValue C :=
+  obtain ⟨C, C0, hC⟩ : ∃ C : Divisor3 K F, 0 ≤ C ∧ ∀ i, b i ∈ riemannRochSpace C :=
     ⟨∑ i, -D i ⊔ 0, Finset.sum_nonneg fun _ _ => le_sup_right, fun i => divisor_space_mono
       (le_sup_left.trans (Finset.single_le_sum (f := fun i => -D i ⊔ 0)
         (fun _ _ => le_sup_right) (Finset.mem_univ i))) (mem_riemann_roch_iff_valuation_le.2 fun v => (hD i v).le)⟩
@@ -395,7 +395,7 @@ theorem IsTranscendentalParameter.degree_eq_zero_of_has_divisor (h : IsTranscend
     (by simpa using inv_mem (mem_adjoin_simple_self K f⁻¹)), ← h1] at h2
   rw [show D = - -D ⊔ 0 - -D ⊔ 0 from Finsupp.ext fun v => by simp, map_sub, h2, sub_self]
 
-theorem IsTranscendentalParameter.riemann_roch_eq_bot_of_degree_neg (h : IsTranscendentalParameter K t) {D : Divisor3 K F} (hD : D.degree < 0) : combinedStageValue D = ⊥ := by
+theorem IsTranscendentalParameter.riemann_roch_eq_bot_of_degree_neg (h : IsTranscendentalParameter K t) {D : Divisor3 K F} (hD : D.degree < 0) : riemannRochSpace D = ⊥ := by
   refine eq_bot_iff.2 fun f hf => by_contra fun e => ?_
   obtain ⟨E, hE⟩ := h.exists_divisor (f := f) e
   have := degree_nonneg2 (D := D + E) fun v => by
@@ -414,10 +414,10 @@ theorem IsTranscendentalParameter.riemann_roch_dim_le_degree_add_one (h : IsTran
   simpa using this
 
 theorem riemann_roch_sub_divisor_eq_map_mul {f : F} (hf : f ≠ 0) {D : Divisor3 K F} (hD : hasDivisor f D) (E : Divisor3 K F) :
-    combinedStageValue (E - D) = (combinedStageValue E).map (LinearMap.mulLeft K f) := by
+    riemannRochSpace (E - D) = (riemannRochSpace E).map (LinearMap.mulLeft K f) := by
   ext g
   refine ⟨fun h => ⟨f⁻¹ * g, ?_, mul_inv_cancel_left₀ hf g⟩, ?_⟩
-  · simpa using mul_mem_combinedStageValue (mem_riemann_roch_iff_valuation_le.2 fun v => (has_divisor_inv hD v).le : f⁻¹ ∈ combinedStageValue (- -D)) h
+  · simpa using mul_mem_combinedStageValue (mem_riemann_roch_iff_valuation_le.2 fun v => (has_divisor_inv hD v).le : f⁻¹ ∈ riemannRochSpace (- -D)) h
   · rintro ⟨g, h, rfl⟩
     rw [sub_eq_neg_add]
     exact mul_mem_combinedStageValue (mem_riemann_roch_iff_valuation_le.2 fun v => (hD v).le) h

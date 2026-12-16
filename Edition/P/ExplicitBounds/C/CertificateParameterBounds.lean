@@ -1,6 +1,6 @@
 /- Reading edition
-Derives explicit bounds on scaled weights, stage degrees and the overall degree budget
-from a certificate hypothesis, comparing each against the size bound polynomial in k.
+From arithmeticHypotheses (|φ| ≤ k, 0 < n ≤ k, 0 < J), proves scaledWeight, γ i,
+stage-degree and shiftedGamma bounds and 4 * extendedDegreeBound + 2 * k ≤ sizeBound k.
 -/
 
 import P.ExplicitBounds.W.WeightedWittHomogenizationData
@@ -41,7 +41,7 @@ private theorem stageDegree_bounds (hk : 1 ≤ k) (hnk : n ≤ k) {γ : ℕ → 
 theorem parameters_of_certificate (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hnk : n ≤ k) {degreeBound7 : ℕ} {J : ℝ}
     {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ}
     {u : ℕ → φ → MvPolynomial ι ℤ} {g : ℕ → φ → ℕ} {τ : ι → ℝ} {γ : ℕ → ℝ}
-    (hIndexJ : 0 < J) (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k degreeBound7 J z ρ u g τ γ) :
+    (hJPos : 0 < J) (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k degreeBound7 J z ρ u g τ γ) :
     (∀ l, 0 ≤ τ l ∧ (scaledWeight n k τ l : ℝ) ≤ scaleFactor2 n k * τ l + 1 ∧
       scaledWeight n k τ l ≤ (n + 1) * k ^ 2) ∧
     (∀ i < s, 0 ≤ γ i ∧ γ i ≤ (k : ℝ) ^ 2 / 4 ∧ (scaleFactor2 n k : ℝ) * γ i + n
@@ -70,7 +70,7 @@ theorem parameters_of_certificate (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hn
       obtain ⟨-, hg, -, hl⟩ := hf f
       have hLogHeightNonneg3 : 0 ≤ ArithmeticCore.integerLogHeight (eval z (u i f)) := Real.log_nonneg (le_max_left _ _)
       refine mul_le_mul (by exact_mod_cast hg) ?_ (by positivity) (by positivity)
-      rw [div_le_iff₀ hIndexJ]
+      rw [div_le_iff₀ hJPos]
       linarith
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hsum
     have hGammaLe : γ i ≤ (k : ℝ) ^ 2 / 4 := by
@@ -90,7 +90,7 @@ theorem parameters_of_certificate (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hn
       rw [hE]
       unfold roundedStageDegree
       omega
-    · have hCountLe : (roundedStageDegree n k γ i : ℝ) ≤ 3 * (k : ℝ) ^ 5 := by exact_mod_cast hDTwo
+    · have hStageDegreeLe : (roundedStageDegree n k γ i : ℝ) ≤ 3 * (k : ℝ) ^ 5 := by exact_mod_cast hDTwo
       have hA : 1 / (scaleFactor2 n k : ℝ) * roundedStageDegree n k γ i ≤ γ         i + 1 / (4 * k) := by
         rw [one_div_mul_eq_div, div_le_iff₀ (by rw [hr]; positivity)]
         calc (roundedStageDegree n k γ i : ℝ) ≤ scaleFactor2 n k * γ i + (n         + 1) * k := hD1

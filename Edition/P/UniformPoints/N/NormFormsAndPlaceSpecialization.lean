@@ -8,7 +8,7 @@ set_option autoImplicit false
 
 noncomputable section
 namespace UniformPoints2.NormFormSpecialization
-open Polynomial IntermediateField E291425
+open Polynomial IntermediateField ArithmeticBackground
 variable {k E L ν : Type} [Field k] [Field E] [Algebra k E] [Field L] [Algebra k L] {ψ : E}
 
 theorem exists_fraction_without_common_root_at {a : E} (ha : a ∈ k⟮ψ⟯) (c : k) :

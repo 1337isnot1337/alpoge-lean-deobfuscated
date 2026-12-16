@@ -1,7 +1,9 @@
 /- Reading edition
-Defines chart values as ratios over a discriminant, clears denominators for all large
-exponents, and transfers algebraic relations and domination bounds from generic points to
-all points of a period representation.
+Chart values have a common denominator Δ. In a primitive element representation Δ
+comes from a Bézout identity and does not vanish at period points. Clearing denominators
+at one exponent and all larger exponents transfers vanishing relations and domination
+bounds to these points. The norm calculation uses the scaling of the squared norm under
+scalar multiplication.
 -/
 
 import P.Hyperbolicity.P.PeriodPointPolynomialSpecialization

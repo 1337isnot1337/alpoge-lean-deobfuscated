@@ -1,6 +1,6 @@
 /- Reading edition
-Defines closed sublattices with real shifts, distinguished bounds, saturation and relative
-values, together with conditions describing how nonzero integer scalars act.
+Defines Closed2 over MeasuredLattice ℤ with closed sublattices C, real scaling
+scale2, closed bounds, saturation, and isPadicScaling or isTrivialScaling.
 -/
 
 module
@@ -19,16 +19,16 @@ universe u
 
 structure Closed2 extends MeasuredLattice.{0} ℤ where
   C : ∀ (ι : Type) [Fintype ι], Sublattice (toSubmoduleModel.Sub ι)
-  closure3 : ∀ ι [Fintype ι], L ι ≤ C ι
+  lattice_le_closed : ∀ ι [Fintype ι], L ι ≤ C ι
   bot_mem' : ∀ ι [Fintype ι], ⊥ ∈ C ι
   mapMem : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ), ∀ S ∈ C ι, S.map t ∈ C κ
   inf_comap : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ), ∀ S ∈ C ι, ∀ T ∈ C κ, S ⊓ T.comap2 t ∈ C ι
   sumMem : ∀ {ι κ} [Fintype ι] [Fintype κ], ∀ S ∈ C ι, ∀ T ∈ C κ, S.blockSum T ∈ C (ι ⊕ κ)
   scale2 : ℝ → ∀ {ι : Type} [Fintype ι], toSubmoduleModel.Sub ι → toSubmoduleModel.Sub ι
-  tensorPow_mem : ∀ t {ι} [Fintype ι], ∀ S ∈ C ι, scale2 t S ∈ C ι
-  tensorPowEqShift : ∀ t {ι} [Fintype ι] (A : L ι), scale2 t A.1 = (shift (-t) ι A).1
-  pow_le_pow_of_le : ∀ t, 0 ≤ t → ∀ {ι} [Fintype ι], ∀ S ∈ C ι, scale2 t S ≤ S
-  tensorPow_limit_sup_shiftedBase : ∀ t φ {ι} [Fintype ι], ∀ S ∈ C ι, scale2 t S ⊔ scale2 φ (o.pow ι) =
+  scale_mem : ∀ t {ι} [Fintype ι], ∀ S ∈ C ι, scale2 t S ∈ C ι
+  scale_eq_neg_shift : ∀ t {ι} [Fintype ι] (A : L ι), scale2 t A.1 = (shift (-t) ι A).1
+  scale_le_self : ∀ t, 0 ≤ t → ∀ {ι} [Fintype ι], ∀ S ∈ C ι, scale2 t S ≤ S
+  scale_sup_shifted_origin : ∀ t φ {ι} [Fintype ι], ∀ S ∈ C ι, scale2 t S ⊔ scale2 φ (o.pow ι) =
       scale2 t (S ⊔ scale2 (φ - t) (o.pow ι))
   supShiftedOriginMem : ∀ φ {ι} [Fintype ι], ∀ S ∈ C ι, S ⊔ scale2 φ (o.pow ι) ∈ L ι
   rel_span_sup_level_pow : ∀ {ι} [Fintype ι], ∀ S ∈ C ι, ∀ T ∈ C ι,
@@ -56,7 +56,7 @@ open Classical in
 def closedInf (s : Set (T.Sub ι)) : T.Sub ι := if h : ∃ S, T.isClosedGLB s S then h.choose else ⊥
 open Classical in
 def closedSup (s : Set (T.Sub ι)) : T.Sub ι := if h : ∃ S, T.isClosedLUB s S then h.choose else ⊥
-def hom_isSaturated (S : T.Sub ι) : T.Sub ι := T.closedSup (Set.range fun t : ℝ≥0 => T.o.pow ι ⊓ T.scale2 (-t) S)
+def saturation (S : T.Sub ι) : T.Sub ι := T.closedSup (Set.range fun t : ℝ≥0 => T.o.pow ι ⊓ T.scale2 (-t) S)
 def isPadicScaling (ℓ : ℕ) : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι], ∀ S ∈ T.C ι, ∀ q : ℤ, q ≠ 0 →
   SubmoduleModel.Sub.map (q • (1 : Matrix ι ι ℤ)) S = T.scale2 (padicValInt ℓ q) S
 def isTrivialScaling : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι], ∀ S ∈ T.C ι, ∀ q : ℤ, q ≠ 0 →

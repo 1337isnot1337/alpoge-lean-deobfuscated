@@ -59,7 +59,7 @@ theorem pow_const2 {e : ℕ} (hf : RelativeGrowthBound s j c f) : RelativeGrowth
   fun k y x hy hx => (hf k y x hy hx).pow e
 theorem pow (hf : RelativeGrowthBound s j c f) (hg : RelativeGrowthBound s j' c' g) :
     RelativeGrowthBound s (max (j - 1) j' + 1) (max c c' + 2) fun x => f x ^ g x := fun k y x hy hx =>
-  ImportedBelow.compare_rescaled_matrices (hf.mono (j' := max (j - 1) j' + 1) (by omega) le_rfl k y x hy hx)
+  ImportedBelow.pow_of_lower_tower_bound (hf.mono (j' := max (j - 1) j' + 1) (by omega) le_rfl k y x hy hx)
     (hg.mono (le_max_right _ _) le_rfl k y x hy hx)
 theorem factorial2 (hf : RelativeGrowthBound s j c f) : RelativeGrowthBound s (j + 1) (c + 2) fun x => (f x).factorial :=
   ((hf.pow hf).of_le2 fun _ => Nat.factorial_le_pow _).mono (by omega) (by omega)

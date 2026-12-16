@@ -185,7 +185,7 @@ theorem theta_model_conclusions_of_estimates (Y : PointCountHypotheses) (integra
   replace wt := PureShimuraBounds2.M.ThetaProductModels.hasLocalProductExpansion wt
   obtain ⟨c, T, n, k, K, k2⟩ := key isInversePair_id (J₁ D) _ l.1 l.2.1 wt 0
   obtain ⟨m, a, ε, t, t', b⟩ := exists_theta_product_model K g (sc T) k2 (J₁ D) n isInversePair_id (J₁ D) _ s s l (nm.nm D M R s l) (dot_mulVec_comm D M R s l) wt k
-    ((k.trans (mul_one w)).trans_le (wl.trans (g.m768693 _)))
+    ((k.trans (mul_one w)).trans_le (wl.trans (g.le_apply_self _)))
   exact ⟨T, _, m, ⟨a, rfl⟩, (k.trans (mul_one w)).symm ▸ wt, ε.trans (Equiv.funUnique (Fin 1) _), t * t', fun y q i => (b y q i).trans
     ((congrArg (· * t') (by simp [rational_action_one, mul_comm])).trans (mul_right_comm t _ t'))⟩
 end PureShimura2.FrobeniusNorm.G

@@ -1,7 +1,7 @@
 /- Reading edition
-Builds affine-compatible rational SL2 matrices from polynomial pairs satisfying jet
-constraints and a nodal determinant identity, and proves local Borel factorization at
-affine points via coprime column denominators.
+Builds AffineCompatible SL2(K(X)) matrices from jet-constrained polynomial pairs
+with nodal determinant. Right-multiplies by upper-triangular matrices using coprime
+proportional pairs for regularity and first-column specialization at affine points.
 -/
 
 module
@@ -61,15 +61,15 @@ theorem node_pow_dvd_of_jets {D : ℕ} {x y : K[X]} (h : SatisfiesJetConstraints
 
 theorem matrixRegularAt_node_of_jets (hb : Function.Injective b) (g : SpecialLinearGroup (Fin 2) (RatFunc K)) {D : Fin 2 → ℕ}
     {x y : Fin 2 → K[X]} (h : ∀ j, SatisfiesJetConstraints n Finset.univ (fun v => (b v : OnePoint K)) l (D j) (x j) (y j))
-    (h₀ : ∀ j, g 0 j = right_base_of_compatible_forms (x j) / right_base_of_compatible_forms (nodePoly b n)) (h₁ : ∀ j,
-        g 1 j = right_base_of_compatible_forms (y j) / right_base_of_compatible_forms (nodePoly b n)) (v : Fin k) :
+    (h₀ : ∀ j, g 0 j = polyToRatFunc (x j) / polyToRatFunc (nodePoly b n)) (h₁ : ∀ j,
+        g 1 j = polyToRatFunc (y j) / polyToRatFunc (nodePoly b n)) (v : Fin k) :
     matrixRegularAt (b v : OnePoint K) ((constantLift (weylOrUnipotent (l v)) * diagonalTorus (xSubCPowUnit (b v) (n v)))⁻¹ * g) := by
   obtain ⟨q, hq, e⟩ := nodePoly_factor_at n hb v
   have hu := pow_ne_zero (n v) (xSubC_ne_zero (b v))
-  have hq₀ : right_base_of_compatible_forms q ≠ 0 := algebraMap_ne_zero2 (by rintro rfl; simp at hq)
+  have hq₀ : polyToRatFunc q ≠ 0 := algebraMap_ne_zero2 (by rintro rfl; simp at hq)
   have row (i j) : ((constantLift (weylOrUnipotent (l v)))⁻¹ * g) i j =
-      right_base_of_compatible_forms (C ((weylOrUnipotent (l v))⁻¹ i 0) * x j + C ((weylOrUnipotent (l v))⁻¹ i 1) *
-          y j) / (wittVariables (b v) ^ n v * right_base_of_compatible_forms q) := by
+      polyToRatFunc (C ((weylOrUnipotent (l v))⁻¹ i 0) * x j + C ((weylOrUnipotent (l v))⁻¹ i 1) *
+          y j) / (xSubC (b v) ^ n v * polyToRatFunc q) := by
     rw [← map_inv, sl2_mul_apply, h₀, h₁, e]
     simp only [map_add, map_mul, map_pow, algebraMap_X_sub_C, RatFunc.algebraMap_C, add_div, mul_div_assoc]
     rfl
@@ -88,16 +88,16 @@ theorem exists_affineCompatible_of_jets (hb : Function.Injective b) {G : ℕ} {x
     (h : SatisfiesJetConstraints n Finset.univ (fun v => (b v : OnePoint K)) l (∑ v, n v - G) x y)
     (h' : SatisfiesJetConstraints n Finset.univ (fun v => (b v : OnePoint K)) l (∑ v, n v + G) x' y')
     (hd : x * y' - y * x' = finiteVanishingProduct n Finset.univ fun v => (b v : OnePoint K)) :
-    ∃ g, AffineCompatible b (fun v => weylOrUnipotent (l v)) n G g ∧ g 0 0 = right_base_of_compatible_forms x /
-        right_base_of_compatible_forms (nodePoly b n) ∧ g 1 0 = right_base_of_compatible_forms y /
-        right_base_of_compatible_forms (nodePoly b n) := by
+    ∃ g, AffineCompatible b (fun v => weylOrUnipotent (l v)) n G g ∧ g 0 0 = polyToRatFunc x /
+        polyToRatFunc (nodePoly b n) ∧ g 1 0 = polyToRatFunc y /
+        polyToRatFunc (nodePoly b n) := by
   have hQ := algebraMap_ne_zero2 (nodePoly_ne_zero b n)
   let g : SpecialLinearGroup (Fin 2) (RatFunc K) :=
-    ⟨!![right_base_of_compatible_forms x / right_base_of_compatible_forms (nodePoly b n),
-        right_base_of_compatible_forms x' / right_base_of_compatible_forms (nodePoly b n); right_base_of_compatible_forms y /
-        right_base_of_compatible_forms (nodePoly b n), right_base_of_compatible_forms y' /
-        right_base_of_compatible_forms (nodePoly b n)], by
-      have := congrArg right_base_of_compatible_forms hd
+    ⟨!![polyToRatFunc x / polyToRatFunc (nodePoly b n),
+        polyToRatFunc x' / polyToRatFunc (nodePoly b n); polyToRatFunc y /
+        polyToRatFunc (nodePoly b n), polyToRatFunc y' /
+        polyToRatFunc (nodePoly b n)], by
+      have := congrArg polyToRatFunc hd
       rw [finiteVanishingProduct_eq_nodePoly_sq, map_sub, map_mul, map_mul, map_mul] at this
       rw [det_fin_two_of]
       field_simp
@@ -122,7 +122,7 @@ theorem exists_affineCompatible_of_jets (hb : Function.Injective b) {G : ℕ} {x
     · rw [(mul_inv_diagonalTorus_entries g _ 1).2, hX]; exact down h'.2.1
   · rw [inv_mul_cancel_right]
 
-theorem exists_model_for_weighted_support {x y : K[X]} (h : x ≠ 0 ∨ y ≠ 0) :
+theorem exists_coprime_proportional_pair {x y : K[X]} (h : x ≠ 0 ∨ y ≠ 0) :
     ∃ f f' : K[X], IsCoprime f f' ∧ f * y = f' * x := by
   classical
   have hd : gcd x y ≠ 0 := fun h₀ => by simp [gcd_eq_zero_iff] at h₀; tauto
@@ -133,15 +133,15 @@ theorem exists_model_for_weighted_support {x y : K[X]} (h : x ≠ 0 ∨ y ≠ 0)
   exact ⟨u, u', mul_left_cancel₀ hd (by linear_combination -e - u * hf - u' * hf')⟩
 
 theorem exists_triangular_factorization {g : SpecialLinearGroup (Fin 2) (RatFunc K)} {f f' : K[X]} (hf : IsCoprime f f')
-    (h : right_base_of_compatible_forms f * g 1 0 = right_base_of_compatible_forms f' * g 0 0) (s : K) :
+    (h : polyToRatFunc f * g 1 0 = polyToRatFunc f' * g 0 0) (s : K) :
     ∃ (t : (RatFunc K)ˣ) (β : RatFunc K) (g₀ : SpecialLinearGroup (Fin 2) K), g₀ 0 0 = f.eval s ∧ g₀ 1 0 = f'.eval s ∧
       ∀ i j, RegularAt3 (s : OnePoint K) ((g * (diagonalTorus t * upperUnipotent β)) i j) ∧
         g₀ i j = RatFunc.eval (RingHom.id K) s ((g * (diagonalTorus t * upperUnipotent β)) i j) := by
   obtain ⟨u, u', e⟩ := hf
   let κ : SpecialLinearGroup (Fin 2) K[X] := ⟨!![f, -u'; f', u], by rw [det_fin_two_of]; linear_combination e⟩
-  obtain ⟨t, β, ht⟩ := factor_of_lower_left_eq_zero (g⁻¹ * SpecialLinearGroup.map right_base_of_compatible_forms κ) <| by
+  obtain ⟨t, β, ht⟩ := factor_of_lower_left_eq_zero (g⁻¹ * SpecialLinearGroup.map polyToRatFunc κ) <| by
     rw [sl2_mul_apply, (sl2_inv_entries g).2.2.1, (sl2_inv_entries g).2.2.2]
-    change _ * right_base_of_compatible_forms f + _ * right_base_of_compatible_forms f' = 0
+    change _ * polyToRatFunc f + _ * polyToRatFunc f' = 0
     linear_combination -h
   refine ⟨t, β, SpecialLinearGroup.map (evalRingHom s) κ, rfl, rfl, fun i j => ?_⟩
   rw [← ht, mul_inv_cancel_left]

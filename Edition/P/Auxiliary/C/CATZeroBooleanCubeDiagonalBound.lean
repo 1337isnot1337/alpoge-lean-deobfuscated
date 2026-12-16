@@ -1,6 +1,6 @@
 /- Reading edition
-Splits Boolean cubes into opposite faces and uses induction to bound the sum of squared
-antipodal distances by the sum of squared edge lengths.
+In a complete CAT(0) space, splits Boolean cubes into opposite faces, applies
+quadrilateral_inequality, and inducts to prove cubeDiagonalSum x ≤ cubeEdgeSum x.
 -/
 
 module

@@ -1,6 +1,6 @@
 /- Reading edition
-Defines recursive coordinate generators and depth-ordered constraint families, then proves
-elimination of unused maximal generators and closure properties of derivable constraints.
+Eliminates unused coordinate generators by depth and proves closure laws for derivable
+constraints. A zero-input generator implies every derivable constraint supported on its outputs.
 -/
 
 module
@@ -41,7 +41,7 @@ def output (j : Fin g.m) : CoordIndex M := .output g.n g.m g.T g.x j
 
 def depth : ℕ := Finset.univ.sup fun i => (g.x i).depth
 
-def tripleForm : Submodule R (CoordIndex M → M.W) := pull (Sum.elim g.x g.output) g.T
+def constraint : Submodule R (CoordIndex M → M.W) := pull (Sum.elim g.x g.output) g.T
 
 def pre : Submodule R (CoordIndex M → M.W) := pull g.x (g.T.map (selectionMatrix R Sum.inl))
 
@@ -61,14 +61,14 @@ theorem range_inputs_subset_outside (hd : h.depth ≤ g.depth) : range h.x ⊆ g
   rintro _ ⟨i, rfl⟩ e
   exact absurd (e ▸ h.input_generator_depth_lt i) (not_lt.2 hd)
 
-theorem constraint_on_outside (hd : h.depth ≤ g.depth) (hNonzero : h ≠ g) : On2 M g.outsideOutputs h.tripleForm :=
-  on_pull (by rw [Sum.range_eq]; exact union_subset (range_inputs_subset_outside hd) (range_subset_iff.2 fun _ => hNonzero)) _
+theorem constraint_on_outside (hd : h.depth ≤ g.depth) (hNeG : h ≠ g) : On2 M g.outsideOutputs h.constraint :=
+  on_pull (by rw [Sum.range_eq]; exact union_subset (range_inputs_subset_outside hd) (range_subset_iff.2 fun _ => hNeG)) _
 
 end CoordinateGenerator
 
 variable (c : M.CompatibleOrder)
 
-def conj (G : Finset (CoordinateGenerator M)) : Submodule R (CoordIndex M → M.W) := G.inf CoordinateGenerator.tripleForm
+def conj (G : Finset (CoordinateGenerator M)) : Submodule R (CoordIndex M → M.W) := G.inf CoordinateGenerator.constraint
 
 theorem conj_antitone {G H : Finset (CoordinateGenerator M)} (h : G ⊆ H) : conj H ≤ conj G := Finset.inf_mono h
 
@@ -99,7 +99,7 @@ theorem Good.erase_maximal [DecidableEq (CoordinateGenerator M)] (hG : Good c G)
     (hd : ∀ h ∈ G, h.depth ≤ g.depth) (hA : On2 M g.outsideOutputs A) (h : Le c (conj G) A) : Le c (conj (G.erase g)) A := by
   have hC : On2 M g.outsideOutputs (conj (G.erase g)) := on_finset_inf _ fun h hh =>
     CoordinateGenerator.constraint_on_outside (hd h (Finset.mem_of_mem_erase hh)) (Finset.ne_of_mem_erase hh)
-  have e : conj G = conj (G.erase g) ⊓ g.tripleForm := by
+  have e : conj G = conj (G.erase g) ⊓ g.constraint := by
     rw [inf_comm, conj, conj, ← Finset.inf_insert, Finset.insert_erase hg]
   have hpre : Le c (conj (G.erase g)) g.pre := (hG g hg).mono_left2 <| conj_antitone fun h hh => by
     obtain ⟨hh, hlt⟩ := Finset.mem_filter.1 hh
@@ -112,44 +112,44 @@ theorem Good.eliminate_unused (hG : Good c G) (hHG : H ⊆ G) (hd : ∀ g ∈ G,
   classical
   induction G using Finset.strongInduction with
   | H G ih =>
-    rcases (G \ H).eq_empty_or_nonempty with e | hNonzero
+    rcases (G \ H).eq_empty_or_nonempty with e | hNonempty
     · exact h.mono_left2 (conj_antitone (Finset.sdiff_eq_empty_iff_subset.1 e))
-    · obtain ⟨g, hg, hmax⟩ := (G \ H).exists_max_image CoordinateGenerator.depth hNonzero
+    · obtain ⟨g, hg, hmax⟩ := (G \ H).exists_max_image CoordinateGenerator.depth hNonempty
       obtain ⟨hg, hgNotMem⟩ := Finset.mem_sdiff.1 hg
       have hDepthLe : ∀ k ∈ G, k.depth ≤ g.depth := fun k hk => by
-        by_cases hKLeH : k ∈ H
-        · exact hd g hg hgNotMem k hKLeH
-        · exact hmax k (Finset.mem_sdiff.2 ⟨hk, hKLeH⟩)
+        by_cases hkMemH : k ∈ H
+        · exact hd g hg hgNotMem k hkMemH
+        · exact hmax k (Finset.mem_sdiff.2 ⟨hk, hkMemH⟩)
       have hsub := Finset.erase_subset g G
       have hErase : Good c (G.erase g) := hG.of_depth_closed_subset hsub fun k hk hn l hl => by
-        obtain rfl : k = g := by_contra fun hNonzero => hn (Finset.mem_erase.2 ⟨hNonzero, hk⟩)
+        obtain rfl : k = g := by_contra fun hkNeG => hn (Finset.mem_erase.2 ⟨hkNeG, hk⟩)
         exact hDepthLe l (hsub hl)
       exact ih _ (Finset.erase_ssubset hg) hErase (Finset.subset_erase.2 ⟨hHG, hgNotMem⟩)
         (fun k hk => hd k (hsub hk)) (fun k hk => hA k (hsub hk)) (hG.erase_maximal hg hDepthLe (hA g hg hgNotMem) h)
 
-def IsGradeExposed (c : M.CompatibleOrder) (A : Submodule R (CoordIndex M → M.W)) : Prop := ∃ G, Good c G ∧ Le c (conj G) A
+def Derivable (c : M.CompatibleOrder) (A : Submodule R (CoordIndex M → M.W)) : Prop := ∃ G, Good c G ∧ Le c (conj G) A
 
-theorem derivable_top : IsGradeExposed c ⊤ := ⟨∅, fun _ h => absurd h (Finset.notMem_empty _), le_top2⟩
+theorem derivable_top : Derivable c ⊤ := ⟨∅, fun _ h => absurd h (Finset.notMem_empty _), le_top2⟩
 
-theorem IsGradeExposed.of_le3 (h : IsGradeExposed c A) (hAB : Le c A B) : IsGradeExposed c B :=
+theorem Derivable.of_le3 (h : Derivable c A) (hAB : Le c A B) : Derivable c B :=
   let ⟨G, hG, h⟩ := h
   ⟨G, hG, h.trans hAB⟩
 
-theorem IsGradeExposed.mono (h : IsGradeExposed c A) (hAB : A ≤ B) : IsGradeExposed c B :=
+theorem Derivable.mono (h : Derivable c A) (hAB : A ≤ B) : Derivable c B :=
   let ⟨G, hG, h⟩ := h
   ⟨G, hG, h.mono_right2 hAB⟩
 
-theorem IsGradeExposed.inf2 (hA : IsGradeExposed c A) (hB : IsGradeExposed c B) : IsGradeExposed c (A ⊓ B) := by
+theorem Derivable.inf2 (hA : Derivable c A) (hB : Derivable c B) : Derivable c (A ⊓ B) := by
   classical
   obtain ⟨G, hG, hA⟩ := hA
   obtain ⟨H, hH, hB⟩ := hB
   exact ⟨G ∪ H, hG.union2 hH, (hA.mono_left2 (conj_antitone Finset.subset_union_left)).inf2
     (hB.mono_left2 (conj_antitone Finset.subset_union_right))⟩
 
-theorem conj_le_constraint {g : CoordinateGenerator M} (hg : g ∈ G) : Le c (conj G) g.tripleForm :=
+theorem conj_le_constraint {g : CoordinateGenerator M} (hg : g ∈ G) : Le c (conj G) g.constraint :=
   (on_pull (subset_univ _) g.T).le_refl2.mono_left2 (Finset.inf_le hg)
 
-theorem IsGradeExposed.tripleForm {g : CoordinateGenerator M} (h : IsGradeExposed c g.pre) : IsGradeExposed c g.tripleForm := by
+theorem Derivable.constraint_of_pre {g : CoordinateGenerator M} (h : Derivable c g.pre) : Derivable c g.constraint := by
   classical
   obtain ⟨G, hG, h⟩ := h
   refine ⟨insert g G, hG.insert2 (hG.eliminate_unused (Finset.filter_subset _ _) ?_ ?_ h),
@@ -160,8 +160,8 @@ theorem IsGradeExposed.tripleForm {g : CoordinateGenerator M} (h : IsGradeExpose
   · intro k hk hn
     exact on_pull (CoordinateGenerator.range_inputs_subset_outside (not_lt.1 fun hlt => hn (Finset.mem_filter.2 ⟨hk, hlt⟩))) _
 
-theorem IsGradeExposed.le_tripleForm_of_degree_zero {g : CoordinateGenerator M} (hg : g.n = 0) (hA :
-    On2 M (range g.output) A) (h : IsGradeExposed c A) : Le c g.tripleForm A := by
+theorem Derivable.constraint_le_of_n_eq_zero {g : CoordinateGenerator M} (hg : g.n = 0) (hA :
+    On2 M (range g.output) A) (h : Derivable c A) : Le c g.constraint A := by
   classical
   have : IsEmpty (Fin g.n) := hg ▸ Fin.isEmpty'
   have hd : g.depth = 0 := by simp [CoordinateGenerator.depth]

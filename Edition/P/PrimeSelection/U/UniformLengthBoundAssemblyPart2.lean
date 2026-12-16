@@ -12,23 +12,23 @@ noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleModel
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 logT coordinateFamily respectsWeights IntervalDimensionModel GeometricPoint2 Orthogonal2 GaussianFiltrationData ApproximateWittAction coordLevel coordinatesOverSlots atomCount)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 SampleSpace gaussianProductMeasure ProjectorGrading IntervalDimensionModel GeometricPoint2 StripData GaussianFiltrationData ApproximateWittAction coordLevel coordinatesOverSlots atomCount)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (WittMultiIndex CoordIndex CoordPolynomial truncatedSpace integerWittPoint dualIndexWeight WittDualityData weightAtMost weightBelow translatedWeightAbove indicatorWeight2 ev)
 
 def tailPointExists : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p) (n : ℕ)
-  (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n) (κ : ℝ) (B : Type) [Fintype B] [DecidableEq B] (j : B → ℕ)
-  (E : B × Bool → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) (d : GaussianFiltrationData ζ κ j E), ∃ X : TailControlledPoint p W.M j κ, X.toGeometricPoint2 = d.interp
+  (ζ : GrowthScaleModels.PrimePowerCombination W n) (κ : ℝ) (B : Type) [Fintype B] [DecidableEq B] (j : B → ℕ)
+  (E : B × Bool → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) (d : GaussianFiltrationData ζ κ j E), ∃ X : TailControlledPoint p W.M j κ, X.toGeometricPoint2 = d.toGeometricPoint
 def approxLiftExists : Prop := ∀ (p : ℕ) [Fact p.Prime] (B : Type) [Fintype B] [DecidableEq B] (j : B → ℕ) (c : ℕ)
   (η : ℝ), 0 < η → ∃ s : ℕ, ∀ (M : FiniteRankModel.{0} (PrimeFieldClosure2 p)) (w : IntervalDimensionModel M j c), Nonempty (ApproxGradedLift w s η)
 def translateRespectsGrading : Prop := ∀ (p : ℕ) [Fact p.Prime] (B : Type) [Fintype B] [DecidableEq B] (j : B → ℕ)
-  (Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)) (κ : ℝ) (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) (D : ℕ) (G : respectsWeights (X.SquareMatrix P) (B → ℕ)),
-  (∀ H : Set (B → ℕ), G.sub2 H = X.translateWitt P (X.C.cell {ω | ∃ h ∈ H, ∀ β, GeometricPoint2.dependsOn (p := p) P D ω β = h β})) →
-  ∀ S, X.C.IsCellSplit S → G.weightedCoeffBound (X.translateWitt P S)
+  (Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)) (κ : ℝ) (X : GeometricPoint2 p Ω j κ) (P : StripData) (D : ℕ) (G : ProjectorGrading (X.intervalModel P) (B → ℕ)),
+  (∀ H : Set (B → ℕ), G.sub2 H = X.toIntervalSub P (X.C.cell {ω | ∃ h ∈ H, ∀ β, GeometricPoint2.reflectedGridIndex (p := p) P D ω β = h β})) →
+  ∀ S, X.C.IsCellSplit S → G.respectsSubmodule (X.toIntervalSub P S)
 def eventuallyCoarseLift : Prop := ∀ (p : ℕ) [Fact p.Prime] (B : Type) [Fintype B] [DecidableEq B] (j : B → ℕ)
-  (Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)) (κ : ℝ) (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) (c : ℕ) (η : ℝ), 0 < η →
+  (Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)) (κ : ℝ) (X : GeometricPoint2 p Ω j κ) (P : StripData) (c : ℕ) (η : ℝ), 0 < η →
   ∀ᶠ D in atTop, ApproximateWittAction X D c → Nonempty (CoarseGradedLift X P D η)
 def wittLiftExists : Prop := ∀ (p : ℕ) [Fact p.Prime] (ι : Type) [Fintype ι] [DecidableEq ι] (dep : ι → ℕ),
-  ∃ π e, WittDualityData p dep (PrimeFieldClosure2 p) π e ∧ ∀ (Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)) (κ : ℝ) (X : GeometricPoint2 p Ω (coordLevel dep) κ) (P : Orthogonal2) (D : ℕ) (η : ℝ),
+  ∃ π e, WittDualityData p dep (PrimeFieldClosure2 p) π e ∧ ∀ (Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)) (κ : ℝ) (X : GeometricPoint2 p Ω (coordLevel dep) κ) (P : StripData) (D : ℕ) (η : ℝ),
     0 ≤ P.R + P.Δ → Fintype.card (CoordIndex dep) * (P.R + P.Δ + 2) < p → CoarseGradedLift X P D η → Nonempty (PointedWittLift X P η e)
 def gradingShiftUnit : Prop := ∀ (p : ℕ) [Fact p.Prime] (ι : Type) [Fintype ι] [DecidableEq ι] (dep : ι → ℕ)
   (Z : GradedWittAction p dep), (∀ (a : WittMultiIndex dep) t u, Z.G.π u * Z.ϱ (MvPolynomial.monomial a 1) * Z.G.π t ≠ 0 →
@@ -37,43 +37,43 @@ def gradingShiftUnit : Prop := ∀ (p : ℕ) [Fact p.Prime] (ι : Type) [Fintype
 def reductionExists : Prop := ∀ (p : ℕ) [Fact p.Prime] (ι : Type) [Fintype ι] [DecidableEq ι] (dep : ι → ℕ)
   (Z : GradedWittAction p dep) (h : ℕ), Nonempty (Z.Reduction2 h)
 def liftDistortionBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (B : Type) [Fintype B] [DecidableEq B] (j : B → ℕ)
-  (Ω N : FiniteRankModel.{0} (PrimeFieldClosure2 p)) (κ η r : ℝ) (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) (G : respectsWeights N (B → ℕ)) (τ : (B → ℕ) → B → ℝ)
+  (Ω N : FiniteRankModel.{0} (PrimeFieldClosure2 p)) (κ η r : ℝ) (X : GeometricPoint2 p Ω j κ) (P : StripData) (G : ProjectorGrading N (B → ℕ)) (τ : (B → ℕ) → B → ℝ)
   (L : StripLift X P η G τ r) (S S' : Ω.Sub Unit), S ≤ X.M P →
   (X.baseKernel P ≤ S → X.baseKernel P ≤ S' → S' ≤ X.M P → |ValuedLattice.rel S S' - ValuedLattice.rel (L.lift S) (L.lift S')| ≤ η ∧
     ValuedLattice.rel (L.lift (S ⊔ S')) (L.lift S ⊔ L.lift S') ≤ 2 * η) ∧
-  (S' ≤ S → size2 (L.lift S) - size2 (L.lift S') ≤ size2 S - size2 S' + η)
-def cornerScaleBounds : Prop := ∀ (b n : ℕ) (a e σ : ℝ) (P : Orthogonal2), TranscendenceBasisAlgSize b n a e σ → P = gridCorner b n a e σ →
+  (S' ≤ S → relativeDimension (L.lift S) - relativeDimension (L.lift S') ≤ relativeDimension S - relativeDimension S' + η)
+def cornerScaleBounds : Prop := ∀ (b n : ℕ) (a e σ : ℝ) (P : StripData), TranscendenceBasisAlgSize b n a e σ → P = gridCorner b n a e σ →
   80 * b ≤ P.Δ ∧ 8 * P.Δ ≤ P.N ∧ 2 * b * P.Δ = e * P.N ∧ 24 * P.N ≤ σ ∧ 3 * σ ≤ P.A ∧ 8 * b * (P.A * P.N) ≤ σ ^ 2 ∧
     1000 * b * n ≤ σ ∧ b * (P.R + P.Δ + 2) < σ ^ 3
 def gaussianSliceBound : Prop := ∀ (B : Type) [Fintype B] (j : B → ℕ) (σ c w : ℝ) (T : Finset B), 0 < σ → 0 ≤ w → T.Nonempty →
-  (coordinateFamily j (σ ^ 2)).real {ω | c ≤ ∑ β ∈ T, (ω β).1 ∧ ∑ β ∈ T, (ω β).1 ≤ c + w} ≤ 2 / 5 * w / σ
-def stripMassBounds : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (n : ℕ) (a e σ : ℝ) (P : Orthogonal2),
+  (gaussianProductMeasure j (σ ^ 2)).real {ω | c ≤ ∑ β ∈ T, (ω β).1 ∧ ∑ β ∈ T, (ω β).1 ≤ c + w} ≤ 2 / 5 * w / σ
+def stripMassBounds : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (n : ℕ) (a e σ : ℝ) (P : StripData),
   (∀ l, dep l ≤ n) → TranscendenceBasisAlgSize (Fintype.card (CoordIndex dep)) n a e σ → P = gridCorner (Fintype.card (CoordIndex dep)) n a e σ →
   ∃ v : ℝ, 2 * gaussianMassConstant dep n a e ≤ v ∧
-    v ≤ (coordinateFamily (coordLevel dep) (σ ^ 2)).real (P.boundedStrip ∩ {ω | ∀ β, P.Δ + 6 ≤ P.y ω β ∧ P.y ω β < 2 * P.Δ}) ∧
-    (∀ I : Finset (CoordIndex dep), (coordinateFamily (coordLevel dep) (σ ^ 2)).real (P.boundedStrip ∩ {ω | ∀ β,
+    v ≤ (gaussianProductMeasure (coordLevel dep) (σ ^ 2)).real (P.boundedStrip ∩ {ω | ∀ β, P.Δ + 6 ≤ P.y ω β ∧ P.y ω β < 2 * P.Δ}) ∧
+    (∀ I : Finset (CoordIndex dep), (gaussianProductMeasure (coordLevel dep) (σ ^ 2)).real (P.boundedStrip ∩ {ω | ∀ β,
       P.y ω β - (if β ∈ I then (⌈P.N⌉₊ : ℝ) else 0) ∈ Set.Icc P.Δ (2 * P.Δ + 6)}) ≤ 3 * v) ∧
-    (coordinateFamily (coordLevel dep) (σ ^ 2)).real {ω | ∃ β, P.R ≤ (ω β).2} ≤ 1 / σ
-def liftLevelSandwich : Prop := forallScaledSetups fun p _ ι _ _ _ _ _ e _ S _ P => S.X.baseKernel P ≤ S.X.CoordPolynomial P ∧ S.X.CoordPolynomial P ≤ S.X.M P ∧
-  S.Z.G.sub2 {t | (1 + e) * P.N ≤ weightedCoordSum p 1 t} ≤ S.Z.L.lift (S.X.CoordPolynomial P) ∧
-  S.Z.L.lift (S.X.CoordPolynomial P) ≤ S.Z.G.sub2 {t | (1 - e) * P.N ≤ weightedCoordSum p 1 t} ∧
+    (gaussianProductMeasure (coordLevel dep) (σ ^ 2)).real {ω | ∃ β, P.R ≤ (ω β).2} ≤ 1 / σ
+def liftLevelSandwich : Prop := forallScaledSetups fun p _ ι _ _ _ _ _ e _ S _ P => S.X.baseKernel P ≤ S.X.exceptionalCell P ∧ S.X.exceptionalCell P ≤ S.X.M P ∧
+  S.Z.G.sub2 {t | (1 + e) * P.N ≤ weightedCoordSum p 1 t} ≤ S.Z.L.lift (S.X.exceptionalCell P) ∧
+  S.Z.L.lift (S.X.exceptionalCell P) ≤ S.Z.G.sub2 {t | (1 - e) * P.N ≤ weightedCoordSum p 1 t} ∧
   ∀ (ω : ι → ℝ≥0) (γ : ℝ), (∀ l, ω l ≤ 1) → S.Z.L.lift (initialNodeLabel S.X.toGeometricPoint2 P (.c ω γ)) ≤
     S.Z.G.sub2 {t | (γ - e) * P.N ≤ weightedCoordSum p (fun l => ω l) t ∨ (1 - e) * P.N ≤ weightedCoordSum p 1 t}
 def pointLiftBound : Prop := forallScaledSetups fun _ _ _ _ _ _ _ _ _ σ S b P => ∀ z T (θ : ℝ), T.Nonempty →
   S.Z.transportModel (.t z T θ) ≤ S.Z.L.lift (initialNodeLabel S.X.toGeometricPoint2 P (.t z T θ)) ∧
     ValuedLattice.rel (S.Z.L.lift (initialNodeLabel S.X.toGeometricPoint2 P (.t z T θ))) (S.Z.transportModel (.t z T θ)) ≤ (18 / 5 * b + 3 / 4) / σ
 def exprLiftBound : Prop := forallScaledSetups fun _ _ ι _ _ _ _ _ _ σ S b P => ∀ K : LatticeExpression (Constraint ι (ι → ℤ)), K.everyAtom Admissible3 →
-  (S.X.CoordPolynomial P ≤ K.eval (initialNodeLabel S.X.toGeometricPoint2 P) ∧ K.eval (initialNodeLabel S.X.toGeometricPoint2 P) ≤ S.X.M P) ∧
+  (S.X.exceptionalCell P ≤ K.eval (initialNodeLabel S.X.toGeometricPoint2 P) ∧ K.eval (initialNodeLabel S.X.toGeometricPoint2 P) ≤ S.X.M P) ∧
   K.eval S.Z.transportModel ≤ S.Z.L.lift (K.eval (initialNodeLabel S.X.toGeometricPoint2 P)) ∧
     ValuedLattice.rel (S.Z.L.lift (K.eval (initialNodeLabel S.X.toGeometricPoint2 P))) (K.eval S.Z.transportModel) ≤ atomCount K * (5 * b / σ)
 def kernelTailBound : Prop := forallScaledSetups fun p _ _ _ _ dep _ a _ σ S _ P => ∀ (I : Finset (CoordIndex dep)), ∀ β ∉ I,
-  size2 (S.Z.G.sub2 {t | ∀ β', scaledCoord2 p t β' - (if β' ∈ I then (⌈P.N⌉₊ : ℝ) else 0) ∈ Set.Ico (P.Δ + 3) (2 * P.Δ + 3)} ⊓
+  relativeDimension (S.Z.G.sub2 {t | ∀ β', scaledCoord2 p t β' - (if β' ∈ I then (⌈P.N⌉₊ : ℝ) else 0) ∈ Set.Ico (P.Δ + 3) (2 * P.Δ + 3)} ⊓
            Sub.comapEnd (S.Z.ν β ^ (p ^ β.1.2 * ⌈P.N⌉₊)) ⊥) ≤
-    Real.exp (-(a - 1) ^ 2 / 4) * (coordinateFamily (coordLevel dep) (σ ^ 2)).real (P.boundedStrip ∩ {ω | ∀ β',
+    Real.exp (-(a - 1) ^ 2 / 4) * (gaussianProductMeasure (coordLevel dep) (σ ^ 2)).real (P.boundedStrip ∩ {ω | ∀ β',
       P.y ω β' - (if β' ∈ I then (⌈P.N⌉₊ : ℝ) else 0) ∈ Set.Icc P.Δ (2 * P.Δ + 6)}) +
-    (coordinateFamily (coordLevel dep) (σ ^ 2)).real {ω | ∃ β', P.R ≤ (ω β').2} + 1 / (2 * σ)
+    (gaussianProductMeasure (coordLevel dep) (σ ^ 2)).real {ω | ∃ β', P.R ≤ (ω β').2} + 1 / (2 * σ)
 def boxKernelGap : Prop := forallScaledSetups fun _ _ _ _ _ dep n a e σ S b P => gaussianMassConstant dep n a e - 3 / 2 * b / σ ≤
-  size2 (S.Z.box (P.Δ + 3) (2 * P.Δ + 3)) - size2 (S.Z.box (P.Δ + 3) (2 * P.Δ + 3) ⊓ S.Z.kernel ⌈P.N⌉₊)
+  relativeDimension (S.Z.box (P.Δ + 3) (2 * P.Δ + 3)) - relativeDimension (S.Z.box (P.Δ + 3) (2 * P.Δ + 3) ⊓ S.Z.kernel ⌈P.N⌉₊)
 def reductionVanishes : Prop := forallScaledSetups fun p _ ι _ _ dep _ _ e _ S _ P => ∀ (ρ : S.Z.Reduction2 ⌈P.N⌉₊) z
   (K : LatticeExpression (Constraint ι (ι → ℤ))) (U : S.Z.N.Sub Unit), K.everyAtom Admissible3 → weightBelow p dep (PrimeFieldClosure2 p) 1 ((1 - e) * P.N) ≤
     exprSubmodule p dep P.N ((1 - e) * P.N) (K.map (of_radius_le e) ⊓ .atom (.t z Finset.univ (2 * e))) →

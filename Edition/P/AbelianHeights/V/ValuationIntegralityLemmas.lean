@@ -139,33 +139,33 @@ theorem normalized_cross_difference_mem (O : ValuationSubring S) (p : ℕ) {m xa
   rw [key]
   exact mul_mem (sub_mem (mul_mem (pow_mem hProdMem _) hSecondMem4) (mul_mem (pow_mem hMXbMem _) hFirstMem6)) (pow_mem hinv _)
 
-theorem combined_product_mem (O : ValuationSubring S) (p ρ b : ℕ) {c' evaluatedRoot cofactor4 ta hNonzero14 hApprox7 T : S}
+theorem combined_product_mem (O : ValuationSubring S) (p ρ b : ℕ) {c' evaluatedRoot cofactor4 ta uniformlyApproximable hApprox7 T : S}
     (hValLe20 : O.valuation (c' * evaluatedRoot ^ p) ≤ O.valuation (hApprox7 ^ p * ta ^ (p * ρ + b)))
     (hθ : O.valuation cofactor4 ≤ O.valuation ta) (h1 : 1 ≤ O.valuation ta)
-    (hs1 : T * hApprox7 * ta ^ ρ * ta ∈ O) (hTranslateMem2 : T * hNonzero14 * ta ^ ρ * ta ∈ O) :
-    c' * (evaluatedRoot * cofactor4) ^ p * hNonzero14 ^ b * T ^ (p + b) ∈ O := by
+    (hs1 : T * hApprox7 * ta ^ ρ * ta ∈ O) (hTranslateMem2 : T * uniformlyApproximable * ta ^ ρ * ta ∈ O) :
+    c' * (evaluatedRoot * cofactor4) ^ p * uniformlyApproximable ^ b * T ^ (p + b) ∈ O := by
   rw [← O.valuation_le_one_iff]
-  have e1 : c' * (evaluatedRoot * cofactor4) ^ p * hNonzero14 ^ b * T ^ (p + b) * ta ^ (ρ * b) =
-      (c' * evaluatedRoot ^ p) * (cofactor4 ^ p * hNonzero14 ^ b * T ^ (p + b) * ta ^ (ρ * b)) := by ring
-  have e2 : (hApprox7 ^ p * ta ^ (p * ρ + b)) * (ta ^ p * hNonzero14 ^ b * T ^ (p + b) * ta ^ (ρ * b)) =
-      (T * hApprox7 * ta ^ ρ * ta) ^ p * (T * hNonzero14 * ta ^ ρ * ta) ^ b := by ring
-  have hle : O.valuation (c' * (evaluatedRoot * cofactor4) ^ p * hNonzero14 ^ b * T ^ (p + b) * ta ^ (ρ * b)) ≤ 1 := by
+  have e1 : c' * (evaluatedRoot * cofactor4) ^ p * uniformlyApproximable ^ b * T ^ (p + b) * ta ^ (ρ * b) =
+      (c' * evaluatedRoot ^ p) * (cofactor4 ^ p * uniformlyApproximable ^ b * T ^ (p + b) * ta ^ (ρ * b)) := by ring
+  have e2 : (hApprox7 ^ p * ta ^ (p * ρ + b)) * (ta ^ p * uniformlyApproximable ^ b * T ^ (p + b) * ta ^ (ρ * b)) =
+      (T * hApprox7 * ta ^ ρ * ta) ^ p * (T * uniformlyApproximable * ta ^ ρ * ta) ^ b := by ring
+  have hle : O.valuation (c' * (evaluatedRoot * cofactor4) ^ p * uniformlyApproximable ^ b * T ^ (p + b) * ta ^ (ρ * b)) ≤ 1 := by
     rw [e1, map_mul]
-    calc O.valuation (c' * evaluatedRoot ^ p) * O.valuation (cofactor4 ^ p * hNonzero14 ^ b * T ^ (p + b) * ta ^ (ρ * b))
+    calc O.valuation (c' * evaluatedRoot ^ p) * O.valuation (cofactor4 ^ p * uniformlyApproximable ^ b * T ^ (p + b) * ta ^ (ρ * b))
         ≤ O.valuation (hApprox7 ^ p * ta ^ (p * ρ + b)) *
-            O.valuation (ta ^ p * hNonzero14 ^ b * T ^ (p + b) * ta ^ (ρ * b)) := by
+            O.valuation (ta ^ p * uniformlyApproximable ^ b * T ^ (p + b) * ta ^ (ρ * b)) := by
           refine mul_le_mul' hValLe20 ?_
           simp only [map_mul, map_pow]
           exact mul_le_mul_left (mul_le_mul_left (mul_le_mul_left (pow_le_pow_left' hθ p) _) _) _
-      _ = O.valuation ((T * hApprox7 * ta ^ ρ * ta) ^ p * (T * hNonzero14 * ta ^ ρ * ta) ^ b) := by rw [← map_mul, e2]
+      _ = O.valuation ((T * hApprox7 * ta ^ ρ * ta) ^ p * (T * uniformlyApproximable * ta ^ ρ * ta) ^ b) := by rw [← map_mul, e2]
       _ ≤ 1 := by
           rw [map_mul, map_pow, map_pow]
           exact (mul_le_mul' (pow_le_one₀ zero_le' ((O.valuation_le_one_iff _).2 hs1))
             (pow_le_one₀ zero_le' ((O.valuation_le_one_iff _).2 hTranslateMem2))).trans_eq (one_mul 1)
   rw [map_mul] at hle
-  calc O.valuation (c' * (evaluatedRoot * cofactor4) ^ p * hNonzero14 ^ b * T ^ (p + b))
-      = O.valuation (c' * (evaluatedRoot * cofactor4) ^ p * hNonzero14 ^ b * T ^ (p + b)) * 1 := (mul_one _).symm
-    _ ≤ O.valuation (c' * (evaluatedRoot * cofactor4) ^ p * hNonzero14 ^ b * T ^ (p + b)) * O.valuation (ta ^ (ρ * b)) := by
+  calc O.valuation (c' * (evaluatedRoot * cofactor4) ^ p * uniformlyApproximable ^ b * T ^ (p + b))
+      = O.valuation (c' * (evaluatedRoot * cofactor4) ^ p * uniformlyApproximable ^ b * T ^ (p + b)) * 1 := (mul_one _).symm
+    _ ≤ O.valuation (c' * (evaluatedRoot * cofactor4) ^ p * uniformlyApproximable ^ b * T ^ (p + b)) * O.valuation (ta ^ (ρ * b)) := by
         refine mul_le_mul_right ?_ _
         rw [map_pow]
         exact one_le_pow₀ h1

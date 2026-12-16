@@ -80,7 +80,7 @@ theorem IsPlaneNorm.composeLeft (N : IsPlaneNorm c D) (c0 : 0 < c) (hx : x ∈ D
         generalize c + derivation_div_self_sub D x z = B
         ring
     _ ≤ _ := by gcongr
-theorem o097893 {t : ι → ℂ} {a : ℂ} {B : ℝ} (h : HasSum t a) (b : ∀ s : Finset ι, ∑ i ∈ s, ‖t i‖ ≤ B) : ‖a‖ ≤ B :=
+theorem norm_le_of_hasSum_of_sum_norm_le {t : ι → ℂ} {a : ℂ} {B : ℝ} (h : HasSum t a) (b : ∀ s : Finset ι, ∑ i ∈ s, ‖t i‖ ≤ B) : ‖a‖ ≤ B :=
   (h.norm_le_of_bounded (summable_of_sum_le (fun _ => norm_nonneg _) b).hasSum fun _ => le_rfl).trans
     (Real.tsum_le_of_sum_le (fun _ => norm_nonneg _) b)
 theorem pow_le_sqrt_pow_of_le_one {g : ℝ} (hStepAux5 : 0 ≤ g) (g1 : g ≤ 1) : g ^ k ≤ √(g ^ k) :=

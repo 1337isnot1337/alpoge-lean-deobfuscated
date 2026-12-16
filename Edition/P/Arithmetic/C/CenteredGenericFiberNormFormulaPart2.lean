@@ -10,7 +10,7 @@ import P.Auxiliary.C.CenteredFiltrationDistanceSplitting
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.GenericFiberNorm
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
 
 theorem centered_norm_sq_generic_fiber {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable} {α γ : σ} {y : A.M.F}
     {ρ k H : ℕ} {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') (t : ℤ × ℤ) (ht : F.E.IsAdapted (intPairToRat t)) :

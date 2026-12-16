@@ -9,7 +9,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace TwoCoordinateRowReduction
@@ -132,17 +132,17 @@ theorem nondegenerate_lifted_pair {o m : ℕ} (h : o ≤ m) :
   have two : ∀ k, 2 ≤ p ^ (k + 1) := fun k =>
     (Fact.out : p.Prime).two_le.trans (Nat.le_self_pow (Nat.succ_ne_zero k) p)
   have hNondeg : ∀ k l : ℕ, Uniform2 (PrimeCoordinates.coord2 (p ^ (k + 1)) l) := fun k l =>
-    (PrimeCoordinates.nondegenerate_family_iff.1 (PrimeCoordinates.nondegenerate_coord_family (two k) (σ := Unit)
+    (PrimeCoordinates.uniform_family_iff.1 (PrimeCoordinates.uniform_coord_family (two k) (σ := Unit)
         ⟨fun _ => l, fun _ _ _ => rfl⟩)).1 ()
   have hPairNondegenerate : Uniform2 (PrimeCoordinates.pair2 (PrimeCoordinates.coord2 (p ^ (o + 1)) 0)
       (PrimeCoordinates.coord2 (p ^ (m + 1)) 2)) :=
-    PrimeCoordinates.nondegenerate_pair_iff.2 ⟨hNondeg o 0, hNondeg m 2,
+    PrimeCoordinates.uniform_pair_iff.2 ⟨hNondeg o 0, hNondeg m 2,
       PrimeCoordinates.indep_of_disjoint_supports (coord_dependsOn_of_mem _ _) (coord_dependsOn_of_mem _ _)
           (disjoint_copy_support (by decide))⟩
   have hNestedPairNondegenerate : Uniform2 (PrimeCoordinates.pair2 (PrimeCoordinates.pair2 (PrimeCoordinates.coord2 (p ^ (o + 1)) 0)
       (PrimeCoordinates.coord2 (p ^ (m + 1)) 2))
       (PrimeCoordinates.coord2 (p ^ (m + 1)) 1)) :=
-    PrimeCoordinates.nondegenerate_pair_iff.2 ⟨hPairNondegenerate, hNondeg m 1, PrimeCoordinates.indep_of_disjoint_supports
+    PrimeCoordinates.uniform_pair_iff.2 ⟨hPairNondegenerate, hNondeg m 1, PrimeCoordinates.indep_of_disjoint_supports
       (PrimeCoordinates.Locality.pair_dependsOn_support (coord_dependsOn_of_mem _ _) (coord_dependsOn_of_mem _ _))
           (coord_dependsOn_of_mem _ _)
       (Finset.disjoint_union_left.2 ⟨disjoint_copy_support (by decide), disjoint_copy_support (by decide)⟩)⟩
@@ -176,9 +176,9 @@ theorem two_coordinate_rows_of_standard_pair : TwoCoordinateRowReduction := by
   have hIndep := residueBasisMatrix_mul_selection hab y w ha hb h0
   have hV : Uniform2 fun ω β => shearedPair (Z a) (Z b) 0 β ω := nondegenerate_selected_pair hDataZ hab
   have hReducedZNondegenerate : Uniform2 fun ω α => PrimeCoordinates.reduce2 p (o + 1) (Z α ω) :=
-      nondegenerate_coord_reduction hDataZ (k := fun _ => o + 1) fun _ => hm
+      uniform_coord_reduction hDataZ (k := fun _ => o + 1) fun _ => hm
   have hVr : Uniform2 fun ω β => PrimeCoordinates.reduce2 p (o + 1) (shearedPair (Z a) (Z b) 0 β ω) :=
-    nondegenerate_coord_reduction hV (k := fun _ => o + 1) fun _ => hm
+    uniform_coord_reduction hV (k := fun _ => o + 1) fun _ => hm
   have e1 : ξ Z w (Pi.single ((), ⟨o, ho⟩) 1) =
       ξ (shearedPair (Z a) (Z b) 0) (pairRow y) (Pi.single ((), ⟨o, ho⟩) 1) := by
     have e := hξ.2.pull Z (pairSelectionMatrix2 a b) (pairRow y) (Pi.single ((), ⟨o, ho⟩) 1) hDataZ
@@ -212,7 +212,7 @@ theorem two_coordinate_rows_of_standard_pair : TwoCoordinateRowReduction := by
   have H2 : Uniform2 fun ω β => shearedPair (liftedFirstCoordinate p o m) (coordForm ι (basisVector 1 : LevelVector p m)) 0 β ω := by
     rw [f1]
     exact nondegenerate_lifted_pair hom
-  obtain ⟨g, hg⟩ := PrimeCoordinates.conj' H2.1 hV.1 (PrimeCoordinates.Locality.same_law_of_nondegenerate H2 hV)
+  obtain ⟨g, hg⟩ := PrimeCoordinates.conj' H2.1 hV.1 (PrimeCoordinates.Locality.same_law_of_uniform H2 hV)
   have back : ∀ β ω, shearedPair (liftedFirstCoordinate p o m) (coordForm ι (basisVector 1 : LevelVector p m)) 0 β (g.1.symm ω) =
       shearedPair (Z a) (Z b) 0 β ω :=
     fun β ω => congrFun (congrFun hg ω) β
@@ -230,7 +230,7 @@ theorem two_coordinate_rows_of_standard_pair : TwoCoordinateRowReduction := by
       omega
   have hNondegLift : Uniform2 fun ω β => PrimeCoordinates.reduce2 p (o + 1)
       (shearedPair (liftedFirstCoordinate p o m) (coordForm ι (basisVector 1 : LevelVector p m)) 0 β ω) :=
-    nondegenerate_coord_reduction H2 (k := fun _ => o + 1) fun _ => hm
+    uniform_coord_reduction H2 (k := fun _ => o + 1) fun _ => hm
   have hXiCoord := hξ.2.hEquivariant (shearedPair (liftedFirstCoordinate p o m) (coordForm ι (basisVector 1 : LevelVector p m)) 0) (pairRow y)
       (Pi.single ((), ⟨o, ho⟩) 1) g H2
     (is_frame_pair_row6 y)

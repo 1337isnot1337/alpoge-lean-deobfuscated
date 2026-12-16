@@ -10,7 +10,7 @@ import P.Auxiliary.P.PrimeBlocksWithControlledLogProduct
 
 open scoped NNReal BigOperators
 namespace ArithmeticCore.E.DegreeCompatible.isWindowWeight.HeightTransfer2
-open ArithmeticCore.E ArithmeticCore.E.DegreeCompatible AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open ArithmeticCore.E ArithmeticCore.E.DegreeCompatible AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 theorem transfer : HeightTransfer2 := by
   intro A d n S y y' hy hy'
@@ -18,17 +18,17 @@ theorem transfer : HeightTransfer2 := by
   obtain ⟨hYAdmissible, ly, hYBound⟩ := hy
   obtain ⟨hEqvMono, hLastLe, hYAux⟩ := hy'
   set B : Finset Nat.Primes := S.W.filter fun P => S.η < A.mapVector P y y' with hB
-  have hsum := AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly.height_add_le d S.hA S.one_le hYAdmissible hEqvMono ly hLastLe B
+  have hsum := AuxiliaryTheory.GrowthScaleModels.ScaleAssembly.height_add_le d S.hA S.one_le hYAdmissible hEqvMono ly hLastLe B
   have hD0 := d.D_nonneg (hYAdmissible.box hEqvMono)
   have hη := S.inv_sq_pos
   have hcard : (B.card : ℝ) * (S.η / 2) ≤ ∑ P ∈ B, A.mapVector P y y' * Real.log P := by
     rw [← nsmul_eq_mul]
     refine Finset.card_nsmul_le_sum _ _ _ fun P hP => ?_
     have hc := (Finset.mem_filter.1 hP).2
-    have hl := AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimeBlockPartition.half_le_log_prime P.2
+    have hl := AuxiliaryTheory.GrowthScaleModels.PrimeBlockPartition.half_le_log_prime P.2
     nlinarith
   refine ⟨B, ?_, fun P hP hPCond => ?_⟩
-  · unfold FrobeniusData.levelBounds3
+  · unfold PrimePowerApproximationData.levelBounds3
     rw [le_div_iff₀ hη]
     nlinarith
   · have hc : A.mapVector P y y' ≤ S.η := not_lt.1 fun h => hPCond (Finset.mem_filter.2 ⟨hP, h⟩)

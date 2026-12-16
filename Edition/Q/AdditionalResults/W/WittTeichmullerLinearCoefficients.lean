@@ -1,6 +1,6 @@
 /- Reading edition
-Uses ghost components and differentiation at zero to derive a vanishing weighted sum of
-linear coefficients after adding a Teichmüller variable.
+For prime p, j ≥ 1, and commutative ring S, proves ∑ a_l^(p^(j-l)-1) (y_l).coeff 1 =
+0 (l ≤ j, y = map C a + [X]). Differentiates ghost j at 0 in ℤ[X_n] and specializes.
 -/
 
 module

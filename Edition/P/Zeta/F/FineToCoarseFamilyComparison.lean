@@ -119,7 +119,7 @@ private theorem shift_lift_dist_le_explicit (hab : ∀ m μ, a m μ ≤ b m μ) 
       ← box_assoc_of_indep_fixed_by_stabilizer hDIndepBX (J₂.mean D hDNondeg) (J₂.fix D hDNondeg) hBFixedByBX hCFixedByBX]
   obtain ⟨hs1, hSqrtLe, hAuxBound⟩ := lower_tail_factor_le_two_div_pow hQ₂
   have hEntropyBLeG : H B ≤ sc.G := by
-    have h1 := AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates.entropy_le_log_card2 hB.1
+    have h1 := AuxiliaryTheory.GrowthScaleModels.UniformCoordinates.entropy_le_log_card2 hB.1
     rw [ZMod.card] at h1
     linarith [sc.threshold_le_half]
   have hκ : ∀ c : ZMod Q, |((liftVal c : ℤ) : ℝ)| ≤ (Q : ℝ) / Q₂ * Q₂ := by
@@ -154,7 +154,7 @@ private theorem shift_lift_dist_le_explicit (hab : ∀ m μ, a m μ ≤ b m μ) 
     rw [hEq15]
     ring
   have hLiftMismatchBound : prob (fun ω => lift2 E ω ≠ lift2 Z ω) ≤ (q : ℝ) / Q := by
-    refine le_trans (AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates.prob_mono fun ω h => ?_) hWraparoundBound
+    refine le_trans (AuxiliaryTheory.GrowthScaleModels.UniformCoordinates.prob_mono fun ω h => ?_) hWraparoundBound
     intro hω
     apply h
     simp only [lift2] at hω ⊢
@@ -299,7 +299,7 @@ theorem le_coarse_of_fine_family (hab : ∀ m μ, a m μ ≤ b m μ) {Q q : ℕ}
     rw [hEq15]
     ring
   have hShiftLiftMismatchBound : prob (fun ω => lift2 (shift2 Z (lift2 X)) ω ≠ lift2 Z' ω) ≤ (q : ℝ) / Q := by
-    refine le_trans (AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates.prob_mono fun ω h => ?_) hWraparoundBound
+    refine le_trans (AuxiliaryTheory.GrowthScaleModels.UniformCoordinates.prob_mono fun ω h => ?_) hWraparoundBound
     intro hω
     apply h
     simp only [lift2] at hω ⊢

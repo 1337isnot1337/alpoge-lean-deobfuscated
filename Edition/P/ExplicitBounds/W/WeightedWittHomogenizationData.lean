@@ -1,6 +1,6 @@
 /- Reading edition
-Defines integer weights, homogenization and specialization maps, truncated inverse powers
-and auxiliary Witt families for transforming polynomial relations and Frobenius lifts.
+Defines natural and real Witt weights, weight submodules, homogenization,
+dehomogenization, truncated inverse powers, lifted Witt families, and degree bounds.
 -/
 
 import P.ExplicitBounds.L.LoweredSystemConstruction
@@ -45,7 +45,7 @@ def truncatedInversePower (n m : ℕ) : WittVector p (CoordPolynomial K (fun _ :
   ∑ i ∈ Finset.range n, (((-1 : ℤ) ^ i * ((m + i - 1).choose i : ℤ) : ℤ) : WittVector p _) *
     homogenizingTail (ι := ι) (φ := φ) (s := s) p K n ^ i
 
-def weightedHomogenization (n k : ℕ) (τ : ι → ℝ) :
+def weightedInverseTailSubst (n k : ℕ) (τ : ι → ℝ) :
     CoordPolynomial K (fun _ : ι => n) →ₐ[K] CoordPolynomial K (fun _ : LiftedVar ι φ s => n) :=
   ev K (fun _ : ι => n) (fun l =>
     wittVariables p (fun _ : LiftedVar ι φ s => n) K (Sum.inl l) *

@@ -1,6 +1,6 @@
 /- Reading edition
-Combines a Lipschitz bound on a planar map with an approximate isometry condition to bound
-the summed component defects over all grid cells, through telescoping along rows.
+Under IsLipschitzOnSquare, ControlledApprox κ, 2 ≤ m, telescoping bounds the defect
+sum by 16m²h(1/m²+2κ). ControlledApprox gives κ+2/m cell and κ+1/m boundary bounds.
 -/
 
 module
@@ -33,15 +33,15 @@ def IsLipschitzOnSquare : Prop :=
 def ControlledApprox (κ : ℝ) : Prop := ∀ a : EuclideanPlane, (∀ i, |a i| ≤ 2) → ∀ p, |F.d (Φ a) (ι p) -
     dist a (extendedGridEmbedding p)| ≤ κ
 
-noncomputable def componentEntropy (s : ImportedHeightTransferSite (2 * m * h)) (l : CellSide) : ℝ :=
+noncomputable def cellSideDefect (s : GridCell (2 * m * h)) (l : CellSide) : ℝ :=
   1 / (2 * m * h : ℕ) -
-    (F.d (Φ (cellCenter s)) (ι (target (leadingCoefficientSpace s) l)) - F.d (Φ (edgeMidpoint (cellEdge s l)))
-        (ι (target (leadingCoefficientSpace s) l)))
+    (F.d (Φ (cellCenter s)) (ι (target (coarsenCell s) l)) - F.d (Φ (edgeMidpoint (cellEdge s l)))
+        (ι (target (coarsenCell s) l)))
 
 variable {F Φ}
 
 theorem IsLipschitzOnSquare.dist_cellCenter_edgeMidpoint_le (hΦ : IsLipschitzOnSquare F Φ) (s :
-    ImportedHeightTransferSite g) (l : CellSide) :
+    GridCell g) (l : CellSide) :
     F.d (Φ (cellCenter s)) (Φ (edgeMidpoint (cellEdge s l))) ≤ 1 / g := by
   obtain ⟨i, b⟩ := l
   refine (hΦ _ _ (abs_cellCenter_coord_le s) (abs_edgePoint_coord_le _)).trans_eq ?_
@@ -51,26 +51,26 @@ theorem IsLipschitzOnSquare.dist_cellCenter_edgeMidpoint_le (hΦ : IsLipschitzOn
   · simp only [Bool.false_eq_true, ite_false, mid_sub_gridNode, abs_of_nonneg hg]
   · simp only [ite_true, mid_sub_gridNode_succ, abs_neg, abs_of_nonneg hg]
 
-theorem IsLipschitzOnSquare.componentEntropy_le_signed_diff (hΦ : IsLipschitzOnSquare F Φ) (s :
-    ImportedHeightTransferSite (2 * m * h)) (i : Fin 2) (b : Bool) :
-    componentEntropy F ι Φ s (i, b) ≤ 2 / (2 * m * h : ℕ) - (if b then 1 else -1) *
-      (F.d (Φ (point2 i (gridNode2 (2 * m * h) (s i)) (mid (2 * m * h) (s i.rev)))) (ι (target (leadingCoefficientSpace s) (i, b))) -
+theorem IsLipschitzOnSquare.cellSideDefect_le_signed_diff (hΦ : IsLipschitzOnSquare F Φ) (s :
+    GridCell (2 * m * h)) (i : Fin 2) (b : Bool) :
+    cellSideDefect F ι Φ s (i, b) ≤ 2 / (2 * m * h : ℕ) - (if b then 1 else -1) *
+      (F.d (Φ (point2 i (gridNode2 (2 * m * h) (s i)) (mid (2 * m * h) (s i.rev)))) (ι (target (coarsenCell s) (i, b))) -
         F.d (Φ (point2 i (gridNode2 (2 * m * h) (s i + 1)) (mid (2 * m * h) (s i.rev)))) (ι (target
-            (leadingCoefficientSpace s) (i, b)))) := by
-  have h₁ := F.d_triangle (Φ (edgeMidpoint (cellEdge s (i, !b)))) (Φ (cellCenter s)) (ι (target (leadingCoefficientSpace s) (i, b)))
+            (coarsenCell s) (i, b)))) := by
+  have h₁ := F.d_triangle (Φ (edgeMidpoint (cellEdge s (i, !b)))) (Φ (cellCenter s)) (ι (target (coarsenCell s) (i, b)))
   have h₂ := hΦ.dist_cellCenter_edgeMidpoint_le s (i, !b)
   have h₃ : (2 : ℝ) / (2 * m * h : ℕ) = 1 / (2 * m * h : ℕ) + 1 / (2 * m * h : ℕ) := by ring
   rw [F.d_comm] at h₂
-  rw [componentEntropy]
+  rw [cellSideDefect]
   rw [edgeMidpoint_cellEdge_eq] at h₁ h₂ ⊢
   cases b <;>
     simp only [Bool.false_eq_true, ite_false, ite_true, Bool.not_false, Bool.not_true] at h₁ h₂ ⊢ <;> linarith
 
 variable {ι}
 
-theorem IsLipschitzOnSquare.row_sum_componentEntropy_le (hΦ : IsLipschitzOnSquare F Φ) (hι : ControlledApprox F ι Φ κ)
+theorem IsLipschitzOnSquare.row_sum_cellSideDefect_le (hΦ : IsLipschitzOnSquare F Φ) (hι : ControlledApprox F ι Φ κ)
     (hm : 2 ≤ m) (i : Fin 2) (b : Bool)
-    (r : Fin (2 * m * h)) : ∑ x, componentEntropy F ι Φ (axisPoint i x r) (i, b) ≤ 2 * m * (1 / m ^ 2 + 2 * κ) := by
+    (r : Fin (2 * m * h)) : ∑ x, cellSideDefect F ι Φ (axisPoint i x r) (i, b) ≤ 2 * m * (1 / m ^ 2 + 2 * κ) := by
   have hg : ((2 * m * h : ℕ) : ℝ) ≠ 0 := by exact_mod_cast r.pos.ne'
   have hm0 : (m : ℝ) ≠ 0 := by positivity
   set φ : Fin (2 * m) → ℕ → ℝ := fun a n =>
@@ -84,11 +84,11 @@ theorem IsLipschitzOnSquare.row_sum_componentEntropy_le (hΦ : IsLipschitzOnSqua
       (abs_mid_le_two r)) (target (axisPoint i a r.divNat) (i, b)))
     simp only [hφ]
     cases b <;> simp only [Bool.false_eq_true, ite_false, ite_true] at hE ⊢ <;> linarith [h₁.1, h₁.2, h₂.1, h₂.2]
-  calc ∑ x, componentEntropy F ι Φ (axisPoint i x r) (i, b)
+  calc ∑ x, cellSideDefect F ι Φ (axisPoint i x r) (i, b)
       ≤ ∑ x : Fin (2 * m * h), (2 / (2 * m * h : ℕ) - (if b then 1 else -1 : ℝ) *
           (φ x.divNat x - φ x.divNat (x + 1))) := sum_le_sum fun x _ => by
-        simpa only [selectedShiftedBase_self, selectedShiftedBase_rev,
-            coarsen_selectedShiftedBase] using hΦ.componentEntropy_le_signed_diff ι (axisPoint i x r) i b
+        simpa only [axisPoint_self, axisPoint_rev,
+            coarsenCell_axisPoint] using hΦ.cellSideDefect_le_signed_diff ι (axisPoint i x r) i b
     _ = 2 - ∑ a : Fin (2 * m), (if b then 1 else -1 : ℝ) * (φ a (a * h) - φ a ((a + 1) * h)) := by
         rw [sum_sub_distrib, ← mul_sum, ← mul_sum, sum_telescope_divNat, sum_const, card_univ, Fintype.card_fin,
           nsmul_eq_mul, mul_div_cancel₀ _ hg]
@@ -99,21 +99,21 @@ theorem IsLipschitzOnSquare.row_sum_componentEntropy_le (hΦ : IsLipschitzOnSqua
         field_simp
         ring
 
-theorem IsLipschitzOnSquare.sum_componentEntropy_le (hΦ : IsLipschitzOnSquare F Φ) (hι : ControlledApprox F ι Φ κ) (hm : 2 ≤ m) :
-    ∑ s : ImportedHeightTransferSite (2 * m * h), ∑ l, componentEntropy F ι Φ s l ≤ 4 * ((2 * m * h :
+theorem IsLipschitzOnSquare.sum_cellSideDefect_le (hΦ : IsLipschitzOnSquare F Φ) (hι : ControlledApprox F ι Φ κ) (hm : 2 ≤ m) :
+    ∑ s : GridCell (2 * m * h), ∑ l, cellSideDefect F ι Φ s l ≤ 4 * ((2 * m * h :
         ℕ) * (2 * m * (1 / m ^ 2 + 2 * κ))) := by
   rw [sum_comm]
   refine (sum_le_card_nsmul _ _ ((2 * m * h : ℕ) * (2 * m * (1 / m ^ 2 + 2 * κ))) fun l _ => ?_).trans_eq
     (by simp)
-  rw [sum_eq_sum_selectedShiftedBase l.1]
-  exact (sum_le_card_nsmul _ _ _ fun r _ => hΦ.row_sum_componentEntropy_le hι hm l.1 l.2 r).trans_eq (by simp)
+  rw [sum_eq_sum_axisPoint l.1]
+  exact (sum_le_card_nsmul _ _ _ fun r _ => hΦ.row_sum_cellSideDefect_le hι hm l.1 l.2 r).trans_eq (by simp)
 
 theorem ControlledApprox.abs_dist_cellCenter_target_sub_one_le (hι : ControlledApprox F ι Φ κ) (s :
-    ImportedHeightTransferSite (2 * m * h)) (l : CellSide) :
-    |F.d (Φ (cellCenter s)) (ι (target (leadingCoefficientSpace s) l)) - 1| ≤ κ + 2 / m :=
+    GridCell (2 * m * h)) (l : CellSide) :
+    |F.d (Φ (cellCenter s)) (ι (target (coarsenCell s) l)) - 1| ≤ κ + 2 / m :=
   (abs_sub_le ..).trans (add_le_add (hι _ (abs_cellCenter_coord_le s) _) (abs_dist_cellCenter_target_sub_one_le2 s l))
 
-theorem ControlledApprox.dist_boundary_target_le (hι : ControlledApprox F ι Φ κ) (e : Compatibility (2 * m * h)) :
+theorem ControlledApprox.dist_boundary_target_le (hι : ControlledApprox F ι Φ κ) (e : BoundaryIndex (2 * m * h)) :
     F.d (Φ (edgeMidpoint (boundaryEdge e))) (ι (boundaryTarget (coarsenBoundary e))) ≤ κ + 1 / m := by
   have := (abs_le.1 (hι _ (abs_edgePoint_coord_le (boundaryEdge e)) (boundaryTarget (coarsenBoundary e)))).2
   linarith [dist_boundaryEdge_coarsen_le e]

@@ -15,12 +15,12 @@ variable {g M : ℕ} {w w' : Point3 g → ℝ} {f f' : Point3 g → ℂ} {n n' a
 
 namespace EuclideanPlane
 
-theorem det_prefix_partition_sum_ne_zero (hWitness : v ∈ LevelFunction g) (hB : (firstMomentMatrix M v).det ≠ 0) (h : ∀ p, AdmissibleSubspaceSequence (fun _ => 1 / (o153732 g : ℝ) ^ 4) fun v : Point3 g => energy M v p) :
+theorem det_prefix_partition_sum_ne_zero (hWitness : v ∈ LevelFunction g) (hB : (firstMomentMatrix M v).det ≠ 0) (h : ∀ p, AdmissibleSubspaceSequence (fun _ => 1 / (levelBoundConstant g : ℝ) ^ 4) fun v : Point3 g => energy M v p) :
     (perturbedDerivativeMatrix M v).det ≠ 0 := fun z => by
   obtain ⟨x, x0, e⟩ := exists_vecMul_eq_zero_iff.2 z
   obtain ⟨N₁, N₂⟩ := bound_constants g
   obtain ⟨Δ, hΔ⟩ : ∃ Δ, Δ = ∑ p, x p • mul_apply4 M p v := ⟨_, rfl⟩
-  have a : ∀ k, ‖Δ k‖ ≤ 1 / (o153732 g : ℝ) ^ 4 * (o153732 g ^ 2 * ∑ p, ‖Δ p‖) := fun k => by
+  have a : ∀ k, ‖Δ k‖ ≤ 1 / (levelBoundConstant g : ℝ) ^ 4 * (levelBoundConstant g ^ 2 * ∑ p, ‖Δ p‖) := fun k => by
     have b : Δ k + fderiv ℂ (energy M) v Δ k = 0 := by
       simpa [hΔ, vecMul, dotProduct, perturbedDerivativeMatrix, mul_add, Finset.sum_add_distrib] using congrFun e k
     rw [eq_neg_of_add_eq_zero_left b, norm_neg, fderiv_pi fun p => (h p v hWitness).1.differentiableAt]
@@ -29,12 +29,12 @@ theorem det_prefix_partition_sum_ne_zero (hWitness : v ∈ LevelFunction g) (hB 
     refine Finset.sum_le_sum fun p _ => ?_
     rcases min_choice (coordFunction v p.1.1 p.1.1) (coordFunction v p.1.2 p.1.2) with m | m <;>
       rw [m, div_le_iff₀ (pow_pos (diag_im_pos_and_scaled_ge_one hWitness _).1 2), mul_right_comm] <;>
-      exact le_mul_of_one_le_left (norm_nonneg _) (zpow_ofNat (o153732 g : ℝ) 2 ▸ (diag_im_pos_and_scaled_ge_one hWitness _).2)
+      exact le_mul_of_one_le_left (norm_nonneg _) (zpow_ofNat (levelBoundConstant g : ℝ) 2 ▸ (diag_im_pos_and_scaled_ge_one hWitness _).2)
   have s := Finset.sum_le_card_nsmul Finset.univ _ _ fun k _ => a k
   have s0 : 0 ≤ ∑ p, ‖Δ p‖ := Finset.sum_nonneg fun _ _ => norm_nonneg _
   have cd : ((Finset.univ : Finset (archimedeanSum g)).card : ℝ) ≤ g * g := by
     exact_mod_cast (Fintype.card_subtype_le _).trans_eq (by simp)
-  rw [nsmul_eq_mul, ← mul_assoc (1 / _), show 1 / (o153732 g : ℝ) ^ 4 * o153732 g ^ 2 = 1 / o153732 g ^ 2 by field_simp,
+  rw [nsmul_eq_mul, ← mul_assoc (1 / _), show 1 / (levelBoundConstant g : ℝ) ^ 4 * levelBoundConstant g ^ 2 = 1 / levelBoundConstant g ^ 2 by field_simp,
     one_div_mul_eq_div, ← mul_div_assoc, le_div_iff₀' (by positivity)] at s
   have s1 : ∑ p, ‖Δ p‖ = 0 := le_antisymm (not_lt.1 fun l => by
     nlinarith [le_of_mul_le_mul_right s l, g.cast_nonneg (α := ℝ)]) s0

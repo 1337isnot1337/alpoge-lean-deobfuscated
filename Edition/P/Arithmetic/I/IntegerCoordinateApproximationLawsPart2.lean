@@ -11,7 +11,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 
 def profileRestriction : Prop := ∀ {σ τ : Type} [Fintype σ] [Fintype τ] (Z : σ → IntegerObservable) (z : σ → ℝ) (π : ℝ),
   JointLawApproximation Z z π → ∀ e : τ ↪ σ, JointLawApproximation (Z ∘ e) (z ∘ e) π

@@ -1,7 +1,7 @@
 /- Reading edition
-Expresses shifted jet pairings as integrals, derives an eventual recurrence for bounded
-filtrations, and proves convergence of normalized pairings and a Lipschitz bound for their
-limit.
+Expresses jetPairing as a profile integral. For invertible g and R-supported z,
+the increment is constant for q ≥ 2R. Truncation extends convergence of
+jetPairing / q to localPairing for arbitrary z, with Lipschitz bound √growthRate.
 -/
 
 module
@@ -52,11 +52,11 @@ private theorem exists_limit_of_uniform_approx {c : ℕ → ℝ}
     (h : ∀ ε > 0, ∃ (c' : ℕ → ℝ) (m : ℝ), Tendsto c' atTop (𝓝 m) ∧ ∀ q, |c q - c' q| ≤ ε) :
     ∃ m, Tendsto c atTop (𝓝 m) := by
   refine cauchySeq_tendsto_of_complete (Metric.cauchySeq_iff'.2 fun ε hε => ?_)
-  obtain ⟨c', m, lim, hLimSpec⟩ := h (ε / 3) (by positivity)
+  obtain ⟨c', m, lim, hUnifApprox⟩ := h (ε / 3) (by positivity)
   obtain ⟨N, hN⟩ := Metric.cauchySeq_iff'.1 lim.cauchySeq (ε / 3) (by positivity)
   refine ⟨N, fun q hq => ?_⟩
-  have h₁ := abs_le.1 (hLimSpec q)
-  have h₂ := abs_le.1 (hLimSpec N)
+  have h₁ := abs_le.1 (hUnifApprox q)
+  have h₂ := abs_le.1 (hUnifApprox N)
   have h₃ := abs_lt.1 (hN q hq)
   rw [Real.dist_eq, abs_lt]
   constructor <;> linarith [h₁.1, h₁.2, h₂.1, h₂.2, h₃.1, h₃.2]
@@ -68,14 +68,14 @@ theorem dist_coordinateFiltration_sq (x y : J → M.F) : dist (coordinateFiltrat
   simp only [dist_sq_eq_norm_sq_sub_inner, ← inner_self, inner_coordinateFiltration, Finset.sum_sub_distrib,
       Finset.sum_add_distrib, Finset.mul_sum]
 
-theorem boolIndicator_sigmaTensor (S : J → M.Sub Unit) : Filtration2.indicator2 (productSub S) =
+theorem indicator_productSub (S : J → M.Sub Unit) : Filtration2.indicator2 (productSub S) =
     coordinateFiltration fun j => Filtration2.indicator2 (S j) := by
   ext1
   funext a
   change _ = productSub fun j => (Filtration2.indicator2 (S j)).step a
   simp only [Filtration2.step_indicator]
   split_ifs
-  exacts [sigmaTensor_top.symm, rfl, sigmaTensor_bot.symm]
+  exacts [productSub_top.symm, rfl, productSub_bot.symm]
 end
 
 theorem shiftedJetFiltration_step (z : M.F) (q : ℕ) (a : ℝ) : (shiftedJetFiltration z q).step a =

@@ -48,7 +48,7 @@ theorem Filtration2.norm_gram_of_gaussianQuadrant {L : Type*} [CompleteValuedLat
     rw [Filtration2.norm_sq_eq_integral_sq, ← Filtration2.map_snd_jointMeasure x y, integral_map (by fun_prop) (by fun_prop), law,
       integral_snd_sq_bivariateGaussian]
   refine ⟨fst, ?_, snd⟩
-  rw [pairing2, fst, snd, Filtration2.dist_sq_eq_integral_shiftOverlap, law, integral_sq_sub_gaussianPair]
+  rw [pairing2, fst, snd, Filtration2.dist_sq_eq_integral_sq_sub, law, integral_sq_sub_gaussianPair]
   ring
 
 end AuxiliaryTheory

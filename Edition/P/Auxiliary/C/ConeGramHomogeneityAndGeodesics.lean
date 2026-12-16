@@ -1,6 +1,6 @@
 /- Reading edition
-Derives homogeneity and geodesic concavity of the metric Gram pairing and computes the
-squared norm along geodesics from endpoint norms and their pairing.
+In a MetricCone with CompleteCATZeroSpace, proves separate ℝ≥0-homogeneity and
+geodesic concavity of pairing2, plus the exact formula for norm2 (interp x y t) ^ 2.
 -/
 
 module
@@ -39,7 +39,7 @@ theorem inner_zero_left2 (x : X) : pairing2 0 x = 0 := by rw [inner_comm, inner_
 
 theorem dist_sq_eq_norm_sq_sub_inner (x y : X) : dist x y ^ 2 = norm2 x ^ 2 + norm2 y ^ 2 - 2 * pairing2 x y := by rw [pairing2]; ring
 
-theorem eq_of_norm_le_and_sq_le_gram {x y : X} (h : norm2 x ^ 2 + norm2 y ^ 2 ≤ 2 * pairing2 x y) : x = y := by
+theorem eq_of_norm_sq_add_le_two_pairing {x y : X} (h : norm2 x ^ 2 + norm2 y ^ 2 ≤ 2 * pairing2 x y) : x = y := by
   have h₁ : dist x y ^ 2 ≤ 0 := by rw [dist_sq_eq_norm_sq_sub_inner]; linarith
   exact eq_of_dist_eq_zero (pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm h₁ (sq_nonneg _)))
 

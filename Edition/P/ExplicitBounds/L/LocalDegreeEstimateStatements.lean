@@ -1,6 +1,6 @@
 /- Reading edition
-Defines locally adjusted degrees, defects and support bounds, then packages ten estimates
-concerning symmetry, filtration operations, prime sums and Busemann functions.
+Defines adjustedDegree3, adjustedFiltrationDegree, joinDefectAway and busemannGramGap,
+packaging ten renaming, metric, filtration, shifted-relation and Busemann bounds.
 -/
 
 import P.Auxiliary.A.AdjustedHeightAndLocalDefectBounds
@@ -30,13 +30,13 @@ def joinDefectAway (A : ArithmeticModel) (q : Nat.Primes) (U U' : A.M.Sub Unit) 
   LatticeReductionBounds.totalJoinDefect A U U' - Real.log q * A.localJoinDefect q U U'
 
 def supportDefectBound {k : ℕ} (E : IntegralSupportData A k) : ℝ :=
-  ∑ v, d.D (E.z v) - d.D (E.eval2 (0, 1)) + 186 * (E.degree2 : ℝ) ^ 2 * Real.log (2 * E.H * E.degree2)
+  ∑ v, d.D (E.z v) - d.D (E.eval2 (0, 1)) + 186 * (E.totalRadius : ℝ) ^ 2 * Real.log (2 * E.H * E.totalRadius)
 
 abbrev renameSubobject (A : ArithmeticModel) (g : finiteRenamingGroup CoordSlot) (T : A.M.Sub Unit) : A.M.Sub Unit :=
   (A.act.hom g).app Unit T
 
 def busemannGramGap {A : ArithmeticModel} (q : Nat.Primes) (z x : A.M.F) : ℝ :=
-  (A.pl q).b z ((A.pl q).nu2 x) - pairing2 x.center2 z.center2
+  (A.pl q).b z ((A.pl q).centeredLift x) - pairing2 x.centerByFirstMoment z.centerByFirstMoment
 
 def SupportStepBound : Prop :=
   ∀ (A : ArithmeticModel) (d : DegreeTheory A) (k : ℕ) (E : IntegralSupportData A k) (s : ℤ) (u G L : ℕ) (a₀ : ℤ), 2 ≤ k → s ≠ 0 →
@@ -49,20 +49,20 @@ def RenamingInvariance2 : Prop :=
   ∀ (A : ArithmeticModel) (d : DegreeTheory A) (q : Nat.Primes) (g : finiteRenamingGroup CoordSlot) (n : A.X q),
     (∀ T, A.localHeight q (renameSubobject A g T) (g • n) = A.localHeight q T n) ∧
     (∀ T, A.Generated T → adjustedDegree3 d q (g • n) (renameSubobject A g T) = adjustedDegree3 d q n T) ∧
-    (∀ y, A.isFiniteBasic y → adjustedFiltrationDegree d q (g • n) (A.toEquivariantModel.modularAction g y) = adjustedFiltrationDegree d q n y) ∧
-    ∀ y z, A.mapVector q (A.toEquivariantModel.modularAction g y) (A.toEquivariantModel.modularAction g z) = A.mapVector q y z
+    (∀ y, A.isFiniteBasic y → adjustedFiltrationDegree d q (g • n) (A.toEquivariantModel.actOn g y) = adjustedFiltrationDegree d q n y) ∧
+    ∀ y z, A.localBoxDefect q (A.toEquivariantModel.actOn g y) (A.toEquivariantModel.actOn g z) = A.localBoxDefect q y z
 
 def LocalLipschitzBounds : Prop :=
-  ∀ (A : ArithmeticModel) (d : DegreeTheory A) (q : Nat.Primes) (n n' : A.X q), (A.pl q).volume3 n = 0 →
-    (A.pl q).volume3 n' = 0 →
+  ∀ (A : ArithmeticModel) (d : DegreeTheory A) (q : Nat.Primes) (n n' : A.X q), (A.pl q).relativeVolume n = 0 →
+    (A.pl q).relativeVolume n' = 0 →
     (∀ T, |adjustedDegree3 d q n T - adjustedDegree3 d q n' T| ≤ Real.log q * dist n n') ∧
-    (∀ y, |adjustedFiltrationDegree d q n y - adjustedFiltrationDegree d q n' y| ≤ Real.log q * (norm2 y.center2 * dist n n')) ∧
-    (∀ S T : A.M.Sub Unit, |A.localHeight q S n - A.localHeight q T n| ≤ √(ValuedLattice.dist2 S T) * dist n ImportedChain.o) ∧
-    (∀ y, A.isFiniteBasic y → -adjustedFiltrationDegree d q n y ≤ Real.log q * dist n ImportedChain.o * norm2 y.center2) ∧
-    ∀ y w : A.M.F, adjustedFiltrationDegree d q ((A.pl q).nu2 w) y ≤ d.D y - Real.log q * pairing2 y.center2 w.center2
+    (∀ y, |adjustedFiltrationDegree d q n y - adjustedFiltrationDegree d q n' y| ≤ Real.log q * (norm2 y.centerByFirstMoment * dist n n')) ∧
+    (∀ S T : A.M.Sub Unit, |A.localHeight q S n - A.localHeight q T n| ≤ √(ValuedLattice.dist2 S T) * dist n IntegrableChain.o) ∧
+    (∀ y, A.isFiniteBasic y → -adjustedFiltrationDegree d q n y ≤ Real.log q * dist n IntegrableChain.o * norm2 y.centerByFirstMoment) ∧
+    ∀ y w : A.M.F, adjustedFiltrationDegree d q ((A.pl q).centeredLift w) y ≤ d.D y - Real.log q * pairing2 y.centerByFirstMoment w.centerByFirstMoment
 
 def IndicatorAndBoxSumBounds : Prop :=
-  ∀ (A : ArithmeticModel) (d : DegreeTheory A) (q : Nat.Primes) (n : A.X q), (A.pl q).volume3 n = 0 →
+  ∀ (A : ArithmeticModel) (d : DegreeTheory A) (q : Nat.Primes) (n : A.X q), (A.pl q).relativeVolume n = 0 →
     (∀ (T : A.M.Sub Unit) (c : ℝ≥0),
       adjustedFiltrationDegree d q n (c • Filtration2.indicator2 T) = -(c * adjustedDegree3 d q n T)) ∧
     ∀ (C : ℝ) (y z : A.M.F) (R : ℕ), d.BoxDefectLowerBound C → 1 ≤ R → A.isFiniteBasic y → A.isFiniteBasic z → LocalModels.IsIntegerStep y R →
@@ -78,14 +78,14 @@ def AdjustedDegreeJoinMeetBound : Prop :=
 
 def IntervalRemovalBounds : Prop :=
   ∀ (A : ArithmeticModel) (d : DegreeTheory A) (q : Nat.Primes) (n : A.X q) (y : A.M.F) (R L : ℕ) (a : ℤ),
-    (A.pl q).volume3 n = 0 → A.isFiniteBasic y → LocalModels.IsIntegerStep y R → 0 < L →
-    A.isFiniteBasic (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) ∧
-    LocalModels.IsIntegerStep (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) (R + L) ∧
-    d.D (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) ≤ d.D y ∧
-    norm2 (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).center2 ≤ norm2 y.center2 ∧
-    (∀ P, A.restrictValue P (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) =
-      EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) (A.restrictValue P y)) ∧ ∃ c : ℤ, a < c ∧ c ≤ a + L ∧
-      adjustedFiltrationDegree d q n (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) - adjustedFiltrationDegree d q n y ≤
+    (A.pl q).relativeVolume n = 0 → A.isFiniteBasic y → LocalModels.IsIntegerStep y R → 0 < L →
+    A.isFiniteBasic (GrowthScaleModels.UnitIntervalModel.outerFold (a : ℝ) (L : ℝ≥0) y) ∧
+    LocalModels.IsIntegerStep (GrowthScaleModels.UnitIntervalModel.outerFold (a : ℝ) (L : ℝ≥0) y) (R + L) ∧
+    d.D (GrowthScaleModels.UnitIntervalModel.outerFold (a : ℝ) (L : ℝ≥0) y) ≤ d.D y ∧
+    norm2 (GrowthScaleModels.UnitIntervalModel.outerFold (a : ℝ) (L : ℝ≥0) y).centerByFirstMoment ≤ norm2 y.centerByFirstMoment ∧
+    (∀ P, A.reduceFiltration P (GrowthScaleModels.UnitIntervalModel.outerFold (a : ℝ) (L : ℝ≥0) y) =
+      GrowthScaleModels.UnitIntervalModel.outerFold (a : ℝ) (L : ℝ≥0) (A.reduceFiltration P y)) ∧ ∃ c : ℤ, a < c ∧ c ≤ a + L ∧
+      adjustedFiltrationDegree d q n (GrowthScaleModels.UnitIntervalModel.outerFold (a : ℝ) (L : ℝ≥0) y) - adjustedFiltrationDegree d q n y ≤
         L * adjustedDegree3 d q n (y.step c)
 
 def ShiftedRelationBounds : Prop :=
@@ -111,24 +111,24 @@ def ShiftedRelationInvariance : Prop :=
 
 def BusemannBoxSumLowerBound : Prop :=
   ∀ (A : ArithmeticModel) (q : Nat.Primes) (x Θ T : A.M.F),
-    (A.pl q).b T ((A.pl q).nu2 x) + pairing2 T.center2 Θ.center2 - norm2 T.center2 * √(2 * busemannGramGap q Θ x) ≤
-      (A.pl q).b T ((A.pl q).nu2 (x ⊞₂ Θ))
+    (A.pl q).b T ((A.pl q).centeredLift x) + pairing2 T.centerByFirstMoment Θ.centerByFirstMoment - norm2 T.centerByFirstMoment * √(2 * busemannGramGap q Θ x) ≤
+      (A.pl q).b T ((A.pl q).centeredLift (x ⊞₂ Θ))
 
 def ScaledBusemannGapBound : Prop :=
   ∀ (A : ArithmeticModel) (_ : DegreeTheory A) (q : Nat.Primes) (w Θ : A.M.F) (R N : ℕ)
     (m : ℝ≥0), A.isFiniteBasic w → A.isFiniteBasic Θ → LocalModels.IsIntegerStep w R → LocalModels.IsIntegerStep Θ R → 0 < N →
-    busemannGramGap q (m • Θ) (m • w) ≤ m * (A.mapVector q ((N : ℝ≥0) • w) Θ + m * norm2 Θ.center2 ^ 2 / (2 * N))
+    busemannGramGap q (m • Θ) (m • w) ≤ m * (A.localBoxDefect q ((N : ℝ≥0) • w) Θ + m * norm2 Θ.centerByFirstMoment ^ 2 / (2 * N))
 
 structure LocalDegreeEstimates : Prop where
-  hLiftEstimate : SupportStepBound
+  supportStepBound : SupportStepBound
   action_property : RenamingInvariance2
   lipschitz : LocalLipschitzBounds
   boxSum : IndicatorAndBoxSumBounds
-  hNumeratorNonneg : AdjustedDegreeJoinMeetBound
+  adjustedDegreeJoinMeetBound : AdjustedDegreeJoinMeetBound
   interval_removal_bounds : IntervalRemovalBounds
   shiftedRelation : ShiftedRelationBounds
   shifted_relation_invariance : ShiftedRelationInvariance
-  upperRay : BusemannBoxSumLowerBound
+  busemannBoxSumLowerBound : BusemannBoxSumLowerBound
   busemannGramGap : ScaledBusemannGapBound
 
 end ArithBounds.LocalDegreeBounds

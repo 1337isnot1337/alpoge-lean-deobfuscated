@@ -13,7 +13,7 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace ArithmeticCore.E.Preliminaries
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
 
 private theorem val_red2 (A : ArithmeticModel) (P : Nat.Primes) (U : A.M.Sub Unit) : val (A.red P U) =
     val U := A.dim_red P U
@@ -27,10 +27,10 @@ private theorem val_red_sup_sub_val_sup_red_le2 (A : ArithmeticModel) (d : Degre
       intMatrixCast K (Matrix.fromCols (1 : Matrix Unit Unit ℤ) (1 : Matrix Unit Unit ℤ)) =
           Matrix.fromCols 1 1 :=
     fun K _ => by ext i (j | j) <;> simp
-  obtain ⟨le, index⟩ := A.red_shift_bounds P (Matrix.fromCols (1 : Matrix Unit Unit ℤ) 1) (ArithmeticModel.blockSum2 U U')
+  obtain ⟨le, index⟩ := A.red_map_bounds P (Matrix.fromCols (1 : Matrix Unit Unit ℤ) 1) (ArithmeticModel.blockSum2 U U')
   have bound := ENNReal.toReal_mono fin index
   rw [FiniteRankModel.rel_toReal_eq_dim_sub le, ← ArithmeticModel.localDefect_eq_toReal, ← ArithmeticModel.joinDefect_eq_localDefect] at bound
-  simpa only [ArithmeticModel.blockSum2, cast, A.red_add, SubmoduleModel.Sub.map_blockSum_fromCols, SubmoduleModel.Sub.map_one2, FiniteRankModel.val_eq_dim]
+  simpa only [ArithmeticModel.blockSum2, cast, A.red_blockSum, SubmoduleModel.Sub.map_blockSum_fromCols, SubmoduleModel.Sub.map_one2, FiniteRankModel.val_eq_dim]
       using bound
 
 theorem reduction_sup_inf_dist_le : ReductionSupInfDistBound := by

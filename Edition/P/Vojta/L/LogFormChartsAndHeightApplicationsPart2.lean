@@ -108,7 +108,7 @@ structure ImportedModel {K : Type} [Field K] (P : Pair) (F : MvPolynomial (Fin (
   algebra_map_mem_gen_of_primitive_element : ∀ b c, ι c ∈ P.chart2 b
   empty : ∀ j, P.g j = 1
   generic2 : ∀ (d : ℕ) (p : MvPolynomial (Fin (P.n + 2)) K), p.IsHomogeneous d → (eval₂ ι z p = 0 ↔ F ∣ p)
-  dual : ∀ i j : Fin P.n, P.shiftDerivation j (z i.succ.castSucc) = if i = j then 1 else 0
+  dual : ∀ i j : Fin P.n, P.basisOfQDerivations j (z i.succ.castSucc) = if i = j then 1 else 0
 
 def HypersurfaceModelExistence : Prop := ∀ (K : Type) [Field K] [NumberField K] (n N : ℕ) (F : MvPolynomial (Fin (n + 2)) K),
   2 ≤ N → F.IsHomogeneous N → Prime F → pderiv (Fin.last _) F ≠ 0 →

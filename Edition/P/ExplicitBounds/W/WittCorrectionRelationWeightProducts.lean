@@ -148,7 +148,7 @@ theorem correction_relation_weight_bound {c t : ℕ} (hn : 0 < n) (ht : 0 < t)
           direction_coeff_mem_relation_product den num hden hnum l v.2) I
   have hWeightBound : evaluatedExactWeight p K n (indexWeight p 1 I) (Construction6.clearedFractionVector p K n den num) ≤
       Construction6.relationSubmodule p K n t b (Construction6.clearedFractionVector p K n den num) :=
-    Submodule.map_mono fun Q hQ => ⟨mem_weightedDegGeOne.2 fun a ha => (mem_exactWeight_iff.1 hQ a ha).symm ▸ hIWeight,
+    Submodule.map_mono fun Q hQ => ⟨mem_weightAtLeast_iff.2 fun a ha => (mem_exactWeight_iff.1 hQ a ha).symm ▸ hIWeight,
       mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hQ a ha).symm ▸ hIMem⟩
   have hy := mul_mem_weightAtMost (deriv_mem_weightedDegLe I hA) (pow_mem_weight_at_most_of_index_weight_le hn hIMem hd₀)
   have hx := Submodule.mul_mem_mul (mul_le_mul' hWeightBound le_rfl hm) hy

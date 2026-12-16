@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that a minimal flat Liouville datum together with a witness structure yields prime
-defect data, and assembles these pieces into the existence of a Gaussian filtration model.
+Builds PrimeDefects from local prime functionals on a SchemeDimensionModel, then
+constructs a witness for HasGaussianFiltrationModel from MinimalFlatLiouvilleData.
 -/
 
 module
@@ -19,7 +19,7 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation
 
 theorem exists_primeDefects (C : MinimalFlatLiouvilleData) (Z : SchemeDimensionModel C.F) : ∃ Δ,
-    PrimeDefects PartitionPath.ImportedChain (integratedColumnDimension Z.F) Δ := by
+    PrimeDefects PartitionPath.IsPosAdapted (integratedColumnDimension Z.F) Δ := by
   refine exists_prime_defects_of_local _ fun I E P hP => ?_
   refine exists_additive_prime_functionals I E _ (Z.integrated_column_dimension_sum I E)
       (Z.integrated_dimension_diagonal I E) P hP (primeFunctional C Z I E) (fun ℓ hℓ => ?_)
@@ -35,8 +35,8 @@ theorem gaussianFiltrationModel_of_witness (C : MinimalFlatLiouvilleData) (Z : S
   let ⟨Δ, hΔ⟩ := exists_primeDefects C Z
   ⟨⟨Z.M, Z.mass, Z.F, Z.move, Z.normal, Z.add, Z.prod, Δ, hΔ⟩⟩
 
-theorem transportModel (C : MinimalFlatLiouvilleData) : HasGaussianFiltrationModel :=
-  let ⟨Z⟩ := exists_witness_of_pos_homogeneous C.F (C.of_le_const_level _ C.mem)
+theorem exists_gaussianFiltrationModel (C : MinimalFlatLiouvilleData) : HasGaussianFiltrationModel :=
+  let ⟨Z⟩ := exists_witness_of_pos_homogeneous C.F (C.posHomogeneous _ C.mem)
   gaussianFiltrationModel_of_witness C Z
 
 end AuxiliaryTheory.PlanarValuation

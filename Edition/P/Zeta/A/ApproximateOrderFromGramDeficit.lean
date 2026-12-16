@@ -101,7 +101,7 @@ theorem approx_le_of_gram_deficit (hW : ZeroEstimates.StandardWindowConventions)
   have mk : ∀ {Δ : Type} [Fintype Δ] [AddCommGroup Δ]
       (f : ((σ → ZMod (p ^ n)) × (σ → ZMod (p ^ n))) × (σ → ZMod (p ^ n)) → Δ),
       (∀ x y, f (x + y) = f x + f y) → Function.Surjective f → Uniform2 fun ω => f (G ω, T ω) :=
-    fun f hf hs => AuxiliaryTheory.EffectiveMixedShimuraModelForm.HenselLift.nondegenerate_surjective_add_map hPairNondeg f hf hs
+    fun f hf hs => AuxiliaryTheory.GrowthScaleModels.HenselLift.nondegenerate_surjective_add_map hPairNondeg f hf hs
   set B : SampleDomain → σ → ZMod (p ^ n) := fun ω => (G ω).1
   set R : SampleDomain → σ → ZMod (p ^ n) := fun ω => (G ω).2
   set B₀ : SampleDomain → σ → ZMod (p ^ n) := fun ω => B ω - R ω

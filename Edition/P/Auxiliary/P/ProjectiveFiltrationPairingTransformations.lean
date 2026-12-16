@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes bounds for projective local pairings and describes how fibers, inner products,
-degrees, and pairings transform under coordinate changes, Frobenius, and dimension
-preserving maps.
+Over infinite K, extends local pairing bounds and geodesic concavity from generated filtrations
+by continuity. Gives transformation laws for homomorphisms preserving dimensions on Unit,
+coordinate changes and Frobenius. Pushforward preserves norms and can only increase the pairing.
 -/
 
 module
@@ -34,7 +34,7 @@ theorem local_pairing_add_limit_le : localPairing s z ξ + pairing2 (constantLif
   GeneratedLocalPairing.le_of_le_on_generated (F := fun ξ => localPairing s z ξ + pairing2 (constantLift Λ z') ξ) (by unfold pairing2 norm2; fun_prop) (by fun_prop)
     (fun f c => GeneratedLocalPairing.local_pairing_add_inner_le_box c f s z z') ξ
 theorem local_pairing_le_fiber_gram : localPairing s z ξ ≤ pairing2 z (ξ.eval2 s) :=
-  GeneratedLocalPairing.le_of_le_on_generated (by fun_prop) (continuous_inner2.comp (continuous_const.prodMk (GeneratedLocalPairing.continuous_genericFiber s)))
+  GeneratedLocalPairing.le_of_le_on_generated (by fun_prop) (continuous_inner2.comp (continuous_const.prodMk (GeneratedLocalPairing.continuous_eval s)))
     (fun f c => GeneratedLocalPairing.local_pairing_le_fiber_inner c f s z) ξ
 theorem local_pairing_mixed_diff_le : (localPairing s z ξ - localPairing s z' ξ) - (localPairing s z η - localPairing s z' η) ≤ dist z z' * dist ξ η :=
   GeneratedLocalPairing.le_of_le_on_generated_pairs (F := fun ξ η => (localPairing s z ξ - localPairing s z' ξ) - (localPairing s z η - localPairing s z' η))
@@ -65,7 +65,7 @@ theorem local_pairing_diff_lower_bound (h : dist z z' * norm2 ξ ≤ localPairin
     linarith
 section
 variable {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel)
-  (hφ : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit A) = FiniteRankModel.size2 A)
+  (hφ : ∀ A : M.Sub Unit, FiniteRankModel.relativeDimension (M := N) (φ.app Unit A) = FiniteRankModel.relativeDimension A)
 theorem generic_fiber_hom : (ξ.hom φ hφ).eval2 s = FiniteRankModel.mapFiltration φ hφ (ξ.eval2 s) := rfl
 theorem local_pairing_hom : localPairing s (FiniteRankModel.mapFiltration φ hφ z) (ξ.hom φ hφ) = localPairing s z ξ := by
   rw [localPairing, hom, Filtration2.integratedDegree_map, funext (ApproximableFamily.local_pairing_hom φ hφ s z), localPairing]

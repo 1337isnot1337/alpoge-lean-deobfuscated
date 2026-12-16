@@ -1,6 +1,6 @@
 /- Reading edition
-Obtains a witness associated with two disjoint finite index sets under positive
-homogeneity and the stated hypotheses on the partition-path matrix functional.
+Given F.PositivelyHomogeneous, IsLimitRelation F r, PartitionFiltrationModel r, and
+disjoint I, I', uses a homogeneous reflection F' to yield ProductExtension r I I'.
 -/
 
 module

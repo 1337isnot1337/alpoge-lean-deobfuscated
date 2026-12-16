@@ -187,7 +187,7 @@ theorem approx_inputs_of_repeated_sum {S S₁ δ : ℝ} (hr : ApproxRegime S S�
     linarith
   have d1 : dist (v.truncate2 truncTime).center2 (v.truncate2 truncTime) = |(v.truncate2 truncTime).mean2| := by
     rw [dist_comm]
-    exact EffectiveMixedShimuraModelForm.FiltrationApproximation.dist_centered_eq_abs_first_moment hm _
+    exact GrowthScaleModels.FiltrationApproximation.dist_centered_eq_abs_first_moment hm _
   have hS1MulLe : 100 * S₁ ≤ S := by
     have h₁ : 100 * S₁ ≤ S₁ ^ 2 := by
       rw [sq]

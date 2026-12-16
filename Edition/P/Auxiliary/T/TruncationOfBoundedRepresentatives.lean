@@ -16,7 +16,7 @@ open Filter Topology Asymptotics
 open scoped NNReal
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.UltralimitRepresentation
+namespace AuxiliaryTheory.GrowthScaleModels.UltralimitRepresentation
 open FiltrationApproximation
 variable {R : GrowthScale} {S : FinitePlace2 R} {x x' : S.ambientCone} {y y' : ℕ → S.A.M.F}
 
@@ -163,4 +163,4 @@ theorem truncation_limit_fixed_of_le {a a' : ℝ≥0} (h : x ∈ S.boundedStepSe
   push_cast
   nlinarith
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.UltralimitRepresentation
+end AuxiliaryTheory.GrowthScaleModels.UltralimitRepresentation

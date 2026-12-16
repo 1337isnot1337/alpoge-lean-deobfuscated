@@ -72,8 +72,8 @@ def AuxiliaryPolynomials : Prop := ∀ (s g H l c' : ℕ) (B R : Type) [Fintype 
   100 * Fintype.card B * H * (2000 * g * s ^ 3) ^ s < 2 ^ c' →
   let m := 2 ^ l; let c := 4 * c'
   ∃ (Q : CoordPolynomial K fun _ : Fin s => m + 1) (q : B → ChartPolynomial R s m), Q ≠ 0 ∧ Q ∈ weightAtMost p _ K 1 (s * (l + c + 1) : ℕ) ∧
-    (∀ β, (∀ b, (q β).coeff b ∈ Φ.F (27 * g * s ^ 2 * c * p ^ m)) ∧ WeightedDegeneration (chartVariableWeight p) ((m * s * (l + c) + c) * p ^ m) (q β) ∧
-      ∀ e i₀, WeightedDegeneration (rowPrimePowerWeight p i₀) ((l + c + ∑ i, (e i).natAbs) * p ^ m) (wittPowerSubstitution p R m e i₀ (q β))) ∧
+    (∀ β, (∀ b, (q β).coeff b ∈ Φ.F (27 * g * s ^ 2 * c * p ^ m)) ∧ WeightedDegreeAtMost (chartVariableWeight p) ((m * s * (l + c) + c) * p ^ m) (q β) ∧
+      ∀ e i₀, WeightedDegreeAtMost (rowPrimePowerWeight p i₀) ((l + c + ∑ i, (e i).natAbs) * p ^ m) (wittPowerSubstitution p R m e i₀ (q β))) ∧
     ∀ (A : Type) [CommRing A] [Algebra K A] (z : 𝒯.CoordinateFamily p K m A) (β : B),
       AuxiliaryTheory.CoordinateModels.WittPolynomials.ev K _ (z.x 𝒯.root) Q = z.f (𝒯.jac β * ∏ i, 𝒯.ξ β i) ^ (l * p ^ m) *
         eval₂ z.f.toRingHom (fun v => (z.x β v.1).coeff (v.2 + 1) * z.f (𝒯.compositeMap β v.1) ^ p ^ (v.2 + 1 : ℕ)) (q β)

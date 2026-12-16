@@ -1,6 +1,6 @@
 /- Reading edition
-Uses dyadic weight thresholds and balanced colorings to construct bounded injective
-routing with a per-color load controlled by the active input weight.
+When |J| ≤ 2^j a ≤ 2^k and 0 < |D| ≤ a, uses dyadic thresholds and balanced colorings
+to build bounded injective routing with color load at most c(j+1)(2 wt S + a)/|D|.
 -/
 
 module
@@ -49,7 +49,7 @@ lemma dyadic_scale_le_of_threshold_le {a n l : ℕ} (h : dyadicThreshold a l ≤
   | zero => omega
   | succ l => rw [pow_succ, ← mul_assoc]; simp only [dyadicThreshold] at h; omega
 
-lemma exists_edge_slope_lower_bound (a j n : ℕ) : ∃ l : Fin (j + 1), n ≤ 2 ^ j * a →
+lemma exists_unique_dyadic_level (a j n : ℕ) : ∃ l : Fin (j + 1), n ≤ 2 ^ j * a →
     ∀ m : Fin (j + 1), dyadicThreshold a m ≤ n ∧ n < dyadicThreshold a (m + 1) ↔ l = m := by
   by_cases h : n ≤ 2 ^ j * a
   swap; · exact ⟨0, (absurd · h)⟩
@@ -68,12 +68,12 @@ lemma exists_edge_slope_lower_bound (a j n : ℕ) : ∃ l : Fin (j + 1), n ≤ 2
 variable [Val]
 
 lemma auxiliary_if_weight_lt {ι J : Type} [Fintype J] {s s' w n : ℕ} {Φ Ψ : (ι → F) → LaurentPoly} (r : J → ι) (h : hasSizeBound s Φ) (h' : hasSizeBound s' Ψ)
-    (hIndexJ : card J < 2 ^ w) (hn : n < 2 ^ w) :
+    (hCardJLt : card J < 2 ^ w) (hn : n < 2 ^ w) :
     hasSizeBound (10 * s + 10 * s' + 2000 * (card J + w + 1)) fun x => if wt (fun j => x (r j)) < n then Φ x else Ψ x := by
   have v : ∀ t, DependsOnOneCoord fun x : ι ⊕ Option (Fin w) → F => x (.inr t) := fun t => DependsOnOneCoord.coord3 _
   have hw : ∀ x : ι → F, binaryEncode (binaryDecode w (wt fun j => x (r j))) = wt fun j => x (r j) := fun x =>
-    binaryEncode_binaryDecode ((card_le_univ _).trans_lt hIndexJ)
-  refine congr_fun2 (of_size_le (sum_aux_vars ((indicator_and (weight_count_circuit (fun j => DependsOnOneCoord.coord3 (.inl (r j))) fun i => v (some i))
+    binaryEncode_binaryDecode ((card_le_univ _).trans_lt hCardJLt)
+  refine hasSizeBound_of_pointwise_eq (of_size_le (sum_aux_vars ((indicator_and (weight_count_circuit (fun j => DependsOnOneCoord.coord3 (.inl (r j))) fun i => v (some i))
     (Carry2.binary_lt_with_carry w (fun i => v (some i)) (fun i => DependsOnOneCoord.const (binaryDecode w n i)) (DependsOnOneCoord.const 0) (v none))).mul
     (circuit_ite (v none) (reindex_vars h .inl) (reindex_vars h' .inl)))) (by simp; omega)) fun x => ?_
   simp only [Sum.elim_inl, Sum.elim_inr, zero_ne_one, and_false, or_false, binaryEncode_binaryDecode hn]
@@ -87,26 +87,26 @@ lemma auxiliary_if_weight_lt {ι J : Type} [Fintype J] {s s' w n : ℕ} {Φ Ψ :
       exact ⟨hw x, indicator_eq_one_iff.trans (iff_of_eq (congrArg (· < n) (hw x).symm))⟩
   simp only [e, sum_indicator_eq_mul_right, Option.elim_none, indicator_eq_one_iff]
 
-theorem patchState : ∃ c, 0 < c ∧ ∀ (J Kv D : Type) [Fintype J] [Fintype Kv] [Fintype D] [Nonempty D] (j a k : ℕ),
+theorem exists_weight_adaptive_colored_routing : ∃ c, 0 < c ∧ ∀ (J Kv D : Type) [Fintype J] [Fintype Kv] [Fintype D] [Nonempty D] (j a k : ℕ),
     card J ≤ 2 ^ j * a → 2 ^ j * a ≤ 2 ^ k → card D ≤ a →
     ∃ (P : Type) (_ : Fintype P) (ν : (J → F) → J → P) (col : P → D), card P ≤ c * (j + 1) * (2 ^ j * a) ∧
       HasBoundedRouting (c * (j + 1) ^ 2 * (2 ^ j * a) * (card Kv + k + j + 1)) Kv (fun _ => True) ν ∧
       ∀ S d, card D * #{i | S i = 1 ∧ col (ν S i) = d} ≤ c * (j + 1) * (2 * wt S + a) := by
-  obtain ⟨c, hc⟩ := localPairing
-  refine ⟨210 * c + 88000, by omega, fun J Kv D _ _ _ _ j a k hIndexJ hk hD => ?_⟩
+  obtain ⟨c, hc⟩ := hasSparseInjectiveRouting
+  refine ⟨210 * c + 88000, by omega, fun J Kv D _ _ _ _ j a k hCardJLe hk hD => ?_⟩
   have a0 : 0 < a := Fintype.card_pos.trans_le hD
   have split : ∀ l : Fin (j + 1), 2 ^ (j - l) * (a * 2 ^ (l : ℕ)) = 2 ^ j * a := fun l => by
     rw [mul_comm a, ← mul_assoc, ← pow_add, Nat.sub_add_cancel (Nat.le_of_lt_succ l.2)]
   have small : ∀ l : Fin (j + 1), a * 2 ^ (l : ℕ) ≤ 2 ^ j * a := fun l =>
     split l ▸ Nat.le_mul_of_pos_left _ (Nat.two_pow_pos _)
-  choose P _ ν hP inj combinedTensor using fun l : Fin (j + 1) =>
-    hc J Kv (j - l) (a * 2 ^ (l : ℕ)) k (split l ▸ hIndexJ) ((small l).trans hk)
+  choose P _ ν hP inj hRouteCircuit using fun l : Fin (j + 1) =>
+    hc J Kv (j - l) (a * 2 ^ (l : ℕ)) k (split l ▸ hCardJLe) ((small l).trans hk)
   replace hP : ∀ l, card (P l) ≤ c * (j + 1) * (a * 2 ^ (l : ℕ)) := fun l => (hP l).trans (by gcongr; omega)
   choose col hcol using fun l => exists_balanced_coloring (P l) D
-  choose sc hScaled8 using exists_edge_slope_lower_bound a j
-  have hw : ∀ S : J → F, wt S ≤ 2 ^ j * a := fun S => (card_le_univ _).trans hIndexJ
+  choose sc hLevelIff using exists_unique_dyadic_level a j
+  have hw : ∀ S : J → F, wt S ≤ 2 ^ j * a := fun S => (card_le_univ _).trans hCardJLe
   have hWtBounds : ∀ S : J → F, dyadicThreshold a (sc (wt S)) ≤ wt S ∧ wt S ≤ a * 2 ^ (sc (wt S) : ℕ) := fun S =>
-    ((hScaled8 _ (hw S) _).2 rfl).imp_right Nat.le_of_lt_succ
+    ((hLevelIff _ (hw S) _).2 rfl).imp_right Nat.le_of_lt_succ
   refine ⟨Σ l, P l, inferInstance, fun S i => ⟨sc (wt S), ν _ S i⟩, fun p => col _ p.2, ?_,
     ⟨fun S _ i hi i' hi' e => inj _ S (hWtBounds S).2 hi hi' (by simpa using e), ?_⟩, fun S d => ?_⟩
   · rw [Fintype.card_sigma]
@@ -132,7 +132,7 @@ theorem patchState : ∃ c, 0 < c ∧ ∀ (J Kv D : Type) [Fintype J] [Fintype K
       have v := DependsOnOneCoord.coord3 (ι := J ⊕ (J ⊕ Σ l, P l) × Kv) (.inr (.inr ⟨l, p⟩, k))
       atom_relation v v v fun u _ _ => u = 0)
       (hcMEq ▸ Nat.mul_le_mul ((hP l).trans (Nat.mul_le_mul_left _ (small l))) (by omega))
-  have fill := fun l : Fin (j + 1) => of_size_le (s' := c * M) (reindex_vars (κ := J ⊕ (J ⊕ Σ l, P l) × Kv) (combinedTensor l)
+  have fill := fun l : Fin (j + 1) => of_size_le (s' := c * M) (reindex_vars (κ := J ⊕ (J ⊕ Σ l, P l) × Kv) (hRouteCircuit l)
     (Sum.map id (Prod.map (Sum.map id (Sigma.mk l)) id))) (by rw [split, hcMEq]; gcongr <;> omega)
   have hk' : 2 ^ j * a + 1 < 2 ^ (k + 2) := by have := Nat.two_pow_pos k; rw [pow_add]; omega
   have ht : ∀ l : Fin (j + 1), dyadicThreshold a (l + 1) < 2 ^ (k + 2) := fun l => by have := small l; rw [dyadicThreshold]; omega
@@ -140,7 +140,7 @@ theorem patchState : ∃ c, 0 < c ∧ ∀ (J Kv D : Type) [Fintype J] [Fintype K
     have h1 : 2 ^ j * a * (k + 1) ≤ M := by
       rw [hM]; exact Nat.mul_le_mul (Nat.le_mul_of_pos_left _ j.succ_pos) (by omega)
     nlinarith [Nat.zero_le (2 ^ j * a * k), Nat.le_mul_of_pos_left k hScalePos]
-  refine congr_fun2 (of_size_le (prod_uniform fun l : Fin (j + 1) => auxiliary_if_weight_lt Sum.inl (auxiliary_if_weight_lt Sum.inl (zero l) (fill l)
+  refine hasSizeBound_of_pointwise_eq (of_size_le (prod_uniform fun l : Fin (j + 1) => auxiliary_if_weight_lt Sum.inl (auxiliary_if_weight_lt Sum.inl (zero l) (fill l)
     (w := k + 2) (by omega) ((dyadic_threshold_monotone a (Nat.le_succ _)).trans_lt (ht l))) (zero l) (by omega) (ht l)) ?_) fun x => ?_
   · rw [Fintype.card_fin]
     refine (Nat.mul_le_mul_left _ (show _ ≤ (210 * c + 88000) * M by linarith)).trans (le_of_eq ?_)
@@ -157,7 +157,7 @@ theorem patchState : ∃ c, 0 < c ∧ ∀ (J Kv D : Type) [Fintype J] [Fintype K
       masked_pushforward_eq_zero fun i _ e => hl (congrArg Sigma.fst e)
     simp only [e]
     split_ifs with h1 h2
-    exacts [rfl, absurd ((hScaled8 _ (hw S) l).1 ⟨not_lt.1 h2, h1⟩) hl, rfl]
+    exacts [rfl, absurd ((hLevelIff _ (hw S) l).1 ⟨not_lt.1 h2, h1⟩) hl, rfl]
 
 end SupportRouting
 end

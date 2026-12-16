@@ -95,7 +95,7 @@ theorem pre_advice_upper_bound : Upper (P.pre k).α (g.w₀ + 9 * g.τ) := by
 theorem pre_capital_S_upper_bound : Upper (P.pre k).S (g.Ω + 4 * g.ζ) := by
   simp only [ParameterSet.pre, ParameterSet.p₁, ParameterSet.p₃, StageRecursion.add_aux_size]; extract_choice_bounds h; have := p_two_capital_S_upper_bound h; weaken_choice_upper_bound h
 
-theorem final_depth_upper_bound : Upper (P.p k choiceData).f670928 (g.ζ + g.ν) := by
+theorem final_depth_upper_bound : Upper (P.p k choiceData).span (g.ζ + g.ν) := by
   simp only [ParameterSet.p, ParameterSet.boxFinset, ParameterSet.stageCost, ParameterSet.finalCost, spreadBudget, StageRecursion.add_span]; extract_choice_bounds h; weaken_choice_upper_bound h
 theorem final_cm_upper_bound : Upper (P.p k choiceData).cm (g.Ω + 8 * g.ζ + 2 * g.ν) := by
   simp only [ParameterSet.p, ParameterSet.boxFinset, ParameterSet.stageCost, ParameterSet.finalCost, spreadBudget, StageRecursion.add_cm]; extract_choice_bounds h

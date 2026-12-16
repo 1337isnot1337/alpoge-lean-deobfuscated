@@ -1,7 +1,7 @@
 /- Reading edition
-Expresses graded saturation as a directed supremum for shift-stable families and proves
-that invertible symmetric power transformations preserve saturation under images and
-preimages.
+Writes graded saturation as a supremum of linear-product preimages, which is directed
+and saturated when the family is shift-stable. Shows constant power families are
+saturated and GL(2, K) symmetric powers preserve saturation under map and comap.
 -/
 
 module
@@ -31,8 +31,8 @@ theorem comap_iSup_of_directed (t : Matrix κ ι K) {A : J → M.Sub κ} (h : Di
     ← rel_toReal_eq_dim_sub (comap_mono2 t hxy)]
   exact ENNReal.toReal_mono (rel_ne_top _ _) (M.rel_comap_le t x y)
 
-theorem dim_iSup_le_of_directed {A : J → M.Sub ι} (h : Directed (· ≤ ·) A) {c : ℝ} (hc : ∀ j, size2 (A j) ≤ c) :
-    size2 (⨆ j, A j : M.Sub ι) ≤ c :=
+theorem dim_iSup_le_of_directed {A : J → M.Sub ι} (h : Directed (· ≤ ·) A) {c : ℝ} (hc : ∀ j, relativeDimension (A j) ≤ c) :
+    relativeDimension (⨆ j, A j : M.Sub ι) ≤ c :=
   (CompleteValuedLattice.isLUB_val_iSup (L := M.Sub ι) h).2 (Set.forall_mem_range.2 hc)
 end Directed
 
@@ -68,27 +68,27 @@ theorem IsLinearProduct.exists_factorization {q : K[X]} {m : ℕ} (h : IsLinearP
     exact ⟨Fin.cons (α, β) l, Fin.cases h₀ hl, by simp [Fin.prod_univ_succ]⟩
 
 section CompatibleExtension
-variable {a : StructuralData M}
+variable {a : GradedSubspaceFamily M}
 
 abbrev LinearProductIndex (K : Type) [Field K] := {x : K[X] × ℕ // IsLinearProduct x.1 x.2}
 
 instance : Nonempty (LinearProductIndex K) := ⟨⟨(1, 0), .one⟩⟩
 
-def final_consequence (a : StructuralData M) (e : ℕ) (x : LinearProductIndex K) : M.Sub (Fin e) :=
+def saturationTerm (a : GradedSubspaceFamily M) (e : ℕ) (x : LinearProductIndex K) : M.Sub (Fin e) :=
     (a (e + x.1.2)).comap2 (multMatrix x.1.1 e (e + x.1.2))
 
-theorem saturation_eq_iSup_comap (a : StructuralData M) (e : ℕ) : a.saturation2 e = ⨆ x, final_consequence a e x := by
-  refine le_antisymm (iSup_le fun m => iSup₂_le fun l hl => le_iSup (final_consequence a e) ⟨(_, m), is_linear_product_finset_prod l hl⟩)
+theorem saturation_eq_iSup_comap (a : GradedSubspaceFamily M) (e : ℕ) : a.saturation2 e = ⨆ x, saturationTerm a e x := by
+  refine le_antisymm (iSup_le fun m => iSup₂_le fun l hl => le_iSup (saturationTerm a e) ⟨(_, m), is_linear_product_finset_prod l hl⟩)
     (iSup_le fun x => ?_)
   obtain ⟨l, hl, hx⟩ := x.2.exists_factorization
-  exact le_iSup_of_le x.1.2 (le_iSup₂_of_le l hl (by rw [final_consequence, hx]))
+  exact le_iSup_of_le x.1.2 (le_iSup₂_of_le l hl (by rw [saturationTerm, hx]))
 
 theorem comap_linear_product_le_saturation {q : K[X]} {m e e' : ℕ} (h : IsLinearProduct q m) (he : e' = e + m) :
     (a e').comap2 (multMatrix q e e') ≤ a.saturation2 e := by
   subst he
-  exact saturation_eq_iSup_comap a e ▸ le_iSup (final_consequence a e) ⟨(q, m), h⟩
+  exact saturation_eq_iSup_comap a e ▸ le_iSup (saturationTerm a e) ⟨(q, m), h⟩
 
-theorem le_saturation (a : StructuralData M) (e : ℕ) : a e ≤ a.saturation2 e := by
+theorem le_saturation (a : GradedSubspaceFamily M) (e : ℕ) : a e ≤ a.saturation2 e := by
   simpa [mulMatrix_one] using comap_linear_product_le_saturation (a := a) (e := e) (e' := e) IsLinearProduct.one rfl
 
 theorem comap_le_comap_mul (h : a.IsShiftStable) {q q' : K[X]} {e e' e'' : ℕ} (hq : q.natDegree + e ≤ e')
@@ -96,7 +96,7 @@ theorem comap_le_comap_mul (h : a.IsShiftStable) {q q' : K[X]} {e e' e'' : ℕ} 
   rw [← mulMatrix_mul_mulMatrix q' hq, ← comap_comap2]
   exact comap_mono2 _ (map_le_iff_le_comap2.1 (map_poly_le_of_stable h fun j hj => by omega))
 
-theorem directed_saturation_terms (h : a.IsShiftStable) (e : ℕ) : Directed (· ≤ ·) (final_consequence a e) := by
+theorem directed_saturation_terms (h : a.IsShiftStable) (e : ℕ) : Directed (· ≤ ·) (saturationTerm a e) := by
   rintro ⟨⟨q, m⟩, hq⟩ ⟨⟨q', m'⟩, hq'⟩
   have d := hq.natDegree_le2
   have d' := hq'.natDegree_le2
@@ -105,7 +105,7 @@ theorem directed_saturation_terms (h : a.IsShiftStable) (e : ℕ) : Directed (·
     omega
   · simp only at *
     omega
-  · simp only [final_consequence, mul_comm q' q] at *
+  · simp only [saturationTerm, mul_comm q' q] at *
     exact comap_le_comap_mul h (by omega) (by omega)
 
 theorem saturation_isSaturated (h : a.IsShiftStable) : a.saturation2.IsSaturated2 := fun α β e h₀ => by
@@ -114,7 +114,7 @@ theorem saturation_isSaturated (h : a.IsShiftStable) : a.saturation2.IsSaturated
     omega
   have lin : IsLinearProduct (C α * X + C β) 1 := by simpa using IsLinearProduct.one.cons h₀
   rw [saturation_eq_iSup_comap a (e + 1), comap_iSup_of_directed _ (directed_saturation_terms h _)]
-  simp only [final_consequence, comap_comap2, shiftMatrix_eq_multMatrix, mulMatrix_mul_mulMatrix _ hl]
+  simp only [saturationTerm, comap_comap2, shiftMatrix_eq_multMatrix, mulMatrix_mul_mulMatrix _ hl]
   refine le_antisymm (iSup_le fun x => comap_linear_product_le_saturation (x.2.mul lin) (add_assoc _ _ _)) ?_
   rw [saturation_eq_iSup_comap]
   refine iSup_mono fun x => ?_
@@ -126,9 +126,9 @@ theorem saturation_isSaturated (h : a.IsShiftStable) : a.saturation2.IsSaturated
 end CompatibleExtension
 
 theorem productSub_const {J : Type} [Fintype J] (S : M.Sub Unit) : (productSub fun _ : J => S) = S.pow J :=
-  ext2 fun x => (mem_sigmaTensor_iff _ x).trans mem_step_iff_fixed.symm
+  ext2 fun x => (mem_productSub_iff _ x).trans mem_pow.symm
 
-theorem isSaturated_const (S : M.Sub Unit) : StructuralData.IsSaturated2 fun e => productSub fun _ : Fin e => S := fun α β e h₀ => by
+theorem isSaturated_const (S : M.Sub Unit) : GradedSubspaceFamily.IsSaturated2 fun e => productSub fun _ : Fin e => S := fun α β e h₀ => by
   simp only [productSub_const]
   refine le_antisymm ?_ (map_le_iff_le_comap2.1 (map_pow_le _ S))
   obtain ⟨s, hs⟩ := exists_leftInverse_shiftMatrix
@@ -148,7 +148,7 @@ theorem symPowMatrix_mul_shiftMatrix (g : Matrix (Fin 2) (Fin 2) K) (α β : K) 
   ext i j
   have h₁ : e + 1 - 1 - (j + 1) = e - 1 - j := by omega
   have h₂ : e + 1 - 1 - j = e - 1 - j + 1 := by omega
-  simp only [mul_shiftMatrix_apply, symPowMatrix, sigmaMatrices, Fin.val_succ, Fin.val_castSucc, h₁, h₂, ← coeff_mul_C, ← coeff_add]
+  simp only [mul_shiftMatrix_apply, symPowMatrix, coeffMatrix, Fin.val_succ, Fin.val_castSucc, h₁, h₂, ← coeff_mul_C, ← coeff_add]
   exact congrArg (coeff · i) (by ring)
 
 theorem map_symPow_eq_comap_inv2 (γ : GL (Fin 2) K) {e : ℕ} (A : M.Sub (Fin e)) :
@@ -156,8 +156,8 @@ theorem map_symPow_eq_comap_inv2 (γ : GL (Fin 2) K) {e : ℕ} (A : M.Sub (Fin e
   map_eq_comap_of_inverse (by rw [← symPowMatrix_mul, Units.inv_mul, symPowMatrix_one])
     (by rw [← symPowMatrix_mul, Units.mul_inv, symPowMatrix_one]) A
 
-theorem is_saturated_comap_symPow (γ : GL (Fin 2) K) {a : StructuralData M} (h : a.IsSaturated2) :
-    StructuralData.IsSaturated2 fun e => (a e).comap2 (symPowMatrix (γ : Matrix (Fin 2) (Fin 2) K) e) := fun α β e h₀ => by
+theorem is_saturated_comap_symPow (γ : GL (Fin 2) K) {a : GradedSubspaceFamily M} (h : a.IsSaturated2) :
+    GradedSubspaceFamily.IsSaturated2 fun e => (a e).comap2 (symPowMatrix (γ : Matrix (Fin 2) (Fin 2) K) e) := fun α β e h₀ => by
   rw [comap_comap2, symPowMatrix_mul_shiftMatrix, ← comap_comap2, h]
   intro h₁
   have h₂ : Matrix.vecMul ![α, β] (γ : Matrix (Fin 2) (Fin 2) K) = 0 := by
@@ -167,8 +167,8 @@ theorem is_saturated_comap_symPow (γ : GL (Fin 2) K) {a : StructuralData M} (h 
   have h₃ := Matrix.eq_zero_of_vecMul_eq_zero γ.det_ne_zero h₂
   exact h₀ (Prod.ext (congrFun h₃ 0) (congrFun h₃ 1))
 
-theorem is_saturated_map_symPow (γ : GL (Fin 2) K) {a : StructuralData M} (h : a.IsSaturated2) :
-    StructuralData.IsSaturated2 fun e => (a e).map (symPowMatrix (γ : Matrix (Fin 2) (Fin 2) K) e) := by
+theorem is_saturated_map_symPow (γ : GL (Fin 2) K) {a : GradedSubspaceFamily M} (h : a.IsSaturated2) :
+    GradedSubspaceFamily.IsSaturated2 fun e => (a e).map (symPowMatrix (γ : Matrix (Fin 2) (Fin 2) K) e) := by
   simpa only [map_symPow_eq_comap_inv2] using is_saturated_comap_symPow γ⁻¹ h
 
 end GradedSaturation

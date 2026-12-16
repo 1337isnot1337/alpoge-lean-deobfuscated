@@ -71,13 +71,13 @@ private theorem scaled_quadratic_error_le {u L M X ν K e : ℝ} (hu0 : 0 < u) (
     _ ≤ u / 4 * M := h5
 
 private theorem scaled_node_error_le {u L M X K : ℝ} (hu0 : 0 < u) (hu : u ≤ 1 / 1000) (hL : 0 ≤ L)
-    (hX : X ≤ 3 * L * u) (hK0 : 0 ≤ K) (hK : K * u ^ 14 ≤ 2) (hundred_le_lam : 864 ≤ L * u ^ 18)
+    (hX : X ≤ 3 * L * u) (hK0 : 0 ≤ K) (hK : K * u ^ 14 ≤ 2) (h864LeLUPow18 : 864 ≤ L * u ^ 18)
     (hM : L ^ 2 * u ^ 4 / 2 ≤ M) : X * (9 * (K + 2)) ≤ u / 4 * M := by
   have pos : 0 < u ^ 14 := by positivity
   refine le_of_mul_le_mul_right ?_ pos
   have hPowFourteenLeOne : u ^ 14 ≤ 1 := pow_le_one₀ hu0.le (hu.trans (by norm_num))
   have h3 := mul_le_mul_of_nonneg_left hM (by positivity : 0 ≤ u / 4 * u ^ 14)
-  have h4 : 864 * (L * u) ≤ L * u ^ 18 * (L * u) := mul_le_mul_of_nonneg_right hundred_le_lam (by positivity)
+  have h4 : 864 * (L * u) ≤ L * u ^ 18 * (L * u) := mul_le_mul_of_nonneg_right h864LeLUPow18 (by positivity)
   calc X * (9 * (K + 2)) * u ^ 14 = 9 * X * (K * u ^ 14 + 2 * u ^ 14) := by ring
     _ ≤ 9 * (3 * L * u) * 4 := mul_le_mul (by linarith) (by linarith) (by positivity) (by positivity)
     _ ≤ u / 4 * u ^ 14 * (L ^ 2 * u ^ 4 / 2) := by linarith
@@ -89,13 +89,13 @@ private theorem combined_scaled_defect_bound {u L w ν e K D : ℝ} (hu0 : 0 < u
     10 ≤ ν ∧ e ≤ ν / 5 ∧
       (ν + e + 14) * (D / (ν - 1) + 4 * e + K * e ^ 2 / ν + 9 * (K + 2)) ≤ (1 + 3 * u) * (L ^ 2 * w) := by
   have u1 : u ≤ 1 := hu.trans (by norm_num)
-  have hundred_le_lam := large_scale_mul_pow_thirty hu0 hu hL
+  have hBillionLeLUPow30 := large_scale_mul_pow_thirty hu0 hu hL
   have hLNonneg7 : 0 ≤ L := by
     by_contra h
     have : L * u ^ 30 < 0 := mul_neg_of_neg_of_pos (not_le.mp h) (by positivity)
     linarith
   have lower (k : ℕ) (hk : k ≤ 30) : 10 ^ 9 ≤ L * u ^ k :=
-    hundred_le_lam.trans (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hu0.le u1 hk) hLNonneg7)
+    hBillionLeLUPow30.trans (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hu0.le u1 hk) hLNonneg7)
   have shift (k m : ℕ) : L * u ^ (k + m) ≤ L * u ^ k * (1 / 1000) ^ m := by
     rw [pow_add, ← mul_assoc]
     exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hu0.le hu m) (by positivity)
@@ -133,11 +133,11 @@ private theorem combined_scaled_defect_bound {u L w ν e K D : ℝ} (hu0 : 0 < u
   rw [split]
   linarith
 
-private theorem variance_bounds_of_small_width {η : ℝ} (h0 : 0 < η) (h1 : η < 1 / 4) : 3 * η / 4 ≤ dyadicScale η *
-    (1 + η / 2) ∧ dyadicScale η ≤ η := by
+private theorem variance_bounds_of_small_width {η : ℝ} (h0 : 0 < η) (h1 : η < 1 / 4) : 3 * η / 4 ≤ windowLogWidth η *
+    (1 + η / 2) ∧ windowLogWidth η ≤ η := by
   have a0 : 0 < 1 + η / 2 := by linarith
-  have base_specialization : 0 < 1 - η / 4 := by linarith
-  have q0 : 0 < (1 + η / 2) / (1 - η / 4) := div_pos a0 base_specialization
+  have hOneSubQuarterEtaPos : 0 < 1 - η / 4 := by linarith
+  have q0 : 0 < (1 + η / 2) / (1 - η / 4) := div_pos a0 hOneSubQuarterEtaPos
   constructor
   · have h := Real.one_sub_inv_le_log_of_pos q0
     rw [inv_div] at h
@@ -145,67 +145,67 @@ private theorem variance_bounds_of_small_width {η : ℝ} (h0 : 0 < η) (h1 : η
     rw [split, div_le_iff₀ a0] at h
     exact h
   · have h := Real.log_le_sub_one_of_pos q0
-    have h2 : (1 + η / 2) / (1 - η / 4) ≤ 1 + η := by rw [div_le_iff₀ base_specialization]; nlinarith
-    unfold dyadicScale
+    have h2 : (1 + η / 2) / (1 - η / 4) ≤ 1 + η := by rw [div_le_iff₀ hOneSubQuarterEtaPos]; nlinarith
+    unfold windowLogWidth
     linarith
 
 private theorem le_one_add_mul_sq_mul_dyadic_scale {η l : ℝ} (h0 : 0 < η) (h1 : η < 1 / 4) (hl : 0 ≤ l) :
-    scaleGapProduct η l ≤ (1 + η) * (lo η l ^ 2 * dyadicScale η) := by
-  have base_specialization : 0 < 1 - η / 4 := by linarith
+    scaleGapProduct η l ≤ (1 + η) * (lo η l ^ 2 * windowLogWidth η) := by
+  have hOneSubQuarterEtaPos : 0 < 1 - η / 4 := by linarith
   have hw := (variance_bounds_of_small_width h0 h1).1
-  refine le_of_mul_le_mul_right ?_ base_specialization
+  refine le_of_mul_le_mul_right ?_ hOneSubQuarterEtaPos
   have hLNonneg7 : 0 ≤ lo η l := by unfold lo; positivity
   have h2 := mul_le_mul_of_nonneg_left hw (sq_nonneg (lo η l))
-  have h3 : 0 ≤ lo η l ^ 2 * dyadicScale η * (η / 4 - η ^ 2 / 4) := by
-    have w0 : 0 ≤ dyadicScale η := by nlinarith
+  have h3 : 0 ≤ lo η l ^ 2 * windowLogWidth η * (η / 4 - η ^ 2 / 4) := by
+    have w0 : 0 ≤ windowLogWidth η := by nlinarith
     have : 0 ≤ η / 4 - η ^ 2 / 4 := by nlinarith
     positivity
   calc scaleGapProduct η l * (1 - η / 4) = lo η l ^ 2 * (3 * η / 4) := by unfold scaleGapProduct lo upperWindow; ring
-    _ ≤ lo η l ^ 2 * (dyadicScale η * (1 + η / 2)) := h2
-    _ ≤ (1 + η) * (lo η l ^ 2 * dyadicScale η) * (1 - η / 4) := by nlinarith
+    _ ≤ lo η l ^ 2 * (windowLogWidth η * (1 + η / 2)) := h2
+    _ ≤ (1 + η) * (lo η l ^ 2 * windowLogWidth η) * (1 - η / 4) := by nlinarith
 
 theorem line_norm_bounds : LineNormBounds := by
   intro p n j t η l ε hWidth hj ε0 hBoundCond
-  have t0 : 0 < t := lt_of_lt_of_le (by norm_num) hWidth.hundred_le_lam
+  have t0 : 0 < t := lt_of_lt_of_le (by norm_num) hWidth.million_le_t
   obtain ⟨s, hs⟩ : ∃ s, s = √t := ⟨_, rfl⟩
   have s2 : s ^ 2 = t := by rw [hs]; exact Real.sq_sqrt t0.le
-  have hThousandLeS : 1000 ≤ s := by rw [hs, Real.le_sqrt (by norm_num) t0.le]; linarith [hWidth.hundred_le_lam]
+  have hThousandLeS : 1000 ≤ s := by rw [hs, Real.le_sqrt (by norm_num) t0.le]; linarith [hWidth.million_le_t]
   have s0 : 0 < s := by linarith
   obtain ⟨u, hu⟩ : ∃ u, u = s⁻¹ := ⟨_, rfl⟩
   have u0 : 0 < u := by rw [hu]; positivity
   have us : u * s = 1 := by rw [hu]; exact inv_mul_cancel₀ s0.ne'
   have hULe : u ≤ 1 / 1000 := by nlinarith [mul_le_mul_of_nonneg_left hThousandLeS u0.le]
   have hη : η = u ^ 4 := by rw [hWidth.width, ← s2, hu]; ring
-  have hEtaNonneg3 := hWidth.par.hEtaNonneg3
-  have hParAux := hWidth.par.eta_lt_quarter
-  have hl : 0 ≤ l := by linarith [hWidth.par.routing_lower_bound]
+  have eta_pos := hWidth.par.eta_pos
+  have hEtaLtQuarter := hWidth.par.eta_lt_quarter
+  have hl : 0 ≤ l := by linarith [hWidth.par.two_le_l]
   have hLNonneg7 : 0 ≤ lo η l := by unfold lo; nlinarith
   have L2 : l / 2 ≤ lo η l := by unfold lo; nlinarith
   have hTUPowEq : t ^ 20 * u ^ 40 = 1 := by rw [← s2, ← pow_mul, ← mul_pow, mul_comm, us]; norm_num
   have hL : 1 ≤ 2 * lo η l * u ^ 40 := by
     have := mul_le_mul_of_nonneg_right hWidth.pow (by positivity : (0 : ℝ) ≤ u ^ 40)
     nlinarith [mul_le_mul_of_nonneg_right L2 (by positivity : (0 : ℝ) ≤ u ^ 40)]
-  obtain ⟨hw1, hDyadicBound⟩ := variance_bounds_of_small_width hEtaNonneg3 hParAux
-  have hw : u ^ 4 / 2 ≤ dyadicScale η := by rw [← hη]; nlinarith
-  have hD := le_one_add_mul_sq_mul_dyadic_scale hEtaNonneg3 hParAux hl
+  obtain ⟨hw1, hDyadicBound⟩ := variance_bounds_of_small_width eta_pos hEtaLtQuarter
+  have hw : u ^ 4 / 2 ≤ windowLogWidth η := by rw [← hη]; nlinarith
+  have hD := le_one_add_mul_sq_mul_dyadic_scale eta_pos hEtaLtQuarter hl
   have hOnePlusEta : 1 + η = 1 + u ^ 4 := by rw [hη]
   rw [hOnePlusEta] at hD
   have hD0 : 0 ≤ scaleGapProduct η l := by
     have e : scaleGapProduct η l = lo η l * (l * (3 * η / 4)) := by unfold scaleGapProduct lo upperWindow; ring
     rw [e]
     positivity
-  have w0 : 0 ≤ dyadicScale η := le_trans (by positivity) hw
+  have w0 : 0 ≤ windowLogWidth η := le_trans (by positivity) hw
   have hJSuccLeT : (j : ℝ) + 1 ≤ t := by
     have : ((j + 1 : ℕ) : ℝ) ≤ n := by exact_mod_cast hj
     push_cast at this
     linarith [hWidth.order]
-  have hSqrtLower : u ^ 2 / 2 ≤ √((2 * j + 1) * dyadicScale η) := by
+  have hSqrtLower : u ^ 2 / 2 ≤ √((2 * j + 1) * windowLogWidth η) := by
     rw [Real.le_sqrt (by positivity) (by positivity)]
-    have : dyadicScale η ≤ (2 * j + 1) * dyadicScale η := le_mul_of_one_le_left w0 (by linarith)
+    have : windowLogWidth η ≤ (2 * j + 1) * windowLogWidth η := le_mul_of_one_le_left w0 (by linarith)
     nlinarith
-  have hSqrtUpper : √((2 * j + 1) * dyadicScale η) ≤ 2 * u := by
+  have hSqrtUpper : √((2 * j + 1) * windowLogWidth η) ≤ 2 * u := by
     rw [Real.sqrt_le_left (by positivity)]
-    have h2 : (2 * j + 1) * dyadicScale η ≤ (2 * t) * η :=
+    have h2 : (2 * j + 1) * windowLogWidth η ≤ (2 * t) * η :=
       mul_le_mul (by linarith) hDyadicBound (by linarith) (by positivity)
     have h3 : 2 * t * η = 2 * u ^ 2 := by
       have e : s ^ 2 * u ^ 4 = u ^ 2 * (u * s) ^ 2 := by ring

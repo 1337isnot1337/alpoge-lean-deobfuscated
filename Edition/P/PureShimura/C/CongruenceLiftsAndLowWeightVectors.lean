@@ -49,7 +49,7 @@ theorem consequence_of_common_and_shared {K v g g' : SquareMatrix n A} (u : IsUn
 end
 
 variable {p : ℕ} {e : Loc p} (v : TorsionApproximation p e.w.V) {π : e.w.V} {Λ : FiniteGrowthAlgebra.AuxVar2 e.l}
-theorem o097893 {ι : Type} [Finite ι] {f : ι → e.w.V} {r : ℝ} (hrZeroCond : 0 ≤ r) (h : ∀ i, e.v.ν (f i) ≤ r) : ∃ t : e.w.V, e.v.ν t ≤ r ∧ ∀ i, t ∣ f i :=
+theorem exists_common_divisor_valuation_le {ι : Type} [Finite ι] {f : ι → e.w.V} {r : ℝ} (hrZeroCond : 0 ≤ r) (h : ∀ i, e.v.ν (f i) ≤ r) : ∃ t : e.w.V, e.v.ν t ≤ r ∧ ∀ i, t ∣ f i :=
   let ⟨t, a, _, b⟩ := hMax2 0 f; ⟨t, a.elim (fun u => u ▸ (map_zero e.v.ν).trans_le hrZeroCond) fun ⟨i, u⟩ => u ▸ h i, b⟩
 variable (e) in
 def copyIndex {A : Type} [CommRing A] (w : Fin e.s.m → A) : Vec2 e.s.N A := ∑ k, w k • Pi.single (e.s.low k).1 1

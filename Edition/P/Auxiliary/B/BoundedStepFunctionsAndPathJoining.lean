@@ -56,47 +56,47 @@ end FiniteLeftStep
 
 set_option linter.unusedSectionVars false
 set_option warn.classDefReducibility false
-variable {N : Type} [SizedIndex N] [DecidableEq N] {I I' : Finset N} {x x' : PartitionPath N} {Y Y' : ℝ → CoordIndex N}
+variable {N : Type} [SizedIndex N] [DecidableEq N] {I I' : Finset N} {x x' : PartitionPath N} {Y Y' : ℝ → ConfigPartition N}
 
-theorem adapted_regular (h : x.Adapted2 I) : FiniteLeftStep x :=
+theorem adapted_regular (h : x.AdaptedTo I) : FiniteLeftStep x :=
   ⟨h.finite, fun t => by
     obtain ⟨ε, hε, hs⟩ := h.left t
     exact mem_nhdsLE_iff_exists_Ioc_subset.2 ⟨t - ε, sub_lt_self t hε, hs⟩⟩
 
-structure AdaptedPartitionPath (I : Finset N) (Y : ℝ → CoordIndex N) : Prop where
+structure AdaptedPartitionPath (I : Finset N) (Y : ℝ → ConfigPartition N) : Prop where
   toBoundedStep : FiniteLeftStep Y
   mono : Monotone Y
-  on : ∀ t, (Y t).On2 I
+  on : ∀ t, (Y t).DependsOnlyOn I
   low : ∃ t, Y t ≤ agreeOn I
   high : ∃ t, Y t = ⊤
 
-def pathOfSteps (I : Finset N) (Y : ℝ → CoordIndex N) : PartitionPath N := fun t => if t ≤ 0 then Y t ⊓ agreeOff I else Y t
+def pathOfSteps (I : Finset N) (Y : ℝ → ConfigPartition N) : PartitionPath N := fun t => if t ≤ 0 then Y t ⊓ agreeOff I else Y t
 
 private theorem is_bounded_step_path_of_steps (h : FiniteLeftStep Y) : FiniteLeftStep (pathOfSteps I Y) :=
   FiniteLeftStep.piecewise2 (h.map (· ⊓ agreeOff I)) h 0
 
-theorem join_at_on (x : PartitionPath N) (I : Finset N) (t : ℝ) : (x.joinAt I t).On2 I := le_sup_right
+theorem join_at_on (x : PartitionPath N) (I : Finset N) (t : ℝ) : (x.joinAt I t).DependsOnlyOn I := le_sup_right
 
-theorem join_at_path_of_steps (h : ∀ t, (Y t).On2 I) : (pathOfSteps I Y).joinAt I = Y := by
+theorem join_at_path_of_steps (h : ∀ t, (Y t).DependsOnlyOn I) : (pathOfSteps I Y).joinAt I = Y := by
   funext t
   simp only [PartitionPath.joinAt, pathOfSteps]
   split_ifs
   exacts [inf_agree_off_sup_agree_on (h t), sup_eq_left.2 (h t)]
 
-theorem path_of_steps_join_at (h : x.Adapted2 I) : pathOfSteps I (x.joinAt I) = x := by
+theorem path_of_steps_join_at (h : x.AdaptedTo I) : pathOfSteps I (x.joinAt I) = x := by
   funext t
   simp only [pathOfSteps]
   split_ifs with ht
   exacts [(h.neg t ht).symm, sup_eq_left.2 (h.pos t (not_le.1 ht))]
 
-theorem admissible_join_at (h : x.Adapted2 I) : AdaptedPartitionPath I (x.joinAt I) where
+theorem admissible_join_at (h : x.AdaptedTo I) : AdaptedPartitionPath I (x.joinAt I) where
   toBoundedStep := (adapted_regular h).map (· ⊔ agreeOn I)
   mono _ _ hst := sup_le_sup_right (h.mono hst) _
   on := join_at_on x I
   low := h.low.imp fun t ht => show x t ⊔ agreeOn I ≤ agreeOn I by rw [ht, bot_sup_eq]
   high := h.high.imp fun t ht => show x t ⊔ agreeOn I = ⊤ by rw [ht, top_sup_eq]
 
-theorem AdaptedPartitionPath.adapted2 (h : AdaptedPartitionPath I Y) : (pathOfSteps I Y).Adapted2 I where
+theorem AdaptedPartitionPath.adapted2 (h : AdaptedPartitionPath I Y) : (pathOfSteps I Y).AdaptedTo I where
   mono s t hst := by
     simp only [pathOfSteps]
     split_ifs with hs ht ht
@@ -133,7 +133,7 @@ theorem AdaptedPartitionPath.inf2 (h : AdaptedPartitionPath I Y) (h' : AdaptedPa
     rw [top_unique (ht.ge.trans (h.mono (le_max_left t t'))),
       top_unique (ht'.ge.trans (h'.mono (le_max_right t t'))), inf_top_eq]⟩
 
-theorem admissible_single_interval {Z : CoordIndex N} (h : Z.On2 I) (a b : ℝ) (hab : a ≤ b) :
+theorem admissible_single_interval {Z : ConfigPartition N} (h : Z.DependsOnlyOn I) (a b : ℝ) (hab : a ≤ b) :
     AdaptedPartitionPath I fun t => if t ≤ a then agreeOn I else if t ≤ b then Z else ⊤ where
   toBoundedStep := (FiniteLeftStep.const _).piecewise2 ((FiniteLeftStep.const _).piecewise2 (FiniteLeftStep.const _) b) a
   mono s t hst := by
@@ -143,13 +143,13 @@ theorem admissible_single_interval {Z : CoordIndex N} (h : Z.On2 I) (a b : ℝ) 
   low := ⟨a, by rw [ite_eq_left le_rfl]⟩
   high := ⟨b + 1, by rw [ite_eq_right (by linarith), ite_eq_right (by linarith)]⟩
 
-theorem filtration_eq_of_steps (Z : CoordIndex N) (I : Finset N) :
+theorem filtration_eq_of_steps (Z : ConfigPartition N) (I : Finset N) :
     F Z = pathOfSteps I fun t => if t ≤ 0 then agreeOn I else if t ≤ 1 then Z else ⊤ := by
   funext t
   simp only [PartitionPath.F, pathOfSteps]
   split_ifs <;> first | rfl | exact agreeOn_inf_agreeOff.symm
 
-theorem neg_step_eq_path_of_steps (Z : CoordIndex N) (I : Finset N) :
+theorem neg_step_eq_path_of_steps (Z : ConfigPartition N) (I : Finset N) :
     negStep Z I = pathOfSteps I fun t => if t ≤ -1 then agreeOn I else if t ≤ 0 then Z else ⊤ := by
   funext t
   simp only [PartitionPath.negStep, pathOfSteps]
@@ -161,11 +161,11 @@ theorem eq_shifted_expansion (ϱ : ℝ) (I : Finset N) (x : PartitionPath N) : x
 theorem div_nonpos_iff_of_pos {ξ t : ℝ} (hξ : 0 < ξ) : t / ξ ≤ 0 ↔ t ≤ 0 := by
   rw [div_le_iff₀ hξ, zero_mul]
 
-theorem scale_path_of_steps {ξ : ℝ} (hξ : 0 < ξ) : (pathOfSteps I Y).scale_transfer_props ξ = pathOfSteps I fun t => Y (t / ξ) := by
+theorem scale_path_of_steps {ξ : ℝ} (hξ : 0 < ξ) : (pathOfSteps I Y).rescaleTime ξ = pathOfSteps I fun t => Y (t / ξ) := by
   funext t
-  simp only [PartitionPath.scale_transfer_props, pathOfSteps, div_nonpos_iff_of_pos hξ]
+  simp only [PartitionPath.rescaleTime, pathOfSteps, div_nonpos_iff_of_pos hξ]
 
-theorem add_path_of_steps (h : ∀ t, (Y t).On2 I) (h' : ∀ t, (Y' t).On2 I') (hd : Disjoint I I') :
+theorem add_path_of_steps (h : ∀ t, (Y t).DependsOnlyOn I) (h' : ∀ t, (Y' t).DependsOnlyOn I') (hd : Disjoint I I') :
     (pathOfSteps I Y).add (pathOfSteps I' Y') = pathOfSteps (I ∪ I') fun t => Y t ⊓ Y' t := by
   funext t
   simp only [PartitionPath.add, pathOfSteps]
@@ -181,21 +181,21 @@ theorem move_path_of_steps {g : Equiv.Perm (Config N)} (h : (agreeOff I).move g 
 
 theorem AdaptedPartitionPath.move (h : AdaptedPartitionPath I Y) {g : Equiv.Perm (Config N)} (hg : (agreeOn I).move g = agreeOn I') :
     AdaptedPartitionPath I' fun t => (Y t).move g where
-  toBoundedStep := h.toBoundedStep.map (CoordIndex.move g)
+  toBoundedStep := h.toBoundedStep.map (ConfigPartition.move g)
   mono := (monotone_move g).comp h.mono
   on t := show agreeOn I' ≤ _ by rw [← hg]; exact monotone_move g (h.on t)
   low := h.low.imp fun t ht => by rw [← hg]; exact monotone_move g ht
   high := h.high.imp fun t ht => by rw [ht, move_top]
 
-theorem add_eq_path_of_steps_inf (h : x.Adapted2 I) (h' : x'.Adapted2 I') (hd : Disjoint I I') :
+theorem add_eq_path_of_steps_inf (h : x.AdaptedTo I) (h' : x'.AdaptedTo I') (hd : Disjoint I I') :
     x.add x' = pathOfSteps (I ∪ I') fun t => x.joinAt I t ⊓ x'.joinAt I' t :=
   by rw [← add_path_of_steps (join_at_on x I) (join_at_on x' I') hd, path_of_steps_join_at h, path_of_steps_join_at h']
 
-theorem adapted_inter (h : x.Adapted2 I) (h' : x.Adapted2 I') : x.Adapted2 (I ∩ I') :=
+theorem adapted_inter (h : x.AdaptedTo I) (h' : x.AdaptedTo I') : x.AdaptedTo (I ∩ I') :=
   { h with
     pos := fun t ht => on_inter (h.pos t ht) (h'.pos t ht)
     neg := fun t ht => by
-      have b {J} (hIndexJ : x.Adapted2 J) : StableUnderMixRows J (x t) ∧ x t ≤ agreeOff J := by
+      have b {J} (hIndexJ : x.AdaptedTo J) : StableUnderMixRows J (x t) ∧ x t ≤ agreeOff J := by
         rw [hIndexJ.neg t ht]; exact ⟨independent_inf_agree_off (join_at_on x J t), inf_le_right⟩
       exact ((b h).1.inter2 (b h').1).eq_sup_agree_on_inf_agree_off (le_agree_off_inter (b h).2 (b h').2) }
 

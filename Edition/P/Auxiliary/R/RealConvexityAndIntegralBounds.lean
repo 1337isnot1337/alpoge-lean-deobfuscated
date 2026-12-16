@@ -1,7 +1,7 @@
 /- Reading edition
-Proves convexity on the nonnegative ray from continuity and midpoint convexity, linearity
-of nonnegative additive functions, interval integral representations from antitone
-increment bounds, and asymptotic slopes of convex functions.
+Proves ConvexOn on [0, ∞) from continuity and midpoint convexity, l a = a * l 1 for
+nonnegative additive functions on [0, ∞), V c - V a = ∫ r from antitone increment
+bounds, and f x / x → r for nonnegative convex f ≤ x * r with f (x + 1) - f x → r.
 -/
 
 module
@@ -65,9 +65,9 @@ theorem additive_nonneg_eq_mul_one {l : ℝ → ℝ} (hAddRelation : ∀ a b, 0 
     rw [hn n a ha] at h₃ h₄
     rw [← abs_of_nonneg (Nat.cast_nonneg n : (0 : ℝ) ≤ n), ← abs_mul, abs_le]
     constructor <;> nlinarith [mul_le_mul_of_nonneg_right h₁ h₇, mul_le_mul_of_nonneg_right h₂ h₇]
-  by_contra hNonzero
+  by_contra hNe
   obtain ⟨n, hlt⟩ := exists_nat_gt (l 1 / |l a - a * l 1|)
-  exact (key n).not_gt ((div_lt_iff₀ (abs_pos.2 (sub_ne_zero.2 hNonzero))).1 hlt)
+  exact (key n).not_gt ((div_lt_iff₀ (abs_pos.2 (sub_ne_zero.2 hNe))).1 hlt)
 
 theorem intervalIntegral_antitone_bounds {r : ℝ → ℝ} (anti : Antitone r) {x y : ℝ} (h : x ≤ y) :
     (y - x) * r y ≤ ∫ b in x..y, r b ∧ ∫ b in x..y, r b ≤ (y - x) * r x := by
@@ -109,10 +109,10 @@ theorem tendsto_div_self_of_convexOn {f : ℝ → ℝ} {r : ℝ} (conv : ConvexO
   · obtain ⟨ψ, hψ, hd⟩ := ((eventually_ge_atTop 0).and (lim.eventually_const_lt ha)).exists
     have low : Tendsto (fun x : ℝ => (1 - ψ / x) * (f (ψ + 1) - f ψ)) atTop (𝓝 (f (ψ + 1) - f ψ)) := by
       simpa using ((tendsto_const_nhds (x := ψ)).div_atTop tendsto_id |>.const_sub 1).mul_const (f (ψ + 1) - f ψ)
-    filter_upwards [low.eventually_const_lt hd, eventually_ge_atTop (ψ + 1)] with x hx hNegOne2
+    filter_upwards [low.eventually_const_lt hd, eventually_ge_atTop (ψ + 1)] with x hx hPsiAddOneLe
     have hx₀ : 0 < x := by linarith
     have slope := conv.secant_mono (a := ψ) (x := ψ + 1) (y := x) hψ (mem_Ici.2 (by linarith)) hx₀.le
-      (by linarith) (by linarith) hNegOne2
+      (by linarith) (by linarith) hPsiAddOneLe
     rw [add_sub_cancel_left, div_one, le_div_iff₀ (by linarith)] at slope
     refine hx.trans_le ?_
     rw [one_sub_div hx₀.ne', div_mul_eq_mul_div]

@@ -108,10 +108,10 @@ theorem matrix_diff_span_le_bounded_span {n b : ℕ} {Γ : Subgroup (IntGL n)} (
   rw [show castMap2 (1 : IntGL n) = 1 from L.cast_integral_matrix_one, sub_self]
   exact zero_mem _
 open scaleFactor5 in
-theorem exists_normalizing_level (overflow_le_bucket_capacity : F.SpecialLieStructure) (rowSchedule : RationalProjection2.spanCondition) (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (fx : CommutationCriterion) (slotDegree : LiftingStatement3) (minLie : F.MinimalLieDomainProperties) (frameworkInput : F.SpecialPointCountabilityAndDensity)
+theorem exists_normalizing_level (overflow_le_bucket_capacity : F.SpecialLieStructure) (rowSchedule : RationalProjection2.spanCondition) (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (fx : CommutationCriterion) (slotDegree : LiftingStatement3) (minLie : F.MinimalLieDomainProperties) (frameworkInput : F.SpecialPointCountabilityAndDensity)
     (h : isBoundedDatum D R) (gen : congruenceGeneration D 3 R) {e} (he : IsCompactFactorProjection D e) : ∃ N₀, 0 < N₀ ∧ N₀ ≤ A 7 R ∧ KillingDualReconstruction.Assembly8.hasCoherentConjugatorFamily D e N₀ := by
   obtain ⟨V, t, s, sp⟩ := rowSchedule D 3 three_pos dvd_rfl
-  obtain ⟨π, p, hEq⟩ := KillingDualReconstruction.blockProjectionMatrix overflow_le_bucket_capacity f670928 flip_conjugate_holds he t s
+  obtain ⟨π, p, hEq⟩ := KillingDualReconstruction.blockProjectionMatrix overflow_le_bucket_capacity hIdempotentExists flip_conjugate_holds he t s
   have r1 : 1 ≤ R := le_trans (by norm_num) h.1
   obtain ⟨g, g1, g2, -⟩ := Submodule.exists_fun_fin_finrank_span_eq ℚ
     ((fun γ => castMap2 γ - 1) '' {γ ∈ D.level2 3 | ∀ i j, |γ.1 i j| ≤ ((R * R) ^ (D.n * D.n + 1) : ℕ)})
@@ -150,7 +150,7 @@ theorem exists_normalizing_level (overflow_le_bucket_capacity : F.SpecialLieStru
   have d0 : (killingMatrix2 D.L ℚ).det ≠ 0 := L.killing_det_ne_zero D.mem
   have hFactPos : 0 < (A 6 R).factorial * ((killingMatrix2 D.L ℤ).det.natAbs * (killingMatrix2 D.L ℤ).det.natAbs) :=
     Nat.mul_pos (Nat.factorial_pos _) (mul_self_pos.2 (Int.natAbs_ne_zero.2 (Int.cast_ne_zero.1 (hDetCast ℚ ▸ d0))))
-  refine ⟨_, hFactPos, ?_, KillingDualReconstruction.Assembly8.coherent_conjugators_of_projection f670928 flip_conjugate_holds el fx slotDegree minLie frameworkInput t s p hEq (g := fun _ => g) (γ := fun _ => γ) c1 (fun _ j => (gammaMatrix j).1)
+  refine ⟨_, hFactPos, ?_, KillingDualReconstruction.Assembly8.coherent_conjugators_of_projection hIdempotentExists flip_conjugate_holds el fx slotDegree minLie frameworkInput t s p hEq (g := fun _ => g) (γ := fun _ => γ) c1 (fun _ j => (gammaMatrix j).1)
     (fun _ => embed12) hFactPos (C := fun i j => (z i j * (killingMatrix2 D.L ℤ).det) • (killingMatrix2 D.L ℤ).adjugate) fun i j => ?_⟩
   · have hSpecial6 : ContainsSpecialLinear2 (A 6 R) := (hcLe3 h.1).exists_model_with_given_periods 6
     have : levelPowerOperator (hFrame7 hSpecial6) (killingMatrix2 D.L ℤ).det.natAbs 0 := .abs2 (hDetInt.trans (Int.ofNat_le.2 (ack_iterate_mono_index2 (j := 1) (k := 6) (by omega) R)))

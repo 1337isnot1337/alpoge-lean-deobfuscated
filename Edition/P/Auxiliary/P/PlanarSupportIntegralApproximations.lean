@@ -1,6 +1,6 @@
 /- Reading edition
-Approximates half the planar support integral from above by enclosing polygonal half
-lengths and from below by sums of generator lengths inside the symmetrized convex hull.
+For finite nonempty y and ε > 0, proves halfSupportIntegral sign invariance, enclosing
+polygon half-perimeter upper bounds, and midpoint-hull subset-sum lower bounds.
 -/
 
 module

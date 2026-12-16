@@ -65,35 +65,35 @@ theorem exists_renaming_of_perm (I : Finset N) (e : Equiv.Perm ((n : I) → Fin 
     ∃ g, Renaming g I ∧ ∀ ω (n : I), g ω n = e (fun m => ω m) n :=
   ⟨ConfigRenaming.liftRestrictedPerm I e, ConfigRenaming.renaming_lift_restricted_perm e, fun ω n => congrFun (ConfigRenaming.restrict_lift_restricted_perm e ω) n⟩
 
-theorem CoordIndex.move_one (Y : CoordIndex N) : Y.move 1 = Y := Setoid.ext fun _ _ => Iff.rfl
-theorem CoordIndex.move_mul (g h : Equiv.Perm (Config N)) (Y : CoordIndex N) : Y.move (g * h) = (Y.move h).move g :=
+theorem ConfigPartition.move_one (Y : ConfigPartition N) : Y.move 1 = Y := Setoid.ext fun _ _ => Iff.rfl
+theorem ConfigPartition.move_mul (g h : Equiv.Perm (Config N)) (Y : ConfigPartition N) : Y.move (g * h) = (Y.move h).move g :=
   Setoid.ext fun _ _ => Iff.rfl
-theorem CoordIndex.move_inf (g : Equiv.Perm (Config N)) (Y Y' : CoordIndex N) : (Y ⊓ Y').move g = Y.move g ⊓ Y'.move g :=
+theorem ConfigPartition.move_inf (g : Equiv.Perm (Config N)) (Y Y' : ConfigPartition N) : (Y ⊓ Y').move g = Y.move g ⊓ Y'.move g :=
   (PartitionPathRenaming.moveOrderIso g).map_inf Y Y'
-theorem CoordIndex.move_sup (g : Equiv.Perm (Config N)) (Y Y' : CoordIndex N) : (Y ⊔ Y').move g = Y.move g ⊔ Y'.move g :=
+theorem ConfigPartition.move_sup (g : Equiv.Perm (Config N)) (Y Y' : ConfigPartition N) : (Y ⊔ Y').move g = Y.move g ⊔ Y'.move g :=
   (PartitionPathRenaming.moveOrderIso g).map_sup Y Y'
-theorem CoordIndex.move_le_move_iff (g : Equiv.Perm (Config N)) {Y Y' : CoordIndex N} : Y.move g ≤ Y'.move g ↔ Y ≤ Y' :=
+theorem ConfigPartition.move_le_move_iff (g : Equiv.Perm (Config N)) {Y Y' : ConfigPartition N} : Y.move g ≤ Y'.move g ↔ Y ≤ Y' :=
   (PartitionPathRenaming.moveOrderIso g).le_iff_le
 theorem Renaming.agreeOn_move {g : Equiv.Perm (Config N)} {I : Finset N} (h : Renaming g I) :
     (agreeOn I).move g = agreeOn I ∧ (agreeOff I).move g = agreeOff I :=
   ⟨PartitionPathRenaming.move_order_iso_agree_on h (ConfigRenaming.renaming_symm h), PartitionPathRenaming.move_order_iso_agree_off (ConfigRenaming.renaming_symm h)⟩
 theorem Renaming.move_eq_of_disjoint_support {g : Equiv.Perm (Config N)} {I I' : Finset N} (h : Renaming g I)
-    (hd : Disjoint I I') {Y : CoordIndex N} (hY : Y.On2 I') : Y.move g = Y := by
+    (hd : Disjoint I I') {Y : ConfigPartition N} (hY : Y.DependsOnlyOn I') : Y.move g = Y := by
   have k : ∀ a, Y (g.symm a) a := fun a => hY (ConfigRenaming.agree_off_le_agree_on_of_disjoint hd ((ConfigRenaming.renaming_symm h).1 a))
   exact Setoid.ext fun a b => ⟨fun e => Y.trans (Y.symm (k a)) (Y.trans e (k b)),
     fun e => Y.trans (k a) (Y.trans e (Y.symm (k b)))⟩
-theorem Renaming.move_preserves_support_and_count {g : Equiv.Perm (Config N)} {I : Finset N} (h : Renaming g I) {Y : CoordIndex N}
-    (hY : Y.On2 I) : (Y.move g).On2 I ∧ partitionEntropy I (Y.move g) = partitionEntropy I Y :=
+theorem Renaming.move_preserves_support_and_count {g : Equiv.Perm (Config N)} {I : Finset N} (h : Renaming g I) {Y : ConfigPartition N}
+    (hY : Y.DependsOnlyOn I) : (Y.move g).DependsOnlyOn I ∧ partitionEntropy I (Y.move g) = partitionEntropy I Y :=
   ⟨fun a b e => hY ((ConfigRenaming.renaming_symm h).2 a b e), ConfigRenaming.move_preserves_support_and_count h hY⟩
-theorem PartitionPath.move_one (x : PartitionPath N) : x.move 1 = x := funext fun t => CoordIndex.move_one (x t)
+theorem PartitionPath.move_one (x : PartitionPath N) : x.move 1 = x := funext fun t => ConfigPartition.move_one (x t)
 theorem PartitionPath.move_mul (g h : Equiv.Perm (Config N)) (x : PartitionPath N) : x.move (g * h) = (x.move h).move g :=
-  funext fun t => CoordIndex.move_mul g h (x t)
+  funext fun t => ConfigPartition.move_mul g h (x t)
 
 open Classical in
 def fiberCount {α : Type} (I : Finset N) (f : Config N → α) (a : α) : ℕ :=
   (Finset.univ.filter fun b : (n : I) → Fin (SizedIndex.size (n : N)) => f (extend2 I b) = a).card
-theorem exists_renaming_of_fiberCount_eq {α : Type} (I : Finset N) (f f' : Config N → α) (hf : CoordIndex.On2 (Setoid.ker f) I)
-    (hf' : CoordIndex.On2 (Setoid.ker f') I) (h : ∀ a, fiberCount I f a = fiberCount I f' a) :
+theorem exists_renaming_of_fiberCount_eq {α : Type} (I : Finset N) (f f' : Config N → α) (hf : ConfigPartition.DependsOnlyOn (Setoid.ker f) I)
+    (hf' : ConfigPartition.DependsOnlyOn (Setoid.ker f') I) (h : ∀ a, fiberCount I f a = fiberCount I f' a) :
     ∃ g, Renaming g I ∧ ∀ ω, f' (g ω) = f ω := by
   classical
   unfold fiberCount at h
@@ -110,13 +110,13 @@ theorem exists_renaming_of_index_perm (σ : Equiv.Perm N) (hσ : ∀ n, SizedInd
     fun I => ⟨ConfigRenaming.move_agree_on_permute_coords hσ I, ConfigRenaming.move_agree_off_permute_coords hσ I⟩⟩
 end ImportedGeneralCase
 
-theorem related_mul (Z : CoordIndex CoordSlot) {g h : finiteRenamingGroup CoordSlot} (hg : ∀ ω, Z (g.1 ω) ω) (hh : ∀ ω, Z (h.1 ω) ω) (ω) :
+theorem related_mul (Z : ConfigPartition CoordSlot) {g h : finiteRenamingGroup CoordSlot} (hg : ∀ ω, Z (g.1 ω) ω) (hh : ∀ ω, Z (h.1 ω) ω) (ω) :
     Z ((g * h).1 ω) ω := Z.trans (hg (h.1 ω)) (hh ω)
-theorem related_inv (Z : CoordIndex CoordSlot) {g : finiteRenamingGroup CoordSlot} (hg : ∀ ω, Z (g.1 ω) ω) (ω) : Z ((g⁻¹).1 ω) ω := by
+theorem related_inv (Z : ConfigPartition CoordSlot) {g : finiteRenamingGroup CoordSlot} (hg : ∀ ω, Z (g.1 ω) ω) (ω) : Z ((g⁻¹).1 ω) ω := by
   have k := hg (g.1.symm ω)
   rw [Equiv.apply_symm_apply] at k
   exact Z.symm k
-def diagonal_equalizer_stable (Z : CoordIndex CoordSlot) : Subgroup (finiteRenamingGroup CoordSlot) where
+def diagonal_equalizer_stable (Z : ConfigPartition CoordSlot) : Subgroup (finiteRenamingGroup CoordSlot) where
   carrier := {g | ∀ ω, Z (g.1 ω) ω}
   mul_mem' := fun hg hh => related_mul Z hg hh
   one_mem' := fun _ => Z.refl' _
@@ -130,7 +130,7 @@ theorem CoordSlot.copyIndex_inj {c c' : ℕ} {n n' : CoordSlot} (h : CoordSlot.c
   obtain ⟨h₁, h₂⟩ := Prod.mk.inj h
   exact ⟨(Nat.pair_eq_pair.1 h₂).1, Prod.ext h₁ (Nat.pair_eq_pair.1 h₂).2⟩
 def CoordSlot.upper_companion (c : ℕ) (ω : Config CoordSlot) : Config CoordSlot := fun n => ω (CoordSlot.copyIndex c n)
-def CoordSlot.agreeOutsideCopy (c : ℕ) : CoordIndex CoordSlot := Setoid.ker fun (ω : Config CoordSlot) (n : {n // ∀ m, CoordSlot.copyIndex c m ≠ n}) => ω n
+def CoordSlot.agreeOutsideCopy (c : ℕ) : ConfigPartition CoordSlot := Setoid.ker fun (ω : Config CoordSlot) (n : {n // ∀ m, CoordSlot.copyIndex c m ≠ n}) => ω n
 def PartitionPath.copyFiltration (c : ℕ) (x : PartitionPath CoordSlot) : PartitionPath CoordSlot := fun t =>
   if t ≤ 0 then Setoid.comap (CoordSlot.upper_companion c) (x t) ⊓ CoordSlot.agreeOutsideCopy c else Setoid.comap (CoordSlot.upper_companion c) (x t)
 
@@ -150,7 +150,7 @@ private theorem comap_inf_agreeOutsideCopy (c : ℕ) (I : Finset CoordSlot) :
 
 theorem exists_renaming_realizing_copy (c : ℕ) (I : Finset CoordSlot) : ∃ g : finiteRenamingGroup CoordSlot,
     (agreeOn I).move g.1 = agreeOn (I.image (CoordSlot.copyIndex c)) ∧ (agreeOff I).move g.1 = agreeOff (I.image (CoordSlot.copyIndex c)) ∧
-      ∀ x : PartitionPath CoordSlot, x.Adapted2 I → x.copyFiltration c = x.move g.1 := by
+      ∀ x : PartitionPath CoordSlot, x.AdaptedTo I → x.copyFiltration c = x.move g.1 := by
   obtain ⟨σ, S, hSigmaSpec, hSigmaEqCopyIndex, hLeS⟩ := ConfigRenaming.exists_finite_perm_extending_inj I (CoordSlot.copyIndex c)
     (fun a _ b _ e => (CoordSlot.copyIndex_inj e).2) fun _ _ => rfl
   have hσ : ∀ n, SizedIndex.size (σ n) = SizedIndex.size n := fun n => by
@@ -164,14 +164,14 @@ theorem exists_renaming_realizing_copy (c : ℕ) (I : Finset CoordSlot) : ∃ g 
     have k := hActionSpec (g.symm a) n
     rw [Equiv.apply_symm_apply, hSigmaEqCopyIndex n hn] at k
     exact k.symm
-  have hComapEqMove : ∀ R : CoordIndex CoordSlot, R.On2 I → Setoid.comap (CoordSlot.upper_companion c) R = R.move g := fun R hR =>
+  have hComapEqMove : ∀ R : ConfigPartition CoordSlot, R.DependsOnlyOn I → Setoid.comap (CoordSlot.upper_companion c) R = R.move g := fun R hR =>
     Setoid.ext fun a b => (ConfigRenaming.on_iff_of_relations_eq hR (key a) (key b)).symm
   refine ⟨⟨g, S, hg⟩, hOnImage, hoff, fun x hx => funext fun t => ?_⟩
-  show (if t ≤ 0 then _ else _) = CoordIndex.move g (x t)
+  show (if t ≤ 0 then _ else _) = ConfigPartition.move g (x t)
   split_ifs with ht
-  · have hR : (x.joinAt I t).On2 I := show agreeOn I ≤ x t ⊔ agreeOn I from le_sup_right
-    have hc : ∀ A B : CoordIndex CoordSlot, Setoid.comap (CoordSlot.upper_companion c) (A ⊓ B) =
+  · have hR : (x.joinAt I t).DependsOnlyOn I := show agreeOn I ≤ x t ⊔ agreeOn I from le_sup_right
+    have hc : ∀ A B : ConfigPartition CoordSlot, Setoid.comap (CoordSlot.upper_companion c) (A ⊓ B) =
         Setoid.comap (CoordSlot.upper_companion c) A ⊓ Setoid.comap (CoordSlot.upper_companion c) B := fun _ _ => Setoid.ext fun _ _ => Iff.rfl
-    rw [hx.neg t ht, CoordIndex.move_inf, hoff, hc, inf_assoc, comap_inf_agreeOutsideCopy, hComapEqMove _ hR]
+    rw [hx.neg t ht, ConfigPartition.move_inf, hoff, hc, inf_assoc, comap_inf_agreeOutsideCopy, hComapEqMove _ hR]
   · exact hComapEqMove _ (hx.pos t (lt_of_not_ge ht))
 end AuxiliaryTheory

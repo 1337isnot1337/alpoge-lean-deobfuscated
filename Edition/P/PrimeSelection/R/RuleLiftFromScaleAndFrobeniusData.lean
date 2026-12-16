@@ -8,12 +8,12 @@ import P.PrimeSelection.R.RuleExpressionApproximationBounds
 
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm E E.InfiniteDepthScaling E.PrimeLifting
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels E E.InfiniteDepthScaling E.PrimeLifting
 
 theorem rule_of_scale_and_sizes : RuleLiftOfScaleAndFrame := by
   intro scale hL T hT2 s m J hyp hl hBound
   obtain ⟨witness⟩ := G.bounded_plane_model_exists2
-  obtain ⟨A⟩ := cone_input_of_imported_model witness
+  obtain ⟨A⟩ := nonempty_arithmeticModel_of_imported witness
   obtain ⟨d⟩ := degreeTheory_nonempty A
   obtain ⟨-, n0, hQ, hSpec⟩ := stageHypotheses_bounds hyp
   have hScaleNe : levelParameter2 T.n * 530 ≠ 0 := by unfold levelParameter2; omega

@@ -1,7 +1,7 @@
 /- Reading edition
-Defines the type-class restricted tensor model of a scheme, its coordinate weights
-correcting coefficients by path integrals, and the column count extracted from a type
-assignment.
+Defines schemeSlice by prescribing frequencies of labels at each vertex. At the column
+vertex, a column label i has weight s.β i minus its scaled path log-count. All other
+weights vanish. Extracts column and row multiplicities from the prescribed frequencies.
 -/
 
 module
@@ -15,11 +15,11 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation
 variable {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] [DecidableEq κ] {I : Finset BinaryIndex} {E : Finset ℝ}
 
-abbrev typeModel (s : Scheme2 BinaryIndex ρ κ) (I : Finset BinaryIndex) (E : Finset ℝ) (j n : ℕ) (τ : SchemeVertex E → κ ⊕ ρ → ℕ) :
+abbrev schemeSlice (s : PathScheme BinaryIndex ρ κ) (I : Finset BinaryIndex) (E : Finset ℝ) (j n : ℕ) (τ : SchemeVertex E → κ ⊕ ρ → ℕ) :
     (SchemeVertex E → Fin n → SchemeAlphabet ρ κ I j) → ℚ :=
-  coordinateSubmodule (Λ := fun _ => κ ⊕ ρ) (fun _ a => a.1) (schemeTensor s I E j) n τ
+  frequencySlice (Λ := fun _ => κ ⊕ ρ) (fun _ a => a.1) (schemeTensor s I E j) n τ
 
-def typeWeights (s : Scheme2 BinaryIndex ρ κ) (I : Finset BinaryIndex) (E : Finset ℝ) (j : ℕ) : SchemeVertex E → κ ⊕ ρ → ℝ
+def typeWeights (s : PathScheme BinaryIndex ρ κ) (I : Finset BinaryIndex) (E : Finset ℝ) (j : ℕ) : SchemeVertex E → κ ⊕ ρ → ℝ
   | .inl false, .inl i => s.β i - scaledPathLogCount (s.x i) I j
   | _, _ => 0
 

@@ -23,7 +23,7 @@ def FiniteNonnegativityTest (N : ℕ → ℕ → ℕ) : Prop :=
 
 def RecurrenceThresholdReduction (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ) : Prop :=
   InfinitePlaceExponentialSumBounds A → GeneratorDiscriminantBounds C →
-    EventualNonnegativityCutoff (zeroIndexBound A C) ∧ FiniteNonnegativityTest (totalZeroBound A C)
+    EventualNonnegativityCutoff (eventualNonnegativityBound A C) ∧ FiniteNonnegativityTest (finiteNonnegativityTestBound A C)
 
 def ComputableNonnegativityBounds : Prop :=
   ComputableInfinitePlaceSumBounds → ∀ C : ℕ × ℕ → ℕ, Computable C → GeneratorDiscriminantBounds (fun n d => C (n, d)) →

@@ -28,8 +28,8 @@ theorem toGerm_mem_bounded_of_height_le {S : UltraHeightData} {z : IsRealValued 
 theorem hSizeEq2 (good : unipotentGrowth) (hRouting5 : isBoundedMeasurable2) (par : PolynomialRelationsAndFlowInvariance) (ratIndicator : ExistsSeparatingRelations) : DerivationInputsReduction := by
   classical
   intro h0 sz u1 hPreFlow flow hPostFlow exists_bounded_coefficient_matrix tan hSpecialInput hSpecialAux _ g
-  refine FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (sz g) (tan g)) (FrobeniusData.conj2 (FrobeniusData.conj2 (hSpecialInput g) (good g))
-    (show FrobeniusData fun M => 4 ∣ M from ⟨4, by norm_num, fun _ _ h => h⟩))) ?_
+  refine EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (sz g) (tan g)) (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (hSpecialInput g) (good g))
+    (show EventuallyOnPositiveMultiples fun M => 4 ∣ M from ⟨4, by norm_num, fun _ _ h => h⟩))) ?_
   rintro M hM ⟨⟨⟨hBase, sz⟩, tan⟩, ⟨hSpecialInput, c, 𝒯, hg⟩, h4⟩ r 𝔲 D E _ V hV
   suffices H : ∀ θ, ∃ C : ℝ, ∀ p : isChartPlace D E V θ, ht p.y ≤ C * (logRootDiscriminant2 p.k + p.t + Module.finrank ℚ p.k) by
     choose C hC using H

@@ -1,7 +1,7 @@
 /- Reading edition
-Describes coordinate hyperplanes and spans of basis vectors as supported submodules,
-proving complementarity and finite generation, and splits integer-valued functions into
-level-set indicators to decompose submodules by levels.
+Identifies hyp 1 a and basis spans as supported submodules co p m s, proving finite
+generation, cofiniteness, and complementarity. Reconstructs ℕ →₀ ℤ via indicator2
+and splits any N equal to its level supremum into level c and its complement.
 -/
 
 module
@@ -52,7 +52,7 @@ theorem is_compl_span_hyp_of_apply_eq_one {a : ℕ} {v : LevelVector p m} (h : v
     exact Submodule.add_mem_sup (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v))
       (mem_hyp_iff.2 (by simp [h]))
 
-theorem hyp_of_cofinite (a : ℕ) : isCofinite (hyp (1 : LinearGroup p m) a) := hyp_eq_supported_compl (p :=
+theorem isCofinite_hyp (a : ℕ) : isCofinite (hyp (1 : LinearGroup p m) a) := hyp_eq_supported_compl (p :=
     p) (m := m) a ▸ supported_of_compl_finite (by simp)
 
 def indicator2 (k : ℕ →₀ ℤ) (c : ℤ) : ℕ →₀ ℤ := k.mapRange (fun z => if z = c ∧ z ≠ 0 then 1 else 0) (by simp)

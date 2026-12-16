@@ -1,6 +1,6 @@
 /- Reading edition
-Combines a lower bound for harmonic sums at powers of two with explicit exponential and
-logarithmic estimates to verify the certificate parameters for t ≥ 5.
+Proves harmonicBalanceInstance (HarmonicDegreeBound for t ≥ 5) from h log 2 + 1/2
+< harmonic (2 ^ h), a bound on -log(1 - exp(-log 2 / 4)), and a bilinear estimate.
 -/
 
 import P.AuxiliaryPolynomials.W.WeightedExponentCountingEstimates
@@ -57,7 +57,7 @@ theorem explicitHarmonicInequality : harmonicBalanceInstance := by
   have hl : 0 < log 2 := log_pos one_lt_two
   have hLogTwo := log_two_lt_d9
   have hFiveLe : (5 : ℝ) ≤ t := by exact_mod_cast ht
-  have hAux := dyadic_harmonic_lower_bound h
+  have hHarmonicLt := dyadic_harmonic_lower_bound h
   have hLogEstimate6 := neg_log_one_sub_exp_le
   set ℓ := log 2
   have hD : -((4 * t * (h + 3) : ℕ) : ℝ) / (4 * t / ℓ) = -((h : ℝ) + 3) * ℓ := by
@@ -73,7 +73,7 @@ theorem explicitHarmonicInequality : harmonicBalanceInstance := by
     calc 4 * t * h + 2 * t * s = 4 * (t : ℝ) * s * (h * ℓ + 1 / 2) := by
           linear_combination (-4 * (t : ℝ) * h) * hInvMul
       _ ≤ 4 * (t : ℝ) * s * (harmonic (2 ^ h) : ℝ) :=
-          mul_le_mul_of_nonneg_left hAux.le (by positivity)
+          mul_le_mul_of_nonneg_left hHarmonicLt.le (by positivity)
   have hLogBound : 4 * (t : ℝ) * s * (-log (1 - exp (-ℓ / 4))) ≤ 12 * t - 0.8572 * t * s :=
     calc 4 * (t : ℝ) * s * (-log (1 - exp (-ℓ / 4))) ≤ 4 * (t : ℝ) * s * (3 * ℓ - 0.2143) :=
           mul_le_mul_of_nonneg_left hLogEstimate6 (by positivity)

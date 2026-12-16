@@ -1,6 +1,6 @@
 /- Reading edition
-Derives a star decomposition from orthogonal sum certificates and strengthens scaled order
-to ordinary order for compatible extremal pairs under a saturation hypothesis.
+For IsAlgClosed K, M.mass2 = 1, re-exports AbcCriteria theorems splitting G.star 1
+(embed2 p s) and upgrading Le (θ • P) R to Le P R for 1 < p * θ under saturation.
 -/
 
 module
@@ -23,7 +23,7 @@ variable [IsAlgClosed K] (hM : M.mass2 = 1) {X G L P R T T' W : EquivariantFiltr
 include hM
 theorem star_eq_add_of_orthogonal_certificates (hL : L.IsExtremal) (h₁ : Le G L) (h₂ : Le L ((p : ℝ≥0) • G)) {C : ℝ≥0} (hT : Le T (C • L))
     (hT' : Le T' (C • L)) (hc : Compatible3 T T') (h0 : pairing4 T T' = 0) (hW : IsCompatibleDecomposition (((p : ℝ≥0) + 1) • G) T' W)
-    (hW' : IsCompatibleDecomposition ((2 : ℝ≥0) • L) T W) (s) : G.star 1 (embed2 p s) = T.coordinateSetoid s ⊞₂ T'.coordinateSetoid s :=
+    (hW' : IsCompatibleDecomposition ((2 : ℝ≥0) • L) T W) (s) : G.star 1 (embed2 p s) = T.projectiveHalfBoxSum s ⊞₂ T'.projectiveHalfBoxSum s :=
   AbcCriteria.star_eq_add_of_orthogonal_certificates hM hL h₁ h₂ hT hT' hc h0 hW hW' s
 theorem le_of_smul_le_of_saturated_extremals (hR : R.IsExtremal) (hP : P.IsExtremal) (h : Compatible3 P R)
     (sat : ∀ s t : ℚ≥0, ∃ Y Q : EquivariantFiltrationPair a, IsCompatibleDecomposition ((s : ℝ≥0) • P) ((t : ℝ≥0) • R) Y ∧ IsExtremalWitness Y Q ∧

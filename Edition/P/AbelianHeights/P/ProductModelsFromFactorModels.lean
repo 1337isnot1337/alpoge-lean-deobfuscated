@@ -103,7 +103,7 @@ def productTopFormModel {g G : ℕ} (m : ∀ j, ImportedTopFormModel AlgebraicNu
     (hT : IsTranscendenceBasis AlgebraicNumbers3 fun n =>
       (inclusion i (fun j => (m j).ring) (e n).1 ((m (e n).1).coord (e n).2) : F)) : ImportedTopFormModel AlgebraicNumbers3 F G where
   ring := jointImage i fun j => (m j).ring
-  toAlgebra2 := jointImage_fg i _ fun j => (m j).toAlgebra2
+  ringFinitelyGenerated := jointImage_fg i _ fun j => (m j).ringFinitelyGenerated
   isFractionRing := jointImage_isFractionRing i _ (fun j => (m j).isFractionRing) htop
   coord n := inclusion i _ (e n).1 ((m (e n).1).coord (e n).2)
   isTranscendenceBasis := hT

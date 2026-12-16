@@ -76,7 +76,7 @@ def tracedHeight : Subgroup (QuadraticFieldExtensionBound n l) where
   one_mem' := ⟨(autSubmonoid L).one_mem.2, one_mem _⟩
   inv_mem' {g} a := ⟨a.1.inv2 g.mul_inv, inv_mem_centralizer a.2 g.mul_inv⟩
 def AlgebraicIdempotentExists (c : ε ∈ adCentralizer L ℚ_[l]) (i : ε * ε = ε) : tracedHeight l L →* QuadraticFieldExtensionBound n l :=
-  MonoidHom.toHomUnits ⟨⟨fun g => f670928 ε g.1.1, cornerExtend_one⟩, fun a _ => cornerExtend_mul i (mem_filtration_iff2.1 a.2.2 ε c)⟩
+  MonoidHom.toHomUnits ⟨⟨fun g => cornerExtend ε g.1.1, cornerExtend_one⟩, fun a _ => cornerExtend_mul i (mem_filtration_iff2.1 a.2.2 ε c)⟩
 section
 variable {c : ε ∈ adCentralizer L ℚ_[l]} {i : ε * ε = ε} {u : tracedHeight l L}
 theorem proj_mem_boundedAut (b : ‖ε‖ ≤ 1) (p : ‖ε * u.1.1‖ ≤ 1) (q : ‖ε * u.1⁻¹.1‖ ≤ 1) : AlgebraicIdempotentExists c i u ∈ rangeSubfield2 l L :=

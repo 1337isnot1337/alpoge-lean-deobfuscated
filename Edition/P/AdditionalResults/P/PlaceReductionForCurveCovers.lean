@@ -9,7 +9,7 @@ import P.AdditionalResults.P.PeriodicPointsToBoundedHeightChains
 set_option autoImplicit false
 
 namespace SupplementaryConditions.C
-open E291425 MvPolynomial TwoEmbeddingInterpolation
+open ArithmeticBackground MvPolynomial TwoEmbeddingInterpolation
 noncomputable section
 section
 variable {k Φ ι κ : Type} [Field k] [Field Φ] [Algebra k Φ] [Fintype ι] [Fintype κ] {v O : IndexSet k Φ} {x : Φ}
@@ -151,7 +151,7 @@ theorem exists_box_tensor_eval (d : sectionDefect P) (hO : Invariant2 P O) (h : 
       omega
     exact IndexSet.minOrd_eq_of_attained (i := i) (fun j => u1 j v hWitness) hi
   have hCardLt3 : O.placeOrder3 (u • P.y) = -P.e := by
-    rw [P.evalExpand, ← height_smul P.y u0, E291425.ht, finsum_eq_single _ O fun v hWitness => by rw [k1_2 v hWitness, neg_zero], neg_neg]
+    rw [P.evalExpand, ← height_smul P.y u0, ArithmeticBackground.ht, finsum_eq_single _ O fun v hWitness => by rw [k1_2 v hWitness, neg_zero], neg_neg]
   choose A a1 a2 using fun i => h.1.exists_homogeneous_aeval_eq h1 P.e _ (u1 i) (hCardLt3 ▸ O.ordGe_minOrd (u • P.y) i)
   obtain ⟨s, B, s0, b⟩ := exists_descent_of_galois_scalar A (j := P.b) (fun e => u0 (by simpa [e, P.one] using (a2 P.b).symm)) fun σ => by
     obtain ⟨τ, t⟩ := d σ

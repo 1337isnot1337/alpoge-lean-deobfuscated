@@ -1,6 +1,6 @@
 /- Reading edition
-Lifts simple roots of reduced monic polynomials over perfect fields and obtains linear
-factorizations with distinct residues over algebraically closed fields.
+For char-p perfect Ω, Hensel lifts simple roots of monic Witt coeff-0 reductions. Over
+algebraically closed Ω, monic separable-reduction W splits with distinct coeff 0.
 -/
 
 import P.ExplicitBounds.W.WittPolynomialCoefficientFormula
@@ -47,9 +47,9 @@ theorem splits_with_distinct_residues [CharP Ω p] [IsAlgClosed Ω] (W : (WittVe
     refine exists_witt_root_of_simple_root W hW _ ha ?_
     simpa only [coe_aeval_eq_eval] using
       hs.aeval_derivative_ne_zero (x := (e i : Ω)) (by rwa [coe_aeval_eq_eval])
-  choose Θ hΘ hConstructionSpec2 using hRootLift
+  choose Θ hΘ hCoeffZero using hRootLift
   have hinj : Function.Injective fun i ↦ (Θ i).coeff 0 := fun i j hij ↦
-    e.injective (Subtype.ext (by simpa only [hConstructionSpec2] using hij))
+    e.injective (Subtype.ext (by simpa only [hCoeffZero] using hij))
   refine ⟨Θ, ?_, hinj⟩
   have hle : Finset.univ.val.map Θ ≤ W.roots :=
     (Multiset.le_iff_subset (Finset.univ.nodup.map (hinj.of_comp (f := (·.coeff 0))))).2

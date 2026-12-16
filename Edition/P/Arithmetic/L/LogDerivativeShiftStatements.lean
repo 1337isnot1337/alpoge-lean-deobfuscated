@@ -16,23 +16,23 @@ variable {K F : Type} [Field K] [Field F] [Algebra K F]
 def la (D : Derivation K F F) (a : Fin 4 → F) (i j : Fin 4) : F := derivativeBracket D a i j / (a i * a j)
 
 def logDerivShiftApprox (D : Derivation K F F) (a : Fin 4 → F) (basePoint46 : K) (shifts2 : Fin 4 → K) (w : Valuation F Γ) : Prop :=
-  ∀ i j, w (a i) = n746359 w a → w (a j) = n746359 w a →
+  ∀ i j, w (a i) = maxCoordValuation w a → w (a j) = maxCoordValuation w a →
     w (la D a i j / algebraMap K F basePoint46 - algebraMap K F (shifts2 j - shifts2 i)) < 1
 end
 
 def Statement2.CostBoundStatement : Prop := ∀ (K F : Type) [Field K] [Field F] [CharZero F] [Algebra K F] (D : Derivation K F F)
-  (w : Valuation F Γ) (δ : F → F) (b : Fin 4 → F) (X : Γ), w 2 < 1 → OcticBounds.NondegenerateSolution D b → OcticBounds.e721402 w b < 1 →
-  (OcticBounds.e721402 w b * f670928 D w b) ^ 2 ≤ X → OcticBounds.normalizedFirstMinor D w b * f670928 D w b ≤ X → OcticBounds.chartBoundSup D w δ b < X →
-  OcticBounds.normalizedCubicMinor D w δ b 2 ^ 2 < X ∧ OcticBounds.normalizedFirstMinor D w b * f670928 D w b < X
+  (w : Valuation F Γ) (δ : F → F) (b : Fin 4 → F) (X : Γ), w 2 < 1 → OcticBounds.NondegenerateSolution D b → OcticBounds.firstPairMaxRatio w b < 1 →
+  (OcticBounds.firstPairMaxRatio w b * normalizedBracketSup D w b) ^ 2 ≤ X → OcticBounds.normalizedFirstMinor D w b * normalizedBracketSup D w b ≤ X → OcticBounds.chartBoundSup D w δ b < X →
+  OcticBounds.normalizedCubicMinor D w δ b 2 ^ 2 < X ∧ OcticBounds.normalizedFirstMinor D w b * normalizedBracketSup D w b < X
 
 def Statement2.NoSmallSelectedBlock : Prop := ∀ (K F : Type) [Field K] [Field F] [CharZero F] [Algebra K F] (D : Derivation K F F)
   (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (ζ : F) (X : Γ), w 2 < 1 → ζ ^ 8 = -1 → OcticBounds.NondegenerateSolution D a →
-  OcticBounds.IsSelectionBound D w δ a ζ X → (∀ q, ¬ OcticBounds.e721402 w (OcticBounds.selectedColumn a ζ q) < 1) ∧ f670928 D w a ^ 2 ≤ X
+  OcticBounds.IsSelectionBound D w δ a ζ X → (∀ q, ¬ OcticBounds.firstPairMaxRatio w (OcticBounds.selectedColumn a ζ q) < 1) ∧ normalizedBracketSup D w a ^ 2 ≤ X
 
 def Statement2.BalancedCaseBound : Prop := ∀ (K F : Type) [Field K] [Field F] [CharZero F] [Algebra K F] (D : Derivation K F F)
   (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (ζ : F) (X : Γ), w 2 < 1 → ζ ^ 8 = -1 → OcticBounds.NondegenerateSolution D a →
-  OcticBounds.IsSelectionBound D w δ a ζ X → (∀ i, w (a i) = n746359 w a) →
-  OcticBounds.normalizedCubicMinorSup D w δ a ≤ f670928 D w a ∧ f670928 D w a ^ 2 = X ∧ w ((la D a 0 1 + la D a 2 3) ^ 2) ≤ w 2 * X
+  OcticBounds.IsSelectionBound D w δ a ζ X → (∀ i, w (a i) = maxCoordValuation w a) →
+  OcticBounds.normalizedCubicMinorSup D w δ a ≤ normalizedBracketSup D w a ∧ normalizedBracketSup D w a ^ 2 = X ∧ w ((la D a 0 1 + la D a 2 3) ^ 2) ≤ w 2 * X
 
 def Statement2.Good : Prop := ∀ (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
   (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (G : Finset F), (0 : F) ∉ G → Nonempty S.Dir →
@@ -52,7 +52,7 @@ def Statement2.shiftEighthRootLocated : Prop := ∀ (K F : Type) [NormedField K]
   S.projectedUnitValuation (algebraMap K F basePoint46) ^ 2 = X → shifts2 3 = 0 → shifts2 0 = shifts2 1 + shifts2 2 → (∀ i, ‖shifts2 i‖ ≤ 1) →
   logDerivShiftApprox D a basePoint46 shifts2 S.projectedUnitValuation → (∀ d, logDerivShiftApprox D a basePoint46 shifts2 (S.w d)) →
   (∃ w ∈ gaussValuations K (a 1 / a 3), S.projectedUnitValuation.IsEquiv w) →
-  ‖shifts2 1‖ = 1 ∧ (∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a) ∧
+  ‖shifts2 1‖ = 1 ∧ (∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a) ∧
   (∀ i j, S.projectedUnitValuation (derivativeBracket D a i j / a 3 ^ 2) ≤ S.projectedUnitValuation (algebraMap K F (basePoint46 * shifts2 1))) ∧
   S.projectedUnitValuation (derivativeBracket D a 2 0 / (a 3 ^ 2 * algebraMap K F (basePoint46 * shifts2 1)) - a 0 / a 3 * (a 2 / a 3)) < 1 ∧
   ∀ v : K, v ^ 8 = shifts2 2 / shifts2 1 → ‖v‖ = 1 ∧ ‖v - 1‖ = 1 ∧

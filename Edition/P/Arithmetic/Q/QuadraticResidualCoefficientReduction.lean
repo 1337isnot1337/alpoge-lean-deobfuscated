@@ -14,14 +14,14 @@ local notation "T" => encoding_of_combined_input K t
 variable {C : CurveData K t} {μ π a δ s w b c r n Q : nuUnitBall K t} (N : SecondOrderData C μ π a δ s w b c r n Q)
 include N
 
-theorem exists_quadratic_approx_with_error_bounds {j₀ : nuUnitBall K t} (c₀ : IsConstant j₀) (h₀ : o153732 (C.p - j₀ * C.x * C.z) ≤ o153732 (μ ^ 2)) : ∃ e k l g L : nuUnitBall K t,
+theorem exists_quadratic_approx_with_error_bounds {j₀ : nuUnitBall K t} (c₀ : IsConstant j₀) (h₀ : unitBallNu (C.p - j₀ * C.x * C.z) ≤ unitBallNu (μ ^ 2)) : ∃ e k l g L : nuUnitBall K t,
     IsConstant e ∧ IsConstant k ∧ IsConstant l ∧
-    s ^ 2 + T + π ^ 2 * s - (e * Q + k * T ^ 2 + l * 1) = g ∧ o153732 L ≤ max (o153732 (μ ^ 2)) (o153732 ((π ^ 2) ^ 2 * μ)) ∧
-    o153732 (g ^ 2) ≤ o153732 L ∧ o153732 (e ^ 2 + μ) ≤ o153732 L ∧ o153732 (μ * π ^ 2 + e ^ 3) ≤ o153732 L := by
+    s ^ 2 + T + π ^ 2 * s - (e * Q + k * T ^ 2 + l * 1) = g ∧ unitBallNu L ≤ max (unitBallNu (μ ^ 2)) (unitBallNu ((π ^ 2) ^ 2 * μ)) ∧
+    unitBallNu (g ^ 2) ≤ unitBallNu L ∧ unitBallNu (e ^ 2 + μ) ≤ unitBallNu L ∧ unitBallNu (μ * π ^ 2 + e ^ 3) ≤ unitBallNu L := by
   have := N.hSRenaming; have := N.hRRenaming; have := N.hPiCancels; have := N.hWCancels; have := N.cc; have := N.hBCancels; have := N.hNormSpec4; have degree_bound_two_Q := N.degree_bound_two_Q
   have := N.ga; have := N.hMem40; have := C.xRenaming; have := C.zRenaming; have := C.gp
   have hμ := N.hμ
-  have hE : o153732 (s ^ 2 + T + π ^ 2 * s) < 1 := (congrArg o153732 (by ring)).trans_lt (size_add_lt (size_add_lt N.hs
+  have hE : unitBallNu (s ^ 2 + T + π ^ 2 * s) < 1 := (congrArg unitBallNu (by ring)).trans_lt (size_add_lt (size_add_lt N.hs
     ((size_mul_le_left 2 T).trans_lt (by rw [C.nu_two2]; norm_num))) ((size_mul_le_left π (π * s)).trans_lt N.hπ))
   obtain ⟨e, k, l, ce, hKSpec, cl, ne, hSizeLt, hGrading, ho⟩ := C.exists_triple_reduction_coeffs (k := 2) (f' := T ^ 2) (f'' := 1) (g := s ^ 2 + T + π ^ 2 * s) degree_bound_two_Q
     (by gg) (by gg) (fun R v x hx y hy z hz h => by
@@ -35,10 +35,10 @@ theorem exists_quadratic_approx_with_error_bounds {j₀ : nuUnitBall K t} (c₀ 
   replace hGrading := hGrading.trans_lt hE
   obtain ⟨g, hg⟩ : ∃ g, s ^ 2 + T + π ^ 2 * s - (e * Q + k * T ^ 2 + l * 1) = g := ⟨_, rfl⟩
   have hTwoProp : HasLevel 2 g := by rw [← hg]; gg
-  have hSizeLtOne : o153732 g < 1 := hg ▸ size_sub_lt hE (size_add_lt (size_add_lt ((size_mul_le_left _ _).trans_lt ne) ((size_mul_le_left _ _).trans_lt hSizeLt))
+  have hSizeLtOne : unitBallNu g < 1 := hg ▸ size_sub_lt hE (size_add_lt (size_add_lt ((size_mul_le_left _ _).trans_lt ne) ((size_mul_le_left _ _).trans_lt hSizeLt))
     ((size_mul_le_left _ _).trans_lt hGrading))
-  have sp : ∀ {x : nuUnitBall K t} (m : ℕ), o153732 x < 1 → o153732 (x ^ (m + 1)) < 1 := fun m h =>
-    (congrArg o153732 (pow_succ _ m)).trans_lt ((size_mul_le_right _ _).trans_lt h)
+  have sp : ∀ {x : nuUnitBall K t} (m : ℕ), unitBallNu x < 1 → unitBallNu (x ^ (m + 1)) < 1 := fun m h =>
+    (congrArg unitBallNu (pow_succ _ m)).trans_lt ((size_mul_le_right _ _).trans_lt h)
   obtain ⟨L1, -, e1⟩ := exists_constant_max_size (g ^ 2) (e ^ 2 + μ)
   obtain ⟨L2, -, e2⟩ := exists_constant_max_size (k ^ 2 + l ^ 2 + (w + c) ^ 4 + μ * (k + l)) (μ * π ^ 2 + e ^ 3)
   obtain ⟨L, hLSpec, eL⟩ := exists_constant_max_size L1 L2
@@ -48,7 +48,7 @@ theorem exists_quadratic_approx_with_error_bounds {j₀ : nuUnitBall K t} (c₀ 
   have hBoundLR := ((le_max_left _ _).trans (le_max_right _ _)).trans eL.ge
   have hBoundRR := ((le_max_right _ _).trans (le_max_right _ _)).trans eL.ge
   refine ⟨e, k, l, g, L, ce, hKSpec, cl, hg, le_of_not_gt fun hL => ?_, hBoundLL, hBoundRL, hBoundRR⟩
-  have hLSizeLt : o153732 L < 1 := eL.trans_lt (max_lt (max_lt (sp 1 hSizeLtOne) (size_add_lt (sp 1 ne) hμ)) (max_lt
+  have hLSizeLt : unitBallNu L < 1 := eL.trans_lt (max_lt (max_lt (sp 1 hSizeLtOne) (size_add_lt (sp 1 ne) hμ)) (max_lt
     (size_add_lt (size_add_lt (size_add_lt (sp 1 hSizeLt) (sp 1 hGrading)) (sp 3 N.small)) ((size_mul_le_left _ _).trans_lt hμ))
     (size_add_lt ((size_mul_le_left _ _).trans_lt hμ) (sp 2 ne))))
   obtain ⟨y, hYSpec, rfl⟩ := hLSpec.root4 two_pos
@@ -56,7 +56,7 @@ theorem exists_quadratic_approx_with_error_bounds {j₀ : nuUnitBall K t} (c₀ 
   obtain ⟨m1, hFirstLt⟩ := max_lt_iff.1 hL
   have p0 := (val_nonneg2 _).trans_lt m1
   have hPZeroAux := ne_zero_of_size_pos p0
-  have ny : o153732 y < 1 := (lt_of_sq_lt (g := 1) (by rwa [one_pow, size_one4])).trans_eq size_one4
+  have ny : unitBallNu y < 1 := (lt_of_sq_lt (g := 1) (by rwa [one_pow, size_one4])).trans_eq size_one4
   obtain ⟨G, rfl, -, hGSpec⟩ := hYSpec.exists_factor_of_le (size_le_of_pow_le two_ne_zero hBoundLL)
   replace hTwoProp := hGSpec 2 hTwoProp
   obtain ⟨i, h4, ci, -⟩ := hLSpec.exists_factor_of_le hBoundRL
@@ -68,9 +68,9 @@ theorem exists_quadratic_approx_with_error_bounds {j₀ : nuUnitBall K t} (c₀ 
   obtain ⟨S, hS⟩ : ∃ S, S = i * T ^ 4 * (1 + T) ^ 2 + j * T ^ 5 + x * s * T ^ 3 * (1 + T) ^ 3 + (1 + T) ^ 4 * G ^ 2 * T :=
     ⟨_, rfl⟩
   obtain ⟨y₀, y₁, g₀, g₁, hW, he⟩ : ∃ y₀ y₁, HasLevel 3 y₀ ∧ HasLevel 3 y₁ ∧
-      o153732 (Q ^ 4 * C.p - y ^ 2 * (j₀ * S) - T ^ 7 * y₀ - y₁) < o153732 (y ^ 2) ∧ o153732 (e ^ 4) < o153732 (y ^ 2) := by
+      unitBallNu (Q ^ 4 * C.p - y ^ 2 * (j₀ * S) - T ^ 7 * y₀ - y₁) < unitBallNu (y ^ 2) ∧ unitBallNu (e ^ 4) < unitBallNu (y ^ 2) := by
     obtain ⟨B, _, ψ, hψ⟩ := exists_quotient_ker_lt (K := K) (t := t) p0
-    have f := fun {z : nuUnitBall K t} (h : o153732 z < 1) => (hψ _).2 (hLSpec.val_mul_lt_of_lt_one hPZeroAux h)
+    have f := fun {z : nuUnitBall K t} (h : unitBallNu z < 1) => (hψ _).2 (hLSpec.val_mul_lt_of_lt_one hPZeroAux h)
     have g1 := f N.hπ
     have g2 := f ne
     have hImgAnalytic := f hSizeLt

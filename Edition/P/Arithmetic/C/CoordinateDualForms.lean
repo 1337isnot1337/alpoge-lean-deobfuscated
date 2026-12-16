@@ -52,7 +52,7 @@ theorem genus_zero_and_injective_of_weight (h : WithGridBoundary) (hW : ∀ q : 
   omega
 
 theorem scaleParameter (h : WithGridBoundary) (hW : ∀ q : ℚ, (q : K) ∈ W) (ν : MarkedReductionData W f Q) (T : ν.HasSimpleMarkedFibersAndDivisor) (i : Fin m)
-    (c : Preliminaries5 W f) (e : ∀ P, isAboveMarked ν i P → c.D P = 0) {z : L} (hz : z ∈ combinedStageValue c.D) (hV : z ∈ (ν.points9 i).1.V)
+    (c : Preliminaries5 W f) (e : ∀ P, isAboveMarked ν i P → c.D P = 0) {z : L} (hz : z ∈ riemannRochSpace c.D) (hV : z ∈ (ν.points9 i).1.V)
     (v : (ν.points9 i).2.1 ((ν.points9 i).1.reduce2 z) = exp (c.E (ν.points9 i).1 (ν.points9 i).2)) : IsSubringUnit (markedSubring ν i) z := by
   obtain ⟨-, -, hPointBound, -, hPointEq⟩ := h.hExistsPoint K L W hW f m Q ν T i
   obtain ⟨-, -, -, hb, -⟩ := h.basic K L W hW

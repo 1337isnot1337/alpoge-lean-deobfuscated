@@ -1,7 +1,7 @@
 /- Reading edition
-Combines fixed-subobject indicator invariance, centered norm triangle estimates, and
-parameter error bounds to control the evaluated lattice expression functional by a
-centered Gram inner product.
+For admissible x with atomCount x ≤ K.Q, proves generation, degree, and
+NearFixedOfApprox bounds for x.eval V.stageSubobject. At zero-volume p supporting ω ≤ 1,
+bounds adjustedDegree3 by K.J times a centered pairing plus K.levelLambdaDivPow 3 * K.J.
 -/
 
 import P.ExplicitBounds.R.ResidueApproximationLatticeBounds
@@ -17,14 +17,14 @@ import P.Auxiliary.F.FiltrationMomentsAndIndicators
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithBounds.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore
-open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
+namespace ArithBounds.PrimeFrameApproximation
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore
+open ArithmeticCore.G (WittCoordinateIndex PairedCoordinateIndex)
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 
 private theorem modularAction_boolIndicator_of_fixed {F' : Type} [Field F'] (B : EquivariantModel F') (g : finiteRenamingGroup)
-    {S : B.M.Sub Unit} (hS : (B.act.hom g).app Unit S = S) : B.modularAction g (Filtration2.indicator2 S) = Filtration2.indicator2 S := by
+    {S : B.M.Sub Unit} (hS : (B.act.hom g).app Unit S = S) : B.actOn g (Filtration2.indicator2 S) = Filtration2.indicator2 S := by
   refine Filtration2.ext (funext fun c => ?_)
   rw [EquivariantModel.actOn_step, Filtration2.step_indicator]
   split_ifs
@@ -47,22 +47,22 @@ private theorem mul_inv_pow_sum_le_sq {q w : ℝ} (hq : 2 ≤ q) (hw : w ≤ q) 
         gcongr
 
 private theorem centered_add_centered2 {L : Type*} [CompleteValuedLattice L] (u v : Filtration2 L) :
-    u.center2 ⊞₂ v.center2 = (u ⊞₂ v).center2 := by
-  rw [Filtration2.center2, Filtration2.center2, Filtration2.center2, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left,
-    MetricCone.box_comm, Filtration2.translate2_translate2, Filtration2.degree_box, neg_add_rev]
+    u.centerByFirstMoment ⊞₂ v.centerByFirstMoment = (u ⊞₂ v).centerByFirstMoment := by
+  rw [Filtration2.centerByFirstMoment, Filtration2.centerByFirstMoment, Filtration2.centerByFirstMoment, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left,
+    MetricCone.box_comm, Filtration2.translate2_translate2, Filtration2.firstMoment_box, neg_add_rev]
 
 private theorem normFromZero_centered_add_smul_le {A : ArithmeticModel} (y : A.M.F) (T : A.M.Sub Unit) (k : ℕ) :
-    norm2 (y ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).center2 ≤ norm2 y.center2 + k := by
+    norm2 (y ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).centerByFirstMoment ≤ norm2 y.centerByFirstMoment + k := by
   have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass
   have h₁ : norm2 (Filtration2.indicator2 T) ≤ 1 := by
     have h₂ := (Filtration2.val_le_total T).trans_eq hm
     rw [← Filtration2.norm_indicator_sq] at h₂
     nlinarith [normOf_nonneg (Filtration2.indicator2 T)]
-  have h₃ := (Filtration2.norm_truncation_le hm (Filtration2.indicator2 T)).trans h₁
-  rw [← centered_add_centered2, Filtration2.truncation_smul]
-  have h₄ : norm2 (y.center2 ⊞₂ (k : ℝ≥0) • (Filtration2.indicator2 T).center2) ≤
-      norm2 y.center2 + norm2 ((k : ℝ≥0) • (Filtration2.indicator2 T).center2) := by
-    simpa [MetricCone.norm2] using MetricCone.dist_box_eq_of_compatible y.center2 ((k : ℝ≥0) • (Filtration2.indicator2 T).center2) 0 0
+  have h₃ := (Filtration2.norm_centerByFirstMoment_le hm (Filtration2.indicator2 T)).trans h₁
+  rw [← centered_add_centered2, Filtration2.centerByFirstMoment_smul]
+  have h₄ : norm2 (y.centerByFirstMoment ⊞₂ (k : ℝ≥0) • (Filtration2.indicator2 T).centerByFirstMoment) ≤
+      norm2 y.centerByFirstMoment + norm2 ((k : ℝ≥0) • (Filtration2.indicator2 T).centerByFirstMoment) := by
+    simpa [MetricCone.norm2] using MetricCone.dist_box_le_add_dist y.centerByFirstMoment ((k : ℝ≥0) • (Filtration2.indicator2 T).centerByFirstMoment) 0 0
   rw [normOf_smul, NNReal.coe_natCast] at h₄
   nlinarith [Nat.cast_nonneg (α := ℝ) k]
 
@@ -71,13 +71,13 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Finty
   {K : ScaleParameters d n} {dep : ι → ℕ} {τ : ι → ℝ≥0} {a : PrimeFrame K dep τ}
   (V : a.StageRepresentatives)
 
-private theorem eval_defect_error_terms_le (h : K.NumericalBounds3) (k hxPolar ny : ℝ) (hk₁ : K.levelLambdaDivPow 4 ≤ k)
-    (hk₂ : k ≤ 2 * K.levelLambdaDivPow 4) (hnx : hxPolar ≤ K.Q * K.lambdaScale) (hny : ny ≤ hxPolar + k) :
+private theorem eval_defect_error_terms_le (h : K.ScaleInequalities) (k nx ny : ℝ) (hk₁ : K.levelLambdaDivPow 4 ≤ k)
+    (hk₂ : k ≤ 2 * K.levelLambdaDivPow 4) (hnx : nx ≤ K.Q * K.lambdaScale) (hny : ny ≤ nx + k) :
     K.levelLambdaDivPow 10 * ny +
         (K.Q : ℝ) ^ 11 * K.lambdaScale * (K.levelLambdaDivPow 60 + k / (K.Q : ℝ) ^ 15 + K.level.stepApproximationError)
             +
         K.levelLambdaDivPow 40 + 2 * K.levelLambdaDivPow 9 * K.lambdaScale + k ^ 2 / 2 +
-        K.levelLambdaDivPow 10 * (2 * hxPolar + k) + 1 / (K.Q : ℝ) ^ 60 ≤
+        K.levelLambdaDivPow 10 * (2 * nx + k) + 1 / (K.Q : ℝ) ^ 60 ≤
       k * K.levelLambdaDivPow 3 := by
   have hScaleSpec := h.lambda_pos
   have hk₀ : 0 ≤ k := (h.scaled_lambda_pos 4).le.trans hk₁
@@ -114,8 +114,8 @@ private theorem eval_defect_error_terms_le (h : K.NumericalBounds3) (k hxPolar n
   have c₄ := mul_le_mul_of_nonneg_left (h.hundred_mul_scaled_lambda_le (by norm_num : 7 < 8)) hScaleSpec.le
   have hScaledLambdaMulLe := mul_le_mul_of_nonneg_left (h.hundred_mul_scaled_lambda_le (by norm_num : 7 < 49)) hScaleSpec.le
   have c₆ := h.hundred_mul_scaled_lambda_le (show 7 < 40 by norm_num)
-  have hLambdaSevenLeFortyNine := h.hundred_mul_scaled_lambda_le (show 7 < 49 by norm_num)
-  have hLambdaSevenLeSixty := h.hundred_mul_scaled_lambda_le (show 7 < 60 by norm_num)
+  have hHundredLambda49Le7 := h.hundred_mul_scaled_lambda_le (show 7 < 49 by norm_num)
+  have hHundredLambda60Le7 := h.hundred_mul_scaled_lambda_le (show 7 < 60 by norm_num)
   have hErrorLeScaled : K.levelLambdaDivPow 7 ≤ K.lambdaScale * K.levelLambdaDivPow 7 :=
     le_mul_of_one_le_left (h.scaled_lambda_pos 7).le h.one_le_lambda
   have p₁ : K.levelLambdaDivPow 4 * K.levelLambdaDivPow 3 = K.levelLambdaDivPow 7 * K.lambdaScale :=
@@ -125,7 +125,7 @@ private theorem eval_defect_error_terms_le (h : K.NumericalBounds3) (k hxPolar n
   rw [f₄, e₁]
   linarith
 
-theorem eval_stage_generated_and_bounds (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (x : LatticeExpression (G.StageDatum dep (ι → ℤ)))
+theorem eval_stage_generated_and_bounds (h : K.ScaleInequalities) (hs : DepthWeightBounds K dep τ) (x : LatticeExpression (G.StageDatum dep (ι → ℤ)))
     (hx : x.everyAtom a.admissibleStage) (hw : atomCount x ≤ K.Q) :
     A.Generated (x.eval V.stageSubobject) ∧ -d.deg (x.eval V.stageSubobject) ≤ (K.Q : ℝ) ^ 9 * K.D₀ ∧
       ∀ N : ℕ, Symmetrization.NearFixedOfApprox K.level a.frame ((N : ℝ≥0) • Filtration2.indicator2 (x.eval V.stageSubobject))
@@ -143,7 +143,7 @@ theorem eval_stage_generated_and_bounds (h : K.NumericalBounds3) (hs : DepthWeig
   · nlinarith [h.degree_budget_pos]
   obtain ⟨approxData, hd⟩ := hApproxSpec P hP hBControl
   refine ⟨(N : ℝ≥0) • Filtration2.indicator2 (x.eval fun i => V.stageResidueFamily i P E), fun g hg => ?_, ?_⟩
-  · change (A.res P).modularAction g _ = _
+  · change (A.res P).actOn g _ = _
     rw [EquivariantModel.actOn_smul, modularAction_boolIndicator_of_fixed _ g (hfix P hP approxData E hE.1 g hg)]
   · rw [ArithmeticModel.reduce_smul, MetricCone.dist_smul_smul, ArithmeticModel.reduce_indicator, NNReal.coe_natCast, div_eq_mul_one_div]
     gcongr
@@ -152,24 +152,24 @@ theorem eval_stage_generated_and_bounds (h : K.NumericalBounds3) (hs : DepthWeig
     exact (hd E hE).trans (mul_inv_pow_sum_le_sq (by linarith [h.hundred_le_q_real])
       (by exact_mod_cast hw))
 
-theorem eval_defect_le_gram_add_err (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (ω : ι → ℝ≥0)
-    (p : A.X a.q) (x : LatticeExpression (G.StageDatum dep (ι → ℤ))) (hω : ∀ l, ω l ≤ 1) (hp : (A.pl a.q).volume3 p = 0)
-    (hEstimate40 : supportsWeight K a.q a.Λ a.frame ω p) (hx : x.everyAtom a.admissibleStage) (hw : atomCount x ≤ K.Q) :
+theorem eval_defect_le_gram_add_err (h : K.ScaleInequalities) (hs : DepthWeightBounds K dep τ) (ω : ι → ℝ≥0)
+    (p : A.X a.q) (x : LatticeExpression (G.StageDatum dep (ι → ℤ))) (hω : ∀ l, ω l ≤ 1) (hp : (A.pl a.q).relativeVolume p = 0)
+    (hSupportsWeight : supportsWeight K a.q a.Λ a.frame ω p) (hx : x.everyAtom a.admissibleStage) (hw : atomCount x ≤ K.Q) :
     LocalDegreeBounds.adjustedDegree3 d a.q p (x.eval V.stageSubobject) ≤
-      K.J * pairing2 (Filtration2.indicator2 (x.eval V.stageSubobject)).center2 (V.rep 0 fun β => ω (G.SignedDigitExpansion.slot β)).center2 +
+      K.J * pairing2 (Filtration2.indicator2 (x.eval V.stageSubobject)).centerByFirstMoment (V.rep 0 fun β => ω (G.WittCoordinateIndex.slot β)).centerByFirstMoment +
         K.levelLambdaDivPow 3 * K.J := by
-  obtain ⟨-, hrp, -, hnx, hRepBound⟩ := V.rep_spec 0 (fun β => ω (G.SignedDigitExpansion.slot β)) fun β => ⟨by simp, hω _⟩
-  have hfin := V.isFinite 0 (fun β => ω (G.SignedDigitExpansion.slot β))
-  generalize V.rep 0 (fun β => ω (G.SignedDigitExpansion.slot β)) = y at hrp hnx hRepBound hfin ⊢
-  obtain ⟨evalTerm, hHomogeneous, hApprox⟩ := V.eval_stage_generated_and_bounds h hs x hx hw
-  generalize x.eval V.stageSubobject = T at evalTerm hHomogeneous hApprox ⊢
+  obtain ⟨-, hrp, -, hnx, hRepBound⟩ := V.rep_spec 0 (fun β => ω (G.WittCoordinateIndex.slot β)) fun β => ⟨by simp, hω _⟩
+  have hfin := V.isFinite 0 (fun β => ω (G.WittCoordinateIndex.slot β))
+  generalize V.rep 0 (fun β => ω (G.WittCoordinateIndex.slot β)) = y at hrp hnx hRepBound hfin ⊢
+  obtain ⟨hTGenerated, hDegBound, hApprox⟩ := V.eval_stage_generated_and_bounds h hs x hx hw
+  generalize x.eval V.stageSubobject = T at hTGenerated hDegBound hApprox ⊢
   obtain ⟨hk₁, hk₂, hk₀, hkSpec⟩ := h.ceil_scaled_lambda_four_bounds
   generalize ⌈K.levelLambdaDivPow 4⌉₊ = k at hk₁ hk₂ hk₀ hkSpec
   have hQ : 1 ≤ K.Q ^ 10 := h.one_le_q_pow_nat 10
   have hYFiniteInf : K.level.IsBoundedFiniteIntegerStep y := (hrp.1.to_test_filtration h hQ).low h
-  have hind := ScaleParameters.test_indicator_and_box_sum h k evalTerm hHomogeneous hkSpec hrp.1
+  have hind := ScaleParameters.test_indicator_and_box_sum h k hTGenerated hDegBound hkSpec hrp.1
   have hIndicatorFiniteInf : K.level.IsBoundedFiniteIntegerStep ((k : ℝ≥0) • Filtration2.indicator2 T) := hind.1.low h
-  obtain ⟨hdist, hb⟩ := hEstimate40 y (hrp.mono h (h.scaled_lambda_antitone (by norm_num)) (by norm_num) hQ)
+  obtain ⟨hdist, hb⟩ := hSupportsWeight y (hrp.mono h (h.scaled_lambda_antitone (by norm_num)) (by norm_num) hQ)
   obtain ⟨-, -, -, -, -, -, -, -, -, hAuxEstimate, -, -, hMono, -⟩ :=
     Symmetrization.symmetrization_laws_hold coupling_laws_hold height_prime_laws_hold TowerApproximation2.general_approximation_statements
   have hπ : 0 ≤ K.π := h.pi_lower_bounds.1.le
@@ -186,21 +186,21 @@ theorem eval_defect_le_gram_add_err (h : K.NumericalBounds3) (hs : DepthWeightBo
     (hAuxEstimate K.level a.frame y _ _ _ _ _ _ hMonoY hMonoScaledK hYFiniteInf hIndicatorFiniteInf) le_rfl le_rfl hm
   have htop := a.top _ _ hind.2
     (add_nonneg (add_nonneg (h.scaled_lambda_pos 60).le (by positivity)) (Real.sqrt_nonneg _)) hMonoScaledMu
-  have hkLeAbsSum : k ≤ K.level.quarterRootScale :=
+  have hkLeQuarterRoot : k ≤ K.level.quarterRootScale :=
     hkSpec.trans ((Nat.le_mul_of_pos_left _ (h.one_le_q_pow_nat 60)).trans h.low.1)
-  have hBoxEstimate := scaled_defect_le_gram_bound d K.level.hScaleBound29.box K.level.hOneLeFloor hkLeAbsSum hfin hYFiniteInf.2.1
-      evalTerm a.volume3 hp
+  have hBoxEstimate := scaled_adjustedDegree_le_gram_bound d K.level.degreeEstimates.box K.level.oneLeQuarterRootScale hkLeQuarterRoot hfin hYFiniteInf.2.1
+      hTGenerated a.volume3 hp
     h.j_pos.le (h.scaled_lambda_pos 10).le hdist (hb y) htop hRepBound
   have hC : K.level.degreeEstimateConstant * (K.level.quarterRootScale : ℝ) * Real.log (2 * K.level.quarterRootScale) ≤
       K.J * (1 / (K.Q : ℝ) ^ 60) := by
-    have hR : (1 : ℝ) ≤ K.level.quarterRootScale := by exact_mod_cast K.level.hOneLeFloor
-    have hLogTwoAbsSumLe : Real.log (2 * K.level.quarterRootScale) ≤ 2 * K.level.quarterRootScale :=
+    have hR : (1 : ℝ) ≤ K.level.quarterRootScale := by exact_mod_cast K.level.oneLeQuarterRootScale
+    have hLogTwoQuarterRootLe : Real.log (2 * K.level.quarterRootScale) ≤ 2 * K.level.quarterRootScale :=
       (Real.log_le_sub_one_of_pos (by positivity)).trans (by linarith)
     calc K.level.degreeEstimateConstant * (K.level.quarterRootScale : ℝ) * Real.log (2 * K.level.quarterRootScale)
         ≤ K.level.degreeEstimateConstant * K.level.quarterRootScale * (2 * K.level.quarterRootScale) :=
-          mul_le_mul_of_nonneg_left hLogTwoAbsSumLe (mul_nonneg K.level.hScaleBound29.nonneg (by linarith))
+          mul_le_mul_of_nonneg_left hLogTwoQuarterRootLe (mul_nonneg K.level.degreeEstimates.nonneg (by linarith))
       _ = 2 * K.level.degreeEstimateConstant * (K.level.quarterRootScale : ℝ) ^ 2 := by ring
-      _ ≤ K.J / (K.Q : ℝ) ^ 60 := h.exponent_le_vanishing_bound
+      _ ≤ K.J / (K.Q : ℝ) ^ 60 := h.degreeEstimate_bound
       _ = _ := by ring
   have hs := mul_le_mul_of_nonneg_left (eval_defect_error_terms_le h k _ _ hk₁ hk₂ hnx
     (normFromZero_centered_add_smul_le y T k)) h.j_pos.le
@@ -211,4 +211,4 @@ theorem eval_defect_le_gram_add_err (h : K.NumericalBounds3) (hs : DepthWeightBo
 
 end PrimeFrame.StageRepresentatives
 
-end ArithBounds.InfiniteDepthScaling
+end ArithBounds.PrimeFrameApproximation

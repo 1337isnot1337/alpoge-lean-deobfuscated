@@ -167,7 +167,7 @@ abbrev baseChange2 (m : ImportedTopFormModel K E g)
     (hgen : Subfield.closure (Set.range (algebraMap L E') ∪ Set.range φ) = ⊤) :
     ImportedTopFormModel L E' g where
   ring := (baseChangeMap m.ring φ).range
-  toAlgebra2 := base_change_range_fg m.ring φ m.toAlgebra2
+  ringFinitelyGenerated := base_change_range_fg m.ring φ m.ringFinitelyGenerated
   isFractionRing := is_fraction_ring_base_change_range m.ring φ m.isFractionRing hgen
   coord j := baseChangeInclusion m.ring φ (m.coord j)
   isTranscendenceBasis := by

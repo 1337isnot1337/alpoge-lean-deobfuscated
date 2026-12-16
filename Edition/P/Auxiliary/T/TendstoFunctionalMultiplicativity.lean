@@ -17,27 +17,27 @@ namespace AuxiliaryTheory
 open MetricCone FiniteRankModel
 
 namespace PointModel
-variable {m : PointModel CoordSlot} {J : Functional CoordSlot} {Δ : ℕ → Functional CoordSlot} (hIndexJ : m.tendstoFunctional J) (h : importedIsModel PartitionPath.IsAdapted2 J Δ)
-  {M : FiniteRankModel.{0} ℚ} {F : PartitionPath CoordSlot → M.F} (r : DegreeCompatible PartitionPath.IsAdapted2 J M F)
+variable {m : PointModel CoordSlot} {J : Functional CoordSlot} {Δ : ℕ → Functional CoordSlot} (hIndexJ : m.tendstoFunctional J) (h : IsPartitionModel PartitionPath.IsFinitelyAdapted J Δ)
+  {M : FiniteRankModel.{0} ℚ} {F : PartitionPath CoordSlot → M.F} (r : DegreeCompatible PartitionPath.IsFinitelyAdapted J M F)
 include hIndexJ h r
 
 theorem tendstoFunctional.dim_product_disjoint {I I' : Finset CoordSlot} (hd : Disjoint I I') (hI : I.Nonempty) (hI' : I'.Nonempty)
-    {ι κ : Type} [Fintype ι] [Fintype κ] {S : M.Sub ι} {T : M.Sub κ} (hS : SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 F I) ι S)
-    (hT : SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 F I') κ T) : size2 (M := M) (S.vectorTimesRow T) = size2 S * size2 T := by
+    {ι κ : Type} [Fintype ι] [Fintype κ] {S : M.Sub ι} {T : M.Sub κ} (hS : SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted F I) ι S)
+    (hT : SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted F I') κ T) : size2 (M := M) (S.vectorTimesRow T) = size2 S * size2 T := by
   have B : ∀ n : ℕ, IndependentTransfer (m.cmFieldPropertiesProof I) (m.cmFieldPropertiesProof I') (m.top I) (m.top I') n (1 / (n + 1)) := fun n =>
     Classical.choice <| nonempty_independentTransfer m.mass (m.prod.linear_independent_of_cover hd) (SubmoduleModel.closed_generated _) (SubmoduleModel.closed_generated _)
       (m.top_steps_generated I) (m.top_steps_generated I') (m.degree_top_eq_zero I) (m.degree_top_eq_zero I') (m.top_singleton_mass_eq_zero hI) (m.top_singleton_mass_eq_zero hI') n
       (by positivity)
-  refine transfer_of_tendsto_dim_eval (l := atTop) (p := fun a => a.1.1.Adapted2 I) (p' := fun a => a.1.1.Adapted2 I')
-    (fun w => r.tendsto_dim_of_limit chainClosure_reachable h atTop (fun x => x.Adapted2 I ∨ x.Adapted2 I')
+  refine transfer_of_tendsto_dim_eval (l := atTop) (p := fun a => a.1.1.AdaptedTo I) (p' := fun a => a.1.1.AdaptedTo I')
+    (fun w => r.tendsto_dim_of_limit chainClosure_reachable h atTop (fun x => x.AdaptedTo I ∨ x.AdaptedTo I')
       (fun x hx => hx.elim (fun hx => ⟨I, hx⟩) (fun hx => ⟨I', hx⟩)) (.inl PartitionPath.topPath_adapted)
       (fun n => (B n).N) (fun n => (B n).mass) (fun n => approx (B n)) (fun n => zero_approximation (B n))
       (fun s hs => hIndexJ.tendsto_approx_scheme_value hd B s hs) w)
     (fun n => (B n).closed) (fun n => (B n).closed') (fun n => (B n).indep) ?_ ?_ ?_ ?_
-  · rintro ⟨⟨x, -⟩, b⟩ (hx : x.Adapted2 I)
+  · rintro ⟨⟨x, -⟩, b⟩ (hx : x.AdaptedTo I)
     filter_upwards [tendsto_natCast_atTop_atTop.eventually hx.eventually_admissible_lift] with n hn
     exact approx_steps_left (B n) hx (by simpa using hn) b
-  · rintro ⟨⟨x, -⟩, b⟩ (hx : x.Adapted2 I')
+  · rintro ⟨⟨x, -⟩, b⟩ (hx : x.AdaptedTo I')
     filter_upwards [tendsto_natCast_atTop_atTop.eventually hx.eventually_admissible_lift] with n hn
     exact approx_steps_right (B n) hd hx (by simpa using hn) b
   · refine SubmoduleModel.Generated.mono ?_ hS
@@ -47,12 +47,12 @@ theorem tendstoFunctional.dim_product_disjoint {I I' : Finset CoordSlot} (hd : D
     rintro _ ⟨x, b, -, hx, rfl⟩
     exact .gen ⟨⟨(⟨x, .inr hx⟩, b), hx⟩, rfl⟩
 
-theorem tendstoFunctional.disjointDimensionProduct : DisjointDimensionProduct PartitionPath.IsAdapted2 F := by
+theorem tendstoFunctional.disjointDimensionProduct : DisjointDimensionProduct PartitionPath.IsFinitelyAdapted F := by
   intro I I' hd ι κ _ _ S T hS hT
   obtain ⟨a, ha⟩ : ∃ a : CoordSlot, a ∉ I ∪ I' := Infinite.exists_notMem_finset (α := ℕ × ℕ) _
   obtain ⟨b, hb⟩ : ∃ b : CoordSlot, b ∉ insert a (I ∪ I') := Infinite.exists_notMem_finset (α := ℕ × ℕ) _
   have up : ∀ {K : Finset CoordSlot} (c : CoordSlot) {μ : Type} [Fintype μ] {X : M.Sub μ},
-      SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 F K) μ X → SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 F (insert c K)) μ X :=
+      SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted F K) μ X → SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted F (insert c K)) μ X :=
     fun c => SubmoduleModel.Generated.mono <| by
       rintro _ ⟨x, t, hx, hK, rfl⟩
       exact .gen ⟨x, t, hx, hK.mono2 (Finset.subset_insert c _), rfl⟩

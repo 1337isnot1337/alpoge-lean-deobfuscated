@@ -26,7 +26,7 @@ def CyclicIsogenyBounds : Prop := ForallSchemePairs fun {Γ ι κ} _ _ _ _ _ L L
 def EndomorphismStability : Prop := ForallSchemePairs fun L L' => (IsometricMatch L L' → TorsionMatrixCompatibility L' L' → TorsionMatrixCompatibility L L) ∧
   (TorsionMatrixCompatibility L L → TorsionMatrixCompatibility L L' → TorsionMatrixCompatibility L' L → TorsionMatrixCompatibility L' L' → TorsionMatrixCompatibility (L.sum2 L') (L.sum2 L')) ∧
   ∀ (μ : Type) [Fintype μ] [DecidableEq μ], (TorsionMatrixCompatibility L L → TorsionMatrixCompatibility (L.pow μ) (L.pow μ)) ∧ ∀ χ, ArithmeticCompatibleForms χ L → ArithmeticCompatibleForms χ (L.pow μ)
-def AlgebraicExtensionZeroBound : Prop := One fun L => ∀ χ E Δ, IsPolarizationForm2 χ L E → IntegralAdjoints (L.jᵀ * intMatrixCast4 ℝ E) (Hom L L Δ) ∧
+def IntegralAdjointsAndTraceNondegeneracy : Prop := One fun L => ∀ χ E Δ, IsPolarizationForm2 χ L E → IntegralAdjoints (L.jᵀ * intMatrixCast4 ℝ E) (Hom L L Δ) ∧
   ∀ y ∈ Hom L L Δ, (∀ z ∈ Hom L L Δ, (y * z).trace = 0) → y = 0
 def IndexBoundStatement : Prop := One fun {_ ι} _ _ _ L => ∀ χ N Δ, ArithmeticCompatibleForms χ L → TorsionMatrixCompatibility L L → Proj (Hom L L ⊥) N →
   ∃ m ≤ 4 ^ (card ι * card ι), Proj (Hom L L Δ) (m * N)
@@ -94,7 +94,7 @@ def CompatiblePowerAndIsogenyClosed : Prop := ∀ (k : ComplexSubfield) (ι κ :
   (∀ L' : Scheme2 (FixingAutomorphisms k) κ, IsometricMatch L' L → HasSiegelModel k L → HasSiegelModel k L') ∧ (HasSiegelModel k L → HasSiegelModel k (L.pow κ))
 def PeriodSetupExists : Prop := ∀ (k : ComplexSubfield) (ι : Type) [Fintype ι] [DecidableEq ι] (L : Scheme2 (FixingAutomorphisms k) ι), HasSiegelModel k L →
   ∃ τ : CoordinateFamily (4 * card ι), Over k τ ∧ IsComplexStructureRetract L.j τ
-def boundedPrimitiveElementStatement : Prop := ∀ k₁ k₂ : ComplexSubfield, FiniteDimensional ℚ k₁ → FiniteDimensional ℚ k₂ → ∃ k : ComplexSubfield, k₁ ≤ k ∧ k₂ ≤ k ∧
+def BoundedCommonFieldWithConjugation : Prop := ∀ k₁ k₂ : ComplexSubfield, FiniteDimensional ℚ k₁ → FiniteDimensional ℚ k₂ → ∃ k : ComplexSubfield, k₁ ≤ k ∧ k₂ ≤ k ∧
   FiniteDimensional ℚ k ∧ finrank ℚ k ≤ (finrank ℚ k₁ * finrank ℚ k₂) ^ 2 ∧ ∃ c : FixingAutomorphisms k →* FixingAutomorphisms k, IsComplexConjugation c
 
 def MainPairBoundStatement : Prop := ForallSchemePairs fun {Γ ι κ} _ _ _ _ _ L L' => ∀ (g R : ℕ) (k : ComplexSubfield) (r : FixingAutomorphisms k →* Γ) c χ, card ι ≤ 2 * g →

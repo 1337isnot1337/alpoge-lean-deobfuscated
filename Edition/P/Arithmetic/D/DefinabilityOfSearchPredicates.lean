@@ -48,7 +48,7 @@ theorem interp_representativeOrZero (hDefClosure : DefinableFunctionClosure) {T 
     HasDefinableGraph fun (p : α × ℕ) x => selectCoordinates (T p.1) x p.2 :=
   hDefClosure.pick hT.to_comp (hDefClosure.var Computable.snd)
 
-theorem definable_search_relation (cl : PolyFamilyClosure) (hDefClosure : DefinableFunctionClosure) {Q : α → SearchProcedure2} (hQ : Primrec Q)
+theorem definable_search_relation (cl : PolyFamilyClosure) (hDefClosure : DefinableFunctionClosure) {Q : α → SignedPolynomialCode} (hQ : Primrec Q)
     {φ : α → (ℕ → ℂ) → ℂ} {ψ : α × ℕ → (ℕ → ℂ) → ℂ} (hφ : HasDefinableGraph φ) (hψ : HasDefinableGraph ψ) :
     IsDecidableDiophantine fun a x => IsSimpleRootRelation (Q a) (φ a x) fun i => ψ (a, i) x := by
   have hc := hDefClosure.cons hφ hψ

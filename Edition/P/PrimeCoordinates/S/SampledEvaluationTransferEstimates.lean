@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the expected squared approximation error of sampled filtrations and uses injective
-samples and discretization to compare evaluations under dimension preserving maps.
+For mass2 = 1, bounded-fiber ν and 80 r^3 π ≤ 1, bounds expected evalAt squared error by
+5 r ϑ^2 and relativeDimension-preserving minimizer transfer by 9 √r ϑ via discretization.
 -/
 
 module
@@ -38,18 +38,18 @@ omit [Nonempty ι] in
 theorem gram_le_sample_of_step_gram_eq (hTheta13 : 0 < ϑ) {σ : Fin (2 * r) → ι} (h : Function.Injective (ν ∘ σ)) (z₀ u : M.F)
     (h₀ : IsDiscreteBounded z₀ ϑ (r * ϑ)) (hu : ∀ i a, pairing2 (Filtration2.indicator2 ((z i).step a)) u = pairing2 (Filtration2.indicator2 (z₀.step a)) u) (s : K) :
     pairing2 z₀ u ≤ pairing2 (genericFiberPoint hM ν ϑ r z σ s) u := by
-  have pos := LocalModels.scaled_adjoint_product_nonneg (chartData3 _ h (component2 ϑ r z σ)) _ (pointToModel_ne_zero s) u
+  have pos := LocalModels.sum_pairing_le_supportFiltration_eval (chartData3 _ h (component2 ϑ r z σ)) _ (affinePoint_ne_zero s) u
   rw [gram_eq_sum_of_discrete_bounded hTheta13 h₀, inner_comm (genericFiberPoint hM ν ϑ r z σ s), gram_genericFiberPoint hM h, inner_comm u]
   refine add_le_add_right (mul_le_mul_of_nonneg_left (le_of_eq_of_le ?_ pos) ϑ.coe_nonneg) _
   exact Finset.sum_congr rfl fun v _ => (hu (σ v) _).symm
 omit [Nonempty ι] in
 theorem first_moment_sample_of_step_val_eq (hTheta13 : 0 < ϑ) {σ : Fin (2 * r) → ι} (h : Function.Injective (ν ∘ σ)) (z₀ : M.F)
     (h₀ : IsDiscreteBounded z₀ ϑ (r * ϑ)) (hu : ∀ i a, val ((z i).step a) = val (z₀.step a)) (s : K) :
-    (genericFiberPoint hM ν ϑ r z σ s).mean2 = z₀.mean2 := by
+    (genericFiberPoint hM ν ϑ r z σ s).firstMoment = z₀.firstMoment := by
   have hm : mass2 (M.Sub Unit) = 1 := hM
-  have clippedFloor := gram_eq_sum_of_discrete_bounded hTheta13 h₀ (Filtration2.const 1)
-  simp only [Filtration2.firstMoment_const, inner_comm _ (Filtration2.const 1), Filtration2.inner_const_left, Filtration2.degree_indicator, hm, one_mul, mul_one] at clippedFloor
-  rw [firstMoment_genericFiberPoint hM h, clippedFloor]
+  have hMeanSum := gram_eq_sum_of_discrete_bounded hTheta13 h₀ (Filtration2.const 1)
+  simp only [Filtration2.firstMoment_const, inner_comm _ (Filtration2.const 1), Filtration2.inner_const_left, Filtration2.firstMoment_indicator, hm, one_mul, mul_one] at hMeanSum
+  rw [firstMoment_genericFiberPoint hM h, hMeanSum]
   simp only [component2, stepWindow, hu]
   rfl
 
@@ -72,7 +72,7 @@ theorem expected_sample_defect_le (hTheta13 : 0 < ϑ) (hν : HasBoundedFibers ν
       (𝔼 i, pairing2 (z i) (genericFiberPoint hM ν ϑ r z σ (ν i))) + chartDegreeWeight hM ν ϑ r z σ)) ≤ 5 * r * ϑ ^ 2 :=
   (expect_sample_score_le hM hTheta13 hν hz).trans (bound_le (by norm_num) (fiber_bound_nonneg hν) hπ)
 theorem exists_sample_error_bound (L : EvaluationTransfer M hM) (hTheta13 : 0 < ϑ) (hν : HasBoundedFibers ν π) (hπ : 80 * r ^ 3 * π ≤ 1)
-    (hz : ∀ i, IsDiscreteBounded (z i) ϑ (r * ϑ)) {ξ : Filtration2 L.S} (hξ : L.IsStrictMinimizer ν ϑ z ξ) :
+    (hz : ∀ i, IsDiscreteBounded (z i) ϑ (r * ϑ)) {ξ : Filtration2 L.S} (hξ : L.IsQuadraticGrowthMinimizer ν ϑ z ξ) :
     ∃ err : (Fin (2 * r) → ι) → ℝ, (∀ σ, 0 ≤ err σ) ∧ (𝔼 σ, err σ) ≤ 5 * r * ϑ ^ 2 ∧
       ∀ σ, Function.Injective (ν ∘ σ) → ∀ s, dist (genericFiberPoint hM ν ϑ r z σ s) (L.evalAt s ξ) ^ 2 ≤ err σ := by
   have hπ₀ := fiber_bound_nonneg hν
@@ -83,7 +83,7 @@ theorem exists_sample_error_bound (L : EvaluationTransfer M hM) (hTheta13 : 0 < 
 
 section Compare
 variable {N : FiniteRankModel.{0} K} (hN : N.mass2 = 1) (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel)
-  (hφ : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit A) = FiniteRankModel.size2 A)
+  (hφ : ∀ A : M.Sub Unit, FiniteRankModel.relativeDimension (M := N) (φ.app Unit A) = FiniteRankModel.relativeDimension A)
 
 omit [Infinite K] in
 private theorem dist_map_eq (x y : M.F) : dist (FiniteRankModel.mapFiltration φ hφ x) (FiniteRankModel.mapFiltration φ hφ y) = dist x y :=
@@ -92,7 +92,7 @@ private theorem dist_map_eq (x y : M.F) : dist (FiniteRankModel.mapFiltration φ
 omit [Fintype ι] [Nonempty ι] in
 private theorem sample_filtration_map (hTheta13 : 0 < ϑ) {σ : Fin (2 * r) → ι} (h : Function.Injective (ν ∘ σ)) (s : K) :
     genericFiberPoint hN ν ϑ r (fun i => FiniteRankModel.mapFiltration φ hφ (z i)) σ s = FiniteRankModel.mapFiltration φ hφ (genericFiberPoint hM ν ϑ r z σ s) := by
-  have hom := LocalModels.support_genericFiber_map_le φ hφ (chartData3 _ h (component2 ϑ r z σ))
+  have hom := LocalModels.support_genericFiber_hom φ hφ (chartData3 _ h (component2 ϑ r z σ))
     (chartData3 _ h (component2 ϑ r (fun i => FiniteRankModel.mapFiltration φ hφ (z i)) σ)) rfl (fun v => ?_) (s, 1)
   · rw [genericFiberPoint_of_injective hN h, genericFiberPoint_of_injective hM h, hom]
     ext1
@@ -109,25 +109,25 @@ omit [Field K] [Infinite K] in
 private theorem exists_injective_le_two_mul (hν : HasBoundedFibers ν π) (hπ : 80 * r ^ 3 * π ≤ 1) {f : (Fin (2 * r) → ι) → ℝ} {B : ℝ}
     (hB : 0 < B) (h₀ : ∀ σ, 0 ≤ f σ) (hf : (𝔼 σ, f σ) ≤ B) : ∃ σ, Function.Injective (ν ∘ σ) ∧ f σ ≤ 2 * B := by
   have hπ₂ := small_power_collision_bound two_ne_zero (by norm_num) (fiber_bound_nonneg hν) hπ
-  have mean : (𝔼 σ, (f σ + 4 * B * badLocus ν σ)) ≤ 2 * B := by
+  have mean : (𝔼 σ, (f σ + 4 * B * noninjectiveIndicator ν σ)) ≤ 2 * B := by
     rw [Finset.expect_add_distrib, ← Finset.mul_expect]
-    have : (𝔼 σ : Fin (2 * r) → ι, badLocus ν σ) ≤ 1 / 4 := (expect_badLocus_le hν).trans (by linarith)
+    have : (𝔼 σ : Fin (2 * r) → ι, noninjectiveIndicator ν σ) ≤ 1 / 4 := (expect_noninjectiveIndicator_le hν).trans (by linarith)
     nlinarith
   obtain ⟨σ, -, hσ⟩ := Finset.exists_le_of_expect_le Finset.univ_nonempty mean
   by_cases h : Function.Injective (ν ∘ σ)
-  · exact ⟨σ, h, by simpa [badLocus, h] using hσ⟩
-  · simp only [badLocus, h, ite_false] at hσ
+  · exact ⟨σ, h, by simpa [noninjectiveIndicator, h] using hσ⟩
+  · simp only [noninjectiveIndicator, h, ite_false] at hσ
     linarith [h₀ σ]
 
 private theorem dist_map_eval_le_of_discrete (L : EvaluationTransfer M hM) (L' : EvaluationTransfer N hN) (hTheta13 : 0 < ϑ) (hν : HasBoundedFibers ν π)
     (hπ : 80 * r ^ 3 * π ≤ 1) (hr : 0 < r) (hz : ∀ i, IsDiscreteBounded (z i) ϑ (r * ϑ))
-    (hz' : ∀ i, IsDiscreteBounded (FiniteRankModel.mapFiltration φ hφ (z i)) ϑ (r * ϑ)) {ξ : Filtration2 L.S} {compositeMap : Filtration2 L'.S} (hξ : L.IsStrictMinimizer ν ϑ z ξ)
-    (hXiNonzero : L'.IsStrictMinimizer ν ϑ (fun i => FiniteRankModel.mapFiltration φ hφ (z i)) compositeMap) (s : K) :
-    dist (FiniteRankModel.mapFiltration φ hφ (L.evalAt s ξ)) (L'.evalAt s compositeMap) ≤ 7 * √r * ϑ := by
+    (hz' : ∀ i, IsDiscreteBounded (FiniteRankModel.mapFiltration φ hφ (z i)) ϑ (r * ϑ)) {ξ : Filtration2 L.S} {xiPrime : Filtration2 L'.S} (hξ : L.IsQuadraticGrowthMinimizer ν ϑ z ξ)
+    (hXiPrime : L'.IsQuadraticGrowthMinimizer ν ϑ (fun i => FiniteRankModel.mapFiltration φ hφ (z i)) xiPrime) (s : K) :
+    dist (FiniteRankModel.mapFiltration φ hφ (L.evalAt s ξ)) (L'.evalAt s xiPrime) ≤ 7 * √r * ϑ := by
   obtain ⟨e, e₀, e₁, e₂⟩ := exists_sample_error_bound hM L hTheta13 hν hπ hz hξ
-  obtain ⟨e', hWitnessSpec, e₁', e₂'⟩ := exists_sample_error_bound hN L' hTheta13 hν hπ hz' hXiNonzero
+  obtain ⟨e', hePrimeNonneg, e₁', e₂'⟩ := exists_sample_error_bound hN L' hTheta13 hν hπ hz' hXiPrime
   obtain ⟨σ, h, hσ⟩ := exists_injective_le_two_mul hν hπ (f := fun σ => e σ + e' σ) (B := 10 * r * ϑ ^ 2) (by positivity)
-    (fun σ => add_nonneg (e₀ σ) (hWitnessSpec σ)) (by rw [Finset.expect_add_distrib]; linarith)
+    (fun σ => add_nonneg (e₀ σ) (hePrimeNonneg σ)) (by rw [Finset.expect_add_distrib]; linarith)
   have h₁ := e₂ σ h s
   have h₂ := e₂' σ h s
   rw [← dist_map_eq φ hφ] at h₁
@@ -137,13 +137,13 @@ private theorem dist_map_eval_le_of_discrete (L : EvaluationTransfer M hM) (L' :
   rw [mul_pow, mul_pow, Real.sq_sqrt r.cast_nonneg]
   have : (0 : ℝ) ≤ r * ϑ ^ 2 := by positivity
   nlinarith [sq_nonneg (dist (FiniteRankModel.mapFiltration φ hφ (genericFiberPoint hM ν ϑ r z σ s)) (FiniteRankModel.mapFiltration φ hφ (L.evalAt s ξ)) -
-    dist (FiniteRankModel.mapFiltration φ hφ (genericFiberPoint hM ν ϑ r z σ s)) (L'.evalAt s compositeMap))]
+    dist (FiniteRankModel.mapFiltration φ hφ (genericFiberPoint hM ν ϑ r z σ s)) (L'.evalAt s xiPrime))]
 end Compare
 
 omit hM in
 private theorem exists_nearby_discretized_minimizer {hM : M.mass2 = 1} (L : EvaluationTransfer M hM) (hTheta13 : (0 : ℝ) < ϑ) (hν : HasBoundedFibers ν π)
     (hπ : 80 * r ^ 3 * π ≤ 1) {R : ℝ} (hr : R ≤ r * ϑ) (hz : ∀ i, IsBoundedBy (z i) R) {ξ : Filtration2 L.S}
-    (hξ : L.IsStrictMinimizer ν ϑ z ξ) : ∃ ζ, L.IsStrictMinimizer ν ϑ (fun i => (z i).discretize ϑ 0 hTheta13) ζ ∧ dist ξ ζ ≤ ϑ := by
+    (hξ : L.IsQuadraticGrowthMinimizer ν ϑ z ξ) : ∃ ζ, L.IsQuadraticGrowthMinimizer ν ϑ (fun i => (z i).discretize ϑ 0 hTheta13) ζ ∧ dist ξ ζ ≤ ϑ := by
   have hm : mass2 (M.Sub Unit) = 1 := hM
   have hπ₀ := fiber_bound_nonneg hν
   have hπ₁ := small_power_collision_bound one_ne_zero (by norm_num) hπ₀ hπ
@@ -154,11 +154,11 @@ private theorem exists_nearby_discretized_minimizer {hM : M.mass2 = 1} (L : Eval
   simpa [hm] using Filtration2.dist_discretize_le (θ := 0) hTheta13 (z i)
 
 theorem evaluation_transfer_map_bound {N : FiniteRankModel.{0} K} (hN : N.mass2 = 1) (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel)
-    (hφ : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit A) = FiniteRankModel.size2 A) (L : EvaluationTransfer M hM) (L' : EvaluationTransfer N hN)
+    (hφ : ∀ A : M.Sub Unit, FiniteRankModel.relativeDimension (M := N) (φ.app Unit A) = FiniteRankModel.relativeDimension A) (L : EvaluationTransfer M hM) (L' : EvaluationTransfer N hN)
     (hTheta13 : 0 < ϑ) (hν : HasBoundedFibers ν π) (hπ : 80 * r ^ 3 * π ≤ 1) {R : ℝ} (hR : 0 ≤ R) (hr : R + ϑ ≤ r * ϑ)
-    (hz : ∀ i, IsBoundedBy (z i) R) {ξ : Filtration2 L.S} {compositeMap : Filtration2 L'.S} (hξ : L.IsStrictMinimizer ν ϑ z ξ)
-    (hXiNonzero : L'.IsStrictMinimizer ν ϑ (fun i => FiniteRankModel.mapFiltration φ hφ (z i)) compositeMap) (s : K) :
-    dist (FiniteRankModel.mapFiltration φ hφ (L.evalAt s ξ)) (L'.evalAt s compositeMap) ≤ 9 * √r * ϑ := by
+    (hz : ∀ i, IsBoundedBy (z i) R) {ξ : Filtration2 L.S} {xiPrime : Filtration2 L'.S} (hξ : L.IsQuadraticGrowthMinimizer ν ϑ z ξ)
+    (hXiPrime : L'.IsQuadraticGrowthMinimizer ν ϑ (fun i => FiniteRankModel.mapFiltration φ hφ (z i)) xiPrime) (s : K) :
+    dist (FiniteRankModel.mapFiltration φ hφ (L.evalAt s ξ)) (L'.evalAt s xiPrime) ≤ 9 * √r * ϑ := by
   have pos : (0 : ℝ) < ϑ := hTheta13
   have hr₁ : (1 : ℝ) ≤ r := le_of_mul_le_mul_right (by linarith) pos
   have hr' : R ≤ r * ϑ := by linarith
@@ -166,12 +166,12 @@ theorem evaluation_transfer_map_bound {N : FiniteRankModel.{0} K} (hN : N.mass2 
     ⟨(congrArg (φ.app Unit) (hz i).1).trans (map_top _), fun a ha =>
       (congrArg (φ.app Unit) ((hz i).2 a ha)).trans (map_bot _)⟩
   obtain ⟨ζ, hζ, d⟩ := exists_nearby_discretized_minimizer L pos hν hπ hr' hz hξ
-  obtain ⟨ζ', hζ', d'⟩ := exists_nearby_discretized_minimizer L' pos hν hπ hr' hz' hXiNonzero
-  have clippedFloor := dist_map_eval_le_of_discrete hM hN φ hφ L L' hTheta13 hν hπ (by exact_mod_cast hr₁)
+  obtain ⟨ζ', hζ', d'⟩ := exists_nearby_discretized_minimizer L' pos hν hπ hr' hz' hXiPrime
+  have hDiscreteDist := dist_map_eval_le_of_discrete hM hN φ hφ L L' hTheta13 hν hπ (by exact_mod_cast hr₁)
     (fun i => discretize_isDiscreteBounded pos (hz i) hr') (fun i => discretize_isDiscreteBounded pos (hz' i) hr') hζ hζ' s
   have h₁ := (dist_map_eq φ hφ _ _).trans_le ((L.dist_evalAt_le s ξ ζ).trans d)
-  have h₂ := (L'.dist_evalAt_le s compositeMap ζ').trans d'
-  have h₃ := dist_triangle4_right (FiniteRankModel.mapFiltration φ hφ (L.evalAt s ξ)) (L'.evalAt s compositeMap) (FiniteRankModel.mapFiltration φ hφ (L.evalAt s ζ)) (L'.evalAt s ζ')
+  have h₂ := (L'.dist_evalAt_le s xiPrime ζ').trans d'
+  have h₃ := dist_triangle4_right (FiniteRankModel.mapFiltration φ hφ (L.evalAt s ξ)) (L'.evalAt s xiPrime) (FiniteRankModel.mapFiltration φ hφ (L.evalAt s ζ)) (L'.evalAt s ζ')
   have h₄ : (ϑ : ℝ) ≤ √r * ϑ := le_mul_of_one_le_left pos.le (Real.one_le_sqrt.2 hr₁)
   linarith
 

@@ -96,7 +96,7 @@ theorem map_eq_zero_of_dehomogenization_zero (h : normalized ψ (m.z (ε.symm i)
   obtain rfl : b' = 0 := Subtype.ext (iota_injective (((h.iff d).2 ((r' _ (e.comp (Subring.subtype _)) (h.one2 (m.hOneLeZ2 _))).trans u)).symm.trans (by simp)))
   rw [← r' _ w r, map_zero]
 theorem intervalProjection2 (t : Compat o m ε W ψ) {l N : ℕ} {H : Transfer4.WeightedLieData s.N l} (fin : IsPrimrecBoundedIndex (FieldOfDefinition.fin (W := W) (H := H) (N := N)))
-    (gen : IsPrimrecBoundedIndex (FieldOfDefinition.gen (W := W) (H := H) (N := N))) (v : FrobeniusData M) (n : V.valuation N = 1) (L : GradingRep (D' := D) o 1 M A) (E : m.EtaleIdentityChart V A) :
+    (gen : IsPrimrecBoundedIndex (FieldOfDefinition.gen (W := W) (H := H) (N := N))) (v : IsPositiveMultipleOfThree M) (n : V.valuation N = 1) (L : GradingRep (D' := D) o 1 M A) (E : m.EtaleIdentityChart V A) :
     W.EtaleIdentityChart V.toSubring M := fun j => by
   obtain ⟨g1, g2, -, T₀, hT, coordWeight⟩ := gen j
   obtain ⟨le, E⟩ := E

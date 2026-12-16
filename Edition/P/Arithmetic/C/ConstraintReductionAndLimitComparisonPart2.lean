@@ -9,7 +9,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.G
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open AuxiliaryTheory.CoordinateModels (LatticeExpression ExponentVector InfiniteDepthScaling)
 
 namespace ConstraintReduction

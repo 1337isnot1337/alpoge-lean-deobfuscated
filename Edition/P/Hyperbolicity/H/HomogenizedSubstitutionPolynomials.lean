@@ -46,7 +46,7 @@ variable {K : Type} [Field K] [Algebra k K]
 
 theorem exists_homogeneous_fraction_same_degree (Y : ImportedModel k K) (z : K) : ∃ (d : ℕ) (F G : MvPolynomial (Fin (Y.M + 1)) k),
     F.IsHomogeneous d ∧ G.IsHomogeneous d ∧ aeval Y.x G ≠ 0 ∧ z * aeval Y.x G = aeval Y.x F := by
-  have hz : z ∈ IntermediateField.adjoin k (Set.range Y.x) := by rw [Y.auxProof]; trivial
+  have hz : z ∈ IntermediateField.adjoin k (Set.range Y.x) := by rw [Y.coordinatesGenerateField]; trivial
   obtain ⟨r, hr, s, hs, rfl⟩ := IntermediateField.mem_adjoin_iff_div.mp hz
   rw [Algebra.adjoin_range_eq_range_aeval] at hr hs
   obtain ⟨a, rfl⟩ := hr

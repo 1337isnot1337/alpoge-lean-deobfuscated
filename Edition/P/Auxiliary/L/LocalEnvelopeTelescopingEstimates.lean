@@ -101,11 +101,11 @@ end Closed
 variable {Z : Full2} {ℓ : ℕ} (hℓ : ℓ.Prime) (D : Z.Local2 ℓ) {ρ κ : Type} [Fintype ρ] [DecidableEq ρ]
   [Fintype κ]
 
-theorem J_eq_integratedStepDimension {s : Scheme2 CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsAdapted2) :
+theorem J_eq_integratedStepDimension {s : PathScheme CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsFinitelyAdapted) :
     Z.J s = integratedStepDimension s.v (fun i => Z.F (s.x i)) s.β :=
   ((integrated_column_dimension_eq_integral Z.F s).symm.trans (Z.rep.deg s hs)).symm
 include hℓ in
-theorem exists_tower_bound_with_rel_eq {s : Scheme2 CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsAdapted2) : ∃ B : D.R.T.Sub ρ,
+theorem exists_tower_bound_with_rel_eq {s : PathScheme CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsFinitelyAdapted) : ∃ B : D.R.T.Sub ρ,
     (∀ a, D.R.T.scale2 (-a) (D.placeEmbedding.placeImage (towerSpan s.v (fun i => Z.F (s.x i)) s.β a)) ≤ B) ∧
     D.R.T.rel B (span_bounded_elements_eq_top s.v fun i => D.R.T.scale2 (-s.β i) (D.R.U (s.x i))) =
       ENNReal.ofReal (Z.J s - Z.Δ ℓ s) := by

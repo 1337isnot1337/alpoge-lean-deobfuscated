@@ -136,28 +136,28 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace BasisLinesSupported
-variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} [W.IsDense] {D : WeightedSupportSystem W} (S : Scheme2 D) {U : Set ℝ}
+variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} [W.IsDense] {D : WeightedSupportSystem W} (S : WindowWeightScheme D) {U : Set ℝ}
   {lam : ℝ≥0}
 
-theorem extendedRep_basisLine_eq_G (ok : withinBounds p (indicatorWeight U) lam) {m : ℕ} (ι : ℕ ↪ ℕ) (i : ℕ) {k : ℕ} (hk : k ≤ m + 1) :
-    S.extendedRep (indicatorWeight U) lam ι (linearCombo (basisVector i : LevelVector p m) k) = S.G (indicatorWeight U) (m + 1) k (coordForm ι (basisVector i : LevelVector p m)) := by
-  rw [S.extendedRep_of_fg (linePoint_fg _ k), S.finiteBlockFiltration_linePoint ok.pf basisVector_is_basis_image hk]
+theorem extendedRep_basisLine_eq_G (ok : withinBounds p (identityIndicatorWeight U) lam) {m : ℕ} (ι : ℕ ↪ ℕ) (i : ℕ) {k : ℕ} (hk : k ≤ m + 1) :
+    S.extendedRep (identityIndicatorWeight U) lam ι (cyclicSubmodule (basisVector i : LevelVector p m) k) = S.G (identityIndicatorWeight U) (m + 1) k (coordForm ι (basisVector i : LevelVector p m)) := by
+  rw [S.extendedRep_of_fg (linePoint_fg _ k), S.finiteBlockFiltration_linePoint ok.pf basisVector_isPrimitive hk]
 
-theorem extendedRep_basisLine_supported (ok : withinBounds p (indicatorWeight U) lam) {m : ℕ} (ι : ℕ ↪ ℕ) (i : ℕ) {k : ℕ} (hk : k ≤ m + 1) :
-    PrimeCoordinates.SupportedOn {pairIndex p m ι i} (S.extendedRep (indicatorWeight U) lam ι (linearCombo (basisVector i : LevelVector p m) k)) := by
+theorem extendedRep_basisLine_supported (ok : withinBounds p (identityIndicatorWeight U) lam) {m : ℕ} (ι : ℕ ↪ ℕ) (i : ℕ) {k : ℕ} (hk : k ≤ m + 1) :
+    PrimeCoordinates.SupportedOn {pairIndex p m ι i} (S.extendedRep (identityIndicatorWeight U) lam ι (cyclicSubmodule (basisVector i : LevelVector p m) k)) := by
   rw [extendedRep_basisLine_eq_G S ok ι i hk]
-  exact ((S.up_symmetric ok.pf hk).eqv.perm_apply_eq_of_fixes_torsion nondegenerate_basis).supported_on_of_depends_on (basis_form_dependsOn_of_mem (Finset.mem_singleton_self _))
+  exact ((S.up_symmetric ok.pf hk).eqv.invariant_of_uniform nondegenerate_basis).supported_on_of_depends_on (basis_form_dependsOn_of_mem (Finset.mem_singleton_self _))
 
 end BasisLinesSupported
 
 theorem basis_lines_supported : BasisLinesSupported := by
   intro p _ _ W _ D S U lam m _ _ ok ι i k hk
   refine ⟨BasisLinesSupported.extendedRep_basisLine_supported S ok ι i hk, ?_⟩
-  rw [toFamily2, ← linePoint_full]
+  rw [spanSingleton, ← linePoint_full]
   exact BasisLinesSupported.extendedRep_basisLine_supported S ok ι i le_rfl
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
@@ -208,7 +208,7 @@ section
 open Filter
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace RenamingOrbitPointCompatibility
@@ -259,8 +259,8 @@ theorem renaming_orbit_point_compat : RenamingOrbitPointCompatibility := by
     exact (hUProps y hy).2.2.1
   have hc' : (teichmullerWordSum u').CompatibleOrder (m + 1) (liftedGeneratorAction g w) :=
     compatibleOrder_trans (compatibleOrder_symm (liftedGeneratorAction_word_congr g u)) (liftedGeneratorAction_congr g huw)
-  have step : ∀ E, h • mapFilt hφ (X.a s • X.scale2 E (inverseFrobeniusWord E u)) =
-      mapFilt hφ (X.a s • X.scale2 E (inverseFrobeniusWord E u')) :=
+  have step : ∀ E, h • mapFilt hφ (X.a s • X.levelOrbitPoint E (inverseFrobeniusWord E u)) =
+      mapFilt hφ (X.a s • X.levelOrbitPoint E (inverseFrobeniusWord E u')) :=
     fun E => by
       have e := hWordEstimate hz hWordAux p W D S U lam m hU hI ok ι Ω κ X φ hφ link h g s i E
           (inverseFrobeniusWord E u) hs hTransferKer
@@ -271,13 +271,13 @@ theorem renaming_orbit_point_compat : RenamingOrbitPointCompatibility := by
       simp [u', inverseFrobeniusWord, List.map_map, Function.comp_def]
   obtain ⟨c₁, h₁⟩ := O.word u w (fun l hl => (hUProps l hl).1) huw
   obtain ⟨c₂, h₂⟩ := O.word u' (liftedGeneratorAction g w) hUZero hc'
-  have t₁ : HasGeometricApproximation p (fun E => mapFilt hφ (X.a s • X.scale2 E (inverseFrobeniusWord E u')))
+  have t₁ : HasGeometricApproximation p (fun E => mapFilt hφ (X.a s • X.levelOrbitPoint E (inverseFrobeniusWord E u')))
       (h • mapFilt hφ (X.a s • O.pt w)) :=
     ⟨c₁, h₁.mono fun E hE => by
       dsimp only at hE ⊢
       rw [← step E]
       exact controlled_smul h ((approx_mapFilt_iff hφ).2 (hE.smul _))⟩
-  have t₂ : HasGeometricApproximation p (fun E => mapFilt hφ (X.a s • X.scale2 E (inverseFrobeniusWord E u')))
+  have t₂ : HasGeometricApproximation p (fun E => mapFilt hφ (X.a s • X.levelOrbitPoint E (inverseFrobeniusWord E u')))
       (mapFilt hφ (X.a s • O.pt (liftedGeneratorAction g w))) :=
     ⟨c₂, h₂.mono fun E hE => (approx_mapFilt_iff hφ).2 (hE.smul _)⟩
   exact (lim p W.M _).2.1 _ _ t₁ t₂
@@ -293,7 +293,7 @@ section
 open scoped NNReal
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace SupportedStepCancellation
@@ -303,24 +303,24 @@ variable {K : Type} [Field K] {W : EquivariantModel K} [W.IsDense]
 private theorem is_cell_split_of_mem_disjoint_generators {I : Finset CoordSlot} {x x' : W.M.F} (h : Filtration2.IsOpposite x x') (hx : SupportedOn I x)
     (hx' : SupportedOn I x') {U : W.M.Sub Unit} (hU : U ∈ disjointGenerators W I) : Filtration2.IsCellSplit x x' U := by
   obtain ⟨I', hd, hU⟩ := hU
-  have indep : ∀ {y : W.M.F}, SupportedOn I y → ∀ a, FiniteRankModel.size2 (U ⊓ y.step a) =
-      FiniteRankModel.size2 U * FiniteRankModel.size2 (y.step a) := fun hy a => by
-    have := dim_inf_eq_mul_of_supported hU (hy.agreeOff hd.symm a)
+  have indep : ∀ {y : W.M.F}, SupportedOn I y → ∀ a, FiniteRankModel.relativeDimension (U ⊓ y.step a) =
+      FiniteRankModel.relativeDimension U * FiniteRankModel.relativeDimension (y.step a) := fun hy a => by
+    have := dim_inf_eq_mul_of_supported hU (hy.stepsDisjointGenerated hd.symm a)
     rwa [SubmoduleModel.Sub.pow_unit, inf_comm, mul_comm] at this
-  rw [Filtration2.IsCellSplit, gram_indicator_of_dim_inf_mul (indep hx), gram_indicator_of_dim_inf_mul (indep hx'), h.mean2]
+  rw [Filtration2.IsCellSplit, gram_indicator_of_dim_inf_mul (indep hx), gram_indicator_of_dim_inf_mul (indep hx'), h.firstMoment]
   ring
 
 private theorem is_cell_split_of_is_disjoint_generated {I : Finset CoordSlot} {x x' : W.M.F} (h : Filtration2.IsOpposite x x') (hx : SupportedOn I x)
     (hx' : SupportedOn I x') {S : W.M.Sub Unit} (hS : IsDisjointGenerated W I S) : Filtration2.IsCellSplit x x' S := by
   have shift : ∀ {U : W.M.Sub Unit},
-      Filtration2.IsCellSplit x x' U ↔ Filtration2.IsCellSplit (x.translate2 (-x.mean2)) (x'.translate2 (-(-x.mean2))) U :=
+      Filtration2.IsCellSplit x x' U ↔ Filtration2.IsCellSplit (x.translate2 (-x.firstMoment)) (x'.translate2 (-(-x.firstMoment))) U :=
           fun {U} => by
     rw [Filtration2.IsCellSplit, Filtration2.IsCellSplit, Filtration2.inner_translate_right, Filtration2.inner_translate_right]
     constructor <;> intro e <;> linarith
   have mass : mass2 (W.M.Sub Unit) = 1 := W.mass
   refine shift.2 (FiniteRankModel.cell_split_of_mem_generated_closure (h.translate2 _) ?_
       (fun U hU => shift.1 (is_cell_split_of_mem_disjoint_generators h hx hx' hU)) hS)
-  rw [Filtration2.degree_translate, mass]
+  rw [Filtration2.firstMoment_translate, mass]
   ring
 
 end SupportedStepCancellation
@@ -330,7 +330,7 @@ theorem supported_step_cancellation : SupportedStepCancellation := by
   refine hy W.M φ hφ n fun N hN => ?_
   rw [hζ N hN.is_tame]
   obtain ⟨d, on⟩ := S.exists_supported_outsideOutputs ok hN
-  exact fun t => SupportedStepCancellation.is_cell_split_of_is_disjoint_generated n.of_equiv2 up down2 (on.agreeOff disjoint_singleton_outsideOutputs t)
+  exact fun t => SupportedStepCancellation.is_cell_split_of_is_disjoint_generated n.up_down_opposite up down2 (on.stepsDisjointGenerated disjoint_singleton_outsideOutputs t)
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
 
@@ -340,13 +340,13 @@ end
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (ResidueClosureModel)
 
 theorem renaming_preserves_steps : RenamingPreservesSteps := by
   intro p _ _ W h
   refine ⟨fun x y => EquivariantModel.actOn_add _ h x y, fun n x hu hd hx => ?_⟩
-  have hEquivImage := FiniteRankModel.mapFiltration_cancelsOnSteps_iff _ (W.hActDim h Unit) n.of_equiv2 hx
+  have hEquivImage := FiniteRankModel.mapFiltration_cancelsOnSteps _ (W.hActDim h Unit) n.up_down_opposite hx
   change Filtration2.CancelsOnSteps (h • n.up) (h • n.down2) (h • x) at hEquivImage
   rwa [hu, hd] at hEquivImage
 
@@ -356,7 +356,7 @@ end
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem)
 
 namespace ShiftedLineCancellation
@@ -374,31 +374,31 @@ theorem shifted_line_cancellation : ShiftedLineCancellation := by
   intro p _ _ W _ D S U lam m _ _ ok ι i k x y hk hXYCond h
   obtain ⟨o₁, opposite, -, hOrthOn, hSupported⟩ := S.exists_supported_basis_opposite (ι := ι) ok i (le_refl (m + 1))
   obtain ⟨o₂, oppositeAtK, -, hOrthOnAtK, -⟩ := S.exists_supported_basis_opposite (ι := ι) ok i hk
-  have line : ∀ j ≤ m + 1, S.extendedRep (indicatorWeight U) lam ι (linearCombo (basisVector i : LevelVector p m) j) =
-      S.G (indicatorWeight U) (m + 1) j (coordForm ι (basisVector i : LevelVector p m)) :=
-    fun j hj => (S.extendedRep_of_fg (linePoint_fg _ _)).trans (S.finiteBlockFiltration_linePoint ok.pf basisVector_is_basis_image hj)
+  have line : ∀ j ≤ m + 1, S.extendedRep (identityIndicatorWeight U) lam ι (cyclicSubmodule (basisVector i : LevelVector p m) j) =
+      S.G (identityIndicatorWeight U) (m + 1) j (coordForm ι (basisVector i : LevelVector p m)) :=
+    fun j hj => (S.extendedRep_of_fg (linePoint_fg _ _)).trans (S.finiteBlockFiltration_linePoint ok.pf basisVector_isPrimitive hj)
   have hStageLevels : ∀ j ≤ m + 1, PrimeCoordinates.SupportedOn {pairIndex p m ι i}
-      (S.G (indicatorWeight U) (m + 1) j (coordForm ι (basisVector i : LevelVector p m))) := by
+      (S.G (identityIndicatorWeight U) (m + 1) j (coordForm ι (basisVector i : LevelVector p m))) := by
     intro j hj
-    have := ((S.up_symmetric ok.pf hj).eqv.perm_apply_eq_of_fixes_torsion (nondegenerate_basis (ι := ι) (l := i))).on copySupport_singleton_is_basis_form.ge
-    simpa [PrimeCoordinates.SignedDigitExpansion.On2, PrimeCoordinates.SignedDigitExpansion.copySupport] using this
-  have top : S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector i : LevelVector p m)) =
-      S.G (indicatorWeight U) (m + 1) (m + 1) (coordForm ι (basisVector i : LevelVector p m)) :=
+    have := ((S.up_symmetric ok.pf hj).eqv.invariant_of_uniform (nondegenerate_basis (ι := ι) (l := i))).on copySupport_singleton_is_basis_form.ge
+    simpa [PrimeCoordinates.CoordBlock.On2, PrimeCoordinates.CoordBlock.ofFinset] using this
+  have top : S.extendedRep (identityIndicatorWeight U) lam ι (spanSingleton (basisVector i : LevelVector p m)) =
+      S.G (identityIndicatorWeight U) (m + 1) (m + 1) (coordForm ι (basisVector i : LevelVector p m)) :=
     (congrArg _ (linePoint_full _).symm).trans (line _ le_rfl)
   rw [top, line k hk] at h
   let n₁ : GradingRep W.M := ⟨_, o₁, opposite⟩
   let n₂ : GradingRep W.M := ⟨_, o₂, oppositeAtK⟩
   obtain ⟨x₁, y₁⟩ := hXYCond n₁ (hStageLevels _ le_rfl) hOrthOn
   obtain ⟨x₂, y₂⟩ := hXYCond n₂ (hStageLevels _ hk) hOrthOnAtK
-  have base : ControlledApprox (x ⊞₂ S.G (indicatorWeight U) (m + 1) k (coordForm ι (basisVector i : LevelVector p m)) ⊞₂ S.G (indicatorWeight U) (m + 1) (m + 1)
+  have base : ControlledApprox (x ⊞₂ S.G (identityIndicatorWeight U) (m + 1) k (coordForm ι (basisVector i : LevelVector p m)) ⊞₂ S.G (identityIndicatorWeight U) (m + 1) (m + 1)
       (coordForm ι (basisVector i)))
-      (y ⊞₂ S.G (indicatorWeight U) (m + 1) k (coordForm ι (basisVector i : LevelVector p m)) ⊞₂ S.G (indicatorWeight U) (m + 1) (m + 1)
+      (y ⊞₂ S.G (identityIndicatorWeight U) (m + 1) k (coordForm ι (basisVector i : LevelVector p m)) ⊞₂ S.G (identityIndicatorWeight U) (m + 1) (m + 1)
           (coordForm ι (basisVector i))) 0 := by
     rw [h]
     exact ControlledApprox.refl2 _ le_rfl
-  have hTorsionApplied := ControlledApprox.field_point_ext_of_base_change opposite (opposite.compatible_box x₁ (hSupported k hk))
+  have hTorsionApplied := ControlledApprox.cancel_box_right opposite (opposite.compatible_box x₁ (hSupported k hk))
       (opposite.compatible_box y₁ (hSupported k hk)) base
-  exact ShiftedLineCancellation.eq_of_eventual_prime_pow_approx (hTorsionApplied.field_point_ext_of_base_change oppositeAtK x₂ y₂)
+  exact ShiftedLineCancellation.eq_of_eventual_prime_pow_approx (hTorsionApplied.cancel_box_right oppositeAtK x₂ y₂)
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
 

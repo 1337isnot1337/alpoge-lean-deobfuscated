@@ -1,6 +1,6 @@
 /- Reading edition
-Combines the dual assembly chain to prove an Ackermann bound ack 28 (g+n+d+5), and derives
-from it explicit points, height, dual and auxiliary bound specifications.
+Uses the ideal height bound ack 28 (g+n+d+5) to control Néron and Faltings
+heights. Good reduction supplies proper models in all dimensions.
 -/
 
 import P.Arithmetic.D.DualBoundAssemblyChainPart2

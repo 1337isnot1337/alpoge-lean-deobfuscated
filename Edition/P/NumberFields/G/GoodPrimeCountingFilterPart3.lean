@@ -44,7 +44,7 @@ private theorem card_half_le_prime_log_sum (B : Finset (Pair F)) (w : Nat.Primes
   rw [Finset.card_eq_sum_card_image Sigma.fst B, Nat.cast_sum, Finset.sum_mul]
   refine Finset.sum_le_sum fun P _ => ?_
   rw [← card_hom_fiber_at_prime]
-  have hLogBound28 := AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimeBlockPartition.half_le_log_prime P.2
+  have hLogBound28 := AuxiliaryTheory.GrowthScaleModels.PrimeBlockPartition.half_le_log_prime P.2
   calc ((homFiberAtPrime B P).card : ℝ) * (1 / 2) ≤ (homFiberAtPrime B P).card * Real.log (P : ℕ) :=
         mul_le_mul_of_nonneg_left hLogBound28 (Nat.cast_nonneg _)
     _ ≤ w P * Real.log (P : ℕ) := mul_le_mul_of_nonneg_right (hw P) (by linarith)

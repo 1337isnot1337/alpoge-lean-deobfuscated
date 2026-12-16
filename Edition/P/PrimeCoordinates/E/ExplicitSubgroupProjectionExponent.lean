@@ -1,6 +1,6 @@
 /- Reading edition
-Combines a sampling error inequality with finite subgroup projection estimates to obtain
-rational approximations with degree error exponent 30c + 17.
+Eventual IsRat w near subgroupProj (finite S) globally and at most good primes via orbit
+boxAverage (C'=30c+17) under DegreeEstimates, Control C, 10≤C₀, 30c+19≤ScaleConfig.be.
 -/
 
 import P.PrimeCoordinates.R.RationalApproxUnderPrimeReduction
@@ -13,7 +13,7 @@ open Filter Topology MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.Lift
-variable [ArithmeticCore.Scales.logT]
+variable [ArithmeticCore.Scales.ScaleConfig]
 open MetricCone CompleteCATZeroSpace
 section Cone
 variable {X : Type} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] [MulAction RenamingGroup X] [IsIsometricSMul RenamingGroup X]
@@ -30,19 +30,19 @@ private theorem scaled_sampling_error_le {l R N : ℝ} {c : ℕ} (hl : 3 ≤ l) 
       field_simp
       ring
 theorem _root_.ArithmeticCore.Scales.exists_rat_subgroupProj_approx (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower : 30 * c + 19 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ,
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower : 30 * c + 19 ≤ ArithmeticCore.Scales.ScaleConfig.be) : ∃ C' : ℕ,
         C' = 30 * c + 17 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (S : Subgroup RenamingGroup) [Finite S]
     (v : A.M.F) (R B : ℝ), IsRat d v R B → R ≤ s.lam ^ c → B ≤ 2 * s.J ^ 2 →
     ∃ w, IsRat d w (R + 1) (B + s.lam ^ C') ∧ dist w (subgroupProj S v) ≤ 2 * s.invLambdaPow c ∧
-      ForMostGoodPrimes (2 * s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J =>
-          dist (A.restrictValue p.1 w) (subgroupProj S (A.restrictValue p.1 v)) ≤ 2 * s.invLambdaPow c) := by
-  obtain ⟨C', hConstPos, hC'⟩ := ArithmeticCore.Scales.exists_rat_approx_boxAverage hA h₀ (5 * c + 2)
-      (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+      ForMostGoodPrimes (2 * s.invLambdaPow c) fun p : PrimeInDyadicInterval C₀ s.J =>
+          dist (A.reduceFiltration p.1 w) (subgroupProj S (A.reduceFiltration p.1 v)) ≤ 2 * s.invLambdaPow c) := by
+  obtain ⟨C', hCPrimeEq, hC'⟩ := ArithmeticCore.Scales.exists_rat_approx_boxAverage hA h₀ (5 * c + 2)
+      (ArithmeticCore.Scales.with_exponent_bounds (by intro _ _; omega))
   refine ⟨C', by omega, ?_⟩
   filter_upwards [hC',
     ArithmeticCore.Scales.eventually_le_lambda 3 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone] with s mean hl ⟨_, _, pos, anti⟩ S _ v R B hWitness hR hB
-  clear hBeLower hConstPos
+  clear hBeLower hCPrimeEq
   have := Fintype.ofFinite S
   have h1 : 1 ≤ s.lam := by linarith
   set N := ⌈s.lam ^ (5 * c + 1)⌉₊
@@ -59,9 +59,9 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_subgroupProj_approx (hA : Degree
   have hInvLambdaPowLe : s.invLambdaPow (5 * c + 2) ≤ s.invLambdaPow c := anti (by omega)
   obtain ⟨θ, hθ, hThetaCondition⟩ := ForMostGoodPrimes.choice (C₀ := C₀) (J := s.J) (ε' := 0)
     (fun θ : Fin N → S => dist (boxAverage (orbitSample θ v) N) (subgroupProj S v) ^ 2)
-    (fun θ p => dist (boxAverage (orbitSample θ (A.restrictValue p.1 v)) N) (subgroupProj S (A.restrictValue p.1 v)) ^ 2)
+    (fun θ p => dist (boxAverage (orbitSample θ (A.reduceFiltration p.1 v)) N) (subgroupProj S (A.reduceFiltration p.1 v)) ^ 2)
     (fun _ => sq_nonneg _) (fun _ _ => sq_nonneg _) (expected_sq_dist_orbit_average_le S hNormVLeR hN) (pos c)
-    (ForMostGoodPrimes.of_forall2 le_rfl fun p => expected_sq_dist_orbit_average_le S ((degree_reduce p.1 v).2.trans_le hNormVLeR) hN)
+    (ForMostGoodPrimes.of_forall2 le_rfl fun p => expected_sq_dist_orbit_average_le S ((reduce_firstMoment_and_norm p.1 v).2.trans_le hNormVLeR) hN)
   have rat : ∀ i < N, IsRat d (orbitSample θ v i) R B := fun i hi => by
     rw [orbitSample, dite_eq_left hi]
     exact hWitness.g hA _
@@ -72,6 +72,6 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_subgroupProj_approx (hA : Degree
     linarith [dist_triangle w (boxAverage (orbitSample θ v) N) (subgroupProj S v)]
   · simp only [reduce_orbitSample] at h₁
     have := (sq_le_sq₀ dist_nonneg (pos c).le).1 (h₂.trans small)
-    linarith [dist_triangle (A.restrictValue p.1 w) (boxAverage (orbitSample θ (A.restrictValue p.1 v)) N)
-        (subgroupProj S (A.restrictValue p.1 v))]
+    linarith [dist_triangle (A.reduceFiltration p.1 w) (boxAverage (orbitSample θ (A.reduceFiltration p.1 v)) N)
+        (subgroupProj S (A.reduceFiltration p.1 v))]
 end AuxiliaryTheory.PrimeCoordinates.Lift

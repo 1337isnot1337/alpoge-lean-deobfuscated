@@ -1,7 +1,7 @@
 /- Reading edition
-Defines evaluation on the projective line, constant lifts, local pairings, and integrated
-degrees for filtrations, and constructs such filtrations from saturated families with
-finite degree.
+Defines ProjectiveFiltration with point evaluation, constant lifts, local
+pairings, integrated degree, filtrationScore, and morphism, GL(2, K), and
+Frobenius maps, and lifts a SaturatedFiltration at level f to generatedFiltration.
 -/
 
 module
@@ -31,7 +31,7 @@ def HasFiniteDegree2 (ξ : ProjectiveFiltration Λ M) : Prop := ξ.extendedDegre
 def degree4 (ξ : ProjectiveFiltration Λ M) : ℝ := ξ.extendedDegree.toReal
 def filtrationScore (N : Finset (OnePoint K)) (z : OnePoint K → M.F) (ξ : ProjectiveFiltration Λ M) : ℝ := ∑ v ∈ N, localPairing v (z v) ξ - ξ.degree4
 def hom {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel)
-    (hφ : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit A) = FiniteRankModel.size2 A) (ξ : ProjectiveFiltration Λ M) : ProjectiveFiltration Λ N :=
+    (hφ : ∀ A : M.Sub Unit, FiniteRankModel.relativeDimension (M := N) (φ.app Unit A) = FiniteRankModel.relativeDimension A) (ξ : ProjectiveFiltration Λ M) : ProjectiveFiltration Λ N :=
   Filtration2.map2 (ApproximableFamily.hom φ hφ) (ApproximableFamily.val_hom φ hφ) (ApproximableFamily.hom_top φ hφ) ξ
 def changeCoordinates [DecidableEq K] (γ : GL (Fin 2) K) (ξ : ProjectiveFiltration Λ M) : ProjectiveFiltration Λ M :=
   Filtration2.map2 (ApproximableFamily.changeCoordinates γ).toOrderEmbedding.toOrderHom (ApproximableFamily.val_change_coordinates γ) (ApproximableFamily.changeCoordinates γ).map_top ξ
@@ -42,7 +42,7 @@ end ProjectiveFiltration
 theorem SaturatedFiltration.generated_steps_form_filtration (c : SaturatedFiltration M) (Λ : FrobeniusData K) (f : ℕ) : IsFiltration fun a => ApproximableFamily.gen Λ f (c.step a) (c.deg a) := by
   have const : ∀ a S, c.step a = SaturatedFamily.const S → ApproximableFamily.gen Λ f (c.step a) (c.deg a) = ApproximableFamily.constantLift Λ S := fun a S h =>
     ApproximableFamily.ext fun s => (congrArg (fun 𝔟 => SaturatedFamily.at 𝔟 Λ f s) h).trans (SaturatedFamily.eval_const2 S _)
-  refine IsFiltration.of_abs_le (fun a b h s => SaturatedFamily.eval_mono (c.anti h) _) (fun a => ?_)
+  refine IsFiltration.of_left_const_of_bounded (fun a b h s => SaturatedFamily.eval_mono (c.anti h) _) (fun a => ?_)
     (c.low.imp fun a h => (const a _ h).trans ApproximableFamily.const_top) (c.high.imp fun a h => (const a _ h).trans ApproximableFamily.const_bot)
   obtain ⟨ε, hε, h⟩ := c.left a
   exact ⟨ε, hε, fun b hb => ApproximableFamily.ext fun s => congrArg (fun 𝔟 => SaturatedFamily.at 𝔟 Λ f s) (h b hb)⟩

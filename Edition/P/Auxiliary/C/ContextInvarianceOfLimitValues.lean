@@ -24,16 +24,16 @@ variable {ρ κ ρ' κ' : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] [Fint
   [Fintype κ']
 
 omit [Fintype ρ] [Fintype κ] [Fintype ρ'] [Fintype κ'] in
-private theorem sum_scheme_preserves_path_predicate {Q : PartitionPath BinaryIndex → Prop} {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'}
-    (hs : s.IsStandard Q) (hs' : s'.IsStandard Q) : (s.sum2 s').IsStandard Q :=
+private theorem sum_scheme_preserves_path_predicate {Q : PartitionPath BinaryIndex → Prop} {s : PathScheme BinaryIndex ρ κ} {s' : PathScheme BinaryIndex ρ' κ'}
+    (hs : s.IsStandard Q) (hs' : s'.IsStandard Q) : (s.directSum s').IsStandard Q :=
   SchemeValueInequalities.is_standard_sum3 hs hs'
 
-private theorem local_top_path (hE : ∀ a ∈ E, 0 < a) : Local2 I E PartitionPath.topPath :=
+private theorem local_top_path (hE : ∀ a ∈ E, 0 < a) : Local2 I E PartitionPath.zeroPath :=
   ⟨⟨⟨∅, PartitionPathRenaming.topPath_adapted⟩, fun t ht => by simp [PartitionPathRenaming.top_path_apply, ht]⟩,
     PartitionPathRenaming.mono8 PartitionPathRenaming.topPath_adapted (empty_subset I), hE,
     fun s t hs hst _ => by simp [PartitionPathRenaming.top_path_apply, hs.not_ge, (hs.trans_le hst).not_ge]⟩
 
-private theorem add_top_path_eq_self (x : PartitionPath BinaryIndex) : x.add PartitionPath.topPath = x := by
+private theorem add_top_path_eq_self (x : PartitionPath BinaryIndex) : x.add PartitionPath.zeroPath = x := by
   funext t
   by_cases ht : t ≤ 0 <;> simp [PartitionPath.add, PartitionPathRenaming.top_path_apply, ht]
 
@@ -43,13 +43,13 @@ private theorem BoundedValuationFamily.subset_growth_eq_half_support (Φ : Bound
   exact (Φ.gEq p S).trans (F.g_eq_half_support_integral _)
 
 private theorem BoundedValuationFamily.tendsto_context_score_sub_zero {I₁ I₂ : Finset BinaryIndex} (hd : Disjoint I₁ I₂)
-    (Φ : BoundedValuationFamily F (I₁ ∪ I₂) E) {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'}
+    (Φ : BoundedValuationFamily F (I₁ ∪ I₂) E) {s : PathScheme BinaryIndex ρ κ} {s' : PathScheme BinaryIndex ρ' κ'}
     (hs : s.IsStandard (Local2 (I₁ ∪ I₂) E)) (hs' : s'.IsStandard (Local2 (I₁ ∪ I₂) E))
-    (h : s.On2 I₁) {x' x'' : PartitionPath BinaryIndex} (hx' : Local2 (I₁ ∪ I₂) E x') (h' : x'.Adapted2 I₂)
-    (hx'' : Local2 (I₁ ∪ I₂) E x'') (h'' : x''.Adapted2 I₂) :
+    (h : s.AllPathsAdaptedTo I₁) {x' x'' : PartitionPath BinaryIndex} (hx' : Local2 (I₁ ∪ I₂) E x') (h' : x'.AdaptedTo I₂)
+    (hx'' : Local2 (I₁ ∪ I₂) E x'') (h'' : x''.AdaptedTo I₂) :
     Tendsto (fun p : ℕ × ℕ =>
-      normalizedSchemeValue (Φ.Φ p) ((s.mapPaths fun x => x.add x').sum2 s') (I₁ ∪ I₂) p.2 p.1 -
-      normalizedSchemeValue (Φ.Φ p) ((s.mapPaths fun x => x.add x'').sum2 s') (I₁ ∪ I₂) p.2 p.1)
+      normalizedSchemeValue (Φ.Φ p) ((s.mapPaths fun x => x.add x').directSum s') (I₁ ∪ I₂) p.2 p.1 -
+      normalizedSchemeValue (Φ.Φ p) ((s.mapPaths fun x => x.add x'').directSum s') (I₁ ∪ I₂) p.2 p.1)
       slope_one_ingredients (𝓝 0) := by
   rcases isEmpty_or_nonempty (ρ ⊕ ρ') with hr | hr
   · exact tendsto_const_nhds.congr fun p => by simp [normalizedSchemeValue]
@@ -87,9 +87,9 @@ theorem BoundedValuationFamily.q_context_invariant (Φ : BoundedValuationFamily 
   intro ρ κ ρ' κ' _ _ _ _ _ _ s s' I₁ I₂ x' hs hs' h hx' h' hd h1 h2
   obtain ⟨K, rfl, hK, hK'⟩ : ∃ K, K ∪ I₂ = I ∧ Disjoint K I₂ ∧ I₁ ⊆ K :=
     ⟨I \ I₂, sdiff_union_of_subset h2, sdiff_disjoint, subset_sdiff.2 ⟨h1, hd⟩⟩
-  have e : s.mapPaths (fun x => x.add PartitionPath.topPath) = s := by
+  have e : s.mapPaths (fun x => x.add PartitionPath.zeroPath) = s := by
     cases s
-    simp [Scheme2.mapPaths, add_top_path_eq_self]
+    simp [PathScheme.mapPaths, add_top_path_eq_self]
   have hTranslatedCondition : (s.mapPaths fun x => x.add x').IsStandard (Local2 (K ∪ I₂) E) :=
     ⟨fun i => local_add (hs.1 i) hx', hs.2⟩
   have t := Φ.tendsto_context_score_sub_zero hK hs hs' (fun i => PartitionPathRenaming.mono8 (h i) hK') hx' h'

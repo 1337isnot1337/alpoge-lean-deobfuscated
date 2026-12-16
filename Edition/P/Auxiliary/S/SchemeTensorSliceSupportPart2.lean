@@ -15,7 +15,7 @@ open Finset
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.MatrixConstruction2
 variable {ρ κ : Type} [Fintype ρ] [Fintype κ] {I : Finset BinaryIndex} {E : Finset ℝ} {j n : ℕ}
-  {s : Scheme2 BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
+  {s : PathScheme BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
 
 omit [Fintype ρ] [Fintype κ] in
 theorem scheme_labels_injective {r r' : ρ} {i i' : κ} {ω ω' : CMFieldProperties2 I j}
@@ -53,11 +53,11 @@ def stepIndex (r : ρ) (i : κ) : SchemeVertex E → κ ⊕ ρ
   | .inl true => .inr r
   | .inr _ => .inl i
 
-def int_matrix_ext_of_mod_mul_vec (s : Scheme2 BinaryIndex ρ κ) (E : Finset ℝ) (r : Fin n → ρ) (i : Fin n → κ) (ω : Fin n → CMFieldProperties2 I j)
+def int_matrix_ext_of_mod_mul_vec (s : PathScheme BinaryIndex ρ κ) (E : Finset ℝ) (r : Fin n → ρ) (i : Fin n → κ) (ω : Fin n → CMFieldProperties2 I j)
     (v : SchemeVertex E) (k : Fin n) : SchemeAlphabet ρ κ I j :=
   schemeAssignment s I E j (r k) (i k) (ω k) v
 
-structure AdmissibleIndexWords (s : Scheme2 BinaryIndex ρ κ) (τ : SchemeVertex E → κ ⊕ ρ → ℕ) (r : Fin n → ρ) (i : Fin n → κ) :
+structure AdmissibleIndexWords (s : PathScheme BinaryIndex ρ κ) (τ : SchemeVertex E → κ ⊕ ρ → ℕ) (r : Fin n → ρ) (i : Fin n → κ) :
     Prop where
   type : ∀ v, left_independent_input_proof (fun a => a) (fun k => stepIndex (r k) (i k) v) = τ v
   ne : ∀ k, s.v (r k) (i k) ≠ 0

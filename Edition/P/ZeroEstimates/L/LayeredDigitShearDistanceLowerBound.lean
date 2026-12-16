@@ -49,7 +49,7 @@ theorem nondegenerate_digit_comp {m : ℕ} {E V : SampleDomain → ZMod (p ^ m)}
 
 theorem nondegenerate_linear_comb {e f : SampleDomain → ZMod p} (hE : Uniform2 (pair2 e f)) {b : ZMod p} (hb : b ≠ 0) (k : ZMod p) :
     Uniform2 fun ω => b * e ω + k * f ω := by
-  have h := EffectiveMixedShimuraModelForm.ElementaryShear.nondegenerate_update_unimodular (E := ![e, f]) (α := 0) (γ := 1) (Uniform2.fin_two_of_pair hE) (by decide)
+  have h := GrowthScaleModels.ElementaryShear.nondegenerate_update_unimodular (E := ![e, f]) (α := 0) (γ := 1) (Uniform2.fin_two_of_pair hE) (by decide)
     (Ne.isUnit hb) k
   simpa using Uniform2.one2 h 0
 

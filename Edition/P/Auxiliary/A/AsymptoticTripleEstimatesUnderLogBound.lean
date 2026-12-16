@@ -13,7 +13,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 theorem normalized_distance_le_of_sq_le {D δ c l L : ℝ} (hl : 0 < l) (hδ : 0 ≤ δ) (hL : L ≤ c * l)
@@ -71,12 +71,12 @@ theorem AsympMonotone.delta (h : S.AsympMonotone q l₁ l₂ c) : ∀ᶠ i in (R
 
 theorem AsympMonotone.coordinate_bounds_and_support (h : S.AsympMonotone q l₁ l₂ c) (v : Fin 3) : S.HasEventualStepAndDegreeBounds 1 (S.coordinateApproximation q l₁ l₂ v) ∧
     ∀ᶠ i in (R.U : Filter ℕ),
-    ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 S.A.F (coordinatePairSupport (q i) (l₁ i) (l₂ i))) Unit ((S.coordinateApproximation q l₁ l₂ v i).step
+    ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted S.A.F (coordinatePairSupport (q i) (l₁ i) (l₂ i))) Unit ((S.coordinateApproximation q l₁ l₂ v i).step
         a) := by
   have key : ∀ᶠ i in (R.U : Filter ℕ), (S.A.isFiniteBasic (S.coordinateApproximation q l₁ l₂ v i) ∧
       LocalModels.IsIntegerStep (S.coordinateApproximation q l₁ l₂ v i) (1 * R.rho2 i) ∧
       S.d.D (S.coordinateApproximation q l₁ l₂ v i) ≤ R.encoding_of_combined_input i ^ (22 + 1)) ∧
-      ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 S.A.F (coordinatePairSupport (q i) (l₁ i) (l₂ i))) Unit ((S.coordinateApproximation q l₁ l₂ v
+      ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted S.A.F (coordinatePairSupport (q i) (l₁ i) (l₂ i))) Unit ((S.coordinateApproximation q l₁ l₂ v
           i).step a) := by
     filter_upwards [h.2, h.ResidueVector, S.tendsto_lambda_ultrafilter.eventually_ge_atTop 1, R.eventually_le_twentieth_root (S.c₀ * (c + 2)),
         R.eventually_le_twentieth_root 1]
@@ -130,7 +130,7 @@ theorem AsympMonotone.triple_pair_dist_isLittleO (h : S.AsympMonotone q l₁ l�
 theorem AsympMonotone.residue_zero_iff_exists_nsmul (h : S.AsympMonotone q l₁ l₂ c) {y : Fin 3 → ℕ → S.A.M.F} (hy : ∀ v, S.IsAdmissibleExtension (y v)) {I : ℕ →
     Finset CoordSlot}
     (hI : ∀ i, Disjoint (I i) (coordinatePairSupport (q i) (l₁ i) (l₂ i)))
-    (copyTailWeight : ∀ i v a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 S.A.F (I i)) Unit ((y v i).step a)) {w : Fin 3 →
+    (copyTailWeight : ∀ i v a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted S.A.F (I i)) Unit ((y v i).step a)) {w : Fin 3 →
              S.PrimeFiltrationFamily}
     (hw : ∀ v, S.ControlledApprox (fun p => S.A.restrictValue p.2 (y v p.1)) (w v)) :
     S.ControlledApprox (fun p => residueTripleFiltration S.A p.2 fun v => w v p ⊞₂ coordinateSumTriple (S.A.res p.2) (S.lam p.1) (q p.1) (l₁ p.1)
@@ -175,4 +175,4 @@ theorem AsympMonotone.residue_zero_iff_exists_nsmul (h : S.AsympMonotone q l₁ 
     (Real.norm_of_nonneg dist_nonneg).trans_le (hp.trans (le_abs_self _)))) he
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

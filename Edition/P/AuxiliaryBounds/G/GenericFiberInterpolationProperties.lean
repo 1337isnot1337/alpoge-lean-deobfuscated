@@ -14,12 +14,12 @@ import P.PrimeCoordinates.P.PartitionElementsAndEntropyGeometry
 import P.Auxiliary.S.SupportFiltrationTransformationsPart2
 import P.Auxiliary.F.FlatRepresentationsOfFiltrations
 
-namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm.Rounding
-export _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm.Rounding (dist_truncate_le_two_mul2)
-end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm.Rounding
-namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm
-export _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm (three_point_norm_sq_le_gram_sum)
-end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels.Rounding
+export _root_.AuxiliaryTheory.GrowthScaleModels.Rounding (dist_truncate_le_two_mul2)
+end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels.Rounding
+namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels
+export _root_.AuxiliaryTheory.GrowthScaleModels (three_point_norm_sq_le_gram_sum)
+end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels
 namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.PrimeCoordinates
 export _root_.AuxiliaryTheory.PrimeCoordinates (entropy_nonneg dist_partition_element_le generic_fiber_projective_limit norm_supportFiberLimit_indep gram_partitionElement_of_coarser projective_limit_condition)
 export _root_.AuxiliaryTheory.PrimeCoordinates (partitionElement_law_gaussian)
@@ -34,8 +34,8 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm
-open _root_.AuxiliaryTheory _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels
+open _root_.AuxiliaryTheory _root_.AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} {k : ℕ} (hM : M.mass2 = 1)
@@ -221,4 +221,4 @@ theorem dist_shiftedStep_localRules_le (l : ℝ≥0) {Z : SampleDomain → Γ} (
   refine (dist_triangle _ ((component2 W l Z).truncate2 ρ) _).trans ?_
   unfold normalizedFiltration; linarith [clip.trans round]
 
-end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels

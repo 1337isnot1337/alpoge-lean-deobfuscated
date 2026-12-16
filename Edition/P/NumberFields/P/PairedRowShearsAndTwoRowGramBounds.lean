@@ -13,7 +13,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 namespace SaturationOfEqualPairedWeights
 
@@ -134,8 +134,8 @@ theorem saturation_of_equal_paired_weights : SaturationOfEqualPairedWeights := b
     refine Finset.sum_eq_zero fun β _ => ?_
     simp only [hb, sub_self]
   refine ⟨PrimeCoordinates.AbcCriteria.constant_lift_has_finite_degree _, ?_, ?_, ?_⟩
-  · rw [LocalModels.ProjectiveFiltration.genericFiber_constantLift, hXiInv]
-  · exact Eventually.of_forall fun t => by rw [LocalModels.ProjectiveFiltration.genericFiber_constantLift, hXiInv]
+  · rw [LocalModels.ProjectiveFiltration.eval_constantLift, hXiInv]
+  · exact Eventually.of_forall fun t => by rw [LocalModels.ProjectiveFiltration.eval_constantLift, hXiInv]
   · simp only [hXiInv, hm, LocalModels.ProjectiveFiltration.extension_basic, LocalModels.ProjectiveFiltration.degree4, LocalModels.ProjectiveFiltration.extendedDegree_constantLift, ENNReal.toReal_zero, sub_zero,
         le_refl]
 
@@ -151,7 +151,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 namespace SaturatedFiltrationAdditivity
 
@@ -163,7 +163,7 @@ theorem paired_mass_difference_add {n : ℕ} (κ : ℝ) {σ B : Type} [Fintype B
   unfold pairedMassDifference
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun β _ => ?_
-  simp only [EffectiveMixedShimuraModelForm.mass2, Pi.add_apply, NNReal.coe_add, add_mul, Finset.sum_add_distrib]
+  simp only [GrowthScaleModels.weightedLevelMass, Pi.add_apply, NNReal.coe_add, add_mul, Finset.sum_add_distrib]
   ring
 
 theorem gram_combination_add_right2 {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ξ : WittFrameCombination W n} {κ : ℝ} {ζ : PrimePowerCombination W n}
@@ -184,11 +184,11 @@ theorem inner_eq_integral_mul {W : PrimeCoordinates.ResidueClosureModel p} {n : 
         [Fintype B]
     {Z : A → SampleDomain → ZMod (p ^ n)} {w : Matrix σ A (ResidueClosureWittVectors p)} {top bot : B → σ} {k : ℕ} {N : Fin k → ℤ}
     {s : ResidueClosureWittVectors p}
-    {a b₁ b₂ : σ × Fin n → ℝ≥0} {c₁ c₂ : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.iterateFrobenius2 (PrimeCoordinates.PrimeFieldClosure p) p) W.M}
+    {a b₁ b₂ : σ × Fin n → ℝ≥0} {c₁ c₂ : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.ofCharP (PrimeCoordinates.PrimeFieldClosure p) p) W.M}
     (hDataZ : Uniform2 (fun ω α => Z α ω)) (hw : IsFrame2 w) (hinj : Function.Injective (Sum.elim top bot))
     (h₁ : SaturatedRowWitness ξ κ Z w top bot N s a b₁ c₁) (h₂ : SaturatedRowWitness ξ κ Z w top bot N s a b₂ c₂) :
-    pairing2 c₁ c₂ = ∑ x, ∑ y, (b₁ x : ℝ) * EffectiveMixedShimuraModelForm.blockMinGram σ n κ x y * b₂ y := by
-  have hlim := (LocalModels.ProjectiveFiltration.tendsto_gram_genericFiber c₁ c₂).comp
+    pairing2 c₁ c₂ = ∑ x, ∑ y, (b₁ x : ℝ) * GrowthScaleModels.blockMinGram σ n κ x y * b₂ y := by
+  have hlim := (LocalModels.ProjectiveFiltration.tendsto_gram_eval c₁ c₂).comp
     (OnePoint.coe_injective (X := PrimeCoordinates.PrimeFieldClosure p)).tendsto_cofinite
   refine tendsto_nhds_unique hlim (tendsto_const_nhds.congr' ?_)
   filter_upwards [h₁.generic2, h₂.generic2] with t e₁ e₂
@@ -206,13 +206,13 @@ theorem saturated_filtration_additivity : SaturatedFiltrationAdditivity := by
       ξ Z (inverseBasisMatrix top bot x w) b₂ →
       (c₁ ⊞₂ c₂).eval2 t = ξ Z (inverseBasisMatrix top bot x w) (b₁ + b₂) := by
     intro t x e₁ e₂
-    rw [LocalModels.ProjectiveFiltration.genericFiber_box_of_gram_le c₁ c₂ t (le_of_eq (by rw [e₁, e₂, hip, hR.gram _ _ _ _ hDataZ (hfr x)])), e₁, e₂,
+    rw [LocalModels.ProjectiveFiltration.eval_box_of_gram_le c₁ c₂ t (le_of_eq (by rw [e₁, e₂, hip, hR.gram _ _ _ _ hDataZ (hfr x)])), e₁, e₂,
       hR.add _ _ _ _ hDataZ (hfr x)]
   refine ⟨h₁.fin.box h₂.fin, hGenericFiberImp _ _ h₁.fib h₂.fib, ?_, ?_⟩
   · filter_upwards [h₁.generic2, h₂.generic2] with t e₁ e₂ using hGenericFiberImp _ _ e₁ e₂
   · have hInj : Function.Injective fun v => residueProjectivePoint (N v : ZMod p) := fun u v h =>
       hN (RingHom.injective _ (OnePoint.coe_injective h))
-    have hD : ∀ c : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.iterateFrobenius2 (PrimeCoordinates.PrimeFieldClosure p) p) W.M,
+    have hD : ∀ c : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.ofCharP (PrimeCoordinates.PrimeFieldClosure p) p) W.M,
         LocalModels.ProjectiveFiltration.filtrationScore (Finset.univ.map ⟨_, hInj⟩)
           (Function.extend (fun v => residueProjectivePoint (N v : ZMod p))
             (fun v => ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) fun _ => 0) c =
@@ -221,7 +221,7 @@ theorem saturated_filtration_additivity : SaturatedFiltrationAdditivity := by
       rw [LocalModels.ProjectiveFiltration.filtrationScore, Finset.sum_map]
       refine congrArg (· - c.degree4) (Finset.sum_congr rfl fun v _ => ?_)
       exact congrArg (fun y => LocalModels.ProjectiveFiltration.localPairing _ y c) (hInj.extend_apply _ (fun _ => 0) v)
-    have hsup := LocalModels.ProjectiveFiltration.finiteDegree_box_and_score_le (Finset.univ.map ⟨_, hInj⟩)
+    have hsup := LocalModels.ProjectiveFiltration.filtrationScore_add_le_box (Finset.univ.map ⟨_, hInj⟩)
       (Function.extend (fun v => residueProjectivePoint (N v : ZMod p))
         (fun v => ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) fun _ => 0) h₁.fin h₂.fin
     rw [hD, hD, hD] at hsup
@@ -244,7 +244,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p]
 
@@ -266,7 +266,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 def TwoRowShearBoxIdentity : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p) (n : ℕ) (ζ : PrimePowerCombination W n)
@@ -328,7 +328,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 namespace AdjacentLevelGramIdentities
 
@@ -415,7 +415,7 @@ variable {X : Type*} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X]
 
 theorem dist_box_le_zero_of_gram_bounds {h z V : X} {c : ℝ≥0} {κ : ℝ} (hInnerLower : (c + 2) * norm2 z ^ 2 - κ ≤ pairing2 h z)
     (hDistLe41 : dist h V ≤ c * norm2 z) (hzV : pairing2 z V = 2 * norm2 z ^ 2 - κ) : dist h (c • z ⊞₂ V) ≤ 0 := by
-  have hy := inner_box_left_of_compatible h (c • z) V
+  have hy := inner_add_le_inner_box h (c • z) V
   rw [inner_smul_right2] at hy
   have hn := normOf_box_sq (c • z) V
   rw [normOf_smul, inner_smul_left2] at hn
@@ -439,7 +439,7 @@ theorem dist_double_eq_sqrt_of_gram {z V : X} {κ : ℝ} (hGramEq11 : pairing2 V
 theorem dist_box_scaled_le_dist_double (z V : X) (c : ℝ≥0) : dist (c • z ⊞₂ V) ((c + 2) • z) ≤
     dist V ((2 : ℝ≥0) • z) := by
   rw [← smul_box_smul_same c 2 z]
-  simpa using dist_box_eq_of_compatible (c • z) V (c • z) ((2 : ℝ≥0) • z)
+  simpa using dist_box_le_add_dist (c • z) V (c • z) ((2 : ℝ≥0) • z)
 
 end ScaledDistanceBoundOfGram
 

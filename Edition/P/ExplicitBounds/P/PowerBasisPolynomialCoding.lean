@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs integer coordinate polynomials for scaled substitutions in a number field,
-preserving the degree bound and controlling coefficient heights through weighted
-homogeneity.
+Given IntegralCoordinateData (θ,Δ,co) and ρ over 𝓞 F of degree ≤ k and log-house ≤
+B, uses weighted homogeneity to build ρ' over ℤ of degree ≤ k with ∑ θ^b ρ'(i,b) =
+(homogenizeAt Δ (k+1) (ρ i))(∑ θ^a X(l,a)) and bounded coefficient integerLogHeight.
 -/
 
 import P.ExplicitBounds.I.IntegralCoordinateTransferDefinitions
@@ -56,19 +56,19 @@ private theorem coeff_subst_scaled_polynomial (θ Δ : 𝓞 F) (e : ℕ) (P : Mv
         (aeval (powerBasisForm θ d)
           (monomial (n.weight (coordinateWeight2 ι d)) (1 : 𝓞 F))).coeff n := by
   classical
-  have hValLe7 (m : ι →₀ ℕ) (c : 𝓞 F) : aeval (powerBasisForm θ d) (monomial m c) =
+  have hAevalMonomial (m : ι →₀ ℕ) (c : 𝓞 F) : aeval (powerBasisForm θ d) (monomial m c) =
       C c * aeval (powerBasisForm θ d) (monomial m (1 : 𝓞 F)) := by
     rw [aeval_monomial, aeval_monomial, map_one, one_mul, algebraMap_eq]
   unfold homogenizeAt
   rw [map_sum, coeff_sum, Finset.sum_eq_single (n.weight (coordinateWeight2 ι d))]
-  · rw [hValLe7, coeff_C_mul]
+  · rw [hAevalMonomial, coeff_C_mul]
     rfl
   · intro m _ hm
-    rw [hValLe7, coeff_C_mul]
+    rw [hAevalMonomial, coeff_C_mul]
     exact mul_eq_zero_of_right _
       ((subst_monomial_weighted_homogeneous θ m).coeff_eq_zero n (Ne.symm hm))
   · intro hm
-    rw [hValLe7, coeff_C_mul, notMem_support_iff.1 hm, zero_mul, zero_mul]
+    rw [hAevalMonomial, coeff_C_mul, notMem_support_iff.1 hm, zero_mul, zero_mul]
 
 private theorem coordinate_weight_degree (n : ι × Fin d →₀ ℕ) :
     (n.weight (coordinateWeight2 ι d)).degree = n.degree := by
@@ -128,7 +128,7 @@ private theorem house_coeff_subst_monomial (θ : 𝓞 F) (m : ι →₀ ℕ) (n 
     exact house_coeff_power_basis_pow_mul θ ih l b n
 
 private theorem log_house_coeff_subst_scaled (θ : 𝓞 F) (Δ : ℤ) {k : ℕ}
-    {P : MvPolynomial ι (𝓞 F)} {B : ℝ} (hIndexWeightEq : P.totalDegree ≤ k)
+    {P : MvPolynomial ι (𝓞 F)} {B : ℝ} (hPDegLe : P.totalDegree ≤ k)
     (hB : ∀ a, Real.log (max 1 (house ((P.coeff a : 𝓞 F) : F))) ≤ B) (n : ι × Fin d →₀ ℕ) :
     Real.log (max 1 (house
         (((aeval (powerBasisForm θ d) (homogenizeAt (Δ : 𝓞 F) k P)).coeff n : 𝓞 F) : F))) ≤
@@ -145,7 +145,7 @@ private theorem log_house_coeff_subst_scaled (θ : 𝓞 F) (Δ : ℤ) {k : ℕ}
     rcases eq_or_ne (P.coeff m) 0 with h | h
     · simp only [h, zero_mul]
       simpa [house] using by positivity
-    have hmDegLe : m.degree ≤ k := (le_totalDegree (mem_support_iff.2 h)).trans hIndexWeightEq
+    have hmDegLe : m.degree ≤ k := (le_totalDegree (mem_support_iff.2 h)).trans hPDegLe
     push_cast
     refine (house_mul_le _ _).trans (mul_le_mul ((house_mul_le _ _).trans
       (mul_le_mul (le_max_right _ _) ?_ (house_nonneg _) (by positivity)))
@@ -167,7 +167,7 @@ end Substitution
 theorem exists_integer_coordinate_polynomials {F : Type} [Field F] [NumberField F] {d : ℕ} {θ : 𝓞 F}
     {f : Polynomial ℤ} {Δ : ℤ} {co : 𝓞 F →+ (Fin d → ℤ)} (hT : IntegralCoordinateData F d θ f Δ co)
     (k : ℕ) {ι κ : Type} (ρ : κ → MvPolynomial ι (𝓞 F)) (B : ℝ)
-    (hIndexWeightEq : ∀ i, (ρ i).totalDegree ≤ k)
+    (hRhoDegLe : ∀ i, (ρ i).totalDegree ≤ k)
     (hcoeff : ∀ i a, Real.log (max 1 (house (((ρ i).coeff a : 𝓞 F) : F))) ≤ B) :
     ∃ ρ' : κ × Fin d → MvPolynomial (ι × Fin d) ℤ, (∀ q, (ρ' q).totalDegree ≤ k) ∧
       (∀ q a, ArithmeticCore.integerLogHeight ((ρ' q).coeff a) ≤ B + relationHeightFactor d k *
@@ -189,7 +189,7 @@ theorem exists_integer_coordinate_polynomials {F : Type} [Field F] [NumberField 
     unfold powerBasisHouseFactor
     rw [Real.log_mul (by positivity) (by positivity), Real.log_pow]
     linarith [Real.log_le_sub_one_of_pos (show (0 : ℝ) < d + 1 by positivity),
-      mul_le_mul_of_nonneg_left hT.hLogHouseLe3 (Nat.cast_nonneg d)]
+      mul_le_mul_of_nonneg_left hT.generatorLogHouseBound (Nat.cast_nonneg d)]
   let T (i : κ) := aeval (powerBasisForm θ d) (homogenizeAt (Δ : 𝓞 F) k (ρ i))
   obtain ⟨ρ', hRho⟩ : ∃ ρ' : κ × Fin d → MvPolynomial (ι × Fin d) ℤ,
       ∀ q n, (ρ' q).coeff n = co ((T q.1).coeff n) q.2 :=
@@ -202,21 +202,21 @@ theorem exists_integer_coordinate_polynomials {F : Type} [Field F] [NumberField 
     change n.degree ≤ k
     rw [← coordinate_weight_degree]
     exact (le_totalDegree (mem_support_iff.2 (left_ne_zero_of_mul (left_ne_zero_of_mul hCoeffNeZero)))).trans
-      (hIndexWeightEq q.1)
+      (hRhoDegLe q.1)
   · rw [hRho]
     have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
     calc ArithmeticCore.integerLogHeight (co ((T q.1).coeff n) q.2)
         ≤ B + k * (ArithmeticCore.integerLogHeight Δ + Real.log (powerBasisHouseFactor θ d)) + coordinateHeightFactor d *
             ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F :=
           by linarith [hT.power_basis_coordinate_height_le ((T q.1).coeff n) q.2,
-            log_house_coeff_subst_scaled θ Δ (hIndexWeightEq q.1) (hcoeff q.1) n]
+            log_house_coeff_subst_scaled θ Δ (hRhoDegLe q.1) (hcoeff q.1) n]
       _ ≤ B + (k * coordinateHeightFactor d + k * d + k * d * coordinateHeightFactor d +
           coordinateHeightFactor d) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
           nlinarith [mul_le_mul_of_nonneg_left (add_le_add hT.deltaHeight hE) hk,
             mul_le_mul_of_nonneg_left hL (mul_nonneg hk (Nat.cast_nonneg d))]
       _ ≤ B + relationHeightFactor d k * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by gcongr
   · change _ = aeval (powerBasisForm θ d) _
-    rw [scale_degree_succ _ (hIndexWeightEq i), map_mul, aeval_C, algebraMap_eq]
+    rw [scale_degree_succ _ (hRhoDegLe i), map_mul, aeval_C, algebraMap_eq]
     refine MvPolynomial.ext _ _ fun n => ?_
     rw [coeff_C_mul, hT.mul_eq_sum_proj_mul, coeff_sum]
     refine Finset.sum_congr rfl fun b _ => ?_

@@ -37,7 +37,7 @@ theorem upgrade_form_size_bound_of_monotone : DirectionsIncluded → ArithmeticT
     fun σ N n d a b K _ _ S I hσ a0 k h ln hBounded => ?_⟩
   obtain ⟨P0, D1, hLogPos⟩ := LocalEquivalenceHeightBounds.norm2 S
   have hLogNonneg := add_nonneg (add_nonneg zero_le_one (Real.log_nonneg (Nat.one_le_cast.2 P0))) (Real.log_nonneg D1)
-  rw [SmoothHypersurfaces2.EffectiveCase2.discriminantBound5, ← hLogPos]
+  rw [SmoothHypersurfaces2.EffectiveCase2.logConductorSize, ← hLogPos]
   rcases o.stabilizerProperty N n d a b K I a0 h ln with z | ⟨s, hs, F, hFamily33, rfl⟩
   · refine ⟨1, {g | g ∈ I ∧ g.IsHomogeneous d}, by rw [(B.move N K I 1).1]; exact h.cut, fun f hf => ⟨hf.2, fun α => ?_⟩⟩
     obtain rfl : f = 0 := z.le hf.1

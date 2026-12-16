@@ -10,14 +10,14 @@ namespace ArithmeticCore.Vojta.SlotIndexDiophantine
 open MvPolynomial V.SchemeSetting2 SearchHeights2 Encodable
 open scoped Classical
 
-theorem diophantine_proj (T : AuxiliaryInputs) : IsDiophantineRel fun (a : List SearchProcedure2 × ℕ) x => Vojta.Proj a.1 a.2 x := by
-  have hPrimrecIdx : Primrec fun s : (List SearchProcedure2 × ℕ) × ℕ => if s.2 < 2 * s.1.2 then 2 * s.2 else 2 * s.2 + 1 :=
+theorem diophantine_proj (T : AuxiliaryInputs) : IsDiophantineRel fun (a : List SignedPolynomialCode × ℕ) x => Vojta.Proj a.1 a.2 x := by
+  have hPrimrecIdx : Primrec fun s : (List SignedPolynomialCode × ℕ) × ℕ => if s.2 < 2 * s.1.2 then 2 * s.2 else 2 * s.2 + 1 :=
     Primrec.ite (Primrec.nat_lt.comp Primrec.snd (Primrec.nat_mul.comp (Primrec.const 2) (Primrec.snd.comp Primrec.fst)))
       (Primrec.nat_mul.comp (Primrec.const 2) Primrec.snd)
       (Primrec.succ.comp (Primrec.nat_mul.comp (Primrec.const 2) Primrec.snd))
-  have hR : IsDiophantineRel fun (a : List SearchProcedure2 × ℕ) w =>
+  have hR : IsDiophantineRel fun (a : List SignedPolynomialCode × ℕ) w =>
       HasAuxiliarySolution a.1 fun i => w (if i < 2 * a.2 then 2 * i else 2 * i + 1) :=
-    diophantine_comp_reindex T diophantine_searchVal (f := fun a : List SearchProcedure2 × ℕ => a.1) Computable.fst hPrimrecIdx.to_comp fun _ _ => Iff.rfl
+    diophantine_comp_reindex T diophantine_searchVal (f := fun a : List SignedPolynomialCode × ℕ => a.1) Computable.fst hPrimrecIdx.to_comp fun _ _ => Iff.rfl
   refine diophantine_congr2 (diophantine_exists_interleave T hR) fun a x => ?_
   have e : ∀ y : ℕ → ℂ, (fun i => interleave6 x y (if i < 2 * a.2 then 2 * i else 2 * i + 1)) =
       fun i => if i < 2 * a.2 then x i else y i := fun y => by
@@ -99,20 +99,20 @@ theorem diophantine_integralityCertificate (T : AuxiliaryInputs) : IsDiophantine
   · rintro ⟨y, hy, h⟩
     exact ⟨y 0, hy, h⟩
 
-theorem diophantine_proj_certificate (T : AuxiliaryInputs) : IsDiophantineRel fun (a : List SearchProcedure2 × ℕ × ℕ × ℕ) z => ∃ x, Vojta.Proj a.1 a.2.1 x ∧
+theorem diophantine_proj_certificate (T : AuxiliaryInputs) : IsDiophantineRel fun (a : List SignedPolynomialCode × ℕ × ℕ × ℕ) z => ∃ x, Vojta.Proj a.1 a.2.1 x ∧
     Vojta.HasNonzeroEvenAndOddCoordinates a.2.1 x ∧ Vojta.oddIntegralityCertificate a.2.1 x a.2.2.1 a.2.2.2 (fun i => z (i + 1)) (z 0) := by
-  have odd : Computable fun s : (List SearchProcedure2 × ℕ × ℕ × ℕ) × ℕ => 2 * s.2 + 1 :=
+  have odd : Computable fun s : (List SignedPolynomialCode × ℕ × ℕ × ℕ) × ℕ => 2 * s.2 + 1 :=
     (Primrec.succ.comp (Primrec.nat_mul.comp (Primrec.const 2) Primrec.snd)).to_comp
-  have hP : IsDiophantineRel fun (a : List SearchProcedure2 × ℕ × ℕ × ℕ) w => Vojta.Proj a.1 a.2.1 fun i => w (2 * i + 1) :=
-    diophantine_comp_reindex T (diophantine_proj T) (f := fun a : List SearchProcedure2 × ℕ × ℕ × ℕ => (a.1, a.2.1))
+  have hP : IsDiophantineRel fun (a : List SignedPolynomialCode × ℕ × ℕ × ℕ) w => Vojta.Proj a.1 a.2.1 fun i => w (2 * i + 1) :=
+    diophantine_comp_reindex T (diophantine_proj T) (f := fun a : List SignedPolynomialCode × ℕ × ℕ × ℕ => (a.1, a.2.1))
       (Computable.pair Computable.fst (Computable.fst.comp Computable.snd)) odd fun _ _ => Iff.rfl
-  have hL : IsDiophantineRel fun (a : List SearchProcedure2 × ℕ × ℕ × ℕ) w => Vojta.HasNonzeroEvenAndOddCoordinates a.2.1 fun i => w (2 * i + 1) :=
-    diophantine_comp_reindex T (decidable_weightClassCompression T).1 (f := fun a : List SearchProcedure2 × ℕ × ℕ × ℕ => a.2.1)
+  have hL : IsDiophantineRel fun (a : List SignedPolynomialCode × ℕ × ℕ × ℕ) w => Vojta.HasNonzeroEvenAndOddCoordinates a.2.1 fun i => w (2 * i + 1) :=
+    diophantine_comp_reindex T (decidable_weightClassCompression T).1 (f := fun a : List SignedPolynomialCode × ℕ × ℕ × ℕ => a.2.1)
       (Computable.fst.comp Computable.snd) odd fun _ _ => Iff.rfl
-  have hN : IsDiophantineRel fun (a : List SearchProcedure2 × ℕ × ℕ × ℕ) w =>
+  have hN : IsDiophantineRel fun (a : List SignedPolynomialCode × ℕ × ℕ × ℕ) w =>
       Vojta.oddIntegralityCertificate a.2.1 (fun i => w (2 * i + 1)) a.2.2.1 a.2.2.2 (fun i => w (2 * (i + 1))) (w 0) :=
-    diophantine_comp_reindex T (diophantine_integralityCertificate T) (f := fun a : List SearchProcedure2 × ℕ × ℕ × ℕ => a.2)
-      (v := fun s : (List SearchProcedure2 × ℕ × ℕ × ℕ) × ℕ => s.2) Computable.snd Computable.snd fun _ _ => Iff.rfl
+    diophantine_comp_reindex T (diophantine_integralityCertificate T) (f := fun a : List SignedPolynomialCode × ℕ × ℕ × ℕ => a.2)
+      (v := fun s : (List SignedPolynomialCode × ℕ × ℕ × ℕ) × ℕ => s.2) Computable.snd Computable.snd fun _ _ => Iff.rfl
   refine diophantine_congr2 (diophantine_exists_interleave T (T.exElim.and hP (T.exElim.and hL hN))) fun a z => ?_
   simp only [mix_rows_odd3, mix_rows_even4, mixRows_zero]
 

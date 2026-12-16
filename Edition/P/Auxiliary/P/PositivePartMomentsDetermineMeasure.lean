@@ -1,7 +1,7 @@
 /- Reading edition
-Shows scaled differences of positive-part integrals recover the mass of a half-line, and
-deduces that finite integrable measures on ℝ with equal positive-part moments ∫ max(a − r,
-0) coincide.
+For a finite measure μ on ℝ with integrable identity function, dominated convergence
+gives ξ(∫ max(a − b + ξ⁻¹, 0) dμ − ∫ max(a − b, 0) dμ) → μ([b, ∞)) as ξ → ∞. Hence
+two such measures with equal integrals ∫ max(a − r, 0) for all r coincide.
 -/
 
 module

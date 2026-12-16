@@ -7,7 +7,7 @@ quotient of the base.
 import P.SurfaceInequalities.D.DerivationsAfterTensorBaseChange
 
 noncomputable section
-namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.bmy_inequality_of_estimates
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.fibre_identities_of_node_criteria
 open standard_node_properties MvPolynomial
 open scoped TensorProduct
 set_option linter.unusedSectionVars false
@@ -234,4 +234,4 @@ theorem SingularEtaleHypersurfaceChart.exists_local_hypersurface_presentation {v
     refine Eq.trans ?_ (hMapProp.symm.trans hQuotMapProp)
     exact (Ideal.map_map Algebra.TensorProduct.includeRight.toRingHom f).symm.trans (congrArg (Ideal.map f) hKerPEqMapKer.symm)
 
-end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.bmy_inequality_of_estimates
+end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.fibre_identities_of_node_criteria

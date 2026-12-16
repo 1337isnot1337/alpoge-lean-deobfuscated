@@ -390,7 +390,7 @@ theorem coeff_zero_frobenius_pow_mem_relation (hn : 0 < n) (r : CoordinateFamily
         (PrimeCoordinates.PrimeFieldClosure p) n k' r := by
   rw [← pow_mul, relationSpace]
   refine ⟨X (zeroCoordIndex9 hn i) ^ (p ^ (n - 1) * t),
-      ⟨mem_weightedDegGeOne.2 fun a ha => ?_, mem_weightAtMost_iff.2 fun a ha => ?_⟩, ?_⟩
+      ⟨mem_weightAtLeast_iff.2 fun a ha => ?_, mem_weightAtMost_iff.2 fun a ha => ?_⟩, ?_⟩
   · rw [zeroth_coord_pow_index_weight hn i t ha]; exact_mod_cast ht
   · rw [zeroth_coord_pow_index_weight hn i t ha]; exact_mod_cast htLe3
   · change ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : κ => n) r (X (zeroCoordIndex9 hn i) ^ _) = _

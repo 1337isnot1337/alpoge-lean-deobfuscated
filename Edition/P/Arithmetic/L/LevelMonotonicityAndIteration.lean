@@ -11,7 +11,7 @@ import P.Auxiliary.C.CoordinateFiltrationsAndSupportBounds
 
 open scoped NNReal BigOperators
 namespace ArithmeticCore.E.HasBoundedFibers.isWindowWeight.Top
-open ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.HasBoundedFibers AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.HasBoundedFibers AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 theorem level_index_mono_reduction : AuxiliaryLimitReduction := by
   intro _ _ A d n S I y e m e' m' h he hm
@@ -36,8 +36,8 @@ theorem functional_bound_of_level_step : LevelStepConsequenceReduction := by
     simp only [pow_zero, one_mul] at hρ hSpan25
     have low : S.ActiveKeysBounded y := ⟨compatibility_of_successive_data, ly.mono hρ, by linarith⟩
     have h1 := hΦ.le y low
-    have hY := normOf_nonneg y.center2
-    have h2 : 0 ≤ a' * norm2 y.center2 := mul_nonneg ha' hY
+    have hY := normOf_nonneg y.centerByFirstMoment
+    have h2 : 0 ≤ a' * norm2 y.centerByFirstMoment := mul_nonneg ha' hY
     simp only [pow_zero, div_one, Nat.cast_zero, mul_zero, zero_mul, add_zero]
     nlinarith
   | succ j ih =>
@@ -53,10 +53,10 @@ theorem functional_bound_of_level_step : LevelStepConsequenceReduction := by
     have low : S.ActiveKeysBounded y := ⟨compatibility_of_successive_data, ly.mono hRhoLeWidth, by linarith⟩
     have hShiftCardLt : m + 2 * S.levelBounds3 < S.W.card := by linarith
     obtain ⟨g, hoff, hnorm, hShiftSpec⟩ := hExistsShift S I y e m low hsym he hShiftCardLt
-    have fg : A.isFiniteBasic (g • y) := compatibility_of_successive_data.modularAction g
-    have hShiftStepWidth : LocalModels.IsIntegerStep (g • y) S.depth5 := FiltrationApproximation.isIntegerStep_modularAction (ly.mono hRhoLeWidth) g
-    have hShiftStepRho : LocalModels.IsIntegerStep (g • y) ρ := FiltrationApproximation.isIntegerStep_modularAction ly g
-    have Dg : d.D (g • y) = d.D y := d.D_modularAction g compatibility_of_successive_data
+    have fg : A.isFiniteBasic (g • y) := compatibility_of_successive_data.actOn g
+    have hShiftStepWidth : LocalModels.IsIntegerStep (g • y) S.depth5 := FiltrationApproximation.isIntegerStep_actOn (ly.mono hRhoLeWidth) g
+    have hShiftStepRho : LocalModels.IsIntegerStep (g • y) ρ := FiltrationApproximation.isIntegerStep_actOn ly g
+    have Dg : d.D (g • y) = d.D y := d.D_actOn g compatibility_of_successive_data
     have hShiftAdmissible : S.ActiveKeysBounded (g • y) := ⟨fg, hShiftStepWidth, by rw [Dg]; exact low.2.2⟩
     have hb := hΦ.box y (g • y) low hShiftAdmissible
     have hi := hΦ.inv g y hoff low
@@ -81,8 +81,8 @@ theorem functional_bound_of_level_step : LevelStepConsequenceReduction := by
     set t := a / Real.sqrt 2 ^ j with ht
     set T := a / Real.sqrt 2 ^ (j + 1) with hTDef
     set s := Real.sqrt 2 with hs
-    set Y := norm2 y.center2 with hYDef
-    set Z := norm2 (y ⊞₂ g • y).center2 with hZDef
+    set Y := norm2 y.centerByFirstMoment with hYDef
+    set Z := norm2 (y ⊞₂ g • y).centerByFirstMoment with hZDef
     have hY : 0 ≤ Y := normOf_nonneg _
     have hDoubleTEq : 2 * T = t * s := by linear_combination s * hT - T * hsq
     have hA : 0 ≤ t + 2 * a' := by linarith

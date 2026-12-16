@@ -15,7 +15,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ClassWordReduction
+namespace AuxiliaryTheory.GrowthScaleModels.ClassWordReduction
 variable {R : GrowthScale} {S : FinitePlace2 R} {k : ℕ} {x z : S.X} {u h w : S.PrimeFiltrationFamily} {δ μ : ℕ × Nat.Primes → ℝ} {hTLeL m : ℝ}
 
 private theorem limit_gram_and_dist_with_error (hk : 0 < k) (hx : S.IntegralChangeOfBasis x u) (hz : S.IntegralChangeOfBasis z w)
@@ -101,4 +101,4 @@ theorem tendsto_mass (S : FinitePlace2 R) (a : Fin R.n → ℝ≥0) :
   refine Finset.sum_congr rfl fun j _ => ?_
   ring
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ClassWordReduction
+end AuxiliaryTheory.GrowthScaleModels.ClassWordReduction

@@ -213,7 +213,7 @@ theorem exists_height_approx_of_band_approximant (hH : BandApproximantExists) : 
     refine PrimeWeights2.ForMostGoodPrimes.mono _ hSmulBound hFormula (fun P _ hQ E hE => ?_)
     let E'' := rowShear2 E none (some (.inr j)) (v : ZMod ((P : ℕ) ^ sc.n))
     have hNondegE : Uniform2 (fun o α => E'' α o) := by
-      have h := AuxiliaryTheory.EffectiveMixedShimuraModelForm.SignedDigits.nondegenerate_update_unimodular hE.1 (α := none) (γ := some (.inr j)) (by simp) isUnit_one
+      have h := AuxiliaryTheory.GrowthScaleModels.SignedDigits.nondegenerate_update_unimodular hE.1 (α := none) (γ := some (.inr j)) (by simp) isUnit_one
         (v : ZMod ((P : ℕ) ^ sc.n))
       have e : E'' = Function.update E none
           (fun o => 1 * E none o + (v : ZMod ((P : ℕ) ^ sc.n)) * E (some (.inr j)) o) := by

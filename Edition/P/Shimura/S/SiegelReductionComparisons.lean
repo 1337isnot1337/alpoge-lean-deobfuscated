@@ -189,7 +189,7 @@ theorem trace_mul_neg (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (
     have hAux := (block_projection_dim_and_locus a n').2.1
     have hL := (L _ (mixed_projection_maps_locus_onto a d n).1).2.2.1
     rw [mixed_dim_eq_kernel_add_projected a n.1.2.1, mixed_dim_eq_kernel_add_projected a (by exact n'.2.1)]
-    refine congrArg₂ _ (show MixedShimura2.hFinMod (𝔩 ⊓ o153732 g r) (Siegel2.act2 γ.1 z.1) = _ by omega) (Eq.trans (congrArg (E.hFinMod · _) ?_) hL)
+    refine congrArg₂ _ (show MixedShimura2.hFinMod (𝔩 ⊓ blockKernel g r) (Siegel2.act2 γ.1 z.1) = _ by omega) (Eq.trans (congrArg (E.hFinMod · _) ?_) hL)
     rw [ignoreExtra, ignoreExtra, Submodule.map_inf_eq_map_inf_comap]
     refine congrArg (fun V => Submodule.map _ (_ ⊓ V)) (Submodule.ext fun w => ?_)
     obtain ⟨w, w', rfl⟩ := exists_paired_vector e w

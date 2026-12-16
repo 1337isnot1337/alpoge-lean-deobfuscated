@@ -1,6 +1,6 @@
 /- Reading edition
-Proves elementary real inequalities u² ≤ exp u for u ≥ 0, tᴷ ≤ exp t whenever K² ≤ t, and
-1 ≤ log 3.
+Proves u² ≤ exp u for real u ≥ 0, t^K ≤ exp t for natural K and real t with K² ≤
+t, and 1 ≤ log 3.
 -/
 
 import Mathlib.Analysis.Complex.ExponentialBounds

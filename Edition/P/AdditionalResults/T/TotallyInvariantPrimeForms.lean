@@ -9,7 +9,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions.TraceForms
-open MvPolynomial E291425
+open MvPolynomial ArithmeticBackground
 variable {κ : Type} [Field κ]
 
 theorem pull_pow_add (f : HomogeneousSelfMap κ 2) (m n : ℕ) (A : ArithmeticCompatibleForms κ 2) : (f.pow (m + n)).pull A = (f.pow m).pull ((f.pow n).pull A) := by

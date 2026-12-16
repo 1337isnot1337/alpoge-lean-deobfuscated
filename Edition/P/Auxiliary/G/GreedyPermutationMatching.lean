@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs an injective partial matching by scanning permutations, bounds unmatched
-equal-tag entries on at least one side, and represents matched flags and transported
-values.
+For q > 0, greedyMatch over hitting permutations gives an injective equal-tag matching
+μ with at most |J|/q unmatched active entries per tag on one side. Matched flags and
+maskedPushforward have size bound c*q^2*|J|*(|KeyType|+|Kv|+1) for constant c.
 -/
 
 module
@@ -29,9 +29,9 @@ def remainingLeft (a : J) : F := A a + indicator2 (CanMatch E g A B a)
 def remainingRight (s : J) : F := B s + indicator2 (CanMatch E g A B (g.symm s))
 def greedyMatch : List (Equiv.Perm J) → (J → F) → (J → F) → J → Option J
   | [], _, _, _ => none
-  | g :: equalityExponent, A, B, a => if CanMatch E g A B a then some (g a) else greedyMatch equalityExponent (remainingLeft E g A B) (remainingRight E g A B) a
+  | g :: perms, A, B, a => if CanMatch E g A B a then some (g a) else greedyMatch perms (remainingLeft E g A B) (remainingRight E g A B) a
 
-variable {E g A B} {equalityExponent : List (Equiv.Perm J)} {a a' s : J}
+variable {E g A B} {perms : List (Equiv.Perm J)} {a a' s : J}
 
 lemma remaining_left_eq_one_iff : remainingLeft E g A B a = 1 ↔ A a = 1 ∧ ¬ CanMatch E g A B a := by
   by_cases h : CanMatch E g A B a
@@ -44,29 +44,29 @@ lemma remaining_right_eq_one_iff : remainingRight E g A B s = 1 ↔ B s = 1 ∧ 
     simp [remainingRight, h, this]
   · simp [remainingRight, h]
 
-lemma greedy_match_cons_of_can_match (h : CanMatch E g A B a) : greedyMatch E (g :: equalityExponent) A B a = some (g a) := by simp [greedyMatch, h]
-lemma greedy_match_cons_of_cannot_match (h : ¬ CanMatch E g A B a) : greedyMatch E (g :: equalityExponent) A B a = greedyMatch E equalityExponent (remainingLeft E g A B) (remainingRight E g A B) a := by
+lemma greedy_match_cons_of_can_match (h : CanMatch E g A B a) : greedyMatch E (g :: perms) A B a = some (g a) := by simp [greedyMatch, h]
+lemma greedy_match_cons_of_cannot_match (h : ¬ CanMatch E g A B a) : greedyMatch E (g :: perms) A B a = greedyMatch E perms (remainingLeft E g A B) (remainingRight E g A B) a := by
   simp [greedyMatch, h]
 
-lemma greedy_match_valid (h : greedyMatch E equalityExponent A B a = some s) : A a = 1 ∧ B s = 1 ∧ E a s := by
-  induction equalityExponent generalizing A B with
+lemma greedy_match_valid (h : greedyMatch E perms A B a = some s) : A a = 1 ∧ B s = 1 ∧ E a s := by
+  induction perms generalizing A B with
   | nil => exact absurd h nofun
-  | cons g equalityExponent ih =>
+  | cons g perms ih =>
     by_cases c : CanMatch E g A B a
     · obtain rfl := Option.some.inj ((greedy_match_cons_of_can_match c).symm.trans h)
       exact c
     · obtain ⟨h1, h2, h3⟩ := ih ((greedy_match_cons_of_cannot_match c).symm.trans h)
       exact ⟨(remaining_left_eq_one_iff.1 h1).1, (remaining_right_eq_one_iff.1 h2).1, h3⟩
 
-lemma greedy_match_tail_none_of_matched (h : CanMatch E g A B a) : greedyMatch E equalityExponent (remainingLeft E g A B) (remainingRight E g A B) a = none :=
+lemma greedy_match_tail_none_of_matched (h : CanMatch E g A B a) : greedyMatch E perms (remainingLeft E g A B) (remainingRight E g A B) a = none :=
   Option.eq_none_iff_forall_ne_some.2 fun _ e => (remaining_left_eq_one_iff.1 (greedy_match_valid e).1).2 h
 
-lemma greedy_match_injective (h : greedyMatch E equalityExponent A B a = some s) (h' : greedyMatch E equalityExponent A B a' = some s) : a = a' := by
-  induction equalityExponent generalizing A B with
+lemma greedy_match_injective (h : greedyMatch E perms A B a = some s) (h' : greedyMatch E perms A B a' = some s) : a = a' := by
+  induction perms generalizing A B with
   | nil => exact absurd h nofun
-  | cons g equalityExponent ih =>
-    have hMatchSeparation : ∀ {a a'}, CanMatch E g A B a → ¬ CanMatch E g A B a' → greedyMatch E (g :: equalityExponent) A B a = some s →
-        greedyMatch E (g :: equalityExponent) A B a' ≠ some s := fun c c' h h' => by
+  | cons g perms ih =>
+    have hMatchSeparation : ∀ {a a'}, CanMatch E g A B a → ¬ CanMatch E g A B a' → greedyMatch E (g :: perms) A B a = some s →
+        greedyMatch E (g :: perms) A B a' ≠ some s := fun c c' h h' => by
       obtain rfl := Option.some.inj ((greedy_match_cons_of_can_match c).symm.trans h)
       exact (remaining_right_eq_one_iff.1 (greedy_match_valid ((greedy_match_cons_of_cannot_match c').symm.trans h')).2.1).2 (by simpa using c)
     by_cases c : CanMatch E g A B a <;> by_cases c' : CanMatch E g A B a'
@@ -77,26 +77,26 @@ lemma greedy_match_injective (h : greedyMatch E equalityExponent A B a = some s)
     · exact absurd h (hMatchSeparation c' c h')
     · exact ih ((greedy_match_cons_of_cannot_match c).symm.trans h) ((greedy_match_cons_of_cannot_match c').symm.trans h')
 
-lemma unmatched_pair_avoided (ha : A a = 1) (hs : B s = 1) (e : E a s) (h : greedyMatch E equalityExponent A B a = none)
-    (h' : ∀ a', greedyMatch E equalityExponent A B a' ≠ some s) : ∀ g ∈ equalityExponent, g a ≠ s := by
-  induction equalityExponent generalizing A B with
+lemma unmatched_pair_avoided (ha : A a = 1) (hs : B s = 1) (e : E a s) (h : greedyMatch E perms A B a = none)
+    (h' : ∀ a', greedyMatch E perms A B a' ≠ some s) : ∀ g ∈ perms, g a ≠ s := by
+  induction perms generalizing A B with
   | nil => exact nofun
-  | cons g equalityExponent ih =>
+  | cons g perms ih =>
     have c : ¬ CanMatch E g A B a := fun c => absurd ((greedy_match_cons_of_can_match c).symm.trans h) nofun
     have c' : ¬ CanMatch E g A B (g.symm s) := fun c => h' _ ((greedy_match_cons_of_can_match c).trans (by simp))
     refine List.forall_mem_cons.2 ⟨fun n => c ⟨ha, n ▸ hs, n ▸ e⟩, ih (remaining_left_eq_one_iff.2 ⟨ha, c⟩)
       (remaining_right_eq_one_iff.2 ⟨hs, c'⟩) ((greedy_match_cons_of_cannot_match c).symm.trans h) fun a' n => h' a' ?_⟩
     exact (greedy_match_cons_of_cannot_match (remaining_left_eq_one_iff.1 (greedy_match_valid n).1).2).trans n
 
-lemma matched_indicator_cons : (indicator2 (greedyMatch E (g :: equalityExponent) A B a ≠ none) : F) =
-    indicator2 (CanMatch E g A B a) + indicator2 (greedyMatch E equalityExponent (remainingLeft E g A B) (remainingRight E g A B) a ≠ none) := by
+lemma matched_indicator_cons : (indicator2 (greedyMatch E (g :: perms) A B a ≠ none) : F) =
+    indicator2 (CanMatch E g A B a) + indicator2 (greedyMatch E perms (remainingLeft E g A B) (remainingRight E g A B) a ≠ none) := by
   by_cases c : CanMatch E g A B a
   · simp [greedy_match_cons_of_can_match c, greedy_match_tail_none_of_matched c, c]
   · simp [greedy_match_cons_of_cannot_match c, c]
 
-lemma matched_pushforward_cons [Fintype J] (u : J → F) : maskedPushforward (fun _ => 1) (greedyMatch E (g :: equalityExponent) A B) u (some s) =
+lemma matched_pushforward_cons [Fintype J] (u : J → F) : maskedPushforward (fun _ => 1) (greedyMatch E (g :: perms) A B) u (some s) =
     indicator2 (CanMatch E g A B (g.symm s)) * u (g.symm s) +
-      maskedPushforward (fun _ => 1) (greedyMatch E equalityExponent (remainingLeft E g A B) (remainingRight E g A B)) u (some s) := by
+      maskedPushforward (fun _ => 1) (greedyMatch E perms (remainingLeft E g A B) (remainingRight E g A B)) u (some s) := by
   rw [← sum_indicator_eq_mul_right (g.symm s) fun a => indicator2 (CanMatch E g A B a) * u a, maskedPushforward, maskedPushforward, ← sum_add_distrib]
   refine sum_congr rfl fun a _ => ?_
   by_cases c : CanMatch E g A B a
@@ -107,14 +107,14 @@ end
 lemma auxiliary_substitute_outputs {ι κ : Type} [Fintype κ] {s s' : ℕ} {G : (ι → F) → κ → F} {Φ : (ι ⊕ κ → F) → LaurentPoly}
     (h : ∀ k, hasSizeBound s fun x : ι ⊕ κ → F => indicator2 (x (.inr k) = G (fun i => x (.inl i)) k)) (h' : hasSizeBound s' Φ) :
     hasSizeBound (card κ + (card κ * s + s')) fun x => Φ (Sum.elim x (G x)) :=
-  hasGraphSizeBound.use (congr_fun2 (indicator_forall h) fun _ => bool_indicator_congr funext_iff) h'
+  hasGraphSizeBound.use (hasSizeBound_of_pointwise_eq (indicator_forall h) fun _ => bool_indicator_congr funext_iff) h'
 
 lemma auxiliary_enabled_tag_equality {KeyType : Type} (L : Finset KeyType) : ∀ {ι : Type} {o a b : (ι → F) → F} {f f' : (ι → F) → KeyType → F},
     DependsOnOneCoord o → DependsOnOneCoord a → DependsOnOneCoord b → (∀ t, DependsOnOneCoord (f · t)) → (∀ t, DependsOnOneCoord (f' · t)) →
     hasSizeBound (129 * #L + 1) fun x => indicator2 (o x = indicator2 (a x = 1 ∧ b x = 1 ∧ ∀ t ∈ L, f x t = f' x t)) := by
   induction L using Finset.induction_on with
   | empty =>
-    exact fun ho ha hb _ _ => congr_fun2 (atom_relation ho ha hb fun o a b => o = indicator2 (a = 1 ∧ b = 1)) fun x => by simp
+    exact fun ho ha hb _ _ => hasSizeBound_of_pointwise_eq (atom_relation ho ha hb fun o a b => o = indicator2 (a = 1 ∧ b = 1)) fun x => by simp
   | insert t L ht ih =>
     intro ι o a b f f' ho ha hb hf hf'
     have before := ih (ι := ι ⊕ Unit) (.coord3 (.inr ())) (ha.reindex2 .inl) (hb.reindex2 .inl) (fun t => (hf t).reindex2 .inl)
@@ -128,14 +128,14 @@ lemma auxiliary_enabled_tag_equality {KeyType : Type} (L : Finset KeyType) : ∀
 
 variable {J KeyType Kv : Type} [Fintype J] [Fintype KeyType] [Fintype Kv]
 
-lemma auxiliary_greedy_match (equalityExponent : List (Equiv.Perm J)) : ∀ {ι : Type} {A B m : (ι → F) → J → F} {f f' : (ι → F) → J → KeyType → F}
+lemma auxiliary_greedy_match (perms : List (Equiv.Perm J)) : ∀ {ι : Type} {A B m : (ι → F) → J → F} {f f' : (ι → F) → J → KeyType → F}
     {u o : (ι → F) → J → Kv → F}, (∀ a, DependsOnOneCoord (A · a)) → (∀ s, DependsOnOneCoord (B · s)) → (∀ a, DependsOnOneCoord (m · a)) →
     (∀ a t, DependsOnOneCoord (f · a t)) → (∀ s t, DependsOnOneCoord (f' · s t)) → (∀ a v, DependsOnOneCoord (u · a v)) → (∀ s v, DependsOnOneCoord (o · s v)) →
-    hasSizeBound ((400 * equalityExponent.length + 1) * (card J * (card KeyType + card Kv + 1))) fun x =>
-      indicator2 ((∀ a, m x a = indicator2 (greedyMatch (fun a s => ∀ t, f x a t = f' x s t) equalityExponent (A x) (B x) a ≠ none)) ∧
-        ∀ s v, o x s v = maskedPushforward (fun _ => 1) (greedyMatch (fun a s => ∀ t, f x a t = f' x s t) equalityExponent (A x) (B x))
+    hasSizeBound ((400 * perms.length + 1) * (card J * (card KeyType + card Kv + 1))) fun x =>
+      indicator2 ((∀ a, m x a = indicator2 (greedyMatch (fun a s => ∀ t, f x a t = f' x s t) perms (A x) (B x) a ≠ none)) ∧
+        ∀ s v, o x s v = maskedPushforward (fun _ => 1) (greedyMatch (fun a s => ∀ t, f x a t = f' x s t) perms (A x) (B x))
           (u x · v) (some s)) := by
-  induction equalityExponent with
+  induction perms with
   | nil =>
     intro ι A B m f f' u o _ _ hm _ _ _ ho
     refine (indicator_and (indicator_forall fun a => atom_relation (hm a) (hm a) (hm a) fun c _ _ => c = 0)
@@ -143,7 +143,7 @@ lemma auxiliary_greedy_match (equalityExponent : List (Equiv.Perm J)) : ∀ {ι 
     · simp only [Fintype.card_prod, List.length_nil]
       nlinarith [Nat.zero_le (card J * card KeyType)]
     · simp [greedyMatch, maskedPushforward]
-  | cons g equalityExponent ih =>
+  | cons g perms ih =>
     intro ι A B m f f' u o hA hB hm hf hf' hu ho
     have hDependsOnLift : ∀ {φ : (ι → F) → F}, DependsOnOneCoord φ →
         DependsOnOneCoord fun x : (ι ⊕ J) ⊕ (J ⊕ J) ⊕ J ⊕ J × Kv → F => φ fun i => x (.inl (.inl i)) :=
@@ -164,7 +164,7 @@ lemma auxiliary_greedy_match (equalityExponent : List (Equiv.Perm J)) : ∀ {ι 
         · exact of_size_le (atom_relation (.coord3 _) (hDependsOnLift (hm a)) (hh a) fun w c h => w = c + h) (by omega)
         · exact circuit_four_input_pred (.coord3 _) (hDependsOnLift (ho s v)) (hh (g.symm s)) (hDependsOnLift (hu (g.symm s) v)) fun w c h y => w = c + h * y) hInduction
     have round := auxiliary_substitute_outputs (G := fun x a => indicator2 (CanMatch (fun a s => ∀ t, f x a t = f' x s t) g (A x) (B x) a))
-      (fun a => congr_fun2 (auxiliary_enabled_tag_equality univ (.coord3 (.inr a)) ((hA a).reindex2 .inl) ((hB (g a)).reindex2 .inl)
+      (fun a => hasSizeBound_of_pointwise_eq (auxiliary_enabled_tag_equality univ (.coord3 (.inr a)) ((hA a).reindex2 .inl) ((hB (g a)).reindex2 .inl)
         (fun t => (hf a t).reindex2 .inl) fun t => (hf' (g a) t).reindex2 .inl) fun x => by simp [CanMatch]) update
     refine round.mono ?_ fun x => bool_indicator_congr ?_
     · simp only [Fintype.card_sum, Fintype.card_prod, List.length_cons, card_univ]
@@ -192,9 +192,9 @@ theorem exists_bounded_tag_matching : ∃ c, ∀ (J KeyType Kv : Type) [Fintype 
   refine ⟨fun k => greedyMatch (fun a s => ∀ t, k (false, a, some t) = k (true, s, some t)) (List.ofFn g)
     (fun a => k (false, a, none)) fun s => k (true, s, none), fun k a b s => greedy_match_injective, fun k a s => greedy_match_valid,
     fun k γ => ?_, ?_⟩
-  · by_contra hundred_le_lam
-    rw [not_or, not_le, not_le] at hundred_le_lam
-    obtain ⟨r, a, ha, hs⟩ := hg _ _ hundred_le_lam.1 hundred_le_lam.2
+  · by_contra hBothLarge
+    rw [not_or, not_le, not_le] at hBothLarge
+    obtain ⟨r, a, ha, hs⟩ := hg _ _ hBothLarge.1 hBothLarge.2
     obtain ⟨-, a1, a2, a3⟩ := mem_filter.1 ha
     obtain ⟨-, s1, s2, hFilterCond⟩ := mem_filter.1 hs
     refine unmatched_pair_avoided ?_ ?_ ?_ a3 hFilterCond (g r) (List.mem_ofFn.2 ⟨r, rfl⟩) rfl

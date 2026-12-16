@@ -35,7 +35,7 @@ private theorem exists_cubic_dominant {ρ a : ℝ} :
   constructor <;> nlinarith [le_abs_self ρ, le_abs_self a]
 section Prime
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ}
-  {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {σ : ℝ}
+  {ζ : GrowthScaleModels.PrimePowerCombination W n} {σ : ℝ}
   {E : IsPlaneNorm n → PrimeCoordinates.SampleDomain → ZMod (p ^ n)}
   (d : GaussianFiltrationData ζ (σ ^ 2) (coordLevel (CoordinateModels.WittPolynomials.sevenSlotDepth n)) (reindexSevenSlotFrame E)) {P : Orthogonal2}
 

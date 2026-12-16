@@ -1,6 +1,6 @@
 /- Reading edition
-Defines planar positions and filtered coordinate sets for extended indices, computes node
-and segment images, and bounds half-perimeters for component and node subsets.
+Defines indexPosition and indexSet, giving segmentLength for endpoint pairs. Under
+D.Good, it bounds component and node half-perimeters by inclusion and convex hulls.
 -/
 
 module

@@ -1,7 +1,7 @@
 /- Reading edition
-Introduces submodular lattice functionals vanishing at ⊥ and ⊤, proves integrability and
-subadditivity of their integrals along filtration steps, and approximates lower
-semicontinuous ones by Lipschitz inf-convolution envelopes.
+Defines LipschitzSubmodular and LowerSemiSubmodular functionals vanishing at ⊥ and
+⊤. Proves step integrability for IsBoundedBy filtrations and, when mass2 L = 1
+(and 0 ≤ N for real f), ⊞₂ subadditivity via discretization and lipschitzEnvelope.
 -/
 
 module
@@ -56,14 +56,14 @@ theorem support_step_subset_Ioc (hf : LipschitzSubmodular N f) (hx : IsBoundedBy
   · simp only [hx.step_eq_top_of_le_neg h, hf.top]
   · simp only [hx.2 a h, hf.bot]
 
-theorem integrable_centered_step (hf : LipschitzSubmodular N f) (hx : IsBoundedBy x R) : Integrable fun a => f (x.step a) :=
+theorem integrable_comp_step (hf : LipschitzSubmodular N f) (hx : IsBoundedBy x R) : Integrable fun a => f (x.step a) :=
   (integrableOn_iff_integrable_of_support_subset (hf.support_step_subset_Ioc hx)).1 (hf.intervalIntegrable_step x (-R) R).1
 
 private theorem integratedDegree_neg_eq (hf : LipschitzSubmodular N f) (hx : IsBoundedBy x R) :
     integratedDegree (fun S => -f S) x = -∫ a, f (x.step a) := by
   simp only [integratedDegree, hf.top, neg_zero, sub_zero, integral_neg]
-  rw [← neg_add, add_comm, intervalIntegral.integral_Iic_add_Ioi (hf.integrable_centered_step hx).integrableOn
-    (hf.integrable_centered_step hx).integrableOn]
+  rw [← neg_add, add_comm, intervalIntegral.integral_Iic_add_Ioi (hf.integrable_comp_step hx).integrableOn
+    (hf.integrable_comp_step hx).integrableOn]
 
 private theorem abs_integral_sub_le_of_le (hf : LipschitzSubmodular N f) (hN : 0 ≤ N) (hm : mass2 L = 1) (hx : IsBoundedBy x R)
     (hy : IsBoundedBy y R) (h : ∀ a, x.step a ≤ y.step a) :
@@ -94,7 +94,7 @@ theorem integral_add_le (hf : LipschitzSubmodular N f) (hN : 0 ≤ N) (hm : mass
     rw [hf.integratedDegree_neg_eq hx', hf.integratedDegree_neg_eq hy', hf.integratedDegree_neg_eq (hx'.box_same_radius hy')] at fin
     have hxDistDiscretize : dist x (x.discretize δ 0 hδ) ≤ δ := by simpa [hm] using dist_discretize_le (θ := 0) hδ x
     have hyDistDiscretize : dist y (y.discretize δ 0 hδ) ≤ δ := by simpa [hm] using dist_discretize_le (θ := 0) hδ y
-    have hDistSumBound := (dist_box_eq_of_compatible x y _ _).trans (add_le_add hxDistDiscretize hyDistDiscretize)
+    have hDistSumBound := (dist_box_le_add_dist x y _ _).trans (add_le_add hxDistDiscretize hyDistDiscretize)
     have ex := hf.abs_integral_sub_le_of_le hN hm hx' (hx.of_radius_le (by linarith)) (discretize_step_le hδ x)
     have hyIntegralBound := hf.abs_integral_sub_le_of_le hN hm hy' (hy.of_radius_le (by linarith)) (discretize_step_le hδ y)
     have hBoxIntegralBound := hf.abs_integral_sub_le_of_le hN hm (hx'.box_same_radius hy') ((hx.box_same_radius hy).of_radius_le (by linarith))
@@ -178,7 +178,7 @@ theorem measurable_comp_step (hD : LowerSemiSubmodular D) (x : Filtration2 L) : 
 
 private theorem lintegral_lipschitzEnvelope_eq_ofReal (hD : LowerSemiSubmodular D) (N : ℕ) {x : Filtration2 L} {R : ℝ} (hx : IsBoundedBy x R) :
     ∫⁻ a, lipschitzEnvelope D N (x.step a) = ENNReal.ofReal (∫ a, (lipschitzEnvelope D N (x.step a)).toReal) := by
-  rw [ofReal_integral_eq_lintegral_ofReal ((hD.lipschitzEnvelope_lipschitzSubmodular N).integrable_centered_step hx)
+  rw [ofReal_integral_eq_lintegral_ofReal ((hD.lipschitzEnvelope_lipschitzSubmodular N).integrable_comp_step hx)
     (ae_of_all _ fun _ => ENNReal.toReal_nonneg)]
   simp only [ENNReal.ofReal_toReal (hD.lipschitzEnvelope_ne_top N _)]
 

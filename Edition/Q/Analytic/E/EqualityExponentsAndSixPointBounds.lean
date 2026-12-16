@@ -109,10 +109,10 @@ lemma SubFamily.equalityExponent_insert_le (h : SubFamily φ) (ha : a ∈ Q) (c)
   exact this
 
 omit [Fintype X] in
-lemma RatRestricts.sum_restricts_all_eq_tensor {S : ι → (V → X) → K} {T : (V → Y) → K} (h : ∀ t, RatRestricts (S t) T) :
-    RatRestricts (∑ t, S t) (tensor2 (modular_uniform_below_budget K ι univ) T) :=
-  RatRestricts.name (Z := fun _ => Y) (fun _ p => (p.1, p.2))
-    (fun t => (h t).trans (RatRestricts.sub' (fun _ y => y) fun y => by simp [tensor2, modular_uniform_below_budget, indicator2]))
+lemma TensorRestricts.sum_restricts_all_eq_tensor {S : ι → (V → X) → K} {T : (V → Y) → K} (h : ∀ t, TensorRestricts (S t) T) :
+    TensorRestricts (∑ t, S t) (tensor2 (modular_uniform_below_budget K ι univ) T) :=
+  TensorRestricts.name (Z := fun _ => Y) (fun _ p => (p.1, p.2))
+    (fun t => (h t).trans (TensorRestricts.sub' (fun _ y => y) fun y => by simp [tensor2, modular_uniform_below_budget, indicator2]))
     fun z hz v => by
       by_contra hWitness
       apply hz
@@ -123,7 +123,7 @@ lemma RatRestricts.sum_restricts_all_eq_tensor {S : ι → (V → X) → K} {T :
 lemma SubFamily.pull (h : SubFamily φ) (σ : W → V) :
     ∃ ψ : FiniteTensor K W → ℝ, SubFamily ψ ∧ ∀ a b, d ψ a b = d φ (σ a) (σ b) := by
   have hψ : SubFamily fun S : FiniteTensor K W => φ (ofFunction (push σ S.f)) :=
-    { mono := fun S T H => h.upper_companion (RatRestricts.push σ H)
+    { mono := fun S T H => h.upper_companion (TensorRestricts.push σ H)
       add := fun X _ F G => h.add _ (push σ F) (push σ G)
       zero := fun X _ => h.zero _
       one := by
@@ -190,8 +190,8 @@ lemma SubFamily.add_le_two_rpow_equalityExponent (h : SubFamily φ) (F G : (V �
   have hj := j.isLt
   obtain ⟨E, hE⟩ := exists_equiv_mem_iff_is_left (show n = j + (n - j) by omega)
   have := nonempty_sub_of_le (show (j : ℕ) ≤ n by omega)
-  refine (h.upper_companion (RatRestricts.sum_restricts_all_eq_tensor (T := tensor2 (scale2 j F) (scale2 (n - j) G)) fun B =>
-    RatRestricts.sub' (fun _ (x : Fin n → X) => (fun t => x (E B (.inl t)), fun t => x (E B (.inr t))))
+  refine (h.upper_companion (TensorRestricts.sum_restricts_all_eq_tensor (T := tensor2 (scale2 j F) (scale2 (n - j) G)) fun B =>
+    TensorRestricts.sub' (fun _ (x : Fin n → X) => (fun t => x (E B (.inl t)), fun t => x (E B (.inr t))))
     fun z : V → Fin n → X =>
       prod_ite_eq_prod_mul_prod (hE B) (fun i => F fun v => z v i) fun i => G fun v => z v i)).trans ?_
   have e : ((2 : ℝ) ^ (equalityExponent φ univ + A)) ^ n =

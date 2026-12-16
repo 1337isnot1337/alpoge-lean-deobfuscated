@@ -1,6 +1,6 @@
 /- Reading edition
-Uses bounds on common divisors to partition prime factors of nonzero integers into
-pairwise disjoint selections and remainders with bounded logarithmic weight.
+Max valuation splits primes of nonzero u_v (pairwise common-divisor log|D| <= B, 0
+<= B) into disjoint sets and remainders of log weight <= kB, plus det divisibility.
 -/
 
 module

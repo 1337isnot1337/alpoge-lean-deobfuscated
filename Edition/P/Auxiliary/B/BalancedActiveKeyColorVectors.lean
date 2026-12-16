@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs bounded graph size colorings constant on active keys, with each prescribed
-color vector occurring fewer than one above its proportional share in each class.
+For |J| <= 2^σ, iterates balanced bit labelings into bounded-graph η-bit colorings
+constant on active keys with color counts < |class|/2^η + 1 under hasOppositePairs.
 -/
 
 module
@@ -30,13 +30,13 @@ lemma exists_balanced_key_coloring {σ : ℕ} (hIndexJ : card J ≤ 2 ^ σ) (η 
           ∀ t, col c (j, t) = m t} <
         #{j | c (j, .inl (.inl true)) = 1 ∧ c (j, .inl (.inl false)) = ρ ∧ ∀ t, c (j, .inr t) = γ t} + 2 ^ η := by
   induction η with
-  | zero => exact ⟨0, congr_fun2 representable_one fun x => by simp [funext_iff], fun c _ => ⟨by simp, by simp⟩⟩
+  | zero => exact ⟨0, hasSizeBound_of_pointwise_eq representable_one fun x => by simp [funext_iff], fun c _ => ⟨by simp, by simp⟩⟩
   | succ η ih =>
-    obtain ⟨col, hColRight, hcol⟩ := ih
-    obtain ⟨bit, hRight4, hProbLower⟩ := exists_balanced_key_labeling (CodeBit := CodeBit) (Kg := Kg ⊕ Fin η) hIndexJ
+    obtain ⟨col, hColSize, hcol⟩ := ih
+    obtain ⟨bit, hBitSize, hBitSpec⟩ := exists_balanced_key_labeling (CodeBit := CodeBit) (Kg := Kg ⊕ Fin η) hIndexJ
     refine ⟨fun c p => Fin.cons (α := fun _ => F) (bit (appendPayload c (col c)) p.1) (fun t => col c (p.1, t)) p.2, ?_,
       fun c hc => ?_⟩
-    · refine congr_fun2 (of_size_le (indicator_and (reindex_vars hColRight (Sum.map id fun p => (p.1, p.2.succ))) (reindex_vars hRight4 (Sum.elim
+    · refine hasSizeBound_of_pointwise_eq (of_size_le (indicator_and (reindex_vars hColSize (Sum.map id fun p => (p.1, p.2.succ))) (reindex_vars hBitSize (Sum.elim
         (fun p => p.2.elim (fun k => .inl (p.1, .inl k)) (Sum.elim (fun g => .inl (p.1, .inr g))
           fun t => .inr (p.1, t.succ))) fun j => .inr (j, 0)))) ?_) fun x => bool_indicator_congr ?_
       · rw [add_mul η 1, one_mul, Fintype.card_sum, Fintype.card_fin]
@@ -49,10 +49,10 @@ lemma exists_balanced_key_coloring {σ : ℕ} (hIndexJ : card J ≤ 2 ^ σ) (η 
       refine Iff.trans ?_ (and_congr_right fun h => by rw [h])
       simp only [funext_iff, Prod.forall, Fin.forall_fin_succ, Fin.cons_zero, Fin.cons_succ, forall_and, and_comm]
     obtain ⟨c1, c2⟩ := hcol c hc
-    obtain ⟨bitChoice, hBitChoice⟩ := hProbLower (appendPayload c (col c)) hc
-    refine ⟨fun i j h => Fin.forall_fin_succ.2 ⟨bitChoice i j h, c1 i j h⟩, fun γ m ρ => ?_⟩
+    obtain ⟨hBitConst, hBitBal⟩ := hBitSpec (appendPayload c (col c)) hc
+    refine ⟨fun i j h => Fin.forall_fin_succ.2 ⟨hBitConst i j h, c1 i j h⟩, fun γ m ρ => ?_⟩
     have a := c2 γ (fun t => m t.succ) ρ
-    have b := hBitChoice (Sum.elim γ fun t => m t.succ) ρ (m 0)
+    have b := hBitBal (Sum.elim γ fun t => m t.succ) ρ (m 0)
     simp only [appendPayload, Sum.forall, Sum.elim_inl, Sum.elim_inr, and_assoc, Fin.forall_fin_succ, Fin.cons_zero,
       Fin.cons_succ, and_comm (a := bit _ _ = m 0)] at a b ⊢
     have := Nat.mul_le_mul_left (2 ^ η) b

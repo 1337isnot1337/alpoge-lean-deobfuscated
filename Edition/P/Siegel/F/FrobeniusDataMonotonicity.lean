@@ -12,13 +12,13 @@ namespace Siegel2.hErrorNonneg2
 open Matrix Complex
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-theorem frobeniusData_and2 {P Q : ℕ → Prop} (p : FrobeniusData P) (q : FrobeniusData Q) : FrobeniusData fun M => P M ∧ Q M := by
+theorem frobeniusData_and2 {P Q : ℕ → Prop} (p : EventuallyOnPositiveMultiples P) (q : EventuallyOnPositiveMultiples Q) : EventuallyOnPositiveMultiples fun M => P M ∧ Q M := by
   obtain ⟨a, ha, p⟩ := p
   obtain ⟨b, hb, q⟩ := q
   exact ⟨a * b, by positivity, fun M h d =>
     ⟨p M h ((dvd_mul_right a b).trans d), q M h ((dvd_mul_left b a).trans d)⟩⟩
 
-theorem frobeniusData_mono {P Q : ℕ → Prop} (p : FrobeniusData P) (h : ∀ M, 0 < M → P M → Q M) : FrobeniusData Q :=
+theorem frobeniusData_mono {P Q : ℕ → Prop} (p : EventuallyOnPositiveMultiples P) (h : ∀ M, 0 < M → P M → Q M) : EventuallyOnPositiveMultiples Q :=
   p.imp fun _ p => ⟨p.1, fun M a b => h M a (p.2 M a b)⟩
 
 theorem add_le_pow_of_le_pows {p x y : ℝ} (hp : 2 ≤ p) {a b : ℕ} (hx : x ≤ p ^ a) (hy : y ≤ p ^ b) :

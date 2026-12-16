@@ -1,7 +1,7 @@
 /- Reading edition
-Defines even and odd coordinate embeddings, transformed filtration sums, and shear
-invariance conditions, then realizes the even coordinate action on the ambient dimension
-theory.
+Defines even and odd coordinate embeddings mod p^(j+1), signedCoordinateSum,
+transformedGrowthSum, shear compatibility, and growthMatchingClosure, then constructs
+evenCoordinateAction of LinearGroup p j on W.M via rho2 along evenEmbedding.
 -/
 
 module
@@ -22,13 +22,13 @@ def evenEmbedding : ℕ ↪ ℕ := ⟨fun l => 2 * l, fun _ _ h => by simpa usin
 def oddEmbedding : ℕ ↪ ℕ := ⟨fun l => 2 * l + 1, fun _ _ h => by simpa using h⟩
 abbrev LevelVector (p j : ℕ) : Type := ℕ →₀ ZMod (p ^ (j + 1))
 abbrev LinearGroup (p j : ℕ) := finitaryLinearGroup (ZMod (p ^ (j + 1)))
-abbrev evenLinearForm (a : LevelVector p j) : SampleDomain → ZMod (p ^ (j + 1)) := tripleForm _ evenEmbedding a
+abbrev evenLinearForm (a : LevelVector p j) : SampleDomain → ZMod (p ^ (j + 1)) := coordLinearForm _ evenEmbedding a
 abbrev basisVector (l : ℕ) : LevelVector p j := Finsupp.single l 1
-abbrev survives (g : LinearGroup p j) (l : ℕ) : LevelVector p j := g.1 (basisVector l)
-def coordinateExpansion (ι : ℕ ↪ ℕ) (g : LinearGroup p j) (l : ℕ) : SignedDigitExpansion := ⟨rho2 _ ι g, {digitIndex (p ^ (j + 1)) (ι l)}⟩
+abbrev basisImage (g : LinearGroup p j) (l : ℕ) : LevelVector p j := g.1 (basisVector l)
+def coordinateExpansion (ι : ℕ ↪ ℕ) (g : LinearGroup p j) (l : ℕ) : CoordBlock := ⟨rho2 _ ι g, {digitIndex (p ^ (j + 1)) (ι l)}⟩
 def signedCoordinateSum (W : ResidueClosureModel p) (ι : ℕ ↪ ℕ) (g : LinearGroup p j) (β : ℕ →₀ ℝ) : W.M.F :=
   coneSum β.support fun l => level2 ((coordinateExpansion ι g l).top W) ((coordinateExpansion ι g l).neg2 W) (β l)
-def transformedGrowthSum (G : LevelFunction W j) (g : LinearGroup p j) (s : Finset ℕ) : W.M.F := coneSum s fun l => G.up (j + 1) (evenLinearForm (survives g l))
+def transformedGrowthSum (G : LevelFunction W j) (g : LinearGroup p j) (s : Finset ℕ) : W.M.F := coneSum s fun l => G.up (j + 1) (evenLinearForm (basisImage g l))
 def truncatedSum (G : LevelFunction W j) (d : ℕ) : W.M.F := transformedGrowthSum G 1 (Finset.range d)
 def IsEvenOddShear (p j d : ℕ) (σ : RenamingGroup) : Prop :=
   Renaming σ.1 (initialCoordSet (p ^ (j + 1)) evenEmbedding d ∪ initialCoordSet (p ^ (j + 1)) oddEmbedding d) ∧ ∀ l < d,
@@ -39,7 +39,7 @@ def AvoidsLevelCoordinates (p j : ℕ) (u : W.M.F) : Prop := ∃ I, SupportedOn 
 def DependsOffLevelCoordinates (p j : ℕ) {Δ : Type} (Z : SampleDomain → Δ) : Prop :=
   ∃ I : Finset CoordSlot, DependsOn Z (I : Set CoordSlot) ∧ ∀ l, digitIndex (p ^ (j + 1)) l ∉ I
 def IsShearCompatible (d : ℕ) (g : LinearGroup p j) (β : ℕ →₀ ℝ) (u : W.M.F) : Prop :=
-  AvoidsOddCoordinates p j u ∧ Filtration2.CancelsOnSteps ((SignedDigitExpansion.copySupport (initialCoordSet (p ^ (j + 1)) evenEmbedding d)).top W) (indexElement W (initialCoordSet (p ^ (j + 1)) evenEmbedding d)) u ∧
+  AvoidsOddCoordinates p j u ∧ Filtration2.CancelsOnSteps ((CoordBlock.ofFinset (initialCoordSet (p ^ (j + 1)) evenEmbedding d)).top W) (indexElement W (initialCoordSet (p ^ (j + 1)) evenEmbedding d)) u ∧
     ∀ σ, IsEvenOddShear p j d σ → σ • (u ⊞₂ signedCoordinateSum W oddEmbedding g β) = u ⊞₂ signedCoordinateSum W oddEmbedding g β
 def EventuallyMatchesGrowth (G : LevelFunction W j) (g : LinearGroup p j) (β : ℕ →₀ ℝ) (u : W.M.F) : Prop :=
   ∀ᶠ d in atTop, IsShearCompatible d g β u ∧ pairing2 (truncatedSum G d) u = pairing2 (truncatedSum G d) (signedCoordinateSum W evenEmbedding g β)

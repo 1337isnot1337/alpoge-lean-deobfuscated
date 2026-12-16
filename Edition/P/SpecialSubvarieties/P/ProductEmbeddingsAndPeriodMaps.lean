@@ -31,7 +31,7 @@ structure RationalPeriodMap {g : ℕ} (B : MixedDatum g) (r M : ℕ) {κ : Type}
   sep : ∀ x ∈ B.X r, ∀ z ∈ B.X r, Siegel2.Orthogonal2 (stateAt (MixedShimura2.co M) θ x) (stateAt (MixedShimura2.co M) θ z) ↔ z ∈ relfinrank_bounds_of_orbit_card M {x}
   alg : ∀ (l : B.L r) x, TorsionMatrixCompatibility l x → Siegel2.F.Subvariety2 (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) ∧
     Siegel2.F.dim (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) = hFinMod l x
-def RationalPeriodMapEventually : Prop := ∀ g, Siegel2.FrobeniusData fun M => 3 ∣ M → ∀ r (B : MixedDatum g) (κ : Type) [Fintype κ] (θ : _ → κ → ℂ) 𝒯, B.D.Base M θ 𝒯 → RationalPeriodMap B r M θ
+def RationalPeriodMapEventually : Prop := ∀ g, Siegel2.EventuallyOnPositiveMultiples fun M => 3 ∣ M → ∀ r (B : MixedDatum g) (κ : Type) [Fintype κ] (θ : _ → κ → ℂ) 𝒯, B.D.Base M θ 𝒯 → RationalPeriodMap B r M θ
 def RationalPeriodMapAtLevel : Prop := ∀ g M, ZilberPink3.logT 7 g M → ∀ r (B : MixedDatum g) (κ : Type) [Fintype κ] (θ : _ → κ → ℂ) 𝒯, B.D.Base M θ 𝒯 → RationalPeriodMap B r M θ
 def BlockDiagonalCompat : Prop := ForAllPowerOfTwoBlocks fun g r j B B' e => Function.Injective (shiftedVertexProduct (r := r) e) ∧ (∀ p, shiftedVertexProduct e p ∈ B'.X (r * j) ↔ ∀ i, p i ∈ B.X r) ∧
   (∃ k, ∀ z, IsAdmissibleExtension k z ↔ z ∈ B'.X (r * j) ∧ z ∈ Set.range (shiftedVertexProduct (r := r) e)) ∧

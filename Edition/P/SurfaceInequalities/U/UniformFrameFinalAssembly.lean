@@ -82,7 +82,7 @@ theorem uniform_frame_existence_of_auxiliary_bounds
     (families_step_proof : PointedCurveExistenceOfInputs) (degree_balance_holds : degreeBalanceReduction) (pairing_bound_reduction_proof : pairingBoundReduction) (degree_bound_holds2 : canonicalPairingReduction) (quadratic_growth_proof : copyBoundReduction)
     (logarithmic_data_of_extension_inputs : LogarithmicDataOfExtensionInputs) (nontrivial_cluster_reduction_proof : nontrivialClusterReduction) :
     GaloisBasis → ProjectiveLineToolkit → hasBasicBound.logDifferentialDependence → IntersectionPairingExistence → LeadingDivisorExistence → LeadingDivisorQuadraticBound → DifferentialFormCriterion := by
-  intro k hSetup hPrep it hItSpec m768693
+  intro k hSetup hPrep it hItSpec hQuadBound
   have hInitialBound7 : MatrixHeightUniformity := matrix_height_uniformity_holds k
   have hLogSummable : DualBoundOfLocalShift := log_summable_proof k
   have hLocalEstimate14 : MatrixDropDeterminantBounds := transfer_cost_proof k
@@ -103,7 +103,7 @@ theorem uniform_frame_existence_of_auxiliary_bounds
   have hDensityInput : TaggedSpanAndBasis := tagged_basis_proof k hSetup hBase30
   have hTransversal : TriangularGadgetBounds := split_gadget_estimate_holds k hSetup hBase30
   have hLines : IntersectionSumLowerBound := pairing_identity_step_proof k hSetup hBase30 hAuxEstimate13 hCover25 hSeparation4 hTransversal
-  have hLayeredFamily : SelfIntersectionBoundOfNonnegFlagDegrees := no_concentration_proof k hSetup hBase30 hItSpec m768693 hAuxEstimate13 hIgnoreEstimate hFamily19 hDensityInput hLines
+  have hLayeredFamily : SelfIntersectionBoundOfNonnegFlagDegrees := no_concentration_proof k hSetup hBase30 hItSpec hQuadBound hAuxEstimate13 hIgnoreEstimate hFamily19 hDensityInput hLines
   have hLocalData11 : SectionFamilyProperties := local_point_data_proof k hSetup
   have hLocalBound22 : DirectionalRigidity := directional_rigidity_holds2 k hSetup hLocalData11
   have hPrelimInput : DerivationDivisorBalance := section_supremum_step_proof k hSetup

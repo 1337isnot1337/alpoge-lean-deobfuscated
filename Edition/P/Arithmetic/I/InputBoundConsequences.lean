@@ -22,7 +22,7 @@ namespace ArithmeticCore.DoubleExpInput
 
 open V.SchemeSetting2
 
-theorem cases_of_input_bound (h : AdmissiblePathPair fun n => 2 ^ 2 ^ (n + 12)) : ImportedGeneralCase ∧ ImportedLogarithmicSpecialAck ∧ Hyperbolic2 := by
+theorem cases_of_input_bound (h : JacobianRatioFieldGenerationBound fun n => 2 ^ 2 ^ (n + 12)) : ImportedGeneralCase ∧ ImportedLogarithmicSpecialAck ∧ Hyperbolic2 := by
   have hBase := volume_bound_of_log_form_input pluriform_evaluation_of_basis
   obtain ⟨field, point, hyp⟩ := importedIteratedJumpAckermannBound ProjectiveHeights2.monomial_section_criterion_holds (le_refl 16)
     (ordered_levels_from_controlled_ratios _ (fun _ => Nat.two_pow_pos _) h)

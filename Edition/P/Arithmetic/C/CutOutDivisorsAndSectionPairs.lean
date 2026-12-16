@@ -31,8 +31,8 @@ theorem cut_out_degree (E : Divisor3 k F) (S : Finset (Place2 k F)) : (divisorSu
   simp [divisorSubTwicePoints, map_sub, map_nsmul, map_sum, Finsupp.degree_single]
 
 theorem not_le_sub_point_of_degree_ge (hIndexJ : Pipeline.LargeDegreeDimensionAndApproximation) {E E' : Divisor3 k F} {P : Place2 k F} (hE : E' P = E P)
-    (hd : 2 * (genus2 k F : ℤ) ≤ E'.degree) : ¬ combinedStageValue E' ≤ combinedStageValue (E - point2 P) := fun h => by
-  have e : combinedStageValue (E' - point2 P) = combinedStageValue E' := le_antisymm (divisor_space_mono (sub_le_self _ (by simp))) fun x hx => by
+    (hd : 2 * (genus2 k F : ℤ) ≤ E'.degree) : ¬ riemannRochSpace E' ≤ riemannRochSpace (E - point2 P) := fun h => by
+  have e : riemannRochSpace (E' - point2 P) = riemannRochSpace E' := le_antisymm (divisor_space_mono (sub_le_self _ (by simp))) fun x hx => by
     refine mem_riemann_roch_iff_valuation_le.2 fun Q => ?_
     rcases eq_or_ne Q P with rfl | q
     · simpa [Finsupp.sub_apply, hE] using mem_riemann_roch_iff_valuation_le.1 (h hx) Q
@@ -43,14 +43,14 @@ theorem not_le_sub_point_of_degree_ge (hIndexJ : Pipeline.LargeDegreeDimensionAn
   rw [e', map_sub, Finsupp.degree_single] at r2
   omega
 
-theorem exists_adjust_exact_on_union {E : Divisor3 k F} {S T : Finset (Place2 k F)} {x : F} (hx : x ∈ combinedStageValue E)
-    (hS : ∀ P ∈ S, P.1 x = WithZero.exp (E P)) (hT : ∀ P ∈ T, P ∉ S → ¬ combinedStageValue (divisorSubTwicePoints E S) ≤ combinedStageValue (E - point2 P)) :
-    ∃ y ∈ combinedStageValue E, (∀ P ∈ S ∪ T, P.1 y = WithZero.exp (E P)) ∧
+theorem exists_adjust_exact_on_union {E : Divisor3 k F} {S T : Finset (Place2 k F)} {x : F} (hx : x ∈ riemannRochSpace E)
+    (hS : ∀ P ∈ S, P.1 x = WithZero.exp (E P)) (hT : ∀ P ∈ T, P ∉ S → ¬ riemannRochSpace (divisorSubTwicePoints E S) ≤ riemannRochSpace (E - point2 P)) :
+    ∃ y ∈ riemannRochSpace E, (∀ P ∈ S ∪ T, P.1 y = WithZero.exp (E P)) ∧
       ∀ P ∈ S, P.1 (y - x) ≤ WithZero.exp (E P - 2) := by
   classical
-  set W := (k ∙ x) ⊔ combinedStageValue (divisorSubTwicePoints E S)
-  have hW : W ≤ combinedStageValue E := sup_le ((Submodule.span_singleton_le_iff_mem _ _).2 hx) (divisor_space_mono (divisor_sub_twice_points_le E S))
-  have exists_idempotent_cut_subalgebra : ∀ P ∈ S, combinedStageValue (divisorSubTwicePoints E S) ≤ combinedStageValue (E - point2 P) := fun P hP => divisor_space_mono fun Q => by
+  set W := (k ∙ x) ⊔ riemannRochSpace (divisorSubTwicePoints E S)
+  have hW : W ≤ riemannRochSpace E := sup_le ((Submodule.span_singleton_le_iff_mem _ _).2 hx) (divisor_space_mono (divisor_sub_twice_points_le E S))
+  have exists_idempotent_cut_subalgebra : ∀ P ∈ S, riemannRochSpace (divisorSubTwicePoints E S) ≤ riemannRochSpace (E - point2 P) := fun P hP => divisor_space_mono fun Q => by
     rw [divisor_sub_twice_points_apply, Finsupp.sub_apply, Finsupp.single_apply]
     by_cases h : P = Q
     · subst h; simp only [hP, if_true]; omega
@@ -76,15 +76,15 @@ theorem exists_adjust_exact_on_union {E : Divisor3 k F} {S T : Finset (Place2 k 
 
 theorem exists_basepoint_free_pair_with_jets (hIndexJ : Pipeline.LargeDegreeDimensionAndApproximation) {E : Divisor3 k F} {S : Finset (Place2 k F)} {τ : Place2 k F → F}
     (hτ : ∀ P ∈ S, P.1 (τ P) = WithZero.exp (E P)) (hE : 2 * (genus2 k F : ℤ) + 2 * S.card + 1 ≤ E.degree) :
-    ∃ y₀ ∈ combinedStageValue E, ∃ y₁ ∈ combinedStageValue E, y₀ ≠ 0 ∧ (∀ P, P.1 y₀ = WithZero.exp (E P) ∨ P.1 y₁ = WithZero.exp (E P)) ∧
+    ∃ y₀ ∈ riemannRochSpace E, ∃ y₁ ∈ riemannRochSpace E, y₀ ≠ 0 ∧ (∀ P, P.1 y₀ = WithZero.exp (E P) ∨ P.1 y₁ = WithZero.exp (E P)) ∧
       ∀ P ∈ S, P.1 (y₀ - τ P) ≤ WithZero.exp (E P - 2) ∧
         P.1 (y₁ - τ P * (1 + P.u)) ≤ WithZero.exp (E P - 2) := by
   have hd : 2 * (genus2 k F : ℤ) ≤ (divisorSubTwicePoints E S).degree := by rw [cut_out_degree]; omega
-  have hOutsideSupport2 : ∀ P, P ∉ S → ¬ combinedStageValue (divisorSubTwicePoints E S) ≤ combinedStageValue (E - point2 P) := fun P hP =>
+  have hOutsideSupport2 : ∀ P, P ∉ S → ¬ riemannRochSpace (divisorSubTwicePoints E S) ≤ riemannRochSpace (E - point2 P) := fun P hP =>
     not_le_sub_point_of_degree_ge hIndexJ (by rw [divisor_sub_twice_points_apply, if_neg hP]) hd
   have lt : ∀ P : Place2 k F, WithZero.exp (E P - 2) < WithZero.exp (E P) := fun P => WithZero.exp_lt_exp.2 (by omega)
   have hBoundedExists : ∀ a : Place2 k F → F, (∀ P ∈ S, P.1 (a P) ≤ WithZero.exp (E P)) →
-      ∃ x ∈ combinedStageValue E, ∀ P ∈ S, P.1 (x - a P) ≤ WithZero.exp (E P - 2) := by
+      ∃ x ∈ riemannRochSpace E, ∀ P ∈ S, P.1 (x - a P) ≤ WithZero.exp (E P - 2) := by
     intro a ha
     have hα : (fun P => if P ∈ S then a P else 0) ∈ boundedAdeleSpace E := fun P => by
       by_cases h : P ∈ S

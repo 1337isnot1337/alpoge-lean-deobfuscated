@@ -59,7 +59,7 @@ theorem exists_ne_zero2 (c : Preliminaries5 W f) {U : ValuationSubring L} (hU : 
   exact zero_ne_one this
 
 include h hW hf in
-theorem div_local_generator_mem_local_ring (c : Preliminaries5 W f) {x : L} (hx : x ∈ combinedStageValue c.D) (hV : ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V)
+theorem div_local_generator_mem_local_ring (c : Preliminaries5 W f) {x : L} (hx : x ∈ riemannRochSpace c.D) (hV : ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V)
     {U : ValuationSubring L} (hU : LiesOver3 W U) (hm : ¬ HasTranscendentalResidue K U f) : x / c.t (compare_of_coordinate_dependence W f U) ∈ compare_of_coordinate_dependence W f U := by
   have ht := exists_ne_zero2 h hW hf c hU hm
   refine h.locality K L W hW f hf U hU hm _ (fun b hb hbl => ?_) (fun Q hQ => ?_)
@@ -78,7 +78,7 @@ theorem div_local_generator_mem_local_ring (c : Preliminaries5 W f) {x : L} (hx 
     linarith
 
 include h hW hf in
-theorem div_mem_and_residue_at_branch (c : Preliminaries5 W f) {x : L} (hx : x ∈ combinedStageValue c.D) (hV : ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V)
+theorem div_mem_and_residue_at_branch (c : Preliminaries5 W f) {x : L} (hx : x ∈ riemannRochSpace c.D) (hV : ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V)
     (b : GoodReductionData L W) (hb : b.1 ∈ residualTranscendenceLocus W f) :
     x / c.t (b.compare_of_coordinate_dependence f) ∈ compare_of_coordinate_dependence W f b.ring ∧ b.1.V.valuation (c.t (b.compare_of_coordinate_dependence f)) = 1 ∧
       b.1.reduce2 (x / c.t (b.compare_of_coordinate_dependence f)) = b.1.reduce2 x / b.1.reduce2 (c.t (b.compare_of_coordinate_dependence f)) := by
@@ -86,7 +86,7 @@ theorem div_mem_and_residue_at_branch (c : Preliminaries5 W f) {x : L} (hx : x �
   exact ⟨div_local_generator_mem_local_ring h hW hf c hx hV hB.1 (hB.2 f).1, c.unit b hb, b.1.reduce_div (hV _ hb) (c.unit b hb)⟩
 
 include h hW hf in
-theorem compatible_section_of_residues (c : Preliminaries5 W f) {x : L} (hx : x ∈ combinedStageValue c.D) (hV : ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V) :
+theorem compatible_section_of_residues (c : Preliminaries5 W f) {x : L} (hx : x ∈ riemannRochSpace c.D) (hV : ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V) :
     c.IsCompatibleSection fun V => V.reduce2 x := by
   have := (h.basic K L W hW).1
   refine ⟨fun V hV' => ?_, fun b b' hb hb' hl => ?_⟩

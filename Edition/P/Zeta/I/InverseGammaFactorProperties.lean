@@ -68,10 +68,10 @@ end DedekindZeroLocation
 
 open DedekindZeroLocation
 
-theorem erhProof (hDataZ : dedekindZetaFunctionalEquation) (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf) : internalERH := by
+theorem erh_of_functional_equation_and_zero_free_half_plane (hDataZ : dedekindZetaFunctionalEquation) (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf) : internalERH := by
   intro K _ _
   obtain ⟨ξ, hXiDiff, hXiAux, hξ⟩ := hDataZ K
-  obtain ⟨W, hWDiff, hWNonzero, hWZeta⟩ := hERHInput K
+  obtain ⟨W, hWDiff, hWEqRegularizedZeta, hWNeZero⟩ := hERHInput K
   set H : ℂ → ℂ := fun s => ξ s * inverseGammaFactor K s with hH
   have hHDiff : Differentiable ℂ H := hXiDiff.mul (differentiable_inverseGammaFactor K)
   have hHZero : H 0 = 0 := by simp [hH, inverseGammaFactor_zero]
@@ -102,13 +102,13 @@ theorem erhProof (hDataZ : dedekindZetaFunctionalEquation) (hERHInput : ZeroEsti
   have hDSlopeEventuallyEqW : dslope H 0 =ᶠ[𝓝 (2 : ℂ)] W := by
     filter_upwards [(isOpen_lt continuous_const continuous_re).mem_nhds
       (show (1 : ℝ) < (2 : ℂ).re by norm_num)] with s hs
-    rw [hDSlopeEqZeta s hs, hWNonzero s hs]
+    rw [hDSlopeEqZeta s hs, hWEqRegularizedZeta s hs]
   have heq : Set.EqOn (dslope H 0) W {s : ℂ | 1 / 2 < s.re} :=
     hDSlopeAnalytic.eqOn_of_preconnected_of_eventuallyEq hWAnalytic (convex_halfSpace_re_gt (1 / 2)).isPreconnected
       (show (1 / 2 : ℝ) < (2 : ℂ).re by norm_num) hDSlopeEventuallyEqW
   have hDSlopeNeZero : ∀ s : ℂ, 1 / 2 < s.re → dslope H 0 s ≠ 0 := fun s hs => by
     rw [heq hs]
-    exact hWZeta s hs
+    exact hWNeZero s hs
   have hrefl : ∀ s : ℂ, 0 < s.re → s.re < 1 / 2 → dslope H 0 s = 0 →
       dslope H 0 (1 - s) = 0 := by
     intro s hs hs' h

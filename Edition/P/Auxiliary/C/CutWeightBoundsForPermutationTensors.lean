@@ -1,6 +1,6 @@
 /- Reading edition
-Factors the tensor sum with prescribed activity coordinates over involution orbits and
-combines fixed-point and two-element orbit estimates into a global cut weight bound.
+Under card J ≤ 2^k, 0 ≤ γ, LocalExpansionData, and EncodesPermutation, factors the
+α-restricted combinedTensor sum over orbits and averages sides for CutRankBound.
 -/
 
 module
@@ -31,7 +31,7 @@ def CycleLabelDecomposition.restrictedOrbitFactor (C : CycleLabelDecomposition �
     (MaskPayloadIndex (Bool ⊕ R) w ⊕ Bool × L → F) → LaurentPoly) (α : J × BoxRow (Bool ⊕ R) → F)
     (X : J × Bool → Bool × L → F) (r : J × Bool) : LaurentPoly :=
   ∑ μ, (indicator2 (C.matchesActivity α r μ) * if C.partner2 r = r then 1 else indicator2 (C.matchesActivity α
-      (C.partner2 r) μ)) * C.point2 A X r μ
+      (C.partner2 r) μ)) * C.orbitFactor A X r μ
 def endpointCutWeight (c : J → Option (Bool × Fin τ) → F) (l w : ℕ) (γ : ℝ) (α : J × BoxRow (Bool ⊕ R) → F) (r : J × Bool) : ℝ :=
   (if c r.1 none = 1 then 1 else 0 : ℝ) * (l + 5 / 2 * w) - wt (fun o => α (r.1, .inr (r.2, o))) * w / 2 +
     γ * wt fun b => α (r.1, .inr (r.2, some (.inl b)))
@@ -39,7 +39,7 @@ def endpointCutWeight (c : J → Option (Bool × Fin τ) → F) (l w : ℕ) (γ 
 lemma restricted_sum_eq_orbit_product_sum (hk : card J ≤ 2 ^ k) (h2 : RespectsMask A) (h : EncodesPermutation c π)
     (C : CycleLabelDecomposition π) (α : J × BoxRow (Bool ⊕ R) → F) (x) :
     ∑ y, indicator2 (∀ j, y (j, .inl (.inl true)) = α j) * (combinedTensor e₁ e₂ e₃ A c x y * pairConsistencyIndicator y) =
-      indicator2 (∀ j b, c j none = α (j, .inl b)) * ∑ v, ∏ r : C.DegreeCompatible, C.restrictedOrbitFactor A α (spliceInputs x v) r := by
+      indicator2 (∀ j b, c j none = α (j, .inl b)) * ∑ v, ∏ r : C.OrbitRep, C.restrictedOrbitFactor A α (spliceInputs x v) r := by
   rw [weighted_sum_eq_sum_orbit_products e₁ e₂ e₃ hk h2 h C, mul_sum]
   refine sum_congr rfl fun v _ => ?_
   simp only [CycleLabelDecomposition.restrictedOrbitFactor, ← sum_prod_pi, mul_sum]
@@ -66,30 +66,30 @@ variable {Λ : Type} {sd : Λ → Bool} {vr : J × Bool → Bool × L → Λ} {�
 
 lemma orbit_cut_zero_of_same_side (C : CycleLabelDecomposition π) {t : Bool} (h0 : ∀ q, sd (vr r q) = t) (h1 : ∀ q,
     sd (vr (C.partner2 r) q) = t) :
-    CutOutInWeight2 sd 0 fun z => C.restrictedOrbitFactor A α (fun p q => z (vr p q)) r := by
-  refine .compare_of_coordinate_dependence t fun z z' e => ?_
+    CutRankBound sd 0 fun z => C.restrictedOrbitFactor A α (fun p q => z (vr p q)) r := by
+  refine .of_one_side t fun z z' e => ?_
   have : ∀ b q, z (vr (cond b (C.partner2 r) r) q) = z' (vr (cond b (C.partner2 r) r) q) := by
     rintro (_ | _) q; exacts [e _ (h0 q), e _ (h1 q)]
-  simp only [CycleLabelDecomposition.restrictedOrbitFactor, CycleLabelDecomposition.point2, this, fun q => e _ (h0 q)]
+  simp only [CycleLabelDecomposition.restrictedOrbitFactor, CycleLabelDecomposition.orbitFactor, this, fun q => e _ (h0 q)]
 
 lemma fixed_orbit_cut_bound (hGammaNonneg5 : 0 ≤ γ) (C : CycleLabelDecomposition π) (n : C.partner2 r = r)
     (h0 : ∀ q, sd (vr r q) = (decide (c r.1 none = 1) && q.1)) :
-    CutOutInWeight2 sd (endpointCutWeight c (card L) w γ α r) fun z => C.restrictedOrbitFactor A α (fun p q => z (vr p q)) r := by
+    CutRankBound sd (endpointCutWeight c (card L) w γ α r) fun z => C.restrictedOrbitFactor A α (fun p q => z (vr p q)) r := by
   have n' := (C.partner_fixed_iff r).1 n
   by_cases t : ∀ o, 0 = α (r.1, .inr (r.2, o))
   swap
-  · exact CutOutInWeight2.topPath.congr fun z => by simp [CycleLabelDecomposition.restrictedOrbitFactor,
+  · exact CutRankBound.zeroTensor.congr fun z => by simp [CycleLabelDecomposition.restrictedOrbitFactor,
       CycleLabelDecomposition.matchesActivity, n', t]
-  refine ((CutOutInWeight2.abelianProd fun i => CutOutInWeight2.coord_eq_indicator (vr r (false, i)) (vr r (true,
+  refine ((CutRankBound.finProd fun i => CutRankBound.coord_eq_indicator (vr r (false, i)) (vr r (true,
       i))).mono ?_).congr fun z => ?_
   · by_cases u : c r.1 none = 1 <;> simp [endpointCutWeight, h0, ← t, wt, u]
   · simp [CycleLabelDecomposition.restrictedOrbitFactor, CycleLabelDecomposition.matchesActivity,
-      CycleLabelDecomposition.point2, n, n', ← t, bool_indicator_and, prod_boolIndicator]
+      CycleLabelDecomposition.orbitFactor, n, n', ← t, bool_indicator_and, prod_boolIndicator]
 
 lemma moved_orbit_cut_bound (h : LocalExpansionData D i p γ A) (hc : EncodesPermutation c π) (C :
     CycleLabelDecomposition π) (n : C.partner2 r ≠ r)
     (h0 : ∀ b q, sd (vr (cond b (C.partner2 r) r) q) = q.1) :
-    CutOutInWeight2 sd (endpointCutWeight c (card L) w γ α r + endpointCutWeight c (card L) w γ α (C.partner2 r))
+    CutRankBound sd (endpointCutWeight c (card L) w γ α r + endpointCutWeight c (card L) w γ α (C.partner2 r))
       fun z => C.restrictedOrbitFactor A α (fun p q => z (vr p q)) r := by
   have n0 : C.σ r.2 r.1 ≠ r.1 := mt (C.partner_fixed_iff r).2 n
   have n1 : C.σ (C.partner2 r).2 (C.partner2 r).1 ≠ (C.partner2 r).1 := mt (C.partner_fixed_iff _).2
@@ -98,7 +98,7 @@ lemma moved_orbit_cut_bound (h : LocalExpansionData D i p γ A) (hc : EncodesPer
   by_cases t : (∀ o : Option _, α (r.1, .inr (r.2, o)) = o.elim 1 a) ∧
     ∀ o : Option _, α ((C.partner2 r).1, .inr ((C.partner2 r).2, o)) = o.elim 1 a
   swap
-  · refine CutOutInWeight2.topPath.congr fun z => sum_eq_zero fun μ _ => mul_eq_zero_of_left (by_contra fun e => t ?_) _
+  · refine CutRankBound.zeroTensor.congr fun z => sum_eq_zero fun μ _ => mul_eq_zero_of_left (by_contra fun e => t ?_) _
     rw [if_neg n, indicator_mul] at e
     obtain ⟨a0, a1⟩ := of_indicator_ne_zero e
     simp only [CycleLabelDecomposition.matchesActivity, bool_indicator_of_true n0, bool_indicator_of_true n1, one_mul] at a0 a1
@@ -115,17 +115,17 @@ lemma moved_orbit_cut_bound (h : LocalExpansionData D i p γ A) (hc : EncodesPer
     have wo : wt (fun o : Option _ => o.elim 1 a) = 1 + wt a := by
       rw [wt, wt, card_filter, card_filter, Fintype.sum_option]; rfl
     simp only [Bool.cond_true, Bool.cond_false] at u0 u1
-    simp only [endpointCutWeight, u0, u1, t.1, t.2, wo, ite_true, Option.elim_some, hWitness]
+    simp only [endpointCutWeight, u0, u1, t.1, t.2, wo, ite_true, Option.elim_some, selectorWeight]
     push_cast; ring
-  · simp only [CycleLabelDecomposition.restrictedOrbitFactor, CycleLabelDecomposition.point2, if_neg n,
+  · simp only [CycleLabelDecomposition.restrictedOrbitFactor, CycleLabelDecomposition.orbitFactor, if_neg n,
       indicator_mul, am, sum_sum_type_fun (U := Bool ⊕ R), Sum.elim_inl, ← mul_sum, sum_indicator_eq_mul_right]
 end
 
 lemma orbit_product_sum_cut_bound (hk : card J ≤ 2 ^ k) (hGammaNonneg5 : 0 ≤ γ) (h : LocalExpansionData D i p γ A)
     (hc : EncodesPermutation c π) (C : CycleLabelDecomposition π)
     (α : J × BoxRow (Bool ⊕ R) → F) (s : Bool) :
-    CutOutInWeight2 (fun q : J × Bool × L => decide (c q.1 none = 1) && q.2.1) (∑ j, endpointCutWeight c (card L) w γ α (j, s))
-      fun x => ∑ v, ∏ r : C.DegreeCompatible, C.restrictedOrbitFactor A α (spliceInputs x v) r := by
+    CutRankBound (fun q : J × Bool × L => decide (c q.1 none = 1) && q.2.1) (∑ j, endpointCutWeight c (card L) w γ α (j, s))
+      fun x => ∑ v, ∏ r : C.OrbitRep, C.restrictedOrbitFactor A α (spliceInputs x v) r := by
   let sd := Sum.elim (fun q : J × Bool × L => decide (c q.1 none = 1) && q.2.1)
     fun q : J × L => decide (c q.1 none = 1) && !s
   let vr := fun (p : J × Bool) (q : Bool × L) =>
@@ -133,7 +133,7 @@ lemma orbit_product_sum_cut_bound (hk : card J ≤ 2 ^ k) (hGammaNonneg5 : 0 ≤
   let cs := fun p : J × Bool => if p.2 = s then endpointCutWeight c (card L) w γ α p else 0
   have side : ∀ p q, sd (vr p q) = (decide (c p.1 none = 1) && if p.2 = s then q.1 else p.2) := by
     rintro ⟨j, _ | _⟩ ⟨_ | _, i⟩ <;> cases s <;> simp [sd, vr]
-  have hPartnerSum : ∀ r : C.DegreeCompatible, CutOutInWeight2 sd (cs r + if C.partner2 r = r then 0 else cs (C.partner2 r))
+  have hPartnerSum : ∀ r : C.OrbitRep, CutRankBound sd (cs r + if C.partner2 r = r then 0 else cs (C.partner2 r))
       fun z => C.restrictedOrbitFactor A α (fun p q => z (vr p q)) r := fun ⟨r, _⟩ => by
     have hPartnerSnd : (C.partner2 r).2 = r.2 := rfl
     by_cases e : r.2 = s <;> by_cases n : C.partner2 r = r <;> simp only [cs, hPartnerSnd, e, n, ite_true, ite_false, add_zero]
@@ -145,7 +145,7 @@ lemma orbit_product_sum_cut_bound (hk : card J ≤ 2 ^ k) (hGammaNonneg5 : 0 ≤
       have u1 := moved_endpoints_active hc C n true
       simp only [Bool.cond_true, Bool.cond_false] at u0 u1
       exact orbit_cut_zero_of_same_side C (t := r.2) (fun q => by simp [side, e, u0]) fun q => by simp [side, e, u1, hPartnerSnd]
-  refine ((CutOutInWeight2.sum2 _ (CutOutInWeight2.abelianProd hPartnerSum)).mono (le_of_eq ?_)).congr fun x => ?_
+  refine ((CutRankBound.sum2 _ (CutRankBound.finProd hPartnerSum)).mono (le_of_eq ?_)).congr fun x => ?_
   · have : ∑ p, cs p = ∑ j, endpointCutWeight c (card L) w γ α (j, s) := by simp [cs, Fintype.sum_prod_type]
     rw [← this, sum_pair C.partner_orientation_spec cs]
     exact sum_congr (by ext; simp) fun _ _ => by congr
@@ -155,14 +155,14 @@ lemma orbit_product_sum_cut_bound (hk : card J ≤ 2 ^ k) (hGammaNonneg5 : 0 ≤
 theorem restricted_tensor_cut_bound (hk : card J ≤ 2 ^ k) (hGammaNonneg5 : 0 ≤ γ) (h : LocalExpansionData D i p γ A)
     (hc : EncodesPermutation c π)
     (α : J × BoxRow (Bool ⊕ R) → F) :
-    CutOutInWeight2 (fun q : J × Bool × L => decide (c q.1 none = 1) && q.2.1)
+    CutRankBound (fun q : J × Bool × L => decide (c q.1 none = 1) && q.2.1)
       (wt (c · none) * (card L + 3 * w) - wt α * w / 4 +
         γ * wt fun r : J × Bool × Bool => α (r.1, .inr (r.2.1, some (.inl r.2.2))))
       fun x => ∑ y, indicator2 (∀ j, y (j, .inl (.inl true)) = α j) * (combinedTensor e₁ e₂ e₃ A c x y * pairConsistencyIndicator y) := by
   obtain ⟨C⟩ := exists_permutation_certificate π
   by_cases q : ∀ j b, c j none = α (j, .inl b)
   swap
-  · exact CutOutInWeight2.topPath.congr fun x => by rw [restricted_sum_eq_orbit_product_sum e₁ e₂ e₃ hk h.mask hc C,
+  · exact CutRankBound.zeroTensor.congr fun x => by rw [restricted_sum_eq_orbit_product_sum e₁ e₂ e₃ hk h.mask hc C,
       bool_indicator_of_false q, zero_mul]
   have total : ∑ j, endpointCutWeight c (card L) w γ α (j, false) + ∑ j, endpointCutWeight c (card L) w γ α (j, true) =
       2 * (wt (c · none) * (card L + 3 * w) - wt α * w / 4) +

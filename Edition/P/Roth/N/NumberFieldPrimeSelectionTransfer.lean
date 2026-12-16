@@ -31,11 +31,11 @@ def NumberFieldWittVanishingBound (d : ℕ) (ι κ : Type) [Fintype ι] [Fintype
 
 def UniformPrimeSelectionBound (B : ℕ → ℕ) : Prop :=
   ∀ (d : ℕ) (ι κ : Type) [Fintype ι] [Fintype κ] (n s k : ℕ), Fintype.card ι ≤ k → Fintype.card κ ≤ k →
-    d ≤ k → 0 < n → n ≤ k → s ≤ k → NumberFieldPrimeSelectionBound d ι κ n s k (B k) (B k)
+    d ≤ k → 0 < n → n ≤ k → s ≤ k → NumberFieldPrimeSelectionVanishing d ι κ n s k (B k) (B k)
 
 def PrimeSelectionTransferFiveMulSq : Prop :=
   ∀ (d : ℕ) (ι κ : Type) [Fintype ι] [Fintype κ] (n s k J₀ Q : ℕ), 0 < k →
-    NumberFieldPrimeSelectionBound d ι κ n s (5 * k ^ 2) J₀ Q → NumberFieldWittVanishingBound d ι κ n s k J₀ Q
+    NumberFieldPrimeSelectionVanishing d ι κ n s (5 * k ^ 2) J₀ Q → NumberFieldWittVanishingBound d ι κ n s k J₀ Q
 
 def importedKappa31 (B growthBound2 : ℕ → ℕ) (k : ℕ) : ℕ := (B (growthBound2 k) + 1) * (growthBound2 k + 1)
 

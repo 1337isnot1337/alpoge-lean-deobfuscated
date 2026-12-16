@@ -10,7 +10,7 @@ open MeasureTheory ProbabilityTheory
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open ArithmeticCore.E (extendedGroupLaw)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 

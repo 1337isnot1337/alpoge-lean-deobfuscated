@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that a unit coordinate update preserves nondegeneracy and combines prime power laws
-with a Gram bound to control distance and norm.
+Shows rowOp preserves Uniform2. By CoordinateUpdateGramBound near a perfectFieldFiltration,
+lower-bounds pairing2 and bounds norm2 x and dist of x/k to ζ updatedE a.
 -/
 
 import P.ExplicitBounds.T.TranslatedIntegralSupportFamilies
@@ -12,14 +12,14 @@ noncomputable section
 
 namespace ArithBounds.CoordinateTranslation
 
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithBounds.TowerApproximation2
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithBounds.TowerApproximation2
 
 private theorem nondegenerate_coordinate_update {p : ℕ} [Fact p.Prime] [NeZero p] {n : ℕ} {σ : Type} [Fintype σ]
     [DecidableEq σ] {E : σ → SampleDomain → ZMod (p ^ n)} (hE : Uniform2 fun ω α => E α ω) {α γ : σ}
-    (hNonzero : α ≠ γ) {b : ZMod (p ^ n)} (hb : IsUnit b) (c : ZMod (p ^ n)) :
+    (hNe : α ≠ γ) {b : ZMod (p ^ n)} (hb : IsUnit b) (c : ZMod (p ^ n)) :
     Uniform2 fun ω δ => Function.update E α (fun ω => b * E α ω + c * E γ ω) δ ω := by
   convert hE.comp (PrimeCoordinates.uniform_fibers_surjective_add_hom (ModularEquidistribution.rowOp α γ b c)
-    (ModularEquidistribution.rowOp_surjective hNonzero hb c)) using 1
+    (ModularEquidistribution.rowOp_surjective hNe hb c)) using 1
   funext ω δ
   by_cases hδ : δ = α
   · subst hδ
@@ -40,12 +40,12 @@ def coordinateUpdateEstimates : Prop :=
     let updatedE := Function.update E α fun ω => (s₂ : ZMod (p ^ n)) * E α ω + (s₁ : ZMod (p ^ n)) * E γ ω
     let r := norm2 (ζ E a)
     let δ := k * e₀ + b
-    let μ := mass2 n κ (fun j => a (α, j)) - mass2 n κ (fun j => a (γ, j)) + e
+    let μ := weightedLevelMass n κ (fun j => a (α, j)) - weightedLevelMass n κ (fun j => a (γ, j)) + e
     k * r ^ 2 - μ - δ * r ≤ pairing2 x (ζ updatedE a) ∧ dist ((k : ℝ≥0)⁻¹ • x) (ζ updatedE a) ≤ δ / k + √(2 * μ / k) ∧
       norm2 x ≤ k * r + δ
 
 theorem coordinate_update_estimates : coordinateUpdateEstimates := by
-  intro p _ _ W n ζ κ κ₁ l σ _ _ α γ a k e e₀ b E N s₁ s₂ u x hζ hcb hn hNonzero hk hE hN hs₂ hu hx
+  intro p _ _ W n ζ κ κ₁ l σ _ _ α γ a k e e₀ b E N s₁ s₂ u x hζ hcb hn hNe hk hE hN hs₂ hu hx
   dsimp only
   have hCastNeZero2 : ((s₂ : ℤ) : ZMod p) ≠ 0 := by
     rwa [Ne, ZMod.intCast_zmod_eq_zero_iff_dvd]
@@ -59,8 +59,8 @@ theorem coordinate_update_estimates : coordinateUpdateEstimates := by
   simp only [ClassWordReduction.reduce_prime_pow_int_cast hn] at bound
   have hUpdate : ∀ v, Uniform2 fun ω δ =>
       Function.update E α (fun ω => E α ω + (N v : ZMod (p ^ n)) * E γ ω) δ ω := fun v => by
-    simpa only [one_mul] using nondegenerate_coordinate_update hE hNonzero isUnit_one (N v : ZMod (p ^ n))
-  have hReduce := ClassWordReduction.frame_norm_eq_of_nondegenerate hζ (nondegenerate_coordinate_update hE hNonzero hunit
+    simpa only [one_mul] using nondegenerate_coordinate_update hE hNe isUnit_one (N v : ZMod (p ^ n))
+  have hNormEq := ClassWordReduction.norm_eq_of_uniform hζ (nondegenerate_coordinate_update hE hNe hunit
       (s₁ : ZMod (p ^ n))) hE a
   set z : Fin k → W.M.F := fun v =>
     ζ (Function.update E α fun ω => E α ω + (N v : ZMod (p ^ n)) * E γ ω) a
@@ -69,18 +69,18 @@ theorem coordinate_update_estimates : coordinateUpdateEstimates := by
   have hinj : Function.Injective fun v => residueProjectivePoint (N v : ZMod p) :=
     ClassWordReduction.residue_point_injective.comp hN
   have hNormLe5 : norm2 h ≤ k * norm2 (ζ E a) := (dist_and_norm_charPGlued_le W.mass p hinj z z s).2.trans_eq <| by
-    simp [z, ClassWordReduction.frame_norm_eq_of_nondegenerate hζ (hUpdate _) hE a]
+    simp [z, ClassWordReduction.norm_eq_of_uniform hζ (hUpdate _) hE a]
   have hsum : ∑ v, dist (u v) (z v) ≤ k * e₀ :=
     (Finset.sum_le_sum fun v _ => hu v).trans_eq (by simp)
   have hDistLe : dist x h ≤ k * e₀ + b := by
     linarith [(dist_and_norm_charPGlued_le W.mass p hinj u z s).1,
       dist_triangle x (perfectFieldFiltration (K := AlgebraicClosure (ZMod p)) p (fun v => residueProjectivePoint (N v : ZMod p)) u s) h]
-  have hip : k * norm2 (ζ E a) ^ 2 - (mass2 n κ (fun j => a (α, j)) - mass2 n κ (fun j => a (γ, j)) + e)
+  have hip : k * norm2 (ζ E a) ^ 2 - (weightedLevelMass n κ (fun j => a (α, j)) - weightedLevelMass n κ (fun j => a (γ, j)) + e)
       ≤ pairing2 h (ζ (Function.update E α fun ω =>
         (s₂ : ZMod (p ^ n)) * E α ω + (s₁ : ZMod (p ^ n)) * E γ ω) a) := by
     linarith
-  have hClassWord := ClassWordReduction.gram_and_dist_of_near_multiple hk hNormLe5 hReduce hip hDistLe
-  refine ⟨hClassWord.1, hClassWord.2, ?_⟩
+  have hGramDist := ClassWordReduction.gram_and_dist_of_near_multiple hk hNormLe5 hNormEq hip hDistLe
+  refine ⟨hGramDist.1, hGramDist.2, ?_⟩
   have hx₀ : norm2 x = dist x 0 := rfl
   have hh₀ : norm2 h = dist h 0 := rfl
   linarith [dist_triangle x h 0]

@@ -28,7 +28,7 @@ end EvaluationGraphDegreeBound
 open EvaluationGraphDegreeBound in
 theorem evaluation_graph_degree_bound : EvaluationGraphDegreeBound := by
   intro A ι κ _ _ _ _ t Λ hΛ
-  set X := SupportReduction.evalGraphClosure (intMatrixCast A.F t) Λ
+  set X := SupportReduction.graphSubspace (intMatrixCast A.F t) Λ
   have hX : A.B.toEquivariantModel.Generated X :=
     SubmoduleModel.Generated.inf (SubmoduleModel.Generated.blockSum (SubmoduleModel.Generated.top ι) hΛ) (SubmoduleModel.Generated.comap _ (SubmoduleModel.Generated.bot κ))
   have cut := A.dg.cut X hX

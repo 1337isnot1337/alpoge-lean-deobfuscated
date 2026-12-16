@@ -15,7 +15,7 @@ namespace DynamicalHeightDescent.M.Approx4
 open ValuationHeights3 ValuationHeights3.M.Approx4
 variable [HeightEliminationData]
 attribute [local irreducible] SupplementaryConsequences.slotDegree
-open MvPolynomial BoundContext E291425 DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta SupplementaryConsequences.C.Construction16
+open MvPolynomial BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta SupplementaryConsequences.C.Construction16
 open SupplementaryConsequences.C (left_supplement_of_base)
 open Fintype (card)
 noncomputable section

@@ -14,7 +14,7 @@ import P.Auxiliary.A.AuxiliarySummandShearComparison
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open GrowthScale Density2
 
@@ -280,4 +280,4 @@ theorem tendsto_family_error_zero (n : ℕ) : Tendsto (secondErrorBound n) atTop
   convert h4 using 2
   simp
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

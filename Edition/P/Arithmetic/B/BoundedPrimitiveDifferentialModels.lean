@@ -22,7 +22,7 @@ theorem NodalParameterChange.valuation_eq_one_of_inv_le_one2 {F : Type} [Field F
 
 theorem NodalParameterChange.finish (h : HypChangeOfDerivations) {K L : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field L]
     [Algebra K L] [hasGraphSizeBound K L] {W : ValuationSubring K} (hW : ∀ q : ℚ, (q : K) ∈ W) {f : L} {m : ℕ}
-    {Q : Fin m → Place2 K L} (ν : MarkedReductionData W f Q) (c : Preliminaries5 W f) {x₀ x₁ : L} (hx₀ : x₀ ∈ combinedStageValue c.D) (hx₁ : x₁ ∈ combinedStageValue c.D)
+    {Q : Fin m → Place2 K L} (ν : MarkedReductionData W f Q) (c : Preliminaries5 W f) {x₀ x₁ : L} (hx₀ : x₀ ∈ riemannRochSpace c.D) (hx₁ : x₁ ∈ riemannRochSpace c.D)
     (m₀ : ∀ V ∈ residualTranscendenceLocus W f, x₀ ∈ V.V) (m₁ : ∀ V ∈ residualTranscendenceLocus W f, x₁ ∈ V.V) {α β : ResidueField W} (hα : α ≠ 1)
     (hβ : β ≠ 1) {τ : ∀ V : ResidualTranscendentalValuation L W, Place2 (ResidueField W) V.residueField4 → V.residueField4}
     (hz : ∀ V ∈ residualTranscendenceLocus W f, IsAdaptedSectionPair (c.E V) (spec ν V) (τ V) α β (V.reduce2 x₀) (V.reduce2 x₁)) :
@@ -123,7 +123,7 @@ theorem primitive_model_of_change_of_derivations (h : HypChangeOfDerivations) : 
     have : ν.componentBranchCount V ≤ ν.formally_smooth_special_fiber V := le_add_of_nonneg_right (Nat.cast_nonneg _)
     have : 0 ≤ ν.componentBranchCount V := Nat.cast_nonneg _
     omega
-  have glue : ∀ (s : ∀ V : ResidualTranscendentalValuation L W, V.residueField4) (a : ResidueField W), (∀ V ∈ residualTranscendenceLocus W f, s V ∈ combinedStageValue (c.E V)) →
+  have glue : ∀ (s : ∀ V : ResidualTranscendentalValuation L W, V.residueField4) (a : ResidueField W), (∀ V ∈ residualTranscendenceLocus W f, s V ∈ riemannRochSpace (c.E V)) →
       (∀ V ∈ residualTranscendenceLocus W f, ∀ P ∈ spec ν V, P.ev (s V / τ V P) = a) → c.IsCompatibleSection s := by
     intro s a hs ha
     refine ⟨hs, fun b b' hb hb' e => ?_⟩

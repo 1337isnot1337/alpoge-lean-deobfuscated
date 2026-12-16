@@ -174,7 +174,7 @@ theorem membership_of_sheared_support : membershipOfShearedSupport := by
         rw [← hEvalRel]
         unfold auxRelationSpace relationSpace
         refine Submodule.mem_map.2 ⟨monomial (Finsupp.mapDomain embedCurvePolynomial A) 1, Submodule.mem_inf.2 ⟨?_, ?_⟩, rfl⟩
-        · exact mem_weightedDegGeOne.2 fun b hb => by
+        · exact mem_weightAtLeast_iff.2 fun b hb => by
             rw [Finset.mem_singleton.1 (support_monomial_subset hb), index_weight_map_relation_coord, hIndexEq6]; exact hz
         · refine monomial_one_mem_weightAtMost _ _ ?_
           rw [index_weight_map_relation_coord]

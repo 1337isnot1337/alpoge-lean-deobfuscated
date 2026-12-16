@@ -111,7 +111,7 @@ theorem x_pow_mem_weight_at_most {ω : ι → ℝ} {γ : ℝ} (v : CoordIndex fu
 
 theorem X_pow_mem_weight_at_least {ω : ι → ℝ} {γ : ℝ} (v : CoordIndex fun _ : ι => 2) (k : ℕ) (h : γ ≤ k * (ω v.1.1 * coordWeight p v)) :
     (X v ^ k : CombinationSystem p 2 ι) ∈ weightAtLeast p _ (PrimeFieldClosure p) ω γ := by
-  rw [mem_weightedDegGeOne]; intro a ha
+  rw [mem_weightAtLeast_iff]; intro a ha
   rw [X_pow_eq_monomial] at ha
   rw [Finset.mem_singleton.1 (support_monomial_subset ha), multiIndexWeight_single]; exact h
 

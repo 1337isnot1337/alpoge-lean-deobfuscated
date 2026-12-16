@@ -47,9 +47,9 @@ variable {R : Type} [CommRing R] {M : SubmoduleModel R} {n : Type} [Fintype n] {
 def powerBase (n : Type) [Fintype n] (U : M.Sub Unit) : (M.power2 n).Sub Unit := flat.symm (U.pow (Unit × n))
 
 theorem flat_powerBase_pow (U : M.Sub Unit) : flat ((powerBase n U).pow ι) = U.pow (ι × n) := by
-  refine Sub.ext fun x => mem_flat.trans <| (Sub.mem_step_iff_fixed (M := M.power2 n) (x := fun i k => x (i, k))).trans ?_
-  refine (forall_congr' fun i => (mem_flat_symm (B := U.pow (Unit × n))).trans Sub.mem_step_iff_fixed).trans ?_
-  exact Iff.trans ⟨fun h (p : ι × n) => h p.1 ((), p.2), fun h i (p : Unit × n) => h (i, p.2)⟩ Sub.mem_step_iff_fixed.symm
+  refine Sub.ext fun x => mem_flat.trans <| (Sub.mem_pow (M := M.power2 n) (x := fun i k => x (i, k))).trans ?_
+  refine (forall_congr' fun i => (mem_flat_symm (B := U.pow (Unit × n))).trans Sub.mem_pow).trans ?_
+  exact Iff.trans ⟨fun h (p : ι × n) => h p.1 ((), p.2), fun h i (p : Unit × n) => h (i, p.2)⟩ Sub.mem_pow.symm
 
 theorem flat_blockSum (A : (M.power2 n).Sub ι) (B : (M.power2 n).Sub κ) :
     flat (A.blockSum B) = ((flat A).blockSum (flat B)).comap2 (selectionMatrix R (Equiv.sumProdDistrib ι κ n).symm) := by

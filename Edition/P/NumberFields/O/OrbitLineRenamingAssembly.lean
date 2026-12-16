@@ -13,7 +13,7 @@ section
 open Filter
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector)
 
 namespace SwapFixesTorusLimit
@@ -44,16 +44,16 @@ theorem modularAction_swap_hyp_zero {s : LinearGroup p m} {i a : ℕ} (hs : IsSw
 
 variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ}
 
-theorem limitSmul_swap_coordGrading (X : TorusOrbits m Ω κ) {s : LinearGroup p m} {i a : ℕ} (hs : IsSwapGenerator s i) (ha0 : a ≠ 0)
+theorem limitSmul_swap_coordGrading (X : EquivariantGaussianEmbedding m Ω κ) {s : LinearGroup p m} {i a : ℕ} (hs : IsSwapGenerator s i) (ha0 : a ≠ 0)
     (hai : a ≠ i) :
     X.actGrading s (X.coordGrading a) = X.coordGrading a := by
   refine GradingRep.ext ?_ ?_
-  · change X.act.toFiltration3 s (X.coordGrading a).up = (X.coordGrading a).up
-    rw [X.coordGrading_up, X.hEquivariant s _ (.inl (Submodule.fg_span_singleton _)), toFamily2, act_span,
+  · change X.act.actOnFiltration s (X.coordGrading a).up = (X.coordGrading a).up
+    rw [X.coordGrading_up, X.hEquivariant s _ (.inl (Submodule.fg_span_singleton _)), spanSingleton, act_span,
         Set.image_singleton,
       swap_fixes_other_basis hs ha0 hai]
-  · change X.act.toFiltration3 s (X.coordGrading a).down2 = (X.coordGrading a).down2
-    rw [X.coordGrading_down, X.hEquivariant s _ (.inr (SupportedCoordinates.hyp_of_cofinite a)), modularAction_swap_hyp_zero hs ha0 hai]
+  · change X.act.actOnFiltration s (X.coordGrading a).down2 = (X.coordGrading a).down2
+    rw [X.coordGrading_down, X.hEquivariant s _ (.inr (SupportedCoordinates.isCofinite_hyp a)), modularAction_swap_hyp_zero hs ha0 hai]
 
 end SwapFixesTorusLimit
 
@@ -82,15 +82,15 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 def SwappedLineLaw : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ)
-    (X : TorusOrbits m Ω κ) (Λ : WittOrbitLines X) (s : LinearGroup p m) (i : ℕ)
+    (X : EquivariantGaussianEmbedding m Ω κ) (Λ : WittOrbitLines X) (s : LinearGroup p m) (i : ℕ)
   (v : WittCoordinates3 p) (j : ℕ), IsSwapGenerator s i → v 0 = 0 → v i = 0 → v.IsPrimitive3 → j ≤ m + 1 →
   X.Over {N | compatibleAt 1 i N} (Λ.line v j) ∧
-    (Λ.line v j ⊞₂ X.ζ (linearCombo (basisVector i) (m + 1 - j))) ⊞₂ X.ζ (toFamily2 (basisVector i)) =
-      X.a s • Λ.pt ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v) ⊞₂ X.ζ (toFamily2 (basisVector i))
+    (Λ.line v j ⊞₂ X.ζ (cyclicSubmodule (basisVector i) (m + 1 - j))) ⊞₂ X.ζ (spanSingleton (basisVector i)) =
+      X.a s • Λ.pt ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v) ⊞₂ X.ζ (spanSingleton (basisVector i))
 
 def SwapGeneratorExists : Prop := ∀ (p : ℕ) [Fact p.Prime] (m i : ℕ), ∃ s : LinearGroup p m, IsSwapGenerator s i
 
@@ -107,18 +107,18 @@ def FreshCoordinateFixedByRenaming : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZer
       PrimeCoordinates.SupportedOn {pairIndex p m ι i} x → h • x = x
 
 def BasisLinesSupported : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : ResidueClosureModel p) [W.IsDense]
-    (D : WeightedSupportSystem W) (S : Scheme2 D) (U : Set ℝ) (lam : ℝ≥0)
-  (m : ℕ), IsOpen U → U ⊆ admissibleWindow p → withinBounds p (indicatorWeight U) lam →
+    (D : WeightedSupportSystem W) (S : WindowWeightScheme D) (U : Set ℝ) (lam : ℝ≥0)
+  (m : ℕ), IsOpen U → U ⊆ admissibleWindow p → withinBounds p (identityIndicatorWeight U) lam →
   ∀ (ι : ℕ ↪ ℕ) (i k : ℕ), k ≤ m + 1 →
-    PrimeCoordinates.SupportedOn {pairIndex p m ι i} (S.extendedRep (indicatorWeight U) lam ι (linearCombo (basisVector i : LevelVector p m) k)) ∧
-      PrimeCoordinates.SupportedOn {pairIndex p m ι i} (S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector i : LevelVector p m)))
+    PrimeCoordinates.SupportedOn {pairIndex p m ι i} (S.extendedRep (identityIndicatorWeight U) lam ι (cyclicSubmodule (basisVector i : LevelVector p m) k)) ∧
+      PrimeCoordinates.SupportedOn {pairIndex p m ι i} (S.extendedRep (identityIndicatorWeight U) lam ι (spanSingleton (basisVector i : LevelVector p m)))
 
 def RenamingLineCompatibility : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : ResidueClosureModel p) [W.IsDense]
-    (D : WeightedSupportSystem W) (S : Scheme2 D) (U : Set ℝ) (lam : ℝ≥0)
-  (m : ℕ), IsOpen U → U ⊆ admissibleWindow p → withinBounds p (indicatorWeight U) lam →
+    (D : WeightedSupportSystem W) (S : WindowWeightScheme D) (U : Set ℝ) (lam : ℝ≥0)
+  (m : ℕ), IsOpen U → U ⊆ admissibleWindow p → withinBounds p (identityIndicatorWeight U) lam →
   ∀ (ι : ℕ ↪ ℕ) (h : finiteRenamingGroup) (a a' : LevelVector p m) (j : ℕ), IsPrimitive2 a → IsPrimitive2 a' → j ≤ m + 1 → rename2 h (coordForm ι a) =
       coordForm ι a' →
-    h • S.extendedRep (indicatorWeight U) lam ι (linearCombo a j) = S.extendedRep (indicatorWeight U) lam ι (linearCombo a' j)
+    h • S.extendedRep (identityIndicatorWeight U) lam ι (cyclicSubmodule a j) = S.extendedRep (identityIndicatorWeight U) lam ι (cyclicSubmodule a' j)
 
 def SupportedTeichmullerWords : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (w : WittCoordinates3 p),
   ∃ u : List (LevelVector p m × PrimeFieldClosure p), (∀ l ∈ u, ∃ k, w k ≠ 0 ∧ ∃ c : ℕ, l.1 =
@@ -128,25 +128,25 @@ def SupportedTeichmullerWords : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (
 def SupportedWordApproximation : Prop := teichmullerExpansionModPow → SupportedTeichmullerWords
 
 def SwapRenamingWordCompatibility : Prop := CoordinateFiltrationRenaming → RenamingLineCompatibility → ∀ (p : ℕ) [Fact p.Prime] [NeZero p]
-    (W : ResidueClosureModel p) [W.IsDense] (D : WeightedSupportSystem W) (S : Scheme2 D) (U : Set ℝ) (lam : ℝ≥0)
-  (m : ℕ), IsOpen U → U ⊆ admissibleWindow p → withinBounds p (indicatorWeight U) lam →
-  ∀ (ι : ℕ ↪ ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) (X : TorusOrbits m Ω κ)
+    (W : ResidueClosureModel p) [W.IsDense] (D : WeightedSupportSystem W) (S : WindowWeightScheme D) (U : Set ℝ) (lam : ℝ≥0)
+  (m : ℕ), IsOpen U → U ⊆ admissibleWindow p → withinBounds p (identityIndicatorWeight U) lam →
+  ∀ (ι : ℕ ↪ ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) (X : EquivariantGaussianEmbedding m Ω κ)
   (φ : Ω.toSubmoduleModel.Hom W.M.toSubmoduleModel) (hφ : FiniteRankModel.PreservesDim φ),
-      (∀ N, isTame N → mapFilt hφ (X.ζ N) = S.extendedRep (indicatorWeight U) lam ι N) →
+      (∀ N, isTame N → mapFilt hφ (X.ζ N) = S.extendedRep (identityIndicatorWeight U) lam ι N) →
   ∀ (h : finiteRenamingGroup) (g s : LinearGroup p m) (i E : ℕ) (u : List (LevelVector p m × PrimeFieldClosure p)), IsSwapGenerator s i → i ≠ 0 →
     (∀ l ∈ u, l.1 0 = 0 ∧ l.1 i = 0 ∧ g.1 l.1 0 = 0 ∧ g.1 l.1 i = 0 ∧ rename2 h (coordForm ι l.1) =
         coordForm ι (g.1 l.1)) →
     rename2 h (coordForm ι (basisVector i : LevelVector p m)) = coordForm ι (basisVector i) →
             (∀ x : W.M.F, PrimeCoordinates.SupportedOn {pairIndex p m ι i} x → h • x = x) →
-    h • mapFilt hφ (X.a s • X.scale2 E u) = mapFilt hφ (X.a s • X.scale2 E (u.map fun l => (g.1 l.1, l.2)))
+    h • mapFilt hφ (X.a s • X.levelOrbitPoint E u) = mapFilt hφ (X.a s • X.levelOrbitPoint E (u.map fun l => (g.1 l.1, l.2)))
 
 def RenamingOrbitPointCompatibility : Prop :=
   FiltrationApproximationLaws → SupportedTeichmullerWords → SwapRenamingWordCompatibility → CoordinateFiltrationRenaming → RenamingLineCompatibility → ∀ (p : ℕ) [Fact p.Prime]
-      [NeZero p] (W : ResidueClosureModel p) [W.IsDense] (D : WeightedSupportSystem W) (S : Scheme2 D) (U : Set ℝ) (lam : ℝ≥0)
-  (m : ℕ), IsOpen U → U ⊆ admissibleWindow p → withinBounds p (indicatorWeight U) lam →
-  ∀ (ι : ℕ ↪ ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) (X : TorusOrbits m Ω κ)
+      [NeZero p] (W : ResidueClosureModel p) [W.IsDense] (D : WeightedSupportSystem W) (S : WindowWeightScheme D) (U : Set ℝ) (lam : ℝ≥0)
+  (m : ℕ), IsOpen U → U ⊆ admissibleWindow p → withinBounds p (identityIndicatorWeight U) lam →
+  ∀ (ι : ℕ ↪ ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) (X : EquivariantGaussianEmbedding m Ω κ)
   (φ : Ω.toSubmoduleModel.Hom W.M.toSubmoduleModel) (hφ : FiniteRankModel.PreservesDim φ),
-      (∀ N, isTame N → mapFilt hφ (X.ζ N) = S.extendedRep (indicatorWeight U) lam ι N) →
+      (∀ N, isTame N → mapFilt hφ (X.ζ N) = S.extendedRep (identityIndicatorWeight U) lam ι N) →
   ∀ (O : WittOrbitPoints X) (h : finiteRenamingGroup) (g s : LinearGroup p m) (i : ℕ) (w : WittCoordinates3 p), IsSwapGenerator s i → i ≠ 0 → w 0 =
       0 → w i = 0 →
     g.1 (basisVector 0) = basisVector 0 → modularAction g (hyp 1 0) = hyp 1 0 →
@@ -156,11 +156,11 @@ def RenamingOrbitPointCompatibility : Prop :=
     h • mapFilt hφ (X.a s • O.pt w) = mapFilt hφ (X.a s • O.pt (liftedGeneratorAction g w))
 
 def SupportedStepCancellation : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : ResidueClosureModel p) [W.IsDense]
-    (D : WeightedSupportSystem W) (S : Scheme2 D) (U : Set ℝ) (lam : ℝ≥0)
-  (m : ℕ), IsOpen U → U ⊆ admissibleWindow p → withinBounds p (indicatorWeight U) lam →
-  ∀ (ι : ℕ ↪ ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) (X : TorusOrbits m Ω κ)
+    (D : WeightedSupportSystem W) (S : WindowWeightScheme D) (U : Set ℝ) (lam : ℝ≥0)
+  (m : ℕ), IsOpen U → U ⊆ admissibleWindow p → withinBounds p (identityIndicatorWeight U) lam →
+  ∀ (ι : ℕ ↪ ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p)) (κ : ℝ) (X : EquivariantGaussianEmbedding m Ω κ)
   (φ : Ω.toSubmoduleModel.Hom W.M.toSubmoduleModel) (hφ : FiniteRankModel.PreservesDim φ),
-      (∀ N, isTame N → mapFilt hφ (X.ζ N) = S.extendedRep (indicatorWeight U) lam ι N) →
+      (∀ N, isTame N → mapFilt hφ (X.ζ N) = S.extendedRep (identityIndicatorWeight U) lam ι N) →
   ∀ (i : ℕ) (y : Ω.F) (n : GradingRep W.M), X.Over {N | compatibleAt 1 i N} y →
       PrimeCoordinates.SupportedOn {pairIndex p m ι i} n.up →
     PrimeCoordinates.SupportedOn {pairIndex p m ι i} n.down2 → n.CancelsOnSteps (mapFilt hφ y)
@@ -170,14 +170,14 @@ def RenamingPreservesSteps : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W 
     ∀ (n : GradingRep W.M) (x : W.M.F), h • n.up = n.up → h • n.down2 = n.down2 → n.CancelsOnSteps x → n.CancelsOnSteps (h • x)
 
 def ShiftedLineCancellation : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : ResidueClosureModel p) [W.IsDense]
-    (D : WeightedSupportSystem W) (S : Scheme2 D) (U : Set ℝ) (lam : ℝ≥0)
-  (m : ℕ), IsOpen U → U ⊆ admissibleWindow p → withinBounds p (indicatorWeight U) lam →
+    (D : WeightedSupportSystem W) (S : WindowWeightScheme D) (U : Set ℝ) (lam : ℝ≥0)
+  (m : ℕ), IsOpen U → U ⊆ admissibleWindow p → withinBounds p (identityIndicatorWeight U) lam →
   ∀ (ι : ℕ ↪ ℕ) (i k : ℕ) (x y : W.M.F), k ≤ m + 1 →
     (∀ n : GradingRep W.M, PrimeCoordinates.SupportedOn {pairIndex p m ι i} n.up → PrimeCoordinates.SupportedOn {pairIndex p m ι i} n.down2 →
       n.CancelsOnSteps x ∧ n.CancelsOnSteps y) →
-    (x ⊞₂ S.extendedRep (indicatorWeight U) lam ι (linearCombo (basisVector i : LevelVector p m) k)) ⊞₂ S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector i : LevelVector p m)) =
-      (y ⊞₂ S.extendedRep (indicatorWeight U) lam ι (linearCombo (basisVector i : LevelVector p m) k)) ⊞₂ S.extendedRep (indicatorWeight U) lam ι
-          (toFamily2 (basisVector i : LevelVector p m)) → x = y
+    (x ⊞₂ S.extendedRep (identityIndicatorWeight U) lam ι (cyclicSubmodule (basisVector i : LevelVector p m) k)) ⊞₂ S.extendedRep (identityIndicatorWeight U) lam ι (spanSingleton (basisVector i : LevelVector p m)) =
+      (y ⊞₂ S.extendedRep (identityIndicatorWeight U) lam ι (cyclicSubmodule (basisVector i : LevelVector p m) k)) ⊞₂ S.extendedRep (identityIndicatorWeight U) lam ι
+          (spanSingleton (basisVector i : LevelVector p m)) → x = y
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
 
@@ -187,7 +187,7 @@ end
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 private theorem smul_apply_zero_of_apply_zero {p : ℕ} [Fact p.Prime] {v : WittCoordinates3 p} {l : ℕ} (c : ResidueClosureWittVectors p)
@@ -224,12 +224,12 @@ theorem orbitLineRenaming_of_inputs (eventually_low_gap_top : SwappedLineLaw) (h
     ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v) hs hiNeZero (smul_apply_zero_of_apply_zero _ h0) (smul_apply_zero_of_apply_zero _ hviZero) hg0 hgh
     (fun l hl => ⟨hgi l (apply_ne_zero_of_smul_apply_ne_zero hl), hFinalCondition l (apply_ne_zero_of_smul_apply_ne_zero hl)⟩) hiSpec hfix
   rw [hTransformedSpec] at hLinkedInput
-  have hLevelTame : isTame (linearCombo (basisVector i : LevelVector p m) (m + 1 - j)) := .inl (linePoint_fg _ _)
-  have hBasisSpanTame : isTame (toFamily2 (basisVector i : LevelVector p m)) := .inl (Submodule.fg_span_singleton _)
+  have hLevelTame : isTame (cyclicSubmodule (basisVector i : LevelVector p m) (m + 1 - j)) := .inl (linePoint_fg _ _)
+  have hBasisSpanTame : isTame (spanSingleton (basisVector i : LevelVector p m)) := .inl (Submodule.fg_span_singleton _)
   have on := hBasisLines p W D S U lam m hU hI ok ι i (m + 1 - j) (Nat.sub_le _ _)
   replace e1 := congrArg (mapFilt hφ) e1
   replace e2 := congrArg (mapFilt hφ) e2
-  simp only [mapFilt, FiniteRankModel.isoTransfer_add] at e1 e2
+  simp only [mapFilt, FiniteRankModel.mapFiltration_add] at e1 e2
   rw [← mapFilt, ← mapFilt, ← mapFilt, ← mapFilt, link _ hLevelTame, link _ hBasisSpanTame] at e1 e2
   replace e1 := congrArg (h • ·) e1
   simp only [(hPreservesSteps p W h).1, hfix _ on.1, hfix _ on.2] at e1
@@ -251,16 +251,16 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector)
 
 namespace SwappedLineLaw
 
 variable {p : ℕ} {m : ℕ} {s : LinearGroup p m} {i : ℕ}
 
-theorem survives_swap (hs : IsSwapGenerator s i) (l : ℕ) : PrimeCoordinates.survives s l =
-    PrimeCoordinates.survives 1 (Equiv.swap 0 i l) := by
-  simp only [PrimeCoordinates.survives, hs l]
+theorem survives_swap (hs : IsSwapGenerator s i) (l : ℕ) : PrimeCoordinates.basisImage s l =
+    PrimeCoordinates.basisImage 1 (Equiv.swap 0 i l) := by
+  simp only [PrimeCoordinates.basisImage, hs l]
   rfl
 
 theorem swap_basisVector_zero (hs : IsSwapGenerator s i) : s.1 (basisVector 0) = basisVector i := by
@@ -289,7 +289,7 @@ theorem compatibleAt_swap [Fact p.Prime] (hs : IsSwapGenerator s i) {N : Conditi
   rw [hyp_swap_zero hs, survives_swap hs, Equiv.swap_apply_left] at hSpec
   exact hSpec
 
-variable [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : TorusOrbits m Ω κ}
+variable [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : EquivariantGaussianEmbedding m Ω κ}
 
 theorem mapFilt_act_smul (g : LinearGroup p m) {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {Φ : Ω.toSubmoduleModel.Hom M.toSubmoduleModel} (h : FiniteRankModel.PreservesDim Φ)
     (x : Ω.F) :
@@ -401,15 +401,15 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 private theorem renaming_smul_extendedRep_line {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} [W.IsDense] {D : WeightedSupportSystem W}
-    (S : Scheme2 D)
-    {U : Set ℝ} {lam : ℝ≥0} {m : ℕ} (ok : withinBounds p (indicatorWeight U) lam) (ι : ℕ ↪ ℕ) (h : finiteRenamingGroup) {a : LevelVector p m}
+    (S : WindowWeightScheme D)
+    {U : Set ℝ} {lam : ℝ≥0} {m : ℕ} (ok : withinBounds p (identityIndicatorWeight U) lam) (ι : ℕ ↪ ℕ) (h : finiteRenamingGroup) {a : LevelVector p m}
     (ha : IsPrimitive2 a)
     {j : ℕ} (hj : j ≤ m + 1) :
-    h • S.extendedRep (indicatorWeight U) lam ι (linearCombo a j) = S.G (indicatorWeight U) (m + 1) j (rename2 h (coordForm ι a)) := by
+    h • S.extendedRep (identityIndicatorWeight U) lam ι (cyclicSubmodule a j) = S.G (identityIndicatorWeight U) (m + 1) j (rename2 h (coordForm ι a)) := by
   rw [S.extendedRep_of_fg (linePoint_fg a j), S.finiteBlockFiltration_linePoint ok.pf ha hj, (S.up_symmetric ok.pf hj).eqv h _ (nondegenerate_of_primitive ha)]
 
 theorem renaming_line_compatibility : RenamingLineCompatibility := by

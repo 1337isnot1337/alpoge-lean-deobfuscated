@@ -171,7 +171,7 @@ theorem bounds_of_reduce {σ : Type} [Fintype σ] [DecidableEq σ] {p : ℕ} [Fa
     {E : σ → SampleDomain → ZMod (p ^ n)} {V : σ → SampleDomain → ℤ} (h : Bounds5 τ E V) :
     Bounds5 τ (fun α ω => reduce2 p m (E α ω)) V := by
   refine ⟨?_, fun α => le_trans (AuxiliaryTheory.PrimeCoordinates.FiniteProbability.prob_mono fun ω hω => ?_) (h.2 α)⟩
-  · refine AuxiliaryTheory.EffectiveMixedShimuraModelForm.HenselLift.nondegenerate_surjective_add_map h.1 (fun x α => reduce2 p m (x α)) (fun a b => ?_) (fun y => ?_)
+  · refine AuxiliaryTheory.GrowthScaleModels.HenselLift.nondegenerate_surjective_add_map h.1 (fun x α => reduce2 p m (x α)) (fun a b => ?_) (fun y => ?_)
     · funext α
       exact reduce_add hmn (a α) (b α)
     · refine ⟨fun α => ((y α).val : ZMod (p ^ n)), funext fun α => ?_⟩

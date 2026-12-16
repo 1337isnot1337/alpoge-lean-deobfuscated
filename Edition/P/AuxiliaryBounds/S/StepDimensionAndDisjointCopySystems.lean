@@ -105,27 +105,27 @@ section Power
 variable {K : Type} [Field K] {W : EquivariantModel K}
 
 private theorem sum_eq_topPath {J : Type} [DecidableEq J] (s : Finset J) {x : J → PartitionPath CoordSlot}
-    (hx : ∀ i ∈ s, x i = PartitionPath.topPath) : PartitionPath.sum2 s x = PartitionPath.topPath := by
+    (hx : ∀ i ∈ s, x i = PartitionPath.zeroPath) : PartitionPath.sum2 s x = PartitionPath.zeroPath := by
   induction s using Finset.induction_on with
   | empty => exact PartitionPath.sum_empty2 x
   | insert j s hj ih => rw [PartitionPath.sum_insert2, hx j (Finset.mem_insert_self j s),
       ih fun i hi => hx i (Finset.mem_insert_of_mem hi), PartitionPath.add_zero2]
 
 private theorem sum_eq_foldr {J : Type} [DecidableEq J] (x : J → PartitionPath CoordSlot) (l : List J)
-    (hl : l.Nodup) : PartitionPath.sum2 l.toFinset x = l.foldr (fun j y => (x j).add y) PartitionPath.topPath := by
+    (hl : l.Nodup) : PartitionPath.sum2 l.toFinset x = l.foldr (fun j y => (x j).add y) PartitionPath.zeroPath := by
   induction l with
   | nil => exact PartitionPath.sum_empty2 x
   | cons j l ih => rw [List.toFinset_cons, PartitionPath.sum_insert2, ih hl.of_cons, List.foldr_cons]
 
 private theorem F_foldr_of_disjoint {J : Type} [DecidableEq J] (x : J → PartitionPath CoordSlot) (A : J → Finset CoordSlot)
-    (hx : ∀ j, (x j).Adapted2 (A j)) (hA : Pairwise fun i j => Disjoint (A i) (A j)) (l : List J)
-    (hl : l.Nodup) : W.F (l.foldr (fun j y => (x j).add y) PartitionPath.topPath) =
+    (hx : ∀ j, (x j).AdaptedTo (A j)) (hA : Pairwise fun i j => Disjoint (A i) (A j)) (l : List J)
+    (hl : l.Nodup) : W.F (l.foldr (fun j y => (x j).add y) PartitionPath.zeroPath) =
       (l.map fun j => W.F (x j)).foldr MetricCone.box 0 := by
   induction l with
   | nil => exact W.embed_base_eq_zero
   | cons j l ih =>
     have hj : j ∉ l := (List.nodup_cons.1 hl).1
-    have hFoldAdapted : (l.foldr (fun j y => (x j).add y) PartitionPath.topPath).Adapted2 (l.toFinset.biUnion A) := by
+    have hFoldAdapted : (l.foldr (fun j y => (x j).add y) PartitionPath.zeroPath).AdaptedTo (l.toFinset.biUnion A) := by
       rw [← sum_eq_foldr x l hl.of_cons]
       exact PartitionPath.supported_sum_of_pairwise_disjoint _ x A (fun i _ => hx i) fun i _ k _ ne => hA ne
     have hdisj : Disjoint (A j) (l.toFinset.biUnion A) := Finset.disjoint_biUnion_right _ _ _
@@ -134,7 +134,7 @@ private theorem F_foldr_of_disjoint {J : Type} [DecidableEq J] (x : J → Partit
       List.foldr_cons]
 
 theorem F_sum_of_disjoint {J : Type} (s : Finset J) (x : J → PartitionPath CoordSlot) (A : J → Finset CoordSlot)
-    (h : ∀ j, (x j).Adapted2 (A j)) (hd : Pairwise fun i j => Disjoint (A i) (A j)) :
+    (h : ∀ j, (x j).AdaptedTo (A j)) (hd : Pairwise fun i j => Disjoint (A i) (A j)) :
     W.F (PartitionPath.sum2 s x) = coneSum s fun j => W.F (x j) := by
   classical
   conv_lhs => rw [← Finset.toList_toFinset s]
@@ -142,22 +142,22 @@ theorem F_sum_of_disjoint {J : Type} (s : Finset J) (x : J → PartitionPath Coo
   rfl
 
 theorem sum_univ_eq_single {J : Type} [Fintype J] [DecidableEq J] (j : J) {x : J → PartitionPath CoordSlot}
-    (h : ∀ i ≠ j, x i = PartitionPath.topPath) : PartitionPath.sum2 Finset.univ x = x j := by
+    (h : ∀ i ≠ j, x i = PartitionPath.zeroPath) : PartitionPath.sum2 Finset.univ x = x j := by
   rw [← Finset.insert_erase (Finset.mem_univ j), PartitionPath.sum_insert2,
     sum_eq_topPath _ fun i hi => h i (Finset.ne_of_mem_erase hi), PartitionPath.add_zero2]
 
-theorem F_pow_update {m : ℕ} (c : DisjointCopySystem m) (j : Fin m) {x : PartitionPath CoordSlot} (hx : x.Adapted2 (c.I j)) :
-    W.F (c.pow (Function.update (fun _ => .topPath) j x)) =
+theorem F_pow_update {m : ℕ} (c : DisjointCopySystem m) (j : Fin m) {x : PartitionPath CoordSlot} (hx : x.AdaptedTo (c.I j)) :
+    W.F (c.pow (Function.update (fun _ => .zeroPath) j x)) =
       (NNReal.sqrt (c.q j))⁻¹ • coneSum Finset.univ fun k => c.g j k • W.F x := by
-  have hPowUpdate : c.pow (Function.update (fun _ => PartitionPath.topPath) j x) =
-      (PartitionPath.sum2 Finset.univ fun k => x.move (c.g j k).1).scale_transfer_props (1 / √(c.q j : ℝ)) := by
+  have hPowUpdate : c.pow (Function.update (fun _ => PartitionPath.zeroPath) j x) =
+      (PartitionPath.sum2 Finset.univ fun k => x.move (c.g j k).1).rescaleTime (1 / √(c.q j : ℝ)) := by
     rw [DisjointCopySystem.pow, PartitionPath.list_sum_of_fn_eq_sum, sum_univ_eq_single j fun i hi => ?_]
     · rw [Function.update_self, PartitionPath.list_sum_of_fn_eq_sum]
     · rw [Function.update_of_ne hi, PartitionPath.list_sum_of_fn_eq_sum]
       simp only [PartitionPath.move_zero]
       rw [sum_eq_topPath _ fun _ _ => rfl, PartitionPath.scale_zero2
         (one_div_pos.2 (Real.sqrt_pos.2 (Nat.cast_pos.2 (c.pos i))))]
-  have hMoveAdapted : ∀ k, (x.move (c.g j k).1).Adapted2 (c.I' j k) := fun k =>
+  have hMoveAdapted : ∀ k, (x.move (c.g j k).1).AdaptedTo (c.I' j k) := fun k =>
     hx.move (c.exists_uniform_gram_eq j k) (c.hMove4 j k)
   have hd : Pairwise fun k k' => Disjoint (c.I' j k) (c.I' j k') := fun k k' ne =>
     c.hDisjoint3 (i := ⟨j, k⟩) (j := ⟨j, k'⟩) fun e => ne (by simpa using e)
@@ -200,19 +200,19 @@ theorem matrixStepDim_eq_of_copies {σ : Type} [Fintype σ] {I : σ → Finset C
       (agreeOff (I α)).move (g α k).1 = agreeOff (I' α k))
     (hDisjoint3 : Pairwise fun a b : Σ α, Fin (q α) => Disjoint (I' a.1 a.2) (I' b.1 b.2))
     {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ K) (z : κ → W.M.F × W.M.F) (a : κ → ℝ)
-    (hz : ∀ i, z i = (0, 0) ∨ ∃ α x, PartitionPath.Adapted2 x (I α) ∧
+    (hz : ∀ i, z i = (0, 0) ∨ ∃ α x, PartitionPath.AdaptedTo x (I α) ∧
       z i = (W.F x, (NNReal.sqrt (q α))⁻¹ • coneSum Finset.univ fun k => g α k • W.F x)) :
     matrixStepDim v (fun i => (z i).1) a = matrixStepDim v (fun i => (z i).2) a := by
   classical
   set c := disjointCopySystem hDisjoint7 pos exists_uniform_gram_eq hDisjoint3
-  have hExistsChain : ∀ i, ∃ x : Fin (Fintype.card σ) → PartitionPath CoordSlot, (∀ j, (x j).Adapted2 (c.I j)) ∧
+  have hExistsChain : ∀ i, ∃ x : Fin (Fintype.card σ) → PartitionPath CoordSlot, (∀ j, (x j).AdaptedTo (c.I j)) ∧
       z i = (W.F (PartitionPath.listSum2 (List.ofFn x)), W.F (c.pow x)) := by
     intro i
     rcases hz i with hziZero | ⟨α, x, hx, hzi⟩
-    · refine ⟨fun _ => PartitionPath.topPath, fun _ => PartitionPath.topPath_adapted, ?_⟩
+    · refine ⟨fun _ => PartitionPath.zeroPath, fun _ => PartitionPath.topPath_adapted, ?_⟩
       rw [hziZero, c.pow_and_list_sum_zero.1, c.pow_and_list_sum_zero.2, W.embed_base_eq_zero]
     · obtain ⟨j, rfl⟩ := (Fintype.equivFin σ).symm.surjective α
-      refine ⟨Function.update (fun _ => PartitionPath.topPath) j x, fun j' => ?_, ?_⟩
+      refine ⟨Function.update (fun _ => PartitionPath.zeroPath) j x, fun j' => ?_, ?_⟩
       · by_cases h : j' = j <;> simp [h, PartitionPath.topPath_adapted]
         exact hx
       · rw [hzi, PartitionPath.list_sum_of_fn_eq_sum, sum_univ_eq_single j fun i hi => Function.update_of_ne hi _ _,

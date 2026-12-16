@@ -17,7 +17,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
 namespace AuxiliaryTheory.CoordinateModels
-open EffectiveMixedShimuraModelForm
+open GrowthScaleModels
 
 private theorem nonempty_frame_spread_model (h : HasGaussianFiltrationModel) (R : GrowthScale) : Nonempty (IsAdapted2 frameSpreadPredicate R) := by
   obtain ⟨A⟩ := cone_input_of_imported_model h.some

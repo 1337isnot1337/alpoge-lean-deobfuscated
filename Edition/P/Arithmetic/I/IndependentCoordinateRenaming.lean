@@ -90,7 +90,7 @@ theorem indep_rename_and_pair_restriction : IndepRename := by
       prob (fun ω => E ω = a) * prob (fun ω => E ω = b) := fun a b => by
     rw [← Locality.sum_prob_eq_and_eq_prob (Locality.loc_restrict I) (hLoc a b) (s := Finset.univ) fun _ _ => Finset.mem_univ _,
       Finset.sum_congr rfl fun t _ => triple a b t, ← Finset.sum_mul,
-      Locality.sum_projections_eq_self (Locality.loc_restrict I) fun _ => Finset.mem_univ _, one_mul]
+      Locality.sum_prob_eq_one (Locality.loc_restrict I) fun _ => Finset.mem_univ _, one_mul]
   have hMapEq : ∀ a : Γ, prob (fun ω => rename2 g E ω = a) = prob (fun ω => E ω = a) := fun a =>
     prob_rename g (hind.1.comp (· = a))
   refine ⟨⟨hind.1.rename2 g, hind.1, fun a b => by rw [hJointValue, hMapEq]⟩,
@@ -105,7 +105,7 @@ theorem indep_rename_and_pair_restriction : IndepRename := by
 
 theorem dist_smul_eq_of_indep_renames : IndepDisplacement := by
   intro X _ _ _ Γ E w g g' hfix h1 h2
-  have l : ApproxEqualJointLaws (rename2 g E) (rename2 g' E) := fun c =>
+  have l : SameLaw (rename2 g E) (rename2 g' E) := fun c =>
     (Locality.same_law_of_action h1.2.1 g c).trans (Locality.same_law_of_action h1.2.1 g' c).symm
   obtain ⟨γ, hGammaFirst, hGammaSecond⟩ := Locality.conj_pair (h1.1.pair2 h1.2.1) (h2.1.pair2 h2.2.1)
     (Locality.same_law_pair_of_indep h1 h2 l fun _ => rfl)

@@ -1,6 +1,6 @@
 /- Reading edition
-Derives weight identities, explicit Gram and distance formulas for graded families,
-invariance under reindexing and an upper bound on height using weighted masses.
+Derives Gram and distance formulas, reindexing invariance and height bounds.
+BoxLawsWithUniformResidues requires a box law per coordinate and joint uniform prime-power residues.
 -/
 
 module
@@ -13,7 +13,7 @@ public import P.Auxiliary.B.BoxLawShiftsAndModularEquidistribution
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 theorem sum_top_mul {n : ℕ} (hn : 0 < n) (t : ℝ≥0) (f : ℕ → ℝ) :
     ∑ j : Fin n, (top n t j : ℝ) * f j = t * f (n - 1) := by
@@ -22,23 +22,23 @@ theorem sum_top_mul {n : ℕ} (hn : 0 < n) (t : ℝ≥0) (f : ℕ → ℝ) :
   · intro j _ hj
     rw [top, ite_eq_right fun h => hj (Fin.ext (by simp only; omega)), NNReal.coe_zero, zero_mul]
   · simp
-theorem mass_top {n : ℕ} (κ : ℝ) (t : ℝ≥0) : mass2 n κ (top n t) = t * (n * κ) := by
+theorem mass_top {n : ℕ} (κ : ℝ) (t : ℝ≥0) : weightedLevelMass n κ (top n t) = t * (n * κ) := by
   cases n with
-  | zero => simp [mass2]
-  | succ m => simpa [mass2, mul_assoc] using sum_top_mul m.succ_pos t fun j => (j + 1) * κ
-theorem tail_sum_eq_zero_of_le {n l : ℕ} (a : Fin n → ℝ≥0) (h : n ≤ l) : level2 a l = 0 :=
+  | zero => simp [weightedLevelMass]
+  | succ m => simpa [weightedLevelMass, mul_assoc] using sum_top_mul m.succ_pos t fun j => (j + 1) * κ
+theorem tail_sum_eq_zero_of_le {n l : ℕ} (a : Fin n → ℝ≥0) (h : n ≤ l) : tailWeight a l = 0 :=
   Finset.sum_eq_zero fun j _ => ite_eq_right (by omega)
-theorem tail_sum_eq_add_succ {n : ℕ} (a : Fin n → ℝ≥0) (l : Fin n) : level2 a l = a l + level2 a (l + 1) := by
-  rw [level2, level2, ← Finset.sum_ite_eq_of_mem' Finset.univ l a (Finset.mem_univ l), ← Finset.sum_add_distrib]
+theorem tail_sum_eq_add_succ {n : ℕ} (a : Fin n → ℝ≥0) (l : Fin n) : tailWeight a l = a l + tailWeight a (l + 1) := by
+  rw [tailWeight, tailWeight, ← Finset.sum_ite_eq_of_mem' Finset.univ l a (Finset.mem_univ l), ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun j _ => ?_
   simp only [Fin.ext_iff]
   split_ifs <;> first | omega | simp
-theorem filtration_add {n : ℕ} (a a' : Fin n → ℝ≥0) (l : ℕ) : level2 (a + a') l = level2 a l + level2 a' l := by
-  rw [level2, level2, level2, ← Finset.sum_add_distrib]
+theorem filtration_add {n : ℕ} (a a' : Fin n → ℝ≥0) (l : ℕ) : tailWeight (a + a') l = tailWeight a l + tailWeight a' l := by
+  rw [tailWeight, tailWeight, tailWeight, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun j _ => by split_ifs <;> simp
-theorem tail_sum_top_le (n : ℕ) (t : ℝ≥0) (l : ℕ) : level2 (top n t) l ≤ t := by
+theorem tail_sum_top_le (n : ℕ) (t : ℝ≥0) (l : ℕ) : tailWeight (top n t) l ≤ t := by
   rcases n.eq_zero_or_pos with rfl | hn
-  · simp [level2]
+  · simp [tailWeight]
   · refine (Finset.sum_le_sum fun j _ => ite_le_sup _ _ _).trans (le_of_eq (NNReal.eq ?_))
     simpa using sum_top_mul hn t fun _ => 1
 theorem wt_succ_eq_add_top (n i : ℕ) : wt n (i + 1) = wt n i + top n 1 := by
@@ -46,7 +46,7 @@ theorem wt_succ_eq_add_top (n i : ℕ) : wt n (i + 1) = wt n i + top n 1 := by
   simp only [wt, top, Pi.add_apply]
   split_ifs <;> simp
 theorem interlacing_tails_wt_succ (n i : ℕ) : InterlacingTails (wt n (i + 1)) (wt n i) := fun l => by
-  have up : ∀ l, level2 (wt n (i + 1)) l ≤ level2 (wt n i) l + 1 := fun l => by
+  have up : ∀ l, tailWeight (wt n (i + 1)) l ≤ tailWeight (wt n i) l + 1 := fun l => by
     rw [wt_succ_eq_add_top, filtration_add]
     exact add_le_add le_rfl (tail_sum_top_le n 1 l)
   refine ⟨?_, up l, ?_⟩
@@ -101,52 +101,52 @@ theorem wt_sub_top_quadratic_le (n i : ℕ) : ∑ j : Fin n, ∑ j' : Fin n,
 
 namespace HeightModel
 variable {R : GrowthScale} (W : HeightModel R)
-def StructuralData {σ : Type} [Fintype σ] (R : GrowthScale) (Z : σ → IntegerProcess) : Prop := (∀ α, ∃ z, R.BoxLaw (Z α) z) ∧ R.UniformPrimePowerResidues Z
+def BoxLawsWithUniformResidues {σ : Type} [Fintype σ] (R : GrowthScale) (Z : σ → IntegerProcess) : Prop := (∀ α, ∃ z, R.BoxLaw (Z α) z) ∧ R.UniformPrimePowerResidues Z
 variable {σ τ : Type} [Fintype σ] [Fintype τ] {Z : σ → IntegerProcess}
-theorem StructuralData.of_joint_box_law {z} (h : R.JointBoxLaw Z z) : StructuralData R Z := ⟨fun α => ⟨_, h.coordinate2 α⟩, h.prime_power_equidistribution⟩
-theorem StructuralData.compare_of_coordinate_dependence (h : StructuralData R Z) (α i) : Loc (Z α i) := (h.1 α).elim fun _ hz => hz.1 () i
-theorem StructuralData.comp (h : StructuralData R Z) (e : τ ↪ σ) : StructuralData R (Z ∘ e) := ⟨fun β => h.1 (e β), h.2.comp h.compare_of_coordinate_dependence e⟩
-theorem StructuralData.shearMatrix [DecidableEq σ] (h : StructuralData R Z) {α γ : σ} (hNonzero : α ≠ γ) {β χ : IntegerSequence} (hβ : R.ExpBounded β)
+theorem BoxLawsWithUniformResidues.of_joint_box_law {z} (h : R.JointBoxLaw Z z) : BoxLawsWithUniformResidues R Z := ⟨fun α => ⟨_, h.coordinate2 α⟩, h.prime_power_equidistribution⟩
+theorem BoxLawsWithUniformResidues.coord_local (h : BoxLawsWithUniformResidues R Z) (α i) : Loc (Z α i) := (h.1 α).elim fun _ hz => hz.1 () i
+theorem BoxLawsWithUniformResidues.comp (h : BoxLawsWithUniformResidues R Z) (e : τ ↪ σ) : BoxLawsWithUniformResidues R (Z ∘ e) := ⟨fun β => h.1 (e β), h.2.comp h.coord_local e⟩
+theorem BoxLawsWithUniformResidues.row_update [DecidableEq σ] (h : BoxLawsWithUniformResidues R Z) {α γ : σ} (hNe : α ≠ γ) {β χ : IntegerSequence} (hβ : R.ExpBounded β)
     (h0 : ∀ᶠ i in (R.U : Filter ℕ), β i ≠ 0) (hs : ∃ z, R.BoxLaw (β • Z α + χ • Z γ) z) :
-    StructuralData R (Function.update Z α (β • Z α + χ • Z γ)) := by
-  refine ⟨fun δ => ?_, h.2.shearMatrix h.compare_of_coordinate_dependence hNonzero hβ h0⟩
+    BoxLawsWithUniformResidues R (Function.update Z α (β • Z α + χ • Z γ)) := by
+  refine ⟨fun δ => ?_, h.2.row_update h.coord_local hNe hβ h0⟩
   by_cases hδ : δ = α
   · rwa [hδ, Function.update_self]
   · rw [Function.update_of_ne hδ]
     exact h.1 δ
-theorem action_zero (g : ProjectiveVarieties2) : g • (0 : W.X) = 0 := by
+theorem action_zero (g : FiniteRenamingSequence) : g • (0 : W.X) = 0 := by
   rw [← GramCone.zero_smul' (0 : W.X), W.smul_comm2, GramCone.zero_smul', GramCone.zero_smul']
-theorem dist_action_action (g : ProjectiveVarieties2) (x y : W.X) : dist (g • x) (g • y) = dist x y := by
-  rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, GramCone.dist_sq_eq_integral_shiftOverlap, GramCone.dist_sq_eq_integral_shiftOverlap, W.inner_smul_smul2, W.inner_smul_smul2, W.inner_smul_smul2]
-theorem combination_zero (h : StructuralData R Z) : W.K Z 0 = 0 := by
+theorem dist_action_action (g : FiniteRenamingSequence) (x y : W.X) : dist (g • x) (g • y) = dist x y := by
+  rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, GramCone.dist_sq_eq_gram, GramCone.dist_sq_eq_gram, W.inner_smul_smul2, W.inner_smul_smul2, W.inner_smul_smul2]
+theorem combination_zero (h : BoxLawsWithUniformResidues R Z) : W.K Z 0 = 0 := by
   classical
   obtain ⟨c, hc⟩ := W.exists_comb_eq_combination Z h.1 h.2
   rw [← hc, c.comb_zero]
-theorem combination_add (h : StructuralData R Z) (a b) : W.K Z (a + b) = W.K Z a ⊞ W.K Z b := by
+theorem combination_add (h : BoxLawsWithUniformResidues R Z) (a b) : W.K Z (a + b) = W.K Z a ⊞ W.K Z b := by
   classical
   obtain ⟨c, hc⟩ := W.exists_comb_eq_combination Z h.1 h.2
   rw [← hc, c.weightedGeneratorSum_add]
-theorem combination_smul (h : StructuralData R Z) (t : ℝ≥0) (a) : W.K Z (t • a) = t • W.K Z a := by
+theorem combination_smul (h : BoxLawsWithUniformResidues R Z) (t : ℝ≥0) (a) : W.K Z (t • a) = t • W.K Z a := by
   classical
   obtain ⟨c, hc⟩ := W.exists_comb_eq_combination Z h.1 h.2
   rw [← hc, c.weighted_sum_smul]
-theorem gram_combination_eq_sum (h : StructuralData R Z) (a b) : pairing2 (W.K Z a) (W.K Z b) =
+theorem gram_combination_eq_sum (h : BoxLawsWithUniformResidues R Z) (a b) : pairing2 (W.K Z a) (W.K Z b) =
     ∑ α, ∑ j : Fin R.n, ∑ j' : Fin R.n, (a (α, j) : ℝ) * b (α, j') * ((min (j : ℕ) j' + 1) * W.κ) := by
   classical
   obtain ⟨c, hc⟩ := W.exists_comb_eq_combination Z h.1 h.2
-  rw [← hc, c.gram_comb_eq_triple_form, sum_block_min_gram]
-theorem dist_combination_sq_eq_sum (h : StructuralData R Z) (a b) : dist (W.K Z a) (W.K Z b) ^ 2 = ∑ α, ∑ j : Fin R.n, ∑ j' : Fin R.n,
+  rw [← hc, c.gram_comb_eq_bilinear, sum_block_min_gram]
+theorem dist_combination_sq_eq_sum (h : BoxLawsWithUniformResidues R Z) (a b) : dist (W.K Z a) (W.K Z b) ^ 2 = ∑ α, ∑ j : Fin R.n, ∑ j' : Fin R.n,
     ((a (α, j) : ℝ) - b (α, j)) * (a (α, j') - b (α, j')) * ((min (j : ℕ) j' + 1) * W.κ) := by
   classical
   obtain ⟨c, hc⟩ := W.exists_comb_eq_combination Z h.1 h.2
   rw [← hc, c.dist_comb_sq, sum_block_min_gram]
-theorem continuous_combination (h : StructuralData R Z) : Continuous (W.K Z) := by
+theorem continuous_combination (h : BoxLawsWithUniformResidues R Z) : Continuous (W.K Z) := by
   classical
   obtain ⟨c, hc⟩ := W.exists_comb_eq_combination Z h.1 h.2
   exact hc ▸ c.continuous_comb
-theorem combination_reindex_equiv (h : StructuralData R Z) (e : τ ≃ σ) (a) : W.K (Z ∘ e) (fun p => a (e p.1, p.2)) = W.K Z a :=
+theorem combination_reindex_equiv (h : BoxLawsWithUniformResidues R Z) (e : τ ≃ σ) (a) : W.K (Z ∘ e) (fun p => a (e p.1, p.2)) = W.K Z a :=
   (W.combination_comp_embedding Z e.toEmbedding a h.1 h.2 fun p hp => absurd (e.surjective p.1) hp).symm
-theorem combination_congr_on_support {Z' : σ → IntegerProcess} (h : StructuralData R Z) (h' : StructuralData R Z') (a) (e : ∀ α, (∃ j, a (α, j) ≠ 0) → Z α = Z' α) :
+theorem combination_congr_on_support {Z' : σ → IntegerProcess} (h : BoxLawsWithUniformResidues R Z) (h' : BoxLawsWithUniformResidues R Z') (a) (e : ∀ α, (∃ j, a (α, j) ≠ 0) → Z α = Z' α) :
     W.K Z a = W.K Z' a := by
   classical
   let i : {α // ∃ j, a (α, j) ≠ 0} ↪ σ := Function.Embedding.subtype _
@@ -155,11 +155,11 @@ theorem combination_congr_on_support {Z' : σ → IntegerProcess} (h : Structura
     exact hp ⟨⟨p.1, p.2, hNonzero⟩, rfl⟩
   rw [W.combination_comp_embedding Z i a h.1 h.2 off, W.combination_comp_embedding Z' i a h'.1 h'.2 off]
   exact congrArg (W.K · _) (funext fun α => e α α.2)
-theorem combination_single_block [DecidableEq σ] (h : StructuralData R Z) (α : σ) (y : Fin R.n → ℝ≥0) :
+theorem combination_single_block [DecidableEq σ] (h : BoxLawsWithUniformResidues R Z) (α : σ) (y : Fin R.n → ℝ≥0) :
     W.K Z (fun p => if p.1 = α then y p.2 else 0) = W.K (fun _ : Unit => Z α) fun p => y p.2 := by
   rw [W.combination_comp_embedding Z ⟨fun _ : Unit => α, fun _ _ _ => rfl⟩ _ h.1 h.2 fun p hp => ite_eq_right fun e => hp ⟨(), e.symm⟩]
   exact congrArg (W.K _) (funext fun p => ite_eq_left rfl)
-theorem combination_pair_eq_box {X Y : IntegerProcess} (h : StructuralData R ![X, Y]) (a : Fin 2 × Fin R.n → ℝ≥0) : W.K ![X, Y] a =
+theorem combination_pair_eq_box {X Y : IntegerProcess} (h : BoxLawsWithUniformResidues R ![X, Y]) (a : Fin 2 × Fin R.n → ℝ≥0) : W.K ![X, Y] a =
     W.K (fun _ : Unit => X) (fun p => a (0, p.2)) ⊞ W.K (fun _ : Unit => Y) fun p => a (1, p.2) := by
   have split : a = (fun p => if p.1 = 0 then a (0, p.2) else 0) + fun p => if p.1 = 1 then a (1, p.2) else 0 := by
     funext ⟨α, j⟩
@@ -168,10 +168,10 @@ theorem combination_pair_eq_box {X Y : IntegerProcess} (h : StructuralData R ![X
   rw [W.combination_add h, W.combination_single_block h 0 fun j => a (0, j), W.combination_single_block h 1 fun j => a (1, j)]
   rfl
 theorem zeta_eq_smul_one {X z} (h : R.BoxLaw X z) (t : ℝ≥0) : W.ζ t X = t • W.ζ 1 X := by
-  rw [ζ, ζ, ← W.combination_smul (StructuralData.of_joint_box_law h)]
+  rw [ζ, ζ, ← W.combination_smul (BoxLawsWithUniformResidues.of_joint_box_law h)]
   refine congrArg (W.K _) (funext fun p => ?_)
   simp [top]
-theorem gram_combination_zeta_eq_mass (h : StructuralData R Z) (a) (α : σ) : pairing2 (W.K Z a) (W.ζ 1 (Z α)) = mass2 R.n W.κ fun j => a (α, j) := by
+theorem gram_combination_zeta_eq_mass (h : BoxLawsWithUniformResidues R Z) (a) (α : σ) : pairing2 (W.K Z a) (W.ζ 1 (Z α)) = weightedLevelMass R.n W.κ fun j => a (α, j) := by
   classical
   rw [ζ, ← W.combination_single_block h α (top R.n 1), W.gram_combination_eq_sum h, Finset.sum_eq_single α (fun β _ hβ => by simp [hβ]) (by simp)]
   refine Finset.sum_congr rfl fun j _ => ?_
@@ -180,21 +180,21 @@ theorem gram_combination_zeta_eq_mass (h : StructuralData R Z) (a) (α : σ) : p
   simp only [ite_true, mul_assoc, ← Finset.mul_sum, last]
 theorem norm_zeta {X z} (h : R.BoxLaw X z) (t : ℝ≥0) : norm2 (W.ζ t X) = t * √W.topGram := by
   have one : norm2 (W.ζ 1 X) ^ 2 = W.topGram := by
-    rw [GramCone.norm_sq_eq_weighted_step_sum]
-    exact (W.gram_combination_zeta_eq_mass (StructuralData.of_joint_box_law h) _ ()).trans ((mass_top _ _).trans (one_mul _))
+    rw [GramCone.norm_sq_eq_gram_self]
+    exact (W.gram_combination_zeta_eq_mass (BoxLawsWithUniformResidues.of_joint_box_law h) _ ()).trans ((mass_top _ _).trans (one_mul _))
   rw [W.zeta_eq_smul_one h, GramCone.normOf_smul, ← one, Real.sqrt_sq dist_nonneg]
 theorem height_box_le_add (x y : W.X) : W.D (x ⊞ y) ≤ W.D x + W.D y := by
   have := W.col (ι := Empty) (fun a => a.elim) (fun a => a.elim) x y (fun a => a.elim) fun a => a.elim
   simp only [Finset.univ_eq_empty, Finset.sum_empty] at this
   linarith
 theorem D_zero : W.D 0 = 0 := by
-  rw [← GramCone.zero_smul' (0 : W.X), W.D_smul_translate, NNReal.coe_zero, zero_mul]
+  rw [← GramCone.zero_smul' (0 : W.X), W.D_smul, NNReal.coe_zero, zero_mul]
 theorem height_combination_le_sum {z : σ → ℕ → ℝ} (h : ∀ α, R.BoxLaw (Z α) (z α)) (hi : R.UniformPrimePowerResidues Z) (a) :
-    W.D (W.K Z a) ≤ ∑ α, mass2 R.n W.κ (fun j => a (α, j)) * R.budget (z α) := by
+    W.D (W.K Z a) ≤ ∑ α, weightedLevelMass R.n W.κ (fun j => a (α, j)) * R.budget (z α) := by
   classical
-  have hRZ : StructuralData R Z := ⟨fun α => ⟨_, h α⟩, hi⟩
+  have hRZ : BoxLawsWithUniformResidues R Z := ⟨fun α => ⟨_, h α⟩, hi⟩
   have part : ∀ s : Finset σ, W.D (W.K Z fun p => if p.1 ∈ s then a p else 0) ≤
-      ∑ α ∈ s, mass2 R.n W.κ (fun j => a (α, j)) * R.budget (z α) := fun s => by
+      ∑ α ∈ s, weightedLevelMass R.n W.κ (fun j => a (α, j)) * R.budget (z α) := fun s => by
     induction s using Finset.induction_on with
     | empty => exact ((congrArg W.D (W.combination_zero hRZ)).trans W.D_zero).le
     | insert α s hα ih =>
@@ -205,8 +205,8 @@ theorem height_combination_le_sum {z : σ → ℕ → ℝ} (h : ∀ α, R.BoxLaw
       rw [split, W.combination_add hRZ, W.combination_single_block hRZ α fun j => a (α, j), Finset.sum_insert hα]
       exact (W.height_box_le_add _ _).trans (add_le_add (W.height_combination_single_le _ _ (fun j => a (α, j)) (h α)) ih)
   simpa using part Finset.univ
-theorem inv2 {Z' : σ → IntegerProcess} (l : ∀ α i, Loc (Z α i)) (l' : ∀ α i, Loc (Z' α i)) (hl : R.ApproxEqualJointLaws Z Z') :
-    ∃ g : ProjectiveVarieties2, ∀ {ρ : Type} [Fintype ρ] (f : ρ → ℕ → (σ → ℤ) → ℤ),
+theorem exists_renaming_of_approxEqualJointLaws {Z' : σ → IntegerProcess} (l : ∀ α i, Loc (Z α i)) (l' : ∀ α i, Loc (Z' α i)) (hl : R.ApproxEqualJointLaws Z Z') :
+    ∃ g : FiniteRenamingSequence, ∀ {ρ : Type} [Fintype ρ] (f : ρ → ℕ → (σ → ℤ) → ℤ),
       (∀ γ, ∃ y, R.BoxLaw (fun i ω => f γ i fun α => Z α i ω) y) → ∀ a,
       g • W.K (fun γ i ω => f γ i fun α => Z α i ω) a = W.K (fun γ i ω => f γ i fun α => Z' α i ω) a := by
   obtain ⟨g, hg⟩ := GrowthScale.exists_renaming_of_close_laws l l' hl
@@ -216,4 +216,4 @@ theorem inv2 {Z' : σ → IntegerProcess} (l : ∀ α i, Loc (Z α i)) (l' : ∀
     (fun γ i => (PrimeCoordinates.Loc.stack fun α => l' α i).comp (f γ i)) fun γ => GrowthScale.ApproxEqualProcesses.comp hg (f γ)
 end HeightModel
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

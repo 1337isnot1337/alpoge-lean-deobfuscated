@@ -26,13 +26,13 @@ namespace AffineCompatible
 variable {g g' : Equiv.Perm (Config CoordSlot)} {I B B' : Finset CoordSlot}
 
 theorem mul (h' : AffineCompatible g' B B') (h : AffineCompatible g I B) : AffineCompatible (g' * g) I B' :=
-  ⟨by rw [CoordIndex.move_mul, h.exists_uniform_gram_eq, h'.exists_uniform_gram_eq], by rw [CoordIndex.move_mul, h.hMove4, h'.hMove4]⟩
+  ⟨by rw [ConfigPartition.move_mul, h.exists_uniform_gram_eq, h'.exists_uniform_gram_eq], by rw [ConfigPartition.move_mul, h.hMove4, h'.hMove4]⟩
 
 theorem inv2 (h : AffineCompatible g I B) : AffineCompatible g⁻¹ B I :=
-  ⟨by rw [← h.exists_uniform_gram_eq, ← CoordIndex.move_mul, inv_mul_cancel, CoordIndex.move_one],
-    by rw [← h.hMove4, ← CoordIndex.move_mul, inv_mul_cancel, CoordIndex.move_one]⟩
+  ⟨by rw [← h.exists_uniform_gram_eq, ← ConfigPartition.move_mul, inv_mul_cancel, ConfigPartition.move_one],
+    by rw [← h.hMove4, ← ConfigPartition.move_mul, inv_mul_cancel, ConfigPartition.move_one]⟩
 
-theorem adapted2 (h : AffineCompatible g I B) {x : PartitionPath CoordSlot} (hx : x.Adapted2 I) : (x.move g).Adapted2 B :=
+theorem adapted2 (h : AffineCompatible g I B) {x : PartitionPath CoordSlot} (hx : x.AdaptedTo I) : (x.move g).AdaptedTo B :=
   hx.move h.exists_uniform_gram_eq h.hMove4
 
 theorem agreeOn_iff_of_compatible (h : AffineCompatible g I B) {ω ω' : Config CoordSlot} :
@@ -44,16 +44,16 @@ end AffineCompatible
 
 private theorem move_eq_of_agreeOn_symm {B : Finset CoordSlot} {g g' : Equiv.Perm (Config CoordSlot)}
     (h₁ : ∀ ω, agreeOn B (g.symm ω) (g'.symm ω)) (h₂ : (agreeOff B).move g = (agreeOff B).move g')
-    {x : PartitionPath CoordSlot} (hx : x.Adapted2 B) : x.move g = x.move g' := by
-  have key : ∀ Y : CoordIndex CoordSlot, agreeOn B ≤ Y → Y.move g = Y.move g' := fun Y hY => by
+    {x : PartitionPath CoordSlot} (hx : x.AdaptedTo B) : x.move g = x.move g' := by
+  have key : ∀ Y : ConfigPartition CoordSlot, agreeOn B ≤ Y → Y.move g = Y.move g' := fun Y hY => by
     ext a b
     show Y (g.symm a) (g.symm b) ↔ Y (g'.symm a) (g'.symm b)
     exact ⟨fun e => Y.trans (Y.symm (hY (h₁ a))) (Y.trans e (hY (h₁ b))),
       fun e => Y.trans (hY (h₁ a)) (Y.trans e (Y.symm (hY (h₁ b))))⟩
   funext t
-  show CoordIndex.move g (x t) = CoordIndex.move g' (x t)
+  show ConfigPartition.move g (x t) = ConfigPartition.move g' (x t)
   by_cases ht : t ≤ 0
-  · rw [hx.neg t ht, CoordIndex.move_inf, CoordIndex.move_inf, h₂, key (x.joinAt B t) le_sup_right]
+  · rw [hx.neg t ht, ConfigPartition.move_inf, ConfigPartition.move_inf, h₂, key (x.joinAt B t) le_sup_right]
   · exact key _ (hx.pos t (not_le.1 ht))
 
 section Swap
@@ -84,7 +84,7 @@ private theorem swapConfig_involutive (hu : AffineCompatible u B B') (hd : Disjo
     · rw [swap_with_image_apply_outside h h', swap_with_image_apply_outside h h']
 
 theorem AffineCompatible.exists_renaming_of_perm (hu : AffineCompatible u B B') (hd : Disjoint B B') :
-    ∃ h, Renaming h (B ∪ B') ∧ ∀ x : PartitionPath CoordSlot, x.Adapted2 B → x.move h = x.move u := by
+    ∃ h, Renaming h (B ∪ B') ∧ ∀ x : PartitionPath CoordSlot, x.AdaptedTo B → x.move h = x.move u := by
   have hi := swapConfig_involutive hu hd
   refine ⟨⟨swapConfig u B B', swapConfig u B B', hi, hi⟩, ⟨fun ω => ?_, fun ω ω' hω => ?_⟩,
     fun x hx => move_eq_of_agreeOn_symm (fun ω => ?_) ?_ hx⟩
@@ -125,7 +125,7 @@ variable {A : Type} {s : Finset A} {u : A → Equiv.Perm (Config CoordSlot)} {B 
 private theorem exists_renaming_of_disjoint_moves (hu : ∀ a ∈ s, AffineCompatible (u a) (B a) (B' a))
     (hd : ∀ a ∈ s, Disjoint (B a) (B' a)) (hs : (s : Set A).PairwiseDisjoint fun a => B a ∪ B' a) :
     ∃ h, Renaming h (s.biUnion fun a => B a ∪ B' a) ∧
-      ∀ a ∈ s, ∀ x : PartitionPath CoordSlot, x.Adapted2 (B a) → x.move h = x.move (u a) := by
+      ∀ a ∈ s, ∀ x : PartitionPath CoordSlot, x.AdaptedTo (B a) → x.move h = x.move (u a) := by
   classical
   induction s using Finset.induction_on with
   | empty => exact ⟨1, Renaming.one2 _, by simp⟩
@@ -150,7 +150,7 @@ private theorem exists_renaming_of_disjoint_moves (hu : ∀ a ∈ s, AffineCompa
 
 theorem exists_simultaneous_local_renaming (hu : ∀ a ∈ s, AffineCompatible (u a) (B a) (B' a)) (hB : (s : Set A).PairwiseDisjoint B)
     (hB' : (s : Set A).PairwiseDisjoint B') :
-    ∃ h, IsLocalRenaming h ∧ ∀ a ∈ s, ∀ x : PartitionPath CoordSlot, x.Adapted2 (B a) → x.move h = x.move (u a) := by
+    ∃ h, IsLocalRenaming h ∧ ∀ a ∈ s, ∀ x : PartitionPath CoordSlot, x.AdaptedTo (B a) → x.move h = x.move (u a) := by
   classical
   obtain ⟨σ, hσ, -, hDisj, hfix⟩ := AuxiliaryTheory.exists_renaming (s.biUnion B) (s.biUnion B')
   obtain ⟨w, hw, -, hWProp⟩ := exists_renaming_of_index_perm σ (fun n => congrArg (· + 2) (hσ n)) _ hfix
@@ -169,18 +169,18 @@ theorem exists_simultaneous_local_renaming (hu : ∀ a ∈ s, AffineCompatible (
   rw [PartitionPath.move_mul, hm₂ a ha _ ((hwc a).adapted2 hx), ← PartitionPath.move_mul, inv_mul_cancel_right]
 
 def IsLocalCopy (φ : PartitionPath CoordSlot → PartitionPath CoordSlot) (I B : Finset CoordSlot) : Prop :=
-  ∃ g, IsLocalRenaming g ∧ AffineCompatible g I B ∧ ∀ x : PartitionPath CoordSlot, x.Adapted2 I → φ x = x.move g
+  ∃ g, IsLocalRenaming g ∧ AffineCompatible g I B ∧ ∀ x : PartitionPath CoordSlot, x.AdaptedTo I → φ x = x.move g
 
 namespace IsLocalCopy
 variable {φ φ' : PartitionPath CoordSlot → PartitionPath CoordSlot} {I B B' : Finset CoordSlot} {x : PartitionPath CoordSlot}
 
-theorem adapted2 (h : IsLocalCopy φ I B) (hx : x.Adapted2 I) : (φ x).Adapted2 B :=
+theorem adapted2 (h : IsLocalCopy φ I B) (hx : x.AdaptedTo I) : (φ x).AdaptedTo B :=
   let ⟨_, _, hc, hφ⟩ := h
   hφ x hx ▸ hc.adapted2 hx
 
-theorem norm (h : IsLocalCopy φ I B) (hx : x.Adapted2 I) : (φ x).norm = x.norm :=
+theorem norm (h : IsLocalCopy φ I B) (hx : x.AdaptedTo I) : (φ x).norm = x.norm :=
   let ⟨_, hg, _, hφ⟩ := h
-  hφ x hx ▸ PartitionPath.IsAdapted2.norm_move ⟨I, hx⟩ hg
+  hφ x hx ▸ PartitionPath.IsFinitelyAdapted.norm_move ⟨I, hx⟩ hg
 
 theorem comp (h' : IsLocalCopy φ' B B') (h : IsLocalCopy φ I B) : IsLocalCopy (fun x => φ' (φ x)) I B' := by
   obtain ⟨g, hg, hc, hφ⟩ := h
@@ -201,7 +201,7 @@ theorem disjoint_copy_move {m : ℕ} (c : DisjointCopySystem m) (j : Fin m) (k :
 theorem exists_renaming_between_copy_families {I : A → Finset CoordSlot} {φ φ' : A → PartitionPath CoordSlot → PartitionPath CoordSlot}
     (h : ∀ a ∈ s, IsLocalCopy (φ a) (I a) (B a)) (h' : ∀ a ∈ s, IsLocalCopy (φ' a) (I a) (B' a))
     (hB : (s : Set A).PairwiseDisjoint B) (hB' : (s : Set A).PairwiseDisjoint B') :
-    ∃ g, IsLocalRenaming g ∧ ∀ a ∈ s, ∀ x : PartitionPath CoordSlot, x.Adapted2 (I a) → (φ a x).move g = φ' a x := by
+    ∃ g, IsLocalRenaming g ∧ ∀ a ∈ s, ∀ x : PartitionPath CoordSlot, x.AdaptedTo (I a) → (φ a x).move g = φ' a x := by
   simp only [IsLocalCopy] at h h'
   choose! g hg using h
   choose! g' hg' using h'

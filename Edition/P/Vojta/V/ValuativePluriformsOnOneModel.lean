@@ -137,8 +137,8 @@ private noncomputable def bitProductModel (Y : ImportedModel k K) {N : ℕ} (g :
   x := fun b => bitProduct g b
   x_zero := bitProduct_zero g
   x_ne := fun b => bitProduct_ne_zero hg b
-  auxProof := by
-    refine top_le_iff.mp (Y.auxProof ▸ IntermediateField.adjoin.mono _ _ _ ?_)
+  coordinatesGenerateField := by
+    refine top_le_iff.mp (Y.coordinatesGenerateField ▸ IntermediateField.adjoin.mono _ _ _ ?_)
     rintro _ ⟨i, rfl⟩
     obtain ⟨j, hj⟩ := hY i
     rw [← hj]

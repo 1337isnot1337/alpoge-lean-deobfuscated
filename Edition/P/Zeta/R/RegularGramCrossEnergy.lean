@@ -110,7 +110,7 @@ theorem gram_regular_near_crossEnergy (hQ : (q : ℝ) * sc.T ^ 10 ≤ Q) (hLogQB
   have fx : Invariant2 X (ζ.Y X) := ζ.fix X hX
   have hStepFixed : Invariant2 X (ζ'.Y X) := ζ'.fix X hX
   have hMidFixed : Invariant2 X (hLower7.Y X) := hLower7.fix X hX
-  have n746359 := hAVanish.normSq_sub_crossEnergy_le w hB'
+  have hAWeightEstimate := hAVanish.normSq_sub_crossEnergy_le w hB'
   have hStepWeightEstimate := hVanishingB2.normSq_sub_crossEnergy_le w hB'
   have hMidWeightEstimate := hMinVanish.normSq_sub_crossEnergy_le w hB'
   have hInnerDiffAStep := hAVanish.abs_inner_sub_le_norm_mul_dist w hVanishingB2 hB'
@@ -139,7 +139,7 @@ theorem gram_regular_near_crossEnergy (hQ : (q : ℝ) * sc.T ^ 10 ≤ Q) (hLogQB
   set y := ζ'.Y X with hy
   set midValue := hLower7.Y X with aut_preserves_and_inverse
   rw [hOneDivTEqFourth] at xA hStepModelEstimate mM
-  have nu : norm2 u ≤ 2 * S := hsq _ (normOf_nonneg _) (by rw [abs_le] at n746359; linarith only [n746359.2, hWeightALeS, hErrorFourthBound, hFourthPowLeOne])
+  have nu : norm2 u ≤ 2 * S := hsq _ (normOf_nonneg _) (by rw [abs_le] at hAWeightEstimate; linarith only [hAWeightEstimate.2, hWeightALeS, hErrorFourthBound, hFourthPowLeOne])
   have hNormVLeTwoS : norm2 v ≤ 2 * S := hsq _ (normOf_nonneg _) (by rw [abs_le] at hStepWeightEstimate; linarith only [hStepWeightEstimate.2, hWeightStepLeS, hErrorFourthBound, hFourthPowLeOne])
   have nz : norm2 z ≤ 2 * S := hsq _ (normOf_nonneg _) (by rw [abs_le] at hMidWeightEstimate; linarith only [hMidWeightEstimate.2, hWeightMidLeS, hErrorFourthBound, hFourthPowLeOne])
   have hNormXLeTwoS : norm2 x ≤ 2 * S := hsq _ (normOf_nonneg _) (by rw [abs_le] at xA; linarith only [xA.2, hWeightALeS, hFourthPowLeOne])
@@ -160,7 +160,7 @@ theorem gram_regular_near_crossEnergy (hQ : (q : ℝ) * sc.T ^ 10 ≤ Q) (hLogQB
       _ ≤ (t ^ 4 * (8 * S) + 2 * t ^ 4) / 2 := by gcongr
       _ ≤ 5 * S * t ^ 4 := by linarith only [hSt]
   have hα := hFixedDistEstimate u x fx hCellA nu hNormXLeTwoS (by
-    rw [abs_le] at n746359 xA ⊢; constructor <;> linarith only [n746359.1, n746359.2, xA.1, xA.2, hErrorFourthBound])
+    rw [abs_le] at hAWeightEstimate xA ⊢; constructor <;> linarith only [hAWeightEstimate.1, hAWeightEstimate.2, xA.1, xA.2, hErrorFourthBound])
   have hβ := hFixedDistEstimate v y hStepFixed hCellStep hNormVLeTwoS ny (by
     rw [abs_le] at hStepWeightEstimate hStepModelEstimate ⊢; constructor <;> linarith only [hStepWeightEstimate.1, hStepWeightEstimate.2, hStepModelEstimate.1, hStepModelEstimate.2, hErrorFourthBound])
   have hμ := hFixedDistEstimate z midValue hMidFixed hCellMid nz nm (by
@@ -174,8 +174,8 @@ theorem gram_regular_near_crossEnergy (hQ : (q : ℝ) * sc.T ^ 10 ≤ Q) (hLogQB
     have c2 := inner_comm z v
     have n1 := normOf_box_sq u v
     rw [dist_sq_eq_norm_sq_sub_inner, e1, e2, n1]
-    rw [abs_le] at n746359 hStepWeightEstimate hMidWeightEstimate hInnerDiffAStep hInnerAMid iBM
-    linarith only [n746359.1, n746359.2, hStepWeightEstimate.1, hStepWeightEstimate.2, hMidWeightEstimate.1, hMidWeightEstimate.2, hInnerDiffAStep.1, hInnerDiffAStep.2, hInnerAMid.1, hInnerAMid.2, iBM.1, iBM.2, ib, c1, c2,
+    rw [abs_le] at hAWeightEstimate hStepWeightEstimate hMidWeightEstimate hInnerDiffAStep hInnerAMid iBM
+    linarith only [hAWeightEstimate.1, hAWeightEstimate.2, hStepWeightEstimate.1, hStepWeightEstimate.2, hMidWeightEstimate.1, hMidWeightEstimate.2, hInnerDiffAStep.1, hInnerDiffAStep.2, hInnerAMid.1, hInnerAMid.2, iBM.1, iBM.2, ib, c1, c2,
       hInnerRowA, hInnerRowB, hInnerRowMid, hCompareBA, hCompareMidA, hCompareMidB]
   have hDistSumDoubleLeInvT : dist (u ⊞₂ v) ((2 : ℝ≥0) • z) ≤ sc.T⁻¹ := by
     have h : dist (u ⊞₂ v) ((2 : ℝ≥0) • z) ^ 2 ≤ sc.T⁻¹ ^ 2 := by rw [inv_pow]; linarith only [hmid, hSecondBound6]

@@ -49,7 +49,7 @@ private theorem pow_mem_weight_above {ι : Type} {dep : ι → ℕ} {Q : CoordPo
   | base => simpa using h
   | succ k _ ih =>
     rw [pow_succ, Nat.cast_succ, add_mul, one_mul]
-    exact mul_mem_weight_gt_of_gt_ge ih (mem_weightedDegGeOne.2 fun a ha => (mem_weight_gt_iff.1 h a ha).le)
+    exact mul_mem_weight_gt_of_gt_ge ih (mem_weightAtLeast_iff.2 fun a ha => (mem_weight_gt_iff.1 h a ha).le)
 
 theorem oneSlotZeroCriterion : UnivariateGridOfBasePower := by
   intro fibreInterpInt hI hL n M p _ hB K _ _ _ θ Q hθ hQ hQAux

@@ -1,6 +1,6 @@
 /- Reading edition
-Orders sequences of subobjects and rational matrices by controlled comparison maps, then
-constructs an ultralimit rank satisfying shift, block matrix, and monotonicity laws.
+Preorders StageRepresentative by zero-cost comparisons, builds ultralimit rank r as
+ShiftData, lifts the group action, and proves volume limits for BoundedBelowByShift.
 -/
 
 module
@@ -39,13 +39,13 @@ def Le (l' l : StageRepresentative A σ) : Prop := ∃ g : ∀ J, Matrix (Fin (l
   ∀ᶠ J in (σ.𝒰 : Filter ℕ), ((l'.S J).map (g J) : A.M.Sub _) ≤ l.S J ∧
     l'.S J ≤ SubmoduleModel.Sub.comap2 (l'.t J - l.t J * g J) ⊥
 
-private theorem rank_bound_fin (l : StageRepresentative A σ) : AsymptoticFamilies.UniformlyBounded σ fun J => Fintype.card (Fin (l.m J)) := by
-  simpa only [Fintype.card_fin, AsymptoticFamilies.UniformlyBounded] using l.rank
+private theorem rank_bound_fin (l : StageRepresentative A σ) : AsymptoticFamilies.CubeScaleBounded σ fun J => Fintype.card (Fin (l.m J)) := by
+  simpa only [Fintype.card_fin, AsymptoticFamilies.CubeScaleBounded] using l.rank
 private abbrev toFamily2 (l : StageRepresentative A σ) : SubFamily A σ := ⟨fun J => Fin (l.m J), l.S, l.word, l.rank_bound_fin⟩
 private theorem le_iff_zero_cost_comparison {l' l : StageRepresentative A σ} : Le l' l ↔ reducesTo 0 l'.toFamily2 l'.t l.toFamily2 l.t := by
   refine exists_congr fun g => and_congr (by simp only [MatrixExpBound, zero_add]) (eventually_congr (.of_forall fun J => ?_))
   rw [SubmoduleModel.Sub.map_le_iff_le_comap2]
-  simp only [SubmoduleModel.Sub.le_iff_mem, SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_bot2, arithmeticAction_sub_apply, arithmeticAction_mul_apply, sub_eq_zero]
+  simp only [SubmoduleModel.Sub.le_iff_mem, SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_bot2, matrixAction_sub_apply, matrixAction_mul_apply, sub_eq_zero]
   exact ⟨fun h x hx => ⟨h.1 x hx, h.2 x hx⟩, fun h => ⟨fun x hx => (h x hx).1, fun x hx => (h x hx).2⟩⟩
 private theorem exists_growth_bound (l : StageRepresentative A σ) : ∃ c, MatrixExpBound σ c l.t := l.norm.imp fun _ => matrix_exp_bound_of_eventually_le
 
@@ -61,12 +61,12 @@ theorem norm_bound_reindex_fin {ι : ℕ → Type} [∀ J, Fintype (ι J)] {t : 
     (h : ∃ c : ℝ, ∀ᶠ J in (σ.𝒰 : Filter ℕ), entriesBoundedBy (t J) (Real.exp (c * σ.u J))) :
     ∃ c : ℝ, ∀ᶠ J in (σ.𝒰 : Filter ℕ),
       entriesBoundedBy ((t J).submatrix id (Fintype.equivFin (ι J)).symm) (Real.exp (c * σ.u J)) :=
-  h.imp fun _ hc => hc.mono fun _ hIndexJ k _ => hIndexJ k _
-def of_dist_le2 {ι : ℕ → Type} [∀ J, Fintype (ι J)] (S : ∀ J, A.M.Sub (ι J)) (t : ∀ J, Matrix Unit (ι J) ℚ)
+  h.imp fun _ hc => hc.mono fun _ hEntryBound k _ => hEntryBound k _
+def ofFiniteIndexedFamily {ι : ℕ → Type} [∀ J, Fintype (ι J)] (S : ∀ J, A.M.Sub (ι J)) (t : ∀ J, Matrix Unit (ι J) ℚ)
     (word : ∀ J, A.Generated (S J))
     (rank : ∃ c : ℝ, ∀ᶠ J in (σ.𝒰 : Filter ℕ), (Fintype.card (ι J) : ℝ) ^ 3 ≤ c * σ.u J)
     (norm : ∃ c : ℝ, ∀ᶠ J in (σ.𝒰 : Filter ℕ), entriesBoundedBy (t J) (Real.exp (c * σ.u J))) : StageRepresentative A σ :=
-  ⟨fun J => Fintype.card (ι J), fun J => perm_matrix (Fintype.equivFin (ι J)) (S J),
+  ⟨fun J => Fintype.card (ι J), fun J => reindexSub (Fintype.equivFin (ι J)) (S J),
     fun J => (t J).submatrix id (Fintype.equivFin (ι J)).symm, fun J => generated_map _ (word J), rank, norm_bound_reindex_fin norm⟩
 
 theorem unit_rank_bound (σ : UltrafilterScale) :
@@ -74,7 +74,7 @@ theorem unit_rank_bound (σ : UltrafilterScale) :
 theorem unit_identity_norm_bound (σ : UltrafilterScale) : ∃ c : ℝ, ∀ᶠ J in (σ.𝒰 : Filter ℕ),
     entriesBoundedBy (1 : Matrix Unit Unit ℚ) (Real.exp (c * σ.u J)) := ⟨0, .of_forall fun _ _ _ => by simp⟩
 def sub2 (S : ℕ → A.M.Sub Unit) (h : ∀ J, A.Generated (S J)) : StageRepresentative A σ :=
-  of_dist_le2 (ι := fun _ => Unit) S (fun _ => 1) h (unit_rank_bound σ) (unit_identity_norm_bound σ)
+  ofFiniteIndexedFamily (ι := fun _ => Unit) S (fun _ => 1) h (unit_rank_bound σ) (unit_identity_norm_bound σ)
 def o : StageRepresentative A σ := sub2 (fun _ => ⊤) fun _ => generated_top
 
 theorem shift_norm_bound (ϑ : ℝ) (l : StageRepresentative A σ) : ∃ c : ℝ, ∀ᶠ J in (σ.𝒰 : Filter ℕ),
@@ -91,15 +91,15 @@ private theorem shift_origin_compare_top (φ : ℝ) :
     reducesTo 0 (shift2 (-φ) (o : StageRepresentative A σ)).toFamily2 (shift2 (-φ) o).t (SubFamily.top A σ Unit) (scalarMatrix σ Unit φ) :=
   .of_reindex (fun _ => Fintype.equivFin Unit) fun J x _ => ⟨SubmoduleModel.Sub.mem_top2 _, by
     rw [action_scalarMatrix]
-    exact (arithmeticAction_smul_apply _ _ x).trans (congrArg _ ((arithmeticAction_submatrix _ _ _ x).trans (arithmeticAction_one_apply _)))⟩
+    exact (matrixAction_smul_apply _ _ x).trans (congrArg _ ((matrixAction_submatrix _ _ _ x).trans (matrixAction_one_apply _)))⟩
 private theorem top_compare_shift_origin (φ : ℝ) :
     reducesTo 0 (SubFamily.top A σ Unit) (scalarMatrix σ Unit φ) (shift2 (-φ) (o : StageRepresentative A σ)).toFamily2 (shift2 (-φ) o).t :=
   .of_reindex (fun _ => (Fintype.equivFin Unit).symm) fun J x _ =>
-    ⟨⟨x, SubmoduleModel.Sub.mem_top2 _, arithmeticAction_of_selection_entries (R := ℚ) (Fintype.equivFin Unit).symm _
+    ⟨⟨x, SubmoduleModel.Sub.mem_top2 _, matrixAction_of_selection_entries (R := ℚ) (Fintype.equivFin Unit).symm _
       (fun k => ite_eq_left (Equiv.apply_symm_apply _ k)) (fun _ _ h => (h rfl).elim) x⟩, by
       rw [action_scalarMatrix]
-      refine ((arithmeticAction_smul_apply _ _ _).trans (congrArg _ ((arithmeticAction_submatrix _ _ _ _).trans ?_))).symm
-      exact arithmeticAction_one_apply (R := ℚ) x⟩
+      refine ((matrixAction_smul_apply _ _ _).trans (congrArg _ ((matrixAction_submatrix _ _ _ _).trans ?_))).symm
+      exact matrixAction_one_apply (R := ℚ) x⟩
 
 section Family
 variable {ρ κ : Type} [Fintype ρ] [Fintype κ]
@@ -113,12 +113,12 @@ def augmentedMatrix (φ : ℝ) (v : Matrix ρ κ ℤ) (l : κ → StageRepresent
   Matrix.fromCols (fun j p => v j p.1 * (l p.1).t J () p.2) (rationalExp (σ.u J) (-φ) • 1)
 variable (d : DegreeTheory A)
 def r (φ : ℝ) (v : Matrix ρ κ ℤ) (l : κ → StageRepresentative A σ) : ℝ :=
-  Fintype.card ρ * φ + exists_ultrafilter_limit σ.𝒰 fun J => d.rationalVolume (augmentedSubobject ρ l J) (augmentedMatrix φ v l J) / σ.u J
-theorem augmentedSubobject_word (l : κ → StageRepresentative A σ) (J : ℕ) : A.Generated (augmentedSubobject ρ l J) :=
+  Fintype.card ρ * φ + ultrafilterLimit σ.𝒰 fun J => d.rationalVolume (augmentedSubobject ρ l J) (augmentedMatrix φ v l J) / σ.u J
+theorem augmentedSubobject_generated (l : κ → StageRepresentative A σ) (J : ℕ) : A.Generated (augmentedSubobject ρ l J) :=
   generated_direct_sum (generated_iInf fun i => generated_comap _ ((l i).word J)) generated_top
 
 private abbrev rankNumerator (φ : ℝ) (v : Matrix ρ κ ℤ) (l : κ → StageRepresentative A σ) : ℕ → ℝ :=
-  volume3 d (augmentedSystem ρ fun i => (l i).toFamily2) (joinShiftedUnit φ v fun i => (l i).t)
+  volume3 d (augmentedSystem ρ fun i => (l i).toFamily2) (augmentedMatrices φ v fun i => (l i).t)
 private theorem augmented_value_eq_rankNumerator (φ : ℝ) (v : Matrix ρ κ ℤ) (l : κ → StageRepresentative A σ) (J : ℕ) :
     d.rationalVolume (augmentedSubobject ρ l J) (augmentedMatrix φ v l J) = rankNumerator d φ v l J := by
   have : augmentedSubobject ρ l J = (augmentedSystem ρ fun i => (l i).toFamily2).S J := by
@@ -135,8 +135,8 @@ private theorem tendsto_rankNumerator_div (φ : ℝ) (v : Matrix ρ κ ℤ) (l :
   exact tendsto_volume_of_two_comparisons d (compare_top_augmented φ v) (compare_augmented_top_of_exp_bound (c := max C (-φ)) v
     (fun i => (hc i).mono ((hC ⟨i, rfl⟩).trans (le_max_left _ _))) (neg_le.1 (le_max_right _ _)))
 private theorem rank_le_of_comparison {κ' : Type} [Fintype κ'] {a φ φ' : ℝ} {v : Matrix ρ κ ℤ} {l : κ → StageRepresentative A σ}
-    {v' : Matrix ρ κ' ℤ} {l' : κ' → StageRepresentative A σ} (h : reducesTo a (augmentedSystem ρ fun i => (l' i).toFamily2) (joinShiftedUnit φ' v' fun i => (l' i).t)
-      (augmentedSystem ρ fun i => (l i).toFamily2) (joinShiftedUnit φ v fun i => (l i).t)) :
+    {v' : Matrix ρ κ' ℤ} {l' : κ' → StageRepresentative A σ} (h : reducesTo a (augmentedSystem ρ fun i => (l' i).toFamily2) (augmentedMatrices φ' v' fun i => (l' i).t)
+      (augmentedSystem ρ fun i => (l i).toFamily2) (augmentedMatrices φ v fun i => (l i).t)) :
     r d φ' v' l' ≤ r d φ v l + Fintype.card ρ * (φ' - φ + a) := by
   linarith [h.normalized_volume_limit_le d (full_augmented φ' v') (tendsto_rankNumerator_div d φ' v' l') (tendsto_rankNumerator_div d φ v l)]
 
@@ -150,15 +150,15 @@ theorem rank_action_invariant (g : ℕ → finiteRenamingGroup CoordSlot) (φ : 
     rw [augmentedSubobject, augmentedSubobject, SubmoduleModel.Hom.app_prod, SubmoduleModel.Hom.app_top, ← Finset.inf_univ_eq_iInf, ← Finset.inf_univ_eq_iInf]
     refine congrArg (blockSum2 · ⊤) (((A.act.hom (g J)).app_finset_inf _ _).trans ?_).symm
     exact Finset.inf_congr rfl fun i _ => (A.act.hom (g J)).comapComm _ _
-  refine congrArg (_ + exists_ultrafilter_limit σ.𝒰 ·) (funext fun J => congrArg (· / _) ?_)
+  refine congrArg (_ + ultrafilterLimit σ.𝒰 ·) (funext fun J => congrArg (· / _) ?_)
   rw [sub]
-  exact d.rationalVolume_renaming (g J) (augmentedSubobject_word l J) _
+  exact d.rationalVolume_renaming (g J) (augmentedSubobject_generated l J) _
 end Family
 
 theorem tendsto_rank_error_div_zero {m : ℕ → ℕ} (h : ∃ c : ℝ, ∀ᶠ J in (σ.𝒰 : Filter ℕ), (m J : ℝ) ^ 3 ≤ c * σ.u J) :
     Tendsto (fun J => m J * sizeLogCost (m J) / σ.u J) σ.𝒰 (𝓝 0) := by
-  refine tendsto_div_of_mutual_bounds (f := fun _ => 0) (fun ε hε => ?_) (UniformlyBounded.mul_error_asymptotic_le_zero h) (by simp)
-  filter_upwards [eventually_const_le_mul_scale σ 0 hε] with J hIndexJ using add_nonneg (mul_nonneg (Nat.cast_nonneg _) (sizeLogCost_nonneg _)) hIndexJ
+  refine tendsto_div_of_mutual_bounds (f := fun _ => 0) (fun ε hε => ?_) (CubeScaleBounded.mul_error_asymptotic_le_zero h) (by simp)
+  filter_upwards [eventually_const_le_mul_scale σ 0 hε] with J hScaleNonneg using add_nonneg (mul_nonneg (Nat.cast_nonneg _) (sizeLogCost_nonneg _)) hScaleNonneg
 
 private theorem compare_shift_self (ϑ : ℝ) (l : StageRepresentative A σ) : reducesTo ϑ (shift2 ϑ l).toFamily2 (shift2 ϑ l).t l.toFamily2 l.t :=
   .of_scalar (X := l.toFamily2) (scalar_exp_bound_rational_exp σ ϑ) fun _ => rfl
@@ -224,7 +224,7 @@ theorem add_rank_le_blockTriangular (φ : ℝ) {ρ κ ρ' κ' : Type} [Fintype �
       (rankNumerator d φ (Matrix.fromBlocks v w 0 v') (Sum.elim l l')) := by
     rw [rankNumerator, rankNumerator, rankNumerator, funext (volume_augmented_block_triangular d _ φ v w v')]
     exact volume_add_le_upper_block_volume d _ (full_augmented φ v) (full_augmented φ v')
-  have := hSum.normalized_volume_limit_le (by simpa only [add_div] using (tendsto_rankNumerator_div d φ v l).add (tendsto_rankNumerator_div d φ v' l'))
+  have := hSum.le_of_tendsto_div (by simpa only [add_div] using (tendsto_rankNumerator_div d φ v l).add (tendsto_rankNumerator_div d φ v' l'))
     (tendsto_rankNumerator_div d φ _ _)
   rw [Fintype.card_sum, Nat.cast_add] at this
   linarith
@@ -238,7 +238,7 @@ theorem rank_mul_left_le (φ : ℝ) {ρ ρ' κ : Type} [Fintype ρ] [Fintype ρ'
   have h₂ := rank_mul_right_le d φ (Matrix.fromRows v (p * v)) l (Matrix.fromCols (0 : Matrix κ Empty ℤ) 1) (Sum.elim none l)
     (by rintro i (⟨⟨⟩⟩ | i') h; exact diag h)
   have h₃ := (volume_le_of_det_one_left_mul d φ (p := Matrix.fromBlocks 1 0 p 1) (p' := Matrix.fromBlocks 1 0 (-p) 1)
-    (by simp [Matrix.fromBlocks_multiply]) (by simp) (Matrix.fromRows v 0)).normalized_volume_limit_le
+    (by simp [Matrix.fromBlocks_multiply]) (by simp) (Matrix.fromRows v 0)).le_of_tendsto_div
     (tendsto_rankNumerator_div d φ _ l) (tendsto_rankNumerator_div d φ _ l)
   have h₄ := rank_mul_right_le d φ (Matrix.fromBlocks v 0 0 (0 : Matrix ρ' Empty ℤ)) (Sum.elim l none)
     (Matrix.fromRows 1 (0 : Matrix Empty κ ℤ)) l (by rintro (i | ⟨⟨⟩⟩) i' h; exact diag h)
@@ -277,7 +277,7 @@ theorem exists_lifted_group_action : ∃ a : R.C.GroupAction2 (ℕ → finiteRen
   · simp only [modularAction, Pi.one_apply, A.act.one]
   · simp only [modularAction, Pi.mul_apply, A.act.mul]
     rfl
-  · simp only [rankStructure, modularAction, o, sub2, of_dist_le2]
+  · simp only [rankStructure, modularAction, o, sub2, ofFiniteIndexedFamily]
     congr
     exact funext fun J => ((A.act.hom (g J)).mapComm _ _).trans (congrArg _ (A.act.hom (g J)).app_top)
 private theorem BoundedBelowByShift.exists_shift_and_top_comparison {l : StageRepresentative A σ} (h : l.BoundedBelowByShift) :
@@ -286,10 +286,10 @@ private theorem BoundedBelowByShift.exists_shift_and_top_comparison {l : StageRe
 theorem BoundedBelowByShift.eventually_map_eq_top {l : StageRepresentative A σ} (h : l.BoundedBelowByShift) :
     ∀ᶠ J in (σ.𝒰 : Filter ℕ), ((l.S J).map (l.t J) : A.M.Sub Unit) = ⊤ :=
   let ⟨φ, _, hφ⟩ := h.exists_shift_and_top_comparison
-  hφ.intervalModel (full_scaled_identity φ)
+  hφ.preserves_full (full_scaled_identity φ)
 theorem BoundedBelowByShift.U {l : StageRepresentative A σ} (h : l.BoundedBelowByShift) : R.U l ∈ R.C.L Unit ∧
     (∃ φ, R.C.scale2 φ R.C.o ≤ R.U l ∧ R.U l ≤ R.C.scale2 (-φ) R.C.o) ∧
-    Tendsto (fun J => d.rationalVolume (l.S J) (l.t J) / σ.u J) σ.𝒰 (𝓝 (R.C.toMeasuredLattice.volume3 (R.U l))) := by
+    Tendsto (fun J => d.rationalVolume (l.S J) (l.t J) / σ.u J) σ.𝒰 (𝓝 (R.C.toMeasuredLattice.relativeVolume (R.U l))) := by
   obtain ⟨φ, hφ, floor⟩ := h.exists_shift_and_top_comparison
   obtain ⟨c, hc⟩ := l.exists_growth_bound
   have hOriginMem : R.C.o ∈ R.C.C Unit := R.origin2 ▸ R.mem _
@@ -299,21 +299,21 @@ theorem BoundedBelowByShift.U {l : StageRepresentative A σ} (h : l.BoundedBelow
   have low : R.C.scale2 φ R.C.o ≤ R.U l := hShiftOrigin φ ▸ R.mono hφ
   have high : R.U l ≤ R.C.scale2 (-c) R.C.o :=
     hShiftOrigin (-c) ▸ R.mono (le_iff_zero_cost_comparison.2 ((hc.compare_scaled_identity_of_bound (X := l.toFamily2)).trans (top_compare_shift_origin (-c))))
-  have shifted_unit_eq_shift_base : R.C.joinShiftedUnit φ (R.U l) = R.U l := by rwa [Closed2.joinShiftedUnit, Closed2.pow_unit, sup_eq_left]
-  refine ⟨shifted_unit_eq_shift_base ▸ R.C.supShiftedOriginMem φ _ (R.mem l), ⟨max φ c, (Closed2.shift_antitone (le_max_left _ _) hOriginMem).trans low,
+  have hJoinEqSelf : R.C.joinShiftedUnit φ (R.U l) = R.U l := by rwa [Closed2.joinShiftedUnit, Closed2.pow_unit, sup_eq_left]
+  refine ⟨hJoinEqSelf ▸ R.C.supShiftedOriginMem φ _ (R.mem l), ⟨max φ c, (Closed2.shift_antitone (le_max_left _ _) hOriginMem).trans low,
     high.trans (Closed2.shift_antitone (neg_le_neg (le_max_right _ _)) hOriginMem)⟩, ?_⟩
   let v : Matrix Unit Unit ℤ := 1
-  have span : SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun _ => R.U l) = R.U l := by
-    rw [SubmoduleModel.Sub.span_bounded_elements_eq_top, Finset.univ_unique, Finset.sup_singleton]
+  have span : SubmoduleModel.Sub.matrixCombination v (fun _ => R.U l) = R.U l := by
+    rw [SubmoduleModel.Sub.matrixCombination, Finset.univ_unique, Finset.sup_singleton]
     exact SubmoduleModel.Sub.map_one2 (R.U l)
   have one : ∀ J, vectorTimesRow (X := l.toFamily2) (v · ()) l.t J = l.t J := fun J => by
     ext
     simp [vectorTimesRow, v]
   have up := (reducesTo.of_eq2 fun J => (one J).symm).trans
     (compare_column_augmented (X := fun _ => l.toFamily2) (t := fun _ => l.t) φ v ())
-  have down := lowSup_le_pow (X := fun _ => l.toFamily2) (t := fun _ => l.t) (v := v) (fun _ => .of_eq2 one) floor
-  rw [← shifted_unit_eq_shift_base, ← span, R.value]
-  exact tendsto_div_of_mutual_bounds (down.volume_le_of_zero_error d (full_augmented φ v)) (up.volume_le_of_zero_error d (floor.intervalModel (full_scaled_identity φ)))
+  have down := compare_augmented_of_parts (X := fun _ => l.toFamily2) (t := fun _ => l.t) (v := v) (fun _ => .of_eq2 one) floor
+  rw [← hJoinEqSelf, ← span, R.value]
+  exact tendsto_div_of_mutual_bounds (down.volume_le_of_zero_error d (full_augmented φ v)) (up.volume_le_of_zero_error d (floor.preserves_full (full_scaled_identity φ)))
     (tendsto_rankNumerator_div d φ v fun _ => l)
 
 end StageRepresentative

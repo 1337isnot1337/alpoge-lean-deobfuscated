@@ -133,11 +133,11 @@ def ModularApproximation : Prop := ∀ η > 0, forAllGenerators fun c D X y₀ t
     f i (queryKey γ * l * queryKey γ⁻¹) (act2 γ y) = D.idx5 (domainActionMatrix D γ) y ^ k * f i l y) →
   (∀ l x, (∀ i, HasCompatibleGaloisLift D B (t i) (l i)) → nearTwistedFixedPoint D y₀ t η (B ^ c) l x → f 0 (l 0) x = f 1 (l 1) x) →
     ∃ u, coefficientSpace D Γ 1 k u ∧ ∀ i l, HasCompatibleGaloisLift D B (t i) l → Set.EqOn u (f i l) (IsTrivialOn D (realSquareMatrix l))
-def boundedCoordinateWitness : Prop := ∀ g, Siegel2.FrobeniusData fun M => ∃ c : ℕ, ∀ τ ∈ Siegel2.siegelProof g, ∀ (B : ℝ) (N : ℕ), 0 ≤ B → 0 < N → HasBoundedRepresentative B (Siegel2.bound_of_combined_polynomial_families M τ) →
+def boundedCoordinateWitness : Prop := ∀ g, Siegel2.EventuallyOnPositiveMultiples fun M => ∃ c : ℕ, ∀ τ ∈ Siegel2.siegelProof g, ∀ (B : ℝ) (N : ℕ), 0 ≤ B → 0 < N → HasBoundedRepresentative B (Siegel2.bound_of_combined_polynomial_families M τ) →
   HasBoundedRepresentative ((B + N + 2) ^ c) (Siegel2.bound_of_combined_polynomial_families (M * N) τ) ∧ ∀ α ∈ symplecticGroup (Fin g) ℚ, (∀ i j, (α i j).den ∣ N) →
     HasBoundedRepresentative ((B + N + 2) ^ c) (Sum.elim (fun i => Siegel2.bound_of_combined_polynomial_families M (Siegel2.rationalSymplecticAction α τ) i ^ 2)
       fun i => ((hMem8 α).toBlocks₂₁ * τ + (hMem8 α).toBlocks₂₂).det * Siegel2.bound_of_combined_polynomial_families M τ i ^ 2)
-def thetaHeightFromCommutingMatrices : Prop := ∀ g, Siegel2.FrobeniusData fun M => ∃ c : ℕ, ∀ τ ∈ Siegel2.siegelProof g, ∀ (N : ℕ) (U : Set (Siegel2.MatrixFamily g ℤ)),
+def thetaHeightFromCommutingMatrices : Prop := ∀ g, Siegel2.EventuallyOnPositiveMultiples fun M => ∃ c : ℕ, ∀ τ ∈ Siegel2.siegelProof g, ∀ (N : ℕ) (U : Set (Siegel2.MatrixFamily g ℤ)),
   (∀ A ∈ U, (∀ A' ∈ U, A * A' = A' * A) ∧ Siegel2.hcLe2 τ * A.map Int.cast = A.map Int.cast * Siegel2.hcLe2 τ ∧
     -(J (Fin g) ℤ * Aᵀ * J (Fin g) ℤ * A).trace ≤ N) →
   Siegel2.hcLe2 τ ∈ Submodule.span ℝ ((fun A => A.map Int.cast) '' U) → HasBoundedRepresentative ((N + 2) ^ c) (Siegel2.bound_of_combined_polynomial_families M τ)

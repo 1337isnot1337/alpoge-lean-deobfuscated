@@ -101,7 +101,7 @@ structure LatticeModel3 (m : ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p
 
 variable [NeZero p] {W : ResidueClosureModel p} {n : ℕ}
 
-structure EmbeddedModelFamily (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n) (κ : ℝ) {σ : Type} (j : σ → ℕ) (E : σ × Bool → SampleDomain → ZMod (p ^ n)) where
+structure EmbeddedModelFamily (ζ : GrowthScaleModels.PrimePowerCombination W n) (κ : ℝ) {σ : Type} (j : σ → ℕ) (E : σ × Bool → SampleDomain → ZMod (p ^ n)) where
   Ω : σ → FiniteRankModel.{0} (PrimeFieldClosure p)
   X : ∀ β, LatticeModel3 (j β) (Ω β) κ
   φ : ∀ β, (Ω β).toSubmoduleModel.Hom W.M.toSubmoduleModel
@@ -114,9 +114,9 @@ structure EmbeddedModelFamily (ζ : EffectiveMixedShimuraModelForm.PrimePowerCom
   zetaCoordBasis : ∀ β (i : Fin n), (i : ℕ) ≤ j β →
     FiniteRankModel.mapFiltration (φ β) (size2 β Unit) ((X β).ζ (scaledCombination (basisVector 1) (i + 1))) = ζ (fun _ : Unit => E (β, true)) (Pi.single ((), i) 1)
 
-structure IsAdmissibleZeta (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n) (κ : ℝ) : Prop where
+structure IsAdmissibleZeta (ζ : GrowthScaleModels.PrimePowerCombination W n) (κ : ℝ) : Prop where
   pos : 0 < κ
-  zeta : ∃ κ₁ l, EffectiveMixedShimuraModelForm.CombinationAxioms ζ κ κ₁ l
+  zeta : ∃ κ₁ l, GrowthScaleModels.CombinationAxioms ζ κ κ₁ l
   normal : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a,
     Uniform2 (fun ω α => E α ω) → MatchedGenerated (ζ E a)
   blocks : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (j : σ → ℕ) (E : σ × Bool → SampleDomain → ZMod (p ^ n)),

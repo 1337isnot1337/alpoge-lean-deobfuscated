@@ -18,7 +18,7 @@ open Matrix Complex
 open W hiding forAllCoordinateEmbeddings hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
 open hPowDiv2 hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
-open Siegel2 (CoordinateFamily MatrixFamily FrobeniusData)
+open Siegel2 (CoordinateFamily MatrixFamily EventuallyOnPositiveMultiples)
 theorem product_approx_reduction_holds : productApproxReduction := by
   intro hS hD η hη D₀ y₀ t₀ hTZero n
   obtain ⟨cS, τS, -, hS'⟩ := hS η hη D₀ y₀ t₀ hTZero n

@@ -114,7 +114,7 @@ private theorem exists_integer_step_approx_normalize_trunc {z r u : w.A.M.F} {t 
   have hcR : IsBoundedBy c R := by simpa using is_bounded_by_of_supported_in (Filtration2.truncate_supportedIn (t • r) (R : ℝ≥0))
   have hMLeR : m ≤ R := (IsBoundedBy.norm_le_of_boundedBy hcR hm).2
   have hW : c.center2.SupportedIn ((R : ℝ≥0) + m) := supported_in_of_is_bounded_by hc.range
-  obtain ⟨y, hfy, hYBound29, hDBound22, hdy⟩ := AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly.exists_scaled_step_approx w.d hc.fin hW 1
+  obtain ⟨y, hfy, hYBound29, hDBound22, hdy⟩ := AuxiliaryTheory.GrowthScaleModels.ScaleAssembly.exists_scaled_step_approx w.d hc.fin hW 1
   rw [one_smul] at hdy
   have hce : ⌈(1 : ℝ≥0) * (((R : ℝ≥0) : ℝ) + m)⌉₊ + 1 ≤ 2 * R + 1 := by
     have : ⌈(1 : ℝ≥0) * (((R : ℝ≥0) : ℝ) + m)⌉₊ ≤ 2 * R := by
@@ -139,7 +139,7 @@ private theorem exists_integer_step_approx_normalize_trunc {z r u : w.A.M.F} {t 
     exact h.trans hzr
   have hMeanZero : (t • r).mean2 = 0 := hs.mean
   have a3 : dist c c.center2 ≤ 2 * (t * e + t * o) := by
-    rw [AuxiliaryTheory.EffectiveMixedShimuraModelForm.FiltrationApproximation.dist_centered_eq_abs_first_moment hm]
+    rw [AuxiliaryTheory.GrowthScaleModels.FiltrationApproximation.dist_centered_eq_abs_first_moment hm]
     have h1 := Filtration2.abs_degree_sub_le_dist hm c (t • r)
     rw [hMeanZero, sub_zero] at h1
     have h2 := Filtration2.dist_truncate_le_two_mul (x := t • r) (supported_in_smul_of_is_bounded_by_div ht hu)

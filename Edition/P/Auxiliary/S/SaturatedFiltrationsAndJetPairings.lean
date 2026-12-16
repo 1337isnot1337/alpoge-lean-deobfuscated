@@ -1,7 +1,7 @@
 /- Reading edition
-Defines filtrations of saturated families with finite degree, constructs their evaluations
-and jet filtrations, and defines local pairings, integrated degree, generic inner product,
-and distance.
+Defines local jet pairings, graded jet spaces, and finite-degree saturated
+filtrations with evaluation and det g != 0 jet filtrations. Integrates degree and
+mean-shifted local pairings and defines cofinite generic inner product and distance.
 -/
 
 module
@@ -25,7 +25,7 @@ def jetStepSpace (z : M.F) (R : ℕ) : M.Sub (Fin (2 * R)) := productSub fun i :
 namespace SaturatedFamily
 variable (𝔟 : SaturatedFamily M)
 def truncatedLocalPairing (g : Matrix (Fin 2) (Fin 2) K) (z : M.F) (R : ℕ) : ℝ :=
-  FiniteRankModel.size2 (M := M) (𝔟.jets g (2 * R) ⊓ jetStepSpace z R) - R * 𝔟.growthRate
+  FiniteRankModel.relativeDimension (M := M) (𝔟.jets g (2 * R) ⊓ jetStepSpace z R) - R * 𝔟.growthRate
 def localPairing (g : Matrix (Fin 2) (Fin 2) K) (z : M.F) : ℝ := limUnder atTop fun q : ℕ =>
   (pairing2 (shiftedJetFiltration z q) (Filtration2.indicator2 (𝔟.jets g q)) - pairing2 (shiftedJetFiltration (0 :
       M.F) q) (Filtration2.indicator2 (𝔟.jets g q))) / q
@@ -51,7 +51,7 @@ variable (c c' : SaturatedFiltration M)
 theorem map_steps_form_filtration {L : Type*} [CompleteValuedLattice L] (f : SaturatedFamily M →
     L) (hf : Monotone f) (ht : f (SaturatedFamily.const ⊤) = ⊤)
     (hb : f (SaturatedFamily.const ⊥) = ⊥) : IsFiltration fun a => f (c.step a) := by
-  refine IsFiltration.of_abs_le (fun a b h => hf (c.anti h)) (fun a => ?_) ?_ ?_
+  refine IsFiltration.of_left_const_of_bounded (fun a b h => hf (c.anti h)) (fun a => ?_) ?_ ?_
   · obtain ⟨ε, hε, h⟩ := c.left a
     exact ⟨ε, hε, fun s hs => by rw [h s hs]⟩
   · obtain ⟨a, h⟩ := c.low; exact ⟨a, by rw [h, ht]⟩
@@ -62,17 +62,17 @@ theorem eval_steps_form_filtration (p : K × K) : IsFiltration fun a => (c.step 
 def eval2 (p : K × K) : M.F := (c.eval_steps_form_filtration p).toFiltration3
 theorem jet_steps_form_filtration (g : Matrix (Fin 2) (Fin 2) K) (hg : g.det ≠ 0) (q : ℕ) : IsFiltration fun a => (c.step a).jets g q :=
   c.map_steps_form_filtration (·.jets g q) (fun _ _ h => SaturatedFamily.jets_mono h g q)
-      ((SaturatedFamily.jet_const _ hg q).trans sigmaTensor_top)
-    ((SaturatedFamily.jet_const _ hg q).trans sigmaTensor_bot)
+      ((SaturatedFamily.jet_const _ hg q).trans productSub_top)
+    ((SaturatedFamily.jet_const _ hg q).trans productSub_bot)
 def jets (g : Matrix (Fin 2) (Fin 2) K) (hg : g.det ≠ 0) (q : ℕ) : Filtration2 (M.Sub (Fin q)) :=
     (c.jet_steps_form_filtration g hg q).toFiltration3
 def degree4 : ℝ := ∫ a, (c.step a).degree4
 def genericInner : ℝ := limUnder cofinite fun s : K => pairing2 (c.eval2 (s, 1)) (c'.eval2 (s, 1))
 def genericDist : ℝ := √(c.genericInner c + c'.genericInner c' - 2 * c.genericInner c')
 def truncatedLocalPairing (g : Matrix (Fin 2) (Fin 2) K) (z : M.F) (R : ℕ) : ℝ :=
-  ∫ a, ((c.step a).truncatedLocalPairing g z R - if a < 0 then z.mean2 else 0)
+  ∫ a, ((c.step a).truncatedLocalPairing g z R - if a < 0 then z.firstMoment else 0)
 def localPairing (g : Matrix (Fin 2) (Fin 2) K) (z : M.F) : ℝ :=
-  ∫ a, ((c.step a).localPairing g z - if a < 0 then z.mean2 else 0)
+  ∫ a, ((c.step a).localPairing g z - if a < 0 then z.firstMoment else 0)
 end SaturatedFiltration
 
 end LocalModels

@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes a Gram comparison inequality in complete CAT(0) cones and proves that
-normalized jet Gram differences converge to differences of local pairings.
+Dividing a difference of jet pairings by the jet order q gives a limit equal to the difference
+of local pairings. A separate Gram estimate compares two base points in a CAT(0) cone.
 -/
 
 module
@@ -22,11 +22,11 @@ theorem Scaling.gram_sub_sqrt_mul_norm_le_gram_sub {X : Type*} [MetricSpace X] [
     pairing2 y y' - √(dist p p' ^ 2 + norm2 y ^ 2 - 2 * (pairing2 p' y - pairing2 p y)) * norm2 y' ≤ pairing2 p' y' - pairing2 p y' := by
   have hDistAddLe : dist (p ⊞₂ y) p' ≤ √(dist p p' ^ 2 + norm2 y ^ 2 - 2 * (pairing2 p' y - pairing2 p y)) := by
     refine Real.le_sqrt_of_sq_le ?_
-    have := inner_box_left_of_compatible p' p y
+    have := inner_add_le_inner_box p' p y
     rw [dist_sq_eq_norm_sq_sub_inner, dist_sq_eq_norm_sq_sub_inner, normOf_box_sq, inner_comm _ p', inner_comm p p']
     linarith
   have h₁ := (inner_sub_le_norm_mul_dist y' _ _).trans (mul_le_mul_of_nonneg_left hDistAddLe (normOf_nonneg y'))
-  have h₂ := inner_box_left_of_compatible y' p y
+  have h₂ := inner_add_le_inner_box y' p y
   rw [inner_comm y y', inner_comm p' y', inner_comm p y']
   linarith
 
@@ -41,8 +41,8 @@ theorem tendsto_jetGramDiff_div (z z' : M.F) :
 end SaturatedFiltration
 
 theorem Scaling.le_of_normalized_limits {u v : ℕ → ℝ} {a b : ℝ} (hu : Tendsto (fun q : ℕ => u q / q) atTop (𝓝 a))
-    (hWitness : Tendsto (fun q : ℕ => v q / q) atTop (𝓝 b)) (h : ∀ q, u q ≤ v q) : a ≤ b :=
-  le_of_tendsto_of_tendsto' hu hWitness fun q => div_le_div_of_nonneg_right (h q) q.cast_nonneg
+    (hv : Tendsto (fun q : ℕ => v q / q) atTop (𝓝 b)) (h : ∀ q, u q ≤ v q) : a ≤ b :=
+  le_of_tendsto_of_tendsto' hu hv fun q => div_le_div_of_nonneg_right (h q) q.cast_nonneg
 
 theorem Scaling.tendsto_mul_div (a : ℝ) : Tendsto (fun q : ℕ => q * a / q) atTop (𝓝 a) := by
   refine tendsto_const_nhds.congr' ?_

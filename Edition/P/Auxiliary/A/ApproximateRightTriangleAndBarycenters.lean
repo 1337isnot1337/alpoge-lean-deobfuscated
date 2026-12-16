@@ -81,8 +81,8 @@ theorem exists_approx_right_triangle (a b q q' : P) {δ : ℝ} (hδ : 0 < δ) (h
       ∀ i, dist ((![!₂[-(r * G.d a b), 0], !₂[(1 - r) * G.d a b, 0],
         G.d q (G.interp a b r) • !₂[Real.cos θ, Real.sin θ]] : Fin 3 → EuclideanPlane) i)
         ((![!₂[-8, 0], !₂[8, 0], !₂[0, 8]] : Fin 3 → EuclideanPlane) i) ≤ 17 * δ := by
-  have hDistEq := G.distance_bounds a q b q'
-  rw [G.d_comm a q, G.d_comm b q'] at hDistEq
+  have hFourPtLe := G.dist_four_point_sq_le a q b q'
+  rw [G.d_comm a q, G.d_comm b q'] at hFourPtLe
   obtain ⟨hu, hBoundAux⟩ := both_near_sixteen_of_sum_bound hδ.le (by linarith) hs
   have hab : 0 < G.d a b := by linarith [(abs_le.1 hu).1]
   obtain ⟨r, hr, hd⟩ := G.exists_differentiableAt_d_geodesic a b q (r₀ := 1 / 2) (r₁ := 1 / 2 + δ / 16) (by norm_num)
@@ -93,10 +93,10 @@ theorem exists_approx_right_triangle (a b q q' : P) {δ : ℝ} (hδ : 0 < δ) (h
     (abs_le.2 ⟨by linarith [hr.2], by linarith [hr.1]⟩)
   have hα' : 8 - 2 * δ ≤ r * G.d a b := by linarith [(abs_le.1 hα).1]
   have hβ' : 8 - 2 * δ ≤ (1 - r) * G.d a b := by linarith [(abs_le.1 hβ).1]
-  have hGeodA := geodesic_dist_le_eight_add G hδ.le hδ1 hrIoo ha hb hα' hβ'
-  have hGeodB := geodesic_dist_le_eight_add G hδ.le hδ1 hrIoo ha' hb' hα' hβ'
-  have hInterpEq := G.d_triangle q (G.interp a b r) q'
-  rw [G.d_comm (G.interp a b r) q'] at hInterpEq
+  have hDistQLe := geodesic_dist_le_eight_add G hδ.le hδ1 hrIoo ha hb hα' hβ'
+  have hDistQPrimeLe := geodesic_dist_le_eight_add G hδ.le hδ1 hrIoo ha' hb' hα' hβ'
+  have hTriLe := G.d_triangle q (G.interp a b r) q'
+  rw [G.d_comm (G.interp a b r) q'] at hTriLe
   have hDistLower : 8 - 3 * δ ≤ G.d q (G.interp a b r) := by linarith [(abs_le.1 hBoundAux).1]
   have hPos19 : 0 < G.d q (G.interp a b r) := by linarith
   obtain ⟨k, hk⟩ := exists_has_deriv_at_neg_mul_dist G hab hd
@@ -118,22 +118,22 @@ theorem exists_approx_right_triangle (a b q q' : P) {δ : ℝ} (hδ : 0 < δ) (h
     linarith
   · exact polar_dist_to_apex_le hθ hPos19 (abs_le.2 ⟨by linarith, by linarith⟩) hX
 
-theorem dist_weighted_sums_le {ι : Type} [Fintype ι] {l : ι → ℝ} (hl : ∀ i, 0 ≤ l i) (hOneLe23 : ∑ i, l i = 1) {A B : ι → EuclideanPlane}
+theorem dist_weighted_sums_le {ι : Type} [Fintype ι] {l : ι → ℝ} (hl : ∀ i, 0 ≤ l i) (hSumOne : ∑ i, l i = 1) {A B : ι → EuclideanPlane}
     {η : ℝ} (h : ∀ i, dist (A i) (B i) ≤ η) : dist (∑ i, l i • A i) (∑ i, l i • B i) ≤ η := by
   refine (dist_sum_sum_le ..).trans ?_
   calc ∑ i, dist (l i • A i) (l i • B i) ≤ ∑ i, l i * η := sum_le_sum fun i _ => by
         rw [dist_smul₀, Real.norm_of_nonneg (hl i)]
         exact mul_le_mul_of_nonneg_left (h i) (hl i)
-    _ = η := by rw [← sum_mul, hOneLe23, one_mul]
+    _ = η := by rw [← sum_mul, hSumOne, one_mul]
 
-theorem weighted_sq_dist_difference_le {ι : Type} [Fintype ι] {l : ι → ℝ} (hl : ∀ i, 0 ≤ l i) (hOneLe23 : ∑ i,
+theorem weighted_sq_dist_difference_le {ι : Type} [Fintype ι] {l : ι → ℝ} (hl : ∀ i, 0 ≤ l i) (hSumOne : ∑ i,
     l i = 1) {A B : ι → EuclideanPlane}
     {η R : ℝ} (h : ∀ i, dist (A i) (B i) ≤ η) {x : ι → ℝ} (hx0 : ∀ i, 0 ≤ x i)
     (hx : ∀ i, x i ≤ dist (∑ j, l j • B j) (B i)) (hR : ∀ i, dist (∑ j, l j • B j) (B i) ≤ R) :
     ∑ i, l i * (x i ^ 2 - dist (∑ j, l j • A j) (A i) ^ 2) ≤ 4 * R * η := by
   have key : ∀ i, x i ^ 2 - dist (∑ j, l j • A j) (A i) ^ 2 ≤ 4 * R * η := fun i => by
     have h1 := dist_triangle4 (∑ j, l j • B j) (∑ j, l j • A j) (A i) (B i)
-    have h2 := dist_weighted_sums_le hl hOneLe23 h
+    have h2 := dist_weighted_sums_le hl hSumOne h
     rw [dist_comm] at h2
     have h3 := pow_le_pow_left₀ (hx0 i) (hx i) 2
     have h4 : dist (∑ j, l j • B j) (B i) - dist (∑ j, l j • A j) (A i) ≤ 2 * η := by linarith [h i]
@@ -141,7 +141,7 @@ theorem weighted_sq_dist_difference_le {ι : Type} [Fintype ι] {l : ι → ℝ}
     have hMulLe := mul_le_mul_of_nonneg_right (hR i) (dist_nonneg.trans (h i))
     nlinarith [sq_nonneg (dist (∑ j, l j • B j) (B i) - dist (∑ j, l j • A j) (A i))]
   calc _ ≤ ∑ i, l i * (4 * R * η) := sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (key i) (hl i)
-    _ = _ := by rw [← sum_mul, hOneLe23, one_mul]
+    _ = _ := by rw [← sum_mul, hSumOne, one_mul]
 
 theorem exists_triangle_weights_of_norm_le_one (p : EuclideanPlane) (hp : ‖p‖ ≤ 1) : ∃ l : Fin 3 → ℝ, (∀ i, 0 ≤ l i) ∧ ∑ i, l i = 1 ∧
     ∑ j, l j • (![!₂[-8, 0], !₂[8, 0], !₂[0, 8]] : Fin 3 → EuclideanPlane) j = p + !₂[0, 3] := by

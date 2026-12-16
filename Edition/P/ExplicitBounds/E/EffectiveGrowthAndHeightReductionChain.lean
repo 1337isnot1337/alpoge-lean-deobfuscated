@@ -20,7 +20,7 @@ open _root_.StatementData _root_.NumberField Height MvPolynomial Module
 def uniformPrimeSelectionBound2 (G : ℕ → ℕ) : Prop :=
   ∀ (d : ℕ) (ι κ : Type) [Fintype ι] [Fintype κ] (n s k : ℕ), Fintype.card ι ≤ k →
     Fintype.card κ ≤ k → d ≤ k → 0 < n → n ≤ k → s ≤ k →
-      ArithmeticCore.NumberFieldPrimeSelectionBound d ι κ n s k (G k) (G k)
+      ArithmeticCore.NumberFieldPrimeSelectionVanishing d ι κ n s k (G k) (G k)
 
 def frameSpecializationBounded (g : ℕ) {γ Φ B : Type} [Fintype γ] [Fintype Φ] [Fintype B] {s : ℕ}
     (𝓜 : Construction6.FrameSpecialization γ s Φ B) : Prop :=

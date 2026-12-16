@@ -8,7 +8,7 @@ import P.NumberFields.S.ShearedSectionsAndShiftedFiberDefectsPart2
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace ShiftedFiberRelDefectBound
 
@@ -30,10 +30,10 @@ theorem evalRow_eq_sum_pow_smul_coord {R : Type} [CommRing R] (a : R) (e : ℕ) 
 theorem map_coord_sigmaTensor_le {K : Type} [Field K] {M : FiniteRankModel.{0} K} {e : ℕ} (V : Fin e → M.Sub Unit) (i : Fin e) :
     (LocalModels.productSub V).map (LocalModels.coord2 K e i) ≤ V i := by
   rintro _ ⟨x, hx, rfl⟩
-  have hx' := (LocalModels.mem_sigmaTensor_iff V x).1 hx i
+  have hx' := (LocalModels.mem_productSub_iff V x).1 hx i
   convert hx' using 1
   funext k
-  simp [arithmeticAction_apply, LocalModels.coord2, Fin.val_inj]
+  simp [matrixAction_apply, LocalModels.coord2, Fin.val_inj]
 
 variable (A : LocalExpansionData) (ℓ : Nat.Primes)
 
@@ -50,9 +50,9 @@ theorem op_frobenius_lift_le_origin {ι : Type} [Fintype ι] (t : Matrix Unit ι
 
 theorem map_unit_scalar_le (a : A.CoordPolynomial) (V : A.M.Sub Unit) : V.map (toFieldMatrix (Matrix.of fun _ _ : Unit => a)) ≤ V := by
   rintro _ ⟨x, hx, rfl⟩
-  have e : act2 A.M.W (toFieldMatrix (Matrix.of fun _ _ : Unit => a)) x = (a : A.F) • x := by
+  have e : matrixAction A.M.W (toFieldMatrix (Matrix.of fun _ _ : Unit => a)) x = (a : A.F) • x := by
     funext k
-    simp [arithmeticAction_apply]
+    simp [matrixAction_apply]
   rw [e]
   exact V.1.smul_mem _ hx
 
@@ -61,13 +61,13 @@ end ShiftedFiberRelDefectBound
 open ShiftedFiberRelDefectBound in
 theorem fiber_rel_bound_of_sheared_sections : ∀ (h : SectionsLeShearedFiberSteps), ShiftedFiberRelDefectBound := by
   intro h A k E ℓ s u j G hk hs hus h₀ hs'
-  set V : Fin (j + 1) → A.M.Sub Unit := fun i => (E.eval2 ((s : A.F), 1)).step ((E.degree2 : ℝ) - j - (i : ℕ) * k)
-  set Y := A.B.placeImage ℓ ((E.eval2 ((s : A.F), 1)).step ((E.degree2 : ℝ) - j - G * k)) ⊔
+  set V : Fin (j + 1) → A.M.Sub Unit := fun i => (E.eval2 ((s : A.F), 1)).step ((E.totalRadius : ℝ) - j - (i : ℕ) * k)
+  set Y := A.B.placeImage ℓ ((E.eval2 ((s : A.F), 1)).step ((E.totalRadius : ℝ) - j - G * k)) ⊔
     A.B.op ℓ (Matrix.of fun _ _ : Unit => u ^ G) (A.bracket2 ℓ).T.o
   set g : Matrix (Fin 2) (Fin 2) A.CoordPolynomial := !![1, s; 0, 1]
   set C : Fin (j + 1) → Matrix Unit (Fin (j + 1)) A.CoordPolynomial := fun i => LocalModels.coord2 A.CoordPolynomial (j + 1) i * LocalModels.symPowMatrix g (j + 1)
   have hΓ := h A E (s : A.F) j hk hs'
-  have coef : ∀ i, A.B.op ℓ (C i) (A.B.placeImage ℓ (E.product_le_sections (j + 1))) ≤ A.B.placeImage ℓ (V i) := by
+  have coef : ∀ i, A.B.op ℓ (C i) (A.B.placeImage ℓ (E.sectionSpace (j + 1))) ≤ A.B.placeImage ℓ (V i) := by
     intro i
     refine (A.B.op_sub ℓ _ _).trans ((A.B.placeImage ℓ).mono ((SubmoduleModel.Sub.map_mono2 _ hΓ).trans ?_))
     have hg : (!![1, -(s : A.F); 0, 1] : Matrix (Fin 2) (Fin 2) A.F) * g.map (algebraMap A.CoordPolynomial A.F) = 1 := by
@@ -101,9 +101,9 @@ theorem fiber_rel_bound_of_sheared_sections : ∀ (h : SectionsLeShearedFiberSte
           rw [evalRow_eq_sum_pow_smul_coord, Matrix.sum_mul]
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [Matrix.smul_mul, unit_matrix_mul_eq_smul]
-  have key : (A.B.placeImage ℓ (E.product_le_sections (j + 1))).map (EvaluationDefects.ev 0 (j + 1)) ≤ Y := by
+  have key : (A.B.placeImage ℓ (E.sectionSpace (j + 1))).map (EvaluationDefects.ev 0 (j + 1)) ≤ Y := by
     rw [← A.B.op_intMatrix, hEvSum]
-    refine Finset.sum_induction _ (fun t => A.B.op ℓ t (A.B.placeImage ℓ (E.product_le_sections (j + 1))) ≤ Y)
+    refine Finset.sum_induction _ (fun t => A.B.op ℓ t (A.B.placeImage ℓ (E.sectionSpace (j + 1))) ≤ Y)
       (fun a b ha hb => (A.B.op_add ℓ a b _).trans (sup_le ha hb)) ?_ fun i _ => ?_
     · rw [← Matrix.mul_zero (M := (Matrix.of fun _ _ : Unit => u ^ G : Matrix Unit Unit A.CoordPolynomial)) (o := Fin (j + 1)),
         A.B.op_mul]
@@ -121,16 +121,16 @@ theorem fiber_rel_bound_of_sheared_sections : ∀ (h : SectionsLeShearedFiberSte
       refine le_sup_of_le_right (op_mono A ℓ _ ?_)
       rw [← A.B.op_mul]
       exact op_frobenius_lift_le_origin A ℓ _ _
-  have e0 : (E.eval2 (0, 1)).step ((E.degree2 : ℝ) - j) = (E.product_le_sections (j + 1)).map (intMatrixCast A.F (EvaluationDefects.ev 0 (j + 1))) := by
+  have e0 : (E.eval2 (0, 1)).step ((E.totalRadius : ℝ) - j) = (E.sectionSpace (j + 1)).map (intMatrixCast A.F (EvaluationDefects.ev 0 (j + 1))) := by
     rw [SupportReduction.eval_step_eq_map_evalRow E.toData2 h₀ j]
     congr 1
     simpa [intMatrixCast] using (LocalModels.map_evalRow (Int.castRingHom A.F) ((0 : ℤ), (1 : ℤ)) (j + 1)).symm
-  calc (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - j))) Y
-      ≤ (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - j)))
-          ((A.B.placeImage ℓ (E.product_le_sections (j + 1))).map (EvaluationDefects.ev 0 (j + 1))) +
-        (A.bracket2 ℓ).T.rel ((A.B.placeImage ℓ (E.product_le_sections (j + 1))).map (EvaluationDefects.ev 0 (j + 1))) Y :=
+  calc (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ ((E.eval2 (0, 1)).step ((E.totalRadius : ℝ) - j))) Y
+      ≤ (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ ((E.eval2 (0, 1)).step ((E.totalRadius : ℝ) - j)))
+          ((A.B.placeImage ℓ (E.sectionSpace (j + 1))).map (EvaluationDefects.ev 0 (j + 1))) +
+        (A.bracket2 ℓ).T.rel ((A.B.placeImage ℓ (E.sectionSpace (j + 1))).map (EvaluationDefects.ev 0 (j + 1))) Y :=
         MeasuredSystem.rel_triangle _ _ _ _
-    _ = A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1)) := by
+    _ = A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.sectionSpace (j + 1)) := by
         rw [(A.bracket2 ℓ).T.rel_eq_zero_of_le key, add_zero, e0]
         rfl
 

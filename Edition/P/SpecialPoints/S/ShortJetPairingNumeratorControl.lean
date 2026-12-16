@@ -124,7 +124,7 @@ theorem coordinateTail (g : GroundRelation F) (r1 : AlgRelTransitivity F) (en : 
     exact this
   have := levelPowerOperator.mk (ms.1.2.2.2.1.trans (hBaseLe 0))
   have := levelPowerOperator.mk (ms.1.2.2.2.2.1.trans (hBaseLe 0))
-  exact ⟨d, d1.trans ((hBaseLe 50).trans_eq hFifty), Φ, d2, (((en 36 Φ).2 (s.succ_of_scale_by_q 35 ▸ (en 35 Φ).1 ξ gp.1 hAlgEv)).2.2.1 _ (o097893 s _ _) d3 d2).imp fun _ q =>
+  exact ⟨d, d1.trans ((hBaseLe 50).trans_eq hFifty), Φ, d2, (((en 36 Φ).2 (s.succ_of_scale_by_q 35 ▸ (en 35 Φ).1 ξ gp.1 hAlgEv)).2.2.1 _ (le_affineLineGrading_of_le s _ _) d3 d2).imp fun _ q =>
     ⟨permutation_expansion_mono q.1 ((s.succ_of_scale_by_q 36).ge.trans (s.up.trans_eq hFifty)), q.2⟩, d3, hD⟩
 
 end PureShimuraBounds2.C.GenericValueBounds

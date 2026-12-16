@@ -1,6 +1,6 @@
 /- Reading edition
-Uses algebraic dependence and induction on dimension to shrink a finitely generated
-subspace while preserving its linear image and controlling powers of its scalar span.
+For infinite K with transcendence bound t, shrinks finite-dim V with dim π(V) ≤ t to
+V' of dim ≤ t preserving π(V) and bounding L-span powers via top homogeneous forms.
 -/
 
 import P.Elimination.W.WeightedPolynomialEliminationPrinciples
@@ -81,7 +81,7 @@ private lemma compose_power_reductions {E E₁ E₂ : Submodule L A} (h₁ : E�
 
 end BasicProperties
 
-section Auxiliary21
+section MultisetPowerExpansion
 
 variable {σ L A : Type*} [Field L] [CommRing A] [Algebra L A]
 
@@ -89,7 +89,7 @@ private lemma finsupp_prod_eq_multiset_prod {M : Type*} [CommMonoid M] (d : σ �
     (d.prod fun i k => f i ^ k) = ((toMultiset d).map f).prod := by
   simp [toMultiset_map, prod_toMultiset, prod_mapDomain_index, pow_add]
 
-private lemma multiset_prod_mem_pow {W : Submodule L A} {v : σ → A} (hWitness : ∀ i, v i ∈ W) (S : Multiset σ) :
+private lemma multiset_prod_mem_pow {W : Submodule L A} {v : σ → A} (hvMemW : ∀ i, v i ∈ W) (S : Multiset σ) :
     (S.map v).prod ∈ W ^ Multiset.card S := by
   induction S using Multiset.induction_on with
   | empty =>
@@ -97,10 +97,10 @@ private lemma multiset_prod_mem_pow {W : Submodule L A} {v : σ → A} (hWitness
     exact one_le.mp le_rfl
   | cons i S ih =>
     rw [Multiset.map_cons, Multiset.prod_cons, Multiset.card_cons, pow_succ']
-    exact mul_mem_mul (hWitness i) ih
+    exact mul_mem_mul (hvMemW i) ih
 
 private lemma prod_sub_smul_pow_mem {W W₁ : Submodule L A} {v : σ → A} {ξ : σ → L} {u : A} (hu : u ∈ W)
-    (hWitness : ∀ i, v i ∈ W) (hv₁ : ∀ i, v i - ξ i • u ∈ W₁) (S : Multiset σ) :
+    (hvMemW : ∀ i, v i ∈ W) (hv₁ : ∀ i, v i - ξ i • u ∈ W₁) (S : Multiset σ) :
     (S.map v).prod - (S.map ξ).prod • u ^ Multiset.card S ∈ W₁ * W ^ (Multiset.card S - 1) := by
   induction S using Multiset.induction_on with
   | empty => simp
@@ -119,10 +119,10 @@ private lemma prod_sub_smul_pow_mem {W W₁ : Submodule L A} {v : σ → A} {ξ 
     · have e : W₁ * W ^ Multiset.card S = W * (W₁ * W ^ (Multiset.card S - 1)) := by
         rw [mul_left_comm, ← pow_succ', Nat.sub_add_cancel hpos]
       rw [e]
-      exact mul_mem_mul (hWitness i) ih
+      exact mul_mem_mul (hvMemW i) ih
 
 private lemma aeval_sub_top_component_mem {W W₁ : Submodule L A} {v : σ → A} {ξ : σ → L} {u : A} (hu : u ∈ W)
-    (hWitness : ∀ i, v i ∈ W) (hv₁ : ∀ i, v i - ξ i • u ∈ W₁) (n : ℕ) (Q : MvPolynomial σ L)
+    (hvMemW : ∀ i, v i ∈ W) (hv₁ : ∀ i, v i - ξ i • u ∈ W₁) (n : ℕ) (Q : MvPolynomial σ L)
     (hQ : Q.totalDegree ≤ n + 1) :
     aeval v Q - eval ξ (homogeneousComponent (n + 1) Q) • u ^ (n + 1) ∈ (1 ⊔ W₁) * (1 ⊔ W) ^ n := by
   let Φ : MvPolynomial σ L →ₗ[L] A := (aeval v).toLinearMap -
@@ -144,18 +144,18 @@ private lemma aeval_sub_top_component_mem {W W₁ : Submodule L A} {v : σ → A
   split_ifs with h
   · rw [aeval_monomial, map_one, one_mul, finsupp_prod_eq_multiset_prod]
     have hk : Multiset.card (toMultiset d) - 1 = n := by omega
-    have hmem := prod_sub_smul_pow_mem hu hWitness hv₁ (toMultiset d)
+    have hmem := prod_sub_smul_pow_mem hu hvMemW hv₁ (toMultiset d)
     rw [hk, hcard, ← h] at hmem
     have hle : W₁ * W ^ n ≤ (1 ⊔ W₁) * (1 ⊔ W) ^ n := mul_le_mul' le_sup_right (pow_le_pow_left' le_sup_right _)
     exact hle hmem
   · rw [map_zero, zero_smul, sub_zero]
     have hle : (1 ⊔ W) ^ Multiset.card (toMultiset d) ≤ (1 ⊔ W) ^ n := pow_le_pow_right₀ le_sup_left (by omega)
     have hmem : ((toMultiset d).map v).prod ∈ (1 ⊔ W) ^ n :=
-      hle ((pow_le_pow_left' (le_sup_right : W ≤ 1 ⊔ W) _) (multiset_prod_mem_pow hWitness _))
+      hle ((pow_le_pow_left' (le_sup_right : W ≤ 1 ⊔ W) _) (multiset_prod_mem_pow hvMemW _))
     refine mul_le_mul' (le_sup_left : (1 : Submodule L A) ≤ 1 ⊔ W₁) le_rfl ?_
     rwa [one_mul]
 
-end Auxiliary21
+end MultisetPowerExpansion
 
 section Step
 

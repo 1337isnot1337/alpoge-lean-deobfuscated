@@ -16,7 +16,7 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace AuxiliaryTheory.CoordinateModels
-open EffectiveMixedShimuraModelForm
+open GrowthScaleModels
 
 abbrev ExpressionDistance := ∀ (p : ℕ) [Fact p.Prime] (n : ℕ), ℝ →
   LatticeExpression (Constraint (CoordinateFamily (ZMod (p ^ n)))) → LatticeExpression (Constraint (CoordinateFamily (ZMod (p ^ n)))) → ℝ

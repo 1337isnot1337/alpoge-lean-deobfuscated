@@ -116,13 +116,13 @@ theorem exists_coeff_bound_of_separated (c0 : 0 < c) (T : SeparationBoundData c'
       Real.norm_of_nonneg (Real.sqrt_nonneg _), W.norm2]
   refine ⟨fun x m => ?_, fun i => ?_⟩
   · obtain ⟨S, h, e⟩ := hs x m
-    exact e.trans_le (o097893 h fun s => (hSumBound x m 0 s le_rfl fun _ _ => domainDist_nonneg m).trans_eq (by simp))
+    exact e.trans_le (norm_le_of_hasSum_of_sum_norm_le h fun s => (hSumBound x m 0 s le_rfl fun _ _ => domainDist_nonneg m).trans_eq (by simp))
   obtain ⟨S, h, e⟩ := hs _ (hP i)
   have r1 : ‖t (P i) (i, 1)‖ = ‖a i‖ := by
     have := (N _ (hP i) _ (hP i)).2.2.1
     rw [domainDist_self, add_zero, one_pow, mul_one] at this
     rw [hNormT _ (hP i), OneMemClass.coe_one, inv_one, arithmeticAction_one_apply, (N.value_le_one (hP i) (hP i)).antisymm this, one_pow, Real.sqrt_one, mul_one]
-  have := o097893 (B := ‖a‖ / 2) (hasSum_ite_sub_hasSum h (i, 1)) fun s => by
+  have := norm_le_of_hasSum_of_sum_norm_le (B := ‖a‖ / 2) (hasSum_ite_sub_hasSum h (i, 1)) fun s => by
     rw [← Finset.sum_erase (a := (i, 1)) _ (by simp), Finset.sum_congr rfl fun q m => congrArg norm (if_neg (Finset.ne_of_mem_erase m))]
     refine (hSumBound _ (hP i) δ _ d0.le fun q m => not_lt.1 fun l => ?_).trans ((mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)).trans_eq
       (mul_one_div _ _))

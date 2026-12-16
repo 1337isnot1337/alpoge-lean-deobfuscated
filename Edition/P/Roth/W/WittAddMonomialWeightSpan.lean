@@ -37,7 +37,7 @@ theorem witt_add_monomial_mem_weight_span {p : ℕ} [Fact p.Prime] {K S : Type} 
     intro u s hu
     have hj : ∀ j : Fin n, (gen 0 + gen 1).coeff j ∈ (WittAuxiliary.weightFiltration2 ℤ u).F (s * (p : ℤ) ^ (j : ℕ)) :=
       fun j => ((hgen u s hu 0 j).add (hgen u s hu 1 j)) j le_rfl
-    have := WittAuxiliary.Filtration2.abelianProd (WittAuxiliary.weightFiltration2 ℤ u) (t := Finset.univ) fun j _ => WittAuxiliary.Filtration2.pow _ (hj j) (a j)
+    have := WittAuxiliary.Filtration2.prod_mem (WittAuxiliary.weightFiltration2 ℤ u) (t := Finset.univ) fun j _ => WittAuxiliary.Filtration2.pow _ (hj j) (a j)
     convert this using 2
     rw [hN]; push_cast; rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun j _ => by ring

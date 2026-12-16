@@ -18,7 +18,7 @@ theorem _root_.ArithmeticCore.SearchHeights2.poly_system_ideal_witness_spec : Co
   intro hC E T hE
   classical
   let J : Ideal (MvPolynomial ℕ ℚ) := Ideal.span
-    ((fun c : SearchProcedure2 => map (algebraMap ℤ ℚ) (SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) c)) '' {c | c ∈ E})
+    ((fun c : SignedPolynomialCode => map (algebraMap ℤ ℚ) (SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) c)) '' {c | c ∈ E})
   let ρ : MvPolynomial (Fin T.length) ℚ →ₐ[ℚ] MvPolynomial ℕ ℚ := rename fun l => 2 * T.get l
   let M : Submonoid (MvPolynomial ℕ ℚ) := (nonZeroDivisors (MvPolynomial (Fin T.length) ℚ)).map ρ
   by_cases hd : Disjoint (J : Set (MvPolynomial ℕ ℚ)) M

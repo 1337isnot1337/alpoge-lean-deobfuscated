@@ -47,7 +47,7 @@ def conjugationEndomorphism (k : ComplexSubfield) (hk : ∀ x ∈ k, complexConj
 end TorsionPoints2.P.ComplexSubfield
 
 open TorsionPoints2.P.ComplexSubfield in
-theorem TorsionPoints2.P.kerFixedField : TorsionPoints2.boundedPrimitiveElementStatement := by
+theorem TorsionPoints2.P.bounded_common_field_with_conjugation : TorsionPoints2.BoundedCommonFieldWithConjugation := by
   intro k₁ k₂ h₁ h₂
   let K : Siegel2.hErrorNonneg2.ComplexSubfield := k₁ ⊔ k₂
   have : FiniteDimensional ℚ K := IntermediateField.finiteDimensional_sup k₁ k₂

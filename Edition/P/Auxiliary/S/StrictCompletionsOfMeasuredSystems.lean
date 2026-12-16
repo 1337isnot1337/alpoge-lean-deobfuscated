@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes relative measure identities, characterizes completeness through Cauchy
-sequences, and constructs maps into strict measured systems that preserve relative
-measure.
+Provides rel bounds and identities for endomorphisms, stacks, and row products and
+characterizes Complete2 via Cauchy sequences. Defines HasDenseRange with unique scaled
+extensions on strict systems and builds rel-preserving dense strict completions.
 -/
 
 module
@@ -54,7 +54,7 @@ theorem _root_.AuxiliaryTheory.SubmoduleModel.Hom.HasDenseRange.extend2 {M : Sub
     (hφ : SubmoduleModel.Hom.HasDenseRange (N := N.toMeasuredSystem) φ) (ψ : M.Hom P.toSubmoduleModel) (c : ℝ≥0)
     (h : ∀ ι [Fintype ι] A B, P.rel (ψ.app ι A) (ψ.app ι B) = c * N.rel (φ.app ι A) (φ.app ι B)) :
     ∃! χ : N.toSubmoduleModel.Hom P.toSubmoduleModel, (∀ ι [Fintype ι] A, χ.app ι (φ.app ι A) = ψ.app ι A) ∧
-      ∀ ι [Fintype ι] A B, P.rel (χ.app ι A) (χ.app ι B) = c * N.rel A B := MeasuredSystem2.reduction_baseChange hφ h
+      ∀ ι [Fintype ι] A B, P.rel (χ.app ι A) (χ.app ι B) = c * N.rel A B := MeasuredSystem2.existsUnique_extend_of_dense hφ h
 theorem rel_sup_map_end_matrix_eq_comap (M : MeasuredSystem.{u} R) {ι κ : Type} [Fintype ι] [Fintype κ] (t :
     Matrix κ ι M.toSubmoduleModel.endomorphismAlgebra)
     (A : M.toSubmoduleModel.Sub ι) (B : M.toSubmoduleModel.Sub κ) : M.rel (A.mapEndMatrix t ⊔ B) B = M.rel A (B.comapEndMatrix t) :=

@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConsequences
-open MvPolynomial Module Matrix E291425 SupplementaryConditions SupplementaryConditions.L SupplementaryConditions.C SupportingContext.DegreeBalance
+open MvPolynomial Module Matrix ArithmeticBackground SupplementaryConditions SupplementaryConditions.L SupplementaryConditions.C SupportingContext.DegreeBalance
 open SupportingContext (asymptoticallyBoundedPoints)
 noncomputable section
 

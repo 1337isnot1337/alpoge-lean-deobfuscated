@@ -1,7 +1,7 @@
 /- Reading edition
-Combines weighted averaging, multiplicity estimates, and logarithmic error elimination to
-bound the normalized exponential valuation of an asymptotically restricted tensor by a sum
-of weighted exponentials.
+For AsympMonotone F, probability weights w, G > 0 with F.g id ≤ G, B ≠ 0, and nonzero
+integral S j with AsympRestricts O (push Sum.inl B) (∑ j, S j), bounds exp(F.val B /
+G) by ∑ j, exp((∑ ω, w ω * F.val (S j, σ ω)) / G) via profile blocks and L → ∞.
 -/
 
 module
@@ -48,11 +48,11 @@ variable {P Z Ω : Type} [Fintype P] [DecidableEq P] [Nonempty P] [Fintype Z] [D
 
 omit [Nonempty P] in
 theorem exists_push_glue_val_le_average (hw : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω = 1) {S : ι → (∀ v, Y v) → ℚ} (hS : ∀ j, S j ≠ 0)
-    {L : ℕ} (b : ι → Fin (L + 1)) : ∃ ω, F.val (mkLabeled (push (Sum.elim id (σ ω)) (glue2 S b)) id) ≤
+    {L : ℕ} (b : ι → Fin (L + 1)) : ∃ ω, F.val (mkLabeled (push (Sum.elim id (σ ω)) (profileTensor S b)) id) ≤
       ∑ j, ((b j : ℕ) + 1) * ∑ ω, w ω * F.val (mkLabeled (S j) (Sum.elim id (σ ω))) := by
   obtain ⟨ω, hω⟩ := exists_le_weighted_average hw hw1 fun ω => ∑ j, ((b j : ℕ) + 1) * F.val (mkLabeled (S j) (Sum.elim id (σ ω)))
   refine ⟨ω, le_trans (le_of_eq ?_) (hω.trans_eq ?_)⟩
-  · rw [F.push', glue2, indexedTensorProduct, F.bigTensor _ fun m : Σ j, Fin (b j + 1) => hS m.1, Fintype.sum_sigma]
+  · rw [F.push', profileTensor, indexedTensorProduct, F.bigTensor _ fun m : Σ j, Fin (b j + 1) => hS m.1, Fintype.sum_sigma]
     simp
   · simp only [mul_sum]
     rw [sum_comm]
@@ -81,7 +81,7 @@ theorem val_diagonal_tensor_le {D : P → Type} [∀ p, Fintype (D p)] {U : (∀
     (mul_le_mul_of_nonneg_left hLogN h0.le)
   rw [mul_add, mul_sub, mul_div_cancel₀ _ h0.ne'] at hG'
   refine (F.val_prod_le_add _ _ _).trans ?_
-  rw [F.scaleParameter, Fintype.card_fin]
+  rw [F.val_diagonal_univ, Fintype.card_fin]
   simp only [add_mul, one_mul, sum_add_distrib] at hU
   linarith
 
@@ -105,15 +105,15 @@ theorem exp_val_le_sum_exp_weighted_val (hF : F.AsympMonotone O) (hw : ∀ ω, 0
   let N : (ι → Fin (L + 1)) → ℕ := fun b => ⌊2 * (Λ ^ L / ∏ j, Real.exp (m j / G) ^ (b j : ℕ))⌋₊
   have hcov := asympRestricts_pow_profile_block_sum hB hS h L (N := N)
     (fun n hn b => le_floor_two_mul_pow hn (by positivity) (card_multiplicityProfile_le hc n L b)) fun b => σ (ω b)
-  have hNonzero : embedInterval S N (fun b => σ (ω b)) ≠ 0 := by
+  have hNonzero : profileBlockSum S N (fun b => σ (ω b)) ≠ 0 := by
     have : Nonempty (Fin (N 0)) := by
       refine ⟨⟨0, Nat.floor_pos.2 ?_⟩⟩
       simp only [Pi.zero_apply, Fin.val_zero, pow_zero, prod_const_one, div_one]
       linarith [one_le_pow₀ (n := L) hΛ]
-    exact (IntRestricts.le_sigma_component _ 0).upper_companion.ne_zero_of_ne_zero
+    exact (IntRestricts.le_sigma_component _ 0).toRatRestricts.ne_zero_of_ne_zero
       (tensor_ne_zero (diagonal_ne_zero _) (push_ne_zero (bigTensor_ne_zero fun _ => (hS _).2) _))
   have hValBound := (TensorValuation.AsympMonotone.le' hF (integral_profile_block_sum (fun j => (hS j).1) N _) hNonzero hcov id).trans
-    (F.val_pi_le _ id (le_trans (F.nonneg2 _) (val_diagonal_tensor_le hm hG h0 hΛ (L := L) (hω 0)))
+    (F.val_sigmaTensor_le _ id (le_trans (F.nonneg2 _) (val_diagonal_tensor_le hm hG h0 hΛ (L := L) (hω 0)))
       fun b => val_diagonal_tensor_le hm hG h0 hΛ (hω b))
   rw [F.pow, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Real.log_pow, Nat.cast_succ] at hValBound
   exact hValBound.trans_eq (by ring)

@@ -148,33 +148,33 @@ private lemma primrec_monomial_mul :
   Primrec₂.mk <| pair ((dom_bool₂ xor).comp (fst.comp fst) (fst.comp snd))
     (list_append.comp (snd.comp fst) (snd.comp snd))
 
-private lemma primrec_polynomial_sub : Primrec₂ SearchProcedure2.sub2 := by
-  have h : Primrec fun p : SearchProcedure2 × SearchProcedure2 => p.1 ++ p.2.map fun m => (!m.1, m.2) :=
+private lemma primrec_polynomial_sub : Primrec₂ SignedPolynomialCode.sub2 := by
+  have h : Primrec fun p : SignedPolynomialCode × SignedPolynomialCode => p.1 ++ p.2.map fun m => (!m.1, m.2) :=
     list_append.comp fst (list_map snd (pair (Primrec.not.comp (fst.comp snd))
       (snd.comp snd)).to₂)
   exact Primrec₂.mk (h.of_eq fun _ => rfl)
 
-private lemma primrec_polynomial_mul : Primrec₂ SearchProcedure2.mul := by
-  have h : Primrec fun p : SearchProcedure2 × SearchProcedure2 =>
+private lemma primrec_polynomial_mul : Primrec₂ SignedPolynomialCode.mul := by
+  have h : Primrec fun p : SignedPolynomialCode × SignedPolynomialCode =>
       p.1.flatMap fun m => p.2.map fun m' => (xor m.1 m'.1, m.2 ++ m'.2) :=
     list_flatMap fst (list_map (snd.comp fst) (primrec_monomial_mul.comp (snd.comp fst) snd).to₂).to₂
   exact Primrec₂.mk (h.of_eq fun _ => rfl)
 
-private lemma primrec_polynomial_pderiv : Primrec₂ SearchProcedure2.partialDerivative := by
-  have h : Primrec fun x : ℕ × SearchProcedure2 =>
+private lemma primrec_polynomial_pderiv : Primrec₂ SignedPolynomialCode.partialDerivative := by
+  have h : Primrec fun x : ℕ × SignedPolynomialCode =>
       x.2.flatMap fun m => List.replicate (m.2.count x.1) (m.1, m.2.erase x.1) :=
     list_flatMap snd (primrec_list_replicate.comp (primrec_list_count.comp (snd.comp snd) (fst.comp fst))
       (pair (fst.comp snd) (primrec_list_erase.comp (snd.comp snd) (fst.comp fst)))).to₂
   exact Primrec₂.mk (h.of_eq fun _ => rfl)
 
-private lemma primrec_dot_product : Primrec₂ SearchProcedure2.dotProduct2 := by
-  have h : Primrec fun x : List SearchProcedure2 × List SearchProcedure2 => (List.zipWith SearchProcedure2.mul x.1 x.2).flatten :=
-    list_flatten.comp (primrec_list_zipWith (h := fun _ => SearchProcedure2.mul) fst snd
+private lemma primrec_dot_product : Primrec₂ SignedPolynomialCode.dotProduct2 := by
+  have h : Primrec fun x : List SignedPolynomialCode × List SignedPolynomialCode => (List.zipWith SignedPolynomialCode.mul x.1 x.2).flatten :=
+    list_flatten.comp (primrec_list_zipWith (h := fun _ => SignedPolynomialCode.mul) fst snd
       (primrec_polynomial_mul.comp (fst.comp snd) (snd.comp snd)).to₂)
   exact Primrec₂.mk (h.of_eq fun _ => rfl)
 
-private lemma primrec_polynomial_is_zero : Primrec SearchProcedure2.isZero2 := by
-  have h : Primrec fun p : SearchProcedure2 => p.all fun m =>
+private lemma primrec_polynomial_is_zero : Primrec SignedPolynomialCode.isZero2 := by
+  have h : Primrec fun p : SignedPolynomialCode => p.all fun m =>
       p.countP (fun m' => m'.1 && m'.2.isPerm m.2) == p.countP fun m' => !m'.1 && m'.2.isPerm m.2 :=
     primrec_list_all .id (primrec_beq.comp
       (primrec_list_countP fst (Primrec.and.comp (fst.comp snd)
@@ -183,22 +183,22 @@ private lemma primrec_polynomial_is_zero : Primrec SearchProcedure2.isZero2 := b
         (primrec_list_isPerm.comp (snd.comp snd) (snd.comp (snd.comp fst)))).to₂)).to₂
   exact h.of_eq fun _ => rfl
 
-private lemma primrec_variables_allowed : Primrec fun x : ℕ × List ℕ × SearchProcedure2 => x.2.2.usesAllowedVariables x.1 x.2.1 := by
-  have h : Primrec fun x : ℕ × List ℕ × SearchProcedure2 =>
+private lemma primrec_variables_allowed : Primrec fun x : ℕ × List ℕ × SignedPolynomialCode => x.2.2.usesAllowedVariables x.1 x.2.1 := by
+  have h : Primrec fun x : ℕ × List ℕ × SignedPolynomialCode =>
       x.2.2.all fun m => m.2.all fun i => decide (i < x.1) || x.2.1.contains i :=
     primrec_list_all (snd.comp snd) (primrec_list_all (snd.comp snd) (Primrec.or.comp
       (nat_lt.decide.comp snd (fst.comp (fst.comp fst)))
       (primrec_list_contains.comp (fst.comp (snd.comp (fst.comp fst))) snd)).to₂).to₂
   exact h.of_eq fun _ => rfl
 
-private lemma primrec_nonzero_bounded_polynomial : Primrec₂ SearchProcedure2.isNonzeroBelow := by
-  have h : Primrec fun x : ℕ × SearchProcedure2 => x.2.usesAllowedVariables x.1 [] && !x.2.isZero2 :=
+private lemma primrec_nonzero_bounded_polynomial : Primrec₂ SignedPolynomialCode.isNonzeroBelow := by
+  have h : Primrec fun x : ℕ × SignedPolynomialCode => x.2.usesAllowedVariables x.1 [] && !x.2.isZero2 :=
     Primrec.and.comp (primrec_variables_allowed.comp (pair fst (pair (const []) snd)))
       (Primrec.not.comp (primrec_polynomial_is_zero.comp snd))
   exact Primrec₂.mk (h.of_eq fun _ => rfl)
 
-private lemma primrec_monic_polynomial : Primrec₂ SearchProcedure2.monicPolynomial := by
-  have h : Primrec fun x : ℕ × List SearchProcedure2 => (false, List.replicate x.2.length x.1) ::
+private lemma primrec_monic_polynomial : Primrec₂ SignedPolynomialCode.monicPolynomial := by
+  have h : Primrec fun x : ℕ × List SignedPolynomialCode => (false, List.replicate x.2.length x.1) ::
       x.2.zipIdx.flatMap fun c => c.1.map fun m =>
         (m.1, m.2.filter (fun i => decide (i < x.1)) ++ List.replicate c.2 x.1) :=
     list_cons.comp (pair (const false) (primrec_list_replicate.comp (list_length.comp snd) fst))
@@ -211,7 +211,7 @@ private lemma primrec_monic_polynomial : Primrec₂ SearchProcedure2.monicPolyno
 
 private instance instPrimcodableChartCertificate : Primcodable ChartCertificate := inferInstance
 
-private instance instPrimcodableProofCertificate : Primcodable FactorCertificate := inferInstance
+private instance instPrimcodableProofCertificate : Primcodable FactorAtlasCertificate := inferInstance
 
 private lemma primrec_cone_generators : Primrec ChartCertificate.coneGenerators :=
   (list_append.comp fst (fst.comp snd)).of_eq fun _ => rfl
@@ -238,10 +238,10 @@ private lemma primrec_chart_check : Primrec fun x : ChartCertificate × ℕ × �
       x.1.coneGenerators.all fun i => decide (x.2.2 < i) && x.1.coneGenerators.count i == 1 :=
     primrec_list_all hConeGeneratorsPrimrec (Primrec.and.comp (nat_lt.decide.comp (primThird.comp fst) snd)
       (primrec_beq.comp (primrec_list_count.comp (hConeGeneratorsPrimrec.comp fst) snd) (const 1))).to₂
-  have hEntriesCheckPrimrec : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.2.1.all (SearchProcedure2.usesAllowedVariables x.2.1 x.1.coneGenerators) :=
+  have hEntriesCheckPrimrec : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.2.1.all (SignedPolynomialCode.usesAllowedVariables x.2.1 x.1.coneGenerators) :=
     primrec_list_all primSecond (primrec_variables_allowed.comp (pair (pa.comp fst) (pair (hConeGeneratorsPrimrec.comp fst) snd))).to₂
   have hRowsCheckPrimrec : Primrec fun x : ChartCertificate × ℕ × ℕ =>
-      x.1.2.2.2.1.all fun c => c.all (SearchProcedure2.usesAllowedVariables x.2.1 x.1.coneGenerators) :=
+      x.1.2.2.2.1.all fun c => c.all (SignedPolynomialCode.usesAllowedVariables x.2.1 x.1.coneGenerators) :=
     primrec_list_all pj (primrec_list_all snd (primrec_variables_allowed.comp
       (pair (pa.comp (fst.comp fst)) (pair (hConeGeneratorsPrimrec.comp (fst.comp fst)) snd))).to₂).to₂
   have hTermsCheckPrimrec : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.2.2.2.all fun t =>
@@ -260,13 +260,13 @@ private lemma primrec_chart_relations : Primrec ChartCertificate.constraints := 
   have pj : Primrec fun C : ChartCertificate => C.2.2.2.1 := fst.comp (snd.comp (snd.comp snd))
   have pt : Primrec fun C : ChartCertificate => C.2.2.2.2 := snd.comp (snd.comp (snd.comp snd))
   have hA : Primrec fun C : ChartCertificate =>
-      C.coneGenerators.map fun i => ([(false, [i, i + 1]), (true, [])] : SearchProcedure2) :=
+      C.coneGenerators.map fun i => ([(false, [i, i + 1]), (true, [])] : SignedPolynomialCode) :=
     list_map primrec_cone_generators (list_cons.comp (pair (const false)
       (list_cons.comp snd (list_cons.comp (succ.comp snd) (const []))))
       (const [(true, [])])).to₂
   have hD : Primrec fun C : ChartCertificate =>
       C.2.2.1.zipIdx.flatMap fun r => C.2.2.2.1.zipIdx.map fun c =>
-        (SearchProcedure2.dotProduct2 (C.2.1.map fun l => r.1.partialDerivative l) c.1).sub2
+        (SignedPolynomialCode.dotProduct2 (C.2.1.map fun l => r.1.partialDerivative l) c.1).sub2
           (if r.2 = c.2 then [(false, [])] else []) :=
     list_flatMap (primrec_list_zipIdx.comp primSecond) (list_map (primrec_list_zipIdx.comp (pj.comp fst))
       (primrec_polynomial_sub.comp
@@ -275,7 +275,7 @@ private lemma primrec_chart_relations : Primrec ChartCertificate.constraints := 
         (Primrec.ite (Primrec.eq.comp (snd.comp (snd.comp fst)) (snd.comp snd))
           (const [(false, [])]) (const []))).to₂).to₂
   have hE : Primrec fun C : ChartCertificate => C.2.2.2.2.zipIdx.map fun t =>
-      ([(false, [t.1.2.1, t.2]), (true, [t.1.1]), (false, [t.1.2.2])] : SearchProcedure2) :=
+      ([(false, [t.1.2.1, t.2]), (true, [t.1.1]), (false, [t.1.2.2])] : SignedPolynomialCode) :=
     list_map (primrec_list_zipIdx.comp pt) (list_cons.comp
       (pair (const false) (list_cons.comp (fst.comp (snd.comp (fst.comp snd)))
         (list_cons.comp (snd.comp snd) (const []))))
@@ -284,8 +284,8 @@ private lemma primrec_chart_relations : Primrec ChartCertificate.constraints := 
           (list_cons.comp (snd.comp (snd.comp (fst.comp snd))) (const []))) (const [])))).to₂
   exact (list_append.comp (list_append.comp (list_append.comp hA primSecond) hD) hE).of_eq fun _ => rfl
 
-private lemma primrec_certificate_equations : Primrec fun x : FactorCertificate × ℕ => x.1.equations x.2 := by
-  have h : Primrec fun x : FactorCertificate × ℕ => x.1.1 :: x.1.2.1.zipIdx.map fun d =>
+private lemma primrec_certificate_equations : Primrec fun x : FactorAtlasCertificate × ℕ => x.1.equations x.2 := by
+  have h : Primrec fun x : FactorAtlasCertificate × ℕ => x.1.1 :: x.1.2.1.zipIdx.map fun d =>
       (d.1.1.mul [(false, [x.2 + 1 + d.2])]).sub2 d.1.2 :=
     list_cons.comp (fst.comp fst) (list_map (primrec_list_zipIdx.comp (fst.comp (snd.comp fst)))
       (primrec_polynomial_sub.comp (primrec_polynomial_mul.comp (fst.comp (fst.comp snd))
@@ -294,53 +294,53 @@ private lemma primrec_certificate_equations : Primrec fun x : FactorCertificate 
         (snd.comp (fst.comp snd))).to₂)
   exact h.of_eq fun _ => rfl
 
-private lemma primrec_generator_choices : Primrec FactorCertificate.inverseVariableSelections := by
-  have h : Primrec fun P : FactorCertificate => (P.2.2.1.map fun C => C.coneGenerators.map (· + 1)).sections :=
+private lemma primrec_generator_choices : Primrec FactorAtlasCertificate.inverseVariableSelections := by
+  have h : Primrec fun P : FactorAtlasCertificate => (P.2.2.1.map fun C => C.coneGenerators.map (· + 1)).sections :=
     primrec_list_sections.comp (list_map (fst.comp (snd.comp snd))
       (list_map (primrec_cone_generators.comp snd) (succ.comp snd).to₂).to₂)
   exact h.of_eq fun _ => rfl
 
-private lemma primrec_certificate_relations : Primrec FactorCertificate.constraints := by
-  have h : Primrec fun P : FactorCertificate => P.2.2.1.flatMap ChartCertificate.constraints ++
+private lemma primrec_certificate_relations : Primrec FactorAtlasCertificate.constraints := by
+  have h : Primrec fun P : FactorAtlasCertificate => P.2.2.1.flatMap ChartCertificate.constraints ++
       P.2.2.2.1.map fun c => c.1.sub2 c.2 :=
     list_append.comp (list_flatMap (fst.comp (snd.comp snd)) (primrec_chart_relations.comp snd).to₂)
       (list_map (fst.comp (snd.comp (snd.comp snd)))
         (primrec_polynomial_sub.comp (fst.comp snd) (snd.comp snd)).to₂)
   exact h.of_eq fun _ => rfl
 
-private lemma primrec_certificate_check : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.check x.2.1 x.2.2 := by
-  have pa : Primrec fun x : FactorCertificate × ℕ × ℕ => x.2.1 := fst.comp snd
-  have primThird : Primrec fun x : FactorCertificate × ℕ × ℕ => x.2.2 := snd.comp snd
-  have pE : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.2.2.2.1 :=
+private lemma primrec_certificate_check : Primrec fun x : FactorAtlasCertificate × ℕ × ℕ => x.1.check x.2.1 x.2.2 := by
+  have pa : Primrec fun x : FactorAtlasCertificate × ℕ × ℕ => x.2.1 := fst.comp snd
+  have primThird : Primrec fun x : FactorAtlasCertificate × ℕ × ℕ => x.2.2 := snd.comp snd
+  have pE : Primrec fun x : FactorAtlasCertificate × ℕ × ℕ => x.1.2.2.2.1 :=
     fst.comp (snd.comp (snd.comp (snd.comp fst)))
-  have hLastFieldPrimrec : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.2.2.2.2 :=
+  have hLastFieldPrimrec : Primrec fun x : FactorAtlasCertificate × ℕ × ℕ => x.1.2.2.2.2 :=
     snd.comp (snd.comp (snd.comp (snd.comp fst)))
-  have hSelectionsPrimrec : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.inverseVariableSelections := primrec_generator_choices.comp fst
-  have hConstraintsPrimrec : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.constraints := primrec_certificate_relations.comp fst
-  have d1 : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.1.usesAllowedVariables (x.2.2 + 1) [] :=
+  have hSelectionsPrimrec : Primrec fun x : FactorAtlasCertificate × ℕ × ℕ => x.1.inverseVariableSelections := primrec_generator_choices.comp fst
+  have hConstraintsPrimrec : Primrec fun x : FactorAtlasCertificate × ℕ × ℕ => x.1.constraints := primrec_certificate_relations.comp fst
+  have d1 : Primrec fun x : FactorAtlasCertificate × ℕ × ℕ => x.1.1.usesAllowedVariables (x.2.2 + 1) [] :=
     primrec_variables_allowed.comp (pair (succ.comp primThird) (pair (const []) (fst.comp fst)))
-  have d2 : Primrec fun x : FactorCertificate × ℕ × ℕ =>
+  have d2 : Primrec fun x : FactorAtlasCertificate × ℕ × ℕ =>
       x.1.2.1.all fun d => d.1.isNonzeroBelow x.2.2 && d.2.usesAllowedVariables (x.2.2 + 1) [] :=
     primrec_list_all (fst.comp (snd.comp fst)) (Primrec.and.comp
       (primrec_nonzero_bounded_polynomial.comp (primThird.comp fst) (fst.comp snd))
       (primrec_variables_allowed.comp (pair (succ.comp (primThird.comp fst)) (pair (const []) (snd.comp snd))))).to₂
-  have d3 : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.2.2.1.all (·.bounded_coordinate_chart x.2.1 x.2.2) :=
+  have d3 : Primrec fun x : FactorAtlasCertificate × ℕ × ℕ => x.1.2.2.1.all (·.bounded_coordinate_chart x.2.1 x.2.2) :=
     primrec_list_all (fst.comp (snd.comp (snd.comp fst)))
       (primrec_chart_check.comp (pair snd (pair (pa.comp fst) (primThird.comp fst)))).to₂
-  have hSelectionLengthsPrimrec : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.2.2.2.1.length == x.1.inverseVariableSelections.length :=
+  have hSelectionLengthsPrimrec : Primrec fun x : FactorAtlasCertificate × ℕ × ℕ => x.1.2.2.2.1.length == x.1.inverseVariableSelections.length :=
     primrec_beq.comp (list_length.comp pE) (list_length.comp hSelectionsPrimrec)
-  have hSelectionPairsPrimrec : Primrec fun x : FactorCertificate × ℕ × ℕ => (x.1.2.2.2.1.zip x.1.inverseVariableSelections).all fun c =>
+  have hSelectionPairsPrimrec : Primrec fun x : FactorAtlasCertificate × ℕ × ℕ => (x.1.2.2.2.1.zip x.1.inverseVariableSelections).all fun c =>
       c.1.1.isNonzeroBelow x.2.1 && c.1.2.usesAllowedVariables x.2.1 c.2 && c.1.2.all fun m => m.2.any (x.2.1 ≤ ·) :=
     primrec_list_all (primrec_list_zip.comp pE hSelectionsPrimrec) (Primrec.and.comp (Primrec.and.comp
       (primrec_nonzero_bounded_polynomial.comp (pa.comp fst) (fst.comp (fst.comp snd)))
       (primrec_variables_allowed.comp (pair (pa.comp fst) (pair (snd.comp snd) (snd.comp (fst.comp snd))))))
       (primrec_list_all (snd.comp (fst.comp snd)) (primrec_list_any (snd.comp snd)
         (nat_le.decide.comp (pa.comp (fst.comp (fst.comp fst))) snd).to₂).to₂)).to₂
-  have hConstraintLengthsPrimrec : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.2.2.2.2.length == x.1.constraints.length :=
+  have hConstraintLengthsPrimrec : Primrec fun x : FactorAtlasCertificate × ℕ × ℕ => x.1.2.2.2.2.length == x.1.constraints.length :=
     primrec_beq.comp (list_length.comp hLastFieldPrimrec) (list_length.comp hConstraintsPrimrec)
-  have hConstraintPairsPrimrec : Primrec fun x : FactorCertificate × ℕ × ℕ => (x.1.2.2.2.2.zip x.1.constraints).all fun q =>
+  have hConstraintPairsPrimrec : Primrec fun x : FactorAtlasCertificate × ℕ × ℕ => (x.1.2.2.2.2.zip x.1.constraints).all fun q =>
       q.1.1.isNonzeroBelow x.2.2 &&
-        ((q.1.1.mul q.2).sub2 (SearchProcedure2.dotProduct2 q.1.2 (x.1.equations x.2.2))).isZero2 :=
+        ((q.1.1.mul q.2).sub2 (SignedPolynomialCode.dotProduct2 q.1.2 (x.1.equations x.2.2))).isZero2 :=
     primrec_list_all (primrec_list_zip.comp hLastFieldPrimrec hConstraintsPrimrec) (Primrec.and.comp
       (primrec_nonzero_bounded_polynomial.comp (primThird.comp fst) (fst.comp (fst.comp snd)))
       (primrec_polynomial_is_zero.comp (primrec_polynomial_sub.comp (primrec_polynomial_mul.comp (fst.comp (fst.comp snd))
@@ -349,12 +349,12 @@ private lemma primrec_certificate_check : Primrec fun x : FactorCertificate × �
   exact (Primrec.and.comp (Primrec.and.comp (Primrec.and.comp (Primrec.and.comp
     (Primrec.and.comp (Primrec.and.comp d1 d2) d3) hSelectionLengthsPrimrec) hSelectionPairsPrimrec) hConstraintLengthsPrimrec) hConstraintPairsPrimrec).of_eq fun _ => rfl
 
-private lemma primrec_check_certificate_list : Primrec₂ checkFactorization := by
-  have p1 : Primrec fun x : (ℕ × ℕ × List SearchProcedure2) × List FactorCertificate => x.1.1 := fst.comp fst
-  have primThird : Primrec fun x : (ℕ × ℕ × List SearchProcedure2) × List FactorCertificate => x.1.1 + x.1.2.1 :=
+private lemma primrec_check_certificate_list : Primrec₂ checkFactorizationAndCharts := by
+  have p1 : Primrec fun x : (ℕ × ℕ × List SignedPolynomialCode) × List FactorAtlasCertificate => x.1.1 := fst.comp fst
+  have primThird : Primrec fun x : (ℕ × ℕ × List SignedPolynomialCode) × List FactorAtlasCertificate => x.1.1 + x.1.2.1 :=
     nat_add.comp p1 (fst.comp (snd.comp fst))
-  have h : Primrec fun x : (ℕ × ℕ × List SearchProcedure2) × List FactorCertificate =>
-      ((SearchProcedure2.monicPolynomial (x.1.1 + x.1.2.1) x.1.2.2).sub2
+  have h : Primrec fun x : (ℕ × ℕ × List SignedPolynomialCode) × List FactorAtlasCertificate =>
+      ((SignedPolynomialCode.monicPolynomial (x.1.1 + x.1.2.1) x.1.2.2).sub2
         (x.2.foldr (fun P q => P.1.mul q) [(false, [])])).isZero2 &&
         x.2.all (·.check x.1.1 (x.1.1 + x.1.2.1)) :=
     Primrec.and.comp (primrec_polynomial_is_zero.comp (primrec_polynomial_sub.comp
@@ -365,13 +365,13 @@ private lemma primrec_check_certificate_list : Primrec₂ checkFactorization := 
   exact Primrec₂.mk (h.of_eq fun _ => rfl)
 
 theorem primrec_encoded_certificate_check : CertificateCheckPrimrec := by
-  have h := option_casesOn (Primrec.decode (α := ℕ × ℕ × List SearchProcedure2) |>.comp fst) (const true)
-    (option_casesOn (Primrec.decode₂ (α := List FactorCertificate) |>.comp (snd.comp fst)) (const false)
+  have h := option_casesOn (Primrec.decode (α := ℕ × ℕ × List SignedPolynomialCode) |>.comp fst) (const true)
+    (option_casesOn (Primrec.decode₂ (α := List FactorAtlasCertificate) |>.comp (snd.comp fst)) (const false)
       (primrec_check_certificate_list.comp (snd.comp fst) snd).to₂).to₂
   refine Primrec₂.mk (h.of_eq fun x => ?_)
   unfold checkEncodedCertificate
   dsimp only
-  cases (Encodable.decode x.1 : Option (ℕ × ℕ × List SearchProcedure2)) <;>
-    cases Encodable.decode₂ (List FactorCertificate) x.2 <;> rfl
+  cases (Encodable.decode x.1 : Option (ℕ × ℕ × List SignedPolynomialCode)) <;>
+    cases Encodable.decode₂ (List FactorAtlasCertificate) x.2 <;> rfl
 
 end ArithmeticCore.V.SchemeSetting2

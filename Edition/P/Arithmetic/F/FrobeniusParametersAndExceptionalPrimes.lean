@@ -14,9 +14,9 @@ import P.CoordinateModels.Z.ZetaEmbeddingsOfLevelLattices
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
-structure FrobeniusData {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
+structure PrimePowerApproximationData {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
   c₀ : ℝ
   hA : d.DegreeEstimates c₀
   W : Finset Nat.Primes
@@ -55,15 +55,15 @@ structure FrobeniusData {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) whe
   lift_spec3 : ∀ z ∈ sizes, ∀ j : Fin n, A.isFiniteBasic (lift z j) ∧ LocalModels.IsIntegerStep (lift z j) floorLe ∧
     d.D (lift z j) ≤ (1 + hL) * ((j : ℕ) + 1) * κ * z + bounds_spec ∧
     ∀ P ∈ W, ∃ E, ModApprox ((P : ℕ) ^ n) (fun _ : Unit => PrimeCoordinates.centeredCoord z 0) E scale25 ∧
-      dist (A.restrictValue P (lift z j)) (ζ P E (Pi.single ((), j) 1)) ≤ eL
+      dist (A.reduceFiltration P (lift z j)) (ζ P E (Pi.single ((), j) 1)) ≤ eL
   depth5 : ℕ
   Db : ℝ
   η : ℝ
   one_le : 1 ≤ depth5
   inv_sq_pos : 0 < η
 
-namespace FrobeniusData
-variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n)
+namespace PrimePowerApproximationData
+variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n)
 
 def ActiveKeysBounded (y : A.M.F) : Prop := A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y S.depth5 ∧ d.D y ≤ S.Db
 def levelBounds3 : ℝ := 4 * (S.Db + S.c₀ * (S.depth5 : ℝ) ^ 2) / S.η
@@ -71,10 +71,10 @@ def translateWitt : ℝ := √(8 * S.depth5 * S.η)
 def conditionalEntropy_le_error_bound (p : ℝ) : ℝ := 4 * S.lam * √(Real.binEntropy p + p * (n * S.logP2))
 def ForMostGoodPrimes (m : ℝ) (q : Nat.Primes → Prop) : Prop :=
   ∃ B : Finset Nat.Primes, (B.card : ℝ) ≤ m ∧ ∀ P ∈ S.W, P ∉ B → q P
-end FrobeniusData
+end PrimePowerApproximationData
 
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ}
-structure ParameterSet (S : FrobeniusData d n) (b : ℕ) (J t : ℝ) : Prop where
+structure ParameterSet (S : PrimePowerApproximationData d n) (b : ℕ) (J t : ℝ) : Prop where
   card : J ^ 9 / 2 ≤ S.W.card
   joinShiftedUnit : ∀ P ∈ S.W, J ^ 10 ≤ (P : ℕ) ∧ ((P : ℕ) : ℝ) ≤ 2 * J ^ 10
   pmin : J ^ 10 ≤ S.pmin

@@ -152,7 +152,7 @@ theorem monomial_prod_scale_generators {A : Type} [CommRing A] (ϖ : A) (v : Φ 
   cases i <;> simp [mul_pow]
 
 theorem aeval_homogenize_witt_polynomial {A : Type} [CommRing A] [Algebra K A] (D : ℕ) (R : MvPolynomial (Φ ⊕ WittReductionVar s m) K)
-    (hR : WittAuxiliary.WeightedDegeneration (Sum.elim 1 0 : Φ ⊕ WittReductionVar s m → ℕ) D R)
+    (hR : WittAuxiliary.WeightedDegreeAtMost (Sum.elim 1 0 : Φ ⊕ WittReductionVar s m → ℕ) D R)
     (g : CoordIndex (fun _ : (Φ ⊕ Unit ⊕ Fin s) ⊕ Option (Fin s) => m + 1) → A) (v : Φ → A) (L : WittReductionVar s m → A)
     (hg : ∀ i, g (reductionCoord i) = Sum.elim (fun a => g homogenizingCoord3 * v a) L i) :
     aeval g (homogenizeWittPolynomial D R) = g homogenizingCoord3 ^ D * aeval (Sum.elim v L) R := by
@@ -197,7 +197,7 @@ theorem reduction_coord_weight_le (p : ℕ) [Fact p.Prime] (ω : (Φ ⊕ Unit �
     exact div_le_div_of_nonneg_right hLeOne15 hPowPos20.le
 
 theorem homogenize_mem_weight_at_most3 (p : ℕ) [Fact p.Prime] (D κ : ℕ) (R : MvPolynomial (Φ ⊕ WittReductionVar s m) K)
-    (hD : WittAuxiliary.WeightedDegeneration (Sum.elim 1 0 : Φ ⊕ WittReductionVar s m → ℕ) D R) (hκ : WittAuxiliary.WeightedDegeneration (Sum.elim 0 (wittReductionWeight p)) κ R)
+    (hD : WittAuxiliary.WeightedDegreeAtMost (Sum.elim 1 0 : Φ ⊕ WittReductionVar s m → ℕ) D R) (hκ : WittAuxiliary.WeightedDegreeAtMost (Sum.elim 0 (wittReductionWeight p)) κ R)
     (ω : (Φ ⊕ Unit ⊕ Fin s) ⊕ Option (Fin s) → ℝ) (a : ℝ) (hLeOne15 : a ≤ 1) (hInlEq2 : ∀ y, ω (.inl y) = a)
     (hOmegaCoe : ∀ z, 0 ≤ ω (.inr z) ∧ ω (.inr z) ≤ 1) :
     homogenizeWittPolynomial D R ∈ weightAtMost p _ K ω ((a * D + κ) / (p : ℝ) ^ m) := by
@@ -254,17 +254,17 @@ theorem eq_mul_of_cleared_denominators {D dl Y y P el G : R} (hD : IsUnit D) (hd
     (hy : dl * y = D * P * el) (hG : dl * G = el) : Y = P * G :=
   (hD.mul hdl).mul_left_cancel (by linear_combination dl * hY + hy - D * P * hG)
 
-theorem scaled_inverse_pair_mul_eq_pow {D dl U t y Z z tPrime3 gFactor hLinIndep4 rho11 : R} {a b f670928 en ε : ℕ} (hab : b + en = a + f670928 + ε)
+theorem scaled_inverse_pair_mul_eq_pow {D dl U t y Z z tPrime3 gFactor hLinIndep4 rho11 : R} {a b mainExp en ε : ℕ} (hab : b + en = a + mainExp + ε)
     (hD : IsUnit D) (hdl : IsUnit dl) (hU : IsUnit U) (hy : D * t = y) (h3 : dl * U ^ a * y = D * U ^ b * hLinIndep4)
-    (hz : D * Z = z) (hMainEq : dl * U ^ f670928 * z = D * U ^ en * rho11) (hScaleEq32 : dl * tPrime3 = hLinIndep4) (hGf : dl * gFactor = rho11)
+    (hz : D * Z = z) (hMainEq : dl * U ^ mainExp * z = D * U ^ en * rho11) (hScaleEq32 : dl * tPrime3 = hLinIndep4) (hGf : dl * gFactor = rho11)
     (hinv : gFactor * tPrime3 = 1) : t * Z = U ^ ε := by
   have e1 : U ^ a * t = U ^ b * tPrime3 :=
     (hD.mul hdl).mul_left_cancel (by linear_combination dl * U ^ a * hy + h3 - D * U ^ b * hScaleEq32)
-  have e2 : U ^ f670928 * Z = U ^ en * gFactor :=
-    (hD.mul hdl).mul_left_cancel (by linear_combination dl * U ^ f670928 * hz + hMainEq - D * U ^ en * hGf)
-  refine (hU.pow (a + f670928)).mul_left_cancel ?_
+  have e2 : U ^ mainExp * Z = U ^ en * gFactor :=
+    (hD.mul hdl).mul_left_cancel (by linear_combination dl * U ^ mainExp * hz + hMainEq - D * U ^ en * hGf)
+  refine (hU.pow (a + mainExp)).mul_left_cancel ?_
   rw [← pow_add, ← hab]
-  linear_combination (U ^ f670928 * Z) * e1 + U ^ b * tPrime3 * e2 + U ^ b * U ^ en * hinv
+  linear_combination (U ^ mainExp * Z) * e1 + U ^ b * tPrime3 * e2 + U ^ b * U ^ en * hinv
 
 theorem scaled_beta_eq_generator_pow {D dl P U β be G el : R} {l D₀ N : ℕ} (hD : IsUnit D) (hdl : IsUnit dl)
     (hβ : D * β = be) (h4 : dl ^ l * P ^ D₀ * U ^ N * be = D * el ^ l) (hG : dl * G = el) :
@@ -272,9 +272,9 @@ theorem scaled_beta_eq_generator_pow {D dl P U β be G el : R} {l D₀ N : ℕ} 
   rw [← hG] at h4
   exact (hD.mul (hdl.pow l)).mul_left_cancel (by linear_combination dl ^ l * P ^ D₀ * U ^ N * hβ + h4)
 
-theorem scaled_coordinate_pow_identity {D dl U Z z Ξ chi2 : R} {f670928 en : ℕ} (hD : IsUnit D) (hdl : IsUnit dl) (hz : D * Z = z)
-    (hMainEq : dl * U ^ f670928 * z = D * U ^ en * Ξ) (hχ : dl * chi2 = Ξ) : chi2 * U ^ en = U ^ f670928 * Z :=
-  (hD.mul hdl).mul_left_cancel (by linear_combination -(dl * U ^ f670928) * hz - hMainEq + D * U ^ en * hχ)
+theorem scaled_coordinate_pow_identity {D dl U Z z Ξ chi2 : R} {mainExp en : ℕ} (hD : IsUnit D) (hdl : IsUnit dl) (hz : D * Z = z)
+    (hMainEq : dl * U ^ mainExp * z = D * U ^ en * Ξ) (hχ : dl * chi2 = Ξ) : chi2 * U ^ en = U ^ mainExp * Z :=
+  (hD.mul hdl).mul_left_cancel (by linear_combination -(dl * U ^ mainExp) * hz - hMainEq + D * U ^ en * hχ)
 
 theorem factor_beta_pow_of_unit {U alpha7 β P E G : R} {l D₀ N q : ℕ} (hU : IsUnit U) (hPowEq41 : U ^ (N * q) * alpha7 = G ^ (l * q) * E)
     (hβ : P ^ D₀ * U ^ N * β = G ^ l) : alpha7 = β ^ q * (P ^ (D₀ * q) * E) := by

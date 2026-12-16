@@ -1,7 +1,7 @@
 /- Reading edition
-Defines a score by subtracting degree from summed local pairings and uses approximation
-and truncation to establish supermodularity and monotonicity under dimension-preserving
-pushforward.
+For infinite K, defines familyScore2 as summed localPairing minus degree4.toReal and,
+when degree4 ≠ ∞, proves upper semicontinuity, supermodularity, and non-decrease
+under dimension-preserving pushforward via stage approximations and truncation.
 -/
 
 module
@@ -25,12 +25,12 @@ def familyScore2 (x : ApproximableFamily Λ M) : ℝ := ∑ v ∈ N, Approximabl
 
 theorem local_pairing_bot (s : OnePoint K) (y : M.F) : ApproximableFamily.localPairing s y (⊥ : ApproximableFamily Λ M) = 0 := by
   rw [← ApproximableFamily.const_bot, ApproximableFamily.extension_basic, Filtration2.indicator_bot, inner_zero_left2]
-theorem local_pairing_top (s : OnePoint K) (y : M.F) : ApproximableFamily.localPairing s y (⊤ : ApproximableFamily Λ M) = y.mean2 := by
+theorem local_pairing_top (s : OnePoint K) (y : M.F) : ApproximableFamily.localPairing s y (⊤ : ApproximableFamily Λ M) = y.firstMoment := by
   rw [← ApproximableFamily.const_top, ApproximableFamily.extension_basic, Filtration2.inner_indicator_top]
 theorem degree_bot : ApproximableFamily.degree4 (⊥ : ApproximableFamily Λ M) = 0 := by rw [← ApproximableFamily.const_bot, ApproximableFamily.energy_basic_eq_zero]
 theorem degree_top : ApproximableFamily.degree4 (⊤ : ApproximableFamily Λ M) = 0 := by rw [← ApproximableFamily.const_top, ApproximableFamily.energy_basic_eq_zero]
 theorem familyScore_bot : familyScore2 N z (⊥ : ApproximableFamily Λ M) = 0 := by simp [familyScore2, local_pairing_bot, degree_bot]
-theorem familyScore_top : familyScore2 N z (⊤ : ApproximableFamily Λ M) = ∑ v ∈ N, (z v).mean2 := by simp [familyScore2, local_pairing_top, degree_top]
+theorem familyScore_top : familyScore2 N z (⊤ : ApproximableFamily Λ M) = ∑ v ∈ N, (z v).firstMoment := by simp [familyScore2, local_pairing_top, degree_top]
 
 theorem degree_gen_ne_top (f : ℕ) (𝔟 : SaturatedFamily M) (h : 𝔟.HasFiniteDegree) : (ApproximableFamily.gen Λ f 𝔟 h).degree4 ≠ ∞ :=
   ne_top_of_le_ne_top ENNReal.ofReal_ne_top (ApproximableFamily.energy_gen_le f 𝔟 h)
@@ -56,10 +56,10 @@ theorem sum_localPairing_uniform_upper (hε : 0 < ε) :
 
 theorem degree_toReal_lower_semicontinuous (y : ApproximableFamily Λ M) (hε : 0 < ε) :
     ∃ δ > 0, ∀ x : ApproximableFamily Λ M, x.degree4 ≠ ∞ → dist2 x y ≤ δ → y.degree4.toReal ≤ x.degree4.toReal + ε := by
-  by_contra! badLocus
-  choose x fin controlled_approx_of_same_point lt using fun n : ℕ => badLocus (1 / (n + 1)) Nat.one_div_pos_of_nat
+  by_contra! hContra
+  choose x fin hDist lt using fun n : ℕ => hContra (1 / (n + 1)) Nat.one_div_pos_of_nat
   have le : y.degree4 ≤ ENNReal.ofReal (y.degree4.toReal - ε) :=
-    ApproximableFamily.energy_le_of_tendsto x y _ (squeeze_zero (fun _ => valDist_nonneg _ _) controlled_approx_of_same_point tendsto_one_div_add_atTop_nhds_zero_nat)
+    ApproximableFamily.energy_le_of_tendsto x y _ (squeeze_zero (fun _ => valDist_nonneg _ _) hDist tendsto_one_div_add_atTop_nhds_zero_nat)
       fun n => (ENNReal.le_ofReal_iff_toReal_le (fin n) (by linarith [lt n, ENNReal.toReal_nonneg (a := (x n).degree4)])).2
         (by linarith [lt n])
   have := ENNReal.toReal_le_of_le_ofReal (by linarith [lt 0, ENNReal.toReal_nonneg (a := (x 0).degree4)]) le
@@ -77,18 +77,18 @@ theorem familyScore_upper_semicontinuous (y : ApproximableFamily Λ M) (hε : 0 
 
 theorem eventually_gen_close_degree_le (hx : x.degree4 ≠ ∞) (hε : 0 < ε) : ∀ᶠ f in atTop, ∃ (𝔟 : SaturatedFamily M) (h : 𝔟.HasFiniteDegree),
     dist2 (ApproximableFamily.gen Λ f 𝔟 h) x ≤ ε ∧ 𝔟.degree4 / Λ.Q f ≤ x.degree4.toReal + ε := by
-  obtain ⟨f₀, -, 𝔟, controlled_approx_of_same_point, third_joint_of_generation_and_bounds⟩ := x.exists_approx_energy hx hε 0
+  obtain ⟨f₀, -, 𝔟, hApproxWitness, hDegLe⟩ := x.exists_approx_energy hx hε 0
   refine eventually_atTop.2 ⟨f₀, Nat.le_induction
-    ⟨𝔟, controlled_approx_of_same_point.1, valDist_comm x _ ▸ (ApproximableFamily.dist_le_iff_forall _ _ ε).2 controlled_approx_of_same_point.2, third_joint_of_generation_and_bounds⟩ ?_⟩
-  rintro f - ⟨𝔠, h, controlled_approx_of_same_point, third_joint_of_generation_and_bounds⟩
-  refine ⟨𝔠.pull Λ, (𝔠.pull_growth_and_degree Λ).2.1.2 h, by rwa [ApproximableFamily.gen_succ_pull], third_joint_of_generation_and_bounds.trans_eq' ?_⟩
+    ⟨𝔟, hApproxWitness.1, valDist_comm x _ ▸ (ApproximableFamily.dist_le_iff_forall _ _ ε).2 hApproxWitness.2, hDegLe⟩ ?_⟩
+  rintro f - ⟨𝔠, h, hDist, hDegLe⟩
+  refine ⟨𝔠.pull Λ, (𝔠.pull_growth_and_degree Λ).2.1.2 h, by rwa [ApproximableFamily.gen_succ_pull], hDegLe.trans_eq' ?_⟩
   have hq : (Λ.q : ℝ) ≠ 0 := Nat.cast_ne_zero.2 Λ.q_pos.ne'
   rw [(𝔠.pull_growth_and_degree Λ).2.2, Q_succ, NNReal.coe_mul, NNReal.coe_natCast, mul_div_mul_left _ _ hq]
 
-theorem eventually_gen_close_score_ge (hx : x.degree4 ≠ ∞) (hε : 0 < ε) (hδ : 0 < δ) : ∀ᶠ f in atTop, ∃ (𝔟 : SaturatedFamily M) (h : 𝔟.HasFiniteDegree),
+theorem eventually_gen_close_and_familyScore_le_frobenius_add (hx : x.degree4 ≠ ∞) (hε : 0 < ε) (hδ : 0 < δ) : ∀ᶠ f in atTop, ∃ (𝔟 : SaturatedFamily M) (h : 𝔟.HasFiniteDegree),
     dist2 (ApproximableFamily.gen Λ f 𝔟 h) x ≤ δ ∧ familyScore2 N z x ≤ frobeniusFamilyScore Λ N z f 𝔟 + ε := by
   obtain ⟨δ₁, h₁, con⟩ := sum_localPairing_uniform_upper (Λ := Λ) N z (half_pos hε)
-  filter_upwards [eventually_gen_close_degree_le hx (lt_min (lt_min hδ h₁) (half_pos hε))] with f ⟨𝔟, h, controlled_approx_of_same_point, third_joint_of_generation_and_bounds⟩
+  filter_upwards [eventually_gen_close_degree_le hx (lt_min (lt_min hδ h₁) (half_pos hε))] with f ⟨𝔟, h, controlled_approx_of_same_point, hDegLe⟩
   refine ⟨𝔟, h, controlled_approx_of_same_point.trans ((min_le_left _ _).trans (min_le_left _ _)), ?_⟩
   have := con x _ (valDist_comm x _ ▸ controlled_approx_of_same_point.trans ((min_le_left _ _).trans (min_le_right _ _)))
   simp only [ApproximableFamily.extension_gen] at this
@@ -106,8 +106,8 @@ theorem familyScore_supermodular_aux (hx : x.degree4 ≠ ∞) (hy : y.degree4 �
   obtain ⟨δ₁, h₁, sup⟩ := familyScore_upper_semicontinuous N z (x ⊔ y) hε'
   obtain ⟨δ₂, h₂, inf⟩ := familyScore_upper_semicontinuous N z (x ⊓ y) hε'
   have hδ := half_pos (lt_min h₁ h₂)
-  obtain ⟨f, ⟨𝔟, h, controlled_approx_of_same_point, low⟩, other, h', hApproxBound, hLower⟩ :=
-    ((eventually_gen_close_score_ge N z hx hε' hδ).and (eventually_gen_close_score_ge N z hy hε' hδ)).exists
+  obtain ⟨f, ⟨𝔟, h, hDistX, low⟩, other, h', hApproxBound, hLower⟩ :=
+    ((eventually_gen_close_and_familyScore_le_frobenius_add N z hx hε' hδ).and (eventually_gen_close_and_familyScore_le_frobenius_add N z hy hε' hδ)).exists
   have distBound2 := dist_sup_inf_le_add (ApproximableFamily.gen Λ f 𝔟 h) x (ApproximableFamily.gen Λ f other h') y
   rw [← ApproximableFamily.gen_sup, ← ApproximableFamily.gen_inf] at distBound2
   have := sup _ (degree_gen_ne_top f _ (h.join2 h'))
@@ -120,16 +120,16 @@ theorem familyScore_supermodular_aux (hx : x.degree4 ≠ ∞) (hy : y.degree4 �
 theorem familyScore_le_pushforward_aux {M' : FiniteRankModel.{0} K} (d : FiniteRankModel.DimensionPreservingMap M M') (hx : x.degree4 ≠ ∞) :
     familyScore2 N z x ≤ familyScore2 N (fun v => d.toFiltration3 (z v)) (ApproximableFamily.pushforward2 d x) := by
   refine le_of_forall_pos_le_add fun ε hε => ?_
-  obtain ⟨δ, hδ, closed2⟩ := familyScore_upper_semicontinuous N (fun v => d.toFiltration3 (z v)) (ApproximableFamily.pushforward2 d x) (half_pos hε)
-  obtain ⟨f, 𝔟, h, controlled_approx_of_same_point, low⟩ := (eventually_gen_close_score_ge N z hx (half_pos hε) hδ).exists
+  obtain ⟨δ, hδ, hScoreUpper⟩ := familyScore_upper_semicontinuous N (fun v => d.toFiltration3 (z v)) (ApproximableFamily.pushforward2 d x) (half_pos hε)
+  obtain ⟨f, 𝔟, h, controlled_approx_of_same_point, low⟩ := (eventually_gen_close_and_familyScore_le_frobenius_add N z hx (half_pos hε) hδ).exists
   have distBound2 := valDist_map_le (ApproximableFamily.pushforward2 (Λ := Λ) d).monotone (ApproximableFamily.val_pushforward d) (ApproximableFamily.gen Λ f 𝔟 h) x
   rw [ApproximableFamily.pushforward_gen] at distBound2
-  linarith [closed2 _ (degree_gen_ne_top f _ _) (distBound2.trans controlled_approx_of_same_point), frobeniusFamilyScore_le_pushforward Λ (N := N) d hz f h,
+  linarith [hScoreUpper _ (degree_gen_ne_top f _ _) (distBound2.trans controlled_approx_of_same_point), frobeniusFamilyScore_le_pushforward Λ (N := N) d hz f h,
     stageScore_le_familyScore_gen (Λ := Λ) N (fun v => d.toFiltration3 (z v)) f (𝔟.pushforward_degree_and_eval_limit d h).1]
 end Bounded
 
 theorem local_pairing_indicator (s : OnePoint K) (y : M.F) (x : ApproximableFamily Λ M) : ProjectiveFiltration.localPairing s y (Filtration2.indicator2 x) = ApproximableFamily.localPairing s y x :=
-  Filtration2.integratedDegree_boolIndicator (local_pairing_bot s y) x
+  Filtration2.integratedDegree_indicator (local_pairing_bot s y) x
 
 theorem continuous_localPairing (s : OnePoint K) (x : ApproximableFamily Λ M) : Continuous fun y : M.F => ApproximableFamily.localPairing s y x := by
   refine (LipschitzWith.of_le_add_mul' (norm2 (Filtration2.indicator2 x)) fun y y' => ?_).continuous

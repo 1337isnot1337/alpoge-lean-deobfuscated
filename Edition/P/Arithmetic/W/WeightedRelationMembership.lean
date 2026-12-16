@@ -98,7 +98,7 @@ theorem coeff_pow_mem_relation_space (r : Fin 2 → WittVector p (CoordPolynomia
   have h := X_pow_mem_exact_weight (p := p) (K := K) v e
   rw [he] at h
   rw [relationSpace, Submodule.mem_map]
-  refine ⟨X v ^ e, Submodule.mem_inf.2 ⟨mem_weightedDegGeOne.2 fun a ha => (mem_exactWeight_iff.1 h a ha).ge,
+  refine ⟨X v ^ e, Submodule.mem_inf.2 ⟨mem_weightAtLeast_iff.2 fun a ha => (mem_exactWeight_iff.1 h a ha).ge,
     mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 h a ha).trans_le (by exact_mod_cast hk)⟩, ?_⟩
   simp [ev]
 

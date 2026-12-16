@@ -1,6 +1,6 @@
 /- Reading edition
-Combines convex hull monotonicity, polygonal perimeter bounds and lower bounds for subset
-sums to identify the planar diagonal valuation with half the support integral.
+For flat F on nonempty V, proves F.g y = halfSupportIntegral y via convex-hull
+monotonicity, closed-path perimeter bounds, subset-sum bounds, and midpoint convexity.
 -/
 
 module
@@ -143,9 +143,9 @@ theorem sum_norm_le_g_subset_sums {n : ℕ} (c : EuclideanPlane) (s : Fin n → 
   induction n with
   | zero => simpa using F.g_nonneg2 _
   | succ n ih =>
-    have hAux := F.g_add_norm_le_g_union_translate (fun b : Fin n → Bool => c + ∑ i, (if b i then s i.succ else 0)) (s 0)
+    have hAddNormLe := F.g_add_norm_le_g_union_translate (fun b : Fin n → Bool => c + ∑ i, (if b i then s i.succ else 0)) (s 0)
     rw [Fin.sum_univ_succ, add_comm]
-    refine (add_le_add_left (ih fun i => s i.succ) _).trans (hAux.trans (F.g_mono_of_range_subset ?_))
+    refine (add_le_add_left (ih fun i => s i.succ) _).trans (hAddNormLe.trans (F.g_mono_of_range_subset ?_))
     rintro _ ⟨⟨b, b₀⟩, rfl⟩
     refine ⟨Fin.cons b₀ b, ?_⟩
     simp only [Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ]

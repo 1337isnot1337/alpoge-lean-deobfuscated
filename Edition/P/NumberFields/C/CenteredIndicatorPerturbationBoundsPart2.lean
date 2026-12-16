@@ -16,28 +16,28 @@ import P.Auxiliary.L.LatticeFiltrationOperations
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 
 private theorem centered_add_centered4 {L : Type*} [CompleteValuedLattice L] (u v : Filtration2 L) :
-    u.center2 ⊞₂ v.center2 = (u ⊞₂ v).center2 := by
-  rw [Filtration2.center2, Filtration2.center2, Filtration2.center2, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
-    Filtration2.translate2_translate2, Filtration2.degree_box, neg_add_rev]
+    u.centerByFirstMoment ⊞₂ v.centerByFirstMoment = (u ⊞₂ v).centerByFirstMoment := by
+  rw [Filtration2.centerByFirstMoment, Filtration2.centerByFirstMoment, Filtration2.centerByFirstMoment, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
+    Filtration2.translate2_translate2, Filtration2.firstMoment_box, neg_add_rev]
 
 private theorem centered_norm_add_indicator_le {A : LocalExpansionData} (y : A.M.F) (T : A.M.Sub Unit) (k : ℕ) :
-    norm2 (y ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).center2 ≤ norm2 y.center2 + k := by
+    norm2 (y ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).centerByFirstMoment ≤ norm2 y.centerByFirstMoment + k := by
   have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass2
   have h₁ : norm2 (Filtration2.indicator2 T) ≤ 1 := by
     have h₂ := (Filtration2.val_le_total T).trans_eq hm
     rw [← Filtration2.norm_indicator_sq] at h₂
     nlinarith [normOf_nonneg (Filtration2.indicator2 T)]
-  have h₃ := (Filtration2.norm_truncation_le hm (Filtration2.indicator2 T)).trans h₁
-  rw [← centered_add_centered4, Filtration2.truncation_smul]
-  have h₄ : norm2 (y.center2 ⊞₂ (k : ℝ≥0) • (Filtration2.indicator2 T).center2) ≤
-      norm2 y.center2 + norm2 ((k : ℝ≥0) • (Filtration2.indicator2 T).center2) := by
-    simpa [MetricCone.norm2] using MetricCone.dist_box_eq_of_compatible y.center2 ((k : ℝ≥0) • (Filtration2.indicator2 T).center2) 0 0
+  have h₃ := (Filtration2.norm_centerByFirstMoment_le hm (Filtration2.indicator2 T)).trans h₁
+  rw [← centered_add_centered4, Filtration2.centerByFirstMoment_smul]
+  have h₄ : norm2 (y.centerByFirstMoment ⊞₂ (k : ℝ≥0) • (Filtration2.indicator2 T).centerByFirstMoment) ≤
+      norm2 y.centerByFirstMoment + norm2 ((k : ℝ≥0) • (Filtration2.indicator2 T).centerByFirstMoment) := by
+    simpa [MetricCone.norm2] using MetricCone.dist_box_le_add_dist y.centerByFirstMoment ((k : ℝ≥0) • (Filtration2.indicator2 T).centerByFirstMoment) 0 0
   rw [normOf_smul, NNReal.coe_natCast] at h₄
   have h₅ := mul_le_mul_of_nonneg_left h₃ (Nat.cast_nonneg (α := ℝ) k)
   linarith

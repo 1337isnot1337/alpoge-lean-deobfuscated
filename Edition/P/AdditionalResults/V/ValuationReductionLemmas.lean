@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions.TraceForms
-open MvPolynomial IntermediateField E291425 Matrix
+open MvPolynomial IntermediateField ArithmeticBackground Matrix
 open BoundContext (embed2 translateWitt defectIdeal Over IsValuationCenter)
 noncomputable section
 open BoundContext.Wronskian3 (affineLineEval aeval_lineEval lineEval_natDegree_leadingCoeff)

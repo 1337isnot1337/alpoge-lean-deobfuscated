@@ -1,6 +1,6 @@
 /- Reading edition
-Proves uniqueness and transformation rules for evaluation maps specified on generators and
-bounds their discrepancy when the defining filtrations agree on a complementary summand.
+Proves uniqueness, cell splitting, c.z = 0 evaluation, and equivariance for IsLevelExtension,
+and a 4 * relativeDimension B distance bound when split along A, B and equal on A.
 -/
 
 module
@@ -19,30 +19,30 @@ namespace LocalModels.LevelMap
 variable {K : Type} [Field K] [Infinite K] {Λ : FrobeniusData K} {M : FiniteRankModel.{0} K}
 
 theorem hom_compatibility {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel)
-    (hφ : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit A) = FiniteRankModel.size2 A) (f :
+    (hφ : ∀ A : M.Sub Unit, FiniteRankModel.relativeDimension (M := N) (φ.app Unit A) = FiniteRankModel.relativeDimension A) (f :
         ℕ) (𝔟 : SaturatedFamily M) (h : 𝔟.HasFiniteDegree) :
     ApproximableFamily.hom φ hφ (ApproximableFamily.gen Λ f 𝔟 h) = ApproximableFamily.gen Λ f (𝔟.hom φ)
         ((𝔟.hom_growth_and_degree φ hφ).2.1.2 h) :=
-  ApproximableFamily.ext fun _ => (𝔟.generic_fiber_hom φ hφ _).symm
+  ApproximableFamily.ext fun _ => (𝔟.eval_hom φ hφ _).symm
 
 section GeneralLinear
 variable [DecidableEq K] (γ : GL (Fin 2) K)
 
 omit [Infinite K] in
-theorem exists_twisted_projective_action (f : ℕ) : ∃ γ' : GL (Fin 2) K, ∀ s, Λ.exists_root_of_pow_eq f (γ • s) =
-    γ' • Λ.exists_root_of_pow_eq f s := by
+theorem exists_twisted_projective_action (f : ℕ) : ∃ γ' : GL (Fin 2) K, ∀ s, Λ.down f (γ • s) =
+    γ' • Λ.down f s := by
   let ψ : K →+* K := (Λ.φ.symm : K →+* K) ^ f
-  have e : Λ.exists_root_of_pow_eq f = OnePoint.map ψ := by rw [FrobeniusData.exists_root_of_pow_eq, RingHom.coe_pow]; rfl
+  have e : Λ.down f = OnePoint.map ψ := by rw [FrobeniusData.down, RingHom.coe_pow]; rfl
   exact ⟨_, fun s => by rw [e, OnePoint.map_smul]⟩
 
-theorem projective_action_gen {f : ℕ} {γ' : GL (Fin 2) K} (hγ : ∀ s, Λ.exists_root_of_pow_eq f (γ • s) =
-    γ' • Λ.exists_root_of_pow_eq f s) (𝔟 : SaturatedFamily M)
+theorem projective_action_gen {f : ℕ} {γ' : GL (Fin 2) K} (hγ : ∀ s, Λ.down f (γ • s) =
+    γ' • Λ.down f s) (𝔟 : SaturatedFamily M)
     (h : 𝔟.HasFiniteDegree) : ApproximableFamily.changeCoordinates γ (ApproximableFamily.gen Λ f 𝔟 h) =
         ApproximableFamily.gen Λ f (𝔟.changeCoordinates γ') ((𝔟.change_coordinates_growth_and_degree γ').2.1.2 h) :=
         ApproximableFamily.ext fun s => by
-  change 𝔟.eval2 (point2 (Λ.exists_root_of_pow_eq f (γ • s))) = (𝔟.changeCoordinates γ').eval2 (point2 (Λ.exists_root_of_pow_eq f s))
-  obtain ⟨u, hu, e⟩ := exists_smul_pointToModel_action γ' (Λ.exists_root_of_pow_eq f s)
-  rw [𝔟.generic_fiber_change_coordinates, e, 𝔟.eval_smul_of_ne_zero _ hu, hγ]
+  change 𝔟.eval2 (point2 (Λ.down f (γ • s))) = (𝔟.changeCoordinates γ').eval2 (point2 (Λ.down f s))
+  obtain ⟨u, hu, e⟩ := exists_smul_pointToModel_action γ' (Λ.down f s)
+  rw [𝔟.eval_change_coordinates, e, 𝔟.eval_smul_of_ne_zero _ hu, hγ]
 end GeneralLinear
 
 omit [Infinite K] in
@@ -54,20 +54,20 @@ variable {j : ℕ} {s : OnePoint K} {c c' : CellDecomposition M} {F F' : Approxi
 include hF
 
 theorem eval_pairing_cancels (x : ApproximableFamily Λ M) : Filtration2.IsCellSplit c.z c.z' (F x) := by
-  refine c.of_equiv2.compatible_elements_closed.2.2.2.2 fun ε hε => ?_
-  obtain ⟨_, ⟨i, 𝔟, h, rfl⟩, controlled_approx_of_same_point⟩ := mem_closure_tail j x ε hε
-  refine ⟨_, ?_, (hF.dist_map_le _ _).trans_lt controlled_approx_of_same_point⟩
-  have hSmulRel := 𝔟.gradedJetSpace_cancels (det_ne_zero2 (Λ.exists_root_of_pow_eq (j + i) s)) (c.smul (Λ.q ^ i))
+  refine c.isOpposite.compatible_elements_closed.2.2.2.2 fun ε hε => ?_
+  obtain ⟨_, ⟨i, 𝔟, h, rfl⟩, hGenDistLt⟩ := mem_closure_tail j x ε hε
+  refine ⟨_, ?_, (hF.dist_map_le _ _).trans_lt hGenDistLt⟩
+  have hSmulRel := 𝔟.isCellSplit_gradedJetSpace (det_ne_zero2 (Λ.down (j + i) s)) (c.smul (Λ.q ^ i))
   rw [Filtration2.IsCellSplit, smul_fst_filtration, smul_snd_filtration, inner_smul_right2, inner_smul_right2,
       ← mul_add, mul_eq_zero] at hSmulRel
   rw [hF.gen]
   exact hSmulRel.resolve_left (by exact_mod_cast q_pow_ne_zero i)
 
-theorem topPath (hz : c.z = 0) (x : ApproximableFamily Λ M) : F x = x.1 s := by
+theorem eq_eval_of_z_eq_zero (hz : c.z = 0) (x : ApproximableFamily Λ M) : F x = x.1 s := by
   refine eq_of_monotone_agree_on_gen j F.mono (ApproximableFamily.ev s).mono hF.val (ApproximableFamily.val_apply2 s) (fun i 𝔟 h => ?_) x
   rw [hF.gen, levelSub, 𝔟.gradedJetSpace_of_zero (det_ne_zero2 _) _ (by rw [smul_fst_filtration, hz, MetricCone.smul_zero2])]
-  change _ = 𝔟.eval2 (point2 (Λ.exists_root_of_pow_eq (j + i) s))
-  rcases kernelVector_chartMatrix_eq_or_neg (Λ.exists_root_of_pow_eq (j + i) s) with e | e
+  change _ = 𝔟.eval2 (point2 (Λ.down (j + i) s))
+  rcases kernelVector_chartMatrix_eq_or_neg (Λ.down (j + i) s) with e | e
   · rw [e]
   · rw [e, ← neg_one_smul K, 𝔟.eval_smul_of_ne_zero _ (neg_ne_zero.2 one_ne_zero)]
 
@@ -96,7 +96,7 @@ theorem changeCoordinates [DecidableEq K] (γ : GL (Fin 2) K) {t : OnePoint K} (
   rw [projective_action_gen γ hγ, hF'.gen, hF.gen, e, levelSub, levelSub, gradedJetSpace_changeCoordinates, hγ]
 
 theorem hom {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel)
-    (hφ : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit A) = FiniteRankModel.size2 A) {d :
+    (hφ : ∀ A : M.Sub Unit, FiniteRankModel.relativeDimension (M := N) (φ.app Unit A) = FiniteRankModel.relativeDimension A) {d :
         CellDecomposition N} {G : ApproximableFamily Λ N →o N.Sub Unit}
     (hG : IsLevelExtension j s d G) (hz : d.z = FiniteRankModel.mapFiltration φ hφ c.z) (hz' : d.z' =
         FiniteRankModel.mapFiltration φ hφ c.z') (x : ApproximableFamily Λ M) :
@@ -111,13 +111,13 @@ theorem hom {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmodu
   · rw [smul_snd_filtration, smul_snd_filtration, hz', FiniteRankModel.mapFiltration, FiniteRankModel.mapFiltration,
       Filtration2.map_smul2]
 
-theorem eval_discrepancy_le_compl_rank (hF' : IsLevelExtension j s c' F') {A B : M.Sub Unit} (hAB : IsCompl A B)
+theorem dist_le_four_size_compl (hF' : IsLevelExtension j s c' F') {A B : M.Sub Unit} (hAB : IsCompl A B)
     (hs : ∀ a, IsSplitAlong A B (c.z.step a) ∧ IsSplitAlong A B (c.z'.step a) ∧ IsSplitAlong A B (c'.z.step a) ∧
       IsSplitAlong A B (c'.z'.step a))
     (he : ∀ a, c.z.step a ⊓ A = c'.z.step a ⊓ A ∧ c.z'.step a ⊓ A = c'.z'.step a ⊓ A) (x : ApproximableFamily Λ M) :
-    ValuedLattice.dist2 (F x) (F' x) ≤ 4 * FiniteRankModel.size2 B := by
+    ValuedLattice.dist2 (F x) (F' x) ≤ 4 * FiniteRankModel.relativeDimension B := by
   refine ValuedLattice.le_of_dense (mem_closure_tail j) (f := fun x => ValuedLattice.dist2 (F x) (F' x))
-    (fun x ε hε => ⟨ε / 2, half_pos hε, fun y controlled_approx_of_same_point => ?_⟩) ?_ x
+    (fun x ε hε => ⟨ε / 2, half_pos hε, fun y hDistLt => ?_⟩) ?_ x
   · linarith [ValuedLattice.valDist_triangle (F x) (F y) (F' x), ValuedLattice.valDist_triangle (F y) (F' y) (F' x), hF.dist_map_le x y,
       hF'.dist_map_le y x, ValuedLattice.valDist_comm y x]
   · rintro _ ⟨i, 𝔟, h, rfl⟩

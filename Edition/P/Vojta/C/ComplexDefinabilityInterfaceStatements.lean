@@ -13,27 +13,27 @@ namespace ArithmeticCore.Vojta
 open MvPolynomial V.SchemeSetting2 SearchHeights2 Encodable
 open scoped Classical
 
-def Compactness2 : Prop := ∀ E : ℕ → List SearchProcedure2, (∀ N, ∃ x, ∀ i ≤ N, HasAuxiliarySolution (E i) x) →
+def Compactness2 : Prop := ∀ E : ℕ → List SignedPolynomialCode, (∀ N, ∃ x, ∀ i ≤ N, HasAuxiliarySolution (E i) x) →
     ∃ x, ∀ i, HasAuxiliarySolution (E i) x
 
 structure ComplexEmbeddingFacts : Prop where
   embed (ι k : Type) [Countable ι] [Field k] [CharZero k] (x : ι → k) : ∃ x' : ι → ℂ, MutuallyComparable x x'
-  shadow (E : List SearchProcedure2) (x x' : ℕ → ℂ) : MutuallyComparable x x' → HasAuxiliarySolution E x → HasAuxiliarySolution E x'
-  witness (E : List SearchProcedure2) (x : ℕ → ℂ) : HasAuxiliarySolution E x → ∃ y, (∀ c ∈ E, c.val (interleave6 x y) = 0) ∧
+  shadow (E : List SignedPolynomialCode) (x x' : ℕ → ℂ) : MutuallyComparable x x' → HasAuxiliarySolution E x → HasAuxiliarySolution E x'
+  witness (E : List SignedPolynomialCode) (x : ℕ → ℂ) : HasAuxiliarySolution E x → ∃ y, (∀ c ∈ E, c.val (interleave6 x y) = 0) ∧
     ∀ i, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range x)) (y i)
   free (x x' : ℕ → ℂ) (t t' : ℂ) : MutuallyComparable x x' → Transcendental (IntermediateField.adjoin ℚ (Set.range x)) t →
     Transcendental (IntermediateField.adjoin ℚ (Set.range x')) t' → MutuallyComparable (prepend t x) (prepend t' x')
   relation (x : ℕ → ℂ) (t : ℂ) : IsAlgebraic (IntermediateField.adjoin ℚ (Set.range x)) t ↔
-    ∃ p : SearchProcedure2, p.val (prepend t x) = 0 ∧ ∃ t', p.val (prepend t' x) ≠ 0
+    ∃ p : SignedPolynomialCode, p.val (prepend t x) = 0 ∧ ∃ t', p.val (prepend t' x) ≠ 0
   avoid (ι : Type) [Countable ι] (x : ι → ℂ) (Z : Set ℂ) : Z.Countable →
     ∃ t ∉ Z, Transcendental (IntermediateField.adjoin ℚ (Set.range x)) t
 
-def OpenComplementCriterion : Prop := ∀ (E : List SearchProcedure2) (x : ℕ → ℂ), ¬HasAuxiliarySolution E x →
-    ∃ (A : List SearchProcedure2) (d : SearchProcedure2),
+def OpenComplementCriterion : Prop := ∀ (E : List SignedPolynomialCode) (x : ℕ → ℂ), ¬HasAuxiliarySolution E x →
+    ∃ (A : List SignedPolynomialCode) (d : SignedPolynomialCode),
   (∀ c ∈ A, c.val x = 0) ∧ d.val x ≠ 0 ∧ ∀ x', (∀ c ∈ A, c.val x' = 0) → d.val x' ≠ 0 → ¬HasAuxiliarySolution E x'
 
-def PrimitiveElementElimination : Prop := ∀ (E : List SearchProcedure2) (x : ℕ → ℂ), HasAuxiliarySolution E x →
-    ∃ (A w r : List SearchProcedure2) (d : SearchProcedure2) (n : ℕ),
+def PrimitiveElementElimination : Prop := ∀ (E : List SignedPolynomialCode) (x : ℕ → ℂ), HasAuxiliarySolution E x →
+    ∃ (A w r : List SignedPolynomialCode) (d : SignedPolynomialCode) (n : ℕ),
   (∀ c ∈ A, c.val x = 0) ∧ d.val x ≠ 0 ∧ ∀ x' : ℕ → ℂ, (∀ c ∈ A, c.val x' = 0) → d.val x' ≠ 0 → ∀ θ : ℂ,
     d.val x' * θ ^ (n + 1) + ((List.range (n + 1)).map fun i => (w.getD i []).val x' * θ ^ i).sum = 0 →
       ∀ c ∈ E, c.val (interleave6 x' fun i => (r.getD i []).val (prepend θ x') / d.val x') = 0
@@ -44,21 +44,21 @@ def DefinableClosedUnderNot : Prop := ∀ (α : Type) [Primcodable α] (R : α �
 def ComputableUniformBound2 : Prop := ∀ (α : Type) [Primcodable α] (S : α × ℕ → (ℕ → ℂ) → Prop), IsDiophantineRel S →
   (∀ a x, ∃ c, S (a, c) x) → ∃ N : α → ℕ, Computable N ∧ ∀ a x, ∃ c ≤ N a, S (a, c) x
 
-def ExistsParameterWitness : Prop := ∃ W : ℕ → ℕ, ShiftChainCondition W ∧ ∀ (E : List SearchProcedure2) (x : ℕ →
-    ℂ), ∃ p : SearchProcedure2, encode p ≤ W (encode E) ∧
+def ExistsParameterWitness : Prop := ∃ W : ℕ → ℕ, ShiftChainCondition W ∧ ∀ (E : List SignedPolynomialCode) (x : ℕ →
+    ℂ), ∃ p : SignedPolynomialCode, encode p ≤ W (encode E) ∧
   (∃ t, p.val (prepend t x) ≠ 0) ∧ ((∀ t, HasAuxiliarySolution E (prepend t x) → p.val (prepend t x) = 0) ∨
     ∀ t, ¬HasAuxiliarySolution E (prepend t x) → p.val (prepend t x) = 0)
 
 structure CodeSizeBounds : Prop where
-  length_le_and_encode_mem_lt (E : List SearchProcedure2) : E.length ≤ encode E ∧ ∀ c ∈ E, encode c ≤ encode E
-  code (c : SearchProcedure2) : c.length ≤ encode c ∧ ∀ m ∈ c, m.2.length ≤ encode c ∧ ∀ i ∈ m.2, i < encode c
+  length_le_and_encode_mem_lt (E : List SignedPolynomialCode) : E.length ≤ encode E ∧ ∀ c ∈ E, encode c ≤ encode E
+  code (c : SignedPolynomialCode) : c.length ≤ encode c ∧ ∀ m ∈ c, m.2.length ≤ encode c ∧ ∀ i ∈ m.2, i < encode c
   list : ∃ G : ℕ → ℕ, ShiftChainCondition G ∧ ∀ (β : Type) [Primcodable β] (l : List β) (b : ℕ), l.length ≤ b →
     (∀ a ∈ l, encode a ≤ b) → encode l ≤ G b
   prog (α β : Type) [Primcodable α] [Primcodable β] (f : α → β) : Computable f →
     ∃ G : ℕ → ℕ, ShiftChainCondition G ∧ ∀ a b, encode a ≤ b → encode (f a) ≤ G b
-  controlled_approx_of_same_point (E : List SearchProcedure2) (x x' : ℕ → ℂ) : (∀ i < encode E, x i = x' i) →
+  controlled_approx_of_same_point (E : List SignedPolynomialCode) (x x' : ℕ → ℂ) : (∀ i < encode E, x i = x' i) →
       HasAuxiliarySolution E x → HasAuxiliarySolution E x'
-  polynomialSize3 (V : Type) (c : SearchProcedure2) (v : ℕ → Option V) : polynomialSize3 (c.val fun i =>
+  polynomialSize3 (V : Type) (c : SignedPolynomialCode) (v : ℕ → Option V) : polynomialSize3 (c.val fun i =>
       (v i).elim 0 (X : V → MvPolynomial V ℤ)) ≤
     2 * encode c
 
@@ -70,7 +70,7 @@ structure DefinabilityClosure (G : ℕ → ℕ) : Prop where
     IsBoundedDiophantine (G b) fun y => ∀ j, R j y
   ex (V W : Type) (R : (V ⊕ W → ℂ) → Prop) (b : ℕ) : IsBoundedDiophantine b R → IsBoundedDiophantine (G b) fun y => ∃ a, R (Sum.elim y a)
   order (V : Type) (R : (V → ℂ) → Prop) (e : V → ℕ) (b : ℕ) : IsBoundedDiophantine b R → (∀ v, e v ≤ b) →
-    ∃ E : List SearchProcedure2, encode E ≤ G b ∧ ∀ x : ℕ → ℂ, R (x ∘ e) ↔ HasAuxiliarySolution E x
+    ∃ E : List SignedPolynomialCode, encode E ≤ G b ∧ ∀ x : ℕ → ℂ, R (x ∘ e) ↔ HasAuxiliarySolution E x
 
 def HasDefinabilityClosure : Prop := ∃ G : ℕ → ℕ, ShiftChainCondition G ∧ DefinabilityClosure G
 

@@ -103,12 +103,12 @@ theorem exists_filtered_bound_local_scaling : ∃ C c : ℕ, ∀ (w : ZeroEstima
         funext X
         show nodeWeight (nodeChoices i) • (0 : ℝ≥0) • partitionValue w.A.toEquivariantModel X = (0 : w.A.M.F)
         rw [MetricCone.zero_smul2, MetricCone.smul_zero2]
-      have f670928 : StructuralData.scaledPartitionFamily (w := w) (Γ := Δ) (10 * 0) = StructuralData.smul 3 (TransferCertificate.topPath : StructuralData w Δ) := by
+      have hScaledZeroEq : StructuralData.scaledPartitionFamily (w := w) (Γ := Δ) (10 * 0) = StructuralData.smul 3 (TransferCertificate.topPath : StructuralData w Δ) := by
         apply gradedFamily_ext2
         funext X
         show (10 * 0 : ℝ≥0) • partitionValue w.A.toEquivariantModel X = (3 : ℝ≥0) • (0 : w.A.M.F)
         rw [mul_zero, MetricCone.zero_smul2, MetricCone.smul_zero2]
-      rw [hTripleEq, f670928]
+      rw [hTripleEq, hScaledZeroEq]
       have hTopPathShift : TransferCertificate.HasUniformBoundedApproximation (TransferCertificate.topPath : StructuralData w Δ) (R₀ / ϖ) o := by
         intro X hX
         obtain ⟨u, hu, -⟩ := hF (nodeChoices 0) X hX

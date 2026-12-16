@@ -17,7 +17,7 @@ end ArithmeticCore.E
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MvPolynomial HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MvPolynomial HeightElimination
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
 
 structure AdmissibleCoordinates (T : RuleSystem) (Q : ℕ) (J : ℝ) (q : ℕ) (y : T.V → T.ι → ℤ) (e : T.V → T.ι → ℕ) : Prop where

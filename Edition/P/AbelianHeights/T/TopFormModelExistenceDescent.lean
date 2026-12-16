@@ -77,7 +77,7 @@ theorem top_form_model_existence_descent : topFormModelExistenceDescent := by
   have hAlgebraic := ht.isAlgebraic_field
   generalize hF : IntermediateField.adjoin K (Set.range t) = F at hAlgebraic
   have : Algebra.IsAlgebraic F E' := Algebra.IsAlgebraic.trans F E E'
-  have : Algebra.FiniteType L m₁.ring := (Subalgebra.fg_iff_finiteType _).1 m₁.toAlgebra2
+  have : Algebra.FiniteType L m₁.ring := (Subalgebra.fg_iff_finiteType _).1 m₁.ringFinitelyGenerated
   have := m₁.isFractionRing
   have : Algebra.EssFiniteType m₁.ring E' :=
     Algebra.EssFiniteType.of_isLocalization E' (nonZeroDivisors m₁.ring)
@@ -101,7 +101,7 @@ theorem top_form_model_existence_descent : topFormModelExistenceDescent := by
     | add x y _ _ hx hy => exact add_mem hx hy
     | smul f x _ hx => rw [Algebra.smul_def]; exact mul_mem (hFLe f.2) hx
   exact ⟨{ ring := Algebra.adjoin K (T : Set E)
-           toAlgebra2 := ⟨T, rfl⟩
+           ringFinitelyGenerated := ⟨T, rfl⟩
            isFractionRing := is_fraction_ring_of_adjoin_eq_top _ hT
            coord := fun j => ⟨t j, Algebra.subset_adjoin (by simp [T])⟩
            isTranscendenceBasis := ht

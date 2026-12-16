@@ -135,7 +135,7 @@ theorem realPeriodCoords (lv : F.CanonicalHeights2) (F : StructuralData ρ 𝒯)
   have k := @ad_sub_mem_of_invariant _ _ _ _ _ lv F W fun γ a p => cast_mem_realSpan_iff.1 (by
     rw [PrimeFiltrationFamily.rat_cast_mulVec_real, PrimeFiltrationFamily.realMatrix_evalPolynomial_eq_cast]
     refine (m _).2 fun z c => ?_
-    have g := m768693 (ρ false γ)
+    have g := toReal2_mul_inv_eq_one (ρ false γ)
     have g' := endoRange (ρ false γ)
     have := (m _).1 (cast_mem_realSpan p) (toReal2 (ρ false γ)⁻¹.1.1 * z * toReal2 (ρ false γ).1.1) fun u q => by
       have := (c _ (realSpan_mul_mem_of_stable (i γ) u q)).eq

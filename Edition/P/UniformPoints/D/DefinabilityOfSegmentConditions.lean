@@ -20,11 +20,11 @@ variable {Γ : EncodedContext} {n m C N s r u : Γ.α → ℕ} {κ : ∀ a, Fin 
 include K
 theorem nat_pair_definable (h : bigN Γ n) (h' : bigN Γ u) : bigN Γ fun a => (n a).pair (u a) := (K.num.1 Γ n u h h').1 Nat.pair Primrec₂.natPair
 theorem bounded_forall_is_formula (hn : bigN Γ n) {Φ : Γ.α → ℕ → Prop} (h : ∀ Δ σ, HomogeneousSelfMap Γ Δ σ → ∀ i, bigN Δ i → IsFormula Δ fun z => Φ (σ z) (i z)) : IsFormula Γ fun a => ∀ i < n a, Φ a i := by
-  refine isFormula_congr (o153732 K (is_formula_exists_nat_le K hn (Φ := fun a i => i + 1 ≤ n a ∧ ¬ Φ a i) fun Δ σ μ i hi => ?_))
+  refine isFormula_congr (isFormula_negation K (is_formula_exists_nat_le K hn (Φ := fun a i => i + 1 ≤ n a ∧ ¬ Φ a i) fun Δ σ μ i hi => ?_))
     fun _ => ⟨fun H i l => by_contra fun z => H ⟨i, l.le, l, z⟩, fun H ⟨i, _, l, z⟩ => z (H i l)⟩
   have n₁ := is_nat_comp K μ hn
   have a1 := le K (isNat_succ hi) n₁
-  have a2 := o153732 K (h Δ σ μ i hi)
+  have a2 := isFormula_negation K (h Δ σ μ i hi)
   exact (isFormula_and2 K a1 a2 :)
 theorem prefix_definable (he : Vec2 Γ e) : Vec2 Γ fun a => pre (e a) (n a) :=
   isVector_of_coords2 K (x := fun a => pre (e a) (n a)) fun Δ σ μ i hi => by
@@ -52,7 +52,7 @@ theorem point_count_hypotheses_is_formula (hm : bigN Γ m) (hC : bigN Γ C) (hN 
   have hNType := isType_fin K hN
   have yr := isType_fin K hr
   have ye := scaleChain K (isType_fin K hs) yr
-  have a1 := o153732 K (is_formula_eq_zero K (isScalar_apply K hf (isIndex_none K (Γ := Γ) (ι := fun a => Fin (r a)))))
+  have a1 := isFormula_negation K (is_formula_eq_zero K (isScalar_apply K hf (isIndex_none K (Γ := Γ) (ι := fun a => Fin (r a)))))
   have a2 := is_formula_forall_bounded_annihilator K (scaleChain K hCType yr) ye hC (is_vector_sum_elim K hCType hκ (is_vector_comp_inr K hη)) hη
   have a3 := isFormula_forall_rational_expr K (scaleChain K hCType hNType) ye hC (is_vector_sum_elim K hCType hκ hξ) hη
   have hFormula11 := isFormula_forall_rational_expr K (scaleChain K hCType ye) (isType_option2 K yr) hC (is_vector_sum_elim K hCType hκ hη) hf
@@ -68,7 +68,7 @@ theorem exists_block_coordinate_is_formula {R : ℕ → ℕ → ℕ} (hR : Primr
   have p₁ := flattenMatrix K μ p
   have v : bigN Δ fun z => R (n (σ z)) (b z) := (K.num.1 Δ _ _ n₁ hb).1 R hR
   have w : bigN Δ fun z => R (n (σ z)) (b z) - 1 := (K.num.1 Δ _ _ v (constants6 1)).1 _ Primrec.nat_sub
-  have a1 := o153732 K (isFormula_index_eq K (ι := fun _ => ℕ) v (constants6 0))
+  have a1 := isFormula_negation K (isFormula_index_eq K (ι := fun _ => ℕ) v (constants6 0))
   have a2 := isFormula_block_coordinate K y₁ w hb n₁ p₁
   exact (isFormula_and2 K a1 a2 :)
 section
@@ -94,7 +94,7 @@ theorem normalized_relation_is_formula (hr : bigN Γ r) (hf : Vec2 Γ f) : IsFor
       have b := isScalar_eval K y₂ A₂ hx
       exact (is_formula_eq_zero K b :)
   have a2 := is_formula_eq_zero K (isScalar_eval K y₁ hA v₁)
-  exact (isFormula_and2 K (o153732 K a1) a2 :)
+  exact (isFormula_and2 K (isFormula_negation K a1) a2 :)
 theorem exists_coordinate_test_is_formula (hm : bigN Γ m) (hs : bigN Γ s) (hr : bigN Γ r) (hη : Vec2 Γ η) (hf : Vec2 Γ f) : IsFormula Γ fun a => ∃ o, encodedChartWitness (n a) (y a) (η a) (m a) (f a o) := by
   have yo := isType_option2 K (isType_fin K hr)
   refine isFormula_exists_index K yo (Φ := fun a o => encodedChartWitness (n a) (y a) (η a) (m a) (f a o)) fun Δ σ μ o ho => ?_
@@ -128,9 +128,9 @@ theorem model_separation_is_formula (hC : bigN Γ C) (hN : bigN Γ N) (hκ : Vec
     have x := point_to_model_definable K (N := fun z => N (σ (θ z))) C₂ κ₂ e₂ hi
     have v := isScalar_eval K y₂ P₂ x
     exact (is_formula_eq_zero K v :)
-  have a2 := is_formula_exists_nat_le K n₁ (Φ := fun z i => eval (point2 (N (σ z)) (κ (σ z)) (e (σ z)) i) (P z) ≠ 0) fun Θ θ μ' i hi => o153732 K (w Θ θ μ' i hi)
+  have a2 := is_formula_exists_nat_le K n₁ (Φ := fun z i => eval (point2 (N (σ z)) (κ (σ z)) (e (σ z)) i) (P z) ≠ 0) fun Θ θ μ' i hi => isFormula_negation K (w Θ θ μ' i hi)
   have a3 := bounded_forall_is_formula K b₁ (Φ := fun z i => eval (point2 (N (σ z)) (κ (σ z)) (e (σ z)) i) (P z) = 0) w
-  have a := isFormula_or K (isFormula_and2 K a1 a2) (isFormula_and2 K (o153732 K a1) a3)
+  have a := isFormula_or K (isFormula_and2 K a1 a2) (isFormula_and2 K (isFormula_negation K a1) a3)
   exact a
 end
 end UniformPoints2.PointCountEncoding

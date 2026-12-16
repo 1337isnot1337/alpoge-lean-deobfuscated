@@ -14,7 +14,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
 
 namespace AveragedLift
 variable {A : LocalExpansionData} {n : ℕ} {L : LiftParameters A n}
@@ -49,7 +49,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 
@@ -93,8 +93,8 @@ theorem dist_averaged_lift_le : dist x ((∑ v : Fin (K + 2), exists_rounded_ave
 theorem centered_norm_mul_radius_lower_bound (cellsFromWires : midpointContractionStatement) {r ρ : ℝ} (hLowerPos : 0 < r) (he : 2 * e ≤ r)
     (hy : ∀ v, norm2 (y v) = ρ)
     (hr : ∀ t, norm2 (S.point2 (importedPlaneHeightTheorem w t) (adjacentLevelWeights j) P E) = r ∧
-        (S.point2 (importedPlaneHeightTheorem w t) (adjacentLevelWeights j) P E).mean2 = 0) :
-    r * ((2 + K / 2) * ρ - 2 * (K + 2) - 4 * e - 1) - K * e ^ 2 - S.κ ≤ norm2 x.center2 * r := by
+        (S.point2 (importedPlaneHeightTheorem w t) (adjacentLevelWeights j) P E).firstMoment = 0) :
+    r * ((2 + K / 2) * ρ - 2 * (K + 2) - 4 * e - 1) - K * e ^ 2 - S.κ ≤ norm2 x.centerByFirstMoment * r := by
   have hm : AuxiliaryTheory.mass2 ((A.upper_companion P).M.Sub Unit) = 1 := (A.upper_companion P).mass
   have saturated_of_lift_base := (S.cont P hP).saturated_of_lift_base E _ (adjacentLevelWeights j) (fun _ : Unit => false) (fun _ => true)
       (K + 2) N u (P.2 s) exists_uniform_multiplier_of_lifts frame
@@ -108,9 +108,9 @@ theorem centered_norm_mul_radius_lower_bound (cellsFromWires : midpointContracti
   have hApproxAux := averaged_midpoint_lower_bound cellsFromWires hLowerPos he (fun v => (hr (N v)).1) hy hd hu
   have hValueAux := inner_sub_le_norm_mul_dist (S.point2 (importedPlaneHeightTheorem w s) (adjacentLevelWeights j) P E)
     (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) u (wittResiduePoint (P.2 s))) x
-  have cs := (abs_le.1 (abs_inner_le_norm_mul_norm x.center2 (S.point2 (importedPlaneHeightTheorem w s) (adjacentLevelWeights j) P E).center2)).2
-  have c₂ := mul_le_mul_of_nonneg_left ((Filtration2.norm_truncation_le hm _).trans_eq (hr s).1) (normOf_nonneg x.center2)
-  rw [Filtration2.inner_truncation hm, (hr s).2, mul_zero, sub_zero, inner_comm] at cs
+  have cs := (abs_le.1 (abs_inner_le_norm_mul_norm x.centerByFirstMoment (S.point2 (importedPlaneHeightTheorem w s) (adjacentLevelWeights j) P E).centerByFirstMoment)).2
+  have c₂ := mul_le_mul_of_nonneg_left ((Filtration2.norm_centerByFirstMoment_le hm _).trans_eq (hr s).1) (normOf_nonneg x.centerByFirstMoment)
+  rw [Filtration2.inner_centerByFirstMoment hm, (hr s).2, mul_zero, sub_zero, inner_comm] at cs
   rw [(hr s).1, dist_comm, inner_comm] at hValueAux
   linarith [mul_le_mul_of_nonneg_left hx hLowerPos.le]
 end AveragedLift

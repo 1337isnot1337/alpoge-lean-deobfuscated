@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs an explicit parameter record from auxiliary growth data and proves that a
-sufficiently large fixed exponent permits compatible choices for every matching input.
+For k.a and k.K at least one, sets e′ = 2 * quadraticGrowthFactor k.a + 8 and chooses a
+large exponential scale to construct parameters for every auxiliary datum with exponent e′.
 -/
 
 module
@@ -25,22 +25,22 @@ private def buildParameters (k : ConstParams) (g : AuxiliaryParameters) (I₁ I�
   let T := T' + (l + 1)
   { T', l, T₂, l₂, I₁, I₂
     H := 2 ^ (10 * g.ζ) - 1, b := 10 * g.ζ, π := 2 ^ g.p, q := 2 ^ (22 * g.ζ)
-    baseScale2 := 2 ^ g.R, firstRadius := 2 ^ g.R, layoutScale := 2 ^ g.R, k₀ := 2 ^ (g.A₁ + g.Γ + g.p + g.ζ), W₀ := 2 ^ g.w₀
+    overflowCount := 2 ^ g.R, internalWireCount := 2 ^ g.R, externalWireCount := 2 ^ g.R, k₀ := 2 ^ (g.A₁ + g.Γ + g.p + g.ζ), W₀ := 2 ^ g.w₀
     y := 2 ^ (g.Γ + g.Ω), Co := 2 ^ (2 * g.A₁ + 2 * g.ζ), coefficientScale := 2 ^ (4 * g.A₁ + 3 * g.ζ)
-    no := 2 ^ (12 * g.A₁ + 10 * g.ζ), γ₁ := 2 ^ g.Γ, zetaEq := g.ζ, σ₁ := 2 ^ g.s₁, q₁ := g.μ
-    RoutingDataIndex := 2 ^ (3 * g.A₂ + 2 * I₂ + 3 * g.ζ), thirdScaleBound := 2 ^ (6 * g.A₂ + 4 * I₂ + 5 * g.ζ)
+    no := 2 ^ (12 * g.A₁ + 10 * g.ζ), γ₁ := 2 ^ g.Γ, firstWidth := g.ζ, σ₁ := 2 ^ g.s₁, q₁ := g.μ
+    secondConstant := 2 ^ (3 * g.A₂ + 2 * I₂ + 3 * g.ζ), thirdScaleBound := 2 ^ (6 * g.A₂ + 4 * I₂ + 5 * g.ζ)
     secondaryScale := 2 ^ (18 * g.A₂ + 12 * I₂ + 16 * g.ζ), γ₂ := 2 ^ I₂
-    alphaBound := 4 * (0 + k.K * 2 ^ (12 * g.A₁ + 10 * g.ζ)) + g.ζ
+    secondWidth := 4 * (0 + k.K * 2 ^ (12 * g.A₁ + 10 * g.ζ)) + g.ζ
     σ₂ := 2 ^ g.s₂, σ₃ := 2 ^ (2 * g.A₁ + g.Γ + 2 * (l + 1) + I₂ + g.ζ)
     D₁ := 2 ^ (25 * (g.A₂ + I₂)), D := 2 ^ (2 * l₂), d := 2 * l₂, D_pos := Nat.two_pow_pos _
     s := 2 ^ (g.Ω + T + 11 * g.ζ), Δ := 2 ^ (g.Ω + T), h₀ := 2 ^ (g.Ω + 22 * g.ζ)
     h := 2 ^ (g.Ω + 22 * g.ζ) * 2 ^ T + 1
     firstScale := 2 ^ (g.Ω + T + g.A₁ + g.Γ + g.ζ), secondScaleBound := 2 ^ (g.Ω + T + g.A₂ + I₂ + 2 * g.ζ)
-    localScale := 2 ^ (2 * g.A₁ + 2 * (l + 1) + I₂ + 2 * g.ζ), firstScaleBound := 2 ^ (2 * g.A₁ + 2 * (l + 1) + 2 * I₂ + g.A₂ + 2 * g.ζ)
+    localScale := 2 ^ (2 * g.A₁ + 2 * (l + 1) + I₂ + 2 * g.ζ), trueSideBound := 2 ^ (2 * g.A₁ + 2 * (l + 1) + 2 * I₂ + g.A₂ + 2 * g.ζ)
     Λ := T₂ + l₂ + g.A₁ + (l + 1) + g.A₂ + I₂ + 2 * g.ζ
     sizeFactor := 2 ^ g.remainingWidth, x₂ := 2 ^ (g.w₀ + 5 * g.τ + g.ζ), levelStepCount := 2 ^ g.τ, W₃ := 2 ^ g.w₃
     v₀ := 2 ^ g.Ω, v := 2 ^ (g.Ω + 5 * g.ζ), lam := 2 ^ g.ζ, z := 2 ^ g.ζ, kt := 2 ^ (74 * g.ζ)
-    C₀ := 2 ^ (23 * g.ζ), C₀' := 2 ^ (24 * g.ζ), n := 2 ^ (73 * g.ζ), primeScale := 2 ^ (g.p + 1032 * g.τ)
+    C₀ := 2 ^ (23 * g.ζ), C₀' := 2 ^ (24 * g.ζ), n := 2 ^ (73 * g.ζ), firstSizeBound := 2 ^ (g.p + 1032 * g.τ)
     c₁ := 2 ^ (g.Ω + T + 23 * g.ζ), c := 2 ^ (g.Ω + T + g.Γ + 13 * g.ζ), c₂ := 2 ^ (g.Ω + T + g.Γ + 14 * g.ζ)
     g := 2 ^ (g.Ω + T + 11 * g.ζ), m₁ := 2 ^ (g.Ω + T + g.Γ + 2 * g.ζ), m₃ := 2 ^ (g.Ω + T + 9 * g.ζ)
     branchSize := 2 ^ (74 * g.ζ), w := 3 * T, finalScale := 2 ^ (g.Ω + 167 * g.ζ) }
@@ -78,8 +78,8 @@ theorem exists_exponent_for_parameter_choice (k : ConstParams) (h1 : 1 ≤ k.a) 
     calc μ = (10400 + 20 * choiceData.C₂ + 2 * choiceData.C₃) * quadraticGrowthFactor k.a * (10000 +
         choiceData.C₃) * ν + S := by rw [hμ, hl, hTauEq, hζ]; ring
       _ ≤ _ := by rw [add_mul _ S]; exact Nat.add_le_add_left (Nat.le_mul_of_pos_right _ (by                omega)) _
-  have kt : 100 * μ ≤ 2 ^ (74 * ζ) := le_of_pow_bounds ((Upper.of_nat2 _ : Upper 100 100).mul μν) (.two_pow _) (by omega)
-  have levelStepCount : 100 * 2 ^ (74 * ζ) ≤ 2 ^ τ := le_of_pow_bounds ((Upper.of_nat2 _ : Upper 100 100).mul
+  have kt : 100 * μ ≤ 2 ^ (74 * ζ) := le_of_pow_bounds ((Upper.selfExponent _ : Upper 100 100).mul μν) (.two_pow _) (by omega)
+  have hLevelStepBound : 100 * 2 ^ (74 * ζ) ≤ 2 ^ τ := le_of_pow_bounds ((Upper.selfExponent _ : Upper 100 100).mul
       (.two_pow _)) (.two_pow _) (by omega)
   obtain ⟨remainingWidth, hwb⟩ : ∃ remainingWidth, remainingWidth + A₂ + I₂ + (A₁ + I₂ + A₂ + (l + 1)) + l₂ + A₁ + (l + 1) = 10 * 2 ^ τ :=
     ⟨10 * 2 ^ τ - (A₂ + I₂ + (A₁ + I₂ + A₂ + (l + 1)) + l₂ + A₁ + (l + 1)), by omega⟩
@@ -100,7 +100,7 @@ theorem exists_exponent_for_parameter_choice (k : ConstParams) (h1 : 1 ≤ k.a) 
     case τ => exact hτ
     case l => exact hl
     all_goals rfl
-  · refine ⟨⟨hNuBound, (Nat.le_add_right ..).trans hZetaExpand.le, a1, a2, (Nat.le_add_right ..).trans hμ.ge, hwb⟩, ⟨kt, levelStepCount⟩,
+  · refine ⟨⟨hNuBound, (Nat.le_add_right ..).trans hZetaExpand.le, a1, a2, (Nat.le_add_right ..).trans hμ.ge, hwb⟩, ⟨kt, hLevelStepBound⟩,
       hS ▸ (Nat.le_add_left ..).trans hμ.ge, (Nat.le_add_left ..).trans hZetaExpand.le, ?_,
       hw₃.trans (congrArg (· + 4 * ζ) hwb.symm)⟩
     change 2 * τ ≤ choiceData.e' * ζ

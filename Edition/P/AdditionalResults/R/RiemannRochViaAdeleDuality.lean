@@ -29,7 +29,7 @@ def adeleSpace : Submodule F (Place2 k F → F) where
         simpa [P.v_eq_sum_V h, principal_divisor_apply, sub_eq_neg_add] using mul_le_mul_right (a P) (P.1 f)⟩
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
-theorem smul_mem_bounded_adeles_add {D E : Divisor3 k F} {f : F} {α} (hf : f ∈ combinedStageValue D) (h :
+theorem smul_mem_bounded_adeles_add {D E : Divisor3 k F} {f : F} {α} (hf : f ∈ riemannRochSpace D) (h :
     α ∈ boundedAdeleSpace E) : f • α ∈ boundedAdeleSpace (D + E) :=
   fun P => by simpa using mul_le_mul' (hf P) (h P)
 
@@ -178,7 +178,7 @@ theorem mem_adele_annihilator_iff {ω : Dual k (adeleSpace k F)} {D : Divisor3 k
 
 theorem dualScalarMap_mem_annihilator_sub {ω : Dual k (adeleSpace k F)} {D B : Divisor3 k F} (h :
     ω ∈ (boundedAdelesPlusConstants D).dualAnnihilator) {f : F}
-    (hf : f ∈ combinedStageValue B) : dualScalarAction ω f ∈ (boundedAdelesPlusConstants (D - B)).dualAnnihilator :=
+    (hf : f ∈ riemannRochSpace B) : dualScalarAction ω f ∈ (boundedAdelesPlusConstants (D - B)).dualAnnihilator :=
   mem_adele_annihilator_iff.2 ⟨fun g => (mem_adele_annihilator_iff.1 h).1 (f * g), fun α a => (mem_adele_annihilator_iff.1 h).2 _
     (by simpa using smul_mem_bounded_adeles_add hf a)⟩
 
@@ -192,8 +192,8 @@ theorem exists_scalar_of_mem_annihilator {ω ω' : Dual k (adeleSpace k F)} {D :
   obtain ⟨P⟩ : Nonempty (Place2 k F) := inferInstance
   obtain ⟨n, hn⟩ : ∃ n : ℤ, n = |D.degree| + 3 * genus2 k F + 1 := ⟨_, rfl⟩
   let B := Finsupp.single P n
-  let L := ((dualScalarAction ω ∘ₗ (combinedStageValue B).subtype).coprod (dualScalarAction ω' ∘ₗ
-      (combinedStageValue B).subtype)).codRestrict
+  let L := ((dualScalarAction ω ∘ₗ (riemannRochSpace B).subtype).coprod (dualScalarAction ω' ∘ₗ
+      (riemannRochSpace B).subtype)).codRestrict
     (boundedAdelesPlusConstants (D - B)).dualAnnihilator fun x => add_mem (dualScalarMap_mem_annihilator_sub h x.1.2)
         (dualScalarMap_mem_annihilator_sub h' x.2.2)
   obtain ⟨_, a⟩ := finite_annihilator_and_dimension (D - B)

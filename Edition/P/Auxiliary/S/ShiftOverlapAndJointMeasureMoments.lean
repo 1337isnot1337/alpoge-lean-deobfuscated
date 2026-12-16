@@ -64,7 +64,7 @@ theorem ofReal_shiftOverlap (x y : Filtration2 L) (r : ℝ) :
     ENNReal.ofReal (shiftOverlap x y r) = ∫⁻ a, ENNReal.ofReal (rel (x.step a) (y.step (a - r))) :=
   ofReal_integral_eq_lintegral_ofReal (integrable_rel x y r) (.of_forall fun _ => rel_nonneg _ _)
 
-theorem pairing_eq_of_comparable (x y : Filtration2 L) (r : ℝ) : shiftOverlap x y r = ∫ p, max (p.1 - p.2 - r) 0 ∂jointMeasure x y := by
+theorem shiftOverlap_eq_integral (x y : Filtration2 L) (r : ℝ) : shiftOverlap x y r = ∫ p, max (p.1 - p.2 - r) 0 ∂jointMeasure x y := by
   refine (ENNReal.ofReal_eq_ofReal_iff (shiftOverlap_nonneg x y r) (integral_nonneg fun p => le_max_right _ _)).1 ?_
   rw [ofReal_shiftOverlap, lintegral_shifted_step_rel]
   exact (ofReal_integral_shifted_posPart x y r).symm
@@ -99,7 +99,7 @@ theorem lintegral_shiftOverlap_Ioi (x y : Filtration2 L) : ∫⁻ r in Ioi (0:�
     ofReal_integral_eq_lintegral_ofReal (integrable_posPart_sq_div_two x y) (.of_forall fun p => by positivity)]
   simp only [lintegral_posPart_sub_Ioi]
 
-theorem integrableOn_pair (x y : Filtration2 L) : IntegrableOn (shiftOverlap x y) (Ioi 0) := by
+theorem integrableOn_shiftOverlap_Ioi (x y : Filtration2 L) : IntegrableOn (shiftOverlap x y) (Ioi 0) := by
   refine ⟨(shiftOverlap_antitone x y).measurable.aestronglyMeasurable, ?_⟩
   rw [hasFiniteIntegral_iff_ofReal (.of_forall (shiftOverlap_nonneg x y)), lintegral_shiftOverlap_Ioi]
   exact ENNReal.ofReal_lt_top
@@ -107,13 +107,13 @@ theorem integrableOn_pair (x y : Filtration2 L) : IntegrableOn (shiftOverlap x y
 theorem integral_shiftOverlap_Ioi (x y : Filtration2 L) :
     ∫ r in Ioi (0:ℝ), shiftOverlap x y r = ∫ p, max (p.1 - p.2) 0 ^ 2 / 2 ∂jointMeasure x y := by
   rw [← ENNReal.ofReal_eq_ofReal_iff (integral_nonneg (shiftOverlap_nonneg x y)) (integral_nonneg fun p => by positivity),
-    ← lintegral_shiftOverlap_Ioi, ofReal_integral_eq_lintegral_ofReal (integrableOn_pair x y) (.of_forall (shiftOverlap_nonneg x y))]
+    ← lintegral_shiftOverlap_Ioi, ofReal_integral_eq_lintegral_ofReal (integrableOn_shiftOverlap_Ioi x y) (.of_forall (shiftOverlap_nonneg x y))]
 
 theorem filtrationDist_sq_eq_sum_integrals (x y : Filtration2 L) :
     filtrationDist x y ^ 2 = 2 * ((∫ r in Ioi (0:ℝ), shiftOverlap x y r) + ∫ r in Ioi (0:ℝ), shiftOverlap y x r) := by
   rw [filtrationDist, Real.sq_sqrt (mul_nonneg zero_le_two
     (integral_nonneg fun r => add_nonneg (shiftOverlap_nonneg _ _ _) (shiftOverlap_nonneg _ _ _))),
-    integral_add (integrableOn_pair x y) (integrableOn_pair y x)]
+    integral_add (integrableOn_shiftOverlap_Ioi x y) (integrableOn_shiftOverlap_Ioi y x)]
 
 theorem filtrationDist_sq_eq_integral (x y : Filtration2 L) : filtrationDist x y ^ 2 = ∫ p, (p.1 - p.2) ^ 2 ∂jointMeasure x y := by
   have int := integrable_posPart_sq_div_two y x

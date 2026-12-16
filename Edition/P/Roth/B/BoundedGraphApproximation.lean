@@ -37,7 +37,7 @@ theorem bounded_graph_approximation : boundedGraphApproximation := by
       mem_exactWeight_iff.2 (hWeightFilter _ (· = E) a _ (mem_exactWeight_iff.1 hQLeft a (Finset.mem_filter.1 ha).1))
   have hQhWeight : Qh ∈ weightAtLeast p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) auxOnlyWeight 1 := by
     rw [hHerm]
-    exact Submodule.sum_mem _ fun a ha => mem_weightedDegGeOne.2 (hWeightFilter _ (1 ≤ ·) a _ (Finset.mem_filter.1 ha).2)
+    exact Submodule.sum_mem _ fun a ha => mem_weightAtLeast_iff.2 (hWeightFilter _ (1 ≤ ·) a _ (Finset.mem_filter.1 ha).2)
   have hGroupExact : QuadraticGroupFunctions ∈ exactWeight p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) (degreeWeights d) E := by
     rw [hQl]
     exact Submodule.sum_mem _ fun a ha =>
@@ -45,7 +45,7 @@ theorem bounded_graph_approximation : boundedGraphApproximation := by
   have hlt : QuadraticGroupFunctions ∈ weightAtLeast p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) fiberWeights t := by
     rw [hQl]
     exact Submodule.sum_mem _ fun a ha =>
-      mem_weightedDegGeOne.2 (hWeightFilter _ ((t : ℝ) ≤ ·) a _ (mem_weightedDegGeOne.1 hQRight a (Finset.mem_filter.1 ha).1))
+      mem_weightAtLeast_iff.2 (hWeightFilter _ ((t : ℝ) ≤ ·) a _ (mem_weightAtLeast_iff.1 hQRight a (Finset.mem_filter.1 ha).1))
   have hlg : QuadraticGroupFunctions ∈ weightBelow p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) auxOnlyWeight 1 := by
     rw [hQl]
     exact Submodule.sum_mem _ fun a ha =>

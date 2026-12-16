@@ -10,7 +10,7 @@ import P.NumberFields.V.VectorJetReductionPropertiesPart3
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 
 def PrescribedPairingFiltration (A : LocalExpansionData) : Prop := ModelOperatorLaws A.B ∧ satisfiesDegreeBound A.dg
 

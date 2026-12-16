@@ -43,7 +43,7 @@ theorem clampedRound_le (κ : ℝ) (b radius8 : ℕ) (θ x : ℝ) : clampedRound
       _ = min (max (x / κ + radius8 + θ) 0) (2 * (radius8 : ℝ)) := by field_simp
       _ ≤ 2 * (radius8 : ℝ) := hv1
 
-theorem clampedRound_isReparam {κ : ℝ} (hκ : 0 < κ) (b radius8 : ℕ) (θ : ℝ) : Filtration2.FrobeniusData (clampedRound κ b radius8 θ) := by
+theorem clampedRound_isReparam {κ : ℝ} (hκ : 0 < κ) (b radius8 : ℕ) (θ : ℝ) : Filtration2.MonotoneWithLinearGrowth (clampedRound κ b radius8 θ) := by
   refine ⟨fun x y hxy => ?_, ⟨2 * (radius8 : ℝ), fun x => ?_⟩⟩
   · have h1 : x / κ + radius8 + θ ≤ y / κ + radius8 + θ := by gcongr
     have h2 : min (max (x / κ + radius8 + θ) 0) (2 * (radius8 : ℝ)) ≤ min (max (y / κ + radius8 + θ) 0) (2 * (radius8 : ℝ)) :=

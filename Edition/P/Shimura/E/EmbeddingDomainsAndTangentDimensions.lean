@@ -257,7 +257,7 @@ theorem slice_eq_map_neg_eigenspace : B.E.slice (e.hLabelCoord ⊤).2 (B.flipFir
   · rintro _ ⟨x, h, rfl⟩
     refine ⟨mem_rationalSpan_iff_forall_functional.2 fun φ => ⟨_, trivial, (dual_comp_ratCast_mulVec φ _ x).symm⟩, _, (projection_intertwines e a p m x).trans (congrArg (hqMem3 ℂ (H e P) *ᵥ ·) ?_)⟩
     simp only [Q, mem_neg_eigenspace_iff.1 h, mulVec_neg]; module
-theorem e2 : MixedShimura2.hFinMod ((e.hLabelCoord ⊤).1 ⊓ o153732 g r) (e.σ μ).1 =
+theorem e2 : MixedShimura2.hFinMod ((e.hLabelCoord ⊤).1 ⊓ blockKernel g r) (e.σ μ).1 =
     finrank ℂ ((E (ad D.L ℂ μ) ⊓ LinearMap.ker (hqMem3 ℂ (H e P)).mulVecLin).map (ev e.ρ (e.σ μ).1)) := by
   have s : ∀ x ∈ (⊤ : ShiftedBaseIndex n), ∀ y ∈ (⊤ : ShiftedBaseIndex n), ad D.L ℚ x *ᵥ y ∈ (⊤ : ShiftedBaseIndex n) := fun _ _ _ _ => trivial
   refine congrArg (fun W : Submodule ℂ _ => finrank ℂ W) (le_antisymm (Submodule.span_le.2 ?_) (Submodule.map_le_iff_le_comap.2 fun x h =>
@@ -286,7 +286,7 @@ theorem dim (overflow_le_bucket_capacity : F.SpecialLieStructure) : hFinMod (e.h
     rw [mem_neg_eigenspace_iff.1 h.1, map_neg, smul_neg] at this
     rw [sub_eq_add_neg, this, add_sub_cancel]) z) ((combined_map_mulVec_eq_zero_iff e).1 h.2).2
   have w := (ad D.L ℂ μ + 1).mulVecLin.finrank_range_add_finrank_ker.trans (finrank_fin_fun ℂ)
-  rw [hFinMod, inf_eq_left.2 u, ← (overflow_le_bucket_capacity _ _ _ (compatible_of_admissible (top e a p m).2)).2.2.2.2.2.2.1, slice_eq_map_neg_eigenspace e a p m, ← o153732, e2 e a p m, v, add_comm, survives]
+  rw [hFinMod, inf_eq_left.2 u, ← (overflow_le_bucket_capacity _ _ _ (compatible_of_admissible (top e a p m).2)).2.2.2.2.2.2.1, slice_eq_map_neg_eigenspace e a p m, ← blockKernel, e2 e a p m, v, add_comm, survives]
   exact eq_tsub_of_add_eq ((add_comm _ _).trans w)
 omit p e m
 theorem embedding_domain_correspondence2 (x : LieAndAnalyticInputs) (l1 : SpecialSubvarietyAxioms) : embeddingDomainCorrespondence := by

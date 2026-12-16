@@ -9,7 +9,7 @@ import P.NumberFields.P.ProofStepStatementRegistryPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 
 private theorem linear_independent_of_unitriangular {K ι : Type} [Field K] [Finite ι]
     (c : ι → ℕ) (v : ι → ι → K) (hd : ∀ i, v i i = 1)

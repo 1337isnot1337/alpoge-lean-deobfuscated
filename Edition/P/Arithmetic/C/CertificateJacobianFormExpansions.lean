@@ -133,7 +133,7 @@ theorem algebraic_independent_form_ratios (hL : SignedPolynomialCorrectness) (hg
     have ha : coordFieldSubtype c N T η (etaElem hWitness hT l) = selectCoordinates T η l := by
       rw [representativeOrZero_of_lt_length _ _ l.2]
       rfl
-    have hValMap : ∀ p : SearchProcedure2, coordFieldSubtype c N T η (p.val (prepend (etaElem hWitness hT l) y)) = p.val (prepend (selectCoordinates T η l)
+    have hValMap : ∀ p : SignedPolynomialCode, coordFieldSubtype c N T η (p.val (prepend (etaElem hWitness hT l) y)) = p.val (prepend (selectCoordinates T η l)
         (selectCoordinates (List.range T.length) fun i => c.tripleForm N T η (i + 1) / c.tripleForm N T η 0)) := by
       intro p
       rw [ringHom_map_val, comp_prepend, hy, ha]

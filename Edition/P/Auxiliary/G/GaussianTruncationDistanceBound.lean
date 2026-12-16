@@ -14,7 +14,7 @@ open MeasureTheory ProbabilityTheory
 open scoped NNReal
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.Rounding
+namespace AuxiliaryTheory.GrowthScaleModels.Rounding
 
 private theorem pow_four_le_exp_sum (z : ℝ) :
     z ^ 4 ≤ 3 / 2 * (Real.exp (2 * z) + Real.exp (-2 * z)) := by
@@ -59,4 +59,4 @@ theorem dist_truncate_le_two_mul2 {L : Type*} [CompleteValuedLattice L] {x : Fil
         rw [integral_const_mul]; exact mul_le_mul_of_nonneg_left gaussian_fourth_moment_le (by positivity)
     _ = (2 * σ ^ 2 / ρ) ^ 2 := by field_simp; ring
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.Rounding
+end AuxiliaryTheory.GrowthScaleModels.Rounding

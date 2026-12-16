@@ -31,12 +31,12 @@ theorem trace_map_eq_linear_trace (l : ℝ →ₗ[ℚ] ℚ) (a : SquareMatrix D.
 structure RationalProjectionPair (e : SquareMatrix D.n ℝ) (π : SquareMatrix D.n ℚ) : Prop where
   hProjection11 : IsCompactFactorProjection D e
   ce : IsAdCompatible π
-  f670928 : e * realMatrix π = e
+  mul_realMatrix_eq : e * realMatrix π = e
   z : ∀ v, (∀ y ∈ D.X, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat v = 0) → π *ᵥ v = 0
   inj : ∀ B B', e.map (algebraMap ℝ ℂ) * ratMatrixMap ℂ B = e.map (algebraMap ℝ ℂ) * ratMatrixMap ℂ B' → π * B = π * B'
-theorem blockProjectionMatrix (overflow_le_bucket_capacity : F.SpecialLieStructure) (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (h : IsCompactFactorProjection D e) {U : ShiftedBaseIndex D.n} (t : D.IsMinimalLie U D.y₀) (s : D.scheme_bound_of_auxiliary_inputs U D.y₀ = D.X) :
+theorem blockProjectionMatrix (overflow_le_bucket_capacity : F.SpecialLieStructure) (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (h : IsCompactFactorProjection D e) {U : ShiftedBaseIndex D.n} (t : D.IsMinimalLie U D.y₀) (s : D.scheme_bound_of_auxiliary_inputs U D.y₀ = D.X) :
     ∃ π, RationalProjectionPair e π ∧ ∀ v, π *ᵥ v ∈ U := by
-  obtain ⟨π, p1, p2, hPiCommon, hPiShared, hPiResult⟩ := RationalProjection2.consequence_of_common_and_shared overflow_le_bucket_capacity f670928 flip_conjugate_holds h t s
+  obtain ⟨π, p1, p2, hPiCommon, hPiShared, hPiResult⟩ := RationalProjection2.consequence_of_common_and_shared overflow_le_bucket_capacity hIdempotentExists flip_conjugate_holds h t s
   exact ⟨π, ⟨h, ⟨(hPiShared π 1 (by rw [p2, map_one, mul_one])).trans (mul_one π), fun v => (hPiResult v).2.symm, fun v => ((hPiResult v).2.trans (hPiResult v).1).symm⟩,
     Matrix.map_injective ofReal_injective ((Matrix.map_mul (f := ofRealHom)).trans (by rwa [← RationalProjection2.realMatrix_map_ofReal] at p2)),
     fun v k => hPiCommon v (RationalProjection2.mulVec_eq_zero_of_ad_kill flip_conjugate_holds h k), hPiShared⟩, p1⟩
@@ -44,7 +44,7 @@ theorem RationalProjectionPair.perm_apply_eq_of_fixes_torsion (h : RationalProje
   rw [← mulVec_mulVec]
   refine a.2 _ fun y hy => ?_
   have := (h.hProjection11.2 (countable_algebraicClosure_rat ((1 - π) *ᵥ v))).2 y hy
-  rwa [← realMatrix_mulVec_cast, mulVec_mulVec _ e, show realMatrix (1 - π) = realMatrix 1 - realMatrix π from map_sub (ratMatrixMap ℝ) _ _, realMatrix_one, mul_sub, mul_one, h.f670928, sub_self,
+  rwa [← realMatrix_mulVec_cast, mulVec_mulVec _ e, show realMatrix (1 - π) = realMatrix 1 - realMatrix π from map_sub (ratMatrixMap ℝ) _ _, realMatrix_one, mul_sub, mul_one, h.mul_realMatrix_eq, sub_self,
     zero_mulVec, sub_zero, ← realMatrix_one, ← show realMatrix (1 - π) = realMatrix 1 - realMatrix π from map_sub (ratMatrixMap ℝ) _ _, realMatrix_mulVec_cast] at this)
 theorem RationalProjectionPair.stabilizer_proj_eq_of_cond_indep (el : SpecialPointStructure2) (h : RationalProjectionPair e π) (a : padicGL D g) : g * π = π * g := by
   have b := isAutomorphism_of_arithmetic el a
@@ -55,14 +55,14 @@ theorem RationalProjectionPair.stabilizer_proj_eq_of_cond_indep (el : SpecialPoi
   have := this.trans (h.perm_apply_eq_of_fixes_torsion a).symm
   rwa [sub_mul, mul_sub, one_mul, mul_one, sub_right_inj, eq_comm] at this
 theorem RationalProjectionPair.complexMap_mul_proj_eq (h : RationalProjectionPair e π) : e.map (algebraMap ℝ ℂ) * ratMatrixMap ℂ π = e.map (algebraMap ℝ ℂ) := by
-  have := congrArg (algebraMap ℝ ℂ).mapMatrix h.f670928
+  have := congrArg (algebraMap ℝ ℂ).mapMatrix h.mul_realMatrix_eq
   rwa [map_mul, show realMatrix π = ratMatrixMap ℝ π from rfl, algebraMap_mapMatrix_ratMap] at this
 
-theorem RationalProjectionPair.auxNode (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (minLie : F.MinimalLieDomainProperties) (h : RationalProjectionPair e π) : ∀ b ∈ Algebra.adjoin ℚ (Set.range fun x => ad D.L ℚ (π *ᵥ x)),
+theorem RationalProjectionPair.auxNode (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (minLie : F.MinimalLieDomainProperties) (h : RationalProjectionPair e π) : ∀ b ∈ Algebra.adjoin ℚ (Set.range fun x => ad D.L ℚ (π *ᵥ x)),
     (∀ ε ∈ Set.range fun l : ℝ →ₗ[ℚ] ℚ => e.map l, ∀ b' ∈ Algebra.adjoin ℚ (Set.range fun x => ad D.L ℚ (π *ᵥ x)),
       (ε * π * b' * b).trace = 0) → π * b = 0 := fun b hb k => by
   obtain ⟨V, t, s⟩ := hull2 minLie D
-  obtain ⟨e', i, -, -, n⟩ := f670928 D
+  obtain ⟨e', i, -, -, n⟩ := hIdempotentExists D
   rw [← RationalProjection2.proj_unique flip_conjugate_holds h.hProjection11 i, ← adjoin_eq_ev h.hProjection11] at n
   have hRealProp := ProjectionLimits.slotOf flip_conjugate_holds h.hProjection11
   have m : ∀ b ∈ Algebra.adjoin ℚ (Set.range fun x => ad D.L ℚ (π *ᵥ x)), realMatrix b ∈ FinalAssembly D ℝ := fun b hb =>
@@ -82,20 +82,20 @@ theorem RationalProjectionPair.auxNode (f670928 : AlgebraicIdempotentExists) (fl
         (ProjectionAlgebra.top (W.comap (LinearMap.mulLeft ℝ e ∘ₗ adLinear D.L ℝ)) (algebraMap ℚ ℝ) fun x => Submodule.subset_span
           ⟨_, Algebra.subset_adjoin ⟨x, rfl⟩, by
             show e * realMatrix (ad D.L ℚ _) = e * ad D.L ℝ (countable_algebraicClosure_rat x)
-            rw [← h.ce.l, ratMatrixToReal_mul, ← mul_assoc, h.f670928, ad_rat_cast_real]⟩) (fun _ _ _ _ u v => w (Submodule.mul_mem_mul u v)) hc)
+            rw [← h.ce.l, ratMatrixToReal_mul, ← mul_assoc, h.mul_realMatrix_eq, ad_rat_cast_real]⟩) (fun _ _ _ _ u v => w (Submodule.mul_mem_mul u v)) hc)
     rintro _ ⟨u, u1, rfl⟩
     refine (Module.forall_dual_apply_eq_zero_iff ℚ (e * realMatrix u * realMatrix b).trace).1 fun l => ?_
-    rw [← k _ ⟨l, rfl⟩ u u1, mul_assoc (e.map l * π), mul_assoc (e.map l), trace_map_eq_linear_trace, ratMatrixToReal_mul, ← mul_assoc, h.f670928, ratMatrixToReal_mul, mul_assoc]
+    rw [← k _ ⟨l, rfl⟩ u u1, mul_assoc (e.map l * π), mul_assoc (e.map l), trace_map_eq_linear_trace, ratMatrixToReal_mul, ← mul_assoc, h.mul_realMatrix_eq, ratMatrixToReal_mul, mul_assoc]
   refine (h.inj b 0 ?_).trans (mul_zero π)
   have := congrArg (algebraMap ℝ ℂ).mapMatrix (a2.symm.trans this)
   rwa [map_mul, show realMatrix b = ratMatrixMap ℝ b from rfl, algebraMap_mapMatrix_ratMap, map_zero, ← mul_zero (e.map (algebraMap ℝ ℂ)), ← map_zero (ratMatrixMap ℂ)] at this
 
-theorem RationalProjectionPair.valClosure (f670928 : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (h : RationalProjectionPair e π) {δ δ' : SquareMatrix D.n ℚ} {y x} {η : SquareMatrix D.n ℂ} (a : SubmoduleReindexing D δ y x) (a' : padicGL D δ')
+theorem RationalProjectionPair.valClosure (hIdempotentExists : AlgebraicIdempotentExists) (flip_conjugate_holds : CompactProjectionLaws) (el : SpecialPointStructure2) (h : RationalProjectionPair e π) {δ δ' : SquareMatrix D.n ℚ} {y x} {η : SquareMatrix D.n ℂ} (a : SubmoduleReindexing D δ y x) (a' : padicGL D δ')
     (b : N.isAutomorphismMatrix D η) (c : η * e.map ofReal = e.map ofReal * η) (d : (e * realMatrix δ').map ofReal * η = η * (e * realMatrix δ).map ofReal) :
     ∃ x', AdPolynomialCompatible π δ x (π * δ') x' := by
   have hComplexProp : IsAdCompatible (e.map (algebraMap ℝ ℂ)) := (ProjectionLimits.slotOf flip_conjugate_holds h.hProjection11).map (algebraMap ℝ ℂ)
-  have g1 := fourPermutations f670928 flip_conjugate_holds el h.hProjection11 ℂ a.1
-  have g2 := fourPermutations f670928 flip_conjugate_holds el h.hProjection11 ℂ a'
+  have g1 := fourPermutations hIdempotentExists flip_conjugate_holds el h.hProjection11 ℂ a.1
+  have g2 := fourPermutations hIdempotentExists flip_conjugate_holds el h.hProjection11 ℂ a'
   have f : ∀ g, (e * realMatrix g).map ofReal = e.map (algebraMap ℝ ℂ) * ratMatrixMap ℂ g := fun g => by
     rw [← algebraMap_mapMatrix_ratMap (F := ℝ)]; exact map_mul (algebraMap ℝ ℂ).mapMatrix _ _
   rw [f, f] at d

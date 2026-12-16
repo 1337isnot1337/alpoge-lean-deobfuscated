@@ -24,9 +24,9 @@ theorem _root_.ArithmeticCore.Scale3.exists_rat_indexed_cut_approx (hA : DegreeE
     D ≤ s.J → H (restrictTo I) ≤ (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2 → θ ≤ 2 * s.lam →
     ∃ w, IsRat d w (3 * R + 2 * s.lam * (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2 + 16) (3 * D + s.lam ^ C') ∧
       norm2 w ≤ ∑ v, norm2 (y v) + 2 * s.lam * √(H (restrictTo I)) + 8 ∧
-      ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => ∀ yb : Fin 3 → (A.res p.1).M.F,
-        dist (A.restrictValue p.1 w) (hDataZ (K := AlgebraicClosure (ZMod p.1)) p.1 (fun v => (sampleDegrees v : ℤ)) yb 6 ⊞₂
-          θ • indexElement (A.res p.1) I) ≤ ∑ v, dist (A.restrictValue p.1 (y v)) (yb v) + 15) := by
+      ForMostGoodPrimes (s.invLambdaPow c) fun p : PrimeInDyadicInterval C₀ s.J => ∀ yb : Fin 3 → (A.res p.1).M.F,
+        dist (A.reduceFiltration p.1 w) (fiberInterpInt (K := AlgebraicClosure (ZMod p.1)) p.1 (fun v => (sampleDegrees v : ℤ)) yb 6 ⊞₂
+          θ • indexElement (A.res p.1) I) ≤ ∑ v, dist (A.reduceFiltration p.1 (y v)) (yb v) + 15) := by
   obtain ⟨C₁, hApproxConst, hThreePointApprox⟩ := ArithmeticCore.Scale3.exists_rat_threePoint_approx hA h₀ (c + 3) (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))
   obtain ⟨C₂, hNegConst, neg⟩ := ArithmeticCore.Scale3.exists_rat_approx_indexElement hA (c + 3) (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))
   obtain ⟨C₃, hBoxConst, box⟩ := ArithmeticCore.Scale3.exists_rat_approx_add_reduction hA h₀ (c + 3) (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))
@@ -74,7 +74,7 @@ theorem _root_.ArithmeticCore.Scale3.exists_rat_indexed_cut_approx (hA : DegreeE
     have hSmulNormBound : norm2 (θ • indexElement A.toEquivariantModel I) ≤ 2 * s.lam * √(H (restrictTo I)) := by
       rw [normOf_smul, hIndexNormEq]
       gcongr
-    have := dist_box_eq_of_compatible h (θ • n₀) 0 0
+    have := dist_box_le_add_dist h (θ • n₀) 0 0
     rw [box_zero] at this
     unfold norm2 at hRatioHeight hSmulNormBound ⊢
     linarith [dist_triangle w (h ⊞₂ θ • n₀) 0, dist_triangle (θ • n₀) (θ • indexElement A.toEquivariantModel I) 0,
@@ -84,6 +84,6 @@ theorem _root_.ArithmeticCore.Scale3.exists_rat_indexed_cut_approx (hA : DegreeE
   · have h₃ := (lipschitz_reduce p.1 _ _).trans hSmulDistLeOne
     rw [ArithmeticModel.reduce_smul p.1 θ (indexElement _ I), reduce_indexElement] at h₃
     refine (dist_triangle _ _ _).trans ((add_le_add h₂
-        ((dist_box_eq_of_compatible _ _ _ _).trans (add_le_add (h₁ yb) h₃))).trans ?_)
+        ((dist_box_le_add_dist _ _ _ _).trans (add_le_add (h₁ yb) h₃))).trans ?_)
     linarith [hInvLambdaPowLeOne (c + 3)]
 end AuxiliaryTheory.PrimeCoordinates.Lift

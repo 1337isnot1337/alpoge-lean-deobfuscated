@@ -8,7 +8,7 @@ import P.AdditionalResults.P.ProjectiveDynamicsUniformityReduction
 set_option autoImplicit false
 
 namespace DerivationHeights.Homogeneous3
-open MvPolynomial IntermediateField Filter BoundContext E291425 ENNReal
+open MvPolynomial IntermediateField Filter BoundContext ArithmeticBackground ENNReal
 noncomputable section
 
 theorem hom_isSaturated : CountableSaturation := fun σ _ c h =>

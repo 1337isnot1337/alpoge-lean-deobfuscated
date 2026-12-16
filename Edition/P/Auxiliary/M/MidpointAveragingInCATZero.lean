@@ -12,7 +12,7 @@ public import P.Auxiliary.G.GramConeAxiomsAndCombinations
 
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.combData
+namespace AuxiliaryTheory.GrowthScaleModels.combData
 
 theorem dist_dyadic_average_le_range {E E' B : Type*} [AddCommMonoid E] [Module ℝ≥0 E] [AddCommMonoid E']
     [Module ℝ≥0 E'] [MetricSpace B] [CompleteCATZeroSpace B] {f : E → B} {f' : E' → B}
@@ -68,4 +68,4 @@ theorem dist_comb_dyadic_average_le (j : ℕ) (a : ι → ℝ≥0) (b : Fin (2 ^
   simp
   field_simp
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.combData
+end AuxiliaryTheory.GrowthScaleModels.combData

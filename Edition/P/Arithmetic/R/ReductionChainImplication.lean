@@ -17,13 +17,13 @@ theorem reductionChain_holds : SupportPointExclusionReduction := by
   have xRenaming := C.xRenaming
   have zRenaming := C.zRenaming
   obtain ⟨m, cm, hm⟩ := (IsConstant.ofNat_mem2 2 : IsConstant (2 : nuUnitBall K (a 1))).root4 four_pos
-  have nm : twoPowNeg (1 / 4) = o153732 m := (pow_left_inj₀ (twoPowNeg_pos _).le (val_nonneg2 _) four_ne_zero).1 (by
+  have nm : twoPowNeg (1 / 4) = unitBallNu m := (pow_left_inj₀ (twoPowNeg_pos _).le (val_nonneg2 _) four_ne_zero).1 (by
     rw [dyadic_scale_pow_of_mul_eq _ 4 1 (by norm_num), ← size_pow, hm, C.nu_two2, pow_one])
   obtain ⟨k, hkNorm, hkEq⟩ := cm.val
   rw [nm, hkEq, secondMinusOne, ← hz] at d1
   rw [nm, hkEq, diffZeroOne, ← hx] at d2
-  replace d1 : o153732 (C.z - 1) ≤ o153732 m := d1.nu2.trans hkEq.ge
-  replace d2 : o153732 (C.x - encoding_of_combined_input K (a 1)) ≤ o153732 m := d2.nu2.trans hkEq.ge
+  replace d1 : unitBallNu (C.z - 1) ≤ unitBallNu m := d1.nu2.trans hkEq.ge
+  replace d2 : unitBallNu (C.x - encoding_of_combined_input K (a 1)) ≤ unitBallNu m := d2.nu2.trans hkEq.ge
   obtain ⟨s, hs, -, hsEq⟩ := cm.exists_factor_of_le d1
   obtain ⟨r, hr, -, hrEq⟩ := cm.exists_factor_of_le d2
   replace hsEq := hsEq 1 (by gg)

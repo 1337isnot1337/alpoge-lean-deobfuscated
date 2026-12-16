@@ -24,9 +24,9 @@ theorem _root_.ArithmeticCore.Scale3.graded_approximation_zero (C₁ : ℝ) (a :
     ArithmeticCore.Scale3.HasLinearBoxLiftBound d n C₀ C₁ 0 a 0 := by
   filter_upwards [ArithmeticCore.Scale3.eventually_invPowers_pos_antitone,
     ArithmeticCore.Scale3.eventually_le_log 0 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))] with s ⟨pos, _⟩ ht 𝒮 z _ _ L _
-  refine ⟨0, (IsRat.topPath hA).mono (by linarith) (by simp),
+  refine ⟨0, (IsRat.zero_of_estimates hA).mono (by linarith) (by simp),
       ForMostGoodPrimes.of_forall2 (pos a).le fun p E hE => ?_⟩
   beta_reduce
-  rw [(𝒮 p).T.generator_zero_level E hE.1, ImportedHeightTransferSite.pushforward_zero]
-  exact ((degree_reduce p.1 0).2.trans normOf_zero).trans_le (pos a).le
+  rw [(𝒮 p).T.generator_zero_level E hE.1, TowerTransport.pushforward_zero]
+  exact ((reduce_firstMoment_and_norm p.1 0).2.trans normOf_zero).trans_le (pos a).le
 end AuxiliaryTheory.PrimeCoordinates

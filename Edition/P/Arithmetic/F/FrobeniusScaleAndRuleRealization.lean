@@ -10,7 +10,7 @@ import P.Arithmetic.I.InfiniteDepthScalingConclusion
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.HasUniformCoordinateApproximation
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MvPolynomial E E.InfiniteDepthScaling E.PreliminaryApproximation
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MvPolynomial E E.InfiniteDepthScaling E.PreliminaryApproximation
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 
 theorem exists_edge_slope_lower_bound {Q J : ℝ} {K : ℕ} (hQ : 2 ≤ Q) (hK : 0 < K) (hProdLe4 : K ≤ Q ^ 6) (hIndexJ : Q ^ (200 * K) ≤ J) :
@@ -67,7 +67,7 @@ theorem lifted_constraints_of_frobenius_data (hL : FrobeniusDataAtScale) {T : Ru
     (hyp : LiftedConstraints.satisfiesStageHypotheses T s m) (hn : T.n ≤ a) (hIndexJ : (poweredCubicBound a m : ℝ) ≤ J) :
     LiftedConstraints.liftedModelPrimeRealization T s m (poweredCubicBound a m) J := by
   obtain ⟨witness⟩ := G.bounded_plane_model_exists2
-  obtain ⟨A⟩ := cone_input_of_imported_model witness
+  obtain ⟨A⟩ := nonempty_arithmeticModel_of_imported witness
   obtain ⟨d⟩ := degreeTheory_nonempty A
   obtain ⟨-, n0, hQ, hHypTail⟩ := stageHypotheses_bounds hyp
   have mono := scale_exponent_mono hn

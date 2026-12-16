@@ -84,7 +84,7 @@ theorem cyclic_order_uniform_bound : ModularUnlikelyIntersections.G.UniformStabl
   have hc : (1 : ℝ) ≤ isogenyHeightConstant := by unfold isogenyHeightConstant; exact one_le_pow₀ (by norm_num)
   have hκ : (1 : ℝ) ≤ isogenyHeightExponent := by unfold isogenyHeightExponent; norm_num
   have hd : 1 ≤ Module.finrank ℚ K := Module.finrank_pos
-  have hThresholdLe : (1024 : ℝ) ≤ (stripRegion A B (Module.finrank ℚ K) : ℝ) := by
+  have hThresholdLe : (1024 : ℝ) ≤ (isogenyBoundFactor A B (Module.finrank ℚ K) : ℝ) := by
     exact_mod_cast auxiliary_bound_ge_1024 hA B hd
   have hdk := CyclicIsogenyBounds.F.HeightElimination2.degree_le_auxiliary_bound hA B (Module.finrank ℚ K)
   have hNoAux := cyclic_order_le_height_bound K W N hno hS
@@ -92,7 +92,7 @@ theorem cyclic_order_uniform_bound : ModularUnlikelyIntersections.G.UniformStabl
   generalize isogenyHeightConstant = c at hc hNoAux ⊢
   generalize isogenyHeightExponent = κ at hκ hNoAux ⊢
   generalize k1_2 = e at hIsogenyBound ⊢
-  set k : ℝ := (stripRegion A B (Module.finrank ℚ K) : ℝ) with hk
+  set k : ℝ := (isogenyBoundFactor A B (Module.finrank ℚ K) : ℝ) with hk
   have hX : 1 ≤ k ^ e := one_le_pow₀ (by linarith)
   have hPowAddTwo : k ^ (e + 2) = k ^ e * k ^ 2 := pow_add _ _ _
   rw [hPowAddTwo]

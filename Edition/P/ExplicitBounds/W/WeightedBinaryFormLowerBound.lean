@@ -235,7 +235,7 @@ theorem small_eval_contradiction_of_max_coord {a b δ k K J₀ Q : ℕ} {e μ β
     (hSumLt : a + b < δ)
     (hDeltaLe10 : δ ≤ k) (hKLe10 : K ≤ k) (hμ : 0 < μ) (hβ : 0 < β) (hDeltaMuLe : (δ : ℝ) * μ ≤ a * K + e)
     (hExpLe13 : e + 4 * ((max δ b : ℕ) : ℝ) / k ≤ μ * (weightedDysonLoss a b δ + β))
-    (hN : AuxiliaryConstructionExists a b δ k K e μ) (hC : PrimeSelectionBound (Fin 3) Unit Unit 2 1 k J₀ Q)
+    (hN : AuxiliaryConstructionExists a b δ k K e μ) (hC : PrimeSelectionVanishing (Fin 3) Unit Unit 2 1 k J₀ Q)
     {Φ : MvPolynomial (Fin 2) ℤ} (hΦ : WeightedFormHypotheses a b δ Φ) {x y : ℤ} (hx : x ≠ 0) (hy : y ≠ 0)
     (hm : evalBinaryPoly Φ x y ≠ 0) (hOneLe27 : 1 ≤ binaryPolyCoeffL1Norm Φ) (hJLe8 : (J₀ : ℝ) + 1 ≤
         Real.log (weightedPointHeight a b x y))

@@ -131,7 +131,7 @@ theorem kappa16_below (hy : 20 ≤ y) (hN : ImportedBelow 0 y 0 N) (hq : Importe
   have hds := kappa14_below hy hN hq hd ht
   have four : ImportedBelow 2 y 52 (4 ^ wittLength N q t) := (((c 2).mul hm).exp.of_le2 (four_pow_le_two_pow_double _)).mono (by decide)
   have base : ImportedBelow 3 y 84 (2 * degreeProduct N q d t + 2) := (((c 2).mul hds).add (c 2)).up.up.mono (by decide)
-  exact ((base.compare_rescaled_matrices four).add ((hm.add (c 1)).mul hds).up.up).mono (by decide)
+  exact ((base.pow_of_lower_tower_bound four).add ((hm.add (c 1)).mul hds).up.up).mono (by decide)
 
 theorem kappa17_below (hy : 20 ≤ y) (hN : ImportedBelow 0 y 0 N) (hq : ImportedBelow 0 y 0 q) (hd : ImportedBelow 0 y 0 d)
     (ht : ImportedBelow 0 y 0 t) (hu : ImportedBelow 0 y 0 u) : ImportedBelow 3 y 100 (degreeIncrement N q d t u) := by
@@ -187,7 +187,7 @@ theorem kappa18_below (hy : 20 ≤ y) (hN : ImportedBelow 0 y 0 N) (hq : Importe
     ((((hd.up.up.up.mul hk).add hk).add (kappa17_below hy hN hq hd ht hu)).add (tower_bound_of_le_two_pow_twenty (h := 3) hy 2)).mono
       (by decide)
   have hP : ImportedBelow 3 y 6 ((5 * d + 5) ^ (d + 1)) :=
-    ((((c 5).mul hd).add (c 5)).up.compare_rescaled_matrices (hd.add (c 1))).up.up.mono (by decide)
+    ((((c 5).mul hd).add (c 5)).up.pow_of_lower_tower_bound (hd.add (c 1))).up.up.mono (by decide)
   exact ((hP.mul hS).of_le2 (kappa18_le_of_index_le_succ N q d t u hj)).mono (by decide)
 
 theorem kappa19_succ_below (hy : 20 ≤ y) (hN : ImportedBelow 0 y 0 N) (hq : ImportedBelow 0 y 0 q) (hd : ImportedBelow 0 y 0 d)
@@ -199,7 +199,7 @@ theorem kappa19_succ_below (hy : 20 ≤ y) (hN : ImportedBelow 0 y 0 N) (hq : Im
 theorem kappa20_below (hy : 20 ≤ y) (hN : ImportedBelow 0 y 0 N) (hq : ImportedBelow 0 y 0 q) (ht : ImportedBelow 0 y 0 t) :
     ImportedBelow 1 y 25 (controlCount N q t) := by
   have c := @tower_bound_of_le_two_pow_twenty 0 y hy
-  exact (hq.up.mul (((kappa5_below hy hN ht).add (c 1)).up.compare_rescaled_matrices hN)).mono (by decide)
+  exact (hq.up.mul (((kappa5_below hy hN ht).add (c 1)).up.pow_of_lower_tower_bound hN)).mono (by decide)
 
 theorem kappa21_below (hy : 20 ≤ y) (hN : ImportedBelow 0 y 0 N) (hq : ImportedBelow 0 y 0 q) (hd : ImportedBelow 0 y 0 d)
     (ht : ImportedBelow 0 y 0 t) : ImportedBelow 1 y 90 (heightCap N q d t) := by
@@ -245,7 +245,7 @@ theorem kappa28_below (hy : 20 ≤ y) (hN : ImportedBelow 0 y 0 N) (hq : Importe
       (((hd.add (c 2)).up.mul hg).mul hn)).add ((hg.mul hn).mul hd.up)).add hn).add ((hr.mul hn).mul hd.up)).add
       (hr.mul hd.up))).add hN.up).add (c1 1)).mono (by decide)
   have hP : ImportedBelow 1 y 20 (kappa27_2 N q d t u) :=
-    (((c1 2).mul ((hN.up.compare_rescaled_matrices hN).of_le2 (Nat.factorial_le_pow N))).add
+    (((c1 2).mul ((hN.up.pow_of_lower_tower_bound hN).of_le2 (Nat.factorial_le_pow N))).add
       ((((c1 64).mul ((hd.add (c 1)).pow 3).up).mul (hu.add (c 1)).up).mul hN.up)).mono (by decide)
   exact (((((hg.add hr).add (he.mul hd.up)).add hd.up).add (c1 4)).mul (((hI.add hF).add hP).add (c1 1))).mono
     (by decide)
@@ -344,7 +344,7 @@ theorem default_rec_bound_below {e : ℕ} (hy : 20 ≤ y) (hn : n ≤ y) (he : e
   have hPowDvdPow : ImportedBelow 0 y 0 d := below_of_le_base hd
   have hK : ImportedBelow 1 y 20 (heightGapDenominator d) :=
     (((c1 2).mul hPowDvdPow.up).mul ((hPowDvdPow.up.mul ((((c 2).mul (pow_below_of_le_base (by omega) (by omega) hd :
-      ImportedBelow 0 y 0 (6 ^ d))).add (c 1)).up.compare_rescaled_matrices (hPowDvdPow.add (c 1)))).add (c1 1))).mono (by decide)
+      ImportedBelow 0 y 0 (6 ^ d))).add (c 1)).up.pow_of_lower_tower_bound (hPowDvdPow.add (c 1)))).add (c1 1))).mono (by decide)
   have hM : ImportedBelow 4 y 400 (maxConstantUpTo (kappa40_2 (importedKappa39 defaultKappa30 secondMinkowskiConstant (reducedBasisConstant integralApproximationDegreeFactor)
       (wedgeRigidityConstant secondMinkowskiConstant) integralPointScalingConstant)) n d) := by
     unfold maxConstantUpTo

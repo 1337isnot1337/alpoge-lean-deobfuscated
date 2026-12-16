@@ -59,8 +59,8 @@ theorem eliminate_logarithmic_height {n c κ k X d h : ℝ} (hn : 1 ≤ n) (hc :
 
 theorem level_bound_of_height_estimate {A : ℝ} {B : ℕ} (hA : 1 ≤ A) (hU : BoundedDegreeHeightInequality (6 * finrank ℚ K) A B)
     (hW : NoComplexMultiplication W) (hst : HasStableCyclicSubgroup W N) :
-    (N : ℝ) ≤ 6 * (10 ^ 1800) ^ 2 * (2 * 180 * (stripRegion A B (finrank ℚ K) : ℝ) ^ (k1_2 + 2)) ^ (2 * 180 : ℝ) := by
-  have hk : (1024 : ℝ) ≤ (stripRegion A B (finrank ℚ K) : ℝ) := by exact_mod_cast auxiliary_bound_ge_1024 hA B finrank_pos
+    (N : ℝ) ≤ 6 * (10 ^ 1800) ^ 2 * (2 * 180 * (isogenyBoundFactor A B (finrank ℚ K) : ℝ) ^ (k1_2 + 2)) ^ (2 * 180 : ℝ) := by
+  have hk : (1024 : ℝ) ≤ (isogenyBoundFactor A B (finrank ℚ K) : ℝ) := by exact_mod_cast auxiliary_bound_ge_1024 hA B finrank_pos
   rcases Nat.eq_zero_or_pos N with rfl | hN
   · rw [Nat.cast_zero]
     exact mul_nonneg (by positivity) (Real.rpow_nonneg (mul_nonneg (by norm_num) (pow_nonneg (by linarith) _)) _)

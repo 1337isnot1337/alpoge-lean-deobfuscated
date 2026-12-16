@@ -46,7 +46,7 @@ theorem Full2.nonempty_cone_input (Z : Full2) : Nonempty ArithmeticModel := by
   exact ⟨{ Z.toEquivariantModel2 with
     prod := Z.prod
     dense := fun ι _ S ε hε => by
-      have h : S ∈ Z.M.approxClosure (stepSet PartitionPath.IsAdapted2 Z.F) ι := (Z.gen ι).symm ▸ Set.mem_univ S
+      have h : S ∈ Z.M.approxClosure (stepSet PartitionPath.IsFinitelyAdapted Z.F) ι := (Z.gen ι).symm ▸ Set.mem_univ S
       exact h ε hε
     pl := fun ℓ => (D ℓ).placeEmbedding.stageFactor hm
     shiftEq := fun _ => rfl

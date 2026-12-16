@@ -88,7 +88,7 @@ theorem hasWittDegreeBound_pow_sub_pow {z z' : WittVector p R} {γ δ : ℤ} (hz
     (hz' : WittAuxiliary.HasWittDegreeBound F γ m z') (hd : WittAuxiliary.HasWittDegreeBound F (δ + γ) m (z - z')) (k : ℕ) :
     WittAuxiliary.HasWittDegreeBound F (δ + k * γ) m (z ^ k - z' ^ k) := by
   rcases k with _ | k
-  · simp only [pow_zero, sub_self]; exact WittAuxiliary.HasWittDegreeBound.topPath
+  · simp only [pow_zero, sub_self]; exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
   rw [← geom_sum₂_mul]
   refine ((WittAuxiliary.HasWittDegreeBound.sum2 (γ := k * γ) fun i hi => ?_).mul hd).of_eq2 (by push_cast; ring)
   have hi : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
@@ -101,7 +101,7 @@ theorem hasWittDegreeBound_monomial_prod_sub (z z' : σ → WittVector p R) (γ 
     WittAuxiliary.HasWittDegreeBound F (δ + Finsupp.weight γ d) m
         ((d.prod fun v e => z v ^ e) - d.prod fun v e => z' v ^ e) := by
   induction d using Finsupp.induction with
-  | zero => simp only [Finsupp.prod_zero_index, sub_self]; exact WittAuxiliary.HasWittDegreeBound.topPath
+  | zero => simp only [Finsupp.prod_zero_index, sub_self]; exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
   | single_add v k b _ _ ih =>
     rw [Finsupp.prod_add_index' (fun _ => pow_zero _) (fun _ _ _ => pow_add _ _ _),
       Finsupp.prod_add_index' (fun _ => pow_zero _) (fun _ _ _ => pow_add _ _ _),
@@ -304,7 +304,7 @@ theorem fixedPointMap_contracts [Fintype ν] [Fintype κ] {m : ℕ}
       · exact absurd (hA l) (Finsupp.mem_support_iff.mp hVMem)
       · rfl
     rw [he, sub_self, mul_zero]
-    exact WittAuxiliary.HasWittDegreeBound.topPath
+    exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
   · push Not at hA
     have hz : ∀ ζ : CoordinateFamily p ν (CoordPolynomial S fun _ : κ => m + 1),
         (∀ i, WittAuxiliary.HasWittDegreeBound (coeffwiseFiltration (trivialFiltration S) (perturbationWeight p fun _ : κ => m + 1)) (-1) m (ζ i)) →
@@ -320,7 +320,7 @@ theorem fixedPointMap_contracts [Fintype ν] [Fintype κ] {m : ℕ}
       rintro (l | l)
       · exact (hd l).of_eq2 (by simp only [Sum.elim_inl]; ring)
       · simp only [Sum.elim_inr, sub_self]
-        exact WittAuxiliary.HasWittDegreeBound.topPath
+        exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
     refine ((hasWittDegreeBound_map_C (trivialFiltration S) _ (hasWittDegreeBound_trivialFiltration (m := m) ((N i).coeff d))).mul
       (hasWittDegreeBound_monomial_prod_sub _ _ _ _ (hz η hη) (hz η' hEtaPrime3) hAllV d)).mono (weightedFiltration_mono3 trivialFiltration_mono _) ?_
     rw [weight_sumElim]
@@ -340,7 +340,7 @@ theorem approx_fixed_point_exists : ApproxFixedPointExists := by
         ((fixedPointMap m N)^[r] 0 i) := by
     intro r
     induction r with
-    | zero => intro i; exact ⟨WittAuxiliary.HasWittDegreeBound.topPath, WittAuxiliary.HasWittDegreeBound.topPath⟩
+    | zero => intro i; exact ⟨WittAuxiliary.HasWittDegreeBound.zero_wittVector, WittAuxiliary.HasWittDegreeBound.zero_wittVector⟩
     | succ r ih =>
       intro i
       rw [e r]

@@ -1,7 +1,60 @@
 /- Reading edition
-Proves parity sign and diagonal commutation identities for shift matrices, characterizes
-centralizers via diagonal weights, and combines these to establish the canonical structure
-statement for Cartan matrix models.
+P.M43175 · Proof of `CanonicalHeights2` for Cartan-matrix models
+
+Combines P.M28496–P.M41664 to establish parity-block commutation, centralizer characterization,
+a weighted trace identity, and the full `CanonicalHeights2` statement. Write
+`E v := translationSum A ϖ s col v`, `𝔪 I := mul_supported A ϖ s col I`, and
+`e i := Pi.single i 1`. Retained public names shared with downstream importers are decoded below.
+
+1. Parity signs, projections and shift-matrix lemmas (source lines 9–58).
+   · `mem_upper_iff2` (9), `totalVariationDistance_upper_eq` (10–13: rewrites the `±1` diagonal
+     matrix `totalVariationDistance (Upper s I π)` as `diagonal (p ↦ -(-1) ^ (sumOutside I p.1 + π))`),
+     and `parity_sign_mul_shift` (14–18: moving it past `E v` multiplies by `(-1) ^ sumOutside I v`).
+   · `signDiagonal_mul_self` (21–23), `signDiagonal_conjTranspose` (24–26), and
+     `mem_iff_of_commute_projection` (27–30).
+   · `centralizer_of_commute_generators` (32–34) and `parity_projection_central` (35–36:
+     `blockProjectionMatrix (Upper s I π)` centralizes `𝔪 I`).
+   · `shift_entries_mem_field` (37–40: `E v` has entries in `E`), `shift_conjTranspose_eq_transpose`
+     (41), and `weightDiagonal_mul_shift_transpose` (42–46:
+     `diag(∏ η i ^ p.1 i) * (E v)ᵀ = (∏ η i ^ v i) • ((E v)ᵀ * diag(∏ η i ^ p.1 i))` for
+     `∀ i, η i ≠ 0`).
+   · `shift_commutator_weight` (47–50: `[E v, degree4 (p ↦ p.1 ⬝ᵥ μ)] = (v ⬝ᵥ μ) • E v`),
+     `shift_unit_weight_change` (51–53), and `entry_root_of_unit_weight` (54–58).
+
+2. Commuting matrices, root propagation and weighted traces (60–104).
+   Under `WeightStringData A ϖ s col`:
+   · `entries_of_commute_diagWeight` (63–66) and `eq_of_commute_all_diagWeights` (67–68: any matrix
+     commuting with every simple `weightDiagonal3` is diagonal).
+   · `height_bound_of_growth_and_placement` (69–85; retained name): if `IsConnected3 A I`, `μ` is
+     nonzero at some `j ∈ I`, and `v ⬝ᵥ x = 0` for every root `v` in `I` with `v ⬝ᵥ μ ≠ 0`, then
+     `x j = 0` for all `j ∈ I`. Proved by propagating `{i ∈ I | ∃ root v in I, v ⬝ᵥ μ ≠ 0 ∧
+     (A *ᵥ v) i ≠ 0}` across `I` via simple reflections `v ↦ v + Pi.single i (-(A *ᵥ v) i)`.
+   · `exists_const_smul_of_torsion_lifts` (86–103; retained name): if `IsConnected3 A I`,
+     `diagonal d` centralizes `𝔪 I`, and `∑ p : s, (if wt A ϖ p i = 1 then d p else 0) = 0` for
+     some `i ∈ I`, then `tr(X * X * diagonal d) = 0` for all `X ∈ 𝔪 I`. The radical
+     `{X ∈ 𝔪 I | ∀ Z ∈ 𝔪 I, tr(X * (Z * diagonal d)) = 0}` is an ideal of `𝔪 I` containing the
+     nonzero element `(E (e i))ᵀ`, so simplicity (`scaleChain` in P.M41664) forces it to equal `𝔪 I`.
+
+3. Proof of `CanonicalHeights2` (106–190).
+   `affineLineGrading` (retained name) checks the four clauses of `CanonicalHeights2`:
+   · `Condition (𝔪 univ)` from `scaleChain w.con` (110).
+   · Every `C` centralizing `𝔪 univ` is a scalar multiple of `1` (110, 112–118): commuting with
+     all simple diagonals makes `C` diagonal, and commuting with simple shifts makes its diagonal
+     constant by `indicator2`.
+   · Any `C` commuting with all `X ∈ 𝔪 univ` that commute with `blockProjectionMatrix U` commutes
+     with all simple diagonals, hence is diagonal and commutes with `blockProjectionMatrix U`
+     (110–111).
+   · Given `OddBlockData A 𝓜 I I' β`, `i`, and `π`, put `U := Upper s (I' i) π`:
+     - Trace identity (119–134): for `o ∈ I' i` and `X ∈ 𝔪 (I' i)`, applies
+       `exists_const_smul_of_torsion_lifts` to `d p = N * 1_{p ∈ U} - N'`, where
+       `N = #{m ∈ s | wt A ϖ m o = 1}` and `N' = #{m ∈ s | Even (sumOutside (I' i) m + π) ∧
+       wt A ϖ m o = 1}`.
+     - `logT E h ν (𝔪 I) (𝔪 (I' i)) U` (135–190): verifies `IsAdmissibleConjugator`
+       for `totalVariationDistance U` (137–146, 149–151), `scaleChain` (147), `level2` via
+       `OddBlockData.level2` (152–155), `nd` via `comp` and `height_bound_of_growth_and_placement`
+       (156–163), and `gen` via the order embedding `g := (I' i).orderEmbOfFin rfl` with
+       `B = A.submatrix g g`, `e a = E (e (g a))`, `c a = -(η (g a) : ℂ)⁻¹`, and
+       `exists_local_minimal_denominator` (164–190).
 -/
 
 import P.PureShimura.S.SpanLieClosureAndSimplicity
@@ -77,17 +130,17 @@ theorem height_bound_of_growth_and_placement (c : IsConnected3 A I) {μ x : IntV
   have hSingleUpdate : ∀ i ∈ I, ∀ v, firstRadius A I v → firstRadius A I (v + Pi.single i (-(A *ᵥ v) i)) := fun i m v b => w.isRoot_add_single m b.2 (by rw [b.1]; ring)
   have k := (c.2 {i ∈ I | ∃ v, firstRadius A I v ∧ v ⬝ᵥ μ ≠ 0 ∧ (A *ᵥ v) i ≠ 0} (filter_subset _ _) (a.imp fun j b => mem_filter.2
     ⟨b.1, _, w.isAlgebraicOverCoords_single b.1, by simpa using b.2, by simp [w.two]⟩) fun i b j m z => by
-      obtain ⟨b, v, b1, b2, hEntriesEq⟩ := mem_filter.1 b
+      obtain ⟨b, v, b1, b2, hPairNeZero⟩ := mem_filter.1 b
       rw [← congrFun₂ w.sym i j, transpose_apply] at z
       refine mem_filter.2 ⟨m, ?_⟩
       by_cases e : μ i = 0
       · by_cases q : (A *ᵥ v) j = 0
-        exacts [⟨_, hSingleUpdate i b v b1, by simpa [e] using b2, by simp [mulVec_add, q, z, hEntriesEq]⟩, ⟨v, b1, b2, q⟩]
+        exacts [⟨_, hSingleUpdate i b v b1, by simpa [e] using b2, by simp [mulVec_add, q, z, hPairNeZero]⟩, ⟨v, b1, b2, q⟩]
       · exact ⟨_, w.isAlgebraicOverCoords_single b, by simpa using e, by simpa using z⟩).ge
   intro j m
-  obtain ⟨-, v, b1, b2, hEntriesEq⟩ := mem_filter.1 (k m)
+  obtain ⟨-, v, b1, b2, hPairNeZero⟩ := mem_filter.1 (k m)
   by_cases e : μ j = 0
-  · simpa [h v b1 b2, hEntriesEq] using h _ (hSingleUpdate j m v b1) (by simpa [e] using b2)
+  · simpa [h v b1 b2, hPairNeZero] using h _ (hSingleUpdate j m v b1) (by simpa [e] using b2)
   · simpa using h _ (w.isAlgebraicOverCoords_single m) (by simpa using e)
 theorem exists_const_smul_of_torsion_lifts (c : IsConnected3 A I) {d : s → ℂ} (h : fiberTranslationCentralizer (mul_supported A ϖ s col I) (diagonal d)) (a : i ∈ I)
     (z : ∑ p : s, (if wt A ϖ p i = 1 then d p else 0) = 0) : ∀ X ∈ mul_supported A ϖ s col I, (X * X * diagonal d).trace = 0 := by
@@ -111,12 +164,12 @@ end WeightStringData
 
 theorem affineLineGrading : CanonicalHeights2 := by
   intro r A ϖ s col E η μ w hη hMu
-  have hIndexProp := fun I i (a : i ∈ I) => diagWeight_mem_span (A := A) (ϖ := ϖ) (s := s) (col := col) (w.isAlgebraicOverCoords_single a).2
+  have hSimpleDiagMem := fun I i (a : i ∈ I) => diagWeight_mem_span (A := A) (ϖ := ϖ) (s := s) (col := col) (w.isAlgebraicOverCoords_single a).2
   have hEtaCastNeZero : ∀ i, (η i : ℂ) ≠ 0 := fun i => Complex.ofReal_ne_zero.2 (left_ne_zero_of_mul (hη i).2.ne')
   refine ⟨w.scaleChain w.con, fun C h => ⟨C ⟨0, w.z.1⟩ ⟨0, w.z.1⟩, ?_⟩, fun U C h => mul_diagonal_eq_diagonal_mul fun p q n => by
-    rw [w.eq_of_commute_all_diagWeights (fun i => h _ (hIndexProp _ i (mem_univ i)) (hInvol _ _)) n], fun I I' β t i π => ⟨?_, fun o a X m => ?_⟩⟩
+    rw [w.eq_of_commute_all_diagWeights (fun i => h _ (hSimpleDiagMem _ i (mem_univ i)) (hInvol _ _)) n], fun I I' β t i π => ⟨?_, fun o a X m => ?_⟩⟩
   · obtain ⟨d, rfl⟩ : ∃ d, C = diagonal d := ⟨_, (IsDiag.diagonal_diag fun p q n => by_contra fun z =>
-      n (w.eq_of_commute_all_diagWeights (fun i => h _ (hIndexProp _ i (mem_univ i))) z).symm).symm⟩
+      n (w.eq_of_commute_all_diagWeights (fun i => h _ (hSimpleDiagMem _ i (mem_univ i))) z).symm).symm⟩
     rw [smul_one_eq_diagonal, diagonal_apply_eq]
     refine congrArg _ (funext fun p => w.indicator2 (P := fun m => ∀ a, d ⟨m, a⟩ = d ⟨0, w.z.1⟩) (fun _ => rfl) (fun m a i _ k b => ?_) _ p.2 _)
     have := congrFun₂ (h _ (shiftedX_mem_mulSupported (w.isAlgebraicOverCoords_single (mem_univ i)))) ⟨m, a⟩ ⟨_, b⟩
@@ -140,17 +193,17 @@ theorem affineLineGrading : CanonicalHeights2 := by
     simpa [mul_sub, sub_eq_zero, mul_comm] using this
   obtain ⟨le, cn⟩ := t.sub i
   obtain ⟨_, ⟨σ, rfl⟩, m0, nd⟩ := t.nd i
-  have hMatrixBound : IsIntegralMatrix2 E (totalVariationDistance (Upper s (I' i) π)) := fun p q => by
+  have hSignEntries : IsIntegralMatrix2 E (totalVariationDistance (Upper s (I' i) π)) := fun p q => by
     rw [totalVariationDistance, diagonal_apply]
     split_ifs
     exacts [neg_mem (one_mem _), one_mem _, zero_mem _]
   have hDiagonalConj : ∀ d, totalVariationDistance (Upper s (I' i) π) * diagonal d * totalVariationDistance (Upper s (I' i) π) = diagonal d := fun d => by
     rw [show totalVariationDistance _ * diagonal d = _ from hInvol _ _, mul_assoc]
     exact (congrArg _ (signDiagonal_mul_self _)).trans (mul_one _)
-  refine ⟨⟨⟨signDiagonal_mul_self _, hMatrixBound, hMatrixBound, by rw [signDiagonal_conjTranspose, hDiagonalConj]⟩, fun _ => hInvol _ _, fun X m => and_self_iff.2 (mulSupported_le (P := .comap
+  refine ⟨⟨⟨signDiagonal_mul_self _, hSignEntries, hSignEntries, by rw [signDiagonal_conjTranspose, hDiagonalConj]⟩, fun _ => hInvol _ _, fun X m => and_self_iff.2 (mulSupported_le (P := .comap
     (LinearMap.mulRight ℂ (totalVariationDistance (Upper s (I' i) π)) ∘ₗ LinearMap.mulLeft ℂ (totalVariationDistance (Upper s (I' i) π))) (mul_supported A ϖ s col I)) (fun v a => ?_)
-      (fun j a => (congrArg (· ∈ mul_supported A ϖ s col I) (hDiagonalConj _)).mpr (hIndexProp _ j a)) m)⟩,
-    ⟨w.scaleChain cn, mulSupported_le (fun v a => shiftedX_mem_mulSupported (a.mono le)) fun j a => hIndexProp _ j (le a), parity_projection_central π⟩, fun τ X m pp c => mem_of_shifted_mem m fun p q n => ?_,
+      (fun j a => (congrArg (· ∈ mul_supported A ϖ s col I) (hDiagonalConj _)).mpr (hSimpleDiagMem _ j a)) m)⟩,
+    ⟨w.scaleChain cn, mulSupported_le (fun v a => shiftedX_mem_mulSupported (a.mono le)) fun j a => hSimpleDiagMem _ j (le a), parity_projection_central π⟩, fun τ X m pp c => mem_of_shifted_mem m fun p q n => ?_,
     ⟨σ, fun W lw h Z m => ?_⟩, ?_⟩
   · show totalVariationDistance _ * translationSum A ϖ s col v * totalVariationDistance _ ∈ mul_supported A ϖ s col I
     rw [parity_sign_mul_shift, Matrix.smul_mul, mul_assoc, signDiagonal_mul_self, mul_one]

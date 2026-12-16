@@ -233,7 +233,7 @@ theorem scaled_adjoint_product_nonneg : GlobalPositivityFromOnePoint := fun D C 
   obtain ⟨Z, rfl, t⟩ := exists_nilpotent_of_block s
   rw [pow_one]
   have t := scheme_bound_of_valuation_and_height t p
-  obtain ⟨x', Y, -, y, -, f'⟩ := o097893 (E.K ⊤) (bounded_descent_of_flatness u.1) E.isChartPlace_span_prime x (bounded_mul4 (adExp_preserves_of_irreducibleClosed E.hRelation3 (ad_cube_zero_neg t) fun _ _ => trivial) a) (pi_dvd_exp_neg_mul_of_weight_lt f)
+  obtain ⟨x', Y, -, y, -, f'⟩ := exists_lift_weightTriangular_mul_inv (E.K ⊤) (bounded_descent_of_flatness u.1) E.isChartPlace_span_prime x (bounded_mul4 (adExp_preserves_of_irreducibleClosed E.hRelation3 (ad_cube_zero_neg t) fun _ _ => trivial) a) (pi_dvd_exp_neg_mul_of_weight_lt f)
   exact ⟨(E.mk' t i a f u y f').1, fun Q s => ⟨E.ignoreExtra t ignoreExtra s, fun _ => E.model_hom_ext_of_projection t ignoreExtra s⟩⟩
 
 end PureShimura2.TangentSymplecticCorrespondence.T

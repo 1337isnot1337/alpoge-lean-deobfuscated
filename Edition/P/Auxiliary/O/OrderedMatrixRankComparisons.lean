@@ -1,6 +1,6 @@
 /- Reading edition
-Proves rank monotonicity under ordered row and column selection, invariance under
-reindexing, and an inequality comparing stacked matrices through a commuting square.
+Proves OrderedMatrixRank monotonicity under ordered multiplication and selection,
+reindexing invariance, and a commuting-square inequality for stacked matrices.
 -/
 
 module
@@ -18,7 +18,7 @@ namespace AuxiliaryTheory.PlanarValuation.OrderedRankRealization
 variable {C R : Type} [Preorder C] [Preorder R] (r : OrderedMatrixRank C R)
   {ι ι' κ κ' μ : Type} [Fintype ι] [Fintype ι'] [Fintype κ] [Fintype κ'] [Fintype μ]
 
-theorem val_prod_le_add {b : κ → R} {b' : κ' → R} {a : ι → C} {a' : ι' → C} {m : Matrix κ ι ℚ} {m' : Matrix κ' ι' ℚ}
+theorem rank_le_of_ordered_mul {b : κ → R} {b' : κ' → R} {a : ι → C} {a' : ι' → C} {m : Matrix κ ι ℚ} {m' : Matrix κ' ι' ℚ}
     (p : Matrix κ' κ ℚ) (q : Matrix ι ι' ℚ) (hp : ∀ k' k, p k' k ≠ 0 → b k ≤ b' k')
     (hq : ∀ i i', q i i' ≠ 0 → a' i' ≤ a i) (h : p * (m * q) = m') : r.N b' a' m' ≤ r.N b a m :=
   h ▸ (r.row b b' a' _ p hp).trans (r.col b a a' m q hq)
@@ -26,7 +26,7 @@ theorem val_prod_le_add {b : κ → R} {b' : κ' → R} {a : ι → C} {a' : ι'
 theorem rank_le_of_ordered_selection {b : κ → R} {b' : κ' → R} {a : ι → C} {a' : ι' → C} {m : Matrix κ ι ℚ} {m' : Matrix κ' ι' ℚ}
     (f : κ' → κ) (e : ι' → ι) (hb : ∀ k, b (f k) ≤ b' k) (ha : ∀ i, a' i ≤ a (e i))
     (hm : ∀ k i, m' k i = m (f k) (e i)) : r.N b' a' m' ≤ r.N b a m := by
-  refine val_prod_le_add r (coordinateMatrix ℚ f) (coordinateMatrix ℚ e)ᵀ (fun k' k h => ?_) (fun i i' h => ?_) ?_
+  refine rank_le_of_ordered_mul r (coordinateMatrix ℚ f) (coordinateMatrix ℚ e)ᵀ (fun k' k h => ?_) (fun i i' h => ?_) ?_
   · obtain rfl : k = f k' := by simpa [coordinateMatrix] using h
     exact hb k'
   · obtain rfl : i = e i' := by simpa [coordinateMatrix] using h
@@ -52,10 +52,10 @@ theorem stacked_rank_le_of_commuting_square {a : ι → C} {a' : ι' → C} {c :
       r.N c a p + r.N (Sum.elim c' d) a' (fromRows p' m) := by
   classical
   refine (r.block _ c' a a' _ p' (fromRows 0 m)).2.trans (le_of_le_of_eq ?_ (r.block c _ a a' p _ 0).1)
-  refine val_prod_le_add r (fromBlocks (fromRows 1 0) (fromBlocks 0 0 0 1) (-g) (fromCols 1 0)) (fromBlocks 1 0 f 1)
+  refine rank_le_of_ordered_mul r (fromBlocks (fromRows 1 0) (fromBlocks 0 0 0 1) (-g) (fromCols 1 0)) (fromBlocks 1 0 f 1)
     ?_ ?_ ?_
-  · rintro ((k | k) | k) (l | l | l) hkLeLam <;> simp [one_apply] at hkLeLam ⊢
-    exacts [hkLeLam ▸ le_rfl, hkLeLam ▸ le_rfl, hg _ _ hkLeLam, hkLeLam ▸ le_rfl]
+  · rintro ((k | k) | k) (l | l | l) hkl <;> simp [one_apply] at hkl ⊢
+    exacts [hkl ▸ le_rfl, hkl ▸ le_rfl, hg _ _ hkl, hkl ▸ le_rfl]
   · rintro (i | i) (j | j) hij <;> simp [one_apply] at hij ⊢
     exacts [hij ▸ le_rfl, hf _ _ hij, hij ▸ le_rfl]
   · simp only [fromBlocks_multiply, Matrix.mul_one, Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add,

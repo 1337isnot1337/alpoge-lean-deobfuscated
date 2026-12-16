@@ -165,7 +165,7 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   closing_bound := family_realization
   main_theorem2 := family_height_bound
 
-theorem effective_height_results : ExplicitBoundsAndTwoVarietyInputs := slope_one_ingredients.top (weighted_copy_family_properties curve_geometry_inputs (all_ingredients.second_effective_companion (SmoothCurveData.slope_one_ingredients.before curve_prerequisites_assembly))
+theorem effective_height_results : ExplicitBoundsAndTwoVarietyInputs := slope_one_ingredients.top (weighted_copy_family_properties curve_geometry_inputs (all_ingredients.second_effective_companion (SmoothCurveData.curve_construction_steps.before curve_prerequisites_assembly))
   MilnorWood2.ArithmeticModel.height_base_change)
 
 end ArithmeticCore.SmoothCurveData.WeightedCopyFamily

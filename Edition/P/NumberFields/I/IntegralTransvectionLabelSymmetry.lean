@@ -41,7 +41,7 @@ theorem integral_transvection_symmetry : IntegralTransvectionSymmetry := by
       rw [← map_intCast_transvection]
       rfl
     rw [key]
-    exact Locality.nondegenerate_comp_equiv hX _
+    exact Locality.uniform_comp_equiv hX _
   have hMapEqSelf : ∀ y, CoordinateModels.mapFilt (FiniteRankModel.PreservesDim.id2 W.M) y = y := fun y => rfl
   refine ⟨_, hE, fun ε hε => ⟨SubmoduleModel.Hom.id2 _, SubmoduleModel.Hom.id2 _, FiniteRankModel.PreservesDim.id2 _,
       FiniteRankModel.PreservesDim.id2 _,

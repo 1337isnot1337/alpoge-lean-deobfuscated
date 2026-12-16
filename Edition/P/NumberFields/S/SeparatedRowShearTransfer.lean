@@ -10,7 +10,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.E (IntegerObservable IsAdapted renameFamily2)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 SeparatedByPoints)
 
@@ -75,7 +75,7 @@ theorem adapted_inverse_rename_of_left_inverse {𝒜 : Type} {Z : 𝒜 → Integ
     (hoff : IsAdapted (renameFamily2 g Z) (map_mem2 φ Z) π) (hψ : ∀ v, ψ (φ v) = v) : IsAdapted (renameFamily2 g⁻¹ Z) (map_mem2 ψ Z) π := by
   let e : SampleDomain ≃ᵐ SampleDomain :=
     { toEquiv := g.1, measurable_toFun := measurable_renaming g, measurable_invFun := measurable_renaming g⁻¹ }
-  have hP : pairConsistencyIndicator.map e = pairConsistencyIndicator := map_renaming_eq_self g
+  have hP : uniformProductMeasure.map e = uniformProductMeasure := map_renaming_eq_self g
   unfold IsAdapted PrimeCoordinates.prob at hoff ⊢
   refine le_trans (measureReal_mono (s₂ := e ⁻¹' {ω | ∃ α, renameFamily2 g Z α ω ≠ map_mem2 φ Z α ω})
     fun ω hω => ?_) (le_of_eq_of_le ?_ hoff)

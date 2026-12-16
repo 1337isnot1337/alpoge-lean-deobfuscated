@@ -53,7 +53,7 @@ theorem nondegenerate_restrictCoordSlice {P : Nat.Primes} {n m k : ℕ} (hP : m 
     ((finAddEquivTail m k).symm.arrowCongr (Equiv.refl _)).trans
       ((Equiv.piCongrRight fun l : Fin (m + 1) => Units.mulLeft (u l)).trans
         ((Equiv.uniqueProd (Fin (m + 1)) Unit).symm.arrowCongr (Equiv.refl _)))
-  have h4 := AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates.nondegenerate_comp_equiv h3 e
+  have h4 := AuxiliaryTheory.GrowthScaleModels.UniformCoordinates.nondegenerate_comp_equiv h3 e
   convert h4 using 1
   funext o α
   obtain ⟨⟨⟩, l⟩ := α

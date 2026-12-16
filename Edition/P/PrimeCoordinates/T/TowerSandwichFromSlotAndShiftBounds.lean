@@ -43,12 +43,12 @@ theorem _root_.ArithmeticCore.Scales.exists_sandwich_of_slot_and_shift_bounds {q
     (hPowLe23 : (p : ℝ) ^ n / q ≤ s.J⁻¹ ^ 5) (hq' : 2 * (p : ℝ) ^ (n + 1) ≤ q') {δ ε : ℝ} {ρ : ℝ≥0} (hρ : 1 ≤ ρ)
     (hδ : 1 ≤ δ) (e₁ : 10 * (ρ * δ) ≤ ε) (e₂ : √(2 * (3 * ρ * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) * (5 * (ρ * δ))) ≤ ε)
     (e₃ : √(s.lam ^ 2 / ρ) ≤ ε) {yo : (SampleDomain → ZMod q) → W.M.F} {X : SampleDomain → ZMod q} {X' : SampleDomain → ZMod q'}
-    (hS : TaggedSlotIndex T j δ yo) (hP : TowerShiftBounds T j δ (2 * q') yo) (hu : Uniform2 (pair2 X X')) {E₀ : SampleDomain → ZMod (p ^ n)}
+    (hS : TowerApproxBounds T j δ yo) (hP : TowerShiftBounds T j δ (2 * q') yo) (hu : Uniform2 (pair2 X X')) {E₀ : SampleDomain → ZMod (p ^ n)}
     (hNondegEZero : Uniform2 E₀) (hEZeroIndep : prob (fun ω => E₀ ω ≠ project2 _ (lift2 X') ω) ≤ 2 * s.J⁻¹ ^ 5)
     (hWitness : norm2 (fixedProj (stabilizerProj X' (ρ • yo X ⊞₂ s.lambdaNNReal • partitionValue W (shift2 X (lift2 X'))))) ≤ δ) :
     ∃ yh, TowerSandwichBounds T j (5 * ε) yh ∧
       ∀ E, PrimePowerApproximation s E (lift2 X') → dist (stabilizerProj X' (ρ • yo X ⊞₂ s.lambdaNNReal • partitionValue W (shift2 X (lift2 X')))) (yh E) ≤ 5 * ε := by
-  obtain ⟨hDet, -, iX⟩ := nondegenerate_pair_iff.1 hu
+  obtain ⟨hDet, -, iX⟩ := uniform_pair_iff.1 hu
   obtain ⟨hRoundFour, hRoundFourAux⟩ := h.exists_rounded_average 4
   obtain ⟨hRound, hRoundAux⟩ := h.exists_rounded_average 3
   have hRhoBound : (1 : ℝ) ≤ ρ := hρ
@@ -83,7 +83,7 @@ theorem _root_.ArithmeticCore.Scales.exists_sandwich_of_slot_and_shift_bounds {q
   refine ⟨projectedShift s.lambdaNNReal ρ yo, ⟨eqv, fun E E' hE => (up E E' hE).trans (by linarith),
     fun E E' hE => (low E E' hE).trans (by linarith), fun E E' hE => (high E E' hE).trans (by linarith)⟩,
     fun E hE => ?_⟩
-  have d₂ := controlled_approx_of_same_point h.two_le_J h.log_card_prime_power_le_J eqv up hE1Prop hE.1
+  have d₂ := dist_apply_le_of_disagreement h.two_le_J h.log_card_prime_power_le_J eqv up hE1Prop hE.1
     ((event_measure_le_add_of_imp_or hErrorBound hE.2 fun ω h₁ h₂ => not_not.2 ((not_not.1 h₁).trans (not_not.1 h₂).symm)).trans (by linarith))
   have := h.four_mul_scale_bound_le_one (ϱ := s.lambdaNNReal) (by rw [h.coe_level_param]; linarith [h.eventually_lam_pos])
   exact (dist_triangle _ _ _).trans ((add_le_add d₁ d₂).trans (by linarith))

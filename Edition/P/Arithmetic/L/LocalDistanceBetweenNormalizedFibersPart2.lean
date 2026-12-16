@@ -8,7 +8,7 @@ import P.Arithmetic.T.TransvectionFiberLawDependenciesPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.FiltrationInterpolation
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
 
 theorem interp {L : Type} [CompleteValuedLattice L] (v : IndexSet L) (x0 x1 z : Filtration2 L) (m : ℝ≥0) (X c : ℝ)
     (hNormEq29 : norm2 x0.center2 = X) (hX1 : norm2 x1.center2 = X) (hz : dist z x0 ≤ 2)

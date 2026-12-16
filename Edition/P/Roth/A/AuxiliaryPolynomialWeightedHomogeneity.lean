@@ -21,7 +21,7 @@ open MvPolynomial WittAuxiliary WittAuxiliary.AuxPolyConstruction in
 private theorem exists_aux_var_of_exceptional_mass {n q c m l : ℕ} (h : ArithmeticCore.Roth2.ExceptionalMassBound n (q + 1) c m l) (p : ℕ) [Fact p.Prime]
     (T : ℕ) (hT : (m + 1) * (m + 2) * p ^ m ≤ T) (k : Type) [Field k] [CharP k p]
     (B' : Fin q → Matrix (Fin n) (Fin n) (WittVector p k)) :
-    ∃ P, AuxVar B' m (l * T) ((l + c) * T) T P ∧
+    ∃ P, IsAuxiliaryPolynomial B' m (l * T) ((l + c) * T) T P ∧
       ∀ b i, WeightedOrderAtLeast (copyWeight p i) (l * T) (WittAuxiliary.ev k (act2 (B' b) (WittAuxiliary.wittVariables p k)) P) := by
   classical
   obtain ⟨x, hx0, hx1, hx⟩ := h p (Fact.out : p.Prime).pos T hT
@@ -34,11 +34,11 @@ private theorem exists_aux_var_of_exceptional_mass {n q c m l : ℕ} (h : Arithm
       (WittVector p k)) cc a) = 0 := fun cc => hu (none, cc)
   have hsome : ∀ b cc, (u.sum fun a t => t * constraintMatrix p n m l c T (B' b) cc a) = 0 :=
     fun b cc => hu (some b, cc)
-  refine ⟨doubleCoverPoly u, ⟨doubleCoverPoly_ne_zero hu0, doubleCoverPoly_supported u, ?_, fun b i => upper_bound_of_constraints (hsome b) i,
-    fun b e i0 i => chart_eval_slot_weight_ge (B' b) e i0 i (weighted_order_of_constraints_eq_zero (hsome b) i),
-    fun b e i0 => pole_bound_of_constraints (hsome b) e i0⟩, fun b i => weighted_order_of_constraints_eq_zero (hsome b) i⟩
+  refine ⟨polyOfCoeffs u, ⟨polyOfCoeffs_ne_zero hu0, polyOfCoeffs_supported u, ?_, fun b i => upper_bound_of_constraints (hsome b) i,
+    fun b e i0 i => chart_eval_slot_weight_ge (B' b) e i0 i (weighted_order_of_constraints (hsome b) i),
+    fun b e i0 => pole_bound_of_constraints (hsome b) e i0⟩, fun b i => weighted_order_of_constraints (hsome b) i⟩
   intro d hd
-  obtain ⟨a, rfl⟩ := exists_copyIndex_of_supported (doubleCoverPoly_supported u) hd
+  obtain ⟨a, rfl⟩ := exists_copyIndex_of_supported (polyOfCoeffs_supported u) hd
   have hWtBound : ∀ i, a.wt (copyWeight p i) ≤ (l + c) * T := fun i => by
     have := upper_bound_of_constraints hnone i (copyIndex a) (by rwa [arithmeticAction_one_apply, ev_witt_variables])
     rwa [weight_copyIndex] at this
@@ -180,7 +180,7 @@ private theorem map_ev_matrix_action_family {S : Type} [CommRing S] [Algebra K S
 
 private theorem X_pow_dvd_ev_twisted_arithmetic_action [CharP K p] {k : Type} [Field k] [Algebra K k] {q μ₁ μ₂ T : ℕ}
     {B' : Fin q → Matrix (Fin N) (Fin N) (WittVector p K)} {P : MvPolynomial (WittAuxiliary.V N) K}
-    (hP : WittAuxiliary.AuxVar B' m μ₁ μ₂ T P) (b : Fin q) {e : Fin N → ℕ} {i0 : Fin N} (he : ¬ p ∣ e i0)
+    (hP : WittAuxiliary.IsAuxiliaryPolynomial B' m μ₁ μ₂ T P) (b : Fin q) {e : Fin N → ℕ} {i0 : Fin N} (he : ¬ p ∣ e i0)
     {u : WittVector p k[X]} {y : Fin N → WittVector p k[X]} (hu : u.coeff 0 = Polynomial.X)
     (hy : ∀ i, ((y i).coeff 0).eval 0 ≠ 0) :
     Polynomial.X ^ (μ₁ * ∑ i, e i - (μ₂ + 2 * T * ∑ i, e i)) ∣
@@ -201,8 +201,8 @@ private theorem X_pow_dvd_ev_twisted_arithmetic_action [CharP K p] {k : Type} [F
   have hE : ∀ i, e i + m + 1 ≤ ∑ i, e i + m + 1 := fun i => by
     have := Finset.single_le_sum (f := e) (fun j _ => Nat.zero_le (e j)) (Finset.mem_univ i)
     omega
-  have key := WittAuxiliary.PoleOrderEstimate.change_support_weight_bound (Z := W u) (S := fun i => W (y i)) (η := fun _ => 0) hΦ hk hP b he hE (hFiltrationZero u)
-    (by rw [hCoeffEq, hu]) (fun i => hFiltrationZero _) (fun i => hunit _ (hy i)) (fun _ => WittAuxiliary.HasWittDegreeBound.topPath) hM
+  have key := WittAuxiliary.PoleOrderEstimate.eval_perturbed_mem_filtration (Z := W u) (S := fun i => W (y i)) (η := fun _ => 0) hΦ hk hP b he hE (hFiltrationZero u)
+    (by rw [hCoeffEq, hu]) (fun i => hFiltrationZero _) (fun i => hunit _ (hy i)) (fun _ => WittAuxiliary.HasWittDegreeBound.zero_wittVector) hM
   have hActionEq : (fun i => W (WittAuxiliary.act2 (B' b) (fun i => u ^ e i * y i) i)) =
       WittAuxiliary.act2 (B' b) (fun i => W u ^ e i * W (y i) + (fun _ => (0 : WittVector p (RatFunc k))) i) := by
     funext i
@@ -275,7 +275,7 @@ private theorem map_witt_variables_coeff_zero {S : Type} [CommRing S] (φ : (Coo
 
 private theorem le_origin_exponent_of_twist_mem_support [CharP K p] {q μ₁ μ₂ T : ℕ} {B' : Fin q → Matrix (Fin N) (Fin N) (WittVector p K)}
     {Q : CoordPolynomial K fun _ : Fin N => m + 1}
-    (hP : WittAuxiliary.AuxVar B' m μ₁ μ₂ T (rename (fun v : CoordIndex (fun _ : Fin N => m + 1) => v.1) Q)) (b : Fin q)
+    (hP : WittAuxiliary.IsAuxiliaryPolynomial B' m μ₁ μ₂ T (rename (fun v : CoordIndex (fun _ : Fin N => m + 1) => v.1) Q)) (b : Fin q)
     {e : Fin N → ℕ} {i0 : Fin N} (he : ¬ p ∣ e i0) {a : WittMultiIndex fun _ : Fin (N + 1) => m + 1}
     (ha : a ∈ (ev K _ (weightedHomogenizedWittFamily p K m N e) (ev K _ (matrixWittFamily p K m N (B' b)) Q)).support) :
     μ₁ * ∑ i, e i - (μ₂ + 2 * T * ∑ i, e i) ≤ a (originWittCoord m N) := by
@@ -350,7 +350,7 @@ theorem auxiliary_polynomial_existence2 : AuxiliaryPolynomialExistence3 := by
       _ = _ := by push_cast; ring
   · intro f i
     rw [ev_matrix_weighted_homogeneous_component]
-    refine mem_weightedDegGeOne.2 fun a ha => ?_
+    refine mem_weightAtLeast_iff.2 fun a ha => ?_
     have hmem := map_domain_mem_support_rename (support_weighted_homogeneous_component_subset _ _ _ ha)
     rw [map_ev_matrix_action_family (rename fun v : CoordIndex (fun _ : Fin N => m + 1) => v.1) (WittAuxiliary.wittVariables p K)
       (fun i j hj => by simp only [WittAuxiliary.wittVariables, WittVector.coeff_mk]; exact rename_X _ _) (wittMatrix3 f) Q] at hmem

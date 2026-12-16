@@ -16,14 +16,14 @@ open Subring (inclusion)
 def heckeOperatorAxioms : Prop := ∀ D : Datum2, (∀ M, ∀ γ ∈ D.level2 M, IsBoundedIsogeny D D 1 (queryKey γ.1) ∧ sameValueAt M γ.1 1 ∧ (∀ y, translateWitt (D := D) (D' := D) (queryKey γ.1) y = act2 γ y) ∧
     ∀ M', sameValueAt M' γ.1 1 → γ ∈ D.level2 M') ∧ (∀ d α, IsBoundedIsogeny D D d α → IsUnit α ∧ IsBoundedIsogeny D D d α⁻¹ ∧ (∀ d' β, IsBoundedIsogeny D D d' β → IsBoundedIsogeny D D (d * d') (α * β)) ∧
     ∀ M, ∀ γ ∈ D.level2 (M * d ^ 2), ∃ γ' ∈ D.level2 M, α * queryKey γ.1 = queryKey γ'.1 * α) ∧
-  (∀ d M, FrobeniusData M → ∃ A : Finset (SquareMatrix D.n ℚ), ∀ α, IsBoundedIsogeny D D d α → ∃ β ∈ A, ∃ γ ∈ D.level2 M, α = queryKey γ.1 * β) ∧
+  (∀ d M, IsPositiveMultipleOfThree M → ∃ A : Finset (SquareMatrix D.n ℚ), ∀ α, IsBoundedIsogeny D D d α → ∃ β ∈ A, ∃ γ ∈ D.level2 M, α = queryKey γ.1 * β) ∧
   ∀ d α, IsBoundedIsogeny D D d α → (∀ x, ∀ y ∈ D.X, LinearGroup.IsKilledByAd D y ((α - 1) *ᵥ x)) → (∀ a, (∀ y ∈ D.X, LinearGroup.IsKilledByAd D y a) → α *ᵥ a = a) → α = 1
 def transferAcrossDomain : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) σ d α y y' u, IsBoundedIsogeny D D d α → C.GaloisCompatibleData σ y y' u →
   (∀ y'' u'', C.GaloisCompatibleData σ (translateWitt α y) y'' u'' → ∃ β, IsBoundedIsogeny D D d β ∧ IsRationallyIntertwined u u'' α β ∧ y'' = translateWitt β y') ∧
   (∀ y'' y₁ u'' β, C.GaloisCompatibleData σ y₁ y'' u'' → IsRationallyIntertwined u u'' α β → (∀ β', IsRationallyIntertwined u u'' α β' → β' = β) ∧
     (∀ a, (∀ x ∈ D.X, LinearGroup.IsKilledByAd D x a) → β *ᵥ a = α *ᵥ a) ∧ (∀ p j M : ℕ, d = p ^ j → M.Coprime p → 0 < M → sameValueAt M (u M) 1 → sameValueAt M (u'' M) 1 →
       Eqv p M β α) ∧ ∀ A B, queryKey A = (d : ℚ) • α → queryKey B = (d : ℚ) • β → ∀ M, 0 < M → sameValueAt M (u'' M * A) (B * u M)) ∧
-  ∀ β A B w M, IsBoundedIsogeny D D d β → queryKey A = (d : ℚ) • α → queryKey B = (d : ℚ) • β → FrobeniusData M → sameValueAt 3 w 1 → sameValueAt (M * d ^ 2) (w * A) (B * u (M * d ^ 2)) →
+  ∀ β A B w M, IsBoundedIsogeny D D d β → queryKey A = (d : ℚ) • α → queryKey B = (d : ℚ) • β → IsPositiveMultipleOfThree M → sameValueAt 3 w 1 → sameValueAt (M * d ^ 2) (w * A) (B * u (M * d ^ 2)) →
     ∃ u'', C.GaloisCompatibleData σ (translateWitt α y) (translateWitt β y') u'' ∧ IsRationallyIntertwined u u'' α β ∧ sameValueAt M (u'' M) w
 def renamingAwayTransfer : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) (p : ℕ) [Fact p.Prime] (v : Place2 p) σ d α β y y' x x' u u', fiberTranslationCentralizer p v.V → IsBoundedIsogeny D D d α →
   C.GaloisCompatibleData σ y y' u → C.GaloisCompatibleData σ x x' u' → IsRationallyIntertwined u u' α β → PreservesIntegralityOnKernel v D α → PreservesIntegralityOnKernel v D β
@@ -50,7 +50,7 @@ def projectiveValuationBound : Prop := ForAllThetaCoordinateModels fun {D C _ K}
   (∀ l, (G l).1 = w * W.ζ α l) → ∀ (k : Type) [Field k] (O : ValuationSubring k) (z : Q →+* k), (∀ a : Q, a.1 ∈ W.S j → z a ∈ O) →
     (∀ (a : Q) (b : 𝓞 K), a.1 = W.κ b → v.V.valuation (b : K) = 1 → O.valuation (z a) = 1) → (∃ l, z (G l) ≠ 0) →
       ∃ T ∈ C.𝒯 3, ∀ l ∈ T, z (G l) ≠ 0 ∧ ∀ l', z (G l') / z (G l) ∈ O
-def uniformGeneralTypeBound : Prop := ForAllThetaCoordinateModels fun W _ _ _ p _ v => ∀ M j (E : Finset W.F), FrobeniusData M → M.Coprime p → (∀ a ∈ E, a ∈ W.S j ⊔ W.B v.V.toSubring M (W.i j) ∧
+def uniformGeneralTypeBound : Prop := ForAllThetaCoordinateModels fun W _ _ _ p _ v => ∀ M j (E : Finset W.F), IsPositiveMultipleOfThree M → M.Coprime p → (∀ a ∈ E, a ∈ W.S j ⊔ W.B v.V.toSubring M (W.i j) ∧
   ∀ σ, IsProductDecomp v.V σ → W.HasBoundedDuplicationModel σ M 1 a a) → ∃ S, W.AdmissibleSubring v.V M j S ∧ S ≤ W.S j ⊔ W.B v.V.toSubring M (W.i j) ∧ ∀ a ∈ E, a ∈ S
 def smallCols {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {K : TriBits} (W : CompatibleTransport D C s K) (j j' : Fin W.n) (α : SquareMatrix D.n ℚ) (S : Subring W.F) : Prop :=
   W.pS α (W.S j') ≤ S ∧ ∀ a b, (W.c j j' α)⁻¹ a b ∈ S ∧ W.c j j' α a b ∈ S
@@ -83,7 +83,7 @@ def exists_canonical_frobenius_evaluation : Prop := ForAllThetaCoordinateModels 
     φ.Etale → EquivariantBasisChanges (W.P j) W.𝒬 φ g → x.comp φ = ε.comp (inclusion h.le) → ∃ (Q : Type) (_ : CommRing Q) (δ : W.GaussianFiltrationData v M Q) (η : R →+* Q)
       (x' : Q →+* v.V) (e : j = δ.j), δ.S = S ∧ δ.g = g.map η ∧ (∀ a, η (φ a) = δ.φ ⟨a.1, e ▸ a.2⟩) ∧ x'.comp η = x ∧ δ.FieldInequalityAt x' y ∧
         ∀ q, ∃ a ∈ η.range ⊔ δ.lam.range, (p : Q) ∣ q - a) ∧
-  ∀ 𝒢, W.isFiniteChartCover N 𝒢 → ∀ M, FrobeniusData M → M.Coprime p → ∃ (n : ℕ) (R : Fin n → Type) (_ : ∀ a, CommRing (R a)) (δ : ∀ a, W.GaussianFiltrationData v M (R a)),
+  ∀ 𝒢, W.isFiniteChartCover N 𝒢 → ∀ M, IsPositiveMultipleOfThree M → M.Coprime p → ∃ (n : ℕ) (R : Fin n → Type) (_ : ∀ a, CommRing (R a)) (δ : ∀ a, W.GaussianFiltrationData v M (R a)),
     (∀ y, inSomeLocalChart v C y → ∃ a x, (δ a).FieldInequalityAt x y) ∧ ∀ j (k : Type) [Field k] [IsAlgClosed k] (ξ : W.S j →+* k),
       (∀ (b : W.S j) (a : 𝓞 K), b.1 = W.κ a → v.V.valuation (a : K) < 1 → ξ b = 0) →
         ∃ a, ∃ (e : j = (δ a).j) (x : R a →+* k), ∀ b, ξ b = x ((δ a).φ ⟨b.1, e ▸ b.2⟩)

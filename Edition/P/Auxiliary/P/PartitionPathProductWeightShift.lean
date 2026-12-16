@@ -1,6 +1,6 @@
 /- Reading edition
-Decomposes path relations into finite coordinates and bounds the uniform weight shift
-induced by adjoining a partition path to an existing relation family.
+For an admissible chain on ordered breakpoints with #I <= j and L > 0 planar weights,
+factors pathRelations into finite coordinates and bounds the relationValue shift.
 -/
 
 module
@@ -15,20 +15,20 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.PartitionTensorValues
 variable {ρ κ Ω : Type} {E : Finset ℝ} {I : Finset BinaryIndex} {j : ℕ} {L : ℝ}
 
-def pathRelations (x : κ → PartitionPath BinaryIndex) (I : Finset BinaryIndex) (E : Finset ℝ) (j : ℕ) : RelationFamily κ E (CMFieldProperties2 I j)
+def pathRelations (x : κ → PartitionPath BinaryIndex) (I : Finset BinaryIndex) (E : Finset ℝ) (j : ℕ) : RelationFamily κ E (BalancedWord I j)
   | none => ⊥
-  | some q => Setoid.ker (CMFieldProperties2.component2 (x q.1 q.2))
+  | some q => Setoid.ker (BalancedWord.classWord (x q.1 q.2))
 
-def productPathRelations (R : RelationFamily κ E Ω) (x' : PartitionPath BinaryIndex) (I : Finset BinaryIndex) (j : ℕ) : RelationFamily κ E (Ω × CMFieldProperties2 I j) := fun q =>
+def productPathRelations (R : RelationFamily κ E Ω) (x' : PartitionPath BinaryIndex) (I : Finset BinaryIndex) (j : ℕ) : RelationFamily κ E (Ω × BalancedWord I j) := fun q =>
   (R q).prod (pathRelations (fun _ => x') I E j q)
 
-theorem product_path_relations_iff {R : RelationFamily κ E Ω} {x' : PartitionPath BinaryIndex} {q} {a b : Ω × CMFieldProperties2 I j} :
+theorem product_path_relations_iff {R : RelationFamily κ E Ω} {x' : PartitionPath BinaryIndex} {q} {a b : Ω × BalancedWord I j} :
     productPathRelations R x' I j q a b ↔ R q a.1 b.1 ∧ pathRelations (fun _ => x') I E j q a.2 b.2 := Iff.rfl
 
-theorem log_size_mul_variance_sq_le (hj : #I ≤ j) : logBalancedWordCount I j * dyadicScale j ^ 2 ≤ 2 * Real.log (Fintype.card (BinaryAssignment I)) := by
-  have := CMFieldProperties2.nonempty_of_card_le2 hj
-  have h1 : Fintype.card (CMFieldProperties2 I j) ≤ Fintype.card (BinaryAssignment I) ^ 2 ^ j :=
-    (Fintype.card_le_of_injective (fun ω : CMFieldProperties2 I j => ω.1) Subtype.val_injective).trans_eq
+theorem log_word_count_mul_scale_sq_le (hj : #I ≤ j) : logBalancedWordCount I j * dyadicScale j ^ 2 ≤ 2 * Real.log (Fintype.card (BinaryAssignment I)) := by
+  have := BalancedWord.nonempty_of_card_le2 hj
+  have h1 : Fintype.card (BalancedWord I j) ≤ Fintype.card (BinaryAssignment I) ^ 2 ^ j :=
+    (Fintype.card_le_of_injective (fun ω : BalancedWord I j => ω.1) Subtype.val_injective).trans_eq
       (by rw [Fintype.card_fun, Fintype.card_fin])
   have h2 : logBalancedWordCount I j ≤ 2 ^ j * Real.log (Fintype.card (BinaryAssignment I)) := by
     refine (Real.log_le_log (by exact_mod_cast Fintype.card_pos) (Nat.cast_le.2 h1)).trans_eq ?_
@@ -39,13 +39,13 @@ theorem log_size_mul_variance_sq_le (hj : #I ≤ j) : logBalancedWordCount I j *
 
 variable {n : ℕ} {e : Fin (n + 1) → ℝ} {x' : PartitionPath BinaryIndex}
 
-theorem exists_path_coordinate_equiv (he : OrderedLevels E n e) (hx : x'.ImportedChain) (hE : IsBreakpointSet x' E) (hj : #I ≤ j) :
-    ∃ (N : Fin (n + 1) → ℕ) (fr : CMFieldProperties2 I j ≃ ∀ k, Fin (N k)),
+theorem exists_path_coordinate_equiv (he : OrderedLevels E n e) (hx : x'.IsPosAdapted) (hE : IsBreakpointSet x' E) (hj : #I ≤ j) :
+    ∃ (N : Fin (n + 1) → ℕ) (fr : BalancedWord I j ≃ ∀ k, Fin (N k)),
       (∀ (q : Option (κ × E)) ω ω', pathRelations (fun _ => x') I E j q ω ω' ↔
         ∀ k, relationVertex q ∈ verticesBelow E (e k) → fr ω k = fr ω' k) ∧
       ∑ k, e k * dyadicScale j / 2 * Real.log (N k) = scaledPathLogCount x' I j := by
   have hmono : Monotone x' := hx.1.elim fun _ h => h.mono
-  set Y : Fin (n + 2) → CoordIndex BinaryIndex := Fin.snoc (α := fun _ => CoordIndex BinaryIndex) (fun k => x' (e k)) ⊤ with hY
+  set Y : Fin (n + 2) → ConfigPartition BinaryIndex := Fin.snoc (α := fun _ => ConfigPartition BinaryIndex) (fun k => x' (e k)) ⊤ with hY
   have hc (k : Fin (n + 1)) : Y k.castSucc = x' (e k) := Fin.snoc_castSucc ..
   have hl : Y (Fin.last _) = ⊤ := Fin.snoc_last ..
   have hYMonotone : Monotone Y := fun a b hab => by
@@ -76,10 +76,10 @@ theorem exists_path_coordinate_equiv (he : OrderedLevels E n e) (hx : x'.Importe
     exact sum_congr rfl fun k _ => by ring
 
 theorem ValueContext.exists_product_path_weight_shift (C : ValueContext ρ κ E) [Fintype ρ] [Fintype κ] [Fintype Ω] [Nonempty Ω] (R : RelationFamily κ E Ω)
-    (hC : HasPlanarSupportWeights C.φ j L) (he : OrderedLevels E n e) (hL : 0 < L) (hx : x'.ImportedChain) (hE : IsBreakpointSet x' E) (hj : #I ≤ j) :
+    (hC : HasPlanarSupportWeights C.φ j L) (he : OrderedLevels E n e) (hL : 0 < L) (hx : x'.IsPosAdapted) (hE : IsBreakpointSet x' E) (hj : #I ≤ j) :
     ∃ γ : ℝ, (∀ β, C.relationValue (productPathRelations R x' I j) β = C.relationValue R fun i => β i + γ) ∧ L * logBalancedWordCount I j + scaledPathLogCount x' I j ≤ γ ∧
       γ ≤ L * logBalancedWordCount I j + scaledPathLogCount x' I j + e (Fin.last n) ^ 2 * Real.log (Fintype.card (BinaryAssignment I)) / L := by
-  have := CMFieldProperties2.nonempty_of_card_le2 hj
+  have := BalancedWord.nonempty_of_card_le2 hj
   obtain ⟨N, fr, hfr, hA⟩ := exists_path_coordinate_equiv (κ := κ) he hx hE hj
   have hN (k : Fin (n + 1)) : 0 < N k := (fr (Classical.arbitrary _) k).pos
   have hLogNNonneg (k : Fin (n + 1)) : 0 ≤ Real.log (N k) := Real.log_natCast_nonneg _
@@ -101,7 +101,7 @@ theorem ValueContext.exists_product_path_weight_shift (C : ValueContext ρ κ E)
       rw [hΛ, ← hA, mul_sum, mul_sum, ← sum_add_distrib, ← sum_add_distrib]
       exact sum_le_sum fun k _ => by
         linarith [mul_le_mul_of_nonneg_right (hC.level_weight_bounds he hL k).2 (hLogNNonneg k)]
-    have h2 := mul_le_mul_of_nonneg_left (log_size_mul_variance_sq_le hj)
+    have h2 := mul_le_mul_of_nonneg_left (log_word_count_mul_scale_sq_le hj)
       (by positivity : 0 ≤ e (Fin.last n) ^ 2 / (4 * L))
     have h3 : 0 ≤ e (Fin.last n) ^ 2 * Real.log (Fintype.card (BinaryAssignment I)) / L :=
       div_nonneg (mul_nonneg (sq_nonneg _) (Real.log_natCast_nonneg _)) hL.le

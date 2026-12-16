@@ -17,7 +17,7 @@ open scoped NNReal BigOperators
 
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.UnitIntervalModel
+namespace AuxiliaryTheory.GrowthScaleModels.UnitIntervalModel
 open MetricCone Filtration2 FinitePlace2
 variable {R : GrowthScale} {S : FinitePlace2 R} {x x' z : S.X} {y y' : ℕ → S.A.M.F}
 
@@ -175,4 +175,4 @@ theorem centeredMid_height_le_basePairing (h : S.DegreeCompatible y x.1) (least 
   have h₂ := S.D_le_ht hr
   linarith
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.UnitIntervalModel
+end AuxiliaryTheory.GrowthScaleModels.UnitIntervalModel

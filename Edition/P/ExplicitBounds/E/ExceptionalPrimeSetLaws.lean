@@ -8,39 +8,39 @@ import P.ExplicitBounds.P.PrimeFrameEstimateParameters
 
 noncomputable section
 namespace ArithBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
-    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
+    AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 def AllButFewMono : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) (m m' : ℝ)
-  (q q' : Nat.Primes → Prop), S.PrimeBlockPartition m q → m ≤ m' → (∀ P ∈ S.primeDivisors, q P → q' P) →
-  S.PrimeBlockPartition m' q'
+  (q q' : Nat.Primes → Prop), S.HoldsOutsideExceptions m q → m ≤ m' → (∀ P ∈ S.candidatePrimes, q P → q' P) →
+  S.HoldsOutsideExceptions m' q'
 
 def AllButFewAnd : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) (m m' : ℝ)
-  (q q' : Nat.Primes → Prop), S.PrimeBlockPartition m q → S.PrimeBlockPartition m' q' →
-  S.PrimeBlockPartition (m + m') fun P => q P ∧ q' P
+  (q q' : Nat.Primes → Prop), S.HoldsOutsideExceptions m q → S.HoldsOutsideExceptions m' q' →
+  S.HoldsOutsideExceptions (m + m') fun P => q P ∧ q' P
 
 def AllButFewFinsetForall : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n)
-  {ι : Type} (s : Finset ι) (m : ℝ) (r : ι → Nat.Primes → Prop), (∀ i ∈ s, S.PrimeBlockPartition m (r i)) →
-  S.PrimeBlockPartition (s.card * m) fun P => ∀ i ∈ s, r i P
+  {ι : Type} (s : Finset ι) (m : ℝ) (r : ι → Nat.Primes → Prop), (∀ i ∈ s, S.HoldsOutsideExceptions m (r i)) →
+  S.HoldsOutsideExceptions (s.card * m) fun P => ∀ i ∈ s, r i P
 
 def ExistsOfAllButFew : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) (m : ℝ)
-  (q : Nat.Primes → Prop), S.PrimeBlockPartition m q → m < S.primeDivisors.card → ∃ P ∈ S.primeDivisors, q P
+  (q : Nat.Primes → Prop), S.HoldsOutsideExceptions m q → m < S.candidatePrimes.card → ∃ P ∈ S.candidatePrimes, q P
 
 def AllButFewZeroOfForall : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n)
-  (q : Nat.Primes → Prop), (∀ P ∈ S.primeDivisors, q P) → S.PrimeBlockPartition 0 q
+  (q : Nat.Primes → Prop), (∀ P ∈ S.candidatePrimes, q P) → S.HoldsOutsideExceptions 0 q
 
 def AllButFewOfWeightedSum : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n)
   (f : Nat.Primes → ℝ) (T ε : ℝ), (∀ P, 0 ≤ f P) → 0 < ε →
   (∀ s : Finset Nat.Primes, ∑ P ∈ s, f P * Real.log (P : ℕ) ≤ T) →
-  S.PrimeBlockPartition (2 * T / ε) fun P => f P ≤ ε
+  S.HoldsOutsideExceptions (2 * T / ε) fun P => f P ≤ ε
 
 def AllButFewNotDvd : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) (u : ℤ)
   (T : ℝ), u ≠ 0 → (|u| : ℝ) ≤ Real.exp T →
-  S.PrimeBlockPartition (2 * T) fun P => ¬ ((P : ℕ) : ℤ) ∣ u ∧ IsUnit (u : ZMod ((P : ℕ) ^ n))
+  S.HoldsOutsideExceptions (2 * T) fun P => ¬ ((P : ℕ) : ℤ) ∣ u ∧ IsUnit (u : ZMod ((P : ℕ) ^ n))
 
 theorem all_but_few_mono : AllButFewMono := by
-  rintro A d n S m m' q q' ⟨B, hB, hq⟩ hm hDivides
-  exact ⟨B, hB.trans hm, fun P hP hNotMem17 => hDivides P hP (hq P hP hNotMem17)⟩
+  rintro A d n S m m' q q' ⟨B, hB, hq⟩ hm hImp
+  exact ⟨B, hB.trans hm, fun P hP hNotMem17 => hImp P hP (hq P hP hNotMem17)⟩
 
 theorem all_but_few_and : AllButFewAnd := by
   rintro A d n S m m' q q' ⟨B, hB, hq⟩ ⟨B', hB', hq'⟩
@@ -61,7 +61,7 @@ theorem all_but_few_finset_forall : AllButFewFinsetForall := by
 
 theorem exists_of_all_but_few : ExistsOfAllButFew := by
   rintro A d n S m q ⟨B, hB, hq⟩ hm
-  have hlt : B.card < S.primeDivisors.card := mod_cast hB.trans_lt hm
+  have hlt : B.card < S.candidatePrimes.card := mod_cast hB.trans_lt hm
   obtain ⟨P, hP, hNotMem17⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
   exact ⟨P, hP, hq P hP hNotMem17⟩
 
@@ -76,7 +76,7 @@ private theorem card_filter_gt_le (s : Finset Nat.Primes) (f : Nat.Primes → �
   have hsum : (s.filter fun P => ε < f P).card • (ε / 2) ≤
       ∑ P ∈ s.filter fun P => ε < f P, f P * Real.log (P : ℕ) :=
     Finset.card_nsmul_le_sum _ _ _ fun P hP => by
-      have := AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimeBlockPartition.half_le_log_prime P.2
+      have := AuxiliaryTheory.GrowthScaleModels.PrimeBlockPartition.half_le_log_prime P.2
       have hP := (Finset.mem_filter.1 hP).2
       nlinarith
   have hsub : ∑ P ∈ s.filter fun P => ε < f P, f P * Real.log (P : ℕ) ≤
@@ -88,20 +88,20 @@ private theorem card_filter_gt_le (s : Finset Nat.Primes) (f : Nat.Primes → �
 
 theorem all_but_few_of_weighted_sum : AllButFewOfWeightedSum := by
   intro A d n S f T ε hf hε hT
-  exact ⟨S.primeDivisors.filter fun P => ε < f P,
-    card_filter_gt_le S.primeDivisors f hf hε (hT S.primeDivisors),
+  exact ⟨S.candidatePrimes.filter fun P => ε < f P,
+    card_filter_gt_le S.candidatePrimes f hf hε (hT S.candidatePrimes),
     fun P hP hNotMem17 => not_lt.1 fun h => hNotMem17 (Finset.mem_filter.2 ⟨hP, h⟩)⟩
 
 theorem all_but_few_not_dvd : AllButFewNotDvd := by
   intro A d n S u T hu hTProp
-  refine ⟨S.primeDivisors.filter fun P => ((P : ℕ) : ℤ) ∣ u, ?_, fun P hP hNotMem17 => ?_⟩
-  · have hc : (S.primeDivisors.filter fun P : Nat.Primes => ((P : ℕ) : ℤ) ∣ u).card ≤
+  refine ⟨S.candidatePrimes.filter fun P => ((P : ℕ) : ℤ) ∣ u, ?_, fun P hP hNotMem17 => ?_⟩
+  · have hc : (S.candidatePrimes.filter fun P : Nat.Primes => ((P : ℕ) : ℤ) ∣ u).card ≤
         u.natAbs.primeFactors.card := by
       refine Finset.card_le_card_of_injOn (fun P : Nat.Primes => (P : ℕ)) (fun P hP => ?_)
         fun _ _ _ _ h => Subtype.ext h
       exact Nat.mem_primeFactors.2 ⟨P.2, Int.natCast_dvd.1 (Finset.mem_filter.1 hP).2,
         Int.natAbs_ne_zero.2 hu⟩
-    exact (Nat.cast_le.2 hc).trans (AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimeBlockPartition.card_primeFactors_le hu hTProp)
+    exact (Nat.cast_le.2 hc).trans (AuxiliaryTheory.GrowthScaleModels.PrimeBlockPartition.card_primeFactors_le hu hTProp)
   · have hnd : ¬ ((P : ℕ) : ℤ) ∣ u := fun h => hNotMem17 (Finset.mem_filter.2 ⟨hP, h⟩)
     refine ⟨hnd, ?_⟩
     rw [ZMod.coe_int_isUnit_iff_isCoprime]

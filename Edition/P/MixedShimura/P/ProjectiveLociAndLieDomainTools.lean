@@ -14,11 +14,11 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g r : ℕ}
 open MvPolynomial
 
-theorem FrobeniusData.conj2 {P Q : ℕ → Prop} (h : FrobeniusData P) (h' : FrobeniusData Q) : FrobeniusData fun M => P M ∧ Q M :=
+theorem EventuallyOnPositiveMultiples.conj2 {P Q : ℕ → Prop} (h : EventuallyOnPositiveMultiples P) (h' : EventuallyOnPositiveMultiples Q) : EventuallyOnPositiveMultiples fun M => P M ∧ Q M :=
   let ⟨a, ha, h₁⟩ := h
   let ⟨b, hb, h₂⟩ := h'
   ⟨a * b, Nat.mul_pos ha hb, fun M h0 hd => ⟨h₁ M h0 ((dvd_mul_right a b).trans hd), h₂ M h0 ((dvd_mul_left b a).trans hd)⟩⟩
-theorem FrobeniusData.mono {P Q : ℕ → Prop} (h : FrobeniusData P) (h' : ∀ M, 0 < M → P M → Q M) : FrobeniusData Q :=
+theorem EventuallyOnPositiveMultiples.mono {P Q : ℕ → Prop} (h : EventuallyOnPositiveMultiples P) (h' : ∀ M, 0 < M → P M → Q M) : EventuallyOnPositiveMultiples Q :=
   let ⟨a, ha, h₁⟩ := h
   ⟨a, ha, fun M h0 hd => h' M h0 (h₁ M h0 hd)⟩
 theorem exists_choice_of_eventually_exists {α : Type} {𝒰 : Ultrafilter ℕ} {P : α → Prop} {Q : ℕ → α → Prop}

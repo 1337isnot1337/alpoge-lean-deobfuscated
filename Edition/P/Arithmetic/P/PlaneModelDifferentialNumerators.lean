@@ -19,7 +19,7 @@ variable {k L : Type} [Field k] [IsAlgClosed k] [Field L] [Algebra k L] [hasGrap
 variable {x y : L} {G : k[X][Y]}
 
 theorem IsPlaneModel.exists_reduced_derivative_numerator (h : IsPlaneModel x y G) (hd : TotalDegreeLE G.natDegree G)
-    (hx : IsSeparatingElement k x) {m : ℕ} {w : L} (hw : w ∈ combinedStageValue ((m : ℤ) • (principalDivisorOfFunction k x)⁻)) :
+    (hx : IsSeparatingElement k x) {m : ℕ} {w : L} (hw : w ∈ riemannRochSpace ((m : ℤ) • (principalDivisorOfFunction k x)⁻)) :
     ∃ q : k[X][Y], q.degree < G.natDegree ∧ TotalDegreeLE (m + G.natDegree - 1) q ∧
       w * aevalAeval x y (derivative G) = aevalAeval x y q := by
   have := h.finite_dimensional
@@ -29,7 +29,7 @@ theorem IsPlaneModel.exists_reduced_derivative_numerator (h : IsPlaneModel x y G
   have hy := mem_weighted_space_of_monic_relation hx0 h.monic hd h.aeval_eq_zero
   obtain ⟨pb, hgen, hdim⟩ := h.exists_power_basis
   have hCoeffAux := h.minpoly_eq_map_aeval
-  have hcoeff : ∀ j : ℕ, aeval x (G.coeff j) ∈ combinedStageValue (((G.natDegree : ℤ) - j) • (principalDivisorOfFunction k x)⁻) := by
+  have hcoeff : ∀ j : ℕ, aeval x (G.coeff j) ∈ riemannRochSpace (((G.natDegree : ℤ) - j) • (principalDivisorOfFunction k x)⁻) := by
     intro j
     rcases le_or_gt j G.natDegree with hj | hj
     · have := aevalAeval_mem_weighted_space hx0 hy (total_degree_le_C (hd.nat_degree_coeff_le_sub j))
@@ -44,7 +44,7 @@ theorem IsPlaneModel.exists_reduced_derivative_numerator (h : IsPlaneModel x y G
     have := natDegree_minpolyDiv_lt (Algebra.IsIntegral.isIntegral (R := k⟮x⟯) y)
     rwa [hnm] at this
   have hc : ∀ d i, G.natDegree ≤ i + d →
-      (minpolyDiv k⟮x⟯ y).coeff i ∈ combinedStageValue (((G.natDegree : ℤ) - 1 - i) • (principalDivisorOfFunction k x)⁻) := by
+      (minpolyDiv k⟮x⟯ y).coeff i ∈ riemannRochSpace (((G.natDegree : ℤ) - 1 - i) • (principalDivisorOfFunction k x)⁻) := by
     intro d
     induction d with
     | zero =>
@@ -64,7 +64,7 @@ theorem IsPlaneModel.exists_reduced_derivative_numerator (h : IsPlaneModel x y G
         rw [show ((G.natDegree : ℤ) - 1 - i) = ((G.natDegree : ℤ) - 1 - ↑(i + 1)) + 1 by
           push_cast; ring, add_smul, one_smul]
   have hmem : ∀ i : Fin pb.dim, w * (minpolyDiv k⟮x⟯ y).coeff i ∈
-      combinedStageValue (((m + G.natDegree - 1 - i : ℕ) : ℤ) • (principalDivisorOfFunction k x)⁻) := by
+      riemannRochSpace (((m + G.natDegree - 1 - i : ℕ) : ℤ) • (principalDivisorOfFunction k x)⁻) := by
     intro i
     convert mul_mem_combinedStageValue hw (hc _ i (le_add_self)) using 2
     rw [← add_smul]

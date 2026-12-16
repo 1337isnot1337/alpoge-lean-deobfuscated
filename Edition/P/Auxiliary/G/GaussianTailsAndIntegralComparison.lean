@@ -1,6 +1,6 @@
 /- Reading edition
-Proves continuity properties of Gaussian hinges and tails and derives pointwise and
-integral comparisons from monotonicity, scaling and cutoff identities.
+Proves continuity and scaling of gaussianHinge, left-continuity of scaledGaussianTail,
+and pointwise and integral comparisons from monotonicity, scaling and cutoffs.
 -/
 
 module

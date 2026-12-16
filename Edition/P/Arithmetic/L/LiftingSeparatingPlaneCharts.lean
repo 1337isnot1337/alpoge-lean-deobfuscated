@@ -63,7 +63,7 @@ theorem reduce_eval_linear_form {io : Type} [Fintype io] {c : ℕ} {e : io → L
 
 variable [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField] {sp : Place2 k L → Place2 residueField6 boundedField} {A : Divisor3 k L} {s : Fin 3 → L}
 
-theorem preservesStageValues.attains_divisor_bound_of_reduction (hStage12 : R.preservesStageValues sp) {f : L} (hf : f ∈ combinedStageValue A) {P : Place2 k L}
+theorem preservesStageValues.attains_divisor_bound_of_reduction (hStage12 : R.preservesStageValues sp) {f : L} (hf : f ∈ riemannRochSpace A) {P : Place2 k L}
     (hP : AttainsDivisorBound (A.mapDomain sp) (R.residueMap8 f) (sp P)) : AttainsDivisorBound A f P := by
   have h0 : R.residueMap8 f ≠ 0 := hP.ne_zero_of_ne_zero
   have hfNe : f ≠ 0 := by
@@ -71,7 +71,7 @@ theorem preservesStageValues.attains_divisor_bound_of_reduction (hStage12 : R.pr
     exact h0 (by simp)
   exact (nonvanishing_iff_order_eq hfNe).2 (hStage12.order_eq_of_reduced_order_eq hf h0 ((nonvanishing_iff_order_eq h0).1 hP))
 
-theorem preservesStageValues.chart_and_frame_of_reduced_chart (hStage12 : R.preservesStageValues sp) (hs : ∀ i, s i ∈ combinedStageValue A)
+theorem preservesStageValues.chart_and_frame_of_reduced_chart (hStage12 : R.preservesStageValues sp) (hs : ∀ i, s i ∈ riemannRochSpace A)
     (hW : ∀ i, s i ∈ R.W) (hc : BasePointFreeGeneratingTriple (A.mapDomain sp) fun i => R.residueMap8 (s i)) :
     BasePointFreeGeneratingTriple A s ∧ chartY s ∈ R.W ∧ R.residueMap8 (chartX s) = chartX (fun i => R.residueMap8 (s i)) ∧
       R.residueMap8 (chartY s) = chartY (fun i => R.residueMap8 (s i)) ∧
@@ -114,7 +114,7 @@ theorem preservesStageValues.chart_and_frame_of_reduced_chart (hStage12 : R.pres
     exact mul_mem (hle c.2) ha
 
 theorem preservesStageValues.lift_separating_plane_chart [CharZero k] (hStage12 : R.preservesStageValues sp)
-    (hs : ∀ i, s i ∈ combinedStageValue A) (hW : ∀ i, s i ∈ R.W) {minPoly3 : residueField6[X][Y]}
+    (hs : ∀ i, s i ∈ riemannRochSpace A) (hW : ∀ i, s i ∈ R.W) {minPoly3 : residueField6[X][Y]}
     (hc : IsSeparatingPlaneChart (A.mapDomain sp) (fun i => R.residueMap8 (s i)) minPoly3) :
     ∃ G : R.baseValuationSubring[X][Y], IsSeparatingPlaneChart A s (G.map (mapRingHom (algebraMap R.baseValuationSubring k))) ∧
       G.map (mapRingHom R.baseMap9) = minPoly3 ∧ R.IsSeparatingReduction (chartX s) ∧
@@ -200,7 +200,7 @@ variable {F K : Type} [Field F] [Field K] [Algebra F K] [Algebra F k] [Algebra K
 
 variable (F) in
 theorem preservesStageValues.lift_separating_chart_over_base [CharZero k] (hStage12 : R.preservesStageValues sp) {s : Fin 3 → K}
-    (hs : ∀ i, algebraMap K L (s i) ∈ combinedStageValue A) (hW : ∀ i, algebraMap K L (s i) ∈ R.W) {minPoly3 : residueField6[X][Y]}
+    (hs : ∀ i, algebraMap K L (s i) ∈ riemannRochSpace A) (hW : ∀ i, algebraMap K L (s i) ∈ R.W) {minPoly3 : residueField6[X][Y]}
     (hc : IsSeparatingPlaneChart (A.mapDomain sp) (fun i => R.residueMap8 (algebraMap K L (s i))) minPoly3) :
     ∃ G : F[X][Y], IsSeparatingPlaneChart A (fun i => algebraMap K L (s i)) (G.map (mapRingHom (algebraMap F k))) ∧
       (∀ j i, algebraMap F L ((G.coeff j).coeff i) ∈ R.W ∧

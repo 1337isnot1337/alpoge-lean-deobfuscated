@@ -56,7 +56,7 @@ theorem exists_weight_lower_bound_preimage (hW : wittEvaluationExactWeight) {A :
     obtain ⟨E₁, h₁, e₁⟩ := hx
     have h₀ : embedBinaryInExtended p n a ∈ weightAtLeast p (extendedDepth n) (PrimeCoordinates.PrimeFieldClosure p) (extendWeights
         (ternaryWeights 0 1) 1) 0 :=
-      mem_weightedDegGeOne.2 fun b _ => indexWeight_nonneg (extend_weights_nonneg (ternary_weights_nonneg le_rfl zero_le_one)
+      mem_weightAtLeast_iff.2 fun b _ => indexWeight_nonneg (extend_weights_nonneg (ternary_weights_nonneg le_rfl zero_le_one)
           zero_le_one) b
     have h₂ := mul_mem_weight_ge h₀ h₁
     rw [zero_add] at h₂
@@ -134,7 +134,7 @@ theorem exists_exact_weight_preimage (hW : wittEvaluationExactWeight) {d : ℕ} 
     exact monomial_mem_exactWeight _ a _
   · rw [hS₁]
     exact Submodule.sum_mem _ fun a ha =>
-      weight_at_least_of_exact_weight (monomial_mem_exactWeight _ a _) (mem_weightedDegGeOne.1 hE0Spec a (Finset.mem_filter.1 ha).1)
+      weight_at_least_of_exact_weight (monomial_mem_exactWeight _ a _) (mem_weightAtLeast_iff.1 hE0Spec a (Finset.mem_filter.1 ha).1)
   · rw [← hsum, h4, add_zero]
 
 theorem monomial_image_mem_relation_product {k : ℕ} {E : ℝ} (a : WittMultiIndex (extendedDepth n)) (x :
@@ -238,7 +238,7 @@ theorem relation_product_of_witt_homogeneity (hW : wittEvaluationExactWeight) : 
       have e2 := index_weight_extended_eq_sum (p := p) (n := n) (ternaryWeights 0 1) 1 a
       rw [ternary_weights_zero, ternary_weights_one, ternary_weights_two, mem_exactWeight_iff.1 hE1Spec a ha] at e1
       rw [ternary_weights_zero, ternary_weights_one, ternary_weights_two] at e2
-      have ht := mem_weightedDegGeOne.1 hE1 a ha
+      have ht := mem_weightAtLeast_iff.1 hE1 a ha
       rw [e2] at ht
       constructor <;> linarith
     have hg : ∀ a, indexWeight p (extendWeights 0

@@ -10,7 +10,7 @@ attribute [local irreducible] SupplementaryConsequences.slotDegree
 
 namespace ValuationHeights3.HeightInputs
 open MvPolynomial Height Matrix
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 noncomputable section
 
 theorem ratio_scalar_descends : ValuationHeights3.M.GaloisAnnihilatorHeightBound := by

@@ -52,25 +52,25 @@ theorem agree_off_union (I J : Finset CoordSlot) : agreeOff (I ∪ J) = agreeOff
 
 theorem move_agree_off_of_disjoint {g : RenamingGroup} {I I' : Finset CoordSlot} (hg : Renaming g.1 I')
     (hd : Disjoint I I') : (agreeOff I).move g.1 = agreeOff I := by
-  rw [Locality.agreeOff_eq_inf_of_disjoint hd, CoordIndex.move_inf, hg.agreeOn_move.1,
+  rw [Locality.agreeOff_eq_inf_of_disjoint hd, ConfigPartition.move_inf, hg.agreeOn_move.1,
     (hg.mono Finset.subset_union_right).agreeOn_move.2]
 
 theorem smul_step (g : RenamingGroup) (y : W.M.F) (t : ℝ) :
     (g • y).step t = (W.act.hom g).app Unit (y.step t) := rfl
 
 theorem move_mem_supported_steps {g : RenamingGroup} {J J' : Finset CoordSlot} (h₁ : (agreeOn J).move g.1 = agreeOn J')
-    (h₂ : (agreeOff J).move g.1 = agreeOff J') {U : W.M.Sub Unit} (hU : U ∈ supportedSteps PartitionPath.IsAdapted2 W.F J) :
-    (W.act.hom g).app Unit U ∈ supportedSteps PartitionPath.IsAdapted2 W.F J' := by
+    (h₂ : (agreeOff J).move g.1 = agreeOff J') {U : W.M.Sub Unit} (hU : U ∈ supportedSteps PartitionPath.IsFinitelyAdapted W.F J) :
+    (W.act.hom g).app Unit U ∈ supportedSteps PartitionPath.IsFinitelyAdapted W.F J' := by
   obtain ⟨x, a, -, hx, rfl⟩ := hU
   exact ⟨_, a, ⟨_, hx.move h₁ h₂⟩, hx.move h₁ h₂, W.act_filtration_step g x a ⟨_, hx⟩⟩
 
 theorem supported_steps_mono {I J : Finset CoordSlot} (h : I ⊆ J) :
-    supportedSteps PartitionPath.IsAdapted2 W.F I ⊆ supportedSteps PartitionPath.IsAdapted2 W.F J :=
+    supportedSteps PartitionPath.IsFinitelyAdapted W.F I ⊆ supportedSteps PartitionPath.IsFinitelyAdapted W.F J :=
   fun _ ⟨x, a, hp, hx, e⟩ => ⟨x, a, hp, PartitionPathRenaming.mono8 hx h, e⟩
 
 theorem move_supported_step_eq {g : RenamingGroup} {I J : Finset CoordSlot} (hg : Renaming g.1 I)
     (hd : Disjoint I J)
-    {U : W.M.Sub Unit} (hU : U ∈ supportedSteps PartitionPath.IsAdapted2 W.F J) : (W.act.hom g).app Unit U = U := by
+    {U : W.M.Sub Unit} (hU : U ∈ supportedSteps PartitionPath.IsFinitelyAdapted W.F J) : (W.act.hom g).app Unit U = U := by
   obtain ⟨x, a, hx, hxJ, rfl⟩ := hU
   rw [W.act_filtration_step g x a hx, hxJ.move_eq_of_disjoint_support hg hd]
 
@@ -84,8 +84,8 @@ theorem IsDisjointGenerated.move {g : RenamingGroup} {I I' : Finset CoordSlot} (
   have hJ' : J ⊆ (J ∪ I' ∪ A) \ I' := Finset.subset_sdiff.2
     ⟨Finset.subset_union_left.trans Finset.subset_union_left, hIndexJ.symm⟩
   refine ⟨(J ∪ I' ∪ A) \ I, Finset.disjoint_sdiff, move_mem_supported_steps ?_ ?_ (supported_steps_mono hJ' hU)⟩
-  · rw [agree_on_sdiff, CoordIndex.move_sup, hfB, h₂, ← agree_on_sdiff]
-  · rw [agree_off_sdiff, CoordIndex.move_inf, h₁, hOrdZero, ← agree_off_sdiff]
+  · rw [agree_on_sdiff, ConfigPartition.move_sup, hfB, h₂, ← agree_on_sdiff]
+  · rw [agree_off_sdiff, ConfigPartition.move_inf, h₁, hOrdZero, ← agree_off_sdiff]
 
 theorem StepsDisjointGenerated.move {g : RenamingGroup} {I I' : Finset CoordSlot} (h₁ : (agreeOn I').move g.1 = agreeOn I)
     (h₂ : (agreeOff I').move g.1 = agreeOff I) {y : W.M.F} (h : StepsDisjointGenerated W I' y) :
@@ -113,21 +113,21 @@ theorem StepsDisjointGenerated.mono {I J : Finset CoordSlot} {y : W.M.F} (h : St
 theorem StepsDisjointGenerated.g {I I' : Finset CoordSlot} {y : W.M.F} (h : StepsDisjointGenerated W I y) {g : RenamingGroup}
     (hg : Renaming g.1 I') (hd : Disjoint I I') : StepsDisjointGenerated W I (g • y) := by
   refine h.move ?_ (move_agree_off_of_disjoint hg hd)
-  rw [← Finset.union_sdiff_cancel_right hd, agree_on_sdiff, CoordIndex.move_sup,
+  rw [← Finset.union_sdiff_cancel_right hd, agree_on_sdiff, ConfigPartition.move_sup,
     (hg.mono Finset.subset_union_right).agreeOn_move.1, hg.agreeOn_move.2]
 
 theorem supported_of_steps_in_approx_closure {I : Finset CoordSlot} {y : W.M.F}
-    (h : ∀ t, y.step t ∈ W.M.approxClosure (supportedSteps PartitionPath.IsAdapted2 W.F I) Unit) : SupportedOn I y :=
+    (h : ∀ t, y.step t ∈ W.M.approxClosure (supportedSteps PartitionPath.IsFinitelyAdapted W.F I) Unit) : SupportedOn I y :=
   fun g _ hg hd => Filtration2.ext (funext fun t => by
     rw [smul_step]
     exact FiniteRankModel.app_eq_of_fix_generators (W.hActDim g Unit)
         (fun _ => move_supported_step_eq hg hd.symm) (h t))
 
-theorem supported_of_adapted_path {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (h : x.Adapted2 I) : SupportedOn I (W.F x) :=
+theorem supported_of_adapted_path {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (h : x.AdaptedTo I) : SupportedOn I (W.F x) :=
   supported_of_steps_in_approx_closure fun t => FiniteRankModel.generated_mem_approxClosure (.gen ⟨x, t, ⟨I, h⟩, h, rfl⟩)
 
 theorem exists_finite_support_generated {ι : Type} [Fintype ι] {S : W.M.Sub ι} (h : SubmoduleModel.Generated W.basicSubs ι S) :
-    ∃ I, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 W.F I) ι S := by
+    ∃ I, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted W.F I) ι S := by
   induction h with
   | gen hU => obtain ⟨x, a, ⟨I, hI⟩, rfl⟩ := hU; exact ⟨I, .gen ⟨x, a, ⟨I, hI⟩, hI, rfl⟩⟩
   | bot ι => exact ⟨∅, .bot ι⟩
@@ -147,7 +147,7 @@ theorem exists_generated_close {ι : Type} [Fintype ι] (S : W.M.Sub ι) {ε : �
 
 theorem exists_finite_generated_step_approx (y : W.M.F) {ε : ℝ} (hε : 0 < ε) : ∃ (I : Finset CoordSlot) (y' : W.M.F),
     dist y y' ≤ ε ∧ (Set.range y'.step).Finite ∧
-    ∀ t, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 W.F I) Unit (y'.step t) := by
+    ∀ t, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted W.F I) Unit (y'.step t) := by
   obtain ⟨z, hz, fin, cmFieldPropertiesProof⟩ := Metric.dense_iff.1
     (Filtration2.dense_finite_valued (𝒟 := {S | SubmoduleModel.Generated W.basicSubs Unit S}) (.gen W.top_mem_basicSubs) (.bot Unit)
       (fun _ ha _ => .sup ha) fun a _ => exists_generated_close a) y ε hε
@@ -158,11 +158,11 @@ theorem exists_finite_generated_step_approx (y : W.M.F) {ε : ℝ} (hε : 0 < ε
       .gen (supported_steps_mono (Finset.le_sup (Finset.mem_univ ⟨_, t, rfl⟩)) hU)⟩
 
 private theorem perm_image_agree_move {τ : ℕ → Equiv.Perm ℕ} (inv : Function.Involutive (permuteIndex τ))
-    (A : Finset CoordSlot) : CoordIndex.move (permuteSample τ) (agreeOn (A.image (permuteIndex τ))) = agreeOn A ∧
-      CoordIndex.move (permuteSample τ) (agreeOff (A.image (permuteIndex τ))) = agreeOff A := by
+    (A : Finset CoordSlot) : ConfigPartition.move (permuteSample τ) (agreeOn (A.image (permuteIndex τ))) = agreeOn A ∧
+      ConfigPartition.move (permuteSample τ) (agreeOff (A.image (permuteIndex τ))) = agreeOff A := by
   have point (ω : SampleDomain) (m : CoordSlot) : permuteSample τ ω (permuteIndex τ m) = ω m := by
     simp only [permuteSample, permuteIndex, Equiv.coe_fn_mk]; rw [Equiv.symm_apply_apply]; rfl
-  simp only [CoordIndex.move, Locality.permute_sample_symm_eq_of_involutive inv]
+  simp only [ConfigPartition.move, Locality.permute_sample_symm_eq_of_involutive inv]
   refine ⟨Setoid.ext fun ω ω' => ?_, Setoid.ext fun ω ω' => ?_⟩ <;>
     simp only [Setoid.comap_rel, PartitionPathRenaming.agree_on_iff, PartitionPathRenaming.agree_off_iff]
   · rw [Finset.forall_mem_image]; simp only [point]; rfl

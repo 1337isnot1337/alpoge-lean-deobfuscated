@@ -1,7 +1,7 @@
 /- Reading edition
-For midpoint-preserving maps into a complete CAT(0) space, distances between images of
-dyadic averages are bounded by the worst term. Orthogonal combinations then give
-Pythagorean norm identities and a 2^(−j/2) averaging bound.
+For midpoint-preserving maps into a complete CAT(0) space, bounds dyadic-average
+distances by the worst term. For pairwise orthogonal GramCombination terms, proves
+the Pythagorean identity and, under norm bound N, a sqrt((1/2)^j * N^2) shift bound.
 -/
 
 module
@@ -12,7 +12,7 @@ public import P.Auxiliary.M.MetricGramConesAndCombinations
 
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.DyadicAveraging
+namespace AuxiliaryTheory.GrowthScaleModels.DyadicAveraging
 
 theorem dist_dyadic_average_le_range {E E' B : Type*} [AddCommMonoid E] [Module ℝ≥0 E] [AddCommMonoid E'] [Module ℝ≥0 E']
     [MetricSpace B] [CompleteCATZeroSpace B] {f : E → B} {f' : E' → B}
@@ -44,17 +44,17 @@ theorem dist_dyadic_average_le {E E' B : Type*} [AddCommMonoid E] [Module ℝ≥
 variable {X : Type*} [GramCone X] {ι : Type*} [Fintype ι] {Γ : ι → ι → ℝ} (c : GramCombination X ι Γ)
 
 theorem norm_sq_comb_sum_of_orthogonal {κ : Type*} [Fintype κ] (b : κ → ι → ℝ≥0)
-    (trace_zero_on_real_span : Pairwise fun k l => pairing2 (c.comb (b k)) (c.comb (b l)) = 0) :
+    (hPairwiseOrth : Pairwise fun k l => pairing2 (c.comb (b k)) (c.comb (b l)) = 0) :
     norm2 (c.comb (∑ k, b k)) ^ 2 = ∑ k, norm2 (c.comb (b k)) ^ 2 := by
   have lin : ∀ a, pairing2 (c.comb (∑ k, b k)) (c.comb a) = ∑ k, pairing2 (c.comb (b k)) (c.comb a) := fun a => by
     simpa using c.gram_comb_sum_smul 1 b a
-  rw [GramCone.norm_sq_eq_weighted_step_sum, lin]
+  rw [GramCone.norm_sq_eq_gram_self, lin]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [GramCone.inner_comm, lin, GramCone.norm_sq_eq_weighted_step_sum]
-  exact Finset.sum_eq_single k (fun l _ hl => trace_zero_on_real_span hl) fun hk => absurd (Finset.mem_univ k) hk
+  rw [GramCone.inner_comm, lin, GramCone.norm_sq_eq_gram_self]
+  exact Finset.sum_eq_single k (fun l _ hl => hPairwiseOrth hl) fun hk => absurd (Finset.mem_univ k) hk
 
 theorem dist_comb_dyadic_average_le (j : ℕ) (a : ι → ℝ≥0) (b : Fin (2 ^ j) → ι → ℝ≥0) {N : ℝ}
-    (hN : ∀ l, norm2 (c.comb (b l)) ≤ N) (trace_zero_on_real_span : Pairwise fun k l => pairing2 (c.comb (b k)) (c.comb (b l)) = 0) :
+    (hN : ∀ l, norm2 (c.comb (b l)) ≤ N) (hPairwiseOrth : Pairwise fun k l => pairing2 (c.comb (b k)) (c.comb (b l)) = 0) :
     dist (c.comb a) (c.comb ((1 / 2 : ℝ≥0) ^ j • ∑ l, (a + b l))) ≤ √((1 / 2) ^ j * N ^ 2) := by
   have one : (1 / 2 : ℝ≥0) ^ j * ((2 ^ j : ℕ) : ℝ≥0) = 1 := by
     rw [Nat.cast_pow, ← mul_pow]
@@ -63,7 +63,7 @@ theorem dist_comb_dyadic_average_le (j : ℕ) (a : ι → ℝ≥0) (b : Fin (2 ^
     rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_add,
       ← Nat.cast_smul_eq_nsmul ℝ≥0, ← mul_smul, one, one_smul]
   have sum : norm2 (c.comb (∑ l, b l)) ^ 2 ≤ 2 ^ j * N ^ 2 := by
-    rw [norm_sq_comb_sum_of_orthogonal c b trace_zero_on_real_span]
+    rw [norm_sq_comb_sum_of_orthogonal c b hPairwiseOrth]
     refine (Finset.sum_le_sum fun l _ => pow_le_pow_left₀ dist_nonneg (hN l) 2).trans_eq ?_
     simp
   rw [split, c.weightedGeneratorSum_add, c.weighted_sum_smul]
@@ -74,4 +74,4 @@ theorem dist_comb_dyadic_average_le (j : ℕ) (a : ι → ℝ≥0) (b : Fin (2 ^
   rw [one_div, inv_pow]
   field_simp
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.DyadicAveraging
+end AuxiliaryTheory.GrowthScaleModels.DyadicAveraging

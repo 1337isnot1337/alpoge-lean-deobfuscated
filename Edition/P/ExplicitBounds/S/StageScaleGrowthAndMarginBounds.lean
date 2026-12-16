@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes positivity and geometric growth of stage scales, bounds their partial sums and
-tail budgets, and quantifies the separation between stage margins.
+For 1 ≤ k, derives 12x stageScale growth for j < s, partial-sum bounds, tailBudget
+≤ 2 / 3 for 0 < s and j ≤ s, and stageMargin_gap from errorScale k / k^2 ≤ 1 / 12.
 -/
 
 import P.ExplicitBounds.P.PrimeDefectBoundStatements
@@ -25,13 +25,13 @@ theorem errorScale_pos {k : ℕ} (hk : 1 ≤ k) : 0 < errorScale k := by
   have : (0 : ℝ) < k := Nat.cast_pos.2 hk
   unfold errorScale; positivity
 
-section PrimeDefects
+section DefectCoordSlot
 variable {ι κ φ : Type} {n s k : ℕ}
 
-theorem defectDepth_le (hn : 0 < n) (l : PrimeDefects ι κ φ s) : defectDepth ι κ φ n s l ≤ n := by
+theorem defectDepth_le (hn : 0 < n) (l : DefectCoordSlot ι κ φ s) : defectDepth ι κ φ n s l ≤ n := by
   unfold defectDepth; split <;> omega
 
-end PrimeDefects
+end DefectCoordSlot
 
 section PositiveDegree
 variable {k s : ℕ} (hk : 1 ≤ k)

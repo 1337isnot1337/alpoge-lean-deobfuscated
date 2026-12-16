@@ -24,7 +24,7 @@ theorem of_countable_embedding_extension (h : ∀ L : Subfield ℂ, Countable L 
 variable {x y : ℝ} {K L : IntermediateField ℚ ℂ} {d e : ℂ} {n : ℕ}
 theorem HasBoundedDegree.mono (h : HasBoundedDegree x K) (l : x ≤ y) : HasBoundedDegree y K := by
   exact ⟨h.1, h.2.trans (Real.exp_le_exp.2 l)⟩
-theorem HasBoundedDegree.o153732 (h : HasBoundedDegree x K) : 0 ≤ x := by
+theorem HasBoundedDegree.degreeBound_nonneg (h : HasBoundedDegree x K) : 0 ≤ x := by
   have := h.1
   exact Real.one_le_exp_iff.1 (le_trans (by exact_mod_cast finrank_pos) h.2)
 theorem coordinate_data_bot : HasBoundedDegree 0 ⊥ := by

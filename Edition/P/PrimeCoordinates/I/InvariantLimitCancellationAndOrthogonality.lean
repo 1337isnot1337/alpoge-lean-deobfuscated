@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes successor-reindexing invariance, first-moment preservation, and step
-cancellation for an equivariant filtration family and its limit base element, proving the
-base is orthogonal to all positive-index pair components.
+Successor reindexing and passage to the limit preserve the first moment.
+Cancellation at index 0 transfers with the pairing at 0. Cancellation at index 2
+forces cancellation and zero pairings for shifted admissible pairs.
 -/
 
 module
@@ -23,17 +23,17 @@ variable {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {X G : 
 
 omit [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] in
 theorem cancelsAt_of_defect_nonpos {i : ℕ} {z : M.F} (h : sectionMassDefect (G.f i) (G.h i) z ≤ 0) : G.cancelsAt i z :=
-  (isOpposite_f_h G i).cancels_of_le_either (neg_nonpos.1 h)
+  (isOpposite_f_h G i).cancelsOnSteps_of_nonneg_pairing_add (neg_nonpos.1 h)
 theorem action_reindexSucc_H_zero {g : finitaryGL p} {j : CoordSpace p} (hg : g.1 (e p 0) =
     j) : a.toFiltration3 (reindexHom p succEmbedding g) Φ.H₀ = Φ.H j := by
   rw [Φ.G_equivariant _ _ (e_ne_zero2 0), hg]
 theorem gram_H_of_reindexSucc_fixed {z : M.F} (hz : ∀ g, a.toFiltration3 (reindexHom p succEmbedding g) z =
     z) {j : CoordSpace p} (hj : j ≠ 0) :
     pairing2 (Φ.H j) z = pairing2 Φ.H₀ z := by
-  obtain ⟨g, hg⟩ := exists_move_weighted_copies hj
+  obtain ⟨g, hg⟩ := exists_finitaryGL_map_e_zero hj
   rw [← action_reindexSucc_H_zero Φ hg, ← gram_action2 a (reindexHom p succEmbedding g) Φ.H₀ z, hz]
 theorem norm_H_eq {j : CoordSpace p} (hj : j ≠ 0) : norm2 (Φ.H j) = norm2 Φ.H₀ := by
-  obtain ⟨g, hg⟩ := exists_move_weighted_copies hj
+  obtain ⟨g, hg⟩ := exists_finitaryGL_map_e_zero hj
   rw [← action_reindexSucc_H_zero Φ hg, normFromZero_action]
 theorem gram_H_base_eq_norm_sq {j : CoordSpace p} (hj : j ≠ 0) : pairing2 (Φ.H j) Φ.b = norm2 Φ.b ^ 2 :=
   (gram_H_of_reindexSucc_fixed Φ Φ.action_b_eq hj).trans (Φ.pairwise_H_basis.inner_limit_eq_norm_sq 0)
@@ -45,18 +45,18 @@ theorem gram_base_eq_gram_H_zero {z z' : M.F} (hz : ∀ g, a.toFiltration3 (rein
   have h₂ : pairing2 Φ.H₀ z' ≤ pairing2 Φ.b z' :=
     Φ.pairwise_H_basis.le_inner_limit_of_eventually (Eventually.of_forall fun n => (gram_H_of_reindexSucc_fixed Φ hz' (e_ne_zero2 n)).ge)
   linarith
-theorem firstMoment_base_eq_H_zero : Φ.b.mean2 = Φ.H₀.mean2 := by
-  have h : ∀ n, (Φ.H (e p n)).mean2 = Φ.H₀.mean2 := fun n => by
-    obtain ⟨g, hg⟩ := exists_move_weighted_copies (e_ne_zero2 (p := p) n)
+theorem firstMoment_base_eq_H_zero : Φ.b.firstMoment = Φ.H₀.firstMoment := by
+  have h : ∀ n, (Φ.H (e p n)).firstMoment = Φ.H₀.firstMoment := fun n => by
+    obtain ⟨g, hg⟩ := exists_finitaryGL_map_e_zero (e_ne_zero2 (p := p) n)
     rw [← action_reindexSucc_H_zero Φ hg, firstMoment_action]
-  have key : ∀ c : ℝ, c * Φ.H₀.mean2 ≤ c * Φ.b.mean2 := fun c => by
+  have key : ∀ c : ℝ, c * Φ.H₀.firstMoment ≤ c * Φ.b.firstMoment := fun c => by
     rw [← Filtration2.inner_const_left c Φ.b, inner_comm]
     exact Φ.pairwise_H_basis.le_inner_limit_of_eventually (Eventually.of_forall fun n => by rw [inner_comm,
         Filtration2.inner_const_left, h n])
   linarith [key 1, key (-1)]
 
 theorem cancelsAt_zero_H (h : G.cancelsAt 0 Φ.H₀) {j : CoordSpace p} (hj : j ≠ 0) : G.cancelsAt 0 (Φ.H j) := by
-  obtain ⟨g, hg⟩ := exists_move_weighted_copies hj
+  obtain ⟨g, hg⟩ := exists_finitaryGL_map_e_zero hj
   have := cancelsOnSteps_action a (reindexHom p succEmbedding g) h
   rwa [action_reindexSucc_f_zero, action_reindexSucc_h_zero, action_reindexSucc_H_zero Φ hg] at this
 theorem cancelsAt_zero_base (h : G.cancelsAt 0 Φ.H₀) : G.cancelsAt 0 Φ.b :=
@@ -64,9 +64,9 @@ theorem cancelsAt_zero_base (h : G.cancelsAt 0 Φ.H₀) : G.cancelsAt 0 Φ.b :=
       (Eventually.of_forall fun n => cancelsAt_zero_H Φ h (e_ne_zero2 n))
 theorem gram_base_f_zero_eq (h : G.cancelsAt 0 Φ.H₀) : pairing2 Φ.b (G.f 0) = pairing2 Φ.H₀ (G.f 0) :=
   gram_base_eq_gram_H_zero Φ (action_reindexSucc_f_zero G) (action_reindexSucc_h_zero G)
-      ((isOpposite_f_h G 0).inner_add_inner_nonpos _) ((isOpposite_f_h G 0).admissible_of_choice h)
+      ((isOpposite_f_h G 0).inner_add_inner_nonpos _) ((isOpposite_f_h G 0).pairingSumZero_of_cancelsOnSteps h)
 
-section AvoidsZeroDirection
+section CancelsAtTwo
 variable (h : G.cancelsAt 2 Φ.H₀)
 include h
 theorem cancelsOnSteps_and_gram_H_eq_h_two {j v : CoordSpace p} {ψ : CoordDual p} (hj : j ≠ 0) (hψ :
@@ -111,6 +111,6 @@ theorem gram_base_F_H_succ_eq_zero {v : CoordSpace p} {ψ : CoordDual p} (hψ : 
   exact ⟨neg_eq_zero.1 h₂.symm, rfl⟩
 theorem gram_base_f_h_succ_eq_zero (i : ℕ) : pairing2 Φ.b (G.f (i + 1)) = 0 ∧ pairing2 Φ.b (G.h (i + 1)) = 0 := by
   simpa using gram_base_F_H_succ_eq_zero Φ h (v := e p i) (admissible_coordForm i) (by simp)
-end AvoidsZeroDirection
+end CancelsAtTwo
 
 end AuxiliaryTheory.PrimeCoordinates.ResidualDecomposition

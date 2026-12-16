@@ -13,13 +13,13 @@ namespace ArithmeticCore.EffectiveDerivationBounds.HasBoundedGaussianWitness
 open StatementData
 
 def logDerivMatrix3 (P : Pair) (v : Fin P.n → P.K) : Matrix (Fin P.n) (Fin P.n) P.K :=
-  Matrix.of fun l j => P.shiftDerivation j (v l) / v l
+  Matrix.of fun l j => P.basisOfQDerivations j (v l) / v l
 
 def dualLogDerivation (P : Pair) (v : Fin P.n → P.K) (i : Fin P.n) : Derivation ℚ P.K P.K :=
-  ∑ j, (logDerivMatrix3 P v)⁻¹ j i • P.shiftDerivation j
+  ∑ j, (logDerivMatrix3 P v)⁻¹ j i • P.basisOfQDerivations j
 
 theorem dual_log_derivation_apply (P : Pair) (v : Fin P.n → P.K) (i : Fin P.n) (w : P.K) :
-    dualLogDerivation P v i w = ∑ j, (logDerivMatrix3 P v)⁻¹ j i * P.shiftDerivation j w := by
+    dualLogDerivation P v i w = ∑ j, (logDerivMatrix3 P v)⁻¹ j i * P.basisOfQDerivations j w := by
   rw [dualLogDerivation, ← Derivation.coeFnAddMonoidHom_apply, map_sum, Finset.sum_apply]
   simp
 
@@ -42,11 +42,11 @@ theorem log_jacobian_update (P : Pair) (v : Fin P.n → P.K) (hWitness : P.logJa
     P.logJacobian2 (Function.update v i w) = dualLogDerivation P v i w / w * P.logJacobian2 v := by
   have hu : IsUnit (logDerivMatrix3 P v).det := isUnit_iff_ne_zero.2 hWitness
   set c : Fin P.n → P.K := fun l => dualLogDerivation P v l w / w
-  have hc : c = Matrix.vecMul (fun j => P.shiftDerivation j w / w) (logDerivMatrix3 P v)⁻¹ := by
+  have hc : c = Matrix.vecMul (fun j => P.basisOfQDerivations j w / w) (logDerivMatrix3 P v)⁻¹ := by
     funext l
     simp only [c, Matrix.vecMul, dotProduct, dual_log_derivation_apply, Finset.sum_div]
     exact Finset.sum_congr rfl fun j _ => by ring
-  have hFunEq : (fun j => P.shiftDerivation j w / w) = ∑ l, c l • logDerivMatrix3 P v l := by
+  have hFunEq : (fun j => P.basisOfQDerivations j w / w) = ∑ l, c l • logDerivMatrix3 P v l := by
     have h : ∑ l, c l • logDerivMatrix3 P v l = Matrix.vecMul c (logDerivMatrix3 P v) := by
       funext j
       simp [Matrix.vecMul, dotProduct, Finset.sum_apply]

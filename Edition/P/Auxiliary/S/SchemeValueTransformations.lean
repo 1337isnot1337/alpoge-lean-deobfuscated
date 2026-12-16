@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the weighted scheme value under compatible matrix multiplication and proves
-invariance under path renaming in sums and compensated column scaling.
+Bounds weighted scheme values under compatible matrix transforms for j ≥ |I| and nonzero matrices.
+Proves sum-renaming and column-scaling invariance under the respective valuation hypotheses.
 -/
 
 module
@@ -29,38 +29,38 @@ private def matrixTransformCoeff (p : Matrix ρ' ρ ℤ) (q : Matrix κ κ' ℤ)
 
 omit [Fintype ρ] [Fintype κ] [Fintype κ'] in
 open Classical in
-private theorem prod_matrix_transform_coeff {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} (p : Matrix ρ' ρ ℤ) (q : Matrix κ κ' ℤ)
-    (hq : ∀ i i', q i i' ≠ 0 → s.x i = s'.x i') (m₀ : κ') (r : ρ) (i : κ) (ω : CMFieldProperties2 I j) (m : κ')
+private theorem prod_matrix_transform_coeff {s : PathScheme BinaryIndex ρ κ} {s' : PathScheme BinaryIndex ρ' κ'} (p : Matrix ρ' ρ ℤ) (q : Matrix κ κ' ℤ)
+    (hq : ∀ i i', q i i' ≠ 0 → s.x i = s'.x i') (m₀ : κ') (r : ρ) (i : κ) (ω : BalancedWord I j) (m : κ')
     (x : SchemeVertex E → SchemeAlphabet ρ' κ' I j) :
-    ∏ v, matrixTransformCoeff p q v (x v) (schemeAssignment s I E j r i ω v, if v ∈ base_proof E then m else m₀) =
+    ∏ v, matrixTransformCoeff p q v (x v) (schemeAssignment s I E j r i ω v, if v ∈ nontrueVertices E then m else m₀) =
       ∑ r', if x = schemeAssignment s' I E j r' m ω then p r' r * q i m else 0 := by
-  have ho : matrixTransformCoeff p q (E := E) (.inl false) (x (.inl false)) ((.inl i, ω.component2 ⊥), m) =
-      if x (.inl false) = (.inl m, ω.component2 ⊥) then q i m else 0 := rfl
+  have ho : matrixTransformCoeff p q (E := E) (.inl false) (x (.inl false)) ((.inl i, ω.classWord ⊥), m) =
+      if x (.inl false) = (.inl m, ω.classWord ⊥) then q i m else 0 := rfl
   rcases eq_or_ne (q i m) 0 with h0 | h0
-  · rw [prod_eq_zero (mem_univ (.inl false)) (by simp [schemeAssignment, base_proof, ho, h0])]
+  · rw [prod_eq_zero (mem_univ (.inl false)) (by simp [schemeAssignment, nontrueVertices, ho, h0])]
     simp [h0]
   by_cases hx : ∃ r', x = schemeAssignment s' I E j r' m ω
   · obtain ⟨r', rfl⟩ := hx
-    refine Eq.trans ?_ (sum_eq_single r' (fun _ _ h => ite_eq_right fun e => h (SchemeSliceEstimates.scheme_labels_injective e).1.symm)
+    refine Eq.trans ?_ (sum_eq_single r' (fun _ _ h => ite_eq_right fun e => h (SchemeSliceEstimates.schemeAssignment_injective e).1.symm)
       (by simp)).symm
-    simp [Fintype.prod_sum_type, schemeAssignment, base_proof, matrixTransformCoeff, hq i m h0]
+    simp [Fintype.prod_sum_type, schemeAssignment, nontrueVertices, matrixTransformCoeff, hq i m h0]
   · refine Eq.trans ?_ (sum_eq_zero fun r' _ => ite_eq_right fun e => hx ⟨r', e⟩).symm
     by_contra hNonzero
     have h := fun v => prod_ne_zero_iff.1 hNonzero v (mem_univ v)
-    obtain ⟨r', hr'⟩ : ∃ r', x (.inl true) = (.inr r', ω.component2 ⊥) := by
+    obtain ⟨r', hr'⟩ : ∃ r', x (.inl true) = (.inr r', ω.classWord ⊥) := by
       have ht := h (.inl true)
       rcases hx' : x (.inl true) with ⟨a | r', l⟩ <;> simp [hx', schemeAssignment, matrixTransformCoeff] at ht
       exact ⟨r', by rw [ht.1]⟩
     refine hx ⟨r', funext ?_⟩
     rintro ((_ | _) | a)
-    · exact (by simpa [schemeAssignment, base_proof, ho] using h (.inl false) : _ ∧ _).1
+    · exact (by simpa [schemeAssignment, nontrueVertices, ho] using h (.inl false) : _ ∧ _).1
     · exact hr'
-    · simpa [schemeAssignment, base_proof, matrixTransformCoeff, hq i m h0] using h (.inr a)
+    · simpa [schemeAssignment, nontrueVertices, matrixTransformCoeff, hq i m h0] using h (.inr a)
 
-theorem scheme_value_le_of_matrix_transform {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} (p : Matrix ρ' ρ ℤ) (q : Matrix κ κ' ℤ)
-    (hWitness : s'.v = p * s.v * q) (hq : ∀ i i', q i i' ≠ 0 → s.x i = s'.x i' ∧ s'.β i' ≤ s.β i) (hs : s.v ≠ 0)
+theorem scheme_value_le_of_matrix_transform {s : PathScheme BinaryIndex ρ κ} {s' : PathScheme BinaryIndex ρ' κ'} (p : Matrix ρ' ρ ℤ) (q : Matrix κ κ' ℤ)
+    (hMatEq : s'.v = p * s.v * q) (hq : ∀ i i', q i i' ≠ 0 → s.x i = s'.x i' ∧ s'.β i' ≤ s.β i) (hs : s.v ≠ 0)
     (hs' : s'.v ≠ 0) (hj : #I ≤ j) :
-    weightedSchemeValue φ s' I j ≤ weightedSchemeValue φ s I j + φ.g (base_proof E) * Real.log (Fintype.card κ') := by
+    weightedSchemeValue φ s' I j ≤ weightedSchemeValue φ s I j + φ.g (nontrueVertices E) * Real.log (Fintype.card κ') := by
   classical
   obtain ⟨⟨-, m₀, -⟩, -⟩ := exists_nonzero_scheme_coefficient (E := E) hs' hj
   rw [← replicated_scheme_value φ false_mem_nontrue_vertices m₀ hs hj, weightedSchemeValue, ← scheme_labeled_val_eq]
@@ -74,7 +74,7 @@ theorem scheme_value_le_of_matrix_transform {s : Scheme2 BinaryIndex ρ κ} {s' 
     simp [schemeLabeledTensor]
   · rintro ⟨r', m, ω⟩
     have h : s'.v r' m = ∑ r, ∑ i, p r' r * q i m * s.v r i := by
-      simp only [hWitness, Matrix.mul_apply, sum_mul, mul_right_comm _ (s.v _ _)]
+      simp only [hMatEq, Matrix.mul_apply, sum_mul, mul_right_comm _ (s.v _ _)]
       exact sum_comm
     refine Eq.trans ?_ (Fintype.sum_prod_type _).symm
     refine Eq.trans ?_ (Fintype.sum_prod_type _).symm
@@ -100,22 +100,22 @@ theorem scaled_path_log_count_move {g : Equiv.Perm (Config BinaryIndex)} (hg : R
   obtain ⟨e, he⟩ := exists_word_equiv_of_renaming hg j
   simp only [scaledPathLogCount, logClassWordCount, PartitionPath.move, card_image_eq_of_equiv_fibers e (he _)]
 
-theorem scheme_value_sum_rename_left (s : Scheme2 BinaryIndex ρ κ) (s' : Scheme2 BinaryIndex ρ' κ') {g : Equiv.Perm (Config BinaryIndex)} (hg : Renaming g I)
+theorem scheme_value_sum_rename_left (s : PathScheme BinaryIndex ρ κ) (s' : PathScheme BinaryIndex ρ' κ') {g : Equiv.Perm (Config BinaryIndex)} (hg : Renaming g I)
     (hs : s.v ≠ 0 ∨ s'.v ≠ 0) (hj : #I ≤ j) :
-    weightedSchemeValue φ ((s.mapPaths (PartitionPath.move g)).sum2 s') I j = weightedSchemeValue φ (s.sum2 s') I j := by
-  have := CMFieldProperties2.nonempty_of_card_le2 hj
+    weightedSchemeValue φ ((s.mapPaths (PartitionPath.move g)).directSum s') I j = weightedSchemeValue φ (s.directSum s') I j := by
+  have := BalancedWord.nonempty_of_card_le2 hj
   obtain ⟨e, he⟩ := exists_word_equiv_of_renaming hg j
   have hNonzero : (∃ r i, s.v r i ≠ 0) ∨ ∃ u, (schemeLabeledTensor s' I E j).c u ≠ 0 :=
     hs.imp (fun h => (Function.ne_iff.1 h).imp fun _ => Function.ne_iff.1) fun h => exists_nonzero_scheme_coefficient h hj
   rw [weightedSchemeValue, weightedSchemeValue, scheme_sum_value_eq_relation_value φ s s' hj hNonzero, scheme_sum_value_eq_relation_value φ (s.mapPaths _) s' hj hNonzero]
-  simp only [Scheme2.mapPaths, scaled_path_log_count_move hg]
+  simp only [PathScheme.mapPaths, scaled_path_log_count_move hg]
   refine (ValueContext.relation_value_eq_of_equiv _ e ?_ _).symm
   rintro (_ | q) a b
   · exact e.injective.eq_iff
   · exact he ..
 
 section scaleColumn
-variable [DecidableEq κ] (s : Scheme2 BinaryIndex ρ κ) (i : κ) (a : ℤ) (c : ℝ)
+variable [DecidableEq κ] (s : PathScheme BinaryIndex ρ κ) (i : κ) (a : ℤ) (c : ℝ)
 
 open Classical in
 private theorem scheme_tensor_scale_column (z : SchemeVertex E → SchemeAlphabet ρ κ I j) :
@@ -124,24 +124,24 @@ private theorem scheme_tensor_scale_column (z : SchemeVertex E → SchemeAlphabe
   refine sum_congr rfl fun r _ => sum_congr rfl fun i' _ => sum_congr rfl fun ω _ => ?_
   by_cases h : z = schemeAssignment s I E j r i' ω
   · rw [ite_eq_left (by exact h), ite_eq_left h, h]
-    by_cases hi : i' = i <;> simp [Scheme2.scaleColumn, schemeAssignment, hi]
+    by_cases hi : i' = i <;> simp [PathScheme.scaleColumn, schemeAssignment, hi]
   · rw [ite_eq_right (by exact h), ite_eq_right h, mul_zero]
 
 private theorem scheme_slice_scale_column (n : ℕ) (τ : SchemeVertex E → κ ⊕ ρ → ℕ) :
-    typeModel (s.scaleColumn i a c) I E j n τ = (a : ℚ) ^ colCount τ i • typeModel s I E j n τ := by
+    schemeSlice (s.scaleColumn i a c) I E j n τ = (a : ℚ) ^ colCount τ i • schemeSlice s I E j n τ := by
   funext z
   rw [Pi.smul_apply, smul_eq_mul]
-  by_cases hz : ∀ v, left_independent_input_proof (fun a : SchemeAlphabet ρ κ I j => a.1) (z v) = τ v
-  · rw [typeModel, typeModel, slice_eq_pow_of_counts_eq _ _ hz, slice_eq_pow_of_counts_eq _ _ hz, colCount, ← hz]
-    simp only [scale2, scheme_tensor_scale_column, prod_mul_distrib, prod_ite, prod_const, one_pow, mul_one, left_independent_input_proof]
+  by_cases hz : ∀ v, labelCount (fun a : SchemeAlphabet ρ κ I j => a.1) (z v) = τ v
+  · rw [schemeSlice, schemeSlice, slice_eq_pow_of_counts_eq _ _ hz, slice_eq_pow_of_counts_eq _ _ hz, colCount, ← hz]
+    simp only [tensorPow, scheme_tensor_scale_column, prod_mul_distrib, prod_ite, prod_const, one_pow, mul_one, labelCount]
     congr
-  · rw [typeModel, typeModel, slice_eq_zero_of_counts_ne _ _ hz, slice_eq_zero_of_counts_ne _ _ hz, mul_zero]
+  · rw [schemeSlice, schemeSlice, slice_eq_zero_of_counts_ne _ _ hz, slice_eq_zero_of_counts_ne _ _ hz, mul_zero]
 
 private theorem frequency_weight_scale_column (τ : SchemeVertex E → κ ⊕ ρ → ℕ) :
     frequencyWeight (Λ := fun _ => κ ⊕ ρ) (typeWeights (s.scaleColumn i a c) I E j) τ =
       frequencyWeight (Λ := fun _ => κ ⊕ ρ) (typeWeights s I E j) τ + c * colCount τ i := by
   have h (i' : κ) : (s.scaleColumn i a c).β i' = s.β i' + if i' = i then c else 0 := by
-    by_cases hi : i' = i <;> simp [Scheme2.scaleColumn, hi]
+    by_cases hi : i' = i <;> simp [PathScheme.scaleColumn, hi]
   have hx : (s.scaleColumn i a c).x = s.x := rfl
   simp [frequencyWeight, Fintype.sum_sum_type, typeWeights, h, hx, add_sub_right_comm, add_mul, sum_add_distrib]
 
@@ -150,11 +150,11 @@ theorem scheme_value_scale_column (ha : a ≠ 0)
       φ.val ((a : ℚ) • T) = φ.val T - 1) (hs : s.v ≠ 0) (hs' : (s.scaleColumn i a 1).v ≠ 0) (hj : #I ≤ j) :
     weightedSchemeValue φ (s.scaleColumn i a 1) I j = weightedSchemeValue φ s I j := by
   have ha' : (a : ℚ) ≠ 0 := Int.cast_ne_zero.2 ha
-  have hNonzero (n τ) : typeModel (s.scaleColumn i a 1) I E j n τ ≠ 0 ↔ typeModel s I E j n τ ≠ 0 := by
+  have hNonzero (n τ) : schemeSlice (s.scaleColumn i a 1) I E j n τ ≠ 0 ↔ schemeSlice s I E j n τ ≠ 0 := by
     rw [scheme_slice_scale_column, smul_ne_zero_iff, and_iff_right (pow_ne_zero _ ha')]
-  have hShiftEq (n τ) (hτ : typeModel s I E j n τ ≠ 0) :
-      φ.val (typeModel (s.scaleColumn i a 1) I E j n τ) + frequencyWeight (Λ := fun _ => κ ⊕ ρ) (typeWeights (s.scaleColumn i a 1) I E j) τ =
-        φ.val (typeModel s I E j n τ) + frequencyWeight (Λ := fun _ => κ ⊕ ρ) (typeWeights s I E j) τ := by
+  have hShiftEq (n τ) (hτ : schemeSlice s I E j n τ ≠ 0) :
+      φ.val (schemeSlice (s.scaleColumn i a 1) I E j n τ) + frequencyWeight (Λ := fun _ => κ ⊕ ρ) (typeWeights (s.scaleColumn i a 1) I E j) τ =
+        φ.val (schemeSlice s I E j n τ) + frequencyWeight (Λ := fun _ => κ ⊕ ρ) (typeWeights s I E j) τ := by
     rw [scheme_slice_scale_column, frequency_weight_scale_column, val_pow_smul_eq_sub φ ha' h hτ]
     ring
   rw [weightedSchemeValue, weightedSchemeValue, typeWeights_eq_fst, typeWeights_eq_fst]

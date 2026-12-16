@@ -1,6 +1,6 @@
 /- Reading edition
-Encodes selected indices by rank and proves that summing the matched tensor over auxiliary
-assignments yields a product choosing one of two factors at each index.
+If |S| ≤ |J'|, cd is injective below |J'|, portValue is injective, and E₀ 0 = E₁
+0 = 1, summing rank-matched combinedTensor gives a product of R₁ or R₀ sums by S.
 -/
 
 module
@@ -21,7 +21,7 @@ set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-namespace IntervalModel
+namespace RankSelection
 variable [Val] {J J' CodeBit P Y W₀ W₁ : Type} [Fintype J] [Fintype J']
 
 def slotNumber (j : J') : ℕ := Fintype.equivFin J' j
@@ -32,10 +32,10 @@ lemma exists_slotNumber_eq {n : ℕ} (h : n < card J') : ∃ j : J', slotNumber 
   ⟨(Fintype.equivFin J').symm ⟨n, h⟩, by simp [slotNumber]⟩
 
 def sourceRankCode (cd : ℕ → CodeBit → F) (S : J → Prop) (j : J) : Bool ⊕ CodeBit → F :=
-  Sum.elim (fun b => cond b (indicator2 (S j)) 0) (cd (growthRate S j))
+  Sum.elim (fun b => cond b (indicator2 (S j)) 0) (cd (selectedRank S j))
 def targetRankCode (cd : ℕ → CodeBit → F) (S : J → Prop) (j : J') : Bool ⊕ CodeBit → F :=
-  Sum.elim (fun b => cond b (indicator2 (slotNumber j < dist_sq_le_of_segment S)) 1) (cd (slotNumber j))
-def IsIntervalEncoding (cd : ℕ → CodeBit → F) (c : J → Bool ⊕ CodeBit → F) (c' : J' → Bool ⊕ CodeBit → F) : Prop :=
+  Sum.elim (fun b => cond b (indicator2 (slotNumber j < activeCount S)) 1) (cd (slotNumber j))
+def IsRankEncoding (cd : ℕ → CodeBit → F) (c : J → Bool ⊕ CodeBit → F) (c' : J' → Bool ⊕ CodeBit → F) : Prop :=
   c = sourceRankCode cd (fun j => c j (.inl true) = 1) ∧ c' = targetRankCode cd fun j => c j (.inl true) = 1
 def RankMatching (c : J → Bool ⊕ CodeBit → F) (c' : J' → Bool ⊕ CodeBit → F) (v : J → Y) (v' : J' → Y) : Prop :=
   TaggedPairing (fun i => Sum.elim c c' i (.inl true) = 1) (fun i => Sum.elim c c' i (.inl false))
@@ -44,18 +44,18 @@ def RankMatching (c : J → Bool ⊕ CodeBit → F) (c' : J' → Bool ⊕ CodeBi
 variable {cd : ℕ → CodeBit → F} {S : J → Prop}
 
 lemma valid_codes_and_selection_iff (c : J → Bool ⊕ CodeBit → F) (c' : J' → Bool ⊕ CodeBit → F) :
-    IsIntervalEncoding cd c c' ∧ (∀ j, c j (.inl true) = 1 ↔ S j) ↔ c = sourceRankCode cd S ∧ c' = targetRankCode cd S := by
+    IsRankEncoding cd c c' ∧ (∀ j, c j (.inl true) = 1 ↔ S j) ↔ c = sourceRankCode cd S ∧ c' = targetRankCode cd S := by
   constructor
   · rintro ⟨h, e⟩
-    rwa [IsIntervalEncoding, funext fun j => propext (e j)] at h
+    rwa [IsRankEncoding, funext fun j => propext (e j)] at h
   · rintro ⟨rfl, rfl⟩
     have e : ∀ j, sourceRankCode cd S j (.inl true) = 1 ↔ S j := fun j => indicator_eq_one_iff
-    exact ⟨by rw [IsIntervalEncoding, funext fun j => propext (e j)]; exact ⟨rfl, rfl⟩, e⟩
+    exact ⟨by rw [IsRankEncoding, funext fun j => propext (e j)]; exact ⟨rfl, rfl⟩, e⟩
 
-lemma rankMatching_iff (hS : dist_sq_le_of_segment S ≤ card J') (hcd : ∀ a < card J', ∀ b < card J', cd a = cd b → a = b) (v : J → Y)
+lemma rankMatching_iff (hS : activeCount S ≤ card J') (hcd : ∀ a < card J', ∀ b < card J', cd a = cd b → a = b) (v : J → Y)
     (v' : J' → Y) : RankMatching (sourceRankCode cd S) (targetRankCode cd S) v v' ↔ ∀ j j', S j →
-        growthRate S j = slotNumber j' → v j = v' j' := by
-  have lt : ∀ j, S j → growthRate S j < card J' := fun j h => (rank_lt_card h).trans_le hS
+        selectedRank S j = slotNumber j' → v j = v' j' := by
+  have lt : ∀ j, S j → selectedRank S j < card J' := fun j h => (rank_lt_card h).trans_le hS
   simp only [RankMatching, TaggedPairing, Sum.forall, Sum.exists, Sum.elim_inl, Sum.elim_inr, sourceRankCode,
       targetRankCode, cond, indicator_eq_one_iff]
   constructor
@@ -76,20 +76,20 @@ lemma rankMatching_iff (hS : dist_sq_le_of_segment S ≤ card J') (hcd : ∀ a <
       · exact .inr (congrArg _ (rank_injective b' b ((hcd _ (slotNumber_lt_card j') _ (lt i b') t).symm.trans e.symm)))
       · exact .inl (congrArg _ (eq_of_slotNumber_eq (hcd _ (slotNumber_lt_card j') _ (slotNumber_lt_card i) t).symm))
 
-lemma sum_rank_matched_product [Fintype Y] [Zero Y] (hS : dist_sq_le_of_segment S ≤ card J') (p : J → Y) (V : Y → LaurentPoly) :
-    ∑ y : J' → Y, indicator2 (∀ j j', S j → growthRate S j = slotNumber j' → p j = y j') *
-      ∏ j', (if slotNumber j' < dist_sq_le_of_segment S then V (y j') else indicator2 (y j' = 0)) = ∏ j, if S j then V (p j) else 1 := by
-  have one : ∀ j' : J', ∑ v : Y, indicator2 (∀ j, S j → growthRate S j = slotNumber j' → p j = v) *
-      (if slotNumber j' < dist_sq_le_of_segment S then V v else indicator2 (v = 0)) =
+lemma sum_rank_matched_product [Fintype Y] [Zero Y] (hS : activeCount S ≤ card J') (p : J → Y) (V : Y → LaurentPoly) :
+    ∑ y : J' → Y, indicator2 (∀ j j', S j → selectedRank S j = slotNumber j' → p j = y j') *
+      ∏ j', (if slotNumber j' < activeCount S then V (y j') else indicator2 (y j' = 0)) = ∏ j, if S j then V (p j) else 1 := by
+  have one : ∀ j' : J', ∑ v : Y, indicator2 (∀ j, S j → selectedRank S j = slotNumber j' → p j = v) *
+      (if slotNumber j' < activeCount S then V v else indicator2 (v = 0)) =
       (selectByRank S (slotNumber j')).elim 1 fun j => if S j then V (p j) else 1 := fun j' => by
     rcases e : selectByRank S (slotNumber j') with _ | j
     · have h := select_by_rank_eq_none_iff.1 e
-      have : ∀ v, ∀ j, S j → growthRate S j = slotNumber j' → p j = v := fun v j a b => absurd (rank_lt_card a) (b ▸ h.not_gt)
+      have : ∀ v, ∀ j, S j → selectedRank S j = slotNumber j' → p j = v := fun v j a b => absurd (rank_lt_card a) (b ▸ h.not_gt)
       simpa [bool_indicator_of_true (this _), h.not_gt] using sum_indicator_eq_mul_right (K := LaurentPoly) (0 : Y) fun _ => 1
     · obtain ⟨a, b⟩ := select_by_rank_eq_some_iff.1 e
-      have : ∀ v, (∀ i, S i → growthRate S i = slotNumber j' → p i = v) ↔ p j = v := fun v =>
+      have : ∀ v, (∀ i, S i → selectedRank S i = slotNumber j' → p i = v) ↔ p j = v := fun v =>
         ⟨fun h => h j a b, fun h i a' b' => by rwa [rank_injective a' a (b'.trans b.symm)]⟩
-      have l : slotNumber j' < dist_sq_le_of_segment S := b ▸ rank_lt_card a
+      have l : slotNumber j' < activeCount S := b ▸ rank_lt_card a
       simp [this, l, a]
   rw [← prod_option_elim_of_unique_fibers (fun j' : J' => selectByRank S (slotNumber j')) _ fun j h => ?_]
   · simp only [← one, ← sum_prod_pi]
@@ -122,11 +122,11 @@ lemma sum_selectedFactor_mul (expression : (P ⊕ W₀ → F) → LaurentPoly) {
 def combinedTensor (cd : ℕ → CodeBit → F) (R₀ : (P ⊕ W₀ → F) → LaurentPoly) (R₁ : (P ⊕ W₁ → F) → LaurentPoly) (S : J →
     Prop) (p : J → P → F)
     (c : J → Bool ⊕ CodeBit → F) (c' : J' → Bool ⊕ CodeBit → F) (y : J' → P → F) (w : J → W₀ → F) (w' : J' → W₁ → F) : LaurentPoly :=
-  indicator2 (IsIntervalEncoding cd c c') * ((∏ j, indicator2 (c j (.inl true) = 1 ↔
+  indicator2 (IsRankEncoding cd c c') * ((∏ j, indicator2 (c j (.inl true) = 1 ↔
       S j) * unselectedFactor R₀ (c j (.inl true)) (p j) (w j)) *
     ∏ j', selectedFactor R₁ (c' j' (.inl true)) (y j') (w' j'))
 
-theorem sum_combinedTensor_eq_product (hS : dist_sq_le_of_segment S ≤ card J') (hcd : ∀ a < card J', ∀ b < card J', cd a = cd b → a = b)
+theorem sum_combinedTensor_eq_product (hS : activeCount S ≤ card J') (hcd : ∀ a < card J', ∀ b < card J', cd a = cd b → a = b)
     (R₀ : (P ⊕ W₀ → F) → LaurentPoly) (R₁ : (P ⊕ W₁ → F) → LaurentPoly) {E₀ : (W₀ → F) → LaurentPoly} {E₁ : (W₁ →
         F) → LaurentPoly} (h₀ : E₀ 0 = 1)
     (h₁ : E₁ 0 = 1) {portValue : (P → F) → Y} (hp : portValue.Injective) (p : J → P → F) :
@@ -151,6 +151,6 @@ theorem sum_combinedTensor_eq_product (hS : dist_sq_le_of_segment S ≤ card J')
   rw [sum_rank_matched_product hS p fun v => ∑ w, R₁ (Sum.elim v w) * E₁ w, ← prod_mul_distrib]
   exact prod_congr rfl fun j _ => by split_ifs <;> simp
 
-end IntervalModel
+end RankSelection
 end
 end AuxiliaryTheory.SignedSumProduct

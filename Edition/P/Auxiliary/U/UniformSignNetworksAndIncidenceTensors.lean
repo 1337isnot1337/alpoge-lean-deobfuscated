@@ -1,6 +1,6 @@
 /- Reading edition
-Defines sign networks with a common edge alphabet, proves closure under sums on connected
-graphs, and realizes signed applications of incidence tensor powers.
+Defines IsUniformSignNetwork and incidenceDiagonal, proves sum closure on connected
+graphs with an edge, and represents signedLocalApply on diagonal powers as networks.
 -/
 
 module
@@ -17,15 +17,15 @@ namespace AuxiliaryTheory.FourPointObstruction.ExpansionBounds
 open SignedSumProduct
 
 variable {V P Y Y' : Type} [Fintype V] [DecidableEq V] [Fintype P] [DecidableEq P] [Fintype Y] [Fintype Y']
-  {CellSide : V → Type} {en : P → Bool → V}
+  {VertexInput : V → Type} {en : P → Bool → V}
 
-def IsUniformSignNetwork (en : P → Bool → V) (Y : Type) [Fintype Y] (t : (∀ v, CellSide v) → ℤ) : Prop :=
-  ∃ A : ∀ v, CellSide v → (P → Y) → SignType,
+def IsUniformSignNetwork (en : P → Bool → V) (Y : Type) [Fintype Y] (t : (∀ v, VertexInput v) → ℤ) : Prop :=
+  ∃ A : ∀ v, VertexInput v → (P → Y) → SignType,
     (∀ v x y y', (∀ p, (∃ b, en p b = v) → y p = y' p) → A v x y = A v x y') ∧
     ∀ x, t x = ∑ y : P → Y, ∏ v, (A v (x v) y : ℤ)
 
 omit [DecidableEq V] in
-theorem IsUniformSignNetwork.of_card_eq2 {t : (∀ v, CellSide v) → ℤ} (h : IsUniformSignNetwork en Y t) (hY :
+theorem IsUniformSignNetwork.of_card_eq2 {t : (∀ v, VertexInput v) → ℤ} (h : IsUniformSignNetwork en Y t) (hY :
     Fintype.card Y' = Fintype.card Y) :
     IsUniformSignNetwork en Y' t := by
   obtain ⟨A, hA, ht⟩ := h
@@ -34,16 +34,16 @@ theorem IsUniformSignNetwork.of_card_eq2 {t : (∀ v, CellSide v) → ℤ} (h : 
   rw [ht]
   exact (Fintype.sum_equiv (Equiv.arrowCongr (Equiv.refl P) e) _ _ fun y => rfl).symm
 
-theorem sign_network_iff_uniform {l : ℕ} {t : (∀ v, CellSide v) → ℤ} : IsSignNetwork en (fun _ => l) t ↔
+theorem sign_network_iff_uniform {l : ℕ} {t : (∀ v, VertexInput v) → ℤ} : IsSignNetwork en (fun _ => l) t ↔
     IsUniformSignNetwork en (Fin (2 ^ l)) t :=
   Iff.rfl
 
 omit [DecidableEq V] in
-theorem uniform_sign_network_zero [Nonempty V] : IsUniformSignNetwork (CellSide := CellSide) en Y 0 :=
+theorem uniform_sign_network_zero [Nonempty V] : IsUniformSignNetwork (VertexInput := VertexInput) en Y 0 :=
   ⟨fun _ _ _ => 0, fun _ _ _ _ _ => rfl, fun x => by simp⟩
 
 omit [DecidableEq V] in
-theorem IsUniformSignNetwork.abs_apply_le {t : (∀ v, CellSide v) → ℤ} (h : IsUniformSignNetwork en Y t) (x : ∀ v, CellSide v) :
+theorem IsUniformSignNetwork.abs_apply_le {t : (∀ v, VertexInput v) → ℤ} (h : IsUniformSignNetwork en Y t) (x : ∀ v, VertexInput v) :
     |t x| ≤ Fintype.card Y ^ Fintype.card P := by
   obtain ⟨A, -, ht⟩ := h
   rw [ht]
@@ -61,11 +61,11 @@ private theorem exists_incident_edge [Nonempty P]
 omit [DecidableEq V] in
 theorem uniform_sign_network_sum {N : Type} [Fintype N] [Nonempty P]
     (hc : ∀ S : V → Prop, (∀ p, S (en p false) ↔ S (en p true)) → ∀ u v, S u → S v)
-    {t : N → (∀ v, CellSide v) → ℤ} (ht : ∀ c, IsUniformSignNetwork en Y (t c)) : IsUniformSignNetwork en (Y × N) (∑ c, t c) := by
+    {t : N → (∀ v, VertexInput v) → ℤ} (ht : ∀ c, IsUniformSignNetwork en Y (t c)) : IsUniformSignNetwork en (Y × N) (∑ c, t c) := by
   classical
   choose A hA ht using ht
   choose edge hEdge using exists_incident_edge hc
-  let B : ∀ v, CellSide v → (P → Y × N) → SignType := fun v x y =>
+  let B : ∀ v, VertexInput v → (P → Y × N) → SignType := fun v x y =>
     if ∀ p, (∃ b, en p b = v) → (y p).2 = (y (edge v)).2 then A (y (edge v)).2 v x fun p => (y p).1 else 0
   refine ⟨B, fun v x y y' hy => ?_, fun x => ?_⟩
   · have he := hy _ (hEdge v)
@@ -81,23 +81,23 @@ theorem uniform_sign_network_sum {N : Type} [Fintype N] [Nonempty P]
   ·
     by_contra h0
     have hloc : ∀ p b, (y p).2 = (y (edge (en p b))).2 := fun p b => by
-      by_contra hNonzero
+      by_contra hNe
       refine h0 (prod_eq_zero (mem_univ (en p b)) ?_)
       simp only [B]
-      rw [ite_eq_right fun h => hNonzero (h p ⟨b, rfl⟩), SignType.coe_zero]
+      rw [ite_eq_right fun h => hNe (h p ⟨b, rfl⟩), SignType.coe_zero]
     let p₀ := Classical.arbitrary P
-    have imported_bound_spec : ∀ v, (y (edge v)).2 = (y p₀).2 := fun v =>
+    have hSndConst : ∀ v, (y (edge v)).2 = (y p₀).2 := fun v =>
       hc (fun v => (y (edge v)).2 = (y p₀).2) (fun p => by rw [← hloc, ← hloc]) _ v (hloc p₀ false).symm
-    exact hy ⟨((y p₀).2, fun p => (y p).1), funext fun p => Prod.ext rfl ((hloc p false).trans (imported_bound_spec _)).symm⟩
+    exact hy ⟨((y p₀).2, fun p => (y p).1), funext fun p => Prod.ext rfl ((hloc p false).trans (hSndConst _)).symm⟩
   · simp [B]
 
-theorem sum_restricts_bound [Nonempty P]
+theorem isSignNetwork_sum [Nonempty P]
     (hc : ∀ S : V → Prop, (∀ p, S (en p false) ↔ S (en p true)) → ∀ u v, S u → S v) {l w J : ℕ} (hIndexJ : J ≤ 2 ^ w)
-    (t : Fin J → (∀ v, CellSide v) → ℤ) (s : Finset (Fin J)) (ht : ∀ j, IsSignNetwork en (fun _ => l) (t j)) :
+    (t : Fin J → (∀ v, VertexInput v) → ℤ) (s : Finset (Fin J)) (ht : ∀ j, IsSignNetwork en (fun _ => l) (t j)) :
     IsSignNetwork en (fun _ => l + w) (∑ j ∈ s, t j) := by
   classical
   have : Nonempty V := ⟨en (Classical.arbitrary P) false⟩
-  let t' : Fin (2 ^ w) → (∀ v, CellSide v) → ℤ := Function.extend (Fin.castLE hIndexJ) (fun j => if j ∈ s then t j else 0) 0
+  let t' : Fin (2 ^ w) → (∀ v, VertexInput v) → ℤ := Function.extend (Fin.castLE hIndexJ) (fun j => if j ∈ s then t j else 0) 0
   have hinj := Fin.castLE_injective hIndexJ
   have hsum : ∑ j ∈ s, t j = ∑ c, t' c := by
     rw [← Fintype.sum_ite_mem]
@@ -135,8 +135,8 @@ theorem edge_int_restricts_incidence : IntRestricts (edgeDiagonal en fun _ => Y)
   IntRestricts.sub' (fun _ z q => z q.1.1) fun _ => rfl
 
 theorem exists_network_of_signed_local_apply {X : V → Type} {n : ℕ} (A : ∀ v, X v → (Fin n → Incidence en v → Y) → SignType)
-    (r : ∀ v, CellSide v → X v) : ∃ t : (∀ v, CellSide v) → ℤ, IsUniformSignNetwork en (Fin n → Y) t ∧
-      ∀ x, signedLocalApply A (scale2 n (incidenceDiagonal en Y)) (fun v => r v (x v)) = t x := by
+    (r : ∀ v, VertexInput v → X v) : ∃ t : (∀ v, VertexInput v) → ℤ, IsUniformSignNetwork en (Fin n → Y) t ∧
+      ∀ x, signedLocalApply A (tensorPow n (incidenceDiagonal en Y)) (fun v => r v (x v)) = t x := by
   refine ⟨_, ⟨fun v x y => A v (r v x) fun i (q : Incidence en v) => y q.1.1 i, fun v x y y' hy => ?_, fun _ => rfl⟩,
     fun x => ?_⟩
   · exact congrArg (A v (r v x)) (funext₂ fun i q => congrFun (hy q.1.1 ⟨q.1.2, q.2⟩) i)
@@ -145,14 +145,14 @@ theorem exists_network_of_signed_local_apply {X : V → Type} {n : ℕ} (A : ∀
     (fun z hz => ?_) fun y => ?_).symm
   · exact fun y y' h => funext₂ fun p i => congrArg (fun z => z (en p false) i ⟨(p, false), rfl⟩) h
   · by_contra h0
-    have imported_bound_spec : ∀ i p, z (en p false) i ⟨(p, false), rfl⟩ = z (en p true) i ⟨(p, true), rfl⟩ := fun i => by
-      by_contra hNonzero
-      exact right_ne_zero_of_mul h0 (prod_eq_zero (mem_univ i) (ite_eq_right hNonzero))
+    have hEdgeEq : ∀ i p, z (en p false) i ⟨(p, false), rfl⟩ = z (en p true) i ⟨(p, true), rfl⟩ := fun i => by
+      by_contra hNotEdgeEq
+      exact right_ne_zero_of_mul h0 (prod_eq_zero (mem_univ i) (ite_eq_right hNotEdgeEq))
     refine hz ⟨fun p i => z (en p false) i ⟨(p, false), rfl⟩, ?_⟩
     funext v i ⟨⟨p, b⟩, hq⟩
     subst hq
     cases b
-    exacts [rfl, imported_bound_spec i p]
-  · simp [scale2, incidenceDiagonal]
+    exacts [rfl, hEdgeEq i p]
+  · simp [tensorPow, incidenceDiagonal]
 
 end AuxiliaryTheory.FourPointObstruction.ExpansionBounds

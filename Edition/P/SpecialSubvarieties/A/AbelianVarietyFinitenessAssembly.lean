@@ -873,7 +873,7 @@ theorem torsion_norm_estimate (o : AssemblyInputs) : PureShimura2.Lattice3.Exist
 theorem scale_factor_fact2 (_o : AssemblyInputs) : PureShimura2.scaleFactor5.ApproximatingTranslateExists :=
   PureShimura2.scaleFactor5.LimitFixedSubfields.controlled_approx_of_same_point
 theorem scale_factor_auxiliary (o : AssemblyInputs) : PureShimura2.scaleFactor5.AlgebraicIdempotentExists :=
-  PureShimura2.scaleFactor5.SpanProjection.f670928 (scale_factor_fact2 o)
+  PureShimura2.scaleFactor5.SpanProjection.algebraicIdempotentExists_of_approximatingTranslate (scale_factor_fact2 o)
 theorem scale_factor_property (_o : AssemblyInputs) : PureShimura2.scaleFactor5.CompactProjectionLaws :=
   PureShimura2.scaleFactor5.SpanProjection.flip_conjugate_holds
 theorem torsion_coordinate_consequence (o : AssemblyInputs) : PureShimura2.Lattice3.BasepointFrobInertiaAssembly :=
@@ -911,7 +911,7 @@ theorem torsion_auxiliary_statement (_o : AssemblyInputs) : PureShimura2.ModPFro
 theorem secondary_input_basic (_o : AssemblyInputs) : PureShimura2.ModPFrobenius.isotropic_lines_card_le_succ :=
   PureShimura2.ModPFrobenius.isotropic_vectors_dim_three
 theorem torsion_geometry_derived_bound (o : AssemblyInputs) : PureShimura2.ModPFrobenius.RepSubgroupConjAndIndex :=
-  PureShimura2.hwLe.natSmulCancels.o097893 (integral_scaling_height_bound3 o) (valuation_curve_bound o) (torsion_auxiliary_statement o) (secondary_input_basic o)
+  PureShimura2.hwLe.natSmulCancels.repSubgroupConjAndIndex_of_eigenbasis (integral_scaling_height_bound3 o) (valuation_curve_bound o) (torsion_auxiliary_statement o) (secondary_input_basic o)
 theorem torsion_field_input (_o : AssemblyInputs) : PureShimura2.ModPFrobenius.LimitStructureStatement :=
   PureShimura2.ModPFrobenius.valuation_compactness_and_bounds2
 theorem pow_div_basic (_o : AssemblyInputs) : PureShimura2.hPowDiv2.QuadraticFieldExtensionBound :=

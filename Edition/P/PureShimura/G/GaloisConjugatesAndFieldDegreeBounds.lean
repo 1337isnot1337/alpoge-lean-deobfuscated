@@ -87,7 +87,7 @@ theorem support_degree_bot_of_supported {M : ℕ} {k : ComplexSubfield} {τ : Co
       exact ⟨q, Subtype.ext (by simpa using hq)⟩⟩) (.refl _) (Subsingleton.elim _ _)
   exact ⟨L, Module.finite_of_finrank_pos (e ▸ Module.finrank_pos), e.ge, h.2.2.2⟩
 
-theorem indexWeight (base : Siegel2.ThetaBaseExistence) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (g : ℕ) : FrobeniusData fun M => ∃ C : ℕ, ∀ (k : ComplexSubfield) (τ : CoordinateFamily g), FiniteDimensional ℚ k →
+theorem indexWeight (base : Siegel2.ThetaBaseExistence) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (g : ℕ) : EventuallyOnPositiveMultiples fun M => ∃ C : ℕ, ∀ (k : ComplexSubfield) (τ : CoordinateFamily g), FiniteDimensional ℚ k →
     (∀ σ : ℂ ≃+* ℂ, (∀ a ∈ k, σ a = a) → IsGaloisConjugateUpToGroup σ τ) → ∃ k₁, Support2 M k₁ τ ∧ Module.finrank ℚ k₁ ≤ C * Module.finrank ℚ k := by
   obtain ⟨M₀, h0, H⟩ := base g 1 one_pos
   refine ⟨M₀, h0, fun M hM d => ?_⟩

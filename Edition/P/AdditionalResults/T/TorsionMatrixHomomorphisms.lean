@@ -132,7 +132,7 @@ theorem kernel_killed_by_degree (h : IsUniformizedHom F F' φ a) {δ : ℕ} (i :
 end TorsionPoints2.P.TorsionMatrixMaps
 
 open TorsionPoints2.P.TorsionMatrixMaps CategoryTheory in
-theorem TorsionPoints2.P.right_combined_supplement_proof (_ : TorsionPoints2.ApproximationStatement) (lin : TorsionPoints2.GaloisAnnihilatorHeightBound) : TorsionPoints2.TorsionHomDuality := by
+theorem TorsionPoints2.P.right_combined_supplement_proof (_ : TorsionPoints2.ApproximationStatement) (lin : TorsionPoints2.UniformizedHomMatrixCorrespondence) : TorsionPoints2.TorsionHomDuality := by
   intro K _ A B e g g' Φ Φ' ⟨F, j, _, t⟩ ⟨F', j', _, t'⟩
   have := A.proper
   have := A.integral

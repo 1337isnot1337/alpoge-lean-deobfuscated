@@ -66,7 +66,7 @@ theorem main_theorem_of_inputs2 (l1 : coefficientNorm2) (routing_lower_bound : G
   have s2 := context_capacity_le towerBounded_heightBound_size bM hGLeM le_rfl (error_bound_of_large bM)
   have hRelSpec := (hrel g).2 M hM (hSmallDvdM _ (hrel g).1 (up (auxConstant_le_E_one hR hg)))
   have hRelLe : rel g M ≤ E 20 M := up (rel_binomial_map_le_norm_defect bM hGLeM le_rfl)
-  have e1 : exists_scaled_trace_projection g (reduce2 g) ≤ E 20 M := up (scaledTraceProjection_le_E_one bM hGLeM hBaseLeM)
+  have e1 : leftAssignment g (reduce2 g) ≤ E 20 M := up (scaledTraceProjection_le_E_one bM hGLeM hBaseLeM)
   have hSizeParamLe : heightCoefficient PolynomialHeightBounds.size g M ≤ E 20 M := up s2.1
   have hSizeLe : heightExponent2 PolynomialHeightBounds.size g ≤ E 20 M := up s2.2
   have h1 : M ≤ E 20 M := le_E 20 M
@@ -74,9 +74,9 @@ theorem main_theorem_of_inputs2 (l1 : coefficientNorm2) (routing_lower_bound : G
   generalize E 20 M = b at hRelLe e1 hSizeParamLe hSizeLe h1 h2 ⊢
   generalize heightCoefficient PolynomialHeightBounds.size g M = A at s1 hSizeParamLe
   generalize heightExponent2 PolynomialHeightBounds.size g = B at s1 hSizeLe
-  have e0 : (0 : ℝ) < exists_scaled_trace_projection g (reduce2 g) := Nat.cast_pos.2 (by unfold exists_scaled_trace_projection; positivity)
-  have e2 : (exists_scaled_trace_projection g (reduce2 g) : ℝ) ≤ b := Nat.cast_le.2 e1
-  have hRecipBLe : 1 / (b : ℝ) ≤ 1 / exists_scaled_trace_projection g (reduce2 g) := one_div_le_one_div_of_le e0 e2
+  have e0 : (0 : ℝ) < leftAssignment g (reduce2 g) := Nat.cast_pos.2 (by unfold leftAssignment; positivity)
+  have e2 : (leftAssignment g (reduce2 g) : ℝ) ≤ b := Nat.cast_le.2 e1
+  have hRecipBLe : 1 / (b : ℝ) ≤ 1 / leftAssignment g (reduce2 g) := one_div_le_one_div_of_le e0 e2
   refine ⟨(up (low_le hR hg hg).1).trans hEFourLeM, ⟨h1, h2⟩, hSmallDvdM 64 (by norm_num) (le_trans (by norm_num) (hR.E 4)), hL,
     GaloisActionOnDomainPoints.normalizedThetaGalois_of_conjugation l1 routing_lower_bound (fun L h h' => ?_) (hconj g) hM (hProductDvdM 1 (by omega)), AnalyticUniformization.analyticUniformization_of_grading hSum8 routingDepth hEstimate13 conn analytic_arc_lie_bound hL,
     ⟨(baseData g).1, (baseData g).2, hBaseLeM.trans h1⟩, hBaseSpec, fun τ hτ => ?_, fun τ k _ c₀ y k1_2 k2 hLower8 => ?_, fun c => ?_,

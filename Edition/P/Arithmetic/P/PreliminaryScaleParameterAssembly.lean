@@ -8,7 +8,7 @@ import P.Arithmetic.S.SquareRootAndHeightErrorBounds
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 
 theorem parameter_bounds_of_preconditions : primePowerTransvectionReduction := by
   intro hWindowData stepOne stepTwo A d n S b C J t Q pre
@@ -116,10 +116,10 @@ theorem parameter_bounds_of_preconditions : primePowerTransvectionReduction := b
       have h2 : (2 : ℝ) ≤ J ^ 4 := le_trans (by linarith [pre.hundred_le_lam.powerBound3]) (le_self_pow₀ hJ1 (by norm_num))
       have e : J ^ 6 = J ^ 2 * J ^ 4 := by ring
       nlinarith [sq_nonneg J]
-    have hX : norm2 (F.eval2 (0, 1)).center2 ≤ ((Q ^ 122 * ⌊t ^ (b + 16)⌋₊ : ℕ) : ℝ) :=
-      FourPointHeights.norm_truncation_le (hFiberCondition F S (0, 1) hy (hEvalAtInt 0)).2.1
+    have hX : norm2 (F.eval2 (0, 1)).centerByFirstMoment ≤ ((Q ^ 122 * ⌊t ^ (b + 16)⌋₊ : ℕ) : ℝ) :=
+      FourPointHeights.centered_norm_le_radius (hFiberCondition F S (0, 1) hy (hEvalAtInt 0)).2.1
     rw [Nat.cast_mul] at hX
-    have hHeightLe : norm2 (F.eval2 (0, 1)).center2 / ((Q ^ 122 : ℕ) : ℝ) ≤ ((⌊t ^ (b + 16)⌋₊ : ℕ) : ℝ) := by
+    have hHeightLe : norm2 (F.eval2 (0, 1)).centerByFirstMoment / ((Q ^ 122 : ℕ) : ℝ) ≤ ((⌊t ^ (b + 16)⌋₊ : ℕ) : ℝ) := by
       rw [div_le_iff₀ (by linarith)]; linarith [mul_comm ((Q ^ 122 : ℕ) : ℝ) ((⌊t ^ (b + 16)⌋₊ : ℕ) : ℝ)]
     refine hEstimateLaw S _ _ _ _ hEstimate hμ fun q _ hq m => ?_
     rcases Nat.eq_zero_or_pos m with rfl | hm

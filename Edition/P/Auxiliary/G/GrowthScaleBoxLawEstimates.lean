@@ -12,7 +12,7 @@ public import P.Auxiliary.B.BoxDistributionTransport
 open Filter Topology Asymptotics MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.Encoding2
+namespace AuxiliaryTheory.GrowthScaleModels.Encoding2
 open GrowthScale ModularEquidistribution
 
 variable {R : GrowthScale} {σ κ τ : Type} [Fintype σ] [Fintype κ] [Fintype τ]
@@ -133,4 +133,4 @@ theorem paired_linear_form_mod_estimate {X Y : κ → IntegerProcess} {W : τ �
     (add_le_add (Finset.sum_le_sum fun k _ => ?_) le_rfl)
   exact linear_form_pair_mod_error_le (x i) (y i) hu.1 (by exact_mod_cast h1 _ i) (by exact_mod_cast h1 _ i)
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.Encoding2
+end AuxiliaryTheory.GrowthScaleModels.Encoding2

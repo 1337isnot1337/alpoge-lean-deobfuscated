@@ -16,7 +16,7 @@ namespace SpecializedOrderBounds
 theorem reduction_order_le_degree {K L : Type} [Field K] [IsAlgClosed K] [Field L] [Algebra K L] [hasGraphSizeBound K L] {W : ValuationSubring K}
     {f z : L} (hDegEq22 : ∀ c : Preliminaries5 W f, c.D.degree = ∑ᶠ V ∈ residualTranscendenceLocus W f, (c.E V).degree) (b : GoodReductionData L W)
     (on : b.1 ∈ residualTranscendenceLocus W f) (only : ∀ b' : GoodReductionData L W, b'.1 ∈ residualTranscendenceLocus W f → b'.compare_of_coordinate_dependence f = b.compare_of_coordinate_dependence f → b' = b)
-    {D : Divisor3 K L} (hz : z ∈ combinedStageValue D) (v1 : b.1.V.valuation z = 1)
+    {D : Divisor3 K L} (hz : z ∈ riemannRochSpace D) (v1 : b.1.V.valuation z = 1)
     (hD : ∀ P, compare_of_coordinate_dependence W f (compositeValuationSubring W P) = b.compare_of_coordinate_dependence f → D P = 0) : b.2.ord2 (b.1.reduce2 z) ≤ D.degree := by
   have z0 : z ≠ 0 := fun e => by simp [e] at v1
   let c : Preliminaries5 W f :=

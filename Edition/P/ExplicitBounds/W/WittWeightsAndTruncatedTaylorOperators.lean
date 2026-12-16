@@ -82,7 +82,7 @@ theorem const_mem_weight_at_most {ω : ι → ℝ} {γ : ℝ} (r : K) (hγ : 0 �
   mem_weightAtMost_iff.2 fun a ha => by rwa [eq_zero_of_mem_const_support ha, index_weight_zero2]
 
 theorem const_mem_weight_at_least {ω : ι → ℝ} {γ : ℝ} (r : K) (hγ : γ ≤ 0) : (C r : CoordPolynomial K dep) ∈ weightAtLeast p dep K ω γ :=
-  mem_weightedDegGeOne.2 fun a ha => by rwa [eq_zero_of_mem_const_support ha, index_weight_zero2]
+  mem_weightAtLeast_iff.2 fun a ha => by rwa [eq_zero_of_mem_const_support ha, index_weight_zero2]
 
 theorem one_mem_weight_at_most {ω : ι → ℝ} {γ : ℝ} (hγ : 0 ≤ γ) : (1 : CoordPolynomial K dep) ∈ weightAtMost p dep K ω γ := by
   simpa using const_mem_weight_at_most (1 : K) hγ
@@ -98,7 +98,7 @@ theorem variable_mem_weight_at_most [Nontrivial K] {γ : ℝ} (v : CoordIndex de
 
 theorem variable_mem_weight_at_least [Nontrivial K] {γ : ℝ} (v : CoordIndex dep) (h : γ ≤ coordWeight p v) :
     (X v : CoordPolynomial K dep) ∈ weightAtLeast p dep K 1 γ :=
-  mem_weightedDegGeOne.2 fun a ha => by
+  mem_weightAtLeast_iff.2 fun a ha => by
     rw [support_X, Finset.mem_singleton] at ha
     rwa [ha, index_weight_single_one]
 
@@ -106,7 +106,7 @@ theorem weight_at_most_mono6 {ω : ι → ℝ} {γ γ' : ℝ} (h : γ ≤ γ') :
   fun _ hQ => mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hQ a ha).trans h
 
 theorem weight_at_least_antitone {ω : ι → ℝ} {γ γ' : ℝ} (h : γ' ≤ γ) : weightAtLeast p dep K ω γ ≤ weightAtLeast p dep K ω γ' :=
-  fun _ hQ => mem_weightedDegGeOne.2 fun a ha => h.trans (mem_weightedDegGeOne.1 hQ a ha)
+  fun _ hQ => mem_weightAtLeast_iff.2 fun a ha => h.trans (mem_weightAtLeast_iff.1 hQ a ha)
 
 end Degrees
 

@@ -10,7 +10,7 @@ import P.AdditionalResults.S.ShiftAutomorphismsAndCramerRelations
 
 set_option autoImplicit false
 namespace ValuationHeights3.P
-open MvPolynomial IntermediateField BoundContext E291425 Matrix DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground Matrix DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta
 open Fintype (card)
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 noncomputable section
@@ -141,12 +141,12 @@ theorem one2 (al : AlgebraicDependenceBound4) (hFlatRep : CommonDenominatorBound
   simp only [hErrorNonneg2.max_valuation_comp_equiv] at k
   have mm : ∀ J, η * (C.map (algebraMap R.Ω L) *ᵥ toTensor2 P x) J ∈ adjoin R.Ω (Set.range x.uncurry) := fun J => mul_mem a (sum_mem fun T _ =>
     mul_mem (IntermediateField.algebraMap_mem _ (C J T)) (prod_mem fun s _ => hErrorNonneg2.aeval_mem _ (originalWittFamily s) (P (T s))))
-  choose p dp f670928 using fun u => k _ (mem_adjoin_rat_of_mem_adjoin R.top x (mm fun _ => u)) (δ ^ 0) Nat.one_pos (f _)
+  choose p dp hEvalEq using fun u => k _ (mem_adjoin_rat_of_mem_adjoin R.top x (mm fun _ => u)) (δ ^ 0) Nat.one_pos (f _)
   have hTFortyThree : T 30 (T 8 (T 3 j)) ≤ T 43 j + 1 := (T_comp_le (k := 12) (T_comp_le (k := 3) le_rfl)).trans (Nat.le_succ _)
   choose P' h1 h2 h3 using fun u => exists_homogenization12 R.β (x1 0) ((dp u).trans hTFortyThree)
   obtain ⟨C', hCPrime, e⟩ := modular_uniform_below_budget hPderivC fun s l => aeval (x s) (P l)
   refine ⟨L, _, _, x, _, C', P', i, mul_ne_zero q0 z, hCPrime, fun u => ⟨h1 u, h2 u, ?_⟩⟩
-  rw [h3, ← f670928, mul_assoc, ← e]
+  rw [h3, ← hEvalEq, mul_assoc, ← e]
   rfl
 end Specialize
 open Specialize

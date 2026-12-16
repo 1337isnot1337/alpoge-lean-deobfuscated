@@ -1,7 +1,7 @@
 /- Reading edition
-Proves monotonicity and idempotence of saturation and bounds growth rates by shift
-overlaps, by the number of coordinates, and for spans of bounded elements by sums of
-component growth rates.
+Below the base power, growth is at most the number of coordinates. For closed S and φ > 0,
+saturated growth bounds shiftOverlap S φ / φ from above. For saturated inputs, their growth sum
+bounds saturated span growth, while basis columns give a lower bound on normalized overlap.
 -/
 
 module
@@ -30,18 +30,18 @@ theorem rightInvertible_of_basis_columns [DecidableEq ρ] {v : Matrix ρ κ ℤ}
   refine ⟨Matrix.of fun i j => if i = c j then 1 else 0, fun j j' => ?_⟩
   simp [Matrix.mul_apply, hc]
 
-theorem tensorPow_mapVector (t : ℝ) (v : ρ → ℤ) {U : T.Sub Unit} (hU : U ∈ T.C Unit) :
+theorem scale_mapVector (t : ℝ) (v : ρ → ℤ) {U : T.Sub Unit} (hU : U ∈ T.C Unit) :
     T.scale2 t (U.mapVector v) = (T.scale2 t U).mapVector v := shift_map t _ hU
 
 theorem saturate_mono (hS : S ∈ T.C ρ) (hS' : S' ∈ T.C ρ) (ho : S' ≤ T.o.pow ρ) (le : S ≤ S') :
-    T.hom_isSaturated S ≤ T.hom_isSaturated S' :=
+    T.saturation S ≤ T.saturation S' :=
   saturation_le_of_le_saturated hS (saturation_and_growth_limit hS' ho).1 (le.trans (saturation_and_growth_limit hS' ho).2.1)
 
-theorem saturate_eq_self (h : T.isIntegralSaturated S) : T.hom_isSaturated S = S :=
+theorem saturate_eq_self (h : T.isIntegralSaturated S) : T.saturation S = S :=
     le_antisymm (saturation_le_of_le_saturated h.1 h le_rfl) (saturation_and_growth_limit h.1 h.2.1).2.1
 
 theorem shiftOverlap_div_le_growthRate (hS : S ∈ T.C ρ) (ho : S ≤ T.o.pow ρ) {φ : ℝ} (hφ : 0 < φ) :
-    T.shiftOverlap S φ / φ ≤ T.growthRate (T.hom_isSaturated S) := by
+    T.shiftOverlap S φ / φ ≤ T.growthRate (T.saturation S) := by
   obtain ⟨pure, le, -⟩ := saturation_and_growth_limit hS ho
   rw [div_le_iff₀' hφ, ← (saturated_iff_growth_eq_mul pure.1 pure.2.1).1 pure φ hφ.le]
   exact LatticeGrowth.shiftOverlap_mono pure.2.1 le hφ.le
@@ -52,21 +52,21 @@ theorem growthRate_le_card (ho : S ≤ T.o.pow ρ) : T.growthRate S ≤ Fintype.
 variable {v : Matrix ρ κ ℤ} {U : κ → T.Sub Unit} (hU : ∀ i, T.isIntegralSaturated (U i))
 include hU
 
-theorem span_le_origin_pow : span_bounded_elements_eq_top v U ≤ T.o.pow ρ :=
+theorem span_le_origin_pow : matrixCombination v U ≤ T.o.pow ρ :=
     SchemeComparison.matrix_span_le_pow v fun i => (hU i).2.1.trans (SubmoduleModel.Sub.pow_unit _).le
 
-theorem growthRate_saturate_span_le_sum : T.growthRate (T.hom_isSaturated (span_bounded_elements_eq_top v U)) ≤ ∑ i,
+theorem growthRate_saturate_span_le_sum : T.growthRate (T.saturation (matrixCombination v U)) ≤ ∑ i,
     T.growthRate (U i) := by
   have h := SchemeComparison.growth_columnSpan_sub_le_sum_sub v hU (fun _ => saturated_bot_growth_rate.1) fun _ => bot_le
-  have e : span_bounded_elements_eq_top v (fun _ => (⊥ : T.Sub Unit)) = ⊥ :=
+  have e : matrixCombination v (fun _ => (⊥ : T.Sub Unit)) = ⊥ :=
     le_bot_iff.1 ((SchemeComparison.matrix_span_le_pow v fun _ => le_rfl).trans SubmoduleModel.Sub.pow_bot.le)
   simpa only [e, saturate_eq_self saturated_bot_growth_rate.1, saturated_bot_growth_rate.2, sub_zero] using h
 
 theorem sum_growthRate_le_shiftOverlap [DecidableEq ρ] {c : ρ → κ} (hc : ∀ j j', v j' (c j) = if j' = j then 1 else 0) {φ : ℝ}
-    (hφ : 0 < φ) : ∑ j, T.growthRate (U (c j)) ≤ T.shiftOverlap (span_bounded_elements_eq_top v U) φ / φ := by
+    (hφ : 0 < φ) : ∑ j, T.growthRate (U (c j)) ≤ T.shiftOverlap (matrixCombination v U) φ / φ := by
   have nonneg : ∀ i, 0 ≤ φ * (1 - T.growthRate (U i)) := fun i =>
     mul_nonneg hφ.le (sub_nonneg.2 (by simpa using growthRate_le_card (hU i).2.1))
-  have joinShiftedUnit : T.rel (T.o.pow ρ) (T.joinShiftedUnit φ (span_bounded_elements_eq_top v U)) ≤ ENNReal.ofReal (∑ j,
+  have joinShiftedUnit : T.rel (T.o.pow ρ) (T.joinShiftedUnit φ (matrixCombination v U)) ≤ ENNReal.ofReal (∑ j,
       φ * (1 - T.growthRate (U (c j)))) := by
     rw [ENNReal.ofReal_sum_of_nonneg fun j _ => nonneg _, ← span_one_eq_pow]
     refine (SchemeComparison.rel_columnSpan_le_sum T.toMeasuredSystem 1 _ (V := fun j => T.joinShiftedUnit φ (U (c j))) fun j => ?_).trans
@@ -91,6 +91,6 @@ theorem mapVector_le_of_closedLUB {A : ℝ → T.Sub Unit} (hA : ∀ b, A b ∈ 
     (h : T.isClosedLUB (Set.range fun b => T.scale2 (-b) (A b)) U) (w : ρ → ℤ) (hS : S ∈ T.C ρ)
     (le : ∀ b, T.scale2 (-b) ((A b).mapVector w) ≤ S) : U.mapVector w ≤ S := by
   refine map_le_iff_le_comap2.2 ((h.2.2 _ (T.inf_comap _ U h.1 S hS) (Set.forall_mem_range.2 fun b => ?_)).trans inf_le_right)
-  exact le_inf (h.2.1 _ ⟨b, rfl⟩) (map_le_iff_le_comap2.1 ((tensorPow_mapVector (-b) w (hA b)).ge.trans (le b)))
+  exact le_inf (h.2.1 _ ⟨b, rfl⟩) (map_le_iff_le_comap2.1 ((scale_mapVector (-b) w (hA b)).ge.trans (le b)))
 
 end AuxiliaryTheory.GrowthRateBounds

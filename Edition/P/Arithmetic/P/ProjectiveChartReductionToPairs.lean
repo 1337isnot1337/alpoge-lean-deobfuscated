@@ -295,9 +295,9 @@ private def appendedCoordinatePair (P : Pair) (z : Fin (P.n + 2) → P.K) (t : P
     refine Fin.lastCases ?_ (fun i => ?_) b
     · rw [Fin.snoc_last]; exact ht
     · rw [Fin.snoc_castSucc]; exact hz i
-  auxProof := hadj
+  coordinatesGenerateField := hadj
   n := P.n
-  shiftDerivation := P.shiftDerivation
+  basisOfQDerivations := P.basisOfQDerivations
   r := 1
   g _ := 1
   deg _ := 0
@@ -350,7 +350,7 @@ theorem chart_bounds_of_divisorial_bounds : ChartBoundsFromDivisorialForms := by
     exact right_ne_zero_of_mul this
   have hIotaThetaNe : W.ι θ ≠ 0 := (map_ne_zero W.ι).2 hTheta
   have hAdjoinTop : IntermediateField.adjoin ℚ (Set.range (Fin.snoc (α := fun _ => P.K) W.z (W.ι θ))) = ⊤ := by
-    rw [eq_top_iff, ← P.auxProof, IntermediateField.adjoin_le_iff]
+    rw [eq_top_iff, ← P.coordinatesGenerateField, IntermediateField.adjoin_le_iff]
     rintro _ ⟨b, rfl⟩
     rw [W.hXOneOrVar b]
     refine mul_mem ?_ (IntermediateField.subset_adjoin _ _ ⟨(W.e b).castSucc, by simp⟩)
@@ -383,7 +383,7 @@ theorem chart_bounds_of_divisorial_bounds : ChartBoundsFromDivisorialForms := by
     rw [pow_zero, one_mul, pow_one] at hfu ⊢
     exact hfu
   have hAlgIndep : AlgebraicIndependent ℚ (fun l : Fin P.n => W.z l.succ.castSucc) :=
-    importedCharts.algebraicIndependent_of_dual_derivs _ (fun j => P.shiftDerivation j) fun i j => W.dual i j
+    importedCharts.algebraicIndependent_of_dual_derivs _ (fun j => P.basisOfQDerivations j) fun i j => W.dual i j
   have hind : AlgebraicIndependent ℚ (fun i : Fin P.n => f i.succ / f 0) := by
     have : (fun i : Fin P.n => f i.succ / f 0) = fun i => W.z i.succ.castSucc := by
       funext i
@@ -431,7 +431,7 @@ theorem chart_bounds_of_divisorial_bounds : ChartBoundsFromDivisorialForms := by
         exact ⟨X none - X (some j), fun h0 => by simpa using congrArg (eval fun o => o.elim (1 : ℤ) fun _ => 0) h0,
           bounded_mono (bounded_X_sub none (bounded_X3 (some j))) (by omega), by simp⟩
   have hWeightEq : P.logJacobian2 (fun l => W.z l.succ.castSucc) = ∏ l : Fin P.n, (W.z l.succ.castSucc)⁻¹ := by
-    show (Matrix.of fun a b => P.shiftDerivation b (W.z a.succ.castSucc) / W.z a.succ.castSucc).det = _
+    show (Matrix.of fun a b => P.basisOfQDerivations b (W.z a.succ.castSucc) / W.z a.succ.castSucc).det = _
     rw [← Matrix.det_diagonal]
     congr 1
     ext a b

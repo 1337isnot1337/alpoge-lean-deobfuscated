@@ -114,8 +114,8 @@ theorem leadingCoefficientSpace (bs : ThetaBaseExistence) (energyBounds : PureSh
   classical
   intro D c 𝔱 R h
   have m : c ∈ D.X := h.2.1.1.1
-  have B : ContainsSpecialLinear2 (F R) := h.1.1.trans (inducedMap.m768693 R)
-  have n : D.n ≤ F R := h.1.2.1.1.trans (inducedMap.m768693 R)
+  have B : ContainsSpecialLinear2 (F R) := h.1.1.trans (inducedMap.le_apply_self R)
+  have n : D.n ≤ F R := h.1.2.1.1.trans (inducedMap.le_apply_self R)
   obtain ⟨J, _, γ, cd, s, sp⟩ := exists_bounded_orbit_span (vanish_of_level_three_orbit bs energyBounds al fieldInput2 hInput30 m) ((gatherAt D R h.1).2.2 3 three_pos (K.P.eq_zero_of_zsmul_eq_zero h.1.1)) (K.P.eq_zero_of_zsmul_eq_zero B) (2 * D.n)
   have hTwiceNLeAckOne : 2 * D.n ≤ A 1 (F R) := Setup6.segmentProfile (j := 0) B (K.P.eq_zero_of_zsmul_eq_zero B) n
   have hPowLeAckTwo : (D.n + 1) ^ (2 * D.n) ≤ A 2 (F R) := Setup6.scale2 B (Setup6.ad (j := 0) B n (K.P.eq_zero_of_zsmul_eq_zero B)) hTwiceNLeAckOne
@@ -126,12 +126,12 @@ theorem leadingCoefficientSpace (bs : ThetaBaseExistence) (energyBounds : PureSh
   have hTagBound : ∀ j i, flagWeightsSatisfy (A 6 (F R)) (permutationTags (act2 (γ j) c) i) := fun j i => by
     rw [complexify_arithmetic_action]
     exact st 5 (bounded_sum4 (s := Finset.univ) (f := fun l => criterion_of_coordinate_denominators (queryKey (γ j).1) i l * permutationTags c l) (by simpa using Setup6.standardProductBasis n) fun l _ =>
-    st 4 (bounded_mul6 (rat_cast_complex (q j i l)) (alg_bound_mono (complex_coordinate_bound h.2.2.1 l) (Setup6.standardProductBasis (inducedMap.m768693 R))) (Setup6.constantLift B (by decide))))
+    st 4 (bounded_mul6 (rat_cast_complex (q j i l)) (alg_bound_mono (complex_coordinate_bound h.2.2.1 l) (Setup6.standardProductBasis (inducedMap.le_apply_self R))) (Setup6.constantLift B (by decide))))
   have := fl Empty _ J (A 7 (F R)) (of fun f j => C (ν (2 * D.n) (permutationTags (act2 (γ j) c)) f)) (Setup6.hundred_le_lam B) (by simp) (Setup6.up (cd.trans hPowLeAckTwo))
     fun f j => boundedPoly_C (st 6 (bounded_prod3 (by simpa using Setup6.up hTwiceNLeAckOne) fun i _ => by
       cases f i; exacts [by simpa using M.int_of_abs_le_one (K := ℂ) (Setup6.hundred_le_lam B) (c := 1) le_rfl, hTagBound j _]))
   rw [Setup6.A_comp_eq_add] at this
-  have le := (inducedMap.m768693 R).trans (Setup6.nat_le_iterate_of_bound (j := 0) inducedMap (by decide))
+  have le := (inducedMap.le_apply_self R).trans (Setup6.nat_le_iterate_of_bound (j := 0) inducedMap (by decide))
   refine ⟨Finset.univ.image fun j => queryKey (γ j).1, Finset.card_image_le.trans ((cd.trans hPowLeAckTwo).trans (Setup6.nat_le_iterate_of_bound inducedMap (by decide))), fun a u => ?_,
     fun p hp l V w w' d g o k => by_contra fun z => ?_⟩
   · obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 u

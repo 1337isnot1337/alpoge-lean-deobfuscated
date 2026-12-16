@@ -31,6 +31,6 @@ theorem effective_coefficient_height_bound : ArithmeticComputability2 → Height
   have b := shiftedVertexProduct (c (n + d)) 0 (finrank ℚ K) 0 0 _ 0 finrank_pos hOneLe
   refine ⟨g, fun α => ((sh K _).2.1 _ (hOneLe.trans b.1) (hg α)).trans (b.2.2.2.2.2.2.2.2.trans_eq ?_)⟩
   rw [Real.log_mul (one_pos.trans_le hOneLeProd).ne' (one_pos.trans_le D1).ne', Nat.cast_prod,
-    Real.log_prod fun v m => Nat.cast_ne_zero.2 (n0 v m), SmoothHypersurfaces2.Vojta.discriminantBound5, add_assoc]
+    Real.log_prod fun v m => Nat.cast_ne_zero.2 (n0 v m), SmoothHypersurfaces2.Vojta.logConductorSize, add_assoc]
 
 end SmoothHypersurfaces2.Vojta

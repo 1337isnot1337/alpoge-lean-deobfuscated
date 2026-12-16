@@ -35,7 +35,7 @@ theorem log_support_card_le_of_cover (h0 : T ≠ 0) {v : Bool ⊕ E} {α : Type}
 end sumFamily
 
 variable {ρ κ : Type} [Fintype ρ] [Fintype κ] {I : Finset BinaryIndex} {E : Finset ℝ} {j n : ℕ}
-  {s : Scheme2 BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
+  {s : PathScheme BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
 
 theorem card_words_eq_exp_mul_log (A : Type) [Fintype A] [Nonempty A] (n : ℕ) :
     (Fintype.card (Fin n → A) : ℝ) = Real.exp (n * Real.log (Fintype.card A)) := by

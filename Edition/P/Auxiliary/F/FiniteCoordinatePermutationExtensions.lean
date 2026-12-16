@@ -1,7 +1,7 @@
 /- Reading edition
-Extends injections into disjoint copies to label-preserving involutions, transports
-configuration agreement through coordinate permutations, and extends finite injections
-preserving first coordinates.
+Extends label-preserving injections with disjoint image to involutions, lifts
+size-preserving permutations to Config N moving agreeOn and agreeOff, and extends
+first-coordinate-preserving finite CoordSlot injections to finitely supported permutations.
 -/
 
 module
@@ -110,22 +110,22 @@ theorem exists_disjoint_copy_involution (J A : Finset CoordSlot) : ∃ σ : Equi
     Disjoint (J.image σ) (A ∪ J) ∧ ∀ n, n ∉ J ∪ J.image σ → σ n = n := by
   let B := (A ∪ J).sup (fun n => n.2) + 1
   let f : CoordSlot → CoordSlot := fun n => (n.1, n.2 + B)
-  have remove_basic_tensor : Disjoint (J.image f) (A ∪ J) := by
+  have hDisj : Disjoint (J.image f) (A ∪ J) := by
     refine Finset.disjoint_left.2 fun n hn hn' => ?_
     obtain ⟨m, -, rfl⟩ := Finset.mem_image.1 hn
     have : m.2 + B ≤ (A ∪ J).sup fun n => n.2 := Finset.le_sup (f := fun n : CoordSlot => n.2) hn'
     omega
   have inj : Set.InjOn f J := fun m _ n _ e =>
     Prod.ext (congrArg Prod.fst e :) (Nat.add_right_cancel (congrArg Prod.snd e :))
-  obtain ⟨σ, keep, hInvol3, hDisjointImage, fix⟩ := exists_label_preserving_involution (fun n : CoordSlot => n.1) inj
-    (remove_basic_tensor.mono_right Finset.subset_union_right) fun _ _ => rfl
-  have image : J.image σ = J.image f := Finset.image_congr hDisjointImage
-  exact ⟨σ, keep, hInvol3, image ▸ remove_basic_tensor, image ▸ fix⟩
+  obtain ⟨σ, keep, hInvol3, hEqOn, fix⟩ := exists_label_preserving_involution (fun n : CoordSlot => n.1) inj
+    (hDisj.mono_right Finset.subset_union_right) fun _ _ => rfl
+  have image : J.image σ = J.image f := Finset.image_congr hEqOn
+  exact ⟨σ, keep, hInvol3, image ▸ hDisj, image ▸ fix⟩
 
 theorem exists_finite_perm_extending_inj (I : Finset CoordSlot) (f : CoordSlot → CoordSlot) (hf : Set.InjOn f I)
     (hl : ∀ n ∈ I, (f n).1 = n.1) : ∃ (σ : Equiv.Perm CoordSlot) (S : Finset CoordSlot), (∀ n, (σ n).1 = n.1) ∧
       (∀ n ∈ I, σ n = f n) ∧ ∀ n ∉ S, σ n = n := by
-  obtain ⟨σ, keep, hInvol3, remove_basic_tensor, fix⟩ := exists_disjoint_copy_involution I (I.image f)
+  obtain ⟨σ, keep, hInvol3, hDisj, fix⟩ := exists_disjoint_copy_involution I (I.image f)
   have back (n) : σ (σ n) = n := congrArg (fun e : Equiv.Perm CoordSlot => e n) hInvol3
   have image : (I.image σ).image (f ∘ σ) = I.image f := by
     rw [Finset.image_image]
@@ -136,14 +136,14 @@ theorem exists_finite_perm_extending_inj (I : Finset CoordSlot) (f : CoordSlot �
     obtain ⟨n, hn', rfl⟩ := Finset.mem_image.1 hn
     simp only [Function.comp_apply, back] at e
     rw [hf hm' hn' e]
-  obtain ⟨τ, hTau, -, hDisjointImage, fix'⟩ := exists_label_preserving_involution (fun n : CoordSlot => n.1) inj
-    (image ▸ (remove_basic_tensor.mono_right Finset.subset_union_left).symm) fun n hn => by
+  obtain ⟨τ, hTau, -, hEqOn, fix'⟩ := exists_label_preserving_involution (fun n : CoordSlot => n.1) inj
+    (image ▸ (hDisj.mono_right Finset.subset_union_left).symm) fun n hn => by
       obtain ⟨n, hn', rfl⟩ := Finset.mem_image.1 hn
       rw [Function.comp_apply, back, hl n hn', keep]
   refine ⟨τ * σ, (I ∪ I.image σ) ∪ (I.image σ ∪ (I.image σ).image (f ∘ σ)), fun n => ?_, fun n hn => ?_,
     fun n hn => ?_⟩
   · exact (hTau _).trans (keep n)
-  · rw [Equiv.Perm.mul_apply, hDisjointImage _ (Finset.mem_image_of_mem σ hn), Function.comp_apply, back]
+  · rw [Equiv.Perm.mul_apply, hEqOn _ (Finset.mem_image_of_mem σ hn), Function.comp_apply, back]
   · rw [Finset.notMem_union] at hn
     rw [Equiv.Perm.mul_apply, fix n hn.1, fix' n hn.2]
 

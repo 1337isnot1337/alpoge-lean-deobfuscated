@@ -1,6 +1,6 @@
 /- Reading edition
-Uses polynomial shifts and evaluations at distinct projective points to bound graded
-dimensions and derive convergence of fiber dimensions under a linear growth estimate.
+Bounds graded and saturation dimensions over infinite K via shifts and evaluations
+on OnePoint K, proving cofinite convergence of fiber dimensions under linear growth.
 -/
 
 module
@@ -45,7 +45,7 @@ theorem perp_pair_ne_zero {p : K × K} (hp : p ≠ 0) : (p.2, -p.1) ≠ 0 := fun
   hp (Prod.ext (neg_eq_zero.1 (congrArg Prod.snd h)) (congrArg Prod.fst h))
 
 theorem dim_eq_eval_add_comap_shift {p : K × K} (hp : p ≠ 0) {e : ℕ} (A : M.Sub (Fin (e + 1))) :
-    size2 A = size2 (M := M) (A.map (evalRow p (e + 1))) + size2 (M := M) (A.comap2 (shiftMatrix p.2 (-p.1) e)) :=
+    relativeDimension A = relativeDimension (M := M) (A.map (evalRow p (e + 1))) + relativeDimension (M := M) (A.comap2 (shiftMatrix p.2 (-p.1) e)) :=
   dim_eq_map_add_comap_of_exact (comap_shiftMatrix_bot (perp_pair_ne_zero hp) e) (comap_evalRow_bot_eq_map_shiftMatrix hp e) A
 
 theorem map_eval_comap_shift_le {p : K × K} {α β : K} (h : α * p.1 + β * p.2 ≠ 0) {e : ℕ} (A : M.Sub (Fin (e + 1))) :
@@ -53,7 +53,7 @@ theorem map_eval_comap_shift_le {p : K × K} {α β : K} (h : α * p.1 + β * p.
   rw [← map_smul_of_isUnit h.isUnit, ← evalRow_mul_shiftMatrix, ← SubmoduleModel.Sub.map_map2]
   exact map_mono2 _ (map_comap_le2 _ A)
 
-theorem monotone_eval_image {a : StructuralData M} (h : a.IsShiftStable) {p : K × K} (hp : p ≠ 0) : Monotone fun e =>
+theorem monotone_eval_image {a : GradedSubspaceFamily M} (h : a.IsShiftStable) {p : K × K} (hp : p ≠ 0) : Monotone fun e =>
     (a e).map (evalRow p e) := by
   obtain ⟨α, β, hl⟩ : ∃ α β, α * p.1 + β * p.2 ≠ 0 := by
     by_cases h₁ : p.1 = 0
@@ -70,7 +70,7 @@ theorem pointToModel_det_ne_zero {s s' : OnePoint K} (h : s' ≠ s) : (point2 s)
 
 theorem eventually_linearForm_ne_zero {α β : K} (h : (α, β) ≠ 0) :
     ∀ᶠ s : OnePoint K in cofinite, α * (point2 s).1 + β * (point2 s).2 ≠ 0 := by
-  obtain ⟨s₀, c, hc, e⟩ := exists_point_of_nested_bound (p := (-β, α)) fun h' =>
+  obtain ⟨s₀, c, hc, e⟩ := exists_eq_smul_point (p := (-β, α)) fun h' =>
     h (Prod.ext (congrArg Prod.snd h') (neg_eq_zero.1 (congrArg Prod.fst h')))
   have hα : α = c * (point2 s₀).2 := congrArg Prod.snd e
   have hβ : β = c * -(point2 s₀).1 := by rw [mul_neg, ← neg_eq_iff_eq_neg]; exact congrArg Prod.fst e
@@ -91,8 +91,8 @@ theorem IsLinearProduct.eventually_map_eval_comap_mult_le {q : K[X]} {m : ℕ} (
     rwa [shiftMatrix_eq_multMatrix] at this
 
 theorem exists_poly_dim_le_sum_eval_add (T : Finset (OnePoint K)) : ∃ q, IsLinearProduct q T.card ∧ ∀ e e', e' = e + T.card →
-    ∀ A : M.Sub (Fin e'), size2 A ≤ ∑ s ∈ T, size2 (M := M) (A.map (evalRow (point2 s) e')) +
-      size2 (M := M) (A.comap2 (multMatrix q e e')) := by
+    ∀ A : M.Sub (Fin e'), relativeDimension A ≤ ∑ s ∈ T, relativeDimension (M := M) (A.map (evalRow (point2 s) e')) +
+      relativeDimension (M := M) (A.comap2 (multMatrix q e e')) := by
   classical
   induction T using Finset.induction_on with
   | empty => exact ⟨1, .one, by rintro e _ rfl A; simp [mulMatrix_one]⟩
@@ -111,37 +111,37 @@ theorem exists_poly_dim_le_sum_eval_add (T : Finset (OnePoint K)) : ∃ q, IsLin
     rw [Finset.sum_insert hs]
     linarith
 
-theorem dim_fin_zero (A : M.Sub (Fin 0)) : size2 A = 0 := by rw [eq_of_isEmpty A ⊥, dim_bot]
+theorem dim_fin_zero (A : M.Sub (Fin 0)) : relativeDimension A = 0 := by rw [eq_of_isEmpty A ⊥, dim_bot]
 
 theorem dim_le_sum_eval (T : Finset (OnePoint K)) (A : M.Sub (Fin T.card)) :
-    size2 A ≤ ∑ s ∈ T, size2 (M := M) (A.map (evalRow (point2 s) T.card)) := by
+    relativeDimension A ≤ ∑ s ∈ T, relativeDimension (M := M) (A.map (evalRow (point2 s) T.card)) := by
   obtain ⟨q, -, h⟩ := exists_poly_dim_le_sum_eval_add (M := M) T
   simpa only [dim_fin_zero, add_zero] using h 0 _ (zero_add _).symm A
 
 theorem dim_le_of_eventually_eval_le [Infinite K] {e : ℕ} {A : M.Sub (Fin e)} {ρ : ℝ}
-    (h : ∀ᶠ s : OnePoint K in cofinite, size2 (M := M) (A.map (evalRow (point2 s) e)) ≤ ρ) : size2 A ≤ e * ρ := by
+    (h : ∀ᶠ s : OnePoint K in cofinite, relativeDimension (M := M) (A.map (evalRow (point2 s) e)) ≤ ρ) : relativeDimension A ≤ e * ρ := by
   have : Infinite (OnePoint K) := .of_injective _ OnePoint.coe_injective
   obtain ⟨T, hT, rfl⟩ := (Set.infinite_of_finite_compl h).exists_subset_card_eq e
   refine (dim_le_sum_eval T A).trans ?_
   simpa using Finset.sum_le_card_nsmul T _ ρ fun s hs => hT hs
 
-theorem dim_saturation_le_mul [Infinite K] {a : StructuralData M} (h : a.IsShiftStable) {ρ : ℝ}
-    (homogeneousEvaluation : ∀ s e, size2 (M := M) ((a e).map (evalRow (point2 s) e)) ≤ ρ) (e : ℕ) : size2 (a.saturation2 e) ≤ e * ρ := by
+theorem dim_saturation_le_mul [Infinite K] {a : GradedSubspaceFamily M} (h : a.IsShiftStable) {ρ : ℝ}
+    (hEvalDimLe : ∀ s e, relativeDimension (M := M) ((a e).map (evalRow (point2 s) e)) ≤ ρ) (e : ℕ) : relativeDimension (a.saturation2 e) ≤ e * ρ := by
   rw [saturation_eq_iSup_comap]
   refine dim_iSup_le_of_directed (directed_saturation_terms h e) fun x => dim_le_of_eventually_eval_le ?_
   filter_upwards [x.2.eventually_map_eval_comap_mult_le (M := M) e] with s hs
-  exact (dim_mono (hs _)).trans (homogeneousEvaluation s _)
+  exact (dim_mono (hs _)).trans (hEvalDimLe s _)
 
 theorem tendsto_zero_of_finset_sum_le {ι : Type} {f : ι → ℝ} {c : ℝ} (h₀ : ∀ i, 0 ≤ f i)
     (h : ∀ T : Finset ι, ∑ i ∈ T, f i ≤ c) : Tendsto f cofinite (𝓝 0) :=
   (summable_of_sum_le h₀ h).tendsto_cofinite_zero
 
-theorem tendsto_dim_genericFiber_of_growth {a : StructuralData M} (h : a.IsShiftStable) {ρ C : ℝ}
-    (homogeneousEvaluation : ∀ s e, size2 (M := M) ((a e).map (evalRow (point2 s) e)) ≤ ρ) (hlg : ∀ e : ℕ, e * ρ - C ≤ size2 (a e)) :
-    Tendsto (fun s => size2 (M := M) (⨆ e, (a e).map (evalRow (point2 s) e))) cofinite (𝓝 ρ) := by
-  have := tendsto_zero_of_finset_sum_le (f := fun s => ρ - size2 (M := M) (⨆ e, (a e).map (evalRow (point2 s) e))) (c := C)
+theorem tendsto_dim_genericFiber_of_growth {a : GradedSubspaceFamily M} (h : a.IsShiftStable) {ρ C : ℝ}
+    (hEvalDimLe : ∀ s e, relativeDimension (M := M) ((a e).map (evalRow (point2 s) e)) ≤ ρ) (hlg : ∀ e : ℕ, e * ρ - C ≤ relativeDimension (a e)) :
+    Tendsto (fun s => relativeDimension (M := M) (⨆ e, (a e).map (evalRow (point2 s) e))) cofinite (𝓝 ρ) := by
+  have := tendsto_zero_of_finset_sum_le (f := fun s => ρ - relativeDimension (M := M) (⨆ e, (a e).map (evalRow (point2 s) e))) (c := C)
     (fun s => sub_nonneg.2 (dim_iSup_le_of_directed (monotone_eval_image h (pointToModel_ne_zero s)).directed_le
-        (homogeneousEvaluation s))) fun T => by
+        (hEvalDimLe s))) fun T => by
       have h₁ := (hlg _).trans (dim_le_sum_eval T (a _))
       have h₂ := Finset.sum_le_sum fun s (_ : s ∈ T) =>
         dim_mono (le_iSup (α := M.Sub Unit) (fun e => (a e).map (evalRow (point2 s) e)) T.card)

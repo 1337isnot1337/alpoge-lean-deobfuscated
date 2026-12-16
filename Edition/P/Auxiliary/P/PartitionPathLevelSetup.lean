@@ -21,11 +21,11 @@ abbrev LevelIndex (I : Finset BinaryIndex) : Type := SupportedPath I ⊕ Positiv
 
 open Classical in
 def pathIndex (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) : LevelIndex I :=
-  .inl (if h : IsAdmissible I x then ⟨x, h⟩ else ⟨PartitionPath.topPath, adapted_chain_top_path I⟩)
+  .inl (if h : IsAdmissible I x then ⟨x, h⟩ else ⟨PartitionPath.zeroPath, adapted_chain_top_path I⟩)
 
 open Classical in
 def parameterIndex (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) (b : ℝ) : LevelIndex I :=
-  if h : IsAdmissible I x ∧ 0 < quantileNorm I x then .inr ⟨(x, b), h⟩ else pathIndex I PartitionPath.topPath
+  if h : IsAdmissible I x ∧ 0 < quantileNorm I x then .inr ⟨(x, b), h⟩ else pathIndex I PartitionPath.zeroPath
 
 variable {F F' : Flat} {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex}
 
@@ -87,10 +87,10 @@ theorem reflected_path_index_eqv (hx : IsAdmissible I x) (z : ℕ × TripleIndex
     (reflectedLevelFamily F I (pathIndex I x) z).Eqv (canonicalConfig I z.2.2.2 x) := by
   rw [reflectedLevelFamily, level_family_path_index hx]; exact approx_dual_eqv
 
-theorem level_top_eqv_identity (z : ℕ × TripleIndex) : (weightedColumnBlocks F I (pathIndex I PartitionPath.topPath) z).IsBasis2 := by
+theorem level_top_eqv_identity (z : ℕ × TripleIndex) : (weightedColumnBlocks F I (pathIndex I PartitionPath.zeroPath) z).IsBasis2 := by
   rw [level_family_path_index (adapted_chain_top_path I)]; exact top_path_approximation_trivial
 
-theorem reflected_level_top_eqv_identity (z : ℕ × TripleIndex) : (reflectedLevelFamily F I (pathIndex I PartitionPath.topPath) z).IsBasis2 :=
+theorem reflected_level_top_eqv_identity (z : ℕ × TripleIndex) : (reflectedLevelFamily F I (pathIndex I PartitionPath.zeroPath) z).IsBasis2 :=
   have h := reflected_path_index_eqv (F := F) (adapted_chain_top_path I) z
   ⟨h.1.trans top_path_approximation_trivial.1, top_path_approximation_trivial.2.trans h.2⟩
 

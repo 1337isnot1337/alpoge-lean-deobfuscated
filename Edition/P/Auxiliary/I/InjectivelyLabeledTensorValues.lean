@@ -1,7 +1,7 @@
 /- Reading edition
-Defines rational tensors with injectively labeled terms and proves weighted value
-comparisons, invariance under removal of zero terms, and a logarithmic shift formula for
-tagged copies.
+An injectively labeled tensor has a weighted value at o. For nonzero tensors this
+value respects label maps under compatibility conditions. If o ∈ S and b is constant
+on each label, tagging by M adds φ.g S · log |M| to the weights where b holds.
 -/
 
 module
@@ -25,9 +25,9 @@ theorem weighted_value_le_of_pullback (φ : WeightedValuationBounds V) {X Y : V 
     {ws : ∀ v, X v → ℝ} {wt : ∀ v, Y v → ℝ} (hw : ∀ v a, ws v a ≤ wt v (f v a)) : φ.weightedValue S ws ≤ φ.weightedValue T wt := by
   have h : WeightedDegeneration S (fun x => ∑ v, ws v (x v)) T fun z => ∑ v, wt v (z v) :=
     (WeightedDegeneration.refl2 _ _).comap2 f p h1 h2 fun _ _ => sum_le_sum fun _ _ => hw _ _
-  refine φ.weighted_value_le h0 fun n τ hp => φ.val_add_le_mul_weighted_value (WeightedDegeneration.coordinateSubmodule
+  refine φ.weighted_value_le h0 fun n τ hp => φ.val_add_le_mul_weighted_value (WeightedDegeneration.restrict_frequencySlice
       (fun _ a => a) ws ?_) hp
-  simpa only [sum_comm (γ := Fin n)] using h.scale2 n
+  simpa only [sum_comm (γ := Fin n)] using h.tensorPow n
 
 structure LabeledTensor2 (V : Type) : Type 1 where
   U : Type
@@ -111,7 +111,7 @@ theorem val_le_of_label_map (e : N'.U → N.U) (hc : ∀ u, N.c (e u) = N'.c u)
     rw [sum_single_vertex_weight, sum_single_vertex_weight]
     exact hw u'
 
-theorem val_eq_measure (e : N'.U → N.U) (hs : Function.Surjective e) (hc : ∀ u, N.c (e u) = N'.c u)
+theorem val_eq_of_label_map (e : N'.U → N.U) (hs : Function.Surjective e) (hc : ∀ u, N.c (e u) = N'.c u)
     (hl : ∀ u u' v, N.l (e u) v = N.l (e u') v ↔ N'.l u v = N'.l u' v) (h0 : ∃ u, N'.c u ≠ 0)
     {w' : N'.X → ℝ} {w : N.X → ℝ} (hw : ∀ u, w' (N'.l u o) = w (N.l (e u) o)) : N'.val φ o w' = N.val φ o w := by
   have he : Function.Injective e := fun u u' h => N'.inj (funext fun v => (hl u u' v).1 (by rw [h]))
@@ -128,7 +128,7 @@ theorem val_eq_of_zero_off_range (e : N'.U → N.U) (hs : ∀ u ∉ Set.range e,
   let N₀ : LabeledTensor2 V := ⟨N'.U, N.X, N'.c, fun u => N.l (e u), N.inj.comp he⟩
   have hTensorEq : N₀.toTensor2 = N.toTensor2 := funext fun z =>
     Fintype.sum_of_injective e he _ _ (fun u hu => by rw [hs u hu, ite_self]) fun u => by rw [hc]
-  exact (val_eq_measure (N := N₀) (N' := N') φ o (fun u => u) Function.surjective_id (fun _ => rfl) hl h0 hw).trans
+  exact (val_eq_of_label_map (N := N₀) (N' := N') φ o (fun u => u) Function.surjective_id (fun _ => rfl) hl h0 hw).trans
     (congrArg (φ.weightedValue · _) hTensorEq)
 
 section cat
@@ -156,7 +156,7 @@ private theorem tagged_tensor_at_cat_label (p : (N.cat b ho m₀).U) :
     else if ∀ v, (if v ∈ S then m else m₀) = m₀ then 1 else 0) = N.c u
   rw [tensor_at_label]
   split_ifs with h1 h2
-  · rw [diagonalIndicator, ite_eq_left fun u hu v hWitness => by simp [hu, hWitness], mul_one]
+  · rw [diagonalIndicator, ite_eq_left fun u hu v hv => by simp [hu, hv], mul_one]
   · exact mul_one _
   · obtain rfl : m = m₀ := hp.resolve_left h1
     simp at h2
@@ -177,9 +177,9 @@ private theorem cat_tensor_eq_tagged_tensor (x : V → N.X × M) (hx : ∀ v, v 
   · rw [ite_eq_left hm] at h3
     refine ⟨⟨(u, (x o).2), .inl (hu' o ▸ hm)⟩, funext fun v => Prod.ext (hu' v) ?_⟩
     change _ = if v ∈ S then (x o).2 else m₀
-    split_ifs with hWitness
-    · exact of_ite_zero_ne_zero h3 v hWitness o ho
-    · exact hx v hWitness (by rw [hu', hb, ← hu', hm])
+    split_ifs with hvMem
+    · exact of_ite_zero_ne_zero h3 v hvMem o ho
+    · exact hx v hvMem (by rw [hu', hb, ← hu', hm])
   · rw [ite_eq_right hm] at h3
     exact ⟨⟨(u, m₀), .inr rfl⟩, funext fun v => Prod.ext (hu' v) ((of_ite_zero_ne_zero h3 v).trans (ite_self _).symm)⟩
 
@@ -198,20 +198,20 @@ theorem val_cat (h0 : ∃ u, N.c u ≠ 0) (w : N.X → ℝ) :
       (fun x hx => cat_tensor_eq_tagged_tensor ho m₀ hb x hx) (fun x hx => by_contra fun hNonzero => hx ?_)
       (to_tensor_ne_zero_of_coeff_ne_zero ⟨⟨(u, m₀), .inr rfl⟩, hu⟩) fun _ _ => le_rfl
     obtain ⟨p, rfl⟩ := exists_label_of_tensor_ne_zero hNonzero
-    exact fun v hWitness _ => ite_eq_right hWitness
+    exact fun v hvNotMem _ => ite_eq_right hvNotMem
   · refine φ.weighted_le_of_pullback (fun v a => (a.1, if v ∉ S ∧ b a.1 then m₀ else a.2)) (fun x => ?_)
       (tagged_tensor_ne_zero (to_tensor_ne_zero_of_coeff_ne_zero h0)) fun _ _ => le_rfl
-    rw [cat_tensor_eq_tagged_tensor ho m₀ hb _ fun v hWitness hm => ite_eq_left ⟨hWitness, hm⟩]
+    rw [cat_tensor_eq_tagged_tensor ho m₀ hb _ fun v hvNotMem hm => ite_eq_left ⟨hvNotMem, hm⟩]
     refine mul_eq_mul_left_iff.2 (or_iff_not_imp_right.2 fun hNonzero => ?_)
     have h2 := hb' _ hNonzero
     by_cases hm : b (x o).1
     · rw [ite_eq_left hm, ite_eq_left hm]
-      exact ite_eq_of_iff (forall₂_congr fun u hu => forall₂_congr fun v hWitness => by simp [hu, hWitness])
+      exact ite_eq_of_iff (forall₂_congr fun u hu => forall₂_congr fun v hv => by simp [hu, hv])
     · rw [ite_eq_right hm, ite_eq_right hm]
       exact ite_eq_of_iff (forall_congr' fun v => by simp [h2 v, hm])
   · congr 1
     funext v a
-    by_cases hWitness : v = o <;> simp [hWitness]
+    by_cases hvo : v = o <;> simp [hvo]
 
 end cat
 end LabeledTensor2

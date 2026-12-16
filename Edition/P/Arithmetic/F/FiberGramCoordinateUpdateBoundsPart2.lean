@@ -10,7 +10,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.Setup2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 theorem fiber_identity_gram_estimate : fiberIdentityGramEstimate := by
   intro n σ _ _ α γ hNonzero a ha k p _ _ W η Λ 𝒥 l hK hη hJSpec hl hp E N β χ s hE hN hβ hs

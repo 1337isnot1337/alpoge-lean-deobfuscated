@@ -124,7 +124,7 @@ lemma VarsInRange.mono (h : VarsInRange lo hi w) (h1 : lo' ≤ lo) (h2 : hi ≤ 
   exact fun e he j hj => ⟨h1.trans (h e he j hj).1, (h e he j hj).2.trans_le h2⟩
 lemma VarsInRange.topPath : VarsInRange lo hi 0 := by intro e he; simp at he
 lemma VarsInRange.intCast2 (z : ℤ) : VarsInRange lo hi (z : LaurentPoly) := by rw [intCast_eq_single]; exact supportedIn_single z (by simp)
-lemma IsSign.f670928 (h : IsSign w) : VarsInRange lo hi w := by obtain ⟨s, rfl⟩ := h; rw [← SignType.intCast_cast]; exact VarsInRange.intCast2 _
+lemma IsSign.varsInRange (h : IsSign w) : VarsInRange lo hi w := by obtain ⟨s, rfl⟩ := h; rw [← SignType.intCast_cast]; exact VarsInRange.intCast2 _
 lemma VarsInRange.add (h : VarsInRange lo hi a) (h' : VarsInRange lo hi b) : VarsInRange lo hi (a + b) := by
   intro e he
   rcases Finset.mem_union.1 (Finsupp.support_add he) with h1 | h1

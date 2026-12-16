@@ -16,8 +16,8 @@ variable {p : ℕ} [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] {dep
 
 omit [Fact p.Prime] [Fintype ι] [DecidableEq ι] in
 private theorem frobenius_lift_X (h0 : ∀ l, 1 ≤ dep l) (l : ι) :
-    wittFrobeniusSubstitution p dep K (X l) = X (PolynomialElimination.map_const_bot h0 l) ^ p ^ (dep l - 1) := by
-  rw [wittFrobeniusSubstitution, aeval_X, ← PolynomialElimination.witt_variable_coeff_of_lt (p := p) (PolynomialElimination.map_const_bot h0 l)]
+    wittFrobeniusSubstitution p dep K (X l) = X (PolynomialElimination.baseCoord h0 l) ^ p ^ (dep l - 1) := by
+  rw [wittFrobeniusSubstitution, aeval_X, ← PolynomialElimination.witt_variable_coeff_of_lt (p := p) (PolynomialElimination.baseCoord h0 l)]
   rfl
 
 omit [DecidableEq ι] in
@@ -26,7 +26,7 @@ private theorem exists_homogeneous_preimage_of_depth_one (h1 : ∀ l, dep l = 1)
     ∃ (h : MvPolynomial ι K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ (δ : ℝ) = γ ∧ wittFrobeniusSubstitution p dep K h = Q := by
   have h0 : ∀ l, 1 ≤ dep l := fun l => (h1 l).ge
   obtain ⟨h, hh, hs⟩ := PolynomialElimination.exists_preimage_of_support_in_range (frobenius_lift_X (p := p) h0) (R := Q) fun b _ =>
-    PolynomialElimination.exists_up_of_ne_zero (fun l l' hl => congrArg (fun w : CoordIndex dep => w.1.1) hl)
+    PolynomialElimination.exists_up_of_support_and_dvd (fun l l' hl => congrArg (fun w : CoordIndex dep => w.1.1) hl)
       (fun w hw => absurd ⟨w.1.1, Subtype.ext (Prod.ext rfl (Nat.lt_one_iff.1 (h1 _ ▸ w.2)).symm)⟩ hw)
       fun l => by rw [h1, Nat.sub_self, pow_zero]; exact one_dvd _
   have hHNeZero : h ≠ 0 := by
@@ -70,7 +70,7 @@ theorem iterated_quadratic_frobenius_lift_bound : IteratedQuadraticFrobeniusLift
       have := h0 l
       omega
     obtain ⟨h, δ, hh, hδ, hUpper8, rfl⟩ := exists_homogeneous_preimage_of_depth_one h1 hQ hγ
-    exact ⟨h, δ, hh, hδ, Nat.cast_le.1 (hUpper8.trans_le hN), PolynomialElimination.self_mem_eliminationSpace (by positivity) _⟩
+    exact ⟨h, δ, hh, hδ, Nat.cast_le.1 (hUpper8.trans_le hN), PolynomialElimination.self_mem_derivativeIdeal (by positivity) _⟩
   | succ S ih =>
     intro N₁
     rw [iteratedQuadraticStep_succ_eq_max]
@@ -78,7 +78,7 @@ theorem iterated_quadratic_frobenius_lift_bound : IteratedQuadraticFrobeniusLift
     intro p _ hp K _ _ _ ι _ _ dep Q γ h0 hS hQ hγ hN
     by_cases h1 : ∀ l, dep l = 1
     · obtain ⟨h, δ, hh, hδ, hUpper8, rfl⟩ := exists_homogeneous_preimage_of_depth_one h1 hQ hγ
-      exact ⟨h, δ, hh, hδ, le_max_of_le_left (Nat.cast_le.1 (hUpper8.trans_le hN)), PolynomialElimination.self_mem_eliminationSpace (by positivity) _⟩
+      exact ⟨h, δ, hh, hδ, le_max_of_le_left (Nat.cast_le.1 (hUpper8.trans_le hN)), PolynomialElimination.self_mem_derivativeIdeal (by positivity) _⟩
     obtain ⟨l, hl⟩ := not_forall.1 h1
     have hTwoLeDepth : 2 ≤ dep l := by have := h0 l; omega
     obtain ⟨Q', γ', hQ', hγ', hN', hD⟩ := exists_depth_pred_lift_mem_derivative_ideal hTwoLeDepth hQ hγ hN ((le_max_left _ _).trans_lt hp)

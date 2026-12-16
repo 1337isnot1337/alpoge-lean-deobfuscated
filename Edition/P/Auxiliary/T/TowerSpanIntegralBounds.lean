@@ -34,8 +34,8 @@ theorem GaussianTail.integrable_shifted_step_sub (d β : ℝ) :
 variable {N : Type} [SizedIndex N] [DecidableEq N] {Q : PartitionPath N → Prop} {f : Functional N}
 
 namespace Realization
-variable (R : Realization Q f) (hQ : ChainClosure Q) (hf : BoxEstimates Q f) (hp : SatisfiesHingeLaw Q f)
-  {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] {s : Scheme2 N ρ κ} (hs : s.IsStandard Q)
+variable (R : Realization Q f) (hQ : ChainClosure Q) (hf : IsAdmissibleFunctional Q f) (hp : SatisfiesHingeLaw Q f)
+  {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] {s : PathScheme N ρ κ} (hs : s.IsStandard Q)
 include hQ hf hp hs
 
 theorem spanStep_mem (b : ℝ) : R.towerSpan s b ∈ R.T.C ρ :=
@@ -47,7 +47,7 @@ theorem spanStep_le_pow (b : ℝ) : R.towerSpan s b ≤ R.T.o.pow ρ :=
 theorem antitone_shifted_span : Antitone (R.towerSpan s) := fun _ _ h =>
   Valuation3.shift_span_mono s.v fun i => R.antitone_upper_ray hQ hf hp (hs.1 i) (sub_le_sub_right h _)
 
-theorem spanStep_scale {ξ : ℝ} (hξ : 0 < ξ) (b : ℝ) : R.towerSpan (s.scale_transfer_props ξ) b = R.towerSpan s (b / ξ) := by
+theorem spanStep_scale {ξ : ℝ} (hξ : 0 < ξ) (b : ℝ) : R.towerSpan (s.rescaleTime ξ) b = R.towerSpan s (b / ξ) := by
   refine congrArg (SubmoduleModel.Sub.span_bounded_elements_eq_top s.v) (funext fun i => ?_)
   rw [← R.upper_ray_scale hQ hf hp (hs.1 i) hξ, mul_sub, mul_div_cancel₀ _ hξ.ne']; rfl
 

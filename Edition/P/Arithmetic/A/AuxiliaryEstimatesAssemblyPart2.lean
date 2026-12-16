@@ -64,7 +64,7 @@ theorem ideal_height_prerequisites : IdealHeightPrerequisites :=
     ideal_atlas_to_height_transfer, remove_auxiliary_ideal⟩
 
 open ProofSteps in
-theorem auxiliary_parameter_estimates2 : ProofSteps.AuxiliaryParameterEstimates :=
+theorem auxiliary_parameter_estimates2 : ProofSteps.ExplicitInequalitySteps :=
   ⟨transcendence_basis_alg_size, derivative_unit_drop, valuation_integrality_criterion, valuation_power_relation, valuation_domination,
     coordinate_valuation_props, log_derivative_extension, integral_closure_adjoin, derivation_integrality, iterated_derivative_bounds,
     derivation_det_facts, change_of_transcendence_basis, effective_monic_relation, integrality_transfer, small_derivative_criterion,

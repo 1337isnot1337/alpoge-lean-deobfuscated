@@ -133,7 +133,7 @@ def ThetaCoefficientHeightBounds (g M : ℕ) : Prop := 0 < M ∧ ∀ r, (∀ T �
     ∃ (k' : ComplexSubfield) (κ : Type) (_ : Fintype κ) (Z : κ → ℂ) (ϑ : ℂ), ϑ ≠ 0 ∧ FiniteDimensional ℚ k' ∧ k ≤ k' ∧
       Module.finrank ℚ k' ≤ Module.finrank ℚ k * (N + 2) ^ c ∧ ex (1 / (2 * N ^ 2 : ℕ)) ∈ k' ∧ HasBoundedAnnihilatingPolynomial Z ∧
       projectiveHeight Z ≤ C + projectiveHeight (mem_roots_map_of_eval_eq_zero (co M T)) ∧ ∀ x, ∀ m ∈ 𝓜, withinBounds k' Z (c * (n ^ 2 + 1)) (c * (n ^ 2 + 1)) (thetaFourierTerm T (survives N x) m / ϑ)
-lemma extensionCandidates (E : Ext) (h0 : GlobalSections2) (h1 : HeightAxioms) (hPeriod3 : NormalizedEvaluationBound) (scaleChain : PointedDifferentialAlgebra.LevelFieldTorsionCompatibility) (dg : EvaluationFieldDegreeBound) (g : ℕ) : FrobeniusData (ThetaCoefficientHeightBounds g) := by
+lemma extensionCandidates (E : Ext) (h0 : GlobalSections2) (h1 : HeightAxioms) (hPeriod3 : NormalizedEvaluationBound) (scaleChain : PointedDifferentialAlgebra.LevelFieldTorsionCompatibility) (dg : EvaluationFieldDegreeBound) (g : ℕ) : EventuallyOnPositiveMultiples (ThetaCoefficientHeightBounds g) := by
   refine PointedDifferentialAlgebra.frobenius_data_mono (PointedDifferentialAlgebra.eventually_divisible_and (E.b.2.2.2.1 g) (scaleChain g)) fun M M0 ⟨⟨c₁, 𝒯, G⟩, scaleChain⟩ => ⟨M0, fun r => ?_⟩
   have off := (E.b.2.2.2.2.1 g r M c₁ 𝒯 G).off
   have ne : ∀ T ∈ siegelBlockMatrices g r, co M T ≠ 0 := fun T hT => ((off T hT).2 none).elim fun c hc => Function.ne_iff.2 ⟨_, hc⟩

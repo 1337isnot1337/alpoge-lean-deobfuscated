@@ -32,7 +32,7 @@ theorem differential_model_of_finite_generation : differentialModelOfFiniteGener
     Algebra.subset_adjoin (Or.inl (Or.inr ⟨j, rfl⟩))
   have hfMem : f ∈ Algebra.adjoin L T := Algebra.subset_adjoin (Or.inr rfl)
   exact ⟨{ ring := Algebra.adjoin L T
-           toAlgebra2 := Subalgebra.fg_def.2 ⟨T, hfin, rfl⟩
+           ringFinitelyGenerated := Subalgebra.fg_def.2 ⟨T, hfin, rfl⟩
            isFractionRing := is_fraction_ring_of_field_adjoin_top T hT
            coord := fun j => ⟨x j, hxMem j⟩
            isTranscendenceBasis := hx

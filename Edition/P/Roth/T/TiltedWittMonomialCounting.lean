@@ -185,7 +185,7 @@ theorem restricted_indices_tilted_upper_bound (hn : 1 ≤ n) {lam : ℝ} (hLamLo
       linarith
     · rintro a ⟨ha, -⟩ b ⟨hb, -⟩ hab
       exact eq_of_index_weight_eq_of_tail_eq hn ha hb hab
-  have h2 := extended_state_factor_count_le hw hT
+  have h2 := ncard_weight_le_volume_bound hw hT
   rw [card_binary_tail_indices hn, prod_tilted_tail_weight] at h2
   refine (Nat.cast_le.2 h1).trans (h2.trans ?_)
   have hS : 0 ≤ ∑ s, tiltedTailWeight p n lam s := Finset.sum_nonneg fun s _ => (hw s).le

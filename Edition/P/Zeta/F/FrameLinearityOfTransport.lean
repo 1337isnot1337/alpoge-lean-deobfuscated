@@ -21,7 +21,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ZetaTheory.WittFrameConstruction.WittCoordinates2.WittVectors
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ZetaTheory.WittFrameConstruction
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ZetaTheory.WittFrameConstruction
 open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
 
 private theorem eq_of_controlled_approx_forall_pos (lim : ControlledLimitLaws) {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} (PrimeCoordinates.PrimeFieldClosure p)} {x y : M.F}

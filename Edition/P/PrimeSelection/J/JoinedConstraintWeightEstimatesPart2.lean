@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleModel
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 respectsWeights coordinatesOverSlots coordLevel)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 ProjectorGrading coordinatesOverSlots coordLevel)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (WittMultiIndex CoordIndex CoordPolynomial dualIndexWeight dualWeightLE dualWeightGE indicatorWeight2)
 
 section CMFieldProperties2
@@ -47,25 +47,25 @@ end CMFieldProperties2
 section Cells
 variable {p : ℕ} {ι : Type} {dep : ι → ℕ}
 
-private theorem map_sub_le_of_proj_support [Fact p.Prime] {N : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : Type} (G : respectsWeights N κ)
+private theorem map_sub_le_of_proj_support [Fact p.Prime] {N : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : Type} (G : ProjectorGrading N κ)
     (f : N.toSubmoduleModel.endomorphismAlgebra) {s s' : Set κ}
     (h : ∀ u t, t ∈ s → G.π u * f * G.π t ≠ 0 → u ∈ s') :
     (G.sub2 s).mapEnd f ≤ G.sub2 s' := by
   classical
   refine G.endoMap_sub_le_sup fun t ht => ?_
-  have hZeroTerm : G.prob s'ᶜ * f * G.π t = 0 := by
-    simp only [respectsWeights.prob, Finsupp.sum, Finset.sum_mul]
+  have hZeroTerm : G.setProj s'ᶜ * f * G.π t = 0 := by
+    simp only [ProjectorGrading.setProj, Finsupp.sum, Finset.sum_mul]
     refine Finset.sum_eq_zero fun u _ => ?_
     split_ifs with hu
     · by_contra hNonzero
       exact hu (h u t ht hNonzero)
     · simp
-  have hsplit : f * G.π t = G.prob s' * (f * G.π t) := by
-    have h1 : G.prob s' + G.prob s'ᶜ = 1 := by
+  have hsplit : f * G.π t = G.setProj s' * (f * G.π t) := by
+    have h1 : G.setProj s' + G.setProj s'ᶜ = 1 := by
       rw [← G.setProj_union_of_disjoint disjoint_compl_right, Set.union_compl_self, G.setProj_univ]
-    calc f * G.π t = (G.prob s' + G.prob s'ᶜ) * (f * G.π t) := by rw [h1, one_mul]
-      _ = G.prob s' * (f * G.π t) := by rw [add_mul, ← mul_assoc      (G.prob s'ᶜ), hZeroTerm, add_zero]
-  change (Sub.mapEnd (G.prob {t}) ⊤).mapEnd f ≤ Sub.mapEnd (G.prob s') ⊤
+    calc f * G.π t = (G.setProj s' + G.setProj s'ᶜ) * (f * G.π t) := by rw [h1, one_mul]
+      _ = G.setProj s' * (f * G.π t) := by rw [add_mul, ← mul_assoc      (G.setProj s'ᶜ), hZeroTerm, add_zero]
+  change (Sub.mapEnd (G.setProj {t}) ⊤).mapEnd f ≤ Sub.mapEnd (G.setProj s') ⊤
   rw [← Sub.mapEnd_mul, G.setProj_singleton, hsplit, Sub.mapEnd_mul]
   exact Sub.map_end_mono _ le_top
 
@@ -132,7 +132,7 @@ theorem upperRelativeBound : upperLengthReduction := by
   set evalSup := (joinedThresholdExpr w ws T (x + x' + e)).eval S.Z.transportModel
   have hTermsLe : ∀ v ∈ w :: ws, S.Z.transportModel (.t v T (x + x' + e)) ≤ evalSup :=
     atom_le_eval_join_atoms S.Z.transportModel w ws T _
-  have hLiftLe : S.Z.L.lift (S.X.CoordPolynomial P) ≤ evalSup := le_sup_right.trans (hTermsLe w List.mem_cons_self)
+  have hLiftLe : S.Z.L.lift (S.X.exceptionalCell P) ≤ evalSup := le_sup_right.trans (hTermsLe w List.mem_cons_self)
   set sz : Set (CoordIndex dep → ℕ) :=
     {t | ∑ β ∈ coordinatesOverSlots dep T', (scaledCoord2 p t β - P.Δ + 6) ≤ x' * P.N} with hAtomCount2
   have hZeroTerm : (S.Z.G.sub2 sz).mapEnd (S.Z.ϱ 0) ≤ evalSup := by

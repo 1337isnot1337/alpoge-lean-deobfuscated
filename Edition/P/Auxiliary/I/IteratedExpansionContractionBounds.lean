@@ -1,6 +1,6 @@
 /- Reading edition
-Combines one-step contraction estimates with explicit resource bounds to iterate the
-construction, halving the vertex bound at each step while controlling the quadratic bound.
+Given a transferStep with l ≤ 1/8 and w ≤ 1/2, iterates HasPermutationExpansion
+I times via IterationBounds, halving x to x/2^I to obtain IteratedContraction.
 -/
 
 module
@@ -63,11 +63,11 @@ end IterationConstants
 structure IterationBounds (𝒜 : ExpansionContext) (C e I nR K level4 s B : ℕ) (x : ℝ) : Prop where
   hLe13 : 𝒜.k + e * I ≤ 𝒜.km
   load : C ^ I * (K + 2) ≤ 𝒜.z
-  first_effective_companion : C ^ I * level4 < 2 ^ s
+  level_lt_two_pow : C ^ I * level4 < 2 ^ s
   nodes : x ≤ B
   index : nR + C * I * B * 𝒜.z ≤ 𝒜.nb
   size : C ^ (I + 1) * B * (𝒜.Γ.S + 𝒜.z ^ C) ≤ 𝒜.nb
-  activeBoolBitCount : (C * 2 ^ I * (𝒜.z * 𝒜.σ₁) : ℕ) ≤ x
+  weight_lower : (C * 2 ^ I * (𝒜.z * 𝒜.σ₁) : ℕ) ≤ x
 
 namespace IterationBounds
 variable {𝒜 : ExpansionContext} {c q C e I nR K level4 s B : ℕ} {x : ℝ} (hc : IterationConstants c q C)
@@ -97,8 +97,8 @@ lemma move (s' : ℕ) : StepBudget 𝒜 c nR K level4 (s + s') ((c + 8) * B) x w
     have := Nat.le_mul_of_pos_left (c * (K + 1) + 2) (hc.constant_pow_pos I)
     have := sd.next_load_le hc
     omega
-  first_effective_companion := ((Nat.le_mul_of_pos_left _ (hc.constant_pow_pos I)).trans (scaled_parameter_step_le hc)).trans_lt
-    (sd.first_effective_companion.trans_le (two_pow_mono (Nat.le_add_right _ _)))
+  level_lt_two_pow := ((Nat.le_mul_of_pos_left _ (hc.constant_pow_pos I)).trans (scaled_parameter_step_le hc)).trans_lt
+    (sd.level_lt_two_pow.trans_le (two_pow_mono (Nat.le_add_right _ _)))
   nodes := sd.nodes.trans (Nat.cast_le.2 (Nat.le_mul_of_pos_left _ (by omega)))
   index := (Nat.le_add_right _ _).trans ((index_budget_step hc _).trans sd.index)
   size :=
@@ -109,17 +109,17 @@ lemma move (s' : ℕ) : StepBudget 𝒜 c nR K level4 (s + s') ((c + 8) * B) x w
           gcongr
           exacts [le_trans (by omega) hc.val_add_le, by omega]
       _ ≤ 𝒜.nb := sd.size
-  activeBoolBitCount := by
-    refine le_trans (Nat.cast_le.2 (Nat.mul_le_mul_right _ ?_)) sd.activeBoolBitCount
+  weight_lower := by
+    refine le_trans (Nat.cast_le.2 (Nat.mul_le_mul_right _ ?_)) sd.weight_lower
     exact ((Nat.le_add_right _ _).trans hc.val_add_le).trans (Nat.le_mul_of_pos_right _ (by positivity))
 
-lemma exists_power_series_correction : IterationBounds ((𝒜.next e).up q) C e I (nR + c * ((c + 8) * B) * 𝒜.z)
+lemma step : IterationBounds ((𝒜.next e).up q) C e I (nR + c * ((c + 8) * B) * 𝒜.z)
     (c * (K + 1)) (c * level4) s B (x / 2) where
   hLe13 := by simpa only [mul_add_one, add_assoc, add_comm e] using sd.hLe13
   load := next_load_le (𝒜 := 𝒜) hc sd
-  first_effective_companion := (scaled_parameter_step_le hc).trans_lt sd.first_effective_companion
+  level_lt_two_pow := (scaled_parameter_step_le hc).trans_lt sd.level_lt_two_pow
   nodes := by
-    have hx : 0 ≤ x := (Nat.cast_nonneg _).trans sd.activeBoolBitCount
+    have hx : 0 ≤ x := (Nat.cast_nonneg _).trans sd.weight_lower
     linarith [sd.nodes]
   index := (index_budget_step hc _).trans sd.index
   size :=
@@ -127,10 +127,10 @@ lemma exists_power_series_correction : IterationBounds ((𝒜.next e).up q) C e 
           Nat.mul_le_mul_left _ (hc.raised_context_size_le _)
       _ = C ^ (I + 1 + 1) * B * (𝒜.Γ.S + 𝒜.z ^ C) := by ring
       _ ≤ 𝒜.nb := sd.size
-  activeBoolBitCount := by
-    have activeBoolBitCount := sd.activeBoolBitCount
-    push_cast at activeBoolBitCount ⊢
-    rw [pow_succ] at activeBoolBitCount
+  weight_lower := by
+    have hWeightLower := sd.weight_lower
+    push_cast at hWeightLower ⊢
+    rw [pow_succ] at hWeightLower
     linarith
 
 end IterationBounds
@@ -154,11 +154,11 @@ lemma transferStep.next_permutation_expansion {c q C e f I : ℕ} {l w : ℝ} (h
       (x / 2) (((c + 8) * (x / 2)) ^ 2) := by
   have hx := H.state_weight_nonneg
   have hLe13 : 𝒜.k + e ≤ 𝒜.km := le_trans (by rw [mul_add_one]; omega) sd.hLe13
-  have weight_test_cost_bound : ((c + 8) * x) ^ 2 ≤ ((c + 8) * B : ℕ) ^ 2 := by
+  have hScaledSquareLe : ((c + 8) * x) ^ 2 ≤ ((c + 8) * B : ℕ) ^ 2 := by
     push_cast
     gcongr
     exact sd.nodes
-  have hStep := h 𝒜 nR N K level4 (s + s') ((c + 8) * B) x _ ok hy hLe13 (sd.move hc s') weight_test_cost_bound H
+  have hStep := h 𝒜 nR N K level4 (s + s') ((c + 8) * B) x _ ok hy hLe13 (sd.move hc s') hScaledSquareLe H
   exact (hStep.up (sd.move hc s').load hc.reset).mono le_rfl le_rfl le_rfl le_rfl le_rfl (by nlinarith) (quadratic_bound_halving hl)
 
 lemma transferStep.iterate2 {c q C e f : ℕ} {l w : ℝ} (h : transferStep hyp D D e l w 0 c f) (hl : l ≤ 1 / 8) (hw : w ≤ 1 / 2)
@@ -179,7 +179,7 @@ lemma transferStep.iterate2 {c q C e f : ℕ} {l w : ℝ} (h : transferStep hyp 
   | succ I ih =>
     intro 𝒜 nR N K level4 s B k' x ok hy hk sd H
     obtain ⟨Γ, hΓ, H'⟩ := ih ((𝒜.next e).up q) _ _ _ _ s B k' (x / 2) ok hy
-      (by simp only [hk, mul_add_one, add_assoc, add_comm e]) (sd.exists_power_series_correction hc)
+      (by simp only [hk, mul_add_one, add_assoc, add_comm e]) (sd.step hc)
       (h.next_permutation_expansion hl hw hc ok hy sd (by rwa [add_assoc]))
     refine ⟨Γ, hΓ.trans ?_, H'.mono le_rfl (IterationBounds.index_budget_step hc _) ?_ le_rfl
         (IterationBounds.scaled_parameter_step_le hc)
@@ -192,12 +192,12 @@ lemma transferStep.exists_iterated_contraction {c e f : ℕ} {l w : ℝ} (h : tr
     l ≤ 1 / 8) (hw : w ≤ 1 / 2) :
     ∃ C, IteratedContraction hyp D C f e := by
   obtain ⟨C, hc⟩ : ∃ C, IterationConstants c (2 * c + 412) C := ⟨_, le_rfl, rfl⟩
-  refine ⟨C, fun I 𝒜 nR N K level4 s B ok hy hLe13 load first_effective_companion index size activeBoolBitCount H => ?_⟩
+  refine ⟨C, fun I 𝒜 nR N K level4 s B ok hy hLe13 load hLevelLt index size hWeightLower H => ?_⟩
   have start : (B : ℝ) ^ 2 ≤ ((c + 8) * B) ^ 2 := by
     gcongr
     exact le_mul_of_one_le_left B.cast_nonneg (by linarith [c.cast_nonneg (α := ℝ)])
   obtain ⟨Γ, hΓ, H'⟩ := h.iterate2 hl hw hc I 𝒜 nR N K level4 s B _ B ok hy rfl
-    ⟨hLe13, load, first_effective_companion, le_rfl, index, size, Nat.cast_le.2 activeBoolBitCount⟩
+    ⟨hLe13, load, hLevelLt, le_rfl, index, size, Nat.cast_le.2 hWeightLower⟩
     (H.mono le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl start)
   refine ⟨Γ, hΓ, H'.mono le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl ?_⟩
   gcongr

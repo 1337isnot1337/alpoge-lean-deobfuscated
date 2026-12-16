@@ -52,7 +52,7 @@ abbrev TriState := Option Bool
 
 open Classical in
 structure IsSplitGadget (D i : ℕ) (p : GadgetParams) (I : Prop) (g : TriState → LaurentPoly) : Prop where
-  f670928 : ∀ s, VarsInRange i (i + 1) (g s)
+  varsInRange : ∀ s, VarsInRange i (i + 1) (g s)
   sum : ∑ s, ev (g s) = if I then 1 else 0
   small : |ev (g (some false))| ≤ 1 / 2 ^ p.e
   pole : IsDyadicMultiple (-p.b) (ev (g (some false)))

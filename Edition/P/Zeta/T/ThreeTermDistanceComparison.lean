@@ -162,7 +162,7 @@ theorem dist_box_partition_element_le {Γ : Type} [Fintype Γ] [AddCommGroup Γ]
     rw [abs_le, hTwoDivEq]
     constructor <;> linarith
   have hEntropyBound : ∀ V : SampleDomain → ZMod Q, Loc V → H V ≤ 2 * sc.T := fun V hV =>
-    (AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates.entropy_le_log_card2 hV).trans (by rw [ZMod.card]; linarith)
+    (AuxiliaryTheory.GrowthScaleModels.UniformCoordinates.entropy_le_log_card2 hV).trans (by rw [ZMod.card]; linarith)
   have hEstimate := ZetaTheory.SelectedCoordinatePairs.abs_gram_partition_le W hNondegBOne.1 hXNondeg8.1 hIndepXB1 hMeanZeroU hMeanZero hPolarY (ζ.fix X hXNondeg8) (hEntropyBound B₁ hNondegBOne.1) hNormULe hNormYLe h1 hn1
   have hEstimatePrime := ZetaTheory.SelectedCoordinatePairs.abs_gram_partition_le W hNondegBPrime.1 hX'.1 hIndepXB hMeanZeroU hMeanZeroPrime hPolarYPrime (ζ'.fix X' hX') (hEntropyBound B' hNondegBPrime.1) hNormULe hNormYLe2
     h2 hn2
@@ -173,7 +173,7 @@ theorem dist_box_partition_element_le {Γ : Type} [Fintype Γ] [AddCommGroup Γ]
   have hPartNormLe : ∀ V : SampleDomain → ZMod Q, Loc (pair2 V P) → norm2 (partitionValue W (pair2 V P)) ≤ √sc.T := by
     intro V hV
     rw [Real.le_sqrt (normOf_nonneg _) hTPos.le, normFromZero_partitionElement_sq hV]
-    exact (AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates.entropy_le_log_card2 hV).trans hLogBound28
+    exact (AuxiliaryTheory.GrowthScaleModels.UniformCoordinates.entropy_le_log_card2 hV).trans hLogBound28
   have hNormPartLe : norm2 (partitionValue W B₁ ⊞₂ partitionValue W P) ≤ √sc.T := by rw [← hPairPart]; exact hPartNormLe B₁ hNondegB1P.1
   have hSumNormLe : norm2 (partitionValue W B' ⊞₂ partitionValue W P) ≤ √sc.T := by rw [← hPairPartBP]; exact hPartNormLe B' hPairNondeg.1
   have hGramSub := gram_sub_gram_le (J.Y U) (partitionValue W B₁ ⊞₂ partitionValue W P) (partitionValue W B' ⊞₂ partitionValue W P)

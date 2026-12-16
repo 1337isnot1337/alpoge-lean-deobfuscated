@@ -10,7 +10,7 @@ import P.Arithmetic.P.ProductBoxApproximationTransport
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 
@@ -149,7 +149,7 @@ theorem target_and_centered_norm_bounds {K : ValueContext A n} (hK : K.Admissibl
     {Z₀ : 𝒮 → IntegerObservable} {z₀ : 𝒮 → ℝ} {I₀ : Finset CoordSlot} (hz₀ : ∀ s, K.hXAux ≤ z₀ s)
     (hS : Fintype.card 𝒮 ≤ K.Q ^ 15 * 2 ^ K.r) {N : ℕ} (hN : N ≤ K.Q ^ 15 * 2 ^ K.r) {g : ℝ}
     {l : ℕ} {s : admissibleDefect A n 𝒮} (hl : l ≤ K.j₀) (I : IterationInvariant K Z₀ z₀ I₀ N g l s) :
-    K.HasScaledBounds (K.Q ^ 43) s.y ∧ norm2 s.y.center2 ≤ √2 ^ l * g + 2 ^ l * (2 * K.invLogPow 60) := by
+    K.HasScaledBounds (K.Q ^ 43) s.y ∧ norm2 s.y.centerByFirstMoment ≤ √2 ^ l * g + 2 ^ l * (2 * K.invLogPow 60) := by
   have h₄ := two_pow_succ_le_four_mul_pow hK hl
   have hMomentLow := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 43) (by norm_num)
   have hMomentMid := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 59) (by norm_num)

@@ -31,7 +31,7 @@ private theorem firstMoment_finsetBoxSum2 {h : LocalExpansionData L} {σ : Type}
 theorem center_eq_self_of_firstMoment_zero {h : LocalExpansionData L} {y : h.W.M.F} (hm : y.mean2 = 0) : y.center2 = y := by
   have h1 : dist y.center2 y = |y.mean2| := by
     rw [dist_comm]
-    exact EffectiveMixedShimuraModelForm.FiltrationApproximation.dist_centered_eq_abs_first_moment (by rw [FiniteRankModel.lattice_unitDim_eq]; exact h.W.mass) y
+    exact GrowthScaleModels.FiltrationApproximation.dist_centered_eq_abs_first_moment (by rw [FiniteRankModel.lattice_unitDim_eq]; exact h.W.mass) y
   rw [hm, abs_zero] at h1
   exact dist_eq_zero.1 h1
 

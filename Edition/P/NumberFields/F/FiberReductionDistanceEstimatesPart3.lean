@@ -10,7 +10,7 @@ import P.NumberFields.A.ArithmeticSupportEstimateAssemblyPart4
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels ArithmeticCore.NumberFields.BoxEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels ArithmeticCore.NumberFields.BoxEstimates
 
 namespace FiberReductionEstimates
 variable {A : LocalExpansionData}

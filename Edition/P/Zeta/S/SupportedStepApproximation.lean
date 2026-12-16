@@ -24,7 +24,7 @@ variable {w : ZeroEstimates.Setup2}
 
 theorem exists_approx_supported_disjoint {I A : Finset CoordSlot} {y : w.A.M.F} (hy : SupportedOn I y) {ε : ℝ} (hε : 0 < ε) :
     ∃ (J : Finset CoordSlot) (u : w.A.M.F), dist y u ≤ ε ∧ Disjoint J (A \ I) ∧
-      ∀ t, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 w.A.F J) Unit (u.step t) := by
+      ∀ t, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted w.A.F J) Unit (u.step t) := by
   classical
   obtain ⟨indexSet, u0, hStepApprox, -, hw0⟩ := AuxiliaryTheory.PrimeCoordinates.exists_finite_generated_step_approx y hε
   obtain ⟨σ, hσ1, -, hImageDisjoint, hfix⟩ := AuxiliaryTheory.exists_renaming (indexSet \ I) (A ∪ I)

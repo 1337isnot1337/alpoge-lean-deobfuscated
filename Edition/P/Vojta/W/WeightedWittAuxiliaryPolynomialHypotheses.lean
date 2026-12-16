@@ -98,7 +98,7 @@ def WeightedChartCountBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (s l y H : �
 
 def NewtonLiftPolynomialsExist : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (s m g : ℕ)
   (f : Fin s → MvPolynomial (Fin s) (WittVector p K)), (∀ i, (f i).totalDegree ≤ g) →
-  ∃ η : Fin s × Fin m → ChartPolynomial (MvPolynomial (Fin s) K) s m, (∀ v, WeightedDegeneration (chartVariableWeight p) (chartVariableWeight p v) (η v) ∧
+  ∃ η : Fin s × Fin m → ChartPolynomial (MvPolynomial (Fin s) K) s m, (∀ v, WeightedDegreeAtMost (chartVariableWeight p) (chartVariableWeight p v) (η v) ∧
       ∀ b, ((η v).coeff b).totalDegree ≤ 4 * (s + 1) * (g + 1) * chartVariableWeight p v) ∧
     ∀ (A : Type) [CommRing A] [Algebra K A] (x : CoordinateFamily p (Fin s) A) (v : Fin s × Fin m),
       (evalWittPolynomial p K x (Matrix.of fun i j => pderiv j (f i)).det).coeff 0 ^ (2 * chartVariableWeight p v) *

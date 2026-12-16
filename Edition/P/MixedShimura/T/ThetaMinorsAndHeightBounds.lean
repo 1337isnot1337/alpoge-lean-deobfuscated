@@ -84,7 +84,7 @@ lemma theta_minor_eq_det (N : ℕ) (Ω : Matrix (Fin g) (Fin g) ℂ) (a) : tange
 lemma minorDet_map {k ι : Type} [Field k] (i : k →+* ℂ) (W : Option (Fin g) → ι → k) : (assemble_differential_row_bounds fun o b => i (W o b)) = i ∘ assemble_differential_row_bounds W :=
   _root_.funext fun I => (i.map_det (Matrix.of fun j l => W j (I l))).symm
 
-theorem height_bound_linear_in_degree (hg : Siegel2.uniformHeightOrSubspace.boundedFieldExtensionStatement) (hInput30 : GenericPointHeightStatement) (g : ℕ) : Siegel2.FrobeniusData fun M => ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ComplexSubfield) [NumberField k]
+theorem height_bound_linear_in_degree (hg : Siegel2.uniformHeightOrSubspace.boundedFieldExtensionStatement) (hInput30 : GenericPointHeightStatement) (g : ℕ) : Siegel2.EventuallyOnPositiveMultiples fun M => ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ComplexSubfield) [NumberField k]
     (z : AlgebraicThetaPoint g M k), Height.logHeight z.y / Module.finrank ℚ k ≤ C * (logRootDiscriminant2 k + Module.finrank ℚ k) := by
   classical
   obtain ⟨N', c', -, -, hN⟩ := exists_computable_height_comparison
@@ -190,7 +190,7 @@ theorem height_bound_linear_in_degree (hg : Siegel2.uniformHeightOrSubspace.boun
       c, map_zero, mul_zero]
 
 open Siegel2 Siegel2.Relations2 ArithmeticCore.AbelianHeights2 Complex in
-theorem of_global_sections_and_extension_bound (h0 : GlobalSections2) (hg : Siegel2.uniformHeightOrSubspace.boundedFieldExtensionStatement) (hInput30 : GenericPointHeightStatement) : ThetaHeightBound4 := fun g => FrobeniusData.mono (height_bound_linear_in_degree hg hInput30 g) fun M hM ⟨C, C0, h⟩ => by
+theorem of_global_sections_and_extension_bound (h0 : GlobalSections2) (hg : Siegel2.uniformHeightOrSubspace.boundedFieldExtensionStatement) (hInput30 : GenericPointHeightStatement) : ThetaHeightBound4 := fun g => EventuallyOnPositiveMultiples.mono (height_bound_linear_in_degree hg hInput30 g) fun M hM ⟨C, C0, h⟩ => by
   haveI : NeZero M := ⟨hM.ne'⟩
   have hM' : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hM.ne'
   refine ⟨Fintype.card (LayeredIndex g M) ^ 2 * C, fun τ hτ k _ Y hζ hY => ?_⟩

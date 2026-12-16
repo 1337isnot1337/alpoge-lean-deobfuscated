@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a graded tensor on a finite grid and combines restriction and valuation
-estimates to obtain a nonzero binary evaluation approaching a grid-scaled lower bound.
+Bounds the grid boundary and label norms. Under spread gain and a bound on total log fiber size,
+constructs a nonzero binary contraction of a grid power with an explicit value lower bound.
 -/
 
 module
@@ -26,7 +26,7 @@ abbrev GridBoundary (V : Type) [DecidableEq V] (m : ℕ) : Type :=
 def gridLabel (y : V → EuclideanPlane) {m : ℕ} (s : (V → Fin (m + 1)) × V) : EuclideanPlane := ∑ u, ((s.1 u : ℕ) : ℝ) • y u + y s.2
 
 def gridFamily (T : (∀ v, Input2 v × Wo v) → ℚ) (m R : ℕ) :
-    StructuralData (V → Fin m) ((∀ v, Input2 v) × Fin R) (∀ v, Wo v) (GridBoundary V m) fun s => Input2 s.1.2 × Wo s.1.2 :=
+    GradedTensor (V → Fin m) ((∀ v, Input2 v) × Fin R) (∀ v, Wo v) (GridBoundary V m) fun s => Input2 s.1.2 × Wo s.1.2 :=
   fun z w x => ∏ t : V → Fin (m + 1), T fun v =>
     if h : ∃ q : V → Fin m, gridEmbedding q v = t then ((z h.choose).1 v, w h.choose v) else x ⟨(t, v), h⟩
 
@@ -95,21 +95,21 @@ private theorem grid_node_boundary (s : GridBoundary V m) (a : FiberSelection no
 
 open Classical in
 private theorem evaluate_of_fiber_section {B Z W P : Type} {X : P → Type} [Fintype B] [DecidableEq B] [Fintype Z] [Fintype W]
-    (S : StructuralData B Z W P X) {node : A → B} (a₀ : FiberSelection node) (x : ∀ p, sumFamily X (fun _ : A => Z × W) p) :
+    (S : GradedTensor B Z W P X) {node : A → B} (a₀ : FiberSelection node) (x : ∀ p, sumFamily X (fun _ : A => Z × W) p) :
     S.exposeGrades node x = if ∀ b a, node a = b → x (.inr a) = x (.inr (a₀ b)) then
       S (fun b => (x (.inr (a₀ b))).1) (fun b => (x (.inr (a₀ b))).2) fun v => x (.inl v) else 0 := by
-  rw [StructuralData.exposeGrades, ← Fintype.sum_prod_type',
+  rw [GradedTensor.exposeGrades, ← Fintype.sum_prod_type',
     Fintype.sum_eq_single (fun b => (x (.inr (a₀ b))).1, fun b => (x (.inr (a₀ b))).2)]
   · congr 1
     exact propext ⟨fun h b a ha => ha ▸ h a, fun h a => h _ a rfl⟩
-  · intro levelWeight2 hzw
+  · intro zw hzw
     refine ite_eq_right fun h => hzw ?_
-    have hb : ∀ b, x (.inr (a₀ b)) = (levelWeight2.1 b, levelWeight2.2 b) := fun b => by simpa only [(a₀ b).2] using h (a₀ b)
+    have hb : ∀ b, x (.inr (a₀ b)) = (zw.1 b, zw.2 b) := fun b => by simpa only [(a₀ b).2] using h (a₀ b)
     simp only [hb]
 
 private theorem grid_family_rat_restriction (T : (∀ v, Input2 v × Wo v) → ℚ) (R : ℕ) (hn : Function.Surjective node) :
     RatRestricts (tensor2 (bigTensor (X := fun _ _ => ∀ v, Input2 v × Wo v) fun t =>
-        scheme_base_of_smooth_curve_inputs (gridNode node t) T)
+        regroupedTensor (gridNode node t) T)
       (bigTensor (X := fun _ _ => Fin R) fun q => diagonalIndicator (({a | node a = q} : Finset A).map .inr)))
       ((gridFamily T m R).exposeGrades node) := by
   classical
@@ -118,7 +118,7 @@ private theorem grid_family_rat_restriction (T : (∀ v, Input2 v × Wo v) → �
     | .inl s => x.1 s.1.1 s.1.2
     | .inr a => ((fun v => (x.1 (gridEmbedding (node a) v) v).1, x.2 (node a)), fun v => (x.1 (gridEmbedding (node a) v) v).2))
     fun z => ?_
-  simp only [evaluate_of_fiber_section _ a₀, tensor2, bigTensor, scheme_base_of_smooth_curve_inputs,
+  simp only [evaluate_of_fiber_section _ a₀, tensor2, bigTensor, regroupedTensor,
       replicated_tensor_apply T a₀, diagonalIndicator, Fintype.prod_ite_zero, prod_const_one,
     ite_zero_mul_ite_zero, mul_one, fun q => (a₀ q).2, forall_mem_map, mem_filter, mem_univ, true_and,
     Function.Embedding.inr_apply]
@@ -149,7 +149,7 @@ private theorem grid_family_value_lower_bound (G : Flat) {T : (∀ v, Input2 v �
       (∑ q, halfSupportIntegral2 (nodePositions node pos q)) * Real.log R ≤ G.val (mkLabeled
           ((gridFamily T m R).exposeGrades node) (Sum.elim y pos)) := by
   have := nonempty_fiber_selection hn
-  refine le_trans ?_ (G.upper_companion (grid_family_rat_restriction T R hn) _)
+  refine le_trans ?_ (G.val_le_of_ratRestricts (grid_family_rat_restriction T R hn) _)
   rw [G.mul _ _ _ (bigTensor_ne_zero fun t => regrouped_tensor_ne_zero _ h0) (bigTensor_ne_zero fun q => diagonal_ne_zero _),
     G.bigTensor _ fun t => regrouped_tensor_ne_zero _ h0, G.bigTensor _ fun q => diagonal_ne_zero _, sum_mul]
   refine add_le_add (sum_le_sum fun t _ => copied_val_le_regrouped_val _ _ _ _) (le_of_eq (sum_congr rfl fun q _ => ?_))
@@ -196,9 +196,9 @@ theorem exists_binary_grid_eval_lower_bound (G : Flat) [Nonempty V] {T : (∀ v,
     ℚ} (h0 : T ≠ 0) (y : V → EuclideanPlane) {c : ℝ}
     (hSpreadGain : HasSpreadGain G T y c) {R : ℕ} (hR : 0 < R)
     (hc : ∑ v, Real.log (Fintype.card (Wo v)) ≤ c + Real.log R) (m : ℕ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ ν > 0, ∃ u θ, (∀ b z, θ b z = 0 ∨ θ b z = 1) ∧ ((gridFamily T m R).scale2 ν).weightedContraction u θ ≠ 0 ∧
+    ∃ ν > 0, ∃ u θ, (∀ b z, θ b z = 0 ∨ θ b z = 1) ∧ ((gridFamily T m R).tensorPow ν).weightedContraction u θ ≠ 0 ∧
       ν * ((m + 1) ^ Fintype.card V * G.val (mkLabeled T y) - ε) ≤
-        G.val (mkLabeled (((gridFamily T m R).scale2 ν).weightedContraction u θ) fun s => gridLabel y s.1) := by
+        G.val (mkLabeled (((gridFamily T m R).tensorPow ν).weightedContraction u θ) fun s => gridLabel y s.1) := by
   obtain ⟨x, hx⟩ := Function.ne_iff.1 h0
   have hR' : Nonempty (Fin R) := ⟨⟨0, hR⟩⟩
   have hMapNeZero : gridFamily T m R ≠ 0 := by

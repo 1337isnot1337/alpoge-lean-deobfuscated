@@ -1,7 +1,7 @@
 /- Reading edition
-Extends polynomial one-parameter unipotent families to units over base-changed algebras,
-verifies SL2 Weyl and torus relations generically, and assembles a homomorphism from
-SL2(F) extending the given representation.
+Over an infinite field K, evaluate polynomial one-parameter families as units in
+R ⊗[K] A. Polynomial identities for the unipotents, torus and Weyl element
+extend the SL₂(K) representation to every field extension F/K.
 -/
 
 module
@@ -63,15 +63,15 @@ theorem tensorEval_add [Infinite K] (a b : R) : (p.tensorEval (a + b) : R ⊗[K]
     simp [push_tensorEval, tensorEval_base, p.map_add_eq_mul2]
   simpa [push_tensorEval] using congrArg (push A φ) this
 
-def scaleParameter [Infinite K] (α : R) : (R ⊗[K] A)ˣ :=
+def tensorEvalUnit [Infinite K] (α : R) : (R ⊗[K] A)ˣ :=
   ⟨p.tensorEval α, p.tensorEval (-α), by rw [← tensorEval_add, add_neg_cancel, tensorEval_zero], by rw [← tensorEval_add, neg_add_cancel, tensorEval_zero]⟩
 
 variable [Infinite K]
-@[simp] theorem scaleParameter_val (α : R) : (p.scaleParameter α).1 = p.tensorEval α := rfl
-theorem scale_parameter_add (a b : R) : p.scaleParameter (a + b) = p.scaleParameter a * p.scaleParameter b := Units.ext (p.tensorEval_add a b)
-theorem unitsPush_scaleParameter (φ : P →ₐ[K] R) (α : P) : unitsPush A φ (p.scaleParameter α) = p.scaleParameter (φ α) := Units.ext (p.push_tensorEval φ α)
-theorem scaleParameter_algebraMap (a : K) : p.scaleParameter (algebraMap K R a) = const R (p.e a) := Units.ext (p.tensorEval_algebraMap a)
-theorem scaleParameter_base (a : K) : p.scaleParameter a = const K (p.e a) := p.scaleParameter_algebraMap a
+@[simp] theorem tensorEvalUnit_val (α : R) : (p.tensorEvalUnit α).1 = p.tensorEval α := rfl
+theorem tensorEvalUnit_add (a b : R) : p.tensorEvalUnit (a + b) = p.tensorEvalUnit a * p.tensorEvalUnit b := Units.ext (p.tensorEval_add a b)
+theorem unitsPush_tensorEvalUnit (φ : P →ₐ[K] R) (α : P) : unitsPush A φ (p.tensorEvalUnit α) = p.tensorEvalUnit (φ α) := Units.ext (p.push_tensorEval φ α)
+theorem tensorEvalUnit_algebraMap (a : K) : p.tensorEvalUnit (algebraMap K R a) = const R (p.e a) := Units.ext (p.tensorEval_algebraMap a)
+theorem tensorEvalUnit_base (a : K) : p.tensorEvalUnit a = const K (p.e a) := p.tensorEvalUnit_algebraMap a
 end PolynomialOneParamFamily
 
 def weylWord {G : Type} [Group G] (u v : R → G) (t : Rˣ) : G := u t * v (-(t⁻¹ : Rˣ)) * u t
@@ -128,37 +128,37 @@ theorem diagonalTorus_mul (s t : Rˣ) : diagonalTorus (s * t) = diagonalTorus s 
   apply sl2_ext_of_matrix
   simp [diagonalTorus_coe, mul_comm]
 
-structure DegreeCompatible (K A : Type) [Field K] [Ring A] [Algebra K A] where
+structure PolynomialSL2Rep (K A : Type) [Field K] [Ring A] [Algebra K A] where
   ρ : SpecialLinearGroup (Fin 2) K →* Aˣ
   u : PolynomialOneParamFamily K A
   v : PolynomialOneParamFamily K A
   lowerAction : ∀ a, u.e a = ρ (lowerUnipotent a)
   upperAction : ∀ a, v.e a = ρ (upperUnipotent a)
 
-namespace DegreeCompatible
-variable [Infinite K] (r : DegreeCompatible K A)
+namespace PolynomialSL2Rep
+variable [Infinite K] (r : PolynomialSL2Rep K A)
 
-def n₀ (t : Rˣ) : (R ⊗[K] A)ˣ := weylWord r.u.scaleParameter r.v.scaleParameter t
+def n₀ (t : Rˣ) : (R ⊗[K] A)ˣ := weylWord r.u.tensorEvalUnit r.v.tensorEvalUnit t
 
 theorem unitsPush_weylUnit (φ : P →ₐ[K] R) (t : Pˣ) : unitsPush A φ (r.n₀ t) = r.n₀ (Units.map (φ : P →* R) t) := by
-  simp [n₀, weylWord, PolynomialOneParamFamily.unitsPush_scaleParameter]
+  simp [n₀, weylWord, PolynomialOneParamFamily.unitsPush_tensorEvalUnit]
 
 theorem weylUnit_base (t : Kˣ) : r.n₀ t = const K (r.ρ (weylWord lowerUnipotent upperUnipotent t)) := by
-  simp only [n₀, weylWord, PolynomialOneParamFamily.scaleParameter_base, r.lowerAction, r.upperAction, map_mul]
+  simp only [n₀, weylWord, PolynomialOneParamFamily.tensorEvalUnit_base, r.lowerAction, r.upperAction, map_mul]
 
-theorem weylUnit_mul_lower (t : Rˣ) (a : R) : r.n₀ t * r.u.scaleParameter a = r.v.scaleParameter (-a * (t⁻¹ : Rˣ) ^ 2) * r.n₀ t := by
+theorem weylUnit_mul_lower (t : Rˣ) (a : R) : r.n₀ t * r.u.tensorEvalUnit a = r.v.tensorEvalUnit (-a * (t⁻¹ : Rˣ) ^ 2) * r.n₀ t := by
   obtain ⟨φ, -, t', a', -, -, rfl, rfl, -⟩ := exists_specialization_two_units_two_elements (K := K) 1 t a 0
-  have : r.n₀ t' * r.u.scaleParameter a' = r.v.scaleParameter (-a' * (t'⁻¹ : (FourVariableLocalization K)ˣ) ^ 2) * r.n₀ t' := separatedByPoints_generic.units_ext fun ψ => by
+  have : r.n₀ t' * r.u.tensorEvalUnit a' = r.v.tensorEvalUnit (-a' * (t'⁻¹ : (FourVariableLocalization K)ˣ) ^ 2) * r.n₀ t' := separatedByPoints_generic.units_ext fun ψ => by
     have := congrArg (fun g => const (K := K) K (r.ρ g)) (weylWord_mul_lowerUnipotent (Units.map (ψ : FourVariableLocalization K →* K) t') (ψ a'))
-    simpa [unitsPush_weylUnit, PolynomialOneParamFamily.unitsPush_scaleParameter, weylUnit_base, PolynomialOneParamFamily.scaleParameter_base, r.lowerAction, r.upperAction] using this
-  simpa [unitsPush_weylUnit, PolynomialOneParamFamily.unitsPush_scaleParameter] using congrArg (unitsPush A φ) this
+    simpa [unitsPush_weylUnit, PolynomialOneParamFamily.unitsPush_tensorEvalUnit, weylUnit_base, PolynomialOneParamFamily.tensorEvalUnit_base, r.lowerAction, r.upperAction] using this
+  simpa [unitsPush_weylUnit, PolynomialOneParamFamily.unitsPush_tensorEvalUnit] using congrArg (unitsPush A φ) this
 
-theorem weylUnit_mul_upper (t : Rˣ) (b : R) : r.n₀ t * r.v.scaleParameter b = r.u.scaleParameter (-(t ^ 2 * b)) * r.n₀ t := by
+theorem weylUnit_mul_upper (t : Rˣ) (b : R) : r.n₀ t * r.v.tensorEvalUnit b = r.u.tensorEvalUnit (-(t ^ 2 * b)) * r.n₀ t := by
   obtain ⟨φ, -, t', b', -, -, rfl, rfl, -⟩ := exists_specialization_two_units_two_elements (K := K) 1 t b 0
-  have : r.n₀ t' * r.v.scaleParameter b' = r.u.scaleParameter (-(t' ^ 2 * b')) * r.n₀ t' := separatedByPoints_generic.units_ext fun ψ => by
+  have : r.n₀ t' * r.v.tensorEvalUnit b' = r.u.tensorEvalUnit (-(t' ^ 2 * b')) * r.n₀ t' := separatedByPoints_generic.units_ext fun ψ => by
     have := congrArg (fun g => const (K := K) K (r.ρ g)) (weylWord_mul_upperUnipotent (Units.map (ψ : FourVariableLocalization K →* K) t') (ψ b'))
-    simpa [unitsPush_weylUnit, PolynomialOneParamFamily.unitsPush_scaleParameter, weylUnit_base, PolynomialOneParamFamily.scaleParameter_base, r.lowerAction, r.upperAction] using this
-  simpa [unitsPush_weylUnit, PolynomialOneParamFamily.unitsPush_scaleParameter] using congrArg (unitsPush A φ) this
+    simpa [unitsPush_weylUnit, PolynomialOneParamFamily.unitsPush_tensorEvalUnit, weylUnit_base, PolynomialOneParamFamily.tensorEvalUnit_base, r.lowerAction, r.upperAction] using this
+  simpa [unitsPush_weylUnit, PolynomialOneParamFamily.unitsPush_tensorEvalUnit] using congrArg (unitsPush A φ) this
 
 def h₀ (t : Rˣ) : (R ⊗[K] A)ˣ := r.n₀ t * (r.n₀ 1)⁻¹
 
@@ -190,14 +190,14 @@ theorem torusUnit_val_of_weights (I : Finset ℤ) (w : ℤ → ℤ) (π : ℤ �
     rw [← TensorProduct.smul_tmul, Units.val_zpow_eq_zpow_val, smul_eq_mul, mul_one]
   rw [← hp, ← this, ← unitsPush_val, unitsPush_torusUnit]
 
-theorem exists_graded_extension_with_bounds (F : Type) [Field F] [Algebra K F] :
-    ∃ ϱ : SpecialLinearGroup (Fin 2) F →* (F ⊗[K] A)ˣ, (∀ a, ϱ (lowerUnipotent a) = r.u.scaleParameter a) ∧
-      (∀ b, ϱ (upperUnipotent b) = r.v.scaleParameter b) ∧ (∀ t, ϱ (diagonalTorus t) = r.h₀ t) ∧
+theorem exists_baseChange_hom (F : Type) [Field F] [Algebra K F] :
+    ∃ ϱ : SpecialLinearGroup (Fin 2) F →* (F ⊗[K] A)ˣ, (∀ a, ϱ (lowerUnipotent a) = r.u.tensorEvalUnit a) ∧
+      (∀ b, ϱ (upperUnipotent b) = r.v.tensorEvalUnit b) ∧ (∀ t, ϱ (diagonalTorus t) = r.h₀ t) ∧
       ∀ g, ϱ (SpecialLinearGroup.map (algebraMap K F) g) = const F (r.ρ g) := by
-  have hw : ∀ (t : F) (ht : t ≠ 0), weylElement r.u.scaleParameter r.v.scaleParameter t = r.n₀ (Units.mk0 t ht) := fun t ht =>
-    weylElement_eq_weylWord r.u.scaleParameter r.v.scaleParameter (Units.mk0 t ht)
-  have hw₁ : weylElement r.u.scaleParameter r.v.scaleParameter (1 : F) = r.n₀ 1 := weylElement_eq_weylWord r.u.scaleParameter r.v.scaleParameter (1 : Fˣ)
-  obtain ⟨ϱ, hu, hv⟩ := exists_hom_of_unipotent_relations (F := F) r.u.scaleParameter r.v.scaleParameter r.u.scale_parameter_add r.v.scale_parameter_add
+  have hw : ∀ (t : F) (ht : t ≠ 0), weylElement r.u.tensorEvalUnit r.v.tensorEvalUnit t = r.n₀ (Units.mk0 t ht) := fun t ht =>
+    weylElement_eq_weylWord r.u.tensorEvalUnit r.v.tensorEvalUnit (Units.mk0 t ht)
+  have hw₁ : weylElement r.u.tensorEvalUnit r.v.tensorEvalUnit (1 : F) = r.n₀ 1 := weylElement_eq_weylWord r.u.tensorEvalUnit r.v.tensorEvalUnit (1 : Fˣ)
+  obtain ⟨ϱ, hu, hv⟩ := exists_hom_of_unipotent_relations (F := F) r.u.tensorEvalUnit r.v.tensorEvalUnit r.u.tensorEvalUnit_add r.v.tensorEvalUnit_add
     (fun t ht a => by rw [hw t ht, weylUnit_mul_lower]; simp [div_eq_mul_inv])
     (fun t ht b => by rw [hw t ht, weylUnit_mul_upper]; simp)
     (fun s hs t ht => by
@@ -208,8 +208,8 @@ theorem exists_graded_extension_with_bounds (F : Type) [Field F] [Algebra K F] :
   · have := MonoidHom.eq_of_eqOn_dense (closure_unipotents_eq_top (A := K))
       (f := ϱ.comp (SpecialLinearGroup.map (algebraMap K F))) (g := (const F).comp r.ρ) (by
         rintro _ (⟨a, rfl⟩ | ⟨a, rfl⟩)
-        · simp only [MonoidHom.comp_apply, map_lowerUnipotent, hu, PolynomialOneParamFamily.scaleParameter_algebraMap, r.lowerAction]
-        · simp only [MonoidHom.comp_apply, map_upperUnipotent, hv, PolynomialOneParamFamily.scaleParameter_algebraMap, r.upperAction])
+        · simp only [MonoidHom.comp_apply, map_lowerUnipotent, hu, PolynomialOneParamFamily.tensorEvalUnit_algebraMap, r.lowerAction]
+        · simp only [MonoidHom.comp_apply, map_upperUnipotent, hv, PolynomialOneParamFamily.tensorEvalUnit_algebraMap, r.upperAction])
     exact DFunLike.congr_fun this g
-end DegreeCompatible
+end PolynomialSL2Rep
 end AuxiliaryTheory.PrimeCoordinates.GenericSL2Extension

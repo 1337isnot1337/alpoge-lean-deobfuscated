@@ -202,7 +202,7 @@ private lemma reduction_of_gadgets {H G : Type} [Fintype H] [Fintype G] [AddComm
   refine ⟨V, dyadicBlockProduct emb cd (a * I + 1) M γ, hBaseBound3, hExtendedCoordHeightBounds, hExtensionAux, dyadic_product_zero_eq_one emb cd hc0, fun x => ?_, fun q h1 h2 h3 h4 => ?_,
     fun T' T y n₁ σ₁ ε Pl _ P sideBound hy hPl hn₁ hT' hσ hEps hi₀ hIndexAux hc' hParamAux hParamBound8 hParamSpec2 f hf => ?_⟩
   · exact dyadic_product_norm_and_support emb cd hCdSpec (fun k x => ⟨(hbase k).norm_from_zero_le hBaseBound3 (fun r => x r.1 r.2),
-      (hbase k).f670928 hBaseBound3 (fun r => x r.1 r.2)⟩) hM' x
+      (hbase k).varsInRange hBaseBound3 (fun r => x r.1 r.2)⟩) hM' x
   · have h5 : a * I + 1 ≤ l := by
       have : 2 ^ (a * I + 1) ≤ 2 ^ l := le_trans (Nat.le_mul_of_pos_right _ hγ) h1
       exact (Nat.pow_le_pow_iff_right (by norm_num)).1 this

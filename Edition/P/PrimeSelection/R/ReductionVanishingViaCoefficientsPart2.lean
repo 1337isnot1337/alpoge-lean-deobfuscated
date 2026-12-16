@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory AuxiliaryTheory.SubmoduleModel MvPolynomial
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 GeometricPoint2 Orthogonal2 coordLevel coordinatesOverSlots)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 GeometricPoint2 StripData coordLevel coordinatesOverSlots)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (WittMultiIndex CoordIndex CoordPolynomial truncatedSpace TruncatedDual truncatedAnnihilator dualIndexWeight dualWeightLE dualWeightGE WittDualityData weightBelow translatedWeightAbove indicatorWeight2 integerWittPoint)
 
 section Degrees
@@ -177,8 +177,8 @@ private theorem coeffPolynomial_mem_support (ρ : Z.Reduction2 h) (f : Module.Du
   intro a ha
   by_contra hNotMem18
   refine mem_support_iff.1 ha ?_
-  have h0 : ρ.π a * Z.G.prob s = 0 := by
-    simp only [AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.respectsWeights.prob, Finsupp.sum, Finset.mul_sum]
+  have h0 : ρ.π a * Z.G.setProj s = 0 := by
+    simp only [AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.ProjectorGrading.setProj, Finsupp.sum, Finset.mul_sum]
     refine Finset.sum_eq_zero fun t _ => ?_
     split_ifs with ht
     · by_contra hNonzero
@@ -186,7 +186,7 @@ private theorem coeffPolynomial_mem_support (ρ : Z.Reduction2 h) (f : Module.Du
     · rw [mul_zero]
   obtain ⟨y, -, rfl⟩ := Submodule.mem_map.1 hx
   rw [coeffPolynomial_coeff]
-  change f ((ρ.π a).1 ((Z.G.prob s).1 (y ()))) = 0
+  change f ((ρ.π a).1 ((Z.G.setProj s).1 (y ()))) = 0
   rw [← Module.End.mul_apply, ← Subalgebra.coe_mul, h0]
   simp
 
@@ -212,7 +212,7 @@ private theorem proj_eval_mul_vanishes (hd : WittDualityData p dep (PrimeFieldCl
     π N (E z * g) ⟨F, hF⟩ = 0 := by
   have hmem : π N (E z * g) ∈
       truncatedAnnihilator p dep (PrimeFieldClosure2 p) N (translatedWeightAbove dep (PrimeFieldClosure2 p) (integerWittPoint p (PrimeFieldClosure2 p) z) (indicatorWeight2 T) θ) := by
-    rw [← hd.projMap2 N hNLePrime z T θ]
+    rw [← hd.map_mul_dualWeightLE_eq_annihilator N hNLePrime z T θ]
     exact Submodule.mem_map_of_mem
       (Submodule.mem_map_of_mem (f := LinearMap.mulLeft (PrimeFieldClosure2 p) (E z)) hg)
   exact (Submodule.mem_dualAnnihilator _).1 hmem ⟨F, hF⟩ hFMem4
@@ -222,7 +222,7 @@ private theorem proj_dualWeight_vanishes (hd : WittDualityData p dep (PrimeField
     {F : CoordPolynomial (PrimeFieldClosure2 p) dep}
     (hF : F ∈ truncatedSpace p dep (PrimeFieldClosure2 p) N) (hFApply : F ∈ weightBelow p dep (PrimeFieldClosure2 p) τ γ) : π N g ⟨F, hF⟩ = 0 := by
   have hmem : π N g ∈ truncatedAnnihilator p dep (PrimeFieldClosure2 p) N (weightBelow p dep (PrimeFieldClosure2 p) τ γ) := by
-    rw [← hd.eventually_low_gap_top N hNLePrime τ hτ γ]
+    rw [← hd.map_dualWeightGE_eq_annihilator N hNLePrime τ hτ γ]
     exact Submodule.mem_map_of_mem hg
   exact (Submodule.mem_dualAnnihilator _).1 hmem ⟨F, hF⟩ hFApply
 
@@ -234,12 +234,12 @@ private theorem exprSubmodule_le_weightBelow (N N' : ℝ) (K : LatticeExpression
   | sup x y ihx _ => exact inf_le_left.trans ihx
   | inf x y ihx ihy => exact sup_le ihx ihy
 
-variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : ℝ} {X : GeometricPoint2 p Ω (coordLevel dep) κ} {P : Orthogonal2} {η : ℝ}
+variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : ℝ} {X : GeometricPoint2 p Ω (coordLevel dep) κ} {P : StripData} {η : ℝ}
   {model3 : PointedWittLift X P η E} {h : ℕ}
 
 private theorem proj_coeffPolynomial_expr_zero (hd : WittDualityData p dep (PrimeFieldClosure2 p) π E) (ρ : model3.Reduction2 h)
     (f : Module.Dual (PrimeFieldClosure2 p) model3.N.toSubmoduleModel.W) {e : ℝ} (hLowerLeHeight : (1 - e) * P.N ≤ h) (hNLePrime : (1 - e) * P.N ≤ p)
-    (hO : model3.L.lift (X.CoordPolynomial P) ≤ model3.G.sub2 {t | (1 - e) * P.N ≤ weightedCoordSum p 1 t})
+    (hO : model3.L.lift (X.exceptionalCell P) ≤ model3.G.sub2 {t | (1 - e) * P.N ≤ weightedCoordSum p 1 t})
     (hc : ∀ (ω : ι → ℝ≥0) (γ : ℝ), (∀ l, ω l ≤ 1) → model3.L.lift (initialNodeLabel X P (.c ω γ)) ≤
       model3.G.sub2 {t | (γ - e) * P.N ≤ weightedCoordSum p (fun l => ω l) t ∨
         (1 - e) * P.N ≤ weightedCoordSum p 1 t})
@@ -254,7 +254,7 @@ private theorem proj_coeffPolynomial_expr_zero (hd : WittDualityData p dep (Prim
     cases l with
     | t z T θ =>
       have hx' : x ∈ ((model3.G.sub2 {t | ∑ β ∈ coordinatesOverSlots dep T, (scaledCoord2 p t β - P.Δ + 6) ≤
-        θ * P.N}).mapEnd (model3.ϱ (E z))).1 ⊔ (model3.L.lift (X.CoordPolynomial P)).1 := hx
+        θ * P.N}).mapEnd (model3.ϱ (E z))).1 ⊔ (model3.L.lift (X.exceptionalCell P)).1 := hx
       obtain ⟨y, hy, o, ho, rfl⟩ := Submodule.mem_sup.1 hx'
       obtain ⟨w, hw, rfl⟩ := Submodule.mem_map.1 hy
       have hFMem2 : F ∈ translatedWeightAbove dep (PrimeFieldClosure2 p) (integerWittPoint p (PrimeFieldClosure2 p) z) (indicatorWeight2 T) ((θ + e) * P.N) ⊓
@@ -344,7 +344,7 @@ theorem lowWeightProjectionVanishes : vanishingReduction := by
   rw [← Module.forall_dual_apply_eq_zero_iff (PrimeFieldClosure2 p)]
   intro f
   have key : coeffPolynomial ρ f (x ()) ∈ dualWeightGE p dep (PrimeFieldClosure2 p) 1 ((1 - e) * P.N) := by
-    refine mem_of_unit_mul_mem (hd.aeval_sum_eq_zero_iff_coeffs_eq_zero z) ?_
+    refine mem_of_unit_mul_mem (hd.constantCoeff_e_eq_one z) ?_
     rw [← hd.ker _ hNLePrime, LinearMap.mem_ker]
     ext ⟨F, hF⟩
     have hF' : F ∈ exprSubmodule p dep P.N ((1 - e) * P.N) (K.map (of_radius_le e)) ⊔

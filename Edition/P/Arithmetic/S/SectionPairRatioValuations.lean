@@ -33,14 +33,14 @@ omit [IsAlgClosed k] [hasGraphSizeBound k F] in
 theorem sub_smul_eq_mul_ratio_sub (hyNe3 : y₀ ≠ 0) (a : k) : y₁ - a • y₀ = y₀ * (y₁ / y₀ - algebraMap k F a) := by
   rw [Algebra.smul_def]; field_simp
 
-theorem val_sub_smul_eq_of_exact (hy₀ : y₀ ∈ combinedStageValue E) {P : Place2 k F} (h : P.1 y₀ ≠ WithZero.exp (E P))
+theorem val_sub_smul_eq_of_exact (hy₀ : y₀ ∈ riemannRochSpace E) {P : Place2 k F} (h : P.1 y₀ ≠ WithZero.exp (E P))
     (h1 : P.1 y₁ = WithZero.exp (E P)) (a : k) : P.1 (y₁ - a • y₀) = WithZero.exp (E P) := by
   rw [← h1]
   refine Valuation.map_eq_of_sub_lt _ ?_
   rw [sub_sub_cancel_left, Valuation.map_neg, Algebra.smul_def, map_mul, h1]
   exact lt_of_le_of_lt (mul_le_of_le_one_left' (valuation_constant_le_one P a)) (lt_of_le_of_ne (mem_riemann_roch_iff_valuation_le.1 hy₀ P) h)
 
-theorem order_sub_smul_add_divisor_le_one (hy₀ : y₀ ∈ combinedStageValue E) (hyNe3 : y₀ ≠ 0)
+theorem order_sub_smul_add_divisor_le_one (hy₀ : y₀ ∈ riemannRochSpace E) (hyNe3 : y₀ ≠ 0)
     (hValEqExpOr : ∀ P, P.1 y₀ = WithZero.exp (E P) ∨ P.1 y₁ = WithZero.exp (E P)) (hg : Transcendental k (y₁ / y₀))
     {a : k} (hSecondJointEqOne : ∀ P : Place2 k F, P.1 (y₁ / y₀ - algebraMap k F a) < 1 → P.ord2 (y₁ / y₀ - algebraMap k F a) = 1)
     (P : Place2 k F) : P.ord2 (y₁ - a • y₀) + E P ≤ 1 := by
@@ -52,7 +52,7 @@ theorem order_sub_smul_add_divisor_le_one (hy₀ : y₀ ∈ combinedStageValue E
     · have := (P.order_pos_iff_valuation_lt_one ga).not.2 h'; omega
   · rw [order_eq_neg_of_val_eq_exp (val_sub_smul_eq_of_exact hy₀ h ((hValEqExpOr P).resolve_left h) a)]; omega
 
-theorem exact_val_of_two_distinct_shifts (hy₀ : y₀ ∈ combinedStageValue E) (hy₁ : y₁ ∈ combinedStageValue E) (hyNe3 : y₀ ≠ 0)
+theorem exact_val_of_two_distinct_shifts (hy₀ : y₀ ∈ riemannRochSpace E) (hy₁ : y₁ ∈ riemannRochSpace E) (hyNe3 : y₀ ≠ 0)
     (hValEqExpOr : ∀ P, P.1 y₀ = WithZero.exp (E P) ∨ P.1 y₁ = WithZero.exp (E P)) {α β : k} (hαβ : α ≠ β)
     (P : Place2 k F) : P.1 (y₁ - α • y₀) = WithZero.exp (E P) ∨ P.1 (y₁ - β • y₀) = WithZero.exp (E P) := by
   by_cases h : P.1 y₀ = WithZero.exp (E P)

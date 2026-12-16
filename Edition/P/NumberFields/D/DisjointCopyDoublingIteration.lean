@@ -26,7 +26,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation)
 
 namespace DisjointCopySystem
@@ -134,7 +134,7 @@ theorem doubling_invariant_iterate {K : ValueContext A n} (hK : K.Admissible6) (
 theorem scaled_bounds_and_centered_norm_le {K : ValueContext A n} (hK : K.Admissible6) (hM : ValueContextBounds) (hB : ProfileRenaming) (hR : representationMetricEstimates)
     {N : ℕ} (hN : N ≤ K.Q ^ 15 * 2 ^ K.r) {g : ℝ} {l : ℕ} {s : admissibleDefect A n} (hl : l ≤ K.j₀)
     (I : DoublingInvariant K N g l s) :
-    K.HasScaledBounds (K.Q ^ 43) s.y ∧ norm2 s.y.center2 ≤ √2 ^ l * g + 2 ^ l * (2 * K.invLogPow 60) := by
+    K.HasScaledBounds (K.Q ^ 43) s.y ∧ norm2 s.y.centerByFirstMoment ≤ √2 ^ l * g + 2 ^ l * (2 * K.invLogPow 60) := by
   have h₄ := two_pow_succ_le_four_mul_pow hK hl
   have hMomentLow := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 43) (by norm_num)
   have hMomentMid := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 59) (by norm_num)
@@ -186,9 +186,9 @@ open ArithmeticCore.E.InfiniteDepthScaling (scaledCoordWeight map_mem2)
 open ArithmeticCore.E (IntegerObservable IsAdapted renameFamily2)
 open AuxiliaryTheory MetricCone
 
-private theorem centered_sum_eq_sum_centered {L : Type*} [CompleteValuedLattice L] (u v : Filtration2 L) : u.center2 ⊞₂ v.center2 = (u ⊞₂ v).center2 := by
-  rw [Filtration2.center2, Filtration2.center2, Filtration2.center2, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
-    Filtration2.translate2_translate2, Filtration2.degree_box, neg_add_rev]
+private theorem centered_sum_eq_sum_centered {L : Type*} [CompleteValuedLattice L] (u v : Filtration2 L) : u.centerByFirstMoment ⊞₂ v.centerByFirstMoment = (u ⊞₂ v).centerByFirstMoment := by
+  rw [Filtration2.centerByFirstMoment, Filtration2.centerByFirstMoment, Filtration2.centerByFirstMoment, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
+    Filtration2.translate2_translate2, Filtration2.firstMoment_box, neg_add_rev]
 
 private theorem quadratic_cross_term_bound {a v e s k δ : ℝ} (a0 : 0 ≤ a) (v0 : 0 ≤ v) (e0 : 0 ≤ e) (e1 : e ≤ 1)
     (hK6 : 0 ≤ k)
@@ -206,44 +206,44 @@ private theorem quadratic_cross_term_bound {a v e s k δ : ℝ} (a0 : 0 ≤ a) (
 theorem upper_length_reduction : upperLengthBoundStatement := by
   intro A C J δ X Y q Λ p x T R k hB hR hk hx hxR hT hΛ hp hIndexJ hδ hdist hb hX hY
   show (k : ℝ) * A.constrainedValue q p T ≤ X + Y + C * R * Real.log (2 * R) +
-    J * (k * pairing2 (Filtration2.indicator2 T).center2 x.center2 + (k : ℝ) ^ 2 / 2 + δ * (2 * norm2 x.center2 + k))
+    J * (k * pairing2 (Filtration2.indicator2 T).centerByFirstMoment x.centerByFirstMoment + (k : ℝ) ^ 2 / 2 + δ * (2 * norm2 x.centerByFirstMoment + k))
   have hX' : -A.localFiltrationValue q Λ (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T) ≤ X := hX
   have hY' : A.localFiltrationValue q Λ x ≤ Y := hY
-  have hLogMulDistLe : Real.log q * dist p Λ ≤ J * (norm2 x.center2 + δ) := hdist
-  have hb' : Real.log q * (A.bracket2 q).b x Λ + J * norm2 x.center2 ^ 2 - δ * J * norm2 x.center2 ≤
+  have hLogMulDistLe : Real.log q * dist p Λ ≤ J * (norm2 x.centerByFirstMoment + δ) := hdist
+  have hb' : Real.log q * (A.bracket2 q).b x Λ + J * norm2 x.centerByFirstMoment ^ 2 - δ * J * norm2 x.centerByFirstMoment ≤
       Real.log q * (A.bracket2 q).b x p := by
     rw [← inner_self]; exact hb
   have hI : A.isFiniteBasic ((k : ℝ≥0) • Filtration2.indicator2 T) := (LocalExpansionData.isFiniteBasic.indicator2 hT).smul _
   have hIR : LocalModels.IsIntegerStep ((k : ℝ≥0) • Filtration2.indicator2 T) R :=
-    ((EffectiveMixedShimuraModelForm.BoxAdditivity.isIntegerStep_indicator T).smul k).mono (by simpa using hk)
+    ((GrowthScaleModels.BoxAdditivity.isIntegerStep_indicator T).smul k).mono (by simpa using hk)
   have hind : A.localFiltrationValue q p ((k : ℝ≥0) • Filtration2.indicator2 T) = -((k : ℝ) * A.constrainedValue q p T) := by
     rw [hB.ind q p T (k : ℝ≥0) hp, NNReal.coe_natCast]
   have hShiftedValueLe : A.localFiltrationValue q p (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T) ≤
       A.localFiltrationValue q p x + A.localFiltrationValue q p ((k : ℝ≥0) • Filtration2.indicator2 T) + C * R * Real.log (2 * R) :=
     hB.box q p x ((k : ℝ≥0) • Filtration2.indicator2 T) R hp hR hx hI hxR hIR
   have hlip : |A.localFiltrationValue q p (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T) - A.localFiltrationValue q Λ (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T)| ≤
-      Real.log q * (norm2 (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).center2 * dist p Λ) :=
+      Real.log q * (norm2 (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).centerByFirstMoment * dist p Λ) :=
     (hB.distBound2 q p Λ hp hΛ).2.1 _
   have hLipLower := (abs_le.1 hlip).1
   have hxp : A.localFiltrationValue q p x = A.localFiltrationValue q Λ x + Real.log q * ((A.bracket2 q).b x Λ - (A.bracket2 q).b x p) := by
     unfold LocalExpansionData.localFiltrationValue; ring
-  have e1 : norm2 (Filtration2.indicator2 T).center2 ≤ 1 := by
+  have e1 : norm2 (Filtration2.indicator2 T).centerByFirstMoment ≤ 1 := by
     have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass2
-    have bounded2 := (EffectiveMixedShimuraModelForm.BoxAdditivity.isIntegerStep_indicator (M := A.M) T).bounded2.norm_le_of_boundedBy
+    have bounded2 := (GrowthScaleModels.BoxAdditivity.isIntegerStep_indicator (M := A.M) T).bounded2.norm_le_of_boundedBy
         (Nat.cast_nonneg _) hm.le
-    exact (Filtration2.norm_truncation_le hm _).trans (by simpa using bounded2)
-  have hV : (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).center2 = x.center2 ⊞₂ (k : ℝ≥0) • (Filtration2.indicator2 T).center2 := by
-    rw [← centered_sum_eq_sum_centered, Filtration2.truncation_smul]
-  have hNormSq17 : norm2 (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).center2 ^ 2 =
-      norm2 x.center2 ^ 2 + (k : ℝ) ^ 2 * norm2 (Filtration2.indicator2 T).center2 ^ 2 + 2 *
-              ((k : ℝ) * pairing2 (Filtration2.indicator2 T).center2 x.center2) := by
-    rw [hV, normOf_box_sq, normOf_smul, inner_smul_right2, inner_comm x.center2, NNReal.coe_natCast, mul_pow]
-  have hcs : pairing2 (Filtration2.indicator2 T).center2 x.center2 ≤ norm2 x.center2 * norm2 (Filtration2.indicator2 T).center2 :=
+    exact (Filtration2.norm_centerByFirstMoment_le hm _).trans (by simpa using bounded2)
+  have hV : (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).centerByFirstMoment = x.centerByFirstMoment ⊞₂ (k : ℝ≥0) • (Filtration2.indicator2 T).centerByFirstMoment := by
+    rw [← centered_sum_eq_sum_centered, Filtration2.centerByFirstMoment_smul]
+  have hNormSq17 : norm2 (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).centerByFirstMoment ^ 2 =
+      norm2 x.centerByFirstMoment ^ 2 + (k : ℝ) ^ 2 * norm2 (Filtration2.indicator2 T).centerByFirstMoment ^ 2 + 2 *
+              ((k : ℝ) * pairing2 (Filtration2.indicator2 T).centerByFirstMoment x.centerByFirstMoment) := by
+    rw [hV, normOf_box_sq, normOf_smul, inner_smul_right2, inner_comm x.centerByFirstMoment, NNReal.coe_natCast, mul_pow]
+  have hcs : pairing2 (Filtration2.indicator2 T).centerByFirstMoment x.centerByFirstMoment ≤ norm2 x.centerByFirstMoment * norm2 (Filtration2.indicator2 T).centerByFirstMoment :=
     (le_abs_self _).trans ((abs_inner_le_norm_mul_norm _ _).trans_eq (mul_comm _ _))
-  set a := norm2 x.center2
-  set v := norm2 (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).center2
-  set e := norm2 (Filtration2.indicator2 T).center2
-  set s := pairing2 (Filtration2.indicator2 T).center2 x.center2
+  set a := norm2 x.centerByFirstMoment
+  set v := norm2 (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).centerByFirstMoment
+  set e := norm2 (Filtration2.indicator2 T).centerByFirstMoment
+  set s := pairing2 (Filtration2.indicator2 T).centerByFirstMoment x.centerByFirstMoment
   have a0 : 0 ≤ a := normOf_nonneg _
   have v0 : 0 ≤ v := normOf_nonneg _
   have e0 : 0 ≤ e := normOf_nonneg _
@@ -271,20 +271,20 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 open ArithmeticCore.E.InfiniteDepthScaling (scaledCoordWeight map_mem2)
 open ArithmeticCore.E (IntegerObservable IsAdapted renameFamily2)
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 private theorem modular_action_indicator {A : LocalExpansionData} (g : finiteRenamingGroup) (T : A.M.Sub Unit) :
-    A.toEquivariantModel.modularAction g (Filtration2.indicator2 T) = Filtration2.indicator2 (A.actOnSub g T) := by
+    A.toEquivariantModel.actOn g (Filtration2.indicator2 T) = Filtration2.indicator2 (A.actOnSub g T) := by
   refine Filtration2.ext (funext fun a => ?_)
   rw [A.toEquivariantModel.actOn_step]
   simp only [Filtration2.step_indicator]
   split_ifs <;> simp [LocalExpansionData.actOnSub]
 
 private theorem modular_action_centered {A : LocalExpansionData} (g : finiteRenamingGroup) (y : A.M.F) :
-    A.toEquivariantModel.modularAction g y.center2 = (A.toEquivariantModel.modularAction g y).center2 := by
-  show A.toEquivariantModel.modularAction g (y.translate2 (-y.mean2)) =
-    (A.toEquivariantModel.modularAction g y).translate2 (-(A.toEquivariantModel.modularAction g y).mean2)
-  rw [A.toEquivariantModel.actOn_shift, A.toEquivariantModel.degree_actOn]
+    A.toEquivariantModel.actOn g y.centerByFirstMoment = (A.toEquivariantModel.actOn g y).centerByFirstMoment := by
+  show A.toEquivariantModel.actOn g (y.translate2 (-y.firstMoment)) =
+    (A.toEquivariantModel.actOn g y).translate2 (-(A.toEquivariantModel.actOn g y).firstMoment)
+  rw [A.toEquivariantModel.actOn_shift, A.toEquivariantModel.firstMoment_actOn]
 
 private theorem act_on_sub_inv_cancel {A : LocalExpansionData} (g : finiteRenamingGroup) (S : A.M.Sub Unit) : A.actOnSub g (A.actOnSub g⁻¹ S) = S := by
   simp only [LocalExpansionData.actOnSub]
@@ -303,35 +303,35 @@ theorem local_liouville_inequality_holds : localLiouvilleStatement := by
   have hInvP := (hSpec.inv q g p).1 _ hSInvAct
   have hInvLambda := (hSpec.inv q g Λ).1 _ hSInvAct
   rw [hActInvCancel] at hInvP hInvLambda
-  have hgp : (A.bracket2 q).volume3 (g • p) = 0 := by rw [(A.height_smul_origin_fixed q g p).1]; exact hp
+  have hgp : (A.bracket2 q).relativeVolume (g • p) = 0 := by rw [(A.height_smul_origin_fixed q g p).1]; exact hp
   have t2 := (hSpec.distBound2 q (g • p) p hgp hp).1 S
   have hLeOfAbs := (abs_le.1 t2).2
-  have e1 : ∀ T : A.M.Sub Unit, pairing2 (Filtration2.indicator2 T).center2 x.center2 = pairing2 (Filtration2.indicator2 T) x - val T * x.mean2 :=
+  have e1 : ∀ T : A.M.Sub Unit, pairing2 (Filtration2.indicator2 T).centerByFirstMoment x.centerByFirstMoment = pairing2 (Filtration2.indicator2 T) x - val T * x.firstMoment :=
       fun T => by
-    rw [Filtration2.inner_truncation hm, Filtration2.degree_indicator]
-  have hActEvalEq : pairing2 (Filtration2.indicator2 (A.actOnSub g⁻¹ S)).center2 x.center2 = pairing2 (Filtration2.indicator2 S) (g • x) - val S * x.mean2 := by
-    rw [← A.toEquivariantModel.inner_actOn g, modular_action_centered, modular_action_centered, modular_action_indicator, hActInvCancel, Filtration2.inner_truncation hm,
-        Filtration2.degree_indicator,
-      A.toEquivariantModel.degree_actOn]
+    rw [Filtration2.inner_centerByFirstMoment hm, Filtration2.firstMoment_indicator]
+  have hActEvalEq : pairing2 (Filtration2.indicator2 (A.actOnSub g⁻¹ S)).centerByFirstMoment x.centerByFirstMoment = pairing2 (Filtration2.indicator2 S) (g • x) - val S * x.firstMoment := by
+    rw [← A.toEquivariantModel.inner_actOn g, modular_action_centered, modular_action_centered, modular_action_indicator, hActInvCancel, Filtration2.inner_centerByFirstMoment hm,
+        Filtration2.firstMoment_indicator,
+      A.toEquivariantModel.firstMoment_actOn]
     rfl
   have hMonoSup := Filtration2.gram_diff_le_of_inf_step_le (le_sup_right : K ≤ S ⊔ K) hc
   have hMonoInf := Filtration2.le_gram_diff_of_le_step (inf_le_left : S ⊓ K ≤ S) hx'
   have n1 := inner_sub_le_norm_mul_dist (Filtration2.indicator2 S) x' x
   have hInfInnerDist := inner_sub_le_norm_mul_dist (Filtration2.indicator2 (S ⊓ K)) x x'
   have hActionInnerDist := inner_sub_le_norm_mul_dist (Filtration2.indicator2 S) x (g • x)
-  have hIndicatorNormLeOne := AuxiliaryTheory.PrimeCoordinates.GenericFiberSampling.norm_from_zero_bool_indicator_le_one hm S
-  have hInfIndicatorNormLeOne := AuxiliaryTheory.PrimeCoordinates.GenericFiberSampling.norm_from_zero_bool_indicator_le_one hm (S ⊓ K)
+  have hIndicatorNormLeOne := AuxiliaryTheory.PrimeCoordinates.GenericFiberSampling.norm_indicator_le_one hm S
+  have hInfIndicatorNormLeOne := AuxiliaryTheory.PrimeCoordinates.GenericFiberSampling.norm_indicator_le_one hm (S ⊓ K)
   have d1 : norm2 (Filtration2.indicator2 S) * dist x' x ≤ dist x x' := by
     rw [dist_comm]; exact mul_le_of_le_one_left dist_nonneg hIndicatorNormLeOne
   have d2 : norm2 (Filtration2.indicator2 (S ⊓ K)) * dist x x' ≤ dist x x' := mul_le_of_le_one_left dist_nonneg hInfIndicatorNormLeOne
   have d3 : norm2 (Filtration2.indicator2 S) * dist x (g • x) ≤ dist (g • x) x := by
     rw [dist_comm]; exact mul_le_of_le_one_left dist_nonneg hIndicatorNormLeOne
-  have hValMomentSumEq : val (S ⊔ K) * x.mean2 + val (S ⊓ K) * x.mean2 = val S * x.mean2 + val K * x.mean2 := by
+  have hValMomentSumEq : val (S ⊔ K) * x.firstMoment + val (S ⊓ K) * x.firstMoment = val S * x.firstMoment + val K * x.firstMoment := by
     rw [← add_mul, ← add_mul, ValuedLattice.val_sup_add_val_inf2]
   have hrel := ValuedLattice.rel_eq_val_sup_sub S K
-  have hB : pairing2 (Filtration2.indicator2 (S ⊔ K)).center2 x.center2 + pairing2 (Filtration2.indicator2 (S ⊓ K)).center2 x.center2 - pairing2
-      (Filtration2.indicator2 K).center2 x.center2 -
-      pairing2 (Filtration2.indicator2 (A.actOnSub g⁻¹ S)).center2 x.center2 ≤
+  have hB : pairing2 (Filtration2.indicator2 (S ⊔ K)).centerByFirstMoment x.centerByFirstMoment + pairing2 (Filtration2.indicator2 (S ⊓ K)).centerByFirstMoment x.centerByFirstMoment - pairing2
+      (Filtration2.indicator2 K).centerByFirstMoment x.centerByFirstMoment -
+      pairing2 (Filtration2.indicator2 (A.actOnSub g⁻¹ S)).centerByFirstMoment x.centerByFirstMoment ≤
                c * ValuedLattice.rel S K + (dist (g • x) x + 2 * dist x x') := by
     rw [e1, e1, e1, hActEvalEq, hrel]
     linarith
@@ -349,7 +349,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open ArithmeticCore.E (IntegerObservable JointLawApproximation HasEntropyCost)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 

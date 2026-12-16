@@ -104,7 +104,7 @@ theorem exists_functional_residueSum {α : Place2 k F → F} (hα : α ∈ adele
   rfl
 
 theorem exists_const_approx_of_residues_vanish (B : Divisor3 k F) {α : Place2 k F → F} (hα : α ∈ adeleSpace k F)
-    (h0 : ∀ h ∈ combinedStageValue (differentialDivisor k x - B), residueSum k x (h • α) = 0) :
+    (h0 : ∀ h ∈ riemannRochSpace (differentialDivisor k x - B), residueSum k x (h • α) = 0) :
     ∃ f : F, (α - fun _ => f) ∈ boundedAdeleSpace B := by
   refine exists_global_of_residue_pairing_zero hx B hα fun h hh => ?_
   simpa [residueSum, mul_comm] using h0 h hh

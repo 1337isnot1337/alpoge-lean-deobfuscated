@@ -8,7 +8,7 @@ import P.AdditionalResults.H.HeightDescentStepStatements
 set_option autoImplicit false
 
 namespace ValuationHeights3.P
-open MvPolynomial IntermediateField BoundContext E291425 Matrix DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground Matrix DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta
 open Fintype (card)
 noncomputable section
 def hFixedPair {A : Type} [CommRing A] {M e : ℕ} (c : (Fin (M + 1) → Fin (e + 1)) → A) (x : Fin (M + 1) → A) : A :=

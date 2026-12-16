@@ -1,7 +1,7 @@
 /- Reading edition
-Develops finite box sums for families lying in a common flat subcone, defines polar fixed
-pairs, and shows independent polar fixed families have additive Gram pairings and termwise
-box sums.
+Proves coneSum identities under HasCommonFlatCone and defines PolarFixedPair. Under
+W.IsDense, mutually independent polar-fixed families share a flat subcone, and
+PolarFixedPair families keep InFixedPolar with additive pairing2 and termwise box sums.
 -/
 
 module
@@ -64,9 +64,9 @@ theorem finsetBoxSum_eq_single [DecidableEq σ] {a : σ} (ha : a ∈ s) (y : X) 
     | nil => simp at ha
     | cons b l ih =>
       obtain ⟨hb, hl⟩ := List.nodup_cons.1 hl
-      rcases eq_or_ne b a with rfl | hNonzero
+      rcases eq_or_ne b a with rfl | hNe
       · rw [List.map_cons, List.foldr_cons, zero l hb, box_zero, ite_eq_left rfl]
-      · rw [List.map_cons, List.foldr_cons, ite_eq_right hNonzero, zero_box, ih hl (by simpa [hNonzero.symm] using ha)]
+      · rw [List.map_cons, List.foldr_cons, ite_eq_right hNe, zero_box, ih hl (by simpa [hNe.symm] using ha)]
   exact one _ s.nodup_toList (Finset.mem_toList.2 ha)
 end Flat
 
@@ -74,47 +74,47 @@ variable {K : Type} [Field K] {W : EquivariantModel K} {σ Γ : Type} {Z : σ �
 
 theorem zero_inFixedPolar : InFixedPolar (0 : W.M.F) := fun p _ => (inner_zero_left2 p).le
 structure PolarFixedPair (E : SampleDomain → Γ) (x x' : W.M.F) : Prop where
-  outputNode : InFixedPolar x
+  inFixedPolar : InFixedPolar x
   polarRight : InFixedPolar x'
   box : InFixedPolar (x ⊞₂ x')
   fix : Invariant2 E x
   fix' : Invariant2 E x'
 theorem PolarFixedPair.symm {E : SampleDomain → Γ} {x x' : W.M.F} (h : PolarFixedPair E x x') : PolarFixedPair E x' x :=
-  ⟨h.polarRight, h.outputNode, box_comm x x' ▸ h.box, h.fix', h.fix⟩
+  ⟨h.polarRight, h.inFixedPolar, box_comm x x' ▸ h.box, h.fix', h.fix⟩
 theorem polarFixedPair_zero {E : SampleDomain → Γ} {x : W.M.F} (h : InFixedPolar x) (hx : Invariant2 E x) : PolarFixedPair E x 0 :=
   ⟨h, zero_inFixedPolar, by rwa [box_zero], hx, (stabilizer_fixed_closed_subcone E).1.zero⟩
 theorem polarFixedPair_self {E : SampleDomain → Γ} {x : W.M.F} (h : InFixedPolar x) (hx : Invariant2 E x) : PolarFixedPair E x x :=
   ⟨h, h, by simpa [← smul_box_smul_same] using h.smul (1 + 1), hx, hx⟩
 
 variable [W.IsDense]
-theorem hasCommonFlatCone_of_indep (hDataZ : mutuallyIndep fun i : s => Z i) (hx : ∀ i ∈ s, InFixedPolar (x i) ∧ Invariant2 (Z i) (x i)) : HasCommonFlatCone s x :=
-  let ⟨𝒦, flat, mem, _⟩ := exists_flatSubcone_of_indep hDataZ (x := fun i : s => x i) fun i => hx i i.2
+theorem hasCommonFlatCone_of_indep (hIndepZ : mutuallyIndep fun i : s => Z i) (hx : ∀ i ∈ s, InFixedPolar (x i) ∧ Invariant2 (Z i) (x i)) : HasCommonFlatCone s x :=
+  let ⟨𝒦, flat, mem, _⟩ := exists_flatSubcone_of_indep hIndepZ (x := fun i : s => x i) fun i => hx i i.2
   ⟨𝒦, flat, fun i hi => mem ⟨i, hi⟩⟩
 
-theorem finsetBoxSum_polarFixed_of_indep (hDataZ : mutuallyIndep fun i : s => Z i) (hx : ∀ i ∈ s, PolarFixedPair (Z i) (x i) (x' i)) :
+theorem finsetBoxSum_polarFixed_of_indep (hIndepZ : mutuallyIndep fun i : s => Z i) (hx : ∀ i ∈ s, PolarFixedPair (Z i) (x i) (x' i)) :
     InFixedPolar (coneSum s x) ∧ pairing2 (coneSum s x) (coneSum s x') = ∑ i ∈ s, pairing2 (x i) (x' i) ∧
       coneSum s x ⊞₂ coneSum s x' = coneSum s fun i => x i ⊞₂ x' i := by
-  have loc : Loc fun ω (i : s) => Z i ω := Loc.stack hDataZ.1
-  obtain ⟨E, -, ind⟩ := exists_nondegenerate_indep Unit loc
+  have loc : Loc fun ω (i : s) => Z i ω := Loc.stack hIndepZ.1
+  obtain ⟨E, -, ind⟩ := exists_uniform_indep Unit loc
   have flat := fun i : s => flat_subcone_two_generators (x i) (x' i)
   have mem : ∀ i : s, ∀ y ∈ {y | ∃ a b : ℝ≥0, y = a • x i ⊞₂ b • x' i}, InFixedPolar y ∧ Invariant2 (Z i) y := by
     rintro i _ ⟨a, b, rfl⟩
     obtain ⟨n, n', n'', f, f'⟩ := hx i i.2
-    exact ⟨polar_weighted_box n n' n'' (fun p hp => ⟨n.gram_eq_zero_of_finite_support (f.finitely_supported (hDataZ.1 i)) hp, n'.gram_eq_zero_of_finite_support (f'.finitely_supported (hDataZ.1 i)) hp⟩) a b,
+    exact ⟨polar_weighted_box n n' n'' (fun p hp => ⟨n.gram_eq_zero_of_finite_support (f.finitely_supported (hIndepZ.1 i)) hp, n'.gram_eq_zero_of_finite_support (f'.finitely_supported (hIndepZ.1 i)) hp⟩) a b,
       (stabilizer_fixed_closed_subcone _).1.box _ ((stabilizer_fixed_closed_subcone _).1.smul a _ f) _ ((stabilizer_fixed_closed_subcone _).1.smul b _ f')⟩
-  obtain ⟨h₁, -, h₂, h₃⟩ := indep_sum_with_extra_factor hDataZ ind.symm (fun i => ⟨(flat i).zero, (flat i).smul, (flat i).box⟩) mem
+  obtain ⟨h₁, -, h₂, h₃⟩ := indep_sum_with_extra_factor hIndepZ ind.symm (fun i => ⟨(flat i).zero, (flat i).smul, (flat i).box⟩) mem
     (x := fun i => x i) (x' := fun i => x' i) (fun i => ⟨1, 0, by simp⟩) (fun i => ⟨0, 1, by simp⟩)
     (stabilizer_fixed_closed_subcone E).1.zero (stabilizer_fixed_closed_subcone E).1.zero
-  rw [(hasCommonFlatCone_of_indep hDataZ fun i hi => ⟨(hx i hi).outputNode, (hx i hi).fix⟩).coe,
-    (hasCommonFlatCone_of_indep hDataZ fun i hi => ⟨(hx i hi).polarRight, (hx i hi).fix'⟩).coe,
-    (hasCommonFlatCone_of_indep hDataZ (x := fun i => x i ⊞₂ x' i) fun i hi =>
+  rw [(hasCommonFlatCone_of_indep hIndepZ fun i hi => ⟨(hx i hi).inFixedPolar, (hx i hi).fix⟩).coe,
+    (hasCommonFlatCone_of_indep hIndepZ fun i hi => ⟨(hx i hi).polarRight, (hx i hi).fix'⟩).coe,
+    (hasCommonFlatCone_of_indep hIndepZ (x := fun i => x i ⊞₂ x' i) fun i hi =>
       ⟨(hx i hi).box, (stabilizer_fixed_closed_subcone _).1.box _ (hx i hi).fix _ (hx i hi).fix'⟩).coe, ← Finset.sum_coe_sort]
   exact ⟨h₁, by simpa using h₂, h₃⟩
 
-theorem finsetBoxSum_box_single_of_indep [DecidableEq σ] (hDataZ : mutuallyIndep fun i : s => Z i) (hx : ∀ i ∈ s, InFixedPolar (x i) ∧ Invariant2 (Z i) (x i))
+theorem finsetBoxSum_box_single_of_indep [DecidableEq σ] (hIndepZ : mutuallyIndep fun i : s => Z i) (hx : ∀ i ∈ s, InFixedPolar (x i) ∧ Invariant2 (Z i) (x i))
     {a : σ} (ha : a ∈ s) {y : W.M.F} (hy : PolarFixedPair (Z a) (x a) y) : pairing2 (coneSum s x) y = pairing2 (x a) y ∧
       coneSum s x ⊞₂ y = coneSum s fun i => if i = a then x a ⊞₂ y else x i := by
-  obtain ⟨-, h₁, h₂⟩ := finsetBoxSum_polarFixed_of_indep hDataZ (x := x) (x' := fun i => if i = a then y else 0) fun i hi => by
+  obtain ⟨-, h₁, h₂⟩ := finsetBoxSum_polarFixed_of_indep hIndepZ (x := x) (x' := fun i => if i = a then y else 0) fun i hi => by
     split_ifs with e
     exacts [e ▸ hy, polarFixedPair_zero (hx i hi).1 (hx i hi).2]
   rw [finsetBoxSum_eq_single ha] at h₁ h₂

@@ -34,9 +34,9 @@ theorem derivation_over_free_coordinates_eq_zero (M : S.ImportedModel lead) (D :
     have h : M.X (.inl s) = algebraMap (freeCoordinateField M) M.P.K
         ⟨_, IntermediateField.subset_adjoin _ _ ⟨s, rfl⟩⟩ := rfl
     rw [hD', Derivation.restrictScalars_apply, h, Derivation.map_algebraMap]
-  have hc : ∀ k, M.P.shiftDerivation.repr D' k = 0 := fun k => by
+  have hc : ∀ k, M.P.basisOfQDerivations.repr D' k = 0 := fun k => by
     have h := congrArg (fun E : Derivation ℚ M.P.K M.P.K => E (M.X (.inl (M.free k).1)))
-      (M.P.shiftDerivation.sum_repr D')
+      (M.P.basisOfQDerivations.sum_repr D')
     simp only [hX] at h
     rw [← Derivation.coeFnAddMonoidHom_apply, map_sum] at h
     simp only [Finset.sum_apply, Derivation.coeFnAddMonoidHom_apply, Derivation.smul_apply, M.dual,
@@ -44,7 +44,7 @@ theorem derivation_over_free_coordinates_eq_zero (M : S.ImportedModel lead) (D :
     rw [Finset.sum_eq_single k (fun j _ hj => if_neg fun e => hj (M.free.injective (Subtype.ext e)))
       (fun h => absurd (Finset.mem_univ k) h), if_pos rfl] at h
     exact h
-  have h0 : D' = 0 := M.P.shiftDerivation.ext_elem fun k => by simp [hc k]
+  have h0 : D' = 0 := M.P.basisOfQDerivations.ext_elem fun k => by simp [hc k]
   ext y
   have := congrArg (fun E : Derivation ℚ M.P.K M.P.K => E y) h0
   simpa [hD'] using this
@@ -69,7 +69,7 @@ theorem is_algebraic_over_free_coordinate_field (M : S.ImportedModel lead) : Alg
         (IntermediateField.adjoin (freeCoordinateField M) (Set.range M.P.x)).restrictScalars ℚ :=
       IntermediateField.adjoin_le_iff.mpr fun z hz =>
         (IntermediateField.mem_restrictScalars _).mpr (IntermediateField.subset_adjoin _ _ hz)
-    rw [M.P.auxProof] at hle
+    rw [M.P.coordinatesGenerateField] at hle
     exact hle trivial
   have := Algebra.FormallyUnramified.isSeparable (freeCoordinateField M) M.P.K
   exact Algebra.IsSeparable.isAlgebraic _ _
@@ -157,7 +157,7 @@ theorem exists_coordinate_denominator (M : S.ImportedModel lead) (y : M.P.K) : �
       refine (IntermediateField.mem_restrictScalars _).mpr ?_
       change M.X l ∈ curve_point_gives_solution M
       exact ⟨1, by simp, by simpa using Algebra.subset_adjoin (Set.mem_range_self l)⟩
-  rw [M.P.auxProof] at hle
+  rw [M.P.coordinatesGenerateField] at hle
   exact hle (IntermediateField.mem_top (x := y))
 
 theorem exists_common_free_coordinate_denominator (M : S.ImportedModel lead) (G : Finset M.P.K) : ∃ P : MvPolynomial S.σ ℤ,

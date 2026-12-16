@@ -1,7 +1,7 @@
 /- Reading edition
-Evaluates the Gaussian integral of exp(max(σz+β,0)) as exp(σ²/2+β) plus a correction,
-finds its asymptotics under linear scaling, and shows the Gaussian tail probability is
-below one.
+Splits gaussianExpMax σ β 0 into exp(σ²/2 + β) plus the standard Gaussian integral
+of max(1 - exp(σz + β), 0), shows this excess at (Ξσ, -Ξb) tends to 1 - gaussianTail
+σ b by dominated convergence, and proves gaussianTail σ b < 1 for σ > 0.
 -/
 
 module

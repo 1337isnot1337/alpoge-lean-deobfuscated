@@ -121,7 +121,7 @@ variable {R U X' H : Type} [Fintype R] [Fintype U] [Fintype X'] [Fintype H] {com
 abbrev extendedSlots (component2 : R → Option (ℕ × Bool)) (U : Type) (i : ℕ) : R ⊕ U × (Bool ⊕ Unit) → Option (ℕ × Bool) :=
   Sum.elim component2 fun r => r.2.elim (fun c => some (i, c)) fun _ => none
 
-lemma count_active_le {ω} (h : Good σ (extendedSlots component2 U i) ω) (c : Bool) : o097893 (fun u : U => ω (.inr (u, .inl c)) = 1) ≤ σ := by
+lemma count_active_le {ω} (h : Good σ (extendedSlots component2 U i) ω) (c : Bool) : countSatisfying (fun u : U => ω (.inr (u, .inl c)) = 1) ≤ σ := by
   refine le_trans ?_ (h (i, c))
   refine Finset.card_le_card_of_injOn (fun u => .inr (u, .inl c)) (fun u hu => ?_) fun u _ v _ e => ?_
   · simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_univ, true_and] at hu ⊢

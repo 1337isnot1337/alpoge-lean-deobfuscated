@@ -10,7 +10,7 @@ noncomputable section
 namespace MixedShimura3.J
 open PureShimura2 MixedShimura3.L MixedDatum Siegel2.F Matrix Metric MvPolynomial
 open Siegel2 (Orthogonal2 HasTranscendenceDegreeAtMost)
-open MixedShimura2 (modular_uniform_below_budget FixesLowVectors FrobeniusData.mono FrobeniusData.conj2 toFiltration_smul2)
+open MixedShimura2 (modular_uniform_below_budget FixesLowVectors EventuallyOnPositiveMultiples.mono EventuallyOnPositiveMultiples.conj2 toFiltration_smul2)
 open MixedShimura2.N (subset_of_closed6 mem_closed_of_proportional projectively_equivalent_symm monomial_map_apply)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r M : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} {κ κ' S : Type} (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyticInputs) (trace_mul_neg : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (h3 : 3 ∣ M)
@@ -128,8 +128,8 @@ theorem top [Fintype κ] {c₀ 𝒯} (hg : MixedShimura2.Good g M c₀ 𝒯) (D 
 omit trace_mul_neg l1 h3
 
 theorem counting_family_reduction (y₀ : AuxiliaryConstructionInputs) (routing_lower_bound : SpecialLocalParametrization) (finite_integralChange_cover : integralBaseChangeFinite) (product_integralChange_input : integralChangeProduct) : CountingAndFamilyBoundReduction := fun am trace_mul_neg _ l1 exists_singleton_norm_lower_bound normExponent quadratic_limit_of_bounded_defect al two ju cn => by
-  have key : ∀ g, Siegel2.FrobeniusData fun M => ∀ r 𝔲 (D : MixedShimura2.AsympMonotone g r M 𝔲), 3 ∣ M → ∀ (B : MixedDatum g) (κ : Type) [Fintype κ] (θ : Vec2 B.D.n ℝ → κ → ℂ) 𝒯,
-      B.D.Base M θ 𝒯 → _ ∧ _ := fun g => FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (a.b.frobBase g) (al g)) (FrobeniusData.conj2 (FrobeniusData.conj2 (normExponent g) (quadratic_limit_of_bounded_defect g)) (ju g)))
+  have key : ∀ g, Siegel2.EventuallyOnPositiveMultiples fun M => ∀ r 𝔲 (D : MixedShimura2.AsympMonotone g r M 𝔲), 3 ∣ M → ∀ (B : MixedDatum g) (κ : Type) [Fintype κ] (θ : Vec2 B.D.n ℝ → κ → ℂ) 𝒯,
+      B.D.Base M θ 𝒯 → _ ∧ _ := fun g => EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (al g)) (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (normExponent g) (quadratic_limit_of_bounded_defect g)) (ju g)))
       fun M M0 ⟨⟨⟨c₀, 𝒯, hg⟩, al⟩, ⟨normExponent, quadratic_limit_of_bounded_defect⟩, ju⟩ r 𝔲 D h3 B κ _ θ hTheta2 hb => show (∀ V (ε : ℝ), Closed2 (B.X r) (coordForm (stateAt D.θ θ)) V → 0 < ε →
         ∃ C : ℝ, ∀ s ∈ B.X r, ∀ (k : ℕ) (N : ℝ) (F : Finset (B.P r)), 1 ≤ N → (∀ p ∈ F, p ∈ V ∧ dim (B.X r) (coordForm (stateAt D.θ θ)) (toFamily2 M 𝔲 p) = k ∧
           MixedShimura2.Special2.smallAdmissibleCorrespondence 𝔲 N s.1 p.1 ∧ levelPowerOperator B.E N (B.flipFirstBlock p) (B.flipFirstBlock s)) → (∀ p ∈ F, ∀ q ∈ F, Orthogonal2 (stateAt D.θ θ p) (stateAt D.θ θ q) → p = q) →
@@ -173,7 +173,7 @@ theorem counting_family_reduction (y₀ : AuxiliaryConstructionInputs) (routing_
       (eval2 a x₀ trace_mul_neg l1 h3 routing_lower_bound exists_singleton_norm_lower_bound D.symm hTransformedMem (hTransformedSpec.ge.trans ?_))).trans (modular_action_preserves_canonical trace_mul_neg l1 D.symm i d hOneLeZ2).2.1.le)⟩
     rintro _ ⟨o, hOMem, rfl⟩
     exact hScaleEq22.ge ⟨γ₀, g1, δ₀, g2, o, periodVector3.le hOMem, rfl⟩
-  exact ⟨fun g => FrobeniusData.mono (key g) fun M _ h r 𝔲 D h3 B κ _ θ 𝒯 hb => (h r 𝔲 D h3 B κ θ 𝒯 hb).1,
-    fun g => FrobeniusData.mono (key g) fun M _ h r 𝔲 D h3 B κ _ θ 𝒯 hb => (h r 𝔲 D h3 B κ θ 𝒯 hb).2⟩
+  exact ⟨fun g => EventuallyOnPositiveMultiples.mono (key g) fun M _ h r 𝔲 D h3 B κ _ θ 𝒯 hb => (h r 𝔲 D h3 B κ θ 𝒯 hb).1,
+    fun g => EventuallyOnPositiveMultiples.mono (key g) fun M _ h r 𝔲 D h3 B κ _ θ 𝒯 hb => (h r 𝔲 D h3 B κ θ 𝒯 hb).2⟩
 
 end MixedShimura3.J

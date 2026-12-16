@@ -9,7 +9,7 @@ import P.NumberFields.I.IntervalDimensionApproximationModelPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 
@@ -105,7 +105,7 @@ structure NearFixedApproxLaws {A : LocalExpansionData} {n : ℕ} (S : IntervalDi
   mono : ∀ y e p m e' p' m', S.HasModApproxInvariantApprox F y e p m → e ≤ e' → p' ≤ p → m ≤ m' → S.HasModApproxInvariantApprox F y e' p' m'
   box : ∀ y y' e e' p m m', S.HasModApproxInvariantApprox F y e p m → S.HasModApproxInvariantApprox F y' e' p m' → S.ActiveKeysBounded y → S.ActiveKeysBounded y' →
     S.HasModApproxInvariantApprox F (y ⊞₂ y') (e + e' + S.translateWitt) p (m + m' + S.levelBounds3)
-  comp : ∀ y e p m (φ : ℝ → ℝ) (hφ : Filtration2.FrobeniusData φ), LipschitzWith 1 φ → S.HasModApproxInvariantApprox F y e p m → S.HasModApproxInvariantApprox F (Filtration2.comp φ hφ y) e p m
+  comp : ∀ y e p m (φ : ℝ → ℝ) (hφ : Filtration2.MonotoneWithLinearGrowth φ), LipschitzWith 1 φ → S.HasModApproxInvariantApprox F y e p m → S.HasModApproxInvariantApprox F (Filtration2.comp φ hφ y) e p m
   move : ∀ (φ ψ : (𝒜 → ℤ) → 𝒜 → ℤ) (g : finiteRenamingGroup) y e p p' m, (∀ α, Loc (F α)) → IsAdapted (renameFamily2 g F) (map_mem2 φ F) p' → IsRightInvertible ψ →
     (∀ v, ψ (φ v) = v) → S.HasModApproxInvariantApprox F y e (p + p') m → S.HasModApproxInvariantApprox F (g⁻¹ • y) e p m
   sym : ∀ I (g : finiteRenamingGroup) y e p m m', S.HasModApproxInvariantApprox F y e p m → S.GridBoundary I F g p m' → S.HasIndependentInvariantApprox I (g • y) (2 * (norm2 y.center2 + e)) e (m + m')

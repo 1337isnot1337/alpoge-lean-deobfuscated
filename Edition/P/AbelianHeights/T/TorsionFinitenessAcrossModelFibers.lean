@@ -67,7 +67,7 @@ theorem model_torsion_of_fiberwise_finiteness : SemistableBoundReduction := by
   obtain ⟨hcomm, hgen⟩ := lc K (𝓞 K) A 𝒩 law (IsFractionRing.injective (𝓞 K) K) hLaw
   have hft : IsFiniteTypeQuasiCompact (Over.mk 𝒩.hom) := by
     have := 𝒩.smooth
-    have := 𝒩.algInst2
+    have := 𝒩.homQuasiCompact
     exact ⟨inferInstanceAs (LocallyOfFiniteType 𝒩.hom), inferInstanceAs (QuasiCompact 𝒩.hom)⟩
   refine ⟨?_, fun n hn => ⟨(𝟙 (Over.mk 𝒩.hom) ^ n).left, ?_, Over.w _, hgen n⟩⟩
   · have h : (η[Over.mk 𝒩.hom]).left ≫ 𝒩.hom = 𝟙 _ := Over.w η[Over.mk 𝒩.hom]

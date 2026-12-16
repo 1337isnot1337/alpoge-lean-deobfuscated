@@ -45,8 +45,8 @@ private theorem red_map_of_integral_inverse (A : ArithmeticModel) (P : Nat.Prime
     [DecidableEq κ] {t : Matrix κ ι ℤ} {s : Matrix ι κ ℤ} (hst : s * t = 1) (htSpec : t * s = 1)
     (X : A.M.Sub ι) :
     A.red P (X.map (intMatrixCast ℚ t)) = (A.red P X).map (intMatrixCast _ t) := by
-  refine le_antisymm ?_ (A.red_shift_bounds P t X).1
-  have h := (A.red_shift_bounds P s (X.map (intMatrixCast ℚ t))).1
+  refine le_antisymm ?_ (A.red_map_bounds P t X).1
+  have h := (A.red_map_bounds P s (X.map (intMatrixCast ℚ t))).1
   rw [SubmoduleModel.Sub.map_map2, ← int_matrix_cast_mul4, hst, int_matrix_cast_one3, SubmoduleModel.Sub.map_one2] at h
   calc A.red P (X.map (intMatrixCast ℚ t))
       = ((A.red P (X.map (intMatrixCast ℚ t))).map (intMatrixCast _ s)).map (intMatrixCast _ t) := by
@@ -77,10 +77,10 @@ private theorem restrict_scalars_selection_matrix {R S n ι κ : Type} [CommRing
 private theorem residueBasisMatrix_action_apply {𝔽 : Type} [Field 𝔽] [NumberField 𝔽]
     (ω : Basis (Fin (finrank ℚ 𝔽)) ℤ (𝓞 𝔽))
     (π : Pair 𝔽) {W : Type*} [AddCommGroup W] [Module (algClosureZMod π.1) W] {ι : Type} [Fintype ι]
-    (x : ι × Fin (finrank ℚ 𝔽) → W) (i : ι) : act2 W (residueBasisMatrix ω π ι) x i = ∑ j,
+    (x : ι × Fin (finrank ℚ 𝔽) → W) (i : ι) : matrixAction W (residueBasisMatrix ω π ι) x i = ∑ j,
         π.upper_companion (ω j) • x (i, j) := by
   classical
-  rw [arithmeticAction_apply, Fintype.sum_prod_type]
+  rw [matrixAction_apply, Fintype.sum_prod_type]
   simp [residueBasisMatrix, ite_smul]
 
 private theorem sum_repr_mul_residue_basis {𝔽 : Type} [Field 𝔽] [NumberField 𝔽]
@@ -122,9 +122,9 @@ private theorem expand_integral_matrix_eq_cast {A : ArithmeticModel} {𝔽 : Typ
 private theorem transpose_selection_action_apply {R : Type} [CommRing R] {W : Type*} [AddCommGroup W] [Module R W]
     {ι J : Type}
     [Fintype ι] [Fintype J] [DecidableEq J] (j : J) (u : ι → W) (i : ι) (j' : J) :
-    act2 W (Matrix.transpose (selectionMatrix R fun i : ι => (i, j))) u (i, j') = if j' = j then u i else 0 := by
+    matrixAction W (Matrix.transpose (selectionMatrix R fun i : ι => (i, j))) u (i, j') = if j' = j then u i else 0 := by
   classical
-  rw [arithmeticAction_apply]
+  rw [matrixAction_apply]
   by_cases h : j' = j
   · subst h; simp [selectionMatrix, Matrix.transpose_apply]
   · simp [selectionMatrix, Matrix.transpose_apply, h]
@@ -138,17 +138,17 @@ private theorem red_const_pi (A : ArithmeticModel) (P : Nat.Primes) {ι J : Type
     refine SubmoduleModel.Sub.mem_pi2.2 fun j => ?_
     have hU : (SubmoduleModel.Sub.stack fun _ : J => U).map (selectionMatrix ℚ fun i : ι => (i, j)) ≤ U := by
       rintro _ ⟨y, hy, rfl⟩
-      rw [arithmeticAction_selection_apply]
+      rw [matrixAction_selection_apply]
       exact SubmoduleModel.Sub.mem_pi2.1 hy j
     have hle : (A.red P (SubmoduleModel.Sub.stack fun _ : J => U)).map (selectionMatrix _ fun i : ι => (i, j)) ≤
         A.red P U := by
       rw [← int_matrix_cast_selection_matrix]
-      refine le_trans (A.red_shift_bounds P _ _).1 ((A.red P).monotone ?_)
+      refine le_trans (A.red_map_bounds P _ _).1 ((A.red P).monotone ?_)
       rwa [int_matrix_cast_selection_matrix]
     have := hle ⟨x, hx, rfl⟩
-    rwa [arithmeticAction_selection_apply] at this
+    rwa [matrixAction_selection_apply] at this
   · intro x hx
-    have hx' : x = ∑ j, act2 (A.res P).M.W (Matrix.transpose (selectionMatrix (algClosureZMod P) fun i : ι => (i, j)))
+    have hx' : x = ∑ j, matrixAction (A.res P).M.W (Matrix.transpose (selectionMatrix (algClosureZMod P) fun i : ι => (i, j)))
         (fun i => x (i, j)) := by
       funext ⟨i, j'⟩
       simp [Finset.sum_apply, transpose_selection_action_apply]
@@ -165,7 +165,7 @@ private theorem red_const_pi (A : ArithmeticModel) (P : Nat.Primes) {ι J : Type
     have hle : (A.red P U).map (Matrix.transpose (selectionMatrix _ fun i : ι => (i, j))) ≤
         A.red P (SubmoduleModel.Sub.stack fun _ : J => U) := by
       rw [← castMatrix_selectionMatrix_transpose]
-      refine le_trans (A.red_shift_bounds P _ _).1 ((A.red P).monotone ?_)
+      refine le_trans (A.red_map_bounds P _ _).1 ((A.red P).monotone ?_)
       rwa [castMatrix_selectionMatrix_transpose]
     exact hle ⟨_, SubmoduleModel.Sub.mem_pi2.1 hx j, rfl⟩
 
@@ -176,7 +176,7 @@ private theorem map_stack_residueBasisMatrix_eq {𝔽 : Type} [Field 𝔽] [Numb
   classical
   apply le_antisymm
   · rintro _ ⟨x, hx, rfl⟩
-    have h : act2 M.W (residueBasisMatrix ω π Unit) x = ∑ j, π.upper_companion (ω j) • fun i : Unit => x (i, j) := by
+    have h : matrixAction M.W (residueBasisMatrix ω π Unit) x = ∑ j, π.upper_companion (ω j) • fun i : Unit => x (i, j) := by
       funext i
       rw [residueBasisMatrix_action_apply]
       simp [Finset.sum_apply]
@@ -217,9 +217,9 @@ private theorem pair_reduction_block_sum {A : ArithmeticModel} {𝔽 : Type} [Fi
     · exact SubmoduleModel.Sub.mem_comap_reindex.2 (SubmoduleModel.Sub.mem_prod2.2 ⟨hu, hWitness⟩)
     · funext s
       rcases s with i | k
-      · calc _ = act2 _ (residueBasisMatrix ω π ι) u i := by rw [residueBasisMatrix_action_apply, residueBasisMatrix_action_apply]; rfl
+      · calc _ = matrixAction _ (residueBasisMatrix ω π ι) u i := by rw [residueBasisMatrix_action_apply, residueBasisMatrix_action_apply]; rfl
           _ = y (Sum.inl i) := congrFun hu' i
-      · calc _ = act2 _ (residueBasisMatrix ω π κ) u' k := by rw [residueBasisMatrix_action_apply, residueBasisMatrix_action_apply]; rfl
+      · calc _ = matrixAction _ (residueBasisMatrix ω π κ) u' k := by rw [residueBasisMatrix_action_apply, residueBasisMatrix_action_apply]; rfl
           _ = y (Sum.inr k) := congrFun hv' k
 
 end ScalarExtensionReduction
@@ -237,7 +237,7 @@ theorem scalar_extension_reduction_compatible : ScalarExtensionReductionCompatib
         = ((A.red π.1 (E.st.e ι S)).map (intMatrixCast _ (restrictScalarsMatrix ω t))).map (residueBasisMatrix ω π κ) := by
           rw [SubmoduleModel.Sub.map_map2, SubmoduleModel.Sub.map_map2, basis_matrix_mul_restrict_scalars]
       _ ≤ (A.red π.1 ((E.st.e ι S).map (intMatrixCast ℚ (restrictScalarsMatrix ω t)))).map (residueBasisMatrix ω π κ) :=
-          SubmoduleModel.Sub.map_mono2 _ (A.red_shift_bounds π.1 _ _).1
+          SubmoduleModel.Sub.map_mono2 _ (A.red_map_bounds π.1 _ _).1
   · simp only [EquivariantScalarExtension.reduce2]
     rw [E.st_ext, red_const_pi, map_stack_residueBasisMatrix_eq]
 

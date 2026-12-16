@@ -64,7 +64,7 @@ variable (K : Type) [Field K] [CharP K p]
 def ChartTree.HasWeightedReduction {Λ 𝒜 G B : Type} [CommRing Λ] [CommRing 𝒜] [Algebra Λ 𝒜] {s g ρ : ℕ}
     (M : ChartTree Λ 𝒜 s g ρ G B) (σ : Λ →+* WittVector p K) (l m D κ : ℕ) (Q : CoordPolynomial K fun _ : Fin s => m + 1)
     (β : B) (e : Fin s → ℤ) (ε N : ℕ) : Prop :=
-  ∃ R : MvPolynomial (G ⊕ WittReductionVar s m) K, WeightedDegeneration (Sum.elim 1 0) D R ∧ WeightedDegeneration (Sum.elim 0 (wittReductionWeight p)) κ R ∧
+  ∃ R : MvPolynomial (G ⊕ WittReductionVar s m) K, WeightedDegreeAtMost (Sum.elim 1 0) D R ∧ WeightedDegreeAtMost (Sum.elim 0 (wittReductionWeight p)) κ R ∧
     ∀ (S : Type) [CommRing S] [Algebra K S] (χ : 𝒜 →+* TruncatedWittVector p (m + 1) S)
       (u : WittVector p S) (u' : Fin s → WittVector p S) (t : Fin s → S),
       (∀ c, χ (algebraMap Λ 𝒜 c) = WittVector.truncate (m + 1) (WittVector.map (algebraMap K S) (σ c))) →

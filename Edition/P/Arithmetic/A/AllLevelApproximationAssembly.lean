@@ -76,10 +76,10 @@ theorem lift_family_of_all_levels_with_aux (sizes : allLevelsApproximation) {A :
         (∀ l ∈ Λ, 2 ≤ l ∧ 2 * l ≤ (p : ℕ)) →
       (∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l') → 7 ≤ (p : ℕ) →
       ∃ 𝒥 : CombinationSystem (p := p) (A.res p) n η Λ, (𝒥.SatisfiesFiberIdentity ∧ Q p n η Λ 𝒥) ∧ ∀ l : Λ, ∃ S :
-          ImportedHeightTransferSite (p := p) (A.res p) n l η,
+          TowerTransport (p := p) (A.res p) n l η,
         Admissible9.hasLevelRealization S ∧ ∀ (j : Fin n) E, Uniform2 E →
           𝒥.comb (fun _ : Unit => E) (fun q => if q.2 = (l, j) then 1 else 0) =
-              S.shiftIncrement (S.T.G (j + 1) E))
+              S.pushforward (S.T.G (j + 1) E))
     (hn : 0 < n) (hT : 10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 ≤ t) (hIndexJ : t ^ (levelParameter2 n * 530) ≤ J)
     (hLogPowLeSqrt : 5 * (2 * Real.log J + 4) ^ n ≤ √t) :
         Scale3.hasPrimeCombinationLifts d Q n 10 2 (levelParameter2 n) (levelParameter2 n * 530) J t := by

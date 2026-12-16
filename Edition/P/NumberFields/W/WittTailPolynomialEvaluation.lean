@@ -31,7 +31,7 @@ end TailPolynomialEvaluation
 open TailPolynomialEvaluation in
 theorem tail_polynomial_evaluation (h : BranchSelectorEvaluation) : TailPolynomialEvaluation := by
   intro p _ ι _ _ dep c K _ _ _ A _ _ F D n hB hc y x hxy
-  rw [tailWittPolynomial, map_prod, input_bound_double_exp, Finset.prod_sigma]
+  rw [tailWittPolynomial, map_prod, tailIndices, Finset.prod_sigma]
   refine Finset.prod_congr rfl fun β _ => ?_
   rw [← Finset.prod_range_reflect]
   refine Finset.prod_congr rfl fun k hk => ?_

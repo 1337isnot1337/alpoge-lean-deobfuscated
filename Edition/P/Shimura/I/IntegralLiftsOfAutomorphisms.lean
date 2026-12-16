@@ -11,7 +11,7 @@ set_option linter.unusedSectionVars false
 noncomputable section
 namespace MixedShimura3.ProjectiveVarieties2
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S
-open Siegel2 (SymplecticIndex IsInfinitesimallySymplectic MatrixFamily hcLe2 intToRat SubFamily FrobeniusData)
+open Siegel2 (SymplecticIndex IsInfinitesimallySymplectic MatrixFamily hcLe2 intToRat SubFamily EventuallyOnPositiveMultiples)
 open MixedShimura2 (toSubmodule2 scaledBoxBudget matrixBlock group_compatibility_of_lifts e3 IsPowerProductForm ReducedFourVertexData tau2 local_rules FixesLowVectors IsLowFixingSymplectic)
 variable {n g r : ℕ} {D : ActionCompatibilityData n} {μ₀ μ μ' : Vec2 n ℂ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} (e : CoordinateRankEmbedding D μ₀ r B 𝔲)
 

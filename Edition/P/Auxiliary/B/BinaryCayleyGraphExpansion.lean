@@ -1,6 +1,6 @@
 /- Reading edition
-Uses character sums to establish cut expansion for binary Cayley graphs and derives
-connectivity and existence of spanning generator families with explicit sizes.
+Proves Cayley cut expansion from Walsh character bounds, deduces connectivity
+for D > 0, and builds 4^a spanning expander generators in BinaryField^(a*a).
 -/
 
 module

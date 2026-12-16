@@ -60,9 +60,9 @@ theorem local_data_of_point_valuation_transfer (h : WithUltraproductCore) : Curv
       · exact (Ultrafilter.eventually_not.2 fun a => c ((inj _ _).2 a)).mono fun k a => by
           simp [Finsupp.single_eq_of_ne' c, Finsupp.single_eq_of_ne' a]
     refine ⟨fun a => ?_, fun a => mem_riemann_roch_iff_valuation_le.2 fun Q => ?_⟩
-    · have ex : ∀ k, ∃ P' : Place2 (E k) (L k), P'.1 (w k) ≤ exp ((n • point2 (P k)) P') → w k ∈ combinedStageValue (n • point2 (P k)) :=
+    · have ex : ∀ k, ∃ P' : Place2 (E k) (L k), P'.1 (w k) ≤ exp ((n • point2 (P k)) P') → w k ∈ riemannRochSpace (n • point2 (P k)) :=
         fun k => by
-          by_cases c : w k ∈ combinedStageValue (n • point2 (P k))
+          by_cases c : w k ∈ riemannRochSpace (n • point2 (P k))
           · exact ⟨P k, fun _ => c⟩
           · exact (not_forall.1 (mt mem_riemann_roch_iff_valuation_le.2 c)).imp fun _ b d => (b d).elim
       choose P' hP' using ex

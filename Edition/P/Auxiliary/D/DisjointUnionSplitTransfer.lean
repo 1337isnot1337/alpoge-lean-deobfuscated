@@ -29,7 +29,7 @@ theorem split_permuted_injective (c : Fin m) :
   simp only [splitPermuted, Prod.mk.injEq, smul_left_cancel_iff] at h
   exact CMFieldProperties2.split_injective subset_union_left subset_union_right subset_rfl (Prod.ext h.1 h.2)
 
-private theorem shifted_step_smul_eq_iff (σ : Equiv.Perm (Fin (2 ^ j))) (Y : CoordIndex BinaryIndex) (ω ω' : CMFieldProperties2 I j) :
+private theorem shifted_step_smul_eq_iff (σ : Equiv.Perm (Fin (2 ^ j))) (Y : ConfigPartition BinaryIndex) (ω ω' : CMFieldProperties2 I j) :
     (σ • ω).component2 Y = (σ • ω').component2 Y ↔ ω.component2 Y = ω'.component2 Y := by
   rw [CMFieldProperties2.class_word_smul, CMFieldProperties2.class_word_smul]
   exact ⟨fun h => funext fun i => by simpa using congrFun h (σ i), fun h => h ▸ rfl⟩
@@ -51,7 +51,7 @@ structure AdmissibleScale (I I' : Finset BinaryIndex) (E : Finset ℝ) (x x' : P
   sub' : minimalBreakpoints x' ⊆ E
   sub_add : minimalBreakpoints (x.add x') ⊆ E
 
-private theorem breakpoint_config_controlled_approx (hx : x.IsAdapted2) (hE : ∀ e ∈ E, e ∈ Set.Ioc 0 R) :
+private theorem breakpoint_config_controlled_approx (hx : x.IsFinitelyAdapted) (hE : ∀ e ∈ E, e ∈ Set.Ioc 0 R) :
     ControlledApprox (R * dyadicScale j) (breakpointConfig I j x E) (canonicalConfig I j x) :=
   exists_bounded_refinement hx (breakpoints_valid_of_adapted hx) (fun e he => (hE e he).1) fun e he =>
     mul_le_mul_of_nonneg_right (hE e he).2 (variance_pos j).le

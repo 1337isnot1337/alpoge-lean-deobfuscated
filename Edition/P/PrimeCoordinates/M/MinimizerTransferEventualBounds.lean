@@ -31,7 +31,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_exception_rate_dominates : ∀�
 theorem _root_.ArithmeticCore.Scales.eventually_minimizer_transfer : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ {K : Type} [Field K] [Infinite K] (W : EquivariantModel K) [W.IsDense]
     (L : EvaluationTransfer W.M W.mass) {ι Δ : Type} [Fintype ι] [Nonempty ι] (ν : ι → K) (m : ℝ) (Z : SampleDomain → Δ)
     (z : ι → W.M.F) (psi5 : Filtration2 L.S), HasBoundedFibers ν s.J⁻¹ → (∀ i, Invariant2 Z (z i) ∧ IsBoundedBy (z i) (s.lam ^ 5) ∧ norm2 (z i) ≤ m) →
-    L.IsStrictMinimizer ν (s.invLambdaPow 16) z psi5 → IsBoundedBy psi5 (s.lam ^ 5) →
+    L.IsQuadraticGrowthMinimizer ν (s.invLambdaPow 16) z psi5 → IsBoundedBy psi5 (s.lam ^ 5) →
     IsSplitAlong L ν (s.invLambdaPow 16) (s.lam ^ 5) (s.invLambdaPow 17) (20 * √(m + 1)) Z z (L.evalAt 0 psi5) := by
   filter_upwards [ArithmeticCore.Scales.split 16 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_exception_rate_dominates,

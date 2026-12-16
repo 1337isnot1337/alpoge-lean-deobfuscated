@@ -9,7 +9,7 @@ import P.PrimeCoordinates.R.RenamingSupportsAndConjugationPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.HasBoundedFibers.isWindowWeight.PrimePowerApproximation
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.HasBoundedFibers
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.HasBoundedFibers
 
 theorem exists_indep_modular_approximation (hV : wittCoordinateLaws) : IndependentApproximation := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hVAux2, -⟩ := hV

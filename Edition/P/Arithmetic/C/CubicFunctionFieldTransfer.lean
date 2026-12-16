@@ -796,16 +796,16 @@ theorem exists_pair_equal_values_mod_powers {k L : Type} [Field k] [Field L] [Al
     · intro i j hij hyi hGjMul heq
       have hgi : (g i : L) ≠ 0 := left_ne_zero_of_mul hyi
       have hgjNe : (g j : L) ≠ 0 := left_ne_zero_of_mul hGjMul
-      obtain ⟨m768693, hExpI, hi⟩ := valuation_adjoin_mul_pow_eq_pow2 P hk ht _ (g i).2 hgi
+      obtain ⟨expI, hExpI, hi⟩ := valuation_adjoin_mul_pow_eq_pow2 P hk ht _ (g i).2 hgi
       obtain ⟨expJ, hExpJ, hj⟩ := valuation_adjoin_mul_pow_eq_pow2 P hk ht _ (g j).2 hgjNe
       rw [map_mul, map_mul] at heq
-      apply hcon i j hij (hExpI + expJ) (hExpJ + m768693)
+      apply hcon i j hij (hExpI + expJ) (hExpJ + expI)
       calc v (x i) * v t ^ (hExpI + expJ)
-          = v (x i) * (v (g i : L) * v t ^ m768693) * v t ^ expJ := by rw [hi, pow_add, mul_assoc]
-        _ = (v (g i : L) * v (x i)) * (v t ^ m768693 * v t ^ expJ) := by ac_rfl
-        _ = (v (g j : L) * v (x j)) * (v t ^ m768693 * v t ^ expJ) := by rw [heq]
-        _ = v (x j) * (v (g j : L) * v t ^ expJ) * v t ^ m768693 := by ac_rfl
-        _ = v (x j) * v t ^ (hExpJ + m768693) := by rw [hj, pow_add, mul_assoc]
+          = v (x i) * (v (g i : L) * v t ^ expI) * v t ^ expJ := by rw [hi, pow_add, mul_assoc]
+        _ = (v (g i : L) * v (x i)) * (v t ^ expI * v t ^ expJ) := by ac_rfl
+        _ = (v (g j : L) * v (x j)) * (v t ^ expI * v t ^ expJ) := by rw [heq]
+        _ = v (x j) * (v (g j : L) * v t ^ expJ) * v t ^ expI := by ac_rfl
+        _ = v (x j) * v t ^ (hExpJ + expI) := by rw [hj, pow_add, mul_assoc]
     · exact hg
   have := hli.fintype_card_le_finrank
   rw [Fintype.card_fin] at this

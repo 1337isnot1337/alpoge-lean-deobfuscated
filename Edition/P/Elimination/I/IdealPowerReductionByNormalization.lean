@@ -1,7 +1,7 @@
 /- Reading edition
-Applies normalization to degree-one polynomial embeddings of ideal generators and extracts
-coefficients to bound shifted ideal powers using at most one more generator than
-variables.
+Given polynomial-ring and normalization hypotheses, reduceIdealPowers embeds a finite
+generator K-span U of J in degree 1 and takes degree-(s+1) coefficients to get U^(s+1)
+≤ U'*U^s (dim U' ≤ |σ|+1), giving I ⊆ J on |σ|+1 generators with J^(s+j) ≤ I^j.
 -/
 
 import P.Elimination.W.WeightedPolynomialEliminationPrinciples
@@ -68,9 +68,9 @@ theorem reduceIdealPowers : NormalizationToIdealReduction := by
   let U : Submodule K (MvPolynomial σ K) := Submodule.span K (S : Set (MvPolynomial σ K))
   let V : Submodule K (Polynomial (MvPolynomial σ K)) := U.map (monomialLinearMap K 1)
   have hVFG : V.FG := (Submodule.fg_span S.finite_toSet).map _
-  obtain ⟨V', s, hVSub, hNormControl, -, hRadPowGeOne⟩ := hN K K (Polynomial (MvPolynomial σ K))
+  obtain ⟨V', s, hVSub, hVSubFinrank, -, hVPowReduction⟩ := hN K K (Polynomial (MvPolynomial σ K))
     (Polynomial (MvPolynomial σ K)) (Fintype.card σ + 1) V 0 (hP K σ) hVFG (by rw [Submodule.map_zero]; simp)
-  simp only [Submodule.span_eq] at hRadPowGeOne
+  simp only [Submodule.span_eq] at hVPowReduction
   have hinj : Function.Injective (monomialLinearMap K 1 : MvPolynomial σ K → Polynomial (MvPolynomial σ K)) :=
     Polynomial.monomial_injective 1
   set U' := V'.comap (monomialLinearMap K 1)
@@ -82,18 +82,18 @@ theorem reduceIdealPowers : NormalizationToIdealReduction := by
     rwa [← hinj hyx]
   have hrank : Module.finrank K U' ≤ Fintype.card σ + 1 := by
     rw [LinearEquiv.finrank_eq (Submodule.equivMapOfInjective _ hinj U'), hMapComapEq]
-    exact hNormControl
+    exact hVSubFinrank
   have key : U ^ (s + 1) ≤ U' * U ^ s := by
     intro u hu
     have h1 : monomialLinearMap K (s + 1) u ∈ V ^ (s + 1) := by
       rw [map_monomial_one_pow]; exact Submodule.mem_map_of_mem hu
-    obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.mp (hRadPowGeOne h1)
+    obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.mp (hVPowReduction h1)
     rw [← hMapComapEq, map_monomial_one_pow, ← map_mul_monomial_linear_map] at hy
     obtain ⟨w, hw, rfl⟩ := hy
-    have hUSpec := coeff_succ_eq_zero_of_mem_lower_pows U s hz
+    have hzCoeffZero := coeff_succ_eq_zero_of_mem_lower_pows U s hz
     have hc : w = u := by
       have := congrArg (fun q : Polynomial (MvPolynomial σ K) => q.coeff (s + 1)) hyz
-      simpa [monomial_linear_map_apply, Polynomial.coeff_monomial, hUSpec, add_comm 1 s] using this
+      simpa [monomial_linear_map_apply, Polynomial.coeff_monomial, hzCoeffZero, add_comm 1 s] using this
     rw [← hc]
     exact hw
   have hPowShiftLe : ∀ j, U ^ (s + j) ≤ U' ^ j * U ^ s := by

@@ -9,7 +9,7 @@ import P.NumberFields.G.GenericFiberFiniteIntegerStepsPart4
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace TowerComparison
 variable {A : LocalExpansionData} {k : ℕ}
@@ -103,7 +103,7 @@ theorem tower_comparison_holds (hReduce12 : Inputs3.TotalZeroEvalDefectBound) (r
   set f : ℤ → ℝ := fun a => A.B.relativeHeightAwayFrom q (u ^ G) ((C.eval2 0).step a) ((C.eval2 s).step ((a : ℝ) - G * k)) with hf
   have hsum : ∑ a ∈ Finset.Ioc a₀ (a₀ + L), f a ≤ heightSum := by
     classical
-    set S := (EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction (Algebra.norm ℤ (u ^ G)).natAbs).erase q with hS
+    set S := (GrowthScaleModels.FinitePlace2.supportFunction (Algebra.norm ℤ (u ^ G)).natAbs).erase q with hS
     have hT := hReduce12 A C.E h0 S
     rw [hRadiusEq, C.H_eq_map_weight] at hT
     simp only [C.component2] at hT

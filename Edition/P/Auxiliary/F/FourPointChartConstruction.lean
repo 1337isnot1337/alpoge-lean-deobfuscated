@@ -17,7 +17,7 @@ import P.Auxiliary.C.CenteredFiltrationDistanceSplitting
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 variable {M : FiniteRankModel.{0} ℚ} {a c : ℕ}
@@ -133,4 +133,4 @@ theorem exists_four_point_auxiliary {A : ArithmeticModel} {d : DegreeTheory A} {
       (Real.log_natCast_nonneg c)
   linarith
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

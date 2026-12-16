@@ -61,7 +61,7 @@ theorem relation_lift_membership : RelationLiftMembership := by
     simp [support_monomial]
   have hPowMem := indexWeight_single_eq_one (σ := RelationIndex κ φ s) p m v rfl
   refine Submodule.mem_map.2 ⟨X v ^ p ^ m, Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
-  · refine (mem_weightedDegGeOne (p := p)).2 fun a ha => ?_
+  · refine (mem_weightAtLeast_iff (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     subst ha
     exact hPowMem.ge

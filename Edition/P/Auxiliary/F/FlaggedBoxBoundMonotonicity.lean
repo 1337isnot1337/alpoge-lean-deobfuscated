@@ -43,11 +43,11 @@ lemma pow_two_clog_le_double {a : ℕ} (h : 0 < a) : 2 ^ Nat.clog 2 a ≤ 2 * a 
 
 variable [V : Val] {Frame2 : Frame} {T h i : ℕ} {p q : BoxBudget} {W N τ u W' N' τ' u' k b η m : ℕ}
 
-lemma flagged_box_budget_mono (H : FlaggedBoxBound Frame2 T h i p W N τ u) (e : p.Le q) (hF : Frame2.Flat i (i + q.f670928) h) : FlaggedBoxBound Frame2 T h i q W N τ u := by
+lemma flagged_box_budget_mono (H : FlaggedBoxBound Frame2 T h i p W N τ u) (e : p.Le q) (hF : Frame2.Flat i (i + q.span) h) : FlaggedBoxBound Frame2 T h i q W N τ u := by
   intro Q J CodeBit Kv _ _ _ _ a b c d
   exact (H Q J CodeBit Kv a b c d).mono e hF
 
-lemma global_flagged_box_budget_mono (H : GlobalFlaggedBoxBound Frame2 T h i p N τ u) (e : p.Le q) (hF : Frame2.Flat i (i + q.f670928) h) : GlobalFlaggedBoxBound Frame2 T h i q N τ u := by
+lemma global_flagged_box_budget_mono (H : GlobalFlaggedBoxBound Frame2 T h i p N τ u) (e : p.Le q) (hF : Frame2.Flat i (i + q.span) h) : GlobalFlaggedBoxBound Frame2 T h i q N τ u := by
   intro J CodeBit Kv _ _ _ a b c
   exact (H J CodeBit Kv a b c).mono e hF
 

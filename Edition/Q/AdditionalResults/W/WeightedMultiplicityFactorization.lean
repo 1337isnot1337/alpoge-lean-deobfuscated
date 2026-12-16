@@ -1,6 +1,6 @@
 /- Reading edition
-Splits a nonzero polynomial into a factor dividing a power of a bounded weighted degree
-polynomial and a remainder with small irreducible multiplicities.
+Peeling irreducible F^a (2a ≥ s) factors nonzero P (w-degree ≤ N ≤ Ms, s > 0) as
+U * P₁ with U ∣ H^r, H ≠ 0 of w-degree ≤ 2M, and 2a < s for irreducible F^a ∣ P₁.
 -/
 
 module
@@ -19,7 +19,7 @@ variable {σ α k : Type*} [Field k] {w rk : σ → ℕ}
 namespace MultiplicitySplitting
 
 theorem weightedTotalDegree_one (w : σ → ℕ) : weightedTotalDegree w (1 : MvPolynomial σ k) = 0 :=
-  Nat.le_zero.1 ((weighted_degree_iff_total 0 _).1 (by simpa using (WeightedDegeneration.C (w := w) 0 (1 : k))))
+  Nat.le_zero.1 ((weighted_degree_iff_total 0 _).1 (by simpa using (WeightedDegreeAtMost.C (w := w) 0 (1 : k))))
 
 theorem weightedTotalDegree_pow (w : σ → ℕ) {F : MvPolynomial σ k} (hF : F ≠ 0) (a : ℕ) :
     weightedTotalDegree w (F ^ a) = a * weightedTotalDegree w F := by
@@ -34,20 +34,20 @@ theorem gen (w : σ → ℕ) {s : ℕ} (hs : 0 < s) (P : MvPolynomial σ k) (hP 
       ∀ (F : MvPolynomial σ k) (a : ℕ), Irreducible F → F ^ a ∣ P₁ → 2 * a < s := by
   induction P using (wellFounded_dvdNotUnit (α := MvPolynomial σ k)).induction with
   | _ P ih =>
-  by_cases imported_bound_spec : ∀ (F : MvPolynomial σ k) (a : ℕ), Irreducible F → F ^ a ∣ P → 2 * a < s
-  · exact ⟨1, 1, P, 0, one_ne_zero, (one_mul P).symm, dvd_refl _, by simp only [weightedTotalDegree_one]; omega, imported_bound_spec⟩
-  push Not at imported_bound_spec
-  obtain ⟨F, a, hF, ⟨Q, hQ⟩, ha⟩ := imported_bound_spec
+  by_cases hSmallMult : ∀ (F : MvPolynomial σ k) (a : ℕ), Irreducible F → F ^ a ∣ P → 2 * a < s
+  · exact ⟨1, 1, P, 0, one_ne_zero, (one_mul P).symm, dvd_refl _, by simp only [weightedTotalDegree_one]; omega, hSmallMult⟩
+  push Not at hSmallMult
+  obtain ⟨F, a, hF, ⟨Q, hQ⟩, ha⟩ := hSmallMult
   have hANeZero : a ≠ 0 := by omega
   have hPowNe : F ^ a ≠ 0 := pow_ne_zero _ hF.ne_zero
   have hQNeZero : Q ≠ 0 := by
     rintro rfl; rw [mul_zero] at hQ; exact hP hQ
   have hlt : DvdNotUnit Q P :=
     ⟨hQNeZero, F ^ a, fun hu => hF.not_isUnit ((isUnit_pow_iff hANeZero).1 hu), by rw [hQ, mul_comm]⟩
-  obtain ⟨H', U', P₁, r', hHRec, hQe, hU', hIndexWeightEq, hCommute13⟩ := ih Q hlt hQNeZero
+  obtain ⟨H', U', P₁, r', hHRec, hQe, hU', hWeightedDegLe, hP1SmallMult⟩ := ih Q hlt hQNeZero
   have hURecNeZero : U' ≠ 0 := left_ne_zero_of_mul (hQe ▸ hQNeZero)
   refine ⟨F * H', F ^ a * U', P₁, a + r', mul_ne_zero hF.ne_zero hHRec, by rw [hQ, hQe, mul_assoc],
-    ?_, ?_, hCommute13⟩
+    ?_, ?_, hP1SmallMult⟩
   · rw [mul_pow]
     exact mul_dvd_mul (pow_dvd_pow _ (by omega)) (hU'.trans (pow_dvd_pow _ (by omega)))
   · rw [weightedTotalDegree_mul hF.ne_zero hHRec, weightedTotalDegree_mul hPowNe hURecNeZero, weightedTotalDegree_pow w hF.ne_zero]
@@ -56,11 +56,11 @@ theorem gen (w : σ → ℕ) {s : ℕ} (hs : 0 < s) (P : MvPolynomial σ k) (hP 
 
 end MultiplicitySplitting
 
-theorem split (w : σ → ℕ) {P : MvPolynomial σ k} {N s M : ℕ} (hP : P ≠ 0) (hN : WeightedDegeneration w N P) (hs : 0 < s)
-    (hM : N ≤ M * s) : ∃ H U P₁ : MvPolynomial σ k, ∃ r : ℕ, H ≠ 0 ∧ WeightedDegeneration w (2 * M) H ∧ P = U * P₁ ∧
+theorem split (w : σ → ℕ) {P : MvPolynomial σ k} {N s M : ℕ} (hP : P ≠ 0) (hN : WeightedDegreeAtMost w N P) (hs : 0 < s)
+    (hM : N ≤ M * s) : ∃ H U P₁ : MvPolynomial σ k, ∃ r : ℕ, H ≠ 0 ∧ WeightedDegreeAtMost w (2 * M) H ∧ P = U * P₁ ∧
       U ∣ H ^ r ∧ ∀ (F : MvPolynomial σ k) (a : ℕ), Irreducible F → F ^ a ∣ P₁ → 2 * a < s := by
-  obtain ⟨H, U, P₁, r, hH, hPe, hU, hIndexWeightEq, hCommute13⟩ := MultiplicitySplitting.gen w hs P hP
-  refine ⟨H, U, P₁, r, hH, ?_, hPe, hU, hCommute13⟩
+  obtain ⟨H, U, P₁, r, hH, hPe, hU, hWeightedDegLe, hP1SmallMult⟩ := MultiplicitySplitting.gen w hs P hP
+  refine ⟨H, U, P₁, r, hH, ?_, hPe, hU, hP1SmallMult⟩
   have hUNeZero : U ≠ 0 := left_ne_zero_of_mul (hPe ▸ hP)
   have hP1 : P₁ ≠ 0 := right_ne_zero_of_mul (hPe ▸ hP)
   rw [weighted_degree_iff_total] at hN ⊢

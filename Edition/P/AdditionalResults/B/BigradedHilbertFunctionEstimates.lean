@@ -11,7 +11,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.K
 open MvPolynomial Module
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (defectIdeal Over maxValuation2)
 open BoundContext.D BoundContext.exists_common_evaluation_bases Set
 open IntermediateField (adjoin subset_adjoin)

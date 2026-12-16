@@ -1,6 +1,6 @@
 /- Reading edition
-Computes chart matrices and total radii for finite projective lines, describes polynomial
-membership conditions, and identifies star filtration steps with graded jets at infinity.
+Factors plane charts to map P.E n slices into star sections of radius (p+1)*R. For
+infinite K, P.H j has integer steps containing projected tightenedE coefficients.
 -/
 
 module
@@ -21,8 +21,8 @@ theorem card_embedded_projective_line : (primeFieldProjectivePoints p K).card = 
   have : Fintype.card (OnePoint (ZMod p)) = Fintype.card (Option (ZMod p)) := Fintype.card_congr (Equiv.refl _)
   rw [primeFieldProjectivePoints, Finset.card_map, Finset.card_univ, this, Fintype.card_option, ZMod.card]
 
-theorem totalRadius_projective_line (z : OnePoint K → M.F) (R : ℕ) : (chartSupportData (primeFieldProjectivePoints p K) z R).degree2 = (p + 1) * R := by
-  simp [Data2.degree2, chartSupportData, card_embedded_projective_line]
+theorem totalRadius_projective_line (z : OnePoint K → M.F) (R : ℕ) : (chartSupportData (primeFieldProjectivePoints p K) z R).totalRadius = (p + 1) * R := by
+  simp [Data2.totalRadius, chartSupportData, card_embedded_projective_line]
 
 theorem exists_chart_and_value {y : OnePoint (ZMod p) → M.F} {R : ℕ} (hy : ∀ t, IsIntegerStep (y t) R) (v : Fin (primeFieldProjectivePoints p K).card) :
     ∃ t, (chartSupportData (primeFieldProjectivePoints p K) (extendProjectiveFamily p y) R).g v = chartMatrix (embed2 p t) ∧
@@ -61,41 +61,41 @@ theorem shear_block_form (a : K) : IsPermutedBlock (shearMatrix a) 1 (Equiv.swap
   ext r i
   fin_cases r <;> fin_cases i <;> simp [shearMatrix, Equiv.swap_apply_def]
 
-theorem inverse_polynomial_action_cancel {g : Matrix (Fin 3) (Fin 3) K} (hg : g.det ≠ 0) {n : ℕ} (y : WittMultiIndex n → M.W) :
-    act2 M.W (homogeneousSubstitutionMatrix g⁻¹ n) (act2 M.W (homogeneousSubstitutionMatrix g n) y) = y := by
-  rw [arithmeticAction_comp_apply, ← homogeneous_substitution_matrix_mul, Matrix.mul_nonsing_inv g hg.isUnit, homogeneous_substitution_matrix_one, arithmeticAction_one_apply]
+theorem inverse_polynomial_action_cancel {g : Matrix (Fin 3) (Fin 3) K} (hg : g.det ≠ 0) {n : ℕ} (y : TernaryMultiIndex n → M.W) :
+    matrixAction M.W (homogeneousSubstitutionMatrix g⁻¹ n) (matrixAction M.W (homogeneousSubstitutionMatrix g n) y) = y := by
+  rw [matrixAction_comp_apply, ← homogeneous_substitution_matrix_mul, Matrix.mul_nonsing_inv g hg.isUnit, homogeneous_substitution_matrix_one, matrixAction_one_apply]
 
 variable (P : ProjectivePlaneFiltrationData p M) {n : ℕ}
 
-theorem mem_E_iff {x : WittMultiIndex n → M.W} : x ∈ (P.E n).1 ↔ (∀ m : WittMultiIndex n, (fun _ => x m) ∈ (P.c.z.step (P.c.R - m.1 0)).1) ∧
+theorem mem_E_iff {x : TernaryMultiIndex n → M.W} : x ∈ (P.E n).1 ↔ (∀ m : TernaryMultiIndex n, (fun _ => x m) ∈ (P.c.z.step (P.c.R - m.1 0)).1) ∧
     ∀ j a, x ∈ (transformedStepSubmodule (lineChartMatrix2 p j a) (P.z j a) P.c.R n).1 := by
-  rw [ProjectivePlaneFiltrationData.E, mem_inf2, transformedStepSubmodule, homogeneous_substitution_matrix_one, SubmoduleModel.Sub.map_one2, mem_sigmaTensor_iff]
+  rw [ProjectivePlaneFiltrationData.E, mem_inf2, transformedStepSubmodule, homogeneous_substitution_matrix_one, SubmoduleModel.Sub.map_one2, mem_productSub_iff]
   simp only [PolynomialTruncation.mem_iInf_iff]
 
-def chain_of_normal (n i : ℕ) : M.Sub (WittMultiIndex n) :=
-  P.E n ⊓ productSub fun m : WittMultiIndex n => P.c.z.step (P.c.R - m.1 0 + if m.1 0 < i then 1 else 0)
+def tightenedE (n i : ℕ) : M.Sub (TernaryMultiIndex n) :=
+  P.E n ⊓ productSub fun m : TernaryMultiIndex n => P.c.z.step (P.c.R - m.1 0 + if m.1 0 < i then 1 else 0)
 
-theorem planeChart_action_mem_constraint {i : ℕ} {j : OnePoint (ZMod p)} {y : WittMultiIndex n → M.W}
-    (hy : act2 M.W (homogeneousSubstitutionMatrix (lineChartMatrix2 (K := K) p j 0) n) y ∈ (chain_of_normal P n i).1) (m : WittMultiIndex n) :
+theorem planeChart_action_mem_constraint {i : ℕ} {j : OnePoint (ZMod p)} {y : TernaryMultiIndex n → M.W}
+    (hy : matrixAction M.W (homogeneousSubstitutionMatrix (lineChartMatrix2 (K := K) p j 0) n) y ∈ (tightenedE P n i).1) (m : TernaryMultiIndex n) :
     (fun _ => y m) ∈ (P.c.z.step (P.c.R - m.1 1 + if m.1 1 < i then 1 else 0)).1 := by
   have hm : m.1 1 ≤ n := by have := sum_permuted_exponents 1 m; simp at this; omega
   have hd : n - m.1 1 ≤ n := Nat.sub_le ..
   obtain ⟨r, hr⟩ := exists_slice_of_third_eq (Equiv.swap 1 2) hd (m := m) (by simp; omega)
   have : y ∘ slice (Equiv.swap 1 2) hd ∈
       (productSub fun _ => P.c.z.step (P.c.R - m.1 1 + if m.1 1 < i then 1 else 0)).1 := by
-    refine mem_const_sigmaTensor_of_action_mem (det_symPowMatrix_ne_zero (directionMatrix_det_ne_zero j) _) ?_
+    refine mem_const_productSub_of_action_mem (det_symPowMatrix_ne_zero (directionMatrix_det_ne_zero j) _) ?_
     rw [← (planeChart_zero_block_form j).symPow_action_slice hd]
-    refine (mem_sigmaTensor_iff _ _).2 fun r => ?_
+    refine (mem_productSub_iff _ _).2 fun r => ?_
     have e : (slice (finRotate 3) hd r).1 0 = m.1 1 := (slice_two (finRotate 3) hd r).trans (by omega)
-    simpa only [e, Function.comp_apply] using (mem_sigmaTensor_iff _ _).1 hy.2 (slice (finRotate 3) hd r)
-  simpa only [Function.comp_apply, hr] using (mem_sigmaTensor_iff _ _).1 this r
+    simpa only [e, Function.comp_apply] using (mem_productSub_iff _ _).1 hy.2 (slice (finRotate 3) hd r)
+  simpa only [Function.comp_apply, hr] using (mem_productSub_iff _ _).1 this r
 
 abbrev star (j : OnePoint (ZMod p)) : Data2 M (primeFieldProjectivePoints p K).card := chartSupportData (primeFieldProjectivePoints p K) (parallelLineFamily P.c.z P.z j) P.c.R
 
-theorem infty_chart_action_of_mem_E {j : OnePoint (ZMod p)} {y : WittMultiIndex n → M.W}
-    (hy : act2 M.W (homogeneousSubstitutionMatrix (lineChartMatrix2 (K := K) p j 0) n) y ∈ (P.E n).1) {d : ℕ} (hd : d ≤ n) :
-    act2 M.W (symPowMatrix (chartMatrix (K := K) OnePoint.infty) (d + 1)) (y ∘ slice (Equiv.swap 0 1) hd) ∈
-      ((star P j).product_le_sections (d + 1)).1 := by
+theorem infty_chart_action_of_mem_E {j : OnePoint (ZMod p)} {y : TernaryMultiIndex n → M.W}
+    (hy : matrixAction M.W (homogeneousSubstitutionMatrix (lineChartMatrix2 (K := K) p j 0) n) y ∈ (P.E n).1) {d : ℕ} (hd : d ≤ n) :
+    matrixAction M.W (symPowMatrix (chartMatrix (K := K) OnePoint.infty) (d + 1)) (y ∘ slice (Equiv.swap 0 1) hd) ∈
+      ((star P j).sectionSpace (d + 1)).1 := by
   refine PolynomialTruncation.mem_iInf_iff.2 fun v => ?_
   obtain ⟨t, hg, hz⟩ := exists_chart_and_value (y := fun t => t.elim P.c.z (P.z j)) (R := P.c.R)
     (fun t => by cases t; exacts [P.c.int, P.int j _]) v
@@ -103,23 +103,23 @@ theorem infty_chart_action_of_mem_E {j : OnePoint (ZMod p)} {y : WittMultiIndex 
   rw [show (star P j).g v = _ from hg, show (star P j).z v = _ from hz]
   cases t with
   | infty =>
-    refine ⟨_, (mem_sigmaTensor_iff _ _).2 fun r => ?_, rfl⟩
-    have hy' : act2 M.W (homogeneousSubstitutionMatrix (lineChartMatrix2 (K := K) p j 0) n) y ∈ (chain_of_normal P n 0).1 :=
-      ⟨hy, (mem_sigmaTensor_iff _ _).2 fun m => by simpa using ((mem_E_iff P).1 hy).1 m⟩
+    refine ⟨_, (mem_productSub_iff _ _).2 fun r => ?_, rfl⟩
+    have hy' : matrixAction M.W (homogeneousSubstitutionMatrix (lineChartMatrix2 (K := K) p j 0) n) y ∈ (tightenedE P n 0).1 :=
+      ⟨hy, (mem_productSub_iff _ _).2 fun m => by simpa using ((mem_E_iff P).1 hy).1 m⟩
     have e : (slice (Equiv.swap 0 1) hd r).1 1 = r := slice_zero (Equiv.swap 0 1) hd r
     simpa [e] using planeChart_action_mem_constraint P hy' (slice (Equiv.swap 0 1) hd r)
   | coe a =>
     obtain ⟨y', hy', e⟩ := ((mem_E_iff P).1 hy).2 j a
-    rw [planeChart_eq_shear_mul, homogeneous_substitution_matrix_mul, arithmeticAction_mul_apply] at e
-    obtain rfl : act2 M.W (homogeneousSubstitutionMatrix (shearMatrix (algebraMap _ K a)) n) y' = y := by
+    rw [planeChart_eq_shear_mul, homogeneous_substitution_matrix_mul, matrixAction_mul_apply] at e
+    obtain rfl : matrixAction M.W (homogeneousSubstitutionMatrix (shearMatrix (algebraMap _ K a)) n) y' = y := by
       rw [← inverse_polynomial_action_cancel (planeChart_det_ne_zero j 0) y, ← e, inverse_polynomial_action_cancel (planeChart_det_ne_zero j 0)]
-    rw [(shear_block_form _).symPow_action_slice hd, arithmeticAction_comp_apply, ← symPowMatrix_mul]
+    rw [(shear_block_form _).symPow_action_slice hd, matrixAction_comp_apply, ← symPowMatrix_mul]
     refine transformedFamily_le_of_row_smul (c := -1) (by rw [det_chartMatrix]; exact one_ne_zero) ?_
-      (fun r r' h => Filtration2.anti _ (sub_le_sub_left (by exact_mod_cast h) _)) _ ⟨_, (mem_sigmaTensor_iff _ _).2 fun r => ?_, rfl⟩
+      (fun r r' h => Filtration2.anti _ (sub_le_sub_left (by exact_mod_cast h) _)) _ ⟨_, (mem_productSub_iff _ _).2 fun r => ?_, rfl⟩
     · funext i
       fin_cases i <;> simp [chartMatrix, embed2, Matrix.mul_apply, Fin.sum_univ_two]
     · have e : (slice 1 hd r).1 0 = r := slice_zero 1 hd r
-      simpa [e] using (mem_sigmaTensor_iff _ _).1 hy' (slice 1 hd r)
+      simpa [e] using (mem_productSub_iff _ _).1 hy' (slice 1 hd r)
 
 variable [Infinite K]
 
@@ -130,17 +130,17 @@ theorem integerStep_H (j : OnePoint (ZMod p)) : IsIntegerStep (P.H j) ((p + 1) *
   have hg : (chartMatrix (K := K) OnePoint.infty).det ≠ 0 := by rw [det_chartMatrix]; exact one_ne_zero
   rw [← totalRadius_projective_line (K := K) (parallelLineFamily P.c.z P.z j)]
   refine ⟨fun a => by simp only [step_H_eq_star_gradedJetSpace, Data2.stepIndex, Int.ceil_intCast], ?_, ?_⟩
-  · have : (star P j).generatedFamily ((star P j).stepIndex (-(star P j).degree2)) = SaturatedFamily.const ⊤ := SaturatedFamily.ext (funext fun e =>
+  · have : (star P j).generatedFamily ((star P j).stepIndex (-(star P j).totalRadius)) = SaturatedFamily.const ⊤ := SaturatedFamily.ext (funext fun e =>
       (Data2.saturatedFamily_eq_top_of_large _ (by rw [Data2.stepIndex, Int.ceil_neg, Int.floor_natCast]; omega) e).trans (SaturatedFamily.const_top_apply e).symm)
-    rw [step_H_eq_star_gradedJetSpace, this, SaturatedFamily.gradedJetSpace_const hg, CellDecomposition.cellClosure_top]
-  · have h₀ : (star P j).stepIndex ((star P j).degree2 + 1) = 0 := by
+    rw [step_H_eq_star_gradedJetSpace, this, SaturatedFamily.gradedJetSpace_const hg, CellDecomposition.cellSplit_top]
+  · have h₀ : (star P j).stepIndex ((star P j).totalRadius + 1) = 0 := by
       rw [Data2.stepIndex, Int.ceil_add_one, Int.ceil_natCast]; omega
     have : (star P j).generatedFamily 0 = SaturatedFamily.const ⊥ :=
       SaturatedFamily.ext (funext fun e => (Data2.saturatedFamily_zero_eq_bot _ e).trans (SaturatedFamily.const_bot_apply e).symm)
-    rw [step_H_eq_star_gradedJetSpace, h₀, this, SaturatedFamily.gradedJetSpace_const hg, CellDecomposition.cellClosure_bot]
+    rw [step_H_eq_star_gradedJetSpace, h₀, this, SaturatedFamily.gradedJetSpace_const hg, CellDecomposition.cellSplit_bot]
 
-theorem planeChart_coeff_of_mem_E {j : OnePoint (ZMod p)} {y : WittMultiIndex n → M.W} {m : WittMultiIndex n}
-    (hy : act2 M.W (homogeneousSubstitutionMatrix (lineChartMatrix2 (K := K) p j 0) n) y ∈ (chain_of_normal P n (m.1 1)).1) {π}
+theorem planeChart_projected_coeff_mem_H {j : OnePoint (ZMod p)} {y : TernaryMultiIndex n → M.W} {m : TernaryMultiIndex n}
+    (hy : matrixAction M.W (homogeneousSubstitutionMatrix (lineChartMatrix2 (K := K) p j 0) n) y ∈ (tightenedE P n (m.1 1)).1) {π}
     (hπ : IsCellProjection P.c (P.c.R - m.1 1) π) :
     (fun _ => π (y m)) ∈ ((P.H j).step (((p + 1) * P.c.R : ℕ) - (m.1 1 + m.1 0 : ℕ))).1 := by
   have hm := sum_permuted_exponents 1 m

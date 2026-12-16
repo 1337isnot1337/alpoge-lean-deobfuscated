@@ -76,7 +76,7 @@ theorem _root_.ArithmeticCore.SearchHeights2.power_series_hensel_lift_spec : Rea
     · simp [u, h, t, selectCoordinates]
     · simp [u, h, selectCoordinates]
   have hPowerSeriesExists : ∀ i, i < N → i ∉ T → ∃ b : MvPowerSeries (Fin T.length) ℂ,
-      aeval (prepend b u) (SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) (Q.getD i [])) = 0 ∧ MvPowerSeries.constantCoeff b = x i := by
+      aeval (prepend b u) (SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) (Q.getD i [])) = 0 ∧ MvPowerSeries.constantCoeff b = x i := by
     intro i hi hiNotT
     obtain ⟨h₀, h₁⟩ := (hR i hi).resolve_left hiNotT
     rw [val_eq_aeval_val_x hC] at h₀

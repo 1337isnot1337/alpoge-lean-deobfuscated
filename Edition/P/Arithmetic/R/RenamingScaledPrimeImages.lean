@@ -9,22 +9,22 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmetic
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 variable {A : ArithmeticModel} {q : Nat.Primes}
 
 private theorem dist_nu_smul_le2 (m : ℕ) (y y' : A.M.F) :
-    dist ((A.pl q).nu2 ((m : ℝ≥0) • y)) ((A.pl q).nu2 ((m : ℝ≥0) • y')) ≤ m * dist y y' := by
-  refine ((A.pl q).center_properties _ _).1.trans ?_
-  rw [Filtration2.truncation_smul, Filtration2.truncation_smul, MetricCone.dist_smul_smul, NNReal.coe_natCast]
-  exact mul_le_mul_of_nonneg_left (Filtration2.dist_truncation_le (A.pl q).mass_eq_one y y') (Nat.cast_nonneg m)
+    dist ((A.pl q).centeredLift ((m : ℝ≥0) • y)) ((A.pl q).centeredLift ((m : ℝ≥0) • y')) ≤ m * dist y y' := by
+  refine ((A.pl q).centeredLift_bounds _ _).1.trans ?_
+  rw [Filtration2.centerByFirstMoment_smul, Filtration2.centerByFirstMoment_smul, MetricCone.dist_smul_smul, NNReal.coe_natCast]
+  exact mul_le_mul_of_nonneg_left (Filtration2.dist_centerByFirstMoment_le (A.pl q).mass_eq_one y y') (Nat.cast_nonneg m)
 
 private theorem dist_smul_nu_smul_le (g : finiteRenamingGroup) (m : ℕ) (y : A.M.F) :
-    dist (g • (A.pl q).nu2 ((m : ℝ≥0) • y)) ((A.pl q).nu2 ((m : ℝ≥0) • y)) ≤ m * dist (g • y) y := by
-  have h : g • (A.pl q).nu2 ((m : ℝ≥0) • y) = (A.pl q).nu2 ((m : ℝ≥0) • (g • y)) :=
-    (ArithmeticModel.placeData_actOn (A := A) q g ((m : ℝ≥0) • y) y ((A.pl q).nu2 y)).1.symm.trans
-      (congrArg (A.pl q).nu2 (A.toEquivariantModel.actOn_smul g (m : ℝ≥0) y))
+    dist (g • (A.pl q).centeredLift ((m : ℝ≥0) • y)) ((A.pl q).centeredLift ((m : ℝ≥0) • y)) ≤ m * dist (g • y) y := by
+  have h : g • (A.pl q).centeredLift ((m : ℝ≥0) • y) = (A.pl q).centeredLift ((m : ℝ≥0) • (g • y)) :=
+    (ArithmeticModel.placeData_actOn (A := A) q g ((m : ℝ≥0) • y) y ((A.pl q).centeredLift y)).1.symm.trans
+      (congrArg (A.pl q).centeredLift (A.toEquivariantModel.actOn_smul g (m : ℝ≥0) y))
   rw [h]
   exact dist_nu_smul_le2 m (g • y) y
 
@@ -45,16 +45,16 @@ theorem shearContraction_holds : ShearContractionReduction := by
   have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg m
   refine ⟨?_, ?_, ?_⟩
   ·
-    have hL := initialExtraConsequence K dep τ hK hS q R.Z ((A.pl q).nu2 ((m : ℝ≥0) • R.yp)) (((q : ℕ) : ℤ) ^ m)
+    have hL := initialExtraConsequence K dep τ hK hS q R.Z ((A.pl q).centeredLift ((m : ℝ≥0) • R.yp)) (((q : ℕ) : ℤ) ^ m)
       (K.π / (K.Q : ℝ) ^ 20) (m * K.invLogPow 59) hloc (div_nonneg hK.piBound2.1.le (hK.prime_pow_real_pos 20).le)
       (mul_nonneg hm (hK.errorBound_pos 59).le) hG.step
-    have hB := (extraInput R.Z ((A.pl q).nu2 ((m : ℝ≥0) • R.yp)) hloc).2.2.2 _ _ _ (R.point2 q m) hL
+    have hB := (extraInput R.Z ((A.pl q).centeredLift ((m : ℝ≥0) • R.yp)) hloc).2.2.2 _ _ _ (R.point2 q m) hL
     have h5 := secondConsequence K hK R.Z (prodA K dep τ) (action2 K dep τ) R.y₀ R.yp (K.invLogPow 60) (K.invLogPow 60) 100 100 1 1
       hSBound R.extension9 R.hYp.2 (by norm_num) (by norm_num) hc
     have hdist : dist R.yp R.y₀ ≤ 7 / 10 * (K.Q : ℝ) ^ 2 * K.lam + (K.invLogPow 60 + K.invLogPow 60 + 1) := by
       rw [dist_comm]
       linarith [(abs_le.1 h5.1).2, hInitialResult.top_and_neg_decomposition]
-    have hd : dist ((A.pl q).nu2 ((m : ℝ≥0) • R.yp)) (R.point2 q m) ≤
+    have hd : dist ((A.pl q).centeredLift ((m : ℝ≥0) • R.yp)) (R.point2 q m) ≤
         m * (7 / 10 * (K.Q : ℝ) ^ 2 * K.lam + (K.invLogPow 60 + K.invLogPow 60 + 1)) :=
       (dist_nu_smul_le2 m R.yp R.y₀).trans (mul_le_mul_of_nonneg_left hdist hm)
     have e1 : (K.Q : ℝ) ^ 15 * (m * K.invLogPow 59) = m * K.invLogPow 44 := by
@@ -95,9 +95,9 @@ theorem shearContraction_holds : ShearContractionReduction := by
   ·
     have h4 := secondConsequence K hK R.Z (prodA K dep τ) (prodA K dep τ) R.y₀ R.y₀ (K.invLogPow 60) (K.invLogPow 60) 100 100 1 1
       hSBound R.extension9 R.extension9 (by norm_num) (by norm_num) hc
-    have hN : 0 ≤ norm2 R.y₀.center2 := by
-      have h := dist_nonneg (x := (A.pl q).nu2 R.y₀) (y := ImportedChain.o)
-      rwa [IndexSet.dist_center_origin] at h
+    have hN : 0 ≤ norm2 R.y₀.centerByFirstMoment := by
+      have h := dist_nonneg (x := (A.pl q).centeredLift R.y₀) (y := IntegrableChain.o)
+      rwa [FiltrationPlace.dist_centeredLift_origin] at h
     have hgd : 0 ≤ hRelation3 K.S (prodA K dep τ) 0 := Real.sqrt_nonneg _
     have hLogNonneg : 0 ≤ Real.log (q : ℕ) := Real.log_natCast_nonneg _
     have hlu : m * Real.log (q : ℕ) ≤ K.L := by linarith [hG.hi, hK.xs2.1]
@@ -108,9 +108,9 @@ theorem shearContraction_holds : ShearContractionReduction := by
       rw [pow_zero, mul_one] at h2
       nlinarith [hK.eventually_lam_pos]
     unfold LogWeightedDistanceBound boundedProductExpansion.point2
-    rw [IndexSet.dist_center_origin, Filtration2.truncation_smul, normOf_smul, NNReal.coe_natCast]
-    calc Real.log (q : ℕ) * (m * norm2 R.y₀.center2) = (m * Real.log (q : ℕ)) * norm2 R.y₀.center2 := by ring
-      _ ≤ K.L * norm2 R.y₀.center2 := mul_le_mul_of_nonneg_right hlu hN
+    rw [FiltrationPlace.dist_centeredLift_origin, Filtration2.centerByFirstMoment_smul, normOf_smul, NNReal.coe_natCast]
+    calc Real.log (q : ℕ) * (m * norm2 R.y₀.centerByFirstMoment) = (m * Real.log (q : ℕ)) * norm2 R.y₀.centerByFirstMoment := by ring
+      _ ≤ K.L * norm2 R.y₀.centerByFirstMoment := mul_le_mul_of_nonneg_right hlu hN
       _ ≤ K.L * (hRelation3 K.S (prodA K dep τ) 0 + K.invLogPow 60) :=
           mul_le_mul_of_nonneg_left (by linarith [(abs_le.1 h4.2.2.1).2]) hK.l_pos.le
       _ = K.L * hRelation3 K.S (prodA K dep τ) 0 + K.invLogPow 73 * K.J := by rw [mul_add, ValueContext.Admissible6.l_mul_inv_log_pow]

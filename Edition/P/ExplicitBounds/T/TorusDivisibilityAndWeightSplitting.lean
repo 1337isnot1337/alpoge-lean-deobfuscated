@@ -1,7 +1,7 @@
 /- Reading edition
-Proves divisibility of evaluated polynomials by powers of torus variables under vanishing
-conditions, a cancellation law for Frobenius torus powers, and splits uniform weight
-bounds into indicator weights.
+For 2 ≤ r, 2 * s + 1 ≤ l, and r ^ 2 < p, factors Frobenius torus powers from
+torusPairFamily evaluations of P in auxiliarySpace with singleton weight bounds. Proves
+left cancellation and combines singleton bounds into uniform and {prodA, prodB} bounds.
 -/
 
 import P.ExplicitBounds.A.AlgebraicStepDefinitions
@@ -62,7 +62,7 @@ private theorem coeff_zero_pow_dvd_ev_sig {S : Type} [CommRing S] [Algebra K S] 
     (hQ : ev K _ (localJetTuple p K m v e) Q ∈ supportLowerBound p K m g) (hM : (M : ℝ) ≤ g * (p : ℝ) ^ m) :
     (z 1).coeff 0 ^ M ∣ ev K (constantDepth 2 (m + 1)) (fun k => sig v e z (SevenSlotEmbedding.selectedCoordinates k)) Q := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  have h1 : X (parameterCoord m) ^ M ∣ ev K _ (localJetTuple p K m v e) Q := SevenSlotEmbedding.exists_X_pow_mul_of_support_le fun a ha => by
+  have h1 : X (parameterCoord m) ^ M ∣ ev K _ (localJetTuple p K m v e) Q := SevenSlotEmbedding.X_pow_dvd_of_le_support fun a ha => by
     have h2 : g ≤ (a (parameterCoord m) : ℝ) / (p : ℝ) ^ m := hQ ha
     rw [le_div_iff₀ (by positivity)] at h2
     exact_mod_cast hM.trans h2
@@ -107,9 +107,9 @@ private theorem zeroCoordIdx_torus_ne :
   simp [zeroCoordIdx] at this
 
 private theorem X_pow_dvd_ev_of_vanishing_first {M : ℕ} {g : ℝ} {P : CoordPolynomial K (constantDepth 2 (m + 1))}
-    (hWitness : P ∈ vanishingConditions p K m 0 r g) (hM : (M : ℝ) ≤ g * (p : ℝ) ^ m) :
+    (hVanish : P ∈ localVanishingSpace p K m 0 r g) (hM : (M : ℝ) ≤ g * (p : ℝ) ^ m) :
     X (zeroCoordIdx ArithmeticCore.HeightElimination.AuxVar2.unitA) ^ M ∣ ev K (constantDepth 2 (m + 1)) (torusPairFamily p K r m) P := by
-  have h0 := mem_vanishingConditions_iff.1 hWitness 0
+  have h0 := mem_local_jet_space_iff.1 hVanish 0
   have hd : indexWeight p (1 : Fin 2 → ℝ) (0 : WittMultiIndex (constantDepth 2 (m + 1))) = 0 := map_zero _
   rw [D_zero, Module.End.one_apply, hd, mul_zero, sub_zero] at h0
   have h := coeff_zero_pow_dvd_ev_sig (![torusPairFamily p K r m 1, wittVariables p (uniformDepth r m) K
@@ -120,9 +120,9 @@ private theorem X_pow_dvd_ev_of_vanishing_first {M : ℕ} {g : ℝ} {P : CoordPo
   exact h
 
 private theorem X_pow_dvd_ev_of_vanishing_second {M : ℕ} {g : ℝ} {P : CoordPolynomial K (constantDepth 2 (m + 1))}
-    (hWitness : P ∈ vanishingConditions p K m 1 r g) (hM : (M : ℝ) ≤ g * (p : ℝ) ^ m) :
+    (hVanish : P ∈ localVanishingSpace p K m 1 r g) (hM : (M : ℝ) ≤ g * (p : ℝ) ^ m) :
     X (zeroCoordIdx ArithmeticCore.HeightElimination.AuxVar2.unitB) ^ M ∣ ev K (constantDepth 2 (m + 1)) (torusPairFamily p K r m) P := by
-  have h0 := mem_vanishingConditions_iff.1 hWitness 0
+  have h0 := mem_local_jet_space_iff.1 hVanish 0
   have hd : indexWeight p (1 : Fin 2 → ℝ) (0 : WittMultiIndex (constantDepth 2 (m + 1))) = 0 := map_zero _
   rw [D_zero, Module.End.one_apply, hd, mul_zero, sub_zero] at h0
   have h := coeff_zero_pow_dvd_ev_sig (![torusPairFamily p K r m 0, wittVariables p (uniformDepth r m) K
@@ -195,23 +195,23 @@ end Division
 
 theorem exists_preimage_of_auxiliarySpace (p : ℕ) [Fact p.Prime] (r s l m : ℕ)
     (P : CoordPolynomial (PrimeFieldClosure p) (constantDepth 2 (m + 1))) (hr : 2 ≤ r) (hl : 2 * s + 1 ≤ l) (hp : r ^ 2 < p)
-    (hP : P ∈ hasSizeBound p (PrimeFieldClosure p) m (r ^ 2) l ((8 * (m + 1) ^ 2 : ℕ) : ℝ) s) :
-    ∃ CoordinateFamily : CoordPolynomial (PrimeFieldClosure p) (uniformDepth r m),
+    (hP : P ∈ auxiliarySpace p (PrimeFieldClosure p) m (r ^ 2) l ((8 * (m + 1) ^ 2 : ℕ) : ℝ) s) :
+    ∃ auxPoly : CoordPolynomial (PrimeFieldClosure p) (uniformDepth r m),
       ev (p := p) (PrimeFieldClosure p) (constantDepth 2 (m + 1)) (torusPairFamily p (PrimeFieldClosure p) r m) P =
       (frobeniusVar p _ r m ArithmeticCore.HeightElimination.AuxVar2.unitA * frobeniusVar p _ r m ArithmeticCore.HeightElimination.AuxVar2.unitB) ^ gapExponent
-          r s l m * CoordinateFamily ∧
-      CoordinateFamily ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.prodA}) ((ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s)
+          r s l m * auxPoly ∧
+      auxPoly ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.prodA}) ((ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s)
           : ℕ) : ℝ) ∧
-      CoordinateFamily ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.prodB}) ((ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s)
+      auxPoly ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.prodB}) ((ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s)
           : ℕ) : ℝ) ∧
-      CoordinateFamily ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.unitA}) ((ArithmeticCore.HeightElimination.baseMultiplicity m * (l + 2 * s
+      auxPoly ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.unitA}) ((ArithmeticCore.HeightElimination.baseMultiplicity m * (l + 2 * s
           * r) : ℕ) : ℝ) ∧
-      CoordinateFamily ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.unitB}) ((ArithmeticCore.HeightElimination.baseMultiplicity m * (l + 2 * s *
+      auxPoly ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.unitB}) ((ArithmeticCore.HeightElimination.baseMultiplicity m * (l + 2 * s *
           r) : ℕ) : ℝ) ∧
-      CoordinateFamily ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.prodA, ArithmeticCore.HeightElimination.AuxVar2.prodB,
+      auxPoly ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.prodA, ArithmeticCore.HeightElimination.AuxVar2.prodB,
           ArithmeticCore.HeightElimination.AuxVar2.unitA, ArithmeticCore.HeightElimination.AuxVar2.unitB}ᶜ)) 0 := by
   classical
-  obtain ⟨hPi, hWitness⟩ := mem_auxiliary_space_iff.1 hP
+  obtain ⟨hPi, hVanish⟩ := mem_auxiliary_space_iff.1 hP
   have hr1 : 1 ≤ r := by omega
   have hle : s * r ≤ (r - 1) * l := by
     obtain ⟨k, rfl⟩ : ∃ k, r = k + 2 := ⟨r - 2, by omega⟩
@@ -222,8 +222,8 @@ theorem exists_preimage_of_auxiliarySpace (p : ℕ) [Fact p.Prime] (r s l m : �
     simp only [g, gapExponent, ArithmeticCore.HeightElimination.baseMultiplicity]
     push_cast [Nat.cast_sub hle, Nat.cast_sub hr1]
     ring
-  have hFirstBound := hWitness 0 r hr1 (by nlinarith)
-  have hv1 := hWitness 1 r hr1 (by nlinarith)
+  have hFirstBound := hVanish 0 r hr1 (by nlinarith)
+  have hv1 := hVanish 1 r hr1 (by nlinarith)
   rw [hg] at hFirstBound hv1
   have hM : ((p ^ m * g : ℕ) : ℝ) ≤ (g : ℝ) * (p : ℝ) ^ m := by
     push_cast
@@ -234,14 +234,14 @@ theorem exists_preimage_of_auxiliarySpace (p : ℕ) [Fact p.Prime] (r s l m : �
     have h := le_exponent_of_X_pow_dvd2 (X_pow_dvd_ev_of_vanishing_second hv1 hM)
       (by rw [hF]; exact single_add_mem_support_X_pow_mul _ _ hb)
     simpa [Finsupp.single_apply, zeroCoordIdx_torus_ne] using h
-  obtain ⟨CoordinateFamily, hFamilyEq⟩ := SevenSlotEmbedding.exists_X_pow_mul_of_support_le hSupportExponentLower
-  rw [hFamilyEq] at hF
+  obtain ⟨auxPoly, hQuotEq⟩ := SevenSlotEmbedding.X_pow_dvd_of_le_support hSupportExponentLower
+  rw [hQuotEq] at hF
   have hB : ∀ (U : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) (c0 c1 : ℕ),
       WittAuxiliary.HasWittDegreeBound (weightFiltration p (uniformDepth r m) (PrimeFieldClosure p) (m + 1) U) (c0 : ℤ) m
         (torusPairFamily p (PrimeFieldClosure p) r m 0) →
       WittAuxiliary.HasWittDegreeBound (weightFiltration p (uniformDepth r m) (PrimeFieldClosure p) (m + 1) U) (c1 : ℤ) m
         (torusPairFamily p (PrimeFieldClosure p) r m 1) →
-      ∀ b ∈ CoordinateFamily.support, indicatorWeight2 U ArithmeticCore.HeightElimination.AuxVar2.unitA * (g : ℝ) + (indicatorWeight2 U ArithmeticCore.HeightElimination.AuxVar2.unitB * (g : ℝ) +
+      ∀ b ∈ auxPoly.support, indicatorWeight2 U ArithmeticCore.HeightElimination.AuxVar2.unitA * (g : ℝ) + (indicatorWeight2 U ArithmeticCore.HeightElimination.AuxVar2.unitB * (g : ℝ) +
           indexWeight p (indicatorWeight2 U) b) ≤
         ((c0 + c1 : ℕ) : ℝ) * (((8 * (m + 1) ^ 2 : ℕ) : ℝ) * ((l : ℝ) + (s : ℝ))) := by
     intro U c0 c1 h0 h1 b hb
@@ -252,17 +252,17 @@ theorem exists_preimage_of_auxiliarySpace (p : ℕ) [Fact p.Prime] (r s l m : �
   have eT : ∀ x : ℕ, ((ArithmeticCore.HeightElimination.baseMultiplicity m * x : ℕ) : ℝ) = ((8 * (m + 1) ^ 2 : ℕ) : ℝ) * (x : ℝ) :=
       by
     intro x; rw [ArithmeticCore.HeightElimination.baseMultiplicity, Nat.cast_mul]
-  refine ⟨CoordinateFamily, by rw [hF, frobeniusVar_eq_X_pow, frobeniusVar_eq_X_pow, mul_pow, ← pow_mul, ← pow_mul, mul_assoc],
+  refine ⟨auxPoly, by rw [hF, frobeniusVar_eq_X_pow, frobeniusVar_eq_X_pow, mul_pow, ← pow_mul, ← pow_mul, mul_assoc],
     ?_, ?_, ?_, ?_, ?_⟩
   · refine mem_weightAtMost_iff.2 fun b hb => ?_
     have h := hB {ArithmeticCore.HeightElimination.AuxVar2.prodA} 1 0 ((wittVariable_pow_mul_degree _ ArithmeticCore.HeightElimination.AuxVar2.unitA
         ArithmeticCore.HeightElimination.AuxVar2.prodA).of_eq2 (by simp))
       ((wittVariable_pow_mul_degree _ ArithmeticCore.HeightElimination.AuxVar2.unitB ArithmeticCore.HeightElimination.AuxVar2.prodB).of_eq2 (by simp)) b hb
-    have one_le_I_two : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.prodA} : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) ArithmeticCore.HeightElimination.AuxVar2.unitA = 0 :=
+    have hIndUnitA : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.prodA} : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) ArithmeticCore.HeightElimination.AuxVar2.unitA = 0 :=
         by simp [indicatorWeight2]
-    have hZero14 : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.prodA} : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) ArithmeticCore.HeightElimination.AuxVar2.unitB = 0 :=
+    have hIndUnitB : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.prodA} : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) ArithmeticCore.HeightElimination.AuxVar2.unitB = 0 :=
         by simp [indicatorWeight2]
-    rw [one_le_I_two, hZero14] at h
+    rw [hIndUnitA, hIndUnitB] at h
     rw [eT]
     push_cast at h ⊢
     linarith
@@ -270,11 +270,11 @@ theorem exists_preimage_of_auxiliarySpace (p : ℕ) [Fact p.Prime] (r s l m : �
     have h := hB {ArithmeticCore.HeightElimination.AuxVar2.prodB} 0 1 ((wittVariable_pow_mul_degree _ ArithmeticCore.HeightElimination.AuxVar2.unitA
         ArithmeticCore.HeightElimination.AuxVar2.prodA).of_eq2 (by simp))
       ((wittVariable_pow_mul_degree _ ArithmeticCore.HeightElimination.AuxVar2.unitB ArithmeticCore.HeightElimination.AuxVar2.prodB).of_eq2 (by simp)) b hb
-    have one_le_I_two : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.prodB} : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) ArithmeticCore.HeightElimination.AuxVar2.unitA = 0 :=
+    have hIndUnitA : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.prodB} : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) ArithmeticCore.HeightElimination.AuxVar2.unitA = 0 :=
         by simp [indicatorWeight2]
-    have hZero14 : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.prodB} : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) ArithmeticCore.HeightElimination.AuxVar2.unitB = 0 :=
+    have hIndUnitB : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.prodB} : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) ArithmeticCore.HeightElimination.AuxVar2.unitB = 0 :=
         by simp [indicatorWeight2]
-    rw [one_le_I_two, hZero14] at h
+    rw [hIndUnitA, hIndUnitB] at h
     rw [eT]
     push_cast at h ⊢
     linarith
@@ -282,11 +282,11 @@ theorem exists_preimage_of_auxiliarySpace (p : ℕ) [Fact p.Prime] (r s l m : �
     have h := hB {ArithmeticCore.HeightElimination.AuxVar2.unitA} r 0 ((wittVariable_pow_mul_degree _ ArithmeticCore.HeightElimination.AuxVar2.unitA
         ArithmeticCore.HeightElimination.AuxVar2.prodA).of_eq2 (by simp))
       ((wittVariable_pow_mul_degree _ ArithmeticCore.HeightElimination.AuxVar2.unitB ArithmeticCore.HeightElimination.AuxVar2.prodB).of_eq2 (by simp)) b hb
-    have one_le_I_two : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.unitA} : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) ArithmeticCore.HeightElimination.AuxVar2.unitA = 1 :=
+    have hIndUnitA : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.unitA} : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) ArithmeticCore.HeightElimination.AuxVar2.unitA = 1 :=
         by simp [indicatorWeight2]
-    have hZero14 : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.unitA} : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) ArithmeticCore.HeightElimination.AuxVar2.unitB = 0 :=
+    have hIndUnitB : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.unitA} : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) ArithmeticCore.HeightElimination.AuxVar2.unitB = 0 :=
         by simp [indicatorWeight2]
-    rw [one_le_I_two, hZero14, ← hg] at h
+    rw [hIndUnitA, hIndUnitB, ← hg] at h
     rw [eT]
     push_cast at h ⊢
     nlinarith
@@ -294,11 +294,11 @@ theorem exists_preimage_of_auxiliarySpace (p : ℕ) [Fact p.Prime] (r s l m : �
     have h := hB {ArithmeticCore.HeightElimination.AuxVar2.unitB} 0 r ((wittVariable_pow_mul_degree _ ArithmeticCore.HeightElimination.AuxVar2.unitA
         ArithmeticCore.HeightElimination.AuxVar2.prodA).of_eq2 (by simp))
       ((wittVariable_pow_mul_degree _ ArithmeticCore.HeightElimination.AuxVar2.unitB ArithmeticCore.HeightElimination.AuxVar2.prodB).of_eq2 (by simp)) b hb
-    have one_le_I_two : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.unitB} : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) ArithmeticCore.HeightElimination.AuxVar2.unitA = 0 :=
+    have hIndUnitA : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.unitB} : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) ArithmeticCore.HeightElimination.AuxVar2.unitA = 0 :=
         by simp [indicatorWeight2]
-    have hZero14 : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.unitB} : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) ArithmeticCore.HeightElimination.AuxVar2.unitB = 1 :=
+    have hIndUnitB : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.unitB} : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) ArithmeticCore.HeightElimination.AuxVar2.unitB = 1 :=
         by simp [indicatorWeight2]
-    rw [one_le_I_two, hZero14, ← hg] at h
+    rw [hIndUnitA, hIndUnitB, ← hg] at h
     rw [eT]
     push_cast at h ⊢
     nlinarith
@@ -306,19 +306,19 @@ theorem exists_preimage_of_auxiliarySpace (p : ℕ) [Fact p.Prime] (r s l m : �
     have h := hB {ArithmeticCore.HeightElimination.AuxVar2.prodA, ArithmeticCore.HeightElimination.AuxVar2.prodB, ArithmeticCore.HeightElimination.AuxVar2.unitA, ArithmeticCore.HeightElimination.AuxVar2.unitB}ᶜ
         0 0 ((wittVariable_pow_mul_degree _ ArithmeticCore.HeightElimination.AuxVar2.unitA ArithmeticCore.HeightElimination.AuxVar2.prodA).of_eq2 (by simp))
       ((wittVariable_pow_mul_degree _ ArithmeticCore.HeightElimination.AuxVar2.unitB ArithmeticCore.HeightElimination.AuxVar2.prodB).of_eq2 (by simp)) b hb
-    have one_le_I_two : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.prodA, ArithmeticCore.HeightElimination.AuxVar2.prodB, ArithmeticCore.HeightElimination.AuxVar2.unitA,
+    have hIndUnitA : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.prodA, ArithmeticCore.HeightElimination.AuxVar2.prodB, ArithmeticCore.HeightElimination.AuxVar2.unitA,
         ArithmeticCore.HeightElimination.AuxVar2.unitB}ᶜ : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) ArithmeticCore.HeightElimination.AuxVar2.unitA = 0 := by simp [indicatorWeight2]
-    have hZero14 : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.prodA, ArithmeticCore.HeightElimination.AuxVar2.prodB, ArithmeticCore.HeightElimination.AuxVar2.unitA,
+    have hIndUnitB : indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.prodA, ArithmeticCore.HeightElimination.AuxVar2.prodB, ArithmeticCore.HeightElimination.AuxVar2.unitA,
         ArithmeticCore.HeightElimination.AuxVar2.unitB}ᶜ : Finset (ArithmeticCore.HeightElimination.AuxVar2 r)) ArithmeticCore.HeightElimination.AuxVar2.unitB = 0 := by simp [indicatorWeight2]
-    rw [one_le_I_two, hZero14] at h
+    rw [hIndUnitA, hIndUnitB] at h
     push_cast at h
     linarith
 
 theorem eq_of_torus_pow_mul_eq (p : ℕ) [Fact p.Prime] (r m g : ℕ)
-    (CoordinateFamily value3 : CoordPolynomial (PrimeFieldClosure p) (uniformDepth r m))
-    (h : (frobeniusVar p _ r m ArithmeticCore.HeightElimination.AuxVar2.unitA * frobeniusVar p _ r m ArithmeticCore.HeightElimination.AuxVar2.unitB) ^ g * CoordinateFamily =
-      (frobeniusVar p _ r m ArithmeticCore.HeightElimination.AuxVar2.unitA * frobeniusVar p _ r m ArithmeticCore.HeightElimination.AuxVar2.unitB) ^ g * value3) : CoordinateFamily
-          = value3 := by
+    (auxPoly otherPoly : CoordPolynomial (PrimeFieldClosure p) (uniformDepth r m))
+    (h : (frobeniusVar p _ r m ArithmeticCore.HeightElimination.AuxVar2.unitA * frobeniusVar p _ r m ArithmeticCore.HeightElimination.AuxVar2.unitB) ^ g * auxPoly =
+      (frobeniusVar p _ r m ArithmeticCore.HeightElimination.AuxVar2.unitA * frobeniusVar p _ r m ArithmeticCore.HeightElimination.AuxVar2.unitB) ^ g * otherPoly) : auxPoly
+          = otherPoly := by
   refine mul_left_cancel₀ (pow_ne_zero _ (mul_ne_zero ?_ ?_)) h <;>
     simp [frobeniusVar_eq_X_pow, X_ne_zero]
 
@@ -342,19 +342,19 @@ private theorem indexWeight_add_weights {p : ℕ} {ι : Type} {dep : ι → ℕ}
   exact Finset.sum_congr rfl fun v _ => by simp only [Pi.add_apply]; ring
 
 theorem weightAtMost_pair_of_singletons (p : ℕ) [Fact p.Prime] (r s l m : ℕ)
-    (CoordinateFamily : CoordPolynomial (PrimeFieldClosure p) (uniformDepth r m)) (hr : 2 ≤ r) (hl : 2 * s + 1 ≤ l)
-    (h₁ : CoordinateFamily ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.prodA}) ((ArithmeticCore.HeightElimination.baseMultiplicity m * (l +
+    (auxPoly : CoordPolynomial (PrimeFieldClosure p) (uniformDepth r m)) (hr : 2 ≤ r) (hl : 2 * s + 1 ≤ l)
+    (h₁ : auxPoly ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.prodA}) ((ArithmeticCore.HeightElimination.baseMultiplicity m * (l +
         s) : ℕ) : ℝ))
-    (h₂ : CoordinateFamily ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.prodB}) ((ArithmeticCore.HeightElimination.baseMultiplicity m * (l +
+    (h₂ : auxPoly ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.prodB}) ((ArithmeticCore.HeightElimination.baseMultiplicity m * (l +
         s) : ℕ) : ℝ))
-    (h₃ : CoordinateFamily ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.unitA}) ((ArithmeticCore.HeightElimination.baseMultiplicity m * (l + 2
+    (h₃ : auxPoly ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.unitA}) ((ArithmeticCore.HeightElimination.baseMultiplicity m * (l + 2
         * s * r) : ℕ) : ℝ))
-    (h₄ : CoordinateFamily ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.unitB}) ((ArithmeticCore.HeightElimination.baseMultiplicity m * (l + 2 *
+    (h₄ : auxPoly ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.unitB}) ((ArithmeticCore.HeightElimination.baseMultiplicity m * (l + 2 *
         s * r) : ℕ) : ℝ))
-    (h₅ : CoordinateFamily ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.prodA, ArithmeticCore.HeightElimination.AuxVar2.prodB,
+    (h₅ : auxPoly ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 ({ArithmeticCore.HeightElimination.AuxVar2.prodA, ArithmeticCore.HeightElimination.AuxVar2.prodB,
         ArithmeticCore.HeightElimination.AuxVar2.unitA, ArithmeticCore.HeightElimination.AuxVar2.unitB}ᶜ)) 0) :
-    CoordinateFamily ∈ weightAtMost p (uniformDepth r m) _ 1 (((r + 1) * (2 * ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s)) : ℕ) : ℝ) ∧
-      CoordinateFamily ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.prodA, ArithmeticCore.HeightElimination.AuxVar2.prodB}) ((2 *
+    auxPoly ∈ weightAtMost p (uniformDepth r m) _ 1 (((r + 1) * (2 * ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s)) : ℕ) : ℝ) ∧
+      auxPoly ∈ weightAtMost p (uniformDepth r m) _ (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.prodA, ArithmeticCore.HeightElimination.AuxVar2.prodB}) ((2 *
           ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s) : ℕ) : ℝ) := by
   have hA : ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s) + ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s) + ArithmeticCore.HeightElimination.baseMultiplicity m * (l
       + 2 * s * r) + ArithmeticCore.HeightElimination.baseMultiplicity m * (l + 2 * s * r) ≤

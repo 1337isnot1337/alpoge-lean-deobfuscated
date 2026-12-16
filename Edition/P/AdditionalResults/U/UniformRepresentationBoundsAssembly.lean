@@ -17,7 +17,7 @@ structure PreliminaryHeightHypotheses : Prop where
   stability_properties_of_base : EndomorphismStability
   avg : IndexBoundStatement
   key : KeyVanishingStatement
-  right_common_condition_of_base_and_zero_bound : HomLiftingFromSum
+  homLiftingFromSum : HomLiftingFromSum
   paired_common_condition_proof : BoundedExistenceStatement
   tor : ConditionalRationalTorsionBound
   sub : DensePeriodSubspaceIsTop
@@ -117,7 +117,7 @@ theorem uniform_bounds_of_preliminary (o : PreliminaryHeightHypotheses) : MainPa
   refine ⟨fun Δ => (o.ord _ _ L R _ χ Δ s.1 (by omega) G.right_base_of_compatible_forms (o.isometric_projection_bound s f (by omega) G Δ)).mono u,
     (o.projection_and_generator_bounds s f (by omega) G.final_consequence_of_base).2.mono (up _ (by omega)),
     fun Δ => (o.iso _ _ _ L L' R _ χ Δ s.1 (by omega) G.right_base_of_compatible_forms G'.right_base_of_compatible_forms (two Δ)).mono u,
-    o.right_common_condition_of_base_and_zero_bound _ _ _ L L' χ _ G.right_base_of_compatible_forms G'.right_base_of_compatible_forms (o.key _ _ _ _ _ ((two ⊤).mono (up _ (by omega)))),
+    o.homLiftingFromSum _ _ _ L L' χ _ G.right_base_of_compatible_forms G'.right_base_of_compatible_forms (o.key _ _ _ _ _ ((two ⊤).mono (up _ (by omega)))),
     hSubBound (o.sub_bound s f (by omega) G), o.paired_common_condition_proof _ _ L χ _ G.right_base_of_compatible_forms (o.key _ _ _ _ _ ((o.isometric_projection_bound s f
       (by rw [Fintype.card_sum]; omega) (o.sum2 G G G.left_combined_of_linear_input G.left_combined_of_linear_input) ⊤).mono (up _ (by omega)))),
     o.commutant_bound_of_pow_sub _ _ L _ (hSubBound (o.sub_bound s f (by rw [Fintype.card_prod]; exact e.2)

@@ -1,7 +1,7 @@
 /- Reading edition
-Relates modular averages to integer interval averages, bounds wraparound counts and
-rounding errors, and proves that binary entropy is at most twice the square root of its
-argument.
+Relates ZMod and ZMod × ZMod averages to Ico averages, bounds subset and
+shifted-vs-centered average errors for [0, 1]-valued maps and wraparound counts by |v|.
+Also proves floored scale bounds for 2 ≤ D, D² ≤ x and Real.binEntropy q ≤ 2√q on [0, 1].
 -/
 
 module
@@ -14,11 +14,11 @@ open scoped BigOperators
 noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.FiniteProbability
 
-theorem abs_average_sub_le_of_subset {α : Type} {S T : Finset α} (hT : T ⊆ S) (hNonzero : T.Nonempty) {f : α → ℝ}
+theorem abs_average_sub_le_of_subset {α : Type} {S T : Finset α} (hT : T ⊆ S) (hTNonempty : T.Nonempty) {f : α → ℝ}
     (h0 : ∀ a, 0 ≤ f a) (h1 : ∀ a, f a ≤ 1) :
     |(𝔼 a ∈ S, f a) - 𝔼 a ∈ T, f a| ≤ (S.card - T.card) / S.card := by
   classical
-  have ht : (0 : ℝ) < T.card := by exact_mod_cast hNonzero.card_pos
+  have ht : (0 : ℝ) < T.card := by exact_mod_cast hTNonempty.card_pos
   have hCardTLeS : (T.card : ℝ) ≤ S.card := by exact_mod_cast Finset.card_le_card hT
   have hs : (0 : ℝ) < S.card := ht.trans_le hCardTLeS
   have bound : ∀ U : Finset α, 0 ≤ ∑ a ∈ U, f a ∧ ∑ a ∈ U, f a ≤ U.card := fun U =>
@@ -99,13 +99,13 @@ theorem card_wraparound_le_abs (q : ℕ) [NeZero q] (v : ℤ) :
   have h : (Finset.univ.filter fun x : ZMod q => (((x + v).val : ℕ) : ℤ) ≠ x.val + v).card ≤
       (Finset.Ico (0 : ℤ) (-v) ∪ Finset.Ico (q - v) q).card := by
     refine Finset.card_le_card_of_injOn (fun x => (x.val : ℤ)) (fun x hx => ?_) fun x _ y _ h => ?_
-    · have hNonzero : (((x + v).val : ℕ) : ℤ) ≠ x.val + v := by simpa using hx
+    · have hWrap : (((x + v).val : ℕ) : ℤ) ≠ x.val + v := by simpa using hx
       have hx := ZMod.val_lt x
       by_contra hn
       have hShiftBounds : 0 ≤ (x.val : ℤ) + v ∧ (x.val : ℤ) + v < q := by
         simp only [Finset.coe_union, Finset.coe_Ico, Set.mem_union, Set.mem_Ico] at hn
         omega
-      refine hNonzero ?_
+      refine hWrap ?_
       rw [← Int.emod_eq_of_lt hShiftBounds.1 hShiftBounds.2, ← ZMod.val_intCast]
       simp
     · exact ZMod.val_injective q (Nat.cast_injective (R := ℤ) h)

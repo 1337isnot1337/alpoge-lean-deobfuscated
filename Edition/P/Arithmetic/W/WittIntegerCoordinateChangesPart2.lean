@@ -8,7 +8,7 @@ import P.Arithmetic.D.DegreeTransferReductionStatementsPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.DegreeCompatible.isWindowWeight.CoordinateLimitEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
 
 theorem supplement_of_coordinate_limit_laws : WittTransvectionReduction := by
   intro hV hW

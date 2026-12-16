@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3
 open Matrix Complex PureShimura2 Filter
-open Siegel2 (CoordinateFamily FrobeniusData Orthogonal2 HasTranscendenceDegreeAtMost partitionEntropy)
+open Siegel2 (CoordinateFamily EventuallyOnPositiveMultiples Orthogonal2 HasTranscendenceDegreeAtMost partitionEntropy)
 open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht logRootDiscriminant2 LaurentPoly isInertConjugate hasSmallSubSpecial)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
@@ -78,7 +78,7 @@ def ProductModelAndOrbitCriterion : Prop := ForAllProductCoordinates fun _ r M �
 def SliceSubvarietyAndDimension : Prop := ForAllProductCoordinates fun g r M 𝔲 B _ _ θ => ∀ l x, TorsionMatrixCompatibility l x → MixedShimura2.modular_uniform_below_budget g 𝔲 ≤ l.1 →
   Siegel2.F.Subvariety2 (B.X r) (Siegel2.F.coordForm θ) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) ∧
     Siegel2.F.dim (B.X r) (Siegel2.F.coordForm θ) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) + Module.finrank ℚ 𝔲 = hFinMod l x
-def CurveTranscendenceBound : Prop := ∀ g, FrobeniusData fun M => 3 ∣ M → ∀ r (B : MixedDatum g) (κ : Type) [Fintype κ] (θ : Vec2 B.D.n ℝ → κ → ℂ) 𝒯, B.D.Base M θ 𝒯 →
+def CurveTranscendenceBound : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => 3 ∣ M → ∀ r (B : MixedDatum g) (κ : Type) [Fintype κ] (θ : Vec2 B.D.n ℝ → κ → ℂ) 𝒯, B.D.Base M θ 𝒯 →
   ∀ (x : ℂ → B.P r) c₀, LocalModelGrowth x → (∀ t ∈ Metric.ball (0 : ℂ) 1, stateAt (MixedShimura2.co M) θ (x t) c₀ ≠ 0) →
   ∃ l, TorsionMatrixCompatibility l (x 0) ∧ (∀ t ∈ Metric.ball (0 : ℂ) 1, x t ∈ scheme_bound_of_auxiliary_inputs l (x 0)) ∧ ∀ a b,
     HasTranscendenceDegreeAtMost a (fun t => Sum.elim (partitionEntropy (fun t => (x t).1) t) (B.D.co B.D.y₀ (x t).2)) →

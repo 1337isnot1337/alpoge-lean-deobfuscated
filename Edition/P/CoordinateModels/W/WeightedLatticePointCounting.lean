@@ -1,7 +1,7 @@
 /- Reading edition
-Counts exponent vectors with positive weights and bounded total weight, proving
-finiteness, an insertion recursion, and matching lower and upper bounds comparable to Tⁿ
-divided by n! times the product of weights.
+Counts supportedPoints in σ →₀ ℕ supported on s for positive weights w on finite
+σ via finiteness and insertion recursion. Step induction proves T^|s| ≤ |s|!(∏
+w)*#{weight < T} for T > 0 and |s|!(∏ w)*#{weight ≤ T} ≤ (T + ∑ w)^|s| for T ≥ 0.
 -/
 
 module
@@ -15,11 +15,11 @@ namespace AuxiliaryTheory.CoordinateModels.WittPolynomials.WeightedLatticeCount
 variable {σ : Type} {w : σ → ℝ}
 
 theorem coord_mul_le_weight (hw : ∀ v, 0 < w v) (a : σ →₀ ℕ) (v : σ) : (a v : ℝ) * w v ≤ Finsupp.weight w a := by
-  by_cases hWitness : v ∈ a.support
+  by_cases hvSupport : v ∈ a.support
   · rw [Finsupp.weight_apply, Finsupp.sum]
     simpa only [nsmul_eq_mul] using
-      Finset.single_le_sum (f := fun u => a u • w u) (fun u _ => nsmul_nonneg (hw u).le _) hWitness
-  · rw [Finsupp.notMem_support_iff.mp hWitness, Nat.cast_zero, zero_mul, Finsupp.weight_apply]
+      Finset.single_le_sum (f := fun u => a u • w u) (fun u _ => nsmul_nonneg (hw u).le _) hvSupport
+  · rw [Finsupp.notMem_support_iff.mp hvSupport, Nat.cast_zero, zero_mul, Finsupp.weight_apply]
     exact Finset.sum_nonneg fun u _ => nsmul_nonneg (hw u).le _
 
 theorem weight_nonneg_of_pos (hw : ∀ v, 0 < w v) (a : σ →₀ ℕ) : 0 ≤ Finsupp.weight w a := by
@@ -34,16 +34,16 @@ theorem finite_weight_le [Finite σ] (hw : ∀ v, 0 < w v) (T : ℝ) : {a : σ �
   simpa using this
 
 variable (w) in
-def periodPoints2 (s : Finset σ) (P : ℝ → Prop) : Set (σ →₀ ℕ) := {a | a.support ⊆ s ∧ P (Finsupp.weight w a)}
+def supportedPoints (s : Finset σ) (P : ℝ → Prop) : Set (σ →₀ ℕ) := {a | a.support ⊆ s ∧ P (Finsupp.weight w a)}
 
 theorem finite_supportedPoints [Finite σ] (hw : ∀ v, 0 < w v) (s : Finset σ) {P : ℝ → Prop} {T : ℝ} (hP : ∀ x, P x → x ≤ T) :
-    (periodPoints2 w s P).Finite :=
+    (supportedPoints w s P).Finite :=
   (finite_weight_le hw T).subset fun _ ha => hP _ ha.2
 
-theorem supportedPoints_univ [Fintype σ] (P : ℝ → Prop) : periodPoints2 w Finset.univ P = {a | P (Finsupp.weight w a)} := by
-  ext a; simp [periodPoints2]
+theorem supportedPoints_univ [Fintype σ] (P : ℝ → Prop) : supportedPoints w Finset.univ P = {a | P (Finsupp.weight w a)} := by
+  ext a; simp [supportedPoints]
 
-theorem supportedPoints_empty {P : ℝ → Prop} (h : P 0) : periodPoints2 w ∅ P = {0} := by
+theorem supportedPoints_empty {P : ℝ → Prop} (h : P 0) : supportedPoints w ∅ P = {0} := by
   ext a
   constructor
   · intro ha
@@ -52,18 +52,18 @@ theorem supportedPoints_empty {P : ℝ → Prop} (h : P 0) : periodPoints2 w ∅
     exact ⟨by simp, by simpa using h⟩
 
 theorem supportedPoints_insert [DecidableEq σ] (s : Finset σ) (v : σ) (P : ℝ → Prop) :
-    periodPoints2 w (insert v s) P = periodPoints2 w s P ∪ (· + Finsupp.single v 1) '' periodPoints2 w
+    supportedPoints w (insert v s) P = supportedPoints w s P ∪ (· + Finsupp.single v 1) '' supportedPoints w
         (insert v s) fun x => P (x + w v) := by
   have hwt : ∀ b : σ →₀ ℕ, Finsupp.weight w (b + Finsupp.single v 1) = Finsupp.weight w b + w v := fun b => by
     rw [map_add, Finsupp.weight_single, one_smul]
   ext a
   constructor
   · rintro ⟨hs, hP⟩
-    by_cases hWitness : a v = 0
+    by_cases havZero : a v = 0
     · refine Or.inl ⟨fun u hu => (Finset.mem_insert.mp (hs hu)).resolve_left ?_, hP⟩
       rintro rfl
-      exact Finsupp.mem_support_iff.mp hu hWitness
-    · have e := Finsupp.sub_add_single_one_cancel hWitness
+      exact Finsupp.mem_support_iff.mp hu havZero
+    · have e := Finsupp.sub_add_single_one_cancel havZero
       refine Or.inr ⟨a - Finsupp.single v 1, ⟨Finsupp.support_tsub.trans hs, ?_⟩, e⟩
       show P _
       rwa [← hwt, e]
@@ -74,8 +74,8 @@ theorem supportedPoints_insert [DecidableEq σ] (s : Finset σ) (v : σ) (P : �
 
 theorem ncard_supportedPoints_insert [Finite σ] [DecidableEq σ] (hw : ∀ v, 0 < w v) {s : Finset σ} {v : σ} (hWitness : v ∉ s)
     {P : ℝ → Prop} {T : ℝ} (hP : ∀ x, P x → x ≤ T) :
-    (periodPoints2 w (insert v s) P).ncard = (periodPoints2 w s P).ncard + (periodPoints2 w (insert v s) fun x => P (x + w v)).ncard := by
-  have h₂ : (periodPoints2 w (insert v s) fun x => P (x + w v)).Finite :=
+    (supportedPoints w (insert v s) P).ncard = (supportedPoints w s P).ncard + (supportedPoints w (insert v s) fun x => P (x + w v)).ncard := by
+  have h₂ : (supportedPoints w (insert v s) fun x => P (x + w v)).Finite :=
     finite_supportedPoints hw _ (T := T - w v) fun x hx => le_sub_iff_add_le.mpr (hP _ hx)
   rw [supportedPoints_insert s v P, Set.ncard_union_eq _ (finite_supportedPoints hw s hP) (h₂.image _),
     Set.ncard_image_of_injective _ (add_left_injective _)]
@@ -96,20 +96,20 @@ theorem induction_on_step {c : ℝ} (hc : 0 < c) {Q : ℝ → Prop} (h : ∀ T, 
 variable [Finite σ]
 
 theorem pow_le_ncard_lt (hw : ∀ v, 0 < w v) (s : Finset σ) : ∀ T : ℝ, 0 < T →
-    T ^ s.card ≤ (s.card.factorial * ∏ v ∈ s, w v) * (periodPoints2 w s (· < T)).ncard := by
+    T ^ s.card ≤ (s.card.factorial * ∏ v ∈ s, w v) * (supportedPoints w s (· < T)).ncard := by
   classical
   induction s using Finset.induction_on with
   | empty => intro T hT; simp [supportedPoints_empty (w := w) (P := (· < T)) hT]
-  | insert v s hWitness ih =>
-    have hNz2 := hw v
+  | insert v s hvNotMem ih =>
+    have hwvPos := hw v
     have hP : 0 < ∏ u ∈ s, w u := Finset.prod_pos fun u _ => hw u
-    rw [Finset.card_insert_of_notMem hWitness, Finset.prod_insert hWitness, Nat.factorial_succ]
-    refine induction_on_step hNz2 fun T hrec hT => ?_
-    rw [ncard_supportedPoints_insert hw hWitness (T := T) fun _ hx => hx.le]
+    rw [Finset.card_insert_of_notMem hvNotMem, Finset.prod_insert hvNotMem, Nat.factorial_succ]
+    refine induction_on_step hwvPos fun T hrec hT => ?_
+    rw [ncard_supportedPoints_insert hw hvNotMem (T := T) fun _ hx => hx.le]
     simp only [← lt_sub_iff_add_lt]
     have h₁ := mul_le_mul_of_nonneg_left (ih T hT) (show (0 : ℝ) ≤ (s.card + 1) * w v by positivity)
     have h₂ : T ^ (s.card + 1) - (s.card + 1) * w v * T ^ s.card ≤
-        (((s.card + 1) * s.card.factorial : ℕ) * (w v * ∏ u ∈ s, w u)) * (periodPoints2 w (insert v s) (· < T - w v)).ncard := by
+        (((s.card + 1) * s.card.factorial : ℕ) * (w v * ∏ u ∈ s, w u)) * (supportedPoints w (insert v s) (· < T - w v)).ncard := by
       rcases lt_or_ge 0 (T - w v) with h | h
       · refine le_trans ?_ (hrec h.le h)
         have := pow_add_mul_le_add_pow hT.le (b := -w v) (by linarith) (s.card + 1)
@@ -123,23 +123,23 @@ theorem pow_le_ncard_lt (hw : ∀ v, 0 < w v) (s : Finset σ) : ∀ T : ℝ, 0 <
     linarith
 
 theorem ncard_le_le_pow (hw : ∀ v, 0 < w v) (s : Finset σ) : ∀ T : ℝ, 0 ≤ T →
-    (s.card.factorial * ∏ v ∈ s, w v) * (periodPoints2 w s (· ≤ T)).ncard ≤ (T + ∑ v ∈ s, w v) ^ s.card := by
+    (s.card.factorial * ∏ v ∈ s, w v) * (supportedPoints w s (· ≤ T)).ncard ≤ (T + ∑ v ∈ s, w v) ^ s.card := by
   classical
   induction s using Finset.induction_on with
   | empty => intro T hT; simp [supportedPoints_empty (w := w) (P := (· ≤ T)) hT]
-  | insert v s hWitness ih =>
-    have hNz2 := hw v
+  | insert v s hvNotMem ih =>
+    have hwvPos := hw v
     have hS : 0 ≤ ∑ u ∈ s, w u := Finset.sum_nonneg fun u _ => (hw u).le
-    rw [Finset.card_insert_of_notMem hWitness, Finset.prod_insert hWitness, Finset.sum_insert hWitness, Nat.factorial_succ]
-    refine induction_on_step hNz2 fun T hrec hT => ?_
-    rw [ncard_supportedPoints_insert hw hWitness (T := T) fun _ hx => hx]
+    rw [Finset.card_insert_of_notMem hvNotMem, Finset.prod_insert hvNotMem, Finset.sum_insert hvNotMem, Nat.factorial_succ]
+    refine induction_on_step hwvPos fun T hrec hT => ?_
+    rw [ncard_supportedPoints_insert hw hvNotMem (T := T) fun _ hx => hx]
     simp only [← le_sub_iff_add_le]
     have h₁ := mul_le_mul_of_nonneg_left (ih T hT) (show (0 : ℝ) ≤ (s.card + 1) * w v by positivity)
     have h₂ : (((s.card + 1) * s.card.factorial : ℕ) * (w v * ∏ u ∈ s, w u)) *
-        (periodPoints2 w (insert v s) (· ≤ T - w v)).ncard ≤ (T + ∑ u ∈ s, w u) ^ (s.card + 1) := by
+        (supportedPoints w (insert v s) (· ≤ T - w v)).ncard ≤ (T + ∑ u ∈ s, w u) ^ (s.card + 1) := by
       rcases le_or_gt 0 (T - w v) with h | h
       · exact (hrec h h).trans_eq (by congr 1; ring)
-      · have : periodPoints2 w (insert v s) (· ≤ T - w v) = ∅ :=
+      · have : supportedPoints w (insert v s) (· ≤ T - w v) = ∅ :=
           Set.eq_empty_of_forall_notMem fun a ha => absurd ((weight_nonneg_of_pos hw a).trans ha.2) h.not_ge
         rw [this, Set.ncard_empty, Nat.cast_zero, mul_zero]
         positivity

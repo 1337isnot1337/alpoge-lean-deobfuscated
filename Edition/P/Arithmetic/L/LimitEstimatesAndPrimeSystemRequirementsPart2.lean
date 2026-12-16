@@ -11,7 +11,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 def linearApproachMonotonicity : Prop := ∀ (Q x : ℝ) (w w' : ℤ), 1 ≤ Q → Control Q x w → w ≤ w' → Control Q x w'
 def linearApproachProduct : Prop := ∀ (Q x y : ℝ) (w w' : ℤ) [Fact (1 ≤ Q)] [Control Q x w] [Control Q y w'], Control Q (x * y) (w + w')
@@ -22,20 +22,20 @@ def linearApproachNatCast : Prop := ∀ (Q : ℝ) (k : ℕ) [Fact (2 ≤ Q)], Co
 def linearApproachFiniteSum : Prop := ∀ {ι : Type} (Q : ℝ) (s : Finset ι) (f : ι → ℝ) (w : ℤ) (k : ℕ), 1 ≤ Q → (s.card : ℝ) ≤ Q ^ k →
   (∀ i ∈ s, Control Q (f i) w) → Control Q (∑ i ∈ s, f i) (k + w)
 
-def mostPrimesMonotonicity : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (m m' : ℝ) (q q' : Nat.Primes → Prop),
+def mostPrimesMonotonicity : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (m m' : ℝ) (q q' : Nat.Primes → Prop),
   S.ForMostGoodPrimes m q → m ≤ m' → (∀ P ∈ S.W, q P → q' P) → S.ForMostGoodPrimes m' q'
-def mostPrimesConjunction : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (m m' : ℝ) (q q' : Nat.Primes → Prop),
+def mostPrimesConjunction : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (m m' : ℝ) (q q' : Nat.Primes → Prop),
   S.ForMostGoodPrimes m q → S.ForMostGoodPrimes m' q' → S.ForMostGoodPrimes (m + m') fun P => q P ∧ q' P
-def mostPrimesFiniteIntersection : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) {ι : Type} (s : Finset ι) (m : ℝ)
+def mostPrimesFiniteIntersection : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) {ι : Type} (s : Finset ι) (m : ℝ)
   (r : ι → Nat.Primes → Prop), (∀ i ∈ s, S.ForMostGoodPrimes m (r i)) → S.ForMostGoodPrimes (s.card * m) fun P => ∀ i ∈ s, r i P
-def mostPrimesExistence : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (m : ℝ) (q : Nat.Primes → Prop),
+def mostPrimesExistence : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (m : ℝ) (q : Nat.Primes → Prop),
   S.ForMostGoodPrimes m q → m < S.W.card → ∃ P ∈ S.W, q P
-def mostPrimesOfUniversal : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (q : Nat.Primes → Prop),
+def mostPrimesOfUniversal : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (q : Nat.Primes → Prop),
   (∀ P ∈ S.W, q P) → S.ForMostGoodPrimes 0 q
-def mostPrimesOfLogWeightedBound : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (f : Nat.Primes → ℝ) (T ε : ℝ),
+def mostPrimesOfLogWeightedBound : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (f : Nat.Primes → ℝ) (T ε : ℝ),
   (∀ P, 0 ≤ f P) → 0 < ε → (∀ s : Finset Nat.Primes, ∑ P ∈ s, f P * Real.log (P : ℕ) ≤ T) →
   S.ForMostGoodPrimes (2 * T / ε) fun P => f P ≤ ε
-def mostPrimesUnitCriterion : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (u : ℤ) (T : ℝ), u ≠ 0 → (|u| : ℝ) ≤ Real.exp T →
+def mostPrimesUnitCriterion : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (u : ℤ) (T : ℝ), u ≠ 0 → (|u| : ℝ) ≤ Real.exp T →
   S.ForMostGoodPrimes (2 * T) fun P => ¬ ((P : ℕ) : ℤ) ∣ u ∧ IsUnit (u : ZMod ((P : ℕ) ^ n))
 
 open Classical in
@@ -55,7 +55,7 @@ def primeCombinationLiftCondition {A : ArithmeticModel} (d : DegreeTheory A)
           (badLocus.card : ℝ) ≤ (Real.log J)⁻¹ ^ 5 *
             ((Finset.Icc ⌈J ^ C₀⌉₊ ⌊2 * J ^ C₀⌋₊).filter Nat.Prime).card ∧
           ∀ (p : Nat.Primes) h h', p.1 ∉ badLocus → ∀ (E : SampleDomain → ZMod ((p : ℕ) ^ n)) (I : Finset CoordSlot), Uniform2 E →
-            CoordIndex.On2 (Setoid.ker E) I → CoordIndex.On2 (Setoid.ker L) I →
+            ConfigPartition.DependsOnlyOn (Setoid.ker E) I → ConfigPartition.DependsOnlyOn (Setoid.ker L) I →
             PrimeCoordinates.finiteProb I (fun ω => E ω ≠ L ω) ≤ J⁻¹ ^ 4 →
             dist (A.restrictValue p y) ((𝒥 p h h').comb (fun _ : Unit => E) fun q => if q.2 = (l, j) then 1 else 0) ≤
               2 * (Real.log J)⁻¹ ^ 5
@@ -149,11 +149,11 @@ def PrimeIntervalZetaLaws : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory 
 
 def FrobeniusDataOfPrescribedSizes : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : Setup2 d n) (𝔖 : Finset ℝ),
   (∀ z ∈ 𝔖, W.t ^ 2 ≤ z ∧ z ≤ 2 * W.J) → 100 * (n : ℝ) * 𝔖.card ≤ W.t ^ 3 →
-  ∃ S : FrobeniusData d n, ParameterSet S W.b W.J W.t ∧ S.sizes = 𝔖 ∧ S.c₀ = W.c₀ ∧ S.ζ = W.ζ ∧ S.ζ' = W.ζ'
+  ∃ S : PrimePowerApproximationData d n, ParameterSet S W.b W.J W.t ∧ S.sizes = 𝔖 ∧ S.c₀ = W.c₀ ∧ S.ζ = W.ζ ∧ S.ζ' = W.ζ'
 
 def FrobeniusDataOfScaleEstimates : Prop := primeIntervalSelection → SingleCoordReductionApproximation → InterlacingAndCoordinateGramBounds → PrimeIntervalZetaLaws → AckermannAndIntervalFirstMomentBounds → FrobeniusDataOfPrescribedSizes
 
-def frobeniusParameterErrorBounds : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (b C : ℕ) (J t : ℝ), ParameterSet S b J t →
+def frobeniusParameterErrorBounds : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (b C : ℕ) (J t : ℝ), ParameterSet S b J t →
   ContainsSpecialLinear2 n b C S.c₀ J t → S.levelBounds3 ≤ 5 * J ^ 5 ∧ S.translateWitt ≤ 3 * J ^ (-7 / 8 : ℝ) ∧
     ∀ p : ℝ, 0 ≤ p → p ≤ 2 * J ^ (-1 / 3 : ℝ) → S.conditionalEntropy_le_error_bound p ≤ S.lam / t ^ 6
 

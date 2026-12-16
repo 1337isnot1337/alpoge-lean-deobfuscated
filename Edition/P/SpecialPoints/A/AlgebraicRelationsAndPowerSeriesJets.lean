@@ -242,7 +242,7 @@ theorem output (S : α × β → Prop) (n : ℕ) [h : IsBoundedDefinable complex
     ⟨permutation_expansion_mono q.1 ((A_le_next_scale o).trans (s.up l)), q.2⟩
 theorem bounded_values_of_bounded_dependence [levelPowerOperator s (lexKey ℂ α) i] [levelPowerOperator s (lexKey ℂ β) k] {a : α} {c : β} (h : hasBoundedCoords ℂ (s.affineLineGrading j) a) (r : firstRadius ℂ (s.affineLineGrading j) a c)
     (l : i ≤ j ∧ k ≤ j := by first | decide | omega) : hasBoundedCoords ℂ (s.affineLineGrading (j + 1)) c :=
-  fun x => alg_bound_mono (EqualityExpansion.coordinate_height_transfer.1 α β _ (s.exists_model_with_given_periods j) (o097893 s _ _ l.1) (o097893 s _ _ l.2) a c h r x) (A_le_next_scale o)
+  fun x => alg_bound_mono (EqualityExpansion.coordinate_height_transfer.1 α β _ (s.exists_model_with_given_periods j) (le_affineLineGrading_of_le s _ _ l.1) (le_affineLineGrading_of_le s _ _ l.2) a c h r x) (A_le_next_scale o)
 theorem compare_of_coordinate_dependence (id : LatticeIndexBound) (l : Fintype.card σ ≤ s.affineLineGrading 1) (l' : Fintype.card τ ≤ s.affineLineGrading 1) {Z : (σ → ℂ) → Prop} (d : coeffBound2 (s.affineLineGrading 1) Z) {a} {c : τ → ℂ} (m : Z a)
     (g : ∀ w, Z w → ∀ P : MvPolynomial σ AlgNumbers, aeval a P = 0 → aeval w P = 0) (r : firstRadius ℂ (s.affineLineGrading 1) a c) (P : MvPolynomial (σ ⊕ τ) AlgNumbers)
     (z : aeval (Sum.elim a c) P = 0) : map (algebraMap AlgNumbers ℂ) P ∈ Ideal.span {Q | productCoeff (s.affineLineGrading 12) Q ∧ eval (Sum.elim a c) Q = 0} := by
@@ -252,7 +252,7 @@ theorem compare_of_coordinate_dependence (id : LatticeIndexBound) (l : Fintype.c
   have := (IsBoundedDefinable.of_dist_le2 (s := s) d).comp
   have := fun x => (Place2.of_dist_le2 (s := s) (bounded_coordinate_eval (p1 x))).comp
   have h := (id Unit (σ ⊕ τ) _
-    (fun w => Z (w.2 ∘ .inl) ∧ ∀ x, ev (w.2 ∘ .inl, w.2 (.inr x)) (p x) = 0) () (s.exists_model_with_given_periods 11) (o097893 s _ _) (o097893 s _ _) (predicate_bound_at_level s 11)).2
+    (fun w => Z (w.2 ∘ .inl) ∧ ∀ x, ev (w.2 ∘ .inl, w.2 (.inr x)) (p x) = 0) () (s.exists_model_with_given_periods 11) (le_affineLineGrading_of_le s _ _) (le_affineLineGrading_of_le s _ _) (predicate_bound_at_level s 11)).2
   have := RingHom.ker_isPrime (eval (Sum.elim a c))
   obtain ⟨J, hJMinimalPrime, hJLeKer⟩ := Ideal.exists_minimalPrimes_le (J := RingHom.ker (eval (Sum.elim a c))) (I := vanishingIdeal ℂ
     {w : σ ⊕ τ → ℂ | Z (w ∘ .inl) ∧ ∀ x, ev (w ∘ .inl, w (.inr x)) (p x) = 0}) fun f u => u _ ⟨m, p2⟩

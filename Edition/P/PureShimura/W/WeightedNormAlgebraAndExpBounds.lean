@@ -13,7 +13,7 @@ open Matrix Complex
 open W hiding forAllCoordinateEmbeddings hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
 open hPowDiv2 hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
-open Siegel2 (CoordinateFamily MatrixFamily FrobeniusData)
+open Siegel2 (CoordinateFamily MatrixFamily EventuallyOnPositiveMultiples)
 
 theorem realSquareMatrix_one {m : ℕ} : realSquareMatrix (1 : SquareMatrix m ℚ) = 1 := by
   unfold realSquareMatrix; exact Matrix.map_one _ Rat.cast_zero Rat.cast_one

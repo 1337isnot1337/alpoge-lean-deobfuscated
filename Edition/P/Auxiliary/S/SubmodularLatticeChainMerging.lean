@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a merge of two monotone lattice sequences by successive insertions and bounds
-its total submodular cost by the sum of the original costs.
+In a modular lattice, merges monotone chains via insertIntoChain with total submodular
+cost at most the sum, and proves a sup bound for monotone and antitone chains.
 -/
 
 module
@@ -72,7 +72,7 @@ theorem IsChainMerge.mono (h : IsChainMerge x y p q z) (hx : Monotone x) (hy : M
 
 variable [IsModularLattice L]
 
-theorem IsChainMerge.rel_inf_right_le (h : IsChainMerge x y p q z) (hy : Monotone y) {m : ℕ} (hm : m < p + q) {w : L}
+theorem IsChainMerge.inf_right_le (h : IsChainMerge x y p q z) (hy : Monotone y) {m : ℕ} (hm : m < p + q) {w : L}
     (h₁ : ∀ i < p, ∀ j < q + 1, i + j = m → x i ⊓ y j ≤ w) (h₃ : ∀ j < q + 1, p + j = m → y j ≤ w) :
     z m ⊓ y q ≤ w := by
   by_cases hq : q ≤ m
@@ -96,7 +96,7 @@ theorem IsChainMerge.insertIntoChain (h : IsChainMerge x y p q z) (hx : Monotone
     | zero =>
       simp only [LatticeInterpolation.insertIntoChain]
       split_ifs with h0
-      · exact h.rel_inf_right_le hy h0 h₁ h₃
+      · exact h.inf_right_le hy h0 h₁ h₃
       · exact h₃ q (by omega) (by omega)
     | succ m =>
       have hz : z m ≤ w := h.le m (by omega) w
@@ -106,7 +106,7 @@ theorem IsChainMerge.insertIntoChain (h : IsChainMerge x y p q z) (hx : Monotone
       simp only [LatticeInterpolation.insertIntoChain]
       split_ifs with h0
       · rw [sup_inf_assoc_of_le _ (h.mono hx hy h0), inf_comm]
-        exact sup_le hz (h.rel_inf_right_le hy h0 h₁ h₃)
+        exact sup_le hz (h.inf_right_le hy h0 h₁ h₃)
       · exact sup_le hz (h₃ q (by omega) (by omega))
   ge m hm w h₁ h₂ h₃ := by
     have hz : m < p + q → w ≤ z m := fun h0 =>

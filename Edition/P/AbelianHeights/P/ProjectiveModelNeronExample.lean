@@ -47,8 +47,8 @@ theorem abelianProd {K : Type} [Field K] {A B : AbelianVariety2 K} {modelA : Imp
   have := modelB.smooth
   have := modelA.separated
   have := modelB.separated
-  have := modelA.algInst2
-  have := modelB.algInst2
+  have := modelA.homQuasiCompact
+  have := modelB.homQuasiCompact
   have hSquareA : A.toOver.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap (𝓞 K) K)) = modelA.generic2 ≫ modelA.hom :=
     modelA.isPullback.w.symm
   have hSquareB : B.toOver.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap (𝓞 K) K)) = modelB.generic2 ≫ modelB.hom :=
@@ -67,7 +67,7 @@ theorem abelianProd {K : Type} [Field K] {A B : AbelianVariety2 K} {modelA : Imp
            hom := pullback.fst modelA.hom modelB.hom ≫ modelA.hom
            smooth := inferInstance
            separated := inferInstance
-           algInst2 := inferInstance
+           homQuasiCompact := inferInstance
            generic2 := pullback.map _ _ _ _ modelA.generic2 modelB.generic2 _ hSquareA hSquareB
            isPullback := top.paste_vert modelA.isPullback }, hExtA.abelianProd pB⟩
 

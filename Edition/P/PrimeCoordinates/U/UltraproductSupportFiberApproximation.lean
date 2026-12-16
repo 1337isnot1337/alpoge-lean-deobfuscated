@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that support fiber limits commute with ultraproducts of uniformly bounded integer
-steps and their rescalings, then constructs simultaneous approximations at finitely many
-nodes.
+Proves supportFiberLimit commutes with ultraproducts of R-bounded integer steps and
+(p^e)⁻¹ scalings via Frobenius. Under bounded mass2, builds (p^e)⁻¹-scaled integer-step
+approximations to uniformly approximable x on finite N eventually along 𝒰.
 -/
 
 module
@@ -19,10 +19,10 @@ open MetricCone LocalModels
 variable {K : Type} [Field K] [Infinite K]
 variable (p : ℕ) [Fact p.Prime] [CharP K p] [PerfectRing K p] (N : Finset (OnePoint K)) (s : OnePoint K)
 
-theorem interp_inv_pow_smul_eq_frobenius [DecidableEq (OnePoint K)] {M : FiniteRankModel.{0} K} (w : OnePoint K → TriBits M) (e : ℕ) :
+theorem supportFiberLimit_inv_pow_smul_eq_frobenius [DecidableEq (OnePoint K)] {M : FiniteRankModel.{0} K} (w : OnePoint K → UnitFiltration M) (e : ℕ) :
     supportFiberLimit p N (fun v => ((p : ℝ≥0) ^ e)⁻¹ • w v) s =
-      ((p : ℝ≥0) ^ e)⁻¹ • supportFiberLimit p (N.image (exists_root_of_pow_eq p e)) (fun v =>
-          w ((FrobeniusData.iterateFrobenius2 K p).up e v)) (exists_root_of_pow_eq p e s) := by
+      ((p : ℝ≥0) ^ e)⁻¹ • supportFiberLimit p (N.image (invFrobenius p e)) (fun v =>
+          w ((FrobeniusData.ofCharP K p).up e v)) (invFrobenius p e s) := by
   have hQ : (p : ℝ≥0) ^ e ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero)
   have := supportFiberLimit_frobenius p N (fun v => ((p : ℝ≥0) ^ e)⁻¹ • w v) s e
   simp only [smul_smul, mul_inv_cancel₀ hQ, one_smul] at this
@@ -49,15 +49,15 @@ theorem bounded_of_integerStep {M : FiniteRankModel.{0} K} {x : M.F} {R : ℕ} (
 
 variable {I : Type} {𝒰 : Ultrafilter I} {M : I → FiniteRankModel.{0} K} {M' : FiniteRankModel.{0} K} {U :
     FiniteRankModel.UltraLimit 𝒰 M M'}
-  {w : OnePoint K → ∀ i, (M i).F} {y : OnePoint K → TriBits M'} {R : ℕ}
+  {w : OnePoint K → ∀ i, (M i).F} {y : OnePoint K → UnitFiltration M'} {R : ℕ}
 
 theorem ultraproduct_supportFiberLimit (hw : ∀ v ∈ N, ∀ i, IsIntegerStep (w v i) R) (hy : ∀ v ∈ N,
     isUltraproductFiltration U (w v) (y v)) :
     isUltraproductFiltration U (fun i => supportFiberLimit p N (fun v => w v i) s) (supportFiberLimit p N y s) := by
-  have int : ∀ v ∈ N, IsIntegerStep (y v) R := fun v hWitness => (hy v hWitness).isIntegerStep_even_smul (hw v hWitness)
+  have int : ∀ v ∈ N, IsIntegerStep (y v) R := fun v hWitness => (hy v hWitness).isIntegerStep (hw v hWitness)
   rw [supportFiberLimit_eq_truncated p N y s int, funext fun i => supportFiberLimit_eq_truncated p N (fun v =>
       w v i) s fun v hWitness => hw v hWitness i]
-  refine is_ultraproduct_of_step_eq (level_set_generic_fiber_step (D := fun i => chartSupportData N (fun v =>
+  refine is_ultraproduct_of_step_eq (cls_generic_fiber_step (D := fun i => chartSupportData N (fun v =>
       w v i) R) (fun _ => rfl) (fun _ => rfl)
     (fun v a => ?_) (pointToModel_ne_zero s))
   have hWitness := (N.equivFin.symm v).2
@@ -70,15 +70,15 @@ theorem ultraproduct_scaled_support_fiber (hw : ∀ v ∈ N, ∀ i, IsIntegerSte
       (supportFiberLimit p N (fun v => ((p : ℝ≥0) ^ e)⁻¹ • y v) s) := by
   classical
   have hQ : (p : ℝ≥0) ^ e ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero)
-  have mem : ∀ v ∈ N.image (exists_root_of_pow_eq p e), (FrobeniusData.iterateFrobenius2 K p).up e v ∈ N := fun v hWitness => by
+  have mem : ∀ v ∈ N.image (invFrobenius p e), (FrobeniusData.ofCharP K p).up e v ∈ N := fun v hWitness => by
     obtain ⟨u, hu, rfl⟩ := Finset.mem_image.1 hWitness
     rwa [FrobeniusData.up_down2]
-  simp only [interp_inv_pow_smul_eq_frobenius]
+  simp only [supportFiberLimit_inv_pow_smul_eq_frobenius]
   exact (ultraproduct_supportFiberLimit p _ _ (fun v hWitness => hw _ (mem v hWitness)) fun v hWitness =>
       hy _ (mem v hWitness)).smul (inv_ne_zero hQ)
 
 omit [Infinite K] [CharP K p] [PerfectRing K p] in
-theorem exists_eventually_reindex_sequence {C : ℝ} (hC : ∀ i, (M i).mass2 ≤ C) {x : OnePoint K →
+theorem exists_scaled_integerStep_approx {C : ℝ} (hC : ∀ i, (M i).mass2 ≤ C) {x : OnePoint K →
     ∀ i, (M i).F} (hx : ∀ v ∈ N, uniformlyApproximableAlong 𝒰 (x v))
     {ε : ℝ} (hε : 0 < ε) : ∃ (e R : ℕ) (w : OnePoint K → ∀ i, (M i).F), (∀ v i, IsIntegerStep (w v i) R) ∧
       ∀ᶠ i in (𝒰 : Filter I), ∀ v ∈ N, dist (x v i) (((p : ℝ≥0) ^ e)⁻¹ • w v i) ≤ ε := by

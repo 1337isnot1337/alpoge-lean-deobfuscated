@@ -53,7 +53,7 @@ theorem renaming_conj_of_move_agreement {s g : Equiv.Perm (Config CoordSlot)} {T
 theorem agree_on_antitone {I J : Finset CoordSlot} (h : I ⊆ J) : agreeOn J ≤ agreeOn I :=
   fun _ _ hab => agree_on_of_forall_mem fun n hn => congrFun hab ⟨n, h hn⟩
 
-theorem stabilizer_mono {Z Z' : CoordIndex CoordSlot} (h : Z ≤ Z') : diagonal_equalizer_stable Z ≤ diagonal_equalizer_stable Z' :=
+theorem stabilizer_mono {Z Z' : ConfigPartition CoordSlot} (h : Z ≤ Z') : diagonal_equalizer_stable Z ≤ diagonal_equalizer_stable Z' :=
   fun _ hg ω => h (hg ω)
 
 variable (I I' : Finset CoordSlot)

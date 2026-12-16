@@ -1,6 +1,6 @@
 /- Reading edition
-Combines bounded local multiplicity decompositions, grid routing and split estimates to
-derive a bounded expansion and an asymptotic restriction with cubic growth.
+Defines bounded multiplicity decompositions. With grid routing, a suitable split and size bounds,
+refines the grid to obtain a cubic asymptotic restriction to a power of the distance tensor.
 -/
 
 module
@@ -16,7 +16,7 @@ open Finset
 namespace AuxiliaryTheory.FourPointObstruction.GridExpansion
 open TensorWordExpansion
 
-variable {Λ : Type} [Fintype Λ] [DecidableEq Λ] {κ h k n u J β : ℕ} {pos : Λ → EuclideanPlane} {hm : Compatibility κ → Λ}
+variable {Λ : Type} [Fintype Λ] [DecidableEq Λ] {κ h k n u J β : ℕ} {pos : Λ → EuclideanPlane} {hm : BoundaryIndex κ → Λ}
   {L : Fin 3 → (CellSide → Fin (2 ^ u)) → ℚ} {H : ℝ}
 
 def HasBoundedMultiplicityDecomposition (u J : ℕ) (L : Fin 3 → (CellSide → Fin (2 ^ u)) → ℚ) (H : ℝ) : Prop :=
@@ -27,19 +27,19 @@ def HasBoundedMultiplicityDecomposition (u J : ℕ) (L : Fin 3 → (CellSide →
         ∑ i, Real.log (sz P i) ≤ (2 * u * k + 2 * u * (k - τ 0) + 3 * k) * Real.log 2 + 3 * k * Real.log J
 
 theorem profileTerm_eq_sum [Nontrivial Λ] (hpos : Function.Injective pos) (hh : 0 < h) (hRouting3 : HasGridRouting pos hm h)
-    (hu : 300 ≤ u) (hJNonneg : 0 < J) (hIndexJ : (J : ℝ) ≤ 2 ^ (1 / 100 * (u : ℝ))) (hH : HasBoundedMultiplicityDecomposition u J L H)
+    (hu : 300 ≤ u) (hJPos : 0 < J) (hJLePow : (J : ℝ) ≤ 2 ^ (1 / 100 * (u : ℝ))) (hH : HasBoundedMultiplicityDecomposition u J L H)
     (hβ : (3 / 2 * κ ^ 2 + 13 * κ) * Real.log 2 + 1 ≤ β) (hk : 100 * (h * k) ≤ 101 * n)
-    (hE : #(univ : Finset Λ).offDiag ≤ n) {τ : Fin 1 → CountingAndHeightBounds (κ * h) k}
+    (hE : #(univ : Finset Λ).offDiag ≤ n) {τ : Fin 1 → CellMultiplicities (κ * h) k}
     (hτ : τ ∈ admissibleMultiplicityFamilies (κ * h) k 1 (k * (κ * h) ^ 2 / 100 + 1) (k * (κ * h) ^ 2 / 100 + 1)) :
-    ∃ R : (ImportedHeightTransferSite (κ * h) → Fin (u * k + 1)) → (Compatibility (κ * h) → Fin k → Fin (2 ^ u)) → ℚ, glue2 L (τ 0) = ∑ P, R P ∧
-      ∀ P, HeightRestricts ((H ^ k) ^ (κ * h) ^ 2) (push (hm ∘ coarsenBoundary) (R P)) (scale2 n (scale2 β (distanceTensor pos u))) ∧
+    ∃ R : (GridCell (κ * h) → Fin (u * k + 1)) → (BoundaryIndex (κ * h) → Fin k → Fin (2 ^ u)) → ℚ, multiplicityContraction L (τ 0) = ∑ P, R P ∧
+      ∀ P, HeightRestricts ((H ^ k) ^ (κ * h) ^ 2) (push (hm ∘ coarsenBoundary) (R P)) (tensorPow n (tensorPow β (distanceTensor pos u))) ∧
         ∀ x, |(R P x : ℝ)| ≤ (H ^ k) ^ (κ * h) ^ 2 := by
-  choose R sz hsum hP using fun s : ImportedHeightTransferSite (κ * h) => hH k (fun c => τ 0 s c) (Nat.lt_succ_iff.1 (τ 0 s 0).2)
+  choose R sz hsum hP using fun s : GridCell (κ * h) => hH k (fun c => τ 0 s c) (Nat.lt_succ_iff.1 (τ 0 s 0).2)
   refine ⟨fun P => gridContraction2 fun s => R s (P s), ?_, fun P => ⟨?_, fun x => ?_⟩⟩
-  · simp only [glue2, hsum, gridContraction_sum]
+  · simp only [multiplicityContraction, hsum, gridContraction_sum]
   · refine HeightRestricts.trans_intRestricts (grid_contraction_height_restricts hpos hRouting3 _ (fun s => sz s (P s)) (fun s => (hP s _).1)
       (fun s => (hP s _).2.1) (show 0 < u by omega) ?_) (tensorPow_mul _ n β).1
-    have hP2 := sum_le_log_bound hu hJNonneg hIndexJ hτ _ fun s => (hP s (P s)).2.2.2
+    have hP2 := sum_le_log_bound hu hJPos hJLePow hτ _ fun s => (hP s (P s)).2.2.2
     have hlen := grid_load_cost_le (n := n) (Nat.cast_nonneg κ) (Nat.cast_pos.2 hh) (Nat.cast_nonneg k) (Nat.cast_nonneg u)
       (by exact_mod_cast hk) (by simpa only [Nat.cast_mul] using hP2)
     have hcard : Real.log (Fintype.card (Fin k → Fin (2 ^ u))) = k * u * Real.log 2 := by simp [mul_assoc]
@@ -50,24 +50,24 @@ theorem profileTerm_eq_sum [Nontrivial Λ] (hpos : Function.Injective pos) (hh :
       _ ≤ u * (n * β) := by gcongr
       _ = _ := by push_cast; rfl
   · calc _ ≤ ∏ s, ∑ z, |(R s (P s) z : ℝ)| := abs_gridContraction_le _ x
-      _ ≤ ∏ _s : ImportedHeightTransferSite (κ * h), H ^ k := prod_le_prod₀ (fun _ _ => by positivity) fun s _ => (hP s _).2.2.1
+      _ ≤ ∏ _s : GridCell (κ * h), H ^ k := prod_le_prod₀ (fun _ _ => by positivity) fun s _ => (hP s _).2.2.1
       _ = _ := by simp
 
 theorem grid_bounded_expansion [Nontrivial Λ] (hpos : Function.Injective pos) (hh : 0 < h) (hRouting3 : HasGridRouting pos hm h)
-    (hu : 300 ≤ u) (hJNonneg : 0 < J) (hIndexJ : (J : ℝ) ≤ 2 ^ (1 / 100 * (u : ℝ))) (hH : HasBoundedMultiplicityDecomposition u J L H) {e b : ℝ}
+    (hu : 300 ≤ u) (hJPos : 0 < J) (hJLePow : (J : ℝ) ≤ 2 ^ (1 / 100 * (u : ℝ))) (hH : HasBoundedMultiplicityDecomposition u J L H) {e b : ℝ}
     (hL : Split2 L e b) (hβ : (3 / 2 * κ ^ 2 + 13 * κ) * Real.log 2 + 1 ≤ β) (hn : n ≤ h * k)
     (hk : 100 * (h * k) ≤ 101 * n) (hE : #(univ : Finset Λ).offDiag ≤ n) (θ : ℝ) :
     BoundedExpansion θ (1 / 2 ^ (k * (κ * h) ^ 2 / 100 + 1) + 3 ^ (k * (κ * h) ^ 2) * e ^ (k * (κ * h) ^ 2 / 100 + 1) *
         b ^ (k * (κ * h) ^ 2 - (k * (κ * h) ^ 2 / 100 + 1)))
       ((((k + 1) ^ 3) ^ (κ * h) ^ 2 * (u * k + 1) ^ (κ * h) ^ 2 : ℕ) : ℝ) ((H ^ k) ^ (κ * h) ^ 2)
-      (scale2 n (push hm (line_estimates κ (Fin (2 ^ u))))) (scale2 n (scale2 β (distanceTensor pos u))) := by
+      (tensorPow n (push hm (oppositeBoundaryDelta κ (Fin (2 ^ u))))) (tensorPow n (tensorPow β (distanceTensor pos u))) := by
   set A := k * (κ * h) ^ 2 / 100 + 1 with hA
-  obtain ⟨θ₁, Z, hTheta⟩ := exists_common_frame_coordinates L hL (κ * h) k 1 A A θ
+  obtain ⟨θ₁, Z, hTheta⟩ := exists_profile_sum_approx L hL (κ * h) k 1 A A θ
   obtain ⟨r, hr⟩ := exists_tensorPow_grid_refinement (Q := Fin (2 ^ u)) (a := κ) (h := h) (k := k) (j := 1) (n := n) (by omega)
-  choose R hsum hR using fun τ : admissibleMultiplicityFamilies (κ * h) k 1 A A => profileTerm_eq_sum hpos hh hRouting3 hu hJNonneg hIndexJ hH hβ hk hE τ.2
-  let x : (Λ → Fin n → Compatibility κ → Fin (2 ^ u)) → Compatibility (κ * h) → Fin 1 → Fin k → Fin (2 ^ u) :=
+  choose R hsum hR using fun τ : admissibleMultiplicityFamilies (κ * h) k 1 A A => profileTerm_eq_sum hpos hh hRouting3 hu hJPos hJLePow hH hβ hk hE τ.2
+  let x : (Λ → Fin n → BoundaryIndex κ → Fin (2 ^ u)) → BoundaryIndex (κ * h) → Fin 1 → Fin k → Fin (2 ^ u) :=
     fun z e => r e fun i => z (hm (coarsenBoundary e)) i (coarsenBoundary e)
-  refine ⟨admissibleMultiplicityFamilies (κ * h) k 1 A A × (ImportedHeightTransferSite (κ * h) → Fin (u * k + 1)), inferInstance,
+  refine ⟨admissibleMultiplicityFamilies (κ * h) k 1 A A × (GridCell (κ * h) → Fin (u * k + 1)), inferInstance,
     fun t z => R t.1 t.2 fun e => x z e 0, fun _ => θ₁, fun z => Z (x z), ?_, fun t => ⟨?_, fun z => (hR _ _).2 _⟩,
     fun z => ?_⟩
   · have : Fintype.card (admissibleMultiplicityFamilies (κ * h) k 1 A A) ≤ ((k + 1) ^ 3) ^ (κ * h) ^ 2 := by
@@ -75,13 +75,13 @@ theorem grid_bounded_expansion [Nontrivial Λ] (hpos : Function.Injective pos) (
       exact (card_le_univ _).trans_eq (by simp)
     rw [Nat.cast_le, Fintype.card_prod]
     exact Nat.mul_le_mul this (by simp)
-  · refine IntRestricts.intRestricts_trans ?_ (hR t.1 t.2).1
+  · refine IntRestricts.trans_height_restriction ?_ (hR t.1 t.2).1
     exact IntRestricts.sub' (fun _ w e => r e (fun i => w i (coarsenBoundary e)) 0) fun _ => rfl
-  · have h1 : scale2 n (push hm (line_estimates κ (Fin (2 ^ u)))) z = scale2 1 (line_estimates (κ * h) (Fin k → Fin (2 ^ u))) (x z) :=
+  · have h1 : tensorPow n (push hm (oppositeBoundaryDelta κ (Fin (2 ^ u)))) z = tensorPow 1 (oppositeBoundaryDelta (κ * h) (Fin k → Fin (2 ^ u))) (x z) :=
       hr fun e i => z (hm e) i e
     have h2 : ∑ τ ∈ admissibleMultiplicityFamilies (κ * h) k 1 A A,
-        (bigTensor (X := fun _ _ => Fin k → Fin (2 ^ u)) (fun i => glue2 L (τ i)) (x z) : ℝ) =
-        ∑ t : admissibleMultiplicityFamilies (κ * h) k 1 A A × (ImportedHeightTransferSite (κ * h) → Fin (u * k + 1)), (R t.1 t.2 fun e => x z e 0 : ℝ) := by
+        (bigTensor (X := fun _ _ => Fin k → Fin (2 ^ u)) (fun i => multiplicityContraction L (τ i)) (x z) : ℝ) =
+        ∑ t : admissibleMultiplicityFamilies (κ * h) k 1 A A × (GridCell (κ * h) → Fin (u * k + 1)), (R t.1 t.2 fun e => x z e 0 : ℝ) := by
       rw [Fintype.sum_prod_type, ← sum_coe_sort]
       refine sum_congr rfl fun τ _ => ?_
       simp [bigTensor, hsum τ]
@@ -91,11 +91,11 @@ theorem grid_bounded_expansion [Nontrivial Λ] (hpos : Function.Injective pos) (
     exact h3
 
 theorem grid_asymp_restricts_cubic [Nontrivial Λ] (hpos : Function.Injective pos) (hκ : 20 ≤ κ)
-    (hRouting3 : ∀ h, 0 < h → HasGridRouting pos hm h) (hu : 300 ≤ u) (hJNonneg : 0 < J) (hIndexJ : (J : ℝ) ≤ 2 ^ (1 / 100 * (u : ℝ)))
+    (hRouting3 : ∀ h, 0 < h → HasGridRouting pos hm h) (hu : 300 ≤ u) (hJPos : 0 < J) (hJLePow : (J : ℝ) ≤ 2 ^ (1 / 100 * (u : ℝ)))
     (hOneLeH : 1 ≤ H) (hH : HasBoundedMultiplicityDecomposition u J L H) (hL : Split2 L (1 / 2 ^ (1100 * u)) (2 ^ (8 * u)))
     (hβ : (3 / 2 * κ ^ 2 + 13 * κ) * Real.log 2 + 1 ≤ β) :
-    AsympRestricts cubicGrowth (push hm (line_estimates κ (Fin (2 ^ u)))) (scale2 β (distanceTensor pos u)) := by
-  refine AsympRestricts.of_double_exp_approx (integral_weighted_edge_tensor.scale2 β) fun η hη => ?_
+    AsympRestricts cubicGrowth (push hm (oppositeBoundaryDelta κ (Fin (2 ^ u)))) (tensorPow β (distanceTensor pos u)) := by
+  refine AsympRestricts.of_double_exp_approx (integral_weighted_edge_tensor.tensorPow β) fun η hη => ?_
   have hu' : (300 : ℝ) ≤ u := by exact_mod_cast hu
   have hκ' : (20 : ℝ) ≤ κ := by exact_mod_cast hκ
   have hlH : 0 ≤ Real.log H := Real.log_nonneg hOneLeH
@@ -118,7 +118,7 @@ theorem grid_asymp_restricts_cubic [Nontrivial Λ] (hpos : Function.Injective po
   have hNLeHK : (n : ℝ) ≤ h * k := by exact_mod_cast hnk
   have hHKLeTwoN : (h : ℝ) * k ≤ 2 * n := by exact_mod_cast (show h * k ≤ 2 * n by omega)
   have hN : ((k * (κ * h) ^ 2 : ℕ) : ℝ) = κ ^ 2 * (h * (h * k)) := by push_cast; ring
-  refine (grid_bounded_expansion hpos hh (hRouting3 h hh) hu hJNonneg hIndexJ hH hL hβ hnk (by omega)
+  refine (grid_bounded_expansion hpos hh (hRouting3 h hh) hu hJPos hJLePow hH hL hβ hnk (by omega)
     (by exact_mod_cast hE.trans hn₀) θ).mono ?_ ?_ ?_
   · refine truncation_error_le_exp_neg (by omega) (by omega) hC ?_
     rw [hN]

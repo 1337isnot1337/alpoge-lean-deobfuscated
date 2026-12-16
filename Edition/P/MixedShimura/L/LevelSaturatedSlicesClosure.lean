@@ -14,7 +14,7 @@ open Siegel2 MixedShimura2.C Filter Topology MvPolynomial Matrix
 open Siegel2.F (coordForm embed2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 open MixedShimura3.LevelStructure4 (exists_countable_subfield_rank_le subvariety_and_dimension_of_analytic_image weightLevelSet domainActionMatrix closure_mem_of_proportional)
-theorem level_saturated_slices_proof (a : MixedShimura3.OptimalSubvarietyInputs) : MixedShimura3.LevelSaturatedSlicesClosed := fun g => FrobeniusData.mono (MixedShimura2.FrobeniusData.conj2 (a.b.frobBase g) (cast_val_of_dvd a.l a.b g)) fun M _ ⟨⟨c, 𝒯, hg⟩, intCast_mulVec_eq⟩ r 𝔩 T n => by
+theorem level_saturated_slices_proof (a : MixedShimura3.OptimalSubvarietyInputs) : MixedShimura3.LevelSaturatedSlicesClosed := fun g => EventuallyOnPositiveMultiples.mono (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (cast_val_of_dvd a.l a.b g)) fun M _ ⟨⟨c, 𝒯, hg⟩, intCast_mulVec_eq⟩ r 𝔩 T n => by
   have b := a.b.hMLeB2 g r M c 𝒯 hg
   obtain ⟨⟨hModelCond, hModel⟩, -⟩ := a.b.hDefMatrix g r M c 𝒯 hg
   obtain ⟨s, intCast_mulVec_eq⟩ := intCast_mulVec_eq r 𝔩 T n

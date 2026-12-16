@@ -13,7 +13,7 @@ open Matrix NumberField PureShimura2.normProduct CompatibleTransport pointAtSix
 open Subring (inclusion)
 
 theorem ringHom_congr_apply {A B : Type} [CommRing A] [CommRing B] {f g : A →+* B} (h : f = g) (a : A) : f a = g a := RingHom.congr_fun h a
-theorem finite_coset_reps (hKindsBound : heckeOperatorAxioms) {D : Datum2} {d L : ℕ} (𝓗 : Set (SquareMatrix D.n ℚ)) (h : ∀ α ∈ 𝓗, IsBoundedIsogeny D D d α) (l : FrobeniusData L) : ∃ (I : Type) (_ : Finite I)
+theorem finite_coset_reps (hKindsBound : heckeOperatorAxioms) {D : Datum2} {d L : ℕ} (𝓗 : Set (SquareMatrix D.n ℚ)) (h : ∀ α ∈ 𝓗, IsBoundedIsogeny D D d α) (l : IsPositiveMultipleOfThree L) : ∃ (I : Type) (_ : Finite I)
     (α : I → SquareMatrix D.n ℚ), (∀ i, α i ∈ 𝓗) ∧ ∀ β ∈ 𝓗, ∃ i, ∃ γ ∈ D.level2 L, β = queryKey γ.1 * α i := by
   obtain ⟨𝒮, k⟩ := (hKindsBound D).2.2.1 d L l
   choose α a γ b c using fun i : {β : 𝒮 // ∃ α ∈ 𝓗, ∃ γ ∈ D.level2 L, α = queryKey γ.1 * β} => i.2

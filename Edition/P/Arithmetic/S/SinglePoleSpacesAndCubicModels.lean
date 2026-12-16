@@ -149,16 +149,16 @@ theorem exists_equal_values_after_scaling {k L : Type} [Field k] [Field L] [Alge
     · intro i j hij hyi hGjMul heq
       have hgi : (g i : L) ≠ 0 := left_ne_zero_of_mul hyi
       have hGjNeZero : (g j : L) ≠ 0 := left_ne_zero_of_mul hGjMul
-      obtain ⟨m768693, hValIEq, hi⟩ := valuation_adjoin_mul_pow_eq_pow P hk ht _ (g i).2 hgi
+      obtain ⟨exponentI, hValIEq, hi⟩ := valuation_adjoin_mul_pow_eq_pow P hk ht _ (g i).2 hgi
       obtain ⟨exponentJ, hValJEq, hj⟩ := valuation_adjoin_mul_pow_eq_pow P hk ht _ (g j).2 hGjNeZero
       rw [map_mul, map_mul] at heq
-      apply hcon i j hij (hValIEq + exponentJ) (hValJEq + m768693)
+      apply hcon i j hij (hValIEq + exponentJ) (hValJEq + exponentI)
       calc v (x i) * v t ^ (hValIEq + exponentJ)
-          = v (x i) * (v (g i : L) * v t ^ m768693) * v t ^ exponentJ := by rw [hi, pow_add, mul_assoc]
-        _ = (v (g i : L) * v (x i)) * (v t ^ m768693 * v t ^ exponentJ) := by ac_rfl
-        _ = (v (g j : L) * v (x j)) * (v t ^ m768693 * v t ^ exponentJ) := by rw [heq]
-        _ = v (x j) * (v (g j : L) * v t ^ exponentJ) * v t ^ m768693 := by ac_rfl
-        _ = v (x j) * v t ^ (hValJEq + m768693) := by rw [hj, pow_add, mul_assoc]
+          = v (x i) * (v (g i : L) * v t ^ exponentI) * v t ^ exponentJ := by rw [hi, pow_add, mul_assoc]
+        _ = (v (g i : L) * v (x i)) * (v t ^ exponentI * v t ^ exponentJ) := by ac_rfl
+        _ = (v (g j : L) * v (x j)) * (v t ^ exponentI * v t ^ exponentJ) := by rw [heq]
+        _ = v (x j) * (v (g j : L) * v t ^ exponentJ) * v t ^ exponentI := by ac_rfl
+        _ = v (x j) * v t ^ (hValJEq + exponentI) := by rw [hj, pow_add, mul_assoc]
     · exact hg
   have := hli.fintype_card_le_finrank
   rw [Fintype.card_fin] at this

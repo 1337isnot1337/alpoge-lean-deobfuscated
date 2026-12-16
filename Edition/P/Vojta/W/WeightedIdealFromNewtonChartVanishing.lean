@@ -132,7 +132,7 @@ private lemma eval_chart_substitution_eq_weighted_sum {p : ℕ} {K A : Type} [Fi
     (η : Fin n × Fin M → ChartPolynomial (MvPolynomial (Fin n) K) n M) (q : ChartPolynomial (MvPolynomial (Fin n) K) n M)
     (x₀ : Fin n → A) (g y : Fin n × Fin M → A)
     (hη : ∀ v, aeval x₀ Δ ^ (2 * chartVariableWeight p v) * y v = eval₂ (aeval x₀).toRingHom g (η v))
-    (hw : WittAuxiliary.WeightedDegeneration (chartVariableWeight p) w q) :
+    (hw : WittAuxiliary.WeightedDegreeAtMost (chartVariableWeight p) w q) :
     eval₂ (aeval x₀).toRingHom g (reducedCoeffs p K D w Δ η q) = aeval x₀ Δ ^ (2 * w) *
       ∑ b ∈ q.support, aeval x₀ (q.coeff b) *
         (∏ i, x₀ i ^ (D * p ^ M - Finsupp.weight (rowPrimePowerWeight p i) b)) * ∏ v ∈ b.support, y v ^ b v := by
@@ -163,11 +163,11 @@ variable {p : ℕ} [Fact p.Prime] {K ι : Type} [Field K] {dep : ι → ℕ} {ω
 
 private lemma mem_weight_at_least_of_le2 {γ γ' : ℝ} (h : γ' ≤ γ) {Q : CoordPolynomial K dep} (hQ : Q ∈ weightAtLeast p dep K ω γ) :
     Q ∈ weightAtLeast p dep K ω γ' :=
-  mem_weightedDegGeOne.2 fun a ha => h.trans (mem_weightedDegGeOne.1 hQ a ha)
+  mem_weightAtLeast_iff.2 fun a ha => h.trans (mem_weightAtLeast_iff.1 hQ a ha)
 
 private lemma one_mem_weight_at_least_zero : (1 : CoordPolynomial K dep) ∈ weightAtLeast p dep K ω 0 := by
   classical
-  refine mem_weightedDegGeOne.2 fun a ha => ?_
+  refine mem_weightAtLeast_iff.2 fun a ha => ?_
   have ha0 : a = 0 := by
     by_contra h
     exact (mem_support_iff.1 ha) (by rw [← C_1, coeff_C]; simp [Ne.symm h])
@@ -186,7 +186,7 @@ private lemma prod_mem_weight_at_least {α : Type} (s : Finset α) (f : α → C
 private lemma X_pow_mem_weight_at_least (v : CoordIndex dep) (c : ℕ) :
     (X v ^ c : CoordPolynomial K dep) ∈ weightAtLeast p dep K ω (c * (ω v.1.1 * coordWeight p v)) := by
   classical
-  refine mem_weightedDegGeOne.2 fun a ha => ?_
+  refine mem_weightAtLeast_iff.2 fun a ha => ?_
   rw [X_pow_eq_monomial, support_monomial] at ha
   simp only [one_ne_zero, ↓reduceIte, Finset.mem_singleton] at ha
   subst ha

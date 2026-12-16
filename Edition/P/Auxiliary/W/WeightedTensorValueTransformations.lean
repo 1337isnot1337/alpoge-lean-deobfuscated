@@ -1,7 +1,7 @@
 /- Reading edition
-Proves weighted valuation comparisons for minimum degree slices and integer
-transformations, together with exact formulas for scalar powers, weight shifts, and label
-replication.
+Proves weightedValue bounds for min-degree slices, slice domination, and integer
+transforms of nonzero tensors, plus val(a^k • T) = val T - k if a ≠ 0 shifts val by
+-1, weight shifts, and label replication for o ∈ S, nonempty M adding φ.g S * log |M|.
 -/
 
 module
@@ -42,8 +42,8 @@ theorem weightedValue_min_degree_le {S T : (∀ v, X v) → ℚ} (d : ∀ v, X v
 
 theorem weighted_val_le_of_slice_bounds {Λ : V → Type} [∀ v, Fintype (Λ v)] {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ}
     (c : ∀ v, X v → Λ v) (c' : ∀ v, Y v → Λ v) (β β' : ∀ v, Λ v → ℝ) (h0 : S ≠ 0)
-    (h : ∀ n τ, coordinateSubmodule c S n τ ≠ 0 → coordinateSubmodule c' T n τ ≠ 0 ∧
-      φ.val (coordinateSubmodule c S n τ) + frequencyWeight β τ ≤ φ.val (coordinateSubmodule c' T n τ) + frequencyWeight β' τ) :
+    (h : ∀ n τ, frequencySlice c S n τ ≠ 0 → frequencySlice c' T n τ ≠ 0 ∧
+      φ.val (frequencySlice c S n τ) + frequencyWeight β τ ≤ φ.val (frequencySlice c' T n τ) + frequencyWeight β' τ) :
     (φ.weightedValue S fun v a => β v (c v a)) ≤ φ.weightedValue T fun v a => β' v (c' v a) := by
   refine le_of_mul_le_mul_add_log (C := φ.G * ∑ v, (Fintype.card (Λ v) : ℝ)) (n := 1) fun m _ => ?_
   obtain ⟨τ, hτ, htop⟩ := φ.exists_typeClass_lower_bound c β h0 m
@@ -89,7 +89,7 @@ theorem val_replicateLabels (h0 : ∃ u, N.c u ≠ 0) (w : N.X → ℝ) : (repli
   classical
   refine Eq.trans ?_ ((LabeledTensor2.val_cat (b := fun _ => true) φ ho m₀ (fun _ _ => rfl) h0 w).trans
     (val_add_const_weight φ o h0 w _))
-  exact LabeledTensor2.val_eq_measure (N := N.cat (fun _ => true) ho m₀) (N' := replicateLabels ho m₀ N) φ o (fun p => ⟨p, .inl rfl⟩)
+  exact LabeledTensor2.val_eq_of_label_map (N := N.cat (fun _ => true) ho m₀) (N' := replicateLabels ho m₀ N) φ o (fun p => ⟨p, .inl rfl⟩)
     (fun p => ⟨p.1, rfl⟩) (fun _ => rfl) (fun _ _ _ => Iff.rfl) (h0.elim fun u hu => ⟨(u, m₀), hu⟩) fun _ => rfl
 
 end unit

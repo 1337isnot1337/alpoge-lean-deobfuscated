@@ -9,7 +9,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CMFieldProperties2.ScaledWittComparison
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels
     AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate AuxiliaryTheory.CoordinateModels.WittPolynomials
     ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure ResidueClosureModel)
@@ -19,7 +19,7 @@ theorem assemble_translated_filtrations : translatedFiltrationReduction := by
       ι _ _ dep p _ _ W n ζ ξ κ l E P ok hEstimate s hp hDepthPos hcont
     hunif
   obtain ⟨d, D, m, hm⟩ := exists_local_data dep p W n ζ ξ κ l E P s hMod hConjEq hp hDepthPos hcont hunif ok
-  obtain ⟨h, χ, hHSpec, hChiSpec⟩ := exists_transcendental dep p W.M κ d.interp P D m hCardLe ok hEstimate
+  obtain ⟨h, χ, hHSpec, hChiSpec⟩ := exists_transcendental dep p W.M κ d.toGeometricPoint P D m hCardLe ok hEstimate
   refine ⟨d, D, m, h, fun y hy T hT => ⟨fun a => ?_, ?_⟩⟩
   · exact hBoundaryLength dep p W n ζ ξ κ l E d P hGroundFamily hcont ok _ T a hT
   · obtain ⟨x, hx⟩ := hProdWeight dep p D y

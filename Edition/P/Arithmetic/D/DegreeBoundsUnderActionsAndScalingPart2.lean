@@ -12,8 +12,8 @@ open AuxiliaryTheory ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
 
 theorem modular_action_preserves_degree : DegreeRenamingInvariance := by
   intro A d y R g hF hI
-  exact ⟨hF.modularAction g, AuxiliaryTheory.EffectiveMixedShimuraModelForm.FiltrationApproximation.isIntegerStep_modularAction
-      hI g, d.D_modularAction g hF⟩
+  exact ⟨hF.actOn g, AuxiliaryTheory.GrowthScaleModels.FiltrationApproximation.isIntegerStep_actOn
+      hI g, d.D_actOn g hF⟩
 
 theorem nat_smul_degree_le : DegreeNatScalingBound := by
   intro A d y R k hF hI

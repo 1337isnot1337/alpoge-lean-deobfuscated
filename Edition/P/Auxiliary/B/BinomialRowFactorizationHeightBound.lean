@@ -1,6 +1,6 @@
 /- Reading edition
-Factors binomial matrix rows through bounded rational matrices and combines logarithmic
-scale estimates with a support bound to control an augmented matrix height expression.
+Factors truncatedSymPowMatrix via laurentEvaluation and bounded binomialRowFactor. Under
+spanning and a stepTensor volume bound for 0 < a ≤ c, bounds augmented rationalVolume.
 -/
 
 module
@@ -19,7 +19,7 @@ variable {A : ArithmeticModel} {y z : A.M.F} {R₀ R₁ e : ℕ}
 
 def binomialRowFactor (x : ℚ) (R₀ e j : ℕ) : Matrix (Fin (2 * R₀ + 1)) (Fin e) ℚ := of fun k i =>
   if k.1 = 2 * R₀ - i.1 then i.1.choose j / 2 ^ e * x⁻¹ ^ (i.1 - 2 * R₀) else 0
-def scale_transfer_props (c x : ℚ) (R₀ e j : ℕ) : ℚ := 2 ^ e * c ^ ((e : ℤ) - 1 - j) * x ^ ((j : ℤ) - R₀)
+def rowScale (c x : ℚ) (R₀ e j : ℕ) : ℚ := 2 ^ e * c ^ ((e : ℤ) - 1 - j) * x ^ ((j : ℤ) - R₀)
 
 theorem binomial_row_factor_bounded_one {x : ℚ} (hx : 1 ≤ x) (j : ℕ) : entriesBoundedBy (binomialRowFactor x R₀ e j) 1 := fun k i => by
   rw [← Rat.cast_abs, ← Rat.cast_one, Rat.cast_le, binomialRowFactor, of_apply]
@@ -33,7 +33,7 @@ theorem binomial_row_factor_bounded_one {x : ℚ} (hx : 1 ≤ x) (j : ℕ) : ent
   · simp
 
 theorem map_binomial_row_factor_le (hy : LocalModels.IsIntegerStep y R₀) (x : ℚ) (j : ℕ) :
-    (scalar_descends y R₀ e).map (binomialRowFactor x R₀ e j) ≤ stepTensor y R₀ := by
+    (coefficientStepSpace y R₀ e).map (binomialRowFactor x R₀ e j) ≤ stepTensor y R₀ := by
   refine map_const_product_le fun k i h => ?_
   have hk : k.1 = 2 * R₀ - i.1 := by_contra fun hk => h (ite_eq_right hk)
   rcases le_total i.1 (2 * R₀) with hi | hi
@@ -45,12 +45,12 @@ theorem map_binomial_row_factor_le (hy : LocalModels.IsIntegerStep y R₀) (x : 
     exact le_top
 
 theorem binomial_entry_eq_scaled_product {a c : ℚ} (ha : a ≠ 0) (hc : c ≠ 0) {q : ℕ} (h : q ≤ e) (j : Fin q) (i : Fin e) :
-    ev_add_taylor a c q e j i = scale_transfer_props c (c / a) R₀ e j * (laurentEvaluation (c / a) R₀ *
+    truncatedSymPowMatrix a c q e j i = rowScale c (c / a) R₀ e j * (laurentEvaluation (c / a) R₀ *
         binomialRowFactor (c / a) R₀ e j) () i := by
   have hx : c / a ≠ 0 := div_ne_zero hc ha
   rw [truncSymPow_apply h, mul_apply, Finset.sum_eq_single ⟨2 * R₀ - i.1, by omega⟩
     (fun k _ hk => by rw [binomialRowFactor, of_apply, ite_eq_right fun e => hk (Fin.ext e), mul_zero]) (by simp),
-    binomialRowFactor, of_apply, ite_eq_left rfl, laurentEvaluation, scale_transfer_props]
+    binomialRowFactor, of_apply, ite_eq_left rfl, laurentEvaluation, rowScale]
   rcases lt_or_ge i.1 j.1 with hij | hij
   · simp [Nat.choose_eq_zero_of_lt hij]
   have e₁ : a ^ (i.1 - j.1) = c ^ ((i : ℤ) - j) * (c / a) ^ ((j : ℤ) - i) := by
@@ -68,9 +68,9 @@ theorem binomial_entry_eq_scaled_product {a c : ℚ} (ha : a ≠ 0) (hc : c ≠ 
   rw [e₁, e₂, e₃]
   field_simp
 
-theorem log_row_scale {a c : ℕ} (ha : 0 < a) (hc : 0 < c) (j : ℕ) : Real.log (scale_transfer_props c (c / a) R₀ e j) =
+theorem log_row_scale {a c : ℕ} (ha : 0 < a) (hc : 0 < c) (j : ℕ) : Real.log (rowScale c (c / a) R₀ e j) =
     e * Real.log 2 + (e - 1 - j) * Real.log c + (j - R₀) * Real.log (c / a) := by
-  rw [scale_transfer_props]
+  rw [rowScale]
   push_cast
   rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity), Real.log_pow,
     Real.log_zpow, Real.log_zpow]
@@ -80,42 +80,42 @@ theorem log_row_scale {a c : ℕ} (ha : 0 < a) (hc : 0 < c) (j : ℕ) : Real.log
 variable (d : DegreeTheory A) {Γ : A.M.Sub (Fin e)}
 
 theorem exists_augmented_height_bound {a c : ℕ} (ha : 0 < a) (hac : a ≤ c) (he : 2 * R₁ ≤ e) (hΓ : A.Generated Γ)
-    (compatibility_of_successive_data : A.isFiniteBasic y)
-    (hy : LocalModels.IsIntegerStep y R₀) (hFixedPair : A.isFiniteBasic z) (le : Γ ≤ scalar_descends y R₀ e)
-    (top : Γ.map (ev_add_taylor (a : ℚ) c (2 * R₁) e) ⊔ LocalModels.jetStepSpace z R₁ = ⊤) {m : ℝ}
-    (hTower : d.rationalVolume (stepTensor y R₀) (laurentEvaluation (c / a) R₀) ≤ y.mean2 * Real.log (c / a) + m) : ∃ q : ℚ, 0 < q ∧
-    d.rationalVolume (blockSum2 Γ (LocalModels.jetStepSpace z R₁)) (fromCols (ev_add_taylor (a : ℚ) c (2 * R₁) e) (q • 1)) -
-        FiniteRankModel.size2 (LocalModels.jetStepSpace z R₁) * Real.log q ≤
-      ∑ j, codimProfile z R₁ j * (e * Real.log 2 + (e - 1 - j) * Real.log c - (R₀ - j - y.mean2) * Real.log (c / a)) -
+    (hFiniteBasicY : A.isFiniteBasic y)
+    (hy : LocalModels.IsIntegerStep y R₀) (hFiniteBasicZ : A.isFiniteBasic z) (le : Γ ≤ coefficientStepSpace y R₀ e)
+    (top : Γ.map (truncatedSymPowMatrix (a : ℚ) c (2 * R₁) e) ⊔ LocalModels.jetStepSpace z R₁ = ⊤) {m : ℝ}
+    (hLaurentAtRatio : d.rationalVolume (stepTensor y R₀) (laurentEvaluation (c / a) R₀) ≤ y.firstMoment * Real.log (c / a) + m) : ∃ q : ℚ, 0 < q ∧
+    d.rationalVolume (blockSum2 Γ (LocalModels.jetStepSpace z R₁)) (fromCols (truncatedSymPowMatrix (a : ℚ) c (2 * R₁) e) (q • 1)) -
+        FiniteRankModel.relativeDimension (LocalModels.jetStepSpace z R₁) * Real.log q ≤
+      ∑ j, codimProfile z R₁ j * (e * Real.log 2 + (e - 1 - j) * Real.log c - (R₀ - j - y.firstMoment) * Real.log (c / a)) -
         d.laurentVolumeCorrection z y R₁ R₀ (c / a) + 2 * R₁ * (m + 3 * sizeLogCost (4 * R₀ + 3)) +
         3 * sizeLogCost ((2 * R₀ + 2) * (2 * R₁) + (e + 2 * R₁)) := by
   have hc : 0 < c := ha.trans_le hac
   have hx : (1 : ℚ) ≤ c / a := (one_le_div (by positivity)).2 (by exact_mod_cast hac)
-  have pos : ∀ j : Fin (2 * R₁), 0 < scale_transfer_props c (c / a) R₀ e j := fun j => by rw [scale_transfer_props]; positivity
-  have hRatioEstimate := map_tower_eq_top hy (x := c / a) (by positivity)
-  obtain ⟨q, hq, hn⟩ := exists_edge_slope_lower_bound (laurentEvaluation (c / a) R₀) pos
+  have pos : ∀ j : Fin (2 * R₁), 0 < rowScale c (c / a) R₀ e j := fun j => by rw [rowScale]; positivity
+  have hLaurentImageTop := map_tower_eq_top hy (x := c / a) (by positivity)
+  obtain ⟨q, hq, hn⟩ := exists_pos_entriesBoundedBy_div (laurentEvaluation (c / a) R₀) pos
   refine ⟨q, hq, ?_⟩
-  have mon := rationalVolume_le_sum_row_volumes d hΓ (generated_of_integral_steps compatibility_of_successive_data
-      R₀) hRatioEstimate (U := fun j : Fin (2 * R₁) => z.step (R₁ - j))
-    (fun j => hFixedPair.2 _) (q := q) (fun j => (pos j).ne') (fun j => binomial_row_factor_bounded_one hx j)
+  have mon := rationalVolume_le_sum_row_volumes d hΓ (generated_of_integral_steps hFiniteBasicY
+      R₀) hLaurentImageTop (U := fun j : Fin (2 * R₁) => z.step (R₁ - j))
+    (fun j => hFiniteBasicZ.2 _) (q := q) (fun j => (pos j).ne') (fun j => binomial_row_factor_bounded_one hx j)
     (fun j => (map_mono2 _ le).trans (map_binomial_row_factor_le hy _ j))
     (binomial_entry_eq_scaled_product (by positivity) (by positivity) he)
     (by rw [map_blockSum_fromCols, map_smul_of_isUnit hq.ne'.isUnit, SubmoduleModel.Sub.map_one2]; exact top)
   have hSumLe := Finset.sum_le_sum fun (j : Fin (2 * R₁)) (_ : j ∈ Finset.univ) =>
-    rationalVolume_scaled_row_bound d (generated_of_integral_steps compatibility_of_successive_data R₀) hRatioEstimate
-        (hFixedPair.2 (R₁ - j)) (pos j) hq (hn j)
+    rationalVolume_scaled_row_bound d (generated_of_integral_steps hFiniteBasicY R₀) hLaurentImageTop
+        (hFiniteBasicZ.2 (R₁ - j)) (pos j) hq (hn j)
   have b : d.laurentVolumeCorrection z y R₁ R₀ (c / a) = ∑ j : Fin (2 * R₁), (d.restrictedVolume (stepTensor y R₀)
       (laurentEvaluation (c / a) R₀)
-      (z.step (R₁ - j)) - (1 - codimProfile z R₁ j) * (y.mean2 * Real.log (c / a))) := by
+      (z.step (R₁ - j)) - (1 - codimProfile z R₁ j) * (y.firstMoment * Real.log (c / a))) := by
     rw [DegreeTheory.laurentVolumeCorrection, sum_Ioc_eq_sum_fin R₁ fun i => d.restrictedVolume (stepTensor y R₀)
         (laurentEvaluation (c / a) R₀) (z.step i) -
-      FiniteRankModel.size2 (z.step i) * (y.mean2 * Real.log |((c / a : ℚ) : ℝ)|), abs_of_pos (by positivity)]
+      FiniteRankModel.relativeDimension (z.step i) * (y.firstMoment * Real.log |((c / a : ℚ) : ℝ)|), abs_of_pos (by positivity)]
     simp only [codimProfile, sub_sub_cancel, Rat.cast_div, Rat.cast_natCast]
   simp only [Fintype.card_fin] at mon hSumLe
   rw [show 2 * (2 * R₀ + 1) + 1 = 4 * R₀ + 3 by ring] at hSumLe
   have count : 2 * R₁ * (m + 3 * sizeLogCost (4 * R₀ + 3)) = ∑ _j : Fin (2 * R₁), (m + 3 * sizeLogCost (4 * R₀ + 3)) := by
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_mul, Nat.cast_two]
-  rw [LocalModels.jetStepSpace, LocalModels.rank_sigmaTensor, Finset.sum_mul, b, count, ← Finset.sum_sub_distrib,
+  rw [LocalModels.jetStepSpace, LocalModels.size_productSub, Finset.sum_mul, b, count, ← Finset.sum_sub_distrib,
       ← Finset.sum_add_distrib,
     sub_le_iff_le_add, add_right_comm, ← Finset.sum_add_distrib]
   refine mon.trans (add_le_add (hSumLe.trans (Finset.sum_le_sum fun j _ => ?_)) le_rfl)

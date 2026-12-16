@@ -19,7 +19,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 def natCoordinate (q l : ℕ) : SampleDomain → ℕ := fun ω => ω (PrimeCoordinates.digitIndex q l)
@@ -133,4 +133,4 @@ theorem approx_triple_norm_le_of_odd {A : ArithmeticModel} {d : DegreeTheory A} 
         (congrArg (adjustFiltration ρ) (reduce_triple_filtration _ v)))).trans_le (dist_approx_triple_le _ (by omega) h hρ v)).trans_eq ?_))
   simp
   ring
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

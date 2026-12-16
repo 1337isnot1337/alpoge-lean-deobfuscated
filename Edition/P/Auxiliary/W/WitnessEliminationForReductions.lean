@@ -1,7 +1,7 @@
 /- Reading edition
-Eliminates determined auxiliary variables from translation-invariant size bounds, builds
-reductions from uniquely determined lifted witnesses, and proves an arithmetic inequality
-combining the resulting size parameters.
+Eliminates determined variables from translation-invariant size bounds and constructs
+exact reductions from lifted witnesses. Under size and parameter bounds, weight-class
+compression and a masked pushforward yield the forward step for pair consistency.
 -/
 
 module
@@ -27,7 +27,7 @@ lemma eliminate_determined_variables {T s : ℕ} {ι B : Type} [Fintype B] {p : 
     Prop} {q : (BinaryVector T → ι → F) → Prop}
     (h : hasTranslationInvariantSize s fun x => indicator2 (p x)) (f : (BinaryVector T → ι → F) → BinaryVector T → B → F)
     (e : ∀ x b, p (fun g => Sum.elim (x g) (b g)) ↔ b = f x ∧ q x) : hasTranslationInvariantSize (card B + s) fun x => indicator2 (q x) :=
-  translated_mono_congr (translated_sum_aux h) le_rfl fun x => (SignedSumProduct.Carry2.sum_indicator_eq_mul _ (e x)).symm
+  translated_mono_congr (translated_sum_aux h) le_rfl fun x => (SignedSumProduct.Carry2.sum_indicator_of_unique _ (e x)).symm
 
 lemma reduction_of_lifted_witness {T s a : ℕ} {ι κ A : Type} [Fintype A] {f : (BinaryVector T → ι → F) →
     LaurentPoly} {g : (BinaryVector T → κ → F) → LaurentPoly}
@@ -73,27 +73,27 @@ lemma pair_consistency_forward_step : ∃ c, ∀ (T W a j k κ : ℕ) (Q J CodeB
     card Q ≤ W → card J ≤ 2 ^ j * a → a ≤ 2 ^ k → 0 < a → κ ≤ j → 2 ^ (T / 2 + 1 + j) ≤ W → W ≤ 2 ^ T →
     T ≤ a * (card CodeBit + card Kv + 1) →
     ∃ (Q₁ J₁ : Type) (_ : Fintype Q₁) (_ : Fintype J₁) (Good : (BinaryVector T × Q × J → F) → Prop)
-      (Z : (BinaryVector T → Q × J × ComplexSubfield CodeBit Kv → F) → BinaryVector T → Q₁ × J₁ × ComplexSubfield CodeBit Kv → F),
+      (Z : (BinaryVector T → Q × J × EntryCoord CodeBit Kv → F) → BinaryVector T → Q₁ × J₁ × EntryCoord CodeBit Kv → F),
       2 ^ κ * card Q₁ ≤ c * (j + 1) ^ 3 * W ∧ card J₁ ≤ c * (j + 1) * 2 ^ κ * a ∧
       (∀ S, wt S ≤ a * W * 2 ^ T → Good S) ∧
       (∀ x, Good (fun p => x p.1 (p.2.1, p.2.2, act2)) → flaggedConsistencyProduct (Z x) =
         ∏ g, ∏ q, if InThresholdInterval a κ (wt fun i => x g (q, i, act2)) then pairConsistencyIndicator fun p => x g (q, p) else 1) ∧
       hasTranslationInvariantSize (c * (j + 1) ^ 5 * 2 ^ j * W * a * (card CodeBit + card Kv + k + 1))
-        fun x : BinaryVector T → Q × J × ComplexSubfield CodeBit Kv ⊕ Q₁ × J₁ × ComplexSubfield CodeBit Kv → F =>
+        fun x : BinaryVector T → Q × J × EntryCoord CodeBit Kv ⊕ Q₁ × J₁ × EntryCoord CodeBit Kv → F =>
           indicator2 (Good (fun p => x p.1 (.inl (p.2.1, p.2.2, act2))) ∧
             (fun g p => x g (.inr p)) = Z fun g p => x g (.inl p)) := by
   obtain ⟨c, H⟩ := exists_weight_class_compression
   obtain ⟨d, D⟩ := exists_bounded_masked_pushforward
-  refine ⟨(d + 1) * (3 * c + 2), fun T W a j k κ Q J CodeBit Kv _ _ _ _ hQ hBound hk a0 hκ hW hW' hT => ?_⟩
-  obtain ⟨J₁, _, Y, hY, y2, hYAux⟩ := H a j k κ J CodeBit Kv hBound hk a0 hκ
-  obtain ⟨Q₁, _, auxData, ν, d1, d2, d3, hDAux⟩ := D T W j κ Q (J₁ × ComplexSubfield CodeBit Kv) hQ hκ hW hW'
+  refine ⟨(d + 1) * (3 * c + 2), fun T W a j k κ Q J CodeBit Kv _ _ _ _ hQ hCardJ hk a0 hκ hW hW' hT => ?_⟩
+  obtain ⟨J₁, _, Y, hCardJ1, y2, hYAux⟩ := H a j k κ J CodeBit Kv hCardJ hk a0 hκ
+  obtain ⟨Q₁, _, goodMask, ν, d1, d2, d3, hDAux⟩ := D T W j κ Q (J₁ × EntryCoord CodeBit Kv) hQ hκ hW hW'
   let fl : (BinaryVector T × Q × J → F) → BinaryVector T × Q → F := fun S p =>
       indicator2 (InThresholdInterval a κ (wt fun i => S (p.1, p.2, i)))
-  let fx : (BinaryVector T → Q × J × ComplexSubfield CodeBit Kv → F) → BinaryVector T × Q → F := fun x =>
+  let fx : (BinaryVector T → Q × J × EntryCoord CodeBit Kv → F) → BinaryVector T × Q → F := fun x =>
       fl fun p => x p.1 (p.2.1, p.2.2, act2)
-  refine ⟨Q₁, J₁, inferInstance, inferInstance, fun S => auxData (fl S),
+  refine ⟨Q₁, J₁, inferInstance, inferInstance, fun S => goodMask (fl S),
     fun x g p => maskedPushforward (fx x) (ν (fx x)) (fun r => Y (fun s => x r.1 (r.2, s)) p.2) (g, p.1),
-    d1.trans (by gcongr; nlinarith), hY.trans (by gcongr; nlinarith), fun S h => d2 _ ?_, fun x h => ?_, ?_⟩
+    d1.trans (by gcongr; nlinarith), hCardJ1.trans (by gcongr; nlinarith), fun S h => d2 _ ?_, fun x h => ?_, ?_⟩
   · rw [mul_assoc] at h ⊢
     exact weightClass_count_bound a0 (by simpa [mul_comm] using hQ) S h
   · rw [flaggedConsistencyProduct, ← Fintype.prod_prod_type', ← Fintype.prod_prod_type']
@@ -103,7 +103,7 @@ lemma pair_consistency_forward_step : ∃ c, ∀ (T W a j k κ : ℕ) (Q J CodeB
     by_cases q : InThresholdInterval a κ (wt fun i => x r.1 (r.2, i, act2))
     · rw [ite_eq_left q, ite_eq_left (bool_indicator_of_true q), y2 _ q]
     · rw [ite_eq_right q, ite_eq_right fun o => q (indicator_eq_one_iff.1 o)]
-  refine local_rules.mono (eliminate_determined_variables (B := Q × (Unit ⊕ J₁ × ComplexSubfield CodeBit Kv))
+  refine local_rules.mono (eliminate_determined_variables (B := Q × (Unit ⊕ J₁ × EntryCoord CodeBit Kv))
       (translated_mono_congr (translated_mul (local_rules.loc (indicator_forall fun q : Q =>
     reindex_vars hYAux (Sum.elim (fun s => .inl (.inl (q, s))) fun s => .inr (q, s))))
     (translated_comp_coordwise (f := fun x => Sum.elim (fun q => x (.inr (q, .inl ()))) fun p =>
@@ -117,9 +117,9 @@ lemma pair_consistency_forward_step : ∃ c, ∀ (T W a j k κ : ℕ) (Q J CodeB
       (and_congr_right ?_)
     rintro rfl
     exact and_congr_right' ⟨fun h => funext₂ fun g p => h g p.1 p.2, fun h g q p => congrFun₂ h g (q, p)⟩
-  · have e : card (ComplexSubfield CodeBit Kv) = 2 + (card CodeBit + card Kv) := by simp [add_assoc]
+  · have e : card (EntryCoord CodeBit Kv) = 2 + (card CodeBit + card Kv) := by simp [add_assoc]
     simp only [Fintype.card_prod, e, Fintype.card_sum (α := Unit),           Fintype.card_unit]
-    exact combined_size_arith_bound hQ (hY.trans (by gcongr)) hT a0 (Nat.two_pow_pos      j)
+    exact combined_size_arith_bound hQ (hCardJ1.trans (by gcongr)) hT a0 (Nat.two_pow_pos      j)
 
 end
 end AuxiliaryTheory.SignedSumProduct.WeightClassCompression

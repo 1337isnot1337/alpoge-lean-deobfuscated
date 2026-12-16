@@ -17,7 +17,7 @@ open E AuxiliaryTheory PrimeLifting
 
 def ExistsFrobeniusDataWithSizes2 : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A), d.DegreeEstimates 2000 → ∀ (n : ℕ) (J t : ℝ) (𝔖 : Finset ℝ), 0 < n →
   10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 ≤ t → t ^ (levelParameter2 n * 530) ≤ J → 5 * (2 * Real.log J + 4) ^ n ≤ √t →
-  (∀ z ∈ 𝔖, t ^ 2 ≤ z ∧ z ≤ 2 * J) → 100 * (n : ℝ) * 𝔖.card ≤ t ^ 3 → ∃ S : FrobeniusData d n, ParameterSet S (levelParameter2 n) J t ∧
+  (∀ z ∈ 𝔖, t ^ 2 ≤ z ∧ z ≤ 2 * J) → 100 * (n : ℝ) * 𝔖.card ≤ t ^ 3 → ∃ S : PrimePowerApproximationData d n, ParameterSet S (levelParameter2 n) J t ∧
     ContainsSpecialLinear2 n (levelParameter2 n) (levelParameter2 n * 530) S.c₀ J t ∧ S.sizes = 𝔖
 def IntermediateScaleBound : Prop := ∀ (n : ℕ) (Q J : ℝ), 0 < n → 1 ≤ Q → (Q * 3 ^ (100 * n ^ 2)) ^ (levelParameter2 n * 530) ≤ J →
   ∃ t : ℝ, Q ≤ t ∧ t ^ (levelParameter2 n * 530) ≤ J ∧ 5 * (2 * Real.log J + 4) ^ n ≤ √t

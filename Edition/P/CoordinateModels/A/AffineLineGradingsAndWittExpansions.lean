@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs gradings from affine lines opposite a coordinate hyperplane and specifies
-polynomial expansions and approximation bounds for Witt vector operators and their
-inverses.
+Builds affineLineGrading and slopeGrading from lines complementary to hyp 1 0.
+Defines upper-triangular wittMonomial expansions and WittOperatorExpansion with
+inverse expansions, commutation, stability, and c / p^D approximations.
 -/
 
 module
@@ -20,45 +20,45 @@ open MetricCone AuxiliaryTheory.PrimeCoordinates
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
 section AffineLineGradings
-variable {p m : ℕ} [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : TorusOrbits m Ω κ)
-theorem TorusOrbits.affine_line_opposite_hyperplane (v : LevelVector p m) : Filtration2.IsOpposite (X.ζ (.span _
+variable {p m : ℕ} [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : EquivariantGaussianEmbedding m Ω κ)
+theorem EquivariantGaussianEmbedding.affine_line_opposite_hyperplane (v : LevelVector p m) : Filtration2.IsOpposite (X.ζ (.span _
     {basisVector 0 + v.erase 0})) (X.ζ (hyp 1 0)) := by
   have c : IsCompl (.span _ {basisVector 0 + v.erase 0}) (hyp (1 : LinearGroup p m) 0) :=
       SupportedCoordinates.is_compl_span_hyp_of_apply_eq_one (by simp)
-  rw [Filtration2.IsOpposite, X.additionLawsExistIff.mod _ _ (.inl (Submodule.fg_span_singleton _))
-      (.inr (SupportedCoordinates.hyp_of_cofinite 0)), c.sup_eq_top,
-    c.inf_eq_bot, X.additionLawsExistIff.top, X.additionLawsExistIff.bot, box_zero]
-def TorusOrbits.affineLineGrading (v : LevelVector p m) : GradingRep Ω := ⟨_, _, X.affine_line_opposite_hyperplane v⟩
-def TorusOrbits.slopeGrading (z : ZMod (p ^ (m + 1))) : GradingRep Ω := X.affineLineGrading (z • basisVector 1)
-theorem TorusOrbits.slope_grading_up (z : ZMod (p ^ (m + 1))) : (X.slopeGrading z).up =
-    X.ζ (linearCombo (basisVector 0 + z • basisVector 1) (m + 1)) := by
-  simp [TorusOrbits.slopeGrading, TorusOrbits.affineLineGrading, linearCombo]
-theorem TorusOrbits.slope_grading_down (z : ZMod (p ^ (m + 1))) : (X.slopeGrading z).down2 = X.ζ (hyp 1 0) := rfl
+  rw [Filtration2.IsOpposite, X.isGaussianEmbedding.mod _ _ (.inl (Submodule.fg_span_singleton _))
+      (.inr (SupportedCoordinates.isCofinite_hyp 0)), c.sup_eq_top,
+    c.inf_eq_bot, X.isGaussianEmbedding.top, X.isGaussianEmbedding.bot, box_zero]
+def EquivariantGaussianEmbedding.affineLineGrading (v : LevelVector p m) : GradingRep Ω := ⟨_, _, X.affine_line_opposite_hyperplane v⟩
+def EquivariantGaussianEmbedding.slopeGrading (z : ZMod (p ^ (m + 1))) : GradingRep Ω := X.affineLineGrading (z • basisVector 1)
+theorem EquivariantGaussianEmbedding.slope_grading_up (z : ZMod (p ^ (m + 1))) : (X.slopeGrading z).up =
+    X.ζ (cyclicSubmodule (basisVector 0 + z • basisVector 1) (m + 1)) := by
+  simp [EquivariantGaussianEmbedding.slopeGrading, EquivariantGaussianEmbedding.affineLineGrading, cyclicSubmodule]
+theorem EquivariantGaussianEmbedding.slope_grading_down (z : ZMod (p ^ (m + 1))) : (X.slopeGrading z).down2 = X.ζ (hyp 1 0) := rfl
 end AffineLineGradings
 
 variable {p n : ℕ}
 def wittMonomial (ξ : WittVector p K) (I : Fin n →₀ ℕ) : K := ∏ j : Fin n, (ξ.coeff j ^ p ^ (n - 1 - j)) ^ I j
 
-structure weightedCoeffBound (N : GradingRep M) (D : ℕ) (f : WittVector p K → Compatibility M) (co : (Fin n →₀ ℕ) →
-    Compatibility M) : Prop where
+structure WittPolyExpansion (N : GradingRep M) (D : ℕ) (f : WittVector p K → EndomorphismAlgebra M) (co : (Fin n →₀ ℕ) →
+    EndomorphismAlgebra M) : Prop where
   zero : co 0 = 1
-  deg : ∀ I a, N.prob p D a * co I = co I * N.prob p D (a + I.degree)
-  up : ∀ ξ a b, b < a → N.prob p D a * f ξ * N.prob p D b = 0
-  poly : ∀ ξ a (k : ℕ), N.prob p D a * f ξ * N.prob p D (a + k) =
-    ∑ I ∈ Finset.finsuppAntidiag Finset.univ k, wittMonomial ξ I • (co I * N.prob p D (a + k))
+  deg : ∀ I a, N.floorProjection p D a * co I = co I * N.floorProjection p D (a + I.degree)
+  up : ∀ ξ a b, b < a → N.floorProjection p D a * f ξ * N.floorProjection p D b = 0
+  poly : ∀ ξ a (k : ℕ), N.floorProjection p D a * f ξ * N.floorProjection p D (a + k) =
+    ∑ I ∈ Finset.finsuppAntidiag Finset.univ k, wittMonomial ξ I • (co I * N.floorProjection p D (a + k))
 
 structure WittOperatorExpansion [Fact p.Prime] (L : ZMod (p ^ n) → GradingRep M) (D : ℕ) (c : ℝ) where
-  U : WittVector p K → (Compatibility M)ˣ
+  U : WittVector p K → (EndomorphismAlgebra M)ˣ
   U_zero : U 0 = 1
-  co : (Fin n →₀ ℕ) → Compatibility M
-  compat10 : (Fin n →₀ ℕ) → Compatibility M
-  blockOfSubmodules : weightedCoeffBound (L 0) D (fun ξ => (U ξ).1) co
-  hInvCoeffBound : weightedCoeffBound (L 0) D (fun ξ => (U ξ)⁻¹.1) compat10
-  stabilizer_proj_eq_of_cond_indep : ∀ φ, (∀ z, (L z).commutesWithCalc φ) → (∀ ξ, Commute φ (U ξ).1) ∧
-      ∀ I, Commute φ (co I) ∧ Commute φ (compat10 I)
-  diagonal_equalizer_stable : ∀ T, (∀ z, (L z).IsCellSplit T) →
-    (∀ ξ, Stab (U ξ).1 T ∧ Stab (U ξ)⁻¹.1 T) ∧ ∀ I, Stab (co I) T ∧ Stab (compat10 I) T
-  valBound2 : ∀ ξ ε, ControlledApprox (unitAction2 ((U ε)⁻¹ * (U ξ)⁻¹ * U (ξ + ε)) • (L 0).up) (L 0).up (c / (p : ℝ) ^ D)
+  co : (Fin n →₀ ℕ) → EndomorphismAlgebra M
+  invCo : (Fin n →₀ ℕ) → EndomorphismAlgebra M
+  polyExpansion : WittPolyExpansion (L 0) D (fun ξ => (U ξ).1) co
+  invExpansion : WittPolyExpansion (L 0) D (fun ξ => (U ξ)⁻¹.1) invCo
+  commute_of_calc : ∀ φ, (∀ z, (L z).commutesWithCalc φ) → (∀ ξ, Commute φ (U ξ).1) ∧
+      ∀ I, Commute φ (co I) ∧ Commute φ (invCo I)
+  operators_stable_of_cellSplit : ∀ T, (∀ z, (L z).IsCellSplit T) →
+    (∀ ξ, Stab (U ξ).1 T ∧ Stab (U ξ)⁻¹.1 T) ∧ ∀ I, Stab (co I) T ∧ Stab (invCo I) T
+  add_defect_approx : ∀ ξ ε, ControlledApprox (unitAction2 ((U ε)⁻¹ * (U ξ)⁻¹ * U (ξ + ε)) • (L 0).up) (L 0).up (c / (p : ℝ) ^ D)
   pt : ∀ z : ℤ, ControlledApprox (unitAction2 (U z) • (L 0).up) (L z).up (c / (p : ℝ) ^ D)
 
 end AuxiliaryTheory.CoordinateModels

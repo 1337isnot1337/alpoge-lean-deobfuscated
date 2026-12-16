@@ -21,11 +21,11 @@ open Filter (Tendsto atTop)
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} (𝔟 : SaturatedFamily M)
 
 theorem invariants_eq_of_values_eq {N : FiniteRankModel.{0} K} {𝔞 : SaturatedFamily N} {𝔟 : SaturatedFamily M} (h : ∀ e,
-    size2 (𝔞.b e) = size2 (𝔟.b e)) :
+    relativeDimension (𝔞.b e) = relativeDimension (𝔟.b e)) :
     𝔞.growthRate = 𝔟.growthRate ∧ (𝔞.HasFiniteDegree ↔ 𝔟.HasFiniteDegree) ∧ 𝔞.degree4 = 𝔟.degree4 := by
   simp only [SaturatedFamily.HasFiniteDegree, SaturatedFamily.degree4, SaturatedFamily.growthRate, h, and_self]
 
-theorem tendsto_value_shift_sub (q : ℕ) : Tendsto (fun e => size2 (𝔟.b (e + q)) - size2 (𝔟.b e)) atTop (𝓝 (q * 𝔟.growthRate)) := by
+theorem tendsto_value_shift_sub (q : ℕ) : Tendsto (fun e => relativeDimension (𝔟.b (e + q)) - relativeDimension (𝔟.b e)) atTop (𝓝 (q * 𝔟.growthRate)) := by
   induction q with
   | zero => simp
   | succ q ih =>
@@ -47,7 +47,7 @@ theorem map_poly_le_truncatedFamily (p : K[X]) (e q : ℕ) : (𝔟.b e).map (mul
   rw [← trunc_mul_mulMatrix le_rfl q, ← SubmoduleModel.Sub.map_map2]
   exact map_mono2 _ (map_poly_le_of_stable 𝔟.sat.mul fun j hj => by omega)
 
-theorem val_truncatedFamily (q : ℕ) : size2 (truncatedFamily 𝔟 q) = q * 𝔟.growthRate := by
+theorem val_truncatedFamily (q : ℕ) : relativeDimension (truncatedFamily 𝔟 q) = q * 𝔟.growthRate := by
   have h := (CompleteValuedLattice.tendsto_val_iSup (L := M.Sub (Fin q)) (monotone_truncated_images 𝔟 q)).comp
       (Filter.tendsto_add_atTop_nat q)
   refine tendsto_nhds_unique (h.congr fun e => ?_) (tendsto_value_shift_sub 𝔟 q)
@@ -84,20 +84,20 @@ theorem coordChange_inv (e : ℕ) : (symPowMatrix g e)⁻¹ = symPowMatrix g⁻�
 theorem comap_coordChange_eq_map_inv {e : ℕ} (A : M.Sub (Fin e)) : A.comap2 (symPowMatrix g e) = A.map (symPowMatrix g⁻¹ e) := by
   rw [comap_eq_map_inv_of_det_ne_zero (det_symPowMatrix_ne_zero hg e), coordChange_inv hg]
 
-theorem isSaturated_comap_coordChange : StructuralData.IsSaturated2 fun e => (𝔟.b e).comap2 (symPowMatrix g e) := by
+theorem isSaturated_comap_coordChange : GradedSubspaceFamily.IsSaturated2 fun e => (𝔟.b e).comap2 (symPowMatrix g e) := by
   simp only [comap_coordChange_eq_map_inv hg]
   simpa using 𝔟.sat.changeCoordinates (Matrix.GeneralLinearGroup.mkOfDetNeZero g hg)⁻¹
 
 def chart2 : SaturatedFamily M := ⟨_, isSaturated_comap_coordChange 𝔟 hg⟩
 
-theorem jet_eq_truncatedFamily_split (q : ℕ) : 𝔟.jets g q = truncatedFamily (chart2 𝔟 hg) q := rfl
+theorem jet_eq_truncatedFamily_chart (q : ℕ) : 𝔟.jets g q = truncatedFamily (chart2 𝔟 hg) q := rfl
 
-theorem rank_split : (chart2 𝔟 hg).growthRate = 𝔟.growthRate :=
+theorem growthRate_chart : (chart2 𝔟 hg).growthRate = 𝔟.growthRate :=
   (invariants_eq_of_values_eq fun e => (dim_map_of_comap_bot (comap_bot_of_det_ne_zero (det_symPowMatrix_ne_zero hg e)) _).symm.trans
-    (congrArg size2 (map_comap_of_det_ne_zero (det_symPowMatrix_ne_zero hg e) _))).1
+    (congrArg relativeDimension (map_comap_of_det_ne_zero (det_symPowMatrix_ne_zero hg e) _))).1
 
-theorem val_jet (q : ℕ) : size2 (𝔟.jets g q) = q * 𝔟.growthRate := by rw [jet_eq_truncatedFamily_split 𝔟 hg,
-    val_truncatedFamily, rank_split]
+theorem val_jet (q : ℕ) : relativeDimension (𝔟.jets g q) = q * 𝔟.growthRate := by rw [jet_eq_truncatedFamily_chart 𝔟 hg,
+    val_truncatedFamily, growthRate_chart]
 
 theorem map_jet_eq_comap_map_trunc (q : ℕ) {e : ℕ} (A : M.Sub (Fin e)) :
     A.map (truncInvSymPow g q e) = (A.comap2 (symPowMatrix g e)).map (trunc K q e) := by
@@ -127,7 +127,7 @@ omit hg in
 theorem map_const_product_le {m n : ℕ} (t : Matrix (Fin m) (Fin n) K) (S : M.Sub Unit) :
     (productSub fun _ => S).map t ≤ productSub fun _ => S := by
   have h : ∀ n, (productSub fun _ : Fin n => S) = S.pow (Fin n) := fun n =>
-    ext2 fun x => (mem_sigmaTensor_iff _ x).trans mem_step_iff_fixed.symm
+    ext2 fun x => (mem_productSub_iff _ x).trans mem_pow.symm
   rw [h, h]
   exact map_pow_le t S
 
@@ -135,7 +135,7 @@ theorem jet_const (S : M.Sub Unit) (q : ℕ) : (SaturatedFamily.const S).jets g 
   refine eq_of_le_of_dim_le2 (iSup_le fun e => ?_) ?_
   · rw [← map_jet_eq_comap_map_trunc hg]
     exact map_const_product_le _ S
-  · simp [rank_sigmaTensor, val_jet _ hg, SaturatedFamily.growthRate_const]
+  · simp [size_productSub, val_jet _ hg, SaturatedFamily.growthRate_const]
 
 end PolynomialTruncation
 end LocalModels

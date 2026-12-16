@@ -88,12 +88,12 @@ def boundedRowTransition : Prop := ∀ g M, Lw g M → ∀ r (T : CoordinateFami
   (∀ o, mul_le_shifted_ack_pow κ o = a o ∧ O.valuation (MixedShimura2.co M T (some o, c (some o)) / MixedShimura2.co M T (none, c none)) = O.valuation (π : ℂ) ^ a o) →
     toSubmodule2 0 0 0 κ ∈ MixedShimura2.partner T
 def SmallSubSpecialStatement : Prop := ∀ g r, ∃ c : ℕ, ∀ (X : ℝ) (𝔲 : Sub r), depth4 𝔲 → ∀ T ∈ siegelBlockMatrices g r, isSpecialUpTo X T → hasSmallSubSpecial 𝔲 (⌊(X + 2) ^ c⌋₊) T
-def DimensionReductionStatement : Prop := ∀ g, FrobeniusData fun M => ∀ r, ∃ c : ℕ, ∀ (X : ℝ) (T : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] y, 2 ≤ X →
+def DimensionReductionStatement : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r, ∃ c : ℕ, ∀ (X : ℝ) (T : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] y, 2 ≤ X →
   specializationData4 M T k y → isSpecialUpTo X T → ∃ g₀ < g, ∃ (T₀ : CoordinateFamily (g₀ + r)) (uPrime2 : Sub r) (k₀ : ComplexSubfield) (_ : NumberField k₀) (y₀ : _ → k₀), k ≤ k₀ ∧
     (Module.finrank ℚ k₀ : ℝ) ≤ X ^ c * Module.finrank ℚ k ∧ specializationData4 M T₀ k₀ y₀ ∧ ht y₀ ≤ X ^ c * (ht y + 1) ∧ depth4 uPrime2 ∧
     ∀ (σ : ℂ ≃+* ℂ) T' baseTwin 𝔲 (Y : ℝ), depth4 𝔲 → σ (Special2.seq2 M) = Special2.seq2 M → F.GaloisRelated (siegelBlockMatrices g r) (MixedShimura2.co M) σ T T' →
       F.GaloisRelated (siegelBlockMatrices g₀ r) (MixedShimura2.co M) σ T₀ baseTwin → smallAdmissibleCorrespondence (𝔲 ⊔ uPrime2) Y baseTwin T₀ → smallAdmissibleCorrespondence 𝔲 ((X + Y) ^ c) T' T
-def LatticeModel : Prop := ∀ g, FrobeniusData (Lw g)
+def LatticeModel : Prop := ∀ g, EventuallyOnPositiveMultiples (Lw g)
 def MaximalThetaPlaceAssembly : Prop := LatticeModel → WeightedTensor → boundedRowTransition → hBOne → isBoundedMeasurable2 → MixedCoordinateStatement → MumfordTateAlgebraStatement → UnipotentDecompositionStatement → ProductCompatibilityStatement → IntegerSolutionBoundStatement → NonsplitPlaceCountStatement → MaximalThetaPlaceCountStatement
 def UniformLevelExistenceAssembly : Prop := LatticeModel → WeightedTensor → GaloisTransportExists → unipotentGrowth → SmallSubSpecialStatement → DimensionReductionStatement → MaximalThetaPlaceCountStatement → SpecialOrSmallPlaces → UniformLevelExistenceCondition
 end MixedShimura2.Special2

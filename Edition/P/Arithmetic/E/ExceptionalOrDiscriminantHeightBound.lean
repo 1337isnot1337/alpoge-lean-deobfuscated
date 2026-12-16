@@ -66,7 +66,7 @@ theorem exceptional_or_height_bound {G G' : ℕ → ℕ}
     rcases Finset.mem_union.mp ha with ha | ha
     · exact alg_of_size_mono2 (by omega) (hnAux.2 a ha)
     · exact alg_of_size_mono2 (by omega) (hFrameMid.2 a ha)
-  obtain ⟨h, hSizeBound, formHeight, hHSpec⟩ := hSpecDomain E _ (Fin (P.M + 1)) P.x (mappedFamily ∪ frameData) hEmbed P.auxProof hUnionCtrl
+  obtain ⟨h, hSizeBound, formHeight, hHSpec⟩ := hSpecDomain E _ (Fin (P.M + 1)) P.x (mappedFamily ∪ frameData) hEmbed P.coordinatesGenerateField hUnionCtrl
   by_cases hyh : aeval y h = 0
   · obtain ⟨H, hHNonneg, hEntropyB, hEstimate⟩ :=
       hBox14.2.2.2.2.2.2.2.2.1 E (G (G g + G (G g))) (Fin (P.M + 1)) P.x T h rfl

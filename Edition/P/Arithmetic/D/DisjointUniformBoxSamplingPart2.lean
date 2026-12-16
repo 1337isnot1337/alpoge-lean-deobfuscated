@@ -11,7 +11,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.CoordIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E
 
 open Classical in
 theorem map_box_int_cast_eq_pi {τ : Type} [Fintype τ] {w : τ → ℝ} {E : SampleDomain → ∀ β, PiMeasureBox.box (w β)}

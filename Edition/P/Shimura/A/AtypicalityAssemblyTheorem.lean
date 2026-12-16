@@ -14,7 +14,7 @@ open PureShimura2 MixedDatum MixedShimura2
 
 theorem uniform_family_holds : FinalLiftAssembly := by
   intro co hAux wz ar em hDerivBound6 _ _ hDerivAux13 S sp hSpecial8 g
-  refine FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (FrobeniusData.conj2 (wz S g) (ar S g)) (em S g)) (FrobeniusData.conj2 (FrobeniusData.conj2 (hDerivBound6 g) (hDerivAux13 g)) (FrobeniusData.conj2 (sp g) (hSpecial8 g)))) ?_
+  refine EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (wz S g) (ar S g)) (em S g)) (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (hDerivBound6 g) (hDerivAux13 g)) (EventuallyOnPositiveMultiples.conj2 (sp g) (hSpecial8 g)))) ?_
   rintro M M0 ⟨⟨⟨wz, ar⟩, em⟩, ⟨hDerivBound6, hDerivAux13⟩, sp, hSpecial8⟩ r 𝔲 𝒟 h3 B
   have f : ∀ a : LayeredIndex g M, Nonempty (QuasiperiodicLift S a) := fun a => by
     have b := ((S.C a.B.D).base M M0 h3).1

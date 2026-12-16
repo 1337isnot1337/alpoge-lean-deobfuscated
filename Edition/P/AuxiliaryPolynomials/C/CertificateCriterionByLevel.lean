@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes the certificate criterion by using the constant polynomial for levels below
-three and applying the auxiliary polynomial and elimination hypotheses at higher levels.
+Proves certificateReduction assuming harmonic balance, auxiliary polynomial, and
+elimination. Uses 1 for l < 3 and transfers weight and vanishing bounds via derivatives.
 -/
 
 import P.AuxiliaryPolynomials.W.WittPolynomialCertificateChain
@@ -12,13 +12,13 @@ open AuxiliaryTheory.CoordinateModels.WittPolynomials
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {m : ℕ}
 
 private theorem mem_vanishing_of_le {P : CoordPolynomial K (constantDepth 2 (m + 1))} {v : Fin 3} {e : ℕ} {g g' : ℝ}
-    (hP : P ∈ vanishingConditions p K m v e g) (hg : g' ≤ g) : P ∈ vanishingConditions p K m v e g' :=
-  mem_vanishingConditions_iff.2 fun I => (mem_restrictSupport_iff _).2 fun _ ha =>
-    (sub_le_sub_right hg _).trans ((mem_restrictSupport_iff _).1 (mem_vanishingConditions_iff.1 hP I) ha)
+    (hP : P ∈ localVanishingSpace p K m v e g) (hg : g' ≤ g) : P ∈ localVanishingSpace p K m v e g' :=
+  mem_local_jet_space_iff.2 fun I => (mem_restrictSupport_iff _).2 fun _ ha =>
+    (sub_le_sub_right hg _).trans ((mem_restrictSupport_iff _).1 (mem_local_jet_space_iff.1 hP I) ha)
 
 private theorem mem_vanishing_of_nonpos (P : CoordPolynomial K (constantDepth 2 (m + 1))) {v : Fin 3} {e : ℕ} {g : ℝ}
-    (hg : g ≤ 0) : P ∈ vanishingConditions p K m v e g :=
-  mem_vanishingConditions_iff.2 fun I => (mem_restrictSupport_iff _).2 fun _ _ =>
+    (hg : g ≤ 0) : P ∈ localVanishingSpace p K m v e g :=
+  mem_local_jet_space_iff.2 fun I => (mem_restrictSupport_iff _).2 fun _ _ =>
     (sub_nonpos.2 (hg.trans (mul_nonneg (by positivity)
       (indexWeight_nonneg (fun _ => zero_le_one) I)))).trans (by positivity)
 
@@ -29,7 +29,7 @@ private theorem one_mem_weight_at_most_of_nonneg {ω : Fin 2 → ℝ} {γ : ℝ}
   subst ha
   simpa [indexWeight] using hγ
 
-private theorem bounded_conclusion_of_level_lt_three {l : ℕ} (hl : l < 3) (k : ℕ) :
+private theorem auxiliaryPolynomialExists_of_level_lt_three {l : ℕ} (hl : l < 3) (k : ℕ) :
     HeightElimination.auxiliaryPolynomialExists 4 l k (certificateDegreeAtLevel l) := by
   intro p _ K _ _ _ r _ _
   refine ⟨1, 0, one_ne_zero, isHomogeneous_one _ _, Nat.zero_le _, ?_⟩
@@ -45,7 +45,7 @@ private theorem bounded_conclusion_of_level_lt_three {l : ℕ} (hl : l < 3) (k :
 theorem eliminationToCertificates : certificateReduction := by
   intro hExplicitHarmonicBound aux elim l
   by_cases hl : l < 3
-  · exact bounded_conclusion_of_level_lt_three hl _
+  · exact auxiliaryPolynomialExists_of_level_lt_three hl _
   obtain ⟨h, rfl⟩ : ∃ h, l = h + 3 := ⟨l - 3, by omega⟩
   have hShiftEqPow : certificateDepth (h + 3) = 2 ^ h := by simp [certificateDepth]
   intro p _ K _ _ _ r hr hκ
@@ -58,7 +58,7 @@ theorem eliminationToCertificates : certificateReduction := by
   have hLogRatioPos : (0 : ℝ) < 4 * t / Real.log 2 := by
     have : (0 : ℝ) < t := by exact_mod_cast (show 0 < t by omega)
     exact div_pos (by positivity) (Real.log_pos one_lt_two)
-  obtain ⟨P, hP0, hPN, hPdeg, hVanishingAwayFromP⟩ := aux p K (2 ^ h) _ _ _ _ hLogRatioPos hOneLePow (by omega) hHarmonicBalance
+  obtain ⟨P, hP0, hPN, hPdeg, hVanishingOfNotDvd⟩ := aux p K (2 ^ h) _ _ _ _ hLogRatioPos hOneLePow (by omega) hHarmonicBalance
   have hN : 8 * t * (h + 3) + 17 * t = ambientDegree (h + 3) := by
     rw [ambientDegree, hShiftEqPow, ← ht]; ring
   rw [hN] at hPN
@@ -69,16 +69,16 @@ theorem eliminationToCertificates : certificateReduction := by
   rintro _ ⟨I, hIAdm, A, hA, rfl⟩
   refine ⟨_, mem_auxiliary_space_iff.2 ⟨fun j => ?_, fun v e he hELeR => ?_⟩, A, hA, rfl⟩
   ·
-    have hIndexWeightBound := deriv_mem_weightedDegLe I (hPdeg j)
+    have hDerivWeightMem := deriv_mem_weightedDegLe I (hPdeg j)
     have hI0 : 0 ≤ indexWeight p (indicatorWeight2 {j}) I :=
       indexWeight_nonneg (fun l => by unfold indicatorWeight2; split_ifs <;> norm_num) I
-    refine mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hIndexWeightBound a ha).trans ?_
+    refine mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hDerivWeightMem a ha).trans ?_
     have hsub : ((8 * t * (h + 3) + 17 * t : ℕ) : ℝ) - ((4 * t * (h + 3) : ℕ) : ℝ) - (t : ℝ) =
         ((8 * (2 ^ h + 1) ^ 2 : ℕ) : ℝ) * (((h + 3 : ℕ) : ℝ) + ((4 : ℕ) : ℝ)) := by
       subst ht; push_cast; ring
     linarith
   · have hp : ¬ p ∣ e := Nat.not_dvd_of_pos_of_lt he (hELeR.trans_lt hr)
-    refine mem_vanishing_of_le (derivative_vanishingConditions (hVanishingAwayFromP v e hp) I) ?_
+    refine mem_vanishing_of_le (diff_mem_local_jet_space (hVanishingOfNotDvd v e hp) I) ?_
     have hD : ((4 * t * (h + 3) : ℕ) : ℝ) =
         ((8 * (2 ^ h + 1) ^ 2 : ℕ) : ℝ) * ((h + 3 : ℕ) : ℝ) := by
       subst ht; push_cast; ring

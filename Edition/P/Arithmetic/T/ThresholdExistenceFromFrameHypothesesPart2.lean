@@ -8,7 +8,7 @@ import P.Arithmetic.D.DimensionComparisonAndRuleTransferPart2
 
 noncomputable section
 namespace ArithmeticCore.G
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 
 theorem thresholds_of_instance_condition (h : ∀ T : RuleSystem, T.WellFormed → SequenceHasSuitablePrime T) : gradeExposedConj := by
   intro T hT

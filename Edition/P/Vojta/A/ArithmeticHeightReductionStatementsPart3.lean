@@ -65,7 +65,7 @@ def pairEquationAndDerivativeBounds : Prop := ∀ (g : ℕ) (P : Pair) (T : Fin 
   (∀ b, ∃ R : MvPolynomial (Option (Fin P.n)) ℤ, Bounded2 ((g + 1) ^ 2) R ∧
     aeval (fun o : Option (Fin P.n) => o.elim (P.x b) (P.x ∘ T)) R = 0 ∧
     aeval (fun o : Option (Fin P.n) => o.elim (P.x b) (P.x ∘ T)) (pderiv none R) ≠ 0) ∧
-  (IsAdmissiblePair2 P T → (∀ u j, QuotOfSize2 g P.x u → QuotOfSize2 (G g) P.x (P.shiftDerivation j u)) ∧
+  (IsAdmissiblePair2 P T → (∀ u j, QuotOfSize2 g P.x u → QuotOfSize2 (G g) P.x (P.basisOfQDerivations j u)) ∧
     ∀ u, (∀ i, QuotOfSize2 g P.x (u i)) → QuotOfSize2 (G g) P.x (P.logJacobian2 u))
 
 def periodLogJacobianReduction : Prop := ∀ (g : ℕ) (P : Pair) (T : Fin P.n → Fin (P.M + 1)) (m k N : ℕ) (f : Fin N → P.K)

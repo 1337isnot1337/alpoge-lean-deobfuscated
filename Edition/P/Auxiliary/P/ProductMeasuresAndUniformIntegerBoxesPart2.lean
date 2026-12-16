@@ -13,7 +13,7 @@ public import P.Auxiliary.U.UltrafilterProcessLawFramework
 open Filter Topology MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators ENNReal
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.PiMeasureBox
+namespace AuxiliaryTheory.GrowthScaleModels.PiMeasureBox
 
 section Pi
 variable {α : Type} [MeasurableSpace α] {σ τ : Type} [Fintype σ] [Fintype τ]
@@ -145,4 +145,4 @@ theorem box_measure_outside_zero (z : ℝ) : box_estimate_of_components z {x | R
 
 end Box
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.PiMeasureBox
+end AuxiliaryTheory.GrowthScaleModels.PiMeasureBox

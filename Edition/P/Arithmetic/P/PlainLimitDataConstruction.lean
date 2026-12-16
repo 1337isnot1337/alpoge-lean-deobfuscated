@@ -9,7 +9,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.Setup2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone AuxiliaryTheory.CoordinateModels.FrameApproximation
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone AuxiliaryTheory.CoordinateModels.FrameApproximation
 
 theorem exists_plain_limit_data : plainLimitDataFromFrameLifts := by
   classical
@@ -45,11 +45,11 @@ theorem exists_plain_limit_data : plainLimitDataFromFrameLifts := by
     have hJSqLe : J ^ 2 ≤ J ^ 10 := pow_le_pow_right₀ (by linarith) (by norm_num)
     nlinarith
   choose ζ' frameApproximation using fun (P : Nat.Primes) (h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10) =>
-    exists_frame_approx_of_density (hKN P h.1 h.2).2 hη.le (scales_nonempty h0 h1 hη hEtaBound hL small)
-      (scale_windows_subset_interior h0 h1 hη hEtaBound low (high.trans h.1)) (scales_card_mul_variance_le_two h0 h1 hη hEtaBound) (lam := ceilLogPow b J)
+    exists_frame_approx (hKN P h.1 h.2).2 hη.le (scales_nonempty h0 h1 hη hEtaBound hL small)
+      (scale_windows_subset_interior h0 h1 hη hEtaBound low (high.trans h.1)) (scales_card_mul_windowLogWidth_le_two h0 h1 hη hEtaBound) (lam := ceilLogPow b J)
       fun l hl => (mem l hl).2.trans log_pow_le_ceil
   let ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n := fun P =>
-    if h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10 then schemeTensor (𝒥 P h.1 h.2) else fun _ _ => 0
+    if h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10 then combinationFromSystem (𝒥 P h.1 h.2) else fun _ _ => 0
   let localData : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n := fun P =>
     if h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10 then ζ' P h else fun _ _ => 0
   have hData : ScaleHypotheses d b C J Λ ζ := ⟨hLogJThree, fun l hl => ⟨pos l hl, (mem l hl).2⟩,

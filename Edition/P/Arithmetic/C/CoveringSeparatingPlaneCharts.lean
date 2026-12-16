@@ -43,7 +43,7 @@ private theorem aeval_integral_and_residue (P : Place2 k L) {x : L} (hx : P.1 x 
     exact ⟨(map_mul P.1 _ _).trans_le (mul_le_one' h.1 hx), by rw [P.ev_mul h.1 hx, h.2]⟩
 
 private theorem stage_not_le_sub_point (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n)
-    (P : Place2 k L) : ¬combinedStageValue A ≤ combinedStageValue (A - point2 P) := by
+    (P : Place2 k L) : ¬riemannRochSpace A ≤ riemannRochSpace (A - point2 P) := by
   intro h
   have h₁ := riemann_roch_eq_of_degree_ge (D := A) (by omega)
   have h₂ := riemann_roch_eq_of_degree_ge (D := A - point2 P) (by rw [map_sub, Finsupp.degree_single]; omega)
@@ -52,9 +52,9 @@ private theorem stage_not_le_sub_point (hA : A.degree = n) (hg : 2 * genus2 k L 
   omega
 
 private theorem exists_linear_form_attaining_bounds (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n)
-    (hc : NonzeroNatCastsThrough k c) (he : Submodule.span k (Set.range e) = combinedStageValue A) (T : Finset (Place2 k L))
+    (hc : NonzeroNatCastsThrough k c) (he : Submodule.span k (Set.range e) = riemannRochSpace A) (T : Finset (Place2 k L))
     (hT : T.card ≤ c) : ∃ la : io → Fin (c + 1), ∀ P ∈ T, AttainsDivisorBound A (evalLinearForm e la) P := by
-  obtain ⟨la, hla⟩ := exists_evalLinearForm_avoiding hc e T hT (fun P => combinedStageValue (A - point2 P)) fun P _ => by
+  obtain ⟨la, hla⟩ := exists_evalLinearForm_avoiding hc e T hT (fun P => riemannRochSpace (A - point2 P)) fun P _ => by
     rw [he]
     exact stage_not_le_sub_point hA hg P
   exact ⟨la, fun P hP => (nonvanishing_iff_not_mem_sub_point (he ▸ evalLinearForm_mem_span e la)).2 (hla P hP)⟩
@@ -67,7 +67,7 @@ private theorem eval_linear_triple_mk (weights20 la₁ la₂ : io → Fin (c + 1
 
 theorem exists_separating_chart_on_finset {n₀ : ℕ} (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n)
     (hc : NonzeroNatCastsThrough k c) (hn₀ : 1 ≤ n₀) (hSizeLe27 : n₀ * n + n ≤ c)
-    (he : Submodule.span k (Set.range e) = combinedStageValue A) (T : Finset (Place2 k L)) (hcard : T.card ≤ n₀) :
+    (he : Submodule.span k (Set.range e) = riemannRochSpace A) (T : Finset (Place2 k L)) (hcard : T.card ≤ n₀) :
     ∃ (la : Fin 3 → io → Fin (c + 1)) (G : k[X][Y]), IsSeparatingPlaneChart A (evalLinearTriple e la) G ∧
       ∀ P ∈ T, IsRegularChartAt (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) G P := by
   classical
@@ -86,7 +86,7 @@ theorem exists_separating_chart_on_finset {n₀ : ℕ} (hA : A.degree = n) (hg :
   exact hCard27 P (hsub hP)
 
 theorem exists_chart_simple_zero_divisor (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n)
-    (hc : NonzeroNatCastsThrough k c) (hSizeLe27 : 8 * n ^ 4 ≤ c) (he : Submodule.span k (Set.range e) = combinedStageValue A) :
+    (hc : NonzeroNatCastsThrough k c) (hSizeLe27 : 8 * n ^ 4 ≤ c) (he : Submodule.span k (Set.range e) = riemannRochSpace A) :
     ∃ (la : Fin 3 → io → Fin (c + 1)) (G : k[X][Y]), IsSeparatingPlaneChart A (evalLinearTriple e la) G ∧
       ∀ P, P.ord2 (evalLinearTriple e la 0) + A P ≤ 1 := by
   classical
@@ -177,7 +177,7 @@ theorem exists_chart_simple_zero_divisor (hA : A.degree = n) (hg : 2 * genus2 k 
 
 theorem IsSeparatingPlaneChart.exists_chart_covering_resultant_locus {s : Fin 3 → L} {G : k[X][Y]} (h : IsSeparatingPlaneChart A s G)
     (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n) (hc : NonzeroNatCastsThrough k c) (hSizeLe27 : 8 * n ^ 4 ≤ c)
-    (he : Submodule.span k (Set.range e) = combinedStageValue A) :
+    (he : Submodule.span k (Set.range e) = riemannRochSpace A) :
     ∃ (la : Fin 3 → io → Fin (c + 1)) (G' : k[X][Y]), IsSeparatingPlaneChart A (evalLinearTriple e la) G' ∧
       ∀ P : Place2 k L, (P.1 (chartX s) ≤ 1 ∧ P.1 (aeval (chartX s) (derivativeResultant2 n G)) = 1) ∨
         IsRegularChartAt (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) G' P := by
@@ -196,7 +196,7 @@ theorem IsSeparatingPlaneChart.exists_chart_covering_resultant_locus {s : Fin 3 
     intro r
     have hfac : s 1 - algebraMap k L r * s 0 = (chartX s - algebraMap k L r) * s 0 := by
       rw [sub_mul, chartX, div_mul_cancel₀ _ hs0]
-    have hmem : s 1 - algebraMap k L r * s 0 ∈ combinedStageValue A := by
+    have hmem : s 1 - algebraMap k L r * s 0 ∈ riemannRochSpace A := by
       rw [← Algebra.smul_def]
       exact sub_mem (h.mem 1) (Submodule.smul_mem _ r (h.mem 0))
     have hxr : chartX s - algebraMap k L r ≠ 0 := fun h' =>
@@ -232,7 +232,7 @@ theorem IsSeparatingPlaneChart.exists_chart_covering_resultant_locus {s : Fin 3 
       Multiset.mem_toFinset.2 ((mem_roots hResultantNeZero).2 hr), (hExistsZ _).2 P hx (P.valuation_sub_ev_lt_one hx)⟩)
 
 theorem exists_covering_separating_charts (hA : A.degree = n) (hg : 2 * genus2 k L + 1 ≤ n) (hc : NonzeroNatCastsThrough k c)
-    (hSizeLe27 : 8 * n ^ 4 ≤ c) (he : Submodule.span k (Set.range e) = combinedStageValue A) :
+    (hSizeLe27 : 8 * n ^ 4 ≤ c) (he : Submodule.span k (Set.range e) = riemannRochSpace A) :
     ∃ (la la' : Fin 3 → io → Fin (c + 1)) (G G' : k[X][Y]), IsSeparatingPlaneChart A (evalLinearTriple e la) G ∧
       IsSeparatingPlaneChart A (evalLinearTriple e la') G' ∧ (∀ P, P.ord2 (evalLinearTriple e la 0) + A P ≤ 1) ∧
       (∀ P : Place2 k L, (P.1 (chartX (evalLinearTriple e la)) ≤ 1 ∧

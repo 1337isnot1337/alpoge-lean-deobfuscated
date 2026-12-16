@@ -107,7 +107,7 @@ def chartWeightCountingInequality : Prop := ∀ (p : ℕ) [Fact p.Prime] (s l y 
 
 def boundedWittJacobianInversion : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (s m g : ℕ)
   (f : Fin s → MvPolynomial (Fin s) (WittVector p K)), (∀ i, (f i).totalDegree ≤ g) →
-  ∃ η : Fin s × Fin m → Construction6.WittChartPoly (MvPolynomial (Fin s) K) s m, (∀ v, WeightedDegeneration
+  ∃ η : Fin s × Fin m → Construction6.WittChartPoly (MvPolynomial (Fin s) K) s m, (∀ v, WeightedDegreeAtMost
       (Construction6.chartLevelWeight p) (Construction6.chartLevelWeight p v) (η v) ∧
       ∀ b, ((η v).coeff b).totalDegree ≤ 4 * (s + 1) * (g + 1) * Construction6.chartLevelWeight p v) ∧
     ∀ (A : Type) [CommRing A] [Algebra K A] (x : CoordinateFamily p (Fin s) A) (v : Fin s × Fin m),
@@ -266,8 +266,8 @@ def chartWeightTailBounds (p : ℕ) [Fact p.Prime] : Prop := ∀ (s l : ℕ), 2 
 def wittPowerSubstitutionProperties (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] : Prop :=
   ∀ (s m : ℕ) (R : Type) [CommRing R] [Algebra K R] (e : Fin s → ℤ) (i₀ : Fin s)
     (Q : Construction6.WittChartPoly R s m),
-    (∀ N, WeightedDegeneration (Construction6.chartLevelWeight p) N Q →
-        WeightedDegeneration (Construction6.chartLevelWeight p) N (Construction6.wittMonomialSubstitution p R m e i₀ Q)) ∧
+    (∀ N, WeightedDegreeAtMost (Construction6.chartLevelWeight p) N Q →
+        WeightedDegreeAtMost (Construction6.chartLevelWeight p) N (Construction6.wittMonomialSubstitution p R m e i₀ Q)) ∧
       (∀ V : Submodule K R, (∀ b, Q.coeff b ∈ V) →
         ∀ b, (Construction6.wittMonomialSubstitution p R m e i₀ Q).coeff b ∈ V) ∧
       ∀ (A : Type) [CommRing A] (f : R →+* A) (v' : Fin s × Fin m → A),

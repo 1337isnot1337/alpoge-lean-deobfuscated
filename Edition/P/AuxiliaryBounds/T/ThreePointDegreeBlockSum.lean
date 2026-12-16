@@ -8,9 +8,9 @@ module
 public import P.AuxiliaryBounds.G.GenericFiberInterpolationProperties
 public import P.Auxiliary.F.FourPointTripleNormInequality
 
-namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm
-export _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm (degree_blockSum_ge)
-end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels
+export _root_.AuxiliaryTheory.GrowthScaleModels (degree_blockSum_ge)
+end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels
 namespace AuxiliaryTheory.AuxiliaryBounds
 end AuxiliaryTheory.AuxiliaryBounds
 open AuxiliaryTheory.AuxiliaryBounds
@@ -20,8 +20,8 @@ open AuxiliaryTheory.AuxiliaryBounds
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm.TripleFiltration
-open _root_.AuxiliaryTheory _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels.TripleFiltration
+open _root_.AuxiliaryTheory _root_.AuxiliaryTheory.GrowthScaleModels
 open MetricCone AuxiliaryTheory.PrimeCoordinates
 open _root_.AuxiliaryTheory.PrimeCoordinates
 variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} (p : ℕ) [Fact p.Prime] [CharP K p] [PerfectRing K p]
@@ -107,4 +107,4 @@ theorem norm_sq_blockSum_pairwise {x₁ x₂ x₃ y₁ y₂ y₃ : M.F} (o₁ : 
   push_cast
   ring
 
-end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm.TripleFiltration
+end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels.TripleFiltration

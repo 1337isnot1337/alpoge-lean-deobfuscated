@@ -118,8 +118,8 @@ structure RestrictsWithDiagonal (I : BoundedIndexData g M m) (c₀ : LayeredInde
   sep : ∀ (σ : L ≃ₐ[baseKernel T] L) i, σ (ξ i) ≠ ξ i → ∃ b ∈ integralClosureSubring T, ∃ k : ℕ, (σ (ξ i) - ξ i) * b = (T 0 * intPolyEval T J) ^ k
 end
 
-def FrobeniusCharacterization : Prop := ∀ g, FrobeniusData fun M => ∃ 𝒯, GradingRep g M 𝒯 ∧ ∀ T, T ∈ 𝒯 ↔ IsCharacteristicCover T
-def ThetaRatioHeightBound : Prop := ∀ g, FrobeniusData fun M => ∃ A B : ℕ, ∀ (τ : CoordinateFamily g) (k : ComplexSubfield) [NumberField k] (c₀ : LayeredIndex g M) (y : LayeredIndex g M → k),
+def FrobeniusCharacterization : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ 𝒯, GradingRep g M 𝒯 ∧ ∀ T, T ∈ 𝒯 ↔ IsCharacteristicCover T
+def ThetaRatioHeightBound : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ A B : ℕ, ∀ (τ : CoordinateFamily g) (k : ComplexSubfield) [NumberField k] (c₀ : LayeredIndex g M) (y : LayeredIndex g M → k),
   Support2 M k τ → bound_of_combined_polynomial_families M τ c₀ ≠ 0 → (∀ c, (y c : ℂ) = ratio_const_of_sq_eq M c₀ τ c) →
     Height.logHeight y ≤ A * (Module.finrank ℚ k : ℝ) ^ B * (1 + Real.log |(NumberField.discr k : ℝ)|)
 def PrimeSumHeightBound2 : Prop := ∀ g M, logT g M → ∃ c : ℕ, ∀ (τ : CoordinateFamily g) (k : ComplexSubfield) [NumberField k] (c₀ : LayeredIndex g M) (y : LayeredIndex g M → k)

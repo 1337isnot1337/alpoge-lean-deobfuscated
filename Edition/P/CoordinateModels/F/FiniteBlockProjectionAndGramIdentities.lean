@@ -1,7 +1,7 @@
 /- Reading edition
-Combines projection along diagonal increments with Gram estimates to compute pairings by
-intersections and prove the join and meet identity for finitely generated block
-filtrations.
+For dense W and window weight γ, diagonal increments show stabilizerProj restricts
+finiteBlockFiltration along N ≤ N' for finitely generated N'. For finitely generated
+N, N', deduces pairing2 = logInner p γ γ * logRelIndex (N ⊓ N') ⊥ and ⊞₂ modularity.
 -/
 
 module
@@ -13,51 +13,51 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.CoordinateModels
 open MetricCone PrimeCoordinates
-variable {p m : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} [W.IsDense] (S : Scheme2 D) {γ : ℝ → ℝ≥0}
+variable {p m : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} [W.IsDense] (S : WindowWeightScheme D) {γ : ℝ → ℝ≥0}
   {ι : ℕ ↪ ℕ} (hγ : isWindowWeight p γ) {N N' : Condition p m}
 
 private theorem indep_remaining_coord_forms (g : LinearGroup p m) {d : ℕ} (l : Fin d) :
-    Indep (fun ω (k : {k : Fin d // k ≠ l}) => coordForm ι (PrimeCoordinates.survives g k.1) ω) (coordForm ι (PrimeCoordinates.survives g l)) :=
-  (nondegenerate_pair_iff.1 (Locality.nondegenerate_comp_equiv (coord_forms_nondegenerate (ι := ι) g d) (Equiv.funSplitAt l _))).2.2.symm
+    Indep (fun ω (k : {k : Fin d // k ≠ l}) => coordForm ι (PrimeCoordinates.basisImage g k.1) ω) (coordForm ι (PrimeCoordinates.basisImage g l)) :=
+  (uniform_pair_iff.1 (Locality.uniform_comp_equiv (coord_forms_nondegenerate (ι := ι) g d) (Equiv.funSplitAt l _))).2.2.symm
 
-namespace Scheme2
+namespace WindowWeightScheme
 include hγ
 
 private theorem diagonal_sum_split_and_fixedPolar {g : LinearGroup p m} {d : ℕ} {j : Fin d → ℕ} (hj : ∀ k, j k ≤ m + 1) (l : Fin d) :
-    S.diagonalGeneratorSum γ ι g j = (coneSum (Finset.univ.erase l) fun k => S.G γ (m + 1) (j k) (coordForm ι (PrimeCoordinates.survives g k))) ⊞₂
-      S.G γ (m + 1) (j l) (coordForm ι (PrimeCoordinates.survives g l)) ∧
-    InFixedPolar (coneSum (Finset.univ.erase l) fun k => S.G γ (m + 1) (j k) (coordForm ι (PrimeCoordinates.survives g k))) := by
-  obtain ⟨ℒ, flat, sub, outputNode, -⟩ := S.exists_common_flat_orthogonal_cone (E := fun k : Fin d => coordForm ι (PrimeCoordinates.survives g k)) (coord_forms_nondegenerate g d)
-  have mem : ∀ k : Fin d, S.G γ (m + 1) (j k) (coordForm ι (PrimeCoordinates.survives g k)) ∈ ℒ := fun k =>
+    S.diagonalGeneratorSum γ ι g j = (coneSum (Finset.univ.erase l) fun k => S.G γ (m + 1) (j k) (coordForm ι (PrimeCoordinates.basisImage g k))) ⊞₂
+      S.G γ (m + 1) (j l) (coordForm ι (PrimeCoordinates.basisImage g l)) ∧
+    InFixedPolar (coneSum (Finset.univ.erase l) fun k => S.G γ (m + 1) (j k) (coordForm ι (PrimeCoordinates.basisImage g k))) := by
+  obtain ⟨ℒ, flat, sub, inFixedPolar, -⟩ := S.exists_common_flat_orthogonal_cone (E := fun k : Fin d => coordForm ι (PrimeCoordinates.basisImage g k)) (coord_forms_nondegenerate g d)
+  have mem : ∀ k : Fin d, S.G γ (m + 1) (j k) (coordForm ι (PrimeCoordinates.basisImage g k)) ∈ ℒ := fun k =>
     sub k _ (.gen (.inl ⟨γ, j k, hγ, hj k, rfl⟩))
-  refine ⟨?_, (outputNode _ (flat.finsetBoxSum_mem fun k _ => mem k)).1⟩
+  refine ⟨?_, (inFixedPolar _ (flat.finsetBoxSum_mem fun k _ => mem k)).1⟩
   rw [box_comm, ← finset_box_sum_insert_of_flat flat (Finset.notMem_erase l _) fun k _ => mem k,
     Finset.insert_erase (Finset.mem_univ l), diagonalGeneratorSum]
 
 private theorem stabilizerProj_diagonal_increment {g : LinearGroup p m} {d : ℕ} {j : Fin d → ℕ} (hj : ∀ k, j k ≤ m + 1) {l : Fin d} (hl : j l ≤ m) :
     stabilizerProj (restrictedCoords ι (diagonal2 g j)) (S.diagonalGeneratorSum γ ι g (Function.update j l (j l + 1))) = S.diagonalGeneratorSum γ ι g j := by
-  have hSurvivesProperty : ∀ k : Fin d, Uniform2 (coordForm ι (PrimeCoordinates.survives g k)) := fun k => nondegenerate_of_primitive (basis_isPrimitive g k)
+  have hUniform : ∀ k : Fin d, Uniform2 (coordForm ι (PrimeCoordinates.basisImage g k)) := fun k => nondegenerate_of_primitive (basis_isPrimitive g k)
   have hl' : j l + 1 ≤ m + 1 := Nat.succ_le_succ hl
   have hj' : ∀ k, Function.update j l (j l + 1) k ≤ m + 1 := Function.forall_update_iff j (fun _ i => i ≤ m + 1) |>.2
     ⟨hl', fun k _ => hj k⟩
-  obtain ⟨split, outputNode⟩ := S.diagonal_sum_split_and_fixedPolar (ι := ι) (g := g) hγ hj l
-  let Z₁ : SampleDomain → ∀ k : {k : Fin d // k ≠ l}, ZMod (p ^ j k.1) := fun ω k => reduce2 p (j k.1) (coordForm ι (PrimeCoordinates.survives g k.1) ω)
-  obtain ⟨fn, hFnSpec⟩ := diagonal_determinedBy_iff (ι := ι) (g := g) hj
-  have toPair : determinedBy (restrictedCoords ι (diagonal2 g j)) (pair2 Z₁ (reduce2 p (j l) ∘ coordForm ι (PrimeCoordinates.survives g l))) := fun ω ω' e =>
+  obtain ⟨split, inFixedPolar⟩ := S.diagonal_sum_split_and_fixedPolar (ι := ι) (g := g) hγ hj l
+  let Z₁ : SampleDomain → ∀ k : {k : Fin d // k ≠ l}, ZMod (p ^ j k.1) := fun ω k => reduce2 p (j k.1) (coordForm ι (PrimeCoordinates.basisImage g k.1) ω)
+  obtain ⟨fn, hOfDiag⟩ := diagonal_determinedBy_iff (ι := ι) (g := g) hj
+  have toPair : determinedBy (restrictedCoords ι (diagonal2 g j)) (pair2 Z₁ (reduce2 p (j l) ∘ coordForm ι (PrimeCoordinates.basisImage g l))) := fun ω ω' e =>
     fn ω ω' (funext fun k => (eq_or_ne k l).elim (fun h => h ▸ congrArg Prod.snd e)
       fun h => congrFun (congrArg Prod.fst e) ⟨k, h⟩)
-  have ofPair : determinedBy (pair2 Z₁ (reduce2 p (j l) ∘ coordForm ι (PrimeCoordinates.survives g l))) (restrictedCoords ι (diagonal2 g j)) := fun ω ω' e =>
-    Prod.ext (funext fun k => congrFun (hFnSpec ω ω' e) k.1) (congrFun (hFnSpec ω ω' e) l)
-  have ind : Indep Z₁ (coordForm ι (PrimeCoordinates.survives g l)) :=
+  have ofPair : determinedBy (pair2 Z₁ (reduce2 p (j l) ∘ coordForm ι (PrimeCoordinates.basisImage g l))) (restrictedCoords ι (diagonal2 g j)) := fun ω ω' e =>
+    Prod.ext (funext fun k => congrFun (hOfDiag ω ω' e) k.1) (congrFun (hOfDiag ω ω' e) l)
+  have ind : Indep Z₁ (coordForm ι (PrimeCoordinates.basisImage g l)) :=
     (indep_remaining_coord_forms g l).mono (fun _ _ e => funext fun k => congrArg (reduce2 p (j k.1)) (congrFun e k)) fun _ _ e => e
-  have fix : Invariant2 Z₁ (coneSum (Finset.univ.erase l) fun k => S.G γ (m + 1) (j k) (coordForm ι (PrimeCoordinates.survives g k))) :=
-    (stabilizer_fixed_closed_subcone Z₁).1.coneSum fun k hk => (S.generator_fixed_by_reduced_stabilizer hγ (hj k) (hSurvivesProperty k)).mono
+  have fix : Invariant2 Z₁ (coneSum (Finset.univ.erase l) fun k => S.G γ (m + 1) (j k) (coordForm ι (PrimeCoordinates.basisImage g k))) :=
+    (stabilizer_fixed_closed_subcone Z₁).1.coneSum fun k hk => (S.generator_fixed_by_reduced_stabilizer hγ (hj k) (hUniform k)).mono
       fun _ _ e => congrFun e ⟨k, Finset.ne_of_mem_erase hk⟩
   rw [(S.diagonal_sum_split_and_fixedPolar hγ hj' l).1, Function.update_self,
     finsetBoxSum_congr fun k hk => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)], stabilizer_proj_eq_of_mutual_dep toPair ofPair,
-    pair_proj_box_of_indep (Z := reduce2 p (j l) ∘ coordForm ι (PrimeCoordinates.survives g l)) ind (fun _ _ e => congrArg (reduce2 p (j l)) e) outputNode fix
-      ((S.up_symmetric hγ hl').eqv.perm_apply_eq_of_fixes_torsion (hSurvivesProperty l)),
-    S.stabilizerProj_generator_succ hγ hl' (hSurvivesProperty l), split]
+    pair_proj_box_of_indep (Z := reduce2 p (j l) ∘ coordForm ι (PrimeCoordinates.basisImage g l)) ind (fun _ _ e => congrArg (reduce2 p (j l)) e) inFixedPolar fix
+      ((S.up_symmetric hγ hl').eqv.invariant_of_uniform (hUniform l)),
+    S.stabilizerProj_generator_succ hγ hl' (hUniform l), split]
 
 private theorem gram_antitone_of_fixed (h : N'.FG) (le : N ≤ N') {u : W.M.F} (hu : Invariant2 (restrictedCoords ι N) u) :
     pairing2 (S.finiteBlockFiltration γ ι N') u ≤ pairing2 (S.finiteBlockFiltration γ ι N) u := by
@@ -104,10 +104,10 @@ private theorem gram_inf_and_box_sup_inf (h : N.FG) (h' : N'.FG) :
   rw [(S.finiteBlockFiltration_properties hγ h).2.2, (S.finiteBlockFiltration_properties hγ h').2.2] at left
   rw [(S.finiteBlockFiltration_properties hγ hs).2.2, (S.finiteBlockFiltration_properties hγ (fg_of_le h inf_le_left)).2.2, inner_comm,
     S.gram_finiteBlock_of_le hγ hs inf_le_sup] at right
-  have prod := inner_box_left_of_compatible (S.finiteBlockFiltration γ ι (N ⊔ N') ⊞₂ S.finiteBlockFiltration γ ι (N ⊓ N')) (S.finiteBlockFiltration γ ι N) (S.finiteBlockFiltration γ ι N')
-  have hBlockComparison := inner_box_left_of_compatible (S.finiteBlockFiltration γ ι N) (S.finiteBlockFiltration γ ι (N ⊔ N')) (S.finiteBlockFiltration γ ι (N ⊓ N'))
-  have hInner2 := inner_box_left_of_compatible (S.finiteBlockFiltration γ ι N') (S.finiteBlockFiltration γ ι (N ⊔ N')) (S.finiteBlockFiltration γ ι (N ⊓ N'))
-  rw [S.gram_finiteBlock_of_le hγ hs le_sup_left, inner_comm, S.gram_finiteBlock_of_le hγ h inf_le_left, inner_comm] at hBlockComparison
+  have prod := inner_add_le_inner_box (S.finiteBlockFiltration γ ι (N ⊔ N') ⊞₂ S.finiteBlockFiltration γ ι (N ⊓ N')) (S.finiteBlockFiltration γ ι N) (S.finiteBlockFiltration γ ι N')
+  have hInner1 := inner_add_le_inner_box (S.finiteBlockFiltration γ ι N) (S.finiteBlockFiltration γ ι (N ⊔ N')) (S.finiteBlockFiltration γ ι (N ⊓ N'))
+  have hInner2 := inner_add_le_inner_box (S.finiteBlockFiltration γ ι N') (S.finiteBlockFiltration γ ι (N ⊔ N')) (S.finiteBlockFiltration γ ι (N ⊓ N'))
+  rw [S.gram_finiteBlock_of_le hγ hs le_sup_left, inner_comm, S.gram_finiteBlock_of_le hγ h inf_le_left, inner_comm] at hInner1
   rw [S.gram_finiteBlock_of_le hγ hs le_sup_right, inner_comm, S.gram_finiteBlock_of_le hγ h' inf_le_right, inner_comm] at hInner2
   have le := S.gram_finiteBlock_le_inf (ι := ι) hγ h h'
   have dist_eq := dist_sq_eq_norm_sq_sub_inner (S.finiteBlockFiltration γ ι (N ⊔ N') ⊞₂ S.finiteBlockFiltration γ ι (N ⊓ N')) (S.finiteBlockFiltration γ ι N ⊞₂ S.finiteBlockFiltration γ ι N')
@@ -122,5 +122,5 @@ theorem box_finiteBlock_eq_sup_inf (h : N.FG) (h' : N'.FG) :
     S.finiteBlockFiltration γ ι N ⊞₂ S.finiteBlockFiltration γ ι N' = S.finiteBlockFiltration γ ι (N ⊔ N') ⊞₂ S.finiteBlockFiltration γ ι (N ⊓ N') :=
   (S.gram_inf_and_box_sup_inf hγ h h').2
 
-end Scheme2
+end WindowWeightScheme
 end AuxiliaryTheory.CoordinateModels

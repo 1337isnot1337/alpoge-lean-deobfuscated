@@ -13,7 +13,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoundedRoots
+namespace AuxiliaryTheory.GrowthScaleModels.BoundedRoots
 variable {R : GrowthScale} (S : FinitePlace2 R)
 
 theorem eventually_lam_pos : ∀ᶠ i in (R.U : Filter ℕ), (0 : ℝ) < S.lam i :=
@@ -77,4 +77,4 @@ theorem eventually_ceil_mul_lambda_le (S : FinitePlace2 R) (a : ℝ≥0) :
   have h₂ := Nat.ceil_lt_add_one (show 0 ≤ (a : ℝ) * S.lam i by positivity)
   linarith
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoundedRoots
+end AuxiliaryTheory.GrowthScaleModels.BoundedRoots

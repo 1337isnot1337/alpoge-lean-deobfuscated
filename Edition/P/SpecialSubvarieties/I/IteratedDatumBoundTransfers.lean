@@ -15,11 +15,11 @@ open PureShimura2 PureShimuraBounds2 PureShimuraBounds2.K
 variable {F : ℕ → ℕ} (g : GroundRelation F)
 include g
 theorem product_bound_iter (pd : LinearGroup.ProductDatumExists) : boundedProductDatum (hxPolar F) := fun D D' R a b =>
-  let ⟨E, e, h⟩ := pd D D'; ⟨E, e, h, ValuationMatrixBounds.bounded_datum_mono2 (bounded_product_datum3 h a b) (o097893 (scaleOfGrowthBound g a.1) (R + R) 99)⟩
+  let ⟨E, e, h⟩ := pd D D'; ⟨E, e, h, ValuationMatrixBounds.bounded_datum_mono2 (bounded_product_datum3 h a b) (le_affineLineGrading_of_le (scaleOfGrowthBound g a.1) (R + R) 99)⟩
 theorem main_reduction (pd : LinearGroup.ProductDatumExists) (l1 : Siegel2.coefficientNorm2) (locUnif : Siegel2.LocalUniformization) (pt : HermitianTransfer.DomainPointsHaveHermitianLifts) (on : HermitianTransfer.HermitianPointsHaveDomainLifts) : ExpansionContextExists2 (hxPolar F) := fun _ D R l s => by
   obtain ⟨G, ρ, π, t, v, h⟩ := exists_bounded_representation4 l1 locUnif pt on l s.1
   obtain ⟨E, e, p⟩ := pd G D
-  have w : A 74 R + A 74 R ≤ hxPolar F R := (o097893 (hcLe3 s.1) ((hcLe3 s.1).affineLineGrading 74 + (hcLe3 s.1).affineLineGrading 74) 75).trans (aLeM g (n := 99) (by omega) R)
+  have w : A 74 R + A 74 R ≤ hxPolar F R := (le_affineLineGrading_of_le (hcLe3 s.1) ((hcLe3 s.1).affineLineGrading 74 + (hcLe3 s.1).affineLineGrading 74) 75).trans (aLeM g (n := 99) (by omega) R)
   have u := ValuationMatrixBounds.bounded_datum_mono2 s (P.le_ack_iterate2 74 R)
   have o := le_of_add_le_left w
   exact ⟨⟨D, G, E, ρ, π, e, t, p⟩, rfl, ValuationMatrixBounds.bounded_datum_mono2 u o, ValuationMatrixBounds.bounded_datum_mono2 v o, ValuationMatrixBounds.bounded_datum_mono2 (bounded_product_datum3 p v u) w, fun i => ValuationMatrixBounds.rational_matrix_bound_mono2 (h i) o⟩

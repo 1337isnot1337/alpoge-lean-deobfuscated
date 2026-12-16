@@ -12,7 +12,7 @@ import P.Auxiliary.G.GenericFiberReductionAtIntegralNodes
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 
@@ -23,7 +23,7 @@ def ImportedBelow (f : A.pairConsistencyIndicator → ℝ) (g : Nat.Primes → �
   (∀ P, 0 ≤ f P) ∧ ∀ (P : Nat.Primes) (s : Finset (A.CoordPolynomial →+* ResidueClosureWittVectors P)), ∑ τ ∈ s, f ⟨P, τ⟩ ≤ A.dim * g P
 structure SaturatedFiltration (k R H : ℕ) (N : Fin k → ℤ) (z : Fin k → A.M.F) where
   E : A.B.IntegralSupportData k
-  mappedLift : ∀ v, E.mappedLift v = ClassWordReduction.branchSpace (N v)
+  mappedLift : ∀ v, E.mappedLift v = ClassWordReduction.negativeShearMatrix (N v)
   component2 : ∀ v, E.z v = z v
   range : ∀ v, E.R v = R
   H_eq_map_weight : E.H = H
@@ -42,8 +42,8 @@ variable (A : LocalExpansionData) (c : ℝ)
 structure BoxEstimateLaws : Prop where
   box : ∀ (y z : A.M.F) (R : ℕ), 1 ≤ R → A.isFiniteBasic y → A.isFiniteBasic z → LocalModels.IsIntegerStep y R → LocalModels.IsIntegerStep z R →
     logWeightedSumBound (fun ℓ => A.B.mapVector ℓ y z) (A.D y + A.D z - A.D (y ⊞₂ z) + c * R * Real.log (2 * R)) ∧
-    A.ImportedBelow (fun P => dist (A.restrictValue P (y ⊞₂ z)) (A.restrictValue P y ⊞₂ A.restrictValue P z) ^ 2) (fun ℓ => 8 * R * A.B.mapVector ℓ y z) ∧
-    A.ImportedBelow (fun P => pairing2 (A.restrictValue P y) (A.restrictValue P z) - pairing2 y z) (fun ℓ => 4 * R * A.B.mapVector ℓ y z)
+    A.ImportedBelow (fun P => dist (A.reduceFiltration P (y ⊞₂ z)) (A.reduceFiltration P y ⊞₂ A.reduceFiltration P z) ^ 2) (fun ℓ => 8 * R * A.B.mapVector ℓ y z) ∧
+    A.ImportedBelow (fun P => pairing2 (A.reduceFiltration P y) (A.reduceFiltration P z) - pairing2 y z) (fun ℓ => 4 * R * A.B.mapVector ℓ y z)
   sup : ∀ U U' : A.M.Sub Unit, A.Generated U → A.Generated U' →
     logWeightedSumBound (fun ℓ => A.B.localJoinDefect ℓ U U') (4 - A.indexWeight U - A.indexWeight U') ∧
     A.indexWeight U + A.indexWeight U' - 4 ≤ A.indexWeight (U ⊔ U') ∧ A.indexWeight U + A.indexWeight U' - 4 ≤ A.indexWeight (U ⊓ U') ∧
@@ -55,26 +55,26 @@ structure BoxEstimateLaws : Prop where
 structure LocalFiltrationValueLaws : Prop where
   inv : ∀ (q : Nat.Primes) (g : finiteRenamingGroup) (n : A.X q), (∀ T, A.Generated T → A.constrainedValue q (g • n) (A.actOnSub g T) = A.constrainedValue q n T) ∧
     ∀ y, A.isFiniteBasic y → A.localFiltrationValue q (g • n) (g • y) = A.localFiltrationValue q n y
-  distBound2 : ∀ (q : Nat.Primes) (n n' : A.X q), (A.bracket2 q).volume3 n = 0 → (A.bracket2 q).volume3 n' = 0 →
+  distBound2 : ∀ (q : Nat.Primes) (n n' : A.X q), (A.bracket2 q).relativeVolume n = 0 → (A.bracket2 q).relativeVolume n' = 0 →
     (∀ T, |A.constrainedValue q n T - A.constrainedValue q n' T| ≤ Real.log q * dist n n') ∧
-    (∀ y, |A.localFiltrationValue q n y - A.localFiltrationValue q n' y| ≤ Real.log q * (norm2 y.center2 * dist n n')) ∧
-    ∀ S T : A.M.Sub Unit, |A.B.localHeight q S n - A.B.localHeight q T n| ≤ √(ValuedLattice.dist2 S T) * dist n ImportedChain.o
-  ind : ∀ (q : Nat.Primes) (n : A.X q) (T : A.M.Sub Unit) (x : ℝ≥0), (A.bracket2 q).volume3 n = 0 →
+    (∀ y, |A.localFiltrationValue q n y - A.localFiltrationValue q n' y| ≤ Real.log q * (norm2 y.centerByFirstMoment * dist n n')) ∧
+    ∀ S T : A.M.Sub Unit, |A.B.localHeight q S n - A.B.localHeight q T n| ≤ √(ValuedLattice.dist2 S T) * dist n IntegrableChain.o
+  ind : ∀ (q : Nat.Primes) (n : A.X q) (T : A.M.Sub Unit) (x : ℝ≥0), (A.bracket2 q).relativeVolume n = 0 →
     A.localFiltrationValue q n (x • Filtration2.indicator2 T) = -(x * A.constrainedValue q n T)
-  box : ∀ (q : Nat.Primes) (n : A.X q) (y z : A.M.F) (R : ℕ), (A.bracket2 q).volume3 n = 0 → 1 ≤ R → A.isFiniteBasic y → A.isFiniteBasic z →
+  box : ∀ (q : Nat.Primes) (n : A.X q) (y z : A.M.F) (R : ℕ), (A.bracket2 q).relativeVolume n = 0 → 1 ≤ R → A.isFiniteBasic y → A.isFiniteBasic z →
     LocalModels.IsIntegerStep y R → LocalModels.IsIntegerStep z R → A.localFiltrationValue q n (y ⊞₂ z) ≤ A.localFiltrationValue q n y + A.localFiltrationValue q n z + c * R * Real.log (2 * R)
   pairingNonneg : ∀ (q : Nat.Primes) (n : A.X q) (S T : A.M.Sub Unit), A.Generated S → A.Generated T → 0 ≤ A.B.joinDefectAwayFrom q S T ∧
     A.constrainedValue q n S + A.constrainedValue q n T + A.B.joinDefectAwayFrom q S T ≤ A.constrainedValue q n (S ⊔ T) + A.constrainedValue q n (S ⊓ T) + 4
-  parameter_bounds : ∀ (q : Nat.Primes) (n : A.X q) (y : A.M.F) (R L : ℕ) (a : ℤ), (A.bracket2 q).volume3 n = 0 → A.isFiniteBasic y → LocalModels.IsIntegerStep y R →
-    0 < L → A.AdmissibleData (R + L) (A.D y) (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) ∧
-    norm2 (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).center2 ≤ norm2 y.center2 ∧
-    (∀ P, A.restrictValue P (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) = EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) (A.restrictValue P y)) ∧
+  parameter_bounds : ∀ (q : Nat.Primes) (n : A.X q) (y : A.M.F) (R L : ℕ) (a : ℤ), (A.bracket2 q).relativeVolume n = 0 → A.isFiniteBasic y → LocalModels.IsIntegerStep y R →
+    0 < L → A.AdmissibleData (R + L) (A.D y) (GrowthScaleModels.UnitIntervalModel.outerFold (a : ℝ) (L : ℝ≥0) y) ∧
+    norm2 (GrowthScaleModels.UnitIntervalModel.outerFold (a : ℝ) (L : ℝ≥0) y).centerByFirstMoment ≤ norm2 y.centerByFirstMoment ∧
+    (∀ P, A.reduceFiltration P (GrowthScaleModels.UnitIntervalModel.outerFold (a : ℝ) (L : ℝ≥0) y) = GrowthScaleModels.UnitIntervalModel.outerFold (a : ℝ) (L : ℝ≥0) (A.reduceFiltration P y)) ∧
     ∃ l : ℤ, a < l ∧ l ≤ a + L ∧
-      A.localFiltrationValue q n (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) - A.localFiltrationValue q n y ≤ L * A.constrainedValue q n (y.step l)
-  upperRay : ∀ (q : Nat.Primes) (x Θ T : A.M.F), (A.bracket2 q).b T ((A.bracket2 q).nu2 x) + pairing2 T.center2 Θ.center2 -
-    norm2 T.center2 * √(2 * A.B.localPairingDefect q Θ x) ≤ (A.bracket2 q).b T ((A.bracket2 q).nu2 (x ⊞₂ Θ))
+      A.localFiltrationValue q n (GrowthScaleModels.UnitIntervalModel.outerFold (a : ℝ) (L : ℝ≥0) y) - A.localFiltrationValue q n y ≤ L * A.constrainedValue q n (y.step l)
+  upperRay : ∀ (q : Nat.Primes) (x Θ T : A.M.F), (A.bracket2 q).b T ((A.bracket2 q).centeredLift x) + pairing2 T.centerByFirstMoment Θ.centerByFirstMoment -
+    norm2 T.centerByFirstMoment * √(2 * A.B.localPairingDefect q Θ x) ≤ (A.bracket2 q).b T ((A.bracket2 q).centeredLift (x ⊞₂ Θ))
   cross : ∀ (q : Nat.Primes) (w Θ : A.M.F) (R N : ℕ) (m : ℝ≥0), A.isFiniteBasic w → A.isFiniteBasic Θ → LocalModels.IsIntegerStep w R → LocalModels.IsIntegerStep Θ R →
-    0 < N → A.B.localPairingDefect q (m • Θ) (m • w) ≤ m * (A.B.mapVector q ((N : ℝ≥0) • w) Θ + m * norm2 Θ.center2 ^ 2 / (2 * N))
+    0 < N → A.B.localPairingDefect q (m • Θ) (m • w) ≤ m * (A.B.mapVector q ((N : ℝ≥0) • w) Θ + m * norm2 Θ.centerByFirstMoment ^ 2 / (2 * N))
 
 structure RelativeHeightAwayFromBounds : Prop where
   le : ∀ (q : Nat.Primes) (a : A.CoordPolynomial) (U U' : A.M.Sub Unit), a ≠ 0 →
@@ -93,13 +93,13 @@ structure SaturatedFiltrationEstimates : Prop where
     (∑ v, A.D (z v) + 4 * (k * R : ℝ) ^ 2 * logHouse s + 2 * (k * R) * degreeErrorConstant A.F + boxErrorTerm c k R H) (C.eval2 s)
   red : ∀ {k R H N z} (C : A.SaturatedFiltration k R H N z), ∃ (f : A.pairConsistencyIndicator → ℝ) (g : Nat.Primes → ℝ), A.ImportedBelow f g ∧
     logWeightedSumBound g (2 * (k * R) * (∑ v, A.D (z v) + boxErrorTerm c k R H)) ∧ ∀ (P : A.pairConsistencyIndicator) (s : A.CoordPolynomial), 2 * H < (P.1 : ℕ) →
-      (∀ v, IsUnit (P.2 s - (N v : ResidueClosureWittVectors P.1))) → dist (A.restrictValue P (C.eval2 s))
-        (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.restrictValue P (z v)) (wittResiduePoint (P.2 s))) ^ 2 ≤ 4 * (k * R) * f P
+      (∀ v, IsUnit (P.2 s - (N v : ResidueClosureWittVectors P.1))) → dist (A.reduceFiltration P (C.eval2 s))
+        (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.reduceFiltration P (z v)) (wittResiduePoint (P.2 s))) ^ 2 ≤ 4 * (k * R) * f P
   auxiliary_structure_of_components : ∀ {k R H N z} (C : A.SaturatedFiltration k R H N z) (u : ℕ), 0 < u → (∀ v, N v < 0) → A.D (C.eval2 u) ≤ ∑ v, A.D (z v) +
-    Real.log u * (norm2 (C.eval2 u).center2 * (∑ v, norm2 (z v).center2 - norm2 (C.eval2 u).center2)) + (k + 1) * evaluationError c k R H
+    Real.log u * (norm2 (C.eval2 u).centerByFirstMoment * (∑ v, norm2 (z v).centerByFirstMoment - norm2 (C.eval2 u).centerByFirstMoment)) + (k + 1) * evaluationError c k R H
   step : ∀ {k R H N z} (C : A.SaturatedFiltration k R H N z), 2 ≤ k → (∀ v, N v < 0) → ∃ g : Nat.Primes → ℝ,
     logWeightedSumBound g (∑ v, A.D (z v) + boxErrorTerm c k R H) ∧ ∀ (q : Nat.Primes) (m : ℕ),
-      dist ((A.bracket2 q).nu2 ((m : ℝ≥0) • (k : ℝ≥0)⁻¹ • C.eval2 0)) ((A.bracket2 q).nu2 ((m : ℝ≥0) • (k : ℝ≥0)⁻¹ • C.eval2 ((q : ℕ) ^ m))) ≤
+      dist ((A.bracket2 q).centeredLift ((m : ℝ≥0) • (k : ℝ≥0)⁻¹ • C.eval2 0)) ((A.bracket2 q).centeredLift ((m : ℝ≥0) • (k : ℝ≥0)⁻¹ • C.eval2 ((q : ℕ) ^ m))) ≤
         2 * m + √(m ^ 2 * (8 * R + 4) + 4 * m * (R + 1) * g q / k)
   level : ∀ {k R H N z} (C : A.SaturatedFiltration k R H N z) (q : Nat.Primes) (s u : A.CoordPolynomial) (G L : ℕ) (a₀ : ℤ), 2 ≤ k → s ≠ 0 → u ∣ s →
     (∀ v, N v ≠ 0) → (∀ v, s ≠ N v) → 0 < L → ∃ a : ℤ, a₀ < a ∧ a ≤ a₀ + L ∧

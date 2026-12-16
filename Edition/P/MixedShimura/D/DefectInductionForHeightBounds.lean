@@ -62,8 +62,8 @@ theorem exists_power_series_correction (G : GeometricAndArithmeticHypotheses) (l
 
 theorem uniform_family_holds (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (k : Inputs2) (b : factorization3) (hAux68 : UltralimitSpecializationStatement) (wz : boundedThetaComparisonData) (hbMem : AdaptedValuationEstimates) : InducedHomFamilyExists := by
   intro cls st ar g
-  refine FrobeniusData.mono (FrobeniusData.conj2 (b.frobBase g) (FrobeniusData.conj2 (b.stabilizer2 g) (FrobeniusData.conj2 (b.frobStep g) (FrobeniusData.conj2 (wz g) (FrobeniusData.conj2 (hbMem g)
-    (FrobeniusData.conj2 (b.modelPairs g) (ar g))))))) ?_
+  refine EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (b.frobBase g) (EventuallyOnPositiveMultiples.conj2 (b.stabilizer2 g) (EventuallyOnPositiveMultiples.conj2 (b.frobStep g) (EventuallyOnPositiveMultiples.conj2 (wz g) (EventuallyOnPositiveMultiples.conj2 (hbMem g)
+    (EventuallyOnPositiveMultiples.conj2 (b.modelPairs g) (ar g))))))) ?_
   rintro M hM ⟨⟨c, 𝒯, hg⟩, mu, al, wz, hbMem, pr, ar⟩ r
   have alg : ∀ 𝔲 (D : AsympMonotone g r M 𝔲), D.HasBoundedAnnihilatingPolynomial := al r
   have hFamilySpec3 := b.hMLeB2 g r M c 𝒯 hg

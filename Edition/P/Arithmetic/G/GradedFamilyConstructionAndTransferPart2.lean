@@ -8,7 +8,7 @@ import P.Arithmetic.D.DegreeTransferReductionStatementsPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.DegreeCompatible.isWindowWeight.StructuralData
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
 
 theorem prime_pow_le_exp_of_log_le (n : ℕ) {logP2 : ℝ} (P : Nat.Primes) (h : Real.log (P : ℕ) ≤ logP2) :
     ((P : ℕ) : ℝ) ^ n ≤ Real.exp (n * logP2) := by

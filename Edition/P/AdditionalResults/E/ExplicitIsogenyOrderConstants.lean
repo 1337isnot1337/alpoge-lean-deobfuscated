@@ -23,7 +23,7 @@ def ExplicitIsogenyOrderBound : Prop :=
   ∀ (A : ℝ) (B : ℕ), 1 ≤ A → UniformHeightInequality A B →
     ∀ (K : Type) [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic] (N : ℕ),
       ¬ HasNonScalarRationalEndomorphism W → HasStableCyclicSubgroup W N →
-        (N : ℝ) ≤ 6 * isogenyHeightConstant ^ 2 * (2 * isogenyHeightExponent * (stripRegion A B (Module.finrank ℚ K) : ℝ) ^ (k1_2 + 2)) ^ (2 * isogenyHeightExponent)
+        (N : ℝ) ≤ 6 * isogenyHeightConstant ^ 2 * (2 * isogenyHeightExponent * (isogenyBoundFactor A B (Module.finrank ℚ K) : ℝ) ^ (k1_2 + 2)) ^ (2 * isogenyHeightExponent)
 
 theorem explicit_order_bound_of_height_bound (hA : ConditionalIsogenyOrderBound) (hIE : ExplicitIsogenyHeightBound) : ExplicitIsogenyOrderBound := by
   intro A B hA1 hU K _ _ W _ N hNBound hs

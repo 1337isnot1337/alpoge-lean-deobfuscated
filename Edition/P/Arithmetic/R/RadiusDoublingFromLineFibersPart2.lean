@@ -65,19 +65,19 @@ theorem extend_to_larger_size : doublingOfFiberApprox := by
     have h7 : (1 : ℝ) ≤ encoding_of_combined_input s ^ 7 := one_le_pow₀ (by linarith)
     simp only [hk, ceilSeventhPower, Nat.cast_add, Nat.cast_ofNat]
     linarith
-  choose g hg using fun v : Fin k => hg (branchSpace k v) (by
-    simpa [branchSpace] using (Nat.cast_le.2 v.2.le).trans hKLeLam)
+  choose g hg using fun v : Fin k => hg (negatedNodeIndex k v) (by
+    simpa [negatedNodeIndex] using (Nat.cast_le.2 v.2.le).trans hKLeLam)
   choose E' hSupportAux using hSupportAux
   choose E₁ E₂ exists_uniform_multiplier_of_lifts controlled_approx_of_same_point hu using fun p =>
       hloc p (𝒮 p).W ((𝒮 p).T.interpolated j 1) ((𝒮 p).T.G j) _ _
     (halfExpFloor z) (E' p) (levelStep_symmetric _ hj m₁) (zero p ▸ levelStep_symmetric _ hj m₀)
         (levelStep_le_partitionElement _ hj m₁) (zero p ▸ levelStep_le_partitionElement _ hj m₀)
-        hShiftedEstimate.compare_of_coordinate_dependence sY.compare_of_coordinate_dependence
+        hShiftedEstimate.isLocal sY.isLocal
     (hApproxAuxAtN z _ (by linarith) hSupport) (hSupportAux p).1 (hSupportAux p).2.1 (hSupportAux p).2.2
   obtain ⟨y₁, r₁, l₁⟩ := h₁ _ hShiftedEstimate
   obtain ⟨y₂, r₂, l₂⟩ := h₂ _ sY
   let U : ArithmeticCore.Scales.FinitePlace2 d 𝒮 j k 1 ε₁ ε₂ D₁ D₂ := ⟨_, _,
-      hShiftedEstimate.compare_of_coordinate_dependence, sY.compare_of_coordinate_dependence, y₁, y₂, r₁, r₂,
+      hShiftedEstimate.isLocal, sY.isLocal, y₁, y₂, r₁, r₂,
       one ▸ l₁, l₂, g, E₁, E₂,
     exists_uniform_multiplier_of_lifts, fun p v => line_pair_approx_of_rename_error (by linarith)
         (exists_uniform_multiplier_of_lifts p) (controlled_approx_of_same_point p) (hg v)⟩

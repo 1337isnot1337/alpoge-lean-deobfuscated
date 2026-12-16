@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the growth exponent linearly in n and a cubic expression exponentially in j to
-establish the intermediate scale and cutoff reduction statements.
+For n > 0, bound 530 times the growth parameter by 2²¹n and choose an intermediate scale.
+A power-of-two bound on j²(j + 300) helps convert the height estimate to a cutoff.
 -/
 
 import P.PrimeSelection.T.TowerBoundAssembly

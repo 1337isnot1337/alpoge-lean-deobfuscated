@@ -1,7 +1,7 @@
 /- Reading edition
-Develops saturation of submodules and degree control for derivation-like additive maps on
-polynomials, proving that iterates of such a map whose p-th iterate is differentiation are
-linearly independent on low-degree nonzero polynomials.
+Defines submodule saturation and derivations T on A[X] sending constants and X to
+constants. Over a domain of prime characteristic p with T^[p] = derivative, the first
+deg f + 1 iterates of nonzero f with deg f < p have nonzero coefficient determinant.
 -/
 
 module
@@ -15,7 +15,7 @@ open Polynomial
 section saturation
 variable {A M : Type*} [CommRing A] [IsDomain A] [AddCommGroup M] [Module A M]
 
-def hom_isSaturated (W : Submodule A M) : Submodule A M where
+def saturationSubmodule (W : Submodule A M) : Submodule A M where
   carrier := {x | ∃ a : A, a ≠ 0 ∧ a • x ∈ W}
   zero_mem' := ⟨1, one_ne_zero, by simp⟩
   add_mem' := by
@@ -29,15 +29,15 @@ def hom_isSaturated (W : Submodule A M) : Submodule A M where
     rintro c x ⟨a, ha, hx⟩
     exact ⟨a, ha, by rw [smul_comm]; exact W.smul_mem _ hx⟩
 
-theorem le_saturation2 (W : Submodule A M) : W ≤ hom_isSaturated W := fun x hx => ⟨1, one_ne_zero, by simpa using hx⟩
+theorem le_saturation2 (W : Submodule A M) : W ≤ saturationSubmodule W := fun x hx => ⟨1, one_ne_zero, by simpa using hx⟩
 
-theorem mem_saturation_of_smul {W : Submodule A M} {a : A} {x : M} (ha : a ≠ 0) (h : a • x ∈ hom_isSaturated W) :
-    x ∈ hom_isSaturated W := by
+theorem mem_saturation_of_smul {W : Submodule A M} {a : A} {x : M} (ha : a ≠ 0) (h : a • x ∈ saturationSubmodule W) :
+    x ∈ saturationSubmodule W := by
   obtain ⟨b, hb, hx⟩ := h
   exact ⟨b * a, mul_ne_zero hb ha, by rwa [mul_smul]⟩
 
 theorem exists_mem_saturation_of_not_linearIndependent {n : ℕ} (v : ℕ → M) (h : ¬ LinearIndependent A fun i : Fin n => v i) :
-    ∃ m < n, v m ∈ hom_isSaturated (Submodule.span A (Set.range fun i : Fin m => v i)) := by
+    ∃ m < n, v m ∈ saturationSubmodule (Submodule.span A (Set.range fun i : Fin m => v i)) := by
   induction n with
   | zero => exact absurd linearIndependent_empty_type h
   | succ n ih =>
@@ -58,37 +58,37 @@ theorem exists_mem_saturation_of_not_linearIndependent {n : ℕ} (v : ℕ → M)
       exact ⟨m, hm.trans n.lt_succ_self, hWitness⟩
 
 theorem iterate_mem_saturation (T : M →+ M) (hT : ∀ a : A, ∃ b : A, ∀ x, T (a • x) = a • T x + b • x) {x : M} {m : ℕ}
-    (hm : T^[m] x ∈ hom_isSaturated (Submodule.span A (Set.range fun i : Fin m => T^[i] x))) (k : ℕ) :
-    T^[k] x ∈ hom_isSaturated (Submodule.span A (Set.range fun i : Fin m => T^[i] x)) := by
+    (hm : T^[m] x ∈ saturationSubmodule (Submodule.span A (Set.range fun i : Fin m => T^[i] x))) (k : ℕ) :
+    T^[k] x ∈ saturationSubmodule (Submodule.span A (Set.range fun i : Fin m => T^[i] x)) := by
   set W := Submodule.span A (Set.range fun i : Fin m => T^[i] x) with hW
-  have hle : ∀ i ≤ m, T^[i] x ∈ hom_isSaturated W := fun i hi => by
+  have hle : ∀ i ≤ m, T^[i] x ∈ saturationSubmodule W := fun i hi => by
     rcases hi.lt_or_eq with hi | rfl
     · exact le_saturation2 W (Submodule.subset_span ⟨⟨i, hi⟩, rfl⟩)
     · exact hm
-  have hTMapsIntoSaturation : ∀ z ∈ W, T z ∈ hom_isSaturated W := fun z hz => by
+  have hTMapsIntoSaturation : ∀ z ∈ W, T z ∈ saturationSubmodule W := fun z hz => by
     induction hz using Submodule.span_induction with
     | mem z hz =>
       obtain ⟨i, rfl⟩ := hz
       have := hle (i + 1) i.2
       rwa [Function.iterate_succ_apply'] at this
     | zero => simp
-    | add y z _ _ hy hz => rw [map_add]; exact (hom_isSaturated W).add_mem hy hz
+    | add y z _ _ hy hz => rw [map_add]; exact (saturationSubmodule W).add_mem hy hz
     | smul a z hz' hz =>
       obtain ⟨b, hb⟩ := hT a
       rw [hb]
-      exact (hom_isSaturated W).add_mem ((hom_isSaturated W).smul_mem _ hz) ((hom_isSaturated W).smul_mem _ (le_saturation2 W hz'))
-  have hTSaturationStable : ∀ z ∈ hom_isSaturated W, T z ∈ hom_isSaturated W := fun z hz => by
+      exact (saturationSubmodule W).add_mem ((saturationSubmodule W).smul_mem _ hz) ((saturationSubmodule W).smul_mem _ (le_saturation2 W hz'))
+  have hTSaturationStable : ∀ z ∈ saturationSubmodule W, T z ∈ saturationSubmodule W := fun z hz => by
     obtain ⟨a, ha, hWitnessEq⟩ := id hz
     obtain ⟨b, hb⟩ := hT a
     have h1 := hTMapsIntoSaturation _ hWitnessEq
     rw [hb] at h1
-    exact mem_saturation_of_smul ha ((Submodule.add_mem_iff_left _ ((hom_isSaturated W).smul_mem b hz)).1 h1)
+    exact mem_saturation_of_smul ha ((Submodule.add_mem_iff_left _ ((saturationSubmodule W).smul_mem b hz)).1 h1)
   induction k with
   | zero => exact hle 0 m.zero_le
   | succ k ih => rw [Function.iterate_succ_apply']; exact hTSaturationStable _ ih
 
 theorem card_le_of_mem_saturation {m n : ℕ} {v : Fin m → M} {w : Fin n → M} (hw : LinearIndependent A w)
-    (h : ∀ i, w i ∈ hom_isSaturated (Submodule.span A (Set.range v))) : n ≤ m := by
+    (h : ∀ i, w i ∈ saturationSubmodule (Submodule.span A (Set.range v))) : n ≤ m := by
   classical
   choose a ha haw using h
   have hli : LinearIndependent A fun i => a i • w i := by
@@ -105,18 +105,18 @@ end saturation
 section polynomial
 variable {A : Type*} [CommRing A]
 
-structure IsSplitGadget (T : A[X] →+ A[X]) : Prop where
+structure IsPolynomialDerivation (T : A[X] →+ A[X]) : Prop where
   mul : ∀ f g, T (f * g) = f * T g + g * T f
   const : ∀ a, ∃ b, T (C a) = C b
   var : ∃ c, T X = C c
 
 variable {T : A[X] →+ A[X]}
 
-theorem IsSplitGadget.smul (h : IsSplitGadget T) (a : A) : ∃ b : A, ∀ f, T (a • f) = a • T f + b • f := by
+theorem IsPolynomialDerivation.smul (h : IsPolynomialDerivation T) (a : A) : ∃ b : A, ∀ f, T (a • f) = a • T f + b • f := by
   obtain ⟨b, hb⟩ := h.const a
   exact ⟨b, fun f => by rw [smul_eq_C_mul, smul_eq_C_mul, smul_eq_C_mul, h.mul, hb, mul_comm f]⟩
 
-theorem IsSplitGadget.natDegree_X_pow_le2 (h : IsSplitGadget T) (k : ℕ) : (T (X ^ k)).natDegree ≤ k := by
+theorem IsPolynomialDerivation.natDegree_X_pow_le2 (h : IsPolynomialDerivation T) (k : ℕ) : (T (X ^ k)).natDegree ≤ k := by
   induction k with
   | zero =>
     obtain ⟨b, hb⟩ := h.const 1
@@ -130,7 +130,7 @@ theorem IsSplitGadget.natDegree_X_pow_le2 (h : IsSplitGadget T) (k : ℕ) : (T (
       have := natDegree_X_le (R := A)
       omega
 
-theorem IsSplitGadget.natDegree_le2 (h : IsSplitGadget T) (f : A[X]) : (T f).natDegree ≤ f.natDegree := by
+theorem IsPolynomialDerivation.natDegree_le2 (h : IsPolynomialDerivation T) (f : A[X]) : (T f).natDegree ≤ f.natDegree := by
   conv_lhs => rw [f.as_sum_range_C_mul_X_pow, map_sum]
   refine natDegree_sum_le_of_forall_le _ _ fun k hk => ?_
   have hk' : k ≤ f.natDegree := Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)
@@ -140,25 +140,25 @@ theorem IsSplitGadget.natDegree_le2 (h : IsSplitGadget T) (f : A[X]) : (T f).nat
   · exact (natDegree_smul_le _ _).trans ((h.natDegree_X_pow_le2 k).trans hk')
   · exact (natDegree_smul_le _ _).trans ((natDegree_X_pow_le k).trans hk')
 
-theorem IsSplitGadget.natDegree_iterate_le (h : IsSplitGadget T) (f : A[X]) (i : ℕ) : (T^[i] f).natDegree ≤ f.natDegree := by
+theorem IsPolynomialDerivation.natDegree_iterate_le (h : IsPolynomialDerivation T) (f : A[X]) (i : ℕ) : (T^[i] f).natDegree ≤ f.natDegree := by
   induction i with
   | zero => rfl
   | succ i ih => rw [Function.iterate_succ_apply']; exact (h.natDegree_le2 _).trans ih
 
-theorem sum_smul_eq_sum_monomial {d : ℕ} {v : Fin (d + 1) → A[X]} (hWitness : ∀ i, (v i).natDegree ≤ d) (g : Fin (d + 1) → A) :
+theorem sum_smul_eq_sum_monomial {d : ℕ} {v : Fin (d + 1) → A[X]} (hDegLe : ∀ i, (v i).natDegree ≤ d) (g : Fin (d + 1) → A) :
     ∑ i, g i • v i =
       ∑ k : Fin (d + 1), monomial k (Matrix.vecMul g (Matrix.of fun i k : Fin (d + 1) => (v i).coeff k) k) := by
   simp only [Matrix.vecMul, dotProduct, Matrix.of_apply, map_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ => ?_
-  conv_lhs => rw [(v i).as_sum_range' (d + 1) (Nat.lt_succ_of_le (hWitness i)), Finset.sum_range, Finset.smul_sum]
+  conv_lhs => rw [(v i).as_sum_range' (d + 1) (Nat.lt_succ_of_le (hDegLe i)), Finset.sum_range, Finset.smul_sum]
   simp [smul_monomial]
 
-theorem exists_det_eq_combination {d : ℕ} {v : Fin (d + 1) → A[X]} (hWitness : ∀ i, (v i).natDegree ≤ d) :
+theorem exists_det_eq_combination {d : ℕ} {v : Fin (d + 1) → A[X]} (hDegLe : ∀ i, (v i).natDegree ≤ d) :
     ∃ g : Fin (d + 1) → A, C (Matrix.of fun i k : Fin (d + 1) => (v i).coeff k).det = ∑ i, g i • v i := by
   set M : Matrix (Fin (d + 1)) (Fin (d + 1)) A := Matrix.of fun i k : Fin (d + 1) => (v i).coeff k with hM
   refine ⟨M.adjugate 0, ?_⟩
-  rw [sum_smul_eq_sum_monomial hWitness, ← hM]
+  rw [sum_smul_eq_sum_monomial hDegLe, ← hM]
   have h (k : Fin (d + 1)) : Matrix.vecMul (M.adjugate 0) M k = if 0 = k then M.det else 0 := by
     have := congrFun (congrFun (Matrix.adjugate_mul M) 0) k
     rw [Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero] at this
@@ -193,7 +193,7 @@ theorem linearIndependent_derivatives {f : A[X]} (hf : f ≠ 0) (hp : f.natDegre
       rw [coeff_eq_zero_of_natDegree_lt (by omega), smul_zero, smul_zero]
   · simp
 
-theorem IsSplitGadget.linearIndependent_iterates (h : IsSplitGadget T) (hT : ∀ f, T^[p] f = derivative f) {f : A[X]} (hf : f ≠ 0)
+theorem IsPolynomialDerivation.linearIndependent_iterates (h : IsPolynomialDerivation T) (hT : ∀ f, T^[p] f = derivative f) {f : A[X]} (hf : f ≠ 0)
     (hp : f.natDegree < p) : LinearIndependent A fun i : Fin (f.natDegree + 1) => T^[i] f := by
   by_contra hCoordinateDependence
   obtain ⟨m, hm, hWitness⟩ := exists_mem_saturation_of_not_linearIndependent (fun i => T^[i] f) hCoordinateDependence
@@ -203,7 +203,7 @@ theorem IsSplitGadget.linearIndependent_iterates (h : IsSplitGadget T) (hT : ∀
   rw [← hd, ← Function.iterate_mul]
   exact iterate_mem_saturation T h.smul hWitness _
 
-theorem IsSplitGadget.chartMatrix_det_ne_zero (h : IsSplitGadget T) (hT : ∀ f, T^[p] f = derivative f) {f : A[X]} (hf : f ≠ 0)
+theorem IsPolynomialDerivation.iterates_det_ne_zero (h : IsPolynomialDerivation T) (hT : ∀ f, T^[p] f = derivative f) {f : A[X]} (hf : f ≠ 0)
     (hp : f.natDegree < p) :
     (Matrix.of fun i k : Fin (f.natDegree + 1) => (T^[i] f).coeff k).det ≠ 0 := by
   intro h0

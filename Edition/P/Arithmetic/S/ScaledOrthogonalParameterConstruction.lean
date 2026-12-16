@@ -13,13 +13,13 @@ namespace ArithmeticCore.E.UniformDimensionBounds
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate
 open FiniteRankModel SubmoduleModel
 
-theorem gaussian_region_mass_error_bound (P : Orthogonal2) {B : Type} [Fintype B] (j : B → ℕ) {κ : ℝ} (hκ : 0 < κ) (hε : 0 < P.ε)
+theorem gaussian_region_mass_error_bound (P : StripData) {B : Type} [Fintype B] (j : B → ℕ) {κ : ℝ} (hκ : 0 < κ) (hε : 0 < P.ε)
     (hε' : 100 * (Fintype.card B + 1) * P.ε ≤ 1) (hA : 0 ≤ P.A) (hΔ : 0 ≤ P.Δ) (hAN : P.A * P.N = P.ε * κ)
     (hN : P.N ^ 2 ≤ P.ε ^ 2 * κ) (hr : P.r = (GaussianDensities.productWeight j κ fun _ => (P.A, 0)) * P.Δ ^ Fintype.card B)
-    {G : Set (B → ℝ)} (hG : ∀ x ∈ G, ∀ β, 0 ≤ x β ∧ x β ≤ 4 * P.N) {S : Set (logT B)} (hS : MeasurableSet S)
+    {G : Set (B → ℝ)} (hG : ∀ x ∈ G, ∀ β, 0 ≤ x β ∧ x β ≤ 4 * P.N) {S : Set (SampleSpace B)} (hS : MeasurableSet S)
     (hvol : volume S = ENNReal.ofReal (P.Δ ^ Fintype.card B) * volume G)
     (hMeasurable2 : ∀ ω ∈ S, ∀ β, |(ω β).1 - P.A| ≤ 4 * P.N ∧ |(ω β).2| ≤ 4 * P.N) :
-    |(coordinateFamily j κ).real S - P.r * volume.real G| ≤ 10 * Fintype.card B * P.ε * (P.r * volume.real G) := by
+    |(gaussianProductMeasure j κ).real S - P.r * volume.real G| ≤ 10 * Fintype.card B * P.ε * (P.r * volume.real G) := by
   have hVolumeGNeTop : volume G ≠ ⊤ :=
     ne_top_of_le_ne_top (isCompact_Icc (a := 0) (b := fun _ => 4 * P.N)).measure_ne_top
       (measure_mono fun x hx => ⟨fun β => (hG x hx β).1, fun β => (hG x hx β).2⟩)
@@ -101,7 +101,7 @@ theorem exists_scaled_orthogonal_parameters {B : Type} [Fintype B] (j : B → �
     (hρ : 0 < ρ) (hFiveNu : 5 * (ε / A) ≤ ρ)
     (htail : (∑ β, ((j β : ℝ) + 1)) / ρ ^ 2 ≤
       ε ^ 2 * ((GaussianDensities.productWeight j 1 fun _ => (A, 0)) * (ε * (ε / A)) ^ Fintype.card B * (ε * (ε / A)) ^ Fintype.card B)) :
-    ∀ σ, max 3 (8 / (ε * (ε * (ε / A)))) ≤ σ → ∃ P : Orthogonal2, P.A = A * σ ∧ P.N = ε / A * σ ∧ P.R = ρ * σ ∧
+    ∀ σ, max 3 (8 / (ε * (ε * (ε / A)))) ≤ σ → ∃ P : StripData, P.A = A * σ ∧ P.N = ε / A * σ ∧ P.R = ρ * σ ∧
       P.ε = ε ∧ P.withinBounds j (σ ^ 2) ∧
       (GaussianDensities.productWeight j 1 fun _ => (A, 0)) * (ε * (ε / A)) ^ Fintype.card B * ((ε / A) / Fintype.card B) ^ Fintype.card B
         ≤ P.r * volume.real (simplex B P.N) := by
@@ -118,7 +118,7 @@ theorem exists_scaled_orthogonal_parameters {B : Type} [Fintype B] (j : B → �
   have hThreeLeSigma : 3 ≤ σ := (le_max_left _ _).trans hMaxLeSigma
   have hσ : 0 < σ := by linarith
   have hEightLeMul : 8 ≤ σ * (ε * (ε * ν)) := (div_le_iff₀ (by positivity)).1 ((le_max_right _ _).trans hMaxLeSigma)
-  let P : Orthogonal2 :=
+  let P : StripData :=
     { A := A * σ, N := ν * σ, Δ := ε * (ν * σ), R := ρ * σ, ε := ε, s := A * σ / (2 * n)
       r := (GaussianDensities.productWeight j (σ ^ 2) fun _ => (A * σ, 0)) * (ε * (ν * σ)) ^ b }
   have hr : P.r * σ ^ b = c := by simpa only [P, hc, hb, mul_assoc] using scaled_density_volume_eq j A (ε * ν) hσ
@@ -132,24 +132,24 @@ theorem exists_scaled_orthogonal_parameters {B : Type} [Fintype B] (j : B → �
   refine ⟨P, rfl, rfl, rfl, rfl, ?_, ?_⟩
   · refine
       { ε_pos := hε, scaled_card_mul_epsilon_le_one := hε', delta_eq_eps_mul_N := rfl, A_pos := mul_pos hA hσ
-        hundred_le_lam := show 8 ≤ ε * (ε * (ν * σ)) by linarith
+        eight_le_eps_mul_delta := show 8 ≤ ε * (ε * (ν * σ)) by linarith
         five_mul_N_le_R := show 5 * (ν * σ) ≤ ρ * σ by nlinarith
         r_pos := hr₀
-        hBoxMeasLo := fun G hG hG' => hSigmaSqBound hG' (P.measurableSet_second_slice hG) (P.volume_second_slice hΔ.le hG) ?_
-        hBoxMeasHi := fun G hG hG' => hSigmaSqBound hG' (P.measurableSet_y_slice hG) (P.volume_y_slice hΔ.le hG) ?_
+        secondSlice_measure_approx := fun G hG hG' => hSigmaSqBound hG' (P.measurableSet_second_slice hG) (P.volume_second_slice hΔ.le hG) ?_
+        reflectedSlice_measure_approx := fun G hG hG' => hSigmaSqBound hG' (P.measurableSet_y_slice hG) (P.volume_y_slice hΔ.le hG) ?_
         tail := ?_
         hSNonneg := show 0 ≤ A * σ / (2 * n) by positivity
-        importedHeightGapProof := fun β => ?_
+        s_le_margin := fun β => ?_
         small := ?_ }
     · rintro ω ⟨hWitness, hx⟩ β
       have h₁ := hWitness β
       have h₂ := hG' _ hx β
-      simp only [lowerUnit, abs_le] at h₁ h₂ ⊢
+      simp only [coordSum, abs_le] at h₁ h₂ ⊢
       refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith [h₁.1, h₁.2, h₂.1, h₂.2]
     · rintro ω ⟨hWitness, hx⟩ β
       have h₁ := hWitness β
       have h₂ := hG' _ hx β
-      simp only [lowerUnit, Orthogonal2.y, abs_le] at h₁ h₂ ⊢
+      simp only [coordSum, StripData.y, abs_le] at h₁ h₂ ⊢
       refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith [h₁.1, h₁.2, h₂.1, h₂.2]
     · refine (GaussianDensities.measure_tail_second_coord_le j (by positivity) (mul_pos hρ hσ)).trans ?_
       have h₁ : P.r * P.Δ ^ b = c * (ε * ν) ^ b := by

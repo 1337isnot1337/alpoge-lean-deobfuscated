@@ -55,7 +55,7 @@ theorem filtration_approximation_laws : FiltrationApproximationLaws := by
       rw [dist_comm]
       exact (dist_le_sqrt_of_rel_le (div_nonneg (abs_nonneg c) (pos D).le)
         ((hD D' hD').mono (div_le_div_of_nonneg_right (le_abs_self c) (pos D).le))).trans_lt small
-    have := Filtration2.importedComplete (L := M.Sub Unit)
+    have := Filtration2.filtration_completeSpace (L := M.Sub Unit)
     obtain ⟨y, hy⟩ := cauchySeq_tendsto_of_complete hXCauchy
     refine ⟨y, c, ?_⟩
     filter_upwards [hc] with D hD

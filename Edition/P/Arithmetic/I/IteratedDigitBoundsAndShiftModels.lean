@@ -16,13 +16,13 @@ variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ}
 
 private theorem symmetric_up_succ {x : LevelFunction W j} (hx : EquivariantPolarFamily x) : EquivariantPolarFamily (x.up (j + 1)) :=
   ⟨hx.eqv.comp (balanced_reduce (Nat.le_succ j)), fun _ hE =>
-      hx.outputNode _ (hE.comp (balanced_reduce (Nat.le_succ j)))⟩
+      hx.inFixedPolar _ (hE.comp (balanced_reduce (Nat.le_succ j)))⟩
 
 private theorem prependDigit_eq_pre_one (x : LevelFunction W j) : prependDigit x = pre 1 x := funext fun L => by simp [prependDigit, pre]
 
 private theorem up_prependDigit_eq_prependDigit_up (x : LevelFunction W j) : (prependDigit x).up (j + 1 + 1) = prependDigit (x.up (j + 1)) :=
   funext fun L => by
-  have low : slotCompression p 0 ∘ reduce2 p (j + 1) ∘ L = slotCompression p 0 ∘ L :=
+  have low : basePDigit p 0 ∘ reduce2 p (j + 1) ∘ L = basePDigit p 0 ∘ L :=
       funext fun ω => digit_reduce (by omega) (by omega) _
   have high : down3 p j ∘ reduce2 p (j + 1) ∘ L = reduce2 p j ∘ down3 p (j + 1) ∘ L :=
     funext fun ω => (DigitPartitionGeometry.reduce_down (Nat.le_succ j) _).symm
@@ -44,16 +44,16 @@ theorem preserve_relation_under_pre (hSmulBox : PreLineDecomposition) (hPreTrans
   · rw [prependDigit_eq_pre_one]
     simpa using hNormSqBound.2.1
   intro Δ A₁ A₂ Z c hA hi hc
-  have all : Uniform2 (pair2 (pair2 (slotCompression p 0 ∘ A₁) (slotCompression p 0 ∘ A₂))
+  have all : Uniform2 (pair2 (pair2 (basePDigit p 0 ∘ A₁) (basePDigit p 0 ∘ A₂))
       (pair2 (down3 p (j + 1) ∘ A₁) (down3 p (j + 1) ∘ A₂))) :=
     (DigitPartitionGeometry.nondegenerate_comp_bijective hA ((digit_zero_down_bijective (j + 1)).prodMap
         (digit_zero_down_bijective (j + 1)))).comp
       (uniform_fibers_equiv (Equiv.prodProdProdComm _ _ _ _))
-  obtain ⟨hN, hB, hNB⟩ := nondegenerate_pair_iff.1 all
-  have hPairIndep : Indep (pair2 (pair2 (slotCompression p 0 ∘ A₁) (slotCompression p 0 ∘ A₂))
+  obtain ⟨hN, hB, hNB⟩ := uniform_pair_iff.1 all
+  have hPairIndep : Indep (pair2 (pair2 (basePDigit p 0 ∘ A₁) (basePDigit p 0 ∘ A₂))
       (pair2 (down3 p (j + 1) ∘ A₁) (down3 p (j + 1) ∘ A₂))) Z :=
     hi.mono (DigitPartitionGeometry.determined_comp (fun a : ZMod (p ^ (j + 1 + 1)) × ZMod (p ^ (j + 1 + 1)) =>
-      ((slotCompression p 0 a.1, slotCompression p 0 a.2), (down3 p (j + 1) a.1, down3 p (j + 1) a.2)))
+      ((basePDigit p 0 a.1, basePDigit p 0 a.2), (down3 p (j + 1) a.1, down3 p (j + 1) a.2)))
           (pair2 A₁ A₂)) fun _ _ e => e
   have hIndepSplit := indep_pair_of_pair_indep hNB hPairIndep
   have hDownPairIndepZ := TowerApproximation.indep_of_determined_left hPairIndep (TowerApproximation.snd_factors_through_pair _ _)
@@ -64,8 +64,8 @@ theorem preserve_relation_under_pre (hSmulBox : PreLineDecomposition) (hPreTrans
   have hShiftAux : ∀ (y : LevelFunction W (j + 1)), EquivariantPolarFamily y → ∀ s : ℤ,
       Invariant2 (pair2 (pair2 (down3 p (j + 1) ∘ A₁) (down3 p (j + 1) ∘ A₂)) Z)
               (y (linearCombo (down3 p (j + 1) ∘ A₁) (down3 p (j + 1) ∘ A₂) s)) :=
-    fun y hy s => (hy.eqv.perm_apply_eq_of_fixes_torsion (nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hB s)).1).mono (line_point_factors_through hDownLeftDetermined hDownRightDetermined s)
-  have hEquivMono := (nu.eqv.perm_apply_eq_of_fixes_torsion (nondegenerate_pair_iff.1 hB).2.1).mono hDownRightDetermined
+    fun y hy s => (hy.eqv.invariant_of_uniform (uniform_pair_iff.1 (nondegenerate_line_point_pair hB s)).1).mono (line_point_factors_through hDownLeftDetermined hDownRightDetermined s)
+  have hEquivMono := (nu.eqv.invariant_of_uniform (uniform_pair_iff.1 hB).2.1).mono hDownRightDetermined
   have hCFixed : ∀ v, Invariant2 (pair2 (pair2 (down3 p (j + 1) ∘ A₁) (down3 p (j + 1) ∘ A₂)) Z) (c v) :=
     fun v => (hc v).mono (TowerApproximation.snd_factors_through_pair _ _)
   have hTripleFixed : ∀ v : Fin 3, Invariant2 (pair2 (pair2 (down3 p (j + 1) ∘ A₁) (down3 p (j + 1) ∘ A₂)) Z)
@@ -73,7 +73,7 @@ theorem preserve_relation_under_pre (hSmulBox : PreLineDecomposition) (hPreTrans
           (down3 p (j + 1) ∘ A₂)) ⊞₂ c v) :=
     fun v => fixed_box (fixed_box (fixed_smul (hShiftAux x hXPolar _) l) (fixed_smul hEquivMono l)) (hCFixed v)
   have label : ∀ v : Fin 3, (l • prependDigit x (linearCombo A₁ A₂ (sampleDegrees v)) ⊞₂ l • (prependDigit x').up (j + 1 + 1) A₂) ⊞₂ c v =
-      l • partitionValue W (pair2 (slotCompression p 0 ∘ A₁) (slotCompression p 0 ∘ A₂)) ⊞₂
+      l • partitionValue W (pair2 (basePDigit p 0 ∘ A₁) (basePDigit p 0 ∘ A₂)) ⊞₂
         ((l • x (linearCombo (down3 p (j + 1) ∘ A₁) (down3 p (j + 1) ∘ A₂) (sampleDegrees v)) ⊞₂ l • x'.up (j + 1)
             (down3 p (j + 1) ∘ A₂)) ⊞₂ c v) := by
     intro v
@@ -83,7 +83,7 @@ theorem preserve_relation_under_pre (hSmulBox : PreLineDecomposition) (hPreTrans
       (fixed_box (fixed_smul (hShiftAux x hXPolar _) l) (fixed_smul hEquivMono l)) (hCFixed v)).2.symm
   have hLiftedSum : (cutThreePointAtSix θ fun v => (l • prependDigit x (linearCombo A₁ A₂ (sampleDegrees v)) ⊞₂ l • (prependDigit x').up (j + 1 + 1) A₂)
       ⊞₂ c v) =
-      R • partitionValue W (pair2 (slotCompression p 0 ∘ A₁) (slotCompression p 0 ∘ A₂)) ⊞₂ cutThreePointAtSix θ fun v =>
+      R • partitionValue W (pair2 (basePDigit p 0 ∘ A₁) (basePDigit p 0 ∘ A₂)) ⊞₂ cutThreePointAtSix θ fun v =>
         (l • x (linearCombo (down3 p (j + 1) ∘ A₁) (down3 p (j + 1) ∘ A₂) (sampleDegrees v)) ⊞₂ l • x'.up (j + 1)
             (down3 p (j + 1) ∘ A₂)) ⊞₂ c v := by
     have weight : θ ≤ 3 * l := hsum ▸ le_self_add
@@ -92,7 +92,7 @@ theorem preserve_relation_under_pre (hSmulBox : PreLineDecomposition) (hPreTrans
     rw [cutThreePointAtSix, eval_int_add_indep_partition (injective_cast_zero_two_three hp) hN hIndepSplit hTripleFixed l 6, Nat.cast_ofNat,
       weight_cut_scaled_partition_box hN hIndepSplit (fixed_by_stabilizer_eval_int (injective_cast_zero_two_three hp) hTripleFixed 6) weight, hTripleSubTheta]
   have hPreCutEq : (pre R q (linearCombo A₁ A₂ 6) ⊞₂ R • (prependDigit x').up (j + 1 + 1) A₂) ⊞₂ cutThreePointAtSix θ c =
-      R • partitionValue W (pair2 (slotCompression p 0 ∘ A₁) (slotCompression p 0 ∘ A₂)) ⊞₂
+      R • partitionValue W (pair2 (basePDigit p 0 ∘ A₁) (basePDigit p 0 ∘ A₂)) ⊞₂
         ((q (linearCombo (down3 p (j + 1) ∘ A₁) (down3 p (j + 1) ∘ A₂) 6) ⊞₂ R • x'.up (j + 1)
             (down3 p (j + 1) ∘ A₂)) ⊞₂ cutThreePointAtSix θ c) := by
     have hSmulPrepend : R • prependDigit (x'.up (j + 1)) A₂ = pre R (fun E => R • x'.up (j + 1) E) A₂ := by
@@ -131,14 +131,14 @@ private theorem independent_box_rotate {Γ Δ : Type} {K : Type} [Field K] {W : 
 
 theorem commute_pre_and_scaling : ProjectionPreCommutation := by
   intro p _ _ W _ j l R ρ q hl hq E hE
-  obtain ⟨E', hEProp, ind⟩ := exists_nondegenerate_indep (ZMod (p ^ (j + 1))) hE.1
-  have u : Uniform2 (pair2 E E') := nondegenerate_pair_iff.2 ⟨hE, hEProp, ind.symm⟩
+  obtain ⟨E', hEProp, ind⟩ := exists_uniform_indep (ZMod (p ^ (j + 1))) hE.1
+  have u : Uniform2 (pair2 E E') := uniform_pair_iff.2 ⟨hE, hEProp, ind.symm⟩
   obtain ⟨κ, hκ⟩ := exists_down_add_carry (p := p) j
-  have four : Uniform2 fun ω => ((slotCompression p 0 (E ω), slotCompression p 0 (E' ω)), (down3 p j (E ω), down3 p j (E' ω))) :=
+  have four : Uniform2 fun ω => ((basePDigit p 0 (E ω), basePDigit p 0 (E' ω)), (down3 p j (E ω), down3 p j (E' ω))) :=
     (DigitPartitionGeometry.nondegenerate_comp_bijective u ((digit_zero_down_bijective j).prodMap (digit_zero_down_bijective j))).comp
       (uniform_fibers_equiv (Equiv.prodProdProdComm _ _ _ _))
-  let N : SampleDomain → ZMod p := slotCompression p 0 ∘ E
-  let N' : SampleDomain → ZMod p := slotCompression p 0 ∘ E'
+  let N : SampleDomain → ZMod p := basePDigit p 0 ∘ E
+  let N' : SampleDomain → ZMod p := basePDigit p 0 ∘ E'
   let L : SampleDomain → ZMod (p ^ j) := down3 p j ∘ E
   let L' : SampleDomain → ZMod (p ^ j) := down3 p j ∘ E'
   let S : SampleDomain → ZMod (p ^ j) := fun ω => L ω + L' ω
@@ -150,14 +150,14 @@ theorem commute_pre_and_scaling : ProjectionPreCommutation := by
     (fun y => ((y.2.1, y.1), (y.2.2.1 - y.2.2.2, y.2.2.2))) (fun x => by simp) (fun y => by simp)
   have hC : Uniform2 (pair2 N (pair2 N' (pair2 L L'))) := nondegenerate_of_inverse_maps four (fun x => (x.1.1, (x.1.2, x.2)))
     (fun y => ((y.1, y.2.1), y.2.2)) (fun x => by simp) (fun y => by simp)
-  obtain ⟨hNondegA, hA₁, iA⟩ := nondegenerate_pair_iff.1 hA
-  obtain ⟨hFirst, hA₂, hIndepPair⟩ := nondegenerate_pair_iff.1 hA₁
-  obtain ⟨hNondegenerate, uS, -⟩ := nondegenerate_pair_iff.1 hA₂
-  obtain ⟨-, hB₁, hIndepB⟩ := nondegenerate_pair_iff.1 hB
-  obtain ⟨-, -, iB'⟩ := nondegenerate_pair_iff.1 hB₁
-  obtain ⟨-, hC₁, iC⟩ := nondegenerate_pair_iff.1 hC
-  obtain ⟨-, hNondegC, hIndepC⟩ := nondegenerate_pair_iff.1 hC₁
-  obtain ⟨hFirstMem, -, hPairBound⟩ := nondegenerate_pair_iff.1 (DigitPartitionGeometry.nondegenerate_pair_add_left u)
+  obtain ⟨hNondegA, hA₁, iA⟩ := uniform_pair_iff.1 hA
+  obtain ⟨hFirst, hA₂, hIndepPair⟩ := uniform_pair_iff.1 hA₁
+  obtain ⟨hNondegenerate, uS, -⟩ := uniform_pair_iff.1 hA₂
+  obtain ⟨-, hB₁, hIndepB⟩ := uniform_pair_iff.1 hB
+  obtain ⟨-, -, iB'⟩ := uniform_pair_iff.1 hB₁
+  obtain ⟨-, hC₁, iC⟩ := uniform_pair_iff.1 hC
+  obtain ⟨-, hNondegC, hIndepC⟩ := uniform_pair_iff.1 hC₁
+  obtain ⟨hFirstMem, -, hPairBound⟩ := uniform_pair_iff.1 (DigitPartitionGeometry.nondegenerate_pair_add_left u)
   have hDetFwd : determinedBy (pair2 N' fun ω => E ω + E' ω) (pair2 N' (pair2 N S)) := fun ω ω' e => by
     simp only [pair2, Prod.mk.injEq, N, N', S, L, L', Function.comp] at e ⊢
     refine ⟨e.1, (digit_zero_down_bijective j).1 ?_⟩
@@ -166,7 +166,7 @@ theorem commute_pre_and_scaling : ProjectionPreCommutation := by
     exact ⟨rfl, rfl⟩
   have hDetBwd : determinedBy (pair2 N' (pair2 N S)) (pair2 N' fun ω => E ω + E' ω) := fun ω ω' e => by
     simp only [pair2, Prod.mk.injEq, N, N', S, L, L', Function.comp] at e ⊢
-    have d := congrArg (slotCompression p 0) e.2
+    have d := congrArg (basePDigit p 0) e.2
     have h := congrArg (down3 p j) e.2
     rw [digit_zero_add, digit_zero_add, e.1] at d
     have hCancel := add_right_cancel d
@@ -177,7 +177,7 @@ theorem commute_pre_and_scaling : ProjectionPreCommutation := by
     show g • ρ • q E = ρ • q (rename2 g E)
     rw [smul_comm, hq.eqv g E hE]
   have hEqvSmul : Eqv fun E => ρ • pre R q E := fun g E hE => by
-    obtain ⟨e, L₁, -⟩ := (nondegenerate_pair_iff (E := slotCompression p 0 ∘ E) (E' := down3 p j ∘ E)).1
+    obtain ⟨e, L₁, -⟩ := (uniform_pair_iff (E := basePDigit p 0 ∘ E) (E' := down3 p j ∘ E)).1
       (DigitPartitionGeometry.nondegenerate_comp_bijective hE (digit_zero_down_bijective j))
     show g • ρ • pre R q E = ρ • pre R q (rename2 g E)
     rw [smul_comm, pre, pre, smul_box2, smul_comm g R, smul_partitionElement g e.1, hq.eqv g _ L₁]
@@ -191,10 +191,10 @@ theorem commute_pre_and_scaling : ProjectionPreCommutation := by
   have nb : InFixedPolar (l • partitionValue W N) := (polar_partitionElement hNondegA.1).smul l
   have fb : Invariant2 N (l • partitionValue W N) := (stabilizer_fixed_closed_subcone N).1.smul l _ (partitionElement_fixedByStabilizer hNondegA.1)
   have hFixedS : Invariant2 S (l • partitionValue W S) := (stabilizer_fixed_closed_subcone S).1.smul l _ (partitionElement_fixedByStabilizer uS.1)
-  have hFixedQ : Invariant2 L' Q := (stabilizer_fixed_closed_subcone L').1.smul ρ _ (hq.eqv.perm_apply_eq_of_fixes_torsion hNondegenerate)
+  have hFixedQ : Invariant2 L' Q := (stabilizer_fixed_closed_subcone L').1.smul ρ _ (hq.eqv.invariant_of_uniform hNondegenerate)
   have hPolarF : InFixedPolar F' := (polar_partitionElement hFirstMem.1).smul l
   have hFixedF : Invariant2 (fun ω => E ω + E' ω) F' := (stabilizer_fixed_closed_subcone _).1.smul l _ (partitionElement_fixedByStabilizer hFirstMem.1)
-  have hDetN : determinedBy N' E' := fun _ _ e => congrArg (slotCompression p 0) e
+  have hDetN : determinedBy N' E' := fun _ _ e => congrArg (basePDigit p 0) e
   have hDetL : determinedBy L' E' := fun _ _ e => congrArg (down3 p j) e
   have hSmulMem : ∀ c : ℝ≥0, Invariant2 N' (c • a) := fun c => (stabilizer_fixed_closed_subcone N').1.smul c _ fa
   have hFixedBox : Invariant2 E' (Q ⊞₂ s • a) := (stabilizer_fixed_closed_subcone E').1.box _ (hFixedQ.mono hDetL) _ ((hSmulMem s).mono hDetN)
@@ -229,12 +229,12 @@ theorem commute_pre_and_scaling : ProjectionPreCommutation := by
     (hFixedS.mono fun _ _ e => by simp only [pair2, Prod.mk.injEq] at e; simp only [S, e.1, e.2])
   have hDetE : determinedBy E (pair2 N L) := fun _ _ e => (digit_zero_down_bijective j).1 e
   have hDetNL : determinedBy (pair2 N L) E := fun _ _ e => by simp only [pair2, N, L, Function.comp, e]
-  calc meet2 W l (fun E => ρ • pre R q E) E = stabilizerProj E (ρ • pre R q E' ⊞₂ F') := projected_shift_eq_of_pair hEqvSmul l u
+  calc projectedShift W l (fun E => ρ • pre R q E) E = stabilizerProj E (ρ • pre R q E' ⊞₂ F') := projected_shift_eq_of_pair hEqvSmul l u
     _ = stabilizerProj (pair2 N L) (l • partitionValue W N ⊞₂ ((ρ * R) • a ⊞₂ (Q ⊞₂ l • partitionValue W S))) := by
       rw [key, stabilizer_proj_eq_of_mutual_dep hDetE hDetNL]
     _ = l • partitionValue W N ⊞₂ stabilizerProj L (Q ⊞₂ l • partitionValue W S) :=
       pair_proj_nested_box_of_indep iC hIndepC (EquivariantIndependence.fst_factors_through_pair _ _) nb fb (hPolar2.smul _) (hSmulMem _) fU
-    _ = pre l (meet2 W l fun E => ρ • q E) E := by rw [pre, projected_shift_eq_of_pair eqv l hNondegC]
+    _ = pre l (projectedShift W l fun E => ρ • q E) E := by rw [pre, projected_shift_eq_of_pair eqv l hNondegC]
 
 end ArithmeticCore.E.Admissible9
 
@@ -252,11 +252,11 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p}
 
 private theorem slot_compression_down_nondegenerate_indep {j : ℕ} {L : SampleDomain → ZMod (p ^ (j + 1))} (hL : Uniform2 L) :
-    Uniform2 (slotCompression p 0 ∘ L) ∧ Uniform2 (down3 p j ∘ L) ∧ Indep (slotCompression p 0 ∘ L) (down3 p j ∘ L) :=
-  nondegenerate_pair_iff.1 (DigitPartitionGeometry.nondegenerate_comp_bijective hL (digit_zero_down_bijective j))
+    Uniform2 (basePDigit p 0 ∘ L) ∧ Uniform2 (down3 p j ∘ L) ∧ Indep (basePDigit p 0 ∘ L) (down3 p j ∘ L) :=
+  uniform_pair_iff.1 (DigitPartitionGeometry.nondegenerate_comp_bijective hL (digit_zero_down_bijective j))
 
 private theorem partition_eq_first_digit_box_tail {j : ℕ} {L : SampleDomain → ZMod (p ^ (j + 1))} (hL : Uniform2 L) :
-    partitionValue W L = partitionValue W (slotCompression p 0 ∘ L) ⊞₂ partitionValue W (down3 p j ∘ L) := by
+    partitionValue W L = partitionValue W (basePDigit p 0 ∘ L) ⊞₂ partitionValue W (down3 p j ∘ L) := by
   rw [← (partitionElement_pair_of_indep (slot_compression_down_nondegenerate_indep hL).2.2).1]
   exact partitionElement_eq_of_refines (fun _ _ e => (digit_zero_down_bijective j).1 e) fun _ _ e => by
     simp only [pair2, Function.comp, e]
@@ -294,16 +294,16 @@ variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {Γ : Type} [Finty
 
 theorem symmetric_congr_nondegenerate {x y : (SampleDomain → Γ) → W.M.F} (h : ∀ E, Uniform2 E → x E = y E) (hy : EquivariantPolarFamily y) : EquivariantPolarFamily x where
   eqv g E hE := by rw [h E hE, h _ (hE.rename2 g), hy.eqv g E hE]
-  outputNode E hE := h E hE ▸ hy.outputNode E hE
+  inFixedPolar E hE := h E hE ▸ hy.inFixedPolar E hE
 
 theorem le_congr_nondegenerate [AddCommGroup Γ] {x y z : (SampleDomain → Γ) → W.M.F} (h : ∀ E, Uniform2 E → x E = y E)
     (hy : Le y z) : Le x z :=
-  fun E E' hE => by rw [h _ (show Uniform2 fun ω => E ω + E' ω from (hE.pair_add_function_of_snd id).toPaired), h E hE.toPaired,
+  fun E E' hE => by rw [h _ (show Uniform2 fun ω => E ω + E' ω from (hE.pair_add_function_of_snd id).uniform_fst), h E hE.uniform_fst,
                       hy E E' hE]
 
 theorem symmetric_smul {x : (SampleDomain → Γ) → W.M.F} (hx : EquivariantPolarFamily x) (c : ℝ≥0) : EquivariantPolarFamily fun E => c • x E where
   eqv g E hE := by rw [smul_comm, hx.eqv g E hE]
-  outputNode E hE := (hx.outputNode E hE).smul c
+  inFixedPolar E hE := (hx.inFixedPolar E hE).smul c
 
 theorem pre_one_eq_prependDigit {j : ℕ} (x : LevelFunction W j) : pre 1 x = prependDigit x :=
   funext fun L => by simp only [pre, prependDigit, one_smul]
@@ -316,7 +316,7 @@ theorem iterated_prepend_succ_succ {D : WeightedSupportSystem W} {η l : ℝ} (L
   simp only [model_integral_le_pow]
 
 theorem iterated_prepend_symmetric_le [NeZero p] [W.IsDense] (hPreTransform : PreTransformBounds) {D : WeightedSupportSystem W} {η l : ℝ}
-    (growthLabelVertex : PrimeCoordinates.Orthogonal2 p η l)
+    (growthLabelVertex : PrimeCoordinates.WindowParams p η l)
     (L : OrderedLevels D η l) : ∀ i j, EquivariantPolarFamily (model_integral_le_pow L i j) ∧ Le (model_integral_le_pow L i j) (partitionValue W)
   | 0, j => ⟨(L.good j).symmetric2, (L.good j).le_partition growthLabelVertex⟩
   | i + 1, 0 => ⟨(L.good 0).symmetric2, (L.good 0).le_partition growthLabelVertex⟩
@@ -378,13 +378,13 @@ end ShiftLevelExistence
 open ShiftLevelExistence in
 theorem choose_model : ShiftLevelExistence := by
   intro p _ _ W _ j Q _ Δ l J m Z x a hs
-  obtain ⟨E₀, h₀, i₀⟩ := exists_nondegenerate_indep (ZMod (p ^ j)) hs.loc
+  obtain ⟨E₀, h₀, i₀⟩ := exists_uniform_indep (ZMod (p ^ j)) hs.loc
   have hLiftSpec : Invariant2 E₀ (projectedShift2 Z x a l (lift2 E₀)) :=
     (fixed_proj (lift2 E₀) _).mono fun ω ω' h => by simp only [lift2, h]
   obtain ⟨eqv, -⟩ := orbit_extension_eqv_and_base h₀ hLiftSpec
   refine ⟨orbitExtension E₀ (projectedShift2 Z x a l (lift2 E₀)), eqv, fun E hE hEAux => ?_⟩
   obtain ⟨g, hg⟩ := conj' (i₀.1.pair2 i₀.2.1) (hEAux.1.pair2 hEAux.2.1)
-    (Locality.same_law_pair_of_indep i₀ hEAux (Locality.same_law_of_nondegenerate h₀ hE) fun _ => rfl)
+    (Locality.same_law_pair_of_indep i₀ hEAux (Locality.same_law_of_uniform h₀ hE) fun _ => rfl)
   have hRenameEZero : rename2 g E₀ = E := congrArg (Prod.fst ∘ ·) hg
   have hRenameZ : rename2 g Z = Z := congrArg (Prod.snd ∘ ·) hg
   rw [← hRenameEZero, orbit_extension_apply_smul hLiftSpec, smul_projected_shift2 l hs.loc hs.fix

@@ -49,7 +49,7 @@ theorem lift_growth_data_to_factors (_h : WithUltraproductGenus) : CurveHeightHy
       simp only [← map_mul, ← map_sum, ← map_add] at this
       refine ((PointValuesAndUnits.ultraproduct_eq_iff_eventually_eq hl).1 this).mono fun k hk => ?_
       simpa [Algebra.smul_def, Finset.sum_apply] using hk
-    have pole : ∀ j ∈ Set.Icc (2 * g) (4 * g + 1), ∀ᶠ k in 𝒰, z j k ∈ combinedStageValue (j • point2 (x k)) ∧
+    have pole : ∀ j ∈ Set.Icc (2 * g) (4 * g + 1), ∀ᶠ k in 𝒰, z j k ∈ riemannRochSpace (j • point2 (x k)) ∧
         (z j k * u k ^ j ∈ Set.range fun i => w i k) ∧ (x k).ev (z j k * u k ^ j) = 1 := fun j hj => by
       obtain ⟨p1, ⟨i, p2⟩, hPoleEq⟩ := G.pole j hj
       rw [hπ.ev x _ _ (hZPowEq j), ← map_one e] at hPoleEq

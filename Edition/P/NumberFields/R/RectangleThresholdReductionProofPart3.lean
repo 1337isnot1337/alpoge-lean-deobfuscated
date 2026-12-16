@@ -10,7 +10,7 @@ import P.NumberFields.A.AdmissibleValueContextInequalitiesPart4
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 

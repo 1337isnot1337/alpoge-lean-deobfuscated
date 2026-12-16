@@ -10,7 +10,7 @@ import P.Heights.I.IntegralMatricesInPeriodCoordinates
 set_option autoImplicit false
 
 open CanonicalHeights2.P.PeriodEndomorphisms Matrix Module in
-theorem CanonicalHeights2.P.consequence_of_torsion_point_inputs (level_four_theta_of_hermitian_lifts : CanonicalHeights2.ThetaGaloisLawOnTorsion) (sharedConsequence2 : TorsionPoints2.kernelBoundTransfer) (minimalSpanBound : TorsionPoints2.MinimalSubspaceSpanBound) (consequence_of_common_and_shared : TorsionPoints2.SiegelProjectionStatement) (jointInput3 : TorsionPoints2.ReducedFormGeneratorBound) (adj : TorsionPoints2.AlgebraicExtensionZeroBound)
+theorem CanonicalHeights2.P.consequence_of_torsion_point_inputs (level_four_theta_of_hermitian_lifts : CanonicalHeights2.ThetaGaloisLawOnTorsion) (sharedConsequence2 : TorsionPoints2.kernelBoundTransfer) (minimalSpanBound : TorsionPoints2.MinimalSubspaceSpanBound) (consequence_of_common_and_shared : TorsionPoints2.SiegelProjectionStatement) (jointInput3 : TorsionPoints2.ReducedFormGeneratorBound) (adj : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy)
     (nm : TorsionPoints2.NumericalBounds) : CanonicalHeights2.BoundedPeriodEndomorphismGeneration := by
   intro h e W c ε θ hWeight k fd lv y hy hl
   obtain ⟨a, rfl⟩ := exists_matrix_of_preserves_lattice y hl

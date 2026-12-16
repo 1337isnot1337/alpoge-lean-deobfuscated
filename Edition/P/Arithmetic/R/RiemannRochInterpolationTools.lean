@@ -29,7 +29,7 @@ theorem mem_span_of_finrank_le {k A I : Type} [Field k] [AddCommGroup A] [Module
 variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGraphSizeBound k F]
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
-theorem valuation_div_le_one_of_mem {D : Divisor3 k F} {P : Place2 k F} {t y : F} (ht : t ≠ 0) (hD : D P = -P.ord2 t) (hy : y ∈ combinedStageValue D) :
+theorem valuation_div_le_one_of_mem {D : Divisor3 k F} {P : Place2 k F} {t y : F} (ht : t ≠ 0) (hD : D P = -P.ord2 t) (hy : y ∈ riemannRochSpace D) :
     P.1 (y / t) ≤ 1 := by
   rw [map_div₀, div_le_one₀ ((Valuation.pos_iff _).2 ht), P.v_eq_sum_V ht, ← hD]
   exact hy P
@@ -40,7 +40,7 @@ theorem valuation_div_lt_one {P : Place2 k F} {t y : F} {n : ℤ} (ht : t ≠ 0)
   rw [map_div₀, div_lt_one₀ ((Valuation.pos_iff _).2 ht), P.v_eq_sum_V ht]
   exact hy.trans_lt (WithZero.exp_lt_exp.2 hD)
 
-def normalizedEvaluation2 (D : Divisor3 k F) (P : Place2 k F) (t : F) (ht : t ≠ 0) (hD : D P = -P.ord2 t) : combinedStageValue D →ₗ[k] k where
+def normalizedEvaluation2 (D : Divisor3 k F) (P : Place2 k F) (t : F) (ht : t ≠ 0) (hD : D P = -P.ord2 t) : riemannRochSpace D →ₗ[k] k where
   toFun y := P.ev (y / t)
   map_add' y z := by
     rw [Submodule.coe_add, add_div, P.ev_add (valuation_div_le_one_of_mem ht hD y.2) (valuation_div_le_one_of_mem ht hD z.2)]
@@ -59,7 +59,7 @@ theorem degree_sum_single (A : Finset (Place2 k F)) : (∑ R ∈ A, point2 R).de
 
 theorem exists_section_with_normalized_evaluations [CharZero k] (hIndexJ : LargeDegreeDimensionAndApproximation) (D : Divisor3 k F) (A : Finset (Place2 k F)) (t : Place2 k F → F)
     (ht : ∀ P, t P ≠ 0) (hD : ∀ P, D P = -P.ord2 (t P)) (hd : 2 * (genus2 k F : ℤ) - 1 + A.card ≤ D.degree)
-    (w : Place2 k F → k) : ∃ y ∈ combinedStageValue D, ∀ P ∈ A, P.ev (y / t P) = w P := by
+    (w : Place2 k F → k) : ∃ y ∈ riemannRochSpace D, ∀ P ∈ A, P.ev (y / t P) = w P := by
   obtain ⟨y, hy, h⟩ := (hIndexJ k F).2 D (D - ∑ R ∈ A, point2 R) (fun P => by
       rw [Finsupp.sub_apply, sum_single_apply]; split_ifs <;> omega) (by rw [map_sub, degree_sum_single]; omega)
     (fun P => algebraMap k F (w P) * t P) (fun P => by

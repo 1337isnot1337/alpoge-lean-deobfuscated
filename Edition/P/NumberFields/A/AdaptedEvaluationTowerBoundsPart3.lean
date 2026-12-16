@@ -8,7 +8,7 @@ import P.NumberFields.Z.ZeroEvaluationDegreeAndDefectBoundsPart3
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def supportLinearForm {A : LocalExpansionData} {k : ℕ} (E : A.B.IntegralSupportData k) (v : Fin k) (p : ℤ × ℤ) : ℤ :=
   E.mappedLift v 0 0 * p.1 + E.mappedLift v 0 1 * p.2

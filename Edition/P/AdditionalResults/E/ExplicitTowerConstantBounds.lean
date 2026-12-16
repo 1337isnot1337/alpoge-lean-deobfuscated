@@ -54,8 +54,8 @@ theorem parity_product_le_E_one (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (
   unfold admissibleThetaLevel galoisThetaLevel levelConstant2 generatedScoreLowerBound thetaGenerationLevel gaussianMomentCost gaussianSumCost
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound)
 
-theorem scaledTraceProjection_le_E_one (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hn : n ≤ R) : exists_scaled_trace_projection g n ≤ E 1 R := cross_layer_cons_zero hR (by
-  unfold exists_scaled_trace_projection
+theorem scaledTraceProjection_le_E_one (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hn : n ≤ R) : leftAssignment g n ≤ E 1 R := cross_layer_cons_zero hR (by
+  unfold leftAssignment
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound)
 
 theorem auxConstant_le_E_one (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) : relationLevel g ≤ E 1 R := cross_layer_cons_zero hR (by

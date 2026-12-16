@@ -9,7 +9,7 @@ import P.NumberFields.P.PairedRowChartsAndFiltrationDistancesPart4
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone PairedRowGeometry
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone PairedRowGeometry
 
 section Pair
 variable {A : LocalExpansionData} {n : ℕ} {S : IntervalDimensionModel A n} {P : A.pairConsistencyIndicator} {𝒜 σ B : Type} [Fintype 𝒜]

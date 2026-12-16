@@ -1,6 +1,6 @@
 /- Reading edition
-Proves closure laws for bounds |x| ≤ Qʷ under monotonicity, products, sums, powers, square
-roots, natural casts and finite sums with bounded cardinality.
+Proves AbsPowBound (|x|≤Q^w) laws for 1≤Q under monotonicity, products, powers,
+square roots and Q^k-sized sums, and for 2≤Q under binary sums and natural casts.
 -/
 
 import P.ExplicitBounds.E.ExplicitScaleAndFrameErrorData

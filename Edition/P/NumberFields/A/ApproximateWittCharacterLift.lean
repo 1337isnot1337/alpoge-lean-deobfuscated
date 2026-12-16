@@ -47,22 +47,22 @@ open ApproximateCharacterLift in
 theorem approximate_character_lift (h1 : WittRepresentationFactorization) (h2 : NegativePrefixDegreeBound) (h3 : PrefixCancellation) (h4 : TailPolynomialEvaluation) (h5 : RefactorizationErrorBound) :
     ApproximateCharacterLift := by
   intro p _ ι _ _ dep K _ _ _ _ c hc E _ _ D t ht hSpec
-  obtain ⟨A, _, _, f, T, hf, hT, hcoeff, hLast⟩ := ht.exists_universal_realization
+  obtain ⟨A, _, _, f, T, hf, hT, hcoeff, hLast⟩ := ht.exists_exponential_realization
   obtain ⟨n, M, h, hM, hBound⟩ := h1 p dep c K A E D t ht f T hc hSpec hf hT hcoeff hLast
   obtain ⟨M', ν, g⟩ := h.exists_refactorization hc
   refine ⟨_, _, lift_of_digit_factorization hc h g hM (representation_val_integer_point hBound), fun x y hxy => ?_⟩
   have hR : IsAdditiveRelation fun u w : CoordIndex dep → ℕ => ∀ β, w β ≤ u β :=
     ⟨fun _ => le_rfl, fun _ _ _ _ h h' β => add_le_add (h β) (h' β)⟩
   refine ⟨f (∏ β, negativePrefixProduct c D n β (x β)), (mem_pullbackFiltration_iff ht).1 ?_, ?_⟩
-  · have := (weightedColumnBlocks ht f).prod_mem2 hR Finset.univ (a := fun β => Pi.single β (2 * p ^ (D + β.1.2)))
-      (x := fun β => negativePrefixProduct c D n β (x β)) fun β _ => (weightedColumnBlocks ht f).mono (fun w hw γ => by
+  · have := (pullbackFiltration ht f).prod_mem2 hR Finset.univ (a := fun β => Pi.single β (2 * p ^ (D + β.1.2)))
+      (x := fun β => negativePrefixProduct c D n β (x β)) fun β _ => (pullbackFiltration ht f).mono (fun w hw γ => by
         by_cases e : γ = β
         · simpa [e] using hw.1
-        · simp [hw.2 γ e]) (h2 p dep c K A (weightedColumnBlocks ht f) D n h hc β (x β))
+        · simp [hw.2 γ e]) (h2 p dep c K A (pullbackFiltration ht f) D n h hc β (x β))
     rwa [Finset.univ_sum_single fun β : CoordIndex dep => 2 * p ^ (D + β.1.2)] at this
   · rw [AlgHom.comp_apply, aeval_witt_character_polynomial, hBound, ← map_mul, ← Finset.prod_mul_distrib,
-      Finset.prod_congr rfl fun β _ => h3 p dep c K A (weightedColumnBlocks ht f) D n h hc β (x β) M (hM β),
-      ← h4 p dep c K A (weightedColumnBlocks ht f) D n h hc y x hxy, ← map_sub]
-    exact (mem_pullbackFiltration_iff ht).1 (h5 p dep c K A (weightedColumnBlocks ht f) D n M' ν g h hc y)
+      Finset.prod_congr rfl fun β _ => h3 p dep c K A (pullbackFiltration ht f) D n h hc β (x β) M (hM β),
+      ← h4 p dep c K A (pullbackFiltration ht f) D n h hc y x hxy, ← map_sub]
+    exact (mem_pullbackFiltration_iff ht).1 (h5 p dep c K A (pullbackFiltration ht f) D n M' ν g h hc y)
 
 end ArithmeticCore.NumberFields.CMFieldProperties2.WittCharacterDuality

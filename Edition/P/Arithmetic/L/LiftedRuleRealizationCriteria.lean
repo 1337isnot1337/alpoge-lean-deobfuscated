@@ -95,7 +95,7 @@ def deriveWeightedRuleInequality : Prop := rulePieceFiniteIndexBound → support
 
 def mappedLiftEvaluationIdentity : Prop := ∀ (T : ArithmeticCore.RuleSystem) (s : InfiniteDepthScaling) (p :
     ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p)
-  (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ) (E : G.IsPlaneNorm T.dep →
+  (ζ : GrowthScaleModels.PrimePowerCombination W T.n) (σ : ℝ) (E : G.IsPlaneNorm T.dep →
       PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)) (y' : T.V → T.ι → ℤ),
   (∀ l, ((y' T.o l : ℤ) : ZMod (p ^ T.n)) = 0) → ∀ (b : Bool) (x : LatticeExpression (ArithmeticCore.Constraint T.ι T.V)),
   G.evalConstraintExpr s ζ E σ y' x =
@@ -122,7 +122,7 @@ def ruleRelativeApproximationBounds : Prop := ∀ (T : ArithmeticCore.RuleSystem
     ℕ) (dp : T.V → T.ι → ℝ) (w : ℕ) (ε : ℝ)
   (L : LatticeModel2 T s m dp w ε), satisfiesStageHypotheses T s m → 0 ≤ ε → 35 * m ^ 3 ≤ w →
   ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p) (ζ :
-      EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ)
+      GrowthScaleModels.PrimePowerCombination W T.n) (σ : ℝ)
     (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)) (y' : T.V → T.ι → ℤ),
   (∀ l, ((y' T.o l : ℤ) : ZMod (p ^ T.n)) = 0) →
   L.approximatesStageValues T (cmFieldPropertiesProof T s) ζ σ E (fun v l => ((y' v l : ℤ) : ZMod (p ^ T.n))) → ∀ r ∈ T.rules,

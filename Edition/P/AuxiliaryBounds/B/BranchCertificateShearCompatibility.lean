@@ -106,7 +106,7 @@ theorem branch_label_determined_by_coords (β : L ≃ₐ[ℚ] L) {N' : ℕ} [NeZ
   have hDigitIndexMem : digitIndex (w.cosetFiberSize Y N') 2 ∈ w.branchIndexSet Y N' := by simp [Setup2.branchIndexSet, ZeroEstimates.sourceDigitIndices]
   simp only [degree_blockSum_ge, pair2, g _ _ m0, g _ _ m1, g _ _ hDigitIndexMem]
 
-open EffectiveMixedShimuraModelForm.UniformCoordinates in
+open GrowthScaleModels.UniformCoordinates in
 theorem branch_partition_norm_le {K : Type} [Field K] (W : EquivariantModel K) (β : L ≃ₐ[ℚ] L) {N' : ℕ} [NeZero Y] [NeZero N']
     (hY : 2 ≤ Y) (hN : 2 ≤ N') (l : Bool × 𝓞 L) :
     norm2 (partitionValue W (T.integerBranchValue β N' l)) ≤ Real.sqrt (2 * Real.log ((Y : ℝ) * w.cosetFiberSize Y N')) := by

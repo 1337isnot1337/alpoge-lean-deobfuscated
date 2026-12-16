@@ -31,7 +31,7 @@ theorem bounded_denominator (X : ImportedModel L K) (T : Finset K) : ∃ (g : Mv
   | empty => exact ⟨1, 0, isHomogeneous_one _ _, by simp, by simp⟩
   | insert a T _ ih =>
     obtain ⟨g, d, hg, hg0, hT⟩ := ih
-    have ha : a ∈ IntermediateField.adjoin L (Set.range X.x) := X.auxProof ▸ trivial
+    have ha : a ∈ IntermediateField.adjoin L (Set.range X.x) := X.coordinatesGenerateField ▸ trivial
     obtain ⟨P, Q, rfl⟩ := (IntermediateField.mem_adjoin_range_iff L X.x a).1 ha
     by_cases hQ : aeval X.x Q = 0
     · refine ⟨g, d, hg, hg0, fun c hc => (Finset.mem_insert.1 hc).elim (fun h => ?_) (hT c)⟩

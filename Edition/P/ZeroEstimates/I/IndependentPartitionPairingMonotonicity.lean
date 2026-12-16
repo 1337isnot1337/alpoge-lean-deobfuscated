@@ -85,8 +85,8 @@ theorem pairing_add_indep_partition_le (hI : AdaptedPathDistanceIdentity h) (p :
     by_cases ha : c * t = 0
     · rw [ha, MetricCone.zero_smul', MetricCone.zero_smul', dist_self, dist_self]
     · have hCTPos : (0 : ℝ) < ((c * t : ℝ≥0) : ℝ) := NNReal.coe_pos.2 (pos_iff_ne_zero.2 ha)
-      have hxt : (PartitionPath.F (Setoid.ker E)).IsAdapted2 := partitionPath_isAdapted hE.1
-      have hxn : ((PartitionPath.negStep ⊤ B.I).move B.g.1).IsAdapted2 := (negStep_top_adapted B.I).move B.g.2
+      have hxt : (PartitionPath.F (Setoid.ker E)).IsFinitelyAdapted := partitionPath_isAdapted hE.1
+      have hxn : ((PartitionPath.negStep ⊤ B.I).move B.g.1).IsFinitelyAdapted := (negStep_top_adapted B.I).move B.g.2
       have hTopEqKernelPath : B.top h.W = h.W.F (PartitionPath.F (Setoid.ker E)) := by
         unfold SignedDigitExpansion.top; rw [hBSpec]
       have hNegEqMovedStep : B.neg2 h.W = h.W.F ((PartitionPath.negStep ⊤ B.I).move B.g.1) := by
@@ -94,11 +94,11 @@ theorem pairing_add_indep_partition_le (hI : AdaptedPathDistanceIdentity h) (p :
         rw [EquivariantModel.smul_eq_actOn, EquivariantModel.actOn_embed _ _ (negStep_top_adapted B.I)]
       obtain ⟨negIndex, hIn⟩ := hxn
       obtain ⟨topIndex, hTopIndexSpec⟩ := hxt
-      have hpn : (((PartitionPath.negStep ⊤ B.I).move B.g.1).scale_transfer_props ((c * t : ℝ≥0) : ℝ)).IsAdapted2 := ⟨negIndex, hIn.scale_transfer_props hCTPos⟩
-      have hScaledTopPathAdapted : ((PartitionPath.F (Setoid.ker E)).scale_transfer_props ((c * t : ℝ≥0) : ℝ)).IsAdapted2 := ⟨topIndex, hTopIndexSpec.scale_transfer_props hCTPos⟩
-      have hsn : (c * t) • B.neg2 h.W = h.W.F (((PartitionPath.negStep ⊤ B.I).move B.g.1).scale_transfer_props ((c * t : ℝ≥0) : ℝ)) := by
+      have hpn : (((PartitionPath.negStep ⊤ B.I).move B.g.1).rescaleTime ((c * t : ℝ≥0) : ℝ)).IsFinitelyAdapted := ⟨negIndex, hIn.rescaleTime hCTPos⟩
+      have hScaledTopPathAdapted : ((PartitionPath.F (Setoid.ker E)).rescaleTime ((c * t : ℝ≥0) : ℝ)).IsFinitelyAdapted := ⟨topIndex, hTopIndexSpec.rescaleTime hCTPos⟩
+      have hsn : (c * t) • B.neg2 h.W = h.W.F (((PartitionPath.negStep ⊤ B.I).move B.g.1).rescaleTime ((c * t : ℝ≥0) : ℝ)) := by
         rw [hNegEqMovedStep, h.W.scale (c * t) _ ha ⟨negIndex, hIn⟩]
-      have hst : (c * t) • B.top h.W = h.W.F ((PartitionPath.F (Setoid.ker E)).scale_transfer_props ((c * t : ℝ≥0) : ℝ)) := by
+      have hst : (c * t) • B.top h.W = h.W.F ((PartitionPath.F (Setoid.ker E)).rescaleTime ((c * t : ℝ≥0) : ℝ)) := by
         rw [hTopEqKernelPath, h.W.scale (c * t) _ ha ⟨topIndex, hTopIndexSpec⟩]
       have hm1 : ((c * t) • B.neg2 h.W).mean2 = 0 := by rw [Filtration2.degree_smul, hNegFirstMomentZero, mul_zero]
       have hCTTopFirstMomentZero : ((c * t) • B.top h.W).mean2 = 0 := by rw [Filtration2.degree_smul, hTopFirstMomentZero, mul_zero]

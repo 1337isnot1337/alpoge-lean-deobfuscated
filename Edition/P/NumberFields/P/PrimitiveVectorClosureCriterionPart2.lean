@@ -193,7 +193,7 @@ theorem primitive_mem_of_closure_props : PrimitiveClosureCriterion := by
     (fun g h hgh hg => cancelsOnSteps_of_congr_mod_pow hν hF hcong hgh hg)).2 gᵀ (by rw [det_transpose, hg])
   set r : Option v.support := some (i ())
   have hbasis : patchState ν (Pi.single r 1) ∈ C := by
-    have hmem := hint (basisVector (ν r)) ⟨swapBasis p m 0 (ν r), by simp [PrimeCoordinates.survives, swapNodes_basis]⟩
+    have hmem := hint (basisVector (ν r)) ⟨swapBasis p m 0 (ν r), by simp [PrimeCoordinates.basisImage, swapBasis_basisVector]⟩
       fun f hf => Finsupp.single_eq_of_ne (hF f hf r).symm
     rw [liftLevelVector_basisVector] at hmem
     convert hmem using 1

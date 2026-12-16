@@ -9,13 +9,13 @@ import P.NumberFields.B.BoxEstimateLawsForHeightFiltrationsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def BoxDefectLowerBound : Prop :=
   ∀ (A : LocalExpansionData) (y z : A.M.F) (R : ℕ), 1 ≤ R → A.isFiniteBasic y → A.isFiniteBasic z → LocalModels.IsIntegerStep y R → LocalModels.IsIntegerStep z R →
     logWeightedSumBound (fun ℓ => A.B.mapVector ℓ y z) (A.D y + A.D z - A.D (y ⊞₂ z) + 2000 * R * Real.log (2 * R)) ∧
-    A.ImportedBelow (fun P => dist (A.restrictValue P (y ⊞₂ z)) (A.restrictValue P y ⊞₂ A.restrictValue P z) ^ 2) (fun ℓ => 8 * R * A.B.mapVector ℓ y z) ∧
-    A.ImportedBelow (fun P => pairing2 (A.restrictValue P y) (A.restrictValue P z) - pairing2 y z) (fun ℓ => 4 * R * A.B.mapVector ℓ y z)
+    A.ImportedBelow (fun P => dist (A.reduceFiltration P (y ⊞₂ z)) (A.reduceFiltration P y ⊞₂ A.reduceFiltration P z) ^ 2) (fun ℓ => 8 * R * A.B.mapVector ℓ y z) ∧
+    A.ImportedBelow (fun P => pairing2 (A.reduceFiltration P y) (A.reduceFiltration P z) - pairing2 y z) (fun ℓ => 4 * R * A.B.mapVector ℓ y z)
 
 def SubspaceDefectBounds : Prop :=
   ∀ (A : LocalExpansionData) (U U' : A.M.Sub Unit), A.Generated U → A.Generated U' →

@@ -11,7 +11,7 @@ import P.Arithmetic.P.PartialShearsAndPairedLevelWeights
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints scaledCoordWeight hasNormalizedWeights)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
@@ -86,18 +86,18 @@ theorem step_reduction_of_filtration_bounds : ScaledStepEstimateReduction := by
     hCont.smul E _ _ _ hU hF
   have hNPos : (0 : ℝ≥0) < N := by exact_mod_cast hN
   set y' : A.M.F := (N : ℝ≥0)⁻¹ • y with hDecomp4
-  have hd : dist (A.restrictValue P y') w ≤ K.invLogPow 52 := by
+  have hd : dist (A.reduceFiltration P y') w ≤ K.invLogPow 52 := by
     have hw' : w = (N : ℝ≥0)⁻¹ • ((N : ℝ≥0) • w) := (inv_smul_smul₀ hNPos.ne' w).symm
     rw [hDecomp4, LocalExpansionData.reduce_smul, hw', ← hScaleSmul, MetricCone.dist_smul_smul]
     calc (((N : ℝ≥0)⁻¹ : ℝ≥0) : ℝ) *
-          dist (A.restrictValue P y) (K.S.point2 (shearedCoordinateRows K dep z) ((N : ℝ≥0) • G.wt dep s t) P E)
+          dist (A.reduceFiltration P y) (K.S.point2 (shearedCoordinateRows K dep z) ((N : ℝ≥0) • G.wt dep s t) P E)
         ≤ (((N : ℝ≥0)⁻¹ : ℝ≥0) : ℝ) * (N * K.invLogPow 52) :=
           mul_le_mul_of_nonneg_left hdy (by positivity)
       _ = K.invLogPow 52 := by
         have : (N : ℝ) ≠ 0 := by exact_mod_cast hN.ne'
         push_cast
         field_simp
-  have hnorm : w.extendedGroupLaw = ProbabilityTheory.gaussianReal 0 (norm2 w ^ 2).toNNReal :=
+  have hnorm : w.marginalMeasure = ProbabilityTheory.gaussianReal 0 (norm2 w ^ 2).toNNReal :=
     hCont.normal E _ _ hU hF
   set v : ℝ≥0 := (norm2 w ^ 2).toNNReal with hvDef
   have hLamLe : K.lam ^ 2 / 12 ≤ (v : ℝ) := by
@@ -126,7 +126,7 @@ theorem step_reduction_of_filtration_bounds : ScaledStepEstimateReduction := by
     push_cast
     field_simp
   have hr := hK.errorBound_pos 35
-  have hR := hLatticeDet _ (A.restrictValue P y') w v (K.invLogPow 52) (K.invLogPow 35) ((l : ℝ) / N) hVPos hr hnorm hd
+  have hR := hLatticeDet _ (A.reduceFiltration P y') w v (K.invLogPow 52) (K.invLogPow 35) ((l : ℝ) / N) hVPos hr hnorm hd
   rw [LocalExpansionData.step_reduce, hScaledStep] at hR
   have hshift : ValuedLattice.dist2 (w.step ((l : ℝ) / N)) (w.step b) ≤ 2 * h / K.lam := by
     refine (step_dist_le_abs_val_sub w _ _).trans ?_

@@ -1,7 +1,7 @@
 /- Reading edition
-The proof combines decidability and zero set results for linear recurrences with a
-computable explicit Skolem bound and an explicit onset of periodicity. It also supplies a
-positivity decision procedure and explicit sign thresholds for simple recurrences.
+Gives a computable bound for finding zeros and an explicit onset of periodicity
+for the zero set. For simple recurrences it gives a finite test for nonnegativity
+and an explicit cutoff when the terms are eventually nonnegative.
 -/
 
 import Statements.SkolemProblem

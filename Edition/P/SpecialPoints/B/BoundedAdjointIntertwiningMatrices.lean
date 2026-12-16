@@ -56,7 +56,7 @@ theorem adjoint_intertwiner_predicate_bound (b : ContainsSpecialLinear2 R) (H : 
   have : ∀ t, smallCols ℂ (hcLe3 b) (v t) 0 := fun t => ⟨fun y => hWitness t y.1⟩
   clear z
   unfold ad
-  exact ⟨o097893 (hcLe3 b) _ 30, predicate_bound_at_level (hcLe3 b) 30⟩
+  exact ⟨le_affineLineGrading_of_le (hcLe3 b) _ 30, predicate_bound_at_level (hcLe3 b) 30⟩
 theorem bounded_lie_model_of_period_domain (model_bound_of_growth_and_coordinates : LatticeModel.PeriodCoordinatesSatisfyDomain) : BoundedLieModelExists (A 34) := fun D 𝔱 R selectionMatrix b => by
   obtain ⟨-, l, H, P, m1, hRhoInvMul, -, hBoundTwo, hMul⟩ := model_bound_of_growth_and_coordinates D 𝔱 selectionMatrix b.2.1
   have B := b.1.1

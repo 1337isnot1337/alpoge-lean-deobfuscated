@@ -14,7 +14,7 @@ open AuxiliaryTheory NumberField ArithmeticCore.NumberFields
 namespace LogNormFormula
 
 theorem log_eq_sum_padicVal (n : ℕ) :
-    Real.log n = ∑ ℓ ∈ EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction n, Real.log ℓ * (padicValNat ℓ n : ℝ) := by
+    Real.log n = ∑ ℓ ∈ GrowthScaleModels.FinitePlace2.supportFunction n, Real.log ℓ * (padicValNat ℓ n : ℝ) := by
   rw [Real.log_nat_eq_sum_factorization, Finsupp.sum, Nat.support_factorization]
   have h := Finset.sum_subtype_of_mem (fun p : ℕ => Real.log p * (padicValNat p n : ℝ))
     fun p (hp : p ∈ n.primeFactors) => Nat.prime_of_mem_primeFactors hp
@@ -34,14 +34,14 @@ theorem algebra_norm_bound : LogNormFormula := by
   intro F _ _ q a ha
   have hz : Algebra.norm ℤ a ≠ 0 := Algebra.norm_ne_zero_iff.mpr ha
   have hn : (Algebra.norm ℤ a).natAbs ≠ 0 := Int.natAbs_ne_zero.mpr hz
-  have hNormSumEq : logNorm2 a = ∑ ℓ ∈ EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction (Algebra.norm ℤ a).natAbs,
+  have hNormSumEq : logNorm2 a = ∑ ℓ ∈ GrowthScaleModels.FinitePlace2.supportFunction (Algebra.norm ℤ a).natAbs,
       Real.log ℓ * ((padicValInt ℓ (Algebra.norm ℤ a) : ℝ) / Module.finrank ℚ F) := by
     rw [logNorm2, integerLogHeight_of_ne_zero2 hz, log_eq_sum_padicVal, Finset.sum_div]
     refine Finset.sum_congr rfl fun ℓ _ => ?_
     rw [padicValInt_eq_natAbs, mul_div_assoc]
   refine ⟨hNormSumEq, ?_⟩
   rw [logNormAwayFrom, hNormSumEq]
-  by_cases hq : q ∈ EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction (Algebra.norm ℤ a).natAbs
+  by_cases hq : q ∈ GrowthScaleModels.FinitePlace2.supportFunction (Algebra.norm ℤ a).natAbs
   · rw [Finset.sum_erase_eq_sub hq, mul_comm]
   · have hNormValuationZero : padicValInt q (Algebra.norm ℤ a) = 0 := by
       rw [padicValInt_eq_natAbs]

@@ -11,8 +11,8 @@ namespace ArithmeticCore.E.PreliminaryApproximation
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates
 open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale)
 
-private theorem orthogonal_of_prime_lower_bound {s : Sc} {p : ℕ} {η : ℝ} (h0 : 0 < η) (h4 : η < 1 / 4) (hl : 2 ≤ s.lam)
-    (hIndexJ : 768 * s.lam ^ 2 ≤ s.J) (hp : s.J ^ 10 ≤ p) : Orthogonal2 p η s.lam := by
+private theorem windowParams_of_prime_lower_bound {s : Sc} {p : ℕ} {η : ℝ} (h0 : 0 < η) (h4 : η < 1 / 4) (hl : 2 ≤ s.lam)
+    (hIndexJ : 768 * s.lam ^ 2 ≤ s.J) (hp : s.J ^ 10 ≤ p) : WindowParams p η s.lam := by
   have hJ1 : 1 ≤ s.J := by nlinarith
   have hJLeP : s.J ≤ p := (le_self_pow₀ hJ1 (by norm_num)).trans hp
   refine ⟨?_, h0, h4, hl, by nlinarith⟩
@@ -43,7 +43,7 @@ variable [K : logT] {n a : ℕ} {s : Sc}
 
 private theorem prelim_prime_scale_bounds [hn : Scales.Control (n : ℝ)] (h : ScaleAssumptions n a s) :
     11 * (n : ℝ) + 4 ≤ encoding_of_combined_input s ∧ encoding_of_combined_input s ^ 2 ≤ s.lam ∧ 768 * s.lam ^ 2 ≤ s.J ∧
-      (2 * s.J ^ 10) ^ (n + 3) * s.J ^ 20 ≤ s.base_proof n 10 := by
+      (2 * s.J ^ 10) ^ (n + 3) * s.J ^ 20 ≤ s.baseSizeBound n 10 := by
   have ev {q : Sc → Prop} (hq : ∀ᶠ s' in Scales.scaleFilter, q s') : q s := Scales.eventually_scale_iff.1 hq s h.ok
   refine ⟨ev (Scales.eventually_le_log _ (Scales.le_T_of_le_mul (by linarith [hn.le, K.m.cast_nonneg (α := ℝ)]))), ?_,
     ev (Scales.eventually_mul_lambda_pow_le_J 768 2 (Scales.le_T_of_le_million (by norm_num))
@@ -82,15 +82,15 @@ theorem prime_parameter_bounds : PrimeParameterBounds := by
   have he : etaOfScale s = (encoding_of_combined_input s ^ 2)⁻¹ := by rw [Scales.etaOfScale, inv_pow]
   have he0 : 0 < etaOfScale s := by rw [he]; positivity
   have hEtaLtQuarter : etaOfScale s < 1 / 4 := by rw [he]; exact inv_lt_of_inv_lt₀ (by norm_num) (by nlinarith)
-  have hP := orthogonal_of_prime_lower_bound hu0 hUBound hl hIndexJ hp1
+  have hP := windowParams_of_prime_lower_bound hu0 hUBound hl hIndexJ hp1
   have hLamCoeEq : (s.lambdaNNReal : ℝ) = s.lam := Real.coe_toNNReal _ (by linarith)
   have hθ : (upperLevel (enlargedWidth n a s) s.lam : ℝ) = s.lam * (2 - enlargedWidth n a s / 2) :=
     Real.coe_toNNReal _ (mul_nonneg (by linarith) (by linarith))
   have hR : (upperScaleNN (enlargedWidth n a s) s.lam : ℝ) = s.lam * (1 + enlargedWidth n a s / 2) :=
     Real.coe_toNNReal _ (mul_nonneg (by linarith) (by linarith))
   rw [hLamCoeEq]
-  refine ⟨⟨hP.hScaledBound8, ?_, ?_, ⟨?_, hFourLeEncoding, ?_⟩, scaled_entropy_sqrt_le_one hl hIndexJ⟩,
-      orthogonal_of_prime_lower_bound he0 hEtaLtQuarter hl hIndexJ hp1, hP, ?_⟩
+  refine ⟨⟨hP.seven_le_p, ?_, ?_, ⟨?_, hFourLeEncoding, ?_⟩, scaled_entropy_sqrt_le_one hl hIndexJ⟩,
+      windowParams_of_prime_lower_bound he0 hEtaLtQuarter hl hIndexJ hp1, hP, ?_⟩
   · apply NNReal.eq
     rw [NNReal.coe_add, NNReal.coe_mul, hθ, hR, hLamCoeEq]
     push_cast; ring
@@ -113,7 +113,7 @@ theorem prime_parameter_bounds : PrimeParameterBounds := by
     calc ((p.1 : ℕ) : ℝ) ^ n ≤ (2 * s.J    ^ 10) ^ n := pow_le_pow_left₀ (by positivity) hp2 n
       _ ≤ (2 * s.J ^ 10) ^ (n + 3) * s.J   ^ 20 :=
         (pow_le_pow_right₀ hOneLeTwiceJPowTen (by omega)).trans (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hJ1))
-      _ ≤ s.base_proof n 10 := hbase
-      _ ≤ (s.base_proof n 10 : ℝ) + 2 := by linarith
+      _ ≤ s.baseSizeBound n 10 := hbase
+      _ ≤ (s.baseSizeBound n 10 : ℝ) + 2 := by linarith
 
 end ArithmeticCore.E.PreliminaryApproximation

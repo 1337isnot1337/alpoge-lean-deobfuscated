@@ -22,20 +22,20 @@ open EquivariantFiltrationPair
 namespace VectorJetEstimates
 
 def projectiveCombination (u w : CoordSpace p) (s : OnePoint (ZMod p)) : CoordSpace p := s.elim w fun t => u + t • w
-theorem incident_line_eq_matrix_pair (v : CoordSpace p) : incidentLine v = projectiveCombination (e p 0) (embedVector succEmbedding v) := funext fun s => by cases s <;> rfl
+theorem incident_line_eq_projectiveCombination (v : CoordSpace p) : incidentLine v = projectiveCombination (e p 0) (embedVector succEmbedding v) := funext fun s => by cases s <;> rfl
 theorem projective_vector_eq_basis_combination : projectiveVector = projectiveCombination (e p 0) (e p 1) := funext fun s => by cases s <;> rfl
-theorem incident_line_basis_zero : incidentLine (e p 0) = projectiveVector := by rw [incident_line_eq_matrix_pair, projective_vector_eq_basis_combination, embedVector_e, succEmbedding_apply]
+theorem incident_line_basis_zero : incidentLine (e p 0) = projectiveVector := by rw [incident_line_eq_projectiveCombination, projective_vector_eq_basis_combination, embedVector_e, succEmbedding_apply]
 theorem standard_line_zero : projectiveVector ((0 : ZMod p) : OnePoint (ZMod p)) = e p 0 := by simp [projectiveVector]
-theorem map_matrix_pair (g : finitaryGL p) (u w : CoordSpace p) (s) : g.1 (projectiveCombination u w s) = projectiveCombination (g.1 u) (g.1 w) s := by
+theorem map_projectiveCombination (g : finitaryGL p) (u w : CoordSpace p) (s) : g.1 (projectiveCombination u w s) = projectiveCombination (g.1 u) (g.1 w) s := by
   cases s <;> simp [projectiveCombination]
 theorem shifted_vector_coord_zero (v : CoordSpace p) : coordForm2 p 0 (embedVector succEmbedding v) = 0 :=
   Finsupp.mapDomain_of_notMem_range v 0 (by simp)
-theorem incident_line_ne_zero {v : CoordSpace p} (hWitness : v ≠ 0) (s) : incidentLine v s ≠ 0 := by
+theorem incident_line_ne_zero {v : CoordSpace p} (hvNeZero : v ≠ 0) (s) : incidentLine v s ≠ 0 := by
   cases s with
-  | infty => exact fun h => hWitness (map_injective2 succEmbedding (h.trans (map_zero _).symm))
+  | infty => exact fun h => hvNeZero (map_injective2 succEmbedding (h.trans (map_zero _).symm))
   | coe s => exact fun h => by simpa [incidentLine, shifted_vector_coord_zero] using congrArg (coordForm2 p 0) h
 theorem exists_map_basis_zero_of_coord_one {u : CoordSpace p} {i : ℕ} (h : coordForm2 p i u = 1) : ∃ g : finitaryGL p, g.1 (e p 0) = u := by
-  obtain ⟨g, hg⟩ := finitaryGL.exists_partition_chain_coordinates ![u] ![coordForm2 p i] (by simp [admissible_coordForm]) (by simp [h])
+  obtain ⟨g, hg⟩ := finitaryGL.exists_map_dual_frame ![u] ![coordForm2 p i] (by simp [admissible_coordForm]) (by simp [h])
   exact ⟨g, (hg 0).1⟩
 theorem exists_map_basis_zero_standard_line (s : OnePoint (ZMod p)) : ∃ g : finitaryGL p, g.1 (e p 0) = projectiveVector s := by
   cases s with
@@ -43,11 +43,11 @@ theorem exists_map_basis_zero_standard_line (s : OnePoint (ZMod p)) : ∃ g : fi
   | coe s => exact exists_map_basis_zero_of_coord_one (i := 0) (by simp [projectiveVector])
 theorem exists_map_basis_pair_of_coords {u w : CoordSpace p} {i k : ℕ} (h₁ : coordForm2 p i u = 1) (h₂ : coordForm2 p i w = 0) (h₃ : coordForm2 p k u = 0)
     (h₄ : coordForm2 p k w = 1) : ∃ g : finitaryGL p, g.1 (e p 0) = u ∧ g.1 (e p 1) = w := by
-  obtain ⟨g, hg⟩ := finitaryGL.exists_partition_chain_coordinates ![u, w] ![coordForm2 p i, coordForm2 p k] (by simp [admissible_coordForm])
+  obtain ⟨g, hg⟩ := finitaryGL.exists_map_dual_frame ![u, w] ![coordForm2 p i, coordForm2 p k] (by simp [admissible_coordForm])
     (by simp [h₁, h₂, h₃, h₄])
   exact ⟨g, (hg 0).1, (hg 1).1⟩
 theorem shift_action_incident_line (g : finitaryGL p) (v : CoordSpace p) (s) : (reindexHom p succEmbedding g).1 (incidentLine v s) = incidentLine (g.1 v) s := by
-  rw [incident_line_eq_matrix_pair, incident_line_eq_matrix_pair, map_matrix_pair, reindexHom_embedVector, reindexHom_e_of_notMem_range succEmbedding g (by simp)]
+  rw [incident_line_eq_projectiveCombination, incident_line_eq_projectiveCombination, map_projectiveCombination, reindexHom_embedVector, reindexHom_e_of_notMem_range succEmbedding g (by simp)]
 
 theorem exists_two_other_points (s : OnePoint (ZMod p)) : ∃ t u, s ≠ t ∧ s ≠ u ∧ t ≠ u := by
   cases s with
@@ -64,7 +64,7 @@ theorem exists_projective_inversion : ∃ γ : GL (Fin 2) (ZMod p),
       ∀ s : ZMod p, s ≠ 0 → γ • (s : OnePoint (ZMod p)) = (s⁻¹ : ZMod p) :=
   ⟨.mkOfDetNeZero !![0, 1; 1, 0] (by simp), by simp [OnePoint.smul_infty_eq_ite],
     by simp [OnePoint.smul_some_eq_ite], fun s hs => by simp [OnePoint.smul_some_eq_ite, hs]⟩
-theorem exists_move_weighted_copies (s : OnePoint (ZMod p)) : ∃ (g : finitaryGL p) (γ : GL (Fin 2) (ZMod p)),
+theorem exists_reparam_standard_line_from_zero (s : OnePoint (ZMod p)) : ∃ (g : finitaryGL p) (γ : GL (Fin 2) (ZMod p)),
     γ • ((0 : ZMod p) : OnePoint (ZMod p)) = s ∧
       ∀ (Y : EquivariantFiltrationPair a) c, a.toFiltration3 g (Y.F (projectiveVector c)) = Y.F (projectiveVector (γ • c)) := by
   obtain ⟨t, u, h₁, h₂, h₃⟩ := exists_two_other_points ((0 : ZMod p) : OnePoint (ZMod p))
@@ -92,10 +92,10 @@ theorem incident_line_smul_reparam {r : ZMod p} (hr : r ≠ 0) {γ : GL (Fin 2) 
   | coe s => simp only [h₂, incidentLine, _root_.map_smul, _root_.smul_smul, mul_comm]
 theorem swap_dual_line_neg_reparam {γ : GL (Fin 2) (ZMod p)} (h₁ : γ • (OnePoint.infty : OnePoint (ZMod p)) = OnePoint.infty)
     (h₂ : ∀ s : ZMod p, γ • (s : OnePoint (ZMod p)) = (-1 * s : ZMod p)) (s) :
-    a.toFiltration3 (swapCoords p 0 1) (X.dualValuation.coordinateSetoid s) = X.coordinateSetoid (γ • s) := by
+    a.toFiltration3 (swapCoords p 0 1) (X.dual.projectiveHalfBoxSum s) = X.projectiveHalfBoxSum (γ • s) := by
   have form := admissible_vectorToForm (projectiveVector_ne_zero s)
   have vec := formToVector_ne_zero (admissible_projectiveForm s)
-  rw [coordinateSetoid, coordinateSetoid, dual_F, dual_H X (admissible_projectiveForm s), GroupAction2.toFiltration3, isoTransfer_smul, isoTransfer_add, box_comm]
+  rw [projectiveHalfBoxSum, projectiveHalfBoxSum, dual_F, dual_H X (admissible_projectiveForm s), GroupAction2.toFiltration3, isoTransfer_smul, isoTransfer_add, box_comm]
   change _ • (a.toFiltration3 _ _ ⊞₂ a.toFiltration3 _ _) = _
   rw [X.F_equivariant _ _ vec, X.G_equivariant _ _ form]
   have he (n) : (swapCoords p 0 1).1 (e p n) = e p (Equiv.swap 0 1 n) := ofFinitaryPerm_e _ _ n
@@ -123,31 +123,31 @@ theorem compatible_zero_h (i : ℕ) : X.cancelsAt 0 (X.h i) := by
   rcases eq_or_ne i 0 with rfl | hi
   · exact .inr ⟨1, (_root_.one_smul _ _).symm⟩
   · exact .inl (by simp [hi])
-theorem orthogonal_zero_pair_f (i : ℕ) : Orthogonal2 (X.f 0) (X.h 0) (X.f i) := (X.of_equiv2.compatible_iff_inner_add_eq_zero _).1 (compatible_zero_f X i)
-theorem orthogonal_zero_pair_h (i : ℕ) : Orthogonal2 (X.f 0) (X.h 0) (X.h i) := (X.of_equiv2.compatible_iff_inner_add_eq_zero _).1 (compatible_zero_h X i)
-theorem compatible_zero_vector_sum : X.cancelsAt 0 X.V := (X.of_equiv2.compatible_iff_inner_add_eq_zero _).2 (Orthogonal2.box X.of_equiv2 (orthogonal_zero_pair_f X 0) (orthogonal_zero_pair_f X 1))
-theorem compatible_zero_dual_sum : X.cancelsAt 0 X.V' := (X.of_equiv2.compatible_iff_inner_add_eq_zero _).2 (Orthogonal2.box X.of_equiv2 (orthogonal_zero_pair_h X 0) (orthogonal_zero_pair_h X 1))
+theorem orthogonal_zero_pair_f (i : ℕ) : PairingSumZero (X.f 0) (X.h 0) (X.f i) := (X.isOpposite_base.compatible_iff_inner_add_eq_zero _).1 (compatible_zero_f X i)
+theorem orthogonal_zero_pair_h (i : ℕ) : PairingSumZero (X.f 0) (X.h 0) (X.h i) := (X.isOpposite_base.compatible_iff_inner_add_eq_zero _).1 (compatible_zero_h X i)
+theorem compatible_zero_vector_sum : X.cancelsAt 0 X.V := (X.isOpposite_base.compatible_iff_inner_add_eq_zero _).2 (PairingSumZero.box X.isOpposite_base (orthogonal_zero_pair_f X 0) (orthogonal_zero_pair_f X 1))
+theorem compatible_zero_dual_sum : X.cancelsAt 0 X.V' := (X.isOpposite_base.compatible_iff_inner_add_eq_zero _).2 (PairingSumZero.box X.isOpposite_base (orthogonal_zero_pair_h X 0) (orthogonal_zero_pair_h X 1))
 theorem cancels_on_steps_standard_line (s) : Filtration2.CancelsOnSteps X.V X.V' (X.F (projectiveVector s)) := (X.compatible_refl.cancels_plane_projective_values s).2.1
-theorem orthogonal_sum_pair_f_zero : Orthogonal2 X.V X.V' (X.f 0) := by
+theorem orthogonal_sum_pair_f_zero : PairingSumZero X.V X.V' (X.f 0) := by
   have := cancels_on_steps_standard_line X (0 : ZMod p)
   rw [standard_line_zero] at this
   exact (X.opposite_V.compatible_iff_inner_add_eq_zero _).1 this
-theorem orthogonal_sum_pair_h_zero : Orthogonal2 X.V X.V' (X.h 0) := (X.opposite_V.compatible_iff_inner_add_eq_zero _).1 (X.compatible_refl.cancels_plane_projective_values OnePoint.infty).2.2
+theorem orthogonal_sum_pair_h_zero : PairingSumZero X.V X.V' (X.h 0) := (X.opposite_V.compatible_iff_inner_add_eq_zero _).1 (X.compatible_refl.cancels_plane_projective_values OnePoint.infty).2.2
 theorem f_one_eq_h_zero_box_vector_sum : X.f 1 = X.h 0 ⊞₂ X.V := by
-  rw [box_comm, V, box_comm (X.f 0), Orthogonal2.field_point_ext_of_base_change X.of_equiv2 (orthogonal_zero_pair_f X 1)]
+  rw [box_comm, V, box_comm (X.f 0), PairingSumZero.box_add_cancel_of_orthogonal X.isOpposite_base (orthogonal_zero_pair_f X 1)]
 theorem h_one_eq_f_zero_box_dual_sum : X.h 1 = X.f 0 ⊞₂ X.V' := by
-  rw [box_comm, V', box_comm (X.h 0), Orthogonal2.field_point_ext_of_base_change ((box_comm _ _).trans X.of_equiv2) (orthogonal_zero_pair_h X 1).symm]
-theorem gram_vector_sum_line_eq_zero (s) : pairing2 X.V (X.coordinateSetoid s) = 0 := by
-  have par (s) : Orthogonal2 X.V X.V' (X.coordinateSetoid s) := (X.opposite_V.compatible_iff_inner_add_eq_zero _).1 (X.compatible_refl.cancels_plane_projective_values s).1
-  have pair {s t} (h : s ≠ t) : pairing2 X.V (X.coordinateSetoid s) + pairing2 X.V (X.coordinateSetoid t) = 0 := by
-    rw [← Orthogonal2.inner_box_of_compatible X.opposite_V (par s) (par t), show X.coordinateSetoid s ⊞₂ X.coordinateSetoid t = 0 from X.opposite_projective_midpoints h, inner_zero_right2]
+  rw [box_comm, V', box_comm (X.h 0), PairingSumZero.box_add_cancel_of_orthogonal ((box_comm _ _).trans X.isOpposite_base) (orthogonal_zero_pair_h X 1).symm]
+theorem gram_vector_sum_line_eq_zero (s) : pairing2 X.V (X.projectiveHalfBoxSum s) = 0 := by
+  have par (s) : PairingSumZero X.V X.V' (X.projectiveHalfBoxSum s) := (X.opposite_V.compatible_iff_inner_add_eq_zero _).1 (X.compatible_refl.cancels_plane_projective_values s).1
+  have pair {s t} (h : s ≠ t) : pairing2 X.V (X.projectiveHalfBoxSum s) + pairing2 X.V (X.projectiveHalfBoxSum t) = 0 := by
+    rw [← PairingSumZero.inner_box_of_compatible X.opposite_V (par s) (par t), show X.projectiveHalfBoxSum s ⊞₂ X.projectiveHalfBoxSum t = 0 from X.opposite_projective_midpoints h, inner_zero_right2]
   obtain ⟨t, u, h₁, h₂, h₃⟩ := exists_two_other_points s
   linarith [pair h₁, pair h₂, pair h₃]
 theorem gram_standard_line_vector_sum (s) : pairing2 (X.F (projectiveVector s)) X.V = norm2 (X.f 0) ^ 2 := by
-  have par : Orthogonal2 X.V X.V' (X.coordinateSetoid s) := (X.opposite_V.compatible_iff_inner_add_eq_zero _).1 (X.compatible_refl.cancels_plane_projective_values s).1
+  have par : PairingSumZero X.V X.V' (X.projectiveHalfBoxSum s) := (X.opposite_V.compatible_iff_inner_add_eq_zero _).1 (X.compatible_refl.cancels_plane_projective_values s).1
   have hNormSq6 : norm2 X.V ^ 2 = 2 * norm2 (X.f 0) ^ 2 := by
     rw [V, normOf_box_sq, X.inner_zero_left3, X.norm_F_eq (e_ne_zero2 1)]; ring
-  rw [← (X.midpoint_box_half_plane s).1, inner_comm, Orthogonal2.inner_box_of_compatible X.opposite_V par ((compatible_self_of_box_eq_zero X.opposite_V).smul _), gram_vector_sum_line_eq_zero,
+  rw [← (X.midpoint_box_half_plane s).1, inner_comm, PairingSumZero.inner_box_of_compatible X.opposite_V par ((compatible_self_of_box_eq_zero X.opposite_V).smul _), gram_vector_sum_line_eq_zero,
     inner_smul_right2, inner_self, hNormSq6]
   push_cast; ring
 theorem gram_standard_line_f_two_eq_zero (s) : pairing2 (X.F (projectiveVector s)) (X.f 2) = 0 := by

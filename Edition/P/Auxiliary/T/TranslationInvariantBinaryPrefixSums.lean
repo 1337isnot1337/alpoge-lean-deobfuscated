@@ -1,6 +1,6 @@
 /- Reading edition
-Builds translation invariant checks for binary prefix totals by combining local sums over
-variable indices with successive sums over Boolean cube directions.
+For one-coordinate bit maps on nonempty ι, proves hasTranslationInvariantSize bounds
+for binary prefix totals by combining local fiber and prefix sums with subcubeSum.
 -/
 
 module
@@ -22,7 +22,7 @@ variable {ι : Type} {T s s' : ℕ}
 lemma eliminate_unique_auxiliary_assignment {B : Type} [Fintype B] {p : (BinaryVector T → ι ⊕ B → F) → Prop} {q : (BinaryVector T → ι → F) → Prop}
     (h : hasTranslationInvariantSize s fun x => indicator2 (p x)) (f : (BinaryVector T → ι → F) → BinaryVector T → B → F)
     (e : ∀ x b, p (fun g => Sum.elim (x g) (b g)) ↔ b = f x ∧ q x) : hasTranslationInvariantSize (card B + s) fun x => indicator2 (q x) :=
-  translated_mono_congr (translated_sum_aux h) le_rfl fun x => (SignedSumProduct.Carry2.sum_indicator_eq_mul _ (e x)).symm
+  translated_mono_congr (translated_sum_aux h) le_rfl fun x => (SignedSumProduct.Carry2.sum_indicator_of_unique _ (e x)).symm
 
 lemma invariant_size_indicator_and {p q : (BinaryVector T → ι → F) → Prop} (h : hasTranslationInvariantSize s fun x => indicator2 (p x)) (h' : hasTranslationInvariantSize s' fun x => indicator2 (q x)) :
     hasTranslationInvariantSize (s + s') fun x => indicator2 (p x ∧ q x) :=
@@ -113,7 +113,7 @@ lemma sum_fibers_le_eq_filter (vr : C → Fin r) (n : C → ℕ) (j : Fin r) :
   simp only [mem_filter, mem_univ, true_and]
   exact ⟨fun h => h.2, fun h => ⟨h ▸ k.2, h⟩⟩
 
-lemma auxiliary_space_binary_fiber_sums [Nonempty ι] (vr : C → Fin r) {y : (ι → F) → C → Fin v → F} {o : (ι → F) → Fin r → Fin w → F}
+lemma size_bound_binary_fiber_sums [Nonempty ι] (vr : C → Fin r) {y : (ι → F) → C → Fin v → F} {o : (ι → F) → Fin r → Fin w → F}
     (hy : ∀ c i, DependsOnOneCoord (y · c i)) (ho : ∀ k i, DependsOnOneCoord (o · k i)) : hasSizeBound (1000 * (card C * (v + 1) + r * (w + 1))) fun x =>
       indicator2 (∀ k, binaryEncode (o x k) = ∑ c : {c // vr c = k}, binaryEncode (y x c)) := by
   refine (hasSizeBound.prod_sum_size fun k => sum_binary_circuit (J := {c // vr c = k}) (fun c => hy c.1) (ho k)).mono (le_of_eq ?_)
@@ -123,7 +123,7 @@ lemma auxiliary_space_binary_fiber_sums [Nonempty ι] (vr : C → Fin r) {y : (�
   simp only [add_assoc, ← mul_sum, sum_add_distrib, ← sum_mul, this]
   simp [mul_add]
 
-lemma auxiliary_space_binary_prefix_sums [Nonempty ι] (vr : C → Fin r) {y : (ι → F) → C → Fin v → F} {o : (ι → F) → Fin r → Fin w → F}
+lemma size_bound_binary_prefix_sums [Nonempty ι] (vr : C → Fin r) {y : (ι → F) → C → Fin v → F} {o : (ι → F) → Fin r → Fin w → F}
     (hy : ∀ c i, DependsOnOneCoord (y · c i)) (ho : ∀ k i, DependsOnOneCoord (o · k i)) :
     hasSizeBound (1000 * (card C * (v + 1) + r * (r + 3) * (w + 1))) fun x =>
       indicator2 (∀ j, binaryEncode (o x j) = ∑ c with vr c ≤ j, binaryEncode (y x c)) := by
@@ -131,7 +131,7 @@ lemma auxiliary_space_binary_prefix_sums [Nonempty ι] (vr : C → Fin r) {y : (
     (sum_binary_circuit (ι := ι ⊕ Fin r × Fin w) (J := {k // k ≤ j}) (a := fun x k i => x (.inr (k.1, i)))
       (fun _ _ => DependsOnOneCoord.coord3 _) fun i => (ho j i).reindex2 Sum.inl) (by
         gcongr; exact (Fintype.card_subtype_le _).trans (by simp))
-  refine of_size_le (elim_unique_witness (indicator_and (auxiliary_space_binary_fiber_sums vr (ι := ι ⊕ Fin r × Fin w) (o := fun x k i => x (.inr (k, i)))
+  refine of_size_le (elim_unique_witness (indicator_and (size_bound_binary_fiber_sums vr (ι := ι ⊕ Fin r × Fin w) (o := fun x k i => x (.inr (k, i)))
     (fun c i => (hy c i).reindex2 Sum.inl) fun _ _ => DependsOnOneCoord.coord3 _) (indicator_forall tree))
     (fun x p => binaryDecode w (∑ c : {c // vr c = p.1}, binaryEncode (y x c)) p.2) fun x b => ?_) ?_
   · simp only [Sum.elim_inl, Sum.elim_inr, ← sum_fibers_le_eq_filter]
@@ -152,7 +152,7 @@ lemma invariant_size_binary_prefix_totals [Nonempty ι] (vr : C → Fin r) {y : 
     hasTranslationInvariantSize (1000 * (card C * (v + 1) + r * (T + r + 4) * (w + 1))) fun x : BinaryVector T → ι → F =>
       indicator2 (∀ j g, binaryEncode (o (x g) j) = ∑ g', ∑ c with vr c ≤ j, binaryEncode (y (x g') c)) := by
   refine translated_mono_congr (eliminate_unique_auxiliary_assignment (invariant_size_indicator_and
-    (invariant_size_forall_rows (auxiliary_space_binary_prefix_sums vr (ι := ι ⊕ Fin r × Fin w) (o := fun x k i => x (.inr (k, i)))
+    (invariant_size_forall_rows (size_bound_binary_prefix_sums vr (ι := ι ⊕ Fin r × Fin w) (o := fun x k i => x (.inr (k, i)))
       (fun c i => (hy c i).reindex2 Sum.inl) fun _ _ => DependsOnOneCoord.coord3 _))
     (invariant_size_indicator_forall fun j : Fin r => invariant_size_total_sum (ι := ι ⊕ Fin r × Fin w) (a := fun x i => x (.inr (j, i)))
       (fun _ => DependsOnOneCoord.coord3 _) fun i => (ho j i).reindex2 Sum.inl))

@@ -139,10 +139,10 @@ theorem branch_fiber_estimate (β : L ≃ₐ[ℚ] L) {N' : ℕ} [NeZero Y] [NeZe
   have hFEq : ∀ j, (w.A.res P).F (D.secondPath j) =
       (1 / 2 + e.toNNReal) • (((x' j).2 : RenamingGroup) • indexElement (w.A.res P) (w.branchIndexSet Y N')) := by
     intro j
-    show (w.A.res P).F (((PartitionPath.negStep ⊤ (w.branchIndexSet Y N')).scale_transfer_props ((1 / 2 + e.toNNReal : ℝ≥0) : ℝ)).move
+    show (w.A.res P).F (((PartitionPath.negStep ⊤ (w.branchIndexSet Y N')).rescaleTime ((1 / 2 + e.toNNReal : ℝ≥0) : ℝ)).move
       ((x' j).2 : RenamingGroup).1) = _
     obtain ⟨I, hI⟩ := negStep_top_adapted (w.branchIndexSet Y N')
-    have hps : ((PartitionPath.negStep ⊤ (w.branchIndexSet Y N')).scale_transfer_props ((1 / 2 + e.toNNReal : ℝ≥0) : ℝ)).IsAdapted2 := ⟨I, hI.scale_transfer_props hThetaRealPos⟩
+    have hps : ((PartitionPath.negStep ⊤ (w.branchIndexSet Y N')).rescaleTime ((1 / 2 + e.toNNReal : ℝ≥0) : ℝ)).IsFinitelyAdapted := ⟨I, hI.rescaleTime hThetaRealPos⟩
     rw [← EquivariantModel.actOn_embed _ _ hps, EquivariantModel.scale _ _ _ hθ.ne' ⟨I, hI⟩, EquivariantModel.actOn_smul,
       EquivariantModel.smul_eq_actOn]
     rfl

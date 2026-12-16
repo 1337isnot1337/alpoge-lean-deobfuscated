@@ -17,7 +17,7 @@ noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.EventMeasure
 variable [ArithmeticCore.Scales.logT]
 open MetricCone
-theorem _root_.ArithmeticCore.Scales.eventually_variance_and_scale_le : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, dyadicScale (ArithmeticCore.Scales.etaOfScale s) ≤ 1 / 100 ∧ (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam : ℝ) ≤ 2 * s.lam := by
+theorem _root_.ArithmeticCore.Scales.eventually_variance_and_scale_le : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, windowLogWidth (ArithmeticCore.Scales.etaOfScale s) ≤ 1 / 100 ∧ (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam : ℝ) ≤ 2 * s.lam := by
   filter_upwards [ArithmeticCore.Scales.eventually_le_log 10 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_le_lambda 0 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s ht hl
   have h₀ : 0 ≤ (ArithmeticCore.Scales.etaOfScale s) := sq_nonneg _
@@ -25,10 +25,10 @@ theorem _root_.ArithmeticCore.Scales.eventually_variance_and_scale_le : ∀ᶠ s
     calc (ArithmeticCore.Scales.etaOfScale s) ≤ (10 : ℝ)⁻¹ ^ 2 := pow_le_pow_left₀ (inv_nonneg.2 (le_trans (by norm_num) ht))
           (inv_anti₀ (by norm_num) ht) 2
       _ = 1 / 100 := by norm_num
-  refine ⟨(variance_le_two h₀ (by linarith)).trans h₁, ?_⟩
+  refine ⟨(dyadicScale_le_self h₀ (by linarith)).trans h₁, ?_⟩
   rw [upperScaleNN, Real.coe_toNNReal _ (by unfold upperWindow; positivity), upperWindow]
   nlinarith
-theorem _root_.ArithmeticCore.Scales.eventually_cast_succ_frequency_bound {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J,
+theorem _root_.ArithmeticCore.Scales.eventually_cast_succ_frequency_bound {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ p : PrimeInDyadicInterval C₀ s.J,
     HasBoundedFibers (castSuccIndex (AlgebraicClosure (ZMod (p.1 : ℕ))) (m := s.floorJPower C₀)) s.J⁻¹ := by
   filter_upwards [ArithmeticCore.Scales.eventually_le_J 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hIndexJ p c
   have pos : 0 < s.J := by linarith
@@ -53,11 +53,11 @@ theorem _root_.ArithmeticCore.Scales.eventually_log_budget_le (n : ℕ) {C₀ : 
     ArithmeticCore.Scales.eventually_le_log 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_le_J 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))]
     with s ⟨_, hD, _⟩ ht h1 hIndexJ k' hk
-  have base : (1 : ℝ) ≤ s.base_proof n C₀ := (one_le_pow₀ hIndexJ).trans (Nat.le_ceil _)
-  have house_pow_le2 : (1 : ℝ) ≤ (s.base_proof n C₀ : ℝ) ^ k := one_le_pow₀ base
+  have base : (1 : ℝ) ≤ s.baseSizeBound n C₀ := (one_le_pow₀ hIndexJ).trans (Nat.le_ceil _)
+  have house_pow_le2 : (1 : ℝ) ≤ (s.baseSizeBound n C₀ : ℝ) ^ k := one_le_pow₀ base
   have hLogThreeLeTwo : Real.log 3 ≤ 2 := (Real.log_le_sub_one_of_pos (by norm_num)).trans (by norm_num)
   have : Real.log (s.budget n C₀ k') ≤ (k * ((n + 4) * C₀ + 21) + 2) * (ArithmeticCore.Scales.encoding_of_combined_input s) :=
-    calc Real.log (s.budget n C₀ k') ≤ Real.log (3 * (s.base_proof n C₀ : ℝ) ^ k) := by
+    calc Real.log (s.budget n C₀ k') ≤ Real.log (3 * (s.baseSizeBound n C₀ : ℝ) ^ k) := by
           refine Real.log_le_log (by exact_mod_cast Nat.succ_pos _) ?_
           rw [Sc.budget]
           push_cast
@@ -69,7 +69,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_log_budget_le (n : ℕ) {C₀ : 
     _ ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) * (ArithmeticCore.Scales.encoding_of_combined_input s) := by gcongr
     _ ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 3 := by rw [← sq]; exact pow_le_pow_right₀ h1 (by norm_num)
 theorem _root_.ArithmeticCore.Scales.eventually_log_prime_power_le (n C₀ : ℕ)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J, Real.log (((p.1 : ℕ) ^ n : ℕ)) ≤ s.J := by
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ p : PrimeInDyadicInterval C₀ s.J, Real.log (((p.1 : ℕ) ^ n : ℕ)) ≤ s.J := by
   filter_upwards [ArithmeticCore.Scales.eventually_log_J_le,
     ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda (n * (C₀ + 1)) 1 (ArithmeticCore.Scales.n_mul_succ_le_T n C₀) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_scale_pos] with s hScaleCondition2 hl ⟨ht, _, hIndexJ⟩ p
@@ -89,22 +89,22 @@ theorem _root_.ArithmeticCore.Scales.eventually_budget_ratio_le (n : ℕ) {C₀ 
   filter_upwards [ArithmeticCore.Scales.eventually_size_and_log_bounds n (C₀ := C₀) (by omega),
     ArithmeticCore.Scales.eventually_le_J 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s ⟨_, _, hb⟩ hIndexJ k
   have one : 1 ≤ s.J ^ C₀ := one_le_pow₀ hIndexJ
-  have base : (1 : ℝ) ≤ s.base_proof n C₀ := (one_le_pow₀ hIndexJ).trans (Nat.le_ceil _)
-  have house_pow_le2 : (1 : ℝ) ≤ (s.base_proof n C₀ : ℝ) ^ k := one_le_pow₀ base
+  have base : (1 : ℝ) ≤ s.baseSizeBound n C₀ := (one_le_pow₀ hIndexJ).trans (Nat.le_ceil _)
+  have house_pow_le2 : (1 : ℝ) ≤ (s.baseSizeBound n C₀ : ℝ) ^ k := one_le_pow₀ base
   have nodes : ((s.floorJPower C₀ + 1 : ℕ) : ℝ) ≤ 2 * (s.J ^ C₀) ^ 3 := by
     have : (s.floorJPower C₀ : ℝ) ≤ s.J ^ (3 * C₀) := Nat.floor_le (by positivity)
     rw [pow_mul'] at this
     push_cast
     linarith [one_le_pow₀ (n := 3) one]
-  have hJPowersBound : 6 * (s.J ^ C₀) ^ 3 * s.J ^ 4 ≤ s.base_proof n C₀ :=
+  have hJPowersBound : 6 * (s.J ^ C₀) ^ 3 * s.J ^ 4 ≤ s.baseSizeBound n C₀ :=
     calc _ ≤ (2 * s.J ^ C₀) ^ 3 * s.J ^ 4 := by gcongr; nlinarith [one_le_pow₀ (n := 3) one]
       _ ≤ (2 * s.J ^ C₀) ^ (n + 3) * s.J ^ 20 := by gcongr <;> linarith
       _ ≤ _ := hb
   rw [inv_pow, ← one_div, div_le_div_iff₀ (by exact_mod_cast Nat.succ_pos _) (by positivity), one_mul]
   simp only [Sc.budget, Nat.cast_add, Nat.cast_pow, Nat.cast_ofNat] at nodes ⊢
-  calc _ ≤ 2 * (s.J ^ C₀) ^ 3 * (3 * (s.base_proof n C₀ : ℝ) ^ k) * s.J ^ 4 := by gcongr; linarith
-    _ = (s.base_proof n C₀ : ℝ) ^ k * (6 * (s.J ^ C₀) ^ 3 * s.J ^ 4) := by ring
-    _ ≤ (s.base_proof n C₀ : ℝ) ^ k * s.base_proof n C₀ := by gcongr
+  calc _ ≤ 2 * (s.J ^ C₀) ^ 3 * (3 * (s.baseSizeBound n C₀ : ℝ) ^ k) * s.J ^ 4 := by gcongr; linarith
+    _ = (s.baseSizeBound n C₀ : ℝ) ^ k * (6 * (s.J ^ C₀) ^ 3 * s.J ^ 4) := by ring
+    _ ≤ (s.baseSizeBound n C₀ : ℝ) ^ k * s.baseSizeBound n C₀ := by gcongr
     _ ≤ _ := by rw [pow_succ]; linarith
 theorem _root_.ArithmeticCore.Scales.eventually_exception_rate_bounds : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, (s.exceptionRateNNReal 16 : ℝ) = s.invLambdaPow 16 ∧ s.invLambdaPow 16 * s.lam ^ 4 ≤ 1 ∧ s.invLambdaPow 16 ≤ 1 ∧ s.invLambdaPow 17 ≤ 1 / 2 ∧
     ∀ r : ℕ, r * s.invLambdaPow 16 ≤ s.lam ^ 4 → 80 * (r : ℝ) ^ 3 * s.J⁻¹ ≤ 1 ∧ 9 * √r * s.invLambdaPow 16 ≤ 1 / 2 := by

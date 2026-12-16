@@ -11,7 +11,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.CoordIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E
 
 namespace CoordinateShift
 variable {σ : Type} [Fintype σ] [DecidableEq σ]
@@ -57,26 +57,26 @@ theorem tv_le_tv_map_split_coordinate (α : σ) (μ ν : Measure (σ → ℤ)) [
   rwa [e, Measure.map_id, Measure.map_id] at h
 
 theorem map_split_coordinate_pi_box (z : σ → ℝ) (α : σ) :
-    (Measure.pi fun β => box_estimate_of_components (z β)).map (splitCoordinate α) =
-      (box_estimate_of_components (z α)).prod (Measure.pi fun b : {b // b ≠ α} => box_estimate_of_components (z b)) := by
-  have h := PiMeasureBox.map_pi_eval_prod_eq (fun β => box_estimate_of_components (z β)) α
+    (Measure.pi fun β => integerBoxLaw (z β)).map (splitCoordinate α) =
+      (integerBoxLaw (z α)).prod (Measure.pi fun b : {b // b ≠ α} => integerBoxLaw (z b)) := by
+  have h := PiMeasureBox.map_pi_eval_prod_eq (fun β => integerBoxLaw (z β)) α
       (Subtype.val : {b // b ≠ α} → σ) fun b => b.2
-  have h1 : (Measure.pi fun β => box_estimate_of_components (z β)).map (fun x => x α) = box_estimate_of_components (z α) :=
-    (measurePreserving_eval (fun β => box_estimate_of_components (z β)) α).map_eq
-  have h2 : (Measure.pi fun β => box_estimate_of_components (z β)).map (fun x (b : {b // b ≠ α}) => x b) =
-      Measure.pi fun b : {b // b ≠ α} => box_estimate_of_components (z b) :=
-    PiMeasureBox.map_pi_comp_embedding (fun β => box_estimate_of_components (z β)) (Function.Embedding.subtype _)
+  have h1 : (Measure.pi fun β => integerBoxLaw (z β)).map (fun x => x α) = integerBoxLaw (z α) :=
+    (measurePreserving_eval (fun β => integerBoxLaw (z β)) α).map_eq
+  have h2 : (Measure.pi fun β => integerBoxLaw (z β)).map (fun x (b : {b // b ≠ α}) => x b) =
+      Measure.pi fun b : {b // b ≠ α} => integerBoxLaw (z b) :=
+    PiMeasureBox.map_pi_comp_embedding (fun β => integerBoxLaw (z β)) (Function.Embedding.subtype _)
   rw [h1, h2] at h
   exact h
 
 theorem pi_box_outside_measure_zero {τ : Type} [Fintype τ] (w : τ → ℝ) :
-    (Measure.pi fun b => box_estimate_of_components (w b)).real {v | ∃ b, Real.exp (w b) < |(v b : ℝ)|} = 0 := by
+    (Measure.pi fun b => integerBoxLaw (w b)).real {v | ∃ b, Real.exp (w b) < |(v b : ℝ)|} = 0 := by
   have e : {v : τ → ℤ | ∃ b, Real.exp (w b) < |(v b : ℝ)|} =
       ⋃ b, Function.eval b ⁻¹' {x : ℤ | Real.exp (w b) < |(x : ℝ)|} := by
     ext v
     simp
   rw [measureReal_def, e, measure_iUnion_null fun b =>
-    Measure.pi_eval_preimage_null (μ := fun b => box_estimate_of_components (w b)) (PiMeasureBox.box_measure_outside_zero (w b))]
+    Measure.pi_eval_preimage_null (μ := fun b => integerBoxLaw (w b)) (PiMeasureBox.box_measure_outside_zero (w b))]
   simp
 
 end CoordinateShift
@@ -105,27 +105,27 @@ theorem box_approx_coordinate_shift : profileBoundedCoordinateShift := by
   haveI : IsProbabilityMeasure (extendedGroupLaw Z) := is_probability_measure_map hl
   haveI : IsProbabilityMeasure ((extendedGroupLaw Z).map (shiftCoordinate α f)) :=
     is_probability_measure_map Measurable.of_discrete
-  haveI : IsProbabilityMeasure ((Measure.pi fun β => box_estimate_of_components (z β)).map (shiftCoordinate α f)) :=
+  haveI : IsProbabilityMeasure ((Measure.pi fun β => integerBoxLaw (z β)).map (shiftCoordinate α f)) :=
     is_probability_measure_map Measurable.of_discrete
   rw [hUpdateEq]
-  have h1 : totalVariationDistance ((extendedGroupLaw Z).map (shiftCoordinate α f)) ((Measure.pi fun β => box_estimate_of_components (z β)).map (shiftCoordinate α f)) ≤ π :=
+  have h1 : totalVariationDistance ((extendedGroupLaw Z).map (shiftCoordinate α f)) ((Measure.pi fun β => integerBoxLaw (z β)).map (shiftCoordinate α f)) ≤ π :=
     (total_variation_map_le _ _ _).trans h.2
-  have h2 : totalVariationDistance ((Measure.pi fun β => box_estimate_of_components (z β)).map (shiftCoordinate α f))
-      (Measure.pi fun β => box_estimate_of_components (z β)) ≤
+  have h2 : totalVariationDistance ((Measure.pi fun β => integerBoxLaw (z β)).map (shiftCoordinate α f))
+      (Measure.pi fun β => integerBoxLaw (z β)) ≤
       2 * N / Real.exp (z α) := by
     refine (tv_le_tv_map_split_coordinate α _ _).trans ?_
-    have e : ((Measure.pi fun β => box_estimate_of_components (z β)).map (shiftCoordinate α f)).map (splitCoordinate α) =
-        ((Measure.pi fun β => box_estimate_of_components (z β)).map (splitCoordinate α)).map (shiftSplitCoordinate α f) := by
+    have e : ((Measure.pi fun β => integerBoxLaw (z β)).map (shiftCoordinate α f)).map (splitCoordinate α) =
+        ((Measure.pi fun β => integerBoxLaw (z β)).map (splitCoordinate α)).map (shiftSplitCoordinate α f) := by
       rw [Measure.map_map Measurable.of_discrete Measurable.of_discrete,
         Measure.map_map Measurable.of_discrete Measurable.of_discrete]
       congr 1
       exact funext (split_coordinate_shift α f hf)
     rw [e, map_split_coordinate_pi_box]
-    have hb : (Measure.pi fun b : {b // b ≠ α} => box_estimate_of_components (z b)).real
+    have hb : (Measure.pi fun b : {b // b ≠ α} => integerBoxLaw (z b)).real
         {w | ∃ b : {b // b ≠ α}, Real.exp (z b) < |(w b : ℝ)|} = 0 :=
             pi_box_outside_measure_zero _
-    have hs := tvDist_skew_prod_le (box_estimate_of_components (z α)) (box_estimate_of_components (z α))
-        (Measure.pi fun b : {b // b ≠ α} => box_estimate_of_components (z b))
+    have hs := tvDist_skew_prod_le (integerBoxLaw (z α)) (integerBoxLaw (z α))
+        (Measure.pi fun b : {b // b ≠ α} => integerBoxLaw (z b))
       (fun w x => x + f (joinedThresholdExpr α (0, w))) {w | ∃ b : {b // b ≠ α}, Real.exp (z b) < |(w b : ℝ)|}
       (ε := 2 * N / Real.exp (z α)) (div_nonneg (by linarith) (Real.exp_pos _).le) (by
         intro w hw

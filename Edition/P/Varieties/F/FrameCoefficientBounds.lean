@@ -24,8 +24,8 @@ theorem bounded_coefficients_of_frames : DirectionsIncluded → ImportedLogarith
   have on : ∀ a, j (one2 t a) = one2 (j ∘ t) a := Fin.cases (map_one j) fun _ => rfl
   have hOneNe : ∀ a, one2 (j ∘ t) a ≠ 0 := Fin.cases one_ne_zero ind.ne_zero
   let P : StatementData.Pair :=
-    { K := K, M := p, x := one2 t, x_zero := rfl, x_ne := fun a e => hOneNe a (by rw [← on, e, map_zero]), auxProof := witness
-      n := p, shiftDerivation := d, r := 1, g := fun _ => 1, deg := fun _ => 0
+    { K := K, M := p, x := one2 t, x_zero := rfl, x_ne := fun a e => hOneNe a (by rw [← on, e, map_zero]), coordinatesGenerateField := witness
+      n := p, basisOfQDerivations := d, r := 1, g := fun _ => 1, deg := fun _ => 0
       homogeneous := fun _ => MvPolynomial.isHomogeneous_one _ _, proper := ⟨0, by simp⟩ }
   have hJEq : ∀ a, j (P.logJacobian2 (u₀ a)) = J a := fun a =>
     (base_scale_input j (fun b => d b) (fun b => δ b) hd (u₀ a)).trans (by simp only [hu]; exact (hBound a).1.symm)

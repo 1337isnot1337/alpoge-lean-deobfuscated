@@ -63,8 +63,8 @@ structure SignedDigitExpansion where
   g : RenamingGroup
   I : Finset CoordSlot
 namespace SignedDigitExpansion
-def coord3 (B : SignedDigitExpansion) : CoordIndex CoordSlot := CoordIndex.move B.g.1 (agreeOn B.I)
-def cast_val_of_dvd (B : SignedDigitExpansion) : CoordIndex CoordSlot := CoordIndex.move B.g.1 (agreeOff B.I)
+def coord3 (B : SignedDigitExpansion) : ConfigPartition CoordSlot := ConfigPartition.move B.g.1 (agreeOn B.I)
+def cast_val_of_dvd (B : SignedDigitExpansion) : ConfigPartition CoordSlot := ConfigPartition.move B.g.1 (agreeOff B.I)
 def Is {Γ : Type} (B : SignedDigitExpansion) (Z : SampleDomain → Γ) : Prop := Setoid.ker Z = B.coord3
 def refinesBlock {Γ : Type} (B : SignedDigitExpansion) (Z : SampleDomain → Γ) : Prop := B.coord3 ≤ Setoid.ker Z
 def isLocalOffBlock {Γ : Type} (B : SignedDigitExpansion) (Z : SampleDomain → Γ) : Prop := Loc Z ∧ B.cast_val_of_dvd ≤ Setoid.ker Z

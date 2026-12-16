@@ -1,7 +1,7 @@
 /- Reading edition
-Proves ultrafilter limit lemmas for rational exponentials, bounds rational volumes, and
-shows stage representatives from generated sequences are monotone, saturated and have
-growth rate equal to the ultralimit dimension.
+For a generated S and 0 < n ≤ 1, the volume for the block row [1,n] on S ⊕ ⊤
+differs from (1 − dim S) log n by at most 3 sizeLogCost 3. Thus for φ ≥ 0 the
+shift overlap of a realized sequence is φ times its ultralimit dimension.
 -/
 
 module
@@ -23,22 +23,22 @@ theorem rationalExp_neg_le_one (u : ℝ) {φ : ℝ} (hφ : 0 ≤ φ) : rationalE
   · simp [le_antisymm (neg_nonneg.1 h) hφ]
   · exact inv_le_one_of_one_le₀ (by exact_mod_cast Int.one_le_ceil_iff.2 (Real.exp_pos _))
 
-theorem UltrafilterScale.tendsto_div_scale_of_sizeLogCost_bound (σ : UltrafilterScale) (c : ℝ) : Tendsto (fun J => c / σ.u J) σ.𝒰 (𝓝 0) :=
-  σ.first_supplement_of_conjugation.const_div_atTop c
+theorem UltrafilterScale.tendsto_const_div_scale (σ : UltrafilterScale) (c : ℝ) : Tendsto (fun J => c / σ.u J) σ.𝒰 (𝓝 0) :=
+  σ.tendsto_atTop.const_div_atTop c
 
 theorem UltrafilterScale.tendsto_div_of_bounded_diff (σ : UltrafilterScale) {f g : ℕ → ℝ} {a c : ℝ}
     (hg : Tendsto (fun J => g J / σ.u J) σ.𝒰 (𝓝 a)) (h : ∀ᶠ J in (σ.𝒰 : Filter ℕ), |f J - g J| ≤ c) :
     Tendsto (fun J => f J / σ.u J) σ.𝒰 (𝓝 a) := by
-  refine hg.congr_dist (squeeze_zero' (.of_forall fun _ => dist_nonneg) ?_ (σ.tendsto_div_scale_of_sizeLogCost_bound c))
-  filter_upwards [h, σ.eventually_pos_scale] with J hIndexJ pos
+  refine hg.congr_dist (squeeze_zero' (.of_forall fun _ => dist_nonneg) ?_ (σ.tendsto_const_div_scale c))
+  filter_upwards [h, σ.eventually_pos_scale] with J hDiff pos
   rw [Real.dist_eq, ← sub_div, abs_div, abs_of_pos pos, abs_sub_comm]
   gcongr
 
 theorem UltrafilterScale.tendsto_log_rationalExp_div (σ : UltrafilterScale) (ϑ : ℝ) :
     Tendsto (fun J => Real.log (rationalExp (σ.u J) ϑ) / σ.u J) σ.𝒰 (𝓝 ϑ) := by
   refine σ.tendsto_div_of_bounded_diff (g := fun J => ϑ * σ.u J) (tendsto_const_nhds.congr' ?_)
-    (σ.eventually_pos_scale.mono fun J hIndexJ => abs_log_scaleFactor_sub_le hIndexJ.le ϑ)
-  filter_upwards [σ.eventually_pos_scale] with J hIndexJ using (mul_div_cancel_right₀ _ hIndexJ.ne').symm
+    (σ.eventually_pos_scale.mono fun J hScalePos => abs_log_scaleFactor_sub_le hScalePos.le ϑ)
+  filter_upwards [σ.eventually_pos_scale] with J hScalePos using (mul_div_cancel_right₀ _ hScalePos.ne').symm
 
 namespace StageRepresentative
 open ArithmeticModel
@@ -46,10 +46,10 @@ variable {A : ArithmeticModel} {σ : UltrafilterScale}
 
 theorem abs_rationalVolume_sub_le (d : DegreeTheory A) {S : A.M.Sub Unit} (hS : A.Generated S) {n : ℚ} (h₀ : 0 < n) (h₁ : n ≤ 1) :
     |d.rationalVolume (blockSum2 S (⊤ : A.M.Sub Unit)) (Matrix.fromCols 1 (n • (1 : Matrix Unit Unit ℚ))) -
-      (1 - FiniteRankModel.size2 S) * Real.log n| ≤ 3 * sizeLogCost 3 := by
+      (1 - FiniteRankModel.relativeDimension S) * Real.log n| ≤ 3 * sizeLogCost 3 := by
   have unit : IsUnit n := h₀.ne'.isUnit
   have volume3 : ∀ {U : A.M.Sub Unit}, A.Generated U → d.rationalVolume U (n • (1 : Matrix Unit Unit ℚ)) =
-      FiniteRankModel.size2 U * Real.log n :=
+      FiniteRankModel.relativeDimension U * Real.log n :=
     fun hU => by rw [d.rationalVolume_smul hU _ h₀.ne', d.rationalVolume_one hU, SubmoduleModel.Sub.map_one2,
         zero_add, ← Rat.cast_abs, abs_of_pos h₀]
   have swap : d.rationalVolume (blockSum2 S (⊤ : A.M.Sub Unit)) (Matrix.fromCols 1 (n • (1 : Matrix Unit Unit ℚ))) =
@@ -62,22 +62,22 @@ theorem abs_rationalVolume_sub_le (d : DegreeTheory A) {S : A.M.Sub Unit} (hS : 
   rw [DegreeTheory.restrictedVolume, top_inf_eq, SubmoduleModel.Sub.comap_smul_of_isUnit unit,
       SubmoduleModel.Sub.comap_one, volume3 hS, volume3 generated_top,
     ← swap] at key
-  have mass : FiniteRankModel.size2 (⊤ : A.M.Sub Unit) = 1 := A.mass
+  have mass : FiniteRankModel.relativeDimension (⊤ : A.M.Sub Unit) = 1 := A.mass
   refine (congrArg abs ?_).trans_le key
   simp only [mass, Rat.cast_one, Real.log_one]
   ring
 
 theorem sub_mono {S S' : ℕ → A.M.Sub Unit} (h : ∀ J, A.Generated (S J)) (h' : ∀ J, A.Generated (S' J))
     (le : ∀ J, S J ≤ S' J) : (sub2 S h : StageRepresentative A σ) ≤ sub2 S' h' :=
-  mk_le_mk_iff.2 ⟨fun _ => selectionMatrix ℚ id, boundedStructure_ofFun _, .of_forall fun J x hx => by
-    rw [arithmeticAction_selection_apply]
+  mk_le_mk_iff.2 ⟨fun _ => selectionMatrix ℚ id, small2_ofFun _, .of_forall fun J x hx => by
+    rw [matrixAction_selection_apply]
     exact ⟨le J hx, rfl⟩⟩
 
 theorem sub_le_top {S : ℕ → A.M.Sub Unit} (h : ∀ J, A.Generated (S J)) : (sub2 S h : StageRepresentative A σ) ≤ o :=
   sub_mono h _ fun _ => le_top
 
 theorem tendsto_eval_dim (S : ℕ → A.M.Sub Unit) :
-    Tendsto (fun J => FiniteRankModel.size2 (S J)) σ.𝒰 (𝓝 (exists_ultrafilter_limit σ.𝒰 fun J => FiniteRankModel.size2 (S J))) :=
+    Tendsto (fun J => FiniteRankModel.relativeDimension (S J)) σ.𝒰 (𝓝 (ultrafilterLimit σ.𝒰 fun J => FiniteRankModel.relativeDimension (S J))) :=
   tendsto_ultrafilterLimit_of_bounded σ.𝒰 (C := 1) (.of_forall fun J => by
     rw [abs_of_nonneg (FiniteRankModel.dim_nonneg _), ← A.mass]
     exact FiniteRankModel.dim_mono le_top)
@@ -89,11 +89,11 @@ theorem U_sub_le_pow {S : ℕ → A.M.Sub Unit} (h : ∀ J, A.Generated (S J)) :
   exact R.mono (sub_le_top h)
 
 theorem shiftOverlap_U_sub {S : ℕ → A.M.Sub Unit} (h : ∀ J, A.Generated (S J)) {φ : ℝ} (hφ : 0 ≤ φ) :
-    R.C.shiftOverlap (R.U (sub2 S h)) φ = φ * exists_ultrafilter_limit σ.𝒰 fun J => FiniteRankModel.size2 (S J) := by
-  have lim := σ.tendsto_div_of_bounded_diff (a := (1 - exists_ultrafilter_limit σ.𝒰 fun J => FiniteRankModel.size2 (S J)) * -φ) ?_
+    R.C.shiftOverlap (R.U (sub2 S h)) φ = φ * ultrafilterLimit σ.𝒰 fun J => FiniteRankModel.relativeDimension (S J) := by
+  have lim := σ.tendsto_div_of_bounded_diff (a := (1 - ultrafilterLimit σ.𝒰 fun J => FiniteRankModel.relativeDimension (S J)) * -φ) ?_
     (.of_forall fun J => abs_rationalVolume_sub_le d (h J) (scaleFactor_pos (σ.u J) (-φ)) (rationalExp_neg_le_one _ hφ))
   · have volume3 := tendsto_nhds_unique (tendsto_height_mk R φ (w := h) (r := unit_rank_bound σ) (n := unit_identity_norm_bound σ)) lim
-    have hUnitAux := R.C.base_mem_closed Unit
+    have hUnitAux := R.C.base_pow_mem Unit
     rw [Closed2.shiftOverlap, ← MeasuredSystem.rel_sup_left, Closed2.rel_toReal_eq_volume_sub (R.C.supShiftedOriginMem φ _ (R.mem _))
       (Closed2.shift_mem_lattice φ hUnitAux) le_sup_right, Closed2.volume_shift φ hUnitAux, MeasuredLattice.height_origin]
     refine (congrArg (· - _) volume3).trans ?_
@@ -102,7 +102,7 @@ theorem shiftOverlap_U_sub {S : ℕ → A.M.Sub Unit} (h : ∀ J, A.Generated (S
   · simpa only [mul_div_assoc] using (tendsto_const_nhds.sub (tendsto_eval_dim S)).mul (σ.tendsto_log_rationalExp_div (-φ))
 
 theorem growthRate_U_sub {S : ℕ → A.M.Sub Unit} (h : ∀ J, A.Generated (S J)) :
-    R.C.growthRate (R.U (sub2 S h)) = exists_ultrafilter_limit σ.𝒰 fun J => FiniteRankModel.size2 (S J) :=
+    R.C.growthRate (R.U (sub2 S h)) = ultrafilterLimit σ.𝒰 fun J => FiniteRankModel.relativeDimension (S J) :=
   (shiftOverlap_U_sub R h zero_le_one).trans (one_mul _)
 
 theorem isIntegralSaturated_U_sub {S : ℕ → A.M.Sub Unit} (h : ∀ J, A.Generated (S J)) : R.C.isIntegralSaturated (R.U (sub2 S h)) :=

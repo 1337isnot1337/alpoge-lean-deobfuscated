@@ -148,7 +148,7 @@ private lemma term_dyadic_bound (h : B.Spec lo hi acc I) (x : X) (s : ExpansionT
 private lemma term_support_single_stage (x : X) (s : ExpansionTermIndex J z) : VarsInRange i (i + 1) (B.term lo hi i I x s) := by
   rcases s with j | _ | d
   · exact (VarsInRange.intCast2 _).mul (supportedIn_mono _ le_rfl (Nat.lt_succ_self i))
-  · exact (IsSign.indicator2 _).f670928
+  · exact (IsSign.indicator2 _).varsInRange
   · exact supportedIn_mono _ le_rfl (Nat.lt_succ_self i)
 
 variable [Fintype StepIndex] {κ : ℕ}
@@ -256,7 +256,7 @@ theorem is_split_gadget_generated [Fintype StepIndex] {B : SignedDigitExpansion 
     IsSplitGadget D i p (∀ b, I (x b)) (B.evaluate lo hi i κ I x) := by
   have h2' : (lo : ℤ) * card StepIndex ≤ p.b := by exact_mod_cast h2
   have hZetaLe : (p.ζ : ℤ) + lo * card StepIndex ≤ hi * κ := by exact_mod_cast h3
-  refine ⟨fun s => VarsInRange.sum2 fun st _ => (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun b _ => term_support_single_stage _ _),
+  refine ⟨fun s => VarsInRange.sum2 fun st _ => (IsSign.indicator2 _).varsInRange.mul (VarsInRange.abelianProd fun b _ => term_support_single_stage _ _),
     by rw [sum_ev_eq_conjunction h x]; rfl, (abs_ev_excess_low_digits_le h x).trans ?_,
     isDyadicMultiple_of_le (ev_divisible_of_high_digit_count h x _ fun _ _ => Nat.zero_le _) (by push_cast; linarith),
     isDyadicMultiple_of_le (ev_divisible_of_high_digit_count h x _ fun st hst => hst.2.2.2.le) (by linarith), h4⟩

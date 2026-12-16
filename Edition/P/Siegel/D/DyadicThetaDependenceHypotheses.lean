@@ -32,12 +32,12 @@ def IsOptimalLieSubalgebra (𝔩 : Lie g) (τ : CoordinateFamily g) : Prop := Is
 def RationalSlTwoFrame (𝔫 : Lie g) (t : MatrixFamily g ℤ) (τ : CoordinateFamily g) : Prop := intToRat t ∈ 𝔫 ∧
   ∀ A ∈ 𝔫, A * intToRat t = intToRat t * A → hcLe2 τ * toR A = toR A * hcLe2 τ
 
-def uniformKernelLevelBound : Prop := ∀ g, FrobeniusData fun M => ∃ c : ℕ, ∀ (τ : CoordinateFamily g) k η, Support2 M k τ → HasIntegralHeightBound M k τ η →
+def uniformKernelLevelBound : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ c : ℕ, ∀ (τ : CoordinateFamily g) k η, Support2 M k τ → HasIntegralHeightBound M k τ η →
   ∃ N, KernelTestBounds τ N ∧ (N : ℝ) ≤ (Module.finrank ℚ k + η + 2) ^ c
-def uniformDimensionDescent : Prop := ∀ g, FrobeniusData fun M => ∃ c : ℕ, ∀ (τ : CoordinateFamily g) k 𝔫 X, Support2 M k τ → IsMinimalLie 𝔫 τ → 𝔫 ≤ partner τ → 𝔫 ≠ ⊥ →
+def uniformDimensionDescent : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ c : ℕ, ∀ (τ : CoordinateFamily g) k 𝔫 X, Support2 M k τ → IsMinimalLie 𝔫 τ → 𝔫 ≤ partner τ → 𝔫 ≠ ⊥ →
   PrimePowerOrbitLocalSpec (intStep 𝔫) X → ∃ (τ₁ : CoordinateFamily g) (k₁ : ComplexSubfield), Support2 M k₁ τ₁ ∧ Module.finrank ℚ k₁ ≤ Module.finrank ℚ k * (X + 2) ^ c ∧
     Module.finrank ℚ (partner τ₁) < Module.finrank ℚ (partner τ) ∧ ∀ N₁, KernelTestBounds τ₁ N₁ → ∃ N, KernelTestBounds τ N ∧ N ≤ (X + N₁ + 2) ^ c
-def uniformHeightOrSubspace : Prop := ∀ g, FrobeniusData fun M => ∃ c : ℕ, ∀ (τ : CoordinateFamily g) k N, Support2 M k τ → KernelTestBounds τ N →
+def uniformHeightOrSubspace : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ c : ℕ, ∀ (τ : CoordinateFamily g) k N, Support2 M k τ → KernelTestBounds τ N →
   HasIntegralHeightBound M k τ ((Module.finrank ℚ k * Real.log (3 * N) + 2) ^ c) ∨ ∃ (𝔫 : Lie g) (X : ℕ), 𝔫 ≠ ⊥ ∧
     ThetaMatrixArithmetic.isPerfect (intStep 𝔫) ∧ 𝔫 ≤ partner τ ∧ TorsionMatrixCompatibility 𝔫 τ ∧ PrimePowerOrbitLocalSpec (intStep 𝔫) X ∧
       (X : ℝ) ≤ (Module.finrank ℚ k * Real.log (3 * N) + 2) ^ c
@@ -46,7 +46,7 @@ def D_one_le_D : Prop := ∀ g, ∀ τ ∈ siegelProof g, ThetaMatrixArithmetic.
 def ThetaStandardAndRational : Prop := ∀ g, ThetaMatrixArithmetic.Std (-J (Fin g) ℤ) ∧ ∀ τ ∈ siegelProof g, ThetaMatrixArithmetic.thetaChar (-J (Fin g) ℤ) (-hcLe2 τ) (realOrder τ) ∧
   ∀ y : SymplecticIndex g → ℚ, realOrder τ (fun i => (y i : ℝ)) = exceptionRateNNReal τ y
 def ThetaSymplecticStatement : Prop := ∀ g, ∀ τ ∈ siegelProof g, ThetaMatrixArithmetic.riemannQuarticRelation g (-J (Fin g) ℤ) (realOrder τ)
-def hOneLe11 : Prop := ∀ g, FrobeniusData fun M => ∀ (τ : CoordinateFamily g) k σ, Support2 M k τ → Invariant2 k σ →
+def hOneLe11 : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ (τ : CoordinateFamily g) k σ, Support2 M k τ → Invariant2 k σ →
   ∃ u, GaloisCompatibleData σ τ τ u ∧ (CongruentMod 4 (u 4) 1 ∨ CongruentMod 4 (u 4) (-1))
 def HodgeDecomposition : Prop := ∀ g σ (τ : CoordinateFamily g) u, GaloisCompatibleData σ τ τ u → (CongruentMod 4 (u 4) 1 ∨ CongruentMod 4 (u 4) (-1)) →
   ∀ N : ℕ, 0 < N → ThetaMatrixArithmetic.commutesModWithEndos (-hcLe2 τ) N (u N)

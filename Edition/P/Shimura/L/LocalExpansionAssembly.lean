@@ -31,8 +31,8 @@ open MixedDatum hiding up
 open Siegel2.F (coordForm)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-theorem level2 {P Q : ℕ → Prop} (h : Siegel2.FrobeniusData P) (k : Siegel2.FrobeniusData Q) :
-    Siegel2.FrobeniusData fun M => P M ∧ Q M :=
+theorem level2 {P Q : ℕ → Prop} (h : Siegel2.EventuallyOnPositiveMultiples P) (k : Siegel2.EventuallyOnPositiveMultiples Q) :
+    Siegel2.EventuallyOnPositiveMultiples fun M => P M ∧ Q M :=
   let ⟨a, a0, h⟩ := h; let ⟨b, hbPos, k⟩ := k
   ⟨a * b, mul_pos a0 hbPos,
     fun M m d => ⟨h M m (dvd_of_mul_right_dvd d), k M m (dvd_of_mul_left_dvd d)⟩⟩

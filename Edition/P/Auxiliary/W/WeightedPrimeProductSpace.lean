@@ -14,7 +14,7 @@ import P.Auxiliary.B.BoundedStepProfilesAndIntegrals
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.weightData2
+namespace AuxiliaryTheory.GrowthScaleModels.weightData2
 open FinitePlace2 (supportFunction)
 
 def logRatio (m : ℕ) (ℓ : Nat.Primes) : ℝ := Real.log ℓ / Real.log m
@@ -188,4 +188,4 @@ theorem weighted_product_satisfies_cone_axioms {m : ℕ} (hm : 2 ≤ m) : (scale
     WeightedProductSpace.pairing_base (m := m), WeightedProductSpace.pairing_smul, WeightedProductSpace.pairing_smul_smul, WeightedProductSpace.pairing_sub_sub_le hm,
     WeightedProductSpace.inner_le_pairing_proj hm,
     WeightedProductSpace.dist_proj_sq_le2 hm⟩
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.weightData2
+end AuxiliaryTheory.GrowthScaleModels.weightData2

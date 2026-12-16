@@ -205,7 +205,7 @@ theorem has_witt_degree_bound_eval_sub_eval (hm : Monotone Φ.F) {f : A →+* S}
   have hu0 : ∀ i, HasWittDegreeBound Φ 0 m (u i) := fun i => by
     simpa using ((hu i).mono hm hγ).add (hc i)
   induction P using MvPolynomial.induction_on with
-  | C a => simpa using HasWittDegreeBound.topPath
+  | C a => simpa using HasWittDegreeBound.zero_wittVector
   | add P Q hP hQ =>
     have e : eval₂ (WittVector.map f) u (P + Q) - eval₂ (WittVector.map f) c (P + Q) =
         (eval₂ (WittVector.map f) u P - eval₂ (WittVector.map f) c P) +

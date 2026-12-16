@@ -107,7 +107,7 @@ private theorem coeff_zero_pow_mem_relation_space2 {κ : Type} (r : CoordinateFa
     mem_weightAtMost_iff.2 fun a ha => (indexWeight_coeff_zero_pow_support 1 q ha).trans_le
       (by rw [Pi.one_apply]; exact_mod_cast hk)
   have hCoeffMem : (wittVariables p (fun _ : κ => 2) K q).coeff 0 ^ p ∈ weightAtLeast p _ K 1 1 :=
-    mem_weightedDegGeOne.2 fun a ha => (indexWeight_coeff_zero_pow_support 1 q ha).ge
+    mem_weightAtLeast_iff.2 fun a ha => (indexWeight_coeff_zero_pow_support 1 q ha).ge
   refine Submodule.mem_map.2 ⟨_, Submodule.mem_inf.2 ⟨hCoeffMem, hle⟩, ?_⟩
   rw [AlgHom.toLinearMap_apply, map_pow, ev_witt_variables_coeff_zero2]
 

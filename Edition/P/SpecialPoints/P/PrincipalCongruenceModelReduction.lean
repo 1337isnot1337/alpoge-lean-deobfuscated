@@ -32,10 +32,10 @@ theorem model_reduction_of_scaled_pair_bounds (g2 : scaledPairBoundTransfer) (hI
   have : levelPowerOperator (scaleOfGrowthBound g b) (Fintype.card ι) 20 := ⟨neg_one_zpow_mul_self3⟩
   have : levelPowerOperator (scaleOfGrowthBound g b) l 20 := ⟨hSubLe7⟩
   have : levelPowerOperator (scaleOfGrowthBound g b) r' 20 := ⟨mG.card⟩
-  obtain ⟨a', x1, hA⟩ := bounded_representative_of_chart_data x li.1 li.2.1 li.2.2 ch.hom.1 ch.hom.2 alpha_add_three_le_two_pow_I_two ((scaleOfGrowthBound g b).exists_model_with_given_periods 25) (o097893 _ _ _) (o097893 _ _ _) (o097893 _ _ _)
-    (P.predicate_bound_mono (consequence_of_common_and_shared ((scaleOfGrowthBound g b).exists_model_with_given_periods 20) (o097893 _ _ _) neg_one_zpow_mul_self3 d1) e1) (P.predicate_bound_mono d2 (scaleOfGrowthBound g b).up)
-  have d3 := hInversePoly _ ι (Fin r') D.X Z thetaLin _ ((scaleOfGrowthBound g b).exists_model_with_given_periods 36) (o097893 _ _ _) (P.predicate_bound_mono (g2 D (Fin m) ι r' η thetas thetaLin 1 l a' Z _ ⟨ch.cone,
-    ⟨one_pos, fun m => (x1 m).1⟩, fun y u => G.projectively_equivalent_trans (ch.par y u) (hA y u), ch.inv⟩ ((scaleOfGrowthBound g b).exists_model_with_given_periods 35) (o097893 _ _ _) (fun m => hOrderAux (x1 m).2 e2)
+  obtain ⟨a', x1, hA⟩ := bounded_representative_of_chart_data x li.1 li.2.1 li.2.2 ch.hom.1 ch.hom.2 alpha_add_three_le_two_pow_I_two ((scaleOfGrowthBound g b).exists_model_with_given_periods 25) (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _)
+    (P.predicate_bound_mono (consequence_of_common_and_shared ((scaleOfGrowthBound g b).exists_model_with_given_periods 20) (le_affineLineGrading_of_le _ _ _) neg_one_zpow_mul_self3 d1) e1) (P.predicate_bound_mono d2 (scaleOfGrowthBound g b).up)
+  have d3 := hInversePoly _ ι (Fin r') D.X Z thetaLin _ ((scaleOfGrowthBound g b).exists_model_with_given_periods 36) (le_affineLineGrading_of_le _ _ _) (P.predicate_bound_mono (g2 D (Fin m) ι r' η thetas thetaLin 1 l a' Z _ ⟨ch.cone,
+    ⟨one_pos, fun m => (x1 m).1⟩, fun y u => G.projectively_equivalent_trans (ch.par y u) (hA y u), ch.inv⟩ ((scaleOfGrowthBound g b).exists_model_with_given_periods 35) (le_affineLineGrading_of_le _ _ _) (fun m => hOrderAux (x1 m).2 e2)
     (P.predicate_bound_mono d1 (scaleOfGrowthBound g b).up)) e3) one_le_second_constant
   obtain ⟨ξ, hXi, hXiAux⟩ := hGenerator4 _ ((scaleOfGrowthBound g b).exists_model_with_given_periods 39)
   refine ⟨n, θ', ξ, {P | (∀ i, productCoeff ((scaleOfGrowthBound g b).affineLineGrading 39) (P i)) ∧ ∀ y ∈ D.X, ∀ t : ℂ, t ≠ 0 → ∃ t' : ℂ, evalFamily4 P (t • thetaLin y) = t' • (Z y ∘ f)},
@@ -93,31 +93,31 @@ theorem mid (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateT
   have : levelPowerOperator (scaleOfGrowthBound g b) D.n 0 := ⟨l'⟩
   have : levelPowerOperator (scaleOfGrowthBound g b) r 2 := ⟨n1⟩
   have : levelPowerOperator (scaleOfGrowthBound g b) k 2 := ⟨neg_one_zpow_mul_self3⟩
-  have a0 : s.factorial * (scaleOfGrowthBound g b).affineLineGrading 3 ≤ (scaleOfGrowthBound g b).affineLineGrading 4 := o097893 _ _ _
+  have a0 : s.factorial * (scaleOfGrowthBound g b).affineLineGrading 3 ≤ (scaleOfGrowthBound g b).affineLineGrading 4 := le_affineLineGrading_of_le _ _ _
   have : levelPowerOperator (scaleOfGrowthBound g b) j 4 := ⟨hJ.le.trans ((Nat.mul_le_mul_left _ e0).trans a0)⟩
-  have a1 : R * M ^ D.n ^ 2 ≤ (scaleOfGrowthBound g b).affineLineGrading 3 := o097893 _ _ _
+  have a1 : R * M ^ D.n ^ 2 ≤ (scaleOfGrowthBound g b).affineLineGrading 3 := le_affineLineGrading_of_le _ _ _
   obtain ⟨m, m1, u, q, hQ, hQAux⟩ := cast_val_of_dvd M0 hCubeMul B wt aevalTower_aeval_scaled sh Q (R' := (scaleOfGrowthBound g b).affineLineGrading 3) (scaleOfGrowthBound g b).up ⟨inf_le_right.trans (le 3 hCubeMul),
     (Nat.mul_pos (Nat.pos_of_ne_zero i0) v.2.1).trans_eq mu, mu.ge.trans ((Nat.mul_le_mul (hIndexSpec.trans t1) v.2.2).trans a1)⟩
-    inf_le_right i0 ((scaleOfGrowthBound g b).exists_model_with_given_periods 2) (o097893 _ _ _) n1 neg_one_zpow_mul_self3 ja
+    inf_le_right i0 ((scaleOfGrowthBound g b).exists_model_with_given_periods 2) (le_affineLineGrading_of_le _ _ _) n1 neg_one_zpow_mul_self3 ja
   generalize (Γ ⊓ D.level2 M).relIndex (D.level2 M) = N at u q hQ hQAux hIndexSpec
   have : levelPowerOperator (scaleOfGrowthBound g b) N 0 := ⟨hIndexSpec.trans t1⟩
-  have a2 : (scaleOfGrowthBound g b).affineLineGrading 4 * (k * j + 1) ^ D.n ≤ (scaleOfGrowthBound g b).affineLineGrading 9 := o097893 _ _ _
+  have a2 : (scaleOfGrowthBound g b).affineLineGrading 4 * (k * j + 1) ^ D.n ≤ (scaleOfGrowthBound g b).affineLineGrading 9 := le_affineLineGrading_of_le _ _ _
   have : levelPowerOperator (scaleOfGrowthBound g b) m 9 := ⟨m1.trans ((Nat.mul_le_mul ((scaleOfGrowthBound g b).succ_of_scale_by_q 3).ge (Nat.pow_le_pow_right (Nat.succ_pos _)
     ((Nat.div_le_self _ _).trans (Matrix.rank_le_width _)))).trans a2)⟩
-  have a3 : D.n + r + j + N + m ≤ (scaleOfGrowthBound g b).affineLineGrading 12 := o097893 _ _ _
-  have hSumLe2 : r + j + m ≤ (scaleOfGrowthBound g b).affineLineGrading 15 := o097893 _ _ _
+  have a3 : D.n + r + j + N + m ≤ (scaleOfGrowthBound g b).affineLineGrading 12 := le_affineLineGrading_of_le _ _ _
+  have hSumLe2 : r + j + m ≤ (scaleOfGrowthBound g b).affineLineGrading 15 := le_affineLineGrading_of_le _ _ _
   have hFScale : F ((scaleOfGrowthBound g b).affineLineGrading 1) ≤ (scaleOfGrowthBound g b).affineLineGrading 12 := ((scaleOfGrowthBound g b).succ_of_scale_by_q 1).ge.trans (scaleOfGrowthBound g b).up
   obtain ⟨Φ, u', q', p1, c1, hPhi, hPhiAux⟩ := scaleChain D M k r θ 𝒯 M0 hCubeMul B wt j N m u _ q _ ((scaleOfGrowthBound g b).exists_model_with_given_periods 12) a3
-    (hBetaLe5.congruence_generation_mono (Q.gen _ le_rfl M ⟨M0, hCubeMul, o097893 _ _ _⟩) hFScale) (P.predicate_bound_mono redMap (scaleOfGrowthBound g b).up) hQ hQAux
-  have hSumLe : s + k * j ≤ (scaleOfGrowthBound g b).affineLineGrading 15 := o097893 _ _ _
-  have a7 : r + 1 ≤ (scaleOfGrowthBound g b).affineLineGrading 15 := o097893 _ _ _
+    (hBetaLe5.congruence_generation_mono (Q.gen _ le_rfl M ⟨M0, hCubeMul, le_affineLineGrading_of_le _ _ _⟩) hFScale) (P.predicate_bound_mono redMap (scaleOfGrowthBound g b).up) hQ hQAux
+  have hSumLe : s + k * j ≤ (scaleOfGrowthBound g b).affineLineGrading 15 := le_affineLineGrading_of_le _ _ _
+  have a7 : r + 1 ≤ (scaleOfGrowthBound g b).affineLineGrading 15 := le_affineLineGrading_of_le _ _ _
   obtain ⟨thetaLin, t, a, l1, ch, alpha_add_three_le_two_pow_I_two, d2, one_le_second_constant⟩ := hThetaCompare D M k r θ 𝒯 M0 hCubeMul B wt one _ inf_le_right j m (u' · q') r' Θ s _ ζ hJPos ⟨_, hJ⟩ ((scaleOfGrowthBound g b).exists_model_with_given_periods 15) hSumLe hPhiAux
     (hPhi.2.imp fun _ h y u => (norm_le_pi_norm _ q').trans (h y u)) mG
-  obtain ⟨n, f, θ', ζ₁, hModel20, hThetaAgree⟩ := exists_augmented_projective_model M0 hCubeMul B wt hFlatRep re hFinMod one (le 1 (one_dvd M)) ((scaleOfGrowthBound g b).exists_model_with_given_periods 15) a7 (o097893 _ _ _) hScaleProp
+  obtain ⟨n, f, θ', ζ₁, hModel20, hThetaAgree⟩ := exists_augmented_projective_model M0 hCubeMul B wt hFlatRep re hFinMod one (le 1 (one_dvd M)) ((scaleOfGrowthBound g b).exists_model_with_given_periods 15) a7 (le_affineLineGrading_of_le _ _ _) hScaleProp
   obtain ⟨x, -⟩ := height_bound_of_offdiag D
   have d1 := P.predicate_bound_mono (g1 D M k r θ 𝒯 M0 hCubeMul B wt j N m u' _ q' Φ _ ((scaleOfGrowthBound g b).exists_model_with_given_periods 15) hSumLe2 hScaleProp (hOrderAux p1 e1) c1 hPhi) e2
-  exact model_reduction_of_scaled_pair_bounds g2 hInversePoly hGenerator4 g b d1 ch alpha_add_three_le_two_pow_I_two one_le_second_constant x (hChartInverse D M k r θ 𝒯 M0 hCubeMul B wt j N m u' _ q' hJPos c1 hPhiAux x) (P.predicate_bound_mono d2 e2) (o097893 _ _ _) (o097893 _ _ _)
-    (l1.trans (scaleOfGrowthBound g b).up) (projective_model_mono mG (o097893 _ _ _)) f (projective_model_mono hModel20 eventually_chart_bound) hThetaAgree
+  exact model_reduction_of_scaled_pair_bounds g2 hInversePoly hGenerator4 g b d1 ch alpha_add_three_le_two_pow_I_two one_le_second_constant x (hChartInverse D M k r θ 𝒯 M0 hCubeMul B wt j N m u' _ q' hJPos c1 hPhiAux x) (P.predicate_bound_mono d2 e2) (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _)
+    (l1.trans (scaleOfGrowthBound g b).up) (projective_model_mono mG (le_affineLineGrading_of_le _ _ _)) f (projective_model_mono hModel20 eventually_chart_bound) hThetaAgree
 end
 theorem eq_zero_of_zsmul_eq_zero (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) : principalModelReductionFromInputs := fun aevalTower_aeval_scaled hFlatRep re hFinMod sh scaleChain hChartInverse hThetaCompare g1 g2 hInversePoly hGenerator4 F ok al n L J M s m sl M0 hCubeMul l Γ finiteIndex r' Θ ζ mG => by
   have g := ok.inducedMap.1.toGroundRelation
@@ -128,7 +128,7 @@ theorem eq_zero_of_zsmul_eq_zero (height_bound_of_offdiag : FunctionalTranscende
   rw [← congruence_subgroup_eq_of_domain_eq (hermitian_domain_eq_of_mem L hFirstCond)] at mG ⊢
   obtain ⟨thetas, hIff, back⟩ := modularAction hFirstCond Θ
   replace mG := (hIff ..).2 mG
-  have a0 : (scaleOfGrowthBound g b).affineLineGrading 40 + 1 ≤ (scaleOfGrowthBound g b).affineLineGrading 99 := o097893 _ _ _
+  have a0 : (scaleOfGrowthBound g b).affineLineGrading 40 + 1 ≤ (scaleOfGrowthBound g b).affineLineGrading 99 := le_affineLineGrading_of_le _ _ _
   refine ⟨(scaleOfGrowthBound g b).affineLineGrading 40, a0.trans (G.scale_at_ninety_nine_le_ack_bound g ok.inducedMap.2 s b), o 40, (scaleOfGrowthBound g b).exists_model_with_given_periods 40, back _ _ _ ?_⟩
   clear hIff back a0
   replace finiteIndex : Index2 L J' Γ s := by

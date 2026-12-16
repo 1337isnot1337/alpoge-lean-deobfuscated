@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs basis-dependent tensor embeddings and coordinate retractions, proves their
-compatibility with matrix actions and recovers submodule membership from all retracted
-images.
+For a field tower K ⊆ F ⊆ K′ with a finite K-basis of F, the embedding and coordinate
+maps intertwine matrix actions with restriction of scalars. For finite ι, membership in
+a K′-submodule follows from membership of every re-embedded F-linear coordinate image.
 -/
 
 module
@@ -34,18 +34,18 @@ def one2 (K' : Type) [Field K'] [Algebra K K'] (x : ι → W) : ι → K' ⊗[K]
 def inj (K' : Type) [Field K'] [Algebra K K'] [Algebra F K'] (b : Module.Basis n K F) (x : ι × n → W) :
     ι → K' ⊗[K] W := fun i => ∑ l, algebraMap F K' (b l) ⊗ₜ x (i, l)
 
-def tripleForm (b : Module.Basis n K F) (π : K' →ₗ[F] F) (l : n) : K' →ₗ[K] K := b.coord l ∘ₗ π.restrictScalars K
+def coordForm (b : Module.Basis n K F) (π : K' →ₗ[F] F) (l : n) : K' →ₗ[K] K := b.coord l ∘ₗ π.restrictScalars K
 
 def ret (b : Module.Basis n K F) (π : K' →ₗ[F] F) (y : ι → K' ⊗[K] W) : ι × n → W :=
-  fun p => coord2 (tripleForm b π p.2) (y p.1)
+  fun p => coord2 (coordForm b π p.2) (y p.1)
 
 variable (b : Module.Basis n K F) (π : K' →ₗ[F] F)
 
 omit [Fintype n] [DecidableEq n] in
-@[simp] theorem coord_form_apply (l : n) (a : K') : tripleForm b π l a = b.repr (π a) l := rfl
+@[simp] theorem coord_form_apply (l : n) (a : K') : coordForm b π l a = b.repr (π a) l := rfl
 
 omit [IsScalarTower K F K'] [DecidableEq n] in
-theorem injective_reindexed_block_mulVec (x x' : ι × n → W) : inj K' b (x + x') = inj K' b x + inj K' b x' := by
+theorem inj_add (x x' : ι × n → W) : inj K' b (x + x') = inj K' b x + inj K' b x' := by
   funext i
   simp [inj, TensorProduct.tmul_add, Finset.sum_add_distrib]
 
@@ -74,9 +74,9 @@ def injMatrix (b : Module.Basis n K F) (ι : Type) [DecidableEq ι] : Matrix ι 
 
 omit [IsScalarTower K F K'] [DecidableEq n] in
 theorem inj_matrix_action_one [Fintype ι] [DecidableEq ι] (x : ι × n → W) :
-    act2 (K' ⊗[K] W) ((injMatrix b ι).map (algebraMap F K')) (one2 K' x) = inj K' b x := by
+    matrixAction (K' ⊗[K] W) ((injMatrix b ι).map (algebraMap F K')) (one2 K' x) = inj K' b x := by
   funext i
-  simp [arithmeticAction_apply, injMatrix, one2, inj, Fintype.sum_prod_type, apply_ite (algebraMap F K'), TensorProduct.smul_tmul',
+  simp [matrixAction_apply, injMatrix, one2, inj, Fintype.sum_prod_type, apply_ite (algebraMap F K'), TensorProduct.smul_tmul',
     Algebra.smul_def]
 
 omit [DecidableEq n] in
@@ -87,14 +87,14 @@ theorem sum_basis_tmul_repr_smul (s : F) (w : W) :
   rw [← TensorProduct.smul_tmul, Algebra.smul_def, Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply]
 
 theorem inj_restrict_matrix_action [Fintype ι] (t : Matrix κ ι F) (x : ι × n → W) :
-    inj K' b (act2 W (restrictMatrix b t) x) = act2 (K' ⊗[K] W) (t.map (algebraMap F K')) (inj K' b x) := by
+    inj K' b (matrixAction W (restrictMatrix b t) x) = matrixAction (K' ⊗[K] W) (t.map (algebraMap F K')) (inj K' b x) := by
   funext k
-  simp only [inj, arithmeticAction_apply, restrict_matrix_apply, TensorProduct.tmul_sum, Fintype.sum_prod_type, Matrix.map_apply,
+  simp only [inj, matrixAction_apply, restrict_matrix_apply, TensorProduct.tmul_sum, Fintype.sum_prod_type, Matrix.map_apply,
     Finset.smul_sum, TensorProduct.smul_tmul', smul_eq_mul, ← map_mul, ← sum_basis_tmul_repr_smul b (t k _ * _)]
   exact Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ => Finset.sum_comm)
 
 theorem coord_algebra_map_smul (s : F) (y : K' ⊗[K] W) (l : n) :
-    coord2 (tripleForm b π l) (algebraMap F K' s • y) = ∑ m, Algebra.leftMulMatrix b s l m • coord2 (tripleForm b π m) y := by
+    coord2 (coordForm b π l) (algebraMap F K' s • y) = ∑ m, Algebra.leftMulMatrix b s l m • coord2 (coordForm b π m) y := by
   induction y with
   | add y z hy hz => simp only [smul_add, map_add, hy, hz, Finset.sum_add_distrib]
   | tmul a w =>
@@ -104,9 +104,9 @@ theorem coord_algebra_map_smul (s : F) (y : K' ⊗[K] W) (l : n) :
     rfl
 
 theorem ret_matrix_action [Fintype ι] (t : Matrix κ ι F) (y : ι → K' ⊗[K] W) :
-    ret b π (act2 (K' ⊗[K] W) (t.map (algebraMap F K')) y) = act2 W (restrictMatrix b t) (ret b π y) := by
+    ret b π (matrixAction (K' ⊗[K] W) (t.map (algebraMap F K')) y) = matrixAction W (restrictMatrix b t) (ret b π y) := by
   funext p
-  simp only [ret, arithmeticAction_apply, map_sum, Matrix.map_apply, coord_algebra_map_smul, restrictMatrix, Matrix.of_apply,
+  simp only [ret, matrixAction_apply, map_sum, Matrix.map_apply, coord_algebra_map_smul, restrictMatrix, Matrix.of_apply,
     Fintype.sum_prod_type]
 
 theorem ret_inj (h : π 1 = 1) (x : ι × n → W) : ret b π (inj K' b x) = x := by
@@ -120,7 +120,7 @@ theorem exists_linear_map_one (F K' : Type) [Field F] [Field K'] [Algebra F K'] 
 
 omit [DecidableEq n] in
 theorem eventually_basis_reconstruction {J : Type} (c : Module.Basis J F K') (y : K' ⊗[K] W) : ∀ᶠ s : Finset J in atTop,
-    ∑ j ∈ s, c j • ∑ l, algebraMap F K' (b l) ⊗ₜ[K] coord2 (tripleForm b (c.coord j) l) y = y := by
+    ∑ j ∈ s, c j • ∑ l, algebraMap F K' (b l) ⊗ₜ[K] coord2 (coordForm b (c.coord j) l) y = y := by
   induction y with
   | add y z hy hz =>
     filter_upwards [hy, hz] with s e e'

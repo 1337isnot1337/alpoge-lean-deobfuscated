@@ -10,11 +10,11 @@ import P.Arithmetic.W.WittCoordinateLawAssemblyPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField
 
 private theorem mass_le_mul_sum {n : ℕ} {κ : ℝ} (hκ : 0 ≤ κ) (a : Fin n → ℝ≥0) :
-    EffectiveMixedShimuraModelForm.mass2 n κ a ≤ n * κ * ∑ j, (a j : ℝ) := by
-  unfold EffectiveMixedShimuraModelForm.mass2
+    GrowthScaleModels.mass2 n κ a ≤ n * κ * ∑ j, (a j : ℝ) := by
+  unfold GrowthScaleModels.mass2
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun j _ => ?_
   have hj : ((j : ℕ) : ℝ) + 1 ≤ n := by exact_mod_cast j.isLt
@@ -183,7 +183,7 @@ theorem frobenius_counting_reduction : gridBaseReduction := by
   refine ⟨A.B.extendFiltration y₀, _, ⟨hBoxSupport, hBoxIntegral, hD'.trans ?_⟩, ?_⟩
   · rw [hLambdaEq]
     have hZNonneg3 : 0 ≤ z := (sq_nonneg t).trans hzt
-    have hUnitSumLe : ∑ α : Unit, EffectiveMixedShimuraModelForm.mass2 n S₀.κ (fun j' => a (α, j')) * z ≤ n * S₀.κ * z := by
+    have hUnitSumLe : ∑ α : Unit, GrowthScaleModels.mass2 n S₀.κ (fun j' => a (α, j')) * z ≤ n * S₀.κ * z := by
       rw [Fintype.sum_unique]
       have h1 : ∑ j', (a ((default : Unit), j') : ℝ) = 1 := by
         rw [← hsum, Fintype.sum_prod_type, Fintype.sum_unique fun x : Unit => ∑ y, (a (x, y) : ℝ)]

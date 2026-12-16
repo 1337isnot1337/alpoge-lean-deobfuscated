@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the weighted value increase from copying a label shared on the tensor support to
-another vertex, using compatibility with tensor powers.
+For nonzero T whose support shares an M-label on nonempty S, bounds the weightedValue
+gain of copyColorToTag by (F.g (insert q S) - F.g S) * log |M| via tensor powers.
 -/
 
 module
@@ -32,14 +32,14 @@ theorem restricts_copy_common_label (hS : S.Nonempty) (hc : ∀ x, T x ≠ 0 →
   exact h'
 
 omit [∀ v, Fintype (X v)] [Fintype M] in
-theorem tensor_pow_copy_common_label (q : V) (n : ℕ) (z : ∀ v, Fin n → X v × M) : scale2 n (copyColorToTag S q c T) z =
-    copyColorToTag S q (fun v a i => c v (a i)) (scale2 n T) fun v => (fun i => (z v i).1, fun i => (z v i).2) := by
-  simp only [copyColorToTag, scale2, Fintype.prod_ite_zero, funext_iff]
+theorem tensor_pow_copy_common_label (q : V) (n : ℕ) (z : ∀ v, Fin n → X v × M) : tensorPow n (copyColorToTag S q c T) z =
+    copyColorToTag S q (fun v a i => c v (a i)) (tensorPow n T) fun v => (fun i => (z v i).1, fun i => (z v i).2) := by
+  simp only [copyColorToTag, tensorPow, Fintype.prod_ite_zero, funext_iff]
   exact ite_congr (propext ⟨fun h u hu i => h i u hu, fun h i u hu => h u hu i⟩) (fun _ => rfl) fun _ => rfl
 
 omit [DecidableEq V] [∀ v, Fintype (X v)] [Fintype V] [Fintype M] [DecidableEq M] in
 theorem common_label_on_tensor_pow_support (hc : ∀ x, T x ≠ 0 → ∀ u ∈ S, ∀ v ∈ S, c u (x u) = c v (x v)) {n : ℕ} {x : ∀ v, Fin n → X v}
-    (hx : scale2 n T x ≠ 0) : ∀ u ∈ S, ∀ v ∈ S, (fun i => c u (x u i)) = fun i => c v (x v i) :=
+    (hx : tensorPow n T x ≠ 0) : ∀ u ∈ S, ∀ v ∈ S, (fun i => c u (x u i)) = fun i => c v (x v i) :=
   fun u hu v hvMem => funext fun i => hc _ (prod_ne_zero_iff.1 hx i (mem_univ i)) u hu v hvMem
 
 variable (F : TensorValuation P)
@@ -51,7 +51,7 @@ theorem weighted_val_copy_color_le (h0 : T ≠ 0) (y : V → P) (wt : ∀ v, X v
   refine WeightedValuationBounds.weighted_val_le_of_slice_bounds _ ((restricts_copy_common_label hS hc
       q).ne_zero_of_ne_zero h0) _ fun n τ hτ => ?_
   set b : V → ℝ := fun v => ∑ a : X v × M, wt v a.1 * τ v a
-  have hres : RatRestricts (coordinateSubmodule (fun _ a => a) (copyColorToTag S q c T) n τ)
+  have hres : RatRestricts (frequencySlice (fun _ a => a) (copyColorToTag S q c T) n τ)
       (copyColorToTag S q (fun v a i => c v (a i)) (cut2 T wt n b)) := by
     refine rat_restricts_of_masked_comap (fun v a => HasMultiplicity a (τ v)) (fun _ a => (fun i => (a i).1, fun i => (a i).2))
       (fun z hz => ?_) fun z hz => (of_multiplicity_slice_ne_zero hz).1
@@ -62,7 +62,7 @@ theorem weighted_val_copy_color_le (h0 : T ≠ 0) (y : V → P) (wt : ∀ v, X v
     funext z
     simp only [h1, copyColorToTag, Pi.zero_apply, ite_self])
   have h1 := (ofFlat F y).weight_slice_val_add_sum_le h0 wt hResNeZero
-  have h2 := (F.upper_companion hres y).trans (F.val_colorConstraint_le (cut2 T wt n b) y S hS (fun v a i => c v (a i))
+  have h2 := (F.val_le_of_ratRestricts hres y).trans (F.val_colorConstraint_le (cut2 T wt n b) y S hS (fun v a i => c v (a i))
     (fun x hx => common_label_on_tensor_pow_support hc (ite_ne_right_iff.1 hx).2) q)
   have h3 : frequencyWeight (fun v (a : X v × M) => wt v a.1) τ = ∑ v, b v := rfl
   rw [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Real.log_pow] at h2

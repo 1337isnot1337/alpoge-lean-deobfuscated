@@ -100,7 +100,7 @@ theorem exists_moment_params {σ δ : ℝ} (hσ : 1 ≤ σ) (hδ : 0 < δ) (hδ�
     linarith
 
 
-theorem exists_rat_near_adapted (hA : d.DegreeEstimates 2000) {x : PartitionPath CoordSlot} (hx : x.IsAdapted2) {σ δ : ℝ} (hσ : 1 ≤ σ)
+theorem exists_rat_near_adapted (hA : d.DegreeEstimates 2000) {x : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) {σ δ : ℝ} (hσ : 1 ≤ σ)
     (hδ : 0 < δ) (hδ₁ : δ ≤ 1) (hn : norm2 (A.F x) ≤ σ) :
     ∃ y, IsRat d y (20 * σ * (1 + Real.log (σ / δ))) (2000 * (σ + 1)) ∧ dist y (A.F x) ≤ δ ∧
       ∀ P : Nat.Primes, dist (A.restrictValue P y) ((A.res P).F x) ≤ δ := by

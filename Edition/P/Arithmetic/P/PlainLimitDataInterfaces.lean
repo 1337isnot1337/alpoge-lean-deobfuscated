@@ -11,7 +11,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.scaleParams
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 structure Setup2 {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
   b : ℕ
@@ -52,9 +52,9 @@ end Setup2
 def SingleCoordReductionApproximation : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : Setup2 d n) (j : Fin n) (z : ℝ),
   W.t ^ 2 ≤ z → z ≤ 2 * W.J → ∃ (y : A.M.F) (B : Finset Nat.Primes),
     A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y W.integerStepBound ∧ d.D y ≤ (1 + W.sqrtSlack) * ((j : ℕ) + 1) * ackermannBound2 W.t W.Λ * z + W.certificateErrorBound ∧
-    (B.card : ℝ) ≤ 2 * W.t⁻¹ ^ 3 * primeDivisors W.J + 2 * W.J ^ 4 ∧
+    (B.card : ℝ) ≤ 2 * W.t⁻¹ ^ 3 * primeCountDyadicTen W.J + 2 * W.J ^ 4 ∧
     ∀ P ∈ primeInterval W.J, P ∉ B → ∃ E, ModApprox ((P : ℕ) ^ n) (fun _ : Unit => PrimeCoordinates.centeredCoord z 0) E (W.J⁻¹ ^ 4) ∧
-      dist (A.restrictValue P y) (W.ζ P E (Pi.single ((), j) 1)) ≤ W.approxErrorBound
+      dist (A.reduceFiltration P y) (W.ζ P E (Pi.single ((), j) 1)) ≤ W.approxErrorBound
 def CoordApproximationOfCertificate : Prop := CenteredCoordApproxCertificateExistence → SingleCoordReductionApproximation
 
 def InterlacingAndCoordinateGramBounds : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : Setup2 d n),
@@ -75,7 +75,7 @@ def PrimeIntervalZetaLaws : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory 
 
 def FrobeniusDataOfPrescribedSizes : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : Setup2 d n) (𝔖 : Finset ℝ),
   (∀ z ∈ 𝔖, W.t ^ 2 ≤ z ∧ z ≤ 2 * W.J) → 100 * (n : ℝ) * 𝔖.card ≤ W.t ^ 3 →
-  ∃ S : FrobeniusData d n, ParameterSet S W.b W.J W.t ∧ S.sizes = 𝔖 ∧ S.c₀ = W.c₀ ∧ S.ζ = W.ζ ∧ S.ζ' = W.ζ'
+  ∃ S : PrimePowerApproximationData d n, ParameterSet S W.b W.J W.t ∧ S.sizes = 𝔖 ∧ S.c₀ = W.c₀ ∧ S.ζ = W.ζ ∧ S.ζ' = W.ζ'
 
 def FrobeniusDataOfScaleEstimates : Prop := primeIntervalSelection → SingleCoordReductionApproximation → InterlacingAndCoordinateGramBounds → PrimeIntervalZetaLaws → AckermannAndIntervalFirstMomentBounds → FrobeniusDataOfPrescribedSizes
 

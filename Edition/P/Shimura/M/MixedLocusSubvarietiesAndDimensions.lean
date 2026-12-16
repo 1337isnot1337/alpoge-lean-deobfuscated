@@ -13,7 +13,7 @@ noncomputable section
 namespace MixedShimura3
 open PureShimura2 PureShimura2.L MixedShimura3.L MixedDatum Siegel2.F Module Matrix Metric Filter Topology
 open Siegel2 (Orthogonal2)
-open MixedShimura2 (FrobeniusData.mono FrobeniusData.conj2)
+open MixedShimura2 (EventuallyOnPositiveMultiples.mono EventuallyOnPositiveMultiples.conj2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r M : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r}
 
@@ -31,7 +31,7 @@ theorem bottom_generated_lie_le (a : OptimalSubvarietyInputs) (𝔩 : Siegel2.Li
   rw [show S = 0 from u]; simp)
 theorem level_locus_subvariety_and_dim (a : OptimalSubvarietyInputs) (heights_statement_holds : FormCharacterization) (quadratic_limit_of_bounded_defect : CoordinateComparisonAndActionGraphs) (al : SliceSubvarietyAndDimension) : ForAllBaseCoordinates fun _ r M _ _ B _ _ θ => ∀ (l : B.L r) x, TorsionMatrixCompatibility l x →
     Subvariety2 (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) ∧ dim (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) = hFinMod l x := fun g =>
-  FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (quadratic_limit_of_bounded_defect g) (al g)) (a.b.stabilizer2 g)) fun M _ ⟨⟨quadratic_limit_of_bounded_defect, al⟩, mu⟩ r _ _ h3 B κ _ θ 𝒯 b l x n => by
+  EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (quadratic_limit_of_bounded_defect g) (al g)) (a.b.stabilizer2 g)) fun M _ ⟨⟨quadratic_limit_of_bounded_defect, al⟩, mu⟩ r _ _ h3 B κ _ θ 𝒯 b l x n => by
     obtain ⟨𝒟⟩ := mu r ⊥ fun S u => by rw [show S = 0 from u]; exact isSymm_zero
     have e : Closed2 (B.X r) (coordForm (stateAt 𝒟.θ θ)) = Closed2 (B.X r) (coordForm (stateAt (MixedShimura2.co M) θ)) := funext fun W => propext
       ((((quadratic_limit_of_bounded_defect r _ 𝒟 h3 B κ θ 𝒯 b).2.1 ⊤).1 W).trans (and_iff_left_of_imp fun c p u z v => by
@@ -77,7 +77,7 @@ theorem exists_finite_field_parameters_for_dim (G : MixedShimura2.GeometricAndAr
 theorem assemble_mixed_model_consequence (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyticInputs) (heights_statement_holds : FormCharacterization) (routing_lower_bound : SpecialLocalParametrization) (normExponent : ProductModelAndOrbitCriterion) : GeometryFromTransportAndInverse := by
   classical
   intro hBase l1 hStep quadratic_limit_of_bounded_defect al w0 ge g
-  refine FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (FrobeniusData.conj2 (quadratic_limit_of_bounded_defect g) (al g)) (FrobeniusData.conj2 (w0 g) (ge g))) (FrobeniusData.conj2 (normExponent g) (level_locus_subvariety_and_dim a heights_statement_holds quadratic_limit_of_bounded_defect al g))) ?_
+  refine EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (quadratic_limit_of_bounded_defect g) (al g)) (EventuallyOnPositiveMultiples.conj2 (w0 g) (ge g))) (EventuallyOnPositiveMultiples.conj2 (normExponent g) (level_locus_subvariety_and_dim a heights_statement_holds quadratic_limit_of_bounded_defect al g))) ?_
   rintro M M0 ⟨⟨⟨quadratic_limit_of_bounded_defect, al⟩, w0, ge⟩, normExponent, a0⟩ r 𝔲 𝒟 h3 B κ _ θ 𝒯 b V hV
   obtain ⟨⟨model, m₀⟩, quadratic_limit_of_bounded_defect, -⟩ := quadratic_limit_of_bounded_defect r 𝔲 𝒟 h3 B κ θ 𝒯 b
   obtain ⟨⟨hmZero, m₁⟩, sep⟩ := normExponent r 𝔲 𝒟 h3 B κ θ 𝒯 b

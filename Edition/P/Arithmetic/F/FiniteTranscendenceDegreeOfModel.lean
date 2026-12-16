@@ -17,7 +17,7 @@ theorem exists_trdeg_of_nonempty_model : ModelHasFiniteTrdeg := by
   have hadj : Algebra.IsAlgebraic (IntermediateField.adjoin L (Set.range Y.x)) K :=
     ⟨fun y => by
       have hy : y ∈ IntermediateField.adjoin L (Set.range Y.x) := by
-        rw [Y.auxProof]; trivial
+        rw [Y.coordinatesGenerateField]; trivial
       exact isAlgebraic_algebraMap (⟨y, hy⟩ : IntermediateField.adjoin L (Set.range Y.x))⟩
   rw [IntermediateField.isAlgebraic_adjoin_iff_top] at hadj
   obtain ⟨t, htSub, ht⟩ := exists_isTranscendenceBasis_subset (R := L) (Set.range Y.x)

@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes supermodularity and continuity bounds for indicator Gram pairings and
-characterizes each filtration step as the largest maximizer of a valuation-adjusted
-pairing.
+Proves supermodularity, monotonicity, and √dist2 bounds for indicator pairings and
+shows x.step a is the greatest maximizer of pairing2 (indicator2 S) x - a * val S.
+Shows ∫ max (a - c) 0 for x ≤ that of x ⊞₂ y if x-step pairings with y are ≥ 0.
 -/
 
 module
@@ -46,7 +46,7 @@ theorem inner_indicator_mono (S : L) {x y : Filtration2 L} (h : x ≤ y) : pairi
   rw [inner_indicator_eq_integral, inner_indicator_eq_integral]
   exact integral_mono (integrable_centered_val_inf_step S x) (integrable_centered_val_inf_step S y) (step_term_mono S h)
 
-theorem eq_of_le_of_degree_ge {x y : Filtration2 L} (h : x ≤ y) (hm : y.mean2 ≤ x.mean2) : x = y := by
+theorem eq_of_le_of_degree_ge {x y : Filtration2 L} (h : x ≤ y) (hm : y.firstMoment ≤ x.firstMoment) : x = y := by
   rw [← inner_indicator_top, ← inner_indicator_top, inner_indicator_eq_integral, inner_indicator_eq_integral] at hm
   have ae := ae_eq_of_ae_le_integral_ge (integrable_centered_val_inf_step ⊤ x) (integrable_centered_val_inf_step ⊤ y)
     (.of_forall (step_term_mono ⊤ h)) hm
@@ -77,11 +77,11 @@ private theorem step_zero_greatest_gram_maximizer (x : Filtration2 L) (S : L) : 
 theorem step_greatest_maximizer (x : Filtration2 L) (a : ℝ) (S : L) :
     pairing2 (indicator2 S) x - a * val S ≤ pairing2 (indicator2 (x.step a)) x - a * val (x.step a) ∧
     (pairing2 (indicator2 (x.step a)) x - a * val (x.step a) ≤ pairing2 (indicator2 S) x - a * val S → S ≤ x.step a) := by
-  simpa only [inner_translate_right, degree_indicator, step_translate, zero_sub, neg_neg, neg_mul, ← sub_eq_add_neg] using
+  simpa only [inner_translate_right, firstMoment_indicator, step_translate, zero_sub, neg_neg, neg_mul, ← sub_eq_add_neg] using
     step_zero_greatest_gram_maximizer (x.translate2 (-a)) S
 
 theorem integral_pos_part_le_box {x y : Filtration2 L} (h : ∀ a, 0 ≤ pairing2 (indicator2 (x.step a)) y) (c : ℝ) :
-    ∫ a, max (a - c) 0 ∂x.extendedGroupLaw ≤ ∫ a, max (a - c) 0 ∂(x ⊞₂ y).extendedGroupLaw := by
+    ∫ a, max (a - c) 0 ∂x.marginalMeasure ≤ ∫ a, max (a - c) 0 ∂(x ⊞₂ y).marginalMeasure := by
   have hPosPartIntegrable : Integrable (fun p : ℝ × ℝ => max (p.1 - c) 0) (jointMeasure x y) :=
     ((integrable_fst x y).sub (integrable_const c)).pos_part
   have hTruncIntegrable : Integrable (fun p : ℝ × ℝ => if c ≤ p.1 then p.2 else 0) (jointMeasure x y) :=

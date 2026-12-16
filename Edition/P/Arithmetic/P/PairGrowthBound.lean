@@ -38,7 +38,7 @@ theorem pair_growth_bound : SpecialisationStep := by
     refine ⟨?_, fun x hx => alg_of_size_mono2 hg1 ((Set.Finite.mem_toFinset hfin).mp hx)⟩
     rw [← Set.ncard_eq_toFinset_card _ hfin]
     exact hcFin
-  obtain ⟨h, hhProp, hhBound, hPoint⟩ := hPAux E _ (Fin (P.M + 1)) P.x hfin.toFinset hParams P.auxProof hBounded
+  obtain ⟨h, hhProp, hhBound, hPoint⟩ := hPAux E _ (Fin (P.M + 1)) P.x hfin.toFinset hParams P.coordinatesGenerateField hBounded
   by_cases hyh : aeval y h = 0
   · obtain ⟨H, hHDeg, hHBound, hHVanish⟩ := hEstimates.2.2.2.2.2.2.2.2.1 E (G (G (g + 1))) (Fin (P.M + 1)) P.x T h rfl
       (fun l => alg_of_size_mono2 ((by omega : g ≤ g + 1).trans (hg1.trans ((Nat.le_add_right _ 2).trans

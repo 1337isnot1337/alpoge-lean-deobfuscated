@@ -33,7 +33,7 @@ private theorem transvection_mul_eq_update_row2 {R : Type*} [CommRing R] {ι : T
     exact Matrix.transvection_mul_apply_of_ne (i := a) (j := b) k l hk s w
 
 private theorem tail_sum_shift_increment {n : ℕ} {d : Fin (r + 1) → ℕ → ℝ≥0} (hd : IsTruncatedAntitone n d) (i : Fin (r + 1)) (j : ℕ) :
-    AuxiliaryTheory.EffectiveMixedShimuraModelForm.level2 (fun k : Fin n => shiftIncrement n d (i, k)) j = d i j := by
+    AuxiliaryTheory.GrowthScaleModels.level2 (fun k : Fin n => shiftIncrement n d (i, k)) j = d i j := by
   rw [← sum_shiftIncrement_tail hd i j, Finset.sum_filter]
   rfl
 

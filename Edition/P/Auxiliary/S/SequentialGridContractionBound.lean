@@ -1,6 +1,6 @@
 /- Reading edition
-Uses a weighted ordering of grid points and a sequential bound to control grid
-contractions with binary weights and prescribed coordinate sums.
+Bounds |gridContraction| by exp(h)^((m+1)^|V|) c^(m^|V|) given a sequential bound, 0–1
+weights and sums factoring with c ≥ 0. Replicating coordinates ν times gives the factor R^ν.
 -/
 
 module
@@ -45,7 +45,7 @@ theorem gridContraction_le_of_sequential {G : (∀ v, Z v × W v) → ℚ} {ord 
     (r : (V → Fin m) → A → ∀ v, Z v × W v) {θ : (V → Fin m) → A → ℚ} (hθ : ∀ q a, θ q a = 0 ∨ θ q a = 1)
     (hr : ∀ q (f : ∀ v, Z v → ℝ), ∑ a, ∏ v, f v (r q a v).1 = c * ∏ v, ∑ b, f v b) (x) :
     |(gridContraction r θ (fun _ => G) x : ℝ)| ≤ Real.exp h ^ (m + 1) ^ Fintype.card V * c ^ m ^ Fintype.card V := by
-  obtain ⟨p, p0, hPSpec5, psum, hPSpec⟩ := hG
+  obtain ⟨p, p0, hPDep, psum, hGBound⟩ := hG
   have p1 (v w) : p v w ≤ 1 := by
     have := single_le_sum (f := fun a => p v (Function.update w v (a, (w v).2))) (fun _ _ => p0 ..) (mem_univ (w v).1)
     rw [Prod.mk.eta, Function.update_eq_self] at this
@@ -55,19 +55,19 @@ theorem gridContraction_le_of_sequential {G : (∀ v, Z v × W v) → ℚ} {ord 
       gridAssignment r (Function.update z q' a) x (gridEmbedding q v) u = gridAssignment r z x (gridEmbedding q v) u :=
     gridAssignment_update_of_ne r z x a fun e => (grid_weight_lt_of_collision e hu).not_ge hq
   have back := sum_prod_le_pow_of_ordered_dependence (weightedOrder2 ord) P hc (fun q z => prod_nonneg fun _ _ => p0 ..)
-    (fun q q' z a hEq hq => prod_congr rfl fun v _ => hPSpec5 v _ _
-      (congrArg Prod.fst (gridAssignment_update_of_ne r z x a fun e => hEq (grid_embedding_injective v e))) (before hq z a v))
+    (fun q q' z a hNe hq => prod_congr rfl fun v _ => hPDep v _ _
+      (congrArg Prod.fst (gridAssignment_update_of_ne r z x a fun e => hNe (grid_embedding_injective v e))) (before hq z a v))
     fun q z => by
       let w (v : V) := gridAssignment r z x (gridEmbedding q v)
       have e (a : A) : P q (Function.update z q a) = ∏ v, p v (Function.update (w v) v ((r q a v).1, (w v v).2)) :=
-        prod_congr rfl fun v _ => hPSpec5 v _ _ (by simp [gridAssignment_embedding]) fun u hu => by
+        prod_congr rfl fun v _ => hPDep v _ _ (by simp [gridAssignment_embedding]) fun u hu => by
           rw [before le_rfl z a v u hu, Function.update_of_ne (ne_of_apply_ne ord hu.ne)]
       rw [sum_congr rfl fun a _ => e a, hr q fun v b => p v (Function.update (w v) v (b, (w v v).2))]
       exact mul_le_of_le_one_right hc (prod_le_one₀ (fun v _ => sum_nonneg fun _ _ => p0 ..) fun v _ => psum v _)
   rw [Fintype.card_fun, Fintype.card_fin] at back
   refine (abs_gridContraction_le_sum_prod r hθ _ x).trans (le_trans ?_ (mul_le_mul_of_nonneg_left back (by positivity)))
   rw [mul_sum]
-  refine sum_le_sum fun z _ => (prod_le_prod₀ (fun _ _ => abs_nonneg _) fun t _ => hPSpec _).trans ?_
+  refine sum_le_sum fun z _ => (prod_le_prod₀ (fun _ _ => abs_nonneg _) fun t _ => hGBound _).trans ?_
   rw [prod_mul_distrib, prod_const, card_univ, Fintype.card_fun, Fintype.card_fin]
   exact mul_le_mul_of_nonneg_left (prod_grid_le_prod_embedded (f := fun t v => p v (gridAssignment r z x t)) (fun _ _ => p0 ..)
     fun _ _ => p1 ..) (by positivity)

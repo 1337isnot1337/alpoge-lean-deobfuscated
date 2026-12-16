@@ -25,7 +25,7 @@ def PairingBoxLowerBound (g : ℕ) (c c' η : ℝ) : Prop := ∀ (U : Submodule 
       B.IsSymm ∧ IsReduced3 c' (τ + z • S.map ofReal + B.map (Int.cast : ℤ → ℂ))
 def GradingRep (g M : ℕ) (𝒯 : Finset (Finset (LayeredIndex g M))) : Prop := 0 < M ∧ 4 ∣ M ∧ ∃ c c' η : ℝ,
   0 < c' ∧ c' ≤ c ∧ 0 < η ∧ (∀ τ ∈ siegelProof g, ∃ γ : SubFamily g, IsReduced3 c (act2 γ.1 τ)) ∧ PairingBoxLowerBound g c c' η ∧ Base g M c' 𝒯
-def FrobeniusGradingExists : Prop := ∀ g, FrobeniusData fun M => ∃ 𝒯, GradingRep g M 𝒯
+def FrobeniusGradingExists : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ 𝒯, GradingRep g M 𝒯
 structure GaussianRayAgreement (X : Set (CoordinateFamily g)) (τ₀ : CoordinateFamily g) (m : ℕ) (D : Set (Fin m → ℂ)) (Φ : (Fin m → ℂ) → CoordinateFamily g) : Prop where
   op : IsOpen D
   conv : Convex ℝ D

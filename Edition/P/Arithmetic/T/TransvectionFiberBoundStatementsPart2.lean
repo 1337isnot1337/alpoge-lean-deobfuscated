@@ -9,7 +9,7 @@ import P.Arithmetic.T.TransvectionInterpolationDatumPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.WindowWeightTheory
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible
 
 def DatumOfGeodesicProfile : Prop :=
   ∀ {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerObservable) (z : σ → ℝ) (α γ : σ) (y : A.M.F) (ρ k H : ℕ)
@@ -34,7 +34,7 @@ def AdaptedOfWithinBounds : Prop :=
 
 def LeftEstimate : Prop :=
   ∀ {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable} {α γ : σ} {y : A.M.F} {ρ k H : ℕ}
-    {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (s : ℤ × ℤ),
+    {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (s : ℤ × ℤ),
     A.isFiniteBasic y → F.withinBounds s → A.isFiniteBasic (F.eval2 s) ∧ LocalModels.IsIntegerStep (F.eval2 s) (k * ρ) ∧ (F.eval2 s).mean2 = k * y.mean2 ∧
       d.D (F.eval2 s) ≤ F.UpperStack S + (k * ρ : ℝ) ^ 2 * ht s
 
@@ -44,7 +44,7 @@ def CenteredFiberNormInvariant : Prop :=
 
 def ThreeTermComparison : Prop :=
   ∀ {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable} {α γ : σ} {y : A.M.F} {ρ k H : ℕ}
-    {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (s : ℤ × ℤ) (a : σ × Fin n → ℝ≥0) (e p m T : ℝ),
+    {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (s : ℤ × ℤ) (a : σ × Fin n → ℝ≥0) (e p m T : ℝ),
     0 < n → α ≠ γ → (∀ δ, Loc (Z δ)) → A.isFiniteBasic y → IsWittRepresentation S Z a y e p m →
     InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)) → 0 < k → 2 * k + 8 ≤ S.pmin ∧ 2 * H < S.pmin → F.withinBounds s →
     ht s + Real.log (H + 1) ≤ T →
@@ -72,7 +72,7 @@ def PrimePowerCombinationApproximation : Prop :=
 
 def DegreeEstimate : Prop :=
   ∀ {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable} {α γ : σ} {y : A.M.F} {ρ k H : ℕ}
-    {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (s : ℤ × ℤ) (T : ℝ),
+    {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (s : ℤ × ℤ) (T : ℝ),
     F.withinBounds s → 2 * H < S.pmin → ht s + Real.log (H + 1) ≤ T →
     S.ForMostGoodPrimes (4 * (k * ρ) * F.UpperStack S / S.η + 2 * (k + 1) * T) fun P =>
       ¬ ((P : ℕ) : ℤ) ∣ s.2 ∧ Function.Injective (fun v => (N v : ZMod P)) ∧
@@ -82,7 +82,7 @@ def DegreeEstimate : Prop :=
 
 def FiltrationInterpolation : Prop :=
   ∀ {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable} {α γ : σ} {y : A.M.F} {ρ k H : ℕ}
-    {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n),
+    {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n),
     A.isFiniteBasic y → 2 ≤ k → (∀ v, N v < 0) → ∃ τ₀ : Nat.Primes → ℝ, (∀ ℓ, 0 ≤ τ₀ ℓ) ∧
       (∀ t : Finset Nat.Primes, ∑ ℓ ∈ t, τ₀ ℓ * Real.log (ℓ : ℕ) ≤ F.UpperStack S) ∧
       ∀ (ℓ : Nat.Primes) (u : ℕ), 0 < u →
@@ -98,7 +98,7 @@ def FullTransvectionFiberLaws : Prop := PrimePowerCombinationApproximation ∧ D
 
 def TransvectionWittRepresentationBound : Prop :=
   ∀ {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable} {α γ : σ} {y : A.M.F} {ρ k H : ℕ}
-    {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (b C : ℕ) (J t : ℝ) (a : σ × Fin n → ℝ≥0) (e p m : ℝ) (s : ℤ × ℤ),
+    {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (b C : ℕ) (J t : ℝ) (a : σ × Fin n → ℝ≥0) (e p m : ℝ) (s : ℤ × ℤ),
     ParameterSet S b J t → ContainsSpecialLinear2 n b C S.c₀ J t → 0 < n → α ≠ γ → (∀ δ, Loc (Z δ)) → A.isFiniteBasic y → IsWittRepresentation S Z a y e p m →
     ∑ x, (a x : ℝ) ≤ t ^ 3 → InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)) →
     0 < k ∧ (k : ℝ) ≤ t ^ 9 → (H : ℝ) ≤ t ^ 10 → (ρ : ℝ) ≤ t ^ (b + 16) →

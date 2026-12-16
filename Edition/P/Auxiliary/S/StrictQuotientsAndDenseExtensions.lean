@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs strict quotients of complete measured systems and proves unique extension along
-dense homomorphisms when relative dimensions scale by a fixed nonnegative factor.
+Forms strict quotients of complete measured systems. For dense φ, if rel on ψ-images in a strict
+system equals c times rel on φ-images, c ≥ 0 real, ψ factors uniquely through φ at scale c.
 -/
 
 module
@@ -39,10 +39,10 @@ theorem isMeasuredSystem_of_surjective {M : MeasuredSystem.{u} R} {N : Submodule
     obtain ⟨A, rfl⟩ := hs ι X
     obtain ⟨B, rfl⟩ := hs ι Y
     rw [← inf_eq_left.2 h, ← φ.app_inf, hr, M.rel_eq_zero_of_le inf_le_right]
-  rel_refl {ι _} X Y := by
+  rel_inf_right {ι _} X Y := by
     obtain ⟨A, rfl⟩ := hs ι X
     obtain ⟨B, rfl⟩ := hs ι Y
-    rw [← φ.app_inf, hr, hr, M.rel_refl]
+    rw [← φ.app_inf, hr, hr, M.rel_inf_right]
   rel_add {ι _ X Y Z} h h' := by
     obtain ⟨A, rfl⟩ := hs ι X
     obtain ⟨B, rfl⟩ := hs ι Y
@@ -71,7 +71,7 @@ theorem exists_surjective_strict_of_complete (M : MeasuredSystem.{u} R) (h : M.C
     fun ι _ A B => le_antisymm (rel_le_of_rel_zero ((hle ι _ _).1 (hσ ι _).le) ((hle ι _ _).1 (hσ ι _).ge))
       (rel_le_of_rel_zero ((hle ι _ _).1 (hσ ι _).ge) ((hle ι _ _).1 (hσ ι _).le))
   have hs : ∀ ι [Fintype ι], Function.Surjective (φ.app ι) := fun ι _ X => ⟨_, hσ ι X⟩
-  let P : MeasuredSystem.{u} R := .of_dist_le2 N (fun {ι} _ X Y => M.rel (σ ι X) (σ ι Y)) (isMeasuredSystem_of_surjective φ hs hr)
+  let P : MeasuredSystem.{u} R := .ofIsMeasuredSystem N (fun {ι} _ X Y => M.rel (σ ι X) (σ ι Y)) (isMeasuredSystem_of_surjective φ hs hr)
   refine ⟨⟨P, fun {ι _ X Y} h₀ => ?_, complete_of_surjective_rel_preserving (N := P) h φ hs hr⟩, φ, hs, hr⟩
   rw [← hσ ι X, ← hσ ι Y]
   exact (hle ι _ _).2 h₀
@@ -108,7 +108,7 @@ theorem exists_common_limit_of_rel_scaled (h : ∀ A B, P.rel (ψ.app ι A) (ψ.
     (by simpa [edist_eq_rel_add_rel] using hEdistTendstoZero.add (tendsto_iff_rel_add_rel.1 hC)) (fun _ => zero_le)
     fun n => edist_triangle (ψ.app ι (A n)) (ψ.app ι (A₀ n)) C
 
-theorem reduction_baseChange (hφ : ∀ ι [Fintype ι] (B : N.toSubmoduleModel.Sub ι), ∀ ε > 0, ∃ A, edist (φ.app ι A) B < ε)
+theorem existsUnique_extend_of_dense (hφ : ∀ ι [Fintype ι] (B : N.toSubmoduleModel.Sub ι), ∀ ε > 0, ∃ A, edist (φ.app ι A) B < ε)
     (h : ∀ ι [Fintype ι] A B, P.rel (ψ.app ι A) (ψ.app ι B) = c * N.rel (φ.app ι A) (φ.app ι B)) :
     ∃! χ : N.toSubmoduleModel.Hom P.toSubmoduleModel, (∀ ι [Fintype ι] A, χ.app ι (φ.app ι A) = ψ.app ι A) ∧
       ∀ ι [Fintype ι] A B, P.rel (χ.app ι A) (χ.app ι B) = c * N.rel A B := by
@@ -127,8 +127,8 @@ theorem reduction_baseChange (hφ : ∀ ι [Fintype ι] (B : N.toSubmoduleModel.
           map_inf' X Y := by
             obtain ⟨A, hA⟩ := seq ι X
             obtain ⟨B, hB⟩ := seq ι Y
-            refine tendsto_unique_of_strict (hf ι _ (fun n => A n ⊓ B n) (by simpa using tendsto_val_inf_apply hA hB)) ?_
-            simpa using tendsto_val_inf_apply (hf ι X A hA) (hf ι Y B hB)
+            refine tendsto_unique_of_strict (hf ι _ (fun n => A n ⊓ B n) (by simpa using tendsto_sub_inf hA hB)) ?_
+            simpa using tendsto_sub_inf (hf ι X A hA) (hf ι Y B hB)
           map_top' := by simpa using ext ι ⊤
           map_bot' := by simpa using ext ι ⊥ }
       mapComm {ι κ _ _} t X := by

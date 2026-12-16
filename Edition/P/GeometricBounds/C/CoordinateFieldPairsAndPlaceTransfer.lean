@@ -20,9 +20,9 @@ abbrev DifferentialField.toPair2 (X : DifferentialField n) (x : Fin (r + 1) → 
   x := x
   x_zero := h₀
   x_ne := hx
-  auxProof := top
+  coordinatesGenerateField := top
   n := n
-  shiftDerivation := X.D
+  basisOfQDerivations := X.D
   r := 1
   g _ := 1
   deg _ := 0

@@ -22,7 +22,7 @@ theorem aux_data_of_model_and_derivations : Log2.ExistsModelForHomogeneousFamily
   choose S s hFrameSpec3 using fun b => LogarithmicDerivationFrames.exists_finite_valuation_unit_cover (A := Y.chart2 b) (P := fun σ => LogarithmicDerivationFrames.Frame2 p (Y.chart2 b) (x 0 / x (b₀ b)) σ) fun q u => by
     obtain ⟨z, a, l, hTraceBounds, topGram, -, hThreeTerm, hDerivFourth⟩ := h b q u
     rw [← w]
-    exact LogarithmicDerivationFrames.compare_of_coordinate_dependence rfl (LogarithmicDerivationFrames.derivation_eq_zero_of_ratios_eq_zero Y.auxProof Y.x_zero (Y.x_ne b)) hδ q ((w b).trans_ne (div_ne_zero (hFormulaLe _) (hFormulaLe _))) (fun i => ⟨(hTraceBounds i).1, (hTraceBounds i).2.1⟩) topGram hThreeTerm (hDerivFourth 0)
+    exact LogarithmicDerivationFrames.compare_of_coordinate_dependence rfl (LogarithmicDerivationFrames.derivation_eq_zero_of_ratios_eq_zero Y.coordinatesGenerateField Y.x_zero (Y.x_ne b)) hδ q ((w b).trans_ne (div_ne_zero (hFormulaLe _) (hFormulaLe _))) (fun i => ⟨(hTraceBounds i).1, (hTraceBounds i).2.1⟩) topGram hThreeTerm (hDerivFourth 0)
   choose D z d using fun ν : Σ b, S b => (s ν.1 ν.2.1 ν.2.2).2
   obtain ⟨q, ⟨e⟩⟩ := Finite.exists_equiv_fin (Σ b, S b)
   refine ⟨q, fun ν => Y.chart2 (e.symm ν).1, fun ν => x 0 / x (b₀ (e.symm ν).1), fun ν => D (e.symm ν), fun ν => z (e.symm ν), fun ν =>

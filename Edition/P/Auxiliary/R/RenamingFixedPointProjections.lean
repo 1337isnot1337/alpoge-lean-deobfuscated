@@ -1,6 +1,6 @@
 /- Reading edition
-Studies projections onto fixed points of finite renaming subgroups and bounds distances to
-these sets using coordinate intersections and uniform displacement estimates.
+On CompleteCATZeroSpace with isometric action and global fixed point, renamingFixedPoints
+matches agreeOn intersections and proj obeys squared-distance and orbit bounds.
 -/
 
 module
@@ -22,8 +22,8 @@ universe u
 variable {X : Type} [MetricSpace X] [CompleteCATZeroSpace X] [MulAction (finiteRenamingGroup CoordSlot) X]
     [IsIsometricSMul (finiteRenamingGroup CoordSlot) X]
 
-abbrev renamingFixedPoints (X : Type) [MulAction (finiteRenamingGroup CoordSlot) X] (Z : CoordIndex CoordSlot) : Set X :=
-    MulAction.fixedPoints (diagonal_equalizer_stable Z) X
+abbrev renamingFixedPoints (X : Type) [MulAction (finiteRenamingGroup CoordSlot) X] (Z : ConfigPartition CoordSlot) : Set X :=
+    MulAction.fixedPoints (classPreservingRenamings Z) X
 
 omit [MetricSpace X] [CompleteCATZeroSpace X] [IsIsometricSMul (finiteRenamingGroup CoordSlot) X] in
 private theorem mem_subgroup_fixedPoints_iff {H : Subgroup (finiteRenamingGroup CoordSlot)} {p : X} :
@@ -36,11 +36,11 @@ private theorem subgroup_fixedPoints_antitone {H H' : Subgroup (finiteRenamingGr
 
 private theorem subgroup_fixedPoints_closed_convex (h : (MulAction.fixedPoints (finiteRenamingGroup CoordSlot)
     X).Nonempty) (H : Subgroup (finiteRenamingGroup CoordSlot)) :
-    ClosedConvexSet (MulAction.fixedPoints H X) :=
+    NonemptyClosedConvexSet (MulAction.fixedPoints H X) :=
   have : IsIsometricSMul H X := ⟨fun g => isometry_smul X g.1⟩
   closedConvex_fixedPoints (h.imp fun _ hp g => hp g.1)
 
-private theorem proj_smul_of_mem_iff {K K' : Set X} (hK : ClosedConvexSet K) (g : finiteRenamingGroup CoordSlot) (e : ∀ y,
+private theorem proj_smul_of_mem_iff {K K' : Set X} (hK : NonemptyClosedConvexSet K) (g : finiteRenamingGroup CoordSlot) (e : ∀ y,
     g • y ∈ K' ↔ y ∈ K)
     (p : X) : proj K' (g • p) = g • proj K p := by
   have image : (g • ·) '' K = K' := by
@@ -63,15 +63,15 @@ private theorem dist_smul_le_of_conjugate_fixed {g s : finiteRenamingGroup Coord
     (s * g * s⁻¹) • q = q) (hs : s • q'' = q'') :
     dist (g • q) q ≤ 4 * dist q'' q := by
   have hSmulDistLeTwice : dist (s • q) q ≤ 2 * dist q'' q := by
-    have degree_blockSum_ge := dist_triangle (s • q) (s • q'') q
-    rw [_root_.dist_smul, dist_comm q q'', hs] at degree_blockSum_ge
+    have hDistTri := dist_triangle (s • q) (s • q'') q
+    rw [_root_.dist_smul, dist_comm q q'', hs] at hDistTri
     linarith
   have first : dist (s • g • q) q = dist (s • q) q :=
     calc dist (s • g • q) q = dist ((s * g * s⁻¹) • s • q) ((s * g * s⁻¹) • q) := by
           rw [hq]; simp [mul_smul]
       _ = dist (s • q) q := _root_.dist_smul _ _ _
-  have degree_blockSum_ge := dist_triangle (s • g • q) q (s • q)
-  rw [_root_.dist_smul, first, dist_comm q] at degree_blockSum_ge
+  have hDistTri := dist_triangle (s • g • q) q (s • q)
+  rw [_root_.dist_smul, first, dist_comm q] at hDistTri
   linarith
 
 private theorem proj_iInter_mem_fixedPoints_inter (h : (MulAction.fixedPoints (finiteRenamingGroup CoordSlot) X).Nonempty)
@@ -82,7 +82,7 @@ private theorem proj_iInter_mem_fixedPoints_inter (h : (MulAction.fixedPoints (f
     h.imp fun _ hy => Set.mem_iInter.2 fun _ g => hy g.1
   have cc := fun S => subgroup_fixedPoints_closed_convex h (restrictedStabilizer I I' S)
   have lim := tendsto_proj_iInter cc (fun _ _ le => subgroup_fixedPoints_antitone (restricted_stabilizer_mono le)) ne p
-  have mem := Set.mem_iInter.1 (proj_mem (ClosedConvexSet.iInter2 cc ne) p)
+  have mem := Set.mem_iInter.1 (proj_mem (NonemptyClosedConvexSet.iInter2 cc ne) p)
   refine mem_subgroup_fixedPoints_iff.2 fun g hg => dist_le_zero.1 ?_
   have zero := (tendsto_iff_dist_tendsto_zero.1 lim).const_mul 4
   rw [mul_zero] at zero
@@ -92,23 +92,23 @@ private theorem proj_iInter_mem_fixedPoints_inter (h : (MulAction.fixedPoints (f
       (smul_proj_fixedPoints_of_commute h comm (mem_subgroup_fixedPoints_iff.1 hp s hsMem))
 
 theorem proj_fixedPoints_eq_proj_inter (h : (MulAction.fixedPoints (finiteRenamingGroup CoordSlot) X).Nonempty)
-    (I I' : Finset CoordSlot) (p : X) (hp : p ∈ MulAction.fixedPoints (diagonal_equalizer_stable (agreeOn I')) X) :
-    proj (MulAction.fixedPoints (diagonal_equalizer_stable (agreeOn I)) X) p =
-      proj (MulAction.fixedPoints (diagonal_equalizer_stable (agreeOn (I ∩ I'))) X) p := by
+    (I I' : Finset CoordSlot) (p : X) (hp : p ∈ MulAction.fixedPoints (classPreservingRenamings (agreeOn I')) X) :
+    proj (MulAction.fixedPoints (classPreservingRenamings (agreeOn I)) X) p =
+      proj (MulAction.fixedPoints (classPreservingRenamings (agreeOn (I ∩ I'))) X) p := by
   have small : renamingFixedPoints X (agreeOn (I ∩ I')) ⊆ renamingFixedPoints X (agreeOn I) :=
     subgroup_fixedPoints_antitone (stabilizer_mono (agree_on_antitone Finset.inter_subset_left))
   have hSubsetFixedPoints : renamingFixedPoints X (agreeOn I) ⊆ ⋂ S, MulAction.fixedPoints (restrictedStabilizer I I' S) X :=
     Set.subset_iInter fun S => subgroup_fixedPoints_antitone (restricted_stabilizer_le_stabilizer S)
-  have cc := ClosedConvexSet.iInter2 (fun S => subgroup_fixedPoints_closed_convex h (restrictedStabilizer I I' S))
+  have cc := NonemptyClosedConvexSet.iInter2 (fun S => subgroup_fixedPoints_closed_convex h (restrictedStabilizer I I' S))
       ((subgroup_fixedPoints_closed_convex h _).ne.mono hSubsetFixedPoints)
   have mem := proj_iInter_mem_fixedPoints_inter (I := I) h hp
   rw [proj_eq_of_subset_of_proj_mem (subgroup_fixedPoints_closed_convex h _) cc hSubsetFixedPoints (small mem),
     proj_eq_of_subset_of_proj_mem (subgroup_fixedPoints_closed_convex h _) cc (small.trans hSubsetFixedPoints) mem]
 theorem renamingFixedPoints_closed_convex (h : (MulAction.fixedPoints (finiteRenamingGroup CoordSlot) X).Nonempty)
-    (Z : CoordIndex CoordSlot) : ClosedConvexSet (renamingFixedPoints X Z) :=
+    (Z : ConfigPartition CoordSlot) : NonemptyClosedConvexSet (renamingFixedPoints X Z) :=
   subgroup_fixedPoints_closed_convex h _
 omit [MetricSpace X] [CompleteCATZeroSpace X] [IsIsometricSMul (finiteRenamingGroup CoordSlot) X] in
-theorem renamingFixedPoints_antitone {Z Z' : CoordIndex CoordSlot} (h : Z ≤ Z') :
+theorem renamingFixedPoints_antitone {Z Z' : ConfigPartition CoordSlot} (h : Z ≤ Z') :
     renamingFixedPoints X Z' ⊆ renamingFixedPoints X Z := subgroup_fixedPoints_antitone (stabilizer_mono h)
 omit [MetricSpace X] [CompleteCATZeroSpace X] [IsIsometricSMul (finiteRenamingGroup CoordSlot) X] in
 theorem renamingFixedPoints_agreeOn_empty : renamingFixedPoints X (agreeOn ∅) = MulAction.fixedPoints (finiteRenamingGroup CoordSlot) X :=
@@ -129,10 +129,10 @@ theorem dist_sq_proj_inter_le_add (h : (MulAction.fixedPoints (finiteRenamingGro
     ⟨fun _ => renamingFixedPoints_closed_convex h _, renamingFixedPoints_agreeOn_inter h,
       fun S T y hy => (proj_fixedPoints_eq_proj_inter h S T y hy).symm ▸ proj_mem (renamingFixedPoints_closed_convex h _) y⟩ p I I'
 theorem dist_proj_le_of_displacement_le (h : (MulAction.fixedPoints (finiteRenamingGroup CoordSlot) X).Nonempty)
-    (Z : CoordIndex CoordSlot) (p : X) (r : ℝ)
-    (hr : ∀ g ∈ diagonal_equalizer_stable Z, dist (g • p) p ≤ r) : dist p (proj (renamingFixedPoints X Z) p) ≤ r := by
-  have : IsIsometricSMul (diagonal_equalizer_stable Z) X := ⟨fun g => isometry_smul X g.1⟩
-  obtain ⟨y, hy, hd⟩ := exists_fixedPoint_of_bounded_orbit (G := diagonal_equalizer_stable Z) p r fun g => hr g.1 g.2
+    (Z : ConfigPartition CoordSlot) (p : X) (r : ℝ)
+    (hr : ∀ g ∈ classPreservingRenamings Z, dist (g • p) p ≤ r) : dist p (proj (renamingFixedPoints X Z) p) ≤ r := by
+  have : IsIsometricSMul (classPreservingRenamings Z) X := ⟨fun g => isometry_smul X g.1⟩
+  obtain ⟨y, hy, hd⟩ := exists_fixedPoint_of_bounded_orbit (G := classPreservingRenamings Z) p r fun g => hr g.1 g.2
   exact (dist_proj_le (renamingFixedPoints_closed_convex h Z) p hy).trans (dist_comm y p ▸ hd)
 
 end AuxiliaryTheory

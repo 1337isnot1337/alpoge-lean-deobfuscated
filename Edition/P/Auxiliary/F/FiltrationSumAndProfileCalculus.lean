@@ -1,6 +1,6 @@
 /- Reading edition
-Develops lattice sum and profile composition rules, relates translated order to joint
-measure support, and proves degree additivity and distribution pushforward identities.
+Uses joint measures to prove additivity of first moments and pushforward under monotone profiles
+of at most linear growth. Order and equality of first moments give the sum law for profiles.
 -/
 
 module
@@ -20,16 +20,16 @@ theorem inf_step_le_step_sum (x y : Filtration2 L) (a b : ℝ) : x.step a ⊓ y.
   rw [step_sum]
   exact le_iInf₂ fun c hc => le_iSup_of_le a (inf_le_inf_left _ (y.anti (by linarith [mem_Iio.1 hc])))
 
-theorem val_sum_le_log_card {x y z : Filtration2 L} (h : ∀ a b, x.step a ⊓ y.step b ≤ z.step (a + b)) : sum2 x y ≤ z := fun c => by
+theorem sum_le_of_inf_step_le {x y z : Filtration2 L} (h : ∀ a b, x.step a ⊓ y.step b ≤ z.step (a + b)) : sum2 x y ≤ z := fun c => by
   rw [step_sum, z.left c]
   refine iInf₂_mono fun c' _ => iSup_le fun a => ?_
   simpa using h a (c' - a)
 
 theorem sum_mono2 {x x' y y' : Filtration2 L} (h : x ≤ x') (h' : y ≤ y') : sum2 x y ≤ sum2 x' y' :=
-  val_sum_le_log_card fun a b => (inf_le_inf (h a) (h' b)).trans (inf_step_le_step_sum x' y' a b)
+  sum_le_of_inf_step_le fun a b => (inf_le_inf (h a) (h' b)).trans (inf_step_le_step_sum x' y' a b)
 
 theorem sum_const2 (x : Filtration2 L) (c : ℝ) : sum2 x (const c) = x.translate2 c := by
-  refine le_antisymm (val_sum_le_log_card fun a b => ?_) fun a => ?_
+  refine le_antisymm (sum_le_of_inf_step_le fun a b => ?_) fun a => ?_
   · rcases le_or_gt b c with h | h
     · exact inf_le_left.trans (x.anti (by linarith))
     · rw [step_const_of_lt h, inf_bot_eq]; exact bot_le
@@ -37,7 +37,7 @@ theorem sum_const2 (x : Filtration2 L) (c : ℝ) : sum2 x (const c) = x.translat
     rwa [step_const_of_le le_rfl, inf_top_eq, sub_add_cancel] at this
 
 theorem sum_translate_left_le (x y : Filtration2 L) (c : ℝ) : sum2 (x.translate2 c) y ≤ (sum2 x y).translate2 c :=
-  val_sum_le_log_card fun a b => by
+  sum_le_of_inf_step_le fun a b => by
     rw [step_translate, step_translate, ← sub_add_eq_add_sub]
     exact inf_step_le_step_sum x y (a - c) b
 
@@ -47,7 +47,7 @@ theorem sum_translate_left (x y : Filtration2 L) (c : ℝ) : sum2 (x.translate2 
   rwa [translate2_translate2, add_neg_cancel, translate_zero, step_translate, sub_neg_eq_add, sub_add_cancel] at this
 
 section Comp
-variable {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtration2 L) {a : ℝ}
+variable {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) (x : Filtration2 L) {a : ℝ}
 
 theorem step_le_step_comp {b : ℝ} (hb : a ≤ φ b) : x.step b ≤ (comp φ h x).step a :=
   le_iSup₂ (f := fun b (_ : b ∈ {b | a ≤ φ b}) => x.step b) b hb
@@ -63,7 +63,7 @@ theorem step_comp_eq_bot (ha : ∀ b, φ b < a) : (comp φ h x).step a = ⊥ :=
 
 theorem step_comp_inf_le {S T : L} (hS : ∀ b, a ≤ φ b → x.step b ⊓ S ≤ T) : (comp φ h x).step a ⊓ S ≤ T := by
   rw [step_comp, iSup_subtype']
-  rcases isEmpty_or_nonempty {b // b ∈ {b | a ≤ φ b}} with he | hNonzero
+  rcases isEmpty_or_nonempty {b // b ∈ {b | a ≤ φ b}} with he | hNonempty
   · simp
   · have dir : Directed (· ≤ ·) fun b : {b // b ∈ {b | a ≤ φ b}} => x.step b :=
       (x.anti.comp_monotone (Subtype.mono_coe _)).directed_le
@@ -72,10 +72,10 @@ theorem step_comp_inf_le {S T : L} (hS : ∀ b, a ≤ φ b → x.step b ⊓ S �
 
 end Comp
 
-theorem comp_id2 (h : FrobeniusData id) (x : Filtration2 L) : comp id h x = x := by
+theorem comp_id2 (h : MonotoneWithLinearGrowth id) (x : Filtration2 L) : comp id h x = x := by
   ext a; exact step_comp_of_iff h x fun _ => Iff.rfl
 
-theorem scale_eq_comp (t : ℝ≥0) (h : FrobeniusData fun a => t * a) (x : Filtration2 L) : scale_transfer_props t x = comp _ h x := by
+theorem scale_eq_comp (t : ℝ≥0) (h : MonotoneWithLinearGrowth fun a => t * a) (x : Filtration2 L) : scaleFiltration t x = comp _ h x := by
   ext a
   rcases eq_or_ne t 0 with rfl | ht
   · rw [step_scale, ite_eq_left rfl]
@@ -85,7 +85,7 @@ theorem scale_eq_comp (t : ℝ≥0) (h : FrobeniusData fun a => t * a) (x : Filt
   · have pos : (0 : ℝ) < t := NNReal.coe_pos.2 (pos_iff_ne_zero.2 ht)
     rw [step_scale_of_ne_zero ht, step_comp_of_iff h x fun b => (div_le_iff₀' pos).symm]
 
-theorem truncate_eq_comp (A : ℝ≥0) (h : FrobeniusData fun a => max (-A) (min A a)) (x : Filtration2 L) : truncate2 A x = comp _ h x := by
+theorem truncate_eq_comp (A : ℝ≥0) (h : MonotoneWithLinearGrowth fun a => max (-A) (min A a)) (x : Filtration2 L) : truncate2 A x = comp _ h x := by
   ext a
   rw [step_truncate]
   split_ifs with h₁ h₂
@@ -94,7 +94,7 @@ theorem truncate_eq_comp (A : ℝ≥0) (h : FrobeniusData fun a => max (-A) (min
   · rw [step_comp_eq_bot h x fun b =>
       max_lt (not_le.1 h₁) ((min_le_left _ _).trans_lt (not_le.1 h₂))]
 
-theorem discretize_eq_comp {δ θ : ℝ} (hδ : 0 < δ) (h : FrobeniusData fun a => θ + δ * ⌊(a - θ) / δ⌋) (x : Filtration2 L) :
+theorem discretize_eq_comp {δ θ : ℝ} (hδ : 0 < δ) (h : MonotoneWithLinearGrowth fun a => θ + δ * ⌊(a - θ) / δ⌋) (x : Filtration2 L) :
     discretize δ θ hδ x = comp _ h x := by
   ext a
   rw [step_discretize, step_comp_of_iff h x fun b => ?_]
@@ -116,45 +116,45 @@ theorem integrable_fst (x y : Filtration2 L) : Integrable (fun p : ℝ × ℝ =>
 theorem integrable_snd (x y : Filtration2 L) : Integrable (fun p : ℝ × ℝ => p.2) (jointMeasure x y) :=
   (memLp_snd_jointMeasure x y).integrable one_le_two
 
-theorem degree_eq_integral_fst (x y : Filtration2 L) : x.mean2 = ∫ p, p.1 ∂jointMeasure x y := by
-  rw [mean2, ← map_fst_jointMeasure x y, integral_map measurable_fst.aemeasurable (by fun_prop)]
+theorem degree_eq_integral_fst (x y : Filtration2 L) : x.firstMoment = ∫ p, p.1 ∂jointMeasure x y := by
+  rw [firstMoment, ← map_fst_jointMeasure x y, integral_map measurable_fst.aemeasurable (by fun_prop)]
 
-theorem degree_eq_integral_snd (x y : Filtration2 L) : y.mean2 = ∫ p, p.2 ∂jointMeasure x y := by
-  rw [mean2, ← map_snd_jointMeasure x y, integral_map measurable_snd.aemeasurable (by fun_prop)]
+theorem degree_eq_integral_snd (x y : Filtration2 L) : y.firstMoment = ∫ p, p.2 ∂jointMeasure x y := by
+  rw [firstMoment, ← map_snd_jointMeasure x y, integral_map measurable_snd.aemeasurable (by fun_prop)]
 
-theorem eq_of_le_of_degree_ge {x y : Filtration2 L} (h : x ≤ y) (hm : y.mean2 ≤ x.mean2) : x = y := by
+theorem eq_of_le_of_degree_ge {x y : Filtration2 L} (h : x ≤ y) (hm : y.firstMoment ≤ x.firstMoment) : x = y := by
   have le : ∀ᵐ p ∂jointMeasure x y, p.1 ≤ p.2 := by
     simpa using ae_fst_le_snd_add_of_le_translate (δ := 0) (by rwa [translate_zero])
   have eq : (fun p : ℝ × ℝ => p.1) =ᵐ[jointMeasure x y] fun p => p.2 := by
     rw [← integral_eq_iff_of_ae_le (integrable_fst x y) (integrable_snd x y) le]
     refine le_antisymm (integral_mono_ae (integrable_fst x y) (integrable_snd x y) le) ?_
     rwa [← degree_eq_integral_fst, ← degree_eq_integral_snd]
-  have hExtendedGroupLawEq : x.extendedGroupLaw = y.extendedGroupLaw := by
+  have hDistEq : x.marginalMeasure = y.marginalMeasure := by
     rw [← map_fst_jointMeasure x y, ← map_snd_jointMeasure x y]
     exact Measure.map_congr eq
   ext a
-  exact ValuedLattice.eq_of_le_of_val_le (h a) (by rw [← distribution_Ici, ← distribution_Ici, hExtendedGroupLawEq])
+  exact ValuedLattice.eq_of_le_of_val_le (h a) (by rw [← distribution_Ici, ← distribution_Ici, hDistEq])
 
-theorem degree_sum (x y : Filtration2 L) : (sum2 x y).mean2 = x.mean2 + y.mean2 := by
-  rw [mean2, measure_sum, integral_map (by fun_prop) (by fun_prop),
+theorem degree_sum (x y : Filtration2 L) : (sum2 x y).firstMoment = x.firstMoment + y.firstMoment := by
+  rw [firstMoment, measure_sum, integral_map (by fun_prop) (by fun_prop),
     integral_add (integrable_fst x y) (integrable_snd x y), ← degree_eq_integral_fst, ← degree_eq_integral_snd]
 
-theorem distribution_comp {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtration2 L) : (comp φ h x).extendedGroupLaw = x.extendedGroupLaw.map φ := by
+theorem distribution_comp {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) (x : Filtration2 L) : (comp φ h x).marginalMeasure = x.marginalMeasure.map φ := by
   have m := h.mono.measurable
-  rw [extendedGroupLaw, jointMeasure_comp, extendedGroupLaw, Measure.map_map measurable_fst (by fun_prop), Measure.map_map m measurable_fst]
+  rw [marginalMeasure, jointMeasure_comp, marginalMeasure, Measure.map_map measurable_fst (by fun_prop), Measure.map_map m measurable_fst]
   rfl
 
-theorem integrable_profile {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtration2 L) : Integrable φ x.extendedGroupLaw := by
+theorem integrable_profile {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) (x : Filtration2 L) : Integrable φ x.marginalMeasure := by
   have := (memLp_two_id2 (comp φ h x)).integrable one_le_two
   rw [distribution_comp] at this
   exact this.comp_measurable h.mono.measurable
 
-theorem firstMoment_comp {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtration2 L) : (comp φ h x).mean2 = ∫ a, φ a ∂x.extendedGroupLaw := by
-  rw [mean2, distribution_comp, integral_map h.mono.measurable.aemeasurable (by fun_prop)]
+theorem firstMoment_comp {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) (x : Filtration2 L) : (comp φ h x).firstMoment = ∫ a, φ a ∂x.marginalMeasure := by
+  rw [firstMoment, distribution_comp, integral_map h.mono.measurable.aemeasurable (by fun_prop)]
 
-theorem sum_comp_sum_comp (φ ψ : ℝ → ℝ) (hφ : FrobeniusData φ) (hψ : FrobeniusData ψ) (h : FrobeniusData (φ + ψ)) (V x : Filtration2 L) :
+theorem sum_comp_sum_comp (φ ψ : ℝ → ℝ) (hφ : MonotoneWithLinearGrowth φ) (hψ : MonotoneWithLinearGrowth ψ) (h : MonotoneWithLinearGrowth (φ + ψ)) (V x : Filtration2 L) :
     sum2 (comp φ hφ V) (sum2 (comp ψ hψ V) x) = sum2 (comp (φ + ψ) h V) x := by
-  refine (eq_of_le_of_degree_ge (val_sum_le_log_card fun u v => step_comp_inf_le h V fun b hb => ?_) (le_of_eq ?_)).symm
+  refine (eq_of_le_of_degree_ge (sum_le_of_inf_step_le fun u v => step_comp_inf_le h V fun b hb => ?_) (le_of_eq ?_)).symm
   · calc V.step b ⊓ x.step v = V.step b ⊓ (V.step b ⊓ x.step v) := by rw [← inf_assoc, inf_idem]
       _ ≤ (comp φ hφ V).step (φ b) ⊓ ((comp ψ hψ V).step (ψ b) ⊓ x.step v) :=
         inf_le_inf (step_le_step_comp hφ V le_rfl) (inf_le_inf_right _ (step_le_step_comp  hψ V le_rfl))
@@ -165,7 +165,7 @@ theorem sum_comp_sum_comp (φ ψ : ℝ → ℝ) (hφ : FrobeniusData φ) (hψ : 
   · simp only [degree_sum, firstMoment_comp, Pi.add_apply]
     rw [integral_add (integrable_profile hφ V) (integrable_profile hψ V), add_assoc]
 
-theorem sum_comp_comp (φ ψ : ℝ → ℝ) (hφ : FrobeniusData φ) (hψ : FrobeniusData ψ) (h : FrobeniusData (φ + ψ)) (x : Filtration2 L) :
+theorem sum_comp_comp (φ ψ : ℝ → ℝ) (hφ : MonotoneWithLinearGrowth φ) (hψ : MonotoneWithLinearGrowth ψ) (h : MonotoneWithLinearGrowth (φ + ψ)) (x : Filtration2 L) :
     sum2 (comp φ hφ x) (comp ψ hψ x) = comp (φ + ψ) h x := by
   simpa only [sum_const2, translate_zero] using sum_comp_sum_comp φ ψ hφ hψ h x (const 0)
 

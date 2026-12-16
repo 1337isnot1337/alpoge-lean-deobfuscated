@@ -8,7 +8,7 @@ import P.NumberFields.B.BoundedSlopeProofDependencies
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable)
 
 private theorem top_order_sum_le {σ B : Type} [Fintype σ] [Fintype B]
@@ -286,7 +286,7 @@ theorem lift_combine_step : liftCombineStep := by
   have hex : Nonempty (A.SaturatedFiltration (L.U ^ 13) L.ρ (L.U ^ 13) (fun v => -((v : ℕ) + 1))
       fun v => g v • y) :=
     L.S.additionLawsExistIff.saturated_of_lift_base.exists_of_lt_card (L.U ^ 13) L.ρ (L.U ^ 13) _ _ (fun v v' h => Fin.ext (by simpa using h))
-      hAbsNegSuccLe (Nat.one_le_pow _ _ hU₀) fun v => ⟨hy.1.modularAction (g v), FiltrationApproximation.isIntegerStep_modularAction hy.2.1 (g v)⟩
+      hAbsNegSuccLe (Nat.one_le_pow _ _ hU₀) fun v => ⟨hy.1.modularAction (g v), FiltrationApproximation.isIntegerStep_actOn hy.2.1 (g v)⟩
   obtain ⟨C⟩ := hex
   refine ⟨C, fun s hs hsN => ?_⟩
   have hSNeNegSucc : ∀ v : Fin (L.U ^ 13), s ≠ ((-(((v : ℕ) : ℤ) + 1) : ℤ) : A.CoordPolynomial) := fun v => hsN v v.2

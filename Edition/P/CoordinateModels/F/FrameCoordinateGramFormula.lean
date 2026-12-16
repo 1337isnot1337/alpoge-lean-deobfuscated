@@ -1,6 +1,6 @@
 /- Reading edition
-Defines coordinate weights indexed by levels and computes their frame Gram pairing as κ
-times the smaller level for matching coordinates and zero otherwise.
+Defines levelWeight2 on τ × Fin n. Given PrimePowerCombinationLaws and Uniform2
+E, proves ζ additivity and pairing2 = min i k * κ if α = γ else 0 for i, k ≤ n.
 -/
 
 module
@@ -14,7 +14,7 @@ noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.FrameEstimates
 open MetricCone AuxiliaryTheory.PrimeCoordinates
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ} {ζ :
-    EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {κ κ₁ : ℝ} {l : ℝ≥0}
+    GrowthScaleModels.PrimePowerCombination W n} {κ κ₁ : ℝ} {l : ℝ≥0}
   {τ : Type} [Fintype τ] [DecidableEq τ] {E : τ → SampleDomain → ZMod (p ^ n)}
 
 def levelWeight2 (n : ℕ) (α : τ) (i : ℕ) : τ × Fin n → ℝ≥0 := fun q => if q.1 = α ∧ (q.2 : ℕ) + 1 = i then 1 else 0
@@ -26,7 +26,7 @@ omit [Fintype τ] in
 theorem levelWeight_succ (α : τ) (i : Fin n) : levelWeight2 n α (i + 1) = Pi.single (α, i) 1 := funext fun q => by
   simp [levelWeight2, Pi.single_apply, Prod.ext_iff, Fin.ext_iff]
 
-variable (h : EffectiveMixedShimuraModelForm.PrimePowerCombinationLaws ζ κ κ₁ l) (hE : Uniform2 fun ω α => E α ω)
+variable (h : GrowthScaleModels.PrimePowerCombinationLaws ζ κ κ₁ l) (hE : Uniform2 fun ω α => E α ω)
 include h hE
 
 theorem zeta_zero : ζ E 0 = 0 := by simpa using h.smul E 0 0 hE
@@ -57,6 +57,6 @@ theorem gram_zeta_levelWeight (α γ : τ) {i k : ℕ} (hi : i ≤ n) (hk : k �
   rw [levelWeight_succ α ⟨i, hi⟩, levelWeight_succ γ ⟨k, hk⟩, h.gram E _ _ hE,
     Finset.sum_eq_single_of_mem (α, ⟨i, hi⟩) (Finset.mem_univ _) fun x _ hx => by simp [hx],
     Finset.sum_eq_single_of_mem (γ, ⟨k, hk⟩) (Finset.mem_univ _) fun x _ hx => by simp [hx]]
-  simp [EffectiveMixedShimuraModelForm.blockMinGram, min_add_add_right]
+  simp [GrowthScaleModels.blockMinGram, min_add_add_right]
 
 end AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.FrameEstimates

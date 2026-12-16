@@ -13,7 +13,7 @@ open ArithmeticCore ArithmeticCore.Hyperbolic2
 
 theorem explicit_bounds_of_ingredients : ArithBounds :=
   have i := Log2.inputs
-  have s := Log2.slope_one_ingredients
+  have s := Log2.log_proof_steps
   have t := ImportedLogarithmicSpecialAck.slope_one_ingredients
   ⟨t.compactness, t.uniformizer_step t.initialData2 t.auxiliaryData, t.evaluation, ImportedLogarithmicSpecialAck.projective_height_bound,
     s.smoothModelMonomial i.resolution i.principal i.extensionCompanion (s.monomialInput i.pointwiseCompanion), i.exists_local_sheets_of_covering,

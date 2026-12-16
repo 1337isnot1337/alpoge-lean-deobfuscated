@@ -10,7 +10,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace AuxiliaryEstimateImplication
@@ -45,7 +45,7 @@ theorem residue_basis_frames_of_approximation : AuxiliaryEstimateImplication := 
   set e : Unit × Fin (m + 1) → ℝ≥0 := Pi.single ((), ⟨o, ho⟩) 1
   set e' : Unit × Fin (o + 1) → ℝ≥0 := Pi.single ((), Fin.last o) 1 with hOneLeE4
   set initialMatrix : Matrix Unit Bool (ResidueClosureWittVectors p) := pairRow ((p : ResidueClosureWittVectors p) ^ c) with hw0
-  have hUniform : Uniform2 fun ω b => V' b ω := nondegenerate_coord_reduction hunif (k := fun _ => o + 1) fun _ => by omega
+  have hUniform : Uniform2 fun ω b => V' b ω := uniform_coord_reduction hunif (k := fun _ => o + 1) fun _ => by omega
   obtain ⟨⟨N, hN, hNLeft, hNRight⟩, N', hN', hNPrimeLeft, hNPrimeRight⟩ :=
     levels p W D S U lam m hU hI ok o ho ξ combined ι hIotaSpec hξ hXi hReductionBound hunif
   obtain ⟨C, hC⟩ := hExistsConstant p W D S U lam m hU hI ok o ho ι c u hIotaSpec N N' hcLe hReductionBound hunif hNLeft hNRight hNPrimeLeft hNPrimeRight
@@ -54,7 +54,7 @@ theorem residue_basis_frames_of_approximation : AuxiliaryEstimateImplication := 
       cases k
       · exact ⟨1, by simp [hw0, pairRow]⟩
       · exact ⟨(p : ℤ) ^ c, by simp [hw0, pairRow]⟩
-  have hy : combined V' initialMatrix e' = S.G (indicatorWeight U) (o + 1) (o + 1)
+  have hy : combined V' initialMatrix e' = S.G (identityIndicatorWeight U) (o + 1) (o + 1)
       (fun ω => PrimeCoordinates.reduce2 p (o + 1) (hIotaSpec ω + (p : ZMod (p ^ (m + 1))) ^ c * X ω)) := by
     set L : Bool → ℤ := fun b => if b then (p : ℤ) ^ c else 1 with hL
     have hLFalse : L false = 1 := rfl
@@ -71,7 +71,7 @@ theorem residue_basis_frames_of_approximation : AuxiliaryEstimateImplication := 
     rw [PrimeCoordinates.reduce_add hle, PrimeCoordinates.reduce_mul hle, PrimeCoordinates.reduce_eq_castHom hle (_ ^ c), map_pow, map_natCast]
     ring
   have htu : ((u : (PrimeFieldClosure p)ˣ) : PrimeFieldClosure p) = t := rfl
-  have hx : HasGeometricApproximation p (fun D => unitAction2 (N.tor p D (inverseFrobeniusUnit D u)) • S.G (indicatorWeight U) (o + 1) (o + 1)
+  have hx : HasGeometricApproximation p (fun D => unitAction2 (N.tor p D (inverseFrobeniusUnit D u)) • S.G (identityIndicatorWeight U) (o + 1) (o + 1)
       (fun ω => PrimeCoordinates.reduce2 p (o + 1) (hIotaSpec ω + (p : ZMod (p ^ (m + 1))) ^ c * X ω)))
       (ξ V (pairRow ((p : ResidueClosureWittVectors p) ^ c * WittVector.teichmuller p t)) e) := by
     have h : HasGeometricApproximation p (fun D => unitAction2 (N.tor p D (inverseFrobeniusUnit D u)) • ξ V initialMatrix e) (ξ V (scaleWittColumn true u initialMatrix) e) :=
@@ -81,7 +81,7 @@ theorem residue_basis_frames_of_approximation : AuxiliaryEstimateImplication := 
       cases b <;> simp [scaleWittColumn, hw0, pairRow, htu, mul_comm]
     rw [hTrueEq, ← hint, hy] at h
     exact h
-  have hx' : HasGeometricApproximation p (fun D => unitAction2 (N'.tor p D (inverseFrobeniusUnit D u⁻¹)) • S.G (indicatorWeight U) (o + 1) (o + 1)
+  have hx' : HasGeometricApproximation p (fun D => unitAction2 (N'.tor p D (inverseFrobeniusUnit D u⁻¹)) • S.G (identityIndicatorWeight U) (o + 1) (o + 1)
       (fun ω => PrimeCoordinates.reduce2 p (o + 1) (hIotaSpec ω + (p : ZMod (p ^ (m + 1))) ^ c * X ω)))
       (combined V' (pairRow ((p : ResidueClosureWittVectors p) ^ c * WittVector.teichmuller p t)) e') := by
     have h : HasGeometricApproximation p (fun D => unitAction2 (N'.tor p D (inverseFrobeniusUnit D u⁻¹)) • combined V' initialMatrix e')

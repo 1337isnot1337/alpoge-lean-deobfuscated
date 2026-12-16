@@ -11,7 +11,7 @@ import P.Arithmetic.W.WittCoordinateLawAssembly
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 
@@ -102,31 +102,31 @@ theorem coordinate_change_holds : RepresentationTransportReduction := by
   intro A n S P 𝒜 σ _ _ _ _ Z w a y e p hP hR
   obtain ⟨hF, hR⟩ := hR
   have hc := S.cont P hP
-  have hReductionEquivariant : ∀ (g : finiteRenamingGroup) (x : A.M.F), A.restrictValue P (g • x) = g • A.restrictValue P x :=
+  have hReductionEquivariant : ∀ (g : finiteRenamingGroup) (x : A.M.F), A.reduceFiltration P (g • x) = g • A.reduceFiltration P x :=
     fun g x => LocalExpansionData.reduce_action P g x
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro y' e' p' he hp'
     refine ⟨hF, fun E hE => ?_⟩
     have h1 := hR E (hDistBound24 _ Z E p' p hE hp')
-    have h2 : dist (A.restrictValue P y') (A.restrictValue P y) ≤ dist y' y := by
+    have h2 : dist (A.reduceFiltration P y') (A.reduceFiltration P y) ≤ dist y' y := by
       simpa using (LocalExpansionData.lipschitz_reduce P).dist_le_mul y' y
-    linarith [dist_triangle (A.restrictValue P y') (A.restrictValue P y) (S.point2 w a P E)]
+    linarith [dist_triangle (A.reduceFiltration P y') (A.reduceFiltration P y) (S.point2 w a P E)]
   · intro x
     refine ⟨hF, fun E hE => ?_⟩
-    have h1 : dist (A.restrictValue P y) (S.ξ P.1 E _ a) ≤ e := hR E hE
-    change dist (A.restrictValue P (x • y)) (S.ξ P.1 E _ (x • a)) ≤ x * e
+    have h1 : dist (A.reduceFiltration P y) (S.ξ P.1 E _ a) ≤ e := hR E hE
+    change dist (A.reduceFiltration P (x • y)) (S.ξ P.1 E _ (x • a)) ≤ x * e
     rw [LocalExpansionData.reduce_smul, hc.spanningFamily.smul _ _ _ _ hE.1 hF, MetricCone.dist_smul_smul]
     exact mul_le_mul_of_nonneg_left h1 x.coe_nonneg
   · intro b y' e' t hb ht
     refine ⟨hF, fun E hE => ?_⟩
-    have h1 : dist (A.restrictValue P y) (S.ξ P.1 E _ a) ≤ e := hR E hE
-    have h2 : dist (A.restrictValue P y') (S.ξ P.1 E _ b) ≤ e' := hb.2 E hE
-    change dist (A.restrictValue P (y ⊞₂ y')) (S.ξ P.1 E _ (a + b)) ≤ e + e' + t
+    have h1 : dist (A.reduceFiltration P y) (S.ξ P.1 E _ a) ≤ e := hR E hE
+    have h2 : dist (A.reduceFiltration P y') (S.ξ P.1 E _ b) ≤ e' := hb.2 E hE
+    change dist (A.reduceFiltration P (y ⊞₂ y')) (S.ξ P.1 E _ (a + b)) ≤ e + e' + t
     rw [hc.spanningFamily.add _ _ _ _ hE.1 hF]
     set u := S.ξ P.1 E (Matrix.of fun α l => P.2 (w α l)) a
     set v := S.ξ P.1 E (Matrix.of fun α l => P.2 (w α l)) b
-    have h3 := dist_box_eq_of_compatible (A.restrictValue P y) (A.restrictValue P y') u v
-    linarith [dist_triangle (A.restrictValue P (y ⊞₂ y')) (A.restrictValue P y ⊞₂ A.restrictValue P y') (u ⊞₂ v)]
+    have h3 := dist_box_le_add_dist (A.reduceFiltration P y) (A.reduceFiltration P y') u v
+    linarith [dist_triangle (A.reduceFiltration P (y ⊞₂ y')) (A.reduceFiltration P y ⊞₂ A.reduceFiltration P y') (u ⊞₂ v)]
   · intro 𝒜' _ _ Z' φ w' g p' hDataZ hoff hReduced14
     obtain ⟨L, R, hLeft14, hL⟩ := exists_matrix_of_rightInvertible hReduced14.1
     have hW := reduced_matrix_eq_mul P hReduced14 hL
@@ -149,7 +149,7 @@ theorem coordinate_change_holds : RepresentationTransportReduction := by
       rw [← hIncident, inv_mul_cancel]
       rfl
     rw [hInvActionCancel] at h3
-    have h4 : dist (A.restrictValue P y) (S.ξ P.1 _ (Matrix.of fun α l => P.2 (w α l)) a) ≤ e := hR _ h3
+    have h4 : dist (A.reduceFiltration P y) (S.ξ P.1 _ (Matrix.of fun α l => P.2 (w α l)) a) ≤ e := hR _ h3
     have hΦ : (fun α ω => zmodMulVecHom _ L (fun l => E' l ω) α) =
         fun α ω => ∑ β, (L α β : ZMod ((P.1 : ℕ) ^ n)) * E' β ω := by
       funext α ω
@@ -162,7 +162,7 @@ theorem coordinate_change_holds : RepresentationTransportReduction := by
         (g.1.apply_symm_apply ω)
     have hU : PrimeCoordinates.Uniform2 fun ω α => ∑ β, (L α β : ZMod ((P.1 : ℕ) ^ n)) * E' β ω := by
       simpa only [intervalProjection_apply] using h1.1
-    change dist (A.restrictValue P (g • y)) (S.ξ P.1 E' _ a) ≤ e
+    change dist (A.reduceFiltration P (g • y)) (S.ξ P.1 E' _ a) ≤ e
     rw [hW, ← hc.spanningFamily.pull E' L _ a hRenamed.1 hU hF, ← hΦ, ← hRenameInvCancel, ← hc.spanningFamily.hEquivariant _ _ a g h3.1 hF,
       hReductionEquivariant, _root_.dist_smul]
     exact h4
@@ -186,7 +186,7 @@ theorem coordinate_change_holds : RepresentationTransportReduction := by
       exact intervalProjection_apply _ L _ α
     have hU : PrimeCoordinates.Uniform2 fun ω α => ∑ β, (L α β : ZMod ((P.1 : ℕ) ^ n)) * E₀ β ω := by
       simpa only [intervalProjection_apply] using h1.1
-    have hMovedDist : dist (A.restrictValue P (g • y))
+    have hMovedDist : dist (A.reduceFiltration P (g • y))
         (S.ξ P.1 (fun α => PrimeCoordinates.rename2 g fun ω => zmodMulVecHom _ L (fun l => E₀ l ω) α)
           (Matrix.of fun α l => P.2 (w' α l)) a) ≤ e := by
       rw [← hc.spanningFamily.hEquivariant _ _ a g h1.1 hF', hΦ, hc.spanningFamily.pull E₀ L _ a hESpec.1 hU hF', ← hW, hReductionEquivariant,
@@ -210,7 +210,7 @@ theorem coordinate_change_holds : RepresentationTransportReduction := by
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hsum
     have hpos : 0 ≤ 4 * ((S.lam : ℝ) * n * ∑ x, (a x : ℝ)) := by positivity
     have hWeightedSumLe := hModEstimate.trans (mul_le_mul_of_nonneg_left hsum hpos)
-    change dist (A.restrictValue P (g • y)) (S.ξ P.1 E' _ a) ≤ _
+    change dist (A.reduceFiltration P (g • y)) (S.ξ P.1 E' _ a) ≤ _
     calc _ ≤ _ := dist_triangle _ _ _
       _ ≤ _ := add_le_add hMovedDist hWeightedSumLe
       _ = _ := by

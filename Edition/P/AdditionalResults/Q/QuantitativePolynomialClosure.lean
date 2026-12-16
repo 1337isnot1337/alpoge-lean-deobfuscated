@@ -14,7 +14,7 @@ import P.AdditionalResults.M.MultivariatePolynomialSizeEstimates
 import P.AdditionalResults.N.NonvanishingPartialDerivativeRelation
 import P.AdditionalResults.D.DerivationChainRuleForPolynomials
 set_option autoImplicit false
-open MvPolynomial BoundContext E291425 BoundConditions EffectiveAlgebra.Vojta
+open MvPolynomial BoundContext ArithmeticBackground BoundConditions EffectiveAlgebra.Vojta
 open SupplementaryConsequences (boostedConfig le_tower3 self_le_T T_comp_le T_mono)
 open SupplementaryConsequences.B.Z (bounded_mono183 bounded_X7 bounded_C3 b1 bounded_sub6 bounded_mul49 bounded_rename23 bounded_coeff_optionEquiv aeval_mem_of_total_degree_le eval_optionEquivLeft_eq_aeval2)
 open Fintype (card)

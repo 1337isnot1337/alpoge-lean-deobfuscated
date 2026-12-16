@@ -43,7 +43,7 @@ theorem exists_bounded_general_type_site (dual : SearchHeights2.DualBasisAndAlge
   have hG := h' ℚ K 1 Y hY
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap ℚ K).injective
   obtain rfl : inst = DivisionRing.toRatAlgebra := Subsingleton.elim _ _
-  have top := Y.auxProof
+  have top := Y.coordinatesGenerateField
   have : Algebra.IsAlgebraic (Algebra.adjoin ℚ (Set.range Y.x)) K :=
     isAlgebraic_adjoin_iff_top.1 ⟨fun a => isAlgebraic_algebraMap (⟨a, top.ge trivial⟩ : adjoin ℚ (Set.range Y.x))⟩
   obtain ⟨t, sub, ht⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (Set.range Y.x)

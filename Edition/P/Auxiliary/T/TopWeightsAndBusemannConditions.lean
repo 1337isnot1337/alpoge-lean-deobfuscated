@@ -12,7 +12,7 @@ public import P.Auxiliary.F.ForwardStepForAllRanks
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 def levelWeight {n : ℕ} (o : Fin n) (t : ℝ≥0) (j : Fin n) : ℝ≥0 := if j = o then t else 0
 
@@ -46,4 +46,4 @@ def PairingBoxLowerBound (𝔭 : Place2) (w Θ : W.X) : Prop :=
   ∀ x, W.busemannSlope 𝔭 x (W.ν 𝔭 w) + pairing2 x Θ ≤ W.busemannSlope 𝔭 x (W.ν 𝔭 (w ⊞ Θ))
 
 end HeightModel
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

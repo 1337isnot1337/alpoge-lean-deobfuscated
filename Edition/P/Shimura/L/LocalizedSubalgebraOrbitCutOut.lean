@@ -168,7 +168,7 @@ theorem dropUnit (a' : IsArithmeticSubgroup D μ₀ Λ) (le : Λ ≤ Γ) : Separ
   obtain ⟨F, f1, f2, hCombined3⟩ := (hOrderAux n D.trivialValue2 μ₀ h₀ Λ a').2 q m ((fun t => hgZero2 ℂ t *ᵥ q) '' s ∩ {p | ¬ Eqv D.trivialValue2 Λ p q})
     (fun _ ⟨⟨t, u, e⟩, _⟩ => e ▸ gl_mulVec_mem_domain k.ar (s1 t u) m) ((s.finite_toSet.image _).inter_of_left _) fun ⟨_, u, v⟩ => u.2 v
   obtain ⟨φ, g1, g2, hPhiProp, hPhiSpec⟩ := hZeroSetMatch Λ le F f1
-  have n746359 : ∀ v ∈ U.Ω, ν v ∈ A := fun v u => k.im.2.1.le ⟨v, (om.le u).1, rfl⟩
+  have hNuMemA : ∀ v ∈ U.Ω, ν v ∈ A := fun v u => k.im.2.1.le ⟨v, (om.le u).1, rfl⟩
   have hSurjOnO : ∀ p ∈ A, p ∈ O → ∃ v ∈ U.Ω, ν v = p := fun p u o =>
     let ⟨v, a, b⟩ := k.im.2.1.ge u; ⟨v, om.ge ⟨a, b.symm.subst (motive := (· ∈ O)) o⟩, b⟩
   obtain ⟨v₀, m₀, rfl⟩ := hSurjOnO p w₀ hxMem
@@ -180,15 +180,15 @@ theorem dropUnit (a' : IsArithmeticSubgroup D μ₀ Λ) (le : Λ ≤ Γ) : Separ
     (fun g u v o => by
       obtain ⟨γ, a, b⟩ := sep v o _ (U.exists_stabilize_of_monotone g u v o).1 (U.exists_stabilize_of_monotone g u v o).2.symm
       obtain ⟨t, i, l, j, e⟩ := s2 γ a
-      exact ⟨t, i, by rw [b, e, hPhiProp l j _ (gl_mulVec_mem_domain k.ar a (k.im.2.2 (n746359 v o)))]⟩) hStable.1 fun v o e1 e2 => by
+      exact ⟨t, i, by rw [b, e, hPhiProp l j _ (gl_mulVec_mem_domain k.ar a (k.im.2.2 (hNuMemA v o)))]⟩) hStable.1 fun v o e1 e2 => by
       obtain ⟨γ, a, b⟩ := sep v₀ m₀ v o (by rw [hXCompat2.1 v o, hXCompat2.1 v₀ m₀, e1, hStable.2])
       obtain ⟨t, i, l, j, e⟩ := s2 _ (mul_mem a (inv_mem u₀))
       replace e : hgZero2 ℂ t *ᵥ q = hgZero2 ℂ l *ᵥ ν v := by rw [e, e₀, ← gl_mul_mulVec _ γ₀, inv_mul_cancel_right, b]
       refine f2 ((g2 q hStable.1).1 ?_)
-      rw [← e2, ← hPhiProp l j _ (k.im.2.2 (n746359 v o)), ← e]
+      rw [← e2, ← hPhiProp l j _ (k.im.2.2 (hNuMemA v o)), ← e]
       refine (g2 _ (st t (s1 t i) q hStable.1).1).2 (hCombined3 _ ⟨⟨t, i, rfl⟩, fun r => ?_⟩)
       obtain ⟨l', j', e'⟩ := equiv_bot_iff_exists_gamma.1 r
-      exact y ⟨l' * l, mul_mem j' j, _, n746359 v o, by rw [gl_mul_mulVec, ← e, ← e']⟩
+      exact y ⟨l' * l, mul_mem j' j, _, hNuMemA v o, by rw [gl_mul_mulVec, ← e, ← e']⟩
   refine ⟨_, mul_mem t1 h1, mul_ne_zero t2 (hhProp.le hStable.1).2, fun p' ⟨l, j, p, w, e⟩ => mul_eq_zero.2 (or_iff_not_imp_right.2 fun r => ?_)⟩
   have o' : p' ∈ O := hhProp.ge ⟨e ▸ gl_mulVec_mem_domain a' j (k.im.2.2 w), r⟩
   have o := (st _ (le (inv_mem j)) _ o').1

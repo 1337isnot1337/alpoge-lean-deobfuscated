@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds norms and indicator pairings for unit-mass filtrations and expands the Gram pairing
-of a discrete bounded filtration as a finite sum.
+For mass2 L = 1, bounds norm2, firstMoment, and indicator pairings. For ϑ > 0, expands
+pairing2 z u for discrete bounded z into a finite sum and discretizes bounded z.
 -/
 
 module
@@ -25,19 +25,19 @@ theorem norm_le_of_bounded2 (hL : mass2 L = 1) (hR : 0 ≤ R) (hx : IsBoundedBy 
   rw [hL, mul_one] at this
   exact (abs_le_of_sq_le_sq' this hR).2
 
-theorem norm_from_zero_bool_indicator_le_one (hL : mass2 L = 1) (S : L) : norm2 (Filtration2.indicator2 S) ≤ 1 := by
+theorem norm_indicator_le_one (hL : mass2 L = 1) (S : L) : norm2 (Filtration2.indicator2 S) ≤ 1 := by
   have := Filtration2.val_le_total S
   rw [hL, ← Filtration2.norm_indicator_sq, ← one_pow 2] at this
   exact (abs_le_of_sq_le_sq' this zero_le_one).2
 
 theorem abs_gram_indicator_le_norm (hL : mass2 L = 1) (S : L) (x : Filtration2 L) : |pairing2 (Filtration2.indicator2 S) x| ≤ norm2 x :=
-  (abs_inner_le_norm_mul_norm _ _).trans (mul_le_of_le_one_left (normOf_nonneg x) (norm_from_zero_bool_indicator_le_one hL S))
+  (abs_inner_le_norm_mul_norm _ _).trans (mul_le_of_le_one_left (normOf_nonneg x) (norm_indicator_le_one hL S))
 
-theorem abs_degree_le (hL : mass2 L = 1) (x : Filtration2 L) : |x.mean2| ≤ norm2 x := by
+theorem abs_degree_le (hL : mass2 L = 1) (x : Filtration2 L) : |x.firstMoment| ≤ norm2 x := by
   simpa [Filtration2.indicator_top, Filtration2.inner_const_left] using abs_gram_indicator_le_norm hL ⊤ x
 
 theorem gram_eq_sum_of_discrete_bounded (hTheta13 : 0 < ϑ) (hz : IsDiscreteBounded z ϑ (r * ϑ)) (u : Filtration2 L) :
-    pairing2 z u = -(r * ϑ) * u.mean2 + ϑ * ∑ v : Fin (2 * r), pairing2 (Filtration2.indicator2 (z.step (((v : ℕ) + 1 - r) * ϑ))) u := by
+    pairing2 z u = -(r * ϑ) * u.firstMoment + ϑ * ∑ v : Fin (2 * r), pairing2 (Filtration2.indicator2 (z.step (((v : ℕ) + 1 - r) * ϑ))) u := by
   have hSumAdjacentIntegrals := intervalIntegral.sum_integral_adjacent_intervals (μ := volume) (n := 2 * r)
     (a := fun k : ℕ => ((k : ℝ) - r) * ϑ) fun k _ => Filtration2.intervalIntegrable_inner_indicator z u _ _
   have hStepIntegral : ∀ k : ℕ, ∫ a in ((k : ℝ) - r) * ϑ..(((k + 1 : ℕ) : ℝ) - r) * ϑ, pairing2 (Filtration2.indicator2 (z.step a)) u =

@@ -146,7 +146,7 @@ def DefiningPrimeExistence : Prop := ∀ (G : ℕ) (m : Type) [Fintype m] (U : U
   (∃ v1 ∈ U.Ω, Function.Injective (fderiv ℂ (fun y p => U.x y (f p)) v1)) →
     (∀ j, isAlgebraicOver U.Ω (fun v p => U.x v (f p)) fun v => U.x v j) → ∃ P, IsDefiningPrime U P
 def DefiningPrimeImplication : Prop := AlgebraicLocusFromLocalCharts → InverseFunctionTheorem2 → BinaryField → DefiningPrimeExistence
-def FiniteChartCover2 : Prop := ∀ g, FrobeniusData fun M => ∀ r (c₀ : PreservesUpper g r M), ∃ L, 0 < L ∧ M ∣ L ∧ ∃ 𝒞 : Set (ThetaCoordinateChange g r M L c₀), 𝒞.Finite ∧
+def FiniteChartCover2 : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r (c₀ : PreservesUpper g r M), ∃ L, 0 < L ∧ M ∣ L ∧ ∃ 𝒞 : Set (ThetaCoordinateChange g r M L c₀), 𝒞.Finite ∧
   ∀ v ∈ HasEqualityFactorization g r, co M (sym v) c₀ ≠ 0 → ∃ X ∈ 𝒞, v ∈ X.U.Ω
 def FiniteChartCoverImplication : Prop := unipotentGrowth → MixedShimura2.hBOne → isBoundedMeasurable2 → ThetaModerateGrowth → CompatibilityData → ThetaChartExistence → AdmissibleAlgebraExistence → ThetaTransformation → DetNonvanishing → InvariantDiscriminantExistence → ChartReindexing → DefiningPrimeExistence → FiniteChartCover2
 

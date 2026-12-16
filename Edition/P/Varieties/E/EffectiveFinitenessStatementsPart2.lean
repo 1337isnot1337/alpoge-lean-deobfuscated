@@ -155,10 +155,10 @@ def ForBoundedNumberFields (Q : ∀ (_c _N _n _d : ℕ) (K : Type) [Field K] [Nu
     Prop := HasComputableWitness fun σ c => ∀ (N n d : ℕ) (K : Type) [Field K] [NumberField K] S, N + d + finrank ℚ K ≤ σ → Q c N n d K S
 
 def BoundedRelationWithSupport : Prop := ForBoundedNumberFields fun c N n d K _ _ S => ∀ I : Ideal (Poly2 N K), BirationalCase2.IsAdmissibleVariety n d S I →
-  HasBoundedHeightRelation n c (c * SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 S) I
+  HasBoundedHeightRelation n c (c * SmoothHypersurfaces2.EffectiveCase2.logConductorSize S) I
 
 def BirationalClassCount : Prop := ForBoundedNumberFields fun c N n d K _ _ S => ∃ T : Finset (Ideal (Poly2 N K)),
-  (T.card : ℝ) ≤ Real.exp (c * SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 S) ∧ ∀ I, BirationalCase2.IsAdmissibleVariety n d S I →
+  (T.card : ℝ) ≤ Real.exp (c * SmoothHypersurfaces2.EffectiveCase2.logConductorSize S) ∧ ∀ I, BirationalCase2.IsAdmissibleVariety n d S I →
     ∃ J ∈ T, BirationalCase2.IsAdmissibleVariety n d S J ∧ BirationalCase2.Birational2 (AlgebraicClosure K) I J
 
 def AutomorphismCountBound : Prop := ForBoundedNumberFields fun c N n d K _ _ S => ∀ (I : Ideal (Poly2 N K)) (R : Type) [Field R]

@@ -70,7 +70,7 @@ theorem lifted_relation_membership : LiftedRelationMembership := by
     simp [support_monomial]
   have hPowAux := index_weight_single_pow_eq_one p (wittOrder N q t) (x, i)
   refine Submodule.mem_map.2 ⟨X v ^ p ^ wittOrder N q t, Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
-  · refine (mem_weightedDegGeOne (p := p)).2 fun a ha => ?_
+  · refine (mem_weightAtLeast_iff (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     subst ha
     exact hPowAux.ge

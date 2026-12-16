@@ -42,9 +42,9 @@ def comap4 (X : ImportedModel L K) : ImportedModel L K' where
   x i := e.symm (X.x i)
   x_zero := by rw [X.x_zero, map_one]
   x_ne b := (map_ne_zero _).2 (X.x_ne b)
-  auxProof := by
+  coordinatesGenerateField := by
     have h := IntermediateField.adjoin_map L (Set.range X.x) (e.symm : K →ₐ[L] K')
-    rw [X.auxProof, ← Set.range_comp] at h
+    rw [X.coordinatesGenerateField, ← Set.range_comp] at h
     exact eq_top_iff.2 fun a _ => h ▸ ⟨e a, trivial, e.symm_apply_apply a⟩
 
 theorem mem_chart_transport_iff (X : ImportedModel L K) (b : Fin (X.M + 1)) (a : K') :

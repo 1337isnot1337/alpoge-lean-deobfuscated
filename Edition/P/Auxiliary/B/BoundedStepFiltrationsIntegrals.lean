@@ -1,7 +1,7 @@
 /- Reading edition
 Studies antitone lattice-valued step functions reaching top and bottom, proving
-integrability of value profiles, integral formulas for relative values, density of
-finite-range filtrations, and truncation properties.
+integrability of value profiles, integral formulas for relative values, density
+of finite-range filtrations, and centering identities.
 -/
 
 module
@@ -46,9 +46,9 @@ theorem IsBoundedStep.sub2 (h : IsBoundedStep s) (c : ℝ) : IsBoundedStep fun a
 
 theorem IsBoundedStep.inf2 (h : IsBoundedStep s) (h' : IsBoundedStep s') : IsBoundedStep fun a => s a ⊓ s' a := by
   obtain ⟨R, -, low, high⟩ := h.exists_radius
-  obtain ⟨R', -, hLowMul, -⟩ := h'.exists_radius
+  obtain ⟨R', -, hLowOther, -⟩ := h'.exists_radius
   refine ⟨h.anti.inf h'.anti, ⟨min (-R) (-R'), ?_⟩, ⟨R, by rw [high R le_rfl, bot_inf_eq]⟩⟩
-  rw [low _ (min_le_left _ _), hLowMul _ (min_le_right _ _), inf_idem]
+  rw [low _ (min_le_left _ _), hLowOther _ (min_le_right _ _), inf_idem]
 
 theorem IsBoundedStep.sup2 (h : IsBoundedStep s) (h' : IsBoundedStep s') : IsBoundedStep fun a => s a ⊔ s' a := by
   obtain ⟨R, -, low, high⟩ := h.exists_radius
@@ -102,7 +102,7 @@ theorem integral_profile_zero : ∫ a, level2 (0 : Filtration2 L).step a = 0 := 
   · rw [level2, zero_step, ite_eq_left h.le, ite_eq_left h, mass2, sub_self, Pi.zero_apply]
   · rw [level2, zero_step, ite_eq_right h.not_ge, ite_eq_right h.not_gt, CompleteValuedLattice.val_bot, sub_self, Pi.zero_apply]
 
-theorem IsBoundedStep.state_comparison_of_same_subset (h : IsBoundedStep x.step) : x.mean2 = ∫ a, level2 x.step a := by
+theorem IsBoundedStep.firstMoment_eq_integral_level (h : IsBoundedStep x.step) : x.firstMoment = ∫ a, level2 x.step a := by
   have h₀ : IsBoundedStep (0 : Filtration2 L).step := zero_bounded.toBoundedStep
   have int : Integrable (fun p : ℝ × ℝ => p.1 - p.2) (jointMeasure x 0) := (integrable_fst x 0).sub (integrable_snd x 0)
   have pos := integral_pos_sub_eq_integral_rel x 0
@@ -110,9 +110,9 @@ theorem IsBoundedStep.state_comparison_of_same_subset (h : IsBoundedStep x.step)
   rw [jointMeasure_swap x 0, integral_map measurable_swap.aemeasurable (by fun_prop), h₀.integral_rel_inf h,
     integral_profile_zero] at neg
   rw [h.integral_rel_inf h₀] at pos
-  have diff : ∫ p, (max (p.1 - p.2) 0 - max (-(p.1 - p.2)) 0) ∂jointMeasure x 0 = x.mean2 := by
+  have diff : ∫ p, (max (p.1 - p.2) 0 - max (-(p.1 - p.2)) 0) ∂jointMeasure x 0 = x.firstMoment := by
     simp only [max_zero_sub_max_neg_zero_eq_self]
-    rw [integral_sub (integrable_fst x 0) (integrable_snd x 0), ← degree_eq_integral_fst, ← degree_eq_integral_snd,
+    rw [integral_sub (integrable_fst x 0) (integrable_snd x 0), ← firstMoment_eq_integral_fst, ← firstMoment_eq_integral_snd,
         first_moment_eq_zero2, sub_zero]
   have hNegDiffPosIntegrable : Integrable (fun p : ℝ × ℝ => max (-(p.1 - p.2)) 0) (jointMeasure x 0) := int.neg.pos_part
   rw [integral_sub int.pos_part hNegDiffPosIntegrable, pos] at diff
@@ -123,9 +123,9 @@ theorem IsBoundedStep.state_comparison_of_same_subset (h : IsBoundedStep x.step)
 theorem IsBoundedStep.integrableOn_pair (hx : IsBoundedStep x.step) (hy : IsBoundedStep y.step) :
     IntegrableOn (shiftOverlap x y) (Ioi 0) := by
   obtain ⟨R, hR, low, high⟩ := hx.exists_radius
-  obtain ⟨R', hR', hLowMul, hUpper9⟩ := hy.exists_radius
+  obtain ⟨R', hR', hLowY, hUpper9⟩ := hy.exists_radius
   have hXSupported : SupportedIn x (R + R') := ⟨fun a ha => low a (by linarith), fun a ha => high a (by linarith)⟩
-  have hYSupported : SupportedIn y (R + R') := ⟨fun a ha => hLowMul a (by linarith), fun a ha => hUpper9 a (by linarith)⟩
+  have hYSupported : SupportedIn y (R + R') := ⟨fun a ha => hLowY a (by linarith), fun a ha => hUpper9 a (by linarith)⟩
   have anti : Antitone (shiftOverlap x y) := fun r r' e =>
     integral_mono (hx.integrable_rel (hy.sub2 r')) (hx.integrable_rel (hy.sub2 r)) fun a =>
       rel_anti_right _ (y.anti (sub_le_sub_left e a))
@@ -169,18 +169,18 @@ theorem finite_range_smul (hx : (range x.step).Finite) (t : ℝ≥0) : (range (t
 theorem isometry_shift (c : ℝ) : Isometry fun x : Filtration2 L => x.translate2 c :=
   Isometry.of_dist_eq fun x y => dist_translate_translate x y c
 
-theorem continuous_degree : Continuous (mean2 : Filtration2 L → ℝ) := by
-  have e : (mean2 : Filtration2 L → ℝ) = fun x => pairing2 (const 1) x := funext fun x => by rw [inner_const_left, one_mul]
+theorem continuous_firstMoment : Continuous (firstMoment : Filtration2 L → ℝ) := by
+  have e : (firstMoment : Filtration2 L → ℝ) = fun x => pairing2 (const 1) x := funext fun x => by rw [inner_const_left, one_mul]
   rw [e]
   exact continuous_inner2.comp (Continuous.prodMk_right _)
 
-theorem truncation_zero : (0 : Filtration2 L).center2 = 0 := by rw [center2, first_moment_eq_zero2, neg_zero, translate_zero]
+theorem centerByFirstMoment_zero : (0 : Filtration2 L).centerByFirstMoment = 0 := by rw [centerByFirstMoment, first_moment_eq_zero2, neg_zero, translate_zero]
 
-theorem truncation_smul (t : ℝ≥0) (x : Filtration2 L) : (t • x).center2 = t • x.center2 := by
+theorem centerByFirstMoment_smul (t : ℝ≥0) (x : Filtration2 L) : (t • x).centerByFirstMoment = t • x.centerByFirstMoment := by
   rcases eq_or_ne t 0 with rfl | ht
-  · rw [MetricCone.zero_smul2, MetricCone.zero_smul2, truncation_zero]
+  · rw [MetricCone.zero_smul2, MetricCone.zero_smul2, centerByFirstMoment_zero]
   · ext a
-    rw [center2, center2, step_translate, smul_step_of_ne_zero ht, smul_step_of_ne_zero ht, step_translate, degree_smul]
+    rw [centerByFirstMoment, centerByFirstMoment, step_translate, smul_step_of_ne_zero ht, smul_step_of_ne_zero ht, step_translate, firstMoment_smul]
     congr 1
     field_simp
 

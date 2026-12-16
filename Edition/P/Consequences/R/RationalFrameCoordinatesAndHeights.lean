@@ -110,9 +110,9 @@ def rationalFramePair (ξ : Fin (r + 1) → K) (o : Fin (r + 1)) (hXiOne3 : ξ o
   x := Fin.cons 1 (basisScaledCoords ξ)
   x_zero := rfl
   x_ne := RationalFrame.extended_coords_ne_zero ξ
-  auxProof := RationalFrame.adjoin_extended_coords_eq_top ξ hXiOne3 hadj
+  coordinatesGenerateField := RationalFrame.adjoin_extended_coords_eq_top ξ hXiOne3 hadj
   n := n
-  shiftDerivation := D.map restrictScalarsRatEquiv
+  basisOfQDerivations := D.map restrictScalarsRatEquiv
   r := 1
   g _ := 1
   deg _ := 0

@@ -370,14 +370,14 @@ private theorem isPullback_of_isos {srcPullback srcLeft srcRight srcBase dstPull
 private theorem isPullback_of_eqs {srcPullback srcLeft srcRight srcBase dstPullback dstLeft dstRight dstBase : Scheme.{u}}
     {fst : srcPullback ⟶ srcLeft} {snd : srcPullback ⟶ srcRight} {f : srcLeft ⟶ srcBase} {gg : srcRight ⟶ srcBase}
     (h : IsPullback fst snd f gg)
-    (f670928 : dstPullback = srcPullback) (ex : srcLeft = dstLeft) (hRightEq5 : srcRight = dstRight) (hBaseEq13 : srcBase = dstBase)
+    (hPullbackEq : dstPullback = srcPullback) (ex : srcLeft = dstLeft) (hRightEq5 : srcRight = dstRight) (hBaseEq13 : srcBase = dstBase)
     {newFst : dstPullback ⟶ dstLeft} {sndMap : dstPullback ⟶ dstRight} {f' : dstLeft ⟶ dstBase} {rightLeg : dstRight ⟶ dstBase}
-    (h1 : newFst = eqToHom f670928 ≫ fst ≫ eqToHom ex)
-    (h2 : sndMap = eqToHom f670928 ≫ snd ≫ eqToHom hRightEq5)
+    (h1 : newFst = eqToHom hPullbackEq ≫ fst ≫ eqToHom ex)
+    (h2 : sndMap = eqToHom hPullbackEq ≫ snd ≫ eqToHom hRightEq5)
     (h3 : f' = eqToHom ex.symm ≫ f ≫ eqToHom hBaseEq13)
     (h4 : rightLeg = eqToHom hRightEq5.symm ≫ gg ≫ eqToHom hBaseEq13) :
     IsPullback newFst sndMap f' rightLeg := by
-  subst f670928
+  subst hPullbackEq
   subst ex
   subst hRightEq5
   subst hBaseEq13
@@ -390,14 +390,14 @@ private theorem isPullback_of_eqs {srcPullback srcLeft srcRight srcBase dstPullb
 private theorem isPullback_of_eqs_and_isos {srcPullback srcLeft srcRight srcBase dstPullback dstLeft dstRight dstBase : Scheme.{u}}
     {fst : srcPullback ⟶ srcLeft} {snd : srcPullback ⟶ srcRight} {f : srcLeft ⟶ srcBase} {gg : srcRight ⟶ srcBase}
     (h : IsPullback fst snd f gg)
-    (f670928 : dstPullback = srcPullback) (ex : srcLeft = dstLeft) (hRightEq5 : srcRight ≅ dstRight) (hBaseEq13 : srcBase ≅ dstBase)
+    (hPullbackEq : dstPullback = srcPullback) (ex : srcLeft = dstLeft) (hRightEq5 : srcRight ≅ dstRight) (hBaseEq13 : srcBase ≅ dstBase)
     {newFst : dstPullback ⟶ dstLeft} {sndMap : dstPullback ⟶ dstRight} {f' : dstLeft ⟶ dstBase} {rightLeg : dstRight ⟶ dstBase}
-    (h1 : newFst = eqToHom f670928 ≫ fst ≫ eqToHom ex)
-    (h2 : sndMap = eqToHom f670928 ≫ snd ≫ hRightEq5.hom)
+    (h1 : newFst = eqToHom hPullbackEq ≫ fst ≫ eqToHom ex)
+    (h2 : sndMap = eqToHom hPullbackEq ≫ snd ≫ hRightEq5.hom)
     (h3 : f' = eqToHom ex.symm ≫ f ≫ hBaseEq13.hom)
     (h4 : rightLeg = hRightEq5.inv ≫ gg ≫ hBaseEq13.hom) :
     IsPullback newFst sndMap f' rightLeg := by
-  subst f670928
+  subst hPullbackEq
   subst ex
   subst h1
   subst h2

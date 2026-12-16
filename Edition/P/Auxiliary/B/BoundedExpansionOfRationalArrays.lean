@@ -103,7 +103,7 @@ theorem BoundedExpansion.signedLocalApply {N : ℝ} (h : BoundedExpansion θ acc
       exact mul_le_mul_of_nonneg_right hc hb
   have hH i : 0 ≤ H := zero_le_one.trans (hR i).1.one_le_height
   refine ⟨ι, _, fun i => AuxiliaryTheory.signedLocalApply A (R i), c,
-    fun x => ∑ y, (∏ v, (A v (x v) (y v) : ℤ)) * W y, hι, fun i => ⟨((signed_transform_int_restriction A _).intRestricts_trans
+    fun x => ∑ y, (∏ v, (A v (x v) (y v) : ℤ)) * W y, hι, fun i => ⟨((signed_transform_int_restriction A _).trans_height_restriction
       (hR i).1).mono (le_mul_of_one_le_left (hH i) hN), fun x => ?_⟩, fun x => ?_⟩
   · rw [coe_signed_transform_eq]
     exact key _ _ (hH i) (hR i).2 x
@@ -123,7 +123,7 @@ theorem BoundedExpansion.sub2 {X' : V → Type} [∀ v, Fintype (X' v)] {S' : (�
   have hp (x : ∀ v, X v) : |∏ v, (a v (x v) : ℝ)| ≤ 1 := abs_prod_sign_le_one _
   refine ⟨ι, _, fun i x => (∏ v, (a v (x v) : ℚ)) * R i fun v => g v (x v), c,
     fun x => (∏ v, (a v (x v) : ℤ)) * W fun v => g v (x v), hι, fun i => ⟨(IntRestricts.sub2
-      (fun v y => a v y) g fun x => by simp [SignType.intCast_cast]).intRestricts_trans (hR i).1,
+      (fun v y => a v y) g fun x => by simp [SignType.intCast_cast]).trans_height_restriction (hR i).1,
       fun x => ?_⟩, fun x => ?_⟩
   · push_cast [sign_ratCast_real]
     rw [abs_mul]

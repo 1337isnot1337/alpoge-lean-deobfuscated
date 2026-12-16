@@ -41,7 +41,7 @@ theorem local_move {x : PartitionPath BinaryIndex} (hx : Local2 I E x) {g : Equi
 theorem local_add {x x' : PartitionPath BinaryIndex} (hx : Local2 I E x) (hx' : Local2 I E x') : Local2 I E (x.add x') := by
   have neg : ∀ t ≤ 0, x.add x' t = ⊥ := fun t ht => by simp [PartitionPath.add, ht, hx.1.2 t ht, hx'.1.2 t ht]
   have pos : ∀ t, 0 < t → x.add x' t = x t ⊓ x' t := fun t ht => ite_eq_right ht.not_ge
-  have h : (x.add x').Adapted2 I :=
+  have h : (x.add x').AdaptedTo I :=
     { mono := fun s t hst => by
         rcases le_or_gt s 0 with hs | hs
         · rw [neg s hs]; exact bot_le

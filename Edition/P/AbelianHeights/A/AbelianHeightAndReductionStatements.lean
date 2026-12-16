@@ -70,7 +70,7 @@ def SlopeSharp2 : Prop := ∀ (K : IntermediateField ℚ (AlgebraicClosure ℚ))
 def CMFieldProperties2 : Prop := ∀ (k : Type) [Field k], (∀ r, IsSemiabelian2 (splitTorus2 k r)) ∧
   ∀ B : AbelianVariety2 k, IsSemiabelian2 (.mk B.toOver)
 
-def PointedCurveExistence : Prop := ∀ g, ∃ (K : IntermediateField ℚ (AlgebraicClosure ℚ)) (_ : NumberField K) (A : AbelianVariety2 K)
+def SemistableNeronModelsInEveryDimension : Prop := ∀ g, ∃ (K : IntermediateField ℚ (AlgebraicClosure ℚ)) (_ : NumberField K) (A : AbelianVariety2 K)
   (𝒩 : ImportedSmoothModel A (𝓞 K)), A.dim = g ∧ 𝒩.IsNeron2 ∧ HasSemiabelianReduction2 𝒩
 
 end ArithmeticCore.AbelianHeights2.ArtinSchreier

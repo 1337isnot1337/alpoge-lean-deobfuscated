@@ -49,7 +49,7 @@ theorem reduce_range_and_grid {δ R : ℝ} :
     (IsBoundedBy y R → IsBoundedBy (h.restrictValue p y) R) ∧ (IsDiscreteBounded y δ R → IsDiscreteBounded (h.restrictValue p y) δ R) := by
   exact PrimeCoordinates.map_preserves_bounds_and_grid (h.res p).red (fun S => (h.res p).dim_red S) (h.res p).red_top
 
-theorem reduce_filtration_of_adapted (x : PartitionPath CoordSlot) (hx : x.IsAdapted2) : h.restrictValue p (h.W.F x) = (h.A.res p.1.P).F x := by
+theorem reduce_filtration_of_adapted (x : PartitionPath CoordSlot) (hx : x.IsFinitelyAdapted) : h.restrictValue p (h.W.F x) = (h.A.res p.1.P).F x := by
   apply Filtration2.ext; funext a
   simp only [LocalExpansionData.restrictValue, ReductionData6.restrictValue, Filtration2.step_map]
   rw [h.filtrationStep x a hx, h.approx9, h.primeEmbedSpec p.1.P p.2 p.1.ι, ← h.A.reduce_filtration_of_adapted p.1.P hx, ArithmeticModel.step_reduce]

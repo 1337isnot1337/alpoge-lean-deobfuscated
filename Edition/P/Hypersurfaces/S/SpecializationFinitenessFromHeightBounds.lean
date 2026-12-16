@@ -15,7 +15,7 @@ theorem specialization_of_height_finiteness : ImportedLogarithmicSpecialAck.Fini
   rcases p.eq_zero_or_pos with rfl | p0
   · exact ⟨1, fun a => a.elim0, by simp, fun a => a.elim0, fun _ _ _ _ _ => Set.subsingleton_of_subsingleton.finite⟩
   obtain ⟨Y, Δ, j, π, hPiNeZero, hπ, baseIndicator, alt, one_le_valuation_unit_div_pow, -⟩ := gammaOrbit K ι s x ψ gaussValuation chartReciprocalCoord
-  obtain ⟨e, q, c, c0, hq⟩ := hXLe2.forms2 Y.x_zero Y.auxProof fun i => f * one2 τ i
+  obtain ⟨e, q, c, c0, hq⟩ := hXLe2.forms2 Y.x_zero Y.coordinatesGenerateField fun i => f * one2 τ i
   obtain ⟨G, g, -, hgSpec, h⟩ := hBoundsPull ℚ K Y Δ p m e τ _ q c ⟨∅, eq_top_iff.2 fun a _ => IntermediateField.algebraMap_mem _ a⟩ (hXLe2.eval2 hMulEqZeroOfRange baseIndicator alt p0 ind hIsometryModFour fr) c0 hq
   obtain ⟨u, w, u0, hw, t⟩ := hXLe2.pull hPiNeZero hπ c0 hIsometryModFour (fun i => (hq i).2) hgSpec
   refine ⟨u, w, u0, hw, fun F _ _ T fg => (h F T fg).subset ?_⟩

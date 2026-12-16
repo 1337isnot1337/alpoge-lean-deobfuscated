@@ -6,7 +6,7 @@ derivation, and a ramification inequality for embeddings.
 
 import P.AdditionalResults.P.PlaceRestrictionAndProductFormula
 
-namespace E291425
+namespace ArithmeticBackground
 open IntermediateField
 variable {k Φ E L : Type} [Field k] [IsAlgClosed k] [CharZero k] [Field Φ] [Algebra k Φ] [OneVariableFunctionField k Φ]
   [Field E] [Algebra k E] [OneVariableFunctionField k E] [Field L] [Algebra k L] [OneVariableFunctionField k L]
@@ -345,4 +345,4 @@ theorem exists_canonical_degree_formula : ∃ (t : Φ) (C : Finset k) (S : Finse
   simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
   ring
 
-end E291425
+end ArithmeticBackground

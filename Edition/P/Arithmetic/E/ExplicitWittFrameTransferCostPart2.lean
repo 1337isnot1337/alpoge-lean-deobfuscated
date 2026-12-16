@@ -242,11 +242,11 @@ theorem weighted_frame_bound_of_simple_roots (spanLaws : weightedSpanLawsStateme
     rcases l with j | i
     · simp [Y, x, constantAndTeichmullerFamily, proj_teichmuller, t, st]
     · exact hProjZ i a
-  have htrace := weighted_eval_sum_mem_filtration spanLaws spanBound hn r t (fun a => (T.f670928 a).coeff 0) (.inl 0)
+  have htrace := weighted_eval_sum_mem_filtration spanLaws spanBound hn r t (fun a => (T.pointScale a).coeff 0) (.inl 0)
     (fun a => WittVector.one_coeff_zero p Ω) (fun j m => by
       obtain ⟨l, hl⟩ := hRangeSub3 (Or.inr (Or.inr (Or.inl ⟨j, m, rfl⟩)))
       have hMapProdConstCoeff : (∏ a, (X - C (T.auxCoord2 j a))).map WittVector.constantCoeff =
-          ∏ a, (X - C ((T.f670928 a).coeff 0 * t j a)) := by
+          ∏ a, (X - C ((T.pointScale a).coeff 0 * t j a)) := by
         rw [Polynomial.map_prod]
         refine Finset.prod_congr rfl fun a _ => ?_
         rw [Polynomial.map_sub, map_X, map_C]
@@ -254,7 +254,7 @@ theorem weighted_frame_bound_of_simple_roots (spanLaws : weightedSpanLawsStateme
       rw [← hMapProdConstCoeff, coeff_map, ← hl]
       exact coeff_zero_mem_evaluated_filtration hn ((spanLaws p K n _ _ r).2.2.2.1 l)) (fun μ hμ => by
       obtain ⟨l, hl⟩ := hRangeSub3 (Or.inr (Or.inr (Or.inr ⟨μ, hμ, rfl⟩)))
-      have h : ∑ a, ∏ j, ((T.f670928 a).coeff 0 * t j a) ^ μ j =
+      have h : ∑ a, ∏ j, ((T.pointScale a).coeff 0 * t j a) ^ μ j =
           WittVector.constantCoeff (∑ a, ∏ j, T.auxCoord2 j a ^ μ j) := by
         rw [map_sum]
         refine Finset.sum_congr rfl fun a _ => ?_
@@ -267,22 +267,22 @@ theorem weighted_frame_bound_of_simple_roots (spanLaws : weightedSpanLawsStateme
   obtain ⟨l₀, hl₀⟩ := hRangeSub3 (Or.inl rfl)
   have hCoeffPowMem := pow_mem_scaled_span spanLaws (coeff_zero_mem_evaluated_filtration hn ((spanLaws p K n _ _ r).2.2.2.1 l₀)) q
   rw [cast_pow_mul_reciprocal_eq_one, hl₀] at hCoeffPowMem
-  refine ⟨T.binaryEncode.coeff 0 ^ q * ∑ a, (T.f670928 a).coeff 0 ^ (q * k₂) * ev K _ x preimagePoly a,
+  refine ⟨T.binaryEncode.coeff 0 ^ q * ∑ a, (T.pointScale a).coeff 0 ^ (q * k₂) * ev K _ x preimagePoly a,
     mem_evaluated_filtration_of_le spanLaws ((spanLaws p K n _ _ r).2.2.1 _ _ _ _ hCoeffPowMem htrace) (by push_cast; linarith), ?_⟩
   have hbe : ∀ a, (T.be a).coeff 0 = (T.coeff12 a).coeff 0 * T.β.coeff 0 * constCoeff ^ ((c₂ + 1) * integerShift + 1) := fun a => by
     rw [← (hWithin.2.1 a), WittVector.mul_coeff_zero, WittVector.mul_coeff_zero, coeff_zero_pow9]
-  have hConstCoeffEq : constCoeff = T.binaryEncode.coeff 0 * ∑ a, (T.f670928 a).coeff 0 ^ k₂ := by
+  have hConstCoeffEq : constCoeff = T.binaryEncode.coeff 0 * ∑ a, (T.pointScale a).coeff 0 ^ k₂ := by
     have h := congrArg WittVector.constantCoeff hWithin.2.2
     simp only [map_mul, map_sum, map_pow] at h
     exact h.symm
   have key : ∀ a, c₀ = T.β.coeff 0 ^ q * constCoeff ^ q * ev K _ x preimagePoly a := fun a => by
     rw [hEvalPreimage a, hc₀ a, hbe a]
     ring
-  have hSumPowEq : (∑ a, (T.f670928 a).coeff 0 ^ k₂) ^ q = ∑ a, (T.f670928 a).coeff 0 ^ (q * k₂) := by
+  have hSumPowEq : (∑ a, (T.pointScale a).coeff 0 ^ k₂) ^ q = ∑ a, (T.pointScale a).coeff 0 ^ (q * k₂) := by
     rw [hq, sum_pow_char_pow]
     exact Finset.sum_congr rfl fun a _ => by rw [← pow_mul, mul_comm]
   apply mul_right_cancel₀ (pow_ne_zero q hvp)
-  rw [show c₀ * constCoeff ^ q = c₀ * (T.binaryEncode.coeff 0 ^ q * ∑ a, (T.f670928 a).coeff 0 ^ (q * k₂)) by
+  rw [show c₀ * constCoeff ^ q = c₀ * (T.binaryEncode.coeff 0 ^ q * ∑ a, (T.pointScale a).coeff 0 ^ (q * k₂)) by
     rw [hConstCoeffEq, mul_pow, hSumPowEq]]
   simp only [Finset.mul_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun a _ => ?_

@@ -1,7 +1,7 @@
 /- Reading edition
-Uses partial fractions over pairwise coprime moduli to approximate rationals and reals by
-bounded sums k_i/q_i up to an integer. Transfers this into controlled approximation
-statements for tensor valuations.
+Decomposes c / ∏ q_i as ∑ k_i / q_i + n with |k_i| ≤ q_i for pairwise coprime
+positive moduli and approximates any real θ within 1 / ∏ q_i. Lifts congruent
+mod-q_i approximations of an integral tensor with |x| ≤ δ ∏ q_i to ControlledApprox.
 -/
 
 module
@@ -17,7 +17,7 @@ namespace AuxiliaryTheory
 namespace TensorPowerBounds
 
 theorem rat_partial_fraction_bounded {ι : Type} (S : Finset ι) (q : ι → ℕ) (hq : ∀ i ∈ S, 0 < q i)
-    (hRouting3 : (S : Set ι).Pairwise fun i j => (q i).Coprime (q j)) (c : ℤ) :
+    (hCoprime : (S : Set ι).Pairwise fun i j => (q i).Coprime (q j)) (c : ℤ) :
     ∃ (k : ι → ℤ) (n : ℤ), (∀ i ∈ S, |k i| ≤ q i) ∧ (c : ℚ) / ∏ i ∈ S, (q i : ℚ) = ∑ i ∈ S, (k i : ℚ) / q i + n := by
   classical
   induction S using Finset.induction_on generalizing c with
@@ -26,9 +26,9 @@ theorem rat_partial_fraction_bounded {ι : Type} (S : Finset ι) (q : ι → ℕ
     have hQJPos : 0 < q j := hq j (mem_insert_self ..)
     have hQPosOnS : ∀ i ∈ S, 0 < q i := fun i hi => hq i (mem_insert_of_mem hi)
     have hcop : (q j).Coprime (∏ i ∈ S, q i) := Nat.Coprime.prod_right fun i hi =>
-      hRouting3 (by simp) (by simp [hi]) (ne_of_mem_of_not_mem hi hj).symm
+      hCoprime (by simp) (by simp [hi]) (ne_of_mem_of_not_mem hi hj).symm
     obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.2 hcop
-    obtain ⟨k, n, hk, hsum⟩ := ih hQPosOnS (hRouting3.mono (by simp)) (c * u)
+    obtain ⟨k, n, hk, hsum⟩ := ih hQPosOnS (hCoprime.mono (by simp)) (c * u)
     refine ⟨Function.update k j (c * v % q j), n + c * v / q j, fun i hi => ?_, ?_⟩
     · rcases mem_insert.1 hi with rfl | hi
       · rw [Function.update_self, abs_of_nonneg (Int.emod_nonneg _ (by positivity))]
@@ -48,11 +48,11 @@ theorem rat_partial_fraction_bounded {ι : Type} (S : Finset ι) (q : ι → ℕ
       linear_combination -c * huv'
 
 theorem real_simultaneous_approx_coprime {ι : Type} (S : Finset ι) (q : ι → ℕ) (hq : ∀ i ∈ S, 0 < q i)
-    (hRouting3 : (S : Set ι).Pairwise fun i j => (q i).Coprime (q j)) (θ : ℝ) :
+    (hCoprime : (S : Set ι).Pairwise fun i j => (q i).Coprime (q j)) (θ : ℝ) :
     ∃ (k : ι → ℤ) (n : ℤ), (∀ i ∈ S, |k i| ≤ q i) ∧
       |θ - ∑ i ∈ S, (k i : ℝ) / q i - n| * ∏ i ∈ S, (q i : ℝ) ≤ 1 := by
   have hQ : 0 < ∏ i ∈ S, (q i : ℝ) := prod_pos fun i hi => Nat.cast_pos.2 (hq i hi)
-  obtain ⟨k, n, hk, hsum⟩ := rat_partial_fraction_bounded S q hq hRouting3 ⌊θ * ∏ i ∈ S, (q i : ℝ)⌋
+  obtain ⟨k, n, hk, hsum⟩ := rat_partial_fraction_bounded S q hq hCoprime ⌊θ * ∏ i ∈ S, (q i : ℝ)⌋
   refine ⟨k, n, hk, ?_⟩
   have hsum' : (⌊θ * ∏ i ∈ S, (q i : ℝ)⌋ : ℝ) / ∏ i ∈ S, (q i : ℝ) = ∑ i ∈ S, (k i : ℝ) / q i + n := by
     exact_mod_cast congrArg (Rat.cast : ℚ → ℝ) hsum
@@ -86,11 +86,11 @@ theorem TensorValuation.ControlledApprox.of_congruent_bounded {w : (∀ v, X v) 
     · exact (F.smul h0 w y).le
 
 theorem TensorValuation.ControlledApprox.of_coprime_family {ι : Type} (S : Finset ι) {q : ι → ℕ} (hq : ∀ i ∈ S, 0 < q i)
-    (hRouting3 : (S : Set ι).Pairwise fun i j => (q i).Coprime (q j)) {w : ι → (∀ v, X v) → ℚ} (hx : Integral x)
+    (hCoprime : (S : Set ι).Pairwise fun i j => (q i).Coprime (q j)) {w : ι → (∀ v, X v) → ℚ} (hx : Integral x)
     (hw : ∀ i ∈ S, ∀ z, ∃ n : ℤ, x z - w i z = q i * n) (hh : ∀ i ∈ S, ∀ z, |(w i z : ℝ)| ≤ h) (hs0 : 0 ≤ s)
     (hs : ∀ i ∈ S, F.val (mkLabeled (w i) y) ≤ s) (hδ : ∀ z, |(x z : ℝ)| ≤ δ * ∏ i ∈ S, (q i : ℝ)) (θ : ℝ) :
     F.ControlledApprox x y θ δ (#S * h) (s + F.g y * Real.log #S) := by
-  obtain ⟨k, n, hk, hθ⟩ := TensorPowerBounds.real_simultaneous_approx_coprime S q hq hRouting3 θ
+  obtain ⟨k, n, hk, hθ⟩ := TensorPowerBounds.real_simultaneous_approx_coprime S q hq hCoprime θ
   choose m hm using hx
   have hQ : 0 < ∏ i ∈ S, (q i : ℝ) := prod_pos fun i hi => Nat.cast_pos.2 (hq i hi)
   have key := TensorValuation.ControlledApprox.sum2 (F := F) (x := x) (θ := θ) (acc := δ) (Z₀ := fun z => n * m z)

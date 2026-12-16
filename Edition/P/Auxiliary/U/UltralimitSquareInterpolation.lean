@@ -1,7 +1,7 @@
 /- Reading edition
-Builds ultralimits of geodesic valuations and interpolates a square bilinearly from four
-corner points, rescaling coordinates from [−R,R] to [0,1], and shows interpolated
-distances converge to Euclidean distances when diagonals are nearly maximal.
+Builds geodesic valuation ultralimits and rescales [-R,R]^2 to [0,1]^2 for square
+interpolation from (±R,±R). For off-diagonal-short maps and points in [-R,R]^2, proves
+an L1 bound, Euclidean distance at diagonal sum ≥4√2 R, and hyperfilter convergence.
 -/
 
 module
@@ -86,7 +86,7 @@ theorem corner_injective {i j i' j' : Bool} (h : c i j = c i' j') : i = i' ∧ j
   · cases i <;> cases i' <;> simp at h0 ⊢ <;> linarith
   · cases j <;> cases j' <;> simp at h1 ⊢ <;> linarith
 
-theorem IsShortOffDiagonal.gridCorner {G : GeodesicValuation P} {ι : Λ → P} (h : IsShortOffDiagonal pos c G ι) (i j : Bool) {p : Λ} (hp : p ≠ c (!i) (!j)) :
+theorem IsShortOffDiagonal.dist_corner_le {G : GeodesicValuation P} {ι : Λ → P} (h : IsShortOffDiagonal pos c G ι) (i j : Bool) {p : Λ} (hp : p ≠ c (!i) (!j)) :
     G.d (ι (c i j)) (ι p) ≤ dist (pos (c i j)) (pos p) := by
   refine h _ _ fun i' j' he => hp ?_
   obtain ⟨rfl, rfl⟩ := corner_injective hR hc (congrArg Prod.fst he)
@@ -97,9 +97,9 @@ theorem dist_corner_sq (i j : Bool) (a : EuclideanPlane) : dist (pos (c i j)) a 
   rw [dist_sq_rescale hR, hc]
   cases i <;> cases j <;> simp [rescaleUnit_self hR, rescaleUnit_neg]
 
-theorem IsShortOffDiagonal.homogeneous_vanish_of_generic {G : GeodesicValuation P} {ι : Λ → P} (h : IsShortOffDiagonal pos c G ι) {i j i' j' : Bool} (hij : (i == i') ≠ (j == j')) :
+theorem IsShortOffDiagonal.dist_side_le {G : GeodesicValuation P} {ι : Λ → P} (h : IsShortOffDiagonal pos c G ι) {i j i' j' : Bool} (hij : (i == i') ≠ (j == j')) :
     G.d (ι (c i j)) (ι (c i' j')) ≤ 2 * R := by
-  refine (h.gridCorner hR hc i j fun he => hij ?_).trans (le_of_sq_le_sq ?_ (by positivity))
+  refine (h.dist_corner_le hR hc i j fun he => hij ?_).trans (le_of_sq_le_sq ?_ (by positivity))
   · obtain ⟨rfl, rfl⟩ := corner_injective hR hc he
     cases i <;> cases j <;> rfl
   · rw [dist_corner_sq hR hc, hc]
@@ -108,8 +108,8 @@ theorem IsShortOffDiagonal.homogeneous_vanish_of_generic {G : GeodesicValuation 
 theorem IsShortOffDiagonal.squareInterp_dist_le_l1 {G : GeodesicValuation P} {ι : Λ → P} (h : IsShortOffDiagonal pos c G ι) {a a' : EuclideanPlane} (ha : ∀ i, |a i| ≤ R)
     (ha' : ∀ i, |a' i| ≤ R) :
     G.d (squareInterp G (fun i j => ι (c i j)) R a) (squareInterp G (fun i j => ι (c i j)) R a') ≤ |a 0 - a' 0| + |a 1 - a' 1| := by
-  refine (dist_squareInterp_le_l1 (L := 2 * R) (h.homogeneous_vanish_of_generic hR hc (by simp)) (h.homogeneous_vanish_of_generic hR hc (by simp)) (h.homogeneous_vanish_of_generic hR hc (by simp))
-    (h.homogeneous_vanish_of_generic hR hc (by simp)) (rescaleUnit_mem_Icc hR (ha 0)) (rescaleUnit_mem_Icc hR (ha 1)) (rescaleUnit_mem_Icc hR (ha' 0))
+  refine (dist_squareInterp_le_l1 (L := 2 * R) (h.dist_side_le hR hc (by simp)) (h.dist_side_le hR hc (by simp)) (h.dist_side_le hR hc (by simp))
+    (h.dist_side_le hR hc (by simp)) (rescaleUnit_mem_Icc hR (ha 0)) (rescaleUnit_mem_Icc hR (ha 1)) (rescaleUnit_mem_Icc hR (ha' 0))
     (rescaleUnit_mem_Icc hR (ha' 1))).trans_eq ?_
   rw [← rescaleUnit_sub_mul hR (a 0), ← rescaleUnit_sub_mul hR (a 1), abs_mul _ (2 * R), abs_mul _ (2 * R),
     abs_of_pos (show 0 < 2 * R by positivity)]
@@ -119,18 +119,18 @@ theorem IsShortOffDiagonal.squareInterp_dist_eq_of_long_diagonals {G : GeodesicV
     {a : EuclideanPlane} (ha : ∀ i, |a i| ≤ R) {p : Λ} (hp : ∀ i, |pos p i| ≤ R) :
     G.d (squareInterp G (fun i j => ι (c i j)) R a) (ι p) = dist a (pos p) := by
   have sq : IsMetricSquare G.toTensorValuation (2 * R) (ι (c false false)) (ι (c true false)) (ι (c true true)) (ι (c false true)) :=
-    square_of_diagonal_sum_ge _ (h.homogeneous_vanish_of_generic hR hc (by simp)) (h.homogeneous_vanish_of_generic hR hc (by simp)) (h.homogeneous_vanish_of_generic hR hc (by simp))
-      (h.homogeneous_vanish_of_generic hR hc (by simp)) (by rw [G.d_comm (ι (c false false))]; linarith)
+    square_of_diagonal_sum_ge _ (h.dist_side_le hR hc (by simp)) (h.dist_side_le hR hc (by simp)) (h.dist_side_le hR hc (by simp))
+      (h.dist_side_le hR hc (by simp)) (by rw [G.d_comm (ι (c false false))]; linarith)
   have hDistSqLe : ∀ i j, G.d (ι (c i j)) (ι p) ^ 2 ≤ (2 * R) ^ 2 *
       (((if i then 1 else 0) - rescaleUnit R (pos p 0)) ^ 2 + ((if j then 1 else 0) - rescaleUnit R (pos p 1)) ^ 2) := fun i j => by
     by_cases he : p = c (!i) (!j)
     · have diag : G.d (ι (c i j)) (ι (c (!i) (!j))) ^ 2 = 2 * (2 * R) ^ 2 := by
         cases i <;> cases j
-        exacts [sq.ac, G.d_comm _ _ ▸ sq.rowSchedule, sq.rowSchedule, G.d_comm _ _ ▸ sq.ac]
+        exacts [sq.ac, G.d_comm _ _ ▸ sq.bd, sq.bd, G.d_comm _ _ ▸ sq.ac]
       rw [he, diag, hc]
       cases i <;> cases j <;> simp [rescaleUnit_self hR, rescaleUnit_neg] <;> linarith
     · rw [← dist_corner_sq hR hc]
-      exact pow_le_pow_left₀ (G.d_nonneg _ _) (h.gridCorner hR hc i j he) 2
+      exact pow_le_pow_left₀ (G.d_nonneg _ _) (h.dist_corner_le hR hc i j he) 2
   refine (sq_eq_sq₀ (G.d_nonneg _ _) dist_nonneg).1 ?_
   rw [dist_sq_rescale hR]
   exact sq.dist_squareInterp_sq_eq ⟨by simpa using hDistSqLe false false, by simpa using hDistSqLe true false, by simpa using hDistSqLe true true,
@@ -140,11 +140,11 @@ theorem IsShortOffDiagonal.bound {G : GeodesicValuation P} {ι : Λ → P} (h : 
     G.d (ι (c false false)) (ι p) ≤ dist (pos (c false false)) (pos p) + 4 * R := by
   by_cases he : p = c true true
   · have := G.d_triangle (ι (c false false)) (ι (c true false)) (ι (c true true))
-    have h₁ := h.homogeneous_vanish_of_generic hR hc (i := false) (j := false) (i' := true) (j' := false) (by simp)
-    have h₂ := h.homogeneous_vanish_of_generic hR hc (i := true) (j := false) (i' := true) (j' := true) (by simp)
+    have h₁ := h.dist_side_le hR hc (i := false) (j := false) (i' := true) (j' := false) (by simp)
+    have h₂ := h.dist_side_le hR hc (i := true) (j := false) (i' := true) (j' := true) (by simp)
     rw [he]
     linarith [dist_nonneg (x := pos (c false false)) (y := pos (c true true))]
-  · linarith [h.gridCorner hR hc false false he]
+  · linarith [h.dist_corner_le hR hc false false he]
 
 theorem tendsto_squareInterp_dist {P : ℕ → Type} (G : ∀ n, GeodesicValuation (P n)) (ι : ∀ n, Λ → P n) (h : ∀ n, IsShortOffDiagonal pos c (G n) (ι n))
     (hd : ∀ n : ℕ, 4 * √2 * R - 1 / (n + 1) ≤

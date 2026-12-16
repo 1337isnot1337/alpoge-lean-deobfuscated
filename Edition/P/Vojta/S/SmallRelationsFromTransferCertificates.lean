@@ -32,12 +32,12 @@ private lemma val_ne_zero_of_unit2 (z : RationalPoint2 K F) {y : K} (hy : y ≠ 
 
 end Values
 
-private lemma logJacobianDet_eq_logJacobian2 (P : Pair) (u : Fin P.n → P.K) : logJacobianDet P.shiftDerivation u = P.logJacobian2 u := by
+private lemma logJacobianDet_eq_logJacobian2 (P : Pair) (u : Fin P.n → P.K) : logJacobianDet P.basisOfQDerivations u = P.logJacobian2 u := by
   rw [logJacobianDet, Pair.logJacobian2, ← Matrix.det_transpose]; rfl
 
 private lemma top_fg (P : Pair) : (⊤ : IntermediateField ℚ P.K).FG := by
   classical
-  exact ⟨Finset.univ.image P.x, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, P.auxProof]⟩
+  exact ⟨Finset.univ.image P.x, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, P.coordinatesGenerateField]⟩
 
 private lemma place_log_sum_one_of_is_empty {F B ι : Type} [Field F] [NumberField F] [IsEmpty ι] (u : B → ι → F)
     (a : InfinitePlace F → B) (b : FinitePlace F → B) : placeLogSum (fun _ => (1 : F)) u a b = 0 := by
@@ -88,8 +88,8 @@ theorem small_relation_of_transfer : SmallRelationFromTransfer := by
   intro hSetup coordinate compare contraction 𝒟 gate P 𝒰 ε hε γ _ X c ι T₀ hκ hT hgen
   classical
   obtain ⟨placeParameterSpace, C0, hCNonneg, hRBound⟩ := hSetup P.K (Fin (P.M + 1)) P.x (Finset.univ.image 𝒰.gen)
-    (fun f _ => by rw [P.auxProof]; exact IntermediateField.mem_top)
-  obtain ⟨ψ, Sc, Gc, N, hNBound, -, -, hcon⟩ := contraction X P.K (top_fg P) ι P.n P.shiftDerivation T₀ hT 𝒰.B 𝒰.u 𝒰.ne_zero
+    (fun f _ => by rw [P.coordinatesGenerateField]; exact IntermediateField.mem_top)
+  obtain ⟨ψ, Sc, Gc, N, hNBound, -, -, hcon⟩ := contraction X P.K (top_fg P) ι P.n P.basisOfQDerivations T₀ hT 𝒰.B 𝒰.u 𝒰.ne_zero
     (fun a => by rw [logJacobianDet_eq_logJacobian2]; exact 𝒰.jacobian_det_ne_zero2 a)
   obtain ⟨extraSet, Gg, hGate2, hg⟩ := exists_vanishing_aux_polynomial 𝒟 gate P 𝒰 X ι
   obtain ⟨finiteGens, C1, hC1Nonneg, hR1⟩ := hSetup X.K γ c (Sc ∪ extraSet) (fun f hf => by
@@ -148,7 +148,7 @@ theorem small_relation_of_transfer : SmallRelationFromTransfer := by
     (fun k => z.val k) (z.val ψ) N (hcon F z hGcMem).1 (fun β => hValNeZero _ (hLogJacMem β) (𝒰.jacobian_det_ne_zero2 β))
     (fun β i => hValNeZero _ (hUMem β i) (𝒰.ne_zero β i)) (fun w μ hμ hk β => by
       obtain ⟨e', hEMem, h1, h3⟩ := (hcon F z hGcMem).2 w μ hμ (fun y hy => hk ⟨y, hy⟩) β
-      have hj : z.val (ι (logJacobianDet P.shiftDerivation (𝒰.u β))) = z₀.val (P.logJacobian2 (𝒰.u β)) := by
+      have hj : z.val (ι (logJacobianDet P.basisOfQDerivations (𝒰.u β))) = z₀.val (P.logJacobian2 (𝒰.u β)) := by
         rw [logJacobianDet_eq_logJacobian2]; exact hValCompat (Sum.inr (Sum.inr β))
       refine ⟨⟨(β, e'), fun h0 => hEMem (by rw [h0, val_zero2])⟩,
         fun i' => ⟨e' i', hValCompat (Sum.inr (Sum.inl (β, e' i')))⟩, ?_, ?_⟩

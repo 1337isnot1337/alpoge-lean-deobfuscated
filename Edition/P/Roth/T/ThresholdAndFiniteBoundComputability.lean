@@ -238,21 +238,21 @@ private theorem computable_threshold_of
     {A : ℕ → ℕ → ℕ → ℕ → ℕ} {C : ℕ → ℕ → ℕ}
     (hA : Computable fun q : ℕ × ℕ × ℕ × ℕ => A q.1 q.2.1 q.2.2.1 q.2.2.2)
     (hC : Computable fun q : ℕ × ℕ => C q.1 q.2) {k H : α → ℕ} (hk : Computable k)
-    (hH : Computable H) : Computable fun a => zeroIndexBound A C (k a) (H a) := by
+    (hH : Computable H) : Computable fun a => eventualNonnegativityBound A C (k a) (H a) := by
   have hComputable23 : Computable fun p : α × ℕ => torsionBound2 p.2 *
       ((Finset.range (k p.1 + 1)).sup (fun n => recursiveLayerBound A n p.2
         (rootHeightBound (k p.1) (H p.1) p.2) (C (k p.1) p.2 * (1 + k p.1 * H p.1))) + 1) :=
     computable_nat_mul2 (computable_torsion_bound .snd)
       (computable_nat_add2 (computable_finset_range_sup (computable_nat_add2 (hk.comp .fst)
         (.const 1)) (computable_step_sum_height_param hA hC hk hH)) (.const 1))
-  unfold zeroIndexBound
+  unfold eventualNonnegativityBound
   exact computable_finset_range_sup (computable_nat_add2 (computable_nat_factorial6 hk) (.const 1)) hComputable23
 
 private theorem computable_finite_of
     {A : ℕ → ℕ → ℕ → ℕ → ℕ} {C : ℕ → ℕ → ℕ}
     (hA : Computable fun q : ℕ × ℕ × ℕ × ℕ => A q.1 q.2.1 q.2.2.1 q.2.2.2)
     (hC : Computable fun q : ℕ × ℕ => C q.1 q.2) {k H : α → ℕ} (hk : Computable k)
-    (hH : Computable H) : Computable fun a => totalZeroBound A C (k a) (H a) := by
+    (hH : Computable H) : Computable fun a => finiteNonnegativityTestBound A C (k a) (H a) := by
   have hComputable : Computable fun p : (α × ℕ) × ℕ => recursiveLayerBound A p.2 p.1.2
       (rootHeightBound (k p.1.1) (H p.1.1) p.1.2) (C (k p.1.1) p.1.2 * (1 + k p.1.1 * H p.1.1)) +
       dominantRootBound p.2 p.1.2 (rootHeightBound (k p.1.1) (H p.1.1) p.1.2) := by
@@ -270,7 +270,7 @@ private theorem computable_finite_of
     computable_nat_mul2 (computable_torsion_bound .snd)
       (computable_nat_add2 (computable_finset_range_sup (computable_nat_add2 (hk.comp .fst)
         (.const 1)) hComputable) (.const 1))
-  unfold totalZeroBound
+  unfold finiteNonnegativityTestBound
   exact computable_finset_range_sup (computable_nat_add2 (computable_nat_factorial6 hk) (.const 1)) hComputable23
 
 theorem computable_threshold_and_finite : ThresholdAndFiniteComputableSpec := by

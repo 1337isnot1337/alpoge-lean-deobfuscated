@@ -37,7 +37,7 @@ theorem mono (h : SumHeightRestricts J H S T) (hIndexJ : J ≤ J') (hH : H ≤ H
   obtain ⟨n, R, hn, hS, hR⟩ := h
   exact ⟨n, R, hn.trans hIndexJ, hS, fun t => ⟨(hR t).1.mono hH, fun x => ((hR t).2 x).trans hH⟩⟩
 
-theorem intRestricts_trans (h : SumHeightRestricts J H S T) (h' : HeightRestricts H' T U) : SumHeightRestricts J (H * H') S U := by
+theorem trans_height_restriction (h : SumHeightRestricts J H S T) (h' : HeightRestricts H' T U) : SumHeightRestricts J (H * H') S U := by
   obtain ⟨n, R, hn, hS, hR⟩ := h
   refine ⟨n, R, hn, hS, fun t => ⟨(hR t).1.trans h', fun x => ?_⟩⟩
   exact ((hR t).2 x).trans (le_mul_of_one_le_right ((abs_nonneg _).trans ((hR t).2 x)) h'.one_le_height)
@@ -50,7 +50,7 @@ theorem sub2 (h : SumHeightRestricts J H T U) (g : ∀ v, X v → Y v) (hS : ∀
     SumHeightRestricts J H S U := by
   obtain ⟨n, R, hn, rfl, hR⟩ := h
   refine ⟨n, fun t x => R t fun v => g v (x v), hn, funext fun x => by simp [hS, Finset.sum_apply],
-    fun t => ⟨(IntRestricts.sub' g fun _ => rfl).intRestricts_trans (hR t).1, fun x => (hR t).2 _⟩⟩
+    fun t => ⟨(IntRestricts.sub' g fun _ => rfl).trans_height_restriction (hR t).1, fun x => (hR t).2 _⟩⟩
 
 protected theorem bigTensor {ι : Type} [Fintype ι] [DecidableEq ι] {X Y : ι → V → Type}
     [∀ i v, Fintype (X i v)] [∀ i v, Fintype (Y i v)] {S : ∀ i, (∀ v, X i v) → ℚ}

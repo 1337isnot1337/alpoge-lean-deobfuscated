@@ -8,7 +8,7 @@ import P.NumberFields.C.CoordinateAndColumnTorusRenamingPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace CoordinateFiltrationRenaming
@@ -39,7 +39,7 @@ theorem coordinate_filtration_renaming : CoordinateFiltrationRenaming := by
   intro p _ _ W _ D S U lam m ι l _ _ ok
   set E := coordForm ι (basisVector l : LevelVector p m)
   set I₀ := initialCoordSet (p ^ (m + 1)) ι l
-  set B := coneSum (Finset.range l) fun k => S.co (indicatorWeight U) lam (m + 1) (coordForm ι (basisVector k : LevelVector p m))
+  set B := coneSum (Finset.range l) fun k => S.co (identityIndicatorWeight U) lam (m + 1) (coordForm ι (basisVector k : LevelVector p m))
   have hCoeffMem := co_mem S ok.pf (nondegenerate_basis (ι := ι) (m := m) l) lam
   have hDependsSingle : DependsOn E ({pairIndex p m ι l} : Finset CoordSlot) := basis_form_dependsOn_of_mem (Finset.mem_singleton_self _)
   have hCoeffFamilySpec := box_sum_polar_fixed_initial (fun k => co_mem S ok.pf (nondegenerate_basis (ι := ι) (m := m) k) lam) l
@@ -60,9 +60,9 @@ theorem coordinate_filtration_renaming : CoordinateFiltrationRenaming := by
   rw [zero_box, zero_box] at swap
   have range : (Finset.range (l + 1)).erase l = Finset.range l := by
     rw [Finset.range_add_one, Finset.erase_insert Finset.notMem_range_self]
-  have eq : S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p m) l) =
-      S.co (indicatorWeight U) lam (m + 1) E ⊞₂ lam • indexElement W {pairIndex p m ι l} := by
-    rw [S.extendedRep_eq ok (d := l + 1) fun k hk => basis_vector_mem_hyp_one_of_lt hk, hyp_inf_low_succ_eq_low, Scheme2.tailPart,
+  have eq : S.extendedRep (identityIndicatorWeight U) lam ι (hyp (1 : LinearGroup p m) l) =
+      S.co (identityIndicatorWeight U) lam (m + 1) E ⊞₂ lam • indexElement W {pairIndex p m ι l} := by
+    rw [S.extendedRep_eq ok (d := l + 1) fun k hk => basis_vector_mem_hyp_one_of_lt hk, hyp_inf_low_succ_eq_low, WindowWeightScheme.tailPart,
       S.sum_co_split_erase ok (Nat.lt_succ_self l), range,
       box_assoc_smul_index_element hFirstSupported ((supported_on_closed_subcone _).1.box _ hInitialSupported _ hSecondSupported), swap, low_box_complement_eq_partition S ok.pf ok.le l,
       ← box_assoc_smul_index_element hInitialSupported ((supported_on_closed_subcone _).1.smul lam _ hPartitionSupported), ← smul_box, indexElement_eq_box_union hSingletonDisjoint, ← union]

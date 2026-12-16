@@ -42,7 +42,7 @@ theorem is_transcendence_basis_of_pair_bounded {g : ℕ} (P : Pair) (T : Fin P.n
   have hle : IntermediateField.adjoin ℚ (Set.range P.x) ≤ E.restrictScalars ℚ :=
     IntermediateField.adjoin_le_iff.2 (IntermediateField.subset_adjoin L _)
   refine ⟨fun z => ?_⟩
-  have hz : z ∈ E := (IntermediateField.mem_restrictScalars ℚ).1 (hle (P.auxProof ▸ IntermediateField.mem_top))
+  have hz : z ∈ E := (IntermediateField.mem_restrictScalars ℚ).1 (hle (P.coordinatesGenerateField ▸ IntermediateField.mem_top))
   exact (hE.isAlgebraic ⟨z, hz⟩).algHom E.val
 
 theorem sum_smul_derivation_apply {n : ℕ} (c : Fin n → K) (D : Fin n → Derivation ℚ K K) (z : K) :

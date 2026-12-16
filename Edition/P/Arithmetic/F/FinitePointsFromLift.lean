@@ -55,11 +55,11 @@ theorem transcendental_specialization_of_extension (h : HypLift) : IsAdmissibleE
       change ((Matrix.of p').det.coeff i : K) * (p.det.coeff i)⁻¹ = 1
       rw [e2, mul_inv_cancel₀ c0]
     exact (IsLocalRing.notMem_maximalIdeal.2 hu) ((IsLocalRing.residue_eq_zero_iff _).1 e1)
-  have hBetaMem : ∀ a, ∃ c : ℕ, β a ∈ combinedStageValue (c • (principalDivisorOfFunction K f)⁻) := fun a =>
+  have hBetaMem : ∀ a, ∃ c : ℕ, β a ∈ riemannRochSpace (c • (principalDivisorOfFunction K f)⁻) := fun a =>
     exists_multiple_pole_bound hfNe ((hClosureProp _).1 ((hClosureSecond _).1 (hβ a)).1)
   choose c hc using hBetaMem
   set C := Finset.univ.sup c
-  have hC : ∀ a, β a ∈ combinedStageValue (C • (principalDivisorOfFunction K f)⁻) := fun a => divisor_space_mono (fun P => by
+  have hC : ∀ a, β a ∈ riemannRochSpace (C • (principalDivisorOfFunction K f)⁻) := fun a => divisor_space_mono (fun P => by
     have h0 := (pole_divisor_spec (k := K) hfNe).nonneg2 P
     have h1 : c a ≤ C := Finset.le_sup (Finset.mem_univ a)
     simp only [Finsupp.coe_zero, Pi.zero_apply] at h0
@@ -70,7 +70,7 @@ theorem transcendental_specialization_of_extension (h : HypLift) : IsAdmissibleE
   have hIndepFamily : ∀ n : ℕ, ∃ (r : ℕ) (e : Fin r → L),
       LinearIndependent (ResidueField W) (fun i (V : residualTranscendenceLocus W f) => V.1.reduce2 (e i)) ∧
         ∀ x, InSubringSpan W.toSubring e x ↔ x ∈ integralRiemannRochSpace W f n := fun n => by
-    obtain ⟨e, -, -, h1, h2⟩ := h.lattice K L W hW f hf (combinedStageValue (n • (principalDivisorOfFunction K f)⁻)) inferInstance
+    obtain ⟨e, -, -, h1, h2⟩ := h.lattice K L W hW f hf (riemannRochSpace (n • (principalDivisorOfFunction K f)⁻)) inferInstance
     exact ⟨_, e, h1, fun x => (h2 x).trans (mem_stable_coords_iff W f).symm⟩
   have step : ∀ n, n₀ ≤ n → integralRiemannRochSpace W f (n + 1) ≤ integralRiemannRochSpace W f n ⊔ (integralRiemannRochSpace W f n).map (mulLinearMap2 W f) := fun n hn => by
     obtain ⟨r, e, h1, h2⟩ := hIndepFamily (n + 1)

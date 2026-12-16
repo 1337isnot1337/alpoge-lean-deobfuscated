@@ -278,7 +278,7 @@ private theorem weighted_monomial_factor_reduction (hW : wittProductCoeffDivisib
         rw [← hEvalEq]
         refine Submodule.mem_map_of_mem (f := (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : FactorRelationIdx R => n)
           (wittFactorRelations p n R F)).toLinearMap) (Submodule.mem_inf.2 ⟨?_, ?_⟩)
-        · exact mem_weightedDegGeOne.2 fun x hx => by rw [mem_exactWeight_iff.1 hrm x hx, hγ]; exact hOneLeRatio
+        · exact mem_weightAtLeast_iff.2 fun x hx => by rw [mem_exactWeight_iff.1 hrm x hx, hγ]; exact hOneLeRatio
         · exact mem_weightAtMost_iff.2 fun x hx => by rw [mem_exactWeight_iff.1 hrm x hx, hγ]; exact hle
       · refine mem_weight_at_most_one_of_le (mul_mem_weightAtMost (hProdMem b) hSectionsMem) ?_
         refine le_trans ?_ hScaledLeK
@@ -334,6 +334,6 @@ theorem factor_system_weight_reduction (hW : wittProductCoeffDivisibility) : fro
     rw [smul_monomial, smul_eq_mul, mul_one]
   rw [hm]
   exact Submodule.smul_mem _ _
-    (weighted_monomial_factor_reduction hW F g e E hn hEBound21 a (mem_weightAtMost_iff.1 hPMemLeft a ha) (mem_weightedDegGeOne.1 hPMemRight a ha))
+    (weighted_monomial_factor_reduction hW F g e E hn hEBound21 a (mem_weightAtMost_iff.1 hPMemLeft a ha) (mem_weightAtLeast_iff.1 hPMemRight a ha))
 
 end ArithmeticCore.Roth2

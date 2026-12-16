@@ -72,7 +72,7 @@ private def normalizedRatioModel {ι : Type} [Fintype ι] [DecidableEq ι] (f : 
   x j := f (enumerateFrom i₀ j) / f i₀
   x_zero := by simp [enumerate_from_zero, div_self (hf i₀)]
   x_ne j := div_ne_zero (hf _) (hf i₀)
-  auxProof := by
+  coordinatesGenerateField := by
     rw [← hgen]
     congr 1
     ext y
@@ -161,7 +161,7 @@ theorem local_model_of_jacobian_hypotheses : LocalModelFromJacobianHypotheses :=
   let F : Fintype.piFinset V → K := fun α => ∏ s, α.1 s
   have hF : ∀ α, F α ≠ 0 := fun α => Finset.prod_ne_zero_iff.mpr fun s _ => hAlphaNe α.1 α.2 s
   have hgen : IntermediateField.adjoin k (Set.range fun α => F α / F ⟨α₀, hα₀⟩) = ⊤ := by
-    rw [eq_top_iff, ← W.auxProof, IntermediateField.adjoin_le_iff]
+    rw [eq_top_iff, ← W.coordinatesGenerateField, IntermediateField.adjoin_le_iff]
     rintro _ ⟨a, rfl⟩
     apply IntermediateField.subset_adjoin
     refine ⟨⟨Function.update α₀ 0 (W.x a), hUpdateMem _ hα₀ 0 _ (by simp [V])⟩, ?_⟩

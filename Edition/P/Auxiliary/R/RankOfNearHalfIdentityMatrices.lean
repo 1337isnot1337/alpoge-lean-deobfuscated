@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds matrix ranks via low-rank Laurent factorizations reduced modulo 2d+1 and via
-determinant estimates, proving a near half-identity matrix with entries at most 2ʰ has
-rank at least size over h plus log size plus 8.
+Bounds rank ≤ (2d+1)^i |M| for evalOn P of an M-term Laurent factorization in box
+i d via mod 2d+1 reduction, and via determinants proves |X| ≤ A.rank*(h + Nat.log
+2 |X| + 8) when |A x y| ≤ 2^h and A x y is within 1/(16|X|) of δ(x,y)/2 mod ℤ.
 -/
 
 module
@@ -60,7 +60,7 @@ lemma functional_mul_expand {G : Type} [Fintype G] [AddMonoid G] (φ : AddMonoid
 
 theorem rank_le_of_factorization {X Y M : Type} [Fintype X] [Fintype Y] [Fintype M] {i d : ℕ} (P : ExponentVector → Prop) (T : X → Y → LaurentPoly)
     (A : M → X → LaurentPoly) (B : M → Y → LaurentPoly) (hT : ∀ x y, T x y = ∑ m, A m x * B m y)
-    (hMeasurable2 : ∀ x y, ∀ e ∈ (T x y).coeff.support, e ∈ box i d) :
+    (hSupportBox : ∀ x y, ∀ e ∈ (T x y).coeff.support, e ∈ box i d) :
     (Matrix.of fun x y => evalOn P (T x y)).rank ≤ (2 * d + 1) ^ i * card M := by
   obtain ⟨φ, hφ⟩ := exists_functional_after_reduction i d P
   set π := AddMonoidAlgebra.mapDomainRingHom ℤ (reduce2 i (2 * d + 1))
@@ -68,7 +68,7 @@ theorem rank_le_of_factorization {X Y M : Type} [Fintype X] [Fintype Y] [Fintype
   let B' : Matrix ((Fin i → ZMod (2 * d + 1)) × M) Y ℚ := Matrix.of fun k y => φ (.single k.1 1 * π (B k.2 y))
   have hAB : (Matrix.of fun x y => evalOn P (T x y)) = A' * B' := by
     ext x y
-    rw [Matrix.of_apply, hφ _ (hMeasurable2 x y), hT, map_sum, map_sum, Matrix.mul_apply, Fintype.sum_prod_type_right]
+    rw [Matrix.of_apply, hφ _ (hSupportBox x y), hT, map_sum, map_sum, Matrix.mul_apply, Fintype.sum_prod_type_right]
     exact sum_congr rfl fun m _ => by rw [map_mul, functional_mul_expand]; rfl
   rw [hAB]
   refine (Matrix.rank_mul_le_left _ _).trans (A'.rank_le_card_width.trans_eq ?_)
@@ -130,8 +130,8 @@ lemma one_le_abs_det_one_sub_two (Z : Matrix X X ℤ) : 1 ≤ |(1 - 2 • Z).det
   rw [h0, map_zero, map_sub, map_one, h2, sub_zero, Matrix.det_one] at h
   exact zero_ne_one h
 
-lemma four_pow_le_two_pow_double (A : Matrix X X ℚ) {h : ℕ} (hN : 0 < card X) (hA : ∀ x y, |A x y| ≤ 2 ^ h)
-    (hc : ∀ x y, IsNearInteger (1 / (16 * card X)) (indicator2 (x = y) / 2) (A x y)) :
+lemma four_pow_card_le_pow_rank (A : Matrix X X ℚ) {h : ℕ} (hN : 0 < card X) (hA : ∀ x y, |A x y| ≤ 2 ^ h)
+    (hc : ∀ x y, CloseModInt (1 / (16 * card X)) (indicator2 (x = y) / 2) (A x y)) :
     (4 : ℚ) ^ card X ≤ (2 ^ h * (16 * card X)) ^ A.rank := by
   choose z hz using hc
   set N := card X
@@ -142,7 +142,7 @@ lemma four_pow_le_two_pow_double (A : Matrix X X ℚ) {h : ℕ} (hN : 0 < card X
   have hodd : 1 ≤ 2 ^ N * |(A + E).det| := by
     have hM : (Int.castRingHom ℚ).mapMatrix (1 - 2 • Matrix.of z) = (2 : ℚ) • (A + E) := by
       ext x y
-      simp only [E, Matrix.one_apply, indicator_eq_one_eq_self, RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.sub_apply,
+      simp only [E, Matrix.one_apply, indicator_eq_ite, RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.sub_apply,
         Matrix.smul_apply, Matrix.add_apply, Matrix.of_apply]
       split_ifs
       · simp; ring
@@ -170,11 +170,11 @@ lemma four_pow_le_two_pow_double (A : Matrix X X ℚ) {h : ℕ} (hN : 0 < card X
     _ = R := by rw [show (4 * 2 * 2 * N * (1 / (16 * N)) : ℚ) = 1 by field_simp; norm_num, one_pow, one_mul]
 
 theorem card_le_rank_mul_log (A : Matrix X X ℚ) {h : ℕ} (hA : ∀ x y, |A x y| ≤ 2 ^ h)
-    (hc : ∀ x y, IsNearInteger (1 / (16 * card X)) (indicator2 (x = y) / 2) (A x y)) :
+    (hc : ∀ x y, CloseModInt (1 / (16 * card X)) (indicator2 (x = y) / 2) (A x y)) :
     card X ≤ A.rank * (h + Nat.log 2 (card X) + 8) := by
   rcases (card X).eq_zero_or_pos with h0 | hN
   · omega
-  have h1 : 4 ^ card X ≤ (2 ^ h * (16 * card X)) ^ A.rank := by exact_mod_cast four_pow_le_two_pow_double A hN hA hc
+  have h1 : 4 ^ card X ≤ (2 ^ h * (16 * card X)) ^ A.rank := by exact_mod_cast four_pow_card_le_pow_rank A hN hA hc
   have h2 : 2 ^ h * (16 * card X) ≤ 2 ^ (h + Nat.log 2 (card X) + 8) := by
     have := Nat.lt_pow_succ_log_self one_lt_two (card X)
     rw [add_assoc, pow_add, pow_add]

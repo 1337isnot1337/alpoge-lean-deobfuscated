@@ -11,7 +11,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.T
 open SupplementaryConditions.K
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open MvPolynomial hiding funext
 open Matrix hiding map
 open Module (finrank)
@@ -19,7 +19,7 @@ variable {K L : Type} [Field K] [Field L] {N e e' k l m : ℕ} {X Y : Set (Coord
 
 theorem exists_scalar_of_cross_relations {σ : K →+* Qbar} (C : Orthogonal2 σ m) {G : Fin 3 → ProjPolynomial Qbar 1} (h : ∀ i, (G i).IsHomogeneous m)
     (c : ∀ i j, map σ (C.ι i) * G j = map σ (C.ι j) * G i) : ∃ t : Qbar, ∀ i, G i = MvPolynomial.C t * map σ (C.ι i) := by
-  obtain ⟨n, q, hn, hq⟩ := E291425.exists_homogeneous_power_identity _ m (fun i => (C.hom.1 i).map σ) fun y a => C.hTrivialZero y fun i =>
+  obtain ⟨n, q, hn, hq⟩ := ArithmeticBackground.exists_homogeneous_power_identity _ m (fun i => (C.hom.1 i).map σ) fun y a => C.hTrivialZero y fun i =>
     (eval_map _ _ _).symm.trans (a i)
   have a : ∀ i j, MvPolynomial.X i ^ (n + m) * G j = (∑ l, q i l * G l) * map σ (C.ι j) := fun i j => by
     rw [← hq, Finset.sum_mul, Finset.sum_mul]

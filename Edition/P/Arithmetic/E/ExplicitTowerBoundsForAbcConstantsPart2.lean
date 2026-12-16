@@ -55,7 +55,7 @@ theorem ImportedBelow.add (ha : ImportedBelow h y c a) (hb : ImportedBelow h y c
   exact Nat.mul_le_mul_right _ (Nat.le_self_pow (Nat.two_pow_pos _).ne' 2)
 theorem ImportedBelow.exp (ha : ImportedBelow h y c a) : ImportedBelow (h + 1) y c (2 ^ a) := Nat.pow_le_pow_right two_pos ha
 theorem ImportedBelow.up (ha : ImportedBelow h y c a) : ImportedBelow (h + 1) y c a := ha.exp.of_le2 Nat.lt_two_pow_self.le
-theorem ImportedBelow.compare_rescaled_matrices (ha : ImportedBelow (h + 1) y c a) (hb : ImportedBelow h y c' b) : ImportedBelow (h + 1) y (max c c' + 2) (a ^ b) :=
+theorem ImportedBelow.pow_of_lower_tower_bound (ha : ImportedBelow (h + 1) y c a) (hb : ImportedBelow h y c' b) : ImportedBelow (h + 1) y (max c c' + 2) (a ^ b) :=
   (ImportedBelow.mul (a := 2 ^ 2 ^ expTower h (y + c)) le_rfl hb).exp.of_le2
     ((Nat.pow_le_pow_left ha b).trans (pow_mul 2 _ b).ge)
 theorem ImportedBelow.absorb_shift (ha : ImportedBelow h y c a) : ImportedBelow h (y + c) 0 a := ha
@@ -79,12 +79,12 @@ theorem diagonal_comparison_tower_bound : ImportedBelow (h + 1) y 80 (UniformDim
   have b := b₀.up
   have k' := hk.up
   have E := ((((n 100).mul (b.add (n 1))).mul k').mul ((((((n (10 ^ 4)).mul (b.pow 2)).mul
-    (((n 2).mul b).compare_rescaled_matrices b₀)).mul k').add (n 1)))).mono (c' := 20) (by decide)
+    (((n 2).mul b).pow_of_lower_tower_bound b₀)).mul k').add (n 1)))).mono (c' := 20) (by decide)
   have A := (((n 4).mul k').mul (((n 5).add ((b.add (n 2)).mul E)).add ((n 2).mul b))).mono (c' := 30) (by decide)
-  have H := ((((n 3).compare_rescaled_matrices ((n₀ 25).add b₀)).mul (E.compare_rescaled_matrices (b₀.add (n₀ 2)))).compare_rescaled_matrices ((n₀ 8).mul (hk.pow 2))).mono
+  have H := ((((n 3).pow_of_lower_tower_bound ((n₀ 25).add b₀)).mul (E.pow_of_lower_tower_bound (b₀.add (n₀ 2)))).pow_of_lower_tower_bound ((n₀ 8).mul (hk.pow 2))).mono
     (c' := 30) (by decide)
   have Y := ((((((n 7).mul k').mul H).mul b).mul (E.pow 3)).mul (A.pow 2)).mono (c' := 50) (by decide)
-  exact (((((((n 100).mul b).mul k').mul (E.pow 3)).mul A).mul (Y.compare_rescaled_matrices ((n₀ 2).mul b₀))).add (n 100)).mono (by decide)
+  exact (((((((n 100).mul b).mul k').mul (E.pow 3)).mul A).mul (Y.pow_of_lower_tower_bound ((n₀ 2).mul b₀))).add (n 100)).mono (by decide)
 
 theorem rule_threshold_tower_bound : ImportedBelow (h + 3) y 100 (importedConstantM UniformDimensionBounds.importedComparisonConstantDiagonal importedAuxiliaryConstant k) := by
   have n := @tower_bound_of_le_two_pow_twenty (h + 1) y hy
@@ -133,11 +133,11 @@ theorem height_constant_shifted_tower_bound (d t : ℕ) : ImportedBelow 7 (certi
   have T := (n₀ 8).mul ((M.add (n₀ 1)).pow 2)
   have S : ImportedBelow 0 l 8 (2 ^ (2 * LocalCertificateExistence.basePowerFourBound l)) := Nat.pow_le_pow_right two_pos m0
   have κ : ImportedBelow 1 l 30 (LocalCertificateExistence.auxiliaryDegreeBound l + 1) :=
-    (((((n₀ 2).mul (T.mul (L.add (n₀ (LocalCertificateExistence.growthBound5 + 2) (by decide))))).add (n₀ 1)).up.compare_rescaled_matrices S).of_le2 (iterated_quadratic_step_add_one_le_pow _ _)).mono
+    (((((n₀ 2).mul (T.mul (L.add (n₀ (LocalCertificateExistence.growthBound5 + 2) (by decide))))).add (n₀ 1)).up.pow_of_lower_tower_bound S).of_le2 (iterated_quadratic_step_add_one_le_pow _ _)).mono
       (by decide)
   have K : ImportedBelow 1 l 40 (requiredDegree d r LocalCertificateExistence.mul_integer_log_height_zero_le2 l (LocalCertificateExistence.basePowerFourBound l) (LocalCertificateExistence.auxiliaryDegreeBound l)) :=
     ((((n 100).mul D.up).mul (R.up.pow 4)).mul ((T.mul ((L.add (n₀ LocalCertificateExistence.mul_integer_log_height_zero_le2 (by decide))).add (n₀ 1))).up.add
-      ((((n 8).mul D.up).compare_rescaled_matrices (D.add (n₀ 1))).mul κ))).mono (by decide)
+      ((((n 8).mul D.up).pow_of_lower_tower_bound (D.add (n₀ 1))).mul κ))).mono (by decide)
   have O := (block_size_tower_bound (le_add_right hy) K.absorb_shift).restore_shift
   have B := (integer_vanishing_tower_bound (le_add_right hy) O.absorb_shift).restore_shift
   have C : ImportedBelow 0 l 20 (r * F.auxParamThreshold d r) :=
@@ -158,7 +158,7 @@ theorem height_constant_le_ninefold_tower (d n : ℕ) : explicitTotalBound d n �
 
 theorem abc_constant_le_tenfold_tower (n : ℕ) : baseKernel n ≤ expTower 10 (2 ^ 15 * (n + 2)) := by
   have h3 : ImportedBelow 8 (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 1 n) 2 3 := tower_bound_of_le_two_pow (by rw [pow_add]; have := Nat.two_pow_pos (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 1 n); omega)
-  exact le_trans ((h3.compare_rescaled_matrices (height_constant_shifted_tower_bound 1 n)).mono (c' := 302) (by decide)) (tower_mono10 10 (extended_offset_add_le 1 n))
+  exact le_trans ((h3.pow_of_lower_tower_bound (height_constant_shifted_tower_bound 1 n)).mono (c' := 302) (by decide)) (tower_mono10 10 (extended_offset_add_le 1 n))
 
 theorem uniform_ninefold_of_height_bounds (h : ∀ d n : ℕ, FieldInequalityAt d (1 / (n + 1)) (explicitTotalBound d n)) : FieldAbcWithNineLevels := fun d n F _ _ hF x h0 h1 =>
   (h d n F hF x h0 h1).trans (add_le_add le_rfl

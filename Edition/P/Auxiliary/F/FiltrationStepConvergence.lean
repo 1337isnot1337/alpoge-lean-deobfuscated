@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds step discrepancies by filtration distance and deduces convergence of step
-valuations and step distances for convergent filtrations, especially at continuity points
-of the limit valuation.
+When mass2 L = 1, bounds (a - b) * rel (x.step a) (y.step b) by dist x y for b ≤ a.
+For x → y, any continuous pointwise limit of step valuations on a NeBot filter equals
+val ∘ y.step, and step distances tend to 0 at continuity points of val ∘ y.step.
 -/
 
 module
@@ -60,13 +60,13 @@ theorem tendsto_dist_step_of_continuousAt {b : ℝ} (cont : ContinuousAt (fun c 
   rw [← add_zero 0]
   refine Tendsto.add (tendsto_order.2 ⟨fun ε hε => .of_forall fun _ => hε.trans_le (rel_nonneg _ _), fun ε hε => ?_⟩)
     (tendsto_order.2 ⟨fun ε hε => .of_forall fun _ => hε.trans_le (rel_nonneg _ _), fun ε hε => ?_⟩)
-  · obtain ⟨c, controlled_approx_of_same_point, lt⟩ := (((cont.eventually (gt_mem_nhds (lt_add_of_pos_right _ hε))).filter_mono
+  · obtain ⟨c, hval_lt, lt⟩ := (((cont.eventually (gt_mem_nhds (lt_add_of_pos_right _ hε))).filter_mono
       nhdsWithin_le_nhds).and (self_mem_nhdsWithin (s := Iio b))).exists
-    filter_upwards [(tendsto_rel_step_zero hm h lt).1.eventually_lt_const (sub_pos.2 controlled_approx_of_same_point)] with i hi
+    filter_upwards [(tendsto_rel_step_zero hm h lt).1.eventually_lt_const (sub_pos.2 hval_lt)] with i hi
     linarith [rel_triangle ((x i).step b) (y.step c) (y.step b), drop (le_of_lt lt)]
-  · obtain ⟨c, controlled_approx_of_same_point, lt⟩ := (((cont.eventually (lt_mem_nhds (sub_lt_self _ hε))).filter_mono
+  · obtain ⟨c, hval_gt, lt⟩ := (((cont.eventually (lt_mem_nhds (sub_lt_self _ hε))).filter_mono
       nhdsWithin_le_nhds).and (self_mem_nhdsWithin (s := Ioi b))).exists
-    filter_upwards [(tendsto_rel_step_zero hm h lt).2.eventually_lt_const (sub_pos.2 controlled_approx_of_same_point)] with i hi
+    filter_upwards [(tendsto_rel_step_zero hm h lt).2.eventually_lt_const (sub_pos.2 hval_gt)] with i hi
     linarith [rel_triangle (y.step b) (y.step c) ((x i).step b), drop (le_of_lt lt)]
 
 end Filtration2

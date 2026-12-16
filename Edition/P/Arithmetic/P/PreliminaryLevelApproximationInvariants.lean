@@ -47,14 +47,14 @@ structure SumProductState (c : ImportedChain n (size n s)) (I : Finset CoordSlot
   rat : IsRat d u R B
   mem : ∀ i < n, c.name i ∈ I
   fix : ∀ p, Invariant2 (restrictTo I) (uo p)
-  good : ForMostGoodPrimes ς fun p => dist (A.restrictValue p.1 u) ((𝒮 p).shiftIncrement (uo p)) ≤ e ∧ RationalPairAbove (T.low p) c I δ (uo p)
+  good : ForMostGoodPrimes ς fun p => dist (A.reduceFiltration p.1 u) ((𝒮 p).pushforward (uo p)) ≤ e ∧ RationalPairAbove (T.low p) c I δ (uo p)
 def levelApproxInvariant (k j : ℕ) : Prop := ∃ y : ∀ p, LevelFunction (𝒮 p).W j, (∀ p, Eqv (y p)) ∧
   (ForMostGoodPrimes (9 * auxiliary_structure_of_components a s ^ k * firstErrorBound n a s) fun p =>
     ApproxLe (auxiliary_structure_of_components a s ^ k * √(encoding_of_combined_input s * firstErrorBound n a s) * s.lam) (fun E => s.lambdaNNReal • (T.low p).G j E) (y p) ∧
     ApproxLe (auxiliary_structure_of_components a s ^ k * √(encoding_of_combined_input s * firstErrorBound n a s) * s.lam) (y p)
             (fun E => s.lambdaNNReal • model_integral_le_pow (T.high p) (j - k) j E) ∧
     ∀ E, Uniform2 E → norm2 (fixedProj (y p E)) ≤ 2 * (auxiliary_structure_of_components a s ^ k * firstErrorBound n a s * s.lam)) ∧
-  ∀ V, SizeParams s n 10 V → (∀ ω, |(V ω : ℝ)| ≤ s.budget n 10 (2 * n + 50 - k)) →
+  ∀ V, HasUniformPrimePowerApproximations s n 10 V → (∀ ω, |(V ω : ℝ)| ≤ s.budget n 10 (2 * n + 50 - k)) →
     ∃ u, IsRat d u (6 * auxiliary_structure_of_components a s ^ k * s.lam * encoding_of_combined_input s ^ 2) (3 * auxiliary_structure_of_components a s ^ k * s.lam ^ 255) ∧
       ArithmeticCore.Scale3.GoodApprox 𝒮 (9 * auxiliary_structure_of_components a s ^ k * firstErrorBound n a s) (auxiliary_structure_of_components a s ^ k * firstErrorBound n a s * s.lam) u
           (fun p => (y p).up n) V
@@ -62,16 +62,16 @@ end Defs
 
 def PrimeParameterBounds : Prop := ∀ [logT] {n a : ℕ} {s : Sc} [Scale3.Control (n : ℝ)] [Scale3.Control ((10 : ℕ) : ℝ)],
     ScaleAssumptions n a s →
-  ∀ p : PowerOfTwoConstraints 10 s.J, CutParameters p.1 n s.lambdaNNReal (upperLevel (enlargedWidth n a s) s.lambdaNNReal) (upperScaleNN (enlargedWidth n a s) s.lambdaNNReal) (encoding_of_combined_input s) s.J ∧
-    PrimeCoordinates.Orthogonal2 p.1 (etaOfScale s) s.lambdaNNReal ∧ PrimeCoordinates.Orthogonal2 p.1 (enlargedWidth n a s) s.lambdaNNReal ∧ ((p.1 : ℕ) : ℝ) ^ n ≤
+  ∀ p : PrimeInDyadicInterval 10 s.J, CutParameters p.1 n s.lambdaNNReal (upperLevel (enlargedWidth n a s) s.lambdaNNReal) (upperScaleNN (enlargedWidth n a s) s.lambdaNNReal) (encoding_of_combined_input s) s.J ∧
+    PrimeCoordinates.WindowParams p.1 (etaOfScale s) s.lambdaNNReal ∧ PrimeCoordinates.WindowParams p.1 (enlargedWidth n a s) s.lambdaNNReal ∧ ((p.1 : ℕ) : ℝ) ^ n ≤
         s.budget n 10 1
 
 def ScaleBounds : Prop := ∀ [logT] {n a : ℕ} {s : Sc} [Scale3.Control (n : ℝ)] [Scale3.Control ((10 : ℕ) : ℝ)],
     ScaleAssumptions n a s →
   1 ≤ widthDenominator n a s ∧ 202 * (widthDenominator n a s : ℝ) ≤ auxiliary_structure_of_components a s ∧ encoding_of_combined_input s ^ 6 ≤ firstErrorBound n a s ^ 3 * s.lam ∧
-    auxiliary_structure_of_components a s ^ (n + 1) * √(encoding_of_combined_input s * firstErrorBound n a s) = 1 ∧ n * (dyadicScale (enlargedWidth n a s) - dyadicScale (etaOfScale s)) ≤
+    auxiliary_structure_of_components a s ^ (n + 1) * √(encoding_of_combined_input s * firstErrorBound n a s) = 1 ∧ n * (windowLogWidth (enlargedWidth n a s) - windowLogWidth (etaOfScale s)) ≤
         invLogPow s a ^ 2 / 4 ∧
-    n * dyadicScale (enlargedWidth n a s) ≤ 1 ∧ (∀ k, 2 * (s.budget n 10 k : ℝ) * s.J ^ 45 ≤ s.budget n 10 (k + 1)) ∧
+    n * windowLogWidth (enlargedWidth n a s) ≤ 1 ∧ (∀ k, 2 * (s.budget n 10 k : ℝ) * s.J ^ 45 ≤ s.budget n 10 (k + 1)) ∧
     400 * n * Real.log (size n s 0) ≤ encoding_of_combined_input s ^ 2
 
 def EnergyStep : Prop := ∀ [logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n a : ℕ} {s : Sc}
@@ -102,10 +102,10 @@ def RationalApproximation : Prop := ∀ [logT] {A : ArithmeticModel} {d : Degree
       ScaleAssumptions n a s →
   1 ≤ k → k ≤ 2 * n + 50 → j ≤ n → Q ≤ size n s 0 → IsRat d v R B → R ≤ s.lam ^ 2 → B ≤ s.J →
   (∀ p, ShiftModelParameters Z x (b p) j (2 * s.budget n 10 k) s.J) → (∀ p, isShiftModel Z x (b p) s.lambdaNNReal (Y p)) →
-  (ForMostGoodPrimes ς fun p => dist (A.restrictValue p.1 v) ((𝒮 p).shiftIncrement (b p)) ≤ e ∧
+  (ForMostGoodPrimes ς fun p => dist (A.reduceFiltration p.1 v) ((𝒮 p).pushforward (b p)) ≤ e ∧
       ApproxPrimeShift Z x (b p) j (2 * s.budget n 10 k) s.J δ) →
   (ForMostGoodPrimes (ς + 3 * s.invLambdaPow 1) fun p => ∀ E, Uniform2 E → norm2 (fixedProj (Y p E)) ≤ e + δ + 5) ∧
-  ∀ V, SizeParams s n 10 V → (∀ ω, |(V ω : ℝ)| ≤ s.budget n 10 k) →
+  ∀ V, HasUniformPrimePowerApproximations s n 10 V → (∀ ω, |(V ω : ℝ)| ≤ s.budget n 10 k) →
     ∃ u, IsRat d u (R + s.lam * encoding_of_combined_input s ^ 2 + 2) (B + s.lam ^ 138) ∧
       ArithmeticCore.Scale3.GoodApprox 𝒮 (ς + 2 * s.invLambdaPow 1) (e + δ + 4) u (fun p => (Y p).up n) V
 
@@ -123,7 +123,7 @@ def threePointCutEstimate : Prop := ∀ [logT] {A : ArithmeticModel} {d : Degree
   ∃ (u : A.M.F) (b : ∀ p, (𝒮 p).W.M.F), IsRat d u (6 * R + 4 * s.lam * encoding_of_combined_input s ^ 2)
       (6 * D + 2 * s.lam ^ 255) ∧
     (∀ p, Invariant2 B.pointAtSix (b p)) ∧ ForMostGoodPrimes (2 * ς + s.invLambdaPow 1) fun p =>
-        dist (A.restrictValue p.1 u) ((𝒮 p).shiftIncrement (b p)) ≤ 7 * e ∧
+        dist (A.reduceFiltration p.1 u) ((𝒮 p).pushforward (b p)) ≤ 7 * e ∧
       (∀ E E₂, Uniform2 (pair2 E E₂) → norm2 (fixedProj (shiftedThreePointCut θ (y p) (y' p) E E₂)) ≤ 19 * e) ∧
       ∀ E : SampleDomain → ZMod ((p.1 : ℕ) ^ n), Uniform2 E → prob (fun ω => E ω ≠ project2 _ (lift2 B.pointAtSix) ω) ≤
           s.J⁻¹ ^ 4 / 2 →
@@ -142,7 +142,7 @@ def SuccessorColumn : Prop := ∀ [logT] {A : ArithmeticModel} {d : DegreeTheory
 def DiagonalApproximation : Prop := ∀ [logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n a : ℕ} {s : Sc}
     [Scale3.Control (n : ℝ)] [Scale3.Control ((10 : ℕ) : ℝ)] [Scale3.Control C]
   {𝒮 : ArithmeticCore.Scale3.StructuralData A n 10 s} (T : PairedLevelSystems a 𝒮), d.DegreeEstimates C → ScaleAssumptions n a s →
-  ∀ j ≤ n, levelApproxInvariant d T j j → ∀ V : SampleDomain → ℤ, SizeParams s n 10 V → (∀ ω, |(V ω : ℝ)| ≤ s.budget n 10 (ex n j)) →
+  ∀ j ≤ n, levelApproxInvariant d T j j → ∀ V : SampleDomain → ℤ, HasUniformPrimePowerApproximations s n 10 V → (∀ ω, |(V ω : ℝ)| ≤ s.budget n 10 (ex n j)) →
   ∃ y, IsRat d y (encoding_of_combined_input s + 1) (s.lam ^ 256) ∧
       ArithmeticCore.Scale3.GoodApprox 𝒮 (invLogPow s a) (invLogPow s a) y (fun p => (𝒮 p).T.G j) V
 

@@ -9,7 +9,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 namespace SaturationOfEqualPairedWeights
 
@@ -123,8 +123,8 @@ theorem saturation_of_equal_paired_weights : SaturationOfEqualPairedWeights := b
     refine Finset.sum_eq_zero fun β _ => ?_
     simp only [hb, sub_self]
   refine ⟨PrimeCoordinates.AbcCriteria.constant_lift_has_finite_degree _, ?_, ?_, ?_⟩
-  · rw [LocalModels.ProjectiveFiltration.genericFiber_constantLift, hXiInv]
-  · exact Eventually.of_forall fun t => by rw [LocalModels.ProjectiveFiltration.genericFiber_constantLift, hXiInv]
+  · rw [LocalModels.ProjectiveFiltration.eval_constantLift, hXiInv]
+  · exact Eventually.of_forall fun t => by rw [LocalModels.ProjectiveFiltration.eval_constantLift, hXiInv]
   · simp only [hXiInv, hm, LocalModels.ProjectiveFiltration.extension_basic, LocalModels.ProjectiveFiltration.degree4,
       LocalModels.ProjectiveFiltration.extendedDegree_constantLift, ENNReal.toReal_zero, sub_zero, le_refl]
 

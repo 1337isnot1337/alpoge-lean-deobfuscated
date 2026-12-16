@@ -13,8 +13,8 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
-open AuxiliaryTheory.CoordinateModels (MatchedGenerated BlockData ControlledApprox unitAction2)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
+open AuxiliaryTheory.CoordinateModels (IsCenteredGaussian BlockData ControlledApprox unitAction2)
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p]
 
@@ -58,7 +58,7 @@ structure WittFrameCombinationLaws (ζ : PrimePowerCombination W n) (ξ : WittFr
   gram : ∀ {A σ : Type} [Fintype A] [DecidableEq A] [Fintype σ] [DecidableEq σ]
       (Z : A → SampleDomain → ZMod (p ^ n))
     (w : Matrix σ A (ResidueClosureWittVectors p)) a b, Uniform2 (fun ω α => Z α ω) → IsFrame2 w →
-    pairing2 (ξ Z w a) (ξ Z w b) = ∑ x, ∑ y, (a x : ℝ) * EffectiveMixedShimuraModelForm.blockMinGram σ n κ x y * b y
+    pairing2 (ξ Z w a) (ξ Z w b) = ∑ x, ∑ y, (a x : ℝ) * GrowthScaleModels.blockMinGram σ n κ x y * b y
   sub : ∀ {A σ τ : Type} [Fintype A] [DecidableEq A] [Fintype σ] [Fintype τ]
       (Z : A → SampleDomain → ZMod (p ^ n))
     (w : Matrix σ A (ResidueClosureWittVectors p)) (i : τ ↪ σ) a, Uniform2 (fun ω α => Z α ω) → IsFrame2 w →
@@ -66,7 +66,7 @@ structure WittFrameCombinationLaws (ζ : PrimePowerCombination W n) (ξ : WittFr
     ξ Z w a = ξ Z (w.submatrix i id) fun q => a (i q.1, q.2)
   normal : ∀ {A σ : Type} [Fintype A] [DecidableEq A] [Fintype σ] (Z : A → SampleDomain → ZMod (p ^ n))
       (w : Matrix σ A (ResidueClosureWittVectors p)) a,
-    Uniform2 (fun ω α => Z α ω) → IsFrame2 w → MatchedGenerated (ξ Z w a)
+    Uniform2 (fun ω α => Z α ω) → IsFrame2 w → IsCenteredGaussian (ξ Z w a)
   unit : ∀ {A σ : Type} [Fintype A] [DecidableEq A] [Fintype σ] (Z : A → SampleDomain → ZMod (p ^ n))
       (w : Matrix σ A (ResidueClosureWittVectors p)) a
     (u : σ → ResidueClosureWittVectors p), Uniform2 (fun ω α => Z α ω) → IsFrame2 w → (∀ α, IsUnit (u α)) →
@@ -75,7 +75,7 @@ structure WittFrameCombinationLaws (ζ : PrimePowerCombination W n) (ξ : WittFr
       (Z : A → SampleDomain → ZMod (p ^ n))
     (w : Matrix σ A (ResidueClosureWittVectors p)) a (α γ : σ) (i : ℕ) (χ : ResidueClosureWittVectors p), α ≠ γ → Uniform2 (fun ω α => Z α ω) →
         IsFrame2 w →
-    (∀ m, level2 (fun j => a (α, j)) (m + i) ≤ level2 (fun j => a (γ, j)) m) →
+    (∀ m, tailWeight (fun j => a (α, j)) (m + i) ≤ tailWeight (fun j => a (γ, j)) m) →
     ξ Z (w.updateRow α (w α + ((p : ResidueClosureWittVectors p) ^ i * χ) • w γ)) a = ξ Z w a
 
 def frameContinuityBound (ξ : WittFrameCombination W n) (l : ℝ≥0) : Prop :=
@@ -95,7 +95,7 @@ def rowInterpolationGramBound (ξ : WittFrameCombination W n) (κ : ℝ) : Prop 
         Function.Injective (fun v => (N v : ZMod p)) →
     (∀ v, IsUnit (s - (N v : ResidueClosureWittVectors p))) →
     ∑ v, norm2 (ξ Z w a) * (norm2 (ξ Z w a) - dist (u v) (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a)) -
-        ∑ β, (mass2 n κ (fun j => a (top β, j)) - mass2 n κ fun j => a (bot β, j)) ≤
+        ∑ β, (weightedLevelMass n κ (fun j => a (top β, j)) - weightedLevelMass n κ fun j => a (bot β, j)) ≤
       pairing2 (perfectFieldFiltration p (fun v => residueProjectivePoint (N v : ZMod p)) u (wittResiduePoint s)) (ξ Z (inverseBasisMatrix top bot s w) a)
 
 def twoRowInterpolationBound (ξ : WittFrameCombination W n) (κ : ℝ) : Prop :=
@@ -132,8 +132,8 @@ def blockTorusApproximation (ζ : PrimePowerCombination W n) (ξ : WittFrameComb
     Uniform2 (fun ω α => E α ω) → ∃ b : BlockData ζ κ j E, ∀ β (z : ResidueClosureWittVectors p), ∃ c : ℝ, ∀ᶠ D in atTop,
         ∀ x : ResidueClosureWittVectors p,
       (WittVector.frobenius)^[D + j β] x = z →
-        ControlledApprox (unitAction2 (CoordinateModels.wittTorusProduct (n := j β + 1) (fun y => ((b.X β).slopeGrading y).map (b.size2 β)) D x) •
-            (((b.X β).slopeGrading 0).map (b.size2 β)).up)
+        ControlledApprox (unitAction2 (CoordinateModels.wittTorusProduct (n := j β + 1) (fun y => ((b.X β).slopeGrading y).map (b.preservesDim β)) D x) •
+            (((b.X β).slopeGrading 0).map (b.preservesDim β)).up)
           (ξ E (blockPairRow β z) (Pi.single ((), ⟨j β, hj β⟩) 1)) (c / (p : ℝ) ^ D)
 
 structure AuxiliaryEstimates (ζ : PrimePowerCombination W n) (ξ : WittFrameCombination W n) (κ : ℝ) (l : ℝ≥0) : Prop where
@@ -146,13 +146,13 @@ structure AuxiliaryEstimates (ζ : PrimePowerCombination W n) (ξ : WittFrameCom
   action : blockTorusApproximation ζ ξ κ
 
 def primePowerApproximationStatement {η : ℝ} {Λ : Finset ℝ} (𝒥 : PrimeCoordinates.CombinationSystem W n η Λ) : Prop :=
-  Λ.Nonempty → (∀ l ∈ Λ, PrimeCoordinates.joinShiftedUnit η l ⊆ CoordinateModels.admissibleWindow p) → ∀ lam : ℝ≥0,
+  Λ.Nonempty → (∀ l ∈ Λ, PrimeCoordinates.scaleWindow η l ⊆ CoordinateModels.admissibleWindow p) → ∀ lam : ℝ≥0,
       (∀ l ∈ Λ, PrimeCoordinates.upperWindow η l ≤ lam) →
     ∃ (ζ : PrimePowerCombination W n) (ξ : WittFrameCombination W n), PrimePowerCombinationLaws ζ (CoordinateModels.intervalFirstMomentSum η Λ) (CoordinateModels.intervalLengthSum η Λ) lam ∧
       AuxiliaryEstimates ζ ξ (CoordinateModels.intervalFirstMomentSum η Λ) lam ∧
       ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) (a : σ × Fin n → ℝ≥0),
         Uniform2 (fun ω α => E α ω) →
-        dist (ζ E a) (schemeTensor 𝒥 E a) ^ 2 ≤ n * (∑ q, (a q : ℝ)) ^ 2 *
-            ((η * lam) ^ 2 * (Λ.card * PrimeCoordinates.dyadicScale η))
+        dist (ζ E a) (combinationFromSystem 𝒥 E a) ^ 2 ≤ n * (∑ q, (a q : ℝ)) ^ 2 *
+            ((η * lam) ^ 2 * (Λ.card * PrimeCoordinates.windowLogWidth η))
 
 end ArithmeticCore.NumberFields

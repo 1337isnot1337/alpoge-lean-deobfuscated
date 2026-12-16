@@ -200,7 +200,7 @@ theorem final_assembly_holds : StageMembershipFromComponentBounds := by
       rintro _ ⟨B, hB, rfl⟩ C hC
       refine CoverStage.map_mem_of_monomials_mem3 (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : κ => n) r) (Z := Z.comap (LinearMap.mulRight _ C))
         fun a ha => (hZSpec _).2 ?_
-      have h1 := mem_weightedDegGeOne.1 (pow_le_weightAtLeast_mul inf_le_left b hB) a ha
+      have h1 := mem_weightAtLeast_iff.1 (pow_le_weightAtLeast_mul inf_le_left b hB) a ha
       have h2 := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 (pow_le_weightAtMost_mul inf_le_right b hB) a ha) (by linarith : (0 : ℝ) ≤ k)
       have := mem_expression_image_iff.2 (hY i a _ _ (by linarith) (mul_mem_weightAtMost (copy_index_mem_weight_at_most_iff.2 hC) hR2) (by push_cast; linarith))
       rw [expression_image_inf_eq_sup] at this

@@ -72,7 +72,7 @@ theorem constantLift_mono (l : O ≤ O') : constantLift F O ≤ constantLift F O
 theorem lift_le2 (l : ∀ c : AlgNumbers, c.1 ∈ O → algebraMap AlgNumbers F c ∈ S) : constantLift F O ≤ S := fun _ ⟨c, m, e⟩ => e ▸ l c m
 end
 def mapAlgebraic (σ : ℂ ≃+* ℂ) (c : AlgNumbers) : AlgNumbers := ⟨σ c, mem_algebraicClosure_iff.2 ((mem_algebraicClosure_iff.1 c.2).algHom σ.toRingHom.toRatAlgHom)⟩
-theorem exists_denom : FrobeniusData 3 := ⟨three_pos, dvd_rfl⟩
+theorem exists_denom : IsPositiveMultipleOfThree 3 := ⟨three_pos, dvd_rfl⟩
 
 namespace CompatibleTransport
 variable {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {K : TriBits} {W : CompatibleTransport D C s K} {y y' : Vec2 D.n ℝ} {a b : W.F} {z z' : ℂ} {S S' : Subring W.F}

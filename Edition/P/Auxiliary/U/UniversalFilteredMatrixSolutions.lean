@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a monotone family of submodules in a product of quotients and proves existence
-of matrix solutions satisfying a universal lifting property.
+Builds monotone universalSubmodule in FilteredQuotientProduct R T and uses a quotient-map
+criterion to obtain a UniversalSolution of k y = 0 for finite k when T has ⊤.
 -/
 
 module
@@ -21,17 +21,17 @@ def RespectsLevels {ν ν' : Type} (a' : ν' → T) (a : ν → T) (θ : Matrix 
 structure UniversalSolution {W : Type} [AddCommGroup W] [Module R W] (U : T → Submodule R W) {ν μ : Type} [Fintype ν]
     [Fintype μ] (a : ν → T) (k : Matrix μ ν R) (y : ν → W) : Prop where
   mem : ∀ j, y j ∈ U (a j)
-  ker : act2 W k y = 0
+  ker : matrixAction W k y = 0
   lift : ∀ {ν' : Type} [Fintype ν'] (a' : ν' → T) (z : ν' → W), (∀ j, z j ∈ U (a' j)) →
     ∃ θ : Matrix ν' ν R, RespectsLevels a' a θ ∧ ∀ {σ : Type} (s : Matrix σ ν' R) (c : Matrix σ ν R),
-      act2 W s z = act2 W c y → ∃ l : Matrix σ μ R, s * θ = c + l * k
+      matrixAction W s z = matrixAction W c y → ∃ l : Matrix σ μ R, s * θ = c + l * k
 
 variable (R T) in
 abbrev FilteredQuotientProduct : Type := ∀ x : (ℕ → T) × Submodule R (ℕ → R), (ℕ → R) ⧸ x.2
 
 def vectorsSupportedBelowLevel {ν : Type} (a : ν → T) (t : T) : Submodule R (ν → R) where
   carrier := {u | ∀ n, ¬a n ≤ t → u n = 0}
-  add_mem' hu hWitness n h := by simp [hu n h, hWitness n h]
+  add_mem' hu hv n h := by simp [hu n h, hv n h]
   zero_mem' _ _ := rfl
   smul_mem' c u hu n h := by simp [hu n h]
 
@@ -53,15 +53,15 @@ theorem universal_submodule_top [OrderTop T] : universalSubmodule R (⊤ : T) = 
 
 theorem universal_solution_of_quotient_map {W : Type} [AddCommGroup W] [Module R W] {U : T → Submodule R W} {ν μ : Type}
     [Fintype ν] [Fintype μ] [DecidableEq ν] {a : ν → T} {k : Matrix μ ν R} {y : ν → W} (hy : ∀ j, y j ∈ U (a j))
-    (hk : act2 W k y = 0) (φ : W →ₗ[R] (ν → R) ⧸ LinearMap.range k.vecMulLinear)
+    (hk : matrixAction W k y = 0) (φ : W →ₗ[R] (ν → R) ⧸ LinearMap.range k.vecMulLinear)
     (hφ : ∀ j, φ (y j) = Submodule.mkQ _ (Pi.single j 1))
     (hU : ∀ t, ∀ w ∈ U t, ∃ u ∈ vectorsSupportedBelowLevel (R := R) a t, Submodule.mkQ _ u = φ w) : UniversalSolution U a k y := by
   refine ⟨hy, hk, fun a' z hz => ?_⟩
-  choose θ hθ thetaEquiv using fun j => hU _ _ (hz j)
+  choose θ hθ hThetaEq using fun j => hU _ _ (hz j)
   refine ⟨of θ, fun j' j h => of_not_not fun h' => h (hθ j' j h'), fun {σ} s c h => ?_⟩
   have hRangeMem : ∀ m, (s * of θ) m - c m ∈ LinearMap.range k.vecMulLinear := fun m => by
     have e := congrArg φ (congrFun h m)
-    simp only [arithmeticAction_apply, map_sum, map_smul, ← thetaEquiv, hφ] at e
+    simp only [matrixAction_apply, map_sum, map_smul, ← hThetaEq, hφ] at e
     simp only [← map_smul, ← map_sum] at e
     have e₁ : (s * of θ) m = ∑ j', s m j' • θ j' := by
       ext j
@@ -107,7 +107,7 @@ theorem exists_universal_filtered_matrix_solution [OrderTop T] {ν μ : Type} [F
       simp only [map_sum, map_smul, hbasis]
       ext j
       simp [Pi.single_apply]
-    simp only [arithmeticAction_apply, ← map_smul, ← map_sum, Pi.zero_apply]
+    simp only [matrixAction_apply, ← map_smul, ← map_sum, Pi.zero_apply]
     rw [LinearMap.comp_apply, Submodule.mkQ_apply, (Submodule.Quotient.mk_eq_zero S).2 hm, map_zero]
   · rw [LinearMap.comp_apply, LinearMap.proj_apply, hIncSelf, ← hbasis]
     rfl

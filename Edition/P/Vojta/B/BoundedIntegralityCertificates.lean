@@ -12,19 +12,19 @@ open MvPolynomial V.SchemeSetting2 SearchHeights2 Encodable
 section
 variable {k : Type} [Field k]
 
-theorem val_nil (x : ℕ → k) : SearchProcedure2.val x [] = 0 := by
-  simp only [SearchProcedure2.val, List.map_nil, List.sum_nil]
+theorem val_nil (x : ℕ → k) : SignedPolynomialCode.val x [] = 0 := by
+  simp only [SignedPolynomialCode.val, List.map_nil, List.sum_nil]
 
-theorem val_cons (x : ℕ → k) (m : Bool × List ℕ) (q : SearchProcedure2) :
-    SearchProcedure2.val x (m :: q) = (if m.1 then -1 else 1) * (m.2.map x).prod + SearchProcedure2.val x q := by
-  simp only [SearchProcedure2.val, List.map_cons, List.sum_cons]
+theorem val_cons (x : ℕ → k) (m : Bool × List ℕ) (q : SignedPolynomialCode) :
+    SignedPolynomialCode.val x (m :: q) = (if m.1 then -1 else 1) * (m.2.map x).prod + SignedPolynomialCode.val x q := by
+  simp only [SignedPolynomialCode.val, List.map_cons, List.sum_cons]
 
 theorem list_prod_mem_subring (S : Subring k) (x : ℕ → k) (hx : ∀ i, x i ∈ S) (l : List ℕ) : (l.map x).prod ∈ S := by
   induction l with
   | nil => rw [List.map_nil, List.prod_nil]; exact S.one_mem
   | cons a l ih => rw [List.map_cons, List.prod_cons]; exact S.mul_mem (hx a) ih
 
-theorem val_mem_subring (S : Subring k) (x : ℕ → k) (hx : ∀ i, x i ∈ S) (q : SearchProcedure2) : SearchProcedure2.val x q ∈ S := by
+theorem val_mem_subring (S : Subring k) (x : ℕ → k) (hx : ∀ i, x i ∈ S) (q : SignedPolynomialCode) : SignedPolynomialCode.val x q ∈ S := by
   induction q with
   | nil => rw [val_nil]; exact S.zero_mem
   | cons m q ih =>
@@ -34,8 +34,8 @@ theorem val_mem_subring (S : Subring k) (x : ℕ → k) (hx : ∀ i, x i ∈ S) 
     · exact S.neg_mem S.one_mem
     · exact S.one_mem
 
-theorem val_comp_eq_map {k' : Type} [Field k'] (σ : k →+* k') (x : ℕ → k) (q : SearchProcedure2) :
-    SearchProcedure2.val (σ ∘ x) q = σ (SearchProcedure2.val x q) := by
+theorem val_comp_eq_map {k' : Type} [Field k'] (σ : k →+* k') (x : ℕ → k) (q : SignedPolynomialCode) :
+    SignedPolynomialCode.val (σ ∘ x) q = σ (SignedPolynomialCode.val x q) := by
   induction q with
   | nil => rw [val_nil, val_nil, map_zero]
   | cons m q ih =>
@@ -97,25 +97,25 @@ theorem abs_signed_monomial_le_one (v : AbsoluteValue k ℝ) (x : ℕ → k) (hx
     obtain ⟨i, -, rfl⟩ := List.mem_map.1 ha
     exact hx i
 
-theorem abs_val_le_length (v : AbsoluteValue k ℝ) (x : ℕ → k) (hx : ∀ i, v (x i) ≤ 1) (q : SearchProcedure2) :
-    v (SearchProcedure2.val x q) ≤ q.length := by
+theorem abs_val_le_length (v : AbsoluteValue k ℝ) (x : ℕ → k) (hx : ∀ i, v (x i) ≤ 1) (q : SignedPolynomialCode) :
+    v (SignedPolynomialCode.val x q) ≤ q.length := by
   induction q with
   | nil => simp [val_nil]
   | cons m q ih =>
     rw [val_cons, List.length_cons, Nat.cast_succ]
     have h1 := abs_signed_monomial_le_one v x hx m
-    have h2 := v.add_le ((if m.1 then -1 else 1) * (m.2.map x).prod) (SearchProcedure2.val x q)
+    have h2 := v.add_le ((if m.1 then -1 else 1) * (m.2.map x).prod) (SignedPolynomialCode.val x q)
     linarith
 
 theorem nonarch_abs_val_le_one2 (v : AbsoluteValue k ℝ) (hWitness : IsNonarchimedean v) (x : ℕ → k)
-    (hx : ∀ i, v (x i) ≤ 1) (q : SearchProcedure2) : v (SearchProcedure2.val x q) ≤ 1 := by
+    (hx : ∀ i, v (x i) ≤ 1) (q : SignedPolynomialCode) : v (SignedPolynomialCode.val x q) ≤ 1 := by
   induction q with
   | nil => simp [val_nil]
   | cons m q ih =>
     rw [val_cons]
     exact (hWitness _ _).trans (max_le (abs_signed_monomial_le_one v x hx m) ih)
 
-theorem length_le_encode2 (q : SearchProcedure2) : q.length ≤ encode q := by
+theorem length_le_encode2 (q : SignedPolynomialCode) : q.length ≤ encode q := by
   induction q with
   | nil => simp
   | cons m q ih =>
@@ -154,18 +154,18 @@ theorem certificate_factorial_bounds {N : ℕ} {y : k} {z : ℕ → k} (v : Abso
         rw [map_inv₀]
         exact inv_le_one_of_one_le₀ hy.le
       | succ n => exact hz n
-    have hValMul : v ((M + 1 : ℕ) : k) * v y = v (SearchProcedure2.val (prepend y⁻¹ z) q) := by rw [← v.map_mul, h]
+    have hValMul : v ((M + 1 : ℕ) : k) * v y = v (SignedPolynomialCode.val (prepend y⁻¹ z) q) := by rw [← v.map_mul, h]
     refine ⟨?_, fun hWitness => ?_⟩
-    · have h1 : v (SearchProcedure2.val (prepend y⁻¹ z) q) ≤ N :=
+    · have h1 : v (SignedPolynomialCode.val (prepend y⁻¹ z) q) ≤ N :=
         (abs_val_le_length v _ hx q).trans (by exact_mod_cast (length_le_encode2 q).trans hq)
       rw [hfac, mul_assoc, hValMul]
-      calc v (K : k) * v (SearchProcedure2.val (prepend y⁻¹ z) q) ≤ (K : ℝ) * N :=
+      calc v (K : k) * v (SignedPolynomialCode.val (prepend y⁻¹ z) q) ≤ (K : ℝ) * N :=
             mul_le_mul (absolute_value_nat_cast_le2 v K) h1 (v.nonneg _) (Nat.cast_nonneg _)
         _ ≤ (N + 1).factorial * (N + 2) :=
             mul_le_mul hKLeFact (by linarith) (Nat.cast_nonneg _) (Nat.cast_nonneg _)
         _ = (N + 2).factorial := hF
     · rw [hfac, mul_assoc, hValMul]
-      calc v (K : k) * v (SearchProcedure2.val (prepend y⁻¹ z) q) ≤ 1 * 1 :=
+      calc v (K : k) * v (SignedPolynomialCode.val (prepend y⁻¹ z) q) ≤ 1 * 1 :=
             mul_le_mul (nat_cast_le_one_of_nonarchimedean v hWitness K) (nonarch_abs_val_le_one2 v hWitness _ hx q) (v.nonneg _) zero_le_one
         _ = 1 := one_mul 1
 

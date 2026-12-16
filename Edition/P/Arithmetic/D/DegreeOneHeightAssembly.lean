@@ -87,7 +87,7 @@ theorem degreeOne_polynomialBounds (hS : PolynomialBoundRenameMonomial) {k a k' 
   have one : ∀ {F : MvPolynomial (Option (σ ⊕ ν)) ℤ} {g : MvPolynomial (GridBoundary σ ν φ) ℤ} {e : ℕ},
       SmallHeight k (3 * Q) J F → IsBoundedMonomial2 g e → k + e ≤ k' → SmallHeight k' Q J (rename .inl F * g) :=
     fun hF hg he => (two hF hg hg he he).1
-  have hOneBound6 : ∀ f, IsBoundedMonomial2 (o097893 bi σ f) 1 := fun f => bounded_monomial_X _
+  have hOneBound6 : ∀ f, IsBoundedMonomial2 (boundaryIndexVar bi σ f) 1 := fun f => bounded_monomial_X _
   refine ⟨one hD ((hOneBound6 none).mul (shearProduct_monomial_bound _)) (by omega), ?_⟩
   rintro (⟨f, w⟩ | ⟨f, i⟩)
   · exact one (hb f w) (((bounded_monomial_X _).mul (hOneBound6 none)).mul (shearProduct_monomial_bound _)) (by omega)
@@ -234,7 +234,7 @@ theorem degree_one_assembly : GadgetReductionAssembly := by
   have z0 : ∀ o, z (.inl o) = x₀ o := congrFun hzInl
   have em : ∀ T, eval z (degree_le_of_bounded_shear σ ν T) = N * (∏ f, d f) * ∏ f ∈ T, u f := fun T => by
     simp only [degree_le_of_bounded_shear, map_mul, map_prod, eval_X, z0, hzD, hzRatio, hxNone]
-  have en : ∀ f, eval z (o097893 bi σ f) = x (.inr (bi f)) := fun f => by rw [o097893, eval_X, z0, hx0None]
+  have en : ∀ f, eval z (boundaryIndexVar bi σ f) = x (.inr (bi f)) := fun f => by rw [boundaryIndexVar, eval_X, z0, hx0None]
   have hEvalZ : eval z (gadgetDenominator k D bi) = eval x₀ (hom k D) * (x (.inr (bi none)) * (N * (∏ f, d f) * ∏ f, u f)) := by
     rw [gadgetDenominator, map_mul, map_mul, eval_rename, hzInl, en, em]
   obtain ⟨hLiftData2, hLiftResult⟩ := degreeOne_polynomialBounds hS (a := n * k) (k' := kM) bi hJDeg (by omega) (hHomBound hDBound (by omega))

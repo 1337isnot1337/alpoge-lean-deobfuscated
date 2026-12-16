@@ -27,7 +27,7 @@ private theorem approxLe_mono_error {δ δ' : ℝ} {x y : (SampleDomain → Γ) 
 
 omit [AddCommGroup Γ] in
 private theorem symmetric_smul2 {x : (SampleDomain → Γ) → W.M.F} (hx : EquivariantPolarFamily x) (c : ℝ≥0) : EquivariantPolarFamily fun E => c • x E :=
-  ⟨EquivariantPartitions.eqv_smul hx.eqv c, fun E hE => (hx.outputNode E hE).smul c⟩
+  ⟨EquivariantPartitions.eqv_smul hx.eqv c, fun E hE => (hx.inFixedPolar E hE).smul c⟩
 
 variable [NeZero p] [W.IsDense]
 
@@ -35,13 +35,13 @@ private theorem le_trans_approxLe (hT : ApproxShiftTransfer) {b : ℝ} {x y z : 
     (hy : EquivariantPolarFamily y)
     (hz : Eqv z) (h : Le x y) (h' : ApproxLe b y z) : ApproxLe (2 * b) x z :=
   approx_le_iff_shift_invariant.2 fun E' hRenamed => by
-    simpa using hT hx hy (hz.perm_apply_eq_of_fixes_torsion hRenamed) (app_le_app_iff.1 h) (approx_le_iff_shift_invariant.1 h' E' hRenamed)
+    simpa using hT hx hy (hz.invariant_of_uniform hRenamed) (app_le_app_iff.1 h) (approx_le_iff_shift_invariant.1 h' E' hRenamed)
 
 private theorem approxLe_trans_le (hT : ApproxShiftTransfer) {b : ℝ} {x y z : (SampleDomain → Γ) → W.M.F} (hx : Eqv x)
     (hy : EquivariantPolarFamily y)
     (hz : Eqv z) (h : ApproxLe b x y) (h' : Le y z) : ApproxLe (2 * b) x z :=
   approx_le_iff_shift_invariant.2 fun E' hRenamed => by
-    simpa using hT hx hy (hz.perm_apply_eq_of_fixes_torsion hRenamed) h (approx_le_iff_shift_invariant.1 (app_le_app_iff.1 h') E' hRenamed)
+    simpa using hT hx hy (hz.invariant_of_uniform hRenamed) h (approx_le_iff_shift_invariant.1 (app_le_app_iff.1 h') E' hRenamed)
 
 omit [NeZero p] in
 private theorem norm_le_scaled_sqrt_log_card {x : (SampleDomain → Γ) → W.M.F} {R : ℝ≥0} (hR : 0 < R) (hx : EquivariantPolarFamily x)
@@ -76,7 +76,7 @@ private theorem scale_bounds_of_assumptions (h : ScaleAssumptions n a s) :
     _ ≤ s.J := hE.trans (hl.trans hLamPowLeJ)
 
 private theorem sizeParams_integerLift_of_budget_le (h : ScaleAssumptions n a s) {q : ℕ} [NeZero q] {X : SampleDomain → ZMod q} (hX : Uniform2 X)
-    (hq : s.budget n 10 1 ≤ q) : SizeParams s n 10 (lift2 X) := by
+    (hq : s.budget n 10 1 ≤ q) : HasUniformPrimePowerApproximations s n 10 (lift2 X) := by
   obtain ⟨-, hScaleBound, -, hOneLe24, hLamPowLeJ, -⟩ := scale_bounds_of_assumptions h
   have hIndexJ : 1 ≤ s.J := hOneLe24.trans ((le_self_pow₀ hOneLe24 (by norm_num)).trans hLamPowLeJ)
   refine ⟨hX.1.comp fun x => (x.val : ℤ), fun p => ?_⟩
@@ -84,7 +84,7 @@ private theorem sizeParams_integerLift_of_budget_le (h : ScaleAssumptions n a s)
   have hbase : s.J ^ (10 * n + 60) ≤ (q : ℝ) := by
     have h1 : (s.budget n 10 1 : ℝ) ≤ q := by exact_mod_cast hq
     refine le_trans ?_ h1
-    simp only [Sc.budget, Sc.base_proof, pow_one]
+    simp only [Sc.budget, Sc.baseSizeBound, pow_one]
     push_cast
     have := Nat.le_ceil (s.J ^ ((n + 4) * 10 + 20))
     rw [show (n + 4) * 10 + 20 = 10 * n + 60 by ring] at this ⊢
@@ -102,7 +102,7 @@ private theorem sizeParams_integerLift_of_budget_le (h : ScaleAssumptions n a s)
     have : (((p.1 : ℕ) ^ n : ℕ) : ℝ) ≤ q :=
       (le_mul_of_one_le_right (Nat.cast_nonneg _) (one_le_pow₀ hIndexJ)).trans hpn
     exact_mod_cast this
-  obtain ⟨E, hE, -, hτ⟩ := FiniteProbability.exists_subquotient_orderHom hm hX (FiniteProbability.indep_const_unit hX.1)
+  obtain ⟨E, hE, -, hτ⟩ := FiniteProbability.exists_indep_mod_approx hm hX (FiniteProbability.indep_const_unit hX.1)
   refine ⟨E, hE, ?_⟩
   have hrs : project2 ((p.1 : ℕ) ^ n) (lift2 X) = fun ω => ((X ω).val : ZMod ((p.1 : ℕ) ^ n)) :=
     funext fun ω => by simp [project2, lift2]
@@ -276,14 +276,14 @@ theorem successor_column (hPrimeParams3 : PrimeParameterBounds) (hScaleBounds : 
       hDepthBound hε h6 hSigmaNonneg16 hσ1 hSigmaSq (one_le_pow₀ hOneLeAux) hScaleLeLam hLamPowLeJ rfl rfl
   rw [← show s.invLambdaPow 1 = s.lam⁻¹ ^ 1 from rfl] at hDenomNeZero hSmallVal
   set θ := upperLevel (enlargedWidth n a s) s.lambdaNNReal with hThetaDef
-  have h7 : ∀ p : PowerOfTwoConstraints 10 s.J, 7 ≤ (p.1 : ℕ) := fun p => (hPrimeBounds2 p).1.seven_le_p
+  have h7 : ∀ p : PrimeInDyadicInterval 10 s.J, 7 ≤ (p.1 : ℕ) := fun p => (hPrimeBounds2 p).1.seven_le_p
   choose y₄ hCut6 using fun p => hCutExists (W := (𝒮 p).W) θ (h7 p) (hy2 p) (hyPrime p)
   have hθ : (θ : ℝ) ≤ 2 * s.lam := by
     have hη : 0 ≤ enlargedWidth n a s := add_nonneg (by unfold etaOfScale; positivity) (by positivity)
     rw [hThetaDef, upperLevel, Real.coe_toNNReal', hLamCoeEq]
     exact max_le (by nlinarith) (by linarith)
   have hBudgetMono : ∀ {i i' : ℕ}, i ≤ i' → s.budget n 10 i ≤ s.budget n 10 i' := fun h => by
-    have hb : 1 ≤ s.base_proof n 10 := Nat.one_le_iff_ne_zero.2 (Nat.ceil_pos.2 (by
+    have hb : 1 ≤ s.baseSizeBound n 10 := Nat.one_le_iff_ne_zero.2 (Nat.ceil_pos.2 (by
       have : (1 : ℝ) ≤ s.J := hOneLe24.trans ((le_self_pow₀ hOneLe24 (by norm_num)).trans hLamPowLeJ)
       positivity)).ne'
     exact Nat.add_le_add_right (Nat.pow_le_pow_right hb h) 2
@@ -307,11 +307,11 @@ theorem successor_column (hPrimeParams3 : PrimeParameterBounds) (hScaleBounds : 
   have hJ1 : (1 : ℝ) ≤ s.J := hOneLe24.trans ((le_self_pow₀ hOneLe24 (by norm_num)).trans hLamPowLeJ)
   have hj1 : j + 1 ≤ n := hjn
   have hK' : 2 * n + 49 - k + 1 = 2 * n + 50 - k := by omega
-  have hpn : ∀ p : PowerOfTwoConstraints 10 s.J, ((p.1 : ℕ) : ℝ) ^ n ≤ 2 * (s.budget n 10 (2 * n + 49 - k) : ℝ) := fun p =>
+  have hpn : ∀ p : PrimeInDyadicInterval 10 s.J, ((p.1 : ℕ) : ℝ) ^ n ≤ 2 * (s.budget n 10 (2 * n + 49 - k) : ℝ) := fun p =>
     (hPrimeBounds2 p).2.2.2.trans (by
       have : (s.budget n 10 1 : ℝ) ≤ s.budget n 10 (2 * n + 49 - k) := by exact_mod_cast hBudgetMono (by omega)
       linarith only [this, (by positivity : (0 : ℝ) ≤ s.budget n 10 1)])
-  have hsize : ∀ p : PowerOfTwoConstraints 10 s.J, 2 * ((p.1 : ℕ) : ℝ) ^ (j + 1) ≤
+  have hsize : ∀ p : PrimeInDyadicInterval 10 s.J, 2 * ((p.1 : ℕ) : ℝ) ^ (j + 1) ≤
       2 * (s.budget n 10 (2 * n + 49 - k) : ℝ) ∧
       2 * (s.budget n 10 (2 * n + 49 - k) : ℝ) * s.J ^ 5 ≤ (s.budget n 10 (2 * n + 50 - k) : ℕ) ∧
       Real.log (s.budget n 10 (2 * n + 50 - k) : ℕ) ≤ s.J := fun p => by
@@ -353,12 +353,12 @@ theorem successor_column (hPrimeParams3 : PrimeParameterBounds) (hScaleBounds : 
     hShiftBounds2 (widthDenominator n a s) (hPrimeBounds2 p).1 hj1 (hBAtSucc p) (hCut6 p).1 (hpn p) hp
   choose Y hShiftLevel using fun p => hShiftLevel3 (W := (𝒮 p).W) s.lambdaNNReal (hSmulBAtSucc p)
   have hErrorBound : ForMostGoodPrimes (2 * (9 * auxiliary_structure_of_components a s ^ k * firstErrorBound n a s) + s.invLambdaPow 1) fun p =>
-      dist (A.restrictValue p.1 (widthDenominator n a s • u)) ((𝒮 p).shiftIncrement (widthDenominator n a s • b p)) ≤
+      dist (A.reduceFiltration p.1 (widthDenominator n a s • u)) ((𝒮 p).pushforward (widthDenominator n a s • b p)) ≤
         widthDenominator n a s * (7 * (auxiliary_structure_of_components a s ^ k * firstErrorBound n a s * s.lam)) ∧
       ApproxPrimeShift B.pointAtSix id (widthDenominator n a s • b p) (j + 1) (2 * (s.budget n 10 (2 * n + 49 - k) : ℝ)) s.J
         (2 * widthDenominator n a s * (12 * (auxiliary_structure_of_components a s ^ k * firstErrorBound n a s * s.lam))) :=
     hPairSpec.mono le_rfl fun p hp => ⟨by
-      rw [ArithmeticModel.reduce_smul, ImportedHeightTransferSite.pushforward_smul, MetricCone.dist_smul_smul]
+      rw [ArithmeticModel.reduce_smul, TowerTransport.pushforward_smul, MetricCone.dist_smul_smul]
       exact mul_le_mul_of_nonneg_left hp.1 (widthDenominator n a s).2, (hPointImplication p hp.2.2).1⟩
   obtain ⟨nextWitness, hNextWitness⟩ := hRationalApprox3 (𝒮 := 𝒮) (k := 2 * n + 49 - k) (j := j + 1)
       (Q := s.budget n 10 (2 * n + 50 - k))

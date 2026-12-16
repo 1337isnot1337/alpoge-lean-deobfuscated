@@ -21,16 +21,16 @@ variable {A : Type} [CommRing A] [Algebra ℂ A] {N : ℕ} (R : PointedDifferent
 def quarterMin (P : SquareMatrix N ℂ) : PointedDifferentialAlgebra A N := ⟨fun a => ∑ b, P b a • R.d b, R.ev⟩
 theorem basis_change_deriv_apply (P : SquareMatrix N ℂ) (a : Fin N) (x : A) : (quarterMin R P).d a x = ∑ b, P b a • R.d b x :=
   (congrFun (map_sum (Derivation.coeFnAddMonoidHom (R := ℂ) (A := A) (M := A)) _ _) x).trans (Finset.sum_apply _ _ _)
-def e721402 (f : Fin (N + 1) → A) : SquareMatrix (N + 1) ℂ := (R.cVar f).map R.ev
-theorem ev_wronskian_det_eq (f : Fin (N + 1) → A) : R.ev (R.cVar f).det = (e721402 R f).det := R.ev.map_det _
+def evalWronskianMatrix (f : Fin (N + 1) → A) : SquareMatrix (N + 1) ℂ := (R.cVar f).map R.ev
+theorem ev_wronskian_det_eq (f : Fin (N + 1) → A) : R.ev (R.cVar f).det = (evalWronskianMatrix R f).det := R.ev.map_det _
 theorem basis_change_wronskian_eq (P : SquareMatrix N ℂ) (f : Fin (N + 1) → A) : (quarterMin R P).cVar f = R.cVar f * (matrixBlock 1 0 P).map (algebraMap ℂ A) := by
   ext i j
   rw [mul_apply, Fin.sum_univ_succ]
   refine Fin.cases ?_ (fun a => ?_) j <;> simp [PointedDifferentialAlgebra.cVar, matrixBlock, basis_change_deriv_apply, Algebra.smul_def, mul_comm]
 theorem basis_change_wronskian_det (P : SquareMatrix N ℂ) (f : Fin (N + 1) → A) : ((quarterMin R P).cVar f).det = P.det • (R.cVar f).det := by
   rw [basis_change_wronskian_eq, det_mul, ← (algebraMap ℂ A).mapMatrix_apply, ← RingHom.map_det, det_matrixBlock, one_mul, Algebra.smul_def, mul_comm]
-theorem basis_change_eval_wronskian (P : SquareMatrix N ℂ) (f : Fin (N + 1) → A) : e721402 (quarterMin R P) f = e721402 R f * matrixBlock 1 0 P := by
-  rw [e721402, basis_change_wronskian_eq, Matrix.map_mul, Matrix.map_map]
+theorem basis_change_eval_wronskian (P : SquareMatrix N ℂ) (f : Fin (N + 1) → A) : evalWronskianMatrix (quarterMin R P) f = evalWronskianMatrix R f * matrixBlock 1 0 P := by
+  rw [evalWronskianMatrix, basis_change_wronskian_eq, Matrix.map_mul, Matrix.map_map]
   exact congrArg _ (Matrix.ext fun _ _ => R.ev.commutes _)
 theorem wronskian_smul2 (z : ℂ) (f : Fin (N + 1) → A) : (R.cVar fun i => z • f i) = z • R.cVar f :=
   Matrix.ext fun i j => Fin.cases rfl (fun a => (R.d a).map_smul z (f i)) j
@@ -51,10 +51,10 @@ theorem sub_basis_change (h : R.Sub ψ T) (e : T * P = P * T') : (quarterMin R P
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [← Finset.sum_smul, ← Finset.sum_smul]
   exact congrArg (· • _) (by simpa only [mul_apply, mul_comm] using congrFun₂ e l a)⟩
-theorem eval_wronskian_comp_sub (h : R.Sub ψ T) (f : Fin (N + 1) → A) : (e721402 R fun i => ψ (f i)) = e721402 R f * matrixBlock 1 0 T := by
+theorem eval_wronskian_comp_sub (h : R.Sub ψ T) (f : Fin (N + 1) → A) : (evalWronskianMatrix R fun i => ψ (f i)) = evalWronskianMatrix R f * matrixBlock 1 0 T := by
   ext i j
   rw [mul_apply, Fin.sum_univ_succ]
-  refine Fin.cases ?_ (fun a => ?_) j <;> simp [e721402, PointedDifferentialAlgebra.cVar, matrixBlock, (h _).1, (h _).2, mul_comm]
+  refine Fin.cases ?_ (fun a => ?_) j <;> simp [evalWronskianMatrix, PointedDifferentialAlgebra.cVar, matrixBlock, (h _).1, (h _).2, mul_comm]
 theorem jet_comp_sub_diagonal {Λ : Fin N → ℂ} (h : R.Sub ψ (diagonal Λ)) : ∀ w x, R.jets w (ψ x) = (w.map Λ).prod * R.jets w x
   | [], x => (h x).1.trans (one_mul _).symm
   | a :: w, x => by

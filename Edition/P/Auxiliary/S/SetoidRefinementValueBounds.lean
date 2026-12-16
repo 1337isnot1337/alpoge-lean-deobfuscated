@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds the change in flat value under finite setoid refinements using volume increments
-and logarithmic quotient sizes, with a reverse bound under symmetry and separation
-hypotheses.
+After refining κ by σ on N, quotientValue is at most its old value plus the half-support
+gain from S to N ∪ S times logQuotientCard σ if κ ≤ σ on nonempty S. The reverse bound
+uses Γ-invariance, separation, w ≠ 0, transitive σ, κ = ⊤ off S and κ u ≤ σ for one u ∈ S.
 -/
 
 module
@@ -38,9 +38,9 @@ private theorem copy_quotient_tensor_eq_sum {S : Finset P} (hS : S.Nonempty) (h 
     rw [← hz.1 o ho, hz.2 o, quotient_mk_out_of_le (h o ho)]
 
 omit [Fintype P] in
-theorem g_eq_volume {S : Finset P} (hS : S.Nonempty) : (G.g fun v : S => y v) = imageHalfSupportIntegral y S := by
+theorem g_eq_image_half_support {S : Finset P} (hS : S.Nonempty) : (G.g fun v : S => y v) = imageHalfSupportIntegral y S := by
   have := hS.coe_sort
-  rw [G.g_eq_half_support_integral, half_support_restrict_eq_volume]
+  rw [G.g_eq_half_support_integral, half_support_restrict_eq_image]
 
 private theorem refine_singleton_value_le {S : Finset P} (hS : S.Nonempty) (h : ∀ u ∈ S, κ u ≤ σ) (q : P) :
     quotientValue G w y (refineOn κ {q} σ) ≤ quotientValue G w y κ + (imageHalfSupportIntegral y (insert q S) -
@@ -50,8 +50,8 @@ private theorem refine_singleton_value_le {S : Finset P} (hS : S.Nonempty) (h : 
     (fun z hz u hu v hVMem => by
       obtain ⟨x, hx⟩ := exists_preimage_of_fiber_sum_ne_zero hz
       rw [hx u, hx v, quotient_mk_out_of_le (h u hu), quotient_mk_out_of_le (h v hVMem)]) q
-  rw [g_eq_volume G y hS, g_eq_volume G y (insert_nonempty q S), ← Nat.card_eq_fintype_card] at tell
-  refine le_trans (G.upper_companion (RatRestricts.sub' (fun p (a : Quotient (refineOn κ {q} σ p)) =>
+  rw [g_eq_image_half_support G y hS, g_eq_image_half_support G y (insert_nonempty q S), ← Nat.card_eq_fintype_card] at tell
+  refine le_trans (G.val_le_of_ratRestricts (RatRestricts.sub' (fun p (a : Quotient (refineOn κ {q} σ p)) =>
     (Quotient.mk (κ p) a.out, Quotient.mk σ a.out)) fun z => Eq.symm ?_) y) tell
   refine (copy_quotient_tensor_eq_sum w hS h q _).trans (sum_congr rfl fun x _ => ite_eq_of_iff (forall_congr' fun p => ?_))
   have hz : z p = Quotient.mk _ x ↔ refineOn κ {q} σ p (z p).out x := Quotient.eq_mk_iff_out
@@ -104,13 +104,13 @@ theorem IsTransitiveMod.mono {s s' : Setoid Ω} (h : IsTransitiveMod Γ s) (hs :
   one_smul a := Quotient.inductionOn a fun x => congrArg (Quotient.mk s) (one_smul Γ x)
   mul_smul g g' a := Quotient.inductionOn a fun x => congrArg (Quotient.mk s) (mul_smul g g' x)
 
-def IsInvariant2.perm_matrix {s : Setoid Ω} (h : IsInvariant2 Γ s) : Γ →* Equiv.Perm (Quotient s) :=
+def IsInvariant2.permHom {s : Setoid Ω} (h : IsInvariant2 Γ s) : Γ →* Equiv.Perm (Quotient s) :=
   letI := h.quotientAction
   MulAction.toPermHom Γ (Quotient s)
 
 omit [Fintype Ω] in
 theorem IsInvariant2.perm_apply_mk {s : Setoid Ω} (h : IsInvariant2 Γ s) (g : Γ) (x : Ω) :
-    h.perm_matrix g (Quotient.mk s x) = Quotient.mk s (g • x) := rfl
+    h.permHom g (Quotient.mk s x) = Quotient.mk s (g • x) := rfl
 
 variable {w}
 
@@ -123,12 +123,12 @@ private theorem le_refine_singleton_value (hw : ∀ (g : Γ) x, w (g • x) = w 
   let := hσ.quotientAction
   have : MulAction.IsPretransitive Γ (Quotient σ) := ⟨fun a b => Quotient.inductionOn₂ a b fun x x' =>
     (hσ' x x').imp fun _ hg => Quotient.sound hg⟩
-  have key := equivariant_coordinate_value_gain G (I := Quotient σ) (fun p => (hκ p).perm_matrix)
+  have key := equivariant_coordinate_value_gain G (I := Quotient σ) (fun p => (hκ p).permHom)
       (fiberSumTensor w fun p => Quotient.mk (κ p))
     (fiber_sum_ne_zero_of_injective h0 fun x x' hx => hsep x x' fun p => Quotient.exact (hx p)) (fun g z => ?_) S (fun p hp z a => ?_)
     hu (fun _ a => Quotient.mk σ a.out) (fun g a => ?_) y q
-  · rw [half_support_restrict_eq_volume, half_support_restrict_eq_volume, ← Nat.card_eq_fintype_card] at key
-    refine key.trans (G.upper_companion (rat_restricts_of_fiber_relations w _ (fun p (z : Quotient (κ p) × Quotient σ) x =>
+  · rw [half_support_restrict_eq_image, half_support_restrict_eq_image, ← Nat.card_eq_fintype_card] at key
+    refine key.trans (G.val_le_of_ratRestricts (rat_restricts_of_fiber_relations w _ (fun p (z : Quotient (κ p) × Quotient σ) x =>
       z.1 = Quotient.mk (κ p) x ∧ (p = q → z.2 = Quotient.mk σ x)) (fun p z x x' hx hz => ?_) fun z => ?_) y)
     · have hx' := Quotient.exact hx
       refine ⟨hz.1.trans (Quotient.sound (refine_on_le κ {q} σ p hx')), fun hp => (hz.2 hp).trans (Quotient.sound ?_)⟩

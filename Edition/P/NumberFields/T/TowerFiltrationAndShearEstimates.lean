@@ -13,7 +13,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 namespace TowerEstimate
 
@@ -37,7 +37,7 @@ theorem tower_estimate_assembly_reduction : frobeniusStageReduction := by
   have hML : TowerSandwichLaws K := hFiltration K hN
   obtain ⟨hOffSpec, -, -⟩ := hFourthInput K dep τ hN hS R q m hG
   obtain ⟨g, hoff, hdist⟩ := hOffSpec
-  have hThetaBound : K.S.HasIndependentInvariantApprox R.I (g • y) (2 * (norm2 y.center2 + e)) e ((K.Q : ℝ) ^ 10 * K.μ + 1) :=
+  have hThetaBound : K.S.HasIndependentInvariantApprox R.I (g • y) (2 * (norm2 y.centerByFirstMoment + e)) e ((K.Q : ℝ) ^ 10 * K.μ + 1) :=
     (hBaseTransfer K.S R.F).sym R.I g y e (10 * K.π) _ 1 hNorm
       (hStageReduce K dep τ hN hS R q m g hoff)
   obtain ⟨hDepthPow, hDepthSecond, hDepthThird⟩ := hN.depth
@@ -48,8 +48,8 @@ theorem tower_estimate_assembly_reduction : frobeniusStageReduction := by
   have hs0 : 0 < √2 ^ K.j₀ := (hN.prime_pow_real_pos 21).trans_le hs
   have hMove := hML.mv g y hyMem.1
   have hMovedSandwich : K.TowerSandwichBounds (g • y) := hMove.2.2.2.2 hyMem
-  have hY : 0 ≤ norm2 y.center2 := normOf_nonneg _
-  have hδ : 0 ≤ 2 * (norm2 y.center2 + e) := by positivity
+  have hY : 0 ≤ norm2 y.centerByFirstMoment := normOf_nonneg _
+  have hδ : 0 ≤ 2 * (norm2 y.centerByFirstMoment + e) := by positivity
   have hScaledRhoLe : 2 ^ K.j₀ * (K.Q ^ 10 * K.ρ) ≤ K.S.depth5 := by
     have h2 : 2 * K.Q ^ 42 ≤ K.Q ^ 43 :=
       calc 2 * K.Q ^ 42 ≤ K.Q * K.Q ^ 42 := Nat.mul_le_mul_right _ (by have := hN.Q_lower_bound; omega)
@@ -97,12 +97,12 @@ theorem tower_estimate_assembly_reduction : frobeniusStageReduction := by
   have ha' : 0 ≤ K.invLogPow 60 * K.J := mul_nonneg (hN.errorBound_pos 60).le hN.j_pos.le
   have hμ : 0 ≤ K.J / (K.Q : ℝ) ^ 60 := div_nonneg hN.j_pos.le (hN.prime_pow_real_pos 60).le
   have main := hTransfer K.S R.I _ _ _ _ _ _ (hSecondary K dep τ hN hS R q m hG) ha0 hLamTermNonneg ha' hμ
-    K.j₀ (g • y) (K.Q ^ 10 * K.ρ) ((K.Q : ℝ) ^ 10 * K.ρ * K.D₀) (2 * (norm2 y.center2 + e)) e _
+    K.j₀ (g • y) (K.Q ^ 10 * K.ρ) ((K.Q : ℝ) ^ 10 * K.ρ * K.D₀) (2 * (norm2 y.centerByFirstMoment + e)) e _
     hMovedSandwich hScaledRhoLe hScaledCostLe hThetaBound hδ he hcard
   simp only [hMove.2.1] at main
-  have hvol : (A.bracket2 q).volume3 (R.point2 q m) = 0 :=
-    ((A.bracket2 q).center_properties ((m : ℝ≥0) • R.y₀) ((m : ℝ≥0) • R.y₀)).2.1
-  have hMovedVolZero : (A.bracket2 q).volume3 (g • R.point2 q m) = 0 := (A.height_smul_origin_fixed q g _).1.trans hvol
+  have hvol : (A.bracket2 q).relativeVolume (R.point2 q m) = 0 :=
+    ((A.bracket2 q).centeredLift_bounds ((m : ℝ≥0) • R.y₀) ((m : ℝ≥0) • R.y₀)).2.1
+  have hMovedVolZero : (A.bracket2 q).relativeVolume (g • R.point2 q m) = 0 := (A.height_smul_origin_fixed q g _).1.trans hvol
   have hFiltrationInvariant : A.localFiltrationValue q (g • R.point2 q m) (g • y) = A.localFiltrationValue q (R.point2 q m) y :=
     (K.S.additionLawsExistIff.twist.inv q g (R.point2 q m)).2 y hyMem.1
   have hTwistAtMovedY := (K.S.additionLawsExistIff.twist.distBound2 q (g • R.point2 q m) (R.point2 q m) hMovedVolZero hvol).2.1 (g • y)
@@ -116,41 +116,41 @@ theorem tower_estimate_assembly_reduction : frobeniusStageReduction := by
     calc K.L * (2 * (K.Q : ℝ) ^ 2 * K.lam) = 2 * (K.Q : ℝ) ^ 2 * (K.L * K.lam) := by ring
       _ = 2 * ((K.Q : ℝ) ^ 2 * K.invLogPow 13) * K.J := by rw [h1]; ring
       _ = 2 * K.invLogPow 11 * K.J := by rw [h2]
-  have hLogDistLe : Real.log (q : ℕ) * (norm2 y.center2 * dist (g • R.point2 q m) (R.point2 q m)) ≤
-      2 * K.invLogPow 11 * K.J * norm2 y.center2 :=
-    calc Real.log (q : ℕ) * (norm2 y.center2 * dist (g • R.point2 q m) (R.point2 q m))
-        ≤ Real.log (q : ℕ) * (norm2 y.center2 * (m * (2 * (K.Q : ℝ) ^ 2 * K.lam))) :=
+  have hLogDistLe : Real.log (q : ℕ) * (norm2 y.centerByFirstMoment * dist (g • R.point2 q m) (R.point2 q m)) ≤
+      2 * K.invLogPow 11 * K.J * norm2 y.centerByFirstMoment :=
+    calc Real.log (q : ℕ) * (norm2 y.centerByFirstMoment * dist (g • R.point2 q m) (R.point2 q m))
+        ≤ Real.log (q : ℕ) * (norm2 y.centerByFirstMoment * (m * (2 * (K.Q : ℝ) ^ 2 * K.lam))) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hdist hY) hLogBound28
-      _ = ((m : ℝ) * Real.log (q : ℕ)) * (2 * (K.Q : ℝ) ^ 2 * K.lam) * norm2 y.center2 := by ring
-      _ ≤ K.L * (2 * (K.Q : ℝ) ^ 2 * K.lam) * norm2 y.center2 :=
+      _ = ((m : ℝ) * Real.log (q : ℕ)) * (2 * (K.Q : ℝ) ^ 2 * K.lam) * norm2 y.centerByFirstMoment := by ring
+      _ ≤ K.L * (2 * (K.Q : ℝ) ^ 2 * K.lam) * norm2 y.centerByFirstMoment :=
           mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hMLogQLeL
             (mul_nonneg (by positivity) hN.eventually_lam_pos.le)) hY
-      _ = 2 * K.invLogPow 11 * K.J * norm2 y.center2 := by rw [hScaledLEq]
+      _ = 2 * K.invLogPow 11 * K.J * norm2 y.centerByFirstMoment := by rw [hScaledLEq]
   have s1 : -A.localFiltrationValue q (R.point2 q m) y ≤
-      -A.localFiltrationValue q (R.point2 q m) (g • y) + 2 * K.invLogPow 11 * K.J * norm2 y.center2 := by
+      -A.localFiltrationValue q (R.point2 q m) (g • y) + 2 * K.invLogPow 11 * K.J * norm2 y.centerByFirstMoment := by
     have := (abs_le.1 hTwistAtMovedY).1
     linarith
   set P := (K.Q : ℝ) ^ 10 * K.lam * K.J with hP
   set s := √2 ^ K.j₀ with hsDef2
-  have hJY : 0 ≤ K.J * norm2 y.center2 := mul_nonneg hN.j_pos.le hY
+  have hJY : 0 ≤ K.J * norm2 y.centerByFirstMoment := mul_nonneg hN.j_pos.le hY
   have c0 : P / s ≤ K.invLogPow 11 * K.J :=
     calc P / s ≤ P / (K.Q : ℝ) ^ 21 := div_le_div_of_nonneg_left hLamTermNonneg (hN.prime_pow_real_pos 21) hs
       _ = K.invLogPow 11 * K.J := by
           rw [hP, ValueContext.Admissible6.invLogPow_eq]
           field_simp
-  have c1 : (K.j₀ : ℝ) * (K.invLogPow 60 * K.J) * norm2 y.center2 ≤ K.invLogPow 11 * K.J * norm2 y.center2 := by
+  have c1 : (K.j₀ : ℝ) * (K.invLogPow 60 * K.J) * norm2 y.centerByFirstMoment ≤ K.invLogPow 11 * K.J * norm2 y.centerByFirstMoment := by
     have g1 : (K.j₀ : ℝ) * K.invLogPow 60 ≤ K.invLogPow 11 :=
       calc (K.j₀ : ℝ) * K.invLogPow 60 ≤ (K.Q : ℝ) ^ 2 * K.invLogPow 60 :=
             mul_le_mul_of_nonneg_right hJZeroLeQSq (hN.errorBound_pos 60).le
         _ = K.invLogPow 58 := hN.Q_pow_mul_invLogPow rfl
         _ ≤ K.invLogPow 11 := hN.errorBound_antitone (by norm_num)
-    calc (K.j₀ : ℝ) * (K.invLogPow 60 * K.J) * norm2 y.center2 = ((K.j₀ : ℝ) * K.invLogPow 60) * (K.J * norm2 y.center2) := by
+    calc (K.j₀ : ℝ) * (K.invLogPow 60 * K.J) * norm2 y.centerByFirstMoment = ((K.j₀ : ℝ) * K.invLogPow 60) * (K.J * norm2 y.centerByFirstMoment) := by
           ring
-      _ ≤ K.invLogPow 11 * (K.J * norm2 y.center2) := mul_le_mul_of_nonneg_right g1 hJY
-      _ = K.invLogPow 11 * K.J * norm2 y.center2 := by ring
-  have c2 : P * (2 * (2 * (norm2 y.center2 + e)) / s + 2 * (e + K.S.translateWitt)) =
-      4 * (P / s) * norm2 y.center2 + (4 * (P / s) + 2 * P) * e + 2 * (P * K.S.translateWitt) := by ring
-  have hScaledNormLe : 4 * (P / s) * norm2 y.center2 ≤ 4 * (K.invLogPow 11 * K.J) * norm2 y.center2 :=
+      _ ≤ K.invLogPow 11 * (K.J * norm2 y.centerByFirstMoment) := mul_le_mul_of_nonneg_right g1 hJY
+      _ = K.invLogPow 11 * K.J * norm2 y.centerByFirstMoment := by ring
+  have c2 : P * (2 * (2 * (norm2 y.centerByFirstMoment + e)) / s + 2 * (e + K.S.translateWitt)) =
+      4 * (P / s) * norm2 y.centerByFirstMoment + (4 * (P / s) + 2 * P) * e + 2 * (P * K.S.translateWitt) := by ring
+  have hScaledNormLe : 4 * (P / s) * norm2 y.centerByFirstMoment ≤ 4 * (K.invLogPow 11 * K.J) * norm2 y.centerByFirstMoment :=
     mul_le_mul_of_nonneg_right (by linarith) hY
   have hInvLogPowMulJLeP : K.invLogPow 11 * K.J ≤ P := by
     rw [hP, ValueContext.Admissible6.invLogPow_eq, div_mul_eq_mul_div]
@@ -169,7 +169,7 @@ theorem tower_estimate_assembly_reduction : frobeniusStageReduction := by
       _ = K.invLogPow 50 * K.J := by
           rw [hP, ValueContext.Admissible6.invLogPow_eq]
           field_simp
-  have hEightScaledNormLe : 8 * (K.invLogPow 11 * K.J) * norm2 y.center2 ≤ K.invLogPow 10 * K.J * norm2 y.center2 := by
+  have hEightScaledNormLe : 8 * (K.invLogPow 11 * K.J) * norm2 y.centerByFirstMoment ≤ K.invLogPow 10 * K.J * norm2 y.centerByFirstMoment := by
     apply mul_le_mul_of_nonneg_right _ hY
     have := mul_le_mul_of_nonneg_right (hN.hundred_mul_invLogPow_le (i := 10) (j := 11) (by norm_num)) hN.j_pos.le
     linarith [ha0]
@@ -201,7 +201,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
@@ -304,8 +304,8 @@ theorem step_scale_estimate_reduction : expansionLowerBoundReduction := by
   have dst := (secondConsequence K h R.Z (K.importedIteratedJumpAckermannBound (LayeredIndex K dep)) a (initialWeight2 K dep τ) y R.y₀ (N * K.invLogPow 50) (K.invLogPow 60)
     10 100 (K.Q ^ 10) 1 hTenPi hStage10 R.hBaseWitness le_rfl (by norm_num) hc).2.1
   have hSmulY0 := ((A.bracket2 q).inner_le_busemann y ((m : ℝ≥0) • R.y₀)).1
-  rw [Filtration2.truncation_smul, MetricCone.inner_smul_right2, NNReal.coe_natCast] at hSmulY0
-  have hb : Real.log ((q : ℕ) : ℝ) * ((m : ℝ) * pairing2 y.center2 R.y₀.center2) ≤
+  rw [Filtration2.centerByFirstMoment_smul, MetricCone.inner_smul_right2, NNReal.coe_natCast] at hSmulY0
+  have hb : Real.log ((q : ℕ) : ℝ) * ((m : ℝ) * pairing2 y.centerByFirstMoment R.y₀.centerByFirstMoment) ≤
       Real.log ((q : ℕ) : ℝ) * (A.bracket2 q).b y (R.point2 q m) :=
     mul_le_mul_of_nonneg_left hSmulY0 hLogBound28
   have hXNonneg17 : 0 ≤ weightDist K.S (initialWeight2 K dep τ) 0 := by unfold weightDist; exact Real.sqrt_nonneg _
@@ -313,7 +313,7 @@ theorem step_scale_estimate_reduction : expansionLowerBoundReduction := by
   have hI : (m : ℝ) * Real.log ((q : ℕ) : ℝ) * (product_le_sections K.S (fun x => (a x : ℝ))
       (fun x => (initialWeight2 K dep τ x : ℝ)) - (N * K.invLogPow 50 * weightDist K.S (initialWeight2 K dep τ) 0 +
         K.invLogPow 60 * (weightDist K.S a 0 + 2 * (N * K.invLogPow 50)) + 1)) ≤
-      (m : ℝ) * Real.log ((q : ℕ) : ℝ) * pairing2 y.center2 R.y₀.center2 :=
+      (m : ℝ) * Real.log ((q : ℕ) : ℝ) * pairing2 y.centerByFirstMoment R.y₀.centerByFirstMoment :=
     mul_le_mul_of_nonneg_left (by linarith [(abs_le.1 dst).1]) hMLogNonneg
   have hMainBound := weighted_error_le_affine_height_margin h (N := N) (Nat.one_le_cast.2 hN) hMLogNonneg hEllLeL hXNonneg17 hConseqApplied.all hRootTermNonneg haAux
   linarith [haSpec, hI, hb, hMainBound]
@@ -329,7 +329,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 SeparatedByPoints)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)

@@ -12,21 +12,21 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates
 open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale invLogPow)
 
 private theorem variance_sub_le_sub {η η' : ℝ} (h0 : 0 ≤ η) (hle : η ≤ η') (h1 : η' ≤ 1) :
-    dyadicScale η' - dyadicScale η ≤ η' - η := by
+    windowLogWidth η' - windowLogWidth η ≤ η' - η := by
   have hA : 0 < 1 + η / 2 := by linarith
   have hB : 0 < 1 - η / 4 := by linarith
   have hA' : 0 < 1 + η' / 2 := by linarith
   have hB' : 0 < 1 - η' / 4 := by linarith
-  unfold dyadicScale
+  unfold windowLogWidth
   rw [← Real.log_div (div_pos hA' hB').ne' (div_pos hA hB).ne']
   refine (Real.log_le_sub_one_of_pos (div_pos (div_pos hA' hB') (div_pos hA hB))).trans ?_
   rw [div_div_div_eq, sub_le_iff_le_add, div_le_iff₀ (mul_pos hB' hA)]
   nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.2 hle) h0) (by linarith : (0 : ℝ) ≤ 4 - η'),
     mul_nonneg (sub_nonneg.2 hle) (sub_nonneg.2 h1)]
 
-private theorem dyadic_scale_le_self {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ 1) : dyadicScale η ≤ η := by
+private theorem dyadic_scale_le_self {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ 1) : windowLogWidth η ≤ η := by
   have h := variance_sub_le_sub le_rfl h0 h1
-  simpa [dyadicScale] using h
+  simpa [windowLogWidth] using h
 
 section Bounds
 variable [K : logT] {n a : ℕ} {s : Sc}
@@ -61,21 +61,21 @@ private theorem twice_budget_mul_pow_le_next (hIndexJ : 6 ≤ s.J) (k : ℕ) : 2
   simp only [Sc.budget]
   push_cast
   have hJ1 : 1 ≤ s.J := by linarith
-  have hB : s.J ^ 60 ≤ (s.base_proof n 10 : ℝ) := by
+  have hB : s.J ^ 60 ≤ (s.baseSizeBound n 10 : ℝ) := by
     refine (pow_le_pow_right₀ hJ1 (show 60 ≤ (n + 4) * 10 + 20 by omega)).trans ?_
-    simp only [Sc.base_proof]
+    simp only [Sc.baseSizeBound]
     exact Nat.le_ceil _
-  have hX : 1 ≤ (s.base_proof n 10 : ℝ) ^ k := one_le_pow₀ ((one_le_pow₀ hJ1).trans hB)
+  have hX : 1 ≤ (s.baseSizeBound n 10 : ℝ) ^ k := one_le_pow₀ ((one_le_pow₀ hJ1).trans hB)
   have hY : 0 ≤ s.J ^ 45 := by positivity
   have hSixLeJPow : 6 ≤ s.J ^ 15 := hIndexJ.trans (le_self_pow₀ hJ1 (by norm_num))
-  have h1 : 6 * ((s.base_proof n 10 : ℝ) ^ k * s.J ^ 45) ≤ (s.base_proof n 10 : ℝ) ^ k * s.base_proof n 10 := by
+  have h1 : 6 * ((s.baseSizeBound n 10 : ℝ) ^ k * s.J ^ 45) ≤ (s.baseSizeBound n 10 : ℝ) ^ k * s.baseSizeBound n 10 := by
     have : s.J ^ 60 = s.J ^ 45 * s.J ^ 15 := by rw [← pow_add]
-    nlinarith [mul_le_mul_of_nonneg_left hB (by linarith : (0 : ℝ) ≤ (s.base_proof n 10 : ℝ) ^ k),
-      mul_le_mul_of_nonneg_left hSixLeJPow (mul_nonneg (by linarith : (0 : ℝ) ≤ (s.base_proof n 10 : ℝ) ^ k) hY)]
-  have h2 : s.J ^ 45 ≤ (s.base_proof n 10 : ℝ) ^ k * s.J ^ 45 := by nlinarith
-  calc 2 * ((s.base_proof n 10 : ℝ) ^ k + 2) * s.J ^ 45 = 2 * ((s.base_proof n 10 : ℝ) ^ k * s.J ^ 45) + 4 * s.J ^ 45 := by ring
-    _ ≤ (s.base_proof n 10 : ℝ) ^ k * s.base_proof n 10 := by linarith
-    _ ≤ (s.base_proof n 10 : ℝ) ^ (k + 1) + 2 := by rw [pow_succ]; linarith
+    nlinarith [mul_le_mul_of_nonneg_left hB (by linarith : (0 : ℝ) ≤ (s.baseSizeBound n 10 : ℝ) ^ k),
+      mul_le_mul_of_nonneg_left hSixLeJPow (mul_nonneg (by linarith : (0 : ℝ) ≤ (s.baseSizeBound n 10 : ℝ) ^ k) hY)]
+  have h2 : s.J ^ 45 ≤ (s.baseSizeBound n 10 : ℝ) ^ k * s.J ^ 45 := by nlinarith
+  calc 2 * ((s.baseSizeBound n 10 : ℝ) ^ k + 2) * s.J ^ 45 = 2 * ((s.baseSizeBound n 10 : ℝ) ^ k * s.J ^ 45) + 4 * s.J ^ 45 := by ring
+    _ ≤ (s.baseSizeBound n 10 : ℝ) ^ k * s.baseSizeBound n 10 := by linarith
+    _ ≤ (s.baseSizeBound n 10 : ℝ) ^ (k + 1) + 2 := by rw [pow_succ]; linarith
 
 omit K in
 private theorem size_zero_le_pow (hIndexJ : 3 ≤ s.J) :
@@ -83,15 +83,15 @@ private theorem size_zero_le_pow (hIndexJ : 3 ≤ s.J) :
   have hJ1 : 1 ≤ s.J := by linarith
   simp only [size, Sc.budget, Nat.sub_zero]
   push_cast
-  have hb : (s.base_proof n 10 : ℝ) ≤ s.J ^ (10 * n + 61) := by
+  have hb : (s.baseSizeBound n 10 : ℝ) ≤ s.J ^ (10 * n + 61) := by
     have h1 := Nat.ceil_lt_add_one (by positivity : (0 : ℝ) ≤ s.J ^ ((n + 4) * 10 + 20))
     have h2 : (1 : ℝ) ≤ s.J ^ ((n + 4) * 10 + 20) := one_le_pow₀ hJ1
     have h3 : s.J ^ (10 * n + 61) = s.J ^ ((n + 4) * 10 + 20) * s.J := by
       rw [← pow_succ]; ring_nf
-    simp only [Sc.base_proof] at *
+    simp only [Sc.baseSizeBound] at *
     nlinarith
-  have hCastNonneg : (0 : ℝ) ≤ s.base_proof n 10 := Nat.cast_nonneg _
-  have hp : (s.base_proof n 10 : ℝ) ^ (3 * n + 51) ≤ (s.J ^ (10 * n + 61)) ^ (3 * n + 51) := pow_le_pow_left₀ hCastNonneg hb _
+  have hCastNonneg : (0 : ℝ) ≤ s.baseSizeBound n 10 := Nat.cast_nonneg _
+  have hp : (s.baseSizeBound n 10 : ℝ) ^ (3 * n + 51) ≤ (s.J ^ (10 * n + 61)) ^ (3 * n + 51) := pow_le_pow_left₀ hCastNonneg hb _
   have hq : (1 : ℝ) ≤ (s.J ^ (10 * n + 61)) ^ (3 * n + 51) := one_le_pow₀ (one_le_pow₀ hJ1)
   rw [pow_succ s.J, pow_mul]
   nlinarith [mul_le_mul_of_nonneg_left hIndexJ (by linarith : (0 : ℝ) ≤ (s.J ^ (10 * n + 61)) ^ (3 * n + 51))]

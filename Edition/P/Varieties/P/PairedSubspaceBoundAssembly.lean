@@ -18,7 +18,7 @@ noncomputable section
 open MvPolynomial NumberField Module SmoothHypersurfaces2 SmoothHypersurfaces2.Vojta ProjectiveVarieties2.E ProjectiveVarieties2.E.TransferLemmas3
 open Filter hiding map
 
-namespace ProjectiveVarieties2.K.IsCompatible3
+namespace ProjectiveVarieties2.K.PairedSubspaceBounds
 
 def ExistsLowDegreePoint (D : SystemData3) (k E : ℕ) : Prop := 0 < D.a ∧ True → D.UniformBoundStatement4 k → HasIntegralGoodData (rangeWithZero D.y) (D.N - (D.n + 1)) D.e (determinantForm D.G) →
   ∃ p ≤ k, ∃ τ : Fin p → ℂ, HasBoundedJacobianData E k D.y τ ∧ HasBoundedCoordinateChange k (determinantForm D.G) D.y τ
@@ -173,4 +173,4 @@ theorem weightedPerturbation_of_inputs (o : DirectionsIncluded) (e : ArithmeticT
     (uniform_bound_of_effective_data o e hHeightInput2 hLevelBound4 hJacobianEncoding hPolynomialHeight ch (hSearch _ (uniform_lowDegreePoint f hRationalPhase hPhaseBound hOrderInput)
       (all o e hLevelBound4 hHeightInput2 fg fib frameIntegral))) hDescentConclusion))
 
-end ProjectiveVarieties2.K.IsCompatible3
+end ProjectiveVarieties2.K.PairedSubspaceBounds

@@ -1,6 +1,6 @@
 /- Reading edition
-Combines degree, radius and height estimates to obtain a prime block partition controlling
-node separation, denominator invertibility and approximation of the reduced fiber.
+For admissible s, 2H < S.primeLowerBound and ht s + log(H+1) ≤ T, gives a HoldsOutsideExceptions
+with P ∤ s.2, P ∤ s.1 - N v*s.2, N injective mod P and reduced dist ≤ √(4kρS.η).
 -/
 
 import P.ExplicitBounds.F.FiberInvariantsAndInterlacingMass
@@ -13,7 +13,7 @@ noncomputable section
 
 namespace ArithBounds.CoordinateTranslation
 
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithBounds.TowerApproximation2
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithBounds.TowerApproximation2
 
 variable {A : ArithmeticModel} {σ : Type} [DecidableEq σ] {Z : σ → IntRandomVariable} {α γ : σ} {y : A.M.F}
   {ρ k H : ℕ} {N : Fin k → ℤ} {π' : ℝ}
@@ -21,15 +21,15 @@ variable {A : ArithmeticModel} {σ : Type} [DecidableEq σ] {Z : σ → IntRando
 private theorem sum_translated_degrees (d : DegreeTheory A) (F : TranslationFamily Z α γ y ρ k N H π') :
     ∑ v, d.D (F.nodeIntegralSupportData.z v) = k * d.D y := by
   have h v : d.D (F.nodeIntegralSupportData.z v) = d.D y := by
-    have e := d.D_modularAction (F.translation v)⁻¹ (F.nodeIntegralSupportData.fin v)
+    have e := d.D_actOn (F.translation v)⁻¹ (F.nodeIntegralSupportData.fin v)
     rw [F.zEq] at e ⊢
-    rw [show A.toEquivariantModel.modularAction (F.translation v)⁻¹ (F.translation v • y) = y from
+    rw [show A.toEquivariantModel.actOn (F.translation v)⁻¹ (F.translation v • y) = y from
       inv_smul_smul (F.translation v) y] at e
     exact e.symm
   simp [h]
 
 private theorem totalRadius_cast_eq_mul (F : TranslationFamily Z α γ y ρ k N H π') :
-    (F.nodeIntegralSupportData.degree2 : ℝ) = k * ρ := by
+    (F.nodeIntegralSupportData.totalRadius : ℝ) = k * ρ := by
   change ((∑ v, F.nodeIntegralSupportData.R v : ℕ) : ℝ) = _
   simp [F.radius_eq]
 
@@ -49,19 +49,19 @@ def fiberReductionPrimePartition : Prop :=
       {ρ k H : ℕ}
     {N : Fin k → ℤ} {π' : ℝ} (F : TranslationFamily Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ}
         (S : PrimeFrameData d n) (s : ℤ × ℤ) (T : ℝ),
-    F.IsAdmissiblePair s → 2 * H < S.bound2 → ht s + Real.log (H + 1) ≤ T →
-    S.PrimeBlockPartition (4 * (k * ρ) * F.degreeBudget3 S / S.η + 2 * (k + 1) * T) fun P =>
+    F.IsAdmissiblePair s → 2 * H < S.primeLowerBound → ht s + Real.log (H + 1) ≤ T →
+    S.HoldsOutsideExceptions (4 * (k * ρ) * F.degreeBudget3 S / S.η + 2 * (k + 1) * T) fun P =>
       ¬ ((P : ℕ) : ℤ) ∣ s.2 ∧ Function.Injective (fun v => (N v : ZMod P)) ∧
       (∀ v, ((s.1 - N v * s.2 : ℤ) : ZMod P) ≠ 0) ∧
-      dist (A.restrictValue P (F.fiber2 s))
+      dist (A.reduceFiltration P (F.fiber2 s))
           (perfectFieldFiltration (K := AlgebraicClosure (ZMod P)) P (fun v => residueProjectivePoint (N v : ZMod P))
-        (fun v => A.restrictValue P (F.nodeIntegralSupportData.z v)) (residueProjectivePoint ((s.1 :
+        (fun v => A.reduceFiltration P (F.nodeIntegralSupportData.z v)) (residueProjectivePoint ((s.1 :
             ZMod P) / s.2))) ≤ √(4 * (k * ρ) * S.η)
 
 theorem fiber_reduction_prime_partition : fiberReductionPrimePartition := by
   rintro A σ _ _ Z α γ y ρ k H N π' F d n S s T ⟨-, hs₂, hsSpec⟩ hH hT
-  obtain ⟨reductionDefect, reductionDefect_nonneg, hReduction5, hHeightGap⟩ := S.hScaleBound29.goodReduction F.nodeIntegralSupportData
-  have hFrameSpec := totalRadius_cast_eq_mul F
+  obtain ⟨reductionDefect, reductionDefect_nonneg, hReduction5, hHeightGap⟩ := S.degreeEstimates.goodReduction F.nodeIntegralSupportData
+  have hTotalRadius := totalRadius_cast_eq_mul F
   have hbound := scaled_max_abs_le_exp hs₂ hT
   have hAbsLe2 : |((s.2 : ℤ) : ℝ)| ≤ Real.exp T := by
     nlinarith [le_max_right |(s.1 : ℝ)| |(s.2 : ℝ)|, abs_nonneg (s.2 : ℝ)]
@@ -76,8 +76,8 @@ theorem fiber_reduction_prime_partition : fiberReductionPrimePartition := by
           nlinarith [abs_nonneg ((N v : ℤ) : ℝ), abs_nonneg (s.2 : ℝ)]
       _ ≤ Real.exp T := hbound
   obtain ⟨B₁, hB₁, h₁⟩ := all_but_few_of_weighted_sum S reductionDefect (2 * (k * ρ) * F.degreeBudget3 S) S.η reductionDefect_nonneg
-    S.hWeightPos6 fun t => (hReduction5 t).trans_eq <| by
-      rw [hFrameSpec, sum_translated_degrees, F.H_eq_map_weight, TranslationFamily.degreeBudget3]
+    S.etaPos fun t => (hReduction5 t).trans_eq <| by
+      rw [hTotalRadius, sum_translated_degrees, F.H_eq, TranslationFamily.degreeBudget3]
   obtain ⟨B₂, hB₂, h₂⟩ := all_but_few_not_dvd S s.2 T hs₂ (by exact_mod_cast hAbsLe2)
   obtain ⟨B₃, hBThreeBound, h₃⟩ := all_but_few_finset_forall S Finset.univ (2 * T) _ fun v _ =>
     all_but_few_not_dvd S (s.1 - N v * s.2) T (sub_ne_zero.2 (hsSpec v)) (by exact_mod_cast hAbsDiffLeExp v)
@@ -100,14 +100,14 @@ theorem fiber_reduction_prime_partition : fiberReductionPrimePartition := by
   have hinj : Function.Injective fun v => (N v : ZMod P) := by
     intro v w e
     have hdvd := (ZMod.intCast_eq_intCast_iff_dvd_sub (N v) (N w) P).1 e
-    have hPointSpec := (S.hSecond P hP).1
+    have hPrimeLower := (S.primeBounds P hP).1
     obtain ⟨a₁, a₂⟩ := abs_le.1 (F.abs_le v)
     obtain ⟨b₁, b₂⟩ := abs_le.1 (F.abs_le w)
     exact F.injective (Int.eq_of_sub_eq_zero
       (Int.eq_zero_of_abs_lt_dvd hdvd (abs_lt.2 ⟨by omega, by omega⟩))).symm
-  have hSupportEstimate := ClassWordReduction.dist_reduced_fiber_eval_sq_le F.nodeIntegralSupportData F.nodeEq P (b := 4 * (k * ρ) * S.η)
-    (fun E' hEPrime hoff => ((hHeightGap P E' hEPrime).2 s hoff).trans <| by rw [hFrameSpec]; gcongr) hinj hunit
+  have hReducedDistSq := ClassWordReduction.dist_reduced_fiber_eval_sq_le F.nodeIntegralSupportData F.nodeEq P (b := 4 * (k * ρ) * S.η)
+    (fun E' hEPrime hoff => ((hHeightGap P E' hEPrime).2 s hoff).trans <| by rw [hTotalRadius]; gcongr) hinj hunit
     hNeZeroMod
-  exact ⟨hdvd, hinj, hNeZeroMod, Real.le_sqrt_of_sq_le hSupportEstimate⟩
+  exact ⟨hdvd, hinj, hNeZeroMod, Real.le_sqrt_of_sq_le hReducedDistSq⟩
 
 end ArithBounds.CoordinateTranslation

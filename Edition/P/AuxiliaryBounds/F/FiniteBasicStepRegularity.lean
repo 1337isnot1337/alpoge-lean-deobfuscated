@@ -24,7 +24,7 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] {h : Ext L}
 
 theorem Ext.isFiniteBasic.finitely_supported {y : h.W.M.F} (hy : h.isFiniteBasic y) : FinitelySupported y := by
   obtain ⟨hfin, hw⟩ := hy
-  have hex : ∀ U ∈ Set.range y.step, ∃ I : Finset CoordSlot, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 h.W.F I) Unit U := by
+  have hex : ∀ U ∈ Set.range y.step, ∃ I : Finset CoordSlot, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted h.W.F I) Unit U := by
     rintro _ ⟨a, rfl⟩
     exact exists_finite_support_generated (hw a)
   choose! f hf using hex

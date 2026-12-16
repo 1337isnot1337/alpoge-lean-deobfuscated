@@ -1,6 +1,6 @@
 /- Reading edition
-Uses approximation by directed suprema to establish geodesic convexity of the closure of a
-nonempty bounded sublattice stable under tensor powers.
+Uses directed suprema to show that a nonempty bounded T.scale2-stable sublattice P has
+a closed convex closure. Its points of zero volume are limits of such points in P.
 -/
 
 module
@@ -28,7 +28,7 @@ theorem ValuedLattice.exists_val_sub_lt_of_isLUB {L : Type*} [Lattice L] [Valued
 namespace Closed2
 variable {T : Closed2}
 
-structure BoundedTensorSublattice (T : Closed2) (P : Set (T.Sub Unit)) : Prop where
+structure BoundedScaledSublattice (T : Closed2) (P : Set (T.Sub Unit)) : Prop where
   mem : ∀ n ∈ P, n ∈ T.L Unit
   bdd : ∀ n ∈ P, ∃ φ, T.Bounded2 n φ
   sup : ∀ n ∈ P, ∀ n' ∈ P, n ⊔ n' ∈ P
@@ -36,18 +36,18 @@ structure BoundedTensorSublattice (T : Closed2) (P : Set (T.Sub Unit)) : Prop wh
   scale2 : ∀ n ∈ P, ∀ ϑ, T.scale2 ϑ n ∈ P
   ne : P.Nonempty
 
-theorem origin_mem_lattice : T.o ∈ T.L Unit := pow_unit T.o ▸ T.base_mem_closed Unit
-theorem origin_mem_C : T.o ∈ T.C Unit := T.closure3 Unit origin_mem_lattice
+theorem origin_mem_lattice : T.o ∈ T.L Unit := pow_unit T.o ▸ T.base_pow_mem Unit
+theorem origin_mem_C : T.o ∈ T.C Unit := T.lattice_le_closed Unit origin_mem_lattice
 
 theorem Bounded2.mono {n : T.Sub Unit} {φ φ' : ℝ} (h : T.Bounded2 n φ) (le : φ ≤ φ') : T.Bounded2 n φ' :=
   ⟨(shift_antitone le origin_mem_C).trans h.1, h.2.trans (shift_antitone (neg_le_neg le) origin_mem_C)⟩
 
 theorem rel_toReal_eq_volume_sub {ι : Type} [Fintype ι] {S S' : T.Sub ι} (hS : S ∈ T.L ι) (hS' : S' ∈ T.L ι)
-    (h : S' ≤ S) : (T.rel S S').toReal = T.toMeasuredLattice.volume3 S - T.toMeasuredLattice.volume3 S' := by
+    (h : S' ≤ S) : (T.rel S S').toReal = T.toMeasuredLattice.relativeVolume S - T.toMeasuredLattice.relativeVolume S' := by
   rw [← stepIndex_eq_volume_sub hS hS', stepIndex, T.rel_eq_zero_of_le h, ENNReal.toReal_zero, sub_zero]
 
 theorem shift_pt (s : ℝ) (x : T.X) : (x.shift s).pt.1 = T.scale2 (-s) x.pt.1 := by
-  rw [T.tensorPowEqShift, neg_neg]
+  rw [T.scale_eq_neg_shift, neg_neg]
   rfl
 
 theorem GroupAction2.app_isLUB_eq {Γ : Type} [Group Γ] (a : T.GroupAction2 Γ) (g : Γ) {I ι : Type} [Fintype ι] {f : I → T.Sub ι}
@@ -59,14 +59,14 @@ theorem GroupAction2.app_isLUB_eq {Γ : Type} [Group Γ] (a : T.GroupAction2 Γ)
   refine (a.app_le_app_iff g hn (a.mem _ _ hn')).2 (h.2 (Set.forall_mem_range.2 fun i => ?_))
   exact (a.app_le_app_iff g (hf i) (a.mem _ _ hn')).1 (back.symm ▸ h'.1 ⟨i, rfl⟩)
 
-namespace BoundedTensorSublattice
-variable {P : Set (T.Sub Unit)} (h : T.BoundedTensorSublattice P)
+namespace BoundedScaledSublattice
+variable {P : Set (T.Sub Unit)} (h : T.BoundedScaledSublattice P)
 include h
 
 theorem mem_closure_of_isLUB_below {x : T.X} {φ : ℝ} (hφ : x.pt.1 ≤ T.scale2 (-φ) T.o) (ne : ∃ n ∈ P, n ≤ x.pt.1)
     (lub : ∀ b : T.L Unit, (∀ n ∈ P, n ≤ x.pt.1 → n ≤ b.1) → x.pt ≤ b) :
     x ∈ closure {x : T.X | x.pt.1 ∈ P} := by
-  obtain ⟨n₀, h₀, hIndexSpec⟩ := ne
+  obtain ⟨n₀, h₀, hn0_le⟩ := ne
   obtain ⟨φ₀, hφ₀⟩ := h.bdd n₀ h₀
   obtain ⟨ψ, hPsiPos, hψ, hPhiZeroLePsi⟩ : ∃ ψ, 0 < ψ ∧ φ ≤ ψ ∧ φ₀ ≤ ψ :=
     ⟨max (max φ φ₀) 1, lt_max_of_lt_right one_pos, by simp, by simp⟩
@@ -79,16 +79,16 @@ theorem mem_closure_of_isLUB_below {x : T.X} {φ : ℝ} (hφ : x.pt.1 ≤ T.scal
       le_sup_left, le_sup_right⟩
   have isLUB : IsLUB D x.pt := by
     refine ⟨fun a ha => ha.2.2, fun b hb => lub b fun n hn le => ?_⟩
-    have mem : (⟨n ⊔ n₀, h.mem _ (h.sup _ hn _ h₀)⟩ : T.L Unit) ∈ D := ⟨h.sup _ hn _ h₀, le_sup_right, sup_le le hIndexSpec⟩
+    have mem : (⟨n ⊔ n₀, h.mem _ (h.sup _ hn _ h₀)⟩ : T.L Unit) ∈ D := ⟨h.sup _ hn _ h₀, le_sup_right, sup_le le hn0_le⟩
     exact (le_sup_left : n ≤ n ⊔ n₀).trans (hb mem)
-  have hNonempty2 : D.Nonempty := ⟨⟨n₀, h.mem _ h₀⟩, h₀, le_rfl, hIndexSpec⟩
+  have hNonempty2 : D.Nonempty := ⟨⟨n₀, h.mem _ h₀⟩, h₀, le_rfl, hn0_le⟩
   refine Metric.mem_closure_iff.2 fun ε hε => ?_
   obtain ⟨n, ⟨hn, low, up⟩, lt⟩ :=
     ValuedLattice.exists_val_sub_lt_of_isLUB dir hNonempty2 isLUB (by positivity : 0 < ε ^ 2 / (4 * ψ))
   obtain ⟨x', hx'⟩ := exists_point_of_bounded n.2 (bdd _ low up)
   rw [← hx'] at hn low up
   refine ⟨x', hn, lt_of_pow_lt_pow_left₀ 2 hε.le ?_⟩
-  refine (dist_sq_le_of_bounded x x' (bdd _ hIndexSpec le_rfl) (bdd _ low up)).trans_lt ?_
+  refine (dist_sq_le_of_bounded x x' (bdd _ hn0_le le_rfl) (bdd _ low up)).trans_lt ?_
   rw [T.rel_eq_zero_of_le up, rel_toReal_eq_volume_sub x.pt.2 x'.pt.2 up, ENNReal.toReal_zero, add_zero,
     ← lt_div_iff₀' (by positivity), hx']
   exact lt
@@ -97,7 +97,7 @@ theorem geodesic_mem_closure {x x' : T.X} (hx : x.pt.1 ∈ P) (hx' : x'.pt.1 ∈
     interp x x' τ ∈ closure {x : T.X | x.pt.1 ∈ P} := by
   obtain ⟨φ, hφ⟩ := h.bdd _ hx
   obtain ⟨φ', hφ'⟩ := h.bdd _ hx'
-  have lub := ImportedChain.isLUB_geodesic_pt x x' hτ
+  have lub := IntegrableChain.isLUB_geodesic_pt x x' hτ
   have mem : ∀ s : ℝ, (ShiftValuedLattice.shift (τ * s) x.pt ⊓ ShiftValuedLattice.shift (-(1 - τ) * s) x'.pt).1 ∈ P := fun s =>
     h.inf _ (shift_pt (τ * s) x ▸ h.scale2 _ hx _) _ (shift_pt (-(1 - τ) * s) x' ▸ h.scale2 _ hx' _)
   refine h.mem_closure_of_isLUB_below (φ := max φ φ') ?_ ⟨_, mem 0, lub.1 ⟨0, rfl⟩⟩ fun b hb => lub.2 ?_
@@ -113,7 +113,7 @@ theorem geodesic_mem_closure {x x' : T.X} (hx : x.pt.1 ∈ P) (hx' : x'.pt.1 ∈
   · rintro _ ⟨s, rfl⟩
     exact hb _ (mem s) (lub.1 ⟨s, rfl⟩)
 
-theorem closure_closed_convex_nonempty : ClosedConvexSet (closure {x : T.X | x.pt.1 ∈ P}) := by
+theorem closure_closed_convex_nonempty : NonemptyClosedConvexSet (closure {x : T.X | x.pt.1 ∈ P}) := by
   refine ⟨isClosed_closure, ?_, ?_⟩
   · intro x hx x' hx' τ hτ
     obtain ⟨a, ha, hTendsto2⟩ := mem_closure_iff_seq_limit.1 hx
@@ -125,20 +125,20 @@ theorem closure_closed_convex_nonempty : ClosedConvexSet (closure {x : T.X | x.p
     obtain ⟨x, hx⟩ := exists_point_of_bounded (h.mem n hn) hφ
     exact ⟨x, subset_closure (hx ▸ hn :)⟩
 
-theorem mem_closure_zero_degree_points {x : T.X} (hx : x ∈ closure {x : T.X | x.pt.1 ∈ P}) (h0 : T.toMeasuredLattice.volume3 x.pt.1 = 0) :
-    x ∈ closure {x' ∈ {x : T.X | x.pt.1 ∈ P} | T.toMeasuredLattice.volume3 x'.pt.1 = 0} := by
+theorem mem_closure_zero_degree_points {x : T.X} (hx : x ∈ closure {x : T.X | x.pt.1 ∈ P}) (h0 : T.toMeasuredLattice.relativeVolume x.pt.1 = 0) :
+    x ∈ closure {x' ∈ {x : T.X | x.pt.1 ∈ P} | T.toMeasuredLattice.relativeVolume x'.pt.1 = 0} := by
   obtain ⟨a, ha, lim⟩ := mem_closure_iff_seq_limit.1 hx
   have rank : ShiftValuedLattice.rank (T.L Unit) = 1 := Nat.cast_one
-  have volume3 : Tendsto (fun i => (a i).volume3) atTop (𝓝 0) := h0 ▸ (ImportedChain.continuous_volume.tendsto x).comp lim
-  refine mem_closure_of_tendsto (f := fun i => (a i).shift (-(a i).volume3)) (b := atTop) ?_ (.of_forall fun i => ⟨?_, ?_⟩)
-  · refine lim.congr_dist (squeeze_zero (fun _ => dist_nonneg) (fun i => ?_) (by simpa using volume3.abs))
+  have hPointValueTendsto : Tendsto (fun i => (a i).pointValue) atTop (𝓝 0) := h0 ▸ (IntegrableChain.continuous_volume.tendsto x).comp lim
+  refine mem_closure_of_tendsto (f := fun i => (a i).shift (-(a i).pointValue)) (b := atTop) ?_ (.of_forall fun i => ⟨?_, ?_⟩)
+  · refine lim.congr_dist (squeeze_zero (fun _ => dist_nonneg) (fun i => ?_) (by simpa using hPointValueTendsto.abs))
     refine (sq_le_sq₀ dist_nonneg (abs_nonneg _)).1 ?_
-    rw [dist_comm, ImportedChain.dist_shift_sq, rank]
+    rw [dist_comm, IntegrableChain.dist_shift_sq, rank]
     simp
   · exact (shift_pt _ _ ▸ h.scale2 _ (ha i) _ :)
-  · change ((a i).shift (-(a i).volume3)).volume3 = 0
-    rw [ImportedChain.volume_shift2, rank, mul_one, add_neg_cancel]
-end BoundedTensorSublattice
+  · change ((a i).shift (-(a i).pointValue)).pointValue = 0
+    rw [IntegrableChain.volume_shift2, rank, mul_one, add_neg_cancel]
+end BoundedScaledSublattice
 
 end Closed2
 end AuxiliaryTheory

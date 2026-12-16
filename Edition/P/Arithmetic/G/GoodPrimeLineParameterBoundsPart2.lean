@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that admissible wide scales supply the orthogonality, width, order, and growth
-conditions required for line estimates at every good prime.
+For each good prime, derive the window conditions and the width, order and
+growth bounds for the line estimates from the wide-scale assumptions.
 -/
 
 import P.Arithmetic.A.AllLevelsApproximationAssembly

@@ -1,7 +1,54 @@
 /- Reading edition
-Defines a tilted filtration on polynomials with multivariate polynomial coefficients and
-shows algebra homomorphisms respect it. Derives coefficient bounds for an eigen-type
-operator family and builds a coprime companion polynomial preserving order bounds.
+Q.M28248 (project-zilber-pink) · Tilted filtrations and a relatively prime companion
+
+Conventions from Q.M32042 (all reading names from that base module):
+· `WeightedDegeneration w N` (`w821299`) is weighted degree `≤ N`; `WeightedOrderAtLeast w s`
+  (`w423888`) is weighted order `≥ s`. `Filtration2 S` (`w560912`) records additive subgroups `F x`
+  for `x : ℤ`, `1 ∈ F 0` and `F x * F y ⊆ F (x + y)`. Monotonicity is proved separately here.
+· `IsEigen w rk T` (`w633124`) requires `0 < w v`, `Function.Injective rk`, `(T i P).coeff 0 = P`
+  (`zero`), `Finsupp.weight w c + a = w v` on the support of `(T i (X v)).coeff a` (`hom`),
+  `(T i (X v)).coeff a ∈ supported k {u | rk u ≤ rk v}` (`supp`), and `∃ i, (T i F).coeff 1 ≠ 0`
+  for every irreducible `F` (`ker`).
+· `CompatibleOppositePairs T τ` (`w469112`) means `τ ((T i P).coeff a) = (T i (τ P)).coeff a` for
+  all `i, P, a` (commutation of `τ` with every coefficient of `T i`).
+
+Over `[Field k]`:
+· Tilted filtration in `WittAuxiliary.PolynomialMultiplicity` (`w544864`): `tiltedFiltration u e`
+  (`w757011`, source lines 14–42, `u : σ → ℤ`, `e : ℤ`) gives a `Filtration2` on
+  `(MvPolynomial σ k)[X]` with `G ∈ F x` iff `Finsupp.weight u c + e * a ≤ x` for all `a : ℕ` and
+  `c ∈ (G.coeff a).support`. Lines 44–62 prove membership, monotonicity, `algebraMap` in `F 0`,
+  and `algHom_mem_tiltedFiltration` (`w560129`, via `Filtration2.aeval_mem_of_weight_le` in
+  Q.M18194). `weight_neg_nat_cast` (`w108030`, 63–66) pulls out negation;
+  `coeff_mem_supported_of_stable` (`w393267`, 67–79): given
+  `T : MvPolynomial σ k →ₐ[k] (MvPolynomial σ k)[X]` and any weight `u : σ → ℕ` (not restricted
+  to `{0, 1}`, cast to `ℤ` in the proof) with `∀ v ∈ t, u v = 0` and
+  `∀ Q, Q ∈ supported k t ↔ WeightedDegeneration u 0 Q`, if `(T (X v)).coeff a ∈ supported k t`
+  for all `v ∈ t` and `a : ℕ`, and `P ∈ supported k t`, then `(T P).coeff a ∈ supported k t`
+  (taking `e = 0, x = 0`).
+· Coefficient bounds for `IsEigen w rk T`: `IsEigen.coeff_weight_le` (`w633124.w858843`, 85–93)
+  takes `WeightedDegeneration w N P` (casting `w` to `ℤ`, `e = 1`, `x = (N : ℤ)`) and gives
+  `Finsupp.weight w c + a ≤ N` on `((T i P).coeff a).support`; `IsEigen.coeff_order_bound`
+  (`w633124.w735425`, 94–102) takes `WeightedOrderAtLeast w s P` (using `-(w v : ℤ)`, `e = -1`,
+  `x = -(s : ℤ)`) and gives `WeightedOrderAtLeast w (s - a) ((T i P).coeff a)` (truncated ℕ
+  subtraction); `IsEigen.coeff_supported_lower_rank` (`w633124.v605429`, 103–109) preserves
+  `supported k {v | rk v < l}` (l may be 0).
+· Non-divisible coefficient: `exists_coeff_not_dvd_of_multiplicity_le` (`w162647`, 111–142) takes
+  `IsEigen w rk T`, `P ≠ 0`, `Irreducible F`, `F ∣ P` and
+  `∀ F' a, Irreducible F' → F' ^ a ∣ P → a ≤ t`, and returns `i` and `a ≤ t` with `¬ F ∣ (T i P).coeff a`. Here `F ∣ P` forces `1 ≤ t`. It factors `P = F ^ m * R` with
+  `¬ F ∣ R`, picks `i` with `(T i F).coeff 1 ≠ 0` via `hT.ker`, rules out `F ∣ (T i F).coeff 1`
+  by a strict weighted-degree drop from `coeff_weight_le` (117–123), and reduces mod the prime
+  ideal `(F)`: since `(T i F).coeff 0 = F`, `(T i F)` maps to `X * A` with
+  `A.coeff 0 = π ((T i F).coeff 1)`, so `((T i P).map π).coeff m = A.coeff 0 ^ m * π R ≠ 0`
+  (125–142).
+· Companion: `exists_rel_prime_companion` (`w613539`, 145–198, adding `[Infinite k]`) assumes
+  `IsEigen w rk T`, `P ≠ 0`, `WeightedDegeneration w N P`, `P ∈ supported k {v | rk v < l}` and
+  multiplicity bound `≤ t` (N, t, l may be 0). It produces `Q` with `IsRelPrime P Q`,
+  `WeightedDegeneration w N Q`, `Q ∈ supported k {v | rk v < l}`, and
+  `WeightedOrderAtLeast w (s - t) (τ Q)` (truncated ℕ subtraction) for every `τ` with `CompatibleOppositePairs T τ` and
+  every `s : ℕ` with `WeightedOrderAtLeast w s (τ P)`. Induct on the finite set of factors from
+  `UniqueFactorizationMonoid.factors P`, starting with `Q = 0` for the empty set. Each step adds
+  `c • (T i P).coeff a` with `c ∈ k` chosen outside the at most one bad scalar per factor using
+  `[Infinite k]` (167–198).
 -/
 
 module
@@ -156,7 +203,7 @@ theorem exists_rel_prime_companion [Infinite k] (hT : IsEigen w rk T) {P : MvPol
   classical
   let goodPoly : MvPolynomial σ k → Prop := fun Q => WeightedDegeneration w N Q ∧ Q ∈ supported k {v | rk v < l} ∧
     ∀ τ, CompatibleOppositePairs T τ → ∀ s, WeightedOrderAtLeast w s (τ P) → WeightedOrderAtLeast w (s - t) (τ Q)
-  have hGrowthAddSMul : ∀ (c : k) Q Q', goodPoly Q → goodPoly Q' → goodPoly (Q + c • Q') := fun c Q Q' h h' =>
+  have hGoodAddSMul : ∀ (c : k) Q Q', goodPoly Q → goodPoly Q' → goodPoly (Q + c • Q') := fun c Q Q' h h' =>
     ⟨h.1.add (h'.1.smul c), add_mem h.2.1 (SMulMemClass.smul_mem c h'.2.1), fun τ hτ s hs => by
       rw [map_add, map_smul]
       exact (h.2.2 τ hτ s hs).add ((h'.2.2 τ hτ s hs).smul c)⟩
@@ -184,7 +231,7 @@ theorem exists_rel_prime_companion [Infinite k] (hT : IsEigen w rk T) {P : MvPol
       set D := (T i P).coeff a
       obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset ((insert G S).image fun F =>
         if h : ∃ c : k, F ∣ Q₀ + c • D then h.choose else 0)
-      refine ⟨Q₀ + c • D, hGrowthAddSMul c _ _ hQ0Spec (hCoeffProp i a ha), fun F hF hFProp => ?_⟩
+      refine ⟨Q₀ + c • D, hGoodAddSMul c _ _ hQ0Spec (hCoeffProp i a ha), fun F hF hFProp => ?_⟩
       have hex : ∃ c' : k, F ∣ Q₀ + c' • D := ⟨c, hFProp⟩
       have h2 := dvd_sub hFProp hex.choose_spec
       rw [add_sub_add_left_eq_sub, ← sub_smul] at h2

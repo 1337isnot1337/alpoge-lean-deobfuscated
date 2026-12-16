@@ -1,7 +1,7 @@
 /- Reading edition
-Transfers weighted list-sum inequalities between approximately proportional quantities
-with explicit error terms, bounds differences of lattice valuation ratios, and gives
-elementary list-sum and positivity bounds.
+Transfers and rescales weighted list-sum inequalities under uniform perturbations
+and bounds differences of ValuedLattice.rel from valuation differences. Also
+proves list-sum bounds and J > 0 from 0 <= J and q <= 2 J^10 for prime q.
 -/
 
 import P.Auxiliary.M.ModularValuedLatticeClasses
@@ -64,11 +64,11 @@ theorem list_sum_bounds {α : Type} (pl : List α) (c : α → ℝ) (k : ℕ) (b
   exact ⟨List.sum_nonneg (by simpa using fun f hf => (hc f hf).1),
     h.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hk) hb)⟩
 
-theorem pos_of_prime_le {q : ℕ} {J : ℝ} (hq : q.Prime) (hIndexJ : 0 ≤ J)
-    (hqLe2 : (q : ℝ) ≤ 2 * J ^ 10) : 0 < J := by
-  refine hIndexJ.lt_of_ne' fun h0 => ?_
+theorem pos_of_prime_le {q : ℕ} {J : ℝ} (hq : q.Prime) (hJNonneg : 0 ≤ J)
+    (hqLeTwoJ10 : (q : ℝ) ≤ 2 * J ^ 10) : 0 < J := by
+  refine hJNonneg.lt_of_ne' fun h0 => ?_
   subst h0
-  norm_num at hqLe2
-  exact Nat.not_prime_zero (hqLe2 ▸ hq)
+  norm_num at hqLeTwoJ10
+  exact Nat.not_prime_zero (hqLeTwoJ10 ▸ hq)
 
 end ArithBounds

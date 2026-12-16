@@ -17,7 +17,7 @@ open scoped NNReal BigOperators
 
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone ValuedLattice UnitIntervalModel
 
 namespace FinitePlace2
@@ -142,4 +142,4 @@ theorem exists_liftStep (x : S.X) {β : ℝ} (hc : ContinuousAt (fun c => val ((
     neg_add_cancel]
 
 end FinitePlace2
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

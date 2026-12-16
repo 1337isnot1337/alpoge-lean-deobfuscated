@@ -18,7 +18,7 @@ public import P.PrimeCoordinates.U.UniformLocalVariablesAndIndependence
 
 noncomputable section
 namespace ZetaTheory.WittFrameConstruction.WittCoordinates2
-open ZetaTheory.WittFrameConstruction AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ZetaTheory.WittFrameConstruction AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (LevelVector LinearGroup basisVector)
 
 theorem coordinate_renaming_spec : CoordinateRenamingSpec := by

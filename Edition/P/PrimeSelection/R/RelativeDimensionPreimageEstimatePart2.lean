@@ -22,7 +22,7 @@ private theorem map_inf_le_map_inf_comap (f : M.toSubmoduleModel.endomorphismAlg
   exact ⟨x, ⟨hx, hy⟩, rfl⟩
 
 private theorem dim_sub_inf_comap_le_rel (f : M.toSubmoduleModel.endomorphismAlgebra) (B C : M.Sub Unit) :
-    size2 B - size2 (B ⊓ Sub.comapEnd f C) ≤ ValuedLattice.rel (B.mapEnd f) C := by
+    relativeDimension B - relativeDimension (B ⊓ Sub.comapEnd f C) ≤ ValuedLattice.rel (B.mapEnd f) C := by
   have hInfComapEq : B ⊓ Sub.comapEnd f C ⊓ Sub.comapEnd f ⊥ = B ⊓ Sub.comapEnd f ⊥ := by
     rw [inf_assoc, inf_eq_right.2 ((Sub.gc_mapEnd_comapEnd f).monotone_u bot_le)]
   have hB := dim_eq_endo_add_ker f B
@@ -70,7 +70,7 @@ theorem lowerRelativeBound : lowerLengthReduction := by
       change ∑ β, scaledCoord2 p t β < _
       linarith)
   have hBoundLe : gaussianMassConstant dep n a e - 3 / 2 * (Fintype.card (CoordIndex dep) : ℝ) / σ ≤
-      size2 (Z.G.sub2 H) - size2 (Z.G.sub2 H ⊓ Z.kernel ⌈P.N⌉₊) := kernel p ι dep n a e σ S
+      relativeDimension (Z.G.sub2 H) - relativeDimension (Z.G.sub2 H ⊓ Z.kernel ⌈P.N⌉₊) := kernel p ι dep n a e σ S
   have hExtensionRelation : (Z.G.sub2 H).mapEnd f ≤ Z.L.lift (initialNodeLabel S.X.toGeometricPoint2 P (.t z T x)) := by
     refine le_trans ?_ (controlledApprox p ι dep n a e σ S z T x hT).1
     refine le_sup_of_le_left (EndomorphismTheory.map_end_mono f (Z.G.sub_mono_on_support fun t ht _ => ?_))
@@ -89,7 +89,7 @@ theorem lowerRelativeBound : lowerLengthReduction := by
   have hPointLe : initialNodeLabel S.X.toGeometricPoint2 P (.t z T x) ≤ S.X.M P := sup_le inf_le_left hLowGap
   have hlift := (len p (CoordIndex dep) _ S.Ω Z.N _ _ _ S.X.toGeometricPoint2 P Z.G _ Z.L _ _ hPointLe).1
     (hK0.trans le_sup_right) (hK0.trans hEmbedEq) hKM
-  have hrel : size2 (Z.G.sub2 H) - size2 U ≤ ValuedLattice.rel ((Z.G.sub2 H).mapEnd f) C :=
+  have hrel : relativeDimension (Z.G.sub2 H) - relativeDimension U ≤ ValuedLattice.rel ((Z.G.sub2 H).mapEnd f) C :=
     dim_sub_inf_comap_le_rel f (Z.G.sub2 H) C
   have hRelLe : ValuedLattice.rel (Z.L.lift (K.eval (initialNodeLabel S.X.toGeometricPoint2 P))) C ≤
       (atomCount K : ℝ) * (5 * (Fintype.card (CoordIndex dep) : ℝ) / σ) := hGenerated

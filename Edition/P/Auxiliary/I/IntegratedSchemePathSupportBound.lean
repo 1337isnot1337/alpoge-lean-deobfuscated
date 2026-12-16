@@ -1,6 +1,6 @@
 /- Reading edition
-Uses monotonicity and integrability of logarithmic class word counts to bound integrated
-scheme slice support by weighted path costs plus a column cardinality term.
+On adapted paths, logClassWordCount is antitone and integrable. If schemeSlice ≠ 0, n
+> 0, and 0 ≤ M bounds E, layerIntegral ≤ ∑ colCount scaledPathLogCount + M n log |κ|.
 -/
 
 module
@@ -13,22 +13,22 @@ open Finset MeasureTheory
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.SchemeSliceEstimates
 variable {ρ κ : Type} [Fintype ρ] [Fintype κ] {I : Finset BinaryIndex} {E : Finset ℝ} {j n : ℕ}
-  {s : Scheme2 BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
+  {s : PathScheme BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
 
-theorem log_class_word_count_nonneg (Y : CoordIndex BinaryIndex) (I : Finset BinaryIndex) (j : ℕ) :
+theorem log_class_word_count_nonneg (Y : ConfigPartition BinaryIndex) (I : Finset BinaryIndex) (j : ℕ) :
     0 ≤ logClassWordCount Y I j := Real.log_natCast_nonneg _
 
-theorem log_class_word_count_antitone {Y Y' : CoordIndex BinaryIndex} (h : Y ≤ Y') : logClassWordCount Y' I j ≤
+theorem log_class_word_count_antitone {Y Y' : ConfigPartition BinaryIndex} (h : Y ≤ Y') : logClassWordCount Y' I j ≤
     logClassWordCount Y I j := by
   classical
-  have hf : Function.FactorsThrough (CMFieldProperties2.component2 Y' : CMFieldProperties2 I j →
-      _) (CMFieldProperties2.component2 Y) := fun _ _ => CMFieldProperties2.class_word_eq_of_le h
-  refine log_natCast_mono (card_le_card_of_surjOn (Function.extend (CMFieldProperties2.component2 Y)
-      (CMFieldProperties2.component2 Y') id) fun l hl => ?_)
+  have hf : Function.FactorsThrough (BalancedWord.classWord Y' : BalancedWord I j →
+      _) (BalancedWord.classWord Y) := fun _ _ => BalancedWord.class_word_eq_of_le h
+  refine log_natCast_mono (card_le_card_of_surjOn (Function.extend (BalancedWord.classWord Y)
+      (BalancedWord.classWord Y') id) fun l hl => ?_)
   obtain ⟨ω, -, rfl⟩ := mem_image.1 hl
   exact ⟨_, mem_image_of_mem _ (mem_univ ω), hf.extend_apply id ω⟩
 
-theorem integrableOn_log_class_word_count {x : PartitionPath BinaryIndex} (hx : x.Adapted2 I) (j : ℕ) :
+theorem integrableOn_log_class_word_count {x : PartitionPath BinaryIndex} (hx : x.AdaptedTo I) (j : ℕ) :
     IntegrableOn (fun t => logClassWordCount (x t) I j) (Set.Ioi 0) := by
   obtain ⟨t₀, ht₀⟩ := hx.high
   have hanti : Antitone fun t => logClassWordCount (x t) I j := fun _ _ h => log_class_word_count_antitone (hx.mono h)
@@ -45,8 +45,8 @@ theorem scaled_path_log_count_eq_integral (x : PartitionPath BinaryIndex) (I : F
     smul_eq_mul]
   ring
 
-theorem support_integral_le_path_cost_sum (hx : ∀ c, (s.x c).Adapted2 I) {M : ℝ} (hMNonneg5 : 0 ≤ M) (hM : ∀ e ∈ E, e ≤ M) (hn : 0 < n)
-    (h : typeModel s I E j n τ ≠ 0) : layerIntegral (typeModel s I E j n τ) (fun e : E => e * dyadicScale j) ≤
+theorem support_integral_le_path_cost_sum (hx : ∀ c, (s.x c).AdaptedTo I) {M : ℝ} (hMNonneg5 : 0 ≤ M) (hM : ∀ e ∈ E, e ≤ M) (hn : 0 < n)
+    (h : schemeSlice s I E j n τ ≠ 0) : layerIntegral (schemeSlice s I E j n τ) (fun e : E => e * dyadicScale j) ≤
       ∑ c, colCount τ c * scaledPathLogCount (s.x c) I j + M * Real.log (Fintype.card κ) * n := by
   have hw := dyadic_scale_pos j
   have hκ : 0 ≤ n * Real.log (Fintype.card κ) := mul_nonneg n.cast_nonneg (Real.log_natCast_nonneg _)
@@ -60,7 +60,7 @@ theorem support_integral_le_path_cost_sum (hx : ∀ c, (s.x c).Adapted2 I) {M : 
     exact this.const_mul _
   have hSumBNonneg (t : ℝ) : 0 ≤ ∑ c, b c t := sum_nonneg fun c _ => mul_nonneg (Nat.cast_nonneg _) (log_class_word_count_nonneg ..)
   have ha0 (t : ℝ) : 0 ≤ a t := Set.indicator_nonneg (fun _ _ => hκ) t
-  have hle : (∫ t in Set.Ioi (0 : ℝ), ⨆ e : E, if t ≤ e * dyadicScale j then logFiberCard (typeModel s I E j n τ) (.inr e) else 0) ≤
+  have hle : (∫ t in Set.Ioi (0 : ℝ), ⨆ e : E, if t ≤ e * dyadicScale j then logCoordSupportCard (schemeSlice s I E j n τ) (.inr e) else 0) ≤
       ∫ t in Set.Ioi (0 : ℝ), (a t + ∑ c, b c t) := by
     refine integral_mono_of_nonneg (ae_of_all _ fun t => Real.iSup_nonneg fun e => ?_)
       (hai.add (integrable_finsetSum _ fun c _ => hBIntegrableOn c)) ?_
@@ -85,6 +85,6 @@ theorem support_integral_le_path_cost_sum (hx : ∀ c, (s.x c).Adapted2 I) {M : 
   rw [integral_add hai (integrable_finsetSum _ fun c _ => hBIntegrableOn c), integral_finsetSum _ fun c _ => hBIntegrableOn c,
     hA, hB] at hle
   rw [layerIntegral]
-  nlinarith [mul_le_mul_of_nonneg_left (variance_le_two j) (mul_nonneg hMNonneg5 hκ)]
+  nlinarith [mul_le_mul_of_nonneg_left (dyadic_scale_le_two j) (mul_nonneg hMNonneg5 hκ)]
 
 end AuxiliaryTheory.PlanarValuation.SchemeSliceEstimates

@@ -9,7 +9,7 @@ import P.NumberFields.P.ProofStepStatementRegistryPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 section PolynomialElimination

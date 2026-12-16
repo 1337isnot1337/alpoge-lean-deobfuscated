@@ -1,7 +1,7 @@
 /- Reading edition
-Encodes an optional Boolean by three bits with validity constraints, defines a guarded
-weighting that collapses when inactive, and shows it equals a sum over valid bit patterns
-preserving reductions.
+Encodes four states in three bits with at most one bit active when enabled and all
+zero when disabled. Expands the guarded three-state polynomial as a matched sum of bit
+weights and lifts split gadgets to guarded implications via the trivial extension.
 -/
 
 module
@@ -23,7 +23,7 @@ noncomputable section
 
 abbrev TriBits := Bool ⊕ Unit → F
 
-def centeredMatrixOfCode (b : TriBits) : Bool ⊕ Bool :=
+def decodeTriBits (b : TriBits) : Bool ⊕ Bool :=
   if b (.inl false) = 1 then .inr false else if b (.inl true) = 1 then .inr true else .inl (b (.inr ()) = 1)
 def valid (b : TriBits) : Prop :=
   (b (.inl false) = 1 → b (.inl true) = 0 ∧ b (.inr ()) = 0) ∧ (b (.inl true) = 1 → b (.inr ()) = 0)
@@ -40,7 +40,7 @@ lemma sum_triBits {K : Type} [AddCommMonoid K] (f : TriBits → K) :
 variable (ψ : Bool ⊕ Bool → LaurentPoly) (act : Prop)
 def guardedPhi (s : TriState) : LaurentPoly :=
   if act then s.elim (ψ (.inl false) + ψ (.inl true)) fun b => ψ (.inr b) else indicator2 (s = none)
-def stageCost (b : TriBits) : LaurentPoly := indicator2 (isValidAct act b) * if act then ψ (centeredMatrixOfCode b) else 1
+def guardedWeight (b : TriBits) : LaurentPoly := indicator2 (isValidAct act b) * if act then ψ (decodeTriBits b) else 1
 
 variable {ψ act}
 lemma guardedPhi_reduces {D i : ℕ} {p : GadgetParams} {I : Prop}
@@ -52,20 +52,20 @@ lemma guardedPhi_reduces {D i : ℕ} {p : GadgetParams} {I : Prop}
   · simpa only [ha, ite_false, false_imp_iff] using IsSplitGadget.trivial_extension p
 
 lemma guardedPhi_eq_sum (s : TriState) :
-    guardedPhi ψ act s = ∑ b : TriBits, indicator2 (∀ c, b (.inl c) = indicator2 (s = some c)) * stageCost ψ act b := by
+    guardedPhi ψ act s = ∑ b : TriBits, indicator2 (∀ c, b (.inl c) = indicator2 (s = some c)) * guardedWeight ψ act b := by
   rw [sum_triBits]
   by_cases ha : act <;> rcases s with _ | _ | _ <;>
-    simp [sum_two, guardedPhi, stageCost, isValidAct, valid, centeredMatrixOfCode, ha, funext_iff]
+    simp [sum_two, guardedPhi, guardedWeight, isValidAct, valid, decodeTriBits, ha, funext_iff]
 
-lemma weight_zero_of_both {b : TriBits} (h0 : b (.inl false) = 1) (h1 : b (.inl true) = 1) : stageCost ψ act b = 0 := by
+lemma weight_zero_of_both {b : TriBits} (h0 : b (.inl false) = 1) (h1 : b (.inl true) = 1) : guardedWeight ψ act b = 0 := by
   have : ¬ isValidAct act b := fun h => by
     by_cases ha : act
     · simpa [h1] using ((h.1 ha).1 h0).1
     · simp [h.2 ha] at h0
-  simp [stageCost, this]
+  simp [guardedWeight, this]
 
-lemma flag_of_isRight {b : TriBits} (h : (centeredMatrixOfCode b).isRight) : b (.inl false) = 1 ∨ b (.inl true) = 1 := by
-  unfold centeredMatrixOfCode at h; split_ifs at h <;> simp_all
+lemma flag_of_isRight {b : TriBits} (h : (decodeTriBits b).isRight) : b (.inl false) = 1 ∨ b (.inl true) = 1 := by
+  unfold decodeTriBits at h; split_ifs at h <;> simp_all
 
 end
 end AuxiliaryTheory.SignedSumProduct.DecodeBudget.SquareStep

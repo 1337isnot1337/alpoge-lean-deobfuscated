@@ -1,7 +1,7 @@
 /- Reading edition
-Defines shift operators adding a Teichmüller indeterminate to one Witt copy, shows
-translations commute with them and act triangularly by rank, and verifies the shifts form
-a weighted eigen family.
+Shows Witt translations trans have constantCoeff (trans z P) = ev k z P, commute with shift,
+and act triangularly in variableRank. Defines gradedPolyFiltration and shiftDerivation to
+prove IsWeightedShiftFamily for shift over a perfect field of characteristic p.
 -/
 
 module
@@ -62,7 +62,7 @@ theorem constantCoeff_trans (z : Fin n → WittVector p k) (P : MvPolynomial (V 
   rw [← h, trans]
   simp [ψ]
 
-theorem trans_compatible_shift (z : Fin n → WittVector p k) : CompatibleOppositePairs (fun i => shift p k i) (trans z) := by
+theorem trans_compatible_shift (z : Fin n → WittVector p k) : CommutesWithFamily (fun i => shift p k i) (trans z) := by
   intro i P a
   have key : Polynomial.mapAlgHom (trans z) (shift p k i P) = shift p k i (trans z P) := by
     conv_lhs => rw [shift, ev_map_eq]
@@ -89,7 +89,7 @@ theorem trans_compatible_shift (z : Fin n → WittVector p k) : CompatibleOpposi
   have := congrArg (fun G => G.coeff a) key
   simpa [Polynomial.coeff_map] using this
 
-theorem trans_isSplitGadget (z : Fin n → WittVector p k) : IsSplitGadget variableRank (trans z) := by
+theorem trans_isUnitriangular (z : Fin n → WittVector p k) : IsUnitriangular variableRank (trans z) := by
   rintro ⟨i, j⟩
   let A := (supported k {u : V n | variableRank u < variableRank ((i, j) : V n)}).toSubring
   have hlt : ∀ l < j, variableRank ((i, l) : V n) < variableRank ((i, j) : V n) := by
@@ -128,7 +128,7 @@ theorem teichmuller_X_coeff_supported (s : Set (V n)) (l a : ℕ) :
     exacts [Subalgebra.one_mem _, Subalgebra.zero_mem _]
   · rw [WittVector.teichmuller_coeff_pos _ _ _ hl]; simp
 
-theorem supportFunction (i : Fin n) (v : V n) (a : ℕ) :
+theorem shift_X_coeff_mem_supported (i : Fin n) (v : V n) (a : ℕ) :
     (shift p k i (X v)).coeff a ∈ supported k {u | variableRank u ≤ variableRank v} := by
   obtain ⟨i', j⟩ := v
   rw [shift_X]
@@ -227,7 +227,7 @@ theorem hom (i : Fin n) (v : V n) (a : ℕ) :
       split_ifs at hc with h
       · subst h; rw [← C_1] at hc; rw [WeightedBounds.eq_zero_of_mem_support_C hc]; simp
       · simp at hc
-    · exact HasWittDegreeBound.topPath
+    · exact HasWittDegreeBound.zero_wittVector
   have := (hx.add hy) v.2 le_rfl
   rw [← shift_X, mem_gradedPolyFiltration_iff] at this
   intro c hc
@@ -251,8 +251,8 @@ theorem shiftDerivation_apply (i : Fin n) (P : MvPolynomial (V n) k) :
 
 end WittMapIdentities
 
-theorem shift_isEigen [CharP k p] [PerfectRing k p] :
-    IsEigen (slotVectorWeight p) (variableRank (n := n)) (fun i => shift p k i) where
+theorem shift_isWeightedShiftFamily [CharP k p] [PerfectRing k p] :
+    IsWeightedShiftFamily (slotVectorWeight p) (variableRank (n := n)) (fun i => shift p k i) where
   weight_pos2 v := pow_pos (Fact.out : p.Prime).pos _
   rank_injective := by
     rintro ⟨i, a⟩ ⟨j, b⟩ h
@@ -267,16 +267,16 @@ theorem shift_isEigen [CharP k p] [PerfectRing k p] :
     exact Prod.ext (Fin.ext this) rfl
   zero i P := WittMapIdentities.shift_coeff_zero i P
   hom i v a := WittMapIdentities.hom i v a
-  supp i v a := WittMapIdentities.supportFunction i v a
+  supp i v a := WittMapIdentities.shift_X_coeff_mem_supported i v a
   ker F hF := by
-    by_contra imported_bound_spec
-    push Not at imported_bound_spec
+    by_contra hShiftDerivZero
+    push Not at hShiftDerivZero
     apply not_irreducible_of_pderiv_eq_zero (p := p) _ hF
     rintro ⟨i, j⟩
-    refine pderiv_eq_zero_of_derivation_eq_zero i (WittMapIdentities.shiftDerivation (p := p) i) ?_ ?_ ?_ (imported_bound_spec i) j
-    · intro v hVMem
+    refine pderiv_eq_zero_of_derivation_eq_zero i (WittMapIdentities.shiftDerivation (p := p) i) ?_ ?_ ?_ (hShiftDerivZero i) j
+    · intro v hSlotNe
       rw [WittMapIdentities.shiftDerivation_apply, WittMapIdentities.shift_X]
-      simp [hVMem]
+      simp [hSlotNe]
     · rw [WittMapIdentities.shiftDerivation_apply, WittMapIdentities.shift_X]
       simp [WittVector.add_coeff_zero]
     · intro j hj

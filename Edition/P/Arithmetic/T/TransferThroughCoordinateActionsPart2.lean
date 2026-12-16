@@ -6,7 +6,7 @@ to an additional action parameter with the same exceptional prime bound.
 import P.Arithmetic.D.DegreeTransferReductionStatementsPart2
 
 namespace ArithmeticCore.E.DegreeCompatible.isWindowWeight.ActionTransfer
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
 
 theorem action_estimate_of_coordinate_laws : UniformRenamingApproxReduction := by
   intro hV _ A d n S σ _ _ Z w y e p m h hw hL
@@ -21,7 +21,7 @@ theorem action_estimate_of_coordinate_laws : UniformRenamingApproxReduction := b
     simpa using PrimeCoordinates.RenamingInvariance.rename_inv_rename g⁻¹ (E α)
   have key := hw P hP (fun α => rename2 g⁻¹ (E α)) g hTransported.1
   rw [hRenameInverseCancel] at key
-  have hReduceEquiv : A.restrictValue P (g • y) = g • A.restrictValue P y := ArithmeticModel.reduce_action P g y
+  have hReduceEquiv : A.reduceFiltration P (g • y) = g • A.reduceFiltration P y := ArithmeticModel.reduce_action P g y
   rw [← key, hReduceEquiv, dist_smul]
   exact hT P hP hNotMem31 _ hTransported
 

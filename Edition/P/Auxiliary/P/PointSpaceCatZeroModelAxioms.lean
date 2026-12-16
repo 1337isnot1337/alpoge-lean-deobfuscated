@@ -14,7 +14,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open MetricCone
 namespace FinitePlace2
@@ -102,4 +102,4 @@ structure LaurentAndBoxEstimates (u : ℕ → ℕ) (v : S.CATZeroModel) : Prop w
     ∀ n, v.busemannSlope x n + v.busemannSlope z n - e ≤ v.busemannSlope (x ⊞ z) n
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

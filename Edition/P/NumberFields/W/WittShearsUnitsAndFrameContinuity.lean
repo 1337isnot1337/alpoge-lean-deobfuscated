@@ -17,7 +17,7 @@ noncomputable section
 
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
 
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 open AuxiliaryTheory.CoordinateModels (ControlledApprox unitAction2 GradingRep)
 
 namespace TeichmullerShearInvariance
@@ -261,8 +261,8 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
-open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory.CoordinateModels (IsCenteredGaussian ControlledApprox mapFilt)
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ}
 
@@ -280,8 +280,8 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
-open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory.CoordinateModels (IsCenteredGaussian ControlledApprox mapFilt)
 
 def FrameDistanceOfSingleRow : Prop := ForAllAdmissibleFrameData fun ζ ξ κ => WittFrameCombinationLaws ζ ξ κ → ∀ l, SingleRowDistanceBound ξ l →
     frameContinuityBound ξ l
@@ -305,7 +305,7 @@ end
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.NumberFields
+open AuxiliaryTheory.GrowthScaleModels ArithmeticCore.NumberFields
 
 def SingleRowBoundOfAveraging : Prop := FiltrationApproximationLaws → teichmullerExpansionModPow → ExpandedFrameAveraging → AuxiliaryWittRowDistanceBound →
   ForAllAdmissibleFrameData fun ζ ξ κ => WittFrameCombinationLaws ζ ξ κ → ∀ κ₁ l, PrimePowerCombinationLaws ζ κ κ₁ l → SingleRowDistanceBound ξ l
@@ -334,8 +334,8 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
-open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory.CoordinateModels (IsCenteredGaussian ControlledApprox mapFilt)
 
 namespace FrameDistanceOfSingleRow
 
@@ -403,7 +403,7 @@ theorem dist_le2 (rule : WittFrameCombinationLaws ζ ξ κ) {l : ℝ≥0} (one :
       rw [e, rule.add Z w _ _ hDataZ hw, rule.add Z' w _ _ hZ' hw, rule.smul Z w _ _ hDataZ hw,
           rule.smul Z' w _ _ hZ' hw,
         Finset.sum_insert hx]
-      refine (MetricCone.dist_box_eq_of_compatible _ _ _ _).trans ?_
+      refine (MetricCone.dist_box_le_add_dist _ _ _ _).trans ?_
       rw [MetricCone.dist_smul_smul]
       have h2 : (a x : ℝ) * dist (ξ Z w (Pi.single x 1)) (ξ Z' w (Pi.single x 1)) ≤
           a x * (4 * (l * n) * S) :=

@@ -20,5 +20,5 @@ theorem smooth_charts_of_hyperbolic_log (h : ArithmeticCore.Hyperbolic2.Log2.Exi
         exact IntermediateField.zero_mem _
       · exact IntermediateField.subset_adjoin _ _ ⟨(e.symm ⟨a, Finset.mem_erase.2 ⟨z, ha⟩⟩).succ, by simp⟩))⟩
     n 1 0 (fun _ => 1) ⟨s, tb⟩ (fun _ => MvPolynomial.isHomogeneous_one _ _) ⟨0, by simp⟩
-  exact ⟨Y.M, Y.x, Y.x_zero, Y.auxProof, fun b => ⟨Y.x_ne b, (hY b).1⟩⟩
+  exact ⟨Y.M, Y.x, Y.x_zero, Y.coordinatesGenerateField, fun b => ⟨Y.x_ne b, (hY b).1⟩⟩
 end UniformPoints2

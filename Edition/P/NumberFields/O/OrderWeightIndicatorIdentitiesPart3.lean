@@ -9,7 +9,7 @@ import P.NumberFields.P.ProofStepStatementRegistryPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 
 variable {n : ℕ} {σ : Type}
 
@@ -37,8 +37,8 @@ private theorem order_weight_tail_eq_indicator (o : σ → ℕ) {α : σ} (ho : 
   split_ifs <;> first | rfl | omega
 
 private theorem order_weight_mass (o : σ → ℕ) {α : σ} (ho : o α ≤ n) (κ : ℝ) :
-    EffectiveMixedShimuraModelForm.mass2 n κ (fun j : Fin n => orderIndicator o (α, j)) = o α * κ := by
-  rw [EffectiveMixedShimuraModelForm.mass2, Finset.sum_congr rfl fun i _ => mul_assoc _ _ _,
+    GrowthScaleModels.mass2 n κ (fun j : Fin n => orderIndicator o (α, j)) = o α * κ := by
+  rw [GrowthScaleModels.mass2, Finset.sum_congr rfl fun i _ => mul_assoc _ _ _,
     sum_order_weight_mul o ho fun i => ((i : ℝ) + 1) * κ]
   split_ifs with h
   · rw [Nat.cast_sub h]

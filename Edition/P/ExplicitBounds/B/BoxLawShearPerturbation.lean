@@ -1,6 +1,6 @@
 /- Reading edition
-Shows a box law survives adding a bounded function of the other coordinates to one
-coordinate, with error 2N/exp(z), and deduces the integer row-operation case.
+Adding f(Z) (depending on {α}ᶜ, |f| ≤ N on the box) to Z_α adds 2N/exp(z_α) to the
+box-law TV error, giving Z_α + χ Z_γ (α ≠ γ, χ ∈ ℤ) with error +2|χ|exp(z_γ-z_α).
 -/
 
 import P.ExplicitBounds.I.IntegerRandomFamilyApproximations
@@ -16,7 +16,7 @@ import Mathlib.Topology.UniformSpace.Uniformizable
 open MeasureTheory
 noncomputable section
 namespace ArithBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 
 def BoxLawShear : Prop := ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntRandomVariable)
   (z : σ → ℝ) (π : ℝ), ApproxProductUniform Z z π →
@@ -37,30 +37,30 @@ private theorem tv_le_map_equiv {A B : Type} [MeasurableSpace A] [MeasurableSpac
     total_variation_map_le (μ.map e) (ν.map e) e.symm
 
 private theorem pi_box_split_at {σ : Type} [Fintype σ] [DecidableEq σ] (z : σ → ℝ)
-    (α : σ) : (Measure.pi fun β => box_estimate_of_components (z β)).map (Equiv.funSplitAt α ℤ) =
-      (box_estimate_of_components (z α)).prod (Measure.pi fun b : {b // b ≠ α} => box_estimate_of_components (z b)) := by
-  have h := PiMeasureBox.map_pi_eval_prod_eq (fun β => box_estimate_of_components (z β)) α (Subtype.val : {b // b ≠ α} → σ)
+    (α : σ) : (Measure.pi fun β => integerBoxLaw (z β)).map (Equiv.funSplitAt α ℤ) =
+      (integerBoxLaw (z α)).prod (Measure.pi fun b : {b // b ≠ α} => integerBoxLaw (z b)) := by
+  have h := PiMeasureBox.map_pi_eval_prod_eq (fun β => integerBoxLaw (z β)) α (Subtype.val : {b // b ≠ α} → σ)
     fun b => b.2
-  have h' : (Measure.pi fun β => box_estimate_of_components (z β)).map (fun x (b : {b // b ≠ α}) => x b) =
-      Measure.pi fun b : {b // b ≠ α} => box_estimate_of_components (z b) :=
+  have h' : (Measure.pi fun β => integerBoxLaw (z β)).map (fun x (b : {b // b ≠ α}) => x b) =
+      Measure.pi fun b : {b // b ≠ α} => integerBoxLaw (z b) :=
     PiMeasureBox.map_pi_comp_embedding _ (Function.Embedding.subtype _)
-  rw [(measurePreserving_eval (fun β => box_estimate_of_components (z β)) α).map_eq, h'] at h
+  rw [(measurePreserving_eval (fun β => integerBoxLaw (z β)) α).map_eq, h'] at h
   exact h
 
 private theorem pi_box_tail_zero {τ : Type} [Fintype τ] (w : τ → ℝ) :
-    (Measure.pi fun b => box_estimate_of_components (w b)).real {v | ∃ b, Real.exp (w b) < |(v b : ℝ)|} = 0 := by
+    (Measure.pi fun b => integerBoxLaw (w b)).real {v | ∃ b, Real.exp (w b) < |(v b : ℝ)|} = 0 := by
   have e : {v : τ → ℤ | ∃ b, Real.exp (w b) < |(v b : ℝ)|} =
       ⋃ b, Function.eval b ⁻¹' {x : ℤ | Real.exp (w b) < |(x : ℝ)|} := by
     ext v
     simp
   rw [measureReal_def, e, measure_iUnion_null fun b =>
-    Measure.pi_eval_preimage_null (μ := fun b => box_estimate_of_components (w b)) (PiMeasureBox.box_measure_outside_zero (w b))]
+    Measure.pi_eval_preimage_null (μ := fun b => integerBoxLaw (w b)) (PiMeasureBox.box_measure_outside_zero (w b))]
   simp
 
 theorem box_law_shear : BoxLawShear := by
   intro σ _ _ Z z π h α f hf N hN
   have hNNonneg : 0 ≤ N := (abs_nonneg _).trans (hN 0 fun β => by simp [(Real.exp_pos _).le])
-  set P := Measure.pi fun β => box_estimate_of_components (z β)
+  set P := Measure.pi fun β => integerBoxLaw (z β)
   set s := Equiv.funSplitAt α ℤ
   set g : (σ → ℤ) → σ → ℤ := fun v => Function.update v α (v α + f v)
   refine ⟨fun β => ?_, ?_⟩
@@ -90,8 +90,8 @@ theorem box_law_shear : BoxLawShear := by
       · simp [g, s, Function.update_of_ne b.2]
     refine (tv_le_map_equiv _ _ s).trans ?_
     rw [hsg, pi_box_split_at]
-    have hs := tvDist_skew_prod_le (box_estimate_of_components (z α)) (box_estimate_of_components (z α))
-      (Measure.pi fun b : {b // b ≠ α} => box_estimate_of_components (z b)) (fun w x => x + f (s.symm (0, w)))
+    have hs := tvDist_skew_prod_le (integerBoxLaw (z α)) (integerBoxLaw (z α))
+      (Measure.pi fun b : {b // b ≠ α} => integerBoxLaw (z b)) (fun w x => x + f (s.symm (0, w)))
       {w | ∃ b : {b // b ≠ α}, Real.exp (z b) < |(w b : ℝ)|}
       (ε := 2 * N / Real.exp (z α)) (div_nonneg (by linarith) (Real.exp_pos _).le) fun w hw => by
         refine (tvDist_box_translate_le (z α) _).trans ?_

@@ -12,7 +12,7 @@ public import P.Auxiliary.F.ForwardStepShearInvariance
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoxFamilyLemmas
+namespace AuxiliaryTheory.GrowthScaleModels.BoxFamilyLemmas
 open Function (update update_self update_of_ne update_idem update_comm)
 
 variable {R : GrowthScale} {ρ : Type} [Fintype ρ] [DecidableEq ρ] {V : ρ → IntegerProcess} {z : ρ → ℕ → ℝ}
@@ -154,4 +154,4 @@ theorem nu_K_update_add_via_pair (hn : 0 < R.n) (hu : (Place2.inf u).withinBound
     simp [update_of_ne, s.hAlphaNeQ, s.hAlphaNeQ.symm, s.hAlphaNeGamma.symm]
   simp [update_of_ne, hDeltaEq13, hDeltaBound9]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoxFamilyLemmas
+end AuxiliaryTheory.GrowthScaleModels.BoxFamilyLemmas

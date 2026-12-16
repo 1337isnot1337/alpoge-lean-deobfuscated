@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 open ArithmeticCore.E.InfiniteDepthScaling (scaledCoordWeight map_mem2)
 open ArithmeticCore.E (IntegerObservable IsAdapted renameFamily2)
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 section MatrixSections

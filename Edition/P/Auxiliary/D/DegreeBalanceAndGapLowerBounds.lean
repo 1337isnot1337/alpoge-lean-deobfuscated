@@ -13,7 +13,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 namespace Sieve2
 variable {R : GrowthScale} {S : FinitePlace2 R} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerProcess} {z : σ → ℕ → ℝ} {α γ : σ}
   {w : σ × Fin R.n → ℝ≥0} {P : ℕ → ℕ}
@@ -108,4 +108,4 @@ theorem generic_finite_shear_of_balance (hn : 0 < R.n) (hDataZ : R.JointBoxLaw Z
   exact (dist_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 (le_antisymm (by linarith) (sq_nonneg _)))).symm
 
 end Sieve2
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

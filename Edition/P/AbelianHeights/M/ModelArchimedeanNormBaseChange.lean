@@ -83,7 +83,7 @@ theorem exists_model_containing {L K : Type} [Field L] [Field K] [Algebra L K] {
       ∀ c ∈ s, c ∈ m'.ring := by
   have le : m.ring ≤ m.ring ⊔ Algebra.adjoin L (s : Set K) := le_sup_left
   refine ⟨{ ring := m.ring ⊔ Algebra.adjoin L (s : Set K)
-            toAlgebra2 := m.toAlgebra2.sup (Subalgebra.fg_adjoin_finset s)
+            ringFinitelyGenerated := m.ringFinitelyGenerated.sup (Subalgebra.fg_adjoin_finset s)
             isFractionRing := is_fraction_ring_of_subalgebra_le le m.isFractionRing
             coord := fun k => Subalgebra.inclusion le (m.coord k)
             isTranscendenceBasis := m.isTranscendenceBasis
@@ -182,7 +182,7 @@ theorem exists_extended_model_norm_scaled [FiniteDimensional E F] {g : ℕ} (m :
           rfl
         exists_of_eq := fun {u v} h => ⟨1, by rw [Subtype.ext h]⟩ }
   refine ⟨{ ring := R'
-            toAlgebra2 := (m.toAlgebra2.map j).sup ⟨{y}, by simp⟩
+            ringFinitelyGenerated := (m.ringFinitelyGenerated.map j).sup ⟨{y}, by simp⟩
             isFractionRing := hFracRing
             coord := fun k => ι (m.coord k)
             isTranscendenceBasis := is_transcendence_basis_of_finite_basis3 (transcendence_pair_map (F := F) hb)

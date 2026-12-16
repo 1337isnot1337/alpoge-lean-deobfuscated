@@ -15,7 +15,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open MetricCone
 namespace FinitePlace2
@@ -259,4 +259,4 @@ theorem laurent_limit_eq_depth_mul_pairing (u : ℕ → ℕ) (ξ : ℝ≥0) (y z
   exact tendsto_nhds_unique hl (((S.additionLawsExistIff hu).tendsto_pairing_truncate ξ y z).const_mul _)
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

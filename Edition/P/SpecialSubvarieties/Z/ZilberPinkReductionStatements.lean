@@ -122,7 +122,7 @@ def boundedFactorizationOnMinimalSpaces : Prop := forAllPeriodPoints fun _ D μ�
 def CompatibleLevelSubgroup : Prop := forAllCoordinateEmbeddings fun _ D μ₀ _ _ _ _ e => ∀ R, separatedImageBound e R → ∀ M, 0 < M → (F R).factorial ∣ M → ∃ Γ, e.IsLevelCompatible M Γ ∧ Index2 D μ₀ Γ (F (R + M))
 def EmbeddingUniformBounds : Prop := forAllCoordinateEmbeddings fun _ _ _ g _ B _ e => ∀ R M Γ, separatedImageBound e R → ZilberPink3.logT 9 g M → M ≤ R → e.IsLevelCompatible M Γ →
   CutOutCorrespondence e (stateAt (MixedShimura2.co M) ((S.C B.D).θ M)) M Γ fun δ => F (δ + R)
-def EmbeddingQualitativeBounds : Prop := forAllCoordinateEmbeddings fun _ _ _ _ _ B _ e => Siegel2.FrobeniusData fun M => 3 ∣ M → ∀ Γ, e.IsLevelCompatible M Γ → ∃ c, Monotone c ∧
+def EmbeddingQualitativeBounds : Prop := forAllCoordinateEmbeddings fun _ _ _ _ _ B _ e => Siegel2.EventuallyOnPositiveMultiples fun M => 3 ∣ M → ∀ Γ, e.IsLevelCompatible M Γ → ∃ c, Monotone c ∧
   CutOutCorrespondence e (stateAt (MixedShimura2.co M) ((S.C B.D).θ M)) M Γ c
 def ComponentBoundsDescend : Prop := forAllPeriodPoints fun _ D μ₀ => ∀ Γ C, MixedShimura3.IsArithmeticSubgroup D μ₀ Γ → HasComponentBounds D.trivialValue2 μ₀ Γ C → HasComponentBounds D μ₀ Γ C
 def ComponentBoundsTransfer : Prop := forAllPeriodPoints fun _ D μ₀ => ∀ Λ Γ R (C : ℕ → ℕ), ContainsSpecialLinear2 R → Small2 D R → Index2 D μ₀ Λ R → Index2 D μ₀ Γ R → Monotone C →

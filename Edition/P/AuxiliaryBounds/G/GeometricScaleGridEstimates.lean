@@ -17,7 +17,7 @@ open AuxiliaryTheory.AuxiliaryBounds
 open scoped BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels.ScaleAssembly
 open _root_.AuxiliaryTheory
 
 theorem geometric_sub_log_sum_bounds {a ρ : ℝ} (ha : 0 ≤ a) (hρ : 0 < ρ) (K : ℕ) :
@@ -40,29 +40,29 @@ def scales (θ η L : ℝ) : Finset ℝ := (Finset.range (count2 θ η)).image (
 
 variable {θ η L : ℝ}
 
-theorem ratio_and_dyadic_scale_bounds (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) : 1 < ratio_const_of_sq_eq η ∧ ratio_const_of_sq_eq η ≤ 1 + η ∧ η / 2 ≤ PrimeCoordinates.logWindowWidth η := by
+theorem ratio_and_dyadic_scale_bounds (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4) : 1 < ratio_const_of_sq_eq η ∧ ratio_const_of_sq_eq η ≤ 1 + η ∧ η / 2 ≤ PrimeCoordinates.logWindowWidth η := by
   have hd : 0 < 1 - η / 4 := by linarith
   have r₁ : 1 < ratio_const_of_sq_eq η := by rw [ratio_const_of_sq_eq, lt_div_iff₀ hd]; linarith
   have r₃ : (ratio_const_of_sq_eq η)⁻¹ ≤ 1 - η / 2 := by rw [ratio_const_of_sq_eq, inv_div, div_le_iff₀ (by linarith)]; nlinarith
   exact ⟨r₁, by rw [ratio_const_of_sq_eq, div_le_iff₀ hd]; nlinarith, (show η / 2 ≤ 1 - (ratio_const_of_sq_eq η)⁻¹ by linarith).trans (Real.one_sub_inv_le_log_of_pos (by linarith : 0 < ratio_const_of_sq_eq η))⟩
 
-theorem lo_scale_at (eta_le_one_div_fifty : η < 1 / 4) (k : ℕ) : PrimeCoordinates.lo η (scaleAt θ η L k) = θ * L * ratio_const_of_sq_eq η ^ k := by
+theorem lo_scale_at (hEtaLtQuarter : η < 1 / 4) (k : ℕ) : PrimeCoordinates.lo η (scaleAt θ η L k) = θ * L * ratio_const_of_sq_eq η ^ k := by
   unfold PrimeCoordinates.lo scaleAt; exact div_mul_cancel₀ _ (ne_of_gt (by linarith))
 
 theorem hi_scale_at (k : ℕ) : PrimeCoordinates.hi2 η (scaleAt θ η L k) = θ * L * ratio_const_of_sq_eq η ^ (k + 1) := by
   rw [PrimeCoordinates.hi2, scaleAt, pow_succ]
   generalize ratio_const_of_sq_eq η ^ k = p; rw [ratio_const_of_sq_eq]; ring
 
-theorem strict_mono_scale_at (h0 : 1 / 2 ≤ θ) (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) (hL : 0 < L) :
+theorem strict_mono_scale_at (h0 : 1 / 2 ≤ θ) (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4) (hL : 0 < L) :
     StrictMono (scaleAt θ η L) := by
   intro a b hab
   unfold scaleAt
-  exact div_lt_div_of_pos_right (mul_lt_mul_of_pos_left (pow_lt_pow_right₀ (ratio_and_dyadic_scale_bounds hη eta_le_one_div_fifty).1 hab)
+  exact div_lt_div_of_pos_right (mul_lt_mul_of_pos_left (pow_lt_pow_right₀ (ratio_and_dyadic_scale_bounds hη hEtaLtQuarter).1 hab)
     (mul_pos (by linarith) hL)) (by linarith)
 
-theorem ratio_pow_count_and_count_bounds (h0 : 1 / 2 ≤ θ) (h1 : θ < 1) (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) :
+theorem ratio_pow_count_and_count_bounds (h0 : 1 / 2 ≤ θ) (h1 : θ < 1) (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4) :
     θ * ratio_const_of_sq_eq η ^ count2 θ η ≤ 1 ∧ 1 - η ≤ θ * ratio_const_of_sq_eq η ^ count2 θ η ∧ (count2 θ η : ℝ) ≤ 2 / η := by
-  obtain ⟨r₁, r₂, hw₂⟩ := ratio_and_dyadic_scale_bounds hη eta_le_one_div_fifty
+  obtain ⟨r₁, r₂, hw₂⟩ := ratio_and_dyadic_scale_bounds hη hEtaLtQuarter
   have hθ : 0 < θ := by linarith
   have hρ : 0 < ratio_const_of_sq_eq η := by linarith
   have wpos : 0 < PrimeCoordinates.logWindowWidth η := by linarith
@@ -83,20 +83,20 @@ theorem ratio_pow_count_and_count_bounds (h0 : 1 / 2 ≤ θ) (h1 : θ < 1) (hη 
   · rw [le_div_iff₀ hη]
     linarith [mul_le_mul_of_nonneg_left hw₂ (Nat.cast_nonneg (α := ℝ) (count2 θ η)), Real.log_le_sub_one_of_pos (inv_pos.2 hθ)]
 
-variable (h0 : 1 / 2 ≤ θ) (h1 : θ < 1) (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) (hL : 0 < L)
-include h0 h1 hη eta_le_one_div_fifty hL
+variable (h0 : 1 / 2 ≤ θ) (h1 : θ < 1) (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4) (hL : 0 < L)
+include h0 h1 hη hEtaLtQuarter hL
 
 theorem scale_bounds_of_mem : ∀ l ∈ scales θ η L, L / 2 ≤ l ∧ PrimeCoordinates.hi2 η l ≤ L := by
   intro l hl
   obtain ⟨k, hk, rfl⟩ := Finset.mem_image.1 hl
-  obtain ⟨r₁, -, -⟩ := ratio_and_dyadic_scale_bounds hη eta_le_one_div_fifty
+  obtain ⟨r₁, -, -⟩ := ratio_and_dyadic_scale_bounds hη hEtaLtQuarter
   have hThetaLPos : 0 < θ * L := mul_pos (by linarith) hL
   have mono : ratio_const_of_sq_eq η ^ (k + 1) ≤ ratio_const_of_sq_eq η ^ count2 θ η := pow_le_pow_right₀ r₁.le (Finset.mem_range.1 hk)
   refine ⟨?_, ?_⟩
   · rw [scaleAt, le_div_iff₀ (by linarith)]
     nlinarith [le_mul_of_one_le_right hThetaLPos.le (one_le_pow₀ r₁.le (n := k)), mul_le_mul_of_nonneg_right h0 hL.le, mul_pos hL hη]
   · rw [hi_scale_at]
-    nlinarith [mul_le_mul_of_nonneg_left mono hThetaLPos.le, mul_le_mul_of_nonneg_left (ratio_pow_count_and_count_bounds h0 h1 hη eta_le_one_div_fifty).1 hL.le]
+    nlinarith [mul_le_mul_of_nonneg_left mono hThetaLPos.le, mul_le_mul_of_nonneg_left (ratio_pow_count_and_count_bounds h0 h1 hη hEtaLtQuarter).1 hL.le]
 
 omit h1 in
 theorem hi_le_lo_of_lt : ∀ l ∈ scales θ η L, ∀ l' ∈ scales θ η L, l < l' → PrimeCoordinates.hi2 η l ≤ PrimeCoordinates.lo η l' := by
@@ -104,27 +104,27 @@ theorem hi_le_lo_of_lt : ∀ l ∈ scales θ η L, ∀ l' ∈ scales θ η L, l 
   obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hl
   obtain ⟨k', -, rfl⟩ := Finset.mem_image.1 hl'
   have step : ratio_const_of_sq_eq η ^ (k + 1) ≤ ratio_const_of_sq_eq η ^ k' :=
-    pow_le_pow_right₀ (ratio_and_dyadic_scale_bounds hη eta_le_one_div_fifty).1.le ((strict_mono_scale_at h0 hη eta_le_one_div_fifty hL).lt_iff_lt.1 hlt)
-  rw [hi_scale_at, lo_scale_at eta_le_one_div_fifty]
+    pow_le_pow_right₀ (ratio_and_dyadic_scale_bounds hη hEtaLtQuarter).1.le ((strict_mono_scale_at h0 hη hEtaLtQuarter hL).lt_iff_lt.1 hlt)
+  rw [hi_scale_at, lo_scale_at hEtaLtQuarter]
   exact mul_le_mul_of_nonneg_left step (mul_pos (by linarith) hL).le
 
 omit hL in
 theorem card_scales_le : ((scales θ η L).card : ℝ) ≤ 2 / η := by
   have hc : (scales θ η L).card ≤ count2 θ η := Finset.card_image_le.trans (Finset.card_range _).le
-  exact le_trans (by exact_mod_cast hc) (ratio_pow_count_and_count_bounds h0 h1 hη eta_le_one_div_fifty).2.2
+  exact le_trans (by exact_mod_cast hc) (ratio_pow_count_and_count_bounds h0 h1 hη hEtaLtQuarter).2.2
 
 omit h1 in
 theorem sum_lo_eq_sum_geometric (f : ℝ → ℝ) :
     ∑ l ∈ scales θ η L, f (PrimeCoordinates.lo η l) = ∑ k ∈ Finset.range (count2 θ η), f (θ * L * ratio_const_of_sq_eq η ^ k) := by
   unfold scales
-  rw [Finset.sum_image (Set.injOn_of_injective (strict_mono_scale_at h0 hη eta_le_one_div_fifty hL).injective)]
-  exact Finset.sum_congr rfl fun k _ => by rw [lo_scale_at eta_le_one_div_fifty]
+  rw [Finset.sum_image (Set.injOn_of_injective (strict_mono_scale_at h0 hη hEtaLtQuarter hL).injective)]
+  exact Finset.sum_congr rfl fun k _ => by rw [lo_scale_at hEtaLtQuarter]
 
 theorem abs_sum_lo_mul_dyadic_scale_sub_le : |∑ l ∈ scales θ η L, PrimeCoordinates.lo η l * PrimeCoordinates.logWindowWidth η - (1 - θ) * L| ≤ 3 * η * L := by
-  obtain ⟨r₁, r₂, -⟩ := ratio_and_dyadic_scale_bounds hη eta_le_one_div_fifty
-  obtain ⟨u₁, hBound46, -⟩ := ratio_pow_count_and_count_bounds h0 h1 hη eta_le_one_div_fifty
+  obtain ⟨r₁, r₂, -⟩ := ratio_and_dyadic_scale_bounds hη hEtaLtQuarter
+  obtain ⟨u₁, hBound46, -⟩ := ratio_pow_count_and_count_bounds h0 h1 hη hEtaLtQuarter
   have hThetaLPos : 0 ≤ θ * L := (mul_pos (by linarith) hL).le
-  rw [sum_lo_eq_sum_geometric h0 hη eta_le_one_div_fifty hL (· * PrimeCoordinates.logWindowWidth η)]
+  rw [sum_lo_eq_sum_geometric h0 hη hEtaLtQuarter hL (· * PrimeCoordinates.logWindowWidth η)]
   change |∑ k ∈ Finset.range (count2 θ η), θ * L * ratio_const_of_sq_eq η ^ k * Real.log (ratio_const_of_sq_eq η) - (1 - θ) * L| ≤ 3 * η * L
   obtain ⟨g₁, g₂⟩ := geometric_sub_log_sum_bounds hThetaLPos (by linarith : 0 < ratio_const_of_sq_eq η) (count2 θ η)
   set S := ∑ k ∈ Finset.range (count2 θ η), θ * L * ratio_const_of_sq_eq η ^ k * Real.log (ratio_const_of_sq_eq η)
@@ -135,9 +135,9 @@ theorem abs_sum_lo_mul_dyadic_scale_sub_le : |∑ l ∈ scales θ η L, PrimeCoo
 
 theorem abs_sum_lo_sq_mul_dyadic_scale_sub_le :
     |∑ l ∈ scales θ η L, PrimeCoordinates.lo η l ^ 2 * PrimeCoordinates.logWindowWidth η - (1 - θ ^ 2) / 2 * L ^ 2| ≤ 3 * η * L ^ 2 := by
-  obtain ⟨r₁, r₂, w⟩ := ratio_and_dyadic_scale_bounds hη eta_le_one_div_fifty
-  obtain ⟨u₁, hBound46, -⟩ := ratio_pow_count_and_count_bounds h0 h1 hη eta_le_one_div_fifty
-  rw [sum_lo_eq_sum_geometric h0 hη eta_le_one_div_fifty hL (· ^ 2 * PrimeCoordinates.logWindowWidth η)]
+  obtain ⟨r₁, r₂, w⟩ := ratio_and_dyadic_scale_bounds hη hEtaLtQuarter
+  obtain ⟨u₁, hBound46, -⟩ := ratio_pow_count_and_count_bounds h0 h1 hη hEtaLtQuarter
+  rw [sum_lo_eq_sum_geometric h0 hη hEtaLtQuarter hL (· ^ 2 * PrimeCoordinates.logWindowWidth η)]
   obtain ⟨g₁, g₂⟩ := geometric_sub_log_sum_bounds (sq_nonneg (θ * L)) (pow_pos (by linarith : 0 < ratio_const_of_sq_eq η) 2) (count2 θ η)
   have two : ∑ k ∈ Finset.range (count2 θ η), (θ * L) ^ 2 * (ratio_const_of_sq_eq η ^ 2) ^ k * Real.log (ratio_const_of_sq_eq η ^ 2) =
       2 * ∑ k ∈ Finset.range (count2 θ η), (θ * L * ratio_const_of_sq_eq η ^ k) ^ 2 * PrimeCoordinates.logWindowWidth η := by
@@ -158,4 +158,4 @@ theorem abs_sum_lo_sq_mul_dyadic_scale_sub_le :
   constructor <;> linarith [sq_nonneg (θ * L), mul_pos hη (pow_pos hL 2), mul_le_mul_of_nonneg_left T₁ hη.le, mul_le_mul_of_nonneg_right q₁ (sq_nonneg L),
     mul_le_mul_of_nonneg_right q₂ (sq_nonneg L), mul_le_mul_of_nonneg_right q₃ (by linarith : (0 : ℝ) ≤ 2 * T)]
 
-end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels.ScaleAssembly

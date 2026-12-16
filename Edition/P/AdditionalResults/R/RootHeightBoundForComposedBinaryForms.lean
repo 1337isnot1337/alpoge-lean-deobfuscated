@@ -10,7 +10,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.T
 open SupplementaryConditions.K
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open MvPolynomial hiding funext
 open Matrix hiding map
 open Module (finrank)
@@ -19,13 +19,13 @@ variable {K L : Type} [Field K] [Field L] {N e e' k l m : ℕ} {X Y : Set (Coord
 section
 variable {v : AbsoluteValue L ℝ} {w B B' : ℝ} {n : ℕ} {p q : Polynomial L}
 def IsPlaneNorm (v : AbsoluteValue L ℝ) (n : ℕ) (B : ℝ) (p : Polynomial L) : Prop := ∀ i ≤ n, v (p.coeff i) ≤ B
-theorem IsPlaneNorm.o153732 (a : IsPlaneNorm v n B p) : 0 ≤ B := (v.nonneg _).trans (a 0 n.zero_le)
+theorem IsPlaneNorm.normBound_nonneg (a : IsPlaneNorm v n B p) : 0 ≤ B := (v.nonneg _).trans (a 0 n.zero_le)
 theorem IsPlaneNorm.mul (h : IsAdmissibleExtension v w) (a : IsPlaneNorm v n B p) (b : IsPlaneNorm v n B' q) : IsPlaneNorm v n (w ^ n * (B * B')) (p * q) := fun i c => by
   rw [Polynomial.coeff_mul]
-  refine h.2 _ _ _ _ _ (mul_nonneg a.o153732 b.o153732) ((Finset.Nat.card_antidiagonal i).trans_le
+  refine h.2 _ _ _ _ _ (mul_nonneg a.normBound_nonneg b.normBound_nonneg) ((Finset.Nat.card_antidiagonal i).trans_le
     (c.trans_lt Nat.lt_two_pow_self)) fun x y => ?_
   have := Finset.HasAntidiagonal.mem_antidiagonal.1 y
-  exact (map_mul v _ _).trans_le (mul_le_mul (a _ (by omega)) (b _ (by omega)) (v.nonneg _) a.o153732)
+  exact (map_mul v _ _).trans_le (mul_le_mul (a _ (by omega)) (b _ (by omega)) (v.nonneg _) a.normBound_nonneg)
 theorem IsPlaneNorm.X_pow3 (k : ℕ) : IsPlaneNorm v n 1 (Polynomial.X ^ k) := fun i _ => by
   rw [Polynomial.coeff_X_pow]; split_ifs <;> simp
 theorem IsPlaneNorm.pow (h : IsAdmissibleExtension v w) (a : IsPlaneNorm v n B p) (k : ℕ) : IsPlaneNorm v n ((w ^ n * B) ^ k) (p ^ k) := by
@@ -41,7 +41,7 @@ theorem IsPlaneNorm.sum2 (h : IsAdmissibleExtension v w) {ι : Type} [Fintype ι
         (mul_le_mul (a x) (b x i e) (v.nonneg _) hBNonneg27)
 theorem IsPlaneNorm.exists_root_of_pow_eq (h : IsAdmissibleExtension v w) (a : IsPlaneNorm v n B p) (d : p.natDegree ≤ n) {u : L} (z : p.eval u = 0) (i) :
     v ((p.leadingCoeff • ![u, 1]) i) ≤ w ^ n * B := by
-  have l := (a _ d).trans (le_mul_of_one_le_left a.o153732 (one_le_pow₀ (n := n) h.1))
+  have l := (a _ d).trans (le_mul_of_one_le_left a.normBound_nonneg (one_le_pow₀ (n := n) h.1))
   fin_cases i
   swap
   · simpa using l
@@ -51,11 +51,11 @@ theorem IsPlaneNorm.exists_root_of_pow_eq (h : IsAdmissibleExtension v w) (a : I
   rw [Polynomial.eval_eq_sum_range, Finset.sum_range_succ, add_eq_zero_iff_neg_eq] at z
   refine le_of_mul_le_mul_right ?_ (pow_pos (one_pos.trans c) p.natDegree)
   rw [← map_pow, ← map_mul, mul_right_comm, Polynomial.leadingCoeff, ← z, neg_mul, v.map_neg, Finset.sum_mul, mul_assoc]
-  refine h.2 _ _ _ _ _ (mul_nonneg a.o153732 (v.nonneg _)) ((Finset.card_range _).trans_le (d.trans Nat.lt_two_pow_self.le))
+  refine h.2 _ _ _ _ _ (mul_nonneg a.normBound_nonneg (v.nonneg _)) ((Finset.card_range _).trans_le (d.trans Nat.lt_two_pow_self.le))
     fun i e => ?_
   have := Finset.mem_range.1 e
   rw [mul_assoc, ← pow_succ, map_mul, map_pow, map_pow]
-  exact mul_le_mul (a _ (by omega)) (pow_le_pow_right₀ c.le this) (by positivity) a.o153732
+  exact mul_le_mul (a _ (by omega)) (pow_le_pow_right₀ c.le this) (by positivity) a.normBound_nonneg
 end
 def auxiliaryDegree2 (k m : ℕ) : ℕ := 3 * (m * k) + (k + 1) ^ 3 + (m * k + (m + 1) ^ 2) * k
 theorem height_root_le_of_composition {q : ProjPolynomial Qbar 2} (h : q.IsHomogeneous k) (c : LayeredIndex m → Qbar) (n : bind₁ (combinedForm c) q ≠ 0) {t : CoordSpace Qbar 1}

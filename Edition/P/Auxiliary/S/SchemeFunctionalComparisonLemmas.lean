@@ -19,7 +19,7 @@ namespace AuxiliaryTheory.PlanarValuation.ConeCover
 variable {ρ κ ρ' κ' : Type} {I : Finset BinaryIndex} {E : Finset ℝ} {q J : Functional BinaryIndex} {ℓ : ℕ}
 
 private theorem IsSchemeEquiv.valid [DecidableEq ρ] [DecidableEq ρ'] {Q : PartitionPath BinaryIndex → Prop}
-    {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} (hI : IsSchemeEquiv s s') (hs : s.IsStandard Q) : s'.IsStandard Q := by
+    {s : PathScheme BinaryIndex ρ κ} {s' : PathScheme BinaryIndex ρ' κ'} (hI : IsSchemeEquiv s s') (hs : s.IsStandard Q) : s'.IsStandard Q := by
   obtain ⟨e, g, h⟩ := hI
   refine ⟨fun i => by simpa [h.x] using hs.1 (g.symm i), fun j => ?_⟩
   obtain ⟨i, hi⟩ := hs.2 (e.symm j)
@@ -27,11 +27,11 @@ private theorem IsSchemeEquiv.valid [DecidableEq ρ] [DecidableEq ρ'] {Q : Part
 
 section rel
 variable [Fintype ρ] [DecidableEq ρ] [Fintype κ] [Fintype ρ'] [DecidableEq ρ'] [Fintype κ']
-  {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'}
+  {s : PathScheme BinaryIndex ρ κ} {s' : PathScheme BinaryIndex ρ' κ'}
 
 theorem translation_bound_of_sum_le (hq : IsSchemeMonotone I E q) (hs : s.IsStandard (Local2 I E)) (hs' : s'.IsStandard (Local2 I E))
     {c : ℝ} (h : ∀ {ρ₁ κ₁ : Type} [Fintype ρ₁] [DecidableEq ρ₁] [Fintype κ₁]
-      (t : Scheme2 BinaryIndex ρ₁ κ₁), t.IsStandard (Local2 I E) → q (s.sum2 t) ≤ q (s'.sum2 t) + c) :
+      (t : PathScheme BinaryIndex ρ₁ κ₁), t.IsStandard (Local2 I E) → q (s.directSum t) ≤ q (s'.directSum t) + c) :
     IsTranslationBound (classFunctional q) (weightLevelSet hs) (weightLevelSet hs') c := fun u => SchemeClass.indicator2 u fun ht => by
   rw [class_add_class, class_add_class, class_functional_mk hq, class_functional_mk hq]
   exact h _ ht
@@ -40,13 +40,13 @@ theorem exists_nat_cutoff_of_le_atTop (hs : s.IsStandard (Local2 I E)) : ∃ (x 
     (hx : ∀ j, Local2 I E (x j)),
     ∀ q : Functional BinaryIndex, IsSchemeMonotone I E q → IsTranslationBound (classFunctional q) (weightLevelSet (is_standard_diagonal hx β)) (weightLevelSet hs) 0 := by
   choose g hg using hs.2
-  have hA : PreservesSchemeData (Scheme2.diagonal2 (fun j => s.x (g j)) fun j => s.β (g j)) s id g :=
+  have hA : PreservesSchemeData (PathScheme.diagonal (fun j => s.x (g j)) fun j => s.β (g j)) s id g :=
     ⟨fun j i => ((hg i j).trans Matrix.one_apply.symm).symm, fun _ => rfl, fun _ => rfl⟩
   refine ⟨fun j => s.x (g j), fun j => s.β (g j), fun j => hs.1 (g j),
     fun q hq => translation_bound_of_sum_le hq _ hs fun t ht => ?_⟩
   rw [add_zero]
   exact PreservesSchemeData.le (e := .sumCongr (.refl _) (.refl _)) hq
-    (is_standard_sum4 (is_standard_diagonal (fun j => hs.1 (g j)) _) ht) (is_standard_sum4 hs ht) (hA.sum2 (.refl2 t))
+    (is_standard_sum4 (is_standard_diagonal (fun j => hs.1 (g j)) _) ht) (is_standard_sum4 hs ht) (hA.directSum (.refl2 t))
 
 theorem rel_mono_antitone (hq : IsSchemeMonotone I E q) (hs : s.IsStandard (Local2 I E)) (hs' : s'.IsStandard (Local2 I E))
     {p : Matrix ρ' ρ ℤ} {p' : Matrix ρ ρ' ℤ} {m : Matrix κ κ' ℤ} (h₁ : p * p' = 1)
@@ -58,7 +58,7 @@ theorem rel_mono_antitone (hq : IsSchemeMonotone I E q) (hs : s.IsStandard (Loca
   rw [add_zero]
   refine hq _ _ (Matrix.fromBlocks p 0 0 1) (Matrix.fromBlocks p' 0 0 1)
     (Matrix.fromBlocks m 0 0 1) (is_standard_sum4 hs ht) (is_standard_sum4 hs' ht) ?_ ?_ ?_ ?_
-  iterate 3 simp [Matrix.fromBlocks_multiply, h₁, h₂, Scheme2.sum2, Scheme2.glue2, hWitness]
+  iterate 3 simp [Matrix.fromBlocks_multiply, h₁, h₂, PathScheme.directSum, PathScheme.glueWith, hWitness]
   · rintro (i | i) (i' | i') h
     · exact hm i i' h
     · exact (h rfl).elim
@@ -67,10 +67,10 @@ theorem rel_mono_antitone (hq : IsSchemeMonotone I E q) (hs : s.IsStandard (Loca
       exact ⟨rfl, le_rfl⟩
 
 theorem translation_bound_sum_glue (hq : IsSchemeMonotone I E q) (hCompat32 : IsGlueMonotone I E q) (hs : s.IsStandard (Local2 I E))
-    (hs' : s'.IsStandard (Local2 I E)) {u : Matrix ρ κ' ℤ} (hu : (s.glue2 u s').IsStandard (Local2 I E)) :
+    (hs' : s'.IsStandard (Local2 I E)) {u : Matrix ρ κ' ℤ} (hu : (s.glueWith u s').IsStandard (Local2 I E)) :
     IsTranslationBound (classFunctional q) (weightLevelSet (is_standard_sum4 hs hs')) (weightLevelSet hu) 0 := by
   refine translation_bound_of_sum_le hq _ hu fun t ht => ?_
-  have hA : IsSchemeEquiv ((s.glue2 u s').sum2 t) (s.glue2 (Matrix.fromCols u 0) (s'.sum2 t)) :=
+  have hA : IsSchemeEquiv ((s.glueWith u s').directSum t) (s.glueWith (Matrix.fromCols u 0) (s'.directSum t)) :=
     ⟨Equiv.sumAssoc _ _ _, Equiv.sumAssoc _ _ _, by rintro ((j | j) | j) ((i | i) | i) <;> rfl,
       by rintro ((i | i) | i) <;> rfl, by rintro ((i | i) | i) <;> rfl⟩
   have hB := hA.valid (is_standard_sum4 hu ht)
@@ -80,10 +80,10 @@ theorem translation_bound_sum_glue (hq : IsSchemeMonotone I E q) (hCompat32 : Is
 
 theorem scale_column_sum_eq [DecidableEq κ] (hprime : IsColumnScaleInvariant I E q ℓ) (hs : s.IsStandard (Local2 I E))
     (hs' : s'.IsStandard (Local2 I E)) {i : κ} (hi : (s.scaleColumn i ℓ 1).IsStandard (Local2 I E)) :
-    q ((s.scaleColumn i ℓ 1).sum2 s') = q (s.sum2 s') := by
+    q ((s.scaleColumn i ℓ 1).directSum s') = q (s.directSum s') := by
   classical
-  have e : (s.scaleColumn i ℓ 1).sum2 s' = (s.sum2 s').scaleColumn (.inl i) ℓ 1 := by
-    simp only [Scheme2.sum2, Scheme2.glue2, Scheme2.scaleColumn]
+  have e : (s.scaleColumn i ℓ 1).directSum s' = (s.directSum s').scaleColumn (.inl i) ℓ 1 := by
+    simp only [PathScheme.directSum, PathScheme.glueWith, PathScheme.scaleColumn]
     congr 1 <;> funext j <;> rcases j with j | j <;> try (funext k; rcases k with k | k)
     all_goals simp [Matrix.fromBlocks]
   rw [e]
@@ -102,9 +102,9 @@ theorem scheme_functional_sum_additive (Δ : SchemeClass I E →+ ℝ) : IsSumAd
 include hΔ
 
 theorem scheme_functional_eq_of_sum_eq (hq : IsSchemeMonotone I E q) [Fintype ρ] [DecidableEq ρ] [Fintype κ]
-    {s₁ s₂ : Scheme2 BinaryIndex ρ κ} (h₁ : s₁.IsStandard (Local2 I E)) (h₂ : s₂.IsStandard (Local2 I E)) {c : ℝ}
-    (h : ∀ {ρ₁ κ₁ : Type} [Fintype ρ₁] [DecidableEq ρ₁] [Fintype κ₁] (t : Scheme2 BinaryIndex ρ₁ κ₁),
-      t.IsStandard (Local2 I E) → q (s₁.sum2 t) = q (s₂.sum2 t) + c) :
+    {s₁ s₂ : PathScheme BinaryIndex ρ κ} (h₁ : s₁.IsStandard (Local2 I E)) (h₂ : s₂.IsStandard (Local2 I E)) {c : ℝ}
+    (h : ∀ {ρ₁ κ₁ : Type} [Fintype ρ₁] [DecidableEq ρ₁] [Fintype κ₁] (t : PathScheme BinaryIndex ρ₁ κ₁),
+      t.IsStandard (Local2 I E) → q (s₁.directSum t) = q (s₂.directSum t) + c) :
     schemeFunctional Δ s₁ = schemeFunctional Δ s₂ + c := by
   rw [scheme_functional_apply _ h₁, scheme_functional_apply _ h₂]
   refine le_antisymm (hΔ _ _ _ (translation_bound_of_sum_le hq h₁ h₂ fun t ht => (h t ht).le)) ?_
@@ -112,15 +112,15 @@ theorem scheme_functional_eq_of_sum_eq (hq : IsSchemeMonotone I E q) [Fintype ρ
   linarith
 
 theorem scheme_functional_sum_eq_of_sum_eq (hq : IsSchemeMonotone I E q) [Fintype ρ] [DecidableEq ρ] [Fintype κ]
-    [Fintype ρ'] [DecidableEq ρ'] [Fintype κ'] {s₁ s₂ : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'}
+    [Fintype ρ'] [DecidableEq ρ'] [Fintype κ'] {s₁ s₂ : PathScheme BinaryIndex ρ κ} {s' : PathScheme BinaryIndex ρ' κ'}
     (h₁ : s₁.IsStandard (Local2 I E)) (h₂ : s₂.IsStandard (Local2 I E)) (hs' : s'.IsStandard (Local2 I E))
     {c : ℝ} (h : ∀ {ρ₁ κ₁ : Type} [Fintype ρ₁] [DecidableEq ρ₁] [Fintype κ₁]
-      (t : Scheme2 BinaryIndex ρ₁ κ₁), t.IsStandard (Local2 I E) → q (s₁.sum2 t) = q (s₂.sum2 t) + c) :
-    schemeFunctional Δ (s₁.sum2 s') = schemeFunctional Δ (s₂.sum2 s') + c := by
+      (t : PathScheme BinaryIndex ρ₁ κ₁), t.IsStandard (Local2 I E) → q (s₁.directSum t) = q (s₂.directSum t) + c) :
+    schemeFunctional Δ (s₁.directSum s') = schemeFunctional Δ (s₂.directSum s') + c := by
   linarith [scheme_functional_sum_additive Δ _ _ h₁ hs', scheme_functional_sum_additive Δ _ _ h₂ hs', scheme_functional_eq_of_sum_eq hΔ hq h₁ h₂ h]
 
 theorem scheme_functional_le_of_subadditive (hq : IsSchemeMonotone I E q) (hsub : IsSumSubadditive I E q) [Fintype ρ] [DecidableEq ρ]
-    [Fintype κ] {s : Scheme2 BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) : schemeFunctional Δ s ≤ q s := by
+    [Fintype κ] {s : PathScheme BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) : schemeFunctional Δ s ≤ q s := by
   have h := hΔ (weightLevelSet hs) 0 (q s) fun u => SchemeClass.indicator2 u fun ht => by
     rw [class_add_class, SchemeClass.zero_add2, class_functional_mk hq, class_functional_mk hq, add_comm]
     exact hsub _ _ hs ht

@@ -19,9 +19,9 @@ namespace ZetaTheory.GradedFlag.StepPathGramFormula
 
 open AuxiliaryTheory AuxiliaryTheory.BinaryEncoding MetricCone
 
-variable {K : Type} [Field K] (A : EquivariantModel K) {I : Finset CoordSlot} (Y : ℕ → CoordIndex CoordSlot) (n : ℕ)
+variable {K : Type} [Field K] (A : EquivariantModel K) {I : Finset CoordSlot} (Y : ℕ → ConfigPartition CoordSlot) (n : ℕ)
 
-def antitoneStepList (w : Fin (n + 1) → ℝ) : List (CoordIndex CoordSlot × ℝ) :=
+def antitoneStepList (w : Fin (n + 1) → ℝ) : List (ConfigPartition CoordSlot × ℝ) :=
   List.ofFn fun k => (Y (Fin.rev k : ℕ), w k)
 
 variable {Y n}
@@ -37,7 +37,7 @@ theorem mem_stepList_range (w : Fin (n + 1) → ℝ) : ∀ p ∈ antitoneStepLis
   obtain ⟨k, rfl⟩ := List.mem_ofFn.1 hp
   exact ⟨_, rfl⟩
 
-theorem stepList_isGrowth (hon : ∀ i, (Y i).On2 I) (anti : Antitone Y) {w : Fin (n + 1) → ℝ}
+theorem stepList_isGrowth (hon : ∀ i, (Y i).DependsOnlyOn I) (anti : Antitone Y) {w : Fin (n + 1) → ℝ}
     (hw : ∀ k, 0 ≤ w k) : Good I (antitoneStepList Y n w) := by
   refine ⟨List.pairwise_ofFn.2 fun i j hij => anti ?_, fun p hp => ?_⟩
   · exact Fin.le_def.1 (Fin.rev_lt_rev.2 hij).le
@@ -90,13 +90,13 @@ def stepPoint (w : Fin (n + 1) → ℝ) : A.M.F := A.F (toBoundedStep (antitoneS
 
 variable {Y n}
 
-theorem gram_stepPoint_eq_integral (hon : ∀ i, (Y i).On2 I) (anti : Antitone Y) {w v : Fin (n + 1) → ℝ} (hw : ∀ k, 0 ≤ w k)
+theorem gram_stepPoint_eq_integral (hon : ∀ i, (Y i).DependsOnlyOn I) (anti : Antitone Y) {w v : Fin (n + 1) → ℝ} (hw : ∀ k, 0 ≤ w k)
     (hWitness : ∀ k, 0 ≤ v k) : pairing2 (stepPoint A Y n w) (stepPoint A Y n v) =
       ∫ r in Ioc 0 (partitionEntropy I (agreeOn I)), levelWeight4 I (antitoneStepList Y n w) r * levelWeight4 I (antitoneStepList Y n v) r :=
   gram_stepPath_eq_integral A (range_isChain_of_antitone anti) (stepList_isGrowth hon anti hw) (stepList_isGrowth hon anti hWitness) (mem_stepList_range w)
     (mem_stepList_range v)
 
-theorem gram_stepPoint_add_right (hon : ∀ i, (Y i).On2 I) (anti : Antitone Y) {u w v : Fin (n + 1) → ℝ}
+theorem gram_stepPoint_add_right (hon : ∀ i, (Y i).DependsOnlyOn I) (anti : Antitone Y) {u w v : Fin (n + 1) → ℝ}
     (hu : ∀ k, 0 ≤ u k) (hw : ∀ k, 0 ≤ w k) (hWitness : ∀ k, 0 ≤ v k) :
     pairing2 (stepPoint A Y n u) (stepPoint A Y n (w + v)) = pairing2 (stepPoint A Y n u) (stepPoint A Y n w) + pairing2 (stepPoint A Y n u) (stepPoint A Y n v) := by
   have hwv : ∀ k, 0 ≤ (w + v) k := fun k => add_nonneg (hw k) (hWitness k)
@@ -105,7 +105,7 @@ theorem gram_stepPoint_add_right (hon : ∀ i, (Y i).On2 I) (anti : Antitone Y) 
   refine setIntegral_congr_fun measurableSet_Ioc fun r _ => ?_
   simp only [levelWeight_stepList_add, mul_add]
 
-theorem gram_stepPoint_smul_right (hon : ∀ i, (Y i).On2 I) (anti : Antitone Y) {u w : Fin (n + 1) → ℝ}
+theorem gram_stepPoint_smul_right (hon : ∀ i, (Y i).DependsOnlyOn I) (anti : Antitone Y) {u w : Fin (n + 1) → ℝ}
     (hu : ∀ k, 0 ≤ u k) (hw : ∀ k, 0 ≤ w k) (c : ℝ≥0) :
     pairing2 (stepPoint A Y n u) (stepPoint A Y n fun k => c * w k) = c * pairing2 (stepPoint A Y n u) (stepPoint A Y n w) := by
   have hCMulWNonneg : ∀ k, 0 ≤ c * w k := fun k => mul_nonneg c.2 (hw k)
@@ -120,7 +120,7 @@ theorem normFromZero_nonneg3 {X : Type*} [MetricSpace X] [MetricCone X] (x : X) 
 theorem gram_zero_left2 {X : Type*} [MetricSpace X] [MetricCone X] (p : X) : pairing2 0 p = 0 := by
   rw [inner_comm, gram_zero_right3]
 
-theorem exists_flat_subcone_of_antitone (hon : ∀ i, (Y i).On2 I) (anti : Antitone Y) (diagonal_equalizer_stable : ∀ i, n ≤ i → Y i = Y n) :
+theorem exists_flat_subcone_of_antitone (hon : ∀ i, (Y i).DependsOnlyOn I) (anti : Antitone Y) (diagonal_equalizer_stable : ∀ i, n ≤ i → Y i = Y n) :
     ∃ 𝒦 : Set A.M.F, FlatSubcone 𝒦 ∧ ∀ i, A.F (PartitionPath.F (Y i)) ∈ 𝒦 := by
   have mixed_add_zero_eq_zeta : ∀ {w v : Fin (n + 1) → ℝ}, (∀ k, 0 ≤ w k) → (∀ k, 0 ≤ v k) →
       stepPoint A Y n w ⊞₂ stepPoint A Y n v = stepPoint A Y n (w + v) := by

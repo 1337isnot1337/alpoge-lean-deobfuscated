@@ -18,7 +18,7 @@ public import P.Auxiliary.F.FiltrationConeAndOppositePairs
 
 noncomputable section
 namespace ZetaTheory.WittFrameConstruction.WittCoordinates2.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ZetaTheory.WittFrameConstruction
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ZetaTheory.WittFrameConstruction
 open AuxiliaryTheory.PrimeCoordinates (ResidueClosureModel)
 
 theorem renaming_preserves_steps : RenamingPreservesAddAndCancellation := by

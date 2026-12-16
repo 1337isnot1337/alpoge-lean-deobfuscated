@@ -1,7 +1,7 @@
 /- Reading edition
-Expresses the first moment of a filtration as an integral of centered step values, proving
-monotonicity, integrability of relative measures, a distance bound, continuity at
-non-atoms and decay at infinity.
+Expresses the first moment as a centered step integral and bounds the integral of relative
+valuations by distance at unit mass. Proves continuity away from atoms, decay at infinity and
+closure under monotone maps fixing ⊤ and ⊥ with valuation change at most the sum of changes.
 -/
 
 module
@@ -28,12 +28,12 @@ theorem integrable_val_step_sub (x : Filtration2 L) : Integrable fun a => val (x
   refine Integrable.congr ?_ (ae_eq_indicator_le_lt x)
   simpa only [top_inf_eq, mass2] using integrable_centered_val_inf_step ⊤ x
 
-theorem firstMoment_eq_integral (x : Filtration2 L) : x.mean2 = ∫ a, (val (x.step a) - if a < 0 then mass2 L else 0) := by
+theorem firstMoment_eq_integral (x : Filtration2 L) : x.firstMoment = ∫ a, (val (x.step a) - if a < 0 then mass2 L else 0) := by
   rw [← integral_congr_ae (ae_eq_indicator_le_lt x)]
   simpa only [top_inf_eq, mass2, indicator_top, inner_const_left, one_mul] using inner_indicator_eq_integral ⊤ x
 
-theorem firstMoment_mono {x y : Filtration2 L} (h : ∀ a, x.step a ≤ y.step a) : x.mean2 ≤ y.mean2 := by
-  rw [degree_eq_integral_fst x y, degree_eq_integral_snd x y]
+theorem firstMoment_mono {x y : Filtration2 L} (h : ∀ a, x.step a ≤ y.step a) : x.firstMoment ≤ y.firstMoment := by
+  rw [firstMoment_eq_integral_fst x y, firstMoment_eq_integral_snd x y]
   exact integral_mono_ae (integrable_fst x y) (integrable_snd x y) (ae_fst_le_snd h)
 
 theorem integrable_rel_step (x y : Filtration2 L) : Integrable fun a => rel (x.step a) (y.step a) := by
@@ -56,17 +56,17 @@ theorem integral_rel_step_le_dist (hm : mass2 L = 1) (x y : Filtration2 L) : ∫
   have mem : MemLp (fun p : ℝ × ℝ => p.1 - p.2) 2 (jointMeasure x y) := (memLp_fst_jointMeasure x y).sub (memLp_snd_jointMeasure x y)
   have var := ProbabilityTheory.variance_nonneg (fun p : ℝ × ℝ => |p.1 - p.2|) (jointMeasure x y)
   rw [ProbabilityTheory.variance_eq_sub (show MemLp (fun p : ℝ × ℝ => |p.1 - p.2|) 2 _ from mem.abs)] at var
-  simp only [Pi.pow_apply, sq_abs, ← dist_sq_eq_integral_shiftOverlap] at var
+  simp only [Pi.pow_apply, sq_abs, ← dist_sq_eq_integral_sq_sub] at var
   rw [← integral_pos_sub_eq_integral_rel]
   calc ∫ p, max (p.1 - p.2) 0 ∂jointMeasure x y ≤ ∫ p, |p.1 - p.2| ∂jointMeasure x y :=
         integral_mono (mem.integrable one_le_two).pos_part (mem.integrable one_le_two).abs
           fun p => max_le (le_abs_self _) (abs_nonneg _)
     _ ≤ dist x y := (le_abs_self _).trans (abs_le_of_sq_le_sq (by linarith) dist_nonneg)
 
-theorem continuousAt_val_step_of_no_atom (x : Filtration2 L) {a : ℝ} (ha : x.extendedGroupLaw {a} = 0) :
+theorem continuousAt_val_step_of_no_atom (x : Filtration2 L) {a : ℝ} (ha : x.marginalMeasure {a} = 0) :
     ContinuousAt (fun b => val (x.step b)) a := by
   refine continuousAt_iff_continuous_left'_right'.2 ⟨tendsto_val_step_left x a, ?_⟩
-  have lim := tendsto_measure_biInter_gt (μ := x.extendedGroupLaw) (a := a) (s := fun r => Icc a r)
+  have lim := tendsto_measure_biInter_gt (μ := x.marginalMeasure) (a := a) (s := fun r => Icc a r)
     (fun _ _ => measurableSet_Icc.nullMeasurableSet) (fun i j _ h => Icc_subset_Icc_right h)
     ⟨a + 1, by simp, measure_ne_top _ _⟩
   have e : ⋂ r > a, Icc a r = {a} := by
@@ -75,7 +75,7 @@ theorem continuousAt_val_step_of_no_atom (x : Filtration2 L) {a : ℝ} (ha : x.e
     exact ⟨fun h => le_antisymm (le_of_forall_gt_imp_ge_of_dense fun b hb => (h b hb).2) (h (a + 1) (by simp)).1,
       fun h r hr => ⟨h.ge, h.le.trans hr.le⟩⟩
   rw [e, ha] at lim
-  have lim' : Tendsto (fun r => val (x.step a) - x.extendedGroupLaw.real (Icc a r)) (𝓝[>] a) (𝓝 (val (x.step a))) := by
+  have lim' : Tendsto (fun r => val (x.step a) - x.marginalMeasure.real (Icc a r)) (𝓝[>] a) (𝓝 (val (x.step a))) := by
     simpa [Measure.real] using ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp lim).const_sub (val (x.step a))
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' lim' tendsto_const_nhds (.of_forall fun r => ?_) ?_
   · rw [← distribution_Ici, ← distribution_Ici, sub_le_iff_le_add]
@@ -121,11 +121,11 @@ theorem isFiltration_comp_of_short {L' : Type*} [CompleteValuedLattice L'] {κ :
   · have lim := tendsto_finsetSum Finset.univ fun i _ => tendsto_val_step_atTop (y i)
     rw [Finset.sum_const_zero] at lim
     exact ge_of_tendsto' lim fun n => (val_mono (iInf_le (fun a => f fun i => (y i).step a) n)).trans (high n)
-  · refine Integrable.mono' (integrable_finsetSum Finset.univ fun i _ => (y i).lowerIntegrable)
+  · refine Integrable.mono' (integrable_finsetSum Finset.univ fun i _ => (y i).posTailIntegrable)
       (measurable_id.mul hStepValMeasurable).aestronglyMeasurable (ae_restrict_of_forall_mem measurableSet_Ioi fun a ha => ?_)
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (le_of_lt ha) (val_nonneg _)), ← Finset.mul_sum]
     exact mul_le_mul_of_nonneg_left (high a) (le_of_lt ha)
-  · refine Integrable.mono' (integrable_finsetSum Finset.univ fun i _ => (y i).upperIntegrable).neg
+  · refine Integrable.mono' (integrable_finsetSum Finset.univ fun i _ => (y i).negTailIntegrable).neg
       (measurable_id.mul (hStepValMeasurable.const_sub _)).aestronglyMeasurable
       (ae_restrict_of_forall_mem measurableSet_Iio fun a ha => ?_)
     rw [Real.norm_eq_abs, abs_of_nonpos (mul_nonpos_of_nonpos_of_nonneg (le_of_lt ha)

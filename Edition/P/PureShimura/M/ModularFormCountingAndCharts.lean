@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2
 open Matrix Complex MvPolynomial
-open Siegel2 (Orthogonal2 FrobeniusData HasTranscendenceDegreeAtMost partitionEntropy ex)
+open Siegel2 (Orthogonal2 EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
 namespace F
 
 def IndependentFormCountBound : Prop := ∀ (D : Datum2) (M : ℕ) U y, 0 < M → 3 ∣ M → D.TorsionMatrixCompatibility U y → ∃ C : ℕ, ∀ (w : ℕ) (ι : Type) [Fintype ι]

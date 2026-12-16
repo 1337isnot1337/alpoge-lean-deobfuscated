@@ -39,7 +39,7 @@ theorem alpha_vanishes_on_grade_two (a1 : FirstAuxIndex) (normExponent : transfe
   have hFixGenerators : ∀ c ∈ ({ζ, ζ', C.ζ 3} : Set ℂ), σ c = c := fun c p => fx c (le (IntermediateField.subset_adjoin _ _ p))
   obtain ⟨Φ, scaleChain, hPhiSpec, mv⟩ := positivePowerValues_transport σ _ _ u (hFixGenerators _ (.inl rfl)) m₀ (C.wf _ _ _ _ m₀).2.2.1
   obtain ⟨Ψ, hΨ⟩ := lift (W := W) (ψ := ψ) scaleChain.2.1
-  have hPsiCompat : ∀ {M a}, FrobeniusData M → a ∈ W.logT M → W.HasBoundedDuplicationModel σ M (u M) a (Ψ a) := powAct hInput m₀ scaleChain.2.1 mv hΨ
+  have hPsiCompat : ∀ {M a}, IsPositiveMultipleOfThree M → a ∈ W.logT M → W.HasBoundedDuplicationModel σ M (u M) a (Ψ a) := powAct hInput m₀ scaleChain.2.1 mv hΨ
   have hFiniteExtension : ∀ (a b : W.F) (S : Finset W.F) (L : ℕ), 0 < L → (∀ x x' v, (∀ c ∈ S, ∃ z, W.consistentBlockSum x c z) → C.GaloisCompatibleData σ x x' v →
       sameValueAt L (v L) (u L) → ∃ z, W.consistentBlockSum x' (Ψ a) z ∧ W.consistentBlockSum x' b z) → Ψ a = b := fun a b S L p h => by
     obtain ⟨M, l, q⟩ := hValSpec (a - Ψ.symm b)

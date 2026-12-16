@@ -14,9 +14,9 @@ namespace ProjectiveVarieties2.EffectiveCase2
 
 def FiniteModelClassification (a b : ℕ) (c : ℕ → ℕ → ℕ → ℕ) : Prop := ∀ (N n d : ℕ) (K : Type) [Field K] [NumberField K]
   (S : Finset (HeightOneSpectrum (𝓞 K))), ∃ T : Finset (Ideal (MvPolynomial (Fin N) K)),
-    (T.card : ℝ) ≤ Real.exp (c N d (finrank ℚ K) * discriminantBound5 S) ∧
+    (T.card : ℝ) ≤ Real.exp (c N d (finrank ℚ K) * logConductorSize S) ∧
     (∀ J ∈ T, ∃ G : Set (MvPolynomial (Fin N) K), (∀ f, f ∈ J ↔ IsSaturated2 (Ideal.span G) f) ∧
-      ∀ f ∈ G, f.IsHomogeneous d ∧ ∀ α, Height.logHeight₁ (f.coeff α) ≤ c N d (finrank ℚ K) * discriminantBound5 S) ∧
+      ∀ f ∈ G, f.IsHomogeneous d ∧ ∀ α, Height.logHeight₁ (f.coeff α) ≤ c N d (finrank ℚ K) * logConductorSize S) ∧
     ∀ I : Ideal (MvPolynomial (Fin N) K), importedIsModel n d a b I → IsLinearlyNormal I →
       (∀ v ∉ S, GoodReduction2 n d a b (v.valuation K).valuationSubring I) → ∃ g : GL (Fin N) K, move g I ∈ T
 

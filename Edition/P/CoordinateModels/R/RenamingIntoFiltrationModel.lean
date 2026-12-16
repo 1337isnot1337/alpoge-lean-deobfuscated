@@ -1,7 +1,7 @@
 /- Reading edition
-Transfers weight bounds and translation behavior along the renaming of uniform-depth Witt
-variables into a model variable set, and proves vanishing of polynomials on small integer
-grids yields zero.
+Transfers weights and Witt translation into WittAuxiliary.V d and proves grid vanishing
+for degree ≤ D < p. Gives B(d,n,M) so for algebraically closed K of char p > B, Q in
+weightAtMost N with translatedWeightAbove θ on [0,B]^d (0 < θ, N ≤ M*θ) vanishes.
 -/
 
 module
@@ -16,9 +16,9 @@ open MvPolynomial
 
 variable {p : ℕ} [Fact p.Prime] {d n : ℕ}
 
-def evalCoeffs (v : CoordIndex fun _ : Fin d => n) : WittAuxiliary.V d := v.1
+def coordEmbed (v : CoordIndex fun _ : Fin d => n) : WittAuxiliary.V d := v.1
 
-theorem coordEmbed_injective : Function.Injective (evalCoeffs : CoordIndex (fun _ : Fin d => n) → WittAuxiliary.V d) :=
+theorem coordEmbed_injective : Function.Injective (coordEmbed : CoordIndex (fun _ : Fin d => n) → WittAuxiliary.V d) :=
     Subtype.val_injective
 
 theorem indicatorWeight_univ {ι : Type} [Fintype ι] [DecidableEq ι] : indicatorWeight2 (Finset.univ : Finset ι) = 1 := by
@@ -26,27 +26,27 @@ theorem indicatorWeight_univ {ι : Type} [Fintype ι] [DecidableEq ι] : indicat
   simp [indicatorWeight2]
 
 theorem weight_mapDomain_eq_indexWeight (a : WittMultiIndex fun _ : Fin d => n) :
-    (Finsupp.weight (WittAuxiliary.slotVectorWeight p) (a.mapDomain evalCoeffs) : ℝ) = indexWeight p 1 a * ((p : ℝ) ^ n / p) := by
+    (Finsupp.weight (WittAuxiliary.slotVectorWeight p) (a.mapDomain coordEmbed) : ℝ) = indexWeight p 1 a * ((p : ℝ) ^ n / p) := by
   have hp : (p : ℝ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   have h := scaled_weight_eq_index_weight_mul (p := p) (dep := fun _ : Fin d => n) (n := n) (fun _ => le_rfl) Finset.univ a
-  have e : Finsupp.weight (WittAuxiliary.slotVectorWeight p) (a.mapDomain evalCoeffs) =
+  have e : Finsupp.weight (WittAuxiliary.slotVectorWeight p) (a.mapDomain coordEmbed) =
       Finsupp.weight (scaledCoordWeight p n Finset.univ) a := by
     rw [Finsupp.weight_apply, Finsupp.weight_apply, Finsupp.sum_mapDomain_index_inj coordEmbed_injective]
-    simp [scaledCoordWeight, WittAuxiliary.slotVectorWeight, evalCoeffs]
+    simp [scaledCoordWeight, WittAuxiliary.slotVectorWeight, coordEmbed]
   rw [e, ← mul_div_assoc, ← indicatorWeight_univ, ← h, mul_div_cancel_right₀ _ hp]
 
 variable {K : Type} [Field K]
 
 theorem exists_support_mapDomain {Q : CoordPolynomial K fun _ : Fin d => n} {b : WittAuxiliary.V d →₀ ℕ} (hb :
-    b ∈ (rename evalCoeffs Q).support) :
-    ∃ a ∈ Q.support, b = a.mapDomain evalCoeffs := by
+    b ∈ (rename coordEmbed Q).support) :
+    ∃ a ∈ Q.support, b = a.mapDomain coordEmbed := by
   classical
   rw [support_rename_of_injective coordEmbed_injective, Finset.mem_image] at hb
   obtain ⟨a, ha, rfl⟩ := hb
   exact ⟨a, ha, rfl⟩
 
 theorem weightAtMost_rename_degeneration {N : ℝ} {Q : CoordPolynomial K fun _ : Fin d => n} (hQ : Q ∈ weightAtMost p _ K 1 N) :
-    WittAuxiliary.WeightedDegeneration (WittAuxiliary.slotVectorWeight p) ⌊N * ((p : ℝ) ^ n / p)⌋₊ (rename evalCoeffs Q) := by
+    WittAuxiliary.WeightedDegreeAtMost (WittAuxiliary.slotVectorWeight p) ⌊N * ((p : ℝ) ^ n / p)⌋₊ (rename coordEmbed Q) := by
   intro b hb
   obtain ⟨a, ha, rfl⟩ := exists_support_mapDomain hb
   refine Nat.le_floor ?_
@@ -54,7 +54,7 @@ theorem weightAtMost_rename_degeneration {N : ℝ} {Q : CoordPolynomial K fun _ 
   exact mul_le_mul_of_nonneg_right (mem_weightAtMost_iff.1 hQ a ha) (by positivity)
 
 theorem weightAbove_rename {θ : ℝ} (hθ : 0 < θ) {Q : CoordPolynomial K fun _ : Fin d => n} (hQ : Q ∈ weightAbove p _ K 1 θ) :
-    WittAuxiliary.WeightedOrderAtLeast (WittAuxiliary.slotVectorWeight p) (⌊θ * ((p : ℝ) ^ n / p)⌋₊ + 1) (rename evalCoeffs Q) := by
+    WittAuxiliary.WeightedOrderAtLeast (WittAuxiliary.slotVectorWeight p) (⌊θ * ((p : ℝ) ^ n / p)⌋₊ + 1) (rename coordEmbed Q) := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   intro b hb
   obtain ⟨a, ha, rfl⟩ := exists_support_mapDomain hb
@@ -63,11 +63,11 @@ theorem weightAbove_rename {θ : ℝ} (hθ : 0 < θ) {Q : CoordPolynomial K fun 
   exact mul_lt_mul_of_pos_right (mem_weight_gt_iff.1 hQ a ha) (by positivity)
 
 theorem rename_supported_low (Q : CoordPolynomial K fun _ : Fin d => n) :
-    rename evalCoeffs Q ∈ supported K {v : WittAuxiliary.V d | WittAuxiliary.variableRank v < n * d} := by
+    rename coordEmbed Q ∈ supported K {v : WittAuxiliary.V d | WittAuxiliary.variableRank v < n * d} := by
   classical
   rw [mem_supported]
   intro v hvMemVars
-  obtain ⟨u, -, rfl⟩ := Finset.mem_image.1 (vars_rename evalCoeffs Q (Finset.mem_coe.1 hvMemVars))
+  obtain ⟨u, -, rfl⟩ := Finset.mem_image.1 (vars_rename coordEmbed Q (Finset.mem_coe.1 hvMemVars))
   have h1 : u.1.2 + 1 ≤ n := u.2
   have h2 := u.1.1.2
   have h3 := Nat.mul_le_mul_right d h1
@@ -76,8 +76,8 @@ theorem rename_supported_low (Q : CoordPolynomial K fun _ : Fin d => n) :
   omega
 
 theorem translate_rename_comm (z : CoordinateFamily p (Fin d) K) (Q : CoordPolynomial K fun _ : Fin d => n) :
-    WittAuxiliary.trans z (rename evalCoeffs Q) = rename evalCoeffs (translateWitt _ K z Q) := by
-  have e : WittAuxiliary.trans z (rename evalCoeffs Q) =
+    WittAuxiliary.trans z (rename coordEmbed Q) = rename coordEmbed (translateWitt _ K z Q) := by
+  have e : WittAuxiliary.trans z (rename coordEmbed Q) =
       ev K (fun _ : Fin d => n) (fun i => WittAuxiliary.constantLift p K (MvPolynomial (WittAuxiliary.V d) K)
           (z i) + WittAuxiliary.wittVariables p K i) Q := by
     rw [WittAuxiliary.trans, WittAuxiliary.ev, aeval_rename]
@@ -90,9 +90,9 @@ theorem translate_rename_comm (z : CoordinateFamily p (Fin d) K) (Q : CoordPolyn
     ext j : 1
     simp [CoordinateFamily.map, WittAuxiliary.constantLift]
   · refine TruncatedWittVector.ext fun j => ?_
-    have hX := rename_X (R := K) evalCoeffs (⟨(i, j), j.2⟩ : CoordIndex fun _ : Fin d => n)
+    have hX := rename_X (R := K) coordEmbed (⟨(i, j), j.2⟩ : CoordIndex fun _ : Fin d => n)
     refine Eq.trans ?_ (hX.symm.trans ?_) <;> simp [WittVector.coeff_truncate, CoordinateFamily.map, wittVariables,
-        WittAuxiliary.wittVariables, j.2, evalCoeffs]
+        WittAuxiliary.wittVariables, j.2, coordEmbed]
 
 omit [Fact p.Prime] in
 theorem eq_zero_of_eval_box_eq_zero [CharP K p] {D : ℕ} (hD : D < p) {H : MvPolynomial (Fin d) K} (hH : H.totalDegree ≤ D)
@@ -113,7 +113,7 @@ theorem eq_zero_of_eval_box_eq_zero [CharP K p] {D : ℕ} (hD : D < p) {H : MvPo
       omega
     simpa [hkx] using this
 
-theorem exists_bounded_coeffs_det_ne_zero (d n M : ℕ) : ∃ B : ℕ, ∀ (p : ℕ) [Fact p.Prime], B < p →
+theorem exists_grid_vanishing_bound (d n M : ℕ) : ∃ B : ℕ, ∀ (p : ℕ) [Fact p.Prime], B < p →
     ∀ (K : Type) [Field K] [IsAlgClosed K] [CharP K p] (N θ : ℝ) (Q : CoordPolynomial K fun _ : Fin d => n),
       0 < θ → N ≤ M * θ → Q ∈ weightAtMost p _ K 1 N →
       (∀ ω : Fin d → ℤ, (∀ i, 0 ≤ ω i ∧ ω i ≤ B) → Q ∈ translatedWeightAbove _ K (integerWittPoint p K ω) 1 θ) → Q = 0 := by
@@ -129,14 +129,14 @@ theorem exists_bounded_coeffs_det_ne_zero (d n M : ℕ) : ∃ B : ℕ, ∀ (p : 
       _ ≤ _ := by
         push_cast
         exact mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg M)
-  obtain ⟨H, hH, hEigen, hEigenAux⟩ := hD (WittAuxiliary.shift_isEigen (p := p) (n := d) (k := K)) (rename evalCoeffs Q) _ _
-    (fun h => hNeZero15 (rename_injective evalCoeffs coordEmbed_injective (by simpa using h))) (rename_supported_low Q)
+  obtain ⟨H, hH, hWeightedDegreeH, hConstantCoeffVanishes⟩ := hD (WittAuxiliary.shift_isWeightedShiftFamily (p := p) (n := d) (k := K)) (rename coordEmbed Q) _ _
+    (fun h => hNeZero15 (rename_injective coordEmbed coordEmbed_injective (by simpa using h))) (rename_supported_low Q)
         (weightAtMost_rename_degeneration hQ)
     (Nat.succ_pos _) hFloorNLeMulFloorSucc
-  obtain ⟨H₀, rfl, hEigenPreimage⟩ := WittAuxiliary.ZeroSlotReduction.exists_zero_slot_poly_of_degree_lt hpCondition hEigen
+  obtain ⟨H₀, rfl, hH0DegLe⟩ := WittAuxiliary.ZeroSlotReduction.exists_zero_slot_poly_of_degree_lt hpCondition hWeightedDegreeH
   refine hH ?_
-  rw [eq_zero_of_eval_box_eq_zero hpCondition hEigenPreimage fun ω h => ?_, map_zero]
-  have h2 := hEigenAux (WittAuxiliary.trans (integerWittPoint p K ω)) (WittAuxiliary.trans_isSplitGadget _)
+  rw [eq_zero_of_eval_box_eq_zero hpCondition hH0DegLe fun ω h => ?_, map_zero]
+  have h2 := hConstantCoeffVanishes (WittAuxiliary.trans (integerWittPoint p K ω)) (WittAuxiliary.trans_isUnitriangular _)
       (WittAuxiliary.trans_compatible_shift _) (by
     rw [translate_rename_comm]
     exact weightAbove_rename hθ (hω ω h))

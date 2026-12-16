@@ -26,7 +26,7 @@ structure ModularBranchData (A : ArithmeticModel) (Hn : ℕ) (t₀ lam σ : ℝ)
   pathIdentity : (k : ℝ) * t₀ = lam
   scaledPartitionFamily : Fin k → PartitionPath CoordSlot
   secondPath : Fin k → PartitionPath CoordSlot
-  plus : ∀ v, (scaledPartitionFamily v).IsAdapted2 ∧ (secondPath v).IsAdapted2
+  plus : ∀ v, (scaledPartitionFamily v).IsFinitelyAdapted ∧ (secondPath v).IsFinitelyAdapted
   norm_le_of_boundedBy : ∀ v, norm2 (A.F (scaledPartitionFamily v)) ≤ σ ∧ norm2 (A.F (secondPath v)) ≤ σ
   read : ∀ v, mappedLift v 0 1 ≠ 0
 

@@ -195,7 +195,7 @@ public theorem logNorm_nonempty_of_normal : logNormNonemptyOfNormal := by
   have hx' : IsTranscendenceBasis L' x' :=
     transcendence_basis_base_change2 m.isTranscendenceBasis hinj hadj
   have hfg : (⊤ : IntermediateField L' K').FG :=
-    top_fg_of_adjoin_eq_top m.ring m.toAlgebra2 m.isFractionRing hadj
+    top_fg_of_adjoin_eq_top m.ring m.ringFinitelyGenerated m.isFractionRing hadj
   set N : L := (Ideal.absNorm w.asIdeal : L) with hNSpec
   have hNNe : N ≠ 0 := by
     rw [hNSpec, Nat.cast_ne_zero, Ne, Ideal.absNorm_eq_zero_iff]

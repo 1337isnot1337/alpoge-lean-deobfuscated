@@ -49,7 +49,7 @@ private theorem alg_of_size_int_cast (hS : Size2.BoxEstimates G) (hind : Algebra
 theorem log_jacobian_eq_inv_prod_of_dual (hD : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T) :
     P.logJacobian2 (P.x ∘ T) = (∏ i, P.x (T i))⁻¹ := by
   classical
-  have hM : (Matrix.of fun i j => P.shiftDerivation j ((P.x ∘ T) i) / (P.x ∘ T) i) =
+  have hM : (Matrix.of fun i j => P.basisOfQDerivations j ((P.x ∘ T) i) / (P.x ∘ T) i) =
       Matrix.diagonal fun i => (P.x (T i))⁻¹ := by
     ext i j
     by_cases h : i = j
@@ -87,20 +87,20 @@ theorem alg_of_size_coordinates_jacobians (hG : Good G) (hS : Size2.BoxEstimates
     (hS.2.1 (coordinateParameterField P T hind) g (Fin (P.M + 1))).1 P.x (u l) hx (hu l)
   have hui : ∀ l, AlgOfSize2 (G^[2] g) (P.x ∘ T) (u l)⁻¹ := fun l => alg_of_size_inv hS hind (hu1 l)
   have hShiftFamily :
-      ∀ j, (coordinateParameterField P T hind).StructuralData (G g) (fun i => P.shiftDerivation j ((coordinateParameterField P T hind).y i)) := by
+      ∀ j, (coordinateParameterField P T hind).StructuralData (G g) (fun i => P.basisOfQDerivations j ((coordinateParameterField P T hind).y i)) := by
     intro j
     refine ⟨?_, (Fintype.card_fin P.n).le.trans hn, fun l => ?_⟩
     · change Fintype.card (Fin P.n) ≤ G g
       rw [Fintype.card_fin]; exact hn
-    change AlgOfSize2 (G g) (P.x ∘ T) (P.shiftDerivation j (P.x (T l)))
+    change AlgOfSize2 (G g) (P.x ∘ T) (P.basisOfQDerivations j (P.x (T l)))
     rw [hD l j]
     split_ifs
     · simpa using alg_of_size_int_cast hS hind (hx 0) 1 (by simpa using Nat.one_le_two_pow)
     · simpa using alg_of_size_int_cast hS hind (hx 0) 0 (by simp)
-  have hdu : ∀ j l, AlgOfSize2 (G^[2] g) (P.x ∘ T) (P.shiftDerivation j (u l)) := fun j l =>
-    hS.2.2.2.2.2.2.2.1 (coordinateParameterField P T hind) (G g) (P.shiftDerivation j) (u l) (hShiftFamily j) (hu1 l)
+  have hdu : ∀ j l, AlgOfSize2 (G^[2] g) (P.x ∘ T) (P.basisOfQDerivations j (u l)) := fun j l =>
+    hS.2.2.2.2.2.2.2.1 (coordinateParameterField P T hind) (G g) (P.basisOfQDerivations j) (u l) (hShiftFamily j) (hu1 l)
   have hDerivRatio : ∀ (I : Fin P.n → Fin t) i j,
-      AlgOfSize2 (G^[3] g) (P.x ∘ T) (P.shiftDerivation j ((u ∘ I) i) / (u ∘ I) i) := fun I i j => by
+      AlgOfSize2 (G^[3] g) (P.x ∘ T) (P.basisOfQDerivations j ((u ∘ I) i) / (u ∘ I) i) := fun I i j => by
     rw [div_eq_mul_inv]; exact alg_of_size_mul hS hind (hdu j _) (hui _)
   have hWronskAlg : ∀ I : Fin P.n → Fin t, AlgOfSize2 (G^[4] g) (P.x ∘ T) (P.logJacobian2 (u ∘ I)) :=
     fun I => (hS.2.1 (coordinateParameterField P T hind) (G^[3] g) (Fin P.n)).2 _

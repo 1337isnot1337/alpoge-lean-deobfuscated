@@ -15,13 +15,13 @@ open V.SchemeSetting2
 namespace CertificateDefinabilityStep
 
 theorem bidefinable_poly_system_pred (cl : PolyFamilyClosure) (dl : DiophantineRelationClosure) (hDefClosure : DefinableFunctionClosure) :
-    IsDecidableDiophantine fun (a : (ℕ × List ℕ) × List SearchProcedure2) η => HasCoordinateRelations a.1.1 a.1.2 a.2 η := by
-  have hPrimProj : Primrec fun p : ((ℕ × List ℕ) × List SearchProcedure2) × ℕ => p.1.1.2 :=
+    IsDecidableDiophantine fun (a : (ℕ × List ℕ) × List SignedPolynomialCode) η => HasCoordinateRelations a.1.1 a.1.2 a.2 η := by
+  have hPrimProj : Primrec fun p : ((ℕ × List ℕ) × List SignedPolynomialCode) × ℕ => p.1.1.2 :=
     Primrec.snd.comp (Primrec.fst.comp Primrec.fst)
-  have hmem : PrimrecPred fun p : ((ℕ × List ℕ) × List SearchProcedure2) × ℕ => p.2 ∈ p.1.1.2 :=
+  have hmem : PrimrecPred fun p : ((ℕ × List ℕ) × List SignedPolynomialCode) × ℕ => p.2 ∈ p.1.1.2 :=
     (PrimrecRel.comp Primrec.nat_lt (Primrec.list_idxOf.comp Primrec.snd hPrimProj) (Primrec.list_length.comp hPrimProj)).of_eq
       fun _ => List.idxOf_lt_length_iff
-  have hQ : Primrec fun p : ((ℕ × List ℕ) × List SearchProcedure2) × ℕ => p.1.2.getD p.2 [] :=
+  have hQ : Primrec fun p : ((ℕ × List ℕ) × List SignedPolynomialCode) × ℕ => p.1.2.getD p.2 [] :=
     (Primrec.list_getD []).comp (Primrec.snd.comp Primrec.fst) Primrec.snd
   have hs := definable_search_relation cl hDefClosure hQ (hDefClosure.var Computable.snd) (interp_representativeOrZero hDefClosure hPrimProj)
   exact definable_pred_congr (hDefClosure.below (hDefClosure.or (definable_pred_of_primrec_pred dl hmem) hs)
@@ -81,13 +81,13 @@ theorem bidefinable_certificate_standard (cl : PolyFamilyClosure) (dl : Diophant
   have hL : HasDefinableGraph fun (ν : (CertificateData × ℕ) × ℕ) (_ : ℕ → ℂ) =>
       (((ν.1.1.2.2.2.2.2.2.2.getD ν.1.2 []).getD ν.2 (0, [])).1 : ℂ) + 1 :=
     interp_congr (interp_natCast hDefClosure (Primrec.succ.comp (Primrec.fst.comp he))) fun _ _ => by simp
-  have ha : Primrec fun z : (((CertificateData × ℕ) × ℕ) × (SearchProcedure2 × List (List ℕ))) × ℕ => z.1.1.1.1 :=
+  have ha : Primrec fun z : (((CertificateData × ℕ) × ℕ) × (SignedPolynomialCode × List (List ℕ))) × ℕ => z.1.1.1.1 :=
     Primrec.fst.comp (Primrec.fst.comp (Primrec.fst.comp Primrec.fst))
-  have hb : Primrec fun z : (((CertificateData × ℕ) × ℕ) × (SearchProcedure2 × List (List ℕ))) × ℕ => z.1.1.2 :=
+  have hb : Primrec fun z : (((CertificateData × ℕ) × ℕ) × (SignedPolynomialCode × List (List ℕ))) × ℕ => z.1.1.2 :=
     Primrec.snd.comp (Primrec.fst.comp Primrec.fst)
-  have hValComp := hDefClosure.val (Primrec.fst.comp (Primrec.snd (α := (CertificateData × ℕ) × ℕ) (β := SearchProcedure2 × List (List ℕ)))).to_comp
+  have hValComp := hDefClosure.val (Primrec.fst.comp (Primrec.snd (α := (CertificateData × ℕ) × ℕ) (β := SignedPolynomialCode × List (List ℕ)))).to_comp
     (hDefClosure.div (definable_fun_comp_primrec hDefClosure (definable_cert_coord hDefClosure) (ha.pair Primrec.snd)) (definable_fun_comp_primrec hDefClosure (definable_cert_coord hDefClosure) (ha.pair hb)))
-  have hrange : Primrec fun w : ((CertificateData × ℕ) × ℕ) × (SearchProcedure2 × List (List ℕ)) => List.range w.1.1.1.2.2.2.2.1 :=
+  have hrange : Primrec fun w : ((CertificateData × ℕ) × ℕ) × (SignedPolynomialCode × List (List ℕ)) => List.range w.1.1.1.2.2.2.2.1 :=
     Primrec.list_range.comp (Primrec.fst.comp (Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp
       (Primrec.snd.comp (Primrec.fst.comp (Primrec.fst.comp Primrec.fst)))))))
   have hProdComp := hDefClosure.prod (definable_fun_comp_primrec hDefClosure (definable_cert_list_eval cl hDefClosure) (ha.pair (hb.pair ((Primrec.list_getD []).comp

@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes the rank distance specification for finite point families and proves squared
-distance convexity along metric segments and the quadrilateral inequality.
+Places finite nonempty distance matrices of a TensorValuation in Place2.Spec via
+expWeight, then deduces the segment squared-distance and four-point inequalities.
 -/
 
 module
@@ -30,7 +30,7 @@ theorem dist_sq_le_of_segment {x v c : P} {r : ℝ} (hr : r ∈ Set.Icc (0 : ℝ
     F.d c z ^ 2 ≤ (1 - r) * F.d x z ^ 2 + r * F.d v z ^ 2 - r * (1 - r) * F.d x v ^ 2 :=
   MetricGeometry.GeometricPoint2.cat (F.spec ![x, v, c, z]) (x := 0) (v := 1) (c := 2) hr ⟨h₁, h₂⟩ 3
 
-theorem distance_bounds (a b c e : P) :
+theorem dist_four_point_sq_le (a b c e : P) :
     F.d a c ^ 2 + F.d b e ^ 2 ≤ F.d a b ^ 2 + F.d b c ^ 2 + F.d c e ^ 2 + F.d e a ^ 2 := by
   have := Place2.four_point_sq_ineq (F.spec ![a, b, c, e]) 0 1 2 3
   rw [F.d_comm b c, F.d_comm e a]

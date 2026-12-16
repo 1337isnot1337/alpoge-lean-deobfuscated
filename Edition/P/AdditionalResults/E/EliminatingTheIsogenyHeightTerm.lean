@@ -85,8 +85,8 @@ theorem affineHeight_nonneg {F : Type*} [Field F] [CharZero F] (t : F) : 0 ≤ a
     exact Real.one_le_rpow (Height.one_le_mulHeight₁ _) (by positivity)
   · exact le_refl _
 
-theorem degree_le_auxiliary_bound {A : ℝ} (hA : 1 ≤ A) (B d : ℕ) : (d : ℝ) ≤ (stripRegion A B d : ℝ) := by
-  unfold stripRegion
+theorem degree_le_auxiliary_bound {A : ℝ} (hA : 1 ≤ A) (B d : ℕ) : (d : ℝ) ≤ (isogenyBoundFactor A B d : ℝ) := by
+  unfold isogenyBoundFactor
   refine le_trans ?_ (Nat.le_ceil _)
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · simp
@@ -101,13 +101,13 @@ open HeightElimination2 in
 theorem isogeny_order_of_order_or_j_height : CyclicIsogenyBounds.F.MainImplication6 := by
   intro h0 A B c κ hA hU hc hκ hIE K _ _ W _ N hNBound hS
   have hd : 1 ≤ Module.finrank ℚ K := Module.finrank_pos
-  have hThresholdLe : (1024 : ℝ) ≤ (stripRegion A B (Module.finrank ℚ K) : ℝ) := by
+  have hThresholdLe : (1024 : ℝ) ≤ (isogenyBoundFactor A B (Module.finrank ℚ K) : ℝ) := by
     exact_mod_cast auxiliary_bound_ge_1024 hA B hd
   have hdk := degree_le_auxiliary_bound hA B (Module.finrank ℚ K)
   have hIEApplied := hIE K W N hNBound hS
   have hMainBound := h0 A B hA hU K W N hS
   generalize k1_2 = e at hMainBound ⊢
-  set k : ℝ := (stripRegion A B (Module.finrank ℚ K) : ℝ) with hk
+  set k : ℝ := (isogenyBoundFactor A B (Module.finrank ℚ K) : ℝ) with hk
   have hX : 1 ≤ k ^ e := one_le_pow₀ (by linarith)
   have hPowAddTwo : k ^ (e + 2) = k ^ e * k ^ 2 := pow_add _ _ _
   rw [hPowAddTwo]

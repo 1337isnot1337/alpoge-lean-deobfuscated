@@ -250,7 +250,7 @@ theorem quantitative_bounds_of_pipeline : QuantitativeIntegralAndThueBounds := b
   have hIterDerivBounds : IteratedDerivativeBoundsReduction := iterated_derivative_bounds_of_inverse
   have hSpecNonvanishing : SpecializedNonvanishingReduction := specialize_common_zero_relations
   have hModelDegree : Constructions3 modelDegreeBound := hAlpha7 hRegularDualBasis hDifferentialBasis
-  have hModelProp2 : HasGaussianFiltrationModel modelDegreeBound := bounded_model_of_differential_model hRegularDualBasis hDifferentialBasis _ hModelDegree
+  have hModelProp2 : HasPlaneModelOfBoundedDegree modelDegreeBound := bounded_model_of_differential_model hRegularDualBasis hDifferentialBasis _ hModelDegree
   have hStepBase : DenominatorBoundsFromGrowth := by
     have h := bounded_coordinates_on_both_charts
     unfold BasisPropertiesAssembly at h

@@ -14,7 +14,7 @@ public import P.PrimeCoordinates.P.PartitionElementsAndEntropyGeometry
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.HenselLift
+namespace AuxiliaryTheory.GrowthScaleModels.HenselLift
 open MetricCone AuxiliaryTheory.PrimeCoordinates
 variable {K : Type} [Field K] (W : EquivariantModel K) (l : ℝ≥0) {q : ℕ} [NeZero q]
 
@@ -139,4 +139,4 @@ theorem triple_norm_sq_le_nine_halves (hq : 2 ≤ q) (ho : Odd q) {U V : SampleD
     n (Locality.nondegenerate_fst_of_pair P₀), n (Locality.nondegenerate_snd_of_pair P₀),
     n (Locality.nondegenerate_snd_of_pair P₁), n (Locality.nondegenerate_fst_of_pair P₂),
     n (Locality.nondegenerate_snd_of_pair P₂), n (nondegenerate_pair_add_left C)]
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.HenselLift
+end AuxiliaryTheory.GrowthScaleModels.HenselLift

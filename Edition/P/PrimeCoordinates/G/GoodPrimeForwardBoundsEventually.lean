@@ -19,14 +19,14 @@ variable [ArithmeticCore.Scales.logT]
 open MetricCone TowerApproximation
 section Box
 variable {s : Sc} {m q q' : ℕ} [NeZero m] [NeZero q] [NeZero q'] (B : Box q q')
-variable (h : TranscendenceBasisAlgSize s m q q')
+variable (h : ModularShiftParams s m q q')
 include h
 end Box
-theorem _root_.ArithmeticCore.Scales.eventually_goodPrime_ge_seven2 {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J, 7 ≤ (p.1 : ℕ) := by
+theorem _root_.ArithmeticCore.Scales.eventually_goodPrime_ge_seven2 {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ p : PrimeInDyadicInterval C₀ s.J, 7 ≤ (p.1 : ℕ) := by
   filter_upwards [ArithmeticCore.Scales.eventually_le_J 7 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hIndexJ p
   exact_mod_cast (hIndexJ.trans (le_self_pow₀ (by linarith) (by omega))).trans p.2.1
 theorem _root_.ArithmeticCore.Scales.eventually_primePower_withinBounds (n C₀ : ℕ)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J,
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ p : PrimeInDyadicInterval C₀ s.J,
     withinBounds ((p.1 : ℕ) ^ n) s.lam (ArithmeticCore.Scales.etaOfScale s) (2 * s.J⁻¹ ^ 4) (20 * s.lam)⁻¹ (ArithmeticCore.Scales.encoding_of_combined_input s) := by
   filter_upwards [ArithmeticCore.Scales.eventually_log_J_le,
     ArithmeticCore.Scales.eventually_scale_pos,
@@ -60,33 +60,33 @@ theorem _root_.ArithmeticCore.Scales.eventually_primePower_withinBounds (n C₀ 
     calc _ ≤ 4 * (s.lam⁻¹ / s.lam) := by gcongr
       _ ≤ (20 * s.lam)⁻¹ := by field_simp; linarith
 theorem _root_.ArithmeticCore.Scales.eventually_forward_bounds_of_linear (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀)
-    [ArithmeticCore.Scales.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (k k' : ℕ), 1 ≤ k → k < k' →
-    TranscendenceBasisAlgSize s ((p.1 : ℕ) ^ n) (s.budget n C₀ k') (s.budget n C₀ k) := by
+    [ArithmeticCore.Scales.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (p : PrimeInDyadicInterval C₀ s.J) (k k' : ℕ), 1 ≤ k → k < k' →
+    ModularShiftParams s ((p.1 : ℕ) ^ n) (s.budget n C₀ k') (s.budget n C₀ k) := by
   filter_upwards [ArithmeticCore.Scales.eventually_integerLift_sizeParams n (C₀ := C₀) (by omega),
     ArithmeticCore.Scales.eventually_size_and_log_bounds n (C₀ := C₀) (by omega),
     ArithmeticCore.Scales.eventually_le_J 18 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with
     s eventually_sizeParams_of_large_radius ⟨_, _, base⟩ hIndexJ p k k' hk hk'
   have hJ1 : 1 ≤ s.J := by linarith
-  have low : 18 * s.J ^ 5 ≤ s.base_proof n C₀ :=
+  have low : 18 * s.J ^ 5 ≤ s.baseSizeBound n C₀ :=
     calc 18 * s.J ^ 5 ≤ s.J * s.J ^ 5 := by gcongr
       _ = 1 * s.J ^ 6 := by ring
       _ ≤ (2 * s.J ^ C₀) ^ (n + 3) * s.J ^ 20 := by
           gcongr
           exacts [one_le_pow₀ (by linarith [one_le_pow₀ hJ1 (n := C₀)]), by norm_num]
       _ ≤ _ := base
-  have one : (1 : ℝ) ≤ s.base_proof n C₀ := le_trans (by linarith [one_le_pow₀ hJ1 (n := 5)]) low
-  have hLeBudget : ∀ i, 1 ≤ i → s.base_proof n C₀ ≤ s.budget n C₀ i := fun i hi =>
+  have one : (1 : ℝ) ≤ s.baseSizeBound n C₀ := le_trans (by linarith [one_le_pow₀ hJ1 (n := 5)]) low
+  have hLeBudget : ∀ i, 1 ≤ i → s.baseSizeBound n C₀ ≤ s.budget n C₀ i := fun i hi =>
     (Nat.le_self_pow (by omega) _).trans (Nat.le_add_right _ _)
   refine ⟨s.two_le_budget _ _ _, s.two_le_budget _ _ _, fun X hX => (eventually_sizeParams_of_large_radius _ X (hLeBudget k' (by omega)) hX).2 p,
     fun Y hY => (eventually_sizeParams_of_large_radius _ Y (hLeBudget k hk) hY).2 p, ?_, ?_⟩
   · have pos : (0 : ℝ) < s.budget n C₀ k' := by exact_mod_cast NeZero.pos _
     rw [inv_pow, div_le_iff₀ pos, ← div_eq_inv_mul, le_div_iff₀ (by positivity), Sc.budget, Sc.budget]
     push_cast
-    have pow : (1 : ℝ) ≤ s.base_proof n C₀ ^ k := one_le_pow₀ one
-    calc _ ≤ 6 * (3 * (s.base_proof n C₀ : ℝ) ^ k)   * s.J ^ 5 := by gcongr; linarith
-      _ = (s.base_proof n C₀ : ℝ) ^ k * (18 * s.J ^  5) := by ring
-      _ ≤ (s.base_proof n C₀ : ℝ) ^ k * s.base_proof n C₀ := by gcongr
-      _ ≤ (s.base_proof n C₀ : ℝ) ^ k' := by rw [←   pow_succ]; exact pow_le_pow_right₀ one hk'
+    have pow : (1 : ℝ) ≤ s.baseSizeBound n C₀ ^ k := one_le_pow₀ one
+    calc _ ≤ 6 * (3 * (s.baseSizeBound n C₀ : ℝ) ^ k)   * s.J ^ 5 := by gcongr; linarith
+      _ = (s.baseSizeBound n C₀ : ℝ) ^ k * (18 * s.J ^  5) := by ring
+      _ ≤ (s.baseSizeBound n C₀ : ℝ) ^ k * s.baseSizeBound n C₀ := by gcongr
+      _ ≤ (s.baseSizeBound n C₀ : ℝ) ^ k' := by rw [←   pow_succ]; exact pow_le_pow_right₀ one hk'
       _ ≤ _ := by linarith
   · rw [pow_succ, mul_left_comm]
     exact mul_le_of_le_one_right (by positivity) (by rw [← div_eq_mul_inv, div_le_one (by linarith)]; linarith)

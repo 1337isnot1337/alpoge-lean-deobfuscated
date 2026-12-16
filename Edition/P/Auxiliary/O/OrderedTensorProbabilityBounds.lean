@@ -1,7 +1,7 @@
 /- Reading edition
-Defines tensor bounds by products of sequential subprobability factors, proves closure
-under tensor products and powers, and constructs factors from conditional absolute mass
-bounds.
+Defines HasSequentialBound, closed under pairedTensor (h + h') and pairedTensorPow
+n (n * h). For injective ord with minimum t and subsingleton Input2 t and Wo v (v ≠
+t), fiber absolute mass ≤ exp h yields HasSequentialBound via prefix-mass ratios.
 -/
 
 module
@@ -38,33 +38,33 @@ private theorem map_update_eq_update_map {X Y : V → Type} (g : ∀ v, X v → 
 
 theorem sequential_bound_tensor {S : (∀ v, Input2 v × Wo v) → ℚ} {T : (∀ v, OtherInput v × OtherOutput v) → ℚ} {ord : V → ℕ} {h h' : ℝ}
     (hS : HasSequentialBound S ord h) (hT : HasSequentialBound T ord h') : HasSequentialBound (pairedTensor S T) ord (h + h') := by
-  obtain ⟨p, p0, hPBound6, psum, pS⟩ := hS
-  obtain ⟨q, q0, hQSpec, hQBound9, hQSpec2⟩ := hT
+  obtain ⟨p, p0, hPDep, psum, pS⟩ := hS
+  obtain ⟨q, q0, hQDep, hQSumLe, hQBoundT⟩ := hT
   refine ⟨fun v x => p v (fun w => ((x w).1.1, (x w).2.1)) * q v fun w => ((x w).1.2, (x w).2.2),
     fun v x => mul_nonneg (p0 ..) (q0 ..), fun v x x' h1 h2 => ?_, fun v x => ?_, fun x => ?_⟩
-  · exact congrArg₂ _ (hPBound6 v _ _ (by simp only [h1]) fun u hu => by simp only [h2 u hu])
-      (hQSpec v _ _ (by simp only [h1]) fun u hu => by simp only [h2 u hu])
+  · exact congrArg₂ _ (hPDep v _ _ (by simp only [h1]) fun u hu => by simp only [h2 u hu])
+      (hQDep v _ _ (by simp only [h1]) fun u hu => by simp only [h2 u hu])
   · simp only [map_update_eq_update_map (X := fun w => (Input2 w × OtherInput w) × (Wo w × OtherOutput w)) fun w a => (a.1.1, a.2.1),
       map_update_eq_update_map (X := fun w => (Input2 w × OtherInput w) × (Wo w × OtherOutput w)) fun w a => (a.1.2, a.2.2)]
     simp only [Fintype.sum_prod_type, ← sum_mul_sum]
-    exact (mul_le_of_le_one_left (sum_nonneg fun _ _ => q0 ..) (psum v _)).trans (hQBound9 v _)
+    exact (mul_le_of_le_one_left (sum_nonneg fun _ _ => q0 ..) (psum v _)).trans (hQSumLe v _)
   · rw [pairedTensor, Rat.cast_mul, abs_mul, Real.exp_add, prod_mul_distrib, mul_mul_mul_comm]
-    exact mul_le_mul (pS _) (hQSpec2 _) (abs_nonneg _) ((abs_nonneg _).trans (pS _))
+    exact mul_le_mul (pS _) (hQBoundT _) (abs_nonneg _) ((abs_nonneg _).trans (pS _))
 
 theorem sequential_bound_tensor_pow {T : (∀ v, Input2 v × Wo v) → ℚ} {ord : V → ℕ} {h : ℝ} (hT : HasSequentialBound T ord h) (n : ℕ) :
     HasSequentialBound (pairedTensorPow n T) ord (n * h) := by
-  obtain ⟨p, p0, hPBound6, psum, hPSpec⟩ := hT
+  obtain ⟨p, p0, hPDep, psum, hPBoundT⟩ := hT
   refine ⟨fun v x => ∏ i, p v fun w => ((x w).1 i, (x w).2 i), fun v x => prod_nonneg fun _ _ => p0 ..,
     fun v x x' h1 h2 => ?_, fun v x => ?_, fun x => ?_⟩
-  · exact prod_congr rfl fun i _ => hPBound6 v _ _ (congrFun h1 i) fun u hu => by simp only [h2 u hu]
+  · exact prod_congr rfl fun i _ => hPDep v _ _ (congrFun h1 i) fun u hu => by simp only [h2 u hu]
   · have e (i : Fin n) := map_update_eq_update_map (X := fun w => (Fin n → Input2 w) × (Fin n → Wo w)) fun w a => (a.1 i, a.2 i)
     simp only [e]
     rw [← Fintype.prod_sum fun i a => p v (Function.update (fun w => ((x w).1 i, (x w).2 i)) v (a, (x v).2 i))]
     exact prod_le_one₀ (fun i _ => sum_nonneg fun _ _ => p0 ..) fun i _ => psum v _
   · rw [pairedTensorPow, Rat.cast_prod, abs_prod, Real.exp_nat_mul, prod_comm, ← Fin.prod_const, ← prod_mul_distrib]
-    exact prod_le_prod₀ (fun _ _ => abs_nonneg _) fun i _ => hPSpec _
+    exact prod_le_prod₀ (fun _ _ => abs_nonneg _) fun i _ => hPBoundT _
 
-section importedIteratedJumpAckermannBound
+section FiberMassBound
 variable (T : (∀ v, Input2 v × Wo v) → ℚ) (ord : V → ℕ)
 
 open Classical in
@@ -157,6 +157,6 @@ theorem sequential_bound_of_fiber_mass (hOrdInjective : Function.Injective ord) 
   have := (abs_le_mass T ord _ x).trans (hPartialProductBound (k + 1) (Nat.succ_le_succ (hk t)))
   rwa [filter_true_of_mem fun v _ => Nat.lt_succ_of_le (hk v)] at this
 
-end importedIteratedJumpAckermannBound
+end FiberMassBound
 end PrefixMass
 end AuxiliaryTheory.PlanarValuation

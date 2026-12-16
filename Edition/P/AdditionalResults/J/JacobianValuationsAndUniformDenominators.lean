@@ -12,7 +12,7 @@ namespace DerivationHeights.Frame2
 open Submodule
 theorem teichScale (k : Type) [Field k] [CharZero k] : J.TM k := fun L _ K _ _ _ _ _ _ v θ o h c hc => by
   have := charZero_of_injective_algebraMap (algebraMap k L).injective
-  have e : ∀ c, Val.generatorPencil (fun _ : Unit => θ) c ∈ (1 : Submodule v.valuationSubring L).comap (LinearMap.proj (φ := fun _ : Unit => L) ()) ↔
+  have e : ∀ c, Val.logDerivativeFamily (fun _ : Unit => θ) c ∈ (1 : Submodule v.valuationSubring L).comap (LinearMap.proj (φ := fun _ : Unit => L) ()) ↔
       v (θ c / c) ≤ 1 := fun c => Submodule.mem_one.trans ⟨fun ⟨y, e⟩ => (congrArg v e).ge.trans y.2, fun h => ⟨⟨_, h⟩, rfl⟩⟩
   exact (e c).1 (Val.pairModel_property (fun m => show v _ ≤ 1 by simpa only [map_inv₀ (algebraMap k L), map_natCast] using o (m : k)⁻¹)
     (fun a => (e _).2 (h a)) hc)

@@ -12,7 +12,7 @@ import P.Auxiliary.E.EquivariantFiltrationModelErgodicity
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
@@ -20,7 +20,7 @@ open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 namespace RenamingControl
 
 theorem modular_action_bool_indicator_of_fixed {F' : Type} [Field F'] (B : EquivariantModel F') (g : finiteRenamingGroup)
-    {S : B.M.Sub Unit} (hS : (B.act.hom g).app Unit S = S) : B.modularAction g (Filtration2.indicator2 S) = Filtration2.indicator2 S := by
+    {S : B.M.Sub Unit} (hS : (B.act.hom g).app Unit S = S) : B.actOn g (Filtration2.indicator2 S) = Filtration2.indicator2 S := by
   refine Filtration2.ext (funext fun c => ?_)
   rw [EquivariantModel.actOn_step, Filtration2.step_indicator]
   split_ifs
@@ -77,7 +77,7 @@ theorem renaming_control_of_stabilizer : stabilizerConsequence := by
     linarith
   have hd := hMainBound P hP hPMem
   refine ⟨(N : ℝ≥0) • Filtration2.indicator2 (x.eval fun i => V.agreeOn i P E), fun h hh => ?_, ?_⟩
-  · change (A.upper_companion P).modularAction h _ = _
+  · change (A.upper_companion P).actOn h _ = _
     rw [EquivariantModel.actOn_smul, modular_action_bool_indicator_of_fixed _ h (hfix P hP E hE.1 h hh)]
   · rw [LocalExpansionData.reduce_smul, AuxiliaryTheory.MetricCone.dist_smul_smul, LocalExpansionData.reduce_indicator, NNReal.coe_natCast, div_eq_mul_one_div]
     refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg N)

@@ -351,7 +351,7 @@ open Archimedean2
 
 theorem LocalFrame.exists_coordFunction_factor {R η ζ A : Type} {E : ζ → Type} [CommRing R] [Fintype η] [Fintype ζ] [Fintype A]
     [∀ i, Fintype (E i)] [∀ i, DecidableEq (E i)] (T : LocalFrame R η ζ A E) (j : Fin 3 ⊕ η ⊕ Fin 3 × ζ) (a : A) :
-    ∃ w, T.auxCoord2 j a = T.f670928 a * w ∧ (w = 1 ∨ w = T.vp ∨ w = T.coeff12 a ∨ (∃ l, w = T.y l a) ∨
+    ∃ w, T.auxCoord2 j a = T.pointScale a * w ∧ (w = 1 ∨ w = T.vp ∨ w = T.coeff12 a ∨ (∃ l, w = T.y l a) ∨
       ∃ i, w = T.exceptionRateNNReal i (T.s i a) ∨ w = T.ia i a ∨ w = T.ib i a) := by
   rcases j with j | j | ⟨m, i⟩
   · fin_cases j

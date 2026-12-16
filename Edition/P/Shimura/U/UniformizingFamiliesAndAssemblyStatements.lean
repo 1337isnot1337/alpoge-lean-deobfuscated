@@ -42,7 +42,7 @@ variable {g r L M : ℕ} {B : MixedDatum g} (G : UniformizingFamily B r L M)
 abbrev UniformizingFamily.interp : ActionDatum := ⟨_, _, _, _, G.a, G.ρ, G.WeightControlled, G.AdmissibleSubspaceSequence, _, G.op, G.law, G.inv⟩
 def UniformizingFamily.point2 (v : archimedeanSum (g + r) ⊕ Fin G.c.N → ℂ) : B.P r := (sym (v ∘ .inl), G.c.pt (v ∘ .inr))
 end
-def ForAllUniformizingFamilies (Q : ∀ (g r L M : ℕ) (B : MixedDatum g), UniformizingFamily B r L M → Prop) : Prop := ∀ g, Siegel2.FrobeniusData fun L => ∀ r M B G, 3 ∣ L → 0 < M → 3 ∣ M → Q g r L M B G
+def ForAllUniformizingFamilies (Q : ∀ (g r L M : ℕ) (B : MixedDatum g), UniformizingFamily B r L M → Prop) : Prop := ∀ g, Siegel2.EventuallyOnPositiveMultiples fun L => ∀ r M B G, 3 ∣ L → 0 < M → 3 ∣ M → Q g r L M B G
 def FamilyExistsForCharacter : Prop := ∀ g r L M (B : MixedDatum g) ε, ∃ G : UniformizingFamily B r L M, G.ε = ε
 def LocalChartFamilyExists : Prop := ∀ g r L M M' (B : MixedDatum g) c₀ (X : MixedShimura2.AnalyticUniformization.ThetaCoordinateChange g r M' L c₀) (κ : Type) [Fintype κ] (θ : Vec2 B.D.n ℝ → κ → ℂ) 𝒯 k₀,
   0 < M → 3 ∣ M → B.D.Base M θ 𝒯 → ∀ x ∈ B.X r, Siegel2.AnalyticUniformization.projective_chart_result_of_embedding x.1 ∈ X.U.Ω → θ x.2 k₀ ≠ 0 →

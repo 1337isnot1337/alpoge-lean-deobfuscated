@@ -1,7 +1,7 @@
 /- Reading edition
-Defines recursive numerical bounds, arithmetic hypotheses and a Witt polynomial vanishing
-condition, then interprets lattice expressions as submodules of a truncated polynomial
-space.
+Defines recursiveBound, dimensionDepthBound, integer arithmeticHypotheses, and
+constant-depth wittVanishingCondition. Interprets LatticeExpression contravariantly
+in truncatedSpace via expressionSubmodule, sending sup to ⊓ and inf to ⊔.
 -/
 
 import P.Arithmetic.N.NumberFieldVanishingTransferBounds

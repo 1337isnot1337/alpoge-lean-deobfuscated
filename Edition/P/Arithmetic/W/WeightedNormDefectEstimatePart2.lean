@@ -9,7 +9,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.PrimeLifting
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
-open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (branchSpace)
+open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (negatedNodeIndex)
 
 namespace normDefectOfTestAndHalf
 
@@ -42,42 +42,42 @@ theorem control_sum_defect : normDefectOfTestAndHalf := by
     rw [(hq σ).1, (hγ σ).1, dist_comm] at h
     linarith [(hγ σ).2.1]
   have hMuPos : 0 < μ := by linarith
-  have hS : ∑ v, (μ - dist (a v) (γ (branchSpace _ v))) - scaleGapProduct η l / (ν - 1) ≤
-      norm2 (hDataZ p (branchSpace _) a σ) := by
+  have hS : ∑ v, (μ - dist (a v) (γ (negatedNodeIndex _ v))) - scaleGapProduct η l / (ν - 1) ≤
+      norm2 (fiberInterpInt p (negatedNodeIndex _) a σ) := by
     have h := ((hγ σ).2.2 a fun v => (hSigma v).2.2.1).trans (gram_le_norm_mul_norm2 _ _)
     rw [(hγ σ).1, mul_comm (norm2 _)] at h
     exact le_of_mul_le_mul_left h hMuPos
-  have hNormDistLe : ∀ v, norm2 (a v) - μ + dist (a v) (γ (branchSpace _ v)) ≤
+  have hNormDistLe : ∀ v, norm2 (a v) - μ + dist (a v) (γ (negatedNodeIndex _ v)) ≤
       if (v : ℕ) < 2 then 2 * e + 2 * r₀ else e ^ 2 / ν + 2 * r₀ := by
     intro v
     obtain ⟨hy, hYSpec, -, ha⟩ := hSigma v
-    obtain ⟨hGammaEq, hNodeMem, -⟩ := hγ (branchSpace _ v)
-    have hBranchBound := (hq (branchSpace _ v)).1
-    have hYDistGamma : dist (y v) (γ (branchSpace _ v)) ≤ e - 1 + 3 / t := by
-      linarith [dist_triangle (y v) (q (branchSpace _ v)) (γ (branchSpace _ v)), dist_comm (q (branchSpace _ v)) (γ (branchSpace _ v))]
+    obtain ⟨hGammaEq, hNodeMem, -⟩ := hγ (negatedNodeIndex _ v)
+    have hBranchBound := (hq (negatedNodeIndex _ v)).1
+    have hYDistGamma : dist (y v) (γ (negatedNodeIndex _ v)) ≤ e - 1 + 3 / t := by
+      linarith [dist_triangle (y v) (q (negatedNodeIndex _ v)) (γ (negatedNodeIndex _ v)), dist_comm (q (negatedNodeIndex _ v)) (γ (negatedNodeIndex _ v))]
     have hay := norm_le_norm_add_dist (a v) (exists_rounded_average v • y v)
-    have hDistTriangle := dist_triangle (a v) (exists_rounded_average v • y v) (γ (branchSpace _ v))
+    have hDistTriangle := dist_triangle (a v) (exists_rounded_average v • y v) (γ (negatedNodeIndex _ v))
     unfold exists_rounded_average at hay hDistTriangle ha
     split_ifs at hay hDistTriangle ha ⊢ with hVSpec3
     · rw [one_smul] at hay hDistTriangle ha
-      have hr := norm_le_norm_add_dist (y v) (q (branchSpace _ v))
+      have hr := norm_le_norm_add_dist (y v) (q (negatedNodeIndex _ v))
       rw [hy, hBranchBound] at hr
       rw [hy] at hay
       linarith
-    · have hGammaYEstimate := hH (γ (branchSpace _ v)) (y v) e ν (by linarith) (by linarith) (by rw [hGammaEq]; linarith)
+    · have hGammaYEstimate := hH (γ (negatedNodeIndex _ v)) (y v) e ν (by linarith) (by linarith) (by rw [hGammaEq]; linarith)
       rw [MetricCone.normOf_smul, hy] at hay
       rw [hy] at hGammaYEstimate
       push_cast at hay hGammaYEstimate
       linarith
-  have hsum : ∑ v : Fin (ceilSeventhPower t + 2), (norm2 (a v) - μ + dist (a v) (γ (branchSpace _ v))) ≤
+  have hsum : ∑ v : Fin (ceilSeventhPower t + 2), (norm2 (a v) - μ + dist (a v) (γ (negatedNodeIndex _ v))) ≤
       2 * (2 * e + 2 * r₀) + ceilSeventhPower t * (e ^ 2 / ν + 2 * r₀) := by
     refine (Finset.sum_le_sum fun v _ => hNormDistLe v).trans (le_of_eq ?_)
     rw [Fin.sum_univ_succ, Fin.sum_univ_succ]
     simp only [Fin.val_zero, Fin.val_succ]
     simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
     ring
-  have hsplit : ∑ v, norm2 (a v) - ∑ v, (μ - dist (a v) (γ (branchSpace _ v))) =
-      ∑ v, (norm2 (a v) - μ + dist (a v) (γ (branchSpace _ v))) := by
+  have hsplit : ∑ v, norm2 (a v) - ∑ v, (μ - dist (a v) (γ (negatedNodeIndex _ v))) =
+      ∑ v, (norm2 (a v) - μ + dist (a v) (γ (negatedNodeIndex _ v))) := by
     rw [← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun v _ => by ring
   have hBoundExpansion : normDefectBound t η l ν e (2 * r₀) =

@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 open ArithmeticCore.E.InfiniteDepthScaling (scaledCoordWeight map_mem2)
 open ArithmeticCore.E (IntegerObservable IsAdapted renameFamily2)
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 private theorem modular_action_indicator {A : LocalExpansionData} (g : finiteRenamingGroup) (T : A.M.Sub Unit) :
     A.toEquivariantModel.modularAction g (Filtration2.indicator2 T) = Filtration2.indicator2 (A.actOnSub g T) := by

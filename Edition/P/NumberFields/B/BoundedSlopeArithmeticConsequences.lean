@@ -24,7 +24,7 @@ namespace ArithmeticCore.NumberFields.Bounded2
 open AuxiliaryTheory Gadget
 
 theorem core_slope_of_bounded_components : ExplicitAbc.LatticeRealizationOfStageHypotheses := fun F _ _ T s m J hyp one hArg =>
-  SlopeEstimates.Bounded2.almost_superadditive_of_inputs (exists_compatible_cone_input (G.bounded_plane_model_exists2.elim cone_input_of_imported_model)) SlopeEstimates.Bounded2.bounded_slope_component
+  SlopeEstimates.Bounded2.almost_superadditive_of_inputs (exists_compatible_cone_input (G.bounded_plane_model_exists2.elim nonempty_arithmeticModel_of_imported)) SlopeEstimates.Bounded2.bounded_slope_component
     BoxEstimates.combined_bound_of_box_estimate
     (witt_hom_counting_bounds witt_reduction_properties exists_witt_lift_of_unramified) number_field_house_bound bound_of_encoding_properties (combination_to_frobenius_reduction AuxiliaryEstimates.combination_system_existence)
     SlopeEstimates.Bounded2.reductionAxioms_holds SlopeEstimates.Bounded2.slope_one_ingredients F T s m J hyp one (by rwa [SlopeEstimates.Bounded2.numberFieldHeightThreshold, add_comm])

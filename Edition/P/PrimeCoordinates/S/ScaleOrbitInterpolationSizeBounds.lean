@@ -25,7 +25,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_orbit_interpolation_bounds {C₀
     [ArithmeticCore.Scales.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ r : ℕ,
         (r : ℝ) * s.exceptionRateNNReal 16 ≤ s.lam ^ 4 →
     (r : ℝ) ≤ s.lam ^ 20 ∧ Real.log (2 * (s.floorJPower C₀ + 1) * (2 * r)) ≤ s.lam ∧ 80 * (r : ℝ) ^ 3 ≤ s.floorJPower C₀ + 1 ∧
-      ∀ p : PowerOfTwoConstraints C₀ s.J, 16 * s.lam ^ 52 ≤ (p.1 : ℕ) ∧ 4 * (p.1 : ℕ) ≤ s.floorJPower C₀ + 1 := by
+      ∀ p : PrimeInDyadicInterval C₀ s.J, 16 * s.lam ^ 52 ≤ (p.1 : ℕ) ∧ 4 * (p.1 : ℕ) ≤ s.floorJPower C₀ + 1 := by
   filter_upwards [ArithmeticCore.Scales.eventually_log_J_le,
     ArithmeticCore.Scales.eventually_le_lambda 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 80 60 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))
@@ -42,7 +42,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_orbit_interpolation_bounds {C₀
   have J₁ : 1 ≤ s.J := by linarith
   have count : (r : ℝ) ≤ s.lam ^ 20 := by
     have := mul_le_mul_of_nonneg_right hr (pow_nonneg pos.le 16)
-    rwa [coe_cut_weight pos.le, mul_assoc, exceptionRate_add_mul_pow pos 0 16, Sc.invLambdaPow, pow_zero, mul_one, ← pow_add] at this
+    rwa [coe_exceptionRateNNReal pos.le, mul_assoc, exceptionRate_add_mul_pow pos 0 16, Sc.invLambdaPow, pow_zero, mul_one, ← pow_add] at this
   have low : s.J ^ (3 * C₀) ≤ s.floorJPower C₀ + 1 := (Nat.lt_floor_add_one _).le
   have high : (s.floorJPower C₀ : ℝ) ≤ s.J ^ (3 * C₀) := Nat.floor_le (by positivity)
   have one : 1 ≤ s.J ^ (3 * C₀) := one_le_pow₀ J₁

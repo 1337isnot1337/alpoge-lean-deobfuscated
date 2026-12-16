@@ -50,7 +50,7 @@ theorem exists_field_ext_bound_of_finite_orbit (h2 : GramDeterminantBounds) (d1 
 
 open ThetaMatrixArithmetic in
 theorem frobenius_bounded (routing_lower_bound : GramDeterminantBounds) (base : Siegel2.ThetaBaseExistence) (a1 : NormalizedThetaGaloisExistence) (hMulLeftLe : GaloisCompositionAndLevelFourAction) (d : ThetaStandardAndRational) (c2 : LevelFourPeriodicVectorsFixed) (g : ℕ) :
-    FrobeniusData fun M => ∀ (τ : CoordinateFamily g) k σ, Support2 M k τ → Invariant2 k σ → ∃ u, GaloisCompatibleData σ τ τ u ∧ Siegel2.CongruentMod M (u M) 1 := by
+    EventuallyOnPositiveMultiples fun M => ∀ (τ : CoordinateFamily g) k σ, Support2 M k τ → Invariant2 k σ → ∃ u, GaloisCompatibleData σ τ τ u ∧ Siegel2.CongruentMod M (u M) 1 := by
   refine frobeniusData_mono (frobeniusData_and2 (base g 1 one_pos) (a1 g)) ?_
   rintro M hM ⟨⟨baseData, 𝒯, B⟩, a1⟩ τ k σ hk hσ
   obtain ⟨τ', u, mk, l, hu, hl⟩ := a1 σ τ hk.1

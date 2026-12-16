@@ -24,7 +24,7 @@ def monomialOf (e : ExponentVector) : LaurentPoly := AddMonoidAlgebra.single e 1
 def exponentSum (e : ExponentVector) : ℤ := e.sum fun _ a => a
 def exponentWeight (e : ExponentVector) : ℕ := e.sum fun _ a => a.natAbs
 
-def norm2 (D : ℕ) (w : LaurentPoly) : ℝ := w.coeff.sum fun e a => |(a : ℝ)| * 2 ^ ((exponentWeight e : ℝ) / D)
+def weightedCoeffNorm (D : ℕ) (w : LaurentPoly) : ℝ := w.coeff.sum fun e a => |(a : ℝ)| * 2 ^ ((exponentWeight e : ℝ) / D)
 
 def VarsInRange (lo hi : ℕ) (w : LaurentPoly) : Prop := ∀ e ∈ w.coeff.support, ∀ j ∈ e.support, lo ≤ j ∧ j < hi
 
@@ -36,7 +36,7 @@ def PrefixBounded (H : ℕ → ℕ) (i : ℕ) (e : ExponentVector) : Prop :=
   ∀ j < i, 0 < ∑ k ∈ range (j + 1), e k ∧ ∑ k ∈ range (j + 1), e k ≤ H j
 def frameEval (H : ℕ → ℕ) (i : ℕ) (w : LaurentPoly) : ℚ := evalOn (PrefixBounded H i) w
 
-def IsNearInteger (ε a b : ℚ) : Prop := ∃ z : ℤ, |a - b - z| ≤ ε
+def CloseModInt (ε a b : ℚ) : Prop := ∃ z : ℤ, |a - b - z| ≤ ε
 
 def AgreesOffVar (i : ℕ) (g' g : LaurentPoly) : Prop :=
   ∀ P : ExponentVector → Prop, (∀ e h, P (e + Finsupp.single i h) ↔ P e) → ∀ L, evalOn P (L * g') = evalOn P (L * g)
@@ -53,12 +53,12 @@ abbrev TriState := Option Bool
 
 open Classical in
 structure IsSplitGadget (D i : ℕ) (p : GadgetParams) (I : Prop) (g : TriState → LaurentPoly) : Prop where
-  f670928 : ∀ s, VarsInRange i (i + 1) (g s)
+  varsInRange : ∀ s, VarsInRange i (i + 1) (g s)
   sum : ∑ s, ev (g s) = if I then 1 else 0
   small : |ev (g (some false))| ≤ 1 / 2 ^ p.e
   pole : IsDyadicMultiple (-p.b) (ev (g (some false)))
   div : IsDyadicMultiple p.ζ (ev (g (some true)))
-  norm : ∀ s, norm2 D (g s) ≤ 2 ^ p.m
+  norm : ∀ s, weightedCoeffNorm D (g s) ≤ 2 ^ p.m
 
 structure Frame where
   H : ℕ → ℕ

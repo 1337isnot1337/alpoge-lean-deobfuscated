@@ -1,6 +1,6 @@
 /- Reading edition
-Expands iterated tensor powers of a sum, groups terms by rounded multiplicities, and
-bounds both their counts and the integer restrictions needed to realize them.
+Expands powers of sums and bounds profile counts for weights ≥ 1. For n > 0 and nonempty
+vertex set, integer values yield a restriction of a scaled term from a profile tensor power.
 -/
 
 module
@@ -64,9 +64,9 @@ def term {n L : ℕ} (S : ι → (∀ v, Y v) → ℚ) (u : Fin n × Fin L → �
 
 omit [Fintype V] [DecidableEq V] [∀ v, Fintype (Y v)] in
 theorem tensorPow_tensorPow_sum_eq_sum_terms [Fintype ι] (S : ι → (∀ v, Y v) → ℚ) (n L : ℕ) :
-    scale2 n (scale2 L (∑ j, S j)) = ∑ u : Fin n × Fin L → ι, term S u := by
+    tensorPow n (tensorPow L (∑ j, S j)) = ∑ u : Fin n × Fin L → ι, term S u := by
   funext z
-  simp only [scale2, term, indexedTensorProduct, bigTensor, Finset.sum_apply]
+  simp only [tensorPow, term, indexedTensorProduct, bigTensor, Finset.sum_apply]
   rw [← Fintype.prod_prod_type', Fintype.prod_sum]
 
 omit [Fintype V] [DecidableEq V] [∀ v, Fintype (Y v)] in
@@ -79,13 +79,13 @@ theorem abs_term_le {n L : ℕ} {S : ι → (∀ v, Y v) → ℚ} {t : ℝ} (ht 
 def multiplicityProfile [DecidableEq ι] {n L : ℕ} (u : Fin n × Fin L → ι) (j : ι) : Fin (L + 1) :=
   ⟨#{k | u k = j} / n, Nat.lt_succ_of_le (Nat.div_le_of_le_mul ((card_le_univ _).trans_eq (by simp)))⟩
 
-abbrev glue2 [Fintype ι] [DecidableEq ι] {L : ℕ} (S : ι → (∀ v, Y v) → ℚ) (b : ι → Fin (L + 1)) :
+abbrev profileTensor [Fintype ι] [DecidableEq ι] {L : ℕ} (S : ι → (∀ v, Y v) → ℚ) (b : ι → Fin (L + 1)) :
     (∀ v, (Σ j, Fin (b j + 1)) → Y v) → ℚ :=
   indexedTensorProduct S (Sigma.fst : (Σ j, Fin (b j + 1)) → ι)
 
-theorem intRestricts_scaled_term_glue_pow [Nonempty V] [Fintype ι] [DecidableEq ι] {S : ι → (∀ v, Y v) → ℚ} {y : ι → ∀ v, Y v}
+theorem intRestricts_scaled_term_profileTensor_pow [Nonempty V] [Fintype ι] [DecidableEq ι] {S : ι → (∀ v, Y v) → ℚ} {y : ι → ∀ v, Y v}
     {t : ι → ℤ} (ht : ∀ j, S j (y j) = t j) {n L : ℕ} (hn : 0 < n) (u : Fin n × Fin L → ι) :
-    IntRestricts ((((∏ m : Σ j, Fin (multiplicityProfile u j + 1), t m.1).natAbs ^ n : ℕ) : ℚ) • term S u) (scale2 n (glue2 S (multiplicityProfile u))) := by
+    IntRestricts ((((∏ m : Σ j, Fin (multiplicityProfile u j + 1), t m.1).natAbs ^ n : ℕ) : ℚ) • term S u) (tensorPow n (profileTensor S (multiplicityProfile u))) := by
   have count : ∀ j, #{k | u k = j} ≤ #{m : Fin n × Σ j, Fin (multiplicityProfile u j + 1) | m.2.1 = j} := fun j => by
     have : #(univ : Finset (Fin n × Fin (multiplicityProfile u j + 1))) ≤ #{m : Fin n × Σ j, Fin (multiplicityProfile u j + 1) | m.2.1 = j} :=
       card_le_card_of_injOn (fun p => (p.1, ⟨j, p.2⟩)) (fun p _ => by simp) fun p _ p' _ h => by
@@ -95,7 +95,7 @@ theorem intRestricts_scaled_term_glue_pow [Nonempty V] [Fintype ι] [DecidableEq
   have long := intRestricts_prod_of_fiber_card_le ht (l := fun m : Fin n × Σ j, Fin (multiplicityProfile u j + 1) => m.2.1) count
   simp only [Fintype.prod_prod_type, prod_const, card_univ, Fintype.card_fin, Int.natAbs_pow] at long
   refine IntRestricts.trans (IntRestricts.sub' (fun v (a : Fin n → Fin L → Y v) k => a k.1 k.2) fun _ => rfl) (long.trans ?_)
-  exact IntRestricts.sub' (fun _ a i m => a (i, m)) fun x => by simp only [indexedTensorProduct, bigTensor, scale2, Fintype.prod_prod_type]
+  exact IntRestricts.sub' (fun _ a i m => a (i, m)) fun x => by simp only [indexedTensorProduct, bigTensor, tensorPow, Fintype.prod_prod_type]
 
 theorem card_multiplicityProfile_le [Fintype ι] [DecidableEq ι] {c : ι → ℝ} (hc : ∀ j, 1 ≤ c j) (n L : ℕ) (b : ι → Fin (L + 1)) :
     (Fintype.card {u : Fin n × Fin L → ι // multiplicityProfile u = b} : ℝ) ≤ ((∑ j, c j) ^ L / ∏ j, c j ^ (b j : ℕ)) ^ n := by

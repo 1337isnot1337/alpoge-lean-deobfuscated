@@ -1,6 +1,6 @@
 /- Reading edition
-Derives admissibility of the integer values and exponents attached to a discrete rule
-system from arithmetic bounds and tuple approximation hypotheses.
+Assuming PolynomialEvaluationHeightBound, proves tupleDataAdmissibility for
+liftedPointValues and liftedPointExponents via slot log-height and coprimality bounds.
 -/
 
 import P.ExplicitBounds.S.SizeAndRoundingMarginEstimates
@@ -12,9 +12,9 @@ namespace ArithBounds.DiscreteRules
 open ArithmeticCore ArithmeticCore.ConstantTuple2
 open AuxiliaryTheory MvPolynomial
 
-variable [Size2]
+variable [DiscreteGridParameters]
 
-private theorem mul_le_of_factor_le {Q Q' a J : ℝ} (hQ : 0 ≤ Q) (hQQ' : Q ≤ Q') (hIndexJ : 0 ≤ J)
+private theorem mul_le_of_factor_le {Q Q' a J : ℝ} (hQ : 0 ≤ Q) (hQQ' : Q ≤ Q') (hNonnegJ : 0 ≤ J)
     (h : Q' * a ≤ J) :
     Q * a ≤ J := by
   rcases le_or_gt 0 a with ha | ha
@@ -23,31 +23,31 @@ private theorem mul_le_of_factor_le {Q Q' a J : ℝ} (hQ : 0 ≤ Q) (hQQ' : Q �
     linarith
 
 theorem tuple_data_admissibility : tupleDataAdmissibility := by
-  intro hStep ι κ φ _ _ _ n s k c1 c2 hConstThree slotLabels widthFactor hLocalBound Q J pl w g τ γ M q y e ρ x hIndexJ hτ hw
-      hNe8 hExponentBounds hρ
+  intro hPolyHeightBound ι κ φ _ _ _ n s k c1 c2 hCardPhiLe hnPos hnLeK hSizeCond Q J pl w g τ γ M q y e ρ x hScaleLeJ hτ hw
+      hQNotDvdM hExponentBounds hρ
       hRepCondition hA
   have hk : 1 ≤ k := by omega
-  obtain ⟨hConstBound, hSizeBound, hSmallError, hL⟩ := size_and_rounding_margin_bounds hLocalBound hk
-  have hSizePos : (0:ℝ) < Size2.sz k := by linarith
-  have hJ' : ((Q:ℝ) + 1) * (Size2.sz k : ℝ) ≤ J := by exact_mod_cast hIndexJ
+  obtain ⟨hConstBound, hSizeBound, hSmallError, hL⟩ := size_and_rounding_margin_bounds hSizeCond hk
+  have hSizePos : (0:ℝ) < DiscreteGridParameters.sz k := by linarith
+  have hJ' : ((Q:ℝ) + 1) * (DiscreteGridParameters.sz k : ℝ) ≤ J := by exact_mod_cast hScaleLeJ
   have hQNonneg : (0:ℝ) ≤ Q := Nat.cast_nonneg Q
-  have hSizeLeJ : (Size2.sz k : ℝ) ≤ J := by nlinarith
+  have hSizeLeJ : (DiscreteGridParameters.sz k : ℝ) ≤ J := by nlinarith
   have hJPos : (0:ℝ) < J := by linarith
   have hJNonneg : (0:ℝ) ≤ J := hJPos.le
-  have he1 : 1 / (Size2.sz k : ℝ) ≤ PrimeDefectBounds.errorScale k / k := by
-    have : 1 / (Size2.sz k : ℝ) ≤ 2 / (Size2.sz k : ℝ) := by gcongr; norm_num
+  have he1 : 1 / (DiscreteGridParameters.sz k : ℝ) ≤ PrimeDefectBounds.errorScale k / k := by
+    have : 1 / (DiscreteGridParameters.sz k : ℝ) ≤ 2 / (DiscreteGridParameters.sz k : ℝ) := by gcongr; norm_num
     linarith
-  have hProductLeCast : ((Q:ℝ) + 1) * (Size2.sz k : ℝ) ≤ (((Q + 1) * Size2.sz k : ℕ) : ℝ) :=
+  have hProductLeCast : ((Q:ℝ) + 1) * (DiscreteGridParameters.sz k : ℝ) ≤ (((Q + 1) * DiscreteGridParameters.sz k : ℕ) : ℝ) :=
       by push_cast; exact le_rfl
-  have hQQ' : (Q:ℝ) ≤ (((Q + 1) * Size2.sz k : ℕ) : ℝ) := by nlinarith
-  have hProductPos : 0 < (Q + 1) * Size2.sz k := Nat.mul_pos (Nat.succ_pos Q)
-      (by have := Size2.hundred_le_lam k; omega)
+  have hQQ' : (Q:ℝ) ≤ (((Q + 1) * DiscreteGridParameters.sz k : ℕ) : ℝ) := by nlinarith
+  have hProductPos : 0 < (Q + 1) * DiscreteGridParameters.sz k := Nat.mul_pos (Nat.succ_pos Q)
+      (by have := DiscreteGridParameters.cubic_le_sz k; omega)
   have hTauNonneg : ∀ l, 0 ≤ τ l := fun l => (hτ l).1
   obtain ⟨-, hA2, -⟩ := hA
-  have hInvSizeLe : ∀ m, 1 / (Size2.sz k : ℝ) ≤ (tupleWeight2 x m : ℝ) := fun m =>
+  have hInvSizeLe : ∀ m, 1 / (DiscreteGridParameters.sz k : ℝ) ≤ (tupleCoordWeight x m : ℝ) := fun m =>
       by linarith [(hA2 m).1, hTauNonneg m]
-  have htT : ∀ l, 1 / (Size2.sz k : ℝ) ≤ (primeDefectWeight (κ := κ) x l : ℝ) := by
-    have h1 : 1 / (Size2.sz k : ℝ) ≤ ((1 : ℝ≥0) : ℝ) := by
+  have htT : ∀ l, 1 / (DiscreteGridParameters.sz k : ℝ) ≤ (primeDefectWeight (κ := κ) x l : ℝ) := by
+    have h1 : 1 / (DiscreteGridParameters.sz k : ℝ) ≤ ((1 : ℝ≥0) : ℝ) := by
       rw [NNReal.coe_one, div_le_one hSizePos]; linarith
     intro l
     rcases l with m | c | ⟨j, f⟩ | ⟨j, m⟩ | _
@@ -61,9 +61,9 @@ theorem tuple_data_admissibility : tupleDataAdmissibility := by
     fun gp m => Nat.lt_succ_iff.mp (gp m).isLt
   have hHeightDiffBound : ∀ l, (Q:ℝ) * (integerLogHeight (y l) - e l * Real.log q) ≤ J := fun l =>
     mul_le_of_factor_le hQNonneg hQQ' hJNonneg (hExponentBounds l).2
-  have hZeroLogLe : ∀ l : PrimeDefectBounds.PrimeDefects ι κ φ s, ((0:ℕ):ℝ) * Real.log q ≤
+  have hZeroLogLe : ∀ l : PrimeDefectBounds.DefectCoordSlot ι κ φ s, ((0:ℕ):ℝ) * Real.log q ≤
       ((primeDefectWeight (κ := κ) x l : ℝ) - 1 /
-      (Size2.sz k : ℝ)) * J :=
+      (DiscreteGridParameters.sz k : ℝ)) * J :=
     fun l => by rw [Nat.cast_zero, zero_mul]; exact mul_nonneg (by linarith [htT l]) hJNonneg
   have hs0 : ∀ a : ℤ, (Q:ℝ) * integerLogHeight a ≤ J → (Q:ℝ) * (integerLogHeight a - ((0:ℕ):ℝ) * Real.log q) ≤ J := fun a h =>
       by
@@ -77,7 +77,7 @@ theorem tuple_data_admissibility : tupleDataAdmissibility := by
   · intro v l
     change ((PointLifting.liftedPointExponents (κ := κ) (s := s) (k := k) n e pl v l : ℕ) :
         ℝ) * Real.log q ≤
-        ((primeDefectWeight (κ := κ) x l : ℝ) - 1 / (Size2.sz k : ℝ)) * J ∧
+        ((primeDefectWeight (κ := κ) x l : ℝ) - 1 / (DiscreteGridParameters.sz k : ℝ)) * J ∧
       (Q : ℝ) * (integerLogHeight (PointLifting.liftedPointValues (s := s) (k := k) n y w ρ pl v l) -
         ((PointLifting.liftedPointExponents (κ := κ) (s := s) (k := k) n e pl v l : ℕ) :
             ℝ) * Real.log q) ≤ J
@@ -94,65 +94,65 @@ theorem tuple_data_admissibility : tupleDataAdmissibility := by
       rw [hRepCondition j j.2 f] at h
       exact h
     · by_cases hji : j ≤ i
-      · have hWitness : PointLifting.liftedPointValues (s := s) (k := k) n y w ρ pl (.inr (.inl i))
+      · have hLiftedValue : PointLifting.liftedPointValues (s := s) (k := k) n y w ρ pl (.inr (.inl i))
             (.inr (.inr (.inr (.inl (j,
           m))))) = y m :=
           if_pos hji
-        have homogeneousEvaluation : PointLifting.liftedPointExponents (κ := κ) (s := s) (k := k) n e pl
+        have hLiftedExp : PointLifting.liftedPointExponents (κ := κ) (s := s) (k := k) n e pl
             (.inr (.inl i)) (.inr (.inr (.inr (.inl
             (j, m))))) =
             e m := if_pos hji
-        rw [hWitness, homogeneousEvaluation]; exact ⟨PrimeDefectBounds.le_sub_inv_mul_of_margin hJNonneg
+        rw [hLiftedValue, hLiftedExp]; exact ⟨PrimeDefectBounds.le_sub_inv_mul_of_margin hJNonneg
             (hExponentBounds m).1 (hA2 m).1 he1, hHeightDiffBound m⟩
-      · have hWitness : PointLifting.liftedPointValues (s := s) (k := k) n y w ρ pl (.inr (.inl i))
+      · have hLiftedValue : PointLifting.liftedPointValues (s := s) (k := k) n y w ρ pl (.inr (.inl i))
             (.inr (.inr (.inr (.inl (j,
           m))))) = 0 :=
           if_neg hji
-        have homogeneousEvaluation : PointLifting.liftedPointExponents (κ := κ) (s := s) (k := k) n e pl
+        have hLiftedExp : PointLifting.liftedPointExponents (κ := κ) (s := s) (k := k) n e pl
             (.inr (.inl i)) (.inr (.inr (.inr (.inl
             (j, m))))) =
             0 := if_neg hji
-        rw [hWitness, homogeneousEvaluation]; exact ⟨hZeroLogLe _, hs0 _ (PrimeDefectBounds.mul_logHeight_zero_le hJNonneg)⟩
+        rw [hLiftedValue, hLiftedExp]; exact ⟨hZeroLogLe _, hs0 _ (PrimeDefectBounds.mul_logHeight_zero_le hJNonneg)⟩
     · exact ⟨hZeroLogLe _, hs0 _ (PrimeDefectBounds.mul_logHeight_zero_le hJNonneg)⟩
     · exact ⟨hZeroLogLe _, hs0 _ (PrimeDefectBounds.scaled_le_of_error_budget hQNonneg
           (PrimeDefectBounds.nat_logHeight_le_grid_bound k (hgp gp m)) hL hSmallError hSizePos hJ')⟩
     · exact ⟨hZeroLogLe _, hs0 _ (PrimeDefectBounds.scaled_le_of_div_add_error hQNonneg
-          (hStep ι k _ (PrimeDefectBounds.gridBound (Fintype.card ι) n k s) J (ρ c)
+          (hPolyHeightBound ι k _ (PrimeDefectBounds.gridBound (Fintype.card ι) n k s) J (ρ c)
           (fun m =>
         (gp m : ℕ)) c1
         hProductPos (hgp gp) (hρ c)) hProductLeCast hConstBound hL hSmallError hJ')⟩
-    · have hWitness : PointLifting.liftedPointValues (s := s) (k := k) n y w ρ pl
+    · have hLiftedValue : PointLifting.liftedPointValues (s := s) (k := k) n y w ρ pl
           (.inr (.inr (i, gp))) (.inr (.inr (.inl (j, f)))) =
           ((gp (pl j f) : ℕ) : ℤ) := by
         show eval (fun m => ((gp m : ℕ) : ℤ)) (X (pl j f) : MvPolynomial ι ℤ) = _
         rw [MvPolynomial.eval_X]
-      rw [hWitness]
+      rw [hLiftedValue]
       exact ⟨hZeroLogLe _, hs0 _ (PrimeDefectBounds.scaled_le_of_error_budget hQNonneg
           (PrimeDefectBounds.nat_logHeight_le_grid_bound k (hgp gp _)) hL hSmallError hSizePos hJ')⟩
     · by_cases hji : j ≤ i
-      · have hWitness : PointLifting.liftedPointValues (s := s) (k := k) n y w ρ pl
+      · have hLiftedValue : PointLifting.liftedPointValues (s := s) (k := k) n y w ρ pl
             (.inr (.inr (i, gp))) (.inr (.inr (.inr (.inl
           (j, m))))) =
             ((gp m : ℕ) : ℤ) := if_pos hji
-        rw [hWitness]; exact ⟨hZeroLogLe _, hs0 _ (PrimeDefectBounds.scaled_le_of_error_budget hQNonneg
+        rw [hLiftedValue]; exact ⟨hZeroLogLe _, hs0 _ (PrimeDefectBounds.scaled_le_of_error_budget hQNonneg
             (PrimeDefectBounds.nat_logHeight_le_grid_bound k (hgp gp m)) hL hSmallError hSizePos hJ')⟩
-      · have hWitness : PointLifting.liftedPointValues (s := s) (k := k) n y w ρ pl
+      · have hLiftedValue : PointLifting.liftedPointValues (s := s) (k := k) n y w ρ pl
             (.inr (.inr (i, gp))) (.inr (.inr (.inr (.inl
           (j, m))))) =
             0 := if_neg hji
-        rw [hWitness]; exact ⟨hZeroLogLe _, hs0 _ (PrimeDefectBounds.mul_logHeight_zero_le hJNonneg)⟩
+        rw [hLiftedValue]; exact ⟨hZeroLogLe _, hs0 _ (PrimeDefectBounds.mul_logHeight_zero_le hJNonneg)⟩
     · exact ⟨hZeroLogLe _, hs0 _ (PrimeDefectBounds.mul_logHeight_zero_le hJNonneg)⟩
-  · intro v hWitness
+  · intro v hSmallVertex
     rcases v with _ | i | ⟨i, gp⟩
     · funext l; rfl
-    · exact absurd rfl (hWitness i)
+    · exact absurd rfl (hSmallVertex i)
     · funext l; rfl
   · intro r hr l
     obtain ⟨i, -, rfl⟩ := List.mem_map.1 hr
-    change stageWeight2 κ x i l = primeDefectWeight (κ := κ) x l ∨
-      (stageWeight2 κ x i l = 0 ∧ PointLifting.liftedPointValues (s := s) (k := k) n y w ρ pl
+    change stageSlotWeight κ x i l = primeDefectWeight (κ := κ) x l ∨
+      (stageSlotWeight κ x i l = 0 ∧ PointLifting.liftedPointValues (s := s) (k := k) n y w ρ pl
           (.inr (.inl i)) l = 0)
-    unfold stageWeight2
+    unfold stageSlotWeight
     split_ifs with hl
     · exact Or.inl rfl
     · refine Or.inr ⟨rfl, ?_⟩
@@ -168,10 +168,10 @@ theorem tuple_data_admissibility : tupleDataAdmissibility := by
     refine ⟨?_, ?_⟩
     · intro pf hpf
       obtain ⟨f, -, rfl⟩ := List.mem_map.1 hpf
-      obtain ⟨-, hw0, hQNotDvdW, hWHeightBound⟩ := (hw i i.2).1 f
+      obtain ⟨-, hw0, hWDvdM, hWHeightBound⟩ := (hw i i.2).1 f
       change 0 < w i f ∧ ¬ (q : ℤ) ∣ w i f ∧ 2 * integerLogHeight (w i f) ≤ (((1 : ℝ≥0) : ℝ) - 1 /
-          (Size2.sz k : ℝ)) * J
-      exact ⟨hw0, fun hq => hNe8 (hq.trans hQNotDvdW),
+          (DiscreteGridParameters.sz k : ℝ)) * J
+      exact ⟨hw0, fun hq => hQNotDvdM (hq.trans hWDvdM),
           PrimeDefectBounds.twice_le_sub_inv_mul_of_quarter NNReal.coe_one hJNonneg hWHeightBound hConstBound⟩
     · refine List.pairwise_map.2 ?_
       exact List.Pairwise.imp (fun hab => (hw i i.2).2 hab) (List.Nodup.filter _

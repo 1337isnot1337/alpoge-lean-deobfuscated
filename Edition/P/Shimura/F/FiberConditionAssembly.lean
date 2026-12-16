@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3
 open PureShimura2 PureShimura2.L MixedShimura3.L MixedDatum Siegel2.F Module Matrix Metric Filter Topology
-open MixedShimura2 (FrobeniusData.mono FrobeniusData.conj2)
+open MixedShimura2 (EventuallyOnPositiveMultiples.mono EventuallyOnPositiveMultiples.conj2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r}
 
@@ -72,8 +72,8 @@ theorem mem_product_slice_iff {𝔩 : Siegel2.Lie (g + r)} {x z : B.P r} (h : x 
 
 theorem fiber_condition_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyticInputs) (heights_statement_holds : FormCharacterization) (trace_mul_neg : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (locUnif : ProjectionDimensionBound) (quadratic_limit_of_bounded_defect : CoordinateComparisonAndActionGraphs) (normExponent : ProductModelAndOrbitCriterion) (al : SliceSubvarietyAndDimension) : FiberConditionOfNoLift := by
   intro g
-  refine FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (FrobeniusData.conj2 (quadratic_limit_of_bounded_defect g) (al g)) (FrobeniusData.conj2 (normExponent g) (level_locus_subvariety_and_dim a heights_statement_holds quadratic_limit_of_bounded_defect al g)))
-    (FrobeniusData.conj2 (a.b.frobBase g) (a.a.hPowResult g))) ?_
+  refine EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (quadratic_limit_of_bounded_defect g) (al g)) (EventuallyOnPositiveMultiples.conj2 (normExponent g) (level_locus_subvariety_and_dim a heights_statement_holds quadratic_limit_of_bounded_defect al g)))
+    (EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (a.a.hPowResult g))) ?_
   rintro M M0 ⟨⟨⟨quadratic_limit_of_bounded_defect, al⟩, normExponent, a0⟩, ⟨c, hCSpec, hg⟩, as⟩ r 𝔲 𝒟 h3 B κ _ θ 𝒯 b V hV ⟨_, y⟩ hPointInput hPointAux T₁ hT₁ rfl h1 h2 t₀ t1
   obtain ⟨⟨model2, m₀⟩, quadratic_limit_of_bounded_defect, -⟩ := quadratic_limit_of_bounded_defect r 𝔲 𝒟 h3 B κ θ 𝒯 b
   have sep := (normExponent r 𝔲 𝒟 h3 B κ θ 𝒯 b).2

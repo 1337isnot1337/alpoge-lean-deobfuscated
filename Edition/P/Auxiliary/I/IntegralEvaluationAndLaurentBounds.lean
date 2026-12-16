@@ -50,25 +50,25 @@ theorem volume_eval_row_le_height (h : IsCoprime p.1 p.2) {j : ℕ} {S : A.M.Sub
   rw [ht]
   linarith
 
-def toTowerConstants2 (s : ℚ) (R e : ℕ) : Matrix (Fin (2 * R + 1)) (Fin e) ℚ :=
+def toLaurentMatrix (s : ℚ) (R e : ℕ) : Matrix (Fin (2 * R + 1)) (Fin e) ℚ :=
   fun i j => if (i : ℕ) = 2 * R - j then s ^ (j - 2 * R) else 0
 
-theorem entries_bounded_to_laurent {s : ℚ} (hs : |s| ≤ 1) (R e : ℕ) : entriesBoundedBy (toTowerConstants2 s R e) 1 := by
+theorem entries_bounded_to_laurent {s : ℚ} (hs : |s| ≤ 1) (R e : ℕ) : entriesBoundedBy (toLaurentMatrix s R e) 1 := by
   have hs' : |(s : ℝ)| ≤ 1 := by rw [← Rat.cast_abs]; exact_mod_cast hs
   intro i j
-  simp only [toTowerConstants2]
+  simp only [toLaurentMatrix]
   split_ifs
   · rw [Rat.cast_pow, abs_pow]
     exact pow_le_one₀ (abs_nonneg _) hs'
   · simp
 
 theorem map_to_laurent_le_step_tensor {z : A.M.F} {R : ℕ} (hz : IsIntegerStep z R) (s : ℚ) (e : ℕ) :
-    (productSub fun j : Fin e => z.step (R - j)).map (toTowerConstants2 s R e) ≤ stepTensor z R := by
+    (productSub fun j : Fin e => z.step (R - j)).map (toLaurentMatrix s R e) ≤ stepTensor z R := by
   refine SubmoduleModel.Sub.le_iff_mem.2 fun y hy => ?_
   obtain ⟨x, hx, rfl⟩ := SubmoduleModel.Sub.mem_map2.1 hy
   rw [LocalModels.mem_sigmaTensor_iff] at hx
   refine (LocalModels.mem_sigmaTensor_iff _ _).2 fun i => arithmeticAction_mem_of_terms fun j => ?_
-  simp only [toTowerConstants2]
+  simp only [toLaurentMatrix]
   split_ifs with hij
   · refine Submodule.smul_mem _ _ ?_
     by_cases hj : (j : ℕ) ≤ 2 * R
@@ -85,11 +85,11 @@ theorem map_to_laurent_le_step_tensor {z : A.M.F} {R : ℕ} (hz : IsIntegerStep 
     exact Submodule.zero_mem _
 
 theorem eval_row_eq_smul_laurent_product {a b : ℚ} (ha : a ≠ 0) (hb : b ≠ 0) (R j : ℕ) : evalRow (a, b) (j + 1) =
-    (b ^ j * (a / b) ^ R) • (laurentEvaluation (b / a) R * toTowerConstants2 (a / b) R (j + 1)) := by
+    (b ^ j * (a / b) ^ R) • (laurentEvaluation (b / a) R * toLaurentMatrix (a / b) R (j + 1)) := by
   have hx : a / b ≠ 0 := div_ne_zero ha hb
   ext _ k
   have hk : (k : ℕ) ≤ j := Nat.lt_succ_iff.1 k.2
-  simp only [evalRow, Matrix.smul_apply, Matrix.mul_apply, laurentEvaluation, toTowerConstants2, smul_eq_mul, mul_ite, mul_zero]
+  simp only [evalRow, Matrix.smul_apply, Matrix.mul_apply, laurentEvaluation, toLaurentMatrix, smul_eq_mul, mul_ite, mul_zero]
   rw [Finset.sum_eq_single ⟨2 * R - k, by omega⟩ (fun i _ hi => by simp only [ne_eq, Fin.ext_iff] at hi; simp [hi])
     (fun h => absurd (Finset.mem_univ _) h)]
   simp only [↓reduceIte]

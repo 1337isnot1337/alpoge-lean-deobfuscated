@@ -8,7 +8,7 @@ import P.NumberFields.T.TransportedColumnGradingConditionsPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace CommonCompatibleColumnExtension
@@ -38,18 +38,18 @@ theorem extendedRep_basis_line_supported [W.IsDense] (S : Scheme2 D) {γ : ℝ �
 
 theorem supportedOn_singleton_of_rename {X : Type} [MulAction PrimeCoordinates.RenamingGroup X] {y : X} {n : CoordSlot} (hy : PrimeCoordinates.SupportedOn {n} y)
     (σ : Equiv.Perm CoordSlot) (g : PrimeCoordinates.RenamingGroup)
-    (hg : ∀ I : Finset CoordSlot, CoordIndex.move g.1 (agreeOn I) = agreeOn (I.image σ) ∧
-      CoordIndex.move g.1 (agreeOff I) = agreeOff (I.image σ)) :
+    (hg : ∀ I : Finset CoordSlot, ConfigPartition.move g.1 (agreeOn I) = agreeOn (I.image σ) ∧
+      ConfigPartition.move g.1 (agreeOff I) = agreeOff (I.image σ)) :
     PrimeCoordinates.SupportedOn {σ n} (g • y) := by
   have hB : (PrimeCoordinates.SignedDigitExpansion.mk g {n}).On2 (g • y) := by
     show PrimeCoordinates.SupportedOn {n} (g⁻¹ • g • y)
     rwa [inv_smul_smul]
   have := (PrimeCoordinates.SignedDigitExpansion.on_iff_of_relations_eq (B := ⟨g, {n}⟩) (B' := PrimeCoordinates.SignedDigitExpansion.copySupport {σ n}) ?_ ?_ (g • y)).1 hB
   · simpa [PrimeCoordinates.SignedDigitExpansion.On2, PrimeCoordinates.SignedDigitExpansion.copySupport] using this
-  · show CoordIndex.move g.1 (agreeOn {n}) = CoordIndex.move (1 : PrimeCoordinates.RenamingGroup).1 (agreeOn {σ n})
+  · show ConfigPartition.move g.1 (agreeOn {n}) = ConfigPartition.move (1 : PrimeCoordinates.RenamingGroup).1 (agreeOn {σ n})
     rw [(hg _).1, Finset.image_singleton]
     rfl
-  · show CoordIndex.move g.1 (agreeOff {n}) = CoordIndex.move (1 : PrimeCoordinates.RenamingGroup).1 (agreeOff {σ n})
+  · show ConfigPartition.move g.1 (agreeOff {n}) = ConfigPartition.move (1 : PrimeCoordinates.RenamingGroup).1 (agreeOff {σ n})
     rw [(hg _).2, Finset.image_singleton]
     rfl
 

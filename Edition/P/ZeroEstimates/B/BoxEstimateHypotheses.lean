@@ -22,7 +22,7 @@ def Ext.right_independent_of_basis_change {L : Type} [Field L] [NumberField L] [
 namespace LocalExpansionData
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : LocalExpansionData L) (supportedSet : ℝ) (m0 : ℕ)
 
-def discretizeHeightBound : Prop := ∀ (x : PartitionPath CoordSlot) (δ θ : ℝ) (hδ : 0 < δ) (a : ℝ≥0), x.IsAdapted2 →
+def discretizeHeightBound : Prop := ∀ (x : PartitionPath CoordSlot) (δ θ : ℝ) (hδ : 0 < δ) (a : ℝ≥0), x.IsFinitelyAdapted →
   h.isFiniteBasic (((h.W.F x).discretize δ θ hδ).truncate2 a) ∧
     h.integratedScore (((h.W.F x).discretize δ θ hδ).truncate2 a) ≤ supportedSet * (norm2 (h.W.F x) + δ)
 

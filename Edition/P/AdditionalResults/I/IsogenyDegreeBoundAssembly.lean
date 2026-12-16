@@ -21,8 +21,8 @@ namespace ModularUnlikelyIntersections.G.Iterate3
 noncomputable section
 
 theorem bound_cast_mono {A : ℝ} (hA : 0 ≤ A) (B : ℕ) {m n : ℕ} (h : m ≤ n) :
-    (CyclicIsogenyBounds.stripRegion A B m : ℝ) ≤ (CyclicIsogenyBounds.stripRegion A B n : ℝ) := by
-  unfold CyclicIsogenyBounds.stripRegion
+    (CyclicIsogenyBounds.isogenyBoundFactor A B m : ℝ) ≤ (CyclicIsogenyBounds.isogenyBoundFactor A B n : ℝ) := by
+  unfold CyclicIsogenyBounds.isogenyBoundFactor
   have hmn : (6 * (m : ℝ)) ≤ 6 * (n : ℝ) := by
     have : (m : ℝ) ≤ n := by exact_mod_cast h
     linarith
@@ -136,11 +136,11 @@ theorem isogeny_degree_bound_proof : ModularUnlikelyIntersections.G.NumberFieldI
   refine htop.trans ?_
   unfold boundConstant
   have hk := bound_cast_mono (by linarith : (0 : ℝ) ≤ A) B hDegreeBound
-  have h0 : (0 : ℝ) ≤ (CyclicIsogenyBounds.stripRegion A B (Module.finrank ℚ F') : ℝ) := Nat.cast_nonneg _
+  have h0 : (0 : ℝ) ≤ (CyclicIsogenyBounds.isogenyBoundFactor A B (Module.finrank ℚ F') : ℝ) := Nat.cast_nonneg _
   have hConstNonneg4 : (0 : ℝ) ≤ CyclicIsogenyBounds.isogenyHeightExponent := by unfold CyclicIsogenyBounds.isogenyHeightExponent; norm_num
   have h1 := pow_le_pow_left₀ h0 hk (CyclicIsogenyBounds.k1_2 + 2)
-  have h2 : 2 * CyclicIsogenyBounds.isogenyHeightExponent * (CyclicIsogenyBounds.stripRegion A B (Module.finrank ℚ F') : ℝ) ^ (CyclicIsogenyBounds.k1_2 + 2) ≤
-      2 * CyclicIsogenyBounds.isogenyHeightExponent * (CyclicIsogenyBounds.stripRegion A B (6 * Module.finrank ℚ F) : ℝ) ^ (CyclicIsogenyBounds.k1_2 + 2) :=
+  have h2 : 2 * CyclicIsogenyBounds.isogenyHeightExponent * (CyclicIsogenyBounds.isogenyBoundFactor A B (Module.finrank ℚ F') : ℝ) ^ (CyclicIsogenyBounds.k1_2 + 2) ≤
+      2 * CyclicIsogenyBounds.isogenyHeightExponent * (CyclicIsogenyBounds.isogenyBoundFactor A B (6 * Module.finrank ℚ F) : ℝ) ^ (CyclicIsogenyBounds.k1_2 + 2) :=
     mul_le_mul_of_nonneg_left h1 (by linarith)
   have h3 := Real.rpow_le_rpow (mul_nonneg (by linarith) (pow_nonneg h0 _)) h2
     (by linarith : (0 : ℝ) ≤ 2 * CyclicIsogenyBounds.isogenyHeightExponent)

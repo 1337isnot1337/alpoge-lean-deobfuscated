@@ -31,10 +31,10 @@ theorem prob_digit_pair_eq_interval_average {E : SampleDomain → ZMod m} {K : S
   (prob_eq_average_of_indep_uniform hE hi fun z x => P z (x.1.val + m * x.2.val + c)).trans
     (average_zmod_pair_eq_Ico m k c fun a => prob fun ω => P (Z ω) a)
 
-theorem exists_pow_two_decay_bound (hk : q / m = k) {X : SampleDomain → ZMod q} {Z : SampleDomain → Δ} (hX : Uniform2 X) (hi : Indep X Z) :
+theorem exists_digit_splitting (hk : q / m = k) {X : SampleDomain → ZMod q} {Z : SampleDomain → Δ} (hX : Uniform2 X) (hi : Indep X Z) :
     ∃ (E : SampleDomain → ZMod m) (K : SampleDomain → ZMod k), Uniform2 (pair2 E K) ∧ Indep (pair2 E K) Z ∧
       prob (fun ω => ((X ω).val : ℤ) ≠ (E ω).val + m * (K ω).val) ≤ m / q := by
-  obtain ⟨W, hW, hWIndep⟩ := exists_nondegenerate_indep (ZMod m × ZMod k) hi.2.1
+  obtain ⟨W, hW, hWIndep⟩ := exists_uniform_indep (ZMod m × ZMod k) hi.2.1
   have hle : m * k ≤ q := hk ▸ Nat.mul_div_le q m
   have hlt : q < m * k + m := hk ▸ Nat.lt_mul_div_succ q (NeZero.pos m)
   have hpos : 0 < m * k := Nat.mul_pos (NeZero.pos m) (NeZero.pos k)
@@ -54,11 +54,11 @@ theorem exists_pow_two_decay_bound (hk : q / m = k) {X : SampleDomain → ZMod q
   refine ⟨fun ω => (rename2 g W ω).1, fun ω => (rename2 g W ω).2, hW.rename2 g, hg ▸ hWIndep.rename2 g, ?_⟩
   exact (prob_congr fun _ => ne_comm).trans_le hτ
 
-theorem exists_subquotient_orderHom (hm : m ≤ q) {X : SampleDomain → ZMod q} {Z : SampleDomain → Δ} (hX : Uniform2 X) (hi : Indep X Z) :
+theorem exists_indep_mod_approx (hm : m ≤ q) {X : SampleDomain → ZMod q} {Z : SampleDomain → Δ} (hX : Uniform2 X) (hi : Indep X Z) :
     ∃ E : SampleDomain → ZMod m, Uniform2 E ∧ Indep E Z ∧ prob (fun ω => E ω ≠ (X ω).val) ≤ m / q := by
   have : NeZero (q / m) := ⟨(Nat.div_pos hm (NeZero.pos m)).ne'⟩
-  obtain ⟨E, K, hE, hKAux, hτ⟩ := exists_pow_two_decay_bound (m := m) rfl hX hi
-  refine ⟨E, (nondegenerate_pair_iff.1 hE).1, indep_of_determined_left hKAux fun _ _ e => congrArg Prod.fst e,
+  obtain ⟨E, K, hE, hIndep, hτ⟩ := exists_digit_splitting (m := m) rfl hX hi
+  refine ⟨E, (uniform_pair_iff.1 hE).1, indep_of_determined_left hIndep fun _ _ e => congrArg Prod.fst e,
     prob_not_le_of_imp hτ fun ω e => ?_⟩
   simpa using (congrArg (Int.cast : ℤ → ZMod m) e).symm
 
@@ -67,23 +67,23 @@ theorem exists_coupled_digits_with_carry {Q : ℕ} [NeZero Q] (hk : q / Q = k) {
       Uniform2 (pair2 E Y') ∧ Uniform2 K ∧ Indep K (pair2 E Y') ∧
       prob (fun ω => ((X ω).val + Q * (Y ω).val : ℤ) ≠ (E ω).val + Q * (Y' ω).val) ≤ Q / q + k / r ∧
       prob (fun ω => ((Y' ω).val : ℤ) ≠ (Y ω).val + (K ω).val) ≤ k / r := by
-  obtain ⟨hX, hY, hi⟩ := nondegenerate_pair_iff.1 h
-  obtain ⟨E, K, hPairNondegenerate, hEquiv3, hτ⟩ := exists_pow_two_decay_bound hk hX hi
-  obtain ⟨hE, hK, hJoint2⟩ := nondegenerate_pair_iff.1 hPairNondegenerate
-  obtain ⟨hY', hTranslate⟩ := hEquiv3.symm.shearMatrix hY fun c => Equiv.addRight ((c.2.val : ℤ) : ZMod r)
+  obtain ⟨hX, hY, hi⟩ := uniform_pair_iff.1 h
+  obtain ⟨E, K, hPairNondegenerate, hIndepY, hτ⟩ := exists_digit_splitting hk hX hi
+  obtain ⟨hE, hK, hEIndepK⟩ := uniform_pair_iff.1 hPairNondegenerate
+  obtain ⟨hY', hYPrimeIndepEK⟩ := hIndepY.symm.uniform_and_indep_fiberwise_equiv hY fun c => Equiv.addRight ((c.2.val : ℤ) : ZMod r)
   have hw := shift_wraparound_prob_le (V := fun ω => ((K ω).val : ℤ)) (b := k) hY
-    (indep_of_determined_right hEquiv3.symm fun _ _ e => congrArg (fun c : ZMod Q × ZMod k => (c.2.val : ℤ)) e) fun ω => by
+    (indep_of_determined_right hIndepY.symm fun _ _ e => congrArg (fun c : ZMod Q × ZMod k => (c.2.val : ℤ)) e) fun ω => by
       rw [Int.cast_natCast, Nat.abs_cast]
       exact_mod_cast (ZMod.val_lt _).le
   refine ⟨E, fun ω => Y ω + (((K ω).val : ℤ) : ZMod r), K,
-    nondegenerate_pair_iff.2 ⟨hE, hY', (indep_of_determined_right hTranslate fun _ _ e => congrArg Prod.fst e).symm⟩, hK,
-    indep_of_determined_right (hTranslate.box_assoc2 hJoint2).1.symm fun _ _ e => congrArg Prod.swap e,
+    uniform_pair_iff.2 ⟨hE, hY', (indep_of_determined_right hYPrimeIndepEK fun _ _ e => congrArg Prod.fst e).symm⟩, hK,
+    indep_of_determined_right (hYPrimeIndepEK.pair_reassoc hEIndepK).1.symm fun _ _ e => congrArg Prod.swap e,
     (event_measure_le_add_of_imp_or fun ω h₁ h₂ => ?_).trans (add_le_add hτ hw), hw⟩
   rw [not_not] at h₁ h₂ ⊢
   rw [h₁, h₂]
   ring
 
-section IsSingularPoint
+section CenteredCoordinates
 variable {A B Q : ℕ} [NeZero Q] {X : SampleDomain → ZMod (2 * A + 1)} {Y : SampleDomain → ZMod (2 * B + 1)}
 
 open Classical in
@@ -92,13 +92,13 @@ theorem centered_sum_prob_sub_average_le (hk : (2 * A + 1) / Q = k) (h : Uniform
       𝔼 a ∈ Finset.Icc (-M : ℤ) M, if a ∈ S then (1 : ℝ) else 0| ≤
       Q / (2 * A + 1 : ℕ) + k / (2 * B + 1 : ℕ) + (2 * A + 3 * Q + 1) / (M + 1) := by
   obtain ⟨E, Y', -, hE, -, -, hτ, -⟩ := exists_coupled_digits_with_carry hk h
-  have hShiftedTauEq := (abs_prob_sub_le_prob_ne _ _ fun a : ℤ => a + -(A + Q * B) ∈ S).trans hτ
+  have hProbDiffLe := (abs_prob_sub_le_prob_ne _ _ fun a : ℤ => a + -(A + Q * B) ∈ S).trans hτ
   have law := prob_digit_pair_eq_interval_average hE (indep_const_unit hE.1) (-(A + Q * B)) fun _ a => a ∈ S
   have ind : ∀ a : ℤ, prob (fun _ => a ∈ S) = if a ∈ S then (1 : ℝ) else 0 := fun a => by
     by_cases ha : a ∈ S <;> simp [prob, ha]
   simp only [ind] at law
-  rw [law, prob_congr (B := fun ω => ((X ω).val - A + Q * ((Y ω).val - B) : ℤ) ∈ S) fun ω => by ring_nf] at hShiftedTauEq
-  exact (abs_sub_le _ _ _).trans (add_le_add hShiftedTauEq (abs_shifted_centered_average_sub_le (NeZero.pos Q) h₁ h₂
+  rw [law, prob_congr (B := fun ω => ((X ω).val - A + Q * ((Y ω).val - B) : ℤ) ∈ S) fun ω => by ring_nf] at hProbDiffLe
+  exact (abs_sub_le _ _ _).trans (add_le_add hProbDiffLe (abs_shifted_centered_average_sub_le (NeZero.pos Q) h₁ h₂
     (fun a => by positivity) fun a => by split_ifs <;> norm_num))
 
 theorem exists_indep_centered_residue (hk : (2 * A + 1) / Q = k) (hm : m ≤ k) (h : Uniform2 (pair2 X Y)) :
@@ -106,8 +106,8 @@ theorem exists_indep_centered_residue (hk : (2 * A + 1) / Q = k) (hm : m ≤ k) 
       prob (fun ω => E ω ≠ (((Y ω).val - B : ℤ) : ZMod m)) ≤
         m / k + k / (2 * B + 1 : ℕ) + 2 * (Q / (2 * A + 1 : ℕ) + k / (2 * B + 1 : ℕ)) := by
   obtain ⟨E, Y', K, -, hK, hi, hτ, hw⟩ := exists_coupled_digits_with_carry hk h
-  obtain ⟨E₂, hEShearInput, hi₂, hτ₂⟩ := exists_subquotient_orderHom hm hK hi
-  obtain ⟨hSheared, hi₃⟩ := hi₂.shearMatrix hEShearInput fun c => Equiv.subLeft (((c.2.val - B : ℤ) : ZMod m))
+  obtain ⟨E₂, hEShearInput, hi₂, hτ₂⟩ := exists_indep_mod_approx hm hK hi
+  obtain ⟨hSheared, hi₃⟩ := hi₂.uniform_and_indep_fiberwise_equiv hEShearInput fun c => Equiv.subLeft (((c.2.val - B : ℤ) : ZMod m))
   obtain ⟨E', hTransformedE, hi', hτ'⟩ := exists_indep_of_conditioning_change (V := fun ω => (((Y ω).val - B : ℤ) : ZMod m))
     (h.1.comp fun c => (c.1.val - A + Q * (c.2.val - B) : ℤ)) (h.1.comp fun c => ((c.2.val - B : ℤ) : ZMod m)) hSheared
     (indep_of_determined_right hi₃ (Y := fun ω => ((E ω).val - A + Q * ((Y' ω).val - B) : ℤ))
@@ -124,7 +124,7 @@ theorem exists_indep_centered_residue (hk : (2 * A + 1) / Q = k) (hm : m ≤ k) 
 theorem exists_approx_centered_shear_renaming (h : Uniform2 (pair2 X Y)) (v : ℤ) : ∃ g : RenamingGroup,
     prob (fun ω => rename2 g (fun ω => (((X ω).val - A : ℤ), ((Y ω).val - B : ℤ))) ω ≠
       (((X ω).val - A + v * ((Y ω).val - B) : ℤ), ((Y ω).val - B : ℤ))) ≤ |(v : ℝ)| * B / (2 * A + 1 : ℕ) := by
-  obtain ⟨hX, hY, hi⟩ := nondegenerate_pair_iff.1 h
+  obtain ⟨hX, hY, hi⟩ := uniform_pair_iff.1 h
   obtain ⟨g, hXAction, hYInvariant⟩ := exists_renaming_conditional_perm hX hi fun y => Equiv.addRight ((v * (y.val - B) : ℤ) : ZMod (2 * A + 1))
   have hw := shift_wraparound_prob_le (V := fun ω => v * ((Y ω).val - B)) (b := |(v : ℝ)| * B) hX
     (indep_of_determined_right hi fun _ _ e => by simp only [e]) fun ω => by
@@ -138,6 +138,6 @@ theorem exists_approx_centered_shear_renaming (h : Uniform2 (pair2 X Y)) (v : �
   have hYInvariantAtOmega : Y (g.1.symm ω) = Y ω := congrFun hYInvariant ω
   simp only [Function.comp, hXActionAtOmega, hYInvariantAtOmega, e]
   ring_nf
-end IsSingularPoint
+end CenteredCoordinates
 
 end AuxiliaryTheory.PrimeCoordinates.FiniteProbability

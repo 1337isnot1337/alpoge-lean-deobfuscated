@@ -28,7 +28,7 @@ theorem frame_height_bound_proof : ImportedLogarithmicSpecialAck.ProjectiveHeigh
   rcases p.eq_zero_or_pos with rfl | p0
   · exact ⟨1, fun a => a.elim0, by simp, fun a => a.elim0, fun _ => ⟨0, fun _ _ _ _ _ _ _ _ _ _ a => a.elim0⟩⟩
   obtain ⟨Y, Δ, j, π, hjSpec, hπ, w0, alt, -, badLocus⟩ := gammaOrbit K ι s x ψ gaussValuation chartReciprocalCoord
-  obtain ⟨e, q, c, c0, hq⟩ := hXLe2.forms2 Y.x_zero Y.auxProof fun i => f * one2 τ i
+  obtain ⟨e, q, c, c0, hq⟩ := hXLe2.forms2 Y.x_zero Y.coordinatesGenerateField fun i => f * one2 τ i
   obtain ⟨G, g, -, hgPreimage, h⟩ := hBoundsPull ℚ K Y Δ p m e τ _ q c (hXLe2.eval2 hSpecialize7 w0 alt p0 ind hAtZero3 fr) hq 1 one_pos
   obtain ⟨u, w, u0, hw, t⟩ := hXLe2.pull hjSpec hπ c0 hAtZero3 (fun i => (hq i).2) hgPreimage
   refine ⟨u, w, u0, hw, fun r => ?_⟩

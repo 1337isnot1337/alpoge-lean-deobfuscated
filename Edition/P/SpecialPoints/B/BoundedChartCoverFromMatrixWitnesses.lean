@@ -56,7 +56,7 @@ theorem exists_bounded_chart_containing {r : ℕ} (l : r ≤ R) (h : productCoef
       push_cast
       rw [← hQ]
       linarith [mul_le_mul_of_nonneg_left (show _ ≤ (R : ℝ) from (b (e j).1).2 i) hQPos.le])
-    refine le_trans ?_ (Nat.cast_le.2 (o097893 (hcLe3 s.1) (D.n * (R * (R * (D.n + 1) * R + (D.n + 1)))) 60))
+    refine le_trans ?_ (Nat.cast_le.2 (le_affineLineGrading_of_le (hcLe3 s.1) (D.n * (R * (R * (D.n + 1) * R + (D.n + 1)))) 60))
     obtain ⟨_, -, v, -⟩ := g (e j).1
     show |N (e j) i| ≤ _
     rw [hN]

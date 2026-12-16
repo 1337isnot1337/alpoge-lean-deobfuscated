@@ -22,7 +22,7 @@ abbrev VariableIndex2 (N q d r₁ : ℕ) : Type :=
 namespace VariableIndex2
 variable {N q d r₁ : ℕ}
 abbrev y (b : Fin (N - 1)) (i : Fin N) : VariableIndex2 N q d r₁ := .inl (b, i)
-abbrev f670928 (ρ : Fin d) : VariableIndex2 N q d r₁ := .inr (.inl ρ)
+abbrev multiIndexScalarVar (ρ : Fin d) : VariableIndex2 N q d r₁ := .inr (.inl ρ)
 abbrev n (ρ : Fin d) (i : Fin N) (b : Fin (N - 1)) : VariableIndex2 N q d r₁ := .inr (.inr (.inl (ρ, i, b)))
 abbrev n' (ρ : Fin d) : VariableIndex2 N q d r₁ := .inr (.inr (.inr (.inl ρ)))
 abbrev u (g : ControlIndex N q r₁) : VariableIndex2 N q d r₁ := .inr (.inr (.inr (.inr (.inl g))))
@@ -59,10 +59,10 @@ def complementControlMonomial (G : ControlIndex N q r₁ → ℕ) (g : ControlIn
 
 def relationFamily2 (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N)
     (e : ℕ) (G : ControlIndex N q r₁ → ℕ) (shift11 : ℕ) : RelationIndex2 N q d r₁ → MvPolynomial (VariableIndex2 N q d r₁) R
-  | .inl (ρ, i, b) => X (VariableIndex2.n ρ i b) - X (VariableIndex2.f670928 ρ) * linearForm5 R B (matrixIndex ρ) i b
-  | .inr (.inl ρ) => X (VariableIndex2.n' ρ) - X (VariableIndex2.f670928 ρ) * X VariableIndex2.oneZero
+  | .inl (ρ, i, b) => X (VariableIndex2.n ρ i b) - X (VariableIndex2.multiIndexScalarVar ρ) * linearForm5 R B (matrixIndex ρ) i b
+  | .inr (.inl ρ) => X (VariableIndex2.n' ρ) - X (VariableIndex2.multiIndexScalarVar ρ) * X VariableIndex2.oneZero
   | .inr (.inr (.inl k)) =>
-    ![X VariableIndex2.energy - (∑ ρ : Fin d, X (VariableIndex2.f670928 ρ)) ^ e * X VariableIndex2.oneZero,
+    ![X VariableIndex2.energy - (∑ ρ : Fin d, X (VariableIndex2.multiIndexScalarVar ρ)) ^ e * X VariableIndex2.oneZero,
       X VariableIndex2.squareInterp - X VariableIndex2.energy * ∏ g : ControlIndex N q r₁, X (VariableIndex2.u g) ^ G g] k
   | .inr (.inr (.inr (.inl (g, i, b)))) =>
     C (M : R) ^ r₁ * linearForm5 R B g.1 i b - X (VariableIndex2.u g) ^ (g.2 i : ℕ) * X (VariableIndex2.y' g i b)

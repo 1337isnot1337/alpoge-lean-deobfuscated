@@ -98,12 +98,12 @@ theorem renaming_lift_restricted_perm (e : Equiv.Perm (RestrictedConfig I)) : Re
   ⟨fun ω => agree_off_replace_coords ω _, fun ω ω' h => agree_on_iff_restrict_eq.2 (by
     rw [restrict_lift_restricted_perm, restrict_lift_restricted_perm, agree_on_iff_restrict_eq.1 h])⟩
 
-theorem on_iff_of_relations_eq {Y : CoordIndex N} (hY : Y.On2 I) {a a' b b' : Config N} (ha : agreeOn I a a') (hb : agreeOn I b b') :
+theorem on_iff_of_relations_eq {Y : ConfigPartition N} (hY : Y.DependsOnlyOn I) {a a' b b' : Config N} (ha : agreeOn I a a') (hb : agreeOn I b b') :
     Y a b ↔ Y a' b' :=
   ⟨fun h => Y.trans (Y.symm (hY ha)) (Y.trans h (hY hb)),
     fun h => Y.trans (hY ha) (Y.trans h (Y.symm (hY hb)))⟩
 
-theorem move_preserves_support_and_count (hg : Renaming g I) {Y : CoordIndex N} (hY : Y.On2 I) : partitionEntropy I (Y.move g) = partitionEntropy I Y := by
+theorem move_preserves_support_and_count (hg : Renaming g I) {Y : ConfigPartition N} (hY : Y.DependsOnlyOn I) : partitionEntropy I (Y.move g) = partitionEntropy I Y := by
   set σ := restrictedPerm (renaming_symm hg)
   have key : ∀ a b, Y.move g (extend2 I a) (extend2 I b) ↔ Y (extend2 I (σ a)) (extend2 I (σ b)) :=
     fun a b => on_iff_of_relations_eq hY ((agreeOn I).symm (agree_on_extend_restricted_perm _ a))

@@ -1,7 +1,7 @@
 /- Reading edition
-Develops coordinates for cell centres, edge midpoints and boundary targets of a planar
-square grid, with Euclidean distance estimates comparing fine and coarse grids and a
-signed distance drop bound.
+Expresses planar grid cell centers, edge midpoints, and targets via point2, gridNode2,
+and mid. Bounds coarsened boundary error by 1/m, cell-center target distance from 1 by
+2/m, and for m ≥ 2 proves a signed distance drop of at least 1/m - 1/m^2.
 -/
 
 module
@@ -92,20 +92,20 @@ theorem mid_sub_coarse_mem_Icc (n : Fin (2 * m * h)) :
   rw [div_le_div_iff₀ (by positivity) hm]
   nlinarith
 
-def axisPoint (i : Fin 2) (x r : Fin g) : ImportedHeightTransferSite g := fun j => if j = i then x else r
+def axisPoint (i : Fin 2) (x r : Fin g) : GridCell g := fun j => if j = i then x else r
 
-@[simp] theorem selectedShiftedBase_self (i : Fin 2) (x r : Fin g) : axisPoint i x r i = x := ite_eq_left rfl
+@[simp] theorem axisPoint_self (i : Fin 2) (x r : Fin g) : axisPoint i x r i = x := ite_eq_left rfl
 
-@[simp] theorem selectedShiftedBase_rev (i : Fin 2) (x r : Fin g) : axisPoint i x r i.rev = r := by
+@[simp] theorem axisPoint_rev (i : Fin 2) (x r : Fin g) : axisPoint i x r i.rev = r := by
   fin_cases i <;> rfl
 
-theorem coarsen_selectedShiftedBase {a : ℕ} (i : Fin 2) (x r : Fin (a * h)) : leadingCoefficientSpace (axisPoint i x r) =
+theorem coarsenCell_axisPoint {a : ℕ} (i : Fin 2) (x r : Fin (a * h)) : coarsenCell (axisPoint i x r) =
     axisPoint i x.divNat r.divNat := by
   funext j
-  simp only [leadingCoefficientSpace, axisPoint]
+  simp only [coarsenCell, axisPoint]
   split_ifs <;> rfl
 
-theorem sum_eq_sum_selectedShiftedBase (i : Fin 2) (f : ImportedHeightTransferSite g → ℝ) : ∑ s, f s = ∑ r, ∑ x, f (axisPoint i x r) := by
+theorem sum_eq_sum_axisPoint (i : Fin 2) (f : GridCell g → ℝ) : ∑ s, f s = ∑ r, ∑ x, f (axisPoint i x r) := by
   rw [← Fintype.sum_prod_type']
   refine Fintype.sum_equiv ⟨fun s => (s i.rev, s i), fun p => axisPoint i p.2 p.1, fun s => ?_, fun p => ?_⟩ _ _
     fun s => congrArg f ?_
@@ -113,35 +113,35 @@ theorem sum_eq_sum_selectedShiftedBase (i : Fin 2) (f : ImportedHeightTransferSi
   · simp
   · funext j; fin_cases i <;> fin_cases j <;> rfl
 
-theorem cellCenter_eq_pointToModel (s : ImportedHeightTransferSite g) (i : Fin 2) : cellCenter s =
+theorem cellCenter_eq_pointToModel (s : GridCell g) (i : Fin 2) : cellCenter s =
     point2 i (mid g (s i)) (mid g (s i.rev)) := by
   ext j; fin_cases i <;> fin_cases j <;> rfl
 
 theorem edgeMidpoint_eq_pointToModel (e : GridEdge g) : edgeMidpoint e = point2 e.1 (gridNode2 g e.2.1) (mid g e.2.2) := rfl
 
-theorem edgeMidpoint_cellEdge_eq (s : ImportedHeightTransferSite g) (i : Fin 2) (b : Bool) :
+theorem edgeMidpoint_cellEdge_eq (s : GridCell g) (i : Fin 2) (b : Bool) :
     edgeMidpoint (cellEdge s (i, b)) = point2 i (gridNode2 g (if b then s i + 1 else s i)) (mid g (s i.rev)) := by
   cases b <;> rfl
 
-theorem abs_cellCenter_coord_le (s : ImportedHeightTransferSite g) (j : Fin 2) : |cellCenter s j| ≤ 2 := abs_mid_le_two (s j)
+theorem abs_cellCenter_coord_le (s : GridCell g) (j : Fin 2) : |cellCenter s j| ≤ 2 := abs_mid_le_two (s j)
 
 theorem abs_edgePoint_coord_le (e : GridEdge g) (j : Fin 2) : |edgeMidpoint e j| ≤ 2 :=
   abs_pointToModel_le_two _ (abs_gridNode_le_two (Nat.lt_succ_iff.1 e.2.1.2)) (abs_mid_le_two _) j
 
-theorem embed_target (α : ImportedHeightTransferSite (2 * m)) (i : Fin 2) (b : Bool) : extendedGridEmbedding (target α (i, b)) =
+theorem embed_target (α : GridCell (2 * m)) (i : Fin 2) (b : Bool) : extendedGridEmbedding (target α (i, b)) =
     point2 i ((α i : ℕ) / m - 1 + if b then 1 else -1) ((α i.rev : ℕ) / m - 1) := by
   have hm : (m : ℝ) ≠ 0 := by exact_mod_cast (show m ≠ 0 by have := (α i).pos; omega)
   ext j
   fin_cases i <;> fin_cases j <;> cases b <;> simp [extendedGridEmbedding, target, point2] <;> field_simp <;> ring
 
-theorem embedding_boundaryTarget_eq (e : Compatibility (2 * m)) :
+theorem embedding_boundaryTarget_eq (e : BoundaryIndex (2 * m)) :
     extendedGridEmbedding (boundaryTarget e) = point2 e.1 (if e.2.1 then 1 else -1) ((e.2.2 : ℕ) / m - 1) := by
   have hm : (m : ℝ) ≠ 0 := by exact_mod_cast (show m ≠ 0 by have := e.2.2.pos; omega)
   obtain ⟨i, b, r⟩ := e
   ext j
   fin_cases i <;> fin_cases j <;> cases b <;> simp [extendedGridEmbedding, boundaryTarget, point2] <;> field_simp <;> ring
 
-theorem edgeMidpoint_boundaryEdge_eq (e : Compatibility g) : edgeMidpoint (boundaryEdge e) =
+theorem edgeMidpoint_boundaryEdge_eq (e : BoundaryIndex g) : edgeMidpoint (boundaryEdge e) =
     point2 e.1 (if e.2.1 then 1 else -1) (mid g e.2.2) := by
   have hg : (g : ℝ) ≠ 0 := by exact_mod_cast e.2.2.pos.ne'
   obtain ⟨i, b, r⟩ := e
@@ -151,24 +151,24 @@ theorem edgeMidpoint_boundaryEdge_eq (e : Compatibility g) : edgeMidpoint (bound
   · simp only [boundaryEdge, gridNode2, ite_true, Fin.val_last, mul_div_cancel_right₀ _ hg]
     norm_num
 
-theorem dist_boundaryEdge_coarsen_le (e : Compatibility (2 * m * h)) : dist (edgeMidpoint (boundaryEdge e))
+theorem dist_boundaryEdge_coarsen_le (e : BoundaryIndex (2 * m * h)) : dist (edgeMidpoint (boundaryEdge e))
     (extendedGridEmbedding (boundaryTarget (coarsenBoundary e))) ≤ 1 / m := by
-  have hWitness := mid_sub_coarse_mem_Icc e.2.2
-  have hSignShiftEq : extendedGridEmbedding (boundaryTarget (coarsenBoundary e)) = point2 e.1 (if e.2.1 then 1 else -1)
+  have hMidOffset := mid_sub_coarse_mem_Icc e.2.2
+  have hTargetEq : extendedGridEmbedding (boundaryTarget (coarsenBoundary e)) = point2 e.1 (if e.2.1 then 1 else -1)
       ((e.2.2.divNat : ℕ) / m - 1) :=
     embedding_boundaryTarget_eq _
-  rw [edgeMidpoint_boundaryEdge_eq, hSignShiftEq]
+  rw [edgeMidpoint_boundaryEdge_eq, hTargetEq]
   refine (dist_pointToModel_le_add ..).trans ?_
-  rw [sub_self, abs_zero, zero_add, abs_of_nonneg hWitness.1]
-  exact hWitness.2
+  rw [sub_self, abs_zero, zero_add, abs_of_nonneg hMidOffset.1]
+  exact hMidOffset.2
 
-theorem abs_dist_cellCenter_target_sub_one_le2 (s : ImportedHeightTransferSite (2 * m * h)) (l : CellSide) :
-    |dist (cellCenter s) (extendedGridEmbedding (target (leadingCoefficientSpace s) l)) - 1| ≤ 2 / m := by
+theorem abs_dist_cellCenter_target_sub_one_le2 (s : GridCell (2 * m * h)) (l : CellSide) :
+    |dist (cellCenter s) (extendedGridEmbedding (target (coarsenCell s) l)) - 1| ≤ 2 / m := by
   obtain ⟨i, b⟩ := l
   have hu := mid_sub_coarse_mem_Icc (s i)
-  have hWitness := mid_sub_coarse_mem_Icc (s i.rev)
+  have hTransOffset := mid_sub_coarse_mem_Icc (s i.rev)
   rw [cellCenter_eq_pointToModel s i, embed_target]
-  simp only [leadingCoefficientSpace]
+  simp only [coarsenCell]
   generalize mid _ (s i) = x at *
   generalize mid _ (s i.rev) = y at *
   generalize (((s i).divNat : ℕ) : ℝ) / m - 1 = a at *
@@ -181,10 +181,10 @@ theorem abs_dist_cellCenter_target_sub_one_le2 (s : ImportedHeightTransferSite (
     rw [← hb, abs_sub_comm x]
     refine (abs_abs_sub_abs_le _ _).trans_eq ?_
     rw [show a + σ - x - σ = -(x - a) by ring, abs_neg, abs_of_nonneg hu.1]
-  rw [abs_of_nonneg hWitness.1] at h2
+  rw [abs_of_nonneg hTransOffset.1] at h2
   rw [abs_le] at h3 ⊢
   have h4 : (2 : ℝ) / m = 1 / m + 1 / m := by ring
-  constructor <;> linarith [hu.1, hu.2, hWitness.1, hWitness.2]
+  constructor <;> linarith [hu.1, hu.2, hTransOffset.1, hTransOffset.2]
 
 theorem signed_dist_drop_ge (hm : 2 ≤ m) (i : Fin 2) (b : Bool) (a : Fin (2 * m)) (r : Fin (2 * m * h)) :
     1 / m - 1 / m ^ 2 ≤ (if b then 1 else -1 : ℝ) *
@@ -193,16 +193,16 @@ theorem signed_dist_drop_ge (hm : 2 ≤ m) (i : Fin 2) (b : Bool) (a : Fin (2 * 
         dist (point2 i (gridNode2 (2 * m * h) ((a + 1) * h)) (mid (2 * m * h) r))
           (extendedGridEmbedding (target (axisPoint i a r.divNat) (i, b)))) := by
   have hh : 0 < h := Nat.pos_of_mul_pos_left r.pos
-  have hWitness := mid_sub_coarse_mem_Icc r
+  have hRowOffset := mid_sub_coarse_mem_Icc r
   have hm0 : (0 : ℝ) ≤ 1 / m := by positivity
   have hInvMLeHalf : (1 : ℝ) / m ≤ 1 / 2 := one_div_le_one_div_of_le two_pos (by exact_mod_cast hm)
-  rw [embed_target, gridNode_mul hh, gridNode_mul hh, selectedShiftedBase_self, selectedShiftedBase_rev,
+  rw [embed_target, gridNode_mul hh, gridNode_mul hh, axisPoint_self, axisPoint_rev,
       Nat.cast_succ, add_div, ← one_div_pow]
   generalize mid _ r = y at *
   generalize ((r.divNat : ℕ) : ℝ) / m - 1 = β at *
   generalize ((a : ℕ) : ℝ) / m = x
   generalize (1 : ℝ) / m = μ at *
-  have hsq : (y - β) ^ 2 ≤ μ ^ 2 := pow_le_pow_left₀ hWitness.1 hWitness.2 2
+  have hsq : (y - β) ^ 2 ≤ μ ^ 2 := pow_le_pow_left₀ hRowOffset.1 hRowOffset.2 2
   cases b
   · have e₁ : |x - 1 - (x - 1 + -1)| = 1 := by norm_num
     have e₂ : |x + μ - 1 - (x - 1 + -1)| = 1 + μ := by rw [abs_of_nonneg] <;> linarith

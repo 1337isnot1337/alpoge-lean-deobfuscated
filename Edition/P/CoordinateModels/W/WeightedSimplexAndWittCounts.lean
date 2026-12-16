@@ -146,9 +146,9 @@ private theorem ncard_bounded_finsupp_le {σ : Type} [Fintype σ] (n : ℕ) :
     (fun a ha => by simpa [Nat.lt_succ_iff] using ha) DFunLike.coe_injective.injOn (Finset.finite_toSet _)
   rwa [Set.ncard_coe_finset, Fintype.card_piFinset, Finset.prod_const, Finset.card_range, Finset.card_univ] at h
 
-def periodPoints2 (w τ : B → ℝ) (c N : ℝ) : Set (B →₀ ℕ) := {a | (fun β => a β / w β) ∈ weightedSimplex τ c N}
+def weightedSimplexLatticePoints (w τ : B → ℝ) (c N : ℝ) : Set (B →₀ ℕ) := {a | (fun β => a β / w β) ∈ weightedSimplex τ c N}
 
-theorem finite_weighted_region_indices {w : B → ℝ} (hw : ∀ β, 1 ≤ w β) (τ : B → ℝ) (c N : ℝ) : (periodPoints2 w τ c N).Finite := by
+theorem finite_weighted_region_indices {w : B → ℝ} (hw : ∀ β, 1 ≤ w β) (τ : B → ℝ) (c N : ℝ) : (weightedSimplexLatticePoints w τ c N).Finite := by
   obtain ⟨n, hn⟩ := Finite.exists_le fun β => ⌈N * w β⌉₊
   refine (finite_bounded_finsupp n).subset fun a ha β => le_trans ?_ (hn β)
   have h : (a β : ℝ) / w β ≤ N := (weightedSimplex_coord_bounds τ c N _ ha β).2
@@ -193,7 +193,7 @@ private theorem scaled_box_union_volume_eq_card {w : B → ℝ} (hw : ∀ β, 1 
   simp
 
 theorem scaled_volume_le_ncard_points {w τ : B → ℝ} (hw : ∀ β, 1 ≤ w β) (hτ : ∀ β, 0 ≤ τ β) (c N : ℝ) :
-    (∏ β, w β) * volume.real (weightedSimplex τ c N) ≤ (periodPoints2 w τ c N).ncard := by
+    (∏ β, w β) * volume.real (weightedSimplex τ c N) ≤ (weightedSimplexLatticePoints w τ c N).ncard := by
   have hw₀ : ∀ β, 0 < w β := fun β => one_pos.trans_le (hw β)
   have hfin := finite_weighted_region_indices hw τ c N
   rw [Set.ncard_eq_toFinset_card _ hfin, ← scaled_box_union_volume_eq_card hw]
@@ -202,7 +202,7 @@ theorem scaled_volume_le_ncard_points {w τ : B → ℝ} (hw : ∀ β, 1 ≤ w �
     have ha : ∀ β, (a β : ℝ) ≤ x β * w β ∧ x β * w β < a β + 1 := fun β =>
       ⟨Nat.floor_le (mul_nonneg (hx.1 β) (hw₀ β).le), Nat.lt_floor_add_one _⟩
     have hle : ∀ β, (a β : ℝ) / w β ≤ x β := fun β => (div_le_iff₀ (hw₀ β)).mpr (ha β).1
-    have hmem : a ∈ periodPoints2 w τ c N :=
+    have hmem : a ∈ weightedSimplexLatticePoints w τ c N :=
       ⟨fun β => div_nonneg (Nat.cast_nonneg _) (hw₀ β).le,
         (Finset.sum_le_sum fun β _ => hle β).trans_lt hx.2.1,
         (Finset.sum_le_sum fun β _ => mul_le_mul_of_nonneg_left (hle β) (hτ β)).trans hx.2.2⟩
@@ -210,14 +210,14 @@ theorem scaled_volume_le_ncard_points {w τ : B → ℝ} (hw : ∀ β, 1 ≤ w �
   · exact (measure_biUnion_lt_top (Finset.finite_toSet _) fun a _ => (volume_box_ne_top w a).lt_top).ne
 
 theorem ncard_points_le_scaled_volume {w τ : B → ℝ} (hw : ∀ β, 1 ≤ w β) (hτ : ∀ β, 0 ≤ τ β ∧ τ β ≤ 1) (c N : ℝ) :
-    ((periodPoints2 w τ c N).ncard : ℝ) ≤ (∏ β, w β) * volume.real (weightedSimplex τ (c + Fintype.card B) (N + Fintype.card B)) := by
+    ((weightedSimplexLatticePoints w τ c N).ncard : ℝ) ≤ (∏ β, w β) * volume.real (weightedSimplex τ (c + Fintype.card B) (N + Fintype.card B)) := by
   have hw₀ : ∀ β, 0 < w β := fun β => one_pos.trans_le (hw β)
   have hfin := finite_weighted_region_indices hw τ c N
   rw [Set.ncard_eq_toFinset_card _ hfin, ← scaled_box_union_volume_eq_card hw]
   refine mul_le_mul_of_nonneg_left (measureReal_mono ?_ (volume_weightedSimplex_ne_top _ _ _))
     (Finset.prod_nonneg fun β _ => (hw₀ β).le)
   refine Set.iUnion₂_subset fun a ha x hx => ?_
-  have hmem : a ∈ periodPoints2 w τ c N := hfin.mem_toFinset.mp ha
+  have hmem : a ∈ weightedSimplexLatticePoints w τ c N := hfin.mem_toFinset.mp ha
   have hle : ∀ β, x β ≤ a β / w β + 1 := fun β => by
     have h₁ : x β < (a β + 1) / w β := (hx β trivial).2
     have h₂ : 1 / w β ≤ 1 := (div_le_one (hw₀ β)).mpr (hw β)

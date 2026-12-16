@@ -30,7 +30,7 @@ theorem assemble_powered_bound : PoweredBoundAssembly := by
     exact Finset.sum_nonneg fun ℓ _ => mul_nonneg (Real.log_natCast_nonneg _) ENNReal.toReal_nonneg
   · rw [hsum, Finset.sum_mul]
     unfold ArithmeticModel2.relativeHeightAwayFrom
-    calc _ ≤ ∑ ℓ ∈ (EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction (Algebra.norm ℤ a).natAbs).erase q,
+    calc _ ≤ ∑ ℓ ∈ (GrowthScaleModels.AdmissibleModelData.primeFactorFinset (Algebra.norm ℤ a).natAbs).erase q,
             Real.log ℓ * ((padicValInt ℓ (Algebra.norm ℤ a) : ℝ) / Module.finrank ℚ A.F) * ValuedLattice.rel U U' := by
           refine Finset.sum_le_sum fun ℓ _ => ?_
           rw [mul_assoc]

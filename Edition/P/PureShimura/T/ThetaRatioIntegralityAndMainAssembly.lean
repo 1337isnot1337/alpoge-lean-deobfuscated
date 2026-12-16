@@ -42,7 +42,7 @@ theorem norm2 (hRelation3 : ModPFrobenius.TaggedIndex m V p) (i : Fin (C.r 3)) :
   obtain ⟨j, f, a, e⟩ := (d.2.2 3 m.Γ exists_denom t.is.1.level2).1 h
   obtain ⟨-, _, _, _, -, g⟩ := hRelation3
   exact d.1.2 ⟨j, f, g.inv2 (m.mem_integral_iff.1 a).1 (m.mem_integral_iff.1 a).2, e⟩
-theorem uniform_period_consequence2 (binaryEncode : ModPFrobenius.totalVGram) (hRelation3 : ModPFrobenius.TaggedIndex m V p) {σ u Φ Ψ} (lv : FrobeniusData M) (L : isBoundedMeasurable2.GradingRep (D' := D) o 1 M B) (q : m.logT B) (hSigmaZeta3 : σ (C.ζ 3) = C.ζ 3)
+theorem uniform_period_consequence2 (binaryEncode : ModPFrobenius.totalVGram) (hRelation3 : ModPFrobenius.TaggedIndex m V p) {σ u Φ Ψ} (lv : IsPositiveMultipleOfThree M) (L : isBoundedMeasurable2.GradingRep (D' := D) o 1 M B) (q : m.logT B) (hSigmaZeta3 : σ (C.ζ 3) = C.ζ 3)
     (mk : C.GaloisCompatibleData σ y y' u) (cg : sameValueAt (3 * M) (u (3 * M)) 1) (hPhi13 : T.IsFrobeniusMatrix σ Φ) (mv : ∀ x x' w, C.GaloisCompatibleData σ (isBoundedMeasurable2.point2 o 1 x) (isBoundedMeasurable2.point2 o 1 x') w →
       sameValueAt (3 * M) (w (3 * M)) 1 → (∀ i, T.ev x' (m.z i) = σ (T.ev x (m.z i))) → T.SingleStepContraction σ Φ B x x')
     (st : ∀ f ∈ m.B V B, Φ f ∈ m.B V B ∧ ∀ w, m.IsAdaptedValuation2 V w → w.valuation (T.ι (Φ f - f)) < 1) (pt : m.CoordinateFamily V x) (act : W.GroupAction2 σ u Ψ)
@@ -63,7 +63,7 @@ theorem uniform_period_consequence2 (binaryEncode : ModPFrobenius.totalVGram) (h
   obtain ⟨j, f, hf, d, e⟩ := (hLevelSpec2 b).1 hb
   have d' := hPhi13.2.1 j f d
   obtain ⟨b', e'⟩ := exists_dehomogenized_preimage ψ ((zeta_ne_zero_iff_coord_ne_zero t).1 n) d'
-  have hTripleLevel : FrobeniusData (3 * M) := ⟨Nat.mul_pos three_pos lv.1, dvd_mul_right _ _⟩
+  have hTripleLevel : IsPositiveMultipleOfThree (3 * M) := ⟨Nat.mul_pos three_pos lv.1, dvd_mul_right _ _⟩
   obtain ⟨b', rfl⟩ := Ψ.surjective b'
   have hActionLevel := (act.lv _ hTripleLevel b').2 ((act.lv _ hTripleLevel b').1.1 (invariantSubring_mono_of_dvd (dvd_mul_left _ _) ((hLevelSpec2 _).2 ⟨j, _, (st f hf).1, d', e'⟩).1))
   obtain rfl : b = b' := by
@@ -119,7 +119,7 @@ theorem thetaPowerProducts (full_model_reduction_of_tower : isBoundedMeasurable2
     fun p hp n => by
       have := mt (fun h : p ∣ _ => (h.mul_left N).trans hScaleDivisibility) n
       rwa [hp.dvd_mul, hp.dvd_mul, hp.dvd_mul (m := N₁), hp.dvd_mul (m := N₃), not_or, not_or, not_or, not_or] at this
-  have hTripleSquareLevel : ∀ d, 0 < d → FrobeniusData (3 * d ^ 2) := fun d h => ⟨by positivity, dvd_mul_right _ _⟩
+  have hTripleSquareLevel : ∀ d, 0 < d → IsPositiveMultipleOfThree (3 * d ^ 2) := fun d h => ⟨by positivity, dvd_mul_right _ _⟩
   refine ⟨s, l, H, μ, N₀, K, W, sh, (dvd_mul_right _ _).trans hScaleDivisibility, le.1.1, A, fun p hp n v d hd => ?_, hIgnore, fun p hp n v r m₀ δ hDelta => ?_⟩ <;>
     obtain ⟨⟨p0, p1, p2⟩, hPrimeBound, hPrimeSpec⟩ := nd p hp n
   · obtain ⟨B, L, q, u⟩ := b.2.2.2.2 _ (hTripleSquareLevel d hd.1).1 (hTripleSquareLevel d hd.1).2
@@ -131,7 +131,7 @@ theorem thetaPowerProducts (full_model_reduction_of_tower : isBoundedMeasurable2
   have hThreeCoprimeP := (hp.coprime_iff_not_dvd.2 hPNotDvdThree).symm
   have intervalProjection2 : ∀ (M : ℕ) B, M.Coprime p → isBoundedMeasurable2.GradingRep (D' := D) o 1 M B → m.logT B → m.EtaleIdentityChart v.V B := fun M B c L q =>
     hDelta.bigraded_power_criterion.intervalProjection2 M B c q.le fun g γ h e => (L g).2 ⟨γ, h, by simpa using e⟩
-  have et' : ∀ M, FrobeniusData M → M.Coprime p → W.EtaleIdentityChart v.V.toSubring M := fun M lv c =>
+  have et' : ∀ M, IsPositiveMultipleOfThree M → M.Coprime p → W.EtaleIdentityChart v.V.toSubring M := fun M lv c =>
     let ⟨_, L, q, _⟩ := b.2.2.2.2 M lv.1 lv.2; a3 _ M _ lv (valuation_natCast_eq_one_of_not_dvd5 hp v.lt n) L (intervalProjection2 M _ c L q)
   have pr : ∀ a ∈ K, a ∈ v.V → ∃ z : ℤ, (a - z) / p ∈ v.V := fun a h k => (exists_int_close_of_frobenius_fixed hp v.lt k (hDelta.one a h k)).imp fun z =>
     un p hp n _ v.lt _ (sub_mem h (intCast_mem K z))

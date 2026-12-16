@@ -32,7 +32,7 @@ import P.Arithmetic.T.TowerHeightBoundAssembly
 
 namespace ArithmeticCore.FixedDegree2
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem fixed_degree_abc_ingredients : FixedDegreeAbcSteps where
   generic2 := localized_universal_holds
   algebra := cleared_denominator_bound
   wide := general_bound_polynomial_exponent
@@ -59,9 +59,9 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   step := height_estimate_of_lifting_data
   sectionFamily_exists := tower_height_bound3
 
-theorem side_bound : SmallTangentRelationExists := side_bound_of_proofs slope_one_ingredients
+theorem side_bound : SmallTangentRelationExists := side_bound_of_proofs fixed_degree_abc_ingredients
 
-theorem fixedDegreeProof : sourceAbcRelativeFixedDegree := relative_fixed_degree_abc_of_proofs slope_one_ingredients
+theorem fixedDegreeProof : sourceAbcRelativeFixedDegree := relative_fixed_degree_abc_of_proofs fixed_degree_abc_ingredients
 
 theorem importedSharpFixedDegreeProof : SharpInequalityFixedDegree2 := absolute_degree_abc_of_relative_degree_abc fixedDegreeProof
 

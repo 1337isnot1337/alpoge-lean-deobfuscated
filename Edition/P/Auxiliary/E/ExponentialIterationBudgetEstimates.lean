@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that an explicit power of two satisfies the iteration resource bounds and extracts a
-remaining exponent sufficient for a strict size inequality.
+For I ≥ 1 and (c+3)(2c+2d+20) ≤ a, z = 2^((c+3)I) meets the decode budget. If c+f
+≤ a, α ≥ 3, y ≥ 1 and α²y 2^(aI) ≤ 2^T′, splits T′ = s+fI with c^I(2αy) < 2^s.
 -/
 
 module
@@ -19,13 +19,13 @@ set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-structure TranscendenceBasisAlgSize (c d a I z : ℕ) : Prop where
+structure DecodeBudgetBounds (c d a I z : ℕ) : Prop where
   two : 2 ≤ z
   load : ∀ α ≤ 2 ^ I, c ^ I * (α + 2) ≤ z
   arity : 2 ^ I ≤ z
   index : c * I * (d * 2) * z ≤ 2 ^ (a * I)
   cells : c ^ (I + 1) * (d * 2) * (z + z ^ c) ≤ 2 ^ (a * I)
-  activeBoolBitCount : c * 2 ^ I * z ≤ 2 ^ (a * I)
+  scaled_arity : c * 2 ^ I * z ≤ 2 ^ (a * I)
   tags : d * (d * 2) * z ≤ 2 ^ (a * I)
   last : c ^ I * (z + z ^ c) + 1 + d * (2 * z) + z ^ 2 ≤ 2 ^ (a * I)
 
@@ -34,7 +34,7 @@ lemma pow_le_two_pow_mul (c I : ℕ) : c ^ I ≤ 2 ^ (c * I) := by
   exact Nat.pow_le_pow_left Nat.lt_two_pow_self.le _
 
 lemma intermediate_bounds_of_final_bound {c d a I : ℕ} (hI : 1 ≤ I) (ha : (c + 3) * (2 * c + 2 * d + 20) ≤ a) :
-    TranscendenceBasisAlgSize c d a I (2 ^ ((c + 3) * I)) := by
+    DecodeBudgetBounds c d a I (2 ^ ((c + 3) * I)) := by
   obtain ⟨z, hz⟩ : ∃ z, z = 2 ^ ((c + 3) * I) := ⟨_, rfl⟩
   have e : (c + 3) * I = c * I + 3 * I := add_mul ..
   have hTwoPowLe : 2 ^ I ≤ z ^ 1 := by rw [pow_one, hz]; exact two_pow_mono (by omega)

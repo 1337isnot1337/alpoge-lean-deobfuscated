@@ -21,8 +21,8 @@ theorem rel_rayCut_eq_across_realizations (ρ : RankRealization r) (ρ' : RankRe
     (hx : ∀ i, IsAdmissible I (x i))
     (b : ι → ℝ) : ρ'.M.rel ((span2 v fun i => pathRayCut ρ' (x i) 0 (b i)) ⊔ pow σ (baseKernel ρ'))
       (pow σ (baseKernel ρ')) =
-      ρ.M.rel ((span2 v fun i => cutSubspace ρ (x i) 0 (b i)) ⊔ pow σ (ρ.K ⟨PartitionPath.topPath, 0⟩))
-        (pow σ (ρ.K ⟨PartitionPath.topPath, 0⟩)) := by
+      ρ.M.rel ((span2 v fun i => cutSubspace ρ (x i) 0 (b i)) ⊔ pow σ (ρ.K ⟨PartitionPath.zeroPath, 0⟩))
+        (pow σ (ρ.K ⟨PartitionPath.zeroPath, 0⟩)) := by
   let hom {C C' : Type} (f : C → C') : Tag C →o Tag C' :=
     ⟨Tag.map f, fun _ _ h => ⟨congrArg f h.1, h.2⟩⟩
   let val := hom (Subtype.val (p := IsAdmissible I))
@@ -42,7 +42,7 @@ theorem dim_filtration_span_eq_rayCutRank {ρ : RankRealization r} (m : StepReal
       rayCutRank ρ' (v.map (↑)) x β₀ β := by
   simp only [m.step _ (hx _).1]
   rw [dim_columnSpan_eq_rel m.W le_sup_right v (fun i => le_ray_cut ρ _ _ _ _) fun i => by
-    simpa only [scaled_path_zero] using rayCut_le_sup_at_zero ρ ⟨PartitionPath.topPath, 0⟩ (shift3 (x i)) 0 (β - β₀ i),
+    simpa only [scaled_path_zero] using rayCut_le_sup_at_zero ρ ⟨PartitionPath.zeroPath, 0⟩ (shift3 (x i)) 0 (β - β₀ i),
     rayCutRank, tensorPowBinomTerm, rel_rayCut_eq_across_realizations ρ ρ' _ hx]
 
 end AuxiliaryTheory.PlanarValuation.PathDensity

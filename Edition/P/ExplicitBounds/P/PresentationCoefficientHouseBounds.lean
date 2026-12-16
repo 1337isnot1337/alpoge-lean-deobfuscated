@@ -146,13 +146,13 @@ theorem polynomial_norm_le_twice_coeff_bound {t : ℕ} (hN : 2 ≤ N) (B : Fin q
         zero_le_one
       hOneLeFactorial hD1 hOneLeKappaTwentySucc hH hM1 hOneLeExpHeightMZero
   rcases x with ⟨ρ, i, b⟩ | ρ | k | ⟨g, i, b⟩ | k
-  · show coeffHouseSum (X (MultiIndexPresentationVariable.n ρ i b) - X (MultiIndexPresentationVariable.f670928 ρ) *
+  · show coeffHouseSum (X (MultiIndexPresentationVariable.n ρ i b) - X (MultiIndexPresentationVariable.multiIndexScaleVar ρ) *
       matrixRowLinearForm2 (𝓞 F) B (matrixIndex ρ) i b : MvPolynomial
       (MultiIndexPresentationVariable N q d (importedKappa5 N t)) (𝓞 F)) ≤ _
     have hb := WeightBudget.coeff_norm_sub_le_of_le (coeffHouseSum_X_le (F := F) (MultiIndexPresentationVariable.n ρ i b :
         MultiIndexPresentationVariable N q
         d (importedKappa5 N t)))
-      (WeightBudget.coeff_norm_mul_le_of_le (coeffHouseSum_X_le (F := F) (MultiIndexPresentationVariable.f670928 ρ :
+      (WeightBudget.coeff_norm_mul_le_of_le (coeffHouseSum_X_le (F := F) (MultiIndexPresentationVariable.multiIndexScaleVar ρ :
           MultiIndexPresentationVariable N q d (importedKappa5 N
           t)))
         (linear_form_norm_le_mul_house_bound (d := d) (r₁ := importedKappa5 N t) B (matrixIndex ρ) i b))
@@ -160,14 +160,14 @@ theorem polynomial_norm_le_twice_coeff_bound {t : ℕ} (hN : 2 ≤ N) (B : Fin q
         zero_le_one
       zero_le_one hNLeFactorial hD1 hOneLeKappaTwentySucc le_rfl hM1 hOneLeExpHeightMZero
     exact hb.trans (by nlinarith)
-  · show coeffHouseSum (X (MultiIndexPresentationVariable.n' ρ) - X (MultiIndexPresentationVariable.f670928 ρ) *
+  · show coeffHouseSum (X (MultiIndexPresentationVariable.n' ρ) - X (MultiIndexPresentationVariable.multiIndexScaleVar ρ) *
       X MultiIndexPresentationVariable.firstSingleton : MvPolynomial (MultiIndexPresentationVariable N q d
       (importedKappa5 N
       t)) (𝓞 F)) ≤ _
     have hb := WeightBudget.coeff_norm_sub_le_of_le (coeffHouseSum_X_le (F := F) (MultiIndexPresentationVariable.n' ρ :
         MultiIndexPresentationVariable N q d
         (importedKappa5 N t)))
-      (WeightBudget.coeff_norm_mul_le_of_le (coeffHouseSum_X_le (F := F) (MultiIndexPresentationVariable.f670928 ρ :
+      (WeightBudget.coeff_norm_mul_le_of_le (coeffHouseSum_X_le (F := F) (MultiIndexPresentationVariable.multiIndexScaleVar ρ :
           MultiIndexPresentationVariable N q d (importedKappa5 N
           t)))
         (coeffHouseSum_X_le (F := F) (MultiIndexPresentationVariable.firstSingleton :
@@ -175,10 +175,10 @@ theorem polynomial_norm_le_twice_coeff_bound {t : ℕ} (hN : 2 ≤ N) (B : Fin q
     exact hb.trans (by nlinarith)
   · fin_cases k
     · show coeffHouseSum (X MultiIndexPresentationVariable.energy - (∑ ρ : Fin d,
-        X (MultiIndexPresentationVariable.f670928 ρ)) ^ importedKappa13 N q d t *
+        X (MultiIndexPresentationVariable.multiIndexScaleVar ρ)) ^ importedKappa13 N q d t *
         X MultiIndexPresentationVariable.firstSingleton :
         MvPolynomial (MultiIndexPresentationVariable N q d (importedKappa5 N t)) (𝓞 F)) ≤ _
-      have hs : coeffHouseSum (∑ ρ : Fin d, X (MultiIndexPresentationVariable.f670928 ρ) :
+      have hs : coeffHouseSum (∑ ρ : Fin d, X (MultiIndexPresentationVariable.multiIndexScaleVar ρ) :
           MvPolynomial (MultiIndexPresentationVariable N q d (importedKappa5 N t)) (𝓞
           F)) ≤ d :=
         (coeffHouseSum_sum_le _ _).trans ((Finset.sum_le_sum fun ρ _ => coeffHouseSum_X_le _).trans (by

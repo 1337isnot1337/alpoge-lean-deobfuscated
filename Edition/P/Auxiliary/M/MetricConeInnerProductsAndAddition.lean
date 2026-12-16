@@ -1,7 +1,7 @@
 /- Reading edition
-Derives inner product estimates, scaling and midpoint addition laws, projection and
-barycenter identities, and distance monotonicity along common translations in metric
-cones.
+Develops MetricCone pairing2 and box addition ⊞₂, proving scaling and Cauchy-Schwarz
+in metric cones and geodesic convexity, projection, barycenter, Busemann slope, and
+translation-monotonicity results in complete CAT(0) metric cones.
 -/
 
 module
@@ -50,9 +50,9 @@ theorem inner_isometry_of_map_zero {Y : Type*} [MetricSpace Y] [MetricCone Y] {f
     pairing2 (f x) (f y) = pairing2 x y := by simp only [pairing2, norm2, ← h0, hf.dist_eq]
 end Metric
 theorem inner_smul_smul (a b : ℝ≥0) (x y : X) : pairing2 (a • x) (b • y) = a * b * pairing2 x y := MetricCone2.inner_smul_smul a b x y
-theorem inner_box_left_of_compatible (z x y : X) : pairing2 z x + pairing2 z y ≤ pairing2 z (x ⊞₂ y) := MetricCone2.inner_box_left_of_compatible z x y
+theorem inner_add_le_inner_box (z x y : X) : pairing2 z x + pairing2 z y ≤ pairing2 z (x ⊞₂ y) := MetricCone2.inner_add_le_inner_box z x y
 theorem normOf_box_sq (x y : X) : norm2 (x ⊞₂ y) ^ 2 = norm2 x ^ 2 + norm2 y ^ 2 + 2 * pairing2 x y := MetricCone2.normOf_box_sq x y
-theorem dist_box_eq_of_compatible (x y x' y' : X) : dist (x ⊞₂ y) (x' ⊞₂ y') ≤ dist x x' + dist y y' := MetricCone2.dist_box_eq_of_compatible x y x' y'
+theorem dist_box_le_add_dist (x y x' y' : X) : dist (x ⊞₂ y) (x' ⊞₂ y') ≤ dist x x' + dist y y' := MetricCone2.dist_box_le_add_dist x y x' y'
 theorem dist_self_box (x y : X) : dist x (x ⊞₂ y) = norm2 y := MetricCone2.dist_self_box x y
 theorem inner_four_point_le (x x' y y' : X) : pairing2 x y - pairing2 x' y - pairing2 x y' + pairing2 x' y' ≤ dist x x' * dist y y' := MetricCone2.inner_four_point_le x x' y y'
 theorem FlatSubcone.box_assoc2 {K : Set X} (h : FlatSubcone K) {x y z : X} (hx : x ∈ K) (hy : y ∈ K) (hz : z ∈ K) :
@@ -90,7 +90,7 @@ theorem convex_of_smul_box_mem {K : Set X} (hs : ∀ (a : ℝ≥0), ∀ x ∈ K,
   rw [geodesic_eq_smul_box x y ht]; exact hb _ (hs _ _ hx) _ (hs _ _ hy)
 theorem box_mem_of_convex_smul {K : Set X} (h : CompleteCATZeroSpace.isGeodesicConvex K) (hs : ∀ (a : ℝ≥0), ∀ x ∈ K, a • x ∈ K) {x y : X}
     (hx : x ∈ K) (hy : y ∈ K) : x ⊞₂ y ∈ K := hs _ _ (h x hx y hy _ (by norm_num))
-theorem inner_proj_cone {K : Set X} (h : CompleteCATZeroSpace.ClosedConvexSet K) (hs : ∀ (a : ℝ≥0), ∀ x ∈ K, a • x ∈ K) (z : X) :
+theorem inner_proj_cone {K : Set X} (h : CompleteCATZeroSpace.NonemptyClosedConvexSet K) (hs : ∀ (a : ℝ≥0), ∀ x ∈ K, a • x ∈ K) (z : X) :
     pairing2 z (CompleteCATZeroSpace.proj K z) = norm2 (CompleteCATZeroSpace.proj K z) ^ 2 ∧ ∀ u ∈ K, pairing2 z u ≤ pairing2 (CompleteCATZeroSpace.proj K z) u :=
   MetricCone2.inner_proj_cone h hs z
 theorem inner_barycenter_bounds [Nonempty X] {ι : Type*} (s : Finset ι) (w : ι → ℝ) (x : ι → X) (h0 : ∀ i ∈ s, 0 ≤ w i)

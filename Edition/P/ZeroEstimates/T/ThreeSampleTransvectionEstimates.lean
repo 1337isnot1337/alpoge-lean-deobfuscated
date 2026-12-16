@@ -27,7 +27,7 @@ noncomputable section
 namespace ZeroEstimates.Field.Quantitative2
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZeroEstimates.Field
 
-attribute [-instance] AuxiliaryTheory.EffectiveMixedShimuraModelForm.instFactPrimeValNat_p
+attribute [-instance] AuxiliaryTheory.GrowthScaleModels.instFactPrimeValNat_p
 
 set_option maxHeartbeats 800000
 

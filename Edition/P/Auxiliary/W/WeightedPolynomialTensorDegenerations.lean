@@ -1,6 +1,6 @@
 /- Reading edition
-Defines weighted tensor degenerations using local integer polynomials and proves
-preservation under tensor powers, restricted pullbacks, renaming, and weight truncation.
+Characterizes IntDegeneratesWith by X^e * q, defines WeightedDegeneration with power,
+pullback and rename closure, and truncates below constant w to IntDegeneratesWith.
 -/
 
 module
@@ -48,22 +48,22 @@ theorem IntDegeneratesWith.ne_zero_of_ne_zero {A : ∀ v, X v → Y v → Polyno
   exact h0 (funext fun x => by simpa using (h x e le_rfl).symm)
 
 theorem polynomial_local_apply_tensor_pow (A : ∀ v, X v → Y v → Polynomial ℤ) (T : (∀ v, Y v) → ℚ) (n : ℕ) (x : ∀ v, Fin n → X v) :
-    polynomialLocalApply (fun v (a : Fin n → X v) (b : Fin n → Y v) => ∏ i, A v (a i) (b i)) (scale2 n T) x =
+    polynomialLocalApply (fun v (a : Fin n → X v) (b : Fin n → Y v) => ∏ i, A v (a i) (b i)) (tensorPow n T) x =
       ∏ i, polynomialLocalApply A T fun v => x v i := by
   simp only [polynomialLocalApply, Fintype.prod_sum]
   refine Fintype.sum_equiv (Equiv.piComm fun v (_ : Fin n) => Y v) _ _ fun z => ?_
-  simp only [scale2, Polynomial.map_prod, map_prod, prod_mul_distrib]
+  simp only [tensorPow, Polynomial.map_prod, map_prod, prod_mul_distrib]
   rw [prod_comm]
   rfl
 
-theorem IntDegeneratesWith.scale2 {A : ∀ v, X v → Y v → Polynomial ℤ} {e : ℕ} {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ}
+theorem IntDegeneratesWith.tensorPow {A : ∀ v, X v → Y v → Polynomial ℤ} {e : ℕ} {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ}
     (h : IntDegeneratesWith A e S T) (n : ℕ) :
-    IntDegeneratesWith (fun v (a : Fin n → X v) (b : Fin n → Y v) => ∏ i, A v (a i) (b i)) (e * n) (scale2 n S) (scale2 n T) := by
+    IntDegeneratesWith (fun v (a : Fin n → X v) (b : Fin n → Y v) => ∏ i, A v (a i) (b i)) (e * n) (tensorPow n S) (tensorPow n T) := by
   rw [degeneration_iff_factorization] at h ⊢
   choose q hq h0 using h
   refine fun x => ⟨∏ i, q fun v => x v i, ?_, ?_⟩
   · simp only [polynomial_local_apply_tensor_pow, hq, prod_mul_distrib, prod_const, card_univ, Fintype.card_fin, pow_mul]
-  · simp only [Polynomial.coeff_zero_prod, h0, AuxiliaryTheory.scale2]
+  · simp only [Polynomial.coeff_zero_prod, h0, AuxiliaryTheory.tensorPow]
 
 def WeightedDegeneration (S : (∀ v, X v) → ℚ) (ws : (∀ v, X v) → ℝ) (T : (∀ v, Y v) → ℚ) (wt : (∀ v, Y v) → ℝ) : Prop :=
   ∃ (A : ∀ v, X v → Y v → Polynomial ℤ) (e : ℕ), IntDegeneratesWith A e S T ∧
@@ -87,14 +87,14 @@ theorem refl2 (T : (∀ v, Y v) → ℚ) (wt : (∀ v, Y v) → ℝ) : WeightedD
       rw [prod_eq_zero (mem_univ v) (by simp [hWitness.symm]), zero_mul]
   · rw [show x = z from funext fun v => by simpa using hA v]
 
-theorem scale2 (h : WeightedDegeneration S ws T wt) (n : ℕ) :
-    WeightedDegeneration (scale2 n S) (fun x => ∑ i, ws fun v => x v i) (scale2 n T) fun z => ∑ i, wt fun v => z v i := by
+theorem tensorPow (h : WeightedDegeneration S ws T wt) (n : ℕ) :
+    WeightedDegeneration (tensorPow n S) (fun x => ∑ i, ws fun v => x v i) (tensorPow n T) fun z => ∑ i, wt fun v => z v i := by
   obtain ⟨A, e, hA, hw⟩ := h
-  exact ⟨_, _, hA.scale2 n, fun x z hz hx => sum_le_sum fun i _ =>
+  exact ⟨_, _, hA.tensorPow n, fun x z hz hx => sum_le_sum fun i _ =>
     hw _ _ (prod_ne_zero_iff.1 hz i (mem_univ i)) fun v => prod_ne_zero_iff.1 (hx v) i (mem_univ i)⟩
 
 theorem comap2 (h : WeightedDegeneration S ws T wt) (f : ∀ v, Z v → X v) (p : ∀ v, Z v → Prop) {R : (∀ v, Z v) → ℚ} {wr : (∀ v, Z v) → ℝ}
-    (hR : ∀ x, (∀ v, p v (x v)) → R x = S fun v => f v (x v)) (hSizePos2 : ∀ x, ¬(∀ v, p v (x v)) → R x = 0)
+    (hR : ∀ x, (∀ v, p v (x v)) → R x = S fun v => f v (x v)) (hRZero : ∀ x, ¬(∀ v, p v (x v)) → R x = 0)
     (hr : ∀ x, (∀ v, p v (x v)) → wr x ≤ ws fun v => f v (x v)) : WeightedDegeneration R wr T wt := by
   classical
   obtain ⟨A, e, hA, hw⟩ := h
@@ -103,7 +103,7 @@ theorem comap2 (h : WeightedDegeneration S ws T wt) (f : ∀ v, Z v → X v) (p 
     intro x
     by_cases hp : ∀ v, p v (x v)
     · simpa only [polynomialLocalApply, hp, ite_true, hR x hp] using hA fun v => f v (x v)
-    · refine ⟨0, ?_, by simp [hSizePos2 x hp]⟩
+    · refine ⟨0, ?_, by simp [hRZero x hp]⟩
       obtain ⟨v, hWitness⟩ := not_forall.1 hp
       rw [mul_zero]
       exact sum_eq_zero fun z _ => by rw [prod_eq_zero (mem_univ v) (by simp [hWitness]), zero_mul]

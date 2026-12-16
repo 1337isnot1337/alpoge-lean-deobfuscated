@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs a layered wiring from an injective tag assignment by inverting a node-tagging
-map, then verifies source uniqueness, layer assignments, layer counting bounds, validity
-and the resulting value formula.
+Builds buildWiring by inverting nodeTag. Under IsTagAssignment and
+IsTaggedContraction, characterizes layerOf, proves val E w = v (w ∘ ν), and proves
+IsValid assuming card 𝓛.BoxRow <= 2 ^ 𝓛.T and per-layer primary-tag weight balance.
 -/
 
 module
@@ -23,23 +23,23 @@ attribute [local instance] Val.empty2
 namespace WiringConstruction
 variable {𝓛 : LayeredLayout} {ExtraInput AuxIndex3 : Type}
 
-abbrev Support2 (𝓛 : LayeredLayout) := BinaryVector 𝓛.T × (𝓛.Cell2 ⊕ Fin 𝓛.layoutScale)
-abbrev RadiusVectorIndex (𝓛 : LayeredLayout) := BinaryVector 𝓛.T × Fin 𝓛.firstRadius
+abbrev Support2 (𝓛 : LayeredLayout) := BinaryVector 𝓛.T × (𝓛.Cell2 ⊕ Fin 𝓛.externalWireCount)
+abbrev RadiusVectorIndex (𝓛 : LayeredLayout) := BinaryVector 𝓛.T × Fin 𝓛.internalWireCount
 
 structure IsTagAssignment {GateIndex BoxRow I : Type} (tg : GateIndex → BoxRow → Option (ExtraInput ⊕ AuxIndex3 × Bool)) (vertexAtPlace : I → Option AuxIndex3) : Prop where
   inj : ∀ i i' t, vertexAtPlace i = some t → vertexAtPlace i' = some t → i = i'
   used : ∀ t, (∃ i, vertexAtPlace i = some t) ↔ ∃ j s, tg j s = some (.inr (t, true))
 
 variable (ν : ExtraInput ≃ Support2 𝓛) (vertexAtPlace : RadiusVectorIndex 𝓛 → Option AuxIndex3)
-def nodeTag (n : 𝓛.IsPlaneNorm) : Option (ExtraInput ⊕ AuxIndex3 × Bool) :=
+def nodeTag (n : 𝓛.LayerNode) : Option (ExtraInput ⊕ AuxIndex3 × Bool) :=
   n.2.elim (fun q => some (.inl (ν.symm (n.1, .inl q)))) (Sum.elim
     (fun r => (vertexAtPlace (n.1, r.1)).map fun t => .inr (t, r.2)) fun a => some (.inl (ν.symm (n.1, .inr a))))
-def tagNode (z : ExtraInput ⊕ AuxIndex3 × Bool) : Option 𝓛.IsPlaneNorm :=
+def tagNode (z : ExtraInput ⊕ AuxIndex3 × Bool) : Option 𝓛.LayerNode :=
   if h : ∃ n, nodeTag ν vertexAtPlace n = some z then some h.choose else none
 def buildWiring (gateCoeffs : 𝓛.GateIndex → 𝓛.WireIndex → F) (tg : 𝓛.GateIndex → 𝓛.BoxRow → Option (ExtraInput ⊕ AuxIndex3 × Bool)) : Wiring 𝓛 :=
   ⟨gateCoeffs, fun j s => (tg j s).bind (tagNode ν vertexAtPlace)⟩
 def isPrimaryTag (o : Option ExtraInput) : F := indicator2 (∃ w : BinaryVector 𝓛.T × 𝓛.Cell2, o = some (ν.symm (w.1, .inl w.2)))
-def outputNode (o : Support2 𝓛) : 𝓛.IsPlaneNorm := (o.1, o.2.map id .inr)
+def outputNode (o : Support2 𝓛) : 𝓛.LayerNode := (o.1, o.2.map id .inr)
 
 lemma nodeTag_outputNode (o : ExtraInput) : nodeTag ν vertexAtPlace (outputNode (ν o)) = some (.inl o) := by
   obtain ⟨⟨g, q | a⟩, rfl⟩ := ν.symm.surjective o <;> simp [nodeTag, outputNode]
@@ -74,7 +74,7 @@ lemma tagNode_inl (o : ExtraInput) : tagNode ν vertexAtPlace (.inl o) = some (o
 lemma tagNode_inr {i t} (h : vertexAtPlace i = some t) (b) :
     tagNode ν vertexAtPlace (.inr (t, b)) = some (i.1, .inr (.inl (i.2, b))) := (tagNode_eq_some_iff ho).2 (by simp [nodeTag, h])
 
-variable [Fintype AuxIndex3] {E : (𝓛.GateInput → F) → LaurentPoly} {v : (ExtraInput → LatticeExpression (𝓛.l + 1)) → LaurentPoly} (hw : IsTaggedContraction E gateCoeffs tg v)
+variable [Fintype AuxIndex3] {E : (𝓛.GateInput → F) → LaurentPoly} {v : (ExtraInput → BinaryVectorFn (𝓛.l + 1)) → LaurentPoly} (hw : IsTaggedContraction E gateCoeffs tg v)
 include hw
 
 omit ho in
@@ -153,7 +153,7 @@ lemma card_layer_le_sum_weight (c) : #{o : BinaryVector 𝓛.T × 𝓛.Cell2 | (
 lemma buildWiring_isValid (h4 : card 𝓛.BoxRow ≤ 2 ^ 𝓛.T) (hb : ∀ c, (𝓛.H + 1) *
       ∑ a : BinaryVector 𝓛.T × 𝓛.BlockIndex, wt (fun s => isPrimaryTag ν ((tg (a.1, c, a.2) s).bind Sum.getLeft?)) ≤
       ∑ p, wt (fun s => isPrimaryTag ν ((tg p s).bind Sum.getLeft?)) + (𝓛.H + 1) * card 𝓛.BoxRow) :
-    (buildWiring ν vertexAtPlace gateCoeffs tg).withinBounds := by
+    (buildWiring ν vertexAtPlace gateCoeffs tg).IsValid := by
   refine ⟨fun n j s j' s' h h' => ?_, fun g q => ?_, fun g a => ?_, fun g r => ?_, fun c => ?_⟩
   · obtain ⟨z, a, b⟩ := (buildWiring_src_eq_some_iff ho).1 h
     obtain ⟨z', a', b'⟩ := (buildWiring_src_eq_some_iff ho).1 h'
@@ -166,7 +166,7 @@ lemma buildWiring_isValid (h4 : card 𝓛.BoxRow ≤ 2 ^ 𝓛.T) (hb : ∀ c, (�
     have := sum_primary_weight_le (ν := ν) hw
     nlinarith [Nat.mul_le_mul_left (𝓛.H + 1) h4]
 
-lemma buildWiring_val (w : Support2 𝓛 → LatticeExpression (𝓛.l + 1)) : (buildWiring ν vertexAtPlace gateCoeffs tg).val E w = v fun o => w (ν o) := by
+lemma buildWiring_val (w : Support2 𝓛 → BinaryVectorFn (𝓛.l + 1)) : (buildWiring ν vertexAtPlace gateCoeffs tg).val E w = v fun o => w (ν o) := by
   have un : ∀ t, (∀ b j s, tg j s ≠ some (.inr (t, b))) ↔ ∀ i, vertexAtPlace i ≠ some t := fun t =>
     ⟨fun h i e => let ⟨j, s, a⟩ := (exists_slot_iff_exists_tag ho hw t true).1 ⟨i, e⟩; h _ j s a,
       fun h b j s a => let ⟨i, e⟩ := (exists_slot_iff_exists_tag ho hw t b).2 ⟨j, s, a⟩; h i e⟩

@@ -33,23 +33,23 @@ omit [AddCommGroup Γ] [AddCommGroup Δ] [AddCommGroup Θ] in
 private theorem indep_of_bijective_coordinates (hE : Uniform2 E) {ψ : Γ → Θ} {φ : Γ → Δ} (bij : Function.Bijective fun x => (ψ x, φ x))
     {Λ : Type} {Z : SampleDomain → Λ} (h : Indep Z E) : Uniform2 (ψ ∘ E) ∧ Indep (ψ ∘ E) (pair2 Z (φ ∘ E)) := by
   have parts : Uniform2 (pair2 (ψ ∘ E) (φ ∘ E)) := hE.comp (uniform_fibers_equiv (Equiv.ofBijective _ bij))
-  exact ⟨parts.toPaired, ((h.mono (fun _ _ e => e) fun _ _ e => congrArg (fun x => (ψ x, φ x)) e).box_assoc2 parts.linear_independent_of_cover).2⟩
+  exact ⟨parts.uniform_fst, ((h.mono (fun _ _ e => e) fun _ _ e => congrArg (fun x => (ψ x, φ x)) e).pair_reassoc parts.indep_of_uniform_pair).2⟩
 
 variable {K : Type} [Field K] {W : EquivariantModel K} [W.IsDense]
 theorem stabilizerProj_quotient_shift {φ : Γ →+ Δ} (hφ : Function.Surjective φ) {χ : Γ →+ Θ} (hχ : Function.Surjective χ) {μ : Γ →+ Γ}
-    (maps : ∀ x, χ x = 0 → φ (μ x) = 0) (jet_block_map_eq_top : ∀ y, φ y = 0 → ∃ x, χ x = 0 ∧ μ x = y) (hE : Uniform2 (pair2 E E'))
+    (maps : ∀ x, χ x = 0 → φ (μ x) = 0) (hKerSurj : ∀ y, φ y = 0 → ∃ x, χ x = 0 ∧ μ x = y) (hE : Uniform2 (pair2 E E'))
     (c : ℝ≥0) {y : W.M.F} (hy : Invariant2 (χ ∘ E') y) : stabilizerProj E (c • partitionValue W (fun ω => E ω + μ (E' ω)) ⊞₂ y) =
       stabilizerProj (φ ∘ E) (c • partitionValue W (fun ω => φ (E ω + μ (E' ω))) ⊞₂ y) := by
   classical
   obtain ⟨s, ψ, -, add, bij⟩ := exists_section_kernel_decomposition φ hφ
-  obtain ⟨s', ψ', sum, -, hKerSum⟩ := exists_section_kernel_decomposition χ hχ
+  obtain ⟨s', ψ', sum, -, hBijChi⟩ := exists_section_kernel_decomposition χ hχ
   let μ' : χ.ker →+ φ.ker := (μ.comp χ.ker.subtype).codRestrict φ.ker fun x => maps x x.2
   have hSurj : Function.Surjective μ' := fun y =>
-    let ⟨x, hx, e⟩ := jet_block_map_eq_top y y.2
+    let ⟨x, hx, e⟩ := hKerSurj y y.2
     ⟨⟨x, hx⟩, Subtype.ext e⟩
-  obtain ⟨u', hU⟩ := indep_of_bijective_coordinates hE.snd hKerSum hE.linear_independent_of_cover
+  obtain ⟨u', hU⟩ := indep_of_bijective_coordinates hE.snd hBijChi hE.indep_of_uniform_pair
   have high : Indep (fun ω => ψ (E ω + μ (E' ω))) (pair2 E (χ ∘ E')) := by
-    convert ((hU.mono (fun _ _ e => congrArg μ' e) fun _ _ e => e).shearMatrix (u'.comp (uniform_fibers_surjective_add_hom μ' hSurj))
+    convert ((hU.mono (fun _ _ e => congrArg μ' e) fun _ _ e => e).uniform_and_indep_fiberwise_equiv (u'.comp (uniform_fibers_surjective_add_hom μ' hSurj))
       fun a => Equiv.addRight (ψ (a.1 + μ (s' a.2)))).2 using 2 with ω
     conv_lhs => rw [← sum (E' ω), map_add, ← add_assoc]
     exact add _ (μ' (ψ' (E' ω)))
@@ -59,33 +59,33 @@ theorem stabilizerProj_quotient_shift {φ : Γ →+ Δ} (hφ : Function.Surjecti
     rw [map_sub, map_sub, sub_eq_zero] at this
     simp only [map_add, this]
     exact congrArg (· + _) e₂
-  have hIndepPair : determinedBy (pair2 (χ ∘ E') (φ ∘ E)) (pair2 E (χ ∘ E')) := fun _ _ e =>
+  have hDetPair : determinedBy (pair2 (χ ∘ E') (φ ∘ E)) (pair2 E (χ ∘ E')) := fun _ _ e =>
     congrArg (fun a => (a.2, φ a.1)) e
   have split : partitionValue W (fun ω => E ω + μ (E' ω)) =
       partitionValue W (fun ω => ψ (E ω + μ (E' ω))) ⊞₂ partitionValue W fun ω => φ (E ω + μ (E' ω)) := by
-    rw [← (partitionElement_pair_of_indep (high.mono (fun _ _ e => e) fun _ _ e => low _ _ (hIndepPair _ _ e))).1]
+    rw [← (partitionElement_pair_of_indep (high.mono (fun _ _ e => e) fun _ _ e => low _ _ (hDetPair _ _ e))).1]
     exact partitionElement_eq_of_refines (fun _ _ e => bij.1 e) fun _ _ e => congrArg (fun x => (ψ x, φ x)) e
-  have ind := (indep_of_bijective_coordinates hE.toPaired bij (hE.linear_independent_of_cover.symm.mono (fun _ _ e => congrArg χ e) fun _ _ e => e)).2
+  have ind := (indep_of_bijective_coordinates hE.uniform_fst bij (hE.indep_of_uniform_pair.symm.mono (fun _ _ e => congrArg χ e) fun _ _ e => e)).2
   have hFixedLow := (stabilizer_fixed_closed_subcone _).1.smul c _ ((partitionElement_fixedByStabilizer (W := W) (ind.2.1.of_determined low)).mono low)
   have hPairMem2 : Invariant2 (pair2 (χ ∘ E') (φ ∘ E)) y := hy.mono fun _ _ e => congrArg Prod.fst e
   have fix := (stabilizer_fixed_closed_subcone _).1.box _ hFixedLow _ hPairMem2
-  have hFixedHigh := (polar_partitionElement (W := W) high.1).smul c
+  have hPolarHigh := (polar_partitionElement (W := W) high.1).smul c
   have fix' := (stabilizer_fixed_closed_subcone _).1.smul c _ (partitionElement_fixedByStabilizer (W := W) high.1)
   have zero : InFixedPolar (0 : W.M.F) := fun u _ => (inner_zero_left2 u).le
   have drop := pair_proj_box_of_indep (Z := φ ∘ E) ind (fun _ _ e => congrArg Prod.snd e) zero (stabilizer_fixed_closed_subcone _).1.zero fix
   rw [zero_box, zero_box] at drop
-  rw [split, smul_box, ← (dist_box_and_assoc_of_indep high hFixedHigh fix' (Invariant2.mono hFixedLow hIndepPair) (hPairMem2.mono hIndepPair)).2,
-    proj_box_eq_of_indep high (fun _ _ e => congrArg Prod.fst e) hFixedHigh fix' (Invariant2.mono fix hIndepPair), ← drop]
+  rw [split, smul_box, ← (dist_box_and_assoc_of_indep high hPolarHigh fix' (Invariant2.mono hFixedLow hDetPair) (hPairMem2.mono hDetPair)).2,
+    proj_box_eq_of_indep high (fun _ _ e => congrArg Prod.fst e) hPolarHigh fix' (Invariant2.mono fix hDetPair), ← drop]
   exact stabilizer_proj_eq_of_mutual_dep (fun _ _ e => bij.1 e) (fun _ _ e => congrArg (fun x => (ψ x, φ x)) e) _
 
 theorem scaled_operator_comp_surjective {φ : Γ →+ Δ} (hφ : Function.Surjective φ) {y : (SampleDomain → Δ) → W.M.F} (hy : Eqv y) (c : ℝ≥0)
-    (hE : Uniform2 E) : meet2 W c (fun E => y (φ ∘ E)) E = meet2 W c y (φ ∘ E) := by
-  obtain ⟨E', hE2, ind⟩ := exists_nondegenerate_indep Γ hE.1
+    (hE : Uniform2 E) : projectedShift W c (fun E => y (φ ∘ E)) E = projectedShift W c y (φ ∘ E) := by
+  obtain ⟨E', hE2, ind⟩ := exists_uniform_indep Γ hE.1
   have bal := uniform_fibers_surjective_add_hom φ hφ
-  have u : Uniform2 (pair2 E E') := nondegenerate_pair_iff.2 ⟨hE, hE2, ind.symm⟩
-  have u' : Uniform2 (pair2 (φ ∘ E) (φ ∘ E')) := nondegenerate_pair_iff.2 ⟨hE.comp bal, hE2.comp bal,
+  have u : Uniform2 (pair2 E E') := uniform_pair_iff.2 ⟨hE, hE2, ind.symm⟩
+  have u' : Uniform2 (pair2 (φ ∘ E) (φ ∘ E')) := uniform_pair_iff.2 ⟨hE.comp bal, hE2.comp bal,
     ind.symm.mono (fun _ _ e => congrArg φ e) fun _ _ e => congrArg φ e⟩
-  have := stabilizerProj_quotient_shift (μ := AddMonoidHom.id Γ) hφ hφ (fun _ e => e) (fun y e => ⟨y, e, rfl⟩) u c (hy.perm_apply_eq_of_fixes_torsion u'.snd)
+  have := stabilizerProj_quotient_shift (μ := AddMonoidHom.id Γ) hφ hφ (fun _ e => e) (fun y e => ⟨y, e, rfl⟩) u c (hy.invariant_of_uniform u'.snd)
   rw [projected_shift_eq_of_pair (hy.comp bal) c u, projected_shift_eq_of_pair hy c u', box_comm, box_comm (y _)]
   simpa only [AddMonoidHom.id_apply, map_add, Function.comp_apply] using this
 

@@ -1,7 +1,7 @@
 /- Reading edition
-Splits a filtration into a clamped window part and a folded outer part summing to the
-original. Computes their steps, boundedness and Lipschitz properties, and bounds distances
-to indicator approximations and truncations.
+Splits y into outer ⊞₂ mid via foldBelow + clampWindow = id, giving steps, support
+bounds, 1-Lipschitz outer, and StepsComparable. Bounds mid indicator distance squared
+for a < j <= a + k and dist u (u.truncate2 r) <= 2 * dist u v if v.SupportedIn r.
 -/
 
 module
@@ -17,7 +17,7 @@ open scoped NNReal BigOperators
 
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.UnitIntervalModel
+namespace AuxiliaryTheory.GrowthScaleModels.UnitIntervalModel
 open MetricCone Filtration2
 variable {L : Type*} [CompleteValuedLattice L] {a : ℝ} {k : ℝ≥0} {y u v : Filtration2 L}
 
@@ -34,14 +34,14 @@ theorem fold_add_clamp : foldBelow a k + clampWindow a k = id := by
   simp only [Pi.add_apply, foldBelow, clampWindow, id, min_def, max_def]
   split_ifs <;> linarith
 
-theorem admissible_id : FrobeniusData id := ⟨monotone_id, 1, fun t => by simp⟩
+theorem admissible_id : MonotoneWithLinearGrowth id := ⟨monotone_id, 1, fun t => by simp⟩
 
-theorem admissible_clamp2 (a : ℝ) (k : ℝ≥0) : FrobeniusData (clampWindow a k) := by
+theorem admissible_clamp2 (a : ℝ) (k : ℝ≥0) : MonotoneWithLinearGrowth (clampWindow a k) := by
   refine ⟨fun s t h => by unfold clampWindow; gcongr, k, fun t => ?_⟩
   rw [abs_of_nonneg (clamp_window_bounds t).1]
   exact (clamp_window_bounds t).2.trans (le_mul_of_one_le_right k.coe_nonneg (by simp))
 
-theorem admissible_fold (a : ℝ) (k : ℝ≥0) : FrobeniusData (foldBelow a k) := by
+theorem admissible_fold (a : ℝ) (k : ℝ≥0) : MonotoneWithLinearGrowth (foldBelow a k) := by
   refine ⟨fun s t h => by unfold foldBelow; gcongr, 1 + k, fun t => ?_⟩
   have sum : foldBelow a k t + clampWindow a k t = t := congrFun fold_add_clamp t
   obtain ⟨h₀, h₁⟩ := clamp_window_bounds (a := a) (k := k) t
@@ -55,10 +55,10 @@ theorem lipschitz_fold (a : ℝ) (k : ℝ≥0) : LipschitzWith 1 (foldBelow a k)
 
 def mid (a : ℝ) (k : ℝ≥0) (y : Filtration2 L) : Filtration2 L := comp (clampWindow a k) (admissible_clamp2 a k) y
 
-def combined_hypotheses (a : ℝ) (k : ℝ≥0) (y : Filtration2 L) : Filtration2 L := comp (foldBelow a k) (admissible_fold a k) y
+def outerFold (a : ℝ) (k : ℝ≥0) (y : Filtration2 L) : Filtration2 L := comp (foldBelow a k) (admissible_fold a k) y
 
-theorem outer_add_mid (a : ℝ) (k : ℝ≥0) (y : Filtration2 L) : combined_hypotheses a k y ⊞₂ mid a k y = y := by
-  rw [combined_hypotheses, mid, box_comp_comp _ _ _ _ (fold_add_clamp ▸ admissible_id)]
+theorem outer_add_mid (a : ℝ) (k : ℝ≥0) (y : Filtration2 L) : outerFold a k y ⊞₂ mid a k y = y := by
+  rw [outerFold, mid, box_comp_comp _ _ _ _ (fold_add_clamp ▸ admissible_id)]
   simpa only [fold_add_clamp] using comp_id2 admissible_id y
 
 theorem step_mid (c : ℝ) : (mid a k y).step c = if c ≤ 0 then ⊤ else if c ≤ k then y.step (a + c) else ⊥ := by
@@ -68,7 +68,7 @@ theorem step_mid (c : ℝ) : (mid a k y).step c = if c ≤ 0 then ⊤ else if c 
     simp only [clampWindow, le_min_iff, le_max_iff, h₀, h₁, or_false, and_true, le_sub_iff_add_le']
   · exact FiltrationCalculus.step_comp_eq_bot _ _ fun b => (clamp_window_bounds b).2.trans_lt (not_le.1 h₁)
 
-theorem step_outer (c : ℝ) : (combined_hypotheses a k y).step c = if c ≤ a then y.step c else y.step (c + k) := by
+theorem step_outer (c : ℝ) : (outerFold a k y).step c = if c ≤ a then y.step c else y.step (c + k) := by
   have := k.coe_nonneg
   split_ifs with h
   · refine FiltrationCalculus.step_comp_of_iff _ _ fun b => ?_
@@ -89,7 +89,7 @@ theorem mid_bounded : (mid a k y).SupportedIn k where
   low c hc := by rw [step_mid, ite_eq_left (by linarith [k.coe_nonneg])]
   high c hc := by rw [step_mid, ite_eq_right (by linarith [k.coe_nonneg]), ite_eq_right hc.not_ge]
 
-theorem outer_bounded {r : ℝ} (h : y.SupportedIn r) : (combined_hypotheses a k y).SupportedIn (r + k) where
+theorem outer_bounded {r : ℝ} (h : y.SupportedIn r) : (outerFold a k y).SupportedIn (r + k) where
   low c hc := by
     rw [step_outer]
     split_ifs <;> exact h.low _ (by linarith [k.coe_nonneg])
@@ -100,14 +100,14 @@ theorem outer_bounded {r : ℝ} (h : y.SupportedIn r) : (combined_hypotheses a k
 theorem translate_bounded {r c s : ℝ} (h : y.SupportedIn r) (hc : |c| ≤ s) : (y.translate2 c).SupportedIn (r + s) :=
   ⟨fun b hb => h.low _ (by linarith [(abs_le.1 hc).1]), fun b hb => h.high _ (by linarith [(abs_le.1 hc).2])⟩
 
-theorem dist_outer_le (u v : Filtration2 L) : dist (combined_hypotheses a k u) (combined_hypotheses a k v) ≤ dist u v := by
-  simpa only [combined_hypotheses, NNReal.coe_one, one_mul] using
+theorem dist_outer_le (u v : Filtration2 L) : dist (outerFold a k u) (outerFold a k v) ≤ dist u v := by
+  simpa only [outerFold, NNReal.coe_one, one_mul] using
     (lipschitz_comp (admissible_fold a k) (lipschitz_fold a k)).dist_le_mul u v
 
 theorem dist_mid_indicator_sq_le {j : ℝ} (h₀ : a < j) (h₁ : j ≤ a + k) :
     dist (mid a k y) (k • indicator2 (y.step j)) ^ 2 ≤ k ^ 2 * (val (y.step a) - val (y.step (a + k))) := by
   have hk := k.coe_nonneg
-  have hStepProp : FrobeniusData fun t => if j ≤ t then (k : ℝ) else 0 := by
+  have hStepProp : MonotoneWithLinearGrowth fun t => if j ≤ t then (k : ℝ) else 0 := by
     refine ⟨fun s t h => ?_, k, fun t => ?_⟩
     · split_ifs with hs ht ht
       exacts [le_rfl, absurd (hs.trans h) ht, hk, le_rfl]
@@ -139,7 +139,7 @@ theorem steps_from_mid : StepsFrom y (mid a k y) := fun c => by
   rw [step_mid]
   split_ifs <;> simp
 
-theorem steps_from_outer : StepsFrom y (combined_hypotheses a k y) := fun c => by
+theorem steps_from_outer : StepsFrom y (outerFold a k y) := fun c => by
   rw [step_outer]
   split_ifs <;> simp
 
@@ -160,4 +160,4 @@ theorem dist_truncate_le_two_mul2 {r : ℝ≥0} (h : v.SupportedIn r) (u : Filtr
   rw [h.truncate_eq_self, NNReal.coe_one, one_mul] at short
   linarith [dist_triangle_right u (u.truncate2 r) v]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.UnitIntervalModel
+end AuxiliaryTheory.GrowthScaleModels.UnitIntervalModel

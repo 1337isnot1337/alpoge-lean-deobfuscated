@@ -1,6 +1,6 @@
 /- Reading edition
-Verifies the coefficient, offset and vertex conditions for scale atoms and derives
-preliminary validity and vertex restrictions for both kinds of lifted expressions.
+Under StandingAssumptions, proves IsBounded2 and isZeroOrdered on M and
+baseLatticeExpr atoms, untaggedAtomsAdmissible, and taggedAtomAdmissible for a t-atom.
 -/
 
 import P.ExplicitBounds.L.LatticeRealizationCertificates
@@ -27,13 +27,13 @@ private theorem abs_le_twice_cube (h : StandingAssumptions T s m) {x : ℝ} (h�
 private theorem one_le_m_cube (h : StandingAssumptions T s m) : 1 ≤ (m : ℝ) ^ 3 :=
   one_le_pow₀ (one_le_m h)
 
-private theorem exists_digit_of_slot (h : T.WellFormed) (l : T.ι) : ∃ β : G.SignedDigitExpansion T.dep,
-    G.SignedDigitExpansion.slot β = l :=
+private theorem exists_digit_of_slot (h : T.WellFormed) (l : T.ι) : ∃ β : G.WittCoordinateIndex T.dep,
+    G.WittCoordinateIndex.slot β = l :=
   ⟨⟨(l, 0), (h.dep l).1⟩, rfl⟩
 
-private theorem digit_subset_card_le_k_sq (h : T.WellFormed) (U : Finset T.ι) : G.o097893 T.dep U ≤ T.k ^ 2 := by
+private theorem digit_subset_card_le_k_sq (h : T.WellFormed) (U : Finset T.ι) : G.coordinateCountOverSlots T.dep U ≤ T.k ^ 2 := by
   refine (Finset.card_le_univ _).trans ?_
-  calc Fintype.card (G.SignedDigitExpansion T.dep) ≤ Fintype.card (T.ι × Fin T.n) :=
+  calc Fintype.card (G.WittCoordinateIndex T.dep) ≤ Fintype.card (T.ι × Fin T.n) :=
         Fintype.card_le_of_injective (fun β => (β.1.1, ⟨β.1.2, β.2.trans_le (h.dep _).2⟩))
           fun a b e => by
             simp only [Prod.mk.injEq, Fin.mk.injEq] at e
@@ -47,27 +47,27 @@ private theorem prelimValid_of_y_zero (h : StandingAssumptions T s m) {a : Stage
     (hAbsBetaLe : |a.β| ≤ 2 * (m : ℝ) ^ 3) : StageAtom.IsBounded2 T m a :=
   ⟨hle, hExistsHalfLe, hAbsBetaLe, fun _ => hy ▸ h.valid2.zero⟩
 
-private theorem single_one_apply_le_one (β β' : G.SignedDigitExpansion T.dep) :
-    (Pi.single β (1 : ℝ≥0) : G.SignedDigitExpansion T.dep → ℝ≥0) β' ≤ 1 := by
-  rcases eq_or_ne β' β with rfl | hNonzero <;> simp [*]
+private theorem single_one_apply_le_one (β β' : G.WittCoordinateIndex T.dep) :
+    (Pi.single β (1 : ℝ≥0) : G.WittCoordinateIndex T.dep → ℝ≥0) β' ≤ 1 := by
+  rcases eq_or_ne β' β with rfl | hNe <;> simp [*]
 
-private theorem volume_atom_valid (h : StandingAssumptions T s m) (β : G.SignedDigitExpansion T.dep) {α : ℝ}
+private theorem single_coord_atom_valid (h : StandingAssumptions T s m) (β : G.WittCoordinateIndex T.dep) {α : ℝ}
     (hα : |α| ≤ 2 * (m : ℝ) ^ 3) :
-    StageAtom.IsBounded2 T m (G.InfiniteDepthScaling.volume3 T.dep β α) ∧ StageAtom.GenericFiberDistBound T
-        (G.InfiniteDepthScaling.volume3 T.dep β α) :=
+    StageAtom.IsBounded2 T m (G.InfiniteDepthScaling.singleCoordinateTest T.dep β α) ∧ StageAtom.isZeroOrdered T
+        (G.InfiniteDepthScaling.singleCoordinateTest T.dep β α) :=
   ⟨prelimValid_of_y_zero h rfl (fun β' => ⟨single_one_apply_le_one β β', single_one_apply_le_one β β'⟩)
-    ⟨β, .inl (by simp [G.InfiniteDepthScaling.volume3])⟩ hα, rfl, le_rfl⟩
+    ⟨β, .inl (by simp [G.InfiniteDepthScaling.singleCoordinateTest])⟩ hα, rfl, le_rfl⟩
 
-private theorem single_t_atom_valid (h : StandingAssumptions T s m) (β : G.SignedDigitExpansion T.dep) :
+private theorem single_t_atom_valid (h : StandingAssumptions T s m) (β : G.WittCoordinateIndex T.dep) :
     StageAtom.IsBounded2 T m ⟨0, 0, Pi.single β 1, 0⟩ ∧
-      StageAtom.GenericFiberDistBound T (⟨0, 0, Pi.single β 1, 0⟩ : StageAtom T) :=
+      StageAtom.isZeroOrdered T (⟨0, 0, Pi.single β 1, 0⟩ : StageAtom T) :=
   ⟨prelimValid_of_y_zero h rfl (fun β' => ⟨zero_le_one, single_one_apply_le_one β β'⟩)
     ⟨β, .inr (by simp)⟩ (by simp), rfl, fun _ => zero_le⟩
 
 private theorem weighted_cut_atom_valid (h : StandingAssumptions T s m) {ω : T.ι → ℝ≥0} {γ : ℝ} (hω : ∀ l, ω l ≤ 1)
     (hExistsHalfLe : ∃ l, 1 / 2 ≤ ω l) (hGammaNonneg2 : 0 ≤ γ) (hγ : γ ≤ m) :
-    StageAtom.IsBounded2 T m (G.InfiniteDepthScaling.cut2 T.dep s ω γ) ∧
-      StageAtom.GenericFiberDistBound T (G.InfiniteDepthScaling.cut2 T.dep s ω γ) := by
+    StageAtom.IsBounded2 T m (G.InfiniteDepthScaling.weightCutTest T.dep s ω γ) ∧
+      StageAtom.isZeroOrdered T (G.InfiniteDepthScaling.weightCutTest T.dep s ω γ) := by
   obtain ⟨l, hl⟩ := hExistsHalfLe
   obtain ⟨β, rfl⟩ := exists_digit_of_slot h.valid2 l
   refine ⟨prelimValid_of_y_zero h rfl (fun _ => ⟨zero_le_one, hω _⟩) ⟨β, .inr hl⟩ ?_, rfl,
@@ -78,30 +78,30 @@ private theorem weighted_cut_atom_valid (h : StandingAssumptions T s m) {ω : T.
 
 private theorem t_constraint_atom_prelimValid (h : StandingAssumptions T s m) {y : TaggedVertex T} {U : Finset T.ι} {θ : ℝ}
     (hU : U.Nonempty) (hθ₀ : 0 ≤ θ) (hθ : θ ≤ m) (hy : y.2 = false → y.1 ∈ T.small) :
-    StageAtom.IsBounded2 T m (G.InfiniteDepthScaling.controlled_approx_of_same_point T.dep s y U θ) := by
+    StageAtom.IsBounded2 T m (G.InfiniteDepthScaling.translatedWeightTest T.dep s y U θ) := by
   obtain ⟨l, hl⟩ := hU
   obtain ⟨β, rfl⟩ := exists_digit_of_slot h.valid2 l
   refine ⟨fun β' => ⟨?_, zero_le_one⟩, ⟨β, .inl ?_⟩, ?_, hy⟩
-  · simp only [G.InfiniteDepthScaling.controlled_approx_of_same_point]
+  · simp only [G.InfiniteDepthScaling.translatedWeightTest]
     split_ifs <;> simp
-  · simp [G.InfiniteDepthScaling.controlled_approx_of_same_point, hl]
-  have hnb : (G.o097893 T.dep U : ℝ) ≤ (m : ℝ) ^ 2 := by
+  · simp [G.InfiniteDepthScaling.translatedWeightTest, hl]
+  have hnb : (G.coordinateCountOverSlots T.dep U : ℝ) ≤ (m : ℝ) ^ 2 := by
     exact_mod_cast (digit_subset_card_le_k_sq h.valid2 U).trans (Nat.pow_le_pow_left h.k_le_m 2)
-  have hA : (G.o097893 T.dep U : ℝ) * s.A ≤ (m : ℝ) ^ 2 * m :=
+  have hA : (G.coordinateCountOverSlots T.dep U : ℝ) * s.A ≤ (m : ℝ) ^ 2 * m :=
     mul_le_mul hnb h.A_le_m s.A_pos.le (sq_nonneg _)
   have : θ * s.N ≤ θ := mul_le_of_le_one_right hθ₀ h.N_le
-  have := mul_nonneg (Nat.cast_nonneg (G.o097893 T.dep U)) s.A_pos.le
+  have := mul_nonneg (Nat.cast_nonneg (G.coordinateCountOverSlots T.dep U)) s.A_pos.le
   have := mul_nonneg hθ₀ s.N_pos.le
-  exact abs_le_twice_cube h (by simp only [G.InfiniteDepthScaling.controlled_approx_of_same_point]; linarith)
-    (by simp only [G.InfiniteDepthScaling.controlled_approx_of_same_point]; nlinarith)
+  exact abs_le_twice_cube h (by simp only [G.InfiniteDepthScaling.translatedWeightTest]; linarith)
+    (by simp only [G.InfiniteDepthScaling.translatedWeightTest]; nlinarith)
 
 private theorem everyAtom_M_valid (h : StandingAssumptions T s m) :
     (G.InfiniteDepthScaling.M T.dep s : LatticeExpression (StageAtom T)).everyAtom
-      (fun a => StageAtom.IsBounded2 T m a ∧ StageAtom.GenericFiberDistBound T a) := by
+      (fun a => StageAtom.IsBounded2 T m a ∧ StageAtom.isZeroOrdered T a) := by
   have := one_le_m_cube h
-  have hβ (β : G.SignedDigitExpansion T.dep) : (G.InfiniteDepthScaling.slotCell T.dep s β : LatticeExpression (StageAtom T)).everyAtom
-      (fun a => StageAtom.IsBounded2 T m a ∧ StageAtom.GenericFiberDistBound T a) :=
-    ⟨volume_atom_valid h β (abs_le_twice_cube h (by linarith [s.A_pos])
+  have hβ (β : G.WittCoordinateIndex T.dep) : (G.InfiniteDepthScaling.slotCell T.dep s β : LatticeExpression (StageAtom T)).everyAtom
+      (fun a => StageAtom.IsBounded2 T m a ∧ StageAtom.isZeroOrdered T a) :=
+    ⟨single_coord_atom_valid h β (abs_le_twice_cube h (by linarith [s.A_pos])
       (by linarith [h.A_le_m])), single_t_atom_valid h β⟩
   obtain ⟨l⟩ := h.valid2.ne
   obtain ⟨β₀, -⟩ := exists_digit_of_slot h.valid2 l
@@ -110,34 +110,34 @@ private theorem everyAtom_M_valid (h : StandingAssumptions T s m) :
   · next he => exact ((Finset.univ_eq_empty_iff.1 (Finset.toList_eq_nil.1 he)).false β₀).elim
   · exact (LatticeExpression.everyAtom_infList ..).2 ⟨hβ _, List.forall_mem_map.2 fun β _ => hβ β⟩
 
-private theorem everyAtom_wittPolynomial_valid (h : StandingAssumptions T s m) :
-    (G.InfiniteDepthScaling.CoordPolynomial T.dep s : LatticeExpression (StageAtom T)).everyAtom
-      (fun a => StageAtom.IsBounded2 T m a ∧ StageAtom.GenericFiberDistBound T a) := by
+private theorem everyAtom_baseLatticeExpr_valid (h : StandingAssumptions T s m) :
+    (G.InfiniteDepthScaling.baseLatticeExpr T.dep s : LatticeExpression (StageAtom T)).everyAtom
+      (fun a => StageAtom.IsBounded2 T m a ∧ StageAtom.isZeroOrdered T a) := by
   have hm := one_le_m h
   obtain ⟨l⟩ := h.valid2.ne
   have : s.ε * s.N ≤ 1 := by nlinarith [h.epsilon_le_one3, h.N_le, s.ε_pos, s.N_pos]
   have := one_le_m_cube h
   refine ⟨everyAtom_M_valid h, (LatticeExpression.everyAtom_supList ..).2 ⟨weighted_cut_atom_valid h (fun _ => le_rfl)
-    ⟨l, by norm_num⟩ zero_le_one hm, List.forall_mem_map.2 fun β _ => volume_atom_valid h β ?_⟩⟩
+    ⟨l, by norm_num⟩ zero_le_one hm, List.forall_mem_map.2 fun β _ => single_coord_atom_valid h β ?_⟩⟩
   exact abs_le_twice_cube h (by nlinarith [s.A_pos, s.ε_pos, s.N_pos])
     (by linarith [h.A_le_m])
 
 theorem scale_base_atoms_valid (h : StandingAssumptions T s m) :
     (G.InfiniteDepthScaling.M T.dep s : LatticeExpression (StageAtom T)).everyAtom
-        (fun a => StageAtom.IsBounded2 T m a ∧ StageAtom.GenericFiberDistBound T a) ∧
-      (G.InfiniteDepthScaling.CoordPolynomial T.dep s : LatticeExpression (StageAtom T)).everyAtom
-        (fun a => StageAtom.IsBounded2 T m a ∧ StageAtom.GenericFiberDistBound T a) :=
-  ⟨everyAtom_M_valid h, everyAtom_wittPolynomial_valid h⟩
+        (fun a => StageAtom.IsBounded2 T m a ∧ StageAtom.isZeroOrdered T a) ∧
+      (G.InfiniteDepthScaling.baseLatticeExpr T.dep s : LatticeExpression (StageAtom T)).everyAtom
+        (fun a => StageAtom.IsBounded2 T m a ∧ StageAtom.isZeroOrdered T a) :=
+  ⟨everyAtom_M_valid h, everyAtom_baseLatticeExpr_valid h⟩
 
 theorem false_lift_atoms_valid : untaggedAtomsAdmissible := by
   intro T s m h x hx
   have hk : (T.k : ℝ) ≤ m := by exact_mod_cast h.k_le_m
-  have hfix (a : StageAtom T) (ha : StageAtom.IsBounded2 T m a ∧ StageAtom.GenericFiberDistBound T a) :
+  have hfix (a : StageAtom T) (ha : StageAtom.IsBounded2 T m a ∧ StageAtom.isZeroOrdered T a) :
       StageAtom.IsBounded2 T m a ∧ StageAtom.matchesSlot T none a :=
     ⟨ha.1, congrArg Prod.snd ha.2.1⟩
   have hM := (everyAtom_M_valid h).mono hfix
-  have hO := (everyAtom_wittPolynomial_valid h).mono hfix
-  refine LatticeExpression.everyAtom.compose_sum (fun ℓ hℓ => ?_) hx
+  have hO := (everyAtom_baseLatticeExpr_valid h).mono hfix
+  refine LatticeExpression.everyAtom.substituteAtoms (fun ℓ hℓ => ?_) hx
   cases ℓ with
   | t z U θ =>
     obtain ⟨⟨hU, hθ₀, hθ⟩, hz⟩ := hℓ
@@ -148,10 +148,10 @@ theorem false_lift_atoms_valid : untaggedAtomsAdmissible := by
 
 theorem true_lift_t_atoms_valid : taggedAtomAdmissible := by
   intro T s m h z U θ ⟨hU, hθ₀, hθ⟩
-  have hfix (a : StageAtom T) (ha : StageAtom.IsBounded2 T m a ∧ StageAtom.GenericFiberDistBound T a) :
+  have hfix (a : StageAtom T) (ha : StageAtom.IsBounded2 T m a ∧ StageAtom.isZeroOrdered T a) :
       StageAtom.IsBounded2 T m a ∧ StageAtom.matchesSlot T (some z) a :=
     ⟨ha.1, .inr ha.2⟩
   exact ⟨⟨(everyAtom_M_valid h).mono hfix, t_constraint_atom_prelimValid h hU hθ₀ (hθ.trans (by exact_mod_cast h.k_le_m))
-    nofun, .inl rfl⟩, (everyAtom_wittPolynomial_valid h).mono hfix⟩
+    nofun, .inl rfl⟩, (everyAtom_baseLatticeExpr_valid h).mono hfix⟩
 
 end ArithBounds.LatticeRealization

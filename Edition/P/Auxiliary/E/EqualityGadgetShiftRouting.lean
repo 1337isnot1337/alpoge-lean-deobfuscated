@@ -9,7 +9,7 @@ public import P.Auxiliary.P.PermutationExpansionContractionFrameworkPart2
 
 @[expose] public section
 
-namespace AuxiliaryTheory.SignedSumProduct.DecodeBudget.ApproxClosureExistence
+namespace AuxiliaryTheory.SignedSumProduct.DecodeBudget.TranslationRoutingExistence
 open Finset FiniteConstructions Classical
 open Fintype (card)
 set_option linter.unusedSectionVars false
@@ -32,7 +32,7 @@ lemma zero_constraint_realizable (en : P → Bool → V) (T : S → Prop) (v : S
 lemma stepwise_shift_realizable [AddCommGroup H] (g : G → H) {pos : ℕ → E → H} {mv : ℕ → E → Option G}
     (step : ∀ i e, pos (i + 1) e = pos i e + (mv i e).elim 0 g) (i : ℕ) :
     CanRouteEqualities 𝓦 ((4 * i + 3) * card E) (permutationEdgeEndpoint fun o => Equiv.addRight (g o))
-      (fun p => ∑ s : Fin i, o097893 fun e => pos s e = p.1 ∧ mv s e = some p.2)
+      (fun p => ∑ s : Fin i, countSatisfying fun e => pos s e = p.1 ∧ mv s e = some p.2)
       (pos 0) (pos i) := by
   induction i with
   | zero =>
@@ -108,4 +108,4 @@ lemma exists_equality_gadget {en : P → Bool → H} {N : ℕ} {n : P → ℕ} {
       simp only [Sum.elim_inl, Sum.elim_inr]⟩
 
 end
-end AuxiliaryTheory.SignedSumProduct.DecodeBudget.ApproxClosureExistence
+end AuxiliaryTheory.SignedSumProduct.DecodeBudget.TranslationRoutingExistence

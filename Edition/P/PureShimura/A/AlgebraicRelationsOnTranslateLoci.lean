@@ -188,9 +188,9 @@ theorem eq_zero_of_zsmul_eq_zero (hBalanced4 : AlgebraicLipschitzFamilyCoinciden
     rw [le_min_iff] at m1 hNormSndLe
     have n := fun w m k => hTauDiffLeNorm (ι := Fin e.s.m) w 0 m (norm_zero.trans_le one_pos.le) k
     simp only [Pi.zero_apply, hTauZero, sub_zero] at n
-    obtain ⟨ρ, hRhoBound, hRhoSpec⟩ := o097893 (f := Sum.elim (τ ∘ w.1) (τ ∘ w.2)) c0.le (Sum.forall.2 ⟨fun k => (n _ m1.2 k).trans m1.1,
+    obtain ⟨ρ, hRhoBound, hRhoSpec⟩ := exists_common_divisor_valuation_le (f := Sum.elim (τ ∘ w.1) (τ ∘ w.2)) c0.le (Sum.forall.2 ⟨fun k => (n _ m1.2 k).trans m1.1,
       fun k => (n _ hNormSndLe.2 k).trans hNormSndLe.1⟩)
-    obtain ⟨t, t1, t2⟩ := o097893 (norm_nonneg _) (hTauDiffLeNorm _ _ m1.2 hNormSndLe.2)
+    obtain ⟨t, t1, t2⟩ := exists_common_divisor_valuation_le (norm_nonneg _) (hTauDiffLeNorm _ _ m1.2 hNormSndLe.2)
     refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun a => le_trans (Eq.trans_le ?_ (dvd_iff_valuation_le4.1 (e2 (G a) ρ t (τ ∘ w.1) (τ ∘ w.2)
       fun k => ⟨hRhoSpec (.inl k), hRhoSpec (.inr k), t2 k⟩))) ((map_mul e.v.ν ρ.1 t).trans_le (mul_le_mul hRhoBound t1 (e.v.ν.nonneg _) c0.le))
     rw [← hNormEq8, map_sub ω, map_sub ω, map_sum ω]
@@ -213,7 +213,7 @@ theorem eq_zero_of_zsmul_eq_zero (hBalanced4 : AlgebraicLipschitzFamilyCoinciden
     ⟨_, fun _ _ => rfl⟩
   simp only [← hφ] at key
   have lp : ∀ n, LipschitzOnWith (‖ω p‖₊ ^ n) (φ n) (Metric.ball 0 1) := fun n => lipschitzOnWith_iff_dist_le_mul.2 fun x m x' m' => by
-    obtain ⟨t, t1, t2⟩ := o097893 (norm_nonneg _) (hTauDiffLeNorm _ _ (mem_ball_zero_iff.1 m).le (mem_ball_zero_iff.1 m').le)
+    obtain ⟨t, t1, t2⟩ := exists_common_divisor_valuation_le (norm_nonneg _) (hTauDiffLeNorm _ _ (mem_ball_zero_iff.1 m).le (mem_ball_zero_iff.1 m').le)
     rw [dist_eq_norm, dist_eq_norm]
     refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun k => ?_
     have := ((h n _ (hZActiveKeysBounded x)).2.2.2.2 _ _ (hZActiveKeysBounded x')).1 (hScaledDvdZDiff t x x' t2) (e.s.low k).1

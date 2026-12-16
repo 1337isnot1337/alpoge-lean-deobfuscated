@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.HeightSizeComparisons.UniformResiduesBelowDepth
 open PureShimura2 PureShimura2.Datum2 PureShimura2.FinitenessEstimates.encodedChartWitness Matrix Complex Filter Topology Metric Asymptotics
-open PureShimuraBounds2.K (Sc levelPowerOperator o097893 hFrame7 le_ack_six_of_scale_bound double_ack_level_le_ack_six)
+open PureShimuraBounds2.K (Sc levelPowerOperator le_affineLineGrading_of_le hFrame7 le_ack_six_of_scale_bound double_ack_level_le_ack_six)
 open PureShimura2.L (hgZero2 harm)
 open PureShimura2.N (isAutomorphismMatrix)
 open Siegel2.AnalyticUniformization (upperHalf SchwarzPickUpperHalfPlane)
@@ -131,7 +131,7 @@ section
 variable {K : Type} [CommRing K] [LinearOrder K] [IsStrictOrderedRing K] {s : Sc} {i j : ℕ} {x x' : K} {P P' : SquareMatrix n K}
 def ExpansionTermIndex (s : Sc) (j : ℕ) (x : K) : Prop := |x| ≤ (s.affineLineGrading j : K)
 def mulSpec (s : Sc) (j : ℕ) (P : SquareMatrix n K) : Prop := ∀ p q, ExpansionTermIndex s j (P p q)
-theorem ExpansionTermIndex.of_dist_le2 (m : ℕ) [levelPowerOperator s m i] (h : |x| ≤ m) (l : i ≤ j := by first | decide | omega) : ExpansionTermIndex s j x := h.trans (Nat.cast_le.2 (o097893 s m j l))
+theorem ExpansionTermIndex.of_dist_le2 (m : ℕ) [levelPowerOperator s m i] (h : |x| ≤ m) (l : i ≤ j := by first | decide | omega) : ExpansionTermIndex s j x := h.trans (Nat.cast_le.2 (le_affineLineGrading_of_le s m j l))
 theorem ExpansionTermIndex.up (h : ExpansionTermIndex s i x) (l : i ≤ j := by omega) : ExpansionTermIndex s j x := .of_dist_le2 (s.affineLineGrading i) h l
 theorem mulSpec.up (h : mulSpec s i P) (l : i ≤ j := by omega) : mulSpec s j P := fun p q => (h p q).up l
 theorem ExpansionTermIndex.mul (h : ExpansionTermIndex s j x) (h' : ExpansionTermIndex s j x') : ExpansionTermIndex s (j + 1) (x * x') := .of_dist_le2 (s.affineLineGrading j * s.affineLineGrading j) (by

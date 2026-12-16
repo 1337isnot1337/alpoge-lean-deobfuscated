@@ -52,7 +52,7 @@ theorem pairing_nu_eq_pairing_nu_node_poly_except (E : ZeroDensityData2 L) (F : 
   · have h0 : (F.σ 0).toNNReal • partitionValue E.w.W F.X.A = 0 := by rw [ht]; exact cone_zero_smul _
     rw [show augmentedDescentSum F = F.digitPartitionSum ⊞₂ (F.σ 0).toNNReal • partitionValue E.w.W F.X.A from rfl, h0, box_zero]
   have hu : Quantitative2.InAdaptedPathRange E.w.toLocalExpansionData ((F.σ 0).toNNReal • partitionValue E.w.W F.X.A) :=
-    ⟨(PartitionPath.F (Setoid.ker F.X.A)).scale_transfer_props (F.σ 0).toNNReal,
+    ⟨(PartitionPath.F (Setoid.ker F.X.A)).rescaleTime (F.σ 0).toNNReal,
       chainClosure_reachable.scale (partitionPath_isAdapted hA.1) (lt_of_le_of_ne (F.σ 0).toNNReal.2 (Ne.symm (by exact_mod_cast ht))),
       E.w.W.scale _ _ ht (partitionPath_isAdapted hA.1)⟩
   have hXZeroNondeg : Uniform2 (F.X.X 0) := by

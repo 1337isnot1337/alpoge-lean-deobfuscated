@@ -23,7 +23,7 @@ theorem exists_bounded_lie_embedding [u : BoxRow s D.L 0] [smallCols ℚ s D.w 0
     ⟨of fun p k => (jNumeratorPoly2 D ℚ * (D.L.c k).map (Int.cast : ℤ → ℚ)) p.1 p.2, ⟨degreeBlock s _⟩, fun x => by
       simp [funext_iff, ← Matrix.ext_iff, ad, Matrix.mul_sum, Matrix.sum_apply, mulVec, dotProduct, mul_comm (x _)]⟩
   obtain ⟨m, l, p, d, a⟩ := importedIteratedJumpAckermannBound M
-  have : levelPowerOperator s m 0 := ⟨l.trans (o097893 s _ 0)⟩
+  have : levelPowerOperator s m 0 := ⟨l.trans (le_affineLineGrading_of_le s _ 0)⟩
   have : smallCols ℚ s (M.submatrix p id) 11 := ⟨degreeBlock s _⟩
   replace a := fun x => (a x).trans (hM x)
   generalize M.submatrix p id = α at *
@@ -42,7 +42,7 @@ theorem exists_bounded_lie_embedding [u : BoxRow s D.L 0] [smallCols ℚ s D.w 0
       rw [smul_mulVec, ad_smul, Matrix.smul_mul, Matrix.mul_smul α, inv_smul_smul₀ hPos13, Matrix.mul_smul]
       exact Matrix.ext (hc i)
   refine ⟨m, L', _, jNumeratorPoly2 D ℚ * (N • β), ⟨by rw [← Matrix.mul_assoc, invariant_under_grade_zero_projection fun x => (a' x).2, b'], by rw [← Matrix.mul_assoc, projZero_idempotent], a', q⟩,
-    ⟨o097893 s _ _, fun i j k => int_abs_le_of_height_bound everyAtom.algebraic_height_properties ?_⟩, ⟨degreeBlock s _⟩⟩
+    ⟨le_affineLineGrading_of_le s _ _, fun i j k => int_abs_le_of_height_bound everyAtom.algebraic_height_properties ?_⟩, ⟨degreeBlock s _⟩⟩
   have := flagWeightsSatisfy_of_poly s 60 (q := (N⁻¹ • α * ad D.L ℚ ((N • β) *ᵥ Pi.single i 1) * N • β) j k)
   rw [q, mulVec_mulVec, Matrix.mul_assoc, b', one_mulVec, Matrix.mul_one] at this
   simpa [ad, Pi.single_apply] using this
@@ -56,7 +56,7 @@ theorem sub_mem_comm {L' : LieLattice2 m} {α β} (a : IntegralAdjoints D L' α 
     refine ⟨_, ?_, inferInstance⟩
     decide
   obtain ⟨k, l, d⟩ := d
-  have : levelPowerOperator (hcLe3 B) (lexKey ℝ (Vec2 n ℝ)) 55 := ⟨o097893 _ _ _⟩
+  have : levelPowerOperator (hcLe3 B) (lexKey ℝ (Vec2 n ℝ)) 55 := ⟨le_affineLineGrading_of_le _ _ _⟩
   refine (output everyAtom.real_fiber_witnesses everyAtom.coordinate_height_transfer B (d.comp _ _ _ (h' := modular_uniform_below_budget d.c)).up ⟨h, rfl⟩ ?_).al
   have f : ∀ x, Continuous fun z => (1 + ad D.L ℝ (z - x) ^ 2).det := fun x => (continuous_const.add
     (((adLinear D.L ℝ).continuous_of_finiteDimensional.comp (continuous_sub_right x)).pow 2)).matrix_det
@@ -73,7 +73,7 @@ theorem exists_bounded_characters [smallCols ℝ (hcLe3 B) y 0] : ∃ r ≤ n + 
   have := everyAtom.real_equivalence_extension.hcLe3 B
   obtain w | w := normalizedDeviationSum h
   · exact ⟨0, Nat.zero_le _, isEmptyElim, isEmptyElim, .inl ⟨rfl, w⟩, fun j => j.1.elim0⟩
-  obtain ⟨χ, c, p⟩ := everyAtom.exists_finite_valuation_conditions (Fin n) _ (S.ArithmeticCompatibleForms D y) ((hcLe3 B).exists_model_with_given_periods 30) (o097893 _ _ _) (predicate_bound_of_prod_unit (hcLe3 B) 30 (S := fun _ χ =>
+  obtain ⟨χ, c, p⟩ := everyAtom.exists_finite_valuation_conditions (Fin n) _ (S.ArithmeticCompatibleForms D y) ((hcLe3 B).exists_model_with_given_periods 30) (le_affineLineGrading_of_le _ _ _) (predicate_bound_of_prod_unit (hcLe3 B) 30 (S := fun _ χ =>
     ∀ v ∈ inducedMap D.L D.w ℝ 1, v ≠ 0 → 0 < χ ⬝ᵥ ad D.L ℝ v *ᵥ ad D.L ℝ y *ᵥ v))
     ⟨_, mem_interior_iff_mem_nhds.2 (compatibleForms_eventually_near fun u q => (h.2.2.1.choose_spec u q).2)⟩
   rw [show A 5 ((hcLe3 B).affineLineGrading 30) = (hcLe3 B).affineLineGrading 35 from ackIterate_add 5 30 R] at c p

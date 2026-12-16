@@ -1,6 +1,6 @@
 /- Reading edition
-Combines eventual box, disjoint block and other degree bounds to obtain one nonnegative
-constant satisfying all the degree estimates.
+The nine estimates, from discretization through the four-point abc bound, each hold for all
+sufficiently large C. Intersecting these tails yields a single nonnegative C for all nine.
 -/
 
 module
@@ -24,7 +24,7 @@ variable {A : ArithmeticModel} (d : DegreeTheory A)
 
 theorem exists_degreeEstimates : ∃ C, d.DegreeEstimates C := by
   have h : ∀ᶠ C in atTop, d.DegreeEstimates C := by
-    filter_upwards [eventually_ge_atTop 0, d.eventually_discretizationBound, d.box_estimate_of_components,
+    filter_upwards [eventually_ge_atTop 0, d.eventually_discretizationBound, d.eventually_boxDefectLowerBound,
         d.eventually_disjointBlockDegreeBound, d.eventually_evaluation_degree_bound, d.eventually_local_evaluation_bounds,
         d.eventually_good_reduction_bound, d.eventually_nodeEvaluationBound,
       d.eventually_valuationPairingLowerBound, d.eventually_fourPointAbcBound] with C h₀ h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉

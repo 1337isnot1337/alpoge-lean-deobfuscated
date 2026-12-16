@@ -27,13 +27,13 @@ variable {K : Type} [Field K] {W : EquivariantModel K} {Γ Δ Θ : Type}
 
 theorem InFixedPolar.mean2 {x : W.M.F} (h : InFixedPolar x) : x.mean2 = 0 := first_moment_eq_zero_of_fixed_polar h
 
-theorem polar_of_adapted_path {x : PartitionPath CoordSlot} (h : x.IsAdapted2) : InFixedPolar (W.F x) := inFixedPolar_of_adapted h
+theorem polar_of_adapted_path {x : PartitionPath CoordSlot} (h : x.IsFinitelyAdapted) : InFixedPolar (W.F x) := inFixedPolar_of_adapted h
 
 theorem polar_partitionElement {Z : SampleDomain → Γ} (h : Loc Z) : InFixedPolar (partitionValue W Z) := inFixedPolar_of_adapted (partitionPath_isAdapted h)
 
 theorem SignedDigitExpansion.outputNode (B : SignedDigitExpansion) : InFixedPolar (B.top W) ∧ InFixedPolar (B.neg2 W) := by
   have hloc := Locality.loc_restrict B.I
-  have hWitness2 : (PartitionPath.negStep ⊤ B.I).IsAdapted2 := ⟨B.I, PartitionPath.supported_negative_step le_top⟩
+  have hWitness2 : (PartitionPath.negStep ⊤ B.I).IsFinitelyAdapted := ⟨B.I, PartitionPath.supported_negative_step le_top⟩
   refine ⟨?_, show InFixedPolar (B.g • indexElement _ B.I) from ?_⟩
   · rw [SignedDigitExpansion.decomposition_eq, smul_partitionElement _ hloc]; exact polar_partitionElement (Loc.rename2 hloc _)
   · rw [indexElement, smul_F_of_adapted _ hWitness2]
@@ -75,7 +75,7 @@ theorem ControlledApprox.outputNode {Ξ targetElement x y : W.M.F} (hOpposite6 :
 
 variable [W.IsDense]
 
-theorem indicator2 {I : Finset CoordSlot} {U : W.M.Sub Unit} (hU : U ∈ supportedSteps PartitionPath.IsAdapted2 W.F I) {ι : Type}
+theorem indicator2 {I : Finset CoordSlot} {U : W.M.Sub Unit} (hU : U ∈ supportedSteps PartitionPath.IsFinitelyAdapted W.F I) {ι : Type}
     [Fintype ι] {S : W.M.Sub ι} (hS : IsDisjointGenerated W I S) :
     FiniteRankModel.size2 (M := W.M) (S ⊓ SubmoduleModel.Sub.pow ι U) = FiniteRankModel.size2 S * FiniteRankModel.size2 U :=
   dim_inf_eq_mul_of_supported hU hS
@@ -92,7 +92,7 @@ private theorem on_of_fixed_by_stabilizer_of_refines {Γ : Type} {Z : SampleDoma
   have hLocInv := Locality.depends_on_block_move hB B.g⁻¹
   rw [Locality.move_inv_eq_copySupport] at hLocInv
   have hDependsOn : DependsOn (rename2 B.g⁻¹ Z) ↑B.I := dependsOn_iff_kerOn.2 (by
-    simpa [SignedDigitExpansion.refinesBlock, SignedDigitExpansion.coord3, SignedDigitExpansion.copySupport, CoordIndex.move_one, CoordIndex.On2] using hLocInv)
+    simpa [SignedDigitExpansion.refinesBlock, SignedDigitExpansion.coord3, SignedDigitExpansion.copySupport, ConfigPartition.move_one, ConfigPartition.DependsOnlyOn] using hLocInv)
   have hc := fixed_set_closed_subcone (X := W.M.F) {g | rename2 g (rename2 B.g⁻¹ Z) = rename2 B.g⁻¹ Z}
   have h : stabilizerProj (rename2 B.g⁻¹ Z) (B.g⁻¹ • x) = B.g⁻¹ • x := CompleteCATZeroSpace.proj_eq_self
     (IsBoxCone.closed_convex_nonempty hc.1 hc.2) (fun g hg => Invariant2.smul hx B.g⁻¹ g hg)
@@ -347,7 +347,7 @@ theorem composeLeft {B : SignedDigitExpansion} {x indexedWittVariables : W.M.F} 
     constructor <;> intro h <;> linarith
 
 
-theorem polar_of_mean_zero_of_dimensionProduct (h : DisjointDimensionProduct PartitionPath.IsAdapted2 W.F) {x : W.M.F} (hx : x.mean2 = 0) : InFixedPolar x := by
+theorem polar_of_mean_zero_of_dimensionProduct (h : DisjointDimensionProduct PartitionPath.IsFinitelyAdapted W.F) {x : W.M.F} (hx : x.mean2 = 0) : InFixedPolar x := by
   intro p hp
   have dense : ∀ S : W.M.Sub Unit, ∀ ε > 0, ∃ S', W.Generated S' ∧ ValuedLattice.dist2 S S' < ε := fun S =>
     (by rw [EquivariantModel.IsDense.dense]; trivial : S ∈ W.M.approxClosure W.basicSubs Unit)

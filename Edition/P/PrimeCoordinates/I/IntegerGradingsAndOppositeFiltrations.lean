@@ -22,7 +22,7 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 def endoRange (f : M.toSubmoduleModel.endomorphismAlgebra) : M.Sub Unit := SubmoduleModel.Sub.mapEnd f ⊤
 def Stab (f : M.toSubmoduleModel.endomorphismAlgebra) (S : M.Sub Unit) : Prop := S.mapEnd f ≤ S
 theorem dim_endoMap_unit (u : M.toSubmoduleModel.endomorphismAlgebraˣ) {ι : Type} [Fintype ι] (S : M.Sub ι) :
-    FiniteRankModel.size2 (M := M) (S.mapEnd u.1) = FiniteRankModel.size2 S := by
+    FiniteRankModel.relativeDimension (M := M) (S.mapEnd u.1) = FiniteRankModel.relativeDimension S := by
   obtain ⟨φ, hφ, h⟩ := FiniteRankModel.exists_hom_of_unit u
   rw [← h, hφ ι S]
 theorem exists_unit_hom (u : M.toSubmoduleModel.endomorphismAlgebraˣ) : ∃ φ : M.toSubmoduleModel.Hom M.toSubmoduleModel,
@@ -30,16 +30,16 @@ theorem exists_unit_hom (u : M.toSubmoduleModel.endomorphismAlgebraˣ) : ∃ φ 
 def unitHom (u : M.toSubmoduleModel.endomorphismAlgebraˣ) : M.toSubmoduleModel.Hom M.toSubmoduleModel := (exists_unit_hom u).choose
 theorem unitHom_app (u : M.toSubmoduleModel.endomorphismAlgebraˣ) (ι : Type) [Fintype ι] (S : M.Sub ι) : (unitHom u).app ι S = S.mapEnd u.1 :=
   (exists_unit_hom u).choose_spec ι S
-theorem dim_unitHom_app (u : M.toSubmoduleModel.endomorphismAlgebraˣ) (S : M.Sub Unit) : FiniteRankModel.size2 (M := M) ((unitHom u).app Unit S) = FiniteRankModel.size2 S := by
+theorem dim_unitHom_app (u : M.toSubmoduleModel.endomorphismAlgebraˣ) (S : M.Sub Unit) : FiniteRankModel.relativeDimension (M := M) ((unitHom u).app Unit S) = FiniteRankModel.relativeDimension S := by
   rw [unitHom_app, dim_endoMap_unit]
 def unitAction (u : M.toSubmoduleModel.endomorphismAlgebraˣ) (x : M.F) : M.F := FiniteRankModel.mapFiltration (unitHom u) (dim_unitHom_app u) x
 theorem unitAction_step (u : M.toSubmoduleModel.endomorphismAlgebraˣ) (x : M.F) (a : ℝ) : (unitAction u x).step a = (x.step a).mapEnd u.1 :=
   unitHom_app u Unit _
 theorem unitAction_mul (u u' : M.toSubmoduleModel.endomorphismAlgebraˣ) (x : M.F) : unitAction (u * u') x = unitAction u (unitAction u' x) :=
   Filtration2.ext (funext fun a => by simp only [unitAction_step, Units.val_mul, SubmoduleModel.Sub.mapEnd_mul])
-theorem unitAction_box (u : M.toSubmoduleModel.endomorphismAlgebraˣ) (x y : M.F) : unitAction u (x ⊞₂ y) = unitAction u x ⊞₂ unitAction u y := FiniteRankModel.isoTransfer_add _ _ x y
-theorem unitAction_smul (u : M.toSubmoduleModel.endomorphismAlgebraˣ) (c : ℝ≥0) (x : M.F) : unitAction u (c • x) = c • unitAction u x := FiniteRankModel.isoTransfer_smul _ _ c x
-theorem unitAction_gram (u : M.toSubmoduleModel.endomorphismAlgebraˣ) (x y : M.F) : pairing2 (unitAction u x) (unitAction u y) = pairing2 x y := FiniteRankModel.inner_isoTransfer _ _ x y
+theorem unitAction_box (u : M.toSubmoduleModel.endomorphismAlgebraˣ) (x y : M.F) : unitAction u (x ⊞₂ y) = unitAction u x ⊞₂ unitAction u y := FiniteRankModel.mapFiltration_add _ _ x y
+theorem unitAction_smul (u : M.toSubmoduleModel.endomorphismAlgebraˣ) (c : ℝ≥0) (x : M.F) : unitAction u (c • x) = c • unitAction u x := FiniteRankModel.mapFiltration_smul _ _ c x
+theorem unitAction_gram (u : M.toSubmoduleModel.endomorphismAlgebraˣ) (x y : M.F) : pairing2 (unitAction u x) (unitAction u y) = pairing2 x y := FiniteRankModel.inner_mapFiltration _ _ x y
 theorem unitAction_eq_of_stab {u : M.toSubmoduleModel.endomorphismAlgebraˣ} {x : M.F} (h : ∀ a, Stab u.1 (x.step a)) : unitAction u x = x :=
   Filtration2.ext (funext fun a => (unitAction_step u x a).trans (FiniteRankModel.eq_of_le_of_dim_le (h a) (dim_endoMap_unit u _).ge))
 
@@ -51,9 +51,9 @@ theorem endoRange_add_le_sup (f g : M.toSubmoduleModel.endomorphismAlgebra) : en
 theorem endoRange_eq_bot_iff : endoRange f = ⊥ ↔ f = 0 := SubmoduleModel.Sub.endoMap_top_eq_bot_iff
 theorem endoRange_le_iff_mul_eq (he : e * e = e) : endoRange f ≤ endoRange e ↔ e * f = f := SubmoduleModel.Sub.endoMap_top_le_iff_mul_eq he
 theorem endoMap_le_endoRange (f : M.toSubmoduleModel.endomorphismAlgebra) (S : M.Sub Unit) : S.mapEnd f ≤ endoRange f := SubmoduleModel.Sub.map_end_mono f le_top
-theorem dim_endoRange (f : M.toSubmoduleModel.endomorphismAlgebra) : FiniteRankModel.size2 (endoRange f) = FiniteRankModel.growthRate f := rfl
+theorem dim_endoRange (f : M.toSubmoduleModel.endomorphismAlgebra) : FiniteRankModel.relativeDimension (endoRange f) = FiniteRankModel.endoRank f := rfl
 
-theorem Stab.topPath (S : M.Sub Unit) : Stab 0 S := (SubmoduleModel.Sub.mapEnd_zero S).trans_le bot_le
+theorem Stab.zero_endo (S : M.Sub Unit) : Stab 0 S := (SubmoduleModel.Sub.mapEnd_zero S).trans_le bot_le
 theorem Stab.one2 (S : M.Sub Unit) : Stab 1 S := (SubmoduleModel.Sub.mapEnd_one S).le
 theorem Stab.mul (hf : Stab f S) (hg : Stab g S) : Stab (f * g) S :=
   (SubmoduleModel.Sub.mapEnd_mul f g S).trans_le ((SubmoduleModel.Sub.map_end_mono f hg).trans hf)
@@ -64,16 +64,16 @@ theorem Stab.sum2 {J : Type*} {s : Finset J} {a : J → M.toSubmoduleModel.endom
     Stab (∑ j ∈ s, a j) S := SubmoduleModel.Sub.endoMap_sum_le h
 
 theorem eq_zero_of_rank_bound_tendsto_zero {α : Type*} {l : Filter α} [l.NeBot] {r : α → ℝ} (hr : Tendsto r l (𝓝 0))
-    (h : ∀ᶠ n in l, FiniteRankModel.growthRate f ≤ r n) : f = 0 :=
+    (h : ∀ᶠ n in l, FiniteRankModel.endoRank f ≤ r n) : f = 0 :=
   FiniteRankModel.rank_eq_zero_iff2.1 (le_antisymm (ge_of_tendsto hr h) (FiniteRankModel.rank_nonneg f))
 end Calculus
 
 structure IntegerGrading (M : FiniteRankModel.{0} K) where
   π : ℤ → M.toSubmoduleModel.endomorphismAlgebra
   idem : ∀ i, π i * π i = π i
-  trace_zero_on_real_span : ∀ i j, i ≠ j → π i * π j = 0
+  orthogonal_proj : ∀ i j, i ≠ j → π i * π j = 0
   total : ⨆ i, endoRange (π i) = ⊤
-  sq : Summable fun i : ℤ => (i : ℝ) ^ 2 * FiniteRankModel.size2 (endoRange (π i))
+  sq : Summable fun i : ℤ => (i : ℝ) ^ 2 * FiniteRankModel.relativeDimension (endoRange (π i))
 namespace IntegerGrading
 variable (G : IntegerGrading M)
 def upperTail (i : ℤ) : M.Sub Unit := ⨆ l ≥ i, endoRange (G.π l)
@@ -82,11 +82,11 @@ def boundedStepSet (n : ℕ) : Prop := ∀ i : ℤ, i < -n ∨ n ≤ i → G.π 
 
 theorem proj_mul_proj (i j : ℤ) : G.π i * G.π j = if i = j then G.π i else 0 := by
   split_ifs with h
-  exacts [h ▸ G.idem i, G.trace_zero_on_real_span i j h]
+  exacts [h ▸ G.idem i, G.orthogonal_proj i j h]
 
 theorem sum_mul_proj_mul_proj (a : ℤ → M.toSubmoduleModel.endomorphismAlgebra) {s : Finset ℤ} {i : ℤ} (hi : i ∈ s) :
     (∑ j ∈ s, a j * G.π j) * G.π i = a i * G.π i := by
-  rw [Finset.sum_mul, Finset.sum_eq_single_of_mem i hi fun j _ h => by rw [mul_assoc, G.trace_zero_on_real_span j i h, mul_zero],
+  rw [Finset.sum_mul, Finset.sum_eq_single_of_mem i hi fun j _ h => by rw [mul_assoc, G.orthogonal_proj j i h, mul_zero],
     mul_assoc, G.idem]
 
 theorem sum_proj_mul_proj {s : Finset ℤ} {i : ℤ} (hi : i ∈ s) : (∑ j ∈ s, G.π j) * G.π i = G.π i := by
@@ -96,7 +96,7 @@ theorem sum_proj_mul_sum_of_subset {s t : Finset ℤ} (h : s ⊆ t) : (∑ j ∈
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun i hi => G.sum_proj_mul_proj (h hi)
 
-theorem rank_one_sub_sum_proj_tendsto_zero : Tendsto (fun s : Finset ℤ => FiniteRankModel.growthRate (1 - ∑ i ∈ s, G.π i)) atTop (𝓝 0) := by
+theorem rank_one_sub_sum_proj_tendsto_zero : Tendsto (fun s : Finset ℤ => FiniteRankModel.endoRank (1 - ∑ i ∈ s, G.π i)) atTop (𝓝 0) := by
   have idem : ∀ s : Finset ℤ, (∑ j ∈ s, G.π j) * ∑ j ∈ s, G.π j = ∑ j ∈ s, G.π j := fun s =>
     G.sum_proj_mul_sum_of_subset subset_rfl
   have mono : Monotone fun s : Finset ℤ => endoRange (∑ i ∈ s, G.π i) := fun s t h =>
@@ -107,12 +107,12 @@ theorem rank_one_sub_sum_proj_tendsto_zero : Tendsto (fun s : Finset ℤ => Fini
   rw [top, FiniteRankModel.val_eq_dim, ← FiniteRankModel.mass2, sub_self] at lim
   exact lim.congr fun s => sub_eq_of_eq_add' (FiniteRankModel.dim_add_eq_mass_of_isCompl (SubmoduleModel.Sub.isCompl_endoMap_one_sub (idem s))).symm
 
-theorem summable_dim_proj : Summable fun i : ℤ => FiniteRankModel.size2 (endoRange (G.π i)) := by
+theorem summable_dim_proj : Summable fun i : ℤ => FiniteRankModel.relativeDimension (endoRange (G.π i)) := by
   refine G.sq.of_norm_bounded_eventually ((eventually_cofinite_ne 0).mono fun i hi => ?_)
   rw [Real.norm_of_nonneg (FiniteRankModel.dim_nonneg _)]
   exact le_mul_of_one_le_left (FiniteRankModel.dim_nonneg _) (by exact_mod_cast (one_le_sq_iff_one_le_abs i).2 (Int.one_le_abs hi))
 
-theorem summable_shifted_sq_mul_dim (t : ℝ) : Summable fun i : ℤ => (i + t) ^ 2 * FiniteRankModel.size2 (endoRange (G.π i)) := by
+theorem summable_shifted_sq_mul_dim (t : ℝ) : Summable fun i : ℤ => (i + t) ^ 2 * FiniteRankModel.relativeDimension (endoRange (G.π i)) := by
   refine ((G.sq.mul_left 2).add (G.summable_dim_proj.mul_left (2 * t ^ 2))).of_nonneg_of_le
     (fun i => mul_nonneg (sq_nonneg _) (FiniteRankModel.dim_nonneg _)) fun i => ?_
   rw [← mul_assoc, ← add_mul]
@@ -138,20 +138,20 @@ theorem exists_compatible_realization (a : ℤ → M.toSubmoduleModel.endomorphi
   rw [← G.sum_mul_proj_mul_proj a (Finset.singleton_subset_iff.1 hi), ← sub_mul]
   exact (FiniteRankModel.rank_mul_le_both _ _).1
 
-def subst_computed_inputs (f : ℤ → K) : M.toSubmoduleModel.endomorphismAlgebra := (G.exists_compatible_realization fun i => f i • 1).choose
-theorem diagonal_mul_proj (f : ℤ → K) (i : ℤ) : G.subst_computed_inputs f * G.π i = f i • G.π i := by
-  rw [subst_computed_inputs, (G.exists_compatible_realization fun i => f i • 1).choose_spec i, smul_one_mul]
-theorem proj_mul_diagonal (f : ℤ → K) (i : ℤ) : G.π i * G.subst_computed_inputs f = f i • G.π i := G.ext_mul_proj fun j => by
+def diagonal (f : ℤ → K) : M.toSubmoduleModel.endomorphismAlgebra := (G.exists_compatible_realization fun i => f i • 1).choose
+theorem diagonal_mul_proj (f : ℤ → K) (i : ℤ) : G.diagonal f * G.π i = f i • G.π i := by
+  rw [diagonal, (G.exists_compatible_realization fun i => f i • 1).choose_spec i, smul_one_mul]
+theorem proj_mul_diagonal (f : ℤ → K) (i : ℤ) : G.π i * G.diagonal f = f i • G.π i := G.ext_mul_proj fun j => by
   rw [mul_assoc, diagonal_mul_proj, mul_smul_comm, smul_mul_assoc, proj_mul_proj]
   split_ifs with h
   exacts [by rw [h], by simp]
-theorem diagonal_mul2 (f g : ℤ → K) : G.subst_computed_inputs (f * g) = G.subst_computed_inputs f * G.subst_computed_inputs g := G.ext_mul_proj fun i => by
+theorem diagonal_mul2 (f g : ℤ → K) : G.diagonal (f * g) = G.diagonal f * G.diagonal g := G.ext_mul_proj fun i => by
   rw [mul_assoc, diagonal_mul_proj, diagonal_mul_proj, mul_smul_comm, diagonal_mul_proj, smul_smul, Pi.mul_apply, mul_comm]
-theorem diagonal_add2 (f g : ℤ → K) : G.subst_computed_inputs (f + g) = G.subst_computed_inputs f + G.subst_computed_inputs g := G.ext_mul_proj fun i => by
+theorem diagonal_add2 (f g : ℤ → K) : G.diagonal (f + g) = G.diagonal f + G.diagonal g := G.ext_mul_proj fun i => by
   rw [add_mul, diagonal_mul_proj, diagonal_mul_proj, diagonal_mul_proj, Pi.add_apply, add_smul]
-theorem diagonal_smul2 (c : K) (f : ℤ → K) : G.subst_computed_inputs (c • f) = c • G.subst_computed_inputs f := G.ext_mul_proj fun i => by
+theorem diagonal_smul2 (c : K) (f : ℤ → K) : G.diagonal (c • f) = c • G.diagonal f := G.ext_mul_proj fun i => by
   rw [smul_mul_assoc, diagonal_mul_proj, diagonal_mul_proj, smul_smul, Pi.smul_apply, smul_eq_mul]
-theorem diagonal_one2 : G.subst_computed_inputs 1 = 1 := G.ext_mul_proj fun i => by rw [diagonal_mul_proj, Pi.one_apply, one_smul, one_mul]
+theorem diagonal_one2 : G.diagonal 1 = 1 := G.ext_mul_proj fun i => by rw [diagonal_mul_proj, Pi.one_apply, one_smul, one_mul]
 
 theorem stab_of_stab_blocks {f : M.toSubmoduleModel.endomorphismAlgebra} {S : M.Sub Unit} (h : ∀ i j, Stab (G.π i * f * G.π j) S) :
     Stab f S := by
@@ -171,44 +171,44 @@ theorem stab_of_stab_blocks {f : M.toSubmoduleModel.endomorphismAlgebra} {S : M.
 theorem stab_of_stab_blocks_and_proj {f : M.toSubmoduleModel.endomorphismAlgebra} {S : M.Sub Unit} (h : ∀ i j, Stab (G.π i * f * G.π j) S)
     (hStab : ∀ i, Stab (G.π i) S) : Stab f S := G.stab_of_stab_blocks h
 
-theorem stab_diagonal {S : M.Sub Unit} (hS : ∀ i, Stab (G.π i) S) (f : ℤ → K) : Stab (G.subst_computed_inputs f) S :=
+theorem stab_diagonal {S : M.Sub Unit} (hS : ∀ i, Stab (G.π i) S) (f : ℤ → K) : Stab (G.diagonal f) S :=
   G.stab_of_stab_blocks fun i j => by rw [proj_mul_diagonal]; exact ((hS i).smul _).mul (hS j)
 
-def prob (s : Set ℤ) : M.toSubmoduleModel.endomorphismAlgebra := G.subst_computed_inputs (s.indicator 1)
+def setProj (s : Set ℤ) : M.toSubmoduleModel.endomorphismAlgebra := G.diagonal (s.indicator 1)
 
 open Classical in
-theorem setProj_mul_proj (s : Set ℤ) (i : ℤ) : G.prob s * G.π i = if i ∈ s then G.π i else 0 := by
-  rw [prob, diagonal_mul_proj, Set.indicator_apply]
+theorem setProj_mul_proj (s : Set ℤ) (i : ℤ) : G.setProj s * G.π i = if i ∈ s then G.π i else 0 := by
+  rw [setProj, diagonal_mul_proj, Set.indicator_apply]
   split_ifs <;> simp
 
-theorem setProj_mul_setProj (s t : Set ℤ) : G.prob s * G.prob t = G.prob (s ∩ t) := by rw [prob, prob, prob, ← diagonal_mul2, Set.inter_indicator_one]
-theorem setProj_idempotent (s : Set ℤ) : G.prob s * G.prob s = G.prob s := by rw [setProj_mul_setProj, Set.inter_self]
-theorem one_sub_setProj (s : Set ℤ) : 1 - G.prob s = G.prob sᶜ := by
-  rw [sub_eq_iff_eq_add, prob, prob, ← diagonal_add2, Set.indicator_compl_add_self, diagonal_one2]
-theorem setProj_singleton (i : ℤ) : G.prob {i} = G.π i := G.ext_mul_proj fun j => by
+theorem setProj_mul_setProj (s t : Set ℤ) : G.setProj s * G.setProj t = G.setProj (s ∩ t) := by rw [setProj, setProj, setProj, ← diagonal_mul2, Set.inter_indicator_one]
+theorem setProj_idempotent (s : Set ℤ) : G.setProj s * G.setProj s = G.setProj s := by rw [setProj_mul_setProj, Set.inter_self]
+theorem one_sub_setProj (s : Set ℤ) : 1 - G.setProj s = G.setProj sᶜ := by
+  rw [sub_eq_iff_eq_add, setProj, setProj, ← diagonal_add2, Set.indicator_compl_add_self, diagonal_one2]
+theorem setProj_singleton (i : ℤ) : G.setProj {i} = G.π i := G.ext_mul_proj fun j => by
   rw [setProj_mul_proj, proj_mul_proj]
   by_cases h : i = j <;> simp [h, eq_comm]
-theorem setProj_Ici_sub_succ (i : ℤ) : G.prob (Set.Ici i) - G.prob (Set.Ici (i + 1)) = G.π i := by
-  rw [← G.setProj_singleton, sub_eq_iff_eq_add, prob, prob, prob, ← diagonal_add2, ← Set.Ioi_insert, Set.insert_eq,
+theorem setProj_Ici_sub_succ (i : ℤ) : G.setProj (Set.Ici i) - G.setProj (Set.Ici (i + 1)) = G.π i := by
+  rw [← G.setProj_singleton, sub_eq_iff_eq_add, setProj, setProj, setProj, ← diagonal_add2, ← Set.Ioi_insert, Set.insert_eq,
     Set.indicator_union_of_disjoint (by simp)]
   rfl
 
-theorem endoMap_range_setProj (f : M.toSubmoduleModel.endomorphismAlgebra) (s : Set ℤ) : (endoRange (G.prob s)).mapEnd f = ⨆ l ∈ s, endoRange (f * G.π l) := by
+theorem endoMap_range_setProj (f : M.toSubmoduleModel.endomorphismAlgebra) (s : Set ℤ) : (endoRange (G.setProj s)).mapEnd f = ⨆ l ∈ s, endoRange (f * G.π l) := by
   rw [← endoRange_mul, G.endoRange_eq_iSup_mul_proj]
   refine iSup_congr fun l => ?_
   rw [mul_assoc, setProj_mul_proj]
   split_ifs with h <;> simp [h, endoRange_eq_bot_iff]
 
-theorem endoRange_setProj (s : Set ℤ) : endoRange (G.prob s) = ⨆ l ∈ s, endoRange (G.π l) := by
+theorem endoRange_setProj (s : Set ℤ) : endoRange (G.setProj s) = ⨆ l ∈ s, endoRange (G.π l) := by
   simpa only [SubmoduleModel.Sub.mapEnd_one, one_mul] using G.endoMap_range_setProj 1 s
-theorem upperTail_eq_range_setProj (i : ℤ) : G.upperTail i = endoRange (G.prob (Set.Ici i)) := (G.endoRange_setProj _).symm
-theorem lowerTail_eq_range_setProj (i : ℤ) : G.lowerTail i = endoRange (G.prob (Set.Iio i)) := (G.endoRange_setProj _).symm
+theorem upperTail_eq_range_setProj (i : ℤ) : G.upperTail i = endoRange (G.setProj (Set.Ici i)) := (G.endoRange_setProj _).symm
+theorem lowerTail_eq_range_setProj (i : ℤ) : G.lowerTail i = endoRange (G.setProj (Set.Iio i)) := (G.endoRange_setProj _).symm
 theorem upperTail_antitone : Antitone G.upperTail := fun _ _ h => biSup_mono fun _ hl => h.trans hl
 theorem lowerTail_monotone : Monotone G.lowerTail := fun _ _ h => biSup_mono fun _ hl => hl.trans_le h
 theorem range_proj_le_upperTail {i l : ℤ} (h : i ≤ l) : endoRange (G.π l) ≤ G.upperTail i := le_iSup₂_of_le l h le_rfl
 theorem range_proj_le_lowerTail {i l : ℤ} (h : l < i) : endoRange (G.π l) ≤ G.lowerTail i := le_iSup₂_of_le l h le_rfl
 
-theorem isCompl_step_of_no_atom (i : ℤ) : IsCompl (G.upperTail i) (G.lowerTail i) := by
+theorem isCompl_upperTail_lowerTail (i : ℤ) : IsCompl (G.upperTail i) (G.lowerTail i) := by
   rw [upperTail_eq_range_setProj, lowerTail_eq_range_setProj, ← Set.compl_Ici, ← one_sub_setProj]
   exact SubmoduleModel.Sub.isCompl_endoMap_one_sub (G.setProj_idempotent _)
 
@@ -220,7 +220,7 @@ theorem endoMap_lowerTail (f : M.toSubmoduleModel.endomorphismAlgebra) (i : ℤ)
   rfl
 
 theorem stab_proj_iff_split_tails (S : M.Sub Unit) : (∀ i, Stab (G.π i) S) ↔ ∀ i, S = S ⊓ G.upperTail i ⊔ S ⊓ G.lowerTail i := by
-  have cut : ∀ i, Stab (G.prob (Set.Ici i)) S ↔ S = S ⊓ G.upperTail i ⊔ S ⊓ G.lowerTail i := fun i => by
+  have cut : ∀ i, Stab (G.setProj (Set.Ici i)) S ↔ S = S ⊓ G.upperTail i ⊔ S ⊓ G.lowerTail i := fun i => by
     rw [upperTail_eq_range_setProj, lowerTail_eq_range_setProj, ← Set.compl_Ici, ← one_sub_setProj]
     exact SubmoduleModel.mapEnd_le_iff_split (G.setProj_idempotent _) S
   simp only [← cut]
@@ -229,7 +229,7 @@ theorem stab_proj_iff_split_tails (S : M.Sub Unit) : (∀ i, Stab (G.π i) S) �
 def reverse2 : IntegerGrading M where
   π i := G.π (-i - 1)
   idem _ := G.idem _
-  trace_zero_on_real_span i j h := G.trace_zero_on_real_span _ _ (by omega)
+  orthogonal_proj i j h := G.orthogonal_proj _ _ (by omega)
   total := top_le_iff.1 (G.total.ge.trans (iSup_le fun i => le_iSup_of_le (-i - 1) (by simp)))
   sq := by
     have inj : Function.Injective fun i : ℤ => -i - 1 := fun i j (h : -i - 1 = -j - 1) => by omega
@@ -239,14 +239,14 @@ theorem reverse_upperTail (i : ℤ) : G.reverse2.upperTail i = G.lowerTail (-i) 
   le_antisymm (iSup₂_le fun l hl => G.range_proj_le_lowerTail (by omega))
     (iSup₂_le fun l hl => le_iSup₂_of_le (-l - 1) (by omega) (by simp [reverse2]))
 
-theorem dim_range_setProj_le_tsum (s : Set ℤ) : FiniteRankModel.size2 (endoRange (G.prob s)) ≤ ∑' l, s.indicator (fun l => FiniteRankModel.size2 (endoRange (G.π l))) l := by
-  have val : ∀ l, val (⨆ _ : l ∈ s, endoRange (G.π l)) = s.indicator (fun l => FiniteRankModel.size2 (endoRange (G.π l))) l := fun l => by
+theorem dim_range_setProj_le_tsum (s : Set ℤ) : FiniteRankModel.relativeDimension (endoRange (G.setProj s)) ≤ ∑' l, s.indicator (fun l => FiniteRankModel.relativeDimension (endoRange (G.π l))) l := by
+  have val : ∀ l, val (⨆ _ : l ∈ s, endoRange (G.π l)) = s.indicator (fun l => FiniteRankModel.relativeDimension (endoRange (G.π l))) l := fun l => by
     by_cases h : l ∈ s <;> simp [h, FiniteRankModel.val_eq_dim, FiniteRankModel.dim_bot]
   rw [endoRange_setProj, ← FiniteRankModel.val_eq_dim, ← tsum_congr val]
   exact CompleteValuedLattice.val_iSup_le_tsum ((G.summable_dim_proj.indicator s).congr fun l => (val l).symm)
 
-theorem mul_dim_upperTail_tendsto_zero : Tendsto (fun n : ℕ => (n : ℝ) * FiniteRankModel.size2 (G.upperTail n)) atTop (𝓝 0) := by
-  let c := fun l => FiniteRankModel.size2 (endoRange (G.π l))
+theorem mul_dim_upperTail_tendsto_zero : Tendsto (fun n : ℕ => (n : ℝ) * FiniteRankModel.relativeDimension (G.upperTail n)) atTop (𝓝 0) := by
+  let c := fun l => FiniteRankModel.relativeDimension (endoRange (G.π l))
   have lim : Tendsto (fun n : ℕ => ∑' l, n * (Set.Ici (n : ℤ)).indicator c l) atTop (𝓝 (∑' _ : ℤ, (0 : ℝ))) := by
     refine tendsto_tsum_of_dominated_convergence G.sq (fun l => tendsto_const_nhds.congr' ?_)
       (.of_forall fun n l => ?_)
@@ -269,7 +269,7 @@ theorem iInf_upperTail_eq_bot : ⨅ i, G.upperTail i = ⊥ := by
   refine CompleteValuedLattice.eq_bot_of_val_nonpos (ge_of_tendsto G.mul_dim_upperTail_tendsto_zero ((eventually_ge_atTop 1).mono fun n hn => ?_))
   exact (FiniteRankModel.dim_mono (iInf_le _ _)).trans (le_mul_of_one_le_left (FiniteRankModel.dim_nonneg _) (by exact_mod_cast hn))
 
-private theorem integrableOn_mul_dim_upperTail : IntegrableOn (fun a : ℝ => a * FiniteRankModel.size2 (G.upperTail ⌈a - 1 / 2⌉)) (Set.Ioi 0) := by
+private theorem integrableOn_mul_dim_upperTail : IntegrableOn (fun a : ℝ => a * FiniteRankModel.relativeDimension (G.upperTail ⌈a - 1 / 2⌉)) (Set.Ioi 0) := by
   refine integrableOn_mul_of_tail_bound (fun l => FiniteRankModel.dim_nonneg (endoRange (G.π l))) (G.summable_shifted_sq_mul_dim (1 / 2))
     (fun a b h => FiniteRankModel.dim_mono (G.upperTail_antitone (Int.ceil_mono (by linarith)))) (fun _ => FiniteRankModel.dim_nonneg _) fun a _ => ?_
   rw [upperTail_eq_range_setProj]
@@ -289,16 +289,16 @@ theorem isFiltration_upperTail : IsFiltration fun a : ℝ => G.upperTail ⌈a - 
     exact iInf₂_le_of_le b h₂ (G.upperTail_antitone (Int.le_ceil_iff.2 (by linarith)))
   top := top_le_iff.1 (G.iSup_upperTail_eq_top.ge.trans (iSup_le fun i => le_iSup_of_le (i + 1 / 2) (by simp)))
   bot := le_bot_iff.1 ((le_iInf fun i => iInf_le_of_le ((i : ℤ) + 1 / 2 : ℝ) (by simp)).trans G.iInf_upperTail_eq_bot.le)
-  lowerIntegrable := G.integrableOn_mul_dim_upperTail
-  upperIntegrable := by
-    have rev : IntegrableOn (fun a : ℝ => -a * FiniteRankModel.size2 (G.reverse2.upperTail ⌈-a - 1 / 2⌉)) (Set.Iio 0) :=
-      IntegrableOn.comp_neg_Iio (f := fun a : ℝ => a * FiniteRankModel.size2 (G.reverse2.upperTail ⌈a - 1 / 2⌉))
+  posTailIntegrable := G.integrableOn_mul_dim_upperTail
+  negTailIntegrable := by
+    have rev : IntegrableOn (fun a : ℝ => -a * FiniteRankModel.relativeDimension (G.reverse2.upperTail ⌈-a - 1 / 2⌉)) (Set.Iio 0) :=
+      IntegrableOn.comp_neg_Iio (f := fun a : ℝ => a * FiniteRankModel.relativeDimension (G.reverse2.upperTail ⌈a - 1 / 2⌉))
         (by rw [neg_zero]; exact G.reverse2.integrableOn_mul_dim_upperTail)
     have anti : Antitone fun a : ℝ => val (G.upperTail ⌈a - 1 / 2⌉) := fun a b h =>
       FiniteRankModel.dim_mono (G.upperTail_antitone (Int.ceil_mono (by linarith)))
     refine rev.mono' (measurable_id.mul (measurable_const.sub anti.measurable)).aestronglyMeasurable
       (ae_restrict_of_forall_mem measurableSet_Iio fun a ha => ?_)
-    rw [FiniteRankModel.lattice_unitDim_eq, FiniteRankModel.val_eq_dim, sub_eq_of_eq_add' (FiniteRankModel.dim_add_eq_mass_of_isCompl (G.isCompl_step_of_no_atom _)).symm, norm_mul,
+    rw [FiniteRankModel.lattice_unitDim_eq, FiniteRankModel.val_eq_dim, sub_eq_of_eq_add' (FiniteRankModel.dim_add_eq_mass_of_isCompl (G.isCompl_upperTail_lowerTail _)).symm, norm_mul,
       Real.norm_of_nonpos ha.le, Real.norm_of_nonneg (FiniteRankModel.dim_nonneg _), reverse_upperTail]
     refine mul_le_mul_of_nonneg_left (FiniteRankModel.dim_mono (G.lowerTail_monotone ?_)) (neg_nonneg.2 ha.le)
     rw [le_neg, Int.ceil_le]
@@ -319,7 +319,7 @@ theorem isOpposite_filtrations : Filtration2.IsOpposite G.filtration G.w' := by
     push_cast
     constructor <;> linarith [(Int.le_ceil (a - 1 / 2)).lt_of_ne ne, Int.ceil_lt_add_one (a - 1 / 2)]
   rw [filtration_step2, oppositeFiltration_step, this, neg_neg]
-  exact G.isCompl_step_of_no_atom _
+  exact G.isCompl_upperTail_lowerTail _
 
 theorem isCellSplit_iff (S : M.Sub Unit) : Filtration2.IsCellSplit G.filtration G.w' S ↔ ∀ i, Stab (G.π i) S := by
   rw [stab_proj_iff_split_tails]
@@ -343,11 +343,11 @@ theorem boundedStepSet.upperTail_eq_bot_of_ge {G : IntegerGrading M} {n : ℕ} (
 theorem boundedStepSet.lowerTail_eq_bot_of_le_neg {G : IntegerGrading M} {n : ℕ} (h : G.boundedStepSet n) {i : ℤ} (hi : i ≤ -n) : G.lowerTail i = ⊥ :=
   le_bot_iff.1 (iSup₂_le fun l hl => (endoRange_eq_bot_iff.2 (h l (.inl (hl.trans_le hi)))).le)
 theorem boundedStepSet.upperTail_eq_top_of_le_neg {G : IntegerGrading M} {n : ℕ} (h : G.boundedStepSet n) {i : ℤ} (hi : i ≤ -n) : G.upperTail i = ⊤ := by
-  rw [← (G.isCompl_step_of_no_atom i).sup_eq_top, h.lowerTail_eq_bot_of_le_neg hi, sup_bot_eq]
+  rw [← (G.isCompl_upperTail_lowerTail i).sup_eq_top, h.lowerTail_eq_bot_of_le_neg hi, sup_bot_eq]
 
 theorem boundedStepSet.isIntegerStep_even_smul {G : IntegerGrading M} {n : ℕ} (h : G.boundedStepSet n) (m : ℕ) : IsIntegerStep (((2 * m : ℕ) : ℝ≥0) • G.filtration) (2 * m * n) := by
   rcases m.eq_zero_or_pos with rfl | hm
-  · simpa using IsIntegerStep.topPath
+  · simpa using IsIntegerStep.zero_filtration
   have pos : (0 : ℝ) < 2 * m := by positivity
   have step : ∀ a, (((2 * m : ℕ) : ℝ≥0) • G.filtration).step a = G.upperTail ⌈a / (2 * m) - 1 / 2⌉ := fun a => by
     rw [Filtration2.smul_step_of_ne_zero (by positivity), filtration_step2]
@@ -394,7 +394,7 @@ private theorem exists_projections_of_compl {A C : ℤ → M.Sub Unit} (hA : Ant
     rw [sub_mul, one_mul, sub_eq_self, mul_sub, mul_one, sub_eq_zero] at this
     rw [max_eq_left hij, ← this]
 
-private theorem range_le_iSup_successive_diff {e : ℤ → M.toSubmoduleModel.endomorphismAlgebra} (small : Tendsto (fun k => FiniteRankModel.size2 (endoRange (e k))) atTop (𝓝 0))
+private theorem range_le_iSup_successive_diff {e : ℤ → M.toSubmoduleModel.endomorphismAlgebra} (small : Tendsto (fun k => FiniteRankModel.relativeDimension (endoRange (e k))) atTop (𝓝 0))
     (i : ℤ) : endoRange (e i) ≤ ⨆ l ≥ i, endoRange (e l - e (l + 1)) := by
   refine FiniteRankModel.le_of_eventually_le_sup_dim_tendsto small ((eventually_ge_atTop i).mono fun k hk => ?_)
   induction k, hk using Int.leInduction with
@@ -407,12 +407,12 @@ private theorem range_le_iSup_successive_diff {e : ℤ → M.toSubmoduleModel.en
 
 theorem exists_grading_of_compl_tails {A C : ℤ → M.Sub Unit} (hA : Antitone A) (hC : Monotone C) (h : ∀ i, IsCompl (A i) (C i))
     (top : ⨆ i, A i = ⊤) (bot : ⨅ i, A i = ⊥)
-    (sq : Summable fun i : ℤ => (i : ℝ) ^ 2 * (FiniteRankModel.size2 (A i) - FiniteRankModel.size2 (A (i + 1)))) :
+    (sq : Summable fun i : ℤ => (i : ℝ) ^ 2 * (FiniteRankModel.relativeDimension (A i) - FiniteRankModel.relativeDimension (A (i + 1)))) :
     ∃ G : IntegerGrading M, (∀ i, G.upperTail i = A i) ∧ ∀ i, G.lowerTail i = C i := by
   obtain ⟨e, mul, hImage9, imC⟩ := exists_projections_of_compl hA hC h
   have idem : ∀ i, e i * e i = e i := fun i => by rw [mul, max_self]
   have hIdem2 := fun i => (successive_diff_mul_diff mul i i).trans (ite_eq_left rfl)
-  have hDimSub : ∀ i, FiniteRankModel.size2 (endoRange (e i - e (i + 1))) = FiniteRankModel.size2 (A i) - FiniteRankModel.size2 (A (i + 1)) := fun i => by
+  have hDimSub : ∀ i, FiniteRankModel.relativeDimension (endoRange (e i - e (i + 1))) = FiniteRankModel.relativeDimension (A i) - FiniteRankModel.relativeDimension (A (i + 1)) := fun i => by
     have := FiniteRankModel.rank_add_orthogonal_idempotents (hIdem2 i) (idem (i + 1)) (successive_diff_mul_succ mul i)
       ((proj_mul_successive_diff mul _ _).trans (ite_eq_right (by omega)))
     rw [sub_add_cancel] at this
@@ -429,11 +429,11 @@ theorem exists_grading_of_compl_tails {A C : ℤ → M.Sub Unit} (hA : Antitone 
   · refine ((endoRange_le_iff_mul_eq (IsIdempotentElem.one_sub (idem i))).2 ?_).trans (imC i).le
     rw [sub_mul, one_mul, sub_eq_self]
     exact (proj_mul_successive_diff mul i l).trans (ite_eq_right hl.not_ge)
-  · linarith [FiniteRankModel.dim_add_eq_mass_of_isCompl (h i), FiniteRankModel.dim_add_eq_mass_of_isCompl (ge i ▸ G.isCompl_step_of_no_atom i)]
+  · linarith [FiniteRankModel.dim_add_eq_mass_of_isCompl (h i), FiniteRankModel.dim_add_eq_mass_of_isCompl (ge i ▸ G.isCompl_upperTail_lowerTail i)]
 end IntegerGrading
 
 theorem exists_grading_of_opposite {n n' : M.F} (h : Filtration2.IsOpposite n n') {δ : ℝ} (hδ : 0 < δ) : ∃ G : IntegerGrading M,
-    (∀ i : ℤ, G.upperTail i = n.step (i * δ)) ∧ (∀ i : ℤ, n.extendedGroupLaw {i * δ} = 0 → G.lowerTail i = n'.step (-(i * δ))) ∧
+    (∀ i : ℤ, G.upperTail i = n.step (i * δ)) ∧ (∀ i : ℤ, n.marginalMeasure {i * δ} = 0 → G.lowerTail i = n'.step (-(i * δ))) ∧
       ∀ S, Filtration2.IsCellSplit n n' S → ∀ i, Stab (G.π i) S := by
   have mono : Monotone fun i : ℤ => (i : ℝ) * δ := fun i j hij =>
     mul_le_mul_of_nonneg_right (Int.cast_le.2 hij) hδ.le
@@ -447,7 +447,7 @@ theorem exists_grading_of_opposite {n n' : M.F} (h : Filtration2.IsOpposite n n'
     (n.summable_sq_val_diff hδ)
   refine ⟨G, ge, fun i hi => FiniteRankModel.eq_of_le_of_dim_le ?_ ?_, fun S hS => (G.stab_proj_iff_split_tails S).2 fun i => ?_⟩
   · exact (lt i).trans_le (iSup₂_le fun b hb => n'.anti (le_of_lt hb))
-  · linarith [FiniteRankModel.dim_add_eq_mass_of_isCompl (h.isCompl_step_of_no_atom hi), FiniteRankModel.dim_add_eq_mass_of_isCompl (ge i ▸ G.isCompl_step_of_no_atom i)]
+  · linarith [FiniteRankModel.dim_add_eq_mass_of_isCompl (h.isCompl_step_of_no_atom hi), FiniteRankModel.dim_add_eq_mass_of_isCompl (ge i ▸ G.isCompl_upperTail_lowerTail i)]
   · rw [ge, lt]
     exact h.cellSplit_decomp hS _
 end AuxiliaryTheory.PrimeCoordinates

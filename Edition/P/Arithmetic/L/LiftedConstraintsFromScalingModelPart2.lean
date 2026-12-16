@@ -12,7 +12,7 @@ import P.CoordinateModels.F.FinitePlaceDataConstruction
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 theorem combine_scaling_components (chainLaws : layeredChainIndexLaws) (ref : boundedProductExpansionExistence) (good : ExistsGrowthPrimeAvoidingDivisor) (localShiftPoint : ForwardChainAndDisplacementOfGrowth) (top : LocalValueUpperBoundOfGrowth)
@@ -37,7 +37,7 @@ theorem combine_scaling_components (chainLaws : layeredChainIndexLaws) (ref : bo
     upperRay K dep τ hK.num sh R q m hq ω hτ (clean ω hω), fun z hz supp =>
       shearMatrix K dep τ hK.num sh R q m hq ω z _ supp (off z hz).1⟩⟩
 
-theorem stage_constraints_of_preliminaries (infinite_depth_scaling_laws : InfiniteDepthScalingLaws) (st : AuxiliaryParameterEstimates) {A : ArithmeticModel} {d : DegreeTheory A} {T : RuleSystem} {S : FrobeniusData d T.n} {b C m Q' : ℕ}
+theorem stage_constraints_of_preliminaries (infinite_depth_scaling_laws : InfiniteDepthScalingLaws) (st : AuxiliaryParameterEstimates) {A : ArithmeticModel} {d : DegreeTheory A} {T : RuleSystem} {S : PrimePowerApproximationData d T.n} {b C m Q' : ℕ}
     {J t : ℝ} {s : CoordinateModels.InfiniteDepthScaling} (pre : FrameReduction S b C J t (100 * m ^ 3)) (hyp : LiftedConstraints.satisfiesStageHypotheses T s m)
     (tol : (100 * m ^ 3) ^ 12 ≤ Q') : LiftedConstraints.liftedModelPrimeRealization T s m Q' J := by
   have frameReduction2 : FrameReductionEstimates := st.frameReduction2 infinite_depth_scaling_laws

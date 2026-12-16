@@ -19,7 +19,7 @@ set_option linter.unusedSectionVars false
 noncomputable section
 
 namespace AuxiliaryTheory.CoordinateModels
-open EffectiveMixedShimuraModelForm PairedCoordinateShears2
+open GrowthScaleModels PairedCoordinateShears2
 
 def branchGrowthSequence (R : GrowthScale) (τ : Fin 7 → ℝ≥0) : IsPlaneNorm R.n → ℕ → ℝ
   | (β, false) => fun i => τ β.slot * R.J i

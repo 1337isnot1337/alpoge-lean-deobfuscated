@@ -1,7 +1,7 @@
 /- Reading edition
-Characterizes graphs of linear endomorphisms by totality and single-valuedness, constructs
-graph operations and proves compatibility of images and preimages with submodule system
-morphisms.
+Characterizes endomorphism graphs by bijectivity of the first projection. Proves that
+morphisms preserve graphs and their scalar, sum, product, coordinate, image and
+preimage constructions. Builds matrix graphs and projections for complementary pairs.
 -/
 
 module
@@ -25,10 +25,10 @@ theorem IsGraph.graph_unique {Γ Δ : M.Sub (Unit ⊕ Unit)} {f} (h : IsGraph Γ
 theorem IsGraph.map_unique {Γ : M.Sub (Unit ⊕ Unit)} {f g} (h : IsGraph Γ f) (h' : IsGraph Γ g) : f = g :=
   LinearMap.ext fun w => (h' (Sum.elim (fun _ => w) fun _ => f w)).1 ((h _).2 rfl)
 
-theorem IsGraph.total_layout_size_le {Γ : M.Sub (Unit ⊕ Unit)} {f} (h : IsGraph Γ f) : Γ.map (selectionMatrix R Sum.inl) = ⊤ :=
+theorem IsGraph.fst_projection_eq_top {Γ : M.Sub (Unit ⊕ Unit)} {f} (h : IsGraph Γ f) : Γ.map (selectionMatrix R Sum.inl) = ⊤ :=
   top_unique fun y _ => Sub.mem_map_reindex.2 ⟨Sum.elim y fun _ => f (y ()), (h _).2 rfl, rfl⟩
 
-theorem IsGraph.of_single {Γ : M.Sub (Unit ⊕ Unit)} {f} (h : IsGraph Γ f) :
+theorem IsGraph.single_valued {Γ : M.Sub (Unit ⊕ Unit)} {f} (h : IsGraph Γ f) :
     Γ ⊓ Sub.comap2 (selectionMatrix R Sum.inl) ⊥ = ⊥ := bot_unique fun x hx => by
   have left : x (.inl ()) = 0 := congrFun (Sub.mem_comap_reindex.1 hx.2) ()
   have right : x (.inr ()) = 0 := by rw [(h x).1 hx.1, left, map_zero]
@@ -52,9 +52,9 @@ theorem exists_graph_of_total_single {Γ : M.Sub (Unit ⊕ Unit)} (total : Γ.ma
     cases k
     exacts [(e.apply_symm_apply _).symm, hx]
 
-theorem IsGraph.map_mem2 {Γ : M.Sub (Unit ⊕ Unit)} {f} (h : IsGraph Γ f) (φ : M.Hom N) : ∃ g, IsGraph (φ.app _ Γ) g :=
-  exists_graph_of_total_single (by rw [← φ.mapComm, h.total_layout_size_le, φ.app_top])
-    (by rw [← φ.app_bot, ← φ.comapComm, ← φ.app_inf, h.of_single, φ.app_bot])
+theorem IsGraph.exists_graph_app {Γ : M.Sub (Unit ⊕ Unit)} {f} (h : IsGraph Γ f) (φ : M.Hom N) : ∃ g, IsGraph (φ.app _ Γ) g :=
+  exists_graph_of_total_single (by rw [← φ.mapComm, h.fst_projection_eq_top, φ.app_top])
+    (by rw [← φ.app_bot, ← φ.comapComm, ← φ.app_inf, h.single_valued, φ.app_bot])
 
 def pair2 (Γ : M.Sub (Unit ⊕ Unit)) (a b : μ) : M.Sub μ := Γ.comap2 (selectionMatrix R (Sum.elim (fun _ => a) fun _ => b))
 
@@ -68,8 +68,8 @@ def scalarGraph (M : SubmoduleModel.{u} R) (r : R) : M.Sub (Unit ⊕ Unit) :=
   Sub.comap2 (selectionMatrix R Sum.inr - r • selectionMatrix R Sum.inl) (⊥ : M.Sub Unit)
 
 theorem isGraph_scalarGraph (r : R) : IsGraph (scalarGraph M r) (algebraMap R (Module.End R M.W) r) := fun x => by
-  rw [scalarGraph, Sub.mem_comap2, arithmeticAction_sub_apply, arithmeticAction_smul_apply,
-      arithmeticAction_selection_apply, arithmeticAction_selection_apply, Sub.val_bot2, Submodule.mem_bot,
+  rw [scalarGraph, Sub.mem_comap2, matrixAction_sub_apply, matrixAction_smul_apply,
+      matrixAction_selection_apply, matrixAction_selection_apply, Sub.val_bot2, Submodule.mem_bot,
     sub_eq_zero]
   exact ⟨fun h => congrFun h (), fun h => funext fun _ => h⟩
 
@@ -98,7 +98,7 @@ def graphAdd (Γ Δ : M.Sub (Unit ⊕ Unit)) : M.Sub (Unit ⊕ Unit) :=
 
 theorem IsGraph.add {Γ Δ : M.Sub (Unit ⊕ Unit)} {f g : Module.End R M.W} (hf : IsGraph Γ f) (hg : IsGraph Δ g) :
     IsGraph (graphAdd Γ Δ) (f + g) := fun x => Sub.mem_map2.trans <| by
-  simp only [arithmeticAction_fromRows, arithmeticAction_add_apply, arithmeticAction_selection_apply]
+  simp only [matrixAction_fromRows, matrixAction_add_apply, matrixAction_selection_apply]
   constructor
   · rintro ⟨y, ⟨h₁, h₂⟩, rfl⟩
     exact congrArg₂ (· + ·) (hf.mem_pair_iff.1 h₁) (hg.mem_pair_iff.1 h₂)
@@ -158,12 +158,12 @@ def matrixGraph (Γ : κ → ι → M.Sub (Unit ⊕ Unit)) : M.Sub (ι ⊕ κ) :
 theorem mem_matrixGraph_iff {Γ : κ → ι → M.Sub (Unit ⊕ Unit)} {f : κ → ι → M.W →ₗ[R] M.W}
     (h : ∀ k i, IsGraph (Γ k i) (f k i)) (x) :
     x ∈ (matrixGraph Γ).1 ↔ ∀ k, x (.inr k) = ∑ i, f k i (x (.inl i)) := by
-  have fibre : ∀ (z : κ × ι → M.W) k, act2 M.W (selectionMatrix R Prod.fst).transpose z k = ∑ i, z (k, i) := fun z k => by
+  have fibre : ∀ (z : κ × ι → M.W) k, matrixAction M.W (selectionMatrix R Prod.fst).transpose z k = ∑ i, z (k, i) := fun z k => by
     classical
-    simp [arithmeticAction_apply, selectionMatrix, Fintype.sum_prod_type_right]
+    simp [matrixAction_apply, selectionMatrix, Fintype.sum_prod_type_right]
   simp only [matrixGraph, Sub.mem_map2, Sub.val_finset_inf, Submodule.mem_finsetInf, Finset.mem_univ, forall_const,
-    (h _ _).mem_pair_iff, arithmeticAction_fromRows, arithmeticAction_fromCols, arithmeticAction_zero_apply,
-        zero_add, arithmeticAction_selection_apply]
+    (h _ _).mem_pair_iff, matrixAction_fromRows, matrixAction_fromCols, matrixAction_zero_apply,
+        zero_add, matrixAction_selection_apply]
   constructor
   · rintro ⟨y, hy, rfl⟩ k
     exact (fibre _ k).trans (Finset.sum_congr rfl fun i _ => hy (k, i))
@@ -177,8 +177,8 @@ theorem exists_projection_graph_of_isCompl {A B : M.Sub Unit} (h : IsCompl A B) 
     IsGraph Γ e ∧ ∀ w v, v = e w ↔ (fun _ => v) ∈ A.1 ∧ (fun _ => w - v) ∈ B.1 := by
   let Γ : M.Sub (Unit ⊕ Unit) := A.comap2 (selectionMatrix R Sum.inr) ⊓ B.comap2 (selectionMatrix R Sum.inl - selectionMatrix R Sum.inr)
   have mem : ∀ x, x ∈ Γ.1 ↔ x ∘ Sum.inr ∈ A.1 ∧ x ∘ Sum.inl - x ∘ Sum.inr ∈ B.1 := fun x =>
-    and_congr Sub.mem_comap_reindex (by rw [SetLike.mem_coe, Sub.mem_comap2, arithmeticAction_sub_apply,
-        arithmeticAction_selection_apply, arithmeticAction_selection_apply])
+    and_congr Sub.mem_comap_reindex (by rw [SetLike.mem_coe, Sub.mem_comap2, matrixAction_sub_apply,
+        matrixAction_selection_apply, matrixAction_selection_apply])
   have total : Γ.map (selectionMatrix R Sum.inl) = ⊤ := top_unique fun y hy => by
     obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.1 (h.sup_eq_top.ge hy)
     exact Sub.mem_map_reindex.2 ⟨Sum.elim (a + b) a, (mem _).2 ⟨ha, by simpa using hb⟩, rfl⟩

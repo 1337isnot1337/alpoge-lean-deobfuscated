@@ -9,7 +9,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
     ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel
     WeightedSupportSystem Core)
@@ -23,7 +23,7 @@ private theorem coord_pair_zero_nondegenerate [Fact p.Prime] (ι : ℕ ↪ ℕ) 
     (PrimeCoordinates.uniform_fibers_equiv (Equiv.arrowCongr finTwoEquiv (Equiv.refl (ZMod (p ^ (o + 1))))))
   convert h using 1
   funext ω b
-  cases b <;> simp [shearedPair, PrimeCoordinates.survives, Equiv.arrowCongr, finTwoEquiv]
+  cases b <;> simp [shearedPair, PrimeCoordinates.basisImage, Equiv.arrowCongr, finTwoEquiv]
 
 private theorem update_coord_pair_eq_shear (ι : ℕ ↪ ℕ) (z : ZMod (p ^ (o + 1))) :
     Function.update (fun k : Bool => coordForm ι (basisVector k.toNat : LevelVector p o)) false
@@ -34,9 +34,9 @@ private theorem update_coord_pair_eq_shear (ι : ℕ ↪ ℕ) (z : ZMod (p ^ (o 
   cases b <;> simp [shearedPair, add_comm]
 
 private theorem linear_combo_pair_eq_to_family_sum (z : ZMod (p ^ (o + 1))) :
-    linearCombo (basisVector 0 + z • basisVector 1 : LevelVector p o) (o + 1) = toFamily2 (∑ k : Bool,
+    cyclicSubmodule (basisVector 0 + z • basisVector 1 : LevelVector p o) (o + 1) = spanSingleton (∑ k : Bool,
         (if k then z else 1) • basisVector k.toNat : LevelVector p o) := by
-  simp [linearCombo, toFamily2, add_comm]
+  simp [cyclicSubmodule, spanSingleton, add_comm]
 
 theorem embedded_coord_pair_compatibility : EmbeddedCoordPairCompatibility := by
   intro p _ _ W _ D S U lam o hU hI ok ξ ι Ω X φ hφ hξ val
@@ -47,11 +47,11 @@ theorem embedded_coord_pair_compatibility : EmbeddedCoordPairCompatibility := by
     refine GradingRep.ext ?_ ?_
     · rw [up]
       change _ = mapFilt hφ (X.slopeGrading z).up
-      rw [TorusOrbits.slope_grading_up, mapFilt, val _ (.inl (linePoint_fg _ _)), linear_combo_pair_eq_to_family_sum]
+      rw [EquivariantGaussianEmbedding.slope_grading_up, mapFilt, val _ (.inl (linePoint_fg _ _)), linear_combo_pair_eq_to_family_sum]
       rfl
     · rw [down2]
       change _ = mapFilt hφ (X.slopeGrading z).down2
-      rw [TorusOrbits.slope_grading_down, mapFilt, val _ (.inr (cofinite_hyp _ _))]
+      rw [EquivariantGaussianEmbedding.slope_grading_down, mapFilt, val _ (.inr (cofinite_hyp _ _))]
       rfl
   rw [← hNX, ← update_coord_pair_eq_shear ι z]
   exact hN

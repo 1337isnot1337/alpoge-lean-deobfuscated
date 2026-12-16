@@ -1,7 +1,7 @@
 /- Reading edition
-Studies span filtrations from shifted lattice steps, proving membership, scaling and
-monotonicity, and sandwiches a functional between integrals of shift overlap and growth
-rate of their saturations.
+For standard s under chain closure, admissibility and the hinge law, towerSpan is closed,
+antitone and rescales by b/ξ for ξ > 0. With C = |ρ| and step = C·1(b < 0), for φ > 0 one
+has ∫(shiftOverlap/φ − step) − Cφ ≤ f s ≤ ∫(growth rate of the saturation − step).
 -/
 
 module
@@ -42,8 +42,8 @@ theorem GrowthRateBounds.integrable_shifted_step_sub (d β : ℝ) :
 variable {N : Type} [SizedIndex N] [DecidableEq N] {Q : PartitionPath N → Prop} {f : Functional N}
 
 namespace Realization
-variable (R : Realization Q f) (hQ : ChainClosure Q) (hf : BoxEstimates Q f) (hp : SatisfiesHingeLaw Q f)
-  {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] {s : Scheme2 N ρ κ} (hs : s.IsStandard Q)
+variable (R : Realization Q f) (hQ : ChainClosure Q) (hf : IsAdmissibleFunctional Q f) (hp : SatisfiesHingeLaw Q f)
+  {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] {s : PathScheme N ρ κ} (hs : s.IsStandard Q)
 include hQ hf hp hs
 
 theorem spanStep_mem (b : ℝ) : R.towerSpan s b ∈ R.T.C ρ := matrixSpan_mem_closed _ fun i =>
@@ -53,16 +53,16 @@ theorem spanStep_le_pow (b : ℝ) : R.towerSpan s b ≤ R.T.o.pow ρ := span_le_
     (R.upper_ray_saturated_and_growth hQ hf hp (hs.1 i) _).1
 
 theorem antitone_shifted_span : Antitone (R.towerSpan s) := fun _ _ h =>
-  SchemeComparison.shift_span_mono _ fun i => R.antitone_upper_ray hQ hf hp (hs.1 i) (sub_le_sub_right h _)
+  SchemeComparison.columnSpan_mono _ fun i => R.antitone_upper_ray hQ hf hp (hs.1 i) (sub_le_sub_right h _)
 
-theorem spanStep_scale {ξ : ℝ} (hξ : 0 < ξ) (b : ℝ) : R.towerSpan (s.scale_transfer_props ξ) b = R.towerSpan s (b / ξ) := by
-  refine congrArg (SubmoduleModel.Sub.span_bounded_elements_eq_top s.v) (funext fun i => ?_)
+theorem spanStep_scale {ξ : ℝ} (hξ : 0 < ξ) (b : ℝ) : R.towerSpan (s.rescaleTime ξ) b = R.towerSpan s (b / ξ) := by
+  refine congrArg (SubmoduleModel.Sub.matrixCombination s.v) (funext fun i => ?_)
   rw [← R.upper_ray_scale hQ hf hp (hs.1 i) hξ, mul_sub, mul_div_cancel₀ _ hξ.ne']
   rfl
 
 theorem integrable_of_sandwich {g : ℝ → ℝ} (anti : Antitone g) {φ : ℝ} (hφ : 0 < φ)
     (low : ∀ b, R.T.shiftOverlap (R.towerSpan s b) φ / φ ≤ g b) (high : ∀ b,
-        g b ≤ R.T.growthRate (R.T.hom_isSaturated (R.towerSpan s b))) :
+        g b ≤ R.T.growthRate (R.T.saturation (R.towerSpan s b))) :
     Integrable fun b => g b - if b < 0 then (Fintype.card ρ : ℝ) else 0 := by
   choose c hc using hs.2
   have pure := fun i b => (R.upper_ray_saturated_and_growth hQ hf hp (hs.1 i) b).1
@@ -85,12 +85,12 @@ theorem integrable_of_sandwich {g : ℝ → ℝ} (anti : Antitone g) {φ : ℝ} 
       exact (high b).trans ((growthRate_saturate_span_le_sum fun i => pure i (b - s.β i)).trans
         (Finset.sum_le_sum fun i _ => (rk i _).le.trans (le_abs_self _)))
 
-theorem antitone_saturation_spanStep : Antitone fun b => R.T.hom_isSaturated (R.towerSpan s b) := fun x y h =>
+theorem antitone_saturation_spanStep : Antitone fun b => R.T.saturation (R.towerSpan s b) := fun x y h =>
   saturate_mono (R.spanStep_mem hQ hf hp hs y) (R.spanStep_mem hQ hf hp hs x) (R.spanStep_le_pow hQ hf hp hs x)
     (R.antitone_shifted_span hQ hf hp hs h)
 
 theorem integrable_growthRate_sub :
-    Integrable fun b => R.T.growthRate (R.T.hom_isSaturated (R.towerSpan s b)) - if b < 0 then (Fintype.card ρ : ℝ) else 0 :=
+    Integrable fun b => R.T.growthRate (R.T.saturation (R.towerSpan s b)) - if b < 0 then (Fintype.card ρ : ℝ) else 0 :=
   R.integrable_of_sandwich hQ hf hp hs
     (fun x _ h => LatticeGrowth.shiftOverlap_mono (saturation_and_growth_limit (R.spanStep_mem hQ hf hp hs x)
         (R.spanStep_le_pow hQ hf hp hs x)).1.2.1
@@ -105,44 +105,44 @@ theorem integrable_shiftOverlap_sub {φ : ℝ} (hφ : 0 < φ) :
     (fun _ => le_rfl) fun b => shiftOverlap_div_le_growthRate (R.spanStep_mem hQ hf hp hs b) (R.spanStep_le_pow hQ hf hp hs b) hφ
 
 omit hQ hf hp in
-private theorem span_tensorPow_mem : SubmoduleModel.Sub.span_bounded_elements_eq_top s.v (fun i =>
+private theorem span_shift_mem : SubmoduleModel.Sub.matrixCombination s.v (fun i =>
     R.T.scale2 (-s.β i) (R.U (s.x i))) ∈ R.T.L ρ :=
   R.T.toMeasuredLattice.combine_mem (rightInvertible_of_basis_columns hs.2) fun i => shift_mem_lattice _ (R.U_mem_lattice (hs.1 i))
 
 theorem integral_shiftOverlap_sub_le {φ : ℝ} (hφ : 0 < φ) :
     (∫ b, (R.T.shiftOverlap (R.towerSpan s b) φ / φ - if b < 0 then (Fintype.card ρ : ℝ) else 0)) - Fintype.card ρ * φ ≤ f s := by
   rw [← R.value s hs]
-  refine integral_shiftOverlap_le_volume (R.span_tensorPow_mem hs) (R.spanStep_mem hQ hf hp hs) (R.spanStep_le_pow hQ hf hp hs)
+  refine integral_shiftOverlap_le_volume (R.span_shift_mem hs) (R.spanStep_mem hQ hf hp hs) (R.spanStep_le_pow hQ hf hp hs)
     (R.antitone_shifted_span hQ hf hp hs) (fun b => ?_) hφ (R.integrable_shiftOverlap_sub hQ hf hp hs hφ)
   have mem := fun i b => (R.upper_ray_saturated_and_growth hQ hf hp (hs.1 i) b).1.1
   rw [towerSpan, shift_matrixSpan _ _ fun i => mem i _]
-  refine SchemeComparison.shift_span_mono _ fun i => ?_
+  refine SchemeComparison.columnSpan_mono _ fun i => ?_
   rw [show -b = -s.β i + -(b - s.β i) by ring, shift_add5 _ _ (mem i _)]
-  exact (shift_le_shift_iff _ (R.T.tensorPow_mem _ _ (mem i _)) (R.mem _ (hs.1 i))).2
+  exact (scale_le_scale_iff _ (R.T.scale_mem _ _ (mem i _)) (R.mem _ (hs.1 i))).2
       ((R.isClosedLUB_shifted_upper_rays hQ hf hp (hs.1 i)).2.1 _ ⟨_, rfl⟩)
 
 theorem le_integral_growthRate :
-    f s ≤ ∫ b, (R.T.growthRate (R.T.hom_isSaturated (R.towerSpan s b)) - if b < 0 then (Fintype.card ρ : ℝ) else 0) := by
+    f s ≤ ∫ b, (R.T.growthRate (R.T.saturation (R.towerSpan s b)) - if b < 0 then (Fintype.card ρ : ℝ) else 0) := by
   have sat := fun b => saturation_and_growth_limit (R.spanStep_mem hQ hf hp hs b) (R.spanStep_le_pow hQ hf hp hs b)
   have mem := fun i b => (R.upper_ray_saturated_and_growth hQ hf hp (hs.1 i) b).1.1
-  obtain ⟨n, hn, sup, hSupWitness⟩ := exists_lub_volume_eq_integral (fun b => (sat b).1) (R.antitone_saturation_spanStep hQ hf hp hs)
+  obtain ⟨n, hn, sup, hVolEq⟩ := exists_lub_volume_eq_integral (fun b => (sat b).1) (R.antitone_saturation_spanStep hQ hf hp hs)
     (R.integrable_growthRate_sub hQ hf hp hs)
-  rw [← R.value s hs, ← hSupWitness]
-  refine LatticeGrowth.volume_mono hn (R.span_tensorPow_mem hs) (Finset.sup_le fun i _ => ?_)
+  rw [← R.value s hs, ← hVolEq]
+  refine LatticeGrowth.volume_mono hn (R.span_shift_mem hs) (Finset.sup_le fun i _ => ?_)
   have hU := R.mem _ (hs.1 i)
-  have hn' := R.T.tensorPow_mem (s.β i) n sup.1
+  have hn' := R.T.scale_mem (s.β i) n sup.1
   have le : (R.U (s.x i)).mapVector (fun j => s.v j i) ≤ R.T.scale2 (s.β i) n := by
     refine mapVector_le_of_closedLUB (mem i) (R.isClosedLUB_shifted_upper_rays hQ hf hp (hs.1 i)) _ hn' fun b => ?_
-    have col : (R.upperRay (s.x i) b).mapVector (fun j => s.v j i) ≤ R.T.hom_isSaturated (R.towerSpan s (b + s.β i)) := by
+    have col : (R.upperRay (s.x i) b).mapVector (fun j => s.v j i) ≤ R.T.saturation (R.towerSpan s (b + s.β i)) := by
       refine le_trans ?_ (sat _).2.1
       simpa only [add_sub_cancel_right, towerSpan] using
         SchemeComparison.mapVector_le_columnSpan s.v (fun i' => R.upperRay (s.x i') (b + s.β i - s.β i')) i
-    refine ((shift_le_shift_iff _ (R.T.mapMem _ _ (mem i b)) (sat _).1.1).2 col).trans ?_
+    refine ((scale_le_scale_iff _ (R.T.mapMem _ _ (mem i b)) (sat _).1.1).2 col).trans ?_
     rw [show -b = s.β i + -(b + s.β i) by ring, shift_add5 _ _ (sat _).1.1]
-    exact (shift_le_shift_iff _ (R.T.tensorPow_mem _ _ (sat _).1.1) sup.1).2 (sup.2.1 _ ⟨_, rfl⟩)
-  have hNegBetaBound := (shift_le_shift_iff (-s.β i) (R.T.mapMem _ _ hU) hn').2 le
+    exact (scale_le_scale_iff _ (R.T.scale_mem _ _ (sat _).1.1) sup.1).2 (sup.2.1 _ ⟨_, rfl⟩)
+  have hNegBetaBound := (scale_le_scale_iff (-s.β i) (R.T.mapMem _ _ hU) hn').2 le
   rw [← shift_add5 _ _ sup.1, neg_add_cancel, shift_zero sup.1] at hNegBetaBound
-  exact (tensorPow_mapVector _ _ hU).ge.trans hNegBetaBound
+  exact (scale_mapVector _ _ hU).ge.trans hNegBetaBound
 end Realization
 
 end AuxiliaryTheory

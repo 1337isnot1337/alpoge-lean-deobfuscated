@@ -1,7 +1,7 @@
 /- Reading edition
-Builds extensions of labeled graded families along eventual approximations of a
-conjugating group automorphism, and constructs direct limits and compatible extensions
-preserving Gram values, opposite pairs and cell splittings.
+Builds ultrapower extensions along sequences eventually conjugating to the endomorphism
+reindexHom p ι, transporting pair equivalences and cell splittings. Defines involution
+twist transfers and re-exports asymptotic-compatibility and colimit theorems.
 -/
 
 module
@@ -21,9 +21,9 @@ open MetricCone CompleteCATZeroSpace
 
 variable {K : Type} [Field K] {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
 def approx (p : ℕ) [Fact p.Prime] (ι : ℕ ↪ ℕ) : ℕ → finitaryGL p := (exists_eventually_reindex_sequence ι).choose
-structure ConjugationLimitExt (ι : ℕ ↪ ℕ) (S T : admissibleDefect K (finitaryGL p)) where
+structure ConjugationLimitExt (ι : ℕ ↪ ℕ) (S T : AdmissibleDimensionMap K (finitaryGL p)) where
   E : Ext S T
-  E' : Ext S (T.upper_companion (reindexHom p ι))
+  E' : Ext S (T.restrictAction (reindexHom p ι))
   src_gram_eq_of_eventually : ∀ x y t, (∀ᶠ n in atTop, pairing2 (S.src.a.toFiltration3 (approx p ι n) x) y = t) →
       pairing2 (E'.i.toFiltration3 x) (E.i.toFiltration3 y) = t
   tgt_gram_eq_of_eventually : ∀ x y t, (∀ᶠ n in atTop, pairing2 (S.tgt.a.toFiltration3 (approx p ι n) x) y = t) →
@@ -35,21 +35,21 @@ private theorem approx_eventually_dual (ι : ℕ ↪ ℕ) {φ} (h : IsAdmissible
   (exists_eventually_reindex_sequence ι).choose_spec.2.1 φ h
 private theorem approx_eventually_conj (ι : ℕ ↪ ℕ) (g) :
     ∀ᶠ n in atTop, approx p ι n * g * (approx p ι n)⁻¹ = reindexHom p ι g := (exists_eventually_reindex_sequence ι).choose_spec.2.2.1 g
-theorem exists_shift_weighted_dist_le (ι : ℕ ↪ ℕ) (S : admissibleDefect K (finitaryGL p)) : ∃ T,
+theorem exists_conjugation_limit_ext (ι : ℕ ↪ ℕ) (S : AdmissibleDimensionMap K (finitaryGL p)) : ∃ T,
     Nonempty (ConjugationLimitExt ι S T) := by
   obtain ⟨T, ⟨E⟩⟩ := exists_ultrapower_extension (hyperfilter ℕ) S
   have conj := fun g => Nat.hyperfilter_le_atTop (approx_eventually_conj (p := p) ι g)
-  obtain ⟨j, hj⟩ := EquivariantLimits.exists_flat_map_of_eventually_conjugate ⟨E.U, E.act⟩ (approx p ι) (reindexHom p ι) conj
-  obtain ⟨j', hj'⟩ := EquivariantLimits.exists_flat_map_of_eventually_conjugate ⟨E.U', E.act'⟩ (approx p ι) (reindexHom p ι) conj
+  obtain ⟨j, hj⟩ := EquivariantLimits.exists_equivariant_embedding_of_eventually_conjugate ⟨E.U, E.act⟩ (approx p ι) (reindexHom p ι) conj
+  obtain ⟨j', hj'⟩ := EquivariantLimits.exists_equivariant_embedding_of_eventually_conjugate ⟨E.U', E.act'⟩ (approx p ι) (reindexHom p ι) conj
   have comm : ∀ x, T.d.toFiltration3 (j.toFiltration3 x) = j'.toFiltration3 (S.d.toFiltration3 x) := fun x => by
     rw [(hj x).2, (hj' _).2, E.dimension_map_lim (hj x).1]
     exact congrArg _ (funext fun n => S.d.toFiltration_equivariant _ x)
   refine ⟨T, ⟨E.toExt, ⟨j, j', comm⟩, fun x y t h => ?_, fun x y t h => ?_⟩⟩
   · rw [(hj x).2, E.source_embedding_eq_lim_const]
-    exact tendsto_nhds_unique (E.U.tendsto_scaled_inner (fun _ => S.src.one) (hj x).1 (IsFlatAt.const y))
+    exact tendsto_nhds_unique (E.U.tendsto_scaled_inner (fun _ => S.src.one) (hj x).1 (UniformlyTruncatableAlong.const y))
       (tendsto_const_nhds.congr' (Nat.hyperfilter_le_atTop (h.mono fun _ e => e.symm)))
   · rw [(hj' x).2, E.target_embedding_eq_lim_const]
-    exact tendsto_nhds_unique (E.U'.tendsto_scaled_inner (fun _ => S.tgt.one) (hj' x).1 (IsFlatAt.const y))
+    exact tendsto_nhds_unique (E.U'.tendsto_scaled_inner (fun _ => S.tgt.one) (hj' x).1 (UniformlyTruncatableAlong.const y))
       (tendsto_const_nhds.congr' (Nat.hyperfilter_le_atTop (h.mono fun _ e => e.symm)))
 section Embeddings2
 variable {ι : ℕ ↪ ℕ} {O P : AdmissibleData K (finitaryGL p)} (i : EquivariantEmbedding O.a P.a) (j :
@@ -65,7 +65,7 @@ private theorem map_eq_of_eventually {x y} (e : ∀ᶠ n in atTop, O.a.toFiltrat
   have sq := dist_sq_eq_norm_sq_sub_inner (j.toFiltration3 x) (i.toFiltration3 y)
   rw [prod, EquivariantEmbedding.toFiltration3, EquivariantEmbedding.toFiltration3, norm_mapFiltration, norm_mapFiltration, norm] at sq
   exact dist_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (sq.trans (by ring)))
-private theorem transport_eqv_twist (X : EquivariantFiltrationPair O.a) : (X.transfer3 j).Eqv ((X.transfer3 i).upper_companion ι) := by
+private theorem transport_eqv_twist (X : EquivariantFiltrationPair O.a) : (X.transfer3 j).Eqv ((X.transfer3 i).reindex ι) := by
   constructor
   · refine map_eq_of_eventually i j h ((approx_eventually_apply ι (e p 0)).mono fun n hn => ?_)
     rw [X.F_equivariant _ _ (e_ne_zero2 0), hn]
@@ -77,11 +77,11 @@ private theorem gram_action_inv {M : FiniteRankModel.{0} K} (a : GroupAction2 G 
   conv_lhs => rw [← GroupAction2.act_one (a := a) y, ← mul_inv_cancel g, GroupAction2.act_mul]
   exact gram_mapFiltration _ _ _ _
 namespace ConjugationLimitExt
-variable {ι : ℕ ↪ ℕ} {S T : admissibleDefect K (finitaryGL p)} (σ : ConjugationLimitExt ι S T)
-theorem torsion_eq_iff_mod_eq (X : EquivariantFiltrationPair S.src.a) : (X.transfer3 σ.E'.i).Eqv
-    ((X.transfer3 σ.E.i).upper_companion ι) :=
+variable {ι : ℕ ↪ ℕ} {S T : AdmissibleDimensionMap K (finitaryGL p)} (σ : ConjugationLimitExt ι S T)
+theorem src_transport_eqv (X : EquivariantFiltrationPair S.src.a) : (X.transfer3 σ.E'.i).Eqv
+    ((X.transfer3 σ.E.i).reindex ι) :=
   transport_eqv_twist σ.E.i σ.E'.i σ.src_gram_eq_of_eventually X
-theorem tgt_transport_eqv (X : EquivariantFiltrationPair S.tgt.a) : (X.transfer3 σ.E'.i').Eqv ((X.transfer3 σ.E.i').upper_companion ι) :=
+theorem tgt_transport_eqv (X : EquivariantFiltrationPair S.tgt.a) : (X.transfer3 σ.E'.i').Eqv ((X.transfer3 σ.E.i').reindex ι) :=
   transport_eqv_twist σ.E.i' σ.E'.i' σ.tgt_gram_eq_of_eventually X
 theorem cellSplit_transport (X : EquivariantFiltrationPair S.src.a) (n : ℕ) (A : S.src.M.Sub Unit)
     (h : ∀ v ψ, coordForm2 p n v = 0 → IsAdmissibleForm p ψ → ψ v ≠ 0 → Filtration2.IsCellSplit (X.F v) (X.H ψ) A) (v ψ)
@@ -110,8 +110,8 @@ def EquivariantEmbedding.twistTransfer {M N : FiniteRankModel.{0} K} {a : GroupA
     have h := i.hEquivariant (tau2 p g) ι S
     simp only [GroupAction2.comp, tau_tau] at h
     exact h
-def Ext.twistTransfer {S T : admissibleDefect K (finitaryGL p)} (E : Ext (S.upper_companion (tau2 p)) T) :
-    Ext S (T.upper_companion (tau2 p)) :=
+def Ext.twistTransfer {S T : AdmissibleDimensionMap K (finitaryGL p)} (E : Ext (S.restrictAction (tau2 p)) T) :
+    Ext S (T.restrictAction (tau2 p)) :=
   ⟨E.i.twistTransfer, E.i'.twistTransfer, E.comm⟩
 theorem exists_fixed_asymptotic_ext (O : AdmissibleData K G) (V : O.M.F) (hV : ∀ g, O.a.toFiltration3 g V = V) :
     ∃ (O' : AdmissibleData K G) (c : EquivariantDimensionMap O.a O'.a) (V' : O'.M.F),
@@ -124,24 +124,24 @@ theorem opposite_cancels_map {M N : FiniteRankModel.{0} K} {c : FiniteRankModel.
       Filtration2.CancelsOnSteps (c.toFiltration3 x) (c.toFiltration3 x') (c.toFiltration3 V) ∧
           Filtration2.CancelsOnSteps (c.toFiltration3 x) (c.toFiltration3 x') V' :=
           OppositeApproximation.opposite_cancels_map h ho hk
-theorem exists_ext_compat_pair (S : admissibleDefect K G) (b b' : S.src.M.F) (h : Filtration2.IsOpposite
+theorem exists_ext_compat_pair (S : AdmissibleDimensionMap K G) (b b' : S.src.M.F) (h : Filtration2.IsOpposite
     (S.d.toFiltration3 b) (S.d.toFiltration3 b'))
     (hb : ∀ g, S.src.a.toFiltration3 g b = b) (hb' : ∀ g, S.src.a.toFiltration3 g b' = b') :
-    ∃ (T : admissibleDefect K G) (E : Ext S T) (c : EquivariantDimensionMap S.src.a T.src.a),
+    ∃ (T : AdmissibleDimensionMap K G) (E : Ext S T) (c : EquivariantDimensionMap S.src.a T.src.a),
         FiniteRankModel.AsymptoticCompatibility c.toDimensionPreservingMap b (E.i.toFiltration3 b') ∧
       (∀ x, Filtration2.CancelsOnSteps b b' x → c.toFiltration3 x = E.i.toFiltration3 x) ∧
       ∀ x, pairing2 (S.d.toFiltration3 x) (S.d.toFiltration3 b) ≤ pairing2 x b →
           Filtration2.CancelsOnSteps (S.d.toFiltration3 b) (S.d.toFiltration3 b') (S.d.toFiltration3 x) →
         T.d.toFiltration3 (c.toFiltration3 x) = E.i'.toFiltration3 (S.d.toFiltration3 x) :=
             OppositeApproximation.exists_ext_compat_pair S b b' h hb hb'
-theorem exists_maximizing_filtration (O : ℕ → AdmissibleData K G) (d : ∀ n, EquivariantDimensionMap (O n).a (O (n + 1)).a) :
+theorem exists_limit_dimension_maps (O : ℕ → AdmissibleData K G) (d : ∀ n, EquivariantDimensionMap (O n).a (O (n + 1)).a) :
     ∃ (Ω : AdmissibleData K G) (l : ∀ n, EquivariantDimensionMap (O n).a Ω.a), (∀ n x,
         (l (n + 1)).toFiltration3 ((d n).toFiltration3 x) = (l n).toFiltration3 x) ∧
       ∀ (n : ℕ) (x y : ∀ m, (O m).M.F) (t : ℝ),
         (∀ m ≥ n, x (m + 1) = (d m).toFiltration3 (x m) ∧ y (m + 1) = (d m).toFiltration3 (y m) ∧ pairing2 (x m) (y m) = t) →
-        pairing2 ((l n).toFiltration3 (x n)) ((l n).toFiltration3 (y n)) = t := EquivariantLimits.exists_maximizing_filtration O d
-theorem exists_colimit_ext (S : ℕ → admissibleDefect K G) (E : ∀ n, Ext (S n) (S (n + 1))) :
-    ∃ (T : admissibleDefect K G) (l : ∀ n, Ext (S n) T), ∀ n,
+        pairing2 ((l n).toFiltration3 (x n)) ((l n).toFiltration3 (y n)) = t := EquivariantLimits.exists_compatible_maps_to_common_target O d
+theorem exists_colimit_ext (S : ℕ → AdmissibleDimensionMap K G) (E : ∀ n, Ext (S n) (S (n + 1))) :
+    ∃ (T : AdmissibleDimensionMap K G) (l : ∀ n, Ext (S n) T), ∀ n,
       (∀ ι [Fintype ι] A, (l (n + 1)).i.hom.app ι ((E n).i.hom.app ι A) = (l n).i.hom.app ι A) ∧
       ∀ ι [Fintype ι] A, (l (n + 1)).i'.hom.app ι ((E n).i'.hom.app ι A) = (l n).i'.hom.app ι A :=
   EquivariantLimits.exists_colimit_ext S E

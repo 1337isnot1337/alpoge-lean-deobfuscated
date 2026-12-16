@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds coefficients by the height, converts prime-power products into exponentials of
-logarithmic sums, and combines these estimates with logarithmic growth to produce a
-modular tensor approximation for sigma tensors.
+From HasSequentialBound, bounds |T x| ≤ exp h and (for nonzero integral T) ∑ b ℓ log
+ℓ ≤ h. Bounds sigmaTensor supportLogLe for r ≤ ν, finds multiples ν with A log (n+1)
+≤ ε n, and builds exists_modularTensorApprox from U ℓ for F.PositivelyHomogeneous.
 -/
 
 module
@@ -56,7 +56,7 @@ theorem one_le_logStateCount : 1 ≤ logStateCount Input2 Wo :=
 
 variable {m R ν r : ℕ}
 
-theorem val_sigmaTensor_eq (a : Fin r → StackedTensor Input2 Wo m ν) (hr : r ≤ ν) (p : GridBoundary V m → EuclideanPlane) :
+theorem supportLogLe_sigmaTensor (a : Fin r → StackedTensor Input2 Wo m ν) (hr : r ≤ ν) (p : GridBoundary V m → EuclideanPlane) :
     (mkLabeled (sigmaTensor (X := fun _ s => Fin ν → Input2 s.1.2 × Wo s.1.2) a) p).supportLogLe
       (Fintype.card (GridBoundary V m) * (ν * logStateCount Input2 Wo)) := by
   refine (LabeledTensor.bound_self _).mono ((sum_le_card_nsmul _ _ _ fun s _ => ?_).trans_eq (nsmul_eq_mul _ _))
@@ -74,14 +74,14 @@ theorem val_sigmaTensor_eq (a : Fin r → StackedTensor Input2 Wo m ν) (hr : r 
   · rw [Real.log_mul (left_ne_zero_of_mul hz) (right_ne_zero_of_mul hz), Real.log_pow]
     linarith
 
-theorem exists_log_le_linear (A : ℝ) {ε : ℝ} (hε : 0 < ε) {basePoint5 : ℕ} (h0 : 0 < basePoint5) (r : ℕ) :
-    ∃ ν : ℕ, basePoint5 ∣ ν ∧ 0 < ν ∧ r ≤ ν ∧ ∀ n ≥ ν, A * Real.log ((n : ℕ) + 1) ≤ ε * n := by
+theorem exists_log_le_linear (A : ℝ) {ε : ℝ} (hε : 0 < ε) {divisor : ℕ} (h0 : 0 < divisor) (r : ℕ) :
+    ∃ ν : ℕ, divisor ∣ ν ∧ 0 < ν ∧ r ≤ ν ∧ ∀ n ≥ ν, A * Real.log ((n : ℕ) + 1) ≤ ε * n := by
   have h1 : (fun n : ℕ => A * Real.log (n + 1)) =o[atTop] fun n : ℕ => (n : ℝ) + 1 :=
     (Real.isLittleO_log_id_atTop.comp_tendsto
       (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)).const_mul_left A
   obtain ⟨n₀, hn₀⟩ := eventually_atTop.1 (h1.def (half_pos hε))
-  have hLeMul : n₀ + r + 1 ≤ basePoint5 * (n₀ + r + 1) := Nat.le_mul_of_pos_left _ h0
-  refine ⟨basePoint5 * (n₀ + r + 1), dvd_mul_right _ _, by omega, by omega, fun n hn => ?_⟩
+  have hLeMul : n₀ + r + 1 ≤ divisor * (n₀ + r + 1) := Nat.le_mul_of_pos_left _ h0
+  refine ⟨divisor * (n₀ + r + 1), dvd_mul_right _ _, by omega, by omega, fun n hn => ?_⟩
   have h2 := (le_abs_self _).trans (hn₀ n (by omega))
   have h3 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
   rw [Real.norm_of_nonneg (by positivity)] at h2

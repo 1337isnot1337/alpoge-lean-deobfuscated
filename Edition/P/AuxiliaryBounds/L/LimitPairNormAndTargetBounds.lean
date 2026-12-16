@@ -92,10 +92,10 @@ theorem norm_input_pair_model_sq : norm2 (inputPairModel D η l j) ^ 2 =
   obtain ⟨u₀, u₁, ind⟩ := nondegenerate_pair_iff.1 (generalPosition_pair_evenBasisForm (p := p) (j := j) zero_ne_one).exists_uniform_multiplier_of_lifts
   have hψ := is_admissible_weight_energy (p := p) η l
   have h0 : isAdmissibleWeight p (0 : ℝ → ℝ≥0) := isAdmissibleWeight.const 0
-  have n746359 : EquivariantPolarFamily (degree4 D η l j (upperThreshold η l) (energy η l)) := equivariant_polar_weighted_digit_sum fun i => is_admissible_weight_degree_weight hψ i
+  have hPolarFamily : EquivariantPolarFamily (degree4 D η l j (upperThreshold η l) (energy η l)) := equivariant_polar_weighted_digit_sum fun i => is_admissible_weight_degree_weight hψ i
   have hDegreeAtZero : EquivariantPolarFamily (degree4 D η l j (upperThreshold η l) 0) := equivariant_polar_weighted_digit_sum fun i => is_admissible_weight_degree_weight h0 i
   rw [inputPairModel, normOf_box_sq, ← inner_self, ← inner_self, gram_degree h hψ hψ u₀, gram_degree h h0 h0 u₁,
-    gram_eq_zero_of_indep ind (n746359.outputNode _ u₀) (n746359.eqv.perm_apply_eq_of_fixes_torsion u₀) (hDegreeAtZero.eqv.perm_apply_eq_of_fixes_torsion u₁)]
+    gram_eq_zero_of_indep ind (hPolarFamily.outputNode _ u₀) (hPolarFamily.eqv.perm_apply_eq_of_fixes_torsion u₀) (hDegreeAtZero.eqv.perm_apply_eq_of_fixes_torsion u₁)]
   simp only [Pi.zero_apply, NNReal.coe_zero, mul_zero, MeasureTheory.integral_zero]
   ring
 theorem eventuallyMatchesGrowth_single_neg (g : LinearGroup p j) (a : ℕ) : IsEventualGramLift G g (Finsupp.single a (-1)) ((coordinateExpansion evenEmbedding g a).neg2 W) := by

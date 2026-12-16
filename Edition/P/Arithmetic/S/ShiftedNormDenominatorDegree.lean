@@ -48,7 +48,7 @@ theorem shifted_norm_denominator_bound : ShiftedDerivativeNormDenominatorBound :
     refine coordinateData.V.Genus2.eq ⟨N, fun D hD => ?_⟩
     refine Eq.trans ?_ (hN D hD)
     congr 2
-    exact congrArg (fun M : Submodule AlgNumbers Ω => finrank AlgNumbers M) (Submodule.span_eq (coordinateData.V.combinedStageValue D)).symm
+    exact congrArg (fun M : Submodule AlgNumbers Ω => finrank AlgNumbers M) (Submodule.span_eq (coordinateData.V.riemannRochSpace D)).symm
   have hmem : ∀ Q : Place2 AlgNumbers Ω, Q ∈ (principalDivisorOfFunction AlgNumbers t)⁻.support ↔ Q.ord2 t < 0 := fun Q => by
     rw [Finsupp.mem_support_iff, show (principalDivisorOfFunction AlgNumbers t)⁻ Q = (principalDivisorOfFunction AlgNumbers t Q)⁻ from rfl, principal_divisor_apply, Ne, negPart_eq_zero, not_le]
   have hcard : (principalDivisorOfFunction AlgNumbers t)⁻.support.card = n := by

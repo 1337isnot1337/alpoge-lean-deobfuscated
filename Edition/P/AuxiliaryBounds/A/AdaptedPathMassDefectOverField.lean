@@ -24,7 +24,7 @@ open AuxiliaryTheory MetricCone AuxiliaryTheory.PrimeCoordinates ZeroEstimates.F
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] {h : LocalExpansionData L} {Γ Δ : Type}
 
 theorem pairing_eq_zero_of_indep (hI : AdaptedPathDistanceIdentity h) (p : Place2 L) {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (hDataZ : Indep Z Z')
-    {a : PartitionPath CoordSlot} (ha : a.IsAdapted2) (hu : Invariant2 Z (h.W.F a)) {x : h.W.M.F} (hx : Invariant2 Z' x) (hx0 : x.mean2 = 0) :
+    {a : PartitionPath CoordSlot} (ha : a.IsFinitelyAdapted) (hu : Invariant2 Z (h.W.F a)) {x : h.W.M.F} (hx : Invariant2 Z' x) (hx0 : x.mean2 = 0) :
     sectionMassDefect (h.stageFactor p) (h.W.F a) x = 0 := by
   have hu0 : (h.W.F a).mean2 = 0 := (h.W.degree_norm_embed ha).1
   haveI := h.isDense
@@ -36,7 +36,7 @@ theorem pairing_eq_zero_of_indep (hI : AdaptedPathDistanceIdentity h) (p : Place
   linarith
 
 theorem pairing_add_gram_le (hI : AdaptedPathDistanceIdentity h) (p : Place2 L) {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (hDataZ : Indep Z Z')
-    {a : PartitionPath CoordSlot} (ha : a.IsAdapted2) (hu : Invariant2 Z (h.W.F a)) {x : h.W.M.F} (hx : Invariant2 Z' x) (hx0 : x.mean2 = 0)
+    {a : PartitionPath CoordSlot} (ha : a.IsFinitelyAdapted) (hu : Invariant2 Z (h.W.F a)) {x : h.W.M.F} (hx : Invariant2 Z' x) (hx0 : x.mean2 = 0)
     {y : h.W.M.F} (hy : y.mean2 = 0) :
     (h.stageFactor p).b y ((h.stageFactor p).nu2 x) + pairing2 y (h.W.F a) ≤ (h.stageFactor p).b y ((h.stageFactor p).nu2 (x ⊞₂ h.W.F a)) := by
   have hd := pairing_eq_zero_of_indep hI p hDataZ ha hu hx hx0

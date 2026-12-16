@@ -14,7 +14,7 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace ArithmeticCore.E.Preliminaries
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
 
 theorem degree_and_join_defect_bounds : degreeAndJoinDefectBounds := by
   intro A d U U' hU hU'

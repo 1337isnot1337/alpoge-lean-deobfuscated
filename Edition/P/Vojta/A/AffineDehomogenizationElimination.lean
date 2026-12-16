@@ -132,13 +132,13 @@ theorem ev_affineChart_frobeniusLift (hn : 0 < n) (f : MvPolynomial (Option (Fin
   have h : (ev K _ (affineChart p K s n)).comp (wittFrobeniusSubstitution p (fun _ : Option (Fin s) => n) K) =
       (wittFrobeniusSubstitution p (fun _ : Fin s => n) K).comp (dehomogenize7 K s) := by
     refine algHom_ext fun o => ?_
-    have hWitness : (wittVariables p (fun _ : Option (Fin s) => n) K o).coeff 0 = X (PolynomialElimination.map_const_bot (fun _ => hn) o) := by
-      rw [← PolynomialElimination.witt_variable_coeff_of_lt (p := p) (A := K) (PolynomialElimination.map_const_bot (fun _ => hn) o)]
+    have hWitness : (wittVariables p (fun _ : Option (Fin s) => n) K o).coeff 0 = X (PolynomialElimination.baseCoord (fun _ => hn) o) := by
+      rw [← PolynomialElimination.witt_variable_coeff_of_lt (p := p) (A := K) (PolynomialElimination.baseCoord (fun _ => hn) o)]
       rfl
     rw [AlgHom.comp_apply, AlgHom.comp_apply, wittFrobeniusSubstitution, aeval_X, map_pow, hWitness, ev_X]
     cases o with
-    | none => simp [PolynomialElimination.map_const_bot, affineChart, dehomogenize7]
-    | some l => simp [PolynomialElimination.map_const_bot, affineChart, dehomogenize7, wittFrobeniusSubstitution]
+    | none => simp [PolynomialElimination.baseCoord, affineChart, dehomogenize7]
+    | some l => simp [PolynomialElimination.baseCoord, affineChart, dehomogenize7, wittFrobeniusSubstitution]
   exact DFunLike.congr_fun h f
 
 theorem dehomogenize_eq_aeval_optionEquiv (f : MvPolynomial (Option (Fin s)) K) :
@@ -269,7 +269,7 @@ theorem affine_coeff_weight_bound {k N : ℕ} (hN : 0 < N) {Q : JetCoeffIndex K 
         simp only [hd, hptEq, hx, Pi.sub_apply, Pi.add_apply, Option.elim_none, one_mul, CoordinateFamily.map, affineChart, map_one]
         ring
       rw [h0]
-      exact WittAuxiliary.HasWittDegreeBound.topPath
+      exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
     | some j =>
       have hMapZ : CoordinateFamily.map C (affineChart p K s n) (some j) = z j := by rw [hz]; rfl
       have h0 : d (some j) = (z j + e (some j)) * (-e none) ^ (M + 1) := by

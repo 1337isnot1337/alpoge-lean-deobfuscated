@@ -54,10 +54,10 @@ private theorem translate_neg_cancel (y : CoordinateFamily p ι K) (Q : CoordPol
 
 private theorem mem_weight_above_of_at_least {Q : CoordPolynomial K dep} {θ γ : ℝ} (hθ : θ < γ)
     (h : Q ∈ weightAtLeast p dep K 1 γ) : Q ∈ weightAbove p dep K 1 θ :=
-  mem_weight_gt_iff.2 fun a ha => hθ.trans_le (mem_weightedDegGeOne.1 h a ha)
+  mem_weight_gt_iff.2 fun a ha => hθ.trans_le (mem_weightAtLeast_iff.1 h a ha)
 
 private theorem mem_weight_bound_one_zero (Q : CoordPolynomial K dep) : Q ∈ weightAtLeast p dep K 1 0 :=
-  mem_weightedDegGeOne.2 fun a _ => indexWeight_nonneg (fun _ => zero_le_one) a
+  mem_weightAtLeast_iff.2 fun a _ => indexWeight_nonneg (fun _ => zero_le_one) a
 
 theorem localDivision : unitDivisionExists := by
   intro p _ ι _ _ dep z F G x hF
@@ -77,7 +77,7 @@ theorem localDivision : unitDivisionExists := by
     ⟨Finset.univ.sup dep, fun l => Finset.le_sup (Finset.mem_univ l)⟩
   obtain ⟨δ, hDelta⟩ : ∃ δ : ℝ, δ = 1 / (p : ℝ) ^ n := ⟨_, rfl⟩
   have hδ : 0 < δ := hDelta ▸ one_div_pos.2 (pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) n)
-  have hUMem : u ∈ weightAtLeast p dep (PrimeFieldClosure2 p) 1 δ := mem_weightedDegGeOne.2 fun a ha =>
+  have hUMem : u ∈ weightAtLeast p dep (PrimeFieldClosure2 p) 1 δ := mem_weightAtLeast_iff.2 fun a ha =>
       hDelta ▸ index_weight_ge_inv_pow_of_ne_zero hn (by
     rintro rfl
     exact (mem_support_iff.1 ha) (by rw [← constantCoeff_eq, hu0]))

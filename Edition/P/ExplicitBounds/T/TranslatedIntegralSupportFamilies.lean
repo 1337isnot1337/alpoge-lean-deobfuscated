@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs integral support families from bounded distinct integer translations and shows
-that coprime parameter pairs avoiding the translation nodes give adapted inputs.
+Builds TranslationFamily with renaming bound 2π + 2H exp(z γ - z α) and support at
+distinct |N v| ≤ H. Shows IsAdmissiblePair (s.2 ≠ 0, s.1 ≠ N v * s.2) gives IsAdapted.
 -/
 
 import P.ExplicitBounds.P.PrimeBlockTowerApproximation
@@ -13,7 +13,7 @@ noncomputable section
 
 namespace ArithBounds.CoordinateTranslation
 
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithBounds.TowerApproximation2
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithBounds.TowerApproximation2
 
 variable {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ]
 
@@ -23,10 +23,10 @@ structure TranslationFamily (Z : σ → IntRandomVariable) (α γ : σ) (y : A.M
   zeroTranslation : ∀ v, N v = 0 → translation v = 1
   translation_update : ∀ v, FamilyDisagreementBound (renameFamily (translation v) Z) (updateLinearCombination Z α γ 1 (N v)) π'
   nodeIntegralSupportData : ArithmeticModel.IntegralSupportData A k
-  nodeEq : ∀ v, nodeIntegralSupportData.mappedLift v = ClassWordReduction.branchSpace (N v)
+  nodeEq : ∀ v, nodeIntegralSupportData.integralMatrices v = ClassWordReduction.negativeShearMatrix (N v)
   zEq : ∀ v, nodeIntegralSupportData.z v = translation v • y
   radius_eq : ∀ v, nodeIntegralSupportData.R v = ρ
-  H_eq_map_weight : nodeIntegralSupportData.H = H
+  H_eq : nodeIntegralSupportData.H = H
   injective : Function.Injective N
   abs_le : ∀ v, |N v| ≤ H
 
@@ -83,23 +83,23 @@ theorem exists_translationFamily : translationFamilyExistence := by
     · exact ⟨g, fun h' => absurd h' h, hoff⟩
   choose g hg1 hg using key
   let E : ArithmeticModel.IntegralSupportData A k :=
-    { g := fun v => intMatrixCast ℚ (ClassWordReduction.branchSpace (N v))
+    { g := fun v => intMatrixCast ℚ (ClassWordReduction.negativeShearMatrix (N v))
       det := fun v => by simp [intMatrixCast, Matrix.det_fin_two]
       pairwise_first_rows_independent := fun v w hvw e => hvw (hinj (by simpa [intMatrixCast] using e.symm))
       z := fun v => g v • y
       R := fun _ => ρ
-      int := fun v => FiltrationApproximation.isIntegerStep_modularAction (A := A.toEquivariantModel) hint (g v)
-      mappedLift := fun v => ClassWordReduction.branchSpace (N v)
+      int := fun v => FiltrationApproximation.isIntegerStep_actOn (A := A.toEquivariantModel) hint (g v)
+      integralMatrices := fun v => ClassWordReduction.negativeShearMatrix (N v)
       cast := fun _ => rfl
       one := fun v => by simp [Matrix.det_fin_two]
-      fin := fun v => hfin.modularAction (g v)
+      fin := fun v => hfin.actOn (g v)
       H := H
       bound := fun v => by
         unfold matrixHeight
         refine Finset.sup_le fun p _ => ?_
         have h1 := abs_le.1 (hle v)
         rcases p with ⟨i, j⟩
-        fin_cases i <;> fin_cases j <;> simp [ClassWordReduction.branchSpace] <;> omega }
+        fin_cases i <;> fin_cases j <;> simp [ClassWordReduction.negativeShearMatrix] <;> omega }
   exact ⟨⟨g, hg1, hg, E, fun _ => rfl, fun _ => rfl, fun _ => rfl, rfl, hinj, hle⟩⟩
 
 def admissiblePairAdapted : Prop :=
@@ -111,9 +111,9 @@ def admissiblePairAdapted : Prop :=
 theorem adapted_of_admissiblePair : admissiblePairAdapted := by
   rintro A σ _ _ Z α γ y ρ k H N π' F s ⟨-, h2, hN⟩
   refine ⟨fun e => h2 (by simpa [intPairToRat] using congrArg Prod.snd e), fun v => ?_⟩
-  have hg : F.nodeIntegralSupportData.g v = intMatrixCast ℚ (ClassWordReduction.branchSpace (N v)) := by
+  have hg : F.nodeIntegralSupportData.g v = intMatrixCast ℚ (ClassWordReduction.negativeShearMatrix (N v)) := by
     rw [F.nodeIntegralSupportData.cast v, F.nodeEq v]
-  change F.nodeIntegralSupportData.ratio_scalar_descends v ((s.1 : ℚ), (s.2 : ℚ)) ≠ 0
+  change F.nodeIntegralSupportData.formValue v ((s.1 : ℚ), (s.2 : ℚ)) ≠ 0
   rw [ClassWordReduction.node_linear_form_eq_sub_mul F.nodeIntegralSupportData.toData2 hg s.1 s.2]
   exact Int.cast_ne_zero.2 (sub_ne_zero.2 (hN v))
 

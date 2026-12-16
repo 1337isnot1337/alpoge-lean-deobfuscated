@@ -97,7 +97,7 @@ private theorem exists_trace_eq_aeval {t : F} (ht : IsSeparatingElement k t) (L 
   change algebraMap k⟮t⟯ F _ = _
   rw [← hq, ← IsScalarTower.algebraMap_apply, e]
 
-theorem exists_trace_eq_aeval_of_bounded_poles (m : ℕ) (f : F) (hf : f ∈ combinedStageValue ((m : ℤ) • (principalDivisorOfFunction k x)⁻)) :
+theorem exists_trace_eq_aeval_of_bounded_poles (m : ℕ) (f : F) (hf : f ∈ riemannRochSpace ((m : ℤ) • (principalDivisorOfFunction k x)⁻)) :
     ∃ q : Polynomial k, q.natDegree ≤ m ∧
       Algebra.trace k⟮x⟯ F f = Polynomial.aeval (IntermediateField.AdjoinSimple.gen k x) q := by
   rcases eq_or_ne f 0 with rfl | hfNeZero3

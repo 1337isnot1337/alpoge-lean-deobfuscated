@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs filtration elements from kernels of linear functionals on finitely supported
-vectors and proves support, polar membership, and independence from the chosen finite
-support.
+For prime p and ResidueClosureModel W, defines hyperplaneElement2 from kernels of dual
+functional φ on s via coordLinearForm and indexElement and proves finite support.
+Under W.IsDense, proves InFixedPolar and independence of s when SupportedIn s φ.
 -/
 
 module
@@ -20,28 +20,28 @@ open MetricCone CompleteCATZeroSpace
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p}
 
 def initialHyperplaneForms (ι : ℕ ↪ ℕ) (i : ℕ) (φ : CoordDual p) : SampleDomain → ({d : CoordSpace p // supportBelow p i d ∧ φ d = 0} → ZMod p) :=
-  fun ω d => tripleForm p ι d.1 ω
+  fun ω d => coordLinearForm p ι d.1 ω
 
 namespace VectorHyperplaneConstruction
-theorem twice_last_radius_le_twice_total : 2 ≤ p := (Fact.out : p.Prime).two_le
+theorem two_le_prime : 2 ≤ p := (Fact.out : p.Prime).two_le
 
 theorem cancel_disjoint_index_extension [W.IsDense] {Γ : Type} {Z : SampleDomain → Γ} {I J : Finset CoordSlot} (hDataZ : DependsOn Z (I : Set CoordSlot))
     (hd : Disjoint I J) : partitionValue W (pair2 Z (restrictTo J)) ⊞₂ indexElement W (I ∪ J) = partitionValue W Z ⊞₂ indexElement W I := by
   have hDependsOn : DependsOn (restrictTo J) (J : Set CoordSlot) := dependsOn_iff_kerOn.2 le_rfl
   have hUnionAux := partition_index_opposite (W := W) (I ∪ J)
-  have par : ∀ {y : W.M.F}, SupportedOn (I ∪ J) y → MetricCone.Orthogonal2 (indexElement W (I ∪ J)) (partitionValue W (restrictTo (I ∪ J))) y := fun hy =>
-    Orthogonal2.symm ((hUnionAux.compatible_iff_inner_add_eq_zero _).1 hy.eval_pairing_cancels)
+  have par : ∀ {y : W.M.F}, SupportedOn (I ∪ J) y → MetricCone.PairingSumZero (indexElement W (I ∪ J)) (partitionValue W (restrictTo (I ∪ J))) y := fun hy =>
+    PairingSumZero.symm ((hUnionAux.compatible_iff_inner_add_eq_zero _).1 hy.cancelsOnSteps)
   rw [(partitionElement_pair_of_indep (indep_of_disjoint_supports hDataZ hDependsOn hd)).1, indexElement_eq_box_union hd]
-  exact Orthogonal2.box_assoc2 ((box_comm _ _).trans hUnionAux)
+  exact PairingSumZero.box_assoc2 ((box_comm _ _).trans hUnionAux)
     (par (((partitionElement_fixedByStabilizer ⟨I, hDataZ⟩).supported_on_of_depends_on hDataZ).mono Finset.subset_union_left))
     (par (((partitionElement_fixedByStabilizer ⟨J, hDependsOn⟩).supported_on_of_depends_on hDependsOn).mono Finset.subset_union_right))
 
 theorem renaming_smul_index_element {g : RenamingGroup} {I : Finset CoordSlot} (hg : Renaming g.1 I) : g • indexElement W I = indexElement W I :=
-  (SignedDigitExpansion.neg_eq_of_agreeOff_eq (B := ⟨g, I⟩) (B' := SignedDigitExpansion.copySupport I) hg.move_coordinate_relations.2).trans (one_smul _ _)
+  (CoordBlock.neg_eq_of_agreeOff_eq (B := ⟨g, I⟩) (B' := CoordBlock.ofFinset I) hg.move_coordinate_relations.2).trans (one_smul _ _)
 
 variable (ι : ℕ ↪ ℕ)
 def copySupport (p : ℕ) (ι : ℕ ↪ ℕ) (s : Finset ℕ) : Finset CoordSlot := s.image fun l => digitIndex p (ι l)
-def forms2 (S : Set (CoordSpace p)) : SampleDomain → (S → ZMod p) := fun ω d => tripleForm p ι d.1 ω
+def forms2 (S : Set (CoordSpace p)) : SampleDomain → (S → ZMod p) := fun ω d => coordLinearForm p ι d.1 ω
 def hyp (s : Finset ℕ) (φ : CoordDual p) : Set (CoordSpace p) := {d | d.support ⊆ s ∧ φ d = 0}
 def SupportedIn (s : Finset ℕ) (φ : CoordDual p) : Prop := ∀ l ∉ s, φ (Finsupp.single l 1) = 0
 def hyperplaneElement2 (W : ResidueClosureModel p) (ι : ℕ ↪ ℕ) (s : Finset ℕ) (φ : CoordDual p) : W.M.F :=
@@ -56,10 +56,10 @@ omit [Fact p.Prime] in
 theorem disjoint_copy_support {s t : Finset ℕ} (h : Disjoint s t) : Disjoint (copySupport p ι s) (copySupport p ι t) :=
   (Finset.disjoint_image fun _ _ e => ι.injective (congrArg Prod.snd e)).2 h
 
-theorem sum_term_eq_triple_form (d : CoordSpace p) (ω : SampleDomain) :
-    tripleForm p ι d ω = Finsupp.linearCombination (ZMod p) (fun l => coord2 p (ι l) ω) d := rfl
+theorem triple_form_eq_linearCombination (d : CoordSpace p) (ω : SampleDomain) :
+    coordLinearForm p ι d ω = Finsupp.linearCombination (ZMod p) (fun l => coord2 p (ι l) ω) d := rfl
 theorem coord_eq_iff {l : ℕ} {ω ω' : SampleDomain} : coord2 p l ω = coord2 p l ω' ↔ ω (digitIndex p l) = ω' (digitIndex p l) := by
-  have h : Setoid.ker (coord2 p l) = agreeOn {digitIndex p l} := singleton_copySupport_is_coord twice_last_radius_le_twice_total l
+  have h : Setoid.ker (coord2 p l) = agreeOn {digitIndex p l} := singleton_copySupport_is_coord two_le_prime l
   simpa [PartitionPathRenaming.agree_on_iff] using Setoid.ext_iff.1 h ω ω'
 theorem copy_restriction_eq_iff {s : Finset ℕ} {ω ω' : SampleDomain} :
     restrictTo (copySupport p ι s) ω = restrictTo (copySupport p ι s) ω' ↔ ∀ l ∈ s, coord2 p (ι l) ω = coord2 p (ι l) ω' := by
@@ -68,19 +68,19 @@ theorem copy_restriction_eq_iff {s : Finset ℕ} {ω ω' : SampleDomain} :
 
 variable {ι}
 theorem triple_form_eq_of_agree {d : CoordSpace p} {ω ω' : SampleDomain} (h : ∀ l ∈ d.support, coord2 p (ι l) ω = coord2 p (ι l) ω') :
-    tripleForm p ι d ω = tripleForm p ι d ω' := Finsupp.sum_congr fun l hl => by rw [h l hl]
+    coordLinearForm p ι d ω = coordLinearForm p ι d ω' := Finsupp.sum_congr fun l hl => by rw [h l hl]
 theorem triple_form_depends_on {d : CoordSpace p} {s : Finset ℕ} (h : d.support ⊆ s) :
-    DependsOn (tripleForm p ι d) (copySupport p ι s : Set CoordSlot) := fun _ _ e => triple_form_eq_of_agree fun _ hl =>
+    DependsOn (coordLinearForm p ι d) (copySupport p ι s : Set CoordSlot) := fun _ _ e => triple_form_eq_of_agree fun _ hl =>
   coord_eq_iff.2 (e _ (Finset.mem_image_of_mem _ (h hl)))
-theorem triple_form_loc (d : CoordSpace p) : Loc (tripleForm p ι d) := ⟨_, triple_form_depends_on subset_rfl⟩
+theorem triple_form_loc (d : CoordSpace p) : Loc (coordLinearForm p ι d) := ⟨_, triple_form_depends_on subset_rfl⟩
 theorem hyperplane_forms_depends_on (s : Finset ℕ) (φ : CoordDual p) : DependsOn (forms2 ι (hyp s φ)) (copySupport p ι s : Set CoordSlot) :=
   fun _ _ e => funext fun d => triple_form_depends_on d.2.1 e
-theorem triple_form_eq_of_mem_span {S : Set (CoordSpace p)} {ω ω' : SampleDomain} (h : ∀ d ∈ S, tripleForm p ι d ω = tripleForm p ι d ω') {d : CoordSpace p}
-    (hd : d ∈ Submodule.span (ZMod p) S) : tripleForm p ι d ω = tripleForm p ι d ω' := by
-  simp only [sum_term_eq_triple_form] at h ⊢
+theorem triple_form_eq_of_mem_span {S : Set (CoordSpace p)} {ω ω' : SampleDomain} (h : ∀ d ∈ S, coordLinearForm p ι d ω = coordLinearForm p ι d ω') {d : CoordSpace p}
+    (hd : d ∈ Submodule.span (ZMod p) S) : coordLinearForm p ι d ω = coordLinearForm p ι d ω' := by
+  simp only [triple_form_eq_linearCombination] at h ⊢
   exact LinearMap.eqOn_span h hd
 theorem partition_forms_eq_of_single_span {S : Set (CoordSpace p)} {d : CoordSpace p} (hd : d ∈ S) (h : S ⊆ Submodule.span (ZMod p) {d}) :
-    partitionValue W (forms2 ι S) = partitionValue W (tripleForm p ι d) :=
+    partitionValue W (forms2 ι S) = partitionValue W (coordLinearForm p ι d) :=
   partitionElement_eq_of_refines (fun _ _ e => funext fun d' => triple_form_eq_of_mem_span (by simpa using e) (h d'.2))
     fun _ _ e => congrFun e ⟨d, hd⟩
 
@@ -101,7 +101,7 @@ theorem partition_hyp_union_eq_pair {s t : Finset ℕ} {φ : CoordDual p} (h : �
     have hFilterInHyp : d.filter (· ∈ s) ∈ hyp s φ := by
       refine ⟨fun l hl => (Finset.mem_filter.1 hl).2, ?_⟩
       rwa [← sum, map_add, dual_eq_zero_of_support fun l hl => h l (hFilterOutSupp l hl), add_zero] at ker
-    change tripleForm p ι d ω = tripleForm p ι d ω'
+    change coordLinearForm p ι d ω = coordLinearForm p ι d ω'
     rw [← sum, linear_form_add]
     exact congrArg₂ (· + ·) (congrFun (congrArg Prod.fst e) ⟨_, hFilterInHyp⟩)
       (triple_form_eq_of_agree fun l hl => (copy_restriction_eq_iff ι).1 (congrArg Prod.snd e) l (hFilterOutSupp l hl))
@@ -114,7 +114,7 @@ theorem partition_hyp_union_eq_pair {s t : Finset ℕ} {φ : CoordDual p} (h : �
 theorem smul_hyperplane_element (g : RenamingGroup) (s : Finset ℕ) (φ : CoordDual p) :
     g • hyperplaneElement2 W ι s φ = partitionValue W (rename2 g (forms2 ι (hyp s φ))) ⊞₂ g • indexElement W (copySupport p ι s) := by
   rw [hyperplaneElement2, smul_box2, smul_partitionElement g ⟨_, hyperplane_forms_depends_on s φ⟩]
-theorem supported_partition_triple_form {d : CoordSpace p} {s : Finset ℕ} (h : d.support ⊆ s) : SupportedOn (copySupport p ι s) (partitionValue W (tripleForm p ι d)) :=
+theorem supported_partition_triple_form {d : CoordSpace p} {s : Finset ℕ} (h : d.support ⊆ s) : SupportedOn (copySupport p ι s) (partitionValue W (coordLinearForm p ι d)) :=
   (partitionElement_fixedByStabilizer (triple_form_loc d)).supported_on_of_depends_on (triple_form_depends_on h)
 theorem supported_partition_hyp_forms (s : Finset ℕ) (φ : CoordDual p) : SupportedOn (copySupport p ι s) (partitionValue W (forms2 ι (hyp s φ))) :=
   (partitionElement_fixedByStabilizer ⟨_, hyperplane_forms_depends_on s φ⟩).supported_on_of_depends_on (hyperplane_forms_depends_on s φ)
@@ -127,7 +127,7 @@ variable [W.IsDense]
 theorem polar_hyperplane_element (s : Finset ℕ) (φ : CoordDual p) : InFixedPolar (hyperplaneElement2 W ι s φ) := by
   have top : DependsOn (restrictTo (copySupport p ι s)) (copySupport p ι s : Set CoordSlot) := dependsOn_iff_kerOn.2 le_rfl
   simpa [hyperplaneElement2] using (polar_box_smul_opposites (partition_index_opposite (copySupport p ι s)) ⟨polar_partitionElement ⟨_, top⟩, (partitionElement_fixedByStabilizer ⟨_, top⟩).finitely_supported ⟨_, top⟩⟩
-    ⟨polar_index_element _, _, supported_index_element _⟩ (polar_partitionElement ⟨_, hyperplane_forms_depends_on s φ⟩) (supported_partition_hyp_forms s φ).eval_pairing_cancels 1).2
+    ⟨polar_index_element _, _, supported_index_element _⟩ (polar_partitionElement ⟨_, hyperplane_forms_depends_on s φ⟩) (supported_partition_hyp_forms s φ).cancelsOnSteps 1).2
 theorem hyperplane_element_eq_of_support {s t : Finset ℕ} {φ : CoordDual p} (hs : SupportedIn s φ) (ht : SupportedIn t φ) :
     hyperplaneElement2 W ι s φ = hyperplaneElement2 W ι t φ := by
   have hUnionInvariant : ∀ {s : Finset ℕ} (t : Finset ℕ), SupportedIn s φ → hyperplaneElement2 W ι (s ∪ t) φ = hyperplaneElement2 W ι s φ := fun {s} t hs => by

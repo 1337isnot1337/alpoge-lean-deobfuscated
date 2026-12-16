@@ -12,7 +12,7 @@ import P.NumberFields.D.DepthWeightShearsAndBlockGramFormulasPart3
 open Filter
 open scoped NNReal BigOperators OnePoint
 noncomputable section
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.PrimeCoordinates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.PrimeCoordinates
 
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration.IdentityDepthWitnessOfBlockTorus
 

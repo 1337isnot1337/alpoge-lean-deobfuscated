@@ -8,7 +8,7 @@ import P.AdditionalResults.I.ImportedNamespaceScaffolding
 import P.AdditionalResults.B.BoundedPolynomialMonotonicity
 import P.AdditionalResults.P.PolynomialProjectionAndKernelDescent
 set_option autoImplicit false
-open MvPolynomial IntermediateField BoundContext E291425 BoundConditions
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground BoundConditions
 open Fintype (card)
 open scoped Classical
 noncomputable section

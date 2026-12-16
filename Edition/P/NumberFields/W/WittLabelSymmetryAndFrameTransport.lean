@@ -10,8 +10,8 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
-open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory.CoordinateModels (IsCenteredGaussian ControlledApprox mapFilt)
 
 def LabelSymmetryMonoidLaws : Prop := ForAllAdmissibleFrameData fun _ ξ _ => ∀ {B : Type} [Fintype B] [DecidableEq B],
   HasLabelSymmetry ξ (1 : Matrix B B (ResidueClosureWittVectors _)) ∧ ∀ g h : Matrix B B (ResidueClosureWittVectors _),

@@ -497,7 +497,7 @@ This $h$ is exactly the lower bound needed for the first conjunct: [`importedSta
 86–89`) forms `isGLB_csInf ⟨_, h⟩ ((dual_bound_holds K A m hm).imp fun _ h => h.2)`, where (in the quoted term) the first `h` is the `ack_bound_explicit` witness
 $H_{n}\in\mathrm{bounds2}\ m$ and `.imp` discards the EReal equality, keeping only $\forall H\in\mathrm{bounds2}\ m,\ h\le H$ for the lower-bound $h$. Then `hGLB.1 h` is $\mathrm{stableHeight2}\ m\le H_{n}$.
 
-**The `P.M67914` stability and slope inputs.** [`additionLawsExistIff`](../Edition/P/AbelianHeights/A/AbelianHeightConjectureAssembly.lean#L53-L58) (`w727006`, `P.M67914 48–53`) is `SemistableModelBound ∧
+**The `P.M67914` stability and slope inputs.** [`semistable_model_and_unique_group_law`](../Edition/P/AbelianHeights/A/AbelianHeightConjectureAssembly.lean#L53-L58) (`w727006`, `P.M67914 48–53`) is `SemistableModelBound ∧
 UniqueCompatibleGroupLaw`, proved by `height_bounds_of_ingredients` from the named local, torsion-finiteness, Frobenius, and base-change ingredients listed there. `semistable_model_bound` (`w093678`,
 `P.M67914 55`) is `.1`; `unique_compatible_group_law` (`w235589`, `P.M67914 57`) is `.2`; `importedDegreeStability` (`w780226`, `P.M67914 59`) is `lower_consequence_of_height_lower semistable_model_bound`
 (the closed-ray argument traced above).

@@ -20,7 +20,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} {k : ℕ} (hM : M.mass2 = 1)
@@ -206,4 +206,4 @@ theorem dist_rvFiltration_discretize_le (l : ℝ≥0) {Z : SampleDomain → Γ} 
   refine (dist_triangle _ ((component2 W l Z).truncate2 ρ) _).trans ?_
   unfold adjustFiltration; linarith [clip.trans round]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

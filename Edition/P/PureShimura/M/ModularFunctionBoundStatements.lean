@@ -13,7 +13,7 @@ open Matrix Complex
 open W hiding forAllCoordinateEmbeddings hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
 open hPowDiv2 hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
-open Siegel2 (CoordinateFamily MatrixFamily FrobeniusData)
+open Siegel2 (CoordinateFamily MatrixFamily EventuallyOnPositiveMultiples)
 
 def IsPositiveDefiniteAt {D : Datum2} {m : ℕ} (ρ : Fin D.n → SquareMatrix m ℚ) (ψ : SquareMatrix m ℚ) (z : SquareMatrix m ℝ) (y : Vec2 D.n ℝ) : Prop :=
   (realSquareMatrix ψ * NormedSpace.exp ((Real.pi / 2) • ((2 : ℝ) • ∑ k, y k • realSquareMatrix (ρ k) + z))).PosDef
@@ -91,7 +91,7 @@ def boundedFieldConstruction : Prop := ∀ D₀ y₀ t₀, CoordStepRel D₀ y�
         FixedLocusEmbedding D l H φ (reindexRat (α i l * ι) (W.c i)) → hasBoundedDenominator 1 φ → φ * ι' = α i l * ι * W.φ i → AdmissibleExtension (W.H i) H ι' B' B' → ExponentVector H ι' (W.s i) s →
         HasCompatibleGaloisLift H B' (s j) l' → ∃ d ≤ (X + B + B' + 2) ^ c,
           SeparatedByPoints D l (τ i l) D.level2 ((fun x => reindexRat φ x + reindexRat (α i l * ι) (W.c i)) '' IsTrivialOn H (realSquareMatrix l')) d
-def thetaRatioHeightBound : Prop := ∀ g, FrobeniusData fun M => ∀ n q p b c₁, ∃ c : ℕ, ∀ (D : Datum2) l l' r r' τ τ' B B₀ 𝒥 scale22 γ φ y, D.n ≤ n → isIrreducibleDatum D →
+def thetaRatioHeightBound : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ n q p b c₁, ∃ c : ℕ, ∀ (D : Datum2) l l' r r' τ τ' B B₀ 𝒥 scale22 γ φ y, D.n ≤ n → isIrreducibleDatum D →
   |(killingMatrix2 D.L ℤ).det| ≤ (B : ℕ) → IsAdaptedFrame2 D.L D.y₀ D.y₀ B₀ → ApproximableFamily (g := g) D l r τ B q → ApproximableFamily D l' r' τ' B q → γ ∈ D.level2 3 → reindexRat l y = y →
   reindexRat l' (act2 γ y) = act2 γ y → SubFamily D B y → IsBoundedIsogeny2 B (τ y) (τ' (act2 γ y)) φ → 𝒥 y ≠ 0 → scale22 (act2 γ y) ≠ 0 → (∀ T ≥ (B + 2) ^ c₁,
     JointCoefficientBound D τ B₀ p b 𝒥 y T ((T + 2) ^ c₁) ∧ JointCoefficientBound D τ' B₀ p b scale22 (act2 γ y) T ((T + 2) ^ c₁)) →

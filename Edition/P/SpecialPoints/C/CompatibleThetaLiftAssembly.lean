@@ -140,7 +140,7 @@ theorem exists_root_of_pow_eq (it : scaleFactor5.ChartAnalyticityLaws) {τ : ℂ
   exact mul_right_cancel₀ (pow_ne_zero b (mul_ne_zero t1 z)) (w.trans (by rw [← e1]; show _ = t * u x i * _; ring))
 
 theorem compatible_lifts_assembly (lv : PureShimura2.F.CanonicalHeights2) (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (haStep : EntrywiseAnalyticAt.automorphicFormsClosure) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility)
-    (finiteIndex : HasLocalProductExpansion.ComponentBoundsTransfer) (f670928 : scaleFactor5.AlgebraicIdempotentExists) (el : scaleFactor5.SpecialPointStructure2) (it : scaleFactor5.ChartAnalyticityLaws) (logDetDefect : scaleFactor5.BoundedGenericLift2) (pf : scaleFactor5.ValuationLowerBound2) (one : CompatibleLiftAtFixedPoint) (dg : HeightDominationExtension) (bounded_contracting_stabilizers : BoundedContractingStabilizers (A 20))
+    (finiteIndex : HasLocalProductExpansion.ComponentBoundsTransfer) (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (el : scaleFactor5.SpecialPointStructure2) (it : scaleFactor5.ChartAnalyticityLaws) (logDetDefect : scaleFactor5.BoundedGenericLift2) (pf : scaleFactor5.ValuationLowerBound2) (one : CompatibleLiftAtFixedPoint) (dg : HeightDominationExtension) (bounded_contracting_stabilizers : BoundedContractingStabilizers (A 20))
     (g : GroundRelation F) (hIterate6 : FiniteFamilyFormExpansion F^[3]) (ac : BoundedThetaActionMatrices F) (co : ProjectiveThetaImageInvariance F) : CompatibleLiftsFromNormalizedTheta F := fun D R Q H K Y hY B hB N L σ f => by
   obtain ⟨s, e, hIterateAdd⟩ : ∃ s : Sc, (∀ j, s.affineLineGrading j = F^[j] B) ∧ ∀ i j, F^[i] (s.affineLineGrading j) = s.affineLineGrading (i + j) :=
     ⟨scaleOfGrowthBound g (le_trans Q.sd.1 hB), fun _ => rfl, fun i j => (Function.iterate_add_apply F i j B).symm⟩
@@ -161,15 +161,15 @@ theorem compatible_lifts_assembly (lv : PureShimura2.F.CanonicalHeights2) (overf
     (((Rat.castHom ℝ).map_det α).symm.trans ((congrArg _ z).trans (map_zero _))))
   have : levelPowerOperator s N 0 := ⟨L.2.2.trans (b 0)⟩
   have L' : logT (N * ((s.affineLineGrading (3 + 1)).factorial * (s.affineLineGrading (3 + 1)).factorial)) (s.affineLineGrading 7) :=
-    ⟨mul_pos L.1 (by positivity), L.2.1.mul_right _, o097893 s _ _⟩
-  obtain ⟨w, r, η, wd, sz, ⟨bs, -⟩, v⟩ := H _ (b' 7) _ _ L' (s.affineLineGrading 1).factorial_pos (o097893 s _ _)
+    ⟨mul_pos L.1 (by positivity), L.2.1.mul_right _, le_affineLineGrading_of_le s _ _⟩
+  obtain ⟨w, r, η, wd, sz, ⟨bs, -⟩, v⟩ := H _ (b' 7) _ _ L' (s.affineLineGrading 1).factorial_pos (le_affineLineGrading_of_le s _ _)
   replace sz := sz.trans_eq (hIterateAdd 1 7)
   have hValTransfer : ∀ {k a t} {u : _ → Fin t → ℂ}, w = k * a → t ≤ F B → (∀ i, D.hFLe3 _ k (u · i)) → Db D k u → Val F^[2] D (s.affineLineGrading 11) u →
       HasScaledHomogeneousExpansion D (fun z => σ z = z) 1 η (hVertical D a u) := fun {k a t u} hSizeEq5 l coordForm complexDimension2 v' =>
     have : levelPowerOperator s (w + r) 8 := ⟨sz⟩
     have : levelPowerOperator s t 1 := ⟨l.trans (e 1).ge⟩
     have : levelPowerOperator s a 8 := ⟨((Nat.le_mul_of_pos_left a complexDimension2.1).trans hSizeEq5.ge).trans (le_of_add_le_left sz)⟩
-    (totalVariationDistance g hIterate6 Q (b' 11) (level_bound_mono2 L' s.up) hSizeEq5 (o097893 s _ _) bs (v.mono le_rfl s.up) coordForm complexDimension2 v').mono fun z h =>
+    (totalVariationDistance g hIterate6 Q (b' 11) (level_bound_mono2 L' s.up) hSizeEq5 (le_affineLineGrading_of_le s _ _) bs (v.mono le_rfl s.up) coordForm complexDimension2 v').mono fun z h =>
       f _ (by omega) z (weight_mono4 h (hIterateAdd 27 11).le)
   have lm : ∀ M, 3 ∣ M → M ∣ N → logT M B := fun M m n => ⟨Nat.pos_of_dvd_of_pos n L.1, m, (Nat.le_of_dvd L.1 n).trans L.2.2⟩
   have pm : ∀ M, 3 ∣ M → M ∣ N → ∃ a, w = Y.w M * a ∧ HasScaledHomogeneousExpansion D (fun z => σ z = z) 1 η (hVertical D a (Y.η M)) := fun M m n =>
@@ -179,7 +179,7 @@ theorem compatible_lifts_assembly (lv : PureShimura2.F.CanonicalHeights2) (overf
       (fun i => hLtMulDivSucc.K.homogeneous_of_dvd_level (z.2.2.1 i) (n.mul_right _)) (height_dominated_of_expansion m z) (y.2.mono f2 (b 11))⟩
   have hBaseSpec := (Y.bs 3 three_pos dvd_rfl).2
   have hScaleChain := hY B hB 3 (lm 3 dvd_rfl L.2.1)
-  obtain ⟨ε, hEpsilonSpec, -⟩ := f670928 D
+  obtain ⟨ε, hEpsilonSpec, -⟩ := hIdempotentExists D
   obtain ⟨a, rfl, hFactorSpec⟩ := pm 3 dvd_rfl L.2.1
   have T := one D K _ _ _ hBaseSpec σ ε α _ a r η c cm.1.1 hAlphaSpec hEpsilonSpec L'.1 L'.2.1 bs (f 0 (by omega) _ (weight_I2 (le_trans (by decide) (s.exists_model_with_given_periods 0))))
     (fun i => f 1 (by omega) _ (EqualityExpansion.height_bound_map Complex.ofRealHom (cm.2 (i, ()))))

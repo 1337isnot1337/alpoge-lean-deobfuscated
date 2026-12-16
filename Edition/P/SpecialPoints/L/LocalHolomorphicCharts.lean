@@ -61,7 +61,7 @@ theorem small (h : isBoundedDatum D R) : ∃ c : ThetaCoordinateChange D, hasBou
   have := everyAtom.real_equivalence_extension.hcLe3 h.1
   have : DomainSizeBound (hcLe3 h.1) D 0 := ⟨h⟩
   have : levelPowerOperator (hcLe3 h.1) c.N 0 := ⟨(dim c).trans h.2.1.1⟩
-  obtain ⟨B, m, a⟩ := (real_bounded_witness (Setup6.hundred_le_lam h.1 (j := 100)) (o097893 (hcLe3 h.1) _ 100)
+  obtain ⟨B, m, a⟩ := (real_bounded_witness (Setup6.hundred_le_lam h.1 (j := 100)) (le_affineLineGrading_of_le (hcLe3 h.1) _ 100)
     (S := fun B : Matrix (Fin D.n) (Fin c.N) ℂ => ∀ y ∈ D.X, ∃ v, B *ᵥ v = D.co D.y₀ y) (predicate_bound_at_level (hcLe3 h.1) 100)
     fun y m => ⟨_, (c.bij.2 y m).2.2⟩).1
   obtain ⟨g, g', e, rfl⟩ := segre_closed_of_polynomial_maps c B m

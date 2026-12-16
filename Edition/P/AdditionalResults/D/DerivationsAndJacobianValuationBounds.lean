@@ -9,7 +9,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions.IntersectionCountBound
-open MvPolynomial IntermediateField Filter BoundContext E291425 ENNReal
+open MvPolynomial IntermediateField Filter BoundContext ArithmeticBackground ENNReal
 noncomputable section
 
 theorem exists_derivation_of_transcendenceBasis {ι Φ : Type} [Field Φ] [Algebra Qbar Φ] {t : ι → Φ} (hb : IsTranscendenceBasis Qbar t) (x : ι → Φ) :

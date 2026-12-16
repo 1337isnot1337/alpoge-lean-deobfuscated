@@ -7,9 +7,9 @@ import P.NumberFields.S.ScaledWittComparisonAndGradeExposurePart3
 
 open scoped NNReal
 namespace ArithmeticCore.NumberFields
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.FrameApproximation
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.FrameApproximation
 open ArithmeticCore.E.scaleParams (etaOfScale ceilLogPow ScaleHypotheses)
-open AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly (geometricGrid)
+open AuxiliaryTheory.GrowthScaleModels.ScaleAssembly (geometricGrid)
 
 theorem exists_frame_data_of_prime_power {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ}
     {η : ℝ} {Λ : Finset ℝ} {𝒥 : PrimeCoordinates.CombinationSystem W n η Λ} (h : primePowerApproximationStatement 𝒥) (hη : 0 ≤ η)

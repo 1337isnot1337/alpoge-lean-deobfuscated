@@ -133,7 +133,7 @@ theorem finite_frame_bounds_of_local_inputs (hForward6 : ForwardChain) (hSepInte
     have hThetaEval : ∀ i σ, T.exceptionRateNNReal i σ = aeval (S.ρ i σ) (θ i) := fun i σ => (f₄ i σ).1
     have hEpEval : ∀ i σ, T.ep' i σ = aeval (S.ρ i σ) (e' i) := fun i σ => (f₄ i σ).2.1
     have hZEval : ∀ i σ, T.z i σ = v (𝒞.extraSets i) (S.ρ i σ) := fun i σ => div (f₄ i σ).2.2
-    have hFEval : ∀ a, T.f670928 a = aeval (S.Θ a) e := fun a => (f₅ a).1
+    have hFEval : ∀ a, T.pointScale a = aeval (S.Θ a) e := fun a => (f₅ a).1
     have hBeEval : ∀ a, T.be a = v 𝒞.be (S.Θ a) := fun a => div (f₅ a).2.1
     have hYEval : ∀ j a, T.y j a = v (𝒞.y j) (S.Θ a) := fun j a => div ((f₅ a).2.2 j)
     have hVpValuation : (w q).valuation L T.vp = (w q).valuation L (q : L) ^ (conditionalDegreeBound δ isActive2 : ℤ) :=

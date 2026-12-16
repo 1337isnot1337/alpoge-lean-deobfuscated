@@ -11,7 +11,7 @@ import P.Auxiliary.S.SupportFiltrationGenericFiberEstimates
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 namespace PerfectFiltrationReducedFiberIdentity
 
@@ -24,7 +24,7 @@ open PerfectFiltrationReducedFiberIdentity in
 theorem perfect_filtration_eq_reduced_fiber : PerfectFiltrationReducedFiberIdentity := by
   intro A k R H N z C π E' s hSize hinj hoff
   have inj : Function.Injective (fun v => residueProjectivePoint (N v : ZMod π.1)) :=
-    EffectiveMixedShimuraModelForm.ClassWordReduction.residue_point_injective.comp hinj
+    GrowthScaleModels.ClassWordReduction.residue_point_injective.comp hinj
   unfold perfectFieldFiltration
   rw [PrimeCoordinates.supportFiberLimit_eq_filtration π.1 _ _ _ E' (fun v => residueProjectivePoint (N v : ZMod π.1)) (fun v => by simp) (fun v => ?_)
     (fun v => ?_), point_to_model_witt_residue, E'.supportFiltration_eval_of_adapted hoff]

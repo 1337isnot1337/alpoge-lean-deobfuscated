@@ -9,11 +9,11 @@ open MeasureTheory
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.E.CoordIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ModularEquidistribution ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ModularEquidistribution ArithmeticCore.E
 
 theorem exists_uniform_modular_coupling : modApproxExistence := by
   intro σ _ _ q _ Z π hl hR
-  obtain ⟨E, hU, hp⟩ := AuxiliaryTheory.EffectiveMixedShimuraModelForm.ModularEquidistribution.exists_uniform_coupling (q := q) hl
+  obtain ⟨E, hU, hp⟩ := AuxiliaryTheory.GrowthScaleModels.ModularEquidistribution.exists_uniform_coupling (q := q) hl
   exact ⟨E, hU, hp.trans hR⟩
 
 theorem exists_disjoint_modular_coupling : modApproxWithFreshSupport := by

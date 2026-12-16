@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes rational volume identities for block matrices, projections and compositions,
-and derives size bounds using entry estimates and denominator clearing.
+Bounds rationalVolume by sizeLogCost on generated submodules for projections and
+left-invertible matrices with entries in [-1, 1], plus block and fixed-kernel laws.
 -/
 
 module
@@ -17,27 +17,27 @@ namespace DegreeEstimates2
 open ArithmeticModel SubmoduleModel.Sub Matrix
 variable {A : ArithmeticModel} {ι ι' κ κ' : Type} [Fintype ι] [Fintype ι'] [Fintype κ] [Fintype κ']
 
-theorem mem_reindex {e : ι ≃ κ} {S : A.M.Sub ι} {x : κ → A.M.W} : x ∈ (perm_matrix e S).1 ↔ (fun i => x (e i)) ∈ S.1 := by
-  have hActionPerm : ∀ z : ι → A.M.W, act2 A.M.W (equivMatrix ℚ e) z = fun k => z (e.symm k) := fun z =>
-    arithmeticAction_of_selection_entries e.symm _ (fun k => by simp [equivMatrix]) (fun k i h => by simp [equivMatrix,
+theorem mem_reindex {e : ι ≃ κ} {S : A.M.Sub ι} {x : κ → A.M.W} : x ∈ (reindexSub e S).1 ↔ (fun i => x (e i)) ∈ S.1 := by
+  have hActionPerm : ∀ z : ι → A.M.W, matrixAction A.M.W (equivMatrix ℚ e) z = fun k => z (e.symm k) := fun z =>
+    matrixAction_of_selection_entries e.symm _ (fun k => by simp [equivMatrix]) (fun k i h => by simp [equivMatrix,
         ← Equiv.eq_symm_apply, h]) z
   constructor
   · rintro ⟨z, hz, rfl⟩
     simpa [hActionPerm] using hz
   · exact fun h => ⟨_, h, by simp [hActionPerm]⟩
 
-theorem mem_sigmaTensor_iff {U : ι → A.M.Sub Unit} {x : ι → A.M.W} :
+theorem mem_productSub_iff {U : ι → A.M.Sub Unit} {x : ι → A.M.W} :
     x ∈ (LocalModels.productSub U).1 ↔ ∀ j, (fun _ : Unit => x j) ∈ (U j).1 := by
   rw [LocalModels.productSub, ← Finset.inf_univ_eq_iInf]
   refine mem_finset_inf.trans (forall_congr' fun j => ?_)
   refine (forall_prop_of_true (Finset.mem_univ j)).trans (mem_comap2.trans (iff_of_eq ?_))
-  exact congrArg (· ∈ (U j).1) (arithmeticAction_of_selection_entries (fun _ => j) _ (by simp) (fun _ i h => by simp [h]) x)
+  exact congrArg (· ∈ (U j).1) (matrixAction_of_selection_entries (fun _ => j) _ (by simp) (fun _ i h => by simp [h]) x)
 
 omit [Fintype ι] [Fintype ι'] in
 theorem sum_elim_restrict_eq {W : Type} (x : ι ⊕ ι' → W) : Sum.elim (fun i => x (.inl i)) (fun k => x (.inr k)) = x := by
   ext (i | k) <;> rfl
 
-abbrev swap (X : A.M.Sub (ι ⊕ ι')) : A.M.Sub (ι' ⊕ ι) := perm_matrix (Equiv.sumComm ι ι') X
+abbrev swap (X : A.M.Sub (ι ⊕ ι')) : A.M.Sub (ι' ⊕ ι) := reindexSub (Equiv.sumComm ι ι') X
 
 theorem swap_directSum (S : A.M.Sub ι) (S' : A.M.Sub ι') : swap (blockSum2 S S') = blockSum2 S' S :=
   ext2 fun _ => by rw [mem_reindex]; exact and_comm
@@ -45,7 +45,7 @@ theorem swap_directSum (S : A.M.Sub ι) (S' : A.M.Sub ι') : swap (blockSum2 S S
 theorem swap_directSum_inf_kernel (S : A.M.Sub ι) (S' : A.M.Sub ι') (t : Matrix κ ι ℚ) (t' : Matrix κ ι' ℚ) :
     swap (blockSum2 S S' ⊓ SubmoduleModel.Sub.comap2 (fromCols t t') ⊥) = blockSum2 S' S ⊓ SubmoduleModel.Sub.comap2 (fromCols t' t) ⊥ :=
   ext2 fun _ => by
-    simp only [mem_reindex, mem_inf2, mem_prod2, mem_comap2, arithmeticAction_fromCols, Equiv.sumComm_apply, Sum.swap_inl,
+    simp only [mem_reindex, mem_inf2, mem_prod2, mem_comap2, matrixAction_fromCols, Equiv.sumComm_apply, Sum.swap_inl,
       Sum.swap_inr]
     rw [add_comm, and_comm (a := _ ∈ S.1)]
 
@@ -139,26 +139,26 @@ theorem rationalVolume_le_sizeLogCost [DecidableEq ι] (hS : A.Generated S) {g s
     have := congrArg (((denominatorProduct g : ℚ)⁻¹ • s).mulVec) ((cast x).trans (h ▸ (cast y).symm))
     simp only [mulVec_mulVec, hs', one_mulVec] at this
     exact funext fun i => by exact_mod_cast congrFun this i
-  have hKernelEq : nsmul_eq_zero_of_mem_kernel (clearDenominators g) S = ⊥ := by rw [nsmul_eq_zero_of_mem_kernel,
+  have hKernelEq : kernelOnSubspace (clearDenominators g) S = ⊥ := by rw [kernelOnSubspace,
       comap_bot_of_leftInverse hs', inf_bot_eq]
-  have hlg : FiniteRankModel.size2 (M := A.M) (S.map g) = FiniteRankModel.size2 S := by
+  have hlg : FiniteRankModel.relativeDimension (M := A.M) (S.map g) = FiniteRankModel.relativeDimension S := by
     rw [FiniteRankModel.dim_eq_map_add_ker g S, comap_bot_of_leftInverse hs, inf_bot_eq, FiniteRankModel.dim_bot, add_zero]
-  have := d.commutant_bound_of_pow_sub (clearDenominators g) S hS inj
+  have := d.degree_image_lower_bound (clearDenominators g) S hS inj
   have := rowLogCost_le_sizeLogCost (clearDenominators g)
   have := mul_le_mul_of_nonneg_left (log_cleared_size_le_log_denominator hg) (FiniteRankModel.dim_nonneg S)
   rw [DegreeTheory.rationalVolume, DegreeTheory.volume3, hKernelEq, d.deg_bot, hlg]
   linarith
 
-theorem height_fst_le [DecidableEq ι] {X : A.M.Sub (ι ⊕ ι')} (hX : A.Generated X) :
+theorem rationalVolume_leftProjection_le [DecidableEq ι] {X : A.M.Sub (ι ⊕ ι')} (hX : A.Generated X) :
     d.rationalVolume X (fromCols (1 : Matrix ι ι ℚ) (0 : Matrix ι ι' ℚ)) ≤ sizeLogCost (Fintype.card ι + Fintype.card ι') := by
   have cast : intMatrixCast ℚ (projLeft ι ι') = fromCols 1 0 := by
     ext i (j | j) <;> simp [projLeft, one_apply, eq_comm]
-  have hMapEqSumElim : ∀ x : ι' → A.M.W, act2 A.M.W (intMatrixCast ℚ (inclRight ι ι')) x = Sum.elim (0 : ι → A.M.W) x := fun x => by
+  have hMapEqSumElim : ∀ x : ι' → A.M.W, matrixAction A.M.W (intMatrixCast ℚ (inclRight ι ι')) x = Sum.elim (0 : ι → A.M.W) x := fun x => by
     classical
-    ext (i | k) <;> simp [arithmeticAction_apply, inclRight]
-  have hKernelEq : nsmul_eq_zero_of_mem_kernel (projLeft ι ι') X = blockSum2 ⊥ (flat X) := ext2 fun x => by
-    simp only [nsmul_eq_zero_of_mem_kernel, cast, mem_inf2, mem_comap2, mem_prod2, mem_bot2, arithmeticAction_fromCols,
-        arithmeticAction_one_apply, arithmeticAction_zero_apply, add_zero, hMapEqSumElim]
+    ext (i | k) <;> simp [matrixAction_apply, inclRight]
+  have hKernelEq : kernelOnSubspace (projLeft ι ι') X = blockSum2 ⊥ (flat X) := ext2 fun x => by
+    simp only [kernelOnSubspace, cast, mem_inf2, mem_comap2, mem_prod2, mem_bot2, matrixAction_fromCols,
+        matrixAction_one_apply, matrixAction_zero_apply, add_zero, hMapEqSumElim]
     rw [and_comm]
     refine and_congr_right fun h => ?_
     rw [← h, sum_elim_restrict_eq]
@@ -178,7 +178,7 @@ theorem rationalVolume_swap_fromCols {X : A.M.Sub (ι ⊕ ι')} (hX : A.Generate
 theorem rationalVolume_rightProjection_le [DecidableEq ι'] {X : A.M.Sub (ι ⊕ ι')} (hX : A.Generated X) :
     d.rationalVolume X (fromCols (0 : Matrix ι' ι ℚ) (1 : Matrix ι' ι' ℚ)) ≤ sizeLogCost (Fintype.card ι + Fintype.card ι') := by
   rw [← rationalVolume_swap_fromCols d hX, add_comm]
-  exact height_fst_le d (generated_map _ hX)
+  exact rationalVolume_leftProjection_le d (generated_map _ hX)
 
 theorem rationalVolume_fromCols_of_map_le2 [DecidableEq ι] (hS : A.Generated S) (hS' : A.Generated S') (t :
     Matrix κ ι ℚ) (t' : Matrix κ ι' ℚ)
@@ -216,7 +216,7 @@ theorem rationalVolume_fromCols_zero_left (hS : A.Generated S) (hS' : A.Generate
   have hKernelEq : blockSum2 S S' ⊓ SubmoduleModel.Sub.comap2 (fromCols (0 : Matrix κ ι ℚ) t') ⊥ =
       blockSum2 S (S' ⊓ SubmoduleModel.Sub.comap2 t' ⊥) :=
     ext2 fun x => by
-      simp only [mem_inf2, mem_comap2, mem_prod2, arithmeticAction_fromCols, arithmeticAction_zero_apply, zero_add, and_assoc]
+      simp only [mem_inf2, mem_comap2, mem_prod2, matrixAction_fromCols, matrixAction_zero_apply, zero_add, and_assoc]
   have hMapEq12 : (blockSum2 S S').map (fromCols (0 : Matrix ι' ι ℚ) 1) = S' := by
     rw [map_blockSum_fromCols, SubmoduleModel.Sub.map_one2, sup_eq_right]
     exact map_le_iff_le_comap3.2 (by rw [comap_zero2]; exact le_top)
@@ -228,7 +228,7 @@ theorem rationalVolume_fromRows_zero_bottom (hS : A.Generated S) (t : Matrix κ 
   classical
   have := d.rationalVolume_mul_add_kernel hS (fromCols (1 : Matrix κ κ ℚ) (0 : Matrix κ κ' ℚ)) (fromRows t 0)
   have hMapEq12 : S.map (fromRows t (0 : Matrix κ' ι ℚ)) = blockSum2 (S.map t) ⊥ := ext2 fun y => by
-    simp only [mem_map2, mem_prod2, mem_bot2, arithmeticAction_fromRows, arithmeticAction_zero_apply]
+    simp only [mem_map2, mem_prod2, mem_bot2, matrixAction_fromRows, matrixAction_zero_apply]
     constructor
     · rintro ⟨x, hx, rfl⟩
       exact ⟨⟨x, hx, rfl⟩, rfl⟩
@@ -236,7 +236,7 @@ theorem rationalVolume_fromRows_zero_bottom (hS : A.Generated S) (t : Matrix κ 
       exact ⟨x, hx, by rw [e, ← e', sum_elim_restrict_eq]⟩
   have hFromRowsZero : d.rationalVolume (S ⊓ SubmoduleModel.Sub.comap2 t ⊥) (fromRows t (0 : Matrix κ' ι ℚ)) = 0 :=
     d.rationalVolume_eq_zero_of_map_bot (generated_inf_kernel hS t) <| le_bot_iff.1 <| map_le_iff_le_comap3.2 fun x hx => by
-      rw [mem_comap2, mem_bot2, arithmeticAction_fromRows, arithmeticAction_zero_apply, mem_bot2.1 (mem_comap2.1 hx.2),
+      rw [mem_comap2, mem_bot2, matrixAction_fromRows, matrixAction_zero_apply, mem_bot2.1 (mem_comap2.1 hx.2),
           Sum.elim_zero_zero]
   rw [fromCols_mul_fromRows, Matrix.one_mul, Matrix.mul_zero, add_zero, hFromRowsZero, hMapEq12,
     rationalVolume_directSum_fst d (generated_map t hS) generated_bot] at this

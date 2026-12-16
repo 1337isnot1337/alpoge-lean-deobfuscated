@@ -9,12 +9,12 @@ open MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace AdaptedEvalTowerInequality
 variable {A : LocalExpansionData} {k : ℕ} (E : A.B.IntegralSupportData k)
 
-theorem generated_sections3 (e : ℕ) : A.B.toEquivariantModel.Generated (E.product_le_sections e) :=
+theorem generated_sections3 (e : ℕ) : A.B.toEquivariantModel.Generated (E.sectionSpace e) :=
   (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) e e).2
 
 theorem finite_basic_data_fiber {q : A.F × A.F} (hq : E.IsAdapted q) : A.isFiniteBasic (E.eval2 q) := by
@@ -23,19 +23,19 @@ theorem finite_basic_data_fiber {q : A.F × A.F} (hq : E.IsAdapted q) : A.isFini
   rw [LocalModels.Data2.supportFiltration_eval_step, E.eval_generatedFamily_eq_diagonal _ hq.1]
   exact SubmoduleModel.Generated.map _ (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) _ _).1
 
-theorem supportFiltration_eval_boundedBy {q : A.F × A.F} (hq : E.IsAdapted q) : LocalModels.IsIntegerStep (E.eval2 q) E.degree2 :=
+theorem supportFiltration_eval_boundedBy {q : A.F × A.F} (hq : E.IsAdapted q) : LocalModels.IsIntegerStep (E.eval2 q) E.totalRadius :=
   E.supportFiltration_eval_of_adapted hq ▸ E.supportFiltration_eval_boundedBy hq.1
 
 theorem localHeight_bot (ℓ : Nat.Primes) (n : A.X ℓ) : A.B.localHeight ℓ (⊥ : A.M.Sub Unit) n = 0 := by
   rw [ArithmeticModel2.localHeight, A.B.embeddingEq, (A.bracket2 ℓ).lift_bot, Closed2.heightAt_bot n.pt.2]
 
-theorem localHeight_top_of_volume_zero (ℓ : Nat.Primes) {n : A.X ℓ} (hn : (A.bracket2 ℓ).volume3 n = 0) : A.B.localHeight ℓ (⊤ : A.M.Sub Unit) n = 0 := by
+theorem localHeight_top_of_volume_zero (ℓ : Nat.Primes) {n : A.X ℓ} (hn : (A.bracket2 ℓ).relativeVolume n = 0) : A.B.localHeight ℓ (⊤ : A.M.Sub Unit) n = 0 := by
   have top := Closed2.heightAt_origin_pow (ι := Unit) n.pt.2
   rw [Closed2.pow_unit] at top
   rw [ArithmeticModel2.localHeight, A.B.embeddingEq, (A.bracket2 ℓ).lift_top2, top]
   exact mul_eq_zero_of_right _ hn
 
-theorem local_b_eq_sum_height (ℓ : Nat.Primes) {y : A.M.F} {R : ℕ} (hy : LocalModels.IsIntegerStep y R) {n : A.X ℓ} (hn : (A.bracket2 ℓ).volume3 n = 0) :
+theorem local_b_eq_sum_height (ℓ : Nat.Primes) {y : A.M.F} {R : ℕ} (hy : LocalModels.IsIntegerStep y R) {n : A.X ℓ} (hn : (A.bracket2 ℓ).relativeVolume n = 0) :
     (A.bracket2 ℓ).b y n = ∑ i ∈ Finset.Ioc (-(R : ℤ)) R, A.B.localHeight ℓ (y.step i) n := by
   have hy' := grid_bounded_one_iff_integer_step.2 hy
   have integral : (A.bracket2 ℓ).b y n = ∫ c, A.B.localHeight ℓ (y.step c) n := by
@@ -55,8 +55,8 @@ theorem sum_Ioc_eq_sum_range_reverse (R : ℕ) (f : ℝ → ℝ) :
     simp
 
 theorem sum_rank_steps_eq {y : A.M.F} {R : ℕ} (hy : LocalModels.IsIntegerStep y R) :
-    ∑ j ∈ Finset.range (2 * R), FiniteRankModel.size2 (y.step (R - j)) = R + y.mean2 := by
-  rw [← hy.state_comparison_of_same_subset, A.mass2, mul_one, add_comm]
+    ∑ j ∈ Finset.range (2 * R), FiniteRankModel.relativeDimension (y.step (R - j)) = R + y.firstMoment := by
+  rw [← hy.firstMoment_add_eq_step_sum, A.mass2, mul_one, add_comm]
 
 theorem sum_range_partial_sums (a : ℕ → ℝ) (n : ℕ) :
     ∑ j ∈ Finset.range n, ∑ i ∈ Finset.range j, a i = ∑ i ∈ Finset.range n, (n - 1 - i) * a i := by
@@ -69,9 +69,9 @@ theorem sum_range_partial_sums (a : ℕ → ℝ) (n : ℕ) :
     exact Finset.sum_congr rfl fun i _ => by ring
 
 theorem sum_section_dim_sub_eq_norm_sq_sub {q : A.F × A.F} (hq : E.IsAdapted q) :
-    ∑ j ∈ Finset.range (2 * E.degree2), (FiniteRankModel.size2 (E.product_le_sections j) - j * FiniteRankModel.size2 ((E.eval2 q).step (E.degree2 - j))) =
-      norm2 (E.eval2 q) ^ 2 - E.degree2 ^ 2 := by
-  simp only [E.dim_product_eq_sum_steps hq.1, E.supportFiltration_eval_of_adapted hq]
+    ∑ j ∈ Finset.range (2 * E.totalRadius), (FiniteRankModel.relativeDimension (E.sectionSpace j) - j * FiniteRankModel.relativeDimension ((E.eval2 q).step (E.totalRadius - j))) =
+      norm2 (E.eval2 q) ^ 2 - E.totalRadius ^ 2 := by
+  simp only [E.dim_sections_eq_sum_steps hq.1, E.supportFiltration_eval_of_adapted hq]
   rw [(supportFiltration_eval_boundedBy E hq).norm_sq_eq_weighted_step_sum, A.mass2, mul_one, add_sub_cancel_left, Finset.sum_sub_distrib, sum_range_partial_sums,
     ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun i _ => by push_cast; ring
@@ -100,28 +100,28 @@ theorem tower_bound_of_step_volume_and_sum (hStepIneq : AdaptedEvalStepInequalit
   have hBasic := sum_section_dim_sub_eq_norm_sq_sub E hp
   have hDegNonpos := A.dg.nonpos _ (generated_sections3 E 0)
   set y := E.eval2 ((p.1 : A.F), (p.2 : A.F))
-  set L := ∑ v, (E.R v - (E.z v).mean2) * ∑ ℓ ∈ 𝔓 v, padicValInt ℓ (supportLinearForm E v p) * Real.log ℓ
-  set b := fun j : ℕ => ∑ v, ∑ ℓ ∈ 𝔓 v, Real.log ℓ * A.B.localHeight ℓ (y.step ((E.degree2 : ℝ) - j))
-    ((A.bracket2 ℓ).nu2 ((padicValInt ℓ (supportLinearForm E v p) : ℝ≥0) • E.z v)) with hb
-  have steps : ∑ j ∈ Finset.range (2 * E.degree2), ((A.dg.deg (E.product_le_sections (j + 1)) - A.dg.deg (E.product_le_sections j)) +
-      ht p * (FiniteRankModel.size2 (E.product_le_sections j) - j * FiniteRankModel.size2 (y.step ((E.degree2 : ℝ) - j))) + FiniteRankModel.size2 (y.step ((E.degree2 : ℝ) - j)) * L -
-      5 * sizeLogCost (4 * E.degree2 + 1)) ≤ ∑ j ∈ Finset.range (2 * E.degree2), (b j + A.indexWeight (y.step ((E.degree2 : ℝ) - j))) :=
+  set L := ∑ v, (E.R v - (E.z v).firstMoment) * ∑ ℓ ∈ 𝔓 v, padicValInt ℓ (supportLinearForm E v p) * Real.log ℓ
+  set b := fun j : ℕ => ∑ v, ∑ ℓ ∈ 𝔓 v, Real.log ℓ * A.B.localHeight ℓ (y.step ((E.totalRadius : ℝ) - j))
+    ((A.bracket2 ℓ).centeredLift ((padicValInt ℓ (supportLinearForm E v p) : ℝ≥0) • E.z v)) with hb
+  have steps : ∑ j ∈ Finset.range (2 * E.totalRadius), ((A.dg.deg (E.sectionSpace (j + 1)) - A.dg.deg (E.sectionSpace j)) +
+      ht p * (FiniteRankModel.relativeDimension (E.sectionSpace j) - j * FiniteRankModel.relativeDimension (y.step ((E.totalRadius : ℝ) - j))) + FiniteRankModel.relativeDimension (y.step ((E.totalRadius : ℝ) - j)) * L -
+      5 * sizeLogCost (4 * E.totalRadius + 1)) ≤ ∑ j ∈ Finset.range (2 * E.totalRadius), (b j + A.indexWeight (y.step ((E.totalRadius : ℝ) - j))) :=
     Finset.sum_le_sum fun j hj => by
       have hj := Finset.mem_range.1 hj
       linarith [hStepIneq A E p 𝔓 j hc hp hd, hVolumeUpper A E p j hc hp hj,
-        sizeLogCost_mono (show 2 * j + 1 ≤ 4 * E.degree2 + 1 by omega)]
-  have hSumEqLogSum : ∑ j ∈ Finset.range (2 * E.degree2), b j = ∑ v, ∑ ℓ ∈ 𝔓 v, Real.log ℓ * (A.bracket2 ℓ).b y
-      ((A.bracket2 ℓ).nu2 ((padicValInt ℓ (supportLinearForm E v p) : ℝ≥0) • E.z v)) := by
+        sizeLogCost_mono (show 2 * j + 1 ≤ 4 * E.totalRadius + 1 by omega)]
+  have hSumEqLogSum : ∑ j ∈ Finset.range (2 * E.totalRadius), b j = ∑ v, ∑ ℓ ∈ 𝔓 v, Real.log ℓ * (A.bracket2 ℓ).b y
+      ((A.bracket2 ℓ).centeredLift ((padicValInt ℓ (supportLinearForm E v p) : ℝ≥0) • E.z v)) := by
     rw [hb, Finset.sum_comm]
     refine Finset.sum_congr rfl fun v _ => Finset.sum_comm.trans (Finset.sum_congr rfl fun ℓ _ => ?_)
-    rw [local_b_eq_sum_height ℓ int ((A.bracket2 ℓ).center_properties _ 0).2.1, ← Finset.mul_sum,
+    rw [local_b_eq_sum_height ℓ int ((A.bracket2 ℓ).centeredLift_bounds _ 0).2.1, ← Finset.mul_sum,
       sum_Ioc_eq_sum_range_reverse _ fun a => A.B.localHeight ℓ (y.step a) _]
-  have height : ∑ j ∈ Finset.range (2 * E.degree2), A.indexWeight (y.step ((E.degree2 : ℝ) - j)) = -A.D y := by
-    rw [hWeightSum8 A y E.degree2 fin int, neg_neg, sum_Ioc_eq_sum_range_reverse _ fun a => A.indexWeight (y.step a)]
+  have height : ∑ j ∈ Finset.range (2 * E.totalRadius), A.indexWeight (y.step ((E.totalRadius : ℝ) - j)) = -A.D y := by
+    rw [hWeightSum8 A y E.totalRadius fin int, neg_neg, sum_Ioc_eq_sum_range_reverse _ fun a => A.indexWeight (y.step a)]
   simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib _ fun _ => 5 * sizeLogCost _, ← Finset.mul_sum,
     ← Finset.sum_mul] at steps
-  rw [Finset.sum_range_sub fun j => A.dg.deg (E.product_le_sections j), hBasic, sum_rank_steps_eq int, hSumEqLogSum, height, Finset.sum_const,
+  rw [Finset.sum_range_sub fun j => A.dg.deg (E.sectionSpace j), hBasic, sum_rank_steps_eq int, hSumEqLogSum, height, Finset.sum_const,
     Finset.card_range, nsmul_eq_mul] at steps
-  linarith [tower_error_le E.degree2]
+  linarith [tower_error_le E.totalRadius]
 
 end ArithmeticCore.NumberFields.BoxEstimates.Inputs3

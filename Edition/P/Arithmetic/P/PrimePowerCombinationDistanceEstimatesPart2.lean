@@ -8,7 +8,7 @@ import P.Arithmetic.D.DegreeTransferReductionStatementsPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.DegreeCompatible.isWindowWeight.PrimePowerCombinationBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
 
 theorem nondegenerate_component {q : ℕ} [NeZero q] {σ : Type} [Fintype σ] [DecidableEq σ] {E : σ → SampleDomain → ZMod q}
     (h : PrimeCoordinates.Uniform2 (fun ω α => E α ω)) (β : σ) : PrimeCoordinates.Uniform2 (E β) :=
@@ -88,7 +88,7 @@ theorem combination_bound_of_extension : CombinationBoundsReduction := by
         gcongr with α
         exact hH α
     _ = (∑ x, (a x : ℝ)) * S.conditionalEntropy_le_error_bound (p + p') := by
-        rw [FrobeniusData.conditionalEntropy_le_error_bound, Fintype.sum_prod_type, Finset.sum_mul]
+        rw [PrimePowerApproximationData.conditionalEntropy_le_error_bound, Fintype.sum_prod_type, Finset.sum_mul]
         refine Finset.sum_congr rfl fun α _ => ?_
         push_cast
         ring

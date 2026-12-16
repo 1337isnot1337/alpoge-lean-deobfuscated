@@ -52,7 +52,7 @@ theorem exists_admissible_orbit_subset_of_mem {𝔥 : Lie (g + r)} {T p : Coordi
   exact ⟨γ, hγ, y, hy, rfl⟩
 
 theorem theta_model_spec_of_inputs (b1 : hBOne) (good : unipotentGrowth) (blockSumEmbedding : isBoundedMeasurable2) (powAct : TransportPreservesDimension) (gc : GaloisTransportExists) (main_statement_of_component_inputs : BoundedDiagonalTorsion) (cl : uniformThetaSelfBound) (quadratic_limit_of_bounded_defect : MonomialCoordinateCompatibility) : ThetaModelSpecStatement := by
-  refine fun g => FrobeniusData.mono (good g) fun M _ ⟨c, 𝒯, hg⟩ r 𝔲 D => ?_
+  refine fun g => EventuallyOnPositiveMultiples.mono (good g) fun M _ ⟨c, 𝒯, hg⟩ r 𝔲 D => ?_
   have b := blockSumEmbedding g r M c 𝒯 hg
   obtain ⟨d0, q, -⟩ := quadratic_limit_of_bounded_defect g r M c 𝒯 hg 𝔲 D
   obtain ⟨hBoundedDef, hAlgMid, hAlgLast⟩ := q F.AlgNumbers
@@ -110,7 +110,7 @@ theorem theta_model_spec_of_inputs (b1 : hBOne) (good : unipotentGrowth) (blockS
     exacts [⟨_, m, y, hy, rfl⟩, arithmeticAction_mem_of_terms G l (fixes_low_of_mem_level_group l m) hy.1]
 
 theorem bounded_model_pairs_of_inputs (b1 : hBOne) (good : unipotentGrowth) (blockSumEmbedding : isBoundedMeasurable2) (gc : GaloisTransportExists) (cl : uniformThetaSelfBound) : BoundedModelPairsExist := by
-  refine fun g => FrobeniusData.mono (MixedShimura2.FrobeniusData.conj2 (good g) (good (g + g))) ?_
+  refine fun g => EventuallyOnPositiveMultiples.mono (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (good g) (good (g + g))) ?_
   rintro M - ⟨⟨c, 𝒯, hg⟩, c₂, hTwoSpec, hg₂⟩ r 𝔮 𝔟 hAmbient hBorel a a' sl ha hw ha'
   have b := blockSumEmbedding g r M c 𝒯 hg
   obtain ⟨𝔥, hHSpec⟩ := (l.orbitEquiv g r g r).2.2.2 𝔮 𝔟 hAmbient ha.2.1 sl.le.1 sl.le.2.1 sl.le.2.2.1

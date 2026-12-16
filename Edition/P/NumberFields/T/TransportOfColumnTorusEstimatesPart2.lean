@@ -9,7 +9,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
     AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel
     WeightedSupportSystem Core)
@@ -52,7 +52,7 @@ theorem column_torus_compatibility_rename : ColumnTorusRenaming := by
   · have hk : FiniteRankModel.PreservesDim (W.act.hom h) := W.hActDim h
     show (GradingRep.map hk N).CancelsOnSteps (ζ (fun α => rename2 h (Z α)) a)
     rw [← hζ a]
-    exact FiniteRankModel.mapFiltration_cancelsOnSteps_iff _ (hk Unit) N.of_equiv2 (hStruct a)
+    exact FiniteRankModel.mapFiltration_cancelsOnSteps _ (hk Unit) N.up_down_opposite (hStruct a)
   · obtain ⟨c, hc⟩ := tor w a t hw
     refine ⟨c, hc.mono fun D hD => ?_⟩
     have hTransfer := controlled_approx_rename_tor W h N D (inverseFrobeniusUnit D t) hD

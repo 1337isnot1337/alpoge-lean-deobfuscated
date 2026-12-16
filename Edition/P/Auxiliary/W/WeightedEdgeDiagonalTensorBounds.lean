@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs a tensor from edge diagonals with exponentially sized alphabets, bounds its
-valuation using edge lengths and gives a sufficient budget for integral restriction to its
-tensor powers.
+Defines weightedEdgeTensor of sizes ⌈exp(ρ/len e)⌉₊, bounds its alphabet, valuation,
+and budget IntRestricts, and from valuation bounds splits large B i products into ≤
+exp(η j) height-bounded T₁^α ⊗ T₂^β terms for η > 0 and nonzero integral T₁, T₂.
 -/
 
 module
@@ -90,7 +90,7 @@ theorem TensorValuation.exists_edge_slope_lower_bound (F : TensorValuation Λ) (
   · exact ⟨0, le_rfl, by simp, fun ρ _ => by simpa using F.nonneg2 _⟩
   obtain ⟨e, he, hmax⟩ := E.exists_max_image (fun e => F.d e.1 e.2 / len e) hE
   refine ⟨F.d e.1 e.2 / len e, div_nonneg (F.d_nonneg _ _) (hlen e he).le,
-    fun e' hEdgeMem => (div_le_iff₀ (hlen e' hEdgeMem)).1 (hmax e' hEdgeMem), fun ρ _ => le_trans ?_ (F.val_le_pi _ id ⟨e, he⟩)⟩
+    fun e' hEdgeMem => (div_le_iff₀ (hlen e' hEdgeMem)).1 (hmax e' hEdgeMem), fun ρ _ => le_trans ?_ (F.val_le_sigmaTensor _ id ⟨e, he⟩)⟩
   rw [F.val_uniform_pair, Fintype.card_fin, mul_div_left_comm]
   exact mul_le_mul_of_nonneg_left (le_log_ceil_exp _) (F.d_nonneg _ _)
 
@@ -98,7 +98,7 @@ theorem TensorValuation.weighted_edge_tensor_val_le (F : TensorValuation Λ) (h�
     (h : ∀ e ∈ E, 0 < len e ∧ len e ≤ L ∧ F.d e.1 e.2 ≤ len e) :
     F.val (mkLabeled (weightedEdgeTensor E len ρ) id) ≤ ρ + L + F.g (id : Λ → Λ) * Real.log #E := by
   rw [← Fintype.card_coe E]
-  refine F.val_pi_le _ id (add_nonneg hρ hL) fun e => ?_
+  refine F.val_sigmaTensor_le _ id (add_nonneg hρ hL) fun e => ?_
   obtain ⟨h0, hL, hd⟩ := h e e.2
   rw [F.val_uniform_pair, Fintype.card_fin]
   calc _ ≤ len e * (ρ / len e + 1) :=
@@ -111,7 +111,7 @@ theorem edge_diagonal_restricts_of_budget {W : Type} [Fintype W] [DecidableEq W]
     (hlen : ∀ e ∈ E, 0 < len e) (hl : ∀ w, 0 ≤ l w)
     (h : ∀ w, en w false = en w true ∨ (en w false, en w true) ∈ E ∧ len (en w false, en w true) ≤ l w) {m : ℕ}
     (hm : ∑ w, l w * Real.log (Fintype.card (A w)) + ρ * #E ≤ ρ * m) :
-    IntRestricts (edgeDiagonal en A) (scale2 m (weightedEdgeTensor E len ρ)) := by
+    IntRestricts (edgeDiagonal en A) (tensorPow m (weightedEdgeTensor E len ρ)) := by
   obtain ⟨e₀, he₀⟩ := hE
   obtain ⟨t₀⟩ := nonempty_fin_ceil_exp (ρ / len e₀)
   have : Nonempty Λ := ⟨e₀.1⟩
@@ -129,8 +129,8 @@ theorem edge_diagonal_restricts_of_budget {W : Type} [Fintype W] [DecidableEq W]
       (sum_edgesAt_le_sum en E fun w => mul_nonneg (hl w) (Real.log_natCast_nonneg _))
     rw [mul_sum]
     refine sum_le_sum fun w hw => mul_le_mul_of_nonneg_right ?_ (Real.log_natCast_nonneg _)
-    obtain ⟨-, hLeftExcluded, hwe⟩ := mem_filter.1 hw
-    exact hwe ▸ ((h w).resolve_left hLeftExcluded).2
+    obtain ⟨-, hEndpointsNe, hwe⟩ := mem_filter.1 hw
+    exact hwe ▸ ((h w).resolve_left hEndpointsNe).2
   have hk : (∑ e, k e : ℝ) ≤ m := by
     have h1 : (∑ e, k e : ℝ) ≤ ∑ e : E, (len e * N e / ρ + 1) := sum_le_sum fun e _ =>
       (Nat.ceil_lt_add_one (div_nonneg (mul_nonneg (hlen e e.2).le (hN e)) hρ.le)).le
@@ -151,13 +151,13 @@ theorem exists_uniform_tensor_expansion [Nonempty Λ] {ι : Type} [Fintype ι] {
     {η : ℝ} (hη : 0 < η) : ∃ r : ℝ, ∀ᶠ j : ℕ in atTop, ∀ (ω : Fin j → ι) (α β : ℕ), ∑ i, a (ω i) ≤ α →
       ∑ i, c (ω i) ≤ β → ∃ (J : ℕ) (R : Fin J → (∀ v, Fin j → W v) → ℚ), (J : ℝ) ≤ Real.exp (η * j) ∧
         bigTensor (X := fun _ => W) (fun i => B (ω i)) = ∑ t, R t ∧ ∀ t,
-          HeightRestricts (Real.exp (r * (j + α + β))) (R t) (tensor2 (scale2 α T₁) (scale2 β T₂)) ∧
+          HeightRestricts (Real.exp (r * (j + α + β))) (R t) (tensor2 (tensorPow α T₁) (tensorPow β T₂)) ∧
           ∀ x, |(R t x : ℝ)| ≤ Real.exp (r * (j + α + β)) := by
   classical
   have hHalfEtaPos : 0 < η / 2 := half_pos hη
-  have h0 : ∀ i, tensor2 (scale2 (a i) T₁) (scale2 (c i) T₂) ≠ 0 := fun i => tensor_ne_zero (tensorPow_ne_zero h₁.2 _) (tensorPow_ne_zero h₂.2 _)
-  have hTensorPowBounds : ∀ i, ∃ K H : ℝ, 0 < K ∧ 1 ≤ H ∧ ∀ n : ℕ, SumHeightRestricts (K * Real.exp (η / 2 * n)) (H ^ n) (scale2 n (B i))
-      (scale2 n (tensor2 (scale2 (a i) T₁) (scale2 (c i) T₂))) := fun i => by
+  have h0 : ∀ i, tensor2 (tensorPow (a i) T₁) (tensorPow (c i) T₂) ≠ 0 := fun i => tensor_ne_zero (tensorPow_ne_zero h₁.2 _) (tensorPow_ne_zero h₂.2 _)
+  have hTensorPowBounds : ∀ i, ∃ K H : ℝ, 0 < K ∧ 1 ≤ H ∧ ∀ n : ℕ, SumHeightRestricts (K * Real.exp (η / 2 * n)) (H ^ n) (tensorPow n (B i))
+      (tensorPow n (tensor2 (tensorPow (a i) T₁) (tensorPow (c i) T₂))) := fun i => by
     have hTensorAux := RatRestricts.eventually_restricts_tensorPow (S := B i) (h0 i) (fun F => by
       rw [F.mul _ _ _ (tensorPow_ne_zero h₁.2 _) (tensorPow_ne_zero h₂.2 _), F.pow, F.pow]
       exact h i F) hHalfEtaPos

@@ -1,6 +1,6 @@
 /- Reading edition
-Combines convexity in the vertical label with support estimates to derive a quadratic
-lower bound for replicated tensors and establish the corresponding growth condition.
+Uses convexity to turn quadratic lower bounds into spread gain. For chained symmetric data
+on a trapezoid of height L ≥ 2, the gain loses 4(D + δ + Q)/L under the stated error bounds.
 -/
 
 module
@@ -49,8 +49,8 @@ variable {E : Type} [Fintype E] [DecidableEq E] {X : Bool ⊕ E → Type} [∀ v
   {ξ : E → ℝ} {Y : ℝ} {Γ : Type} [Group Γ] {ρ : ∀ v, Γ →* Equiv.Perm (X v)}
 
 theorem triangle_value_le_of_one_le (h : ChainedSymmetricConfig T ξ Y Γ ρ) (G : Flat) {L : ℝ} (hL : 1 ≤ L) :
-    G.val (mkLabeled T (trapezoidPositions ξ L)) ≤ (L - 1) * logFiberCard T (.inl true) + logFiberCard T (.inl false) + layerIntegral T ξ +
-      logFiberCard T (.inl false) * Y ^ 2 / 4 := by
+    G.val (mkLabeled T (trapezoidPositions ξ L)) ≤ (L - 1) * logCoordSupportCard T (.inl true) + logCoordSupportCard T (.inl false) + layerIntegral T ξ +
+      logCoordSupportCard T (.inl false) * Y ^ 2 / 4 := by
   classical
   have move := G.move T (trapezoidPositions ξ 1) (.inl true) !₂[0, L] {a | ∃ x, T x ≠ 0 ∧ x (.inl true) = a}
     fun x hx => mem_filter.2 ⟨mem_univ _, x, hx, rfl⟩
@@ -60,8 +60,8 @@ theorem triangle_value_le_of_one_le (h : ChainedSymmetricConfig T ξ Y Γ ρ) (G
   have hd : dist (trapezoidPositions ξ 1 (.inl true)) !₂[0, L] = L - 1 := by
     simp [trapezoidPositions, EuclideanSpace.dist_eq, Real.dist_eq, Real.sqrt_sq_eq_abs, abs_of_nonpos (sub_nonpos.2 hL)]
   rw [e, G.distEq, hd] at move
-  have hLogFiberCardBound := triangle_value_le_envelope_cost h G one_pos
-  unfold logFiberCard at hLogFiberCardBound ⊢
+  have hUnitHeightValLe := triangle_value_le_envelope_cost h G one_pos
+  unfold logCoordSupportCard at hUnitHeightValLe ⊢
   linarith
 
 private theorem triangle_value_convex_height (G : Flat) {L η : ℝ} (hL : 0 < L) (hη : 0 ≤ η) :
@@ -79,41 +79,41 @@ private theorem triangle_value_convex_height (G : Flat) {L η : ℝ} (hL : 0 < L
 
 section sum
 variable (h : ChainedSymmetricConfig T ξ Y Γ ρ) (G : Flat) {L D δ Q : ℝ} (hL : 2 ≤ L)
-  (hLogFiberLe : logFiberCard T (.inl false) ≤ logFiberCard T (.inl true) + δ) (hQ : ∀ s, logFiberCard T (.inl s) * Y ^ 2 ≤ Q)
-  (hf : L * logFiberCard T (.inl true) + layerIntegral T ξ - D ≤ G.val (mkLabeled T (trapezoidPositions ξ L)))
+  (hLogFiberLe : logCoordSupportCard T (.inl false) ≤ logCoordSupportCard T (.inl true) + δ) (hQ : ∀ s, logCoordSupportCard T (.inl s) * Y ^ 2 ≤ Q)
+  (hf : L * logCoordSupportCard T (.inl true) + layerIntegral T ξ - D ≤ G.val (mkLabeled T (trapezoidPositions ξ L)))
 include h hL hQ hf
 
 include hLogFiberLe in
 private theorem triangle_value_increment_ge {η : ℝ} (hη : 0 ≤ η) :
-    G.val (mkLabeled T (trapezoidPositions ξ L)) + (logFiberCard T (.inl true) - 2 * ((D + δ + Q / 4) / L)) * η ≤
+    G.val (mkLabeled T (trapezoidPositions ξ L)) + (logCoordSupportCard T (.inl true) - 2 * ((D + δ + Q / 4) / L)) * η ≤
       G.val (mkLabeled T (trapezoidPositions ξ (L + η))) := by
   have hLPos3 : 0 < L := by linarith
   have hHalfScaleValueLe : G.val (mkLabeled T (trapezoidPositions ξ (L / 2))) ≤
-      G.val (mkLabeled T (trapezoidPositions ξ L)) - L / 2 * logFiberCard T (.inl true) + L * ((D + δ + Q / 4) / L) := by
+      G.val (mkLabeled T (trapezoidPositions ξ L)) - L / 2 * logCoordSupportCard T (.inl true) + L * ((D + δ + Q / 4) / L) := by
     rw [mul_div_cancel₀ _ hLPos3.ne']
     linarith [triangle_value_le_of_one_le h G (L := L / 2) (by linarith), hQ false]
   refine le_of_mul_le_mul_left ?_ (half_pos hLPos3)
   linarith [triangle_value_convex_height (T := T) (ξ := ξ) G hLPos3 hη, mul_le_mul_of_nonneg_left hHalfScaleValueLe hη]
 
-private theorem adjusted_top_support_le_origin (hQNonneg : 0 ≤ Q) : logFiberCard T (.inl true) - (D + Q / 8) / L ≤ logFiberCard T (.inl false) := by
+private theorem adjusted_top_support_le_origin (hQNonneg : 0 ≤ Q) : logCoordSupportCard T (.inl true) - (D + Q / 8) / L ≤ logCoordSupportCard T (.inl false) := by
   have hLPos3 : 0 < L := by linarith
-  have h1 : logFiberCard T (.inl false) * Y ^ 2 / (4 * L) ≤ Q / 8 :=
+  have h1 : logCoordSupportCard T (.inl false) * Y ^ 2 / (4 * L) ≤ Q / 8 :=
     div_le_div₀ hQNonneg (hQ false) (by norm_num) (by linarith)
   rw [sub_le_comm, le_div_iff₀ hLPos3]
   linarith [triangle_value_le_envelope_cost h G hLPos3]
 
 include hLogFiberLe in
 private theorem replicated_value_quadratic_lower (hD : 0 ≤ D) (hδ : 0 ≤ δ) {A : Type} [Fintype A] [DecidableEq A] {k : A → EuclideanPlane} {q : A}
-    {ϖ : ℝ} (hk : StripConfiguration k q ϖ) (affine_height_le_projection_add_const : ∃ a, k a 1 = 0) :
-    G.val (mkLabeled T (trapezoidPositions ξ L)) + (logFiberCard T (.inl true) - 4 * (D + δ + Q) / L) * halfSupportIntegral k -
-        logFiberCard T (.inl true) / L * halfSupportIntegral k ^ 2 ≤ G.val (mkLabeled (replicate3 T A) fun p => trapezoidPositions ξ L p.1 + k p.2) := by
+    {ϖ : ℝ} (hk : StripConfiguration k q ϖ) (hZeroY : ∃ a, k a 1 = 0) :
+    G.val (mkLabeled T (trapezoidPositions ξ L)) + (logCoordSupportCard T (.inl true) - 4 * (D + δ + Q) / L) * halfSupportIntegral k -
+        logCoordSupportCard T (.inl true) / L * halfSupportIntegral k ^ 2 ≤ G.val (mkLabeled (replicate3 T A) fun p => trapezoidPositions ξ L p.1 + k p.2) := by
   have hLPos3 : 0 < L := by linarith
   have hout := log_support_card_nonneg T (.inl true)
   have hQNonneg : 0 ≤ Q := (mul_nonneg hout (sq_nonneg Y)).trans (hQ true)
   have hη := (hk.box q).2.2
   have hsplit := upper_add_lower_eq k
-  have hLow := coord_le_upper k q
-  have affine_height_le_projection_add_const : 0 ≤ lowerHalfSupportIntegral k := by simpa [affine_height_le_projection_add_const.choose_spec] using neg_coord_le_lower k affine_height_le_projection_add_const.choose
+  have hCoordLeUpper := coord_le_upper k q
+  have hLowerNonneg : 0 ≤ lowerHalfSupportIntegral k := by simpa [hZeroY.choose_spec] using neg_coord_le_lower k hZeroY.choose
   have hV := halfSupport_nonneg k
   have hϖ : ϖ ≤ halfSupportIntegral k := by
     obtain ⟨a, ha⟩ := hk.left
@@ -122,26 +122,26 @@ private theorem replicated_value_quadratic_lower (hD : 0 ≤ D) (hδ : 0 ≤ δ)
     exact h1.trans (halfSupport_eq_halfPerimeter k ▸ dist_le_halfPerimeter (Set.finite_range k).isBounded ⟨q, rfl⟩ ⟨a, rfl⟩)
   have e1 : (D + δ + Q / 4) / L * k q 1 ≤ (D + δ + Q / 4) / L * halfSupportIntegral k := by gcongr; linarith
   have e2 : (D + Q / 8) / L * lowerHalfSupportIntegral k ≤ (D + Q / 8) / L * halfSupportIntegral k := by gcongr; linarith
-  have hIntegralSqTermLe : halfSupportIntegral k * (Y / L) ^ 2 * logFiberCard T (.inl true) ≤ Q / 2 / L * halfSupportIntegral k := by
-    have : logFiberCard T (.inl true) * Y ^ 2 / L / L ≤ Q / 2 / L := by gcongr; exact hQ true
-    calc _ = logFiberCard T (.inl true) * Y ^ 2 / L / L * halfSupportIntegral k := by ring
+  have hYRatioSqTermLe : halfSupportIntegral k * (Y / L) ^ 2 * logCoordSupportCard T (.inl true) ≤ Q / 2 / L * halfSupportIntegral k := by
+    have : logCoordSupportCard T (.inl true) * Y ^ 2 / L / L ≤ Q / 2 / L := by gcongr; exact hQ true
+    calc _ = logCoordSupportCard T (.inl true) * Y ^ 2 / L / L * halfSupportIntegral k := by ring
       _ ≤ _ := by gcongr
-  have hIntegralLinearTermLe : halfSupportIntegral k * (ϖ / L) * logFiberCard T (.inl true) ≤ logFiberCard T (.inl true) / L * halfSupportIntegral k ^ 2 :=
-    calc _ ≤ halfSupportIntegral k * (halfSupportIntegral k / L) * logFiberCard T (.inl true) := by gcongr
+  have hWidthTermLeSq : halfSupportIntegral k * (ϖ / L) * logCoordSupportCard T (.inl true) ≤ logCoordSupportCard T (.inl true) / L * halfSupportIntegral k ^ 2 :=
+    calc _ ≤ halfSupportIntegral k * (halfSupportIntegral k / L) * logCoordSupportCard T (.inl true) := by gcongr
       _ = _ := by ring
   have total : (2 * ((D + δ + Q / 4) / L) + (D + Q / 8) / L + Q / 2 / L) * halfSupportIntegral k ≤ 4 * (D + δ + Q) / L * halfSupportIntegral k := by
     have : 2 * ((D + δ + Q / 4) / L) + (D + Q / 8) / L + Q / 2 / L = (3 * D + 2 * δ + 9 * Q / 8) / L := by ring
     rw [this]
     gcongr
     linarith
-  have hIntegralMulSplit : halfSupportIntegral k * logFiberCard T (.inl true) = (upperHalfSupportIntegral k + lowerHalfSupportIntegral k) * logFiberCard T (.inl true) := by rw [hsplit]
+  have hIntegralMulSplit : halfSupportIntegral k * logCoordSupportCard T (.inl true) = (upperHalfSupportIntegral k + lowerHalfSupportIntegral k) * logCoordSupportCard T (.inl true) := by rw [hsplit]
   linarith [translated_tensor_value_lower_bound h G hk hLPos3, triangle_value_increment_ge h G hL hLogFiberLe hQ hf hη,
-    mul_le_mul_of_nonneg_left (adjusted_top_support_le_origin h G hL hQ hf hQNonneg) affine_height_le_projection_add_const]
+    mul_le_mul_of_nonneg_left (adjusted_top_support_le_origin h G hL hQ hf hQNonneg) hLowerNonneg]
 
 include hLogFiberLe in
 theorem triangle_growth_of_error_bounds (hD : 0 ≤ D) (hδ : 0 ≤ δ) :
-    HasSpreadGain G T (trapezoidPositions ξ L) (logFiberCard T (.inl true) - 4 * (D + δ + Q) / L) := by
-  refine growth_of_quadratic_lower_bound (C := logFiberCard T (.inl true) / L) (div_nonneg (log_support_card_nonneg ..) (by linarith))
+    HasSpreadGain G T (trapezoidPositions ξ L) (logCoordSupportCard T (.inl true) - 4 * (D + δ + Q) / L) := by
+  refine growth_of_quadratic_lower_bound (C := logCoordSupportCard T (.inl true) / L) (div_nonneg (log_support_card_nonneg ..) (by linarith))
     fun A _ _ _ k => ?_
   obtain ⟨q, hq⟩ := Finite.exists_max fun a => k a 0
   obtain ⟨l, hl⟩ := Finite.exists_min fun a => k a 0

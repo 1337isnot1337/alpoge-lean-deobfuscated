@@ -43,15 +43,15 @@ theorem inf_ker_le_ker_augmented_sub_incl (A : LocalExpansionData) [DecidableEq 
       SubmoduleModel.Sub.comap2 (intMatrixCast A.F (fromRows t (c • (1 : Matrix ι ι ℤ))) - intMatrixCast A.F (c • inclRight κ ι))
         (⊥ : A.M.Sub (κ ⊕ ι)) := by
   intro x hx
-  have h0 : act2 A.M.W (intMatrixCast A.F t) x = 0 := (Submodule.mem_bot A.F).1 (SubmoduleModel.Sub.mem_comap2.1 hx.2)
+  have h0 : matrixAction A.M.W (intMatrixCast A.F t) x = 0 := (Submodule.mem_bot A.F).1 (SubmoduleModel.Sub.mem_comap2.1 hx.2)
   refine SubmoduleModel.Sub.mem_comap2.2 ((Submodule.mem_bot A.F).2 ?_)
-  rw [arithmeticAction_sub_apply, sub_eq_zero]
+  rw [matrixAction_sub_apply, sub_eq_zero]
   funext j
   rcases j with k | i
   · have := congrFun h0 k
-    simp only [arithmeticAction_apply, Pi.zero_apply, intMatrixCast, Matrix.map_apply] at this
-    simpa [arithmeticAction_apply, intMatrixCast, inclRight] using this
-  · simp only [arithmeticAction_apply, intMatrixCast, Matrix.map_apply, fromRows_apply_inr, Matrix.smul_apply,
+    simp only [matrixAction_apply, Pi.zero_apply, intMatrixCast, Matrix.map_apply] at this
+    simpa [matrixAction_apply, intMatrixCast, inclRight] using this
+  · simp only [matrixAction_apply, intMatrixCast, Matrix.map_apply, fromRows_apply_inr, Matrix.smul_apply,
         smul_eq_mul, Int.cast_mul]
     refine Finset.sum_congr rfl fun j _ => ?_
     simp [inclRight, one_apply]
@@ -74,7 +74,7 @@ theorem volume_degree_bound_of_matrix_bounds (mul : VolumeAxioms.VolumeMul) (com
   have hFromColsAux := commutant_bound_of_pow_sub A g (fromCols 0 1) (q : ℤ) q S hS hq' (proj_right_mul_from_rows_smul_one t _)
       (nat_abs_from_rows_smul_one_le ht)
   have hMappedProjection := proj A (S.map (intMatrixCast A.F g)) (SubmoduleModel.Generated.map _ hS)
-  have hrows := MatrixAndDegreeTheory.rowLogCost_le_sizeLogCost (g := g) fun _ =>
+  have hrows := MatrixAndDegreeTheory.logRowSupport_le_card_mul_log (g := g) fun _ =>
       ⟨Finset.univ, Finset.card_univ.le, fun i _ => Finset.mem_univ i⟩
   have h₁ := MatrixAndDegreeTheory.mul_log_le_size_log_cost (m := Fintype.card (κ ⊕ ι)) (x := 1 + Fintype.card ι) (by positivity)
     (by simp [Fintype.card_sum])
@@ -112,8 +112,8 @@ theorem section_degree_bound_of_empty_primes (indicatorWeight : GenericFiberDegr
   intro A k E e he hR
   have h := indicatorWeight A E e ∅ hR he
   rw [Finset.sum_empty] at h
-  have hL := SectionDegreeLowerBound.log_two_mul_height_radius_nonneg E.H E.degree2 hR
-  have hsq : 0 ≤ (E.degree2 : ℝ) ^ 2 := sq_nonneg _
+  have hL := SectionDegreeLowerBound.log_two_mul_height_radius_nonneg E.H E.totalRadius hR
+  have hsq : 0 ≤ (E.totalRadius : ℝ) ^ 2 := sq_nonneg _
   nlinarith [mul_nonneg hsq hL]
 
 end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary

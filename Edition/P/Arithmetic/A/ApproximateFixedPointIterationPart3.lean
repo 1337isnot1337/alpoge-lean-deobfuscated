@@ -165,7 +165,7 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
   set Z := fun ω (i : Fin n) => c₁.X i ω
   have hLocZ : Loc Z := (Locality.loc_restrict I₁).of_determined (chain_coords_determinedBy_restriction mem₁)
   have hH : H Z ≤ encoding_of_combined_input s ^ 2 / 400 := by
-    refine (EffectiveMixedShimuraModelForm.UniformCoordinates.entropy_le_log_card2 hLocZ).trans ?_
+    refine (GrowthScaleModels.UniformCoordinates.entropy_le_log_card2 hLocZ).trans ?_
     have hQ : (Fintype.card (∀ i : Fin n, ZMod (size n s i)) : ℝ) ≤ (size n s 0 : ℝ) ^ n := by
       rw [Fintype.card_pi]
       simp only [ZMod.card]

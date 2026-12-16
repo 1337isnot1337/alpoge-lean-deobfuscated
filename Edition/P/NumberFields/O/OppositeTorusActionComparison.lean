@@ -10,7 +10,7 @@ open MeasureTheory Filter
 open scoped NNReal
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 
 namespace AuxLemmas10
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
@@ -19,7 +19,7 @@ theorem inverse_torus_approx_of_cancellation {p D : ℕ} (hp : p ≠ 0) {N₁ N�
     (hC : Filtration2.CompatibleOppositePairs (fun b : Bool => if b then N₂.up else N₁.up) (fun b => if b then N₂.down2 else N₁.down2))
     {y : M.F} (hk : Filtration2.CancelsOnSteps (N₁.up ⊞₂ N₂.up) (N₁.down2 ⊞₂ N₂.down2) y) {c : ℝ} (hF : N₁.PrimeFiltrationFamily p D c y) (t : Kˣ) :
     ControlledApprox (unitAction2 (N₁.tor p D t⁻¹) • y) (unitAction2 (N₂.tor p D t) • y) ((c + c) / (p : ℝ) ^ D) := by
-  obtain ⟨C, coord, -⟩ := hC.exists_cellDecomposition
+  obtain ⟨C, coord, -⟩ := hC.exists_jointMeasureLattice
   have H₁ : IsL2Measurable C fun q => q false :=
     ⟨measurable_pi_apply _, MeasureFiltrations.memLp_two_of_cell_eq_step C (measurable_pi_apply _) fun a => (coord false a).1⟩
   have H₂ : IsL2Measurable C fun q => q true :=
@@ -48,7 +48,7 @@ theorem inverse_torus_approx_of_cancellation {p D : ℕ} (hp : p ≠ 0) {N₁ N�
     intro f hf hper
     have back : ∀ a, f (a - 1 / (p : ℝ) ^ D) = f a := fun a => by
       rw [← hper (a - 1 / (p : ℝ) ^ D), sub_add_cancel]
-    have sh := eigen_comp_pair H₁ (H₁.add H₂) F₁ F₀ (φ := fun q : ℝ × ℝ => f (q.2 - q.1))
+    have sh := endoShift_comp_pair H₁ (H₁.add H₂) F₁ F₀ (φ := fun q : ℝ × ℝ => f (q.2 - q.1))
       (hf.comp (measurable_snd.sub measurable_fst))
       (fun b a => by simp only; rw [sub_add_eq_sub_sub, back])
       (fun a b => by simp only; rw [add_sub_right_comm, hper])
@@ -58,7 +58,7 @@ theorem inverse_torus_approx_of_cancellation {p D : ℕ} (hp : p ≠ 0) {N₁ N�
     funext q
     simp
   have fix : unitAction2 ((ofL2Function (H₁.add H₂)).tor p D t) • y = y :=
-    smul_eq_self_of_stab fun a => by rw [GradingRep.tor_val]; exact GradingRep.stab_diagonal (hCancelsOnSteps a) _
+    smul_eq_self_of_stab fun a => by rw [GradingRep.tor_val]; exact GradingRep.stab_calc (hCancelsOnSteps a) _
   have hMulEq := tor_add_approx H₁ H₂ hp F₁ F₂ t
   rw [fix, e₁, e₂, map_mul, mul_smul] at hMulEq
   have := hMulEq.symm.smul (unitAction2 (N₁.tor p D t))⁻¹

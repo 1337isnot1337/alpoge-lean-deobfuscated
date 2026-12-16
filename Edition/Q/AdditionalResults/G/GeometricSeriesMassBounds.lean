@@ -1,6 +1,6 @@
 /- Reading edition
-Factors unrestricted weighted mass into geometric series and compares their reciprocal
-factors using inequalities for finite geometric sums.
+Factors full mass2 as geometric products and, via factor bounds, bounds (m+2) times
+copyWeight<l*T mass2 by 2*2^l times full mass2 for 0<p, x^T=2⁻¹, (m+1)(m+2)p^m≤T.
 -/
 
 module
@@ -13,7 +13,7 @@ namespace WittAuxiliary
 open MvPolynomial
 open scoped Polynomial ENNReal
 
-namespace GeometricPoint2
+namespace GeometricSeriesBounds
 
 theorem tsum_fin_prod_pow (n : ℕ) (r : Fin n → ℝ≥0∞) :
     ∑' a : Fin n → ℕ, ∏ v, r v ^ a v = ∏ v, (1 - r v)⁻¹ := by
@@ -72,12 +72,12 @@ theorem mul_pow_one_sub_pow_le (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1) (α β : 
 theorem inv_one_sub_pow_eq_ofReal {x : ℝ≥0∞} (hx : x < 1) {k : ℕ} (hk : 0 < k) :
     (1 - x ^ k)⁻¹ = ENNReal.ofReal ((1 - x.toReal ^ k)⁻¹) := by
   have hxt : x ≠ ⊤ := (hx.trans ENNReal.one_lt_top).ne
-  have hScalarCondition : 0 ≤ x.toReal := ENNReal.toReal_nonneg
-  have hOneLeT4 : x.toReal < 1 := by
+  have hxToRealNonneg : 0 ≤ x.toReal := ENNReal.toReal_nonneg
+  have hxToRealLtOne : x.toReal < 1 := by
     rw [← ENNReal.toReal_one]; exact (ENNReal.toReal_lt_toReal hxt ENNReal.one_ne_top).2 hx
-  have hp : x.toReal ^ k < 1 := pow_lt_one₀ hScalarCondition hOneLeT4 hk.ne'
+  have hp : x.toReal ^ k < 1 := pow_lt_one₀ hxToRealNonneg hxToRealLtOne hk.ne'
   rw [ENNReal.ofReal_inv_of_pos (by linarith), ENNReal.ofReal_sub _ (by positivity),
-    ENNReal.ofReal_one, ENNReal.ofReal_pow hScalarCondition, ENNReal.ofReal_toReal hxt]
+    ENNReal.ofReal_one, ENNReal.ofReal_pow hxToRealNonneg, ENNReal.ofReal_toReal hxt]
 
 theorem pow_eq_of_real_to_real_pow {x : ℝ≥0∞} (hx : x < 1) (k : ℕ) : x ^ k = ENNReal.ofReal (x.toReal ^ k) := by
   have hxt : x ≠ ⊤ := (hx.trans ENNReal.one_lt_top).ne
@@ -87,8 +87,8 @@ theorem toReal_lt_one_of_lt_one {x : ℝ≥0∞} (hx : x < 1) : x.toReal < 1 := 
   have hxt : x ≠ ⊤ := (hx.trans ENNReal.one_lt_top).ne
   rw [← ENNReal.toReal_one]; exact (ENNReal.toReal_lt_toReal hxt ENNReal.one_ne_top).2 hx
 
-end GeometricPoint2
-open GeometricPoint2
+end GeometricSeriesBounds
+open GeometricSeriesBounds
 
 theorem tsum_prod_pow_eq_prod_inv {ι : Type*} [Fintype ι] (r : ι → ℝ≥0∞) :
     ∑' a : ι → ℕ, ∏ v, r v ^ a v = ∏ v, (1 - r v)⁻¹ := by
@@ -113,30 +113,30 @@ theorem mass_univ_eq_prod {n m : ℕ} (x : ℝ≥0∞) (w : V n → ℕ) :
 
 theorem mul_inv_one_sub_pow_mono {x : ℝ≥0∞} (hx : x < 1) {α β : ℕ} (hβ : 0 < β) (h : β ≤ α) :
     (β : ℝ≥0∞) * (1 - x ^ β)⁻¹ ≤ α * (1 - x ^ α)⁻¹ := by
-  have hScalarCondition : 0 ≤ x.toReal := ENNReal.toReal_nonneg
-  have hOneLeT4 := toReal_lt_one_of_lt_one hx
+  have hxToRealNonneg : 0 ≤ x.toReal := ENNReal.toReal_nonneg
+  have hxToRealLtOne := toReal_lt_one_of_lt_one hx
   rw [inv_one_sub_pow_eq_ofReal hx hβ, inv_one_sub_pow_eq_ofReal hx (lt_of_lt_of_le hβ h), ← ENNReal.ofReal_natCast,
     ← ENNReal.ofReal_natCast (α : ℕ), ← ENNReal.ofReal_mul (by positivity),
     ← ENNReal.ofReal_mul (by positivity)]
   apply ENNReal.ofReal_le_ofReal
-  have hb : 0 < 1 - x.toReal ^ β := by have := pow_lt_one₀ hScalarCondition hOneLeT4 hβ.ne'; linarith
+  have hb : 0 < 1 - x.toReal ^ β := by have := pow_lt_one₀ hxToRealNonneg hxToRealLtOne hβ.ne'; linarith
   have ha : 0 < 1 - x.toReal ^ α := by
-    have := pow_lt_one₀ hScalarCondition hOneLeT4 (lt_of_lt_of_le hβ h).ne'; linarith
+    have := pow_lt_one₀ hxToRealNonneg hxToRealLtOne (lt_of_lt_of_le hβ h).ne'; linarith
   rw [← div_eq_mul_inv, ← div_eq_mul_inv, div_le_div_iff₀ hb ha]
-  exact mul_one_sub_pow_le_of_le _ hScalarCondition hOneLeT4.le h
+  exact mul_one_sub_pow_le_of_le _ hxToRealNonneg hxToRealLtOne.le h
 
 theorem mul_pow_inv_one_sub_pow_le {x : ℝ≥0∞} (hx : x < 1) {α β : ℕ} (hα : 0 < α) (hβ : 0 < β) :
     (β : ℝ≥0∞) * x ^ β * (1 - x ^ β)⁻¹ ≤ α * (1 - x ^ α)⁻¹ := by
-  have hScalarCondition : 0 ≤ x.toReal := ENNReal.toReal_nonneg
-  have hOneLeT4 := toReal_lt_one_of_lt_one hx
+  have hxToRealNonneg : 0 ≤ x.toReal := ENNReal.toReal_nonneg
+  have hxToRealLtOne := toReal_lt_one_of_lt_one hx
   rw [inv_one_sub_pow_eq_ofReal hx hβ, inv_one_sub_pow_eq_ofReal hx hα, pow_eq_of_real_to_real_pow hx, ← ENNReal.ofReal_natCast,
     ← ENNReal.ofReal_natCast (α : ℕ), ← ENNReal.ofReal_mul (by positivity),
     ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
   apply ENNReal.ofReal_le_ofReal
-  have hb : 0 < 1 - x.toReal ^ β := by have := pow_lt_one₀ hScalarCondition hOneLeT4 hβ.ne'; linarith
-  have ha : 0 < 1 - x.toReal ^ α := by have := pow_lt_one₀ hScalarCondition hOneLeT4 hα.ne'; linarith
+  have hb : 0 < 1 - x.toReal ^ β := by have := pow_lt_one₀ hxToRealNonneg hxToRealLtOne hβ.ne'; linarith
+  have ha : 0 < 1 - x.toReal ^ α := by have := pow_lt_one₀ hxToRealNonneg hxToRealLtOne hα.ne'; linarith
   rw [← div_eq_mul_inv, ← div_eq_mul_inv, div_le_div_iff₀ hb ha]
-  exact mul_pow_one_sub_pow_le _ hScalarCondition hOneLeT4.le α β
+  exact mul_pow_one_sub_pow_le _ hxToRealNonneg hxToRealLtOne.le α β
 
 theorem scaled_mass_bound_of_pow_eq_half {n m p T l : ℕ} (hp : 0 < p) {x : ℝ≥0∞} (hx : x ^ T = 2⁻¹)
     (hT : (m + 1) * (m + 2) * p ^ m ≤ T) (i : Fin n) :

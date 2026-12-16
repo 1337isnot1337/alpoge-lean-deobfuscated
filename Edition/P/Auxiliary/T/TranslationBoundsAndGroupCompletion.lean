@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a subadditive majorant on the Grothendieck group respecting uniform translation
-bounds and studies how taking an infimum over a submonoid preserves related inequalities.
+Under subadditivity, 2q(a) ≤ q(a+a) and lower shift bounds, constructs a subadditive majorant
+on the Grothendieck group. Shows that bounded-below shift infima preserve translation bounds.
 -/
 
 module
@@ -66,7 +66,7 @@ theorem le_of_shifted_translation_bound (hDouble2 : ∀ a, 2 * q a ≤ q (a + a)
   linarith [pow k, hw (2 ^ k • a)]
 
 theorem exists_subadditive_group_majorant (hsub : ∀ a b, q (a + b) ≤ q a + q b) (hDouble2 : ∀ a, 2 * q a ≤ q (a + a))
-    (affine_height_le_projection_add_const : ∀ b, ∃ r, ∀ u, q u + r ≤ q (b + u)) :
+    (hShiftLower : ∀ b, ∃ r, ∀ u, q u + r ≤ q (b + u)) :
     ∃ p : GrothendieckAddGroup M → ℝ, IsSubadditive p ∧
       (∀ a b c, IsTranslationBound q a b c → p (GrothendieckAddGroup.of a - GrothendieckAddGroup.of b) ≤ c) ∧
       ∀ a, q a ≤ p (GrothendieckAddGroup.of a) := by
@@ -74,7 +74,7 @@ theorem exists_subadditive_group_majorant (hsub : ∀ a b, q (a + b) ≤ q a + q
     {c | ∃ a b, ξ + GrothendieckAddGroup.of b = GrothendieckAddGroup.of a ∧ IsTranslationBound q a b c}
   have hSNonempty : ∀ ξ, (S ξ).Nonempty := fun ξ => by
     obtain ⟨a, b, h⟩ := exists_add_of_eq_of ξ
-    obtain ⟨r, hr⟩ := affine_height_le_projection_add_const b
+    obtain ⟨r, hr⟩ := hShiftLower b
     exact ⟨q a - r, a, b, h, fun u => by linarith [hsub a u, hr u]⟩
   have hSAdd : ∀ ξ η, ∀ c ∈ S ξ, ∀ c' ∈ S η, c + c' ∈ S (ξ + η) := by
     rintro ξ η c ⟨a, b, h, hr⟩ c' ⟨a', b', h', hr'⟩
@@ -101,22 +101,22 @@ theorem exists_subadditive_group_majorant (hsub : ∀ a b, q (a + b) ≤ q a + q
     rintro c ⟨a', b, h, hr⟩
     rw [← map_add] at h
     obtain ⟨z, hz⟩ := grothendieck_of_eq_iff.1 h
-    obtain ⟨r, hw⟩ := affine_height_le_projection_add_const (z + b)
+    obtain ⟨r, hw⟩ := hShiftLower (z + b)
     refine le_of_shifted_translation_bound hDouble2 hw ?_
     rw [add_left_comm, hz]
     exact hr.add_left2 z
 
-def diagonal_equalizer_stable (X : AddSubmonoid (M × ℝ)) (q : M → ℝ) (a : M) : ℝ := ⨅ x : X, (q (a + x.1.1) - x.1.2)
+def inf_shift (X : AddSubmonoid (M × ℝ)) (q : M → ℝ) (a : M) : ℝ := ⨅ x : X, (q (a + x.1.1) - x.1.2)
 
-section diagonal_equalizer_stable
+section inf_shift
 variable {X : AddSubmonoid (M × ℝ)} (hb : ∀ a, BddBelow (Set.range fun x : X => q (a + x.1.1) - x.1.2))
 include hb
 
-theorem inf_shift_le_of_mem (a : M) {x : M × ℝ} (hx : x ∈ X) : diagonal_equalizer_stable X q a ≤ q (a + x.1) - x.2 :=
+theorem inf_shift_le_of_mem (a : M) {x : M × ℝ} (hx : x ∈ X) : inf_shift X q a ≤ q (a + x.1) - x.2 :=
   ciInf_le (hb a) ⟨x, hx⟩
 
-theorem IsTranslationBound.diagonal_equalizer_stable (h : IsTranslationBound q a b c) : IsTranslationBound
-    (diagonal_equalizer_stable X q) a b c := fun u => by
+theorem IsTranslationBound.inf_shift (h : IsTranslationBound q a b c) : IsTranslationBound
+    (inf_shift X q) a b c := fun u => by
   rw [← sub_le_iff_le_add]
   refine le_ciInf fun x => ?_
   have h₁ := inf_shift_le_of_mem hb (a + u) x.2
@@ -125,14 +125,14 @@ theorem IsTranslationBound.diagonal_equalizer_stable (h : IsTranslationBound q a
   linarith
 
 theorem inf_shift_subadditive (hsub : ∀ a b, q (a + b) ≤ q a + q b) (a b : M) :
-    diagonal_equalizer_stable X q (a + b) ≤ diagonal_equalizer_stable X q a + diagonal_equalizer_stable X q b := by
+    inf_shift X q (a + b) ≤ inf_shift X q a + inf_shift X q b := by
   refine le_ciInf_add_ciInf fun x y => (inf_shift_le_of_mem hb _ (X.add_mem x.2 y.2)).trans ?_
   have := hsub (a + x.1.1) (b + y.1.1)
   rw [Prod.fst_add, Prod.snd_add, add_add_add_comm]
   linarith
 
 theorem inf_shift_double_lower_bound (hsub : ∀ a b, q (a + b) ≤ q a + q b) (hDouble2 : ∀ a, 2 * q a ≤ q (a + a))
-    (hX : ∀ x ∈ X, q x.1 ≤ x.2) (a : M) : 2 * diagonal_equalizer_stable X q a ≤ diagonal_equalizer_stable X q (a + a) := by
+    (hX : ∀ x ∈ X, q x.1 ≤ x.2) (a : M) : 2 * inf_shift X q a ≤ inf_shift X q (a + a) := by
   refine le_ciInf fun x => ?_
   have h₁ := inf_shift_le_of_mem hb a x.2
   have h₂ := hDouble2 (a + x.1.1)
@@ -140,13 +140,13 @@ theorem inf_shift_double_lower_bound (hsub : ∀ a b, q (a + b) ≤ q a + q b) (
   rw [add_add_add_comm, ← add_assoc] at h₂
   linarith [hX _ x.2]
 
-theorem inf_shift_add_le_of_mem {x : M × ℝ} (hx : x ∈ X) (u : M) : diagonal_equalizer_stable X q u + x.2 ≤
-    diagonal_equalizer_stable X q (x.1 + u) := by
+theorem inf_shift_add_le_of_mem {x : M × ℝ} (hx : x ∈ X) (u : M) : inf_shift X q u + x.2 ≤
+    inf_shift X q (x.1 + u) := by
   refine le_ciInf fun y => ?_
   have := inf_shift_le_of_mem hb u (X.add_mem hx y.2)
   rw [Prod.fst_add, Prod.snd_add, ← add_assoc, add_comm u] at this
   linarith
 
-end diagonal_equalizer_stable
+end inf_shift
 
 end AuxiliaryTheory.PlanarValuation.SchemeFunctionalExtension

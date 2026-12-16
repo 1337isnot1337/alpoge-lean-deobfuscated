@@ -8,7 +8,7 @@ import P.NumberFields.R.RelabelingAndModularDistance
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone MainTheorem2
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone MainTheorem2
 open AuxiliaryTheory.PrimeCoordinates (pair2 restrictTo)
 
 theorem level_step_lifting_of_subset : invarianceImprovementStep := by
@@ -17,7 +17,7 @@ theorem level_step_lifting_of_subset : invarianceImprovementStep := by
   have sub : PrimeCoordinates.determinedBy (restrictTo I₀) (restrictTo I) :=
     pair_index_mutual_dependence ((PrimeCoordinates.Locality.restrict_dependsOn I₀).mono (Finset.coe_subset.2 hI))
   have hK := hM S
-  have hReduceSmul : ∀ (P : A.pairConsistencyIndicator) (k : finiteRenamingGroup), A.restrictValue P (k • y) = k • A.restrictValue P y := fun P k => A.reduce_action P k y
+  have hReduceSmul : ∀ (P : A.pairConsistencyIndicator) (k : finiteRenamingGroup), A.reduceFiltration P (k • y) = k • A.reduceFiltration P y := fun P k => A.reduce_action P k y
   refine ⟨?_, fun pt h hWeightCondition2 => ?_⟩
   · obtain ⟨exceptionalSet, hB1, h1⟩ := hTranslate
     obtain ⟨N₀, hN₀⟩ := ArithmeticCore.E.HasBoundedFibers.isWindowWeight.LevelStepLifting.embedInterval S.W (fun P J => P ∉ exceptionalSet →
@@ -25,7 +25,7 @@ theorem level_step_lifting_of_subset : invarianceImprovementStep := by
         Indep V (PrimeCoordinates.restrictTo I) ∧
         (∀ h : finiteRenamingGroup, CancelsOnSteps I₀ h → rename2 h V = V → h • w = w) ∧
         (∀ g : finiteRenamingGroup, CancelsOnSteps I₀ g → Indep (rename2 g V) (pair2 V (restrictTo I₀)) → dist w (g • w) ≤ δ) ∧
-        dist (A.restrictValue P y) w ≤ e)
+        dist (A.reduceFiltration P y) w ≤ e)
       (fun P J J' hIndexJ hq hP => by
         obtain ⟨Γ, V, w, hE, hCommute13⟩ := hq hP
         exact ⟨Γ, V, w, ArithmeticCore.E.HasBoundedFibers.isWindowWeight.LevelStepLifting.dependsOn_finset_mono hE hIndexJ, hCommute13⟩)
@@ -51,7 +51,7 @@ theorem level_step_lifting_of_subset : invarianceImprovementStep := by
     have hLocalWitnesses : S.ForMostGoodPrimes m fun P => ∃ (Γ : Type) (V : SampleDomain → Γ) (w : (A.upper_companion P).M.F),
         DependsOn V (N₀ : Set CoordSlot) ∧ Indep V (PrimeCoordinates.restrictTo I) ∧
         (∀ h : finiteRenamingGroup, CancelsOnSteps I₀ h → rename2 h V = V → h • w = w) ∧
-        (∀ g : finiteRenamingGroup, CancelsOnSteps I₀ g → Indep (rename2 g V) (pair2 V (restrictTo I₀)) → dist w (g • w) ≤ δ) ∧ dist (A.restrictValue P y) w ≤ e :=
+        (∀ g : finiteRenamingGroup, CancelsOnSteps I₀ g → Indep (rename2 g V) (pair2 V (restrictTo I₀)) → dist w (g • w) ≤ δ) ∧ dist (A.reduceFiltration P y) w ≤ e :=
       ⟨exceptionalSet, hB1, fun P hP hNotMem31 => hN₀ P hP hNotMem31⟩
     refine hK.mono (hK.and hLocalWitnesses hFixed54) le_rfl fun Q _ hQ => ?_
     obtain ⟨⟨Γ, V, w, hVCondition, hRecurrence5, hfix, hDistinct8, hdist⟩, -, h2b, -⟩ := hQ
@@ -62,7 +62,7 @@ theorem level_step_lifting_of_subset : invarianceImprovementStep := by
     have hIndepMono := hIndepBase.mono hI
     have copy : Indep (rename2 g V) (pair2 V (restrictTo I)) := free.mono (fun _ _ e => e) fun _ _ e => Prod.ext (pair_index_mutual_dependence hVDependsOnUnion _ _ e)
       (pair_index_mutual_dependence ((PrimeCoordinates.Locality.restrict_dependsOn I).mono (Finset.coe_subset.2 Finset.subset_union_left)) _ _ e)
-    refine ⟨Γ × Γ, pair2 (rename2 g V) V, w ⊞₂ g • w, (copy.box_assoc2 hRecurrence5).1, fun h hWeightCondition2 hh => ?_, fun g' hgMem =>
+    refine ⟨Γ × Γ, pair2 (rename2 g V) V, w ⊞₂ g • w, (copy.pair_reassoc hRecurrence5).1, fun h hWeightCondition2 hh => ?_, fun g' hgMem =>
       (hSumHeight (A.upper_companion Q) V I₀ w δ (hRecurrence5.mono (fun _ _ e => e) sub) hfix hDistinct8).2 g g' hIndepMono hgMem (copy.mono (fun _ _ e => e)
         fun _ _ e => Prod.ext (congrArg Prod.fst e :) (sub _ _ (congrArg Prod.snd e))), ?_⟩
     · have hA : rename2 h (rename2 g V) = rename2 g V := congrArg (fun F : SampleDomain → Γ × Γ => fun ω => (F ω).1) hh
@@ -76,9 +76,9 @@ theorem level_step_lifting_of_subset : invarianceImprovementStep := by
         exact hc
       calc h • (w ⊞₂ g • w) = h • w ⊞₂ h • (g • w) := EquivariantModel.actOn_add (A.upper_companion Q) h w (g • w)
         _ = w ⊞₂ g • w := by rw [hw, hFixed]
-    · have hAddDistBound := MetricCone.dist_box_eq_of_compatible (A.restrictValue Q y) (g • A.restrictValue Q y) w (g • w)
-      have b1 := _root_.dist_smul g (A.restrictValue Q y) w
-      have hDistTriangle := dist_triangle (A.restrictValue Q (y ⊞₂ g • y)) (A.restrictValue Q y ⊞₂ g • A.restrictValue Q y) (w ⊞₂ g • w)
+    · have hAddDistBound := MetricCone.dist_box_le_add_dist (A.reduceFiltration Q y) (g • A.reduceFiltration Q y) w (g • w)
+      have b1 := _root_.dist_smul g (A.reduceFiltration Q y) w
+      have hDistTriangle := dist_triangle (A.reduceFiltration Q (y ⊞₂ g • y)) (A.reduceFiltration Q y ⊞₂ g • A.reduceFiltration Q y) (w ⊞₂ g • w)
       linarith
   ·
     obtain ⟨-, -, hFixed54⟩ := hT S y (h • y) hSetAux (activeKeysBounded_smul S hSetAux h)
@@ -86,9 +86,9 @@ theorem level_step_lifting_of_subset : invarianceImprovementStep := by
       hK.exists_of_lt_card (hK.and hTranslate hFixed54) pt
     rw [hReduceSmul P h] at hPointCondition
     have hx := (hSumHeight (A.upper_companion P) V I₀ x δ (hRecurrence5.mono (fun _ _ e => e) sub) hfix hDistinct8).1 h hWeightCondition2
-    have a1 := dist_triangle4 (A.restrictValue P y) x (h • x) (h • A.restrictValue P y)
-    have b1 := _root_.dist_smul h x (A.restrictValue P y)
-    have hDistSymm := dist_comm x (A.restrictValue P y)
+    have a1 := dist_triangle4 (A.reduceFiltration P y) x (h • x) (h • A.reduceFiltration P y)
+    have b1 := _root_.dist_smul h x (A.reduceFiltration P y)
+    have hDistSymm := dist_comm x (A.reduceFiltration P y)
     linarith
 
 end ArithmeticCore.NumberFields.SlopeEstimates

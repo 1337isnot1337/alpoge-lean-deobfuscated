@@ -44,14 +44,14 @@ theorem pow (h : pairConsistencyIndicator f) (n : ℕ) : pairConsistencyIndicato
   exact ⟨c * n, fun A hA => ⟨pow_nonneg (h A hA).1 n, by rw [pow_mul]; exact pow_le_pow_left₀ (h A hA).1 (h A hA).2 n⟩⟩
 end pairConsistencyIndicator
 
-theorem eventually_divisible_and {P Q : ℕ → Prop} (h : FrobeniusData P) (h' : FrobeniusData Q) : FrobeniusData fun M => P M ∧ Q M :=
+theorem eventually_divisible_and {P Q : ℕ → Prop} (h : EventuallyOnPositiveMultiples P) (h' : EventuallyOnPositiveMultiples Q) : EventuallyOnPositiveMultiples fun M => P M ∧ Q M :=
   let ⟨a, ha, h₁⟩ := h
   let ⟨b, hb, h₂⟩ := h'
   ⟨a * b, Nat.mul_pos ha hb, fun M h0 hd => ⟨h₁ M h0 ((dvd_mul_right a b).trans hd), h₂ M h0 ((dvd_mul_left b a).trans hd)⟩⟩
-theorem frobenius_data_mono {P Q : ℕ → Prop} (h : FrobeniusData P) (h' : ∀ M, 0 < M → P M → Q M) : FrobeniusData Q :=
+theorem frobenius_data_mono {P Q : ℕ → Prop} (h : EventuallyOnPositiveMultiples P) (h' : ∀ M, 0 < M → P M → Q M) : EventuallyOnPositiveMultiples Q :=
   let ⟨a, ha, h₁⟩ := h
   ⟨a, ha, fun M h0 hd => h' M h0 (h₁ M h0 hd)⟩
-theorem eventually_divisible_forall_lt (P : ℕ → ℕ → Prop) (n : ℕ) (h : ∀ a < n, FrobeniusData (P a)) : FrobeniusData fun M => ∀ a < n, P a M := by
+theorem eventually_divisible_forall_lt (P : ℕ → ℕ → Prop) (n : ℕ) (h : ∀ a < n, EventuallyOnPositiveMultiples (P a)) : EventuallyOnPositiveMultiples fun M => ∀ a < n, P a M := by
   induction n with
   | zero => exact ⟨1, one_pos, fun _ _ _ a ha => absurd ha (Nat.not_lt_zero a)⟩
   | succ n ih =>

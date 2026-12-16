@@ -11,7 +11,7 @@ open scoped ENNReal NNReal Classical
 
 theorem CanonicalHeights2.P.height_consequence_of_dual_frobenius (dual_height_bound_of_even_parameter : CanonicalHeights2.DualBoundOfThetaHeight) (am : ArithmeticCore.AbelianHeights2.Dual.TermModelAlgebraic) (unitExists : ArithmeticCore.AbelianHeights2.Dual.BalancedUniformizationExists) (sh : ArithmeticCore.AbelianHeights2.Dual.ShearedProductLattice) (normScaling : ArithmeticCore.AbelianHeights2.Dual.NormScalingInvariance) (al : ArithmeticCore.AbelianHeights2.Dual.ModelNormCompat)
     (selectedCoordinates : ArithmeticCore.AbelianHeights2.Dual.CompositumDescent) (sl : ArithmeticCore.AbelianHeights2.Dual.AlgebraicValuationBasics) (cl : ArithmeticCore.AbelianHeights2.Dual.EverywhereRegularClosure) (cp : ArithmeticCore.AbelianHeights2.Dual.HeightComparison3) (torsionEval : ArithmeticCore.AbelianHeights2.Dual.RegularBaseChange) (orthoData : ArithmeticCore.AbelianHeights2.Dual.NumberFieldModelExists)
-    (dataExists2 : ArithmeticCore.AbelianHeights2.Dual.UniformizationEighthPowerNormBounds) (level2 : CanonicalHeights2.P.TopFormTransfer.FrobeniusData) : CanonicalHeights2.RegularFormBoundOfThetaHeight := by
+    (dataExists2 : ArithmeticCore.AbelianHeights2.Dual.UniformizationEighthPowerNormBounds) (level2 : CanonicalHeights2.P.TopFormTransfer.HasEffectiveThetaLevels) : CanonicalHeights2.RegularFormBoundOfThetaHeight := by
   obtain ⟨R, M₂, C₂, hC2Spec, hR⟩ := level2
   intro K _ A m c s hRegular H hInvariant ω reg
   obtain ⟨hRNonneg, isWeightedLift, levelFn, hRadiusBound⟩ := hR A.dim

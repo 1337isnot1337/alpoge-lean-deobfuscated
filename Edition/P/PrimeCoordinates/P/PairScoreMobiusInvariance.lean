@@ -1,7 +1,7 @@
 /- Reading edition
-Defines homogenized Möbius substitution of polynomials and shows pair scores and
-projective evaluations transform equivariantly under GL2 acting on points or labels, and
-under field homomorphisms.
+Defines homogenizedMobius and shows for coprime f, g that GL(2, k) changes on points or
+labels preserve coprimality and pairScore and act equivariantly on projectivePairEval.
+Field homomorphisms preserve pairScore and commute with projectivePairEval.
 -/
 
 module
@@ -22,8 +22,8 @@ def homogenizedMobius (γ : GL (Fin 2) k) (D : ℕ) (q : k[X]) : k[X] :=
   ∑ i ∈ Finset.range (D + 1), C (q.coeff i) * (C (γ 0 0) * X + C (γ 0 1)) ^ i * (C (γ 1 0) * X + C (γ 1 1)) ^ (D - i)
 omit [DecidableEq k] in
 private theorem homogenizedMobius_eq_sub (γ : GL (Fin 2) k) (D : ℕ) (q : k[X]) : homogenizedMobius γ D q =
-    ProjectivePolynomialPairs.sub2 γ D q :=
-  (ProjectivePolynomialPairs.triple_form_eq_fin_sum D q _ _).symm
+    ProjectivePolynomialPairs.mobiusSubst γ D q :=
+  (ProjectivePolynomialPairs.homEval_eq_fin_sum D q _ _).symm
 theorem pairScore_mobius_points (γ : GL (Fin 2) k) (a : ι → ℕ) (N : Finset ι) (b l : ι → OnePoint k) {f g : k[X]}
     (h : IsCoprime f g) : IsCoprime (homogenizedMobius γ (pairDegree f g) f) (homogenizedMobius γ (pairDegree f g) g) ∧
       pairScore a N b l (homogenizedMobius γ (pairDegree f g) f) (homogenizedMobius γ (pairDegree f g) g) =

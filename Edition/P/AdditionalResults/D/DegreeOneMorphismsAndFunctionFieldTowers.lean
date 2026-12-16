@@ -48,7 +48,7 @@ theorem FunctionFieldMorphism.isomorphism_properties {m : FunctionFieldMorphism 
     exact (Set.mem_singleton_iff.1 (ha.le e)).trans (Set.mem_singleton_iff.1 (ha.le rfl)).symm
   have hPullEq := m.degree_eq_one_iff_surjective.1 h
   have hh : ∀ D, divisorSpaceDimension (m.pull D) = divisorSpaceDimension D := fun D => by
-    let j : combinedStageValue D →+ combinedStageValue (m.pull D) :=
+    let j : riemannRochSpace D →+ riemannRochSpace (m.pull D) :=
       { toFun := fun f => ⟨m.φ f, (m.map_mem_riemann_roch_pull_iff D f).2 f.2⟩
         map_zero' := Subtype.ext (map_zero _)
         map_add' := fun a b => Subtype.ext (map_add _ _ _) }

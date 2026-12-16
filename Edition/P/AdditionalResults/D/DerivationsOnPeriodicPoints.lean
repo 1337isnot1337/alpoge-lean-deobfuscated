@@ -32,7 +32,7 @@ theorem HomogeneousSelfMap.hDerivEq12 (h : HomogeneousSelfMap d F) (D : Relative
     induction n with
     | zero => rfl
     | succ n ih => rw [pow_succ', AlgHom.mul_apply, AlgHom.mul_apply, c1, ih]
-  rintro p ⟨a, b, lt, f670928⟩ i
+  rintro p ⟨a, b, lt, hIterEq⟩ i
   obtain ⟨χ, x1, hChi⟩ := (ThetaHeights.fin (iterate_isHomogeneous h.hom a) (iterate_isHomogeneous h.hom b) (Nat.pow_lt_pow_right h.two lt) (h.nz.iterate_le_dominating_scale a)).1 (X i)
   obtain ⟨s, s1, s2⟩ := Polynomial.exists_eq_pow_rootMultiplicity_mul_and_not_dvd _ (x1.map constantCoeff).ne_zero (p i)
   let I := Ideal.span (Set.range (iterate_le_dominating_scale F a - iterate_le_dominating_scale F b))
@@ -48,7 +48,7 @@ theorem HomogeneousSelfMap.hDerivEq12 (h : HomogeneousSelfMap d F) (D : Relative
       | smul c x hx a => rw [smul_eq_mul, Δ.leibniz]; exact I.add_mem (I.mul_mem_left _ a) (I.mul_mem_right _ hx))
     (eval p) (Ideal.span_le (I := RingHom.ker (eval p)).2 (by
       rintro _ ⟨j, rfl⟩
-      exact (map_sub _ _ _).trans (sub_eq_zero.2 ((eval_iterate_coord F _ a p j).trans ((congrFun f670928 j).trans (eval_iterate_coord F _ b p j).symm)))))
+      exact (map_sub _ _ _).trans (sub_eq_zero.2 ((eval_iterate_coord F _ a p j).trans ((congrFun hIterEq j).trans (eval_iterate_coord F _ b p j).symm)))))
     (l := X i - C (p i)) (by simp) (Polynomial.rootMultiplicity (p i) (χ.map constantCoeff)) (s.eval₂ C (X i)) (by
       have := congrArg (Polynomial.eval₂ C (X i : MvPolynomial ι k)) s1
       rw [Polynomial.eval₂_mul, Polynomial.eval₂_pow, Polynomial.eval₂_sub, Polynomial.eval₂_X, Polynomial.eval₂_C] at this

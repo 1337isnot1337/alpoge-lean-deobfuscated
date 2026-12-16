@@ -9,7 +9,7 @@ import P.NumberFields.B.BoundedSlopeProofDependencies
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 
 variable {n : ℕ} {σ : Type}
 
@@ -29,16 +29,16 @@ private theorem sum_order_weight_mul (o : σ → ℕ) {α : σ} (ho : o α ≤ n
   split_ifs <;> simp
 
 private theorem order_weight_tail_eq_indicator (o : σ → ℕ) {α : σ} (ho : o α ≤ n) (l : ℕ) :
-    level2 (fun j : Fin n => orderIndicator o (α, j)) l = if l < o α then 1 else 0 := by
-  rw [level2, Finset.sum_congr rfl (g := fun i : Fin n =>
+    tailWeight (fun j : Fin n => orderIndicator o (α, j)) l = if l < o α then 1 else 0 := by
+  rw [tailWeight, Finset.sum_congr rfl (g := fun i : Fin n =>
       if (i : ℕ) + 1 = o α then (if l ≤ (i : ℕ) then (1 : ℝ≥0) else 0) else 0)
     fun i _ => by simp only [orderIndicator]; split_ifs <;> rfl,
     sum_succ_eq_indicator ho fun i => if l ≤ i then (1 : ℝ≥0) else 0]
   split_ifs <;> first | rfl | omega
 
 private theorem order_weight_mass (o : σ → ℕ) {α : σ} (ho : o α ≤ n) (κ : ℝ) :
-    EffectiveMixedShimuraModelForm.mass2 n κ (fun j : Fin n => orderIndicator o (α, j)) = o α * κ := by
-  rw [EffectiveMixedShimuraModelForm.mass2, Finset.sum_congr rfl fun i _ => mul_assoc _ _ _,
+    GrowthScaleModels.weightedLevelMass n κ (fun j : Fin n => orderIndicator o (α, j)) = o α * κ := by
+  rw [GrowthScaleModels.weightedLevelMass, Finset.sum_congr rfl fun i _ => mul_assoc _ _ _,
     sum_order_weight_mul o ho fun i => ((i : ℝ) + 1) * κ]
   split_ifs with h
   · rw [Nat.cast_sub h]

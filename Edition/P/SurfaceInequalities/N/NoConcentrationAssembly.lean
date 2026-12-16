@@ -22,7 +22,7 @@ theorem nonneg_pairing_levelSet {L Ω K : Type} [Field L] [Field Ω] [Field K] [
   exact hI.hNonneg61 _
 
 theorem no_concentration_proof : SelfIntersectionBoundOfInputs := by
-  intro k hIgnore hGlConj hFormulaSetEq m768693 hT hG hN hF hS L Ω K _ _ _ _ _ t x hb hK A A' hA r κ ν P G D paddedTensor hIsFormula h B z hI hn hst
+  intro k hIgnore hGlConj hFormulaSetEq hQuadBound hT hG hN hF hS L Ω K _ _ _ _ _ t x hb hK A A' hA r κ ν P G D paddedTensor hIsFormula h B z hI hn hst
   obtain ⟨a, ha0, ha⟩ := h.flat
   obtain ⟨ε, hε, hg⟩ := hG L Ω t hb r ν P a h.degreeSub ha0
   obtain ⟨hFSpec, hfl⟩ := hF L Ω K t x hb hK A A' hA r κ ν P G D paddedTensor hIsFormula h
@@ -52,7 +52,7 @@ theorem no_concentration_proof : SelfIntersectionBoundOfInputs := by
       Finset.sum_congr rfl fun i _ => by rw [ev, (hBoundA i).1, (hBoundA i).2, mul_zero, add_zero]]
     ring
   have hH : 0 < B paddedTensor paddedTensor + 2 * q * B (eval2 K t) paddedTensor := by positivity
-  have key := m768693 L Ω K t x hb hK B hI _ _ G e e' M M' D (paddedTensor + q • eval2 K t) hM hM'.1 (fun i => ?_) (fun N hN' => ?_)
+  have key := hQuadBound L Ω K t x hb hK B hI _ _ G e e' M M' D (paddedTensor + q • eval2 K t) hM hM'.1 (fun i => ?_) (fun N hN' => ?_)
     (HH ▸ hH) (hN L Ω K t x hb hK A A' hA r κ ν P G D paddedTensor hIsFormula h)
   · rw [HH, Hc] at key
     have hSqLe : (B paddedTensor paddedTensor + (q + δ) * B (eval2 K t) paddedTensor) ^ 2 ≤ (B paddedTensor paddedTensor + 2 * q * B (eval2 K t) paddedTensor) ^ 2 :=

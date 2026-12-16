@@ -1,7 +1,7 @@
 /- Reading edition
-Proves distance, norm, equivariance, and Gram estimates for glued filtrations over
-projective points and for entropy-weighted partition filtrations, including their Gaussian
-law and discretization error bound.
+For infinite K, M.mass2 = 1, bounds integer-step genericFiberOrZero and perfect char-p
+perfectFieldFiltration in dist, norm, equivariance, and 3-point Gram. For Loc Z, ρ >
+0, gives scaledRvFiltration norm, Gram, Gaussian law, and error ≤ 2 + 2 l^2 H Z / ρ.
 -/
 
 module
@@ -20,7 +20,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} {k : ℕ} (hM : M.mass2 = 1)
@@ -72,8 +72,8 @@ theorem dist_and_norm_gluedFiber_le {N : Fin k → OnePoint K} (hN : Function.In
   choose ρ' hz' using hz'
   rw [gluedFiber_eq_supportFiltration hM hN hz hs, gluedFiber_eq_supportFiltration hM hN hz' hs]
   refine ⟨LocalModels.dist_supportFiltration_eval_le (datumOfInjective hN hz) (datumOfInjective hN hz') rfl s hs, ?_⟩
-  have := LocalModels.dist_supportFiltration_eval_le (datumOfInjective hN hz) (datumOfInjective hN fun _ => LocalModels.IsIntegerStep.topPath) rfl s hs
-  rwa [supportFiltration_genericFiber_zero (datumOfInjective hN fun _ => LocalModels.IsIntegerStep.topPath) (fun _ => rfl) hs] at this
+  have := LocalModels.dist_supportFiltration_eval_le (datumOfInjective hN hz) (datumOfInjective hN fun _ => LocalModels.IsIntegerStep.zero_filtration) rfl s hs
+  rwa [supportFiltration_genericFiber_zero (datumOfInjective hN fun _ => LocalModels.IsIntegerStep.zero_filtration) (fun _ => rfl) hs] at this
 theorem norm_gluedFiber_const {N : Fin k → OnePoint K} (hN : Function.Injective N) {z : Fin k → M.F}
     (hz : ∀ v, ∃ ρ, LocalModels.IsIntegerStep (z v) ρ) {s s' : K × K} (hs : s ≠ 0) (hs' : s' ≠ 0) :
     MetricCone.norm2 (genericFiberOrZero hM N z s) = MetricCone.norm2 (genericFiberOrZero hM N z s') := by
@@ -131,34 +131,34 @@ theorem smul_charPGlued (W : EquivariantModel K) (g : finiteRenamingGroup) {N : 
 
 omit hM [Infinite K] [Fact p.Prime] [CharP K p] [PerfectRing K p]
 variable (W : EquivariantModel K) {Γ Δ : Type}
-theorem norm_sq_rvFiltration (l : ℝ≥0) {Z : SampleDomain → Γ} (h : Loc Z) : MetricCone.norm2 (component2 W l Z) ^ 2 = l ^ 2 * PrimeCoordinates.H Z := by
+theorem norm_sq_rvFiltration (l : ℝ≥0) {Z : SampleDomain → Γ} (h : Loc Z) : MetricCone.norm2 (scaledRvFiltration W l Z) ^ 2 = l ^ 2 * PrimeCoordinates.H Z := by
   rw [← PrimeCoordinates.normFromZero_partitionElement_sq (W := W) h, ← mul_pow, ← normOf_smul]
   rfl
 theorem gram_rvFiltration_of_factors (l l' : ℝ≥0) {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Loc Z) (h' : PrimeCoordinates.determinedBy Z' Z) :
-    MetricCone.pairing2 (component2 W l Z) (component2 W l' Z') = l * l' * PrimeCoordinates.H Z' := by
+    MetricCone.pairing2 (scaledRvFiltration W l Z) (scaledRvFiltration W l' Z') = l * l' * PrimeCoordinates.H Z' := by
   rw [← PrimeCoordinates.gram_partitionElement_of_coarser (W := W) h h', ← inner_smul_smul]
   rfl
-theorem dist_rvFiltration_le (l : ℝ≥0) {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Loc Z) (h' : Loc Z') : dist (component2 W l Z) (component2 W l Z') ≤
+theorem dist_rvFiltration_le (l : ℝ≥0) {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Loc Z) (h' : Loc Z') : dist (scaledRvFiltration W l Z) (scaledRvFiltration W l Z') ≤
     l * (√(PrimeCoordinates.H (PrimeCoordinates.pair2 Z Z') - PrimeCoordinates.H Z') + √(PrimeCoordinates.H (PrimeCoordinates.pair2 Z Z') - PrimeCoordinates.H Z)) :=
   (MetricCone.dist_smul_smul l _ _).trans_le (mul_le_mul_of_nonneg_left (PrimeCoordinates.dist_partitionElement_le h h') l.coe_nonneg)
-theorem smul_rvFiltration (g : finiteRenamingGroup) (l : ℝ≥0) {Z : SampleDomain → Γ} (h : Loc Z) : g • component2 W l Z = component2 W l (rename2 g Z) :=
+theorem smul_rvFiltration (g : finiteRenamingGroup) (l : ℝ≥0) {Z : SampleDomain → Γ} (h : Loc Z) : g • scaledRvFiltration W l Z = scaledRvFiltration W l (rename2 g Z) :=
   (W.actOn_smul g l _).trans (congrArg (l • ·) (PrimeCoordinates.smul_partitionElement g h))
 private theorem law_rvFiltration_eq_gaussian (l : ℝ≥0) {Z : SampleDomain → Γ} (h : Loc Z) :
-    (component2 W l Z).extendedGroupLaw = (ProbabilityTheory.gaussianReal 0 1).map fun z => l * √(PrimeCoordinates.H Z) * z := by
-  have law : (W.F (PartitionPath.F (Setoid.ker Z))).extendedGroupLaw = _ := PrimeCoordinates.partitionElement_law_gaussian h
-  rw [component2, Filtration2.law_smul, law, ProbabilityTheory.gaussianReal_map_const_mul,
+    (scaledRvFiltration W l Z).marginalMeasure = (ProbabilityTheory.gaussianReal 0 1).map fun z => l * √(PrimeCoordinates.H Z) * z := by
+  have law : (W.F (PartitionPath.F (Setoid.ker Z))).marginalMeasure = _ := PrimeCoordinates.partitionElement_law_gaussian h
+  rw [scaledRvFiltration, Filtration2.law_smul, law, ProbabilityTheory.gaussianReal_map_const_mul,
     ProbabilityTheory.gaussianReal_map_const_mul, mul_zero, mul_zero]
   congr 1
   ext
   simp [mul_pow, Real.sq_sqrt (PrimeCoordinates.entropy_nonneg Z), PrimeCoordinates.entropy_nonneg Z]
 theorem dist_rvFiltration_discretize_le (l : ℝ≥0) {Z : SampleDomain → Γ} (h : Loc Z) {ρ : ℕ} (hρ : 0 < ρ) :
-    dist (component2 W l Z) (adjustFiltration ρ (component2 W l Z)) ≤ 2 + 2 * (l ^ 2 * PrimeCoordinates.H Z) / ρ := by
+    dist (scaledRvFiltration W l Z) (adjustFiltration ρ (scaledRvFiltration W l Z)) ≤ 2 + 2 * (l ^ 2 * PrimeCoordinates.H Z) / ρ := by
   have tail := GaussianTruncation.dist_truncate_le_two_mul2 (law_rvFiltration_eq_gaussian W l h) (ρ := ρ) (Nat.cast_pos.2 hρ)
-  have round := Filtration2.dist_discretize_le (θ := 0) one_pos (component2 W l Z)
-  have clip := (Filtration2.lipschitz_truncate (ρ : ℝ≥0)).dist_le_mul (component2 W l Z) ((component2 W l Z).discretize 1 0 one_pos)
+  have round := Filtration2.dist_discretize_le (θ := 0) one_pos (scaledRvFiltration W l Z)
+  have clip := (Filtration2.lipschitz_truncate (ρ : ℝ≥0)).dist_le_mul (scaledRvFiltration W l Z) ((scaledRvFiltration W l Z).discretize 1 0 one_pos)
   rw [mul_pow, Real.sq_sqrt (PrimeCoordinates.entropy_nonneg Z), NNReal.coe_natCast] at tail
   rw [show AuxiliaryTheory.mass2 (W.M.Sub Unit) = 1 from W.mass, Real.sqrt_one] at round
   rw [NNReal.coe_one, one_mul] at clip
-  exact (dist_triangle _ ((component2 W l Z).truncate2 ρ) _).trans ((add_le_add tail (clip.trans round)).trans (by linarith))
+  exact (dist_triangle _ ((scaledRvFiltration W l Z).truncate2 ρ) _).trans ((add_le_add tail (clip.trans round)).trans (by linarith))
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

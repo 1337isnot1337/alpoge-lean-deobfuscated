@@ -100,10 +100,10 @@ theorem ultrafilter_bound_of_log_jacobian (h0 : GlobalSections2) (extendModuli :
       rw [div_mul_cancel₀ _ (p1 j), add_neg_cancel]⟩).resolve_left (fun ⟨H, a, b⟩ => hEventuallyEvalNeZero H a b) A B A1 hBSpec
   have d0 : (0 : ℝ) < Module.finrank ℚ (S.k m) := one_pos.trans_le (one_le_field_finrank S m)
   have h1 := S.pos m
-  have f670928 : ∀ b, projectiveHeight (fun i => (x m b i : ℂ)) = logHeight (x m b) / Module.finrank ℚ (S.k m) := fun b =>
+  have hProjHeightEq : ∀ b, projectiveHeight (fun i => (x m b i : ℂ)) = logHeight (x m b) / Module.finrank ℚ (S.k m) := fun b =>
     ((h0.1 _ _).1 _ ⟨S.k m, this, x m b, 1, one_ne_zero, x0 b, fun i => (one_mul _).symm,
       (div_mul_cancel₀ _ d0.ne').symm⟩).1
-  simp only [f670928, ← mul_div_assoc, ← Finset.sum_div]
+  simp only [hProjHeightEq, ← mul_div_assoc, ← Finset.sum_div]
   simp only [UltraHeightData.ht, ← Finset.sum_div] at hC lim
   change _ ≤ a * (_ + _ + 2 * ∑ c, logHeight₁ (y c m)) + _ at g
   change _ ≤ _ + _ * (C * (logRootDiscriminant2 (S.k m) + _)) at q

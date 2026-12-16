@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that, eventually along the scale filter, partition elements, sums, box sums and box
-averages admit rational approximations whose reductions modulo most good primes stay close
-to the reduced originals.
+Eventually along scaleFilter under DegreeEstimates, approximates partitionValue and
+indexElement rationally, and for 10 ≤ C₀ box sums and boxAverage with prime reductions.
+Also bounds dist via reductions and compares reduced IntegralSupportData.eval2.
 -/
 
 module
@@ -26,7 +26,7 @@ private theorem exceptionRate_eventually_bounds (k : ℝ) (c : ℕ) :
   exact ⟨pos _, by simpa using hk, by simpa [Sc.invLambdaPow] using anti (Nat.zero_le c)⟩
 private theorem mostPrimes_of_log_weighted_sum {C₀ : ℕ} (h₀ : 10 ≤ C₀) (b c : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ f : Nat.Primes → ℝ, (∀ P, 0 ≤ f P) →
     (∀ T : Finset Nat.Primes, ∑ P ∈ T, f P * Real.log (P : ℕ) ≤ s.J ^ 6) →
-    ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => s.lam ^ b * f p.1 ≤ s.invLambdaPow c ^ 2 := by
+    ForMostGoodPrimes (s.invLambdaPow c) fun p : PrimeInDyadicInterval C₀ s.J => s.lam ^ b * f p.1 ≤ s.invLambdaPow c ^ 2 := by
   filter_upwards [eventually_J_pow_nine_le_primeCount h₀, eventually_mul_lambda_pow_le_J 1 c, eventually_mul_lambda_pow_le_J 1 (b + 2 * c), eventually_le_J 2, eventually_le_lambda 1] with s goodPrimeCount hc hb hIndexJ hl f h0 sum
   rw [one_mul] at hc hb
   have hJPos : 0 < s.J := by linarith
@@ -42,7 +42,7 @@ private theorem mostPrimes_of_log_weighted_sum {C₀ : ℕ} (h₀ : 10 ≤ C₀)
 
 variable (hA : DegreeEstimates d C) {C₀ : ℕ} (h₀ : 10 ≤ C₀)
 include hA
-private theorem exists_rat_approx_of_adapted (c : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ x : PartitionPath CoordSlot, x.IsAdapted2 → norm2 (A.F x) ^ 2 ≤ s.t ^ 2 →
+private theorem exists_rat_approx_of_adapted (c : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ x : PartitionPath CoordSlot, x.IsFinitelyAdapted → norm2 (A.F x) ^ 2 ≤ s.t ^ 2 →
     ∃ w, IsRat d w (s.t ^ 2) (s.lam ^ 1) ∧ dist w (A.F x) ≤ s.invLambdaPow c := by
   filter_upwards [eventually_dist_truncate_le_rate (c + 1), exceptionRate_eventually_bounds 2 c, eventually_le_log 121, eventually_mul_log_pow_le_lambda 1 2, eventually_mul_log_pow_le_lambda (2 * C) 1, eventually_le_lambda 1]
     with s clip ⟨δ₀, δ₁, δ₂⟩ ht hl hC hl₁ x hx norm
@@ -55,16 +55,16 @@ private theorem exists_rat_approx_of_adapted (c : ℕ) : ∀ᶠ s : Sc in scaleF
       _ ≤ (s.t - 1) * s.t := by gcongr; nlinarith
       _ ≤ a := by nlinarith
   have tail := clip (A.F x) a (gaussian_moments_of_adapted hx) (by linarith [le_self_pow₀ hl₁ (c.add_one_ne_zero)]) hScaledNormLeA
-  obtain ⟨fin, height⟩ := hA.scaledPartitionFamily x _ 0 δ₀ a hx
-  have controlled_approx_of_same_point : dist (((A.F x).discretize _ 0 δ₀).truncate2 a) (A.F x) ≤ s.invLambdaPow c := by
+  obtain ⟨fin, height⟩ := hA.discretization x _ 0 δ₀ a hx
+  have hDistTruncDiscretize : dist (((A.F x).discretize _ 0 δ₀).truncate2 a) (A.F x) ≤ s.invLambdaPow c := by
     have hDistMulBound := (Filtration2.lipschitz_truncate a).dist_le_mul (A.F x) ((A.F x).discretize _ 0 δ₀)
     have round := Filtration2.dist_discretize_le (θ := 0) δ₀ (A.F x)
     rw [mass_sub_eq_one A, Real.sqrt_one, mul_one] at round
     rw [NNReal.coe_one, one_mul] at hDistMulBound
     rw [dist_comm] at tail
     linarith [dist_triangle_left (((A.F x).discretize _ 0 δ₀).truncate2 a) (A.F x) ((A.F x).truncate2 a)]
-  obtain ⟨center2, mean⟩ := dist_truncation_le (mass_sub_eq_one A) (((A.F x).discretize _ 0 δ₀).truncate2 a) (A.toEquivariantModel.degree_norm_embed hx).1
-  refine ⟨_, (IsRat.center2 hA fin (isBoundedBy_truncate a _)).mono (by linarith) (height.trans ?_), center2.trans controlled_approx_of_same_point⟩
+  obtain ⟨centerByFirstMoment, mean⟩ := dist_center_le (mass_sub_eq_one A) (((A.F x).discretize _ 0 δ₀).truncate2 a) (A.toEquivariantModel.degree_norm_embed hx).1
+  refine ⟨_, (IsRat.centerByFirstMoment hA fin (isBoundedBy_truncate a _)).mono (by linarith) (height.trans ?_), centerByFirstMoment.trans hDistTruncDiscretize⟩
   have := mul_le_mul_of_nonneg_left (show norm2 (A.F x) + s.invLambdaPow (c + 1) ≤ 2 * s.t by linarith) hA.nonneg
   rw [pow_one] at hC ⊢
   linarith
@@ -79,15 +79,15 @@ private theorem exists_perturbed_pair_reduction (c : ℕ) : ∀ᶠ s : Sc in sca
     R ≤ s.lam ^ c → R' ≤ s.lam ^ c → B ≤ s.J ^ 3 → B' ≤ s.J ^ 3 → ∃ y' z' : A.M.F,
       dist y' y ≤ 2 * s.invLambdaPow (c + 1) ∧ dist z' z ≤ 2 * s.invLambdaPow (c + 1) ∧ A.isFiniteBasic (y' ⊞₂ z') ∧
       IsBoundedBy (y' ⊞₂ z') (R + R' + 4 * s.invLambdaPow (c + 1)) ∧ d.D (y' ⊞₂ z') ≤ B + B' + s.lam ^ (3 * c + 2) ∧
-      ForMostGoodPrimes (s.invLambdaPow (c + 1)) fun p : PowerOfTwoConstraints C₀ s.J =>
-        dist (A.restrictValue p.1 (y' ⊞₂ z')) (A.restrictValue p.1 y' ⊞₂ A.restrictValue p.1 z') ≤ s.invLambdaPow (c + 1) ∧
-        dist y' z' ≤ dist (A.restrictValue p.1 y') (A.restrictValue p.1 z') + s.invLambdaPow (c + 1) := by
+      ForMostGoodPrimes (s.invLambdaPow (c + 1)) fun p : PrimeInDyadicInterval C₀ s.J =>
+        dist (A.reduceFiltration p.1 (y' ⊞₂ z')) (A.reduceFiltration p.1 y' ⊞₂ A.reduceFiltration p.1 z') ≤ s.invLambdaPow (c + 1) ∧
+        dist y' z' ≤ dist (A.reduceFiltration p.1 y') (A.reduceFiltration p.1 z') + s.invLambdaPow (c + 1) := by
   filter_upwards [mostPrimes_of_log_weighted_sum h₀ (c + 1) (c + 1), exceptionRate_eventually_bounds 2 c, eventually_le_lambda 16, eventually_le_lambda (8 * C), eventually_mul_lambda_pow_le_J 1 (3 * c + 2),
-    eventually_le_J 3] with s primeDensityFilter ⟨δ₀, δ₁, δ₂⟩ hl hC hLamPowLeJ hIndexJ y z R R' B B' hy hz hR hR' hB hB'
+    eventually_le_J 3] with s hMostPrimesOfSum ⟨δ₀, δ₁, δ₂⟩ hl hC hLamPowLeJ hIndexJ y z R R' B B' hy hz hR hR' hB hB'
   have one : 1 ≤ s.lam ^ c := one_le_pow₀ (by linarith)
   obtain ⟨y', z', f, ny, nz, fin, range, height, f₀, sum, loc⟩ :=
     exists_approximants_reduction_bounds (S := 2 * s.lam ^ c) hA hy hz δ₀ (by linarith) (by linarith)
-  have exponent_le_vanishing_bound : C * (2 * s.lam ^ c) * (2 * (2 * s.lam ^ c) / s.invLambdaPow (c + 1)) ≤ s.lam ^ (3 * c + 2) :=
+  have hDegErrLeLamPow : C * (2 * s.lam ^ c) * (2 * (2 * s.lam ^ c) / s.invLambdaPow (c + 1)) ≤ s.lam ^ (3 * c + 2) :=
     calc _ = 8 * C * s.lam ^ (3 * c + 1) := by rw [Sc.invLambdaPow, inv_pow, div_inv_eq_mul]; ring
       _ ≤ s.lam * s.lam ^ (3 * c + 1) := by gcongr
       _ = _ := by ring
@@ -96,36 +96,36 @@ private theorem exists_perturbed_pair_reduction (c : ℕ) : ∀ᶠ s : Sc in sca
       _ ≤ s.J ^ 3 * s.J ^ 3 := by gcongr; exact hIndexJ.trans (le_self_pow₀ (by linarith) three_ne_zero)
       _ = s.J ^ 6 := by ring
   refine ⟨y', z', ny, nz, fin, range, by linarith,
-    (primeDensityFilter f f₀ fun T => by linarith [sum T]).mono le_rfl fun p hp => ?_⟩
+    (hMostPrimesOfSum f f₀ fun T => by linarith [sum T]).mono le_rfl fun p hp => ?_⟩
   have small : 8 * (2 * s.lam ^ c) * f p.1 ≤ s.invLambdaPow (c + 1) ^ 2 :=
     le_trans (mul_le_mul_of_nonneg_right (by rw [pow_succ]; nlinarith) (f₀ _)) hp
   obtain ⟨sum, prod⟩ := loc p.1
-  have := mul_nonneg (dist_nonneg (x := A.restrictValue p.1 y') (y := A.restrictValue p.1 z')) δ₀.le
+  have := mul_nonneg (dist_nonneg (x := A.reduceFiltration p.1 y') (y := A.reduceFiltration p.1 z')) δ₀.le
   exact ⟨(pow_le_pow_iff_left₀ dist_nonneg δ₀.le two_ne_zero).1 (sum.trans small),
     (pow_le_pow_iff_left₀ dist_nonneg (by positivity) two_ne_zero).1 (by nlinarith)⟩
 theorem exists_rat_approx_add_reduction (c : ℕ) : ∃ C' : ℕ, ∀ᶠ s : Sc in scaleFilter, ∀ (y z : A.M.F) (R R' B B' : ℝ), IsRat d y R B → IsRat d z R' B' →
     R ≤ s.lam ^ c → R' ≤ s.lam ^ c → B ≤ s.J ^ 3 → B' ≤ s.J ^ 3 →
     ∃ w, IsRat d w (R + R' + 1) (B + B' + s.lam ^ C') ∧ dist w (y ⊞₂ z) ≤ s.invLambdaPow c ∧
-      ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => dist (A.restrictValue p.1 w) (A.restrictValue p.1 y ⊞₂ A.restrictValue p.1 z) ≤ s.invLambdaPow c := by
+      ForMostGoodPrimes (s.invLambdaPow c) fun p : PrimeInDyadicInterval C₀ s.J => dist (A.reduceFiltration p.1 w) (A.reduceFiltration p.1 y ⊞₂ A.reduceFiltration p.1 z) ≤ s.invLambdaPow c := by
   refine ⟨3 * c + 2, ?_⟩
   filter_upwards [exists_perturbed_pair_reduction hA h₀ c, exceptionRate_eventually_bounds 9 c] with s pair ⟨δ₀, δ₁, δ₂⟩ y z R R' B B' hy hz hR hR' hB hB'
-  obtain ⟨y', z', ny, nz, fin, range, height, primeDensityFilter⟩ := pair y z R R' B B' hy hz hR hR' hB hB'
-  have controlled_approx_of_same_point := dist_box_eq_of_compatible y' z' y z
-  obtain ⟨center2, mean⟩ := dist_truncation_le (mass_sub_eq_one A) (y' ⊞₂ z') (x := y ⊞₂ z)
-    (by rw [Filtration2.degree_box, hy.mean, hz.mean, add_zero])
-  refine ⟨_, (IsRat.center2 hA fin range).mono (by linarith) height, by linarith,
-    primeDensityFilter.mono (by linarith) fun p hp => ?_⟩
-  have shift := lipschitz_reduce p.1 (y' ⊞₂ z').center2 (y' ⊞₂ z')
-  rw [Filtration2.center2, Filtration2.dist_translate_self (mass_sub_eq_one A), abs_neg, ← Filtration2.center2] at shift
+  obtain ⟨y', z', ny, nz, fin, range, height, hMostPrimes⟩ := pair y z R R' B B' hy hz hR hR' hB hB'
+  have hDistBox := dist_box_le_add_dist y' z' y z
+  obtain ⟨centerByFirstMoment, mean⟩ := dist_center_le (mass_sub_eq_one A) (y' ⊞₂ z') (x := y ⊞₂ z)
+    (by rw [Filtration2.firstMoment_box, hy.mean, hz.mean, add_zero])
+  refine ⟨_, (IsRat.centerByFirstMoment hA fin range).mono (by linarith) height, by linarith,
+    hMostPrimes.mono (by linarith) fun p hp => ?_⟩
+  have shift := lipschitz_reduce p.1 (y' ⊞₂ z').centerByFirstMoment (y' ⊞₂ z')
+  rw [Filtration2.centerByFirstMoment, Filtration2.dist_translate_self (mass_sub_eq_one A), abs_neg, ← Filtration2.centerByFirstMoment] at shift
   linarith [hp.1, lipschitz_reduce p.1 y' y, lipschitz_reduce p.1 z' z,
-    dist_box_eq_of_compatible (A.restrictValue p.1 y') (A.restrictValue p.1 z') (A.restrictValue p.1 y) (A.restrictValue p.1 z),
-    dist_triangle4 (A.restrictValue p.1 (y' ⊞₂ z').center2) (A.restrictValue p.1 (y' ⊞₂ z')) (A.restrictValue p.1 y' ⊞₂ A.restrictValue p.1 z')
-      (A.restrictValue p.1 y ⊞₂ A.restrictValue p.1 z)]
+    dist_box_le_add_dist (A.reduceFiltration p.1 y') (A.reduceFiltration p.1 z') (A.reduceFiltration p.1 y) (A.reduceFiltration p.1 z),
+    dist_triangle4 (A.reduceFiltration p.1 (y' ⊞₂ z').centerByFirstMoment) (A.reduceFiltration p.1 (y' ⊞₂ z')) (A.reduceFiltration p.1 y' ⊞₂ A.reduceFiltration p.1 z')
+      (A.reduceFiltration p.1 y ⊞₂ A.reduceFiltration p.1 z)]
 private theorem exists_rat_approx_boxSum (c : ℕ) : ∃ C' : ℕ, ∀ᶠ s : Sc in scaleFilter, ∀ (u : ℕ → A.M.F) (N : ℕ) (R B : ℝ),
     (∀ i < N, IsRat d (u i) R B) → (N : ℝ) ≤ s.lam ^ c → R ≤ s.lam ^ c → B ≤ 2 * s.J ^ 2 →
     ∃ w, IsRat d w (N * (R + 1)) (N * (B + s.lam ^ C')) ∧ dist w (boxSum u N) ≤ N * s.invLambdaPow (2 * c + 1) ∧
-      ForMostGoodPrimes (N * s.invLambdaPow (2 * c + 1)) fun p : PowerOfTwoConstraints C₀ s.J =>
-        dist (A.restrictValue p.1 w) (boxSum (fun i => A.restrictValue p.1 (u i)) N) ≤ N * s.invLambdaPow (2 * c + 1) := by
+      ForMostGoodPrimes (N * s.invLambdaPow (2 * c + 1)) fun p : PrimeInDyadicInterval C₀ s.J =>
+        dist (A.reduceFiltration p.1 w) (boxSum (fun i => A.reduceFiltration p.1 (u i)) N) ≤ N * s.invLambdaPow (2 * c + 1) := by
   obtain ⟨C', box⟩ := exists_rat_approx_add_reduction hA h₀ (2 * c + 1)
   refine ⟨C', ?_⟩
   filter_upwards [box, eventually_le_lambda 2, eventually_mul_lambda_pow_le_J 3 c, eventually_mul_lambda_pow_le_J 1 C', eventually_le_J 2] with s box hl hc hC hIndexJ u N R B hu hN hR hB
@@ -139,11 +139,11 @@ private theorem exists_rat_approx_boxSum (c : ℕ) : ∃ C' : ℕ, ∀ᶠ s : Sc
       _ = _ := by ring
   induction N with
   | zero =>
-    refine ⟨0, by simpa using IsRat.topPath hA, by simp [boxSum], .of_forall2 (by simp) fun p => ?_⟩
-    simpa [boxSum] using normOf_eq_zero.1 ((degree_reduce (A := A) p.1 0).2.trans normOf_zero)
+    refine ⟨0, by simpa using IsRat.zero_of_estimates hA, by simp [boxSum], .of_forall2 (by simp) fun p => ?_⟩
+    simpa [boxSum] using normOf_eq_zero.1 ((reduce_firstMoment_and_norm (A := A) p.1 0).2.trans normOf_zero)
   | succ N ih =>
     have hN' : (N : ℝ) ≤ s.lam ^ c := le_trans (by simp) hN
-    obtain ⟨w, rat, controlled_approx_of_same_point, primeDensityFilter⟩ := ih (fun i hi => hu i (hi.trans N.lt_succ_self)) hN'
+    obtain ⟨w, rat, hDistBoxSum, hMostPrimesSum⟩ := ih (fun i hi => hu i (hi.trans N.lt_succ_self)) hN'
     have hw : N * (R + 1) ≤ s.lam ^ (2 * c + 1) :=
       calc N * (R + 1) ≤ N * (s.lam ^ c + 1) := by gcongr
         _ ≤ _ := le_trans (by gcongr) range
@@ -153,58 +153,58 @@ private theorem exists_rat_approx_boxSum (c : ℕ) : ∃ C' : ℕ, ∀ᶠ s : Sc
     obtain ⟨w', hwPrimeSpec, hwPrimeApprox, hwPrimeBound⟩ := box w (u N) _ _ _ _ rat (hu N N.lt_succ_self) hw (by nlinarith) hw'
       (by nlinarith)
     simp only [boxSum, Nat.cast_succ]
-    refine ⟨w', hwPrimeSpec.mono (by linarith) (by linarith), ?_, (primeDensityFilter.conj2 hwPrimeBound).mono (by linarith) fun p hp => ?_⟩
-    · have := dist_box_eq_of_compatible w (u N) (boxSum u N) (u N)
+    refine ⟨w', hwPrimeSpec.mono (by linarith) (by linarith), ?_, (hMostPrimesSum.conj2 hwPrimeBound).mono (by linarith) fun p hp => ?_⟩
+    · have := dist_box_le_add_dist w (u N) (boxSum u N) (u N)
       rw [dist_self] at this
       linarith [dist_triangle w' (w ⊞₂ u N) (boxSum u N ⊞₂ u N)]
-    · have := dist_box_eq_of_compatible (A.restrictValue p.1 w) (A.restrictValue p.1 (u N)) (boxSum (fun i => A.restrictValue p.1 (u i)) N) (A.restrictValue p.1 (u N))
+    · have := dist_box_le_add_dist (A.reduceFiltration p.1 w) (A.reduceFiltration p.1 (u N)) (boxSum (fun i => A.reduceFiltration p.1 (u i)) N) (A.reduceFiltration p.1 (u N))
       rw [dist_self] at this
-      linarith [hp.1, hp.2, dist_triangle (A.restrictValue p.1 w') (A.restrictValue p.1 w ⊞₂ A.restrictValue p.1 (u N))
-        (boxSum (fun i => A.restrictValue p.1 (u i)) N ⊞₂ A.restrictValue p.1 (u N))]
+      linarith [hp.1, hp.2, dist_triangle (A.reduceFiltration p.1 w') (A.reduceFiltration p.1 w ⊞₂ A.reduceFiltration p.1 (u N))
+        (boxSum (fun i => A.reduceFiltration p.1 (u i)) N ⊞₂ A.reduceFiltration p.1 (u N))]
 theorem exists_rat_approx_boxAverage (c : ℕ) : ∃ C' : ℕ, ∀ᶠ s : Sc in scaleFilter, ∀ (u : ℕ → A.M.F) (N : ℕ) (R B : ℝ), 0 < N →
     (∀ i < N, IsRat d (u i) R B) → (N : ℝ) ≤ s.lam ^ c → R ≤ s.lam ^ c → B ≤ 2 * s.J ^ 2 →
     ∃ w, IsRat d w (R + 1) (B + s.lam ^ C') ∧ dist w (boxAverage u N) ≤ s.invLambdaPow c ∧
-      ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => dist (A.restrictValue p.1 w) (boxAverage (fun i => A.restrictValue p.1 (u i)) N) ≤ s.invLambdaPow c := by
+      ForMostGoodPrimes (s.invLambdaPow c) fun p : PrimeInDyadicInterval C₀ s.J => dist (A.reduceFiltration p.1 w) (boxAverage (fun i => A.reduceFiltration p.1 (u i)) N) ≤ s.invLambdaPow c := by
   obtain ⟨C', hCPrimeSpec⟩ := exists_rat_approx_boxSum hA h₀ c
   refine ⟨C', ?_⟩
   filter_upwards [hCPrimeSpec, eventually_lambda_power_absorption 1 c c, eventually_invPowers_pos_antitone] with s hCPrimeSpec small ⟨_, _, pos, anti⟩ u N R B N₀ hu hN hR hB
-  obtain ⟨w, rat, controlled_approx_of_same_point, primeDensityFilter⟩ := hCPrimeSpec u N R B hu hN hR hB
+  obtain ⟨w, rat, hDistBoxSum, hMostPrimesSum⟩ := hCPrimeSpec u N R B hu hN hR hB
   have cancel : ∀ r : ℝ, (((N : ℝ≥0)⁻¹ : ℝ≥0) : ℝ) * (N * r) = r := fun r => by
     rw [NNReal.coe_inv, NNReal.coe_natCast, inv_mul_cancel_left₀ (Nat.cast_ne_zero.2 N₀.ne')]
   have mean : ∀ r : ℝ, r ≤ N * s.invLambdaPow (2 * c + 1) → (((N : ℝ≥0)⁻¹ : ℝ≥0) : ℝ) * r ≤ s.invLambdaPow c := fun r hr =>
     (mul_le_mul_of_nonneg_left hr (NNReal.coe_nonneg _)).trans ((cancel _).trans_le (anti (by omega)))
   refine ⟨(N : ℝ≥0)⁻¹ • w, by simpa only [cancel] using rat.smul hA (N : ℝ≥0)⁻¹,
-    (MetricCone.dist_smul_smul _ _ _).trans_le (mean _ controlled_approx_of_same_point), primeDensityFilter.mono ?_ fun p hp => ?_⟩
+    (MetricCone.dist_smul_smul _ _ _).trans_le (mean _ hDistBoxSum), hMostPrimesSum.mono ?_ fun p hp => ?_⟩
   · rw [one_mul, ← two_mul] at small
     exact (mul_le_mul_of_nonneg_right hN (pos _).le).trans small
   · rw [ArithmeticModel.reduce_smul]
     exact (MetricCone.dist_smul_smul _ _ _).trans_le (mean _ hp)
 theorem dist_le_reduced_dist_mostPrimes (c : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ (y z : A.M.F) (R B : ℝ), IsRat d y R B → IsRat d z R B →
     R ≤ s.lam ^ c → B ≤ s.J ^ 3 →
-    ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => dist y z ≤ dist (A.restrictValue p.1 y) (A.restrictValue p.1 z) + s.invLambdaPow c := by
+    ForMostGoodPrimes (s.invLambdaPow c) fun p : PrimeInDyadicInterval C₀ s.J => dist y z ≤ dist (A.reduceFiltration p.1 y) (A.reduceFiltration p.1 z) + s.invLambdaPow c := by
   filter_upwards [exists_perturbed_pair_reduction hA h₀ c, exceptionRate_eventually_bounds 9 c] with s pair ⟨δ₀, δ₁, _⟩ y z R B hy hz hR hB
   obtain ⟨y', z', ny, nz, -, -, -, primeDensityFilter⟩ := pair y z R R B B hy hz hR hR hB hB
   refine primeDensityFilter.mono (by linarith) fun p hp => ?_
   linarith [hp.2, lipschitz_reduce p.1 y' y, lipschitz_reduce p.1 z' z, dist_triangle4_left y' z' y z,
-    dist_triangle4_right (A.restrictValue p.1 y') (A.restrictValue p.1 z') (A.restrictValue p.1 y) (A.restrictValue p.1 z)]
-theorem reduction_genericFiber_close (c : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ {k : ℕ} (E : ArithmeticModel.IntegralSupportData A k), (E.degree2 : ℝ) ≤ s.lam ^ c →
-    Real.log (2 * E.H * E.degree2) ≤ s.lam ^ c → ∑ v, d.D (E.z v) ≤ s.J ^ 4 →
-    ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => ∀ E' : LocalModels.Data2 (A.res p.1).M k, E.IsReduction p.1 E' →
+    dist_triangle4_right (A.reduceFiltration p.1 y') (A.reduceFiltration p.1 z') (A.reduceFiltration p.1 y) (A.reduceFiltration p.1 z)]
+theorem reduction_genericFiber_close (c : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ {k : ℕ} (E : ArithmeticModel.IntegralSupportData A k), (E.totalRadius : ℝ) ≤ s.lam ^ c →
+    Real.log (2 * E.H * E.totalRadius) ≤ s.lam ^ c → ∑ v, d.D (E.z v) ≤ s.J ^ 4 →
+    ForMostGoodPrimes (s.invLambdaPow c) fun p : PrimeInDyadicInterval C₀ s.J => ∀ E' : LocalModels.Data2 (A.res p.1).M k, E.IsReduction p.1 E' →
       ∀ x : ℤ × ℤ, E'.IsAdapted (x.1, x.2) →
-      dist (A.restrictValue p.1 (E.eval2 (intPairToRat x))) (E'.eval2 (x.1, x.2)) ≤ s.invLambdaPow c := by
+      dist (A.reduceFiltration p.1 (E.eval2 (intPairToRat x))) (E'.eval2 (x.1, x.2)) ≤ s.invLambdaPow c := by
   filter_upwards [mostPrimes_of_log_weighted_sum h₀ (c + 1) c, eventually_le_lambda 4, eventually_mul_lambda_pow_le_J 4 c, eventually_mul_lambda_pow_le_J C (3 * c), eventually_le_J 1, eventually_invPowers_pos_antitone]
-    with s primeDensityFilter hl hc hC hIndexJ ⟨_, _, pos, _⟩ k E hR hLogBound28 hD
+    with s hMostPrimesOfSum hl hc hC hIndexJ ⟨_, _, pos, _⟩ k E hR hLogBound28 hD
   obtain ⟨reductionData, hReductionSpec, sum, loc⟩ := hA.goodReduction E
   have C₀' := hA.nonneg
-  have exponent_le_vanishing_bound : C * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) ≤ s.J ^ 4 :=
-    calc C * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) ≤ C * E.degree2 ^ 2 * s.lam ^ c := by gcongr
+  have hLogTermLeJPow4 : C * E.totalRadius ^ 2 * Real.log (2 * E.H * E.totalRadius) ≤ s.J ^ 4 :=
+    calc C * E.totalRadius ^ 2 * Real.log (2 * E.H * E.totalRadius) ≤ C * E.totalRadius ^ 2 * s.lam ^ c := by gcongr
       _ ≤ C * (s.lam ^ c) ^ 2 * s.lam ^ c := by gcongr
       _ = C * s.lam ^ (3 * c) := by ring
       _ ≤ s.J ^ 4 := hC.trans (le_self_pow₀ hIndexJ four_ne_zero)
-  refine (primeDensityFilter reductionData hReductionSpec fun T => (sum T).trans ?_).mono le_rfl fun p hp E' red x off => ?_
-  · calc 2 * E.degree2 * (∑ v, d.D (E.z v) + C * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2))
-        ≤ 2 * E.degree2 * (2 * s.J ^ 4) := by gcongr; linarith
-      _ = 4 * E.degree2 * s.J ^ 4 := by ring
+  refine (hMostPrimesOfSum reductionData hReductionSpec fun T => (sum T).trans ?_).mono le_rfl fun p hp E' red x off => ?_
+  · calc 2 * E.totalRadius * (∑ v, d.D (E.z v) + C * E.totalRadius ^ 2 * Real.log (2 * E.H * E.totalRadius))
+        ≤ 2 * E.totalRadius * (2 * s.J ^ 4) := by gcongr; linarith
+      _ = 4 * E.totalRadius * s.J ^ 4 := by ring
       _ ≤ s.J * s.J ^ 4 := by gcongr; linarith
       _ = s.J ^ 5 := by ring
       _ ≤ s.J ^ 6 := pow_le_pow_right₀ hIndexJ (by norm_num)

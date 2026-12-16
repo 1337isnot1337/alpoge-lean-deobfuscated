@@ -1,6 +1,6 @@
 /- Reading edition
-Combines local fixed-point checks with a routing test to verify layout outputs, encoded
-labels and occupancy flags within explicit auxiliary and parameter budgets.
+Combines local fixed-point checks and HasRoutingCircuit under IsGoodHash, H+1 ≤
+2^b, and T, b, x bounds to verify WiringFamily outputs with bounds 10xT⁴ and 2xT².
 -/
 
 module
@@ -37,8 +37,8 @@ lemma auxiliary_gated_vector_equality {ι : Type} {n : ℕ} {a b : (ι → F) �
 
 namespace LayeredLayout
 variable (𝓛 : LayeredLayout)
-abbrev LayoutOutputIndex := Fin 𝓛.k₀ ⊕ Fin (𝓛.H + 1) × 𝓛.GateVarIndex ⊕ 𝓛.Cell2 × Fin 𝓛.b ⊕ Fin 𝓛.firstRadius
-abbrev ConsistentWithZero := ((𝓛.LayoutOutputIndex ⊕ Option 𝓛.RawRecordIndex) ⊕ 𝓛.CellCodeIndex) ⊕ Fin 𝓛.T
+abbrev LayoutOutputIndex := Fin 𝓛.k₀ ⊕ Fin (𝓛.H + 1) × 𝓛.GateVarIndex ⊕ 𝓛.Cell2 × Fin 𝓛.b ⊕ Fin 𝓛.internalWireCount
+abbrev ConsistencyVarIndex := ((𝓛.LayoutOutputIndex ⊕ Option 𝓛.RawRecordIndex) ⊕ 𝓛.CellCodeIndex) ⊕ Fin 𝓛.T
 
 def LayoutOutputsConsistent (y : 𝓛.LayoutOutputIndex → F) (ok : F) (rw : 𝓛.RawRecordIndex → F) (ar : 𝓛.CellCodeIndex → F) (ad : BinaryVector 𝓛.T) : Prop :=
   ok = 1 ∧ (∀ c k, y (.inr (.inl (c, k))) =
@@ -46,7 +46,7 @@ def LayoutOutputsConsistent (y : 𝓛.LayoutOutputIndex → F) (ok : F) (rw : �
     (∀ q t, y (.inr (.inr (.inl (q, t)))) = rw (.inr (.inl q, some t))) ∧
     ∀ r, y (.inr (.inr (.inr r))) = rw (.inr (.inr (.inl (r, false)), none))
 def routingTestInput (rw : 𝓛.RawRecordIndex → F) (ar : 𝓛.CellCodeIndex → F) (ad : BinaryVector 𝓛.T) :
-    𝓛.Cell2 × Fin 𝓛.b ⊕ (𝓛.Cell2 ⊕ 𝓛.Cell2 ⊕ Fin 𝓛.baseScale2) × 𝓛.SourceCodeIndex → F :=
+    𝓛.Cell2 × Fin 𝓛.b ⊕ (𝓛.Cell2 ⊕ 𝓛.Cell2 ⊕ Fin 𝓛.overflowCount) × 𝓛.SourceCodeIndex → F :=
   Sum.elim (fun k => rw (.inr (.inl k.1, some k.2))) fun k =>
     k.1.elim (fun q => 𝓛.slotSourceCode rw ad (.inl q) k.2) fun a => ar (a, k.2)
 
@@ -80,7 +80,7 @@ lemma auxiliary_stage_fixed_point_entry (c) {d : (ι → F) → 𝓛.PortIndex �
 
 lemma auxiliary_layout_consistency (hy : ∀ k, DependsOnOneCoord (y · k)) (hOk : DependsOnOneCoord ok) (hrw : ∀ k, DependsOnOneCoord (rw · k)) (har : ∀ k, DependsOnOneCoord (ar · k))
     (hAd : ∀ k, DependsOnOneCoord (ad · k)) :
-    hasSizeBound (1 + ((𝓛.H + 1) * (card 𝓛.GateVarIndex * (10 * 𝓛.b + 5)) + (card 𝓛.Cell2 * 𝓛.b + 𝓛.firstRadius)))
+    hasSizeBound (1 + ((𝓛.H + 1) * (card 𝓛.GateVarIndex * (10 * 𝓛.b + 5)) + (card 𝓛.Cell2 * 𝓛.b + 𝓛.internalWireCount)))
       fun x => indicator2 (𝓛.LayoutOutputsConsistent (y x) (ok x) (rw x) (ar x) (ad x)) :=
   of_size_le (indicator_and (atom_relation hOk hOk hOk fun a _ _ => a = 1) (indicator_and
     (indicator_forall fun c => indicator_forall fun k =>
@@ -91,12 +91,12 @@ end
 end LayeredLayout
 
 namespace Wiring
-variable {𝓛 : LayeredLayout} {p : Wiring 𝓛} (hb : 𝓛.H + 1 ≤ 2 ^ 𝓛.b) (ok : p.withinBounds)
+variable {𝓛 : LayeredLayout} {p : Wiring 𝓛} (hb : 𝓛.H + 1 ≤ 2 ^ 𝓛.b) (ok : p.IsValid)
 include hb ok
 
 lemma layout_consistency_iff_outputs (hψ : 𝓛.IsGoodHash) (g : BinaryVector 𝓛.T) (y : 𝓛.LayoutOutputIndex → F) :
     𝓛.LayoutOutputsConsistent y 1 (p.wiringCode g) (p.pushforwardCellCode g) g ↔ (∀ c k, y (.inr (.inl (c, k))) = p.layerGateVars c g k) ∧
-      (∀ q t, y (.inr (.inr (.inl (q, t)))) = p.change_support_weight_bound (g, q) t) ∧
+      (∀ q t, y (.inr (.inr (.inl (q, t)))) = p.layerBits (g, q) t) ∧
       ∀ r, y (.inr (.inr (.inr r))) = indicator2 (p.layerOf (g, .inr (.inl (r, false))) ≠ none) := by
   have tag : ∀ u, p.wiringCode g (.inr (u, none)) = indicator2 (p.layerOf (g, u) ≠ none) := fun u => by
     simp only [wiringCode, Sum.elim_inr]
@@ -104,14 +104,14 @@ lemma layout_consistency_iff_outputs (hψ : 𝓛.IsGoodHash) (g : BinaryVector �
   simp only [LayeredLayout.LayoutOutputsConsistent, true_and, raw_record_stage_bit ok, tag]
   exact and_congr_left' (forall_congr' fun c => p.fixed_point_iff_stage_record (assembled_code_compatible hb ok hψ c g) fun k => y (.inr (.inl (c, k))))
 
-lemma routing_test_eq_array_indicator {Θ : (BinaryVector 𝓛.T → 𝓛.Cell2 × Fin 𝓛.b ⊕ (𝓛.Cell2 ⊕ 𝓛.Cell2 ⊕ Fin 𝓛.baseScale2) × 𝓛.SourceCodeIndex → F) → LaurentPoly}
+lemma routing_test_eq_array_indicator {Θ : (BinaryVector 𝓛.T → 𝓛.Cell2 × Fin 𝓛.b ⊕ (𝓛.Cell2 ⊕ 𝓛.Cell2 ⊕ Fin 𝓛.overflowCount) × 𝓛.SourceCodeIndex → F) → LaurentPoly}
     (hΘ : ∀ x, (∀ γ : Fin (𝓛.H + 1),
       #{o : BinaryVector 𝓛.T × 𝓛.Cell2 | binaryEncode (fun t => x o.1 (.inl (o.2, t))) = γ} ≤ (𝓛.π + 1) * 2 ^ 𝓛.T) →
       (∀ o : BinaryVector 𝓛.T × 𝓛.Cell2, binaryEncode (fun t => x o.1 (.inl (o.2, t))) < 𝓛.H + 1) →
       Θ x = indicator2 (∀ g p v, x g (.inr (.inr p, v)) = maskedPushforward (fun _ => 1) (𝓛.ψ fun o t => x o.1 (.inl (o.2, t)))
         (fun o => x o.1 (.inr (.inl o.2, v))) (g, p)))
     (ar : BinaryVector 𝓛.T → 𝓛.CellCodeIndex → F) : Θ (fun g => 𝓛.routingTestInput (p.wiringCode g) (ar g) g) = indicator2 (ar = p.pushforwardCellCode) := by
-  have key : ∀ (o : BinaryVector 𝓛.T × 𝓛.Cell2) t, 𝓛.routingTestInput (p.wiringCode o.1) (ar o.1) o.1 (.inl (o.2, t)) = p.change_support_weight_bound o t :=
+  have key : ∀ (o : BinaryVector 𝓛.T × 𝓛.Cell2) t, 𝓛.routingTestInput (p.wiringCode o.1) (ar o.1) o.1 (.inl (o.2, t)) = p.layerBits o t :=
     fun o t => raw_record_stage_bit ok ..
   rw [hΘ _ (by simpa only [key] using stage_fiber_card_le hb ok) (by simpa only [key] using encoded_stage_lt hb ok)]
   simp only [key, funext_iff, Prod.forall]
@@ -121,24 +121,24 @@ end Wiring
 lemma LayeredLayout.row_index_card_le_stage_total (𝓛 : LayeredLayout) (h6 : 𝓛.b ≤ 𝓛.T) : card 𝓛.RawRecordIndex ≤ (𝓛.H + 1) * card 𝓛.GateVarIndex := by
   simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_option, Fintype.card_fin, Fintype.card_bool]
   generalize card 𝓛.BlockIndex = w, card 𝓛.WireIndex = l, card 𝓛.BoxRow = s
-  have a1 : ((𝓛.H + 1) * 𝓛.π + (𝓛.firstRadius * 2 + 𝓛.layoutScale)) * (𝓛.b + 1) ≤
-      (𝓛.H + 1) * (𝓛.π + (𝓛.baseScale2 + (𝓛.firstRadius * 2 + 𝓛.layoutScale))) * (2 + (𝓛.T + 𝓛.T)) :=
-    Nat.mul_le_mul (by nlinarith [Nat.zero_le (𝓛.H * (𝓛.baseScale2 + (𝓛.firstRadius * 2 + 𝓛.layoutScale)))]) (by omega)
+  have a1 : ((𝓛.H + 1) * 𝓛.π + (𝓛.internalWireCount * 2 + 𝓛.externalWireCount)) * (𝓛.b + 1) ≤
+      (𝓛.H + 1) * (𝓛.π + (𝓛.overflowCount + (𝓛.internalWireCount * 2 + 𝓛.externalWireCount))) * (2 + (𝓛.T + 𝓛.T)) :=
+    Nat.mul_le_mul (by nlinarith [Nat.zero_le (𝓛.H * (𝓛.overflowCount + (𝓛.internalWireCount * 2 + 𝓛.externalWireCount)))]) (by omega)
   nlinarith [Nat.zero_le ((𝓛.H + 1) * w * s)]
-lemma LayeredLayout.extra_slots_le_stage_card (𝓛 : LayeredLayout) : 𝓛.baseScale2 + 𝓛.firstRadius ≤ card 𝓛.GateVarIndex := by
+lemma LayeredLayout.extra_slots_le_stage_card (𝓛 : LayeredLayout) : 𝓛.overflowCount + 𝓛.internalWireCount ≤ card 𝓛.GateVarIndex := by
   have : card 𝓛.PortIndex * 1 ≤ card 𝓛.PortIndex * card (Bool ⊕ 𝓛.CodeBit) := Nat.mul_le_mul_left _ Fintype.card_pos
-  have : 𝓛.baseScale2 + 𝓛.firstRadius ≤ card 𝓛.PortIndex := by simp; omega
+  have : 𝓛.overflowCount + 𝓛.internalWireCount ≤ card 𝓛.PortIndex := by simp; omega
   rw [Fintype.card_sum, Fintype.card_prod 𝓛.PortIndex]; omega
 
 lemma LayeredLayout.layout_consistency_cost_bounds {𝓛 : LayeredLayout} {x c : ℕ} (h5 : 10 ^ 8 ≤ 𝓛.T) (h6 : 𝓛.b ≤ 𝓛.T)
     (h7 : (𝓛.k₀ + (𝓛.H + 1) * (card 𝓛.GateVarIndex + 1) + (c + 1) * (card 𝓛.Cell2 + 1)) * 𝓛.T ^ 5 ≤ x) :
     card (Fin 𝓛.k₀) + card (Option 𝓛.RawRecordIndex) < x ∧ card 𝓛.CellCodeIndex ≤ x ∧
       c * card 𝓛.Cell2 * (card 𝓛.SourceCodeIndex + (𝓛.T + 1) ^ 4) ≤ x ∧
-      1 + ((𝓛.H + 1) * (card 𝓛.GateVarIndex * (10 * 𝓛.b + 5)) + (card 𝓛.Cell2 * 𝓛.b + 𝓛.firstRadius)) ≤ x := by
+      1 + ((𝓛.H + 1) * (card 𝓛.GateVarIndex * (10 * 𝓛.b + 5)) + (card 𝓛.Cell2 * 𝓛.b + 𝓛.internalWireCount)) ≤ x := by
   have raw := 𝓛.row_index_card_le_stage_total h6
-  have hSumLeMulCard : 𝓛.baseScale2 + 𝓛.firstRadius ≤ (𝓛.H + 1) * card 𝓛.GateVarIndex := 𝓛.extra_slots_le_stage_card.trans (Nat.le_mul_of_pos_left _ 𝓛.H.succ_pos)
+  have hSumLeMulCard : 𝓛.overflowCount + 𝓛.internalWireCount ≤ (𝓛.H + 1) * card 𝓛.GateVarIndex := 𝓛.extra_slots_le_stage_card.trans (Nat.le_mul_of_pos_left _ 𝓛.H.succ_pos)
   have rec' : card 𝓛.SourceCodeIndex ≤ 4 * 𝓛.T := by simp; omega
-  have arr : card 𝓛.CellCodeIndex = (card 𝓛.Cell2 + 𝓛.baseScale2) * card 𝓛.SourceCodeIndex := by
+  have arr : card 𝓛.CellCodeIndex = (card 𝓛.Cell2 + 𝓛.overflowCount) * card 𝓛.SourceCodeIndex := by
     rw [Fintype.card_prod, Fintype.card_sum, Fintype.card_fin]
   have hSuccPowFourLe : (𝓛.T + 1) ^ 4 ≤ 16 * 𝓛.T ^ 4 :=
     (Nat.pow_le_pow_left (by omega : _ ≤ 2 * 𝓛.T) 4).trans (by rw [mul_pow]; rfl)
@@ -155,21 +155,21 @@ lemma LayeredLayout.layout_consistency_cost_bounds {𝓛 : LayeredLayout} {x c :
 
 theorem parameterized_layout_output_test {𝓛 : LayeredLayout} {x c : ℕ} (hψ : 𝓛.IsGoodHash) (hn : 𝓛.HasRoutingCircuit c) (hb : 𝓛.H + 1 ≤ 2 ^ 𝓛.b) (h5 : 10 ^ 8 ≤ 𝓛.T)
     (h6 : 𝓛.b ≤ 𝓛.T) (h7 : (𝓛.k₀ + (𝓛.H + 1) * (card 𝓛.GateVarIndex + 1) + (c + 1) * (card 𝓛.Cell2 + 1)) * 𝓛.T ^ 5 ≤ x)
-    (hMulLe33 : x ≤ 2 ^ 𝓛.T) : hasFamilySizeWithAdvice (10 * x * 𝓛.T ^ 4) (2 * x * 𝓛.T ^ 2) fun (P : WiringFamily 𝓛 x) (y : BinaryVector 𝓛.T → 𝓛.LayoutOutputIndex → F) =>
+    (hxLeTwoPow : x ≤ 2 ^ 𝓛.T) : hasFamilySizeWithAdvice (10 * x * 𝓛.T ^ 4) (2 * x * 𝓛.T ^ 2) fun (P : WiringFamily 𝓛 x) (y : BinaryVector 𝓛.T → 𝓛.LayoutOutputIndex → F) =>
       indicator2 (P.good (fun g k => y g (.inl k)) ∧ ∀ g,
-        (∀ c k, y g (.inr (.inl (c, k))) = (P.exists_routing fun g k => y g (.inl k)).layerGateVars c g k) ∧
-        (∀ q t, y g (.inr (.inr (.inl (q, t)))) = (P.exists_routing fun g k => y g (.inl k)).change_support_weight_bound (g, q) t) ∧
+        (∀ c k, y g (.inr (.inl (c, k))) = (P.wiring fun g k => y g (.inl k)).layerGateVars c g k) ∧
+        (∀ q t, y g (.inr (.inr (.inl (q, t)))) = (P.wiring fun g k => y g (.inl k)).layerBits (g, q) t) ∧
         ∀ r, y g (.inr (.inr (.inr r))) =
-          indicator2 ((P.exists_routing fun g k => y g (.inl k)).layerOf (g, .inr (.inl (r, false))) ≠ none)) := by
-  obtain ⟨s1, s2, hSizeAux, hSizeFinal⟩ := LayeredLayout.layout_consistency_cost_bounds h5 h6 h7
+          indicator2 ((P.wiring fun g k => y g (.inl k)).layerOf (g, .inr (.inl (r, false))) ≠ none)) := by
+  obtain ⟨s1, s2, hRouteCost, hLocalCost⟩ := LayeredLayout.layout_consistency_cost_bounds h5 h6 h7
   obtain ⟨Θ, hΘ, hThetaSpec⟩ := hn 𝓛.SourceCodeIndex
-  have hrw : ∀ k, DependsOnOneCoord fun z : 𝓛.ConsistentWithZero → F => z (.inl (.inl (.inr (some k)))) := fun _ => DependsOnOneCoord.coord3 _
-  have har : ∀ k, DependsOnOneCoord fun z : 𝓛.ConsistentWithZero → F => z (.inl (.inr k)) := fun _ => DependsOnOneCoord.coord3 _
-  have hAd : ∀ k, DependsOnOneCoord fun z : 𝓛.ConsistentWithZero → F => z (.inr k) := fun _ => DependsOnOneCoord.coord3 _
-  have loc := hasFamilySizeWithAdvice.compare_of_coordinate_dependence (T := 𝓛.T) (I := WiringFamily 𝓛 x) (of_size_le (LayeredLayout.auxiliary_layout_consistency (y := fun z k => z (.inl (.inl (.inl k))))
-    (fun _ => DependsOnOneCoord.coord3 _) (DependsOnOneCoord.coord3 (.inl (.inl (.inr none)))) hrw har hAd) hSizeFinal)
-  have psi := (hasFamilySizeWithAdvice.of_dist_le2 (I := WiringFamily 𝓛 x) (local_rules.mono hΘ hSizeAux)).comp _ (LayeredLayout.routing_input_depends_on_one_coord hrw har hAd)
-  refine (hasFamilySizeWithAdvice.subst_computed_inputs h5 ((psi.mul loc).fix_advice fun _ g => g).sum2 Sum.inl _ (fun P => P.fn) s1 hMulLe33).mono ?_ ?_ fun P y => ?_
+  have hrw : ∀ k, DependsOnOneCoord fun z : 𝓛.ConsistencyVarIndex → F => z (.inl (.inl (.inr (some k)))) := fun _ => DependsOnOneCoord.coord3 _
+  have har : ∀ k, DependsOnOneCoord fun z : 𝓛.ConsistencyVarIndex → F => z (.inl (.inr k)) := fun _ => DependsOnOneCoord.coord3 _
+  have hAd : ∀ k, DependsOnOneCoord fun z : 𝓛.ConsistencyVarIndex → F => z (.inr k) := fun _ => DependsOnOneCoord.coord3 _
+  have loc := hasFamilySizeWithAdvice.prod_of_hasSizeBound (T := 𝓛.T) (I := WiringFamily 𝓛 x) (of_size_le (LayeredLayout.auxiliary_layout_consistency (y := fun z k => z (.inl (.inl (.inl k))))
+    (fun _ => DependsOnOneCoord.coord3 _) (DependsOnOneCoord.coord3 (.inl (.inl (.inr none)))) hrw har hAd) hLocalCost)
+  have psi := (hasFamilySizeWithAdvice.of_translationInvariant (I := WiringFamily 𝓛 x) (local_rules.mono hΘ hRouteCost)).comp _ (LayeredLayout.routing_input_depends_on_one_coord hrw har hAd)
+  refine (hasFamilySizeWithAdvice.subst_computed_inputs h5 ((psi.mul loc).fix_advice fun _ g => g).sum2 Sum.inl _ (fun P => P.fn) s1 hxLeTwoPow).mono ?_ ?_ fun P y => ?_
   · have : x * 1 ≤ x * 𝓛.T ^ 4 := Nat.mul_le_mul_left _ (Nat.pow_pos (by omega))
     rw [mul_assoc]; omega
   · have : 1 * 𝓛.T ≤ x * 𝓛.T ^ 2 := Nat.mul_le_mul (by omega) (Nat.le_self_pow two_ne_zero _)

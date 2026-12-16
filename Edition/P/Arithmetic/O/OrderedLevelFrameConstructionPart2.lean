@@ -102,7 +102,7 @@ private theorem density_of_core_pushforward (c : Core W) {𝒥 : CombinationSyst
   intro hNonzero hI lam hl
   obtain ⟨ζ, zeta, exact, controlled_approx_of_same_point⟩ := h hNonzero hI lam hl
   refine ⟨pushforwardFrame c ζ, frame_laws_pushforward c zeta, exact.shiftIncrement c, fun E a hE => ?_⟩
-  have schemeTensor : EffectiveMixedShimuraModelForm.schemeTensor targetSystem E a = c.shiftIncrement (EffectiveMixedShimuraModelForm.schemeTensor 𝒥 E a) := e _ _
+  have schemeTensor : GrowthScaleModels.schemeTensor targetSystem E a = c.shiftIncrement (GrowthScaleModels.schemeTensor 𝒥 E a) := e _ _
   rw [schemeTensor]
   exact (congrArg (· ^ 2) (c.isometry_pushforward.dist_eq _ _)).trans_le (controlled_approx_of_same_point E a hE)
 

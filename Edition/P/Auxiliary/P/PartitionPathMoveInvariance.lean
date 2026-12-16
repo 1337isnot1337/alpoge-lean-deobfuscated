@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that moving a partition path preserves its selected levels and logarithmic image
-integral, and yields an equivalent representation after reindexing by a compatible
-equivalence.
+Moving a partition path by any permutation g preserves minimalBreakpoints. Given
+an equivalence e matching Y-fibers with (Y.move g)-fibers, logClassWordCount and
+scaledPathLogCount stay unchanged and comap2 e makes canonicalConfig equivalent.
 -/
 
 module
@@ -31,11 +31,11 @@ private theorem card_image_eq_of_same_fibers {A B : Type} [Fintype A] [Decidable
     exact ⟨f a, mem_image_of_mem f (mem_univ a), Function.FactorsThrough.extend_apply (fun _ _ => h _ _) id a⟩
   exact le_antisymm (le fun a a' => (h a a').2) (le fun a a' => (h a a').1)
 
-variable {e : CMFieldProperties2 I j ≃ CMFieldProperties2 I j}
-  (he : ∀ (Y : CoordIndex BinaryIndex) ω ω', (e ω).component2 (Y.move g) = (e ω').component2 (Y.move g) ↔ ω.component2 Y = ω'.component2 Y)
+variable {e : BalancedWord I j ≃ BalancedWord I j}
+  (he : ∀ (Y : ConfigPartition BinaryIndex) ω ω', (e ω).classWord (Y.move g) = (e ω').classWord (Y.move g) ↔ ω.classWord Y = ω'.classWord Y)
 include he
 
-theorem log_image_card_move (Y : CoordIndex BinaryIndex) : logClassWordCount (Y.move g) I j = logClassWordCount Y I j := by
+theorem log_image_card_move (Y : ConfigPartition BinaryIndex) : logClassWordCount (Y.move g) I j = logClassWordCount Y I j := by
   rw [logClassWordCount, logClassWordCount, ← card_image_eq_of_same_fibers (he Y), ← image_univ_equiv e, image_image, image_univ_equiv]
   rfl
 

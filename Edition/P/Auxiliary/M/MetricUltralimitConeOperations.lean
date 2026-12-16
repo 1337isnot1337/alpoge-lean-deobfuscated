@@ -1,6 +1,6 @@
 /- Reading edition
-Lifts nonnegative scaling to metric ultralimits based at zero, proves distance identities
-and establishes convergence of rescaled norms and inner products.
+The ultralimit of metric cones based at zero is a metric cone. Norms scale by |s| and
+pairings by s² in the limit. In complete CAT(0) fibers the box sum lifts pointwise.
 -/
 
 module
@@ -37,14 +37,14 @@ theorem smul_eq_of_inseparable (a : ℝ≥0) (x y : BoundedUltralimitFamily 𝒰
   exact eq_of_dist_eq_zero (by rw [dist_mk_smulRepresentative, hxy, dist_self, mul_zero])
 def smul (a : ℝ≥0) : MetricUltralimit 𝒰 X (fun _ => 0) s → MetricUltralimit 𝒰 X (fun _ => 0) s :=
   SeparationQuotient.lift (fun x => mk (smulRepresentative a x)) (smul_eq_of_inseparable a)
-def topPath : MetricUltralimit 𝒰 X (fun _ => 0) s := mk ⟨fun _ => 0, 0, by simp⟩
+def zeroPoint : MetricUltralimit 𝒰 X (fun _ => 0) s := mk ⟨fun _ => 0, 0, by simp⟩
 theorem one_smul2 (x : MetricUltralimit 𝒰 X (fun _ => 0) s) : smul 1 x = x := by
   obtain ⟨x, rfl⟩ := mk_surjective2 x
   exact mk_eq_of_eventually_eq (.of_forall fun i => one_smul ℝ≥0 (x.val i))
 theorem mul_smul2 (a b : ℝ≥0) (x : MetricUltralimit 𝒰 X (fun _ => 0) s) : smul (a * b) x = smul a (smul b x) := by
   obtain ⟨x, rfl⟩ := mk_surjective2 x
   exact mk_eq_of_eventually_eq (.of_forall fun i => mul_smul a b (x.val i))
-theorem zero_smul' (x : MetricUltralimit 𝒰 X (fun _ => 0) s) : smul 0 x = topPath := by
+theorem zero_smul' (x : MetricUltralimit 𝒰 X (fun _ => 0) s) : smul 0 x = zeroPoint := by
   obtain ⟨x, rfl⟩ := mk_surjective2 x
   exact mk_eq_of_eventually_eq (.of_forall fun i => MetricCone.zero_smul2 (x.val i))
 theorem dist_smul_smul2 (a : ℝ≥0) (x y : MetricUltralimit 𝒰 X (fun _ => 0) s) : dist (smul a x) (smul a y) = a * dist x y := by
@@ -52,14 +52,14 @@ theorem dist_smul_smul2 (a : ℝ≥0) (x y : MetricUltralimit 𝒰 X (fun _ => 0
   obtain ⟨y, rfl⟩ := mk_surjective2 y
   exact dist_mk_smulRepresentative a x y
 theorem dist_smul_same_point (a b : ℝ≥0) (x : MetricUltralimit 𝒰 X (fun _ => 0) s) :
-    dist (smul a x) (smul b x) = |(a:ℝ) - b| * dist x topPath := by
+    dist (smul a x) (smul b x) = |(a:ℝ) - b| * dist x zeroPoint := by
   obtain ⟨x, rfl⟩ := mk_surjective2 x
   exact tendsto_nhds_unique (tendsto_dist_ultraproduct (smulRepresentative a x) (smulRepresentative b x))
     (((tendsto_dist_ultraproduct x _).const_mul |(a:ℝ) - b|).congr fun i => by simp only [smulRepresentative, MetricCone.dist_scale]; ring)
 end MetricUltralimit
 instance {I : Type*} (𝒰 : Ultrafilter I) (X : I → Type*) [∀ i, MetricSpace (X i)] [∀ i, MetricCone (X i)]
     (s : I → ℝ) : MetricCone (MetricUltralimit 𝒰 X (fun _ => 0) s) where
-  zero := MetricUltralimit.topPath
+  zero := MetricUltralimit.zeroPoint
   smul := MetricUltralimit.smul
   one_smul := MetricUltralimit.one_smul2
   mul_smul := MetricUltralimit.mul_smul2

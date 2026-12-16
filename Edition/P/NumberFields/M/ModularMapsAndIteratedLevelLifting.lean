@@ -20,30 +20,30 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 
 private theorem norm_from_zero_centered_action {K : Type} [Field K] (W : EquivariantModel K) (g : finiteRenamingGroup) (z : W.M.F) :
-    norm2 (W.modularAction g z).center2 = norm2 z.center2 := by
-  have e : (W.modularAction g z).center2 = W.modularAction g z.center2 := by rw [Filtration2.center2, W.degree_actOn]; rfl
-  rw [e, MetricCone.norm2, MetricCone.norm2, ← (W.isometry_actOn g).dist_eq z.center2 0, W.actOn_zero]
+    norm2 (W.actOn g z).centerByFirstMoment = norm2 z.centerByFirstMoment := by
+  have e : (W.actOn g z).centerByFirstMoment = W.actOn g z.centerByFirstMoment := by rw [Filtration2.centerByFirstMoment, W.firstMoment_actOn]; rfl
+  rw [e, MetricCone.norm2, MetricCone.norm2, ← (W.isometry_actOn g).dist_eq z.centerByFirstMoment 0, W.actOn_zero]
 
 private theorem dist_modularAction_le {K : Type} [Field K] (W : EquivariantModel K) (g : finiteRenamingGroup) (z : W.M.F) :
-    dist z (W.modularAction g z) ≤ 2 * norm2 z.center2 := by
-  have e : dist z (W.modularAction g z) = dist z.center2 (W.modularAction g z.center2) := by
-    rw [← Filtration2.dist_translate_translate z (W.modularAction g z) (-z.mean2)]
+    dist z (W.actOn g z) ≤ 2 * norm2 z.centerByFirstMoment := by
+  have e : dist z (W.actOn g z) = dist z.centerByFirstMoment (W.actOn g z.centerByFirstMoment) := by
+    rw [← Filtration2.dist_translate_translate z (W.actOn g z) (-z.firstMoment)]
     rfl
-  have e0 : dist 0 (W.modularAction g z.center2) = norm2 z.center2 := by
+  have e0 : dist 0 (W.actOn g z.centerByFirstMoment) = norm2 z.centerByFirstMoment := by
     rw [← W.actOn_zero g, (W.isometry_actOn g).dist_eq, dist_comm]
     rfl
   rw [e]
-  calc dist z.center2 (W.modularAction g z.center2) ≤ dist z.center2 0 + dist 0 (W.modularAction g z.center2) := dist_triangle _ _ _
-    _ = 2 * norm2 z.center2 := by rw [e0, two_mul]; rfl
+  calc dist z.centerByFirstMoment (W.actOn g z.centerByFirstMoment) ≤ dist z.centerByFirstMoment 0 + dist 0 (W.actOn g z.centerByFirstMoment) := dist_triangle _ _ _
+    _ = 2 * norm2 z.centerByFirstMoment := by rw [e0, two_mul]; rfl
 
 private theorem reduce_centered_norm {A : LocalExpansionData} (P : A.pairConsistencyIndicator) (y : A.M.F) :
-    norm2 (A.restrictValue P y).center2 = norm2 y.center2 := by
-  change norm2 ((A.restrictValue P y).translate2 (-(A.restrictValue P y).mean2)) = norm2 (y.translate2 (-y.mean2))
+    norm2 (A.reduceFiltration P y).centerByFirstMoment = norm2 y.centerByFirstMoment := by
+  change norm2 ((A.reduceFiltration P y).translate2 (-(A.reduceFiltration P y).firstMoment)) = norm2 (y.translate2 (-y.firstMoment))
   rw [LocalExpansionData.degree_reduce, ← LocalExpansionData.reduce_translate, LocalExpansionData.norm_reduce]
 
 private def modularAddHom {𝒜 : Type} [Fintype 𝒜] [DecidableEq 𝒜] (q : ℕ) (ψ : (𝒜 → ℤ) → 𝒜 → ℤ) :
@@ -106,11 +106,11 @@ theorem modular_input_estimates : ModularInputReduction := by
     obtain ⟨u, hu, d1⟩ := hq E hE
     obtain ⟨u', hu', d2⟩ := hq' E hE
     refine ⟨u ⊞₂ u', fun g hg => ?_, ?_⟩
-    · change (A.upper_companion P).modularAction g (u ⊞₂ u') = u ⊞₂ u'
+    · change (A.upper_companion P).actOn g (u ⊞₂ u') = u ⊞₂ u'
       rw [EquivariantModel.actOn_add]
       exact congrArg₂ (· ⊞₂ ·) (hu g hg) (hu' g hg)
-    · have hModAux := MetricCone.dist_box_eq_of_compatible (A.restrictValue P y) (A.restrictValue P y') u u'
-      have degree_blockSum_ge := dist_triangle (A.restrictValue P (y ⊞₂ y')) (A.restrictValue P y ⊞₂ A.restrictValue P y') (u ⊞₂ u')
+    · have hModAux := MetricCone.dist_box_le_add_dist (A.reduceFiltration P y) (A.reduceFiltration P y') u u'
+      have degree_blockSum_ge := dist_triangle (A.reduceFiltration P (y ⊞₂ y')) (A.reduceFiltration P y ⊞₂ A.reduceFiltration P y') (u ⊞₂ u')
       linarith
   case comp =>
     intro y e p m φ hφ hL h
@@ -122,7 +122,7 @@ theorem modular_input_estimates : ModularInputReduction := by
           (A.upper_companion P).M.Sub Unit →o (A.upper_companion P).M.Sub Unit) ((A.upper_companion P).hActDim g Unit)
         (((A.upper_companion P).act.hom g).app Unit).map_top' hφ hL.continuous u
       exact e0.trans (congrArg (Filtration2.comp φ hφ) (hu g hg))
-    · have e1 : A.restrictValue P (Filtration2.comp φ hφ y) = Filtration2.comp φ hφ (A.restrictValue P y) :=
+    · have e1 : A.reduceFiltration P (Filtration2.comp φ hφ y) = Filtration2.comp φ hφ (A.reduceFiltration P y) :=
         ArithmeticCore.E.HasBoundedFibers.isWindowWeight.HasLabelSymmetry.filtration_map_comp (A.reduce2 P) (A.dim_red P) (A.reduction_top P) hφ
           hL.continuous y
       rw [e1]
@@ -148,14 +148,14 @@ theorem modular_input_estimates : ModularInputReduction := by
         refine congrArg (fun v => modularAddHom _ ψ v β) (funext fun α => ?_)
         exact congrFun ((ArithmeticCore.E.InfiniteDepthScaling.rename_conjugate_rename g h (E α)).trans (congrArg (rename2 g) (hh α))) ω
       rw [← mul_smul, show h * g⁻¹ = g⁻¹ * (g * h * g⁻¹) by group, mul_smul, hk]
-    · rw [show A.restrictValue P (g⁻¹ • y) = g⁻¹ • A.restrictValue P y from LocalExpansionData.reduce_action P g⁻¹ y, _root_.dist_smul]
+    · rw [show A.reduceFiltration P (g⁻¹ • y) = g⁻¹ • A.reduceFiltration P y from LocalExpansionData.reduce_action P g⁻¹ y, _root_.dist_smul]
       exact hd
   case sym =>
     intro I g y e p m m' h hf
     refine (hM S).mono ((hM S).and h hf) le_rfl fun P _ ⟨hq, E, hE, hI⟩ => ?_
     obtain ⟨u, hu, hd⟩ := hq E hE
-    have hr : A.restrictValue P (g • y) = g • A.restrictValue P y := LocalExpansionData.reduce_action P g y
-    have hd' : dist (g • A.restrictValue P y) (g • u) ≤ e := by rwa [_root_.dist_smul]
+    have hr : A.reduceFiltration P (g • y) = g • A.reduceFiltration P y := LocalExpansionData.reduce_action P g y
+    have hd' : dist (g • A.reduceFiltration P y) (g • u) ≤ e := by rwa [_root_.dist_smul]
     refine ⟨_, fun ω α => rename2 g (E α) ω, g • u, hI, fun h hh => ?_, fun g' _ => ?_, hr ▸ hd'⟩
     · have hk : ∀ α, rename2 (g⁻¹ * h * g) (E α) = E α := fun α => by
         funext ω
@@ -167,12 +167,12 @@ theorem modular_input_estimates : ModularInputReduction := by
         rw [hω]
         simpa [rename2] using e1
       rw [← mul_smul, show h * g = g * (g⁻¹ * h * g) by group, mul_smul, hu _ hk]
-    · have hz := dist_modularAction_le (A.upper_companion P) g' (g • A.restrictValue P y)
-      rw [show (A.upper_companion P).modularAction g' (g • A.restrictValue P y) = g' • g • A.restrictValue P y from rfl] at hz
-      have hc : norm2 (g • A.restrictValue P y).center2 = norm2 y.center2 :=
-        (norm_from_zero_centered_action (A.upper_companion P) g (A.restrictValue P y)).trans (reduce_centered_norm P y)
-      have h1 := dist_triangle4 (g • u) (g • A.restrictValue P y) (g' • g • A.restrictValue P y) (g' • g • u)
-      have h2 : dist (g' • g • A.restrictValue P y) (g' • g • u) ≤ e := by rwa [_root_.dist_smul]
+    · have hz := dist_modularAction_le (A.upper_companion P) g' (g • A.reduceFiltration P y)
+      rw [show (A.upper_companion P).actOn g' (g • A.reduceFiltration P y) = g' • g • A.reduceFiltration P y from rfl] at hz
+      have hc : norm2 (g • A.reduceFiltration P y).centerByFirstMoment = norm2 y.centerByFirstMoment :=
+        (norm_from_zero_centered_action (A.upper_companion P) g (A.reduceFiltration P y)).trans (reduce_centered_norm P y)
+      have h1 := dist_triangle4 (g • u) (g • A.reduceFiltration P y) (g' • g • A.reduceFiltration P y) (g' • g • u)
+      have h2 : dist (g' • g • A.reduceFiltration P y) (g' • g • u) ≤ e := by rwa [_root_.dist_smul]
       rw [dist_comm] at hd'
       linarith
 
@@ -187,14 +187,14 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
-open AuxiliaryTheory.PrimeCoordinates (pair2 ApproxEqualJointLaws)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory.PrimeCoordinates (pair2 SameLaw)
 
 namespace EquivariantRenamingTransfer
 variable {Γ : Type}
 theorem approx_joint_laws_swap_of_indep {E₁ E₂ E₃ E₄ : SampleDomain → Γ} (h : Indep (pair2 E₄ E₃) (pair2 E₂ E₁))
     (hIndepOuter : Indep E₄ E₃) (h₂₁ : Indep E₂ E₁)
-    (l : ApproxEqualJointLaws E₃ E₁) : ApproxEqualJointLaws (pair2 (pair2 E₄ E₃) (pair2 E₂ E₁))
+    (l : SameLaw E₃ E₁) : SameLaw (pair2 (pair2 E₄ E₃) (pair2 E₂ E₁))
         (pair2 (pair2 E₄ E₁) (pair2 E₂ E₃)) := by
   have all : ∀ a b c d : Γ, prob (fun ω => (E₄ ω = a ∧ E₃ ω = b) ∧ E₂ ω = c ∧ E₁ ω = d) =
       prob (fun ω => E₄ ω = a) * prob (fun ω => E₁ ω = b) *
@@ -254,11 +254,11 @@ theorem equivariant_renaming_transfer : EquivariantRenamingReduction := by
         dist (x ⊞₂ g • x) (g' • x ⊞₂ (g' * g) • x) := by
       rw [← _root_.dist_smul γ (x ⊞₂ g • x), box, box, e₁, e₂, e₃, e₄]
     have left : ∀ z : W.M.F, dist (x ⊞₂ z) (g' • x ⊞₂ z) ≤ δ := fun z =>
-      (dist_box_eq_of_compatible _ _ _ _).trans (by rwa [dist_self, add_zero])
+      (dist_box_le_add_dist _ _ _ _).trans (by rwa [dist_self, add_zero])
     have right : ∀ y : W.M.F, dist (y ⊞₂ g • x) (y ⊞₂ (g' * g) • x) ^ 2 ≤ δ ^ 2 := fun y =>
-      pow_le_pow_left₀ dist_nonneg ((dist_box_eq_of_compatible _ _ _ _).trans (by rwa [dist_self, zero_add])) 2
+      pow_le_pow_left₀ dist_nonneg ((dist_box_le_add_dist _ _ _ _).trans (by rwa [dist_self, zero_add])) 2
     have δ0 : 0 ≤ δ := dist_nonneg.trans hDistXLe
-    have q := normalize_to_quadric (x ⊞₂ g • x) (g' • x ⊞₂ g • x) (x ⊞₂ (g' * g) • x) (g' • x ⊞₂ (g' * g) • x)
+    have q := four_point_cauchy_schwarz_inequality (x ⊞₂ g • x) (g' • x ⊞₂ g • x) (x ⊞₂ (g' * g) • x) (g' • x ⊞₂ (g' * g) • x)
     have prod := mul_le_mul (left (g • x)) (left ((g' * g) • x)) dist_nonneg δ0
     rw [box, ← mul_smul]
     refine (pow_le_pow_iff_left₀ dist_nonneg (by positivity) two_ne_zero).1 ?_
@@ -277,13 +277,13 @@ section
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 namespace LevelStepLiftingProof
 
 theorem activeKeysBounded_smul {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) {y : A.M.F} (hy : S.ActiveKeysBounded y) (g : finiteRenamingGroup) :
     S.ActiveKeysBounded (g • y) :=
-  ⟨hy.1.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hy.2.1 g, (A.D_modularAction g hy.1).trans_le hy.2.2⟩
+  ⟨hy.1.modularAction g, FiltrationApproximation.isIntegerStep_actOn hy.2.1 g, (A.D_modularAction g hy.1).trans_le hy.2.2⟩
 
 end LevelStepLiftingProof
 
@@ -292,14 +292,14 @@ theorem level_step_lifting : LevelStepLiftingReduction2 := by
   classical
   intro hM hT hDistEstimate3 A n S I y δ e m hSetAux hTranslate
   have hK := hM S
-  have hReduceSmul : ∀ (P : A.pairConsistencyIndicator) (k : finiteRenamingGroup), A.restrictValue P (k • y) = k • A.restrictValue P y := fun P k => A.reduce_action P k y
+  have hReduceSmul : ∀ (P : A.pairConsistencyIndicator) (k : finiteRenamingGroup), A.reduceFiltration P (k • y) = k • A.reduceFiltration P y := fun P k => A.reduce_action P k y
   refine ⟨?_, fun candidate h => ?_⟩
   · obtain ⟨exceptionalSet, hB1, h1⟩ := hTranslate
     obtain ⟨N₀, hN₀⟩ := ArithmeticCore.E.HasBoundedFibers.isWindowWeight.LevelStepLifting.embedInterval S.W (fun P J => P ∉ exceptionalSet →
         ∃ (Γ : Type) (V : SampleDomain → Γ) (w : (A.upper_companion P).M.F), DependsOn V (J : Set CoordSlot) ∧
         Indep V (PrimeCoordinates.restrictTo I) ∧
         (∀ h : finiteRenamingGroup, rename2 h V = V → h • w = w) ∧ (∀ g : finiteRenamingGroup, Indep (rename2 g V) V → dist w (g • w) ≤ δ) ∧
-        dist (A.restrictValue P y) w ≤ e)
+        dist (A.reduceFiltration P y) w ≤ e)
       (fun P J J' hIndexJ hq hP => by
         obtain ⟨Γ, V, w, hE, hCommute13⟩ := hq hP
         exact ⟨Γ, V, w, ArithmeticCore.E.HasBoundedFibers.isWindowWeight.LevelStepLifting.dependsOn_finset_mono hE hIndexJ, hCommute13⟩)
@@ -325,7 +325,7 @@ theorem level_step_lifting : LevelStepLiftingReduction2 := by
     have hLocalWitnesses : S.ForMostGoodPrimes m fun P => ∃ (Γ : Type) (V : SampleDomain → Γ) (w : (A.upper_companion P).M.F),
         DependsOn V (N₀ : Set CoordSlot) ∧ Indep V (PrimeCoordinates.restrictTo I) ∧
         (∀ h : finiteRenamingGroup, rename2 h V = V → h • w = w) ∧
-        (∀ g : finiteRenamingGroup, Indep (rename2 g V) V → dist w (g • w) ≤ δ) ∧ dist (A.restrictValue P y) w ≤ e :=
+        (∀ g : finiteRenamingGroup, Indep (rename2 g V) V → dist w (g • w) ≤ δ) ∧ dist (A.reduceFiltration P y) w ≤ e :=
       ⟨exceptionalSet, hB1, fun P hP hNotMem97 => hN₀ P hP hNotMem97⟩
     refine hK.mono (hK.and hLocalWitnesses hFixed54) le_rfl fun Q _ hQ => ?_
     obtain ⟨⟨Γ, V, w, hVCondition, hFixed71, hfix, hSymBound, hdist⟩, -, h2b, -⟩ := hQ
@@ -346,9 +346,9 @@ theorem level_step_lifting : LevelStepLiftingReduction2 := by
         exact hc
       calc h • (w ⊞₂ g • w) = h • w ⊞₂ h • (g • w) := EquivariantModel.actOn_add (A.upper_companion Q) h w (g • w)
         _ = w ⊞₂ g • w := by rw [hw, hFixSmul]
-    · have hAddDistBound := MetricCone.dist_box_eq_of_compatible (A.restrictValue Q y) (g • A.restrictValue Q y) w (g • w)
-      have hDistSmul3 := _root_.dist_smul g (A.restrictValue Q y) w
-      have degree_blockSum_ge := dist_triangle (A.restrictValue Q (y ⊞₂ g • y)) (A.restrictValue Q y ⊞₂ g • A.restrictValue Q y) (w ⊞₂ g • w)
+    · have hAddDistBound := MetricCone.dist_box_le_add_dist (A.reduceFiltration Q y) (g • A.reduceFiltration Q y) w (g • w)
+      have hDistSmul3 := _root_.dist_smul g (A.reduceFiltration Q y) w
+      have degree_blockSum_ge := dist_triangle (A.reduceFiltration Q (y ⊞₂ g • y)) (A.reduceFiltration Q y ⊞₂ g • A.reduceFiltration Q y) (w ⊞₂ g • w)
       linarith
   ·
     obtain ⟨-, -, hFixed54⟩ := hT S y (h • y) hSetAux (activeKeysBounded_smul S hSetAux h)
@@ -356,9 +356,9 @@ theorem level_step_lifting : LevelStepLiftingReduction2 := by
       hK.exists_of_lt_card (hK.and hTranslate hFixed54) candidate
     rw [hReduceSmul P h] at hPointCondition
     have hx := (hDistEstimate3 (A.upper_companion P) V x δ hFixed71.1 hfix hSymBound).1 h
-    have a1 := dist_triangle4 (A.restrictValue P y) x (h • x) (h • A.restrictValue P y)
-    have hDistSmul3 := _root_.dist_smul h x (A.restrictValue P y)
-    have hDistSymm := dist_comm x (A.restrictValue P y)
+    have a1 := dist_triangle4 (A.reduceFiltration P y) x (h • x) (h • A.reduceFiltration P y)
+    have hDistSmul3 := _root_.dist_smul h x (A.reduceFiltration P y)
+    have hDistSymm := dist_comm x (A.reduceFiltration P y)
     linarith
 
 end ArithmeticCore.NumberFields.SlopeEstimates
@@ -372,25 +372,25 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 namespace IteratedLevelLifting
 
 private theorem centered_add_centered5 {L : Type*} [CompleteValuedLattice L] (u v : Filtration2 L) :
-    u.center2 ⊞₂ v.center2 = (u ⊞₂ v).center2 := by
-  rw [Filtration2.center2, Filtration2.center2, Filtration2.center2, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
-    Filtration2.translate2_translate2, Filtration2.degree_box, neg_add_rev]
+    u.centerByFirstMoment ⊞₂ v.centerByFirstMoment = (u ⊞₂ v).centerByFirstMoment := by
+  rw [Filtration2.centerByFirstMoment, Filtration2.centerByFirstMoment, Filtration2.centerByFirstMoment, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
+    Filtration2.translate2_translate2, Filtration2.firstMoment_box, neg_add_rev]
 
 private theorem centered_norm_box_smul_le {A : LocalExpansionData} (g : finiteRenamingGroup) (y : A.M.F) :
-    MetricCone.norm2 (y ⊞₂ g • y).center2 ≤ 2 * MetricCone.norm2 y.center2 := by
-  have hg : dist (g • y).center2 0 = dist y.center2 0 := by
-    change dist (A.toEquivariantModel.modularAction g y).center2 0 = _
-    rw [Filtration2.center2, Filtration2.center2, A.toEquivariantModel.degree_actOn]
-    change dist (A.toEquivariantModel.modularAction g (y.translate2 (-y.mean2))) 0 = _
-    calc _ = dist (A.toEquivariantModel.modularAction g (y.translate2 (-y.mean2))) (A.toEquivariantModel.modularAction g 0) := by
+    MetricCone.norm2 (y ⊞₂ g • y).centerByFirstMoment ≤ 2 * MetricCone.norm2 y.centerByFirstMoment := by
+  have hg : dist (g • y).centerByFirstMoment 0 = dist y.centerByFirstMoment 0 := by
+    change dist (A.toEquivariantModel.actOn g y).centerByFirstMoment 0 = _
+    rw [Filtration2.centerByFirstMoment, Filtration2.centerByFirstMoment, A.toEquivariantModel.firstMoment_actOn]
+    change dist (A.toEquivariantModel.actOn g (y.translate2 (-y.firstMoment))) 0 = _
+    calc _ = dist (A.toEquivariantModel.actOn g (y.translate2 (-y.firstMoment))) (A.toEquivariantModel.actOn g 0) := by
           rw [A.toEquivariantModel.actOn_zero]
       _ = _ := (A.toEquivariantModel.isometry_actOn g).dist_eq _ _
-  have hb := MetricCone.dist_box_eq_of_compatible y.center2 (g • y).center2 0 0
+  have hb := MetricCone.dist_box_le_add_dist y.centerByFirstMoment (g • y).centerByFirstMoment 0 0
   rw [MetricCone.box_zero] at hb
   unfold MetricCone.norm2
   rw [← centered_add_centered5]
@@ -443,7 +443,7 @@ theorem iterated_level_lifting : IteratedLevelLiftingReduction := by
     have low : S.ActiveKeysBounded y := ⟨compatibility_of_successive_data, ly.mono hRhoLeWidth, by linarith⟩
     obtain ⟨⟨g, hoff, hgSpec⟩, -⟩ := hDistEstimate3 S I y δ e m low hsym
     have fg : A.isFiniteBasic (g • y) := compatibility_of_successive_data.modularAction g
-    have hStepGy : LocalModels.IsIntegerStep (g • y) ρ := EffectiveMixedShimuraModelForm.FiltrationApproximation.isIntegerStep_modularAction ly g
+    have hStepGy : LocalModels.IsIntegerStep (g • y) ρ := GrowthScaleModels.FiltrationApproximation.isIntegerStep_actOn ly g
     have Dg : A.D (g • y) = A.D y := A.D_modularAction g compatibility_of_successive_data
     have hActiveGy : S.ActiveKeysBounded (g • y) := ⟨fg, hStepGy.mono hRhoLeWidth, by rw [Dg]; exact low.2.2⟩
     obtain ⟨hDz, -⟩ := hT S y (g • y) low hActiveGy
@@ -459,10 +459,10 @@ theorem iterated_level_lifting : IteratedLevelLiftingReduction := by
       ⟨compatibility_of_successive_data.box fg, hStepBox, hDBoxLe⟩ hDoubleRhoBound hPowBound hgSpec hSqrtTwoDeltaNonneg hTwoENonneg hm'
     rw [sqrt_two_scale_succ] at IH
     set q := 2 * δ / √2 ^ (j + 1)
-    set Y := MetricCone.norm2 y.center2
+    set Y := MetricCone.norm2 y.centerByFirstMoment
     have hY : 0 ≤ Y := MetricCone.normOf_nonneg _
     have hc : 0 ≤ a₀ + j * a' := add_nonneg ha₀ (mul_nonneg (Nat.cast_nonneg j) ha')
-    have hMulLe73 : (a₀ + j * a') * MetricCone.norm2 (y ⊞₂ g • y).center2 ≤ (a₀ + j * a') * (2 * Y) :=
+    have hMulLe73 : (a₀ + j * a') * MetricCone.norm2 (y ⊞₂ g • y).centerByFirstMoment ≤ (a₀ + j * a') * (2 * Y) :=
       mul_le_mul_of_nonneg_left (centered_norm_box_smul_le g y) hc
     have haYNonneg : 0 ≤ a' * Y := mul_nonneg ha' hY
     nlinarith

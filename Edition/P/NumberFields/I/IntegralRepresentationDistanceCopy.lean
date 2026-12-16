@@ -9,17 +9,17 @@ import P.NumberFields.A.AdmissibleValueContextInequalitiesPart3
 open scoped NNReal
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 
 namespace IntegralRepresentation
 
 theorem dist_nu_nat_smul_le {A : LocalExpansionData} (q : Nat.Primes) (m : ℕ) (x y : A.M.F) :
-    dist ((A.bracket2 q).nu2 ((m : ℝ≥0) • x)) ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) ≤ m * dist x y := by
-  refine ((A.bracket2 q).center_properties _ _).1.trans ?_
-  rw [Filtration2.truncation_smul, Filtration2.truncation_smul, MetricCone.dist_smul_smul, NNReal.coe_natCast]
-  exact mul_le_mul_of_nonneg_left (Filtration2.dist_truncation_le (A.bracket2 q).mass_eq_one x y) (Nat.cast_nonneg m)
+    dist ((A.bracket2 q).centeredLift ((m : ℝ≥0) • x)) ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y)) ≤ m * dist x y := by
+  refine ((A.bracket2 q).centeredLift_bounds _ _).1.trans ?_
+  rw [Filtration2.centerByFirstMoment_smul, Filtration2.centerByFirstMoment_smul, MetricCone.dist_smul_smul, NNReal.coe_natCast]
+  exact mul_le_mul_of_nonneg_left (Filtration2.dist_centerByFirstMoment_le (A.bracket2 q).mass_eq_one x y) (Nat.cast_nonneg m)
 
 theorem dist_inv_smul_eq {A : LocalExpansionData} {k : ℕ} (hk : k ≠ 0) (x z : A.M.F) :
     dist x ((k : ℝ≥0)⁻¹ • z) = (k : ℝ)⁻¹ * dist ((k : ℝ≥0) • x) z := by
@@ -185,8 +185,8 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
     have := d1.1
     rw [d1.2.2.2.2, sub_zero, hcomm] at this
     exact (le_abs_self _).trans this
-  have hActionComm : g' • (A.bracket2 P.1).nu2 ((m : ℝ≥0) • y) = (A.bracket2 P.1).nu2 ((m : ℝ≥0) • (g' • y)) := by
-    rw [← (A.placeData_actOn P.1 g' ((m : ℝ≥0) • y) 0 ImportedChain.o).1]
+  have hActionComm : g' • (A.bracket2 P.1).centeredLift ((m : ℝ≥0) • y) = (A.bracket2 P.1).centeredLift ((m : ℝ≥0) • (g' • y)) := by
+    rw [← (A.placeData_actOn P.1 g' ((m : ℝ≥0) • y) 0 IntegrableChain.o).1]
     exact congrArg _ (A.toEquivariantModel.actOn_smul g' _ y)
   have hGPBound := (hGBound P.1 m).trans (combined_span_mono hK m hP)
   have hcast : (((((P.1 : ℕ) : ℤ) ^ m : ℤ)) : A.CoordPolynomial) = ((P.1 : ℕ) : A.CoordPolynomial) ^ m := by push_cast; rfl
@@ -200,8 +200,8 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
   have hMInvLogNonneg : 0 ≤ (m : ℝ) * K.invLogPow 60 := mul_nonneg (Nat.cast_nonneg m) (hK.errorBound_pos 60).le
   rw [hActionComm]
   calc _ ≤ _ := dist_triangle4 _
-        ((A.bracket2 P.1).nu2 ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • C.eval2 (((P.1 : ℕ) : A.CoordPolynomial) ^ m)))
-        ((A.bracket2 P.1).nu2 ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • C.eval2 0)) _
+        ((A.bracket2 P.1).centeredLift ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • C.eval2 (((P.1 : ℕ) : A.CoordPolynomial) ^ m)))
+        ((A.bracket2 P.1).centeredLift ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • C.eval2 0)) _
     _ ≤ m * (4 * K.invLogPow 60) + m * K.invLogPow 60 + m * (4 * K.invLogPow 60) := add_le_add (add_le_add e1 hGPBound) hMulBound
     _ ≤ m * K.invLogPow 59 := by linarith
 

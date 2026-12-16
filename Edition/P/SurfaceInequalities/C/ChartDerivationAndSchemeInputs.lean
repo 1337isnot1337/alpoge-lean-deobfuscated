@@ -22,7 +22,7 @@ theorem chart_derivation_reduction2 : ChartDerivationReduction := chart_derivati
 theorem hLocalNames (g : ℕ) (h : 2 ≤ g) : UniformPlanePresentationBound g := importedSmallModelProof.hLocalNames h
 
 theorem scheme_inputs_hold : Scheme.SchemeInputs :=
-  have a := all_ingredients.second_effective_companion (slope_one_ingredients.before curve_prerequisites_assembly)
+  have a := all_ingredients.second_effective_companion (curve_construction_steps.before curve_prerequisites_assembly)
   have b := WeightedCopyFamily.weighted_copy_family_properties curve_geometry_inputs a MilnorWood2.ArithmeticModel.height_base_change
   have s := WeightedCopyFamily.slope_one_ingredients
   ⟨a.words', a.cocycle2, a.sections', a.hChartInput2, a.hChartReduction, a.hKernelInput, b.baseChange7, b.basicInput,
@@ -30,7 +30,7 @@ theorem scheme_inputs_hold : Scheme.SchemeInputs :=
     a.hSecondCompanion2, a.hFieldAux14, s.torsion_bound b, s.formal_group b, s.height_upper b (s.base_change2 b), s.canonical_height b⟩
 
 theorem final_consequence : CurveArithmeticPrerequisites ∧ WeightedCopyFamily.JacobianDerivationExists ∧ WeightedCopyFamily.IndependentDerivationsAtDualisingZero ∧ WeightedCopyFamily.BoundedLinearSystemSolution ∧ WeightedCopyFamily.SmoothLocusOfJacobianDerivation :=
-  have a := slope_one_ingredients.before curve_prerequisites_assembly
+  have a := curve_construction_steps.before curve_prerequisites_assembly
   have b := WeightedCopyFamily.weighted_copy_family_properties curve_geometry_inputs (all_ingredients.second_effective_companion a) MilnorWood2.ArithmeticModel.height_base_change
   have s := WeightedCopyFamily.slope_one_ingredients
   ⟨a, s.base_change2 b, s.torsion_bound b, s.formal_group b, s.height_lower b⟩

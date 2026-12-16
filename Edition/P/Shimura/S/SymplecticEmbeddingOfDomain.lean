@@ -46,7 +46,7 @@ theorem inj {x : Vec2 n R} (h : scalarExtensionRepresentation e R x = 0) (h' : h
   (by rw [← dual_comp_ratCast_mulVec, h']; exact funext fun _ => φ.map_zero)
 theorem lieEmbed_grading (x : Vec2 n R) : scalarExtensionRepresentation e R (W D R *ᵥ x) = scalarExtensionRepresentation e R x * toSubmodule2 1 0 0 0 - toSubmodule2 1 0 0 0 * scalarExtensionRepresentation e R x := by
   rw [W, lieEmbed_bracket, lieEmbed_ratCast, e.inj.2.2.1, show hqMem3 R (-MixedShimura2.lowerRightBlock2 g r) = -toSubmodule2 1 0 0 0 from (map_neg (Rat.castHom R).mapMatrix _).trans
-    (congrArg _ ((e721402 (Rat.castHom R) _ _ _ _).trans (by simp))), neg_mul, mul_neg, neg_sub_neg]
+    (congrArg _ ((toSubmodule2_map (Rat.castHom R) _ _ _ _).trans (by simp))), neg_mul, mul_neg, neg_sub_neg]
 theorem top {s : Vec2 n R} (h : s ∈ G D R 2) (x : Vec2 n R) : ad D.L R s *ᵥ x ∈ G D R 2 := by
   rw [← exists_scaled_trace_projection (D := D) x, mulVec_add, mulVec_add, ad_grade_two_one_eq_zero h (proj_one_mul_vec_mem_grade_one x), ad_grade_two_two_eq_zero h (rho_inv_mul_rho x), add_zero, add_zero]
   exact ad_mem_grade_add h (proj_zero_mul_vec_mem_grade_zero x)

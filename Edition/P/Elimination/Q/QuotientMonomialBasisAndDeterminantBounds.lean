@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs a quotient basis from unique bounded remainders, identifies basis coordinates
-with remainder coefficients and develops coefficient weight estimates for the determinant
-argument.
+Builds a quotient monomial basis from unique bounded remainders to prove
+RemaindersToWeightedElimination via norm N of parameterTimesShear τ f₀. N.leadingCoeff is
+nonzero, supported off range f, in J^#{weight (w∘f) β ≤ δ}, with w-weight ≤ γ * ∏ v, a v.
 -/
 
 import P.Elimination.W.WeightedPolynomialEliminationPrinciples
@@ -233,14 +233,14 @@ theorem determinantIdealPowerBound : RemaindersToWeightedElimination := by
         rw [← map_add, tsub_add_cancel_of_le hle]
       omega
     · simp at hm
-  choose R basisEntry hRemainderMem2 hRemainderWeight using fun i : (v : φ) → Fin (a v) =>
+  choose R hRemainderBox hRemainderMem2 hRemainderWeight using fun i : (v : φ) → Fin (a v) =>
     hW σ φ K w (w ∘ f) a g _ G (g₀ * monomial (boundedExponent a i) 1) hGBox hGWeight (hMonomialWeight i)
   let N := Algebra.norm (Polynomial (MvPolynomial σ K)) (Ideal.Quotient.mk (Ideal.span (Set.range G)) g₀)
   have hentry : ∀ i' i, Algebra.leftMulMatrix (quotientMonomialBasis a G hG) (Ideal.Quotient.mk _ g₀) i' i =
       (R i).coeff (boundedExponent a i') := by
     intro i' i
     rw [Algebra.leftMulMatrix_eq_repr_mul, quotient_monomial_basis_apply, ← map_mul,
-        quotient_repr_eq_remainder_coeff a G hG (basisEntry i) (hRemainderMem2 i)]
+        quotient_repr_eq_remainder_coeff a G hG (hRemainderBox i) (hRemainderMem2 i)]
   have hNPermSum : N = ∑ π : Equiv.Perm ((v : φ) → Fin (a v)),
       Equiv.Perm.sign π • ∏ i, (R i).coeff (boundedExponent a (π i)) := by
     simp only [N, Algebra.norm_eq_matrix_det (quotientMonomialBasis a G hG), Matrix.det_apply, hentry]
@@ -276,12 +276,12 @@ theorem determinantIdealPowerBound : RemaindersToWeightedElimination := by
     rw [coeff_linear_parameter_term]
     exact J'.mul_mem_right _ (Ideal.mem_map_of_mem _ (hJ Q hQ β hβ))
   have hGMemI : ∀ v, G v ∈ I := fun v β hβ => by
-    have hNonzero : Finsupp.single v (a v) ≠ β := by
+    have hSingleNeBeta : Finsupp.single v (a v) ≠ β := by
       rintro rfl
       rw [weight_single, smul_eq_mul, Function.comp_apply, hF.box v] at hβ
       omega
     rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_X_pow]
-    simp only [hNonzero, ite_false, zero_add]
+    simp only [hSingleNeBeta, ite_false, zero_add]
     exact hImageMemI _ (hh v) β hβ
   have hSpanLeI : Ideal.span (Set.range G) ≤ I := Ideal.span_le.mpr (by rintro _ ⟨v, rfl⟩; exact hGMemI v)
   have hCoeffMemJPrime : ∀ i' i, weight (w ∘ f) (boundedExponent a i') ≤ δ → (R i).coeff (boundedExponent a i') ∈ J' := by

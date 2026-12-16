@@ -24,7 +24,7 @@ theorem chart_assembly_holds {n : ℕ} {L : LieLattice2 n} {s t : Set (Vec2 n �
   (Submodule.span_le (p := V.comap (ad L ℚ x).mulVecLin)).2 (fun y b => Set.mem_of_eq_of_mem (s := V) (ad_mul_vec_antisymm (L := L) x y) (V.neg_mem
     ((Submodule.span_le (p := V.comap (ad L ℚ y).mulVecLin)).2 (fun x c => Set.mem_of_eq_of_mem (s := V) (ad_mul_vec_antisymm (L := L) y x)
       (V.neg_mem (h x c y b))) a))) b
-theorem primeToPTorsion_of_core_inputs (g : PureShimuraBounds2.GroundRelation Φ) (sp : LinearGroup.BoundedSymplecticDiagonalization) (f670928 : PureShimuraBounds2.M.AlgebraicIdempotentExists Φ) (sub : PureShimuraBounds2.M.ExistsBoundedSubdomainData Φ) : PureShimuraBounds2.M.PrimeToPTorsionGeneration (PureShimuraBounds2.hxPolar Φ) := fun D c 𝔱 R exists_model_with_given_periods => by
+theorem primeToPTorsion_of_core_inputs (g : PureShimuraBounds2.GroundRelation Φ) (sp : LinearGroup.BoundedSymplecticDiagonalization) (hIdempotentExists : PureShimuraBounds2.M.AlgebraicIdempotentExists Φ) (sub : PureShimuraBounds2.M.ExistsBoundedSubdomainData Φ) : PureShimuraBounds2.M.PrimeToPTorsionGeneration (PureShimuraBounds2.hxPolar Φ) := fun D c 𝔱 R exists_model_with_given_periods => by
   have ch := g.selectCoordinateBlock exists_model_with_given_periods.1.1
   have nR : D.n ≤ R := exists_model_with_given_periods.1.2.1.1
   obtain ⟨W₀, G, w⟩ : ∃ W₀, Good c 𝔱 W₀ ∧ ∀ W, Good c 𝔱 W → W₀ ≤ W := ⟨sInf {W | Good c 𝔱 W}, ⟨fun x u y v => Submodule.mem_sInf.2 fun W k =>
@@ -49,7 +49,7 @@ theorem primeToPTorsion_of_core_inputs (g : PureShimuraBounds2.GroundRelation Φ
   obtain ⟨W, hW⟩ : ∃ W : Submodule ℤ (Vec2 D.n ℤ), ∀ a, a ∈ W ↔ matrixCentralizer a ∈ V b :=
     ⟨((V b).restrictScalars ℤ).comap ((Algebra.linearMap ℤ ℚ).compLeft (Fin D.n)), fun _ => Iff.rfl⟩
   have hRank := (PureShimuraBounds2.K.everyAtom.bounded_integral_kernel (Fin D.n) (Φ R) (Set.range fun i j => (e i j : ℂ)) (ch.1.trans ch.2.1) ((Fintype.card_fin _).trans_le (by omega)) (by
-    rintro _ ⟨i, rfl⟩ j; exact (f670928 D R e exists_model_with_given_periods.1 hESpec).1 i j.1)).1
+    rintro _ ⟨i, rfl⟩ j; exact (hIdempotentExists D R e exists_model_with_given_periods.1 hESpec).1 i j.1)).1
   have t : Good c 𝔱 W := by
     refine ⟨fun x u y v => ?_, fun a h => ?_, fun U h x r u v => ?_⟩ <;> rw [hW]
     · rw [cast_ad_mulVec]

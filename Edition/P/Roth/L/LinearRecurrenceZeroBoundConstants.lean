@@ -89,11 +89,11 @@ def recurrenceHeightConst (k H : ℕ) : ℕ := 8 * k ^ 3 * (H + 1)
 
 def rootHeightBound (k H d : ℕ) : ℕ := k * (recurrenceHeightConst k H + torsionBound2 d * H + 1)
 
-def zeroIndexBound (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ) (k H : ℕ) : ℕ :=
+def eventualNonnegativityBound (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ) (k H : ℕ) : ℕ :=
   (Finset.range (k.factorial + 1)).sup fun d => torsionBound2 d *
     ((Finset.range (k + 1)).sup (fun n => recursiveLayerBound A n d (rootHeightBound k H d) (C k d * (1 + k * H))) + 1)
 
-def totalZeroBound (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ) (k H : ℕ) : ℕ :=
+def finiteNonnegativityTestBound (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ) (k H : ℕ) : ℕ :=
   (Finset.range (k.factorial + 1)).sup fun d => torsionBound2 d *
     ((Finset.range (k + 1)).sup (fun n => recursiveLayerBound A n d (rootHeightBound k H d) (C k d * (1 + k * H)) +
       dominantRootBound n d (rootHeightBound k H d)) + 1)

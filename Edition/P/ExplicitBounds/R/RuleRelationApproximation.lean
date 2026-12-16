@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that mapping lifted expressions recovers finite field evaluation and combines atom
-count and valuation estimates to bound errors in rule relations by 2wε.
+Maps lifts mod p^T.n to recover G.evalConstraintExpr if y' T.o ≡ 0 (from scaledCongruence).
+Under L.approximates, 0 ≤ ε and 35m^3 ≤ w, bounds rule rel errors by 2wε.
 -/
 
 import P.ExplicitBounds.R.RuleExpressionListBounds
@@ -15,7 +15,7 @@ open AuxiliaryTheory ArithmeticCore
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 
-section CMFieldProperties2
+section LatticeExpressionMap
 
 variable {α β : Type}
 
@@ -38,10 +38,10 @@ private theorem map_joinExpressions (g : α → β) (x₀ : LatticeExpression α
   | cons y l ih => exact congrArg (LatticeExpression.sup (y.map g)) ih
 
 private theorem map_compose {γ : Type} (g : α → LatticeExpression β) (h : β → γ) (x : LatticeExpression α) :
-    (x.compose_sum g).map h = x.compose_sum fun a => (g a).map h :=
+    (x.substituteAtoms g).map h = x.substituteAtoms fun a => (g a).map h :=
   LatticeExpression.compose_compose _ _ _
 
-end CMFieldProperties2
+end LatticeExpressionMap
 
 section InfiniteDepthScaling
 
@@ -63,7 +63,7 @@ private theorem map_scale_M :
     congrArg₂ LatticeExpression.inf (congrArg LatticeExpression.atom (map_stageDatum_of_y_zero f hf _ rfl))
       (congrArg LatticeExpression.atom (map_stageDatum_of_y_zero f hf _ rfl))
   unfold G.InfiniteDepthScaling.M
-  generalize (Finset.univ : Finset (G.SignedDigitExpansion dep)).toList = L
+  generalize (Finset.univ : Finset (G.WittCoordinateIndex dep)).toList = L
   cases L with
   | nil => exact congrArg LatticeExpression.atom (map_stageDatum_of_y_zero f hf _ rfl)
   | cons b l =>
@@ -71,10 +71,10 @@ private theorem map_scale_M :
       show LatticeExpression.map (G.StageDatum.map f) ∘ G.InfiniteDepthScaling.slotCell dep s =
           G.InfiniteDepthScaling.slotCell dep s from funext hStageMap]
 
-private theorem map_wittCoordinatePolynomial :
-    (G.InfiniteDepthScaling.CoordPolynomial dep s (V := V)).map (G.StageDatum.map f) =
-        G.InfiniteDepthScaling.CoordPolynomial dep s (V := V') := by
-  unfold G.InfiniteDepthScaling.CoordPolynomial
+private theorem map_baseLatticeExpr :
+    (G.InfiniteDepthScaling.baseLatticeExpr dep s (V := V)).map (G.StageDatum.map f) =
+        G.InfiniteDepthScaling.baseLatticeExpr dep s (V := V') := by
+  unfold G.InfiniteDepthScaling.baseLatticeExpr
   rw [map_inf3, map_scale_M s f hf, map_joinExpressions, List.map_map, map_atom,
     map_stageDatum_of_y_zero f hf _ rfl]
   congr 2
@@ -86,19 +86,19 @@ private theorem map_scale_S_mapConstraint {W : Type} (g : W → V) (a : Arithmet
   cases a with
   | t z U θ =>
     simp only [G.mapConstraint, G.InfiniteDepthScaling.S]
-    rw [map_sup3, map_inf3, map_scale_M s f hf, map_wittCoordinatePolynomial s f hf, map_atom]
+    rw [map_sup3, map_inf3, map_scale_M s f hf, map_baseLatticeExpr s f hf, map_atom]
     rfl
   | c ω γ =>
     simp only [G.mapConstraint, G.InfiniteDepthScaling.S]
-    rw [map_sup3, map_inf3, map_scale_M s f hf, map_wittCoordinatePolynomial s f hf, map_atom,
+    rw [map_sup3, map_inf3, map_scale_M s f hf, map_baseLatticeExpr s f hf, map_atom,
       map_stageDatum_of_y_zero f hf _ rfl]
     rfl
 
 end InfiniteDepthScaling
 
 theorem evalExpr_eq_eval_mapped_lift (T : ArithmeticCore.RuleSystem) (s : InfiniteDepthScaling) (p : ℕ) [Fact p.Prime] [NeZero p]
-    (W : PrimeCoordinates.ResidueClosureModel p) (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ)
-    (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)) (y' : T.V → T.ι → ℤ)
+    (W : PrimeCoordinates.ResidueClosureModel p) (ζ : GrowthScaleModels.PrimePowerCombination W T.n) (σ : ℝ)
+    (E : G.PairedCoordinateIndex T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)) (y' : T.V → T.ι → ℤ)
     (hy' : ∀ l, ((y' T.o l : ℤ) : ZMod (p ^ T.n)) = 0) (b : Bool) (x : LatticeExpression (ArithmeticCore.Constraint
         T.ι T.V)) :
     G.evalConstraintExpr s ζ E σ y' x =
@@ -108,7 +108,7 @@ theorem evalExpr_eq_eval_mapped_lift (T : ArithmeticCore.RuleSystem) (s : Infini
         (G.stageSubspace ζ E σ) := by
   unfold G.evalConstraintExpr scaleTagged
   rw [map_compose]
-  refine congrArg (LatticeExpression.eval _) (congrArg (fun F => LatticeExpression.compose_sum F x) (funext fun a => ?_))
+  refine congrArg (LatticeExpression.eval _) (congrArg (fun F => LatticeExpression.substituteAtoms F x) (funext fun a => ?_))
   exact (map_scale_S_mapConstraint s (fun v : TaggedVertex T => fun l => ((y' v.1 l : ℤ) : ZMod (p ^ T.n)))
     (funext hy') (fun v => ((v, b) : TaggedVertex T)) a).symm
 
@@ -131,11 +131,11 @@ private theorem rule_expression_bounds : certificateListBounds :=
 private theorem AlmostSuperadditive.rel_eval_approx_of_mem {T : ArithmeticCore.RuleSystem} {s : InfiniteDepthScaling} {m : ℕ}
     {dp : T.V → T.ι → ℝ} {w : ℕ} {ε : ℝ} (L : AlmostSuperadditive T s m dp w ε) (h : StandingAssumptions T s m)
     (hε : 0 ≤ ε) (hw : 35 * m ^ 3 ≤ w) {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p}
-    (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ) (E : G.IsPlaneNorm T.dep →
+    (ζ : GrowthScaleModels.PrimePowerCombination W T.n) (σ : ℝ) (E : G.PairedCoordinateIndex T.dep →
         PrimeCoordinates.SampleDomain → ZMod (p ^
         T.n))
     (y' : T.V → T.ι → ℤ) (hy' : ∀ l, ((y' T.o l : ℤ) : ZMod (p ^ T.n)) = 0)
-    (hConstraintBound2 : L.approximates T (certificateList T s) ζ σ E
+    (hApprox : L.approximates T (certificateList T s) ζ σ E
         (fun v l => ((y' v l : ℤ) : ZMod (p ^ T.n))))
     (b b' : Bool) (u u' : LatticeExpression (ArithmeticCore.Constraint T.ι T.V)) (h₁ : scaleTagged T s b u ∈ certificateList T s)
     (h₂ : scaleTagged T s b u ⊓ scaleTagged T s b' u' ∈ certificateList T s) :
@@ -146,19 +146,19 @@ private theorem AlmostSuperadditive.rel_eval_approx_of_mem {T : ArithmeticCore.R
       hε
   rw [evalExpr_eq_eval_mapped_lift T s p W ζ σ E y' hy' b u,
     evalExpr_eq_eval_mapped_lift T s p W ζ σ E y' hy' b' u', two_mul]
-  exact abs_rel_sub_le _ _ _ _ _ _ ((hConstraintBound2 _ h₁).trans (hWeightMulLe _ h₁))
-      ((hConstraintBound2 _ h₂).trans (hWeightMulLe _ h₂))
+  exact abs_rel_sub_le _ _ _ _ _ _ ((hApprox _ h₁).trans (hWeightMulLe _ h₁))
+      ((hApprox _ h₂).trans (hWeightMulLe _ h₂))
 
 theorem AlmostSuperadditive.rule_rel_approx_bounds {T : ArithmeticCore.RuleSystem} {s : InfiniteDepthScaling} {m : ℕ}
     {dp : T.V → T.ι → ℝ} {w : ℕ} {ε : ℝ} (L : AlmostSuperadditive T s m dp w ε) (h : StandingAssumptions T s m)
     (hε : 0 ≤ ε) (hw : 35 * m ^ 3 ≤ w) (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p)
-    (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ) (E : G.IsPlaneNorm T.dep →
+    (ζ : GrowthScaleModels.PrimePowerCombination W T.n) (σ : ℝ) (E : G.PairedCoordinateIndex T.dep →
         PrimeCoordinates.SampleDomain → ZMod (p ^
         T.n))
     (y' : T.V → T.ι → ℤ) (hy' : ∀ l, ((y' T.o l : ℤ) : ZMod (p ^ T.n)) = 0)
-    (hConstraintBound2 : L.approximates T (certificateList T s) ζ σ E
+    (hApprox : L.approximates T (certificateList T s) ζ σ E
         (fun v l => ((y' v l : ℤ) : ZMod (p ^ T.n))))
-    (r : ArithmeticCore.Rule2 T.ι T.V) (hr : r ∈ T.rules) :
+    (r : ArithmeticCore.SelectionRule T.ι T.V) (hr : r ∈ T.rules) :
     |ValuedLattice.rel (L.evalScaled T true r.S) (L.evalScaled T false (r.K T.o)) -
         ValuedLattice.rel (G.evalConstraintExpr s ζ E σ y' r.S) (G.evalConstraintExpr s ζ E σ y' (r.K T.o))| ≤ 2 * (w * ε)
             ∧
@@ -168,7 +168,7 @@ theorem AlmostSuperadditive.rule_rel_approx_bounds {T : ArithmeticCore.RuleSyste
           ValuedLattice.rel (G.evalConstraintExpr s ζ E σ y' r.S) (G.evalConstraintExpr s ζ E σ y' (.atom (.t r.z {f.ϖ} r.θ)))| ≤
           2 * (w * ε) := by
   have hmem := (rule_expression_bounds T s m h).2.2 r hr
-  have key := L.rel_eval_approx_of_mem h hε hw ζ σ E y' hy' hConstraintBound2
+  have key := L.rel_eval_approx_of_mem h hε hw ζ σ E y' hy' hApprox
   exact ⟨key _ _ _ _ hmem.1 hmem.2.1, fun f hf =>
     ⟨key _ _ _ _ hmem.1 (hmem.2.2 f hf).1, key _ _ _ _ hmem.1 (hmem.2.2 f hf).2⟩⟩
 

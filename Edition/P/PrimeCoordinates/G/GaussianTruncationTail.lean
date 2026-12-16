@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds a moment-type expression by exp(−t) and deduces that Gaussian filtrations lie
-within the exception rate of their truncations once the truncation level dominates the
-scaled norm.
+If t ≥ 2 and 10√t σ ≤ a, then (2⌈t⌉₊σ²/a²)^⌈t⌉₊ ≤ exp(−t). For 4c + 1 ≤
+ScaleConfig.be and t ≥ log s.J, Gaussian even moment bounds give dist x (x.truncate2
+a) ≤ s.invLambdaPow c along scaleFilter when 10√t norm2 x ≤ a ≤ s.lam^c.
 -/
 
 import P.PrimeCoordinates.A.AsymptoticScalesAndExceptionalPrimes
@@ -19,7 +19,7 @@ open Filter Topology MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates
-variable [ArithmeticCore.Scales.logT]
+variable [ArithmeticCore.Scales.ScaleConfig]
 open MetricCone
 section Exact
 variable {L : Type*} [CompleteValuedLattice L]
@@ -37,34 +37,34 @@ private theorem ceil_moment_factor_le_exp_neg {t σ a : ℝ} (ht : 2 ≤ t) (ha 
     _ = Real.exp (-⌈t⌉₊) := by rw [← Real.exp_nat_mul, mul_neg_one]
     _ ≤ Real.exp (-t) := Real.exp_le_exp.2 (neg_le_neg (Nat.le_ceil t))
 theorem _root_.ArithmeticCore.Scales.eventually_dist_truncate_le_rate (c : ℕ)
-    (hBeLower : 4 * c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter,
-        ∀ {L : Type} [CompleteValuedLattice L] (x : Filtration2 L) (a : ℝ≥0), HasGaussianMoments x →
-    (a : ℝ) ≤ s.lam ^ c → 10 * √(ArithmeticCore.Scales.encoding_of_combined_input s) * norm2 x ≤ a →
+    (hBeLower : 4 * c + 1 ≤ ArithmeticCore.Scales.ScaleConfig.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter,
+        ∀ {L : Type} [CompleteValuedLattice L] (x : Filtration2 L) (a : ℝ≥0), HasGaussianEvenMomentBounds x →
+    (a : ℝ) ≤ s.lam ^ c → 10 * √(ArithmeticCore.Scales.scaleParam s) * norm2 x ≤ a →
         dist x (x.truncate2 a) ≤ s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.Scales.eventually_log_J_le,
     ArithmeticCore.Scales.eventually_scale_pos,
     ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 (4 * c) (ArithmeticCore.Scales.le_T_of_le_million
-        (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
-    ArithmeticCore.Scales.eventually_invPowers_pos_antitone] with s hScaleCondition2 ⟨ht, hl,
-        hIndexJ⟩ hPowerComparison3 ⟨_, _, invLambdaPow, _⟩ L _ x a hx ha hσ
+        (by norm_num)) (ArithmeticCore.Scales.with_exponent_bounds (by intro _ _; omega)),
+    ArithmeticCore.Scales.eventually_invPowers_pos_antitone] with s hLogJLe ⟨ht, hl,
+        hJLower⟩ hPowerComparison3 ⟨_, _, hInvLambdaPos, _⟩ L _ x a hx ha hσ
   clear hBeLower
   have hLamPos : 0 < s.lam := by linarith
   have hJPos : 0 < s.J := by linarith
   rcases eq_or_lt_of_le (zero_le (a := a)) with rfl | pos
-  · have root : 0 < 10 * √(ArithmeticCore.Scales.encoding_of_combined_input s) := by positivity
+  · have root : 0 < 10 * √(ArithmeticCore.Scales.scaleParam s) := by positivity
     have zero : x = 0 := normOf_eq_zero.1 (le_antisymm              (nonpos_of_mul_nonpos_right hσ root) (normOf_nonneg x))
     have range : IsBoundedBy x (0 : ℝ≥0) := zero ▸ ⟨Filtration2.step_const_of_le (by simp), fun _ => Filtration2.step_const_of_lt⟩
     rw [range.truncate_eq_self, dist_self]
-    exact (invLambdaPow c).le
-  refine (pow_le_pow_iff_left₀ dist_nonneg (invLambdaPow c).le two_ne_zero).1 ?_
-  calc dist x (x.truncate2 a) ^ 2 ≤ a ^ 2 * (2 * ⌈(ArithmeticCore.Scales.encoding_of_combined_input s)⌉₊ *
-      norm2 x ^ 2 / a ^ 2) ^ ⌈(ArithmeticCore.Scales.encoding_of_combined_input s)⌉₊ :=
-        hx.dist_truncate_eq le_rfl pos (Nat.ceil_pos.2 (by linarith))
-    _ ≤ (s.lam ^ c) ^ 2 * Real.exp (-(ArithmeticCore.Scales.encoding_of_combined_input s)) := by
+    exact (hInvLambdaPos c).le
+  refine (pow_le_pow_iff_left₀ dist_nonneg (hInvLambdaPos c).le two_ne_zero).1 ?_
+  calc dist x (x.truncate2 a) ^ 2 ≤ a ^ 2 * (2 * ⌈(ArithmeticCore.Scales.scaleParam s)⌉₊ *
+      norm2 x ^ 2 / a ^ 2) ^ ⌈(ArithmeticCore.Scales.scaleParam s)⌉₊ :=
+        hx.dist_truncate_sq_le le_rfl pos (Nat.ceil_pos.2 (by linarith))
+    _ ≤ (s.lam ^ c) ^ 2 * Real.exp (-(ArithmeticCore.Scales.scaleParam s)) := by
         gcongr
         exact ceil_moment_factor_le_exp_neg ht pos (normOf_nonneg x) hσ
     _ ≤ (s.lam ^ c) ^ 2 * s.J⁻¹ := mul_le_mul_of_nonneg_left (by
-        rw [Real.exp_neg]; exact inv_anti₀ hJPos ((Real.log_le_iff_le_exp hJPos).1 hScaleCondition2)) (sq_nonneg _)
+        rw [Real.exp_neg]; exact inv_anti₀ hJPos ((Real.log_le_iff_le_exp hJPos).1 hLogJLe)) (sq_nonneg _)
     _ ≤ (s.lam ^ c) ^ 2 * (s.lam ^ (4 * c))⁻¹ := by gcongr; simpa using hPowerComparison3
     _ = s.invLambdaPow c ^ 2 := by rw [Sc.invLambdaPow, inv_pow]; field
 end Exact

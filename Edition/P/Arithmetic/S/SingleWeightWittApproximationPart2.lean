@@ -10,7 +10,7 @@ import P.Auxiliary.G.GeneratedSubobjectsAndReduction
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.DegreeCompatible.isWindowWeight.RenamingCombinationConsequences
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
 
 theorem of_combination_bounds_and_renaming (hV : wittCoordinateLaws) (hDescent10 : PrimePowerCombinationBounds) : RenamingCombinationConsequences := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hLift, -, -, -, incidentLineFiber, hMove, -, -, -, -, -, -, -, hComp, -, -, -⟩ := hV

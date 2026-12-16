@@ -1,7 +1,7 @@
 /- Reading edition
-Shows the group action preserves Gram pairings, has a compatible closed graph, permutes
-basis elements and fixes functional elements, and derives nonnegativity of several Gram
-pairings under support or vanishing hypotheses.
+Actions preserve pairing2 with fibre-cone graphs. Under WindowParams, Good, admissible
+γ, Z.F is equivariant, disjoint-support Z.H 1 is fixed, pairing2 ≥ 0 under support,
+invariance, or vanishing, and lowerSumExcept has CancelsOnSteps and pairing2 = 0.
 -/
 
 module
@@ -43,7 +43,7 @@ end SignedCoordinate
 variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} {G : LevelFunction W j}
 
 namespace GrowthActionCompatibility
-variable (O : GrowthActionCompatibility D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G) {γ : ℝ → ℝ≥0} (hγ : isAdmissibleWeight p γ)
+variable (O : GrowthActionCompatibility D η l G) (h : WindowParams p η l) (hG : Good D η l j G) {γ : ℝ → ℝ≥0} (hγ : isAdmissibleWeight p γ)
 open SignedCoordinate
 include h hG
 
@@ -55,7 +55,7 @@ theorem toFiltration_F (g : LinearGroup p j) {c : finitaryGL p} (hc : ∀ a, c.1
     filter_upwards [finitaryLinearGroup.eventually_supportedOn g, eventually_span_le_prefix d] with n hn hB
     rw [even_coordinate_action_apply, rho_smul_submoduleValue h hG hB hn fun a => ?_]
     simp only [← hc, Submodule.mem_span_singleton, ← c.1.map_smul, c.1.injective.eq_iff]
-  rw [O.line_eq_low d hd, O.line_eq_low _ (by simpa using hd), O.T.hLowerMap g _ (isAdmissibleExtension_span h hG d),
+  rw [O.line_eq_low d hd, O.line_eq_low _ (by simpa using hd), O.T.low_equivariant g _ (isAdmissibleExtension_span h hG d),
       O.T.low_congr (isAdmissibleExtension_span h hG _) e]
 
 theorem toFiltration_H_fixed {g : LinearGroup p j} {i : ℕ} (hg : finitaryLinearGroup.Support2 g i) {φ :
@@ -69,21 +69,21 @@ theorem gram_lowElement_F_nonneg (g : LinearGroup p j) (i : ℕ) {d : CoordSpace
     0 ≤ pairing2 (O.lowerSumExcept g i) (O.Z.F 1 d) := by
   have hG' := up_polar_fixed h hG (reduce_basis_image_ne_zero g i)
   have hScaleEq := norm_up_sq h hG (reduce_basis_image_ne_zero g i)
-  have hNormSq5 : norm2 (O.lowerSumExcept g i) ^ 2 = j * dyadicScale η := by rw [(norm_inner_dist_of_box_eq_zero
+  have hNormSq5 : norm2 (O.lowerSumExcept g i) ^ 2 = j * windowLogWidth η := by rw [(norm_inner_dist_of_box_eq_zero
       (O.opposite_growth_lower_sum_except h hG g i)).1, O.norm_graph_map, hScaleEq]
   have hLogEq := O.sq_norm_F_one_eq_log h hG hd
-  have pos : 0 ≤ Real.log p + j * dyadicScale η := by rw [← hNormSq5, ← hLogEq]; positivity
-  have le : dist (O.lowerSumExcept g i) (O.Z.F 1 d) ≤ √(Real.log p + j * dyadicScale η) := by
+  have pos : 0 ≤ Real.log p + j * windowLogWidth η := by rw [← hNormSq5, ← hLogEq]; positivity
+  have le : dist (O.lowerSumExcept g i) (O.Z.F 1 d) ≤ √(Real.log p + j * windowLogWidth η) := by
     rw [O.line_eq_low d hd]
     refine O.T.dist_low_le_of_eventually_le (admissibleExtension_growthSum_erase h hG g i) (isAdmissibleExtension_span h hG d) ?_
-    filter_upwards [hasOppositePairs_eventually_split h hG g i, eventually_span_le_prefix d,
+    filter_upwards [truncatedSum_eventually_split h hG g i, eventually_span_le_prefix d,
         finitaryLinearGroup.eventually_supportedOn g, eventually_gt_atTop i]
       with n hV hB hg hi
-    have e₁ := gram_hasOppositePairs_self h hG n
-    rw [inner_self, hV, normOf_box_sq, hScaleEq, gram_eq_zero_of_on_adapted hG'.1 (adapted_of_fixed_coord hG'.2)
+    have e₁ := gram_truncatedSum_self h hG n
+    rw [inner_self, hV, normOf_box_sq, hScaleEq, gram_eq_zero_of_on_adapted hG'.1 (on_of_fixed_coord hG'.2)
         (isAdapted_erase_sum h hG g i _)] at e₁
     have e₂ := sum_inner_le_inner_finset_box_sum (subspaceLiftSum G (Submodule.span (ZMod p) {d}) n) ((Finset.range n).erase i)
-      fun k => G.up (j + 1) (evenLinearForm (survives g k))
+      fun k => G.up (j + 1) (evenLinearForm (basisImage g k))
     rw [Finset.sum_congr rfl fun k hk => gram_submoduleValue_up h hG hB (reduce_basis_image_ne_zero g k)
       (hg.2 k (Finset.mem_range.1 (Finset.mem_of_mem_erase hk))), Finset.sum_const,
       Finset.card_erase_of_mem (Finset.mem_range.2 hi), Finset.card_range, nsmul_eq_mul,
@@ -97,7 +97,7 @@ theorem gram_lowElement_F_nonneg (g : LinearGroup p j) (i : ℕ) {d : CoordSpace
   linarith
 
 include hγ
-theorem act_filtration_step (g : LinearGroup p j) {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) :
+theorem toFiltration_F_weight (g : LinearGroup p j) {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) :
     O.T.b.toFiltration3 g (O.Z.F γ (reduceCoeffs a)) = O.Z.F γ (reduceCoeffs (g.1 a)) := by
   obtain ⟨c, hc⟩ := exists_finitary_gl_reduce_coeffs g
   obtain ⟨i, hi⟩ := (finitaryLinearGroup.eventually_supportedOn g).exists
@@ -112,14 +112,14 @@ theorem gram_F_graph_nonneg_of_supported {i : ℕ} {u : W.M.F} (hu : SupportedOn
         (Submodule.span (ZMod p) {d}) n) u)
     {d : CoordSpace p} (hd : d ≠ 0) : 0 ≤ pairing2 (O.Z.F γ d) (O.inducedMap u) := by
   rw [inner_comm]
-  refine (O.Z.cone2 (isFibreClosedCone_gram_nonneg O.T.mass (O.inducedMap u)) i (fun d hd => ?_) (fun φ hφ hφ' => ?_) hγ).1 d hd
+  refine (O.Z.cone_extend (isFibreClosedCone_gram_nonneg O.T.mass (O.inducedMap u)) i (fun d hd => ?_) (fun φ hφ hφ' => ?_) hγ).1 d hd
   · exact O.gram_graph_F_nonneg_of_eventually h hG (ne_zero_of_not_supported_in_prefix hd) (hz d hd)
   · obtain ⟨I, hI, on⟩ := functionalElement_supported_disjoint h hG hφ hφ'
     rw [Set.mem_ofPred_eq, O.functional_eq φ hφ, inner_comm]
     exact (gram_eq_zero_of_disjoint_support hI.symm (liftFunctional_polar_supported h hG hφ).1 on hu).ge.trans
         (O.gram_le_gram_graph_map _ _)
 
-theorem scaled_adjoint_product_nonneg {i : ℕ} {u : W.M.F} (hu : Invariant2 (restrictTo (initialCoordSet (p ^ (j +
+theorem gram_F_graph_nonneg_of_invariant {i : ℕ} {u : W.M.F} (hu : Invariant2 (restrictTo (initialCoordSet (p ^ (j +
     1)) evenEmbedding i)) u) {d : CoordSpace p} (hd : d ≠ 0) :
     0 ≤ pairing2 (O.Z.F γ d) (O.inducedMap u) := by
   refine O.gram_F_graph_nonneg_of_supported h hG hγ (hu.supported_on_of_depends_on (restrict_dependsOn _)) (fun d hd => ?_) hd
@@ -128,28 +128,28 @@ theorem scaled_adjoint_product_nonneg {i : ℕ} {u : W.M.F} (hu : Invariant2 (re
   exact (gram_spanLiftSum_eventually_eq h hG (isAdapted_of_fixed_initial hg hu)).mono fun _ hn => hn.1.ge
 
 theorem gram_F_graph_nonneg_of_vanishing {g : LinearGroup p j} {i : ℕ} {u : W.M.F} (hu : (coordinateExpansion evenEmbedding g i).On2 u)
-    (hz : ∀ᶠ n in atTop, ∀ ExpansionTermIndex ≤ firstCoordsSubmodule p n,
-        pairing2 (subspaceLiftSum G ExpansionTermIndex n) u = 0) {d : CoordSpace p} (hd : d ≠ 0) :
+    (hz : ∀ᶠ n in atTop, ∀ B ≤ firstCoordsSubmodule p n,
+        pairing2 (subspaceLiftSum G B n) u = 0) {d : CoordSpace p} (hd : d ≠ 0) :
     0 ≤ pairing2 (O.Z.F γ d) (O.inducedMap u) := by
   obtain ⟨n, hn, hi⟩ := ((finitaryLinearGroup.eventually_supportedOn g).and (eventually_gt_atTop i)).exists
-  refine O.gram_F_graph_nonneg_of_supported h hG hγ (supportedOn_initial_of_adapted hn hi hu) (fun d _ => ?_) hd
+  refine O.gram_F_graph_nonneg_of_supported h hG hγ (supportedOn_initial_of_on hn hi hu) (fun d _ => ?_) hd
   filter_upwards [hz, eventually_span_le_prefix d] with m hm hB
   rw [← submoduleValue_bot h hG, hm _ hB, hm _ bot_le]
 
 theorem lowElement_cancels_and_orthogonal (g : LinearGroup p j) (i : ℕ) {d : CoordSpace p} (hd : d ≠ 0) :
-    Filtration2.CancelsOnSteps (O.G' (survives g i)) (O.lowerSumExcept g i) (O.Z.F γ d) ∧
+    Filtration2.CancelsOnSteps (O.G' (basisImage g i)) (O.lowerSumExcept g i) (O.Z.F γ d) ∧
         pairing2 (O.lowerSumExcept g i) (O.Z.F γ d) = 0 := by
   obtain ⟨hMain, off⟩ := O.adapted_growth_cancellation_and_gram h hG g i
   obtain ⟨n, hn, hi⟩ := ((finitaryLinearGroup.eventually_supportedOn g).and (eventually_gt_atTop i)).exists
   have h₁ : 0 ≤ pairing2 (O.lowerSumExcept g i) (O.Z.F γ d) := by
-    refine (O.Z.cone2 (isFibreClosedCone_gram_nonneg O.T.mass (O.lowerSumExcept g i)) n (fun d hd => ?_) (fun φ hφ hφ' => ?_) hγ).1 d hd
+    refine (O.Z.cone_extend (isFibreClosedCone_gram_nonneg O.T.mass (O.lowerSumExcept g i)) n (fun d hd => ?_) (fun φ hφ hφ' => ?_) hγ).1 d hd
     · exact O.gram_lowElement_F_nonneg h hG g i (ne_zero_of_not_supported_in_prefix hd)
     · obtain ⟨I, hI, on⟩ := functionalElement_supported_disjoint h hG hφ hφ'
       obtain ⟨k, e⟩ := off _ (isAdapted_of_disjoint_support hn hi hI on)
       rw [hMain.compatible_iff_inner_add_eq_zero, inner_comm, e, zero_add] at k
       rw [Set.mem_ofPred_eq, O.functional_eq φ hφ, inner_comm]
       exact k.ge
-  have h₂ := ((O.cancelled_growth_of_reduce_ne_zero h hG (reduce_basis_image_ne_zero g i)).weight3 hγ).1 d hd
+  have h₂ := ((O.cancelled_growth_of_reduce_ne_zero h hG (reduce_basis_image_ne_zero g i)).pairings_eq_zero_and_cancels hγ).1 d hd
   have h₃ := hMain.inner_add_inner_nonpos (O.Z.F γ d)
   rw [hMain.compatible_iff_inner_add_eq_zero]
   rw [inner_comm] at h₁ h₂

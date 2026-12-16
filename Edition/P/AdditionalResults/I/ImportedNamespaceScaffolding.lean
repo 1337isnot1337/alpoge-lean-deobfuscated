@@ -29,8 +29,8 @@ namespace AuxiliaryFramework.FrameworkConditions
 end AuxiliaryFramework.FrameworkConditions
 namespace AuxiliaryFramework.FrameworkConsequences
 end AuxiliaryFramework.FrameworkConsequences
-namespace E291425
-end E291425
+namespace ArithmeticBackground
+end ArithmeticBackground
 namespace SupplementaryContext
 end SupplementaryContext
 namespace SupportingFramework

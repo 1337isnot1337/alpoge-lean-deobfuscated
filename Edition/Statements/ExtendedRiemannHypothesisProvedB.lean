@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 namespace ExtendedRiemannHypothesisProof
 
-theorem eq_of_pairing_components_eq : ExtendedRiemannHypothesis.Statement = ZetaTheory.internalERH := rfl
+theorem target_matches : ExtendedRiemannHypothesis.Statement = ZetaTheory.internalERH := rfl
 
 theorem published_result : ExtendedRiemannHypothesis.Statement := ZetaTheory.Consequences.erhProof
 

@@ -33,13 +33,13 @@ theorem IsGoodReductionParameter.pole_degree_eq (ht : R.IsGoodReductionParameter
   rw [degree_pole_divisor_eq_finrank ht.transcendental, degree_pole_divisor_eq_finrank (transcendental_of_residue_transcendental ht.transcendental), ht.finrank_eq]
 
 theorem IsGoodReductionParameter.reduction_mem_riemannRoch (ht : R.IsGoodReductionParameter t) {m : ℕ} {f : L}
-    (hf : f ∈ combinedStageValue (m • (principalDivisorOfFunction k t)⁻)) : R.residueMap8 f ∈ combinedStageValue (m • (principalDivisorOfFunction residueField6 (R.residueMap8 t))⁻) := by
+    (hf : f ∈ riemannRochSpace (m • (principalDivisorOfFunction k t)⁻)) : R.residueMap8 f ∈ riemannRochSpace (m • (principalDivisorOfFunction residueField6 (R.residueMap8 t))⁻) := by
   have hScalarCondition : t ≠ 0 := ne_zero_of_transcendental (transcendental_of_residue_transcendental ht.transcendental)
   have hAtTNeZero : R.residueMap8 t ≠ 0 := ne_zero_of_transcendental ht.transcendental
   by_cases hW : f ∈ R.W
   swap
   · rw [reduce_of_not_mem hW]
-    exact (combinedStageValue _).zero_mem
+    exact (riemannRochSpace _).zero_mem
   rw [mem_pole_space_iff_regular_both hScalarCondition] at hf
   rw [mem_pole_space_iff_regular_both hAtTNeZero]
   refine ⟨ht.reduce_mem_integral_closure hf.1, ?_⟩
@@ -67,8 +67,8 @@ theorem IsGoodReductionParameter.residue_genus_le_genus (ht : R.IsGoodReductionP
   exact_mod_cast this
 
 theorem IsGoodReductionParameter.exists_lift_riemannRoch (ht : R.IsGoodReductionParameter t) (hg : genus2 k L = genus2 residueField6 boundedField) :
-    ∃ m₀ : ℕ, ∀ m ≥ m₀, ∀ b ∈ combinedStageValue (m • (principalDivisorOfFunction residueField6 (R.residueMap8 t))⁻),
-      ∃ f ∈ combinedStageValue (m • (principalDivisorOfFunction k t)⁻), f ∈ R.W ∧ R.residueMap8 f = b := by
+    ∃ m₀ : ℕ, ∀ m ≥ m₀, ∀ b ∈ riemannRochSpace (m • (principalDivisorOfFunction residueField6 (R.residueMap8 t))⁻),
+      ∃ f ∈ riemannRochSpace (m • (principalDivisorOfFunction k t)⁻), f ∈ R.W ∧ R.residueMap8 f = b := by
   have hDegPos22 : 0 < (principalDivisorOfFunction k t)⁻.degree := pole_divisor_degree_pos (transcendental_of_residue_transcendental ht.transcendental)
   refine ⟨2 * genus2 k L, fun m hm b hb => ?_⟩
   have hm' : ((2 * genus2 k L : ℕ) : ℤ) ≤ m := by exact_mod_cast hm
@@ -82,7 +82,7 @@ theorem IsGoodReductionParameter.exists_lift_riemannRoch (ht : R.IsGoodReduction
   rw [hd] at e
   rw [hdb, ← hg] at hRiemannRoch
   have hle : (divisorSpaceDimension (m • (principalDivisorOfFunction residueField6 (R.residueMap8 t))⁻) : ℤ) ≤ divisorSpaceDimension (m • (principalDivisorOfFunction k t)⁻) := by linarith
-  have hres := ht.reduced_submodule_eq_of_finrank_le (E := combinedStageValue (m • (principalDivisorOfFunction k t)⁻)) (E' := combinedStageValue (m • (principalDivisorOfFunction residueField6 (R.residueMap8 t))⁻))
+  have hres := ht.reduced_submodule_eq_of_finrank_le (E := riemannRochSpace (m • (principalDivisorOfFunction k t)⁻)) (E' := riemannRochSpace (m • (principalDivisorOfFunction residueField6 (R.residueMap8 t))⁻))
     (fun _ hf => ht.reduction_mem_riemannRoch hf) (by exact_mod_cast hle)
   rw [← hres, mem_reducedSubmodule_iff] at hb
   exact hb

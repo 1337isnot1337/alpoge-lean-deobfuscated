@@ -65,14 +65,14 @@ theorem scaleOneVertex (o : V) (c : ℚ) (B : ∀ v, X v → Y v → ℚ)
 theorem interpolatePower {A : ∀ v, X v → Y v → ℚ[X]} {e : ℕ}
     {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ}
     (h : DegeneratesWith A e S T) (n : ℕ) (x : ∀ v, Fin n → X v) :
-    scale2 n S x = ∑ j : Fin (degreeBudget A * n + 1), (lagrangeBasis j).coeff (e * n) *
+    tensorPow n S x = ∑ j : Fin (degreeBudget A * n + 1), (lagrangeBasis j).coeff (e * n) *
       localApply (fun v (a : Fin n → X v) (b : Fin n → Y v) =>
-        ∏ i, (A v (a i) (b i)).eval (branchSpace j)) (scale2 n T) x := by
+        ∏ i, (A v (a i) (b i)).eval (rationalNode j)) (tensorPow n T) x := by
   -- Multiply first. There is only one parameter for the entire tensor power.
   let p (i : Fin n) := transformedEntry A T (fun v => x v i)
   have low : ∀ i, ∀ d < e, (p i).coeff d = 0 := fun i d hd =>
     (h (fun v => x v i) d hd.le).trans (ite_eq_right hd.ne)
-  have target : scale2 n S x = (∏ i, p i).coeff (e * n) := by
+  have target : tensorPow n S x = (∏ i, p i).coeff (e * n) := by
     rw [firstProductCoeff p low]
     exact prod_congr rfl fun i _ =>
       ((h (fun v => x v i) e le_rfl).trans (ite_eq_left rfl)).symm
@@ -85,7 +85,7 @@ theorem interpolatePower {A : ∀ v, X v → Y v → ℚ[X]} {e : ℕ}
   refine sum_congr rfl fun j _ => ?_
   simp only [p, eval_prod, evaluateEntry]
   rw [tensorPow_eq_bigTensor, ← bigTensor_localApply (X := fun _ : Fin n => X)
-    (Y := fun _ : Fin n => Y) (fun _ v a b => (A v a b).eval (branchSpace j))]
+    (Y := fun _ : Fin n => Y) (fun _ v a b => (A v a b).eval (rationalNode j))]
   rfl
 
 -- Project 11 · P.M86327 · lines 16–24 · adapted
@@ -94,11 +94,11 @@ theorem sumOfRestrictions (A : ∀ v, X v → Y v → Polynomial ℚ) (e : ℕ) 
       ∃ B : Fin (D * n + 1) → ∀ v, (Fin n → X v) → (Fin n → Y v) → ℚ,
         (∀ j v, v ≠ o → ∀ a : X v → Y v → ℚ, (∀ x y, A v x y = C (a x y)) →
           ∀ x y, B j v x y = ∏ i, a (x i) (y i)) ∧
-        ∀ S T, DegeneratesWith A e S T → scale2 n S = ∑ j, localApply (B j) (scale2 n T) := by
+        ∀ S T, DegeneratesWith A e S T → tensorPow n S = ∑ j, localApply (B j) (tensorPow n T) := by
   refine ⟨degreeBudget A, fun n => ?_⟩
   -- Absorb the interpolation weight exactly once, at vertex o.
   refine ⟨fun j v a b => (if v = o then (lagrangeBasis j).coeff (e * n) else 1) *
-    ∏ i, (A v (a i) (b i)).eval (branchSpace j), ?_, ?_⟩
+    ∏ i, (A v (a i) (b i)).eval (rationalNode j), ?_, ?_⟩
   · intro j v away a constant x y
     simp only [ite_eq_right away, constant, eval_C, one_mul]
   · intro S T h
@@ -109,11 +109,11 @@ theorem sumOfRestrictions (A : ∀ v, X v → Y v → Polynomial ℚ) (e : ℕ) 
 theorem powerBound {P : Type} (F : TensorValuation P) (y : V → P)
     {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (hS : S ≠ 0) {D n : ℕ}
     (B : Fin (D * n + 1) → ∀ v, (Fin n → X v) → (Fin n → Y v) → ℚ)
-    (decomp : scale2 n S = ∑ j, localApply (B j) (scale2 n T)) :
+    (decomp : tensorPow n S = ∑ j, localApply (B j) (tensorPow n T)) :
     n * F.val (mkLabeled S y) ≤ n * F.val (mkLabeled T y) + F.g y * Real.log (D * n + 1) := by
-  have estimate := F.val_sum_le_log_card (fun j => localApply (B j) (scale2 n T)) y
-    (s := F.val (mkLabeled (scale2 n T) y))
-    (fun j _ => F.upper_companion ⟨B j, fun _ => rfl⟩ y)
+  have estimate := F.val_sum_le_log_card (fun j => localApply (B j) (tensorPow n T)) y
+    (s := F.val (mkLabeled (tensorPow n T) y))
+    (fun j _ => F.val_le_of_ratRestricts ⟨B j, fun _ => rfl⟩ y)
     (decomp ▸ tensorPow_ne_zero hS n)
   rw [← decomp, F.pow, F.pow, Fintype.card_fin] at estimate
   exact_mod_cast estimate
@@ -125,8 +125,8 @@ theorem valuationMonotone {P : Type} (F : TensorValuation P)
     (h : DegeneratesWith A e S T) (y : V → P) :
     F.val (mkLabeled S y) ≤ F.val (mkLabeled T y) := by
   rcases isEmpty_or_nonempty V with empty | ⟨⟨o⟩⟩
-  · rw [F.preservesRelation2 S y fun u => empty.elim u,
-        F.preservesRelation2 T y fun u => empty.elim u]
+  · rw [F.constLabel_zero S y fun u => empty.elim u,
+        F.constLabel_zero T y fun u => empty.elim u]
   by_cases hS : S = 0
   · rw [hS, F.zero]
     exact F.nonneg2 _

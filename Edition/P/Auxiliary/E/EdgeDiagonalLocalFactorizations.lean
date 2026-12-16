@@ -1,7 +1,7 @@
 /- Reading edition
-Characterizes integer factorizations through edge diagonals using vertex factors that
-depend only on incident edges, and proves dimension bounds for regrouping edges and taking
-tensor products.
+Relates IntRestricts S (edgeDiagonal en A) to incident-edge-local integer factorizations,
+assuming nonempty A e for the converse. Proves fiber-product edge regrouping and
+EdgeDimensionBound for 0 (nonempty V), 1, monotonicity, and tensor products.
 -/
 
 module
@@ -109,7 +109,7 @@ abbrev EdgeDimensionBound (en : E → Bool → V) (S : (∀ v, X v) → ℚ) (n 
 
 variable [∀ v, Fintype (X v)] {n n' : E → ℕ}
 
-theorem EdgeDimensionBound.topPath [Nonempty V] : EdgeDimensionBound en (0 : (∀ v, X v) → ℚ) n :=
+theorem EdgeDimensionBound.of_zero [Nonempty V] : EdgeDimensionBound en (0 : (∀ v, X v) → ℚ) n :=
   ⟨fun _ _ _ => 0, fun _ => by simp [localApply]⟩
 
 theorem EdgeDimensionBound.one2 : EdgeDimensionBound en (1 : (∀ v, X v) → ℚ) fun _ => 1 :=

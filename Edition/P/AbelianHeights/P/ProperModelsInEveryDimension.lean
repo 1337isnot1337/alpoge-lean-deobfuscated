@@ -58,7 +58,7 @@ theorem proper_models_in_every_dimension (g : ℕ) : ∃ (K : IntermediateField 
         h.abelianProd (projective_model_extends (a := ExistsGoodReductionAbelianVariety.cbrt28Int) hΔ M), p'⟩
   exact ⟨_, inferInstance, A, 𝒩, d, h.lift_through_pullback (.id_horiz _) 𝒩.isPullback.w, p⟩
 
-theorem models_of_group_law_and_reduction (law : UniqueCompatibleGroupLaw) (red : SmoothModelIntegrality) : PointedCurveExistence := fun g =>
+theorem models_of_group_law_and_reduction (law : UniqueCompatibleGroupLaw) (red : SmoothModelIntegrality) : SemistableNeronModelsInEveryDimension := fun g =>
   let ⟨K, _, A, 𝒩, d, n, p⟩ := proper_models_in_every_dimension g
   let ⟨l, h, _⟩ := law K _ A 𝒩 n
   ⟨K, inferInstance, A, 𝒩, d, n, (red K A 𝒩 l p h).2⟩

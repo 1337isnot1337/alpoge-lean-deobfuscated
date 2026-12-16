@@ -23,12 +23,12 @@ section SubmoduleSequence
 variable {M : SubmoduleModel.{u} R} {A B : M.Sub κ} {hBA : B ≤ A}
 
 omit [Fintype ι] in
-theorem quotient_mk_mem_iff_mem_quotientEmbed {S : (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).Sub ι} (x : ι → A.1) :
+theorem quotient_mk_mem_iff_mem_quotientEmbed {S : (SubmoduleModel.subquotientModel A B hBA).Sub ι} (x : ι → A.1) :
     (fun i => Submodule.Quotient.mk (x i)) ∈ S.1 ↔ (fun p : ι × κ => (x p.1).1 p.2) ∈ (quotientEmbed S).1 :=
   ⟨fun h => ⟨fun i => (x i).2, h⟩, fun ⟨_, h⟩ => h⟩
 
 omit [Fintype ι] in
-theorem exists_measurable_rep (y : ι → (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).W) : ∃ x : ι →
+theorem exists_quotient_rep (y : ι → (SubmoduleModel.subquotientModel A B hBA).W) : ∃ x : ι →
     A.1, y = fun i => Submodule.Quotient.mk (x i) := by
   choose x hx using fun i => Submodule.Quotient.mk_surjective _ (y i)
   exact ⟨x, funext fun i => (hx i).symm⟩

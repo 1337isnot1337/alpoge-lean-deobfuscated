@@ -8,7 +8,7 @@ import P.NumberFields.B.BoundedFiltrationAndPartialCopyLaws
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 open ArithmeticCore.E.InfiniteDepthScaling (scaledCoordWeight hasNormalizedWeights)
@@ -92,7 +92,7 @@ def RenamedShearBound : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Typ
 def LocalPairingBoundOfApproxInvariance : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (K : ValueContext A n) (dep : ι → ℕ) (τ : ι → ℝ≥0),
   K.Admissible6 → RectangleRepresentation K dep τ → ∀ (R : boundedProductExpansion K dep τ) (q : Nat.Primes) (m : ℕ), Good R q m → ∀ (T : A.M.F) (ε : ℝ), 0 ≤ ε →
   (∀ l < K.j₀, dist T (R.h l • T) ≤ ε) →
-  Real.log (q : ℕ) * (A.bracket2 q).b T (R.point2 q m) ≤ K.invLogPow 11 * K.J * norm2 T.center2 + (K.Q : ℝ) ^ 10 * K.lam * K.J * ε
+  Real.log (q : ℕ) * (A.bracket2 q).b T (R.point2 q m) ≤ K.invLogPow 11 * K.J * norm2 T.centerByFirstMoment + (K.Q : ℝ) ^ 10 * K.lam * K.J * ε
 def NegLocalValueFunctionalBoundsOfGrowth : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (K : ValueContext A n) (dep : ι → ℕ) (τ : ι → ℝ≥0),
   K.Admissible6 → RectangleRepresentation K dep τ → ∀ (R : boundedProductExpansion K dep τ) (q : Nat.Primes) (m : ℕ), Good R q m →
   K.S.WittWeightAtLeast R.I (fun y => -A.localFiltrationValue q (R.point2 q m) y) (fun l : Fin K.j₀ => R.h l) (K.invLogPow 11 * K.J)

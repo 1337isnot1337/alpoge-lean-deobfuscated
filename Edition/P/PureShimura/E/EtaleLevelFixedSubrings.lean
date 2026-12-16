@@ -51,11 +51,11 @@ theorem exists_right_inverse2 {n : ℕ} {P : matrixSubring2.isChartPlace R N n} 
   simp only [Matrix.mul_apply, of_apply, mul_sub, Finset.sum_sub_distrib, mulVec, dotProduct, one_apply, eq_comm (a := b)]
   split_ifs at k ⊢ <;> linear_combination e - k
 end
-def e721402 (S : Subring W.F) (f : W.F →+* W.F) : S ≃+* S.map f := S.equivMapOfInjective f f.injective
-theorem equivMap_symm_apply {f : W.F →+* W.F} (a : S.map f) : f ((e721402 S f).symm a) = a := congrArg Subtype.val ((e721402 S f).apply_symm_apply a)
+def subringEquivMap (S : Subring W.F) (f : W.F →+* W.F) : S ≃+* S.map f := S.equivMapOfInjective f f.injective
+theorem equivMap_symm_apply {f : W.F →+* W.F} (a : S.map f) : f ((subringEquivMap S f).symm a) = a := congrArg Subtype.val ((subringEquivMap S f).apply_symm_apply a)
 theorem etale_inclusion_of_map_le {f : W.F →+* W.F} {φ : S →+* T} (h : ∀ a, (φ a).1 = f a) (e : S.map f ≤ T) (t : φ.Etale) : (inclusion e).Etale := by
-  rw [show inclusion e = φ.comp (e721402 S f).symm.toRingHom from RingHom.ext fun a => Subtype.ext ((h _).trans (equivMap_symm_apply a)).symm]
-  exact etale_comp4 (.of_bijective (e721402 S f).symm.bijective) t
+  rw [show inclusion e = φ.comp (subringEquivMap S f).symm.toRingHom from RingHom.ext fun a => Subtype.ext ((h _).trans (equivMap_symm_apply a)).symm]
+  exact etale_comp4 (.of_bijective (subringEquivMap S f).symm.bijective) t
 
 theorem sameValue_of_mul_inverse {n : ℕ} {a b c : SquareMatrix n ℤ} (h : sameValueAt M (a * b) 1) (h' : sameValueAt M (b * c) 1) : sameValueAt M a c := by
   have := sameValueAt_trans (sameValueAt_symm (sameValueAt_mul (sameValueAt_refl (A := a)) h')) (mul_assoc a b c ▸ sameValueAt_mul h (sameValueAt_refl (A := c)))
@@ -64,7 +64,7 @@ theorem exists_inverse_mod (h : C.GaloisCompatibleData σ y y' u) (m : 0 < M) : 
   obtain ⟨u', a, b⟩ := C.inv _ _ _ _ h
   obtain ⟨w, -, c⟩ := C.inv _ _ _ _ a
   exact ⟨u', a, b M m, sameValueAt_trans (sameValueAt_mul (sameValueAt_symm (sameValue_of_mul_inverse (c M m) (b M m))) sameValueAt_refl) (c M m)⟩
-theorem exists_translate (sigma_equivariant : transferAcrossDomain) (k : IsBoundedIsogeny D D d α) (h : C.GaloisCompatibleData σ y y' u) (e : M' * d ^ 2 ∣ M) (L : FrobeniusData M') (m : 0 < M) (c : sameValueAt M (u M) 1) :
+theorem exists_translate (sigma_equivariant : transferAcrossDomain) (k : IsBoundedIsogeny D D d α) (h : C.GaloisCompatibleData σ y y' u) (e : M' * d ^ 2 ∣ M) (L : IsPositiveMultipleOfThree M') (m : 0 < M) (c : sameValueAt M (u M) 1) :
     ∃ u', C.GaloisCompatibleData σ (translateWitt α y) (translateWitt α y') u' ∧ IsRationallyIntertwined u u' α α ∧ sameValueAt M' (u' M') 1 := by
   obtain ⟨B, hB⟩ := (absoluteHeight_iff.1 k).2.2.2.2.1
   have := sameValueAt_mul (sameValueAt_refl (A := B)) (sameValueAt_symm (sameValueAt_trans (galoisLink_compatible_of_dvd h m e) (sameValueAt_of_dvd e c)))
@@ -135,11 +135,11 @@ theorem automorphism_fixes_integer_image (h : Invariant2 K σ) (t : W.GroupActio
 theorem S_le_eqLocus (h : Invariant2 K σ) (t : W.GroupAction2 σ u Ψ) : W.S j ≤ Ψ.toRingHom.eqLocus (.id _) :=
   A.S_le_iff.2 ⟨⟨automorphism_fixes_integer_image A h t, t.fx _⟩, (map_inv₀ Ψ _).trans (congrArg _ (map_natCast Ψ N)), (map_inv₀ Ψ _).trans (congrArg _
     (eval_mem_of_coeffs_mem (S := Ψ.toRingHom.eqLocus (.id _)) (automorphism_fixes_integer_image A h t) (t.fx _) _))⟩
-theorem consistent_self (h : Invariant2 K σ) (L : FrobeniusData M) (m : a ∈ W.logT M) (r : a ∈ EtaleCoordinates3 W M σ) : W.HasBoundedDuplicationModel σ M 1 a a := fun y y' u z k c e => by
+theorem consistent_self (h : Invariant2 K σ) (L : IsPositiveMultipleOfThree M) (m : a ∈ W.logT M) (r : a ∈ EtaleCoordinates3 W M σ) : W.HasBoundedDuplicationModel σ M 1 a a := fun y y' u z k c e => by
   obtain ⟨Ψ, t⟩ := A.act σ y y' u h k
   have := (t.lv M L a).2 m y y' u z k sameValueAt_refl e
   rwa [mem_fixedSubring_iff.1 r Ψ y y' u k c t] at this
-theorem mem_fixedSubring_of_duplication (L : FrobeniusData M) (m : a ∈ W.logT M) (r : W.HasBoundedDuplicationModel σ M 1 a a) : a ∈ EtaleCoordinates3 W M σ := mem_fixedSubring_iff.2 fun Ψ y y' u k c t => by
+theorem mem_fixedSubring_of_duplication (L : IsPositiveMultipleOfThree M) (m : a ∈ W.logT M) (r : W.HasBoundedDuplicationModel σ M 1 a a) : a ∈ EtaleCoordinates3 W M σ := mem_fixedSubring_iff.2 fun Ψ y y' u k c t => by
   obtain ⟨b, rfl⟩ := Ψ.surjective a
   refine congrArg Ψ (A.ext' ∅ fun x z z' _ e e' => ?_)
   obtain ⟨x', w, k', c'⟩ := exists_galoisLink_congruent k L.1 L.2 e.1

@@ -255,7 +255,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 
@@ -340,7 +340,7 @@ private theorem nonneg_and_le_two_mul_J_of_size {A : LocalExpansionData} {n : �
 private theorem affine_height_eq_sum2 {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n) {σ : Type} [Fintype σ] (z : σ → ℝ)
     (a : σ × Fin n → ℝ≥0) :
     K.affineHeight2 z a = ∑ i : σ × Fin n, (a i : ℝ) * (((i.2 : ℕ) + 1) * K.S.κ * z i.1) := by
-  simp only [ValueContext.affineHeight2, EffectiveMixedShimuraModelForm.mass2, Fintype.sum_prod_type, Finset.sum_mul]
+  simp only [ValueContext.affineHeight2, GrowthScaleModels.weightedLevelMass, Fintype.sum_prod_type, Finset.sum_mul]
   exact Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun j _ => by ring
 
 theorem bounded_witt_representatives_reduction : BoundedWittRepresentativesReduction := by

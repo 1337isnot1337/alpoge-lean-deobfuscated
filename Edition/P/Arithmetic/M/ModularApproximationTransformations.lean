@@ -9,10 +9,10 @@ open MeasureTheory
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.E.CoordIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 
 theorem prob_or_le_add2 (A B : SampleDomain → Prop) : prob (fun ω => A ω ∨ B ω) ≤ prob A + prob B := by
-  show pairConsistencyIndicator.real {ω | A ω ∨ B ω} ≤ pairConsistencyIndicator.real {ω | A ω} + pairConsistencyIndicator.real {ω | B ω}
+  show uniformProductMeasure.real {ω | A ω ∨ B ω} ≤ uniformProductMeasure.real {ω | A ω} + uniformProductMeasure.real {ω | B ω}
   exact (measureReal_mono (fun ω h => h : {ω | A ω ∨ B ω} ⊆ {ω | A ω} ∪ {ω | B ω})).trans
     (measureReal_union_le _ _)
 

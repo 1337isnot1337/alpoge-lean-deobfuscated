@@ -251,29 +251,29 @@ theorem coordinate_div_last_partial_is_log_form : HypersurfaceResidueLogForms :=
     have : adjusted c = 0 := Subtype.ext h
     rw [this]
     exact q.asIdeal.zero_mem)
-  have hDerivEq : ∀ a c, P.shiftDerivation a (U c) = P.shiftDerivation a (w (σ c)) := by
+  have hDerivEq : ∀ a c, P.basisOfQDerivations a (U c) = P.basisOfQDerivations a (w (σ c)) := by
     intro a c
     by_cases h : chartPoint (σ c) ∈ q.asIdeal <;> simp [U, adjusted, h, chartPoint, Derivation.map_one_eq_zero]
-  have hDerivConst : ∀ a c, P.shiftDerivation a (X.ι c) = 0 := fun a c => derivation_number_field_map_eq_zero _ _ _
-  have hRowSum : ∀ r, ∑ l, (Fin.cons X.z (fun a l => P.shiftDerivation a (X.z l)) : Fin (P.n + 1) → Fin (P.n + 2) → P.K) r l *
+  have hDerivConst : ∀ a c, P.basisOfQDerivations a (X.ι c) = 0 := fun a c => derivation_number_field_map_eq_zero _ _ _
+  have hRowSum : ∀ r, ∑ l, (Fin.cons X.z (fun a l => P.basisOfQDerivations a (X.z l)) : Fin (P.n + 1) → Fin (P.n + 2) → P.K) r l *
       eval₂ X.ι X.z (pderiv l F) = 0 := by
     intro r
     refine Fin.cases ?_ (fun a => ?_) r
     · have h := congrArg (eval₂Hom X.ι X.z) hF.sum_X_mul_pderiv
       simp only [map_sum, map_mul, map_nsmul, coe_eval₂Hom, eval₂_X] at h
       simpa [hFzZero] using h
-    · have h := derivation_eval2 (P.shiftDerivation a) X.ι (hDerivConst a) X.z F
+    · have h := derivation_eval2 (P.basisOfQDerivations a) X.ι (hDerivConst a) X.z F
       rw [hFzZero, map_zero] at h
       simpa [mul_comm] using h.symm
-  have hadj := cofactor_mul_kernel_coord_eq (Fin.cons X.z (fun a l => P.shiftDerivation a (X.z l)))
+  have hadj := cofactor_mul_kernel_coord_eq (Fin.cons X.z (fun a l => P.basisOfQDerivations a (X.z l)))
     (fun l => eval₂ X.ι X.z (pderiv l F)) hRowSum j (Fin.last _)
-  have hDetZRel := det_normalized_derivative_rows X.z (fun a l => P.shiftDerivation a (X.z l)) X.z_zero
+  have hDetZRel := det_normalized_derivative_rows X.z (fun a l => P.basisOfQDerivations a (X.z l)) X.z_zero
     (fun a => by rw [X.z_zero]; exact Derivation.map_one_eq_zero _) (fun a c => X.dual c a)
-  have hDetRel := scaled_derivative_matrix_factorization (Pi.single j 1) X.z w (fun a l => P.shiftDerivation a (X.z l)) (fun a l => P.shiftDerivation a (w l)) c0
-    (fun a => P.shiftDerivation a c0) hzw (fun a l => by rw [hzw l, Derivation.leibniz, smul_eq_mul, smul_eq_mul]; ring)
-  have hDetConst := det_derivative_scaling_matrix c0 (fun a => P.shiftDerivation a c0)
-  obtain ⟨Δ, hΔ⟩ : ∃ Δ, Δ = (Matrix.of fun a c => P.shiftDerivation a (w (σ c))).det := ⟨_, rfl⟩
-  have hMatrixEq : (Matrix.of (Fin.cons (Pi.single j 1) (Fin.cons w fun a l => P.shiftDerivation a (w l)) :
+  have hDetRel := scaled_derivative_matrix_factorization (Pi.single j 1) X.z w (fun a l => P.basisOfQDerivations a (X.z l)) (fun a l => P.basisOfQDerivations a (w l)) c0
+    (fun a => P.basisOfQDerivations a c0) hzw (fun a l => by rw [hzw l, Derivation.leibniz, smul_eq_mul, smul_eq_mul]; ring)
+  have hDetConst := det_derivative_scaling_matrix c0 (fun a => P.basisOfQDerivations a c0)
+  obtain ⟨Δ, hΔ⟩ : ∃ Δ, Δ = (Matrix.of fun a c => P.basisOfQDerivations a (w (σ c))).det := ⟨_, rfl⟩
+  have hMatrixEq : (Matrix.of (Fin.cons (Pi.single j 1) (Fin.cons w fun a l => P.basisOfQDerivations a (w l)) :
       Fin (P.n + 2) → Fin (P.n + 2) → P.K)).det = (-1) ^ (j : ℕ) * ((-1) ^ (preIndex : ℕ) * Δ) := by
     rw [det_cons_single_row, det_of_unit_column _ preIndex, hΔ, mul_one]
     · congr 3

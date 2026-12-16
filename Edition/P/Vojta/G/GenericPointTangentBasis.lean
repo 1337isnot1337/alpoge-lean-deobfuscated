@@ -161,9 +161,9 @@ def pair2 : StatementData.Pair where
     refine Fin.cases ?_ (fun i => ?_) b
     · simp [coordinateTuple]
     · simpa [coordinateTuple] using ((Finite.equivFin (NonzeroCoord f)).symm i).2
-  auxProof := hc.adjoin_coordinate_tuple_eq_top
+  coordinatesGenerateField := hc.adjoin_coordinate_tuple_eq_top
   n := Fintype.card (S.GridBoundary lead)
-  shiftDerivation := hc.tangentBasis
+  basisOfQDerivations := hc.tangentBasis
   r := 1
   g := fun _ => 1
   deg := fun _ => 0

@@ -15,7 +15,7 @@ set_option linter.deprecated false
 
 namespace CanonicalHeights2.P.HomogeneousCoordinateChanges
 open MvPolynomial hiding funext
-open Filter BoundContext E291425 Matrix DerivationHeights
+open Filter BoundContext ArithmeticBackground Matrix DerivationHeights
 noncomputable section
 variable {K L τ : Type} [Field K] [Field L] [Algebra K L] {M : ℕ}
 
@@ -47,7 +47,7 @@ theorem trdeg_eq_succ_of_no_linear_relations {k : Type} [Field k] [IsAlgClosed k
   have x0 : X 0 ∉ I := fun a => X_ne_zero _ (l _ a (isHomogeneous_X _ _))
   replace r : ∀ P, (∀ z : _ → k, z ≠ 0 ∧ I ≤ defectIdeal k z → eval z P = 0) → P ∈ I := fun P a => (Ideal.IsPrime.mem_or_mem ‹_› (r (P * X 0)
     fun z b => (eq_or_ne z 0).elim (fun e => by simp [e]) fun e => by rw [map_mul, a z ⟨e, b⟩, zero_mul])).resolve_right x0
-  have e : IntegralChangeOfBasis.transfer_coefficient_sum_vanishing {z | z ≠ 0 ∧ I ≤ defectIdeal k z} = I :=
+  have e : IntegralChangeOfBasis.coneVanishingIdeal {z | z ≠ 0 ∧ I ≤ defectIdeal k z} = I :=
     le_antisymm (fun P a => r P fun z b => IntegralChangeOfBasis.eval_eq_zero_of_mem_cone_ideal a b) fun P a => IntegralChangeOfBasis.mem_homogeneousVanishing_iff.2 fun z b c => Homogeneous3.ideal_le_smul_of_homogeneous h b.2 c a
   rw [← e]
   refine IntegralChangeOfBasis.dim (fun _ a => a.1) fun ⟨T, t, u⟩ => ?_

@@ -22,14 +22,14 @@ open PartitionModels
 variable {F : Flat} {r : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)} (h : IsLimitRelation F r)
 include h
 
-theorem IsLimitRelation.chain_of_normal (I : Finset BinaryIndex) (x : Bool → PartitionPath BinaryIndex) (hx : ∀ j, (x j).ImportedChain)
-    (hc : PartitionPath.Comparable3 I (x false) (x true)) :
+theorem IsLimitRelation.chain_of_normal (I : Finset BinaryIndex) (x : Bool → PartitionPath BinaryIndex) (hx : ∀ j, (x j).IsPosAdapted)
+    (hc : PartitionPath.ComparableOn I (x false) (x true)) :
     IsGaussianRealizable r (fun j => shift3 (x j)) (fun j => shift3 (x j))
       fun j j' => PartitionPath.quantileInner I (x j) (x j') := by
   have hP : ∀ j, IsAdmissible I (x j) := fun j => ⟨hx j, by cases j; exacts [hc.1, hc.2.1]⟩
   obtain ⟨c, hChain, ξ₁, h₀, h₁⟩ := exists_common_chain_thresholds (hP false) (hP true) hc
   let ξ : Bool → Fin c.q → ℝ := fun j => bif j then ξ₁ else hChain
-  have hL : ∀ j, c.FrobeniusData (x j) (ξ j) := fun j => by cases j; exacts [h₀, h₁]
+  have hL : ∀ j, c.HasLevelThresholds (x j) (ξ j) := fun j => by cases j; exacts [h₀, h₁]
   obtain ⟨n, hR, hn⟩ := exists_chain_realizations c
   refine criterion_of_coordinate_model_limits F n c.e c.entropy_drop_pos hn ξ (fun j => (hL j).nonneg)
     (fun j j' => ((hL j).quantileInner (hL j') (hP j) (hP j')).symm) fun b a m => ?_
@@ -56,7 +56,7 @@ theorem IsLimitRelation.add (I I' : Finset BinaryIndex) (x x' : PartitionPath Bi
   let α : Fin 3 → ℝ := ![1, 0, 1]
   let α' : Fin 3 → ℝ := ![0, 1, 1]
   have hα : ∀ t, 0 ≤ α t ∧ 0 ≤ α' t := by intro t; fin_cases t <;> simp [α, α']
-  have hz : ∀ z, shift3 z 0 = PartitionPath.topPath := fun _ => ite_eq_left le_rfl
+  have hz : ∀ z, shift3 z 0 = PartitionPath.zeroPath := fun _ => ite_eq_left le_rfl
   have hShiftAddEq : ∀ t y, shift3 (![x, x', x.add x'] t) y =
       (shift3 x (y * α t)).add (shift3 x' (y * α' t)) := by
     intro t y; fin_cases t <;> simp [α, α', hz, add_zero2, shift_add2]

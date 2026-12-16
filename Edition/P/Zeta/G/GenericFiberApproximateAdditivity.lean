@@ -44,8 +44,8 @@ private theorem dist_normalize_trunc_le (R : ℕ) (a b : w.A.M.F) :
   linarith
 
 private theorem generated_step_normalize_trunc {J : Finset CoordSlot} {u : w.A.M.F} (R : ℕ)
-    (hu : ∀ t, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 w.A.F J) Unit (u.step t)) (t : ℝ) :
-    SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 w.A.F J) Unit ((LocalModels.normalizeTrunc R u).step t) := by
+    (hu : ∀ t, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted w.A.F J) Unit (u.step t)) (t : ℝ) :
+    SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted w.A.F J) Unit ((LocalModels.normalizeTrunc R u).step t) := by
   rw [(LocalModels.boundedBy_rounded_truncation R u).1 t, FiltrationSteps.normalize_trunc_step]
   split_ifs
   · exact SubmoduleModel.Generated.top Unit
@@ -80,10 +80,10 @@ private theorem generic_fiber_add_bound_of_generated {Γ Δ : Type} [Fintype Γ]
     obtain ⟨v, -, hWitness⟩ := Finset.mem_biUnion.1 hn₂
     exact Finset.disjoint_left.1 (hJ' v) hWitness
       (Finset.mem_sdiff.2 ⟨Finset.mem_union_right _ hn, hJOneAvoidsIPrime n hn⟩)
-  have hw₁ : ∀ v t, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 w.A.F J₁) Unit ((u v).step t) := fun v t =>
+  have hw₁ : ∀ v t, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted w.A.F J₁) Unit ((u v).step t) := fun v t =>
     SubmoduleModel.Generated.mono (fun U hU => SubmoduleModel.Generated.gen (supported_steps_mono (Finset.subset_biUnion_of_mem J (Finset.mem_univ v)) hU))
       (hw v t)
-  have hw₂ : ∀ v t, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 w.A.F J₂) Unit ((u' v).step t) := fun v t =>
+  have hw₂ : ∀ v t, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted w.A.F J₂) Unit ((u' v).step t) := fun v t =>
     SubmoduleModel.Generated.mono (fun U hU => SubmoduleModel.Generated.gen (supported_steps_mono (Finset.subset_biUnion_of_mem J' (Finset.mem_univ v)) hU))
       (hw' v t)
   set z : Fin k → w.A.M.F := fun v => LocalModels.normalizeTrunc R (u v) with hzDef2
@@ -175,10 +175,10 @@ theorem generic_fiber_add_bound_of_primitive {Γ Δ : Type} [Fintype Γ] [Fintyp
   have hfix : ∀ v, Invariant2 (rename2 g₀ X) (g • y' v) := fun v => by
     rw [← hgX]
     exact (hX v).smul g
-  have hint : ∀ v, LocalModels.IsIntegerStep (g • y v) R := fun v => EffectiveMixedShimuraModelForm.FiltrationApproximation.isIntegerStep_modularAction (hy v) g
-  have hint' : ∀ v, LocalModels.IsIntegerStep (g • y' v) R' := fun v => EffectiveMixedShimuraModelForm.FiltrationApproximation.isIntegerStep_modularAction (hy' v) g
+  have hint : ∀ v, LocalModels.IsIntegerStep (g • y v) R := fun v => GrowthScaleModels.FiltrationApproximation.isIntegerStep_modularAction (hy v) g
+  have hint' : ∀ v, LocalModels.IsIntegerStep (g • y' v) R' := fun v => GrowthScaleModels.FiltrationApproximation.isIntegerStep_modularAction (hy' v) g
   have hints : ∀ v, LocalModels.IsIntegerStep (g • (y v ⊞₂ y' v)) (R + R') := fun v =>
-    EffectiveMixedShimuraModelForm.FiltrationApproximation.isIntegerStep_modularAction (hs v) g
+    GrowthScaleModels.FiltrationApproximation.isIntegerStep_modularAction (hs v) g
   have hSmulSum : ∀ v, g • (y v ⊞₂ y' v) = y v ⊞₂ g • y' v := fun v => by
     have h := w.A.toEquivariantModel.actOn_add g (y v) (y' v)
     calc g • (y v ⊞₂ y' v) = g • y v ⊞₂ g • y' v := h

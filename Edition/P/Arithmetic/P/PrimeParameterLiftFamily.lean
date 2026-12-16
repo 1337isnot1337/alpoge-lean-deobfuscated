@@ -72,26 +72,26 @@ theorem provide_lifts : LiftFamily := by
   have hExtendIndependence : IndependentExtension := extend_independence
   have hPrimeParameters : PrimeParameterBounds := prime_parameter_bounds
   have hScaleBounds : ScaleBounds := scale_bounds
-  have hPreBounds : PreTransformBounds := pre_bounds_of_addition pre_addition
+  have hPreBounds : PreTransformBounds := pre_bounds_of_line_decomposition prepend_line_decomposition
   have hBoxAverage : BoxAverageEstimate := box_average_estimate (coordinate_average hIndependentSumSplit extract_constant_term
-      line_average_distance) shifted_box_estimate
+      interpolation_line_split) shifted_box_estimate
   have hEnergyStep : EnergyStep := energy_step choose_samples hPrimeParameters hScaleBounds hBoxAverage
   have hApproximateFixedPoint : ApproximateFixedPoint :=
       find_approximate_fixed_point hPrimeParameters hScaleBounds initialize_box hEnergyStep
   have hRationalApproximation : RationalApproximation := rational_approximation hPrimeParameters hScaleBounds hExtendIndependence
-      (evaluate_independent_input hExtendIndependence)
+      (shiftLevelApproximation_of_independentExtension hExtendIndependence)
   have hInitialColumn : InitialColumn := initial_column hPrimeParameters hScaleBounds hApproximateFixedPoint
-      (initial_box_comparison hIndependentSumSplit) choose_model hRationalApproximation
-    compare_model_to_reference compare_approximation_to_model diagonal_identity
+      (chain_shift_and_lower_bounds hIndependentSumSplit) shift_level_existence hRationalApproximation
+    shift_level_partition_bound compare_approximation_to_model diagonal_identity
   have hIteratedPreEstimate : IteratedPreEstimate :=
-    iterate_pre single_pre_step hPreBounds (preserve_relation_under_pre pre_addition hPreBounds) commute_pre_and_scaling
+    iterate_pre single_pre_step hPreBounds (preserve_relation_under_pre prepend_line_decomposition hPreBounds) commute_pre_and_scaling
   have hSuccessorColumn : SuccessorColumn := successor_column hPrimeParameters hScaleBounds
       (combine_adjacent_models hPrimeParameters hScaleBounds hExtendIndependence preserve_distance_under_projection) hRationalApproximation
-    choose_fourth_term control_fourth_term choose_intermediate_model hIteratedPreEstimate transfer_model_error
-        (scaled_model_estimates hExtendIndependence) choose_model compare_approximation_to_model compare_scaled_model
+    projected_cut_existence projected_cut_comparison choose_intermediate_model hIteratedPreEstimate transfer_approx_shift_invariance
+        (scaled_model_estimates hExtendIndependence) shift_level_existence compare_approximation_to_model compare_scaled_model
   have hDiagonalApproximation : DiagonalApproximation := approximation_on_diagonal hPrimeParameters hScaleBounds compare_scales
   exact @assemble_lifts hPrimeParameters hInitialColumn hSuccessorColumn hDiagonalApproximation half_scale_distance
-      choose_test_family tail_distance level_induction_of_width_params adjacent_level_order line_norm_bounds
+      choose_test_family tail_distance line_family_estimates_of_harmonic_balance adjacent_level_order line_norm_bounds
       parameters_at_each_prime
     approximate_weighted_points reduction_distance control_sum_defect two_point_identities normalized_average_distance
         approximate_weighted_sum approximate_fibre extend_to_larger_size small_size_lifts

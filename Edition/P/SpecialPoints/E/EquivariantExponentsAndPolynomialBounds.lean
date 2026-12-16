@@ -154,7 +154,7 @@ theorem RingBoundProperties.budget (h : RingBoundProperties 1 p) {r : Fin d → 
     (G x a hx)) (by rw [card_fin]; omega), h.mono Q (by omega), h.segmentProfile Q (h.prob fun a => h.prob fun b => h.ite_one (h.sub2 (P _ (he a)) (P _ (he b))) _)⟩
 
 def HasPolynomialEvalBound (c : ℕ) (u : MvPolynomial (Fin d) ℤ) : Prop := ∀ (B : ℕ) (r : Fin d → ℂ), (∀ i, ‖r i‖ ≤ B) → ‖MvPolynomial.aeval r u‖ ≤ (B + 2) ^ c
-theorem o097893 : RingBoundProperties 2 (HasPolynomialEvalBound (d := d)) := by
+theorem ringBoundProperties_evalBound : RingBoundProperties 2 (HasPolynomialEvalBound (d := d)) := by
   have o : ∀ B : ℕ, (2 : ℝ) ≤ B + 2 := fun B => le_add_of_nonneg_left B.cast_nonneg
   have m : ∀ (B : ℕ) {a b : ℕ}, a ≤ b → (B + 2 : ℝ) ^ a ≤ (B + 2) ^ b := fun B _ _ => pow_le_pow_right₀ (one_le_two.trans (o B))
   refine ⟨fun t l B r h => (t B r h).trans (m B l), fun B r _ => by simp, fun B r _ => by simp, fun t B r h => by
@@ -169,7 +169,7 @@ theorem auxiliary_polynomial_bounds (b : ContainsSpecialLinear2 R) (n : d ≤ R)
   have l : A 4 R + 3 * d + 9 ≤ A 6 R := ad b (ad b le_rfl (segmentProfile b (constantLift b (by norm_num)) (standardProductBasis n))) (constantLift b (by norm_num))
   have x : ∀ j : Fin d, HasPolynomialEvalBound 1 (MvPolynomial.X j) := fun j B r h => by
     rw [MvPolynomial.aeval_X, pow_one]; exact (h j).trans (le_add_of_nonneg_right zero_le_two)
-  have u := ((o097893 (d := d)).polynomial3.dependsOn (by norm_num)).budget (r := C ∘ MvPolynomial.X) (fun j => o097893.C (x j)) o097893.X o097893.X he hs l
-  exact ⟨(((o097893 (d := d)).polynomial3.polynomial3.dependsOn le_rfl).budget (r := C ∘ C ∘ MvPolynomial.X) (fun j => o097893.polynomial3.C (o097893.C (x j))) (o097893.polynomial3.C o097893.X) o097893.polynomial3.X he hs l).1,
+  have u := ((ringBoundProperties_evalBound (d := d)).polynomial3.dependsOn (by norm_num)).budget (r := C ∘ MvPolynomial.X) (fun j => ringBoundProperties_evalBound.C (x j)) ringBoundProperties_evalBound.X ringBoundProperties_evalBound.X he hs l
+  exact ⟨(((ringBoundProperties_evalBound (d := d)).polynomial3.polynomial3.dependsOn le_rfl).budget (r := C ∘ C ∘ MvPolynomial.X) (fun j => ringBoundProperties_evalBound.polynomial3.C (ringBoundProperties_evalBound.C (x j))) (ringBoundProperties_evalBound.polynomial3.C ringBoundProperties_evalBound.X) ringBoundProperties_evalBound.polynomial3.X he hs l).1,
     u.2.1, u.2.2.1⟩
 end PureShimuraBounds2.EffectiveBounds3.EquivariantExponentBounds

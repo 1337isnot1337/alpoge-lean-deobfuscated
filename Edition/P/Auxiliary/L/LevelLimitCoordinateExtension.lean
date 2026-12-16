@@ -32,7 +32,7 @@ theorem IsLevelLimit.agree_on_supported_paths {r₀ : TaggedMatrixRank (Partitio
     exact eqv_up (eqv_symm (reflected_path_index_eqv (ha i) z)) _
 
 theorem IsLevelLimit.row_le_of_nonpos_score (hF : F.PositivelyHomogeneous) (h : IsLevelLimit F F' I r) (p : PositivePathParameter I) :
-    r.RowDominatedBy (.inr p) (pathIndex I PartitionPath.topPath) :=
+    r.RowDominatedBy (.inr p) (pathIndex I PartitionPath.zeroPath) :=
   ConvergesToForm.row_le_of_nonpos_score F one_pos @h level_family_radius_tendsto_zero (.of_forall fun z => (level_top_eqv_identity z).2) (eventually_parameter_value_nonpos hF p)
 
 theorem IsLevelLimit.tendsto_parameter_path_pair (h : IsLevelLimit F F' I r) (p : PositivePathParameter I) (hx : IsAdmissible I x) :
@@ -50,7 +50,7 @@ theorem eventually_lt_rpow_one_add_recip {ϑ p : ℝ} (hp : p < ϑ) :
 
 theorem IsLevelLimit.target (hF : F.PositivelyHomogeneous) (h : IsLevelLimit F F' I r) (hx : IsAdmissible I x)
     (hσ : 0 < quantileNorm I x) (hWitness : GaussianMomentLimits F I x) (b : ℝ) :
-    UpperCut r (pathIndex I PartitionPath.topPath) (fun y => pathIndex I (shift3 x y)) (quantileNorm I x) b
+    UpperCut r (pathIndex I PartitionPath.zeroPath) (fun y => pathIndex I (shift3 x y)) (quantileNorm I x) b
       (parameterIndex I x b) := by
   rw [parameter_index_of_pos hx hσ]
   constructor
@@ -78,7 +78,7 @@ def optionalReflectedFamily (F : Flat) (I : Finset BinaryIndex) : Option (Positi
   | none, _ => Compatibility.basis2 _
   | some p, σ => (parameterFamily F I p σ).reflect2
 
-def optionalLevelIndex (I : Finset BinaryIndex) (o : Option (PositivePathParameter I)) : LevelIndex I := o.elim (pathIndex I PartitionPath.topPath) .inr
+def optionalLevelIndex (I : Finset BinaryIndex) (o : Option (PositivePathParameter I)) : LevelIndex I := o.elim (pathIndex I PartitionPath.zeroPath) .inr
 
 theorem eventually_nonempty_balanced_words (I : Finset BinaryIndex) :
     ∀ᶠ σ in (tripleUltrafilter : Filter TripleIndex), Nonempty (CMFieldProperties2 I σ.2.2) :=
@@ -112,24 +112,24 @@ theorem reflected_optional_index_eqv (c : Option (PositivePathParameter I)) (z :
   | some p => rw [scaledSeq, optionalReflectedFamily, ← reflect_scale]; exact eqv_refl _
 
 private theorem IsLevelLimit.rel_base (hm : IsVerticalReflection F F') (hF' : F'.PositivelyHomogeneous) (h : IsLevelLimit F F' I r)
-    (p : PositivePathParameter I) : r.ColumnDominatedBy (.inr p) (pathIndex I PartitionPath.topPath) :=
+    (p : PositivePathParameter I) : r.ColumnDominatedBy (.inr p) (pathIndex I PartitionPath.zeroPath) :=
   OrderedMatrixRank.RowDominatedBy.column_le_of_reflected_row_le (IsLevelLimit.row_le_of_nonpos_score hF' (IsLevelLimit.reflect2 hm @h) p)
 
 theorem IsLevelLimit.identity_columns_formula (hm : IsVerticalReflection F F') (hF : F.PositivelyHomogeneous) (hF' : F'.PositivelyHomogeneous)
     (h : IsLevelLimit F F' I r) {ι ρ : Type} [Fintype ι] [Fintype ρ] [DecidableEq ρ]
     (a : ι → LevelIndex I) (v : Matrix ρ ι ℚ) {c : ℝ} (hc : 0 ≤ c) (ha : ∀ i, ∃ o, optionalLevelIndex I o = a i) :
-    (r.N (fun _ : ρ => ⟨pathIndex I PartitionPath.topPath, 0⟩)
-        (Sum.elim (fun i => ⟨a i, c⟩) fun _ : ρ => ⟨pathIndex I PartitionPath.topPath, 0⟩)
+    (r.N (fun _ : ρ => ⟨pathIndex I PartitionPath.zeroPath, 0⟩)
+        (Sum.elim (fun i => ⟨a i, c⟩) fun _ : ρ => ⟨pathIndex I PartitionPath.zeroPath, 0⟩)
         (Matrix.fromCols v 1) : ℝ) =
-      (Real.exp c - 1) * r.N (fun _ : ρ => ⟨pathIndex I PartitionPath.topPath, 0⟩) (fun i => ⟨a i, 0⟩) v
+      (Real.exp c - 1) * r.N (fun _ : ρ => ⟨pathIndex I PartitionPath.zeroPath, 0⟩) (fun i => ⟨a i, 0⟩) v
         + Fintype.card ρ := by
   choose o ho using ha
   obtain rfl : a = fun i => optionalLevelIndex I (o i) := funext fun i => (ho i).symm
   let r' : TaggedMatrixRank (Option (PositivePathParameter I)) Unit :=
-    r.pull (Tag.mapLattice (optionalLevelIndex I)) (Tag.mapLattice fun _ => pathIndex I PartitionPath.topPath)
+    r.pull (Tag.mapLattice (optionalLevelIndex I)) (Tag.mapLattice fun _ => pathIndex I PartitionPath.zeroPath)
   have hrk : ConvergesToForm F (A := fun z : ℕ × TripleIndex => CMFieldProperties2 I z.2.2.2) levelUltrafilter 1
       (scaledSeq (optionalReflectedFamily F' I)) (fun _ _ => Compatibility.basis2 _) r' :=
-    ConvergesToForm.congr F one_pos (ConvergesToForm.pull F @h (optionalLevelIndex I) fun _ : Unit => pathIndex I PartitionPath.topPath)
+    ConvergesToForm.congr F one_pos (ConvergesToForm.pull F @h (optionalLevelIndex I) fun _ : Unit => pathIndex I PartitionPath.zeroPath)
       (fun c => .of_forall (reflected_optional_index_eqv c)) fun _ => .of_forall level_top_eqv_identity
   have below : ∀ c, r'.ColumnDominatedBy c none := by
     rintro (_ | p) ι κ _ _ b a m t
@@ -161,7 +161,7 @@ theorem identity_rows_of_reflected_columns {C R κ ρ : Type} [Fintype κ] [Fint
   simpa only [Function.comp_def, Tag.neg2, neg_zero] using h
 
 theorem exists_optional_level_index {c : LevelIndex I} {g : ℝ → ℝ}
-    (h : c = pathIndex I PartitionPath.topPath ∨ ∃ x b, IsAdmissible I x ∧ 0 < quantileNorm I x ∧ c = parameterIndex I x (g b)) :
+    (h : c = pathIndex I PartitionPath.zeroPath ∨ ∃ x b, IsAdmissible I x ∧ 0 < quantileNorm I x ∧ c = parameterIndex I x (g b)) :
     ∃ o, optionalLevelIndex I o = c := by
   obtain rfl | ⟨x, b, hx, hσ, rfl⟩ := h
   · exact ⟨none, rfl⟩
@@ -178,13 +178,13 @@ variable {r₀ : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath Bin
 include S h
 
 theorem ComparisonData.lineDiagonalTensor (x : PartitionPath BinaryIndex) (b : ℝ) (hx : IsAdmissible I x) (hσ : 0 < quantileNorm I x) :
-    LowerCut r (pathIndex I PartitionPath.topPath) (fun y => pathIndex I (shift3 x y)) (quantileNorm I x) b
+    LowerCut r (pathIndex I PartitionPath.zeroPath) (fun y => pathIndex I (shift3 x y)) (quantileNorm I x) b
       (parameterIndex I x (-b)) :=
   of_neg hσ <| IsLevelLimit.target S.admissible4 (IsLevelLimit.reflect2 S.mirror @h) hx hσ
     (mirror_path_limits S.mirror S.isLimit2 S.anchorPoint hx) (-b)
 
 theorem ComparisonData.target (x : PartitionPath BinaryIndex) (b : ℝ) (hx : IsAdmissible I x) (hσ : 0 < quantileNorm I x) :
-    UpperCut r (pathIndex I PartitionPath.topPath) (fun y => pathIndex I (shift3 x y)) (quantileNorm I x) b (parameterIndex I x b) :=
+    UpperCut r (pathIndex I PartitionPath.zeroPath) (fun y => pathIndex I (shift3 x y)) (quantileNorm I x) b (parameterIndex I x b) :=
   IsLevelLimit.target S.of_le_const_level @h hx hσ (path_limits_of_matrix_laws S.isLimit2 S.anchorPoint hx) b
 
 omit S h in

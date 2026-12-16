@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs translation invariant representations of loss weights and signed products, then
-converts families of local monomials into integer families with explicit size and advice
-bounds.
+Uses signed prefix weights to remove signed monomial relations. Given H r = H 0
+= h₀ 2^T + 1 and width bounds, an integer family with advice α + T computes 2^(H
+0) times the frame evaluation of X₀^(H 0) Φ.
 -/
 
 module
@@ -35,15 +35,15 @@ lemma exists_loss_weight_rep (hH : H r = H 0) (h0 : H 0 = h₀ * 2 ^ T + 1) (hw 
   have small : ∀ n : BinaryVector T → C → ℕ, (∀ g c, n g c ≤ m) → ∀ j, prefixTotal vr n j < 2 ^ w := fun n hn j =>
     (prefix_total_le vr hn j).trans_lt (by simpa using hm)
   let off := prefixTotal vr fun (_ : BinaryVector T) _ => D
-  have hRightProjection := invariant_size_binary_prefix_totals (T := T) (ι := ι ⊕ B) vr (o := fun x j i => x (.inr (j, i)))
+  have hPrefixTotals := invariant_size_binary_prefix_totals (T := T) (ι := ι ⊕ B) vr (o := fun x j i => x (.inr (j, i)))
     (fun c i => (hy c i).reindex2 Sum.inl) fun _ _ => DependsOnOneCoord.coord3 _
-  have hFinFamily := invariant_size_forall_rows (T := T) (indicator_forall fun j : Fin (r + 1) =>
+  have hPrefixBounds := invariant_size_forall_rows (T := T) (indicator_forall fun j : Fin (r + 1) =>
     auxiliary_space_binary_interval (ι := ι ⊕ B) (a := fun x i => x (.inr (j, i))) (fun _ =>
         DependsOnOneCoord.coord3 _) (H 0) (off j) (H j))
   obtain ⟨Θ, hΘ, e⟩ := exists_invariant_difference_power (ι := ι ⊕ B) (a := fun x i => x (.inr (.last r,
       i))) (fun _ => DependsOnOneCoord.coord3 _)
     (fun i => (hd i).reindex2 Sum.inl) h₀ (small _ (fun _ _ => hD) (.last r))
-  refine ⟨_, local_rules.mono (translated_sum_aux (translated_mul hRightProjection (translated_mul hFinFamily hΘ))) ?_, fun x hx hy => ?_⟩
+  refine ⟨_, local_rules.mono (translated_sum_aux (translated_mul hPrefixTotals (translated_mul hPrefixBounds hΘ))) ?_, fun x hx hy => ?_⟩
   · simp only [B, Fintype.card_prod, Fintype.card_fin]
     nlinarith [Nat.zero_le (r * w), Nat.zero_le (r * T), Nat.zero_le (r * T * w), Nat.zero_le (T * w),
       Nat.zero_le (r * r), Nat.zero_le (r * r * w), Nat.zero_le (card C * (v + 1))]
@@ -69,8 +69,8 @@ structure SignedClauseFamily (C R : Type) (r v m : ℕ) where
   sg : C → (R → F) → SignType
   nb : C → (R → F) → Fin v → F
   signSize : ∀ c, hasPlainSizeBound 1 fun x => (sg c x : LaurentPoly)
-  neighborIndicatorSize : ∀ c k, hasPlainSizeBound 1 fun x : R ⊕ Unit → F => indicator2 (x (.inr ()) = nb c (fun t => x (.inl t)) k)
-  neighborBound : ∀ c x, binaryEncode (nb c x) ≤ m
+  bitsIndicatorSize : ∀ c k, hasPlainSizeBound 1 fun x : R ⊕ Unit → F => indicator2 (x (.inr ()) = nb c (fun t => x (.inl t)) k)
+  bitsEncodeBound : ∀ c x, binaryEncode (nb c x) ≤ m
 
 lemma exists_signed_loss_weight_rep (hH : H r = H 0) (h0 : H 0 = h₀ * 2 ^ T + 1) (hw : 0 < w) (hm : 2 ^ T * (card C * m) < 2 ^ w)
     (hD : D ≤ m) (K : SignedClauseFamily C R (r + 1) v m) (arg : C → R → BinaryVector T × ι) (ad : Fin T → ι) :
@@ -79,13 +79,13 @@ lemma exists_signed_loss_weight_rep (hH : H r = H 0) (h0 : H 0 = h₀ * 2 ^ T + 
       ∀ x, (∀ g i, x g (ad i) = g i) →
         Θ x = (((∏ g, ∏ c, (K.sg c fun t => x (g + (arg c t).1) (arg c t).2 : ℤ)) *
           prefixWeight2 H D K.var fun g c => binaryEncode (K.nb c fun t => x (g + (arg c t).1) (arg c t).2) : ℤ) : LaurentPoly) := by
-  have hLiftArgs := translated_product_of_local (prod_uniform fun c => reindex_vars (K.signSize c).lift (arg c))
-  have hPairFamily := invariant_size_forall_translates (indicator_forall fun p : C × Fin v => reindex_vars (κ :=
+  have hSignProd := translated_product_of_local (prod_uniform fun c => reindex_vars (K.signSize c).lift (arg c))
+  have hBitIndicators := invariant_size_forall_translates (indicator_forall fun p : C × Fin v => reindex_vars (κ :=
       BinaryVector T × (ι ⊕ C × Fin v))
-    (K.neighborIndicatorSize p.1 p.2).lift (Sum.elim (fun t => ((arg p.1 t).1, .inl (arg p.1 t).2)) fun _ => (0, .inr p)))
+    (K.bitsIndicatorSize p.1 p.2).lift (Sum.elim (fun t => ((arg p.1 t).1, .inl (arg p.1 t).2)) fun _ => (0, .inr p)))
   obtain ⟨Θ, hΘ, e⟩ := exists_loss_weight_rep (ι := ι ⊕ C × Fin v) hH h0 hw hm hD K.var (y := fun x c i => x (.inr (c, i)))
     (ad := fun x i => x (.inl (ad i))) (fun _ _ => DependsOnOneCoord.coord3 _) fun _ => DependsOnOneCoord.coord3 _
-  refine ⟨_, local_rules.mono (translated_mul hLiftArgs (translated_sum_aux (translated_mul hPairFamily hΘ))) ?_, fun x hx => ?_⟩
+  refine ⟨_, local_rules.mono (translated_mul hSignProd (translated_sum_aux (translated_mul hBitIndicators hΘ))) ?_, fun x hx => ?_⟩
   · simp only [Fintype.card_prod, Fintype.card_fin]
     nlinarith [Nat.zero_le ((r + 1) * (T + r + 5) * (w + 1))]
   let b₀ : BinaryVector T → C × Fin v → F := fun g p => K.nb p.1 (fun t => x (g + (arg p.1 t).1) (arg p.1 t).2) p.2
@@ -95,12 +95,12 @@ lemma exists_signed_loss_weight_rep (hH : H r = H 0) (h0 : H 0 = h₀ * 2 ^ T + 
   push_cast
   refine congrArg₂ (· * ·) (by simp) ?_
   refine (sum_congr rfl fun b _ => congrArg (· * _) (bool_indicator_congr (hExtIff b))).trans ((sum_indicator_eq_mul_right _ _).trans ?_)
-  exact e _ (fun g => funext (hx g)) fun g c => K.neighborBound c fun t => x (g + (arg c t).1) (arg c t).2
+  exact e _ (fun g => funext (hx g)) fun g c => K.bitsEncodeBound c fun t => x (g + (arg c t).1) (arg c t).2
 
 omit [Val] [Fintype C] in
 def SignedClauseFamily.comap2 {C' : Type} (K : SignedClauseFamily C R r v m) (f : C' → C) : SignedClauseFamily C' R r v m :=
-  ⟨fun c => K.var (f c), fun c => K.sg (f c), fun c => K.nb (f c), fun _ => K.signSize _, fun _ => K.neighborIndicatorSize _,
-    fun _ => K.neighborBound _⟩
+  ⟨fun c => K.var (f c), fun c => K.sg (f c), fun c => K.nb (f c), fun _ => K.signSize _, fun _ => K.bitsIndicatorSize _,
+    fun _ => K.bitsEncodeBound _⟩
 
 omit [Val] in
 theorem exists_integer_family_with_advice {V : Val} {s α : ℕ} {I : Type} {Φ : I → (BinaryVector T → ι → F) → LaurentPoly} (hH : H r = H 0)
@@ -114,7 +114,7 @@ theorem exists_integer_family_with_advice {V : Val} {s α : ℕ} {I : Type} {Φ 
   let _ := Val.empty2
   obtain ⟨E, _, Θ, d, hE, ⟨A, C, _, _, arg, rel, hA, hC, hΘ⟩, hΦ⟩ := h
   let em : (E ⊕ ι) ⊕ A → ((E ⊕ Fin T) ⊕ ι) ⊕ A := Sum.map (Sum.map .inl id) id
-  obtain ⟨relationWitness, hRelationWitness, e⟩ := exists_signed_loss_weight_rep hH h0 hw (lt_of_le_of_lt
+  obtain ⟨signedWeightRep, hSignedWeightRep, e⟩ := exists_signed_loss_weight_rep hH h0 hw (lt_of_le_of_lt
       (by gcongr) hm) hD (K.comap2 rel)
     (fun c t => ((arg c t).1, em (arg c t).2)) fun i => .inl (.inl (.inr i))
   let z : I → (BinaryVector T → ι → F) → (BinaryVector T → A → F) → BinaryVector T → C → @RelationInput V → F := fun i x u g c t =>
@@ -122,7 +122,7 @@ theorem exists_integer_family_with_advice {V : Val} {s α : ℕ} {I : Type} {Φ 
   refine ⟨fun i x => ∑ u, (∏ g, ∏ c, (K.sg (rel c) (z i x u g c) : ℤ)) *
     prefixWeight2 H D (fun c => K.var (rel c)) fun g c => binaryEncode (K.nb (rel c) (z i x u g c)),
     ⟨E ⊕ Fin T, inferInstance, _, fun i g => Sum.elim (d i g) g, by simpa using hE,
-      local_rules.mono (translated_sum_aux hRelationWitness) ?_, fun i x => ?_⟩, fun i x => ?_⟩
+      local_rules.mono (translated_sum_aux hSignedWeightRep) ?_, fun i x => ?_⟩, fun i x => ?_⟩
   · have := Nat.mul_le_mul_right (v + 1) hC
     have : s ≤ s * (v + 1) := Nat.le_mul_of_pos_right s v.succ_pos
     omega
@@ -136,7 +136,7 @@ theorem exists_integer_family_with_advice {V : Val} {s α : ℕ} {I : Type} {Φ 
   · rw [← hΦ, hΘ, mul_sum, frameEval, weightedEval_sum, mul_sum, Int.cast_sum]
     refine sum_congr rfl fun u _ => ?_
     simp only [hK]
-    exact (scaled_monomial_count_eq_loss_weight hH _ _ _).symm
+    exact (scaled_frameEval_prod_eq_prefixWeight hH _ _ _).symm
 
 end
 end AuxiliaryTheory.SignedSumProduct.AdjointCharts2

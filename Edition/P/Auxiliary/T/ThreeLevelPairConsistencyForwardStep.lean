@@ -1,6 +1,6 @@
 /- Reading edition
-Combines weight estimates, coordinate reindexing and bounded local products to obtain a
-three-level forward step for a box representing pair consistency.
+Under HasTwoStageTransfer, flatness, size bounds, and a filtered level i+3 box for
+flaggedConsistencyProduct, builds a level i box using weight and kernel bounds.
 -/
 
 module
@@ -24,7 +24,7 @@ lemma weight_prod_eq_sum_weights {A B : Type} [Fintype A] [Fintype B] (a : A × 
 
 lemma box_mono_of_depth_eq [Val] {T : ℕ} {ι : Type} [Fintype ι] {Frame2 : Frame} {h i : ℕ} {p q : BoxBudget}
     {f : (BinaryVector T → ι → F) → LaurentPoly}
-    (H : Box Frame2 h i p f) (e : p.f670928 = q.f670928) (h1 : p.cm ≤ q.cm) (h2 : p.s ≤ q.s) (h3 : p.α ≤ q.α) (h4 : p.S ≤ q.S) :
+    (H : Box Frame2 h i p f) (e : p.span = q.span) (h1 : p.cm ≤ q.cm) (h2 : p.s ≤ q.s) (h3 : p.α ≤ q.α) (h4 : p.S ≤ q.S) :
     Box Frame2 h i q f := by
   obtain ⟨S, _, B, a, b, c, d⟩ := H
   have := Nat.mul_le_mul_right (2 ^ T) h1
@@ -54,7 +54,7 @@ def reassocAssignment (z : X → F) (a : A₁ ⊕ A₂ → F) : (X ⊕ A₁) ⊕
   Sum.elim (Sum.elim z fun j => a (.inl j)) fun j => a (.inr j)
 def copyInputIndex (e : Q → X → Y) (q : Q) : (X ⊕ A₁) ⊕ A₂ → Y ⊕ Q × (A₁ ⊕ A₂) :=
   Sum.elim (Sum.elim (fun v => .inl (e q v)) fun j => .inr (q, .inl j)) fun j => .inr (q, .inr j)
-lemma copy_input_eq_interval_model (e : Q → X → Y) (q : Q) (y : Y → F) (u : Q × (A₁ ⊕ A₂) → F) :
+lemma copyInputIndex_eq_reassocAssignment (e : Q → X → Y) (q : Q) (y : Y → F) (u : Q × (A₁ ⊕ A₂) → F) :
     (fun v => Sum.elim y u (copyInputIndex e q v)) = reassocAssignment (fun v => y (e q v)) fun j => u (q, j) :=
   funext fun v => by rcases v with (_ | _) | _ <;> rfl
 
@@ -74,10 +74,10 @@ lemma bounded_flag_product_size_with_advice [Val] [Fintype Q] {TriBits : Type} [
       fun x : BinaryVector T → Y ⊕ Q × (A₁ ⊕ A₂) → F => indicator2 (Control fl σ fun (t : BinaryVector T × Q) j =>
           x t.1 (.inr (t.2, j))) *
         ∏ t : BinaryVector T × Q, paddedTensor fun v => x t.1 (copyInputIndex e t.2 v) := by
-  refine ((hasFamilySizeWithAdvice.abelianProd fun c : Bool × Bool => hasFamilySizeWithAdvice.of_dist_le2
+  refine ((hasFamilySizeWithAdvice.prod_families fun c : Bool × Bool => hasFamilySizeWithAdvice.of_translationInvariant
       (weight_sum_le_local (ι := Y ⊕ Q × (A₁ ⊕ A₂))
     (a := fun x (p : Q × TriBits) => x (.inr (p.1, fl c p.2))) (fun _ => .coord3 _) σ hT)).mul
-    (hasFamilySizeWithAdvice.compare_of_coordinate_dependence (prod_uniform fun q =>
+    (hasFamilySizeWithAdvice.prod_of_hasSizeBound (prod_uniform fun q =>
         reindex_vars h (copyInputIndex e q)))).mono (by simp) (by simp) fun _ x => ?_
   simp only [prod_boolIndicator, Control, weight_prod_eq_sum_weights, Fintype.sum_prod_type, Fintype.prod_prod_type]
 
@@ -95,39 +95,39 @@ theorem pair_consistency_forward_step [Val] {Frame2 : Frame} {h i x w s C E N k 
     (hE : 1 ≤ E) (hw : E * (τ + 1) ≤ w) (hT : W * (E * N) ≤ 2 ^ T) (hp : p.AdmissibleScale h (2 ^ T * W * (E * N)) σ)
     (hσ : 8 * (x + 2) * σ ≤ 2 ^ T * W * N) (hΔ : Frame2.Δ ≤ 2 ^ T * W * N * w)
     (hm : W * (E * N * w + E * N * (s + w) + E * N * (p.m + 2)) ≤ m)
-    (restrictSelectorSlots : ∀ (J' : Type) [Fintype J'], card J' ≤ 100 * (x + 2) ^ 2 * N →
+    (hNextLevelBox : ∀ (J' : Type) [Fintype J'], card J' ≤ 100 * (x + 2) ^ 2 * N →
       ∃ Good : (BinaryVector T × Q × J' → F) → Prop, (∀ S, wt S ≤ 64 * N * W * 2 ^ T → Good S) ∧
         Box Frame2 h (i + 3) p' fun y : BinaryVector T → Q × J' × ((Bool ⊕ Fin (τ + C)) ⊕ Fin w) → F =>
           indicator2 (Good fun r => y r.1 (r.2.1, r.2.2, .inl (.inl true))) * flaggedConsistencyProduct y) :
     Box Frame2 h i (⟨3, m + W * (E * N * w), 4 * (10 ^ 5 * (W * (E * N) + (T + 1) ^ 2)) + W * (E * N * (s + w)) +
       W * (E * N * w), 0, W * (N * (x * w))⟩ + p') (flaggedConsistencyProduct (T := T) (Q := Q) (J :=
           J) (CodeBit := CodeBit) (Kv := BlockCoordinate x w)) := by
-  obtain ⟨A₁, A₂, J', TriBits, hPlaneNorm, _, _, _, _, _, F₁, paddedTensor, r, f₁, f₂, nm, hCardBound, hSizeBound,
-      cF, cN, hL, hLogN, hr, E₁, E₂, hnm, hEstimate⟩ :=
+  obtain ⟨A₁, A₂, J', TriBits, AuxVar, _, _, _, _, _, F₁, paddedTensor, r, f₁, f₂, nm, hCardBound, hSizeBound,
+      cF, cN, hL, hPaddedNorm, hr, E₁, E₂, hnm, hEstimate⟩ :=
     HI J CodeBit N k τ hIndexJ hN hK hk ((Nat.mul_le_mul_right _ hC).trans hw)
-  obtain ⟨Good, hG, hB⟩ := restrictSelectorSlots J' hSizeBound
-  choose b hb frame_nonzero using hEstimate
+  obtain ⟨Good, hG, hB⟩ := hNextLevelBox J' hSizeBound
+  choose b hb hbOfNz using hEstimate
   have hCNLe : C * N ≤ E * N := Nat.mul_le_mul_right _ hC
   have hCardLe : card (A₁ ⊕ A₂) ≤ E * N * w := by simpa using hCardBound.trans (Nat.mul_le_mul_right _ hCNLe)
   have cs : C * N * (s + w) ≤ E * N * (s + w) := Nat.mul_le_mul_right _ hCNLe
   have hCardLeftProd : card (BinaryVector T × Q) ≤ 2 ^ T * W := by simpa using hQ
   have hCardRightProd : card (Q × TriBits) ≤ W * (E * N) := by simpa using Nat.mul_le_mul hQ (cF.trans hCNLe)
   have hPaddedBound : ∀ z, VarsInRange 0 (i + 2) (paddedTensor z * pairConsistencyIndicator (r z)) ∧
-      norm2 Frame2.D (paddedTensor z * pairConsistencyIndicator (r z)) ≤ 2 ^ (E * N * (s + w)) := fun z =>
-    ⟨((hLogN z).1.mono (by omega) le_rfl).mul (IsSign.indicator2 _).f670928, norm_mul_le2.trans ((mul_le_of_le_one_right
-      (normOf_nonneg _ _) (norm_indicator_le_one _)).trans ((hLogN z).2.trans (pow_le_pow_right₀ one_le_two cs)))⟩
+      weightedCoeffNorm Frame2.D (paddedTensor z * pairConsistencyIndicator (r z)) ≤ 2 ^ (E * N * (s + w)) := fun z =>
+    ⟨((hPaddedNorm z).1.mono (by omega) le_rfl).mul (IsSign.indicator2 _).varsInRange, norm_mul_le2.trans ((mul_le_of_le_one_right
+      (normOf_nonneg _ _) (norm_indicator_le_one _)).trans ((hPaddedNorm z).2.trans (pow_le_pow_right₀ one_le_two cs)))⟩
   let fl : Bool × Bool → TriBits → A₁ ⊕ A₂ := fun c j => cond c.1 (.inr (f₂ c.2 j)) (.inl (f₁ c.2 j))
   refine box_mono_of_depth_eq (Box.of_auxiliary_sum (m := m) (e := 3) _ (fun y p => r (fun v =>
       y (copyInputIndex copyIndex p.1 v)) p.2) (fun p => (hr p.2).reindex2 _)
     (bounded_flag_product_size_with_advice hL copyIndex fl σ (hCardRightProd.trans hT)) (fun y =>
         ⟨?_, ?_⟩) (fun c hc => ?_) hB) rfl ?_ ?_ le_rfl ?_
   · refine norm_mul_le2.trans ((mul_le_of_le_one_left (normOf_nonneg _ _) (norm_indicator_le_one _)).trans ?_)
-    refine (norm_prod_le _ _).trans ((prod_le_prod₀ (fun _ _ => normOf_nonneg _ _) fun _ _ => (hLogN _).2).trans ?_)
+    refine (norm_prod_le _ _).trans ((prod_le_prod₀ (fun _ _ => normOf_nonneg _ _) fun _ _ => (hPaddedNorm _).2).trans ?_)
     rw [prod_const, card_univ, ← pow_mul]
     refine pow_le_pow_right₀ one_le_two ((Nat.mul_le_mul cs hCardLeftProd).trans ?_)
     rw [mul_comm (2 ^ T), ← mul_assoc, mul_comm _ W]
     exact Nat.mul_le_mul_right _ (le_trans (Nat.mul_le_mul_left _ (by omega)) hm)
-  · exact (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun _ _ => (hLogN _).1.mono (by omega) (by omega))
+  · exact (IsSign.indicator2 _).varsInRange.mul (VarsInRange.finset_prod fun _ _ => (hPaddedNorm _).1.mono (by omega) (by omega))
   · have hc' : c + card (BinaryVector T × Q) * (E * N * w + E * N * (s + w) + E * N * (p.m + 2)) + Frame2.s ≤ h := by
       refine le_trans (Nat.add_le_add_right (Nat.add_le_add_left ((Nat.mul_le_mul_right _ hCardLeftProd).trans ?_) _) _) hc
       rw [mul_assoc, mul_comm]
@@ -142,7 +142,7 @@ theorem pair_consistency_forward_step [Val] {Frame2 : Frame} {h i x w s C E N k 
       (m' := E * N * w) (by rw [card_function_eq_pow, ZMod.card]; exact Nat.pow_le_pow_right two_pos hCardLe)
       (by rw [mul_add] at hc'; omega) (fun ν c => (hb ν c).congr fun z => sum_sum_elim _) (fun _ y => Control fl σ y)
       (fun z y => Good fun t => r (reassocAssignment (z (t.1, t.2.1)) (y (t.1, t.2.1))) (t.2.2, .inl (.inl true)))
-      (fun z y z' y' e => ⟨fun H c => ?_, fun H => ?_⟩) fun z y zAlt yAlt nz => ?_
+      (fun z y z' y' e => ⟨fun H c => ?_, fun H => ?_⟩) fun z y hControl hNotGood nz => ?_
     · refine (R₁.trans (R₂.congr (fun z a a' => ?_) fun _ _ _ => rfl)).congr (fun z a a' => pair_indicator_mul_eq_prod_copies ..)
         fun z a a' => ?_
       · rw [sum_assignments_sum_type]
@@ -151,19 +151,19 @@ theorem pair_consistency_forward_step [Val] {Frame2 : Frame} {h i x w s C E N k 
         rfl
       · rw [← sum_reindex_curried_copies]
         refine sum_congr rfl fun u _ => ?_
-        simp only [flaggedConsistencyProduct, copy_input_eq_interval_model, prod_mul_distrib, ← indicator_mul, Fintype.prod_prod_type]
+        simp only [flaggedConsistencyProduct, copyInputIndex_eq_reassocAssignment, prod_mul_distrib, ← indicator_mul, Fintype.prod_prod_type]
         exact mul_mul_mul_comm ..
     · refine le_trans (sum_le_sum fun t _ => le_of_eq (congrArg wt (funext fun j => ?_))) (H c)
       rcases c with ⟨_ | _, c⟩
       exacts [((hnm _ _ (e t)).2 c j).1.symm, ((hnm _ _ (e t)).2 c j).2.symm]
     · simpa only [(hnm _ _ (e _)).1] using H
-    · refine (sum_bound_of_activity_and_flags (Δ := Frame2.Δ) (ν := card (BinaryVector T × Q) * card hPlaneNorm) (fun t =>
-        frame_nonzero _ _ rfl (nz t)) ?_ ?_ hσ
+    · refine (sum_bound_of_activity_and_flags (Δ := Frame2.Δ) (ν := card (BinaryVector T × Q) * card AuxVar) (fun t =>
+        hbOfNz _ _ rfl (nz t)) ?_ ?_ hσ
         (Nat.mul_le_mul_right _ hCardLeftProd) hΔ ?_).trans_eq ?_
-      · have := not_le.1 (mt (hG _) yAlt)
+      · have := not_le.1 (mt (hG _) hNotGood)
         rw [weight_prod_eq_sum_weights, show 64 * N * W * 2 ^ T = 64 * (2 ^ T * W * N) by ring] at this
         simpa only [weight_prod_eq_sum_weights, Fintype.sum_prod_type] using this.le
-      · have := sum_le_card_nsmul univ _ σ fun c _ => zAlt c
+      · have := sum_le_card_nsmul univ _ σ fun c _ => hControl c
         rw [sum_comm, card_univ, Fintype.card_prod, Fintype.card_bool, smul_eq_mul] at this
         refine le_trans (le_of_eq (sum_congr rfl fun t _ => ?_)) this
         rw [Fintype.sum_prod_type, sum_add_distrib, add_comm]

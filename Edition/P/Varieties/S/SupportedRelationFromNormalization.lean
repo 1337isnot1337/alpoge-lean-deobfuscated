@@ -48,6 +48,6 @@ theorem bounded_relation_with_support : CoreFoundations → IntegralModelHeightR
   have q := ((Real.log_le_log (Nat.cast_pos.2 t0) t1).trans (le_mul_of_one_le_left (Real.log_nonneg (D1.trans b.1)) (Nat.one_le_cast.2 r1))).trans
     (b.2.2.2.2.2.2.2.2.trans (mul_le_mul p (add_le_add_left (le_add_of_nonneg_right s0) _) (add_nonneg zero_le_one (Real.log_nonneg D1)) (by positivity)))
   rw [Nat.cast_mul (f _), mul_assoc, Nat.cast_mul, Nat.cast_prod, Real.log_mul (Nat.cast_ne_zero.2 t0.ne') (Finset.prod_ne_zero_iff.2 fun w m => Nat.cast_ne_zero.2 (nz w m)),
-    Real.log_prod fun w m => Nat.cast_ne_zero.2 (nz w m), Nat.cast_succ, Nat.cast_pow, add_one_mul, SmoothHypersurfaces2.EffectiveCase2.discriminantBound5]
+    Real.log_prod fun w m => Nat.cast_ne_zero.2 (nz w m), Nat.cast_succ, Nat.cast_pow, add_one_mul, SmoothHypersurfaces2.EffectiveCase2.logConductorSize]
   exact mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
 end ProjectiveVarieties2.C

@@ -9,7 +9,7 @@ import P.NumberFields.W.WittOrbitAndFrameEstimateAssemblyPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 variable {p : ℕ} [Fact p.Prime]
@@ -192,9 +192,9 @@ private theorem weightsAtLevel_one_eq_sum_single {σ : Type} [Fintype σ] [Decid
   simp [Finset.sum_apply, Pi.single_apply]
 
 private theorem blockMinGram_weightsAtLevel {σ : Type} [Fintype σ] [DecidableEq σ] (j₀ : Fin n) (e e' : σ → ℝ≥0) :
-    ∑ x, ∑ y, (weightsAtLevel j₀ e x : ℝ) * EffectiveMixedShimuraModelForm.blockMinGram σ n κ x y * (weightsAtLevel j₀ e' y : ℝ) =
+    ∑ x, ∑ y, (weightsAtLevel j₀ e x : ℝ) * GrowthScaleModels.blockMinGram σ n κ x y * (weightsAtLevel j₀ e' y : ℝ) =
       ((j₀ : ℕ) + 1) * κ * ∑ α, (e α : ℝ) * e' α := by
-  simp only [weightsAtLevel, EffectiveMixedShimuraModelForm.blockMinGram, Fintype.sum_prod_type]
+  simp only [weightsAtLevel, GrowthScaleModels.blockMinGram, Fintype.sum_prod_type]
   simp [apply_ite, ite_mul, Finset.sum_ite_eq', Finset.sum_ite_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun α _ => by ring
 

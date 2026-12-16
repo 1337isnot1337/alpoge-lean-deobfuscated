@@ -31,7 +31,7 @@ def Orthogonal2 {κ : Type} (x y : κ → ℂ) : Prop := ∃ s : ℂ, s ≠ 0 �
 def diagonal_equalizer_stable (g M : ℕ) : Subgroup (SubFamily g) :=
   Subgroup.closure {γ | ∀ τ ∈ siegelProof g, Orthogonal2 (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (act2 γ.1 τ))}
 def relfinrank_bounds_of_orbit_card (Γ : Subgroup (SubFamily g)) (X : Set (CoordinateFamily g)) : Set (CoordinateFamily g) := {τ | ∃ γ ∈ Γ, ∃ τ' ∈ X, τ = act2 γ.1 τ'}
-def FrobeniusData (P : ℕ → Prop) : Prop := ∃ M₀ : ℕ, 0 < M₀ ∧ ∀ M, 0 < M → M₀ ∣ M → P M
+def EventuallyOnPositiveMultiples (P : ℕ → Prop) : Prop := ∃ M₀ : ℕ, 0 < M₀ ∧ ∀ M, 0 < M → M₀ ∣ M → P M
 def ratio_const_of_sq_eq (M : ℕ) (c₀ : LayeredIndex g M) (τ : CoordinateFamily g) (c : LayeredIndex g M) : ℂ := bound_of_combined_polynomial_families M τ c / bound_of_combined_polynomial_families M τ c₀
 def BoundedAlgebraicDegree (F : Subfield ℂ) (M d : ℕ) (τ : CoordinateFamily g) : Prop :=
   ∃ L : IntermediateField F ℂ, FiniteDimensional F L ∧ Module.finrank F L ≤ d ∧
@@ -113,7 +113,7 @@ structure Base (g M : ℕ) (c : ℝ) (𝒯 : Finset (Finset (LayeredIndex g M)))
   hLiftCongr : ∀ γ ∈ diagonal_equalizer_stable g M, CongruentMod (2 * M) γ.1 1 ∨ CongruentMod (2 * M) γ.1 (-1)
   theta_tangent_eq_zero_of_proportional : ∀ τ ∈ siegelProof g, ∀ (Δ : CoordinateFamily g) (s : ℂ), Δ.IsSymm →
     (∀ i, deriv (fun t : ℂ => bound_of_combined_polynomial_families M (τ + t • Δ) i) 0 = s * bound_of_combined_polynomial_families M τ i) → Δ = 0
-def ThetaBaseExistence : Prop := ∀ g (c : ℝ), 0 < c → FrobeniusData fun M => 4 ∣ M ∧ ∃ 𝒯, Base g M c 𝒯
+def ThetaBaseExistence : Prop := ∀ g (c : ℝ), 0 < c → EventuallyOnPositiveMultiples fun M => 4 ∣ M ∧ ∃ 𝒯, Base g M c 𝒯
 def AdaptedPolynomialBasis : Prop := ∀ g, ∃ c : ℝ, 0 < c ∧ ∀ τ ∈ siegelProof g, ∃ γ : SubFamily g, IsReduced3 c (act2 γ.1 τ)
 def AlgebraicLocusFromLocalCharts : Prop := ∀ (κ : Type) [Fintype κ] (P : Ideal (MvPolynomial κ ℂ)) (h : MvPolynomial κ ℂ)
   (n : ℕ) (A : Set (κ → ℂ)), P.IsPrime → vanishingIdeal ℂ A = P →
@@ -124,11 +124,11 @@ def AlgebraicLocusFromLocalCharts : Prop := ∀ (κ : Type) [Fintype κ] (P : Id
     ∀ w ∈ Metric.ball (0 : Fin n → ℂ) r, Φ w ∈ A) →
   ∀ x ∈ zeroLocus ℂ P, eval x h ≠ 0 → x ∈ A
 
-def AnalyticUniformization : Prop := ∀ g, FrobeniusData fun M => ∀ (τ : ℂ → CoordinateFamily g) (c₀ : LayeredIndex g M), LocalModelGrowth τ →
+def AnalyticUniformization : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ (τ : ℂ → CoordinateFamily g) (c₀ : LayeredIndex g M), LocalModelGrowth τ →
   (∀ t ∈ Metric.ball (0 : ℂ) 1, bound_of_combined_polynomial_families M (τ t) c₀ ≠ 0) → ∃ 𝔩 : Lie g, TorsionMatrixCompatibility 𝔩 (τ 0) ∧
     (∀ t ∈ Metric.ball (0 : ℂ) 1, τ t ∈ scheme_bound_of_auxiliary_inputs 𝔩 (τ 0)) ∧
     ∀ a b, HasTranscendenceDegreeAtMost a (partitionEntropy τ) → HasTranscendenceDegreeAtMost b (fun t => ratio_const_of_sq_eq M c₀ (τ t)) → hFinMod 𝔩 (τ 0) + 1 ≤ a + b
-def PrimeFiltrationFamily : Prop := ∀ g, FrobeniusData fun M => ∀ W : Set (CoordinateFamily g), Subvariety2 (thetaForms M) W →
+def PrimeFiltrationFamily : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ W : Set (CoordinateFamily g), Subvariety2 (thetaForms M) W →
   ∃ (B : Set (CoordinateFamily g)) (h : CoordinateFamily g → ℂ) (𝔩 : Lie g), B ⊆ W ∧ h ∈ thetaForms M ∧ (∃ τ ∈ W, h τ ≠ 0) ∧
     (∀ τ ∈ W, h τ ≠ 0 → τ ∈ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) B) ∧
     (∀ M', ∀ f ∈ thetaForms M', ∀ f' ∈ thetaForms M', (∀ τ ∈ B, f τ * f' τ = 0) →
@@ -137,7 +137,7 @@ def PrimeFiltrationFamily : Prop := ∀ g, FrobeniusData fun M => ∀ W : Set (C
     ∀ A ∈ 𝔩, ∃ (n : ℕ) (c : Fin n → ℚ) (γ : Fin n → SubFamily g),
       (∀ i, γ i ∈ diagonal_equalizer_stable g M ∧ ∀ τ ∈ B, act2 (γ i).1 τ ∈ B) ∧ ∀ Y : MatrixFamily g ℚ, IsInfinitesimallySymplectic Y →
         A * Y - Y * A = ∑ i, c i • (intToRat (γ i).1 * Y * intToRat (γ i)⁻¹.1 - Y)
-def CountingImpliesAnalyticArc : Prop := ∀ g, FrobeniusData fun M => ∀ (V : Set (CoordinateFamily g)) (c ε : ℝ), Closed2 (thetaForms M) V → 0 < c → 0 < ε →
+def CountingImpliesAnalyticArc : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ (V : Set (CoordinateFamily g)) (c ε : ℝ), Closed2 (thetaForms M) V → 0 < c → 0 < ε →
   ∃ C : ℝ, ∀ (T : ℝ) (S : Finset (CoordinateFamily g)) (v : CoordinateFamily g → TensorMatrix g ℤ), 1 ≤ T →
     (∀ p ∈ S, p ∈ V ∧ IsReduced3 c p ∧ PreservesPeriodFlag ((v p).map (Int.cast : ℤ → ℂ)) p ∧ ∀ a b, |(v p a b : ℝ)| ≤ T) →
     C * T ^ ε < S.card → ∃ p ∈ S, ∃ p' ∈ S, ∃ (τ : ℂ → CoordinateFamily g) (w : ℂ → TensorMatrix g ℂ),
@@ -145,9 +145,9 @@ def CountingImpliesAnalyticArc : Prop := ∀ g, FrobeniusData fun M => ∀ (V : 
         ∀ t ∈ Metric.ball (0 : ℂ) 1, τ t ∈ V ∧ PreservesPeriodFlag (w t) (τ t)
 def PolynomialSpecialLevelBound (F : Subfield ℂ) (M : ℕ) (V : Set (CoordinateFamily g)) : Prop := ∃ c κ : ℕ, ∀ d : ℕ, ∀ τ ∈ V, BoundedAlgebraicDegree F M d τ →
   ∃ (𝔥 : Lie g) (N : ℕ), IsAdmissibleExtension 𝔥 τ ∧ hFinMod 𝔥 τ = sd τ ∧ PrimePowerOrbitLocalSpec (𝔥 : Set (MatrixFamily g ℚ)) N ∧ N ≤ c * d ^ κ
-def torsionLevelFromThreeBounds : Prop := ∀ g, FrobeniusData fun M => PolynomialSpecialLevelBound ⊥ M (siegelProof g)
+def torsionLevelFromThreeBounds : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => PolynomialSpecialLevelBound ⊥ M (siegelProof g)
 
-def NormalizedThetaGaloisExistence : Prop := ∀ g, FrobeniusData fun M => ∀ (σ : ℂ ≃+* ℂ), ∀ τ ∈ siegelProof g, ∃ τ' u, GaloisCompatibleData σ τ τ' u ∧
+def NormalizedThetaGaloisExistence : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ (σ : ℂ ≃+* ℂ), ∀ τ ∈ siegelProof g, ∃ τ' u, GaloisCompatibleData σ τ τ' u ∧
   ∃ k : ℤ, u (2 * M ^ 2) = fromBlocks (k • 1) 0 0 1 ∧ σ (ex (1 / (2 * M ^ 2))) = ex (k / (2 * M ^ 2))
 def GaloisSymplecticActionTransport : Prop := ∀ g σ (τ τ' τ'' : CoordinateFamily g) u u'' (α : MatrixFamily g ℚ), α ∈ symplecticGroup (Fin g) ℚ →
   GaloisCompatibleData σ τ τ' u → GaloisCompatibleData σ (rationalSymplecticAction α τ) τ'' u'' →
@@ -158,7 +158,7 @@ def GaloisInverseAndCommutantTransport : Prop := ∀ g σ (τ τ' : CoordinateFa
 def GaloisCompositionAndLevelFourAction : Prop := ∀ g, (∀ σ σ' (τ τ' τ'' : CoordinateFamily g) u u', GaloisCompatibleData σ τ τ' u → GaloisCompatibleData σ' τ' τ'' u' →
     GaloisCompatibleData (σ.trans σ') τ τ'' fun N => u' N * u N) ∧
   ∀ γ : SubFamily g, ∀ τ ∈ siegelProof g, CongruentMod 4 γ.1 1 ∨ CongruentMod 4 γ.1 (-1) → GaloisCompatibleData (RingEquiv.refl ℂ) τ (act2 γ.1 τ) fun _ => γ.1
-def ThetaAlgebraicityFromTorsion : Prop := ∀ g, FrobeniusData fun M => ∀ (𝔩 : Lie g) τ, TorsionMatrixCompatibility 𝔩 τ →
+def ThetaAlgebraicityFromTorsion : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ (𝔩 : Lie g) τ, TorsionMatrixCompatibility 𝔩 τ →
   Subvariety2 (thetaForms M) (relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (scheme_bound_of_auxiliary_inputs 𝔩 τ)) ∧ dim (thetaForms M) (relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) (scheme_bound_of_auxiliary_inputs 𝔩 τ)) = hFinMod 𝔩 τ
 def GaloisTransportOfLieDomains : Prop := ∀ g σ (τ τ' : CoordinateFamily g) u, GaloisCompatibleData σ τ τ' u → sd τ' = sd τ ∧
   ∀ 𝔩 : Lie g, IsMinimalLie 𝔩 τ → ∃ liePrime : Lie g, IsMinimalLie liePrime τ' ∧ IsModularlyIntertwined u 𝔩 liePrime ∧
@@ -168,6 +168,6 @@ def GaloisTransportOfLieDomains : Prop := ∀ g σ (τ τ' : CoordinateFamily g)
 def QuadraticProjectionBound : Prop := ∀ g (c : ℝ), 0 < c → ∃ C : ℝ, ∀ (𝔩 : Lie g) τ N, IsReduced3 c τ → TorsionMatrixCompatibility 𝔩 τ →
   PrimePowerOrbitLocalSpec (𝔩 : Set (MatrixFamily g ℚ)) N → ∃ v : TensorMatrix g ℤ, (∀ a b, |(v a b : ℝ)| ≤ C * N ^ 2) ∧
     ∀ A : MatrixFamily g ℤ, intToRat (map_mem2 v A) ∈ 𝔩 ∧ ∀ Y ∈ 𝔩, (((N : ℚ) • intToRat A - intToRat (map_mem2 v A)) * Y).trace = 0
-def ThetaWellDefinednessAndFiniteness : Prop := ∀ g, FrobeniusData fun M => FinitenessConditions (thetaForms M) (diagonal_equalizer_stable g M) ∧ OptFinite2 (thetaForms M) (diagonal_equalizer_stable g M)
+def ThetaWellDefinednessAndFiniteness : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => FinitenessConditions (thetaForms M) (diagonal_equalizer_stable g M) ∧ OptFinite2 (thetaForms M) (diagonal_equalizer_stable g M)
 
 end Siegel2

@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3
 open PureShimura2 MixedDatum Siegel2.F SpecialPointSystem
-open MixedShimura2 (FrobeniusData.mono FrobeniusData.conj2)
+open MixedShimura2 (EventuallyOnPositiveMultiples.mono EventuallyOnPositiveMultiples.conj2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 instance {G : ℕ} : Countable (Siegel2.SubFamily G) := have : Countable (Siegel2.MatrixFamily G ℤ) := inferInstanceAs (Countable (_ → _ → ℤ)); Subtype.countable
@@ -57,8 +57,8 @@ theorem leftLeaf (a₀ : OptimalSubvarietyInputs) (lv : F.CanonicalHeights2) (tr
       rw [actOn_mul a₀ (MixedShimura2.fixes_low_of_mem_level_group a₀.l hIterateLe) (MixedShimura2.fixes_low_inv a₀.l hRel) _ _ (((L _ p).2 (nm p hp)).2.1 hAckFourLe),
         show modularAction γ₂ δ₂ b₂ = modularAction γ₁ δ₁ b₁ from e2.symm.trans e1, action_inv_cancel4 a₀ hRel _ (lx.2.1 a3)])
   obtain ⟨b, hb, hbSpec, -⟩ := exists_mutual_orbit_mem a₀ (fun _ z => lx.2.1 z.1) (hMemPair hpMem10)
-  obtain ⟨γ', u', δ', v', p₀, f670928, hPeriodEq⟩ := id hbSpec
-  rw [show p₀ = p from f670928] at hPeriodEq
+  obtain ⟨γ', u', δ', v', p₀, hP0EqP, hPeriodEq⟩ := id hbSpec
+  rw [show p₀ = p from hP0EqP] at hPeriodEq
   obtain ⟨b1, b2, first_index_card_le_two_pow_T, hNormPowBound2⟩ := hOrbitMem γ u δ v b hb
   have hbMem2 := lx.2.1 hb.1
   have hPeriodEq2 : hFinMod (specialHull 𝔲 b) b = hFinMod (specialHull 𝔲 p) p := by rw [hPeriodEq]; exact (mm γ' u' δ' v').2.2
@@ -68,7 +68,7 @@ theorem leftLeaf (a₀ : OptimalSubvarietyInputs) (lv : F.CanonicalHeights2) (tr
 
 theorem orbit_slice_statement_of_inputs (a₀ : OptimalSubvarietyInputs) (lv : F.CanonicalHeights2) : ComparisonAssembly := by
   intro trace_mul_neg l1 hStep al w0 ge sl S g
-  refine FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (al g) (w0 g)) (FrobeniusData.conj2 (ge g) (sl S g))) ?_
+  refine EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (al g) (w0 g)) (EventuallyOnPositiveMultiples.conj2 (ge g) (sl S g))) ?_
   rintro M M0 ⟨⟨al, w0⟩, ge, sl⟩ h3 f a V hVOpen sV
   have bs := fun D => ((S.C D).base M M0 h3).1
   replace al := fun b : LayeredIndex g M => al b.r b.𝔲 b.𝒟 h3 b.B _ _ _ (bs _)

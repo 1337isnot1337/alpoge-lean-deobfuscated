@@ -8,7 +8,7 @@ import P.NumberFields.V.ValueContextScaleAndParameterBoundsPart2
 
 open scoped NNReal BigOperators
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 private theorem prime_log_sum_bound_smul {g : Nat.Primes → ℝ} {X : ℝ} (h : logWeightedSumBound g X) {k : ℝ}
     (hk : 0 ≤ k) : logWeightedSumBound (fun ℓ => k * g ℓ) (k * X) := by
@@ -59,13 +59,13 @@ theorem global_height_reduction : SlopeEstimateImplication := by
     exact div_le_div_of_nonneg_right (by linarith) hη.le
   · have hSqrtTermSq : S.translateWitt ^ 2 = 8 * (S.depth5 : ℝ) * S.η := Real.sq_sqrt hRadicandPos.le
     have hSqrtTermNonneg : 0 ≤ S.translateWitt := Real.sqrt_nonneg _
-    have d₀ := dist_nonneg (x := A.restrictValue P y) (y := A.restrictValue P y')
+    have d₀ := dist_nonneg (x := A.reduceFiltration P y) (y := A.reduceFiltration P y')
     have d₁ := dist_nonneg (x := y) (y := y')
     have c₃' := c₃
     simp only [MetricCone.pairing2, LocalExpansionData.norm_reduce] at c₃'
     refine ⟨c₁, ?_, ?_, by linarith⟩
     · exact (le_abs_self _).trans (Real.abs_le_sqrt c₂)
-    · have hsq : dist y y' ^ 2 ≤ dist (A.restrictValue P y) (A.restrictValue P y') ^ 2 + S.translateWitt ^ 2 := by linarith
+    · have hsq : dist y y' ^ 2 ≤ dist (A.reduceFiltration P y) (A.reduceFiltration P y') ^ 2 + S.translateWitt ^ 2 := by linarith
       nlinarith [mul_nonneg d₀ hSqrtTermNonneg]
 
 end ArithmeticCore.NumberFields.SlopeEstimates

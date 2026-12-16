@@ -27,7 +27,7 @@ private theorem sum_prod_div_pow_eq_sum_prod_div {K : Type*} [Field K] {t m : �
 private theorem exists_unit_shift_preserving_derivs (P : Pair) (O : ValuationSubring P.K) (b i : Fin (P.M + 1))
     (hi : P.x i / P.x b ∈ O) :
     ∃ e : Fin 2, O.valuation (chartCoord P (chartIndexEquiv P.M (e, b, i))) = 1 ∧
-      ∀ j, P.shiftDerivation j (chartCoord P (chartIndexEquiv P.M (e, b, i))) = P.shiftDerivation j (P.x i / P.x b) := by
+      ∀ j, P.basisOfQDerivations j (chartCoord P (chartIndexEquiv P.M (e, b, i))) = P.basisOfQDerivations j (P.x i / P.x b) := by
   by_cases h : O.valuation (P.x i / P.x b) = 1
   · exact ⟨0, by rw [chartCoord_ratio]; exact ⟨h, fun _ => rfl⟩⟩
   · refine ⟨1, ?_⟩
@@ -44,8 +44,8 @@ theorem regular_gaussian_rank_bound : RegularGaussianRankBound := by
   obtain ⟨q, hq⟩ := exists_chart_prime_valuation_eq_one P O b hQ hx
   obtain ⟨σ₁, h₁⟩ := exists_chart_minor_det_ne_zero P b
   obtain ⟨σ₀, hMax⟩ := Finite.exists_max fun σ : Fin P.n → Fin (P.M + 1) =>
-    O.valuation (Matrix.of fun i j => P.shiftDerivation j (P.x (σ i) / P.x b)).det
-  have h₀ : (Matrix.of fun i j => P.shiftDerivation j (P.x (σ₀ i) / P.x b)).det ≠ 0 := by
+    O.valuation (Matrix.of fun i j => P.basisOfQDerivations j (P.x (σ i) / P.x b)).det
+  have h₀ : (Matrix.of fun i j => P.basisOfQDerivations j (P.x (σ₀ i) / P.x b)).det ≠ 0 := by
     intro h
     have h' := hMax σ₁
     simp only [h, map_zero] at h'
@@ -53,7 +53,7 @@ theorem regular_gaussian_rank_bound : RegularGaussianRankBound := by
   choose e he using fun i => exists_unit_shift_preserving_derivs P O b (σ₀ i) (hx _)
   let I : Fin P.n → Fin (2 * (P.M + 1) ^ 2) := fun i => chartIndexEquiv P.M (e i, b, σ₀ i)
   have hu : ∀ i, O.valuation ((chartCoord P ∘ I) i) = 1 := fun i => (he i).1
-  have hdu : ∀ i j, P.shiftDerivation j ((chartCoord P ∘ I) i) = P.shiftDerivation j (P.x (σ₀ i) / P.x b) :=
+  have hdu : ∀ i j, P.basisOfQDerivations j ((chartCoord P ∘ I) i) = P.basisOfQDerivations j (P.x (σ₀ i) / P.x b) :=
     fun i => (he i).2
   refine ⟨I, log_jacobian_ne_zero_of_units P O b σ₀ h₀ _ hu hdu, fun i => ?_, fun _ => hu⟩
   obtain ⟨t, c, w, hc, hw, heq⟩ := hfRest i b q

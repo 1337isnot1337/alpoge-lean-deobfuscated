@@ -36,21 +36,21 @@ variable (T : FiltrationConfiguration M) (G : IntegerGrading M) {Lower : ℤ →
 
 theorem map_val_le_shift_sup_error (h₁ : ∀ i, G.lowerTail i ≤ Lower i) (h₂ : ∀ i, Lower i ≤ G.lowerTail (i + 1)) (hn : n < p ^ J)
     (hR : T.R = p ^ q * (p ^ J * k))
-    (hNegOne2 : ∀ H ∈ Finset.Ico (-N) N, T.x₀.step (((p ^ q : ℕ) * (H + 1) : ℤ)) ≤ G.upperTail (H + 1))
-    (hDivisorSpec : ∀ H ∈ Finset.Ico (-N) N, T.x'.step ((1 - ((p ^ q : ℕ) * H + W) : ℤ)) ≤ Lower H) {d : ℕ} (hd : d ≤ W)
-    (l : ℤ) : (Val T.A T.A' T.P (2 * T.R + d) l).mapEnd (G.subst_computed_inputs (binomialSequence K (-1) (-1) n)) ≤
+    (hUpperBound : ∀ H ∈ Finset.Ico (-N) N, T.x₀.step (((p ^ q : ℕ) * (H + 1) : ℤ)) ≤ G.upperTail (H + 1))
+    (hLowerBound : ∀ H ∈ Finset.Ico (-N) N, T.x'.step ((1 - ((p ^ q : ℕ) * H + W) : ℤ)) ≤ Lower H) {d : ℕ} (hd : d ≤ W)
+    (l : ℤ) : (Val T.A T.A' T.P (2 * T.R + d) l).mapEnd (G.diagonal (binomialSequence K (-1) (-1) n)) ≤
       T.P (l - (p ^ q * n : ℕ)) ⊔ errorSubspace G Lower N := by
   rintro _ ⟨y, hy, rfl⟩
   obtain ⟨f, hf, hy⟩ := mem_val_iff.1 (mem_iff_apply_unit_mem_to_submodule.1 hy)
   obtain ⟨hf, hFCondition⟩ := mem_coefficientSpace_iff.1 hf
-  have hSubMemError : (G.subst_computed_inputs (binomialSequence K (-1) (-1) n)).1 (∑ i, f i) - co (p ^ q *
+  have hSubMemError : (G.diagonal (binomialSequence K (-1) (-1) n)).1 (∑ i, f i) - co (p ^ q *
       n) f ∈ toSubmodule2 (errorSubspace G Lower N) := by
-    refine weighted_subst_error_mem G h₁ h₂ fun H hH i => ?_
+    refine diagonal_weighted_error_mem G h₁ h₂ fun H hH i => ?_
     have hRCast : (T.R : ℤ) = (p ^ q : ℕ) * (p ^ J * k : ℕ) := by exact_mod_cast hR
     rcases le_or_gt ((p ^ q : ℕ) * (H + 1) : ℤ) (T.R - i) with hi | hi
-    · exact .inl (toSubmodule_mono ((T.x₀.anti (by exact_mod_cast hi)).trans (hNegOne2 H hH)) (hf i).1)
+    · exact .inl (toSubmodule_mono ((T.x₀.anti (by exact_mod_cast hi)).trans (hUpperBound H hH)) (hf i).1)
     rcases le_or_gt (T.R - i + d : ℤ) ((p ^ q : ℕ) * H + W) with hi' | hi'
-    · refine .inr (.inl (toSubmodule_mono ((T.x'.anti ?_).trans (hDivisorSpec H hH)) (hf i).2))
+    · refine .inr (.inl (toSubmodule_mono ((T.x'.anti ?_).trans (hLowerBound H hH)) (hf i).2))
       have : (1 - ((p ^ q : ℕ) * H + W) : ℤ) ≤ T.R - (2 * T.R + d - 1 - i : ℕ) := by have := i.2; omega
       exact_mod_cast this
     · have : (d : ℤ) ≤ W := by exact_mod_cast hd
@@ -62,7 +62,7 @@ end Integer
 
 theorem rel_map_le_dim_sub_add (f : M.toSubmoduleModel.endomorphismAlgebra) {Y P P' B : M.Sub Unit} (hY :
     Y ≤ P) (h : Y.mapEnd f ≤ P' ⊔ B) :
-    ValuedLattice.rel (P.mapEnd f : M.Sub Unit) P' ≤ size2 P - size2 Y + size2 B := by
+    ValuedLattice.rel (P.mapEnd f : M.Sub Unit) P' ≤ relativeDimension P - relativeDimension Y + relativeDimension B := by
   refine (ValuedLattice.rel_triangle (L := M.Sub Unit) _ (Y.mapEnd f) _).trans (add_le_add ?_ ?_)
   · rw [ValuedLattice.rel, inf_eq_right.2 (SubmoduleModel.Sub.map_end_mono f hY)]
     exact dim_endoMap_sub_le f hY
@@ -113,7 +113,7 @@ theorem shifted_steps_isCompl {Λ : ℝ≥0} (hΛ : Λ ≠ 0) (R : ℕ) (m : ℤ
   · rw [ite_eq_right h.not_ge, ite_eq_right h'.not_ge, ite_eq_left (by omega)]
     exact isCompl_bot_top
 
-def component2 {Λ : ℝ≥0} (hΛ : Λ ≠ 0) (R : ℕ) : FiltrationConfiguration M :=
+def filtrationConfig {Λ : ℝ≥0} (hΛ : Λ ≠ 0) (R : ℕ) : FiltrationConfiguration M :=
   ⟨normalizeTrunc R (Λ • S.L₀), normalizeTrunc R ((Λ • S.L').translate2 1), normalizeTrunc R (Λ • S.L₁), R,
       boundedBy_rounded_truncation _ _,
     boundedBy_rounded_truncation _ _, boundedBy_rounded_truncation _ _, S.shifted_steps_isCompl hΛ R⟩
@@ -123,21 +123,21 @@ def Lower (θ : ℝ) (H : ℤ) : M.Sub Unit := S.L'.step (-(H * S.h + θ))
 variable (p : ℕ) [Fact p.Prime] [CharP K p] [Infinite K]
 
 theorem rel_binomial_map_le_norm_defect {Λ : ℝ≥0} (hΛ : Λ ≠ 0) {θ β : ℝ} {q J k n W R : ℕ} {N : ℤ} (hQ : ((p ^ q : ℕ) : ℝ) = Λ * S.h)
-    (hW : (W : ℝ) = Λ * θ) (hMonic10 : 0 < W) (hWLePow : W ≤ p ^ q) (hn : n < p ^ J) (hR : R = p ^ q * (p ^ J * k))
+    (hW : (W : ℝ) = Λ * θ) (hWPos : 0 < W) (hWLePow : W ≤ p ^ q) (hn : n < p ^ J) (hR : R = p ^ q * (p ^ J * k))
     (hN : (p ^ q : ℕ) * N ≤ R) (hβ : |⌊Λ * β⌋| + 2 * W + (p ^ q * n : ℕ) ≤ R) {v : K × K} (hWitness : v ≠ 0) :
-    ValuedLattice.rel ((S.L₁.step β).mapEnd (S.G.subst_computed_inputs (binomialSequence K (-1) (-1) n)) :
+    ValuedLattice.rel ((S.L₁.step β).mapEnd (S.G.diagonal (binomialSequence K (-1) (-1) n)) :
         M.Sub Unit) (S.L₁.step (β - n * S.h - θ)) ≤
-      (norm2 (S.component2 hΛ R).x₁ ^ 2 - norm2 ((S.component2 hΛ R).exists_geometric_base_change.supportFiltration.eval2
-          v) ^ 2) / 2 / W ^ 2 + size2 (errorSubspace S.G (S.Lower θ) N) := by
+      (norm2 (S.filtrationConfig hΛ R).x₁ ^ 2 - norm2 ((S.filtrationConfig hΛ R).threeBranchData.supportFiltration.eval2
+          v) ^ 2) / 2 / W ^ 2 + relativeDimension (errorSubspace S.G (S.Lower θ) N) := by
   have hLambdaPos : (0 : ℝ) < Λ := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hΛ)
   have hThetaNonneg : 0 ≤ θ := (mul_nonneg_iff_of_pos_left hLambdaPos).1 (hW ▸ W.cast_nonneg)
   have hThetaLeH : θ ≤ S.h := le_of_mul_le_mul_left (by rw [← hW, ← hQ]; exact_mod_cast hWLePow) hLambdaPos
-  have hPowPosInt : (0 : ℤ) < (p ^ q : ℕ) := by exact_mod_cast hMonic10.trans_le hWLePow
+  have hPowPosInt : (0 : ℤ) < (p ^ q : ℕ) := by exact_mod_cast hWPos.trans_le hWLePow
   have hWCastLe : (W : ℤ) ≤ (p ^ q : ℕ) := by exact_mod_cast hWLePow
   obtain ⟨hβ₁, hFloorLeAbs⟩ := abs_le.1 (le_refl |⌊Λ * β⌋|)
   obtain ⟨s₀, hs₀⟩ : ∃ s₀ : ℕ, (s₀ : ℤ) = R - ⌊Λ * β⌋ := ⟨_, Int.toNat_of_nonneg (by omega)⟩
-  set T := S.component2 hΛ R with hT
-  obtain ⟨a, ha, u, hu, hcol⟩ := T.exists_window_entry_le_norm_gap hWitness (s₀ := s₀) hMonic10 (show _ ≤ 4 * R by omega)
+  set T := S.filtrationConfig hΛ R with hT
+  obtain ⟨a, ha, u, hu, hcol⟩ := T.exists_window_entry_le_norm_gap hWitness (s₀ := s₀) hWPos (show _ ≤ 4 * R by omega)
   set l : ℤ := T.R - (s₀ + a : ℕ) with hl
   have hl' : l = ⌊Λ * β⌋ - a := by rw [hl, Nat.cast_add, hs₀, show T.R = R from rfl]; ring
   have main := map_val_le_shift_sup_error p T S.G (Lower := S.Lower θ) (N := N) (W := W)

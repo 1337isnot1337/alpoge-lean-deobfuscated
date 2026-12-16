@@ -13,7 +13,7 @@ open MvPolynomial V.SchemeSetting2 SearchHeights2
 def adjoinGenerator (x : ℕ → ℂ) (j : ℕ) : IntermediateField.adjoin ℚ (Set.range x) :=
   ⟨x j, IntermediateField.subset_adjoin ℚ _ ⟨j, rfl⟩⟩
 
-theorem exists_primitive_element_for_solutions (E : List SearchProcedure2) (x y : ℕ → ℂ) (hy : ∀ c ∈ E, c.val (interleave6 x y) = 0)
+theorem exists_primitive_element_for_solutions (E : List SignedPolynomialCode) (x y : ℕ → ℂ) (hy : ∀ c ∈ E, c.val (interleave6 x y) = 0)
     (halg : ∀ i, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range x)) (y i)) :
     ∃ θ : ℂ, IsIntegral (IntermediateField.adjoin ℚ (Set.range x)) θ ∧
       ∃ q : ℕ → Polynomial (IntermediateField.adjoin ℚ (Set.range x)), ∀ θ' : ℂ,

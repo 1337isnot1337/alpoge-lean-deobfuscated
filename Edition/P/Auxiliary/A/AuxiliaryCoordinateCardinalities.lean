@@ -30,7 +30,7 @@ lemma card_tagged_slot_index_le : card (TaggedSlotIndex x w) ≤ 2 * (x + 2) ^ 2
     Nat.mul_le_mul_right _ c.2.le
   simp only [Fintype.card_prod, Fintype.card_bool, Fintype.card_sigma, Fintype.card_fin, card_univ, smul_eq_mul] at *
   linarith
-lemma card_weight_flag_index_le (hN : card J ≤ N) : card (TriBits J x) ≤ 5 * (x + 2) * N := by
+lemma card_weight_flag_index_le (hN : card J ≤ N) : card (WeightFlagIndex J x) ≤ 5 * (x + 2) * N := by
   simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_bool, Fintype.card_fin]
   nlinarith [Nat.mul_le_mul_left x hN, Nat.zero_le (x * N)]
 lemma card_translated_row_index_le (hN : card J ≤ N) : card (squareCoords x × J × TransferRowIndex (x + 1)) ≤ 20 * (x + 2) ^ 2 * N := by
@@ -56,10 +56,10 @@ lemma card_aux_indices_add_le (hN : card J ≤ N) (h : 3 * x + 7 ≤ w) (h' : τ
     (show card ((Bool ⊕ Fin (τ + C₁)) ⊕ Fin w) ≤ 2 * w by simp; omega)
   rw [Fintype.card_prod, mul_assoc, ← Fintype.card_prod (J × _)] at a3
   rw [Fintype.card_sum, Fintype.card_sum (α := squareCoords x × _), Fintype.card_prod J, Fintype.card_sum (α := MaskAssignmentIndex x w),
-    Fintype.card_prod Bool (TriBits J x), Fintype.card_prod (squareCoords x), Fintype.card_bool]
+    Fintype.card_prod Bool (WeightFlagIndex J x), Fintype.card_prod (squareCoords x), Fintype.card_bool]
   linarith [Nat.zero_le ((x + 2) ^ 2 * N * w)]
 
-lemma card_selected_index_le (hN : card J ≤ N) (hT : card CodeBit ≤ τ) : card (IsPlaneNorm J CodeBit x) ≤ 100 *
+lemma card_selected_index_le (hN : card J ≤ N) (hT : card CodeBit ≤ τ) : card (SelectedCoordIndex J CodeBit x) ≤ 100 *
     (x + 2) ^ 2 * N * (τ + 1) := by
   have t : 1 ≤ τ + 1 := by omega
   have a1 := Nat.mul_le_mul hN (show card (Bool ⊕ CodeBit) ≤ (x + 2) ^ 2 * (τ + 1) by
@@ -74,7 +74,7 @@ lemma card_selected_index_le (hN : card J ≤ N) (hT : card CodeBit ≤ τ) : ca
     Fintype.card_bool]
   linarith [Nat.zero_le ((x + 2) ^ 2 * N * (τ + 1))]
 
-lemma quadratic_base_le_power (hN : card J ≤ N) (h : 3 * x + 7 ≤ w) : card (Bool × TriBits J x) + (card (Bool × TriBits J x) +
+lemma combined_aux_parameters_le (hN : card J ≤ N) (h : 3 * x + 7 ≤ w) : card (Bool × WeightFlagIndex J x) + (card (Bool × WeightFlagIndex J x) +
     (card J * (200 * (s + x * w + card (MaskAssignmentIndex x w) + card (TaggedSlotIndex x w))) +
         card (squareCoords x) * (C₁ * N * (s + w)))) ≤
     2000 * (x + 2) ^ 2 * (C₁ + 1) * N * (s + w) := by

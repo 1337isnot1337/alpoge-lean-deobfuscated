@@ -164,10 +164,10 @@ theorem projective_eval_frobenius_lift (hn : 0 < n) (f : MvPolynomial (Option (F
       (wittFrobeniusSubstitution p (fun _ : Fin s => n) K).comp (dehomogenizeNone K s) := by
     refine algHom_ext fun o => ?_
     have hWitness : (wittVariables p (fun _ : Option (Fin s) => n) K o).coeff 0 =
-        X (PolynomialElimination.map_const_bot (fun _ => hn) o) :=
-      PolynomialElimination.witt_variable_coeff_of_lt (p := p) (A := K) (PolynomialElimination.map_const_bot (fun _ => hn) o)
+        X (PolynomialElimination.baseCoord (fun _ => hn) o) :=
+      PolynomialElimination.witt_variable_coeff_of_lt (p := p) (A := K) (PolynomialElimination.baseCoord (fun _ => hn) o)
     rw [AlgHom.comp_apply, AlgHom.comp_apply, wittFrobeniusSubstitution, aeval_X, map_pow, hWitness, ev_X]
-    cases o <;> simp [PolynomialElimination.map_const_bot, wittVariablesWithOne, dehomogenizeNone, wittFrobeniusSubstitution]
+    cases o <;> simp [PolynomialElimination.baseCoord, wittVariablesWithOne, dehomogenizeNone, wittFrobeniusSubstitution]
   exact DFunLike.congr_fun h f
 
 private theorem dehomogenize_eq_aeval_one (f : MvPolynomial (Option (Fin s)) K) :
@@ -308,7 +308,7 @@ theorem projective_derivative_expansion {k : ℕ} {Q : TruncWittPoly K n (Fin s)
           wittVariablesWithOne, map_one]
         ring
       rw [h0]
-      exact WittAuxiliary.HasWittDegreeBound.topPath
+      exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
     | some j =>
       have hMapSomeEqZ : CoordinateFamily.map C (wittVariablesWithOne p K s n) (some j) = z j := by rw [hz]; rfl
       have h0 : d (some j) = (z j + e (some j)) * (-e none) ^ (M + 1) := by

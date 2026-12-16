@@ -29,7 +29,7 @@ theorem projTrdeg_of_algebraicIndependent_eq (hR : hLambdaR) {n : ℕ} {κ : Fin
 
 theorem bounded_section_span_of_inputs (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (k : Inputs2) (b : factorization3) : boundedSectionSpan := by
   intro g
-  refine FrobeniusData.mono (b.frobBase g) ?_
+  refine EventuallyOnPositiveMultiples.mono (b.frobBase g) ?_
   rintro M hM ⟨c, 𝒯, hg⟩ r 𝔲 D n hOtherSub D' κ hu hAdjoint K w hK2 hWeighted hMulLe hw
   choose ρ hρ using exists_restricted_index (r := r) (n := n)
   choose ι hIota10 ι2 using exists_index_extension_by_zero (r := r) n

@@ -50,14 +50,14 @@ theorem growthBound_of_core_statements {F : ℕ → ℕ} (inducedMap : PureShimu
   have := Nat.le_of_dvd M0 hM0
   have nu : ∀ {x : ℂ}, x ≠ 0 → x⁻¹ ∈ v.V → ¬ v.V.valuation x < 1 := fun n m h => by simpa [n] using scaleChain m h
   refine ⟨fun G _ μ Γ g r => ?_, fun _ d η η' δ co h e c ⟨⟨j, hk⟩, f, q, w⟩ => ?_⟩
-  · have m768693 : ∀ g, μ g⁻¹ = (μ g)⁻¹ := fun g => (inv_eq_right_inv (by rw [← map_mul, mul_inv_cancel, map_one])).symm
-    refine ⟨fun β h => ⟨Set.mem_preimage.2 (m768693 β ▸ inv_mem_bad_set k h), fun γ m => ?_, by_contra fun n => bad_set_not_ad_integral k h fun j => sp j _ _ ?_⟩, ?_⟩
+  · have hMuInv : ∀ g, μ g⁻¹ = (μ g)⁻¹ := fun g => (inv_eq_right_inv (by rw [← map_mul, mul_inv_cancel, map_one])).symm
+    refine ⟨fun β h => ⟨Set.mem_preimage.2 (hMuInv β ▸ inv_mem_bad_set k h), fun γ m => ?_, by_contra fun n => bad_set_not_ad_integral k h fun j => sp j _ _ ?_⟩, ?_⟩
     · obtain ⟨γ', b, e⟩ := (g γ).1 m
       exact Set.mem_preimage.2 (by rw [map_mul, e]; exact congruence_mul_mem_bad_set hCombined3 hM0 b h)
     · rintro _ ⟨γ, m, rfl⟩
       obtain ⟨x, e⟩ := r γ m
       obtain ⟨γ', -, b⟩ := (g _).1 (by_contra fun o => n ⟨x, (g x).2 ⟨γ, m, e⟩, o⟩)
-      rw [map_mul, map_mul, m768693, e] at b
+      rw [map_mul, map_mul, hMuInv, e] at b
       rw [← rat_cast_int_matrix_mulVec, ← rat_cast_int_matrix_mulVec]
       exact (congrArg (fun X => MultiIndex2 _ (criterion_of_coordinate_denominators X)) b).mpr (integral_castMatrix _)
     have := Fact.mk hp
@@ -127,7 +127,7 @@ theorem growthBound_of_core_statements {F : ℕ → ℕ} (inducedMap : PureShimu
     have c' := hy s ⟨β, c⟩
     obtain ⟨γ, b, e⟩ := exists_mem_principalCongruence_eq_mul hp (Nat.coprime_of_lt_prime M0.ne' hMLtP hp).symm (j := 1) (j' := 1) ((pow_one p).symm ▸ c'.1.1)
       ((pow_one p).symm ▸ h.1) (eqv_trans c'.1.2.1 (eqv_symm h.2.1)) (B _ _ s c' c) (B _ _ s c c')
-    exact ⟨_, Finset.mem_image_of_mem y m, (g _).2 ⟨γ, b, by rw [map_mul, m768693, e, ← mul_assoc, admissible_inv_mul c'.1.1, one_mul]⟩⟩
+    exact ⟨_, Finset.mem_image_of_mem y m, (g _).2 ⟨γ, b, by rw [map_mul, hMuInv, e, ← mul_assoc, admissible_inv_mul c'.1.1, one_mul]⟩⟩
   obtain rfl := inv_eq_right_inv e
   choose x hx using IsIntegralAutomorph.automorph_fixing_middle_diagonal ρ.wt (homogeneous_rep_of_height hk) fun τ => (Submodule.span_le (p := LinearMap.eqLocus (criterion_of_coordinate_denominators δ).mulVecLin .id)).2 (by
     rintro _ ⟨a, m, rfl⟩

@@ -10,8 +10,8 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
-open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory.CoordinateModels (IsCenteredGaussian ControlledApprox mapFilt)
 
 namespace TeichmullerDiagonalSymmetry
 
@@ -36,7 +36,7 @@ theorem mul_diagonal_eq_scaleWittColumn {A σ : Type} [Fintype A] [DecidableEq A
   · rw [Function.update_self, ite_eq_left rfl, mul_comm]
   · rw [Function.update_of_ne hk, ite_eq_right hk, Pi.one_apply, mul_one]
 
-theorem exists_dim_preserving_unit_action {W : PrimeCoordinates.ResidueClosureModel p} (u : (AuxiliaryTheory.CoordinateModels.Compatibility W.M)ˣ) :
+theorem exists_dim_preserving_unit_action {W : PrimeCoordinates.ResidueClosureModel p} (u : (AuxiliaryTheory.CoordinateModels.EndomorphismAlgebra W.M)ˣ) :
     ∃ (Φ : W.M.toSubmoduleModel.Hom W.M.toSubmoduleModel) (hΦ : FiniteRankModel.PreservesDim Φ), ∀ x, mapFilt hΦ x = AuxiliaryTheory.CoordinateModels.unitAction2 u • x := by
   obtain ⟨Φ, hΦ, app⟩ := FiniteRankModel.exists_hom_of_unit u
   exact ⟨Φ, hΦ, fun x => Filtration2.ext (funext fun s => by rw [AuxiliaryTheory.CoordinateModels.mapFilt_step, AuxiliaryTheory.CoordinateModels.unitAction_step2, app])⟩

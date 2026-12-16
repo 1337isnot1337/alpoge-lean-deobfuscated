@@ -109,7 +109,7 @@ theorem Frame2.co (f : Frame2 s y E) (c : E *ᵥ (-I • permutationTags y) ∈ 
     obtain ⟨p1, p2⟩ := frame_projection_entries f.lm e c x a
     rw [u, show basisVec3 a a = 1 from Pi.single_eq_same _ _] at p1 p2
     have : s.H.wt a ⬝ᵥ s.μ ≤ 0 → diagEntryForm s.H a z + diagEntryForm s.H a z ^ 2 = 0 := fun b => by linear_combination 2 * (f.up x).1 a b.not_gt - 2 * p1
-    exact ⟨this, fun b => by linear_combination (f.up x).2 a (not_not.2 (o097893.not_right.2 b.not_ge)) - p2 + this b.le / 2⟩
+    exact ⟨this, fun b => by linear_combination (f.up x).2 a (not_not.2 (not_mem_positiveHalfspace_neg_iff.not_right.2 b.not_ge)) - p2 + this b.le / 2⟩
   refine ⟨c, fun a => ?_⟩
   obtain ⟨b, u⟩ := SecondAuxIndex.of_equiv2 s.hH.1 a
   have v := k b

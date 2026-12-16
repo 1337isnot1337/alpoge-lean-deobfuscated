@@ -66,16 +66,16 @@ theorem iSup_cell_fibers_eq_top (hm : ∀ k, MeasurableSet (f ⁻¹' {k})) (hc :
 theorem tendsto_val_compl_cell_preimage (hm : ∀ k, MeasurableSet (f ⁻¹' {k})) (hc : (Set.range f).Countable) :
     Tendsto (fun s : Finset β => val (C.cell (f ⁻¹' (s : Set β))ᶜ)) atTop (𝓝 0) := by
   classical
-  have measurable_coe_real := measurableSet_preimage_of_fibers hm hc
+  have hMeasPreimage := measurableSet_preimage_of_fibers hm hc
   have mono : Monotone fun s : Finset β => C.cell (f ⁻¹' (s : Set β)) := fun s t h =>
-    cell_mono C (measurable_coe_real _) (measurable_coe_real _) (Set.preimage_mono h)
+    cell_mono C (hMeasPreimage _) (hMeasPreimage _) (Set.preimage_mono h)
   have top : ⨆ s : Finset β, C.cell (f ⁻¹' (s : Set β)) = C.cell Set.univ := by
     rw [C.cellUniv, ← top_le_iff, ← iSup_cell_fibers_eq_top C hm hc]
     exact iSup_le fun k => le_iSup_of_le {k} (by rw [Finset.coe_singleton])
   have lim := (CompleteValuedLattice.tendsto_val_iSup mono).const_sub (C.ν.real Set.univ)
   rw [top, C.valCell _ .univ, sub_self] at lim
-  exact lim.congr fun s => by rw [C.valCell _ (measurable_coe_real _), C.valCell _ (measurable_coe_real _).compl,
-      measureReal_compl (measurable_coe_real _)]
+  exact lim.congr fun s => by rw [C.valCell _ (hMeasPreimage _), C.valCell _ (hMeasPreimage _).compl,
+      measureReal_compl (hMeasPreimage _)]
 end Measurable2
 
 theorem measurableSet_induction_closed_rays {P : Set ℝ → Prop} (Ici : ∀ a, P (Set.Ici a)) (Iic : ∀ a, P (Set.Iic a))
@@ -96,10 +96,10 @@ theorem measurableSet_induction_closed_rays {P : Set ℝ → Prop} (Ici : ∀ a,
     | empty => exact ⟨empty, Set.compl_empty ▸ univ⟩
     | compl E _ h => exact ⟨h.2, (compl_compl E).symm ▸ h.1⟩
     | iUnion E hE h =>
-      have measurable_coe_real : ∀ n, MeasurableSet (E n) := fun n => gen.ge _ (hE n)
-      refine ⟨iUnion E measurable_coe_real fun n => (h n).1, ?_⟩
+      have hMeas : ∀ n, MeasurableSet (E n) := fun n => gen.ge _ (hE n)
+      refine ⟨iUnion E hMeas fun n => (h n).1, ?_⟩
       rw [Set.compl_iUnion]
-      exact iInter _ (fun n => (measurable_coe_real n).compl) fun n => (h n).2
+      exact iInter _ (fun n => (hMeas n).compl) fun n => (h n).2
   exact (both E (gen.le _ hE)).1
 
 section Line
@@ -135,7 +135,7 @@ theorem ext_mul_of_iSup_endoRange_eq_top {J : Type} {π : J → M.toSubmoduleMod
 
 theorem endoMap_le_of_rank_tendsto {S T : M.Sub Unit} {α : Type*} {l : Filter α} [l.NeBot] {ψ : α →
     M.toSubmoduleModel.endomorphismAlgebra}
-    (lim : Tendsto (fun n => FiniteRankModel.growthRate (φ - ψ n)) l (𝓝 0)) (h : ∀ n, S.mapEnd (ψ n) ≤ T) : S.mapEnd φ ≤ T := by
+    (lim : Tendsto (fun n => FiniteRankModel.endoRank (φ - ψ n)) l (𝓝 0)) (h : ∀ n, S.mapEnd (ψ n) ≤ T) : S.mapEnd φ ≤ T := by
   refine FiniteRankModel.le_of_eventually_le_sup_dim_tendsto (T := fun n => endoRange (φ - ψ n)) lim (.of_forall fun n => ?_)
   conv_lhs => rw [← add_sub_cancel (ψ n) φ]
   exact (SubmoduleModel.Sub.mapEnd_add_le _ _ S).trans (sup_le_sup (h n) (endoMap_le_endoRange _ S))

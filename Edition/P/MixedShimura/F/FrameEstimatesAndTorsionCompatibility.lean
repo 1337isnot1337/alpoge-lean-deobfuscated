@@ -109,7 +109,7 @@ theorem arithmetic_estimates_of_ext : BasePeriodBoundsFromExt := by
   exact ⟨fun i j => by linarith [hTransBound i j], by linarith, small_mono4 S (by linarith), 𝔩, hl,
     small_mono4 ((hGLe4 𝔩 τ hl.1.1).1 N hr hN) (by linarith)⟩
 
-theorem hMulLog (base : ThetaBaseExistence) (a1 : NormalizedThetaGaloisExistence) (hMulLeftLe : GaloisCompositionAndLevelFourAction) (routing_lower_bound : GramDeterminantBounds) (d : ThetaStandardAndRational) (g : ℕ) : FrobeniusData fun M => ∀ (τ : CoordinateFamily g) k σ, Support2 M k τ →
+theorem hMulLog (base : ThetaBaseExistence) (a1 : NormalizedThetaGaloisExistence) (hMulLeftLe : GaloisCompositionAndLevelFourAction) (routing_lower_bound : GramDeterminantBounds) (d : ThetaStandardAndRational) (g : ℕ) : EventuallyOnPositiveMultiples fun M => ∀ (τ : CoordinateFamily g) k σ, Support2 M k τ →
     IsTrivialOn k σ → ∃ u, GaloisCompatibleData σ τ τ u ∧ CongruentMod (2 * M) (u (2 * M)) 1 := by
   have c2 := ThetaMatrixArithmetic.ComponentCoverFromAction ThetaMatrixArithmetic.translation_rules_hold
   refine frobeniusData_mono (frobeniusData_and2 (base g 1 one_pos) (a1 g)) ?_

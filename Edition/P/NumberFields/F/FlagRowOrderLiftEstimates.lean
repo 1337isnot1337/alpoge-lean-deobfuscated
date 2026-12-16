@@ -10,7 +10,7 @@ import P.NumberFields.W.WeightedIntegralPresentations
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination Bounded2
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination Bounded2
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 
@@ -119,11 +119,11 @@ def ShearedFiltrationGeometryHolds : Prop := ∀ {A : LocalExpansionData} {n : �
   ShearedFiltrationGeometry S P w E top bot o fun t => S.point2 (addRowsWithCoefficients top bot (fun _ => t) w) (orderIndicator o) P E
 def LevelWeightNormAndMassLaws : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) {σ : Type} [Fintype σ] [DecidableEq σ] (o : σ → ℕ),
   (∀ α, o α ≤ n) → hRelation3 S (orderIndicator o) 0 ^ 2 = (∑ α, o α : ℕ) * S.κ ∧ ∑ q, (orderIndicator (n := n) o q : ℝ) ≤ (∑ α, o α : ℕ) ∧
-  (∀ α l, level2 (fun j : Fin n => orderIndicator o (α, j)) l = if l < o α then 1 else 0) ∧
+  (∀ α l, tailWeight (fun j : Fin n => orderIndicator o (α, j)) l = if l < o α then 1 else 0) ∧
   (∀ o' : σ → ℕ, (∀ α, o' α ≤ n) → product_le_sections S (fun q => orderIndicator o q) (fun q => orderIndicator o' q) = (∑ α, min (o α) (o' α) : ℕ) * S.κ) ∧
   ∀ {B : Type} [Fintype B] (top bot : B → σ), IsDisjointPredecessorPairing top bot o →
     (∀ β, InterlacingTails (fun j : Fin n => orderIndicator o (top β, j)) fun j => orderIndicator o (bot β, j)) ∧
-    ∑ β, (mass2 n S.κ (fun j => orderIndicator o (top β, j)) - mass2 n S.κ fun j => orderIndicator o (bot β, j)) = activeTopCount top o * S.κ
+    ∑ β, (weightedLevelMass n S.κ (fun j => orderIndicator o (top β, j)) - weightedLevelMass n S.κ fun j => orderIndicator o (bot β, j)) = activeTopCount top o * S.κ
 def OrderRespectingMatrixInvariance : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) (P : A.pairConsistencyIndicator) {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ]
   [DecidableEq σ] (w : σ → 𝒜 → A.CoordPolynomial) (E : PrimePowerApproximation A n P 𝒜) (o : σ → ℕ) (g : Matrix σ σ A.CoordPolynomial), P ∈ S.W → IsFrameAtPrime P w →
   Uniform2 (fun ω α => E α ω) → (∀ α, o α ≤ n) → IsUnit (P.2 g.det) → (∀ α β, g α β ≠ 0 → o α ≤ o β) →
@@ -158,16 +158,16 @@ def TransferBound : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (L : LiftPara
   A.AdmissibleData L.ρ L.top y →
   L.S.IsWittRepresentation Z w (orderIndicator o) y (c * L.ε) (100 * L.π) (c * L.μ₁) → L.AffineCompatible Z w top bot Y g → Y ≤ 2 * L.J →
   Fintype.card ι ≤ L.U ^ 13 → (∀ i, t i ∣ ((L.U ^ 13).factorial : ℤ) ∧ |(t i : ℝ)| * (L.U : ℝ) ^ 13 ≤ Real.exp Y) →
-  A.AdmissibleData L.ρ ((L.U : ℝ) ^ 32 * L.top) y' → norm2 y'.center2 ≤ L.U * L.S.lam → s ≠ 0 → logHouse s ≤ 2 * L.J →
+  A.AdmissibleData L.ρ ((L.U : ℝ) ^ 32 * L.top) y' → norm2 y'.centerByFirstMoment ≤ L.U * L.S.lam → s ≠ 0 → logHouse s ≤ 2 * L.J →
   ∃ q : Nat.Primes, 2 * L.U ^ 13 < (q : ℕ) ∧ Real.log (q : ℕ) ≤ L.x ∧ IsCoprime s ((q : ℕ) : A.CoordPolynomial) ∧ ∀ m : ℕ, 0 < m →
-    (A.bracket2 q).b y' ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) ≤ m * (pairing2 y.center2 y'.center2 + (L.S.lam : ℝ) ^ 2 / (L.U : ℝ) ^ 3) ∧
+    (A.bracket2 q).b y' ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y)) ≤ m * (pairing2 y.centerByFirstMoment y'.centerByFirstMoment + (L.S.lam : ℝ) ^ 2 / (L.U : ℝ) ^ 3) ∧
     ∀ i, |(t i : ℝ)| * ((q : ℕ) : ℝ) ^ m ≤ Real.exp Y →
-      dist ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) ((A.bracket2 q).nu2 ((m : ℝ≥0) • g (t i * (q : ℕ) ^ m) • y)) ≤ m * (5 * (L.U * L.ε))
+      dist ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y)) ((A.bracket2 q).centeredLift ((m : ℝ≥0) • g (t i * (q : ℕ) ^ m) • y)) ≤ m * (5 * (L.U * L.ε))
 def AveragedHeightBound : Prop := ∀ {A : LocalExpansionData} (q : Nat.Primes) {ι : Type} [Fintype ι] (y y' h : A.M.F) (u : ι → A.M.F) (g : ι → finiteRenamingGroup)
-  (c : ι → ℝ≥0) (m : ℕ) (G r δ a b : ℝ), A.localFiltrationValue q ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) h ≤
-    ∑ i, A.localFiltrationValue q ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) (u i) + G → norm2 y.center2 = r → (∀ i, dist (u i) (c i • g i • y) ≤ a) →
-  (∀ i, dist ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) ((A.bracket2 q).nu2 ((m : ℝ≥0) • g i • y)) ≤ m * δ) →
-  dist h ((∑ i, c i) • y') ≤ (∑ i, c i : ℝ≥0) * δ → (A.bracket2 q).b y' ((A.bracket2 q).nu2 ((m : ℝ≥0) • y)) ≤ m * b →
+  (c : ι → ℝ≥0) (m : ℕ) (G r δ a b : ℝ), A.localFiltrationValue q ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y)) h ≤
+    ∑ i, A.localFiltrationValue q ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y)) (u i) + G → norm2 y.centerByFirstMoment = r → (∀ i, dist (u i) (c i • g i • y) ≤ a) →
+  (∀ i, dist ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y)) ((A.bracket2 q).centeredLift ((m : ℝ≥0) • g i • y)) ≤ m * δ) →
+  dist h ((∑ i, c i) • y') ≤ (∑ i, c i : ℝ≥0) * δ → (A.bracket2 q).b y' ((A.bracket2 q).centeredLift ((m : ℝ≥0) • y)) ≤ m * b →
   A.D h ≤ ∑ i, A.D (u i) + G + m * Real.log (q : ℕ) * ((∑ i, c i : ℝ≥0) * (b - r ^ 2 + 2 * δ * r) + Fintype.card ι * a * r)
 def CutParameterBounds : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (L : LiftParameters A n), L.ParameterConditions → ∀ {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ] {B : Type} [Fintype B]
   (z : 𝒜 → ℝ) (w : σ → 𝒜 → A.CoordPolynomial) (o : σ → ℕ) (top bot : B → σ) (s : A.CoordPolynomial) (Y D : ℝ) (c : ℕ), L.HarmonicBalance z o D c → IsDisjointPredecessorPairing top bot o →

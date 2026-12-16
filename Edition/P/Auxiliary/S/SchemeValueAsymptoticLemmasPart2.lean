@@ -16,16 +16,16 @@ namespace AuxiliaryTheory.PlanarValuation.SchemeValueInequalities
 open PartitionTensorValues
 variable {ρ κ ρ' κ' : Type} {F : Flat} {I : Finset BinaryIndex} {E : Finset ℝ}
 
-theorem is_standard_sum3 [DecidableEq ρ] [DecidableEq ρ'] {Q : PartitionPath BinaryIndex → Prop} {s : Scheme2 BinaryIndex ρ κ}
-    {s' : Scheme2 BinaryIndex ρ' κ'} (hs : s.IsStandard Q) (hs' : s'.IsStandard Q) : (s.sum2 s').IsStandard Q := by
+theorem is_standard_sum3 [DecidableEq ρ] [DecidableEq ρ'] {Q : PartitionPath BinaryIndex → Prop} {s : PathScheme BinaryIndex ρ κ}
+    {s' : PathScheme BinaryIndex ρ' κ'} (hs : s.IsStandard Q) (hs' : s'.IsStandard Q) : (s.directSum s').IsStandard Q := by
   refine ⟨Sum.rec hs.1 hs'.1, ?_⟩
   rintro (j | j)
   · obtain ⟨i, hi⟩ := hs.2 j
-    exact ⟨.inl i, by rintro (j' | j') <;> simp [Scheme2.sum2, Scheme2.glue2, hi]⟩
+    exact ⟨.inl i, by rintro (j' | j') <;> simp [PathScheme.directSum, PathScheme.glueWith, hi]⟩
   · obtain ⟨i, hi⟩ := hs'.2 j
-    exact ⟨.inr i, by rintro (j' | j') <;> simp [Scheme2.sum2, Scheme2.glue2, hi]⟩
+    exact ⟨.inr i, by rintro (j' | j') <;> simp [PathScheme.directSum, PathScheme.glueWith, hi]⟩
 
-theorem positive_labels_of_standard_local [DecidableEq ρ] [Nonempty ρ] {s : Scheme2 BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) :
+theorem positive_labels_of_standard_local [DecidableEq ρ] [Nonempty ρ] {s : PathScheme BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) :
     ∀ e ∈ E, 0 < e :=
   (hs.1 (hs.2 (Classical.arbitrary ρ)).choose).2.2.1
 

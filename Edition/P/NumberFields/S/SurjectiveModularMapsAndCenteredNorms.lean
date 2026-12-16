@@ -12,30 +12,30 @@ import P.Arithmetic.W.WittCoordinateLawAssembly
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 
 private theorem norm_from_zero_centered_action {K : Type} [Field K] (W : EquivariantModel K) (g : finiteRenamingGroup) (z : W.M.F) :
-    norm2 (W.modularAction g z).center2 = norm2 z.center2 := by
-  have e : (W.modularAction g z).center2 = W.modularAction g z.center2 := by rw [Filtration2.center2, W.degree_actOn]; rfl
-  rw [e, MetricCone.norm2, MetricCone.norm2, ← (W.isometry_actOn g).dist_eq z.center2 0, W.actOn_zero]
+    norm2 (W.actOn g z).centerByFirstMoment = norm2 z.centerByFirstMoment := by
+  have e : (W.actOn g z).centerByFirstMoment = W.actOn g z.centerByFirstMoment := by rw [Filtration2.centerByFirstMoment, W.firstMoment_actOn]; rfl
+  rw [e, MetricCone.norm2, MetricCone.norm2, ← (W.isometry_actOn g).dist_eq z.centerByFirstMoment 0, W.actOn_zero]
 
 private theorem dist_modularAction_le {K : Type} [Field K] (W : EquivariantModel K) (g : finiteRenamingGroup) (z : W.M.F) :
-    dist z (W.modularAction g z) ≤ 2 * norm2 z.center2 := by
-  have e : dist z (W.modularAction g z) = dist z.center2 (W.modularAction g z.center2) := by
-    rw [← Filtration2.dist_translate_translate z (W.modularAction g z) (-z.mean2)]
+    dist z (W.actOn g z) ≤ 2 * norm2 z.centerByFirstMoment := by
+  have e : dist z (W.actOn g z) = dist z.centerByFirstMoment (W.actOn g z.centerByFirstMoment) := by
+    rw [← Filtration2.dist_translate_translate z (W.actOn g z) (-z.firstMoment)]
     rfl
-  have e0 : dist 0 (W.modularAction g z.center2) = norm2 z.center2 := by
+  have e0 : dist 0 (W.actOn g z.centerByFirstMoment) = norm2 z.centerByFirstMoment := by
     rw [← W.actOn_zero g, (W.isometry_actOn g).dist_eq, dist_comm]
     rfl
   rw [e]
-  calc dist z.center2 (W.modularAction g z.center2) ≤ dist z.center2 0 + dist 0 (W.modularAction g z.center2) := dist_triangle _ _ _
-    _ = 2 * norm2 z.center2 := by rw [e0, two_mul]; rfl
+  calc dist z.centerByFirstMoment (W.actOn g z.centerByFirstMoment) ≤ dist z.centerByFirstMoment 0 + dist 0 (W.actOn g z.centerByFirstMoment) := dist_triangle _ _ _
+    _ = 2 * norm2 z.centerByFirstMoment := by rw [e0, two_mul]; rfl
 
 private theorem reduce_centered_norm {A : LocalExpansionData} (P : A.pairConsistencyIndicator) (y : A.M.F) :
-    norm2 (A.restrictValue P y).center2 = norm2 y.center2 := by
-  change norm2 ((A.restrictValue P y).translate2 (-(A.restrictValue P y).mean2)) = norm2 (y.translate2 (-y.mean2))
+    norm2 (A.reduceFiltration P y).centerByFirstMoment = norm2 y.centerByFirstMoment := by
+  change norm2 ((A.reduceFiltration P y).translate2 (-(A.reduceFiltration P y).firstMoment)) = norm2 (y.translate2 (-y.firstMoment))
   rw [LocalExpansionData.degree_reduce, ← LocalExpansionData.reduce_translate, LocalExpansionData.norm_reduce]
 
 private def modularAddHom {𝒜 : Type} [Fintype 𝒜] [DecidableEq 𝒜] (q : ℕ) (ψ : (𝒜 → ℤ) → 𝒜 → ℤ) :
@@ -98,11 +98,11 @@ theorem modular_input_estimates : ModularInputReduction := by
     obtain ⟨u, hu, d1⟩ := hq E hE
     obtain ⟨u', hu', d2⟩ := hq' E hE
     refine ⟨u ⊞₂ u', fun g hg => ?_, ?_⟩
-    · change (A.upper_companion P).modularAction g (u ⊞₂ u') = u ⊞₂ u'
+    · change (A.upper_companion P).actOn g (u ⊞₂ u') = u ⊞₂ u'
       rw [EquivariantModel.actOn_add]
       exact congrArg₂ (· ⊞₂ ·) (hu g hg) (hu' g hg)
-    · have hModAux := MetricCone.dist_box_eq_of_compatible (A.restrictValue P y) (A.restrictValue P y') u u'
-      have hDistTriangle := dist_triangle (A.restrictValue P (y ⊞₂ y')) (A.restrictValue P y ⊞₂ A.restrictValue P y') (u ⊞₂ u')
+    · have hModAux := MetricCone.dist_box_le_add_dist (A.reduceFiltration P y) (A.reduceFiltration P y') u u'
+      have hDistTriangle := dist_triangle (A.reduceFiltration P (y ⊞₂ y')) (A.reduceFiltration P y ⊞₂ A.reduceFiltration P y') (u ⊞₂ u')
       linarith
   case comp =>
     intro y e p m φ hφ hL h
@@ -114,7 +114,7 @@ theorem modular_input_estimates : ModularInputReduction := by
           (A.upper_companion P).M.Sub Unit →o (A.upper_companion P).M.Sub Unit) ((A.upper_companion P).hActDim g Unit)
         (((A.upper_companion P).act.hom g).app Unit).map_top' hφ hL.continuous u
       exact e0.trans (congrArg (Filtration2.comp φ hφ) (hu g hg))
-    · have e1 : A.restrictValue P (Filtration2.comp φ hφ y) = Filtration2.comp φ hφ (A.restrictValue P y) :=
+    · have e1 : A.reduceFiltration P (Filtration2.comp φ hφ y) = Filtration2.comp φ hφ (A.reduceFiltration P y) :=
         ArithmeticCore.E.HasBoundedFibers.isWindowWeight.HasLabelSymmetry.filtration_map_comp (A.reduce2 P) (A.dim_red P) (A.reduction_top P) hφ
           hL.continuous y
       rw [e1]
@@ -140,14 +140,14 @@ theorem modular_input_estimates : ModularInputReduction := by
         refine congrArg (fun v => modularAddHom _ ψ v β) (funext fun α => ?_)
         exact congrFun ((ArithmeticCore.E.InfiniteDepthScaling.rename_conjugate_rename g h (E α)).trans (congrArg (rename2 g) (hh α))) ω
       rw [← mul_smul, show h * g⁻¹ = g⁻¹ * (g * h * g⁻¹) by group, mul_smul, hk]
-    · rw [show A.restrictValue P (g⁻¹ • y) = g⁻¹ • A.restrictValue P y from LocalExpansionData.reduce_action P g⁻¹ y, _root_.dist_smul]
+    · rw [show A.reduceFiltration P (g⁻¹ • y) = g⁻¹ • A.reduceFiltration P y from LocalExpansionData.reduce_action P g⁻¹ y, _root_.dist_smul]
       exact hd
   case sym =>
     intro I g y e p m m' h hf
     refine (hM S).mono ((hM S).and h hf) le_rfl fun P _ ⟨hq, E, hE, hI⟩ => ?_
     obtain ⟨u, hu, hd⟩ := hq E hE
-    have hr : A.restrictValue P (g • y) = g • A.restrictValue P y := LocalExpansionData.reduce_action P g y
-    have hd' : dist (g • A.restrictValue P y) (g • u) ≤ e := by rwa [_root_.dist_smul]
+    have hr : A.reduceFiltration P (g • y) = g • A.reduceFiltration P y := LocalExpansionData.reduce_action P g y
+    have hd' : dist (g • A.reduceFiltration P y) (g • u) ≤ e := by rwa [_root_.dist_smul]
     refine ⟨_, fun ω α => rename2 g (E α) ω, g • u, hI, fun h hh => ?_, fun g' _ => ?_, hr ▸ hd'⟩
     · have hk : ∀ α, rename2 (g⁻¹ * h * g) (E α) = E α := fun α => by
         funext ω
@@ -159,12 +159,12 @@ theorem modular_input_estimates : ModularInputReduction := by
         rw [hω]
         simpa [rename2] using e1
       rw [← mul_smul, show h * g = g * (g⁻¹ * h * g) by group, mul_smul, hu _ hk]
-    · have hz := dist_modularAction_le (A.upper_companion P) g' (g • A.restrictValue P y)
-      rw [show (A.upper_companion P).modularAction g' (g • A.restrictValue P y) = g' • g • A.restrictValue P y from rfl] at hz
-      have hc : norm2 (g • A.restrictValue P y).center2 = norm2 y.center2 :=
-        (norm_from_zero_centered_action (A.upper_companion P) g (A.restrictValue P y)).trans (reduce_centered_norm P y)
-      have h1 := dist_triangle4 (g • u) (g • A.restrictValue P y) (g' • g • A.restrictValue P y) (g' • g • u)
-      have h2 : dist (g' • g • A.restrictValue P y) (g' • g • u) ≤ e := by rwa [_root_.dist_smul]
+    · have hz := dist_modularAction_le (A.upper_companion P) g' (g • A.reduceFiltration P y)
+      rw [show (A.upper_companion P).actOn g' (g • A.reduceFiltration P y) = g' • g • A.reduceFiltration P y from rfl] at hz
+      have hc : norm2 (g • A.reduceFiltration P y).centerByFirstMoment = norm2 y.centerByFirstMoment :=
+        (norm_from_zero_centered_action (A.upper_companion P) g (A.reduceFiltration P y)).trans (reduce_centered_norm P y)
+      have h1 := dist_triangle4 (g • u) (g • A.reduceFiltration P y) (g' • g • A.reduceFiltration P y) (g' • g • u)
+      have h2 : dist (g' • g • A.reduceFiltration P y) (g' • g • u) ≤ e := by rwa [_root_.dist_smul]
       rw [dist_comm] at hd'
       linarith
 

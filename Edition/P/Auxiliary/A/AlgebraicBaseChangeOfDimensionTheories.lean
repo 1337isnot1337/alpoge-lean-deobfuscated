@@ -21,14 +21,14 @@ universe u
 
 structure FiniteRankModel.BaseChange {K K' : Type} [Field K] [Field K'] [Algebra K K'] (M : FiniteRankModel.{u} K) (N : FiniteRankModel.{u} K') where
   app : ∀ (ι : Type) [Fintype ι], BoundedLatticeHom (M.Sub ι) (N.Sub ι)
-  hDimPreserved : ∀ ι [Fintype ι] A, FiniteRankModel.size2 (app ι A) = FiniteRankModel.size2 A
+  hDimPreserved : ∀ ι [Fintype ι] A, FiniteRankModel.relativeDimension (app ι A) = FiniteRankModel.relativeDimension A
   mapComm : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι K) A,
     app κ (A.map t) = (app ι A).map (t.map (algebraMap K K'))
   comapComm : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι K) B,
     app ι (B.comap2 t) = (app κ B).comap2 (t.map (algebraMap K K'))
   reg : ∀ (F : IntermediateField K K') {n : Type} [Fintype n] [DecidableEq n] (b : Module.Basis n K F)
     {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι F) (A : M.Sub ι),
-    Fintype.card n * FiniteRankModel.size2 (M := N) ((app ι A).map (t.map F.val)) = FiniteRankModel.size2 (M := M)
+    Fintype.card n * FiniteRankModel.relativeDimension (M := N) ((app ι A).map (t.map F.val)) = FiniteRankModel.relativeDimension (M := M)
       ((SubmoduleModel.Sub.stack fun _ : n => A).map
         (Matrix.of fun (k : κ × n) (i : ι × n) => Algebra.leftMulMatrix b (t k.1 i.1) k.2 i.2))
   dense : ∀ ι [Fintype ι] (B : N.Sub ι), ∀ ε > 0, ∃ (κ : Type) (_ : Fintype κ) (A : M.Sub κ) (t : Matrix ι κ K'),
@@ -40,7 +40,7 @@ theorem FiniteRankModel.exists_algebraic_base_change {K K' : Type} [Field K] [Fi
     rw [← φ.app_top, ← φ.app_bot, rel]
     exact ScalarExtension.rel_ne_top _ _
   obtain ⟨N, rfl⟩ : ∃ N' : FiniteRankModel.{u} K', N'.toStrictMeasuredSystem = N := ⟨⟨N, fin⟩, rfl⟩
-  have hDimRel : ∀ ι [Fintype ι] S, size2 (M := N) (φ.app ι S) = ((ScalarExtension.extendedMeasuredSystem K' M).rel S ⊥).toReal :=
+  have hDimRel : ∀ ι [Fintype ι] S, relativeDimension (M := N) (φ.app ι S) = ((ScalarExtension.extendedMeasuredSystem K' M).rel S ⊥).toReal :=
     fun ι _ S => by rw [← rel, φ.app_bot]; rfl
   refine ⟨N, ⟨
     { app ι _ := (φ.app ι).comp (ScalarExtension.scalarExtensionHom K' M ι)
@@ -69,21 +69,21 @@ theorem app_pi {J : Type} [Fintype J] (A : J → M.Sub ι) :
 variable [Algebra.IsAlgebraic K K']
 private theorem map_dim_eq_of_intermediate_fields (B' : BaseChange M' N') (A : M.Sub ι) (A' : M'.Sub ι) (t : Matrix κ ι K')
     (h : ∀ (F : IntermediateField K K') (n : ℕ) (b : Module.Basis (Fin n) K F) (s : Matrix κ ι F),
-      size2 (M := M) ((SubmoduleModel.Sub.stack fun _ : Fin n => A).map (ScalarExtension.restrictMatrix b s)) =
-        size2 (M := M') ((SubmoduleModel.Sub.stack fun _ : Fin n => A').map (ScalarExtension.restrictMatrix b s))) :
-    size2 (M := N) ((B.app ι A).map t) = size2 (M := N') ((B'.app ι A').map t) := by
-  obtain ⟨F, _, s, -, rfl⟩ := ScalarExtension.exists_finite_field_lift_matrix t (⊥ : IntermediateField K K')
+      relativeDimension (M := M) ((SubmoduleModel.Sub.stack fun _ : Fin n => A).map (ScalarExtension.restrictMatrix b s)) =
+        relativeDimension (M := M') ((SubmoduleModel.Sub.stack fun _ : Fin n => A').map (ScalarExtension.restrictMatrix b s))) :
+    relativeDimension (M := N) ((B.app ι A).map t) = relativeDimension (M := N') ((B'.app ι A').map t) := by
+  obtain ⟨F, _, s, -, rfl⟩ := ScalarExtension.exists_finite_extension_lift_matrix t (⊥ : IntermediateField K K')
   let b := Module.finBasis K F
-  refine mul_left_cancel₀ (ScalarExtension.card_slotIndex b).ne' ?_
+  refine mul_left_cancel₀ (ScalarExtension.basis_card_pos b).ne' ?_
   rw [B.reg F b, B'.reg F b]
   exact h F _ b s
 theorem base_change_preserves_dim_congr (B' : BaseChange M' N') {T : Type} (U : T → M.Sub Unit) (U' : T → M'.Sub Unit)
     (h : ∀ {ρ κ : Type} [Fintype ρ] [Fintype κ] (t : Matrix ρ κ K) (a : κ → T),
-      size2 (M := M) (⨆ i, SubmoduleModel.Sub.mapVector (fun r => t r i) (U (a i))) =
-      size2 (M := M') (⨆ i, SubmoduleModel.Sub.mapVector (fun r => t r i) (U' (a i))))
+      relativeDimension (M := M) (⨆ i, SubmoduleModel.Sub.mapVector (fun r => t r i) (U (a i))) =
+      relativeDimension (M := M') (⨆ i, SubmoduleModel.Sub.mapVector (fun r => t r i) (U' (a i))))
     {ρ κ : Type} [Fintype ρ] [Fintype κ] (t : Matrix ρ κ K') (a : κ → T) :
-    size2 (M := N) (⨆ i, SubmoduleModel.Sub.mapVector (fun r => t r i) (B.app Unit (U (a i)))) =
-      size2 (M := N') (⨆ i, SubmoduleModel.Sub.mapVector (fun r => t r i) (B'.app Unit (U' (a i)))) := by
+    relativeDimension (M := N) (⨆ i, SubmoduleModel.Sub.mapVector (fun r => t r i) (B.app Unit (U (a i)))) =
+      relativeDimension (M := N') (⨆ i, SubmoduleModel.Sub.mapVector (fun r => t r i) (B'.app Unit (U' (a i)))) := by
   rw [iSup_scaled_eq_map, iSup_scaled_eq_map, ← B.app_pi, ← B'.app_pi]
   refine B.map_dim_eq_of_intermediate_fields B' _ _ _ fun F n b s => ?_
   have e : s = Matrix.of fun k (p : Unit × κ) => Matrix.of (fun k i => s k ((), i)) k p.2 := rfl
@@ -91,11 +91,11 @@ theorem base_change_preserves_dim_congr (B' : BaseChange M' N') {T : Type} (U : 
   exact h _ fun p : κ × Fin n => a p.1
 theorem congr {T : Type} (U U' : T → M.Sub Unit)
     (h : ∀ {ρ κ : Type} [Fintype ρ] [Fintype κ] (t : Matrix ρ κ K) (a : κ → T),
-      size2 (M := M) (⨆ i, SubmoduleModel.Sub.mapVector (fun r => t r i) (U (a i))) =
-      size2 (M := M) (⨆ i, SubmoduleModel.Sub.mapVector (fun r => t r i) (U' (a i))))
+      relativeDimension (M := M) (⨆ i, SubmoduleModel.Sub.mapVector (fun r => t r i) (U (a i))) =
+      relativeDimension (M := M) (⨆ i, SubmoduleModel.Sub.mapVector (fun r => t r i) (U' (a i))))
     {ρ κ : Type} [Fintype ρ] [Fintype κ] (t : Matrix ρ κ K') (a : κ → T) :
-    size2 (M := N) (⨆ i, SubmoduleModel.Sub.mapVector (fun r => t r i) (B.app Unit (U (a i)))) =
-      size2 (M := N) (⨆ i, SubmoduleModel.Sub.mapVector (fun r => t r i) (B.app Unit (U' (a i)))) := B.base_change_preserves_dim_congr B U U' h t a
+    relativeDimension (M := N) (⨆ i, SubmoduleModel.Sub.mapVector (fun r => t r i) (B.app Unit (U (a i)))) =
+      relativeDimension (M := N) (⨆ i, SubmoduleModel.Sub.mapVector (fun r => t r i) (B.app Unit (U' (a i)))) := B.base_change_preserves_dim_congr B U U' h t a
 theorem exists_unique_lift_preserving_dim (B' : BaseChange M' N') (ψ : M.toSubmoduleModel.Hom M'.toSubmoduleModel) (hψ : PreservesDim ψ) :
     ∃! χ : N.toSubmoduleModel.Hom N'.toSubmoduleModel, PreservesDim χ ∧ ∀ ι [Fintype ι] A, χ.app ι (B.app ι A) = B'.app ι (ψ.app ι A) := by
   classical
@@ -105,7 +105,7 @@ theorem exists_unique_lift_preserving_dim (B' : BaseChange M' N') (ψ : M.toSubm
   have dense : ∀ ι [Fintype ι] (S : N.Sub ι), S ∈ ValuedLattice.valClosure {T | ∃ T', P ι T T'} := fun ι _ S ε hε =>
     let ⟨κ, _, A, t, h⟩ := B.dense ι S ε hε
     ⟨_, ⟨_, κ, _, A, t, rfl, rfl⟩, h⟩
-  have mass_eq : ∀ {ι} [Fintype ι] {T T'}, P ι T T' → size2 T' = size2 T := by
+  have mass_eq : ∀ {ι} [Fintype ι] {T T'}, P ι T T' → relativeDimension T' = relativeDimension T := by
     rintro ι _ _ _ ⟨κ, _, A, t, rfl, rfl⟩
     refine B'.map_dim_eq_of_intermediate_fields B _ _ t fun F n b s => ?_
     rw [← ψ.app_pi, ← ψ.mapComm, hψ]

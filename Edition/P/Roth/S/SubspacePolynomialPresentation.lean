@@ -20,7 +20,7 @@ abbrev HomVariableIndex (N q d : ℕ) : Type :=
 namespace HomVariableIndex
 variable {N q d : ℕ}
 abbrev y (b : Fin (N - 1)) (i : Fin N) : HomVariableIndex N q d := .inl (b, i)
-abbrev f670928 (ρ : Fin d) : HomVariableIndex N q d := .inr (.inl ρ)
+abbrev scalarVar (ρ : Fin d) : HomVariableIndex N q d := .inr (.inl ρ)
 abbrev n (ρ : Fin d) (i : Fin N) (b : Fin (N - 1)) : HomVariableIndex N q d := .inr (.inr (.inl (ρ, i, b)))
 abbrev n' (ρ : Fin d) : HomVariableIndex N q d := .inr (.inr (.inr (.inl ρ)))
 abbrev u (f : Fin q) (i : Fin N) : HomVariableIndex N q d := .inr (.inr (.inr (.inr (.inl (f, i)))))
@@ -59,10 +59,10 @@ def complementUProduct (f : Fin q) : MvPolynomial (HomVariableIndex N q d) R :=
 
 def homogeneousRelations (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N)
     (e G r : ℕ) : HomRelationIndex N q d → MvPolynomial (HomVariableIndex N q d) R
-  | .inl (ρ, i, b) => X (HomVariableIndex.n ρ i b) - X (HomVariableIndex.f670928 ρ) * homLinearForm R B (matrixIndex ρ) i b
-  | .inr (.inl ρ) => X (HomVariableIndex.n' ρ) - X (HomVariableIndex.f670928 ρ) * X HomVariableIndex.oneZero
+  | .inl (ρ, i, b) => X (HomVariableIndex.n ρ i b) - X (HomVariableIndex.scalarVar ρ) * homLinearForm R B (matrixIndex ρ) i b
+  | .inr (.inl ρ) => X (HomVariableIndex.n' ρ) - X (HomVariableIndex.scalarVar ρ) * X HomVariableIndex.oneZero
   | .inr (.inr (.inl k)) =>
-    ![X HomVariableIndex.energy - (∑ ρ : Fin d, X (HomVariableIndex.f670928 ρ)) ^ e * X HomVariableIndex.oneZero,
+    ![X HomVariableIndex.energy - (∑ ρ : Fin d, X (HomVariableIndex.scalarVar ρ)) ^ e * X HomVariableIndex.oneZero,
       X HomVariableIndex.squareInterp - X HomVariableIndex.energy * ∏ f : Fin q, ∏ i : Fin N, X (HomVariableIndex.u f i) ^ G] k
   | .inr (.inr (.inr (.inl (f, i, b)))) => C (M : R) ^ r * homLinearForm R B f i b - X (HomVariableIndex.u f i) ^ r *
       X (HomVariableIndex.y' f i b)

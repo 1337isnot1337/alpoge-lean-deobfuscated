@@ -35,7 +35,7 @@ private theorem derivatives_mem_ideal_mul {s t : ℝ} {A B : CoordPolynomial K (
 theorem idealPowerDerivativeBound : IdealPowerDerivativeBound := by
   intro p _ K _ r n q Q R c δ ρ hρ hq hR
   have base : ∀ A ∈ derivativeIdeal p c Q, DerivativesInIdeal p q δ A := fun A hA I hI =>
-    hq (PolynomialElimination.eliminationSpace_mono (by linarith) Q (PolynomialElimination.D_mem_of_mem_eliminationSpace hA I))
+    hq (PolynomialElimination.derivativeIdeal_mono (by linarith) Q (PolynomialElimination.D_mem_of_mem_derivativeIdeal hA I))
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hρ
   induction k generalizing R with
   | zero => simpa using base R (by simpa using hR)

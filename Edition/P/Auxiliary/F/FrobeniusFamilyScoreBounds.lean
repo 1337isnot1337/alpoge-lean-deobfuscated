@@ -1,7 +1,7 @@
 /- Reading edition
-Uses averaged discretizations and finite enumerations of projective points to establish
-supermodularity and pushforward inequalities for family scores and their Frobenius
-normalizations.
+Integrates shifted discretizations to recover family scores. Frobenius scores use root nodes
+and scaled filtrations, then divide by Q(f). Over infinite fields, proves supermodularity
+and pushforward bounds for finite-degree families with uniformly supported inputs.
 -/
 
 module
@@ -137,7 +137,7 @@ theorem Q_zero : Λ.Q 0 = 1 := by simp [FrobeniusData.Q]
 omit [Infinite K] in
 theorem Q_succ (f : ℕ) : Λ.Q (f + 1) = Λ.q * Λ.Q f := by simp [FrobeniusData.Q, pow_succ']
 omit [Infinite K] in
-theorem frobeniusRoot_injective (f : ℕ) : Function.Injective (Λ.exists_root_of_pow_eq f) := Function.LeftInverse.injective (Λ.up_down2 f)
+theorem frobeniusRoot_injective (f : ℕ) : Function.Injective (Λ.down f) := Function.LeftInverse.injective (Λ.up_down2 f)
 
 def frobeniusFamilyScore (N : Finset (OnePoint K)) (z : OnePoint K → M.F) (f : ℕ) (𝔟 : SaturatedFamily M) : ℝ :=
   ∑ v ∈ N, 𝔟.normalizedEvalAt Λ f v (z v) - 𝔟.degree4 / Λ.Q f
@@ -146,7 +146,7 @@ variable {N : Finset (OnePoint K)} {z : OnePoint K → M.F}
 
 omit [Infinite K] in
 theorem PointEnumeration.frobeniusFamilyScore_eq_div (hN : PointEnumeration N nd) (z : OnePoint K → M.F) (f : ℕ) (𝔟 : SaturatedFamily M) :
-    frobeniusFamilyScore Λ N z f 𝔟 = familyScore (Λ.exists_root_of_pow_eq f ∘ nd) (fun i => Λ.Q f • z (nd i)) 𝔟 / Λ.Q f := by
+    frobeniusFamilyScore Λ N z f 𝔟 = familyScore (Λ.down f ∘ nd) (fun i => Λ.Q f • z (nd i)) 𝔟 / Λ.Q f := by
   rw [frobeniusFamilyScore, familyScore, hN.sum_eq_sum_enum, sub_div, Finset.sum_div]
   rfl
 

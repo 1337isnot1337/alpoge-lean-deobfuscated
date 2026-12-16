@@ -1,6 +1,6 @@
 /- Reading edition
-Uses power basis representatives to construct an integral Bézout identity with a nonzero
-integer right side and explicit bounds on that integer and one coefficient.
+For a, c ∈ 𝓞 F (c ≠ 0), power-basis reduction mod absNorm(c) gives s*a + t*c = M₀ ≠
+0 in ℤ, bounding log|M₀| and logHouse s by absNorm(a,c), logHouse c, and discr F.
 -/
 
 import P.ExplicitBounds.N.NumberFieldReductionParameters

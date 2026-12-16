@@ -1,6 +1,6 @@
 /- Reading edition
-Combines fixed-weight tensor slices and word multiplicity estimates to lower-bound the
-weighted value of an indexed tensor sum by a scaled logarithmic sum of exponentials.
+Uses fixed-weight slices and type-class counts to lower-bound weightedValue of
+subsetTaggedSum by a scaled log-sum-exp when each T m is nonzero and F.g on S > 0.
 -/
 
 module
@@ -17,23 +17,23 @@ variable {V M P : Type} {X : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fin
   [DecidableEq M] {T : M → (∀ v, X v) → ℚ} {S : Finset V} {m₀ : M}
 
 omit [∀ v, Fintype (X v)] in
-theorem indexed_sum_apply_of_mem {u₀ : V} (hUPos : u₀ ∈ S) (z : ∀ v, X v × M) : subsetTaggedSum S m₀ T z =
+theorem indexed_sum_apply_of_mem {u₀ : V} (hu0Mem : u₀ ∈ S) (z : ∀ v, X v × M) : subsetTaggedSum S m₀ T z =
     if (∀ u ∈ S, (z u).2 = (z u₀).2) ∧ (∀ u ∉ S, (z u).2 = m₀) then T (z u₀).2 fun v => (z v).1 else 0 :=
-  sum_eq_single _ (fun _ _ hm => ite_eq_right fun h => hm (h.1 u₀ hUPos).symm) fun h => (h (mem_univ _)).elim
+  sum_eq_single _ (fun _ _ hm => ite_eq_right fun h => hm (h.1 u₀ hu0Mem).symm) fun h => (h (mem_univ _)).elim
 
 omit [∀ v, Fintype (X v)] in
 theorem indexed_sum_ne_zero (hS : S.Nonempty) (hT : T m₀ ≠ 0) : subsetTaggedSum S m₀ T ≠ 0 := by
   obtain ⟨x, hx⟩ := Function.ne_iff.1 hT
-  obtain ⟨u₀, hUPos⟩ := hS
+  obtain ⟨u₀, hu0Mem⟩ := hS
   refine Function.ne_iff.2 ⟨fun v => (x v, m₀), ?_⟩
-  rw [indexed_sum_apply_of_mem hUPos]
+  rw [indexed_sum_apply_of_mem hu0Mem]
   exact ite_ne_right_iff.2 ⟨⟨fun _ _ => rfl, fun _ _ => rfl⟩, hx⟩
 
 omit [Fintype V] in
 theorem nonempty_of_g_pos (F : TensorValuation P) (y : V → P) (hg : 0 < F.g fun v : S => y v) : S.Nonempty := by
   refine nonempty_iff_ne_empty.2 fun h => hg.ne' ?_
   subst h
-  rw [TensorValuation.g, F.preservesRelation2 _ _ fun u => (notMem_empty _ u.2).elim, zero_div]
+  rw [TensorValuation.g, F.constLabel_zero _ _ fun u => (notMem_empty _ u.2).elim, zero_div]
 
 def slice (T : M → (∀ v, X v) → ℚ) (w : M → ∀ v, X v → ℝ) (c : V → ℝ) {n : ℕ} (ω : Fin n → M)
     (x : ∀ v, Fin n → X v) : ℚ :=
@@ -47,7 +47,7 @@ theorem exists_equiv_of_multiplicities {n : ℕ} (ω : Fin n → M) {τ : M → 
   exact ⟨(Equiv.sigmaCongrRight e).trans (Equiv.sigmaFiberEquiv ω), fun p => (e p.1 p.2).2⟩
 
 theorem big_tensor_restricts_slice (w : M → ∀ v, X v → ℝ) {n : ℕ} (ω : Fin n → M) {τ : M → ℕ} (h : ∀ m, #{i | ω i = m} = τ m)
-    (σ : M → ∀ v, X v → ℕ) : RatRestricts (bigTensor fun m => coordinateSubmodule (fun _ a => a) (T m) (τ m) (σ m))
+    (σ : M → ∀ v, X v → ℕ) : RatRestricts (bigTensor fun m => frequencySlice (fun _ a => a) (T m) (τ m) (σ m))
       (slice T w (fun v => ∑ m, ∑ l, w m v l * σ m v l) ω) := by
   obtain ⟨e, he⟩ := exists_equiv_of_multiplicities ω h
   refine rat_restricts_of_masked_comap (fun v a => ∀ m, HasMultiplicity (a m) (σ m v)) (fun _ a i => a (e.symm i).1 (e.symm i).2)
@@ -62,24 +62,24 @@ theorem big_tensor_restricts_slice (w : M → ∀ v, X v → ℝ) {n : ℕ} (ω 
     exact sum_congr rfl fun j _ => by rw [he, e.symm_apply_apply]
 
 theorem val_indexed_slices_add_weight_le (φ : WeightedValuationBounds V) (hS : S.Nonempty) (hT : T m₀ ≠ 0) (wt : ∀ v, X v × M → ℝ) (c : V → ℝ) {n : ℕ}
-    {W : Type} [Fintype W] [DecidableEq W] (word : W → Fin n → M) (hWordInjective : Function.Injective word) (wordValues : W)
-    (h0 : slice T (fun m v a => wt v (a, if v ∈ S then m else m₀)) c (word wordValues) ≠ 0) :
-    φ.val (subsetTaggedSum S wordValues fun ω => slice T (fun m v a => wt v (a, if v ∈ S then m else m₀)) c (word ω)) + ∑ v, c v ≤
+    {W : Type} [Fintype W] [DecidableEq W] (word : W → Fin n → M) (hWordInjective : Function.Injective word) (baseIndex : W)
+    (h0 : slice T (fun m v a => wt v (a, if v ∈ S then m else m₀)) c (word baseIndex) ≠ 0) :
+    φ.val (subsetTaggedSum S baseIndex fun ω => slice T (fun m v a => wt v (a, if v ∈ S then m else m₀)) c (word ω)) + ∑ v, c v ≤
       n * φ.weightedValue (subsetTaggedSum S m₀ T) wt := by
-  obtain ⟨u₀, hUPos⟩ := id hS
-  have key (z : ∀ v, (Fin n → X v) × W) (hz : subsetTaggedSum S wordValues (fun ω =>
+  obtain ⟨u₀, hu0Mem⟩ := id hS
+  have key (z : ∀ v, (Fin n → X v) × W) (hz : subsetTaggedSum S baseIndex (fun ω =>
       slice T (fun m v a => wt v (a, if v ∈ S then m else m₀)) c (word ω)) z ≠ 0) (v : V) :
-      (v ∉ S → (z v).2 = wordValues) ∧ ∑ i, wt v ((z v).1 i, if v ∈ S then word (z v).2 i else m₀) = c v := by
-    rw [indexed_sum_apply_of_mem hUPos] at hz
+      (v ∉ S → (z v).2 = baseIndex) ∧ ∑ i, wt v ((z v).1 i, if v ∈ S then word (z v).2 i else m₀) = c v := by
+    rw [indexed_sum_apply_of_mem hu0Mem] at hz
     obtain ⟨⟨h1, h2⟩, h3⟩ := ite_ne_right_iff.1 hz
     refine ⟨h2 v, Eq.trans (sum_congr rfl fun i _ => ?_) ((ite_ne_right_iff.1 h3).1 v)⟩
     exact congrArg (fun m => wt v ((z v).1 i, m)) (ite_congr rfl (fun hWitness => by rw [h1 v hWitness]) fun _ => rfl)
   refine φ.val_add_weight_le_tensor_pow (Z := fun v => (Fin n → X v) × W) (indexed_sum_ne_zero hS hT) wt
-    (indexed_sum_ne_zero (m₀ := wordValues) hS (by exact h0))
-    (fun v a => (v ∉ S → a.2 = wordValues) ∧ ∑ i, wt v (a.1 i, if v ∈ S then word a.2 i else m₀) = c v)
+    (indexed_sum_ne_zero (m₀ := baseIndex) hS (by exact h0))
+    (fun v a => (v ∉ S → a.2 = baseIndex) ∧ ∑ i, wt v (a.1 i, if v ∈ S then word a.2 i else m₀) = c v)
     (fun v a i => (a.1 i, if v ∈ S then word a.2 i else m₀)) (fun z hz => ?_) key
     fun z hz => (sum_congr rfl fun v _ => (key z hz v).2).ge
-  simp only [scale2, indexed_sum_apply_of_mem hUPos, hUPos, ite_true]
+  simp only [tensorPow, indexed_sum_apply_of_mem hu0Mem, hu0Mem, ite_true]
   by_cases h : ∀ u ∈ S, (z u).2 = (z u₀).2
   · rw [ite_eq_left ⟨h, fun u hu => (hz u).1 hu⟩, slice, ite_eq_left fun v => ?_]
     · exact prod_congr rfl fun i _ => (ite_eq_left
@@ -122,14 +122,14 @@ theorem sum_weighted_value_add_log_card_le (y : V → P) (hS : S.Nonempty) (hT :
   choose σ hσ htop using fun m => (ofFlat F y).exists_typeClass_lower_bound (fun _ a => a) (w m) (hT m) (τ m)
   set c : V → ℝ := fun v => ∑ m, ∑ l, w m v l * σ m v l
   have hres (ω : {ω : Fin n → M // ∀ m, #{i | ω i = m} = τ m}) := big_tensor_restricts_slice (T := T) w ω.1 ω.2 σ
-  have hRes (ω : {ω : Fin n → M // ∀ m, #{i | ω i = m} = τ m}) := (hres ω).ne_zero_of_ne_zero (bigTensor_ne_zero hσ)
-  have h1 := F.chain_of_normal (fun ω : {ω : Fin n → M // ∀ m, #{i | ω i = m} = τ m} => slice T w c ω.1) y S hS
-    (fun ω => ⟨hRes ω, (F.bigTensor _ hσ y).ge.trans (F.upper_companion (hres ω) y)⟩) ⟨wordValues, fun _ => rfl⟩
+  have hSliceNeZero (ω : {ω : Fin n → M // ∀ m, #{i | ω i = m} = τ m}) := (hres ω).ne_zero_of_ne_zero (bigTensor_ne_zero hσ)
+  have h1 := F.val_partialDiagonal_lower_bound (fun ω : {ω : Fin n → M // ∀ m, #{i | ω i = m} = τ m} => slice T w c ω.1) y S hS
+    (fun ω => ⟨hSliceNeZero ω, (F.bigTensor _ hσ y).ge.trans (F.val_le_of_ratRestricts (hres ω) y)⟩) ⟨wordValues, fun _ => rfl⟩
   have h2 := val_indexed_slices_add_weight_le (ofFlat F y) hS (hT m₀) wt c
     (Subtype.val : {ω : Fin n → M // ∀ m, #{i | ω i = m} = τ m} → _) Subtype.val_injective ⟨wordValues, fun _ => rfl⟩
-    (hRes _)
+    (hSliceNeZero _)
   have h3 : ∑ i, (ofFlat F y).weightedValue (T (wordValues i)) (w (wordValues i)) ≤
-      ∑ m, (F.val (mkLabeled (coordinateSubmodule (fun _ a => a) (T m) (τ m) (σ m)) y) + frequencyWeight (w m) (σ m) +
+      ∑ m, (F.val (mkLabeled (frequencySlice (fun _ a => a) (T m) (τ m) (σ m)) y) + frequencyWeight (w m) (σ m) +
         F.g y * (∑ v, (Fintype.card (X v) : ℝ)) * Real.log (n + 1)) := by
     rw [sum_eq_sum_mul_fiber_card (fun m => (ofFlat F y).weightedValue (T m) (w m)) wordValues]
     refine sum_le_sum fun m _ => (mul_comm ..).trans_le ((htop m).trans ?_)
@@ -154,12 +154,12 @@ theorem log_sum_exp_le_weighted_val_tagged (y : V → P) (hT : ∀ m, T m ≠ 0)
   set C := F.g y * (∑ v, (Fintype.card (X v) : ℝ)) * Fintype.card M
   refine le_of_mul_le_add_log (C := C + g * Fintype.card M) fun n => ?_
   have h1 := sum_pow_le_of_type_class_bound (fun m => Real.exp (γ m / g)) n (Real.exp_pos ((n * Γ + C * Real.log (n + 1)) / g)).le
-    fun wordValues => by
-      have hpos : (0 : ℝ) < #{ω : Fin n → M | ∀ m, #{i | ω i = m} = #{i | wordValues i = m}} :=
-        Nat.cast_pos.2 (card_pos.2 ⟨wordValues, mem_filter.2 ⟨mem_univ _, fun _ => rfl⟩⟩)
+    fun word0 => by
+      have hpos : (0 : ℝ) < #{ω : Fin n → M | ∀ m, #{i | ω i = m} = #{i | word0 i = m}} :=
+        Nat.cast_pos.2 (card_pos.2 ⟨word0, mem_filter.2 ⟨mem_univ _, fun _ => rfl⟩⟩)
       rw [← Real.exp_log hpos, ← Real.exp_sum, ← Real.exp_add, Real.exp_le_exp, ← sum_div, le_div_iff₀ hg, add_mul,
         div_mul_cancel₀ _ hg.ne']
-      linarith [hStep n wordValues]
+      linarith [hStep n word0]
   have hsum : 0 < ∑ m, Real.exp (γ m / g) := sum_pos (fun _ _ => Real.exp_pos _) ⟨m₀, mem_univ _⟩
   have h2 := mul_le_mul_of_nonneg_left (Real.log_le_log (pow_pos hsum n) h1) hg.le
   rw [Real.log_mul (by positivity) (Real.exp_pos _).ne', Real.log_pow, Real.log_pow, Real.log_exp, mul_add,

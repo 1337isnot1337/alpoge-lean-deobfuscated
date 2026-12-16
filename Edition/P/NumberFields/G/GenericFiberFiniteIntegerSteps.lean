@@ -8,15 +8,15 @@ import P.NumberFields.G.GenericFiberStepsAndDegreeFormula
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 namespace GenericFiberFiniteIntegerStep
 variable {A : LocalExpansionData} {k R H : ℕ} {N : Fin k → ℤ} {z : Fin k → A.M.F}
 
 theorem agreeOff (C : A.SaturatedFiltration k R H N z) {s : A.CoordPolynomial} (hs : ∀ v, s ≠ N v) : C.E.IsAdapted ((s : A.F), 1) := by
   refine ⟨fun h => one_ne_zero (congrArg Prod.snd h), fun v => ?_⟩
-  have e : C.E.ratio_scalar_descends v ((s : A.F), 1) = (s : A.F) - (N v : A.F) := by
-    simp [LocalModels.Data2.ratio_scalar_descends, C.E.cast v, C.mappedLift v, intMatrixCast, ClassWordReduction.branchSpace, sub_eq_add_neg]
+  have e : C.E.formValue v ((s : A.F), 1) = (s : A.F) - (N v : A.F) := by
+    simp [LocalModels.Data2.formValue, C.E.cast v, C.mappedLift v, intMatrixCast, ClassWordReduction.negativeShearMatrix, sub_eq_add_neg]
   rw [e, sub_ne_zero]
   exact fun h => hs v (RingOfIntegers.coe_injective (by simpa using h))
 
@@ -30,7 +30,7 @@ theorem fin (C : A.SaturatedFiltration k R H N z) {s : A.CoordPolynomial} (hs : 
 
 theorem isIntegerStep_even_smul (C : A.SaturatedFiltration k R H N z) {s : A.CoordPolynomial} (hs : ∀ v, s ≠ N v) : LocalModels.IsIntegerStep (C.eval2 s) (k * R) := by
   have hp := agreeOff C hs
-  have hR : C.E.degree2 = k * R := by simp [LocalModels.Data2.degree2, C.range]
+  have hR : C.E.totalRadius = k * R := by simp [LocalModels.Data2.totalRadius, C.range]
   rw [LocalExpansionData.SaturatedFiltration.eval2, ← C.E.supportFiltration_eval_of_adapted hp, ← hR]
   exact C.E.supportFiltration_eval_boundedBy hp.1
 

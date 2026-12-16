@@ -79,7 +79,7 @@ theorem top : uniformFromCore := fun sp fr integerLift scaleChain mv tr gradingR
     (fun x => (x, x)) _).isFormula_congr fun _ x => ⟨fun ⟨y, m, s, s0, e⟩ => ⟨y, m, s, s, s0, s0, Prod.ext e e⟩,
       fun ⟨y, m, s, _, s0, _, e⟩ => ⟨y, m, s, s0, congrArg Prod.fst e⟩⟩).h) ((scaleOfGrowthBound g b).up (by decide))
   have B := ((S.C D).base M M0 nilpotentComm).1
-  obtain ⟨a', x1, hApprox⟩ := scaleChain D M _ _ _ M0 nilpotentComm B _ k a ch.hom.1 ch.hom.2 hOneLeITwo _ ((scaleOfGrowthBound g b).exists_model_with_given_periods 9) (o097893 _ _ _) (o097893 _ _ _) (o097893 _ _ _) hFlagGood
+  obtain ⟨a', x1, hApprox⟩ := scaleChain D M _ _ _ M0 nilpotentComm B _ k a ch.hom.1 ch.hom.2 hOneLeITwo _ ((scaleOfGrowthBound g b).exists_model_with_given_periods 9) (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _) hFlagGood
     (P.predicate_bound_mono hThetaSpec (ack_iterate_le g b 2 7 le_rfl))
   obtain ⟨-, -, ξ, hTraceOrtho, topGram, hSetEq, -⟩ := K.everyAtom.kerFixedField ((scaleOfGrowthBound g b).affineLineGrading 19) {z | flagWeightsSatisfy ((scaleOfGrowthBound g b).affineLineGrading 19) z} ((scaleOfGrowthBound g b).exists_model_with_given_periods 19) fun _ => id
   have hMemAdjoin : ∀ z, flagWeightsSatisfy ((scaleOfGrowthBound g b).affineLineGrading 19) z → z ∈ IntermediateField.adjoin ℚ {ξ} := fun z h => hSetEq ▸ IntermediateField.subset_adjoin _ _ h
@@ -95,12 +95,12 @@ theorem top : uniformFromCore := fun sp fr integerLift scaleChain mv tr gradingR
   have : levelPowerOperator (scaleOfGrowthBound g b) M 0 := ⟨l.trans (o 0)⟩
   have : levelPowerOperator (scaleOfGrowthBound g b) D.n 0 := ⟨(hGradingOk 0).1⟩
   have : levelPowerOperator (scaleOfGrowthBound g b) k₀ 2 := ⟨hKZeroLe.trans u0⟩
-  refine ⟨boundedSet_mono (gradingRep D M s r θ' ζ ((scaleOfGrowthBound g b).affineLineGrading 2) ((scaleOfGrowthBound g b).affineLineGrading 10) _ _ _ M0 nilpotentComm normExponent (e2 ▸ (gatherAt D _ sd).2.2 1 one_pos (o097893 _ _ _)) (o097893 _ _ _) (by omega)
-    (tr D M _ _ _ M0 nilpotentComm B r θ' Θ k _ a' ξ ((scaleOfGrowthBound g b).affineLineGrading 20) _ _ ch' (o097893 _ _ _) (o097893 _ _ _) (o097893 _ _ _) (o097893 _ _ _) (bounded_polynomial_root_mono hTraceOrtho (ack_iterate_le g b 19 1 le_rfl))
+  refine ⟨boundedSet_mono (gradingRep D M s r θ' ζ ((scaleOfGrowthBound g b).affineLineGrading 2) ((scaleOfGrowthBound g b).affineLineGrading 10) _ _ _ M0 nilpotentComm normExponent (e2 ▸ (gatherAt D _ sd).2.2 1 one_pos (le_affineLineGrading_of_le _ _ _)) (le_affineLineGrading_of_le _ _ _) (by omega)
+    (tr D M _ _ _ M0 nilpotentComm B r θ' Θ k _ a' ξ ((scaleOfGrowthBound g b).affineLineGrading 20) _ _ ch' (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _) (bounded_polynomial_root_mono hTraceOrtho (ack_iterate_le g b 19 1 le_rfl))
       (fun m i => hMemAdjoin _ (bounded_polynomial_root_mono ((x1 m).2.2 i) (ack_iterate_le g b 9 10 le_rfl))) (fun σ f y u => (sc.is_galois_of_algebraic_alg_closed σ f y u).imp fun _ c => c.1.2)
-      (fr D M _ _ _ M0 nilpotentComm B ξ _ _ topGram.tower_top.isAlgebraic sc chartData2 hcLe2 (by omega) (o097893 _ _ _)))
-    fun δ e => mul_le_count_bound_of_succ_le (κ' := (scaleOfGrowthBound g b).affineLineGrading 30) _ δ e (o097893 _ _ _) (right2.auxiliary_power_bounds _ δ e (o097893 _ _ _) (scaleOfGrowthBound g b).up (o097893 _ _ _) (o097893 _ _ _))
-      ((o097893 (scaleOfGrowthBound g b) _ 99).trans hGrowth)) (by omega) ((o097893 (scaleOfGrowthBound g b) _ 99).trans hGrowth), fun Γ ar T => ⟨fun ω ⟨E, c, d, t⟩ => ?_, cm D M Γ M0 ar T⟩⟩
+      (fr D M _ _ _ M0 nilpotentComm B ξ _ _ topGram.tower_top.isAlgebraic sc chartData2 hcLe2 (by omega) (le_affineLineGrading_of_le _ _ _)))
+    fun δ e => mul_le_count_bound_of_succ_le (κ' := (scaleOfGrowthBound g b).affineLineGrading 30) _ δ e (le_affineLineGrading_of_le _ _ _) (right2.auxiliary_power_bounds _ δ e (le_affineLineGrading_of_le _ _ _) (scaleOfGrowthBound g b).up (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _))
+      ((le_affineLineGrading_of_le (scaleOfGrowthBound g b) _ 99).trans hGrowth)) (by omega) ((le_affineLineGrading_of_le (scaleOfGrowthBound g b) _ 99).trans hGrowth), fun Γ ar T => ⟨fun ω ⟨E, c, d, t⟩ => ?_, cm D M Γ M0 ar T⟩⟩
   have b' : ContainsSpecialLinear2 (ω + s + 65536) := le_add_self
   have up : ∀ i, (scaleOfGrowthBound g b).affineLineGrading i ≤ (scaleOfGrowthBound g b').affineLineGrading i := fun i => g.mono.iterate i (show s + 65536 ≤ ω + s + 65536 by omega)
   have o' : ω ≤ (scaleOfGrowthBound g b').affineLineGrading 1 := (show ω ≤ ω + s + 65536 by omega).trans ((scaleOfGrowthBound g b').up (Nat.zero_le 1))
@@ -108,9 +108,9 @@ theorem top : uniformFromCore := fun sp fr integerLift scaleChain mv tr gradingR
   obtain ⟨Λ, u, v, w⟩ := group_compatibility_of_lifts M ar.1
   obtain ⟨𝒢, g1, g2⟩ := eq D _ M _ (is_bounded_datum_mono sd (up 1)) (hSNSpec D) ⟨M0, nilpotentComm, lv.2.2.trans (up 1)⟩ Λ u v (relfinrank_bounds_of_orbit_card (D.level2 M) T)
     ⟨E, fun a h i => (c a h i).trans (Nat.cast_le.2 o'), d, (congrArg _ t).trans (w _)⟩
-  obtain ⟨η, ⟨P, p⟩, 𝓔, x, y⟩ := intervalProjection D _ r _ θ' Θ k _ a' ((scaleOfGrowthBound g b').affineLineGrading 20) _ ch' ((scaleOfGrowthBound g b').exists_model_with_given_periods 20) ((o097893 _ _ 20).trans (up 20))
-    ((o097893 _ _ 20).trans (up 20)) ((o097893 _ _ 20).trans (up 20)) (fun m => hProdCoeffMono (x1 m).2 ((ack_iterate_le g b 9 11 le_rfl).trans (up 20)))
-    (P.predicate_bound_mono hFlagGood ((o097893 _ _ 20).trans (up 20))) ⟨𝒢, fun P h => hProdCoeffMono (g1 P h) (((scaleOfGrowthBound g b').succ_of_scale_by_q 1).ge.trans (scaleOfGrowthBound g b').up), g2⟩
+  obtain ⟨η, ⟨P, p⟩, 𝓔, x, y⟩ := intervalProjection D _ r _ θ' Θ k _ a' ((scaleOfGrowthBound g b').affineLineGrading 20) _ ch' ((scaleOfGrowthBound g b').exists_model_with_given_periods 20) ((le_affineLineGrading_of_le _ _ 20).trans (up 20))
+    ((le_affineLineGrading_of_le _ _ 20).trans (up 20)) ((le_affineLineGrading_of_le _ _ 20).trans (up 20)) (fun m => hProdCoeffMono (x1 m).2 ((ack_iterate_le g b 9 11 le_rfl).trans (up 20)))
+    (P.predicate_bound_mono hFlagGood ((le_affineLineGrading_of_le _ _ 20).trans (up 20))) ⟨𝒢, fun P h => hProdCoeffMono (g1 P h) (((scaleOfGrowthBound g b').succ_of_scale_by_q 1).ge.trans (scaleOfGrowthBound g b').up), g2⟩
   have e := ((ack_iterate_le (k := 60) g b' 20 7 le_rfl).trans (scaleOfGrowthBound g b').up).trans (G.scale_at_ninety_nine_le_ack_bound g ok.inducedMap.2 (ω + s) b')
   have z : ∀ {σ} {P : MvPolynomial σ ℤ}, SizeAtMost2 _ P → SizeAtMost2 _ P := fun u => ⟨u.1.trans e, fun m => (u.2 m).trans (Nat.cast_le.2 e)⟩
   exact ⟨η, ⟨P, p.1, z p.2.1, p.2.2⟩, 𝓔, fun P h => z (x P h), y⟩

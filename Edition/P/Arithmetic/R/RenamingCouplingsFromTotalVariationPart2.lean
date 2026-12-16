@@ -11,7 +11,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.CoordIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E
 
 private theorem rename_ne_iff_exists_coord_ne {σ : Type} (g : finiteRenamingGroup) (Z Z' : σ → IntegerObservable) (ω : SampleDomain) :
     (rename2 g (fun ω α => Z α ω) ω ≠ fun α => Z' α ω) ↔ ∃ α, renameFamily2 g Z α ω ≠ Z' α ω := by

@@ -97,7 +97,7 @@ theorem theta_bound_of_auxiliary_estimates (hB : ThetaBaseExistence) (hR : Adapt
   intro g
   obtain ⟨c, hc, hCSpec⟩ := hR g
   obtain ⟨c', η, h1, h2, h3, hA4⟩ := hA g c hc
-  refine FrobeniusData.mono (FrobeniusData.conj2 (hB g c' h1) (FrobeniusData.conj2 (hL g c' h1) (hG g))) fun M hM ⟨⟨h4, 𝒯, hb⟩, hl, hg⟩ => ?_
+  refine EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (hB g c' h1) (EventuallyOnPositiveMultiples.conj2 (hL g c' h1) (hG g))) fun M hM ⟨⟨h4, 𝒯, hb⟩, hl, hg⟩ => ?_
   exact ⟨c', 𝒯, ⟨hM, h4, c, c', η, h1, h2, h3, hCSpec, hA4, hb⟩,
     ⟨h1, fun τ hτ => (hCSpec τ hτ).imp fun γ h => (h7 g).2.1 c c' _ h1 h2 h⟩, hb, hl, hg⟩
 

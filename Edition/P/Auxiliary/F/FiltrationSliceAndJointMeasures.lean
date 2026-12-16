@@ -55,9 +55,9 @@ theorem tendsto_val_inf_step_atBot (S : L) (x : Filtration2 L) : Tendsto (fun a 
   dsimp only
   linarith
 
-theorem exists_slice_of_third_eq (x : Filtration2 L) {S T : L} (h : T ≤ S) : ∃ μ : Measure ℝ, IsFiniteMeasure μ ∧
+theorem exists_slice_diff (x : Filtration2 L) {S T : L} (h : T ≤ S) : ∃ μ : Measure ℝ, IsFiniteMeasure μ ∧
     ∀ a, μ.real (Ici a) = val (S ⊓ x.step a) - val (T ⊓ x.step a) := by
-  refine exists_small_invariant_covering_tails (M := mass2 L) (fun a b hab => ?_)
+  refine exists_finiteMeasure_Ici_eq (M := mass2 L) (fun a b hab => ?_)
     (fun a => (continuousWithinAt_val_inf_step_left S x a).sub (continuousWithinAt_val_inf_step_left T x a))
     (by simpa using (tendsto_val_inf_step_atTop S x).sub (tendsto_val_inf_step_atTop T x)) fun a => ?_
   · have mod := val_sup_add_val_inf2 (S ⊓ x.step b) (T ⊓ x.step a)
@@ -69,15 +69,15 @@ theorem exists_slice_of_third_eq (x : Filtration2 L) {S T : L} (h : T ≤ S) : �
     linarith
   · linarith [val_le_total (S ⊓ x.step a), val_nonneg (T ⊓ x.step a)]
 
-def slice (x : Filtration2 L) (S : L) : Measure ℝ := (exists_slice_of_third_eq x (bot_le : ⊥ ≤ S)).choose
+def slice (x : Filtration2 L) (S : L) : Measure ℝ := (exists_slice_diff x (bot_le : ⊥ ≤ S)).choose
 
-instance (x : Filtration2 L) (S : L) : IsFiniteMeasure (slice x S) := (exists_slice_of_third_eq x (bot_le : ⊥ ≤ S)).choose_spec.1
+instance (x : Filtration2 L) (S : L) : IsFiniteMeasure (slice x S) := (exists_slice_diff x (bot_le : ⊥ ≤ S)).choose_spec.1
 
 theorem slice_real_Ici (x : Filtration2 L) (S : L) (a : ℝ) : (slice x S).real (Ici a) = val (S ⊓ x.step a) := by
-  rw [slice, (exists_slice_of_third_eq x (bot_le : ⊥ ≤ S)).choose_spec.2, bot_inf_eq, val_bot, sub_zero]
+  rw [slice, (exists_slice_diff x (bot_le : ⊥ ≤ S)).choose_spec.2, bot_inf_eq, val_bot, sub_zero]
 
 theorem slice_mono (x : Filtration2 L) {S T : L} (h : T ≤ S) : slice x T ≤ slice x S := by
-  obtain ⟨ρ, _, hρ⟩ := exists_slice_of_third_eq x h
+  obtain ⟨ρ, _, hρ⟩ := exists_slice_diff x h
   have : slice x S = slice x T + ρ := Measure.ext_of_Ici _ _ fun a => (measureReal_eq_measureReal_iff).1 <| by
     rw [measureReal_add_apply, hρ, slice_real_Ici, slice_real_Ici, add_sub_cancel]
   exact this ▸ Measure.le_add_right le_rfl
@@ -89,7 +89,7 @@ theorem slice_univ (x : Filtration2 L) (S : L) : slice x S univ = ENNReal.ofReal
 
 theorem exists_joint_measure (x y : Filtration2 L) : ∃ ν : Measure (ℝ × ℝ), IsFiniteMeasure ν ∧
     ∀ a b, ν.real (Ici a ×ˢ Ici b) = val (x.step a ⊓ y.step b) := by
-  obtain ⟨ν, _, hν⟩ := exists_renaming_transport (μ := slice x ⊤) (m := fun b => slice x (y.step b))
+  obtain ⟨ν, _, hν⟩ := exists_jointMeasure_of_antitone (μ := slice x ⊤) (m := fun b => slice x (y.step b))
     (fun b => slice_mono x le_top) (fun b c h => slice_mono x (y.anti h))
     (fun t ht => by
       simp only [slice_univ] at ht ⊢

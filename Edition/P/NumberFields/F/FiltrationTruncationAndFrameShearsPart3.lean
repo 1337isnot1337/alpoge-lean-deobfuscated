@@ -11,7 +11,7 @@ open MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.ModelPointGeometry
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.E.InfiniteDepthScaling (SeparatedByPoints)
 
 theorem first_moment_eq_zero_of_matched_generated {L : Type} [CompleteValuedLattice L] {y : Filtration2 L} (h : CoordinateModels.MatchedGenerated y) : y.mean2 = 0 := by

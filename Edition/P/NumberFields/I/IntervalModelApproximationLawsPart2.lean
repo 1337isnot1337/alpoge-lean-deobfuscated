@@ -9,7 +9,7 @@ import P.NumberFields.I.IntervalDimensionApproximationModelPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 
@@ -34,19 +34,19 @@ def LogNormAndHouseBounds : Prop := ∀ {F : Type} [Field F] [NumberField F] (x 
     logHouse (∑ i, f i) ≤ X + Real.log (Fintype.card ι + 1) ∧ logHouse (∏ i, f i) ≤ Fintype.card ι * X
 def HeightTransfer2 : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) (y y' : A.M.F), S.ActiveKeysBounded y → S.ActiveKeysBounded y' →
   A.D (y ⊞₂ y') ≤ A.D y + A.D y' + S.sizeLogCost ∧ 0 ≤ S.levelBounds3 ∧ S.ForMostGoodPrimes S.levelBounds3 fun P => A.B.mapVector P.1 y y' ≤ S.η ∧
-    dist (A.restrictValue P (y ⊞₂ y')) (A.restrictValue P y ⊞₂ A.restrictValue P y') ≤ S.translateWitt ∧
-    dist y y' ≤ dist (A.restrictValue P y) (A.restrictValue P y') + S.translateWitt ∧ pairing2 (A.restrictValue P y) (A.restrictValue P y') ≤ pairing2 y y' + S.translateWitt ^ 2 / 2
+    dist (A.reduceFiltration P (y ⊞₂ y')) (A.reduceFiltration P y ⊞₂ A.reduceFiltration P y') ≤ S.translateWitt ∧
+    dist y y' ≤ dist (A.reduceFiltration P y) (A.reduceFiltration P y') + S.translateWitt ∧ pairing2 (A.reduceFiltration P y) (A.reduceFiltration P y') ≤ pairing2 y y' + S.translateWitt ^ 2 / 2
 def WeightedBoundEstimates : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) {σ : Type} [Fintype σ] [DecidableEq σ] (a b : σ × Fin n → ℝ≥0),
   hRelation3 S a b ^ 2 ≤ n * S.κ * ∑ α, (∑ j, |(a (α, j) : ℝ) - b (α, j)|) ^ 2 ∧ hRelation3 S a 0 ≤ √(n * S.κ) * ∑ x, (a x : ℝ) ∧ hRelation3 S a a = 0
 structure PointToModelLaws {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) (P : A.pairConsistencyIndicator) {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ]
     [DecidableEq σ] (w : σ → 𝒜 → A.CoordPolynomial) (E : PrimePowerApproximation A n P 𝒜) : Prop where
-  metric : ∀ a b, dist (S.point2 w a P E) (S.point2 w b P E) = hRelation3 S a b ∧ norm2 (S.point2 w a P E) = hRelation3 S a 0 ∧ (S.point2 w a P E).mean2 = 0 ∧
+  metric : ∀ a b, dist (S.point2 w a P E) (S.point2 w b P E) = hRelation3 S a b ∧ norm2 (S.point2 w a P E) = hRelation3 S a 0 ∧ (S.point2 w a P E).firstMoment = 0 ∧
     pairing2 (S.point2 w a P E) (S.point2 w b P E) = product_le_sections S (fun x => (a x : ℝ)) fun x => (b x : ℝ)
   fix : ∀ a (h : finiteRenamingGroup), (∀ α, rename2 h (E α) = E α) → h • S.point2 w a P E = S.point2 w a P E
   sub : ∀ {τ : Type} [Fintype τ] (f : τ → σ) (a : σ × Fin n → ℝ≥0) b, Function.Injective f → (∀ β j, a (f β, j) = b (β, j)) →
     (∀ x, x.1 ∉ Set.range f → a x = 0) → IsFrameAtPrime P (w ∘ f) ∧ S.point2 w a P E = S.point2 (w ∘ f) b P E
   shearMatrix : ∀ {B : Type} [Fintype B] (top bot : B → σ) (c : B → A.CoordPolynomial), SeparatedByPoints top bot → IsFrameAtPrime P (addRowsWithCoefficients top bot c w) ∧
-    ∀ a : σ × Fin n → ℝ≥0, (∀ β, c β = 0 ∨ ∀ l, level2 (fun j => a (top β, j)) l ≤ level2 (fun j => a (bot β, j)) l) →
+    ∀ a : σ × Fin n → ℝ≥0, (∀ β, c β = 0 ∨ ∀ l, tailWeight (fun j => a (top β, j)) l ≤ tailWeight (fun j => a (bot β, j)) l) →
       S.point2 (addRowsWithCoefficients top bot c w) a P E = S.point2 w a P E
   clip : ∀ a (x : ℝ≥0), 0 < x → dist ((S.point2 w a P E).truncate2 x) (S.point2 w a P E) ≤ 2 * hRelation3 S a 0 ^ 2 / x
 def ModelPointGeometry : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) (P : A.pairConsistencyIndicator) {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ]
@@ -55,7 +55,7 @@ structure FrameApproximationAtPrimeLaws {A : LocalExpansionData} {n : ℕ} (S : 
     [DecidableEq σ] (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (a : σ × Fin n → ℝ≥0) (y : A.M.F) (e p : ℝ) : Prop where
   controlled_approx_of_same_point : ∀ y' e' p', dist y' y + e ≤ e' → p' ≤ p → S.IsFrameApproximationAtPrime P Z w a y' e' p'
   smul : ∀ x : ℝ≥0, S.IsFrameApproximationAtPrime P Z w (x • a) (x • y) (x * e) p
-  box : ∀ b y' e' t, S.IsFrameApproximationAtPrime P Z w b y' e' p → dist (A.restrictValue P (y ⊞₂ y')) (A.restrictValue P y ⊞₂ A.restrictValue P y') ≤ t →
+  box : ∀ b y' e' t, S.IsFrameApproximationAtPrime P Z w b y' e' p → dist (A.reduceFiltration P (y ⊞₂ y')) (A.reduceFiltration P y ⊞₂ A.reduceFiltration P y') ≤ t →
     S.IsFrameApproximationAtPrime P Z w (a + b) (y ⊞₂ y') (e + e' + t) p
   carry : ∀ {𝒜' : Type} [Fintype 𝒜'] [DecidableEq 𝒜'] (Z' : 𝒜' → IntegerObservable) (φ : (𝒜' → ℤ) → 𝒜 → ℤ) (w' : σ → 𝒜' → A.CoordPolynomial) (g : finiteRenamingGroup)
     (p' : ℝ), (∀ α, Loc (Z α)) → IsAdapted (renameFamily2 g Z) (map_mem2 φ Z') p' → IsRowFormPullback φ w w' → S.IsFrameApproximationAtPrime P Z' w' a (g • y) e (p - p')
@@ -77,8 +77,8 @@ def ScaledSumProfileEstimates : Prop := ∀ {𝒜 : Type} [Fintype 𝒜] [Decida
 def WeightedPairingAndNormEstimates : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ]
   (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (a b : σ × Fin n → ℝ≥0) (y y' : A.M.F) (e e' p m m' : ℝ), S.StructuralData Z p → S.ActiveKeysBounded y → S.ActiveKeysBounded y' →
   S.IsWittRepresentation Z w a y e p m → S.IsWittRepresentation Z w b y' e' p m' → m + m' + S.levelBounds3 < S.card →
-  |dist y y' - hRelation3 S a b| ≤ e + e' + S.translateWitt ∧ |pairing2 y.center2 y'.center2 - product_le_sections S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤
-    e * hRelation3 S b 0 + e' * (hRelation3 S a 0 + 2 * e) + S.translateWitt ^ 2 / 2 ∧ |norm2 y.center2 - hRelation3 S a 0| ≤ e ∧ |norm2 y - hRelation3 S a 0| ≤ e ∧ |y.mean2| ≤ e
+  |dist y y' - hRelation3 S a b| ≤ e + e' + S.translateWitt ∧ |pairing2 y.centerByFirstMoment y'.centerByFirstMoment - product_le_sections S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤
+    e * hRelation3 S b 0 + e' * (hRelation3 S a 0 + 2 * e) + S.translateWitt ^ 2 / 2 ∧ |norm2 y.centerByFirstMoment - hRelation3 S a 0| ≤ e ∧ |norm2 y - hRelation3 S a 0| ≤ e ∧ |y.firstMoment| ≤ e
 def RepresentationDistanceTransfer : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ] {ι : Type} [Fintype ι]
   (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (a : ι → σ × Fin n → ℝ≥0) (y : ι → A.M.F) (R : ℕ) (D e : ι → ℝ) (p m : ℝ),
   (∀ i, A.AdmissibleData R (D i) (y i)) → Fintype.card ι * R ≤ S.depth5 → ∑ i, (D i + S.sizeLogCost) ≤ S.Db →
@@ -88,13 +88,13 @@ def RepresentationDistanceTransfer : Prop := ∀ {A : LocalExpansionData} {n : �
 def GenericFiberReductionEstimate : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) {k R H : ℕ} {N : Fin k → ℤ} {z : Fin k → A.M.F} (C : A.SaturatedFiltration k R H N z)
   (s : A.CoordPolynomial) (X T : ℝ), (∀ v, s ≠ N v) → 2 * H < S.pmin → ∑ v, A.D (z v) + boxErrorTerm S.c₀ k R H ≤ X → logHouse s + H + 1 ≤ T →
   S.ForMostGoodPrimes (4 * (k * R) * X / S.η + 2 * k * T) fun P => Function.Injective (fun v => (N v : ZMod P.1)) ∧
-    (∀ v, IsUnit (P.2 s - (N v : ResidueClosureWittVectors P.1))) ∧ dist (A.restrictValue P (C.eval2 s))
-      (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.restrictValue P (z v)) (wittResiduePoint (P.2 s))) ≤ √(4 * (k * R) * S.η)
+    (∀ v, IsUnit (P.2 s - (N v : ResidueClosureWittVectors P.1))) ∧ dist (A.reduceFiltration P (C.eval2 s))
+      (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.reduceFiltration P (z v)) (wittResiduePoint (P.2 s))) ≤ √(4 * (k * R) * S.η)
 def RowShearEstimates : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ] {B : Type} [Fintype B]
   (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (a : σ × Fin n → ℝ≥0) (top bot : B → σ) {k R H : ℕ} {N : Fin k → ℤ} {z : Fin k → A.M.F}
   (C : A.SaturatedFiltration k R H N z) (s : A.CoordPolynomial) (e p m X T μ : ℝ), Function.Injective (Sum.elim top bot) →
   (∀ β, InterlacingTails (fun j => a (top β, j)) fun j => a (bot β, j)) →
-  ∑ β, (mass2 n S.κ (fun j => a (top β, j)) - mass2 n S.κ fun j => a (bot β, j)) ≤ μ → (∀ v, s ≠ N v) → 2 * H < S.pmin →
+  ∑ β, (weightedLevelMass n S.κ (fun j => a (top β, j)) - weightedLevelMass n S.κ fun j => a (bot β, j)) ≤ μ → (∀ v, s ≠ N v) → 2 * H < S.pmin →
   ∑ v, A.D (z v) + boxErrorTerm S.c₀ k R H ≤ X → logHouse s + H + 1 ≤ T →
   S.ForMostGoodPrimes m (fun P => IsFrameAtPrime P w ∧ ∀ v, S.IsFrameApproximationAtPrime P Z (addRowsWithCoefficients top bot (fun _ => N v) w) a (z v) e p) →
   S.IsWittRepresentation Z (addRowsWithCoefficients top bot (fun _ => s) w) ((k : ℝ≥0) • a) (C.eval2 s) (k * e + √(4 * (k * R) * S.η) + √(2 * k * μ)) p
@@ -105,10 +105,10 @@ structure NearFixedApproxLaws {A : LocalExpansionData} {n : ℕ} (S : IntervalDi
   mono : ∀ y e p m e' p' m', S.HasModApproxInvariantApprox F y e p m → e ≤ e' → p' ≤ p → m ≤ m' → S.HasModApproxInvariantApprox F y e' p' m'
   box : ∀ y y' e e' p m m', S.HasModApproxInvariantApprox F y e p m → S.HasModApproxInvariantApprox F y' e' p m' → S.ActiveKeysBounded y → S.ActiveKeysBounded y' →
     S.HasModApproxInvariantApprox F (y ⊞₂ y') (e + e' + S.translateWitt) p (m + m' + S.levelBounds3)
-  comp : ∀ y e p m (φ : ℝ → ℝ) (hφ : Filtration2.FrobeniusData φ), LipschitzWith 1 φ → S.HasModApproxInvariantApprox F y e p m → S.HasModApproxInvariantApprox F (Filtration2.comp φ hφ y) e p m
+  comp : ∀ y e p m (φ : ℝ → ℝ) (hφ : Filtration2.MonotoneWithLinearGrowth φ), LipschitzWith 1 φ → S.HasModApproxInvariantApprox F y e p m → S.HasModApproxInvariantApprox F (Filtration2.comp φ hφ y) e p m
   move : ∀ (φ ψ : (𝒜 → ℤ) → 𝒜 → ℤ) (g : finiteRenamingGroup) y e p p' m, (∀ α, Loc (F α)) → IsAdapted (renameFamily2 g F) (map_mem2 φ F) p' → IsRightInvertible ψ →
     (∀ v, ψ (φ v) = v) → S.HasModApproxInvariantApprox F y e (p + p') m → S.HasModApproxInvariantApprox F (g⁻¹ • y) e p m
-  sym : ∀ I (g : finiteRenamingGroup) y e p m m', S.HasModApproxInvariantApprox F y e p m → S.GridBoundary I F g p m' → S.HasIndependentInvariantApprox I (g • y) (2 * (norm2 y.center2 + e)) e (m + m')
+  sym : ∀ I (g : finiteRenamingGroup) y e p m m', S.HasModApproxInvariantApprox F y e p m → S.GridBoundary I F g p m' → S.HasIndependentInvariantApprox I (g • y) (2 * (norm2 y.centerByFirstMoment + e)) e (m + m')
 def NearFixedApproxLawsHold : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) {𝒜 : Type} [Fintype 𝒜] [DecidableEq 𝒜] (F : 𝒜 → IntegerObservable), NearFixedApproxLaws S F
 def EquivariantRenamingTransfer : Prop := ∀ {K : Type} [Field K] (W : EquivariantModel K) {Γ : Type} (E : SampleDomain → Γ) (x : W.M.F) (δ : ℝ), Loc E →
   (∀ h : finiteRenamingGroup, rename2 h E = E → h • x = x) → (∀ g : finiteRenamingGroup, Indep (rename2 g E) E → dist x (g • x) ≤ δ) →
@@ -120,9 +120,9 @@ def LevelStepLifting2 : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : Inte
 def IteratedLevelLifting : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) (I : Finset CoordSlot) (Φ : A.M.F → ℝ) {j₀ : ℕ} (h : Fin j₀ → finiteRenamingGroup) (a₀ a₁ a' μ : ℝ),
   S.WittWeightAtLeast I Φ h a₀ a₁ a' μ → 0 ≤ a₀ → 0 ≤ a₁ → 0 ≤ a' → 0 ≤ μ → ∀ (j : ℕ) (y : A.M.F) (ρ : ℕ) (D δ e m : ℝ), A.AdmissibleData ρ D y →
   2 ^ j * ρ ≤ S.depth5 → 2 ^ j * (D + S.sizeLogCost) ≤ S.Db → S.HasIndependentInvariantApprox I y δ e m → 0 ≤ δ → 0 ≤ e → m + (j + 1) * S.levelBounds3 < S.card →
-  Φ y ≤ (a₀ + j * a') * norm2 y.center2 + a₁ * (2 * δ / √2 ^ j + 2 * (e + S.translateWitt)) + μ
-def BusemannDistance : Prop := ∀ {𝔏 : Type} [CompleteValuedLattice 𝔏] (v : IndexSet 𝔏) (x x' T : Filtration2 𝔏) (c : ℝ),
-  v.b x' (v.nu2 x) - pairing2 x.center2 x'.center2 ≤ c → v.b x (v.nu2 x') - pairing2 x'.center2 x.center2 ≤ c →
-  (v.b T (v.nu2 x) + v.b T (v.nu2 x')) / 2 - norm2 T.center2 * √(2 * c + norm2 x.center2 * √c) ≤ v.b T (v.nu2 ((2 : ℝ≥0)⁻¹ • (x ⊞₂ x')))
+  Φ y ≤ (a₀ + j * a') * norm2 y.centerByFirstMoment + a₁ * (2 * δ / √2 ^ j + 2 * (e + S.translateWitt)) + μ
+def BusemannDistance : Prop := ∀ {𝔏 : Type} [CompleteValuedLattice 𝔏] (v : FiltrationPlace 𝔏) (x x' T : Filtration2 𝔏) (c : ℝ),
+  v.b x' (v.centeredLift x) - pairing2 x.centerByFirstMoment x'.centerByFirstMoment ≤ c → v.b x (v.centeredLift x') - pairing2 x'.centerByFirstMoment x.centerByFirstMoment ≤ c →
+  (v.b T (v.centeredLift x) + v.b T (v.centeredLift x')) / 2 - norm2 T.centerByFirstMoment * √(2 * c + norm2 x.centerByFirstMoment * √c) ≤ v.b T (v.centeredLift ((2 : ℝ≥0)⁻¹ • (x ⊞₂ x')))
 
 end ArithmeticCore.NumberFields.SlopeEstimates

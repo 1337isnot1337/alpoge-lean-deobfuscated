@@ -9,7 +9,7 @@ import P.Auxiliary.M.ModularEquidistributionTools
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.CoordinateCombination
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.EffectiveMixedShimuraModelForm.ClassWordReduction AuxiliaryTheory.EffectiveMixedShimuraModelForm.ModularEquidistribution ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.GrowthScaleModels.ClassWordReduction AuxiliaryTheory.GrowthScaleModels.ModularEquidistribution ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
 
 theorem nondegenerate_update_unimodular {p : ℕ} [Fact p.Prime] [NeZero p] {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ]
     {E : σ → SampleDomain → ZMod (p ^ n)} (hE : Uniform2 fun ω α => E α ω) {α γ : σ} (hNonzero : α ≠ γ) {b : ZMod (p ^ n)}

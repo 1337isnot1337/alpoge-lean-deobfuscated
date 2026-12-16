@@ -12,7 +12,7 @@ namespace SinglePolePointSeparation
 variable {K L : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field L] [Algebra K L] [hasGraphSizeBound K L]
 
 theorem exists_separating_function (h : LargeDegreeDimensionAndApproximation) {x y y' : Place2 K L} (a : y ≠ x) (a' : y' ≠ x) (n : y ≠ y') :
-    ∃ k : ℕ, ∃ z ∈ combinedStageValue (k • point2 x), y.ev z ≠ y'.ev z := by
+    ∃ k : ℕ, ∃ z ∈ riemannRochSpace (k • point2 x), y.ev z ≠ y'.ev z := by
   classical
   obtain ⟨z, m, e⟩ := (h K L).2 ((2 * genus2 K L + 1) • point2 x) ((2 * genus2 K L + 1) • point2 x - point2 y - point2 y')
     (by

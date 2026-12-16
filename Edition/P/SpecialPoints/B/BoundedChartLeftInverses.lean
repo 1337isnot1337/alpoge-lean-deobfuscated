@@ -26,7 +26,7 @@ theorem exists_left_inverse2 (s : isBoundedDatum D R) (c : FunctionalTranscenden
   have : levelPowerOperator (hcLe3 s.1) D.n 0 := ⟨s.2.1.1⟩
   have : levelPowerOperator (hcLe3 s.1) c.N 0 := ⟨(chart_dimension_le c).trans s.2.1.1⟩
   have : smallCols ℂ (hcLe3 s.1) c.B 0 := ⟨h⟩
-  obtain ⟨G, hOneLe11, G2⟩ := (ValuationMatrixBounds.complex_bounded_witness (hundred_le_lam (j := 30) s.1) (S := fun G : Matrix (Fin c.N) (Fin D.n) ℂ => G * c.B = 1) (o097893 (hcLe3 s.1) _ 30)
+  obtain ⟨G, hOneLe11, G2⟩ := (ValuationMatrixBounds.complex_bounded_witness (hundred_le_lam (j := 30) s.1) (S := fun G : Matrix (Fin c.N) (Fin D.n) ℂ => G * c.B = 1) (le_affineLineGrading_of_le (hcLe3 s.1) _ 30)
     (predicate_bound_at_level (hcLe3 s.1) 30) (x := LinearMap.toMatrix' F) (ext_of_mulVec_single fun i => by
       rw [← mulVec_mulVec, LinearMap.toMatrix'_mulVec, hF, one_mulVec])).1
   rw [A_comp_eq_add] at G2

@@ -114,7 +114,7 @@ theorem ev_monomial_mem_weight_at_most3 {κ : Type} [Fintype κ] (ρ : κ → Mv
       (indexWeight p 1 B) := by
     refine mem_weightAtMost_iff.2 fun a ha => ?_
     rw [Finset.mem_singleton.1 (support_monomial_subset ha)]
-  exact SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) hz hA
+  exact SevenSlotEmbedding.ev_mem_weightAtMost (fun _ => le_rfl) hz hA
 
 end CopyIndexWeightBounds
 
@@ -125,9 +125,9 @@ theorem copy_index_weight_bounds_hold : CopyIndexWeightBounds := by
     have h1 : (X (pl j) : MvPolynomial ι (PrimeCoordinates.PrimeFieldClosure p)).totalDegree ≤ k := by
       rw [totalDegree_X]
       exact hk
-    exact copy_index_mem_weight_le (frobeniusLift_mem_weightAtMost3 hn _ h1)
+    exact embedTwoSlot_mem_weight_le (frobeniusLift_mem_weightAtMost3 hn _ h1)
   · intro B
-    exact copy_index_mem_weight_le (CopyIndexWeightBounds.ev_monomial_mem_weight_at_most3 ρ hρ hn B)
+    exact embedTwoSlot_mem_weight_le (CopyIndexWeightBounds.ev_monomial_mem_weight_at_most3 ρ hρ hn B)
 
 end ArithmeticCore.NumberFields.PrimeSelectionBound
 

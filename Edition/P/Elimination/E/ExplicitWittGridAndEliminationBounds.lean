@@ -45,11 +45,11 @@ def WittEliminationOver (p : ℕ) [Fact p.Prime] (K : Type) [Field K] : Prop :=
 
 def Elimination : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p], WittEliminationOver p K
 
-def AuxiliaryPolynomialExistence2 (s m l : ℕ) : Prop :=
+def boundedWittPolynomialExists (s m l : ℕ) : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [Infinite K] [CharP K p] (r : ℕ), r < p →
-    ∃ P, P ≠ 0 ∧ P ∈ hasSizeBound p K m r l (8 * (m + 1) ^ 2 : ℕ) s
+    ∃ P, P ≠ 0 ∧ P ∈ auxiliarySpace p K m r l (8 * (m + 1) ^ 2 : ℕ) s
 
-def AuxiliaryToBoundedConclusion : Prop := ∀ s m l : ℕ, 0 < s → AuxiliaryPolynomialExistence2 s m l →
+def AuxiliaryToBoundedConclusion : Prop := ∀ s m l : ℕ, 0 < s → boundedWittPolynomialExists s m l →
     HeightElimination.auxiliaryPolynomialExists (s + 1) l m (auxiliaryEliminationBound s m l)
 
 end ArithmeticCore.PolynomialElimination

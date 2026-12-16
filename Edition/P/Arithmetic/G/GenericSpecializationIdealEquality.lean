@@ -13,7 +13,7 @@ namespace ArithmeticCore.SearchHeights2.FiniteSpecialisationClassesStep
 
 open MvPolynomial V.SchemeSetting2 RealizationExistenceStep
 
-theorem aeval_eq_zero_of_generic_spec (hC : SignedPolynomialCorrectness) {N : ℕ} {T : List ℕ} {Q : List SearchProcedure2}
+theorem aeval_eq_zero_of_generic_spec (hC : SignedPolynomialCorrectness) {N : ℕ} {T : List ℕ} {Q : List SignedPolynomialCode}
     (hTLt4 : ∀ i ∈ T, i < N) {η x : ℕ → ℂ} (hx : SelectedAlgebraicIndependent T x) (hR : HasCoordinateRelations N T Q η)
     (hB : PrefixSpecialises N η x) (g : MvPolynomial (Fin N) ℚ) (hg : aeval (fun i : Fin N => x i) g = 0) :
     aeval (fun i : Fin N => η i) g = 0 := by
@@ -111,7 +111,7 @@ theorem _root_.ArithmeticCore.SearchHeights2.generic_specialization_locus_spec :
         rw [← hSigmaT, List.idxOf_get]
       · refine Or.inr ?_
         obtain ⟨h₁, h₂⟩ := (hr i i.2).resolve_left hiMem11
-        have key : ∀ p : SearchProcedure2, p.val (prepend (σ (η i)) u₀) = σ (p.val (prepend (η i) (selectCoordinates T η))) := by
+        have key : ∀ p : SignedPolynomialCode, p.val (prepend (σ (η i)) u₀) = σ (p.val (prepend (η i) (selectCoordinates T η))) := by
           intro p
           rw [val_eq_aeval_val_x hC (prepend (σ (η i)) u₀), val_eq_aeval_val_x hC (prepend (η i) (selectCoordinates T η)),
             ringHom_comp_aeval, comp_prepend, hSigmaRep]

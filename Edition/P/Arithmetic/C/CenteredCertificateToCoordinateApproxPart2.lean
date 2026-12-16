@@ -9,7 +9,7 @@ import P.Arithmetic.P.PlainLimitDataInterfacesPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.scaleParams.Setup2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 theorem centeredCoordinateCertificates_holds : CenteredCoordApproxCertificateExistence := by
   intro A d n W j z hz hz'

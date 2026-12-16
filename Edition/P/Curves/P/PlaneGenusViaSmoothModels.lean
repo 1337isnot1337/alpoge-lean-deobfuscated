@@ -15,8 +15,8 @@ def PlaneGenusModelEquivalence : Prop := ∀ G : MvPolynomial (Fin 2) AlgNumbers
 
 theorem plane_model_genus_iff {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (g : ℕ) : PlaneModel2.Genus2 Ω g ↔ coordinateData.V.Genus2 AlgNumbers Ω g :=
   exists_congr fun _ => forall₂_congr fun D _ => by
-    rw [show Submodule.span AlgNumbers {f : Ω | ∀ v : FunctionFieldPlace Ω, v.1 f ≤ WithZero.exp (D v)} = coordinateData.V.combinedStageValue (k := AlgNumbers) D from
-      (coordinateData.V.combinedStageValue (k := AlgNumbers) D).span_eq]
+    rw [show Submodule.span AlgNumbers {f : Ω | ∀ v : FunctionFieldPlace Ω, v.1 f ≤ WithZero.exp (D v)} = coordinateData.V.riemannRochSpace (k := AlgNumbers) D from
+      (coordinateData.V.riemannRochSpace (k := AlgNumbers) D).span_eq]
     rfl
 
 theorem function_field_of_plane_equation {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] {G : MvPolynomial (Fin 2) AlgNumbers} {x y : Ω} (ne : G ≠ 0)

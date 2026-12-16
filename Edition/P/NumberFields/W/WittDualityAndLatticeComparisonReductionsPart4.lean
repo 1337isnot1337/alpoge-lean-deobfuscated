@@ -11,7 +11,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.E.UniformDimensionBounds
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.E.UniformDimensionBounds
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure ResidueClosureModel)
 
 section Algebra
@@ -57,12 +57,12 @@ def IsTranslatedOrOriginalPair (Z : S.Ω.Sub Unit) (b : Submodule (PrimeFieldClo
 end Structures
 
 def translatedPairDistanceBound : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (C₀ : ℝ),
-  uniformSystemBound dep (expandedGrowthError (o097893 dep) C₀) 1 fun S C => ∀ t, S.GeneralPosition2 t C₀ → ∀ y T Y θ, (coordinatesOverSlots dep T).Nonempty → TranslatedFiltrationData S y T Y →
+  uniformSystemBound dep (expandedGrowthError (coordIndexCard dep) C₀) 1 fun S C => ∀ t, S.GeneralPosition2 t C₀ → ∀ y T Y θ, (coordinatesOverSlots dep T).Nonempty → TranslatedFiltrationData S y T Y →
     ValuedLattice.dist2 (S.blockRelationSpace t (S.X.M S.P ⊓ Y ((coordinatesOverSlots dep T).card * S.P.A - θ) ⊔ S.X.CoordPolynomial S.P))
       (S.partner t (truncatedAnnihilator S.p dep (PrimeFieldClosure S.p) S.P.N (translatedWeightAbove dep (PrimeFieldClosure S.p) y (indicatorWeight2 T) θ))) ≤ C * S.P.ε * S.X.relativeMass S.P
 
 def latticeExpressionComparisonBound : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ),
-  uniformSystemBound dep (errorConstant (o097893 dep)) 1 fun S C => ∀ (α : Type) (Z : α → S.Ω.Sub Unit) b (x y : LatticeExpression α),
+  uniformSystemBound dep (errorConstant (coordIndexCard dep)) 1 fun S C => ∀ (α : Type) (Z : α → S.Ω.Sub Unit) b (x y : LatticeExpression α),
     (x.everyAtom fun a => IsTranslatedOrOriginalPair S (Z a) (b a)) → (y.everyAtom fun a => IsTranslatedOrOriginalPair S (Z a) (b a)) →
     |ValuedLattice.rel (x.eval Z) (y.eval Z) - S.X.relativeMass S.P * (dimensionGain (x.eval b) (y.eval b) /
       Module.finrank (PrimeFieldClosure S.p) (TruncatedDual S.p dep (PrimeFieldClosure S.p) S.P.N))| ≤ C * (atomCount x + atomCount y) * S.P.ε * S.X.relativeMass S.P

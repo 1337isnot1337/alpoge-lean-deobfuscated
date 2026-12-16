@@ -52,7 +52,7 @@ theorem coeff_zero_pow_dvd_of_jet_bound {S : Type} [CommRing S] [Algebra K S] {m
     {Q : CoordPolynomial K (constantDepth 2 (m + 1))} (hQ : ev K _ (localJetTuple p K m v e) Q ∈ supportLowerBound p K m g) (hM : (M : ℝ) ≤ g * (p : ℝ) ^ m) :
     (z 1).coeff 0 ^ M ∣ ev K (constantDepth 2 (m + 1)) (fun k => sig v e z (SevenSlotEmbedding.selectedCoordinates k)) Q := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  have h1 : X (parameterCoord m) ^ M ∣ ev K _ (localJetTuple p K m v e) Q := SevenSlotEmbedding.exists_X_pow_mul_of_support_le fun a ha => by
+  have h1 : X (parameterCoord m) ^ M ∣ ev K _ (localJetTuple p K m v e) Q := SevenSlotEmbedding.X_pow_dvd_of_le_support fun a ha => by
     have h2 : g ≤ (a (parameterCoord m) : ℝ) / (p : ℝ) ^ m := hQ ha
     rw [le_div_iff₀ (by positivity)] at h2
     exact_mod_cast hM.trans h2
@@ -207,14 +207,14 @@ theorem sheared_quotient_support : shearedQuotientSupport := by
     have h3 := SevenSlotEmbedding.translate_ev_monomial_mem_weightAtLeast (dep := auxVarDepth r m) (fun _ => le_rfl) (aux_pair_witt_degree_bound (p := p)
       (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (r := r) (m := m)) I
     rw [translate_witt_zero, AlgHom.id_apply] at h3
-    have h4 := mem_weightedDegGeOne.1 h3 c hc
+    have h4 := mem_weightAtLeast_iff.1 h3 c hc
     have h5 := indexWeight_nonneg (p := p) (SevenSlotEmbedding.indicatorWeight_nonneg ({AuxVar2.prodA, AuxVar2.base_specialization} : Finset (AuxVar2 r))) b
     rw [multiIndexWeight_add]
     linarith
   · right
     intro v j hj
     obtain ⟨z, hz, hb⟩ := exists_witt_family_sig_eq_base (p := p) (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (m := m) v j
-    have h3 := mem_vanishingConditions_iff.1 ((mem_auxiliary_space_iff.1 hP).2 v (ex r j) (by omega) (ex_bounds (by omega) j).2) I
+    have h3 := mem_local_jet_space_iff.1 ((mem_auxiliary_space_iff.1 hP).2 v (ex r j) (by omega) (ex_bounds (by omega) j).2) I
     have h4 := coeff_zero_pow_dvd_of_jet_bound (M := (ex r j - 1) * (baseMultiplicity m * (l - (2 * s + 1))) * p ^ m) z h3 (by
       rw [Nat.cast_mul, Nat.cast_pow, Nat.cast_mul, Nat.cast_mul, Nat.cast_sub (by omega), Nat.cast_sub hl]
       refine mul_le_mul_of_nonneg_right ?_ (by positivity)

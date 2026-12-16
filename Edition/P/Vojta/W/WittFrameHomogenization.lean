@@ -62,8 +62,8 @@ theorem weight_retarget_add_homogenizer (p : ℕ) (b : Φ ⊕ WittReductionVar s
   simp [coordPrimePower, homogenizingCoord2]
 
 theorem homogenize_mem_weight_at_most (p : ℕ) [Fact p.Prime] {K : Type} [CommRing K] (D k : ℕ)
-    (R : MvPolynomial (Φ ⊕ WittReductionVar s m) K) (hD : WittAuxiliary.WeightedDegeneration (Sum.elim 1 0) (D * p ^ m) R)
-    (hk : WittAuxiliary.WeightedDegeneration (Sum.elim 0 (wittReductionWeight p)) (k * p ^ m) R) :
+    (R : MvPolynomial (Φ ⊕ WittReductionVar s m) K) (hD : WittAuxiliary.WeightedDegreeAtMost (Sum.elim 1 0) (D * p ^ m) R)
+    (hk : WittAuxiliary.WeightedDegreeAtMost (Sum.elim 0 (wittReductionWeight p)) (k * p ^ m) R) :
     weightedHomogenization3 (D * p ^ m) R ∈ weightAtMost p (fun _ : TowerConstants2 Φ s => m + 1) K 1 (D + k : ℕ) := by
   refine Submodule.sum_mem _ fun b hb => ?_
   rw [weightAtMost, mem_restrictSupport_iff]
@@ -81,7 +81,7 @@ theorem homogenize_mem_weight_at_most (p : ℕ) [Fact p.Prime] {K : Type} [CommR
   exact_mod_cast this
 
 theorem mul_aeval_weighted_homogenization {K S : Type} [CommRing K] [CommRing S] [Algebra K S] (N : ℕ)
-    (R : MvPolynomial (Φ ⊕ WittReductionVar s m) K) (hN : WittAuxiliary.WeightedDegeneration (Sum.elim 1 0) N R)
+    (R : MvPolynomial (Φ ⊕ WittReductionVar s m) K) (hN : WittAuxiliary.WeightedDegreeAtMost (Sum.elim 1 0) N R)
     (Z : CoordIndex (fun _ : TowerConstants2 Φ s => m + 1) → S) (y : Φ ⊕ WittReductionVar s m → S) (a : S) (ha : a * Z homogenizingCoord2 = 1)
     (hg : ∀ g, y (.inl g) = a * Z (towerCoordIndex (.inl g))) (hl : ∀ x, y (.inr x) = Z (towerCoordIndex (.inr x))) :
     a ^ N * aeval Z (weightedHomogenization3 N R) = aeval y R := by

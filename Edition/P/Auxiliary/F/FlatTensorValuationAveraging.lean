@@ -1,7 +1,7 @@
 /- Reading edition
-Develops bounds for regrouped tensor copies and support integrals of sums of fiber
-selections, and proves an averaging inequality for flat tensor valuations under translated
-labels.
+For a nonempty set of copies, bounds a replicated tensor valuation by that of its
+regrouping. Computes half-support integrals for finite sums and fiber selections,
+evaluates fiber diagonals and applies convexity to averages of translates.
 -/
 
 module
@@ -25,18 +25,18 @@ theorem replicated_tensor_apply (T : (∀ v, X v) → ℚ) (a₀ : A) (z : ∀ p
   · exact fun x _ hx => ite_eq_right fun hz => hx (funext fun v => (hz (v, a₀)).symm)
   · simp
 
-def scheme_base_of_smooth_curve_inputs (h : V × A → P) (T : (∀ v, X v) → ℚ) (x : P → ∀ v, X v) : ℚ := replicate3 T A fun p => x (h p) p.1
+def regroupedTensor (h : V × A → P) (T : (∀ v, X v) → ℚ) (x : P → ∀ v, X v) : ℚ := replicate3 T A fun p => x (h p) p.1
 
 theorem regrouped_tensor_ne_zero [Nonempty A] (h : V × A → P) {T : (∀ v, X v) → ℚ} (hT : T ≠ 0) :
-    scheme_base_of_smooth_curve_inputs h T ≠ 0 := by
+    regroupedTensor h T ≠ 0 := by
   obtain ⟨x, hx⟩ := Function.ne_iff.1 hT
   refine Function.ne_iff.2 ⟨fun _ => x, ?_⟩
-  simpa [scheme_base_of_smooth_curve_inputs, replicated_tensor_apply T (Classical.arbitrary A)] using hx
+  simpa [regroupedTensor, replicated_tensor_apply T (Classical.arbitrary A)] using hx
 
 theorem copied_val_le_regrouped_val {Q : Type} (F : TensorValuation Q) [Fintype A] [DecidableEq A] [Nonempty A]
     [Fintype P] [DecidableEq P]
     (h : V × A → P) (T : (∀ v, X v) → ℚ) (y : P → Q) :
-    F.val (mkLabeled (replicate3 T A) (y ∘ h)) ≤ F.val (mkLabeled (scheme_base_of_smooth_curve_inputs h T) y) := by
+    F.val (mkLabeled (replicate3 T A) (y ∘ h)) ≤ F.val (mkLabeled (regroupedTensor h T) y) := by
   classical
   obtain ⟨a₀⟩ := ‹Nonempty A›
   have hσ : ∀ p v, ∃ s : A, ∀ a, h (v, a) = p → h (v, s) = p := fun p v => by
@@ -45,7 +45,7 @@ theorem copied_val_le_regrouped_val {Q : Type} (F : TensorValuation Q) [Fintype 
     · exact ⟨a₀, fun a ha => (hp ⟨a, ha⟩).elim⟩
   choose σ hσ using hσ
   rw [← F.push']
-  refine F.upper_companion (RatRestricts.sub2 (fun p x => if ∀ v a, h (v, a) = p → x (v, a) = x (v, σ p v) then 1 else 0)
+  refine F.val_le_of_ratRestricts (RatRestricts.sub2 (fun p x => if ∀ v a, h (v, a) = p → x (v, a) = x (v, σ p v) then 1 else 0)
     (fun p x v => x (v, σ p v)) fun z => ?_) y
   rw [Fintype.prod_boole]
   by_cases hz : ∀ p v a, h (v, a) = p → z p (v, a) = z p (v, σ p v)
@@ -60,17 +60,17 @@ theorem copied_val_le_regrouped_val {Q : Type} (F : TensorValuation Q) [Fintype 
     exact h1.trans h2.symm
 
 open Pointwise in
-theorem support_integral_finset_sum {K : B → Set EuclideanPlane} (hK : ∀ b, (K b).Finite) (hNonzero : ∀ b,
+theorem support_integral_finset_sum {K : B → Set EuclideanPlane} (hK : ∀ b, (K b).Finite) (hNonempty : ∀ b,
     (K b).Nonempty) (s : Finset B) :
     halfSupportIntegral2 (∑ b ∈ s, K b) = ∑ b ∈ s, halfSupportIntegral2 (K b) := by
   classical
   have hsum : ∀ s : Finset B, (∑ b ∈ s, K b).Finite ∧ (∑ b ∈ s, K b).Nonempty := fun s =>
     sum_induction K (fun S => S.Finite ∧ S.Nonempty) (fun _ _ h h' => ⟨h.1.add h'.1, h.2.add h'.2⟩)
-      ⟨Set.finite_zero, Set.zero_nonempty⟩ fun b _ => ⟨hK b, hNonzero b⟩
+      ⟨Set.finite_zero, Set.zero_nonempty⟩ fun b _ => ⟨hK b, hNonempty b⟩
   induction s using Finset.induction_on with
   | empty => exact halfPerimeter_singleton 0
   | insert b s hb ih =>
-    rw [sum_insert hb, sum_insert hb, halfPerimeter_add (hK b).isBounded (hsum s).1.isBounded (hNonzero b) (hsum s).2, ih]
+    rw [sum_insert hb, sum_insert hb, halfPerimeter_add (hK b).isBounded (hsum s).1.isBounded (hNonempty b) (hsum s).2, ih]
 
 abbrev FiberSelection (node : A → B) : Type := ∀ b, {a // node a = b}
 

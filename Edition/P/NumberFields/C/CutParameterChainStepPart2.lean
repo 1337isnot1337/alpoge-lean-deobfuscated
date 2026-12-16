@@ -9,7 +9,7 @@ import P.NumberFields.C.CutParametersFromNonexceptionalBoundPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
 open ArithmeticCore.NumberFields.SlopeEstimates.AdjacentLevelShearLift NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 SeparatedByPoints)
@@ -28,8 +28,8 @@ theorem most_primes_witt_reduction_close (primeDensityFilter : ForMostGoodPrimes
     {q m : ℕ} (hq : 0 < q) (hLogLe45 : Real.log q ≤ L.x) (hu : ∑ v, A.D (u v) ≤ k * L.top) (hs : logHouse s ≤ 2 * L.J)
     (ne : ∀ v, s ≠ N v * (q ^ m : ℕ)) (le : ∀ v, |((N v * (q ^ m : ℕ) : ℤ) : ℝ)| ≤ Real.exp (2 * L.J)) :
     L.S.ForMostGoodPrimes L.μ₁ fun P => ∃ t : ResidueClosureWittVectors P.1, IsUnit ((q ^ m : ℕ) : ResidueClosureWittVectors P.1) ∧ (q ^ m : ℕ) * t = P.2 s ∧
-      (∀ v, IsUnit (t - (N v : ResidueClosureWittVectors P.1))) ∧ dist (A.restrictValue P (vectorJet C s (q ^ m)))
-        (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.restrictValue P (u v)) (wittResiduePoint t)) ≤ 1 := by
+      (∀ v, IsUnit (t - (N v : ResidueClosureWittVectors P.1))) ∧ dist (A.reduceFiltration P (vectorJet C s (q ^ m)))
+        (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.reduceFiltration P (u v)) (wittResiduePoint t)) ≤ 1 := by
   have M := primeDensityFilter L.S
   have hRangeTrans := un.range.2.2.2.1.trans un.range.2.2.2.2
   obtain ⟨f, g, below, sum, red⟩ := hN.sharp_inequalities_and_all_degrees.1.red C
@@ -172,7 +172,7 @@ theorem long_chain_step : longChainStep := by
   obtain ⟨G, hG⟩ : ∃ G : Fin (K + 2) → finiteRenamingGroup, G = fun v => g (N v * ((q : ℕ) ^ m : ℕ)) := ⟨_, rfl⟩
   obtain ⟨C⟩ := L.S.additionLawsExistIff.saturated_of_lift_base.exists_of_lt_card (K + 2) L.ρ (K + 2) N (fun v => G v • p v)
     (fun v v' h => Fin.ext (by rw [hNDef] at h; simp only at h; omega)) (fun v => by rw [hNDef]; exact_mod_cast node v.2) (by omega)
-    fun v => ⟨(gradedPiece v).1.modularAction _, FiltrationApproximation.isIntegerStep_modularAction (gradedPiece v).2.1 _⟩
+    fun v => ⟨(gradedPiece v).1.modularAction _, FiltrationApproximation.isIntegerStep_actOn (gradedPiece v).2.1 _⟩
   have hSumDLe : ∑ v, A.D (G v • p v) ≤ k * A.D y := by
     refine (Finset.sum_le_sum fun v _ => (A.D_modularAction (G v) (gradedPiece v).1).trans_le (gradedPiece v).2.2).trans_eq ?_
     rw [← Finset.sum_mul, sum_weights_eq_two_add_half, hWeightSum]
@@ -185,9 +185,9 @@ theorem long_chain_step : longChainStep := by
     rw [show (exists_rounded_average v • G v • y : A.M.F) = G v • exists_rounded_average v • y from (A.toEquivariantModel.actOn_smul _ _ _).symm, _root_.dist_smul]
     exact close v
   have hLabelTransfer : ∀ P ∈ L.S.W, L.S.IsFrameApproximationAtPrime P Z w (orderIndicator o) y (c * L.ε) (100 * L.π) → ∀ E, ModApprox ((P.1 : ℕ) ^ n) Z E (90 * L.π) →
-      (Function.Injective fun v => (N v : ZMod P.1)) ∧ (∀ v, dist (A.restrictValue P (G v • y))
+      (Function.Injective fun v => (N v : ZMod P.1)) ∧ (∀ v, dist (A.reduceFiltration P (G v • y))
         (L.S.point2 (addRowsWithCoefficients top bot (fun _ => (N v : A.CoordPolynomial) * ((q : ℕ) ^ m : ℕ)) w) (orderIndicator o) P E) ≤ c * L.ε) ∧
-      ∀ v, dist (A.restrictValue P (G v • p v)) (exists_rounded_average v • A.restrictValue P (G v • y)) ≤ 2 := fun P hP h E hE => by
+      ∀ v, dist (A.reduceFiltration P (G v • p v)) (exists_rounded_average v • A.reduceFiltration P (G v • y)) ≤ 2 := fun P hP h E hE => by
     refine ⟨hNDef ▸ neg_succ_cast_zmod_injective ?_, fun v => ?_, fun v => ?_⟩
     · have := hN.low.2.2.2.trans_le (L.S.hP P hP).1
       have := un.weight.2.2.1
@@ -222,22 +222,22 @@ theorem long_chain_step : longChainStep := by
     (fun v => (LocalExpansionData.norm_reduce P _).trans (hNormSmul _ y)) (fun v => (hr _).1) (hr s).1 (hr s).2.1
     (additionLawsExistIff.saturated_of_lift_base _ _ N _ s t unit ht inj nodes)
   rw [← reduce_centered, LocalExpansionData.norm_reduce] at lower
-  have upper : norm2 (vectorJet C s ((q : ℕ) ^ m)).center2 ≤ k * (hRelation3 L.S (orderIndicator o) 0 + L.U * L.ε) := by
+  have upper : norm2 (vectorJet C s ((q : ℕ) ^ m)).centerByFirstMoment ≤ k * (hRelation3 L.S (orderIndicator o) 0 + L.U * L.ε) := by
     have d := dist_le_of_exact_fiber_bound l₁ l₂ hx inj ((additionLawsExistIff.fibre K _ N exists_rounded_average s t unit ht inj nodes (if_pos (by simp))
       (if_pos (by simp)) fun v => by unfold exists_rounded_average; split_ifs <;> norm_num).trans
       (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left (hMulKappaLeSq.trans hSqLeUMulKappa) zero_le_two)))
-    have degree_blockSum_ge : norm2 (A.restrictValue P (vectorJet C s ((q : ℕ) ^ m))) ≤ _ + MetricCone.norm2 ((∑ v : Fin (K + 2), exists_rounded_average v) •
+    have degree_blockSum_ge : norm2 (A.reduceFiltration P (vectorJet C s ((q : ℕ) ^ m))) ≤ _ + MetricCone.norm2 ((∑ v : Fin (K + 2), exists_rounded_average v) •
       L.S.point2 (addRowsWithCoefficients top bot (fun _ => s) w) (orderIndicator o) P E) := dist_triangle _ _ 0
     rw [LocalExpansionData.norm_reduce, normOf_smul, (hr s).1] at degree_blockSum_ge
     rw [hWeightsSumEqK, ← hWeightSum] at d
     rw [hWeightsSumEqK, NNReal.coe_natCast] at degree_blockSum_ge
-    linarith [Filtration2.norm_truncation_le hm (vectorJet C s ((q : ℕ) ^ m)), un.hPointwiseEstimate4.2.2,
+    linarith [Filtration2.norm_centerByFirstMoment_le hm (vectorJet C s ((q : ℕ) ^ m)), un.hPointwiseEstimate4.2.2,
       mul_le_mul_of_nonneg_left (show c * L.ε + L.ε / 2 ≤ L.U * L.ε by linarith) (Nat.cast_nonneg (α := ℝ) k)]
-  have hSumSizeLe : ∑ v, norm2 (G v • p v).center2 ≤ (2 + K / 2) * norm2 y + 2 * (K + 2) := by
+  have hSumSizeLe : ∑ v, norm2 (G v • p v).centerByFirstMoment ≤ (2 + K / 2) * norm2 y + 2 * (K + 2) := by
     refine (Finset.sum_le_sum (g := fun v : Fin (K + 2) => (exists_rounded_average v : ℝ) * norm2 y + 2) fun v _ => ?_).trans_eq ?_
     · have degree_blockSum_ge : norm2 (p v) ≤ _ + MetricCone.norm2 (exists_rounded_average v • y) := dist_triangle (p v) (exists_rounded_average v • y) 0
       rw [normOf_smul] at degree_blockSum_ge
-      linarith [Filtration2.norm_truncation_le hm (G v • p v), hNormSmul (G v) (p v), close v]
+      linarith [Filtration2.norm_centerByFirstMoment_le hm (G v • p v), hNormSmul (G v) (p v), close v]
     · rw [Finset.sum_add_distrib, ← Finset.sum_mul, sum_weights_eq_two_add_half]
       simp
       ring
@@ -252,11 +252,11 @@ theorem long_chain_step : longChainStep := by
   generalize hRelation3 L.S (orderIndicator o) 0 = r at hMulKappaLeSq small hNormCond hNormAux hNormBound hNormPos ny lower upper prod
   have e1 : 0 ≤ L.U * L.ε := by linarith
   have re := mul_le_mul_of_nonneg_right (show r ≤ L.U * L.S.lam by linarith) e1
-  have hScaledSizeBound := mul_le_mul_of_nonneg_right (show norm2 y.center2 ≤ L.U * L.S.lam by linarith [ny.2]) e1
+  have hScaledSizeBound := mul_le_mul_of_nonneg_right (show norm2 y.centerByFirstMoment ≤ L.U * L.S.lam by linarith [ny.2]) e1
   have p₁ : 0 ≤ (L.S.lam : ℝ) ^ 2 / (L.U : ℝ) ^ 3 := by positivity
   have p₂ : 0 ≤ K * (L.U * L.ε) ^ 2 := by positivity
   have p₃ := mul_nonneg hNormPos.le e1
-  have auxiliary_structure_of_components := mul_sub_le_of_radius_bounds (S := ∑ v, norm2 (G v • p v).center2) (G := μ + K * (L.U * L.ε) ^ 2 + r * (5 * (L.U * L.ε)))
+  have auxiliary_structure_of_components := mul_sub_le_of_radius_bounds (S := ∑ v, norm2 (G v • p v).centerByFirstMoment) (G := μ + K * (L.U * L.ε) ^ 2 + r * (5 * (L.U * L.ε)))
     (lam := 2 * r) (κ₁ := μ + (L.S.lam : ℝ) ^ 2 / L.U / 10) (normOf_nonneg _) (Nat.cast_nonneg k) e1 (by linarith) (by linarith)
     upper (by linarith [mul_le_mul_of_nonneg_right hSumSizeLe hNormPos.le, mul_le_mul_of_nonneg_left hSmallAux hNormPos.le]) (by linarith)
     (by linarith) (by linarith)
@@ -268,7 +268,7 @@ theorem long_chain_step : longChainStep := by
   have hMulHeightLe := mul_le_mul_of_nonneg_right hOneLeK h0
   have hActiveKeysTwist : L.S.ActiveKeysBounded (vectorJet C s ((q : ℕ) ^ m)) := by
     have flat := law (((0 : ℕ) : ℝ≥0) • y) _ (fin.smul _) (hyCond.smul 0)
-    simp only [LocalExpansionData.localFiltrationValue, Nat.cast_zero, MetricCone.zero_smul2, IndexSet.center_zero, IndexSet.busemann_origin, mul_zero, sub_zero] at flat
+    simp only [LocalExpansionData.localFiltrationValue, Nat.cast_zero, MetricCone.zero_smul2, FiltrationPlace.centeredLift_zero, FiltrationPlace.busemann_origin, mul_zero, sub_zero] at flat
     refine low ⟨hFinCond, hFinAux, flat⟩ le_rfl ?_
     have a := mul_le_mul_of_nonneg_left ((mul_le_mul hMulLogQLe (show μ + (L.S.lam : ℝ) ^ 2 / L.U / 10 ≤ 2 * r ^ 2 by linarith)
       (by linarith) (by linarith)).trans hNormBound) (Nat.cast_nonneg (α := ℝ) k)
@@ -288,10 +288,10 @@ theorem long_chain_step : longChainStep := by
         linarith) (Nat.cast_nonneg (α := ℝ) k)
       linarith [hN.low.2.2.1]) hTwistCond
   rw [hWeightsSumEqK, NNReal.coe_natCast, Fintype.card_fin] at total
-  have bracket : k * (pairing2 y.center2 y'.center2 + (L.S.lam : ℝ) ^ 2 / (L.U : ℝ) ^ 3 - norm2 y.center2 ^ 2 + 2 * (5 * (L.U * L.ε)) * norm2 y.center2) +
-      (K + 2 : ℕ) * 2 * norm2 y.center2 ≤ k * (-μ + (L.S.lam : ℝ) ^ 2 / L.U / 10) := by
-    have sq' := pow_le_pow_left₀ (show 0 ≤ r - L.U * L.ε by linarith) (show _ ≤ norm2 y.center2 by linarith [ny.1]) 2
-    have a : ((K + 2 : ℕ) : ℝ) * 2 * norm2 y.center2 ≤ k * (norm2 y.center2 * (L.U * L.ε)) := by
+  have bracket : k * (pairing2 y.centerByFirstMoment y'.centerByFirstMoment + (L.S.lam : ℝ) ^ 2 / (L.U : ℝ) ^ 3 - norm2 y.centerByFirstMoment ^ 2 + 2 * (5 * (L.U * L.ε)) * norm2 y.centerByFirstMoment) +
+      (K + 2 : ℕ) * 2 * norm2 y.centerByFirstMoment ≤ k * (-μ + (L.S.lam : ℝ) ^ 2 / L.U / 10) := by
+    have sq' := pow_le_pow_left₀ (show 0 ≤ r - L.U * L.ε by linarith) (show _ ≤ norm2 y.centerByFirstMoment by linarith [ny.1]) 2
+    have a : ((K + 2 : ℕ) : ℝ) * 2 * norm2 y.centerByFirstMoment ≤ k * (norm2 y.centerByFirstMoment * (L.U * L.ε)) := by
       refine (mul_le_mul_of_nonneg_right (show _ ≤ L.U * L.ε by push_cast; linarith) (normOf_nonneg _)).trans ?_
       exact (mul_comm _ _).trans_le (le_mul_of_one_le_left (mul_nonneg (normOf_nonneg _) e1) hOneLeK)
     refine (add_le_add le_rfl a).trans ((mul_add _ _ _).symm.trans_le (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)))

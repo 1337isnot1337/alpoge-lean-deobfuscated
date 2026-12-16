@@ -11,7 +11,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.G
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 
 section Frames
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
@@ -36,18 +36,18 @@ theorem partial_shear_univ (y : ι → IntegerSequence) (Z : IsPlaneNorm dep →
 
 theorem partial_shear_insert {s : Finset (SignedDigitExpansion dep)} {β : SignedDigitExpansion dep} (hβ : β ∉ s) (y : ι →
     IntegerSequence) (Z : IsPlaneNorm dep → IntegerProcess) :
-    partialShear2 (insert β s) y Z = TransvectionCancel.shearMatrix (β, false) (β, true) (y (SignedDigitExpansion.slot β))
+    partialShear2 (insert β s) y Z = TransvectionCancel.addMultiple (β, false) (β, true) (y (SignedDigitExpansion.slot β))
         (partialShear2 s y Z) := by
   funext ⟨γ, b⟩
   cases b
   · by_cases hγ : γ = β
-    · simp [partialShear2, TransvectionCancel.shearMatrix, hγ, hβ]
-    · simp [partialShear2, TransvectionCancel.shearMatrix, hγ]
-  · simp [partialShear2, TransvectionCancel.shearMatrix]
+    · simp [partialShear2, TransvectionCancel.addMultiple, hγ, hβ]
+    · simp [partialShear2, TransvectionCancel.addMultiple, hγ]
+  · simp [partialShear2, TransvectionCancel.addMultiple]
 
 theorem shear_induction {P : (IsPlaneNorm dep → IntegerProcess) → Prop} {y : ι → IntegerSequence} {Z : IsPlaneNorm dep →
     IntegerProcess} (base : P Z)
-    (step : ∀ V β, P V → P (TransvectionCancel.shearMatrix (β, false) (β, true) (y (SignedDigitExpansion.slot β)) V)) :
+    (step : ∀ V β, P V → P (TransvectionCancel.addMultiple (β, false) (β, true) (y (SignedDigitExpansion.slot β)) V)) :
         P (survives dep y Z) := by
   rw [← partial_shear_univ]
   induction (Finset.univ : Finset (SignedDigitExpansion dep)) using Finset.induction_on with
@@ -143,7 +143,7 @@ end Weights
 theorem small_smul_of_log_budget_eq_zero {R : GrowthScale} {X : IntegerProcess} (h : R.BoxLaw X R.logSquaredScale)
     {u : IntegerSequence} (hu : R.ExpBounded u)
     (h0 : R.budget (fun i => Real.log (max 1 |(u i : ℝ)|)) = 0) : R.Small2 (u • X) := fun ε hε => by
-  refine TransvectionCancel.imported_below_smul h.le_ack_five_factorial_add _ ?_
+  refine TransvectionCancel.bounded_with_inverse_scale_error_smul h.bounded_by_exp _ ?_
   filter_upwards [CoordinateModels.PairedCoordinateShears2.eventually_scaled_size_le_exp
       (CoordinateModels.PairedCoordinateShears2.tendsto_log_size_div_scale hu) (h0.trans_lt hε),
     GrowthScale.tendsto_scale_atTop.eventually_ge_atTop 1] with i hi hIndexJ

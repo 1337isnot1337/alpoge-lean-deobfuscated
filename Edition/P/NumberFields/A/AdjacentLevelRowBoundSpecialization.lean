@@ -9,7 +9,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 namespace TwoRowInterpolationGramLowerBound
 
@@ -43,15 +43,15 @@ theorem isFrame_shear {A : Type} (t : ResidueClosureWittVectors p) {w : Matrix B
     exact h1
 
 theorem adjacent_false_tail {n : ℕ} (j : Fin n) (l : ℕ) :
-    level2 (fun i => adjacentLevelWeights j (false, i)) l = if l ≤ (j : ℕ) then 1 else 0 := by
-  unfold level2 adjacentLevelWeights
+    tailWeight (fun i => adjacentLevelWeights j (false, i)) l = if l ≤ (j : ℕ) then 1 else 0 := by
+  unfold tailWeight adjacentLevelWeights
   simp only [Bool.false_eq_true, ↓reduceIte]
   rw [Finset.sum_eq_single j (fun i _ hi => by simp [hi]) (by simp)]
   simp
 
 theorem adjacent_true_tail {n : ℕ} (j : Fin n) (l : ℕ) :
-    level2 (fun i => adjacentLevelWeights j (true, i)) l = if l + 1 ≤ (j : ℕ) then 1 else 0 := by
-  unfold level2 adjacentLevelWeights
+    tailWeight (fun i => adjacentLevelWeights j (true, i)) l = if l + 1 ≤ (j : ℕ) then 1 else 0 := by
+  unfold tailWeight adjacentLevelWeights
   simp only [↓reduceIte]
   rcases Nat.eq_zero_or_pos (j : ℕ) with hj | hj
   · rw [Finset.sum_eq_zero (fun i _ => by simp [hj])]
@@ -70,15 +70,15 @@ theorem adjacent_tails_interlace {n : ℕ} (j : Fin n) :
   refine ⟨?_, ?_, ?_⟩ <;> split_ifs <;> first | omega | simp
 
 theorem adjacent_mass_sub_eq_kappa {n : ℕ} (j : Fin n) (κ : ℝ) :
-    EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (false,
-        i)) - EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (true, i)) = κ := by
-  have hX : EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (false, i)) = ((j : ℕ) + 1) * κ := by
-    unfold EffectiveMixedShimuraModelForm.mass2 adjacentLevelWeights
+    GrowthScaleModels.weightedLevelMass n κ (fun i => adjacentLevelWeights j (false,
+        i)) - GrowthScaleModels.weightedLevelMass n κ (fun i => adjacentLevelWeights j (true, i)) = κ := by
+  have hX : GrowthScaleModels.weightedLevelMass n κ (fun i => adjacentLevelWeights j (false, i)) = ((j : ℕ) + 1) * κ := by
+    unfold GrowthScaleModels.weightedLevelMass adjacentLevelWeights
     simp only [Bool.false_eq_true, ↓reduceIte]
     rw [Finset.sum_eq_single j (fun i _ hi => by simp [hi]) (by simp)]
     simp
-  have hY : EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (true, i)) = (j : ℕ) * κ := by
-    unfold EffectiveMixedShimuraModelForm.mass2 adjacentLevelWeights
+  have hY : GrowthScaleModels.weightedLevelMass n κ (fun i => adjacentLevelWeights j (true, i)) = (j : ℕ) * κ := by
+    unfold GrowthScaleModels.weightedLevelMass adjacentLevelWeights
     simp only [↓reduceIte]
     rcases Nat.eq_zero_or_pos (j : ℕ) with hj | hj
     · rw [Finset.sum_eq_zero (fun i _ => by simp [hj])]

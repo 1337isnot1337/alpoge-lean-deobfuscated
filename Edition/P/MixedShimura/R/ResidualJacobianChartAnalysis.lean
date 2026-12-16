@@ -75,9 +75,9 @@ theorem eval2 {A κ : Type} (θ : A → κ → ℂ) (x : κ → ℂ) {P : MvPoly
     funext fun y => RingHom.congr_fun (g := (eval (θ y)).comp (aeval fun k : κ × κ => X k.1 * C (x k.2) : _ →ₐ[ℂ] _).toRingHom)
       (ringHom_ext (by simp) (by simp)) P⟩
 include l f in
-theorem cast_val_of_dvd (g : ℕ) : FrobeniusData fun M => ∀ r (𝔩 : Lie (g + r)) T, TorsionMatrixCompatibility 𝔩 T → ∃ s, ∀ z ∈ siegelBlockMatrices g r,
+theorem cast_val_of_dvd (g : ℕ) : EventuallyOnPositiveMultiples fun M => ∀ r (𝔩 : Lie (g + r)) T, TorsionMatrixCompatibility 𝔩 T → ∃ s, ∀ z ∈ siegelBlockMatrices g r,
     (∀ f ∈ coordForm (co M), (∀ y ∈ scheme_bound_of_auxiliary_inputs 𝔩 T, f y = 0) → f z = 0) → ∃ δ : SubFamily (g + r), (TorsionMatrixCompatibility 𝔩 (act2 δ.1 s) ∧ hFinMod 𝔩 (act2 δ.1 s) = hFinMod 𝔩 T) ∧
-      ∃ γ ∈ degree_closure_realization g r M, act2 γ.1 z ∈ scheme_bound_of_auxiliary_inputs 𝔩 (act2 δ.1 s) := FrobeniusData.mono (f.modelPairs g) fun M _ pr r 𝔩 T n => by
+      ∃ γ ∈ degree_closure_realization g r M, act2 γ.1 z ∈ scheme_bound_of_auxiliary_inputs 𝔩 (act2 δ.1 s) := EventuallyOnPositiveMultiples.mono (f.modelPairs g) fun M _ pr r 𝔩 T n => by
   obtain ⟨𝔭, p, q⟩ := (l.hMatrixInput g r).2.1
   have m := (q T n.1).1.admissible_inf_normalizer l n
   have le : 𝔩 ≤ 𝔭 ⊓ 𝔩.normalizer := le_inf (fun A u => (p A).2 (n.2.1 A u)) 𝔩.le_normalizer

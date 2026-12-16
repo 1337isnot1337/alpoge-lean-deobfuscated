@@ -106,7 +106,7 @@ theorem hControl5 (fl : K.boundedPrimitiveElementStatement) (algebraic_height_pr
   refine ⟨ξ, fun z h => a2.ge (IntermediateField.subset_adjoin _ _ (AlgebraicHeight.alg_bound_mono h (AlgebraicHeight.le_ack_iterate2 3 b))), fun n L J r θ Γ ζ h => ?_⟩
   obtain ⟨f, p0, p1, p2⟩ := h.alg
   obtain ⟨𝓔, 𝓧, e1, e2⟩ := h.eqn
-  have exists_int_polynomial_same_zeros := fun G : MvPolynomial (Fin r) ℂ => termModel.exists_int_polynomial_same_zeros (c := (hcLe3 B).affineLineGrading 4) (G := G) algebraic_height_properties a3 (o097893 (hcLe3 B) _ 9) (o097893 (hcLe3 B) _ 9)
+  have exists_int_polynomial_same_zeros := fun G : MvPolynomial (Fin r) ℂ => termModel.exists_int_polynomial_same_zeros (c := (hcLe3 B).affineLineGrading 4) (G := G) algebraic_height_properties a3 (le_affineLineGrading_of_le (hcLe3 B) _ 9) (le_affineLineGrading_of_le (hcLe3 B) _ 9)
   have : ∀ f : MvPolynomial (Option (Fin r)) ℤ, SizeAtMost2 b f → ∃ H : MvPolynomial (Option (Fin r)) ℤ, SizeAtMost2 (A 9 b) H ∧
       ∀ x, aeval (fun o => o.elim ξ x) H = 0 ↔ aeval (fun o => o.elim ζ x) f = 0 := fun f u =>
     let ⟨G, cartanForm_map_one, complement_mul_add⟩ := Q.H.exists_bounded_polynomial_specialization B h.card (Closure3.Coordinates3.bounded_root_of_integer_equation B p0 p1 p2) u

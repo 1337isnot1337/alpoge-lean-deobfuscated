@@ -1,7 +1,7 @@
 /- Reading edition
-Shows the truncated Witt exponential with Artin–Hasse type coefficients has
-ghost-component logarithmic derivative, hence converts Witt addition into multiplication
-when the argument is nilpotent of order pⁿ.
+Under IsLogDerivMod for truncSeries b (p ^ n), truncWittExp has ghost logarithmic
+derivative and, if b 0 = 1 in char-0 domains, maps Witt sums to products mod X ^ p ^ n.
+Specializing universal Witt vectors along ℤ_[p] →+* S gives equality when ν ^ p ^ n = 0.
 -/
 
 module
@@ -27,8 +27,8 @@ variable {T : Type*} [CommRing T]
 
 theorem truncWittExp_poly_eq_prod_comp (b : ℕ → T) (n : ℕ) (ξ : WittVector p T) :
     truncWittExp (fun i => C (b i)) n (WittVector.map C ξ) X =
-      ∏ k ∈ Finset.range n, (cut2 b (p ^ n)).comp (C (ξ.coeff k) * X ^ p ^ k) := by
-  simp [truncWittExp, cut2, WittVector.map_coeff, sum_comp]
+      ∏ k ∈ Finset.range n, (truncSeries b (p ^ n)).comp (C (ξ.coeff k) * X ^ p ^ k) := by
+  simp [truncWittExp, truncSeries, WittVector.map_coeff, sum_comp]
 
 theorem scaled_ghostLogSeries_comp_dvd (n k : ℕ) (x : T) :
     X ^ p ^ n ∣ ((p ^ k : ℕ) : T[X]) * (ghostLogSeries p (fun _ => (1 : T)) n).comp (C x * X ^ p ^ k) -
@@ -50,11 +50,11 @@ theorem ghostLogSeries_ghost_eq (n : ℕ) (ξ : WittVector p T) :
   refine Finset.sum_congr rfl fun k hk => ?_
   rw [Nat.add_sub_cancel' (Nat.lt_succ_iff.1 (Finset.mem_range.1 hk))]
 
-theorem truncWittExp_isLogDerivMod {b : ℕ → T} {n : ℕ} (hb : IsLogDerivMod (p ^ n) (cut2 b (p ^ n)) (ghostLogSeries p (fun _ => 1) n))
+theorem truncWittExp_isLogDerivMod {b : ℕ → T} {n : ℕ} (hb : IsLogDerivMod (p ^ n) (truncSeries b (p ^ n)) (ghostLogSeries p (fun _ => 1) n))
     (ξ : WittVector p T) : IsLogDerivMod (p ^ n) (truncWittExp (fun i => C (b i)) n (WittVector.map C ξ) X)
       (ghostLogSeries p (fun j => WittVector.ghostComponent j ξ) n) := by
   rw [truncWittExp_poly_eq_prod_comp, ghostLogSeries_ghost_eq]
-  exact IsLogDerivMod.abelianProd _ fun k _ =>
+  exact IsLogDerivMod.finset_prod _ fun k _ =>
     (hb.comp (ξ.coeff k) (pow_ne_zero k hp.out.ne_zero)).congr (scaled_ghostLogSeries_comp_dvd n k _)
 
 theorem truncWittExp_coeff_zero {b : ℕ → T} (hb : b 0 = 1) (n : ℕ) (ξ : WittVector p T) :
@@ -64,8 +64,8 @@ theorem truncWittExp_coeff_zero {b : ℕ → T} (hb : b 0 = 1) (n : ℕ) (ξ : W
   rw [coeff_zero_eq_eval_zero, eval_comp, eval_mul, eval_pow, eval_X, zero_pow (pow_ne_zero k hp.out.ne_zero),
     mul_zero, ← coeff_zero_eq_eval_zero, coeff_truncSeries b (pow_pos hp.out.pos n), hb]
 
-theorem truncWittExp_add_dvd [NoZeroDivisors T] [CharZero T] {b : ℕ → T} {n : ℕ} (hNonneg6 : b 0 = 1)
-    (hb : IsLogDerivMod (p ^ n) (cut2 b (p ^ n)) (ghostLogSeries p (fun _ => 1) n)) (ξ η : WittVector p T) :
+theorem truncWittExp_add_dvd [NoZeroDivisors T] [CharZero T] {b : ℕ → T} {n : ℕ} (hb0 : b 0 = 1)
+    (hb : IsLogDerivMod (p ^ n) (truncSeries b (p ^ n)) (ghostLogSeries p (fun _ => 1) n)) (ξ η : WittVector p T) :
     X ^ p ^ n ∣ truncWittExp (fun i => C (b i)) n (WittVector.map C (ξ + η)) X -
       truncWittExp (fun i => C (b i)) n (WittVector.map C ξ) X * truncWittExp (fun i => C (b i)) n (WittVector.map C η) X := by
   have h := (truncWittExp_isLogDerivMod hb ξ).mul (truncWittExp_isLogDerivMod hb η)
@@ -74,10 +74,10 @@ theorem truncWittExp_add_dvd [NoZeroDivisors T] [CharZero T] {b : ℕ → T} {n 
     simp only [ghostLogSeries, map_add, add_mul, Finset.sum_add_distrib]
   rw [e] at h
   refine (truncWittExp_isLogDerivMod hb (ξ + η)).X_pow_dvd_sub h ?_ (ghostLogSeries_coeff_zero hp.out.ne_zero _ _)
-  simp only [mul_coeff_zero, truncWittExp_coeff_zero hNonneg6, mul_one]
+  simp only [mul_coeff_zero, truncWittExp_coeff_zero hb0, mul_one]
 
-theorem truncWittExp_add_of_nilpotent {b : ℕ → ℤ_[p]} {n : ℕ} (hNonneg6 : b 0 = 1)
-    (hb : IsLogDerivMod (p ^ n) (cut2 b (p ^ n)) (ghostLogSeries p (fun _ => 1) n)) {S : Type*} [CommRing S] (f : ℤ_[p] →+* S)
+theorem truncWittExp_add_of_nilpotent {b : ℕ → ℤ_[p]} {n : ℕ} (hb0 : b 0 = 1)
+    (hb : IsLogDerivMod (p ^ n) (truncSeries b (p ^ n)) (ghostLogSeries p (fun _ => 1) n)) {S : Type*} [CommRing S] (f : ℤ_[p] →+* S)
     {ν : S} (hν : ν ^ p ^ n = 0) (ξ η : WittVector p S) :
     truncWittExp (fun i => f (b i)) n (ξ + η) ν = truncWittExp (fun i => f (b i)) n ξ ν * truncWittExp (fun i => f (b i)) n η ν := by
   let x : WittVector p (MvPolynomial (ℕ ⊕ ℕ) ℤ_[p]) := WittVector.mk p fun k => MvPolynomial.X (.inl k)
@@ -96,7 +96,7 @@ theorem truncWittExp_add_of_nilpotent {b : ℕ → ℤ_[p]} {n : ℕ} (hNonneg6 
     simp [g, y, WittVector.map_coeff]
   have hb' := hb.map (MvPolynomial.C (σ := ℕ ⊕ ℕ))
   simp only [map_truncSeries, map_ghostLogSeries, map_one] at hb'
-  have h := map_dvd G (truncWittExp_add_dvd (by simp [hNonneg6]) hb' x y)
+  have h := map_dvd G (truncWittExp_add_dvd (by simp [hb0]) hb' x y)
   have hX : G X = ν := by simp [G]
   have hf (i : ℕ) : G (C (MvPolynomial.C (b i))) = f (b i) := by simp [G, g]
   simpa only [map_pow, map_sub, map_mul, map_truncWittExp, hC, map_add, hx, hy, hX, hf, hν, zero_dvd_iff,

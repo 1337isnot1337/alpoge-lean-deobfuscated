@@ -7,7 +7,7 @@ import P.AdditionalResults.I.ImportedNamespaceScaffolding
 import P.AdditionalResults.E.EffectiveAlgebraicBoundStatements
 import P.AdditionalResults.B.BoundedPolynomialExceptionalSets
 set_option autoImplicit false
-open IntermediateField E291425 SupportingFramework SupplementaryContext EffectiveAlgebra.Vojta MvPolynomial
+open IntermediateField ArithmeticBackground SupportingFramework SupplementaryContext EffectiveAlgebra.Vojta MvPolynomial
 open Fintype (card)
 open scoped Classical
 noncomputable section

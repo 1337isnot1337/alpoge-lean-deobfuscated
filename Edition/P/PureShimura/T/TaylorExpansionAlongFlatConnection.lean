@@ -74,13 +74,13 @@ open AdicSummationData
 variable (a : natSmulCancels R n m) (F : AdicSummationData A) {F' : AdicSummationData A'} (x : R →+* A) (u : Fin m → A) {δ : right2 A}
 def toEnd2 (i : Fin m) : AddMonoid.End R := (a.d i).toLinearMap.toAddMonoidHom
 @[simp] theorem derivEnd_apply (i : Fin m) (f : R) : a.toEnd2 i f = a.d i f := rfl
-def o097893 (i : Fin m) : AddMonoid.End (n → R) := AddMonoidHom.mk' (fun v => a.d i ∘ v + v ᵥ* a.B i) fun v w => by
+def twistedEnd (i : Fin m) : AddMonoid.End (n → R) := AddMonoidHom.mk' (fun v => a.d i ∘ v + v ᵥ* a.B i) fun v w => by
   ext; simp only [add_vecMul, Pi.add_apply, Function.comp_apply, map_add]; ring
-theorem twistedEnd_apply (i : Fin m) (v : n → R) : a.o097893 i v = a.d i ∘ v + v ᵥ* a.B i := rfl
+theorem twistedEnd_apply (i : Fin m) (v : n → R) : a.twistedEnd i v = a.d i ∘ v + v ᵥ* a.B i := rfl
 theorem exists_scaled_trace_projection (i j : Fin m) : Commute (a.toEnd2 i) (a.toEnd2 j) := AddMonoidHom.ext (a.stabilizer_proj_eq_of_cond_indep i j)
 theorem map_mul_leibniz {k : Type} (δ : right2 A) (M : Matrix k n A) (N : Matrix n n A) : (M * N).map δ = M.map δ * N + M * N.map δ := by
   ext i j; simp [mul_apply, Finset.sum_add_distrib, add_comm, mul_comm]
-theorem IsProductDecomp (i j : Fin m) : Commute (a.o097893 i) (a.o097893 j) := AddMonoidHom.ext fun v => funext fun c => by
+theorem IsProductDecomp (i j : Fin m) : Commute (a.twistedEnd i) (a.twistedEnd j) := AddMonoidHom.ext fun v => funext fun c => by
   have e := fun i j => congrFun (congrFun (map_mul_leibniz (a.d i) (of fun _ : Unit => v) (a.B j)) ()) c
   have := congrFun (congrArg (v ᵥ* ·) (a.hgIntegrable i j)) c
   change ∀ i j, a.d i ((v ᵥ* a.B j) c) = (a.d i ∘ v ᵥ* a.B j) c + (v ᵥ* (a.B j).map (a.d i)) c at e
@@ -115,13 +115,13 @@ def hasActiveRole : R →+* A where
   map_mul' := a.T_smul_eq_mul F x u a.exists_scaled_trace_projection (fun i f w => ((a.d i).leibniz f w).trans ((add_comm _ _).trans (congrArg (· + _)
     (mul_comm _ _)))) (map_mul x)
 def la (b : n) : (n → R) →+ A := (x : R →+ A).comp (Pi.evalAddMonoidHom _ b)
-def Y : Matrix n n A := of fun c b => F.T a.o097893 u (la x b) (Pi.single c 1)
+def Y : Matrix n n A := of fun c b => F.T a.twistedEnd u (la x b) (Pi.single c 1)
 theorem taylorHom_coordinate {t : Fin m → R} (h : ∀ i j, a.d i (t j) = if i = j then 1 else 0) (j : Fin m) :
     a.hasActiveRole F x u (t j) = x (t j) + F.π * u j := (a.taylor_eq_of_derivative F x u (s := {j}) fun i => by simp [h]).trans (by simp)
 theorem taylorHom_zero : a.hasActiveRole F x 0 = x := RingHom.ext (F.taylor_zero2 _)
 theorem zero_eq_cell : a.Y F x 0 = 1 := Matrix.ext fun c b => (F.taylor_zero2 _ _).trans (by
   by_cases e : c = b <;> simp [la, e, one_apply])
-theorem T_twisted_eq_vecMul (v : n → R) (b : n) : F.T a.o097893 u (la x b) v = (a.hasActiveRole F x u ∘ v ᵥ* a.Y F x u) b := by
+theorem T_twisted_eq_vecMul (v : n → R) (b : n) : F.T a.twistedEnd u (la x b) v = (a.hasActiveRole F x u ∘ v ᵥ* a.Y F x u) b := by
   conv_lhs => rw [pi_eq_sum_univ' v, map_sum]
   refine Finset.sum_congr rfl fun c _ => a.T_smul_eq_mul F x u a.IsProductDecomp (fun i f w => funext fun c => ?_) (fun f w => map_mul x _ _) _ _
   simp [twistedEnd_apply, smul_vecMul, mul_add, mul_comm, add_assoc, add_left_comm]
@@ -143,7 +143,7 @@ theorem derivation_taylorHom_and_matrix (r : F.IsCompatibleDerivation δ) {α : 
     simp [la, twistedEnd_apply, vecMul, dotProduct, mul_add, Finset.mul_sum, mul_comm, mul_left_comm]
   · rw [Finset.sum_mul, Matrix.sum_apply]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [smul_mul_assoc, T_twisted_eq_vecMul, show a.o097893 j (Pi.single c 1) = a.B j c by ext i; by_cases e : i = c <;> simp [twistedEnd_apply, e]]; rfl
+    rw [smul_mul_assoc, T_twisted_eq_vecMul, show a.twistedEnd j (Pi.single c 1) = a.B j c by ext i; by_cases e : i = c <;> simp [twistedEnd_apply, e]]; rfl
 theorem mul_mem_of_entries_mem {Γ : Subring (A × A')} {M N : Matrix n n A} {M' N' : Matrix n n A'} (h : ∀ i j, (M i j, M' i j) ∈ Γ)
     (k : ∀ i j, (N i j, N' i j) ∈ Γ) (i j : n) : ((M * N) i j, (M' * N') i j) ∈ Γ := by
   rw [mul_apply, mul_apply, prod_mk_sum]; exact sum_mem fun c _ => mul_mem (h i c) (k c j)

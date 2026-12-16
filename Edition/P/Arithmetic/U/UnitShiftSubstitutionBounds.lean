@@ -98,8 +98,8 @@ theorem normalized_power_substitution_mem {R : Type} [CommRing R] {s m : ℕ} [C
   ring
 
 theorem normalized_substitution_weight_bound (K : Type) [Field K] [CharP K p] {R : Type} [CommRing R] [Algebra K R] {s m W : ℕ}
-    (e : Fin s → ℤ) (q : ChartPolynomial R s m) (hq : WeightedDegeneration (chartVariableWeight p) W q) :
-        WeightedDegeneration (unitShiftWeight p) W (aeval (normalizedPowerSubstitution p R e) q) := by
+    (e : Fin s → ℤ) (q : ChartPolynomial R s m) (hq : WeightedDegreeAtMost (chartVariableWeight p) W q) :
+        WeightedDegreeAtMost (unitShiftWeight p) W (aeval (normalizedPowerSubstitution p R e) q) := by
   rcases subsingleton_or_nontrivial R with hR | hR
   · intro b hb
     exact absurd (Subsingleton.elim _ _) (mem_support_iff.mp hb)
@@ -159,8 +159,8 @@ theorem homogenizing_factor_weight_bound {R : Type} [CommRing R] {s m : ℕ} (v 
 
 theorem unit_shift_polynomial_weight_bound (K : Type) [Field K] [CharP K p] {R : Type} [CommRing R] [Algebra K R]
     {s m W : ℕ}
-    (e : Fin s → ℤ) (q : ChartPolynomial R s m) (hq : WeightedDegeneration (chartVariableWeight p) W q) :
-        WeightedDegeneration (wittReductionWeight p) (2 * W) (unitShiftPolynomial p R W e q) := by
+    (e : Fin s → ℤ) (q : ChartPolynomial R s m) (hq : WeightedDegreeAtMost (chartVariableWeight p) W q) :
+        WeightedDegreeAtMost (wittReductionWeight p) (2 * W) (unitShiftPolynomial p R W e q) := by
   classical
   have hq'' := normalized_substitution_weight_bound p K e q hq
   rw [← mem_iff_weighted_degree_le]

@@ -14,7 +14,7 @@ set_option maxSynthPendingDepth 3
 namespace SupplementaryConditions.X
 open MvPolynomial Module Finset
 open NumberField Height SupplementaryConditions.K
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (defectIdeal)
 noncomputable section
 variable {ι κ : Type} [Fintype ι] [Fintype κ] {N : ℕ}
@@ -135,7 +135,7 @@ theorem totalDegree_dehomogenize_le4 {G : ProjPolynomial Qbar N} (h : G.IsHomoge
   refine Fin.cases ?_ (fun l => ?_) l <;> simp [consOne]
 theorem eval_homogenize3 (x : Fin N → Qbar) (G : ProjPolynomial Qbar N) : eval x (aeval (consOne X) G : hMulBound6 N) = eval (consOne x) G :=
   (comp_aeval_apply _ (aeval x) G).trans (congrArg (aeval · G) (funext (Fin.cases (map_one _) fun l => aeval_X _ _)))
-theorem exists_monomial_basis_height_bound (Φ : E291425.HomogeneousSelfMap Qbar N) (a b : ℕ) (h : a = 0 ∨ hMeasB N Φ.d ≤ b) :
+theorem exists_monomial_basis_height_bound (Φ : ArithmeticBackground.HomogeneousSelfMap Qbar N) (a b : ℕ) (h : a = 0 ∨ hMeasB N Φ.d ≤ b) :
     ∃ g : ProjectiveSelfMap (Fin (N + 1)) a × ProjectiveSelfMap (Fin (N + 1)) b → hMulBound6 N, (∀ i, (g i).totalDegree ≤ Φ.d * a + b) ∧
       (∀ A : hMulBound6 N, A.totalDegree ≤ Φ.d * a + b → A ∈ Submodule.span Qbar (Set.range g)) ∧
       ∀ x, den Φ x ≠ 0 → absLogHeight2 (fun i => eval x (g i)) ≤ a * projLogHeight (act2 Φ x) + b * projLogHeight x := by
@@ -143,7 +143,7 @@ theorem exists_monomial_basis_height_bound (Φ : E291425.HomogeneousSelfMap Qbar
   have sp := span_gen_eq_homogeneousSubmodule Ψ Φ.d_pos a h
   refine ⟨fun i => aeval (consOne X) (gen Ψ a b i), fun i => ?_, fun A hA => ?_, fun x hx => ?_⟩
   · exact totalDegree_dehomogenize_le4 (sp.le (Submodule.subset_span ⟨i, rfl⟩))
-  · obtain ⟨G, g1, g2⟩ := E291425.exists_homogenization2 (rename Fin.succ A) 0 ((totalDegree_rename_le _ _).trans hA)
+  · obtain ⟨G, g1, g2⟩ := ArithmeticBackground.exists_homogenization2 (rename Fin.succ A) 0 ((totalDegree_rename_le _ _).trans hA)
     have := Submodule.mem_map_of_mem (f := (aeval (consOne X) : _ →ₐ[Qbar] hMulBound6 N).toLinearMap) (sp.ge g1)
     rwa [Submodule.map_span, ← Set.range_comp, AlgHom.toLinearMap_apply, g2 _ _ rfl, aeval_rename,
       show consOne X ∘ Fin.succ = (X : _ → hMulBound6 N) from rfl, aeval_X_left_apply] at this
@@ -155,7 +155,7 @@ theorem exists_monomial_basis_height_bound (Φ : E291425.HomogeneousSelfMap Qbar
       (absHeight_monomials_le _ _ _ fun i : _ × _ => ProjectiveSelfMap.indexWeight.1 i.2.2))
     rw [e1, absHeight_smul _ hx, projLogHeight]
 
-theorem exists_interpolation_height_bound (Φ Φ' : E291425.HomogeneousSelfMap Qbar N) (a b a' b' : ℕ) (h : a = 0 ∨ hMeasB N Φ.d ≤ b) (h' : a' = 0 ∨ hMeasB N Φ'.d ≤ b') :
+theorem exists_interpolation_height_bound (Φ Φ' : ArithmeticBackground.HomogeneousSelfMap Qbar N) (a b a' b' : ℕ) (h : a = 0 ∨ hMeasB N Φ.d ≤ b) (h' : a' = 0 ∨ hMeasB N Φ'.d ≤ b') :
     ∃ g : (ProjectiveSelfMap (Fin (N + 1)) a × ProjectiveSelfMap (Fin (N + 1)) b) × ProjectiveSelfMap (Fin (N + 1)) a' × ProjectiveSelfMap (Fin (N + 1)) b' → pairConsistencyIndicator N → Qbar,
       Submodule.span Qbar (Set.range g) = evaluatedBidegreeSpan N (Φ.d * a + b) (Φ'.d * a' + b') ∧ ∀ z : pairConsistencyIndicator N, den Φ z.1 ≠ 0 → den Φ' z.2 ≠ 0 →
         absLogHeight2 (fun i => g i z) ≤ a * projLogHeight (act2 Φ z.1) + b * projLogHeight z.1 + (a' * projLogHeight (act2 Φ' z.2) + b' * projLogHeight z.2) := by

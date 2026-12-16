@@ -27,7 +27,7 @@ structure LocalFrame (R η ζ A : Type) (E : ζ → Type) where
   exceptionRateNNReal : ∀ i, E i → R
   ep' : ∀ i, E i → R
   z : ∀ i, E i → R
-  f670928 : A → R
+  pointScale : A → R
   be : A → R
   coeff12 : A → R
   y : η → A → R
@@ -45,12 +45,12 @@ def g' (i : ζ) (σ : E i) : R := ∏ σ' ∈ Finset.univ.erase σ, (T.exception
 
 def interpolationNumerator (i : ζ) (a : E i → R) : R[X] := ∑ σ, C (a σ) * ∏ σ' ∈ Finset.univ.erase σ, (X - C (T.exceptionRateNNReal i σ'))
 
-def auxCoord2 : Fin 3 ⊕ η ⊕ Fin 3 × ζ → A → R := fun j a => T.f670928 a *
+def auxCoord2 : Fin 3 ⊕ η ⊕ Fin 3 × ζ → A → R := fun j a => T.pointScale a *
   j.elim ![1, T.vp, T.coeff12 a] (Sum.elim (T.y · a) fun v => ![T.exceptionRateNNReal v.2 (T.s v.2 a), T.ia v.2 a, T.ib v.2 a] v.1)
 
 def withinBounds (k₁ k₂ : ℕ) : Prop :=
   (∀ i a, T.ia i a * T.g' i (T.s i a) = T.vp ∧ T.ib i a * (T.ep' i (T.s i a) * T.g' i (T.s i a)) = T.vp) ∧
-    (∀ a, T.coeff12 a * T.β * T.vp ^ (k₁ + 1) = T.be a) ∧ T.binaryEncode * ∑ a, T.f670928 a ^ k₂ = T.vp
+    (∀ a, T.coeff12 a * T.β * T.vp ^ (k₁ + 1) = T.be a) ∧ T.binaryEncode * ∑ a, T.pointScale a ^ k₂ = T.vp
 
 def forms2 : Set R :=
   {t | t = T.binaryEncode ∨

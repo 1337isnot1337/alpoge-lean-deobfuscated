@@ -56,7 +56,7 @@ theorem ultraproduct_poly_transfer_of_eval : RelationExclusionOfValues := by
     intro H h1 h2 h3
     by_contra h4
     exact hno ⟨H, h1, h2, h3, h4⟩
-  obtain ⟨m768693, hmi, hQEventually⟩ : ∃ m768693 : ℕ → ℕ, (∀ M : ℕ, ∀ᶠ i in U, M ≤ m768693 i) ∧ ∀ᶠ i in U, Q (m768693 i) i :=
+  obtain ⟨levelSeq, hmi, hQEventually⟩ : ∃ levelSeq : ℕ → ℕ, (∀ M : ℕ, ∀ᶠ i in U, M ≤ levelSeq i) ∧ ∀ᶠ i in U, Q (levelSeq i) i :=
     ⟨fun i => Nat.findGreatest (fun m => Q m i) ⌊J i⌋₊,
       fun M => by
         filter_upwards [hQ M, hJTendsto.eventually (eventually_ge_atTop (M : ℝ))] with i h1 h2
@@ -64,16 +64,16 @@ theorem ultraproduct_poly_transfer_of_eval : RelationExclusionOfValues := by
       by
         filter_upwards [hQ 0] with i h0
         exact Nat.findGreatest_spec (P := fun m => Q m i) (Nat.zero_le _) h0⟩
-  have hex : ∀ i, ∃ H : MvPolynomial (Fin s) (F i), Q (m768693 i) i → H.totalDegree ≤ e ∧
-      (∀ α, ht (H.coeff α) ≤ 1 / ((m768693 i : ℝ) + 1) * J i) ∧ eval (fun k => 𝔸.val i (ι (T k))) H = 0 ∧ H ≠ 0 := by
+  have hex : ∀ i, ∃ H : MvPolynomial (Fin s) (F i), Q (levelSeq i) i → H.totalDegree ≤ e ∧
+      (∀ α, ht (H.coeff α) ≤ 1 / ((levelSeq i : ℝ) + 1) * J i) ∧ eval (fun k => 𝔸.val i (ι (T k))) H = 0 ∧ H ≠ 0 := by
     intro i
-    by_cases h : Q (m768693 i) i
+    by_cases h : Q (levelSeq i) i
     · obtain ⟨H, hH⟩ := (hQIff _ _).1 h
       exact ⟨H, fun _ => hH⟩
     · exact ⟨0, fun h' => absurd h' h⟩
   choose H hH using hex
   have hEventually : ∀ᶠ i in U, (H i).totalDegree ≤ e ∧
-      (∀ α, ht ((H i).coeff α) ≤ 1 / ((m768693 i : ℝ) + 1) * J i) ∧
+      (∀ α, ht ((H i).coeff α) ≤ 1 / ((levelSeq i : ℝ) + 1) * J i) ∧
       eval (fun k => 𝔸.val i (ι (T k))) (H i) = 0 ∧ H i ≠ 0 := by
     filter_upwards [hQEventually] with i hi
     exact hH i hi
@@ -83,7 +83,7 @@ theorem ultraproduct_poly_transfer_of_eval : RelationExclusionOfValues := by
     filter_upwards [hEventually, hJNonneg] with i h1 h2
     refine (h1.2.1 α).trans (mul_le_mul_of_nonneg_right ?_ h2)
     rw [div_le_one (by positivity)]
-    linarith [(Nat.cast_nonneg (m768693 i) : (0 : ℝ) ≤ m768693 i)]
+    linarith [(Nat.cast_nonneg (levelSeq i) : (0 : ℝ) ≤ levelSeq i)]
   choose x hx using hx
   have hBoundAll4 : ∀ α, 𝔸.SmallHeight (x α) := by
     intro α ε hε

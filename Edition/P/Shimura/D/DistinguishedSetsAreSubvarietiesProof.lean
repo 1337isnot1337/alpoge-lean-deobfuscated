@@ -33,8 +33,8 @@ variable (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (anchor : Anal
 include a y anchor d t lc quadratic_limit_of_bounded_defect al idealUnit gp down2 fx im
 theorem selectByKeyOrder (h₀ : μ₀ ∈ periodPoints2 D) (e : CoordinateRankEmbedding D μ₀ r B 𝔲) {l x} (hProd5 : TorsionMatrixCompatibility l x) (s : A ⊆ hermitianDomain2 D μ₀) (eA : scheme_bound_of_auxiliary_inputs l x = e.σ '' A) :
     ∃ (Γ : _) (G : FunctionalTranscendence.ActionDatum) (ν : FunctionalTranscendence.Point3 G → _), AnalyticCoverData D μ₀ Γ A (weightZeroFrameFunctions D μ₀) ν := by
-  obtain ⟨M₀, M0, h⟩ := MixedShimura2.FrobeniusData.conj2 (MixedShimura2.FrobeniusData.conj2 (a.b.frobBase g) (gp n D μ₀ h₀ g r B 𝔲 e))
-    (MixedShimura2.FrobeniusData.conj2 (quadratic_limit_of_bounded_defect g) (MixedShimura2.FrobeniusData.conj2 (a.b.stabilizer2 g) (level_locus_subvariety_and_dim a d quadratic_limit_of_bounded_defect al g)))
+  obtain ⟨M₀, M0, h⟩ := MixedShimura2.EventuallyOnPositiveMultiples.conj2 (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (gp n D μ₀ h₀ g r B 𝔲 e))
+    (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (quadratic_limit_of_bounded_defect g) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (a.b.stabilizer2 g) (level_locus_subvariety_and_dim a d quadratic_limit_of_bounded_defect al g)))
   obtain ⟨M, M0, hThreeDvdM, hM0DvdM⟩ : ∃ M, 0 < M ∧ 3 ∣ M ∧ M₀ ∣ M := ⟨3 * M₀, by omega, dvd_mul_right _ _, dvd_mul_left _ _⟩
   obtain ⟨⟨⟨c, hWitness, hWeightedBound⟩, Γ, gp⟩, quadratic_limit_of_bounded_defect, mu, a0⟩ := h M M0 hM0DvdM
   obtain ⟨𝒟⟩ := mu r 𝔲 e.hyPolar.1

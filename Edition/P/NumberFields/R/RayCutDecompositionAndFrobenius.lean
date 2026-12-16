@@ -15,7 +15,7 @@ section
 open Filter
 open scoped NNReal BigOperators OnePoint
 noncomputable section
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.PrimeCoordinates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.PrimeCoordinates
 
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration.IdentityDepthWitnessOfBlockTorus
 
@@ -68,55 +68,55 @@ theorem transvection_step_holds : IdentityDepthWitnessOfBlockTorus := by
       (pairCoordinates_nondegenerate hDataZ hαγ)
   set X := b.X ()
   have hX : WordCongruenceApproximation X := limitParam p _ _ _ X hp
-  have hMapUpEqMapFilt : ((X.slopeGrading 0).map (b.size2 ())).up = mapFilt (b.size2 ()) (X.ζ (toFamily2 (basisVector 0))) := by
-    simp [GradingRep.map, TorusOrbits.slope_grading_up, CoordinateModels.linearCombo]
-  have fibre : ∀ t : PrimeFieldClosure p, mapFilt (b.size2 ()) (TwistedBlockOrbits.orbitPoint2 X 0 1 (t : OnePoint (PrimeFieldClosure p))) =
+  have hMapUpEqMapFilt : ((X.slopeGrading 0).map (b.preservesDim ())).up = mapFilt (b.preservesDim ()) (X.ζ (spanSingleton (basisVector 0))) := by
+    simp [GradingRep.map, EquivariantGaussianEmbedding.slope_grading_up, CoordinateModels.cyclicSubmodule]
+  have fibre : ∀ t : PrimeFieldClosure p, mapFilt (b.preservesDim ()) (TwistedBlockOrbits.coordThreePointLimit X 0 1 (t : OnePoint (PrimeFieldClosure p))) =
       ξ Z (rowShear α γ (WittVector.teichmuller p t) 1) (adjacentPairWeights α γ j) := by
     intro t
     rw [transvection_value_split fr hDataZ hαγ, ← mapped_scaled_basis_true b fr hDataZ]
     obtain ⟨c₂, hc₂⟩ := hb () (WittVector.teichmuller p t)
     by_cases ht : t = 0
     · subst ht
-      have h0 : mapFilt (b.size2 ()) (X.ζ (toFamily2 (basisVector 0))) =
+      have h0 : mapFilt (b.preservesDim ()) (X.ζ (spanSingleton (basisVector 0))) =
           ξ (pairCoordinates Z α γ) (blockPairRow () (WittVector.teichmuller p 0)) (Pi.single ((), j) 1) := by
         refine eq_of_has_geometric_approximation_const lim ⟨c₂, hc₂.mono fun D hD => ?_⟩
         have := hD 0 (by rw [WittVector.teichmuller_zero]; exact Function.iterate_fixed
                            (map_zero _) _)
         rwa [wittTorusProduct_zero, map_one, one_smul, hMapUpEqMapFilt] at this
-      rw [fin_coord_zero_eq_basis_box, mapFilt, FiniteRankModel.isoTransfer_add, ← mapFilt, ← mapFilt, h0]
+      rw [fin_coord_zero_eq_basis_box, mapFilt, FiniteRankModel.mapFiltration_add, ← mapFilt, ← mapFilt, h0]
     · obtain ⟨c₁, hc₁⟩ := fin_coord_approx_of_word_congruence X hp hX (Units.mk0 t ht)
       refine (eq_of_has_geometric_approximation_const lim ⟨c₂ + c₁, (hc₂.and hc₁).mono fun D ⟨h₂, h₁⟩ => ?_⟩).symm
-      have e₂ := (h₂ _ (frobenius_iterate_teichmuller_inverse (D + j) t)).symm.box (ControlledApprox.refl2 (mapFilt (b.size2 ())
-        ((b.X ()).ζ (toFamily2 ((p : ZMod (p ^ ((j : ℕ) + 1))) • basisVector 1)))) le_rfl)
-      have e₁ := (approx_mapFilt_iff (b.size2 ())).2 h₁
-      rw [mapFilt, FiniteRankModel.isoTransfer_add, ← mapFilt, ← mapFilt, map_filt_witt_torus_smul, ← hMapUpEqMapFilt] at e₁
+      have e₂ := (h₂ _ (frobenius_iterate_teichmuller_inverse (D + j) t)).symm.box (ControlledApprox.refl2 (mapFilt (b.preservesDim ())
+        ((b.X ()).ζ (spanSingleton ((p : ZMod (p ^ ((j : ℕ) + 1))) • basisVector 1)))) le_rfl)
+      have e₁ := (approx_mapFilt_iff (b.preservesDim ())).2 h₁
+      rw [mapFilt, FiniteRankModel.mapFiltration_add, ← mapFilt, ← mapFilt, map_filt_witt_torus_smul, ← hMapUpEqMapFilt] at e₁
       refine (e₂.trans e₁).mono (le_of_eq ?_)
       ring
   have hTeichZeroOne : rowShear α γ (WittVector.teichmuller p (0 : PrimeFieldClosure p)) (1 : Matrix A A (ResidueClosureWittVectors p)) = 1 := by
     ext x l
     simp [rowShear, inverseBasisMatrix, WittVector.teichmuller_zero]
-  have hDimPointEq : mapFilt (b.size2 ()) (TwistedBlockOrbits.orbitPoint2 X 0 1 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) =
+  have hDimPointEq : mapFilt (b.preservesDim ()) (TwistedBlockOrbits.coordThreePointLimit X 0 1 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) =
       ξ Z 1 (adjacentPairWeights α γ j) := by
     rw [fibre, hTeichZeroOne]
   have hXiImageEq : norm2 (ThreePointModelBounds.saturated_of_lift_base X) = norm2 (ξ Z 1 (adjacentPairWeights α γ j)) := by
-    rw [← hDimPointEq, mapFilt, norm_map_filtration, ← ThreePointModelBounds.model_generic_fiber_eq_star, LocalModels.ProjectiveFiltration.normFromZero_genericFiber]
-  have hMapFiltPreservesPairing : ∀ x y : (b.Ω ()).F, pairing2 x y = pairing2 (mapFilt (b.size2 ()) x) (mapFilt (b.size2 ()) y) := fun x y =>
-    (FiniteRankModel.inner_isoTransfer _ _ x y).symm
+    rw [← hDimPointEq, mapFilt, norm_map_filtration, ← ThreePointModelBounds.model_generic_fiber_eq_star, LocalModels.ProjectiveFiltration.norm_eval]
+  have hMapFiltPreservesPairing : ∀ x y : (b.Ω ()).F, pairing2 x y = pairing2 (mapFilt (b.preservesDim ()) x) (mapFilt (b.preservesDim ()) y) := fun x y =>
+    (FiniteRankModel.inner_mapFiltration _ _ x y).symm
   obtain ⟨g₁, g₂, g₃⟩ := gram_single_depthWeight (j := j) fr hDataZ hαγ
-  have hsum : pairing2 (X.coordGrading 0).up (TwistedBlockOrbits.orbitPoint2 X 0 1 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) +
-      pairing2 (X.coordGrading 0).down2 (TwistedBlockOrbits.orbitPoint2 X 0 1 ∞) ≤ κ := by
-    have of_equiv2 : pairing2 (TwistedBlockOrbits.orbitPoint2 X 0 1 ∞) (X.coordGrading 0).up + pairing2 (TwistedBlockOrbits.orbitPoint2 X 0 1 ∞)
+  have hsum : pairing2 (X.coordGrading 0).up (TwistedBlockOrbits.coordThreePointLimit X 0 1 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) +
+      pairing2 (X.coordGrading 0).down2 (TwistedBlockOrbits.coordThreePointLimit X 0 1 ∞) ≤ κ := by
+    have of_equiv2 : pairing2 (TwistedBlockOrbits.coordThreePointLimit X 0 1 ∞) (X.coordGrading 0).up + pairing2 (TwistedBlockOrbits.coordThreePointLimit X 0 1 ∞)
         (X.coordGrading 0).down2 ≤ 0 := by
-      have := inner_box_left_of_compatible (TwistedBlockOrbits.orbitPoint2 X 0 1 ∞) (X.coordGrading 0).up (X.coordGrading 0).down2
-      rwa [(X.coordGrading 0).of_equiv2, inner_zero_right2] at this
-    rw [inner_comm (X.coordGrading 0).down2, hMapFiltPreservesPairing, TorusOrbits.coordGrading_up, mapped_basis_zero_eq_single b fr hDataZ, hDimPointEq, g₁]
-    rw [inner_comm, hMapFiltPreservesPairing (X.coordGrading 0).up, TorusOrbits.coordGrading_up, mapped_basis_zero_eq_single b fr hDataZ, fin_coord_infty_eq_basis_box, mapped_sum_eq_swapped b fr hDataZ,
+      have := inner_add_le_inner_box (TwistedBlockOrbits.coordThreePointLimit X 0 1 ∞) (X.coordGrading 0).up (X.coordGrading 0).down2
+      rwa [(X.coordGrading 0).up_down_opposite, inner_zero_right2] at this
+    rw [inner_comm (X.coordGrading 0).down2, hMapFiltPreservesPairing, EquivariantGaussianEmbedding.coordGrading_up, mapped_basis_zero_eq_single b fr hDataZ, hDimPointEq, g₁]
+    rw [inner_comm, hMapFiltPreservesPairing (X.coordGrading 0).up, EquivariantGaussianEmbedding.coordGrading_up, mapped_basis_zero_eq_single b fr hDataZ, fin_coord_infty_eq_basis_box, mapped_sum_eq_swapped b fr hDataZ,
         g₂] at of_equiv2
     rw [fin_coord_infty_eq_basis_box]
     linarith
   have hgen : ∃ a c : PrimeFieldClosure p, a ≠ c ∧ a ≠ 0 ∧ a ≠ 1 ∧ c ≠ 0 ∧ c ≠ 1 ∧
-      κ ≤ norm2 (ThreePointModelBounds.saturated_of_lift_base X) ^ 2 - pairing2 (TwistedBlockOrbits.orbitPoint2 X 0 1 (a : PrimeFieldClosure p))
-          (TwistedBlockOrbits.orbitPoint2 X 0 1 (c : PrimeFieldClosure p)) := by
+      κ ≤ norm2 (ThreePointModelBounds.saturated_of_lift_base X) ^ 2 - pairing2 (TwistedBlockOrbits.coordThreePointLimit X 0 1 (a : PrimeFieldClosure p))
+          (TwistedBlockOrbits.coordThreePointLimit X 0 1 (c : PrimeFieldClosure p)) := by
     obtain ⟨a, ha⟩ := Infinite.exists_notMem_finset ({0, 1} : Finset (PrimeFieldClosure p))
     obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset ({0, 1, a} : Finset (PrimeFieldClosure p))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha hc
@@ -124,20 +124,20 @@ theorem transvection_step_holds : IdentityDepthWitnessOfBlockTorus := by
     rw [hMapFiltPreservesPairing, fibre, fibre, gram_distinct_teichmuller fr hDataZ hαγ (Ne.symm hc.2.2), hXiImageEq, g₃]
     linarith
   obtain ⟨fin, dg, con⟩ := ThreePointModelBounds.model_degree_and_pairing_bounds X (fin_coord_infty_eq_basis_box X) hsum hgen
-  have hMapFiltCompatibility := extended_degree_hom_le (b.φ ()) (b.size2 ()) (ThreePointModelBounds.saturated_of_lift_base X)
-  refine ⟨(ThreePointModelBounds.saturated_of_lift_base X).hom (b.φ ()) (b.size2 () Unit), ne_top_of_le_ne_top fin hMapFiltCompatibility, ?_, ∅,
+  have hMapFiltCompatibility := extended_degree_hom_le (b.φ ()) (b.preservesDim ()) (ThreePointModelBounds.saturated_of_lift_base X)
+  refine ⟨(ThreePointModelBounds.saturated_of_lift_base X).hom (b.φ ()) (b.preservesDim () Unit), ne_top_of_le_ne_top fin hMapFiltCompatibility, ?_, ∅,
       Finset.disjoint_empty_left F,
     fun t _ t' ht' => ?_⟩
   · rw [mass_depthWeight_sub hαγ]
     exact (ENNReal.toReal_mono fin hMapFiltCompatibility).trans dg
-  · have hf : ((ThreePointModelBounds.saturated_of_lift_base X).hom (b.φ ()) (b.size2 () Unit)).eval2 (t : OnePoint (PrimeFieldClosure p)) =
+  · have hf : ((ThreePointModelBounds.saturated_of_lift_base X).hom (b.φ ()) (b.preservesDim () Unit)).eval2 (t : OnePoint (PrimeFieldClosure p)) =
         ξ Z (rowShear α γ t' 1) (adjacentPairWeights α γ j) := by
       rw [LocalModels.ProjectiveFiltration.generic_fiber_hom, ThreePointModelBounds.model_generic_fiber_eq_star, ← mapFilt, fibre,
           value_eq_teichmuller_transvection fr hDataZ hαγ t', ht']
     refine ⟨hf, ?_⟩
     have key : norm2 (ThreePointModelBounds.saturated_of_lift_base X) ^ 2 ≤
-        ((ThreePointModelBounds.saturated_of_lift_base X).hom (b.φ ()) (b.size2 () Unit)).localPairing t
-            (((ThreePointModelBounds.saturated_of_lift_base X).hom (b.φ ()) (b.size2 () Unit)).eval2 t) := by
+        ((ThreePointModelBounds.saturated_of_lift_base X).hom (b.φ ()) (b.preservesDim () Unit)).localPairing t
+            (((ThreePointModelBounds.saturated_of_lift_base X).hom (b.φ ()) (b.preservesDim () Unit)).eval2 t) := by
       rw [LocalModels.ProjectiveFiltration.generic_fiber_hom, LocalModels.ProjectiveFiltration.local_pairing_hom]
       exact con t
     rw [hf, hXiImageEq] at key
@@ -154,13 +154,13 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 namespace RowGramBoundOfDepthReduction
 
 variable {n : ℕ} {σ B : Type}
 
-theorem tail_sum_eq_add_tail_sum_succ (a : Fin n → ℝ≥0) (i : Fin n) : level2 a i = a i + level2 a ((i : ℕ) + 1) := by
+theorem tail_sum_eq_add_tail_sum_succ (a : Fin n → ℝ≥0) (i : Fin n) : tailWeight a i = a i + tailWeight a ((i : ℕ) + 1) := by
   have h : ∀ j : Fin n, (if (i : ℕ) ≤ j then a j else 0) =
       (if i = j then a j else 0) + if (i : ℕ) + 1 ≤ j then a j else 0 := by
     intro j
@@ -171,13 +171,13 @@ theorem tail_sum_eq_add_tail_sum_succ (a : Fin n → ℝ≥0) (i : Fin n) : leve
       by_cases hle : (i : ℕ) ≤ j
       · rw [ite_eq_left hle, ite_eq_right hij, ite_eq_left (by omega), zero_add]
       · rw [ite_eq_right hle, ite_eq_right hij, ite_eq_right (by omega), zero_add]
-  simp only [level2, h, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+  simp only [tailWeight, h, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
-theorem eq_zero_of_le_index (a : Fin n → ℝ≥0) {l : ℕ} (h : n ≤ l) : level2 a l = 0 :=
+theorem eq_zero_of_le_index (a : Fin n → ℝ≥0) {l : ℕ} (h : n ≤ l) : tailWeight a l = 0 :=
   Finset.sum_eq_zero fun j _ => ite_eq_right (by omega)
 
 def rowTailGap (top bot : B → σ) (a : σ × Fin n → ℝ≥0) (β : B) (l : ℕ) : ℝ≥0 :=
-  level2 (fun j => a (top β, j)) l - level2 (fun j => a (bot β, j)) l
+  tailWeight (fun j => a (top β, j)) l - tailWeight (fun j => a (bot β, j)) l
 
 def weightedAdjacentPairSum [DecidableEq σ] [Fintype B] (top bot : B → σ) (a : σ × Fin n → ℝ≥0) : σ × Fin n → ℝ≥0 :=
   ∑ x : B × Fin n, rowTailGap top bot a x.1 x.2 • adjacentPairWeights (top x.1) (bot x.1) x.2
@@ -243,26 +243,26 @@ theorem depth_sum_eq_zero_off_pairs (top bot : B → σ) (a : σ × Fin n → �
   rw [ite_eq_right (fun h => (hr x.1).1 h.1), ite_eq_right (fun h => (hr x.1).2 h.1), mul_zero]
 
 theorem interlacing_tail_difference_decomposition {x y : Fin n → ℝ≥0} (hI : InterlacingTails x y) (i : Fin n) :
-    level2 x i - level2 y i ≤ x i ∧ x i - (level2 x i - level2 y i) = level2 y i - level2 x ((i : ℕ) + 1) ∧
-    level2 x ((i : ℕ) + 1) - level2 y ((i : ℕ) + 1) ≤ y i ∧
-    y i - (level2 x ((i : ℕ) + 1) - level2 y ((i : ℕ) + 1)) = level2 y i - level2 x ((i : ℕ) + 1) := by
+    tailWeight x i - tailWeight y i ≤ x i ∧ x i - (tailWeight x i - tailWeight y i) = tailWeight y i - tailWeight x ((i : ℕ) + 1) ∧
+    tailWeight x ((i : ℕ) + 1) - tailWeight y ((i : ℕ) + 1) ≤ y i ∧
+    y i - (tailWeight x ((i : ℕ) + 1) - tailWeight y ((i : ℕ) + 1)) = tailWeight y i - tailWeight x ((i : ℕ) + 1) := by
   obtain ⟨h1, -, h3⟩ := hI i
   obtain ⟨hBound, -, -⟩ := hI ((i : ℕ) + 1)
   have hx := tail_sum_eq_add_tail_sum_succ x i
   have hy := tail_sum_eq_add_tail_sum_succ y i
-  have r1 : ((level2 x i - level2 y i : ℝ≥0) : ℝ) = level2 x i - level2 y i := NNReal.coe_sub h1
-  have r2 : ((level2 x ((i : ℕ) + 1) - level2 y ((i : ℕ) + 1) : ℝ≥0) : ℝ) =
-      level2 x ((i : ℕ) + 1) - level2 y ((i : ℕ) + 1) :=
+  have r1 : ((tailWeight x i - tailWeight y i : ℝ≥0) : ℝ) = tailWeight x i - tailWeight y i := NNReal.coe_sub h1
+  have r2 : ((tailWeight x ((i : ℕ) + 1) - tailWeight y ((i : ℕ) + 1) : ℝ≥0) : ℝ) =
+      tailWeight x ((i : ℕ) + 1) - tailWeight y ((i : ℕ) + 1) :=
     NNReal.coe_sub hBound
-  have hCastDiff : ((level2 y i - level2 x ((i : ℕ) + 1) : ℝ≥0) : ℝ) = level2 y i - level2 x ((i : ℕ) + 1) :=
+  have hCastDiff : ((tailWeight y i - tailWeight x ((i : ℕ) + 1) : ℝ≥0) : ℝ) = tailWeight y i - tailWeight x ((i : ℕ) + 1) :=
       NNReal.coe_sub h3
-  have hx' : (level2 x i : ℝ) = x i + level2 x ((i : ℕ) + 1) := by rw [hx, NNReal.coe_add]
-  have hy' : (level2 y i : ℝ) = y i + level2 y ((i : ℕ) + 1) := by rw [hy, NNReal.coe_add]
-  have hCoeLe : (level2 x ((i : ℕ) + 1) : ℝ) ≤ level2 y i := NNReal.coe_le_coe.mpr h3
-  have hCoeLeSucc : (level2 y ((i : ℕ) + 1) : ℝ) ≤ level2 x ((i : ℕ) + 1) := NNReal.coe_le_coe.mpr hBound
-  have l1 : level2 x i - level2 y i ≤ x i := by
+  have hx' : (tailWeight x i : ℝ) = x i + tailWeight x ((i : ℕ) + 1) := by rw [hx, NNReal.coe_add]
+  have hy' : (tailWeight y i : ℝ) = y i + tailWeight y ((i : ℕ) + 1) := by rw [hy, NNReal.coe_add]
+  have hCoeLe : (tailWeight x ((i : ℕ) + 1) : ℝ) ≤ tailWeight y i := NNReal.coe_le_coe.mpr h3
+  have hCoeLeSucc : (tailWeight y ((i : ℕ) + 1) : ℝ) ≤ tailWeight x ((i : ℕ) + 1) := NNReal.coe_le_coe.mpr hBound
+  have l1 : tailWeight x i - tailWeight y i ≤ x i := by
     rw [← NNReal.coe_le_coe, r1]; linarith
-  have hDiffLe : level2 x ((i : ℕ) + 1) - level2 y ((i : ℕ) + 1) ≤ y i := by
+  have hDiffLe : tailWeight x ((i : ℕ) + 1) - tailWeight y ((i : ℕ) + 1) ≤ y i := by
     rw [← NNReal.coe_le_coe, r2]; linarith
   refine ⟨l1, ?_, hDiffLe, ?_⟩
   · apply NNReal.eq
@@ -340,7 +340,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 namespace TwoRowInterpolationGramLowerBound
 
@@ -374,15 +374,15 @@ theorem isFrame_shear {A : Type} (t : ResidueClosureWittVectors p) {w : Matrix B
     exact h1
 
 theorem adjacent_false_tail {n : ℕ} (j : Fin n) (l : ℕ) :
-    level2 (fun i => adjacentLevelWeights j (false, i)) l = if l ≤ (j : ℕ) then 1 else 0 := by
-  unfold level2 adjacentLevelWeights
+    tailWeight (fun i => adjacentLevelWeights j (false, i)) l = if l ≤ (j : ℕ) then 1 else 0 := by
+  unfold tailWeight adjacentLevelWeights
   simp only [Bool.false_eq_true, ↓reduceIte]
   rw [Finset.sum_eq_single j (fun i _ hi => by simp [hi]) (by simp)]
   simp
 
 theorem adjacent_true_tail {n : ℕ} (j : Fin n) (l : ℕ) :
-    level2 (fun i => adjacentLevelWeights j (true, i)) l = if l + 1 ≤ (j : ℕ) then 1 else 0 := by
-  unfold level2 adjacentLevelWeights
+    tailWeight (fun i => adjacentLevelWeights j (true, i)) l = if l + 1 ≤ (j : ℕ) then 1 else 0 := by
+  unfold tailWeight adjacentLevelWeights
   simp only [↓reduceIte]
   rcases Nat.eq_zero_or_pos (j : ℕ) with hj | hj
   · rw [Finset.sum_eq_zero (fun i _ => by simp [hj])]
@@ -401,15 +401,15 @@ theorem adjacent_tails_interlace {n : ℕ} (j : Fin n) :
   refine ⟨?_, ?_, ?_⟩ <;> split_ifs <;> first | omega | simp
 
 theorem adjacent_mass_sub_eq_kappa {n : ℕ} (j : Fin n) (κ : ℝ) :
-    EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (false, i)) - EffectiveMixedShimuraModelForm.mass2 n κ
+    GrowthScaleModels.weightedLevelMass n κ (fun i => adjacentLevelWeights j (false, i)) - GrowthScaleModels.weightedLevelMass n κ
         (fun i => adjacentLevelWeights j (true, i)) = κ := by
-  have hX : EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (false, i)) = ((j : ℕ) + 1) * κ := by
-    unfold EffectiveMixedShimuraModelForm.mass2 adjacentLevelWeights
+  have hX : GrowthScaleModels.weightedLevelMass n κ (fun i => adjacentLevelWeights j (false, i)) = ((j : ℕ) + 1) * κ := by
+    unfold GrowthScaleModels.weightedLevelMass adjacentLevelWeights
     simp only [Bool.false_eq_true, ↓reduceIte]
     rw [Finset.sum_eq_single j (fun i _ hi => by simp [hi]) (by simp)]
     simp
-  have hY : EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (true, i)) = (j : ℕ) * κ := by
-    unfold EffectiveMixedShimuraModelForm.mass2 adjacentLevelWeights
+  have hY : GrowthScaleModels.weightedLevelMass n κ (fun i => adjacentLevelWeights j (true, i)) = (j : ℕ) * κ := by
+    unfold GrowthScaleModels.weightedLevelMass adjacentLevelWeights
     simp only [↓reduceIte]
     rcases Nat.eq_zero_or_pos (j : ℕ) with hj | hj
     · rw [Finset.sum_eq_zero (fun i _ => by simp [hj])]

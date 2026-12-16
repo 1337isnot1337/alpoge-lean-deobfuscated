@@ -16,7 +16,7 @@ open scoped NNReal BigOperators
 
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone ValuedLattice
 
 namespace FinitePlace2
@@ -78,4 +78,4 @@ theorem hFiniteEstimate (hw : S.exists_geometric_base_change.Top (P₀ R) w) (hD
   linarith [join_defect_le_step_gap_mul_rel hw hD hi r r' e h h' lo hi']
 
 end FinitePlace2
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

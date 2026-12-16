@@ -9,7 +9,7 @@ import P.NumberFields.J.JoinDefectAndIntervalRemovalStatementsPart2
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.BoxBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def GrowthFunctionLatticeLaws : Prop :=
   ∀ A : LocalExpansionData, (∀ S : A.M.Sub Unit, A.Generated S → LocalLiftPair.Good (canonicalLift S)) ∧
@@ -45,7 +45,7 @@ def WeightedGridConvolutionBound : Prop :=
 
 def ZeroVolumeConvolutionBound : Prop :=
   ∀ (A : LocalExpansionData) {y z : A.M.F} {δ R : ℝ}, 0 < δ → A.isFiniteBasic y → A.isFiniteBasic z → GridBounded y δ R → GridBounded z δ R →
-    ∀ (ℓ : Nat.Primes) (n : A.X ℓ), (A.bracket2 ℓ).volume3 n = 0 →
+    ∀ (ℓ : Nat.Primes) (n : A.X ℓ), (A.bracket2 ℓ).relativeVolume n = 0 →
       (A.bracket2 ℓ).b y n + (A.bracket2 ℓ).b z n - A.B.mapVector ℓ y z ≤ (A.bracket2 ℓ).b (y ⊞₂ z) n
 
 end ArithmeticCore.NumberFields.BoxEstimates.BoxBounds

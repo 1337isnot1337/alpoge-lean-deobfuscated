@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the shifted local relation above and below by the scaled global relation and
-controls join and meet errors by summable logarithmically weighted prime defects.
+For generated U,U′ and φ ≥ 0, the local shifted value falls short of φ·rel by at most
+the join defect. Degree theory makes the log-weighted defects summable over primes.
 -/
 
 module
@@ -23,11 +23,11 @@ variable {A : ArithmeticModel} {ι : Type} [Fintype ι] (ℓ : Nat.Primes) {U U'
 abbrev localShiftedRel (φ : ℝ) (U U' : A.M.Sub ι) : ℝ :=
   ((A.pl ℓ).T.rel (A.placeImage ℓ U) ((A.pl ℓ).T.joinShiftedUnit φ (A.placeImage ℓ U'))).toReal
 
-private theorem isIntegralSaturated_frobeniusLift (U : A.M.Sub ι) : (A.pl ℓ).T.isIntegralSaturated (A.placeImage ℓ U) := (A.pure2 ℓ U).1
+private theorem isIntegralSaturated_placeImage (U : A.M.Sub ι) : (A.pl ℓ).T.isIntegralSaturated (A.placeImage ℓ U) := (A.pure2 ℓ U).1
 
 private theorem local_shifted_rel_ne_top (hφ : 0 ≤ φ) (U U' : A.M.Sub ι) :
     (A.pl ℓ).T.rel (A.placeImage ℓ U) ((A.pl ℓ).T.joinShiftedUnit φ (A.placeImage ℓ U')) ≠ ∞ :=
-  rel_shifted_unit_ne_top (isIntegralSaturated_frobeniusLift ℓ U).2.1 hφ _
+  rel_shifted_unit_ne_top (isIntegralSaturated_placeImage ℓ U).2.1 hφ _
 
 private theorem local_join_defect_ne_top (d : DegreeTheory A) (h : A.Generated U) (h' : A.Generated U') :
     (A.pl ℓ).T.rel (A.placeImage ℓ (U ⊔ U')) (A.placeImage ℓ U ⊔ A.placeImage ℓ U') ≠ ∞ := by
@@ -46,9 +46,9 @@ theorem localShiftedRel_le_mul_rel (hφ : 0 ≤ φ) (U U' : A.M.Sub ι) : localS
     ((A.placeEmbedding ℓ).rel_le_mul_growth_rate_sub_inf U U' hφ)
   rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal hφ, FiniteRankModel.rel_toReal] at le
 
-theorem localShiftedRel_triangle (hφ : 0 ≤ φ) (U U' targetSteps : A.M.Sub ι) :
-    localShiftedRel ℓ φ U targetSteps ≤ localShiftedRel ℓ φ U U' + localShiftedRel ℓ φ U' targetSteps :=
-  ENNReal.toReal_le_add (rel_shifted_unit_triangle φ _ _ _) (local_shifted_rel_ne_top ℓ hφ U U') (local_shifted_rel_ne_top ℓ hφ U' targetSteps)
+theorem localShiftedRel_triangle (hφ : 0 ≤ φ) (U U' W : A.M.Sub ι) :
+    localShiftedRel ℓ φ U W ≤ localShiftedRel ℓ φ U U' + localShiftedRel ℓ φ U' W :=
+  ENNReal.toReal_le_add (rel_shifted_unit_triangle φ _ _ _) (local_shifted_rel_ne_top ℓ hφ U U') (local_shifted_rel_ne_top ℓ hφ U' W)
 
 private theorem toReal_le_add_add {a b c e : ℝ≥0∞} (h : a ≤ b + c + e) (hb : b ≠ ∞) (hc : c ≠ ∞) (he : e ≠ ∞) :
     a.toReal ≤ b.toReal + c.toReal + e.toReal := by
@@ -63,12 +63,12 @@ theorem localShiftedRel_inf_right_le (d : DegreeTheory A) (hφ : 0 ≤ φ) (h : 
     localShiftedRel ℓ φ V (U ⊓ U') ≤ localShiftedRel ℓ φ V U + localShiftedRel ℓ φ V U' + A.localJoinDefect ℓ U U' := by
   refine toReal_le_add_add ?_ (local_shifted_rel_ne_top ℓ hφ V U) (local_shifted_rel_ne_top ℓ hφ V U') (local_join_defect_ne_top ℓ d h h')
   rw [ArithmeticModel.lift_inf2]
-  refine rel_shifted_inf_le_add_add (isIntegralSaturated_frobeniusLift ℓ U) (isIntegralSaturated_frobeniusLift ℓ U') (isIntegralSaturated_frobeniusLift ℓ _) ?_ hφ _
+  refine rel_shifted_inf_le_add_add (isIntegralSaturated_placeImage ℓ U) (isIntegralSaturated_placeImage ℓ U') (isIntegralSaturated_placeImage ℓ _) ?_ hφ _
   simp only [← ArithmeticModel.lift_inf2, (A.pure2 ℓ _).2, FiniteRankModel.dim_sup_add_dim_inf]
 
 theorem mul_rel_le_localShiftedRel_add_defect (d : DegreeTheory A) (hφ : 0 ≤ φ) (h : A.Generated U) (h' : A.Generated U') :
     φ * rel U U' ≤ localShiftedRel ℓ φ U U' + A.localJoinDefect ℓ U U' := by
-  have le := ENNReal.toReal_le_add (mul_rank_sub_le_rel_add_rel_sup (isIntegralSaturated_frobeniusLift ℓ U') (isIntegralSaturated_frobeniusLift ℓ (U ⊔ U')) ((A.placeImage ℓ).mono le_sup_right) hφ _)
+  have le := ENNReal.toReal_le_add (mul_rank_sub_le_rel_add_rel_sup (isIntegralSaturated_placeImage ℓ U') (isIntegralSaturated_placeImage ℓ (U ⊔ U')) ((A.placeImage ℓ).mono le_sup_right) hφ _)
     (local_shifted_rel_ne_top ℓ hφ U U') (local_join_defect_ne_top ℓ d h h')
   rwa [(A.pure2 ℓ _).2, (A.pure2 ℓ _).2, ← FiniteRankModel.val_eq_dim, ← FiniteRankModel.val_eq_dim, ← rel_eq_val_sup_sub,
     ENNReal.toReal_ofReal (mul_nonneg hφ (rel_nonneg U U'))] at le

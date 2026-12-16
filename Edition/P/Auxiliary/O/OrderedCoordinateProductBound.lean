@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds a sum of products by iterating uniform coordinate sum bounds when each factor
-ignores other coordinates of equal or higher order.
+For finite Q, A and c ≥ 0, proves ∑ z, ∏ q, P q z ≤ c ^ |Q| by max-level induction
+when P q ≥ 0 ignores other coordinates of no smaller level and sums to ≤ c along q.
 -/
 
 module

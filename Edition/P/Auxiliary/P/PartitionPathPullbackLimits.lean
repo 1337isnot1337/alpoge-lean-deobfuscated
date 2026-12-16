@@ -22,7 +22,7 @@ universe u
 namespace PartitionPath
 variable {I I' : Finset CoordSlot} {x x' : PartitionPath CoordSlot} (k : ℕ)
 set_option linter.unusedVariables false in
-theorem pull_chain_and_adapted (hx : x.ImportedChain) (h : x.Adapted2 I) : (x.pull k).ImportedChain ∧ (x.pull k).Adapted2 (CoordSlot.bitIndices k I) :=
+theorem pull_chain_and_adapted (hx : x.IsPosAdapted) (h : x.AdaptedTo I) : (x.pull k).IsPosAdapted ∧ (x.pull k).AdaptedTo (CoordSlot.bitIndices k I) :=
   BinaryEncoding.pull_chain_and_adapted k h
 theorem disjoint_binary_index_sets (h : Disjoint I I') (k' : ℕ) : Disjoint (CoordSlot.bitIndices k I) (CoordSlot.bitIndices k' I') := by
   refine Finset.disjoint_left.2 fun b hb hb' => ?_
@@ -39,16 +39,16 @@ private theorem pull_apply_of_pos {x : PartitionPath CoordSlot} {t : ℝ} (ht : 
     x.pull k t = Setoid.comap (CoordSlot.approx k) (x t) := by
   simp only [PartitionPath.pull, not_le.2 ht, ↓reduceIte]
 
-private theorem joinAt_nonpos_le_joinAt {J : Finset BinaryIndex} {y z : PartitionPath BinaryIndex} (hy : y.ImportedChain) {s : ℝ}
-    (hs : s ≤ 0) (hz : z.ImportedChain) (hzJ : z.Adapted2 J) (t : ℝ) : y.joinAt J s ≤ z.joinAt J t := by
+private theorem joinAt_nonpos_le_joinAt {J : Finset BinaryIndex} {y z : PartitionPath BinaryIndex} (hy : y.IsPosAdapted) {s : ℝ}
+    (hs : s ≤ 0) (hz : z.IsPosAdapted) (hzJ : z.AdaptedTo J) (t : ℝ) : y.joinAt J s ≤ z.joinAt J t := by
   rw [BinaryEncoding.join_at_of_nonpos hy hs]
   rcases le_or_gt t 0 with ht | ht
   · rw [BinaryEncoding.join_at_of_nonpos hz ht]
   · exact (BinaryEncoding.join_at_of_pos hzJ ht).symm ▸ hzJ.pos t ht
 
 set_option linter.unusedVariables false in
-theorem comparable_pull (hx : x.ImportedChain) (hx' : x'.ImportedChain) (h : Comparable3 I x x') :
-    Comparable3 (CoordSlot.bitIndices k I) (x.pull k) (x'.pull k) := by
+theorem comparable_pull (hx : x.IsPosAdapted) (hx' : x'.IsPosAdapted) (h : ComparableOn I x x') :
+    ComparableOn (CoordSlot.bitIndices k I) (x.pull k) (x'.pull k) := by
   obtain ⟨hI, hI', hc⟩ := h
   obtain ⟨c, hIndexJ⟩ := BinaryEncoding.pull_chain_and_adapted k hI
   obtain ⟨c', hJ'⟩ := BinaryEncoding.pull_chain_and_adapted k hI'
@@ -61,12 +61,12 @@ theorem comparable_pull (hx : x.ImportedChain) (hx' : x'.ImportedChain) (h : Com
   have e := hc s t
   rw [BinaryEncoding.join_at_of_pos hI hs, BinaryEncoding.join_at_of_pos hI' ht] at e
   exact e.imp (fun e => BinaryEncoding.comap_mono2 _ e) (fun e => BinaryEncoding.comap_mono2 _ e)
-theorem tendsto_quantileInner_pull (hx : x.ImportedChain) (hx' : x'.ImportedChain) (h : Comparable3 I x x') :
+theorem tendsto_quantileInner_pull (hx : x.IsPosAdapted) (hx' : x'.IsPosAdapted) (h : ComparableOn I x x') :
     Tendsto (fun k => quantileInner (CoordSlot.bitIndices k I) (x.pull k) (x'.pull k)) atTop (𝓝 (quantileInner I x x')) :=
   BinaryEncoding.tendsto_quantileInner_pull hx hx' h.1 h.2.1
 end PartitionPath
 
-theorem PointModel.cauchySeq_map_pull (m : PointModel BinaryIndex) {x : PartitionPath CoordSlot} (hx : x.ImportedChain) :
+theorem PointModel.cauchySeq_map_pull (m : PointModel BinaryIndex) {x : PartitionPath CoordSlot} (hx : x.IsPosAdapted) :
     CauchySeq fun k => m.F (x.pull k) := by
   obtain ⟨I, hI⟩ := hx.1
   refine Metric.cauchySeq_iff'.2 fun ε hε => ?_
@@ -83,7 +83,7 @@ theorem PointModel.cauchySeq_map_pull (m : PointModel BinaryIndex) {x : Partitio
   linarith
 theorem PointModel.exists_localRenaming_pull_tendsto (m : PointModel BinaryIndex) {I : Finset CoordSlot} {g : Equiv.Perm (Config CoordSlot)}
     (hg : Renaming g I) : ∃ h : ℕ → Equiv.Perm (Config BinaryIndex), (∀ k, IsLocalRenaming (h k)) ∧
-      ∀ x : PartitionPath CoordSlot, x.ImportedChain → x.Adapted2 I →
+      ∀ x : PartitionPath CoordSlot, x.IsPosAdapted → x.AdaptedTo I →
         Tendsto (fun k => dist (m.F ((x.move g).pull k)) (m.F ((x.pull k).move (h k)))) atTop (𝓝 0) := by
   obtain ⟨h, hh, hlim⟩ := BinaryEncoding.exists_binary_renamings_approx hg
   refine ⟨h, fun k => ⟨_, hh k⟩, fun x _ hx => Metric.tendsto_atTop.2 fun ε hε => ?_⟩

@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs polynomial pairs satisfying jet constraints with prescribed determinant,
-derives a dichotomy for pair scores, and shows positive diagonal scores force proportional
-pairs and a unique projective evaluation.
+Builds jet-constrained pairs for injective b, giving a 2G vs -2G pairScore dichotomy for
+coprime pairs and even weights. Deduces nonnegative diagonal maximizers, proportional
+positive-score pairs with equal projectivePairEval, and L1 weight stability.
 -/
 
 module
@@ -24,8 +24,8 @@ theorem exists_jet_pair_det (n : ι → ℕ) (N : Finset ι) (b l : ι → OnePo
   obtain ⟨D, D', x, y, x', y', hD, hsum, h, h', hd⟩ := ProjectiveInterpolation.exists_pair_det_eq_vanishingProduct
       (fun v => 2 * n v) N b l hb
   rw [← Finset.mul_sum] at hsum
-  refine ⟨∑ v ∈ N, n v - D, x, y, x', y', Nat.sub_le _ _, ProjectiveInterpolation.iff_coefficientSpace_double.2 ?_,
-      ProjectiveInterpolation.iff_coefficientSpace_double.2 ?_,
+  refine ⟨∑ v ∈ N, n v - D, x, y, x', y', Nat.sub_le _ _, ProjectiveInterpolation.iff_satisfiesVanishing_double.2 ?_,
+      ProjectiveInterpolation.iff_satisfiesVanishing_double.2 ?_,
     hd.trans (ProjectiveInterpolation.vanishingProduct_double_eq n N b)⟩
   · rwa [show ∑ v ∈ N, n v - (∑ v ∈ N, n v - D) = D by omega]
   · rwa [show ∑ v ∈ N, n v + (∑ v ∈ N, n v - D) = D' by omega]
@@ -34,7 +34,7 @@ theorem pairScore_dichotomy {n : ι → ℕ} {N : Finset ι} {b l : ι → OnePo
     (h' : SatisfiesJetConstraints n N b l (∑ v ∈ N, n v + G) x' y') (hd : x * y' - y * x' = finiteVanishingProduct n N b) {f g : k[X]}
     (hfg : IsCoprime f g) : (f * y = g * x → pairScore (fun v => 2 * n v) N b l f g = 2 * G) ∧
       (f * y ≠ g * x → pairScore (fun v => 2 * n v) N b l f g ≤ -(2 * G)) := by
-  rw [ProjectiveInterpolation.iff_coefficientSpace_double] at h h'
+  rw [ProjectiveInterpolation.iff_satisfiesVanishing_double] at h h'
   have hsum : ∑ v ∈ N, 2 * n v = 2 * ∑ v ∈ N, n v := (Finset.mul_sum _ _ _).symm
   have hCrossDiffNeZero : x * y' - y * x' ≠ 0 := by
     rw [hd, ← ProjectiveInterpolation.vanishingProduct_double_eq]
@@ -57,21 +57,21 @@ private theorem exists_diagonal_score_dichotomy {a : OnePoint k → ℕ} (ha : �
   exact ProjectiveInterpolation.vanishingProduct_ne_zero _ _ _ hd.symm
 theorem exists_maximizing_nonneg (a : OnePoint k → ℕ) (ha : ∀ v, Even (a v)) (N : Finset (OnePoint k)) :
     ∃ f g, IsMaximizingPair a N f g ∧ 0 ≤ diagonalPairScore a N f g := by
-  obtain ⟨G, x, y, -, importedHeightGapProof⟩ := exists_diagonal_score_dichotomy ha N
-  obtain ⟨f, g, hfg, e⟩ := ProjectiveInterpolation.exists_model_for_weighted_support x y
-  have hG := (importedHeightGapProof f g hfg).1 e
+  obtain ⟨G, x, y, -, hDichotomy⟩ := exists_diagonal_score_dichotomy ha N
+  obtain ⟨f, g, hfg, e⟩ := ProjectiveInterpolation.exists_coprime_cross_eq x y
+  have hG := (hDichotomy f g hfg).1 e
   refine ⟨f, g, ⟨hfg, fun f' g' h' => ?_⟩, by omega⟩
   by_cases e' : f' * y = g' * x
-  · rw [hG, (importedHeightGapProof f' g' h').1 e']
-  · have := (importedHeightGapProof f' g' h').2 e'
+  · rw [hG, (hDichotomy f' g' h').1 e']
+  · have := (hDichotomy f' g' h').2 e'
     omega
 theorem proportional_of_positive_scores {a : OnePoint k → ℕ} (ha : ∀ v, Even (a v)) {N : Finset (OnePoint k)} {f g f' g' : k[X]}
     (h : IsCoprime f g) (h' : IsCoprime f' g') (hp : 0 < diagonalPairScore a N f g) (hp' : 0 < diagonalPairScore a N f' g') :
     f * g' = f' * g := by
-  obtain ⟨G, x, y, hxy, importedHeightGapProof⟩ := exists_diagonal_score_dichotomy ha N
+  obtain ⟨G, x, y, hxy, hDichotomy⟩ := exists_diagonal_score_dichotomy ha N
   have par : ∀ {f g : k[X]}, IsCoprime f g → 0 < diagonalPairScore a N f g → f * y = g * x := fun {f g} h hp => by
     by_contra e
-    have := (importedHeightGapProof f g h).2 e
+    have := (hDichotomy f g h).2 e
     omega
   have e := par h hp
   have e' := par h' hp'

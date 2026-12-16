@@ -22,7 +22,7 @@ structure PointCountHypotheses : Prop where
   cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance
   hcLe2 : torsionLevelFromThreeBounds
   hBlockEnd : ConjugationDataLaws
-  f670928 : CompactProjectionLaws
+  compact_projection_laws : CompactProjectionLaws
   it : ChartAnalyticityLaws
   rk : ModularAlgebraicityLaws
   un : PolyGrowthCongruentIsUnipotent
@@ -112,7 +112,7 @@ theorem sigma_equivariant (c : HasBoundedDuplicationModel D) (q : padicGL D a) (
     rw [one_pow, one_smul]; exact (slash_eq_of_admissible K H q hx).symm)⟩
 omit K in
 theorem commute_ofReal_of_refl (hEmbedding6 : IsCompactFactorProjection D e) (s : c.σ = .refl ℂ) : c.h * e.map ofReal = e.map ofReal * c.h :=
-  (H.f670928 D e hEmbedding6).2.2.1 c fun _ _ => by rw [s]; rfl
+  (H.compact_projection_laws D e hEmbedding6).2.2.1 c fun _ _ => by rw [s]; rfl
 include K in
 theorem expMap (c : HasBoundedDuplicationModel D) (hEmbedding6 : IsCompactFactorProjection D e) (q : padicGL D a) : criterion_of_coordinate_denominators D a * e.map ofReal = e.map ofReal * criterion_of_coordinate_denominators D a :=
   let ⟨_, a, _, _, d, _⟩ := sigma_equivariant K H c q c.ok.1

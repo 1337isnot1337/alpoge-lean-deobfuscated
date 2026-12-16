@@ -1,7 +1,7 @@
 /- Reading edition
-Represents support filtration steps using stacked sections, polynomial multiplication and
-evaluation matrices, and bounds their entries in terms of point coordinates, height and
-total radius.
+For infinite K, integral D.g lifts, nonzero p in K², and j < 2*D.totalRadius, writes
+(D.supportFiltration.eval2 p).step (D.totalRadius - j) via stackedShiftMatrix, multMatrix,
+and evalRow. Bounds their ℚ-entries by 1, (2*E.H)^(2*E.totalRadius), and max(|p₁|,|p₂|)^j.
 -/
 
 module
@@ -22,8 +22,8 @@ variable {k : ℕ}
 def stackedShiftMatrix (e e' : ℕ) : Matrix (Fin e') (Fin e × Fin (e' - e + 1)) ℤ :=
   fun r p => multMatrix (X ^ (p.2 : ℕ)) e e' r p.1
 
-def integralProductPolynomial (mappedLift : Fin k → Matrix (Fin 2) (Fin 2) ℤ) (R : Fin k → ℕ) : ℤ[X] :=
-    ∏ v, linearForm (mappedLift v) 0 ^ (2 * R v)
+def integralProductPolynomial (integralMatrices : Fin k → Matrix (Fin 2) (Fin 2) ℤ) (R : Fin k → ℕ) : ℤ[X] :=
+    ∏ v, linearForm (integralMatrices v) 0 ^ (2 * R v)
 
 section Field
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
@@ -33,10 +33,10 @@ theorem map_stack_eq_iSup_map {ι κ J : Type} [Fintype ι] [Fintype κ] [Fintyp
     ((SubmoduleModel.Sub.stack S).map (Matrix.of fun r p => t p.2 r p.1) : M.Sub κ) = ⨆ j, ((S j).map (t j) : M.Sub κ) := by
   refine le_antisymm ?_ (iSup_le fun j => ?_)
   · rintro _ ⟨x, hx, rfl⟩
-    have split : act2 M.W (Matrix.of fun r (p : ι × J) => t p.2 r p.1) x =
-        ∑ j, act2 M.W (t j) fun i => x (i, j) := by
+    have split : matrixAction M.W (Matrix.of fun r (p : ι × J) => t p.2 r p.1) x =
+        ∑ j, matrixAction M.W (t j) fun i => x (i, j) := by
       funext r
-      simp [arithmeticAction_apply, Fintype.sum_prod_type_right]
+      simp [matrixAction_apply, Fintype.sum_prod_type_right]
     rw [split]
     exact Submodule.sum_mem _ fun j _ =>
       (le_iSup (fun j => ((S j).map (t j) : M.Sub κ)) j :) ⟨_, mem_pi2.1 hx j, rfl⟩
@@ -48,33 +48,33 @@ theorem map_stack_eq_iSup_map {ι κ J : Type} [Fintype ι] [Fintype κ] [Fintyp
     rw [block, ← SubmoduleModel.Sub.map_map2]
     exact SubmoduleModel.Sub.map_mono2 _ (map_coordinate_le_stack S j)
 
-variable (D : Data2 M k) {mappedLift : Fin k → Matrix (Fin 2) (Fin 2) ℤ}
+variable (D : Data2 M k) {integralMatrices : Fin k → Matrix (Fin 2) (Fin 2) ℤ}
 
 theorem shiftSpan_eq_map_stack (e e' : ℕ) :
-    D.product_le_shiftSpan e e' = (SubmoduleModel.Sub.stack fun _ : Fin (e' - e + 1) =>
-        D.product_le_sections e).map (intMatrixCast K (stackedShiftMatrix e e')) := by
-  rw [Data2.product_le_shiftSpan, ← map_stack_eq_iSup_map]
+    D.shiftSpan e e' = (SubmoduleModel.Sub.stack fun _ : Fin (e' - e + 1) =>
+        D.sectionSpace e).map (intMatrixCast K (stackedShiftMatrix e e')) := by
+  rw [Data2.shiftSpan, ← map_stack_eq_iSup_map]
   congr 1
   ext r p
   simpa [stackedShiftMatrix] using (congrFun₂ (map_multMatrix (Int.castRingHom K) (X ^ (p.2 : ℕ)) e e') r p.1).symm
 
-theorem intMatrixCast_product_multMatrix (hg : ∀ v, D.g v = intMatrixCast K (mappedLift v)) (e e' : ℕ) :
-    intMatrixCast K (multMatrix (integralProductPolynomial mappedLift D.R) e e') = multMatrix D.productPolynomial_mul e e' := by
+theorem intMatrixCast_product_multMatrix (hg : ∀ v, D.g v = intMatrixCast K (integralMatrices v)) (e e' : ℕ) :
+    intMatrixCast K (multMatrix (integralProductPolynomial integralMatrices D.R) e e') = multMatrix D.denominatorPolynomial e e' := by
   refine (map_multMatrix (Int.castRingHom K) _ e e').trans (congrArg (multMatrix · e e') ?_)
-  simp [integralProductPolynomial, Data2.productPolynomial_mul, linearForm, hg, Polynomial.map_prod]
+  simp [integralProductPolynomial, Data2.denominatorPolynomial, linearForm, hg, Polynomial.map_prod]
 
-theorem supportFiltration_step_eq_matrix_image [Infinite K] (hg : ∀ v, D.g v = intMatrixCast K (mappedLift v))
+theorem supportFiltration_step_eq_matrix_image [Infinite K] (hg : ∀ v, D.g v = intMatrixCast K (integralMatrices v))
     {p : ℤ × ℤ} (hp : ((p.1 : K), (p.2 : K)) ≠ 0)
-    {j : ℕ} (hj : j < 2 * D.degree2) :
-    (D.supportFiltration.eval2 (p.1, p.2)).step (D.degree2 - j) =
-      (((SubmoduleModel.Sub.stack fun _ => D.product_le_sections (j + 1)).map (intMatrixCast K (stackedShiftMatrix (j +
-          1) (j + 1 + 2 * D.degree2)))).comap2
-        (intMatrixCast K (multMatrix (integralProductPolynomial mappedLift D.R) (j + 1) (j + 1 + 2 *
-            D.degree2)))).map (intMatrixCast K (evalRow p (j + 1))) := by
-  have idx : D.stepIndex (D.degree2 - j) = j + 1 := by
-    rw [Data2.stepIndex, show (D.degree2 - j : ℝ) = ((D.degree2 - j : ℤ) : ℝ) by push_cast; rfl, Int.ceil_intCast]
+    {j : ℕ} (hj : j < 2 * D.totalRadius) :
+    (D.supportFiltration.eval2 (p.1, p.2)).step (D.totalRadius - j) =
+      (((SubmoduleModel.Sub.stack fun _ => D.sectionSpace (j + 1)).map (intMatrixCast K (stackedShiftMatrix (j +
+          1) (j + 1 + 2 * D.totalRadius)))).comap2
+        (intMatrixCast K (multMatrix (integralProductPolynomial integralMatrices D.R) (j + 1) (j + 1 + 2 *
+            D.totalRadius)))).map (intMatrixCast K (evalRow p (j + 1))) := by
+  have idx : D.stepIndex (D.totalRadius - j) = j + 1 := by
+    rw [Data2.stepIndex, show (D.totalRadius - j : ℝ) = ((D.totalRadius - j : ℤ) : ℝ) by push_cast; rfl, Int.ceil_intCast]
     omega
-  rw [D.supportFiltration_eval_step, idx, D.eval_generatedFamily_eq_diagonal _ hp, Data2.product_le_saturatedFamily,
+  rw [D.supportFiltration_eval_step, idx, D.eval_generatedFamily_eq_diagonal _ hp, Data2.saturatedFamilyAt,
       min_eq_left (by omega), ← shiftSpan_eq_map_stack, intMatrixCast_product_multMatrix D hg]
   exact congrArg (SubmoduleModel.Sub.map · _) (map_evalRow (Int.castRingHom K) p _).symm
 end Field
@@ -98,26 +98,26 @@ theorem evalRow_entries_bound (p : ℤ × ℤ) (j : ℕ) :
 
 variable {A : ArithmeticModel} (E : ArithmeticModel.IntegralSupportData A k)
 
-theorem integralProductPolynomial_coeff_bound (i : ℕ) : |(integralProductPolynomial E.mappedLift E.R).coeff i| ≤
-    (2 * E.H) ^ (2 * E.degree2) := by
+theorem integralProductPolynomial_coeff_bound (i : ℕ) : |(integralProductPolynomial E.integralMatrices E.R).coeff i| ≤
+    (2 * E.H) ^ (2 * E.totalRadius) := by
   have part : ∀ (s : Finset (Fin k)) (i : ℕ),
-      |(∏ v ∈ s, linearForm (E.mappedLift v) 0 ^ (2 * E.R v)).coeff i| ≤ (2 * E.H) ^ (2 * ∑ v ∈ s, E.R v) := fun s => by
+      |(∏ v ∈ s, linearForm (E.integralMatrices v) 0 ^ (2 * E.R v)).coeff i| ≤ (2 * E.H) ^ (2 * ∑ v ∈ s, E.R v) := fun s => by
     induction s using Finset.induction_on with
     | empty =>
       intro i
       rw [Finset.prod_empty, coeff_one]
       split_ifs <;> simp
-    | insert v s hWitness ih =>
+    | insert v s hNotMem ih =>
       intro i
-      rw [Finset.prod_insert hWitness, Finset.sum_insert hWitness, mul_comm, mul_add, add_comm, pow_add]
+      rw [Finset.prod_insert hNotMem, Finset.sum_insert hNotMem, mul_comm, mul_add, add_comm, pow_add]
       exact SupportReduction.abs_coeff_mul_linear_pow_le ih (SupportReduction.abs_matrix_entry_le_height E v 0 0)
           (SupportReduction.abs_matrix_entry_le_height E v 0 1) _ i
   exact part Finset.univ i
 
 theorem product_multMatrix_entries_bound (e e' : ℕ) :
-    entriesBoundedBy (intMatrixCast ℚ (multMatrix (integralProductPolynomial E.mappedLift E.R) e e')) ((2 * E.H) ^ (2 * E.degree2)) := by
+    entriesBoundedBy (intMatrixCast ℚ (multMatrix (integralProductPolynomial E.integralMatrices E.R) e e')) ((2 * E.H) ^ (2 * E.totalRadius)) := by
   intro r i
-  have int : |multMatrix (integralProductPolynomial E.mappedLift E.R) e e' r i| ≤ (2 * E.H) ^ (2 * E.degree2) := by
+  have int : |multMatrix (integralProductPolynomial E.integralMatrices E.R) e e' r i| ≤ (2 * E.H) ^ (2 * E.totalRadius) := by
     rw [multMatrix, coeff_mul_X_pow']
     split_ifs
     · exact integralProductPolynomial_coeff_bound E _

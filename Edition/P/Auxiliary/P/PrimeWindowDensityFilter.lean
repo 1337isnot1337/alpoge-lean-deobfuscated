@@ -16,7 +16,7 @@ import P.Auxiliary.P.PrimeBlocksWithControlledLogProduct
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 namespace GrowthScale
 variable (R : GrowthScale)
@@ -305,4 +305,4 @@ theorem exists_disjoint_prime_products (𝒢 : ℕ → Finset ℕ) (h𝒢 : ∀ 
 
 end GrowthScale
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

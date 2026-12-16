@@ -15,8 +15,8 @@ def interleave3 {R : Type} (x y : ℕ → R) (i : ℕ) : R := if i % 2 = 0 then 
 theorem mixRows_eq_interleave (x y : ℕ → ℂ) : interleave6 x y = interleave3 x y := rfl
 
 theorem val_map_ringHom {R S F : Type} [CommRing R] [CommRing S] [FunLike F R S] [RingHomClass F R S] (f : F)
-    (v : ℕ → R) (c : SearchProcedure2) : c.val (fun i => f (v i)) = f (c.val v) := by
-  unfold SearchProcedure2.val
+    (v : ℕ → R) (c : SignedPolynomialCode) : c.val (fun i => f (v i)) = f (c.val v) := by
+  unfold SignedPolynomialCode.val
   rw [map_list_sum, List.map_map]
   congr 1
   apply List.map_congr_left
@@ -33,7 +33,7 @@ open MvPolynomial V.SchemeSetting2 SearchHeights2 Auxiliary31
 
 theorem compactness_of_inputs : CompactnessStatement := by
   intro _ hIdeal E hE
-  let gen : ℕ → SearchProcedure2 → MvPolynomial (ℕ ⊕ ℕ × ℕ) ℚ := fun i c =>
+  let gen : ℕ → SignedPolynomialCode → MvPolynomial (ℕ ⊕ ℕ × ℕ) ℚ := fun i c =>
     c.val (interleave3 (fun j => X (Sum.inl j)) fun j => X (Sum.inr (i, j)))
   let S : ℕ → Set (MvPolynomial (ℕ ⊕ ℕ × ℕ) ℚ) := fun N => {p | ∃ i ≤ N, ∃ c ∈ E i, p = gen i c}
   have hS : Monotone fun N => Ideal.span (S N) := fun N N' h =>

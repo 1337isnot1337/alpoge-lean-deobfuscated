@@ -17,7 +17,7 @@ open Filter Topology Asymptotics
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ClassWordReduction
+namespace AuxiliaryTheory.GrowthScaleModels.ClassWordReduction
 open FiltrationApproximation
 variable {R : GrowthScale} (S : FinitePlace2 R) {k : ℕ}
 
@@ -194,4 +194,4 @@ theorem AdmissibleFamily.reduce2 (h : AdmissibleFamily S E N H c) (hN : Function
   exact hEval.trans ((mul_le_of_le_one_right (by positivity) (hLogPowLe4.trans
     ((div_le_one (by positivity)).2 (one_le_pow₀ one)))).trans (Real.le_norm_self _))
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ClassWordReduction
+end AuxiliaryTheory.GrowthScaleModels.ClassWordReduction

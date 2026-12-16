@@ -277,7 +277,7 @@ theorem ev_exact_weight_mem_weight_at_most (i : Fin d) (a : Fin (N - 1) → Witt
       (dep := fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (n := wittOrder N q t + 1) Finset.univ
       (PresentationVariable.y b j, i) (wittOrder N q t)
     exact (h1.mul h2).of_eq2 (by simp)
-  simpa using SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) hz (SevenSlotEmbedding.exactWeight_implies_upper_bound hP)
+  simpa using SevenSlotEmbedding.ev_mem_weightAtMost (fun _ => le_rfl) hz (SevenSlotEmbedding.exactWeight_implies_upper_bound hP)
 
 theorem auxiliary_eval_weight_bound (i : Fin d) (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
     {P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => wittOrder N q t + 1} {γ :

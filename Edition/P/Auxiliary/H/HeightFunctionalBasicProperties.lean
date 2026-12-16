@@ -16,7 +16,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open MetricCone UltralimitRepresentation
 namespace FinitePlace2
@@ -99,4 +99,4 @@ theorem dense_iUnion_bounded : Dense (⋃ a, S.boundedStepPoints a) := fun x =>
     (.of_forall fun a => Set.mem_iUnion.2 ⟨2 * a, S.truncate_mem_boundedStepSet a x.1 x.2⟩)
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

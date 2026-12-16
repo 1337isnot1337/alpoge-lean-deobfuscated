@@ -92,7 +92,7 @@ private theorem restrictCoordinates_one_eq_aeval (b : Fin (r + 1)) {R : Type} [C
     D.liftedCoords3 b x 1 m = aeval x (X (index r t m).2.1 * D.H b (index r t m).1 (index r t m).2.2) := by
   simp [liftedCoords3, torusWeight_one]
 
-private theorem exists_torus_tangent_coords (hT : ∀ j, T.degreeBound30 j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ')
+private theorem exists_torus_tangent_coords (hT : ∀ j, T.IsChartIndex j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ')
     {o : Fin (ambientDimension r t + 1)} {e : Fin (ambientDimension r t + 1) → k}
     (h0 : (D.group hT hV hC).FieldInequalityAt (0 : E.CoordinateFamily k) o e) (j : Fin t) :
     ∃ κ : Fin (ambientDimension r t + 1) → k, (D.group hT hV hC).FieldInequalityAt
@@ -115,7 +115,7 @@ private theorem exists_torus_tangent_coords (hT : ∀ j, T.degreeBound30 j) (hV 
   have := congrFun hfst a
   ext <;> simp_all
 
-private theorem torus_tangent_coords_linear (hT : ∀ j, T.degreeBound30 j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ')
+private theorem torus_tangent_coords_linear (hT : ∀ j, T.IsChartIndex j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ')
     {o : Fin (ambientDimension r t + 1)} {e : Fin (ambientDimension r t + 1) → k}
     (h0 : (D.group hT hV hC).FieldInequalityAt (0 : E.CoordinateFamily k) o e) {κ : Fin t → Fin (ambientDimension r t + 1) → k}
     (hκ : ∀ j, (D.group hT hV hC).FieldInequalityAt (E.embed16 (.ofMul (Pi.mulSingle j (infinitesimalUnit (1 : k))))) o
@@ -151,7 +151,7 @@ private theorem torus_tangent_coords_linear (hT : ∀ j, T.degreeBound30 j) (hV 
   simp only [Finset.mem_univ, if_true] at this
   exact this
 
-theorem exists_infinitesimal_decomposition (hT : ∀ j, T.degreeBound30 j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ') {o : Fin (ambientDimension r t + 1)}
+theorem exists_infinitesimal_decomposition (hT : ∀ j, T.IsChartIndex j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ') {o : Fin (ambientDimension r t + 1)}
     {e : Fin (ambientDimension r t + 1) → k} (h0 : (D.group hT hV hC).FieldInequalityAt (0 : E.CoordinateFamily k) o e)
     {c : Fin (ambientDimension r t + 1) → Fin (ambientDimension r t + 1) → Fin (ambientDimension r t + 1) →
       MvPolynomial (Fin (ambientDimension r t + 1)) k}

@@ -51,7 +51,7 @@ theorem X_mem_weightAtMost2 {ω : ι → ℝ} {v : CoordIndex dep} {γ : ℝ} (h
 
 theorem X_mem_weightAtLeast {ω : ι → ℝ} {v : CoordIndex dep} {γ : ℝ} (h : γ ≤ ω v.1.1 * coordWeight p v) :
     (X v : CoordPolynomial K dep) ∈ weightAtLeast p dep K ω γ :=
-  mem_weightedDegGeOne.2 fun a ha => by
+  mem_weightAtLeast_iff.2 fun a ha => by
     have : a = Finsupp.single v 1 := by
       classical
       exact Finset.mem_singleton.1 (support_monomial_subset ha)
@@ -93,10 +93,10 @@ theorem aeval_mem_weightAtLeast {ω : ι → ℝ} {ω' : ι' → ℝ} {g : Coord
   rw [Q.as_sum, map_sum]
   refine Submodule.sum_mem _ fun a ha => ?_
   rw [aeval_monomial, ← Algebra.smul_def]
-  refine Submodule.smul_mem _ _ (mem_weightedDegGeOne.2 fun b hb => ?_)
+  refine Submodule.smul_mem _ _ (mem_weightAtLeast_iff.2 fun b hb => ?_)
   rw [Finsupp.prod] at hb
-  exact (mem_weightedDegGeOne.1 hQ a ha).trans
-    ((index_weight_eq_sum_support4 ω a).trans_le (mem_weightedDegGeOne.1 (hProdMem17 a a.support) b hb))
+  exact (mem_weightAtLeast_iff.1 hQ a ha).trans
+    ((index_weight_eq_sum_support4 ω a).trans_le (mem_weightAtLeast_iff.1 (hProdMem17 a a.support) b hb))
 
 theorem indexWeight_eq_four_slot_sum {n : ℕ} (ω : Option (Fin 3) → ℝ) (a : WittMultiIndex fun _ : Option (Fin 3) => n) :
     indexWeight p ω a = ω none * ((slotDegree p a none : ℝ) * p / (p : ℝ) ^ n)
@@ -197,7 +197,7 @@ theorem graph_substitution_weight_bounds : SubstitutionWeightBound := by
     intro a ha
     have hT : ∀ ω : Option (Fin 3) → ℝ, _ := fun ω => indexWeight_eq_four_slot_sum (p := p) ω a
     have h1 := mem_exactWeight_iff.1 hE a ha
-    have h2 := mem_weightedDegGeOne.1 hMemF a ha
+    have h2 := mem_weightAtLeast_iff.1 hMemF a ha
     have h3 := mem_weight_lt_iff.1 hg a ha
     rw [hT, hw0, hw1, hwSomeOne, hwSomeTwo] at h1
     rw [hT, hm0, hm1, hmSomeOne, hmSomeTwo] at h2
@@ -268,9 +268,9 @@ theorem graph_substitution_weight_bounds : SubstitutionWeightBound := by
       subst hValEq60
       nlinarith [mul_nonneg hc hSlack]
   ·
-    refine aeval_mem_weightAtLeast (ω := fun l => fiberWeights l - auxOnlyWeight l) ?_ (mem_weightedDegGeOne.2 fun a ha => ?_)
+    refine aeval_mem_weightAtLeast (ω := fun l => fiberWeights l - auxOnlyWeight l) ?_ (mem_weightAtLeast_iff.2 fun a ha => ?_)
     · rintro ⟨⟨_ | i, j⟩, hj⟩
-      · refine mem_weightedDegGeOne.2 fun a _ => ?_
+      · refine mem_weightAtLeast_iff.2 fun a _ => ?_
         show (fiberWeights none - auxOnlyWeight none) * ((p : ℝ) ^ (j + 1) / (p : ℝ) ^ n) ≤ _
         rw [hm0, hg0, sub_self, zero_mul]
         exact indexWeight_nonneg (fun l => by unfold valueSlotWeight; split_ifs <;> norm_num) a

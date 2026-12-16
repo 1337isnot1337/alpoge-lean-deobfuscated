@@ -18,20 +18,20 @@ section
 variable {G : ℕ}
 def stackIdentityZero (G : ℕ) : Matrix (SymplecticIndex G) (Fin G) ℂ := fromRows 1 0
 def hSum8 (G : ℕ) : Matrix (Fin G) (SymplecticIndex G) ℂ := fromCols 0 1
-def o153732 (Δ : CoordinateFamily G) : MatrixFamily G ℂ := fromBlocks 0 Δ 0 0
+def offDiagonalBlock (Δ : CoordinateFamily G) : MatrixFamily G ℂ := fromBlocks 0 Δ 0 0
 
 theorem period_inclusion_partition_unity (T : CoordinateFamily G) : stackIdentityZero G * periodGraphQuotient T + periodGraphInclusion T * hSum8 G = 1 := by
   rw [stackIdentityZero, hSum8, periodGraphQuotient, periodGraphInclusion, fromRows_mul_fromCols, fromRows_mul_fromCols, fromBlocks_add, ← fromBlocks_one]
   simp
 theorem quotient_mul_inclusion_eq_zero2 (T : CoordinateFamily G) : periodGraphQuotient T * periodGraphInclusion T = 0 := by simp [periodGraphQuotient, periodGraphInclusion, fromCols_mul_fromRows]
-theorem bracket_self_eq_zero (Δ : CoordinateFamily G) : o153732 Δ * o153732 Δ = 0 := by simp [o153732, fromBlocks_multiply]
-theorem bracket_neg (Δ : CoordinateFamily G) : o153732 (-Δ) = -o153732 Δ := by simp [o153732, fromBlocks_neg]
-theorem quotient_translate (T Δ : CoordinateFamily G) : periodGraphQuotient (T + Δ) = periodGraphQuotient T * (1 - o153732 Δ) := by
-  rw [Matrix.mul_sub, Matrix.mul_one, periodGraphQuotient, periodGraphQuotient, o153732, fromCols_mul_fromBlocks]
+theorem bracket_self_eq_zero (Δ : CoordinateFamily G) : offDiagonalBlock Δ * offDiagonalBlock Δ = 0 := by simp [offDiagonalBlock, fromBlocks_multiply]
+theorem bracket_neg (Δ : CoordinateFamily G) : offDiagonalBlock (-Δ) = -offDiagonalBlock Δ := by simp [offDiagonalBlock, fromBlocks_neg]
+theorem quotient_translate (T Δ : CoordinateFamily G) : periodGraphQuotient (T + Δ) = periodGraphQuotient T * (1 - offDiagonalBlock Δ) := by
+  rw [Matrix.mul_sub, Matrix.mul_one, periodGraphQuotient, periodGraphQuotient, offDiagonalBlock, fromCols_mul_fromBlocks]
   ext i (j | j) <;> simp
   ring
-theorem inclusion_translate (T Δ : CoordinateFamily G) : periodGraphInclusion (T + Δ) = (1 + o153732 Δ) * periodGraphInclusion T := by
-  rw [Matrix.add_mul, Matrix.one_mul, periodGraphInclusion, periodGraphInclusion, o153732, fromBlocks_mul_fromRows]
+theorem inclusion_translate (T Δ : CoordinateFamily G) : periodGraphInclusion (T + Δ) = (1 + offDiagonalBlock Δ) * periodGraphInclusion T := by
+  rw [Matrix.add_mul, Matrix.one_mul, periodGraphInclusion, periodGraphInclusion, offDiagonalBlock, fromBlocks_mul_fromRows]
   ext (i | i) j <;> simp
 
 def hAtZero3 (T : CoordinateFamily G) : MatrixFamily G ℂ →ₗ[ℂ] CoordinateFamily G where
@@ -97,37 +97,37 @@ theorem kernels_eq_eigen_kernels (T : CoordinateFamily G) (J : MatrixFamily G �
     exact ⟨eq_zero_of_smul_eq_zero two_ne_zero (by linear_combination (norm := module) c + h),
       eq_zero_of_smul_eq_zero two_ne_zero (by linear_combination (norm := module) c - h)⟩
 
-theorem shift (U : Submodule ℂ (MatrixFamily G ℂ)) (hb : ∀ A ∈ U, ∀ B ∈ U, ad A B ∈ U) (T Δ : CoordinateFamily G) (h : o153732 Δ ∈ U) :
+theorem shift (U : Submodule ℂ (MatrixFamily G ℂ)) (hb : ∀ A ∈ U, ∀ B ∈ U, ad A B ∈ U) (T Δ : CoordinateFamily G) (h : offDiagonalBlock Δ ∈ U) :
     exists_lift_embedding U (T + Δ) ≤ exists_lift_embedding U T ∧ prod_mul_pow_eq_prod_updates U (T + Δ) ≤ prod_mul_pow_eq_prod_updates U T := by
   have e := bracket_self_eq_zero Δ
-  have st : ∀ A ∈ U, (1 - o153732 Δ) * A * (1 + o153732 Δ) ∈ U := fun A a => by
+  have st : ∀ A ∈ U, (1 - offDiagonalBlock Δ) * A * (1 + offDiagonalBlock Δ) ∈ U := fun A a => by
     convert add_mem (sub_mem a (hb _ h _ a)) (U.smul_mem (2 : ℂ)⁻¹ (hb _ h _ (hb _ h _ a))) using 1
-    have : ad (o153732 Δ) (ad (o153732 Δ) A) = (2 : ℂ) • -(o153732 Δ * A * o153732 Δ) := by
+    have : ad (offDiagonalBlock Δ) (ad (offDiagonalBlock Δ) A) = (2 : ℂ) • -(offDiagonalBlock Δ * A * offDiagonalBlock Δ) := by
       rw [two_smul]
       simp only [ad_apply2]
       linear_combination (norm := noncomm_ring) e * A + A * e
     rw [this, smul_smul, inv_mul_cancel₀ two_ne_zero, one_smul, ad_apply2]
     noncomm_ring
-  have e1 : (1 + o153732 Δ) * (1 - o153732 Δ) = 1 := by linear_combination (norm := noncomm_ring) -e
+  have e1 : (1 + offDiagonalBlock Δ) * (1 - offDiagonalBlock Δ) = 1 := by linear_combination (norm := noncomm_ring) -e
   simp only [tagIndex_eq_finrank_map, pairIndex_eq_finrank_map]
   constructor
   · refine Submodule.finrank_mono ?_
     rintro _ ⟨A, a, rfl⟩
     refine ⟨_, st A a, ?_⟩
-    show periodGraphQuotient T * ((1 - o153732 Δ) * A * (1 + o153732 Δ)) * periodGraphInclusion T = periodGraphQuotient (T + Δ) * A * periodGraphInclusion (T + Δ)
+    show periodGraphQuotient T * ((1 - offDiagonalBlock Δ) * A * (1 + offDiagonalBlock Δ)) * periodGraphInclusion T = periodGraphQuotient (T + Δ) * A * periodGraphInclusion (T + Δ)
     simp only [quotient_translate, inclusion_translate, Matrix.mul_assoc]
   · let Ψ : Matrix (Fin G) (SymplecticIndex G) ℂ × Matrix (SymplecticIndex G) (Fin G) ℂ →ₗ[ℂ]
         Matrix (Fin G) (SymplecticIndex G) ℂ × Matrix (SymplecticIndex G) (Fin G) ℂ :=
-      { toFun := fun p => (p.1 * (1 - o153732 Δ), (1 + o153732 Δ) * p.2)
+      { toFun := fun p => (p.1 * (1 - offDiagonalBlock Δ), (1 + offDiagonalBlock Δ) * p.2)
         map_add' := fun p q => by simp only [Prod.fst_add, Prod.snd_add, Matrix.add_mul p.1,
           Matrix.mul_add _ p.2, Prod.mk_add_mk]
         map_smul' := fun t p => by simp }
     refine le_trans (Submodule.finrank_mono ?_) (Submodule.finrank_map_le Ψ _)
     rintro _ ⟨A, a, rfl⟩
     refine ⟨_, ⟨_, st A a, rfl⟩, Prod.ext ?_ ?_⟩
-    · show periodGraphQuotient T * ((1 - o153732 Δ) * A * (1 + o153732 Δ)) * (1 - o153732 Δ) = periodGraphQuotient (T + Δ) * A
+    · show periodGraphQuotient T * ((1 - offDiagonalBlock Δ) * A * (1 + offDiagonalBlock Δ)) * (1 - offDiagonalBlock Δ) = periodGraphQuotient (T + Δ) * A
       simp only [quotient_translate, Matrix.mul_assoc, e1, Matrix.mul_one]
-    · show (1 + o153732 Δ) * ((1 - o153732 Δ) * A * (1 + o153732 Δ) * periodGraphInclusion T) = A * periodGraphInclusion (T + Δ)
+    · show (1 + offDiagonalBlock Δ) * ((1 - offDiagonalBlock Δ) * A * (1 + offDiagonalBlock Δ) * periodGraphInclusion T) = A * periodGraphInclusion (T + Δ)
       simp only [inclusion_translate, ← Matrix.mul_assoc, e1, Matrix.one_mul]
 
 theorem toC_mul3 (A B : MatrixFamily G ℚ) : MixedShimura2.toC (A * B) = MixedShimura2.toC A * MixedShimura2.toC B := Matrix.map_mul (f := Rat.castHom ℂ)

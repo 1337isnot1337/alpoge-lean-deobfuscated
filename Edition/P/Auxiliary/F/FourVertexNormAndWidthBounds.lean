@@ -85,7 +85,7 @@ theorem box_of_scheme [V : Val] {E squareCoords Y StepIndex complementDigitSum :
     nlinarith
   refine ⟨fun c v => S.ring i (Q none) q e c v, fun b X => S.evaluate i (Q (some b)) fun block4 v r => X (v, e (block4, r)),
     fun c v => of_size_le (hasSizeBound.lift' hle (hRingSizeBound c v)) hs', fun b => of_size_le (hasSizeBound.lift' hle (hSizeBound b)) hs',
-    fun c v y => ⟨hasSizeBound.f670928 (V := one2 i φ) (hRingSizeBound c v) hOneStep y,
+    fun c v y => ⟨hasSizeBound.varsInRange (V := one2 i φ) (hRingSizeBound c v) hOneStep y,
       (hasSizeBound.norm_from_zero_le (V := one2 i φ) (hRingSizeBound c v) hOneStep y).trans (pow_le_pow_right₀ (by norm_num) (by omega))⟩,
     fun b y => (hasSizeBound.norm_from_zero_le (V := one2 i φ) (hSizeBound b) hOneStep y).trans (pow_le_pow_right₀ (by norm_num) (by omega)),
     fun c c' v v' y y' h h' hy => Scheme2.ring_cutoff_unique h h' hy, fun c v y h b j hj => Scheme2.ring_unused_coordinate_zero hm h b j hj, fun X => ?_⟩

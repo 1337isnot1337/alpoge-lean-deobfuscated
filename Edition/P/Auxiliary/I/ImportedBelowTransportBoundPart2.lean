@@ -16,18 +16,18 @@ namespace AuxiliaryTheory.PlanarValuation.ConeCover
 
 variable {ρ κ ρ' κ' : Type} {I : Finset BinaryIndex} {E : Finset ℝ} {J : Functional BinaryIndex} {W : ℝ}
 
-def ImportedBelow [Fintype ρ] [Fintype κ] (J : Functional BinaryIndex) (W : ℝ) (s : Scheme2 BinaryIndex ρ κ) (r : ℝ) : Prop :=
+def ImportedBelow [Fintype ρ] [Fintype κ] (J : Functional BinaryIndex) (W : ℝ) (s : PathScheme BinaryIndex ρ κ) (r : ℝ) : Prop :=
   ∀ sh w, IsSubgradient J s sh → IsTransport s.v sh w → r + transportEntropy s.v w ≤ W * J s
 
 section sum
-variable [Fintype ρ] [Fintype κ] [Fintype ρ'] [Fintype κ'] {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'}
+variable [Fintype ρ] [Fintype κ] [Fintype ρ'] [Fintype κ'] {s : PathScheme BinaryIndex ρ κ} {s' : PathScheme BinaryIndex ρ' κ'}
   {sh : κ ⊕ κ' → ℝ}
   {w : Matrix (ρ ⊕ ρ') (κ ⊕ κ') ℝ}
 
-private theorem is_transport_sum_split_blocks (h : IsTransport (s.sum2 s').v sh w) :
+private theorem is_transport_sum_split_blocks (h : IsTransport (s.directSum s').v sh w) :
     IsTransport s.v (fun i => sh (.inl i)) w.toBlocks₁₁ ∧
       IsTransport s'.v (fun i => sh (.inr i)) w.toBlocks₂₂ ∧
-      transportEntropy (s.sum2 s').v w = transportEntropy s.v w.toBlocks₁₁ + transportEntropy s'.v w.toBlocks₂₂ := by
+      transportEntropy (s.directSum s').v w = transportEntropy s.v w.toBlocks₁₁ + transportEntropy s'.v w.toBlocks₂₂ := by
   have h₁ : ∀ j i, w (.inl j) (.inr i) = 0 := fun _ _ => h.supp _ _ rfl
   have h₂ : ∀ j i, w (.inr j) (.inl i) = 0 := fun _ _ => h.supp _ _ rfl
   refine ⟨⟨fun _ _ => h.nonneg _ _, fun j i => h.supp (.inl j) (.inl i), fun j => ?_, fun i => ?_⟩,
@@ -36,33 +36,33 @@ private theorem is_transport_sum_split_blocks (h : IsTransport (s.sum2 s').v sh 
   · simpa [Fintype.sum_sum_type, h₂, Matrix.toBlocks₁₁] using h.col (.inl i)
   · simpa [Fintype.sum_sum_type, h₂, Matrix.toBlocks₂₂] using h.row (.inr j)
   · simpa [Fintype.sum_sum_type, h₁, Matrix.toBlocks₂₂] using h.col (.inr i)
-  · simp [transportEntropy, Fintype.sum_sum_type, h₁, h₂, Scheme2.sum2, Scheme2.glue2, Matrix.toBlocks₁₁,
+  · simp [transportEntropy, Fintype.sum_sum_type, h₁, h₂, PathScheme.directSum, PathScheme.glueWith, Matrix.toBlocks₁₁,
       Matrix.toBlocks₂₂, Real.negMulLog_zero]
 
 variable [DecidableEq ρ] [DecidableEq ρ'] (hAddRelation : IsSumAdditive I E J) (hs : s.IsStandard (Local2 I E))
   (hs' : s'.IsStandard (Local2 I E))
 include hAddRelation hs hs'
 
-theorem subgradient_sum_left (h : IsSubgradient J (s.sum2 s') sh) : IsSubgradient J s fun i => sh (.inl i) := by
+theorem subgradient_sum_left (h : IsSubgradient J (s.directSum s') sh) : IsSubgradient J s fun i => sh (.inl i) := by
   intro β
   have := h (Sum.elim β s'.β)
-  rw [hAddRelation s s' hs hs', show (s.sum2 s').withShifts (Sum.elim β s'.β) = (s.withShifts β).sum2 s' from rfl,
+  rw [hAddRelation s s' hs hs', show (s.directSum s').withShifts (Sum.elim β s'.β) = (s.withShifts β).directSum s' from rfl,
     hAddRelation (s.withShifts β) s' hs hs'] at this
-  simp [Fintype.sum_sum_type, Scheme2.sum2, Scheme2.glue2] at this
+  simp [Fintype.sum_sum_type, PathScheme.directSum, PathScheme.glueWith] at this
   beta_reduce
   linarith
 
-theorem subgradient_sum_right (h : IsSubgradient J (s.sum2 s') sh) : IsSubgradient J s' fun i => sh (.inr i) := by
+theorem subgradient_sum_right (h : IsSubgradient J (s.directSum s') sh) : IsSubgradient J s' fun i => sh (.inr i) := by
   intro β
   have := h (Sum.elim s.β β)
-  rw [hAddRelation s s' hs hs', show (s.sum2 s').withShifts (Sum.elim s.β β) = s.sum2 (s'.withShifts β) from rfl,
+  rw [hAddRelation s s' hs hs', show (s.directSum s').withShifts (Sum.elim s.β β) = s.directSum (s'.withShifts β) from rfl,
     hAddRelation s (s'.withShifts β) hs hs'] at this
-  simp [Fintype.sum_sum_type, Scheme2.sum2, Scheme2.glue2] at this
+  simp [Fintype.sum_sum_type, PathScheme.directSum, PathScheme.glueWith] at this
   beta_reduce
   linarith
 
-theorem ImportedBelow.sum2 {r r' : ℝ} (h : ImportedBelow J W s r) (h' : ImportedBelow J W s' r') :
-    ImportedBelow J W (s.sum2 s') (r + r') := by
+theorem ImportedBelow.directSum {r r' : ℝ} (h : ImportedBelow J W s r) (h' : ImportedBelow J W s' r') :
+    ImportedBelow J W (s.directSum s') (r + r') := by
   intro sh w hShiftLe4 hw
   obtain ⟨h₁, h₂, hc⟩ := is_transport_sum_split_blocks hw
   have := h _ _ (subgradient_sum_left hAddRelation hs hs' hShiftLe4) h₁
@@ -84,16 +84,16 @@ theorem transport_entropy_identity [Fintype ρ] [DecidableEq ρ] {sh : ρ → �
   · simp [hoff j i hji, Real.negMulLog_zero]
 
 theorem imported_below_diagonal [Fintype ρ] [DecidableEq ρ] (hdiag : IsDiagonalNormalized I E J) {x : ρ → PartitionPath BinaryIndex}
-    (hx : ∀ j, Local2 I E (x j)) (β : ρ → ℝ) : ImportedBelow J W (Scheme2.diagonal2 x β) (W * ∑ j, β j) := by
+    (hx : ∀ j, Local2 I E (x j)) (β : ρ → ℝ) : ImportedBelow J W (PathScheme.diagonal x β) (W * ∑ j, β j) := by
   intro sh w _ hw
-  have h0 : transportEntropy (Scheme2.diagonal2 x β).v w = 0 := transport_entropy_identity hw
+  have h0 : transportEntropy (PathScheme.diagonal x β).v w = 0 := transport_entropy_identity hw
   simp [h0, hdiag x β hx]
 
 theorem defect_entropy_bound_iff_imported {P : Finset ℕ} {Δ : ℕ → Functional BinaryIndex} : HasDefectEntropyBound I E J P Δ ↔
-    ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : Scheme2 BinaryIndex ρ κ),
+    ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : PathScheme BinaryIndex ρ κ),
       s.IsStandard (Local2 I E) →
       ∀ r, ImportedBelow J (∑ ℓ ∈ P, Real.log ℓ) s r → r ≤ ∑ ℓ ∈ P, Real.log ℓ * Δ ℓ s := by
-  have key : ∀ {ρ κ : Type} (s : Scheme2 BinaryIndex ρ κ), ∑ ℓ ∈ P, Real.log ℓ * (J s - Δ ℓ s) =
+  have key : ∀ {ρ κ : Type} (s : PathScheme BinaryIndex ρ κ), ∑ ℓ ∈ P, Real.log ℓ * (J s - Δ ℓ s) =
       (∑ ℓ ∈ P, Real.log ℓ) * J s - ∑ ℓ ∈ P, Real.log ℓ * Δ ℓ s := fun _ => by
     simp only [mul_sub, sum_sub_distrib, sum_mul]
   constructor
@@ -120,6 +120,6 @@ def entropyBoundSubmonoid (hAddRelation : IsSumAdditive I E J) (hdiag : IsDiagon
   add_mem' := by
     rintro x y ⟨a, ha, h⟩ ⟨b, hb, h'⟩
     exact ⟨⟨is_standard_sum4 a.valid b.valid⟩, by rw [Prod.fst_add, ha, hb, class_add_class],
-      h.sum2 hAddRelation a.valid b.valid h'⟩
+      h.directSum hAddRelation a.valid b.valid h'⟩
 
 end AuxiliaryTheory.PlanarValuation.ConeCover

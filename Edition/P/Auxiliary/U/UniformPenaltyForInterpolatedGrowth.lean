@@ -1,6 +1,6 @@
 /- Reading edition
-Controls changes in interpolated half-support integrals and derives a uniform integer
-penalty extending a constrained valuation lower bound to all extending valuations.
+For good data in a convex region, γ₀, G, η > 0 and κ ≥ 0, extends lower bounds from admissible to
+all extending graded valuations with slack η and one natural multiple of total valuation excess.
 -/
 
 module
@@ -17,21 +17,21 @@ set_option linter.unusedSectionVars false
 variable {B Z W V : Type} {X : V → Type} [Fintype B] [DecidableEq B] [Fintype Z] [Fintype W] [Fintype V]
   [DecidableEq V] [∀ v, Fintype (X v)] {D : PlanarGrowthData B} {ε γ₀ G : ℝ} {R : Set EuclideanPlane}
 
-def fiberSumTensor (D : PlanarGrowthData B) (t : D.J → ℝ) : GrowthLabelIndex D → EuclideanPlane := Sum.elim (fun a =>
+def labelPosition (D : PlanarGrowthData B) (t : D.J → ℝ) : GrowthLabelIndex D → EuclideanPlane := Sum.elim (fun a =>
     D.pos a) fun j => D.segmentPoint j (t j)
 
 theorem label_points_eq_interpolated_points (t : D.J → ℝ) (b : B) : nodePositions (growthLabelNode D)
-    (fiberSumTensor D t) b = D.interpolatedPoints t b := by
+    (labelPosition D t) b = D.interpolatedPoints t b := by
   ext p
-  simp [nodePositions, PlanarGrowthData.interpolatedPoints, growthLabelNode, fiberSumTensor, and_assoc]
+  simp [nodePositions, PlanarGrowthData.interpolatedPoints, growthLabelNode, labelPosition, and_assoc]
 
 theorem interpolated_integral_eq_fiber (t : D.J → ℝ) (b : B) : halfSupportIntegral2 (D.interpolatedPoints t b) =
-    Flat.halfSupportIntegral fun h : {h // growthLabelNode D h = b} => fiberSumTensor D t h := by
+    Flat.halfSupportIntegral fun h : {h // growthLabelNode D h = b} => labelPosition D t h := by
   rw [halfSupport_eq_halfPerimeter, ← label_points_eq_interpolated_points, nodePositions, Set.image_eq_range]
   rfl
 
 theorem growth_label_node_surjective (hD : D.Good ε γ₀) (hγ : 0 < γ₀) : Function.Surjective (growthLabelNode D) := fun b => by
-  obtain ⟨a, rfl⟩ := hD.jet_block_map_eq_top b
+  obtain ⟨a, rfl⟩ := hD.node_surjective b
   rcases hc : D.indexOf a with _ | i
   · exact ⟨.inl ⟨a, hc⟩, rfl⟩
   · obtain ⟨j, hj⟩ := nonempty_of_sum_ne_zero (hγ.trans_le (hD.hGammaLower i)).ne'
@@ -48,14 +48,14 @@ include hD hc hR in
 theorem segment_endpoint_mem_region (j : D.J) : D.position2 j ∈ R := convexHull_min (hR _) hc (hD.segment_endpoint_mem_region j)
 
 include hD hc hR in
-theorem interpolated_label_mem_region (t : D.J → Set.Icc (0 : ℝ) 1) : ∀ h, fiberSumTensor D (fun j => t j) h ∈ R
+theorem interpolated_label_mem_region (t : D.J → Set.Icc (0 : ℝ) 1) : ∀ h, labelPosition D (fun j => t j) h ∈ R
   | .inl a => position_mem_region hR a
   | .inr j => hc.lineMap_mem (position_mem_region hR _) (segment_endpoint_mem_region hD hc hR j) (t j).2
 
-def regionLabelPosition (t : D.J → Set.Icc (0 : ℝ) 1) (h : GrowthLabelIndex D) : R := ⟨fiberSumTensor D (fun j =>
+def regionLabelPosition (t : D.J → Set.Icc (0 : ℝ) 1) (h : GrowthLabelIndex D) : R := ⟨labelPosition D (fun j =>
     t j) h, interpolated_label_mem_region hD hc hR t h⟩
 
-def symmetricTowerExcess (ψ : GradedValuation R B G) (t : D.J → Set.Icc (0 : ℝ) 1) (b : B) : ℝ :=
+def valuationExcess (ψ : GradedValuation R B G) (t : D.J → Set.Icc (0 : ℝ) 1) (b : B) : ℝ :=
   (ψ.I b fun h : {h // growthLabelNode D h = b} => regionLabelPosition hD hc hR t h) - halfSupportIntegral2
       (D.interpolatedPoints (fun j => t j) b)
 
@@ -64,7 +64,7 @@ end mem
 def totalIntegralDrop (D : PlanarGrowthData B) (t : D.J → ℝ) : ℝ := ∑ b, (halfSupportIntegral2 (D.nodePoints b) -
     halfSupportIntegral2 (D.interpolatedPoints t b))
 
-def shift (D : PlanarGrowthData B) (t t' : D.J → ℝ) : ℝ := ∑ h, dist (fiberSumTensor D t h) (fiberSumTensor D t' h)
+def shift (D : PlanarGrowthData B) (t t' : D.J → ℝ) : ℝ := ∑ h, dist (labelPosition D t h) (labelPosition D t' h)
 
 theorem shift_nonneg (t t' : D.J → ℝ) : 0 ≤ shift D t t' := sum_nonneg fun _ _ => dist_nonneg
 
@@ -78,11 +78,11 @@ theorem shift_self (t : D.J → ℝ) : shift D t t = 0 := by simp [shift]
 
 theorem integral_sub_le_pi_mul_shift (t t' : D.J → ℝ) (b : B) :
     |halfSupportIntegral2 (D.interpolatedPoints t b) - halfSupportIntegral2 (D.interpolatedPoints t' b)| ≤ Real.pi * shift D t t' := by
-  have h : ∀ h, dist (fiberSumTensor D t h) (fiberSumTensor D t' h) ≤ shift D t t' := fun h =>
-    single_le_sum (f := fun h => dist (fiberSumTensor D t h) (fiberSumTensor D t' h)) (fun _ _ => dist_nonneg) (mem_univ h)
+  have h : ∀ h, dist (labelPosition D t h) (labelPosition D t' h) ≤ shift D t t' := fun h =>
+    single_le_sum (f := fun h => dist (labelPosition D t h) (labelPosition D t' h)) (fun _ _ => dist_nonneg) (mem_univ h)
   rw [interpolated_integral_eq_fiber, interpolated_integral_eq_fiber, abs_sub_le_iff, sub_le_iff_le_add', sub_le_iff_le_add']
   exact ⟨halfSupport_le_of_close _ _ (shift_nonneg t t') fun v => h v,
-    halfSupport_le_of_close _ _ (shift_nonneg t t') fun v => dist_comm (fiberSumTensor D t v) _ ▸ h v⟩
+    halfSupport_le_of_close _ _ (shift_nonneg t t') fun v => dist_comm (labelPosition D t v) _ ▸ h v⟩
 
 theorem continuous_interpolated_integral (b : B) : Continuous fun t : D.J → ℝ => halfSupportIntegral2 (D.interpolatedPoints t b) := by
   refine continuous_iff_continuousAt.2 fun t' => tendsto_iff_dist_tendsto_zero.2 ?_
@@ -102,12 +102,12 @@ theorem extends_comap_subtype {ψ : GradedValuation R B G} (hψ : ψ.ExtendsTens
 
 theorem valuation_excess_nonneg (hγ : 0 < γ₀) {ψ : GradedValuation R B G} (hψ :
     ψ.ExtendsTensorValuation F.toTensorValuation Subtype.val id)
-    (t : D.J → Set.Icc (0 : ℝ) 1) (b : B) : 0 ≤ symmetricTowerExcess hD hc hR ψ t b := by
+    (t : D.J → Set.Icc (0 : ℝ) 1) (b : B) : 0 ≤ valuationExcess hD hc hR ψ t b := by
   obtain ⟨h, hh⟩ := growth_label_node_surjective hD hγ b
   have : Nonempty {h // growthLabelNode D h = b} := ⟨⟨h, hh⟩⟩
   have h1 := ψ.g_le_nodeCost (extends_comap_subtype F hψ) b fun h : {h // growthLabelNode D h = b} => regionLabelPosition hD hc hR t h
   rw [TensorValuation.comap_g, F.g_eq_half_support_integral] at h1
-  rw [symmetricTowerExcess, interpolated_integral_eq_fiber, sub_nonneg]
+  rw [valuationExcess, interpolated_integral_eq_fiber, sub_nonneg]
   exact h1
 
 theorem fiber_valuation_le_add_shift (hG : 0 < G) {ψ : GradedValuation R B G} (hψ :
@@ -119,14 +119,14 @@ theorem fiber_valuation_le_add_shift (hG : 0 < G) {ψ : GradedValuation R B G} (
   simp only [TensorValuation.comap_d, F.distEq]
   refine le_trans (le_of_eq ?_) (sum_le_sum_of_subset_of_nonneg (filter_subset (growthLabelNode D · = b) univ)
     fun _ _ _ => dist_nonneg)
-  exact (sum_subtype _ (by simp) fun h => dist (fiberSumTensor D (fun j => t j) h) (fiberSumTensor D (fun j => t' j) h)).symm
+  exact (sum_subtype _ (by simp) fun h => dist (labelPosition D (fun j => t j) h) (labelPosition D (fun j => t' j) h)).symm
 
-theorem exists_uniform_excess_penalty (hγ : 0 < γ₀) (hG : 0 < G) (T : StructuralData B Z W V X) (y : V → R) {κ e₀ η : ℝ} (hκ : 0 ≤ κ)
+theorem exists_uniform_excess_penalty (hγ : 0 < γ₀) (hG : 0 < G) (T : GradedTensor B Z W V X) (y : V → R) {κ e₀ η : ℝ} (hκ : 0 ≤ κ)
     (hη : 0 < η) (h : ∀ (t : D.J → Set.Icc (0 : ℝ) 1) (ψ : GradedValuation R B G),
       IsAdmissibleExtension F (fun b => convexHull ℝ (D.interpolatedPoints (fun j => t j) b)) ψ →
           e₀ + κ * totalIntegralDrop D (fun j => t j) ≤ ψ.val T y) :
     ∃ lam : ℕ, ∀ (t : D.J → Set.Icc (0 : ℝ) 1) (ψ : GradedValuation R B G), ψ.ExtendsTensorValuation F.toTensorValuation Subtype.val id →
-      e₀ - η + κ * totalIntegralDrop D (fun j => t j) ≤ ψ.val T y + lam * ∑ b, symmetricTowerExcess hD hc hR ψ t b := by
+      e₀ - η + κ * totalIntegralDrop D (fun j => t j) ≤ ψ.val T y + lam * ∑ b, valuationExcess hD hc hR ψ t b := by
   by_contra hcon
   push Not at hcon
   choose t ψ hψ hlt using hcon
@@ -139,7 +139,7 @@ theorem exists_uniform_excess_penalty (hγ : 0 < γ₀) (hG : 0 < G) (T : Struct
   have hPsiRestriction : ψ'.ExtendsTensorValuation F.toTensorValuation Subtype.val id := fun S y' =>
     tendsto_nhds_unique (hψ' _ _) (tendsto_const_nhds.congr fun n => (hψ n S y').symm)
   have hnn := fun n => valuation_excess_nonneg F hD hc hR hγ (hψ n) (t n)
-  have hTendstoZero : ∀ b, Tendsto (fun n => symmetricTowerExcess hD hc hR (ψ n) (t n) b) 𝒰 (𝓝 0) := fun b => by
+  have hTendstoZero : ∀ b, Tendsto (fun n => valuationExcess hD hc hR (ψ n) (t n) b) 𝒰 (𝓝 0) := fun b => by
     have hlim := (tendsto_const_div_atTop_nhds_zero_nat (e₀ + κ * ∑ b, halfSupportIntegral2 (D.nodePoints b))).mono_left h𝒰
     refine squeeze_zero' (Eventually.of_forall fun n => hnn n b) (h𝒰 ?_) hlim
     filter_upwards [eventually_gt_atTop 0] with n hn
@@ -155,7 +155,7 @@ theorem exists_uniform_excess_penalty (hγ : 0 < γ₀) (hG : 0 < G) (T : Struct
     rw [shift_self, zero_add, add_zero] at h1
     refine le_of_tendsto_of_tendsto' ((hψ' _ _).div_const _) h1 fun n => ?_
     have h2 := fiber_valuation_le_add_shift F hD hc hR hG (hψ n) (t n) t' b
-    simp only [symmetricTowerExcess, Function.comp, sub_add_cancel]
+    simp only [valuationExcess, Function.comp, sub_add_cancel]
     exact h2
   have hadm := admissible_of_fiber_hull_bounds F hG hPsiRestriction (growth_label_node_surjective hD hγ)
       (regionLabelPosition hD hc hR t') fun b =>

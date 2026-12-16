@@ -1,6 +1,6 @@
 /- Reading edition
-Defines compatible approximations on a dense set of scales and constructs a profile
-realization over an algebraically closed field when the ambient mass is one.
+Defines DenseScaleApproximation X of extremal witnesses, clamps P to ControlData,
+and builds ProfileRealization X over algebraically closed char p K with M.mass2 = 1.
 -/
 
 module
@@ -60,12 +60,12 @@ private theorem DenseScaleApproximation.nonempty_control_data_at_positive_scale 
     exacts [hpP, Le.refl2 _, (P.mono _ h₀ l hl hpos h₁ h₂).2]
   have hle := fun l hl => (P.scaledRelation l hl).le hM
   have hBase := P.base _ h₀
-  refine FiltrationIntegration.exists_subquotient_orderHom hM Q (P.scaledRelation _ h₀).hPreservesExtremal hBase.symm (hCompat fun l hl => (P.base l hl).symm)
+  refine FiltrationIntegration.nonempty_controlData_of_extremal_chain hM Q (P.scaledRelation _ h₀).isExtremal hBase.symm (hCompat fun l hl => (P.base l hl).symm)
     (fun s hs t ht => hCompat (fun l hl => (hCompat (fun l' hl' => P.compat l' hl' l hl) t ht).symm) s hs)
     (fun t ht => ?_) ge le (fun s hs t ht h => ?_) (fun t _ h => ite_eq_left h.le)
     (fun t _ h => (ite_eq_right (hlt.trans_le h).not_ge).trans (ite_eq_left h)) (fun t ht => ?_) fun t ht h => ?_
   · obtain ⟨-, e⟩ | ⟨-, e⟩ | ⟨l, hl, -, -, -, e⟩ := hCases t ht <;> rw [e]
-    exacts [(P.scaledRelation _ h₀).hPreservesExtremal, by simpa using (P.scaledRelation _ h₀).hPreservesExtremal.smul_zpow_p hM 1, (P.scaledRelation l hl).hPreservesExtremal]
+    exacts [(P.scaledRelation _ h₀).isExtremal, by simpa using (P.scaledRelation _ h₀).isExtremal.smul_zpow_p hM 1, (P.scaledRelation l hl).isExtremal]
   · obtain ⟨-, e⟩ | ⟨h₁, e⟩ | ⟨l, hl, rfl, h₁, h₂, e⟩ := hCases s hs
     · exact e ▸ ge t ht
     · rw [e, show Q t = _ from (ite_eq_right (hlt.trans_le (h₁.trans h)).not_ge).trans (ite_eq_left (h₁.trans h))]
@@ -99,7 +99,7 @@ private theorem DenseScaleApproximation.nonempty_control_data_at_positive_scale 
       exact mul_le_mul_of_nonneg_left h₁ p.cast_nonneg
     · exact key l hl
 
-theorem DenseScaleApproximation.coordinateTransport [IsAlgClosed K] (hM : M.mass2 = 1) {X : EquivariantFiltrationPair a} (P : DenseScaleApproximation X) :
+theorem DenseScaleApproximation.nonempty_profileRealization [IsAlgClosed K] (hM : M.mass2 = 1) {X : EquivariantFiltrationPair a} (P : DenseScaleApproximation X) :
     Nonempty (ProfileRealization X) := by
   have hp : (1 : ℝ≥0) < p := by exact_mod_cast (Fact.out : p.Prime).one_lt
   obtain ⟨l₀, h₀, h₁, h₂⟩ := P.dense.exists_between hp
@@ -109,7 +109,7 @@ theorem DenseScaleApproximation.coordinateTransport [IsAlgClosed K] (hM : M.mass
     · exact subset_closure (.inl h)
     · obtain ⟨l, rfl⟩ : ∃ l : ℝ≥0, t = l := ⟨⟨t, l₀.2.trans h⟩, rfl⟩
       exact map_mem_closure NNReal.continuous_coe (P.dense l) fun x hx => .inr (.inr (by simpa using hx))
-  obtain ⟨S⟩ := R.nonempty_spec_of_dense_restrictions hM hD (P.scaledRelation _ h₀).hPreservesExtremal
-  exact S.coordinateTransport (by exact_mod_cast h₁) (by exact_mod_cast h₂) hM
+  obtain ⟨S⟩ := R.nonempty_spec_of_dense_restrictions hM hD (P.scaledRelation _ h₀).isExtremal
+  exact S.nonempty_profileRealization (by exact_mod_cast h₁) (by exact_mod_cast h₂) hM
 
 end AuxiliaryTheory.PrimeCoordinates

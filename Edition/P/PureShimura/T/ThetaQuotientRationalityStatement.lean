@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace PureShimura2.hPowDiv2.U
 open W (isIrreducibleDatum AdmissibleExtension)
 open MvPolynomial (eval) in
-def thetaQuotientRationalityStatement : Prop := ∀ g, PureShimuraBounds2.WeightedTensor.FrobeniusData (PureShimuraBounds2.WeightedTensor.affineLineGrading 56) (PureShimuraBounds2.WeightedTensor.Condition g) fun M => ∀ (D : Datum2) r τ B q p b 𝒥 Γ Y d, 0 < b → 0 < p → isIrreducibleDatum D → ApproximableFamily (g := g) D 1 r τ B q →
+def thetaQuotientRationalityStatement : Prop := ∀ g, PureShimuraBounds2.WeightedTensor.BoundedEventuallyOnPositiveMultiples (PureShimuraBounds2.WeightedTensor.affineLineGrading 56) (PureShimuraBounds2.WeightedTensor.Condition g) fun M => ∀ (D : Datum2) r τ B q p b 𝒥 Γ Y d, 0 < b → 0 < p → isIrreducibleDatum D → ApproximableFamily (g := g) D 1 r τ B q →
   thetaChar D 1 τ p b 𝒥 → choices g M b → GradingRep D Γ Y → SeparatedByPoints D 1 τ (fun _ => Γ) D.X d → let z := fun y => Siegel2.bound_of_combined_polynomial_families (M * (3 * d)) (τ y)
   HasSmoothConeCharts D.X z (W.expTwoPiIDeriv D) ∧ ∀ k f, coefficientSpace D Γ 1 (p * k) f → W.Int D.X Set.univ (2 * b * k) (fun y => f y / 𝒥 y ^ k) z ∧
     ∃ (i : ℕ) (P Q : MvPolynomial _ ℂ), P.IsHomogeneous (i + 2 * b * k) ∧ Q.IsHomogeneous i ∧ (∃ y ∈ D.X, eval (z y) Q ≠ 0) ∧

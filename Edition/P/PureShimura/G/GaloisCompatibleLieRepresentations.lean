@@ -97,7 +97,7 @@ variable (hIndexJ : J ∈ periodPoints2 L) (cm : IsSpecialPoint E)
 include hIndexJ cm
 theorem top (x : G L) : ∃ y ∈ toFamily2 (L := G L) P.e P.f, x - y ∈ matrixCentralizer (L := G L) P.e P.f := by
   have : LieAlgebra.IsKilling ℂ (G L) := isKilling_of_period L ℂ hIndexJ
-  have k := P.defectIdeal (toFamily2 (L := G L) P.e P.f).toSubmodule (fun x a y b => LieSubalgebra.lie_mem (L := G L) _ a b) (e721402 (L := G L))
+  have k := P.defectIdeal (toFamily2 (L := G L) P.e P.f).toSubmodule (fun x a y b => LieSubalgebra.lie_mem (L := G L) _ a b) (generators_mem_toFamily2 (L := G L))
   refine eq_top_of_base_and_generator_mem (L := G L) (gen P (toFamily2 (L := G L) P.e P.f).normalizer.toSubmodule (fun x a y b => LieSubalgebra.lie_mem (L := G L) _ a b) fun σ i =>
     norm2 (L := G L) fun j => ⟨k σ i j, ?_⟩) x
   have s := (progression2 P cm (RingEquiv.refl ℂ)).1

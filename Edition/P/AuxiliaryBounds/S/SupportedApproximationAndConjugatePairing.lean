@@ -52,7 +52,7 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : Ext L)
 
 theorem exists_close_supported_approx (y : h.W.M.F) {ε : ℝ} (hε : 0 < ε) :
     ∃ (I : Finset CoordSlot) (y' : h.W.M.F), dist y y' < ε ∧ h.isFiniteBasic y' ∧
-      ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 h.W.F I) Unit (y'.step a) := by
+      ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted h.W.F I) Unit (y'.step a) := by
   classical
   have hD := Filtration2.dense_finite_valued (L := h.W.M.Sub Unit) (𝒟 := {S | h.W.Generated S})
     (SubmoduleModel.Generated.gen h.W.top_mem_basicSubs) (SubmoduleModel.Generated.bot Unit) (fun _ ha _ hb => SubmoduleModel.Generated.sup ha hb)
@@ -61,7 +61,7 @@ theorem exists_close_supported_approx (y : h.W.M.F) {ε : ℝ} (hε : 0 < ε) :
       exact ⟨b, hb, hd⟩)
   obtain ⟨y', ⟨hfin, hw⟩, hd⟩ := hD.exists_dist_lt y hε
   haveI := hfin.fintype
-  have hon : ∀ S : Set.range y'.step, ∃ I, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 h.W.F I) Unit S.1 := fun S => by
+  have hon : ∀ S : Set.range y'.step, ∃ I, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted h.W.F I) Unit S.1 := fun S => by
     obtain ⟨a, ha⟩ := S.2
     exact exists_finite_support_generated (W := h.W) (ha ▸ hw a)
   choose J hIndexJ using hon
@@ -72,8 +72,8 @@ theorem exists_close_supported_approx (y : h.W.M.F) {ε : ℝ} (hε : 0 < ε) :
 
 theorem conjugate_pairing_eq_of_supported
     (hip : ∀ (I J : Finset CoordSlot), Disjoint I J → ∀ (y u : h.W.M.F), h.isFiniteBasic y → h.isFiniteBasic u →
-      (∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 h.W.F I) Unit (y.step a)) →
-      (∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 h.W.F J) Unit (u.step a)) →
+      (∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted h.W.F I) Unit (y.step a)) →
+      (∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted h.W.F J) Unit (u.step a)) →
       ∑ᶠ σ : L ≃ₐ[ℚ] L, pairing2 y (h.galoisAction4 σ u) = Fintype.card h.D * y.mean2 * u.mean2)
     (p : h.W.M.F) (hp : GloballyFixed p) (y : h.W.M.F) :
     ∑ᶠ σ : L ≃ₐ[ℚ] L, pairing2 y (h.galoisAction4 σ p) = Fintype.card h.D * y.mean2 * p.mean2 := by
@@ -91,7 +91,7 @@ theorem conjugate_pairing_eq_of_supported
     obtain ⟨I, y', hyy', hyStep, hyBound⟩ := exists_close_supported_approx h y hε
     obtain ⟨J, q, hpq, hqStep, hQBound⟩ := exists_close_supported_approx h p hε
     obtain ⟨I', g, hdisj, -, hf, ho⟩ := AuxiliaryTheory.PartitionRenaming.exists_disjoint_support_renaming (I ∪ J)
-    have hStepMem : ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 h.W.F I') Unit ((g • q).step a) := fun a => by
+    have hStepMem : ∀ a, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted h.W.F I') Unit ((g • q).step a) := fun a => by
       rw [smul_step]
       exact SupportedApproximation.generated_app_of_maps_generators _ (fun S hS => move_mem_supported_steps hf ho hS)
         (SupportedApproximation.generated_mono2 (supported_steps_mono Finset.subset_union_right) (hQBound a))

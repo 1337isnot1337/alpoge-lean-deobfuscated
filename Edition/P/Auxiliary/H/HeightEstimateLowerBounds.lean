@@ -14,7 +14,7 @@ import P.Auxiliary.C.CoprimeBlockFixedPointApproximation
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 private theorem exists_secondErrorBound_small (n : ℕ) (c : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ r : ℕ, 0 < r ∧ secondErrorBound n r ≤ 1 ∧ c * secondErrorBound n r ≤ ε := by
@@ -160,4 +160,4 @@ theorem flat_univ_of_depth_pos (hn : 0 < R.n) {𝔭 : Place2} (h : 𝔭.withinBo
     Finset.sum_add_distrib]
 end HeightEstimateModel
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

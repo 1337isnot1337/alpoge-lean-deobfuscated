@@ -17,8 +17,8 @@ noncomputable section
 namespace AuxiliaryTheory
 open MetricCone FiniteRankModel
 
-theorem PartitionPath.Adapted2.eq_topPath_of_disjoint {x : PartitionPath CoordSlot} {I I' : Finset CoordSlot} (h : x.Adapted2 I) (h' : x.Adapted2 I')
-    (hd : Disjoint I I') : x = .topPath := by
+theorem PartitionPath.AdaptedTo.eq_topPath_of_disjoint {x : PartitionPath CoordSlot} {I I' : Finset CoordSlot} (h : x.AdaptedTo I) (h' : x.AdaptedTo I')
+    (hd : Disjoint I I') : x = .zeroPath := by
   funext t
   rw [PartitionPathRenaming.top_path_apply]
   split_ifs with ht
@@ -36,10 +36,10 @@ theorem PartitionPath.Adapted2.eq_topPath_of_disjoint {x : PartitionPath CoordSl
       simp [mixedSequence, Finset.disjoint_right.1 hd hn]
     exact (x t).iseqv.trans (h.pos t (not_le.1 ht) e₁) (h'.pos t (not_le.1 ht) e₂)
 
-theorem PartitionPath.agreeOn_path_ne_topPath {I : Finset CoordSlot} (hI : I.Nonempty) : PartitionPath.F (agreeOn I) ≠ .topPath := by
+theorem PartitionPath.agreeOn_path_ne_topPath {I : Finset CoordSlot} (hI : I.Nonempty) : PartitionPath.F (agreeOn I) ≠ .zeroPath := by
   intro h
   have e := congrFun h 1
-  norm_num [PartitionPath.topPath, PartitionPath.F] at e
+  norm_num [PartitionPath.zeroPath, PartitionPath.F] at e
   obtain ⟨n, hn⟩ := hI
   have two := SizedIndex.two_le n
   let ω : Config CoordSlot := fun k => ⟨0, by have := SizedIndex.two_le k; omega⟩
@@ -53,11 +53,11 @@ namespace PointModel
 variable (m : PointModel CoordSlot)
 
 abbrev cmFieldPropertiesProof (I : Finset CoordSlot) (ι : Type) [Fintype ι] : Set (m.M.Sub ι) :=
-  {S | SubmoduleModel.Generated (supportedSteps PartitionPath.ImportedChain m.F I) ι S}
+  {S | SubmoduleModel.Generated (supportedSteps PartitionPath.IsPosAdapted m.F I) ι S}
 abbrev top (I : Finset CoordSlot) : m.M.F := m.F (.F (agreeOn I))
 
 variable {I I' : Finset CoordSlot} {x x' : PartitionPath CoordSlot}
-theorem steps_generated_of_adapted (hx : x.ImportedChain) (h : x.Adapted2 I) : StepsIn (m.cmFieldPropertiesProof I) (m.F x) :=
+theorem steps_generated_of_adapted (hx : x.IsPosAdapted) (h : x.AdaptedTo I) : StepsIn (m.cmFieldPropertiesProof I) (m.F x) :=
   fun a => SubmoduleModel.Generated.gen ⟨x, a, hx, h, rfl⟩
 theorem top_steps_generated (I : Finset CoordSlot) : StepsIn (m.cmFieldPropertiesProof I) (m.top I) :=
   m.steps_generated_of_adapted (PartitionPath.admissible_F le_rfl) (PartitionPath.supported_F le_rfl)
@@ -65,10 +65,10 @@ theorem degree_top_eq_zero (I : Finset CoordSlot) : (m.top I).mean2 = 0 :=
   ((GaussianStepIntersections.normalized_model_identities m.mass chainClosure_importedChain m.normal).2.1 _ (PartitionPath.admissible_F le_rfl)).1
 theorem top_singleton_mass_eq_zero (hI : I.Nonempty) (a : ℝ) : (m.top I).extendedGroupLaw {a} = 0 :=
   m.rep.law_singleton_zero chainClosure_importedChain m.transform_limit_bound (PartitionPath.admissible_F le_rfl) (PartitionPath.agreeOn_path_ne_topPath hI) a
-theorem map_lift_topPath (I : Finset CoordSlot) (ϱ : ℝ≥0) : m.F (PartitionPath.topPath.lift ϱ I) = ϱ • m.top I := by
+theorem map_lift_topPath (I : Finset CoordSlot) (ϱ : ℝ≥0) : m.F (PartitionPath.zeroPath.lift ϱ I) = ϱ • m.top I := by
   rw [m.map_lift_eq_box chainClosure_importedChain.zero PartitionPath.topPath_adapted ϱ,
     (GaussianStepIntersections.normalized_model_identities m.mass chainClosure_importedChain m.normal).1, MetricCone.box_zero]
-theorem smul_top_box_lift (h : x.Adapted2 I) {ϱ : ℝ} (hGammaLe10 : 0 ≤ ϱ) (hc : (x.lift ϱ I).ImportedChain) (τ : ℝ≥0) :
+theorem smul_top_box_lift (h : x.AdaptedTo I) {ϱ : ℝ} (hGammaLe10 : 0 ≤ ϱ) (hc : (x.lift ϱ I).IsPosAdapted) (τ : ℝ≥0) :
     τ • m.top I ⊞₂ m.F (x.lift ϱ I) = m.F (x.lift (ϱ + τ) I) := by
   rw [← h.lift_lift ϱ τ]
   exact (m.map_lift_eq_box hc (h.lift hGammaLe10) τ).symm
@@ -83,13 +83,13 @@ omit [DecidableEq ρ] [Fintype κ] in
 theorem liftedPairValue_comm (ϱ secondWeight : ℝ) : m.liftedPairValue v y y' β I I' ϱ secondWeight = m.liftedPairValue v y' y β I' I secondWeight ϱ :=
   congrArg (fun z => integratedStepDimension v z β) (funext fun _ => MetricCone.box_comm _ _)
 
-variable {v y y'} (hWitness : HasStandardBasisColumns v) (hd : Disjoint I I') (hy : ∀ i, (y i).Adapted2 I) (hy' : ∀ i, (y' i).Adapted2 I')
-  {threshold12 : ℝ} (h₀ : 0 ≤ threshold12) (ch : ∀ ϱ ≥ threshold12, ∀ i, ((y i).lift ϱ I).ImportedChain) (ch' : ∀ ϱ ≥ threshold12, ∀ i, ((y' i).lift ϱ I').ImportedChain)
+variable {v y y'} (hWitness : HasStandardBasisColumns v) (hd : Disjoint I I') (hy : ∀ i, (y i).AdaptedTo I) (hy' : ∀ i, (y' i).AdaptedTo I')
+  {threshold12 : ℝ} (h₀ : 0 ≤ threshold12) (ch : ∀ ϱ ≥ threshold12, ∀ i, ((y i).lift ϱ I).IsPosAdapted) (ch' : ∀ ϱ ≥ threshold12, ∀ i, ((y' i).lift ϱ I').IsPosAdapted)
 include hd hy hy' h₀ ch ch'
 
 omit [DecidableEq ρ] in
 theorem liftedPairValue_diag_eq_scheme {ϱ : ℝ} (hGammaLe10 : threshold12 ≤ ϱ) : m.liftedPairValue v y y' β I I' ϱ ϱ =
-    integratedColumnDimension m.F ((⟨v, fun i => (y i).add (y' i), β⟩ : Scheme2 CoordSlot ρ κ).mapPaths (PartitionPath.lift ϱ (I ∪ I'))) := by
+    integratedColumnDimension m.F ((⟨v, fun i => (y i).add (y' i), β⟩ : PathScheme CoordSlot ρ κ).mapPaths (PartitionPath.lift ϱ (I ∪ I'))) := by
   have hRhoNonneg := h₀.trans hGammaLe10
   rw [liftedPairValue, integrated_column_dimension_eq_integral]
   refine congrArg (fun z => integratedStepDimension v z β) (funext fun i => ?_)
@@ -149,18 +149,18 @@ variable {m} {ϱ : ℝ≥0} {η : ℝ} (B : IndependentTransfer (m.cmFieldProper
 
 open Classical in
 def approx (x : PartitionPath CoordSlot) : B.N.F :=
-  if x = .topPath then 0 else if x.Adapted2 I then B.G (m.F (x.lift ϱ I)) else B.G' (m.F (x.lift ϱ I'))
+  if x = .zeroPath then 0 else if x.AdaptedTo I then B.G (m.F (x.lift ϱ I)) else B.G' (m.F (x.lift ϱ I'))
 
-theorem zero_approximation : approx B .topPath = 0 := by
+theorem zero_approximation : approx B .zeroPath = 0 := by
   simp [approx]
 
-theorem approx_steps_left (h : x.Adapted2 I) (hc : (x.lift ϱ I).ImportedChain) : StepsIn B.𝒱 (approx B x) := by
+theorem approx_steps_left (h : x.AdaptedTo I) (hc : (x.lift ϱ I).IsPosAdapted) : StepsIn B.𝒱 (approx B x) := by
   unfold approx
   split_ifs
   · exact StepsIn.topPath B.closed
   · exact B.steps _ (m.steps_generated_of_adapted hc (h.lift ϱ.2))
 
-theorem approx_steps_right (hd : Disjoint I I') (h : x.Adapted2 I') (hc : (x.lift ϱ I').ImportedChain) :
+theorem approx_steps_right (hd : Disjoint I I') (h : x.AdaptedTo I') (hc : (x.lift ϱ I').IsPosAdapted) :
     StepsIn B.targetSteps2 (approx B x) := by
   unfold approx
   split_ifs with h0 h1
@@ -170,18 +170,18 @@ theorem approx_steps_right (hd : Disjoint I I') (h : x.Adapted2 I') (hc : (x.lif
 
 open Classical in
 theorem dist_approx_pair_le (x : PartitionPath CoordSlot) :
-    dist (approx B x) (B.G (m.F ((if x.Adapted2 I then x else .topPath).lift ϱ I)) ⊞₂
-      B.G' (m.F ((if x.Adapted2 I then .topPath else x).lift ϱ I'))) ≤ 2 * η := by
+    dist (approx B x) (B.G (m.F ((if x.AdaptedTo I then x else .zeroPath).lift ϱ I)) ⊞₂
+      B.G' (m.F ((if x.AdaptedTo I then .zeroPath else x).lift ϱ I'))) ≤ 2 * η := by
   have hEtaNonneg : 0 ≤ η := (dist_nonneg).trans B.small
   unfold approx
-  by_cases h0 : x = .topPath
+  by_cases h0 : x = .zeroPath
   ·
     subst h0
     simp only [ite_self, m.map_lift_topPath]
     have := MetricCone.dist_box_eq_of_compatible (0 : B.N.F) 0 (B.G (ϱ • m.top I)) (B.G' (ϱ • m.top I'))
     rw [MetricCone.box_zero, dist_comm 0 (B.G _), dist_comm 0 (B.G' _)] at this
     exact this.trans ((add_le_add B.small B.target_small).trans_eq (two_mul η).symm)
-  · by_cases h : x.Adapted2 I
+  · by_cases h : x.AdaptedTo I
     · simp only [h0, h, ite_false, ite_true, m.map_lift_topPath, MetricCone.dist_self_box]
       linarith [B.target_small]
     · simp only [h0, h, ite_false, m.map_lift_topPath, MetricCone.box_comm (B.G _), MetricCone.dist_self_box]
@@ -189,19 +189,19 @@ theorem dist_approx_pair_le (x : PartitionPath CoordSlot) :
 
 theorem tendstoFunctional.tendsto_approx_scheme_value {J : Functional CoordSlot} (hIndexJ : m.tendstoFunctional J) (hd : Disjoint I I')
     (B : ∀ n : ℕ, IndependentTransfer (m.cmFieldPropertiesProof I) (m.cmFieldPropertiesProof I') (m.top I) (m.top I') n (1 / (n + 1)))
-    {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : Scheme2 CoordSlot ρ κ)
-    (hs : s.IsStandard fun x => x.Adapted2 I ∨ x.Adapted2 I') :
+    {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : PathScheme CoordSlot ρ κ)
+    (hs : s.IsStandard fun x => x.AdaptedTo I ∨ x.AdaptedTo I') :
     Tendsto (fun n => integratedColumnDimension (approx (B n)) s) atTop (𝓝 (J s)) := by
   classical
   obtain ⟨hx, hWitness⟩ := hs
-  let y : κ → PartitionPath CoordSlot := fun i => if (s.x i).Adapted2 I then s.x i else .topPath
-  let y' : κ → PartitionPath CoordSlot := fun i => if (s.x i).Adapted2 I then .topPath else s.x i
-  have hy : ∀ i, (y i).Adapted2 I := fun i => by
-    by_cases h : (s.x i).Adapted2 I <;> simp [y, h, PartitionPath.topPath_adapted]
-  have hy' : ∀ i, (y' i).Adapted2 I' := fun i => by
-    by_cases h : (s.x i).Adapted2 I <;> simp [y', h, PartitionPath.topPath_adapted, (hx i).resolve_left]
+  let y : κ → PartitionPath CoordSlot := fun i => if (s.x i).AdaptedTo I then s.x i else .zeroPath
+  let y' : κ → PartitionPath CoordSlot := fun i => if (s.x i).AdaptedTo I then .zeroPath else s.x i
+  have hy : ∀ i, (y i).AdaptedTo I := fun i => by
+    by_cases h : (s.x i).AdaptedTo I <;> simp [y, h, PartitionPath.topPath_adapted]
+  have hy' : ∀ i, (y' i).AdaptedTo I' := fun i => by
+    by_cases h : (s.x i).AdaptedTo I <;> simp [y', h, PartitionPath.topPath_adapted, (hx i).resolve_left]
   have hsum : ∀ i, (y i).add (y' i) = s.x i := fun i => by
-    by_cases h : (s.x i).Adapted2 I <;> simp [y, y', h, PartitionPath.add_zero2, PartitionPath.add_comm' PartitionPath.topPath]
+    by_cases h : (s.x i).AdaptedTo I <;> simp [y, y', h, PartitionPath.add_zero2, PartitionPath.add_comm' PartitionPath.zeroPath]
   obtain ⟨a, ha⟩ := eventually_atTop.1 ((eventually_all.2 fun i => (hy i).eventually_admissible_lift).and
     ((eventually_all.2 fun i => (hy' i).eventually_admissible_lift).and (eventually_ge_atTop 0)))
   have h₀ := (ha a le_rfl).2.2

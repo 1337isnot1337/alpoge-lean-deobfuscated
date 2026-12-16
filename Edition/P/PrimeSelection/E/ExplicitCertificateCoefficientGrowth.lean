@@ -56,7 +56,7 @@ theorem certificate_degree_le_two_pow {l : ℕ} (hl : 16 ≤ l) : certificateDeg
   have : 2 * m ≤ l * m := Nat.mul_le_mul_right m (by omega)
   nlinarith
 
-theorem quadratic_base_le_power {d P : ℕ} (hP : 2 ≤ P) (hd : d + 1 ≤ P) :
+theorem required_degree_transfer_bound_le_two_pow {d P : ℕ} (hP : 2 ≤ P) (hd : d + 1 ≤ P) :
     ArithBounds.IntegralCoordinateTransfer.transferBound (HeightElimination.requiredDegree d (88 * P) 4 (800 *
         P) (certificateDepth (800 * P)) (certificateDegreeAtLevel (800 * P))) ≤
       2 ^ (2 ^ 17 * (P * (certificateDepth (800 * P) + 1))) := by
@@ -143,7 +143,7 @@ theorem explicit_coefficient_bound : HeightConductorCoefficientBound := by
   have el : HeightElimination.certificateScaleIndex 4 d t = 800 * P := by rw [HeightElimination.certificateScaleIndex, hPEq]; ring
   have hDegParamEq : HeightElimination.exponentR d t = 88 * P := by rw [HeightElimination.exponentR, hPEq]; ring
   have hd : 2 * (d + 1) ≤ P := hPEq ▸ (mul_comm _ _).trans_le (Nat.mul_le_mul Nat.lt_two_pow_self (by omega))
-  have hk := quadratic_base_le_power (d := d) (P := P) (by omega) (by omega)
+  have hk := required_degree_transfer_bound_le_two_pow (d := d) (P := P) (by omega) (by omega)
   obtain ⟨-, hn⟩ := certificate_depth_bounds (show 16 ≤ 800 * P by omega)
   have ha : (17 + 3 * (88 * P) ^ 2) * d ≤ 2 ^ 15 * P ^ 3 := by
     have : 1 ≤ P ^ 2 := Nat.one_le_pow _ _ (by omega)

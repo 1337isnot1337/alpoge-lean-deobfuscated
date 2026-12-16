@@ -109,9 +109,9 @@ theorem exists_level_downward_closed_model (hFrame28 : ExistsMaximalLogJacobian)
       x := x
       x_zero := Subtype.ext rfl
       x_ne := hXNe
-      auxProof := by convert hadj
+      coordinatesGenerateField := by convert hadj
       n := p
-      shiftDerivation := b
+      basisOfQDerivations := b
       r := 1
       g := fun _ => 1
       deg := fun _ => 0

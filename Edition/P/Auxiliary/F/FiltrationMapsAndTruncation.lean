@@ -1,7 +1,7 @@
 /- Reading edition
-Proves contraction and limit properties of monotone lattice maps on filtrations, distance
-bounds for comparable and truncated bounded filtrations, and a Gram inequality for
-indicator filtrations.
+Proves rel contraction and limit preservation for monotone maps contracting
+valuation increments, bounds for comparable, bounded, or truncated filtrations,
+and step-indicator pairing rigidity via centered integrals and left-continuity.
 -/
 
 module
@@ -22,14 +22,14 @@ open MetricCone ValuedLattice
 variable {L L' : Type*} [CompleteValuedLattice L] [CompleteValuedLattice L']
 
 theorem rel_map_le2 {f : L → L'} (hf : Monotone f)
-    (distBound2 : ∀ a b, b ≤ a → val (f a) - val (f b) ≤ val a - val b) (a b : L) : rel (f a) (f b) ≤ rel a b := by
-  have h₁ := distBound2 a (a ⊓ b) inf_le_left
+    (hValDiffLe : ∀ a b, b ≤ a → val (f a) - val (f b) ≤ val a - val b) (a b : L) : rel (f a) (f b) ≤ rel a b := by
+  have h₁ := hValDiffLe a (a ⊓ b) inf_le_left
   have h₂ := val_mono (hf.map_inf_le a b)
   rw [rel, rel]
   linarith
 
 theorem map_step_le_of_tendsto {f : L → L'} (hf : Monotone f)
-    (distBound2 : ∀ a b, b ≤ a → val (f a) - val (f b) ≤ val a - val b) {α : Type*} {l : Filter α} [l.NeBot]
+    (hValDiffLe : ∀ a b, b ≤ a → val (f a) - val (f b) ≤ val a - val b) {α : Type*} {l : Filter α} [l.NeBot]
     {x : α → Filtration2 L} {y : α → Filtration2 L'} {x₀ : Filtration2 L} {y₀ : Filtration2 L'} (hx : Tendsto x l (𝓝 x₀)) (hy : Tendsto y l (𝓝 y₀))
     (h : ∀ n a, f ((x n).step a) ≤ (y n).step a) (a : ℝ) : f (x₀.step a) ≤ y₀.step a := by
   rw [y₀.left a]
@@ -38,7 +38,7 @@ theorem map_step_le_of_tendsto {f : L → L'} (hf : Monotone f)
   have bound : ∀ n, r ^ 2 * rel (f (x₀.step a)) (y₀.step (a - r - r)) ≤ dist x₀ (x n) ^ 2 + dist (y n) y₀ ^ 2 := by
     intro n
     have h₁ := rel_triangle (f (x₀.step a)) (f ((x n).step (a - r))) (y₀.step (a - r - r))
-    have h₂ := rel_map_le2 hf distBound2 (x₀.step a) ((x n).step (a - r))
+    have h₂ := rel_map_le2 hf hValDiffLe (x₀.step a) ((x n).step (a - r))
     have h₃ := rel_mono_left (h n (a - r)) (y₀.step (a - r - r))
     have h₄ := mul_le_mul_of_nonneg_left (h₁.trans (add_le_add h₂ h₃)) (sq_nonneg r)
     linarith [sq_mul_rel_le_dist_sq x₀ (x n) a hr, sq_mul_rel_le_dist_sq (y n) y₀ (a - r) hr]
@@ -48,9 +48,9 @@ theorem map_step_le_of_tendsto {f : L → L'} (hf : Monotone f)
   exact nonpos_of_mul_nonpos_right this (by positivity)
 
 theorem dist_sq_le_of_step_le {x y : Filtration2 L} {R : ℝ} (hx : SupportedIn x R) (hy : SupportedIn y R)
-    (h : ∀ a, x.step a ≤ y.step a) : dist x y ^ 2 ≤ 2 * R * (y.mean2 - x.mean2) := by
-  have e : ∫ p, |p.1 - p.2| ∂jointMeasure x y = y.mean2 - x.mean2 := by
-    rw [degree_eq_integral_fst x y, degree_eq_integral_snd x y, ← integral_sub (integrable_snd x y) (integrable_fst x y)]
+    (h : ∀ a, x.step a ≤ y.step a) : dist x y ^ 2 ≤ 2 * R * (y.firstMoment - x.firstMoment) := by
+  have e : ∫ p, |p.1 - p.2| ∂jointMeasure x y = y.firstMoment - x.firstMoment := by
+    rw [firstMoment_eq_integral_fst x y, firstMoment_eq_integral_snd x y, ← integral_sub (integrable_snd x y) (integrable_fst x y)]
     refine integral_congr_ae ((ae_fst_le_snd h).mono fun p hp => ?_)
     simp only [abs_sub_comm p.1, abs_of_nonneg (sub_nonneg.2 hp)]
   exact e ▸ (dist_sq_and_norm_sq_sub_le hx hy).1
@@ -77,18 +77,18 @@ theorem SupportedIn.normFromZero_le_mul_sqrt_mass {x : Filtration2 L} {R : ℝ} 
   exact norm_sq_le_of_step_bounds (h.low _ le_rfl) h.high
 
 theorem gram_indicator_le_sum {J : Type*} (s : Finset J) {V y : Filtration2 L} {z : J → Filtration2 L}
-    (pos : ∀ a, ∑ j ∈ s, pairing2 (indicator2 (V.step a)) (z j) ≤ pairing2 (indicator2 (V.step a)) y) (hm : y.mean2 = ∑ j ∈ s, (z j).mean2)
+    (pos : ∀ a, ∑ j ∈ s, pairing2 (indicator2 (V.step a)) (z j) ≤ pairing2 (indicator2 (V.step a)) y) (hm : y.firstMoment = ∑ j ∈ s, (z j).firstMoment)
     (h : pairing2 V y ≤ ∑ j ∈ s, pairing2 V (z j)) (a : ℝ) : pairing2 (indicator2 (V.step a)) y ≤ ∑ j ∈ s, pairing2 (indicator2 (V.step a)) (z j) := by
-  obtain ⟨toLayout, hLayoutSpec⟩ : ∃ toLayout : Filtration2 L → ℝ → ℝ,
-      ∀ w b, toLayout w b = pairing2 (indicator2 (V.step b)) w - if b ≤ 0 then w.mean2 else 0 := ⟨_, fun _ _ => rfl⟩
+  obtain ⟨centeredPairing, hCenteredPairing⟩ : ∃ centeredPairing : Filtration2 L → ℝ → ℝ,
+      ∀ w b, centeredPairing w b = pairing2 (indicator2 (V.step b)) w - if b ≤ 0 then w.firstMoment else 0 := ⟨_, fun _ _ => rfl⟩
   obtain ⟨ε, hε⟩ : ∃ ε : ℝ → ℝ, ∀ b, ε b = pairing2 (indicator2 (V.step b)) y - ∑ j ∈ s, pairing2 (indicator2 (V.step b)) (z j) :=
     ⟨_, fun _ => rfl⟩
-  have int : ∀ w, Integrable (toLayout w) := fun w => funext (hLayoutSpec w) ▸ integrable_centered_inner_step V w
-  have eq : ∀ w, ∫ b, toLayout w b = pairing2 V w := fun w => by simp only [hLayoutSpec, ← inner_eq_integral_centered_step]
-  have split : ε = fun b => toLayout y b - ∑ j ∈ s, toLayout (z j) b := funext fun b => by
-    simp only [hε, hLayoutSpec, hm, Finset.sum_sub_distrib]
+  have int : ∀ w, Integrable (centeredPairing w) := fun w => funext (hCenteredPairing w) ▸ integrable_centered_inner_step V w
+  have eq : ∀ w, ∫ b, centeredPairing w b = pairing2 V w := fun w => by simp only [hCenteredPairing, ← inner_eq_integral_centered_step]
+  have split : ε = fun b => centeredPairing y b - ∑ j ∈ s, centeredPairing (z j) b := funext fun b => by
+    simp only [hε, hCenteredPairing, hm, Finset.sum_sub_distrib]
     split_ifs <;> simp
-  have hSumIntegrable : Integrable fun b => ∑ j ∈ s, toLayout (z j) b := integrable_finsetSum s fun j _ => int _
+  have hSumIntegrable : Integrable fun b => ∑ j ∈ s, centeredPairing (z j) b := integrable_finsetSum s fun j _ => int _
   have hEpsIntegrable : Integrable ε := split ▸ (int y).sub hSumIntegrable
   have nonneg : 0 ≤ ε := fun b => hε b ▸ sub_nonneg.2 (pos b)
   have zero : ∫ b, ε b = 0 := by

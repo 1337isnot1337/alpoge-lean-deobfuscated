@@ -16,7 +16,7 @@ namespace PureShimura2.hDivMulLe.Ab
 open Matrix Complex PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn FrameworkConditions HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix)
-open Siegel2 (CoordinateFamily MatrixFamily FrobeniusData)
+open Siegel2 (CoordinateFamily MatrixFamily EventuallyOnPositiveMultiples)
 open NormedSpace (exp)
 
 theorem eval_le_pow (P : Polynomial ℕ) : ∃ c, ∀ t, P.eval t ≤ (t + 2) ^ c := by
@@ -35,7 +35,7 @@ theorem budget {x y z t e c c' : ℕ} (a : x ≤ (t + 2) ^ e) (b : y ≤ (t + 2)
   have : 1 ≤ (t + 2) ^ e := Nat.one_le_pow _ _ (by omega)
   have : x + y + z + 2 ≤ (t + 2) ^ (e + 2) := by rw [pow_add]; nlinarith [Nat.zero_le ((t + 2) ^ e * t ^ 2), Nat.mul_le_mul_right t this]
   exact_mod_cast (Nat.pow_le_pow_left this c).trans ((pow_mul _ _ _).symm.trans_le (Nat.pow_le_pow_right (by omega) l))
-theorem and8 {P Q : ℕ → Prop} (a : FrobeniusData P) (b : FrobeniusData Q) : FrobeniusData fun M => P M ∧ Q M :=
+theorem and8 {P Q : ℕ → Prop} (a : EventuallyOnPositiveMultiples P) (b : EventuallyOnPositiveMultiples Q) : EventuallyOnPositiveMultiples fun M => P M ∧ Q M :=
   let ⟨_, p, a⟩ := a; let ⟨_, q, b⟩ := b
   ⟨_, mul_pos p q, fun M m d => ⟨a M m ((dvd_mul_right _ _).trans d), b M m ((dvd_mul_left _ _).trans d)⟩⟩
 section

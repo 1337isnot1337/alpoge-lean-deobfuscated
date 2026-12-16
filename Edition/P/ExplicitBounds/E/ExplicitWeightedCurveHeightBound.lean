@@ -22,7 +22,7 @@ open ArithmeticCore ArithmeticCore.D
 theorem bound_of_prime_selection {boundFn2 : ℕ → ℕ → ℕ → ℕ} (hF : LargeHeightReductionStatement boundFn2) (hA :
     SingleWittWitnessStatement)
     (hP : ProductWittWitnessStatement) {a N d J₀ Q : ℕ}
-    (hO : NumberFieldPrimeSelectionBound d (Fin 5) (Fin 2) 2 1 (curveSelectionDegreeBound a N d) J₀ Q) :
+    (hO : NumberFieldPrimeSelectionVanishing d (Fin 5) (Fin 2) 2 1 (curveSelectionDegreeBound a N d) J₀ Q) :
     weightedCurveHeightBound a N d ((boundFn2 a N d * (J₀ + Q + 1) : ℕ) : ℝ) := by
   intro F _ _ hd G α β lam hD s t hst
   by_contra hlt
@@ -58,7 +58,7 @@ theorem coordinate_update_gram_bound_of_vanishing {B growthBound2 : ℕ → ℕ}
   have hDegreeData := D.five_mul_degree_le_selection_size a N d
   generalize hk : curveSelectionDegreeBound a N d = k at h5 hDegreeData
   have hKLeBound : k ≤ growthBound2 k := le_trans (by nlinarith) (hO.1 k)
-  have hc : NumberFieldPrimeSelectionBound d (Fin 5) (Fin 2) 2 1 k (B (growthBound2 k)) ((B (growthBound2 k) + 1) * growthBound2 k) :=
+  have hc : NumberFieldPrimeSelectionVanishing d (Fin 5) (Fin 2) 2 1 k (B (growthBound2 k)) ((B (growthBound2 k) + 1) * growthBound2 k) :=
     hO.2 d (Fin 5) (Fin 2) 2 1 k _ _ (by simp; omega) (by simp; omega) (by omega) (by norm_num)
       (by omega) (by omega)
       (hB _ _ _ _ _ _ (by simp; omega) (by simp; omega) (by simp; omega) (by norm_num) (by omega)
@@ -76,7 +76,7 @@ def explicitCurveHeightBound : ℕ → ℕ → ℕ → ℕ := curveHeightBoundFr
 
 theorem coordinate_update_gram_bound : WeightedCurveHeightBoundFamily explicitCurveHeightBound :=
   coordinate_update_gram_bound_of_vanishing uniformIntegerVanishing_selectionBound
-      IntegralCoordinateTransfer.code_size_satisfies_reduction large_height_integral_reduction
+      IntegralCoordinateTransfer.transferBound_satisfies_vanishing_reduction large_height_integral_reduction
     single_witt_witness combine_witt_witnesses
 
 theorem auxiliary_arithmetic_input : weightedCurveHeightBoundExists :=

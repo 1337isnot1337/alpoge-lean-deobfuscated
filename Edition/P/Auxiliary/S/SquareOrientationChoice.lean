@@ -1,7 +1,7 @@
 /- Reading edition
-Defines row profiles and an orientation choice minimizing a quadratic potential, proving
-via a numeric inequality that the chosen potential over 1279 is bounded by squared counts
-over 640 plus a trimmed error.
+Defines rowProfile and opt minimizing endpointCutWeight. Under μ.2 true + J = 8q, μ.2
+false = 3q + 5J + 5f (J ≤ q = quarterMin) and δ > 0, a 316-to-4 bound gives
+endpointCutWeight/1279 ≤ (1+δ)(∑(μ.1.1^2+μ.1.2^2)/640 + card TaggedIndex) + (1+δ⁻¹)∑f^2.
 -/
 
 module
@@ -20,41 +20,41 @@ open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
-variable {D depth4 : Type} [Fintype D] [Fintype depth4]
+variable {D ExtraLabel : Type} [Fintype D] [Fintype ExtraLabel]
 
-def permuteTaggedIndex (b : Bool) (p : Fin 5) (g : TaggedIndex D depth4) : TaggedIndex D depth4 :=
+def permuteTaggedIndex (b : Bool) (p : Fin 5) (g : TaggedIndex D ExtraLabel) : TaggedIndex D ExtraLabel :=
   let x := (g.1, g.2.2.1, g.2.1, g.2.2.2)
   let y := (g.2.2.1, g.2.1, g.1, g.2.2.2)
   cond b (![y, g, y, y, x] p) g
-lemma reorient_involutive (b p) : Function.Involutive (permuteTaggedIndex (D := D) (depth4 := depth4) b p) := fun g => by
+lemma reorient_involutive (b p) : Function.Involutive (permuteTaggedIndex (D := D) (ExtraLabel := ExtraLabel) b p) := fun g => by
   cases b <;> fin_cases p <;> rfl
 def sd (b : Bool) : Fin 5 → Bool × Bool := ![(false, false), (true, !b), (false, true), (false, true), (true, false)]
 abbrev rowProfile := (ℕ × ℕ) × (Bool → ℕ)
 def quarterMin (s : ℕ × ℕ) := min s.1 s.2 / 4
 def routedValue (b : Bool) (s : rowProfile) : Fin 5 → ℕ := ![quarterMin s.1 * 4, quarterMin s.1 * 4, s.2 (!b),
     s.1.1 - quarterMin s.1 * 4, s.1.2 - quarterMin s.1 * 4]
-def crossSideTotal (μ : TaggedIndex D depth4 → rowProfile) (b : Bool) (g : TaggedIndex D depth4) : ℝ :=
+def crossSideTotal (μ : TaggedIndex D ExtraLabel → rowProfile) (b : Bool) (g : TaggedIndex D ExtraLabel) : ℝ :=
   ∑ p, ((if (sd b p).1 = (sd b p).2 then 0 else routedValue b (μ (permuteTaggedIndex b p g)) p : ℕ) : ℝ)
-def endpointCutWeight (μ : TaggedIndex D depth4 → rowProfile) (b : Bool) : ℝ := ∑ g, crossSideTotal μ b g ^ 2
-def opt (μ : TaggedIndex D depth4 → rowProfile) : Bool := decide (endpointCutWeight μ true < endpointCutWeight μ false)
+def endpointCutWeight (μ : TaggedIndex D ExtraLabel → rowProfile) (b : Bool) : ℝ := ∑ g, crossSideTotal μ b g ^ 2
+def opt (μ : TaggedIndex D ExtraLabel → rowProfile) : Bool := decide (endpointCutWeight μ true < endpointCutWeight μ false)
 lemma quarterMin_mul_le (s : ℕ × ℕ) : quarterMin s * 4 ≤ min s.1 s.2 := Nat.div_mul_le_self ..
-lemma opt_le (μ : TaggedIndex D depth4 → rowProfile) (b : Bool) : endpointCutWeight μ (opt μ) ≤ endpointCutWeight μ b := by
+lemma opt_le (μ : TaggedIndex D ExtraLabel → rowProfile) (b : Bool) : endpointCutWeight μ (opt μ) ≤ endpointCutWeight μ b := by
   by_cases h : endpointCutWeight μ true < endpointCutWeight μ false <;> cases b <;> simp only [opt, h,
       decide_true, decide_false] <;> linarith
 
-lemma quadratic_budget_ineq {c J w s : ℝ} (hIndexJ : 0 ≤ J) (hc : J ≤ c) (hw : 0 ≤ w) (hs : 0 ≤ s) (h : s ≤ 4 ∨ w ≤ 4) :
+lemma quadratic_budget_ineq {c J w s : ℝ} (hJNonneg : 0 ≤ J) (hc : J ≤ c) (hw : 0 ≤ w) (hs : 0 ≤ s) (h : s ≤ 4 ∨ w ≤ 4) :
     316 * (8 * c - J + w + s) ^ 2 + 17 / 2 * ((4 * c) ^ 2 + (3 * c + 5 * J) ^ 2 + 16 * (w ^ 2 + s ^ 2)) ≤
       1279 / 2 * ((4 * c + w) ^ 2 + (4 * c + s) ^ 2) + 10240 := by
   have h0 : 0 ≤ c := by linarith
   have a1 : (8 * c - J + w + s) ^ 2 ≤ (8 * c + w + s) ^ 2 - 12 * c * J := by
-    nlinarith [mul_nonneg hIndexJ (by linarith : 0 ≤ 4 * c + 2 * (w + s) - J)]
+    nlinarith [mul_nonneg hJNonneg (by linarith : 0 ≤ 4 * c + 2 * (w + s) - J)]
   have a2 : (3 * c + 5 * J) ^ 2 ≤ 12 * c ^ 2 + 64 * c * J := by
-    nlinarith [mul_nonneg hIndexJ (sub_nonneg.2 hc), mul_nonneg hIndexJ h0]
+    nlinarith [mul_nonneg hJNonneg (sub_nonneg.2 hc), mul_nonneg hJNonneg h0]
   have a3 : 2 * (w * s) ≤ (w ^ 2 + s ^ 2) / 2 + 32 := by
     rcases h with h | h <;> nlinarith [sq_nonneg (w - 2 * s), sq_nonneg (s - 2 * w)]
-  nlinarith [mul_nonneg h0 hIndexJ, mul_nonneg h0 hw, mul_nonneg h0 hs, sq_nonneg w, sq_nonneg s, sq_nonneg c]
+  nlinarith [mul_nonneg h0 hJNonneg, mul_nonneg h0 hw, mul_nonneg h0 hs, sq_nonneg w, sq_nonneg s, sq_nonneg c]
 
-lemma potential_true_le (μ : TaggedIndex D depth4 → rowProfile) : 4 * endpointCutWeight μ true ≤ ∑ g,
+lemma potential_true_le (μ : TaggedIndex D ExtraLabel → rowProfile) : 4 * endpointCutWeight μ true ≤ ∑ g,
     17 / 2 * ((routedValue true (μ g) 1 : ℝ) ^ 2 +
     ((routedValue true (μ g) 2 : ℝ) ^ 2 + 16 * (routedValue true (μ g) 3 : ℝ) ^ 2) + 16 * (routedValue true (μ g) 4 : ℝ) ^ 2) := by
   rw [← mul_sum, sum_add_distrib, sum_add_distrib, ← (reorient_involutive true 2).bijective.sum_comp (fun g => _ + _),
@@ -66,16 +66,16 @@ lemma potential_true_le (μ : TaggedIndex D depth4 → rowProfile) : 4 * endpoin
   nlinarith [sq_nonneg (x - y), sq_nonneg (u - v),
     sq_nonneg (x - 16 * u), sq_nonneg (x - 16 * v), sq_nonneg (y - 16 * u), sq_nonneg (y - 16 * v)]
 
-lemma optimal_cost_le_sum_sq (μ : TaggedIndex D depth4 → rowProfile) (h : ∀ g, ∃ J : ℕ, J ≤ quarterMin (μ g).1 ∧
+lemma optimal_cost_le_sum_sq (μ : TaggedIndex D ExtraLabel → rowProfile) (h : ∀ g, ∃ J : ℕ, J ≤ quarterMin (μ g).1 ∧
     (μ g).2 true + J = 8 * quarterMin (μ g).1 ∧
     (μ g).2 false = 3 * quarterMin (μ g).1 + 5 * J) : endpointCutWeight μ (opt μ) / 1279 ≤
-      (∑ g, ((μ g).1.1 : ℝ) ^ 2 + ∑ g, ((μ g).1.2 : ℝ) ^ 2) / 640 + card (TaggedIndex D depth4) := by
+      (∑ g, ((μ g).1.1 : ℝ) ^ 2 + ∑ g, ((μ g).1.2 : ℝ) ^ 2) / 640 + card (TaggedIndex D ExtraLabel) := by
   have h2 : 316 * endpointCutWeight μ false + 4 * endpointCutWeight μ true ≤
       ∑ g, (1279 / 2 * (((μ g).1.1 : ℝ) ^ 2 + ((μ g).1.2 : ℝ) ^ 2) + 10240) := by
     refine (add_le_add_right (potential_true_le μ) _).trans ?_
     rw [endpointCutWeight, mul_sum, ← sum_add_distrib]
     refine sum_le_sum fun g _ => ?_
-    obtain ⟨J, hJBound8, hSum8, hProfileEq⟩ := h g
+    obtain ⟨J, hJLeQuarter, hSum8, hProfileEq⟩ := h g
     have hMuTrueEq : ((μ g).2 true : ℝ) = 8 * quarterMin (μ g).1 - J := by rw [eq_sub_iff_add_eq]; exact_mod_cast hSum8
     have hMinSpec := quarterMin_mul_le (μ g).1
     have hMinLtQuarterMulAdd : min _ _ < quarterMin (μ g).1 * 4 + 4 := Nat.lt_div_mul_add (by omega)
@@ -84,14 +84,14 @@ lemma optimal_cost_le_sum_sq (μ : TaggedIndex D depth4 → rowProfile) (h : ∀
     obtain ⟨w, rfl⟩ : ∃ w, a = c * 4 + w := ⟨a - c * 4, by omega⟩
     obtain ⟨s, rfl⟩ : ∃ w, b = c * 4 + w := ⟨b - c * 4, by omega⟩
     simp only [Nat.add_sub_cancel_left]; push_cast
-    linarith [quadratic_budget_ineq J.cast_nonneg (Nat.cast_le.2 hJBound8) w.cast_nonneg s.cast_nonneg (by norm_cast; omega)]
+    linarith [quadratic_budget_ineq J.cast_nonneg (Nat.cast_le.2 hJLeQuarter) w.cast_nonneg s.cast_nonneg (by norm_cast; omega)]
   simp only [sum_add_distrib, ← mul_sum, sum_const, card_univ, nsmul_eq_mul] at h2
-  have : (0 : ℝ) ≤ card (TaggedIndex D depth4) := by positivity
+  have : (0 : ℝ) ≤ card (TaggedIndex D ExtraLabel) := by positivity
   linarith [opt_le μ false, opt_le μ true]
 
 def trimProfile (s : rowProfile) (f : ℕ) : rowProfile := (s.1, fun row => cond row (s.2 true) (s.2 false - 5 * f))
 
-lemma rowWeight_le_trim (μ : TaggedIndex D depth4 → rowProfile) (f : TaggedIndex D depth4 → ℕ) (b g) :
+lemma rowWeight_le_trim (μ : TaggedIndex D ExtraLabel → rowProfile) (f : TaggedIndex D ExtraLabel → ℕ) (b g) :
     crossSideTotal μ b g ≤ crossSideTotal (fun g => trimProfile (μ g) (f g)) b g + 5 * f (permuteTaggedIndex b 2 g) := by
   unfold crossSideTotal
   norm_cast
@@ -100,15 +100,15 @@ lemma sq_add_le_weighted {δ a b : ℝ} (hδ : 0 < δ) : (a + b) ^ 2 ≤ (1 + δ
   have := mul_nonneg (inv_pos.2 hδ).le (sq_nonneg (δ * a - b))
   have e : δ⁻¹ * (δ * a - b) ^ 2 = δ * a ^ 2 - 2 * a * b + δ⁻¹ * b ^ 2 := by field_simp; ring
   linarith
-lemma opt_potential_le {δ : ℝ} (hδ : 0 < δ) (μ : TaggedIndex D depth4 → rowProfile) (f : TaggedIndex D depth4 → ℕ)
+lemma opt_potential_le {δ : ℝ} (hδ : 0 < δ) (μ : TaggedIndex D ExtraLabel → rowProfile) (f : TaggedIndex D ExtraLabel → ℕ)
     (h : ∀ g, ∃ J : ℕ, J ≤ quarterMin (μ g).1 ∧ (μ g).2 true + J = 8 * quarterMin (μ g).1 ∧
       (μ g).2 false = 3 * quarterMin (μ g).1 + 5 * J + 5 * f g) : endpointCutWeight μ (opt μ) / 1279 ≤
-      (1 + δ) * ((∑ g, ((μ g).1.1 : ℝ) ^ 2 + ∑ g, ((μ g).1.2 : ℝ) ^ 2) / 640 + card (TaggedIndex D depth4)) +
+      (1 + δ) * ((∑ g, ((μ g).1.1 : ℝ) ^ 2 + ∑ g, ((μ g).1.2 : ℝ) ^ 2) / 640 + card (TaggedIndex D ExtraLabel)) +
         (1 + δ⁻¹) * ∑ g, (f g : ℝ) ^ 2 := by
-  obtain ⟨μ', hμ'⟩ : ∃ μ' : TaggedIndex D depth4 → rowProfile, μ' = fun g => trimProfile (μ g) (f g) := ⟨_, rfl⟩
+  obtain ⟨μ', hμ'⟩ : ∃ μ' : TaggedIndex D ExtraLabel → rowProfile, μ' = fun g => trimProfile (μ g) (f g) := ⟨_, rfl⟩
   have h1 := optimal_cost_le_sum_sq μ' fun g => by
-    obtain ⟨J, hJBound8, hSum8, hProfileEq⟩ := h g
-    exact ⟨J, by simpa [hμ', trimProfile] using hJBound8, by simpa [hμ', trimProfile] using hSum8, by simp [hμ', trimProfile, hProfileEq]⟩
+    obtain ⟨J, hJLeQuarter, hSum8, hProfileEq⟩ := h g
+    exact ⟨J, by simpa [hμ', trimProfile] using hJLeQuarter, by simpa [hμ', trimProfile] using hSum8, by simp [hμ', trimProfile, hProfileEq]⟩
   have h2 : endpointCutWeight μ (opt μ') ≤ (1 + δ) * endpointCutWeight μ' (opt μ') + (1 + δ⁻¹) * (25 * ∑ g, (f g : ℝ) ^ 2) := by
     rw [← (reorient_involutive (opt μ') 2).bijective.sum_comp fun g => (f g : ℝ) ^ 2]
     simp only [endpointCutWeight, mul_sum, ← sum_add_distrib]

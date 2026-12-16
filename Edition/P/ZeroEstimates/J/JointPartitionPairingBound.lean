@@ -59,7 +59,7 @@ private theorem loc_pi_of_finite {ι : Type} [Fintype ι] {Γ : ι → Type} {Z 
   refine ⟨Finset.univ.biUnion I, fun x y hxy => funext fun j => hI j fun i hi => hxy i ?_⟩
   exact Finset.mem_coe.2 (Finset.mem_biUnion.2 ⟨j, Finset.mem_univ j, Finset.mem_coe.1 hi⟩)
 
-private theorem dist_nu_smul_adapted_paths (w : Setup2 L) (p : Place2 L) {x x' : PartitionPath CoordSlot} (hx : x.IsAdapted2) (hx' : x'.IsAdapted2)
+private theorem dist_nu_smul_adapted_paths (w : Setup2 L) (p : Place2 L) {x x' : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) (hx' : x'.IsFinitelyAdapted)
     (t : ℝ≥0) : dist ((w.stageFactor p).nu2 (t • w.W.F x)) ((w.stageFactor p).nu2 (t • w.W.F x')) =
       t * dist (w.W.F x) (w.W.F x') := by
   by_cases ht : t = 0
@@ -70,8 +70,8 @@ private theorem dist_nu_smul_adapted_paths (w : Setup2 L) (p : Place2 L) {x x' :
   · have hTRealPos : (0 : ℝ) < t := NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr ht)
     obtain ⟨K, hK⟩ := hx
     obtain ⟨K', hK'⟩ := hx'
-    have hxs : (x.scale_transfer_props t).IsAdapted2 := ⟨K, hK.scale_transfer_props hTRealPos⟩
-    have hxs' : (x'.scale_transfer_props t).IsAdapted2 := ⟨K', hK'.scale_transfer_props hTRealPos⟩
+    have hxs : (x.rescaleTime t).IsFinitelyAdapted := ⟨K, hK.rescaleTime hTRealPos⟩
+    have hxs' : (x'.rescaleTime t).IsFinitelyAdapted := ⟨K', hK'.rescaleTime hTRealPos⟩
     have hsx := w.W.scale t x ht ⟨K, hK⟩
     have hScale := w.W.scale t x' ht ⟨K', hK'⟩
     rw [← hsx, ← hScale, w.toLocalExpansionData.dist_nu_eq_dist_centered p hxs hxs', centered_of_first_moment_zero (w.W.degree_norm_embed hxs).1,

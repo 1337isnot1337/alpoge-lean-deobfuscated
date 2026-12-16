@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the distance between a filtration with centred Gaussian law of scale σ and its
-truncation at level ρ by 2σ²/ρ, using a fourth moment estimate via exponential moments.
+A filtration with the law of σZ for standard normal Z lies within 2σ²/ρ of its truncation
+at ρ > 0. The proof bounds the squared excess by σ⁴Z⁴/(16ρ²) and uses E[Z⁴] ≤ 64.
 -/
 
 module
@@ -13,7 +13,7 @@ open MeasureTheory ProbabilityTheory
 open scoped NNReal
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.GaussianTruncation
+namespace AuxiliaryTheory.GrowthScaleModels.GaussianTruncation
 
 private theorem pow_four_le_exp_sum (z : ℝ) : z ^ 4 ≤ 3 / 2 * (Real.exp (2 * z) + Real.exp (-2 * z)) := by
   have hExpBound := Real.pow_div_factorial_le_exp (2 * |z|) (by positivity) 4
@@ -52,7 +52,7 @@ private theorem sq_excess_le_pow_four_div {ρ : ℝ} (hρ : 0 < ρ) (a : ℝ) : 
   norm_num
 
 theorem dist_truncate_le_two_mul2 {L : Type*} [CompleteValuedLattice L] {x : Filtration2 L} {σ : ℝ} (law :
-    x.extendedGroupLaw = (gaussianReal 0 1).map fun z => σ * z)
+    x.marginalMeasure = (gaussianReal 0 1).map fun z => σ * z)
     {ρ : ℝ≥0} (hρ : 0 < ρ) : dist x (x.truncate2 ρ) ≤ 2 * σ ^ 2 / ρ := by
   have pos : (0 : ℝ) < ρ := hρ
   refine (sq_le_sq₀ dist_nonneg (by positivity)).1 ?_
@@ -66,4 +66,4 @@ theorem dist_truncate_le_two_mul2 {L : Type*} [CompleteValuedLattice L] {x : Fil
         exact mul_le_mul_of_nonneg_left gaussian_fourth_moment_le (by positivity)
     _ = (2 * σ ^ 2 / ρ) ^ 2 := by ring
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.GaussianTruncation
+end AuxiliaryTheory.GrowthScaleModels.GaussianTruncation

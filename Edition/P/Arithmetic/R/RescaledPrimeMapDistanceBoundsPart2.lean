@@ -9,7 +9,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmeticPart2
 open scoped NNReal
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 
 theorem dist_nu_smul_le {A : ArithmeticModel} (q : Nat.Primes) (m : ℕ) (x y : A.M.F) :
     dist ((A.pl q).nu2 ((m : ℝ≥0) • x)) ((A.pl q).nu2 ((m : ℝ≥0) • y)) ≤ m * dist x y := by

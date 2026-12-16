@@ -36,9 +36,9 @@ theorem disjoint_branch_genus_bound : DisjointBranchGenusStep := by
     exact ((mem _ _).1 h4).1 (hap _ hβ _ h1 ((mem _ _).1 h4).2).symm).1
   rw [Finset.card_biUnion fun β hβ β' hβ' hNe => Finset.disjoint_left.2 fun γ h h' =>
     hNe (hap _ hβ _ hβ' (branch_rel_trans ((mem _ _).1 h).2 (branch_rel_symm ((mem _ _).1 h').2)))] at this
-  have e : ∑ β ∈ R, ((V.o097893 Ω f β : ℤ) - 1) = ∑ β ∈ R, ((T β).card : ℤ) := Finset.sum_congr rfl fun β hβ => by
+  have e : ∑ β ∈ R, ((V.identifiedPlaceCount Ω f β : ℤ) - 1) = ∑ β ∈ R, ((T β).card : ℤ) := Finset.sum_congr rfl fun β hβ => by
     have := Finset.card_erase_add_one ((K.fin β).mem_toFinset.2 (branch_rel_refl V (hreg β hβ)))
-    rw [ReductionData5.o097893, Set.ncard_eq_toFinset_card _ (K.fin β), ← this]
+    rw [ReductionData5.identifiedPlaceCount, Set.ncard_eq_toFinset_card _ (K.fin β), ← this]
     push_cast
     ring
   rw [e]

@@ -369,7 +369,7 @@ theorem reduction_from_reflection_properties : ReductionFromReflectionProperties
       (ev K (fun _ : κ => 2) fun i => wittEvalPoly p K (S.ρ i)).toLinearMap ≤
         relationSpace p K 2 (b + (9 * c + 2)) fun i => wittEvalPoly p K (S.ρ i) := by
     rintro _ rfl
-    refine Submodule.map_mono fun Q hQ => ⟨mem_weightedDegGeOne.2 fun a ha => (mem_exactWeight_iff.1 hQ a ha).ge,
+    refine Submodule.map_mono fun Q hQ => ⟨mem_weightAtLeast_iff.2 fun a ha => (mem_exactWeight_iff.1 hQ a ha).ge,
       mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hQ a ha).le.trans ?_⟩
     push_cast
     linarith

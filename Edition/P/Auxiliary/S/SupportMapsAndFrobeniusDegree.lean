@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs support transformations induced by homomorphisms, coordinate changes, Frobenius
-and pushforward, and determines their effects on valuation, degree and local pairings.
+Over infinite K, proves degree and pairing laws on approximable families for size-preserving maps,
+GL₂ and Frobenius pullback. Pushforward by dimension-preserving maps cannot increase degree.
 -/
 
 module
@@ -22,7 +22,7 @@ namespace ApproximableFamily
 set_option linter.unusedSectionVars false
 section Hom
 variable {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel)
-  (hφ : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit A) = FiniteRankModel.size2 A)
+  (hφ : ∀ A : M.Sub Unit, FiniteRankModel.relativeDimension (M := N) (φ.app Unit A) = FiniteRankModel.relativeDimension A)
 include hφ in
 theorem approximable_hom (x : ApproximableFamily Λ M) : UniformlyApproximable Λ (M := N) fun s => φ.app Unit (x.1 s) := fun ε hε =>
   let ⟨f, _, h⟩ := x.2 ε hε
@@ -88,19 +88,19 @@ theorem approximable_frobenius (x : ApproximableFamily Λ M) : UniformlyApproxim
   let ⟨f, _, h⟩ := x.2 ε hε
   ⟨f, _, ApproximationTransport.approx_pull h⟩
 theorem approximable_inverse_frobenius (x : ApproximableFamily Λ M) : UniformlyApproximable Λ fun s =>
-    x.1 (Λ.exists_root_of_pow_eq 1 s) := fun ε hε =>
+    x.1 (Λ.down 1 s) := fun ε hε =>
   let ⟨_, 𝔟, h⟩ := x.2 ε hε
   ⟨_, 𝔟, ApproximationTransport.approx_succ h⟩
 def frobeniusPull (x : ApproximableFamily Λ M) : ApproximableFamily Λ M := ⟨fun s => x.1 (Λ.up 1 s), approximable_frobenius x⟩
 def inverseFrobeniusPull (x : ApproximableFamily Λ M) : ApproximableFamily Λ M := ⟨fun s =>
-    x.1 (Λ.exists_root_of_pow_eq 1 s), approximable_inverse_frobenius x⟩
+    x.1 (Λ.down 1 s), approximable_inverse_frobenius x⟩
 def iterateFrobenius2 : ApproximableFamily Λ M ≃o ApproximableFamily Λ M where
   toFun := frobeniusPull
   invFun := inverseFrobeniusPull
   left_inv x := ApproximableFamily.ext fun s => by simp [frobeniusPull, inverseFrobeniusPull, FrobeniusData.up_down2]
   right_inv x := ApproximableFamily.ext fun s => by simp [frobeniusPull, inverseFrobeniusPull, FrobeniusData.down_up2]
   map_rel_iff' := fun {x y} => ⟨fun h s => by
-    have := h (Λ.exists_root_of_pow_eq 1 s)
+    have := h (Λ.down 1 s)
     simpa [frobeniusPull, FrobeniusData.up_down2] using this, fun h s => h _⟩
 theorem iterate_frobenius_apply (x : ApproximableFamily Λ M) (s : OnePoint K) : (iterateFrobenius2 x).1 s = x.1 (Λ.up 1 s) := rfl
 theorem val_iterate_frobenius (x : ApproximableFamily Λ M) : val (iterateFrobenius2 x) = val x := val_apply2 _ x
@@ -123,7 +123,7 @@ section DimensionPreservingMap
 variable {N : FiniteRankModel.{0} K} (d : FiniteRankModel.DimensionPreservingMap M N)
 theorem exists_pushforward : ∃ F : ApproximableFamily Λ M →o ApproximableFamily Λ N, (∀ x, val (F x) = val x) ∧ F ⊤ = ⊤ ∧
     ∀ x, Tendsto (fun s => ValuedLattice.dist2 ((F x).1 s) (d.inducedMap Unit (x.1 s))) cofinite (𝓝 0) := by
-  choose F hF using ApproximationTransport.exists_cofinite_graph_approx (Λ := Λ) d
+  choose F hF using ApproximationTransport.exists_cofinite_inducedMap_approx (Λ := Λ) d
   refine ⟨⟨F, fun x y h => ApproximationTransport.le_of_cofinite_dist (hF x) (hF y) fun s => (d.inducedMap Unit).monotone (h s)⟩,
     fun x => ApproximationTransport.val_eq_of_cofinite_dist (hF x) fun s => (d.rank_split_eq Unit _).trans (val_apply2 s x),
     ApproximationTransport.eq_of_cofinite_dist (hF ⊤) ?_, hF⟩

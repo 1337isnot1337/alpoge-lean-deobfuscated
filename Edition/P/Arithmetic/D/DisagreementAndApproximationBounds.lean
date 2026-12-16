@@ -11,7 +11,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.CoordIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E
 
 theorem disagreement_map : disagreementUnderFunctions := by
   intro σ τ _ Z Z' π h f
@@ -25,8 +25,8 @@ theorem disagreement_map : disagreementUnderFunctions := by
 theorem tail_prob_le_box_approx_error : sizedTailBound := by
   intro X x π h
   obtain ⟨hl, ht⟩ := h
-  have key := abs_sub_le_total_variation (pairConsistencyIndicator.map X) (box_estimate_of_components x) {y : ℤ | Real.exp x < |(y : ℝ)|}
-  rw [map_measureReal_apply (measurable_of_local hl) MeasurableSet.of_discrete, measureReal_def (box_estimate_of_components _),
+  have key := abs_sub_le_total_variation (uniformProductMeasure.map X) (integerBoxLaw x) {y : ℤ | Real.exp x < |(y : ℝ)|}
+  rw [map_measureReal_apply (measurable_of_local hl) MeasurableSet.of_discrete, measureReal_def (integerBoxLaw _),
     PiMeasureBox.box_measure_outside_zero, ENNReal.toReal_zero, sub_zero] at key
   exact ((le_abs_self _).trans key).trans ht
 
@@ -47,7 +47,7 @@ theorem disagreement_triangle : disagreementTriangle := by
     by_cases h1 : Z α ω = Z' α ω
     · exact Or.inr ⟨α, h1 ▸ hα⟩
     · exact Or.inl ⟨α, h1⟩
-  · exact measureReal_union_le (μ := pairConsistencyIndicator) {ω | ∃ α, Z α ω ≠ Z' α ω} {ω | ∃ α, Z' α ω ≠ Z'' α ω}
+  · exact measureReal_union_le (μ := uniformProductMeasure) {ω | ∃ α, Z α ω ≠ Z' α ω} {ω | ∃ α, Z' α ω ≠ Z'' α ω}
 
 theorem mod_approx_mono2 : ModularApproximationMonotonicity := by
   intro σ _ _ q _ Z E p p' h hp

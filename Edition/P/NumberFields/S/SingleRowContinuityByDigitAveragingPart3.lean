@@ -8,7 +8,7 @@ import P.NumberFields.S.SingleRowBoundByExpandedAveragingPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields ArithmeticCore.NumberFields.AuxiliaryEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields ArithmeticCore.NumberFields.AuxiliaryEstimates
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 namespace SingleRowBoundOfAveraging

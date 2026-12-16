@@ -1,7 +1,7 @@
 /- Reading edition
-Uses rescaling limits on a convex isometric neighborhood to construct a positively
-homogeneous flat valuation preserving asymptotic monotonicity and bounded above by the
-translated valuation.
+For convex H ∈ 𝓝 c where ι is isometric into G, the monotone s → 0+ limit of
+rescaledValuation G ι c s yields a positively homogeneous Flat F preserving AsympMonotone
+with F.val x ≤ (translatedValuation G ι c).val x whenever ∀ v, c + x.y v ∈ H.
 -/
 
 module
@@ -20,7 +20,7 @@ variable {P : Type} (G : TensorValuation P) (ι : EuclideanPlane → P) (c : Euc
 noncomputable def translatedValuation : TensorValuation EuclideanPlane := G.comap2 fun p => ι (c + p)
 
 noncomputable def rescaledValuation (s : ℝ) : TensorValuation EuclideanPlane :=
-  ((translatedValuation G ι c).comap2 fun p => s • p).scale_transfer_props |s|⁻¹ (inv_nonneg.2 (abs_nonneg s))
+  ((translatedValuation G ι c).comap2 fun p => s • p).scale |s|⁻¹ (inv_nonneg.2 (abs_nonneg s))
 
 theorem rescaled_val_of_pos {s : ℝ} (hs : 0 < s) (x : LabeledTensor EuclideanPlane) :
     (rescaledValuation G ι c s).val x = s⁻¹ * (translatedValuation G ι c).val (mkLabeled x.T fun v => s • x.y v) := by
@@ -28,7 +28,7 @@ theorem rescaled_val_of_pos {s : ℝ} (hs : 0 < s) (x : LabeledTensor EuclideanP
   rfl
 
 theorem asymp_monotone_rescaled {O : GrowthClass} (h : G.AsympMonotone O) (s : ℝ) : (rescaledValuation G ι c s).AsympMonotone O :=
-  TensorValuation.AsympMonotone.scale_transfer_props (TensorValuation.AsympMonotone.comap2 (TensorValuation.AsympMonotone.comap2 h _) _) _ _
+  TensorValuation.AsympMonotone.scale (TensorValuation.AsympMonotone.comap2 (TensorValuation.AsympMonotone.comap2 h _) _) _ _
 
 theorem rescaled_val_smul {s t : ℝ} (hs : 0 < s) (ht : 0 < t) (x : LabeledTensor EuclideanPlane) :
     (rescaledValuation G ι c s).val (mkLabeled x.T fun v => t • x.y v) = t * (rescaledValuation G ι c (s * t)).val x := by
@@ -45,13 +45,13 @@ theorem eventually_translate_smul_mem (hc : H ∈ 𝓝 c) (p : EuclideanPlane) :
 theorem translated_val_smul_le (hH : Convex ℝ H) (hc : c ∈ H) (hι : ∀ p ∈ H, ∀ q ∈ H, G.d (ι p) (ι q) = dist p q)
     (x : LabeledTensor EuclideanPlane) (hx : ∀ v, c + x.y v ∈ H) {r : ℝ} (hr : r ∈ Set.Icc (0 : ℝ) 1) :
     (translatedValuation G ι c).val (mkLabeled x.T fun v => r • x.y v) ≤ r * (translatedValuation G ι c).val x := by
-  have h := G.isBetweenAt_of_affine x.T (fun _ => ι c) (fun v => ι (c + x.y v)) (fun v => ι (c + r • x.y v)) hr fun v => by
+  have h := G.val_le_convex_of_segment x.T (fun _ => ι c) (fun v => ι (c + x.y v)) (fun v => ι (c + r • x.y v)) hr fun v => by
     have hm : c + r • x.y v ∈ H := hH.add_smul_mem hc (hx v) hr
     rw [hι _ hc _ hm, hι _ hc _ (hx v), hι _ hm _ (hx v), dist_self_add_right, dist_self_add_right, dist_add_left,
       dist_comm, dist_eq_norm, show x.y v - r • x.y v = (1 - r) • x.y v by module, norm_smul, norm_smul,
       Real.norm_of_nonneg hr.1, Real.norm_of_nonneg (sub_nonneg.2 hr.2)]
     exact ⟨rfl, rfl⟩
-  rw [G.preservesRelation2 x.T (fun _ => ι c) fun _ _ => rfl, mul_zero, zero_add] at h
+  rw [G.constLabel_zero x.T (fun _ => ι c) fun _ _ => rfl, mul_zero, zero_add] at h
   exact h
 
 theorem rescaled_val_le_translated (hH : Convex ℝ H) (hc : c ∈ H) (hι : ∀ p ∈ H, ∀ q ∈ H, G.d (ι p) (ι q) = dist p q)
@@ -81,7 +81,7 @@ theorem homogeneous_of_rescaled_limit (F : Flat) (h : ∀ x, Tendsto (fun s => (
     F.PositivelyHomogeneous := fun x t ht => by
   rcases ht.eq_or_lt with rfl | ht
   · rw [zero_mul]
-    exact F.preservesRelation2 x.T _ fun u v => by simp
+    exact F.constLabel_zero x.T _ fun u v => by simp
   have hmul : Tendsto (fun s : ℝ => s * t) (𝓝[>] 0) (𝓝[>] 0) :=
     tendsto_nhdsWithin_iff.2 ⟨((continuous_mul_const t).tendsto' 0 0 (zero_mul t)).mono_left nhdsWithin_le_nhds,
       eventually_mem_nhdsWithin.mono fun s hs => mul_pos hs ht⟩

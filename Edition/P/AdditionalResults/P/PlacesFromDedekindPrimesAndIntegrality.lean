@@ -6,7 +6,7 @@ specializing points and high-order combinations.
 
 import P.AdditionalResults.D.DiscreteValuationPlacesAndOrders
 
-namespace E291425
+namespace ArithmeticBackground
 open IntermediateField WithZero
 variable {k Φ : Type} [Field k] [IsAlgClosed k] [CharZero k] [Field Φ] [Algebra k Φ] [OneVariableFunctionField k Φ]
 
@@ -284,4 +284,4 @@ theorem exists_combination_high_order {ι : Type} [Fintype ι] (m : ι → Φ) (
   rw [Finset.sum_comm]
   simp [← Finset.sum_smul, h1]
 
-end E291425
+end ArithmeticBackground

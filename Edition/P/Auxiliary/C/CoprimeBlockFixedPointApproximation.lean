@@ -12,7 +12,7 @@ public import P.Auxiliary.L.LogarithmicGrowthBlockSizeLemmas
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ExpBounds
+namespace AuxiliaryTheory.GrowthScaleModels.ExpBounds
 variable {R : GrowthScale} {a b c : ℕ → ℕ}
 
 noncomputable def logDeriv2 (W : HeightEstimateModel R a b c) (d : HeightEstimateModel.Datum3 R) (k : d.ι) : W.X :=
@@ -137,4 +137,4 @@ theorem exists_local_data_approx_blocks (W : HeightEstimateModel R a b c) (d : H
     change _ ≤ ∑ β, (Place2.fin (u β)).depth R * W.busemannSlope _ x (pt β)
     nlinarith [hsum, hSumGramEq, hWeightedGramBound, hmul]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ExpBounds
+end AuxiliaryTheory.GrowthScaleModels.ExpBounds

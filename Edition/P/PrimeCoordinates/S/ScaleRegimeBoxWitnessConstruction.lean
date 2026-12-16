@@ -29,12 +29,12 @@ private theorem _root_.ArithmeticCore.Scales.eventually_sqrt_le_inv_log_pow_mul_
   rw [mul_pow, show (ArithmeticCore.Scales.invLogPow s) b ^ 2 = (ArithmeticCore.Scales.invLogPow s) (2 * b) from (pow_mul' _ 2 b).symm]
   exact mul_le_mul_of_nonneg_right (by simpa only [pow_one] using h) (sq_nonneg _)
 theorem _root_.ArithmeticCore.Scales.exists_box_witness (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) (a' : ℕ)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hAlBound2 : 2 * a' + 5 ≤ ArithmeticCore.Scales.logT.al) : ∃ a : ℕ, a = 2 * a' + 4 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J)
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hAlBound2 : 2 * a' + 5 ≤ ArithmeticCore.Scales.logT.al) : ∃ a : ℕ, a = 2 * a' + 4 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (p : PrimeInDyadicInterval C₀ s.J)
     (W : ResidueClosureModel p.1) [W.IsDense] (T : TowerConstants2 W n s.lam (ArithmeticCore.Scales.etaOfScale s)) (j : ℕ), j < n →
     ∀ B : Box (s.budget n C₀ (ex n j + 1)) (s.budget n C₀ (ex n j)), ∃ z : W.M.F, Invariant2 (pair2 B.X B.Y) z ∧
       (∀ E, PrimePowerApproximation s E (lift2 B.Y) → dist z (s.lambdaNNReal • partitionValue W B.X ⊞₂ s.lambdaNNReal • T.G j E) ≤ 1) ∧
       (norm2 (fixedProj (cutBoxAtSix (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) B z)) ≤ (ArithmeticCore.Scales.invLogPow s) a * s.lam →
-        TaggedSlotIndex T j ((ArithmeticCore.Scales.invLogPow s) a' * s.lam) (orbitExtension B.pointAtSix (stabilizerProj B.pointAtSix (cutBoxAtSix (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) B z))))) := by
+        TowerApproxBounds T j ((ArithmeticCore.Scales.invLogPow s) a' * s.lam) (orbitExtension B.pointAtSix (stabilizerProj B.pointAtSix (cutBoxAtSix (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) B z))))) := by
   refine ⟨2 * (a' + 1) + 1 + 1, by omega, ?_⟩
   filter_upwards [ArithmeticCore.Scales.eventually_goodPrime_ge_seven2 h₀,
     ArithmeticCore.Scales.eventually_primePower_withinBounds n C₀,
@@ -56,7 +56,7 @@ theorem _root_.ArithmeticCore.Scales.exists_box_witness (n : ℕ) {C₀ : ℕ} (
   simp only [pow_zero, mul_one, add_zero] at this
   linarith
 theorem _root_.ArithmeticCore.Scales.exists_box_witness_step (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) (a' : ℕ)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hAlBound2 : 4 * a' + 11 ≤ ArithmeticCore.Scales.logT.al) : ∃ a : ℕ, a = 4 * a' + 10 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J)
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hAlBound2 : 4 * a' + 11 ≤ ArithmeticCore.Scales.logT.al) : ∃ a : ℕ, a = 4 * a' + 10 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (p : PrimeInDyadicInterval C₀ s.J)
     (W : ResidueClosureModel p.1) [W.IsDense] (T : TowerConstants2 W n s.lam (ArithmeticCore.Scales.etaOfScale s)) (j : ℕ), j < n →
     ∀ (B : Box (s.budget n C₀ (ex n (j + 1) + 1)) (s.budget n C₀ 1)) (δ : ℝ) (yh), TowerSandwichBounds T j δ yh →
     ∃ z : W.M.F, Invariant2 (pair2 B.X B.Y) z ∧

@@ -9,14 +9,14 @@ import P.NumberFields.G.GenericFiberFiniteIntegerStepsPart2
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace TowerComparison
 variable {A : LocalExpansionData} {k : ℕ}
 
 theorem local_map_defect_ev_ne_top (E : A.B.IntegralSupportData k) (ℓ : Nat.Primes) (e : ℕ) :
-    A.B.localMapDefect ℓ (EvaluationDefects.ev 0 e) (E.product_le_sections e) ≠ ⊤ := by
-  have sum := A.dg.summable (EvaluationDefects.ev 0 e) (E.product_le_sections e) (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) e e).2
+    A.B.localMapDefect ℓ (EvaluationDefects.ev 0 e) (E.sectionSpace e) ≠ ⊤ := by
+  have sum := A.dg.summable (EvaluationDefects.ev 0 e) (E.sectionSpace e) (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) e e).2
   have hℓ : ENNReal.ofReal (Real.log ℓ) ≠ 0 :=
     (ENNReal.ofReal_pos.2 (Real.log_pos (by exact_mod_cast ℓ.2.one_lt))).ne'
   intro htop
@@ -28,39 +28,39 @@ theorem sum_rel_height_le_tower_bound (rescaledSupportFiber : Inputs3.ShiftedFib
       Inputs3.totalZeroEvalDefect A E ℓ := by
   set f : ℤ → ℝ := fun a => A.B.frobeniusRelativeValue ℓ (u ^ G) ((E.eval2 (0, 1)).step a)
     ((E.eval2 ((s : A.F), 1)).step ((a : ℝ) - G * k)) with hf
-  have hI0 : LocalModels.IsIntegerStep (E.eval2 (0, 1)) E.degree2 := E.supportFiltration_eval_of_adapted h0 ▸ E.supportFiltration_eval_boundedBy h0.1
-  have hI1 : LocalModels.IsIntegerStep (E.eval2 ((s : A.F), 1)) E.degree2 := E.supportFiltration_eval_of_adapted h1 ▸ E.supportFiltration_eval_boundedBy h1.1
+  have hI0 : LocalModels.IsIntegerStep (E.eval2 (0, 1)) E.totalRadius := E.supportFiltration_eval_of_adapted h0 ▸ E.supportFiltration_eval_boundedBy h0.1
+  have hI1 : LocalModels.IsIntegerStep (E.eval2 ((s : A.F), 1)) E.totalRadius := E.supportFiltration_eval_of_adapted h1 ▸ E.supportFiltration_eval_boundedBy h1.1
   have hGkNonneg : (0 : ℝ) ≤ G * k := by positivity
-  set I : Finset ℤ := (Finset.range (2 * E.degree2)).image (fun j : ℕ => (E.degree2 : ℤ) - j) with hI
+  set I : Finset ℤ := (Finset.range (2 * E.totalRadius)).image (fun j : ℕ => (E.totalRadius : ℤ) - j) with hI
   have hout : ∀ a, a ∉ I → f a = 0 := by
     intro a ha
-    rcases le_or_gt a (-(E.degree2 : ℤ)) with h | h
-    · have hc : (a : ℝ) ≤ -(E.degree2 : ℝ) := by exact_mod_cast h
+    rcases le_or_gt a (-(E.totalRadius : ℤ)) with h | h
+    · have hc : (a : ℝ) ≤ -(E.totalRadius : ℝ) := by exact_mod_cast h
       have e0 : (E.eval2 (0, 1)).step (a : ℝ) = ⊤ := by
         have h' := (E.eval2 (0, 1)).anti hc
         rw [hI0.2.1] at h'
         exact top_unique h'
       have e1 : (E.eval2 ((s : A.F), 1)).step ((a : ℝ) - G * k) = ⊤ := by
-        have h' := (E.eval2 ((s : A.F), 1)).anti (show (a : ℝ) - G * k ≤ -(E.degree2 : ℝ) by linarith)
+        have h' := (E.eval2 ((s : A.F), 1)).anti (show (a : ℝ) - G * k ≤ -(E.totalRadius : ℝ) by linarith)
         rw [hI1.2.1] at h'
         exact top_unique h'
       simp only [hf, ArithmeticModel2.frobeniusRelativeValue, e0, e1]
       rw [(A.bracket2 ℓ).T.rel_eq_zero_of_le le_sup_left, ENNReal.toReal_zero]
-    · have hR : (E.degree2 : ℤ) < a := by
+    · have hR : (E.totalRadius : ℤ) < a := by
         by_contra h'
         rw [not_lt] at h'
         apply ha
         rw [hI, Finset.mem_image]
-        exact ⟨(E.degree2 - a).toNat, Finset.mem_range.2 (by omega), by omega⟩
-      have hc : (E.degree2 : ℝ) + 1 ≤ a := by exact_mod_cast hR
+        exact ⟨(E.totalRadius - a).toNat, Finset.mem_range.2 (by omega), by omega⟩
+      have hc : (E.totalRadius : ℝ) + 1 ≤ a := by exact_mod_cast hR
       have e0 : (E.eval2 (0, 1)).step (a : ℝ) = ⊥ := by
         have h' := (E.eval2 (0, 1)).anti hc
         rw [hI0.2.2] at h'
         exact le_bot_iff.1 h'
       simp only [hf, ArithmeticModel2.frobeniusRelativeValue, e0]
       rw [(A.bracket2 ℓ).T.rel_eq_zero_of_le (((A.B.placeImage ℓ).mono bot_le).trans le_sup_left), ENNReal.toReal_zero]
-  have hFBound : ∀ j ∈ Finset.range (2 * E.degree2),
-      f ((E.degree2 : ℤ) - j) ≤ (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1))).toReal := by
+  have hFBound : ∀ j ∈ Finset.range (2 * E.totalRadius),
+      f ((E.totalRadius : ℤ) - j) ≤ (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.sectionSpace (j + 1))).toReal := by
     intro j _
     have hStepBound := rescaledSupportFiber A E ℓ s u j G hk hs hu h0 h1
     simp only [hf, ArithmeticModel2.frobeniusRelativeValue]
@@ -71,9 +71,9 @@ theorem sum_rel_height_le_tower_bound (rescaledSupportFiber : Inputs3.ShiftedFib
           hout a fun hI' => hna (Finset.mem_inter.2 ⟨ha, hI'⟩)).symm
     _ ≤ ∑ a ∈ I, f a :=
         Finset.sum_le_sum_of_subset_of_nonneg Finset.inter_subset_right fun a _ _ => ENNReal.toReal_nonneg
-    _ = ∑ j ∈ Finset.range (2 * E.degree2), f ((E.degree2 : ℤ) - j) :=
+    _ = ∑ j ∈ Finset.range (2 * E.totalRadius), f ((E.totalRadius : ℤ) - j) :=
         Finset.sum_image fun x _ y _ hxy => by simpa using hxy
-    _ ≤ ∑ j ∈ Finset.range (2 * E.degree2), (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1))).toReal :=
+    _ ≤ ∑ j ∈ Finset.range (2 * E.totalRadius), (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.sectionSpace (j + 1))).toReal :=
         Finset.sum_le_sum hFBound
     _ = Inputs3.totalZeroEvalDefect A E ℓ := rfl
 
@@ -98,12 +98,12 @@ theorem tower_comparison_holds (hReduce12 : Inputs3.TotalZeroEvalDefectBound) (r
     simpa using h
   have h1 : C.E.IsAdapted ((s : A.F), 1) := Lengths.GenericFiberFiniteIntegerStep.agreeOff C hsN
   have hFiberZero : C.eval2 0 = C.E.eval2 (0, 1) := by simp [LocalExpansionData.SaturatedFiltration.eval2]
-  have hRadiusEq : C.E.degree2 = k * R := by simp [LocalModels.Data2.degree2, C.range]
+  have hRadiusEq : C.E.totalRadius = k * R := by simp [LocalModels.Data2.totalRadius, C.range]
   set heightSum : ℝ := ∑ v, A.D (z v) - A.D (C.eval2 0) + boxErrorTerm 2000 k R H with hSumBound8
   set f : ℤ → ℝ := fun a => A.B.relativeHeightAwayFrom q (u ^ G) ((C.eval2 0).step a) ((C.eval2 s).step ((a : ℝ) - G * k)) with hf
   have hsum : ∑ a ∈ Finset.Ioc a₀ (a₀ + L), f a ≤ heightSum := by
     classical
-    set S := (EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction (Algebra.norm ℤ (u ^ G)).natAbs).erase q with hS
+    set S := (GrowthScaleModels.AdmissibleModelData.primeFactorFinset (Algebra.norm ℤ (u ^ G)).natAbs).erase q with hS
     have hT := hReduce12 A C.E h0 S
     rw [hRadiusEq, C.H_eq_map_weight] at hT
     simp only [C.component2] at hT

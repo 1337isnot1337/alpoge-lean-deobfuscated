@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the exponential functional after substituting bounded auxiliary tensors, then
-applies the estimate to matrix blocks and replacement of a single distinguished row.
+For G > 0, R ≥ 0 and nonzero Y m positioned within R, bounds attachFamily ex F G by
+eval3 F shifts times exp (π R log |M| / G), applied to matrixBlock and matrixPair.
 -/
 
 module
@@ -13,7 +13,7 @@ public import P.Auxiliary.C.CompatibilityTensorExtension
 open Finset
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.ControlledTensorSubstitution
-open Compatibility
+open WeightedTensorFamily
 open Flat (halfSupportIntegral)
 variable {A B M ι κ : Type} [Fintype M] [Fintype ι] [Fintype κ] (F : Flat) {s G R : ℝ}
 
@@ -38,7 +38,7 @@ theorem ex_substitution_le (a : WeightedTensor) (v₀ : a.V) (c : a.X v₀ → M
   linarith
 
 open Classical in
-def auxiliaryBlockCompatibility (Y : M → WeightedTensor) : Compatibility M where
+def auxiliaryBlockCompatibility (Y : M → WeightedTensor) : WeightedTensorFamily M where
   L := Σ m, (Y m).V
   X p := Option ((Y p.1).X p.2)
   T m := WeightedTensor.embedBranch (X := fun m => (Y m).X) m (Y m).T
@@ -47,33 +47,33 @@ def auxiliaryBlockCompatibility (Y : M → WeightedTensor) : Compatibility M whe
   w0 := 0
 
 def auxiliaryBlockEncoding (Y : M → WeightedTensor) (m : M) (y : ∀ v, (Y m).X v) : ∀ p, (auxiliaryBlockCompatibility Y).X p :=
-  fun p => copyIndex (fun m => unitCompatibility (Y m)) m y (some p)
+  fun p => copyIndex (fun m => unitTensorFamily (Y m)) m y (some p)
 
 theorem auxiliary_block_tensor_eq_sum (Y : M → WeightedTensor) (m : M) (z) : (auxiliaryBlockCompatibility Y).T m z = ∑ y, ratIndicator (z = auxiliaryBlockEncoding Y m y) * (Y m).T y := by
-  have h := matrix_block_tensor_expansion (fun m => unitCompatibility (Y m)) (m, ()) fun | none => m | some p => z p
+  have h := matrix_block_tensor_expansion (fun m => unitTensorFamily (Y m)) (m, ()) fun | none => m | some p => z p
   refine (Eq.symm (h.symm.trans (ite_eq_left rfl))).trans ?_
   refine sum_congr rfl fun y _ => congrArg (ratIndicator · * _) (propext ⟨fun h => funext fun p => congrFun h (some p), ?_⟩)
   rintro rfl
   exact funext fun o => by cases o <;> rfl
 
-theorem upper_stack_auxiliary_block (Y : M → WeightedTensor) (m : M) (y) : (Y m).w0 + (auxiliaryBlockCompatibility Y).UpperStack (auxiliaryBlockEncoding Y m y) = (Y m).UpperStack y := by
-  refine Eq.trans ?_ (upper_stack_copy_index (a := fun m => unitCompatibility (Y m)) y)
+theorem upper_stack_auxiliary_block (Y : M → WeightedTensor) (m : M) (y) : (Y m).w0 + (auxiliaryBlockCompatibility Y).totalWeight (auxiliaryBlockEncoding Y m y) = (Y m).totalWeight y := by
+  refine Eq.trans ?_ (totalWeight_copyIndex (a := fun m => unitTensorFamily (Y m)) y)
   refine (add_assoc ..).symm.trans (congrArg (· + (0 : ℝ)) (Eq.symm ?_))
-  exact Fintype.sum_option fun o => (matrixBlock fun m => unitCompatibility (Y m)).wt o (copyIndex _ m y o)
+  exact Fintype.sum_option fun o => (matrixBlock fun m => unitTensorFamily (Y m)).wt o (copyIndex _ m y o)
 
-theorem matrix_block_upper_stack_up (a : ι → Compatibility A) (g : ι → ℝ) (z) :
-    (matrixBlock fun i => (a i).up (g i)).UpperStack z = (matrixBlock a).UpperStack z + g (z none) := by
+theorem matrix_block_upper_stack_up (a : ι → WeightedTensorFamily A) (g : ι → ℝ) (z) :
+    (matrixBlock fun i => (a i).up (g i)).totalWeight z = (matrixBlock a).totalWeight z + g (z none) := by
   refine (add_zero _).trans ((Fintype.sum_option fun o => (matrixBlock fun i => (a i).up (g i)).wt o (z o)).trans (Eq.symm ?_))
   refine (congrArg (· + g (z none)) ((add_zero _).trans (Fintype.sum_option fun o => (matrixBlock a).wt o (z o)))).trans ?_
   exact add_right_comm ..
 
-variable (a : ι → Compatibility A) (c : ι → M) (Y : M → WeightedTensor)
+variable (a : ι → WeightedTensorFamily A) (c : ι → M) (Y : M → WeightedTensor)
 
-def controlledTensor : Compatibility (ι × A) := ((matrixBlock fun i => (a i).up (Y (c i)).w0).mul (auxiliaryBlockCompatibility Y)).comap2 fun ω => (ω, c ω.1)
+def controlledBlockCompatibility : WeightedTensorFamily (ι × A) := ((matrixBlock fun i => (a i).up (Y (c i)).w0).mul (auxiliaryBlockCompatibility Y)).comap2 fun ω => (ω, c ω.1)
 
 theorem block_tensor_loc_controlled (hc : ∀ i j, (Y (c j)).V → c j = c i → j = i) :
-    (matrixBlock fun i => extendByTensor (a i) (Y (c i))).Loc (controlledTensor a c Y) := by
-  refine matrixBlock_loc_of_recovery (e := controlledTensor a c Y)
+    (matrixBlock fun i => extendByTensor (a i) (Y (c i))).Loc (controlledBlockCompatibility a c Y) := by
+  refine matrixBlock_loc_of_recovery (e := controlledBlockCompatibility a c Y)
     (fun i y => Sum.rec (copyIndex a i fun l => y (.inl l)) (auxiliaryBlockEncoding Y (c i) fun v => y (.inr v))) (fun ω x => ?_)
     (fun i y => ?_) (fun x => fun | none => x (.inl none) | some ⟨i, .inl l⟩ => x (.inl (some ⟨i, l⟩))
                                   | some ⟨i, .inr v⟩ => x (.inr ⟨c i, v⟩)) ?_
@@ -86,20 +86,20 @@ theorem block_tensor_loc_controlled (hc : ∀ i j, (Y (c j)).V → c j = c i →
       exacts [congrFun h.1 l, congrFun h.2 l]
     · rintro rfl
       exact ⟨rfl, rfl⟩
-  · refine Eq.ge ((upper_stack_mul (matrixBlock fun i => (a i).up (Y (c i)).w0) (auxiliaryBlockCompatibility Y) _).trans ?_)
+  · refine Eq.ge ((totalWeight_mul (matrixBlock fun i => (a i).up (Y (c i)).w0) (auxiliaryBlockCompatibility Y) _).trans ?_)
     refine (congrArg (· + _) (matrix_block_upper_stack_up a (fun i => (Y (c i)).w0) (copyIndex a i fun l => y (.inl l)))).trans ?_
-    exact (add_assoc ..).trans ((congrArg₂ (· + ·) (upper_stack_copy_index _) (upper_stack_auxiliary_block ..)).trans (upperStack_extendByTensor ..).symm)
+    exact (add_assoc ..).trans ((congrArg₂ (· + ·) (totalWeight_copyIndex _) (upper_stack_auxiliary_block ..)).trans (totalWeight_extendByTensor ..).symm)
   · rintro (_ | ⟨i, l | v⟩) x x' h
     exacts [h (.inl none) rfl, h (.inl (some ⟨i, l⟩)) rfl, h (.inr ⟨c i, v⟩) rfl]
   · rintro j (l | v) hj
-    exacts [copy_index_ne _ hj l, copy_index_ne (a := fun m => unitCompatibility (Y m)) _ (mt (hc i j v) hj) v]
+    exacts [copy_index_ne _ hj l, copy_index_ne (a := fun m => unitTensorFamily (Y m)) _ (mt (hc i j v) hj) v]
   · rintro (l | v)
-    exacts [copy_index_same _ l, copy_index_same (a := fun m => unitCompatibility (Y m)) _ v]
+    exacts [copy_index_same _ l, copy_index_same (a := fun m => unitTensorFamily (Y m)) _ v]
 
 variable [Fintype A] [Fintype B]
 
-theorem controlled_product_le_substitution (t : Compatibility B) (k : B → ι × A → ℚ) :
-    (contract2 s t (controlledTensor a c Y) k).Reaches ((contract2 s t (matrixBlock a) k).attachFamily (.inr none) c Y) := by
+theorem controlled_contract_reaches_attach (t : WeightedTensorFamily B) (k : B → ι × A → ℚ) :
+    (contract2 s t (controlledBlockCompatibility a c Y) k).Reaches ((contract2 s t (matrixBlock a) k).attachFamily (.inr none) c Y) := by
   refine WeightedTensor.Reaches.of_local_factorization (fun | .inl (.inl l) => .inl l | .inl (.inr l) => .inr (.inl l) | .inr p => .inr (.inr p)) ?_
     (fun _ _ => 1) (fun | .inl (.inl _) => id | .inl (.inr _) => id | .inr _ => id) (fun z => ?_) fun z _ => ?_
   · rintro ((l | l) | l) <;> rfl
@@ -110,42 +110,42 @@ theorem controlled_product_le_substitution (t : Compatibility B) (k : B → ι �
     · exact congrArg (fun i => _ * (auxiliaryBlockCompatibility Y).T (c i) fun p => z (.inr (.inr p))) h
     · have h0 := matrix_block_tensor_zero_of_tag_ne (a := a) (z := fun l => z (.inr (.inl l))) h
       exact (mul_eq_zero_of_left h0 _).trans (mul_eq_zero_of_left h0 _).symm
-  · refine ((kernel_pair_upper_stack ..).trans (Eq.symm ((StackedPowers.weight_attach ..).trans ((congrArg (· + _) (kernel_pair_upper_stack ..)).trans ?_)))).le
-    refine (add_assoc ..).trans (congrArg _ (Eq.symm ((upper_stack_mul _ (auxiliaryBlockCompatibility Y) _).trans ?_)))
+  · refine ((kernel_pair_totalWeight ..).trans (Eq.symm ((StackedPowers.weight_attach ..).trans ((congrArg (· + _) (kernel_pair_totalWeight ..)).trans ?_)))).le
+    refine (add_assoc ..).trans (congrArg _ (Eq.symm ((totalWeight_mul _ (auxiliaryBlockCompatibility Y) _).trans ?_)))
     refine (congrArg (· + _) (matrix_block_upper_stack_up a (fun i => (Y (c i)).w0) _)).trans ((add_assoc ..).trans ?_)
     exact congrArg _ (congrArg _ (add_zero _))
 
-theorem ex_block_tensor_le_shifted [Nonempty M] (t : Compatibility B) (k : B → ι × A → ℚ) (hc : ∀ i j, (Y (c j)).V → c j = c i → j = i)
+theorem ex_block_tensor_le_shifted [Nonempty M] (t : WeightedTensorFamily B) (k : B → ι × A → ℚ) (hc : ∀ i j, (Y (c j)).V → c j = c i → j = i)
     (hY : ∀ m, (Y m).T ≠ 0) (hR : 0 ≤ R) (hq : ∀ m v, ‖(Y m).y v‖ ≤ R) (hG : 0 < G) :
     (contract2 s t (matrixBlock fun i => extendByTensor (a i) (Y (c i))) k).ex F G ≤
       (contract2 s t (matrixBlock fun i => (a i).up ((Y (c i)).eval3 F)) k).ex F G *
         Real.exp (Real.pi * R * Real.log (Fintype.card M) / G) := by
-  refine (((kernel_pair_forward_of_loc (Loc.refl2 t) (block_tensor_loc_controlled a c Y hc) k).commutant_bound_of_pow_sub.trans (controlled_product_le_substitution a c Y t k)).ex_le F hG).trans
+  refine (((kernel_pair_forward_of_loc (Loc.refl2 t) (block_tensor_loc_controlled a c Y hc) k).reaches.trans (controlled_contract_reaches_attach a c Y t k)).ex_le F hG).trans
     ((ex_substitution_le F (contract2 s t (matrixBlock a) k) (.inr none) c Y hY hR
       (fun m v => (dist_zero_right _).trans_le (hq m v)) hG).trans
       (mul_le_mul_of_nonneg_right (WeightedTensor.Reaches.ex_le F ?_ hG) (Real.exp_pos _).le))
   refine WeightedTensor.Reaches.of_local_factorization id (fun _ => rfl) (fun _ _ => 1) (fun _ => id) (fun z => ?_) fun z _ => ?_
   · rw [prod_const_one, one_mul]
     rfl
-  · refine ((StackedPowers.weight_addVertexWeight ..).trans ((congrArg (· + _) (kernel_pair_upper_stack ..)).trans ((add_assoc ..).trans ?_))).le
-    exact Eq.symm ((kernel_pair_upper_stack ..).trans (congrArg _ (matrix_block_upper_stack_up a (fun i => (Y (c i)).eval3 F) _)))
+  · refine ((StackedPowers.weight_addVertexWeight ..).trans ((congrArg (· + _) (kernel_pair_totalWeight ..)).trans ((add_assoc ..).trans ?_))).le
+    exact Eq.symm ((kernel_pair_totalWeight ..).trans (congrArg _ (matrix_block_upper_stack_up a (fun i => (Y (c i)).eval3 F) _)))
 
-private def unitTensor : WeightedTensor := { WeightedTensor.scaleParameter Unit (Empty.elim : Empty → EuclideanPlane) with T := fun _ => 1 }
+private def unitTensor : WeightedTensor := { WeightedTensor.diagonalTensor Unit (Empty.elim : Empty → EuclideanPlane) with T := fun _ => 1 }
 
-private theorem le_tensor_unit (e : Compatibility A) : e.Reaches (extendByTensor e unitTensor) := by
+private theorem reaches_extendByTensor_unit (e : WeightedTensorFamily A) : e.Reaches (extendByTensor e unitTensor) := by
   refine Reaches.of_local_factorization (Sum.elim id Empty.elim) (Sum.rec (fun _ => rfl) fun v => v.elim)
     (fun l => Or.inr ⟨.inl l, rfl⟩) (fun _ _ => 1) (Sum.rec (fun _ => id) fun v => v.elim) (fun ω z => ?_)
     fun ω z _ => ?_
   · rw [prod_const_one, one_mul]
     exact (mul_one _).symm
-  · exact Eq.ge ((upperStack_extendByTensor ..).trans ((congrArg _ ((add_zero _).trans sum_const_zero)).trans (add_zero _)))
+  · exact Eq.ge ((totalWeight_extendByTensor ..).trans ((congrArg _ ((add_zero _).trans sum_const_zero)).trans (add_zero _)))
 
 omit [Fintype A] in
-private theorem up_up (e : Compatibility A) (c c' : ℝ) : (e.up c).up c' = e.up (c + c') :=
+private theorem up_up (e : WeightedTensorFamily A) (c c' : ℝ) : (e.up c).up c' = e.up (c + c') :=
   congrArg (fun w => { e with w0 := w }) (add_assoc ..)
 
-theorem ex_matrix_pair_replace_row_le {r r' : Compatibility A} {Y : WeightedTensor} (h : r'.Reaches (extendByTensor r Y)) (hY : Y.T ≠ 0) (hR : 0 ≤ R)
-    (hq : ∀ v, ‖Y.y v‖ ≤ R) (hG : 0 < G) (w : ℝ) (b : κ → Compatibility A) (a : ι → Compatibility A) (m : Matrix (Option κ) ι ℚ) :
+theorem ex_matrix_pair_replace_row_le {r r' : WeightedTensorFamily A} {Y : WeightedTensor} (h : r'.Reaches (extendByTensor r Y)) (hY : Y.T ≠ 0) (hR : 0 ≤ R)
+    (hq : ∀ v, ‖Y.y v‖ ≤ R) (hG : 0 < G) (w : ℝ) (b : κ → WeightedTensorFamily A) (a : ι → WeightedTensorFamily A) (m : Matrix (Option κ) ι ℚ) :
     (matrixPair s (fun o => o.elim (r'.up w) b) a m).ex F G ≤
       (matrixPair s (fun o => o.elim (r.up (w + Y.eval3 F)) b) a m).ex F G * Real.exp (Real.pi * R * Real.log 2 / G) := by
   have h1 : unitTensor.T ≠ 0 := Function.ne_iff.2 ⟨fun _ => (), one_ne_zero⟩
@@ -158,10 +158,10 @@ theorem ex_matrix_pair_replace_row_le {r r' : Compatibility A} {Y : WeightedTens
       (mul_le_mul_of_nonneg_right ((kernel_pair_mono (matrix_block_mono2 ?_) (Reaches.refl2 _) _).ex_le F hG) (Real.exp_pos _).le)))
       (Real.exp_pos _).le
     · rintro (_ | k)
-      exacts [up_extendByTensor r Y w ▸ h.up le_rfl, le_tensor_unit _]
+      exacts [up_extendByTensor r Y w ▸ h.up le_rfl, reaches_extendByTensor_unit _]
     · rintro (_ | k)
       · exact up_up r w _ ▸ Reaches.refl2 _
-      · simpa [Compatibility.up, h2] using Reaches.refl2 (b k)
+      · simpa [WeightedTensorFamily.up, h2] using Reaches.refl2 (b k)
   · rintro (_ | i) (_ | j) v hWitness
     exacts [rfl, v.elim, absurd hWitness Bool.false_ne_true, v.elim]
   · rintro (_ | _)

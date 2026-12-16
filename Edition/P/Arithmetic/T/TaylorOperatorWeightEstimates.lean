@@ -407,7 +407,7 @@ theorem taylor_thickening_of_coeff_bounds : TaylorThickeningOfCoeffBounds := by
       · have := hAuxBound p K n α β den num c hden hnum l v.1.2 v.2
         simpa [coordWeight, mul_assoc] using this) I
   have hWeightBound : positiveFilteredSpan p K n (indexWeight p 1 I) (rel p K n den num) ≤ squareThickening p K n t b (rel p K n den num) :=
-    Submodule.map_mono fun Q hQ => ⟨mem_weightedDegGeOne.2 fun a ha => (mem_exactWeight_iff.1 hQ a ha).symm ▸ hTLeWeight,
+    Submodule.map_mono fun Q hQ => ⟨mem_weightAtLeast_iff.2 fun a ha => (mem_exactWeight_iff.1 hQ a ha).symm ▸ hTLeWeight,
       mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hQ a ha).symm ▸ hWeightLeB⟩
   have hCoeffMem32 := (mem_weightAtMost_aux hn hWeightLeB hLead3).2
   have hy := mul_mem_weightAtMost (deriv_mem_weightedDegLe I hA) hCoeffMem32

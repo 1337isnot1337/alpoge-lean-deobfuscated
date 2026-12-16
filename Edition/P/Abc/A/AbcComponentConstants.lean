@@ -59,7 +59,7 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.box_defect_bound_holds {C : ℝ
   intro y z δ R hδ hR hyBound hzBound hy hz
   have h := d.integral_add_le_merge hδ hR hyBound hzBound hy hz d.deg d.deg_bot d.deg_top (fun ℓ => Real.log ℓ) 1
     (fun ℓ => by rw [one_mul, abs_of_nonneg (Real.log_natCast_nonneg _)]) 4 (by norm_num)
-    fun S S' hS hS' => by simpa using d.sup_left hS hS'
+    fun S S' hS hS' => by simpa using d.degree_defect_bound hS hS'
   have pos : 0 ≤ R * Real.log (2 * R / δ) :=
     mul_nonneg (hδ.le.trans hR) (Real.log_nonneg ((one_le_div hδ).2 (by linarith)))
   have := mul_le_mul_of_nonneg_right hC pos
@@ -83,13 +83,13 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.adjusted_section_bound_holds {C
   linarith [SupportReduction.adjustedDegree_sections_large_degree E d ν he, mul_sq_log_mono hC E.H e]
 
 private theorem sum_prime_terms_le_degree_add_error {C : ℝ} (hC : 90 ≤ C) {k : ℕ} (E : IntegralSupportData A k)
-    (hR : 1 ≤ E.degree2) {e : ℕ}
-    (he : e ≤ 2 * E.degree2 + 1) (s : Finset Nat.Primes) :
+    (hR : 1 ≤ E.totalRadius) {e : ℕ}
+    (he : e ≤ 2 * E.totalRadius + 1) (s : Finset Nat.Primes) :
     ∑ P ∈ s, A.localDefect P (SupportReduction.jointJetMatrix E e) (SupportReduction.jointJetDomain E e) * Real.log P ≤
-      ∑ v, d.D (E.z v) + C * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) := by
+      ∑ v, d.D (E.z v) + C * E.totalRadius ^ 2 * Real.log (2 * E.H * E.totalRadius) := by
   have law := SupportReduction.degree_sections_lower_with_defects E d hR he s
   rw [Finset.sum_neg_distrib] at law
-  linarith [d.nonpos _ (generated_sections_of_finite_basic E.toData2 E.fin e), mul_sq_log_mono hC E.H E.degree2]
+  linarith [d.nonpos _ (generated_sections_of_finite_basic E.toData2 E.fin e), mul_sq_log_mono hC E.H E.totalRadius]
 
 theorem _root_.ArithBounds.Abc.ExplicitConstants.section_defect_bound_holds {C : ℝ} (hC : 90 ≤
     C) : d.SectionDegreeAndDefectBound C := by
@@ -99,7 +99,7 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.section_defect_bound_holds {C :
     (sum_prime_terms_le_degree_add_error d) hC E hR he, fun P E' h => SupportReduction.dim_sections_jump_le_localDefect E d h e⟩
   have law := SupportReduction.degree_sections_lower_with_defects E d hR he ∅
   rw [Finset.sum_empty, add_zero] at law
-  linarith [mul_sq_log_mono hC E.H E.degree2]
+  linarith [mul_sq_log_mono hC E.H E.totalRadius]
 
 theorem _root_.ArithBounds.Abc.ExplicitConstants.good_reduction_bound_holds {C : ℝ} (hC : 90 ≤ C) :
     d.GoodReductionBound C := by

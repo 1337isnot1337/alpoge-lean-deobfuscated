@@ -39,7 +39,7 @@ theorem exists_normalized_level_same_cover (hd : d ≠ 0) (hC : IsDerivationDivi
   · rw [mul_div_assoc, ← div_pow, map_mul, map_mul, map_pow, valuation_derivation_ratio_eq_one h hW hd V (e ▸ hf :) hf, (hV V (e ▸ hf)).1]
     simp
 
-theorem deriv_quotient_mem_of_function_mem (hd : d ≠ 0) (hC : IsDerivationDivisor d C) (H : GoodGeneratorData W Q d C f divisor3) (hη : η ∈ combinedStageValue (16 • (C + ∑ j, point2 (Q j))))
+theorem deriv_quotient_mem_of_function_mem (hd : d ≠ 0) (hC : IsDerivationDivisor d C) (H : GoodGeneratorData W Q d C f divisor3) (hη : η ∈ riemannRochSpace (16 • (C + ∑ j, point2 (Q j))))
     (hV : ∀ V ∈ residualTranscendenceLocus W f, ∀ t, HasTranscendentalResidue K V.V t → η / d t ^ 16 ∈ V.V) (V : ResidualTranscendentalValuation L W) (hf : f ∈ V.V) {t : L}
     (ht : HasTranscendentalResidue K V.V t) : η / d t ^ 16 ∈ V.V := by
   by_cases c : HasTranscendentalResidue K V.V f

@@ -45,7 +45,7 @@ def ImportedIsRigid (n d : ℕ) (I : Ideal (MvPolynomial (Fin N) K)) : Prop :=
 
 def Count2 : Prop := ∃ G : ℕ → ℕ, Computable G ∧ ∀ (N n d : ℕ) (K : Type) [Field K] [NumberField K]
   (S : Finset (HeightOneSpectrum (𝓞 K))), ∃ T : Finset (Ideal (MvPolynomial (Fin N) K)),
-    (T.card : ℝ) ≤ Real.exp (G (N + d + finrank ℚ K) * discriminantBound5 S) ∧
+    (T.card : ℝ) ≤ Real.exp (G (N + d + finrank ℚ K) * logConductorSize S) ∧
       ∀ I, ImportedIsRigid n d I → GoodOutside2 n S I → ∃ J ∈ T, AreModelEquivalent I J
 
 def FinitelyManyUpToEquivalence : Prop := ∀ (N n d : ℕ) (K : Type) [Field K] [CharZero K] (T : Finset K), (⊤ : IntermediateField ℚ K).FG →

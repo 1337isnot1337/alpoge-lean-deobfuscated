@@ -10,7 +10,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
     ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector)
 
@@ -25,12 +25,12 @@ theorem lifted_generator_action_smul (g : LinearGroup p m) (c : ResidueClosureWi
   exact Finset.sum_congr rfl fun _ _ => mul_smul _ _ _
 
 theorem modularAction_basisLine_of_fix (g : LinearGroup p m) (hg : g.1 (basisVector 0) = basisVector 0) (k :
-    ℕ) : modularAction g (linearCombo (basisVector 0) k) = linearCombo (basisVector 0) k := by
+    ℕ) : modularAction g (cyclicSubmodule (basisVector 0) k) = cyclicSubmodule (basisVector 0) k := by
   rw [act_linePoint, hg]
 
 theorem modularAction_basisLineFull_of_fix (g : LinearGroup p m) (hg : g.1 (basisVector 0) = basisVector 0) :
-    modularAction g (toFamily2 (basisVector 0 : LevelVector p m)) = toFamily2 (basisVector 0) := by
-  rw [toFamily2, act_span, Set.image_singleton, hg]
+    modularAction g (spanSingleton (basisVector 0 : LevelVector p m)) = spanSingleton (basisVector 0) := by
+  rw [spanSingleton, act_span, Set.image_singleton, hg]
 
 theorem compatibleAt_modularAction {g : LinearGroup p m} (hg : g.1 (basisVector 0) = basisVector 0) (hh :
     modularAction g (hyp 1 0) = hyp 1 0) {N : Condition p m}
@@ -39,10 +39,10 @@ theorem compatibleAt_modularAction {g : LinearGroup p m} (hg : g.1 (basisVector 
   have hyp_eq : hyp (g * 1) 0 = hyp 1 0 := by rw [← act_hyp, hh]
   unfold compatibleAt at hgApp ⊢
   rw [hyp_eq] at hgApp
-  simp only [PrimeCoordinates.survives, mul_one, hg] at hgApp
+  simp only [PrimeCoordinates.basisImage, mul_one, hg] at hgApp
   exact hgApp
 
-variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : TorusOrbits m Ω κ}
+variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : EquivariantGaussianEmbedding m Ω κ}
 
 theorem map_filt_generator_smul (g : LinearGroup p m) {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {Φ :
     Ω.toSubmoduleModel.Hom M.toSubmoduleModel} (h : FiniteRankModel.PreservesDim Φ) (x : Ω.F) :

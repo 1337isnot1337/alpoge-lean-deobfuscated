@@ -25,23 +25,23 @@ theorem weight_map_domain8 (w : τ → ℕ) (f : σ → τ) (a : σ →₀ ℕ) 
   rfl
 
 theorem weighted_degree_bound_monomial {w : σ → ℕ} {N : ℕ} {a : σ →₀ ℕ} (h : Finsupp.weight w a ≤ N) (c : R) :
-    WeightedDegeneration w N (monomial a c) := fun b hb => by
+    WeightedDegreeAtMost w N (monomial a c) := fun b hb => by
   classical
   rw [Finset.mem_singleton.1 (support_monomial_subset hb)]
   exact h
 
-theorem weighted_degree_bound_rename {w : τ → ℕ} (f : σ → τ) {N : ℕ} {P : MvPolynomial σ R} (h : WeightedDegeneration (w ∘ f) N P) :
-    WeightedDegeneration w N (rename f P) := by
+theorem weighted_degree_bound_rename {w : τ → ℕ} (f : σ → τ) {N : ℕ} {P : MvPolynomial σ R} (h : WeightedDegreeAtMost (w ∘ f) N P) :
+    WeightedDegreeAtMost w N (rename f P) := by
   rw [P.as_sum, map_sum]
-  refine WeightedDegeneration.sum2 fun b hb => ?_
+  refine WeightedDegreeAtMost.sum2 fun b hb => ?_
   rw [rename_monomial]
   exact weighted_degree_bound_monomial (by rw [weight_map_domain8]; exact h b hb) _
 
-theorem weight_bound_zero_weights (P : MvPolynomial σ R) : WeightedDegeneration (0 : σ → ℕ) 0 P := fun a _ => by
+theorem weight_bound_zero_weights (P : MvPolynomial σ R) : WeightedDegreeAtMost (0 : σ → ℕ) 0 P := fun a _ => by
   simp [Finsupp.weight_apply]
 
 theorem unit_weight_bound_of_total_degree_le {D : ℕ} {P : MvPolynomial σ R} (h : P.totalDegree ≤ D) :
-    WeightedDegeneration (1 : σ → ℕ) D P := fun b hb => by
+    WeightedDegreeAtMost (1 : σ → ℕ) D P := fun b hb => by
   have := (le_totalDegree hb).trans h
   simpa [Finsupp.weight_apply] using this
 theorem total_degree_map_le19 {S : Type} [CommRing S] (f : R →+* S) (P : MvPolynomial σ R) :
@@ -53,25 +53,25 @@ section lift
 variable {K : Type} [Field K] {R G τ : Type} [CommRing R] [Algebra K R]
 
 theorem exists_lift_with_separate_bounds (gen : G → R) (D κ : ℕ) (w : τ → ℕ) (poly10 : MvPolynomial τ R)
-    (hc : ∀ a, poly10.coeff a ∈ (restrictTotalDegree G K D).map (aeval gen).toLinearMap) (hw : WeightedDegeneration w κ poly10) :
-    ∃ R' : MvPolynomial (G ⊕ τ) K, WeightedDegeneration (Sum.elim 1 0) D R' ∧ WeightedDegeneration (Sum.elim 0 w) κ R' ∧
+    (hc : ∀ a, poly10.coeff a ∈ (restrictTotalDegree G K D).map (aeval gen).toLinearMap) (hw : WeightedDegreeAtMost w κ poly10) :
+    ∃ R' : MvPolynomial (G ⊕ τ) K, WeightedDegreeAtMost (Sum.elim 1 0) D R' ∧ WeightedDegreeAtMost (Sum.elim 0 w) κ R' ∧
       ∀ (A : Type) [CommRing A] [Algebra K A] (f : R →ₐ[K] A) (y : τ → A),
         aeval (Sum.elim (fun x => f (gen x)) y) R' = eval₂ f.toRingHom y poly10 := by
   choose L hL hMain3 using fun a => Submodule.mem_map.1 (hc a)
   refine ⟨∑ a ∈ poly10.support, rename Sum.inl (L a) * rename Sum.inr (monomial a 1), ?_, ?_, ?_⟩
-  · refine WeightedDegeneration.sum2 fun a _ => ?_
-    have h1 : WeightedDegeneration (Sum.elim (1 : G → ℕ) (0 : τ → ℕ) ∘ Sum.inl) D (L a) := by
+  · refine WeightedDegreeAtMost.sum2 fun a _ => ?_
+    have h1 : WeightedDegreeAtMost (Sum.elim (1 : G → ℕ) (0 : τ → ℕ) ∘ Sum.inl) D (L a) := by
       rw [Sum.elim_comp_inl]
       exact unit_weight_bound_of_total_degree_le ((mem_restrictTotalDegree _ _ _).1 (hL a))
-    have h2 : WeightedDegeneration (Sum.elim (1 : G → ℕ) (0 : τ → ℕ) ∘ Sum.inr) 0 (monomial a (1 : K)) := by
+    have h2 : WeightedDegreeAtMost (Sum.elim (1 : G → ℕ) (0 : τ → ℕ) ∘ Sum.inr) 0 (monomial a (1 : K)) := by
       rw [Sum.elim_comp_inr]
       exact weight_bound_zero_weights _
     simpa using (weighted_degree_bound_rename Sum.inl h1).mul (weighted_degree_bound_rename Sum.inr h2)
-  · refine WeightedDegeneration.sum2 fun a ha => ?_
-    have h1 : WeightedDegeneration (Sum.elim (0 : G → ℕ) w ∘ Sum.inl) 0 (L a) := by
+  · refine WeightedDegreeAtMost.sum2 fun a ha => ?_
+    have h1 : WeightedDegreeAtMost (Sum.elim (0 : G → ℕ) w ∘ Sum.inl) 0 (L a) := by
       rw [Sum.elim_comp_inl]
       exact weight_bound_zero_weights _
-    have h2 : WeightedDegeneration (Sum.elim (0 : G → ℕ) w ∘ Sum.inr) κ (monomial a (1 : K)) := by
+    have h2 : WeightedDegreeAtMost (Sum.elim (0 : G → ℕ) w ∘ Sum.inr) κ (monomial a (1 : K)) := by
       rw [Sum.elim_comp_inr]
       exact weighted_degree_bound_monomial (hw a ha) _
     simpa using (weighted_degree_bound_rename Sum.inl h1).mul (weighted_degree_bound_rename Sum.inr h2)

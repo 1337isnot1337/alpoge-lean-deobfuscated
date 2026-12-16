@@ -12,7 +12,7 @@ example : (type_of% @halfPerimeter) =
 -- All three edge tests pass, but the diagonal sums to 1 instead of 2.
 private def mixed : Fin 3 → Fin 3 → Fin 3 := ![![0, 1, 1], ![0, 0, 2], ![1, 0, 1]]
 
-example : degree_blockSum_ge 2 mixed = 1 := by
+example : triangleTensor 2 mixed = 1 := by
   rw [triangle_tensor_apply, ite_eq_left (by decide)]
 
 example : ∑ v, triangleWeight 2 v (mixed v) = 9 := by

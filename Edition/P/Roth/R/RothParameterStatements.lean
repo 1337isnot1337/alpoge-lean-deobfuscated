@@ -89,7 +89,7 @@ def RestrictedRangeFormValueBound (d : ℕ) (κ C : ℝ) (F : MvPolynomial (Fin 
 
 def SelectionImpliesRestrictedRangeBound : Prop :=
   ∀ (n d k K h e t₀ J₀ Q : ℕ) (κ : ℝ), 3 ≤ d → RothParameterConditions n d k K h e t₀ κ → RothNonvanishingHypothesis n d k K h e t₀ κ →
-    PrimeSelectionBound (Fin 3) Unit (Fin 2) n 2 k J₀ Q →
+    PrimeSelectionVanishing (Fin 3) Unit (Fin 2) n 2 k J₀ Q →
     ∀ F : MvPolynomial (Fin 2) ℤ, SquarefreeHomogeneousForm d F → evalBinaryPoly F 1 0 ≠ 0 → RestrictedRangeFormValueBound d κ (logHeightThresholdConstant J₀ Q k) F
 
 def RestrictedRangeImpliesFullBound : Prop :=

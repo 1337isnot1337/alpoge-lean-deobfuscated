@@ -19,11 +19,11 @@ open Module (finrank)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r M : ℕ} {κ κ' : Type}
 
-def lieSizeHeightBound : Prop := ∀ g, Siegel2.FrobeniusData fun M => ∀ r, ∃ c : ℕ, ∀ (T : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] y, specializationData4 M T k y →
+def lieSizeHeightBound : Prop := ∀ g, Siegel2.EventuallyOnPositiveMultiples fun M => ∀ r, ∃ c : ℕ, ∀ (T : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] y, specializationData4 M T k y →
   ∃ (𝔥 : Siegel2.Lie (g + r)) (N : ℕ), MixedShimura2.IsAdmissibleExtension 𝔥 T ∧ 𝔥 ≤ beta2 ⊥ T ∧ MixedShimura2.SizeAtMost2 𝔥 N ∧ (N : ℝ) ≤ (finrank ℚ k + ht y + 2) ^ c
-theorem lieSizeHeightBound_of_first (l : MixedShimura2.auxiliaryForms) (h : MixedShimura2.Special2.UniformFrobeniusCondition) : lieSizeHeightBound := fun g => MixedShimura2.FrobeniusData.mono (h g) fun _ _ h r => (h r).imp fun _ h T k _ y p =>
+theorem lieSizeHeightBound_of_first (l : MixedShimura2.auxiliaryForms) (h : MixedShimura2.Special2.UniformFrobeniusCondition) : lieSizeHeightBound := fun g => MixedShimura2.EventuallyOnPositiveMultiples.mono (h g) fun _ _ h r => (h r).imp fun _ h T k _ y p =>
   (h T k y p).elim fun N u => ⟨_, N, (MixedShimura2.Special2.normalizer_admissible_and_hull_le l MixedShimura2.Special2.isSymmSub_bot p.1).1, le_rfl, u⟩
-theorem lieSizeHeightBound_of_second (l : MixedShimura2.auxiliaryForms) (h : MixedShimura2.Special2.BoundedLieHullStatement) : lieSizeHeightBound := fun g => MixedShimura2.FrobeniusData.mono (h g) fun _ _ h r => (h r).imp fun _ h T k _ y p => by
+theorem lieSizeHeightBound_of_second (l : MixedShimura2.auxiliaryForms) (h : MixedShimura2.Special2.BoundedLieHullStatement) : lieSizeHeightBound := fun g => MixedShimura2.EventuallyOnPositiveMultiples.mono (h g) fun _ _ h r => (h r).imp fun _ h T k _ y p => by
   obtain ⟨𝔥, N, a, b, c⟩ := h T k y p
   refine ⟨𝔥, N, a, le_inf (fun A m => ?_) fun A m => (MixedShimura2.Special2.block_condition_iff_decomposition l).2 (a.2.1 A m), c⟩
   rw [MixedShimura2.specialHull, sup_eq_left.2 (show MixedShimura2.modular_uniform_below_budget g ⊥ ≤ MixedShimura2.partner T from LieSubalgebra.lieSpan_le.2 (by rintro _ ⟨S, (rfl : S = 0), rfl⟩; simp))]

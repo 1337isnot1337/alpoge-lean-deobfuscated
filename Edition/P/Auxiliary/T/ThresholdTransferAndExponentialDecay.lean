@@ -1,6 +1,6 @@
 /- Reading edition
-Combines and rescales parameter-dependent thresholds, then derives explicit exponential
-estimates ensuring a bounded power of two gives the required decay.
+Proves closure and rescaling for GrowthClass.HoldsAbove and exponential bounds,
+finding a <= exp(2*eta*n) with exp(eta*n+2*exp(eta*n))/2^a <= exp(-C*n-1) for large n.
 -/
 
 module

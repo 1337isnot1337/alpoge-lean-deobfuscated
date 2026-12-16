@@ -48,7 +48,7 @@ private theorem scaled_ultralimit_properties (hy : A.UniformlyBounded lam c y) (
   (𝔘.exists_filtration_ultralimit 1 (mass_le_one A)).choose_spec _ _ fun ε hε =>
     ⟨c, .of_forall fun J => by simp [truncate_rescaled_eq_self hy, truncate_rescaled_eq_self hz, hε.le]⟩
 private theorem inverseScaled_converges (hy : A.UniformlyBounded lam c y) : Filtration2.uniformlyApproximableAlong σ.𝒰 fun J => (lam J : ℝ≥0)⁻¹ • y J :=
-  .of_abs_le c (.of_forall (truncate_rescaled_eq_self hy))
+  .of_eventually_truncate_eq c (.of_forall (truncate_rescaled_eq_self hy))
 private theorem rescaled_limit_eq_ultralimit (hy : A.UniformlyBounded lam c y) :
     weightLevelSet 𝔘 lam y = 𝔘.ultralimitFiltration fun J => (lam J : ℝ≥0)⁻¹ • y J :=
   Filtration2.ext (funext fun a => ((scaled_ultralimit_properties 𝔘 hy hy).2.2 a).trans (𝔘.ultraproduct_step (inverseScaled_converges hy) a).symm)

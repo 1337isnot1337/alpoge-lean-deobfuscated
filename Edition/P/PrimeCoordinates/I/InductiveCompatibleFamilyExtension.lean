@@ -1,7 +1,7 @@
 /- Reading edition
-Builds finite compatible families step by step, enumerating countably many combination and
-adjacency requirements infinitely often and extending a family so each new member
-satisfies the chosen requirement.
+Transfers IsCompatibleDecomposition via MapsBasePair, proves PreservesOpposite from a
+Gram identity, and enumerates tasks infinitely often. For algebraically closed perfect
+char-p K, extends CompatibleSystem by a combination or IsExtremalWitness step.
 -/
 
 module
@@ -21,27 +21,27 @@ section Images
 variable {M N : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {b : GroupAction2 (finitaryGL p) N}
 theorem sum_certificate_of_affine_compat {d : EquivariantDimensionMap a b} {X Y Z : EquivariantFiltrationPair a}
     {X' Y' Z' : EquivariantFiltrationPair b} (h : IsCompatibleDecomposition X Y Z)
-    (hX : d.AffineCompatible X X') (hY : d.AffineCompatible Y Y') (hDataZ : d.AffineCompatible Z Z') :
+    (hX : d.MapsBasePair X X') (hY : d.MapsBasePair Y Y') (hDataZ : d.MapsBasePair Z Z') :
         IsCompatibleDecomposition X' Y' Z' := by
   have hc := (hX.realizations_compatible hY h.1).1
   have hb := hX.sum2 hY h (is_sum_box hc)
   exact ⟨hc, hDataZ.1.trans hb.1.symm, hDataZ.2.trans hb.2.symm⟩
-theorem cancels_on_steps_of_gram_neg_sq (d : EquivariantDimensionMap a b) (X : EquivariantFiltrationPair a) (h :
+theorem preservesOpposite_of_gram_neg_sq (d : EquivariantDimensionMap a b) (X : EquivariantFiltrationPair a) (h :
     pairing2 (d.toFiltration3 (X.f 0)) (d.toFiltration3 (X.h 0)) = -norm2 (X.f 0) ^ 2) :
-    d.CancelsOnSteps X := by
+    d.PreservesOpposite X := by
   refine box_eq_zero_of_norm_eq_inner_le ?_ ?_
   · rw [EquivariantDimensionMap.toFiltration3, EquivariantDimensionMap.toFiltration3, norm_toFiltration,
-      norm_toFiltration, (norm_inner_dist_of_box_eq_zero X.of_equiv2).1]
+      norm_toFiltration, (norm_inner_dist_of_box_eq_zero X.isOpposite_base).1]
   · rw [h, EquivariantDimensionMap.toFiltration3, norm_toFiltration]
 end Images
 
-inductive CoordinateGenerator : Type
+inductive ExtensionTask : Type
   | comb (i j : ℕ) (s t : ℚ≥0)
   | adj (i : ℕ)
   deriving Countable
-instance : Nonempty CoordinateGenerator := ⟨.adj 0⟩
-theorem exists_enumeration_infinitely_often : ∃ τ : ℕ → CoordinateGenerator, ∀ t m, ∃ n ≥ m, τ n = t := by
-  obtain ⟨f, hf⟩ := exists_surjective_nat CoordinateGenerator
+instance : Nonempty ExtensionTask := ⟨.adj 0⟩
+theorem exists_enumeration_infinitely_often : ∃ τ : ℕ → ExtensionTask, ∀ t m, ∃ n ≥ m, τ n = t := by
+  obtain ⟨f, hf⟩ := exists_surjective_nat ExtensionTask
   refine ⟨fun n => f n.unpair.1, fun t m => ?_⟩
   obtain ⟨k, rfl⟩ := hf t
   exact ⟨k.pair m, Nat.right_le_pair k m, by simp only [Nat.unpair_pair]⟩
@@ -66,20 +66,20 @@ end Snoc
 
 variable [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K]
 def ExtensionRequirement {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} (G : ℕ →
-    EquivariantFiltrationPair a) (n : ℕ) : CoordinateGenerator → Prop
+    EquivariantFiltrationPair a) (n : ℕ) : ExtensionTask → Prop
   | .comb i j s t => i ≤ n → j ≤ n → IsCompatibleDecomposition ((s : ℝ≥0) • G i) ((t : ℝ≥0) • G j) (G (n + 1))
   | .adj i => i ≤ n → IsExtremalWitness (G i) (G (n + 1))
 private theorem exists_extension_of_valid {n : ℕ} (S : CompatibleSystem K p n) (W : EquivariantFiltrationPair S.O.a)
-    (hW : ∀ i ≤ n, Compatible3 (S.G i) W) (t : CoordinateGenerator)
+    (hW : ∀ i ≤ n, Compatible3 (S.G i) W) (t : ExtensionTask)
     (h : ExtensionRequirement (extendFamily S.G n W) n t) :
     ∃ (T : CompatibleSystem K p (n + 1)) (d : EquivariantDimensionMap S.O.a T.O.a), (∀ i ≤ n,
-        d.AffineCompatible (S.G i) (T.G i)) ∧ ExtensionRequirement T.G n t :=
+        d.MapsBasePair (S.G i) (T.G i)) ∧ ExtensionRequirement T.G n t :=
   ⟨⟨S.O, extendFamily S.G n W, fun i _ j _ => compatible_extendFamily S.compat hW i j⟩, (EquivariantEmbedding.refl2 _).pushforward2,
     fun i hi => by simp only [extendFamily_of_le hi]; exact ⟨rfl, rfl⟩, h⟩
 variable [IsAlgClosed K]
-theorem CompatibleSystem.exists_power_series_correction {n : ℕ} (S : CompatibleSystem K p n) (t : CoordinateGenerator) :
+theorem CompatibleSystem.exists_task_extension {n : ℕ} (S : CompatibleSystem K p n) (t : ExtensionTask) :
     ∃ (T : CompatibleSystem K p (n + 1)) (d : EquivariantDimensionMap S.O.a T.O.a), (∀ i ≤ n,
-        d.AffineCompatible (S.G i) (T.G i)) ∧ ExtensionRequirement T.G n t := by
+        d.MapsBasePair (S.G i) (T.G i)) ∧ ExtensionRequirement T.G n t := by
   have idle : ∀ i ≤ n, Compatible3 (S.G i) (S.G 0) := fun i hi => S.compat i hi 0 n.zero_le
   cases t with
   | comb i j s t =>

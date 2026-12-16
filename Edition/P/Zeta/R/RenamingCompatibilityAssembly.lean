@@ -18,7 +18,7 @@ public import P.Auxiliary.G.GroupActionsOnFiltrationSpaces
 
 noncomputable section
 namespace ZetaTheory.WittFrameConstruction.WittCoordinates2.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ZetaTheory.WittFrameConstruction
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ZetaTheory.WittFrameConstruction
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 private theorem smul_apply_zero_of_apply_zero {p : ℕ} [Fact p.Prime] {v : WittCoordinateVector p} {l : ℕ} (c : WittRing2 p) (h : v l = 0) :

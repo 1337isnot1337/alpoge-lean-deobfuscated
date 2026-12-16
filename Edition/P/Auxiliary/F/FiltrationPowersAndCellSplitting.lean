@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that finite powers scale filtration measures and preserve opposite pairs, then uses
-endomorphism invariance to transport cell splitting through matrix operations and
-generation.
+Finite filtration powers scale joint measures and distributions by cardinality and
+preserve box sums and opposite pairs. For opposite pairs, endomorphism invariance
+characterizes cell splitting and transports it via matrix maps, comaps, and generation.
 -/
 
 module
@@ -26,11 +26,11 @@ theorem joint_measure_pow_filtration (x y : M.F) : Filtration2.jointMeasure (pow
     rw [measureReal_nnreal_smul_apply, Filtration2.jointMeasure_Ici_prod_Ici, powFiltration_step, powFiltration_step, ← pow_inf, val_eq_dim, val_eq_dim, dim_pow,
       NNReal.coe_natCast]
 
-theorem law_pow_filtration (x : M.F) : (powFiltration ι x).extendedGroupLaw = (Fintype.card ι : ℝ≥0) • x.extendedGroupLaw := by
-  rw [Filtration2.extendedGroupLaw, joint_measure_pow_filtration, Measure.map_smul _ (by fun_prop), Filtration2.extendedGroupLaw]
+theorem law_pow_filtration (x : M.F) : (powFiltration ι x).marginalMeasure = (Fintype.card ι : ℝ≥0) • x.marginalMeasure := by
+  rw [Filtration2.marginalMeasure, joint_measure_pow_filtration, Measure.map_smul _ (by fun_prop), Filtration2.marginalMeasure]
 
 theorem powFiltration_add (x y : M.F) : powFiltration ι (x ⊞₂ y) = powFiltration ι x ⊞₂ powFiltration ι y := by
-  have law : (powFiltration ι (x ⊞₂ y)).extendedGroupLaw = (powFiltration ι x ⊞₂ powFiltration ι y).extendedGroupLaw := by
+  have law : (powFiltration ι (x ⊞₂ y)).marginalMeasure = (powFiltration ι x ⊞₂ powFiltration ι y).marginalMeasure := by
     rw [law_pow_filtration, Filtration2.distribution_box, Filtration2.distribution_box, joint_measure_pow_filtration, Measure.map_smul _ (by fun_prop)]
   ext1
   funext c
@@ -51,9 +51,9 @@ theorem pow_filtration_is_opposite {x x' : M.F} (h : Filtration2.IsOpposite x x'
 
 theorem filtration_pow_unit (x : M.F) : powFiltration Unit x = x := Filtration2.ext (funext fun a => pow_unit (x.step a))
 
-theorem exists_idempotents_cell_split_iff {x x' : M.F} (h : Filtration2.IsOpposite x x') : ∃ E : Set M.toSubmoduleModel.endomorphismAlgebra,
+theorem exists_endomorphisms_cell_split_iff {x x' : M.F} (h : Filtration2.IsOpposite x x') : ∃ E : Set M.toSubmoduleModel.endomorphismAlgebra,
     ∀ (ι : Type) [Fintype ι] (S : M.Sub ι), Filtration2.IsCellSplit (powFiltration ι x) (powFiltration ι x') S ↔ ∀ e ∈ E, S.mapEnd e ≤ S := by
-  choose e he h₁ h₂ using fun a (ha : x.extendedGroupLaw {a} = 0) => exists_projector_of_isCompl (h.isCompl_step_of_no_atom ha)
+  choose e he h₁ h₂ using fun a (ha : x.marginalMeasure {a} = 0) => exists_projector_of_isCompl (h.isCompl_step_of_no_atom ha)
   have cut : ∀ (ι : Type) [Fintype ι] (S : M.Sub ι) a ha,
       S.mapEnd (e a ha) ≤ S ↔ S = S ⊓ (powFiltration ι x).step a ⊔ S ⊓ (powFiltration ι x').step (-a) := fun ι _ S a ha => by
     rw [mapEnd_le_iff_split (he a ha), endo_map_top_eq_pow, endo_map_top_eq_pow (1 - e a ha), h₁, h₂, powFiltration_step, powFiltration_step]
@@ -68,14 +68,14 @@ theorem exists_idempotents_cell_split_iff {x x' : M.F} (h : Filtration2.IsOpposi
 
 theorem cell_split_pow_map {x x' : M.F} (h : Filtration2.IsOpposite x x') (t : Matrix κ ι R) {S : M.Sub ι}
     (hS : Filtration2.IsCellSplit (powFiltration ι x) (powFiltration ι x') S) : Filtration2.IsCellSplit (powFiltration κ x) (powFiltration κ x') (S.map t) := by
-  obtain ⟨E, hE⟩ := exists_idempotents_cell_split_iff h
+  obtain ⟨E, hE⟩ := exists_endomorphisms_cell_split_iff h
   refine (hE κ _).2 fun e he => ?_
   rw [mapEnd_map]
   exact Sub.map_mono2 t ((hE ι S).1 hS e he)
 
 theorem cell_split_pow_comap {x x' : M.F} (h : Filtration2.IsOpposite x x') (t : Matrix κ ι R) {S : M.Sub κ}
     (hS : Filtration2.IsCellSplit (powFiltration κ x) (powFiltration κ x') S) : Filtration2.IsCellSplit (powFiltration ι x) (powFiltration ι x') (S.comap2 t) := by
-  obtain ⟨E, hE⟩ := exists_idempotents_cell_split_iff h
+  obtain ⟨E, hE⟩ := exists_endomorphisms_cell_split_iff h
   refine (hE ι _).2 fun e he => ?_
   rw [← map_le_iff_le_comap2, ← mapEnd_map]
   exact (map_end_mono e (map_comap_le2 t S)).trans ((hE κ S).1 hS e he)

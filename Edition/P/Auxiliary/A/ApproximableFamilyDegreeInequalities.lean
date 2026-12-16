@@ -1,7 +1,7 @@
 /- Reading edition
-Uses normalized finite-degree approximations to establish degree bounds, submodularity,
-and a strengthened inequality accounting for pointwise meet discrepancies in the trivial
-Frobenius case.
+Over an infinite field, lifts approximations across Frobenius stages and proves lower
+semicontinuity and submodularity of degree4. For FrobeniusData.one2 the submodularity gap bounds
+the sum over any finite set of the valuation deficits of the meet relative to pointwise meets.
 -/
 
 module
@@ -31,7 +31,7 @@ theorem normalized_degree_pull (𝔟 : SaturatedFamily M) (f : ℕ) : (𝔟.pull
   have hq : (Λ.q : ℝ) ≠ 0 := by exact_mod_cast Λ.q_pos.ne'
   rw [(𝔟.pull_growth_and_degree Λ).2.2, Q_succ, NNReal.coe_mul, NNReal.coe_natCast, mul_div_mul_left _ _ hq]
 
-theorem pull_frobeniusPairing_smul (𝔟 : SaturatedFamily M) (f : ℕ) (s : OnePoint K) (z : M.F) :
+theorem normalizedEvalAt_pull (𝔟 : SaturatedFamily M) (f : ℕ) (s : OnePoint K) (z : M.F) :
     (𝔟.pull Λ).normalizedEvalAt Λ (f + 1) s z = 𝔟.normalizedEvalAt Λ f s z := by
   have hq : (Λ.q : ℝ) ≠ 0 := by exact_mod_cast Λ.q_pos.ne'
   rw [SaturatedFamily.normalizedEvalAt, SaturatedFamily.normalizedEvalAt, Q_succ, mul_smul, SaturatedFamily.localPairing_pull_smul, FrobeniusData.up_one_down_succ, NNReal.coe_mul, NNReal.coe_natCast,
@@ -39,14 +39,14 @@ theorem pull_frobeniusPairing_smul (𝔟 : SaturatedFamily M) (f : ℕ) (s : One
 
 variable [Infinite K]
 
-theorem nonempty_lift_int {f g : ℕ} {𝔟 : SaturatedFamily M} (h : 𝔟.HasFiniteDegree) (hfg : f ≤ g) : ∃ 𝔠 hc, gen Λ g 𝔠 hc = gen Λ f 𝔟 h ∧
+theorem exists_stage_lift {f g : ℕ} {𝔟 : SaturatedFamily M} (h : 𝔟.HasFiniteDegree) (hfg : f ≤ g) : ∃ 𝔠 hc, gen Λ g 𝔠 hc = gen Λ f 𝔟 h ∧
     𝔠.degree4 / Λ.Q g = 𝔟.degree4 / Λ.Q f ∧ ∀ s z, 𝔠.normalizedEvalAt Λ g s z = 𝔟.normalizedEvalAt Λ f s z := by
   induction hfg with
   | refl => exact ⟨𝔟, h, rfl, rfl, fun _ _ => rfl⟩
   | step _ ih =>
     obtain ⟨𝔠, hc, e, deg, con⟩ := ih
     exact ⟨𝔠.pull Λ, _, (gen_succ_pull _ hc).trans e, (normalized_degree_pull 𝔠 _).trans deg,
-      fun s z => (pull_frobeniusPairing_smul 𝔠 _ s z).trans (con s z)⟩
+      fun s z => (normalizedEvalAt_pull 𝔠 _ s z).trans (con s z)⟩
 
 theorem controlledApprox_iff_dist_le {x : ApproximableFamily Λ M} {f : ℕ} {𝔟 : SaturatedFamily M} (h : 𝔟.HasFiniteDegree) {ε : ℝ} :
     ControlledApprox Λ x.1 f 𝔟 ε ↔ dist2 x (gen Λ f 𝔟 h) ≤ ε :=
@@ -75,10 +75,10 @@ theorem exists_approx_energy (x : ApproximableFamily Λ M) (hx : degree4 x ≠ �
       _ = ENNReal.ofReal (degree4 x).toReal := (ENNReal.ofReal_toReal hx).symm
       _ < _ := (ENNReal.ofReal_lt_ofReal_iff (by positivity)).2 (lt_add_of_pos_right _ hε)
   simp only [approxDegree, iInf_lt_iff] at lt
-  obtain ⟨f, 𝔟, controlled_approx_of_same_point, deg⟩ := lt
+  obtain ⟨f, 𝔟, hApproxWitness, deg⟩ := lt
   filter_upwards [eventually_ge_atTop f] with g hg
-  obtain ⟨𝔠, hc, e, hE, -⟩ := nonempty_lift_int (Λ := Λ) controlled_approx_of_same_point.1 hg
-  exact ⟨𝔠, hc, e ▸ (controlledApprox_iff_dist_le controlled_approx_of_same_point.1).1 controlled_approx_of_same_point,
+  obtain ⟨𝔠, hc, e, hE, -⟩ := exists_stage_lift (Λ := Λ) hApproxWitness.1 hg
+  exact ⟨𝔠, hc, e ▸ (controlledApprox_iff_dist_le hApproxWitness.1).1 hApproxWitness,
     hE ▸ ((ENNReal.ofReal_lt_ofReal_iff (by positivity)).1 deg).le⟩
 
 theorem degree_le_of_approx2 {x : ApproximableFamily Λ M} {c : ℝ}
@@ -95,7 +95,7 @@ theorem energy_le_of_tendsto (x : ℕ → ApproximableFamily Λ M) (y : Approxim
   · exact le_top
   refine (degree_le_of_approx2 fun ε hε => ?_).trans_eq (ENNReal.ofReal_toReal fin)
   obtain ⟨i, hi⟩ := (h.eventually_lt_const (half_pos hε)).exists
-  obtain ⟨f, 𝔟, hb, controlled_approx_of_same_point, deg⟩ := (exists_approx_energy (x i) (ne_top_of_le_ne_top fin (hc i)) (half_pos hε)).exists
+  obtain ⟨f, 𝔟, hb, hDist, deg⟩ := (exists_approx_energy (x i) (ne_top_of_le_ne_top fin (hc i)) (half_pos hε)).exists
   refine ⟨f, 𝔟, hb, ?_, ?_⟩
   · linarith [valDist_triangle y (x i) (gen Λ f 𝔟 hb), valDist_comm y (x i)]
   · linarith [ENNReal.toReal_mono fin (hc i)]
@@ -120,7 +120,7 @@ theorem degree_add_degree_le_of_approx {u v : ApproximableFamily Λ M} {r c : �
     _ ≤ _ := ENNReal.ofReal_add_le.trans_eq (by rw [ENNReal.ofReal_coe_nnreal])
 
 theorem dist_sup_inf_gen_le {x y : ApproximableFamily Λ M} {f : ℕ} {𝔞 𝔟 : SaturatedFamily M} {ha : 𝔞.HasFiniteDegree} {hb : 𝔟.HasFiniteDegree} {η : ℝ}
-    (hxPolar : dist2 x (gen Λ f 𝔞 ha) ≤ η) (ny : dist2 y (gen Λ f 𝔟 hb) ≤ η) :
+    (hxDist : dist2 x (gen Λ f 𝔞 ha) ≤ η) (ny : dist2 y (gen Λ f 𝔟 hb) ≤ η) :
     dist2 (x ⊔ y) (gen Λ f _ (ha.join2 hb)) ≤ 2 * η ∧ dist2 (x ⊓ y) (gen Λ f _ (ha.inf2 hb)) ≤ 2 * η := by
   have := dist_sup_inf_le_add x (gen Λ f 𝔞 ha) y (gen Λ f 𝔟 hb)
   rw [← gen_sup, ← gen_inf] at this
@@ -137,9 +137,9 @@ theorem energy_sup_add_inf_le (x y : ApproximableFamily Λ M) : degree4 (x ⊔ y
   obtain ⟨hx, hy⟩ := ENNReal.add_ne_top.1 fin
   rw [← ofReal_add_toReal_of_ne_top hx hy, ← add_zero (degree4 (x ⊔ y) + _), ← ENNReal.ofReal_zero]
   refine degree_add_degree_le_of_approx le_rfl fun ε hε => ?_
-  obtain ⟨f, ⟨𝔞, ha, hxPolar, hDegX3⟩, 𝔟, hb, ny, hDegY4⟩ :=
+  obtain ⟨f, ⟨𝔞, ha, hxDist, hDegX3⟩, 𝔟, hb, ny, hDegY4⟩ :=
     ((exists_approx_energy x hx (half_pos hε)).and (exists_approx_energy y hy (half_pos hε))).exists
-  obtain ⟨hSupDist, hInfDist⟩ := dist_sup_inf_gen_le hxPolar ny
+  obtain ⟨hSupDist, hInfDist⟩ := dist_sup_inf_gen_le hxDist ny
   have drop := div_le_div_of_nonneg_right (SaturatedFamily.drop ha hb ∅) (coe_Q_pos Λ f).le
   rw [Finset.sum_empty, add_zero, add_div, add_div] at drop
   exact ⟨f, _, _, _, _, by linarith, by linarith, by linarith⟩
@@ -158,11 +158,11 @@ theorem drop (x y : ApproximableFamily (FrobeniusData.one2 K) M) (T : Finset (On
   obtain ⟨η, hη, small⟩ : ∃ η > 0, 2 * η + T.card * (4 * η) = ε :=
     ⟨ε / (2 + T.card * 4), by positivity, by field_simp⟩
   have hT : 0 ≤ T.card * (4 * η) := by positivity
-  obtain ⟨f, ⟨𝔞, ha, hxPolar, hDegX3⟩, 𝔟, hb, ny, hDegY4⟩ := ((exists_approx_energy x hx hη).and (exists_approx_energy y hy hη)).exists
-  obtain ⟨hSupDist, hInfDist⟩ := dist_sup_inf_gen_le hxPolar ny
+  obtain ⟨f, ⟨𝔞, ha, hxDist, hDegX3⟩, 𝔟, hb, ny, hDegY4⟩ := ((exists_approx_energy x hx hη).and (exists_approx_energy y hy hη)).exists
+  obtain ⟨hSupDist, hInfDist⟩ := dist_sup_inf_gen_le hxDist ny
   have term : ∀ s ∈ T, val (x.1 s ⊓ y.1 s) - val (x ⊓ y) ≤
-      (FiniteRankModel.size2 (M := M) (𝔞.eval2 (point2 s) ⊓ 𝔟.eval2 (point2 s)) - (𝔞.inf2 𝔟).growthRate) + 4 * η := fun s _ => by
-    have h₁ := (dist_le_iff_forall ..).1 hxPolar s
+      (FiniteRankModel.relativeDimension (M := M) (𝔞.eval2 (point2 s) ⊓ 𝔟.eval2 (point2 s)) - (𝔞.inf2 𝔟).growthRate) + 4 * η := fun s _ => by
+    have h₁ := (dist_le_iff_forall ..).1 hxDist s
     have h₂ := (dist_le_iff_forall ..).1 ny s
     simp only [gen, SaturatedFamily.at, FrobeniusData.one_down] at h₁ h₂
     have h₃ := dist_sup_inf_le_add (x.1 s) (𝔞.eval2 (point2 s)) (y.1 s) (𝔟.eval2 (point2 s))

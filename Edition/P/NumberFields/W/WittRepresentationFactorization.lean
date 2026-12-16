@@ -32,7 +32,7 @@ end WittRepresentationFactorization
 theorem witt_representation_factorization (h : BranchSelectorEvaluation) : WittRepresentationFactorization := by
   intro p _ ι _ _ dep c K _ _ _ A E _ _ _ _ D t ht f T hc hAuxInput hf hT hcoeff hFinalInput
   obtain ⟨M, hM⟩ := Finite.exists_le fun β : CoordIndex dep => D + β.1.2 + 1
-  obtain ⟨n, h1, h2, h3⟩ := hT.exists_restricted_action hc K M fun I β hI => hf (by
+  obtain ⟨n, h1, h2, h3⟩ := hT.exists_character_factorization hc K M fun I β hI => hf (by
     rw [hcoeff, map_zero, hAuxInput I β ((Nat.pow_le_pow_right (Fact.out : p.Prime).pos (hM β)).trans hI)])
   refine ⟨n, M, ⟨fun β i => ?_, h2, fun β x hx => hf ?_⟩, hM, fun x => ?_⟩
   · refine (Submodule.span_le.2 ?_ : coeffSpan p K T _ ≤ _) (h1 β i)

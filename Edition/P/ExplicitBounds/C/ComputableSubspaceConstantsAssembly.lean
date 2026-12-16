@@ -104,7 +104,7 @@ theorem witt_relation_assembly : FinalNullMembership :=
       recursive_parameter_half_kappa22_bounds frobenius_lift_substitution_property
 
 theorem orthogonal_height_bound : IntegralNormalHeightBound orthogonalHeightConstant :=
-  holds_productBound_of_vanishing uniformIntegerVanishing_selectionBound IntegralCoordinateTransfer.code_size_satisfies_reduction
+  holds_productBound_of_vanishing uniformIntegerVanishing_selectionBound IntegralCoordinateTransfer.transferBound_satisfies_vanishing_reduction
       prime_selection_of_block_size_bound bound_of_prime_selection_five_mul_sq
       card_and_degree_le_kappa
     log_discr_bounds height_relation_bound (witt_relation_assembly)

@@ -145,8 +145,8 @@ theorem dist_coarsen_modulus_le {q' : ℕ} [NeZero q'] (hq : (q' : ℝ) * sc.T ^
       rw [inv_mul_eq_div, le_div_iff₀ (by positivity)]
       exact hq
     have hCardARealLeQPrime : (A.card : ℝ) ≤ q' := by exact_mod_cast hCardALeQPrime
-    calc prob (fun ω => Y₁ ω ≠ pair2 B' Z ω) ≤ prob (fun ω => Z ω ∈ A) := AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates.prob_mono hMismatchMemA
-      _ ≤ A.card / Fintype.card (ZMod q) := AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates.prob_mem_le_card_ratio hZNondegenerate A
+    calc prob (fun ω => Y₁ ω ≠ pair2 B' Z ω) ≤ prob (fun ω => Z ω ∈ A) := AuxiliaryTheory.GrowthScaleModels.UniformCoordinates.prob_mono hMismatchMemA
+      _ ≤ A.card / Fintype.card (ZMod q) := AuxiliaryTheory.GrowthScaleModels.UniformCoordinates.prob_mem_le_card_ratio hZNondegenerate A
       _ ≤ (sc.T ^ 4)⁻¹ := by
         rw [ZMod.card, div_le_iff₀ hQPos]
         linarith

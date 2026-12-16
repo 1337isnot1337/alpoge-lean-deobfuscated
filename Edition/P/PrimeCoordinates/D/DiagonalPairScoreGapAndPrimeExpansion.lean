@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes a score gap and weight perturbation bound for even weights, then shows that
-prime expansion preserves maximizing pairs and their projective evaluations.
+For even weights a, proves a diagonalPairScore gap and L1 bound on maxDiagonalScore.
+Over ZMod p, expand p preserves projectivePairEval and sends maximizers to p * a.
 -/
 
 module
@@ -14,7 +14,7 @@ open scoped BigOperators
 noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.DiagonalPairOptimization
 
-section Homogenize2
+section DiagonalScoreGap
 variable {k : Type} [Field k] {a : OnePoint k → ℕ} {N : Finset (OnePoint k)} {f g f' g' : k[X]}
 
 theorem two_mul_half_eq_of_even {ι : Type} {a : ι → ℕ} (ha : ∀ v, Even (a v)) : (fun v => 2 * (a v / 2)) = a :=
@@ -88,7 +88,7 @@ theorem diagonalPairScore_le_sum_weights (a : OnePoint k → ℕ) (N : Finset (O
     · exact min_le_left _ _
   unfold diagonalPairScore pairScore
   omega
-end Homogenize2
+end DiagonalScoreGap
 
 section Expand
 variable {k : Type} [Field k]
@@ -197,12 +197,12 @@ theorem maximizingPair_expand_prime {a : OnePoint (ZMod p) → ℕ} (ha : ∀ v,
       omega
   subst hGZero
   have he := jetConstraints_expand_prime hs
-  have hSumAtS := jetConstraints_expand_prime hs'
-  simp only [Nat.sub_zero, Nat.add_zero, Finset.mul_sum] at he hSumAtS
+  have hJetExpand2 := jetConstraints_expand_prime hs'
+  simp only [Nat.sub_zero, Nat.add_zero, Finset.mul_sum] at he hJetExpand2
   have hd' : expand _ p x * expand _ p y' - expand _ p y * expand _ p x' =
       finiteVanishingProduct (fun v => p * (a v / 2)) N id := by
     rw [finiteVanishingProduct_mul_prime, ← hd, map_sub, map_mul, map_mul]
-  have key := pairScore_dichotomy (G := 0) (Set.injOn_id _) (Nat.zero_le _) he hSumAtS hd' h'
+  have key := pairScore_dichotomy (G := 0) (Set.injOn_id _) (Nat.zero_le _) he hJetExpand2 hd' h'
   have hDoubleHalfMul : (fun v => 2 * (p * (a v / 2))) = fun v => p * a v := funext fun v => by
     rw [mul_left_comm, Nat.two_mul_div_two_of_even (ha v)]
   rw [hDoubleHalfMul] at key

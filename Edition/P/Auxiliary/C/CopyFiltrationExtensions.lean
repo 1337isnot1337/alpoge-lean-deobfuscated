@@ -12,7 +12,7 @@ public import P.Auxiliary.C.ConeLimitAdditionInvariance
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoxFamilyLemmas
+namespace AuxiliaryTheory.GrowthScaleModels.BoxFamilyLemmas
 open Function (update update_of_ne)
 
 variable {R : GrowthScale} {σ : Type} [Fintype σ] {m : ℕ}
@@ -71,4 +71,4 @@ theorem log_width_separation_insert_pair {u : ℕ → ℕ} {z : σ → ℕ → �
     linarith
   · exact Filter.Eventually.of_forall fun i => by simp [intermediatePairScales]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoxFamilyLemmas
+end AuxiliaryTheory.GrowthScaleModels.BoxFamilyLemmas

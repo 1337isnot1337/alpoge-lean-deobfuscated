@@ -8,7 +8,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace DerivationHeights.hErrorNonneg2
-open MvPolynomial IntermediateField Filter BoundContext E291425 ENNReal InfiniteDepthScaling Matrix
+open MvPolynomial IntermediateField Filter BoundContext ArithmeticBackground ENNReal InfiniteDepthScaling Matrix
 noncomputable section
 variable {σ : InfiniteDepthScaling} {Ω : Type} [Field Ω] [CharZero Ω] [Algebra Ω σ.Q]
 

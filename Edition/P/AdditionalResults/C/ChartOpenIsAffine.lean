@@ -17,7 +17,7 @@ namespace ProjectiveChartRealization
 variable {K : Ground2} {r : ℕ} {κ : Type} {ρ : κ → MvPolynomial (Fin (r + 1)) K} {G : AbelianGroupModel K}
   {T : ProjectiveGroupFunctor ρ}
   {ψ : ∀ (R : Type) [CommRing R] [Algebra K R], T.CoordinateFamily R ≃+ Additive (Over.mk (specMap2 (algebraMap K R)) ⟶ G.X)}
-  {o : Fin (r + 1)} (ho : T.degreeBound30 o) (hψ : IsNatural T ψ)
+  {o : Fin (r + 1)} (ho : T.IsChartIndex o) (hψ : IsNatural T ψ)
 
 include hψ in
 theorem chartMap_mono : Mono (chartMorphism ψ ho) :=

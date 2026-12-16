@@ -30,7 +30,7 @@ theorem eventual_level_lift_of_degree_bounds (hA : d.DegreeEstimates C) (hn : 1 
   have low : ∀ p, ∃ (D : WeightedSupportSystem (𝒮 p).W) (L : OrderedLevels D (etaOfScale s) s.lambdaNNReal), ∀ j, (𝒮 p).T.G j = (L.G j).up n := fun p => by
     rw [e]; exact hCollection p
   choose D L link using low
-  let T : PairedLevelSystems (9 * n + 5) 𝒮 := ⟨D, L, fun p => (exists_lp_isometry_of_opposite_pairs (num adm p).2.2.1).some, link⟩
+  let T : PairedLevelSystems (9 * n + 5) 𝒮 := ⟨D, L, fun p => (nonempty_orderedLevels (num adm p).2.2.1).some, link⟩
   have all : ∀ k j, k ≤ j → j ≤ n → levelApproxInvariant d T k j := fun k => by
     induction k with
     | zero => exact fun j _ hj => zero T hA adm j hj

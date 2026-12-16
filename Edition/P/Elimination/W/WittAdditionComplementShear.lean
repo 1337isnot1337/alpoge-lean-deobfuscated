@@ -19,13 +19,13 @@ private theorem coeff_kill_compl {R σ τ : Type} [CommRing R] {f : σ → τ} (
     by_cases hs : ↑s.support ⊆ Set.range f
     · rw [← mapDomain_comapDomain f hf s hs, killCompl_monomial_mapDomain, coeff_monomial, coeff_monomial]
       simp only [(mapDomain_injective hf).eq_iff]
-    · have hNonzero : s ≠ β.mapDomain f := by
+    · have hNeMapDomain : s ≠ β.mapDomain f := by
         rintro rfl
         refine hs fun x hx => ?_
         obtain ⟨y, -, rfl⟩ := Finset.mem_image.1 (mapDomain_support hx)
         exact ⟨y, rfl⟩
       rw [killCompl_monomial_eq_zero_of_not_subset hf c hs, coeff_monomial]
-      simp [hNonzero]
+      simp [hNeMapDomain]
   | add G H hG hH => simp [hG, hH]
 
 private theorem weight_map_domain2 {σ τ : Type} (g : σ → τ) (w : τ → ℕ) (β : σ →₀ ℕ) :
@@ -33,7 +33,7 @@ private theorem weight_map_domain2 {σ τ : Type} (g : σ → τ) (w : τ → �
   rw [weight_apply, weight_apply, sum_mapDomain_index (by simp) (by simp [add_mul])]
   rfl
 
-private theorem weight_eq_sum_coordinate_weights (p : ℕ) {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} (a : WittMultiIndex dep) :
+private theorem weight_eq_sum_slot_degree (p : ℕ) {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} (a : WittMultiIndex dep) :
     weight (fun v : CoordIndex dep => p ^ v.1.2) a = ∑ l, slotDegree p a l := by
   simp only [slotDegree, weight_apply, Finsupp.sum]
   rw [Finset.sum_comm]
@@ -44,7 +44,7 @@ private theorem weight_add_of_slot_degree_add (p : ℕ) {ι : Type} [Fintype ι]
     (h : slotDegree p b = slotDegree p a + slotDegree p c) :
     weight (fun v : CoordIndex dep => p ^ v.1.2) b =
       weight (fun v : CoordIndex dep => p ^ v.1.2) a + weight (fun v : CoordIndex dep => p ^ v.1.2) c := by
-  rw [weight_eq_sum_coordinate_weights, weight_eq_sum_coordinate_weights, weight_eq_sum_coordinate_weights, h, ← Finset.sum_add_distrib]
+  rw [weight_eq_sum_slot_degree, weight_eq_sum_slot_degree, weight_eq_sum_slot_degree, h, ← Finset.sum_add_distrib]
   rfl
 
 private theorem coord_weight_le_slot_degree (p : ℕ) {ι : Type} [DecidableEq ι] {dep : ι → ℕ} {a : WittMultiIndex dep} {u : CoordIndex dep}
@@ -52,7 +52,7 @@ private theorem coord_weight_le_slot_degree (p : ℕ) {ι : Type} [DecidableEq �
   have h := le_weight_of_ne_zero' (fun v : CoordIndex dep => if v.1.1 = u.1.1 then p ^ v.1.2 else 0) hu
   simpa [slotDegree] using h
 
-private theorem coordinate_weight_single (p : ℕ) {ι : Type} [DecidableEq ι] {dep : ι → ℕ} (v : CoordIndex dep) (l : ι) :
+private theorem slot_degree_single_one (p : ℕ) {ι : Type} [DecidableEq ι] {dep : ι → ℕ} (v : CoordIndex dep) (l : ι) :
     slotDegree p (Finsupp.single v 1) l = if v.1.1 = l then p ^ v.1.2 else 0 := by
   simp [slotDegree, weight_single]
 
@@ -94,7 +94,7 @@ theorem translationOnComplement : ComplementDerivativeShear := by
       have e := congrFun (slot_degree_derivative_X (MvPolynomial.mem_support_iff.2 ha)) u.1.1.1
       have h1 := coord_weight_le_slot_degree p (a := β.mapDomain Subtype.val) (u := u.1)
         (by rwa [mapDomain_apply_of_injective Subtype.val_injective])
-      rw [coordinate_weight_single, Pi.add_apply] at e
+      rw [slot_degree_single_one, Pi.add_apply] at e
       have hp := (Fact.out : p.Prime).one_lt
       split_ifs at e with ht
       · have hlt : v.1.2 < u.1.1.2 := by

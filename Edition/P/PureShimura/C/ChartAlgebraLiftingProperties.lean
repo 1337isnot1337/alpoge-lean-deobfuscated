@@ -48,7 +48,7 @@ theorem left_supplement_of_base (hElim2 : HenselianLifting) {𝒢} (ok : W.isFin
   obtain ⟨a, -, φ, g, z, h, e⟩ := ok.2.2 j _ ((residue v.V).comp ε)
   obtain ⟨x, u, -⟩ := (hElim2 _ _ φ h.intervalProjection2.1).1 v.V ε z e
   exact ⟨_, _, φ, g, x, h.intervalProjection2.1, h.intervalProjection2.2, u.1⟩
-theorem wittAdditionPullback (P : W.GoodPrimeData N v) (c : M.Coprime p) : FrobeniusData (3 * M) ∧ (3 * M).Coprime p :=
+theorem wittAdditionPullback (P : W.GoodPrimeData N v) (c : M.Coprime p) : IsPositiveMultipleOfThree (3 * M) ∧ (3 * M).Coprime p :=
   ⟨⟨Nat.mul_pos three_pos (Nat.pos_of_ne_zero fun e => hp.out.ne_one (by simpa [e] using c)), dvd_mul_right _ _⟩,
     .mul_left ((hp.out.coprime_iff_not_dvd.2 fun u => P.pr.2.1 (u.mul_right N)).symm) c⟩
 variable (A : W.FieldOfDefinition H N)

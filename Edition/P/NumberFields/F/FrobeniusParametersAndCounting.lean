@@ -300,11 +300,11 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField
 
 private theorem mass_le_mul_sum {n : ℕ} {κ : ℝ} (hκ : 0 ≤ κ) (a : Fin n → ℝ≥0) :
-    EffectiveMixedShimuraModelForm.mass2 n κ a ≤ n * κ * ∑ j, (a j : ℝ) := by
-  unfold EffectiveMixedShimuraModelForm.mass2
+    GrowthScaleModels.weightedLevelMass n κ a ≤ n * κ * ∑ j, (a j : ℝ) := by
+  unfold GrowthScaleModels.weightedLevelMass
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun j _ => ?_
   have hj : ((j : ℕ) : ℝ) + 1 ≤ n := by exact_mod_cast j.isLt
@@ -473,7 +473,7 @@ theorem frobenius_counting_reduction : gridBaseReduction := by
   refine ⟨A.B.extendFiltration y₀, _, ⟨hBoxSupport, hBoxIntegral, hD'.trans ?_⟩, ?_⟩
   · rw [hLamLowerBound]
     have hZNonneg3 : 0 ≤ z := (sq_nonneg t).trans hzt
-    have hUnitSumLe : ∑ α : Unit, EffectiveMixedShimuraModelForm.mass2 n S₀.κ (fun j' => a (α, j')) * z ≤ n * S₀.κ * z := by
+    have hUnitSumLe : ∑ α : Unit, GrowthScaleModels.weightedLevelMass n S₀.κ (fun j' => a (α, j')) * z ≤ n * S₀.κ * z := by
       rw [Fintype.sum_unique]
       have h1 : ∑ j', (a ((default : Unit), j') : ℝ) = 1 := by
         rw [← hsum, Fintype.sum_prod_type, Fintype.sum_unique fun x : Unit => ∑ y, (a (x, y) : ℝ)]
@@ -500,7 +500,7 @@ theorem frobenius_counting_reduction : gridBaseReduction := by
       have hFstNotMemB : P.1 ∉ B := fun h => hPNotMemFilter (Finset.mem_filter.2 ⟨hP, h⟩)
       have hComparisonAtH : E.ModApprox ((P.1 : ℕ) ^ n) Z H (J ^ (-1 / 3 : ℝ)) :=
         ⟨hH.1, hH.2.trans (scaled_exp_neg_le_inv_cuberoot hHundredLeJ hExpLe26)⟩
-      have h1 : dist (A.A₀.restrictValue P.1 y₀) (S₀.ζ P.1 H a) ≤
+      have h1 : dist (A.A₀.reduceFiltration P.1 y₀) (S₀.ζ P.1 H a) ≤
           S₀.lam * (4 * ∑ x, (a x : ℝ) / t ^ 3 + (1 + ∑ x, (a x : ℝ)) / t ^ 4) :=
         hB P.1 hP₀ hFstNotMemB H hComparisonAtH
       have h2 : dist (S₀.ζ' P.1 H a) (S₀.ζ P.1 H a) ≤ S₀.firstStandardForm * ∑ x, (a x : ℝ) :=
@@ -511,7 +511,7 @@ theorem frobenius_counting_reduction : gridBaseReduction := by
           simp
         rw [IntervalDimensionModel.point2, hUnitMatrixEqOne, (S.cont P hP).spanningFamily.base H a hH.1, hpre.above.zeta]
       rw [LocalExpansionData.reduce_filtration_extension, hKey33, hLamLowerBound]
-      have hDistZetaLe : dist (A.A₀.restrictValue P.1 y₀) (S₀.ζ P.1 H a) ≤ S₀.lam * (4 / t ^ 3 + 2 / t ^ 4) :=
+      have hDistZetaLe : dist (A.A₀.reduceFiltration P.1 y₀) (S₀.ζ P.1 H a) ≤ S₀.lam * (4 / t ^ 3 + 2 / t ^ 4) :=
         h1.trans_eq (by rw [← Finset.sum_div, hsum]; ring)
       rw [hsum, mul_one] at h2
       have hX : S₀.firstStandardForm ≤ √(2 * n) * S₀.lam / t ^ 2 := hpre.num.firstStandardForm.2
@@ -520,7 +520,7 @@ theorem frobenius_counting_reduction : gridBaseReduction := by
       have e : (S₀.lam : ℝ) * (4 / t ^ 3 + 2 / t ^ 4 + √(2 * (n : ℝ)) / t ^ 2) =
           S₀.lam * (4 / t ^ 3 + 2 / t ^ 4) + √(2 * n) * S₀.lam / t ^ 2 := by ring
       have e' : (S₀.lam : ℝ) * (1 / (2 * (U : ℝ) ^ 5)) = S₀.lam / (U : ℝ) ^ 5 / 2 := by ring
-      have h3 := dist_triangle (A.A₀.restrictValue P.1 y₀) (S₀.ζ P.1 H a) (S₀.ζ' P.1 H a)
+      have h3 := dist_triangle (A.A₀.reduceFiltration P.1 y₀) (S₀.ζ P.1 H a) (S₀.ζ' P.1 H a)
       rw [dist_comm (S₀.ζ P.1 H a)] at h3
       linarith only [hDistZetaLe, h2, hX, key, e, e', h3]
 

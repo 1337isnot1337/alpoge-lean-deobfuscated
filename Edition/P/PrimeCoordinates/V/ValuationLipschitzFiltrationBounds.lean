@@ -1,6 +1,6 @@
 /- Reading edition
-Extends a valuation increment bound to lattice distances and uses weighted chains to
-control filtration pairings and recover bounds on filtration steps.
+Defines ValuationLipschitz R g and, for R ≥ 0, shows it for R-bounded pairings
+and bounds antitone sums by 3*R*norm2 x if mass2 L = 1. Recovers IsBoundedBy h R.
 -/
 
 module
@@ -21,9 +21,9 @@ structure ValuationLipschitz (R : ℝ) (g : L → ℝ) : Prop where
   bot : g ⊥ = 0
   abs_le : ∀ {V W}, V ≤ W → |g W - g V| ≤ R * (val W - val V)
 
-theorem IsBoundedBy.jetGramDiff {z : Filtration2 L} {R : ℝ} (hz : IsBoundedBy z R) (hR : 0 ≤ R) :
+theorem IsBoundedBy.valuationLipschitz_pairing_indicator {z : Filtration2 L} {R : ℝ} (hz : IsBoundedBy z R) (hR : 0 ≤ R) :
     ValuationLipschitz R fun V => pairing2 z (indicator2 V) where
-  bot := by simp [hz.inner_indicator_add_eq_step_sum hR, CompleteValuedLattice.val_bot]
+  bot := by simp [hz.inner_indicator_eq_integral_sub hR, CompleteValuedLattice.val_bot]
   abs_le {V W} h := by
     have hR' : -R ≤ R := by linarith
     have hi := (intervalIntegrable_val_step_inf z W (-R) R).sub (intervalIntegrable_val_step_inf z V (-R) R)
@@ -34,7 +34,7 @@ theorem IsBoundedBy.jetGramDiff {z : Filtration2 L} {R : ℝ} (hz : IsBoundedBy 
     rw [intervalIntegral.integral_const, smul_eq_mul] at h₂
     rw [intervalIntegral.integral_sub (intervalIntegrable_val_step_inf z W _ _)
       (intervalIntegrable_val_step_inf z V _ _)] at h₁ h₂
-    rw [hz.inner_indicator_add_eq_step_sum hR, hz.inner_indicator_add_eq_step_sum hR, abs_le]
+    rw [hz.inner_indicator_eq_integral_sub hR, hz.inner_indicator_eq_integral_sub hR, abs_le]
     constructor <;> linarith
 
 namespace ValuationLipschitz
@@ -98,7 +98,7 @@ private theorem exists_weighted_chain_defect_bound (hg : ValuationLipschitz R g)
     exact Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hg.defect_antitone_above le_top bot_le) (w i).coe_nonneg
 
 theorem bound (hg : ValuationLipschitz R g) (hR : 0 ≤ R) (hm : mass2 L = 1) {n : ℕ} {S : Fin n → L} (hS : Antitone S)
-    (w : Fin n → ℝ≥0) (c : ℝ≥0) (x : Filtration2 L) (hx : ∀ z, pairing2 z x = ∑ i, w i * pairing2 z (indicator2 (S i)) - c * z.mean2) :
+    (w : Fin n → ℝ≥0) (c : ℝ≥0) (x : Filtration2 L) (hx : ∀ z, pairing2 z x = ∑ i, w i * pairing2 z (indicator2 (S i)) - c * z.firstMoment) :
     ∑ i, w i * g (S i) - c * g ⊤ ≤ 3 * R * norm2 x := by
   obtain ⟨V, hV⟩ := hg.exists_weighted_chain_defect_bound hS w c
   have hAbsEvalLeNorm : ∀ U : L, |pairing2 (indicator2 U) x| ≤ norm2 x := fun U => by
@@ -107,7 +107,7 @@ theorem bound (hg : ValuationLipschitz R g) (hR : 0 ≤ R) (hm : mass2 L = 1) {n
     exact val_le_total U
   have h₁ := mul_le_mul_of_nonneg_left (_root_.abs_le.1 (hAbsEvalLeNorm V)).2 hR
   have h₂ := mul_le_mul_of_nonneg_left (_root_.abs_le.1 (hAbsEvalLeNorm ⊤)).1 hR
-  simp only [hx, inner_indicator_indicator, degree_indicator, top_inf_eq, mul_sub, Finset.mul_sum] at h₁ h₂
+  simp only [hx, inner_indicator_indicator, firstMoment_indicator, top_inf_eq, mul_sub, Finset.mul_sum] at h₁ h₂
   simp only [meetValDefect, inf_top_eq, mul_sub, Finset.sum_sub_distrib] at hV
   have e₁ : ∑ i, (w i : ℝ) * (2 * R * val (V ⊓ S i)) = 2 * ∑ i, R * (w i * val (V ⊓ S i)) := by
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by ring
@@ -116,7 +116,7 @@ theorem bound (hg : ValuationLipschitz R g) (hR : 0 ≤ R) (hm : mass2 L = 1) {n
   linarith
 
 theorem bounded_of_step_gram_bounds (hg : ValuationLipschitz R g) {h : Filtration2 L} (htop : g ⊤ ≤ pairing2 (indicator2 ⊤) h)
-    (hStepDistLe : ∀ a, pairing2 (indicator2 (h.step a)) h ≤ g (h.step a)) : IsBoundedBy h R := by
+    (hStepPairingLe : ∀ a, pairing2 (indicator2 (h.step a)) h ≤ g (h.step a)) : IsBoundedBy h R := by
   refine ⟨?_, fun a ha => CompleteValuedLattice.eq_bot_of_val_nonpos2 ?_⟩
   · rw [h.left, eq_top_iff]
     refine le_iInf₂ fun a ha => (CompleteValuedLattice.eq_top_of_mass_le_val ?_).ge
@@ -124,12 +124,12 @@ theorem bounded_of_step_gram_bounds (hg : ValuationLipschitz R g) {h : Filtratio
     have h₂ := (_root_.abs_le.1 (hg.abs_le (le_top : h.step a ≤ ⊤))).1
     have h₃ : 0 ≤ (a + R) * (mass2 L - val (h.step a)) := by
       rw [mass2] at *
-      linarith [hStepDistLe a]
+      linarith [hStepPairingLe a]
     exact sub_nonpos.1 (nonpos_of_mul_nonneg_right h₃ (by linarith [mem_Iio.1 ha]))
   · have h₁ := mul_val_step_le_gram_indicator h a
     have h₂ := (_root_.abs_le.1 (hg.abs_le (bot_le : ⊥ ≤ h.step a))).2
     rw [hg.bot, CompleteValuedLattice.val_bot] at h₂
-    have h₃ : (a - R) * val (h.step a) ≤ 0 := by linarith [hStepDistLe a]
+    have h₃ : (a - R) * val (h.step a) ≤ 0 := by linarith [hStepPairingLe a]
     exact nonpos_of_mul_nonpos_right h₃ (sub_pos.2 ha)
 
 end ValuationLipschitz

@@ -50,7 +50,7 @@ private theorem _root_.ArithmeticCore.Scales.eventually_weighted_bound {C₀ : �
 variable (hA : DegreeEstimates d C) {C₀ : ℕ} (h₀ : 10 ≤ C₀)
 include hA
 private theorem _root_.ArithmeticCore.Scales.eventually_exists_rational_approx (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ x : PartitionPath CoordSlot, x.IsAdapted2 → norm2 (A.F x) ^ 2 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 →
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ x : PartitionPath CoordSlot, x.IsFinitelyAdapted → norm2 (A.F x) ^ 2 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 →
     ∃ w, IsRat d w ((ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2) (s.lam ^ 1) ∧ dist w (A.F x) ≤ s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.Scales.eventually_dist_truncate_le_rate (c + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_invLambdaPow_bounds 2 c (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),

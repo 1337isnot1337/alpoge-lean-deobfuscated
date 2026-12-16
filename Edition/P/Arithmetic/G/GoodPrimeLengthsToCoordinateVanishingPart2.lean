@@ -63,13 +63,13 @@ namespace ArithmeticCore.EffectiveMordell2
 open PrimeBounds
 
 section
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm E E.InfiniteDepthScaling E.PrimeLifting
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels E E.InfiniteDepthScaling E.PrimeLifting
 
 theorem good_prime_lift_of_explicit_growth (T : RuleSystem) (grading_rep : T.V → ℝ) (s : CoordinateModels.InfiniteDepthScaling) (m : ℕ) (J : ℝ) (hyp : LiftedConstraints.satisfiesStageHypotheses T s m)
     (hl : ∀ r ∈ T.rules, 0 ≤ grading_rep r.z ∧ grading_rep r.z ≤ T.k) (hIndexJ : explicitGrowth T.n m ≤ J) :
     goodPrimeLift T grading_rep s m (auxiliarySize m) J := by
   obtain ⟨witness⟩ := G.bounded_plane_model_exists2
-  obtain ⟨A⟩ := cone_input_of_imported_model witness
+  obtain ⟨A⟩ := nonempty_arithmeticModel_of_imported witness
   obtain ⟨d⟩ := degreeTheory_nonempty A
   obtain ⟨-, n0, hQ, hSpec⟩ := stageHypotheses_bounds hyp
   have hConstLe : 10 ^ 6 * (hWMeasurable 2000 T.n + 1) ^ 3 ≤ (100 * m ^ 3) ^ 200 := by
@@ -95,7 +95,7 @@ theorem good_prime_lift_of_explicit_growth (T : RuleSystem) (grading_rep : T.V �
 end
 
 section
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels E
 
 theorem explicit_good_prime_length (T : RuleSystem) (grading_rep : T.V → ℝ) (c E : ℕ) (wf : T.WellFormed) (hτ : ∀ l, T.τ l ≤ 1)
     (hc : Fintype.card T.ι ≤ c) (hE : 4 ≤ E) (sp : rulesWeightAdmissible T grading_rep (1 / E)) :

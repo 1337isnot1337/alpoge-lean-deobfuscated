@@ -52,9 +52,9 @@ structure ModelTransportData (N : FiniteRankModel.{0} K') (f : A.M.Sub Unit →o
   size2 : ∀ S, FiniteRankModel.size2 (f S) = FiniteRankModel.size2 S
   top : f ⊤ = ⊤
   act : ∀ g S, (b.hom g).app Unit (f S) = f ((A.act.hom g).app Unit S)
-  pair : ∀ x x' : PartitionPath CoordSlot, x.IsAdapted2 → x'.IsAdapted2 → Filtration2.PreservesStepIntersections f (A.F x) (A.F x')
+  pair : ∀ x x' : PartitionPath CoordSlot, x.IsFinitelyAdapted → x'.IsFinitelyAdapted → Filtration2.PreservesStepIntersections f (A.F x) (A.F x')
   power : ∀ {m} (c : DisjointCopySystem m) {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ K')
-    (x : κ → Fin m → PartitionPath CoordSlot) (a : κ → ℝ), (∀ i j, (x i j).Adapted2 (c.I j)) →
+    (x : κ → Fin m → PartitionPath CoordSlot) (a : κ → ℝ), (∀ i j, (x i j).AdaptedTo (c.I j)) →
     FiniteRankModel.size2 (M := N) (⨆ i, SubmoduleModel.Sub.mapVector (fun r => v r i) (f ((A.F (c.pow (x i))).step (a i)))) =
       FiniteRankModel.size2 (M := N) (⨆ i, SubmoduleModel.Sub.mapVector (fun r => v r i)
         (f ((A.F (PartitionPath.listSum2 (List.ofFn (x i)))).step (a i))))

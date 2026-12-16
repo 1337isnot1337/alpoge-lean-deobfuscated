@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs weighted tensors from indexed equivalence relations and proves comparison,
-reindexing invariance, and logarithmic weight shifts when finite auxiliary coordinates are
-added.
+Builds combinedTensor and relationValue from ValueContext and RelationFamily on
+nonempty finite Ω, proving weight-shift and injection bounds. Extending Ω by nonempty
+finite factors on sets S containing .inl false shifts β by sums of φ.g S * log |M|.
 -/
 
 module
@@ -28,7 +28,7 @@ def vertexSetoid (R : RelationFamily κ E Ω) (i : κ) : SchemeVertex E → Seto
   | .inl true => R none
   | .inr e => R (some (i, e))
 
-def stepIndex (r : ρ) (i : κ) : SchemeVertex E → κ ⊕ ρ
+def vertexIndex (r : ρ) (i : κ) : SchemeVertex E → κ ⊕ ρ
   | .inl true => .inr r
   | _ => .inl i
 
@@ -58,17 +58,17 @@ structure ValueContext (ρ κ : Type) (E : Finset ℝ) : Type 1 where
 namespace ValueContext
 variable (C : ValueContext ρ κ E)
 
-def indeterminateValues2 (R : RelationFamily κ E Ω) : (ρ × κ × Ω) ⊕ C.P.U → SchemeVertex E → ((κ ⊕ ρ) × Set Ω) ⊕ C.P.X
-  | .inl (r, i, ω), p => .inl (stepIndex r i p, {ω' | vertexSetoid R i p ω ω'})
+def combinedLabels (R : RelationFamily κ E Ω) : (ρ × κ × Ω) ⊕ C.P.U → SchemeVertex E → ((κ ⊕ ρ) × Set Ω) ⊕ C.P.X
+  | .inl (r, i, ω), p => .inl (vertexIndex r i p, {ω' | vertexSetoid R i p ω ω'})
   | .inr u, p => .inr (C.P.l u p)
 
 theorem matrix_labels_eq_iff (R : RelationFamily κ E Ω) (r r' : ρ) (i i' : κ) (ω ω' : Ω) (p : SchemeVertex E) :
-    C.indeterminateValues2 R (.inl (r, i, ω)) p = C.indeterminateValues2 R (.inl (r', i', ω')) p ↔
-      stepIndex r i p = stepIndex r' i' p ∧ vertexSetoid R i p ω ω' := by
+    C.combinedLabels R (.inl (r, i, ω)) p = C.combinedLabels R (.inl (r', i', ω')) p ↔
+      vertexIndex r i p = vertexIndex r' i' p ∧ vertexSetoid R i p ω ω' := by
   have hClassEqIff (Y : Setoid Ω) : {a | Y ω a} = {a | Y ω' a} ↔ Y ω ω' :=
     ⟨fun h => (Set.ext_iff.1 h ω').2 (Y.refl' _),
       fun h => Set.ext fun _ => ⟨fun h' => Y.trans' (Y.symm' h) h', fun h' => Y.trans' h h'⟩⟩
-  simp only [indeterminateValues2, Sum.inl.injEq, Prod.mk.injEq]
+  simp only [combinedLabels, Sum.inl.injEq, Prod.mk.injEq]
   refine and_congr_right fun h => ?_
   have hs : vertexSetoid R i' p = vertexSetoid R i p := by
     rcases p with (_ | _) | _
@@ -77,7 +77,7 @@ theorem matrix_labels_eq_iff (R : RelationFamily κ E Ω) (r r' : ρ) (i i' : κ
     · rw [show i = i' from Sum.inl.inj h]
   rw [hs, hClassEqIff]
 
-theorem labels_injective (R : RelationFamily κ E Ω) : Function.Injective (C.indeterminateValues2 R) := by
+theorem labels_injective (R : RelationFamily κ E Ω) : Function.Injective (C.combinedLabels R) := by
   rintro (⟨r, i, ω⟩ | u) (⟨r', i', ω'⟩ | u') h
   · obtain ⟨h1, h2⟩ := (C.matrix_labels_eq_iff R ..).1 (congrFun h (.inl false))
     obtain ⟨h3, -⟩ := (C.matrix_labels_eq_iff R ..).1 (congrFun h (.inl true))
@@ -92,7 +92,7 @@ def combinedTensor (R : RelationFamily κ E Ω) : LabeledTensor2 (SchemeVertex E
   U := (ρ × κ × Ω) ⊕ C.P.U
   X := ((κ ⊕ ρ) × Set Ω) ⊕ C.P.X
   c := Sum.elim (fun u => C.v u.1 u.2.1) C.P.c
-  l := C.indeterminateValues2 R
+  l := C.combinedLabels R
   inj := C.labels_injective R
 
 def wt (R : RelationFamily κ E Ω) (β : κ → ℝ) : (C.combinedTensor R).X → ℝ := Sum.elim (fun a => Sum.elim β 0 a.1) C.weight8
@@ -150,7 +150,7 @@ theorem relation_value_extend [Nonempty Ω] [Fintype M] [Nonempty M] (R : Relati
       (C.exists_nonzero_combined_coeff R)
     (C.wt R β)
   refine Eq.trans ?_ (h1.trans (le_antisymm ?_ ?_))
-  · refine LabeledTensor2.val_eq_measure (N := (C.combinedTensor R).cat Sum.isLeft ho m₀) (N' :=
+  · refine LabeledTensor2.val_eq_of_label_map (N := (C.combinedTensor R).cat Sum.isLeft ho m₀) (N' :=
       C.combinedTensor (extendRelations R S M)) _ _
       (Sum.elim (fun u => ⟨(.inl (u.1, u.2.1, u.2.2.1), u.2.2.2), .inl rfl⟩) fun u => ⟨(.inr u, m₀), .inr rfl⟩)
       ?_ ?_ ?_ (C.exists_nonzero_combined_coeff _) ?_
@@ -171,7 +171,7 @@ theorem relation_value_extend [Nonempty Ω] [Fintype M] [Nonempty M] (R : Relati
     · rintro (_ | _) <;> rfl
   all_goals
     refine (LabeledTensor2.val_le_add_of_weights _ _ (C.exists_nonzero_combined_coeff R) (c := 0) ?_).trans_eq (add_zero _)
-    rintro (_ | _) <;> simp [combinedTensor, wt, indeterminateValues2, stepIndex]
+    rintro (_ | _) <;> simp [combinedTensor, wt, combinedLabels, vertexIndex]
 
 theorem relation_value_extend_family [Nonempty Ω] (R : RelationFamily κ E Ω) {q : ℕ} (n : Fin q → ℕ) (hn : ∀ k, 0 < n k)
     (S : Fin q → Finset (SchemeVertex E)) (ho : ∀ k, .inl false ∈ S k) {R' : RelationFamily κ E (Ω × ∀ k, Fin (n k))}

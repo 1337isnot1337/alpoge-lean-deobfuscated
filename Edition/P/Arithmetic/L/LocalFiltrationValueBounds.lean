@@ -14,7 +14,7 @@ namespace ArithmeticCore.E.IsAdmissibleZeta
 open AuxiliaryTheory AuxiliaryTheory.ArithmeticModel MetricCone
 
 theorem busemann_indicator_eq_local_height2 {A : ArithmeticModel} (q : Nat.Primes) (T : A.M.Sub Unit) {n : A.X q}
-    (hn : (A.pl q).volume3 n = 0) :
+    (hn : (A.pl q).relativeVolume n = 0) :
     (A.pl q).b (Filtration2.indicator2 T) n = A.localHeight q T n := by
   have e : (fun a => A.localHeight q ((Filtration2.indicator2 T).step a) n) = (Set.Ioc 0 1).indicator fun _ =>
       A.localHeight q T n := by
@@ -51,19 +51,19 @@ theorem local_value_and_height_bounds : ConstrainedValueMetricBounds := by
             (A.placeImage q T) n'.pt.1) by ring,
       abs_mul, abs_of_nonneg hLogBound28]
     exact mul_le_mul_of_nonneg_left h hLogBound28
-  · have h := ((A.pl q).center_properties y 0).2.2.2.2 n n' hn hn'
-    rw [busemann_zero_left, busemann_zero_left, sub_zero, sub_zero, Filtration2.truncation_zero] at h
+  · have h := ((A.pl q).centeredLift_bounds y 0).2.2.2.2 n n' hn hn'
+    rw [busemann_zero_left, busemann_zero_left, sub_zero, sub_zero, Filtration2.centerByFirstMoment_zero] at h
     simp only [localFiltrationValue]
     rw [show d.D y - Real.log q * (A.pl q).b y n - (d.D y - Real.log q * (A.pl q).b y n') =
         -(Real.log q * ((A.pl q).b y n - (A.pl q).b y n')) by
           ring, abs_neg, abs_mul, abs_of_nonneg hLogBound28]
     exact mul_le_mul_of_nonneg_left h hLogBound28
-  · have h := ((A.pl q).center_properties (Filtration2.indicator2 S) (Filtration2.indicator2 T)).2.2.2.2 n
-      ImportedChain.o hn (A.pl q).height_origin
+  · have h := ((A.pl q).centeredLift_bounds (Filtration2.indicator2 S) (Filtration2.indicator2 T)).2.2.2.2 n
+      IntegrableChain.o hn (A.pl q).height_origin
     rw [(A.pl q).busemann_origin, (A.pl q).busemann_origin, sub_zero, sub_zero, busemann_indicator_eq_local_height2 q S hn,
         busemann_indicator_eq_local_height2 q T hn] at h
-    have hc : dist (Filtration2.indicator2 S).center2 (Filtration2.indicator2 T).center2 ≤ √(ValuedLattice.dist2 S T) := by
-      refine (Filtration2.dist_truncation_le (A.pl q).mass_eq_one _ _).trans_eq ?_
+    have hc : dist (Filtration2.indicator2 S).centerByFirstMoment (Filtration2.indicator2 T).centerByFirstMoment ≤ √(ValuedLattice.dist2 S T) := by
+      refine (Filtration2.dist_centerByFirstMoment_le (A.pl q).mass_eq_one _ _).trans_eq ?_
       rw [← Filtration2.dist_indicator_sq, Real.sqrt_sq dist_nonneg]
     exact h.trans (mul_le_mul_of_nonneg_right hc dist_nonneg)
   · have h₁ := d.D_nonneg hy
@@ -89,8 +89,8 @@ theorem indicator_value_and_box_bound : hBetaLe5 := by
     have box := hC y z 1 R one_pos (by exact_mod_cast hR) hCond hCondAux hy' hz'
     rw [div_one] at box
     have col := mul_le_mul_of_nonneg_left (d.local_b_add_sub_defect_le one_pos hCond hCondAux hy' hz' q n hn) hLogBound28
-    have part := (d.summable_log_mul_map_vector one_pos hCond hCondAux hy' hz').sum_le_tsum {q} fun ℓ _ =>
-      mul_nonneg (Real.log_natCast_nonneg _) (map_vector_nonneg ℓ y z)
+    have part := (d.summable_log_mul_localBoxDefect one_pos hCond hCondAux hy' hz').sum_le_tsum {q} fun ℓ _ =>
+      mul_nonneg (Real.log_natCast_nonneg _) (localBoxDefect_nonneg ℓ y z)
     rw [Finset.sum_singleton] at part
     simp only [DegreeTheory.boxDegreeDefect] at box
     simp only [mul_add, mul_sub] at col

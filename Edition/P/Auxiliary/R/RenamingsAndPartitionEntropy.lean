@@ -50,11 +50,11 @@ private theorem prob_pair_eq_mul_of_partition_add {α β : Type} (f : Config N �
     Setoid.ext fun _ _ => Prod.ext_iff] at hp
   simpa only [Prod.mk.injEq] using FiniteEntropy.prob_inter_eq_mul_of_entropy_add (by rw [← hp, ← hH, ← hH, h]) a b
 
-theorem exists_renaming_fix_and_move {Y Y' : CoordIndex N} (hY : Y.On2 I) (hY' : Y'.On2 I) {g : Equiv.Perm (Config N)}
+theorem exists_renaming_fix_and_move {Y Y' : ConfigPartition N} (hY : Y.DependsOnlyOn I) (hY' : Y'.DependsOnlyOn I) {g : Equiv.Perm (Config N)}
     (hg : Renaming g I) (h : partitionEntropy I (Y ⊓ Y') = partitionEntropy I Y + partitionEntropy I Y')
     (h' : partitionEntropy I (Y ⊓ Y'.move g) = partitionEntropy I Y + partitionEntropy I (Y'.move g)) :
     ∃ k, Renaming k I ∧ Y.move k = Y ∧ Y'.move k = Y'.move g := by
-  have mv : ∀ (S : CoordIndex N) (p : Equiv.Perm (Config N)),
+  have mv : ∀ (S : ConfigPartition N) (p : Equiv.Perm (Config N)),
       Setoid.ker (fun ω => Quotient.mk S (p.symm ω)) = S.move p := fun _ _ => Setoid.ext fun _ _ => Quotient.eq
   obtain ⟨k, hk, hf⟩ := exists_renaming_of_fiberCount_eq I (fun ω => (Quotient.mk Y ω, Quotient.mk Y' ω))
     (fun ω => (Quotient.mk Y ω, Quotient.mk Y' (g.symm ω)))
@@ -73,13 +73,13 @@ theorem exists_renaming_fix_and_move {Y Y' : CoordIndex N} (hY : Y.On2 I) (hY' :
   · rw [← mv, ← funext fun a => (e a).1, Setoid.ker_mk_eq]
   · rw [← mv, ← mv, ← funext fun a => (e a).2]
 
-theorem exists_move_to_disjoint_support {I : Finset CoordSlot} {Y Y' : CoordIndex CoordSlot} (hY : Y.On2 I) (hY' : Y'.On2 I)
+theorem exists_move_to_disjoint_support {I : Finset CoordSlot} {Y Y' : ConfigPartition CoordSlot} (hY : Y.DependsOnlyOn I) (hY' : Y'.DependsOnlyOn I)
     (h : partitionEntropy I (Y ⊓ Y') = partitionEntropy I Y + partitionEntropy I Y') :
-    ∃ (k : finiteRenamingGroup CoordSlot) (I' : Finset CoordSlot), Disjoint I I' ∧ Y.move k.1 = Y ∧ (Y'.move k.1).On2 I' := by
+    ∃ (k : finiteRenamingGroup CoordSlot) (I' : Finset CoordSlot), Disjoint I I' ∧ Y.move k.1 = Y ∧ (Y'.move k.1).DependsOnlyOn I' := by
   obtain ⟨I', g, hd, hg, hf, -⟩ := exists_disjoint_support_renaming I
   have sub := Finset.subset_union_left (s₁ := I) (s₂ := I')
-  have hOnUnion : ∀ {Z : CoordIndex CoordSlot}, Z.On2 I → Z.On2 (I ∪ I') := fun hOnI => (PartitionPathRenaming.agree_on_antitone sub).trans hOnI
-  have hMoveOn : (Y'.move g.1).On2 I' := (hf ▸ (CoordIndex.move_le_move_iff g.1).2 hY' : agreeOn I' ≤ _)
+  have hOnUnion : ∀ {Z : ConfigPartition CoordSlot}, Z.DependsOnlyOn I → Z.DependsOnlyOn (I ∪ I') := fun hOnI => (PartitionPathRenaming.agree_on_antitone sub).trans hOnI
+  have hMoveOn : (Y'.move g.1).DependsOnlyOn I' := (hf ▸ (ConfigPartition.move_le_move_iff g.1).2 hY' : agreeOn I' ≤ _)
   obtain ⟨k, hk, hFix, hMove⟩ := exists_renaming_fix_and_move (hOnUnion hY) (hOnUnion hY') hg
     (by rw [entropy_eq_of_support_subset sub (le_inf hY hY'), entropy_eq_of_support_subset sub hY, entropy_eq_of_support_subset sub hY', h])
     (by rw [entropy_inf_of_disjoint_support hd hY hMoveOn, entropy_eq_of_support_subset sub hY,

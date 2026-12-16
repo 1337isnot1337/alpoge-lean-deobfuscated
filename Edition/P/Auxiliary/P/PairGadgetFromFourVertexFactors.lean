@@ -1,6 +1,6 @@
 /- Reading edition
-Groups four vertices into pairs and combines their factors through selector masks to
-construct a pair gadget with explicit size and cut bounds.
+Builds HasPairGadget of size 1000*(x+2)^2*(s+1) from ReducedFourVertexData when
+x' ≤ x and w ≤ s, pairing vertices via selector masks with explicit cut bounds.
 -/
 
 module
@@ -41,7 +41,7 @@ lemma pair_vertex_factor_bound [Nonempty ι] (hs : w ≤ s) (c : Fin (x' + 1)) (
   have k : ∀ (v : Fin 4) (e : Bool), BoundedRepresentation D i s fun u : ι ⊕ BlockCoordinate (x' + 1 - c) w → F =>
       S.P c v (fun k => z (fun j => u (.inl j)) (none, k)) (fun q => y (fun j => u (.inl j)) (e, q))
         (fun q => z (fun j => u (.inl j)) (some (e, q.1), q.2)) fun q => u (.inr q) := fun v e =>
-    S.coordinate_rule c v (fun _ => (hz _).reindex2 _) (fun _ => (hy _).reindex2 _) (fun _ => (hz _).reindex2 _) fun _ => .coord3 _
+    S.factor_bounded c v (fun _ => (hz _).reindex2 _) (fun _ => (hy _).reindex2 _) (fun _ => (hz _).reindex2 _) fun _ => .coord3 _
   refine ((k (cond b 1 0) false).mul (k (cond b 2 3) true)).sum2.mono ?_ fun _ => rfl
   have : (x' + 1 - c) * w ≤ (x' + 1) * s := Nat.mul_le_mul (Nat.sub_le ..) hs
   simp only [Fintype.card_prod, Fintype.card_fin]
@@ -87,7 +87,7 @@ lemma sum_swap_pairs {A B : Type} [Fintype A] [Fintype B] (H : A → A → B →
   exact Fintype.sum_equiv ⟨fun u => (u.2.2.1, u.2.2.2, u.1, u.2.1), fun u => (u.2.2.1, u.2.2.2, u.1, u.2.1),
     fun _ => rfl, fun _ => rfl⟩ _ _ fun _ => rfl
 
-lemma cut_weight_hat_pair_inputs (P : SplitVertexFamily x' w) (c : Fin (x' + 1)) : CutOutInWeight2 (fun q :
+lemma cut_weight_hat_pair_inputs (P : SplitVertexFamily x' w) (c : Fin (x' + 1)) : CutRankBound (fun q :
     Bool × Bool × BlockCoordinate x' w => q.2.1)
     (w + 2 * ((x' + 1 - c) * w)) fun y => hat P c (cyclicPairInputs y) := by
   refine ((cut_weight_sum_assignments fun θ => cut_weight_sum_assignments fun t₀ => cut_weight_sum_assignments fun t₁ =>
@@ -100,7 +100,7 @@ lemma cut_weight_hat_pair_inputs (P : SplitVertexFamily x' w) (c : Fin (x' + 1))
     simp only [Fintype.sum_mul_sum, mul_assoc]
     rfl
 
-lemma cut_weight_cyclic_pair_inputs (G : (Fin 4 → BlockCoordinate x' w → F) → LaurentPoly) : CutOutInWeight2 (fun q :
+lemma cut_weight_cyclic_pair_inputs (G : (Fin 4 → BlockCoordinate x' w → F) → LaurentPoly) : CutRankBound (fun q :
     Bool × Bool × BlockCoordinate x' w => q.2.1) (2 * (x' * w))
     fun y => G (cyclicPairInputs y) :=
   (cut_weight_substitute_one_side (fun q : Bool × BlockCoordinate x' w => (q.1, false, q.2)) false (fun _ => rfl) fun u =>
@@ -170,7 +170,7 @@ theorem has_pair_gadget_of_vertex_data (hx : x' ≤ x) (hs : w ≤ s) : HasPairG
     refine ⟨fun j k q => h1 (j, k) (.inl q), ?_⟩
     rcases m with c | h
     exacts [(selector_weight_none _).trans_le zero_le_one, (selector_weight_some ..).le]
-  · have := S.degree_blockSum_ge (cyclicPairInputs y)
+  · have := S.splitGadget (cyclicPairInputs y)
     convert this using 1
     · simp [cyclicPairInputs, funext_iff]
     · funext t
@@ -182,13 +182,13 @@ theorem has_pair_gadget_of_vertex_data (hx : x' ≤ x) (hs : w ≤ s) : HasPairG
   · simp only [Sum.elim_inl, Sum.elim_inr]
     by_cases q : ∃ m, a = pairSelector e e' m
     swap
-    · exact CutOutInWeight2.topPath.congr fun y => by_contra fun k => q (mem_selector_range_of_pair_sum_ne S e e' k)
+    · exact CutRankBound.zeroTensor.congr fun y => by_contra fun k => q (mem_selector_range_of_pair_sum_ne S e e' k)
     obtain ⟨c | h, rfl⟩ := q
     · refine ((cut_weight_hat_pair_inputs S.P c).mono (le_of_eq ?_)).congr fun y => sum_pair_factors_eq_branch ..
-      rw [weight_pair_selector_vertex, show hWitness (pairSelector e e' (.inl c)) = 0 from selector_weight_none _]
+      rw [weight_pair_selector_vertex, show selectorWeight (pairSelector e e' (.inl c)) = 0 from selector_weight_none _]
       push_cast; ring
     · refine ((cut_weight_cyclic_pair_inputs (S.G h)).mono ?_).congr fun y => sum_pair_factors_eq_branch ..
-      have h1 : hWitness (pairSelector e e' (.inr h)) = 1 := selector_weight_some ..
+      have h1 : selectorWeight (pairSelector e e' (.inr h)) = 1 := selector_weight_some ..
       have h2 : wt (pairSelector e e' (.inr h)) = _ := weight_selector_mask _ e'.injective
       have h3 : (x' : ℝ) * w ≤ x * w := by gcongr
       rw [h2, selector_weight_some, h1]

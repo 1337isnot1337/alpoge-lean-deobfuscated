@@ -20,7 +20,7 @@ variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGrap
 
 theorem exists_global_of_residue_pairing_zero {x : F} (hx : IsSeparatingElement k x) (D : Divisor3 k F) {α : Place2 k F → F}
     (hα : α ∈ adeleSpace k F)
-    (h0 : ∀ h ∈ combinedStageValue (differentialDivisor k x - D), ∑ᶠ P : Place2 k F, residueMap8 k x P (α P * h) = 0) :
+    (h0 : ∀ h ∈ riemannRochSpace (differentialDivisor k x - D), ∑ᶠ P : Place2 k F, residueMap8 k x P (α P * h) = 0) :
     ∃ f : F, (α - fun _ => f) ∈ boundedAdeleSpace D := by
   classical
   obtain ⟨ω, hω, hres⟩ := exists_differential_canonical hx
@@ -42,7 +42,7 @@ theorem exists_global_of_residue_pairing_zero {x : F} (hx : IsSeparatingElement 
   obtain ⟨f, hf⟩ := exists_scalar_of_mem_annihilator ((m (D ⊓ W)).2 inf_le_right)
     (Submodule.dualAnnihilator_anti
       (Submodule.comap_mono (sup_le_sup_right (bounded_adeles_mono (inf_le_left (a := D))) _)) hEtaAnnih) n
-  have hfMem : f ∈ combinedStageValue (W - D) := by
+  have hfMem : f ∈ riemannRochSpace (W - D) := by
     rcases eq_or_ne f 0 with rfl | hfNeZero3
     · exact zero_mem _
     have := dualScalarMap_mem_annihilator_sub (hf ▸ hEtaAnnih) ((mem_riemann_roch_iff_effective (D := principalDivisorOfFunction k f) (inv_ne_zero hfNeZero3)).2 (by

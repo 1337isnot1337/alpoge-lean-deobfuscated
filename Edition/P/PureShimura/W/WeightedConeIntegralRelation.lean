@@ -78,7 +78,7 @@ theorem count2 (h : DegreeBound4 Y w z e Δ) (k : ℕ) (g : Option (Fin (e + 1))
   generalize hn : Δ * (e + 1) ^ e = n
   let μ : Fin (n + 1) × (Fin e → Fin (n * k + 1)) → Option (Fin (e + 1)) →₀ ℕ := fun p => Finsupp.equivFunOnFinite.symm
     fun o => o.elim p.1 (Fin.cons ((e + 1) * (n * k) - (p.1 * k + ∑ i, (p.2 i : ℕ))) fun i => p.2 i)
-  have m768693 : Function.Injective μ := fun p q hpq => Prod.ext (Fin.ext (DFunLike.congr_fun hpq none))
+  have hInjective : Function.Injective μ := fun p q hpq => Prod.ext (Fin.ext (DFunLike.congr_fun hpq none))
     (funext fun i => Fin.ext (DFunLike.congr_fun hpq (some i.succ)))
   have hWeightEq : ∀ p, Finsupp.weight (fun o : Option (Fin (e + 1)) => o.elim k fun _ => 1) (μ p) = (e + 1) * (n * k) := fun p => by
     have h1 : ∑ i, (p.2 i : ℕ) ≤ e * (n * k) :=
@@ -102,7 +102,7 @@ theorem count2 (h : DegreeBound4 Y w z e Δ) (k : ℕ) (g : Option (Fin (e + 1))
   have hF : IsWeightedHomogeneous (fun o : Option (Fin (e + 1)) => o.elim k fun _ => 1) (∑ p, monomial (μ p) (x p))
       ((e + 1) * (n * k)) := IsWeightedHomogeneous.sum _ _ _ fun p _ => isWeightedHomogeneous_monomial _ _ _ (hWeightEq _)
   refine ⟨∑ p, monomial (μ p) (x p), fun h0 => hCoeffNonzero ?_, hF, degreeOf_le_iff.2 fun m hm => ?_, funext fun y => ?_⟩
-  · simpa [coeff_sum, coeff_monomial, m768693.eq_iff] using congrArg (fun P : MvPolynomial _ ℂ => P.coeff (μ p)) h0
+  · simpa [coeff_sum, coeff_monomial, hInjective.eq_iff] using congrArg (fun P : MvPolynomial _ ℂ => P.coeff (μ p)) h0
   · rw [mem_support_iff, coeff_sum] at hm
     obtain ⟨q, -, hq⟩ := Finset.exists_ne_zero_of_sum_ne_zero hm
     rw [coeff_monomial] at hq

@@ -176,7 +176,7 @@ theorem trace (cn : ProjectiveThetaImageInvariance) (hEntrywiseAnalytic : automo
   have := (slash_eq_self_of_mem cn L' hf (h⁻¹).2 (arithmeticAction_mem_of_terms (isAut_unipotent_real l) m)).symm.trans (certificateBoxes_arithmeticAction cn _ l m)
   exact (div_eq_iff (pow_ne_zero k (finite_coord_valuations_below_one cn (isAut_unipotent_real l) m).1)).2 (this.trans (mul_comm _ _))
 
-theorem frobeniusData_and {P Q : ℕ → Prop} (a : Siegel2.FrobeniusData P) (b : Siegel2.FrobeniusData Q) : Siegel2.FrobeniusData fun M => P M ∧ Q M := by
+theorem frobeniusData_and {P Q : ℕ → Prop} (a : Siegel2.EventuallyOnPositiveMultiples P) (b : Siegel2.EventuallyOnPositiveMultiples Q) : Siegel2.EventuallyOnPositiveMultiples fun M => P M ∧ Q M := by
   obtain ⟨⟨m, m0, a⟩, m', m1, b⟩ := And.intro a b
   exact ⟨_, Nat.mul_pos m0 m1, fun M M0 d => ⟨a M M0 (dvd_of_mul_right_dvd d), b M M0 (dvd_of_mul_left_dvd d)⟩⟩
 theorem exists_index_lift_mul_level {g M N : ℕ} (n0 : 0 < N) : ∃ ι : Siegel2.LayeredIndex g M → Siegel2.LayeredIndex g (M * N), ∀ τ i, Siegel2.bound_of_combined_polynomial_families (M * N) τ (ι i) = Siegel2.bound_of_combined_polynomial_families M τ i := by

@@ -1,7 +1,7 @@
 /- Reading edition
-Proves that the weighted combination of vectors each shifted by a fixed multiple of a
-lifted level vector equals the combination of the vectors shifted by k times that
-multiple.
+Pull a common shift through the interpolation of independent data. An opposite
+filtration built from the complementary digit sum allows the shift to pass
+through each term. The resulting multiple is k times the original shift.
 -/
 
 import P.Arithmetic.P.PreliminaryComparisonPrinciples
@@ -21,13 +21,13 @@ theorem extract_constant_term : InterpolationConstantSplit := by
   have hG := L.good j
   have symmetric2 : EquivariantPolarFamily (complementDigitSum D η l j) := weighted_digit_sum_symmetric fun _ =>
       (isAdmissibleWeight.const 1).sub2 (window_indicator_admissible (p := p) η l).1
-  obtain ⟨node, outputNode, on, -⟩ := composeLeft ⟨hG.symmetric2.outputNode _ hNondegComp,
-      (hG.symmetric2.eqv.perm_apply_eq_of_fixes_torsion hNondegComp).on hB.ge⟩
-    ⟨symmetric2.outputNode _ hNondegComp, (symmetric2.eqv.perm_apply_eq_of_fixes_torsion hNondegComp).on hB.ge⟩
+  obtain ⟨commonOpp, inFixedPolar, on, -⟩ := opposite_of_box_eq_top ⟨hG.symmetric2.inFixedPolar _ hNondegComp,
+      (hG.symmetric2.eqv.invariant_of_uniform hNondegComp).on hB.ge⟩
+    ⟨symmetric2.inFixedPolar _ hNondegComp, (symmetric2.eqv.invariant_of_uniform hNondegComp).on hB.ge⟩
         ((hG.box_complement_and_gram_zero h hNondegComp).1.trans hB.top.symm)
-  have keep := eval_int_add_common_opposite p hc' node (fun v => (cancellation_and_gram_of_adapted node
-      ⟨hG.symmetric2.outputNode _ hNondegComp, (hG.symmetric2.eqv.perm_apply_eq_of_fixes_torsion hNondegComp).on hB.ge⟩
-    ⟨outputNode, on⟩ ((hy v).agreeOff hZ')).1) α s
+  have keep := eval_int_add_common_opposite p hc' commonOpp (fun v => (cancellation_and_gram_of_adapted commonOpp
+      ⟨hG.symmetric2.inFixedPolar _ hNondegComp, (hG.symmetric2.eqv.invariant_of_uniform hNondegComp).on hB.ge⟩
+    ⟨inFixedPolar, on⟩ ((hy v).isAdapted_of_localOffBlock hZ')).1) α s
   simp only [LevelFunction.up, box_comm (α • _), box_comm (((k : ℝ≥0) * α) • _)]
   exact keep
 

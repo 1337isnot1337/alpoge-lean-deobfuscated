@@ -10,7 +10,7 @@ import P.Arithmetic.W.WittCoordinateLawAssembly
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox ControlData profileToUniformResidues modApproxExistence profileBoundedCoordinateShift commonProfileRenamingCoupling)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 

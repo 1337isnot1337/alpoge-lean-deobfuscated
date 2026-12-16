@@ -37,7 +37,7 @@ structure ImportedSmoothModel (A : AbelianVariety2 L) (R : Type) [CommRing R] [A
   hom : left ⟶ Spec (.of R)
   smooth : Smooth hom
   separated : IsSeparated hom
-  algInst2 : QuasiCompact hom
+  homQuasiCompact : QuasiCompact hom
   generic2 : A.toOver.left ⟶ left
   isPullback : IsPullback generic2 A.toOver.hom hom (Spec.map (CommRingCat.ofHom (algebraMap R L)))
 

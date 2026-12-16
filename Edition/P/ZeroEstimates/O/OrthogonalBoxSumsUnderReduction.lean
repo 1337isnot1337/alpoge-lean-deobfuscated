@@ -34,12 +34,12 @@ theorem finite_fields_boxSum_eq_cone_boxSum {X : Type} [MetricSpace X] [MetricCo
   | N + 1 => by rw [PrimeCoordinates.boxSum, MetricCone.boxSum, finite_fields_boxSum_eq_cone_boxSum u N]
 
 theorem gram_path_eq_zero_of_disjoint {A : ArithmeticModel} {I I' : Finset CoordSlot} {y : A.M.F} {x : PartitionPath CoordSlot}
-    (hy : SupportedOn I y) (hx : x.Adapted2 I') (hxp : x.IsAdapted2) (hd : Disjoint I I') : pairing2 y (A.F x) = 0 := by
+    (hy : SupportedOn I y) (hx : x.AdaptedTo I') (hxp : x.IsFinitelyAdapted) (hd : Disjoint I I') : pairing2 y (A.F x) = 0 := by
   rw [inner_comm]
   exact gram_eq_zero_of_disjoint_support (W := A.toEquivariantModel) hd.symm (polar_of_adapted_path hxp) (supported_on_of_adapted hx) hy
 
 theorem gram_res_path_reduce_nonpos {A : ArithmeticModel} (P : Nat.Primes) {I I' : Finset CoordSlot} {y : A.M.F} {x : PartitionPath CoordSlot}
-    (hy : SupportedOn I y) (hx : x.Adapted2 I') (hxp : x.IsAdapted2) (hd : Disjoint I I') :
+    (hy : SupportedOn I y) (hx : x.AdaptedTo I') (hxp : x.IsFinitelyAdapted) (hd : Disjoint I I') :
     pairing2 ((A.res P).F x) (A.restrictValue P y) ≤ 0 := by
   obtain ⟨σ, J, hc, -⟩ := exists_disjoint_support_swaps hd ∅
   have hfix : ∀ i, σ i • A.restrictValue P y = A.restrictValue P y := by
@@ -83,7 +83,7 @@ theorem reduce_boxSum_of_gram_eq_zero {A : ArithmeticModel} (P : Nat.Primes) {y 
   exact map_box_of_dist_eq (ArithmeticModel.lipschitz_reduce P) (ArithmeticModel.reduce_smul P) hdist
 
 theorem gram_zero_and_reduce_boxSum_path {A : ArithmeticModel} (P : Nat.Primes) {I I' : Finset CoordSlot} {y : A.M.F} {x : PartitionPath CoordSlot}
-    (hy : SupportedOn I y) (hc : y.mean2 = 0) (hx : x.Adapted2 I') (hxp : x.IsAdapted2) (hd : Disjoint I I') :
+    (hy : SupportedOn I y) (hc : y.mean2 = 0) (hx : x.AdaptedTo I') (hxp : x.IsFinitelyAdapted) (hd : Disjoint I I') :
     pairing2 (A.restrictValue P y) ((A.res P).F x) = 0 ∧ A.restrictValue P (y ⊞₂ A.F x) = A.restrictValue P y ⊞₂ (A.res P).F x := by
   have h0 : pairing2 y (A.F x) = 0 := gram_path_eq_zero_of_disjoint hy hx hxp hd
   have hip : pairing2 (A.restrictValue P y) ((A.res P).F x) = 0 := by
@@ -100,8 +100,8 @@ theorem reduceFiltration_boxAdd_of_indep {A : ArithmeticModel} (P : Nat.Primes) 
     A.restrictValue P (y ⊞₂ c • partitionValue A.toEquivariantModel W) = A.restrictValue P y ⊞₂ c • partitionValue (A.res P) W := by
   obtain ⟨g, I, I', hd, hX, hW'⟩ := EquivariantIndependence.exists_injective_variable_code hind
   have hLoc : Loc (rename2 g W) := ⟨I', hW'⟩
-  have hon : (PartitionPath.F (Setoid.ker (rename2 g W))).Adapted2 I' := PartitionPath.supported_F (PrimeCoordinates.dependsOn_iff_kerOn.1 hW')
-  have hOn : (PartitionPath.F (Setoid.ker (rename2 g W))).IsAdapted2 := partitionPath_isAdapted hLoc
+  have hon : (PartitionPath.F (Setoid.ker (rename2 g W))).AdaptedTo I' := PartitionPath.supported_F (PrimeCoordinates.dependsOn_iff_kerOn.1 hW')
+  have hOn : (PartitionPath.F (Setoid.ker (rename2 g W))).IsFinitelyAdapted := partitionPath_isAdapted hLoc
   have hIndep : SupportedOn I (g • y) := by
     intro h I'' hRename hdisj
     have hConjFix : rename2 (g⁻¹ * h * g) X = X := by

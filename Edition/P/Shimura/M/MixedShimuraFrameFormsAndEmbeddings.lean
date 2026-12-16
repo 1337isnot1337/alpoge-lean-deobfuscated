@@ -75,7 +75,7 @@ def domainAutomorphismProperties : Prop := forAllPeriodPoints fun n D μ₀ => (
 def formClosureAndSeparation : Prop := forAllPeriodPoints fun _ D μ₀ => ∀ Γ, IsArithmeticSubgroup D μ₀ Γ →
   (∀ W, Siegel2.F.Closed2 (hermitianDomain2 D μ₀) (forms2 D μ₀ Γ) W ↔ Siegel2.F.Closed2 (hermitianDomain2 D μ₀) (polynomialGrowthFunctions D μ₀) W ∧ MixedShimura2.hull2 (Eqv D Γ) W = W) ∧
   ∀ μ ∈ hermitianDomain2 D μ₀, ∀ T ⊆ hermitianDomain2 D μ₀, T.Finite → μ ∉ MixedShimura2.hull2 (Eqv D Γ) T → ∃ F ∈ forms2 D μ₀ Γ, F μ ≠ 0 ∧ ∀ t ∈ T, F t = 0
-def compatibleLevelsExist : Prop := forAllCoordinateEmbeddings fun _ _ _ _ _ _ _ e => Siegel2.FrobeniusData fun M => ∃ Γ, e.IsLevelCompatible M Γ
+def compatibleLevelsExist : Prop := forAllCoordinateEmbeddings fun _ _ _ _ _ _ _ e => Siegel2.EventuallyOnPositiveMultiples fun M => ∃ Γ, e.IsLevelCompatible M Γ
 def CoordinateClosedImpliesGrowthClosed : Prop := ForAllEmbeddedDomainCoordinates fun _ D μ₀ _ _ Θ _ => ∀ W, Siegel2.F.Closed2 (hermitianDomain2 D μ₀) (coordForm Θ) W → Siegel2.F.Closed2 (hermitianDomain2 D μ₀) (polynomialGrowthFunctions D μ₀) W
 def invariantCoordinateExtension : Prop := ∀ (G : FunctionalTranscendence.ActionDatum) (m : Type) [Fintype m] (U : FunctionalTranscendence.Uniform2 G m) P (Λ : Subgroup (FunctionalTranscendence.SubFamily G)) (φ : FunctionalTranscendence.Point3 G → ℂ), FunctionalTranscendence.IsDefiningPrime U P →
   IsPreconnected U.Ω → Λ ≤ U.Γ → (Λ.subgroupOf U.Γ).FiniteIndex → AnalyticOnNhd ℂ φ U.Ω →

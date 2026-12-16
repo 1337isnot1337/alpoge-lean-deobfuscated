@@ -33,7 +33,7 @@ def SignedDigitExpansion.top (B : SignedDigitExpansion) : W.M.F := W.F (Partitio
 def SignedDigitExpansion.neg2 (B : SignedDigitExpansion) : W.M.F := B.g • indexElement W B.I
 def IsGenerated (y : W.M.F) : Prop := ∀ t, y.step t ∈ W.M.approxClosure W.basicSubs Unit
 def disjointGenerators (I : Finset CoordSlot) : Set (W.M.Sub Unit) :=
-  {U | ∃ I', Disjoint I I' ∧ U ∈ supportedSteps PartitionPath.IsAdapted2 W.F I'}
+  {U | ∃ I', Disjoint I I' ∧ U ∈ supportedSteps PartitionPath.IsFinitelyAdapted W.F I'}
 def IsDisjointGenerated (I : Finset CoordSlot) {ι : Type} [Fintype ι] (S : W.M.Sub ι) : Prop :=
   S ∈ W.M.approxClosure (disjointGenerators W I) ι
 def StepsDisjointGenerated (I : Finset CoordSlot) (y : W.M.F) : Prop := ∀ t, IsDisjointGenerated W I (y.step t)

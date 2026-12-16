@@ -17,25 +17,25 @@ namespace AuxiliaryTheory.PlanarValuation.PartitionPathLevels
 
 variable {F F' : Flat} {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex} {r : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)}
 
-theorem scaled_path_zero (x : PartitionPath BinaryIndex) : shift3 x 0 = PartitionPath.topPath := if_pos le_rfl
+theorem scaled_path_zero (x : PartitionPath BinaryIndex) : shift3 x 0 = PartitionPath.zeroPath := if_pos le_rfl
 
 theorem path_norm_sq_eq_quantile_inner (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) : quantileNorm I x ^ 2 = PartitionPath.quantileInner I x x :=
   Real.sq_sqrt (quantile_inner_self_nonneg I x)
 
 theorem of_level_values (h : IsLimitRelation F r) (hx : IsAdmissible I x)
-    (one : ∀ y ≥ (0 : ℝ), r.one2 ⟨PartitionPath.topPath, 0⟩ ⟨shift3 x y, 0⟩ = Real.exp (y ^ 2 * quantileNorm I x ^ 2 / 2))
-    (two : ∀ y ≥ (0 : ℝ), ∀ β, r.onesRank (fun _ : Unit => ⟨PartitionPath.topPath, 0⟩)
-      (fun o : Bool => if o then ⟨shift3 x y, β⟩ else ⟨PartitionPath.topPath, 0⟩) = gaussianExpMax (y * quantileNorm I x) β 0) :
+    (one : ∀ y ≥ (0 : ℝ), r.one2 ⟨PartitionPath.zeroPath, 0⟩ ⟨shift3 x y, 0⟩ = Real.exp (y ^ 2 * quantileNorm I x ^ 2 / 2))
+    (two : ∀ y ≥ (0 : ℝ), ∀ β, r.onesRank (fun _ : Unit => ⟨PartitionPath.zeroPath, 0⟩)
+      (fun o : Bool => if o then ⟨shift3 x y, β⟩ else ⟨PartitionPath.zeroPath, 0⟩) = gaussianExpMax (y * quantileNorm I x) β 0) :
     GaussianMomentLimits F I x := by
   refine ⟨fun y hy => ?_, fun y hy β => ?_⟩
   · rw [← one y hy]
-    refine (h I (fun _ : Unit => ⟨PartitionPath.topPath, 0⟩) (fun _ : Unit => ⟨shift3 x y, 0⟩) 1
+    refine (h I (fun _ : Unit => ⟨PartitionPath.zeroPath, 0⟩) (fun _ : Unit => ⟨shift3 x y, 0⟩) 1
       (fun _ => adapted_chain_top_path I) fun _ => hx.shift3 y).congr fun j => ?_
     simp only [neg_zero, up_zero, ex_unit_matrix_eq_pair]
     exact pair_ex_eq_of_eqv one_pos top_path_approximation_trivial (eqv_refl _)
   · rw [← two y hy β]
-    refine (h I (fun _ : Unit => ⟨PartitionPath.topPath, 0⟩)
-      (fun o : Bool => if o then ⟨shift3 x y, β⟩ else ⟨PartitionPath.topPath, 0⟩) (fun _ _ => 1)
+    refine (h I (fun _ : Unit => ⟨PartitionPath.zeroPath, 0⟩)
+      (fun o : Bool => if o then ⟨shift3 x y, β⟩ else ⟨PartitionPath.zeroPath, 0⟩) (fun _ _ => 1)
       (fun _ => adapted_chain_top_path I) fun o => by cases o; exacts [adapted_chain_top_path I, hx.shift3 y]).congr
       fun j => matrix_ex_eq_of_eqv one_pos
         (fun _ => by simpa [up_zero, Compatibility.IsBasis2] using top_path_approximation_trivial) (fun o => ?_) _
@@ -49,14 +49,14 @@ theorem scaled_path_pairing_laws (h0 : PartitionFiltrationModel r) (hx : IsAdmis
 
 theorem path_limits_of_matrix_laws (h : IsLimitRelation F r) (h0 : PartitionFiltrationModel r) (hx : IsAdmissible I x) : GaussianMomentLimits F I x :=
   have e := scaled_path_pairing_laws h0 hx
-  have z : ∀ _ : Bool, shift3 x 0 = PartitionPath.topPath := fun _ => scaled_path_zero x
+  have z : ∀ _ : Bool, shift3 x 0 = PartitionPath.zeroPath := fun _ => scaled_path_zero x
   of_level_values h hx (fun y hy => by rw [e.one_eq_exp z z true hy, path_norm_sq_eq_quantile_inner]; simp)
     fun y hy β => e.pairEval_col z z true hy β 0
 
 theorem mirror_path_limits (hm : IsVerticalReflection F F') (h : IsLimitRelation F r) (h0 : PartitionFiltrationModel r) (hx : IsAdmissible I x) :
     GaussianMomentLimits F' I x :=
   have e := scaled_path_pairing_laws h0 hx
-  have z : ∀ _ : Bool, shift3 x 0 = PartitionPath.topPath := fun _ => scaled_path_zero x
+  have z : ∀ _ : Bool, shift3 x 0 = PartitionPath.zeroPath := fun _ => scaled_path_zero x
   of_level_values (h.reflect2 hm) hx
     (fun y hy => by rw [reflected_one_zero_tags, e.eval_row_base z z true hy, path_norm_sq_eq_quantile_inner]; simp)
     fun y hy β => Eq.trans (congrArg NNReal.toReal <| (r.dual_rank_apply _ _ _).trans <| by

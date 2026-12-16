@@ -29,7 +29,7 @@ theorem isFractionRing_chart {k K : Type} [Field k] [Field K] [Algebra k K] (Y :
     (b : Fin (Y.M + 1)) : IsFractionRing (Y.chart2 b) K := by
   set T : Set K := Set.range fun i => Y.x i / Y.x b
   have htop : IntermediateField.adjoin k T = ⊤ := by
-    rw [eq_top_iff, ← Y.auxProof, IntermediateField.adjoin_le_iff]
+    rw [eq_top_iff, ← Y.coordinatesGenerateField, IntermediateField.adjoin_le_iff]
     rintro _ ⟨i, rfl⟩
     have hx : Y.x i = (Y.x i / Y.x b) / (Y.x 0 / Y.x b) := by
       rw [Y.x_zero, div_div_div_cancel_right₀ (Y.x_ne b), div_one]

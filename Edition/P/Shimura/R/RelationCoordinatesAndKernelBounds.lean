@@ -108,8 +108,8 @@ theorem relation_bound_of_scheme_inputs (a : OptimalSubvarietyInputs) (b : LieAn
     (mk : SchemeConjugationCompatibility S) (auxInput4 : SchemeSpecializationData S) (reduction_input_holds : SmallOrValuationBound S) (discriminant_estimate_of_inputs : HeightBoundByDiscriminant S) (height_step_of_bundles : InertConjugateAlternative S) (hcLe2 : torsionLevelFromThreeBounds S) : PolynomialBoundOrSmallConjugate S := by
   classical
   intro g
-  refine MixedShimura2.FrobeniusData.mono (MixedShimura2.FrobeniusData.conj2 (a.b.frobBase g) (MixedShimura2.FrobeniusData.conj2 (hModel15 g) (MixedShimura2.FrobeniusData.conj2 (hLevelEight g) (MixedShimura2.FrobeniusData.conj2 (bounded_family_statement_holds g) (MixedShimura2.FrobeniusData.conj2 (hb g)
-    (MixedShimura2.FrobeniusData.conj2 (radius2 g) (MixedShimura2.FrobeniusData.conj2 (lc g) (MixedShimura2.FrobeniusData.conj2 (mk g) (auxInput4 g))))))))) ?_
+  refine MixedShimura2.EventuallyOnPositiveMultiples.mono (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (hModel15 g) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (hLevelEight g) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (bounded_family_statement_holds g) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (hb g)
+    (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (radius2 g) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (lc g) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (mk g) (auxInput4 g))))))))) ?_
   rintro M M0 ⟨⟨c₀, 𝒯, hg⟩, hModel15, hLevelEight, bounded_family_statement_holds, hb, radius2, lc, mk, auxInput4⟩ r 𝔲 𝒟 hCubeMul B E V hVSub hV
   have A := Siegel2.ValuationGaloisDescent.isAut_of a.G.f.fieldTag
   have hu : MixedShimura2.Special2.depth4 𝔲 := 𝒟.symm

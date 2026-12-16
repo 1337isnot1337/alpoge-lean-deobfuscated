@@ -13,33 +13,33 @@ open ArithmeticCore.ValuationComplexes Classical
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F} {w : Valuation F Γ} {δ q : F → F}
   {u : Fin 4 → F}
 
-theorem has_submaximal_pairing_of_perm (hu : ∀ i, u i ≠ 0) (σ : Equiv.Perm (Fin 4)) (h : o153732 D w (u ∘ σ) < f670928 D w u) : HasSubmaximalPairing D w u := by
-  rw [o153732, pp_perm, pp_perm, max_lt_iff] at h
+theorem has_submaximal_pairing_of_perm (hu : ∀ i, u i ≠ 0) (σ : Equiv.Perm (Fin 4)) (h : pairValuationMax D w (u ∘ σ) < pairValuationSup D w u) : HasSubmaximalPairing D w u := by
+  rw [pairValuationMax, pp_perm, pp_perm, max_lt_iff] at h
   have p : ∀ a b, (a = σ 0 ∧ b = σ 1 ∨ a = σ 1 ∧ b = σ 0) ∨ a = σ 2 ∧ b = σ 3 ∨ a = σ 3 ∧ b = σ 2 →
-      pp D w u a b < f670928 D w u := by
+      pp D w u a b < pairValuationSup D w u := by
     rintro a b ((⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
     exacts [h.1, (pp_comm w hu _ _).trans_lt h.1, h.2, (pp_comm w hu _ _).trans_lt h.2]
   obtain ⟨i, c⟩ := (by decide : ∀ σ : Equiv.Perm (Fin 4), ∃ i : Fin 3, ∀ a b,
     a = Equiv.swap 1 i.succ 0 ∧ b = Equiv.swap 1 i.succ 1 ∨ a = Equiv.swap 1 i.succ 2 ∧ b = Equiv.swap 1 i.succ 3 →
       (a = σ 0 ∧ b = σ 1 ∨ a = σ 1 ∧ b = σ 0) ∨ a = σ 2 ∧ b = σ 3 ∨ a = σ 3 ∧ b = σ 2) σ
   exact ⟨i, by
-    rw [permutePairing, o153732, pp_perm, pp_perm]; exact max_lt (p _ _ (c _ _ (.inl ⟨rfl, rfl⟩))) (p _ _ (c _ _ (.inr ⟨rfl, rfl⟩)))⟩
+    rw [permutePairing, pairValuationMax, pp_perm, pp_perm]; exact max_lt (p _ _ (c _ _ (.inl ⟨rfl, rfl⟩))) (p _ _ (c _ _ (.inr ⟨rfl, rfl⟩)))⟩
 
-theorem pairing_lt_sup_of_two_small (s : NondegenerateSolution D u) (hZeroLt3 : w (u 0) < n746359 w u) (l1 : w (u 1) < n746359 w u) : o153732 D w u < f670928 D w u := by
+theorem pairing_lt_sup_of_two_small (s : NondegenerateSolution D u) (hZeroLt3 : w (u 0) < maxCoordValuation w u) (l1 : w (u 1) < maxCoordValuation w u) : pairValuationMax D w u < pairValuationSup D w u := by
   obtain ⟨-, -, hMemBase, hMonodromyZero⟩ := (maximal_pairs_of_pair_sum_lt_sup s (w.map_add_lt hZeroLt3 l1)).resolve_left fun c => hZeroLt3.ne c.1
   have v2 := s.ne 2; have v3 := s.ne 3
   obtain ⟨hOneLeI, hThreeLePow⟩ := s.log_deriv_ratio_sub_and_weighted_sum
   obtain ⟨i, j, n, -, e, n0⟩ := exists_nonzero_pair_max_witness s w
-  have key : ∀ (c x y f : F) k, w x ≤ w y → c * y ^ 7 = f * weightedLogDerivSeventhPower D u k 3 3 → w f < 1 → w (c * x ^ 7) < f670928 D w u :=
+  have key : ∀ (c x y f : F) k, w x ≤ w y → c * y ^ 7 = f * weightedLogDerivSeventhPower D u k 3 3 → w f < 1 → w (c * x ^ 7) < pairValuationSup D w u :=
     fun c x y f k h1 h2 h3 => calc
       _ ≤ w (c * y ^ 7) := by simp only [map_mul, map_pow]; gcongr
-      _ ≤ w f * f670928 D w u := by rw [h2, map_mul, ← pp_eq_valuation_of_maximal_coord hMonodromyZero]; exact mul_le_mul_right (pp_le_pair_max _ _ _ _) _
+      _ ≤ w f * pairValuationSup D w u := by rw [h2, map_mul, ← pp_eq_valuation_of_maximal_coord hMonodromyZero]; exact mul_le_mul_right (pp_le_pair_max _ _ _ _) _
       _ < _ := mul_lt_of_lt_one_left (zero_lt_iff.2 (by rw [e]; simpa using n0)) h3
-  have hDivLtOne : ∀ {a b : F}, w a < n746359 w u → w b = n746359 w u → w (a / b) < 1 := fun h c => by
+  have hDivLtOne : ∀ {a b : F}, w a < maxCoordValuation w u → w b = maxCoordValuation w u → w (a / b) < 1 := fun h c => by
     rwa [map_div₀, c, div_lt_one₀ (zero_le'.trans_lt h)]
-  have hDivPowLt : ∀ {a : F}, w a < n746359 w u → w ((a / u 2) ^ 6) < 1 := fun h => by
+  have hDivPowLt : ∀ {a : F}, w a < maxCoordValuation w u → w ((a / u 2) ^ 6) < 1 := fun h => by
     rw [map_pow]; exact pow_lt_one₀ zero_le' (hDivLtOne h hMemBase) (by norm_num)
-  rw [o153732, pp_eq_valuation_of_maximal_coord hMonodromyZero, pp_eq_valuation_of_maximal_coord hMonodromyZero, weightedLogDerivSeventhPower, weightedLogDerivSeventhPower, ← mul_assoc, ← mul_assoc, ← mul_assoc, ← mul_assoc, hOneLeI,
+  rw [pairValuationMax, pp_eq_valuation_of_maximal_coord hMonodromyZero, pp_eq_valuation_of_maximal_coord hMonodromyZero, weightedLogDerivSeventhPower, weightedLogDerivSeventhPower, ← mul_assoc, ← mul_assoc, ← mul_assoc, ← mul_assoc, hOneLeI,
     show logDeriv2 D (u 2 / u 3) = -(u 0 * logDeriv2 D (u 0 / u 3) / u 2 + u 1 * logDeriv2 D (u 1 / u 3) / u 2) by
       rw [← add_div, ← neg_div, eq_div_iff v2]; linear_combination hThreeLePow]
   refine max_lt ((le_max_iff.1 (w.map_sub _ _)).elim (fun h => key _ _ _ _ 0 h ?_ (hDivLtOne l1 hMonodromyZero))
@@ -74,7 +74,7 @@ theorem peel {a b : F} {Y : Γ} (h : w a ≤ Y) (h' : w (a - b) ≤ Y) : w b ≤
   simpa using w.map_sub_le h h'
 
 theorem exists_radius_scale_of_low_auxiliary [CharZero K] (s : NondegenerateSolution D u) (h2 : w 2 < 1) (ap : IsApproximateDerivation2 2 w δ)
-    (fr : QuadraticCorrectionBounds w δ q) (nz : ¬ HasSubmaximalPairing D w u) (un : ∀ i, w (u i) = n746359 w u)
+    (fr : QuadraticCorrectionBounds w δ q) (nz : ¬ HasSubmaximalPairing D w u) (un : ∀ i, w (u i) = maxCoordValuation w u)
     (low : ∀ (σ : Equiv.Perm (Fin 4)) E, IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) E → nu2 w (u ∘ σ) E ≤ w 2 ^ 49 * pairingGrowth D w δ u) :
     ∃ t : F, t ≠ 0 ∧ w t ^ 98 = pairingGrowth D w δ u ∧ (∀ i j, w (logDeriv2 D (u i / u j)) ≤ w t) ∧ ∀ σ : Equiv.Perm (Fin 4),
       (w (logDeriv2 D (u (σ 0) / u (σ 1))) = w t ∨ w (logDeriv2 D (u (σ 2) / u (σ 3))) = w t) ∧
@@ -82,9 +82,9 @@ theorem exists_radius_scale_of_low_auxiliary [CharZero K] (s : NondegenerateSolu
       size D w δ (-u (σ 1) / u (σ 3)) (-u (σ 2) / u (σ 3)) ≤ w t := by
   have hTwoNe19 : (2 : F) ≠ 0 := by
     have := (algebraMap K F).injective.ne (two_ne_zero (α := K)); simpa [map_ofNat] using this
-  have hNormNe14 : n746359 w u ≠ 0 := un 0 ▸ (w.ne_zero_iff.2 (s.ne 0))
+  have hNormNe14 : maxCoordValuation w u ≠ 0 := un 0 ▸ (w.ne_zero_iff.2 (s.ne 0))
   have hRatioNe6 := fun i j => div_ne_zero (s.ne i) (s.ne j)
-  have P : w (∏ i, u i) = n746359 w u ^ 4 := by simp [un]
+  have P : w (∏ i, u i) = maxCoordValuation w u ^ 4 := by simp [un]
   have p : ∀ i j, pp D w u i j = w (logDeriv2 D (u i / u j)) ^ 7 := fun i j => by
     rw [pp, map_mul, map_mul, un, un, map_pow, ← sq, mul_div_cancel_left₀ _ (pow_ne_zero _ hNormNe14)]
   obtain ⟨a, b, n, hn, e, n0⟩ := exists_nonzero_pair_max_witness s w
@@ -126,7 +126,7 @@ theorem exists_radius_scale_of_low_auxiliary [CharZero K] (s : NondegenerateSolu
       (pow_lt_pow_left₀ c zero_le' two_ne_zero)))
   refine ⟨t, t0, X, le, fun σ => ⟨?_, H2 σ, max_le (hPermBound σ) (max_le (le _ _) (le _ _)), ?_⟩⟩
   · have := not_lt.1 fun c => nz (has_submaximal_pairing_of_perm s.ne σ c)
-    rw [o153732, pp_perm, pp_perm, p, p, e, le_max_iff] at this
+    rw [pairValuationMax, pp_perm, pp_perm, p, p, e, le_max_iff] at this
     exact this.imp (fun c => (le _ _).antisymm (le_of_pow_le_pow_left₀ (by norm_num) zero_le' c))
       fun c => (le _ _).antisymm (le_of_pow_le_pow_left₀ (by norm_num) zero_le' c)
   · have := w.map_add_le (rank_index_neg_neg_error_le ap hTwoNe19 (hRatioNe6 (σ 1) (σ 3)) (hRatioNe6 (σ 2) (σ 3)) (le _ _) (le _ _)) (hPermBound σ)
@@ -135,15 +135,15 @@ theorem exists_radius_scale_of_low_auxiliary [CharZero K] (s : NondegenerateSolu
     exact max_le this (max_le (le' _ _) (le' _ _))
 
 theorem exists_uniform_pair_radius_scale [IsAlgClosed K] [CharZero K] (hK : WeightedSymbolSumBounds) (s : NondegenerateSolution D u) (h2 : w 2 < 1) (ap : IsApproximateDerivation2 2 w δ)
-    (fr : QuadraticCorrectionBounds w δ q) (nz : ¬ HasSubmaximalPairing D w u) (un : ∀ i, w (u i) = n746359 w u)
+    (fr : QuadraticCorrectionBounds w δ q) (nz : ¬ HasSubmaximalPairing D w u) (un : ∀ i, w (u i) = maxCoordValuation w u)
     (low : ∀ (σ : Equiv.Perm (Fin 4)) E, IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) E → nu2 w (u ∘ σ) E ≤ w 2 ^ 49 * pairingGrowth D w δ u) :
     ∃ t : F, t ≠ 0 ∧ w t ^ 98 = pairingGrowth D w δ u ∧ ∀ σ : Equiv.Perm (Fin 4), w (logDeriv2 D (u (σ 0) / u (σ 1))) = w t ∧
       w (sumLogDerivRatios D (u ∘ σ)) ≤ w 2 * w t ∧ w (auxiliaryExpression D δ q (u ∘ σ)) ≤ w 2 * w t ^ 2 ∧
       size D w δ (-u (σ 1) / u (σ 3)) (-u (σ 2) / u (σ 3)) ≤ w t := by
   obtain ⟨t, t0, X, le, h⟩ := exists_radius_scale_of_low_auxiliary s h2 ap fr nz un low
-  have hNormNe14 : n746359 w u ≠ 0 := un 0 ▸ (w.ne_zero_iff.2 (s.ne 0))
+  have hNormNe14 : maxCoordValuation w u ≠ 0 := un 0 ▸ (w.ne_zero_iff.2 (s.ne 0))
   have hTPos33 : 0 < w t := zero_lt_iff.2 (by simpa)
-  have m : ∀ i (τ : Equiv.Perm (Fin 4)), w (u i ^ 2 * auxiliaryExpression D δ q (u ∘ τ)) ≤ w 2 * (n746359 w u * w t) ^ 2 := fun i τ => by
+  have m : ∀ i (τ : Equiv.Perm (Fin 4)), w (u i ^ 2 * auxiliaryExpression D δ q (u ∘ τ)) ≤ w 2 * (maxCoordValuation w u * w t) ^ 2 := fun i τ => by
     rw [map_mul, map_pow, un, mul_pow, mul_left_comm]; exact mul_le_mul_right (h τ).2.1 _
   have G : ∀ σ : Equiv.Perm (Fin 4), w (logDeriv2 D (u (σ 2) / u (σ 3))) *
       w (logDeriv2 D (u (σ 0) / u (σ 1)) + logDeriv2 D (u (σ 2) / u (σ 3))) ≤ w t * (w 2 * w t) := fun σ => by
@@ -154,14 +154,14 @@ theorem exists_uniform_pair_radius_scale [IsAlgClosed K] [CharZero K] (hK : Weig
     rw [t1, t2, hTauEq14] at a
     rw [hTauSpec, sumLogDerivRatios] at k
     simp only [Function.comp_apply, map_mul, un] at k
-    have b : max (max (n746359 w u * size D w δ (u (σ 1) / u (σ 3)) (u (σ 2) / u (σ 3)))
-        (n746359 w u * size D w δ (u (σ 0) / u (σ 3)) (u (σ 2) / u (σ 3)))) (n746359 w u * w (logDeriv2 D (u (σ 2) / u (σ 3)))) ≤
-        n746359 w u * w t :=
+    have b : max (max (maxCoordValuation w u * size D w δ (u (σ 1) / u (σ 3)) (u (σ 2) / u (σ 3)))
+        (maxCoordValuation w u * size D w δ (u (σ 0) / u (σ 3)) (u (σ 2) / u (σ 3)))) (maxCoordValuation w u * w (logDeriv2 D (u (σ 2) / u (σ 3)))) ≤
+        maxCoordValuation w u * w t :=
       max_le (max_le (mul_le_mul_right (h σ).2.2.1 _) (mul_le_mul_right a _)) (mul_le_mul_right (le _ _) _)
     have hPeel := peel (w.map_add_le (m (σ 1) σ) (m (σ 0) τ))
       (k.trans (mul_le_mul_right (pow_le_pow_left₀ zero_le' b 2) _))
     rw [map_mul, map_mul, map_mul, un, un, mul_assoc,
-      show w 2 * (n746359 w u * w t) ^ 2 = n746359 w u * n746359 w u * (w t * (w 2 * w t)) by rw [sq]; ac_rfl] at hPeel
+      show w 2 * (maxCoordValuation w u * w t) ^ 2 = maxCoordValuation w u * maxCoordValuation w u * (w t * (w 2 * w t)) by rw [sq]; ac_rfl] at hPeel
     exact le_of_mul_le_mul_left hPeel (zero_lt_iff.2 (mul_ne_zero hNormNe14 hNormNe14))
   refine ⟨t, t0, X, fun σ => ?_⟩
   have g : w (logDeriv2 D (u (σ 0) / u (σ 1)) + logDeriv2 D (u (σ 2) / u (σ 3))) ≤ w 2 * w t := by
@@ -223,7 +223,7 @@ theorem quadrilateral_bound_of_index_bounds : QuadrilateralBound.DirectionalBoun
     rw [g1, ← map_pow, ← map_mul, le_iff_dim_lt_or_eq_and_order_ge2 (by simpa) (by rw [map_mul, ← g1]; exact mul_ne_zero (by simpa using hTwoNe19) hSResult.1),
       (C.S x).real2, (C.S x).real2]
     exact l.lt_or_eq.imp_right fun c => ⟨c, le_rfl⟩
-  by_cases ex : ∃ x, ∀ i, (C.S x).projectedUnitValuation (u i) = n746359 (C.S x).projectedUnitValuation u
+  by_cases ex : ∃ x, ∀ i, (C.S x).projectedUnitValuation (u i) = maxCoordValuation (C.S x).projectedUnitValuation u
   swap
   · exact ⟨1, one_ne_zero, valuation_order_one5, fun x un => absurd ⟨x, un⟩ ex⟩
   obtain ⟨x1, hXOneSpec⟩ := ex

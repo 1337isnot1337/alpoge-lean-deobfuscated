@@ -18,7 +18,7 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace AuxiliaryTheory.CoordinateModels
-open EffectiveMixedShimuraModelForm
+open GrowthScaleModels
 
 abbrev withDimension (R : GrowthScale) (n : ℕ) : GrowthScale := { R with n := n }
 

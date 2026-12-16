@@ -1,7 +1,7 @@
 /- Reading edition
-Expands tensor powers as sums over ternary words, counts letter occurrences, and combines
-divisibility by powers of two with absolute bounds to obtain integer-plus-small
-approximations of scaled powers.
+Expands tensor powers of the opposite boundary delta in ternary words. Under Split2, sums
+with at least A twos are divisible by 2^A. Bounding terms with at least A′ ones gives an
+approximation by a scaled sum over admissible profiles and an integer correction.
 -/
 
 module
@@ -15,9 +15,9 @@ open Finset
 
 namespace AuxiliaryTheory
 
-namespace TensorWordExpansion.MonicPolynomialData
+namespace TensorWordExpansion.WordProducts
 
-section CutParameters
+section TernaryWordSums
 variable {P : Type} [Fintype P] [DecidableEq P] (f : P → Fin 3 → ℚ)
 
 theorem sum_fin_three_levelset_prod (S : Finset P) :
@@ -57,7 +57,7 @@ theorem sum_many_twos_mem_zmultiples (hs : ∀ p, ∃ n : ℤ, f p 0 + f p 1 + f
     ring
   · exact zero_mem _
 
-end CutParameters
+end TernaryWordSums
 
 theorem exists_dyadic_approx (θ : ℝ) (A : ℕ) :
     ∃ m t : ℤ, 0 ≤ (t : ℝ) / 2 ^ A ∧ (t : ℝ) / 2 ^ A ≤ 1 ∧ |θ - m - t / 2 ^ A| ≤ 1 / 2 ^ A := by
@@ -72,9 +72,9 @@ theorem exists_dyadic_approx (θ : ℝ) (A : ℕ) :
     gcongr
     linarith
 
-abbrev WordFamily (g k j : ℕ) := Fin j → ImportedHeightTransferSite g → Fin k → Fin 3
+abbrev WordFamily (g k j : ℕ) := Fin j → GridCell g → Fin k → Fin 3
 
-abbrev SlotIndex (g k j : ℕ) := Fin j × ImportedHeightTransferSite g × Fin k
+abbrev SlotIndex (g k j : ℕ) := Fin j × GridCell g × Fin k
 
 variable {g k j : ℕ} {Q : Type}
 
@@ -86,55 +86,55 @@ def flat : WordFamily g k j ≃ (SlotIndex g k j → Fin 3) where
   toFun ω p := ω p.1 p.2.1 p.2.2
   invFun w i s l := w (i, s, l)
 
-def discriminant_estimates_le_bound (ω : WordFamily g k j) (c : Fin 3) : ℕ := #{p | flat ω p = c}
+def letterCount (ω : WordFamily g k j) (c : Fin 3) : ℕ := #{p | flat ω p = c}
 
-theorem letterCount_eq_sum (ω : WordFamily g k j) (c : Fin 3) : discriminant_estimates_le_bound ω c = ∑ i, ∑ s, #{l | ω i s l = c} := by
-  simp only [discriminant_estimates_le_bound, card_filter, Fintype.sum_prod_type]
+theorem letterCount_eq_sum (ω : WordFamily g k j) (c : Fin 3) : letterCount ω c = ∑ i, ∑ s, #{l | ω i s l = c} := by
+  simp only [letterCount, card_filter, Fintype.sum_prod_type]
   rfl
 
-def closing_condition (ω : WordFamily g k j) (i : Fin j) : CountingAndHeightBounds g k := fun s c =>
+def slotProfile (ω : WordFamily g k j) (i : Fin j) : CellMultiplicities g k := fun s c =>
   ⟨#{l | ω i s l = c}, Nat.lt_succ_of_le ((card_le_univ _).trans_eq (Fintype.card_fin k))⟩
 
 theorem slotProfile_mem_iff (ω : WordFamily g k j) (A A' : ℕ) :
-    closing_condition ω ∈ admissibleMultiplicityFamilies g k j A A' ↔ discriminant_estimates_le_bound ω 2 < A ∧ discriminant_estimates_le_bound ω 1 < A' := by
+    slotProfile ω ∈ admissibleMultiplicityFamilies g k j A A' ↔ letterCount ω 2 < A ∧ letterCount ω 1 < A' := by
   have h : ∀ i s, ∑ c, #{l | ω i s l = c} = k := fun i s => by
     rw [← card_eq_sum_card_fiberwise (t := univ) fun _ _ => mem_univ _, card_univ, Fintype.card_fin]
-  simp [admissibleMultiplicityFamilies, closing_condition, letterCount_eq_sum, h]
+  simp [admissibleMultiplicityFamilies, slotProfile, letterCount_eq_sum, h]
 
 variable [Fintype Q] [DecidableEq Q] (L : Fin 3 → (CellSide → Q) → ℚ)
 
-def value2 (ω : WordFamily g k j) (x : Compatibility g → Fin j → Fin k → Q) : ℚ :=
+def value2 (ω : WordFamily g k j) (x : BoundaryIndex g → Fin j → Fin k → Q) : ℚ :=
   ∏ i, gridContraction2 (fun s => wordProduct L (ω i s)) fun e => x e i
 
-theorem power_eq_sum_words (h : L 0 + L 1 + L 2 = oppositeSideDelta Q) (x : Compatibility g → Fin j → Fin k → Q) :
-    scale2 j (line_estimates g (Fin k → Q)) x = ∑ ω : WordFamily g k j, value2 L ω x := by
+theorem power_eq_sum_words (h : L 0 + L 1 + L 2 = oppositeSideDelta Q) (x : BoundaryIndex g → Fin j → Fin k → Q) :
+    tensorPow j (oppositeBoundaryDelta g (Fin k → Q)) x = ∑ ω : WordFamily g k j, value2 L ω x := by
   rw [← gridContraction_oppositeSideDelta, tensor_power_eq_sum_words L h, gridContraction_sum]
-  simp only [scale2, Finset.sum_apply, Fintype.prod_sum, value2]
+  simp only [tensorPow, Finset.sum_apply, Fintype.prod_sum, value2]
 
-theorem profileTerm_eq_sum (τ : CountingAndHeightBounds g k) : glue2 L τ = ∑ w : ImportedHeightTransferSite g → Fin k → Fin 3,
+theorem profileTerm_eq_sum (τ : CellMultiplicities g k) : multiplicityContraction L τ = ∑ w : GridCell g → Fin k → Fin 3,
     if ∀ s c, #{l | w s l = c} = τ s c then gridContraction2 fun s => wordProduct L (w s) else 0 := by
-  simp only [glue2, tensor_sum_eq_sum_words]
+  simp only [multiplicityContraction, tensor_sum_eq_sum_words]
   rw [gridContraction_sum]
   refine sum_congr rfl fun w _ => ?_
   rw [gridContraction_ite]
 
-theorem profile_product_eq_sum_words (τ : Fin j → CountingAndHeightBounds g k) (x : Compatibility g → Fin j → Fin k → Q) :
-    bigTensor (X := fun _ _ => Fin k → Q) (fun i => glue2 L (τ i)) x =
-      ∑ ω : WordFamily g k j, if closing_condition ω = τ then value2 L ω x else 0 := by
+theorem profile_product_eq_sum_words (τ : Fin j → CellMultiplicities g k) (x : BoundaryIndex g → Fin j → Fin k → Q) :
+    bigTensor (X := fun _ _ => Fin k → Q) (fun i => multiplicityContraction L (τ i)) x =
+      ∑ ω : WordFamily g k j, if slotProfile ω = τ then value2 L ω x else 0 := by
   simp only [bigTensor, profileTerm_eq_sum, Finset.sum_apply, Fintype.prod_sum, ite_apply, Pi.zero_apply,
     Fintype.prod_ite_zero, value2]
   refine sum_congr rfl fun ω _ => ?_
   congr 1
-  simp only [funext_iff, closing_condition, Fin.ext_iff]
+  simp only [funext_iff, slotProfile, Fin.ext_iff]
 
-theorem sum_profiles_eq_sum_words (A A' : ℕ) (x : Compatibility g → Fin j → Fin k → Q) :
-    ∑ τ ∈ admissibleMultiplicityFamilies g k j A A', bigTensor (X := fun _ _ => Fin k → Q) (fun i => glue2 L (τ i)) x =
-      ∑ ω : WordFamily g k j, if discriminant_estimates_le_bound ω 2 < A ∧ discriminant_estimates_le_bound ω 1 < A' then value2 L ω x else 0 := by
+theorem sum_profiles_eq_sum_words (A A' : ℕ) (x : BoundaryIndex g → Fin j → Fin k → Q) :
+    ∑ τ ∈ admissibleMultiplicityFamilies g k j A A', bigTensor (X := fun _ _ => Fin k → Q) (fun i => multiplicityContraction L (τ i)) x =
+      ∑ ω : WordFamily g k j, if letterCount ω 2 < A ∧ letterCount ω 1 < A' then value2 L ω x else 0 := by
   simp only [profile_product_eq_sum_words]
   rw [sum_comm]
   simp only [sum_ite_eq, slotProfile_mem_iff]
 
-theorem wordTerm_eq_sum_extensions (ω : WordFamily g k j) (x : Compatibility g → Fin j → Fin k → Q) :
+theorem wordTerm_eq_sum_extensions (ω : WordFamily g k j) (x : BoundaryIndex g → Fin j → Fin k → Q) :
     value2 L ω x = ∑ E : Fin j → GridEdge g → Fin k → Q, if ∀ i p, E i (boundaryEdge p) = x p i then
       ∏ p : SlotIndex g k j, L (flat ω p) (fun l => E p.1 (cellEdge p.2.1 l) p.2.2) else 0 := by
   simp only [value2, gridContraction2, Fintype.prod_sum, Fintype.prod_ite_zero, Fintype.prod_prod_type, wordProduct]
@@ -143,23 +143,23 @@ theorem wordTerm_eq_sum_extensions (ω : WordFamily g k j) (x : Compatibility g 
 
 variable {L} {e b : ℝ}
 
-theorem many_twos_sum_divisible (h : Split2 L e b) (A : ℕ) (x : Compatibility g → Fin j → Fin k → Q) :
-    ∃ n : ℤ, ∑ ω : WordFamily g k j, (if A ≤ discriminant_estimates_le_bound ω 2 then value2 L ω x else 0) = 2 ^ A * n := by
+theorem many_twos_sum_divisible (h : Split2 L e b) (A : ℕ) (x : BoundaryIndex g → Fin j → Fin k → Q) :
+    ∃ n : ℤ, ∑ ω : WordFamily g k j, (if A ≤ letterCount ω 2 then value2 L ω x else 0) = 2 ^ A * n := by
   have hs : ∀ z, ∃ n : ℤ, L 0 z + L 1 z + L 2 z = n := fun z => by
     refine ⟨if ∀ i, z (i, true) = z (i, false) then 1 else 0, (congrFun h.sum z).trans ?_⟩
     rw [oppositeSideDelta]
     split_ifs <;> simp
-  suffices H : ∑ ω : WordFamily g k j, (if A ≤ discriminant_estimates_le_bound ω 2 then value2 L ω x else 0) ∈ AddSubgroup.zmultiples (2 ^ A : ℚ) by
+  suffices H : ∑ ω : WordFamily g k j, (if A ≤ letterCount ω 2 then value2 L ω x else 0) ∈ AddSubgroup.zmultiples (2 ^ A : ℚ) by
     obtain ⟨n, hn⟩ := H
     exact ⟨n, by rw [← hn, mul_comm]; exact zsmul_eq_mul ..⟩
-  have hswap : ∑ ω : WordFamily g k j, (if A ≤ discriminant_estimates_le_bound ω 2 then value2 L ω x else 0) =
+  have hswap : ∑ ω : WordFamily g k j, (if A ≤ letterCount ω 2 then value2 L ω x else 0) =
       ∑ E : Fin j → GridEdge g → Fin k → Q, if ∀ i p, E i (boundaryEdge p) = x p i then
         ∑ w : SlotIndex g k j → Fin 3, (if A ≤ #{p | w p = 2} then
           ∏ p : SlotIndex g k j, L (w p) (fun l => E p.1 (cellEdge p.2.1 l) p.2.2) else 0) else 0 := by
     simp only [wordTerm_eq_sum_extensions, ← flat.sum_comp, Finset.ite_sum_zero]
     rw [sum_comm]
     refine sum_congr rfl fun E _ => sum_congr rfl fun ω _ => ?_
-    rw [discriminant_estimates_le_bound, ← ite_and, ← ite_and]
+    rw [letterCount, ← ite_and, ← ite_and]
     exact if_congr and_comm rfl rfl
   rw [hswap]
   refine sum_mem fun E _ => ?_
@@ -170,8 +170,8 @@ theorem many_twos_sum_divisible (h : Split2 L e b) (A : ℕ) (x : Compatibility 
 
 theorem Split2.nonneg2 (h : Split2 L e b) : 0 ≤ e := (sum_nonneg fun _ _ => abs_nonneg _).trans h.small
 
-theorem abs_wordTerm_le (h : Split2 L e b) {A' : ℕ} {ω : WordFamily g k j} (hω : A' ≤ discriminant_estimates_le_bound ω 1)
-    (x : Compatibility g → Fin j → Fin k → Q) : |(value2 L ω x : ℝ)| ≤ e ^ A' * b ^ (j * k * g ^ 2 - A') := by
+theorem abs_wordTerm_le (h : Split2 L e b) {A' : ℕ} {ω : WordFamily g k j} (hω : A' ≤ letterCount ω 1)
+    (x : BoundaryIndex g → Fin j → Fin k → Q) : |(value2 L ω x : ℝ)| ≤ e ^ A' * b ^ (j * k * g ^ 2 - A') := by
   have he := Split2.nonneg2 h
   have hb := h.one_le
   obtain ⟨S, hS, rfl⟩ := exists_subset_card_eq hω
@@ -195,8 +195,8 @@ theorem abs_wordTerm_le (h : Split2 L e b) {A' : ℕ} {ω : WordFamily g k j} (h
         ext p
         simp
 
-theorem abs_few_twos_sum_le (h : Split2 L e b) (A A' : ℕ) (x : Compatibility g → Fin j → Fin k → Q) :
-    |((∑ ω : WordFamily g k j, if discriminant_estimates_le_bound ω 2 < A ∧ A' ≤ discriminant_estimates_le_bound ω 1 then value2 L ω x else 0 : ℚ) : ℝ)| ≤
+theorem abs_few_twos_many_ones_sum_le (h : Split2 L e b) (A A' : ℕ) (x : BoundaryIndex g → Fin j → Fin k → Q) :
+    |((∑ ω : WordFamily g k j, if letterCount ω 2 < A ∧ A' ≤ letterCount ω 1 then value2 L ω x else 0 : ℚ) : ℝ)| ≤
       3 ^ (j * k * g ^ 2) * e ^ A' * b ^ (j * k * g ^ 2 - A') := by
   have he := Split2.nonneg2 h
   have hb := zero_le_one.trans h.one_le
@@ -211,33 +211,33 @@ theorem abs_few_twos_sum_le (h : Split2 L e b) (A A' : ℕ) (x : Compatibility g
   · rw [card_univ, hcard, nsmul_eq_mul, ← mul_assoc]
     norm_cast
 
-theorem exists_common_frame_coordinates (h : Split2 L e b) (g k j A A' : ℕ) (θ : ℝ) :
-    ∃ (θ₁ : ℝ) (Z : (Compatibility g → Fin j → Fin k → Q) → ℤ), ∀ x,
-      |θ * scale2 j (line_estimates g (Fin k → Q)) x -
-        θ₁ * ∑ τ ∈ admissibleMultiplicityFamilies g k j A A', (bigTensor (X := fun _ _ => Fin k → Q) (fun i => glue2 L (τ i)) x : ℝ) - Z x| ≤
+theorem exists_profile_sum_approx (h : Split2 L e b) (g k j A A' : ℕ) (θ : ℝ) :
+    ∃ (θ₁ : ℝ) (Z : (BoundaryIndex g → Fin j → Fin k → Q) → ℤ), ∀ x,
+      |θ * tensorPow j (oppositeBoundaryDelta g (Fin k → Q)) x -
+        θ₁ * ∑ τ ∈ admissibleMultiplicityFamilies g k j A A', (bigTensor (X := fun _ _ => Fin k → Q) (fun i => multiplicityContraction L (τ i)) x : ℝ) - Z x| ≤
       1 / 2 ^ A + 3 ^ (j * k * g ^ 2) * e ^ A' * b ^ (j * k * g ^ 2 - A') := by
-  obtain ⟨m, t, hm2, ht, hθ⟩ := exists_dyadic_approx θ A
-  choose n hn using fun x : Compatibility g → Fin j → Fin k → Q => many_twos_sum_divisible h A x
-  have hu : ∀ x : Compatibility g → Fin j → Fin k → Q, ∃ u : ℤ, scale2 j (line_estimates g (Fin k → Q)) x = u ∧ |(u : ℝ)| ≤ 1 := by
+  obtain ⟨m, t, htDivNonneg, ht, hθ⟩ := exists_dyadic_approx θ A
+  choose n hn using fun x : BoundaryIndex g → Fin j → Fin k → Q => many_twos_sum_divisible h A x
+  have hu : ∀ x : BoundaryIndex g → Fin j → Fin k → Q, ∃ u : ℤ, tensorPow j (oppositeBoundaryDelta g (Fin k → Q)) x = u ∧ |(u : ℝ)| ≤ 1 := by
     intro x
-    rw [tensorPow_lineEstimates]
+    rw [tensorPow_oppositeBoundaryDelta]
     split_ifs
     exacts [⟨1, by simp⟩, ⟨0, by simp⟩]
   choose u hu hu1 using hu
   refine ⟨t / 2 ^ A, fun x => m * u x + t * n x, fun x => ?_⟩
-  have hSumDecomp := abs_few_twos_sum_le h A A' x
+  have hDroppedSumBound := abs_few_twos_many_ones_sum_le h A A' x
   rw [← Rat.cast_sum, sum_profiles_eq_sum_words]
-  set keptSum := ∑ ω : WordFamily g k j, if discriminant_estimates_le_bound ω 2 < A ∧ discriminant_estimates_le_bound ω 1 < A' then value2 L ω x else 0 with hkp
-  set droppedSum := ∑ ω : WordFamily g k j, if discriminant_estimates_le_bound ω 2 < A ∧ A' ≤ discriminant_estimates_le_bound ω 1 then value2 L ω x else 0 with hdr
+  set keptSum := ∑ ω : WordFamily g k j, if letterCount ω 2 < A ∧ letterCount ω 1 < A' then value2 L ω x else 0 with hkp
+  set droppedSum := ∑ ω : WordFamily g k j, if letterCount ω 2 < A ∧ A' ≤ letterCount ω 1 then value2 L ω x else 0 with hdr
   have huDecomp : (u x : ℚ) = 2 ^ A * n x + keptSum + droppedSum := by
     rw [← hu, power_eq_sum_words L h.sum, ← hn, hkp, hdr, ← sum_add_distrib, ← sum_add_distrib]
     refine sum_congr rfl fun ω _ => ?_
-    by_cases h2 : A ≤ discriminant_estimates_le_bound ω 2 <;> by_cases h1 : A' ≤ discriminant_estimates_le_bound ω 1 <;> simp only [← not_le, h1, h2] <;> simp
+    by_cases h2 : A ≤ letterCount ω 2 <;> by_cases h1 : A' ≤ letterCount ω 1 <;> simp only [← not_le, h1, h2] <;> simp
   have hKeptSumEq : (keptSum : ℝ) = u x - 2 ^ A * n x - droppedSum := by
     have : ((u x : ℚ) : ℝ) = ((2 ^ A * n x + keptSum + droppedSum : ℚ) : ℝ) := congrArg _ huDecomp
     push_cast at this
     linarith
-  have hApproxErrorEq : θ * ((scale2 j (line_estimates g (Fin k → Q)) x : ℚ) : ℝ) - t / 2 ^ A * (keptSum : ℝ) - ((m * u x + t * n x : ℤ) : ℝ) =
+  have hApproxErrorEq : θ * ((tensorPow j (oppositeBoundaryDelta g (Fin k → Q)) x : ℚ) : ℝ) - t / 2 ^ A * (keptSum : ℝ) - ((m * u x + t * n x : ℤ) : ℝ) =
       (θ - m - t / 2 ^ A) * u x + t / 2 ^ A * droppedSum := by
     rw [hu, hKeptSumEq]
     push_cast
@@ -247,9 +247,9 @@ theorem exists_common_frame_coordinates (h : Split2 L e b) (g k j A A' : ℕ) (�
   refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
   · rw [abs_mul]
     exact (mul_le_of_le_one_right (abs_nonneg _) (hu1 x)).trans hθ
-  · rw [abs_mul, abs_of_nonneg hm2]
-    exact (mul_le_of_le_one_left (abs_nonneg _) ht).trans hSumDecomp
+  · rw [abs_mul, abs_of_nonneg htDivNonneg]
+    exact (mul_le_of_le_one_left (abs_nonneg _) ht).trans hDroppedSumBound
 
-end TensorWordExpansion.MonicPolynomialData
+end TensorWordExpansion.WordProducts
 
 end AuxiliaryTheory

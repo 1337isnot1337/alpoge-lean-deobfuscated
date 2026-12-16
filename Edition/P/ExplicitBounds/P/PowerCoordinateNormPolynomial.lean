@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a norm polynomial from the determinant of a multiplication matrix and bounds
-its degree and coefficient heights using remainders modulo a monic polynomial.
+Given IntegralCoordinateData, builds a polynomial Nf over ℤ of degree ≤ d via det
+of multiplication mod f, giving norm ℤ (∑ m_a θ^a) with bounded integerLogHeight.
 -/
 
 import P.ExplicitBounds.I.IntegralCoordinateTransferDefinitions
@@ -217,7 +217,7 @@ theorem exists_bounded_norm_polynomial {F : Type} [Field F] [NumberField F] {d :
         MvPolynomial.eval m Nf = Algebra.norm ℤ (∑ a : Fin d, m a • θ ^ (a : ℕ)) := by
   have hOneLeD4 : 1 ≤ d := hT.finrank_eq ▸ Module.finrank_pos
   refine ⟨powerNormPolynomial f d, power_norm_total_degree_le f d,
-    power_norm_coeff_height_le hT.monic hT.natDegree_eq hOneLeD4 hT.coeffHeight3,
+    power_norm_coeff_height_le hT.monic hT.natDegree_eq hOneLeD4 hT.coeffHeightBound,
     fun m => ?_⟩
   rw [eval_power_norm_eq_det, norm_eq_power_matrix_det hT.monic hT.natDegree_eq hOneLeD4 hT.aeval_eq_zero
     hT.finrank_eq hT.linearIndependent]

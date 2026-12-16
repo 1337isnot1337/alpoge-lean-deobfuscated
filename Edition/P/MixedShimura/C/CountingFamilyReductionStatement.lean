@@ -16,7 +16,7 @@ open MvPolynomial
 open N
 
 theorem counting_family_reduction (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (k : Inputs2) (b : factorization3) (ju : CurveAtypicalityStatement) (aevalTower_aeval_scaled : GrowthStatement) : PointCountingStatement := fun g =>
-    FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (FrobeniusData.conj2 (b.frobBase g) (b.frobStep g)) (ju g)) (aevalTower_aeval_scaled g))
+    EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (b.frobBase g) (b.frobStep g)) (ju g)) (aevalTower_aeval_scaled g))
     fun M M0 ⟨⟨⟨⟨c, 𝒯, hg⟩, ha⟩, ju⟩, aevalTower_aeval_scaled⟩ r 𝔲 D g₁ r₁ V ε hV hε => by
   classical
   have hAuxBound := b.hMLeB2 g r M c 𝒯 hg

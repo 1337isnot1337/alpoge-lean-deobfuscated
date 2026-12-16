@@ -82,7 +82,7 @@ def isInertConjugate (ξ baseHom2 : κ → ℂ) (O : ValuationSubring ℂ) : Pro
 end
 def errorSubspace {M : ℕ} (ξ : complementDigitSum g M n → ℂ) (O : ValuationSubring ℂ) : Prop := ∃ j, O.valuation (ξ (.inr (.inr j))) ≠ 1
 
-def LargeGaloisOrbitStatement : Prop := ∀ g n, FrobeniusData fun M => ∀ (K : ComplexSubfield) [NumberField K] (𝒢 : Set (MvPolynomial (IsPowerProductForm g M n) ℂ)) (C : ℝ → ℝ),
+def LargeGaloisOrbitStatement : Prop := ∀ g n, EventuallyOnPositiveMultiples fun M => ∀ (K : ComplexSubfield) [NumberField K] (𝒢 : Set (MvPolynomial (IsPowerProductForm g M n) ℂ)) (C : ℝ → ℝ),
   (∀ F ∈ 𝒢, isWeightedHomogeneousOver K F) → ∃ (c κ : ℕ) (𝒩 : Set (Db g n)), 𝒩.Finite ∧ ∀ x ∈ vanishingLocus 𝒢, ∀ (k : ComplexSubfield) [NumberField k],
     (∀ i, co M x i ∈ k) → isLinearlyIsolated (vanishingLocus 𝒢) x →
     (∀ ε X : ℝ, 0 < ε → 1 ≤ X → ({baseHom2 ∈ HasBoundedDuplicationModel K (co M x) | RepSubgroupConjAndIndex M X (co M x) baseHom2}.ncard : ℝ) ≤ C ε * X ^ ε) →
@@ -92,19 +92,19 @@ def OrderDiscriminantBound : Prop := ∀ (K : ComplexSubfield) [NumberField K], 
   (T : Finset (κ → ℂ)) (lam : (κ → ℂ) → ℝ), k = K ⊔ IntermediateField.adjoin ℚ (Set.range ξ) → ↑T = HasBoundedDuplicationModel K ξ \ {ξ} →
   (∀ baseHom2 ∈ T, ∀ (k' : ComplexSubfield) [NumberField k'], k ≤ k' → (∀ i, baseHom2 i ∈ k') → LaurentPoly k' (isInertConjugate ξ baseHom2) (lam baseHom2)) →
     logRootDiscriminant2 k ≤ c * (Module.finrank ℚ k : ℝ) ^ 2 + ∑ baseHom2 ∈ T, lam baseHom2
-def ResidueBox : Prop := ∀ g n, FrobeniusData fun M => ∀ (K : ComplexSubfield) [NumberField K] (𝒢 : Set (MvPolynomial (IsPowerProductForm g M n) ℂ)),
+def ResidueBox : Prop := ∀ g n, EventuallyOnPositiveMultiples fun M => ∀ (K : ComplexSubfield) [NumberField K] (𝒢 : Set (MvPolynomial (IsPowerProductForm g M n) ℂ)),
   (∀ F ∈ 𝒢, isWeightedHomogeneousOver K F) → ∃ C : ℝ, ∀ x ∈ vanishingLocus 𝒢, ∀ (k : ComplexSubfield) [NumberField k] (y : complementDigitSum g M n → k) (t : ℝ), K ≤ k → seq2 M ∈ k →
     (∀ i, (y i : ℂ) = co M x i) → isLinearlyIsolated (vanishingLocus 𝒢) x → LaurentPoly k (errorSubspace (co M x)) t → ht y ≤ C * (logRootDiscriminant2 k + t + Module.finrank ℚ k)
-def GaloisConjugateDichotomy : Prop := ∀ g n, FrobeniusData fun M => ∃ c : ℕ, ∀ A : ℝ, 2 ≤ A → ∃ 𝒩 : Set (Db g n), 𝒩.Finite ∧
+def GaloisConjugateDichotomy : Prop := ∀ g n, EventuallyOnPositiveMultiples fun M => ∃ c : ℕ, ∀ A : ℝ, 2 ≤ A → ∃ 𝒩 : Set (Db g n), 𝒩.Finite ∧
   ∀ (x : Y g n) (baseHom2 : complementDigitSum g M n → ℂ) (k : ComplexSubfield) [NumberField k] (y : complementDigitSum g M n → k), x.1 ∈ siegelProof g → seq2 M ∈ k →
     (∀ i, (y i : ℂ) = co M x i) → (∀ i, baseHom2 i ∈ k) →
     LaurentPoly k (fun O => isInertConjugate (co M x) baseHom2 O ∧ (baseHom2 ≠ co M x ∨ errorSubspace baseHom2 O)) (ht y / A + A ^ c) ∨
       hasDegenerateConjugate M 𝒩 baseHom2 ∧ RepSubgroupConjAndIndex M (A ^ c) (co M x) baseHom2
-def MixedArithmeticBounds : Prop := ∀ g n, FrobeniusData fun M => ∃ c : ℕ, ∀ (x : Y g n) (k : ComplexSubfield) [NumberField k] (y : complementDigitSum g M n → k),
+def MixedArithmeticBounds : Prop := ∀ g n, EventuallyOnPositiveMultiples fun M => ∃ c : ℕ, ∀ (x : Y g n) (k : ComplexSubfield) [NumberField k] (y : complementDigitSum g M n → k),
   x.1 ∈ siegelProof g → (∀ i, (y i : ℂ) = co M x i) → Small2 x ((Module.finrank ℚ k + ht y + 2) ^ c)
 def PolynomialBoundAssembly : Prop := OrderDiscriminantBound → ResidueBox → GaloisConjugateDichotomy → MixedArithmeticBounds → LargeGaloisOrbitStatement
 
-def ThetaHeightBound4 : Prop := ∀ g, FrobeniusData fun M => ∃ C : ℝ, ∀ τ ∈ siegelProof g, ∀ (k : ComplexSubfield) [NumberField k] (y : LayeredIndex g M × LayeredIndex g M → k),
+def ThetaHeightBound4 : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ C : ℝ, ∀ τ ∈ siegelProof g, ∀ (k : ComplexSubfield) [NumberField k] (y : LayeredIndex g M × LayeredIndex g M → k),
   seq2 M ∈ k → (∀ c, (y c : ℂ) = bound_of_combined_polynomial_families M τ c.1 / bound_of_combined_polynomial_families M τ c.2) → ht y ≤ C * (logRootDiscriminant2 k + Module.finrank ℚ k)
 def IsThetaTransport (σ : ℂ ≃+* ℂ) (τ τ' : CoordinateFamily g) (u : ℕ → MatrixFamily g ℤ) (p p' : SymplecticIndex g → ℝ) (c : ℕ → SymplecticIndex g → ℤ) : Prop :=
   (∀ (N N' : ℕ) i, 0 < N' → N ∣ N' → (N : ℤ) ∣ c N i - c N' i) ∧ ∀ (N N' : ℕ) (j : ℤ), 0 < N' → 2 * N ^ 2 ∣ N' → ∃ s : ℂ, s ≠ 0 ∧ ∀ a : SymplecticIndex g → ℤ,
@@ -115,7 +115,7 @@ def ThetaTransportProperties : Prop := ∀ g σ (τ τ' : CoordinateFamily g) u,
   ∀ (φ φ' : MatrixFamily g ℤ) p p' c, hcLe2 τ * toR (intToRat φ) = toR (intToRat φ) * hcLe2 τ → IsRationallyIntertwined u u (intToRat φ) (intToRat φ') →
     IsThetaTransport σ τ τ' u p p' c → IsThetaTransport σ τ τ' u (toR (intToRat φ) *ᵥ p) (toR (intToRat φ') *ᵥ p') fun N => φ' *ᵥ c N
 def thetaRatiosInField (M : ℕ) (k : ComplexSubfield) (τ : CoordinateFamily g) (p : SymplecticIndex g → ℝ) : Prop := ∀ c c', thetaAtLevel M τ p c / thetaAtLevel M τ p c' ∈ k
-def UnipotentCriterion : Prop := ∀ g, FrobeniusData fun M => ∃ c : ℕ, ∀ τ ∈ siegelProof g, ∀ (k : ComplexSubfield) [NumberField k] (y : LayeredIndex g M × LayeredIndex g M → k),
+def UnipotentCriterion : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ c : ℕ, ∀ τ ∈ siegelProof g, ∀ (k : ComplexSubfield) [NumberField k] (y : LayeredIndex g M × LayeredIndex g M → k),
   seq2 M ∈ k → (∀ c, (y c : ℂ) = bound_of_combined_polynomial_families M τ c.1 / bound_of_combined_polynomial_families M τ c.2) → ∃ (G : AddSubgroup (SymplecticIndex g → ℝ)) (q : (SymplecticIndex g → ℝ) → ℝ),
     (∀ p, thetaRatiosInField M k τ p → p ∈ G) ∧ (∀ p ∈ G, 0 ≤ q p ∧ ∀ p' ∈ G, q (p + p') + q (p - p') = 2 * q p + 2 * q p') ∧
     (∀ p (z : LayeredIndex g M × LayeredIndex g M → k), (∀ c, (z c : ℂ) = thetaAtLevel M τ p c.1 / thetaAtLevel M τ p c.2) → q p ≤ ht z + c * (ht y + 1)) ∧

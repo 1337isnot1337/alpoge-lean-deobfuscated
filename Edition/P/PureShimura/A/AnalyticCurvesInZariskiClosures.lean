@@ -13,7 +13,7 @@ noncomputable section
 open PureShimuraBounds2.F
 namespace PureShimura2.PrimeFiltrationFamily.M
 open Matrix Complex MvPolynomial
-open Siegel2 (Orthogonal2 FrobeniusData HasTranscendenceDegreeAtMost partitionEntropy ex)
+open Siegel2 (Orthogonal2 EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
 open PureShimura2.L
 theorem height_statement_of_inputs (lv : PureShimura2.F.CanonicalHeights2) (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (energyBounds : PureShimura2.F.SubvarietyBasicProperties) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (alg : ThetaAlgebraicityFromTorsion) : SpecialClosureSpec := by
   rintro D M κ _ θ 𝒯 m0 hm2 b

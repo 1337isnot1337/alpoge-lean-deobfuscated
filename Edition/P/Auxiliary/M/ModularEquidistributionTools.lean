@@ -14,7 +14,7 @@ public import P.Auxiliary.P.PrimeWindowDensityFilter
 open Filter Topology Asymptotics MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ModularEquidistribution
+namespace AuxiliaryTheory.GrowthScaleModels.ModularEquidistribution
 open GrowthScale
 
 section Index
@@ -272,4 +272,4 @@ theorem tags_map_surjective [DecidableEq σ] [DecidableEq τ] {Z : σ → Intege
     rw [← congrFun (hDataZ p ω) β]
     exact congrFun (congrArg (Φ p) (funext hc)) β
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ModularEquidistribution
+end AuxiliaryTheory.GrowthScaleModels.ModularEquidistribution

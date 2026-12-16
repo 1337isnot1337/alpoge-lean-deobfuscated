@@ -12,7 +12,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.PrimeLifting
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
-open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (branchSpace component2 nodeIntegralSupportData)
+open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (negatedNodeIndex shiftedStep nodeIntegralSupportData)
 open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale invLogPow residueRatio)
 
 namespace weightedModelOfEstimates
@@ -109,7 +109,7 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
   have hSplitAddTwoLeLamSq : ((ceilSeventhPower (encoding_of_combined_input s) + 2 : ℕ) : ℝ) ≤ s.lam ^ 2 := hk.trans (le_self_pow₀ (by linarith) two_ne_zero)
   have hhf := ArithmeticCore.Scales.eventually_scale_iff.1 hApproxTwo s hW.ok (nodeIntegralSupportData z R hf hz) R Q hQ (fun _ => rfl) (fun _ => rfl) rfl hSplitAddTwoLeLamSq hR
   generalize (nodeIntegralSupportData z R hf hz).eval2 (intPairToRat (Q, 1)) = h₀ at hFiberEstimate hFiberAux hhf hReductionBound
-  change d.D h₀ ≤ ∑ v, d.D (z v) + Real.log Q * (norm2 h₀.center2 * (∑ v, norm2 (z v).center2 - norm2 h₀.center2)) + s.lam ^ 15
+  change d.D h₀ ≤ ∑ v, d.D (z v) + Real.log Q * (norm2 h₀.centerByFirstMoment * (∑ v, norm2 (z v).centerByFirstMoment - norm2 h₀.centerByFirstMoment)) + s.lam ^ 15
     at hhf
   push_cast at hFiberEstimate
   have hε0 : 0 ≤ ε₁ + ε₂ := add_nonneg (LevelStepLifting.error_nonneg U.hApproxFirst hApproxAtScale) (LevelStepLifting.error_nonneg U.lift₂ hApproxAtScale)
@@ -126,63 +126,63 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
     linarith
   obtain ⟨hν, hParamsAux, hParamsBound⟩ := hParamsEstimate hWidthParams hj hε0 hEpsSmall
   have hLineEstimate := (lines (𝒮 p) hWidthParams hj (U.exists_uniform_multiplier_of_lifts p)).2
-  have hSectionMassDefect := sectionMassDefect (r := r) (r₀ := 2) (fun v => A.restrictValue p.1 (y v)) (fun v => A.restrictValue p.1 (z v).center2) (Q : ℤ)
-    hWidthParams hν hLineEstimate hParamsAux fun v => ⟨(degree_reduce p.1 (y v)).2.trans (hy v), (hGrowthData v).trans (by linarith),
-      (degree_reduce p.1 _).1.trans (Filtration2.degree_truncation (mass_sub_eq_one A) _),
+  have hSectionMassDefect := sectionMassDefect (r := r) (r₀ := 2) (fun v => A.reduceFiltration p.1 (y v)) (fun v => A.reduceFiltration p.1 (z v).centerByFirstMoment) (Q : ℤ)
+    hWidthParams hν hLineEstimate hParamsAux fun v => ⟨(reduce_firstMoment_and_norm p.1 (y v)).2.trans (hy v), (hGrowthData v).trans (by linarith),
+      (reduce_firstMoment_and_norm p.1 _).1.trans (Filtration2.firstMoment_centerByFirstMoment (mass_sub_eq_one A) _),
       by rw [← ArithmeticModel.reduce_smul]; exact (lipschitz_reduce p.1 _ _).trans (hCoeff3 v)⟩
   have hr : r ≤ lineNorm (etaOfScale s) s.lam j + (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 5) := by
-    have h1 : norm2 (A.restrictValue p.1 (y 0)) ≤ dist (A.restrictValue p.1 (y 0)) ((𝒮 p).shiftIncrement (U.x p 0)) + norm2 ((𝒮 p).shiftIncrement (U.x p 0)) :=
+    have h1 : norm2 (A.reduceFiltration p.1 (y 0)) ≤ dist (A.reduceFiltration p.1 (y 0)) ((𝒮 p).pushforward (U.x p 0)) + norm2 ((𝒮 p).pushforward (U.x p 0)) :=
       dist_triangle _ _ _
-    have h2 : norm2 ((𝒮 p).shiftIncrement (U.x p 0)) = lineNorm (etaOfScale s) s.lam j := (hLineEstimate _).1
-    rw [(degree_reduce p.1 (y 0)).2, hy 0] at h1
+    have h2 : norm2 ((𝒮 p).pushforward (U.x p 0)) = lineNorm (etaOfScale s) s.lam j := (hLineEstimate _).1
+    rw [(reduce_firstMoment_and_norm p.1 (y 0)).2, hy 0] at h1
     linarith [hGrowthData 0]
-  have hS : ∑ v, norm2 (z v).center2 ≤ 2 * ((ceilSeventhPower (encoding_of_combined_input s) : ℝ) + 2) + (2 + (ceilSeventhPower (encoding_of_combined_input s) : ℝ) / 2) * r := by
+  have hS : ∑ v, norm2 (z v).centerByFirstMoment ≤ 2 * ((ceilSeventhPower (encoding_of_combined_input s) : ℝ) + 2) + (2 + (ceilSeventhPower (encoding_of_combined_input s) : ℝ) / 2) * r := by
     rw [← sum_two_add_weight_mul]
     refine Finset.sum_le_sum fun v _ => ?_
-    have h1 : norm2 (z v).center2 ≤ dist (z v).center2 (exists_rounded_average v • y v) + norm2 (exists_rounded_average v • y v) := dist_triangle _ _ _
+    have h1 : norm2 (z v).centerByFirstMoment ≤ dist (z v).centerByFirstMoment (exists_rounded_average v • y v) + norm2 (exists_rounded_average v • y v) := dist_triangle _ _ _
     rw [normOf_smul, hy v] at h1
     linarith [hCoeff3 v]
-  have hza : ∑ v, dist (A.restrictValue p.1 (z v)) (A.restrictValue p.1 (z v).center2) ≤ 2 * ((ceilSeventhPower (encoding_of_combined_input s) : ℝ) + 2) := by
+  have hza : ∑ v, dist (A.reduceFiltration p.1 (z v)) (A.reduceFiltration p.1 (z v).centerByFirstMoment) ≤ 2 * ((ceilSeventhPower (encoding_of_combined_input s) : ℝ) + 2) := by
     refine (Finset.sum_le_sum (g := fun _ => (2 : ℝ)) fun v _ => ?_).trans_eq (by
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; push_cast; ring)
     rw [dist_comm]
     exact (LevelStepLifting.dist_reduce_centered_le p.1 _ _).trans (by rw [dist_self]; linarith [hAbsLeTwoK v])
-  have hD := (LevelStepLifting.dist_reduce_centered_le p.1 h₀ _).trans (add_le_add hFiberEstimate ((hGrowthAux fun v => A.restrictValue p.1 (z v).center2).trans
+  have hD := (LevelStepLifting.dist_reduce_centered_le p.1 h₀ _).trans (add_le_add hFiberEstimate ((hGrowthAux fun v => A.reduceFiltration p.1 (z v).centerByFirstMoment).trans
     (add_le_add hza le_rfl)))
-  have hReducedNormLe : norm2 (hDataZ p.1 (branchSpace _) (fun v => A.restrictValue p.1 (z v).center2) (Q : ℤ)) ≤
-      norm2 h₀.center2 + dist (A.restrictValue p.1 h₀.center2) (hDataZ p.1 (branchSpace _) (fun v => A.restrictValue p.1 (z v).center2) (Q : ℤ)) := by
-    have h1 := dist_triangle (hDataZ p.1 (branchSpace _) (fun v => A.restrictValue p.1 (z v).center2) (Q : ℤ)) (A.restrictValue p.1 h₀.center2) 0
-    have h2 : dist (A.restrictValue p.1 h₀.center2) 0 = norm2 h₀.center2 := (degree_reduce p.1 _).2
-    have h3 := dist_comm (hDataZ p.1 (branchSpace _) (fun v => A.restrictValue p.1 (z v).center2) (Q : ℤ)) (A.restrictValue p.1 h₀.center2)
+  have hReducedNormLe : norm2 (fiberInterpInt p.1 (negatedNodeIndex _) (fun v => A.reduceFiltration p.1 (z v).centerByFirstMoment) (Q : ℤ)) ≤
+      norm2 h₀.centerByFirstMoment + dist (A.reduceFiltration p.1 h₀.centerByFirstMoment) (fiberInterpInt p.1 (negatedNodeIndex _) (fun v => A.reduceFiltration p.1 (z v).centerByFirstMoment) (Q : ℤ)) := by
+    have h1 := dist_triangle (fiberInterpInt p.1 (negatedNodeIndex _) (fun v => A.reduceFiltration p.1 (z v).centerByFirstMoment) (Q : ℤ)) (A.reduceFiltration p.1 h₀.centerByFirstMoment) 0
+    have h2 : dist (A.reduceFiltration p.1 h₀.centerByFirstMoment) 0 = norm2 h₀.centerByFirstMoment := (reduce_firstMoment_and_norm p.1 _).2
+    have h3 := dist_comm (fiberInterpInt p.1 (negatedNodeIndex _) (fun v => A.reduceFiltration p.1 (z v).centerByFirstMoment) (Q : ℤ)) (A.reduceFiltration p.1 h₀.centerByFirstMoment)
     show dist _ 0 ≤ _
     linarith
-  have hsa : ∑ v, norm2 (A.restrictValue p.1 (z v).center2) = ∑ v, norm2 (z v).center2 :=
-    Finset.sum_congr rfl fun v _ => (degree_reduce p.1 _).2
+  have hsa : ∑ v, norm2 (A.reduceFiltration p.1 (z v).centerByFirstMoment) = ∑ v, norm2 (z v).centerByFirstMoment :=
+    Finset.sum_congr rfl fun v _ => (reduce_firstMoment_and_norm p.1 _).2
   rw [hsa] at hSectionMassDefect
   have hLineSumEstimate : normDefectBound (encoding_of_combined_input s) (etaOfScale s) s.lam (lineNorm (etaOfScale s) s.lam j) (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 6) (2 * 2) +
       5 * ((ceilSeventhPower (encoding_of_combined_input s) : ℝ) + 2) =
       normDefectBound (encoding_of_combined_input s) (etaOfScale s) s.lam (lineNorm (etaOfScale s) s.lam j) (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 6) 9 := by
     unfold normDefectBound
     ring
-  have hdiff : ∑ v, norm2 (z v).center2 - norm2 h₀.center2 ≤
+  have hdiff : ∑ v, norm2 (z v).centerByFirstMoment - norm2 h₀.centerByFirstMoment ≤
       normDefectBound (encoding_of_combined_input s) (etaOfScale s) s.lam (lineNorm (etaOfScale s) s.lam j) (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 6) 9 := by
     linarith
   have hT : (0 : ℝ) ≤ total_layout_size_le (encoding_of_combined_input s) := by rw [hSizeNonneg2]; positivity
   have hLoNonneg : 0 ≤ lo (etaOfScale s) s.lam := by linarith
-  have hX : ∑ v, norm2 (z v).center2 ≤ total_layout_size_le (encoding_of_combined_input s) * (lineNorm (etaOfScale s) s.lam j + lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 14) := by
+  have hX : ∑ v, norm2 (z v).centerByFirstMoment ≤ total_layout_size_le (encoding_of_combined_input s) * (lineNorm (etaOfScale s) s.lam j + lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 14) := by
     rw [hSizeNonneg2]
     have := weighted_sum_le_total_mul_add hSplitNonneg (show r ≤ lineNorm (etaOfScale s) s.lam j + lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 5 by linarith)
     linarith
-  have hEtaTermNonneg : 0 ≤ dyadicScale (etaOfScale s) := by linarith [hw.hLowerLe, hw.pos]
+  have hEtaTermNonneg : 0 ≤ windowLogWidth (etaOfScale s) := by linarith [hw.hLowerLe, hw.pos]
   have hLayoutLoProdEq : (total_layout_size_le (encoding_of_combined_input s) : ℝ) * lo (etaOfScale s) s.lam * residueRatio s =
-      total_layout_size_le (encoding_of_combined_input s) * ((1 + 3 / √(encoding_of_combined_input s)) * lo (etaOfScale s) s.lam ^ 2 * dyadicScale (etaOfScale s)) := by
+      total_layout_size_le (encoding_of_combined_input s) * ((1 + 3 / √(encoding_of_combined_input s)) * lo (etaOfScale s) s.lam ^ 2 * windowLogWidth (etaOfScale s)) := by
     rw [ArithmeticCore.Scales.residueRatio]
     ring
-  have hfac : norm2 h₀.center2 * (∑ v, norm2 (z v).center2 - norm2 h₀.center2) ≤ total_layout_size_le (encoding_of_combined_input s) * lo (etaOfScale s) s.lam * residueRatio s := by
+  have hfac : norm2 h₀.centerByFirstMoment * (∑ v, norm2 (z v).centerByFirstMoment - norm2 h₀.centerByFirstMoment) ≤ total_layout_size_le (encoding_of_combined_input s) * lo (etaOfScale s) s.lam * residueRatio s := by
     rw [hLayoutLoProdEq]
     refine mul_defect_le_of_scaled_bound dist_nonneg hT (by have := mul_nonneg hLoNonneg hε0; linarith) hX hdiff hParamsBound (by positivity)
   have hLogScaledFactor := mul_le_mul_of_nonneg_left hfac (Real.log_natCast_nonneg Q)
-  refine ⟨h₀.center2, hFiberAux.mono ?_ (hhf.trans ?_), ?_⟩
+  refine ⟨h₀.centerByFirstMoment, hFiberAux.mono ?_ (hhf.trans ?_), ?_⟩
   · push_cast
     exact add_two_mul_add_le_fourth_pow hk' hR (Nat.cast_nonneg _) (by linarith)
   · exact degree_le_weighted_budget le_rfl hDz hLogScaledFactor hOneLeLayoutMulLo (by linarith)
@@ -191,20 +191,20 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
       have : s.J ≤ s.J ^ 10 := le_self_pow₀ (by linarith) (by norm_num)
       exact_mod_cast hk.trans ((hLeSeventhPow.trans hSeventhPowLeJ).trans (this.trans q.2.1))
     have hc := LevelStepLifting.nodeIndex_cast_injective (AlgebraicClosure (ZMod q.1)) q.1 hkp
-    rw [ImportedHeightTransferSite.pushforward_integer_family_operation _ hc]
-    have h4 : ∑ v, dist (A.restrictValue q.1 (z v)) ((𝒮 q).shiftIncrement (exists_rounded_average v • U.x q v)) ≤
+    rw [TowerTransport.pushforward_integer_family_operation _ hc]
+    have h4 : ∑ v, dist (A.reduceFiltration q.1 (z v)) ((𝒮 q).pushforward (exists_rounded_average v • U.x q v)) ≤
         2 * ((ceilSeventhPower (encoding_of_combined_input s) : ℝ) + 2) + (2 + (ceilSeventhPower (encoding_of_combined_input s) : ℝ) / 2) * (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 5) := by
       rw [← sum_two_add_weight_mul]
       refine Finset.sum_le_sum fun v _ => ?_
-      rw [ImportedHeightTransferSite.pushforward_smul]
-      have d1 := dist_triangle (A.restrictValue q.1 (z v)) (exists_rounded_average v • A.restrictValue q.1 (y v)) (exists_rounded_average v • (𝒮 q).shiftIncrement (U.x q v))
+      rw [TowerTransport.pushforward_smul]
+      have d1 := dist_triangle (A.reduceFiltration q.1 (z v)) (exists_rounded_average v • A.reduceFiltration q.1 (y v)) (exists_rounded_average v • (𝒮 q).pushforward (U.x q v))
       rw [MetricCone.dist_smul_smul] at d1
-      have d2 : dist (A.restrictValue q.1 (z v)) (exists_rounded_average v • A.restrictValue q.1 (y v)) ≤ 2 := by
+      have d2 : dist (A.reduceFiltration q.1 (z v)) (exists_rounded_average v • A.reduceFiltration q.1 (y v)) ≤ 2 := by
         rw [← ArithmeticModel.reduce_smul]
         exact (lipschitz_reduce q.1 _ _).trans (hzy v)
       have d3 := mul_le_mul_of_nonneg_left (h₁ v) (NNReal.coe_nonneg (exists_rounded_average v))
       linarith
-    have h5 := (LevelStepLifting.dist_reduce_centered_le q.1 h₀ _).trans (add_le_add hFiberEstimate ((h₂ fun v => (𝒮 q).shiftIncrement (exists_rounded_average v • U.x q v)).trans
+    have h5 := (LevelStepLifting.dist_reduce_centered_le q.1 h₀ _).trans (add_le_add hFiberEstimate ((h₂ fun v => (𝒮 q).pushforward (exists_rounded_average v • U.x q v)).trans
       (add_le_add h4 le_rfl)))
     rw [hSizeNonneg2]
     have := weighted_sum_le_total_mul_add hSplitNonneg (le_refl (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 5))

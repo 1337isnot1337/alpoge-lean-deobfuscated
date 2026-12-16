@@ -1,6 +1,6 @@
 /- Reading edition
-Uses Radon–Nikodym subgraphs and measurable rational thresholds to construct a finite
-joint measure whose upper rectangles satisfy bounds from a decreasing family of measures.
+Builds measures from left-continuous tails. For antitone m ≤ μ with extreme masses μ(ℝ)
+and 0, constructs ν with m b A ≤ ν(A × [b, ∞)) ≤ m c A for every measurable A and c < b.
 -/
 
 module
@@ -14,7 +14,7 @@ open scoped ENNReal
 noncomputable section
 namespace AuxiliaryTheory.Filtration5
 
-theorem exists_small_invariant_covering_tails {F : ℝ → ℝ} {M : ℝ} (anti : Antitone F) (left : ∀ a, ContinuousWithinAt F (Iic a) a)
+theorem exists_finiteMeasure_Ici_eq {F : ℝ → ℝ} {M : ℝ} (anti : Antitone F) (left : ∀ a, ContinuousWithinAt F (Iic a) a)
     (top : Tendsto F atTop (𝓝 0)) (bdd : ∀ a, F a ≤ M) :
     ∃ μ : Measure ℝ, IsFiniteMeasure μ ∧ ∀ a, μ.real (Ici a) = F a := by
   have nonneg : ∀ a, 0 ≤ F a := fun a => anti.le_of_tendsto top a
@@ -30,7 +30,7 @@ theorem exists_small_invariant_covering_tails {F : ℝ → ℝ} {M : ℝ} (anti 
     f.measure_Iic (top.comp tendsto_neg_atBot_atTop), sub_zero, ENNReal.toReal_ofReal (nonneg _)]
   exact congrArg F (neg_neg a)
 
-theorem exists_model_at_tower_stage {Ω : Type*} [MeasurableSpace Ω] {E : ℚ → Set Ω} (hE : ∀ q, MeasurableSet (E q)) :
+theorem exists_measurable_threshold {Ω : Type*} [MeasurableSpace Ω] {E : ℚ → Set Ω} (hE : ∀ q, MeasurableSet (E q)) :
     ∃ Y : Ω → ℝ, Measurable Y ∧ ∀ ω, (∀ q q', q ≤ q' → ω ∈ E q' → ω ∈ E q) → (∃ q, ω ∈ E q) → (∃ q, ω ∉ E q) →
       ∀ q : ℚ, (ω ∈ E q → q ≤ Y ω) ∧ (q < Y ω → ω ∈ E q) := by
   classical
@@ -47,11 +47,11 @@ theorem exists_model_at_tower_stage {Ω : Type*} [MeasurableSpace Ω] {E : ℚ �
   refine ⟨fun hq => EReal.coe_le_coe_iff.1 (real ▸ low q hq), fun hq => by_contra fun h => ?_⟩
   exact hq.not_ge (EReal.coe_le_coe_iff.1 (real ▸ high q h))
 
-def exists_uniform_multiplier_of_lifts : Measure ℝ := volume.restrict (Ioo 0 1)
+def unitIntervalMeasure : Measure ℝ := volume.restrict (Ioo 0 1)
 
-instance : IsFiniteMeasure exists_uniform_multiplier_of_lifts := by unfold exists_uniform_multiplier_of_lifts; infer_instance
+instance : IsFiniteMeasure unitIntervalMeasure := by unfold unitIntervalMeasure; infer_instance
 
-theorem unitIntervalMeasure_ofReal_lt {c : ℝ≥0∞} (hc : c ≤ 1) : exists_uniform_multiplier_of_lifts {u | ENNReal.ofReal u < c} = c := by
+theorem unitIntervalMeasure_ofReal_lt {c : ℝ≥0∞} (hc : c ≤ 1) : unitIntervalMeasure {u | ENNReal.ofReal u < c} = c := by
   have fin : c ≠ ∞ := (hc.trans_lt ENNReal.one_lt_top).ne
   have le : c.toReal ≤ 1 := by simpa using ENNReal.toReal_mono ENNReal.one_ne_top hc
   have e : {u | ENNReal.ofReal u < c} ∩ Ioo 0 1 = Ioo 0 c.toReal := by
@@ -59,33 +59,33 @@ theorem unitIntervalMeasure_ofReal_lt {c : ℝ≥0∞} (hc : c ≤ 1) : exists_u
     simp only [mem_inter_iff, mem_ofPred_eq, mem_Ioo]
     exact ⟨fun h => ⟨h.2.1, (ENNReal.ofReal_lt_iff_lt_toReal h.2.1.le fin).1 h.1⟩,
       fun h => ⟨(ENNReal.ofReal_lt_iff_lt_toReal h.1.le fin).2 h.2, h.1, h.2.trans_le le⟩⟩
-  rw [exists_uniform_multiplier_of_lifts, Measure.restrict_apply (measurableSet_lt (by fun_prop) measurable_const), e, Real.volume_Ioo, sub_zero,
+  rw [unitIntervalMeasure, Measure.restrict_apply (measurableSet_lt (by fun_prop) measurable_const), e, Real.volume_Ioo, sub_zero,
     ENNReal.ofReal_toReal fin]
 
-def nestedBound_self (m μ : Measure ℝ) : Set (ℝ × ℝ) := {p | ENNReal.ofReal p.2 < m.rnDeriv μ p.1}
+def rnDerivSubgraph (m μ : Measure ℝ) : Set (ℝ × ℝ) := {p | ENNReal.ofReal p.2 < m.rnDeriv μ p.1}
 
-theorem measurableSet_rnDerivSubgraph (m μ : Measure ℝ) : MeasurableSet (nestedBound_self m μ) :=
+theorem measurableSet_rnDerivSubgraph (m μ : Measure ℝ) : MeasurableSet (rnDerivSubgraph m μ) :=
   measurableSet_lt (by fun_prop) ((m.measurable_rnDeriv μ).comp measurable_fst)
 
 variable {μ : Measure ℝ} [IsFiniteMeasure μ]
 
 theorem prod_measure_inter_rnDerivSubgraph {m : Measure ℝ} (h : m ≤ μ) {A : Set ℝ} (hA : MeasurableSet A) :
-    μ.prod exists_uniform_multiplier_of_lifts (A ×ˢ univ ∩ nestedBound_self m μ) = m A := by
+    μ.prod unitIntervalMeasure (A ×ˢ univ ∩ rnDerivSubgraph m μ) = m A := by
   have := isFiniteMeasure_of_le μ h
   rw [Measure.prod_apply ((hA.prod .univ).inter (measurableSet_rnDerivSubgraph m μ)),
     ← Measure.setLIntegral_rnDeriv (Measure.absolutelyContinuous_of_le h) A, ← lintegral_indicator hA]
   refine lintegral_congr_ae ?_
   filter_upwards [Measure.rnDeriv_le_one_of_le h] with a ha
-  by_cases haMemAPrime : a ∈ A
-  · rw [indicator_of_mem haMemAPrime, ← unitIntervalMeasure_ofReal_lt ha]
+  by_cases haMemA : a ∈ A
+  · rw [indicator_of_mem haMemA, ← unitIntervalMeasure_ofReal_lt ha]
     congr 1
     ext u
-    simp [nestedBound_self, haMemAPrime]
-  · rw [indicator_of_notMem haMemAPrime]
-    simp [haMemAPrime, preimage]
+    simp [rnDerivSubgraph, haMemA]
+  · rw [indicator_of_notMem haMemA]
+    simp [haMemA, preimage]
 
 theorem ae_rnDerivSubgraph_mono {m m' : Measure ℝ} (h : m ≤ m') (h' : m' ≤ μ) :
-    ∀ᵐ p ∂μ.prod exists_uniform_multiplier_of_lifts, p ∈ nestedBound_self m μ → p ∈ nestedBound_self m' μ := by
+    ∀ᵐ p ∂μ.prod unitIntervalMeasure, p ∈ rnDerivSubgraph m μ → p ∈ rnDerivSubgraph m' μ := by
   have := isFiniteMeasure_of_le μ h'
   have := isFiniteMeasure_of_le m' h
   have le : m.rnDeriv μ ≤ᵐ[μ] m'.rnDeriv μ :=
@@ -95,21 +95,21 @@ theorem ae_rnDerivSubgraph_mono {m m' : Measure ℝ} (h : m ≤ m') (h' : m' ≤
       exact h s
   filter_upwards [Measure.quasiMeasurePreserving_fst.ae le] with p hp hm using lt_of_lt_of_le hm hp
 
-theorem exists_renaming_transport {m : ℝ → Measure ℝ} (le : ∀ b, m b ≤ μ) (anti : Antitone m)
+theorem exists_jointMeasure_of_antitone {m : ℝ → Measure ℝ} (le : ∀ b, m b ≤ μ) (anti : Antitone m)
     (low : ∀ t, (∀ b, m b univ ≤ t) → μ univ ≤ t) (high : ∀ t, (∀ b, t ≤ m b univ) → t = 0) :
     ∃ ν : Measure (ℝ × ℝ), IsFiniteMeasure ν ∧ ∀ A, MeasurableSet A → ∀ b,
       m b A ≤ ν (A ×ˢ Ici b) ∧ ∀ c < b, ν (A ×ˢ Ici b) ≤ m c A := by
-  set P := μ.prod exists_uniform_multiplier_of_lifts
-  let E : ℚ → Set (ℝ × ℝ) := fun q => nestedBound_self (m q) μ
+  set P := μ.prod unitIntervalMeasure
+  let E : ℚ → Set (ℝ × ℝ) := fun q => rnDerivSubgraph (m q) μ
   have hMeas : ∀ q, MeasurableSet (E q) := fun q => measurableSet_rnDerivSubgraph _ _
   have hProb : ∀ q, P (E q) = m q univ := fun q => by simpa using prod_measure_inter_rnDerivSubgraph (le q) .univ
-  obtain ⟨Y, hYMeas, hY⟩ := exists_model_at_tower_stage hMeas
+  obtain ⟨Y, hYMeas, hY⟩ := exists_measurable_threshold hMeas
   have dec : ∀ᵐ p ∂P, ∀ q q', q ≤ q' → p ∈ E q' → p ∈ E q := by
     simp only [ae_all_iff]
     exact fun q q' h => ae_rnDerivSubgraph_mono (anti (Rat.cast_le.2 h)) (le q)
   have some : ∀ᵐ p ∂P, ∃ q, p ∈ E q := by
     have full : P univ ≤ P (⋃ q, E q) := by
-      have : P univ = μ univ := by simp [P, ← univ_prod_univ, exists_uniform_multiplier_of_lifts]
+      have : P univ = μ univ := by simp [P, ← univ_prod_univ, unitIntervalMeasure]
       refine this.le.trans (low _ fun b => ?_)
       obtain ⟨q, hq⟩ := exists_rat_lt b
       exact (anti hq.le univ).trans ((hProb q).ge.trans (measure_mono (subset_iUnion E q)))

@@ -9,7 +9,7 @@ import P.Arithmetic.F.FrameApproximationScaleData
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.scaleParams.Setup2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 theorem centered_coordinate_certificates : centeredCoordinateCertificates := by
   intro A d n W j z hz hz'
@@ -47,8 +47,8 @@ theorem quadratic_scale_sum_bounds {t : ℝ} {b : ℕ} {Λ : Finset ℝ} (ht : 0
     unfold PrimeCoordinates.lo
     refine ⟨mul_nonneg h0.le (by linarith), le_trans ?_ h1⟩
     exact mul_le_mul_of_nonneg_left (by linarith) h0.le
-  have hDyadicScaleBounds : 0 ≤ PrimeCoordinates.dyadicScale (etaOfScale t) ∧ PrimeCoordinates.dyadicScale (etaOfScale t) ≤ 1 := by
-    unfold PrimeCoordinates.dyadicScale
+  have hDyadicScaleBounds : 0 ≤ PrimeCoordinates.windowLogWidth (etaOfScale t) ∧ PrimeCoordinates.windowLogWidth (etaOfScale t) ≤ 1 := by
+    unfold PrimeCoordinates.windowLogWidth
     have hpos : 0 < 1 - etaOfScale t / 4 := by linarith
     have hr1 : 1 ≤ (1 + etaOfScale t / 2) / (1 - etaOfScale t / 4) := by
       rw [one_le_div hpos]; linarith
@@ -192,7 +192,7 @@ theorem coordinate_approx_of_certificates : certificateToCoordinateApprox := by
   have hD := d.D_nonneg fin
   have hsum : ∑ P ∈ primeInterval W.J, err P * Real.log ((P : ℕ) : ℝ) ≤ W.J ^ 2 := by
     linarith [sl.height (primeInterval W.J)]
-  have hM2 := card_le_twice_fourth_power hJNonneg (large_error_card_mul_le (primeInterval W.J) err sl.low_digit_sum_nonneg (ε := W.J⁻¹ ^ 2) hsum)
+  have hM2 := card_le_twice_fourth_power hJNonneg (large_error_card_mul_le (primeInterval W.J) err sl.err_nonneg (ε := W.J⁻¹ ^ 2) hsum)
   have hB1 : (((primeInterval W.J).filter fun P : Nat.Primes => P.1 ∈ badLocus).card : ℝ) ≤ badLocus.card := by
     have hsub : ((primeInterval W.J).filter fun P : Nat.Primes => P.1 ∈ badLocus).map
         ⟨Subtype.val, Subtype.val_injective⟩ ⊆
@@ -233,6 +233,6 @@ theorem coordinate_approx_of_certificates : certificateToCoordinateApprox := by
     have hRes := (hPair hZNonneg3).trans (modular_error_le_inv_fourth hB.powerBound3 hB.hLogLe46 hB.t_lower_bound.2.1 hz h2)
     refine ⟨E, by unfold ModApprox; exact ⟨hApprox, hRes⟩, ?_⟩
     exact (sl.red P h1 h2 hnot.1 E hApprox hRes).trans
-      (certificate_reduction_error_bound hTGeTwenty hB.twentyLeB hB.powLeJ (sl.low_digit_sum_nonneg P) hnot.2)
+      (certificate_reduction_error_bound hTGeTwenty hB.twentyLeB hB.powLeJ (sl.err_nonneg P) hnot.2)
 
 end ArithmeticCore.E.scaleParams.Setup2

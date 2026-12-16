@@ -28,7 +28,7 @@ theorem projective_level_seven_estimate (a : ℕ) : HoldsAbove (importedProjecti
     arithmetic_bounds_of_forward_step denominator_product_bound2 slope_one_level_bound_holds simple_root_weight_bound_holds
         witt_filtration_forward_step
     weighted_root_sum_to_chart_transfer cover_of_degree_one_and_descent elimination_bounds_holds PrimeBounds.uniform_selection
-        IntegralCoordinateTransfer.code_size_satisfies_reduction
+        IntegralCoordinateTransfer.transferBound_satisfies_vanishing_reduction
     (WittPerturbations.homogenizeWittPoly witt_coordinate_results) PolynomialElimination.elim
         EffectiveChain.auxiliary_height_transfer_holds a
 

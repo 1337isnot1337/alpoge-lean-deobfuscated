@@ -101,7 +101,7 @@ private theorem twistedWittCoeff_mem_weight {R : Type} [CommRing R] {s m : ℕ}
 
 private theorem aeval_twisted_weight_bound (K : Type) [Field K] [CharP K p] {R : Type} [CommRing R]
     [Algebra K R] {s m W : ℕ} (e : Fin s → ℤ) (q : WittChartPoly R s m)
-    (hq : WeightedDegeneration (chartLevelWeight p) W q) : WeightedDegeneration (relVarWeight p) W (aeval
+    (hq : WeightedDegreeAtMost (chartLevelWeight p) W q) : WeightedDegreeAtMost (relVarWeight p) W (aeval
         (twistedWittCoeff p R e) q) := by
   rcases subsingleton_or_nontrivial R with hR | hR
   · intro b hb
@@ -161,7 +161,7 @@ private theorem relVarSubst_mem_weight {R : Type} [CommRing R] {s m : ℕ} (v : 
 
 private theorem homogenizedReduction_weight_bound (K : Type) [Field K] [CharP K p] {R : Type} [CommRing R]
     [Algebra K R] {s m W : ℕ} (e : Fin s → ℤ) (q : WittChartPoly R s m)
-    (hq : WeightedDegeneration (chartLevelWeight p) W q) : WeightedDegeneration (wittVarWeight p) (2 * W)
+    (hq : WeightedDegreeAtMost (chartLevelWeight p) W q) : WeightedDegreeAtMost (wittVarWeight p) (2 * W)
         (homogenizedReduction p R W e q) := by
   classical
   rw [← mem_iff_weighted_degeneration]

@@ -1,7 +1,7 @@
 /- Reading edition
-Defines certificates combining sequential bounds with conditions on flat valuations and
-constructs them for diagonal products and tensors with controlled sums over coordinate
-fibers.
+A sequential certificate requires an equivalent tensor with sequential and spread
+bounds. Proves closure under equivalence and nonzero products. For injective orders,
+treats diagonal products and first-site fibers with support, spread and mass bounds.
 -/
 
 module
@@ -28,7 +28,7 @@ theorem equivalent_trans {U : (∀ v, Z v) → ℚ} (h : Equivalent S T) (h' : E
 theorem tensor3 {S' : (∀ v, X' v) → ℚ} {T' : (∀ v, Y' v) → ℚ} (h : Equivalent S T) (h' : Equivalent S' T') :
     Equivalent (tensor2 S S') (tensor2 T T') := ⟨h.1.tensor2 h'.1, h.2.tensor2 h'.2⟩
 
-theorem ne_zero_of_equivalent (h : Equivalent S T) (hT : T ≠ 0) : S ≠ 0 := h.2.upper_companion.ne_zero_of_ne_zero hT
+theorem ne_zero_of_equivalent (h : Equivalent S T) (hT : T ≠ 0) : S ≠ 0 := h.2.toRatRestricts.ne_zero_of_ne_zero hT
 
 theorem flat_bound_of_reindex (e : ∀ v, X v ≃ Y v) (h : ∀ x, S x = T fun v => e v (x v)) {G : Flat} {y : V → EuclideanPlane} {c : ℝ}
     (hT : HasSpreadGain G T y c) : HasSpreadGain G S y c :=
@@ -61,19 +61,19 @@ private theorem output_log_size_prod {Wo OtherOutput : V → Type} [∀ v, Finty
   · exact Nat.cast_ne_zero.2 (Fintype.card_pos_iff.2 ⟨w' v⟩).ne'
 
 theorem HasSequentialCertificate.tensor2 (hS : HasSequentialCertificate S y ord h j 𝒢) (hT :
-    HasSequentialCertificate T y ord h' j' 𝒢) (hS0 : S ≠ 0) (hSizeNonneg2 : T ≠ 0) :
+    HasSequentialCertificate T y ord h' j' 𝒢) (hS0 : S ≠ 0) (hT0 : T ≠ 0) :
     HasSequentialCertificate (tensor2 S T) y ord (h + h') (j + j') 𝒢 := by
   obtain ⟨Input2, Wo, _, _, O, hO, hc, hSpreadGain⟩ := hS
-  obtain ⟨hTBase, OtherOutput, _, _, O', hOAux, hc', hProdAux⟩ := hT
+  obtain ⟨OtherInput, OtherOutput, _, _, O', hOAux, hc', hSpreadGain2⟩ := hT
   have h0 := ne_zero_of_equivalent hO hS0
-  have hAuxRelation := ne_zero_of_equivalent hOAux hSizeNonneg2
+  have hO2NeZero := ne_zero_of_equivalent hOAux hT0
   obtain ⟨x, -⟩ := Function.ne_iff.1 h0
-  obtain ⟨x', -⟩ := Function.ne_iff.1 hAuxRelation
+  obtain ⟨x', -⟩ := Function.ne_iff.1 hO2NeZero
   have he : ∀ z, pairedTensor O O' z = AuxiliaryTheory.tensor2 O O' fun v => Equiv.prodProdProdComm _ _ _ _ (z v) := fun _ => rfl
   refine ⟨_, _, inferInstance, inferInstance, pairedTensor O O', equivalent_trans (Equivalent.of_equiv3 _ he) (tensor3 hO hOAux),
     hc.pairedTensor hc', fun G hG => flat_bound_of_reindex _ he ?_⟩
   rw [output_log_size_prod (fun v => (x v).2) fun v => (x' v).2, add_sub_add_comm]
-  exact (hSpreadGain G hG).tensor2 h0 hAuxRelation (hProdAux G hG)
+  exact (hSpreadGain G hG).tensor2 h0 hO2NeZero (hSpreadGain2 G hG)
 
 def propSplitEquiv (p : Prop) [Decidable p] (M : Type) : (¬p → M) × (p → M) ≃ M where
   toFun x := if h : p then x.2 h else x.1 h
@@ -104,36 +104,36 @@ theorem output_log_size_eq_sum_filter (out : V → Prop) [DecidablePred out] :
     outputLogSize (fun v => out v → X v) = ∑ v with out v, Real.log (Fintype.card (X v)) := by
   rw [outputLogSize, sum_filter]
   refine sum_congr rfl fun v _ => ?_
-  split_ifs with hWitness
-  · rw [card_prop_arrow_of_true hWitness]
-  · simp [card_prop_arrow_of_false hWitness]
+  split_ifs with hOutV
+  · rw [card_prop_arrow_of_true hOutV]
+  · simp [card_prop_arrow_of_false hOutV]
 
 section unit
 variable {M : Type} [Fintype M] [DecidableEq M]
 
-private theorem sequential_bound_diagonal_indicator {U : Finset V} {s : V} (hs : s ∈ U) (hOrdInjective : ∀ v ∈ U, v ≠ s → ord s < ord v) :
+private theorem sequential_bound_diagonal_indicator {U : Finset V} {s : V} (hs : s ∈ U) (hOrdStrictMin : ∀ v ∈ U, v ≠ s → ord s < ord v) :
     HasSequentialBound (fun x : ∀ v, (¬(v = s ∨ v ∉ U) → M) × ((v = s ∨ v ∉ U) → M) => diagonalIndicator U fun v =>
         propSplitEquiv _ M (x v))
       ord 0 := by
   refine ⟨fun v x => if v = s ∨ v ∉ U then 1 else if propSplitEquiv _ M (x v) = propSplitEquiv _ M (x s) then 1 else 0,
     fun v x => by positivity, fun v x x' h1 h2 => ?_, fun v x => ?_, fun x => ?_⟩
-  · by_cases hWitness : v = s ∨ v ∉ U
-    · simp only [hWitness, ite_true]
-    · obtain ⟨hvs, hvU⟩ := not_or.1 hWitness
-      simp only [prop_split_equiv_of_not hWitness, h1, h2 s (hOrdInjective v (not_not.1 hvU) hvs)]
-  · by_cases hWitness : v = s ∨ v ∉ U
-    · simp only [ite_eq_left hWitness, sum_const, card_univ, nsmul_eq_mul, mul_one]
-      rw [card_prop_arrow_of_false (not_not.2 hWitness), Nat.cast_one]
-    · simp only [ite_eq_right hWitness, Function.update_self, Function.update_of_ne (Ne.symm (not_or.1 hWitness).1),
-        prop_split_equiv_of_not hWitness, sum_boole, Nat.cast_le_one, card_le_one, mem_filter, mem_univ, true_and]
+  · by_cases hIsOut : v = s ∨ v ∉ U
+    · simp only [hIsOut, ite_true]
+    · obtain ⟨hvs, hvU⟩ := not_or.1 hIsOut
+      simp only [prop_split_equiv_of_not hIsOut, h1, h2 s (hOrdStrictMin v (not_not.1 hvU) hvs)]
+  · by_cases hIsOut : v = s ∨ v ∉ U
+    · simp only [ite_eq_left hIsOut, sum_const, card_univ, nsmul_eq_mul, mul_one]
+      rw [card_prop_arrow_of_false (not_not.2 hIsOut), Nat.cast_one]
+    · simp only [ite_eq_right hIsOut, Function.update_self, Function.update_of_ne (Ne.symm (not_or.1 hIsOut).1),
+        prop_split_equiv_of_not hIsOut, sum_boole, Nat.cast_le_one, card_le_one, mem_filter, mem_univ, true_and]
       exact fun a ha b hb => funext fun _ => ha.trans hb.symm
   · simp only [Real.exp_zero, one_mul, diagonalIndicator]
     split_ifs with hx
     · rw [Rat.cast_one, abs_one]
       refine (prod_eq_one fun v _ => ?_).ge
-      by_cases hWitness : v = s ∨ v ∉ U
-      · exact ite_eq_left hWitness
-      · rw [ite_eq_right hWitness, ite_eq_left (hx v (not_not.1 (not_or.1 hWitness).2) s hs)]
+      by_cases hIsOut : v = s ∨ v ∉ U
+      · exact ite_eq_left hIsOut
+      · rw [ite_eq_right hIsOut, ite_eq_left (hx v (not_not.1 (not_or.1 hIsOut).2) s hs)]
     · rw [Rat.cast_zero, abs_zero]
       positivity
 
@@ -146,7 +146,7 @@ theorem certificate_diagonal_indicator [Nonempty V] [Nonempty M] (hOrdInjective 
     exact he ▸ this hOrdInjective {t} (singleton_nonempty t)
   obtain ⟨s, hs, hOrdMin⟩ := exists_min_image U ord hU
   refine ⟨_, _, inferInstance, inferInstance, _, Equivalent.of_equiv3 (fun v => propSplitEquiv _ M) fun _ => rfl,
-    sequential_bound_diagonal_indicator hs fun v hWitness hvs => (hOrdMin v hWitness).lt_of_ne fun h => hvs (hOrdInjective h).symm,
+    sequential_bound_diagonal_indicator hs fun v hvMemU hvs => (hOrdMin v hvMemU).lt_of_ne fun h => hvs (hOrdInjective h).symm,
     fun G _ => flat_bound_of_reindex (fun v => propSplitEquiv _ M) (fun _ => rfl) ?_⟩
   have hout : (univ.filter fun v => v = s ∨ v ∉ U) = insert s Uᶜ := by ext; simp
   rw [sub_zero, output_log_size_eq_sum_filter (X := fun _ => M), hout, sum_const, card_insert_of_notMem (by simpa), nsmul_eq_mul,
@@ -174,8 +174,8 @@ theorem certificate_diagonal_product [Nonempty V] (hOrdInjective : Function.Inje
   certificate_big_tensor hOrdInjective (fun _ => diagonal_ne_zero _) fun _ => certificate_diagonal_indicator hOrdInjective _
 
 theorem exists_injective_order_min (t : V) : ∃ ord : V → ℕ, Function.Injective ord ∧ ∀ v ≠ t, ord t < ord v := by
-  refine ⟨fun v => if v = t then 0 else Fintype.equivFin V v + 1, fun u v h => ?_, fun v hWitness => by simp [hWitness]⟩
-  by_cases hu : u = t <;> by_cases hWitness : v = t <;> simp_all [Fin.ext_iff.symm]
+  refine ⟨fun v => if v = t then 0 else Fintype.equivFin V v + 1, fun u v h => ?_, fun v hvNe => by simp [hvNe]⟩
+  by_cases hu : u = t <;> by_cases hvt : v = t <;> simp_all [Fin.ext_iff.symm]
 
 theorem certificate_of_fiber_sum_bound (hOrdInjective : Function.Injective ord) {t : V} (ht : ∀ v ≠ t, ord t < ord v) (A : Finset (X t))
     (hA : ∀ x, S x ≠ 0 → x t ∈ A) (hSpreadGain : ∀ G ∈ 𝒢, HasSpreadGain G S y (Real.log A.card - j))
@@ -186,16 +186,16 @@ theorem certificate_of_fiber_sum_bound (hOrdInjective : Function.Injective ord) 
   have he : ∀ v, Function.Injective (e v) := fun v => Subtype.val_injective.comp (propSplitEquiv _ _).injective
   have hrange : ∀ x, S x ≠ 0 → ∀ v, x v ∈ Set.range (e v) := fun x hx v => by
     have hB : x v ∈ B v := by
-      by_cases hWitness : v = t
-      · subst hWitness
+      by_cases hvt : v = t
+      · subst hvt
         simpa [B] using hA x hx
-      · simp [B, hWitness]
+      · simp [B, hvt]
     exact ⟨(propSplitEquiv _ _).symm ⟨x v, hB⟩, by simp [e]⟩
   have _ := subsingleton_prop_arrow_of_false (not_not.2 (rfl : t = t)) (B t)
   refine ⟨_, _, inferInstance, inferInstance, fun z => S fun v => e v (z v),
     ⟨IntRestricts.sub' e fun _ => rfl, IntRestricts.extend2 e he (fun _ => rfl) hrange⟩,
-    sequential_bound_of_fiber_mass hOrdInjective t ht (fun v hWitness =>
-        subsingleton_prop_arrow_of_false hWitness _) fun a => le_trans ?_ (hh (e t a)),
+    sequential_bound_of_fiber_mass hOrdInjective t ht (fun v hvNe =>
+        subsingleton_prop_arrow_of_false hvNe _) fun a => le_trans ?_ (hh (e t a)),
     fun G hG => (HasSpreadGain.extend2 e he (fun _ => rfl) hrange).1 ?_⟩
   · have hinj : Function.Injective fun (z : ∀ v, (¬v = t → B v) × (v = t → B v)) v => e v (z v) :=
       fun z z' h => funext fun v => he v (congrFun h v)

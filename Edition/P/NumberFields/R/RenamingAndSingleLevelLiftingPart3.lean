@@ -11,7 +11,7 @@ import P.Arithmetic.L.LevelLiftingByDisjointRenamingPart3
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 namespace MainTheorem2
 

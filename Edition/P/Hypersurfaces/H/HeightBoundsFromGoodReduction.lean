@@ -91,7 +91,7 @@ theorem szpiro_of_form_size_bound : ArithmeticComputability2 → HeightScaleEsti
   refine ⟨α, γ * h, fun β => ?_⟩
   have y := (sh K _).2.1 H H1 ⟨(hh β).1, fun ι => ((hh β).2 ι).trans H2⟩
   rw [LocalEquivalenceHeightBounds.subst_const_mul, (sixteenSymplecticForm n K F).2.1] at y
-  rw [discriminantBound5, ← hD1]
+  rw [logConductorSize, ← hD1]
   exact y.trans hHSpec
 
 end SmoothHypersurfaces2.Vojta

@@ -164,7 +164,7 @@ private theorem interleave_height_and_field_bounds (hScaledEq2 : DetPairingExist
     change V.dim ≤ 2 * V.M + 1 + 1 at this
     omega
   set x := V.thetaInterleavedCoords d.θ with hx
-  obtain ⟨E, hE, hEProp⟩ := hScaledEq2 k V.K V.dim (differential_rank_eq_dim k V) d.shiftDerivation
+  obtain ⟨E, hE, hEProp⟩ := hScaledEq2 k V.K V.dim (differential_rank_eq_dim k V) d.basisOfQDerivations
   choose scalar3 hPhiComp hOmegaEq15 using hParams22.2.2
   choose hInPolar nb hna hnb hNumNeZero2 hnab using hPhiComp
   set W := exteriorPower.ιMulti V.K V.dim
@@ -178,7 +178,7 @@ private theorem interleave_height_and_field_bounds (hScaledEq2 : DetPairingExist
   have hPairEval : d.toPair2.logJacobian2 (d.toPair2.x ∘ fun l => evenCoordIndex (T l)) =
       (∏ l, x (evenCoordIndex (T l)))⁻¹ * E W := by
     rw [hW, hE, ← Finset.prod_inv_distrib, ← Matrix.det_mul_column]
-    change (Matrix.of fun i j => d.shiftDerivation j (x (evenCoordIndex (T i))) / x (evenCoordIndex (T i))).det = _
+    change (Matrix.of fun i j => d.basisOfQDerivations j (x (evenCoordIndex (T i))) / x (evenCoordIndex (T i))).det = _
     congr 1
     ext i j
     simp only [Matrix.of_apply, hx, cone_even_coord_eq_div]

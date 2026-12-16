@@ -22,7 +22,7 @@ namespace BasisSizeBound
 
 theorem det_coordinates_eq {P : Pair} {T : Fin P.n → Fin (P.M + 1)} (hD : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T) :
     P.logJacobian2 (P.x ∘ T) = (∏ l, P.x (T l))⁻¹ := by
-  have h : (Matrix.of fun i j => P.shiftDerivation j ((P.x ∘ T) i) / (P.x ∘ T) i) =
+  have h : (Matrix.of fun i j => P.basisOfQDerivations j ((P.x ∘ T) i) / (P.x ∘ T) i) =
       Matrix.diagonal fun i => (P.x (T i))⁻¹ := by
     ext i j
     simp only [Matrix.of_apply, Function.comp_apply, hD i j, Matrix.diagonal_apply]

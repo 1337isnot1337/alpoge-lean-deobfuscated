@@ -71,13 +71,13 @@ theorem valid_sum (x y : Filtration2 L) :
   hFiltration5.valid_sum x y
 def sum2 (x y : Filtration2 L) : Filtration2 L :=
   of_dist_le2 (fun c => ⨅ c' ∈ Set.Iio c, ⨆ a, x.step a ⊓ y.step (c' - a)) (valid_sum x y)
-structure FrobeniusData (φ : ℝ → ℝ) : Prop where
+structure MonotoneWithLinearGrowth (φ : ℝ → ℝ) : Prop where
   mono : Monotone φ
-  card_weightLevel_sqrt_growth : ∃ C, ∀ a, |φ a| ≤ C * (1 + |a|)
-theorem levelSets_lp {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtration2 L) :
+  linear_growth : ∃ C, ∀ a, |φ a| ≤ C * (1 + |a|)
+theorem levelSets_lp {φ : ℝ → ℝ} (h : MonotoneWithLinearGrowth φ) (x : Filtration2 L) :
     IsFiltration fun a => ⨆ b ∈ {b | a ≤ φ b}, x.step b :=
-  h.card_weightLevel_sqrt_growth.elim fun _ hC => hFiltration5.levelSets_lp h.mono hC x
-def comp (φ : ℝ → ℝ) (h : FrobeniusData φ) (x : Filtration2 L) : Filtration2 L :=
+  h.linear_growth.elim fun _ hC => hFiltration5.levelSets_lp h.mono hC x
+def comp (φ : ℝ → ℝ) (h : MonotoneWithLinearGrowth φ) (x : Filtration2 L) : Filtration2 L :=
   of_dist_le2 (fun a => ⨆ b ∈ {b | a ≤ φ b}, x.step b) (levelSets_lp h x)
 theorem valid_finite_sup {ι : Type*} (s : Finset ι) (S : ι → L) (β : ι → ℝ) (h : ⨆ i ∈ s, S i = ⊤) :
     IsFiltration fun a => ⨆ i ∈ s, ⨆ _ : a ≤ β i, S i :=
@@ -149,7 +149,7 @@ theorem translate2_translate2 (x : Filtration2 L) (c d : ℝ) :
     (mapBounded f C hWitness ht hb x).step a = f (x.step a) := rfl
 theorem step_sum (x y : Filtration2 L) (c : ℝ) :
     (sum2 x y).step c = ⨅ c' ∈ Set.Iio c, ⨆ a, x.step a ⊓ y.step (c' - a) := rfl
-theorem step_comp (φ : ℝ → ℝ) (h : FrobeniusData φ) (x : Filtration2 L) (a : ℝ) :
+theorem step_comp (φ : ℝ → ℝ) (h : MonotoneWithLinearGrowth φ) (x : Filtration2 L) (a : ℝ) :
     (comp φ h x).step a = ⨆ b ∈ {b | a ≤ φ b}, x.step b := rfl
 theorem step_finite_sup {ι : Type*} (s : Finset ι) (S : ι → L) (β : ι → ℝ) (h) (a : ℝ) :
     (join2 s S β h).step a = ⨆ i ∈ s, ⨆ _ : a ≤ β i, S i := rfl

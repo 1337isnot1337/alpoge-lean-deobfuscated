@@ -1,6 +1,6 @@
 /- Reading edition
-Builds bounded auxiliary tests for equality and sums of binary encodings, expresses
-Hamming weight as a sum, and verifies initial segments determined by binary inputs.
+Proves hasSizeBound checks for binaryEncode equality, sums via two-part
+splitting, Hamming weight wt, and prefix indicators via downward closure and wt.
 -/
 
 module
@@ -64,8 +64,8 @@ lemma exists_auxiliary_binary_sum_bound {J : Type} {v : ℕ} (n : ℕ) : ∃ s, 
       (p := fun x c => binaryEncode (o x) = c true + c false) (fun x b => sum_binary_encode_lt_pow (hH b) _)
       (indicator_forall fun b => ih (H b) (ι ⊕ Bool × Fin (v + n)) (fun x => a fun i => x (.inl i))
         (fun x i => x (.inr (b, i))) (hH b) (fun j i => (ha j i).reindex2 Sum.inl) fun i => DependsOnOneCoord.coord3 _)
-      (congr_fun2 (binary_add_circuit (v + (n + 1)) (a := fun x => tensorPow_regroup _ fun i => x (.inr (true, i)))
-        (b := fun x => tensorPow_regroup _ fun i => x (.inr (false, i))) (dependsOnOneCoord_padTo fun _ => DependsOnOneCoord.coord3 _) (dependsOnOneCoord_padTo fun _ => DependsOnOneCoord.coord3 _)
+      (hasSizeBound_of_pointwise_eq (binary_add_circuit (v + (n + 1)) (a := fun x => padTo _ fun i => x (.inr (true, i)))
+        (b := fun x => padTo _ fun i => x (.inr (false, i))) (dependsOnOneCoord_padTo fun _ => DependsOnOneCoord.coord3 _) (dependsOnOneCoord_padTo fun _ => DependsOnOneCoord.coord3 _)
         (fun i => (ho i).reindex2 Sum.inl) (DependsOnOneCoord.const 0)) fun x => ?_)).mono (by simp) fun x => by rw [e]
     simp only [binaryEncode_padTo hw, ZMod.val_zero, add_zero]
 
@@ -103,9 +103,9 @@ lemma weight_eq_sum_single_bit_encodings (a : J → F) : wt a = ∑ j, binaryEnc
   rcases zmod2_eq_zero_or_one (a j) with e | e <;> simp [e, binaryEncode_eq_sum, ZMod.val_one]
 
 omit V [Nonempty ι] in
-lemma weaken_factorial_parameter (a : J → F) : wt a ≤ card J := card_le_univ _
+lemma wt_le_card (a : J → F) : wt a ≤ card J := card_le_univ _
 
-lemma count2 {w : ℕ} {a : (ι → F) → J → F} {o : (ι → F) → Fin w → F} (ha : ∀ j, DependsOnOneCoord (a · j))
+lemma auxiliary_binary_weight_eq {w : ℕ} {a : (ι → F) → J → F} {o : (ι → F) → Fin w → F} (ha : ∀ j, DependsOnOneCoord (a · j))
     (ho : ∀ i, DependsOnOneCoord (o · i)) : hasSizeBound (90 * card J + w) fun x => indicator2 (binaryEncode (o x) = wt (a x)) :=
   (auxiliary_binary_sum (a := fun x j (_ : Fin 1) => a x j) (fun j _ => ha j) ho).mono (by omega) fun x => by rw [weight_eq_sum_single_bit_encodings]
 
@@ -122,7 +122,7 @@ lemma prefix_indicator_iff {n N : ℕ} (o : Fin n → F) : (∀ j, o j = indicat
     | succ i ih =>
       rcases hk.eq_or_lt with e | l
       exacts [e ▸ hi, ih (by omega) (Nat.le_of_lt_succ l) (h _ hi)]
-  have hn : wt o ≤ n := (weaken_factorial_parameter o).trans_eq (Fintype.card_fin n)
+  have hn : wt o ≤ n := (wt_le_card o).trans_eq (Fintype.card_fin n)
   constructor
   · intro h
     have mono : ∀ j, o j = 1 → o (clampedPred j) = 1 := fun j hj => (h _).2 ((Nat.sub_le _ _).trans_lt ((h j).1 hj))
@@ -142,14 +142,14 @@ lemma auxiliary_binary_prefix {n w : ℕ} {a : (ι → F) → Fin w → F} {o : 
   have c : ∀ t, DependsOnOneCoord fun x : ι ⊕ Option (Fin (n + w)) → F => x (.inr t) := fun t => DependsOnOneCoord.coord3 _
   have ho' := fun j => (ho j).reindex2 (Sum.inl : ι → ι ⊕ Option (Fin (n + w)))
   have ha' := dependsOnOneCoord_padTo (w := n + w) fun j => (ha j).reindex2 (Sum.inl : ι → ι ⊕ Option (Fin (n + w)))
-  refine of_size_le (elim_unique_witness (indicator_and (indicator_and (count2 ho' fun i => c (some i))
+  refine of_size_le (elim_unique_witness (indicator_and (indicator_and (auxiliary_binary_weight_eq ho' fun i => c (some i))
     (Carry2.binary_lt_with_carry (n + w) (fun i => c (some i)) ha' (DependsOnOneCoord.const 0) (c none)))
     (indicator_and (indicator_forall fun j => atom_relation (ho' j) (ho' (clampedPred j)) (ho' j) fun p q _ => p = 1 → q = 1)
     (indicator_and (Carry2.binary_lt_with_carry (n + w) (fun i => c (some i)) ha' (DependsOnOneCoord.const 1) (DependsOnOneCoord.const 1))
       (indicator_forall fun j => atom_relation (c none) (ho' j) (ho' j) fun p q _ => p = 1 → q = 1))))
     (fun x t => t.elim (indicator2 (wt (o x) < binaryEncode (a x))) (binaryDecode (n + w) (wt (o x)))) fun x u => ?_) (by simp; omega)
   have hlt : wt (o x) < 2 ^ (n + w) :=
-    ((weaken_factorial_parameter _).trans (by simp)).trans_lt (Nat.lt_two_pow_self (n := n + w))
+    ((wt_le_card _).trans (by simp)).trans_lt (Nat.lt_two_pow_self (n := n + w))
   simp only [Sum.elim_inl, Sum.elim_inr, binaryEncode_padTo (Nat.le_add_left w n), zero_ne_one, and_false, or_false, and_true,
     true_iff, ← le_iff_lt_or_eq, prefix_indicator_iff]
   refine (and_congr_left' ⟨fun h => funext ?_, ?_⟩).trans (and_congr_right ?_)

@@ -16,7 +16,7 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace AuxiliaryTheory.CoordinateModels
-open EffectiveMixedShimuraModelForm
+open GrowthScaleModels
 
 variable {R : GrowthScale} {δ : ℝ} {a b c : ℕ → ℕ} (h : errorSubspace R δ a b c) {k : EstimateParameters} (hk : k.ValidParams)
   (ha : (Place2.fin a).depth R < k.alpha) (F : PowerFactorization R k.r₀ a b c)

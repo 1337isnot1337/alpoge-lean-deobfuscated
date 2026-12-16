@@ -1,7 +1,7 @@
 /- Reading edition
-Proves that an isometric group action on a CAT(0) space with a bounded orbit has a fixed
-point near that orbit, using invariant centers, and that finite-group barycenters project
-onto fixed points.
+In a complete CAT(0) space, each bounded nonempty set has a center fixed by
+every isometry preserving the set. Bounded orbits yield fixed points. For a
+finite group the orbit barycenter is the projection onto the fixed points.
 -/
 
 module
@@ -18,7 +18,7 @@ namespace AuxiliaryTheory.CompleteCATZeroSpace.MetricProjection
 variable {X : Type*} [MetricSpace X] [CompleteCATZeroSpace X]
 
 theorem exists_invariant_center_of_bounded {S : Set X} (ne : S.Nonempty) {x : X} {r : ℝ} (h : ∀ s ∈ S, dist s x ≤ r) :
-    ∃ c, (∀ s ∈ S, dist s c ≤ r) ∧ (∀ e : X ≃ᵢ X, e '' S = S → e c = c) ∧ ∀ K, ClosedConvexSet K → S ⊆ K → c ∈ K := by
+    ∃ c, (∀ s ∈ S, dist s c ≤ r) ∧ (∀ e : X ≃ᵢ X, e '' S = S → e c = c) ∧ ∀ K, NonemptyClosedConvexSet K → S ⊆ K → c ∈ K := by
   have : Nonempty X := ⟨x⟩
   have : Nonempty S := ne.to_subtype
   let f : X → ℝ := fun y => ⨆ s : S, dist (s : X) y ^ 2
@@ -35,7 +35,7 @@ theorem exists_invariant_center_of_bounded {S : Set X} (ne : S.Nonempty) {x : X}
     simp only [hle, Set.ofPred_forall]
     exact isClosed_iInter fun s => isClosed_iInter fun _ => isClosed_le (by fun_prop) continuous_const
   obtain ⟨s₀, hs₀⟩ := ne
-  obtain ⟨c, -, hc⟩ := hconv.exists_strict_minimizer ClosedConvexSet.univ2 hl fun y => (sq_nonneg _).trans (hDistSq y s₀ hs₀)
+  obtain ⟨c, -, hc⟩ := hconv.exists_strict_minimizer NonemptyClosedConvexSet.univ2 hl fun y => (sq_nonneg _).trans (hDistSq y s₀ hs₀)
   have huniq : ∀ y, f y ≤ f c → y = c := fun y hy =>
     (eq_of_dist_sq_nonpos (by linarith [hc y trivial])).symm
   refine ⟨c, fun s hs => ?_, fun e he => huniq _ ((hle _ _).2 fun s hs => ?_), fun K hK hSK => ?_⟩
@@ -55,7 +55,7 @@ theorem exists_invariant_center_of_bounded {S : Set X} (ne : S.Nonempty) {x : X}
 
 variable {G : Type*} [Group G] [MulAction G X] [IsIsometricSMul G X]
 
-theorem exists_fixedPoint_mem_of_orbit_subset {K : Set X} (hK : ClosedConvexSet K) (x : X) (r : ℝ) (hx : ∀ g : G, g • x ∈ K)
+theorem exists_fixedPoint_mem_of_orbit_subset {K : Set X} (hK : NonemptyClosedConvexSet K) (x : X) (r : ℝ) (hx : ∀ g : G, g • x ∈ K)
     (h : ∀ g : G, dist (g • x) x ≤ r) : ∃ p ∈ K, (∀ g : G, g • p = p) ∧ dist p x ≤ r := by
   obtain ⟨c, hr, hfix, hmem⟩ := exists_invariant_center_of_bounded (S := MulAction.orbit G x) (MulAction.nonempty_orbit x) (x := x)
     (r := r) (by rintro _ ⟨g, rfl⟩; exact h g)
@@ -67,10 +67,10 @@ theorem exists_fixedPoint_mem_of_orbit_subset {K : Set X} (hK : ClosedConvexSet 
 theorem exists_fixedPoint_of_bounded_orbit (x : X) (r : ℝ) (h : ∀ g : G, dist (g • x) x ≤ r) :
     ∃ p, (∀ g : G, g • p = p) ∧ dist p x ≤ r := by
   have : Nonempty X := ⟨x⟩
-  obtain ⟨p, -, hp⟩ := exists_fixedPoint_mem_of_orbit_subset ClosedConvexSet.univ2 x r (fun _ => trivial) h
+  obtain ⟨p, -, hp⟩ := exists_fixedPoint_mem_of_orbit_subset NonemptyClosedConvexSet.univ2 x r (fun _ => trivial) h
   exact ⟨p, hp⟩
 
-theorem closedConvex_fixedPoints (h : (MulAction.fixedPoints G X).Nonempty) : ClosedConvexSet (MulAction.fixedPoints G X) := by
+theorem closedConvex_fixedPoints (h : (MulAction.fixedPoints G X).Nonempty) : NonemptyClosedConvexSet (MulAction.fixedPoints G X) := by
   refine ⟨?_, fun x hx y hy t ht g => convex_equalizer_isometries (isometry_smul X g) isometry_id x (hx g) y (hy g) t ht, h⟩
   have : MulAction.fixedPoints G X = ⋂ g : G, {x | g • x = x} := by
     ext x
@@ -91,7 +91,7 @@ theorem orbit_barycenter_eq_proj_fixedPoints [Nonempty X] [Fintype G] (y : X) :
     have he := barycenter_reindex Finset.univ _ (fun k : G => k • y) h0 h1 Finset.univ (Equiv.mulLeft g) (by simp)
     simp only [Equiv.coe_mulLeft, mul_smul] at he
     exact hm.trans he
-  have hF : ClosedConvexSet (MulAction.fixedPoints G X) := closedConvex_fixedPoints ⟨b, hfix⟩
+  have hF : NonemptyClosedConvexSet (MulAction.fixedPoints G X) := closedConvex_fixedPoints ⟨b, hfix⟩
   have hsum : ∀ z ∈ MulAction.fixedPoints G X,
       ∑ g : G, (1 / Fintype.card G : ℝ) * dist z (g • y) ^ 2 = dist y z ^ 2 := fun z hz => by
     have hd : ∀ g : G, dist z (g • y) = dist y z := fun g => by

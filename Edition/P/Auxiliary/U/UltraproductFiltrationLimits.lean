@@ -27,7 +27,7 @@ theorem is_ultraproduct_filtration_iff {x : ∀ i, (M i).F} {y : M'.F} :
 theorem isUltraproductFiltration.unique2 {x : ∀ i, (M i).F} {y y' : M'.F} (h : isUltraproductFiltration U x y) (h' : isUltraproductFiltration U x y') : y = y' :=
   Filtration2.ext (funext fun a => (is_ultraproduct_filtration_iff.1 h a).trans (is_ultraproduct_filtration_iff.1 h' a).symm)
 theorem uniformly_approximable_of_bounded {x : ∀ i, (M i).F} {R : ℝ≥0} (h : ∀ i, (x i).SupportedIn R) : uniformlyApproximableAlong 𝒰 x :=
-  Filtration2.uniformlyApproximableAlong.of_abs_le R (.of_forall fun i => (h i).truncate_eq_self)
+  Filtration2.uniformlyApproximableAlong.of_eventually_truncate_eq R (.of_forall fun i => (h i).truncate_eq_self)
 theorem exists_common_truncation_finset {J : Type} (s : Finset J) {x : J → ∀ i, (M i).F} (h : ∀ j ∈ s, uniformlyApproximableAlong 𝒰 (x j)) {ε : ℝ}
     (hε : 0 < ε) : ∃ A : ℝ≥0, ∀ᶠ i in (𝒰 : Filter I), ∀ j ∈ s, dist (x j i) ((x j i).truncate2 A) ≤ ε := by
   choose! A hA using fun j (hj : j ∈ s) => h j hj (ε / 2) (half_pos hε)

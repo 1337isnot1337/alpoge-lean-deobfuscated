@@ -29,7 +29,7 @@ open ZetaTheory.ScalarExtensionEquiv.CopyRenamings
 variable {K : Type} [Field K] (W : EquivariantModel K)
 
 def GeneratedOn (I : Finset CoordSlot) {κ : Type} [Fintype κ] (S : W.M.Sub κ) : Prop :=
-  SubmoduleModel.Generated {U | ∃ (x : PartitionPath CoordSlot) (a : ℝ), x.Adapted2 I ∧ U = (W.F x).step a} κ S
+  SubmoduleModel.Generated {U | ∃ (x : PartitionPath CoordSlot) (a : ℝ), x.AdaptedTo I ∧ U = (W.F x).step a} κ S
 
 def IsGeneratedDense : Prop :=
   ∀ (κ : Type) [Fintype κ] (S : W.M.Sub κ), ∀ ε > 0, ∃ S', W.Generated S' ∧ ValuedLattice.dist2 S S' < ε
@@ -79,7 +79,7 @@ theorem generatedOver_renaming {I : Finset CoordSlot} {g : finiteRenamingGroup C
   | map t _ ih => rw [(W.act.hom g).mapComm]; exact SubmoduleModel.Generated.map t ih
   | comap t _ ih => rw [(W.act.hom g).comapComm]; exact SubmoduleModel.Generated.comap t ih
 
-abbrev AdaptedPathLevel : Type := {p : PartitionPath CoordSlot × ℝ // p.1.IsAdapted2}
+abbrev AdaptedPathLevel : Type := {p : PartitionPath CoordSlot × ℝ // p.1.IsFinitelyAdapted}
 
 def stepOrTop (o : Option AdaptedPathLevel) : W.M.Sub Unit := o.elim ⊤ fun p => (W.F p.1.1).step p.1.2
 
@@ -87,14 +87,14 @@ def copiedStepSub (o : Option AdaptedPathLevel) : W.M.Sub Unit := o.elim ⊤ fun
 
 theorem exists_group_elem_copy_steps {ι : Type} [Finite ι] (a : ι → Option AdaptedPathLevel) :
     ∃ s : finiteRenamingGroup CoordSlot, ∀ i, copiedStepSub W (a i) = (W.act.hom s).app Unit (stepOrTop W (a i)) := by
-  obtain ⟨I, hI⟩ := PartitionPath.exists_common_support (fun i => (a i).elim PartitionPath.topPath fun p => p.1.1) (fun i => by
-    show ((a i).elim PartitionPath.topPath fun p => p.1.1).IsAdapted2
+  obtain ⟨I, hI⟩ := PartitionPath.exists_common_support (fun i => (a i).elim PartitionPath.zeroPath fun p => p.1.1) (fun i => by
+    show ((a i).elim PartitionPath.zeroPath fun p => p.1.1).IsFinitelyAdapted
     cases a i with
     | none => exact ⟨∅, PartitionPath.topPath_adapted⟩
     | some p => exact p.2)
   obtain ⟨σ, s, -, hs, hσ, -⟩ := exists_renaming_copy_zero I
   refine ⟨s, fun i => ?_⟩
-  have hx : ((a i).elim PartitionPath.topPath fun p => p.1.1).Adapted2 I := hI i
+  have hx : ((a i).elim PartitionPath.zeroPath fun p => p.1.1).AdaptedTo I := hI i
   revert hx
   cases a i with
   | none =>
@@ -103,7 +103,7 @@ theorem exists_group_elem_copy_steps {ι : Type} [Finite ι] (a : ι → Option 
     exact (TopHomClass.map_top _).symm
   | some p =>
     intro hx
-    change p.1.1.Adapted2 I at hx
+    change p.1.1.AdaptedTo I at hx
     show (W.F (p.1.1.copyFiltration 0)).step p.1.2 = (W.act.hom s).app Unit ((W.F p.1.1).step p.1.2)
     rw [W.act_filtration_step s p.1.1 p.1.2 p.2, copy_zero_eq_move_of_agree hx hs hσ]
 

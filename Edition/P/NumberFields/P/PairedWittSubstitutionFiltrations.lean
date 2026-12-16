@@ -87,7 +87,7 @@ theorem has_witt_degree_bound_eval_sub_eval2 (hm : Monotone Φ.F) (f : R →+* W
   have hu0 : ∀ i, WittAuxiliary.HasWittDegreeBound Φ 0 m (u i) := fun i => by
     simpa using ((hu i).mono hm hγ).add (hc i)
   induction P using MvPolynomial.induction_on with
-  | C a => simpa using WittAuxiliary.HasWittDegreeBound.topPath
+  | C a => simpa using WittAuxiliary.HasWittDegreeBound.zero_wittVector
   | add P Q hP hQ =>
     have e : eval₂ f u (P + Q) - eval₂ f c (P + Q) =
         (eval₂ f u P - eval₂ f c P) + (eval₂ f u Q - eval₂ f c Q) := by
@@ -441,7 +441,7 @@ theorem ev_paired_substitution_filtration_zero (hn : 0 < n) (ρ : κ → MvPolyn
     (fun v : CoordIndex (pairedDepth2 κ n) => -(scaledCoordWeight p n (falseCopies κ) v : ℤ)) (pairedSubstitution (n := n) s p ρ)
         (paired_substitution_coeff_mem_neg p ρ) a
   rw [weight_neg_nat_cast2] at h
-  refine mem_weightedDegGeOne.2 fun b hb => ?_
+  refine mem_weightAtLeast_iff.2 fun b hb => ?_
   have h2 := WittAuxiliary.mem_weightFiltration_iff.1 h b hb
   rw [weight_neg_nat_cast2] at h2
   have h3 : (Finsupp.weight (scaledCoordWeight p n (falseCopies κ)) a : ℝ) ≤
@@ -472,7 +472,7 @@ theorem translate_lifted_point_eval (hn : 0 < n) {k : ℕ} (z : ι → ResidueCl
     (pairedSubstitution (n := n) s p ρ) (paired_coeff_mem_vanishing_filtration z ρ pl i g) a
   rw [weight_neg_nat_cast2] at h
   have h' := AddSubgroup.mem_comap.1 h
-  refine mem_weightedDegGeOne.2 fun b hb => ?_
+  refine mem_weightAtLeast_iff.2 fun b hb => ?_
   have h2 := WittAuxiliary.mem_weightFiltration_iff.1 h' b hb
   rw [weight_neg_nat_cast2] at h2
   have h3 : (Finsupp.weight (scaledCoordWeight p n (trueCopies κ)) a : ℝ) ≤

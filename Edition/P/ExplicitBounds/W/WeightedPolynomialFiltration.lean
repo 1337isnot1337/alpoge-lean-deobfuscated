@@ -73,8 +73,8 @@ theorem weighted_degree_filtration_monotone : Monotone (weightedDegreeFiltration
   fun _ _ hxy _ hP b hb => (hP b hb).trans hxy
 
 theorem mem_iff_weighted_degeneration {N : ℕ} {P : MvPolynomial σ R} :
-    P ∈ weightBoundSubgroup w (N : ℤ) ↔ WeightedDegeneration w N P := by
-  simp only [mem_tuple_weight_at_most, WeightedDegeneration, Nat.cast_le]
+    P ∈ weightBoundSubgroup w (N : ℤ) ↔ WeightedDegreeAtMost w N P := by
+  simp only [mem_tuple_weight_at_most, WeightedDegreeAtMost, Nat.cast_le]
 
 theorem monomial_subst_mem_weight_bound {τ : Type} (w' : τ → ℕ) (φ : σ → MvPolynomial τ R)
     (hφ : ∀ v, φ v ∈ weightBoundSubgroup w' (w v)) (b : σ →₀ ℕ) :

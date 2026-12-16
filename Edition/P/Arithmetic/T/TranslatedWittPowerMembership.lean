@@ -32,7 +32,7 @@ theorem ringHom_sub_eval_mem_weightAtLeast {ι : Type} (hω : ∀ l, 0 ≤ ω l)
     (h : ∀ l, ψ (X l) - (g l : CoordPolynomial K dep) ∈ weightAtLeast p dep K ω 1) (F : MvPolynomial ι ℤ) :
     ψ F - ((eval g F : ℤ) : CoordPolynomial K dep) ∈ weightAtLeast p dep K ω 1 := by
   have mul : ∀ {Q : CoordPolynomial K dep} (R : CoordPolynomial K dep), Q ∈ weightAtLeast p dep K ω 1 → Q * R ∈ weightAtLeast p dep K ω 1 := fun R hQ => by
-    simpa using mul_mem_weight_ge hQ (mem_weightedDegGeOne.2 fun a _ => indexWeight_nonneg hω a : R ∈ weightAtLeast p dep K ω 0)
+    simpa using mul_mem_weight_ge hQ (mem_weightAtLeast_iff.2 fun a _ => indexWeight_nonneg hω a : R ∈ weightAtLeast p dep K ω 0)
   induction F using MvPolynomial.induction_on with
   | C a => simp
   | add F G hF hG =>

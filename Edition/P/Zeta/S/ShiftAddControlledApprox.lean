@@ -199,7 +199,7 @@ private def piProdZModEquiv (Q₀ Q : σ → ℕ) : (∀ α, ZMod (Q₀ α) × Z
 private theorem upper_tail_le_div_of_nondegenerate {M m : ℕ} [NeZero M] (hmM : m ≤ M) {W : SampleDomain → ZMod M} (hW : Uniform2 W) :
     prob (fun o => M - m ≤ (W o).val) ≤ (m : ℝ) / M := by
   classical
-  have h := AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates.prob_mem_le_card_ratio hW (Finset.univ.filter fun c : ZMod M => M - m ≤ c.val)
+  have h := AuxiliaryTheory.GrowthScaleModels.UniformCoordinates.prob_mem_le_card_ratio hW (Finset.univ.filter fun c : ZMod M => M - m ≤ c.val)
   have hc : (Finset.univ.filter fun c : ZMod M => M - m ≤ c.val).card ≤ m := by
     have := Finset.card_le_card_of_injOn (s := Finset.univ.filter fun c : ZMod M => M - m ≤ c.val)
       (t := Finset.Ico (M - m) M) ZMod.val (fun c hc => by

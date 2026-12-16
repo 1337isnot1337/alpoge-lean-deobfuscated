@@ -1,6 +1,6 @@
 /- Reading edition
-Collects the explicit constant functions into tuples and proves computability of power
-bounds, height constants, Ackermann families and the sharp Szpiro-type field constant.
+Proves computability of height constants, the power-free interval and box
+thresholds for polynomial values and the sharp Szpiro field constant.
 -/
 
 import P.Arithmetic.N.NaturalInequalityLimit
@@ -30,7 +30,7 @@ def mixedConstantTuple (_ : Unit) :=
     heightDenominator, scaledPairBound, boundedHeightCount,
     HomogeneousMap.orbitPrimeThreshold, HomogeneousMap.twelveTermAbsSum, HomogeneousMap.polynomialRigidityBound)
 
-def ackermannConstantTuple (_ : Unit) :=
+def sieveAndPowerfulConstantTuple (_ : Unit) :=
   (PolynomialSieveBounds.powerFreeBoxThreshold, PolynomialSieveBounds.powerFreeExistenceThreshold, PolynomialSieveBounds.powerFreeIntervalThreshold,
     PolynomialSieveBounds.squarefreeIntervalThreshold, powerfulProgressionConst, powerfulGapExponentParam,
     powerfulGapThreshold, powerfulValueBound, primitiveDivisorConstant,
@@ -65,12 +65,12 @@ theorem computable_height_component : Computable (HomogeneousMap.orbitPrimeThres
 theorem computable_aux_component : Computable (HomogeneousMap.polynomialRigidityBound sharpLevelConstant) :=
   (HomogeneousMap.computable_derived_constants computable_auxConstant).1
 
-theorem computable_ackermann_family :
+theorem computable_powerFreeIntervalThreshold :
     Computable fun x : ℕ × ℕ × ℕ × ℕ × ℕ =>
       PolynomialSieveBounds.powerFreeIntervalThreshold polynomialValueBound x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2 :=
   (PolynomialSieveBounds.univariate_thresholds_computable _ computable_powBound).1
 
-theorem computable_aux_family :
+theorem computable_powerFreeBoxThreshold :
     Computable fun x : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
       PolynomialSieveBounds.powerFreeBoxThreshold sharpLevelConstant x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2.1 x.2.2.2.2.2 :=
   PolynomialSieveBounds.multivariate_threshold_computable _ computable_auxConstant

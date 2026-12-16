@@ -11,7 +11,7 @@ import P.AdditionalResults.B.BoundedPolynomialRelationsAndQuotients
 set_option autoImplicit false
 
 namespace ValuationHeights3.HomogeneousIdealRelations
-open MvPolynomial BoundContext E291425 SupplementaryConsequences ArithmeticCore.V.Vojta ArithmeticCore.HeightGrowth ValuationHeights3.M Sum
+open MvPolynomial BoundContext ArithmeticBackground SupplementaryConsequences ArithmeticCore.V.Vojta ArithmeticCore.HeightGrowth ValuationHeights3.M Sum
 open DerivationHeights (hFLe3)
 open SupplementaryConsequences.C (left_supplement_of_base)
 open SupplementaryConsequences.B.Z (aeval_mem_of_total_degree_le bounded_mono183 bounded_X7 b1 bounded_sub6 bounded_rename23)

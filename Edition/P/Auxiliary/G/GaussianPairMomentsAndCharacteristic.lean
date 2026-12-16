@@ -1,7 +1,7 @@
 /- Reading edition
-Factors nonnegative binary quadratic forms, constructs Gaussian pairs by triangular linear
-transformations, computes their characteristic functions and bounds second moments of
-functions with linear growth.
+Factors nonnegative binary quadratic forms, bounds second moments of continuous
+linearly growing functions for L2 probability measures, and defines gaussianPair
+via a triangular linear map to compute its charFunDual.
 -/
 
 module
@@ -93,12 +93,12 @@ end Moments
 section Normal
 variable (p q r : ℝ)
 
-def degree_blockSum_ge : ℝ × ℝ →L[ℝ] ℝ × ℝ :=
+def triangularMap : ℝ × ℝ →L[ℝ] ℝ × ℝ :=
   (p • ContinuousLinearMap.fst ℝ ℝ ℝ).prod (q • ContinuousLinearMap.fst ℝ ℝ ℝ + r • ContinuousLinearMap.snd ℝ ℝ ℝ)
 
-theorem triangularMap_apply (z : ℝ × ℝ) : degree_blockSum_ge p q r z = (p * z.1, q * z.1 + r * z.2) := rfl
+theorem triangularMap_apply (z : ℝ × ℝ) : triangularMap p q r z = (p * z.1, q * z.1 + r * z.2) := rfl
 
-def gaussianPair : Measure (ℝ × ℝ) := ((gaussianReal 0 1).prod (gaussianReal 0 1)).map (degree_blockSum_ge p q r)
+def gaussianPair : Measure (ℝ × ℝ) := ((gaussianReal 0 1).prod (gaussianReal 0 1)).map (triangularMap p q r)
 
 instance : IsGaussian (gaussianPair p q r) := by
   unfold gaussianPair
@@ -109,7 +109,7 @@ theorem memLp_two_id_gaussianPair : MemLp id 2 (gaussianPair p q r) := IsGaussia
 theorem integral_gaussianPair {f : ℝ × ℝ → ℝ} (hf : Continuous f) :
     ∫ z, f z ∂gaussianPair p q r =
       ∫ z, f (p * z.1, q * z.1 + r * z.2) ∂(gaussianReal 0 1).prod (gaussianReal 0 1) :=
-  integral_map (degree_blockSum_ge p q r).continuous.aemeasurable hf.aestronglyMeasurable
+  integral_map (triangularMap p q r).continuous.aemeasurable hf.aestronglyMeasurable
 
 theorem charFunDual_standard_gaussian (L : StrongDual ℝ ℝ) :
     charFunDual (gaussianReal 0 1) L = cexp (-((L 1 ^ 2 : ℝ) / 2)) := by
@@ -125,9 +125,9 @@ theorem charFunDual_standard_gaussian (L : StrongDual ℝ ℝ) :
 theorem charFunDual_gaussianPair (L : StrongDual ℝ (ℝ × ℝ)) :
     charFunDual (gaussianPair p q r) L =
       cexp (-(((L (1, 0) * p + L (0, 1) * q) ^ 2 + (L (0, 1) * r) ^ 2 : ℝ) / 2)) := by
-  have h₁ : ((L.comp (degree_blockSum_ge p q r)).comp (.inl ℝ ℝ ℝ)) 1 = L (1, 0) * p + L (0, 1) * q := by
+  have h₁ : ((L.comp (triangularMap p q r)).comp (.inl ℝ ℝ ℝ)) 1 = L (1, 0) * p + L (0, 1) * q := by
     simpa [triangularMap_apply] using dual_apply_pair L (p, q)
-  have h₂ : ((L.comp (degree_blockSum_ge p q r)).comp (.inr ℝ ℝ ℝ)) 1 = L (0, 1) * r := by
+  have h₂ : ((L.comp (triangularMap p q r)).comp (.inr ℝ ℝ ℝ)) 1 = L (0, 1) * r := by
     simpa [triangularMap_apply] using dual_apply_pair L (0, r)
   rw [gaussianPair, charFunDual_map, charFunDual_prod, charFunDual_standard_gaussian, charFunDual_standard_gaussian, h₁, h₂,
     ← Complex.exp_add]

@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds generic fiber degree with correction λ^(7c+1) and shows that most good primes avoid
-all integers from Q through Q+k−1.
+Under Control, eventually bounds translation degree at (Q,1) with λ^(7c+1) error
+(DegreeEstimates) and, for 10≤C₀, k≤λ, log Q≤C₁J, most good primes divide no Q+v (v<k).
 -/
 
 import P.PrimeCoordinates.S.ShiftedStepInterpolationDefect
@@ -13,16 +13,16 @@ open Filter Topology MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.LevelStepLifting
-variable [ArithmeticCore.Scales.logT]
+variable [ArithmeticCore.Scales.ScaleConfig]
 open MetricCone
 variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n C₀ : ℕ}
 theorem _root_.ArithmeticCore.Scales.eventually_generic_fiber_degree_le (hA : DegreeEstimates d C) (c : ℕ)
     [ArithmeticCore.Scales.Control (C : ℝ)] : ∃ C' : ℕ, C' = 7 * c + 1 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter,
         ∀ {k : ℕ} (E : ArithmeticModel.IntegralSupportData A k) (R Q : ℕ),
-    1 ≤ Q → (∀ v, E.R v = R) → (∀ v, E.mappedLift v = !![1, ((v : ℕ) : ℤ); 0, 1]) → E.H = k → (k : ℝ) ≤ s.lam ^ c →
+    1 ≤ Q → (∀ v, E.R v = R) → (∀ v, E.integralMatrices v = !![1, ((v : ℕ) : ℤ); 0, 1]) → E.H = k → (k : ℝ) ≤ s.lam ^ c →
     (R : ℝ) ≤ s.lam ^ c → d.D (E.eval2 (intPairToRat (Q, 1))) ≤ ∑ v, d.D (E.z v) +
-      Real.log Q * (norm2 (E.eval2 (intPairToRat (Q, 1))).center2 * (∑ v, norm2 (E.z v).center2 -
-          norm2 (E.eval2 (intPairToRat (Q, 1))).center2)) +
+      Real.log Q * (norm2 (E.eval2 (intPairToRat (Q, 1))).centerByFirstMoment * (∑ v, norm2 (E.z v).centerByFirstMoment -
+          norm2 (E.eval2 (intPairToRat (Q, 1))).centerByFirstMoment)) +
       s.lam ^ C') := by
   refine ⟨7 * c + 1, by omega, ?_⟩
   filter_upwards [ArithmeticCore.Scales.eventually_le_lambda (8 * C) (ArithmeticCore.Scales.eight_mul_le_T C),
@@ -48,20 +48,20 @@ include h₀
 theorem _root_.ArithmeticCore.Scales.eventually_not_dvd_of_exp_bound (C₁ : ℝ)
     [ArithmeticCore.Scales.Control (C₁ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ k Q : ℕ, 1 ≤ Q →
         (k : ℝ) ≤ s.lam → Real.log Q ≤ C₁ * s.J →
-    ForMostGoodPrimes (s.invLambdaPow 1) fun p : PowerOfTwoConstraints C₀ s.J => ∀ v : Fin k, ¬ ((p.1.1 : ℕ) :
+    ForMostGoodPrimes (s.invLambdaPow 1) fun p : PrimeInDyadicInterval C₀ s.J => ∀ v : Fin k, ¬ ((p.1.1 : ℕ) :
         ℤ) ∣ (Q : ℤ) + (v : ℕ) := by
   filter_upwards [ArithmeticCore.Scales.eventually_J_pow_nine_le_primeCount h₀,
     ArithmeticCore.Scales.eventually_le_J (2 * C₁ + 2) (ArithmeticCore.Scales.two_mul_add_two_le_T C₁),
     ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))
-        (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
-    ArithmeticCore.Scales.eventually_scale_pos] with s hn hC h2 ⟨ht, hLe3, hLamPowLeJ⟩ k Q hQ hk hLogBound28
+        (ArithmeticCore.Scales.with_exponent_bounds (by intro _ _; omega)),
+    ArithmeticCore.Scales.eventually_scale_pos] with s hn hC h2 ⟨ht, hScaleLeLam, hLamLeJ⟩ k Q hQ hk hLogBound28
   have hl : 0 < s.lam := by linarith
   have hOneLeJ : 1 ≤ s.J := by linarith
   have hQ' : (1 : ℝ) ≤ Q := by exact_mod_cast hQ
-  have one : ∀ v : Fin k, ForMostGoodPrimes (s.invLambdaPow 2) fun p : PowerOfTwoConstraints C₀ s.J =>
+  have one : ∀ v : Fin k, ForMostGoodPrimes (s.invLambdaPow 2) fun p : PrimeInDyadicInterval C₀ s.J =>
       ¬ ((p.1.1 : ℕ) : ℤ) ∣ (Q : ℤ) + (v : ℕ) := fun v => by
     refine ForMostGoodPrimes.not_dvd_of_log_bound (by omega) ?_
-    have hvLeJ : ((v : ℕ) : ℝ) ≤ s.J := (Nat.cast_le.2 v.2.le).trans (hk.trans hLamPowLeJ)
+    have hvLeJ : ((v : ℕ) : ℝ) ≤ s.J := (Nat.cast_le.2 v.2.le).trans (hk.trans hLamLeJ)
     have hvNonneg : (0 : ℝ) ≤ (v : ℕ) := Nat.cast_nonneg _
     have h₁ : Real.log |(((Q : ℤ) + (v : ℕ) : ℤ) : ℝ)| ≤ Real.log Q + (v : ℕ) := by
       push_cast

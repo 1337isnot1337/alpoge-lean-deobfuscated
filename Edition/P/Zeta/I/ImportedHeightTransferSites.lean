@@ -38,7 +38,7 @@ structure ImportedHeightTransferSite (h : LocalExpansionData L) (c : PermutingSy
   renamingAction : FiniteRankModel.GroupAction2 (finiteRenamingGroup CoordSlot) R
   map_renaming_eq_action : ∀ (g : finiteRenamingGroup CoordSlot) {κ : Type} [Fintype κ] (S : h.W.M.Sub κ),
     res.red ((h.W.act.hom g).app κ S) = (renamingAction.hom g).app κ (res.red S)
-  line : ∀ x x' : PartitionPath CoordSlot, x.IsAdapted2 → x'.IsAdapted2 → Filtration2.IsOpposite (h.W.F x) (h.W.F x') →
+  line : ∀ x x' : PartitionPath CoordSlot, x.IsFinitelyAdapted → x'.IsFinitelyAdapted → Filtration2.IsOpposite (h.W.F x) (h.W.F x') →
     ∀ n : matrixBlock.stageFactor.T.toMeasuredLattice.X, matrixBlock.stageFactor.volume3 n = 0 →
       matrixBlock.stageFactor.b (h.W.F x) n + matrixBlock.stageFactor.b (h.W.F x') n ≤ 0
   len : ℝ

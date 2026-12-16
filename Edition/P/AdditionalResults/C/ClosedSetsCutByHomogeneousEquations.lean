@@ -52,7 +52,7 @@ private theorem aeval_homogenize2 (o : Fin (r + 1)) (q : MvPolynomial (Fin (r + 
         rw [← Finset.mul_sum, ← map_sum, sum_homogeneousComponent]
 
 private theorem exists_closed_equations (hψ : IsNatural T ψ) (X : Set G.X.left) (hX : IsClosed X) {o : Fin (r + 1)}
-    (ho : T.degreeBound30 o) : ∃ Q : Finset (MvPolynomial (Fin (r + 1)) K), ∀ (P : T.CoordinateFamily Algebraic2) x, T.FieldInequalityAt P o x →
+    (ho : T.IsChartIndex o) : ∃ Q : Finset (MvPolynomial (Fin (r + 1)) K), ∀ (P : T.CoordinateFamily Algebraic2) x, T.FieldInequalityAt P o x →
       (Set.range (ψ Algebraic2 P).toMul.left ⊆ X ↔ ∀ q ∈ Q, aeval x q = 0) := by
   classical
   let Z : Set (PrimeSpectrum (ChartRing3 ρ o)) := chartMorphism ψ ho ⁻¹' X
@@ -98,17 +98,17 @@ theorem closed_subset_cut_by_homogeneous (hψ : IsNatural T ψ) (X : Set G.X.lef
     ∃ (n : ℕ) (σ : Fin n → MvPolynomial (Fin (r + 1)) K), Homogeneous2 σ ∧
       ∀ P y, T.Has2 P y → (Set.range (ψ Algebraic2 P).toMul.left ⊆ X ↔ ∀ i, aeval y (σ i) = 0) := by
   classical
-  have hChartPolys : ∀ o, T.degreeBound30 o → ∃ Q : Finset (MvPolynomial (Fin (r + 1)) K), ∀ (P : T.CoordinateFamily Algebraic2) x,
+  have hChartPolys : ∀ o, T.IsChartIndex o → ∃ Q : Finset (MvPolynomial (Fin (r + 1)) K), ∀ (P : T.CoordinateFamily Algebraic2) x,
       T.FieldInequalityAt P o x → (Set.range (ψ Algebraic2 P).toMul.left ⊆ X ↔ ∀ q ∈ Q, aeval x q = 0) :=
     fun o ho => exists_closed_equations hψ X hX ho
   choose Q hQ using hChartPolys
-  let Q' : Fin (r + 1) → Finset (MvPolynomial (Fin (r + 1)) K) := fun o => if ho : T.degreeBound30 o then Q o ho else ∅
+  let Q' : Fin (r + 1) → Finset (MvPolynomial (Fin (r + 1)) K) := fun o => if ho : T.IsChartIndex o then Q o ho else ∅
   let S := (Finset.univ : Finset (Fin (r + 1))).sigma Q'
   let e := S.equivFin
   refine ⟨S.card, fun i => MvPolynomial.X (e.symm i).1.1 * homogenize18 (e.symm i).1.1 (e.symm i).1.2,
     fun i => ⟨_, (isHomogeneous_X K _).mul (homogenize_isHomogeneous _ _)⟩, ?_⟩
   rintro P y ⟨j₀, h₀, hyNonzero⟩
-  have hat : ∀ o, T.degreeBound30 o → y o ≠ 0 → T.FieldInequalityAt P o ((y o)⁻¹ • y) := fun o ho hyo => by
+  have hat : ∀ o, T.IsChartIndex o → y o ≠ 0 → T.FieldInequalityAt P o ((y o)⁻¹ • y) := fun o ho hyo => by
     have hu : y j₀ * (y o)⁻¹ * ((y j₀)⁻¹ • y) o = 1 := by
       simp only [Pi.smul_apply, smul_eq_mul]
       field_simp
@@ -123,7 +123,7 @@ theorem closed_subset_cut_by_homogeneous (hψ : IsNatural T ψ) (X : Set G.X.lef
     have hq : (e.symm i).1.2 ∈ Q' (e.symm i).1.1 := (Finset.mem_sigma.1 (e.symm i).2).2
     rcases eq_or_ne (y (e.symm i).1.1) 0 with h0 | h0
     · simp [h0]
-    · by_cases ho : T.degreeBound30 (e.symm i).1.1
+    · by_cases ho : T.IsChartIndex (e.symm i).1.1
       · simp only [Q', dif_pos ho] at hq
         rw [eval _ _ h0, (hQ _ ho P _ (hat _ ho h0)).1 H _ hq]
         simp

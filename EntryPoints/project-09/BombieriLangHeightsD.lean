@@ -12,8 +12,8 @@ Source · project-09 · Statements.BombieriLangHeightsProvedD · lines 1–40
 namespace ReadingEdition.BombieriLangHeightsDAdapter
 
 open ArithmeticCore.V.SchemeSetting2 renaming
-  SearchProcedure2 → ImportedSearchProcedure
-open ArithmeticCore.V.SchemeSetting2.SearchProcedure2 renaming
+  SignedPolynomialCode → ImportedSearchProcedure
+open ArithmeticCore.V.SchemeSetting2.SignedPolynomialCode renaming
   val → importedSearchProcedureValue
 open ArithmeticCore.Hyperbolic2 (ImportedChain importedHyperbolicModulo)
 open ArithmeticCore.Hyperbolic2 renaming

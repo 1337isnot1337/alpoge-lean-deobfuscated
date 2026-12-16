@@ -65,7 +65,7 @@ theorem inf_steps_le_add_step (x y : Filtration2 L) (a b : ℝ) : x.step a ⊓ y
   inf_step_le_box_step_add x y a b
 end AuxiliaryTheory.Filtration2
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone ValuedLattice
 
 namespace FinitePlace2
@@ -85,7 +85,7 @@ private theorem DegreeCompatible.approximation_converges (h : S.DegreeCompatible
   refine Filtration2.uniformlyApproximableAlong.of_uniform_approx fun ε hε => ?_
   obtain ⟨w, hw, hd⟩ := Metric.mem_closure_iff.1 x.2.2 (ε / 2) (half_pos hε)
   obtain ⟨a, y', h', hb⟩ := Set.mem_iUnion.1 hw
-  refine ⟨S.rescaleFiltration y', Filtration2.uniformlyApproximableAlong.of_abs_le (a + 1) ?_, ?_⟩
+  refine ⟨S.rescaleFiltration y', Filtration2.uniformlyApproximableAlong.of_eventually_truncate_eq (a + 1) ?_, ?_⟩
   · filter_upwards [hb, FiltrationApproximation.eventually_one_le_lam S] with i hi hl
     refine Filtration2.SupportedIn.truncate_eq_self ((hi.bounded2.smul ((S.lam i : ℝ≥0)⁻¹)).mono ?_)
     have := Nat.ceil_lt_add_one (show 0 ≤ (a : ℝ) * S.lam i by positivity)
@@ -265,4 +265,4 @@ theorem AdmissibleSubspaceSequence.subspace_add_eq_sup_add_inf (h : S.Admissible
     AdmissibleSubspaceSequence.copy_eq_centered_indicator (h.sup2 h'), AdmissibleSubspaceSequence.copy_eq_centered_indicator (h.inf2 h'), centered_add_centered, centered_add_centered, S.class_sup, S.class_inf,
     Filtration2.indicator_add_eq_sup_add_inf]
 end FinitePlace2
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

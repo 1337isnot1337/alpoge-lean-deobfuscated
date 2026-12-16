@@ -26,7 +26,7 @@ theorem elimination_degree_below : EliminationBoundImport := by
   have M : ImportedBelow 0 (towerInput2 d q t) 6 (specializedCertificateDepth q t) := tower_bound_of_le_two_pow (by omega)
   have S : ImportedBelow 0 (towerInput2 d q t) 6 (2 ^ (2 * specializedCertificateDepth q t)) := Nat.pow_le_pow_right two_pos hm
   have T := (n 8).mul ((M.add (n 1)).pow 2)
-  exact (((((n 2).mul (T.mul (L.add A))).add (n 1)).up.compare_rescaled_matrices S).of_le2
+  exact (((((n 2).mul (T.mul (L.add A))).add (n 1)).up.pow_of_lower_tower_bound S).of_le2
     (iterated_quadratic_step_add_one_le_pow (2 * specializedCertificateDepth q t) (2 * (8 * (specializedCertificateDepth q t + 1) ^ 2 * (auxiliaryLength2 q t + (LocalCertificateExistence.matrixAuxiliaryOffset q + 2)))))).mono
     (by decide)
 

@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that scaling modulo powers of p preserves the interval [1,p), bounded measurable
-profiles and measure concentration, and proves integrability of profile products.
+Defines fractionalScale mod powers of prime p, shows c > 0 preserves [1, p),
+admissible weights, and m([1, p)ᶜ) = 0, proving products integrable for such finite m.
 -/
 
 module
@@ -58,7 +58,7 @@ theorem map_normalized_scaling_compl_null {m : Measure ℝ} (h : m (Set.Ico 1 (p
   rw [Measure.map_apply (measurable_normalized_scaling c) measurableSet_Ico.compl]
   exact measure_mono_null (fun μ hμ h' => hμ (normalized_scaling_mem_of_mem hc h')) h
 
-theorem integrable_mul_comp {m : Measure ℝ} [IsFiniteMeasure m] (h : m (Set.Ico 1 (p : ℝ))ᶜ = 0) {γ γ' : ℝ → ℝ≥0}
+theorem integrable_mul_of_admissible {m : Measure ℝ} [IsFiniteMeasure m] (h : m (Set.Ico 1 (p : ℝ))ᶜ = 0) {γ γ' : ℝ → ℝ≥0}
     (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ') : Integrable (fun μ => (γ μ * γ' μ : ℝ)) m := by
   obtain ⟨hMulMeasurable, C, hC⟩ := hγ.mul hγ'
   refine Integrable.of_bound (C := C) (measurable_coe_nnreal_real.comp hMulMeasurable).aestronglyMeasurable ?_

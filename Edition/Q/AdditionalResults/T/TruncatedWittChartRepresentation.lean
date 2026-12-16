@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes periodicity of truncated Witt powers and represents sufficiently small
-perturbations of powered Witt products by chart coordinates satisfying filtration bounds.
+At length m + 1, Witt 1-unit powers depend on exponents mod p^m in char p. Under Loc Φ τ,
+p ∤ e i₀, E > e i + m and bounds on Z, S, η, give a filtered chart for Z^(e i) S i + η i.
 -/
 
 module
@@ -25,11 +25,11 @@ theorem pow_coeff_zero2 {S : Type*} [CommRing S] (a : WittVector p S) (r : ℕ) 
   | succ r ih => rw [pow_succ, WittVector.mul_coeff_zero, ih, pow_succ]
 
 theorem truncate_pow_eq_pow_mod {S : Type*} [CommRing S] [CharP S p] {m : ℕ} {v : WittVector p S}
-    (hWitness : v.coeff 0 = 1) (a : ℕ) :
+    (hv0 : v.coeff 0 = 1) (a : ℕ) :
     WittVector.truncate (m + 1) (v ^ a) = WittVector.truncate (m + 1) (v ^ (a % p ^ m)) := by
   conv_lhs => rw [← Nat.mod_add_div a (p ^ m)]
   rw [pow_add, pow_mul, map_mul, map_pow (WittVector.truncate (m + 1)) (v ^ p ^ m),
-    truncate_pow_p_pow_eq_one hWitness, one_pow, mul_one]
+    truncate_pow_p_pow_eq_one hv0, one_pow, mul_one]
 
 omit [Fact p.Prime] in
 theorem coeffFactor_eq_of_coeff_zero_eq_one {S : Type*} [CommRing S] (a : WittVector p S) (ha : a.coeff 0 = 1) :
@@ -45,7 +45,7 @@ end WittChartRepresentation
 open WittChartRepresentation in
 theorem exists_chart_of_filtered_perturbation (hΦ : Loc Φ τ) {m E : ℕ} {e : Fin n → ℕ} {i0 : Fin n} (he : ¬ p ∣ e i0)
     (hE : ∀ i, e i + m + 1 ≤ E) {Z : WittVector p K} {S η : Fin n → WittVector p K}
-    (hDataZ : HasWittDegreeBound Φ 0 m Z) (hLogSumAddOneNonneg : Z.coeff 0 = τ) (hS : ∀ i, HasWittDegreeBound Φ 0 m (S i))
+    (hZDegBound : HasWittDegreeBound Φ 0 m Z) (hZ0 : Z.coeff 0 = τ) (hS : ∀ i, HasWittDegreeBound Φ 0 m (S i))
     (hS0 : ∀ i, Φ.U ((S i).coeff 0)) (hη : ∀ i, HasWittDegreeBound Φ (-(E : ℤ)) m (η i)) :
     ∃ y : V n → K, (∀ i, y (i, 0) ∈ Φ.F (-(e i : ℤ))) ∧
       (∀ i j, 1 ≤ j → j ≤ m → y (i, j) ∈ Φ.F (copyTailWeight p i0 (i, j))) ∧
@@ -61,10 +61,10 @@ theorem exists_chart_of_filtered_perturbation (hΦ : Loc Φ τ) {m E : ℕ} {e :
   set u : WittVector p K := t τ⁻¹ * Z with hu
   have hZEqMul : Z = t τ * u := by rw [hu, ← mul_assoc, hTMulInv, one_mul]
   have hu0 : u.coeff 0 = 1 := by
-    rw [hu, WittVector.mul_coeff_zero, WittVector.teichmuller_coeff_zero, hLogSumAddOneNonneg,
+    rw [hu, WittVector.mul_coeff_zero, WittVector.teichmuller_coeff_zero, hZ0,
       inv_mul_cancel₀ hΦ.ne]
   have hUDegreeBound : HasWittDegreeBound Φ 1 m u := by
-    have := (HasWittDegreeBound.teichmuller2 (p := p) (m := m) hΦ.inv).mul hDataZ
+    have := (HasWittDegreeBound.teichmuller2 (p := p) (m := m) hΦ.inv).mul hZDegBound
     simpa using this
   have hUCoeffBound : WittFilteredShifted Φ 0 m u := by
     intro j hj
@@ -104,31 +104,31 @@ theorem exists_chart_of_filtered_perturbation (hΦ : Loc Φ τ) {m E : ℕ} {e :
     simp only [hσ, hS', WittVector.add_coeff_zero]
     refine hΦ.loc _ _ (hS0 i) ?_
     simpa using hZetaDegreeBound i 0 (Nat.zero_le _)
-  set v : Fin n → WittVector p K := fun i => t (σ i)⁻¹ * S' i with hWitness
+  set v : Fin n → WittVector p K := fun i => t (σ i)⁻¹ * S' i with hVDef
   have hVCoeffZero : ∀ i, (v i).coeff 0 = 1 := by
     intro i
-    simp only [hWitness, t, WittVector.mul_coeff_zero, WittVector.teichmuller_coeff_zero]
+    simp only [hVDef, t, WittVector.mul_coeff_zero, WittVector.teichmuller_coeff_zero]
     exact inv_mul_cancel₀ (hSigmaMemU i).1
   have hVDegreeBound : ∀ i, HasWittDegreeBound Φ 0 m (v i) := by
     intro i
     simpa using (HasWittDegreeBound.teichmuller2 (p := p) (m := m) (hSigmaMemU i).2.2).mul (hWittS i)
-  set lam : Fin n → K := fun i => τ ^ e i * σ i with hLamLowerBound
+  set lam : Fin n → K := fun i => τ ^ e i * σ i with hlam
   have hTExpansion : ∀ i, T (Z ^ e i * S i + η i) = T (t (lam i) * u ^ e i * v i) := by
     intro i
     have h1 : t (lam i) * u ^ e i * v i = t τ ^ e i * u ^ e i * S i + t τ ^ e i * u ^ e i * ζ i := by
       have hs : t (σ i) * t (σ i)⁻¹ = 1 := by
         simp only [t]; rw [← map_mul, mul_inv_cancel₀ (hSigmaMemU i).1, map_one]
-      have : t (lam i) = t τ ^ e i * t (σ i) := by simp only [hLamLowerBound, t]; rw [map_mul, map_pow]
-      rw [this]; simp only [hWitness, hS']
+      have : t (lam i) = t τ ^ e i * t (σ i) := by simp only [hlam, t]; rw [map_mul, map_pow]
+      rw [this]; simp only [hVDef, hS']
       linear_combination (t τ ^ e i * u ^ e i * (S i + ζ i)) * hs
     rw [h1, map_add, map_add, hTZetaEqTEta, hZEqMul, mul_pow]
   have hcop : Nat.Coprime (e i0) (p ^ m) :=
     Nat.Coprime.pow_right m ((Nat.Prime.coprime_iff_not_dvd hp).2 he).symm
-  set e' := e i0 ^ (Nat.totient (p ^ m) - 1) with hOneLeE4
+  set e' := e i0 ^ (Nat.totient (p ^ m) - 1) with heDef
   have hee : e i0 * e' % p ^ m = 1 % p ^ m := by
     have hTotientPos : 0 < Nat.totient (p ^ m) := Nat.totient_pos.2 (by omega)
     have := Nat.ModEq.pow_totient hcop
-    rw [hOneLeE4, ← pow_succ', Nat.sub_add_cancel hTotientPos]
+    rw [heDef, ← pow_succ', Nat.sub_add_cancel hTotientPos]
     exact this
   set ρ := v i0 ^ e' with hρ
   have hRhoCoeffZero : ρ.coeff 0 = 1 := by rw [hρ, pow_coeff_zero2, hVCoeffZero, one_pow]
@@ -147,7 +147,7 @@ theorem exists_chart_of_filtered_perturbation (hΦ : Loc Φ τ) {m E : ℕ} {e :
     if w.1 = i0 then u'.coeff w.2 else (v' w.1).coeff w.2
   refine ⟨y, ?_, ?_, ?_⟩
   · intro i
-    simp only [y, if_pos rfl, hLamLowerBound]
+    simp only [y, if_pos rfl, hlam]
     have := Φ.mul (Φ.pow hΦ.mem (e i)) (hSigmaMemU i).2.1
     simpa using this
   · intro i j hj1 hjm

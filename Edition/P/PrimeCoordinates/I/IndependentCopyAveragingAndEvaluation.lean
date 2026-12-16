@@ -1,6 +1,6 @@
 /- Reading edition
-Controls height and evaluation errors of filtration averages and uses independent copies
-to remove a perturbation from a minimization problem with explicit error bounds.
+Bounds totalDegree2 and RMS evaluation error of boxAverage, lifts RenamingGroup
+actions, and removes near-independent perturbations from penalizedEnergy by averaging.
 -/
 
 module
@@ -60,7 +60,7 @@ theorem rms_eval_box_sum_error_le (hν : HasBoundedFibers ν π) (hπ : 0 ≤ π
     refine ((root_mean_square_mono (fun _ => dist_nonneg) fun i => ?_).trans (root_mean_square_add_le _ _)).trans
       ((add_le_add step (ih (by omega))).trans_eq (by push_cast; ring))
     refine (dist_triangle _ (L.evalAt (ν i) (boxSum u k) ⊞₂ L.evalAt (ν i) (u k)) _).trans (add_le_add le_rfl ?_)
-    simpa [boxSum] using dist_box_eq_of_compatible (L.evalAt (ν i) (boxSum u k)) (L.evalAt (ν i) (u k))
+    simpa [boxSum] using dist_box_le_add_dist (L.evalAt (ν i) (boxSum u k)) (L.evalAt (ν i) (u k))
       (boxSum (fun l => L.evalAt (ν i) (u l)) k) (L.evalAt (ν i) (u k))
 
 theorem box_average_height_and_eval_error_le (hν : HasBoundedFibers ν π) (hπ : 0 ≤ π) (hR : 0 ≤ R)
@@ -81,7 +81,7 @@ variable {W : EquivariantModel K}
 theorem exists_lifted_group_action (L : EvaluationTransfer W.M W.mass) (g : RenamingGroup) : ∃ Ψ : Filtration2 L.S → Filtration2 L.S,
     (∀ ζ s, L.evalAt s (Ψ ζ) = g • L.evalAt s ζ) ∧ (∀ ζ, L.totalDegree2 (Ψ ζ) ≤ L.totalDegree2 ζ) ∧ (∀ ζ R, IsBoundedBy ζ R → IsBoundedBy (Ψ ζ) R) ∧
     ∀ {ι : Type} [Fintype ι] [Nonempty ι] (ν : ι → K) (ϑ : ℝ) (z : ι → W.M.F) (ζ ζ' : Filtration2 L.S), 0 ≤ ϑ →
-      L.IsStrictMinimizer ν ϑ z ζ → L.IsStrictMinimizer ν ϑ (fun i => g • z i) ζ' → ζ' = Ψ ζ := by
+      L.IsQuadraticGrowthMinimizer ν ϑ z ζ → L.IsQuadraticGrowthMinimizer ν ϑ (fun i => g • z i) ζ' → ζ' = Ψ ζ := by
   obtain ⟨Ψ, -, h⟩ := L.lifted_endomorphisms_compatible (W.act.hom g) (W.act.hom g⁻¹) (W.hActDim g) (W.hActDim g⁻¹) fun A => by
     rw [← W.act.mul, inv_mul_cancel, W.act.one]
   exact ⟨Ψ, h⟩
@@ -89,48 +89,48 @@ theorem exists_lifted_group_action (L : EvaluationTransfer W.M W.mass) (g : Rena
 variable [W.IsDense] {Γ Δ : Type} {E : SampleDomain → Γ} {Z : SampleDomain → Δ}
 
 omit [Infinite K] in
-theorem independent_average_dist_sq_le {weightedWittMinor : ℕ → SampleDomain → Γ} {g : ℕ → RenamingGroup} (h : IndependentCopiesOver Z weightedWittMinor g) (hi : Indep (weightedWittMinor 0) Z) {x z : W.M.F}
-    (hN : InFixedPolar x) (hx : Invariant2 (weightedWittMinor 0) x) (hz : Invariant2 Z z) {N : ℕ} (hN₀ : 0 < N) :
+theorem independent_average_dist_sq_le {copies : ℕ → SampleDomain → Γ} {g : ℕ → RenamingGroup} (h : IndependentCopiesOver Z copies g) (hi : Indep (copies 0) Z) {x z : W.M.F}
+    (hN : InFixedPolar x) (hx : Invariant2 (copies 0) x) (hz : Invariant2 Z z) {N : ℕ} (hN₀ : 0 < N) :
     dist (boxAverage (fun l => g l • (x ⊞₂ z)) N) z ^ 2 ≤ norm2 (x ⊞₂ z) ^ 2 / N := by
-  have fix : Invariant2 (pair2 Z (weightedWittMinor 0)) (x ⊞₂ z) :=
+  have fix : Invariant2 (pair2 Z (copies 0)) (x ⊞₂ z) :=
     fixed_box (hx.mono fun _ _ e => congrArg Prod.snd e) (hz.mono fun _ _ e => congrArg Prod.fst e)
   have mean := (independent_copy_average_limits h fix).1 N hN₀
   rwa [proj_box_eq_of_indep hi (fun _ _ e => e) hN hx hz, stabilizer_proj_eq_of_fixed2 hz] at mean
 
-theorem le_ack_five_factorial_add [Fintype Γ] (L : EvaluationTransfer W.M W.mass) {ι : Type} [Fintype ι] [Nonempty ι] {ν : ι → K}
-    {ϑ π R A τ κ ε : ℝ} {x indexedWittVariables z : ι → W.M.F} {ξ : Filtration2 L.S} (hν : HasBoundedFibers ν π) (hπ : 0 ≤ π) (hTheta13 : 0 ≤ ϑ) (hR : 0 ≤ R)
-    (hE : Uniform2 E) (hi : Indep E Z) (hx : ∀ i, InFixedPolar (x i) ∧ Invariant2 E (x i) ∧ dist (indexedWittVariables i) (x i) ≤ τ) (hz : ∀ i, Invariant2 Z (z i))
-    (hA : ∀ i, norm2 (indexedWittVariables i ⊞₂ z i) ≤ A) (h : L.IsStrictMinimizer ν ϑ (fun i => indexedWittVariables i ⊞₂ z i) ξ) (hξ : IsBoundedBy ξ R) {N : ℕ}
+theorem exists_unperturbed_penalizedEnergy_le [Fintype Γ] (L : EvaluationTransfer W.M W.mass) {ι : Type} [Fintype ι] [Nonempty ι] {ν : ι → K}
+    {ϑ π R A τ κ ε : ℝ} {x perturbation z : ι → W.M.F} {ξ : Filtration2 L.S} (hν : HasBoundedFibers ν π) (hπ : 0 ≤ π) (hTheta13 : 0 ≤ ϑ) (hR : 0 ≤ R)
+    (hE : Uniform2 E) (hi : Indep E Z) (hx : ∀ i, InFixedPolar (x i) ∧ Invariant2 E (x i) ∧ dist (perturbation i) (x i) ≤ τ) (hz : ∀ i, Invariant2 Z (z i))
+    (hA : ∀ i, norm2 (perturbation i ⊞₂ z i) ≤ A) (h : L.IsQuadraticGrowthMinimizer ν ϑ (fun i => perturbation i ⊞₂ z i) ξ) (hξ : IsBoundedBy ξ R) {N : ℕ}
     (hN : 0 < N) (hKappaNonneg3 : 0 ≤ κ) (hκ : (A + τ) ^ 2 / N ≤ κ ^ 2) (hε₀ : 0 ≤ ε)
     (hε : 4 * π * N ^ 2 * R * (L.totalDegree2 ξ).toReal ≤ ε ^ 2) : ∃ ζ, L.totalDegree2 ζ ≠ ∞ ∧
-      L.penalizedEnergy ν ϑ z ζ ≤ L.penalizedEnergy ν ϑ (fun i => indexedWittVariables i ⊞₂ z i) ξ + A * (τ + κ + ε) + (τ + κ + ε) ^ 2 / 2 := by
-  obtain ⟨weightedWittMinor, g, rfl, hGSpec⟩ := exists_shift_sequence_of_indep hE hi
+      L.penalizedEnergy ν ϑ z ζ ≤ L.penalizedEnergy ν ϑ (fun i => perturbation i ⊞₂ z i) ξ + A * (τ + κ + ε) + (τ + κ + ε) ^ 2 / 2 := by
+  obtain ⟨copies, g, rfl, hGSpec⟩ := exists_independent_copies_over hE hi
   choose Ψ ev dg range _ using fun l => exists_lifted_group_action L (g l)
-  obtain ⟨fin, hMeasureLe, fib⟩ := box_average_height_and_eval_error_le (u := fun l => Ψ l ξ) hν hπ hR (fun l => ⟨range l ξ R hξ,
+  obtain ⟨fin, hDegreeLe, fib⟩ := box_average_height_and_eval_error_le (u := fun l => Ψ l ξ) hν hπ hR (fun l => ⟨range l ξ R hξ,
     ne_top_of_le_ne_top h.1 (dg l ξ), ENNReal.toReal_mono h.1 (dg l ξ)⟩) hN hε₀ hε
   have hτ : 0 ≤ τ := dist_nonneg.trans (hx (Classical.arbitrary ι)).2.2
-  have hShiftDistLeTau : ∀ i, dist (x i ⊞₂ z i) (indexedWittVariables i ⊞₂ z i) ≤ τ := fun i =>
-    (dist_box_eq_of_compatible _ _ _ _).trans (by simpa [dist_comm] using (hx i).2.2)
+  have hShiftDistLeTau : ∀ i, dist (x i ⊞₂ z i) (perturbation i ⊞₂ z i) ≤ τ := fun i =>
+    (dist_box_le_add_dist _ _ _ _).trans (by simpa [dist_comm] using (hx i).2.2)
   refine ⟨_, fin, ?_⟩
-  have hAverageBound : importedHeightGapProof L ν z (boxAverage (fun l => Ψ l ξ) N) ≤ importedHeightGapProof L ν (fun i => indexedWittVariables i ⊞₂ z i) ξ + (τ + κ + ε) := by
+  have hAverageBound : evalResidual L ν z (boxAverage (fun l => Ψ l ξ) N) ≤ evalResidual L ν (fun i => perturbation i ⊞₂ z i) ξ + (τ + κ + ε) := by
     refine (root_mean_square_le_with_error (add_nonneg hτ hKappaNonneg3) (fun _ => dist_nonneg) fun i => ?_).trans
       (add_le_add_right (add_le_add_right fib _) _)
-    have long : norm2 (x i ⊞₂ z i) ≤ A + τ := by linarith [norm_le_dist_add_norm (x i ⊞₂ z i) (indexedWittVariables i ⊞₂ z i), hShiftDistLeTau i, hA i]
+    have long : norm2 (x i ⊞₂ z i) ≤ A + τ := by linarith [norm_le_dist_add_norm (x i ⊞₂ z i) (perturbation i ⊞₂ z i), hShiftDistLeTau i, hA i]
     have hAverageDistLeKappa : dist (boxAverage (fun l => g l • (x i ⊞₂ z i)) N) (z i) ≤ κ := by
       refine (abs_le_of_sq_le_sq' ((independent_average_dist_sq_le hGSpec hi (hx i).1 (hx i).2.1 (hz i) hN).trans (le_trans ?_ hκ)) hKappaNonneg3).2
       gcongr
       exact normOf_nonneg _
-    have hReduction7 : dist (boxAverage (fun l => g l • (x i ⊞₂ z i)) N) (boxAverage (fun l => L.evalAt (ν i) (Ψ l ξ)) N) ≤
-        τ + dist (indexedWittVariables i ⊞₂ z i) (L.evalAt (ν i) ξ) := dist_box_average_le _ _ _ (by positivity) fun l _ => by
+    have hAvgEvalDistLe : dist (boxAverage (fun l => g l • (x i ⊞₂ z i)) N) (boxAverage (fun l => L.evalAt (ν i) (Ψ l ξ)) N) ≤
+        τ + dist (perturbation i ⊞₂ z i) (L.evalAt (ν i) ξ) := dist_box_average_le _ _ _ (by positivity) fun l _ => by
       rw [ev, _root_.dist_smul]
-      linarith [dist_triangle (x i ⊞₂ z i) (indexedWittVariables i ⊞₂ z i) (L.evalAt (ν i) ξ), hShiftDistLeTau i]
+      linarith [dist_triangle (x i ⊞₂ z i) (perturbation i ⊞₂ z i) (L.evalAt (ν i) ξ), hShiftDistLeTau i]
     beta_reduce
     linarith [dist_triangle4_left (boxAverage (fun l => g l • (x i ⊞₂ z i)) N) (boxAverage (fun l => L.evalAt (ν i) (Ψ l ξ)) N) (z i)
       (L.evalAt (ν i) (boxAverage (fun l => Ψ l ξ) N)), dist_comm (L.evalAt (ν i) (boxAverage (fun l => Ψ l ξ) N))
       (boxAverage (fun l => L.evalAt (ν i) (Ψ l ξ)) N)]
   have sq := pow_le_pow_left₀ (root_mean_square_nonneg _) hAverageBound 2
   have cross := mul_le_mul_of_nonneg_right (minimizer_residual_and_height_le h hTheta13 hA).1 (show 0 ≤ τ + κ + ε by positivity)
-  have hScaledMeasureLe := mul_le_mul_of_nonneg_left hMeasureLe hTheta13
+  have hScaledDegreeLe := mul_le_mul_of_nonneg_left hDegreeLe hTheta13
   rw [objective_eq_sq_div_two_add_penalty, objective_eq_sq_div_two_add_penalty]
   linarith
 

@@ -1,7 +1,7 @@
 /- Reading edition
-Integrates a lower semicontinuous lattice cost along filtration steps and proves lower
-semicontinuity, monotonicity under truncation and finite-range approximation without
-increasing cost.
+Defines filtrationCost by integrating ε along a filtration. If ε is lower
+semicontinuous and vanishes at ⊥ and ⊤, Fatou’s lemma gives lower semicontinuity of
+the cost, and shifted grids yield finite-range approximations without increasing it.
 -/
 
 module
@@ -23,7 +23,7 @@ structure IsAdmissibleCost (ε : L → ℝ≥0∞) : Prop where
   top : ε ⊤ = 0
   hLowerSemicont : @LowerSemicontinuous L _ (ValuedLattice.toMetricSpace2 (L := L)).toUniformSpace.toTopologicalSpace _ ε
 
-def UpperStack (ε : L → ℝ≥0∞) (x : Filtration2 L) : ℝ≥0∞ := ∫⁻ a, ε (x.step a)
+def filtrationCost (ε : L → ℝ≥0∞) (x : Filtration2 L) : ℝ≥0∞ := ∫⁻ a, ε (x.step a)
 
 variable {ε : L → ℝ≥0∞}
 
@@ -88,21 +88,21 @@ theorem measurable_cost_step (x : Filtration2 L) : Measurable fun a => ε (x.ste
   · rw [ValuedLattice.valDist_of_le (x.anti e), abs_sub_comm, abs_of_nonneg (sub_nonneg.2 (anti e))]
   · rw [ValuedLattice.valDist_comm, ValuedLattice.valDist_of_le (x.anti e), abs_of_nonneg (sub_nonneg.2 (anti e))]
 
-theorem lowerSemicontinuous_filtration_cost : LowerSemicontinuous (UpperStack ε : Filtration2 L → ℝ≥0∞) := by
+theorem lowerSemicontinuous_filtration_cost : LowerSemicontinuous (filtrationCost ε : Filtration2 L → ℝ≥0∞) := by
   refine lowerSemicontinuous_iff_isClosed_preimage.2 fun c => IsSeqClosed.isClosed fun x y hx lim => ?_
   obtain ⟨k, -, ae⟩ := exists_subseq_step_dist_tendsto_zero lim
-  calc UpperStack ε y ≤ ∫⁻ a, liminf (fun n => ε ((x (k n)).step a)) atTop :=
+  calc filtrationCost ε y ≤ ∫⁻ a, liminf (fun n => ε ((x (k n)).step a)) atTop :=
         lintegral_mono_ae (ae.mono fun a ha => h.le_liminf_of_dist_tendsto_zero ha)
-    _ ≤ liminf (fun n => UpperStack ε (x (k n))) atTop := lintegral_liminf_le fun n => h.measurable_cost_step _
+    _ ≤ liminf (fun n => filtrationCost ε (x (k n))) atTop := lintegral_liminf_le fun n => h.measurable_cost_step _
     _ ≤ c := liminf_le_of_frequently_le' (.of_forall fun n => hx (k n))
 
-theorem filtration_cost_truncate_le (A : ℝ≥0) (x : Filtration2 L) : UpperStack ε (truncate2 A x) ≤ UpperStack ε x := lintegral_mono fun a => by
+theorem filtration_cost_truncate_le (A : ℝ≥0) (x : Filtration2 L) : filtrationCost ε (truncate2 A x) ≤ filtrationCost ε x := lintegral_mono fun a => by
   simp only [step_truncate]
   split_ifs <;> simp [h.bot, h.top]
 
 theorem exists_finite_range_approx_cost_le (x : Filtration2 L) {η : ℝ} (hη : 0 < η) :
     ∃ y : Filtration2 L, (range y.step).Finite ∧ (∀ a, y.step a = ⊤ ∨ y.step a = ⊥ ∨ ∃ b, y.step a = x.step b) ∧
-      dist x y < η ∧ UpperStack ε y ≤ UpperStack ε x := by
+      dist x y < η ∧ filtrationCost ε y ≤ filtrationCost ε x := by
   obtain ⟨n, hn⟩ := ((tendsto_dist_truncate x).eventually_lt_const (half_pos hη)).exists
   have hm : 0 < √(mass2 L) + 1 := by positivity
   have hδ : 0 < η / 2 / (√(mass2 L) + 1) := by positivity

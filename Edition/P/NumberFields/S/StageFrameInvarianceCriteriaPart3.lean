@@ -9,7 +9,7 @@ open Filter Topology
 open scoped NNReal
 noncomputable section
 namespace ArithmeticCore.NumberFields.CMFieldProperties2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.E.UniformDimensionBounds ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.E.UniformDimensionBounds ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (ResidueClosureModel)
 
 section JetIndex

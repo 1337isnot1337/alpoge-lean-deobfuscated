@@ -11,7 +11,7 @@ noncomputable section
 namespace MixedShimura3
 open PureShimura2 PureShimura2.L MixedDatum Siegel2.F SpecialPointSystem MvPolynomial Module
 open Siegel2 (Orthogonal2)
-open MixedShimura2 (FrobeniusData.mono FrobeniusData.conj2)
+open MixedShimura2 (EventuallyOnPositiveMultiples.mono EventuallyOnPositiveMultiples.conj2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 theorem exists_algebraic_fixing {t : Set ℂ} (ht : t.Finite) (h : t ⊆ AlgNumbers) : ∃ ζ : ℂ, IsAlgebraic ℚ ζ ∧ ∀ σ : ℂ ≃+* ℂ, σ ζ = ζ → ∀ a ∈ t, σ a = a := by
@@ -106,7 +106,7 @@ set_option maxHeartbeats 800000 in
 theorem input_of_height_bound (exists_iterated_contraction : LinearGroup.BoundedSymplecticDiagonalization) (consequence_of_common_and_shared : FinitenessEstimates.BoundedInvariantProjector) : SpecialLiftAssembly := by
   classical
   intro hSigmaCondition trace_mul_neg gatherAt l1 hFinite39 hPointComparison al mk sl S g
-  refine FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (al g) (mk S g)) (FrobeniusData.conj2 (sl S g) (FrobeniusData.conj2 (a.b.frobBase g) (a.b.frobStep g)))) ?_
+  refine EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (al g) (mk S g)) (EventuallyOnPositiveMultiples.conj2 (sl S g) (EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (a.b.frobStep g)))) ?_
   rintro M M0 ⟨⟨al, mk⟩, sl, ⟨c₀, 𝒯, hg⟩, am⟩ h3 f b
   have bs := fun D => (S.C D).base M M0 h3
   have L := (l1 g b.r b.B).2

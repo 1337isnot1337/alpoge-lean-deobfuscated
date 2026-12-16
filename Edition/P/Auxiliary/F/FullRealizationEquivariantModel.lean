@@ -21,7 +21,7 @@ universe u
 namespace Full2
 variable (Z : Full2)
 
-theorem chain_of_normal : GaussianStepIntersections PartitionPath.IsAdapted2 Z.F := by
+theorem chain_of_normal : GaussianStepIntersections PartitionPath.IsFinitelyAdapted Z.F := by
   intro I x x' hx hx' hc p q r hp hpq hq a b
   obtain ⟨p', q', r', h⟩ := Z.normal x x' hx hx'
   obtain ⟨h₁, h₂, h₃⟩ := Filtration2.norm_gram_of_gaussianQuadrant (x := Z.F x) (y := Z.F x') h
@@ -31,13 +31,13 @@ theorem chain_of_normal : GaussianStepIntersections PartitionPath.IsAdapted2 Z.F
   rw [(Z.rep.state_comparison_of_same_subset chainClosure_reachable Z.model hx').2, hc.2.1.norm_sq_eq_pairing] at h₃ e
   exact (h a b).trans (gaussianQuadrant_congr_cov (by linarith) (by linarith) (by linarith) a b)
 theorem power2 {m : ℕ} (c : DisjointCopySystem m) {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℚ)
-    (x : κ → Fin m → PartitionPath CoordSlot) (a : κ → ℝ) (h : ∀ i j, (x i j).Adapted2 (c.I j)) :
+    (x : κ → Fin m → PartitionPath CoordSlot) (a : κ → ℝ) (h : ∀ i j, (x i j).AdaptedTo (c.I j)) :
     FiniteRankModel.size2 (M := Z.M) (⨆ i, SubmoduleModel.Sub.mapVector (fun r => v r i) ((Z.F (c.pow (x i))).step (a i))) =
       FiniteRankModel.size2 (M := Z.M) (⨆ i, SubmoduleModel.Sub.mapVector (fun r => v r i)
         ((Z.F (PartitionPath.listSum2 (List.ofFn (x i)))).step (a i))) := by
   classical
-  let y : Option κ → Fin m → PartitionPath CoordSlot := fun o => o.elim (fun _ => PartitionPath.topPath) x
-  have hy : ∀ o j, (y o j).Adapted2 (c.I j) := fun o j =>
+  let y : Option κ → Fin m → PartitionPath CoordSlot := fun o => o.elim (fun _ => PartitionPath.zeroPath) x
+  have hy : ∀ o j, (y o j).AdaptedTo (c.I j) := fun o j =>
     match o with | none => PartitionPath.topPath_adapted | some i => h i j
   have key := Z.rep.dim_eq_of_functional_eq chainClosure_reachable Z.model (fun o => PartitionPath.listSum2 (List.ofFn (y o)))
     (fun o => c.pow (y o)) (fun o => (c.finite_support_pow_and_list_sum (hy o)).2) (fun o => (c.finite_support_pow_and_list_sum (hy o)).1)

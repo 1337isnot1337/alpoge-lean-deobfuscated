@@ -11,13 +11,13 @@ import P.Arithmetic.L.LevelLiftingByDisjointRenaming
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 namespace MainTheorem2
 
 theorem activeKeysBounded_smul {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) {y : A.M.F} (hy : S.ActiveKeysBounded y) (g : finiteRenamingGroup) :
     S.ActiveKeysBounded (g • y) :=
-  ⟨hy.1.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hy.2.1 g, (A.D_modularAction g hy.1).trans_le hy.2.2⟩
+  ⟨hy.1.modularAction g, FiltrationApproximation.isIntegerStep_actOn hy.2.1 g, (A.D_modularAction g hy.1).trans_le hy.2.2⟩
 
 end MainTheorem2
 
@@ -26,14 +26,14 @@ theorem level_step_lifting : LevelStepLiftingReduction2 := by
   classical
   intro hM hT hSumHeight A n S I y δ e m hSetAux hTranslate
   have hK := hM S
-  have hReduceSmul : ∀ (P : A.pairConsistencyIndicator) (k : finiteRenamingGroup), A.restrictValue P (k • y) = k • A.restrictValue P y := fun P k => A.reduce_action P k y
+  have hReduceSmul : ∀ (P : A.pairConsistencyIndicator) (k : finiteRenamingGroup), A.reduceFiltration P (k • y) = k • A.reduceFiltration P y := fun P k => A.reduce_action P k y
   refine ⟨?_, fun candidate h => ?_⟩
   · obtain ⟨exceptionalSet, hB1, h1⟩ := hTranslate
     obtain ⟨N₀, hN₀⟩ := ArithmeticCore.E.HasBoundedFibers.isWindowWeight.LevelStepLifting.embedInterval S.W (fun P J => P ∉ exceptionalSet →
         ∃ (Γ : Type) (V : SampleDomain → Γ) (w : (A.upper_companion P).M.F), DependsOn V (J : Set CoordSlot) ∧
         Indep V (PrimeCoordinates.restrictTo I) ∧
         (∀ h : finiteRenamingGroup, rename2 h V = V → h • w = w) ∧ (∀ g : finiteRenamingGroup, Indep (rename2 g V) V → dist w (g • w) ≤ δ) ∧
-        dist (A.restrictValue P y) w ≤ e)
+        dist (A.reduceFiltration P y) w ≤ e)
       (fun P J J' hIndexJ hq hP => by
         obtain ⟨Γ, V, w, hE, hCommute13⟩ := hq hP
         exact ⟨Γ, V, w, ArithmeticCore.E.HasBoundedFibers.isWindowWeight.LevelStepLifting.dependsOn_finset_mono hE hIndexJ, hCommute13⟩)
@@ -59,7 +59,7 @@ theorem level_step_lifting : LevelStepLiftingReduction2 := by
     have hLocalWitnesses : S.ForMostGoodPrimes m fun P => ∃ (Γ : Type) (V : SampleDomain → Γ) (w : (A.upper_companion P).M.F),
         DependsOn V (N₀ : Set CoordSlot) ∧ Indep V (PrimeCoordinates.restrictTo I) ∧
         (∀ h : finiteRenamingGroup, rename2 h V = V → h • w = w) ∧
-        (∀ g : finiteRenamingGroup, Indep (rename2 g V) V → dist w (g • w) ≤ δ) ∧ dist (A.restrictValue P y) w ≤ e :=
+        (∀ g : finiteRenamingGroup, Indep (rename2 g V) V → dist w (g • w) ≤ δ) ∧ dist (A.reduceFiltration P y) w ≤ e :=
       ⟨exceptionalSet, hB1, fun P hP hNotMem31 => hN₀ P hP hNotMem31⟩
     refine hK.mono (hK.and hLocalWitnesses hFixed54) le_rfl fun Q _ hQ => ?_
     obtain ⟨⟨Γ, V, w, hVCondition, hRecurrence5, hfix, hDistinct8, hdist⟩, -, h2b, -⟩ := hQ
@@ -80,9 +80,9 @@ theorem level_step_lifting : LevelStepLiftingReduction2 := by
         exact hc
       calc h • (w ⊞₂ g • w) = h • w ⊞₂ h • (g • w) := EquivariantModel.actOn_add (A.upper_companion Q) h w (g • w)
         _ = w ⊞₂ g • w := by rw [hw, hFixSmul]
-    · have hAddDistBound := MetricCone.dist_box_eq_of_compatible (A.restrictValue Q y) (g • A.restrictValue Q y) w (g • w)
-      have b1 := _root_.dist_smul g (A.restrictValue Q y) w
-      have hDistTriangle := dist_triangle (A.restrictValue Q (y ⊞₂ g • y)) (A.restrictValue Q y ⊞₂ g • A.restrictValue Q y) (w ⊞₂ g • w)
+    · have hAddDistBound := MetricCone.dist_box_le_add_dist (A.reduceFiltration Q y) (g • A.reduceFiltration Q y) w (g • w)
+      have b1 := _root_.dist_smul g (A.reduceFiltration Q y) w
+      have hDistTriangle := dist_triangle (A.reduceFiltration Q (y ⊞₂ g • y)) (A.reduceFiltration Q y ⊞₂ g • A.reduceFiltration Q y) (w ⊞₂ g • w)
       linarith
   ·
     obtain ⟨-, -, hFixed54⟩ := hT S y (h • y) hSetAux (activeKeysBounded_smul S hSetAux h)
@@ -90,9 +90,9 @@ theorem level_step_lifting : LevelStepLiftingReduction2 := by
       hK.exists_of_lt_card (hK.and hTranslate hFixed54) candidate
     rw [hReduceSmul P h] at hPointCondition
     have hx := (hSumHeight (A.upper_companion P) V x δ hRecurrence5.1 hfix hDistinct8).1 h
-    have a1 := dist_triangle4 (A.restrictValue P y) x (h • x) (h • A.restrictValue P y)
-    have b1 := _root_.dist_smul h x (A.restrictValue P y)
-    have hDistSymm := dist_comm x (A.restrictValue P y)
+    have a1 := dist_triangle4 (A.reduceFiltration P y) x (h • x) (h • A.reduceFiltration P y)
+    have b1 := _root_.dist_smul h x (A.reduceFiltration P y)
+    have hDistSymm := dist_comm x (A.reduceFiltration P y)
     linarith
 
 end ArithmeticCore.NumberFields.SlopeEstimates

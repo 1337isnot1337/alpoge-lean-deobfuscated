@@ -31,12 +31,12 @@ variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : �
 
 def HasFrameApproximation (𝒥 : CombinationSystem W n η Λ) : Prop :=
   Λ.Nonempty → (∀ l ∈ Λ, joinShiftedUnit η l ⊆ admissibleWindow p) → ∀ lam : ℝ≥0, (∀ l ∈ Λ, upperWindow η l ≤ lam) →
-    ∃ ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n,
-    EffectiveMixedShimuraModelForm.PrimePowerCombinationLaws ζ (intervalFirstMomentSum η Λ) (intervalLengthSum η Λ) lam ∧ IsAdmissibleZeta ζ (intervalFirstMomentSum η Λ) ∧
+    ∃ ζ : GrowthScaleModels.PrimePowerCombination W n,
+    GrowthScaleModels.PrimePowerCombinationLaws ζ (intervalFirstMomentSum η Λ) (intervalLengthSum η Λ) lam ∧ IsAdmissibleZeta ζ (intervalFirstMomentSum η Λ) ∧
     ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n))
       (a : σ × Fin n → ℝ≥0),
       Uniform2 (fun ω α => E α ω) →
-      dist (ζ E a) (EffectiveMixedShimuraModelForm.schemeTensor 𝒥 E a) ^ 2 ≤
+      dist (ζ E a) (GrowthScaleModels.schemeTensor 𝒥 E a) ^ 2 ≤
         n * (∑ q, (a q : ℝ)) ^ 2 * ((η * lam) ^ 2 * (Λ.card * dyadicScale η))
 
 theorem exists_lifted_interval_model [W.IsDense] {D : WeightedSupportSystem W} {l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l)
@@ -94,7 +94,7 @@ private theorem HasFrameApproximation.transfer_along_core_comb (c : Core W) {�
   intro hNonzero hI lam hl
   obtain ⟨ζ, hz, hx, hd⟩ := h hNonzero hI lam hl
   refine ⟨pushforwardFrame c ζ, frame_laws_pushforward c hz, IsAdmissibleZeta.shiftIncrement c hx, fun E a hE => ?_⟩
-  rw [EffectiveMixedShimuraModelForm.schemeTensor, e]
+  rw [GrowthScaleModels.schemeTensor, e]
   exact (c.isometry_pushforward.dist_eq _ _).symm ▸ hd E a hE
 
 open Classical in

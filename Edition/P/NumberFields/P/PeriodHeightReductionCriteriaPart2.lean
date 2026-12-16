@@ -137,7 +137,7 @@ def auxiliaryPlaceSumReduction : Prop := AuxiliaryTower.selectedPlaceHeightBound
 def towerBoundedRelationReduction : Prop := heightScaleProperties → WittConstruction.FamilyEliminationBounds → AuxiliaryTower.Auxiliary11 → AuxiliaryTower.selectedPlaceHeightBound →
   (RepresentationRelationsHold fun _ => True) → towerBoundedRelationCriterion
 def ModelReductionStep : Prop := heightScaleProperties → AuxiliaryTower.uniformTowerWittPolynomialStatement → towerBoundedRelationCriterion → AuxiliaryTower.boundedTowerDataFiniteStatement → AuxiliaryTowerChoice → SmallAuxPolynomialOfPlaceLogJacobianSum
-def TransferPerDegreeGate : Prop := heightScaleProperties → Derivations2.HasGaussianFiltrationModel → SmallAuxPolynomialOfPlaceLogJacobianSum → TransferCertificate
+def TransferPerDegreeGate : Prop := heightScaleProperties → Derivations2.HasDerivationFrameModel → SmallAuxPolynomialOfPlaceLogJacobianSum → TransferCertificate
 def SmallRelationFromTransfer : Prop := heightScaleProperties → SmallHeight.GeneratedFieldHeightBound → SmallHeight.HeightProductStatement → SmallHeight.numberFieldTransferStatement →
   JacobianContractionBound → TransferCertificate → SmallHeightPolynomialRelation
 def PrimeExclusionFromSmallRelation : Prop := heightScaleProperties → SmallHeight.OpenLocusPointLifting → SmallHeight.OpenLocusAlgebraicityTransfer →

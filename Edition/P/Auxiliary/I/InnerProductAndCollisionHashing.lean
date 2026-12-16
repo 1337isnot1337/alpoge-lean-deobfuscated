@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs inner product and count threshold circuits, bounds the number of maps with many
-collisions on a set, and derives a small hash family halving collisions for the local
-pairing result.
+Builds inner product and count threshold circuits, bounds maps with many collisions
+on A, finds i + 4 hashes into Fin (256 * a) halving collisions on subsets of size ≤
+a when card J ≤ 2 ^ i * a and 0 < a, and proves HasSparseInjectiveRouting.
 -/
 
 module
@@ -37,7 +37,7 @@ lemma inner_product_circuit (S : Finset J) : ∀ {ι : Type} {a b : (ι → F) �
 lemma count_threshold_circuit (S : Finset J) : ∀ {ι : Type} {a : (ι → F) → J → F} {o o' : (ι → F) → F}, (∀ j, DependsOnOneCoord (a · j)) → DependsOnOneCoord o →
     DependsOnOneCoord o' → hasSizeBound (258 * #S + 1) fun x => indicator2 (o x = indicator2 (1 ≤ #{j ∈ S | a x j = 1}) ∧ o' x = indicator2 (2 ≤ #{j ∈ S | a x j = 1})) := by
   induction S using Finset.induction_on with
-  | empty => exact fun _ h h' => congr_fun2 (atom_relation h h' h fun u v _ => u = 0 ∧ v = 0) fun x => by simp
+  | empty => exact fun _ h h' => hasSizeBound_of_pointwise_eq (atom_relation h h' h fun u v _ => u = 0 ∧ v = 0) fun x => by simp
   | insert j S k ih =>
     intro ι a o o' ha ho ho'
     refine of_size_le (elim_unique_witness (indicator_and (ih (fun j => (ha j).reindex2 .inl) (.coord3 (.inr false)) (.coord3 (.inr true)))
@@ -71,17 +71,17 @@ lemma card_many_collisions_le (A : Finset J) (u : ℕ) :
     obtain ⟨a, a1, a2⟩ := mem_image.1 (hImageREq ▸ mem_image_of_mem g (sdiff_subset (hBSubsetDiff k)))
     exact ⟨a, filter_subset _ _ (r1 a1), fun q => (mem_sdiff.1 (hBSubsetDiff q)).2 a1, a2⟩
   · rw [← Fintype.card_coe]
-    choose f f1 f2 hCombined3 using fun (g : ({g | ∀ b ∈ B, ∃ a ∈ A, a ∉ B ∧ g a = g b} : Finset (J → P))) (b : B) =>
+    choose f f1 f2 hCollisionEq using fun (g : ({g | ∀ b ∈ B, ∃ a ∈ A, a ∉ B ∧ g a = g b} : Finset (J → P))) (b : B) =>
       (mem_filter.1 g.2).2 b b.2
     refine (Fintype.card_le_of_injective (fun g => (fun b => (⟨f g b, f1 g b⟩ : A), fun j : {j // j ∉ B} => g.1 j))
       fun g g' e => Subtype.ext (funext fun j => ?_)).trans (by simp [(mem_powersetCard.1 h).2])
     have e2 := fun j k => congrFun (congrArg Prod.snd e) ⟨j, k⟩
     by_cases k : j ∈ B
-    · exact (hCombined3 g ⟨j, k⟩).symm.trans ((e2 _ (f2 g _)).trans ((congrArg (fun a : A => g'.1 a)
-        (congrFun (congrArg Prod.fst e) ⟨j, k⟩)).trans (hCombined3 ..)))
+    · exact (hCollisionEq g ⟨j, k⟩).symm.trans ((e2 _ (f2 g _)).trans ((congrArg (fun a : A => g'.1 a)
+        (congrFun (congrArg Prod.fst e) ⟨j, k⟩)).trans (hCollisionEq ..)))
     · exact e2 j k
 
-lemma exists_hash_family {i a : ℕ} (a0 : 0 < a) (hIndexJ : card J ≤ 2 ^ i * a) : ∃ g : Fin (i + 4) → J → Fin (256 * a),
+lemma exists_hash_family {i a : ℕ} (a0 : 0 < a) (hCardJLe : card J ≤ 2 ^ i * a) : ∃ g : Fin (i + 4) → J → Fin (256 * a),
     ∀ A : Finset J, #A ≤ a → ∃ r, 2 * #(nontrivialFiberMembers (g r) A) ≤ #A := by
   by_contra h
   push Not at h
@@ -113,7 +113,7 @@ lemma exists_hash_family {i a : ℕ} (a0 : 0 < a) (hIndexJ : card J ≤ 2 ^ i * 
     refine le_trans ?_ (mul_le_mul_of_nonneg_left (this.trans (pow_le_pow_left₀ (by positivity) Real.exp_one_lt_three.le _))
       (by positivity))
     rw [mul_div_assoc', ← mul_pow]; gcongr ?_ ^ _ / _
-    rify at hIndexJ; push_cast; rw [← hρ]; nlinarith
+    rify at hCardJLe; push_cast; rw [← hρ]; nlinarith
   obtain ⟨u, hu⟩ : ∃ u, s / 4 + 1 = u := ⟨_, rfl⟩
   have c2 : (2:ℝ) ^ (s + 1) * ((s + 1) ^ u * (256 * a) ^ (card J - u)) ≤ (1 / 2) ^ (s + 1) * ρ ^ u * (256 * a) ^ card J := by
     have : (2:ℝ) ^ (s + 1) ≤ (1 / 2) ^ (s + 1) * 256 ^ u := by
@@ -131,13 +131,13 @@ lemma exists_hash_family {i a : ℕ} (a0 : 0 < a) (hIndexJ : card J ≤ 2 ^ i * 
   refine (mul_le_mul (pow_le_pow_left₀ (b := 1 / 2) (by norm_num) (by norm_num) s) (show 3 / 16 ≤ (1 / 4 : ℝ) by norm_num)
     (by norm_num) (by positivity)).trans (by norm_num)
 
-theorem localPairing : HasSparseInjectiveRouting := by
-  refine ⟨10 ^ 4, fun J Kv _ _ i a k hIndexJ ha => ?_⟩
+theorem hasSparseInjectiveRouting : HasSparseInjectiveRouting := by
+  refine ⟨10 ^ 4, fun J Kv _ _ i a k hCardJLe ha => ?_⟩
   rcases isEmpty_or_nonempty J with _ | _
   · exact ⟨Empty, inferInstance, fun _ => isEmptyElim, by simp, fun _ _ j => isEmptyElim j,
-      congr_fun2 representable_one fun x => by simp [wt]⟩
-  have a0 : 0 < a := Nat.pos_of_mul_pos_left (Fintype.card_pos.trans_le hIndexJ)
-  obtain ⟨g, hg⟩ := exists_hash_family a0 hIndexJ
+      hasSizeBound_of_pointwise_eq representable_one fun x => by simp [wt]⟩
+  have a0 : 0 < a := Nat.pos_of_mul_pos_left (Fintype.card_pos.trans_le hCardJLe)
+  obtain ⟨g, hg⟩ := exists_hash_family a0 hCardJLe
   obtain ⟨D, hD⟩ : ∃ D, i + 4 = D + 1 := ⟨i + 3, rfl⟩
   revert g; rw [hD]; intro g hg
   let G := fun t => g (Fin.ofNat _ t)
@@ -182,9 +182,9 @@ theorem localPairing : HasSparseInjectiveRouting := by
   have fib : ∀ (c : ℕ) (f : J → Fin (256 * a)), ∑ p, (c * #{j | f j = p} + 1) = c * card J + 256 * a := fun c f => by
     rw [sum_add_distrib, ← mul_sum, ← card_eq_sum_card_fiberwise (by simp)]; simp
   have all : ∀ {ι J : Type} [Fintype J] {s : J → ℕ} {p : J → (ι → F) → Prop}, (∀ j, hasSizeBound (s j) fun x => indicator2 (p j x)) →
-      hasSizeBound (∑ j, s j) fun x => indicator2 (∀ j, p j x) := fun h => congr_fun2 (hasSizeBound.prod_sum_size h) fun x => (prod_boolIndicator _).symm
+      hasSizeBound (∑ j, s j) fun x => indicator2 (∀ j, p j x) := fun h => hasSizeBound_of_pointwise_eq (hasSizeBound.prod_sum_size h) fun x => (prod_boolIndicator _).symm
   refine of_size_le (elim_unique_witness (B := B) (indicator_and (indicator_and (circuit_count_le (w := k + i) (n := a) (fun j => DependsOnOneCoord.coord3 (.inl (.inl j)))
-    (hIndexJ.trans_lt (by rw [pow_succ, pow_add]; nlinarith [Nat.two_pow_pos i, Nat.two_pow_pos k]))
+    (hCardJLe.trans_lt (by rw [pow_succ, pow_add]; nlinarith [Nat.two_pow_pos i, Nat.two_pow_pos k]))
     (ha.trans_lt (Nat.pow_lt_pow_right one_lt_two (by omega)))) (indicator_forall fun t : Fin T => indicator_and (of_size_le (all fun p =>
       count_threshold_circuit {j | G t j = p} (a := fun x => al x t.castSucc) (fun _ => .coord3 _) (.coord3 (.inr (.inl (.inr (t, p, false)))))
       (.coord3 (.inr (.inl (.inr (t, p, true)))))) (fib ..).le) (indicator_forall fun j => atom_relation (f := (al · t.succ j))
@@ -202,9 +202,9 @@ theorem localPairing : HasSparseInjectiveRouting := by
     simp only [B, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool, card_univ, sum_const, smul_eq_mul, ← hT]
     generalize 2 ^ i * a = n at *
     refine le_trans (b := (D + 1) * (2000 * n * (card Kv + k + i + 1))) ?_ (by rw [← hD]; nlinarith [(n * (card Kv + k + i + 1)).zero_le])
-    have h1 := Nat.mul_le_mul_left ((D + 1) * (k + 1)) hIndexJ; have h2 := Nat.mul_le_mul_left ((D + 1) * (k + 1)) this
-    have h3 := Nat.mul_le_mul_left ((D + 1) * card Kv) hIndexJ; have h4 := Nat.mul_le_mul_left ((D + 1) * card Kv) this
-    have h5 := Nat.mul_le_mul_left (D + 1) hIndexJ
+    have h1 := Nat.mul_le_mul_left ((D + 1) * (k + 1)) hCardJLe; have h2 := Nat.mul_le_mul_left ((D + 1) * (k + 1)) this
+    have h3 := Nat.mul_le_mul_left ((D + 1) * card Kv) hCardJLe; have h4 := Nat.mul_le_mul_left ((D + 1) * card Kv) this
+    have h5 := Nat.mul_le_mul_left (D + 1) hCardJLe
     have hCardProductLe := Nat.mul_le_mul (show card J + 1 ≤ 2 * n by omega) (Nat.le_mul_of_pos_left (k + i + 1) D.succ_pos)
     linarith [((D + 1) * n * k).zero_le, ((D + 1) * n * i).zero_le, ((D + 1) * n * card Kv).zero_le, ((D + 1) * n).zero_le]
   simp only [prefixCount_card, Sum.elim_inl, Sum.elim_inr]
@@ -224,14 +224,14 @@ theorem localPairing : HasSparseInjectiveRouting := by
     · obtain ⟨l, m⟩ := hτ S j w q
       rw [sum_filter, Fintype.sum_eq_single ⟨_, hT ▸ l⟩ fun t n => by
         rcases (Fin.val_ne_iff.2 n).lt_or_gt with o | o <;> simp [m, o.le, o, o.not_ge, Nat.succ_le_iff]; exact fun _ => rfl]
-      simp [m, q, indicator_eq_one_eq_self]
+      simp [m, q, indicator_eq_ite]
     · rw [bool_indicator_of_false fun o => q o.1]
       exact sum_eq_zero fun t _ => mul_eq_zero_of_left (bool_indicator_of_false fun o => q (by simpa [hAZero] using hAAntitone S t.1.zero_le o)) _
   have hFiberSumEq : ∀ r p c, ∑ j with g r j = p, indicator2 (S j = 1 ∧ Fin.ofNat _ (τ S j) = r) * x (.inr (.inl j, c)) =
       ∑ j, indicator2 (S j = 1 ∧ (Fin.ofNat _ (τ S j), G (τ S j) j) = (r, p)) * x (.inr (.inl j, c)) := fun r p c => by
     rw [sum_filter]
     refine sum_congr rfl fun j _ => ?_
-    rw [← boole_mul, ← indicator_eq_one_eq_self, ← mul_assoc, indicator_mul]; congr 2; simp only [G, Prod.mk.injEq]; grind
+    rw [← boole_mul, ← indicator_eq_ite, ← mul_assoc, indicator_mul]; congr 2; simp only [G, Prod.mk.injEq]; grind
   simp only [hS']
   refine ⟨fun ⟨⟨_, h1⟩, h2, h3⟩ => ?_, fun ⟨h1, _, h3⟩ => ?_⟩
   · have b : ∀ t : Fin (T + 1), ∀ j, al (Sum.elim x u) t j = indicator2 (j ∈ A S t) := fun t => by

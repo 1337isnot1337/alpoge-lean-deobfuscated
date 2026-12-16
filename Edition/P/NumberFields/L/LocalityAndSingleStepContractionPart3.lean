@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 open ArithmeticCore.E.InfiniteDepthScaling (scaledCoordWeight map_mem2)
 open ArithmeticCore.E (IntegerObservable IsAdapted renameFamily2)
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 
 private theorem is_adapted_refl_zero2 {σ : Type} [Fintype σ] (Z : σ → IntegerObservable) : IsAdapted Z Z 0 := by
   simp [IsAdapted, PrimeCoordinates.prob]

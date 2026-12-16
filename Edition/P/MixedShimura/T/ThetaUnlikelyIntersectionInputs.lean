@@ -79,8 +79,8 @@ def hBOne : Prop := ∀ g r, (∀ T ∈ siegelBlockMatrices g r, (∀ (x : Sympl
   ∀ g₁ r₁ M, ∃ (π₁ : PreservesUpper (g₁ + g) (r₁ + r) M → PreservesUpper g₁ r₁ M) (π₂ : PreservesUpper (g₁ + g) (r₁ + r) M → PreservesUpper g r M),
     (∀ s ∈ siegelBlockMatrices g₁ r₁, ∀ T ∈ siegelBlockMatrices g r, ∀ k, co M (reindexedBlockDiagonal s T) k = co M s (π₁ k) * co M T (π₂ k)) ∧
     ∀ k₁ k₂, k₁.1 = none ∨ k₂.1 = none → ∃ k, π₁ k = k₁ ∧ π₂ k = k₂
-def DuplicationModelHeightLowerBound : Prop := ∀ g (c : ℝ), 0 < c → FrobeniusData fun M => ThetaValuesTwoSidedBound g M c
-def unipotentGrowth : Prop := ∀ g, FrobeniusData fun M => ∃ c 𝒯, Good g M c 𝒯
+def DuplicationModelHeightLowerBound : Prop := ∀ g (c : ℝ), 0 < c → EventuallyOnPositiveMultiples fun M => ThetaValuesTwoSidedBound g M c
+def unipotentGrowth : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ c 𝒯, Good g M c 𝒯
 def ThetaTransformationLaw : Prop := ∀ g (γ : SubFamily g), ∃ e : SymplecticIndex g → ℤ, (CongruentMod 2 γ.1 1 → e = 0) ∧ ∀ τ ∈ siegelProof g, ∃ s : ℂ, s ≠ 0 ∧
   ∀ y, realOrder (act2 γ.1 τ) (toR (intToRat γ.1) *ᵥ y) = s * lowerTail τ (fun i => (e i : ℝ) / 2) y
 def isBoundedMeasurable2 : Prop := ∀ g r M c 𝒯, Good g M c 𝒯 → ThetaFamilyStructure g r M 𝒯
@@ -129,7 +129,7 @@ def MonomialCoordinateCompatibility : Prop := ∀ g r M c 𝒯, Good g M c 𝒯 
       (IsAlgClosed K → F.dim (siegelBlockMatrices g r) D.coordForm (D.compare_of_coordinate_dependence K T) = growthRate K (D.θ T)) ∧
       (scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T ⊆ F.compare_of_coordinate_dependence (siegelBlockMatrices g r) (co M) K T → growthRate K (co M T) = growthRate K (D.θ T) + Module.finrank ℚ 𝔲)) ∧
   ∀ γ, FixesLowVectors γ → F.IsZeroLocusCorrespondence (siegelBlockMatrices g r) D.coordForm fun T T' => T ∈ siegelBlockMatrices g r ∧ T' = act2 γ.1 T
-def BoundedModelPairsExist : Prop := ∀ g, FrobeniusData fun M => ∀ r (𝔮 𝔟 ambientLie : Lie (g + r)) uPrime2 (a a' : CoordinateFamily (g + r)), AdmissibleLieDecomposition 𝔮 𝔟 ambientLie uPrime2 → IsAdmissibleExtension 𝔮 a →
+def BoundedModelPairsExist : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r (𝔮 𝔟 ambientLie : Lie (g + r)) uPrime2 (a a' : CoordinateFamily (g + r)), AdmissibleLieDecomposition 𝔮 𝔟 ambientLie uPrime2 → IsAdmissibleExtension 𝔮 a →
   a' ∈ scheme_bound_of_auxiliary_inputs 𝔟 a → IsAdmissibleExtension ambientLie a' →
     (∀ 𝔲 (D : AsympMonotone g r M 𝔲) (D₁ : AsympMonotone g r M uPrime2), modular_uniform_below_budget g 𝔲 ≤ 𝔟 → IsRatioAlgebraic F.AlgNumbers (D.θ a) (D₁.θ a')) ∧
     ∃ 𝒬 : Finset (MvPolynomial (PreservesUpper g r M × PreservesUpper g r M) ℂ), (∀ P ∈ 𝒬, (∀ m, P.coeff m ∈ F.AlgNumbers) ∧ ∃ k, P.IsHomogeneous k) ∧

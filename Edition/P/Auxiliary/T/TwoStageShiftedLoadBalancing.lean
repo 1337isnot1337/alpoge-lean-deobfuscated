@@ -1,6 +1,6 @@
 /- Reading edition
-Splits binary addresses into two nearly equal dimensions and combines two shifted load
-estimates to bound every final address weight by 11b²a′.
+Splits BinaryVector T into T₁+T₂=T, builds shifted routing with an addressWeight
+bound, and proves n₂ g ≤ 11 b² a' from stage bounds, a ≤ a', and w ≤ 2 a' 2^T.
 -/
 
 module
@@ -39,14 +39,14 @@ lemma exists_balanced_address_split (T : ℕ) : ∃ (T₁ T₂ : ℕ) (ι₁ : B
 
 variable [Val]
 
-theorem scaledGermValuation : ∃ c, 0 < c ∧ ∀ (T : ℕ) (Q Kv : Type) [Fintype Q] [Fintype Kv] (t : ℕ) (ι : BinaryVector t → BinaryVector T)
+theorem exists_load_balancing_stage : ∃ c, 0 < c ∧ ∀ (T : ℕ) (Q Kv : Type) [Fintype Q] [Fintype Kv] (t : ℕ) (ι : BinaryVector t → BinaryVector T)
     (j a k : ℕ), card Q ≤ 2 ^ j * a → 2 ^ j * a ≤ 2 ^ k → 2 ^ t ≤ a →
     ∃ (Q' : Type) (_ : Fintype Q') (G : (BinaryVector T × Q → F) → Prop) (ν : (BinaryVector T × Q → F) →
         BinaryVector T × Q → BinaryVector T × Q'),
       card Q' ≤ c * (j + 1) * (2 ^ j * a) ∧ (∀ S, G S) ∧
       HasShiftedRouting (c * (j + 1) ^ 2 * (2 ^ j * a) * (card Kv + k + j + 1)) Kv G ν ∧
       ∀ S g, 2 ^ t * addressWeight (maskedPushforward S (ν S) S) g ≤ c * (j + 1) * (2 * ∑ d, addressWeight S (g - ι d) + 2 ^ t * a) := by
-  obtain ⟨c, c0, hc⟩ := patchState
+  obtain ⟨c, c0, hc⟩ := exists_weight_adaptive_colored_routing
   refine ⟨c, c0, fun T Q Kv _ _ t ι j a k hQ hk ht => ?_⟩
   have hCardEqTwoPow : card (BinaryVector t) = 2 ^ t := by simp
   obtain ⟨P, _, ν, col, hP, mv, hPSpec⟩ := hc Q Kv (BinaryVector t) j a k hQ hk (hCardEqTwoPow ▸ ht)

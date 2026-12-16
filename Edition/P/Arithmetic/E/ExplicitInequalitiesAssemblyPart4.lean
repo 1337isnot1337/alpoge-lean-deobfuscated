@@ -23,7 +23,7 @@ theorem second_effective_companion : ProofInputs where
   basis := rational_derivation_basis
   evaluation := pluriform_evaluation_of_basis
 
-theorem explicit_inequalities (p : AuxiliaryParameterEstimates) : ExplicitInequalities2 :=
+theorem explicit_inequalities (p : ExplicitInequalitySteps) : ExplicitInequalities2 :=
   explicit_atlas_bounds_holds Complete2.readCoordinate ExplicitBoundAssembly.readCoordinate EffectiveDerivationBounds.slope_one_ingredients Complete2.basicSubs Complete2.IdealSheafHeightBounds.ideal_sheaf_inputs second_effective_companion p
     intermediate_growth_bound combined_computable_growth_bound
 

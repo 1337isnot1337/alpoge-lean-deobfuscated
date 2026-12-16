@@ -1,7 +1,7 @@
 /- Reading edition
-Uses finite-range approximations and passage to limits to prove score superadditivity
-under box addition and monotonicity under dimension-preserving pushforward for
-finite-degree projective filtrations.
+Over infinite K, proves filtrationScore box superadditivity and pushforward
+monotonicity on HasFiniteDegreeSteps via integratedDegree. Generated approximations
+and extendedDegree lower semicontinuity extend both inequalities and HasFiniteDegree2.
 -/
 
 module
@@ -49,7 +49,7 @@ theorem indicator_hasFiniteDegreeSteps {x : ApproximableFamily Λ M} (hx : x.deg
     split_ifs <;> simp [degree_top, degree_bot, hx]
 
 theorem filtrationScore_indicator {x : ApproximableFamily Λ M} (hx : x.degree4 ≠ ∞) : filtrationScore N z (Filtration2.indicator2 x) = familyScore2 N z x := by
-  rw [(indicator_hasFiniteDegreeSteps hx).filtrationScore_eq_integratedDegree, Filtration2.integratedDegree_boolIndicator (familyScore_bot N z)]
+  rw [(indicator_hasFiniteDegreeSteps hx).filtrationScore_eq_integratedDegree, Filtration2.integratedDegree_indicator (familyScore_bot N z)]
 
 theorem generated_hasFiniteDegreeSteps (c : SaturatedFiltration M) (f : ℕ) : HasFiniteDegreeSteps (c.generatedFiltration Λ f) where
   fin := Set.Finite.of_finite_image (f := Subtype.val) ((c.fin.image (·.at Λ f)).subset (by
@@ -77,7 +77,7 @@ theorem HasFiniteDegreeSteps.pushforward2 {M' : FiniteRankModel.{0} K} (d : Fini
   rw [h.filtrationScore_eq_integratedDegree, simple.filtrationScore_eq_integratedDegree, ProjectiveFiltration.pushforward2, Filtration2.integratedDegree_map]
   refine Filtration2.integratedDegree_mono h.fin (familyScore_bot N z) ?_ ?_ fun a => familyScore_le_pushforward2 N z d (h.dg a)
   · rw [Filtration2.map_bot_of_val_eq _ (ApproximableFamily.val_pushforward d), familyScore_bot]
-  · simp only [ApproximableFamily.pushforward_top, familyScore_top, FiniteRankModel.DimensionPreservingMap.toFiltration3, Filtration2.degree_map2]
+  · simp only [ApproximableFamily.pushforward_top, familyScore_top, FiniteRankModel.DimensionPreservingMap.toFiltration3, Filtration2.firstMoment_map2]
 
 theorem continuous_sum_localPairing : Continuous fun ξ : ProjectiveFiltration Λ M => ∑ v ∈ N, localPairing v (z v) ξ :=
   continuous_finsetSum N fun v _ => (LipschitzWith.of_le_add_mul' (norm2 (z v))
@@ -105,27 +105,27 @@ theorem generatedScoreLowerBound_le_score (f : ℕ) (c : SaturatedFiltration M) 
 theorem exists_generated_score_approx (h : ξ.HasFiniteDegree2) : ∃ (f : ℕ → ℕ) (c : ℕ → SaturatedFiltration M) (low : ℕ → ℝ),
     Tendsto (fun n => (c n).generatedFiltration Λ (f n)) atTop (𝓝 ξ) ∧ Tendsto low atTop (𝓝 (filtrationScore N z ξ)) ∧
       ∀ n, low n ≤ generatedScoreLowerBound Λ N z (f n) (c n) := by
-  choose f _ c controlled_approx_of_same_point third_joint_of_generation_and_bounds using fun n : ℕ => ξ.exists_approx_with_degree_bound h (Nat.one_div_pos_of_nat (n := n)) 0
+  choose f _ c hDistLe hDegLe using fun n : ℕ => ξ.exists_approx_with_degree_bound h (Nat.one_div_pos_of_nat (n := n)) 0
   have lim : Tendsto (fun n => (c n).generatedFiltration Λ (f n)) atTop (𝓝 ξ) := tendsto_iff_dist_tendsto_zero.2
-    (squeeze_zero (fun _ => dist_nonneg) (fun n => dist_comm ξ _ ▸ controlled_approx_of_same_point n) tendsto_one_div_add_atTop_nhds_zero_nat)
-  refine ⟨f, c, _, lim, ?_, fun n => sub_le_sub_left (third_joint_of_generation_and_bounds n) _⟩
+    (squeeze_zero (fun _ => dist_nonneg) (fun n => dist_comm ξ _ ▸ hDistLe n) tendsto_one_div_add_atTop_nhds_zero_nat)
+  refine ⟨f, c, _, lim, ?_, fun n => sub_le_sub_left (hDegLe n) _⟩
   simpa only [add_zero, Function.comp_apply, filtrationScore] using (((continuous_sum_localPairing N z).tendsto ξ).comp lim).sub
     (tendsto_one_div_add_atTop_nhds_zero_nat.const_add ξ.degree4)
 
 theorem finiteDegree_box_and_score_le (h : ξ.HasFiniteDegree2) (h' : η.HasFiniteDegree2) : HasFiniteDegree2 (ξ ⊞₂ η) ∧ filtrationScore N z ξ + filtrationScore N z η ≤ filtrationScore N z (ξ ⊞₂ η) := by
-  obtain ⟨f, c, low, lim, affine_height_le_projection_add_const, le⟩ := exists_generated_score_approx N z h
-  obtain ⟨f', c', hFcProp, lim', hCond, le'⟩ := exists_generated_score_approx N z h'
+  obtain ⟨f, c, low, lim, hLowLim, le⟩ := exists_generated_score_approx N z h
+  obtain ⟨f', c', low2, lim', hLowLim2, le'⟩ := exists_generated_score_approx N z h'
   have box := fun n => (generated_hasFiniteDegreeSteps (Λ := Λ) (c n) (f n)).box N z (generated_hasFiniteDegreeSteps (c' n) (f' n))
   exact finiteDegree_and_score_le_of_tendsto N z ((continuous_box.tendsto (ξ, η)).comp (lim.prodMk_nhds lim'))
-    (fun n => (box n).1.hasFiniteDegree) (affine_height_le_projection_add_const.add hCond) fun n =>
+    (fun n => (box n).1.hasFiniteDegree) (hLowLim.add hLowLim2) fun n =>
       (add_le_add ((le n).trans (generatedScoreLowerBound_le_score N z _ _)) ((le' n).trans (generatedScoreLowerBound_le_score N z _ _))).trans (box n).2
 
 theorem finiteDegree_pushforward_and_score_le {M' : FiniteRankModel.{0} K} (d : FiniteRankModel.DimensionPreservingMap M M') (h : ξ.HasFiniteDegree2) :
     (ξ.pushforward2 d).HasFiniteDegree2 ∧ filtrationScore N z ξ ≤ filtrationScore N (fun v => d.toFiltration3 (z v)) (ξ.pushforward2 d) := by
-  obtain ⟨f, c, low, lim, affine_height_le_projection_add_const, le⟩ := exists_generated_score_approx N z h
-  have hSeqProp := fun n => (generated_hasFiniteDegreeSteps (Λ := Λ) (c n) (f n)).pushforward2 N z d
+  obtain ⟨f, c, low, lim, hLowLim, le⟩ := exists_generated_score_approx N z h
+  have hPush := fun n => (generated_hasFiniteDegreeSteps (Λ := Λ) (c n) (f n)).pushforward2 N z d
   exact finiteDegree_and_score_le_of_tendsto N _ (((Filtration2.lipschitz_map _ _ _).continuous.tendsto ξ).comp lim)
-    (fun n => (hSeqProp n).1.hasFiniteDegree) affine_height_le_projection_add_const fun n => ((le n).trans (generatedScoreLowerBound_le_score N z _ _)).trans (hSeqProp n).2
+    (fun n => (hPush n).1.hasFiniteDegree) hLowLim fun n => ((le n).trans (generatedScoreLowerBound_le_score N z _ _)).trans (hPush n).2
 
 end FiltrationScoreEstimates
 end LocalModels

@@ -56,7 +56,7 @@ theorem exceptional_mass_of_explicit_params (n q b c' l : ℕ) (hb : 8 * q * n �
       (fun a => a.wt (copyWeight p i) < l * T) ≤ 2 * F := by
     intro i
     have hl := scaled_mass_bound_of_pow_eq_half (l := l) hp hSqPowEqHalf hT i
-    apply field_point_ext_of_base_change l
+    apply le_of_two_pow_mul_le l
     have hc : (2 : ℝ≥0∞) ^ (l + b) ≤ ((m + 2 : ℕ) : ℝ≥0∞) := by
       have : 2 ^ (l + b) ≤ m + 2 := by
         calc 2 ^ (l + b) ≤ 2 ^ (2 * h) := Nat.pow_le_pow_right (by norm_num) h1
@@ -74,7 +74,7 @@ theorem exceptional_mass_of_explicit_params (n q b c' l : ℕ) (hb : 8 * q * n �
       (fun a => (l + (b + 1 + 2 * c')) * T < a.wt (copyWeight p i)) ≤ 2 * F := by
     intro i
     have hu := two_pow_mul_mass_bound (u := h + c') hp hz h4.le i
-    apply field_point_ext_of_base_change h
+    apply le_of_two_pow_mul_le h
     have hmono := mass_mono (m := m) (z ^ 2) (linearSlotWeight p)
       (A := fun a => (l + (b + 1 + 2 * c')) * T < a.wt (copyWeight p i))
       (B := fun a => 2 * (h + c') * T < a.wt (copyWeight p i)) (fun a ha => lt_of_le_of_lt (by
@@ -114,7 +114,7 @@ theorem exceptional_mass_of_explicit_params (n q b c' l : ℕ) (hb : 8 * q * n �
       (fun a => (∀ i, l * T ≤ a (i, 0)) ∧
         (l + (b + 1 + 2 * c')) * T + 2 * T * E < a.wt (copyTailWeight p i0)) with hS
     have hScaledSumLeMass : 2 ^ E * (2 ^ c' * S) ≤ 2 * 2 ^ ((b + 1) * n) * F := by
-      apply field_point_ext_of_base_change (h + l * n)
+      apply le_of_two_pow_mul_le (h + l * n)
       calc 2 ^ (h + l * n) * (2 ^ E * (2 ^ c' * S)) = 2 ^ (h + c' + E) * 2 ^ (l * n) * S := by ring
         _ ≤ 2 ^ (h + c' + E) * 2 ^ (l * n) * mass2 (m := m) (z ^ 2) (tailSlotWeight p)
             (fun a => (∀ i, l * T ≤ a (i, 0)) ∧ 2 * (h + c' + E) * T < a.wt (copyTailWeight p i0)) := by
@@ -128,7 +128,7 @@ theorem exceptional_mass_of_explicit_params (n q b c' l : ℕ) (hb : 8 * q * n �
       _ ≤ _ := by gcongr
   have s1 : 4 * ((q : ℝ≥0∞) * ∑ i : Fin n, mass2 (m := m) (z ^ 2) (linearSlotWeight p)
       (fun a => a.wt (copyWeight p i) < l * T)) ≤ F := by
-    apply field_point_ext_of_base_change b
+    apply le_of_two_pow_mul_le b
     calc 2 ^ b * (4 * ((q : ℝ≥0∞) * ∑ i : Fin n, mass2 (m := m) (z ^ 2) (linearSlotWeight p)
           (fun a => a.wt (copyWeight p i) < l * T)))
         = 4 * q * ∑ i : Fin n, 2 ^ b * mass2 (m := m) (z ^ 2) (linearSlotWeight p)
@@ -140,7 +140,7 @@ theorem exceptional_mass_of_explicit_params (n q b c' l : ℕ) (hb : 8 * q * n �
       _ ≤ 2 ^ b * F := by gcongr; exact_mod_cast hb
   have s2 : 4 * ((q : ℝ≥0∞) * ∑ i : Fin n, mass2 (m := m) (z ^ 2) (linearSlotWeight p)
       (fun a => (l + (b + 1 + 2 * c')) * T < a.wt (copyWeight p i))) ≤ F := by
-    apply field_point_ext_of_base_change c'
+    apply le_of_two_pow_mul_le c'
     calc 2 ^ c' * (4 * ((q : ℝ≥0∞) * ∑ i : Fin n, mass2 (m := m) (z ^ 2) (linearSlotWeight p)
           (fun a => (l + (b + 1 + 2 * c')) * T < a.wt (copyWeight p i))))
         = 4 * q * ∑ i : Fin n, 2 ^ c' * mass2 (m := m) (z ^ 2) (linearSlotWeight p)
@@ -157,7 +157,7 @@ theorem exceptional_mass_of_explicit_params (n q b c' l : ℕ) (hb : 8 * q * n �
   have hMassSumBound : 4 * ((q : ℝ≥0∞) * ∑' e : Fin n → ℕ, ∑ i0 : Fin n, mass2 (m := m) (z ^ 2) (tailSlotWeight p)
       (fun a => (∀ i, l * T ≤ a (i, 0)) ∧
         (l + (b + 1 + 2 * c')) * T + 2 * T * ∑ i, e i < a.wt (copyTailWeight p i0))) ≤ F := by
-    apply field_point_ext_of_base_change c'
+    apply le_of_two_pow_mul_le c'
     calc 2 ^ c' * (4 * ((q : ℝ≥0∞) * ∑' e : Fin n → ℕ, ∑ i0 : Fin n, mass2 (m := m) (z ^ 2)
           (tailSlotWeight p) (fun a => (∀ i, l * T ≤ a (i, 0)) ∧
             (l + (b + 1 + 2 * c')) * T + 2 * T * ∑ i, e i < a.wt (copyTailWeight p i0))))

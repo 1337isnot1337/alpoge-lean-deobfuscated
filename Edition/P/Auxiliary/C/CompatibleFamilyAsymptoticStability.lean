@@ -15,15 +15,15 @@ import P.Auxiliary.B.BlockDistanceByCoordinateReplacement
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 namespace GrowthScale
 variable {R : GrowthScale} {σ : Type} [Fintype σ] [DecidableEq σ]
 
 theorem exists_common_compatible_family {Z Z₂ : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) (h₂ : R.JointBoxLaw Z₂ z) (Q : σ → ℕ → ℕ)
     (hQ : ∀ α, ∀ᶠ i in (R.U : Filter ℕ), 1 ≤ Q α i ∧ R.J i * Q α i ≤ Real.exp (z α i))
-    (hc : ∀ α, R.CompatibleOrder (Q α) (Z α) (Z₂ α)) :
-    ∃ Z₃ : σ → IntegerProcess, (∀ α, R.CompatibleOrder (Q α) (Z α) (Z₃ α) ∧ R.CompatibleOrder (Q α) (Z₂ α) (Z₃ α)) ∧
+    (hc : ∀ α, R.CongruentWithInverseScaleError (Q α) (Z α) (Z₂ α)) :
+    ∃ Z₃ : σ → IntegerProcess, (∀ α, R.CongruentWithInverseScaleError (Q α) (Z α) (Z₃ α) ∧ R.CongruentWithInverseScaleError (Q α) (Z₂ α) (Z₃ α)) ∧
       ∀ s : Finset σ, R.JointBoxLaw (s.piecewise Z₃ Z) z ∧ R.JointBoxLaw (s.piecewise Z₃ Z₂) z := by
   obtain ⟨C, -, growthScale, hCBound, hCSpec⟩ := OffsetChoice.exists_compatible_family_on_finset h h₂ Q hQ hc Finset.univ
   exact ⟨C, fun α => ⟨growthScale α, OffsetChoice.trans3 (OffsetChoice.symm5 (hc α)) (growthScale α)⟩,
@@ -36,8 +36,8 @@ variable {R : GrowthScale} (W : HeightModel R)
 
 theorem eventually_block_dist_le_epsilon_mul {σ : Type} [Fintype σ] (T : ℝ) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ r : ℕ in atTop,
     ∀ (o : σ → Fin R.n) (k : σ → ℕ) {𝔖} {P : ℕ → ℕ} {z : σ → ℕ → ℝ} {Z Z₂ : σ → IntegerProcess}, (∀ α, (k α : ℝ) ≤ r * T) →
-      (∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.joinShiftedUnit i) → W.Good 𝔖 P → (∀ α, TowerConstants2 R 𝔖 (z α)) → R.JointBoxLaw Z z →
-      R.JointBoxLaw Z₂ z → (∀ α, R.CompatibleOrder (fun i => P i ^ k α) (Z α) (Z₂ α)) →
+      (∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.primeWindow i) → W.Good 𝔖 P → (∀ α, LogShiftClosed R 𝔖 (z α)) → R.JointBoxLaw Z z →
+      R.JointBoxLaw Z₂ z → (∀ α, R.CongruentWithInverseScaleError (fun i => P i ^ k α) (Z α) (Z₂ α)) →
       dist (W.ν (.fin P) (W.K Z (blockLevelWeights o fun α => k α))) (W.ν (.fin P) (W.K Z₂ (blockLevelWeights o fun α => k α))) ≤
         ε * r := by
   classical
@@ -59,4 +59,4 @@ theorem eventually_block_dist_le_epsilon_mul {σ : Type} [Fintype σ] (T : ℝ) 
     _ = ε * r := by field_simp
 
 end HeightModel
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

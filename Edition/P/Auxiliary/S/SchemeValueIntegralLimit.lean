@@ -21,7 +21,7 @@ open MeasureTheory
 variable {r : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)} {σ κ : Type} [Fintype σ] [DecidableEq σ] [Fintype κ]
 
 theorem integrable_and_scheme_eq_integral (h : PartitionFiltrationModel r) {ρ : RankRealization r} (m : StepRealization ρ) {I : Finset BinaryIndex}
-    (A : CoordinateExtension r I) (s : Scheme2 BinaryIndex σ κ) (hs : s.IsStandard (IsAdmissible I)) {a : ℝ} (ha : 0 < a) :
+    (A : CoordinateExtension r I) (s : PathScheme BinaryIndex σ κ) (hs : s.IsStandard (IsAdmissible I)) {a : ℝ} (ha : 0 < a) :
     IntegrableOn
       (fun β => Real.exp (a * β) * FiniteRankModel.size2 (columnSpan s.v fun i => (m.F (s.x i)).step (β - s.β i)))
       Set.univ ∧
@@ -33,12 +33,12 @@ theorem integrable_and_scheme_eq_integral (h : PartitionFiltrationModel r) {ρ :
   simp only [PathDensity.dim_filtration_span_eq_rayCutRank m ρ' s.v hx]
   refine ⟨integrableOn_univ.2 ?_, ?_⟩
   · simpa [← mul_assoc, ha.ne'] using hi.const_mul a⁻¹
-  · rw [schemeValue, ← A.agree (fun _ : σ => (⟨PartitionPath.topPath, 0⟩ : Tag (PartitionPath BinaryIndex)))
+  · rw [schemeValue, ← A.agree (fun _ : σ => (⟨PartitionPath.zeroPath, 0⟩ : Tag (PartitionPath BinaryIndex)))
       (fun i => ⟨shift3 (s.x i) a, a * s.β i⟩) _ (fun _ => adapted_chain_top_path I) fun i => (hx i).shift3 a]
     exact hAux
 
 theorem tendsto_log_scheme_integrated_dim (h : PartitionFiltrationModel r) {ρ : RankRealization r} (m : StepRealization ρ) {I : Finset BinaryIndex}
-    (A : CoordinateExtension r I) (s : Scheme2 BinaryIndex σ κ) (hs : s.IsStandard (IsAdmissible I)) :
+    (A : CoordinateExtension r I) (s : PathScheme BinaryIndex σ κ) (hs : s.IsStandard (IsAdmissible I)) :
     Tendsto (fun L : ℕ => (Fintype.card σ : ℝ) *
         (L * (Real.log (schemeValue r s (1 / L)) - Real.log (Fintype.card σ))))
       atTop (𝓝 (integratedColumnDimension m.F s)) := by

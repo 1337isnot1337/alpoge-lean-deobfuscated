@@ -25,7 +25,7 @@ theorem index_weight_one_single_one (v : CoordIndex dep) :
 
 theorem one_mem_weight_ideal_of_nonpos {t : ℝ} (ht : t ≤ 0) : (1 : CoordPolynomial K dep) ∈ weightIdeal2 p K dep n f t := by
   refine Ideal.subset_span (Submodule.mem_map.2 ⟨1, ?_, by simp⟩)
-  rw [mem_weightedDegGeOne]
+  rw [mem_weightAtLeast_iff]
   intro a ha
   have h0 : a = 0 := by
     by_contra h
@@ -39,7 +39,7 @@ theorem mem_weight_ideal_of_nonpos {t : ℝ} (ht : t ≤ 0) (Q : CoordPolynomial
 theorem weight_ideal_antitone {s t : ℝ} (h : s ≤ t) : weightIdeal2 p K dep n f t ≤ weightIdeal2 p K dep n f s := by
   unfold weightIdeal2
   refine Ideal.span_mono (SetLike.coe_subset_coe.2 (Submodule.map_mono fun Q hQ => ?_))
-  rw [mem_weightedDegGeOne] at hQ ⊢
+  rw [mem_weightAtLeast_iff] at hQ ⊢
   exact fun a ha => h.trans (hQ a ha)
 
 theorem weight_ideal_mul_le (s t : ℝ) :
@@ -57,7 +57,7 @@ theorem coeff_mem_weight_ideal {j : ℕ} (hj : j < n) :
   refine Ideal.subset_span (Submodule.mem_map.2
     ⟨(X (⟨((), j), hj⟩ : CoordIndex (fun _ : Unit => n)) : CoordPolynomial K (fun _ : Unit => n)), ?_,
     by rw [AlgHom.toLinearMap_apply]; exact ev_X _ _⟩)
-  rw [mem_weightedDegGeOne]
+  rw [mem_weightAtLeast_iff]
   intro a ha
   erw [support_X, Finset.mem_singleton] at ha
   subst ha
@@ -295,7 +295,7 @@ theorem pullback_ev_mem_weighted_coeff_subgroup {ν : ℝ} {A : CoordPolynomial 
     wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p)
             (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) (fun _ => wittLinearForm p n α β) A) ∈
       weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β) ν := by
-  rw [mem_weightedDegGeOne] at hA
+  rw [mem_weightAtLeast_iff] at hA
   have hSupport : ∀ a ∈ A.support, wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p)
       (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) (fun _ => wittLinearForm p n α β) (monomial a (A.coeff a))) ∈
         weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β) ν := by

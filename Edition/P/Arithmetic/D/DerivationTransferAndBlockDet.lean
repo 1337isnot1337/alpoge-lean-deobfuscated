@@ -215,9 +215,9 @@ theorem exists_jointly_surjective_system {k K : Type} [Field k] [CharZero k] [Fi
       x := x
       x_zero := Subtype.ext rfl
       x_ne := hXNe
-      auxProof := by convert hadj
+      coordinatesGenerateField := by convert hadj
       n := p + r
-      shiftDerivation := b
+      basisOfQDerivations := b
       r := 1
       g := fun _ => 1
       deg := fun _ => 0

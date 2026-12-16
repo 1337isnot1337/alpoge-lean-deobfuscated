@@ -130,7 +130,7 @@ theorem model_axioms_hold : SmoothnessLaws := by
       pm := fun i g => ⟨p1 i g, p2 i g, commute_adjoints (pa i).symm (hRel g) (p2 i g), adjoint_commutator_eq (pa i) (hRel g) (hRel _) (p1 i g)⟩
       pp := fun i j => ⟨hCommP i j, hCommPP i j, commute_adjoints (pa i) (pa j) (hCommP i j)⟩
       em := fun s g => ⟨e1 s g, commute_adjoints (M.isActiveSlot.adj s).symm (hRel g) (hCommE s g), hCommE s g, commute_adjoints (M.isActiveSlot.adj s) (hRel g) (e1 s g)⟩
-      f670928 := fun s i => ⟨((M.eCommute s _).1.sub_right (M.eCommute s _).2.1).smul_right _, ((M.eCommute s _).2.1.sub_right (M.eCommute s _).1).smul_right _,
+      ep_commute := fun s i => ⟨((M.eCommute s _).1.sub_right (M.eCommute s _).2.1).smul_right _, ((M.eCommute s _).2.1.sub_right (M.eCommute s _).1).smul_right _,
         ((M.eCommute s _).2.2.1.sub_right (M.eCommute s _).2.2.2).smul_right _, ((M.eCommute s _).2.2.2.sub_right (M.eCommute s _).2.2.1).smul_right _⟩
       enorm := fun s => norm_apply_le_of_anticommutator_eq_one (M.isActiveSlot.adj s) ((M.isActiveSlot.isActiveSlot s s).trans (by simp))
       mNormEq := fun g => norm_adjoint_apply_eq_of_commute (hRel g) (hCommMM g g)

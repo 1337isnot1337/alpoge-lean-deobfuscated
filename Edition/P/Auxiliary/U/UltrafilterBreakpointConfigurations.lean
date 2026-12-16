@@ -1,7 +1,7 @@
 /- Reading edition
-Builds breakpoint configurations for adapted paths, product and selection configurations
-with rescaled weights, Gaussian moment limit conditions along a hyperfilter, and product
-ultrafilters with an eventually characterization.
+Defines breakpoint, canonical, and boosted weighted tensor families for partition
+paths, product and selection configurations, IsLimitRelation and GaussianMomentLimits
+along hyperUltrafilter, and ultrafilterProd with its eventually equivalence.
 -/
 
 module
@@ -23,17 +23,17 @@ def minimalBreakpoints (x : PartitionPath BinaryIndex) : Finset ℝ :=
 
 open Classical in
 def breakpointConfig (I : Finset BinaryIndex) (j : ℕ) (x : PartitionPath BinaryIndex) (E : Finset ℝ) :
-    Compatibility (CMFieldProperties2 I j) where
+    WeightedTensorFamily (BalancedWord I j) where
   L := Option E
-  X := Option.rec (CMFieldProperties2 I j) fun _ => ClassWord I j
+  X := Option.rec (BalancedWord I j) fun _ => ClassWord I j
   coordinateInstance := Option.rec inferInstance fun _ => inferInstance
-  T ω z := if z none = ω ∧ ∀ e : E, z (some e) = ω.component2 (x e) then 1 else 0
+  T ω z := if z none = ω ∧ ∀ e : E, z (some e) = ω.classWord (x e) then 1 else 0
   d o := o.elim 0 fun e => !₂[e * dyadicScale j, 0]
   wt _ _ := 0
   w0 := -scaledPathLogCount x I j
 
 def canonicalConfig (I : Finset BinaryIndex) (j : ℕ) (x : PartitionPath BinaryIndex) :
-    Compatibility (CMFieldProperties2 I j) := breakpointConfig I j x (minimalBreakpoints x)
+    WeightedTensorFamily (BalancedWord I j) := breakpointConfig I j x (minimalBreakpoints x)
 
 abbrev hyperUltrafilter : Ultrafilter ℕ := hyperfilter ℕ
 
@@ -45,7 +45,7 @@ def IsLimitRelation (F : Flat) (r : TaggedMatrixRank (PartitionPath BinaryIndex)
       (fun i => (canonicalConfig I j (a i).c).up (a i).h) m).ex F 1) hyperUltrafilter (𝓝 (r.N b a m))
 
 open Classical in
-def productConfig {q : ℕ} (n : Fin q → ℕ) (j : ℕ) (ξ : Fin q → ℝ) : Compatibility (∀ i, Fin (n i)) where
+def productConfig {q : ℕ} (n : Fin q → ℕ) (j : ℕ) (ξ : Fin q → ℝ) : WeightedTensorFamily (∀ i, Fin (n i)) where
   L := Option (Fin q)
   X := Option.rec (∀ i, Fin (n i)) fun i => Fin (n i)
   coordinateInstance := Option.rec inferInstance fun _ => inferInstance
@@ -55,7 +55,7 @@ def productConfig {q : ℕ} (n : Fin q → ℕ) (j : ℕ) (ξ : Fin q → ℝ) :
   w0 := -(dyadicScale j / 2 * ∑ i, ξ i * Real.log (n i))
 
 open Classical in
-def selectionConfig {A : Type} [Fintype A] (c : Compatibility A) (n : ℕ) (δ h : ℝ) : Compatibility A where
+def selectionConfig {A : Type} [Fintype A] (c : WeightedTensorFamily A) (n : ℕ) (δ h : ℝ) : WeightedTensorFamily A where
   L := Bool ⊕ Fin n × c.L
   X := Sum.rec (fun b => Bool.rec (Fin (n + 1)) (Fin (n + 1) → A) b) fun p => c.X p.2
   coordinateInstance := Sum.rec (fun b => Bool.rec inferInstance inferInstance b) fun _ => inferInstance
@@ -68,16 +68,16 @@ def selectionConfig {A : Type} [Fintype A] (c : Compatibility A) (n : ℕ) (δ h
   w0 := n * c.w0
 
 def boostedConfig (F : Flat) (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) (b ε : ℝ) (Ξ j : ℕ) :
-    Compatibility (CMFieldProperties2 I j) :=
-  let τ := selectionConfig ((canonicalConfig I j x).scale_transfer_props (Ξ * (1 + ε))) ⌊Real.exp (Ξ ^ 2 *
+    WeightedTensorFamily (BalancedWord I j) :=
+  let τ := selectionConfig ((canonicalConfig I j x).scaleGeometryAndWeights (Ξ * (1 + ε))) ⌊Real.exp (Ξ ^ 2 *
       quantileNorm I x ^ 2 / 2 - Ξ * b) / Ξ⌋₊ 1 ε
-  τ.up (-τ.auxiliary_structure_of_components F)
+  τ.up (-τ.evalAtBasis F)
 
 structure GaussianMomentLimits (F : Flat) (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) : Prop where
-  one : ∀ y ≥ (0 : ℝ), Tendsto (fun j => (pair2 1 (Compatibility.basis2 _) (canonicalConfig I j (shift3 x y))).ex F 1) hyperUltrafilter
+  one : ∀ y ≥ (0 : ℝ), Tendsto (fun j => (pair2 1 (WeightedTensorFamily.basis2 _) (canonicalConfig I j (scaleOrTop x y))).ex F 1) hyperUltrafilter
     (𝓝 (Real.exp (y ^ 2 * quantileNorm I x ^ 2 / 2)))
-  two : ∀ y ≥ (0 : ℝ), ∀ β, Tendsto (fun j => (matrixPair 1 (fun _ : Unit => Compatibility.basis2 _)
-      (fun o : Bool => if o then (canonicalConfig I j (shift3 x y)).up β else Compatibility.basis2 _) fun _ _ =>
+  two : ∀ y ≥ (0 : ℝ), ∀ β, Tendsto (fun j => (matrixPair 1 (fun _ : Unit => WeightedTensorFamily.basis2 _)
+      (fun o : Bool => if o then (canonicalConfig I j (scaleOrTop x y)).up β else WeightedTensorFamily.basis2 _) fun _ _ =>
           1).ex F 1) hyperUltrafilter
     (𝓝 (gaussianExpMax (y * quantileNorm I x) β 0))
 

@@ -88,7 +88,7 @@ theorem coeff_zero_evalWittVector (p : ℕ) [Fact p.Prime] {K : Type} [Field K] 
     exact hb v
 
 theorem truncate_through_coeff {p : ℕ} {S : Type} [CommRing S] (j n : ℕ) (a : WittVector p S) :
-    (EquivariantBasisChanges.translateWitt j a).coeff n = if n ≤ j then a.coeff n else 0 := rfl
+    (FilteredWittAux.truncWitt j a).coeff n = if n ≤ j then a.coeff n else 0 := rfl
 
 end Basic
 
@@ -118,7 +118,7 @@ theorem lifted_coords_some_coeff_succ (y : R) (ξ : Fin s → R) {m : ℕ} (e : 
 
 theorem truncate_lifted_coords_congr (y : R) (ξ : Fin s → R) {m : ℕ} {e e' : ℕ → ChartPolynomial R s m} {j : ℕ}
     (h : ∀ k < j, e k = e' k) (o : Option (Fin s)) :
-    EquivariantBasisChanges.translateWitt j (chartWittInput p y ξ m e o) = EquivariantBasisChanges.translateWitt j (chartWittInput p y ξ m e' o) := by
+    FilteredWittAux.truncWitt j (chartWittInput p y ξ m e o) = FilteredWittAux.truncWitt j (chartWittInput p y ξ m e' o) := by
   rcases o with _ | i
   · refine WittVector.ext fun n => ?_
     rw [truncate_through_coeff, truncate_through_coeff]
@@ -139,7 +139,7 @@ def implicitCoeffStep (E : ImplicitChartRelation p K Φ g y ξ) (m : ℕ) (e : �
   -C (E.u ^ p ^ (j + 1)) *
     (∑ i, C (evalConstantCoeff2 p K (fun o : Option (Fin s) => o.elim y ξ) (pderiv (some i) E.P) ^ p ^ (j + 1)) *
         (chartWittInput p y ξ m e (some i)).coeff (j + 1) +
-      (evalWittPolynomial2 p K (fun o => EquivariantBasisChanges.translateWitt j (chartWittInput p y ξ m e o)) E.P).coeff (j + 1))
+      (evalWittPolynomial2 p K (fun o => FilteredWittAux.truncWitt j (chartWittInput p y ξ m e o)) E.P).coeff (j + 1))
 
 def implicitCoeffPolynomial (E : ImplicitChartRelation p K Φ g y ξ) (m : ℕ) : ℕ → ChartPolynomial R s m :=
   prefixRecursion (implicitCoeffStep p E m)
@@ -147,7 +147,7 @@ def implicitCoeffPolynomial (E : ImplicitChartRelation p K Φ g y ξ) (m : ℕ) 
 theorem implicit_coeff_step_congr (E : ImplicitChartRelation p K Φ g y ξ) (m : ℕ) (e e' : ℕ → ChartPolynomial R s m) (j : ℕ)
     (h : ∀ k < j, e k = e' k) : implicitCoeffStep p E m e j = implicitCoeffStep p E m e' j := by
   unfold implicitCoeffStep
-  have ht : (fun o => EquivariantBasisChanges.translateWitt j (chartWittInput p y ξ m e o)) = fun o => EquivariantBasisChanges.translateWitt j (chartWittInput p y ξ m e' o) :=
+  have ht : (fun o => FilteredWittAux.truncWitt j (chartWittInput p y ξ m e o)) = fun o => FilteredWittAux.truncWitt j (chartWittInput p y ξ m e' o) :=
     funext (truncate_lifted_coords_congr p y ξ h)
   rw [ht]
   rfl
@@ -163,7 +163,7 @@ theorem coeff_eval_mem_filtration (hW : SlopedWittFiltrationProperties p) (hT : 
       Ψ.F ((α * ((v.2 : ℕ) + 1) - chartRowPenalty g E.i₀ v.1 : ℤ) * (p : ℤ) ^ ((v.2 : ℕ) + 1)))
     (e : ℕ → ChartPolynomial R s m) {j : ℕ} (hj : j < m)
     (he : ∀ k < j, e k ∈ Ψ.F ((α * (k + 1) - 3 * g : ℤ) * (p : ℤ) ^ (k + 1))) :
-    (evalWittPolynomial2 p K (fun o => EquivariantBasisChanges.translateWitt j (chartWittInput p y ξ m e o)) E.P).coeff (j + 1) ∈
+    (evalWittPolynomial2 p K (fun o => FilteredWittAux.truncWitt j (chartWittInput p y ξ m e o)) E.P).coeff (j + 1) ∈
       Ψ.F ((α * (j + 1) - 4 * g - 1 : ℤ) * (p : ℤ) ^ (j + 1)) := by
   classical
   obtain ⟨⟨Ψ₁, hPsiOneMon, hPsiOneMemIff⟩, hI₁, hCompatible⟩ := hW (ChartPolynomial R s m) Ψ α (j + 1) hMono22
@@ -192,9 +192,9 @@ theorem coeff_eval_mem_filtration (hW : SlopedWittFiltrationProperties p) (hT : 
   obtain ⟨a, ha⟩ : ∃ a : Option (Fin s) → WittVector p (ChartPolynomial R s m),
       ∀ o, a o = WittVector.teichmuller p (C (o.elim y ξ)) := ⟨_, fun _ => rfl⟩
   obtain ⟨h, hh⟩ : ∃ h : Option (Fin s) → WittVector p (ChartPolynomial R s m), ∀ o,
-      h o = WittVector.mk p fun k => if k = 0 then 0 else (EquivariantBasisChanges.translateWitt j (chartWittInput p y ξ m e o)).coeff k :=
+      h o = WittVector.mk p fun k => if k = 0 then 0 else (FilteredWittAux.truncWitt j (chartWittInput p y ξ m e o)).coeff k :=
     ⟨_, fun _ => rfl⟩
-  have hTranslateEqAdd : ∀ o, EquivariantBasisChanges.translateWitt j (chartWittInput p y ξ m e o) = a o + h o := by
+  have hTranslateEqAdd : ∀ o, FilteredWittAux.truncWitt j (chartWittInput p y ξ m e o) = a o + h o := by
     intro o
     refine WittVector.ext fun k => ?_
     rw [WittVector.coeff_add_of_disjoint k (a o) (h o) ?_]
@@ -322,8 +322,8 @@ theorem coeff_eval_mem_filtration (hW : SlopedWittFiltrationProperties p) (hT : 
       Ψ.F ((α * (j + 1) - 4 * g - 1 : ℤ) * (p : ℤ) ^ (j + 1)) :=
     add_mem (hMono22 hle hSumCompatibility) (sum_mem fun x _ => hPieceCoeffMem x)
   rw [sub_add_cancel] at hCorrectedSumMem
-  show (eval₂ c (fun o => EquivariantBasisChanges.translateWitt j (chartWittInput p y ξ m e o)) E.P).coeff (j + 1) ∈ _
-  rw [show (fun o => EquivariantBasisChanges.translateWitt j (chartWittInput p y ξ m e o)) = a + h from funext hTranslateEqAdd, hsum]
+  show (eval₂ c (fun o => FilteredWittAux.truncWitt j (chartWittInput p y ξ m e o)) E.P).coeff (j + 1) ∈ _
+  rw [show (fun o => FilteredWittAux.truncWitt j (chartWittInput p y ξ m e o)) = a + h from funext hTranslateEqAdd, hsum]
   exact hCorrectedSumMem
 
 theorem scaled_implicit_coeff_mem_filtration (hW : SlopedWittFiltrationProperties p) (hT : FilteredTaylorEstimate) [CharP R p] (E : ImplicitChartRelation p K Φ g y ξ)
@@ -420,8 +420,8 @@ theorem coeff_succ_eq_eval_implicit_coeff [CharP K p] (hL : WittSuccessorCoeffFo
     exacts [hY, hx i]
   induction j using Nat.strong_induction_on with
   | _ j ih =>
-  have hTranslateEqMap : ∀ o, EquivariantBasisChanges.translateWitt j (o.elim Y x) =
-      WittVector.map φ (EquivariantBasisChanges.translateWitt j (chartWittInput p y ξ m (implicitCoeffPolynomial p E m) o)) := by
+  have hTranslateEqMap : ∀ o, FilteredWittAux.truncWitt j (o.elim Y x) =
+      WittVector.map φ (FilteredWittAux.truncWitt j (chartWittInput p y ξ m (implicitCoeffPolynomial p E m) o)) := by
     intro o; refine WittVector.ext fun n => ?_
     rw [WittVector.map_coeff, truncate_through_coeff, truncate_through_coeff]
     split_ifs with hn
@@ -437,8 +437,8 @@ theorem coeff_succ_eq_eval_implicit_coeff [CharP K p] (hL : WittSuccessorCoeffFo
   have hLiftEval := hL (WittVector p K) A (Option (Fin s)) (constantLift p K A) (fun o => o.elim Y x) E.P j
   beta_reduce at hLiftEval
   rw [show (eval₂ (constantLift p K A) (fun o => o.elim Y x) E.P).coeff (j + 1) = 0 from hrel (j + 1) hj] at hLiftEval
-  have hTranslatedEvalEqMap : eval₂ (constantLift p K A) (fun o => EquivariantBasisChanges.translateWitt j (o.elim Y x)) E.P = WittVector.map φ
-      (eval₂ (constantLift p K (ChartPolynomial R s m)) (fun o => EquivariantBasisChanges.translateWitt j (chartWittInput p y ξ m (implicitCoeffPolynomial p E m) o)) E.P) := by
+  have hTranslatedEvalEqMap : eval₂ (constantLift p K A) (fun o => FilteredWittAux.truncWitt j (o.elim Y x)) E.P = WittVector.map φ
+      (eval₂ (constantLift p K (ChartPolynomial R s m)) (fun o => FilteredWittAux.truncWitt j (chartWittInput p y ξ m (implicitCoeffPolynomial p E m) o)) E.P) := by
     rw [eval₂_comp_left]
     congr 1
     · exact (RingHom.ext hMapConstantLift).symm

@@ -18,7 +18,7 @@ theorem getD_map_range_of_lt {β : Type} (n i : ℕ) (f : ℕ → β) (d : β) (
     ((List.range n).map f).getD i d = f i := by
   simp [List.getD_eq_getElem?_getD, hi]
 
-theorem getD_map_range_of_not_lt (n i : ℕ) (f : ℕ → SearchProcedure2) (hi : ¬i < n) : ((List.range n).map f).getD i [] = [] := by
+theorem getD_map_range_of_not_lt (n i : ℕ) (f : ℕ → SignedPolynomialCode) (hi : ¬i < n) : ((List.range n).map f).getD i [] = [] := by
   simp [List.getD_eq_getElem?_getD, hi]
 
 end GrowthWitnessSearch
@@ -35,8 +35,8 @@ theorem parametrization_statement_holds : ParametrizationStatement := by
     ∑ k ∈ Finset.range (n + 1), rename (2 * ·) (coeffs k) * X 3 ^ k
   let V : ℕ → MvPolynomial ℕ ℤ := interleave4 evenVars fun i => if i < variableIndexBound E then aeval (prepend (X 3) evenVars) (R i) * X 1 else 0
   let bezoutPoly : MvPolynomial ℕ ℤ := ∑ l ∈ Finset.range E.length, (E.getD l []).val V * X (2 * (l + 3) + 1) - 1
-  let EB : List SearchProcedure2 := [configOfPoly h e1, configOfPoly h e2, configOfPoly h bezoutPoly]
-  let searchValue : (ℕ → ℂ) → (ℕ → ℂ) → SearchProcedure2 → ℂ := fun x' y c =>
+  let EB : List SignedPolynomialCode := [configOfPoly h e1, configOfPoly h e2, configOfPoly h bezoutPoly]
+  let searchValue : (ℕ → ℂ) → (ℕ → ℂ) → SignedPolynomialCode → ℂ := fun x' y c =>
     c.val (interleave4 x' fun i => if i < variableIndexBound E then aeval (prepend (y 1) x') (R i) * y 0 else 0)
   have key : ∀ x' y : ℕ → ℂ, (∀ c ∈ EB, c.val (interleave6 x' y) = 0) ↔
       (aeval x' D * y 0 - 1 = 0 ∧
@@ -70,7 +70,7 @@ theorem parametrization_statement_holds : ParametrizationStatement := by
       · rw [map_mul, aeval_X, h1]
         rw [hh]
       · simp
-    have hc : ∀ c : SearchProcedure2, aeval (interleave6 x' y) (c.val V) = searchValue x' y c := fun c => by
+    have hc : ∀ c : SignedPolynomialCode, aeval (interleave6 x' y) (c.val V) = searchValue x' y c := fun c => by
       rw [← val_comp_ring_hom2 (aeval (R := ℤ) (interleave6 x' y))]
       exact congrArg (fun v => c.val v) (funext hV)
     simp only [EB, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq, configOfPoly_val]
@@ -128,7 +128,7 @@ theorem parametrization_statement_holds : ParametrizationStatement := by
       field_simp
     · simp only [hi, ↓reduceIte]
       rw [getD_map_range_of_not_lt _ _ _ hi]
-      simp [SearchProcedure2.val]
+      simp [SignedPolynomialCode.val]
   rw [hMappedListEval]
   by_contra hNonzero
   obtain ⟨l, hl, hlc⟩ := List.mem_iff_getElem.mp hc

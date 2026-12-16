@@ -15,7 +15,7 @@ import P.Auxiliary.S.ShearMatricesAndValuationCancellation
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 namespace HeightModel
 open GrowthScale TransvectionCancel L2
@@ -197,4 +197,4 @@ theorem dist_map_zeta_indep_perturbation_le {𝔭 : Place2} (hWithinBounds3 : �
   exact ((dist_triangle_right _ _ _).trans (add_le_add d₂ d₁)).trans_eq (by ring)
 end HeightModel
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

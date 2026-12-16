@@ -99,9 +99,9 @@ namespace ProjectiveVarieties2.HeightResults
 
 theorem base_supplement_proof : ControlledApproximation :=
   have z := SmoothHypersurfaces2.explicit_bounds_of_ingredients
-  K.IsCompatible3.weightedPerturbation_of_inputs to_combined_input E.arithmetic_toolkit_holds E.definability_toolkit_holds E.height_constants_input (irred_of_directions_included to_combined_input) (valuation_model_implications.stabilizer4 to_combined_input.linearSubst4)
+  K.PairedSubspaceBounds.weightedPerturbation_of_inputs to_combined_input E.arithmetic_toolkit_holds E.definability_toolkit_holds E.height_constants_input (irred_of_directions_included to_combined_input) (valuation_model_implications.stabilizer4 to_combined_input.linearSubst4)
     (valuation_model_implications.stabilizerInput to_combined_input.toFormLaws to_combined_input.tangentInput) ⟨matrix_traced_height_zero2, chart_cover_of_implications SmoothHypersurfaces2.algebraic_component_inputs (analytic_component_inputs.primaryReduction z.slopeOneCover
-      (ArithmeticCore.Hyperbolic2.slope_one_ingredients.paired_pointwise_condition z.pointwiseInput z.exists_local_sheets_of_covering)) equation_law_implications algebraic_component_inputs,
+      (ArithmeticCore.Hyperbolic2.hyperbolicity_proof_steps.paired_pointwise_condition z.pointwiseInput z.exists_local_sheets_of_covering)) equation_law_implications algebraic_component_inputs,
       uniform_frame_exists SmoothHypersurfaces2.algebraic_component_inputs ProjectiveVarieties2.compactness_consequences.1 (SmoothHypersurfaces2.OperatorModel.schwarz_disk_bound_of_support_rules SmoothHypersurfaces2.OperatorModel.log_support_rules) ProjectiveVarieties2.compactness_consequences.2 equation_law_implications algebraic_component_inputs, K.height_tail_compactness_consequence⟩
     main_results2.1 K.rational_frame_integrality K.point_bound_consequence B.imported_foundations.etaInput B.imported_foundations.additionLawsExistIff F.good_reduction_main
 

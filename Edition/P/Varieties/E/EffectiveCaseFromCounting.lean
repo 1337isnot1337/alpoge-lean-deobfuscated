@@ -32,18 +32,18 @@ theorem exists_computable_supported_bound (cn : BoundedHeightIdealCount) {ok : �
   refine ⟨c, hc, fun a b σ κ a0 hκ N n d K _ _ S => ?_⟩
   obtain ⟨adjointPairs, hk_add_two, hLower⟩ := hκ N d (finrank ℚ K)
   have r1 : 1 ≤ finrank ℚ K := finrank_pos
-  have c1 : 1 ≤ SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 S := by
+  have c1 : 1 ≤ SmoothHypersurfaces2.EffectiveCase2.logConductorSize S := by
     have u := Finset.sum_nonneg fun (v : HeightOneSpectrum (𝓞 K)) (_ : v ∈ S) => Real.log_natCast_nonneg (Ideal.absNorm v.asIdeal)
     have w := Real.log_intCast_nonneg (discr K)
     rw [← Real.log_abs] at w
-    unfold SmoothHypersurfaces2.EffectiveCase2.discriminantBound5
+    unfold SmoothHypersurfaces2.EffectiveCase2.logConductorSize
     linarith
   have r2 : (1 : ℝ) ≤ 2 * finrank ℚ K := by exact_mod_cast (show 1 ≤ 2 * finrank ℚ K by omega)
   have n1 : (16 * finrank ℚ K ^ 2 * ((d + 1) ^ N) ^ 2 * (2 * finrank ℚ K) ^ c (σ N d (finrank ℚ K)) : ℝ) ≤ κ N d (finrank ℚ K) := by
     exact_mod_cast (discriminant_estimates_le_bound N d _ _ _ r1 (by omega)).trans hLower
   have hKappaLower : ((2 * finrank ℚ K) ^ c (σ N d (finrank ℚ K)) : ℝ) ≤ κ N d (finrank ℚ K) := by
     exact_mod_cast (Nat.pow_le_pow_right (by omega) (Nat.le_add_right _ _)).trans hLower
-  obtain ⟨T, t1, t2⟩ := cn N d K ((2 * finrank ℚ K) ^ c (σ N d (finrank ℚ K)) * SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 S) (one_le_mul_of_one_le_of_one_le (one_le_pow₀ r2) c1)
+  obtain ⟨T, t1, t2⟩ := cn N d K ((2 * finrank ℚ K) ^ c (σ N d (finrank ℚ K)) * SmoothHypersurfaces2.EffectiveCase2.logConductorSize S) (one_le_mul_of_one_le_of_one_le (one_le_pow₀ r2) c1)
   refine ⟨T, t1.trans (Real.exp_le_exp.2 ?_), fun J hJ => ?_, fun I m l g => ?_⟩
   · rw [← mul_assoc]
     exact mul_le_mul_of_nonneg_right n1 (by linarith)

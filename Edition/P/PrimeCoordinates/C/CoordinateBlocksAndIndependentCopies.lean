@@ -160,11 +160,11 @@ theorem is_move {B : SignedDigitExpansion} {Z : SampleDomain → Γ} (h : B.Is Z
   (ker_rename g Z).trans (congrArg _ h)
 
 theorem depends_on_block_move {B : SignedDigitExpansion} {Z : SampleDomain → Γ} (h : B.refinesBlock Z) (g : RenamingGroup) : (B.move g).refinesBlock (rename2 g Z) :=
-  ((CoordIndex.move_le_move_iff g.1).2 h).trans_eq (ker_rename g Z).symm
+  ((ConfigPartition.move_le_move_iff g.1).2 h).trans_eq (ker_rename g Z).symm
 
 theorem depends_off_block_move {B : SignedDigitExpansion} {Z : SampleDomain → Γ} (h : B.isLocalOffBlock Z) (g : RenamingGroup) :
     (B.move g).isLocalOffBlock (rename2 g Z) :=
-  ⟨Loc.rename2 h.1 g, ((CoordIndex.move_le_move_iff g.1).2 h.2).trans_eq (ker_rename g Z).symm⟩
+  ⟨Loc.rename2 h.1 g, ((ConfigPartition.move_le_move_iff g.1).2 h.2).trans_eq (ker_rename g Z).symm⟩
 
 theorem move_inv_eq_copySupport (B : SignedDigitExpansion) : B.move B.g⁻¹ = SignedDigitExpansion.copySupport B.I :=
   congrArg (fun g => (⟨g, B.I⟩ : SignedDigitExpansion)) (inv_mul_cancel B.g)
@@ -187,7 +187,7 @@ private theorem nonempty_codomain_of_point_map {Γ : Type} (Z : SampleDomain →
   ⟨Z fun n => ⟨0, lt_of_lt_of_le two_pos (SizedIndex.two_le n)⟩⟩
 
 private theorem move_agree_off_of_renaming {g : Equiv.Perm SampleDomain} {K : Finset CoordSlot} (hg : Renaming g K) :
-    CoordIndex.move g (agreeOff K) = agreeOff K := by
+    ConfigPartition.move g (agreeOff K) = agreeOff K := by
   have e ω : agreeOff K ω (g.symm ω) := by simpa using hg.1 (g.symm ω)
   exact Setoid.ext fun ω ω' => ⟨fun h => ((e ω).trans h).trans ((agreeOff K).symm' (e ω')),
     fun h => ((agreeOff K).symm' (e ω)).trans (h.trans (e ω'))⟩
@@ -206,8 +206,8 @@ theorem exists_move_disjoint_copies [Fintype Γ] {I J : Finset CoordSlot} (hd : 
       (same_law_of_nondegenerate hNondegY hNondegX) (same_law_of_nondegenerate hNondegX hNondegY))
   have hRenameXEqY : rename2 g X = Y := funext fun ω => congrArg Prod.snd (congrFun e ω)
   refine ⟨g, funext fun ω => congrArg Prod.fst (congrFun e ω), ?_⟩
-  rw [agreeOff_eq_inf_of_disjoint hd.symm, show ∀ A B : CoordIndex CoordSlot, CoordIndex.move (↑g) (A ⊓ B) =
-    CoordIndex.move ↑g A ⊓ CoordIndex.move ↑g B from fun _ _ => Setoid.ext fun _ _ => Iff.rfl,
+  rw [agreeOff_eq_inf_of_disjoint hd.symm, show ∀ A B : ConfigPartition CoordSlot, ConfigPartition.move (↑g) (A ⊓ B) =
+    ConfigPartition.move ↑g A ⊓ ConfigPartition.move ↑g B from fun _ _ => Setoid.ext fun _ _ => Iff.rfl,
     ← copySupport_is_iff_ker_eq_agreeOn.1 hX, ← ker_rename, hRenameXEqY, copySupport_is_iff_ker_eq_agreeOn.1 hY, move_agree_off_of_renaming hg, Finset.union_comm J I,
     ← agreeOff_eq_inf_of_disjoint hd]
 
@@ -222,7 +222,7 @@ theorem exists_move_matching_blocks [Fintype Γ] {B B' : SignedDigitExpansion} {
     (copy_support_is_of_rename_inv hX) hE (Uniform2.rename2 hNondegX B.g⁻¹) hEUniform
   refine ⟨B.g * g₂ * g₁ * B'.g⁻¹, ?_, ?_⟩
   · simp only [rename_mul, e₁, e₂, rename_rename_inv]
-  · change CoordIndex.move (↑(B.g * g₂ * g₁ * B'.g⁻¹ * B'.g)) (agreeOff B'.I) = CoordIndex.move (↑B.g) (agreeOff B.I)
+  · change ConfigPartition.move (↑(B.g * g₂ * g₁ * B'.g⁻¹ * B'.g)) (agreeOff B'.I) = ConfigPartition.move (↑B.g) (agreeOff B.I)
     rw [inv_mul_cancel_right, ← c₂, ← c₁]; rfl
 
 theorem agreeOn_union (I J : Finset CoordSlot) : agreeOn (I ∪ J) = agreeOn I ⊓ agreeOn J := by

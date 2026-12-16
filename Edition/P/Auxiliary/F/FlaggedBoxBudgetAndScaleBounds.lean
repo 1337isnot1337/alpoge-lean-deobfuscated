@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes monotonicity and elementary flagged box bounds, then derives bounds at larger
-cardinalities and a global bound with explicit budget increases.
+Proves monotonicity and direct flagged box bounds. Under scale constraints, paired
+representations reduce the case N ≤ 2^(2η) and the global estimate to earlier flagged box bounds.
 -/
 
 module
@@ -16,18 +16,18 @@ open W (F)
 open Fintype (card)
 noncomputable section
 
-lemma dim_pos2 (w : ℕ) : 0 < size2 w := pow_pos (Nat.succ_pos _) 3
+lemma dim_pos2 (w : ℕ) : 0 < logCube w := pow_pos (Nat.succ_pos _) 3
 
-lemma dim_mono {w w' : ℕ} (e : w ≤ w') : size2 w ≤ size2 w' :=
+lemma dim_mono {w w' : ℕ} (e : w ≤ w') : logCube w ≤ logCube w' :=
   Nat.pow_le_pow_left (Nat.succ_le_succ (Nat.log_mono_right e)) 3
 
-lemma dim_double_le (w : ℕ) : size2 (2 * w) ≤ 8 * size2 w := by
+lemma dim_double_le (w : ℕ) : logCube (2 * w) ≤ 8 * logCube w := by
   have : Nat.log 2 (2 * w) ≤ Nat.log 2 w + 1 := by
     rcases w.eq_zero_or_pos with rfl | hw
     · simp
     · rw [mul_comm, Nat.log_mul_base one_lt_two hw.ne']
-  calc size2 (2 * w) ≤ (2 * (Nat.log 2 w + 1)) ^ 3 := Nat.pow_le_pow_left (by omega) 3
-    _ = 8 * size2 w := by rw [mul_pow, size2]; norm_num
+  calc logCube (2 * w) ≤ (2 * (Nat.log 2 w + 1)) ^ 3 := Nat.pow_le_pow_left (by omega) 3
+    _ = 8 * logCube w := by rw [mul_pow, logCube]; norm_num
 
 lemma pow_two_clog_le_double {a : ℕ} (h : 0 < a) : 2 ^ Nat.clog 2 a ≤ 2 * a := by
   rcases Nat.eq_or_lt_of_le h with e | e
@@ -38,11 +38,11 @@ lemma pow_two_clog_le_double {a : ℕ} (h : 0 < a) : 2 ^ Nat.clog 2 a ≤ 2 * a 
 variable [V : Val] {Frame2 : Frame} {T h i : ℕ} {p q : BoxBudget} {W N τ u W' N' τ' u' k b η m : ℕ}
 
 lemma flagged_box_budget_mono (H : FlaggedBoxBound Frame2 T h i p W N τ u) (e : p.Le q) (hF : Frame2.Flat i (i +
-    q.f670928) h) : FlaggedBoxBound Frame2 T h i q W N τ u :=
+    q.span) h) : FlaggedBoxBound Frame2 T h i q W N τ u :=
   fun Q J CodeBit Kv _ _ _ _ a b c d => (H Q J CodeBit Kv a b c d).mono e hF
 
 lemma global_flagged_box_budget_mono (H : GlobalFlaggedBoxBound Frame2 T h i p N τ u) (e : p.Le q) (hF :
-    Frame2.Flat i (i + q.f670928) h) : GlobalFlaggedBoxBound Frame2 T h i q N τ u :=
+    Frame2.Flat i (i + q.span) h) : GlobalFlaggedBoxBound Frame2 T h i q N τ u :=
   fun J CodeBit Kv _ _ _ b c d => (H J CodeBit Kv b c d).mono e hF
 
 lemma flagged_box_params_antitone (H : FlaggedBoxBound Frame2 T h i p W N τ u) (a : W' ≤ W) (b : N' ≤ N) (c : τ' ≤ τ) (d : u' ≤ u) :
@@ -52,11 +52,11 @@ lemma flagged_box_params_antitone (H : FlaggedBoxBound Frame2 T h i p W N τ u) 
 lemma flagged_box_direct_bound (hN : N ≤ 2 ^ k) (hb : τ + u + 2 * k + 4 ≤ b) :
     FlaggedBoxBound Frame2 T h i ⟨0, 0, W * (1002 * (N * b * (k + 1) ^ 2)), 0, 0⟩ W N τ u := by
   intro Q J CodeBit Kv _ _ _ _ hQ hIndexJ hτ hu
-  refine Box.of_dist_le2 ?_ fun x => IsSign.abelianProd fun g => IsSign.abelianProd fun q => IsSign.indicator2 _
+  refine Box.of_isSign_hasSizeWithAdvice ?_ fun x => IsSign.prod fun g => IsSign.prod fun q => IsSign.indicator2 _
   let := Val.empty2
   have one : hasSizeBound (1002 * (N * b * (k + 1) ^ 2)) (pairConsistencyIndicator (J := J) (CodeBit :=
       CodeBit) (Kv := Kv)) := flagged_consistency_cost_bound hIndexJ hN (by omega)
-  exact hasFamilySizeWithAdvice.compare_of_coordinate_dependence (of_size_le (prod_uniform fun q : Q =>
+  exact hasFamilySizeWithAdvice.prod_of_hasSizeBound (of_size_le (prod_uniform fun q : Q =>
       reindex_vars one (q, ·)) (Nat.mul_le_mul_right _ hQ))
 
 lemma flagged_box_double_exponent (hN : N ≤ 2 ^ (2 * η)) (hu : (τ + η + 1) ^ 5 ≤ u) (hm : W * 2 ^ (2 * η) * u ≤ m)

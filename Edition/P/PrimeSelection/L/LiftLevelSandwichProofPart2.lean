@@ -11,27 +11,27 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (GeometricPoint2 logT Orthogonal2 ratio_scalar_descends
-    lowerUnit measurable_weightedSum)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (GeometricPoint2 SampleSpace StripData weightedGaussianCoordSum
+    coordSum measurable_weightedSum)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (CoordIndex)
 
 section OrthogonalSetup
-variable {B : Type} (P : Orthogonal2)
+variable {B : Type} (P : StripData)
 
-private theorem mem_boundedStrip_bounds {ω : logT B} (h : ω ∈ P.boundedStrip) (β : B) :
+private theorem mem_boundedStrip_bounds {ω : SampleSpace B} (h : ω ∈ P.boundedStrip) (β : B) :
     P.y ω β - P.Δ ≤ (ω β).2 ∧ (ω β).2 < P.y ω β := by
-  simp only [Orthogonal2.boundedStrip, Orthogonal2.sumStrip, Set.mem_inter_iff, Set.mem_ofPred_eq] at h
+  simp only [StripData.boundedStrip, StripData.sumStrip, Set.mem_inter_iff, Set.mem_ofPred_eq] at h
   have hBeta := (h.1 β)
-  simp only [Orthogonal2.y, lowerUnit] at hBeta ⊢
+  simp only [StripData.y, coordSum] at hBeta ⊢
   constructor <;> linarith [hBeta.1, hBeta.2]
 
-private theorem boundedStrip_subset_admissible : (P.boundedStrip : Set (logT B)) ⊆ P.admissibleRegion := by
+private theorem boundedStrip_subset_admissible : (P.boundedStrip : Set (SampleSpace B)) ⊆ P.admissibleRegion := by
   intro ω h
-  simp only [Orthogonal2.boundedStrip, Orthogonal2.sumStrip, Set.mem_inter_iff, Set.mem_ofPred_eq] at h
+  simp only [StripData.boundedStrip, StripData.sumStrip, Set.mem_inter_iff, Set.mem_ofPred_eq] at h
   exact fun β => ⟨(h.1 β).1, (h.2 β).1⟩
 
 private theorem measurable_set_coord_box2 [Finite B] (τ : B → ℝ) (r : ℝ) :
-    MeasurableSet {ω : logT B | ∀ β, |P.y ω β - τ β| ≤ r} := by
+    MeasurableSet {ω : SampleSpace B | ∀ β, |P.y ω β - τ β| ≤ r} := by
   have := Fintype.ofFinite B
   rw [Set.ofPred_forall]
   exact MeasurableSet.iInter fun β =>
@@ -63,14 +63,14 @@ private theorem gridCorner_param_bounds [Fact p.Prime] [DecidableEq ι] {n : ℕ
   · rw [hR]
     nlinarith
 
-private theorem exceptional_strip_weight_lower {P : Orthogonal2} {t : CoordIndex dep →
-    ℕ} {ω : logT (CoordIndex dep)} (hO : ω ∈ P.exceptionalRegion)
+private theorem exceptional_strip_weight_lower {P : StripData} {t : CoordIndex dep →
+    ℕ} {ω : SampleSpace (CoordIndex dep)} (hO : ω ∈ P.exceptionalRegion)
     (hg : ω ∈ P.boundedStrip) (hω : ∀ β, |P.y ω β - scaledCoord2 p t β| ≤ 3) :
     P.N - 3 * Fintype.card (CoordIndex dep) ≤ weightedCoordSum p 1 t := by
   obtain ⟨-, hOmegaBound⟩ := hO
   have hsum : P.N ≤ ∑ β, (ω β).2 := by
     rcases hOmegaBound with ⟨β, hβ⟩ | h
-    · simp only [Orthogonal2.boundedStrip, Orthogonal2.sumStrip, Set.mem_inter_iff, Set.mem_ofPred_eq] at hg
+    · simp only [StripData.boundedStrip, StripData.sumStrip, Set.mem_inter_iff, Set.mem_ofPred_eq] at hg
       exact absurd hβ (not_le.2 (hg.1 β).2)
     · exact h
   have key : ∑ β, ((ω β).2 - 3) ≤ ∑ β, scaledCoord2 p t β := Finset.sum_le_sum fun β _ => by
@@ -84,7 +84,7 @@ theorem liftWeightBounds : scaleToSandwich := by
   obtain ⟨hGapLe, hSizeAux, hNReal⟩ := gridCorner_param_bounds scale S
   have he := S.sizes.importedHeightGapProof.1
   set P := gridCorner (Fintype.card (CoordIndex dep)) n a e σ
-  have hO : ∀ {t : CoordIndex dep → ℕ} {ω : logT (CoordIndex dep)}, ω ∈ P.exceptionalRegion → ω ∈ P.boundedStrip →
+  have hO : ∀ {t : CoordIndex dep → ℕ} {ω : SampleSpace (CoordIndex dep)}, ω ∈ P.exceptionalRegion → ω ∈ P.boundedStrip →
       (∀ β, |P.y ω β - scaledCoord2 p t β| ≤ 3) → (1 - e) * P.N ≤ weightedCoordSum p 1 t :=
     fun hO hg hω => by linarith [exceptional_strip_weight_lower (p := p) hO hg hω]
   have hMeasRegion := P.measurableSet_lower_region (B := CoordIndex dep)
@@ -99,7 +99,7 @@ theorem liftWeightBounds : scaleToSandwich := by
     have := Finset.single_le_sum (f := fun β => (ω β).2) (fun β _ => (hM β).2) (Finset.mem_univ β)
     linarith [hOmegaBounds.2]
   · exact S.X.C.cell_mono_ae hMeasBoundary hMeasRegion Set.inter_subset_left.eventuallyLE
-  · refine S.Z.G.scheme_sub_le_sum_pair fun t ht => (S.Z.L.le_lift t).trans (S.Z.L.mono ?_)
+  · refine S.Z.G.sub_le_of_singleton_le fun t ht => (S.Z.L.le_lift t).trans (S.Z.L.mono ?_)
     refine S.X.C.cell_mono_ae (hMeasStrip.inter (measurable_set_coord_box2 _ _ _)) hMeasBoundary
       (LE.le.eventuallySubset fun ω ⟨hg, hω⟩ => ⟨boundedStrip_subset_admissible _ hg, .inr ?_⟩)
     have key : ∑ β, (scaledCoord2 p t β - (3 + P.Δ)) ≤ ∑ β, (ω β).2 :=
@@ -113,11 +113,11 @@ theorem liftWeightBounds : scaleToSandwich := by
   · exact (S.Z.L.lift_le _ hMeasBoundary).trans
       (S.Z.G.sub_mono_on_support fun t ⟨ω, ⟨hOmegaBounds, hg⟩, hω⟩ _ => hO hOmegaBounds hg hω)
   · intro w γ hw
-    have hMeasRatioSet : MeasurableSet {ω : logT (CoordIndex dep) | γ * P.N ≤ ratio_scalar_descends 0 (fun β => w β.1.1) ω} :=
+    have hMeasRatioSet : MeasurableSet {ω : SampleSpace (CoordIndex dep) | γ * P.N ≤ weightedGaussianCoordSum 0 (fun β => w β.1.1) ω} :=
       measurableSet_le measurable_const (measurable_weightedSum _ _)
     have hCellEq : initialNodeLabel S.X.toGeometricPoint2 P (.c w γ) =
-        S.X.C.cell (P.admissibleRegion ∩ {ω | γ * P.N ≤ ratio_scalar_descends 0 (fun β => w β.1.1) ω} ∪ P.exceptionalRegion) := by
-      rw [initialNodeLabel, S.X.zero_eq_cell, GeometricPoint2.M, GeometricPoint2.CoordPolynomial,
+        S.X.C.cell (P.admissibleRegion ∩ {ω | γ * P.N ≤ weightedGaussianCoordSum 0 (fun β => w β.1.1) ω} ∪ P.exceptionalRegion) := by
+      rw [initialNodeLabel, S.X.zero_eq_cell, GeometricPoint2.M, GeometricPoint2.exceptionalCell,
           ← S.X.C.cellInter _ _ hMeasRegion hMeasRatioSet,
         ← S.X.C.cellUnion _ _ (hMeasRegion.inter hMeasRatioSet) hMeasBoundary]
     rw [hCellEq]
@@ -125,7 +125,7 @@ theorem liftWeightBounds : scaleToSandwich := by
       (S.Z.G.sub_mono_on_support fun t ⟨ω, ⟨hE, hg⟩, hω⟩ _ => ?_)
     rcases hE with ⟨-, hγ⟩ | hOmegaBounds
     · refine .inl ?_
-      simp only [Set.mem_ofPred_eq, ratio_scalar_descends, Pi.zero_apply, NNReal.coe_zero, zero_mul, zero_add] at hγ
+      simp only [Set.mem_ofPred_eq, weightedGaussianCoordSum, Pi.zero_apply, NNReal.coe_zero, zero_mul, zero_add] at hγ
       have key : ∑ β, ((w β.1.1 : ℝ) * (ω β).2 - 3) ≤ ∑ β, (w β.1.1 : ℝ) * scaledCoord2 p t β :=
         Finset.sum_le_sum fun β _ => by
           have h0 : (0 : ℝ) ≤ w β.1.1 := (w β.1.1).2

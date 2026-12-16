@@ -15,7 +15,7 @@ import P.Auxiliary.M.MidpointAveragingInCATZero
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 namespace HeightModel
 variable {R : GrowthScale} (W : HeightModel R)
@@ -206,4 +206,4 @@ theorem dist_proj_box_sq_le {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds 
     sq_nonneg (dist (W.ν 𝔭 x') (W.ν 𝔭 x''))]
 end HeightModel
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

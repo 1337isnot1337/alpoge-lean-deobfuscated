@@ -1,7 +1,7 @@
 /- Reading edition
-Builds decoder and vertex entries as signed monomials from an expansion, bounds their
-exponents, and shows the resulting template's combined tensor equals the expansion term by
-term.
+Converts a sign network of uniform width |Y| on permutation edges into a sign-tensor
+representation. A signed-digit expansion yields a bounded-exponent control template whose
+combined tensor evaluates the expansion if the sign tensors represent its main terms.
 -/
 
 module
@@ -21,7 +21,7 @@ set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-variable {H G StepIndex IsPlaneNorm L Y X : Type} [Fintype H] [Fintype G] [Fintype StepIndex] [Fintype IsPlaneNorm]
+variable {H G StepIndex StateBit L Y X : Type} [Fintype H] [Fintype G] [Fintype StepIndex] [Fintype StateBit]
     [Fintype L] [Fintype Y]
   {J z lo hi κ : ℕ}
 
@@ -29,10 +29,10 @@ def HasSignTensorRepresentation (Y : Type) [Fintype Y] (fl : G → Equiv.Perm H)
   ∃ A : H → (L → F) → ((Bool × G) × Y → F) → SignType, ∀ y, t (toX y) =
     ∑ u : (H × G) × Y → F, ∏ v, (A v (fun l => y (v, l)) (fun p => u (incidentEdge2 fl v p.1, p.2)) : ℤ)
 
-lemma edge_dimension_bound_of_factorization {Λ : Type} {M : ℕ} {alpha_add_three_le_two_pow_I_two : DecidableEq H}
-    {one_le_second_constant : Fintype (H × G)}
-    {scaled_second_constant_le_aux : DecidableEq (H × G)} {fl : G → Equiv.Perm H} {t : (H → Λ) → ℤ}
-    (h : @IsSignNetwork H (H × G) _ alpha_add_three_le_two_pow_I_two one_le_second_constant scaled_second_constant_le_aux
+lemma hasSignTensorRepresentation_of_isSignNetwork {Λ : Type} {M : ℕ} {instDecEqH : DecidableEq H}
+    {instFintypeHG : Fintype (H × G)}
+    {instDecEqHG : DecidableEq (H × G)} {fl : G → Equiv.Perm H} {t : (H → Λ) → ℤ}
+    (h : @IsSignNetwork H (H × G) _ instDecEqH instFintypeHG instDecEqHG
         (fun _ => Λ) (fun p c => cond c (fl p.2 p.1) p.1) (fun _ => M) t)
     (hM : card Y = M) (labelMap : (L → F) → Λ) : HasSignTensorRepresentation Y fl (fun y v => labelMap fun l => y (v, l)) t := by
   obtain ⟨A, h1, h2⟩ := h
@@ -65,14 +65,14 @@ lemma extend_mem {α β γ : Type} (Q : γ → Prop) {f : α → β} {g : α →
   exacts [hg _, he _]
 
 variable (B : SignedDigitExpansion X J z) (lo hi) (I : X → Prop) (toX : (H × L → F) →
-    X) (nm : ExpansionTermIndex J z ↪ (IsPlaneNorm → F)) (v₀ : H)
+    X) (nm : ExpansionTermIndex J z ↪ (StateBit → F)) (v₀ : H)
   (A : Fin J → H → (L → F) → ((Bool × G) × Y → F) → SignType)
 
-def decoderEntry (u : (TriBits ⊕ IsPlaneNorm) ⊕ H × L → F) : SignType × ℤ :=
+def decoderEntry (u : (TriBits ⊕ StateBit) ⊕ H × L → F) : SignType × ℤ :=
   if u (.inl fail) = 1 then Function.extend (encodeState nm) (Sum.elim (fun _ => (1, 0)) fun o =>
     o.elim (signOf (I (toX fun p => u (.inr p))), 0) fun d => B.decodeEntry lo hi d.1 d.2 (toX fun p => u (.inr p)))
     (fun _ => (0, 0)) fun k => u (.inl k) else (1, 0)
-def vertexEntry (v : H) (u : (TriBits ⊕ IsPlaneNorm) ⊕ L ⊕ (Bool × G) × Y → F) : SignType × ℤ :=
+def vertexEntry (v : H) (u : (TriBits ⊕ StateBit) ⊕ L ⊕ (Bool × G) × Y → F) : SignType × ℤ :=
   Function.extend (encodeState nm) (Sum.elim
     (fun j => (A j v (fun l => u (.inr (.inl l))) fun p => u (.inr (.inr p)), if v = v₀ then -B.h j else 0))
     fun _ => (signOf (∀ p, u (.inr (.inr p)) = 0), 0)) (fun _ => (0, 0)) fun k => u (.inl k)
@@ -94,7 +94,7 @@ lemma vertex_entry_abs_le {D : ℕ} (h : ∀ j, |B.h j| ≤ D) (v u) : |(vertexE
     split_ifs <;> simp [h]
   · simp
 
-def block2 (j : ℕ) : ControlTemplate H G IsPlaneNorm L Y where
+def block2 (j : ℕ) : ControlTemplate H G StateBit L Y where
   checkPoly u := mono j (decoderEntry lo hi B I toX nm u)
   stepPoly v u := mono j (vertexEntry B nm v₀ A v u)
   good c y h := by simp [decoderEntry, h, mono_sign_zero]
@@ -125,7 +125,7 @@ lemma sum_matrix_block_encode (j : ℕ) (st : ExpansionTermIndex J z) (y : H × 
     rcases o with _ | d
     exacts [mono_sign_of_prop _ _, rfl]
 
-lemma sum_matrix_block_of_not_encoded (j : ℕ) {c : TriBits ⊕ IsPlaneNorm → F} (hc : ¬ ∃ st, encodeState nm st = c) (y : H × L → F) :
+lemma sum_matrix_block_of_not_encoded (j : ℕ) {c : TriBits ⊕ StateBit → F} (hc : ¬ ∃ st, encodeState nm st = c) (y : H × L → F) :
     ∑ u, (block2 lo hi B I toX nm v₀ A j).matrixBlock fl c y u = 0 := by
   refine sum_eq_zero fun u _ => mul_eq_zero_of_right _ (prod_eq_zero (mem_univ v₀) ?_)
   simp only [block2, vertexEntry, Sum.elim_inl]

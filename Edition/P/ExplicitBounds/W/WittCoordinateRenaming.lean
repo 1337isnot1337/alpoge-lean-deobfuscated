@@ -54,10 +54,10 @@ theorem rename_mem_weightAtMost2 {e : σ → ι} (he : Function.Injective e) (ω
 private theorem rename_mem_weight_at_least {e : σ → ι} (he : Function.Injective e) (ω : ι → ℝ) (γ : ℝ)
     {A : Construction6.TruncWittPoly K n σ} (hA : A ∈ weightAtLeast p _ K (ω ∘ e) γ) : rename (renameWittCoord n e) A ∈ weightAtLeast
         p _ K ω γ := by
-  refine mem_weightedDegGeOne.2 fun b hb => ?_
+  refine mem_weightAtLeast_iff.2 fun b hb => ?_
   obtain ⟨a, ha, rfl⟩ := exists_support_of_mem_rename he hb
   rw [index_weight_map_domain]
-  exact mem_weightedDegGeOne.1 hA a ha
+  exact mem_weightAtLeast_iff.1 hA a ha
 
 omit [Fact p.Prime] in
 private theorem rename_witt_variables_coeff {R : Type} [CommRing R] (e : σ → ι) (s : σ) (j : ℕ) :

@@ -1,7 +1,7 @@
 /- Reading edition
-Develops probability bounds and independence for finitely supported random variables and
-constructs renamings and independent uniform samples with controlled disagreement
-probabilities.
+Proves probability bounds and uniform-averaging estimates for local random variables,
+then builds renamings and independent uniform couplings from total-variation bounds,
+conditioning changes with 2P(L ≠ L') loss, and fresh-coordinate realizations.
 -/
 
 module
@@ -55,7 +55,7 @@ theorem prob_eq_sum_over_fibers {A : SampleDomain → Prop} {W : SampleDomain �
     simp [hs ω]
   rw [prob, e, measureReal_biUnion_finset]
   · rfl
-  · exact fun w _ w' _ hNonzero => Set.disjoint_left.2 fun ω h h' => hNonzero (h.2.symm.trans h'.2)
+  · exact fun w _ w' _ hwNe => Set.disjoint_left.2 fun ω h h' => hwNe (h.2.symm.trans h'.2)
   · exact fun w _ => measurableSet_of_loc (loc_comp_binary hA hW fun a b => a ∧ b = w)
 theorem exists_common_support {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Loc Z) (h' : Loc Z') :
     ∃ I : Finset CoordSlot, DependsOn Z (I : Set CoordSlot) ∧ DependsOn Z' (I : Set CoordSlot) :=
@@ -120,7 +120,7 @@ theorem exists_renaming_of_joint_prob_bound {Z : SampleDomain → Δ} {V V' : Sa
       exact e
     rw [Equiv.symm_apply_apply] at e'
     exact (iff_of_eq (congrArg P e')).symm
-  have law : ApproxEqualJointLaws (fun ω => (Z ω, if good ω then some (V' ω) else none))
+  have law : SameLaw (fun ω => (Z ω, if good ω then some (V' ω) else none))
       fun ω => (Z ω, if goodPullback ω then some (V ω) else none) := by
     rintro ⟨z, _ | c⟩
     · have h₁ := prob_split_of_loc (fun ω => Z ω = z) hGoodLoc
@@ -138,10 +138,10 @@ theorem exists_renaming_of_joint_prob_bound {Z : SampleDomain → Δ} {V V' : Sa
   simp only [Function.comp, ite_eq_left (show goodPullback ω from hω), Option.ite_none_right_eq_some, Option.some.injEq] at e
   exact e.2
 
-theorem exists_fresh_conditional_samples [Fintype Γ] [Nonempty Γ] {Z : SampleDomain → Δ} {V : SampleDomain → Γ} (hDataZ : Loc Z) (hV : Loc V) {τ : ℝ}
+theorem exists_indep_uniform_of_tv_bound [Fintype Γ] [Nonempty Γ] {Z : SampleDomain → Δ} {V : SampleDomain → Γ} (hDataZ : Loc Z) (hV : Loc V) {τ : ℝ}
     (h : ∀ A : Set (Δ × Γ), prob (fun ω => (Z ω, V ω) ∈ A) ≤ (𝔼 c : Γ, prob fun ω => (Z ω, c) ∈ A) + τ) :
     ∃ E : SampleDomain → Γ, Uniform2 E ∧ Indep E Z ∧ prob (fun ω => E ω ≠ V ω) ≤ τ := by
-  obtain ⟨E, hE, hi⟩ := exists_nondegenerate_indep Γ hDataZ
+  obtain ⟨E, hE, hi⟩ := exists_uniform_indep Γ hDataZ
   obtain ⟨k, hk, hτ⟩ := exists_renaming_of_joint_prob_bound hDataZ hV hE.1 (τ := τ) fun A => by
     rw [prob_eq_average_of_indep_uniform hE hi fun z c => (z, c) ∈ A]
     linarith [h A]
@@ -150,7 +150,7 @@ theorem exists_fresh_conditional_samples [Fintype Γ] [Nonempty Γ] {Z : SampleD
 theorem exists_indep_of_conditioning_change [Fintype Γ] [Nonempty Γ] {L L' : SampleDomain → Δ} {V E : SampleDomain → Γ} (hL : Loc L) (hV : Loc V)
     (hE : Uniform2 E) (hi : Indep E L') : ∃ E' : SampleDomain → Γ, Uniform2 E' ∧ Indep E' L ∧
       prob (fun ω => E' ω ≠ V ω) ≤ prob (fun ω => E ω ≠ V ω) + 2 * prob fun ω => L ω ≠ L' ω := by
-  refine exists_fresh_conditional_samples hL hV fun A => ?_
+  refine exists_indep_uniform_of_tv_bound hL hV fun A => ?_
   have h₁ : prob (fun ω => (L ω, V ω) ∈ A) ≤ prob (fun ω => (L' ω, V ω) ∈ A) + prob fun ω => L ω ≠ L' ω :=
     event_measure_le_add_of_imp_or fun _ h h' => not_not.1 h' ▸ h
   have h₂ : prob (fun ω => (L' ω, V ω) ∈ A) ≤ prob (fun ω => (L' ω, E ω) ∈ A) + prob fun ω => E ω ≠ V ω :=
@@ -168,17 +168,17 @@ theorem exists_independent_fresh_realization [Fintype Γ] {Z : SampleDomain → 
   have hW := hi.2.1.pair2 hV
   have hc : condIndep (pair2 Z V) E₀ (pair2 Z V) := by
     refine ⟨hW, h₀.1, hW, fun c z e => ?_⟩
-    rcases eq_or_ne c e with rfl | hNonzero
+    rcases eq_or_ne c e with rfl | hcNe
     · rw [prob_congr (B := fun ω => E₀ ω = z ∧ pair2 Z V ω = c) (by tauto), mul_comm]
       simp only [and_self]
-    · rw [prob_eq_zero_of_impossible fun ω h => hNonzero (h.1.symm.trans h.2.2),
-        prob_eq_zero_of_impossible (A := fun ω => pair2 Z V ω = c ∧ pair2 Z V ω = e) fun ω h => hNonzero (h.1.symm.trans h.2),
+    · rw [prob_eq_zero_of_impossible fun ω h => hcNe (h.1.symm.trans h.2.2),
+        prob_eq_zero_of_impossible (A := fun ω => pair2 Z V ω = c ∧ pair2 Z V ω = e) fun ω h => hcNe (h.1.symm.trans h.2),
         zero_mul, zero_mul]
   obtain ⟨I', hI'⟩ := hW
-  obtain ⟨g, U, hU, hg, hf⟩ := hc.exists_renaming_of_fiberCount_eq (fun _ _ e => e) (I := I ∪ I') (hI'.mono (by simp))
-  have hDataZ : rename2 g Z = Z := funext fun ω => congrArg Prod.fst (congrFun hg ω)
+  obtain ⟨g, U, hU, hg, hf⟩ := hc.exists_renaming_fresh_coords (fun _ _ e => e) (I := I ∪ I') (hI'.mono (by simp))
+  have hRenameZEq : rename2 g Z = Z := funext fun ω => congrArg Prod.fst (congrFun hg ω)
   have hRenameVEq : rename2 g V = V := funext fun ω => congrArg Prod.snd (congrFun hg ω)
-  refine ⟨rename2 g E₀, U, hU.mono_left Finset.subset_union_left, h₀.rename2 g, hDataZ ▸ hi.rename2 g, ?_, hf⟩
+  refine ⟨rename2 g E₀, U, hU.mono_left Finset.subset_union_left, h₀.rename2 g, hRenameZEq ▸ hi.rename2 g, ?_, hf⟩
   rw [← prob_rename g (loc_comp_binary h₀.1 hV Ne)]
   exact prob_mono fun ω h e => h (e.trans (congrFun hRenameVEq ω))
 

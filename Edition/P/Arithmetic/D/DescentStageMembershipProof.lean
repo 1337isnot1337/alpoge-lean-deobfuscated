@@ -115,7 +115,7 @@ theorem eq_zero_of_weightAtLeast_one_of_isEmpty [IsEmpty (CoordIndex dep)] {ω :
   rw [eq_C_of_isEmpty P]
   by_cases h : P.coeff 0 = 0
   · rw [h, map_zero]
-  · have h' := (mem_weightedDegGeOne.1 hP) 0 (mem_support_iff.2 h)
+  · have h' := (mem_weightAtLeast_iff.1 hP) 0 (mem_support_iff.2 h)
     rw [indexWeight, map_zero] at h'
     linarith
 end WittWeights

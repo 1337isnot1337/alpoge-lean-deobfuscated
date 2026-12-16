@@ -1,7 +1,7 @@
 /- Reading edition
-Defines submodules built from a base set by single sums or kernels, relates stacked
-submodule images to such sums, and reduces multiplicativity of dimension for generated
-submodules to the basic ones.
+Define BasicGenerated using suprema of column images or stacks intersected with
+kernels, allowing inputs in B ∪ {⊤}. Reduce multiplicativity of relativeDimension for
+submoduleProduct on generated submodules to the case where both satisfy BasicGenerated.
 -/
 
 module
@@ -47,7 +47,7 @@ private theorem multiplicative_of_basicGenerated {ι κ : Type} [Fintype ι] [Fi
     (h : ∀ {ρ : Type} [Fintype ρ] (S : M.Sub ρ), BasicGenerated B ρ S → TensorDimension.TensorDimMultiplicative T S)
         {S : M.Sub ι} (hS : SubmoduleModel.Generated B ι S) :
     TensorDimension.TensorDimMultiplicative T S := by
-  obtain ⟨n, m, U, k, p, hU, rfl⟩ := hS.exists_gaussian_dim
+  obtain ⟨n, m, U, k, p, hU, rfl⟩ := hS.exists_presentation
   exact TensorDimension.multiplicative_map_inf_kernel (fun t => h _ (basicGenerated_stack_map hU t)) (fun t =>
       h _ (basicGenerated_stack_inf_comap hU t)) k p
 
@@ -55,10 +55,10 @@ end
 
 theorem dim_mul_of_basicGenerated {M : FiniteRankModel.{0} ℚ} (B B' : Set (M.Sub Unit))
     (h : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (S : M.Sub ι) (T : M.Sub κ), BasicGenerated B ι S → BasicGenerated B' κ T →
-      FiniteRankModel.size2 (M := M) (S.vectorTimesRow T) = FiniteRankModel.size2 S * FiniteRankModel.size2 T)
+      FiniteRankModel.relativeDimension (M := M) (S.submoduleProduct T) = FiniteRankModel.relativeDimension S * FiniteRankModel.relativeDimension T)
     {ι κ : Type} [Fintype ι] [Fintype κ] (S : M.Sub ι) (T : M.Sub κ) (hS : SubmoduleModel.Generated B ι S)
-    (hT : SubmoduleModel.Generated B' κ T) : FiniteRankModel.size2 (M := M) (S.vectorTimesRow T) =
-        FiniteRankModel.size2 S * FiniteRankModel.size2 T := by
+    (hT : SubmoduleModel.Generated B' κ T) : FiniteRankModel.relativeDimension (M := M) (S.submoduleProduct T) =
+        FiniteRankModel.relativeDimension S * FiniteRankModel.relativeDimension T := by
   have left : ∀ {ρ : Type} [Fintype ρ] (T : M.Sub ρ), BasicGenerated B' ρ T →
       TensorDimension.TensorDimMultiplicative S T := fun T hT => by
     have : TensorDimension.TensorDimMultiplicative T S := multiplicative_of_basicGenerated (fun A hA => h A T hA hT) hS

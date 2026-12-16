@@ -12,16 +12,16 @@ public import P.Auxiliary.A.AdjustedHeightAndLocalDefectBounds
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.LocalHeightComparison
+namespace AuxiliaryTheory.GrowthScaleModels.LocalHeightComparison
 open MetricCone
 
 variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {k : ℕ}
 
 structure UniformShearSupport (d : DegreeTheory A) (E : ArithmeticModel.IntegralSupportData A (k + 1)) (ρ : ℕ) (D₀ n₀ : ℝ) : Prop where
-  mappedLift : ∀ v, E.mappedLift v = !![1, ((v : ℕ) : ℤ); 0, 1]
+  mappedLift : ∀ v, E.integralMatrices v = !![1, ((v : ℕ) : ℤ); 0, 1]
   range : ∀ v, E.R v = ρ
   height : ∀ v, d.D (E.z v) = D₀
-  norm : ∀ v, norm2 (E.z v).center2 = n₀
+  norm : ∀ v, norm2 (E.z v).centerByFirstMoment = n₀
 
 variable {E : ArithmeticModel.IntegralSupportData A (k + 1)} {ρ : ℕ} {D₀ n₀ : ℝ}
 
@@ -34,20 +34,20 @@ theorem agreeOff (h : UniformShearSupport d E ρ D₀ n₀) {p : ℤ × ℤ} (h�
   have h₁' : (0 : ℚ) < p.1 := by exact_mod_cast h₁
   have h₂' : (0 : ℚ) < p.2 := by exact_mod_cast h₂
   refine ⟨fun e => h₁'.ne' (congrArg Prod.fst e), fun v => ?_⟩
-  have : E.ratio_scalar_descends v (intPairToRat p) = p.1 + (v : ℕ) * p.2 := by simp [LocalModels.Data2.ratio_scalar_descends, E.cast, h.mappedLift, intMatrixCast, intPairToRat]
+  have : E.formValue v (intPairToRat p) = p.1 + (v : ℕ) * p.2 := by simp [LocalModels.Data2.formValue, E.cast, h.mappedLift, intMatrixCast, intPairToRat]
   rw [this]
   positivity
 
 theorem sum_local_evaluations_le (h : UniformShearSupport d E ρ D₀ n₀) (hF : d.LocalEvaluationBounds C) {p : ℤ × ℤ} (h₁ : 0 < p.1) (h₂ : 0 < p.2)
-    (wittAdditionPullback : IsCoprime p.1 p.2) : ∑ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) ≤
-      A.auxiliary_structure_of_components p.1 (E.eval2 (intPairToRat p)) (E.z 0) +
-        k * (ht p * n₀ * norm2 (E.eval2 (intPairToRat p)).center2 + evaluationError C (k + 1) ρ E.H) := by
+    (wittAdditionPullback : IsCoprime p.1 p.2) : ∑ v, A.globalValuationPairing (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) ≤
+      A.globalValuationPairing p.1 (E.eval2 (intPairToRat p)) (E.z 0) +
+        k * (ht p * n₀ * norm2 (E.eval2 (intPairToRat p)).centerByFirstMoment + evaluationError C (k + 1) ρ E.H) := by
   have bound := (hF E ρ p (.triv A) h.range wittAdditionPullback (h.agreeOff h₁ h₂) (by simp [ArithmeticModel.LocalPointData.triv])).2.1
   have tail := Finset.sum_le_card_nsmul Finset.univ _ _ fun (v : Fin k) _ => h.norm v.succ ▸ bound v.succ
   rw [Fin.sum_univ_succ, h.eval_eq_fst_add_mul_snd 0]
   simpa [mul_add] using tail
 
-theorem sum_trivial_heights (h : UniformShearSupport d E ρ D₀ n₀) : ∑ v, d.adjustedD (.triv A) (E.z v) = (k + 1) * D₀ := by
+theorem sum_trivial_heights (h : UniformShearSupport d E ρ D₀ n₀) : ∑ v, d.adjustedFiltrationDegree (.triv A) (E.z v) = (k + 1) * D₀ := by
   simp [d.adjustedD_triv, h.height]
 end UniformShearSupport
 
@@ -61,9 +61,9 @@ theorem max_log_sub_log_abs_eq_zero {u : ℕ} (hu : 1 ≤ u) {m : ℤ} (hm : (u 
   exact max_eq_right (sub_nonpos.2 (Real.log_le_log hu' (hm'.trans (le_abs_self _))))
 
 theorem UniformShearSupport.fin (h : UniformShearSupport d E ρ D₀ n₀) (hF : d.LocalEvaluationBounds C) {u : ℕ} (hu : 2 ≤ u) :
-    Real.log u * norm2 (E.eval2 (intPairToRat (u, 1))).center2 ^ 2 - k * (Real.log u * n₀ * norm2 (E.eval2 (intPairToRat (u, 1))).center2) +
+    Real.log u * norm2 (E.eval2 (intPairToRat (u, 1))).centerByFirstMoment ^ 2 - k * (Real.log u * n₀ * norm2 (E.eval2 (intPairToRat (u, 1))).centerByFirstMoment) +
       d.D (E.eval2 (intPairToRat (u, 1))) - (k + 1) * D₀ - (k + 1) * evaluationError C (k + 1) ρ E.H ≤
-    A.auxiliary_structure_of_components u (E.eval2 (intPairToRat (u, 1))) (E.z 0) := by
+    A.globalValuationPairing u (E.eval2 (intPairToRat (u, 1))) (E.z 0) := by
   have h₁ : (0 : ℤ) < u := by omega
   have main := (hF E ρ (u, 1) (.triv A) h.range isCoprime_one_right (h.agreeOff h₁ one_pos)
     (by simp [ArithmeticModel.LocalPointData.triv])).1
@@ -77,14 +77,14 @@ theorem UniformShearSupport.fin (h : UniformShearSupport d E ρ D₀ n₀) (hF :
   linarith
 
 theorem UniformShearSupport.inf2 (h : UniformShearSupport d E ρ D₀ n₀) (hF : d.LocalEvaluationBounds C) {u : ℕ} (hu : 2 ≤ u) :
-    Real.log u * norm2 (E.eval2 (intPairToRat (1, u))).center2 ^ 2 - k * (Real.log u * n₀ * norm2 (E.eval2 (intPairToRat (1, u))).center2) +
+    Real.log u * norm2 (E.eval2 (intPairToRat (1, u))).centerByFirstMoment ^ 2 - k * (Real.log u * n₀ * norm2 (E.eval2 (intPairToRat (1, u))).centerByFirstMoment) +
       d.D (E.eval2 (intPairToRat (1, u))) - (k + 1) * D₀ - (k + 1) * evaluationError C (k + 1) ρ E.H ≤
     d.laurentVolumeCorrection (E.eval2 (intPairToRat (1, u))) (E.z 0) ((k + 1) * ρ) ρ u := by
   have h₂ : (0 : ℤ) < u := by omega
   have main := (hF E ρ (1, u) (.triv A) h.range isCoprime_one_left (h.agreeOff one_pos h₂)
     (by simp [ArithmeticModel.LocalPointData.triv])).2.2 0 (by rw [h.mappedLift, Matrix.one_fin_two]; simp) (by simp; omega)
   have hEvalBound12 := h.sum_local_evaluations_le hF (p := (1, u)) one_pos h₂ isCoprime_one_left
-  have zero : A.auxiliary_structure_of_components 1 (E.eval2 (intPairToRat (1, u))) (E.z 0) = 0 := by
+  have zero : A.globalValuationPairing 1 (E.eval2 (intPairToRat (1, u))) (E.z 0) = 0 := by
     simpa using ArithmeticModel.abs_valuationPairing_le one_ne_zero (E.eval2 (intPairToRat (1, u))) (E.z 0)
   have hSumZero : ∑ v with v ≠ 0, max (ht (1, u) - Real.log |(E.u v (1, u) : ℝ)|) 0 = 0 :=
     Finset.sum_eq_zero fun v hvMem => by
@@ -98,4 +98,4 @@ theorem UniformShearSupport.inf2 (h : UniformShearSupport d E ρ D₀ n₀) (hF 
   simp only [Int.cast_natCast, Int.cast_one, div_one, zero] at main hEvalBound12
   linarith
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.LocalHeightComparison
+end AuxiliaryTheory.GrowthScaleModels.LocalHeightComparison

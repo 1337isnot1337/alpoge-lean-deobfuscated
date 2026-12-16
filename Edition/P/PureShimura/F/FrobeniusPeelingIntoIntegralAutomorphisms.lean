@@ -18,7 +18,7 @@ open SecondAuxIndex (AdmissibleRing IsUniformizer2 torusElement2)
 variable {n l k : ℕ} {H : WeightedLieData n l} {R O : Type} [CommRing R] [CommRing O] {Λ : AuxVar2 l} {ρ μ : Fin l → ℤ} {S : Set (Fin l → ℤ)}
   {g g' u w : SquareMatrix n R} {y y' : Vec2 n R} {M : SquareMatrix n O} {f : O →+* R}
 theorem lattice_add_mem : ∀ v ∈ (Λ : Set (Fin l → ℤ)), ∀ w ∈ (Λ : Set (Fin l → ℤ)), v + w ∈ (Λ : Set (Fin l → ℤ)) := fun _ a _ b => add_mem a b
-theorem m768693 (bounds_pull : Function.Injective f) : Function.Injective (f.mapMatrix : SquareMatrix n O → SquareMatrix n R) := fun _ _ h => Matrix.map_injective bounds_pull h
+theorem mapMatrix_injective_of_injective (bounds_pull : Function.Injective f) : Function.Injective (f.mapMatrix : SquareMatrix n O → SquareMatrix n R) := fun _ _ h => Matrix.map_injective bounds_pull h
 theorem mapMatrix_mem2 (f : O →+* R) (h : M ∈ TaggedSlotIndex H O S) : f.mapMatrix M ∈ TaggedSlotIndex H R S := fun i j e => by
   rw [RingHom.mapMatrix_apply, map_apply, h i j e, map_zero]
 theorem mem_of_map_mem_injective (bounds_pull : Function.Injective f) (h : f.mapMatrix M ∈ TaggedSlotIndex H R S) : M ∈ TaggedSlotIndex H O S := fun i j e =>
@@ -26,7 +26,7 @@ theorem mem_of_map_mem_injective (bounds_pull : Function.Injective f) (h : f.map
 theorem mapMatrix_ad3 (f : O →+* R) (y : Vec2 n O) : f.mapMatrix (ad H.L O y) = ad H.L R (f ∘ y) := by
   ext; simp [ad, Matrix.sum_apply]
 theorem of_injective_mapMatrix (bounds_pull : Function.Injective f) (h : harm H.L (f.mapMatrix M)) : harm H.L M :=
-  homogeneous_trans fun i => sub_eq_zero.1 (m768693 bounds_pull (by rw [map_ad_intertwiner_defect, h, sub_self, map_zero]))
+  homogeneous_trans fun i => sub_eq_zero.1 (mapMatrix_injective_of_injective bounds_pull (by rw [map_ad_intertwiner_defect, h, sub_self, map_zero]))
 theorem mul_mem17 (a : isAutomorphismMatrix H.L g) (b : isAutomorphismMatrix H.L g') : isAutomorphismMatrix H.L (g * g') := ⟨a.1.mul b.1, harm.mul a.2 b.2⟩
 theorem map_mapMatrix (f : O →+* R) (a : isAutomorphismMatrix H.L M) : isAutomorphismMatrix H.L (f.mapMatrix M) := ⟨a.1.map _, homRep_map f a.2⟩
 theorem exists_inverse_mem2 (a : isAutomorphismMatrix H.L g) : ∃ g', isAutomorphismMatrix H.L g' ∧ g * g' = 1 ∧ g' * g = 1 :=

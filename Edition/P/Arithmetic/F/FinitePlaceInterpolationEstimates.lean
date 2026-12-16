@@ -52,10 +52,10 @@ theorem valuation_le_one_of_mem {η ζ A : Type} {E : ζ → Type} [Fintype η] 
       (¬ targetPredicate i σ → w.valuation L (T.ep' i σ) = w.valuation L (q : L) ^ (B + 1)))
     (hz : ∀ i σ, (targetPredicate i σ → ValuationAtMostPow w q 0 (T.z i σ)) ∧ ValuationAtMostPow w q (-B) (T.z i σ))
     (hg : ∀ i σ, (targetPredicate i σ → ValuationLowerBound w q a (T.g' i σ)) ∧ ValuationLowerBound w q G (T.g' i σ))
-    (hep : ∀ x, ValuationAtMostPow w q 0 (T.f670928 x) ∧ (¬ controlled_approx_of_same_point x → ValuationAtMostPow w q N (T.f670928 x)))
+    (hep : ∀ x, ValuationAtMostPow w q 0 (T.pointScale x) ∧ (¬ controlled_approx_of_same_point x → ValuationAtMostPow w q N (T.pointScale x)))
     (hy : ∀ j x, (controlled_approx_of_same_point x → ValuationAtMostPow w q 0 (T.y j x)) ∧ ValuationAtMostPow w q (-B) (T.y j x))
     (hbe : ∀ x, (controlled_approx_of_same_point x → ValuationAtMostPow w q m (T.be x)) ∧ ValuationAtMostPow w q (-B) (T.be x))
-    (hvp : ValuationAtMostPow w q a T.vp) (hβ : ValuationLowerBound w q m (T.β * T.vp ^ (k₁ + 1))) (hsum : ValuationLowerBound w q a (∑ x, T.f670928 x ^ k₂)) :
+    (hvp : ValuationAtMostPow w q a T.vp) (hβ : ValuationLowerBound w q m (T.β * T.vp ^ (k₁ + 1))) (hsum : ValuationLowerBound w q a (∑ x, T.pointScale x ^ k₂)) :
     ∀ t ∈ T.forms2, ValuationAtMostPow w q 0 t := by
   have one : ValuationAtMostPow w q 0 1 := valuation_at_most_pow_zero_iff.2 (map_one _).le
   have hDominates : ∀ i σ, ¬ targetPredicate i σ → ValuationAtMostPow w q (B + 1 : ℕ) (T.ep' i σ) := fun i σ h =>
@@ -285,7 +285,7 @@ theorem ArithmeticCore.UniformSelection.Loc.finite_place_interpolation_reduction
     have hThetaEval : ∀ i σ, T.exceptionRateNNReal i σ = aeval (S.ρ i σ) (θ i) := fun i σ => (f₄ i σ).1
     have hEpEval : ∀ i σ, T.ep' i σ = aeval (S.ρ i σ) (e' i) := fun i σ => (f₄ i σ).2.1
     have hZEval : ∀ i σ, T.z i σ = v (𝒞.extraSets i) (S.ρ i σ) := fun i σ => div (f₄ i σ).2.2
-    have hFEval : ∀ a, T.f670928 a = aeval (S.Θ a) e := fun a => (f₅ a).1
+    have hFEval : ∀ a, T.pointScale a = aeval (S.Θ a) e := fun a => (f₅ a).1
     have hBeEval : ∀ a, T.be a = v 𝒞.be (S.Θ a) := fun a => div (f₅ a).2.1
     have hYEval : ∀ j a, T.y j a = v (𝒞.y j) (S.Θ a) := fun j a => div ((f₅ a).2.2 j)
     have hVpValuation : (w q).valuation L T.vp = (w q).valuation L (q : L) ^ (conditionalDegreeBound δ isActive2 : ℤ) :=

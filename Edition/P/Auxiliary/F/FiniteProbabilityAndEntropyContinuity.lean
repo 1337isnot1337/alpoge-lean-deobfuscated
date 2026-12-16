@@ -17,7 +17,7 @@ open FiniteEntropy
 
 variable {Ω Ω' α β ι : Type*} [Fintype Ω] [Fintype Ω']
 
-theorem pairing_indicator_eq (p : Ω → Prop) [DecidablePred p] : prob p = #(univ.filter p) / Fintype.card Ω := by
+theorem prob_eq_card_div (p : Ω → Prop) [DecidablePred p] : prob p = #(univ.filter p) / Fintype.card Ω := by
   unfold prob; congr
 
 theorem prob_congr {p q : Ω → Prop} (h : ∀ ω, p ω ↔ q ω) : prob p = prob q :=
@@ -25,13 +25,13 @@ theorem prob_congr {p q : Ω → Prop} (h : ∀ ω, p ω ↔ q ω) : prob p = pr
 
 theorem prob_mono {p q : Ω → Prop} (h : ∀ ω, p ω → q ω) : prob p ≤ prob q := by
   classical
-  rw [pairing_indicator_eq, pairing_indicator_eq]
+  rw [prob_eq_card_div, prob_eq_card_div]
   gcongr
   exact h _
 
 theorem prob_exists_finset_le_sum (s : Finset ι) (p : ι → Ω → Prop) : prob (fun ω => ∃ i ∈ s, p i ω) ≤ ∑ i ∈ s, prob (p i) := by
   classical
-  simp only [pairing_indicator_eq, ← sum_div]
+  simp only [prob_eq_card_div, ← sum_div]
   have : (univ.filter fun ω => ∃ i ∈ s, p i ω) = s.biUnion fun i => univ.filter (p i) := by
     ext ω; simp
   rw [this]
@@ -40,14 +40,14 @@ theorem prob_exists_finset_le_sum (s : Finset ι) (p : ι → Ω → Prop) : pro
 
 theorem prob_comp_equiv (e : Ω ≃ Ω') (p : Ω' → Prop) : prob (fun ω => p (e ω)) = prob p := by
   classical
-  rw [pairing_indicator_eq, pairing_indicator_eq, Fintype.card_congr e]
+  rw [prob_eq_card_div, prob_eq_card_div, Fintype.card_congr e]
   congr 2
   exact card_equiv e (by simp)
 
 theorem prob_eq_sum_fiber_probs [Fintype β] (A : Ω → β) (p : β → Prop) [DecidablePred p] :
     prob (fun ω => p (A ω)) = ∑ b with p b, prob fun ω => A ω = b := by
   classical
-  simp only [pairing_indicator_eq, ← sum_div]
+  simp only [prob_eq_card_div, ← sum_div]
   congr 1
   rw [card_eq_sum_card_fiberwise (f := A) (t := univ.filter p) (fun ω hω => by simpa using hω), Nat.cast_sum]
   refine sum_congr rfl fun b hb => ?_
@@ -58,20 +58,20 @@ theorem prob_eq_sum_fiber_probs [Fintype β] (A : Ω → β) (p : β → Prop) [
 theorem prob_singleton (sample : Ω) : prob (fun ω => ω = sample) = 1 / Fintype.card Ω := by
   classical
   have : (univ.filter fun ω => ω = sample) = {sample} := by ext ω; simp
-  rw [pairing_indicator_eq, this, card_singleton, Nat.cast_one]
+  rw [prob_eq_card_div, this, card_singleton, Nat.cast_one]
 
 theorem prob_comp_surjective_add_hom {G G' : Type*} [AddGroup G] [AddGroup G'] [Fintype G] [Fintype G'] (f : G →+ G')
     (hf : Function.Surjective f) (p : G' → Prop) : prob (fun a => p (f a)) = prob p := by
   classical
   have fib : ∀ b, prob (fun a => f a = b) = prob fun a => f a = 0 := fun b => by
-    rw [pairing_indicator_eq, pairing_indicator_eq, AddMonoidHom.card_fiber_eq_of_mem_range f (hf b) (hf 0)]
+    rw [prob_eq_card_div, prob_eq_card_div, AddMonoidHom.card_fiber_eq_of_mem_range f (hf b) (hf 0)]
   have one : (1 : ℝ) = Fintype.card G' * prob fun a => f a = 0 := by
     have := prob_eq_sum_fiber_probs f fun _ => True
     simp only [fib, filter_true, sum_const, card_univ, nsmul_eq_mul] at this
-    rw [← this, pairing_indicator_eq]
+    rw [← this, prob_eq_card_div]
     simp
   have pos : (Fintype.card G' : ℝ) ≠ 0 := by simp
-  rw [prob_eq_sum_fiber_probs, pairing_indicator_eq p]
+  rw [prob_eq_sum_fiber_probs, prob_eq_card_div p]
   simp only [fib, sum_const, nsmul_eq_mul]
   rw [eq_div_iff pos, mul_assoc, mul_comm _ (Fintype.card G' : ℝ), ← one, mul_one]
 
@@ -80,7 +80,7 @@ theorem prob_forall_eq_prod [Fintype ι] [DecidableEq ι] [Fintype α] (p : ι �
   classical
   have : (univ.filter fun a : ι → α => ∀ i, p i (a i)) = Fintype.piFinset fun i => univ.filter (p i) := by
     ext a; simp
-  simp only [pairing_indicator_eq, this, Fintype.card_piFinset, prod_div_distrib]
+  simp only [prob_eq_card_div, this, Fintype.card_piFinset, prod_div_distrib]
   simp
 
 theorem entropy_eq_sum_of_range_subset (Y : Ω → α) (s : Finset α) (hs : ∀ ω, Y ω ∈ s) :
@@ -91,7 +91,7 @@ theorem entropy_eq_sum_of_range_subset (Y : Ω → α) (s : Finset α) (hs : ∀
   · obtain ⟨ω, -, rfl⟩ := mem_image.1 (by convert ha)
     exact hs ω
   · have : (univ.filter fun ω => Y ω = a) = ∅ := filter_eq_empty_iff.2 fun ω _ e => ha (by simp [← e])
-    simp [pairing_indicator_eq, this]
+    simp [prob_eq_card_div, this]
 
 theorem tendsto_entropy_comp_of_uniform [Fintype β] {Θ : ℕ → Type*} [∀ k, Fintype (Θ k)] (A : ∀ k, Θ k → β)
     (h : ∀ b, Tendsto (fun k => prob fun ω => A k ω = b) atTop (𝓝 (1 / Fintype.card β))) (φ : β → α) :
@@ -132,7 +132,7 @@ theorem exists_perm_mismatch_le_sum_abs [Fintype β] (f f' : Ω → β) : ∃ e 
       (g := fun x : {ω // ω ∈ s' (f' ω)} => f' x) _ ⟨ω, mem⟩
   · have : (univ.filter fun ω => f ω = b ∧ ω ∉ s b) = (univ.filter fun ω => f ω = b) \ s b := by
       ext ω; simp
-    rw [pairing_indicator_eq, pairing_indicator_eq, pairing_indicator_eq, this, card_sdiff_of_subset fun ω hω => by simpa using hs b ω hω, hc, ← sub_div,
+    rw [prob_eq_card_div, prob_eq_card_div, prob_eq_card_div, this, card_sdiff_of_subset fun ω hω => by simpa using hs b ω hω, hc, ← sub_div,
       abs_div, Nat.abs_cast, Nat.cast_sub (min_le_left _ _), Nat.cast_min]
     gcongr
     change (c b : ℝ) - min (c b : ℝ) (c' b) ≤ |(c b : ℝ) - c' b|

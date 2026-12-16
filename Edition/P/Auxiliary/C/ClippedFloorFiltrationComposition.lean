@@ -1,7 +1,7 @@
 /- Reading edition
-Defines a clipped shifted floor function, establishes its monotonicity and bounds, and
-identifies its filtration composition with normalized truncation after scaling and
-translation.
+Defines clippedFloor δ θ R with |clippedFloor| ≤ R. For 0 < δ, proves monotonicity,
+equates composition with n to normalizeTrunc R ((δ⁻¹ • n).translate2 θ), and
+computes step (1 - m) of composing n' with -clippedFloor δ θ R (-a) for -R < m ≤ R.
 -/
 
 module
@@ -36,10 +36,10 @@ theorem abs_clippedFloor_le (a : ℝ) : |clippedFloor δ θ R a| ≤ R := by
   rw [clippedFloor]
   exact_mod_cast this
 
-theorem clippedFloor_admissible (hδ : 0 < δ) : Filtration2.FrobeniusData (clippedFloor δ θ R) :=
+theorem clippedFloor_admissible (hδ : 0 < δ) : Filtration2.MonotoneWithLinearGrowth (clippedFloor δ θ R) :=
   ⟨clippedFloor_mono hδ, R, fun a => (abs_clippedFloor_le a).trans (le_mul_of_one_le_right R.cast_nonneg (by simp))⟩
 
-theorem reflectedClippedFloor_admissible (hδ : 0 < δ) : Filtration2.FrobeniusData fun a => -clippedFloor δ θ R (-a) :=
+theorem reflectedClippedFloor_admissible (hδ : 0 < δ) : Filtration2.MonotoneWithLinearGrowth fun a => -clippedFloor δ θ R (-a) :=
   ⟨fun _ _ h => neg_le_neg (clippedFloor_mono hδ (neg_le_neg h)), R, fun a => by
     rw [abs_neg]
     exact (abs_clippedFloor_le _).trans (le_mul_of_one_le_right R.cast_nonneg (by simp))⟩

@@ -39,7 +39,7 @@ private theorem map_stackMatrices_eq_stack (s : Finset T) (χ : T → G →+* K)
     (ρ : G → Matrix μ μ K) (hR : ∀ τ a, R τ * ρ a = χ τ a • R τ) {Z : M.Sub μ} (hDataZ : ∀ a, Z.map (ρ a) ≤ Z) :
     Z.map (stackMatrices s R) = SubmoduleModel.Sub.stack fun τ : s => Z.map (R τ) := by
   classical
-  have row : ∀ (τ : s) (x : μ → M.W), act2 M.W (R τ) x = fun k => act2 M.W (stackMatrices s R) x (k, τ) :=
+  have row : ∀ (τ : s) (x : μ → M.W), matrixAction M.W (R τ) x = fun k => matrixAction M.W (stackMatrices s R) x (k, τ) :=
     fun _ _ => rfl
   refine le_antisymm ?_ ?_
   · rintro _ ⟨x, hx, rfl⟩
@@ -47,15 +47,15 @@ private theorem map_stackMatrices_eq_stack (s : Finset T) (χ : T → G →+* K)
   · intro x hx
     choose z hz hzx using fun τ : s => SubmoduleModel.Sub.mem_map2.1 (SubmoduleModel.Sub.mem_pi2.1 hx τ)
     have idem : ∀ σ : s, ∃ w ∈ Z.1, ∀ τ : s,
-        act2 M.W (R τ) w = (if τ = σ then (1 : K) else 0) • act2 M.W (R τ) (z σ) := by
+        matrixAction M.W (R τ) w = (if τ = σ then (1 : K) else 0) • matrixAction M.W (R τ) (z σ) := by
       intro σ
       have span : ∀ v ∈ Submodule.span K (Set.range fun a : G => fun τ : s => χ τ a),
-          ∃ w ∈ Z.1, ∀ τ : s, act2 M.W (R τ) w = v τ • act2 M.W (R τ) (z σ) := by
+          ∃ w ∈ Z.1, ∀ τ : s, matrixAction M.W (R τ) w = v τ • matrixAction M.W (R τ) (z σ) := by
         intro v hvSpan
         induction hvSpan using Submodule.span_induction with
         | mem v hvSpan =>
           obtain ⟨a, rfl⟩ := hvSpan
-          exact ⟨act2 M.W (ρ a) (z σ), hDataZ a ⟨z σ, hz σ, rfl⟩, fun τ => by rw [← arithmeticAction_mul_apply, hR, arithmeticAction_smul_apply]⟩
+          exact ⟨matrixAction M.W (ρ a) (z σ), hDataZ a ⟨z σ, hz σ, rfl⟩, fun τ => by rw [← matrixAction_mul_apply, hR, matrixAction_smul_apply]⟩
         | zero => exact ⟨0, Z.1.zero_mem, fun τ => by simp⟩
         | add v v' _ _ hvSpan hv' =>
           obtain ⟨w, hw, e⟩ := hvSpan
@@ -170,13 +170,13 @@ private theorem embed_map_integral_scalar_le {μ : Type} [Fintype μ] [Decidable
   rw [← expand_integral_scalar_cast E.b_eq, ← E.st.map]
   refine OrderHomClass.mono (E.st.e μ) ?_
   rintro _ ⟨x, hx, rfl⟩
-  rw [arithmeticAction_smul_apply, arithmeticAction_one_apply]
+  rw [matrixAction_smul_apply, matrixAction_one_apply]
   exact U.1.smul_mem _ hx
 
 private theorem red_embed_map_integral_scalar_le (P : Nat.Primes) {μ : Type} [Fintype μ] [DecidableEq μ] (U : E.B.M.Sub μ) (a : 𝓞 𝔽) :
     (A.red P (E.st.e μ U)).map (intMatrixCast (algClosureZMod P) (restrictScalarsMatrix ω (a • (1 : Matrix μ μ (𝓞 𝔽))))) ≤
       A.red P (E.st.e μ U) :=
-  (A.red_shift_bounds P _ _).1.trans ((A.red P).monotone (embed_map_integral_scalar_le E U a))
+  (A.red_map_bounds P _ _).1.trans ((A.red P).monotone (embed_map_integral_scalar_le E U a))
 
 end Stable
 
@@ -185,7 +185,7 @@ theorem reduction_bound_of_prime_bound : ReductionDefectBoundFromWittResidues :=
   classical
   have hY : E.st.e κ (S.map (intMatrixCast 𝔽 t)) = (E.st.e ι S).map (intMatrixCast ℚ (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t)) := by
     rw [E.st.map, expand_intMatrixCast]
-  refine le_trans ?_ (A.red_shift_bounds P (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t) (E.st.e ι S)).2
+  refine le_trans ?_ (A.red_map_bounds P (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t) (E.st.e ι S)).2
   have e1 : ∀ τ : 𝓞 𝔽 →+* ResidueClosureWittVectors P, E.reduce2 ⟨P, τ⟩ (S.map (intMatrixCast 𝔽 t)) =
       (A.red P ((E.st.e ι S).map (intMatrixCast ℚ (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t)))).map (residueBasisMatrix ω ⟨P, τ⟩ κ) :=
     fun τ => by rw [EquivariantScalarExtension.reduce2, hY]

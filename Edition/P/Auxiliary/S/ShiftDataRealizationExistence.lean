@@ -1,6 +1,6 @@
 /- Reading edition
-Shows the rate function of shift data is nonnegative. Constructs a realization by choosing
-finite approximate models and passing to an ultrafilter limit.
+Proves 0 ≤ τ.r φ v l for ShiftData τ and builds a Realization2 as an ultrafilter
+limit of finite-rank models realizing τ.r on finite label sets and bounded levels.
 -/
 
 module

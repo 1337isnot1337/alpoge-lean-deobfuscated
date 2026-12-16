@@ -59,14 +59,14 @@ theorem total_degree_presentation_polynomial_le (B : Fin q → Matrix (Fin N) (F
   rcases x with ⟨ρ, i, b⟩ | ρ | k | ⟨f, i, b⟩ | k
   · refine (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ?_)
     refine (totalDegree_mul _ _).trans ?_
-    have := hX (HomVariableIndex.f670928 ρ); have := total_degree_row_presentation_le (d := d) B (matrixIndex ρ) i b; omega
+    have := hX (HomVariableIndex.scalarVar ρ); have := total_degree_row_presentation_le (d := d) B (matrixIndex ρ) i b; omega
   · exact (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ((hDegTwo _ _).trans (by omega)))
   · fin_cases k
     · refine (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ?_)
       refine (totalDegree_mul _ _).trans ?_
-      have hs : (∑ ρ : Fin d, (X (HomVariableIndex.f670928 ρ) : MvPolynomial (HomVariableIndex N q d) R)).totalDegree ≤ 1 :=
+      have hs : (∑ ρ : Fin d, (X (HomVariableIndex.scalarVar ρ) : MvPolynomial (HomVariableIndex N q d) R)).totalDegree ≤ 1 :=
         totalDegree_finsetSum_le fun ρ _ => hX _
-      have hp := (totalDegree_pow (∑ ρ : Fin d, (X (HomVariableIndex.f670928 ρ) : MvPolynomial (HomVariableIndex N q d) R)) e).trans
+      have hp := (totalDegree_pow (∑ ρ : Fin d, (X (HomVariableIndex.scalarVar ρ) : MvPolynomial (HomVariableIndex N q d) R)) e).trans
         (Nat.mul_le_mul_left e hs)
       have := hX HomVariableIndex.oneZero
       omega

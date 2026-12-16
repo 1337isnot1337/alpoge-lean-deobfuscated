@@ -20,11 +20,11 @@ variable {V : Type} {X Y : V → Type} [Fintype V] [DecidableEq V] [∀ v, Finty
 noncomputable def polynomialLocalApply2 (A : ∀ v, X v → Y v → ℚ[X]) (T : (∀ v, Y v) → ℚ) (x : ∀ v, X v) : ℚ[X] :=
   ∑ z : ∀ v, Y v, (∏ v, A v (x v) (z v)) * C (T z)
 
-noncomputable def indexWeight (A : ∀ v, X v → Y v → ℚ[X]) : ℕ :=
+noncomputable def degreeBound (A : ∀ v, X v → Y v → ℚ[X]) : ℕ :=
   ∑ v, univ.sup fun p : X v × Y v => (A v p.1 p.2).natDegree
 
 theorem natDegree_polynomial_local_apply_le (A : ∀ v, X v → Y v → ℚ[X]) (T : (∀ v, Y v) → ℚ) (x : ∀ v, X v) :
-    (polynomialLocalApply2 A T x).natDegree ≤ indexWeight A := by
+    (polynomialLocalApply2 A T x).natDegree ≤ degreeBound A := by
   refine natDegree_sum_le_of_forall_le _ _ fun z _ => (natDegree_mul_C_le _ _).trans ?_
   refine (natDegree_prod_le _ _).trans (sum_le_sum fun v _ => ?_)
   exact le_sup (f := fun p : X v × Y v => (A v p.1 p.2).natDegree) (mem_univ (x v, z v))
@@ -50,13 +50,13 @@ theorem local_apply_scale_one_factor (o : V) (c : ℚ) (B : ∀ v, X v → Y v �
 
 theorem tensor_pow_eq_interpolation_sum {A : ∀ v, X v → Y v → ℚ[X]} {e : ℕ} {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ}
     (h : DegeneratesWith A e S T) (n : ℕ) (x : ∀ v, Fin n → X v) :
-    scale2 n S x = ∑ j : Fin (indexWeight A * n + 1), (lagrangeBasis j).coeff (e * n) *
-      localApply (fun v (a : Fin n → X v) (b : Fin n → Y v) => ∏ i, (A v (a i) (b i)).eval (branchSpace j)) (scale2 n T) x := by
+    tensorPow n S x = ∑ j : Fin (degreeBound A * n + 1), (lagrangeBasis j).coeff (e * n) *
+      localApply (fun v (a : Fin n → X v) (b : Fin n → Y v) => ∏ i, (A v (a i) (b i)).eval (rationalNode j)) (tensorPow n T) x := by
   have hLowCoeffZero : ∀ i : Fin n, ∀ d < e, (polynomialLocalApply2 A T fun v => x v i).coeff d = 0 := fun i d hd =>
     (h _ d hd.le).trans (ite_eq_right hd.ne)
   have htop : ∀ i : Fin n, (polynomialLocalApply2 A T fun v => x v i).coeff e = S fun v => x v i := fun i =>
     (h _ e le_rfl).trans (ite_eq_left rfl)
-  have hProdDegreeLt : (∏ i : Fin n, polynomialLocalApply2 A T fun v => x v i).natDegree < indexWeight A * n + 1 := by
+  have hProdDegreeLt : (∏ i : Fin n, polynomialLocalApply2 A T fun v => x v i).natDegree < degreeBound A * n + 1 := by
     refine Nat.lt_succ_of_le ((natDegree_prod_le _ _).trans ?_)
     refine (sum_le_sum fun i _ => natDegree_polynomial_local_apply_le A T _).trans ?_
     simp [mul_comm]
@@ -65,7 +65,7 @@ theorem tensor_pow_eq_interpolation_sum {A : ∀ v, X v → Y v → ℚ[X]} {e :
   simp only [htop, eval_prod, eval_polynomial_local_apply] at hcoeff
   refine hcoeff.trans (sum_congr rfl fun j _ => ?_)
   rw [tensorPow_eq_bigTensor, ← bigTensor_localApply (X := fun _ : Fin n => X) (Y := fun _ : Fin n => Y)
-    (fun _ v a b => (A v a b).eval (branchSpace j))]
+    (fun _ v a b => (A v a b).eval (rationalNode j))]
   rfl
 
 end AuxiliaryTheory.TensorDegeneration

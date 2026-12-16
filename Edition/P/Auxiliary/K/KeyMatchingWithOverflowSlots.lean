@@ -1,6 +1,6 @@
 /- Reading edition
-Uses a partial matching hypothesis and bounds on key multiplicities to construct injective
-placements of active rows with controlled overflow capacity and auxiliary space.
+From HasApproximateKeyMatching, builds overflow J' and IsKeyedRouting under
+KeyMultiplicityBounds with q|J'| ≤ c(log₂q+1)B|J|, |J'| ≤ cq|J|, and size c q²|J|w.
 -/
 
 module
@@ -34,16 +34,16 @@ def HasApproximateKeyMatching (c : ℕ) : Prop := ∀ (J KeyType Kv : Type) [Fin
         ∀ s v, x (.inr (.inr (true, s, v))) = maskedPushforward (fun _ => 1) (μ fun p => x (.inl p))
           (fun a => x (.inr (.inr (false, a, v)))) (some s))
 
-def act2 (γ : Fin b → F) (t : Option (Fin b)) : F := t.elim 1 γ
+def activeKey (γ : Fin b → F) (t : Option (Fin b)) : F := t.elim 1 γ
 
-lemma eq_active_key_iff {r : Option (Fin b) → F} {γ : Fin b → F} : r = act2 γ ↔ r none = 1 ∧ ∀ t, r (some t) = γ t := by
-  simp [funext_iff, Option.forall, act2]
+lemma eq_active_key_iff {r : Option (Fin b) → F} {γ : Fin b → F} : r = activeKey γ ↔ r none = 1 ∧ ∀ t, r (some t) = γ t := by
+  simp [funext_iff, Option.forall, activeKey]
 
-def dist_sq_le_of_segment (p : J → Prop) : ℕ := #{a | p a}
-lemma card_filter_eq_pred_count (p : J → Prop) [DecidablePred p] : #{a | p a} = dist_sq_le_of_segment p := by unfold dist_sq_le_of_segment; congr
+def predCount (p : J → Prop) : ℕ := #{a | p a}
+lemma card_filter_eq_pred_count (p : J → Prop) [DecidablePred p] : #{a | p a} = predCount p := by unfold predCount; congr
 
 lemma unmatched_key_count_le {R : Type} (c k : J → R) (μ : J → Option J) (hμ : ∀ a s, μ a = some s → c a = k s) (r : R) :
-    dist_sq_le_of_segment (fun a => c a = r ∧ μ a = none) + dist_sq_le_of_segment (k · = r) ≤ dist_sq_le_of_segment (c · = r) + dist_sq_le_of_segment fun s => k s = r ∧ ∀ a, μ a ≠ some s := by
+    predCount (fun a => c a = r ∧ μ a = none) + predCount (k · = r) ≤ predCount (c · = r) + predCount fun s => k s = r ∧ ∀ a, μ a ≠ some s := by
   have h1 := card_filter_add_card_filter_not (s := ({a | c a = r} : Finset J)) fun a => μ a = none
   have h2 := card_filter_add_card_filter_not (s := ({s | k s = r} : Finset J)) fun s => ∀ a, μ a ≠ some s
   have h3 : #{s | k s = r ∧ ¬ ∀ a, μ a ≠ some s} ≤ #{a | c a = r ∧ ¬ μ a = none} := by
@@ -56,8 +56,8 @@ lemma unmatched_key_count_le {R : Type} (c k : J → R) (μ : J → Option J) (h
   omega
 
 lemma count_le_of_binary_fiber_bounds {B q m : ℕ} (S : J → Prop) (key : J → Fin b → F) (h1 : ∀ a, S a → binaryEncode (key a) < B)
-    (h2 : ∀ γ, binaryEncode γ < B → q * dist_sq_le_of_segment (fun a => S a ∧ key a = γ) ≤ m) : q * dist_sq_le_of_segment S ≤ B * m := by
-  rw [dist_sq_le_of_segment, card_eq_sum_card_fiberwise (f := key) (t := {γ | binaryEncode γ < B}) fun a ha => by
+    (h2 : ∀ γ, binaryEncode γ < B → q * predCount (fun a => S a ∧ key a = γ) ≤ m) : q * predCount S ≤ B * m := by
+  rw [predCount, card_eq_sum_card_fiberwise (f := key) (t := {γ | binaryEncode γ < B}) fun a ha => by
     simpa using h1 a (by simpa using ha), mul_sum]
   simp only [filter_filter, card_filter_eq_pred_count]
   refine (sum_le_card_nsmul _ _ m fun γ hγ => h2 γ (mem_filter.1 hγ).2).trans (Nat.mul_le_mul_right _ ?_)
@@ -82,7 +82,7 @@ structure IsKeyedRouting {J' : Type} (k c : J → Option (Fin b) → F) (φ : J 
   key : ∀ a s, φ a = some (.inl s) → c a = k s ∧ c a none = 1
 
 def KeyMultiplicityBounds (B q : ℕ) (k c : J → Option (Fin b) → F) : Prop := (∀ a, c a none = 1 → binaryEncode (fun t => c a (some t)) < B) ∧
-  ∀ γ, binaryEncode γ < B → q * dist_sq_le_of_segment (c · = act2 γ) ≤ q * dist_sq_le_of_segment (k · = act2 γ) + card J
+  ∀ γ, binaryEncode γ < B → q * predCount (c · = activeKey γ) ≤ q * predCount (k · = activeKey γ) + card J
 
 def HasKeyedPlacementSize {J' : Type} (Kv : Type) (s : ℕ) (Good : (J → Option (Fin b) → F) → (J → Option (Fin b) → F) → Prop)
     (φ : (J → Option (Fin b) → F) → (J → Option (Fin b) → F) → J → Option (J ⊕ J')) : Prop :=
@@ -107,18 +107,18 @@ lemma overflow_action_inr (h : ∀ a, l a = 1 → μ a = none) (v : J → F) (j 
   simp only [action_eq_sum, overflow_placement_inr_iff (h _)]
 end
 
-theorem scaledGermValuation {c₁ : ℕ} (hM : HasApproximateKeyMatching c₁) : ∃ c, ∀ (J Kv : Type) [Fintype J] [Fintype Kv] (b B q T w : ℕ), 0 < q →
+theorem exists_keyed_routing_with_overflow {c₁ : ℕ} (hM : HasApproximateKeyMatching c₁) : ∃ c, ∀ (J Kv : Type) [Fintype J] [Fintype Kv] (b B q T w : ℕ), 0 < q →
     0 < B → q ≤ card J → card J ≤ 2 ^ T → card Kv + b + T + 1 ≤ w →
     ∃ (J' : Type) (_ : Fintype J') (Good : (J → Option (Fin b) → F) → (J → Option (Fin b) → F) → Prop)
       (φ : (J → Option (Fin b) → F) → (J → Option (Fin b) → F) → J → Option (J ⊕ J')),
       q * card J' ≤ c * (Nat.log 2 q + 1) * B * card J ∧ card J' ≤ c * q * card J ∧
       (∀ k c, KeyMultiplicityBounds B q k c → Good k c) ∧ (∀ k c, Good k c → IsKeyedRouting k c (φ k c)) ∧
       HasKeyedPlacementSize Kv (c * q ^ 2 * card J * w) Good φ := by
-  obtain ⟨c₂, hC⟩ := localPairing
-  refine ⟨2 * c₁ + 20 * c₂ + 4, fun J Kv _ _ b B q T w hq hB hQBound hBound hw => ?_⟩
-  obtain ⟨μ, μ1, μ2, hMuBound, hBaseMap⟩ := hM J (Fin b) (Option (Fin b) ⊕ Kv) q hq
+  obtain ⟨c₂, hC⟩ := hasSparseInjectiveRouting
+  refine ⟨2 * c₁ + 20 * c₂ + 4, fun J Kv _ _ b B q T w hq hB hQBound hCardLePow hw => ?_⟩
+  obtain ⟨μ, μ1, μ2, hMuBound, hMatchSize⟩ := hM J (Fin b) (Option (Fin b) ⊕ Kv) q hq
   obtain ⟨a, a1, a2, a3, hABound⟩ := exists_overflow_capacity hq hB hQBound
-  obtain ⟨J', _, ν, hLowerBound, hRLe, hNuSq⟩ := hC J (Option (Fin b) ⊕ Kv) _ a T a2 (a1.trans hBound)
+  obtain ⟨J', _, ν, hCardJPrimeLe, hNuInj, hNuSize⟩ := hC J (Option (Fin b) ⊕ Kv) _ a T a2 (a1.trans hCardLePow)
   have hl : Nat.log 2 q < q := Nat.log_lt_self 2 hq.ne'
   let μ' := fun (k c : J → Option (Fin b) → F) => μ fun p => cond p.1 (k p.2.1 p.2.2) (c p.2.1 p.2.2)
   let l := fun (k c : J → Option (Fin b) → F) (a : J) => (indicator2 (c a none = 1 ∧ μ' k c a = none) : F)
@@ -133,37 +133,37 @@ theorem scaledGermValuation {c₁ : ℕ} (hM : HasApproximateKeyMatching c₁) :
       _ ≤ c₂ * (2 * (Nat.log 2 q + 1)) * (3 * (B * card J)) := by gcongr; omega
       _ = 6 * c₂ * (Nat.log 2 q + 1) * B * card J := by ring
       _ ≤ _ := by gcongr; omega
-  · calc card J' ≤ c₂ * (2 * q) * card J := hLowerBound.trans (by gcongr; omega)
+  · calc card J' ≤ c₂ * (2 * q) * card J := hCardJPrimeLe.trans (by gcongr; omega)
       _ = 2 * c₂ * q * card J := by ring
       _ ≤ _ := by gcongr; omega
   · refine hABound _ (card_le_univ _) ?_
     rw [wt, card_filter_eq_pred_count]
     refine count_le_of_binary_fiber_bounds _ (fun a t => c a (some t)) (fun a e => h1 a (indicator_eq_one_iff.1 e).1) fun γ hγ => ?_
-    have e1 := Nat.mul_le_mul_left q (unmatched_key_count_le c k (μ' k c) (fun a s e => (hMuSomeSpec _ _ _ _ e).1) (act2 γ))
+    have e1 := Nat.mul_le_mul_left q (unmatched_key_count_le c k (μ' k c) (fun a s e => (hMuSomeSpec _ _ _ _ e).1) (activeKey γ))
     have e2 := h2 γ hγ
-    have hExpEqPow2 := hMuBound (fun p => cond p.1 (k p.2.1 p.2.2) (c p.2.1 p.2.2)) γ
-    simp only [card_filter_eq_pred_count, Bool.cond_true, Bool.cond_false, ← and_assoc, ← eq_active_key_iff] at hExpEqPow2
-    have hPenaltyBound : (fun a => l k c a = 1 ∧ (fun t => c a (some t)) = γ) = fun a => c a = act2 γ ∧ μ' k c a = none := by
+    have hUnmatchedBound := hMuBound (fun p => cond p.1 (k p.2.1 p.2.2) (c p.2.1 p.2.2)) γ
+    simp only [card_filter_eq_pred_count, Bool.cond_true, Bool.cond_false, ← and_assoc, ← eq_active_key_iff] at hUnmatchedBound
+    have hUnmatchedPredEq : (fun a => l k c a = 1 ∧ (fun t => c a (some t)) = γ) = fun a => c a = activeKey γ ∧ μ' k c a = none := by
       ext a; simp only [l, indicator_eq_one_iff, eq_active_key_iff, funext_iff (g := γ)]; tauto
-    rw [hPenaltyBound]
+    rw [hUnmatchedPredEq]
     simp only [μ', mul_add] at e1 ⊢
     omega
   · rintro a a' (s | j) e e'
     · exact μ1 _ _ _ _ (overflow_placement_inl_iff.1 e) (overflow_placement_inl_iff.1 e')
     · obtain ⟨e1, e2⟩ := (overflow_placement_inr_iff (hMuNoneOfLOne k c a)).1 e
-      obtain ⟨hExpEqPow2, hPenaltyBound⟩ := (overflow_placement_inr_iff (hMuNoneOfLOne k c a')).1 e'
-      exact hRLe _ h e1 hExpEqPow2 (e2.trans hPenaltyBound.symm)
+      obtain ⟨hSecondActive, hNuEq2⟩ := (overflow_placement_inr_iff (hMuNoneOfLOne k c a')).1 e'
+      exact hNuInj _ h e1 hSecondActive (e2.trans hNuEq2.symm)
   · unfold routingFromMatching
     cases e' : μ' k c a <;> simp [l, e, e']
-  have n1 := hBaseMap.comp (g := fun (y : ((J ⊕ J ⊕ J') × (Option (Fin b) ⊕ Kv) ⊕ J × Option (Fin b)) ⊕ Bool × J → F) i =>
+  have n1 := hMatchSize.comp (g := fun (y : ((J ⊕ J ⊕ J') × (Option (Fin b) ⊕ Kv) ⊕ J × Option (Fin b)) ⊕ Bool × J → F) i =>
     y (i.elim (fun p => .inl (cond p.1 (.inr p.2) (.inl (.inl p.2.1, .inl p.2.2)))) (Sum.elim (fun a => .inr (false, a))
       fun p => .inl (.inl (cond p.1 (.inr (.inl p.2.1)) (.inl p.2.1), p.2.2))))) fun _ => DependsOnOneCoord.coord3 _
-  have hNuSqComp := hNuSq.comp (g := fun (y : ((J ⊕ J ⊕ J') × (Option (Fin b) ⊕ Kv) ⊕ J × Option (Fin b)) ⊕ Bool × J → F) i =>
+  have hNuSizeComp := hNuSize.comp (g := fun (y : ((J ⊕ J ⊕ J') × (Option (Fin b) ⊕ Kv) ⊕ J × Option (Fin b)) ⊕ Bool × J → F) i =>
     y (i.elim (fun a => .inr (true, a)) fun p => .inl (.inl (p.1.map id .inr, p.2)))) fun _ => DependsOnOneCoord.coord3 _
-  have hCoordinateFamily := indicator_forall (ι := ((J ⊕ J ⊕ J') × (Option (Fin b) ⊕ Kv) ⊕ J × Option (Fin b)) ⊕ Bool × J) fun a : J =>
+  have hFlagRelSize := indicator_forall (ι := ((J ⊕ J ⊕ J') × (Option (Fin b) ⊕ Kv) ⊕ J × Option (Fin b)) ⊕ Bool × J) fun a : J =>
     atom_relation (DependsOnOneCoord.coord3 (.inr (true, a))) (DependsOnOneCoord.coord3 (.inl (.inl (.inl a, .inl none)))) (DependsOnOneCoord.coord3 (.inr (false, a)))
       fun u v m => u = indicator2 (v = 1 ∧ m ≠ 1)
-  refine of_size_le (elim_unique_witness (indicator_and n1 (indicator_and hCoordinateFamily hNuSqComp)) (fun x i => cond i.1
+  refine of_size_le (elim_unique_witness (indicator_and n1 (indicator_and hFlagRelSize hNuSizeComp)) (fun x i => cond i.1
     (l (fun a t => x (.inr (a, t))) (fun a t => x (.inl (.inl a, .inl t))) i.2)
     (indicator2 (μ' (fun a t => x (.inr (a, t))) (fun a t => x (.inl (.inl a, .inl t))) i.2 ≠ none))) fun x u => ?_) ?_
   · have e : (fun p : Bool × J × Option (Fin b) => x (cond p.1 (.inr p.2) (.inl (.inl p.2.1, .inl p.2.2)))) =
@@ -176,18 +176,18 @@ theorem scaledGermValuation {c₁ : ℕ} (hM : HasApproximateKeyMatching c₁) :
     change ((∀ a, u (false, a) = indicator2 (μ' k c a ≠ none)) ∧ ∀ s v, _ = routedValue2 (μ' k c) _ s) ∧
       (∀ a, u (true, a) = indicator2 (c a none = 1 ∧ _)) ∧ _ ↔ _
     constructor
-    · rintro ⟨⟨e1, e2⟩, hExpEqPow2, hPenaltyBound⟩
+    · rintro ⟨⟨e1, e2⟩, hFlagRel, hOverflow⟩
       have hTrueSliceEqL : (fun a => u (true, a)) = l k c := funext fun a => by
-        rw [hExpEqPow2, e1]; simp only [l, ne_eq, indicator_eq_one_iff, not_not]
-      simp only [congrFun hTrueSliceEqL] at hPenaltyBound
-      exact ⟨funext fun ⟨s, a⟩ => s.rec (e1 a) (congrFun hTrueSliceEqL a), hPenaltyBound.1, e2, hPenaltyBound.2⟩
-    · rintro ⟨rfl, e1, e2, hExpEqPow2⟩
+        rw [hFlagRel, e1]; simp only [l, ne_eq, indicator_eq_one_iff, not_not]
+      simp only [congrFun hTrueSliceEqL] at hOverflow
+      exact ⟨funext fun ⟨s, a⟩ => s.rec (e1 a) (congrFun hTrueSliceEqL a), hOverflow.1, e2, hOverflow.2⟩
+    · rintro ⟨rfl, e1, e2, hOverflowVal⟩
       exact ⟨⟨fun _ => rfl, e2⟩, fun a => by simp only [l, Bool.cond_true, Bool.cond_false, ne_eq, indicator_eq_one_iff, not_not],
-        e1, hExpEqPow2⟩
+        e1, hOverflowVal⟩
   · simp only [Fintype.card_prod, Fintype.card_bool, Fintype.card_sum, Fintype.card_option, Fintype.card_fin]
     have h1 : 2 ^ (Nat.log 2 q + 1) ≤ 2 * q := by
       rw [pow_succ, mul_comm]; exact Nat.mul_le_mul_left 2 (Nat.pow_log_le_self 2 hq.ne')
-    have h2 : Nat.log 2 q ≤ T := (Nat.log_mono_right (hQBound.trans hBound)).trans_eq (Nat.log_pow one_lt_two T)
+    have h2 : Nat.log 2 q ≤ T := (Nat.log_mono_right (hQBound.trans hCardLePow)).trans_eq (Nat.log_pow one_lt_two T)
     have h3 : card J * 1 ≤ card J * (q ^ 2 * w) := Nat.mul_le_mul_left _ (Nat.mul_pos (by positivity) (by omega))
     have h4 : c₁ * q ^ 2 * card J * (b + (b + 1 + card Kv) + 1) ≤ c₁ * q ^ 2 * card J * (2 * w) := by gcongr; omega
     have h5 : c₂ * (Nat.log 2 q + 1 + 1) * (2 ^ (Nat.log 2 q + 1) * a) * (b + 1 + card Kv + T + (Nat.log 2 q + 1) + 1) ≤

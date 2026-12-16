@@ -78,7 +78,7 @@ def LocalDerivativeMatrixBound : Prop := ∀ g (M : ℕ), 4 ∣ M → 0 < M → 
   (∀ p q, v (p + q) ≤ Real.exp κ * max (v p) (v q)) → ∃ A : Matrix (LayeredIndex g M) (LayeredIndex g M) k,
     (∀ b c, v (A b c) ≤ Real.exp (n * (κ + posLog (v 2⁻¹) + ∑ e, (posLog (v (u e)) + posLog (v (u e)⁻¹))))) ∧
     ∀ w b, derivation_div_self_sub M τ c₀ 0 w b = ∑ c, (A b c : ℂ) * derivation_div_self_sub M τ c₁ z w c
-def GaloisEquivarianceOfCharpoly : Prop := ∀ g, FrobeniusData fun M => ∀ r (𝒰 : Ultrafilter ℕ) (T : ℕ → CoordinateFamily (g + r)) (hXi3 : ℕ → PreservesUpper g r M × PreservesUpper g r M → ℂ)
+def GaloisEquivarianceOfCharpoly : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r (𝒰 : Ultrafilter ℕ) (T : ℕ → CoordinateFamily (g + r)) (hXi3 : ℕ → PreservesUpper g r M × PreservesUpper g r M → ℂ)
   (δ : Derivation ℤ (Germ (𝒰 : Filter ℕ) ℂ) (Germ (𝒰 : Filter ℕ) ℂ)), (∀ m, T m ∈ siegelBlockMatrices g r) →
   (∀ j, δ (fun m => mem_roots_map_of_eval_eq_zero (MixedShimura2.co M (T m)) j : ℕ → ℂ) = (fun m => hXi3 m j : ℕ → ℂ)) →
   (∀ c c' m, hXi3 m ((none, c), (none, c')) = 0) → ∀ᶠ m in (𝒰 : Filter ℕ), ∃ Δ : CoordinateFamily (g + r), Δ.IsSymm ∧ tau2 Δ = 0 ∧

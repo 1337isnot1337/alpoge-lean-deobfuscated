@@ -1,7 +1,7 @@
 /- Reading edition
-Combines deduction compatibility lemmas with a half-plane zero-free hypothesis for
-Dedekind zeta functions and layered Frobenius correlation bounds to derive internal ERH,
-extended Riemann, and Artin holomorphy variants.
+Derives internal ERH and a factored Artin Riemann hypothesis from a
+Dedekind zero-free half-plane. Frobenius correlation bounds also
+give Artin meromorphy, the Artin Riemann hypothesis and holomorphy.
 -/
 
 import P.Zeta.A.ArtinConjecturesFromInputs
@@ -16,13 +16,13 @@ theorem internal_erh_of_zero_free (hERHInput : ZeroEstimates.dedekindZeroFreeRig
 theorem extended_riemann_of_zero_free (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf) : artinRiemannFactoredStatement :=
   extended_riemann_of_inputs bundled_inputs_hold Deduction2.Compatibility.character_result Deduction2.Compatibility.base_analytic_result Deduction2.Compatibility.exists_character_of_extension hERHInput
 
-theorem artin_holomorphy_dedekind_of_bound (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf)
+theorem artin_meromorphy_of_zero_free_and_correlation_bounds (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf)
     (hQ : ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L],
       Nonempty (LogDerivDecomposition (ZeroEstimates.frobeniusShare L)) → layeredCorrelationBound (ZeroEstimates.frobeniusShare L)) :
     artinMeromorphyStatement :=
   artinMeromorphy_of_inputs bundled_inputs_hold Deduction2.Compatibility.character_result Deduction2.Compatibility.base_analytic_result Deduction2.Compatibility.exists_character_of_extension hERHInput hQ
 
-theorem artin_holomorphy_variant_of_bound (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf)
+theorem artin_riemann_hypothesis_of_zero_free_and_correlation_bounds (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf)
     (hQ : ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L],
       Nonempty (LogDerivDecomposition (ZeroEstimates.frobeniusShare L)) → layeredCorrelationBound (ZeroEstimates.frobeniusShare L)) :
     artinRiemannHypothesis :=

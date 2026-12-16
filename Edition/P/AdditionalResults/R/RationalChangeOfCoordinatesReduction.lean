@@ -10,7 +10,7 @@ import P.AdditionalResults.L.LinearConjugacyOfReductionData
 set_option autoImplicit false
 
 namespace ValuationHeights3.G
-open MvPolynomial BoundContext E291425 DerivationHeights SupplementaryConsequences DerivationHeights.ProjPolynomial Matrix
+open MvPolynomial BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences DerivationHeights.ProjPolynomial Matrix
 open DerivationHeights.Compatibility (linearCombination6 homogeneous_linear_combination eval_linearCombination_X)
 attribute [local irreducible] slotDegree
 variable {M κ δ k G : ℕ} {D : depth4 M κ δ}

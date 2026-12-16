@@ -22,11 +22,11 @@ set_option warn.classDefReducibility false
 section AdmissiblePathPair
 variable {N : Type} [SizedIndex N] {Q : PartitionPath N → Prop} {f : Functional N} {x x' : PartitionPath N}
 
-theorem isStandard_pair (hx : Q x) (hx' : Q x') (ϑ : ℝ) : (Scheme2.pair2 x x' ϑ).IsStandard Q :=
+theorem isStandard_pair (hx : Q x) (hx' : Q x') (ϑ : ℝ) : (PathScheme.pairOfPaths x x' ϑ).IsStandard Q :=
   ⟨fun b => by cases b; exacts [hx, hx'], fun _ => ⟨true, fun _ => rfl⟩⟩
-theorem pair_swap_neg_shift (h : BoxEstimates Q f) (hx : Q x) (hx' : Q x') (ϑ : ℝ) :
-    f (Scheme2.pair2 x x' ϑ) = ϑ + f (Scheme2.pair2 x' x (-ϑ)) := by
-  have r := h.raise (Scheme2.pair2 x' x (-ϑ)) ϑ (isStandard_pair hx' hx _)
+theorem pair_swap_neg_shift (h : IsAdmissibleFunctional Q f) (hx : Q x) (hx' : Q x') (ϑ : ℝ) :
+    f (PathScheme.pairOfPaths x x' ϑ) = ϑ + f (PathScheme.pairOfPaths x' x (-ϑ)) := by
+  have r := h.raise (PathScheme.pairOfPaths x' x (-ϑ)) ϑ (isStandard_pair hx' hx _)
   rw [Fintype.card_unit, Nat.cast_one, one_mul] at r
   rw [add_comm, ← r]
   have v := isStandard_pair hx' hx (-ϑ)
@@ -35,27 +35,27 @@ theorem pair_swap_neg_shift (h : BoxEstimates Q f) (hx : Q x) (hx' : Q x') (ϑ :
     (mul_one 1) (mul_one 1) ?_ ?_) (h.mono _ _ 1 1 (.of fun i j => if i = !j then 1 else 0) v'
       ⟨v.1, v.2⟩ (mul_one 1) (mul_one 1) ?_ ?_)
   all_goals first
-    | ext _ j; rw [Matrix.one_mul, Matrix.mul_apply]; cases j <;> simp [Scheme2.pair2, Scheme2.withShifts]
-    | intro i j; cases i <;> cases j <;> simp [Scheme2.pair2, Scheme2.withShifts]
+    | ext _ j; rw [Matrix.one_mul, Matrix.mul_apply]; cases j <;> simp [PathScheme.pairOfPaths, PathScheme.withShifts]
+    | intro i j; cases i <;> cases j <;> simp [PathScheme.pairOfPaths, PathScheme.withShifts]
 variable (f x x') in
-def importedHeightGapProof (ϑ : ℝ) : ℝ := (f (Scheme2.pair2 x x' ϑ) - ϑ) + (f (Scheme2.pair2 x' x ϑ) - ϑ)
+def importedHeightGapProof (ϑ : ℝ) : ℝ := (f (PathScheme.pairOfPaths x x' ϑ) - ϑ) + (f (PathScheme.pairOfPaths x' x ϑ) - ϑ)
 
 private theorem pair_map_eq (φ : PartitionPath N → PartitionPath N) (ϑ : ℝ) :
-    (Scheme2.pair2 x x' ϑ).mapPaths φ = Scheme2.pair2 (φ x) (φ x') ϑ := by
-  unfold Scheme2.mapPaths Scheme2.pair2
+    (PathScheme.pairOfPaths x x' ϑ).mapPaths φ = PathScheme.pairOfPaths (φ x) (φ x') ϑ := by
+  unfold PathScheme.mapPaths PathScheme.pairOfPaths
   congr 1
   funext b
   cases b <;> rfl
 
 theorem tailDiff_comm : importedHeightGapProof f x x' = importedHeightGapProof f x' x :=
   funext fun _ => add_comm _ _
-theorem tailDiff_move (h : BoxEstimates Q f) (hx : Q x) (hx' : Q x') {g : Equiv.Perm (Config N)}
+theorem tailDiff_move (h : IsAdmissibleFunctional Q f) (hx : Q x) (hx' : Q x') {g : Equiv.Perm (Config N)}
     (hg : IsLocalRenaming g) : importedHeightGapProof f (x.move g) (x'.move g) = importedHeightGapProof f x x' := by
   funext ϑ
   simp only [importedHeightGapProof, ← h.move _ g (isStandard_pair hx hx' ϑ) hg, ← h.move _ g (isStandard_pair hx' hx ϑ) hg,
     pair_map_eq]
-theorem tail_diff_add (h : BoxEstimates Q f) (hx : Q x) (hx' : Q x') {I I' : Finset N} (hI : x.Adapted2 I)
-    (hI' : x'.Adapted2 I) {w : PartitionPath N} (hw : Q w) (hw' : w.Adapted2 I') (hd : Disjoint I I') :
+theorem tail_diff_add (h : IsAdmissibleFunctional Q f) (hx : Q x) (hx' : Q x') {I I' : Finset N} (hI : x.AdaptedTo I)
+    (hI' : x'.AdaptedTo I) {w : PartitionPath N} (hw : Q w) (hw' : w.AdaptedTo I') (hd : Disjoint I I') :
     importedHeightGapProof f (x.add w) (x'.add w) = importedHeightGapProof f x x' := by
   funext ϑ
   simp only [importedHeightGapProof, ← h.context _ I I' w (isStandard_pair hx hx' ϑ)
@@ -64,16 +64,16 @@ theorem tail_diff_add (h : BoxEstimates Q f) (hx : Q x) (hx' : Q x') {I I' : Fin
     pair_map_eq]
 variable [DecidableEq N]
 
-theorem pairing_eq_of_comparable (R : Realization Q f) (h : BoxEstimates Q f) (hx : Q x) (hx' : Q x') {n n' : R.T.X}
+theorem pairing_eq_of_comparable (R : Realization Q f) (h : IsAdmissibleFunctional Q f) (hx : Q x) (hx' : Q x') {n n' : R.T.X}
     (hn : n.pt.1 = R.U x) (hn' : n'.pt.1 = R.U x') (ϑ : ℝ) :
-    ImportedChain.shiftOverlap n n' ϑ = f (Scheme2.pair2 x x' ϑ) - ϑ := by
+    ImportedChain.shiftOverlap n n' ϑ = f (PathScheme.pairOfPaths x x' ϑ) - ϑ := by
   have p : R.T.scale2 (-ϑ) (R.U x') = (ShiftValuedLattice.shift ϑ n'.pt).1 := by
     rw [← hn', R.T.tensorPowEqShift, neg_neg]
     try rfl
   rw [← R.rel_U_level hx hx' h, ← hn, p, MeasuredLattice.rel_eq_ofReal,
     ENNReal.toReal_ofReal (ValuedLattice.rel_nonneg _ _)]
   rfl
-theorem tailDiff_eq_add_shiftOverlap (R : Realization Q f) (h : BoxEstimates Q f) (hx : Q x) (hx' : Q x') {n n' : R.T.X}
+theorem tailDiff_eq_add_shiftOverlap (R : Realization Q f) (h : IsAdmissibleFunctional Q f) (hx : Q x) (hx' : Q x') {n n' : R.T.X}
     (hn : n.pt.1 = R.U x) (hn' : n'.pt.1 = R.U x') :
     importedHeightGapProof f x x' = fun ϑ => ImportedChain.shiftOverlap n n' ϑ + ImportedChain.shiftOverlap n' n ϑ := by
   funext ϑ
@@ -120,12 +120,12 @@ theorem copySum_update_of_notMem {A : Finset (Fin q)} {i : Fin q} (h : i ∉ A) 
     fun j hj => by rw [Function.update_of_ne (a := j) (a' := i) fun e => h (e ▸ hj)]
   split_ifs
   exacts [Finset.sup_congr rfl e, Finset.inf_congr rfl e]
-variable (hx : ∀ b, (x b).Adapted2 I)
+variable (hx : ∀ b, (x b).AdaptedTo I)
 include hx
 
-theorem copySum_adapted (A : Finset (Fin q)) (s : Fin q → Bool) : (ResidueVector x A s).Adapted2 (flattenFinEquiv I A) :=
+theorem copySum_adapted (A : Finset (Fin q)) (s : Fin q → Bool) : (ResidueVector x A s).AdaptedTo (flattenFinEquiv I A) :=
   PartitionPath.supported_sum_of_pairwise_disjoint A _ _ (fun i _ => (hx _).copyFiltration i) fun _ _ _ _ => disjoint_copyIndex_images
-variable {f : Functional CoordSlot} (h : BoxEstimates PartitionPath.IsAdapted2 f)
+variable {f : Functional CoordSlot} (h : IsAdmissibleFunctional PartitionPath.IsFinitelyAdapted f)
 include h
 
 theorem tailDiff_copyFiltration (c : ℕ) (b : Bool) :
@@ -147,21 +147,21 @@ end Cube
 section Zero
 variable (Z : Full2) {x x' : PartitionPath CoordSlot}
 
-theorem J_pair_eq_add_gaussianHinge (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) (ϑ : ℝ) :
-    Z.J (Scheme2.pair2 x x' ϑ) = ϑ + gaussianHinge (dist (Z.F x) (Z.F x')) ϑ := by
+theorem J_pair_eq_add_gaussianHinge (hx : x.IsFinitelyAdapted) (hx' : x'.IsFinitelyAdapted) (ϑ : ℝ) :
+    Z.J (PathScheme.pairOfPaths x x' ϑ) = ϑ + gaussianHinge (dist (Z.F x) (Z.F x')) ϑ := by
   obtain ⟨p, q, r, hc⟩ := Z.normal x x' hx hx'
   have law : Filtration2.jointMeasure (Z.F x) (Z.F x') = gaussianPair p q r :=
     Filtration2.measure_ext_Ici_prod_Ici fun a b => by rw [Filtration2.jointMeasure_Ici_prod_Ici, gaussianPair_quadrant, ← hc a b]; rfl
   have hd : dist (Z.F x) (Z.F x') ^ 2 = (p - q) ^ 2 + r ^ 2 := by
     rw [Filtration2.dist_sq_eq_integral_shiftOverlap, law, integral_sq_sub_gaussianPair]
   rw [Z.rep.tower_value_eq_hinge chainClosure_reachable Z.model hx hx' ϑ, law, integral_hinge_gaussianPair hd]
-theorem tailDiff_J_eq_two_mul_gaussianHinge (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) :
+theorem tailDiff_J_eq_two_mul_gaussianHinge (hx : x.IsFinitelyAdapted) (hx' : x'.IsFinitelyAdapted) :
     importedHeightGapProof Z.J x x' = fun ϑ => 2 * gaussianHinge (dist (Z.F x) (Z.F x')) ϑ := by
   funext ϑ
   rw [importedHeightGapProof, J_pair_eq_add_gaussianHinge Z hx hx', J_pair_eq_add_gaussianHinge Z hx' hx, dist_comm]
   ring
-theorem dist_add_sq_of_disjoint {I I' : Finset CoordSlot} {y y' : PartitionPath CoordSlot} (hx : x.Adapted2 I) (hx' : x'.Adapted2 I)
-    (hy : y.Adapted2 I') (hy' : y'.Adapted2 I') (hd : Disjoint I I') :
+theorem dist_add_sq_of_disjoint {I I' : Finset CoordSlot} {y y' : PartitionPath CoordSlot} (hx : x.AdaptedTo I) (hx' : x'.AdaptedTo I)
+    (hy : y.AdaptedTo I') (hy' : y'.AdaptedTo I') (hd : Disjoint I I') :
     dist (Z.F (x.add y)) (Z.F (x'.add y')) ^ 2 =
       dist (Z.F x) (Z.F x') ^ 2 + dist (Z.F y) (Z.F y') ^ 2 := by
   rw [Z.add I I' x y hx hy hd, Z.add I I' x' y' hx' hy' hd]
@@ -170,10 +170,10 @@ theorem dist_add_sq_of_disjoint {I I' : Finset CoordSlot} {y y' : PartitionPath 
     (fun a => .gen ⟨x', a, ⟨I, hx'⟩, hx', rfl⟩) (fun a => .gen ⟨y', a, ⟨I', hy'⟩, hy', rfl⟩)
     ((Z.rep.state_comparison_of_same_subset chainClosure_reachable Z.model ⟨I, hx⟩).1.trans
       (Z.rep.state_comparison_of_same_subset chainClosure_reachable Z.model ⟨I, hx'⟩).1.symm)
-theorem integrable_tailDiff_J_and_dist_sq (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) : IntegrableOn (importedHeightGapProof Z.J x x') (Ioi 0) ∧
+theorem integrable_tailDiff_J_and_dist_sq (hx : x.IsFinitelyAdapted) (hx' : x'.IsFinitelyAdapted) : IntegrableOn (importedHeightGapProof Z.J x x') (Ioi 0) ∧
     dist (Z.F x) (Z.F x') ^ 2 = 2 * ∫ ϑ in Ioi 0, importedHeightGapProof Z.J x x' ϑ :=
   Z.rep.dist_sq_eq_norm_sq_sub_inner chainClosure_reachable Z.model hx hx'
-theorem dist_sq_copySum_complement {q : ℕ} {I : Finset CoordSlot} {x : Bool → PartitionPath CoordSlot} (hx : ∀ b, (x b).Adapted2 I)
+theorem dist_sq_copySum_complement {q : ℕ} {I : Finset CoordSlot} {x : Bool → PartitionPath CoordSlot} (hx : ∀ b, (x b).AdaptedTo I)
     (A : Finset (Fin q)) (s : Fin q → Bool) :
     dist (Z.F (ResidueVector x A s)) (Z.F (ResidueVector x A fun i => !s i)) ^ 2 =
       A.card * dist (Z.F (x true)) (Z.F (x false)) ^ 2 := by
@@ -184,7 +184,7 @@ theorem dist_sq_copySum_complement {q : ℕ} {I : Finset CoordSlot} {x : Bool �
     rw [dist_add_sq_of_disjoint Z ((hx (s i)).copyFiltration i) ((hx !s i).copyFiltration i) (copySum_adapted hx A s)
       (copySum_adapted hx A _) (disjoint_copyIndex_image_copyUnion hi), ih,
       (integrable_tailDiff_J_and_dist_sq Z ⟨_, (hx (s i)).copyFiltration i⟩ ⟨_, (hx !s i).copyFiltration i⟩).2,
-      tailDiff_copyFiltration hx Z.model.additionLawsExistIff i (s i), ← (integrable_tailDiff_J_and_dist_sq Z ⟨_, hx true⟩ ⟨_, hx false⟩).2,
+      tailDiff_copyFiltration hx Z.model.functional_axioms i (s i), ← (integrable_tailDiff_J_and_dist_sq Z ⟨_, hx true⟩ ⟨_, hx false⟩).2,
       Finset.card_insert_of_notMem hi]
     push_cast
     ring
@@ -194,54 +194,54 @@ section Prime
 variable (Z : Full2) {ℓ : ℕ} (hℓ : ℓ.Prime) {x x' : PartitionPath CoordSlot}
 include hℓ
 
-theorem log_mul_J_sub_delta_le_of_entropy {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] {s : Scheme2 CoordSlot ρ κ}
-    (hs : s.IsStandard PartitionPath.IsAdapted2) {C : ℝ} (hC : ∀ sh w, IsTransport s.v sh w → transportEntropy s.v w ≤ C) :
+theorem log_mul_J_sub_delta_le_of_entropy {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] {s : PathScheme CoordSlot ρ κ}
+    (hs : s.IsStandard PartitionPath.IsFinitelyAdapted) {C : ℝ} (hC : ∀ sh w, IsTransport s.v sh w → transportEntropy s.v w ≤ C) :
     Real.log ℓ * (Z.J s - Z.Δ ℓ s) ≤ C := by
   refine le_of_forall_pos_le_add fun ε hε => ?_
-  obtain ⟨sh, w, -, hw, le⟩ := Z.model.transfer_prime_family_laws.star s hs {ℓ}
+  obtain ⟨sh, w, -, hw, le⟩ := Z.model.primeDefects.star s hs {ℓ}
     (by simpa using hℓ) ε hε
   rw [Finset.sum_singleton] at le
   linarith [hC sh w hw]
-theorem tailDiff_J_sub_two_le_delta (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) (ϑ : ℝ) :
+theorem tailDiff_J_sub_two_le_delta (hx : x.IsFinitelyAdapted) (hx' : x'.IsFinitelyAdapted) (ϑ : ℝ) :
     importedHeightGapProof Z.J x x' ϑ - 2 ≤ importedHeightGapProof (Z.Δ ℓ) x x' ϑ := by
-  have c := fun (y y' : PartitionPath CoordSlot) (hy : y.IsAdapted2) (hy' : y'.IsAdapted2) =>
+  have c := fun (y y' : PartitionPath CoordSlot) (hy : y.IsFinitelyAdapted) (hy' : y'.IsFinitelyAdapted) =>
     log_mul_J_sub_delta_le_of_entropy Z hℓ (isStandard_pair hy hy' ϑ) (C := Real.log 2) fun sh w hw => by
       have row := hw.row ()
       simp only [Fintype.sum_bool] at row
       have hBinEntropyLeLogTwo := Real.binEntropy_le_log_two (p := w () true)
       rw [Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub, ← row, add_sub_cancel_left] at hBinEntropyLeLogTwo
-      simpa [transportEntropy, Scheme2.pair2, Fintype.sum_bool, Finset.univ_unique] using hBinEntropyLeLogTwo
+      simpa [transportEntropy, PathScheme.pairOfPaths, Fintype.sum_bool, Finset.univ_unique] using hBinEntropyLeLogTwo
   have two : Real.log 2 ≤ Real.log ℓ := Real.log_le_log two_pos (by exact_mod_cast hℓ.two_le)
   have hLogEllPos : 0 < Real.log ℓ := (Real.log_pos one_lt_two).trans_le two
   have := c x x' hx hx'
   have := c x' x hx' hx
   simp only [importedHeightGapProof]
   nlinarith
-variable (R : Realization PartitionPath.IsAdapted2 (Z.Δ ℓ))
+variable (R : Realization PartitionPath.IsFinitelyAdapted (Z.Δ ℓ))
 include R
 
-theorem exists_delta_tailDiff_realization : ∃ n : {x : PartitionPath CoordSlot // x.IsAdapted2} → R.T.X, ∀ x x',
+theorem exists_delta_tailDiff_realization : ∃ n : {x : PartitionPath CoordSlot // x.IsFinitelyAdapted} → R.T.X, ∀ x x',
     IntegrableOn (importedHeightGapProof (Z.Δ ℓ) x.1 x'.1) (Ioi 0) ∧ Antitone (importedHeightGapProof (Z.Δ ℓ) x.1 x'.1) ∧
       (∀ ϑ, 0 ≤ importedHeightGapProof (Z.Δ ℓ) x.1 x'.1 ϑ) ∧
         dist (n x) (n x') ^ 2 = 2 * ∫ ϑ in Ioi 0, importedHeightGapProof (Z.Δ ℓ) x.1 x'.1 ϑ := by
-  choose pt hCoeffBound15 using fun y : {x : PartitionPath CoordSlot // x.IsAdapted2} =>
+  choose pt hCoeffBound15 using fun y : {x : PartitionPath CoordSlot // x.IsFinitelyAdapted} =>
     R.exists_point_of_nested_bound chainClosure_reachable Z.model (Z.model.nestedBound_at_prime hℓ) y.2
   refine ⟨pt, fun y y' => ?_⟩
-  rw [tailDiff_eq_add_shiftOverlap R (Z.model.transfer_prime_family_laws.additionLawsExistIff ℓ hℓ) y.2 y'.2 (hCoeffBound15 y).1 (hCoeffBound15 y').1]
+  rw [tailDiff_eq_add_shiftOverlap R (Z.model.primeDefects.prime_functional_axioms ℓ hℓ) y.2 y'.2 (hCoeffBound15 y).1 (hCoeffBound15 y').1]
   exact ⟨(ImportedChain.integrableOn_pair _ _).add (ImportedChain.integrableOn_pair _ _),
     (shiftOverlap_antitone _ _).add (shiftOverlap_antitone _ _), fun _ => add_nonneg (shiftOverlap_nonneg _ _ _)
       (shiftOverlap_nonneg _ _ _), dist_sq_eq_integral_shiftOverlap2 _ _⟩
-theorem integral_tailDiff_J_le_delta {I : Finset CoordSlot} {x : Bool → PartitionPath CoordSlot} (hx : ∀ b, (x b).Adapted2 I) :
+theorem integral_tailDiff_J_le_delta {I : Finset CoordSlot} {x : Bool → PartitionPath CoordSlot} (hx : ∀ b, (x b).AdaptedTo I) :
     ∫ ϑ in Ioi 0, importedHeightGapProof Z.J (x true) (x false) ϑ ≤
       ∫ ϑ in Ioi 0, importedHeightGapProof (Z.Δ ℓ) (x true) (x false) ϑ := by
   obtain ⟨periodPoints2, hWeightedSumBound3⟩ := exists_delta_tailDiff_realization Z hℓ R
-  have plus : ∀ b, (x b).IsAdapted2 := fun b => ⟨I, hx b⟩
+  have plus : ∀ b, (x b).IsFinitelyAdapted := fun b => ⟨I, hx b⟩
   have cont : Continuous (importedHeightGapProof Z.J (x true) (x false)) := by
     rw [tailDiff_J_eq_two_mul_gaussianHinge Z (plus true) (plus false)]
     exact continuous_const.mul (continuous_gaussianHinge _)
   refine integral_Ioi_le_of_scaled_bounds (integrable_tailDiff_J_and_dist_sq Z (plus true) (plus false)).1 fun n hn ξ hξ => ?_
   have hNCastPos : (0 : ℝ) < n := Nat.cast_pos.2 hn
-  have pc : ∀ s : Fin (n ^ 2) → Bool, (ResidueVector x Finset.univ s).IsAdapted2 :=
+  have pc : ∀ s : Fin (n ^ 2) → Bool, (ResidueVector x Finset.univ s).IsFinitelyAdapted :=
     fun s => ⟨_, copySum_adapted hx _ s⟩
   have diag : ∀ s : Fin (n ^ 2) → Bool,
       2 * ((n : ℝ) ^ 2 * (∫ t in (0 : ℝ)..ξ, importedHeightGapProof Z.J (x true) (x false) t) - 2 * n * ξ) ≤
@@ -261,16 +261,16 @@ theorem integral_tailDiff_J_le_delta {I : Finset CoordSlot} {x : Bool → Partit
   have key := (Finset.sum_le_sum fun s _ => diag s).trans
     ((CompleteCATZeroSpace.cube_diagonal_sum_le_edges _ fun s => periodPoints2 ⟨_, pc s⟩).trans_eq
       (Finset.sum_congr rfl fun s _ => Finset.sum_congr rfl fun i _ => by
-        rw [(hWeightedSumBound3 ⟨_, pc s⟩ ⟨_, pc _⟩).2.2.2, tailDiff_copySum_flip hx (Z.model.transfer_prime_family_laws.additionLawsExistIff ℓ hℓ)]))
+        rw [(hWeightedSumBound3 ⟨_, pc s⟩ ⟨_, pc _⟩).2.2.2, tailDiff_copySum_flip hx (Z.model.primeDefects.prime_functional_axioms ℓ hℓ)]))
   simp at key
   nlinarith
-theorem delta_pair_eq_J_of_nonneg (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) {ϑ : ℝ} (hTheta13 : 0 ≤ ϑ) :
-    Z.Δ ℓ (Scheme2.pair2 x x' ϑ) = Z.J (Scheme2.pair2 x x' ϑ) := by
+theorem delta_pair_eq_J_of_nonneg (hx : x.IsFinitelyAdapted) (hx' : x'.IsFinitelyAdapted) {ϑ : ℝ} (hTheta13 : 0 ≤ ϑ) :
+    Z.Δ ℓ (PathScheme.pairOfPaths x x' ϑ) = Z.J (PathScheme.pairOfPaths x x' ϑ) := by
   obtain ⟨I, hI⟩ := PartitionPath.exists_common_support (fun b : Bool => if b then x else x')
     fun b => by cases b; exacts [hx', hx]
   obtain ⟨periodPoints2, hWeightedSumBound3⟩ := exists_delta_tailDiff_realization Z hℓ R
-  have le (t : ℝ) := And.intro (Z.model.transfer_prime_family_laws.le ℓ hℓ _ (isStandard_pair hx hx' t))
-    (Z.model.transfer_prime_family_laws.le ℓ hℓ _ (isStandard_pair hx' hx t))
+  have le (t : ℝ) := And.intro (Z.model.primeDefects.le ℓ hℓ _ (isStandard_pair hx hx' t))
+    (Z.model.primeDefects.le ℓ hℓ _ (isStandard_pair hx' hx t))
   have e := eq_of_le_of_integral_ge_on_Ioi (hWeightedSumBound3 ⟨x, hx⟩ ⟨x', hx'⟩).1 (integrable_tailDiff_J_and_dist_sq Z hx hx').1
     (fun t => add_le_add (sub_le_sub_right (le t).1 _) (sub_le_sub_right (le t).2 _))
     (integral_tailDiff_J_le_delta Z hℓ R hI) (hWeightedSumBound3 ⟨x, hx⟩ ⟨x', hx'⟩).2.1 (by

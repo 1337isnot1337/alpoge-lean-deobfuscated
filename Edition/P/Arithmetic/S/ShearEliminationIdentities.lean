@@ -283,7 +283,7 @@ theorem lift_mem_relation_space (hn : 0 < n) {ι κ : Type} (k : ℕ) (hk : 1 �
     simp [support_monomial]
   have hIndexWeightEq : indexWeight p (1 : κ → ℝ) (Finsupp.single v (p ^ (n - 1))) = 1 := indexWeight_single_base hn 1 v rfl
   refine Submodule.mem_map.2 ⟨X v ^ p ^ (n - 1), Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
-  · refine (mem_weightedDegGeOne (p := p)).2 fun a ha => ?_
+  · refine (mem_weightAtLeast_iff (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     subst ha
     exact hIndexWeightEq.ge

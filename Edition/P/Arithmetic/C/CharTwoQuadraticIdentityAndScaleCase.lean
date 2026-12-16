@@ -37,48 +37,48 @@ theorem eq_of_max_case_bound {e f x : ℝ} (e0 : 0 < e) (e1 : e < 1) (hfNonneg4 
 variable {K : Type} {F : Type} [NormedField K] [IsAlgClosed K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
 local notation "T" => encoding_of_combined_input K t
 theorem SecondOrderData.fin {C : CurveData K t} {μ π a δ s w b c r n Q : nuUnitBall K t} (N : SecondOrderData C μ π a δ s w b c r n Q)
-    (sp : ∀ k k' m, IsConstant k → IsConstant k' → IsConstant m → m ≠ 0 → o153732 (T * C.x' - C.x * C.t' - k * C.x * T) ≤ o153732 (μ * m) →
-      o153732 (C.z' - k' * C.z) ≤ o153732 (μ * m) → ∃ j, IsConstant j ∧ o153732 (C.p - j * C.x * C.z) ≤ o153732 m) :
-    o153732 ((π ^ 2) ^ 16) = 1 / 2 ∧ o153732 (μ ^ 8 - 2) < 1 / 2 ∧
-    (∃ k k', IsConstant k ∧ IsConstant k' ∧ o153732 (C.z ^ 8 - k * T ^ 8 - k') ≤ o153732 ((π ^ 2) ^ 28)) ∧
-    (∃ j, IsConstant j ∧ o153732 (C.p - j * C.x * C.z) ≤ o153732 ((π ^ 2) ^ 24)) ∧ ∃ k k', IsConstant k ∧ IsConstant k' ∧ o153732 (k - 1) < 1 ∧
-      o153732 (k' ^ 4 - 2) < 1 / 2 ∧ o153732 (C.x ^ 2 + k * T ^ 2 - k' * C.z) ≤ o153732 ((π ^ 2) ^ 8) := by
+    (sp : ∀ k k' m, IsConstant k → IsConstant k' → IsConstant m → m ≠ 0 → unitBallNu (T * C.x' - C.x * C.t' - k * C.x * T) ≤ unitBallNu (μ * m) →
+      unitBallNu (C.z' - k' * C.z) ≤ unitBallNu (μ * m) → ∃ j, IsConstant j ∧ unitBallNu (C.p - j * C.x * C.z) ≤ unitBallNu m) :
+    unitBallNu ((π ^ 2) ^ 16) = 1 / 2 ∧ unitBallNu (μ ^ 8 - 2) < 1 / 2 ∧
+    (∃ k k', IsConstant k ∧ IsConstant k' ∧ unitBallNu (C.z ^ 8 - k * T ^ 8 - k') ≤ unitBallNu ((π ^ 2) ^ 28)) ∧
+    (∃ j, IsConstant j ∧ unitBallNu (C.p - j * C.x * C.z) ≤ unitBallNu ((π ^ 2) ^ 24)) ∧ ∃ k k', IsConstant k ∧ IsConstant k' ∧ unitBallNu (k - 1) < 1 ∧
+      unitBallNu (k' ^ 4 - 2) < 1 / 2 ∧ unitBallNu (C.x ^ 2 + k * T ^ 2 - k' * C.z) ≤ unitBallNu ((π ^ 2) ^ 8) := by
   have := N.hPiCancels; have := N.hWCancels; have := N.cc; have := N.hBCancels
   have hNormSpec4 := N.hNormSpec4
   have smulCancels := N.smulCancels
   have hMuPos2 := N.toNormalForm2.hMuPos2
   have phi_ne_zero := N.toNormalForm2.phi_ne_zero
-  have hφ : o153732 (π ^ 2) < 1 := (congrArg o153732 (pow_two π)).trans_lt ((size_mul_le_left _ _).trans_lt N.hπ)
+  have hφ : unitBallNu (π ^ 2) < 1 := (congrArg unitBallNu (pow_two π)).trans_lt ((size_mul_le_left _ _).trans_lt N.hπ)
   obtain ⟨hMuProp, h0⟩ := one_add_eighth_scaled_expansion μ _ a N.two
   rw [← N.hz] at h0
-  obtain ⟨j, hjAdmissible, hj⟩ : ∃ j, IsConstant j ∧ o153732 (C.p - j * C.x * C.z) ≤ o153732 (μ ^ 7) := by
+  obtain ⟨j, hjAdmissible, hj⟩ : ∃ j, IsConstant j ∧ unitBallNu (C.p - j * C.x * C.z) ≤ unitBallNu (μ ^ 7) := by
     obtain ⟨hLeOne18, hOneLeNorm4⟩ := N.both (m := μ * μ ^ 7) IsConstant.zero18 IsConstant.zero18 IsConstant.zero18 (by
       rw [h0, zero_mul, zero_mul, sub_zero, mul_assoc, ← pow_succ']; exact size_mul_le_left _ _)
     exact sp _ _ _ (by cn) (by cn) (by cn) (pow_ne_zero 7 hMuPos2) hLeOne18 hOneLeNorm4
   obtain ⟨e, k, l, g, L, ce, ck, cl, hg, hL, hLeOne18, hOneLeNorm4, hRel⟩ :=
-    N.exists_quadratic_approx_with_error_bounds hjAdmissible (hj.trans ((congrArg o153732 (by ring)).trans_le (size_mul_le_left (μ ^ 2) (μ ^ 5))))
-  have ne : o153732 e ^ 2 = o153732 μ := by
+    N.exists_quadratic_approx_with_error_bounds hjAdmissible (hj.trans ((congrArg unitBallNu (by ring)).trans_le (size_mul_le_left (μ ^ 2) (μ ^ 5))))
+  have ne : unitBallNu e ^ 2 = unitBallNu μ := by
     rw [← size_pow, ← val_neg4 μ]
     refine val_eq_of_sub_lt ?_
     rw [sub_neg_eq_add, val_neg4]
-    refine (hOneLeNorm4.trans hL).trans_lt (max_lt ((congrArg o153732 (pow_two μ)).trans_lt (hNormSpec4.val_mul_lt_of_lt_one hMuPos2 N.hμ)) ?_)
-    exact (congrArg o153732 (by ring)).trans_lt (hNormSpec4.val_mul_lt_of_lt_one hMuPos2 ((size_mul_le_left _ (π ^ 2)).trans_lt hφ))
-  have hNormE : o153732 e = o153732 (π ^ 2) := by
-    have a1 : o153732 (μ * π ^ 2) = o153732 e ^ 2 * o153732 (π ^ 2) := by rw [hNormSpec4.size_mul3, ne]
-    refine eq_of_max_case_bound (x := o153732 (μ * π ^ 2 + e ^ 3)) (size_pos_of_ne_zero fun z => (size_pos_of_ne_zero hMuPos2).ne' (by rw [← ne, z, val_zero12]; norm_num))
+    refine (hOneLeNorm4.trans hL).trans_lt (max_lt ((congrArg unitBallNu (pow_two μ)).trans_lt (hNormSpec4.val_mul_lt_of_lt_one hMuPos2 N.hμ)) ?_)
+    exact (congrArg unitBallNu (by ring)).trans_lt (hNormSpec4.val_mul_lt_of_lt_one hMuPos2 ((size_mul_le_left _ (π ^ 2)).trans_lt hφ))
+  have hNormE : unitBallNu e = unitBallNu (π ^ 2) := by
+    have a1 : unitBallNu (μ * π ^ 2) = unitBallNu e ^ 2 * unitBallNu (π ^ 2) := by rw [hNormSpec4.size_mul3, ne]
+    refine eq_of_max_case_bound (x := unitBallNu (μ * π ^ 2 + e ^ 3)) (size_pos_of_ne_zero fun z => (size_pos_of_ne_zero hMuPos2).ne' (by rw [← ne, z, val_zero12]; norm_num))
       (lt_of_pow_lt_pow_left₀ 2 zero_le_one (by rw [ne, one_pow]; exact N.hμ)) (size_pos_of_ne_zero phi_ne_zero) hφ ?_ (fun z => ?_) fun z => ?_
     · rw [ne, ← size_pow, ← size_pow, ← (smulCancels.pow 2).size_mul3]; exact hRel.trans hL
     · rw [← a1] at z ⊢
       exact val_eq_of_sub_lt (by rwa [add_sub_cancel_left, size_pow])
     · rw [← a1, ← size_pow] at z
       rw [← size_pow]; exact val_eq_of_sub_lt (by rwa [add_sub_cancel_right])
-  have nm : o153732 μ = o153732 ((π ^ 2) ^ 2) := by rw [← ne, hNormE, size_pow (π ^ 2)]
-  have hMaxLe : max (o153732 (μ ^ 2)) (o153732 ((π ^ 2) ^ 2 * μ)) ≤ o153732 (((π ^ 2) ^ 2) ^ 2) := by
+  have nm : unitBallNu μ = unitBallNu ((π ^ 2) ^ 2) := by rw [← ne, hNormE, size_pow (π ^ 2)]
+  have hMaxLe : max (unitBallNu (μ ^ 2)) (unitBallNu ((π ^ 2) ^ 2 * μ)) ≤ unitBallNu (((π ^ 2) ^ 2) ^ 2) := by
     rw [(smulCancels.pow 2).size_mul3, size_pow μ, size_pow ((π ^ 2) ^ 2), nm, ← pow_two, max_self]
   replace hL := hL.trans hMaxLe
   obtain ⟨η, rfl, hEta, -⟩ := smulCancels.exists_factor_of_le hNormE.le
   replace hEta := hEta ce
-  have hEtaNormOne : o153732 η = 1 := by
+  have hEtaNormOne : unitBallNu η = 1 := by
     rw [smulCancels.size_mul3] at hNormE; exact mul_left_cancel₀ (size_pos_of_ne_zero phi_ne_zero).ne' (hNormE.trans (mul_one _).symm)
   obtain ⟨u, rfl, hU, -⟩ := (smulCancels.pow 2).exists_factor_of_le nm.le
   replace hU := hU hNormSpec4
@@ -99,10 +99,10 @@ theorem SecondOrderData.fin {C : CurveData K t} {μ π a δ s w b c r n Q : nuUn
     simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_zero, map_ofNat] at this
     rw [R.z N.hπ] at this
     c2 (R.G v).two, this
-  have hHalfBound : ∀ {y z : nuUnitBall K t}, y = 2 * z → (∀ v, R.ρ v z = 0) → o153732 y < 1 / 2 := fun a1 a2 =>
-    ((congrArg o153732 a1).trans_lt ((IsConstant.ofNat_mem2 2).val_mul_lt_of_lt_one C.two_ne_zero2 ((R.ker _).2 a2))).trans_eq C.nu_two2
-  obtain ⟨coeffA, coeffB, c1, hCoeffB, hβ⟩ : ∃ coeffA coeffB, IsConstant coeffA ∧ IsConstant coeffB ∧ o153732 (C.z ^ 8 - ((π ^ 2) ^ 2 * u) ^ 8 * coeffA * T ^ 8 -
-      (1 + ((π ^ 2) ^ 2 * u) ^ 8 * coeffB)) ≤ o153732 ((π ^ 2) ^ 28) := by
+  have hHalfBound : ∀ {y z : nuUnitBall K t}, y = 2 * z → (∀ v, R.ρ v z = 0) → unitBallNu y < 1 / 2 := fun a1 a2 =>
+    ((congrArg unitBallNu a1).trans_lt ((IsConstant.ofNat_mem2 2).val_mul_lt_of_lt_one C.two_ne_zero2 ((R.ker _).2 a2))).trans_eq C.nu_two2
+  obtain ⟨coeffA, coeffB, c1, hCoeffB, hβ⟩ : ∃ coeffA coeffB, IsConstant coeffA ∧ IsConstant coeffB ∧ unitBallNu (C.z ^ 8 - ((π ^ 2) ^ 2 * u) ^ 8 * coeffA * T ^ 8 -
+      (1 + ((π ^ 2) ^ 2 * u) ^ 8 * coeffB)) ≤ unitBallNu ((π ^ 2) ^ 28) := by
     refine ⟨1 + (π ^ 2) ^ 8 * k ^ 4, (1 + π ^ 2 * w) ^ 8 + (π ^ 2) ^ 8 * ((1 + π ^ 2 * w) ^ 4 + l ^ 4), by cn, by cn, ?_⟩
     obtain ⟨B, _, ψ, g1, hψ⟩ := exists_ring_hom_with_bounded_kernel ((π ^ 2) ^ 12)
     obtain ⟨W, hW, -⟩ := (smulCancels.pow 12).exists_factor_of_le (hψ (a ^ 8 + (π ^ 2) ^ 8 * a ^ 4 - (1 + (π ^ 2) ^ 8 * k ^ 4) * T ^ 8 -
@@ -116,9 +116,9 @@ theorem SecondOrderData.fin {C : CurveData K t} {μ π a δ s w b c r n Q : nuUn
         simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_zero, map_ofNat] at g1 a0 a1 ⊢
         have two : (2 : B) = 0 := by linear_combination a0 + ψ u ^ 4 * ψ π ^ 8 * g1
         c2 two, ψ π ^ 16 * a1 + ψ y ^ 4 * g1))
-    exact (congrArg o153732 (by linear_combination h0 + ((π ^ 2) ^ 2 * u) ^ 8 * hW)).trans_le
+    exact (congrArg unitBallNu (by linear_combination h0 + ((π ^ 2) ^ 2 * u) ^ 8 * hW)).trans_le
       (size_mul_le_left _ (u ^ 8 * (W + (π ^ 2) ^ 8 * u ^ 2 * hMuProp)))
-  have valuation_eq_one3 : o153732 u = 1 := le_antisymm (size_le_one _) (le_of_not_gt fun z => one_ne_zero ((hRhoU R.root).symm.trans (R.z z _)))
+  have valuation_eq_one3 : unitBallNu u = 1 := le_antisymm (size_le_one _) (le_of_not_gt fun z => one_ne_zero ((hRhoU R.root).symm.trans (R.z z _)))
   refine ⟨?_, hHalfBound (z := u ^ 4 - 1) (by linear_combination -u ^ 4 * N.two) fun v => ?_,
     ⟨_, _, (hNormSpec4.pow 8).mul c1, IsConstant.one2.add ((hNormSpec4.pow 8).mul hCoeffB), hβ⟩, ?_,
     1 + ((π ^ 2) ^ 2 * u) ^ 2 * (1 + (π ^ 2) ^ 2 * (k + b ^ 2)),
@@ -129,12 +129,12 @@ theorem SecondOrderData.fin {C : CurveData K t} {μ π a δ s w b c r n Q : nuUn
   · obtain ⟨W, hW, -⟩ := (smulCancels.pow 28).exists_factor_of_le hβ
     obtain ⟨V, hV, -⟩ := (hNormSpec4.pow 7).exists_factor_of_le hj
     obtain ⟨hLeOne18, hOneLeNorm4⟩ := N.both (m := (π ^ 2) ^ 28) ((hNormSpec4.pow 8).mul c1) ((hNormSpec4.pow 8).mul hCoeffB) hjAdmissible
-      ((congrArg o153732 (by linear_combination C.p * hW + ((π ^ 2) ^ 2 * u) ^ 8 * (coeffA * T ^ 8 + coeffB) * hV)).trans_le
+      ((congrArg unitBallNu (by linear_combination C.p * hW + ((π ^ 2) ^ 2 * u) ^ 8 * (coeffA * T ^ 8 + coeffB) * hV)).trans_le
         (size_mul_le_left _ (W * C.p + (π ^ 2) ^ 2 * u ^ 15 * (coeffA * T ^ 8 + coeffB) * V)))
-    have e : o153732 ((π ^ 2) ^ 28) = o153732 ((π ^ 2) ^ 2 * u * (π ^ 2) ^ 26) := by
+    have e : unitBallNu ((π ^ 2) ^ 28) = unitBallNu ((π ^ 2) ^ 2 * u * (π ^ 2) ^ 26) := by
       rw [show (π ^ 2) ^ 2 * u * (π ^ 2) ^ 26 = u * (π ^ 2) ^ 28 by ring, hU.size_mul3, valuation_eq_one3, one_mul]
     obtain ⟨j', hjGood, hj'⟩ := sp _ _ _ (by cn) (by cn) (by cn) (pow_ne_zero 26 phi_ne_zero) (hLeOne18.trans e.le) (hOneLeNorm4.trans e.le)
-    exact ⟨j', hjGood, hj'.trans ((congrArg o153732 (by ring)).trans_le (size_mul_le_left ((π ^ 2) ^ 24) ((π ^ 2) ^ 2)))⟩
+    exact ⟨j', hjGood, hj'.trans ((congrArg unitBallNu (by ring)).trans_le (size_mul_le_left ((π ^ 2) ^ 24) ((π ^ 2) ^ 2)))⟩
   · rw [add_sub_cancel_left, pow_two ((π ^ 2) ^ 2 * u), mul_assoc]; exact (size_mul_le_left _ _).trans_lt N.hμ
   · have a1 : ∀ v, R.ρ v ((1 + π ^ 2 * w) ^ 2 + (π ^ 2) ^ 2 * (l + c ^ 2 + (1 + π ^ 2 * w))) = 1 := fun v => by
       simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_zero, map_ofNat]

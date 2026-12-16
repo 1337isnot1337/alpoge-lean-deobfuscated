@@ -119,14 +119,14 @@ structure ImportedInputs : Prop where
   dualHeightJump : ArithmeticCore.AbelianHeights2.Dual.NumberFieldModelExists
   dualHeightInput : ArithmeticCore.AbelianHeights2.Dual.BalancedUniformizationExists
   hSemistable : ArithmeticCore.AbelianHeights2.Semistable2.GenericPointCorrespondence
-  hThird4 : TorsionPoints2.AlgebraicExtensionZeroBound
+  hThird4 : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy
   sharedConsequence : TorsionPoints2.kernelBoundTransfer
   hJoint7 : TorsionPoints2.ReducedFormGeneratorBound
   relationConsequence : TorsionPoints2.MinimalSubspaceSpanBound
   base_input3 : TorsionPoints2.NumericalBounds
   commonSharedConsequence : TorsionPoints2.SiegelProjectionStatement
   heightCondition : CoordinateHeightImprovement
-  rescaledSupportFiber : CanonicalHeights2.P.TopFormTransfer.FrobeniusData
+  rescaledSupportFiber : CanonicalHeights2.P.TopFormTransfer.HasEffectiveThetaLevels
   hPeriodBalance : PeriodLatticeRealization.UniformExplicitBoundsForm.additionCertificateStatement
   clear_denominators : PeriodLatticeRealization.UniformExplicitBoundsForm.DenominatorClearingStatement
   hPeriodBound3 : PeriodLatticeRealization.UniformExplicitBoundsForm.independentCharsStatement

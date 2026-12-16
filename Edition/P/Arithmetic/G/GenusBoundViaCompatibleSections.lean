@@ -23,7 +23,7 @@ theorem finrank_pi_eq_sum {k ι : Type} [Field k] [Fintype ι] (M : ι → Type)
     finrank k (∀ i, M i) = ∑ i, finrank k (M i) := Module.finrank_pi_fintype k
 
 def sectionsToResidues (c : Preliminaries5 W f) : towerBound4 c →ₗ[ResidueField W] ((V : ↥(residualTranscendenceLocus W f)) → V.1.residueField4) :=
-  LinearMap.pi fun V => (combinedStageValue (c.E V.1)).subtype.comp (LinearMap.proj V)
+  LinearMap.pi fun V => (riemannRochSpace (c.E V.1)).subtype.comp (LinearMap.proj V)
 
 variable [IsAlgClosed (ResidueField W)] [∀ V : ResidualTranscendentalValuation L W, hasGraphSizeBound (ResidueField W) V.residueField4]
 
@@ -57,7 +57,7 @@ theorem finrank_add_genus_le_degree (hIndexJ : LargeDegreeDimensionAndApproximat
   have h2 := finrank_agreement_le_card f N
   have h3 : finrank (ResidueField W) (↥N → ResidueField W) = N.card := by simp
   have h4 : finrank (ResidueField W) (towerBound4 c) = ∑ V : ↥(residualTranscendenceLocus W f), divisorSpaceDimension (c.E V.1) :=
-    finrank_pi_eq_sum (fun V : ↥(residualTranscendenceLocus W f) => ↥(combinedStageValue (c.E V.1))) fun _ => inferInstance
+    finrank_pi_eq_sum (fun V : ↥(residualTranscendenceLocus W f) => ↥(riemannRochSpace (c.E V.1))) fun _ => inferInstance
   have h5 : ((∑ V : ↥(residualTranscendenceLocus W f), divisorSpaceDimension (c.E V.1) : ℕ) : ℤ) + ∑ V : ↥(residualTranscendenceLocus W f), (V.1.g - 1) =
       ∑ V : ↥(residualTranscendenceLocus W f), (c.E V.1).degree := by
     rw [Nat.cast_sum, ← Finset.sum_add_distrib]
@@ -102,7 +102,7 @@ theorem genus_bound_of_regular_functions (h : HypRegularFunctions) : Specializat
     have b := mul_le_mul_of_nonneg_left (p1 V hm) n0
     rw [de]
     linarith
-  obtain ⟨e, -, -, hLattice, heSpec⟩ := h.lattice K L W hW f hf (combinedStageValue d.D) inferInstance
+  obtain ⟨e, -, -, hLattice, heSpec⟩ := h.lattice K L W hW f hf (riemannRochSpace d.D) inferInstance
   have he : ∀ i, InSubringSpan W.toSubring e (e i) := fun i =>
     ⟨Pi.single i 1, fun j => by
       by_cases hj : j = i

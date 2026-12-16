@@ -11,11 +11,11 @@ import P.Auxiliary.C.CenteredFiltrationDistanceSplitting
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.ThreeTermComparison
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
 
 theorem normalize_with_positions (hCoordUpdate2 : modApproxCoordinateUpdate) (hTransfer48 : modApproxTransferByDisagreement) (hDisagreeSymm : disagreementSymmetry) (hCA : PrimePowerCombinationApproximation)
     {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable} {α γ : σ} {y : A.M.F} {ρ k H : ℕ}
-    {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (s : ℤ × ℤ)
+    {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (s : ℤ × ℤ)
     (a : σ × Fin n → ℝ≥0) (e p : ℝ) (P : Nat.Primes) (hP : P ∈ S.W)
     (hn : 0 < n) (hαγ : α ≠ γ) (hk : 0 < k) (hPminLarge : 2 * k + 8 ≤ S.pmin)
     (hint : InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)))

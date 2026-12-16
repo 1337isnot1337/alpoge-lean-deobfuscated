@@ -1,7 +1,7 @@
 /- Reading edition
-Proves that the near-fixed predicate is preserved under pullback along surjective
-homomorphisms, sums, nonnegative scaling, small perturbations and composition with
-1-Lipschitz filtration maps.
+Proves near-fixed closure under nonnegative scaling, metric perturbations, and
+Filtration2.comp with 1-Lipschitz MonotoneWithLinearGrowth maps via map_comp_comm. Proves
+pullback assuming CouplingLaws and box-sum closure assuming generalApproximationStatements.
 -/
 
 import P.ExplicitBounds.S.SymmetrizationLawStatements
@@ -15,18 +15,18 @@ import P.ExplicitBounds.E.ExplicitBoundStatementBundles
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithBounds.Symmetrization
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
-private theorem map_comp_comm {L L' : Type*} [CompleteValuedLattice L] [CompleteValuedLattice L'] (f : L →o L') (hWitness) (ht : f ⊤ = ⊤)
-    {φ : ℝ → ℝ} (h : Filtration2.FrobeniusData φ) (hc : Continuous φ) (x : Filtration2 L) :
-    Filtration2.map2 f hWitness ht (Filtration2.comp φ h x) = Filtration2.comp φ h (Filtration2.map2 f hWitness ht x) := by
+private theorem map_comp_comm {L L' : Type*} [CompleteValuedLattice L] [CompleteValuedLattice L'] (f : L →o L') (hValEq) (ht : f ⊤ = ⊤)
+    {φ : ℝ → ℝ} (h : Filtration2.MonotoneWithLinearGrowth φ) (hc : Continuous φ) (x : Filtration2 L) :
+    Filtration2.map2 f hValEq ht (Filtration2.comp φ h x) = Filtration2.comp φ h (Filtration2.map2 f hValEq ht x) := by
   ext a
   rw [Filtration2.step_map]
   by_cases h1 : ∀ b, a ≤ φ b
   · rw [Filtration2.FiltrationCalculus.step_comp_eq_top h _ h1, Filtration2.FiltrationCalculus.step_comp_eq_top h _ h1, ht]
   by_cases h2 : ∀ b, φ b < a
   · rw [Filtration2.FiltrationCalculus.step_comp_eq_bot h _ h2,
-      Filtration2.FiltrationCalculus.step_comp_eq_bot h _ h2, Filtration2.map_bot_of_val_eq f hWitness]
+      Filtration2.FiltrationCalculus.step_comp_eq_bot h _ h2, Filtration2.map_bot_of_val_eq f hValEq]
   push Not at h1 h2
   obtain ⟨b₀, hb₀⟩ := h1
   have hbdd : BddBelow {b | a ≤ φ b} := ⟨b₀, fun b hb =>
@@ -71,12 +71,12 @@ theorem near_fixed_add (hR : TowerApproximation2.generalApproximationStatements)
   obtain ⟨u, hu, d₁⟩ := hw P hP hP₁ E hE
   obtain ⟨u', hu', d₂⟩ := hw' P hP hP₂ E hE
   refine ⟨u ⊞₂ u', fun g hg => ?_, ?_⟩
-  · change (A.res P).modularAction g (u ⊞₂ u') = u ⊞₂ u'
+  · change (A.res P).actOn g (u ⊞₂ u') = u ⊞₂ u'
     rw [EquivariantModel.actOn_add]
     exact congrArg₂ (· ⊞₂ ·) (hu g hg) (hu' g hg)
   · have t := (hc P hP hP₃).2.1
-    have hConeMetricBound := AuxiliaryTheory.MetricCone.dist_box_eq_of_compatible (A.restrictValue P y) (A.restrictValue P y') u u'
-    have hDistTriangle := dist_triangle (A.restrictValue P (y ⊞₂ y')) (A.restrictValue P y ⊞₂ A.restrictValue P y') (u ⊞₂ u')
+    have hConeMetricBound := AuxiliaryTheory.MetricCone.dist_box_le_add_dist (A.reduceFiltration P y) (A.reduceFiltration P y') u u'
+    have hDistTriangle := dist_triangle (A.reduceFiltration P (y ⊞₂ y')) (A.reduceFiltration P y ⊞₂ A.reduceFiltration P y') (u ⊞₂ u')
     linarith
 
 theorem near_fixed_smul : NearFixedSmul := by
@@ -84,7 +84,7 @@ theorem near_fixed_smul : NearFixedSmul := by
   refine ⟨B, hB, fun P hP hNotMem17 E hE => ?_⟩
   obtain ⟨u, hu, hd⟩ := hw P hP hNotMem17 E hE
   refine ⟨ξ • u, fun g hg => ?_, ?_⟩
-  · change (A.res P).modularAction g (ξ • u) = ξ • u
+  · change (A.res P).actOn g (ξ • u) = ξ • u
     rw [EquivariantModel.actOn_smul]
     exact congrArg (ξ • ·) (hu g hg)
   · rw [ArithmeticModel.reduce_smul, AuxiliaryTheory.MetricCone.dist_smul_smul]
@@ -95,9 +95,9 @@ theorem near_fixed_of_dist : NearFixedOfDist := by
   refine ⟨B, hB, fun P hP hNotMem17 E hE => ?_⟩
   obtain ⟨u, hu, hu'⟩ := hw P hP hNotMem17 E hE
   refine ⟨u, hu, ?_⟩
-  have hReduceDistLe : dist (A.restrictValue P y') (A.restrictValue P y) ≤ dist y' y := by
+  have hReduceDistLe : dist (A.reduceFiltration P y') (A.reduceFiltration P y) ≤ dist y' y := by
     simpa using (AuxiliaryTheory.ArithmeticModel.lipschitz_reduce (A := A) P).dist_le_mul y' y
-  linarith [dist_triangle (A.restrictValue P y') (A.restrictValue P y) u]
+  linarith [dist_triangle (A.reduceFiltration P y') (A.reduceFiltration P y) u]
 
 theorem near_fixed_comp : NearFixedComp := by
   intro A d n S σ _ _ F y e p m φ hφ hL ⟨B, hB, hw⟩
@@ -107,7 +107,7 @@ theorem near_fixed_comp : NearFixedComp := by
   · exact (map_comp_comm ⟨((A.res P).act.hom g).app Unit, OrderHomClass.mono _⟩
       ((A.res P).hActDim g Unit) (((A.res P).act.hom g).app Unit).map_top' hφ hL.continuous
       u).trans (congrArg (Filtration2.comp φ hφ) (hu g hg))
-  · have hReduceComp : A.restrictValue P (Filtration2.comp φ hφ y) = Filtration2.comp φ hφ (A.restrictValue P y) :=
+  · have hReduceComp : A.reduceFiltration P (Filtration2.comp φ hφ y) = Filtration2.comp φ hφ (A.reduceFiltration P y) :=
       map_comp_comm (A.red P (ι := Unit)) (A.dim_red P) (A.reduction_top P) hφ hL.continuous y
     rw [hReduceComp]
     simpa using ((Filtration2.lipschitz_comp hφ hL).dist_le_mul _ _).trans (by simpa using hd)

@@ -20,7 +20,7 @@ namespace AuxiliaryTheory.PlanarValuation
 open MetricCone
 variable {r : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)}
 
-theorem adapted_chain_top_path (I : Finset BinaryIndex) : IsAdmissible I PartitionPath.topPath := IntersectionBounds2.adapted_chain_top_path I
+theorem adapted_chain_top_path (I : Finset BinaryIndex) : IsAdmissible I PartitionPath.zeroPath := IntersectionBounds2.adapted_chain_top_path I
 
 theorem IsAdmissible.shift3 {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex} (h : IsAdmissible I x) (y : ℝ) : IsAdmissible I (shift3 x y) :=
   IntersectionBounds2.admissible_shift h y
@@ -34,19 +34,19 @@ theorem IsAdmissible.mono {I J : Finset BinaryIndex} {x : PartitionPath BinaryIn
 theorem IsAdmissible.move {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex} (h : IsAdmissible I x) {g : Equiv.Perm (Config BinaryIndex)}
     (hg : Renaming g I) : IsAdmissible I (x.move g) := IntersectionBounds2.admissible_move h hg
 
-theorem add_zero2 (x : PartitionPath BinaryIndex) : x.add PartitionPath.topPath = x ∧ PartitionPath.topPath.add x = x :=
+theorem add_zero2 (x : PartitionPath BinaryIndex) : x.add PartitionPath.zeroPath = x ∧ PartitionPath.zeroPath.add x = x :=
   IntersectionBounds2.add_topPath_and_topPath_add x
 
 theorem shift_add2 (x x' : PartitionPath BinaryIndex) (y : ℝ) : shift3 (x.add x') y = (shift3 x y).add (shift3 x' y) :=
   IntersectionBounds2.shift_add2 x x' y
 
-theorem IsAdmissible.comparable_self {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex} (h : IsAdmissible I x) : PartitionPath.Comparable3 I x x :=
+theorem IsAdmissible.comparable_self {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex} (h : IsAdmissible I x) : PartitionPath.ComparableOn I x x :=
   IntersectionBounds2.compatible_self h.2
 
 theorem quantile_inner_self_nonneg (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) : 0 ≤ PartitionPath.quantileInner I x x :=
   IntersectionBounds2.quantile_inner_self_nonneg I x
 
-private theorem shift_zero4 {J : Type} {x : J → PartitionPath BinaryIndex} : ∀ j, shift3 (x j) 0 = PartitionPath.topPath :=
+private theorem shift_zero4 {J : Type} {x : J → PartitionPath BinaryIndex} : ∀ j, shift3 (x j) 0 = PartitionPath.zeroPath :=
   fun _ => IntersectionBounds2.scaled_path_zero _
 
 namespace PartitionFiltrationModel
@@ -62,7 +62,7 @@ theorem exists_filtration_model : Nonempty (StepRealization ρ) := by
   obtain ⟨W⟩ := nonempty_interval_dimension_model ρ.M _ _ le_sup_right
     (by rw [IntersectionBounds2.rel_unit_interval_eq_one h0 shift_zero4 shift_zero4 ρ true]; simp)
   classical
-  let F : PartitionPath BinaryIndex → W.N.F := fun x => if hx : x.ImportedChain then
+  let F : PartitionPath BinaryIndex → W.N.F := fun x => if hx : x.IsPosAdapted then
     Filtration2.of_dist_le2 _ (IntersectionBounds2.isFiltration_truncated (gaussian_realizable_const_shift h ⟨hx, hx.1.choose_spec⟩) shift_zero4 shift_zero4 W true) else 0
   exact ⟨⟨W, F, fun x hx b => by simp [F, hx]⟩⟩
 
@@ -71,10 +71,10 @@ variable {ρ} (m : StepRealization ρ)
 theorem mass2 : m.W.N.mass2 = 1 := IntersectionBounds2.coordinate_mass_eq_one (gaussian_realizable_const_shift h (adapted_chain_top_path ∅)) shift_zero4 shift_zero4 m.W true
 
 theorem dim_column_span_move_eq {σ κ : Type} [Fintype σ] [Fintype κ] (v : Matrix σ κ ℤ) (x : κ → PartitionPath BinaryIndex)
-    (a : κ → ℝ) (g : Equiv.Perm (Config BinaryIndex)) (hx : ∀ i, (x i).ImportedChain) (hg : IsLocalRenaming g) :
+    (a : κ → ℝ) (g : Equiv.Perm (Config BinaryIndex)) (hx : ∀ i, (x i).IsPosAdapted) (hg : IsLocalRenaming g) :
     FiniteRankModel.size2 (columnSpan v fun i => (m.F ((x i).move g)).step (a i)) =
       FiniteRankModel.size2 (columnSpan v fun i => (m.F (x i)).step (a i)) := by
-  have hc : ∀ i, ((x i).move g).ImportedChain := fun i => by
+  have hc : ∀ i, ((x i).move g).IsPosAdapted := fun i => by
     obtain ⟨I, hI⟩ := (hx i).1
     obtain ⟨J, hIndexJ⟩ := hg
     exact ((IsAdmissible.mono ⟨hx i, hI⟩ subset_union_left).move
@@ -85,16 +85,16 @@ theorem dim_column_span_move_eq {σ κ : Type} [Fintype σ] [Fintype κ] (v : Ma
   simp only [m.step _ (hc _), m.step _ (hx _)]
   rw [read, read, IntersectionBounds2.rel_sigma_cutSubspace_move h ρ _ hx a hg]
 
-theorem exists_gaussian_dim : GaussianStepIntersections PartitionPath.ImportedChain m.F := by
+theorem exists_gaussian_dim : GaussianStepIntersections PartitionPath.IsPosAdapted m.F := by
   intro I x x' hx hx' hI p q s hp hq hs a b
   rw [m.step x hx, m.step x' hx']
   have hF := h.chain I (fun j => cond j x' x) (fun j => by cases j <;> assumption) hI
   exact IntersectionBounds2.dim_inf_eq_gaussianQuadrant hF shift_zero4 shift_zero4 m.W (j := false) (j' := true) hp hq hs a b
 
-theorem add' (I I' : Finset BinaryIndex) (x x' : PartitionPath BinaryIndex) (hx : x.ImportedChain) (hx' : x'.ImportedChain) (hI : x.Adapted2 I)
-    (hI' : x'.Adapted2 I') (hd : Disjoint I I') : m.F (x.add x') = m.F x ⊞₂ m.F x' := by
+theorem add' (I I' : Finset BinaryIndex) (x x' : PartitionPath BinaryIndex) (hx : x.IsPosAdapted) (hx' : x'.IsPosAdapted) (hI : x.AdaptedTo I)
+    (hI' : x'.AdaptedTo I') (hd : Disjoint I I') : m.F (x.add x') = m.F x ⊞₂ m.F x' := by
   have hF := h.add I I' x x' ⟨hx, hI⟩ ⟨hx', hI'⟩ hd
-  have hc : ∀ j, (![x, x', x.add x'] j).ImportedChain := by
+  have hc : ∀ j, (![x, x', x.add x'] j).IsPosAdapted := by
     have := (IsAdmissible.add ⟨hx, hI⟩ ⟨hx', hI'⟩).1
     intro j; fin_cases j <;> assumption
   have g := fun j j' p q s hp hq hs => IntersectionBounds2.gram_eq_of_ray_cut_steps hF shift_zero4 shift_zero4 m.W (j := j) (j' := j')

@@ -1,6 +1,6 @@
 /- Reading edition
-Defines constrained coefficient spaces and their evaluation images, then uses tail sums to
-bound dimensions recursively and by sums of evaluation dimensions.
+Defines coefficientSpace via binomial sums and sum image Val. For monotone A, A', tail
+sums bound relativeDimension stepwise and by Val sums if A i ⊓ A' (e-1-i) = ⊥ for i < e.
 -/
 
 module
@@ -23,17 +23,17 @@ theorem toSubmodule_mono {A B : M.Sub Unit} (h : A ≤ B) : toSubmodule2 A ≤ t
 def co {e : ℕ} (j : ℕ) (f : Fin e → M.W) : M.W := ∑ i : Fin e, (((i : ℕ).choose j : ℕ) : K) • f i
 def binomialMatrix (K : Type) [Field K] (e : ℕ) : Matrix (Fin e) (Fin e) K := fun j i => ((i : ℕ).choose j : ℕ)
 def ev (K : Type) [Field K] (e : ℕ) : Matrix Unit (Fin e) K := fun _ _ => 1
-def coordWeight (K : Type) [Field K] (e : ℕ) : Matrix (Fin e) (Fin (e + 1)) K := fun i k => if (i : ℕ) < k then 1 else 0
+def tailSumMatrix (K : Type) [Field K] (e : ℕ) : Matrix (Fin e) (Fin (e + 1)) K := fun i k => if (i : ℕ) < k then 1 else 0
 
 theorem co_eq_zero_of_le {e j : ℕ} (h : e ≤ j) (f : Fin e → M.W) : co j f = 0 :=
   Finset.sum_eq_zero fun i _ => by rw [Nat.choose_eq_zero_of_lt (i.2.trans_le h), Nat.cast_zero, zero_smul]
 
-theorem ev_action_eq_sum {e : ℕ} (f : Fin e → M.W) : act2 M.W (ev K e) f () = ∑ i, f i := by simp [arithmeticAction_apply, ev]
+theorem ev_action_eq_sum {e : ℕ} (f : Fin e → M.W) : matrixAction M.W (ev K e) f () = ∑ i, f i := by simp [matrixAction_apply, ev]
 
 theorem co_zero_eq_sum {e : ℕ} (f : Fin e → M.W) : co 0 f = ∑ i, f i := by simp [co]
 
-theorem coordWeight_action_eq_tail_sum {e : ℕ} (f : Fin (e + 1) → M.W) (i : Fin e) :
-    act2 M.W (coordWeight K e) f i = ∑ k : Fin (e + 1), if (i : ℕ) < k then f k else 0 := by simp [arithmeticAction_apply, coordWeight]
+theorem tailSumMatrix_action_eq_tail_sum {e : ℕ} (f : Fin (e + 1) → M.W) (i : Fin e) :
+    matrixAction M.W (tailSumMatrix K e) f i = ∑ k : Fin (e + 1), if (i : ℕ) < k then f k else 0 := by simp [matrixAction_apply, tailSumMatrix]
 
 private theorem sum_choose_lt_eq_choose_succ {e k : ℕ} (hk : k ≤ e) (j : ℕ) :
     ∑ i : Fin e, (if (i : ℕ) < k then (i : ℕ).choose j else 0) = k.choose (j + 1) := by
@@ -47,22 +47,22 @@ private theorem sum_choose_lt_eq_choose_succ {e k : ℕ} (hk : k ≤ e) (j : ℕ
   simp only [Finset.mem_filter, Finset.mem_range]
   omega
 
-theorem co_coordWeight_eq_succ {e : ℕ} (j : ℕ) (f : Fin (e + 1) → M.W) : co j (act2 M.W (coordWeight K e) f) = co (j + 1) f := by
-  simp only [co, coordWeight_action_eq_tail_sum, Finset.smul_sum]
+theorem co_tailSumMatrix_eq_succ {e : ℕ} (j : ℕ) (f : Fin (e + 1) → M.W) : co j (matrixAction M.W (tailSumMatrix K e) f) = co (j + 1) f := by
+  simp only [co, tailSumMatrix_action_eq_tail_sum, Finset.smul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [← sum_choose_lt_eq_choose_succ (Nat.lt_succ_iff.1 k.2) j, Nat.cast_sum, Finset.sum_smul]
   refine Finset.sum_congr rfl fun i _ => ?_
   split_ifs <;> simp
 
-theorem eq_zero_of_sum_and_coordWeight_eq_zero {e : ℕ} {f : Fin (e + 1) → M.W} (h₀ : ∑ i, f i = 0) (h :
-    act2 M.W (coordWeight K e) f = 0) : f = 0 := by
+theorem eq_zero_of_sum_and_tailSumMatrix_eq_zero {e : ℕ} {f : Fin (e + 1) → M.W} (h₀ : ∑ i, f i = 0) (h :
+    matrixAction M.W (tailSumMatrix K e) f = 0) : f = 0 := by
   have tail : ∀ n : ℕ, ∑ k : Fin (e + 1), (if n ≤ k then f k else 0) = 0 := fun n => by
     cases n with
     | zero => simpa using h₀
     | succ n =>
       rcases lt_or_ge n e with hn | hn
-      · exact (coordWeight_action_eq_tail_sum f ⟨n, hn⟩).symm.trans (congrFun h _)
+      · exact (tailSumMatrix_action_eq_tail_sum f ⟨n, hn⟩).symm.trans (congrFun h _)
       · exact Finset.sum_eq_zero fun k _ => ite_eq_right (by have := k.2; omega)
   funext i
   have : ∑ k : Fin (e + 1), (if (i : ℕ) ≤ k then f k else 0) =
@@ -85,7 +85,7 @@ def Val (e : ℕ) (l : ℤ) : M.Sub Unit := (coefficientSpace A A' P e l).map (e
 variable {A A' P}
 theorem mem_coefficientSpace_iff {e : ℕ} {l : ℤ} {f : Fin e → M.W} : f ∈ (coefficientSpace A A' P e l).1 ↔
     (∀ i : Fin e, f i ∈ toSubmodule2 (A i) ∧ f i ∈ toSubmodule2 (A' (e - 1 - i))) ∧ ∀ j : ℕ, co j f ∈ toSubmodule2 (P (l - j)) := by
-  refine and_congr (mem_sigmaTensor_iff _ _) ((mem_sigmaTensor_iff _ _).trans ⟨fun h j => ?_, fun h j => h j⟩)
+  refine and_congr (mem_productSub_iff _ _) ((mem_productSub_iff _ _).trans ⟨fun h j => ?_, fun h j => h j⟩)
   rcases lt_or_ge j e with hj | hj
   · exact h ⟨j, hj⟩
   · rw [co_eq_zero_of_le hj]; exact zero_mem _
@@ -108,39 +108,39 @@ theorem coefficientSpace_eq_bot_of_inf_eq_bot {e : ℕ} (h : ∀ i < e, A i ⊓ 
 variable (hA : Monotone A) (hA' : Monotone A')
 include hA hA'
 
-theorem coordWeight_mem_of_sum_eq_zero {e : ℕ} {l : ℤ} {f : Fin (e + 1) → M.W} (hf : f ∈ (coefficientSpace A A' P (e +
+theorem tailSumMatrix_mem_of_sum_eq_zero {e : ℕ} {l : ℤ} {f : Fin (e + 1) → M.W} (hf : f ∈ (coefficientSpace A A' P (e +
     1) l).1) (h₀ : ∑ i, f i = 0) :
-    act2 M.W (coordWeight K e) f ∈ (coefficientSpace A A' P e (l - 1)).1 := by
+    matrixAction M.W (tailSumMatrix K e) f ∈ (coefficientSpace A A' P e (l - 1)).1 := by
   obtain ⟨h₁, h₂⟩ := mem_coefficientSpace_iff.1 hf
   refine mem_coefficientSpace_iff.2 ⟨fun i => ⟨?_, ?_⟩, fun j => ?_⟩
-  · have : act2 M.W (coordWeight K e) f i = -∑ k : Fin (e + 1), if (i : ℕ) < k then 0 else f k := by
-      rw [eq_neg_iff_add_eq_zero, coordWeight_action_eq_tail_sum, ← Finset.sum_add_distrib]
+  · have : matrixAction M.W (tailSumMatrix K e) f i = -∑ k : Fin (e + 1), if (i : ℕ) < k then 0 else f k := by
+      rw [eq_neg_iff_add_eq_zero, tailSumMatrix_action_eq_tail_sum, ← Finset.sum_add_distrib]
       exact (Finset.sum_congr rfl fun k _ => by split_ifs <;> simp).trans h₀
     rw [this]
     refine neg_mem (sum_mem fun k _ => ?_)
     split_ifs with hk
     exacts [zero_mem _, toSubmodule_mono (hA (not_lt.1 hk)) (h₁ k).1]
-  · rw [coordWeight_action_eq_tail_sum]
+  · rw [tailSumMatrix_action_eq_tail_sum]
     refine sum_mem fun k _ => ?_
     split_ifs with hk
     exacts [toSubmodule_mono (hA' (by omega)) (h₁ k).2, zero_mem _]
-  · rw [co_coordWeight_eq_succ, show l - 1 - j = l - (j + 1 : ℕ) by push_cast; ring]
+  · rw [co_tailSumMatrix_eq_succ, show l - 1 - j = l - (j + 1 : ℕ) by push_cast; ring]
     exact h₂ (j + 1)
 
 theorem dim_coefficientSpace_succ_le (e : ℕ) (l : ℤ) :
-    size2 (coefficientSpace A A' P (e + 1) l) ≤ size2 (Val A A' P (e + 1) l) + size2 (coefficientSpace A A' P e (l - 1)) := by
+    relativeDimension (coefficientSpace A A' P (e + 1) l) ≤ relativeDimension (Val A A' P (e + 1) l) + relativeDimension (coefficientSpace A A' P e (l - 1)) := by
   set Z : M.Sub (Fin (e + 1)) := coefficientSpace A A' P (e + 1) l ⊓ SubmoduleModel.Sub.comap2 (ev K (e + 1)) ⊥ with hDataZ
   have zero : ∀ f ∈ Z.1, ∑ i, f i = 0 := fun f hf => (ev_action_eq_sum f).symm.trans (congrFun hf.2 ())
-  have ker : Z ⊓ SubmoduleModel.Sub.comap2 (coordWeight K e) ⊥ = ⊥ := le_bot_iff.1 fun f hf =>
-      eq_zero_of_sum_and_coordWeight_eq_zero (zero f hf.1) hf.2
-  have im : Z.map (coordWeight K e) ≤ coefficientSpace A A' P e (l - 1) := by
+  have ker : Z ⊓ SubmoduleModel.Sub.comap2 (tailSumMatrix K e) ⊥ = ⊥ := le_bot_iff.1 fun f hf =>
+      eq_zero_of_sum_and_tailSumMatrix_eq_zero (zero f hf.1) hf.2
+  have im : Z.map (tailSumMatrix K e) ≤ coefficientSpace A A' P e (l - 1) := by
     rintro _ ⟨f, hf, rfl⟩
-    exact coordWeight_mem_of_sum_eq_zero hA hA' hf.1 (zero f hf)
-  rw [dim_eq_map_add_ker (ev K (e + 1)), ← hDataZ, dim_eq_map_add_ker (coordWeight K e) Z, ker, dim_bot, add_zero]
+    exact tailSumMatrix_mem_of_sum_eq_zero hA hA' hf.1 (zero f hf)
+  rw [dim_eq_map_add_ker (ev K (e + 1)), ← hDataZ, dim_eq_map_add_ker (tailSumMatrix K e) Z, ker, dim_bot, add_zero]
   exact add_le_add le_rfl (dim_mono im)
 
 theorem dim_coefficientSpace_le_sum_val {e : ℕ} (h : ∀ i < e, A i ⊓ A' (e - 1 - i) = ⊥) (t : ℕ) (l : ℤ) :
-    size2 (coefficientSpace A A' P (e + t) l) ≤ ∑ s ∈ Finset.range t, size2 (Val A A' P (e + (t - s)) (l - s)) := by
+    relativeDimension (coefficientSpace A A' P (e + t) l) ≤ ∑ s ∈ Finset.range t, relativeDimension (Val A A' P (e + (t - s)) (l - s)) := by
   induction t generalizing l with
   | zero => simp [coefficientSpace_eq_bot_of_inf_eq_bot h, dim_bot]
   | succ t ih =>

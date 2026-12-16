@@ -17,7 +17,7 @@ def productBound (B : ℕ → ℕ) (cF : ℕ → ℕ → ℕ → ℕ → ℕ →
   (B (5 * importedKappa22 N q d t u ^ 2) + 1) * (cF N q d t u + 1)
 
 theorem bounded_weight_height_of_pointwise {B cF : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ}
-    (hO : ∀ N q d t u, 2 ≤ N → 1 ≤ d → NumberFieldPrimeSelectionBound d (MultiIndexPresentationVariable N q d
+    (hO : ∀ N q d t u, 2 ≤ N → 1 ≤ d → NumberFieldPrimeSelectionVanishing d (MultiIndexPresentationVariable N q d
         (importedKappa5 N t)) (MultiIndexRelationIndex N q d (importedKappa5 N t))
       (importedKappa10 N q t + 1) (d + 1) (5 * importedKappa22 N q d t u ^ 2) (B N q d t u) (B N q d t u))
     (hW : PrimeSelectionTransferFiveMulSq) (hP : RelationSystemSizeBounds) (hD : DiscriminantHeightBounds) (hF :

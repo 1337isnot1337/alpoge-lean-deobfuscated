@@ -130,7 +130,7 @@ theorem choose_samples : sampledFiberAverageEstimate := by
       (fiber_dist_le_of_one_change (D (Function.update σ b i)) (D σ) b
         (fun a ha => by simp [D, chartData, node_index_update_ne σ ha])
         (fun a ha => by simp [D, chartData, node_index_update_ne σ ha])
-            (GenericFiberSampling.pointToModel_ne_zero (K := K) _)).trans_eq
+            (GenericFiberSampling.affinePoint_ne_zero (K := K) _)).trans_eq
         (congrArg₂ (· + ·) (hr _) (hr _))
     rw [hr]
     nlinarith
@@ -166,14 +166,14 @@ theorem choose_samples : sampledFiberAverageEstimate := by
   obtain ⟨σ, -, hσ⟩ := exists_le_of_expect_le univ_nonempty mean
   refine ⟨branchSpace σ, D σ, nodeIndex_mem σ, fun a => rfl, fun a => rfl, fun a => rfl, ?_⟩
   have norm : ∀ x : ℕ, norm2 (h σ x) ^ 2 = G σ :=
-      fun x => ((D σ).supportFiltration.generic_self_eq_fiber_norm_sq (GenericFiberSampling.pointToModel_ne_zero _)).symm
+      fun x => ((D σ).supportFiltration.generic_self_eq_fiber_norm_sq (GenericFiberSampling.affinePoint_ne_zero _)).symm
   have term : ∀ s : Fin (k * m'), dist (z (s + 1)) ((k : ℝ≥0)⁻¹ • h σ (s + 1)) ^ 2 =
       r ^ 2 + (k : ℝ)⁻¹ ^ 2 * G σ - 2 * (k : ℝ)⁻¹ * pairing2 (z (s + 1)) (h σ (s + 1)) := fun s => by
     rw [dist_sq_eq_norm_sq_sub_inner, normOf_smul, inner_smul_right2, hr, mul_pow, norm]
     push_cast
     ring
   have zero : norm2 ((k : ℝ≥0)⁻¹ • (D σ).supportFiltration.eval2 (0, 1)) ^ 2 = (k : ℝ)⁻¹ ^ 2 * G σ := by
-    rw [normOf_smul, mul_pow, ← (D σ).supportFiltration.generic_self_eq_fiber_norm_sq (GenericFiberSampling.pointToModel_ne_zero _)]
+    rw [normOf_smul, mul_pow, ← (D σ).supportFiltration.generic_self_eq_fiber_norm_sq (GenericFiberSampling.affinePoint_ne_zero _)]
     push_cast
     rfl
   have : NeZero (k * m') := ⟨Nat.mul_ne_zero hk.ne' hm.ne'⟩
@@ -334,7 +334,7 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
   have hti : s.invLambdaPow 3 = s.lam⁻¹ ^ 3 := rfl
   have hTauDef : tau2 n a s = firstErrorBound n a s * s.lam / encoding_of_combined_input s := rfl
   have hnum := fun k hk => iteration_parameter_bounds (by linarith) hε0 hLeOne h6 hn1 hnt (Nat.cast_nonneg k) hk
-  have hTwoLeSize : ∀ i, 2 ≤ size n s i := fun i => by show 2 ≤ s.base_proof n 10 ^ _ + 2; omega
+  have hTwoLeSize : ∀ i, 2 ≤ size n s i := fun i => by show 2 ≤ s.baseSizeBound n 10 ^ _ + 2; omega
   have : ∀ i, NeZero (size n s i) := fun i => ⟨by have := hTwoLeSize i; omega⟩
   have hTwiceNextSizeScaledLe : ∀ i < n, 2 * ((size n s (i + 1) : ℕ) : ℝ) * s.J ^ 45 ≤ size n s i := fun i hi => by
     have e : 3 * n + 51 - i = 3 * n + 51 - (i + 1) + 1 := by omega
@@ -367,7 +367,7 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
   set Z := fun ω (i : Fin n) => c₁.X i ω
   have hLocZ : Loc Z := (Locality.loc_restrict I₁).of_determined (chain_coords_determinedBy_restriction mem₁)
   have hH : H Z ≤ encoding_of_combined_input s ^ 2 / 400 := by
-    refine (EffectiveMixedShimuraModelForm.UniformCoordinates.entropy_le_log_card2 hLocZ).trans ?_
+    refine (GrowthScaleModels.UniformCoordinates.entropy_le_log_card2 hLocZ).trans ?_
     have hQ : (Fintype.card (∀ i : Fin n, ZMod (size n s i)) : ℝ) ≤ (size n s 0 : ℝ) ^ n := by
       rw [Fintype.card_pi]
       simp only [ZMod.card]
@@ -397,12 +397,12 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
     · refine (hw.smul hd ℓ).mono ?_ ?_ <;> push_cast <;> nlinarith [ℓ.2]
     · rw [smul_comm, (partitionElement_fixedByStabilizer hLocZ).mono (chain_coords_determinedBy_restriction mem₁) g hg]
     · refine ForMostGoodPrimes.of_forall2 (by simp) fun p => ⟨?_, ?_⟩
-      · rw [ArithmeticModel.reduce_smul, ImportedHeightTransferSite.pushforward_smul, ImportedHeightTransferSite.pushforward_partitionElement _ hLocZ, ← reduce_partitionElement p.1 hLocZ, MetricCone.dist_smul_smul]
+      · rw [ArithmeticModel.reduce_smul, TowerTransport.pushforward_smul, TowerTransport.pushforward_partitionElement _ hLocZ, ← reduce_partitionElement p.1 hLocZ, MetricCone.dist_smul_smul]
         have h1 := (lipschitz_reduce p.1 w _).trans hWitnessSpec
         have h2 : s.lam * s.invLambdaPow 1 = 1 := by
           rw [Sc.invLambdaPow, pow_one, mul_inv_cancel₀ (by linarith)]
         push_cast
-        nlinarith [ℓ.2, dist_nonneg (x := A.restrictValue p.1 w) (y := A.restrictValue p.1 (partitionValue A.toEquivariantModel Z))]
+        nlinarith [ℓ.2, dist_nonneg (x := A.reduceFiltration p.1 w) (y := A.reduceFiltration p.1 (partitionValue A.toEquivariantModel Z))]
       · have := hChainTransfer (T.low p) c₁ (hPrimeBounds hadm p).1
             (hPrimeBounds hadm p).2.1 hNextSizeScaledLe hTwoLeSize mem₁
         convert this using 2

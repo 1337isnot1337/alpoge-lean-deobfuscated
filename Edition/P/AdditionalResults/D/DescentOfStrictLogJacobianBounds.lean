@@ -99,7 +99,7 @@ theorem descend_strict_log_jacobian_bound [IsAlgClosed L] [Algebra K L] [IsScala
   have hValIff : ∀ x, algebraMap K L x ∈ U ↔ x ∈ O := fun x => (U.valuation_le_one_iff _).symm.trans (e.le_one_iff_le_one.trans (O.valuation_le_one_iff _))
   have o' : ∀ c, algebraMap k L c ∈ U := fun c => IsScalarTower.algebraMap_apply k K L c ▸ (hValIff _).2 (o c)
   obtain ⟨ζ, z, l⟩ := h U e o' fun t => ne (eq_top_iff.2 fun x _ => (hValIff x).1 (t.ge (ValuationSubring.mem_top _)))
-  obtain ⟨h, -, l'⟩ := hermitianDomain2 (O := U) (T := (univ : Set K)) (fun a => generatorPencil D' (algebraMap K L a)) (generatorPencil D' ∘ ζ) (fun i => pairModel_property (K := K)
+  obtain ⟨h, -, l'⟩ := hermitianDomain2 (O := U) (T := (univ : Set K)) (fun a => natDegree_target_le D' (algebraMap K L a)) (natDegree_target_le D' ∘ ζ) (fun i => pairModel_property (K := K)
     (fun m => by simpa using o' (m : k)⁻¹) (fun a => Submodule.subset_span ⟨a, trivial, rfl⟩) (Algebra.IsAlgebraic.isAlgebraic (ζ i))) z
   refine ⟨h, e.lt_iff_lt.1 (l.trans_le ((pow_le_pow_left' (l'.trans_eq (congrArg _ ?_)) m).trans_eq (map_pow (U.valuation.comap (algebraMap K L)) _ m).symm))⟩
   exact (congrArg _ (Matrix.ext fun i a => (congrArg (· / _) (c a _)).trans (map_div₀ _ _ _).symm)).trans ((algebraMap K L).map_det _).symm

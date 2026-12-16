@@ -66,7 +66,7 @@ theorem extendedGroupLaw (Φ : LevelStructure3 A g) (s : absoluteGaloisGroup K) 
 end TorsionPoints2.P.TorsionMatrixCompatibility
 
 open TorsionPoints2.P.TorsionMatrixCompatibility Matrix Multiplicative in
-theorem TorsionPoints2.P.left_combined_of_linear_input (_ : TorsionPoints2.ApproximationStatement) (lin : TorsionPoints2.GaloisAnnihilatorHeightBound) : TorsionPoints2.TorsionCompatibilityOfRealizations := by
+theorem TorsionPoints2.P.left_combined_of_linear_input (_ : TorsionPoints2.ApproximationStatement) (lin : TorsionPoints2.UniformizedHomMatrixCorrespondence) : TorsionPoints2.TorsionCompatibilityOfRealizations := by
   intro K _ A B e g g' Φ Φ' ⟨F, j, _, t⟩ ⟨F', j', _, t'⟩ s a ha
   obtain ⟨l₁, l₂⟩ := lin K A B e g g' F F'
   obtain ⟨φ, p, r⟩ := l₁ a (by rw [← j, ← j']; exact ha.1)

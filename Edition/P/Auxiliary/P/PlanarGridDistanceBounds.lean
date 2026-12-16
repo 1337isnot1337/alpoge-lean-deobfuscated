@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds planar grid coordinates and distances, computes the coordinate distance from a cell
-center to an incident edge, and bounds the corner diagonal sum by 8√2.
+Bounds planar grid coordinates by 2, gives L1 cell-to-edge distance 1/g, and for m
+> 0 under BoundedOffDiagonals bounds center distances by 4 and diagonalCost by 8√2.
 -/
 
 module
@@ -32,7 +32,7 @@ private theorem twice_fin_add_one_le (j : Fin g) : 2 * (j : ℝ) + 1 ≤ 2 * g :
   have : (j : ℝ) + 1 ≤ g := by exact_mod_cast j.2
   linarith
 
-theorem abs_cellCenter_coord_le (s : ImportedHeightTransferSite g) (i : Fin 2) : |cellCenter s i| ≤ 2 :=
+theorem abs_cellCenter_coord_le (s : GridCell g) (i : Fin 2) : |cellCenter s i| ≤ 2 :=
   abs_shifted_div_le_two (by positivity) (twice_fin_add_one_le (s i))
 
 theorem abs_edgePoint_coord_le (e : GridEdge g) (i : Fin 2) : |edgeMidpoint e i| ≤ 2 := by
@@ -42,7 +42,7 @@ theorem abs_edgePoint_coord_le (e : GridEdge g) (i : Fin 2) : |edgeMidpoint e i|
   · exact abs_shifted_div_le_two (by positivity) (by linarith)
   · exact abs_shifted_div_le_two (by positivity) (twice_fin_add_one_le e.2.2)
 
-theorem cellCenter_edgePoint_l1_dist (s : ImportedHeightTransferSite g) (l : CellSide) :
+theorem cellCenter_edgePoint_l1_dist (s : GridCell g) (l : CellSide) :
     |cellCenter s 0 - edgeMidpoint (cellEdge s l) 0| + |cellCenter s 1 - edgeMidpoint (cellEdge s l) 1| = 1 / g := by
   have hg : (0 : ℝ) ≤ 1 / g := by positivity
   have fwd : ∀ x : ℝ, |(2 * x + 1) / g - 2 * (x + 1) / g| = 1 / g := fun x => by
@@ -99,7 +99,7 @@ theorem diagonal_sum_le_eight_mul_sqrt_two (hm : 0 < m) (F : TensorValuation (Ex
     BoundedOffDiagonals F.d) : diagonalCost F.d ≤ 8 * √2 := by
   have sq : ∀ {a b a' b' : Bool}, a = a' ∨ b = b' → F.d (gridCorner m a b) (gridCorner m a' b') ^ 2 ≤ 4 ^ 2 := fun h =>
     pow_le_pow_left₀ (F.d_nonneg ..) (adjacent_corner_dist_le_four hm hd h) 2
-  have hq := F.distance_bounds (gridCorner m true true) (gridCorner m true false) (gridCorner m false false) (gridCorner m false true)
+  have hq := F.dist_four_point_sq_le (gridCorner m true true) (gridCorner m true false) (gridCorner m false false) (gridCorner m false true)
   have h1 := sq (a := true) (b := true) (a' := true) (b' := false) (.inl rfl)
   have h2 := sq (a := true) (b := false) (a' := false) (b' := false) (.inr rfl)
   have h3 := sq (a := false) (b := false) (a' := false) (b' := true) (.inl rfl)

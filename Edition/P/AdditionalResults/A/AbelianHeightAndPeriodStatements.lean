@@ -61,6 +61,6 @@ def CyclicOrbitPeriodBound (c : ℕ → ℕ → ℕ) : Prop := forallGroupLevels
 def CanonicalHeightExists : Prop := (∀ (K : Ground2) [NumberField K] (A : AbelianVariety2 K), (∃ m, Nonempty (A.importedCharts m)) ∧
   ∀ P : A.rationalPoints2, zpowRange P ⊆ maps2 P ∧ ∀ m (X : A.importedCharts m), (∃ y, X.RationalCoordinates P y) ∧
     (∀ y, X.RationalCoordinates P y → X.heightBound16 P = logHeight y / finrank ℚ K) ∧ ∃ q, X.HasCanonicalHeight2 P q) ∧
-  AdmissibleIndexWords 1 fun A => ∃ P : A.rationalPoints2, IsDense (zpowRange P)
+  ExistsAbelianVarietyOfDim 1 fun A => ∃ P : A.rationalPoints2, IsDense (zpowRange P)
 
 end NumberFieldHeights4

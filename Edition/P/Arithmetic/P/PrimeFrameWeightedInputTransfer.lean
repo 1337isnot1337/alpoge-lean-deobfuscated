@@ -9,7 +9,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmetic
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 theorem normBound_holds : NormBoundReduction := by
@@ -23,7 +23,7 @@ theorem normBound_holds : NormBoundReduction := by
   obtain ⟨hfin, hXCondition, hXBound⟩ := hx1
   obtain ⟨hrf, hrAux, hrSpec, hrn, -, c, hc1, hcBound, hEstimate⟩ :=
     hScalingLaws.exact.all_statements_of_orthogonal_to_both A d a.q a.Λ x (1 * K.ρ) L ⌊b⌋ a.volume3 hfin hXCondition hLPos2
-  set r := EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses ((⌊b⌋ : ℤ) : ℝ) (L : ℝ≥0) x
+  set r := GrowthScaleModels.UnitIntervalModel.outerFold ((⌊b⌋ : ℤ) : ℝ) (L : ℝ≥0) x
   have hRAtTwo : K.HasScaledBounds 2 r := by
     unfold ValueContext.HasScaledBounds
     refine ⟨hrf, hrAux.mono (by omega), ?_⟩
@@ -53,8 +53,8 @@ theorem normBound_holds : NormBoundReduction := by
   have hInvLogFourPos := hK.errorBound_pos 4
   have hInvLogTenPos := hK.errorBound_pos 10
   have hInvLogFortyPos := hK.errorBound_pos 40
-  have t1 : K.invLogPow 10 * K.J * norm2 r.center2 ≤ K.invLogPow 9 * (K.lam * K.J) := by
-    calc K.invLogPow 10 * K.J * norm2 r.center2 ≤ K.invLogPow 10 * K.J * (K.Q * K.lam) :=
+  have t1 : K.invLogPow 10 * K.J * norm2 r.centerByFirstMoment ≤ K.invLogPow 9 * (K.lam * K.J) := by
+    calc K.invLogPow 10 * K.J * norm2 r.centerByFirstMoment ≤ K.invLogPow 10 * K.J * (K.Q * K.lam) :=
           mul_le_mul_of_nonneg_left (hrn.trans hNormBound) (by positivity)
       _ = (K.Q * K.invLogPow 10) * (K.lam * K.J) := by ring
       _ = K.invLogPow 9 * (K.lam * K.J) := by rw [hQMulInvLogTen]

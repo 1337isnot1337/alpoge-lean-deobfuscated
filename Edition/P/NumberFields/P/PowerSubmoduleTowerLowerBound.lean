@@ -65,8 +65,8 @@ private theorem padic_val_norm_pow (a : A.CoordPolynomial) (n : ℕ) :
 
 private theorem rel_inf_pow_submodule (a : A.CoordPolynomial) (ha : a ≠ 0) (S : A.M.Sub Unit) (i : ℕ) :
     (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ S ⊓ powSubmodule A ℓ a i) (powSubmodule A ℓ a (i + 1)) =
-      ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) / A.dim * FiniteRankModel.size2 S) := by
-  set c : ℝ := padicValInt ℓ (Algebra.norm ℤ a) / A.dim * FiniteRankModel.size2 S
+      ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) / A.dim * FiniteRankModel.relativeDimension S) := by
+  set c : ℝ := padicValInt ℓ (Algebra.norm ℤ a) / A.dim * FiniteRankModel.relativeDimension S
   have hc : 0 ≤ c := mul_nonneg (div_nonneg (Nat.cast_nonneg _) (zero_le_one.trans A.one_le_dim2)) (FiniteRankModel.dim_nonneg S)
   have scalar : ∀ n : ℕ, (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ S) (powSubmodule A ℓ a n) = ENNReal.ofReal (n * c) := by
     intro n
@@ -78,12 +78,12 @@ private theorem rel_inf_pow_submodule (a : A.CoordPolynomial) (ha : a ≠ 0) (S 
   have e : A.B.placeImage ℓ S ⊓ powSubmodule A ℓ a i ⊓ powSubmodule A ℓ a (i + 1) =
       A.B.placeImage ℓ S ⊓ powSubmodule A ℓ a (i + 1) := by
     rw [inf_assoc, inf_eq_right.2 hle]
-  rw [(A.bracket2 ℓ).T.rel_refl, (A.bracket2 ℓ).T.rel_refl, ← e, (A.bracket2 ℓ).T.rel_refl, scalar, scalar, Nat.cast_succ, add_one_mul,
+  rw [(A.bracket2 ℓ).T.rel_inf_right, (A.bracket2 ℓ).T.rel_inf_right, ← e, (A.bracket2 ℓ).T.rel_inf_right, scalar, scalar, Nat.cast_succ, add_one_mul,
     ENNReal.ofReal_add (mul_nonneg (Nat.cast_nonneg _) hc) hc] at key
   exact ((ENNReal.add_right_inj ENNReal.ofReal_ne_top).1 key).symm
 
 private theorem rel_lower_bound_step (a : A.CoordPolynomial) (ha : a ≠ 0) (Z : ℕ → A.M.Sub Unit) (i : ℕ) (U : A.M.Sub Unit) :
-    ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) / A.dim * max (FiniteRankModel.size2 U - FiniteRankModel.size2 (Z i)) 0) ≤
+    ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) / A.dim * max (FiniteRankModel.relativeDimension U - FiniteRankModel.relativeDimension (Z i)) 0) ≤
       (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ U ⊓ powSubmodule A ℓ a i)
         (A.B.placeImage ℓ (Z i) ⊔ powSubmodule A ℓ a (i + 1)) := by
   set P := A.B.placeImage ℓ U ⊓ powSubmodule A ℓ a i
@@ -101,7 +101,7 @@ private theorem rel_lower_bound_step (a : A.CoordPolynomial) (ha : a ≠ 0) (Z :
   rw [hP] at hSupInfComparison
   refine le_trans ?_ (tsub_le_iff_right.2 hSupInfComparison)
   rw [← ENNReal.ofReal_sub _ (mul_nonneg hWitness (FiniteRankModel.dim_nonneg _))]
-  rcases le_total (FiniteRankModel.size2 U - FiniteRankModel.size2 (Z i)) 0 with h | h
+  rcases le_total (FiniteRankModel.relativeDimension U - FiniteRankModel.relativeDimension (Z i)) 0 with h | h
   · simp [max_eq_right h]
   · rw [max_eq_left h, mul_sub]
 
@@ -116,7 +116,7 @@ theorem tower_rel_lower_bound : WeightedLiftRelLowerBound := by
     induction n with
     | zero => simp [(A.bracket2 ℓ).T.rel_eq_zero_of_le le_rfl]
     | succ n ih => rw [Finset.sum_range_succ, ← ih, (A.bracket2 ℓ).T.rel_add (anti (Nat.le_succ n)) (anti (Nat.zero_le n))]
-  have step : ∀ i < r, ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) / A.dim * max (FiniteRankModel.size2 U - FiniteRankModel.size2 (Z i)) 0) ≤
+  have step : ∀ i < r, ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) / A.dim * max (FiniteRankModel.relativeDimension U - FiniteRankModel.relativeDimension (Z i)) 0) ≤
       (A.bracket2 ℓ).T.rel (W i) (W (i + 1)) := by
     intro i hi
     have hle : X ⊔ powSubmodule A ℓ a (i + 1) ≤ X ⊔ powSubmodule A ℓ a i :=
@@ -124,7 +124,7 @@ theorem tower_rel_lower_bound : WeightedLiftRelLowerBound := by
     have e : W (i + 1) = W i ⊓ (X ⊔ powSubmodule A ℓ a (i + 1)) := by
       simp only [W]
       rw [inf_assoc, inf_eq_right.2 hle]
-    rw [e, (A.bracket2 ℓ).T.rel_refl]
+    rw [e, (A.bracket2 ℓ).T.rel_inf_right]
     refine (rel_lower_bound_step a ha Z i U).trans ((A.bracket2 ℓ).T.rel_mono_antitone (inf_le_inf_left _ le_sup_right) ?_)
     exact sup_le (le_frobenius_lift_sup_of_lt a hDataZ hi) le_sup_right
   have last : W r = V ⊓ X := by

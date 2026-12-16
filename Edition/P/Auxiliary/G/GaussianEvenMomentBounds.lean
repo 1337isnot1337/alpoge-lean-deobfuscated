@@ -1,6 +1,6 @@
 /- Reading edition
-Computes the moments of the standard Gaussian by integration by parts. The even moments
-equal the double factorial (2k−1)!!, which is then bounded above by (2k)^k.
+Derives the standard Gaussian moment recurrence E[Z^(n+2)] = (n+1)E[Z^n] by
+integration by parts, evaluates even moments as (2k-1)!!, and bounds them by (2k)^k.
 -/
 
 module

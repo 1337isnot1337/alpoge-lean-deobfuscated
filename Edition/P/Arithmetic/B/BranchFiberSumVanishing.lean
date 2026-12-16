@@ -55,7 +55,7 @@ theorem BranchSetup.BranchConditions.sum_fiber_polynomial_terms_eq_zero {σ : Re
   have hDivDecomp : ∀ P : Place2 k K, differentialDivisor k t P = differentialDivisor k ξ P + P.ord2 (derivativeWrt k ξ t) := fun P => by
     have := congrArg (fun D : Divisor3 k K => D P) (differentialDivisor_change hξ ht)
     simpa only [Finsupp.add_apply, principal_divisor_apply] using this
-  have hf' : f ∈ combinedStageValue (((p + 1 : ℕ) : ℤ) • differentialDivisor k ξ) := hf
+  have hf' : f ∈ riemannRochSpace (((p + 1 : ℕ) : ℤ) • differentialDivisor k ξ) := hf
   have hq : ∀ P : Place2 k K, P.1 (f / derivativeWrt k ξ t ^ (p + 1)) ≤ WithZero.exp (((p : ℤ) + 1) * differentialDivisor k t P) := by
     intro P
     rcases eq_or_ne f 0 with rfl | hfNe13

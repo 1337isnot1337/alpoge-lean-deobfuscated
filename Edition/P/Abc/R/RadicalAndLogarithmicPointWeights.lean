@@ -264,11 +264,11 @@ theorem point_and_weights_of_coprime_powers : PointAndWeightsOfCoprimePowers := 
           Real.log_le_log (by exact_mod_cast (by omega : 0 < c)) (by exact_mod_cast hCLeBSq)
         rw [Real.log_mul (by exact_mod_cast hb.ne') (by exact_mod_cast hb.ne')] at this
         linarith
-      have hLogRatioBound : ((3 * κ + 2 : ℕ) : ℝ) * (Real.log b / (4 * Real.log c))
+      have hLogRatioEq : ((3 * κ + 2 : ℕ) : ℝ) * (Real.log b / (4 * Real.log c))
           + ((3 * κ + 2 : ℕ) : ℝ) * (Real.log c / (4 * Real.log c))
           = ((3 : ℝ) * κ + 2) * (Real.log b + Real.log c) / (4 * Real.log c) := by
         push_cast; ring
-      rw [hLogRatioBound, le_div_iff₀ hFourLogCPos]
+      rw [hLogRatioEq, le_div_iff₀ hFourLogCPos]
       have hLogDiffMulNonneg : 0 ≤ ((3 : ℝ) * κ + 2) * (2 * Real.log b - Real.log c) := mul_nonneg
           (by positivity) (by linarith)
       have hLogRecipLe : Real.log c * (1 / k) ≤ Real.log c * (1 / 4) :=

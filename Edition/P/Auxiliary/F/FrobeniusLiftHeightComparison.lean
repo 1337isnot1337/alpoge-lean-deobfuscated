@@ -35,7 +35,7 @@ theorem lift_rel_le_dist_smul {y y' : Filtration2 𝔏} (hy : (Set.range y.step)
 
 end AuxiliaryTheory.IndexSet
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone ValuedLattice
 
 namespace FinitePlace2
@@ -181,4 +181,4 @@ theorem shifted_rel_nonpos_of_nu_eq {u : ℕ → ℕ} (hu : (Place2.fin u).withi
   exact ge_of_tendsto ht (eventually_nhdsWithin_of_forall key)
 
 end FinitePlace2
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

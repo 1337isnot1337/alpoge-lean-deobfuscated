@@ -9,8 +9,8 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.G
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
-open AuxiliaryTheory.CoordinateModels (LatticeExpression ExponentVector InfiniteDepthScaling)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
+open AuxiliaryTheory.CoordinateModels (LatticeExpression PrimePowerPredicate InfiniteDepthScaling)
 
 namespace LatticeRealizationBounds
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
@@ -55,7 +55,7 @@ theorem sum_fin_get_eq_map_sum {α : Type} (F : α → ℝ) : ∀ l : List α, �
     rw [Fin.sum_univ_succ, List.map_cons, List.sum_cons, ← sum_fin_get_eq_map_sum F l]; simp
 
 section Setup2
-variable {X : ExponentVector} {R : GrowthScale} {τ : ι → ℝ≥0} (W : InfiniteDepthModel dep X R τ) (s : InfiniteDepthScaling)
+variable {X : PrimePowerPredicate} {R : GrowthScale} {τ : ι → ℝ≥0} (W : InfiniteDepthModel dep X R τ) (s : InfiniteDepthScaling)
 
 theorem eval_compose_eq {V : Type} (Y : V → ι → IntegerSequence) (x : LatticeExpression (Constraint ι V)) :
     W.eval s Y x = x.eval fun a => W.eval s Y (.atom a) := LatticeExpression.eval_compose _ _ _
@@ -109,7 +109,7 @@ theorem translation_stage_mem_tight {z : ι → IntegerSequence} (hz : Admissibl
   W.val_mem_tight _ hz (translation_stage_weights_ne_zero s hl hd θ)
 
 section LayeredIndex
-variable {W} {u : ℕ → ℕ} {g : ℝ} (hu : (Place2.fin u).withinBounds R) (hg : 0 ≤ g)
+variable {W} {u : ℕ → ℕ} {g : ℝ} (hu : (Place2.fin u).IsAdmissiblePlace R) (hg : 0 ≤ g)
 include hu hg
 
 theorem finite_index_nonpos_of_le {S S' : W.𝔏} (h : S ≤ S') : W.finiteIndex u g S S' ≤ 0 := by
@@ -123,9 +123,9 @@ theorem finite_index_antitone_right (S : W.𝔏) {S₁ S₂ : W.𝔏} (h : S₁ 
 end LayeredIndex
 
 theorem singleton_shift_finite_index_nonpos {V : Type} (Y : V → ι → IntegerSequence) (z o : V) {ϖ : ι} (hCoordinateDependence : dep ϖ = 1) (β₀ : SignedDigitExpansion dep)
-    (h0 : Admissible3 R τ 0) (ho : Y o = 0) {u : ℕ → ℕ} {g : ℝ} (θ : ℝ) (hu : (Place2.fin u).withinBounds R)
+    (h0 : Admissible3 R τ 0) (ho : Y o = 0) {u : ℕ → ℕ} {g : ℝ} (θ : ℝ) (hu : (Place2.fin u).IsAdmissiblePlace R)
     (hd : 0 < (Place2.fin u).depth R) (h2 : 2 * (Place2.fin u).depth R < τ ϖ) (hg : 0 ≤ g) (hz : Admissible3 R τ (Y z))
-    (e : Y z ϖ = constantLift u) :
+    (e : Y z ϖ = asIntegerSequence u) :
     W.finiteIndex u (g * s.N) (W.eval s Y (.atom (.t z {ϖ} θ))) (W.eval s Y (.atom (.t o {ϖ} (g + θ)))) ≤ 0 := by
   have hG : 0 ≤ g * s.N := mul_nonneg hg s.N_pos.le
   have hϖ : 0 < dep ϖ := by omega
@@ -133,8 +133,8 @@ theorem singleton_shift_finite_index_nonpos {V : Type} (Y : V → ι → Integer
   have steps : W.finiteIndex u (g * s.N) (W.val (InfiniteDepthScaling.controlled_approx_of_same_point dep s (Y z) {ϖ} θ))
       (W.val (InfiniteDepthScaling.controlled_approx_of_same_point dep s 0 {ϖ} (g + θ))) ≤ 0 := by
     have := W.con u (g * s.N) (Y z) (fun β => if SignedDigitExpansion.slot β ∈ ({ϖ} : Finset ι) then 1 else 0)
-      ((o097893 dep {ϖ} : ℝ) * s.A - θ * s.N) ϖ hCoordinateDependence hu hd h2 hG hz e fun β => by simp only [Finset.mem_singleton]
-    rwa [show (o097893 dep {ϖ} : ℝ) * s.A - θ * s.N - g * s.N = o097893 dep {ϖ} * s.A - (g + θ) * s.N by ring] at this
+      ((coordinateCountOverSlots dep {ϖ} : ℝ) * s.A - θ * s.N) ϖ hCoordinateDependence hu hd h2 hG hz e fun β => by simp only [Finset.mem_singleton]
+    rwa [show (coordinateCountOverSlots dep {ϖ} : ℝ) * s.A - θ * s.N - g * s.N = coordinateCountOverSlots dep {ϖ} * s.A - (g + θ) * s.N by ring] at this
   rw [eval_atom_t W s, eval_atom_t W s, ho]
   have hEvalTight : ∀ {w}, Admissible3 R τ w → (InfiniteDepthScaling.M dep s (V := ι → IntegerSequence)).eval W.val ∈ W.Tight w :=
     fun hw => eval_mem_tight_of_admissible_atoms W hw (base_atoms_admissible s β₀)
@@ -152,9 +152,9 @@ theorem singleton_shift_finite_index_nonpos {V : Type} (Y : V → ι → Integer
     finite_index_mono_left hu hG (inf_le_right : M ⊓ singleVal ≤ singleVal) Y']
 
 theorem stageFactor {V : Type} (Y : V → ι → IntegerSequence) (z o : V) {ϖ : ι} (hCoordinateDependence : dep ϖ = 1) (β₀ : SignedDigitExpansion dep)
-    (h0 : Admissible3 R τ 0) (ho : Y o = 0) {u : ℕ → ℕ} {g : ℝ} (θ : ℝ) (hu : (Place2.fin u).withinBounds R)
+    (h0 : Admissible3 R τ 0) (ho : Y o = 0) {u : ℕ → ℕ} {g : ℝ} (θ : ℝ) (hu : (Place2.fin u).IsAdmissiblePlace R)
     (hd : 0 < (Place2.fin u).depth R) (h2 : 2 * (Place2.fin u).depth R < τ ϖ) (hg : 0 ≤ g) (hz : Admissible3 R τ (Y z))
-    (e : Y z ϖ = constantLift u) {S P K : W.𝔏} (hPTight2 : P ∈ W.Tight 0)
+    (e : Y z ϖ = asIntegerSequence u) {S P K : W.𝔏} (hPTight2 : P ∈ W.Tight 0)
     (hTight : W.eval s Y (.atom (.t o {ϖ} (g + θ))) ∈ W.Tight 0)
     (LocalApproximation : P ⊓ W.eval s Y (.atom (.t o {ϖ} (g + θ))) ≤ K) :
     W.finiteIndex u (g * s.N) S K ≤
@@ -167,7 +167,7 @@ theorem stageFactor {V : Type} (Y : V → ι → IntegerSequence) (z o : V) {ϖ 
 end Setup2
 end LatticeRealizationBounds
 
-theorem lattice_realization (X : ExponentVector) : RuleEvaluationBound X := by
+theorem lattice_realization (X : PrimePowerPredicate) : RuleEvaluationBound X := by
   intro R ι _ _ dep τ W s k V Y o small r hNonempty hCoordinateDependence hτ hadm hYNonneg hUpper hS hK hω hLabelBound hAux
   have hDepPos : ∀ l, 0 < dep l := fun l => (hCoordinateDependence l).1
   obtain ⟨l₀⟩ := hNonempty
@@ -228,7 +228,7 @@ theorem lattice_realization (X : ExponentVector) : RuleEvaluationBound X := by
     have mem : r.pl[f] ∈ r.pl := List.getElem_mem f.2
     obtain ⟨hLabelHead, hg, hpos, hLabelAux, hRel, h2⟩ := hLabelBound _ mem
     have hMapMem := hKRest _ (List.mem_map_of_mem mem)
-    have e : Y r.z r.pl[f].ϖ = constantLift (naturalCoordinateSequence Y r.z r.pl[f].ϖ) :=
+    have e : Y r.z r.pl[f].ϖ = asIntegerSequence (naturalCoordinateSequence Y r.z r.pl[f].ϖ) :=
       funext fun i => (Int.toNat_of_nonneg (hpos i).le).symm
     have LocalApproximation : W.eval s Y r.pl[f].P ⊓ W.eval s Y (.atom (.t o {r.pl[f].ϖ} (r.pl[f].g + r.θ))) ≤ W.eval s Y (r.K o) := by
       rw [LatticeRealizationBounds.eval_compose_eq W s Y r.pl[f].P, LatticeRealizationBounds.eval_compose_eq W s Y (r.K o)]

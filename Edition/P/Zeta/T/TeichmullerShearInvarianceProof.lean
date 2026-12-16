@@ -26,7 +26,7 @@ noncomputable section
 
 namespace ZetaTheory.WittFrameConstruction.WittCoordinates2.WittVectors
 
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ZetaTheory.WittFrameConstruction
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ZetaTheory.WittFrameConstruction
 open AuxiliaryTheory.CoordinateModels (ControlledApprox unitAction2 GradingRep)
 
 namespace TeichmullerShearBaseOfTransport

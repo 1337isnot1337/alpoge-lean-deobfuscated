@@ -41,14 +41,14 @@ theorem coeff_le_degree_of_nonneg {D : Divisor3 k L} (hD : 0 ≤ D) (P : Place2 
   · rw [Finsupp.notMem_support_iff.1 hP]
     exact Finset.sum_nonneg fun Q _ => hD Q
 
-theorem order_le_degree_of_mem_riemannRoch {D : Divisor3 k L} (hD : 0 ≤ D) {f : L} (hf : f ≠ 0) (h : f ∈ combinedStageValue D) (P : Place2 k L) :
+theorem order_le_degree_of_mem_riemannRoch {D : Divisor3 k L} (hD : 0 ≤ D) {f : L} (hf : f ≠ 0) (h : f ∈ riemannRochSpace D) (P : Place2 k L) :
     P.ord2 f ≤ D.degree := by
   have h0 := coeff_le_degree_of_nonneg ((mem_riemann_roch_iff_effective hf).1 h) P
   rw [map_add, degree_principal_divisor, zero_add, Finsupp.add_apply, principal_divisor_apply] at h0
   have h1 : 0 ≤ D P := by simpa using hD P
   linarith
 
-theorem eval_order_le_degree_mul_finrank {x y : L} (hx : Transcendental k x) (hy : y ∈ combinedStageValue (principalDivisorOfFunction k x)⁻) {m : ℕ} {q : k[X][Y]}
+theorem eval_order_le_degree_mul_finrank {x y : L} (hx : Transcendental k x) (hy : y ∈ riemannRochSpace (principalDivisorOfFunction k x)⁻) {m : ℕ} {q : k[X][Y]}
     (hq : TotalDegreeLE m q) (h0 : aevalAeval x y q ≠ 0) (P : Place2 k L) :
     P.ord2 (aevalAeval x y q) ≤ m * finrank k⟮x⟯ L := by
   have h := order_le_degree_of_mem_riemannRoch (smul_nonneg (Int.natCast_nonneg m) (negPart_nonneg _)) h0

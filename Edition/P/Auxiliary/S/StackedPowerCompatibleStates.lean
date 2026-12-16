@@ -1,7 +1,7 @@
 /- Reading edition
-Relates optional states supported on a finite subset to ordered value tuples, proving
-existence and uniqueness, then identifies products of single-slot tensors and weight sums
-with stacked tensor powers.
+Proves existence, uniqueness and weight identities for padded embeddings. Padding
+states on fibers of ω of sizes k m converts products of branch evaluations into
+the stacked tensor of powers (Y m)^(k m), with the corresponding sum of weights.
 -/
 
 module
@@ -42,7 +42,7 @@ variable {A : Type} {n k : ℕ}
 def IsPaddedEmbedding (P : Finset (Fin n)) (h : #P = k) (η : Fin n → Option A) (ξ : Fin k → A) : Prop :=
   (∀ i ∉ P, η i = none) ∧ ∀ j, η (P.orderEmbOfFin h j) = some (ξ j)
 
-variable {P : Finset (Fin n)} {h : #P = k} {η η' : Fin n → Option A} {ξ compositeMap : Fin k → A}
+variable {P : Finset (Fin n)} {h : #P = k} {η η' : Fin n → Option A} {ξ otherValues : Fin k → A}
 
 theorem exists_orderEmb_eq (h : #P = k) {i : Fin n} (hi : i ∈ P) : ∃ j, P.orderEmbOfFin h j = i :=
   (P.range_orderEmbOfFin h).ge hi
@@ -60,7 +60,7 @@ theorem IsPaddedEmbedding.eq_of_compatible (hc : IsPaddedEmbedding P h η ξ) (h
     rw [hc.2, hc'.2]
   · rw [hc.1 i hi, hc'.1 i hi]
 
-theorem IsPaddedEmbedding.values_unique (hc : IsPaddedEmbedding P h η ξ) (hc' : IsPaddedEmbedding P h η compositeMap) : ξ = compositeMap :=
+theorem IsPaddedEmbedding.values_unique (hc : IsPaddedEmbedding P h η ξ) (hc' : IsPaddedEmbedding P h η otherValues) : ξ = otherValues :=
   funext fun j => Option.some_injective _ ((hc.2 j).symm.trans (hc'.2 j))
 
 theorem exists_compatible_extension (h : #P = k) (ξ : Fin k → A) : ∃ η, IsPaddedEmbedding P h η ξ :=
@@ -85,14 +85,14 @@ end compress
 variable {M : Type} [Fintype M] {n : ℕ} (Y : M → WeightedTensor)
 
 open Classical in
-def eval2 (ω : Fin n → M) (m : M) : Finset (Fin n) := {i | ω i = m}
+def fiber (ω : Fin n → M) (m : M) : Finset (Fin n) := {i | ω i = m}
 
 omit [Fintype M] in
-theorem mem_fiber_iff {ω : Fin n → M} {m : M} {i : Fin n} : i ∈ eval2 ω m ↔ ω i = m := by simp [eval2]
+theorem mem_fiber_iff {ω : Fin n → M} {m : M} {i : Fin n} : i ∈ fiber ω m ↔ ω i = m := by simp [fiber]
 
-variable {ω : Fin n → M} {k : M → ℕ} (h : ∀ m, #(eval2 ω m) = k m)
+variable {ω : Fin n → M} {k : M → ℕ} (h : ∀ m, #(fiber ω m) = k m)
   {η : ∀ p : Σ m, (Y m).V, Fin n → Option ((Y p.1).X p.2)} {ξ : ∀ p : Σ m, (Y m).V, Fin (k p.1) → (Y p.1).X p.2}
-  (hc : ∀ p, IsPaddedEmbedding (eval2 ω p.1) (h p.1) (η p) (ξ p))
+  (hc : ∀ p, IsPaddedEmbedding (fiber ω p.1) (h p.1) (η p) (ξ p))
 include hc
 
 theorem prod_single_eq_stack_T : ∏ i, embedBranch (X := fun m => (Y m).X) (ω i) (Y (ω i)).T (fun p => η p i) =
@@ -101,13 +101,13 @@ theorem prod_single_eq_stack_T : ∏ i, embedBranch (X := fun m => (Y m).X) (ω 
   rw [← prod_fiberwise univ ω]
   refine prod_congr rfl fun m _ => ?_
   refine (prod_orderEmb (h m) _).trans (prod_congr rfl fun j _ => ?_)
-  have hj : ω ((eval2 ω m).orderEmbOfFin (h m) j) = m := mem_fiber_iff.1 (orderEmbOfFin_mem ..)
+  have hj : ω ((fiber ω m).orderEmbOfFin (h m) j) = m := mem_fiber_iff.1 (orderEmbOfFin_mem ..)
   rw [hj]
   exact single_eq (fun m' l hm' => (hc ⟨m', l⟩).1 _ fun hi => hm' ((mem_fiber_iff.1 hi).symm.trans hj))
     fun l => (hc ⟨m, l⟩).2 j
 
 theorem sum_weights_eq_stack_weight : ∑ i, ((Y (ω i)).w0 + ∑ p : Σ m, (Y m).V, (η p i).elim 0 ((Y p.1).wt p.2)) =
-    (stack fun m => pow (Y m) (k m)).UpperStack ξ := by
+    (stack fun m => pow (Y m) (k m)).totalWeight ξ := by
   rw [sum_add_distrib, sum_comm, sum_eq_sum_mul_count (fun m => m) ω fun m => (Y m).w0, add_comm]
   exact congrArg₂ (· + ·) (sum_congr rfl fun p _ => (hc p).sum_weights_eq _)
     (sum_congr rfl fun m _ => (mul_comm ..).trans (congrArg (fun r : ℕ => r * (Y m).w0) (h m)))

@@ -8,7 +8,7 @@ import P.Arithmetic.I.InfiniteDepthScalingConclusion
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta ArithmeticCore.E.InfiniteDepthScaling
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta ArithmeticCore.E.InfiniteDepthScaling
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount atomCount_map)
@@ -18,7 +18,7 @@ def GoodPrimeFilter (T : RuleSystem) (s : CoordinateModels.InfiniteDepthScaling)
   ∀ M : ℤ, M ≠ 0 → ArithmeticCore.integerLogHeight M ≤ m * J → ∃ q : ℕ, q.Prime ∧ ¬ (q : ℤ) ∣ M ∧ (q : ℝ) ≤ 2 * J ^ 10 ∧
     ∀ y e, ArithmeticCore.E.AdmissibleCoordinates T Q J q y e →
     ∃ L : LatticeModel2 T s m (fun v l => ArithmeticCore.integerLogHeight (y v l) / J) (35 * m ^ 3) (1 / (1200 * (m : ℝ) ^ 6)),
-        ∃ (p : ℕ) (_ : Fact p.Prime) (_ : NeZero p) (W : PrimeCoordinates.ResidueClosureModel p) (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ)
+        ∃ (p : ℕ) (_ : Fact p.Prime) (_ : NeZero p) (W : PrimeCoordinates.ResidueClosureModel p) (ζ : GrowthScaleModels.PrimePowerCombination W T.n) (σ : ℝ)
           (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)), ¬ (p : ℤ) ∣ q * M ∧ CoordinateModels.IsAdmissibleZeta ζ (σ ^ 2) ∧
           PrimeCoordinates.Uniform2 (fun ω α => E α ω) ∧ (m : ℝ) ≤ σ ∧ σ ^ 3 ≤ p ∧
           ∀ y' : T.V → T.ι → ℤ, (∀ v, ArithmeticCore.E.scaledCongruence q ((p : ℤ) ^ T.n) (y v) (e v) (y' v)) →
@@ -111,7 +111,7 @@ theorem primeFilter_of_std (K : ValueContext d T.n) (hK : K.Std) (hT : LiftedCon
   have hAllMem : ∀ x ∈ 𝒲.map (fun x => x.map g), x.everyAtom a.withinBounds := by
     intro x hx
     obtain ⟨x₀, hx₀, rfl⟩ := List.mem_map.1 hx
-    exact LatticeExpression.everyAtom.compose_sum (q := fun i => a.withinBounds (g i)) (fun i hi => (LatticeExpression.everyAtom_atom _ _).2 hi)
+    exact LatticeExpression.everyAtom.substituteAtoms (q := fun i => a.withinBounds (g i)) (fun i hi => (LatticeExpression.everyAtom_atom _ _).2 hi)
       ((hw x₀ hx₀).mono fun i hi => ⟨hadm i.y.1, ⟨hi.1, hi.2.1⟩⟩)
   have hSumLe : ((𝒲.map fun x => x.map g).map atomCount).sum ≤ K.Q := by
     rw [List.map_map]
@@ -176,7 +176,7 @@ theorem primeFilter_of_std (K : ValueContext d T.n) (hK : K.Std) (hT : LiftedCon
     rw [hL x]
     exact hb
 
-theorem primeFilter_of_frameReduction {S : FrobeniusData d T.n} {b C : ℕ} {J t : ℝ} (pre : FrameReduction S b C J t (100 * m ^ 3))
+theorem primeFilter_of_frameReduction {S : PrimePowerApproximationData d T.n} {b C : ℕ} {J t : ℝ} (pre : FrameReduction S b C J t (100 * m ^ 3))
     (hT : LiftedConstraints.satisfiesStageHypotheses T s m) (tol : (100 * m ^ 3) ^ 12 ≤ Q') (hw : ∀ x ∈ 𝒲, x.everyAtom (LiftedConstraints.FieldInequalityAt.withinBounds T m))
     (hsum : (𝒲.map atomCount).sum ≤ 35 * m ^ 3) : GoodPrimeFilter T s m Q' J 𝒲 :=
   have hIngredient : FrameReductionEstimates := slope_one_ingredients.frameReduction2 infinite_depth_scaling_laws

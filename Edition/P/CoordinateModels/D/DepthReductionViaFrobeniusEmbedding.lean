@@ -1,7 +1,7 @@
 /- Reading edition
-Embeds polynomials in shallower Witt variables into deeper ones via Frobenius powers,
-proves compatibility with evaluation, operators and elimination ideals, and recovers
-exact-weight preimages under divisibility hypotheses.
+Embeds shallow Witt coordinates by powers of p set by the depth gap. The map intertwines
+evaluations with Frobenius and, in characteristic p, preserves derivatives and their
+ideals. Vanishing on higher slots and exponent divisibility give exact-weight preimages.
 -/
 
 module
@@ -16,14 +16,14 @@ open MvPolynomial
 
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep depPrime : ι → ℕ} {K : Type} [Field K]
 
-def genericFiberProjection (h : ∀ l, depPrime l ≤ dep l) (v : CoordIndex depPrime) : CoordIndex dep := ⟨v.1, lt_of_lt_of_le v.2 (h _)⟩
+def embedCoord (h : ∀ l, depPrime l ≤ dep l) (v : CoordIndex depPrime) : CoordIndex dep := ⟨v.1, lt_of_lt_of_le v.2 (h _)⟩
 
-theorem embedCoord_injective (h : ∀ l, depPrime l ≤ dep l) : Function.Injective (genericFiberProjection h) :=
+theorem embedCoord_injective (h : ∀ l, depPrime l ≤ dep l) : Function.Injective (embedCoord h) :=
   fun _ _ huv => Subtype.ext (congrArg (fun w : CoordIndex dep => w.1) huv)
 
 variable (p) in
 def liftExponent (h : ∀ l, depPrime l ≤ dep l) : WittMultiIndex depPrime →+ WittMultiIndex dep :=
-  up (genericFiberProjection h) fun v => p ^ (dep v.1.1 - depPrime v.1.1)
+  up (embedCoord h) fun v => p ^ (dep v.1.1 - depPrime v.1.1)
 
 theorem liftExponent_injective (h : ∀ l, depPrime l ≤ dep l) : Function.Injective (liftExponent p h) :=
   up_injective (embedCoord_injective h) fun _ => pow_ne_zero _ (Fact.out : p.Prime).ne_zero
@@ -34,19 +34,19 @@ theorem indexWeight_liftExponent (h : ∀ l, depPrime l ≤ dep l) (a : WittMult
   have hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
   have hd : (p : ℝ) ^ dep v.1.1 = (p : ℝ) ^ (dep v.1.1 - depPrime v.1.1) * (p : ℝ) ^ depPrime v.1.1 := by
     rw [← pow_add, Nat.sub_add_cancel (h _)]
-  simp only [Pi.one_apply, one_mul, coordWeight, genericFiberProjection, Nat.cast_pow]
+  simp only [Pi.one_apply, one_mul, coordWeight, embedCoord, Nat.cast_pow]
   rw [hd]
   field_simp
 
-def map_const_bot (h0 : ∀ l, 1 ≤ dep l) (l : ι) : CoordIndex dep := ⟨(l, 0), h0 l⟩
+def baseCoord (h0 : ∀ l, 1 ≤ dep l) (l : ι) : CoordIndex dep := ⟨(l, 0), h0 l⟩
 
 theorem indexWeight_up_base (h0 : ∀ l, 1 ≤ dep l) (a : ι →₀ ℕ) :
-    indexWeight p 1 (up (map_const_bot h0) (fun l => p ^ (dep l - 1)) a) =
+    indexWeight p 1 (up (baseCoord h0) (fun l => p ^ (dep l - 1)) a) =
       (Finsupp.weight (1 : ι → ℕ) a : ℕ) := by
   have hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
   refine (weight_up (w := 1) (fun l => ?_) a).trans ?_
   · have hd : (p : ℝ) ^ dep l = (p : ℝ) ^ (dep l - 1) * p := by rw [← pow_succ, Nat.sub_add_cancel (h0 l)]
-    simp only [Pi.one_apply, one_mul, coordWeight, map_const_bot, Nat.cast_pow]
+    simp only [Pi.one_apply, one_mul, coordWeight, baseCoord, Nat.cast_pow]
     rw [hd, zero_add, pow_one]
     field_simp
   · simp [Finsupp.weight_apply, Finsupp.sum]
@@ -80,7 +80,7 @@ theorem witt_variable_coeff_of_lt {A : Type} [CommRing A] (v : CoordIndex dep) :
 
 variable {h : ∀ l, depPrime l ≤ dep l} {φ : CoordPolynomial K depPrime →ₐ[K] CoordPolynomial K dep}
 
-theorem ev_map_algHom (hφ : ∀ v, φ (X v) = X (genericFiberProjection h v) ^ p ^ (dep v.1.1 - depPrime v.1.1))
+theorem ev_map_algHom (hφ : ∀ v, φ (X v) = X (embedCoord h v) ^ p ^ (dep v.1.1 - depPrime v.1.1))
     {S : Type} [CommRing S] [Algebra K S] [CharP S p] (z : CoordinateFamily p ι S) (Q : CoordPolynomial K depPrime) :
     ev K dep z (φ Q) = ev K depPrime (CoordinateFamily.iterateFrobenius2 (fun l => dep l - depPrime l) z) Q := by
   have : (ev K dep z).comp φ = ev K depPrime (CoordinateFamily.iterateFrobenius2 (fun l => dep l - depPrime l) z) := by
@@ -97,7 +97,7 @@ theorem ev_C_wittVariables (R : CoordPolynomial K dep) :
   rw [ev_witt_variables] at this
   exact this.symm
 
-theorem additionPullback_map_eq_sum [CharP K p] (hφ : ∀ v, φ (X v) = X (genericFiberProjection h v) ^ p ^ (dep v.1.1 -
+theorem additionPullback_map_eq_sum [CharP K p] (hφ : ∀ v, φ (X v) = X (embedCoord h v) ^ p ^ (dep v.1.1 -
     depPrime v.1.1)) (Q : CoordPolynomial K depPrime)
     {s : Finset (WittMultiIndex depPrime)} (hs : (wittAdditionPullback p depPrime K Q).support ⊆ s) :
     wittAdditionPullback p dep K (φ Q) = ∑ I ∈ s, monomial (liftExponent p h I) (φ (D p K I Q)) := by
@@ -108,11 +108,11 @@ theorem additionPullback_map_eq_sum [CharP K p] (hφ : ∀ v, φ (X v) = X (gene
       monomial (liftExponent p h I) 1 := by
     refine map_monomial_one_of_map_X_pow (fun v => ?_) I
     rw [ev_X, CoordinateFamily.iterateFrobenius2, WittVector.iterate_frobenius_coeff, ← witt_variable_coeff_of_lt (p :=
-        p) (genericFiberProjection h v)]
+        p) (embedCoord h v)]
     rfl
   rw [hm, ← ev_map_algHom hφ, ev_C_wittVariables, C_mul_monomial, mul_one]
 
-theorem map_D_comm [CharP K p] (hφ : ∀ v, φ (X v) = X (genericFiberProjection h v) ^ p ^ (dep v.1.1 -
+theorem map_D_comm [CharP K p] (hφ : ∀ v, φ (X v) = X (embedCoord h v) ^ p ^ (dep v.1.1 -
     depPrime v.1.1)) (I : WittMultiIndex depPrime)
     (Q : CoordPolynomial K depPrime) : φ (D p K I Q) = D p K (liftExponent p h I) (φ Q) := by
   classical
@@ -121,24 +121,24 @@ theorem map_D_comm [CharP K p] (hφ : ∀ v, φ (X v) = X (genericFiberProjectio
   intro J _ hJ
   rw [coeff_monomial, ite_eq_right ((liftExponent_injective h).ne hJ)]
 
-theorem map_mem_eliminationSpace [CharP K p] (hφ : ∀ v, φ (X v) = X (genericFiberProjection h v) ^ p ^ (dep v.1.1 -
+theorem map_mem_derivativeIdeal [CharP K p] (hφ : ∀ v, φ (X v) = X (embedCoord h v) ^ p ^ (dep v.1.1 -
     depPrime v.1.1)) {c : ℝ}
     {Q R : CoordPolynomial K depPrime} (hR : R ∈ derivativeIdeal p c Q) : φ R ∈ derivativeIdeal p c (φ Q) := by
   have hle : derivativeIdeal p c Q ≤ (derivativeIdeal p c (φ Q)).comap φ := by
     refine Ideal.span_le.2 ?_
     rintro _ ⟨I, hI, rfl⟩
     rw [SetLike.mem_coe, Ideal.mem_comap, map_D_comm hφ]
-    exact D_mem_eliminationSpace (by rwa [indexWeight_liftExponent]) _
+    exact D_mem_derivativeIdeal (by rwa [indexWeight_liftExponent]) _
   exact hle hR
 
-theorem exists_preimage_exactWeight [Finite ι] (hφ : ∀ v, φ (X v) = X (genericFiberProjection h v) ^ p ^ (dep v.1.1 - depPrime v.1.1))
+theorem exists_preimage_exactWeight [Finite ι] (hφ : ∀ v, φ (X v) = X (embedCoord h v) ^ p ^ (dep v.1.1 - depPrime v.1.1))
     {R : CoordPolynomial K dep} {γ : ℝ} (hγ : R ∈ exactWeight p dep K 1 γ)
     (h0 : ∀ b ∈ R.support, ∀ w : CoordIndex dep, depPrime w.1.1 ≤ w.1.2 → b w = 0)
     (hd : ∀ b ∈ R.support, ∀ w : CoordIndex dep, p ^ (dep w.1.1 - depPrime w.1.1) ∣ b w) :
     ∃ Q ∈ exactWeight p depPrime K 1 γ, φ Q = R := by
   obtain ⟨Q, hQ, hs⟩ := exists_preimage_of_support_in_range hφ (R := R) fun b hb =>
-    exists_up_of_ne_zero (embedCoord_injective h)
-      (fun w hw => h0 b hb w (not_lt.1 fun hlt => hw ⟨⟨w.1, hlt⟩, rfl⟩)) fun v => hd b hb (genericFiberProjection h v)
+    exists_up_of_support_and_dvd (embedCoord_injective h)
+      (fun w hw => h0 b hb w (not_lt.1 fun hlt => hw ⟨⟨w.1, hlt⟩, rfl⟩)) fun v => hd b hb (embedCoord h v)
   refine ⟨Q, mem_exactWeight_iff.2 fun a ha => ?_, hQ⟩
   rw [← indexWeight_liftExponent h]
   exact mem_exactWeight_iff.1 hγ _ (hs a ha)

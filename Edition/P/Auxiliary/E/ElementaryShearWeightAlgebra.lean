@@ -13,7 +13,7 @@ public import P.Auxiliary.P.PatchWeightsForDyadicScaleSchemesPart2
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ElementaryShear
+namespace AuxiliaryTheory.GrowthScaleModels.ElementaryShear
 open PrimeCoordinates Finset
 
 variable {n : ℕ}
@@ -259,4 +259,4 @@ theorem exists_pair_decomposition_of_interlace (hNonzero : α ≠ γ) {a : σ ×
     simp only [pair_weight_apply_right hNonzero, hSumIte, or_true, ite_true, hb', add_mul]
   simp [pair_weight_apply_other hα hγ, hα, hγ]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ElementaryShear
+end AuxiliaryTheory.GrowthScaleModels.ElementaryShear

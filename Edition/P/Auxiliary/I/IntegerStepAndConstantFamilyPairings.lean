@@ -1,6 +1,6 @@
 /- Reading edition
-Derives finite dimension sums for integer step filtrations, proves integrability of
-centered step functions, and identifies the truncated local pairing of a constant family.
+For n ≥ 2R, sum the dimensions of S ∩ z(R−i) for 0 ≤ i < n and subtract (n−R) dim S. This gives
+the indicator pairing for integer-step z and the constant local pairing for invertible g.
 -/
 
 module
@@ -20,8 +20,8 @@ namespace PairingEstimates
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
 theorem gram_indicator_add_eq_dim_sum {z : M.F} {R : ℕ} (h : IsIntegerStep z R) (S : M.Sub Unit) {n : ℕ} (hn : 2 * R ≤ n) :
-    pairing2 (Filtration2.indicator2 S) z + (n - R) * FiniteRankModel.size2 S = ∑ i ∈ Finset.range n,
-        FiniteRankModel.size2 (M := M) (S ⊓ z.step (R - i)) := by
+    pairing2 (Filtration2.indicator2 S) z + (n - R) * FiniteRankModel.relativeDimension S = ∑ i ∈ Finset.range n,
+        FiniteRankModel.relativeDimension (M := M) (S ⊓ z.step (R - i)) := by
   induction n, hn using Nat.le_induction with
   | base =>
     rw [← h.inner_indicator_add_eq_step_sum]
@@ -64,8 +64,8 @@ theorem integrable_centered_step (c : SaturatedFiltration M) (χ : SaturatedFami
   exact this.congr (EventuallyEq.rfl.sub (h₁ ▸ ite_nonpos_ae_eq_ite_neg _))
 
 theorem inner_eq_integral_centered_step {L : Type*} [CompleteValuedLattice L] (x y : Filtration2 L) :
-    Integrable (fun a => pairing2 (Filtration2.indicator2 (x.step a)) y - if a < 0 then y.mean2 else 0) ∧
-      pairing2 x y = ∫ a, (pairing2 (Filtration2.indicator2 (x.step a)) y - if a < 0 then y.mean2 else 0) :=
+    Integrable (fun a => pairing2 (Filtration2.indicator2 (x.step a)) y - if a < 0 then y.firstMoment else 0) ∧
+      pairing2 x y = ∫ a, (pairing2 (Filtration2.indicator2 (x.step a)) y - if a < 0 then y.firstMoment else 0) :=
   ⟨(x.integrable_centered_inner_step y).congr (EventuallyEq.rfl.sub (ite_nonpos_ae_eq_ite_neg _)),
     (x.inner_eq_integral_centered_step y).trans (integral_congr_ae (EventuallyEq.rfl.sub (ite_nonpos_ae_eq_ite_neg _)))⟩
 

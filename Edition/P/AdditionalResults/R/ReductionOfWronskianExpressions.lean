@@ -28,13 +28,13 @@ theorem div_mem_of_inv_mem {a b : K} (haMap : a ∈ W) (m' : b⁻¹ ∈ W) : a /
   rw [div_eq_mul_inv]; exact mul_mem haMap m'
 theorem reduce_wronskian_monomial_pow {κ : Type} [Fintype κ] [DecidableEq κ] {D : κ → K → K} {D' : κ → upperThreshold W → upperThreshold W}
     (hD : ∀ i, ∀ a ∈ W, D i a ∈ W ∧ D' i (residueImage2 W a) = residueImage2 W (D i a)) {l : ℕ} {e : Fin l → K} {h : κ → K} (hEMem12 : ∀ j, e j ∈ W)
-    (hMemW12 : ∀ c, h c ∈ W) (m768693 : (∏ c, h c)⁻¹ ∈ W) (hDetMem2 : (Matrix.of fun a c => D a (h c)).det ∈ W) (m : ℕ) :
+    (hMemW12 : ∀ c, h c ∈ W) (hInvProdMem : (∏ c, h c)⁻¹ ∈ W) (hDetMem2 : (Matrix.of fun a c => D a (h c)).det ∈ W) (m : ℕ) :
     residueImage2 W ((∏ j, e j) * ((Matrix.of fun a c => D a (h c)).det / ∏ c, h c) ^ m) =
       (∏ j, residueImage2 W (e j)) * ((Matrix.of fun a c => D' a (residueImage2 W (h c))).det / ∏ c, residueImage2 W (h c)) ^ m := by
-  have q := div_mem_of_inv_mem hDetMem2 m768693
+  have q := div_mem_of_inv_mem hDetMem2 hInvProdMem
   have e1 : (Matrix.of fun a c => D a (h c)).map (residueImage2 W) = Matrix.of fun a c => D' a (residueImage2 W (h c)) :=
     Matrix.ext fun a c => (hD a _ (hMemW12 c)).2.symm
-  rw [reduce_mul4 (prod_mem fun j _ => hEMem12 j) (pow_mem q m), reduce_pow3 q, instDiv hDetMem2 (prod_mem fun c _ => hMemW12 c) m768693, reduce_prod2 _ hEMem12, reduce_prod2 _ hMemW12,
+  rw [reduce_mul4 (prod_mem fun j _ => hEMem12 j) (pow_mem q m), reduce_pow3 q, instDiv hDetMem2 (prod_mem fun c _ => hMemW12 c) hInvProdMem, reduce_prod2 _ hEMem12, reduce_prod2 _ hMemW12,
     reduce_det_of_entries_mem (Matrix.of fun a c => D a (h c)) fun a c => (hD a _ (hMemW12 c)).1, e1]
 end
 theorem eventually_reduce_mem_span_pow {W : ValuationFamily Qbar} (hW : IntegralChangeOfBasis W) {K K' ι σ : Type} [Field K] [Algebra Qbar K] [boundedStrip Qbar K] [Field K'] [Algebra Qbar K'] [boundedStrip Qbar K']
@@ -51,7 +51,7 @@ theorem eventually_reduce_mem_span_pow {W : ValuationFamily Qbar} (hW : Integral
   filter_upwards [(eventually_gt_atTop P.totalDegree).filter_mono (inf_le_left : primesAtTop ≤ atTop), base_specialization hW K x A,
     nz hW (MvPolynomial.mem_support_iff.1 hγ), (eventually_all_finset P.support).2 fun s _ => hW.mem K (P.coeff s),
     eventually_all.2 fun i => hW.mem K' (h i), eventually_all.2 fun i => hW.mem K' (e i), hW.mem K' d, hW.mem K' u,
-    hW.mem K' (MvPolynomial.aeval h P), hW.mem K' (d * ∏ a, h a ^ γ a)⁻¹] with p a b c f g hEMem12 hDetMem2 mu hFactorMem8 m768693 _
+    hW.mem K' (MvPolynomial.aeval h P), hW.mem K' (d * ∏ a, h a ^ γ a)⁻¹] with p a b c f g hEMem12 hDetMem2 mu hFactorMem8 hInvScaledProdMem _
   have f' : ∀ s, P.coeff s ∈ W K p := fun s => by
     by_cases h : s ∈ P.support
     · exact f s h
@@ -67,8 +67,8 @@ theorem eventually_reduce_mem_span_pow {W : ValuationFamily Qbar} (hW : Integral
     rw [reduce_prod2 _ fun a => pow_mem (g a) (γ a)]
     exact Finset.prod_congr rfl fun a _ => reduce_pow3 (g a) _
   have := hMeasB (W := W K p) (W' := W K' p) m
-  rw [b, reduce_mul4 (mul_mem (pow_mem mu A) (pow_mem hProdMem B)) (div_mem_of_inv_mem (mul_mem (pow_mem mu n) hFactorMem8) m768693), reduce_mul4 (pow_mem mu A) (pow_mem hProdMem B),
-    instDiv (mul_mem (pow_mem mu n) hFactorMem8) (mul_mem hDetMem2 hPowProdMem) m768693, reduce_mul4 (pow_mem mu n) hFactorMem8, reduce_mul4 hDetMem2 hPowProdMem, hReduceProd, ← hDvd28, reduce_pow3 hProdMem B, reduce_prod2 _ hEMem12] at this
+  rw [b, reduce_mul4 (mul_mem (pow_mem mu A) (pow_mem hProdMem B)) (div_mem_of_inv_mem (mul_mem (pow_mem mu n) hFactorMem8) hInvScaledProdMem), reduce_mul4 (pow_mem mu A) (pow_mem hProdMem B),
+    instDiv (mul_mem (pow_mem mu n) hFactorMem8) (mul_mem hDetMem2 hPowProdMem) hInvScaledProdMem, reduce_mul4 (pow_mem mu n) hFactorMem8, reduce_mul4 hDetMem2 hPowProdMem, hReduceProd, ← hDvd28, reduce_pow3 hProdMem B, reduce_prod2 _ hEMem12] at this
   simp only [reduce_pow3 mu] at this
   exact this
 theorem exists_scaled_init_submodule_proof (cartier_trace_bound_proof : UniformBounds2.CharPOperatorInitBound) (frame_from_controlled_generators_proof : UniformBounds2.FrameFromControlledGenerators) (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (rel : UniformBounds2.BoundedSeminormKernelGenerators) : UniformBounds2.ExistsScaledInitSubmodule := by

@@ -1,7 +1,7 @@
 /- Reading edition
-Derives independent modular approximations from fresh-coordinate data, converts near-fixed
-approximations into near-independent fixed points after renaming, and proves monotonicity
-of the near-fixed predicate.
+Under CouplingLaws, swaps coordinates outside V's support onto fresh slots for an
+I-independent modular approximation. Under HeightPrimeLaws, conjugates stabilizer-fixed
+points by g⁻¹ for NearIndepOfApprox and proves monotonicity in NearFixedMono.
 -/
 
 import P.ExplicitBounds.S.SymmetrizationLawStatements
@@ -12,19 +12,19 @@ import P.ExplicitBounds.C.CouplingLawsBundle
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithBounds.Symmetrization
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 theorem exists_indep_mod_approx (hV : CouplingLaws) : ExistsIndepModApprox := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hVAux2, -⟩ := hV
-  intro σ _ _ q _ V I I' E₀ p hVAux hSeparation hEZero
-  obtain ⟨⟨J, hBound⟩, -⟩ := hEZero.1
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hRenameModApprox, -⟩ := hV
+  intro σ _ _ q _ V I I' E₀ p hVDep hSeparation hEZero
+  obtain ⟨⟨J, hE0Dep⟩, -⟩ := hEZero.1
   obtain ⟨g, K, hK, hex⟩ := PrimeCoordinates.exists_involutive_swap_disjoint (J \ I') (I ∪ I')
   obtain ⟨-, hKI, hKDisjointOther⟩ : Disjoint K (J \ I') ∧ Disjoint K I ∧ Disjoint K I' := by
     simpa [Finset.disjoint_union_right] using hK
   have hfix : renameFamily g V = V := funext fun α =>
     PrimeCoordinates.Renaming.rename_eq_of_disjoint (PrimeCoordinates.isInvolutiveSwap.renaming hex).1
-      (Finset.disjoint_union_left.2 ⟨Finset.sdiff_disjoint, hKDisjointOther⟩) (hVAux α)
-  have hRenamedEvent := hVAux2 q V E₀ p hEZero (fun α => ⟨I', hVAux α⟩) g
+      (Finset.disjoint_union_left.2 ⟨Finset.sdiff_disjoint, hKDisjointOther⟩) (hVDep α)
+  have hRenamedEvent := hRenameModApprox q V E₀ p hEZero (fun α => ⟨I', hVDep α⟩) g
   rw [hfix] at hRenamedEvent
   refine ⟨fun α => rename2 g (E₀ α), hRenamedEvent, ?_⟩
   have hJ' : DependsOn (fun ω α => E₀ α ω) ((J ∩ I' ∪ J \ I' : Finset CoordSlot) : Set CoordSlot) := by
@@ -51,7 +51,7 @@ theorem near_indep_of_approx (hW : HeightPrimeLaws) : NearIndepOfApprox := by
         _ = fun ω α => E α ω := by rw [mul_inv_cancel]; rfl
     calc h • g⁻¹ • w = g⁻¹ • ((g * h * g⁻¹) • w) := by rw [mul_smul, mul_smul, inv_smul_smul]
       _ = g⁻¹ • w := by rw [hw _ fun α => funext fun ω => congrFun (congrFun hT ω) α]
-  · have hr : A.restrictValue P (g⁻¹ • y) = g⁻¹ • A.restrictValue P y := ArithmeticModel.reduce_action P g⁻¹ y
+  · have hr : A.reduceFiltration P (g⁻¹ • y) = g⁻¹ • A.reduceFiltration P y := ArithmeticModel.reduce_action P g⁻¹ y
     rw [hr, _root_.dist_smul]
     exact hd
 

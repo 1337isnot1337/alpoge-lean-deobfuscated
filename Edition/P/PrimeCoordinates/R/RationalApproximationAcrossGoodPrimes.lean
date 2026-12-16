@@ -48,7 +48,7 @@ private theorem dist_box_le_add_of_dist_le {X : Type*} [MetricSpace X] [MetricCo
   linarith [dist_triangle a (b ⊞₂ x) (c ⊞₂ x), dist_box_eq_of_compatible b x c x, dist_self x]
 variable (hA : DegreeEstimates d C) {C₀ : ℕ} (h₀ : 10 ≤ C₀)
 include hA
-private theorem exists_rat_approx_of_adapted (c : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ x : PartitionPath CoordSlot, x.IsAdapted2 →
+private theorem exists_rat_approx_of_adapted (c : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ x : PartitionPath CoordSlot, x.IsFinitelyAdapted →
     norm2 (A.F x) ^ 2 ≤ s.t ^ 2 →
     ∃ w, IsRat d w (s.t ^ 2) (s.lam ^ 1) ∧ dist w (A.F x) ≤ s.invLambdaPow c := by
   filter_upwards [eventually_dist_truncate_le_rate (c + 1), eventually_le_log 400, eventually_mul_log_pow_le_lambda 1 2, eventually_mul_log_pow_le_lambda (2 * C) 1, exceptionRate_eventually_bounds 2 c,

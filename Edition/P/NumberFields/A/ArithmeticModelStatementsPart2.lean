@@ -56,13 +56,13 @@ structure ModelOperatorLaws (B : ArithmeticModel2 A F) : Prop where
     (B.pl ℓ).T.rel (B.op ℓ t X) (B.op ℓ t Y) ≤ (B.pl ℓ).T.rel X Y
   map_sub_of_mul_eq_one : ∀ ℓ {ι} [Fintype ι] [DecidableEq ι] (t t' : Matrix ι ι (𝓞 F)) (S : B.M.Sub ι) (n : B.X ℓ), t' * t = 1 →
     B.IsStableUnderIntegers ℓ n → B.localHeight ℓ (S.map (toFieldMatrix t) : B.M.Sub ι) n = B.localHeight ℓ S n
-  nu : ∀ ℓ (y : B.M.F), B.isFiniteBasic y → B.IsStableUnderIntegers ℓ ((B.pl ℓ).nu2 y)
+  nu : ∀ ℓ (y : B.M.F), B.isFiniteBasic y → B.IsStableUnderIntegers ℓ ((B.pl ℓ).centeredLift y)
 
 def satisfiesDegreeBound {d : DegreeTheory A} {B : ArithmeticModel2 A F} (dg : ArithmeticDegreeTheory d B) : Prop :=
   ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι (𝓞 F)) (S : B.M.Sub ι) (c : ℝ) (s : Finset Nat.Primes), B.Generated S →
     0 ≤ c → (∀ k i, logHouse (t k i) ≤ c) → (∀ ℓ, B.opDefect ℓ t S ≠ ∞) ∧
     dg.deg S - dg.deg (S ⊓ SubmoduleModel.Sub.comap2 (toFieldMatrix t) (⊥ : B.M.Sub κ)) - dg.deg (S.map (toFieldMatrix t) : B.M.Sub κ) +
-      ∑ ℓ ∈ s, Real.log ℓ * (B.opDefect ℓ t S).toReal ≤ FiniteRankModel.size2 (S.map (toFieldMatrix t) : B.M.Sub κ) * (c + degreeErrorConstant2 F) +
+      ∑ ℓ ∈ s, Real.log ℓ * (B.opDefect ℓ t S).toReal ≤ FiniteRankModel.relativeDimension (S.map (toFieldMatrix t) : B.M.Sub κ) * (c + degreeErrorConstant2 F) +
       2 * (sizeLogCost (Fintype.card ι + Fintype.card κ) + (Fintype.card ι + Fintype.card κ) * (1 + Real.log (finrank ℚ F)))
 end Laws
 

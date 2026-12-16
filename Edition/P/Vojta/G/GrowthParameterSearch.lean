@@ -14,16 +14,16 @@ open V.SchemeSetting2 SearchHeights2 Encodable
 
 variable {α : Type} [Primcodable α]
 
-@[reducible] def Good (E : α → List SearchProcedure2) (a : α) (c : AtlasCode) : Prop :=
+@[reducible] def Good (E : α → List SignedPolynomialCode) (a : α) (c : AtlasCode) : Prop :=
   (∀ p ∈ c.1, ∀ z, ¬IsChartCounterexample E (a, p) z) ∧ (∀ o ∈ c.2, ∀ x, ¬(SatisfiesLocallyClosedCode o x ∧ HasAuxiliarySolution (E a) x)) ∧
     ∀ x, ¬((∀ p ∈ c.1, ¬SatisfiesLocallyClosedCode (p.1, p.2.2.2.1) x) ∧ ∀ o ∈ c.2, ¬SatisfiesLocallyClosedCode o x)
 
 @[reducible] def baseCondition5 : FiberChartCode ⊕ LocallyClosedCode → LocallyClosedCode := Sum.elim (fun p => (p.1, p.2.2.2.1)) id
 
-@[reducible] def HasNoCounterexample (E : α → List SearchProcedure2) (a : α) : FiberChartCode ⊕ LocallyClosedCode → Prop :=
+@[reducible] def HasNoCounterexample (E : α → List SignedPolynomialCode) (a : α) : FiberChartCode ⊕ LocallyClosedCode → Prop :=
   Sum.elim (fun p => ∀ z, ¬IsChartCounterexample E (a, p) z) fun o => ∀ x, ¬(SatisfiesLocallyClosedCode o x ∧ HasAuxiliarySolution (E a) x)
 
-theorem growth_params_rePred (T : AuxiliaryInputs) {E : α → List SearchProcedure2} (hE : Computable E) :
+theorem growth_params_rePred (T : AuxiliaryInputs) {E : α → List SignedPolynomialCode} (hE : Computable E) :
     REPred fun b : α × AtlasCode => Good E b.1 b.2 := by
   have hB := (T.empty _ _ (diophantine_witnessCondition T hE)).1
   have hDiophE : IsDiophantineRel fun (a : α) x => HasAuxiliarySolution (E a) x := ⟨E, hE, fun a x => Iff.rfl⟩
@@ -51,7 +51,7 @@ theorem growth_params_rePred (T : AuxiliaryInputs) {E : α → List SearchProced
         (Computable.snd.comp Computable.snd)) hC)).of_eq fun b => Iff.rfl
 
 omit [Primcodable α] in
-theorem exists_growth_params (T : AuxiliaryInputs) (hK : Compactness2) (localCover : OpenComplementCriterion) (hCover6 : PrimitiveElementElimination) (E : α → List SearchProcedure2)
+theorem exists_growth_params (T : AuxiliaryInputs) (hK : Compactness2) (localCover : OpenComplementCriterion) (hCover6 : PrimitiveElementElimination) (E : α → List SignedPolynomialCode)
     (a : α) : ∃ c, Good E a c := by
   classical
   obtain ⟨G, -, hG⟩ := (decidableDiophantine_openSystem T).2
@@ -66,7 +66,7 @@ theorem exists_growth_params (T : AuxiliaryInputs) (hK : Compactness2) (localCov
       rwa [prepend_head_tail] at this
     · obtain ⟨A, d, hA, hd, hout⟩ := localCover (E a) x hx
       exact ⟨Sum.inr (A, d), fun x' h => hout x' h.1.1 h.1.2 h.2, And.intro hA hd⟩
-  let E' : ℕ → List SearchProcedure2 := fun i =>
+  let E' : ℕ → List SignedPolynomialCode := fun i =>
     (decode (α := FiberChartCode ⊕ LocallyClosedCode) i).elim [] fun s => if HasNoCounterexample E a s then G (baseCondition5 s) else []
   have triv : ∀ x, HasAuxiliarySolution [] x := fun x => ⟨x, by simp⟩
   have hEncode : ∀ s, HasNoCounterexample E a s → E' (encode s) = G (baseCondition5 s) := fun s hs => by

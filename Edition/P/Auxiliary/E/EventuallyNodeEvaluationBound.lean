@@ -1,6 +1,6 @@
 /- Reading edition
-Proves that the node evaluation bound holds eventually for all sufficiently large
-threshold parameters in a degree-theory context.
+Choose C₀ ≥ 0 satisfying the section degree defect bound. Fiber finiteness and the fiber
+degree and reduction error estimates prove the node evaluation bound for C ≥ 16 C₀ + 416.
 -/
 
 module

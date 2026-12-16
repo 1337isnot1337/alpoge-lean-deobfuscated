@@ -1,6 +1,6 @@
 /- Reading edition
-Reorders triangular sums of integer filtration step codimensions and evaluates them using
-the filtration mass, first moment, and squared norm.
+For IsIntegerStep x c and 2c <= q, evaluates triangular sums of step codimensions as
+q * linearMomentDeficit x c - quadraticMomentDeficit x c by reordering prefix sums.
 -/
 
 module
@@ -38,17 +38,17 @@ theorem step_eq_top_of_le_neg_radius {x : M.F} {R : ℕ} (h : IsIntegerStep x R)
   top_unique (h.2.1 ▸ x.anti ha)
 
 theorem sum_step_codim_eq {x : M.F} {c : ℕ} (h : IsIntegerStep x c) :
-    ∑ j ∈ Finset.range (2 * c), (M.mass2 - size2 (x.step (c - j))) = linearMomentDeficit x c := by
-  rw [Finset.sum_sub_distrib, ← h.state_comparison_of_same_subset, linearMomentDeficit]
+    ∑ j ∈ Finset.range (2 * c), (M.mass2 - relativeDimension (x.step (c - j))) = linearMomentDeficit x c := by
+  rw [Finset.sum_sub_distrib, ← h.firstMoment_add_eq_step_sum, linearMomentDeficit]
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   push_cast
   ring
 
 theorem weighted_step_codim_sum_eq {x : M.F} {c : ℕ} (h : IsIntegerStep x c) :
-    ∑ j ∈ Finset.range (2 * c), (j : ℝ) * (M.mass2 - size2 (x.step (c - j))) = quadraticMomentDeficit x c := by
-  have e : ∑ j ∈ Finset.range (2 * c), (2 * (c - j : ℝ) - 1) * size2 (x.step (c - j)) =
-      (2 * c - 1) * (x.mean2 + c * M.mass2) - 2 * ∑ j ∈ Finset.range (2 * c), (j : ℝ) * size2 (x.step (c - j)) := by
-    rw [h.state_comparison_of_same_subset, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    ∑ j ∈ Finset.range (2 * c), (j : ℝ) * (M.mass2 - relativeDimension (x.step (c - j))) = quadraticMomentDeficit x c := by
+  have e : ∑ j ∈ Finset.range (2 * c), (2 * (c - j : ℝ) - 1) * relativeDimension (x.step (c - j)) =
+      (2 * c - 1) * (x.firstMoment + c * M.mass2) - 2 * ∑ j ∈ Finset.range (2 * c), (j : ℝ) * relativeDimension (x.step (c - j)) := by
+    rw [h.firstMoment_add_eq_step_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun j _ => by ring
   simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul]
   rw [quadraticMomentDeficit, h.norm_sq_eq_weighted_step_sum, e, sum_range_cast_eq_half_product]
@@ -56,7 +56,7 @@ theorem weighted_step_codim_sum_eq {x : M.F} {c : ℕ} (h : IsIntegerStep x c) :
   ring
 
 theorem triangular_step_codim_sum_eq {x : M.F} {c : ℕ} (h : IsIntegerStep x c) {q : ℕ} (hq : 2 * c ≤ q) :
-    ∑ d ∈ Finset.range q, ∑ j ∈ Finset.range (d + 1), (M.mass2 - size2 (x.step (c - j))) =
+    ∑ d ∈ Finset.range q, ∑ j ∈ Finset.range (d + 1), (M.mass2 - relativeDimension (x.step (c - j))) =
       q * linearMomentDeficit x c - quadraticMomentDeficit x c := by
   rw [sum_prefix_sums_eq_weighted_sum, ← sum_step_codim_eq h, ← weighted_step_codim_sum_eq h, Finset.mul_sum, ← Finset.sum_sub_distrib]
   symm

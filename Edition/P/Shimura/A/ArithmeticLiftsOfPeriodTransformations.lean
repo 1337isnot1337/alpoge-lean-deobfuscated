@@ -10,7 +10,7 @@ set_option linter.unusedSectionVars false
 noncomputable section
 namespace MixedShimura3.ProjectiveVarieties2
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S Kronecker
-open Siegel2 (SymplecticIndex IsInfinitesimallySymplectic MatrixFamily hcLe2 intToRat SubFamily FrobeniusData)
+open Siegel2 (SymplecticIndex IsInfinitesimallySymplectic MatrixFamily hcLe2 intToRat SubFamily EventuallyOnPositiveMultiples)
 open MixedShimura2 (toSubmodule2 scaledBoxBudget matrixBlock group_compatibility_of_lifts e3 IsPowerProductForm ReducedFourVertexData tau2 local_rules FixesLowVectors IsLowFixingSymplectic)
 variable {n g r : ℕ} {D : ActionCompatibilityData n} {μ₀ μ μ' : Vec2 n ℂ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} (e : CoordinateRankEmbedding D μ₀ r B 𝔲)
 
@@ -22,7 +22,7 @@ theorem main_of_finiteness_inputs {β δ} (h : ∀ x, ∃ y, e.ρ y * β = β * 
       ((Pi.basisFun ℚ _).ext fun k => ?_) x⟩
   · simp only [Pi.basisFun_apply, toLin'_apply, ← mulVec_mulVec, c, q]
   · simp only [Pi.basisFun_apply, LinearMap.comp_apply, mulVecLin_apply, c]; exact p _
-theorem eventually_integral_of_translation_bound : FrobeniusData fun M => ∀ β β' δ γ, IsTranslationBound e β δ γ → β * β' = 1 → Support2 M (β - 1) → Support2 2⁻¹ β' → Support2 M (δ - 1) → Support2 1 γ := by
+theorem eventually_integral_of_translation_bound : EventuallyOnPositiveMultiples fun M => ∀ β β' δ γ, IsTranslationBound e β δ γ → β * β' = 1 → Support2 M (β - 1) → Support2 2⁻¹ β' → Support2 M (δ - 1) → Support2 1 γ := by
   obtain ⟨l, hl⟩ := (e.ρ.prod e.α.mulVecLin).exists_leftInverse_of_injective
     (LinearMap.ker_eq_bot.2 fun x y h => inj e (congrArg Prod.fst h) (congrArg Prod.snd h))
   obtain ⟨N, hN, h1⟩ := exists_pos_of_eventually_div (linear_preserves_congruence (f := fun X => of fun i (_ : Unit) => (l ∘ₗ .inl ℚ _ _) X i)
@@ -117,7 +117,7 @@ theorem block_posDef_and_intertwining (m : μ ∈ hermitianDomain2 D μ₀) {θ}
     · rw [← sq (N := ad B.D.L ℝ (hqMem3 ℝ e.α *ᵥ realScaledPeriod μ)) (matrix_ext_of_map_dual_eq fun φ => by rw [map_rat_matrix_mul, map_dual_mul_ratCast, S.functional_comp_ad_mulVec, S.functional_comp_ad_mulVec, dual_comp_ratCast_mulVec, (e.monoElt _).2.1]),
         alpha_real_scaled_period e m, ad_smul, smul_pow, smul_smul, twistMatrix]
       norm_num
-theorem exists_power_series_correction : FrobeniusData fun M => ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, ∀ (γ : SubFamily g) δ, PureShimura2.IsAut2 B.D.L B.D.y₀ δ → Siegel2.CongruentMod M γ.1 1 → sameValueAt M δ.1 1 →
+theorem exists_power_series_correction : EventuallyOnPositiveMultiples fun M => ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, ∀ (γ : SubFamily g) δ, PureShimura2.IsAut2 B.D.L B.D.y₀ δ → Siegel2.CongruentMod M γ.1 1 → sameValueAt M δ.1 1 →
     hqMem3 ℝ (intToRat γ.1) * hcLe2 (tau2 (e.σ μ).1) = hcLe2 (tau2 (e.σ μ').1) * hqMem3 ℝ (intToRat γ.1) → (e.σ μ').2 = act2 δ (e.σ μ).2 → ∀ x,
       (∃ y, symplecticBlock e y = intToRat γ.1 * symplecticBlock e x * (intToRat γ.1)⁻¹ ∧ e.α *ᵥ y = castMap2 δ *ᵥ e.α *ᵥ x) ∧ intToRat γ.1 * translationBlock e x ∈ LinearMap.range (translationBlock e) := by
   obtain ⟨F, hF⟩ := exists_column_splitting e a
@@ -153,7 +153,7 @@ theorem grade_two_translation_lift {s} (h : s ∈ G D ℚ 2) : IsTranslationBoun
   rw [add_mulVec, one_mulVec, ad_mul_vec_antisymm, ad_mulVec_of_grade_two (weight_zero_or_degree_one h₀) x h, ← neg_smul, map_add, map_smul, rho_eq_block_matrix e a h₀ x, complex_rho_grade_two_blocks e a h,
     ((a.l.hML2 g r).1 ℚ _ _ _ _ _ _ _ _ _).1, powAct a (one_mem _) _ _ _ _ _ (rho_block_decomposition e a x).2.1]
   simp [scaledBoxBudget]
-theorem dual_apply_sum_mul_eval : FrobeniusData fun M => ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, ∀ (β : SubFamily (g + r)) δ, FixesLowVectors β → PureShimura2.IsAut2 B.D.L B.D.y₀ δ →
+theorem dual_apply_sum_mul_eval : EventuallyOnPositiveMultiples fun M => ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, ∀ (β : SubFamily (g + r)) δ, FixesLowVectors β → PureShimura2.IsAut2 B.D.L B.D.y₀ δ →
     Siegel2.CongruentMod M (MixedShimura2.castBlock β.1) 1 → (∀ i j, (M : ℤ) ∣ β.1 (e3 g r (.inl i)) (.inr (Fin.natAdd g j))) → sameValueAt M δ.1 1 →
       e.σ μ' = (Siegel2.act2 β.1 (e.σ μ).1, act2 δ (e.σ μ).2) → ∃ γ, Support2 1 γ ∧ IsTranslationBound e (intToRat β.1) (castMap2 δ) γ := by
   refine eventually_mono (eventually_and2 (eventually_and2 (exists_power_series_correction e a h₀) (eventually_integral_of_translation_bound e)) (Q := (2 ∣ ·)) ⟨2, two_pos, fun _ _ h => h⟩)

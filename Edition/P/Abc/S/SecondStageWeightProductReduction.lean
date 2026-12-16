@@ -1,6 +1,6 @@
 /- Reading edition
-Lift the power of X₁(X₀ + X₁) by Frobenius. Decompose it using the eliminant and the
-two pure powers, then add the weights of the factors to obtain the second-stage bound.
+For each ℓ = Y and ℓ = X + Y, write (Y(X + Y))^(2κ+1) = h q₁ + ℓ^(3κ+2) q₂. Lift both identities
+by Frobenius. The certificate for h and first-stage membership give each factor test.
 -/
 
 import P.Abc.A.AuxiliaryPolynomialExports
@@ -54,7 +54,7 @@ theorem second_stage_membership : SecondStageReduction := by
   have hTWeightK : T ∈ weightAtMost p _ (PrimeFieldClosure p) 1 k :=
     WeightBounds.relax_weight_bound (fun _ => le_rfl) (by exact_mod_cast
                                                                     (by omega : 2 * (2 * κ + 1) ≤ k)) hTWeight
-  have hTWeightHalf : T ∈ weightAtMost p _ (PrimeFieldClosure p) τ ((2 * κ + 1) / 2) := by
+  have hTWeightTau : T ∈ weightAtMost p _ (PrimeFieldClosure p) τ ((2 * κ + 1) / 2) := by
     refine mem_weightAtMost_iff.2 fun a ha => ?_
     have h1 := indexWeight_mono (p := p) (ω' := fun _ => (1 / 4 : ℝ)) (fun l => (hτ l).2) a
     rw [WeightBounds.constant_indexWeight] at h1
@@ -67,10 +67,10 @@ theorem second_stage_membership : SecondStageReduction := by
       (X 1 * (X 0 + X 1)) ^ (2 * κ + 1) = h * q₁ + ℓ ^ (3 * κ + 2) * q₂ →
       ∀ V, V = wittFrobeniusSubstitution p _ (PrimeFieldClosure p) (rename Sum.inl ℓ) ^ (3 * κ + 2) →
       T ∈ (Submodule.span (PrimeFieldClosure p) {V} ⊔ relationSpace p (PrimeFieldClosure p) (m +
-          1) k (evaluatedWittTriple p (PrimeFieldClosure p) r m) ⊔
+          1) k (evaluatedWittRelations p (PrimeFieldClosure p) r m) ⊔
         stageSpace p (PrimeFieldClosure p) r m D N κ k τ 1) * weightAtMost p _ (PrimeFieldClosure p) 1 k := by
     intro ℓ q₁ q₂ hℓ hq₁ hq₂ e V hV
-    have hTEq : T = embedTwoVariables p (PrimeFieldClosure p) r m (wittFrobeniusSubstitution p _
+    have hLiftedDecomposition : T = embedTwoVariables p (PrimeFieldClosure p) r m (wittFrobeniusSubstitution p _
         (PrimeFieldClosure p) h) * wittFrobeniusSubstitution p _ (PrimeFieldClosure p) (rename Sum.inl q₁) +
         V * wittFrobeniusSubstitution p _ (PrimeFieldClosure p) (rename Sum.inl q₂) := by
       have e' := congrArg (fun f => wittFrobeniusSubstitution p (fun _ : PointIndex r =>
@@ -96,7 +96,7 @@ theorem second_stage_membership : SecondStageReduction := by
                                                                       (by omega : 2 * (2 * κ + 1) -
                                                                             (3 * κ + 2) ≤ k))
         (WeightBounds.exactWeight_implies_upper_bound (homogeneous_lift_exactWeight hDepthAtLeastOne (hq₂.rename_isHomogeneous)))
-    rw [hTEq]
+    rw [hLiftedDecomposition]
     refine add_mem ?_ ?_
     · refine submodule_product_mono le_sup_right (weightAtMost_mono ?_) (mul_mem_product_weightAtMost hA hQOneWeight)
       have : δ + (2 * (2 * κ + 1) - δ) ≤ k := by omega
@@ -104,7 +104,7 @@ theorem second_stage_membership : SecondStageReduction := by
     · exact Submodule.mul_mem_mul (Submodule.mem_sup_left (Submodule.mem_sup_left
         (Submodule.mem_span_singleton_self V))) hQTwoWeight
   refine Submodule.mem_sup_right ?_
-  refine Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨hTWeightK, hTWeightHalf⟩, Submodule.mem_iInf _ |>.2 fun f => ?_⟩
+  refine Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨hTWeightK, hTWeightTau⟩, Submodule.mem_iInf _ |>.2 fun f => ?_⟩
   rcases f with x | i
   · simpa [stageExponent] using Submodule.mul_mem_mul (Submodule.mem_sup_left (Submodule.mem_sup_left
       (Submodule.mem_span_singleton_self (1 : CoordPolynomial (PrimeFieldClosure p) fun _ : PointIndex r => m + 1)))) hTWeightK

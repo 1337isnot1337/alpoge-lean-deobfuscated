@@ -13,7 +13,7 @@ end ValuationHeights3.P
 namespace DynamicalHeightDescent.P
 open ValuationHeights3 ValuationHeights3.P
 variable [HeightEliminationData]
-open MvPolynomial IntermediateField BoundContext E291425 Matrix DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground Matrix DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta
 open Fintype (card)
 noncomputable section
 def hFixedPair {A : Type} [CommRing A] {M e : ℕ} (c : (Fin (M + 1) → Fin (e + 1)) → A) (x : Fin (M + 1) → A) : A :=

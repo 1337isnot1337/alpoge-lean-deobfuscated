@@ -67,11 +67,11 @@ theorem eventually_approx_finite_steps_degree {y : ProjectiveFiltration Λ M} (f
   have hc : Filtration2.SupportedIn (c.generatedFiltration Λ f) R :=
     ⟨fun a ha => (gen_eq_constantLift_of_eq_const ((congrArg F (hR.low a ha)).trans top) (c.deg a)).trans ApproximableFamily.const_top,
       fun a ha => (gen_eq_constantLift_of_eq_const ((congrArg F (hR.high a ha)).trans bot) (c.deg a)).trans ApproximableFamily.const_bot⟩
-  have controlled_approx_of_same_point : ∀ a, dist2 (y.step a) ((c.generatedFiltration Λ f).step a) ≤ δ := fun a => (good _ (mem a)).controlled_approx_of_same_point
-  refine ⟨c, (Filtration2.dist_le_sqrt_of_rel_le R.coe_nonneg hR hc (fun a => (rel_le_dist4 _ _).trans (controlled_approx_of_same_point a))
-    fun a => (rel_le_dist4 _ _).trans ((valDist_comm _ _).trans_le (controlled_approx_of_same_point a))).trans (Real.sqrt_le_iff.2 ⟨hε.le, δ₁⟩), ?_⟩
+  have hStepDist : ∀ a, dist2 (y.step a) ((c.generatedFiltration Λ f).step a) ≤ δ := fun a => (good _ (mem a)).dist_le_tolerance
+  refine ⟨c, (Filtration2.dist_le_sqrt_of_rel_le R.coe_nonneg hR hc (fun a => (rel_le_dist4 _ _).trans (hStepDist a))
+    fun a => (rel_le_dist4 _ _).trans ((valDist_comm _ _).trans_le (hStepDist a))).trans (Real.sqrt_le_iff.2 ⟨hε.le, δ₁⟩), ?_⟩
   have hDegreeIntegralLe : ∫ a, ((c.step a).degree4 / Λ.Q f - (y.step a).degree4.toReal) ≤ 2 * R * δ :=
-    hR.integrable_and_integral_le_of_nonneg R.coe_nonneg fin (fun x => (F x).degree4 / Λ.Q f - x.degree4.toReal)
+    hR.integral_step_le R.coe_nonneg fin (fun x => (F x).degree4 / Λ.Q f - x.degree4.toReal)
       (by simp [bot, (SaturatedFamily.const_finiteDegree_and_degree_zero _).2, degree_bot]) (by simp [top, (SaturatedFamily.const_finiteDegree_and_degree_zero _).2, degree_top])
       fun a => sub_le_iff_le_add'.2 (good _ (mem a)).dg
   rw [integral_sub ((integrable_step_degree c).div_const _)
@@ -81,13 +81,13 @@ theorem eventually_approx_finite_steps_degree {y : ProjectiveFiltration Λ M} (f
 
 theorem eventually_exists_generated_approx (ξ : ProjectiveFiltration Λ M) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ f in atTop, ∃ c : SaturatedFiltration M, dist ξ (c.generatedFiltration Λ f) ≤ ε := by
-  obtain ⟨y, fin, hy, controlled_approx_of_same_point⟩ := exists_finite_range_approx_cost_le ξ (half_pos hε)
+  obtain ⟨y, fin, hy, hDistY⟩ := exists_finite_range_approx ξ (half_pos hε)
   filter_upwards [eventually_approx_finite_steps_degree fin hy (half_pos hε)] with f ⟨c, hc, _⟩
   exact ⟨c, by linarith [dist_triangle ξ y (c.generatedFiltration Λ f)]⟩
 
 theorem eventually_generated_approx_degree_le {ξ : ProjectiveFiltration Λ M} (h : ξ.HasFiniteDegree2) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ f in atTop, ∃ c : SaturatedFiltration M, dist ξ (c.generatedFiltration Λ f) ≤ ε ∧ c.degree4 / Λ.Q f ≤ ξ.degree4 + ε := by
-  obtain ⟨y, fin, hy, controlled_approx_of_same_point, le⟩ := exists_finite_approx_degree_le h (half_pos hε)
+  obtain ⟨y, fin, hy, hDistY, le⟩ := exists_finite_approx_degree_le h (half_pos hε)
   filter_upwards [eventually_approx_finite_steps_degree fin hy (half_pos hε)] with f ⟨c, hc, dg⟩
   exact ⟨c, by linarith [dist_triangle ξ y (c.generatedFiltration Λ f)], by linarith⟩
 

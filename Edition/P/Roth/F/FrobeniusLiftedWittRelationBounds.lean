@@ -220,7 +220,7 @@ end SlotSection
 
 private theorem weightAtLeast_anti {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K] {ω : ι → ℝ}
     {x y : ℝ} {Q : CoordPolynomial K dep} (hQ : Q ∈ weightAtLeast p dep K ω x) (h : y ≤ x) : Q ∈ weightAtLeast p dep K ω y :=
-  mem_weightedDegGeOne.2 fun a ha => h.trans (mem_weightedDegGeOne.1 hQ a ha)
+  mem_weightAtLeast_iff.2 fun a ha => h.trans (mem_weightAtLeast_iff.1 hQ a ha)
 
 private theorem vanishingOrderSubmodule_anti {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {m N : ℕ} {x y : ℝ}
     {Q : CoordPolynomial K fun _ : Fin (N + 1) => m + 1} (hQ : Q ∈ firstCoordinateWeightAtLeast p K m N x) (h : y ≤ x) : Q ∈ firstCoordinateWeightAtLeast p K m N y := by

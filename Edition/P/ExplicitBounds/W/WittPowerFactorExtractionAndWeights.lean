@@ -216,7 +216,7 @@ private theorem support_coordinate_weight_lower_bound {N m c : ℕ} {Q : CoordPo
     (ha : a ∈ Q.support) :
     p ^ m * c ≤ slotDegree p a k := by
   have hp : (0 : ℝ) < p := Nat.cast_pos.2 (Fact.out : p.Prime).pos
-  have h := mem_weightedDegGeOne.1 hQ a ha
+  have h := mem_weightAtLeast_iff.1 hQ a ha
   rw [indexWeight_eq_sum, Finset.sum_eq_single k (fun l _ hl => by simp [indicatorWeight2, hl])
     (fun h => absurd (Finset.mem_univ k) h)] at h
   simp only [indicatorWeight2, Finset.mem_singleton_self, ↓reduceIte, one_mul] at h

@@ -1,6 +1,6 @@
 /- Reading edition
-Evaluates geometric tail sums and shows a homogeneous linear system over a field has a
-nonzero solution when the weighted mass of unknowns exceeds that of the constraints.
+For a matrix over a field, let row weight ≤ column weight on its support. If column mass
+exceeds row mass at 0 < x < 1, there is a nonzero finitely supported kernel vector.
 -/
 
 module
@@ -26,7 +26,7 @@ lemma tsum_geometric_tail (x : ℝ≥0∞) (d : ℕ) :
     exact ⟨s - d, Nat.sub_add_cancel hs.1⟩
 
 open Classical in
-lemma change_support_weight_bound {A : Type*} (σ : A → ℕ) (x : ℝ≥0∞) :
+lemma tsum_pow_mul_count_le {A : Type*} (σ : A → ℕ) (x : ℝ≥0∞) :
     ∑' s : ℕ, x ^ s * ∑' a, (if σ a ≤ s then (1:ℝ≥0∞) else 0) = (1 - x)⁻¹ * ∑' a, x ^ σ a := by
   simp_rw [← ENNReal.tsum_mul_left]
   rw [ENNReal.tsum_comm]
@@ -36,34 +36,34 @@ lemma change_support_weight_bound {A : Type*} (σ : A → ℕ) (x : ℝ≥0∞) 
 
 end sourceSiegel
 
-theorem exists_nonzero_solution_of_mass_lt {A C k : Type*} [Field k] (σ : A → ℕ) (level2 : C → ℕ) {x : ℝ≥0∞} (hx0 : 0 < x)
-    (hx : x < 1) (h : ∑' c, x ^ level2 c < ∑' a, x ^ σ a) (M : C → A → k)
-    (hM : ∀ c a, M c a ≠ 0 → level2 c ≤ σ a) :
+theorem exists_nonzero_solution_of_mass_lt {A C k : Type*} [Field k] (σ : A → ℕ) (rowWeight : C → ℕ) {x : ℝ≥0∞} (hx0 : 0 < x)
+    (hx : x < 1) (h : ∑' c, x ^ rowWeight c < ∑' a, x ^ σ a) (M : C → A → k)
+    (hM : ∀ c a, M c a ≠ 0 → rowWeight c ≤ σ a) :
     ∃ u : A →₀ k, u ≠ 0 ∧ ∀ c, (u.sum fun a t => t * M c a) = 0 := by
   classical
-  set sigmaCount : ℕ → ℝ≥0∞ := fun s => ∑' a, if σ a ≤ s then (1:ℝ≥0∞) else 0 with hControl
-  set levelCount2 : ℕ → ℝ≥0∞ := fun s => ∑' c, if level2 c ≤ s then (1:ℝ≥0∞) else 0 with weight_bound
+  set sigmaCount : ℕ → ℝ≥0∞ := fun s => ∑' a, if σ a ≤ s then (1:ℝ≥0∞) else 0 with hSigmaCountDef
+  set rowCount : ℕ → ℝ≥0∞ := fun s => ∑' c, if rowWeight c ≤ s then (1:ℝ≥0∞) else 0 with hLevelCountDef
   have h1x : (1 - x)⁻¹ ≠ 0 := ENNReal.inv_ne_zero.2 (ENNReal.sub_ne_top ENNReal.one_ne_top)
   have hInvSubNeTop : (1 - x)⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.2 (tsub_pos_of_lt hx).ne'
-  have hlt : ∑' s, x ^ s * levelCount2 s < ∑' s, x ^ s * sigmaCount s := by
-    simp only [hControl, weight_bound]
-    rw [sourceSiegel.change_support_weight_bound, sourceSiegel.change_support_weight_bound]; exact ENNReal.mul_lt_mul_right h1x hInvSubNeTop h
-  obtain ⟨s, hs⟩ : ∃ s, levelCount2 s < sigmaCount s := by
-    by_contra hNonzero; push Not at hNonzero
-    exact hlt.not_ge (ENNReal.tsum_le_tsum fun s => mul_le_mul_right (hNonzero s) _)
-  have hfin : {c | (1:ℝ≥0∞) ≤ if level2 c ≤ s then 1 else 0}.Finite :=
+  have hlt : ∑' s, x ^ s * rowCount s < ∑' s, x ^ s * sigmaCount s := by
+    simp only [hSigmaCountDef, hLevelCountDef]
+    rw [sourceSiegel.tsum_pow_mul_count_le, sourceSiegel.tsum_pow_mul_count_le]; exact ENNReal.mul_lt_mul_right h1x hInvSubNeTop h
+  obtain ⟨s, hs⟩ : ∃ s, rowCount s < sigmaCount s := by
+    by_contra hSigmaLeLevel; push Not at hSigmaLeLevel
+    exact hlt.not_ge (ENNReal.tsum_le_tsum fun s => mul_le_mul_right (hSigmaLeLevel s) _)
+  have hfin : {c | (1:ℝ≥0∞) ≤ if rowWeight c ≤ s then 1 else 0}.Finite :=
     ENNReal.finite_const_le_of_tsum_ne_top (hs.trans_le le_top).ne one_ne_zero
-  set levelSet := hfin.toFinset with hCoordinatesDef
-  have hCs : ∀ c, c ∈ levelSet ↔ level2 c ≤ s := by
-    intro c; simp only [hCoordinatesDef, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
+  set levelSet := hfin.toFinset with hLevelSetDef
+  have hCs : ∀ c, c ∈ levelSet ↔ rowWeight c ≤ s := by
+    intro c; simp only [hLevelSetDef, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
     split_ifs with hc <;> simp [hc]
-  have hCard5 : levelCount2 s = levelSet.card := by
-    simp only [weight_bound]
+  have hCard5 : rowCount s = levelSet.card := by
+    simp only [hLevelCountDef]
     rw [tsum_eq_sum (s := levelSet)]
     · rw [Finset.sum_congr rfl (fun c hc => if_pos ((hCs c).1 hc))]; simp
     · intro c hc; rw [if_neg (fun h' => hc ((hCs c).2 h'))]
   rw [hCard5] at hs
-  simp only [hControl] at hs
+  simp only [hSigmaCountDef] at hs
   rw [ENNReal.tsum_eq_iSup_sum, lt_iSup_iff] at hs
   obtain ⟨t, ht⟩ := hs
   rw [Finset.sum_boole] at ht

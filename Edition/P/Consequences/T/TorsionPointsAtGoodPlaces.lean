@@ -37,8 +37,8 @@ private lemma valuations_small_constants_eq_one {p : ℕ} (h : w.valuation L (6 
     eq_one_of_mul_eq_one_of_le_one2 (mul_le_one' h2 h3) hp h
   have e2 := eq_one_of_mul_eq_one_of_le_one2 h2 h3 h23
   have hMulVal := eq_one_of_mul_eq_one_of_le_one2 h3 h2 (by rw [mul_comm]; exact h23)
-  have f670928 := eq_one_of_mul_eq_one_of_le_one2 hp (mul_le_one' h2 h3) (by rw [mul_comm]; exact h)
-  refine ⟨e2, hMulVal, by rw [hValSixMul, e2, hMulVal, one_mul], ?_, f670928⟩
+  have hValPOne := eq_one_of_mul_eq_one_of_le_one2 hp (mul_le_one' h2 h3) (by rw [mul_comm]; exact h)
+  refine ⟨e2, hMulVal, by rw [hValSixMul, e2, hMulVal, one_mul], ?_, hValPOne⟩
   rw [show (12 : L) = 2 * 2 * 3 by norm_num, map_mul, map_mul, e2, hMulVal, one_mul, one_mul]
 
 omit [NumberField L] in

@@ -9,7 +9,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
 
 namespace FrameGramOfTransport
@@ -67,7 +67,7 @@ theorem frame_gram_of_transport : FrameGramOfTransport := by
   obtain ⟨E, hE, hEApprox⟩ := hStepError (I := Bool) (τ := fun _ => σ) Z w (fun _ => (1 : Matrix σ σ (ResidueClosureWittVectors p)))
     (fun i => if i then a else b) fibreInterpInt hw fun _ => isFrame_one σ
   have hG := hZeta.gram E a b hE
-  set G := ∑ x, ∑ y, (a x : ℝ) * EffectiveMixedShimuraModelForm.blockMinGram σ n κ x y * b y
+  set G := ∑ x, ∑ y, (a x : ℝ) * GrowthScaleModels.blockMinGram σ n κ x y * b y
   have key : ∀ ε > 0, ε ≤ 1 → |pairing2 (ξ Z w a) (ξ Z w b) - G| ≤
       (norm2 (ξ Z w a) + norm2 (ξ Z w b)) * ε + 1 * ε * ε := by
     intro ε hε _

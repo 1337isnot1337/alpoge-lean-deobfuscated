@@ -1,6 +1,6 @@
 /- Reading edition
-Studies submodules cut out along rays, proving complementary joins, separation at distinct
-slopes, an addition inequality, and approximation by finite joins of directional cuts.
+For a RankRealization with IsGaussianRank, proves opposite-ray joins, slope separation,
+meet-sum inclusion, height scaling by exp c, and finite-join approximation.
 -/
 
 module
@@ -19,36 +19,36 @@ variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 def upperRay (ξ e : E) (y : ℝ) : E := ξ + y • e
 
-abbrev RankRealization.coordinateSubmodule {r : TaggedMatrixRank E E} (ρ : RankRealization r) (e : E) (b : ℝ) (a : Tag E) : ρ.Sub Unit :=
+abbrev RankRealization.rayCut {r : TaggedMatrixRank E E} (ρ : RankRealization r) (e : E) (b : ℝ) (a : Tag E) : ρ.Sub Unit :=
   ρ.cut2 ⟨0, 0⟩ (upperRay a.c e) a.h b
 
 namespace RankRealization
 variable {r : TaggedMatrixRank E E} (ρ : RankRealization r)
 
 private theorem cut_le_ray_sup_base (e : E) (b : ℝ) (a : Tag E) {y : ℝ} (hy : 0 ≤ y) :
-    ρ.coordinateSubmodule e b a ≤ ρ.U ⟨a.c + y • e, a.h - y * b⟩ ⊔ ρ.K ⟨0, 0⟩ :=
+    ρ.rayCut e b a ≤ ρ.U ⟨a.c + y • e, a.h - y * b⟩ ⊔ ρ.K ⟨0, 0⟩ :=
   (ρ.isGLB_ray_cut _ _ _ _).1 ⟨y, hy, rfl⟩
 
 private theorem le_cut_of_forall_ray {e : E} {b : ℝ} {a : Tag E} {X : ρ.Sub Unit}
-    (hX : ∀ y, 0 ≤ y → X ≤ ρ.U ⟨a.c + y • e, a.h - y * b⟩ ⊔ ρ.K ⟨0, 0⟩) : X ≤ ρ.coordinateSubmodule e b a :=
+    (hX : ∀ y, 0 ≤ y → X ≤ ρ.U ⟨a.c + y • e, a.h - y * b⟩ ⊔ ρ.K ⟨0, 0⟩) : X ≤ ρ.rayCut e b a :=
   (ρ.isGLB_ray_cut _ _ _ _).2 fun _ ⟨y, hy, hA⟩ => hA ▸ hX y hy
 
-private theorem base_le_cut2 (e : E) (b : ℝ) (a : Tag E) : ρ.K ⟨0, 0⟩ ≤ ρ.coordinateSubmodule e b a :=
+private theorem base_le_cut2 (e : E) (b : ℝ) (a : Tag E) : ρ.K ⟨0, 0⟩ ≤ ρ.rayCut e b a :=
   ρ.le_cut_of_forall_ray fun _ _ => le_sup_right
 
-private theorem cut_le_start_sup_base (e : E) (b : ℝ) (a : Tag E) : ρ.coordinateSubmodule e b a ≤ ρ.U a ⊔ ρ.K ⟨0, 0⟩ := by
+private theorem cut_le_start_sup_base (e : E) (b : ℝ) (a : Tag E) : ρ.rayCut e b a ≤ ρ.U a ⊔ ρ.K ⟨0, 0⟩ := by
   simpa using ρ.cut_le_ray_sup_base e b a le_rfl
 
 private theorem cut_le_unit_step_sup_base (e : E) (b : ℝ) (a : Tag E) :
-    ρ.coordinateSubmodule e b a ≤ ρ.U ⟨a.c + e, a.h - b⟩ ⊔ ρ.K ⟨0, 0⟩ := by
+    ρ.rayCut e b a ≤ ρ.U ⟨a.c + e, a.h - b⟩ ⊔ ρ.K ⟨0, 0⟩ := by
   simpa using ρ.cut_le_ray_sup_base e b a zero_le_one
 
-private theorem cut_antitone_slope (e : E) (a : Tag E) : Antitone fun b => ρ.coordinateSubmodule e b a :=
+private theorem cut_antitone_slope (e : E) (a : Tag E) : Antitone fun b => ρ.rayCut e b a :=
   fun _ _ hb => ρ.ray_cut_mono_height_antitone_slope _ _ le_rfl hb
 
-private theorem rel_cuts_ne_top (e : E) (a : Tag E) (b b' : ℝ) : ρ.M.rel (ρ.coordinateSubmodule e b a) (ρ.coordinateSubmodule e b' a) ≠ ∞ := by
+private theorem rel_cuts_ne_top (e : E) (a : Tag E) (b b' : ℝ) : ρ.M.rel (ρ.rayCut e b a) (ρ.rayCut e b' a) ≠ ∞ := by
   refine ne_top_of_le_ne_top ?_ (ρ.M.rel_mono_antitone (ρ.cut_le_start_sup_base e b a) (ρ.base_le_cut2 e b' a))
-  rw [ρ.M.rel_sup_left, ρ.rel_U_K_eq_one]
+  rw [ρ.M.rel_sup_left, ρ.rel_U_K_eq_ofReal_singletonRank]
   exact ENNReal.ofReal_ne_top
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] in
@@ -65,17 +65,17 @@ include h
 
 private theorem rel_U_K_eq_exp (ξ ζ : E) (c d : ℝ) :
     ρ.M.rel (ρ.U ⟨ξ, c⟩) (ρ.K ⟨ζ, d⟩) = ENNReal.ofReal (Real.exp (c - d + ‖ξ - ζ‖ ^ 2 / 2)) := by
-  rw [ρ.rel_U_K_eq_one, h.one_eq_exp]
+  rw [ρ.rel_U_K_eq_ofReal_singletonRank, h.singletonRank_eq_exp]
 
 private theorem controlled_approx_of_exponent_atBot {α : Type} {l : Filter α} {ξ ζ : α → E} {c d : α → ℝ}
     (hl : Tendsto (fun x => c x - d x + ‖ξ x - ζ x‖ ^ 2 / 2) l atBot) :
-    ρ.M.ControlledApprox l (fun x => ρ.U ⟨ξ x, c x⟩) fun x => ρ.K ⟨ζ x, d x⟩ := by
-  simpa only [MeasuredSystem.ControlledApprox, h.rel_U_K_eq_exp ρ, ENNReal.ofReal_zero, Function.comp_apply] using
+    ρ.M.AsymptoticallyLe l (fun x => ρ.U ⟨ξ x, c x⟩) fun x => ρ.K ⟨ζ x, d x⟩ := by
+  simpa only [MeasuredSystem.AsymptoticallyLe, h.rel_U_K_eq_exp ρ, ENNReal.ofReal_zero, Function.comp_apply] using
     ENNReal.tendsto_ofReal (Real.tendsto_exp_atBot.comp hl)
 
 private theorem approx_finite_ray_inf_of_endpoints (e : E) (b : ℝ) (a : Tag E) {x : ℝ} (hx : 0 < x) {Y : Finset ℝ}
     (hY : ∀ y ∈ Y, 0 ≤ y ∧ y ≤ x) :
-    ρ.M.ControlledApprox atTop
+    ρ.M.AsymptoticallyLe atTop
       (fun R : ℝ => (ρ.U a ⊔ ρ.K ⟨0, -R⟩) ⊓ (ρ.U ⟨a.c + x • e, a.h - x * b⟩ ⊔ ρ.K ⟨0, -R⟩))
       fun _ => Y.inf fun y => ρ.U ⟨upperRay a.c e y, a.h - y * b⟩ ⊔ ρ.K ⟨0, 0⟩ := by
   refine .finset_inf_right fun y hy => ?_
@@ -85,14 +85,14 @@ private theorem approx_finite_ray_inf_of_endpoints (e : E) (b : ℝ) (a : Tag E)
   have hh : (1 - y / x) * a.h + y / x * (a.h - x * b) = a.h - y * b := by field_simp; ring
   have hC := h.tendsto_rel_interpolation ρ a.c (a.c + x • e) a.h (a.h - x * b) hθ fun _ : Unit => ⟨0, 0⟩
   rw [hc, hh, ρ.low_unit_eq_K] at hC
-  have hK : ρ.M.ControlledApprox atTop (fun R : ℝ => ρ.K ⟨0, -R⟩) fun _ => ρ.U ⟨upperRay a.c e y, a.h - y * b⟩ ⊔ ρ.K ⟨0, 0⟩ :=
+  have hK : ρ.M.AsymptoticallyLe atTop (fun R : ℝ => ρ.K ⟨0, -R⟩) fun _ => ρ.U ⟨upperRay a.c e y, a.h - y * b⟩ ⊔ ρ.K ⟨0, 0⟩ :=
     .of_le2 ((eventually_ge_atTop 0).mono fun R hR => le_sup_of_le_right (ρ.monoRight ⟨rfl, neg_nonpos.2 hR⟩))
   refine (hK.sup_left hC).mono (.of_forall fun R => ?_) (.of_forall fun _ => le_rfl)
   rw [inf_comm _ (_ ⊔ ρ.U _), ← sup_inf_assoc_of_le _ (le_inf le_sup_right le_sup_right)]
   refine le_inf (inf_le_left.trans (sup_le ?_ le_sup_left)) le_rfl
   exact le_sup_of_le_right le_sup_left
 
-theorem coordinate_submodule_sup (e : E) (b : ℝ) (a : Tag E) : ρ.coordinateSubmodule e b a ⊔ ρ.coordinateSubmodule (-e) (-b) a = ρ.U a ⊔ ρ.K ⟨0, 0⟩ := by
+theorem ray_cut_sup_opposite (e : E) (b : ℝ) (a : Tag E) : ρ.rayCut e b a ⊔ ρ.rayCut (-e) (-b) a = ρ.U a ⊔ ρ.K ⟨0, 0⟩ := by
   refine le_antisymm (sup_le (ρ.cut_le_start_sup_base _ _ _) (ρ.cut_le_start_sup_base _ _ _))
     (sup_le (ρ.M.le_of_rel_small fun ε hε => ?_) (le_sup_of_le_left (ρ.base_le_cut2 _ _ _)))
   obtain ⟨Y, hY, hYApprox⟩ := ρ.exists_finite_inf_approx_ray_cut ⟨0, 0⟩ (upperRay a.c e) a.h b (ENNReal.half_pos hε.ne')
@@ -112,85 +112,85 @@ theorem coordinate_submodule_sup (e : E) (b : ℝ) (a : Tag E) : ρ.coordinateSu
 
 private theorem approx_cut_by_lower_slope (e : E) {b m : ℝ} (hm : m < b) (a : Tag E) {S : ℝ → ρ.Sub Unit}
     (hS : ∀ y, ρ.U ⟨a.c + y • e, a.h - y * b⟩ ≤ S y) :
-    ρ.M.ControlledApprox atTop (fun _ => ρ.coordinateSubmodule e b a) fun y => S y ⊓ ρ.K ⟨y • e, -(y * m)⟩ ⊔ ρ.K ⟨0, 0⟩ := by
-  have hK : ρ.M.ControlledApprox atTop (fun y : ℝ => ρ.U ⟨a.c + y • e, a.h - y * b⟩) fun y => ρ.K ⟨y • e, -(y * m)⟩ := by
+    ρ.M.AsymptoticallyLe atTop (fun _ => ρ.rayCut e b a) fun y => S y ⊓ ρ.K ⟨y • e, -(y * m)⟩ ⊔ ρ.K ⟨0, 0⟩ := by
+  have hK : ρ.M.AsymptoticallyLe atTop (fun y : ℝ => ρ.U ⟨a.c + y • e, a.h - y * b⟩) fun y => ρ.K ⟨y • e, -(y * m)⟩ := by
     refine h.controlled_approx_of_exponent_atBot ρ ?_
     have hTendstoBot : Tendsto (fun y : ℝ => y * (m - b) + (a.h + ‖a.c‖ ^ 2 / 2)) atTop atBot :=
       tendsto_atBot_add_const_right _ _ (tendsto_id.atTop_mul_const_of_neg (sub_neg.2 hm))
     refine hTendstoBot.congr fun y => ?_
     rw [add_sub_cancel_right]
     ring
-  exact (((MeasuredSystem.ControlledApprox.of_le2 (.of_forall hS)).inf_right hK).sup2 (.of_le2 (.of_forall fun _ => le_rfl))).mono
+  exact (((MeasuredSystem.AsymptoticallyLe.of_le2 (.of_forall hS)).inf_right hK).sup2 (.of_le2 (.of_forall fun _ => le_rfl))).mono
     ((eventually_ge_atTop 0).mono fun _ hy => ρ.cut_le_ray_sup_base e b a hy) (.of_forall fun _ => le_rfl)
 
 private theorem approx_opposite_cuts_by_base (e : E) {b m b' : ℝ} (hm : m < b) (hm' : b' < m) (a₀ : Tag E) (a : ι → Tag E)
     (a' : κ → Tag E) :
-    ρ.M.ControlledApprox atTop (fun y : ℝ => (ρ.U a₀ ⊓ ρ.K ⟨y • e, -(y * m)⟩ ⊔ univ.sup fun i => ρ.coordinateSubmodule e b (a i)) ⊓
-      univ.sup fun k => ρ.coordinateSubmodule (-e) (-b') (a' k)) fun _ => ρ.K ⟨0, 0⟩ := by
+    ρ.M.AsymptoticallyLe atTop (fun y : ℝ => (ρ.U a₀ ⊓ ρ.K ⟨y • e, -(y * m)⟩ ⊔ univ.sup fun i => ρ.rayCut e b (a i)) ⊓
+      univ.sup fun k => ρ.rayCut (-e) (-b') (a' k)) fun _ => ρ.K ⟨0, 0⟩ := by
   let s (y : ℝ) : Option (ι ⊕ κ) → Tag E := fun o => o.elim a₀
     (Sum.elim (fun i => ⟨(a i).c + y • e, (a i).h - y * b⟩) fun k => ⟨(a' k).c + y • -e, (a' k).h - y * -b'⟩)
-  have h₀ : ρ.M.ControlledApprox atTop (fun y : ℝ => ρ.U a₀ ⊓ ρ.K ⟨y • e, -(y * m)⟩)
+  have h₀ : ρ.M.AsymptoticallyLe atTop (fun y : ℝ => ρ.U a₀ ⊓ ρ.K ⟨y • e, -(y * m)⟩)
       fun y => ρ.high (s y) ⊓ ρ.K ⟨y • e, -(y * m)⟩ ⊔ ρ.K ⟨0, 0⟩ :=
     .of_le2 (.of_forall fun y => le_sup_of_le_left (inf_le_inf_right _ (ρ.U_le_high (s y) none)))
   have hP := h₀.sup_left (.finset_sup_left (s := univ) fun i _ =>
     h.approx_cut_by_lower_slope ρ e hm (a i) fun y => ρ.U_le_high (s y) (some (.inl i)))
-  have hQ := MeasuredSystem.ControlledApprox.finset_sup_left (s := univ) fun k _ =>
+  have hQ := MeasuredSystem.AsymptoticallyLe.finset_sup_left (s := univ) fun k _ =>
     h.approx_cut_by_lower_slope ρ (-e) (neg_lt_neg hm') (a' k) fun y => ρ.U_le_high (s y) (some (.inr k))
   refine (hP.inf2 hQ).trans (.of_le2 (.of_forall fun y => ?_))
   simpa only [zero_add, zero_sub, smul_neg, mul_neg, neg_neg] using h.inf_opposite_shifts_le_K ρ 0 (y • e) 0 (y * m) (s y)
 
 theorem inf_opposite_cut_sups_le_base (e : E) {b b' : ℝ} (hb : b' < b) (a : ι → Tag E) (a' : κ → Tag E) :
-    (univ.sup fun i => ρ.coordinateSubmodule e b (a i)) ⊓ (univ.sup fun k => ρ.coordinateSubmodule (-e) (-b') (a' k)) ≤ ρ.K ⟨0, 0⟩ := by
+    (univ.sup fun i => ρ.rayCut e b (a i)) ⊓ (univ.sup fun k => ρ.rayCut (-e) (-b') (a' k)) ≤ ρ.K ⟨0, 0⟩ := by
   obtain ⟨m, hm', hm⟩ := exists_between hb
   exact ρ.M.le_of_asymptotic_const ((h.approx_opposite_cuts_by_base ρ e hm hm' ⟨0, 0⟩ a a').mono
     (.of_forall fun _ => inf_le_inf_right _ le_sup_right) (.of_forall fun _ => le_rfl))
 
-theorem cut_inf_start_le_cut (e : E) (b : ℝ) (a a' : Tag E) : ρ.coordinateSubmodule e b a ⊓ (ρ.U a' ⊔ ρ.K ⟨0, 0⟩) ≤ ρ.coordinateSubmodule e b a' := by
-  refine (ρ.isGLB_ray_cut_of_smaller_slopes h.symmetry2 _ _ _ _).2 ?_
+theorem cut_inf_start_le_cut (e : E) (b : ℝ) (a a' : Tag E) : ρ.rayCut e b a ⊓ (ρ.U a' ⊔ ρ.K ⟨0, 0⟩) ≤ ρ.rayCut e b a' := by
+  refine (ρ.isGLB_ray_cut_of_smaller_slopes h.tagHomogeneous _ _ _ _).2 ?_
   rintro _ ⟨b₀, hb₀, rfl⟩
   refine ρ.M.le_of_rel_small fun ε hε => ?_
-  obtain ⟨u, v, hu, huv, hWitness, hε'⟩ :=
+  obtain ⟨u, v, hu, huv, hvb, hε'⟩ :=
     ρ.M.exists_subinterval_rel_le (ρ.cut_antitone_slope e a') hb₀ (ρ.rel_cuts_ne_top e a' b₀ b) hε
-  have hind : (ρ.coordinateSubmodule e b a ⊓ (ρ.U a' ⊔ ρ.K ⟨0, 0⟩) ⊔ ρ.coordinateSubmodule e v a') ⊓ ρ.coordinateSubmodule (-e) (-u) a' ≤ ρ.coordinateSubmodule e v a' := by
+  have hind : (ρ.rayCut e b a ⊓ (ρ.U a' ⊔ ρ.K ⟨0, 0⟩) ⊔ ρ.rayCut e v a') ⊓ ρ.rayCut (-e) (-u) a' ≤ ρ.rayCut e v a' := by
     have := h.inf_opposite_cut_sups_le_base ρ e huv ![a, a'] fun _ : Unit => a'
     simp only [univ_fin2, sup_insert, sup_singleton, univ_unique, Matrix.cons_val_zero, Matrix.cons_val_one] at this
-    exact ((inf_le_inf_right _ (sup_le_sup_right (inf_le_left.trans (ρ.cut_antitone_slope e a hWitness)) _)).trans this).trans
+    exact ((inf_le_inf_right _ (sup_le_sup_right (inf_le_left.trans (ρ.cut_antitone_slope e a hvb)) _)).trans this).trans
       (ρ.base_le_cut2 _ _ _)
   refine (ρ.M.rel_anti_right _ (ρ.cut_antitone_slope e a' (hu.trans huv.le))).trans
-    ((ρ.M.rel_le_add_of_le_sup (inf_le_right.trans (h.coordinate_submodule_sup ρ e u a').ge) (ρ.cut_antitone_slope e a' huv.le)).trans ?_)
+    ((ρ.M.rel_le_add_of_le_sup (inf_le_right.trans (h.ray_cut_sup_opposite ρ e u a').ge) (ρ.cut_antitone_slope e a' huv.le)).trans ?_)
   rwa [ρ.M.rel_eq_zero_of_le hind, add_zero]
 
 theorem inf_cuts_le_cut_add (ξ η : E) (c a b : ℝ) :
-    ρ.coordinateSubmodule ξ a ⟨0, c⟩ ⊓ ρ.coordinateSubmodule η b ⟨0, c⟩ ≤ ρ.coordinateSubmodule (ξ + η) (a + b) ⟨0, c⟩ := by
+    ρ.rayCut ξ a ⟨0, c⟩ ⊓ ρ.rayCut η b ⟨0, c⟩ ≤ ρ.rayCut (ξ + η) (a + b) ⟨0, c⟩ := by
   refine ρ.le_cut_of_forall_ray fun y hy => ?_
-  calc ρ.coordinateSubmodule ξ a ⟨0, c⟩ ⊓ ρ.coordinateSubmodule η b ⟨0, c⟩
-      ≤ ρ.coordinateSubmodule η b ⟨0, c⟩ ⊓ (ρ.U ⟨0 + y • ξ, c - y * a⟩ ⊔ ρ.K ⟨0, 0⟩) :=
+  calc ρ.rayCut ξ a ⟨0, c⟩ ⊓ ρ.rayCut η b ⟨0, c⟩
+      ≤ ρ.rayCut η b ⟨0, c⟩ ⊓ (ρ.U ⟨0 + y • ξ, c - y * a⟩ ⊔ ρ.K ⟨0, 0⟩) :=
         le_inf inf_le_right (inf_le_left.trans (ρ.cut_le_ray_sup_base ξ a ⟨0, c⟩ hy))
-    _ ≤ ρ.coordinateSubmodule η b ⟨0 + y • ξ, c - y * a⟩ := h.cut_inf_start_le_cut ρ η b _ _
+    _ ≤ ρ.rayCut η b ⟨0 + y • ξ, c - y * a⟩ := h.cut_inf_start_le_cut ρ η b _ _
     _ ≤ ρ.U ⟨0 + y • ξ + y • η, c - y * a - y * b⟩ ⊔ ρ.K ⟨0, 0⟩ := ρ.cut_le_ray_sup_base η b _ hy
     _ = _ := by rw [smul_add, mul_add, add_assoc, sub_sub]
 
 theorem tendsto_rel_higher_slope_cut (e : E) (c : ℝ) {b b' : ℝ} (hb : b < b') :
-    Tendsto (fun y : ℝ => ρ.M.rel (ρ.U ⟨0, c⟩ ⊓ ρ.K ⟨y • e, -(y * b')⟩) (ρ.coordinateSubmodule e b ⟨0, c⟩)) atTop (𝓝 0) := by
+    Tendsto (fun y : ℝ => ρ.M.rel (ρ.U ⟨0, c⟩ ⊓ ρ.K ⟨y • e, -(y * b')⟩) (ρ.rayCut e b ⟨0, c⟩)) atTop (𝓝 0) := by
   refine ENNReal.tendsto_nhds_zero.2 fun ε hε => ?_
-  obtain ⟨u, v, hu, huv, hWitness, hε'⟩ := ρ.M.exists_subinterval_rel_le (ρ.cut_antitone_slope e ⟨0, c⟩) hb
+  obtain ⟨u, v, hu, huv, hvLeEnd, hε'⟩ := ρ.M.exists_subinterval_rel_le (ρ.cut_antitone_slope e ⟨0, c⟩) hb
     (ρ.rel_cuts_ne_top e _ b b') (ENNReal.half_pos hε.ne')
   obtain ⟨m, hum, hmv⟩ := exists_between huv
   have hind := h.approx_opposite_cuts_by_base ρ e hmv hum ⟨0, c⟩ (fun _ : Unit => ⟨0, c⟩) fun _ : Unit => ⟨0, c⟩
   simp only [univ_unique, sup_singleton] at hind
   filter_upwards [ENNReal.tendsto_nhds_zero.1 hind _ (ENNReal.half_pos hε.ne'), eventually_ge_atTop 0] with y hy hy₀
   have hK : ρ.K ⟨y • e, -(y * b')⟩ ≤ ρ.K ⟨y • e, -(y * m)⟩ :=
-    ρ.monoRight ⟨rfl, neg_le_neg (mul_le_mul_of_nonneg_left (hmv.le.trans hWitness) hy₀)⟩
+    ρ.monoRight ⟨rfl, neg_le_neg (mul_le_mul_of_nonneg_left (hmv.le.trans hvLeEnd) hy₀)⟩
   refine (ρ.M.rel_mono_antitone (inf_le_inf_left _ hK) (ρ.cut_antitone_slope e _ (hu.trans huv.le))).trans
-    ((ρ.M.rel_le_add_of_le_sup ((inf_le_left.trans le_sup_left).trans (h.coordinate_submodule_sup ρ e u ⟨0, c⟩).ge)
+    ((ρ.M.rel_le_add_of_le_sup ((inf_le_left.trans le_sup_left).trans (h.ray_cut_sup_opposite ρ e u ⟨0, c⟩).ge)
       (ρ.cut_antitone_slope e _ huv.le)).trans ?_)
   exact (add_le_add hε' ((ρ.M.rel_anti_right _ (ρ.base_le_cut2 _ _ _)).trans hy)).trans_eq (ENNReal.add_halves ε)
 
-theorem rel_cut_base_scale (e : E) (b c : ℝ) : ρ.M.rel (ρ.coordinateSubmodule e b ⟨0, c⟩) (ρ.K ⟨0, 0⟩) =
-    ENNReal.ofReal (Real.exp c) * ρ.M.rel (ρ.coordinateSubmodule e b ⟨0, 0⟩) (ρ.K ⟨0, 0⟩) := by
+theorem rel_cut_base_scale (e : E) (b c : ℝ) : ρ.M.rel (ρ.rayCut e b ⟨0, c⟩) (ρ.K ⟨0, 0⟩) =
+    ENNReal.ofReal (Real.exp c) * ρ.M.rel (ρ.rayCut e b ⟨0, 0⟩) (ρ.K ⟨0, 0⟩) := by
   let up : Tag E →o Tag E := ⟨Tag.up c, fun _ _ hle => ⟨hle.1, add_le_add_left hle.2 c⟩⟩
   let ρ' := ρ.pull up OrderHom.id
-  have hCutEq : ρ'.cut2 ⟨0, 0⟩ (upperRay 0 e) 0 b = ρ.coordinateSubmodule e b ⟨0, c⟩ := by
+  have hCutEq : ρ'.cut2 ⟨0, 0⟩ (upperRay 0 e) 0 b = ρ.rayCut e b ⟨0, c⟩ := by
     have hy : ∀ y : ℝ, c - y * b = 0 - y * b + c := fun y => by ring
     have hCut := ρ.isGLB_ray_cut ⟨0, 0⟩ (upperRay 0 e) c b
     simp only [hy] at hCut
@@ -199,25 +199,25 @@ theorem rel_cut_base_scale (e : E) (b c : ℝ) : ρ.M.rel (ρ.coordinateSubmodul
     (Empty.elim : Empty → Tag E) (Empty.elim : Empty → Tag E) (0 : Matrix Unit Empty ℚ) 0 0
   simp only [span2, univ_eq_empty, sup_empty, bot_inf_eq, SubmoduleModel.Sub.map_bot2, bot_sup_eq, SubmoduleModel.Sub.pow_unit,
     RankRealization.low_unit_eq_K] at hBasic
-  have hrel := RankRealization.CorrespondingSubmodules.rel_eq_of_mem_graphClosure (c := ⟨Real.exp c, (Real.exp_pos c).le⟩)
-    (fun b a m => NNReal.eq (h.symmetry2.col b a m c)) (ρ.ray_cuts_correspond ρ' ⟨0, 0⟩ (upperRay 0 e) 0 b) hBasic
+  have hrel := RankRealization.CorrespondingSubmodules.rel_eq_mul_of_rank_eq_mul (c := ⟨Real.exp c, (Real.exp_pos c).le⟩)
+    (fun b a m => NNReal.eq (h.tagHomogeneous.col b a m c)) (ρ.ray_cuts_correspond ρ' ⟨0, 0⟩ (upperRay 0 e) 0 b) hBasic
   rw [hCutEq] at hrel
   rw [ENNReal.ofReal_eq_coe_nnreal (Real.exp_pos c).le]
   exact hrel
 
 private theorem cut_le_next_slope_sup_origin (e : E) (c b δ : ℝ) (hδ : 0 ≤ δ) :
-    ρ.coordinateSubmodule e b ⟨e, c - δ⟩ ≤ ρ.coordinateSubmodule e (b + δ) ⟨e, c - δ⟩ ⊔ ρ.coordinateSubmodule e b ⟨0, c + b⟩ := by
-  have hcell : ρ.coordinateSubmodule (-e) (-(b + δ)) ⟨e, c - δ⟩ ⊓ ρ.coordinateSubmodule e b ⟨e, c - δ⟩ ≤ ρ.coordinateSubmodule e b ⟨0, c + b⟩ := by
+    ρ.rayCut e b ⟨e, c - δ⟩ ≤ ρ.rayCut e (b + δ) ⟨e, c - δ⟩ ⊔ ρ.rayCut e b ⟨0, c + b⟩ := by
+  have hcell : ρ.rayCut (-e) (-(b + δ)) ⟨e, c - δ⟩ ⊓ ρ.rayCut e b ⟨e, c - δ⟩ ≤ ρ.rayCut e b ⟨0, c + b⟩ := by
     refine (le_inf inf_le_right (inf_le_left.trans ?_)).trans (h.cut_inf_start_le_cut ρ e b ⟨e, c - δ⟩ ⟨0, c + b⟩)
     have hh : c - δ - -(b + δ) = c + b := by ring
     simpa only [add_neg_cancel, hh] using ρ.cut_le_unit_step_sup_base (-e) (-(b + δ)) ⟨e, c - δ⟩
   refine le_trans ?_ (sup_le_sup_left hcell _)
-  rw [← sup_inf_assoc_of_le _ (ρ.cut_antitone_slope e _ (le_add_of_nonneg_right hδ)), h.coordinate_submodule_sup ρ]
+  rw [← sup_inf_assoc_of_le _ (ρ.cut_antitone_slope e _ (le_add_of_nonneg_right hδ)), h.ray_cut_sup_opposite ρ]
   exact le_inf (ρ.cut_le_start_sup_base _ _ _) le_rfl
 
 private theorem cut_le_iterated_slope_sup (e : E) (c b δ : ℝ) (hδ : 0 ≤ δ) (n : ℕ) :
-    ρ.coordinateSubmodule e b ⟨e, c - δ⟩ ≤ ρ.coordinateSubmodule e (b + n * δ) ⟨e, c - δ⟩ ⊔
-      ((range n).image fun j : ℕ => b + j * δ).sup fun t => ρ.coordinateSubmodule e t ⟨0, c + t⟩ := by
+    ρ.rayCut e b ⟨e, c - δ⟩ ≤ ρ.rayCut e (b + n * δ) ⟨e, c - δ⟩ ⊔
+      ((range n).image fun j : ℕ => b + j * δ).sup fun t => ρ.rayCut e t ⟨0, c + t⟩ := by
   induction n with
   | zero => simp
   | succ n ih =>
@@ -225,15 +225,15 @@ private theorem cut_le_iterated_slope_sup (e : E) (c b δ : ℝ) (hδ : 0 ≤ δ
     exact ih.trans (sup_le_sup_right (h.cut_le_next_slope_sup_origin ρ e c _ δ hδ) _)
 
 private theorem approx_cut_by_base_atTop (e : E) (a : Tag E) :
-    ρ.M.ControlledApprox atTop (fun b : ℝ => ρ.coordinateSubmodule e b a) fun _ => ρ.K ⟨0, 0⟩ := by
-  have hU : ρ.M.ControlledApprox atTop (fun b : ℝ => ρ.U ⟨a.c + e, a.h - b⟩) fun _ => ρ.K ⟨0, 0⟩ :=
+    ρ.M.AsymptoticallyLe atTop (fun b : ℝ => ρ.rayCut e b a) fun _ => ρ.K ⟨0, 0⟩ := by
+  have hU : ρ.M.AsymptoticallyLe atTop (fun b : ℝ => ρ.U ⟨a.c + e, a.h - b⟩) fun _ => ρ.K ⟨0, 0⟩ :=
     h.controlled_approx_of_exponent_atBot ρ (tendsto_atBot_add_const_right _ _ (tendsto_atBot_add_const_right _ _
       (tendsto_atBot_add_const_left _ _ tendsto_neg_atTop_atBot)))
   exact (hU.sup_left (.of_le2 (.of_forall fun _ => le_rfl))).mono (.of_forall fun b => ρ.cut_le_unit_step_sup_base e b a)
     (.of_forall fun _ => le_rfl)
 
 private theorem approx_U_by_lower_height (ξ : E) (c : ℝ) :
-    ρ.M.ControlledApprox (𝓝[>] 0) (fun _ => ρ.U ⟨ξ, c⟩) fun δ : ℝ => ρ.U ⟨ξ, c - δ⟩ ⊔ ρ.K ⟨0, 0⟩ := by
+    ρ.M.AsymptoticallyLe (𝓝[>] 0) (fun _ => ρ.U ⟨ξ, c⟩) fun δ : ℝ => ρ.U ⟨ξ, c - δ⟩ ⊔ ρ.K ⟨0, 0⟩ := by
   have hf : Continuous fun δ : ℝ =>
       ENNReal.ofReal (Real.exp (c - 0 + ‖ξ - 0‖ ^ 2 / 2) - Real.exp (c - δ - 0 + ‖ξ - 0‖ ^ 2 / 2)) :=
     ENNReal.continuous_ofReal.comp (by fun_prop)
@@ -246,7 +246,7 @@ private theorem approx_U_by_lower_height (ξ : E) (c : ℝ) :
   exact ρ.M.rel_mono_left le_sup_left _
 
 theorem exists_finite_cut_sup_approx (e : E) (c : ℝ) {ε : ℝ≥0∞} (hε : 0 < ε) : ∃ B : Finset ℝ,
-    ρ.M.rel (ρ.U ⟨e, c⟩) ((B.sup fun b => ρ.coordinateSubmodule e b ⟨0, c + b⟩) ⊔ ρ.K ⟨0, 0⟩) ≤ ε := by
+    ρ.M.rel (ρ.U ⟨e, c⟩) ((B.sup fun b => ρ.rayCut e b ⟨0, c + b⟩) ⊔ ρ.K ⟨0, 0⟩) ≤ ε := by
   have hEpsThird : 0 < ε / 3 := ENNReal.div_pos hε.ne' (by norm_num)
   obtain ⟨δ, hDeltaSmall, hδ⟩ :=
     ((ENNReal.tendsto_nhds_zero.1 (h.approx_U_by_lower_height ρ e c) _ hEpsThird).and eventually_mem_nhdsWithin).exists
@@ -255,10 +255,10 @@ theorem exists_finite_cut_sup_approx (e : E) (c : ℝ) {ε : ℝ≥0∞} (hε : 
     tendsto_atTop_add_const_left _ _ (tendsto_natCast_atTop_atTop.atTop_mul_const hδ)
   obtain ⟨n, hn⟩ := (hTendstoTop.eventually (ENNReal.tendsto_nhds_zero.1 (h.approx_cut_by_base_atTop ρ e ⟨e, c - δ⟩) _ hEpsThird)).exists
   refine ⟨(range n).image fun j : ℕ => -b + j * δ, ?_⟩
-  set T := ((range n).image fun j : ℕ => -b + j * δ).sup fun t => ρ.coordinateSubmodule e t ⟨0, c + t⟩
+  set T := ((range n).image fun j : ℕ => -b + j * δ).sup fun t => ρ.rayCut e t ⟨0, c + t⟩
   have hcover : ρ.U ⟨e, c - δ⟩ ⊔ ρ.K ⟨0, 0⟩ ≤
-      T ⊔ (ρ.coordinateSubmodule e (-b + n * δ) ⟨e, c - δ⟩ ⊔ ρ.coordinateSubmodule (-e) b ⟨e, c - δ⟩) := by
-    rw [← h.coordinate_submodule_sup ρ e (-b), neg_neg, ← sup_assoc, sup_comm T]
+      T ⊔ (ρ.rayCut e (-b + n * δ) ⟨e, c - δ⟩ ⊔ ρ.rayCut (-e) b ⟨e, c - δ⟩) := by
+    rw [← h.ray_cut_sup_opposite ρ e (-b), neg_neg, ← sup_assoc, sup_comm T]
     exact sup_le_sup_right (h.cut_le_iterated_slope_sup ρ e c (-b) δ (le_of_lt hδ) n) _
   have hLe := (ρ.M.rel_sup_le_add _ _ _ _).trans (add_le_add hn hb)
   rw [sup_idem] at hLe

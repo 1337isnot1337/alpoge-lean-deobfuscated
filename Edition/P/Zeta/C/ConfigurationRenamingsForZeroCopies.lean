@@ -44,7 +44,7 @@ theorem apply_eq_apply_symm_of_apply_perm (hs : ∀ (ω : Config CoordSlot) (n :
     (s ω m : ℕ) = ω (σ.symm m) :=
   (ConfigRenaming.config_val_congr (s ω) (σ.apply_symm_apply m)).symm.trans (hs ω (σ.symm m))
 
-theorem copy_zero_eq_move_of_agree {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (hx : x.Adapted2 I)
+theorem copy_zero_eq_move_of_agree {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (hx : x.AdaptedTo I)
     (hs : ∀ (ω : Config CoordSlot) (n : CoordSlot), (s ω (σ n) : ℕ) = ω n) (hσ : ∀ n ∈ I, σ n = CoordSlot.copyIndex 0 n) :
     x.copyFiltration 0 = x.move s := by
   have hUpperCompanionRel : ∀ ω : Config CoordSlot, agreeOn I (s.symm ω) (CoordSlot.upper_companion 0 ω) := fun ω =>
@@ -91,17 +91,17 @@ theorem copy_zero_eq_move_of_agree {I : Finset CoordSlot} {x : PartitionPath Coo
         exact m.2 k hImageEq19
   funext t
   by_cases ht : t ≤ 0
-  · have hY : CoordIndex.On2 (x.joinAt I t) I := by
+  · have hY : ConfigPartition.DependsOnlyOn (x.joinAt I t) I := by
       show agreeOn I ≤ x t ⊔ agreeOn I
       exact le_sup_right
     simp only [PartitionPath.copyFiltration, PartitionPath.move, if_pos ht]
-    rw [hx.neg t ht, show ∀ Y : CoordIndex CoordSlot, CoordIndex.move s Y = Setoid.comap s.symm Y from fun _ => rfl]
+    rw [hx.neg t ht, show ∀ Y : ConfigPartition CoordSlot, ConfigPartition.move s Y = Setoid.comap s.symm Y from fun _ => rfl]
     refine Setoid.ext fun ω ω' => ?_
     simp only [Setoid.inf_iff_and, Setoid.comap_rel]
     rw [← ConfigRenaming.on_iff_of_relations_eq hY (hUpperCompanionRel ω) (hUpperCompanionRel ω'), hoff, and_assoc, hCompanionRelIff]
-  · have hY : CoordIndex.On2 (x t) I := hx.pos t (not_le.1 ht)
+  · have hY : ConfigPartition.DependsOnlyOn (x t) I := hx.pos t (not_le.1 ht)
     simp only [PartitionPath.copyFiltration, PartitionPath.move, if_neg ht]
-    rw [show ∀ Y : CoordIndex CoordSlot, CoordIndex.move s Y = Setoid.comap s.symm Y from fun _ => rfl]
+    rw [show ∀ Y : ConfigPartition CoordSlot, ConfigPartition.move s Y = Setoid.comap s.symm Y from fun _ => rfl]
     refine Setoid.ext fun ω ω' => ?_
     simp only [Setoid.comap_rel]
     exact (ConfigRenaming.on_iff_of_relations_eq hY (hUpperCompanionRel ω) (hUpperCompanionRel ω')).symm

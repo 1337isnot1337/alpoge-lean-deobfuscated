@@ -50,7 +50,7 @@ variable {K : _root_.CanonicalHeights2.Ground2} {A : LangSilvermanConjecture.Ari
 def toM (ω : LangSilvermanConjecture.Arithmetic.AbelianHeights.TopFormModel K A.functionField A.dim) :
     _root_.ArithmeticCore.AbelianHeights2.ImportedTopFormModel K (toA A).functionField2 (toA A).dim where
   ring := ω.ring
-  toAlgebra2 := ω.ring_fg
+  ringFinitelyGenerated := ω.ring_fg
   isFractionRing := ω.isFractionRing
   coord := ω.coord
   isTranscendenceBasis := ω.isTranscendenceBasis
@@ -60,7 +60,7 @@ def toM (ω : LangSilvermanConjecture.Arithmetic.AbelianHeights.TopFormModel K A
 def ofM (ω : _root_.ArithmeticCore.AbelianHeights2.ImportedTopFormModel K (toA A).functionField2 (toA A).dim) :
     LangSilvermanConjecture.Arithmetic.AbelianHeights.TopFormModel K A.functionField A.dim where
   ring := ω.ring
-  ring_fg := ω.toAlgebra2
+  ring_fg := ω.ringFinitelyGenerated
   isFractionRing := ω.isFractionRing
   coord := ω.coord
   isTranscendenceBasis := ω.isTranscendenceBasis
@@ -72,7 +72,7 @@ def toN (𝒩 : LangSilvermanConjecture.Arithmetic.AbelianHeights.Neron.SmoothMo
   hom := 𝒩.hom
   smooth := 𝒩.smooth
   separated := 𝒩.separated
-  algInst2 := 𝒩.quasiCompact
+  homQuasiCompact := 𝒩.quasiCompact
   generic2 := 𝒩.generic
   isPullback := 𝒩.isPullback
 
@@ -81,7 +81,7 @@ def ofN (𝒩 : _root_.ArithmeticCore.AbelianHeights2.Neron2.ImportedSmoothModel
   hom := 𝒩.hom
   smooth := 𝒩.smooth
   separated := 𝒩.separated
-  quasiCompact := 𝒩.algInst2
+  quasiCompact := 𝒩.homQuasiCompact
   generic := 𝒩.generic2
   isPullback := 𝒩.isPullback
 
@@ -133,7 +133,7 @@ theorem overGroundIffImported : LangSilvermanConjecture.CanonicalHeights.Polynom
         fun r P hl hP => (overIffImported A _).2 ((h K (toA A) m (toE c) hd).2.2 r P hl hP)⟩⟩
 
 set_option maxHeartbeats 1000000 in
-theorem heightGapIffImported : LangSilvermanConjecture.CanonicalHeights.PolynomialBounds.HeightGap ↔ _root_.CanonicalHeights2.Poly.DegreeBalance :=
+theorem heightGapIffImported : LangSilvermanConjecture.CanonicalHeights.PolynomialBounds.HeightGap ↔ _root_.CanonicalHeights2.Poly.HeightGapAndSubgroupCount :=
   ⟨fun h K _ A m c => h K (ofA A) m (ofE (A := ofA A) c), fun h K _ A m c => h K (toA A) m (toE c)⟩
 
 theorem iff : LangSilvermanConjecture.Statement ↔

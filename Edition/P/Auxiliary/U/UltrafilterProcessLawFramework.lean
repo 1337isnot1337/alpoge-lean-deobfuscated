@@ -13,7 +13,7 @@ public import P.Analytic.S.SevenModuleAggregateImport
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 export AuxiliaryTheory.PrimeCoordinates (SampleDomain pairConsistencyIndicator Loc prob Uniform2 Indep rename2)
 abbrev finiteRenamingGroup := AuxiliaryTheory.finiteRenamingGroup CoordSlot
@@ -132,4 +132,4 @@ def DisjointCoordinateStabilizers {ι : Type} (H : ι → Set ProjectiveVarietie
     ∀ a, H a = {h | ∀ i ω, ∀ m ∈ I a i, ((g i)⁻¹ * h i * g i : finiteRenamingGroup).1 ω m = ω m}
 end GrowthScale
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

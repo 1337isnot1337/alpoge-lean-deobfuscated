@@ -12,7 +12,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 
 abbrev IntegerObservable := SampleDomain → ℤ
 variable {σ τ : Type} [Fintype σ] [Fintype τ]

@@ -82,11 +82,11 @@ def SplitOrbitInclusion : Prop := ∀ g r (T : CoordinateFamily (g + r)) 𝔨 B 
   Siegel2.scheme_bound_of_auxiliary_inputs 𝔨 (tau2 T) ⊆ Siegel2.scheme_bound_of_auxiliary_inputs (Siegel2.partner (tau2 T)) (tau2 T) → MixedShimura2.scheme_bound_of_auxiliary_inputs (mk false 𝔨 B L) T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (MixedShimura2.partner T) T
 def HeightElimination : Prop := ∀ g r, ∃ c : ℕ, ∀ X : ℝ, ∀ T ∈ siegelBlockMatrices g r, isSpecialUpTo X T → ∃ (g₀ g₁ Y : ℕ) (h : g = g₀ + g₁), 0 < g₁ ∧
   (Y : ℝ) ≤ (X + 2) ^ c ∧ hasBoundedProductDecomposition Y (h ▸ T : CoordinateFamily ((g₀ + g₁) + r))
-def LevelFieldTorsionCompatibility : Prop := ∀ g, FrobeniusData fun M => ∀ r (T : CoordinateFamily (g + r)) k σ, isDefinedAtLevel M T k → MixedArithmeticBounds.IsTrivialOn k σ → ∃ u, GaloisThetaTransport2 σ T T u
-def TransformDegreeHeightBound : Prop := ∀ g, FrobeniusData fun M => ∀ r, ∃ c : ℕ, ∀ (T : CoordinateFamily (g + r)) k α D, isDefinedAtLevel M T k → IsLowFixingSymplectic α → Lower2 D α → ∃ k', k ≤ k' ∧
+def LevelFieldTorsionCompatibility : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r (T : CoordinateFamily (g + r)) k σ, isDefinedAtLevel M T k → MixedArithmeticBounds.IsTrivialOn k σ → ∃ u, GaloisThetaTransport2 σ T T u
+def TransformDegreeHeightBound : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r, ∃ c : ℕ, ∀ (T : CoordinateFamily (g + r)) k α D, isDefinedAtLevel M T k → IsLowFixingSymplectic α → Lower2 D α → ∃ k', k ≤ k' ∧
   Module.finrank ℚ k' ≤ Module.finrank ℚ k * (D + 2) ^ c ∧ isDefinedAtLevel M (rationalSymplecticAction α T) k' ∧
     projectiveHeight (co M (rationalSymplecticAction α T)) ≤ (D + 2) ^ c * (projectiveHeight (co M T) + 1)
-def ProductDescentDegreeHeightBound : Prop := ∀ g₁, FrobeniusData fun M => ∀ g₀ r, ∃ c : ℕ, ∀ T₀ ∈ siegelBlockMatrices g₀ r, ∀ T₁ ∈ siegelBlockMatrices g₁ r, ∀ k (Y : ℕ) 𝔨 B L,
+def ProductDescentDegreeHeightBound : Prop := ∀ g₁, EventuallyOnPositiveMultiples fun M => ∀ g₀ r, ∃ c : ℕ, ∀ T₀ ∈ siegelBlockMatrices g₀ r, ∀ T₁ ∈ siegelBlockMatrices g₁ r, ∀ k (Y : ℕ) 𝔨 B L,
   isDefinedAtLevel M (diagonalPullProduct T₀ T₁) k → isBoundedSplitData Y 𝔨 B L → Siegel2.IsAdmissibleExtension 𝔨 (tau2 T₁) → lowerUnit T₁ ∈ baseChangeSubmodule ℝ B → ∃ (S : CoordinateFamily r) (k' : ComplexSubfield), S.IsSymm ∧
     hSignSq T₁ - S ∈ baseChangeSubmodule ℂ L ∧ k ≤ k' ∧ Module.finrank ℚ k' ≤ Module.finrank ℚ k * (Y + 2) ^ c ∧ isDefinedAtLevel M (T₀ + idempotent_combination_mul g₀ S) k' ∧
     projectiveHeight (co M (T₀ + idempotent_combination_mul g₀ S)) ≤ (Y + 2) ^ c * (projectiveHeight (co M (diagonalPullProduct T₀ T₁)) + 1)

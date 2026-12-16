@@ -100,7 +100,7 @@ lemma eq {J : Type} [Fintype J] (a b : J → ι) :
     IsBoundedCubeFunction D j (card J * 2 ^ l) fun x : ι → LatticeExpression l => indicator2 (∀ c, x (a c) = x (b c)) := by
   refine ⟨hasSizeBound.mono (indicator_forall fun c => indicator_forall fun p : BinaryVector l => atom_relation (f := fun y => y (a c, p)) (g := fun y => y (b c, p)) (k := fun y => y (a c, p))
       ⟨_, id, fun _ => rfl⟩ ⟨_, id, fun _ => rfl⟩ ⟨_, id, fun _ => rfl⟩ fun u v _ => u = v) (by simp)
-      fun y => bool_indicator_congr (by simp [funext_iff]), fun x => ⟨IsSign.f670928 (by solve_witt_identities), (norm_indicator_le_one _).trans (one_le_pow₀ one_le_two)⟩⟩
+      fun y => bool_indicator_congr (by simp [funext_iff]), fun x => ⟨IsSign.varsInRange (by solve_witt_identities), (norm_indicator_le_one _).trans (one_le_pow₀ one_le_two)⟩⟩
 
 end IsBoundedCubeFunction
 

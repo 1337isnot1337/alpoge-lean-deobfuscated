@@ -55,10 +55,10 @@ def powerBase (n : Type) [Fintype n] (U : M.Sub Unit) : (M.power2 n).Sub Unit :=
 
 theorem flat_powerBase_pow (U : M.Sub Unit) : flat ((powerBase n U).pow ι) = U.pow (ι × n) := by
   refine Sub.ext fun x => mem_flat.trans <|
-      (Sub.mem_step_iff_fixed (M := M.power2 n) (x := fun i k => x (i, k))).trans ?_
-  refine (forall_congr' fun i => (mem_flat_symm (B := U.pow (Unit × n))).trans Sub.mem_step_iff_fixed).trans ?_
+      (Sub.mem_pow (M := M.power2 n) (x := fun i k => x (i, k))).trans ?_
+  refine (forall_congr' fun i => (mem_flat_symm (B := U.pow (Unit × n))).trans Sub.mem_pow).trans ?_
   exact Iff.trans ⟨fun h (p : ι × n) => h p.1 ((), p.2), fun h i (p : Unit × n) => h (i, p.2)⟩
-      Sub.mem_step_iff_fixed.symm
+      Sub.mem_pow.symm
 
 theorem flat_blockSum (A : (M.power2 n).Sub ι) (B : (M.power2 n).Sub κ) :
     flat (A.blockSum B) = ((flat A).blockSum (flat B)).comap2
@@ -122,14 +122,14 @@ def powerRel {ι : Type} [Fintype ι] (A B : (N.toSubmoduleModel.power2 n).Sub �
 omit [Nonempty n] in
 theorem powerRel_isMeasuredSystem : IsMeasuredSystem (N.toSubmoduleModel.power2 n) (powerRel N n) where
   rel_eq_zero_of_le h := by rw [powerRel, N.rel_eq_zero_of_le (flat.monotone h), ENNReal.zero_div]
-  rel_refl A B := by rw [powerRel, powerRel, OrderIso.map_inf, N.rel_refl]
+  rel_inf_right A B := by rw [powerRel, powerRel, OrderIso.map_inf, N.rel_inf_right]
   rel_add h h' := by
     rw [powerRel, powerRel, powerRel, N.rel_add (flat.monotone h) (flat.monotone h'),
         ENNReal.add_div]
   rel_map t A B := by rw [powerRel, powerRel, OrderIso.map_sup, flat_map, flat_comap, N.rel_map]
 
 def StrictMeasuredSystem.power2 : StrictMeasuredSystem.{0} ℤ where
-  toMeasuredSystem := MeasuredSystem.of_dist_le2 (N.toSubmoduleModel.power2 n) (powerRel N n) (powerRel_isMeasuredSystem N n)
+  toMeasuredSystem := MeasuredSystem.ofIsMeasuredSystem (N.toSubmoduleModel.power2 n) (powerRel N n) (powerRel_isMeasuredSystem N n)
   strict h := flat.le_iff_le.1 (N.strict (div_card_eq_zero_iff.1 h))
   complete :=
     { up := fun A mono fin => by
@@ -170,7 +170,7 @@ theorem MeasuredLattice.shift_comap_equiv (s : ℝ) (e : κ ≃ ι) (X : N.L κ)
     (N.shift s ι ⟨_, MeasuredLattice.comap_equiv_mem N e X.2⟩).1 =
         (N.shift s κ X).1.comap2 (selectionMatrix ℤ e) := by
   classical
-  exact (N.restrict3 s _ _ (selection_symm_mul_selection e) X).2
+  exact (N.shift_map_comap s _ _ (selection_symm_mul_selection e) X).2
 
 theorem MeasuredLattice.shift_val_congr (s : ℝ) {X Y : N.toSubmoduleModel.Sub ι} (h : X = Y) (hX : X ∈ N.L ι)
     (hY : Y ∈ N.L ι) :
@@ -228,7 +228,7 @@ variable (N n) {ι κ : Type} [Fintype ι] [Fintype κ]
 omit [DecidableEq n] [Nonempty n] in
 theorem powerBase_pow_mem (ι : Type) [Fintype ι] : (powerBase n N.o).pow ι ∈ powerSublattice2 N n ι := by
   rw [mem_powerSublattice_iff2, flat_power_lattice_base]
-  exact N.base_mem_closed _
+  exact N.base_pow_mem _
 
 omit [DecidableEq n] in
 theorem powerRel_base_ne_top (A : (N.toSubmoduleModel.power2 n).Sub ι) (hA : A ∈ powerSublattice2 N n ι) :
@@ -241,13 +241,13 @@ omit [DecidableEq n] [Nonempty n] in
 theorem power_inf_comap_mem (t : Matrix κ ι ℤ) (A : (N.toSubmoduleModel.power2 n).Sub ι) (hA : A ∈ powerSublattice2 N n ι)
     (B : (N.toSubmoduleModel.power2 n).Sub κ) (hB : B ∈ powerSublattice2 N n κ) : A ⊓ B.comap2 t ∈ powerSublattice2 N n ι := by
   rw [mem_powerSublattice_iff2, OrderIso.map_inf, flat_comap]
-  exact N.inf_comap_int_mem _ _ hA _ hB
+  exact N.inf_comap_mem _ _ hA _ hB
 
 omit [DecidableEq n] [Nonempty n] in
 theorem power_map_sup_mem (t : Matrix κ ι ℤ) (A : (N.toSubmoduleModel.power2 n).Sub ι) (hA : A ∈ powerSublattice2 N n ι)
     (B : (N.toSubmoduleModel.power2 n).Sub κ) (hB : B ∈ powerSublattice2 N n κ) : A.map t ⊔ B ∈ powerSublattice2 N n κ := by
   rw [mem_powerSublattice_iff2, OrderIso.map_sup, flat_map]
-  exact N.map3 _ _ hA _ hB
+  exact N.map_sup_mem _ _ hA _ hB
 
 omit [Nonempty n] in
 theorem power_map_comap_mem_of_mul_eq_one [DecidableEq κ] (t : Matrix κ ι ℤ) (s : Matrix ι κ ℤ) (h : t * s = 1) :
@@ -264,7 +264,7 @@ theorem power_blockSum_mem (A : (N.toSubmoduleModel.power2 n).Sub ι) (hA : A �
     (B : (N.toSubmoduleModel.power2 n).Sub κ)
     (hB : B ∈ powerSublattice2 N n κ) : A.blockSum B ∈ powerSublattice2 N n (ι ⊕ κ) := by
   rw [mem_powerSublattice_iff2, flat_blockSum]
-  exact MeasuredLattice.comap_equiv_mem N _ (N.isClosed2 _ hA _ hB)
+  exact MeasuredLattice.comap_equiv_mem N _ (N.blockSum_mem _ hA _ hB)
 
 omit [DecidableEq n] in
 theorem powerSublattice_closed (A : ℕ → (N.toSubmoduleModel.power2 n).Sub ι) (B : (N.toSubmoduleModel.power2 n).Sub ι)
@@ -284,7 +284,7 @@ omit [DecidableEq n] [Nonempty n] in
 theorem powerShift_preserves_rel (s : ℝ) (ι : Type) [Fintype ι] (A B : powerSublattice2 N n ι) :
     powerRel N.toStrictMeasuredSystem n (powerShift2 N n s ι A).1 (powerShift2 N n s ι B).1 =
         powerRel N.toStrictMeasuredSystem n A.1 B.1 := by
-  rw [powerRel, powerRel, flat_powerShift2, flat_powerShift2, N.shift5]
+  rw [powerRel, powerRel, flat_powerShift2, flat_powerShift2, N.rel_shift]
 
 omit [DecidableEq n] in
 theorem powerShift_base_of_nonneg (s : ℝ) (ι : Type) [Fintype ι] (hs : 0 ≤ s) :
@@ -292,12 +292,12 @@ theorem powerShift_base_of_nonneg (s : ℝ) (ι : Type) [Fintype ι] (hs : 0 ≤
       powerRel N.toStrictMeasuredSystem n (powerShift2 N n s ι ⟨_, powerBase_pow_mem N n ι⟩).1 ((powerBase n N.o).pow ι) =
         ENNReal.ofReal (s * Fintype.card ι) := by
   have e : (N.shift s (ι × n) ⟨flat ((powerBase n N.o).pow ι), powerBase_pow_mem N n ι⟩).1 =
-      (N.shift s (ι × n) ⟨N.o.pow (ι × n), N.base_mem_closed (ι × n)⟩).1 :=
+      (N.shift s (ι × n) ⟨N.o.pow (ι × n), N.base_pow_mem (ι × n)⟩).1 :=
           MeasuredLattice.shift_val_congr N s (flat_power_lattice_base ι) _ _
   refine ⟨flat.le_iff_le.1 ?_, ?_⟩
   · rw [flat_powerShift2, e, flat_power_lattice_base]
-    exact (N.shift_closed s (ι × n) hs).1
-  · rw [powerRel, flat_powerShift2, e, flat_power_lattice_base, (N.shift_closed s (ι × n) hs).2, Fintype.card_prod,
+    exact (N.shift_base_nonneg s (ι × n) hs).1
+  · rw [powerRel, flat_powerShift2, e, flat_power_lattice_base, (N.shift_base_nonneg s (ι × n) hs).2, Fintype.card_prod,
         Nat.cast_mul,
       ← mul_assoc, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_natCast,
       ENNReal.mul_div_cancel_right card_cast_ne_zero3 card_cast_ne_top]
@@ -308,8 +308,8 @@ theorem powerShift_map_sup (s : ℝ) (t : Matrix κ ι ℤ) (A : powerSublattice
       (powerShift2 N n s ι A).1.map t ⊔ (powerShift2 N n s κ B).1 := flat.injective <| by
   rw [flat_powerShift2]
   refine (MeasuredLattice.shift_val_congr N s (by rw [OrderIso.map_sup, flat_map]) _
-    (N.map3 (powerMatrix n t) _ A.2 _ B.2)).trans
-    ((N.shift_mul s (powerMatrix n t) ⟨flat A.1, A.2⟩ ⟨flat B.1, B.2⟩).trans ?_)
+    (N.map_sup_mem (powerMatrix n t) _ A.2 _ B.2)).trans
+    ((N.shift_preserves_map_sup s (powerMatrix n t) ⟨flat A.1, A.2⟩ ⟨flat B.1, B.2⟩).trans ?_)
   rw [OrderIso.map_sup, flat_map, flat_powerShift2, flat_powerShift2]
 
 omit [DecidableEq n] [Nonempty n] in
@@ -318,8 +318,8 @@ theorem powerShift_inf_comap (s : ℝ) (t : Matrix κ ι ℤ) (A : powerSublatti
       (powerShift2 N n s ι A).1 ⊓ (powerShift2 N n s κ B).1.comap2 t := flat.injective <| by
   rw [flat_powerShift2]
   refine (MeasuredLattice.shift_val_congr N s (by rw [OrderIso.map_inf, flat_comap]) _
-    (N.inf_comap_int_mem (powerMatrix n t) _ A.2 _ B.2)).trans
-    ((N.mul2 s (powerMatrix n t) ⟨flat A.1, A.2⟩ ⟨flat B.1, B.2⟩).trans ?_)
+    (N.inf_comap_mem (powerMatrix n t) _ A.2 _ B.2)).trans
+    ((N.latticeShift_inf_comap s (powerMatrix n t) ⟨flat A.1, A.2⟩ ⟨flat B.1, B.2⟩).trans ?_)
   rw [OrderIso.map_inf, flat_comap, flat_powerShift2, flat_powerShift2]
 
 omit [Nonempty n] in
@@ -334,11 +334,11 @@ theorem powerShift_map_comap_of_mul_eq_one (r : ℝ) [DecidableEq κ] (t : Matri
   refine ⟨flat.injective ?_, flat.injective ?_⟩
   · rw [flat_powerShift2]
     refine (MeasuredLattice.shift_val_congr N r (flat_map t A.1) _ ((N.map_mem' _ _ h').1 _ A.2)).trans
-      ((N.restrict3 r _ _ h' ⟨flat A.1, A.2⟩).1.trans ?_)
+      ((N.shift_map_comap r _ _ h' ⟨flat A.1, A.2⟩).1.trans ?_)
     rw [flat_map, flat_powerShift2]
   · rw [flat_powerShift2]
     refine (MeasuredLattice.shift_val_congr N r (flat_comap s A.1) _ ((N.map_mem' _ _ h').2 _ A.2)).trans
-      ((N.restrict3 r _ _ h' ⟨flat A.1, A.2⟩).2.trans ?_)
+      ((N.shift_map_comap r _ _ h' ⟨flat A.1, A.2⟩).2.trans ?_)
     rw [flat_comap, flat_powerShift2]
 
 omit [DecidableEq n] [Nonempty n] in
@@ -347,30 +347,30 @@ theorem powerShift_blockSum (r : ℝ) (A : powerSublattice2 N n ι) (B : powerSu
       (powerShift2 N n r ι A).1.blockSum (powerShift2 N n r κ B).1 := flat.injective <| by
   rw [flat_powerShift2]
   refine (MeasuredLattice.shift_val_congr N r (flat_blockSum A.1 B.1) _
-    (MeasuredLattice.comap_equiv_mem N _ (N.isClosed2 (flat A.1) A.2 (flat B.1) B.2))).trans
+    (MeasuredLattice.comap_equiv_mem N _ (N.blockSum_mem (flat A.1) A.2 (flat B.1) B.2))).trans
     ((MeasuredLattice.shift_comap_equiv N r (Equiv.sumProdDistrib ι κ n).symm
-      ⟨_, N.isClosed2 (flat A.1) A.2 (flat B.1) B.2⟩).trans ?_)
-  rw [N.prod2 r ⟨flat A.1, A.2⟩ ⟨flat B.1, B.2⟩, flat_blockSum, flat_powerShift2, flat_powerShift2]
+      ⟨_, N.blockSum_mem (flat A.1) A.2 (flat B.1) B.2⟩).trans ?_)
+  rw [N.latticeShift_blockSum r ⟨flat A.1, A.2⟩ ⟨flat B.1, B.2⟩, flat_blockSum, flat_powerShift2, flat_powerShift2]
 
 def MeasuredLattice.power2 : MeasuredLattice.{0} ℤ where
   toStrictMeasuredSystem := StrictMeasuredSystem.power2 N.toStrictMeasuredSystem n
   o := powerBase n N.o
   L := powerSublattice2 N n
-  base_mem_closed := powerBase_pow_mem N n
+  base_pow_mem := powerBase_pow_mem N n
   fin := powerRel_base_ne_top N n
-  inf_comap_int_mem := power_inf_comap_mem N n
-  map3 := power_map_sup_mem N n
+  inf_comap_mem := power_inf_comap_mem N n
+  map_sup_mem := power_map_sup_mem N n
   map_mem' := power_map_comap_mem_of_mul_eq_one N n
-  isClosed2 := power_blockSum_mem N n
+  blockSum_mem := power_blockSum_mem N n
   closed := powerSublattice_closed N n
   shift := powerShift2 N n
   shift_add := powerShift_add N n
-  shift5 := powerShift_preserves_rel N n
-  shift_closed := powerShift_base_of_nonneg N n
-  shift_mul := fun s {_ _} [_] [_] t A B => powerShift_map_sup N n s t A B
-  mul2 := fun s {_ _} [_] [_] t A B => powerShift_inf_comap N n s t A B
-  restrict3 := fun r {_ _} [_] [_] [_] t s h A => powerShift_map_comap_of_mul_eq_one N n r t s h A
-  prod2 := fun r {_ _} [_] [_] A B => powerShift_blockSum N n r A B
+  rel_shift := powerShift_preserves_rel N n
+  shift_base_nonneg := powerShift_base_of_nonneg N n
+  shift_preserves_map_sup := fun s {_ _} [_] [_] t A B => powerShift_map_sup N n s t A B
+  latticeShift_inf_comap := fun s {_ _} [_] [_] t A B => powerShift_inf_comap N n s t A B
+  shift_map_comap := fun r {_ _} [_] [_] [_] t s h A => powerShift_map_comap_of_mul_eq_one N n r t s h A
+  latticeShift_blockSum := fun r {_ _} [_] [_] A B => powerShift_blockSum N n r A B
 
 end MeasuredLattice
 

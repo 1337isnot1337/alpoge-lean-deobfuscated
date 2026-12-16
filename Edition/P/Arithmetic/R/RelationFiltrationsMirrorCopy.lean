@@ -42,7 +42,7 @@ theorem constant_mem_weight_at_most {ω : ι → ℝ} {γ : ℝ} (r : K) (hγ : 
   mem_weightAtMost_iff.2 fun a ha => by rw [eq_zero_of_mem_constant_support ha, indexWeight_zero2]; exact hγ
 
 theorem C_mem_weightAtLeast {ω : ι → ℝ} {γ : ℝ} (r : K) (hγ : γ ≤ 0) : (C r : CoordPolynomial K dep) ∈ weightAtLeast p dep K ω γ :=
-  mem_weightedDegGeOne.2 fun a ha => by rw [eq_zero_of_mem_constant_support ha, indexWeight_zero2]; exact hγ
+  mem_weightAtLeast_iff.2 fun a ha => by rw [eq_zero_of_mem_constant_support ha, indexWeight_zero2]; exact hγ
 
 theorem one_mem_weight_at_most8 {ω : ι → ℝ} {γ : ℝ} (hγ : 0 ≤ γ) : (1 : CoordPolynomial K dep) ∈ weightAtMost p dep K ω γ := by
   rw [← C_1]; exact constant_mem_weight_at_most 1 hγ
@@ -58,7 +58,7 @@ theorem variable_mem_weight_at_most2 [Nontrivial K] {γ : ℝ} (v : CoordIndex d
 
 theorem coord_variable_weight_ge [Nontrivial K] {γ : ℝ} (v : CoordIndex dep) (h : γ ≤ coordWeight p v) :
     (X v : CoordPolynomial K dep) ∈ weightAtLeast p dep K 1 γ :=
-  mem_weightedDegGeOne.2 fun a ha => by
+  mem_weightAtLeast_iff.2 fun a ha => by
     rw [support_X, Finset.mem_singleton] at ha
     rw [ha, index_weight_single_one4]; exact h
 
@@ -66,7 +66,7 @@ theorem weight_at_most_mono31 {ω : ι → ℝ} {γ γ' : ℝ} (h : γ ≤ γ') 
   fun _ hQ => mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hQ a ha).trans h
 
 theorem weight_at_least_antitone {ω : ι → ℝ} {γ γ' : ℝ} (h : γ' ≤ γ) : weightAtLeast p dep K ω γ ≤ weightAtLeast p dep K ω γ' :=
-  fun _ hQ => mem_weightedDegGeOne.2 fun a ha => h.trans (mem_weightedDegGeOne.1 hQ a ha)
+  fun _ hQ => mem_weightAtLeast_iff.2 fun a ha => h.trans (mem_weightAtLeast_iff.1 hQ a ha)
 
 end degrees
 
@@ -408,7 +408,7 @@ theorem witt_eval_coeff_weight_bound {m : ℕ} (hm : m < n) (P : MvPolynomial ι
         (constantWittVariables2 p K n ι) P) := by
   induction P using MvPolynomial.induction_on with
   | C a =>
-    simp only [evalWittPolynomial, eval₂Hom_C, sub_self]; exact WittAuxiliary.HasWittDegreeBound.topPath
+    simp only [evalWittPolynomial, eval₂Hom_C, sub_self]; exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
   | add P Q hP hQ => rw [map_add, map_add, add_sub_add_comm]; exact hP.add hQ
   | mul_X P l hP =>
     have e : evalWittPolynomial p K (translatedWittVariables2 p K n ι) (P * X l) - evalWittPolynomial p K (constantWittVariables2 p K n ι) (P * X l) =
@@ -540,7 +540,7 @@ theorem witt_coordinate_degree_bound : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [
       rw [smul_monomial, smul_eq_mul, mul_one]
     rw [e, map_smul, smul_mul_assoc, map_smul]
     exact Submodule.smul_mem _ _ (D_monomial_mul_mem_relationEvalSubmodule F c k t b hF I a
-      (mem_weightedDegGeOne.1 (Submodule.mem_inf.1 hQ).1 a ha) (mem_weightAtMost_iff.1 (Submodule.mem_inf.1 hQ).2 a ha) hy)
+      (mem_weightAtLeast_iff.1 (Submodule.mem_inf.1 hQ).1 a ha) (mem_weightAtMost_iff.1 (Submodule.mem_inf.1 hQ).2 a ha) hy)
   · rw [map_add]; exact add_mem hx hy
 
 end ArithmeticCore.UniformSelection.IsSplitGadget

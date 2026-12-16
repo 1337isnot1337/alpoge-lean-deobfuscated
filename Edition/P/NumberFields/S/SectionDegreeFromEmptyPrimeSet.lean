@@ -26,8 +26,8 @@ theorem section_degree_bound_of_empty_primes (indicatorWeight : Lengths.SectionD
   intro A k E e he hR
   have h := indicatorWeight A E e ∅ hR he
   rw [Finset.sum_empty] at h
-  have hL := SectionDegreeLowerBound.log_two_mul_height_radius_nonneg E.H E.degree2 hR
-  have hsq : 0 ≤ (E.degree2 : ℝ) ^ 2 := sq_nonneg _
+  have hL := SectionDegreeLowerBound.log_two_mul_height_radius_nonneg E.H E.totalRadius hR
+  have hsq : 0 ≤ (E.totalRadius : ℝ) ^ 2 := sq_nonneg _
   nlinarith [mul_nonneg hsq hL]
 
 end ArithmeticCore.NumberFields.BoxEstimates.Inputs3

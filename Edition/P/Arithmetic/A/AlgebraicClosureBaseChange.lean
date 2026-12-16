@@ -110,7 +110,7 @@ theorem transcendenceBasis_algClosure {g : ℕ} {P : Pair} {T : Fin P.n → Fin 
     intro z _
     have hle : IntermediateField.adjoin ℚ (Set.range P.x) ≤ (algebraicClosure F P.K).restrictScalars ℚ :=
       IntermediateField.adjoin_le_iff.2 (Set.range_subset_iff.2 fun b => mem_algebraicClosure_iff.2 (hF b))
-    exact hle (P.auxProof ▸ IntermediateField.mem_top)
+    exact hle (P.coordinatesGenerateField ▸ IntermediateField.mem_top)
   have : Algebra.IsAlgebraic F P.K := (algebraicClosure.eq_top_iff F P.K).1 htop
   have : Algebra.IsAlgebraic (Algebra.adjoin ℚ (Set.range (P.x ∘ T))) P.K :=
     IntermediateField.isAlgebraic_adjoin_iff_top.1 this
@@ -119,7 +119,7 @@ theorem transcendenceBasis_algClosure {g : ℕ} {P : Pair} {T : Fin P.n → Fin 
 theorem gen_algClosure_eq_map_top (P : Pair) :
     gen (algebraMap P.K (AlgebraicClosure P.K) ∘ P.x) =
       (⊤ : IntermediateField ℚ P.K).map (IsScalarTower.toAlgHom ℚ P.K (AlgebraicClosure P.K)) := by
-  rw [← P.auxProof, IntermediateField.adjoin_map, ← Set.range_comp]
+  rw [← P.coordinatesGenerateField, IntermediateField.adjoin_map, ← Set.range_comp]
   rfl
 
 theorem exists_preimage_of_mem_gen (P : Pair) {z : AlgebraicClosure P.K}

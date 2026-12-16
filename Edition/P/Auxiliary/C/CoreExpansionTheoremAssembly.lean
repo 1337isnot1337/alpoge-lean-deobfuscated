@@ -95,8 +95,8 @@ private lemma encoding_of_state {l D₀ degree15 z k k' km σ₁ extraDepth nR N
   have hz2 : z ^ 2 ≤ 2 ^ (a * I) := by omega
   have he : ∀ κ x, VarsInRange 0 (P.i₀ + k) (V κ x) := fun κ x => by
     rw [hV]
-    exact VarsInRange.sum2 fun a _ => (VarsInRange.abelianProd fun v _ => (IsSign.indicator2 _).f670928.mul
-      (VarsInRange.abelianProd fun j _ => (show IsBoundedGenerator 𝓜 D₀ degree15 _ _ _ from hBound27 v j κ).2.1 _)).mul (IsSign.indicator2 _).f670928
+    exact VarsInRange.sum2 fun a _ => (VarsInRange.abelianProd fun v _ => (IsSign.indicator2 _).varsInRange.mul
+      (VarsInRange.abelianProd fun j _ => (show IsBoundedGenerator 𝓜 D₀ degree15 _ _ _ from hBound27 v j κ).2.1 _)).mul (IsSign.indicator2 _).varsInRange
   refine ⟨R, X, Λ ⊕ D × Bool × Fin z, C ⊕ D × Bool × Fin z, D × X × Fin z, inferInstance,
       inferInstance,
     inferInstance, inferInstance, inferInstance, fun v i κ => Coloring2.extendedSlotState π (m · · κ) (st · · κ) v i,

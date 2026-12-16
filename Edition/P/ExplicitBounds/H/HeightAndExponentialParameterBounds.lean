@@ -1,7 +1,7 @@
 /- Reading edition
-Proves exponential-tail, negative-integer height, logarithmic-quadratic, and square-root
-dimension inequalities to verify the height-approximation specification for the
-constructed scale parameters.
+Proves exponential-tail, height, log-quadratic, and square-root bounds, then deduces
+hasNegativeShearFamily for canonicalParameters under CanonicalScaleConditions using
+CoordinateTranslation fiber transfer at (-s, 1) and local degree lifts.
 -/
 
 import P.ExplicitBounds.C.CanonicalScaleNumericalBounds
@@ -11,10 +11,10 @@ import P.ExplicitBounds.E.ExplicitBoundStatementBundles
 
 open scoped NNReal
 noncomputable section
-namespace ArithBounds.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+namespace ArithBounds.PrimeFrameApproximation
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
-private theorem mul_exp_le_rpow_neg_half {J t k x : ℝ} (hIndexJ : 1 ≤ J) (ht : 3 ≤ t) (hk : k ≤ t)
+private theorem mul_exp_le_rpow_neg_half {J t k x : ℝ} (hOneLeJ : 1 ≤ J) (ht : 3 ≤ t) (hk : k ≤ t)
     (hExpNegLeInv : Real.exp (-t) ≤ J⁻¹) (hx : x ≤ -t ^ 2) : k * Real.exp x ≤ J ^ (-1 / 2 : ℝ) := by
   have e0 := (Real.exp_pos (-t)).le
   have h1 : Real.exp x ≤ Real.exp (-t) * Real.exp (-t) * Real.exp (-t) := by
@@ -24,11 +24,11 @@ private theorem mul_exp_le_rpow_neg_half {J t k x : ℝ} (hIndexJ : 1 ≤ J) (ht
     calc t * Real.exp (-t) ≤ Real.exp t * Real.exp (-t) :=
           mul_le_mul_of_nonneg_right (by linarith [Real.add_one_le_exp t]) e0
       _ = 1 := by rw [← Real.exp_add]; simp
-  have hi : J⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hIndexJ
+  have hi : J⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hOneLeJ
   have hJInvNonneg : 0 ≤ J⁻¹ := inv_nonneg.2 (by linarith)
   have h3 : J⁻¹ ≤ J ^ (-1 / 2 : ℝ) := by
     rw [← Real.rpow_neg_one]
-    exact Real.rpow_le_rpow_of_exponent_le hIndexJ (by norm_num)
+    exact Real.rpow_le_rpow_of_exponent_le hOneLeJ (by norm_num)
   calc k * Real.exp x ≤ t * (Real.exp (-t) * Real.exp (-t) * Real.exp (-t)) :=
         mul_le_mul hk h1 (Real.exp_pos x).le (by linarith)
     _ = (t * Real.exp (-t)) * (Real.exp (-t) * Real.exp (-t)) := by ring
@@ -36,7 +36,7 @@ private theorem mul_exp_le_rpow_neg_half {J t k x : ℝ} (hIndexJ : 1 ≤ J) (ht
     _ ≤ J⁻¹ := by nlinarith
     _ ≤ _ := h3
 
-private theorem height_neg_nat_le_rpow {J : ℝ} (hIndexJ : 9 ≤ J) (s : ℕ) (hs : (s : ℝ) ≤ Real.exp (3 * J)) :
+private theorem height_neg_nat_le_rpow {J : ℝ} (hJGe9 : 9 ≤ J) (s : ℕ) (hs : (s : ℝ) ≤ Real.exp (3 * J)) :
     ht (-(s : ℤ), 1) ≤ J ^ (3 / 2 : ℝ) := by
   have e : ht (-(s : ℤ), 1) = Real.log ((max s 1 : ℕ) : ℝ) := by simp [ht]
   have h3 : Real.log ((max s 1 : ℕ) : ℝ) ≤ 3 * J := by
@@ -52,7 +52,7 @@ private theorem height_neg_nat_le_rpow {J : ℝ} (hIndexJ : 9 ≤ J) (s : ℕ) (
 
 private theorem sq_mul_log_le_scale {J t : ℝ} {k X : ℕ} (ht : 186 ≤ t) (hOneLeK4 : 1 ≤ k) (hk : (k : ℝ) ≤ t)
     (hX : (X : ℝ) ≤ J ^ (1 / 10 : ℝ)) (hPowLeRoot : t ^ 30 ≤ J ^ (1 / 10 : ℝ))
-    (hExpNegLeInv : Real.exp (-t) ≤ J⁻¹) (hIndexJ : 1 ≤ J) : 186 * (X : ℝ) ^ 2 * Real.log (2 * k * X) ≤ J := by
+    (hExpNegLeInv : Real.exp (-t) ≤ J⁻¹) (hOneLeJ : 1 ≤ J) : 186 * (X : ℝ) ^ 2 * Real.log (2 * k * X) ≤ J := by
   have hJPos : 0 < J := by linarith
   set w := J ^ (1 / 10 : ℝ) with hw
   have hJEqWPow : J = w ^ 10 := by
@@ -89,7 +89,7 @@ private theorem sq_mul_log_le_scale {J t : ℝ} {k X : ℕ} (ht : 186 ≤ t) (hO
 namespace ScaleParameters
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {K : ScaleParameters d n}
 
-private theorem error_add_sqrt_dim_div_k_le (h : K.NumericalBounds3) (hLamLowerBound : (K.Q : ℝ) ^ 61 ≤ K.lambdaScale)
+private theorem error_add_sqrt_dim_div_k_le (h : K.ScaleInequalities) (hLamLowerBound : (K.Q : ℝ) ^ 61 ≤ K.lambdaScale)
     (hk : (K.k : ℝ) = (K.Q : ℝ) ^ 122) :
     K.levelLambdaDivPow 60 + 1 + K.level.lam * √(n / K.k) ≤ 2 * K.levelLambdaDivPow 60 := by
   have hRatioGeOne : 1 ≤ K.levelLambdaDivPow 61 := (one_le_div (h.q_pow_pos 61)).2 hLamLowerBound
@@ -102,7 +102,7 @@ private theorem error_add_sqrt_dim_div_k_le (h : K.NumericalBounds3) (hLamLowerB
       div_le_div_iff₀ (h.q_pow_pos 122) (mul_pos (by norm_num) hQ)]
     calc (n : ℝ) * (100 * (K.Q : ℝ) ^ 120) ≤ K.Q * (K.Q * (K.Q : ℝ) ^ 120) :=
           mul_le_mul h.n_le_q_real (mul_le_mul_of_nonneg_right h.hundred_le_q_real hQ.le)
-            (mul_pos (by norm_num) hQ).le h.qpow_pos.le
+            (mul_pos (by norm_num) hQ).le h.q_pos.le
       _ = 1 * (K.Q : ℝ) ^ 122 := by ring
   have hs : √((n : ℝ) / K.k) ≤ 1 / (10 * (K.Q : ℝ) ^ 60) :=
     (Real.sqrt_le_sqrt hq).trans_eq (Real.sqrt_sq hInvQPowPos.le)
@@ -117,13 +117,13 @@ end ScaleParameters
 namespace CanonicalScaleConditions
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {S : PrimeFrameData d n} {b C : ℕ} {J t : ℝ} {Q : ℕ}
 
-theorem params_height_approx_spec (h : CanonicalScaleConditions S b C J t Q) :
+theorem canonicalParameters_hasNegativeShearFamily (h : CanonicalScaleConditions S b C J t Q) :
     (canonicalParameters S b J t Q).hasNegativeShearFamily := by
-  obtain ⟨-, -, hStepLe, hAdapted, hSupportProp, -⟩ := CoordinateTranslation.coordinate_translation_results
+  obtain ⟨-, -, hExistsFamily, hAdapted, hSupportProp, -⟩ := CoordinateTranslation.coordinate_translation_results
   obtain ⟨-, -, -, -, -, -, -, -, -, -, hPackProp, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hScaleRep,
     -⟩ := TowerApproximation2.general_approximation_statements
   have hN := h.numerical_bounds
-  obtain ⟨hParamBound, hScaleLower, -, htJ, hExpNegLeInv⟩ := h.bounds2
+  obtain ⟨hParamBound, hScaleLower, -, htJ, hExpNegLeInv⟩ := h.base_scale_and_exp_bounds
   set K := canonicalParameters S b J t Q
   have hOneLeQ : (1 : ℝ) ≤ Q := by exact_mod_cast (le_trans (by norm_num) h.Q_lower_bound : 1 ≤ Q)
   have hQPowLeT : ∀ i, i ≤ 200 → (Q : ℝ) ^ i ≤ t := fun i hi =>
@@ -133,9 +133,9 @@ theorem params_height_approx_spec (h : CanonicalScaleConditions S b C J t Q) :
   have hKkLeT : (K.k : ℝ) ≤ t := hKkEqQPow ▸ hQPowLeT 122 (by norm_num)
   have hTwoLeKk : 2 ≤ K.k := hN.nodes.1
   have hKkPos : 0 < K.k := by omega
-  have hJ1 : (1 : ℝ) ≤ J := hN.eventually_one_le_J
+  have hJ1 : (1 : ℝ) ≤ J := hN.one_le_J
   have hNineLeJ : (9 : ℝ) ≤ J := by
-    have := hN.powerBound3
+    have := hN.Q_pow_sixty_le_J
     have := pow_le_pow_right₀ hOneLeQ (by norm_num : 1 ≤ 60)
     have : (100 : ℝ) ≤ Q := by exact_mod_cast h.Q_lower_bound
     simp only [K, canonicalParameters] at *
@@ -144,14 +144,14 @@ theorem params_height_approx_spec (h : CanonicalScaleConditions S b C J t Q) :
     (hQPowLeT 61 (by norm_num)).trans ((le_self_pow₀ hOneLeT4 (by norm_num)).trans hScaleLower)
   intro σ _ _ Z z α γ a y hRep
   have hfin : A.isFiniteBasic y := hRep.rep.1.1
-  obtain ⟨F⟩ := hStepLe Z z α γ y K.ρ₀ K.k K.k (fun v : Fin K.k => ((v : ℕ) : ℤ) + 1) 0 hRep.hCoordFamily
+  obtain ⟨F⟩ := hExistsFamily Z z α γ y K.ρ₀ K.k K.k (fun v : Fin K.k => ((v : ℕ) : ℤ) + 1) 0 hRep.hCoordFamily
     hRep.ne (fun v w e => Fin.ext (by simpa using e))
     (fun v => by have := v.isLt; rw [abs_of_nonneg (by positivity)]; omega)
-    hKkPos hfin hRep.hCardBound4.1
+    hKkPos hfin hRep.isSmallFiltration.1
   have hValid : ∀ s : ℕ, F.IsAdmissiblePair (-(s : ℤ), 1) := fun s =>
     ⟨isCoprime_one_right, one_ne_zero, fun v => by dsimp only; omega⟩
   refine ⟨fun s => F.fiber2 (-(s : ℤ), 1), fun s hs => ?_, fun s u G L a₀ hs hu hL => ?_⟩
-  · have hZGap : z γ + t ^ 2 ≤ z α := hRep.importedHeightGapProof
+  · have hZGap : z γ + t ^ 2 ≤ z α := hRep.z_gap
     have hπ : (K.k : ℝ) * Real.exp (z γ - z α) ≤ K.π :=
       mul_exp_le_rpow_neg_half hJ1 (by linarith) hKkLeT hExpNegLeInv (by linarith)
     have hsum : ∑ x, (a x : ℝ) ≤ t ^ 3 :=
@@ -159,10 +159,10 @@ theorem params_height_approx_spec (h : CanonicalScaleConditions S b C J t Q) :
     have hρ : (K.ρ₀ : ℝ) ≤ t ^ (b + 16) := Nat.floor_le (by positivity)
     have hKkLeTNine : (K.k : ℝ) ≤ t ^ 9 := hKkLeT.trans (le_self_pow₀ hOneLeT4 (by norm_num))
     have hKkLeTTen : (K.k : ℝ) ≤ t ^ 10 := hKkLeT.trans (le_self_pow₀ hOneLeT4 (by norm_num))
-    obtain ⟨-, hD, -, hrep⟩ := CoordinateTranslation.fiber_transfer F S b C J t a _ _ _ (-(s : ℤ), 1) h.num h.hundred_le_lam
-        h.n_pos2
+    obtain ⟨-, hD, -, hrep⟩ := CoordinateTranslation.fiber_transfer F S b C J t a _ _ _ (-(s : ℤ), 1) h.num h.largeScaleConditions
+        h.n_pos
       hRep.ne hRep.hCoordFamily.1 hfin hRep.rep.2 hsum hRep.interlacingTails
-      ⟨hKkPos, hKkLeTNine⟩ hKkLeTTen hρ hRep.hCardBound4.2 (hValid s) (height_neg_nat_le_rpow hNineLeJ s hs)
+      ⟨hKkPos, hKkLeTNine⟩ hKkLeTTen hρ hRep.isSmallFiltration.2 (hValid s) (height_neg_nat_le_rpow hNineLeJ s hs)
     have fib := hSupportProp F S (-(s : ℤ), 1) hfin (hValid s)
     have hScaledRep := hScaleRep S _ _ _ _ _ _ (K.k : ℝ≥0) hrep
     rw [smul_inv_smul₀ (by exact_mod_cast hKkPos.ne' : (K.k : ℝ≥0) ≠ 0)] at hScaledRep
@@ -181,7 +181,7 @@ theorem params_height_approx_spec (h : CanonicalScaleConditions S b C J t Q) :
         linarith [pow_le_pow_right₀ hJ1 (by norm_num : 5 ≤ 6)]
   · have hAdaptedZero : F.nodeIntegralSupportData.IsAdapted (0, 1) := by simpa [intPairToRat] using hAdapted F (0, 1) (by simpa using hValid 0)
     have hAdaptedNeg : F.nodeIntegralSupportData.IsAdapted (((-(s : ℤ) : ℤ) : ℚ), 1) := by simpa [intPairToRat] using hAdapted F _ (hValid s)
-    obtain ⟨c, hc1, hcProp, hc3⟩ := LocalDegreeBounds.local_degree_estimates.hLiftEstimate A d K.k F.nodeIntegralSupportData (-(s : ℤ)) u G
+    obtain ⟨c, hc1, hcProp, hc3⟩ := LocalDegreeBounds.local_degree_estimates.supportStepBound A d K.k F.nodeIntegralSupportData (-(s : ℤ)) u G
         L a₀ hTwoLeKk (by omega)
       (dvd_neg.2 (Int.natCast_dvd_natCast.2        hu)) hAdaptedZero hAdaptedNeg hL
     refine ⟨c, hc1, hcProp, ?_⟩
@@ -194,9 +194,9 @@ theorem params_height_approx_spec (h : CanonicalScaleConditions S b C J t Q) :
     refine hc3.trans ?_
     have hz : ∀ v, d.D (F.nodeIntegralSupportData.z v) = d.D y := fun v => by
       rw [F.zEq v]
-      exact d.D_modularAction (F.translation v) hfin
-    have hTotalRadiusEq : F.nodeIntegralSupportData.degree2 = K.k * K.ρ₀ := by
-      simp only [LocalModels.Data2.degree2, F.radius_eq, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      exact d.D_actOn (F.translation v) hfin
+    have hTotalRadiusEq : F.nodeIntegralSupportData.totalRadius = K.k * K.ρ₀ := by
+      simp only [LocalModels.Data2.totalRadius, F.radius_eq, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
         smul_eq_mul]
     have hX : ((K.k * K.ρ₀ : ℕ) : ℝ) ≤ J ^ (1 / 10 : ℝ) :=
       (Nat.cast_le.2 hN.nodes.2.1).trans (Nat.floor_le (Real.rpow_nonneg (by linarith) _))
@@ -205,9 +205,9 @@ theorem params_height_approx_spec (h : CanonicalScaleConditions S b C J t Q) :
     have hKJEq : K.J = J := rfl
     unfold LocalDegreeBounds.supportDefectBound
     simp only [hz, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hTotalRadiusEq,
-      F.H_eq_map_weight, hKJEq]
+      F.H_eq, hKJEq]
     linarith
 
 end CanonicalScaleConditions
 
-end ArithBounds.InfiniteDepthScaling
+end ArithBounds.PrimeFrameApproximation

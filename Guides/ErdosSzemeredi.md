@@ -262,7 +262,7 @@ and specialized here with explicit arguments, while
 `exists_stable_state_of_small_growth` is an imported proved theorem applied at
 [line 155](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L155-L156);
 the five unconditional input lemmas are assembled in
-[`effective_height_results`](../Edition/P/Consequences/E/ExplicitSumProductCorollaries.lean#L27-L31).
+[`three_set_and_many_term_bounds`](../Edition/P/Consequences/E/ExplicitSumProductCorollaries.lean#L27-L31).
 
 ### 1. From two failed bounds to a stuck state and `LocalConcentration`
 

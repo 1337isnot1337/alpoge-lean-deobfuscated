@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that closed paired cones stable under scaling, box sums and fibre interpolation
-contain weighted family values once they contain eventual tail values, via basis line
-identities and induction.
+Defines IsPairCone closed under scaling, box sums and projectiveStar. For algebraically
+closed K with mass2 = 1, IsPairCone.all lifts F outside range i and H zero below i to
+all nonzero d and such forms under realize via swap means and F_split_next.
 -/
 
 module
@@ -26,21 +26,21 @@ structure IsPairCone (𝒦 : Set (M.F × N.F)) : Prop where
   fib : ∀ (z : OnePoint (ZMod p) → M.F) (z' : OnePoint (ZMod p) → N.F) s, (∀ v, (z v, z' v) ∈ 𝒦) →
     (projectiveStar z (embed2 p s), projectiveStar z' (embed2 p s)) ∈ 𝒦
 
-theorem fibreInterp_map (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel) (h : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit A) = FiniteRankModel.size2 A)
+theorem fibreInterp_map (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel) (h : ∀ A : M.Sub Unit, FiniteRankModel.relativeDimension (M := N) (φ.app Unit A) = FiniteRankModel.relativeDimension A)
     (z : OnePoint (ZMod p) → M.F) (t : OnePoint K) :
     projectiveStar (fun v => FiniteRankModel.mapFiltration φ h (z v)) t = FiniteRankModel.mapFiltration φ h (projectiveStar z t) :=
   supportFiberLimit_map p _ (fun v => z (Function.invFun (embed2 p) v)) t φ h
 
 namespace IsPairCone
-variable {𝒦 : Set (M.F × N.F)} (hClosed16 : IsPairCone p 𝒦)
-include hClosed16
-theorem comap2 (φ : M'.toSubmoduleModel.Hom M.toSubmoduleModel) (h : ∀ A : M'.Sub Unit, FiniteRankModel.size2 (M := M) (φ.app Unit A) = FiniteRankModel.size2 A)
-    (ψ : N'.toSubmoduleModel.Hom N.toSubmoduleModel) (k : ∀ A : N'.Sub Unit, FiniteRankModel.size2 (M := N) (ψ.app Unit A) = FiniteRankModel.size2 A) :
+variable {𝒦 : Set (M.F × N.F)} (hPairCone : IsPairCone p 𝒦)
+include hPairCone
+theorem comap2 (φ : M'.toSubmoduleModel.Hom M.toSubmoduleModel) (h : ∀ A : M'.Sub Unit, FiniteRankModel.relativeDimension (M := M) (φ.app Unit A) = FiniteRankModel.relativeDimension A)
+    (ψ : N'.toSubmoduleModel.Hom N.toSubmoduleModel) (k : ∀ A : N'.Sub Unit, FiniteRankModel.relativeDimension (M := N) (ψ.app Unit A) = FiniteRankModel.relativeDimension A) :
     IsPairCone p {x : M'.F × N'.F | (FiniteRankModel.mapFiltration φ h x.1, FiniteRankModel.mapFiltration ψ k x.2) ∈ 𝒦} where
-  closed := hClosed16.closed.preimage ((isometry_mapFiltration φ h).continuous.prodMap (isometry_mapFiltration ψ k).continuous)
-  smul c x hx := by simpa only [Set.mem_ofPred_eq, isoTransfer_smul] using hClosed16.smul c _ hx
-  box x hx y hy := by simpa only [Set.mem_ofPred_eq, isoTransfer_add] using hClosed16.box _ hx _ hy
-  fib z z' s hz := by simpa only [Set.mem_ofPred_eq, fibreInterp_map] using hClosed16.fib _ _ s hz
+  closed := hPairCone.closed.preimage ((isometry_mapFiltration φ h).continuous.prodMap (isometry_mapFiltration ψ k).continuous)
+  smul c x hx := by simpa only [Set.mem_ofPred_eq, isoTransfer_smul] using hPairCone.smul c _ hx
+  box x hx y hy := by simpa only [Set.mem_ofPred_eq, isoTransfer_add] using hPairCone.box _ hx _ hy
+  fib z z' s hz := by simpa only [Set.mem_ofPred_eq, fibreInterp_map] using hPairCone.fib _ _ s hz
 
 theorem iterMean_mem_convex {x : ℕ → M.F} {y : ℕ → N.F} (h : ∀ i, (x i, y i) ∈ 𝒦) (n : ℕ) :
     (runningMean x n, runningMean y n) ∈ 𝒦 := by
@@ -50,47 +50,47 @@ theorem iterMean_mem_convex {x : ℕ → M.F} {y : ℕ → N.F} (h : ∀ i, (x i
     have ht : (1 / (n + 2) : ℝ) ∈ Set.Icc (0 : ℝ) 1 :=
       ⟨by positivity, (div_le_one (by positivity)).2 (by linarith [n.cast_nonneg (α := ℝ)])⟩
     rw [runningMean, runningMean, geodesic_eq_smul_box _ _ ht, geodesic_eq_smul_box _ _ ht]
-    exact hClosed16.box (_, _) (hClosed16.smul _ (runningMean x n, runningMean y n) ih) (_, _) (hClosed16.smul _ (x _, y _) (h (n + 1)))
+    exact hPairCone.box (_, _) (hPairCone.smul _ (runningMean x n, runningMean y n) ih) (_, _) (hPairCone.smul _ (x _, y _) (h (n + 1)))
 
 theorem mem_of_tendsto_halfMeans {x : ℕ → M.F} {y : ℕ → N.F} (h : ∀ i, (x i, y i) ∈ 𝒦) {u : M.F} {v : N.F}
     (hx : Tendsto (runningMean x) atTop (𝓝 ((1 / 2 : ℝ≥0) • u)))
     (hy : Tendsto (runningMean y) atTop (𝓝 ((1 / 2 : ℝ≥0) • v))) : (u, v) ∈ 𝒦 := by
-  have hLimitMem := hClosed16.closed.mem_of_tendsto (hx.prodMk_nhds hy) (Eventually.of_forall (hClosed16.iterMean_mem_convex h))
-  simpa [← mul_smul] using hClosed16.smul 2 _ hLimitMem
+  have hLimitMem := hPairCone.closed.mem_of_tendsto (hx.prodMk_nhds hy) (Eventually.of_forall (hPairCone.iterMean_mem_convex h))
+  simpa [← mul_smul] using hPairCone.smul 2 _ hLimitMem
 
 variable {a : GroupAction2 (finitaryGL p) M} {b : GroupAction2 (finitaryGL p) N}
 theorem act2 (g g' : finitaryGL p) : IsPairCone p {x : M.F × N.F | (a.toFiltration3 g x.1, b.toFiltration3 g' x.2) ∈ 𝒦} :=
-  hClosed16.comap2 _ (a.size2 g Unit) _ (b.size2 g' Unit)
+  hPairCone.comap2 _ (a.size2 g Unit) _ (b.size2 g' Unit)
 
 variable [IsAlgClosed K] (hM : M.mass2 = 1) (hN : N.mass2 = 1) {X : EquivariantFiltrationPair a} {X' : EquivariantFiltrationPair b}
   (B : ProfileRealization X) (B' : ProfileRealization X')
 include hM hN
 theorem filtration_pair_mem_of_generators (g : finitaryGL p) (hF : ∀ s, (X.F (g.1 (projectiveVector s)), X'.F (g.1 (projectiveVector s))) ∈ 𝒦)
     (hH : ∀ s, (X.H (dualAction g (projectiveForm2 s)), X'.H (dualAction g (projectiveForm2 s))) ∈ 𝒦) (γ s) :
-    (a.toFiltration3 g ((B.weight3 γ).coordinateSetoid s), b.toFiltration3 g ((B'.weight3 γ).coordinateSetoid s)) ∈ 𝒦 := by
-  have h := hClosed16.act2 (a := a) (b := b) g g
-  have coordinateSetoid : ∀ s, (X.coordinateSetoid s, X'.coordinateSetoid s) ∈ {x : M.F × N.F | (a.toFiltration3 g x.1, b.toFiltration3 g x.2) ∈ 𝒦} := fun s => by
+    (a.toFiltration3 g ((B.realize γ).projectiveHalfBoxSum s), b.toFiltration3 g ((B'.realize γ).projectiveHalfBoxSum s)) ∈ 𝒦 := by
+  have h := hPairCone.act2 (a := a) (b := b) g g
+  have projectiveHalfBoxSum : ∀ s, (X.projectiveHalfBoxSum s, X'.projectiveHalfBoxSum s) ∈ {x : M.F × N.F | (a.toFiltration3 g x.1, b.toFiltration3 g x.2) ∈ 𝒦} := fun s => by
     refine h.smul _ (_, _) (h.box (_, _) ?_ (_, _) ?_)
     · simpa only [Set.mem_ofPred_eq, EquivariantFiltrationPair.F_equivariant _ g _ (projectiveVector_ne_zero s)] using hF s
     · simpa only [Set.mem_ofPred_eq, EquivariantFiltrationPair.G_equivariant _ g _ (admissible_projectiveForm s)] using hH s
-  exact B.pair_cone_extend hM hN B' _ h.closed h.smul h.box coordinateSetoid
-    (fun l s => h.fib _ _ s fun v => h.smul l _ (coordinateSetoid v)) γ s
+  exact B.pair_cone_extend hM hN B' _ h.closed h.smul h.box projectiveHalfBoxSum
+    (fun l s => h.fib _ _ s fun v => h.smul l _ (projectiveHalfBoxSum v)) γ s
 
 theorem eventual_base_mem (g : finitaryGL p) (n : ℕ)
     (hF : ∀ m > n, ∀ s, (X.F ((g * swapCoords p 1 m).1 (projectiveVector s)), X'.F ((g * swapCoords p 1 m).1 (projectiveVector s))) ∈ 𝒦)
     (hH : ∀ m > n, ∀ s, (X.H (dualAction (g * swapCoords p 1 m) (projectiveForm2 s)), X'.H (dualAction (g * swapCoords p 1 m) (projectiveForm2 s))) ∈ 𝒦)
-    (γ) : ((B.weight3 γ).F (g.1 (e p 0)), (B'.weight3 γ).F (g.1 (e p 0))) ∈ 𝒦 ∧
-      ((B.weight3 γ).H (dualAction g (coordForm2 p 0)), (B'.weight3 γ).H (dualAction g (coordForm2 p 0))) ∈ 𝒦 := by
-  have h := hClosed16.act2 (a := a) (b := b) g g
-  have coordinateSetoid : ∀ s l, (a.toFiltration3 (swapCoords p 1 (l + n + 1)) ((B.weight3 γ).coordinateSetoid s), b.toFiltration3 (swapCoords p 1 (l + n + 1))
-      ((B'.weight3 γ).coordinateSetoid s)) ∈ {x : M.F × N.F | (a.toFiltration3 g x.1, b.toFiltration3 g x.2) ∈ 𝒦} := fun s l => by
+    (γ) : ((B.realize γ).F (g.1 (e p 0)), (B'.realize γ).F (g.1 (e p 0))) ∈ 𝒦 ∧
+      ((B.realize γ).H (dualAction g (coordForm2 p 0)), (B'.realize γ).H (dualAction g (coordForm2 p 0))) ∈ 𝒦 := by
+  have h := hPairCone.act2 (a := a) (b := b) g g
+  have projectiveHalfBoxSum : ∀ s l, (a.toFiltration3 (swapCoords p 1 (l + n + 1)) ((B.realize γ).projectiveHalfBoxSum s), b.toFiltration3 (swapCoords p 1 (l + n + 1))
+      ((B'.realize γ).projectiveHalfBoxSum s)) ∈ {x : M.F × N.F | (a.toFiltration3 g x.1, b.toFiltration3 g x.2) ∈ 𝒦} := fun s l => by
     simpa only [Set.mem_ofPred_eq, ← GroupAction2.act_mul] using
-      hClosed16.filtration_pair_mem_of_generators hM hN B B' _ (hF (l + n + 1) (by omega)) (hH (l + n + 1) (by omega)) γ s
+      hPairCone.filtration_pair_mem_of_generators hM hN B B' _ (hF (l + n + 1) (by omega)) (hH (l + n + 1) (by omega)) γ s
   constructor
   · simpa only [Set.mem_ofPred_eq, EquivariantFiltrationPair.F_equivariant _ g _ (e_ne_zero2 0)] using
-      h.mem_of_tendsto_halfMeans (coordinateSetoid _) ((B.weight3 γ).tendsto_swap_midpoint_averages n).1 ((B'.weight3 γ).tendsto_swap_midpoint_averages n).1
+      h.mem_of_tendsto_halfMeans (projectiveHalfBoxSum _) ((B.realize γ).tendsto_swap_midpoint_averages n).1 ((B'.realize γ).tendsto_swap_midpoint_averages n).1
   · simpa only [Set.mem_ofPred_eq, EquivariantFiltrationPair.G_equivariant _ g _ (admissible_coordForm 0)] using
-      h.mem_of_tendsto_halfMeans (coordinateSetoid _) ((B.weight3 γ).tendsto_swap_midpoint_averages n).2 ((B'.weight3 γ).tendsto_swap_midpoint_averages n).2
+      h.mem_of_tendsto_halfMeans (projectiveHalfBoxSum _) ((B.realize γ).tendsto_swap_midpoint_averages n).2 ((B'.realize γ).tendsto_swap_midpoint_averages n).2
 end IsPairCone
 
 private theorem swap_line_formulas (g : finitaryGL p) {m : ℕ} (hm : 0 < m) (h : g.1 (e p m) = e p m)
@@ -114,20 +114,20 @@ private theorem swap_line_formulas (g : finitaryGL p) {m : ℕ} (hm : 0 < m) (h 
   · change dualAction (g * swapCoords p 1 m) (coordForm2 p 0) = _
     rw [f, s0]
 
-theorem IsPairCone.pair2 {𝒦 : Set (M.F × N.F)} (hClosed16 : IsPairCone p 𝒦) {a : GroupAction2 (finitaryGL p) M} {b : GroupAction2 (finitaryGL p) N}
+theorem IsPairCone.pair2 {𝒦 : Set (M.F × N.F)} (hPairCone : IsPairCone p 𝒦) {a : GroupAction2 (finitaryGL p) M} {b : GroupAction2 (finitaryGL p) N}
     [IsAlgClosed K] (hM : M.mass2 = 1) (hN : N.mass2 = 1) {X : EquivariantFiltrationPair a} {X' : EquivariantFiltrationPair b}
     (B : ProfileRealization X) (B' : ProfileRealization X') {d : CoordSpace p} {φ : CoordDual p} (hφ : IsAdmissibleForm p φ) (hd : φ d = 1)
     (hF : ∀ᶠ m in atTop, (X.F (e p m), X'.F (e p m)) ∈ 𝒦 ∧
       ∀ s : ZMod p, (X.F (d + s • e p m), X'.F (d + s • e p m)) ∈ 𝒦)
     (hH : ∀ᶠ m in atTop, ∀ s : ZMod p, (X.H (s • φ - coordForm2 p m), X'.H (s • φ - coordForm2 p m)) ∈ 𝒦)
-    (hInitialHeightNonneg : (X.H φ, X'.H φ) ∈ 𝒦) (γ) :
-    ((B.weight3 γ).F d, (B'.weight3 γ).F d) ∈ 𝒦 ∧ ((B.weight3 γ).H φ, (B'.weight3 γ).H φ) ∈ 𝒦 := by
-  obtain ⟨g, hg⟩ := finitaryGL.exists_partition_chain_coordinates (n := 1) (fun _ => d) (fun _ => φ) (fun _ => hφ) fun i j => by
+    (hHPhi : (X.H φ, X'.H φ) ∈ 𝒦) (γ) :
+    ((B.realize γ).F d, (B'.realize γ).F d) ∈ 𝒦 ∧ ((B.realize γ).H φ, (B'.realize γ).H φ) ∈ 𝒦 := by
+  obtain ⟨g, hg⟩ := finitaryGL.exists_map_dual_frame (n := 1) (fun _ => d) (fun _ => φ) (fun _ => hφ) fun i j => by
     rw [hd, Subsingleton.elim i j, ite_eq_left rfl]
   obtain ⟨rfl, rfl⟩ : g.1 (e p 0) = d ∧ dualAction g (coordForm2 p 0) = φ := hg 0
-  have eventually_low_gap_top : ∀ᶠ m in atTop, g.1 (e p m) = e p m := g.2
-  obtain ⟨n, hn⟩ := eventually_atTop.1 ((eventually_low_gap_top.and (finitaryGL.eventually_fix_coordForm g)).and (hF.and hH))
-  refine hClosed16.eventual_base_mem hM hN B B' g n (fun m hm s => ?_) (fun m hm s => ?_) γ
+  have hFixBasis : ∀ᶠ m in atTop, g.1 (e p m) = e p m := g.2
+  obtain ⟨n, hn⟩ := eventually_atTop.1 ((hFixBasis.and (finitaryGL.eventually_fix_coordForm g)).and (hF.and hH))
+  refine hPairCone.eventual_base_mem hM hN B B' g n (fun m hm s => ?_) (fun m hm s => ?_) γ
   all_goals
     obtain ⟨⟨h₁, h₂⟩, ⟨h₃, h₄⟩, h₅⟩ := hn m hm.le
     obtain ⟨p₁, p₂, p₃, p₄⟩ := swap_line_formulas g (Nat.zero_lt_of_lt hm) h₁ h₂
@@ -138,18 +138,18 @@ theorem IsPairCone.pair2 {𝒦 : Set (M.F × N.F)} (hClosed16 : IsPairCone p �
     | infty => rwa [p₄]
     | coe s => rw [p₃]; exact h₅ s
 
-theorem IsAdmissibleForm.exists_lp_coordinate_of_cells {φ : CoordDual p} (h : IsAdmissibleForm p φ) : ∃ l, φ (e p l) ≠ 0 := by
+theorem IsAdmissibleForm.exists_basis_ne_zero {φ : CoordDual p} (h : IsAdmissibleForm p φ) : ∃ l, φ (e p l) ≠ 0 := by
   by_contra! h0
   exact h.1 (Finsupp.lhom_ext' fun l => LinearMap.ext_ring (h0 l))
 
 private theorem eventually_shift_nondegenerate {i : ℕ} {φ : CoordDual p} (hφ : IsAdmissibleForm p φ) (hi : ∀ l < i, φ (e p l) = 0) :
     ∀ᶠ m in atTop, ∀ s : ZMod p, IsAdmissibleForm p (s • φ - coordForm2 p m) ∧ ∀ l < i, (s • φ - coordForm2 p m) (e p l) = 0 := by
-  filter_upwards [hφ.2, eventually_ge_atTop i] with m hm hIndexEq10 s
+  filter_upwards [hφ.2, eventually_ge_atTop i] with m hm hILeM s
   refine ⟨⟨fun h => ?_, ?_⟩, fun l hl => ?_⟩
   · simpa [hm] using LinearMap.congr_fun h (e p m)
   · filter_upwards [hφ.2, eventually_gt_atTop m] with n hn hmn
     simp [hn, hmn.ne]
-  · simp [hi l hl, (hl.trans_le hIndexEq10).ne']
+  · simp [hi l hl, (hl.trans_le hILeM).ne']
 
 private theorem smul_coord_vanish_below {i l : ℕ} (h : i ≤ l) (c : ZMod p) : ∀ k < i, (c • coordForm2 p l) (e p k) = 0 :=
   fun k hk => by simp [(hk.trans_le h).ne']
@@ -191,32 +191,32 @@ private theorem F_split_next {a : GroupAction2 (finitaryGL p) M} (X : Equivarian
     by_contra h
     simpa using hi (Finsupp.mem_support_iff.2 h)
   have hCoordNeZero : coordForm2 p i (e p i) ≠ 0 := by simp
-  have hOppositeMapZero := X.filtration_compatible (admissible_coordForm i) hCoordNeZero
+  have hOrth := X.isOpposite_F_H (admissible_coordForm i) hCoordNeZero
   rw [X.F_add_box_indep (linearIndependent_basis_extend h₀ hi)]
-  exact (Orthogonal2.field_point_ext_of_base_change hOppositeMapZero ((hOppositeMapZero.compatible_iff_inner_add_eq_zero _).1 (X.compatible_refl.cancelsOnSteps_F (admissible_coordForm i) hCoordNeZero h₀ (.inl hd)))).symm
+  exact (PairingSumZero.box_add_cancel_of_orthogonal hOrth ((hOrth.compatible_iff_inner_add_eq_zero _).1 (X.compatible_refl.cancelsOnSteps_F (admissible_coordForm i) hCoordNeZero h₀ (.inl hd)))).symm
 
 namespace IsPairCone
-variable {𝒦 : Set (M.F × N.F)} (hClosed16 : IsPairCone p 𝒦) {a : GroupAction2 (finitaryGL p) M} {b : GroupAction2 (finitaryGL p) N}
+variable {𝒦 : Set (M.F × N.F)} (hPairCone : IsPairCone p 𝒦) {a : GroupAction2 (finitaryGL p) M} {b : GroupAction2 (finitaryGL p) N}
   [IsAlgClosed K] (hM : M.mass2 = 1) (hN : N.mass2 = 1) {X : EquivariantFiltrationPair a} {X' : EquivariantFiltrationPair b}
   (B : ProfileRealization X) (B' : ProfileRealization X') {i : ℕ}
   (hH : ∀ φ, IsAdmissibleForm p φ → (∀ l < i, φ (e p l) = 0) → (X.H φ, X'.H φ) ∈ 𝒦)
-include hClosed16 hM hN hH
+include hPairCone hM hN hH
 
 theorem mem_of_eventually_tail {d : CoordSpace p} {φ : CoordDual p} (hφ : IsAdmissibleForm p φ) (hi : ∀ l < i, φ (e p l) = 0) (hd : φ d = 1)
     (hF : ∀ᶠ m in atTop, (X.F (e p m), X'.F (e p m)) ∈ 𝒦 ∧
       ∀ s : ZMod p, (X.F (d + s • e p m), X'.F (d + s • e p m)) ∈ 𝒦) (γ) :
-    ((B.weight3 γ).F d, (B'.weight3 γ).F d) ∈ 𝒦 ∧ ((B.weight3 γ).H φ, (B'.weight3 γ).H φ) ∈ 𝒦 :=
-  hClosed16.pair2 hM hN B B' hφ hd hF ((eventually_shift_nondegenerate hφ hi).mono fun _ h s => hH _ (h s).1 (h s).2) (hH φ hφ hi) γ
+    ((B.realize γ).F d, (B'.realize γ).F d) ∈ 𝒦 ∧ ((B.realize γ).H φ, (B'.realize γ).H φ) ∈ 𝒦 :=
+  hPairCone.pair2 hM hN B B' hφ hd hF ((eventually_shift_nondegenerate hφ hi).mono fun _ h s => hH _ (h s).1 (h s).2) (hH φ hφ hi) γ
 
 theorem joinedRays {d₀ : CoordSpace p} (h₀ : d₀ ≠ 0) (hi : d₀.support ⊆ Finset.range i)
     (hF : ∀ (c : ZMod p) (d : CoordSpace p), d ≠ 0 → (∀ l ∈ d.support, i ≤ l) → (X.F (c • d₀ + d), X'.F (c • d₀ + d)) ∈ 𝒦)
-    (γ) : ((B.weight3 γ).F d₀, (B'.weight3 γ).F d₀) ∈ 𝒦 := by
+    (γ) : ((B.realize γ).F d₀, (B'.realize γ).F d₀) ∈ 𝒦 := by
   have hd : coordForm2 p i d₀ = 0 := by
     by_contra h
     simpa using hi (Finsupp.mem_support_iff.2 h)
-  have main : ∀ c : ZMod p, ((B.weight3 γ).F (c • d₀ + e p i), (B'.weight3 γ).F (c • d₀ + e p i)) ∈ 𝒦 ∧
-      ((B.weight3 γ).h i, (B'.weight3 γ).h i) ∈ 𝒦 := fun c => by
-    refine hClosed16.mem_of_eventually_tail hM hN B B' hH (admissible_coordForm i) (by simpa using smul_coord_vanish_below (p := p) (le_refl i) 1)
+  have main : ∀ c : ZMod p, ((B.realize γ).F (c • d₀ + e p i), (B'.realize γ).F (c • d₀ + e p i)) ∈ 𝒦 ∧
+      ((B.realize γ).h i, (B'.realize γ).h i) ∈ 𝒦 := fun c => by
+    refine hPairCone.mem_of_eventually_tail hM hN B B' hH (admissible_coordForm i) (by simpa using smul_coord_vanish_below (p := p) (le_refl i) 1)
       (by simp [hd]) ?_ γ
     filter_upwards [eventually_gt_atTop i] with m hm
     refine ⟨by simpa using hF 0 _ (e_ne_zero2 m) (basis_support_ge hm.le), fun s => ?_⟩
@@ -225,22 +225,22 @@ theorem joinedRays {d₀ : CoordSpace p} (h₀ : d₀ ≠ 0) (hi : d₀.support 
   have m₀ := main 0
   have m₁ := main 1
   simp only [_root_.zero_smul, zero_add, one_smul] at m₀ m₁
-  rw [F_split_next (B.weight3 γ) h₀ hi, F_split_next (B'.weight3 γ) h₀ hi]
-  exact hClosed16.box (_, _) (hClosed16.box (_, _) m₁.1 (_, _) m₀.1) (_, _) m₀.2
+  rw [F_split_next (B.realize γ) h₀ hi, F_split_next (B'.realize γ) h₀ hi]
+  exact hPairCone.box (_, _) (hPairCone.box (_, _) m₁.1 (_, _) m₀.1) (_, _) m₀.2
 
 theorem all (hF : ∀ d : CoordSpace p, ¬ d.support ⊆ Finset.range i → (X.F d, X'.F d) ∈ 𝒦) (γ) :
-    (∀ d, d ≠ 0 → ((B.weight3 γ).F d, (B'.weight3 γ).F d) ∈ 𝒦) ∧
-      ∀ φ, IsAdmissibleForm p φ → (∀ l < i, φ (e p l) = 0) → ((B.weight3 γ).H φ, (B'.weight3 γ).H φ) ∈ 𝒦 := by
+    (∀ d, d ≠ 0 → ((B.realize γ).F d, (B'.realize γ).F d) ∈ 𝒦) ∧
+      ∀ φ, IsAdmissibleForm p φ → (∀ l < i, φ (e p l) = 0) → ((B.realize γ).H φ, (B'.realize γ).H φ) ∈ 𝒦 := by
   have out : ∀ (d : CoordSpace p) (l : ℕ), i ≤ l → d l ≠ 0 → (X.F d, X'.F d) ∈ 𝒦 := fun d l hl h => hF d fun hs => by
     have := Finset.mem_range.1 (hs (Finsupp.mem_support_iff.2 h))
     omega
-  have eventually_low_gap_top : ∀ (d : CoordSpace p) (l : ℕ), i ≤ l → d l ≠ 0 → ∀ᶠ m in atTop, (X.F (e p m), X'.F (e p m)) ∈ 𝒦 ∧
+  have hTailLines : ∀ (d : CoordSpace p) (l : ℕ), i ≤ l → d l ≠ 0 → ∀ᶠ m in atTop, (X.F (e p m), X'.F (e p m)) ∈ 𝒦 ∧
       ∀ s : ZMod p, (X.F (d + s • e p m), X'.F (d + s • e p m)) ∈ 𝒦 := fun d l hl h => by
     filter_upwards [eventually_gt_atTop l] with m hm
     exact ⟨out _ m (by omega) (by simp [basis_apply2]), fun s => out _ l hl (by simpa [basis_apply2, hm.ne] using h)⟩
   refine ⟨fun d hd => ?_, fun φ hφ hi => ?_⟩
   · by_cases hi : d.support ⊆ Finset.range i
-    · refine hClosed16.joinedRays hM hN B B' hH hd hi (fun c v hv2 hv' => ?_) γ
+    · refine hPairCone.joinedRays hM hN B B' hH hd hi (fun c v hv2 hv' => ?_) γ
       obtain ⟨l, hl⟩ := Finsupp.support_nonempty_iff.2 hv2
       have hdl : d l = 0 := by
         by_contra h
@@ -249,12 +249,12 @@ theorem all (hF : ∀ d : CoordSpace p, ¬ d.support ⊆ Finset.range i → (X.F
     · obtain ⟨l, hl, hIL⟩ := Finset.not_subset.1 hi
       have hl := Finsupp.mem_support_iff.1 hl
       have hIL : i ≤ l := by simpa using hIL
-      exact (hClosed16.mem_of_eventually_tail hM hN B B' hH ((admissible_coordForm l).smul (inv_ne_zero hl)) (smul_coord_vanish_below hIL _)
-        (inv_mul_cancel₀ hl) (eventually_low_gap_top d l hIL hl) γ).1
-  · obtain ⟨l, hl⟩ := hφ.exists_lp_coordinate_of_cells
+      exact (hPairCone.mem_of_eventually_tail hM hN B B' hH ((admissible_coordForm l).smul (inv_ne_zero hl)) (smul_coord_vanish_below hIL _)
+        (inv_mul_cancel₀ hl) (hTailLines d l hIL hl) γ).1
+  · obtain ⟨l, hl⟩ := hφ.exists_basis_ne_zero
     have hIL : i ≤ l := not_lt.1 fun h => hl (hi l h)
-    exact (hClosed16.mem_of_eventually_tail hM hN B B' hH hφ hi (d := (φ (e p l))⁻¹ • e p l) (by simp [hl])
-      (eventually_low_gap_top _ l hIL (by simp [basis_apply2, hl])) γ).2
+    exact (hPairCone.mem_of_eventually_tail hM hN B B' hH hφ hi (d := (φ (e p l))⁻¹ • e p l) (by simp [hl])
+      (hTailLines _ l hIL (by simp [basis_apply2, hl])) γ).2
 end IsPairCone
 
 end AuxiliaryTheory.PrimeCoordinates

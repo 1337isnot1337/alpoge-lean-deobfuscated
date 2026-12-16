@@ -12,7 +12,7 @@ theorem ShafarevichHypersurfacesTransfer.definitions_eq :
     @ShafarevichVarieties.SmoothHypersurfaces.IsSmoothForm = @_root_.SmoothHypersurfaces2.IsSmoothForm2 ∧
     @ShafarevichVarieties.SmoothHypersurfaces.subst = @_root_.SmoothHypersurfaces2.subst ∧
     @ShafarevichVarieties.SmoothHypersurfaces.Quantitative.GoodReduction = @_root_.SmoothHypersurfaces2.Quantitative2.GoodReduction2 ∧
-    @ShafarevichVarieties.SmoothHypersurfaces.EffectiveCase.cond = @_root_.SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 ∧
+    @ShafarevichVarieties.SmoothHypersurfaces.EffectiveCase.cond = @_root_.SmoothHypersurfaces2.EffectiveCase2.logConductorSize ∧
     @ShafarevichVarieties.SmoothHypersurfaces.EffectiveCase.Szpiro = @_root_.SmoothHypersurfaces2.EffectiveCase2.Szpiro2 ∧
     @ShafarevichVarieties.SmoothHypersurfaces.EffectiveCase.Count = @_root_.SmoothHypersurfaces2.EffectiveCase2.Count2 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩

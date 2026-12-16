@@ -9,7 +9,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmetic
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 theorem transfer_of_initial_consequences : FullStageReduction := by
@@ -37,7 +37,7 @@ theorem transfer_of_initial_consequences : FullStageReduction := by
       _ ≤ 100 * K.Q ^ 10 := Nat.mul_le_mul_right _ (by norm_num)
       _ ≤ K.Q ^ 59 := hK.hundred_mul_q_pow_le_of_lt (show 10 <        59 by norm_num)
   have hSecondPart := (secondConsequence K hK a.F _ _ y y _ _ 10 10 (K.Q ^ 10) (K.Q ^ 10) hAuxInst hrp hrp le_rfl le_rfl hc).2.2.1
-  have hX : norm2 y.center2 ≤ N * (9 / 10 * K.Q * K.lam) + N * K.invLogPow 50 := by
+  have hX : norm2 y.centerByFirstMoment ≤ N * (9 / 10 * K.Q * K.lam) + N * K.invLogPow 50 := by
     have hw := ((hInitialConsequence K dep τ hK hS).weight_bounds N s t hst).1
     have := (abs_le.1 hSecondPart).2
     linarith
@@ -56,7 +56,7 @@ theorem transfer_of_initial_consequences : FullStageReduction := by
     calc K.J = K.J * 1 := (mul_one _).symm
       _ ≤ K.J * ((N : ℝ) * K.lam) := mul_le_mul_of_nonneg_left h1 hJPos.le
       _ = (N : ℝ) * K.J * K.lam := by ring
-  have a1 : K.invLogPow 10 * K.J * norm2 y.center2 ≤ K.invLogPow 10 * K.J * (N * (9 / 10 * K.Q * K.lam) + N * K.invLogPow 50) :=
+  have a1 : K.invLogPow 10 * K.J * norm2 y.centerByFirstMoment ≤ K.invLogPow 10 * K.J * (N * (9 / 10 * K.Q * K.lam) + N * K.invLogPow 50) :=
     mul_le_mul_of_nonneg_left hX (mul_nonneg hErr10Pos.le hJPos.le)
   have a2 : K.invLogPow 10 * K.J * (N * K.invLogPow 50) ≤ K.invLogPow 10 * ((N : ℝ) * K.J * K.lam) :=
     calc K.invLogPow 10 * K.J * (N * K.invLogPow 50) = (K.invLogPow 10 * K.J * N) * K.invLogPow 50 := by ring

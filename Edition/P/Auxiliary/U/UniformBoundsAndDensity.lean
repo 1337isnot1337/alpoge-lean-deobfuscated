@@ -14,7 +14,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 namespace LimitPoint
@@ -123,4 +123,4 @@ theorem CATZeroModel.BoxEstimates.continuous_map3 {v : S.CATZeroModel} (h : v.Bo
   (LipschitzWith.of_dist_le_mul (K := 1) fun x z => by simpa using h.dist_le3 x z).continuous
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

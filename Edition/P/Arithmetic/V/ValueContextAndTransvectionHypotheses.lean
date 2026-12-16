@@ -11,10 +11,10 @@ import P.Arithmetic.I.InfiniteDepthLatticeModel
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 
 structure ValueContext {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
-  S : FrobeniusData d n
+  S : PrimePowerApproximationData d n
   J : ℝ
   Q : ℕ
   π : ℝ
@@ -45,7 +45,7 @@ def UniformlyBounded (y : A.M.F) : Prop := LocalModels.IsIntegerStep y K.ρ₀ �
 def TowerSandwichBounds (y : A.M.F) : Prop := A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y (K.Q ^ 10 * K.ρ) ∧ d.D y ≤ (K.Q : ℝ) ^ 10 * K.ρ * K.D₀
 def WittRepresentable {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerObservable) (a : σ × Fin n → ℝ≥0) (y : A.M.F) (e : ℝ) (i c : ℕ) : Prop :=
   K.HasScaledBounds c y ∧ IsWittRepresentation K.S Z a y e (i * K.π) (c * K.μ)
-def affineHeight2 {σ : Type} [Fintype σ] (z : σ → ℝ) (a : σ × Fin n → ℝ≥0) : ℝ := ∑ α, EffectiveMixedShimuraModelForm.mass2 n K.S.κ (fun j => a (α, j)) * z α
+def affineHeight2 {σ : Type} [Fintype σ] (z : σ → ℝ) (a : σ × Fin n → ℝ≥0) : ℝ := ∑ α, GrowthScaleModels.weightedLevelMass n K.S.κ (fun j => a (α, j)) * z α
 
 structure Admissible6 : Prop where
   Q_lower_bound : 100 ≤ K.Q
@@ -84,8 +84,8 @@ structure TransvectionHypotheses {σ : Type} [Fintype σ] [DecidableEq σ] (Z : 
 def hasPrimePowerTransvectionControl : Prop := ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerObservable) (z : σ → ℝ) (α γ : σ) (a : σ × Fin n → ℝ≥0)
   (y : A.M.F), K.TransvectionHypotheses Z z α γ a y → ∃ h : ℕ → A.M.F,
     (∀ u : ℕ, (u : ℝ) ≤ Real.exp K.J → K.WittRepresentable (transvectionElem Z α γ 1 u) ((K.k : ℝ≥0) • a) (h u) (K.k * (2 * K.invLogPow 60)) 98 2) ∧
-    K.S.ForMostGoodPrimes K.μ fun q => ∀ m : ℕ, dist ((A.pl q).nu2 ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • h 0))
-      ((A.pl q).nu2 ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • h ((q : ℕ) ^ m))) ≤ m * K.invLogPow 60
+    K.S.ForMostGoodPrimes K.μ fun q => ∀ m : ℕ, dist ((A.pl q).centeredLift ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • h 0))
+      ((A.pl q).centeredLift ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • h ((q : ℕ) ^ m))) ≤ m * K.invLogPow 60
 def hasShiftedTransvectionBound : Prop := ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerObservable) (z : σ → ℝ) (α γ : σ) (a : σ × Fin n → ℝ≥0)
   (y : A.M.F), K.TransvectionHypotheses Z z α γ a y → ∃ h : ℕ → A.M.F,
     (∀ s : ℕ, (s : ℝ) ≤ Real.exp (3 * K.J) →
@@ -103,7 +103,7 @@ def baseSize (J t : ℝ) (Q : ℕ) : ℝ := J / (Q : ℝ) ^ 12 + 2 * t ^ 2
 open Classical in
 def sizeGrid (J t : ℝ) (Q : ℕ) : Finset ℝ :=
   insert (t ^ 2) ((Finset.range (Q ^ 13 + 2)).image fun i : ℕ => baseSize J t Q + i * (J / (Q : ℝ) ^ 13))
-def frameValueContext {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (b : ℕ) (J t : ℝ) (Q : ℕ) : ValueContext d n where
+def frameValueContext {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (b : ℕ) (J t : ℝ) (Q : ℕ) : ValueContext d n where
   S := S
   J := J
   Q := Q
@@ -116,7 +116,7 @@ def frameValueContext {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : 
   ρ := ⌊J ^ (1 / 10 : ℝ)⌋₊
   ρ₀ := ⌊t ^ (b + 16)⌋₊
   k := Q ^ 122
-structure FrameReduction {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ) : Prop where
+structure FrameReduction {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (b C : ℕ) (J t : ℝ) (Q : ℕ) : Prop where
   num : ParameterSet S b J t
   hundred_le_lam : ContainsSpecialLinear2 n b C S.c₀ J t
   Q_lower_bound : 100 ≤ Q

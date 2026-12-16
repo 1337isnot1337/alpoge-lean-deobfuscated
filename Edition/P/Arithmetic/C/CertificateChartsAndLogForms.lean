@@ -11,7 +11,7 @@ namespace ArithmeticCore.SearchHeights2.CertificateHeightBoundStep
 
 open MvPolynomial V.SchemeSetting2 V.Vojta Module StatementData
 
-theorem poly_ne_zero_of_pderiv_ne_zero (hL : SignedPolynomialCorrectness) {K : Type} [CommRing K] (Q : SearchProcedure2) (a : K) (y : ℕ → K)
+theorem poly_ne_zero_of_pderiv_ne_zero (hL : SignedPolynomialCorrectness) {K : Type} [CommRing K] (Q : SignedPolynomialCode) (a : K) (y : ℕ → K)
     (h1 : (Q.partialDerivative 0).val (prepend a y) ≠ 0) : Q.val (prepend Polynomial.X fun i => Polynomial.C (y i)) ≠ 0 := by
   intro hq
   let w : ℕ → Polynomial K := prepend Polynomial.X fun i => Polynomial.C (y i)
@@ -50,9 +50,9 @@ abbrev pair2 (δ : Basis (Fin T.length) (coordField c N T η) (Derivation ℚ (c
     rw [Fin.val_zero]
     exact Subtype.ext hWitness.2.1
   x_ne b h := (hWitness.2.2.2.1 b (by have := b.2; have := hWeightPos hWitness; omega)).1 (congrArg Subtype.val h)
-  auxProof := adjoin_fin_field_coords_eq_top c N T η (length_pred_add_one hWitness)
+  coordinatesGenerateField := adjoin_fin_field_coords_eq_top c N T η (length_pred_add_one hWitness)
   n := T.length
-  shiftDerivation := δ
+  basisOfQDerivations := δ
   r := 1
   g _ := 1
   deg _ := 0

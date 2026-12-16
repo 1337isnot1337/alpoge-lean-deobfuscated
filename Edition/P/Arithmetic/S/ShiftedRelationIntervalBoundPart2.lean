@@ -81,15 +81,15 @@ theorem interval_bound_of_local_and_global : IntervalBoundOfLocalAndGlobalBounds
     ((E.eval2 ((s : ℚ), 1)).step ((a : ℝ) - G * k)) with hf
   have hsum : ∑ a ∈ Finset.Ioc a₀ (a₀ + L), f a ≤ DegreeBound3 d E := by
     calc ∑ a ∈ Finset.Ioc a₀ (a₀ + L), f a
-        = ∑ ℓ ∈ EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction u, Real.log ℓ * ∑ a ∈ Finset.Ioc a₀ (a₀ + L),
+        = ∑ ℓ ∈ GrowthScaleModels.FinitePlace2.supportFunction u, Real.log ℓ * ∑ a ∈ Finset.Ioc a₀ (a₀ + L),
             LocalRelations.localShiftedRel ℓ ((G : ℝ) * u.factorization ℓ) ((E.eval2 (0, 1)).step a)
               ((E.eval2 ((s : ℚ), 1)).step ((a : ℝ) - G * k)) := by
           simp only [hf, Preliminaries.weightedShiftedRelation, Finset.mul_sum]
           exact Finset.sum_comm
-      _ ≤ ∑ ℓ ∈ EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction u, Real.log ℓ * EvaluationDefects.totalLocalDefect E ℓ :=
+      _ ≤ ∑ ℓ ∈ GrowthScaleModels.FinitePlace2.supportFunction u, Real.log ℓ * EvaluationDefects.totalLocalDefect E ℓ :=
           Finset.sum_le_sum fun ℓ _ => mul_le_mul_of_nonneg_left
             (sum_local_shifted_rel_le_total_local_defect h5 d E hk hs hu h0 hs1 ℓ _) (Real.log_natCast_nonneg _)
-      _ = ∑ ℓ ∈ EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction u, EvaluationDefects.totalLocalDefect E ℓ * Real.log ℓ :=
+      _ = ∑ ℓ ∈ GrowthScaleModels.FinitePlace2.supportFunction u, EvaluationDefects.totalLocalDefect E ℓ * Real.log ℓ :=
           Finset.sum_congr rfl fun ℓ _ => mul_comm _ _
       _ ≤ DegreeBound3 d E := h1 A d k E h0 _
   have hNonzero : (Finset.Ioc a₀ (a₀ + L)).Nonempty := ⟨a₀ + 1, Finset.mem_Ioc.2 ⟨by omega, by omega⟩⟩

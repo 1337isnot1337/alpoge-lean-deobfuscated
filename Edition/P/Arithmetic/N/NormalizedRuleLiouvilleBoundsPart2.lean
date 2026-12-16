@@ -10,7 +10,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmeticPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
@@ -194,9 +194,9 @@ theorem numerator_stage_zero (hz : rescaledVector a.q a.SubmodulesInCoordinateSp
 
 theorem numeratorStageDatum_singleton (hz : rescaledVector a.q a.SubmodulesInCoordinateSpan y e T.o = 0) (s : CoordinateModels.InfiniteDepthScaling) (ϖ : T.ι) (g θ : ℝ) :
     numeratorStageDatum T a y e (G.InfiniteDepthScaling.controlled_approx_of_same_point T.dep s (0 : LiftedConstraints.CoordinateFamily T) {ϖ} (g + θ)) =
-      ⟨0, fun β => if G.SignedDigitExpansion.slot β ∈ ({ϖ} : Finset T.ι) then 1 else 0, 0, G.o097893 T.dep {ϖ} * s.A - θ * s.N - g * s.N⟩ := by
+      ⟨0, fun β => if G.SignedDigitExpansion.slot β ∈ ({ϖ} : Finset T.ι) then 1 else 0, 0, G.coordinateCountOverSlots T.dep {ϖ} * s.A - θ * s.N - g * s.N⟩ := by
   show (⟨rescaledVector a.q a.SubmodulesInCoordinateSpan y e T.o, fun β => if G.SignedDigitExpansion.slot β ∈ ({ϖ} : Finset T.ι) then 1 else 0, 0,
-      G.o097893 T.dep {ϖ} * s.A - (g + θ) * s.N⟩ : G.StageDatum T.dep (T.ι → ℤ)) = _
+      G.coordinateCountOverSlots T.dep {ϖ} * s.A - (g + θ) * s.N⟩ : G.StageDatum T.dep (T.ι → ℤ)) = _
   rw [hz]
   congr 1
   ring
@@ -394,7 +394,7 @@ def core_slope_of_bounded_components (V : a.WeightedFiltrationData) (s : Coordin
     obtain ⟨-, hg⟩ := hRules2 r hr
     obtain ⟨gBound, hg0, hLabelSpec⟩ := hg f hf
     have h := hcon (rescaledVector a.q a.SubmodulesInCoordinateSpan y e r.z) f.ϖ (y r.z f.ϖ).natAbs (f.g * s.N)
-      (G.o097893 T.dep {f.ϖ} * s.A - r.θ * s.N) (fun β => if G.SignedDigitExpansion.slot β ∈ ({f.ϖ} : Finset T.ι) then 1 else 0)
+      (G.coordinateCountOverSlots T.dep {f.ϖ} * s.A - r.θ * s.N) (fun β => if G.SignedDigitExpansion.slot β ∈ ({f.ϖ} : Finset T.ι) then 1 else 0)
       (hadm r.z) gBound (coordinateNumerator_pos ((hWitness.sum_product_of_injective_placement r hr).1 f hf).1) (natAbs_dvd_coordinateNumerator r.z f.ϖ) hg0 hLabelSpec
       (fun β => by simp only [Finset.mem_singleton])
     rw [← numeratorStageDatum_singleton hz s f.ϖ f.g r.θ] at h

@@ -14,7 +14,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ}
@@ -37,11 +37,11 @@ def TorusTranslationApproximation (ξ : WittFrameCombination W n) (V : Bool → 
     HasGeometricApproximation p (fun D => unitAction2 (conjugatedTorusPair L D w (inverseIterateFrobenius D t)) • ξ V (pairRow y) a)
       (ξ V (pairRow (y + WittVector.teichmuller p t * (w.val : ResidueClosureWittVectors p))) a)
 
-def WittProductLineApproximation {D : WeightedSupportSystem W} (S : Scheme2 D) (U : Set ℝ) (lam : ℝ≥0) : Prop :=
+def WittProductLineApproximation {D : WeightedSupportSystem W} (S : WindowWeightScheme D) (U : Set ℝ) (lam : ℝ≥0) : Prop :=
   ∀ (o : ℕ) (ξ : WittFrameCombination W (o + 1)) (ι : ℕ ↪ ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p))
-      (X : TorusOrbits o Ω (logInner p (indicatorWeight U) (indicatorWeight U)))
+      (X : EquivariantGaussianEmbedding o Ω (logInner p (identityIndicatorWeight U) (identityIndicatorWeight U)))
     (φ : Ω.toSubmoduleModel.Hom W.M.toSubmoduleModel) (hφ : FiniteRankModel.PreservesDim φ), IsAdmissibleFrameCombination S U lam o ξ →
-    (∀ N, isTame N → FiniteRankModel.mapFiltration φ (hφ Unit) (X.ζ N) = S.extendedRep (indicatorWeight U) lam ι N) → ∀ z : ResidueClosureWittVectors p, ∃ c : ℝ,
+    (∀ N, isTame N → FiniteRankModel.mapFiltration φ (hφ Unit) (X.ζ N) = S.extendedRep (identityIndicatorWeight U) lam ι N) → ∀ z : ResidueClosureWittVectors p, ∃ c : ℝ,
         ∀ᶠ D in atTop,
       ∀ x : ResidueClosureWittVectors p, (WittVector.frobenius)^[D + o] x = z →
         ControlledApprox (unitAction2 (wittTorusProduct (fun y => (X.slopeGrading y).map hφ) D x) • ((X.slopeGrading 0).map hφ).up)
@@ -61,7 +61,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 def IntegralRowLevelCompatibility : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _ S U lam m =>
@@ -79,17 +79,17 @@ def CrossLevelTorusApproximation : Prop := ForAllAdmissibleSchemes fun {p} _ _ {
       (N N' : GradingRep W.M), c ≤ o →
     (fun ω => PrimeCoordinates.reduce2 p (o + 1) (family10 ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
     Uniform2 (fun ω b => shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
-    N.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 1 : LevelVector p m)) → N.down2 =
-        S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p m) 1) →
-    N'.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 0 : LevelVector p o)) → N'.down2 =
-        S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p o) 0) →
+    N.up = S.extendedRep (identityIndicatorWeight U) lam ι (spanSingleton (basisVector 1 : LevelVector p m)) → N.down2 =
+        S.extendedRep (identityIndicatorWeight U) lam ι (hyp (1 : LinearGroup p m) 1) →
+    N'.up = S.extendedRep (identityIndicatorWeight U) lam ι (spanSingleton (basisVector 0 : LevelVector p o)) → N'.down2 =
+        S.extendedRep (identityIndicatorWeight U) lam ι (hyp (1 : LinearGroup p o) 0) →
     ∃ C : ℝ, ∀ᶠ D in atTop,
       ControlledApprox (unitAction2 (N'.tor p D (inverseFrobeniusUnit D t⁻¹)) •
-          S.G (indicatorWeight U) (o + 1) (o + 1) (fun ω =>
+          S.G (identityIndicatorWeight U) (o + 1) (o + 1) (fun ω =>
               PrimeCoordinates.reduce2 p (o + 1) (family10 ω + (p : ZMod (p ^ (m + 1))) ^ c *
             coordForm ι (basisVector 1 : LevelVector p m) ω)))
         (unitAction2 (N.tor p D (inverseFrobeniusUnit D t)) •
-          S.G (indicatorWeight U) (o + 1) (o + 1) (fun ω =>
+          S.G (identityIndicatorWeight U) (o + 1) (o + 1) (fun ω =>
               PrimeCoordinates.reduce2 p (o + 1) (family10 ω + (p : ZMod (p ^ (m + 1))) ^ c *
             coordForm ι (basisVector 1 : LevelVector p m) ω)))
         (C / (p : ℝ) ^ D)
@@ -106,7 +106,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ}
@@ -154,7 +154,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 def CrossLevelColumnGradings : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _ S U lam m =>
@@ -163,14 +163,14 @@ def CrossLevelColumnGradings : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _
     (fun ω => PrimeCoordinates.reduce2 p (o + 1) (family10 ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
     (∃ I : Finset CoordSlot, pairIndex p m ι 1 ∉ I ∧ DependsOn family10 (I : Set CoordSlot)) →
     Uniform2 (fun ω b => shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
-    (∃ N : GradingRep W.M, ColumnTorusCompatibility (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ
+    (∃ N : GradingRep W.M, ColumnTorusCompatibility (S.windowGeneratorSum (identityIndicatorWeight U) (m + 1)) ξ
         (shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0) true N ∧
-      N.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 1 : LevelVector p m)) ∧ N.down2 =
-          S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p m) 1)) ∧
-    ∃ N' : GradingRep W.M, ColumnTorusCompatibility (S.trivial_of_quartic_vanish (indicatorWeight U) (o + 1)) compositeMap
+      N.up = S.extendedRep (identityIndicatorWeight U) lam ι (spanSingleton (basisVector 1 : LevelVector p m)) ∧ N.down2 =
+          S.extendedRep (identityIndicatorWeight U) lam ι (hyp (1 : LinearGroup p m) 1)) ∧
+    ∃ N' : GradingRep W.M, ColumnTorusCompatibility (S.windowGeneratorSum (identityIndicatorWeight U) (o + 1)) compositeMap
         (fun b ω => PrimeCoordinates.reduce2 p (o + 1) (shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω)) false N' ∧
-      N'.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 0 : LevelVector p o)) ∧ N'.down2 =
-          S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p o) 0)
+      N'.up = S.extendedRep (identityIndicatorWeight U) lam ι (spanSingleton (basisVector 0 : LevelVector p o)) ∧ N'.down2 =
+          S.extendedRep (identityIndicatorWeight U) lam ι (hyp (1 : LinearGroup p o) 0)
 
 def CrossLevelGradingReduction : Prop := ColumnTorusRenaming → CoordinateFiltrationRenaming → CrossLevelColumnGradings
 
@@ -205,15 +205,15 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 def CrossLevelOppositeCompatibility : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _ S U lam m =>
   ∀ (o : ℕ), o < m + 1 → ∀ (ι : ℕ ↪ ℕ) (N N' : GradingRep W.M),
-    N.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 1 : LevelVector p m)) → N.down2 =
-        S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p m) 1) →
-    N'.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 0 : LevelVector p o)) → N'.down2 =
-        S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p o) 0) →
+    N.up = S.extendedRep (identityIndicatorWeight U) lam ι (spanSingleton (basisVector 1 : LevelVector p m)) → N.down2 =
+        S.extendedRep (identityIndicatorWeight U) lam ι (hyp (1 : LinearGroup p m) 1) →
+    N'.up = S.extendedRep (identityIndicatorWeight U) lam ι (spanSingleton (basisVector 0 : LevelVector p o)) → N'.down2 =
+        S.extendedRep (identityIndicatorWeight U) lam ι (hyp (1 : LinearGroup p o) 0) →
     Filtration2.CompatibleOppositePairs (fun b : Bool => if b then N.up else N'.up) (fun b => if b then N.down2 else N'.down2)
 
 def CrossLevelSumCancellation : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _ S U lam m =>
@@ -221,12 +221,12 @@ def CrossLevelSumCancellation : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} 
       (N N' : GradingRep W.M), c ≤ o →
     (fun ω => PrimeCoordinates.reduce2 p (o + 1) (family10 ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
     Uniform2 (fun ω b => shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
-    N.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 1 : LevelVector p m)) → N.down2 =
-        S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p m) 1) →
-    N'.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 0 : LevelVector p o)) → N'.down2 =
-        S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p o) 0) →
+    N.up = S.extendedRep (identityIndicatorWeight U) lam ι (spanSingleton (basisVector 1 : LevelVector p m)) → N.down2 =
+        S.extendedRep (identityIndicatorWeight U) lam ι (hyp (1 : LinearGroup p m) 1) →
+    N'.up = S.extendedRep (identityIndicatorWeight U) lam ι (spanSingleton (basisVector 0 : LevelVector p o)) → N'.down2 =
+        S.extendedRep (identityIndicatorWeight U) lam ι (hyp (1 : LinearGroup p o) 0) →
     Filtration2.CancelsOnSteps (N'.up ⊞₂ N.up) (N'.down2 ⊞₂ N.down2)
-      (S.G (indicatorWeight U) (o + 1) (o + 1) (fun ω =>
+      (S.G (identityIndicatorWeight U) (o + 1) (o + 1) (fun ω =>
           PrimeCoordinates.reduce2 p (o + 1) (family10 ω + (p : ZMod (p ^ (m + 1))) ^ c *
         coordForm ι (basisVector 1 : LevelVector p m) ω)))
 
@@ -235,10 +235,10 @@ def LowerGradingFiltrationBound : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W
       (N' : GradingRep W.M), c ≤ o →
     (fun ω => PrimeCoordinates.reduce2 p (o + 1) (family10 ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
     Uniform2 (fun ω b => shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
-    N'.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 0 : LevelVector p o)) → N'.down2 =
-        S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p o) 0) →
+    N'.up = S.extendedRep (identityIndicatorWeight U) lam ι (spanSingleton (basisVector 0 : LevelVector p o)) → N'.down2 =
+        S.extendedRep (identityIndicatorWeight U) lam ι (hyp (1 : LinearGroup p o) 0) →
     ∃ c' : ℝ, ∀ᶠ D in atTop, N'.PrimeFiltrationFamily p D c'
-      (S.G (indicatorWeight U) (o + 1) (o + 1) (fun ω =>
+      (S.G (identityIndicatorWeight U) (o + 1) (o + 1) (fun ω =>
           PrimeCoordinates.reduce2 p (o + 1) (family10 ω + (p : ZMod (p ^ (m + 1))) ^ c *
         coordForm ι (basisVector 1 : LevelVector p m) ω)))
 
@@ -254,7 +254,7 @@ open MeasureTheory Filter
 open scoped NNReal
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 
 namespace CrossLevelTorusEstimates
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
@@ -265,7 +265,7 @@ theorem inverse_torus_approx_of_cancellation {p D : ℕ} (hp : p ≠ 0) {N₁ N�
     {y : M.F} (hk : Filtration2.CancelsOnSteps (N₁.up ⊞₂ N₂.up) (N₁.down2 ⊞₂ N₂.down2) y) {c : ℝ} (hF : N₁.PrimeFiltrationFamily p D c y)
     (t : Kˣ) :
     ControlledApprox (unitAction2 (N₁.tor p D t⁻¹) • y) (unitAction2 (N₂.tor p D t) • y) ((c + c) / (p : ℝ) ^ D) := by
-  obtain ⟨C, coord, -⟩ := hC.exists_cellDecomposition
+  obtain ⟨C, coord, -⟩ := hC.exists_jointMeasureLattice
   have H₁ : IsL2Measurable C fun q => q false :=
     ⟨measurable_pi_apply _, MeasureFiltrations.memLp_two_of_cell_eq_step C (measurable_pi_apply _) fun a =>
         (coord false a).1⟩
@@ -296,7 +296,7 @@ theorem inverse_torus_approx_of_cancellation {p D : ℕ} (hp : p ≠ 0) {N₁ N�
     intro f hf hper
     have back : ∀ a, f (a - 1 / (p : ℝ) ^ D) = f a := fun a => by
       rw [← hper (a - 1 / (p : ℝ) ^ D), sub_add_cancel]
-    have sh := eigen_comp_pair H₁ (H₁.add H₂) F₁ F₀ (φ := fun q : ℝ × ℝ => f (q.2 - q.1))
+    have sh := endoShift_comp_pair H₁ (H₁.add H₂) F₁ F₀ (φ := fun q : ℝ × ℝ => f (q.2 - q.1))
       (hf.comp (measurable_snd.sub measurable_fst))
       (fun b a => by simp only; rw [sub_add_eq_sub_sub, back])
       (fun a b => by simp only; rw [add_sub_right_comm, hper])
@@ -306,7 +306,7 @@ theorem inverse_torus_approx_of_cancellation {p D : ℕ} (hp : p ≠ 0) {N₁ N�
     funext q
     simp
   have fix : unitAction2 ((ofL2Function (H₁.add H₂)).tor p D t) • y = y :=
-    smul_eq_self_of_stab fun a => by rw [GradingRep.tor_val]; exact GradingRep.stab_diagonal (eval_pairing_cancels a) _
+    smul_eq_self_of_stab fun a => by rw [GradingRep.tor_val]; exact GradingRep.stab_calc (eval_pairing_cancels a) _
   have hMulEq := tor_add_approx H₁ H₂ hp F₁ F₂ t
   rw [fix, e₁, e₂, map_mul, mul_smul] at hMulEq
   have := hMulEq.symm.smul (unitAction2 (N₁.tor p D t))⁻¹
@@ -325,7 +325,7 @@ section
 open Filter
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 
 theorem cross_level_torus_approx_of_bounds (comm : CrossLevelOppositeCompatibility) (eval_pairing_cancels : CrossLevelSumCancellation) (agreeOn : LowerGradingFiltrationBound) :
     CrossLevelTorusApproximation := by

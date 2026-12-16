@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.FinitenessEstimates.Ab
 open PureShimuraBounds2.H PureShimuraBounds2.H.G
-open PureShimuraBounds2.K (Sc levelPowerOperator o097893)
+open PureShimuraBounds2.K (Sc levelPowerOperator le_affineLineGrading_of_le)
 variable {s : Sc} {D : Datum2} {c c₁ c₂ i j : ℕ}
 open Matrix PureShimura2.Datum2 PureShimura2.H
 open PureShimura2.L hiding arithmeticAction_one_apply arithmeticAction_mul_apply
@@ -72,7 +72,7 @@ theorem of_components (lv : F.CanonicalHeights2) (eq : heightComparison3) (un : 
         exact this
       have := (h _ (realSpan_mul_mem_of_stable (st γ) _ (hStabConjugates _ (intCast_mem_realSpan mem_twoSidedOrbit_self)))).mul_left m'
       rw [castReal_mul, castReal_mul, pairAd_apply, ← mul_assoc, ← mul_assoc, mul_assoc _ _ (toReal2 (ρ false γ).1.1), endoRange, mul_one,
-        mul_assoc (toReal2 (ρ false γ).1.1), sub_mul, mul_assoc (ad D.L ℝ _), m768693, mul_one, ← ad_action_eq_conj lv, ← ad_sub, ← ad_action_eq_conj lv] at this
+        mul_assoc (toReal2 (ρ false γ).1.1), sub_mul, mul_assoc (ad D.L ℝ _), toReal2_mul_inv_eq_one, mul_one, ← ad_action_eq_conj lv, ← ad_sub, ← ad_action_eq_conj lv] at this
       exact this
     · rw [mulVec_sub, ad_mulVec_self, zero_sub, neg_eq_zero] at k
       have e1 := ((eq _ hn.1).2 _ (PrimeFiltrationFamily.arithmetic_action_mem_domain (isAut_unipotent_real lv _) hn.1)).1 k

@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes weighted support bounds for polynomial operations, characterizes vanishing by
-Witt derivatives, and derives filtration estimates and dimension inequalities for bounded
-annihilators.
+Bounds weighted supports for products, powers, translation, and Witt derivatives D,
+characterizes vanishing via D, and cancels nonvanishing factors over fields. Builds
+Witt filtrations and proves boundedCoannihilator duality and finrank bounds.
 -/
 
 module
@@ -97,7 +97,7 @@ variable {K : Type} [CommRing K] {ω : ι → ℝ} {γ γ' : ℝ} {Q R : CoordPo
 
 theorem mem_weightAtMost_iff : Q ∈ weightAtMost p dep K ω γ ↔ ∀ a ∈ Q.support, indexWeight p ω a ≤ γ := Iff.rfl
 theorem mem_weight_lt_iff : Q ∈ weightBelow p dep K ω γ ↔ ∀ a ∈ Q.support, indexWeight p ω a < γ := Iff.rfl
-theorem mem_weightedDegGeOne : Q ∈ weightAtLeast p dep K ω γ ↔ ∀ a ∈ Q.support, γ ≤ indexWeight p ω a := Iff.rfl
+theorem mem_weightAtLeast_iff : Q ∈ weightAtLeast p dep K ω γ ↔ ∀ a ∈ Q.support, γ ≤ indexWeight p ω a := Iff.rfl
 theorem mem_weight_gt_iff : Q ∈ weightAbove p dep K ω γ ↔ ∀ a ∈ Q.support, γ < indexWeight p ω a := Iff.rfl
 theorem mem_exactWeight_iff : Q ∈ exactWeight p dep K ω γ ↔ ∀ a ∈ Q.support, indexWeight p ω a = γ := Iff.rfl
 
@@ -120,12 +120,12 @@ theorem mul_mem_weight_ge (h : Q ∈ weightAtLeast p dep K ω γ) (h' : R ∈ we
     Q * R ∈ weightAtLeast p dep K ω (γ + γ') := by
   intro a ha
   obtain ⟨b, hb, c, hc, rfl⟩ := exists_add_of_mem_mul_support ha
-  exact (add_le_add (mem_weightedDegGeOne.1 h b hb) (mem_weightedDegGeOne.1 h' c hc)).trans_eq (multiIndexWeight_add ω b c).symm
+  exact (add_le_add (mem_weightAtLeast_iff.1 h b hb) (mem_weightAtLeast_iff.1 h' c hc)).trans_eq (multiIndexWeight_add ω b c).symm
 theorem mul_mem_weight_gt_of_gt_ge (h : Q ∈ weightAbove p dep K ω γ) (h' : R ∈ weightAtLeast p dep K ω γ') :
     Q * R ∈ weightAbove p dep K ω (γ + γ') := by
   intro a ha
   obtain ⟨b, hb, c, hc, rfl⟩ := exists_add_of_mem_mul_support ha
-  exact (add_lt_add_of_lt_of_le (mem_weight_gt_iff.1 h b hb) (mem_weightedDegGeOne.1 h' c hc)).trans_eq (multiIndexWeight_add ω b c).symm
+  exact (add_lt_add_of_lt_of_le (mem_weight_gt_iff.1 h b hb) (mem_weightAtLeast_iff.1 h' c hc)).trans_eq (multiIndexWeight_add ω b c).symm
 theorem weightedHomog_mul_mem (h : Q ∈ exactWeight p dep K ω γ) (h' : R ∈ exactWeight p dep K ω γ') :
     Q * R ∈ exactWeight p dep K ω (γ + γ') := by
   intro a ha
@@ -150,7 +150,7 @@ theorem pow_mem_weight_ge (h : Q ∈ weightAtLeast p dep K ω γ) (k : ℕ) : Q 
   induction k with
   | zero =>
     rw [pow_zero, Nat.cast_zero, zero_mul]
-    exact mem_weightedDegGeOne.2 fun a ha => (weight_of_mem_one_support ha).ge
+    exact mem_weightAtLeast_iff.2 fun a ha => (weight_of_mem_one_support ha).ge
   | succ k ih =>
     rw [pow_succ, Nat.cast_succ, add_mul, one_mul]
     exact mul_mem_weight_ge ih h
@@ -225,7 +225,7 @@ theorem mul_mem_vanishing_space (hω : ∀ l, 0 ≤ ω l) {y : CoordinateFamily 
     Q ∈ translatedWeightAbove dep K y ω γ) (R : CoordPolynomial K dep) :
     Q * R ∈ translatedWeightAbove dep K y ω γ := by
   rw [mem_vanishing_iff_translate, map_mul, ← add_zero γ]
-  exact mul_mem_weight_gt_of_gt_ge (mem_vanishing_iff_translate.1 h) (mem_weightedDegGeOne.2 fun a _ => indexWeight_nonneg hω a)
+  exact mul_mem_weight_gt_of_gt_ge (mem_vanishing_iff_translate.1 h) (mem_weightAtLeast_iff.2 fun a _ => indexWeight_nonneg hω a)
 theorem diff_mem_vanishing_space {y : CoordinateFamily p ι K} (I : WittMultiIndex dep) (h : Q ∈ translatedWeightAbove dep K y ω γ) :
     D p K I Q ∈ translatedWeightAbove dep K y ω (γ - indexWeight p ω I) := by
   rw [mem_vanishing_iff_translate, translate_witt_diff]
@@ -464,7 +464,7 @@ theorem mem_vanishing_of_mul_of_ev_ne_zero [DecidableEq ι] {y : CoordinateFamil
   obtain ⟨w, s, hw⟩ := exists_nat_weights_for_weight_gt (p := p) (dep := dep) (K := K) γ
   rw [mem_vanishing_iff_translate, hw] at h ⊢
   rw [map_mul] at h
-  refine h.of_const_mul_error ?_
+  refine h.of_mul_constantCoeff_ne_zero ?_
   have hc : constantCoeff (translateWitt dep K y F) = ev K dep y F := by
     rw [constantCoeff_eq, coeff_translate_witt, D_zero, Module.End.one_apply]
   rwa [hc]

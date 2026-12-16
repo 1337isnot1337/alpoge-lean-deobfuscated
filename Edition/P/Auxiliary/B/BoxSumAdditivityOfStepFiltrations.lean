@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that step sums, degree functionals and Laurent volume corrections are additive under
-box sums of comparable integer step filtrations, with supporting facts on truncation,
-scaling and indicator filtrations.
+Shows box-sum additivity of step sums, d.D (isFiniteBasic), and laurentVolumeCorrection
+for comparable integer-step filtrations via convolution. Gives boxDegreeDefect on
+generated scaled indicators and approximates centered truncations within distance 2.
 -/
 
 module
@@ -17,7 +17,7 @@ open scoped NNReal BigOperators
 
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoxAdditivity
+namespace AuxiliaryTheory.GrowthScaleModels.BoxAdditivity
 open MetricCone
 
 section Order
@@ -56,7 +56,7 @@ private theorem sum_conv_eq (hY : LatticeConvolution.BoundedFiltration r Y) (hDa
   simpa only [← neg_add, Finset.sum_neg_distrib, neg_le_neg_iff] using neg
 end Order
 
-section AdmissibleFamily
+section IntegerStepSums
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {y y' : M.F} {ρ ρ' : ℕ}
 
 private theorem sum_steps_enlarged_range (h : LocalModels.IsIntegerStep y ρ) (φ : M.Sub Unit → ℝ) (k : ℕ) :
@@ -81,21 +81,21 @@ theorem sum_steps_box_eq (h : LocalModels.IsIntegerStep y ρ) (h' : LocalModels.
     ∑ i ∈ Finset.Ioc (-((ρ + ρ' : ℕ) : ℤ)) (ρ + ρ' : ℕ), φ ((y ⊞₂ y').step i) =
       ∑ i ∈ Finset.Ioc (-(ρ : ℤ)) ρ, φ (y.step i) + ∑ i ∈ Finset.Ioc (-(ρ' : ℤ)) ρ', φ (y'.step i) := by
   have my := grid_bounded_one_iff_integer_step.2 (h.mono (Nat.le_add_right ρ ρ'))
-  have hMono := grid_bounded_one_iff_integer_step.2 (h'.mono (Nat.le_add_left ρ' ρ))
+  have hGridYPrime := grid_bounded_one_iff_integer_step.2 (h'.mono (Nat.le_add_left ρ' ρ))
   have floor : ⌊((ρ + ρ' : ℕ) : ℝ) / 1⌋₊ = ρ + ρ' := by rw [div_one, Nat.floor_natCast]
   obtain ⟨hY, top⟩ := my.sample_bounds_and_top one_pos floor.le
-  obtain ⟨hDataZ, top'⟩ := hMono.sample_bounds_and_top one_pos floor.le
+  obtain ⟨hDataZ, top'⟩ := hGridYPrime.sample_bounds_and_top one_pos floor.le
   have merge := sum_conv_eq hY hDataZ (top.trans top'.symm) (fun i j => hc _ _) (fun U => φ U - φ ⊥) (sub_self _)
-  have conv := fun i => my.box_step_eq_iSup_int one_pos hMono i
+  have conv := fun i => my.box_step_eq_iSup_int one_pos hGridYPrime i
   simp only [floor] at conv
   simp only [LatticeConvolution.conv, ← conv] at merge
   have wide := sum_steps_enlarged_range h φ ρ'
-  have hBox3 := sum_steps_enlarged_range h' φ ρ
-  have hBoxAdd := sum_steps_enlarged_range (h.box h') φ (ρ + ρ')
-  rw [add_comm ρ' ρ] at hBox3
-  rw [← two_mul, Nat.cast_mul, Nat.cast_ofNat] at hBoxAdd
+  have hWideYPrime := sum_steps_enlarged_range h' φ ρ
+  have hWideBox := sum_steps_enlarged_range (h.box h') φ (ρ + ρ')
+  rw [add_comm ρ' ρ] at hWideYPrime
+  rw [← two_mul, Nat.cast_mul, Nat.cast_ofNat] at hWideBox
   simp only [mul_one, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const, Int.card_Ioc,
-    nsmul_eq_mul, wide, hBox3, hBoxAdd] at merge
+    nsmul_eq_mul, wide, hWideYPrime, hWideBox] at merge
   have count : (2 * ((ρ + ρ' : ℕ) : ℤ) - -(2 * ((ρ + ρ' : ℕ) : ℤ))).toNat =
       2 * (((ρ + ρ' : ℕ) : ℤ) - -((ρ + ρ' : ℕ) : ℤ)).toNat := by omega
   rw [count, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_add (R := ℝ)] at merge
@@ -106,7 +106,7 @@ theorem isIntegerStep_indicator (U : M.Sub Unit) : LocalModels.IsIntegerStep (Fi
   have low : ((⌈a⌉ : ℤ) : ℝ) ≤ 0 ↔ a ≤ 0 := by exact_mod_cast Int.ceil_le (z := 0)
   have high : ((⌈a⌉ : ℤ) : ℝ) ≤ 1 ↔ a ≤ 1 := by exact_mod_cast Int.ceil_le (z := 1)
   simp only [Filtration2.step_indicator, low, high]
-end AdmissibleFamily
+end IntegerStepSums
 
 section Preliminaries
 variable {L : Type*} [CompleteValuedLattice L] {y y' w w' : Filtration2 L}
@@ -130,7 +130,7 @@ theorem stepsIn_truncate (y : Filtration2 L) (a : ℝ≥0) : StepsIn (y.truncate
   exacts [.inl rfl, .inr (.inr ⟨b, rfl⟩), .inr (.inl rfl)]
 
 theorem stepsIn_smul (y : Filtration2 L) (t : ℝ≥0) : StepsIn (t • y) y := fun b => by
-  rw [Filtration2.smul_eq_actOn, Filtration2.step_scale, Filtration2.step_const]
+  rw [Filtration2.smul_eq_scaleFiltration, Filtration2.step_scale, Filtration2.step_const]
   split_ifs
   exacts [.inl rfl, .inr (.inl rfl), .inr (.inr ⟨_, rfl⟩)]
 
@@ -139,28 +139,28 @@ theorem indicator_comparable_of_le {U U' : L} (h : U' ≤ U) : StepsComparable (
   split_ifs <;> simp [h]
 end Preliminaries
 
-section EffectiveMixedShimuraModelForm
+section BoxSumHeights
 variable {A : ArithmeticModel} (d : DegreeTheory A) {y y' : A.M.F} {ρ ρ' : ℕ}
 
-private theorem degree_eq_neg_sum_steps (compatibility_of_successive_data : A.isFiniteBasic y) (h : LocalModels.IsIntegerStep y ρ) :
+private theorem degree_eq_neg_sum_steps (hFiniteY : A.isFiniteBasic y) (h : LocalModels.IsIntegerStep y ρ) :
     d.D y = -∑ i ∈ Finset.Ioc (-(ρ : ℤ)) ρ, d.deg (y.step i) := by
-  simpa only [d.adjustedD_triv, d.adjustedDegree_triv] using d.adjustedD_eq_neg_sum (ArithmeticModel.LocalPointData.triv A) compatibility_of_successive_data h
+  simpa only [d.adjustedD_triv, d.adjustedDegree_triv] using d.adjustedD_eq_neg_sum (ArithmeticModel.LocalPointData.triv A) hFiniteY h
 
-theorem height_box_le_add (compatibility_of_successive_data : A.isFiniteBasic y) (hFiniteYPrime : A.isFiniteBasic y') (h : LocalModels.IsIntegerStep y ρ) (h' : LocalModels.IsIntegerStep y' ρ') (hc : StepsComparable y y') :
+theorem D_box_add (hFiniteY : A.isFiniteBasic y) (hFiniteYPrime : A.isFiniteBasic y') (h : LocalModels.IsIntegerStep y ρ) (h' : LocalModels.IsIntegerStep y' ρ') (hc : StepsComparable y y') :
     d.D (y ⊞₂ y') = d.D y + d.D y' := by
-  rw [degree_eq_neg_sum_steps d (compatibility_of_successive_data.box hFiniteYPrime) (h.box h'), degree_eq_neg_sum_steps d compatibility_of_successive_data h, degree_eq_neg_sum_steps d hFiniteYPrime h', sum_steps_box_eq h h' hc, neg_add]
+  rw [degree_eq_neg_sum_steps d (hFiniteY.box hFiniteYPrime) (h.box h'), degree_eq_neg_sum_steps d hFiniteY h, degree_eq_neg_sum_steps d hFiniteYPrime h', sum_steps_box_eq h h' hc, neg_add]
 
 theorem laurentVolumeCorrection_box_add (h : LocalModels.IsIntegerStep y ρ) (h' : LocalModels.IsIntegerStep y' ρ') (hc : StepsComparable y y') (z : A.M.F) (r : ℕ) (t : ℚ) :
     d.laurentVolumeCorrection (y ⊞₂ y') z (ρ + ρ') r t = d.laurentVolumeCorrection y z ρ r t + d.laurentVolumeCorrection y' z ρ' r t :=
   sum_steps_box_eq h h' hc fun U =>
-    d.restrictedVolume (ArithmeticModel.stepTensor z r) (laurentEvaluation t r) U - FiniteRankModel.size2 U * (z.mean2 * Real.log |(t : ℝ)|)
+    d.restrictedVolume (ArithmeticModel.stepTensor z r) (laurentEvaluation t r) U - FiniteRankModel.relativeDimension U * (z.firstMoment * Real.log |(t : ℝ)|)
 
-theorem mapVector_indicator (ℓ : Nat.Primes) (U U' : A.M.Sub Unit) : A.mapVector ℓ (Filtration2.indicator2 U) (Filtration2.indicator2 U') = A.localJoinDefect ℓ U U' := by
+theorem localBoxDefect_indicator (ℓ : Nat.Primes) (U U' : A.M.Sub Unit) : A.localBoxDefect ℓ (Filtration2.indicator2 U) (Filtration2.indicator2 U') = A.localJoinDefect ℓ U U' := by
   have m := grid_bounded_one_iff_integer_step.2 (isIntegerStep_indicator U)
   have m' := grid_bounded_one_iff_integer_step.2 (isIntegerStep_indicator U')
   have levels : Finset.Ioc (-(2 * (1 : ℕ) : ℤ)) (2 * (1 : ℕ)) = {-1, 0, 1, 2} := by decide
   have hIcc2 : Finset.Icc (-((1 : ℕ) : ℤ)) (1 : ℕ) = {-1, 0, 1} := by decide
-  rw [ArithmeticModel.map_vector_eq_grid_sum ℓ one_pos m m']
+  rw [ArithmeticModel.primeConvDefect_eq_grid_sum ℓ one_pos m m']
   simp only [m.box_step_eq_iSup_int one_pos m', div_one, Nat.floor_natCast, levels, hIcc2]
   norm_num [Filtration2.step_indicator, ArithmeticModel.lift_bot, ArithmeticModel.localJoinDefect]
   rw [(A.pl ℓ).T.rel_eq_zero_of_le le_sup_left, (A.pl ℓ).T.rel_eq_zero_of_le (le_sup_of_le_right le_sup_left),
@@ -173,35 +173,35 @@ theorem boxDegreeDefect_scaled_indicator {U U' : A.M.Sub Unit} (h : A.Generated 
   have box : (t • Filtration2.indicator2 U).translate2 c ⊞₂ (t • Filtration2.indicator2 U').translate2 c' =
       (t • (Filtration2.indicator2 (U ⊔ U') ⊞₂ Filtration2.indicator2 (U ⊓ U'))).translate2 (c' + c) := by
     rw [Filtration2.box_translate_left, box_comm, Filtration2.box_translate_left, box_comm, Filtration2.translate2_translate2, ← smul_box, Filtration2.indicator_add_eq_sup_add_inf]
-  have chain := height_box_le_add d (ArithmeticModel.isFiniteBasic.indicator2 (h.sup h')) (ArithmeticModel.isFiniteBasic.indicator2 (h.inf h')) (isIntegerStep_indicator _) (isIntegerStep_indicator _)
+  have chain := D_box_add d (ArithmeticModel.isFiniteBasic.indicator2 (h.sup h')) (ArithmeticModel.isFiniteBasic.indicator2 (h.inf h')) (isIntegerStep_indicator _) (isIntegerStep_indicator _)
     (indicator_comparable_of_le inf_le_sup)
-  simp only [DegreeTheory.boxDegreeDefect, box, d.D_smul_translate, chain, d.D_boolIndicator, ArithmeticModel.map_vector_translate, ArithmeticModel.map_vector_smul, mapVector_indicator,
+  simp only [DegreeTheory.boxDegreeDefect, box, d.D_smul_translate, chain, d.D_boolIndicator, ArithmeticModel.primeConvDefect_translate, ArithmeticModel.primeConvDefect_smul, localBoxDefect_indicator,
     mul_left_comm _ (t : ℝ), tsum_mul_left]
   ring
 
-theorem exists_truncation_approx (compatibility_of_successive_data : A.isFiniteBasic y) (hy : LocalModels.IsIntegerStep y ρ) (a : ℝ≥0) : ∃ w, A.isFiniteBasic w ∧ d.D w ≤ d.D y ∧
-    dist w (y.truncate2 a).center2 ≤ 2 ∧ LocalModels.IsIntegerStep w (2 * ⌈(a : ℝ)⌉₊) ∧ StepsIn w y := by
+theorem exists_truncation_approx (hFiniteY : A.isFiniteBasic y) (hy : LocalModels.IsIntegerStep y ρ) (a : ℝ≥0) : ∃ w, A.isFiniteBasic w ∧ d.D w ≤ d.D y ∧
+    dist w (y.truncate2 a).centerByFirstMoment ≤ 2 ∧ LocalModels.IsIntegerStep w (2 * ⌈(a : ℝ)⌉₊) ∧ StepsIn w y := by
   have hm := FiltrationApproximation.mass_eq_one A
   set n := ⌈(a : ℝ)⌉₊
-  set m := (y.truncate2 n).mean2
+  set m := (y.truncate2 n).firstMoment
   have mean : |m| ≤ n := FiltrationApproximation.abs_first_moment_le_of_bounded hm (Filtration2.truncate_supportedIn y n) (Nat.cast_nonneg n)
   have low : -(n : ℤ) ≤ ⌈-m⌉ := by
     exact_mod_cast (show -(n : ℝ) ≤ ⌈-m⌉ by linarith [(abs_le.1 mean).2, Int.le_ceil (-m)])
   have high : ⌈-m⌉ ≤ n := Int.ceil_le.2 (by push_cast; linarith [(abs_le.1 mean).1])
-  refine ⟨(y.truncate2 n).translate2 (⌈-m⌉ : ℤ), (compatibility_of_successive_data.truncate2 n).translate2 _, (FiltrationApproximation.defect_translate d _ _).trans_le (d.D_truncate_le compatibility_of_successive_data n),
+  refine ⟨(y.truncate2 n).translate2 (⌈-m⌉ : ℤ), (hFiniteY.truncate2 n).translate2 _, (FiltrationApproximation.defect_translate d _ _).trans_le (d.D_truncate_le hFiniteY n),
     ?_, ((FiltrationApproximation.integer_step_truncate_nat hy n).translate2 _).mono (by omega), (stepsIn_truncate y n).translate2 _⟩
-  have shift : dist ((y.truncate2 n).translate2 (⌈-m⌉ : ℤ)) (y.truncate2 n).center2 ≤ 1 := by
-    have e : (y.truncate2 n).translate2 (⌈-m⌉ : ℤ) = (y.truncate2 n).center2.translate2 (⌈-m⌉ + m) := by
-      rw [Filtration2.center2, Filtration2.translate2_translate2]
+  have shift : dist ((y.truncate2 n).translate2 (⌈-m⌉ : ℤ)) (y.truncate2 n).centerByFirstMoment ≤ 1 := by
+    have e : (y.truncate2 n).translate2 (⌈-m⌉ : ℤ) = (y.truncate2 n).centerByFirstMoment.translate2 (⌈-m⌉ + m) := by
+      rw [Filtration2.centerByFirstMoment, Filtration2.translate2_translate2]
       congr 1
       ring
     rw [e, Filtration2.dist_translate_self hm, abs_le]
     constructor <;> linarith [Int.le_ceil (-m), Int.ceil_lt_add_one (-m)]
-  have level : dist (y.truncate2 n).center2 (y.truncate2 a).center2 ≤ 1 := by
-    refine (Filtration2.dist_truncation_le hm _ _).trans ((FiltrationApproximation.dist_truncate_le_abs_sub hm y n a).trans ?_)
+  have level : dist (y.truncate2 n).centerByFirstMoment (y.truncate2 a).centerByFirstMoment ≤ 1 := by
+    refine (Filtration2.dist_centerByFirstMoment_le hm _ _).trans ((FiltrationApproximation.dist_truncate_le_abs_sub hm y n a).trans ?_)
     rw [NNReal.coe_natCast, abs_le]
     constructor <;> linarith [Nat.le_ceil (a : ℝ), Nat.ceil_lt_add_one a.coe_nonneg]
-  linarith [dist_triangle ((y.truncate2 n).translate2 (⌈-m⌉ : ℤ)) (y.truncate2 n).center2 (y.truncate2 a).center2]
-end EffectiveMixedShimuraModelForm
+  linarith [dist_triangle ((y.truncate2 n).translate2 (⌈-m⌉ : ℤ)) (y.truncate2 n).centerByFirstMoment (y.truncate2 a).centerByFirstMoment]
+end BoxSumHeights
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoxAdditivity
+end AuxiliaryTheory.GrowthScaleModels.BoxAdditivity

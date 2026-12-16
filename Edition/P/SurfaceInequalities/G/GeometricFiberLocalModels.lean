@@ -7,7 +7,7 @@ proper morphisms.
 import P.SurfaceInequalities.E.EtaleLocalNodeAndReducedness
 
 noncomputable section
-namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.bmy_inequality_of_estimates
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.fibre_identities_of_node_criteria
 open CategoryTheory AlgebraicGeometry SmoothCurveData Limits
 open scoped TensorProduct
 
@@ -31,4 +31,4 @@ theorem geometrically_reduced_of_smooth_or_nodal {A : Type} [CommRing A] {𝒳 :
   exact isReduced_of_injective (Algebra.TensorProduct.includeRight (R := K) (A := AlgebraicClosure K))
     (Algebra.TensorProduct.includeRight_injective (algebraMap K (AlgebraicClosure K)).injective)
 
-end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.bmy_inequality_of_estimates
+end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.fibre_identities_of_node_criteria

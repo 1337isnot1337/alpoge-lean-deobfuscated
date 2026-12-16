@@ -8,7 +8,7 @@ import P.NumberFields.L.LocalFiltrationAndBusemannEstimatesPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 private theorem height_at_action_eq {T : Closed2} {Γ : Type} [Group Γ] (a : T.GroupAction2 Γ) (g : Γ) {S n : T.Sub Unit}
     (hS : S ∈ T.C Unit) (hn : n ∈ T.C Unit) : T.heightAt (a.app g S) (a.app g n) = T.heightAt S n := by

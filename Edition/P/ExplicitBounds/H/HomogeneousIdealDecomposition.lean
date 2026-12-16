@@ -1,6 +1,6 @@
 /- Reading edition
-Expresses a power of the mixed coordinate times the copy variable as a combination of the
-substituted form and two relations with homogeneous cofactors of controlled degree.
+For nonzero degree-δ homogeneous h, decomposes c_i^δ m_i^G into substFormCopy h i,
+c_i^G, and relationCopy 4, 5 with cofactor degree bounds via shear and geometric sums.
 -/
 
 import P.ExplicitBounds.A.AlgebraicStepDefinitions
@@ -57,13 +57,13 @@ private lemma rename_shearForm_eq (h : MvPolynomial (Fin 2) K) (i : Fin d) :
     algHom_ext fun j => by fin_cases j <;> simp
   exact DFunLike.congr_fun this h
 
-private def mixedLinearForm (i : Fin d) : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r × Fin d) K :=
+private def mixedBilinearForm (i : Fin d) : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r × Fin d) K :=
   X (ArithmeticCore.HeightElimination.AuxVar2.t, i) * X (ArithmeticCore.HeightElimination.AuxVar2.a,
       i) + X (ArithmeticCore.HeightElimination.AuxVar2.s, i) * (X
       (ArithmeticCore.HeightElimination.AuxVar2.c, i) - X (ArithmeticCore.HeightElimination.AuxVar2.a, i))
 
-private lemma mixedLinearForm_isHomogeneous (i : Fin d) :
-    (mixedLinearForm (K := K) (r := r) i).IsHomogeneous 2 :=
+private lemma mixedBilinearForm_isHomogeneous (i : Fin d) :
+    (mixedBilinearForm (K := K) (r := r) i).IsHomogeneous 2 :=
   ((isHomogeneous_X K _).mul (isHomogeneous_X K _)).add
     ((isHomogeneous_X K _).mul ((isHomogeneous_X K _).sub (isHomogeneous_X K _)))
 
@@ -71,7 +71,7 @@ private lemma exists_homogeneous_decomposition (h : MvPolynomial (Fin 2) K) (δ 
     (i : Fin d) (h0 : h ≠ 0) (hh : h.IsHomogeneous δ) :
     ∃ Q₁ Q₂ : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r × Fin d) K, Q₁.IsHomogeneous (2 * G) ∧
       Q₂.IsHomogeneous (G + δ) ∧
-      X (ArithmeticCore.HeightElimination.AuxVar2.c, i) ^ δ * mixedLinearForm i ^ G =
+      X (ArithmeticCore.HeightElimination.AuxVar2.c, i) ^ δ * mixedBilinearForm i ^ G =
         substFormCopy K d r h i * Q₁ + X (ArithmeticCore.HeightElimination.AuxVar2.c, i) ^ G * Q₂ := by
   have key (k : Fin (G + 1)) : ∃ q₁ q₂ : MvPolynomial (Fin 2) K, q₁.IsHomogeneous G ∧
       q₂.IsHomogeneous δ ∧
@@ -98,7 +98,7 @@ private lemma exists_homogeneous_decomposition (h : MvPolynomial (Fin 2) K) (δ 
     IsHomogeneous.sum _ _ _ fun k _ => by
       simpa [two_mul] using (hw k).mul ((h₁ k).rename_isHomogeneous),
     IsHomogeneous.sum _ _ _ fun k _ => (hw k).mul ((h₂ k).rename_isHomogeneous), ?_⟩
-  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, mixedLinearForm, add_pow,
+  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, mixedBilinearForm, add_pow,
     Finset.mul_sum, ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun k _ => ?_
   have hRenameEq := congrArg (rename f) (e k)
@@ -133,14 +133,14 @@ theorem exists_ideal_membership_decomposition (K : Type) [Field K] (d r : ℕ) (
   obtain ⟨Q₁, Q₂, hQ₁, hQ₂, hsum⟩ := exists_homogeneous_decomposition (r := r) h δ G i h0 hh
   let D : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r × Fin d) K :=
     ∑ j ∈ Finset.range G, X (ArithmeticCore.HeightElimination.AuxVar2.c, i) ^ δ * (X (ArithmeticCore.HeightElimination.AuxVar2.m, i) ^ j *
-        mixedLinearForm i ^ (G - 1 - j))
+        mixedBilinearForm i ^ (G - 1 - j))
   have hD (j : ℕ) :
       (X (ArithmeticCore.HeightElimination.AuxVar2.c, i) ^ δ * (X (ArithmeticCore.HeightElimination.AuxVar2.m,
-          i) ^ j * mixedLinearForm (K := K)
+          i) ^ j * mixedBilinearForm (K := K)
           (r := r) i ^ (G - 1 - j))
         ).IsHomogeneous (δ + (j + 2 * (G - 1 - j))) :=
     (isHomogeneous_X_pow _ _).mul ((isHomogeneous_X_pow _ _).mul
-      ((mixedLinearForm_isHomogeneous i).pow _))
+      ((mixedBilinearForm_isHomogeneous i).pow _))
   have hDTotalDegreeLe : D.totalDegree ≤ 2 * G + δ := by
     refine totalDegree_finsetSum_le fun j hj => (hD j).totalDegree_le.trans ?_
     have := Finset.mem_range.mp hj
@@ -154,10 +154,10 @@ theorem exists_ideal_membership_decomposition (K : Type) [Field K] (d r : ℕ) (
     omega
   · have hg := geom_sum₂_mul (X (ArithmeticCore.HeightElimination.AuxVar2.m,
       i) : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r × Fin d)
-      K) (mixedLinearForm i) G
+      K) (mixedBilinearForm i) G
     rw [relationCopy_four_eq, relationCopy_five_eq]
     simp only [D, ← Finset.mul_sum]
-    unfold mixedLinearForm at hsum hg ⊢
+    unfold mixedBilinearForm at hsum hg ⊢
     linear_combination hsum - X (ArithmeticCore.HeightElimination.AuxVar2.c, i) ^ δ * hg
 
 end ArithBounds.AlgebraicStep

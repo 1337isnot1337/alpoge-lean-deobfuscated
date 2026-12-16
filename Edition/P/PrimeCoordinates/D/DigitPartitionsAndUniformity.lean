@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that invertible linear and digitwise transformations preserve partitions modulo each
-power of p, and derives independence and uniformity results for coordinate families.
+Proves uniformity, independence, and dense-model box-sum and pairing2 identities for
+families, plus SameResiduePartitions under invertible linear and digitwise maps.
 -/
 
 module
@@ -44,7 +44,7 @@ theorem indep_of_complementary_coordinates (he : Uniform2 fun ω a => e a ω) (P
     (hDataZ : ∀ ω ω', (∀ a, P a → e a ω = e a ω') → Z ω = Z ω')
     (hZ' : ∀ ω ω', (∀ a, ¬P a → e a ω = e a ω') → Z' ω = Z' ω') : Indep Z Z' := by
   classical
-  exact (nondegenerate_pair_iff.1 (nondegenerate_split_family he P)).2.2.mono (fun ω ω' h => hDataZ ω ω' fun a ha => congrFun h ⟨a, ha⟩)
+  exact (uniform_pair_iff.1 (nondegenerate_split_family he P)).2.2.mono (fun ω ω' h => hDataZ ω ω' fun a ha => congrFun h ⟨a, ha⟩)
     fun ω ω' h => hZ' ω ω' fun a ha => congrFun h ⟨a, ha⟩
 
 omit [Fintype τ] [DecidableEq τ] in
@@ -57,10 +57,10 @@ theorem nondegenerate_fin_two_iff_pair {E₁ E₂ : SampleDomain → Γ} : (Unif
 variable {K : Type} [Field K] {W : EquivariantModel K} [W.IsDense]
 theorem partitionElement_eq_boxSum (he : Uniform2 fun ω a => e a ω) (s : Finset τ) {Z : SampleDomain → Δ}
     (hDataZ : ∀ ω ω', Z ω = Z ω' ↔ ∀ a ∈ s, e a ω = e a ω') : partitionValue W Z = coneSum s fun a => partitionValue W (e a) := by
-  obtain ⟨exists_uniform_multiplier_of_lifts, ind⟩ := nondegenerate_family_iff.1 he
+  obtain ⟨hUniform, ind⟩ := uniform_family_iff.1 he
   obtain ⟨𝒦, flat, mem, -⟩ := exists_flatSubcone_of_indep (W := W) ind fun a =>
-      ⟨polar_partitionElement (exists_uniform_multiplier_of_lifts a).1, partitionElement_fixedByStabilizer
-      (exists_uniform_multiplier_of_lifts a).1⟩
+      ⟨polar_partitionElement (hUniform a).1, partitionElement_fixedByStabilizer
+      (hUniform a).1⟩
   have key : partitionValue W (fun ω (a : s) => e a ω) = coneSum s fun a => partitionValue W (e a) := by
     clear hDataZ
     induction s using Finset.induction_on with
@@ -97,7 +97,7 @@ section Frames
 variable {p : ℕ} [Fact p.Prime] {σ : Type} [Fintype σ] {n : ℕ}
 
 theorem residue_eq_iff_digits_eq {i : ℕ} (hi : i ≤ n) (x y : ZMod (p ^ n)) :
-    reduce2 p i x = reduce2 p i y ↔ ∀ k < i, slotCompression p k x = slotCompression p k y := by
+    reduce2 p i x = reduce2 p i y ↔ ∀ k < i, basePDigit p k x = basePDigit p k y := by
   refine ⟨fun h k hk => by rw [← digit_reduce hk hi, h, digit_reduce hk hi], fun h => (digits_bijective i).1 ?_⟩
   funext k
   simp only [digit_reduce k.2 hi, h k k.2]
@@ -105,7 +105,7 @@ theorem residue_eq_iff_digits_eq {i : ℕ} (hi : i ≤ n) (x y : ZMod (p ^ n)) :
 def digitwiseLinearCombination (a : σ → ZMod (p ^ n)) (E : σ → SampleDomain → ZMod (p ^ n)) : SampleDomain → ZMod (p ^ n) := fun ω =>
   (Equiv.ofBijective _ (digits_bijective n)).symm fun i : Fin n => digitLinearCombination i a E ω
 theorem digit_digitwiseLinearCombination (a : σ → ZMod (p ^ n)) (E : σ → SampleDomain → ZMod (p ^ n)) {i : ℕ} (hi : i < n) :
-    slotCompression p i ∘ digitwiseLinearCombination a E = digitLinearCombination i a E := funext fun ω =>
+    basePDigit p i ∘ digitwiseLinearCombination a E = digitLinearCombination i a E := funext fun ω =>
   congrFun ((Equiv.ofBijective _ (digits_bijective n)).apply_symm_apply fun i : Fin n => digitLinearCombination i a E ω) ⟨i, hi⟩
 
 def SameResiduePartitions (E L : σ → SampleDomain → ZMod (p ^ n)) : Prop := ∀ i ≤ n, ∀ ω ω',
@@ -113,11 +113,11 @@ def SameResiduePartitions (E L : σ → SampleDomain → ZMod (p ^ n)) : Prop :=
 
 variable [DecidableEq σ] {E L : σ → SampleDomain → ZMod (p ^ n)}
 omit [Fintype σ] [DecidableEq σ] in
-theorem SameResiduePartitions.nsmul_eq_zero_of_mem_kernel (h : SameResiduePartitions E L) (ω ω' : SampleDomain) :
+theorem SameResiduePartitions.same_fibers (h : SameResiduePartitions E L) (ω ω' : SampleDomain) :
     (fun α => E α ω) = (fun α => E α ω') ↔ (fun α => L α ω) = fun α => L α ω' := by
   simpa only [reduce_self, funext_iff] using h n le_rfl ω ω'
-theorem SameResiduePartitions.exists_uniform_multiplier_of_lifts (h : SameResiduePartitions E L) (hE : Uniform2 fun ω α =>
-    E α ω) : Uniform2 fun ω α => L α ω := hE.of_same_fibers h.nsmul_eq_zero_of_mem_kernel
+theorem SameResiduePartitions.uniform_of_same_partition (h : SameResiduePartitions E L) (hE : Uniform2 fun ω α =>
+    E α ω) : Uniform2 fun ω α => L α ω := hE.of_same_fibers h.same_fibers
 
 private theorem eq_iff_unit_matrix_sums_eq {R S : Type} [CommRing R] [CommRing S] (φ : R →+* S) {g : Matrix σ σ R} (hg : IsUnit g)
     (x y : σ → S) : (∀ α, x α = y α) ↔ ∀ α, ∑ β, φ (g α β) * x β = ∑ β, φ (g α β) * y β :=
@@ -125,13 +125,13 @@ private theorem eq_iff_unit_matrix_sums_eq {R S : Type} [CommRing R] [CommRing S
     (Matrix.mulVec_injective_of_isUnit (hg.map φ.mapMatrix) (funext h))⟩
 
 theorem same_residue_partitions_linear (E : σ → SampleDomain → ZMod (p ^ n)) {g : Matrix σ σ (ZMod (p ^ n))} (hg : IsUnit g) :
-    SameResiduePartitions E fun α => ratio_scalar_descends (g α) E := fun i hi ω ω' => by
-  simpa only [reduce_eq_castHom hi, ratio_scalar_descends, map_sum, map_mul] using eq_iff_unit_matrix_sums_eq
+    SameResiduePartitions E fun α => coordLinearCombination (g α) E := fun i hi ω ω' => by
+  simpa only [reduce_eq_castHom hi, coordLinearCombination, map_sum, map_mul] using eq_iff_unit_matrix_sums_eq
       (ZMod.castHom (pow_dvd_pow p hi) _) hg _ _
 
 theorem digit_zero_eq_castHom (x : ZMod (p ^ (n + 1))) :
-    slotCompression p 0 x = ZMod.castHom (dvd_pow_self p n.succ_ne_zero) (ZMod p) x := by
-  simp [slotCompression]
+    basePDigit p 0 x = ZMod.castHom (dvd_pow_self p n.succ_ne_zero) (ZMod p) x := by
+  simp [basePDigit]
 
 theorem same_residue_partitions_digitwise (E : σ → SampleDomain → ZMod (p ^ (n + 1))) {g : Matrix σ σ (ZMod (p ^ (n +
     1)))} (hg : IsUnit g) :
@@ -143,11 +143,11 @@ theorem same_residue_partitions_digitwise (E : σ → SampleDomain → ZMod (p ^
   refine forall_congr' fun hk => ?_
   have dg := fun α ω => congrFun (digit_digitwiseLinearCombination (g α) E (hk.trans_le hi)) ω
   simp only [Function.comp_apply] at dg
-  simpa only [dg, digitLinearCombination, ratio_scalar_descends, digit_zero_eq_castHom,
+  simpa only [dg, digitLinearCombination, coordLinearCombination, digit_zero_eq_castHom,
       Function.comp_apply] using eq_iff_unit_matrix_sums_eq _ hg _ _
 
 theorem nondegenerate_digit_family (hE : Uniform2 fun ω α => E α ω) :
-    Uniform2 fun ω (a : σ × Fin n) => (slotCompression p a.2 ∘ E a.1) ω :=
+    Uniform2 fun ω (a : σ × Fin n) => (basePDigit p a.2 ∘ E a.1) ω :=
   hE.comp (uniform_fibers_equiv ((Equiv.arrowCongr (Equiv.refl σ) (Equiv.ofBijective _ (digits_bijective n))).trans
     (Equiv.curry σ (Fin n) (ZMod p)).symm))
 end Frames

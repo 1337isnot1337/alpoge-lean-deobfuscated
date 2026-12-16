@@ -43,7 +43,7 @@ theorem derivation_coord {r : Vec2 D.n ℚ} (h : D.complexAdjoint y *ᵥ (Rat.ca
 
 variable {l N : ℕ} {H : Transfer4.WeightedLieData s.N l} (A : W.FieldOfDefinition H N)
 include A
-theorem apply_eq_of_duplicationModel (t : W.GroupAction2 σ u Ψ) (m : C.GaloisCompatibleData σ y y' u) (k : FrobeniusData M) (h : W.HasBoundedDuplicationModel σ M (u M) a a') : Ψ a = a' := by
+theorem apply_eq_of_duplicationModel (t : W.GroupAction2 σ u Ψ) (m : C.GaloisCompatibleData σ y y' u) (k : IsPositiveMultipleOfThree M) (h : W.HasBoundedDuplicationModel σ M (u M) a a') : Ψ a = a' := by
   obtain ⟨b, rfl⟩ := Ψ.surjective a'
   obtain ⟨M', k', n⟩ := A.grading_rep b
   refine congrArg Ψ (A.ext' ∅ fun x z z' _ e e' => σ.injective ?_)

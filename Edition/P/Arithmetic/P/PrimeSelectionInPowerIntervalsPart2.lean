@@ -10,7 +10,7 @@ open scoped BigOperators
 noncomputable section
 
 namespace ArithmeticCore.E.Setup2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly
 
 theorem primeInterval_mem_bounds {J : ℝ} (hIndexJ : 0 ≤ J) {P : Nat.Primes} (hP : P ∈ primeInterval J) :
     ⌈J ^ 10⌉₊ ≤ (P : ℕ) ∧ J ^ 10 ≤ ((P : ℕ) : ℝ) ∧ ((P : ℕ) : ℝ) ≤ 2 * J ^ 10 := by
@@ -20,20 +20,20 @@ theorem primeInterval_mem_bounds {J : ℝ} (hIndexJ : 0 ≤ J) {P : Nat.Primes} 
   obtain ⟨⟨h1, h2⟩, -⟩ := hP'
   exact ⟨h1, Nat.ceil_le.1 h1, (Nat.le_floor_iff (by positivity)).1 h2⟩
 
-theorem card_primeInterval_eq_primeCount (J : ℝ) : (primeInterval J).card = primeDivisors J := by
+theorem card_primeInterval_eq_primeCount (J : ℝ) : (primeInterval J).card = primeCountDyadicTen J := by
   unfold primeInterval
   convert Finset.card_subtype Nat.Prime ((Finset.Icc ⌈J ^ 10⌉₊ ⌊2 * J ^ 10⌋₊).filter
       Nat.Prime) using 1
   all_goals first
     | rfl
-    | (simp only [primeDivisors, Finset.filter_filter, and_self])
-    | (simp [primeDivisors, Finset.filter_filter])
+    | (simp only [primeCountDyadicTen, Finset.filter_filter, and_self])
+    | (simp [primeCountDyadicTen, Finset.filter_filter])
     | (congr 1; ext; simp)
 
 end ArithmeticCore.E.Setup2
 
 namespace ArithmeticCore.E.Setup2.isWindowWeight
-open ArithmeticCore.E AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+open ArithmeticCore.E AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly
 
 theorem prime_count_lower_bound : primeCountLowerBound := by
   intro J hIndexJ

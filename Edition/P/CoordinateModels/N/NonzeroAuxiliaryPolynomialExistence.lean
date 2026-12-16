@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that, for a uniform shift and every level, some depth exists such that whenever T is
-at least (m+1)(m+2), the auxiliary polynomial space contains a nonzero element in every
-large characteristic.
+Shows some s₀ yields for every l an m such that auxiliarySpace p K m r l T s₀
+contains a nonzero polynomial for every prime p, infinite field K of characteristic
+p, r < p and (m + 1) * (m + 2) ≤ T, via WittAuxiliary.exists_nonzero_auxiliary_poly.
 -/
 
 module
@@ -17,7 +17,7 @@ namespace AuxiliaryTheory.CoordinateModels.WittPolynomials
 open MvPolynomial
 
 theorem exists_nonzero_auxiliary_poly : ∃ s₀ : ℕ, ∀ l : ℕ, ∃ m : ℕ, ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [Infinite K]
-    [CharP K p] (r T : ℕ), r < p → (m + 1) * (m + 2) ≤ T → ∃ P, P ≠ 0 ∧ P ∈ hasSizeBound p K m r l T s₀ := by
+    [CharP K p] (r T : ℕ), r < p → (m + 1) * (m + 2) ≤ T → ∃ P, P ≠ 0 ∧ P ∈ auxiliarySpace p K m r l T s₀ := by
   obtain ⟨c, hc⟩ := WittAuxiliary.exists_nonzero_auxiliary_poly 2 3
   refine ⟨c + 2, fun l => ?_⟩
   obtain ⟨m, hm⟩ := hc l
@@ -38,9 +38,9 @@ theorem exists_nonzero_auxiliary_poly : ∃ s₀ : ℕ, ∀ l : ℕ, ∃ m : ℕ
     push_cast
     nlinarith
   ·
-    intro v e he hLift
-    refine mem_vanishingConditions_iff.2 fun I a ha => ?_
-    have h := SectorVanishing.vanishing_order_le_exponent hP v (Nat.not_dvd_of_pos_of_lt he (hLift.trans_lt hr)) I ha
+    intro v e he he_le_r
+    refine mem_local_jet_space_iff.2 fun I a ha => ?_
+    have h := SectorVanishing.vanishing_order_le_exponent hP v (Nat.not_dvd_of_pos_of_lt he (he_le_r.trans_lt hr)) I ha
     rw [tsub_le_iff_right, tsub_le_iff_right] at h
     have h' := (Nat.cast_le (α := ℝ)).2 h
     push_cast at h'

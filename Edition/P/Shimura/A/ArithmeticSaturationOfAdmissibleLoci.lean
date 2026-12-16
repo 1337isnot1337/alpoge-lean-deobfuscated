@@ -49,7 +49,7 @@ theorem exists_admissible_locus_in_saturation (a : OptimalSubvarietyInputs) (t :
 
 theorem transcendence_assembly (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) : SchemeSpecializationReduction := by
   intro powAct t gatherAt l1 _ _ fx _ _ al hAlg cm S mk g
-  refine MixedShimura2.FrobeniusData.mono (MixedShimura2.FrobeniusData.conj2 (a.b.frobBase g) (MixedShimura2.FrobeniusData.conj2 (al g) (mk g))) ?_
+  refine MixedShimura2.EventuallyOnPositiveMultiples.mono (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (al g) (mk g))) ?_
   rintro M M0 ⟨⟨c, 𝒯, hg⟩, al, mk⟩ r 𝔲 𝒟 base_ad_cube_mul_vec B
   obtain ⟨hBase, az⟩ := (S.C B.D).base M M0 base_ad_cube_mul_vec
   replace al := al r 𝔲 𝒟 base_ad_cube_mul_vec B _ _ _ hBase

@@ -14,7 +14,7 @@ open ArithmeticCore ArithmeticCore.Roth2 ArithmeticCore.Roth2.Subspace2
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial _root_.NumberField ArithmeticCore
 
 theorem bounded_weight_height_of_prime_bounds {B cF : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ}
-    (hO : ∀ N q d t u, 2 ≤ N → 1 ≤ d → NumberFieldPrimeSelectionBound d (PresentationVariable N q d)
+    (hO : ∀ N q d t u, 2 ≤ N → 1 ≤ d → NumberFieldPrimeSelectionVanishing d (PresentationVariable N q d)
         (PresentationEquation N q d) (wittOrder N q t + 1) (d + 1)
       (5 * complexityBound N q d t u ^ 2) (B N q d t u) (B N q d t u))
     (hW : PrimeSelectionTransferFiveMulSq) (hP : AuxiliaryComplexityBounds) (hD : DiscriminantHeightBounds) (hF :

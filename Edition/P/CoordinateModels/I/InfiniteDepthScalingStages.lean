@@ -16,7 +16,7 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace AuxiliaryTheory.CoordinateModels
-open EffectiveMixedShimuraModelForm
+open GrowthScaleModels
 
 variable {X : ExponentVector} {D : ExpressionDistance} {R : GrowthScale} {τ : Fin 7 → ℝ≥0}
 

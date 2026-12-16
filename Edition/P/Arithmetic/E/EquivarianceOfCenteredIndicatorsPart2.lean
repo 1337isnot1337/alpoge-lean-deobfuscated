@@ -11,7 +11,7 @@ import P.PrimeCoordinates.B.BoundedFiltrationNormEstimates
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 
 private theorem modularAction_indicator {A : ArithmeticModel} (g : finiteRenamingGroup) (T : A.M.Sub Unit) :
     A.toEquivariantModel.modularAction g (Filtration2.indicator2 T) = Filtration2.indicator2 (actOnSub A g T) := by

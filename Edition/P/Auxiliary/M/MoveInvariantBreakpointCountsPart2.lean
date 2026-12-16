@@ -19,7 +19,7 @@ namespace AuxiliaryTheory.PlanarValuation.Interp
 variable {I : Finset BinaryIndex} {j : ℕ} {g : Equiv.Perm (Config BinaryIndex)}
 
 theorem selected_levels_move (x : PartitionPath BinaryIndex) : minimalBreakpoints (x.move g) = minimalBreakpoints x := by
-  have hi : Function.Injective (CoordIndex.move g) := (PartitionPathRenaming.moveOrderIso g).injective
+  have hi : Function.Injective (ConfigPartition.move g) := (PartitionPathRenaming.moveOrderIso g).injective
   have h : IsBreakpointSet (x.move g) = IsBreakpointSet x := funext fun E => by
     simp only [IsBreakpointSet, PartitionPath.move, hi.eq_iff]
   unfold minimalBreakpoints; rw [h]
@@ -34,10 +34,10 @@ private theorem card_image_eq_of_same_fibers {A B : Type} [Fintype A] [Decidable
   exact (key h).antisymm (key fun a a' => (h a a').symm)
 
 variable {e : CMFieldProperties2 I j ≃ CMFieldProperties2 I j}
-  (he : ∀ (Y : CoordIndex BinaryIndex) ω ω', (e ω).component2 (Y.move g) = (e ω').component2 (Y.move g) ↔ ω.component2 Y = ω'.component2 Y)
+  (he : ∀ (Y : ConfigPartition BinaryIndex) ω ω', (e ω).component2 (Y.move g) = (e ω').component2 (Y.move g) ↔ ω.component2 Y = ω'.component2 Y)
 include he
 
-theorem log_image_card_move (Y : CoordIndex BinaryIndex) : logClassWordCount (Y.move g) I j = logClassWordCount Y I j := by
+theorem log_image_card_move (Y : ConfigPartition BinaryIndex) : logClassWordCount (Y.move g) I j = logClassWordCount Y I j := by
   have h : univ.image (CMFieldProperties2.component2 (Y.move g) ∘ e) = univ.image (CMFieldProperties2.component2 (Y.move g)) := by
     rw [← image_image, image_univ_equiv]
   rw [logClassWordCount, logClassWordCount, ← h]

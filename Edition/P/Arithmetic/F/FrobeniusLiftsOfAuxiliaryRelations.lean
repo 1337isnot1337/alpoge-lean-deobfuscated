@@ -54,7 +54,7 @@ theorem residue_closure_relation_bound : frobeniusRelationsMembership := by
     simp [support_monomial]
   have hPowMem := relation_zero_coord_pow_weight_one p m j
   refine Submodule.mem_map.2 ⟨X v ^ p ^ m, Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
-  · refine (mem_weightedDegGeOne (p := p)).2 fun a ha => ?_
+  · refine (mem_weightAtLeast_iff (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     subst ha
     exact hPowMem.ge

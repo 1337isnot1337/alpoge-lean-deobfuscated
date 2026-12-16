@@ -13,7 +13,7 @@ namespace EqualitySelector
 
 open Finset Polynomial
 open AuxiliaryTheory.TensorDegeneration
-  (branchSpace lagrangeBasis eval_lagrange_basis_node natDegree_lagrange_basis_le)
+  (rationalNode lagrangeBasis eval_lagrange_basis_node natDegree_lagrange_basis_le)
 
 -- Project 11 · P.M36926 · lines 11–14
 /-- Store the weight a^i at exponent D−i, so a term of degree i takes it to degree D. -/
@@ -43,12 +43,12 @@ variable {V : Type} [DecidableEq V] {M : ℕ}
 /-- At the chosen site use the label as a rational node. Elsewhere take
 the Lagrange polynomial which is one at that site's label and zero at the others. -/
 def selector (D : ℕ) (s₀ s : V) (label : Fin M) : ℚ[X] :=
-  if s = s₀ then evalKernel D (branchSpace label) else lagrangeBasis label
+  if s = s₀ then evalKernel D (rationalNode label) else lagrangeBasis label
 
 -- Project 11 · P.M36926 · lines 26–30 · adapted
 theorem prod_selector {S : Finset V} {s₀ : V} (hs₀ : s₀ ∈ S) (D : ℕ) (j : V → Fin M) :
     ∏ s ∈ S, selector D s₀ s (j s) =
-      (∏ s ∈ S.erase s₀, lagrangeBasis (j s)) * evalKernel D (branchSpace (j s₀)) := by
+      (∏ s ∈ S.erase s₀, lagrangeBasis (j s)) * evalKernel D (rationalNode (j s₀)) := by
   have hrest : ∏ s ∈ S.erase s₀, selector D s₀ s (j s) =
       ∏ s ∈ S.erase s₀, lagrangeBasis (j s) :=
     prod_congr rfl fun s hs => ite_eq_right (ne_of_mem_erase hs)

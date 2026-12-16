@@ -22,7 +22,7 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace AuxiliaryTheory.CoordinateModels
-open EffectiveMixedShimuraModelForm EffectiveMixedShimuraModelForm.FinitePlace2 ValuedLattice
+open GrowthScaleModels GrowthScaleModels.FinitePlace2 ValuedLattice
 
 variable {R : GrowthScale}
 

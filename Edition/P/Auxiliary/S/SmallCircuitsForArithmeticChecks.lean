@@ -23,7 +23,7 @@ variable [Val]
 variable {ι κ : Type} {s s' : ℕ}
 
 lemma circuit_comp_coords {K : Type} [Fintype K] {g : (ι → F) → K → F} (hg : ∀ k, DependsOnOneCoord (g · k)) (Φ : (K → F) → LaurentPoly)
-    (hΦ : ∀ x, IsSign (Φ x) := by solve_witt_identities) : hasSizeBound (8 * 2 ^ card K) fun x => Φ (g x) := (representable_sign_table K Φ hΦ).comp hg
+    (hΦ : ∀ x, IsSign (Φ x) := by solve_isSign) : hasSizeBound (8 * 2 ^ card K) fun x => Φ (g x) := (representable_sign_table K Φ hΦ).comp hg
 lemma circuit_indicator_eq {K : Type} [Fintype K] {f g : (ι → F) → K → F} (hf : ∀ k, DependsOnOneCoord (f · k)) (hg : ∀ k, DependsOnOneCoord (g · k)) :
     hasSizeBound (card K) fun x => indicator2 (f x = g x) :=
   (indicator_forall fun k => atom_relation (hf k) (hg k) (hf k) fun a b _ => a = b).mono (by simp) fun x => by
@@ -38,7 +38,7 @@ lemma circuit_add_with_carry (n : ℕ) : ∀ {ι : Type} {a b c : (ι → F) →
     (∀ i, DependsOnOneCoord (a · i)) → (∀ i, DependsOnOneCoord (b · i)) → (∀ i, DependsOnOneCoord (c · i)) → DependsOnOneCoord ci →
     hasSizeBound (257 * n + 1) fun x => indicator2 (binaryEncode (c x) = binaryEncode (a x) + binaryEncode (b x) + (ci x).val) := by
   induction n with
-  | zero => exact fun _ _ _ hi => congr_fun2 (atom_relation hi hi hi fun o _ _ => 0 = o.val) fun x => by simp [binaryEncode_eq_sum]
+  | zero => exact fun _ _ _ hi => hasSizeBound_of_pointwise_eq (atom_relation hi hi hi fun o _ _ => 0 = o.val) fun x => by simp [binaryEncode_eq_sum]
   | succ n ih =>
     intro ι a b c ci ha hb hc hi
     have v : DependsOnOneCoord fun x : ι ⊕ Unit → F => x (.inr ()) := DependsOnOneCoord.coord3 _
@@ -84,17 +84,17 @@ lemma circuit_sum_encodings [Nonempty ι] {J : Type} [Fintype J] {w} {a : (ι �
       exact ⟨e, by rw [h.2, ← e]⟩
   exact key univ ι a o ha ho
 
-def tensorPow_regroup {n} (w : ℕ) (a : Fin n → F) (i : Fin w) : F := if h : i < n then a ⟨i, h⟩ else 0
-lemma binaryEncode_padTo {n w} (h : n ≤ w) (a : Fin n → F) : binaryEncode (tensorPow_regroup w a) = binaryEncode a := by
+def padTo {n} (w : ℕ) (a : Fin n → F) (i : Fin w) : F := if h : i < n then a ⟨i, h⟩ else 0
+lemma binaryEncode_padTo {n w} (h : n ≤ w) (a : Fin n → F) : binaryEncode (padTo w a) = binaryEncode a := by
   rw [binaryEncode_eq_sum, binaryEncode_eq_sum, Finset.sum_fin_eq_sum_range, Finset.sum_fin_eq_sum_range,
-    ← sum_subset (range_mono h) fun i _ hi => by simp at hi; simp [tensorPow_regroup, hi.not_gt]]
+    ← sum_subset (range_mono h) fun i _ hi => by simp at hi; simp [padTo, hi.not_gt]]
   refine sum_congr rfl fun i hi => ?_
   have := mem_range.1 hi
-  simp [tensorPow_regroup, this, this.trans_le h]
+  simp [padTo, this, this.trans_le h]
 lemma dependsOnOneCoord_padTo [Nonempty ι] {n w} {a : (ι → F) → Fin n → F} (h : ∀ i, DependsOnOneCoord (a · i)) (i) :
-    DependsOnOneCoord fun x => tensorPow_regroup w (a x) i := DependsOnOneCoord.dite2 (fun _ => h _) fun _ => DependsOnOneCoord.const _
+    DependsOnOneCoord fun x => padTo w (a x) i := DependsOnOneCoord.dite2 (fun _ => h _) fun _ => DependsOnOneCoord.const _
 
-lemma circuit_substitute_encoded {G : Type} [Fintype G] {w} {v : (ι → F) → G → ℕ} (hWitness : ∀ x g, v x g < 2 ^ w)
+lemma circuit_substitute_encoded {G : Type} [Fintype G] {w} {v : (ι → F) → G → ℕ} (hvLtTwoPow : ∀ x g, v x g < 2 ^ w)
     {p : (ι → F) → (G → ℕ) → Prop}
     (h : hasSizeBound s fun x : ι ⊕ G × Fin w → F => indicator2 (∀ g, binaryEncode (fun i => x (.inr (g, i))) = v (fun i => x (.inl i)) g))
     (h' : hasSizeBound s' fun x : ι ⊕ G × Fin w → F => indicator2 (p (fun i => x (.inl i)) fun g => binaryEncode fun i => x (.inr (g, i)))) :
@@ -103,7 +103,7 @@ lemma circuit_substitute_encoded {G : Type} [Fintype G] {w} {v : (ι → F) → 
   simp only [Sum.elim_inl, Sum.elim_inr]
   refine ⟨fun h => ⟨funext fun k => congrFun (eq_binaryDecode_of_encode_eq (h.1 k.1)) k.2, by simpa only [h.1] using h.2⟩, ?_⟩
   rintro ⟨rfl, h⟩
-  simpa only [binaryEncode_binaryDecode (hWitness ..), implies_true, true_and] using h
+  simpa only [binaryEncode_binaryDecode (hvLtTwoPow ..), implies_true, true_and] using h
 
 lemma circuit_lookup_eq [Nonempty ι] {J K1 K2 : Type} [Fintype J] [Fintype K1] [Fintype K2] {σ : ℕ}
     (h : card J + 2 ^ card K1 ≤ 2 ^ σ) {a : (ι → F) → J → K1 → F} {o : (ι → F) → J → K2 → F}
@@ -117,14 +117,14 @@ lemma circuit_lookup_eq [Nonempty ι] {J K1 K2 : Type} [Fintype J] [Fintype K1] 
   rintro (j | j) (j' | j') e <;> simp at e ⊢ <;> simp [H, e]
 
 lemma circuit_count_le {ι J : Type} [Fintype J] {w n : ℕ} {act : (ι → F) → J → F} (ha : ∀ j, DependsOnOneCoord (act · j))
-    (hIndexJ : card J < 2 ^ (w + 1)) (hn : n < 2 ^ (w + 1)) :
-    hasSizeBound (20 * (card J + 1) * (w + 1)) fun x => indicator2 (height_bound_of_offdiag (act x · = 1) (card J) ≤ n) := by
+    (hCardJLt : card J < 2 ^ (w + 1)) (hn : n < 2 ^ (w + 1)) :
+    hasSizeBound (20 * (card J + 1) * (w + 1)) fun x => indicator2 (prefixCount (act x · = 1) (card J) ≤ n) := by
   have v : ∀ t, DependsOnOneCoord fun x : ι ⊕ Fin (card J + 1) × Fin (w + 1) → F => x (.inr t) := fun t => DependsOnOneCoord.coord3 _
-  have hc : ∀ (p : J → Prop) t, binaryEncode (binaryDecode (w + 1) (height_bound_of_offdiag p t)) = height_bound_of_offdiag p t := fun p t =>
-    binaryEncode_binaryDecode ((card_le_univ _).trans_lt hIndexJ)
+  have hc : ∀ (p : J → Prop) t, binaryEncode (binaryDecode (w + 1) (prefixCount p t)) = prefixCount p t := fun p t =>
+    binaryEncode_binaryDecode ((card_le_univ _).trans_lt hCardJLt)
   refine of_size_le (elim_unique_witness (indicator_and (prefix_count_circuit (fun j => (ha j).reindex2 Sum.inl) fun t k => v (t, k))
     (SignedSumProduct.Carry2.binary_lt_with_carry (w + 1) (fun k => v (.last _, k)) (fun k => DependsOnOneCoord.const (binaryDecode (w + 1) n k))
-      (DependsOnOneCoord.const 1) (DependsOnOneCoord.const 1))) (fun x p => binaryDecode (w + 1) (height_bound_of_offdiag (act x · = 1) p.1) p.2) fun x b => ?_)
+      (DependsOnOneCoord.const 1) (DependsOnOneCoord.const 1))) (fun x p => binaryDecode (w + 1) (prefixCount (act x · = 1) p.1) p.2) fun x b => ?_)
     (by simp; nlinarith [Nat.zero_le (card J * w)])
   simp only [Sum.elim_inl, Sum.elim_inr, and_true, true_iff, binaryEncode_binaryDecode hn, ← le_iff_lt_or_eq]
   refine ⟨fun h => ⟨funext fun p => congrFun (binaryEncode_injective ((h.1 p.1).trans (hc _ _).symm)) p.2,
@@ -154,7 +154,7 @@ lemma dependsOnOneCoord_extend {α β ι : Type} [Nonempty ι] (s : α → β) (
 lemma circuit_partial_apply {D : Type} {Φ : (D ⊕ ι → F) → LaurentPoly} (h : hasSizeBound s Φ) (d : D → F) :
     hasSizeBound (s + 2) fun x => Φ (Sum.elim d x) := by
   have z : DependsOnOneCoord fun x : ι ⊕ Unit → F => x (.inr ()) := DependsOnOneCoord.coord3 _
-  refine congr_fun2 (of_size_le (sum_aux_vars ((atom_relation z z z fun a _ _ => a = 0).mul (h.comp
+  refine hasSizeBound_of_pointwise_eq (of_size_le (sum_aux_vars ((atom_relation z z z fun a _ _ => a = 0).mul (h.comp
     (g := fun x => Sum.elim d fun i => x (.inl i)) ?_))) (by simp; omega)) fun x => ?_
   · rintro (i | i); exacts [DependsOnOneCoord.const _, DependsOnOneCoord.coord3 _]
   · simpa [funext_iff, Unique.forall_iff] using (sum_indicator_eq_mul_right (0 : Unit → F) fun _ => Φ (Sum.elim d x)).symm
@@ -169,15 +169,15 @@ lemma exists_pow_le_two_pow (κ a : ℕ) : ∃ b₀, ∀ b ≥ b₀, (κ * b + 2
 
 lemma circuit_ite {Φ Ψ : (ι → F) → LaurentPoly} {b : (ι → F) → F} (hb : DependsOnOneCoord b) (h : hasSizeBound s Φ) (h' : hasSizeBound s' Ψ) :
     hasSizeBound (10 * s + 10 * s') fun x => if b x = 1 then Φ x else Ψ x :=
-  congr_fun2 ((conditional_rule _ _ _ _ hb h).mul (conditional_rule _ _ _ _ (hb.map fun a => indicator2 (a ≠ 1)) h')) fun x => by
+  hasSizeBound_of_pointwise_eq ((conditional_rule _ _ _ _ hb h).mul (conditional_rule _ _ _ _ (hb.map fun a => indicator2 (a ≠ 1)) h')) fun x => by
     by_cases q : b x = 1 <;> simp [q]
 
 lemma ite_indicator_eq (c : Prop) {_ : Decidable c} (p q : Prop) :
     (if c then indicator2 p else indicator2 q : LaurentPoly) = indicator2 ((c → p) ∧ (¬ c → q)) := by by_cases c <;> simp [*]
-lemma circuit_of_bounded_formula {A : ℕ} {Φ : (ι → F) → LaurentPoly} (h : DependsOnAtMost A Φ) (hΦ : ∀ x, IsSign (Φ x) := by solve_witt_identities) :
+lemma circuit_of_bounded_formula {A : ℕ} {Φ : (ι → F) → LaurentPoly} (h : DependsOnAtMost A Φ) (hΦ : ∀ x, IsSign (Φ x) := by solve_isSign) :
     hasSizeBound (8 * 2 ^ A) Φ := by
   obtain ⟨s, a, b⟩ := h
-  exact of_size_le (congr_fun2 (circuit_comp_coords (K := s) (fun k => .coord3 k.1)
+  exact of_size_le (hasSizeBound_of_pointwise_eq (circuit_comp_coords (K := s) (fun k => .coord3 k.1)
     (fun u => Φ fun i => if h : i ∈ s then u ⟨i, h⟩ else 0) fun _ => hΦ _)
     fun x => b _ _ fun i h => by simp [h]) (by simp; gcongr)
 lemma sum_indicator_support_eq_extend {A B : Type} [Fintype A] [Fintype B] (e : A ↪ B) (H : (B → F) → LaurentPoly) :
@@ -186,10 +186,10 @@ lemma sum_indicator_support_eq_extend {A B : Type} [Fintype A] [Fintype B] (e : 
     rw [bool_indicator_of_false fun z => h ⟨y ∘ e, funext fun p => ?_⟩, zero_mul]
     by_cases q : ∃ a, e a = p
     exacts [by obtain ⟨a, rfl⟩ := q; exact e.injective.extend_apply .., (Function.extend_apply' _ _ _ q).trans (z p q).symm])
-    fun y => by rw [indicator_eq_one_eq_self, if_pos, one_mul]; exact fun p q => Function.extend_apply' _ _ _ q).symm
+    fun y => by rw [indicator_eq_ite, if_pos, one_mul]; exact fun p q => Function.extend_apply' _ _ _ q).symm
 
 def wt {J : Type} [Fintype J] (a : J → F) : ℕ := #{j | a j = 1}
-def size2 (w : ℕ) : ℕ := (Nat.log 2 w + 1) ^ 3
+def logCube (w : ℕ) : ℕ := (Nat.log 2 w + 1) ^ 3
 lemma sum_sum_elim {J J' : Type} [Fintype J] [Fintype J'] (f : (J ⊕ J' → F) → LaurentPoly) :
     ∑ u, f u = ∑ a, ∑ b, f (Sum.elim a b) := sum_sum_type_fun f
 lemma zmod2_eq_zero_or_one (a : F) : a = 0 ∨ a = 1 := by revert a; decide

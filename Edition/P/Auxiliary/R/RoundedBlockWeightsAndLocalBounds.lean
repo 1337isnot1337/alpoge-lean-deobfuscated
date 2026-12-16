@@ -13,17 +13,17 @@ public import P.Auxiliary.C.CoprimeBlockFixedPointConstruction
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.CoprimeBlockApproximation
+namespace AuxiliaryTheory.GrowthScaleModels.CoprimeBlockApproximation
 open BlockLocalApproximation
 variable {R : GrowthScale} {σ : Type} [Fintype σ]
 
-theorem exists_dist_bound_of_weight_diff_le_one (W : HeightModel R) {Z : σ → IntegerProcess} (h : HeightModel.StructuralData R Z) :
+theorem exists_dist_bound_of_weight_diff_le_one (W : HeightModel R) {Z : σ → IntegerProcess} (h : HeightModel.BoxLawsWithUniformResidues R Z) :
     ∃ C : ℝ, ∀ a a' : σ × Fin R.n → ℝ≥0, (∀ p, |(a p : ℝ) - a' p| ≤ 1) → dist (W.K Z a) (W.K Z a') ≤ C := by
   refine ⟨√(∑ _α : σ, ∑ j : Fin R.n, ∑ j' : Fin R.n, (min (j : ℕ) j' + 1) * W.κ), fun a a' ha => ?_⟩
   refine Real.le_sqrt_of_sq_le ?_
   rw [W.dist_combination_sq_eq_sum h]
   refine Finset.sum_le_sum fun α _ => Finset.sum_le_sum fun j _ => Finset.sum_le_sum fun j' _ => ?_
-  refine mul_le_of_le_one_left (mul_nonneg (by positivity) W.growth.le) ((le_abs_self _).trans ?_)
+  refine mul_le_of_le_one_left (mul_nonneg (by positivity) W.kappa_pos.le) ((le_abs_self _).trans ?_)
   rw [abs_mul]
   exact (mul_le_of_le_one_left (abs_nonneg _) (ha _)).trans (ha _)
 
@@ -43,7 +43,7 @@ theorem exists_integer_block_weight_approximation (W : HeightModel R) {Z : σ �
     ∃ (r : ℕ) (k : σ → ℕ), 0 < r ∧ (∀ α, 0 < k α ∧ (k α : ℝ) ≤ r * t α) ∧
       BoundedTensorSublattice W Z z k (blockLevelWeights o fun α => k α) (e * r) ∧
       dist (W.K Z (blockLevelWeights o fun α => k α)) ((r : ℝ≥0) • W.K Z (blockLevelWeights o t)) ≤ e * r := by
-  have hW := HeightModel.StructuralData.of_joint_box_law h
+  have hW := HeightModel.BoxLawsWithUniformResidues.of_joint_box_law h
   obtain ⟨C, hC⟩ := exists_dist_bound_of_weight_diff_le_one W hW
   have hEventuallyLe : ∀ {s : ℝ}, 0 < s → ∀ c : ℝ, ∀ᶠ r : ℕ in atTop, c ≤ r * s := fun hs c =>
     (tendsto_natCast_atTop_atTop.atTop_mul_const hs).eventually_ge_atTop c
@@ -61,7 +61,7 @@ theorem exists_integer_block_weight_approximation (W : HeightModel R) {Z : σ �
 theorem exists_local_data_approx_blocks {a b c : ℕ → ℕ} (W : HeightEstimateModel R a b c) {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z)
     (o : σ → Fin R.n) {t : σ → ℝ≥0} (ht : ∀ α, 0 < t α ∧ t α ≤ R.budget (z α)) {e v : ℝ} (he : 0 < e) (hWitness : 0 < v) :
     ∃ τ : W.toHeightModel.LocalPointData, τ.m * v ≤ 1 ∧ τ.𝔞 = v * (norm2 (W.K Z (blockLevelWeights o t)) + 2 * e) ∧
-      ∀ x, pairing2 x (W.K Z (blockLevelWeights o t)) - (v * norm2 (W.K Z (blockLevelWeights o t)) + 2 * e) * norm2 x ≤ τ.auxiliary_structure_of_components x := by
+      ∀ x, pairing2 x (W.K Z (blockLevelWeights o t)) - (v * norm2 (W.K Z (blockLevelWeights o t)) + 2 * e) * norm2 x ≤ τ.busemannSum x := by
   set ω := W.K Z (blockLevelWeights o t)
   obtain ⟨r, k, hr, hk, st, close⟩ := exists_integer_block_weight_approximation W.toHeightModel h o (fun α => (ht α).1) he
   obtain ⟨m, hm, hm'⟩ := exists_nat_mul_lt_le_add one_pos hWitness
@@ -74,7 +74,7 @@ theorem exists_local_data_approx_blocks {a b c : ℕ → ℕ} (W : HeightEstimat
       _ ≤ R.budget (z α) := (one_mul _).trans_le (ht α).2
   obtain ⟨u, pt, ok, hPoint, hBound, fixed, hRate⟩ := exists_coprime_block_fixed_points W h st (fun α => (hk α).1) m (div_pos hWitness hr') hLtV
   have hDistLe : ∀ β, dist (pt β) (W.ν _ ((r : ℝ≥0) • ω)) ≤ r * (2 * e) := fun β => by
-    have := (dist_triangle _ _ _).trans (add_le_add (hRate β) ((W.dist_le3 _ _ _ (ok β).1).trans close))
+    have := (dist_triangle _ _ _).trans (add_le_add (hRate β) ((W.dist_lift_le _ _ _ (ok β).1).trans close))
     linarith
   have hDepthDist : ∀ β, (Place2.fin (u β)).depth R * dist (pt β) (W.ν _ 0) ≤ v * (norm2 ω + 2 * e) := fun β => by
     have h₁ := dist_local_zero_le_of_dist_le W.toHeightModel (ok β).1 _ _ (hDistLe β)
@@ -116,4 +116,4 @@ theorem rpow_three_quarters_mul_le {m v : ℝ} (hm : 0 ≤ m) (hWitness : 0 < v)
   conv_lhs => rw [split, ← mul_assoc, ← Real.mul_rpow hm hWitness.le]
   exact mul_le_of_le_one_left (by positivity) (Real.rpow_le_one (by positivity) h (by norm_num))
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.CoprimeBlockApproximation
+end AuxiliaryTheory.GrowthScaleModels.CoprimeBlockApproximation

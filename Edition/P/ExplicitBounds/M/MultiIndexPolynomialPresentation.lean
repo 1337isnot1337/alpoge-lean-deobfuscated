@@ -19,7 +19,7 @@ abbrev MultiIndexPresentationVariable (N q d r₁ : ℕ) : Type :=
 namespace MultiIndexPresentationVariable
 variable {N q d r₁ : ℕ}
 abbrev y (b : Fin (N - 1)) (i : Fin N) : MultiIndexPresentationVariable N q d r₁ := .inl (b, i)
-abbrev f670928 (ρ : Fin d) : MultiIndexPresentationVariable N q d r₁ := .inr (.inl ρ)
+abbrev multiIndexScaleVar (ρ : Fin d) : MultiIndexPresentationVariable N q d r₁ := .inr (.inl ρ)
 abbrev n (ρ : Fin d) (i : Fin N) (b : Fin (N - 1)) : MultiIndexPresentationVariable N q d r₁ := .inr (.inr (.inl (ρ, i, b)))
 abbrev n' (ρ : Fin d) : MultiIndexPresentationVariable N q d r₁ := .inr (.inr (.inr (.inl ρ)))
 abbrev u (g : MatrixMultiIndex N q r₁) : MultiIndexPresentationVariable N q d r₁ := .inr (.inr (.inr (.inr (.inl g))))
@@ -59,12 +59,12 @@ def multiIndexRelations (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : 
     : Fin N)
     (e : ℕ) (G : MatrixMultiIndex N q r₁ → ℕ) (shift11 : ℕ) : MultiIndexRelationIndex N q d r₁ →
         MvPolynomial (MultiIndexPresentationVariable N q d r₁) R
-  | .inl (ρ, i, b) => X (MultiIndexPresentationVariable.n ρ i b) - X (MultiIndexPresentationVariable.f670928 ρ) *
+  | .inl (ρ, i, b) => X (MultiIndexPresentationVariable.n ρ i b) - X (MultiIndexPresentationVariable.multiIndexScaleVar ρ) *
       matrixRowLinearForm2 R B (matrixIndex ρ) i b
-  | .inr (.inl ρ) => X (MultiIndexPresentationVariable.n' ρ) - X (MultiIndexPresentationVariable.f670928 ρ) *
+  | .inr (.inl ρ) => X (MultiIndexPresentationVariable.n' ρ) - X (MultiIndexPresentationVariable.multiIndexScaleVar ρ) *
       X MultiIndexPresentationVariable.firstSingleton
   | .inr (.inr (.inl k)) =>
-    ![X MultiIndexPresentationVariable.energy - (∑ ρ : Fin d, X (MultiIndexPresentationVariable.f670928 ρ)) ^ e *
+    ![X MultiIndexPresentationVariable.energy - (∑ ρ : Fin d, X (MultiIndexPresentationVariable.multiIndexScaleVar ρ)) ^ e *
         X MultiIndexPresentationVariable.firstSingleton,
       X MultiIndexPresentationVariable.squareInterp - X MultiIndexPresentationVariable.energy * ∏ g :
           MatrixMultiIndex N q r₁, X (MultiIndexPresentationVariable.u g) ^ G g] k

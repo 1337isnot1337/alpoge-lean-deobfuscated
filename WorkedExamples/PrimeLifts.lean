@@ -100,36 +100,36 @@ theorem prime_combination_lifts : LiftFamily := by
   -- The coordinate estimate gives an average over a box. Sampling converts it
   -- to an energy step, which is the input to the approximate fixed point lemma.
   have boxAverage : BoxAverageEstimate :=
-    box_average_estimate (coordinate_average splitSum extract_constant_term line_average_distance)
+    box_average_estimate (coordinate_average splitSum extract_constant_term interpolation_line_split)
       shifted_box_estimate
   have energyStep : EnergyStep := energy_step choose_samples primeBounds scales boxAverage
   have fixedPoint : ApproximateFixedPoint :=
     find_approximate_fixed_point primeBounds scales initialize_box energyStep
   have approximate : RationalApproximation :=
-    rational_approximation primeBounds scales extendIndep (evaluate_independent_input extendIndep)
+    rational_approximation primeBounds scales extendIndep (shiftLevelApproximation_of_independentExtension extendIndep)
 
   -- Initialize I(0, j) using the fixed point and the independent input.
   have initial : InitialColumn :=
-    initial_column primeBounds scales fixedPoint (initial_box_comparison splitSum) choose_model
-      approximate compare_model_to_reference compare_approximation_to_model diagonal_identity
+    initial_column primeBounds scales fixedPoint (chain_shift_and_lower_bounds splitSum) shift_level_existence
+      approximate shift_level_partition_bound compare_approximation_to_model diagonal_identity
 
   -- Compare two adjacent levels to advance from column k to column k + 1.
-  have preBounds : PreTransformBounds := pre_bounds_of_addition pre_addition
+  have preBounds : PreTransformBounds := pre_bounds_of_line_decomposition prepend_line_decomposition
   have iterated : IteratedPreEstimate :=
-    iterate_pre single_pre_step preBounds (preserve_relation_under_pre pre_addition preBounds)
+    iterate_pre single_pre_step preBounds (preserve_relation_under_pre prepend_line_decomposition preBounds)
       commute_pre_and_scaling
   have advance : SuccessorColumn :=
     successor_column primeBounds scales
       (combine_adjacent_models primeBounds scales extendIndep preserve_distance_under_projection)
-      approximate choose_fourth_term control_fourth_term choose_intermediate_model iterated
-      transfer_model_error (scaled_model_estimates extendIndep) choose_model
+      approximate projected_cut_existence projected_cut_comparison choose_intermediate_model iterated
+      transfer_approx_shift_invariance (scaled_model_estimates extendIndep) shift_level_existence
       compare_approximation_to_model compare_scaled_model
   have diagonal : DiagonalApproximation :=
     approximation_on_diagonal primeBounds scales compare_scales
 
   -- Read off the diagonal, bound the errors in weighted sums, then induct on size.
   exact @assemble_lifts primeBounds initial advance diagonal
-    half_scale_distance choose_test_family tail_distance level_induction_of_width_params
+    half_scale_distance choose_test_family tail_distance line_family_estimates_of_harmonic_balance
     adjacent_level_order line_norm_bounds parameters_at_each_prime approximate_weighted_points
     reduction_distance control_sum_defect two_point_identities normalized_average_distance
     approximate_weighted_sum approximate_fibre extend_to_larger_size small_size_lifts

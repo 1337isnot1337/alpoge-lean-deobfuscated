@@ -8,7 +8,7 @@ import P.NumberFields.W.WittOrbitAndFrameEstimateAssemblyPart3
 open Filter
 noncomputable section
 namespace ArithmeticCore.NumberFields
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure ResidueClosureModel Core)
 
 namespace CorePushforwardPreservation

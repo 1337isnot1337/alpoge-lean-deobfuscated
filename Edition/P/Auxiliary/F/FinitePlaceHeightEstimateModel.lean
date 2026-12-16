@@ -24,26 +24,26 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
-def FinitePlace2.toHeightEstimateModel2 {R : GrowthScale} (S : FinitePlace2 R) (hn : 0 < R.n) {a b c : ℕ → ℕ}
-    (h : ∀ i, 0 < a i ∧ a i ≤ b i ∧ a i + b i = c i ∧ Nat.Coprime (a i) (b i)) (hc : R.ExpBounded (constantLift c)) :
+def AdmissibleModelData.toHeightEstimateModel2 {R : GrowthScale} (S : AdmissibleModelData R) (hn : 0 < R.n) {a b c : ℕ → ℕ}
+    (h : ∀ i, 0 < a i ∧ a i ≤ b i ∧ a i + b i = c i ∧ Nat.Coprime (a i) (b i)) (hc : R.ExpBounded (asIntegerSequence c)) :
     HeightEstimateModel R a b c :=
   have hac : ∀ i, 0 < a i ∧ a i ≤ c i := fun i => ⟨(h i).1, (h i).2.2.1 ▸ Nat.le_add_right _ _⟩
-  { toHeightModel := S.exists_geometric_base_change
+  { toHeightModel := S.heightModel
     busemannSlope_lower_bound := S.busemannSlope_lower_bound hn
     good := S.curve_point_gives_solution hn
     bound3 := S.hSignSq
     S := S.tripleNormLimit
-    S_le_add_mul_dist := S.tripleNormLimit_sub_le
+    S_sub_le_dist_sum := S.tripleNormLimit_sub_le
     normalizedPairLimit := S.normalizedPairLimit
     logRatioPairing := S.logRatioPairing a c
     finitePair_mul_pow_eq := S.finitePair_mul_pow_eq
     finitePair_eq_zero_of_depth_zero := S.finitePair_eq_zero_of_depth_zero
-    laurent_limit_eq_depth_mul_pairing := S.laurent_limit_eq_depth_mul_pairing hac hc
+    logRatioPairing_eq_depth_mul_busemannSlope := S.logRatioPairing_eq_depth_mul_busemannSlope hac hc
     finitePair_sub_le := S.finitePair_sub_le
     UniformBounds2 := S.span_le2 h hc
     κ₁ := S.κ₁
-    posHyp := S.posHyp hn }
+    kappa_triple_norm_bound := S.kappa_triple_norm_bound hn }
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

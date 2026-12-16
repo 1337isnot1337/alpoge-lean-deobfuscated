@@ -1,6 +1,6 @@
 /- Reading edition
-Encodes Witt derivatives modulo an ideal as coefficients of the reduced addition pullback
-and applies product weight estimates to study surviving low-weight derivatives.
+For R ≠ 0 of weight ≤ pθ with derivatives through weight θ in a prime ideal, use product bounds
+to extract an irreducible factor F with derivatives through w/p there for each weight w of F.
 -/
 
 import P.Elimination.W.WittEliminationAndGridExtensionAssembly
@@ -48,15 +48,15 @@ theorem extractIrreducibleFactor : FactorBoundOfProductExtrema := by
         rwa [hcop, coeff_zero_C]
       · rw [MvPolynomial.mem_support_iff, coeff_zero_C]
         exact hc.ne_zero
-    · intro a f ha hf ih hFactor hProductDvd
+    · intro a f ha hf ih hProdNeZero hProductDvd
       obtain ⟨I₂, hI₂, a₂, ha₂, hle₂⟩ := ih ha ((dvd_mul_left a f).trans hProductDvd)
-      obtain ⟨a₁, ha₁, hleOne⟩ := hcon f hf.irreducible ((dvd_mul_right f a).trans hProductDvd)
-      unfold DerivativesInIdeal at hleOne
-      push Not at hleOne
-      obtain ⟨I₁, hle₁, hI₁⟩ := hleOne
+      obtain ⟨a₁, ha₁, hNotDerivsInIdeal⟩ := hcon f hf.irreducible ((dvd_mul_right f a).trans hProductDvd)
+      unfold DerivativesInIdeal at hNotDerivsInIdeal
+      push Not at hNotDerivsInIdeal
+      obtain ⟨I₁, hle₁, hI₁⟩ := hNotDerivsInIdeal
       rw [← mem_addition_support_iff_deriv_not_mem] at hI₁
       obtain ⟨c, hc, hcle⟩ := (ext _ _ w _ _ I₁ hI₁ I₂ hI₂).1
-      obtain ⟨c', hc', hCommonBound⟩ := (ext _ _ w _ _ a₁ ha₁ a₂ ha₂).2
+      obtain ⟨c', hc', hWeightSumLe⟩ := (ext _ _ w _ _ a₁ ha₁ a₂ ha₂).2
       refine ⟨c, by rwa [map_mul], c', hc', ?_⟩
       rw [hw, hw] at hle₁ hle₂ ⊢
       have h : (weight w a₁ + weight w a₂) / (p : ℝ) ≤ weight w c' / p := by gcongr

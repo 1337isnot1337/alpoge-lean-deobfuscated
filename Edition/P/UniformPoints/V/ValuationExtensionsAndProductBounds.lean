@@ -64,10 +64,10 @@ theorem pow_comparison_of_mul_eq {a a' b H : Γ} {n n' m : ℕ} (h : a ≠ 0) (h
   · rw [div_mul_eq_mul_div, ← e', mul_div_cancel_left₀ _ h'']
 
 theorem prod_bound_and_factor_bound {ι : Type} [Fintype ι] {p f g : ι → Γ} {a a' b H : Γ} {n n' : ℕ} (h' : a' ≠ 0) (H0 : H ≠ 0)
-    (l : ∀ s, p s * f s ≤ g s) (f670928 : ∏ s, p s = b) (hProdF : ∏ s, f s = a * H ^ n) (eg : ∏ s, g s = a' * H ^ n') :
+    (l : ∀ s, p s * f s ≤ g s) (hProdP : ∏ s, p s = b) (hProdF : ∏ s, f s = a * H ^ n) (eg : ∏ s, g s = a' * H ^ n') :
     b * a / a' * H ^ n ≤ H ^ n' ∧ (n ≤ n' → ∀ s, p s ≠ 0 → b * a / a' / p s * g s ≤ f s * H ^ (n' - n)) := by
   classical
-  have e : ∏ s, p s * f s = b * a * H ^ n := by rw [Finset.prod_mul_distrib, f670928, hProdF, mul_assoc]
+  have e : ∏ s, p s * f s = b * a * H ^ n := by rw [Finset.prod_mul_distrib, hProdP, hProdF, mul_assoc]
   constructor
   · rw [div_mul_eq_mul_div, div_le_iff₀ (zero_lt_iff.2 h'), ← e, mul_comm, ← eg]
     exact Finset.prod_le_prod' fun s _ => l s

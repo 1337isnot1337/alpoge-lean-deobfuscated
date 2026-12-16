@@ -77,7 +77,7 @@ private theorem restrict_coordinates_change_chart {R : Type} [CommRing R] [Algeb
   ring
 
 section
-variable (hT : ∀ j, T.degreeBound30 j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ')
+variable (hT : ∀ j, T.IsChartIndex j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ')
 include hT hV hC
 
 theorem chart_spec {R : Type} [CommRing R] [Algebra k R] {P : E.CoordinateFamily R} {j x} (h : D.FieldInequalityAt P j x) :
@@ -195,12 +195,12 @@ theorem chart_is_open {R : Type} [CommRing R] [Algebra k R] (P : E.CoordinateFam
 
 end
 
-def group (hT : ∀ j, T.degreeBound30 j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ') : ProjectiveGroupFunctor ρ' where
+def group (hT : ∀ j, T.IsChartIndex j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ') : ProjectiveGroupFunctor ρ' where
   CoordinateFamily := E.CoordinateFamily
   map := E.map
   map_id := E.map_id
   map_map := E.map_map
-  degreeBound30 := IsDiagonalChart r t
+  IsChartIndex := IsDiagonalChart r t
   FieldInequalityAt := D.FieldInequalityAt
   pointLift := D.chart_spec hT hV hC
   chartOf2 := D.is_diagonal_chart_of_nontrivial hT hV hC

@@ -9,7 +9,7 @@ import P.PolynomialCriteria.P.PrimeSelectionRelationsAndCriteria
 namespace ArithBounds.Abc.TwoStageMethod
 export ArithmeticCore.AbcCriteria (
   PointIndex StageFactorIndex tripleForm relationPoly stageFactor stageExponent stageWeight minimumSize certificateSpace embedTwoVariables
-  evaluatedWittTriple stageSpace HasCertificate CertificateFromBalance WeightTransferSpec CoordinateSubstitutionSpec
+  evaluatedWittRelations stageSpace HasCertificate CertificateFromBalance WeightTransferSpec CoordinateSubstitutionSpec
       SubstitutionWeightBounds
   FactorMembership FirstStageMembership SecondStageMembership CoprimePowerDecomposition RelationAndFactorBounds
       DegreeBalance PointAndWeights LogRadicalLowerBoundAboveCutoff LogRadicalBoundOfCertificateAndPrimeSelection

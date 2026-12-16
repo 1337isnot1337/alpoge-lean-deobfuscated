@@ -25,7 +25,7 @@ theorem one_le_pole_divisor_of_not_le_one {φ : F} {P : Place2 k F} (h : ¬ P.1 
   rw [polarForm_apply]; omega
 
 theorem eventually_mem_space_nsmul_pole_divisor {φ y : F} (h : ∀ P : Place2 k F, P.1 φ ≤ 1 → P.1 y ≤ 1) :
-    ∀ᶠ n : ℤ in atTop, y ∈ combinedStageValue (n • (principalDivisorOfFunction k φ)⁻) := by
+    ∀ᶠ n : ℤ in atTop, y ∈ riemannRochSpace (n • (principalDivisorOfFunction k φ)⁻) := by
   obtain ⟨E, hESupp, hE⟩ := exists_effective_divisor_mem (k := k) y
   have : ∀ᶠ n : ℤ in atTop, ∀ P ∈ E.support, E P ≤ n :=
     (eventually_all_finset _).2 fun P _ => eventually_ge_atTop _
@@ -50,15 +50,15 @@ theorem eventually_le_degree_add_smul_pole {φ : F} (h : Transcendental k φ) (a
 
 theorem exists_mem_space_val_eq_sub_one [CharZero k] (hIndexJ : LargeDegreeDimensionAndApproximation) (D : Divisor3 k F) (A : Finset (Place2 k F)) {P : Place2 k F} (hP : P ∉ A)
     (hd : 2 * (genus2 k F : ℤ) + 1 + A.card ≤ D.degree) :
-    ∃ y ∈ combinedStageValue D, P.1 y = WithZero.exp (D P - 1) ∧ ∀ R ∈ A, R.1 y ≤ WithZero.exp (D R - 1) := by
+    ∃ y ∈ riemannRochSpace D, P.1 y = WithZero.exp (D P - 1) ∧ ∀ R ∈ A, R.1 y ≤ WithZero.exp (D R - 1) := by
   have d1 : (D - ∑ R ∈ insert P A, point2 R).degree = D.degree - (A.card + 1) := by
     rw [map_sub, degree_sum_single, Finset.card_insert_of_notMem hP]; rfl
   have d2 : (D - ∑ R ∈ insert P A, point2 R - point2 P).degree = D.degree - (A.card + 1) - 1 := by
     rw [map_sub, d1, Finsupp.degree_single]
   have e1 := (hIndexJ k F).1 _ (le_of_le_of_eq (by omega) d1.symm)
   have e2 := (hIndexJ k F).1 _ (le_of_le_of_eq (by omega) d2.symm)
-  obtain ⟨y, h1, h2⟩ := SetLike.not_le_iff_exists.1 fun le : combinedStageValue (D - ∑ R ∈ insert P A, point2 R) ≤
-      combinedStageValue (D - ∑ R ∈ insert P A, point2 R - point2 P) => by
+  obtain ⟨y, h1, h2⟩ := SetLike.not_le_iff_exists.1 fun le : riemannRochSpace (D - ∑ R ∈ insert P A, point2 R) ≤
+      riemannRochSpace (D - ∑ R ∈ insert P A, point2 R - point2 P) => by
     have := Submodule.finrank_mono le
     unfold divisorSpaceDimension at e1 e2
     omega

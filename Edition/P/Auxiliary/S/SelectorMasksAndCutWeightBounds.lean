@@ -34,14 +34,14 @@ lemma selector_mask_code_iff {t t' : TriState} {e : J → R} : IsSelectorCode (s
   · exact ((k c).1 rfl).symm
 lemma selector_state_eq_of_mask_eq {J' : Type} {t t' : TriState} {e : J → R} {e' : J' → R} (h : selectorMask t e = selectorMask t' e') : t = t' :=
   (selector_mask_code_iff (e := e)).1 (by rw [h]; exact selector_mask_code_iff.2 rfl)
-lemma selector_weight_none (e : J → R) : hWitness (selectorMask none e) = 0 := by simp [hWitness, wt, selectorMask]
-lemma selector_weight_some (b : Bool) (e : J → R) : hWitness (selectorMask (some b) e) = 1 := by
-  simp [hWitness, wt, selectorMask, bool_indicator_eq_one_iff, filter_eq]
+lemma selector_weight_none (e : J → R) : selectorWeight (selectorMask none e) = 0 := by simp [selectorWeight, wt, selectorMask]
+lemma selector_weight_some (b : Bool) (e : J → R) : selectorWeight (selectorMask (some b) e) = 1 := by
+  simp [selectorWeight, wt, selectorMask, bool_indicator_eq_one_iff, filter_eq]
 lemma weight_selector_mask [Fintype R] [Fintype J] (t : TriState) {e : J → R} (he : e.Injective) :
-    wt (selectorMask t e) = hWitness (selectorMask t e) + card J := by
+    wt (selectorMask t e) = selectorWeight (selectorMask t e) + card J := by
   have : #{r | ∃ j, e j = r} = card J := by
     rw [← card_univ, ← card_image_of_injective univ he]; congr 1; ext; simp
-  rw [hWitness, wt, wt, ← this, card_filter, card_filter, card_filter, Fintype.sum_sum_type]
+  rw [selectorWeight, wt, wt, ← this, card_filter, card_filter, card_filter, Fintype.sum_sum_type]
   simp only [selectorMask, Sum.elim_inr, bool_indicator_eq_one_iff]
 
 def SupportedOnSelector (a : Bool ⊕ R → F) (θ : (Bool ⊕ R) × Fin w → F) : Prop := ∀ q, a q.1 = 0 ∨ q.1.isLeft → θ q = 0
@@ -85,20 +85,20 @@ lemma sum_selector_indicators_eq_elim {n : ℕ} (t : TriState) (f : Fin n → La
 
 section
 variable {sd : Λ → Bool} {b : ℝ}
-lemma cut_weight_sum_assignments [Fintype A] {T : (A → F) → (Λ → F) → LaurentPoly} (h : ∀ u, CutOutInWeight2 sd b (T u)) :
-    CutOutInWeight2 sd (b + card A) fun x => ∑ u, T u x := CutOutInWeight2.pairing_radical_bound (by simp) h
+lemma cut_weight_sum_assignments [Fintype A] {T : (A → F) → (Λ → F) → LaurentPoly} (h : ∀ u, CutRankBound sd b (T u)) :
+    CutRankBound sd (b + card A) fun x => ∑ u, T u x := CutRankBound.sum_of_card_le_two_pow (by simp) h
 lemma cut_weight_one_side (r : A → Λ) (p : Bool) (hr : ∀ a, sd (r a) = p) (T : (A → F) → LaurentPoly) :
-    CutOutInWeight2 sd 0 fun x => T fun a => x (r a) := .compare_of_coordinate_dependence p fun _ _ h => congrArg T (funext fun a => h _ (hr a))
+    CutRankBound sd 0 fun x => T fun a => x (r a) := .of_one_side p fun _ _ h => congrArg T (funext fun a => h _ (hr a))
 lemma cut_weight_two_inputs_one_side {A' : Type} (r : A → Λ) (r' : A' → Λ) (p : Bool) (hr : ∀ a, sd (r a) = p) (hr' : ∀ a, sd (r' a) = p)
-    (T : (A → F) → (A' → F) → LaurentPoly) : CutOutInWeight2 sd 0 fun x => T (fun a => x (r a)) fun a => x (r' a) :=
-  .compare_of_coordinate_dependence p fun _ _ h => congrArg₂ T (funext fun a => h _ (hr a)) (funext fun a => h _ (hr' a))
+    (T : (A → F) → (A' → F) → LaurentPoly) : CutRankBound sd 0 fun x => T (fun a => x (r a)) fun a => x (r' a) :=
+  .of_one_side p fun _ _ h => congrArg₂ T (funext fun a => h _ (hr a)) (funext fun a => h _ (hr' a))
 lemma cut_weight_three_inputs_one_side {A' A'' : Type} (r : A → Λ) (r' : A' → Λ) (r'' : A'' → Λ) (p : Bool) (hr : ∀ a, sd (r a) = p)
     (hr' : ∀ a, sd (r' a) = p) (hSideThird2 : ∀ a, sd (r'' a) = p) (T : (A → F) → (A' → F) → (A'' → F) → LaurentPoly) :
-    CutOutInWeight2 sd 0 fun x => T (fun a => x (r a)) (fun a => x (r' a)) fun a => x (r'' a) :=
-  .compare_of_coordinate_dependence p fun _ _ h => congr (congrArg₂ T (funext fun a => h _ (hr a)) (funext fun a => h _ (hr' a)))
+    CutRankBound sd 0 fun x => T (fun a => x (r a)) (fun a => x (r' a)) fun a => x (r'' a) :=
+  .of_one_side p fun _ _ h => congr (congrArg₂ T (funext fun a => h _ (hr a)) (funext fun a => h _ (hr' a)))
     (funext fun a => h _ (hSideThird2 a))
 lemma cut_weight_substitute_one_side [Fintype A] (r : A → Λ) (p : Bool) (hr : ∀ a, sd (r a) = p) {T : (A → F) → (Λ → F) → LaurentPoly}
-    (h : ∀ u, CutOutInWeight2 sd 0 (T u)) : CutOutInWeight2 sd (card A) fun x => T (fun a => x (r a)) x :=
+    (h : ∀ u, CutRankBound sd 0 (T u)) : CutRankBound sd (card A) fun x => T (fun a => x (r a)) x :=
   ((cut_weight_sum_assignments fun u => (cut_weight_one_side r p hr fun v => indicator2 (u = v)).mul (h u)).mono (by simp)).congr fun x =>
     (sum_indicator_eq_mul_right _ (T · x)).symm
 end

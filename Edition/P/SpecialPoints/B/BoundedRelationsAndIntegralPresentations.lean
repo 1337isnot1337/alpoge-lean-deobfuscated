@@ -107,8 +107,8 @@ theorem bounded_relation_signed_symm_sum {σ τ : Type} [Fintype σ] [Fintype τ
     (h : ∀ x, firstRadius ℂ R a (c x)) (k : ℕ) : HasLocalFactorNetwork (A 18 R) a (∑ t ∈ Finset.univ.powersetCard k, ∏ x ∈ t, -c x) := by
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨s⟩
   have : levelPowerOperator (hcLe3 b) _ 0 := ⟨t⟩
-  have : levelPowerOperator (hcLe3 b) (Fintype.card (Finset τ)) 1 := ⟨Fintype.card_finset.trans_le (o097893 (hcLe3 b) _ 1)⟩
-  exact coordinate_polynomial_dependence (isAlgebraicOverCoords_apply b (funCoordCount s) (funCoordCount t) (o097893 (hcLe3 b) _ 0) (f := fun w => ∑ t ∈ Finset.univ.powersetCard k, ∏ x ∈ t, -w.2 x) (bracket2 (hcLe3 b) 8)
+  have : levelPowerOperator (hcLe3 b) (Fintype.card (Finset τ)) 1 := ⟨Fintype.card_finset.trans_le (le_affineLineGrading_of_le (hcLe3 b) _ 1)⟩
+  exact coordinate_polynomial_dependence (isAlgebraicOverCoords_apply b (funCoordCount s) (funCoordCount t) (le_affineLineGrading_of_le (hcLe3 b) _ 0) (f := fun w => ∑ t ∈ Finset.univ.powersetCard k, ∏ x ∈ t, -w.2 x) (bracket2 (hcLe3 b) 8)
     fun x => h x.1 ()) ()
 variable (h : FrobeniusNorm m R)
 include h
@@ -150,7 +150,7 @@ theorem exists_bounded_invariant_polynomial (r : HasLocalFactorNetwork R m.z f) 
   have e1 : f = aeval m.z (∑ j ∈ (T.indicatorWeight f).support, homogeneousComponent j P) := by
     refine (torusCoaction_eval_one f).symm.trans ?_
     rw [map_sum, Polynomial.eval_eq_sum]; simp only [one_pow, mul_one, ← grading_coeff_eq_aeval_component, e]; rfl
-  have D := (IsBoundedDefinable.of_dist_le2 (s := hcLe3 b) (bounded_joint_coordinate_range h (u := fun _ : Unit => f) (o097893 (hcLe3 b) _ 0) fun _ => r)).comp _
+  have D := (IsBoundedDefinable.of_dist_le2 (s := hcLe3 b) (bounded_joint_coordinate_range h (u := fun _ : Unit => f) (le_affineLineGrading_of_le (hcLe3 b) _ 0) fun _ => r)).comp _
     (fun w : (m.κ → ℂ) × ℂ => (w.1, fun _ => w.2)) _ (h' := .mk' (h' := .stack))
   obtain ⟨Q, s, t, v⟩ := rep (containsSpecialLinear_A b 27) (le_A_of_le _ h.2.1) (predicate_bound_at_level (hcLe3 b) 27 (h := D)) (P := map (algebraMap AlgNumbers ℂ) _) (le_A_of_le _ ((Finset.sup_mono (support_map_subset ..)).trans
     ((totalDegree_finset_sum ..).trans (Finset.sup_le fun j y => (homogeneousComponent_isHomogeneous j P).totalDegree_le.trans
@@ -186,7 +186,7 @@ theorem bounded_integral_of_bounded_relation (r : HasLocalFactorNetwork R m.z f)
 omit h
 variable (g : GroundRelation F)
 include g
-theorem bounded_dependence_transitive : AlgRelTransitivity (hxPolar F) := fun _ _ _ _ R b p q _ _ _ u v => algebraic_over_mono (K.R.bounded_dependence_transitive b p q (o097893 (hcLe3 b) _ 0) u v) (A_le_iterated_bound g R 18)
+theorem bounded_dependence_transitive : AlgRelTransitivity (hxPolar F) := fun _ _ _ _ R b p q _ _ _ u v => algebraic_over_mono (K.R.bounded_dependence_transitive b p q (le_affineLineGrading_of_le (hcLe3 b) _ 0) u v) (A_le_iterated_bound g R 18)
 theorem exists_integral_lift2 : IntegralLinearSolvability F := fun _ _ _ _ _ R _ b s t h p a l V v L k => K.R.exists_integral_lift2 b s everyAtom.flat t h p a (((ackIter_mono (j := 9)).trans (g.le R)).trans_lt l) V v L
   fun _ z => k (IntermediateField.subset_adjoin _ _ z)
 theorem boundedDenominator_holds2 : BoundedDenominator (hxPolar F) := fun _ _ R h _ _ _ c r => predicate_bound_mono (bounded_joint_coordinate_range h c fun i => bounded_relation_of_integral_map (r i) (.id _ _)) (A_le_iterated_bound g R 25)

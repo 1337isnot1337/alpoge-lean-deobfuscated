@@ -197,7 +197,7 @@ theorem aux_poly_of_tuple_counting : PolynomialExistenceFromCounting := by
     rw [index_weight_eq_weighted_tuple_sum]
     simp only [Pi.one_apply, one_mul]
     rw [← Nat.cast_sum, (hCardLe a).1 (hsupp a ha)]
-  · refine mem_weightedDegGeOne.2 fun a ha => ?_
+  · refine mem_weightAtLeast_iff.2 fun a ha => ?_
     have hQ := aeval_is_weighted_homogeneous (matrix_action_coeff_homogeneous m N (matrix2 f)) hhom
     have hw : Finsupp.weight (wittCoordWeight p) a = (S : ℤ) := hQ (mem_support_iff.1 ha)
     rw [witt_weight_eq_sum_tuple_weights, Nat.cast_inj] at hw

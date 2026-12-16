@@ -162,7 +162,7 @@ theorem exists_specialization_points : ModelPointSpecializationLift := by
   have hT : ∀ t : K, ∃ PQ : MvPolynomial (Fin (Y.M + 1)) k × MvPolynomial (Fin (Y.M + 1)) k,
       aeval Y.x PQ.2 ≠ 0 ∧ aeval Y.x PQ.2 * t = aeval Y.x PQ.1 := by
     intro t
-    have ht : t ∈ IntermediateField.adjoin k (Set.range Y.x) := Y.auxProof ▸ IntermediateField.mem_top
+    have ht : t ∈ IntermediateField.adjoin k (Set.range Y.x) := Y.coordinatesGenerateField ▸ IntermediateField.mem_top
     obtain ⟨r, s, hrs⟩ := (IntermediateField.mem_adjoin_range_iff k Y.x t).mp ht
     by_cases hs : aeval Y.x s = 0
     · exact ⟨(0, 1), by simp, by simp [hrs, hs]⟩

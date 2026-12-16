@@ -42,7 +42,7 @@ theorem keyVanishing (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms)
   obtain ⟨𝔩, τ₀, n1, hFindSpec, sampleDegrees⟩ := Nat.find_spec ex
   obtain ⟨s, hs⟩ := ((G.f.hBinaryInput _ _ _ _).1 V sV.1).1
   obtain ⟨_, _, K, -, hkAddTwo, hKSpec, -, -, hKBound⟩ := exists_countable_closed_field s
-  obtain ⟨A1, A2, hFirstBound, hSecondBound, hThirdBound⟩ := n746359 hRAuxiliary (μ := segmentProfile (Fintype.card (PreservesUpper g r M)) e) (by omega) a1 (family.trans hIterAck4) hIterAck5 a2 a3
+  obtain ⟨A1, A2, hFirstBound, hSecondBound, hThirdBound⟩ := auxiliary_bounds_le_tower hRAuxiliary (μ := segmentProfile (Fintype.card (PreservesUpper g r M)) e) (by omega) a1 (family.trans hIterAck4) hIterAck5 a2 a3
   obtain ⟨layerSet, orthoSet, topGram, hLayerSpec⟩ := hPartition (segmentProfile (Fintype.card (PreservesUpper g r M)) e + j * complexDimension2 M V) (((Nat.le_add_right _ _).trans (Nat.le_add_right _ _)).trans A2)
   have hRMono := hRAuxiliary.mono a7
   have u : ∀ {x} (i : ℕ), x ≤ R → x ≤ E i ω := fun i h => (h.trans a7).trans (le_E i ω)

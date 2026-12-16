@@ -88,7 +88,7 @@ theorem dual_of_log_tangent_forms : DualOfLogTangentForms := by
         rw [← this]
         exact mul_mem h1 (inv_mem h0)
       have htop : dual_of_log_tangent_forms.field N = ⊤ := by
-        rw [eq_top_iff, ← X.auxProof, IntermediateField.adjoin_le_iff]
+        rw [eq_top_iff, ← X.coordinatesGenerateField, IntermediateField.adjoin_le_iff]
         rintro _ ⟨i, rfl⟩
         exact hx i
       rw [eq_top_iff, ← KaehlerDifferential.span_range_derivation, Submodule.span_le]

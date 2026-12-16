@@ -47,7 +47,7 @@ def UniformCoordinateBounds (g M : ℕ) (C : ℕ → ℕ → ℕ) (κ : ℕ) : P
     ∀ δ D e K, 0 < e → FinitelyGeneratedOfDegree2 D K → IsCutOutByThetaEquations K M δ V →
       FewOptimal2 Γ K M (C δ e * (D : ℝ) ^ (1 / (e : ℝ))) ((C δ 1 * D : ℝ) ^ κ) V
 
-def Uniform3 : Prop := ∀ g, FrobeniusData fun M => ∃ C κ, UniformCoordinateBounds g M C κ
+def Uniform3 : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ C κ, UniformCoordinateBounds g M C κ
 
 def level2 (g : ℕ) : ℕ := (ack 5 (g + 99)).factorial
 def ackermannBound2 (M : ℕ) : ℕ := ack 5 (M + 999)

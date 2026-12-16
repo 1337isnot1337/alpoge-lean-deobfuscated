@@ -15,7 +15,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 section DimensionTheory4
@@ -83,4 +83,4 @@ def CoordinateUpdateGramBound {W : PrimeCoordinates.ResidueClosureModel p} {n : 
 def schemeTensor {W : PrimeCoordinates.ResidueClosureModel p} {n η Λ} (𝒥 : PrimeCoordinates.CombinationSystem W n η Λ) : PrimePowerCombination W n :=
   fun E a => 𝒥.comb E fun q => a (q.1, q.2.2) * (PrimeCoordinates.lo η q.2.1).toNNReal
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

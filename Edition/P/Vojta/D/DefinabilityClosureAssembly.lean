@@ -22,7 +22,7 @@ theorem definability_closure_statement_holds : DefinabilityClosureStatement := b
   have hShiftZ : ShiftChainCondition fun b : ℕ => IntGL (DominatesLogIterates (b + (DominatesLogIterates (b * b + b) + 2) ^ 2)) := by fun_prop
   have hShiftAux : ShiftChainCondition fun b : ℕ => levelSubgroup3 ((b + DominatesLogIterates ((b + 2) ^ 2 + 1) + 1) ^ 2) := by fun_prop
   have hShiftA : ShiftChainCondition fun b : ℕ => aBound (DominatesLogIterates b) := by fun_prop
-  refine ⟨fun b => encode ([[(false, [])]] : List SearchProcedure2) + IntGL (DominatesLogIterates (b + (DominatesLogIterates (b * b + b) + 2) ^ 2)) + MainReduction3 b +
+  refine ⟨fun b => encode ([[(false, [])]] : List SignedPolynomialCode) + IntGL (DominatesLogIterates (b + (DominatesLogIterates (b * b + b) + 2) ^ 2)) + MainReduction3 b +
     aBound (DominatesLogIterates b) + levelSubgroup3 ((b + DominatesLogIterates ((b + 2) ^ 2 + 1) + 1) ^ 2),
     ((((ShiftChainCondition.const _).add hShiftZ).add hProgN).add hShiftA).add hShiftAux, ⟨?_, ?_, ?_, ?_, ?_, ?_⟩⟩
   · exact fun V p b => DefinabilityClosureProof.IsBoundedDiophantine.mono (constant_relation_bound V p) (by omega)

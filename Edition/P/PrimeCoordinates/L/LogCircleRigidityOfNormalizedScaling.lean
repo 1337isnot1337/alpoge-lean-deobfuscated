@@ -1,6 +1,6 @@
 /- Reading edition
-Identifies the logarithmic measure on [1,p) by transporting normalized √2 scaling to a
-dense circle rotation for primes p ≥ 3.
+Proves a finite measure on [1, p) of mass log p invariant under normalized √2 scaling
+equals logMeasure p for primes p ≥ 3, via a dense rotation on AddCircle (log p).
 -/
 
 module

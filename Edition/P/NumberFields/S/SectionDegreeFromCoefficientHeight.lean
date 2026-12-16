@@ -22,7 +22,7 @@ private theorem abs_mappedLift_le_H (v : Fin k) (i j : Fin 2) : |E.mappedLift v 
   rw [Int.abs_eq_natAbs]
   exact_mod_cast le.trans (E.bound v)
 
-private theorem one_le_H_of_one_le_totalRadius (hR : 1 ≤ E.degree2) : 1 ≤ E.H := by
+private theorem one_le_H_of_one_le_totalRadius (hR : 1 ≤ E.totalRadius) : 1 ≤ E.H := by
   obtain ⟨v, -, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero (Nat.one_le_iff_ne_zero.1 hR)
   refine Nat.one_le_iff_ne_zero.2 fun h => ?_
   have zero : E.mappedLift v = 0 := by
@@ -51,12 +51,12 @@ theorem section_degree_bound_of_comap_lam (comap : ComapDegreeLowerBound) (lam :
   have hN : 1 ≤ (2 * E.H) ^ (e - 1) := Nat.one_le_pow _ _ (by omega)
   have law := comap A (SupportReduction.co E.mappedLift E.R e) (SupportReduction.lam E.z E.R) ((2 * E.H) ^ (e - 1)) s
     (generated_sigmaTensor_lam E) hN (co_matrix_height_le E e)
-  rw [lam A E, ← SupportReduction.sections_eq_iInf_branchSpace E.toData2 E.cast E.one e, Fintype.card_fin, SupportReduction.card_jetIndex,
-    ← LocalModels.Data2.degree2] at law
-  have hNonpos := A.dg.nonpos _ (SubmoduleModel.Generated.map (intMatrixCast A.F (SupportReduction.binomialRowFactor (SupportReduction.co E.mappedLift E.R e)))
+  rw [lam A E, ← SupportReduction.sectionSpace_eq_comap_lam E.toData2 E.cast E.one e, Fintype.card_fin, SupportReduction.card_jetIndex,
+    ← LocalModels.Data2.totalRadius] at law
+  have hNonpos := A.dg.nonpos _ (SubmoduleModel.Generated.map (intMatrixCast A.F (SupportReduction.graphEquationMatrix (SupportReduction.co E.mappedLift E.R e)))
     (SubmoduleModel.Generated.blockSum (SubmoduleModel.Generated.top _) (generated_sigmaTensor_lam E)))
-  have hReduction := SupportReduction.tower_error_le (e := e) (R := E.degree2) (H := E.H) (m := E.degree2) (by omega) le_rfl hR hH
-  rw [SupportReduction.exponent_le_vanishing_bound, Real.log_pow] at hReduction
+  have hReduction := SupportReduction.tower_error_le (e := e) (R := E.totalRadius) (H := E.H) (m := E.totalRadius) (by omega) le_rfl hR hH
+  rw [SupportReduction.comapAdjustedDegreeError, Real.log_pow] at hReduction
   push_cast at law hReduction
   rw [Real.log_pow] at law
   linarith

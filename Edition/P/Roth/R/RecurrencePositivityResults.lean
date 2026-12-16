@@ -30,7 +30,7 @@ theorem effectiveSignThresholdProof : ComputableSignAgreementThreshold := class_
 
 theorem stableOrOscillatingPositivityProof : PositivityStableOrOscillating2 := class_forms_and_positivity.2.2.2.1
 
-theorem simpleDominantPositivityProof : DominantDegreeZeroDecisions := class_forms_and_positivity.2.2.2.2.1
+theorem dominantDegreeZeroNonnegativityDeciders : DominantDegreeZeroDecisions := class_forms_and_positivity.2.2.2.2.1
 
 theorem tamePositivityProof : PositivityTame2 := class_forms_and_positivity.2.2.2.2.2.1
 

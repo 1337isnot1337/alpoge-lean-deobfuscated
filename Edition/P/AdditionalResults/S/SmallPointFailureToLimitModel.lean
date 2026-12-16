@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 namespace IntegralBasis.IntegralChangeOfBasis
 open DerivationHeights.IntegralChangeOfBasis
-open MvPolynomial Filter BoundContext E291425
+open MvPolynomial Filter BoundContext ArithmeticBackground
 
 theorem chartData2 (σ : InfiniteDepthScaling) {M δ e : ℕ} (two : 2 ≤ δ) (n : σ.I → ℕ) (hn : Tendsto n σ.U atTop) (A : ∀ i, RationalOrbitConfiguration (M := M) algebraicTupleLogHeight δ e (n i)) :
     Nonempty (DenseDynamicalData σ) := by

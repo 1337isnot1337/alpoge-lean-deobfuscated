@@ -48,11 +48,11 @@ theorem lift (x₀ : ι ⊕ π → F) (ρ : ι → MvPolynomial (Option S) ℤ)
   exact (congrArg (aeval · (ρ i)) (comp_option_elim (x ∘ .inl) i Subtype.val)).symm.trans this
 theorem mem_valuationRing_of_quotOfSize {x : ι → K} {x₀ : ι → F} {z : RationalPoint2 K F} (lc : InvMemOfValNeZero z) (v : ∀ i, x i ∈ z.A ∧ z.val (x i) = x₀ i) {ε : π → ι}
     (hRelated4 : StructuralData G (x ∘ ε) x) (e : ¬ Exceptional2 (T 8 G) (x₀ ∘ ε)) {a} (h : QuotOfSize2 G x a) : a ∈ z.A := by
-  obtain ⟨p, q, -, primeIndex, n, o⟩ := h
+  obtain ⟨p, q, -, map_u_eq_swapped_level, n, o⟩ := h
   let x' : ι → z.A := fun i => ⟨x i, (v i).1⟩
   have hAevalCoe : ∀ P : MvPolynomial ι ℤ, ((aeval x' P : z.A) : K) = aeval x P := fun P => aeval_mem_of_total_degree_le z.A.subtype x' P
   have hValEq : ∀ a : z.A, z.val a = z.φ a := fun a => dif_pos a.2
-  obtain ⟨μ, m0, hMuSpec, hIsFormulaMem⟩ := curve_valuation_ratio_cases K _ _ G _ x (aeval x q) hRelated4 ⟨q, 1, primeIndex, b1, by simp, by simp⟩
+  obtain ⟨μ, m0, hMuSpec, hIsFormulaMem⟩ := curve_valuation_ratio_cases K _ _ G _ x (aeval x q) hRelated4 ⟨q, 1, map_u_eq_swapped_level, b1, by simp, by simp⟩
   rw [← inv_mul_cancel_left₀ n a, o, ← hAevalCoe p]
   rw [← hAevalCoe q] at n hIsFormulaMem ⊢
   refine mul_mem (lc _ (aeval x' q).2 fun h => e ?_) (aeval x' p).2
@@ -93,12 +93,12 @@ theorem definingMatrixHeightBound_of_derivRelation (of_packed_stages : NonExcept
     ⟨fun i => hzBound (.inl i), fun p => hzBound (.inr p)⟩, ?_⟩⟩ <;> rw [Sum.elim_comp_inl_inr]
   · rw [E]
     exact weightedColumnBlocks (algebraicIndependent_map_ringHom φ i) (by omega) (by omega) fun i => algOfSize_map4 φ (A i)
-  · rintro a ⟨p, q, bp, primeIndex, n, o⟩
+  · rintro a ⟨p, q, bp, map_u_eq_swapped_level, n, o⟩
     rw [← aeval_mem_of_total_degree_le, ← aeval_mem_of_total_degree_le] at o
     rw [← aeval_mem_of_total_degree_le] at n
     rw [← inv_mul_cancel_left₀ n a, o, ← map_inv₀, ← map_mul]
     rw [map_ne_zero] at n
     exact (hz _ (mem_valuationRing_of_quotOfSize lc v (weightedColumnBlocks i (by omega) (by omega) fun i => exceptional_mono3 (A i) hG)
-      (fun h => e (exceptional_mono3 ((E (Sum.elim c y)).symm ▸ h :) (T_mono (by omega) le_rfl))) ⟨p, q, bp, primeIndex, n, mul_inv_cancel_left₀ n _⟩)).1
+      (fun h => e (exceptional_mono3 ((E (Sum.elim c y)).symm ▸ h :) (T_mono (by omega) le_rfl))) ⟨p, q, bp, map_u_eq_swapped_level, n, mul_inv_cancel_left₀ n _⟩)).1
 
 end SupplementaryConsequences.B

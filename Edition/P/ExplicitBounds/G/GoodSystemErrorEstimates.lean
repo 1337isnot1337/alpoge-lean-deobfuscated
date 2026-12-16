@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds binary entropy by q(log q⁻¹ + 1) and shows good systems with suitable spacing have
-small exceptional count, small error radius and controlled spread at small probabilities.
+If q < 1, binEntropy q ≤ q(log q⁻¹+1). Under PrimeFrameScaleBounds and LargeScaleConditions,
+gives GoodSystemErrorBounds (5J^5, 3J^(-7/8), lam/t^6 on [0,2J^(-1/3)]).
 -/
 
 import P.ExplicitBounds.P.PrimeFrameEstimateParameters
@@ -8,8 +8,8 @@ import P.ExplicitBounds.P.PrimeFrameEstimateParameters
 open scoped NNReal
 noncomputable section
 namespace ArithBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
-    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
+    AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 private lemma binEntropy_le_mul_log_inv {q : ℝ} (hqLtOne : q < 1) :
     Real.binEntropy q ≤ q * (Real.log q⁻¹ + 1) := by
@@ -50,7 +50,7 @@ theorem good_system_error_bounds : GoodSystemErrorBounds := by
     rw [hS.quarterRootScale, ← hJQuarter]; exact Nat.floor_le (by positivity)
   refine ⟨?_, ?_, ?_⟩
   ·
-    have hAbsSumSq : (S.quarterRootScale : ℝ) ^ 2 ≤ J :=
+    have hQuarterRootSqLeJ : (S.quarterRootScale : ℝ) ^ 2 ≤ J :=
       calc (S.quarterRootScale : ℝ) ^ 2 ≤ (w ^ 6) ^ 2 := by gcongr
         _ ≤ w ^ 24 := by rw [← pow_mul]; exact pow_le_pow_right₀ hw1 (by norm_num)
         _ = J := hwPow
@@ -96,9 +96,9 @@ theorem good_system_error_bounds : GoodSystemErrorBounds := by
             Real.binEntropy_strictMonoOn.monotoneOn ⟨hp0, hp.trans hqHalf⟩ ⟨hqPos.le, hqHalf⟩ hp
         _ ≤ q * (Real.log q⁻¹ + 1) := binEntropy_le_mul_log_inv (by linarith)
         _ ≤ q * (t + 1) := by
-            gcongr; exact (Real.log_le_log (by positivity) hqInvLe).trans hL.hLogJLe2
-    have hsum : Real.binEntropy p + p * (n * S.width2) ≤ (1 / (4 * t ^ 6)) ^ 2 := by
-      rw [hS.width2]
+            gcongr; exact (Real.log_le_log (by positivity) hqInvLe).trans hL.hLogJLeT
+    have hsum : Real.binEntropy p + p * (n * S.logPrimeUpperBound) ≤ (1 / (4 * t ^ 6)) ^ 2 := by
+      rw [hS.logPrimeUpperBound]
       have hpn : p * (n * (11 * t)) ≤ q * (n * (11 * t)) := by gcongr
       have htBound : t + 1 + n * (11 * t) ≤ t ^ 2 := by
         linarith [mul_le_mul_of_nonneg_left hL.htLarge.2.1 (by linarith : (0 : ℝ) ≤ t)]
@@ -109,7 +109,7 @@ theorem good_system_error_bounds : GoodSystemErrorBounds := by
           _ ≤ 1 := (div_le_one (by positivity)).2 hwt
       linarith [mul_le_mul_of_nonneg_left htBound hqPos.le]
     rw [PrimeFrameData.entropyErrorBound]
-    calc 4 * (S.lam : ℝ) * √(Real.binEntropy p + p * (n * S.width2))
+    calc 4 * (S.lam : ℝ) * √(Real.binEntropy p + p * (n * S.logPrimeUpperBound))
         ≤ 4 * S.lam * (1 / (4 * t ^ 6)) := by
           gcongr; exact Real.sqrt_le_iff.mpr ⟨by positivity, hsum⟩
       _ = S.lam / t ^ 6 := by field_simp

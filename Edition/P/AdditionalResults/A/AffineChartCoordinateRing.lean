@@ -17,7 +17,7 @@ namespace ProjectiveChartRealization
 variable {K : Ground2} {r : ℕ} {κ : Type} {ρ : κ → MvPolynomial (Fin (r + 1)) K} {G : AbelianGroupModel K}
   {T : ProjectiveGroupFunctor ρ}
   {ψ : ∀ (R : Type) [CommRing R] [Algebra K R], T.CoordinateFamily R ≃+ Additive (Over.mk (specMap2 (algebraMap K R)) ⟶ G.X)}
-  (hψ : IsNatural T ψ) {j : Fin (r + 1)} (hj : T.degreeBound30 j)
+  (hψ : IsNatural T ψ) {j : Fin (r + 1)} (hj : T.IsChartIndex j)
 
 def chartBaseMap3 : K →+* Γ(G.X.left, chartOpen2 hψ j) :=
   (Spec.preimage ((chartOpen_isAffineOpen hj hψ).fromSpec ≫ G.X.hom)).hom
@@ -96,7 +96,7 @@ theorem exists_polynomial_section (s : Γ(G.X.left, chartOpen2 hψ j)) :
   exact (value_eq_section_eval h _).symm
 
 include hj in
-theorem mem_chart_iff_isUnit_coord {i : Fin (r + 1)} (hi : T.degreeBound30 i) {R : Type} [CommRing R] [Algebra K R]
+theorem mem_chart_iff_isUnit_coord {i : Fin (r + 1)} (hi : T.IsChartIndex i) {R : Type} [CommRing R] [Algebra K R]
     (P : T.CoordinateFamily R) (h : ⊤ ≤ (ψ R P).toMul.left ⁻¹ᵁ chartOpen2 hψ j) :
     ⊤ ≤ (ψ R P).toMul.left ⁻¹ᵁ chartOpen2 hψ i ↔ IsUnit (value2 (ψ R P).toMul.left _ (ratio_const_of_sq_eq hψ hj i)) := by
   have hPsiProp := chart_coords_eval_spec hψ hj P h

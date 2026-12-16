@@ -9,7 +9,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions.IntersectionCountBound
-open MvPolynomial BoundContext E291425 SupplementaryConditions.TraceForms
+open MvPolynomial BoundContext ArithmeticBackground SupplementaryConditions.TraceForms
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
 noncomputable section
 

@@ -1,6 +1,6 @@
 /- Reading edition
-Defines a pairing by integrating intersection ranks twice, bounds it using monotone maps
-that scale values, and identifies it with a cofinite limit of evaluation inner products.
+Defines intersectionPairing via double step integrals, matching genericInner for
+infinite K. RankScalingMap gives q * intersectionPairing ≤ pairing2 (equal if c = c').
 -/
 
 module
@@ -33,7 +33,7 @@ end SaturatedFamily
 namespace SaturatedFiltration
 variable (c c' : SaturatedFiltration M)
 
-def ratio_scalar_descends (χ : SaturatedFamily M → ℝ) : ℝ := ∫ a, (χ (c.step a) - if a ≤ 0 then χ (SaturatedFamily.const ⊤) else 0)
+def stepIntegral (χ : SaturatedFamily M → ℝ) : ℝ := ∫ a, (χ (c.step a) - if a ≤ 0 then χ (SaturatedFamily.const ⊤) else 0)
 
 theorem integrable_step_sub_baseline {χ : SaturatedFamily M → ℝ} (h₀ : χ (SaturatedFamily.const ⊥) = 0) :
     Integrable fun a => χ (c.step a) - if a ≤ 0 then χ (SaturatedFamily.const ⊤) else 0 := by
@@ -44,31 +44,31 @@ theorem integrable_step_sub_baseline {χ : SaturatedFamily M → ℝ} (h₀ : χ
     (fun a ha => (hhi ▸ c.anti ha : c.step a ≤ _).antisymm (SaturatedFamily.const_bot_le _)) χ h₀
 
 theorem stepIntegral_congr {χ χ' : SaturatedFamily M → ℝ} (h : ∀ a, χ (c.step a) = χ' (c.step a)) :
-    c.ratio_scalar_descends χ = c.ratio_scalar_descends χ' := by
+    c.stepIntegral χ = c.stepIntegral χ' := by
   obtain ⟨lo, hlo⟩ := c.low
-  simp only [ratio_scalar_descends, ← hlo, h]
+  simp only [stepIntegral, ← hlo, h]
 
-theorem stepIntegral_eq_zero {χ : SaturatedFamily M → ℝ} (h : ∀ 𝔟, χ 𝔟 = 0) : c.ratio_scalar_descends χ =
-    0 := by simp [ratio_scalar_descends, h]
+theorem stepIntegral_eq_zero {χ : SaturatedFamily M → ℝ} (h : ∀ 𝔟, χ 𝔟 = 0) : c.stepIntegral χ =
+    0 := by simp [stepIntegral, h]
 
 theorem stepIntegral_mono {χ χ' : SaturatedFamily M → ℝ} (h₀ : χ (SaturatedFamily.const ⊥) = 0) (h₀' : χ' (SaturatedFamily.const ⊥) = 0)
     (top : χ (SaturatedFamily.const ⊤) = χ' (SaturatedFamily.const ⊤)) (h : ∀ a, χ (c.step a) ≤ χ' (c.step a)) :
-        c.ratio_scalar_descends χ ≤ c.ratio_scalar_descends χ' :=
+        c.stepIntegral χ ≤ c.stepIntegral χ' :=
   integral_mono (c.integrable_step_sub_baseline h₀) (c.integrable_step_sub_baseline h₀') fun a => by
     simp only [top]
     exact sub_le_sub_right (h a) _
 
-theorem mul_stepIntegral (r : ℝ) (χ : SaturatedFamily M → ℝ) : r * c.ratio_scalar_descends χ =
-    c.ratio_scalar_descends fun 𝔟 => r * χ 𝔟 := by
-  simp only [ratio_scalar_descends, ← integral_const_mul, mul_sub, mul_ite, mul_zero]
+theorem mul_stepIntegral (r : ℝ) (χ : SaturatedFamily M → ℝ) : r * c.stepIntegral χ =
+    c.stepIntegral fun 𝔟 => r * χ 𝔟 := by
+  simp only [stepIntegral, ← integral_const_mul, mul_sub, mul_ite, mul_zero]
 
 open Classical in
 theorem stepIntegral_eq_sum_indicators {χ : SaturatedFamily M → ℝ} (h₀ : χ (SaturatedFamily.const ⊥) = 0) :
-    c.ratio_scalar_descends χ = ∑ S ∈ c.fin.toFinset, χ S * c.ratio_scalar_descends fun 𝔟 => if 𝔟 = S then 1 else 0 := by
+    c.stepIntegral χ = ∑ S ∈ c.fin.toFinset, χ S * c.stepIntegral fun 𝔟 => if 𝔟 = S then 1 else 0 := by
   have split : ∀ a, ∑ S ∈ c.fin.toFinset, χ S * (if c.step a = S then 1 else 0) = χ (c.step a) := fun a => by simp
   obtain ⟨lo, hlo⟩ := c.low
   simp only [mul_stepIntegral]
-  simp only [ratio_scalar_descends]
+  simp only [stepIntegral]
   rw [← integral_finsetSum _ fun S _ => c.integrable_step_sub_baseline (χ := fun 𝔟 => χ S * if 𝔟 = S then 1 else 0)
     (by split_ifs with h; exacts [by rw [← h, h₀, zero_mul], mul_zero _])]
   refine integral_congr_ae (.of_forall fun a => ?_)
@@ -80,19 +80,19 @@ theorem stepIntegral_eq_sum_indicators {χ : SaturatedFamily M → ℝ} (h₀ : 
 theorem tendsto_stepIntegral {ι : Type*} {l : Filter ι} {χ : ι → SaturatedFamily M → ℝ} {χ₀ : SaturatedFamily M → ℝ}
     (h₀ : ∀ i, χ i (SaturatedFamily.const ⊥) = 0) (h₀' : χ₀ (SaturatedFamily.const ⊥) = 0)
     (lim : ∀ a, Tendsto (fun i => χ i (c.step a)) l (𝓝 (χ₀ (c.step a)))) :
-    Tendsto (fun i => c.ratio_scalar_descends (χ i)) l (𝓝 (c.ratio_scalar_descends χ₀)) := by
+    Tendsto (fun i => c.stepIntegral (χ i)) l (𝓝 (c.stepIntegral χ₀)) := by
   simp only [fun i => c.stepIntegral_eq_sum_indicators (h₀ i), c.stepIntegral_eq_sum_indicators h₀']
   refine tendsto_finsetSum _ fun S hS => Tendsto.mul_const _ ?_
   obtain ⟨a, rfl⟩ := c.fin.mem_toFinset.1 hS
   exact lim a
 
-theorem pairing_eq_stepIntegral {g : Matrix (Fin 2) (Fin 2) K} {z : M.F} (top : (SaturatedFamily.const ⊤).localPairing g z = z.mean2) :
-    c.localPairing g z = c.ratio_scalar_descends (·.localPairing g z) := by
+theorem pairing_eq_stepIntegral {g : Matrix (Fin 2) (Fin 2) K} {z : M.F} (top : (SaturatedFamily.const ⊤).localPairing g z = z.firstMoment) :
+    c.localPairing g z = c.stepIntegral (·.localPairing g z) := by
   refine integral_congr_ae ?_
   filter_upwards [compl_mem_ae_iff.2 (measure_singleton (0 : ℝ))] with a ha
   simp only [top, le_iff_lt_or_eq, show ¬ a = 0 from ha, or_false]
 
-def intersectionPairing : ℝ := c.ratio_scalar_descends fun 𝔟 => c'.ratio_scalar_descends fun otherFamily2 =>
+def intersectionPairing : ℝ := c.stepIntegral fun 𝔟 => c'.stepIntegral fun otherFamily2 =>
     (𝔟.inf2 otherFamily2).growthRate
 end SaturatedFiltration
 
@@ -107,7 +107,7 @@ theorem eval_rankScalingMap {p : K × K} (hp : p ≠ 0) : RankScalingMap (fun �
 
 theorem jet_rankScalingMap {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (q : ℕ) :
     RankScalingMap (fun 𝔟 : SaturatedFamily M => 𝔟.jets g q) q :=
-  ⟨fun _ _ h => SaturatedFamily.jets_mono h g q, (SaturatedFamily.jet_const _ hg q).trans sigmaTensor_top, fun 𝔟 => 𝔟.val_jet hg q⟩
+  ⟨fun _ _ h => SaturatedFamily.jets_mono h g q, (SaturatedFamily.jet_const _ hg q).trans productSub_top, fun 𝔟 => 𝔟.val_jet hg q⟩
 
 namespace RankScalingMap
 variable {L : Type*} [CompleteValuedLattice L] {f : SaturatedFamily M → L} {q : ℝ} (h : RankScalingMap f q)
@@ -134,12 +134,12 @@ theorem val_inf_map_bot_left (S : L) : val (f (SaturatedFamily.const ⊥) ⊓ S)
 theorem val_inf_map_bot_right (S : L) : val (S ⊓ f (SaturatedFamily.const ⊥)) = 0 := by rw [inf_comm, h.val_inf_map_bot_left]
 
 theorem inner_eq_stepIntegral (hx : ∀ a, x.step a = f (c.step a)) (y : Filtration2 L) :
-    pairing2 x y = c.ratio_scalar_descends fun 𝔟 => pairing2 (Filtration2.indicator2 (f 𝔟)) y := by
-  simp only [Filtration2.inner_eq_integral_centered_step x, SaturatedFiltration.ratio_scalar_descends, hx,
+    pairing2 x y = c.stepIntegral fun 𝔟 => pairing2 (Filtration2.indicator2 (f 𝔟)) y := by
+  simp only [Filtration2.inner_eq_integral_centered_step x, SaturatedFiltration.stepIntegral, hx,
       h.top, Filtration2.inner_indicator_top]
 
 theorem inner_eq_double_stepIntegral (hx : ∀ a, x.step a = f (c.step a)) (hy : ∀ a, y.step a = f (c'.step a)) :
-    pairing2 x y = c.ratio_scalar_descends fun 𝔟 => c'.ratio_scalar_descends fun otherFamily2 => val (f 𝔟 ⊓ f otherFamily2) := by
+    pairing2 x y = c.stepIntegral fun 𝔟 => c'.stepIntegral fun otherFamily2 => val (f 𝔟 ⊓ f otherFamily2) := by
   rw [h.inner_eq_stepIntegral hx]
   refine congrArg _ (funext fun 𝔟 => ?_)
   simp only [inner_comm _ y, h.inner_eq_stepIntegral hy, Filtration2.inner_indicator_indicator, inf_comm (f 𝔟)]

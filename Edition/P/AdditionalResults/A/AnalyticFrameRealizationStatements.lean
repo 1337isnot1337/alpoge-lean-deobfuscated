@@ -28,7 +28,7 @@ def IsUniformizedHom {e : Algebraic2 →+* ℂ} (F : UniformizationData (mollify
 
 def AnalyticFrameCoordinates : Prop := CoordIndex fun A _ => ∀ e, ∃ Φ : LevelStructure3 A A.dim2, Real e Φ
 def polynomialClosureProperties : Prop := ∀ (K : Ground2) [NumberField K], ∃ χ, ∀ (A : AbelianVariety2 K) e g (Φ : LevelStructure3 A g), Real e Φ → ArithmeticCompatibleForms χ Φ.L
-def GaloisAnnihilatorHeightBound : Prop := CoordIndex fun A B => ∀ e g g' (F : UniformizationData (mollify A) e g) (F' : UniformizationData (mollify B) e g'),
+def UniformizedHomMatrixCorrespondence : Prop := CoordIndex fun A B => ∀ e g g' (F : UniformizationData (mollify A) e g) (F' : UniformizationData (mollify B) e g'),
   (∀ a, intMatrixCast4 ℝ a * F.complex = F'.complex * intMatrixCast4 ℝ a → ∃ φ, IsGeometricHom φ ∧ IsUniformizedHom F F' φ a) ∧
     ∀ φ, IsGeometricHom φ → ∃ a, intMatrixCast4 ℝ a * F.complex = F'.complex * intMatrixCast4 ℝ a ∧ IsUniformizedHom F F' φ a
 def TorsionCompatibilityOfRealizations : Prop := CoordIndex fun A B => ∀ e g g' (Φ : LevelStructure3 A g) (Φ' : LevelStructure3 B g'), Real e Φ → Real e Φ' → TorsionMatrixCompatibility Φ.L Φ'.L

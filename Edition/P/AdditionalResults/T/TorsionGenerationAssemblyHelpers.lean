@@ -9,7 +9,7 @@ import P.AdditionalResults.D.DegreeBoundedValuesAndWedgeRelations
 set_option autoImplicit false
 
 namespace ValuationHeights3.P.EqualityExpansion
-open MvPolynomial BoundContext E291425 DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta Set
+open MvPolynomial BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta Set
 open Matrix hiding map map_injective
 open Fintype (card)
 open SupplementaryConsequences.B.Counting5 (reindex2)

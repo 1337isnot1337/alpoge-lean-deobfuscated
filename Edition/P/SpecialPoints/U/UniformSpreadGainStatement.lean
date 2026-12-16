@@ -18,7 +18,7 @@ noncomputable section
 namespace PureShimuraBounds2.W.LocalChart
 open Matrix PureShimura2 PureShimura2.hPowDiv2 PureShimuraBounds2.TorusRealizesGoodSet
 open PureShimura2.W (norm2 realSquareMatrix reindexRat IsReduced2 IsTrivialOn isIrreducibleDatum AdmissibleExtension boundedIntegralGeneratorData)
-open PureShimuraBounds2.K (hcLe3 levelPowerOperator o097893)
+open PureShimuraBounds2.K (hcLe3 levelPowerOperator le_affineLineGrading_of_le)
 
 def UniformSpreadGainStatement : Prop := ∀ (D₀ : Datum2) y₀ (s : SquareMatrix D₀.n ℚ) P₀ n R, isBoundedDatum D₀ R → n ≤ R → hasBoundedCoords ℝ R y₀ → ReducedFourVertexData R s → isIrreducibleDatum D₀ → y₀ ∈ D₀.X →
   (∀ ω ∈ boundedIntegralGeneratorData D₀, ω * s = s * ω) → IsAdStable D₀ P₀ → (∀ W : Submodule ℝ (Vec2 D₀.n ℝ), (∀ x ∈ W, P₀ *ᵥ x = x ∧ x ⬝ᵥ killingMatrix2 D₀.L ℝ *ᵥ x = 0 ∧
@@ -37,8 +37,8 @@ theorem uniformSpreadGain_holds (nd : TorusRealizesGoodSet.IsGenericPair) (hNorm
   obtain ⟨P₂, i₂, r₂⟩ := PolynomialFiberBounds.bounded_witness_transfer D₀ D ι Y Y _ y₀ s t P₁ s₀ s₁ quarterMin m e c c' i₁ r₁
   obtain ⟨i₃, r₃⟩ := PolynomialFiberBounds.spread_transport_under_automorphism D _ _ _ u P₂ α a e' i₂ r₂
   have dt := quarterMin.2.2.2.2.1
-  exact nd D _ u _ (A 891 R) _ _ Y Z k (countable_mvPolynomial2 D.n) f (hNormHeight2 _ _ (o097893 (hcLe3 b) _ 891)) (Nat.cast_le.2 (by
-    unfold countable_mvPolynomial2 Siegel2.N.reduce2; exact o097893 (hcLe3 b) _ 891)) (successiveMinimum gatherAt routing_lower_bound _) (o097893 (hcLe3 b) _ 891) (exists_level_separating_family _ D Y le_rfl s₁ dt) s₁ dt v i₃ r₃
+  exact nd D _ u _ (A 891 R) _ _ Y Z k (countable_mvPolynomial2 D.n) f (hNormHeight2 _ _ (le_affineLineGrading_of_le (hcLe3 b) _ 891)) (Nat.cast_le.2 (by
+    unfold countable_mvPolynomial2 Siegel2.N.reduce2; exact le_affineLineGrading_of_le (hcLe3 b) _ 891)) (successiveMinimum gatherAt routing_lower_bound _) (le_affineLineGrading_of_le (hcLe3 b) _ 891) (exists_level_separating_family _ D Y le_rfl s₁ dt) s₁ dt v i₃ r₃
     ((iterExp_le_ackermann (Setup6.constantLift b (by omega))).trans_eq (congrArg _ Setup6.A_comp_eq_add))
 
 theorem realSquareMatrix_one3 {n : ℕ} : realSquareMatrix (1 : SquareMatrix n ℚ) = 1 := Matrix.map_one _ Rat.cast_zero Rat.cast_one

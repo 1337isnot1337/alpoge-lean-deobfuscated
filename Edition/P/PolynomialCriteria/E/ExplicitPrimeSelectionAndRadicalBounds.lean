@@ -48,7 +48,7 @@ def UniformBound (C : ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype �
     Fintype.card φ ≤ a → 0 < a → a ≤ k → 0 < n → n ≤ k → s ≤ k → C ι κ φ n s k (F a s n k) (F a s n k)
 
 def PrimeSelectionOfNullVanishing : Prop := ∀ F, UniformBound coordinateVanishingCriterion F →
-    UniformBound PrimeSelectionBound (squareEnvelope F)
+    UniformBound PrimeSelectionVanishing (squareEnvelope F)
 
 def DyadicBalance : Prop := ∀ h t : ℕ, 1000 ≤ t →
   AuxiliaryPolynomials.HarmonicDegreeBound 3 (2 ^ h) (10 * t * (2 * h + 5)) (5 * t) (2 * (10 * t * (2 * h +
@@ -58,7 +58,7 @@ def AdmissibleParameters : Prop := ∀ j : ℕ, 2 ≤ j → DegreeBalance j (ran
   3 * rankParameter j + 5 ≤ size j ∧ depth j + 1 ≤ size j
 def RadicalBoundOfUniformSelection : Prop := DyadicBalance → AdmissibleParameters → CertificateFromBalance →
     LogRadicalBoundOfCertificateAndPrimeSelection →
-  ∀ B, UniformBound PrimeSelectionBound B → ∀ j, 2 ≤ j → LogRadicalLowerBoundAboveCutoff j (cutoffAt B j)
+  ∀ B, UniformBound PrimeSelectionVanishing B → ∀ j, 2 ≤ j → LogRadicalLowerBoundAboveCutoff j (cutoffAt B j)
 def SizeBound : Prop := ∀ j : ℕ, 2 ≤ j → size j ≤ 2 ^ (48 * j * (depth j + 1))
 def ThresholdReduction : Prop := ∀ n B x : ℕ, B ≤ StatementData.expTower 2 x → LogRadicalLowerBoundAboveCutoff (n + 2) B →
   StatementData.AbcInequalityAt (1 / (n + 1)) (StatementData.expTower 3 (x + 1) : ℕ)

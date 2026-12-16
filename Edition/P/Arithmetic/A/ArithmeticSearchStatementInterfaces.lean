@@ -26,7 +26,7 @@ def prefixField (N : ℕ) (x : ℕ → ℂ) : IntermediateField ℚ ℂ := .adjo
 def HasDiscriminantHeightBound (c : ℕ → ℕ) (N : ℕ) (x : ℕ → ℂ) : Prop := ∀ (F : Type) [Field F] [NumberField F] (i : F →+* ℂ) (y : Fin N → F),
   (∀ j, i (y j) = x j) → logHeight (Fin.cons 1 y : Fin (N + 1) → F) ≤ c (finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)
 
-def EffectiveHeightSearch : Prop := ∃ c : ℕ → ℕ → ℕ, Computable₂ c ∧ ∃ P : (ℕ × List SearchProcedure2) × ℕ → Prop, REPred P ∧ ∀ N E,
+def EffectiveHeightSearch : Prop := ∃ c : ℕ → ℕ → ℕ, Computable₂ c ∧ ∃ P : (ℕ × List SignedPolynomialCode) × ℕ → Prop, REPred P ∧ ∀ N E,
   (∀ s, P ((N, E), s) → ∀ x, HasAuxiliarySolution E x → HasDiscriminantHeightBound (c s) N x) ∧
     ((∀ x, HasAuxiliarySolution E x → ImportedGeneralCase (prefixField N x)) → ∃ s, P ((N, E), s))
 
@@ -37,10 +37,10 @@ def PairHeightBound (G : ℕ → ℕ) : Prop := ∀ (g : ℕ) (P : Pair) (T : Fi
     ∀ (F : Type) [Field F] [NumberField F] (y : Fin (P.M + 1) → F), Specialises2 P.x y → Exceptional2 (G g) (y ∘ T) ∨
       logHeight y / finrank ℚ F ≤ G (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)
 
-abbrev Certificate : Type := SearchProcedure2 × List SearchProcedure2 × List SearchProcedure2 × ℕ × List (SearchProcedure2 × SearchProcedure2) × List SearchProcedure2 ×
-  List (List (ℕ × List (SearchProcedure2 × List (List ℕ))))
+abbrev Certificate : Type := SignedPolynomialCode × List SignedPolynomialCode × List SignedPolynomialCode × ℕ × List (SignedPolynomialCode × SignedPolynomialCode) × List SignedPolynomialCode ×
+  List (List (ℕ × List (SignedPolynomialCode × List (List ℕ))))
 
-def IsSimpleRootRelation (Q : SearchProcedure2) (a : ℂ) (t : ℕ → ℂ) : Prop := Q.val (prepend a t) = 0 ∧ (Q.partialDerivative 0).val (prepend a t) ≠ 0
+def IsSimpleRootRelation (Q : SignedPolynomialCode) (a : ℂ) (t : ℕ → ℂ) : Prop := Q.val (prepend a t) = 0 ∧ (Q.partialDerivative 0).val (prepend a t) ≠ 0
 
 namespace Certificate
 
@@ -75,11 +75,11 @@ def IsExceptionalOn (s : ℕ) (T : List ℕ) (x : ℕ → ℂ) : Prop := Excepti
 
 def AllSubtuplesDependent (s N r : ℕ) (x : ℕ → ℂ) : Prop := ∀ T : List ℕ, T.length = r → (∀ i ∈ T, i < N) → IsExceptionalOn s T x
 
-def HasCoordinateRelations (N : ℕ) (T : List ℕ) (Q : List SearchProcedure2) (x : ℕ → ℂ) : Prop :=
+def HasCoordinateRelations (N : ℕ) (T : List ℕ) (Q : List SignedPolynomialCode) (x : ℕ → ℂ) : Prop :=
   ∀ i < N, i ∈ T ∨ IsSimpleRootRelation (Q.getD i []) (x i) (selectCoordinates T x)
 
 def CertificateDefinability : Prop := (IsDecidableDiophantine fun (a : (ℕ × List ℕ) × Certificate) η => a.2.IsValidCertificate a.1.1 a.1.2 η) ∧
-  IsDecidableDiophantine fun (a : (ℕ × List ℕ) × List SearchProcedure2) η => HasCoordinateRelations a.1.1 a.1.2 a.2 η
+  IsDecidableDiophantine fun (a : (ℕ × List ℕ) × List SignedPolynomialCode) η => HasCoordinateRelations a.1.1 a.1.2 a.2 η
 
 def CertificateHeightBound : Prop := ∃ σ : List ℕ × Certificate → ℕ, Computable σ ∧ ∀ G : ℕ → ℕ, PairHeightBound G → ∀ N T c η x s,
   (∀ i ∈ T, i < N) → SelectedAlgebraicIndependent T η → Certificate.IsValidCertificate c N T η → PrefixSpecialises N η x → σ (T, c) ≤ s →
@@ -93,7 +93,7 @@ def RegularJacobianModelExists : Prop := ∀ (K : Type) [Field K] [CharZero K] (
           (Set.range fun I : Fin m → Fin n → Fin (M + 1) => ∏ e, jacobianDet8 δ fun a => x (I e a) / x b)
 
 def DualBasisAndAlgebraicRelations : Prop := ∀ (K : Type) [Field K] [CharZero K] (n : ℕ) (t : Fin n → K), IsTranscendenceBasis ℚ t →
-  (∃ δ : Basis (Fin n) K (Derivation ℚ K K), ∀ l a, δ l (t a) = if l = a then 1 else 0) ∧ ∀ a : K, ∃ Q : SearchProcedure2,
+  (∃ δ : Basis (Fin n) K (Derivation ℚ K K), ∀ l a, δ l (t a) = if l = a then 1 else 0) ∧ ∀ a : K, ∃ Q : SignedPolynomialCode,
     Q.val (prepend a ((List.ofFn t).getD · 0)) = 0 ∧ (Q.partialDerivative 0).val (prepend a ((List.ofFn t).getD · 0)) ≠ 0
 
 def CertificateExistence2 : Prop := ∀ N T Q η, T ≠ [] → (∀ i ∈ T, i < N) → SelectedAlgebraicIndependent T η → HasCoordinateRelations N T Q η → ImportedGeneralCase (prefixField N η) →
@@ -106,12 +106,12 @@ def FiniteSpecialisationClasses : Prop := ∀ N T Q, (∀ i ∈ T, i < N) →
   (∃ Z : Finset (ℕ → ℂ), ∀ η, SelectedAlgebraicIndependent T η → HasCoordinateRelations N T Q η → ∃ ζ ∈ Z, PrefixSpecialises N η ζ ∧ PrefixSpecialises N ζ η) ∧
     ∀ η x, SelectedAlgebraicIndependent T x → HasCoordinateRelations N T Q η → PrefixSpecialises N η x → ∃ σ : ℂ →+* ℂ, ∀ i < N, σ (η i) = x i
 
-def ComputableCoordinateRelationSearch : Prop := ∃ l : (ℕ × ℕ) × ℕ → List (List SearchProcedure2), Computable l ∧ ∀ s N T x, (∀ i ∈ T, i < N) →
+def ComputableCoordinateRelationSearch : Prop := ∃ l : (ℕ × ℕ) × ℕ → List (List SignedPolynomialCode), Computable l ∧ ∀ s N T x, (∀ i ∈ T, i < N) →
   AllSubtuplesDependent s N (T.length + 1) x → IsExceptionalOn (s * s + s + 1) T x ∨ T.Nodup ∧ ∃ Q ∈ l ((N, T.length), s), HasCoordinateRelations N T Q x
 
 def SingleCoordinateHeightBound : Prop := ∀ s N x, AllSubtuplesDependent s N 1 x → HasDiscriminantHeightBound (fun d => d * (N * (s + 1))) N x
 
-def EnumerableHeightOrDependenceCriterion : Prop := ∃ P : ((ℕ × List SearchProcedure2) × List ℕ × List SearchProcedure2) × ℕ → Prop, REPred P ∧ ∀ N E T Q, (∀ i ∈ T, i < N) →
+def EnumerableHeightOrDependenceCriterion : Prop := ∃ P : ((ℕ × List SignedPolynomialCode) × List ℕ × List SignedPolynomialCode) × ℕ → Prop, REPred P ∧ ∀ N E T Q, (∀ i ∈ T, i < N) →
   (∀ s, P (((N, E), T, Q), s) → ∀ G : ℕ → ℕ, PairHeightBound G → T.Nodup → ∀ x, HasAuxiliarySolution E x → HasCoordinateRelations N T Q x →
     IsExceptionalOn (G s + s) T x ∨ HasDiscriminantHeightBound (fun d => d * G (s + d)) N x) ∧
   (T ≠ [] → (∀ x, HasAuxiliarySolution E x → ImportedGeneralCase (prefixField N x)) → ∃ s₀, ∀ s, s₀ ≤ s → P (((N, E), T, Q), s))

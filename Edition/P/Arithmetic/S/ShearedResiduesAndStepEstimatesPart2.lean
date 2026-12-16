@@ -10,7 +10,7 @@ import P.Arithmetic.P.PartialShearsAndPairedLevelWeightsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -78,7 +78,7 @@ theorem weightLowerBound_holds : WeightLowerBoundReduction := by
   obtain ⟨hStepLeft, hStepRight⟩ := hM.step c y l hYStep
   have hLamEventuallyPos := hK.eventually_lam_pos
   have hQ := hK.qpow_pos
-  unfold LocalGeodesicModel.HasLocalSubmoduleApproximation FrobeniusData.ForMostGoodPrimes
+  unfold LocalGeodesicModel.HasLocalSubmoduleApproximation PrimePowerApproximationData.ForMostGoodPrimes
   refine ⟨hStepLeft, ?_, insert a.q B, ?_, fun P hP hPExtra => ?_⟩
   · have hHundredLeDZero : (100 : ℝ) ≤ K.D₀ := by
       have := hK.hundred_mul_q_pow_le_of_lt_real (i := 0) (j := 60) (by norm_num)

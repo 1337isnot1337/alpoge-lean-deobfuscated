@@ -8,7 +8,7 @@ import P.NumberFields.B.BoxEstimateLawsForHeightFiltrationsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
     ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def RelativeHeightAwayBounds : Prop :=

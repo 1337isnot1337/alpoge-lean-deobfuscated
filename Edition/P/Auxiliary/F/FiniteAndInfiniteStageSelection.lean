@@ -14,7 +14,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open MetricCone
 namespace FinitePlace2
@@ -35,4 +35,4 @@ def logRatioPairing (a c : ℕ → ℕ) (y z : S.X) : ℝ := (S.stageFactor (.in
   ((S.stageFactor (.inf (u₀ R))).ν ((R.budget fun i => Real.log (c i / a i)).toNNReal • z))
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

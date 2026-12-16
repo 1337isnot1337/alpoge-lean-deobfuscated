@@ -81,7 +81,7 @@ theorem even_odd_zero_of_zero_off_combined_range {k : Type} [Zero k] {x : ℕ �
   · omega
   · exact hi ⟨j, Fin.ext (by omega)⟩
 
-theorem exists_bounded_proj_with_zero_padding {G : ℕ → ℕ} (hG : DefinabilityClosure G) {R : (I ⊕ J → ℂ) → Prop} {c : ℕ} (h : IsBoundedDiophantine c R) : ∃ E : List SearchProcedure2,
+theorem exists_bounded_proj_with_zero_padding {G : ℕ → ℕ} (hG : DefinabilityClosure G) {R : (I ⊕ J → ℂ) → Prop} {c : ℕ} (h : IsBoundedDiophantine c R) : ∃ E : List SignedPolynomialCode,
     encode E ≤ G (G (c + G 2 + (2 * r + 1)) + 2 * r) ∧ ∀ x, Proj E r x ↔ R (x ∘ discriminant_estimates_le_bound leftIndex4 rightIndex3) ∧
       ∀ u < 2 * r, u ∉ Set.range (discriminant_estimates_le_bound leftIndex4 rightIndex3) → x u = 0 := by
   let e : I ⊕ J → Fin (2 * r) := fun v => ⟨_, interleave_lt leftIndex4 rightIndex3 v⟩

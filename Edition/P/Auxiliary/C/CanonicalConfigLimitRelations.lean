@@ -21,13 +21,13 @@ namespace AuxiliaryTheory.PlanarValuation
 
 variable {I I' : Finset BinaryIndex} {x : PartitionPath BinaryIndex} {j : ℕ}
 
-theorem breakpoints_valid_of_adapted (hx : x.IsAdapted2) : IsBreakpointSet x (minimalBreakpoints x) :=
+theorem breakpoints_valid_of_adapted (hx : x.IsFinitelyAdapted) : IsBreakpointSet x (minimalBreakpoints x) :=
   Transfer2.breakpoints_valid_of_adapted hx
 theorem breakpoints_subset {E : Finset ℝ} (h : IsBreakpointSet x E) : minimalBreakpoints x ⊆ E :=
   Transfer2.breakpoints_subset h
-theorem top_path_approximation_trivial : (canonicalConfig I j PartitionPath.topPath).IsBasis2 :=
+theorem top_path_approximation_trivial : (canonicalConfig I j PartitionPath.zeroPath).IsBasis2 :=
   Transfer2.top_path_approximation_trivial
-theorem approx_scaled_path_eqv (hx : x.IsAdapted2) {y : ℝ} (hy : 0 ≤ y) :
+theorem approx_scaled_path_eqv (hx : x.IsFinitelyAdapted) {y : ℝ} (hy : 0 ≤ y) :
     (canonicalConfig I j (shift3 x y)).Eqv ((canonicalConfig I j x).scale_transfer_props y) :=
   Transfer2.approx_scaled_path_eqv hx hy
 theorem approx_dual_eqv : (canonicalConfig I j x).reflect2.Eqv (canonicalConfig I j x) :=

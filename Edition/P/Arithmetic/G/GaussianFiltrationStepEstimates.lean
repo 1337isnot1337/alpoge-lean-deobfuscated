@@ -18,7 +18,7 @@ namespace ArithmeticCore.E.Preliminaries
 open AuxiliaryTheory
 
 private theorem val_step_mul_eq_scaled_gaussian_tail {L : Type*} [CompleteValuedLattice L] {y : Filtration2 L} {d t : ℝ} (pos : 0 < t)
-    (law : y.extendedGroupLaw = ProbabilityTheory.gaussianReal 0 (d ^ 2).toNNReal) (c : ℝ) :
+    (law : y.marginalMeasure = ProbabilityTheory.gaussianReal 0 (d ^ 2).toNNReal) (c : ℝ) :
     val (y.step (c * t)) = scaledGaussianTail (d / t) c := by
   have scale := ProbabilityTheory.gaussianReal_map_const_mul (μ := 0) (v := 1) d
   rw [mul_zero, mul_one, ← Real.toNNReal_of_nonneg (sq_nonneg d)] at scale

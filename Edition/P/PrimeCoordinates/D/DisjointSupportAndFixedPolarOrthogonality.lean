@@ -1,6 +1,6 @@
 /- Reading edition
-Uses square root bounds for sums of disjoint translates to derive vanishing moments and
-orthogonality to filtrations generated away from a fixed support.
+A point in the fixed polar supported on I has mean zero and nonpositive degree on submodules
+generated off I. Its degree there vanishes if it is orthogonal to the generator indicators.
 -/
 
 module
@@ -69,7 +69,7 @@ end Cone
 
 variable {K : Type} [Field K] {W : EquivariantModel K} {ι : Type} [Fintype ι]
 
-theorem first_moment_eq_zero_of_fixed_polar {x : W.M.F} (h : InFixedPolar x) : x.mean2 = 0 := by
+theorem first_moment_eq_zero_of_fixed_polar {x : W.M.F} (h : InFixedPolar x) : x.firstMoment = 0 := by
   have inv : ∀ c, GloballyFixed (Filtration2.const c : W.M.F) := fun c g =>
     Filtration2.map_const2 _ (W.hActDim g Unit) ((W.act.hom g).app Unit).map_top' c
   have h₁ := h _ (inv 1)
@@ -90,7 +90,7 @@ theorem degree_smul_map (g : RenamingGroup) (x : W.M.F) (S : W.M.Sub ι) : degre
   simp only [degree5, degreeIntegrand2, W.smul_eq_actOn, W.actOn_step, ← SubmoduleModel.Hom.app_pow,
       ← SubmoduleModel.Hom.app_inf, W.hActDim]
 
-theorem supported_on_of_adapted {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (h : x.Adapted2 I) :
+theorem supported_on_of_adapted {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (h : x.AdaptedTo I) :
     SupportedOn I (W.F x) := fun g _ hg hd => by
   rw [W.smul_eq_actOn, W.actOn_embed g ⟨I, h⟩, h.move_eq_of_disjoint_support hg hd.symm]
 
@@ -107,7 +107,7 @@ theorem exists_disjoint_support_of_generated {I : Finset CoordSlot} {S : W.M.Sub
   induction hS with
   | gen h =>
     obtain ⟨I', hd, x, a, -, hx, rfl⟩ := h
-    exact ⟨I', hd, fun g J hg hIndexJ => congrArg (Filtration2.step · a) (supported_on_of_adapted hx g J hg hIndexJ)⟩
+    exact ⟨I', hd, fun g J hg hDisjJ => congrArg (Filtration2.step · a) (supported_on_of_adapted hx g J hg hDisjJ)⟩
   | bot => exact ⟨∅, by simp, fun g _ _ _ => SubmoduleModel.Hom.app_bot _⟩
   | inf _ _ ha hb =>
     exact (two ha hb).imp fun _ h => ⟨h.1, fun g J hg hd => by
@@ -122,12 +122,12 @@ theorem degree_nonpos_of_disjoint_generated {I : Finset CoordSlot} {x : W.M.F} (
     SupportedOn I x) {S : W.M.Sub ι}
     (hS : SubmoduleModel.Generated (disjointGenerators W I) ι S) : degree5 x S ≤ 0 := by
   obtain ⟨I', hd, fix⟩ := exists_disjoint_support_of_generated hS
-  obtain ⟨σ, J, hσ, hIndexJ⟩ := exists_disjoint_support_swaps (Finset.disjoint_empty_left I) I'
+  obtain ⟨σ, J, hσ, hDisjSwaps⟩ := exists_disjoint_support_swaps (Finset.disjoint_empty_left I) I'
   obtain ⟨C, hC, le⟩ := exists_degree_le_mul_norm S
   refine nonpos_of_nat_mul_le_sqrt (D := C * norm2 x) fun N pos => ?_
   have e : ∀ i, degree5 (σ i • x) S = degree5 x S := fun i => by
     rw [← degree_smul_map (σ i) x S,
-      fix (σ i) _ (hσ.swapSupport i).renaming.1 (Finset.disjoint_union_right.2 ⟨hd.symm, (hIndexJ i).symm⟩)]
+      fix (σ i) _ (hσ.swapSupport i).renaming.1 (Finset.disjoint_union_right.2 ⟨hd.symm, (hDisjSwaps i).symm⟩)]
   have h₁ := sum_degree_le_degree_box_sum (fun i => σ i • x) S N
   simp only [e, Finset.sum_const, Finset.card_range, nsmul_eq_mul] at h₁
   rw [mul_assoc]
@@ -146,10 +146,10 @@ theorem gram_zero_of_steps_disjoint_generated {I : Finset CoordSlot} {x y : W.M.
   gram_zero_of_steps_in_approx_closure (first_moment_eq_zero_of_fixed_polar hN) (fun _ hS =>
       degree_zero_of_disjoint_generated hN hx ind hS) hy
 
-theorem gram_indicator_of_dim_inf_mul {U : W.M.Sub Unit} {x : W.M.F} (h : ∀ a, size2 (U ⊓ x.step a) = size2 U * size2 (x.step a)) :
-    pairing2 (Filtration2.indicator2 U) x = size2 U * x.mean2 := by
-  have top : size2 (⊤ : W.M.Sub Unit) = 1 := W.mass
-  rw [← one_mul x.mean2, ← Filtration2.inner_const_left, ← Filtration2.indicator_top,
+theorem gram_indicator_of_dim_inf_mul {U : W.M.Sub Unit} {x : W.M.F} (h : ∀ a, relativeDimension (U ⊓ x.step a) = relativeDimension U * relativeDimension (x.step a)) :
+    pairing2 (Filtration2.indicator2 U) x = relativeDimension U * x.firstMoment := by
+  have top : relativeDimension (⊤ : W.M.Sub Unit) = 1 := W.mass
+  rw [← one_mul x.firstMoment, ← Filtration2.inner_const_left, ← Filtration2.indicator_top,
       Filtration2.inner_indicator_eq_integral, Filtration2.inner_indicator_eq_integral,
     ← integral_const_mul]
   simp only [val_eq_dim, h, top, top_inf_eq, mul_sub, mul_ite, mul_one, mul_zero]

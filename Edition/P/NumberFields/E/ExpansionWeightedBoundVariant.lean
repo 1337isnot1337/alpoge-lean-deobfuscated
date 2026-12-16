@@ -10,7 +10,7 @@ import P.NumberFields.A.AdmissibleValueContextInequalitiesPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
@@ -113,8 +113,8 @@ theorem step_scale_estimate_reduction : expansionLowerBoundReduction := by
   have dst := (secondConsequence K h R.Z (K.importedIteratedJumpAckermannBound (LayeredIndex K dep)) a (prodA K dep τ) y R.y₀ (N * K.invLogPow 50) (K.invLogPow 60)
     10 100 (K.Q ^ 10) 1 hGraded hStage10 R.extension9 le_rfl (by norm_num) hc).2.1
   have hSmulY0 := ((A.bracket2 q).inner_le_busemann y ((m : ℝ≥0) • R.y₀)).1
-  rw [Filtration2.truncation_smul, MetricCone.inner_smul_right2, NNReal.coe_natCast] at hSmulY0
-  have hb : Real.log ((q : ℕ) : ℝ) * ((m : ℝ) * pairing2 y.center2 R.y₀.center2) ≤
+  rw [Filtration2.centerByFirstMoment_smul, MetricCone.inner_smul_right2, NNReal.coe_natCast] at hSmulY0
+  have hb : Real.log ((q : ℕ) : ℝ) * ((m : ℝ) * pairing2 y.centerByFirstMoment R.y₀.centerByFirstMoment) ≤
       Real.log ((q : ℕ) : ℝ) * (A.bracket2 q).b y (R.point2 q m) :=
     mul_le_mul_of_nonneg_left hSmulY0 hLogQNonneg
   have hXNonneg17 : 0 ≤ hRelation3 K.S (prodA K dep τ) 0 := by unfold hRelation3; exact Real.sqrt_nonneg _
@@ -122,7 +122,7 @@ theorem step_scale_estimate_reduction : expansionLowerBoundReduction := by
   have hI : (m : ℝ) * Real.log ((q : ℕ) : ℝ) * (product_le_sections K.S (fun x => (a x : ℝ))
       (fun x => (prodA K dep τ x : ℝ)) - (N * K.invLogPow 50 * hRelation3 K.S (prodA K dep τ) 0 +
         K.invLogPow 60 * (hRelation3 K.S a 0 + 2 * (N * K.invLogPow 50)) + 1)) ≤
-      (m : ℝ) * Real.log ((q : ℕ) : ℝ) * pairing2 y.center2 R.y₀.center2 :=
+      (m : ℝ) * Real.log ((q : ℕ) : ℝ) * pairing2 y.centerByFirstMoment R.y₀.centerByFirstMoment :=
     mul_le_mul_of_nonneg_left (by linarith [(abs_le.1 dst).1]) hMLogNonneg
   have hMainBound := weighted_error_le_affine_height_margin h (N := N) (Nat.one_le_cast.2 hN) hMLogNonneg hEllLeL hXNonneg17 hConseqApplied.all hRootTermNonneg haAux
   linarith [haSpec, hI, hb, hMainBound]

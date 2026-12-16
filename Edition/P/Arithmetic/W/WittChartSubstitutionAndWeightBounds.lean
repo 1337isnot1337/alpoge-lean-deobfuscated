@@ -243,7 +243,7 @@ private lemma eval_jacobian_cleared_substitution {p : ℕ} {K A : Type} [Field K
     (η : Fin n × Fin M → ChartPolynomial (MvPolynomial (Fin n) K) n M) (q : ChartPolynomial (MvPolynomial (Fin n) K) n M)
     (x₀ : Fin n → A) (g y : Fin n × Fin M → A)
     (hη : ∀ v, aeval x₀ Δ ^ (2 * chartVariableWeight p v) * y v = eval₂ (aeval x₀).toRingHom g (η v))
-    (hw : WittAuxiliary.WeightedDegeneration (chartVariableWeight p) w q) :
+    (hw : WittAuxiliary.WeightedDegreeAtMost (chartVariableWeight p) w q) :
     eval₂ (aeval x₀).toRingHom g (reducedCoeffs p K D w Δ η q) = aeval x₀ Δ ^ (2 * w) *
       ∑ b ∈ q.support, aeval x₀ (q.coeff b) *
         (∏ i, x₀ i ^ (D * p ^ M - Finsupp.weight (rowPrimePowerWeight p i) b)) * ∏ v ∈ b.support, y v ^ b v := by
@@ -317,7 +317,7 @@ theorem witt_chart_cleared_weight_estimate (p : ℕ) [Fact p.Prime] (K ι : Type
           (fun v' => (evalWittPolynomial p K x (wittChartLinearForm hn (a ∘ e.symm) v'.1)).coeff (v'.2 + 1))
           (η v))
     (q : ChartPolynomial (MvPolynomial (Fin n) K) n m) (hq : ∀ b, q.coeff b ∈ wittCoeffSpace p K n m)
-    (hSlotDegreeEq : ∀ b ∈ q.support, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ D * p ^ m) (hw : WeightedDegeneration (chartVariableWeight p) w q)
+    (hSlotDegreeEq : ∀ b ∈ q.support, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ D * p ^ m) (hw : WeightedDegreeAtMost (chartVariableWeight p) w q)
     (hVanishLow : ∀ b, (∃ i, Finsupp.weight (rowPrimePowerWeight p i) b < L * p ^ m) →
       (reducedCoeffs p K D w (reductionDet (p := p) (wittChartLinearForm hn (a ∘ e.symm))) η
         q).coeff b = 0) :

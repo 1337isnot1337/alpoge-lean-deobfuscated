@@ -110,7 +110,7 @@ theorem compatibility_reduction_of_packages : CounterexampleExclusionReduction :
   let 𝒮 : ProductCompatibility := ⟨V.U, V.J, V.tendsto, valuationData6, fun _ => ∅, 0, by simp⟩
   obtain ⟨j, hj, halg⟩ := pointsSpec V.U V.J V.F d valuationData6 V.𝔸 V.tendsto V.degree
   have hfg : (⊤ : IntermediateField ℚ P.K).FG :=
-    ⟨Finset.univ.image P.x, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ]; exact P.auxProof⟩
+    ⟨Finset.univ.image P.x, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ]; exact P.coordinatesGenerateField⟩
   obtain ⟨X, K₁, _, _, _, 𝒯, ι₀, ι₁, hκ, hι, hj₁, hD⟩ := pointsExtra 𝒮 V.𝔸.L j P.K V.ι hfg halg
   obtain ⟨n, B, _, t, u, A, S, G₁, N₁, hli, hA, hS, hbound⟩ := residue2 P 𝒰 X.K K₁ X.s 𝒯 ι₀
   obtain ⟨Φ, G₂, N₂, hN₂, hΦ, hExpansion⟩ :=

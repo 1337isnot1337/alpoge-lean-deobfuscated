@@ -21,30 +21,30 @@ open SubmoduleModel.Sub
 variable {r₀ : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)} {I : Finset BinaryIndex} (F : CoordinateExtension r₀ I)
   {ι κ μ : Type} [Fintype ι] [Fintype κ] [Fintype μ]
 
-def IsCoordinateColumn (u : F.C) : Prop := u = F.pc PartitionPath.topPath ∨ ∃ x b, IsAdmissible I x ∧ 0 < quantileNorm I x ∧ u = F.cellChoice x b
-def IsCoordinateRow (τ : F.R) : Prop := τ = F.pr PartitionPath.topPath ∨ ∃ x b, IsAdmissible I x ∧ 0 < quantileNorm I x ∧ τ = F.sτ x b
+def IsCoordinateColumn (u : F.C) : Prop := u = F.pc PartitionPath.zeroPath ∨ ∃ x b, IsAdmissible I x ∧ 0 < quantileNorm I x ∧ u = F.cellChoice x b
+def IsCoordinateRow (τ : F.R) : Prop := τ = F.pr PartitionPath.zeroPath ∨ ∃ x b, IsAdmissible I x ∧ 0 < quantileNorm I x ∧ τ = F.sτ x b
 
 theorem rank_one_top_path_eq_card (μ : Type) [Fintype μ] [DecidableEq μ] :
-    (F.r.N (level2 0 fun _ => F.pr PartitionPath.topPath) (level2 0 fun _ => F.pc PartitionPath.topPath)
+    (F.r.N (level2 0 fun _ => F.pr PartitionPath.zeroPath) (level2 0 fun _ => F.pc PartitionPath.zeroPath)
       (1 : Matrix μ μ ℚ) : ℝ) = Fintype.card μ := by
   have h := F.identity_columns_formula (ι := Empty) (ρ := μ) Empty.elim 0 0 le_rfl fun i => i.elim
   rwa [← OrderedMatrixRank.reindex3 _ _ _ _ (Equiv.emptySum Empty μ).symm (Equiv.refl _), Real.exp_zero,
     sub_self, zero_mul, zero_add] at h
 
 theorem identity_columns_formula [DecidableEq μ] {a : ι → F.C} (ha : ∀ i, IsCoordinateColumn F (a i)) (v : Matrix μ ι ℚ) :
-    ColumnAffinePadding F.r (F.pc PartitionPath.topPath) (F.pr PartitionPath.topPath) a v :=
+    ColumnAffinePadding F.r (F.pc PartitionPath.zeroPath) (F.pr PartitionPath.zeroPath) a v :=
   fun c hc => F.identity_columns_formula a v c hc ha
 
 theorem coordinate_rows_rank_bound [DecidableEq μ] {b : κ → F.R} (hb : ∀ k, IsCoordinateRow F (b k)) (v : Matrix κ μ ℚ) :
-    RowAffinePadding F.r (F.pc PartitionPath.topPath) (F.pr PartitionPath.topPath) b v :=
+    RowAffinePadding F.r (F.pc PartitionPath.zeroPath) (F.pr PartitionPath.zeroPath) b v :=
   fun c hc => F.coordinate_rows_rank_bound b v c hc hb
 
 structure CoordinateRankEmbedding {C R : Type} (r : TaggedMatrixRank C R) (colMap : F.C → C) (fr : F.R → R) : Prop where
   symmetry2 : r.IsEigen
   tag_compat : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → Tag F.R) (a : ι → Tag F.C)
     (m : Matrix κ ι ℚ), r.N (Tag.map fr ∘ b) (Tag.map colMap ∘ a) m = F.r.N b a m
-  column_mem : ∀ u, IsCoordinateColumn F u → r.ColumnDominatedBy (colMap u) (colMap (F.pc PartitionPath.topPath))
-  row_mem : ∀ τ, IsCoordinateRow F τ → r.RowDominatedBy (fr τ) (fr (F.pr PartitionPath.topPath))
+  column_mem : ∀ u, IsCoordinateColumn F u → r.ColumnDominatedBy (colMap u) (colMap (F.pc PartitionPath.zeroPath))
+  row_mem : ∀ τ, IsCoordinateRow F τ → r.RowDominatedBy (fr τ) (fr (F.pr PartitionPath.zeroPath))
 
 variable {F} {C R : Type} {r : TaggedMatrixRank C R} {colMap : F.C → C} {fr : F.R → R} {ρ : RankRealization r}
 
@@ -59,7 +59,7 @@ theorem gaussian_tail_zero_eq_zero_or_one (b : ℝ) : gaussianTail 0 b = 0 ∨ g
   · simp [h.not_ge]
 
 namespace CoordinateRankEmbedding
-variable (E : CoordinateRankEmbedding F r colMap fr) (W : UnitIntervalModel ρ (colMap (F.pc PartitionPath.topPath)) (fr (F.pr PartitionPath.topPath)))
+variable (E : CoordinateRankEmbedding F r colMap fr) (W : UnitIntervalModel ρ (colMap (F.pc PartitionPath.zeroPath)) (fr (F.pr PartitionPath.zeroPath)))
 include E
 
 theorem one_eq_exp (b : Tag F.R) (a : Tag F.C) : r.one2 (b.map fr) (a.map colMap) = F.r.one2 b a :=
@@ -67,17 +67,17 @@ theorem one_eq_exp (b : Tag F.R) (a : Tag F.C) : r.one2 (b.map fr) (a.map colMap
 
 theorem dim_sigma_col_read_eq_rank {a : ι → F.C} (ha : ∀ i, IsCoordinateColumn F (a i)) (q : Matrix μ ι ℚ) :
     FiniteRankModel.size2 (M := W.N) (span2 q fun i => commutant_bound_of_pow_sub W (colMap (a i))) =
-      F.r.N (level2 0 fun _ => F.pr PartitionPath.topPath) (level2 0 a) q := by
+      F.r.N (level2 0 fun _ => F.pr PartitionPath.zeroPath) (level2 0 a) q := by
   rw [Congruence2.dim_sigma_col_read_eq_rank (W := W) (fun i => E.column_mem _ (ha i)) q]
-  exact congrArg _ (E.tag_compat (level2 0 fun _ => F.pr PartitionPath.topPath) (level2 0 a) q)
+  exact congrArg _ (E.tag_compat (level2 0 fun _ => F.pr PartitionPath.zeroPath) (level2 0 a) q)
 
 theorem dim_jump_row_read_eq_rank [DecidableEq μ] {b : κ → F.R} (hb : ∀ k, IsCoordinateRow F (b k)) (p : Matrix κ μ ℚ) :
     FiniteRankModel.size2 (M := W.N) (importedIteratedJumpAckermannBound p fun k => nsmul_eq_zero_of_mem_kernel W (fr (b k))) =
-      Fintype.card μ - F.r.N (level2 0 b) (level2 0 fun _ => F.pc PartitionPath.topPath) p := by
+      Fintype.card μ - F.r.N (level2 0 b) (level2 0 fun _ => F.pc PartitionPath.zeroPath) p := by
   rw [Congruence2.dim_jump_row_read_eq_rank (W := W) (fun k => E.row_mem _ (hb k)) p, ← rank_one_top_path_eq_card F μ]
   exact congrArg₂ (fun s t : ℝ≥0 => (s : ℝ) - t)
-    (E.tag_compat (level2 0 fun _ => F.pr PartitionPath.topPath) (level2 0 fun _ => F.pc PartitionPath.topPath) 1)
-    (E.tag_compat (level2 0 b) (level2 0 fun _ => F.pc PartitionPath.topPath) p)
+    (E.tag_compat (level2 0 fun _ => F.pr PartitionPath.zeroPath) (level2 0 fun _ => F.pc PartitionPath.zeroPath) 1)
+    (E.tag_compat (level2 0 b) (level2 0 fun _ => F.pc PartitionPath.zeroPath) p)
 
 theorem dim_top : FiniteRankModel.size2 (⊤ : W.N.Sub Unit) = 1 := by
   have h := E.dim_jump_row_read_eq_rank W (b := Empty.elim) (fun k => k.elim) (0 : Matrix Empty Unit ℚ)
@@ -94,12 +94,12 @@ theorem gaussian_realizable_mapped_shift (h : PartitionFiltrationModel r₀) {x 
 
 theorem cut_is_coordinate_subspace (h : PartitionFiltrationModel r₀) {x : PartitionPath BinaryIndex} (hx : IsAdmissible I x) (b : ℝ) :
     IsCoordinateSubspace colMap fr W (W.read Unit
-      (ρ.cut2 ⟨fr (F.pr PartitionPath.topPath), 0⟩ (fun y => colMap (F.pc (shift3 x y))) 0 b)) := by
+      (ρ.cut2 ⟨fr (F.pr PartitionPath.zeroPath), 0⟩ (fun y => colMap (F.pc (shift3 x y))) 0 b)) := by
   have hI := E.gaussian_realizable_mapped_shift h hx
-  have hc : ∀ _ : Bool, colMap (F.pc (shift3 x 0)) = colMap (F.pc PartitionPath.topPath) := fun _ => by simp [shift3]
-  have hr : ∀ _ : Bool, fr (F.pr (shift3 x 0)) = fr (F.pr PartitionPath.topPath) := fun _ => by simp [shift3]
+  have hc : ∀ _ : Bool, colMap (F.pc (shift3 x 0)) = colMap (F.pc PartitionPath.zeroPath) := fun _ => by simp [shift3]
+  have hr : ∀ _ : Bool, fr (F.pr (shift3 x 0)) = fr (F.pr PartitionPath.zeroPath) := fun _ => by simp [shift3]
   rcases (Real.sqrt_nonneg (PartitionPath.quantileInner I x x)).eq_or_lt with hσ | hσ
-  · obtain ⟨h1, h2⟩ := K_le_cut_out_le_sup ρ ⟨fr (F.pr PartitionPath.topPath), 0⟩ (fun y => colMap (F.pc (shift3 x y))) 0 b
+  · obtain ⟨h1, h2⟩ := K_le_cut_out_le_sup ρ ⟨fr (F.pr PartitionPath.zeroPath), 0⟩ (fun y => colMap (F.pc (shift3 x y))) 0 b
     have hl := dim_read_eq_rel W le_sup_right (S := ρ.cut2 _ _ 0 b) (by rwa [SubmoduleModel.Sub.pow_unit])
       (by simpa [shift3, SubmoduleModel.Sub.pow_unit] using h2)
     rw [SubmoduleModel.Sub.pow_unit, hI.rel_cut_eq hc hr ρ true, ← hσ, Real.exp_zero, one_mul] at hl
@@ -119,7 +119,7 @@ theorem cut_is_coordinate_subspace (h : PartitionFiltrationModel r₀) {x : Part
     rfl
 end CoordinateRankEmbedding
 
-variable {W : UnitIntervalModel ρ (colMap (F.pc PartitionPath.topPath)) (fr (F.pr PartitionPath.topPath))}
+variable {W : UnitIntervalModel ρ (colMap (F.pc PartitionPath.zeroPath)) (fr (F.pr PartitionPath.zeroPath))}
 
 theorem exists_column_sum_representation {U : ι → W.N.Sub Unit} (hU : ∀ i, IsCoordinateSubspace colMap fr W (U i)) (q : Matrix μ ι ℚ) :
     ∃ (a : ι → F.C) (q' : Matrix μ ι ℚ), (∀ i, IsCoordinateColumn F (a i)) ∧

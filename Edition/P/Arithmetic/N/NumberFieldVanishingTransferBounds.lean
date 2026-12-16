@@ -1,6 +1,6 @@
 /- Reading edition
-States a reduction from number field vanishing to integer vanishing and proves parameter
-lower bounds, nonnegativity of the logarithmic radical, and the degree-zero height case.
+Defines a quadratic PrimeSelectionVanishing reduction. Proves requiredDegree lower
+bounds (1 ≤ d, 2 ≤ r), 2 ≤ exponentR, 0 ≤ logarithmicRadical2, and FieldInequalityAt 0.
 -/
 
 import P.Arithmetic.H.HeightBoundEliminationSetup
@@ -14,10 +14,10 @@ open HeightElimination
 def numberFieldVanishingReduction (growthBound2 : ℕ → ℕ) : Prop :=
   (∀ k, k ^ 2 ≤ growthBound2 k) ∧
   ∀ (d : ℕ) (ι κ : Type) [Fintype ι] [Fintype κ] (n s k J₀ Q : ℕ), Fintype.card ι ≤ k → Fintype.card κ ≤ k →
-    d ≤ k → 0 < n → n ≤ k → s ≤ k → PrimeSelectionBound (ι × Fin d) (κ × Fin d) Unit n s (growthBound2 k) J₀ Q →
-    NumberFieldPrimeSelectionBound d ι κ n s k J₀ ((Q + 1) * growthBound2 k)
+    d ≤ k → 0 < n → n ≤ k → s ≤ k → PrimeSelectionVanishing (ι × Fin d) (κ × Fin d) Unit n s (growthBound2 k) J₀ Q →
+    NumberFieldPrimeSelectionVanishing d ι κ n s k J₀ ((Q + 1) * growthBound2 k)
 
-theorem encode_lower_bounds2 {d r : ℕ} (s l m κ : ℕ) (hd : 1 ≤ d) (hr : 2 ≤ r) :
+theorem requiredDegree_lower_bounds {d r : ℕ} (s l m κ : ℕ) (hd : 1 ≤ d) (hr : 2 ≤ r) :
     Fintype.card (AuxVar2 r) ≤ requiredDegree d r s l m κ ∧ 7 ≤ requiredDegree d r s l m κ ∧
         d + 1 ≤ requiredDegree d r s l m κ ∧ m + 1 ≤ requiredDegree d r s l m κ := by
   have h1 : m + 1 ≤ baseMultiplicity m * (l + s + 1) + degreeStepFactor d κ (d + 1) := by
@@ -38,7 +38,7 @@ theorem encode_lower_bounds2 {d r : ℕ} (s l m κ : ℕ) (hd : 1 ≤ d) (hr : 2
   have h4YLe : 4 * y ≤ y * y := Nat.mul_le_mul_right _ h2
   refine ⟨?_, ?_, ?_, ?_⟩ <;> nlinarith
 
-theorem two_le_deg_param (d t : ℕ) : 2 ≤ exponentR d t := by
+theorem two_le_exponentR (d t : ℕ) : 2 ≤ exponentR d t := by
   have : 0 < 2 ^ (d + 2) := by positivity
   unfold exponentR
   nlinarith

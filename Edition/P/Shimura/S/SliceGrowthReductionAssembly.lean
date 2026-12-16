@@ -19,7 +19,7 @@ attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlg
 variable {g r M : ℕ} {B : MixedDatum g} {κ : Type} [Fintype κ] {θ : Vec2 B.D.n ℝ → κ → ℂ} {𝒯 : Finset (Finset κ)}
   {cellFamily2 : Finset (Finset (Siegel2.LayeredIndex g M))} {l : B.L r} {x z : B.P r}
 theorem countable_field_slice_growth_bound (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (d : FormCharacterization) (l1 : SpecialSubvarietyAxioms) (routing_lower_bound : SpecialLocalParametrization) (q : CoordinateComparisonAndActionGraphs) (hcLe2 : ClosedPullbackFromCombinedDomain) (hFinalInput9 : LevelSaturatedSlicesClosed) : CountableFieldSliceGrowthBound := fun g =>
-  MixedShimura2.FrobeniusData.mono (MixedShimura2.FrobeniusData.conj2 (a.b.frobBase g) (MixedShimura2.FrobeniusData.conj2 (q g) (MixedShimura2.FrobeniusData.conj2 (hcLe2 g) (hFinalInput9 g))))
+  MixedShimura2.EventuallyOnPositiveMultiples.mono (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (q g) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (hcLe2 g) (hFinalInput9 g))))
   fun M _ ⟨⟨c, cellFamily2, hg⟩, q, hcLe2, hFinalInput9⟩ r 𝔲 𝒟 base_ad_cube_mul_vec B κ _ θ 𝒯 s l x n => by
   have b := a.b.hMLeB2 g r M c cellFamily2 hg
   obtain ⟨⟨hBound52, normExponent⟩, q, -⟩ := q r 𝔲 𝒟 base_ad_cube_mul_vec B κ θ 𝒯 s
@@ -62,7 +62,7 @@ theorem countable_field_slice_growth_bound (a : OptimalSubvarietyInputs) (y : Li
   exact ⟨⟨η, hη⟩, _, ⟨h', v, hWitness, e.symm⟩, hStateRel⟩
 
 theorem slice_dimension_reduction (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (hMax2 : ProductModelAndOrbitCriterion) : SliceDimensionReduction := fun t l1 routing_lower_bound q lc hCoordData2 g =>
-  MixedShimura2.FrobeniusData.mono (MixedShimura2.FrobeniusData.conj2 (a.b.frobBase g) (MixedShimura2.FrobeniusData.conj2 (hMax2 g) (MixedShimura2.FrobeniusData.conj2 (q g) (hCoordData2 g))))
+  MixedShimura2.EventuallyOnPositiveMultiples.mono (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (hMax2 g) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (q g) (hCoordData2 g))))
   fun M m0 ⟨⟨c, cellFamily2, hg⟩, hMax2, q, hCoordData2⟩ r 𝔲 𝒟 base_ad_cube_mul_vec B κ _ θ 𝒯 s l x n u => by
   have b := a.b.hMLeB2 g r M c cellFamily2 hg
   obtain ⟨⟨hLinear12, hSpecRight⟩, -⟩ := hMax2 r 𝔲 𝒟 base_ad_cube_mul_vec B κ θ 𝒯 s
@@ -112,7 +112,7 @@ theorem slice_dimension_reduction (a : OptimalSubvarietyInputs) (y : LieAndAnaly
     ((((q _).2 p (hW hp)).2.2 (((un l p u).trans (hImSub p hp).2.1.le).trans sub)).symm.trans hPSpec)
 
 theorem family_criterion_countable_cover (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (t : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (hMax2 : ProductModelAndOrbitCriterion) (al : SliceSubvarietyAndDimension) : FamilyCriterionAndCountableCover := fun g =>
-  MixedShimura2.FrobeniusData.mono (MixedShimura2.FrobeniusData.conj2 (hMax2 g) (al g)) fun M _ ⟨hMax2, al⟩ r 𝔲 𝒟 base_ad_cube_mul_vec B κ _ θ 𝒯 s => by
+  MixedShimura2.EventuallyOnPositiveMultiples.mono (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (hMax2 g) (al g)) fun M _ ⟨hMax2, al⟩ r 𝔲 𝒟 base_ad_cube_mul_vec B κ _ θ 𝒯 s => by
   obtain ⟨⟨hLinear12, normExponent⟩, -⟩ := hMax2 r 𝔲 𝒟 base_ad_cube_mul_vec B κ θ 𝒯 s
   have hSubvariety2 : ∀ S, uniformAuxiliaryCoordinateData M 𝔲 S → Siegel2.F.Subvariety2 (B.X r) (coordForm (stateAt 𝒟.θ θ)) S := by
     rintro _ ⟨l, x, n, u, rfl⟩
@@ -121,7 +121,7 @@ theorem family_criterion_countable_cover (a : OptimalSubvarietyInputs) (y : LieA
   have hWSub : W ⊆ B.X r := by obtain ⟨⟨T, -, rfl⟩, -⟩ := w; exact fun _ h => h.1
   obtain ⟨x₁, h₁⟩ := w.2.1
   obtain ⟨𝔭, p1, p2⟩ := (a.l.hMatrixInput g r).2.1
-  obtain ⟨_, ⟨⟨l, x, n, u, rfl⟩, hWSubS⟩, m768693⟩ := (a.G.f.hFieldInput _ _ _ _ _ normExponent).1.wf {S | uniformAuxiliaryCoordinateData M 𝔲 S ∧ W ⊆ S}
+  obtain ⟨_, ⟨⟨l, x, n, u, rfl⟩, hWSubS⟩, hMinimal⟩ := (a.G.f.hFieldInput _ _ _ _ _ normExponent).1.wf {S | uniformAuxiliaryCoordinateData M 𝔲 S ∧ W ⊆ S}
     ⟨_, ⟨(𝔭, ⊤), x₁, ⟨(p2 _ (hWSub h₁).1).1.left_combined_of_linear_input a.l, MixedShimura3.L.paired_point_mem_domain (hWSub h₁), fun _ _ _ _ => trivial, fun _ _ => PureShimura2.L.mem_realSpan_top⟩,
       fun A h => (p1 A).2 (((l1 g r B).1 𝔲 𝒟.symm x₁ (hWSub h₁)).2.1.1.2.1 A h), rfl⟩,
       fun v h => mem_orbit_hull ⟨(p2 _ (hWSub h₁).1).2.1.ge (hWSub h).1, MixedShimura3.L.paired_point_mem_domain (hWSub h), PureShimura2.L.mem_realSpan_top⟩⟩ fun S h => (hSubvariety2 S h.1).1
@@ -147,7 +147,7 @@ theorem family_criterion_countable_cover (a : OptimalSubvarietyInputs) (y : LieA
     obtain ⟨γ, h1, δ, h2, q, hq, e⟩ := orbit_is_invariant_family a hKz (orbit_hull_mono (Set.singleton_subset_iff.2 (hZMem hWitness)) o)
     have m : p ∈ scheme_bound_of_auxiliary_inputs l x ∩ modularAction γ δ '' scheme_bound_of_auxiliary_inputs k z := ⟨hp, q, hq, e.symm⟩
     exact ⟨_, ⟨(⟨γ, h1⟩, ⟨δ, h2⟩), ⟨p, m⟩, rfl⟩, orbit_hull_mono (Set.singleton_subset_iff.2 m) o'⟩
-  refine Set.Subset.trans (m768693 ⟨key p hp, c⟩ (orbit_hull_mono Set.inter_subset_left)) ((orbit_hull_mono ?_).trans (orbit_is_invariant_family a hKz))
+  refine Set.Subset.trans (hMinimal ⟨key p hp, c⟩ (orbit_hull_mono Set.inter_subset_left)) ((orbit_hull_mono ?_).trans (orbit_is_invariant_family a hKz))
   rintro _ ⟨-, q, hq, rfl⟩
   exact ⟨_, p.1.2, _, p.2.2, q, hq, rfl⟩
 end MixedShimura3.LevelStructure4

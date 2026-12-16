@@ -69,7 +69,7 @@ theorem tangent_relation_of_polynomial_relation (k : Inputs2) {M n ω : ℕ} {�
 set_option maxHeartbeats 800000 in
 theorem orbit_slice_statement_of_inputs (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (k : Inputs2) (b : factorization3) (hReduction19 : AnalyticChartCoverStatement) (hAux68 : UltralimitSpecializationStatement) (hStep60 : GermExistenceStatement) : boundedThetaComparisonData := by
   intro g
-  refine FrobeniusData.mono (FrobeniusData.conj2 (b.frobBase g) (FrobeniusData.conj2 (b.frobStep g) (FrobeniusData.conj2 (b.modelPairs g) (hReduction19 g)))) ?_
+  refine EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (b.frobBase g) (EventuallyOnPositiveMultiples.conj2 (b.frobStep g) (EventuallyOnPositiveMultiples.conj2 (b.modelPairs g) (hReduction19 g)))) ?_
   rintro M hM ⟨⟨c, 𝒯, hg⟩, al, pr, as⟩ r 𝔲 D 𝔮 𝒰 p z hu z0 hp
   obtain ⟨𝒮, hFamilySpec7, hFamilyBound7, mul_mul_of_mul_eq⟩ := as r
   obtain ⟨S, S1, hSSpec, hSRest⟩ := exists_rational_basis_complex_indep 𝔲

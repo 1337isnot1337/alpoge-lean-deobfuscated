@@ -17,9 +17,9 @@ def IndependentExtension : Prop := ∀ {Γ Δ Θ : Type} {T : SampleDomain → �
 
 def StabilizerProjectionBound : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {target3 : ResidueClosureModel p} {n : ℕ}
     {lam η e : ℝ} {Γ Δ : Type}
-  (S : ImportedHeightTransferSite target3 n lam η) {Z : SampleDomain → Γ} {T : SampleDomain → Δ} {y : S.W.M.F} {r : target3.M.F}, Loc Z → Loc T →
+  (S : TowerTransport target3 n lam η) {Z : SampleDomain → Γ} {T : SampleDomain → Δ} {y : S.W.M.F} {r : target3.M.F}, Loc Z → Loc T →
       Invariant2 T y →
-  (∀ g : RenamingGroup, rename2 g Z = Z → dist r (S.shiftIncrement (g • y)) ≤ e) → dist r (S.shiftIncrement (stabilizerProj Z y)) ≤ e
+  (∀ g : RenamingGroup, rename2 g Z = Z → dist r (S.pushforward (g • y)) ≤ e) → dist r (S.pushforward (stabilizerProj Z y)) ≤ e
 
 def ApproxShiftTransfer : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense]
     {Γ Δ : Type} [Fintype Γ]
@@ -30,16 +30,16 @@ def ApproxShiftTransfer : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : R
 def PrependDigitLevelComparison : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense]
     {n j : ℕ} {l ρ : ℝ≥0}
   {t J η : ℝ} {D : WeightedSupportSystem W} (L : OrderedLevels D η l), CutParameters p n l (upperLevel η l) (upperScaleNN η l) t J →
-      PrimeCoordinates.Orthogonal2 p η l → j < n →
+      PrimeCoordinates.WindowParams p η l → j < n →
   1 ≤ ρ → ThreePointSplit l (upperLevel η l) (upperScaleNN η l) t (prependDigit (L.G j)) (L.G j) (L.q j) ∧
-    EquivariantPolarFamily (meet2 W l fun E => ρ • L.q j E) ∧ Le (meet2 W l fun E => ρ • L.q j E) fun E =>
+    EquivariantPolarFamily (projectedShift W l fun E => ρ • L.q j E) ∧ Le (projectedShift W l fun E => ρ • L.q j E) fun E =>
             l • L.G (j + 1) E
 
 def ShiftedParameterComparison : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense]
     {n j : ℕ} {l ρ : ℝ≥0}
   {t J η η' : ℝ} {D : WeightedSupportSystem W} (L : OrderedLevels D η' l), CutParameters p n l (upperLevel η l) (upperScaleNN η l) t J →
-      PrimeCoordinates.Orthogonal2 p η l →
-  PrimeCoordinates.Orthogonal2 p η' l → 1 ≤ ρ → η = η' + 2 / ρ → j < n →
+      PrimeCoordinates.WindowParams p η l →
+  PrimeCoordinates.WindowParams p η' l → 1 ≤ ρ → η = η' + 2 / ρ → j < n →
   ∃ q, ThreePointSplit l (upperLevel η l) (upperScaleNN η l) t (L.G (j + 1)) (L.G j) q ∧
       Le (fun E => l • L.G (j + 1) E) fun E => ρ • q E
 
@@ -59,18 +59,18 @@ def ProjectedCutComparison : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W 
 
 def VarianceDistanceBound : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {j : ℕ}
     {l : ℝ≥0} {d η η' ν : ℝ}
-  {D : WeightedSupportSystem W} (L : OrderedLevels D η l) (L' : OrderedLevels D η' l) {y : LevelFunction W j}, PrimeCoordinates.Orthogonal2 p η l →
-      PrimeCoordinates.Orthogonal2 p η' l →
-  j * dyadicScale η ≤ 1 → j * dyadicScale η' ≤ 1 → Eqv y → ApproxLe d (fun E => l • L'.G j E) y →
+  {D : WeightedSupportSystem W} (L : OrderedLevels D η l) (L' : OrderedLevels D η' l) {y : LevelFunction W j}, PrimeCoordinates.WindowParams p η l →
+      PrimeCoordinates.WindowParams p η' l →
+  j * windowLogWidth η ≤ 1 → j * windowLogWidth η' ≤ 1 → Eqv y → ApproxLe d (fun E => l • L'.G j E) y →
       (ApproxLe d y fun E => l • L.G j E) →
   (∀ E, Uniform2 E → norm2 (fixedProj (y E)) ≤ ν) → ∀ E, Uniform2 E →
-  dist (y E) (l • L'.G j E) ^ 2 ≤ l ^ 2 * (j * (dyadicScale η - dyadicScale η')) + (d + ν) * (4 * l + (d + ν))
+  dist (y E) (l • L'.G j E) ^ 2 ≤ l ^ 2 * (j * (windowLogWidth η - windowLogWidth η')) + (d + ν) * (4 * l + (d + ν))
 
 def PreLineDecomposition : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {j : ℕ}
     {c : ℝ≥0} {x x' : LevelFunction W j},
   EquivariantPolarFamily x → (Le x fun E => c • partitionValue W E) → EquivariantPolarFamily x' → ∀ A₁ A₂, Uniform2 (pair2 A₁ A₂) → ∀ s : ℤ,
   pre c x (linearCombo A₁ A₂ s) ⊞₂ pre c x' A₂ =
-    c • partitionValue W (pair2 (slotCompression p 0 ∘ A₁) (slotCompression p 0 ∘ A₂)) ⊞₂
+    c • partitionValue W (pair2 (basePDigit p 0 ∘ A₁) (basePDigit p 0 ∘ A₂)) ⊞₂
         (x (linearCombo (down3 p j ∘ A₁) (down3 p j ∘ A₂) s) ⊞₂ x' (down3 p j ∘ A₂))
 
 def PreTransformBounds : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {j : ℕ}
@@ -86,8 +86,8 @@ def PrependDigitComparisonLift : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p]
 
 def ProjectionPreCommutation : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {j : ℕ}
     {l R ρ : ℝ≥0} {q : LevelFunction W j},
-  l ≤ ρ * R → EquivariantPolarFamily q → ∀ E, Uniform2 E → meet2 W l (fun E => ρ • pre R q E) E =
-      pre l (meet2 W l fun E => ρ • q E) E
+  l ≤ ρ * R → EquivariantPolarFamily q → ∀ E, Uniform2 E → projectedShift W l (fun E => ρ • pre R q E) E =
+      pre l (projectedShift W l fun E => ρ • q E) E
 
 def DiagonalPartitionIdentity : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {j : ℕ}
     {l : ℝ≥0} {η : ℝ}
@@ -96,9 +96,9 @@ def DiagonalPartitionIdentity : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] 
 def IteratedPreEstimate : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense]
     {n i j : ℕ} {l ρ : ℝ≥0}
   {t J η : ℝ} {D : WeightedSupportSystem W} (L : OrderedLevels D η l), CutParameters p n l (upperLevel η l) (upperScaleNN η l) t J →
-      PrimeCoordinates.Orthogonal2 p η l → 1 ≤ ρ →
+      PrimeCoordinates.WindowParams p η l → 1 ≤ ρ →
   i ≤ j → j < n → ∃ q, ThreePointSplit l (upperLevel η l) (upperScaleNN η l) t (model_integral_le_pow L (i + 1) (j + 1)) (model_integral_le_pow L i j) q ∧
-    EquivariantPolarFamily (meet2 W l fun E => ρ • q E) ∧ Le (meet2 W l fun E => ρ • q E) fun E =>
+    EquivariantPolarFamily (projectedShift W l fun E => ρ • q E) ∧ Le (projectedShift W l fun E => ρ • q E) fun E =>
             l • model_integral_le_pow L i (j + 1) E
 
 def ShiftLevelExistence : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense]
@@ -133,8 +133,8 @@ def ProjectedUpperComparison : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {
       CutParameters p n l θ R t J →
   j ≤ n → ShiftModelParameters Z x a j m J → isShiftModel Z x a l Y → EquivariantPolarFamily q → 1 ≤ ρ →
       (∀ E, Uniform2 E → norm2 (q E) ≤ 2 * ρ * l * t) →
-  EquivariantPolarFamily (meet2 W l q) → approxShiftWithLevel Z x a q m J d → (∀ E, Uniform2 E → norm2 (fixedProj (Y E)) ≤ ν) →
-  ApproxLe (d + 1 + 2 * √(6 * ρ * l * t * ν)) Y (meet2 W l q)
+  EquivariantPolarFamily (projectedShift W l q) → approxShiftWithLevel Z x a q m J d → (∀ E, Uniform2 E → norm2 (fixedProj (Y E)) ≤ ν) →
+  ApproxLe (d + 1 + 2 * √(6 * ρ * l * t * ν)) Y (projectedShift W l q)
 
 def ApproximationShiftBounds : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense]
     {n j Q : ℕ} [NeZero Q]
@@ -152,7 +152,7 @@ def InitialChainTransfer : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : 
     {l θ R : ℝ≥0} {t J η : ℝ}
   {D : WeightedSupportSystem W} (L : OrderedLevels D η l) {q : ℕ → ℕ} [∀ i, NeZero (q i)] (c : ImportedChain n q)
   {I : Finset CoordSlot},
-  CutParameters p n l θ R t J → PrimeCoordinates.Orthogonal2 p η l → (∀ i < n, (q (i + 1) : ℝ) * J ^ 45 ≤ q i) →
+  CutParameters p n l θ R t J → PrimeCoordinates.WindowParams p η l → (∀ i < n, (q (i + 1) : ℝ) * J ^ 45 ≤ q i) →
       (∀ i, 2 ≤ q i) →
   (∀ i < n, c.name i ∈ I) →
   RationalPairAbove L c I 0 (lowerScaleNN η l • partitionValue W fun ω (i : Fin n) => c.X i ω)
@@ -167,21 +167,21 @@ def InterpolationConstantSplit : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p]
     {l : ℝ≥0} {η : ℝ} {Δ : Type}
   {D : WeightedSupportSystem W} (L : OrderedLevels D η l) {c : Fin k → ℤ} {E : SampleDomain → ZMod (p ^ n)} {Z : SampleDomain → Δ}
   {y : Fin k → W.M.F},
-  PrimeCoordinates.Orthogonal2 p η l → j ≤ n → (Function.Injective fun i => (c i : ZMod p)) → Uniform2 E → Indep E Z →
+  PrimeCoordinates.WindowParams p η l → j ≤ n → (Function.Injective fun i => (c i : ZMod p)) → Uniform2 E → Indep E Z →
       (∀ v, Invariant2 Z (y v)) →
-  ∀ (α : ℝ≥0) (s : ℤ), hDataZ p c (fun v => α • (L.G j).up n E ⊞₂ y v) s =
-      ((k : ℝ≥0) * α) • (L.G j).up n E ⊞₂ hDataZ p c y s
+  ∀ (α : ℝ≥0) (s : ℤ), fiberInterpInt p c (fun v => α • (L.G j).up n E ⊞₂ y v) s =
+      ((k : ℝ≥0) * α) • (L.G j).up n E ⊞₂ fiberInterpInt p c y s
 
 def InterpolationLineSplit : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {n j k : ℕ}
     {l : ℝ≥0} {η : ℝ} {Δ : Type}
   {D : WeightedSupportSystem W} (L : OrderedLevels D η l) {c : Fin k → ℤ} {E₁ E₂ : SampleDomain → ZMod (p ^ n)} {Z : SampleDomain → Δ}
   {y : Fin k → W.M.F}
-  {x : ℤ → W.M.F}, PrimeCoordinates.Orthogonal2 p η l → j < n → 3 ≤ k →
+  {x : ℤ → W.M.F}, PrimeCoordinates.WindowParams p η l → j < n → 3 ≤ k →
       (Function.Injective fun i => (c i : ZMod p)) →
   Uniform2 (pair2 E₁ E₂) → Indep (pair2 E₁ E₂) Z → (∀ v, Invariant2 Z (y v)) →
   (∀ s, x s = lowerScaleNN η l • (L.G (j + 1)).up n (linearCombo E₁ E₂ s) ⊞₂ lowerScaleNN η l • (L.G j).up n E₂) → ∀ s : ℤ,
-  hDataZ p c (fun v => x (c v) ⊞₂ y v) s = hDataZ p c (fun v => x (c v)) s ⊞₂ hDataZ p c y s ∧
-    dist (hDataZ p c (fun v => x (c v)) s) ((k : ℝ≥0) • x s) ^ 2 = upperWindow η l ^ 2 - lo η l ^ 2
+  fiberInterpInt p c (fun v => x (c v) ⊞₂ y v) s = fiberInterpInt p c (fun v => x (c v)) s ⊞₂ fiberInterpInt p c y s ∧
+    dist (fiberInterpInt p c (fun v => x (c v)) s) ((k : ℝ≥0) • x s) ^ 2 = upperWindow η l ^ 2 - lo η l ^ 2
 
 def shearAndTruncate {N n : ℕ} (E : SampleDomain → Fin (n + 1) → ZMod N) (i : Fin n) (v : ℤ) : SampleDomain → Fin n → ZMod N :=
   fun ω a => if a = i then E ω a.castSucc + v * E ω i.succ else E ω a.castSucc
@@ -190,17 +190,17 @@ def coordinateTransferEstimate : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p]
     {l : ℝ≥0} {t η : ℝ}
   {Δ : Type} {D : WeightedSupportSystem W} (L : OrderedLevels D η l) {c : Fin k → ℤ} {E : SampleDomain → Fin (n + 1) → ZMod (p ^ n)}
   {Z : SampleDomain → Δ}
-  {y : Fin k → W.M.F} (i : Fin n), PrimeCoordinates.Orthogonal2 p η l → 0 < t → η ≤ t⁻¹ ^ 2 → 3 ≤ k → (l : ℝ) ≤ k →
+  {y : Fin k → W.M.F} (i : Fin n), PrimeCoordinates.WindowParams p η l → 0 < t → η ≤ t⁻¹ ^ 2 → 3 ≤ k → (l : ℝ) ≤ k →
   (Function.Injective fun a => (c a : ZMod p)) → Uniform2 E → Indep E Z → (∀ v, Invariant2 Z (y v)) →
-  dist ((k : ℝ≥0)⁻¹ • hDataZ p c (fun v => scaledLevelSum L n (shearAndTruncate E i (c v)) ⊞₂ y v) 0)
-    (scaledLevelSum L n (shearAndTruncate E i 0) ⊞₂ (k : ℝ≥0)⁻¹ • hDataZ p c y 0) ≤ 2 / t
+  dist ((k : ℝ≥0)⁻¹ • fiberInterpInt p c (fun v => scaledLevelSum L n (shearAndTruncate E i (c v)) ⊞₂ y v) 0)
+    (scaledLevelSum L n (shearAndTruncate E i 0) ⊞₂ (k : ℝ≥0)⁻¹ • fiberInterpInt p c y 0) ≤ 2 / t
 
 def ShearedChainTransferBound : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {n : ℕ}
     {l θ R : ℝ≥0}
   {t J η δ : ℝ} {D : WeightedSupportSystem W} (L : OrderedLevels D η l) {q : ℕ → ℕ} [∀ i, NeZero (q i)] (c : ImportedChain n q)
   {I : Finset CoordSlot}
   {u : W.M.F} (i : Fin n) (v : ℕ) {E : SampleDomain → Fin (n + 1) → ZMod (p ^ n)}, CutParameters p n l θ R t J →
-      PrimeCoordinates.Orthogonal2 p η l →
+      PrimeCoordinates.WindowParams p η l →
   (∀ i < n, (q (i + 1) : ℝ) * J ^ 45 ≤ q i) → (∀ i, 2 ≤ q i) → (∀ i ≤ n, c.name i ∈ I) →
       Invariant2 (restrictTo I) u →
   RationalPairAbove L c I δ u → (v : ℝ) ≤ J ^ 40 → Uniform2 E → Indep E (restrictTo I) →
@@ -211,19 +211,19 @@ def BoxAverageEstimate : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : Re
     {l θ R : ℝ≥0}
   {t J η δ : ℝ} {D : WeightedSupportSystem W} (L : OrderedLevels D η l) {q : ℕ → ℕ} [∀ i, NeZero (q i)] (c : ImportedChain n q)
   {I : Finset CoordSlot}
-  {u : W.M.F} (i : Fin n) (v : Fin k → ℕ), CutParameters p n l θ R t J → PrimeCoordinates.Orthogonal2 p η l →
+  {u : W.M.F} (i : Fin n) (v : Fin k → ℕ), CutParameters p n l θ R t J → PrimeCoordinates.WindowParams p η l →
   (∀ i < n, (q (i + 1) : ℝ) * J ^ 45 ≤ q i) → (∀ i, 2 ≤ q i) → η ≤ t⁻¹ ^ 2 →
       (∀ i ≤ n, c.name i ∈ I) → Invariant2 (restrictTo I) u →
   RationalPairAbove L c I δ u → 3 ≤ k → (l : ℝ) ≤ k → (∀ a, (v a : ℝ) ≤ J ^ 40) →
       (Function.Injective fun a => (v a : ZMod p)) →
-  Invariant2 (restrictTo I) ((k : ℝ≥0)⁻¹ • hDataZ p (fun a => (v a : ℤ)) (fun a => (c.box i).g (v a) • u) 0) ∧
-    RationalPairAbove L c I (δ + 2) ((k : ℝ≥0)⁻¹ • hDataZ p (fun a => (v a : ℤ)) (fun a => (c.box i).g (v a) • u) 0)
+  Invariant2 (restrictTo I) ((k : ℝ≥0)⁻¹ • fiberInterpInt p (fun a => (v a : ℤ)) (fun a => (c.box i).g (v a) • u) 0) ∧
+    RationalPairAbove L c I (δ + 2) ((k : ℝ≥0)⁻¹ • fiberInterpInt p (fun a => (v a : ℤ)) (fun a => (c.box i).g (v a) • u) 0)
 
 def ChainShiftAndLowerBounds : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {n : ℕ}
     {l θ R : ℝ≥0}
   {t J m η δ e : ℝ} {D : WeightedSupportSystem W} (L : OrderedLevels D η l) {q : ℕ → ℕ} [∀ i, NeZero (q i)]
   (c : ImportedChain n q) {I : Finset CoordSlot}
-  {u : W.M.F}, CutParameters p n l θ R t J → PrimeCoordinates.Orthogonal2 p η l →
+  {u : W.M.F}, CutParameters p n l θ R t J → PrimeCoordinates.WindowParams p η l →
       (∀ i < n, (q (i + 1) : ℝ) * J ^ 45 ≤ q i) →
   (∀ i, 2 ≤ q i) → (∀ i < n, c.name i ∈ I) → c.name n ∉ I → Invariant2 (restrictTo I) u → RationalPairAbove L c I δ u →
   (∀ k : Fin n, dist ((c.box k).g p • u) u ≤ e) → m * J ^ 5 ≤ q n → (n : ℝ) ≤ J →

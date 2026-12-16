@@ -1,7 +1,7 @@
 /- Reading edition
-Studies bounded filtrations under box sums, discretization, and truncation, then uses
-integral formulas and convergence to bound Gram pairings with indicators of filtration
-steps.
+Proves IsBoundedBy stability under ⊞₂, discretize, and truncate2, the integral
+formula for pairing2 x (indicator2 S), and a dist bound on step integrals when mass2
+L = 1. Via tendsto_truncate, proves two general step-indicator pairing bounds.
 -/
 
 module
@@ -39,11 +39,11 @@ theorem truncate2 (A : ℝ≥0) (x : Filtration2 L) : IsBoundedBy (x.truncate2 A
 
 theorem box_same_radius (hx : IsBoundedBy x R) (hy : IsBoundedBy y R) : IsBoundedBy (x ⊞₂ y) (2 * R) := by
   refine ⟨?_, fun c hc => ?_⟩
-  · rw [box_step_eq_iSup_int, eq_top_iff]
+  · rw [box_step_eq_iInf_iSup_inf, eq_top_iff]
     refine le_iInf₂ fun c' hc' => le_iSup_of_le (-R) ?_
     rw [hx.1, hy.step_eq_top_of_le_neg (by linarith [mem_Iio.1 hc']), inf_idem]
   · obtain ⟨c', h₁, h₂⟩ := exists_between hc
-    rw [box_step_eq_iSup_int, eq_bot_iff]
+    rw [box_step_eq_iInf_iSup_inf, eq_bot_iff]
     refine iInf₂_le_of_le c' h₂ (iSup_le fun a => ?_)
     rcases lt_or_ge R a with h | h
     · rw [hx.2 a h, bot_inf_eq]
@@ -75,9 +75,9 @@ theorem finite_range_discretize (h : IsBoundedBy x R) {δ : ℝ} (hδ : 0 < δ) 
     exact .inl (h.2 _ (by linarith))
   exact .inr (.inr ⟨k, ⟨h₁, h₂⟩, rfl⟩)
 
-theorem inner_indicator_add_eq_step_sum (h : IsBoundedBy x R) (hR : 0 ≤ R) (S : L) :
+theorem inner_indicator_eq_integral_sub (h : IsBoundedBy x R) (hR : 0 ≤ R) (S : L) :
     pairing2 x (indicator2 S) = (∫ a in -R..R, val (x.step a ⊓ S)) - R * val S := by
-  simp only [inner_eq_integral_of_step_bounds hR h.1 h.2, degree_indicator, inner_indicator_indicator]
+  simp only [inner_eq_integral_of_step_bounds hR h.1 h.2, firstMoment_indicator, inner_indicator_indicator]
   ring
 
 end IsBoundedBy
@@ -94,7 +94,7 @@ theorem intervalIntegrable_val_step (x : Filtration2 L) (a b : ℝ) :
 
 theorem box_step_mono {x x' y y' : Filtration2 L} (hx : ∀ a, x.step a ≤ x'.step a) (hy : ∀ a, y.step a ≤ y'.step a) (c : ℝ) :
     (x ⊞₂ y).step c ≤ (x' ⊞₂ y').step c := by
-  rw [box_step_eq_iSup_int, box_step_eq_iSup_int]
+  rw [box_step_eq_iInf_iSup_inf, box_step_eq_iInf_iSup_inf]
   exact iInf₂_mono fun _ _ => iSup_mono fun a => inf_le_inf (hx _) (hy _)
 
 theorem integral_val_step_sub_le_dist {x y : Filtration2 L} {R : ℝ} (hm : mass2 L = 1) (hR : 0 ≤ R) (hx : IsBoundedBy x R)
@@ -102,13 +102,13 @@ theorem integral_val_step_sub_le_dist {x y : Filtration2 L} {R : ℝ} (hm : mass
   have h := inner_sub_le_norm_mul_dist (indicator2 (⊤ : L)) y x
   have hn : norm2 (indicator2 (⊤ : L)) = 1 := by
     rw [← sq_eq_sq₀ (normOf_nonneg _) zero_le_one, norm_indicator_sq, one_pow, ← hm, mass2]
-  rw [hn, one_mul, inner_comm _ y, inner_comm _ x, hx.inner_indicator_add_eq_step_sum hR, hy.inner_indicator_add_eq_step_sum hR] at h
+  rw [hn, one_mul, inner_comm _ y, inner_comm _ x, hx.inner_indicator_eq_integral_sub hR, hy.inner_indicator_eq_integral_sub hR] at h
   simp only [inf_top_eq] at h
   rw [intervalIntegral.integral_sub (intervalIntegrable_val_step y _ _) (intervalIntegrable_val_step x _ _)]
   linarith
 
 theorem tendsto_truncate (x : Filtration2 L) : Tendsto (fun n : ℕ => x.truncate2 n) atTop (𝓝 x) := by
-  have hsq : Tendsto (fun n : ℕ => ∫ a, (max (|a| - (n : ℝ≥0)) 0) ^ 2 ∂x.extendedGroupLaw) atTop (𝓝 (∫ _, (0 : ℝ) ∂x.extendedGroupLaw)) := by
+  have hsq : Tendsto (fun n : ℕ => ∫ a, (max (|a| - (n : ℝ≥0)) 0) ^ 2 ∂x.marginalMeasure) atTop (𝓝 (∫ _, (0 : ℝ) ∂x.marginalMeasure)) := by
     refine tendsto_integral_of_dominated_convergence (fun a => a ^ 2) (fun n => by fun_prop)
       (memLp_two_id2 x).integrable_sq (fun n => ae_of_all _ fun a => ?_) (ae_of_all _ fun a => ?_)
     · rw [Real.norm_eq_abs, abs_sq, ← sq_abs a]
@@ -146,7 +146,7 @@ theorem mul_val_step_le_gram_indicator (x : Filtration2 L) (a : ℝ) : a * val (
   have h₁ := integral_val_inf_endpoint_step y ha.1.le
   have h₂ : 0 ≤ ∫ c in a..n, val (y.step c ⊓ y.step a) :=
     intervalIntegral.integral_nonneg ha.2.le fun _ _ => val_nonneg _
-  rw [Function.comp, inner_comm, e, hy.inner_indicator_add_eq_step_sum n.cast_nonneg, ← intervalIntegral.integral_add_adjacent_intervals
+  rw [Function.comp, inner_comm, e, hy.inner_indicator_eq_integral_sub n.cast_nonneg, ← intervalIntegral.integral_add_adjacent_intervals
     (intervalIntegrable_val_step_inf y _ _ a) (intervalIntegrable_val_step_inf y _ a _)]
   linarith
 
@@ -166,7 +166,7 @@ theorem gram_top_sub_gram_step_le (x : Filtration2 L) (a : ℝ) :
   have h₃ : ∫ c in -(n : ℝ)..a, val (y.step c ⊓ ⊤) ≤ (a + n) * mass2 L := by
     simpa using intervalIntegral.integral_mono_on ha.1.le (intervalIntegrable_val_step_inf y ⊤ _ _)
       (intervalIntegrable_const (c := mass2 L)) fun _ _ => val_le_total _
-  rw [Function.comp, Pi.sub_apply, inner_comm, inner_comm _ y, e, hy.inner_indicator_add_eq_step_sum n.cast_nonneg, hy.inner_indicator_add_eq_step_sum n.cast_nonneg,
+  rw [Function.comp, Pi.sub_apply, inner_comm, inner_comm _ y, e, hy.inner_indicator_eq_integral_sub n.cast_nonneg, hy.inner_indicator_eq_integral_sub n.cast_nonneg,
     ← intervalIntegral.integral_add_adjacent_intervals
       (intervalIntegrable_val_step_inf y ⊤ _ a) (intervalIntegrable_val_step_inf y ⊤ a _),
     ← intervalIntegral.integral_add_adjacent_intervals

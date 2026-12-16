@@ -1,6 +1,6 @@
 /- Reading edition
-Proves that the valuation pairing lower bound holds eventually for all sufficiently large
-threshold parameters in a degree-theory context.
+Choose C₀ satisfying the section degree defect bound. A global estimate on total local
+defects and a local pairing estimate give the valuation pairing lower bound for C ≥ C₀ + 96.
 -/
 
 module
@@ -24,7 +24,7 @@ theorem eventually_valuationPairingLowerBound : ∀ᶠ C in atTop, d.ValuationPa
   filter_upwards [eventually_ge_atTop (C₀ + 96)] with C hC k E h₀
   exact ⟨EvaluationDefects.totalLocalDefect E, EvaluationDefects.total_local_defect_nonneg E,
       EvaluationDefects.sum_defect_log_le_global_bound d E hC₀ hC h₀,
-    fun u ℓ z' R' hu hoff fin hz => EvaluationDefects.generic_fiber_pairing_lower_bound d E ℓ h₀ hu hoff fin hz⟩
+    fun u ℓ z' R' hu hoff fin hz => EvaluationDefects.local_eval_pairing_lower_bound d E ℓ h₀ hu hoff fin hz⟩
 
 end DegreeTheory
 end AuxiliaryTheory

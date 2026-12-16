@@ -1,7 +1,7 @@
 /- Reading edition
-Shows high-weight derivative operators kill truncated polynomials and identifies images of
-support-restricted subspaces with annihilators, combining these to build a projection onto
-the truncated dual compatible with multiplication by product polynomials.
+Under CharP K p, Infinite K, IsWittCharacterSequence p c, and N ≤ p, uses weight ≥ N
+derivative vanishing to map linearly to TruncatedDual, sending support subspaces to
+truncatedAnnihilator and integerCharacterPolynomial products to translateWitt comap.
 -/
 
 module
@@ -41,7 +41,7 @@ variable {A : Type} [CommRing A] [Algebra K A] {T : CoordPolynomial A dep} {ν :
 
 theorem map_restrictSupport_eq_annihilator (h : IsWittExponential p T) (hν : ∀ l i, ν l i ∈ coeffSpan p K T (Pi.single l (p ^ i)))
     (hT : weightedCoeffBound p K ν T) (ε : A →ₗ[K] TruncatedDual p dep K N) (hε : ∀ I, ε (T.coeff I) =
-        conjugationEndomorphism p K N I) (S : (ι → ℕ) → Prop) :
+        coeffFunctional p K N I) (S : (ι → ℕ) → Prop) :
     (restrictSupport K {a : WittMultiIndex dep | S (reversedSlotDegree p a)}).map (ε.comp (gen dep K ν).toLinearMap) =
       truncatedAnnihilator p dep K N (restrictSupport K {a : WittMultiIndex dep | ¬ S (slotDegree p a)}) := by
   rw [annihilator_restrictSupport_eq_span]
@@ -62,12 +62,12 @@ theorem map_restrictSupport_eq_annihilator (h : IsWittExponential p T) (hν : �
 end image
 
 variable (p K N) in
-def is_trivial_scaling : Module.End K (truncatedSpace p dep K N) →ₗ[K] TruncatedDual p dep K N :=
-    LinearMap.llcomp K _ _ _ (conjugationEndomorphism p K N 0)
+def unitFunctional : Module.End K (truncatedSpace p dep K N) →ₗ[K] TruncatedDual p dep K N :=
+    LinearMap.llcomp K _ _ _ (coeffFunctional p K N 0)
 
 omit [Fact p.Prime] [Fintype ι] [DecidableEq ι] in
 theorem unitFunctional_mul (u u' : Module.End K (truncatedSpace p dep K N)) :
-    is_trivial_scaling p K N (u * u') = u'.dualMap (is_trivial_scaling p K N u) := rfl
+    unitFunctional p K N (u * u') = u'.dualMap (unitFunctional p K N u) := rfl
 
 theorem exists_truncation_map_annihilator [CharP K p] [Infinite K] {c : ℕ → ℕ} (hc : IsWittCharacterSequence p c) (hN : N ≤ p) :
     ∃ π : CoordPolynomial K dep →ₗ[K] TruncatedDual p dep K N,
@@ -77,7 +77,7 @@ theorem exists_truncation_map_annihilator [CharP K p] [Infinite K] {c : ℕ → 
         (B.map (LinearMap.mulLeft K (integerCharacterPolynomial p dep c K z))).map π =
           truncatedAnnihilator p dep K N (M.comap (translateWitt dep K (integerWittPoint p K z)).toLinearMap) := by
   obtain ⟨t, ht, hTruncation, hOperatorSpec⟩ := exists_truncated_operator_family (p := p) (dep := dep) (K := K) N
-  obtain ⟨A, _, _, f, T, hf, hT, hRealization, hVal⟩ := ht.exists_universal_realization
+  obtain ⟨A, _, _, f, T, hf, hT, hRealization, hVal⟩ := ht.exists_exponential_realization
   have hp : (p : A) = 0 := by rw [← map_natCast (algebraMap K A), CharP.cast_eq_zero, map_zero]
   have hp1 : 1 ≤ p := (Fact.out : p.Prime).pos
   have hCoeffZero : ∀ I l i, dep l ≤ i → p ^ i ≤ slotDegree p I l → T.coeff I = 0 := fun I l i hi h => by
@@ -87,13 +87,13 @@ theorem exists_truncation_map_annihilator [CharP K p] [Infinite K] {c : ℕ → 
     rw [hTruncation]
     exact deriv_eq_zero_of_weight_ge (hN.trans (prime_le_indexWeight_of_overflow ((Nat.pow_le_pow_right hp1 hi).trans h))) Q
   have hM : ∀ l, dep l ≤ Finset.univ.sup dep := fun l => Finset.le_sup (Finset.mem_univ l)
-  obtain ⟨ν, hν, -, hNuSpec⟩ := hT.exists_restricted_action hc K (Finset.univ.sup dep) fun I l => hCoeffZero I l _ (hM l)
+  obtain ⟨ν, hν, -, hNuSpec⟩ := hT.exists_character_factorization hc K (Finset.univ.sup dep) fun I l => hCoeffZero I l _ (hM l)
   have hNuZero : ∀ l i, dep l ≤ i → ν l i = 0 := fun l i hi => by
     refine (Submodule.span_eq_bot.2 ?_).le (hν l i)
     rintro _ ⟨I, hI, rfl⟩
     exact hCoeffZero I l i hi (by rw [hI, Pi.single_eq_same])
-  have hgr : weightedCoeffBound p K ν T := hNuSpec ▸ weightedCoeffBound_prod_branchSelector hp hNuZero _
-  have hε : ∀ I, ((is_trivial_scaling p K N).comp f.toLinearMap) (T.coeff I) = conjugationEndomorphism p K N I := fun I => by
+  have hgr : weightedCoeffBound p K ν T := hNuSpec ▸ weightedCoeffBound_prod_wittCharacterFactor hp hNuZero _
+  have hε : ∀ I, ((unitFunctional p K N).comp f.toLinearMap) (T.coeff I) = coeffFunctional p K N I := fun I => by
     refine LinearMap.ext fun Q => ?_
     rw [LinearMap.comp_apply, AlgHom.toLinearMap_apply, hRealization, coeffFunctional_apply, ← constant_coeff_diff (p :=
         p), ← hTruncation]

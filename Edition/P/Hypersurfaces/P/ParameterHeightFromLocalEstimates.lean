@@ -21,7 +21,7 @@ theorem log_height_bound_of_local_estimates : DiagonalAbsoluteValueBounds → Di
   obtain ⟨s₂, h₂⟩ := energy_bound_with_five_level_tower J fun j => (n0 j).2.1
   obtain ⟨s₃, h₃⟩ := energy_bound_with_five_level_tower (fun q : Fin c × Fin p => u q.1 q.2) fun q => (n0 q.1).2.2 q.2
   obtain ⟨s₄, h₄⟩ := energy_bound_with_five_level_tower (fun _ : Unit => ((N * b.factorial : ℕ) : K)) fun _ => Nat.cast_ne_zero.2 M0.ne'
-  have k := logHeight_le_sum (fun i => f * one2 τ i) (fun i => mul_ne_zero hIsometryId (consOne_ne_zero t0 i)) _ _ (s₁ ∪ s₂ ∪ s₃ ∪ s₄)
+  have k := exists_height_add_err_bound (fun i => f * one2 τ i) (fun i => mul_ne_zero hIsometryId (consOne_ne_zero t0 i)) _ _ (s₁ ∪ s₂ ∪ s₃ ∪ s₄)
     (fun w q => h₁ w fun e => q (by simp [e])) ha ha'
   have e : logHeight (fun i => f * one2 τ i) = logHeight (one2 τ) := by
     rw [logHeight_eq_log_mulHeight, logHeight_eq_log_mulHeight, ← mulHeight_smul_eq_mulHeight (one2 τ) hIsometryId]

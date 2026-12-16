@@ -7,7 +7,7 @@ import P.NumberFields.S.StageFrameInvarianceCriteriaPart2
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.CMFieldProperties2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels
     AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate AuxiliaryTheory.CoordinateModels.WittPolynomials
     ArithmeticCore.E.UniformDimensionBounds ArithmeticCore.NumberFields
 
@@ -21,7 +21,7 @@ private theorem eval_comp_of_map_sup_inf {L L' α : Type} [Lattice L] [Lattice L
 
 theorem identity_frame_invariance (h : WittShearFrameLaws) : IdentityFrameInvariance := by
   intro p _ _ W n ζ ξ κ l ι _ _ dep E E' σ x hc hE hEAux
-  obtain ⟨g, hg⟩ := PrimeCoordinates.DigitPartitions.exists_renaming_of_fiberCount_eq hE hEAux
+  obtain ⟨g, hg⟩ := PrimeCoordinates.DigitPartitions.exists_renaming_of_uniform hE hEAux
   have hRenameE2 : (fun α => rename2 g (E α)) = E' :=
     funext fun α => funext fun ω => congrFun (congrFun hg ω) α
   have atom : ∀ a : G.StageDatum dep (ι → ResidueClosureWittVectors p), stageSubmodule2 ξ E' (identityFrameRows dep) σ a =

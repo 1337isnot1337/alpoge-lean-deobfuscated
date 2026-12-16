@@ -1,6 +1,6 @@
 /- Reading edition
-Defines tensors by summing weights over common fibers and proves valuation comparisons
-under coordinate factorization, quotient coarsening, and selective partition refinement.
+Defines fiberSumTensor, quotientValue, refineOn, and imageHalfSupportIntegral. Proves
+factorization and coarsening bounds (Nonempty P), kernel equality, and hull bounds.
 -/
 
 module
@@ -63,12 +63,12 @@ theorem fiber_sum_val_le_of_factorization {Q : Type} (F : TensorValuation Q) [No
       ((∀ x x', f' p' x = f' p' x') ∨ y p = y' p') := fun p' => by
     rcases h p' with hc | ⟨p, hp, hr⟩
     exacts [⟨Classical.arbitrary P, fun x x' _ => hc x x', .inl hc⟩, ⟨p, hr, .inr hp⟩]
-  choose π hGood2 hConstantOrAlternative using h'
+  choose π hFactors hConstOrPointEq using h'
   have merge : F.val (mkLabeled (fiberSumTensor w f') (y ∘ π)) ≤ F.val (mkLabeled (fiberSumTensor w f) y) := by
     rw [← F.push']
-    refine F.upper_companion (rat_restricts_of_fiber_relations w f (fun p (z : ∀ p', Z' p') x => ∀ p', π p' = p → z p' = f' p' x) ?_ fun z => ?_) y
+    refine F.val_le_of_ratRestricts (rat_restricts_of_fiber_relations w f (fun p (z : ∀ p', Z' p') x => ∀ p', π p' = p → z p' = f' p' x) ?_ fun z => ?_) y
     · rintro p z x x' hx hz p' rfl
-      exact (hz p' rfl).trans (hGood2 p' x x' hx)
+      exact (hz p' rfl).trans (hFactors p' x x' hx)
     · refine sum_congr rfl fun x _ => ite_eq_of_iff ⟨?_, fun hz p' => hz _ p' rfl⟩
       rintro hz p p' rfl
       exact hz p'
@@ -78,7 +78,7 @@ theorem fiber_sum_val_le_of_factorization {Q : Type} (F : TensorValuation Q) [No
   rw [sum_eq_zero, add_zero] at move
   · exact move.trans merge
   intro p' _
-  rcases hConstantOrAlternative p' with hc | hp
+  rcases hConstOrPointEq p' with hc | hp
   · have hcard : #(univ.image (f' p')) ≤ 1 := card_le_one.2 (by simpa using hc)
     rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hcard with h0 | h0 <;> simp [h0]
   · rw [Function.comp, hp, F.d_self, mul_zero]
@@ -138,18 +138,18 @@ theorem refine_on_insert (κ : P → Setoid Ω) (N : Finset P) (q : P) (σ : Set
   by_cases hq : p = q <;> by_cases hN : p ∈ N <;> simp_all [refineOn]
 
 omit [Fintype P] [DecidableEq P] in
-theorem half_support_restrict_eq_volume (y : P → EuclideanPlane) (S : Finset P) : (halfSupportIntegral fun v : S => y v) = imageHalfSupportIntegral y S := by
+theorem half_support_restrict_eq_image (y : P → EuclideanPlane) (S : Finset P) : (halfSupportIntegral fun v : S => y v) = imageHalfSupportIntegral y S := by
   rw [halfSupport_eq_halfPerimeter, imageHalfSupportIntegral, Set.image_eq_range]
   rfl
 
 omit [Fintype P] [DecidableEq P] [DecidableEq P'] in
-theorem volume_le_half_support_of_mem_hull {y : P → EuclideanPlane} {S : Finset P} {y' : P' → EuclideanPlane} (h : ∀ p ∈ S, y p ∈ convexHull ℝ (Set.range y')) :
+theorem image_half_support_le_of_mem_hull {y : P → EuclideanPlane} {S : Finset P} {y' : P' → EuclideanPlane} (h : ∀ p ∈ S, y p ∈ convexHull ℝ (Set.range y')) :
     imageHalfSupportIntegral y S ≤ halfSupportIntegral y' :=
-  half_support_restrict_eq_volume y S ▸ halfSupport_mono_hull _ _ fun p => h p p.2
+  half_support_restrict_eq_image y S ▸ halfSupport_mono_hull _ _ fun p => h p p.2
 
 omit [Fintype P] [DecidableEq P] [DecidableEq P'] in
-theorem half_support_le_volume_of_covered {y : P → EuclideanPlane} {S : Finset P} {y' : P' → EuclideanPlane} (h : ∀ i, ∃ p ∈ S, y p = y' i) : halfSupportIntegral y' ≤ imageHalfSupportIntegral y S :=
-  half_support_restrict_eq_volume y S ▸ halfSupport_mono_hull _ _ fun i =>
+theorem half_support_le_image_of_covered {y : P → EuclideanPlane} {S : Finset P} {y' : P' → EuclideanPlane} (h : ∀ i, ∃ p ∈ S, y p = y' i) : halfSupportIntegral y' ≤ imageHalfSupportIntegral y S :=
+  half_support_restrict_eq_image y S ▸ halfSupport_mono_hull _ _ fun i =>
     let ⟨p, hp, e⟩ := h i
     subset_convexHull ℝ _ ⟨⟨p, hp⟩, e⟩
 
@@ -175,6 +175,6 @@ theorem quotient_value_nonpos_of_single (y : P → EuclideanPlane) {κ : P → S
   have h1 : quotientValue G w y κ ≤ quotientValue G w (fun _ : Unit => y u) fun _ => κ u := quotient_value_le_of_factorization G w fun p => by
     by_cases hp : p = u
     exacts [.inr ⟨(), by rw [hp], by rw [hp]⟩, .inl (h p hp)]
-  exact h1.trans (G.preservesRelation2 _ _ fun _ _ => rfl).le
+  exact h1.trans (G.constLabel_zero _ _ fun _ _ => rfl).le
 
 end AuxiliaryTheory.PlanarValuation.SupportQuotientGeometry

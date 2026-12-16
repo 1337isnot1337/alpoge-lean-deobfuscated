@@ -15,18 +15,18 @@ open scoped Classical
 namespace UltraproductPointValuations
 
 theorem exists_mem_exact_pole (h : LargeDegreeDimensionAndApproximation) {K L : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field L] [Algebra K L] [hasGraphSizeBound K L]
-    (P : Place2 K L) {n : ℕ} (hn : 2 * genus2 K L ≤ n) : ∃ t ∈ combinedStageValue (n • point2 P), P.1 t = exp (n : ℤ) := by
+    (P : Place2 K L) {n : ℕ} (hn : 2 * genus2 K L ≤ n) : ∃ t ∈ riemannRochSpace (n • point2 P), P.1 t = exp (n : ℤ) := by
   have d : (n • point2 P).degree = n := by simp
   have b := (h K L).1 (n • point2 P) (by omega)
   have b' := (h K L).1 (n • point2 P - point2 P) (by rw [map_sub, Finsupp.degree_single]; omega)
   rw [map_sub, Finsupp.degree_single] at b'
-  obtain ⟨s, s1, s2⟩ := SetLike.not_le_iff_exists.1 fun c : combinedStageValue (n • point2 P) ≤ combinedStageValue (n • point2 P - point2 P) => by
+  obtain ⟨s, s1, s2⟩ := SetLike.not_le_iff_exists.1 fun c : riemannRochSpace (n • point2 P) ≤ riemannRochSpace (n • point2 P - point2 P) => by
     have a : divisorSpaceDimension _ ≤ divisorSpaceDimension _ := Submodule.finrank_mono c
     omega
   exact ⟨s, s1, by simpa using valuation_eq_of_mem_not_mem_sub_point s1 s2⟩
 
 theorem negPart_degree_le {K L : Type} [Field K] [IsAlgClosed K] [Field L] [Algebra K L] [hasGraphSizeBound K L] {P : Place2 K L} {n : ℕ}
-    {t : L} (h : t ∈ combinedStageValue (n • point2 P)) : (principalDivisorOfFunction K t)⁻.degree ≤ n := by
+    {t : L} (h : t ∈ riemannRochSpace (n • point2 P)) : (principalDivisorOfFunction K t)⁻.degree ≤ n := by
   rcases eq_or_ne t 0 with rfl | t0
   · simp [principal_divisor_zero]
   have a : (principalDivisorOfFunction K t)⁻ ≤ n • point2 P := sup_le (neg_le_iff_add_nonneg'.2 ((mem_riemann_roch_iff_effective t0).1 h))
@@ -103,7 +103,7 @@ theorem val_le_exp_iff_eventually (hl : IsUltraproductMap 𝒰 ℓ) {P : ∀ k, 
 variable [∀ k, IsAlgClosed (E k)] [∀ k, hasGraphSizeBound (E k) (L k)]
 
 theorem mem_core_of_single_pole_bound (hM : IsUltraproductSubfield 𝒰 E ℓ M) {P : ∀ k, Place2 (E k) (L k)} {n : ℕ} {w : ∀ k, L k}
-    (h : ∀ k, w k ∈ combinedStageValue (n • point2 (P k))) : ℓ w ∈ M := hM.bounded n w (.of_forall fun k => negPart_degree_le (h k))
+    (h : ∀ k, w k ∈ riemannRochSpace (n • point2 (P k))) : ℓ w ∈ M := hM.bounded n w (.of_forall fun k => negPart_degree_le (h k))
 
 theorem exists_refinement4 [∀ k, CharZero (E k)] [IsAlgClosed K] (h : LargeDegreeDimensionAndApproximation) (he : IsUltraproductMap 𝒰 e) (hl : IsUltraproductMap 𝒰 ℓ)
     (hc : ∀ w, algebraMap K Ω (e w) = ℓ fun k => algebraMap (E k) (L k) (w k)) {g : ℕ}

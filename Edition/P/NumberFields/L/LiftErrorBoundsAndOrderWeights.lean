@@ -12,7 +12,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 
@@ -107,8 +107,8 @@ theorem lift_transfer_of_inputs : representationTransferReduction := by
     rw [e1, NNReal.coe_inv]
     calc (k : ℝ)⁻¹ * A.D y ≤ (k : ℝ)⁻¹ * (k * D) := by gcongr
       _ = D := by field_simp
-  refine ⟨g • y₃, ⟨f₃.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hYThreeRho g, ?_⟩, ?_⟩
-  · change A.D (A.toEquivariantModel.modularAction g y₃) ≤ D
+  refine ⟨g • y₃, ⟨f₃.modularAction g, FiltrationApproximation.isIntegerStep_actOn hYThreeRho g, ?_⟩, ?_⟩
+  · change A.D (A.toEquivariantModel.actOn g y₃) ≤ D
     rw [A.D_modularAction g f₃]
     calc A.D y₃ ≤ (1 : ℝ≥0) * A.D ((k⁻¹ • y).truncate2 c) := D₃
       _ ≤ A.D (k⁻¹ • y) := by rw [NNReal.coe_one, one_mul]; exact A.D_truncate_le f1 c
@@ -136,17 +136,17 @@ theorem lift_transfer_of_inputs : representationTransferReduction := by
       refine (pl.clip a c cpos).trans ?_
       have := twice_G_div_rho_sub_one_le h hWeightSqLe
       rwa [hCDef8, NNReal.coe_natCast]
-    have d1 : dist (A.restrictValue P y₃) (A.restrictValue P ((k⁻¹ • y).truncate2 c)) ≤ 2 := by
+    have d1 : dist (A.reduceFiltration P y₃) (A.reduceFiltration P ((k⁻¹ • y).truncate2 c)) ≤ 2 := by
       refine ((A.lipschitz_reduce P).dist_le_mul _ _).trans ?_
       rw [NNReal.coe_one, one_mul]
       simpa only [one_smul] using d₃
-    have d2 : dist (A.restrictValue P ((k⁻¹ • y).truncate2 c)) ((L.S.point2 w a P E).truncate2 c) ≤ e := by
+    have d2 : dist (A.reduceFiltration P ((k⁻¹ • y).truncate2 c)) ((L.S.point2 w a P E).truncate2 c) ≤ e := by
       rw [A.reduce_truncate]
       refine ((Filtration2.lipschitz_truncate c).dist_le_mul _ _).trans ?_
       rw [NNReal.coe_one, one_mul]
       exact m1.2 E hE
-    linarith [dist_triangle (A.restrictValue P y₃) (A.restrictValue P ((k⁻¹ • y).truncate2 c)) (L.S.point2 w a P E),
-      dist_triangle (A.restrictValue P ((k⁻¹ • y).truncate2 c)) ((L.S.point2 w a P E).truncate2 c) (L.S.point2 w a P E)]
+    linarith [dist_triangle (A.reduceFiltration P y₃) (A.reduceFiltration P ((k⁻¹ • y).truncate2 c)) (L.S.point2 w a P E),
+      dist_triangle (A.reduceFiltration P ((k⁻¹ • y).truncate2 c)) ((L.S.point2 w a P E).truncate2 c) (L.S.point2 w a P E)]
   have hDistAtYThree := (hDistBound L.S P Z w a y₃ _ _ hP hYThreeEstimate).controlled_approx_of_same_point y₃ _ L.π (by rw [dist_self, zero_add])
     (by linarith)
   obtain ⟨E, hE⟩ := weightedColumnBlocks P hP
@@ -175,7 +175,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 
@@ -231,7 +231,7 @@ theorem topPath (hp : ModelPointGeometry) (L : LiftParameters A n) {𝒜 σ : Ty
   have hMetricAux := ((hp L.S P w E hP (hw P) hE.1).metric 0 0).2.1
   have h0 : weightDist L.S (0 : σ × Fin n → ℝ≥0) 0 = 0 := by simp [weightDist, product_le_sections]
   rw [h0, normOf_eq_zero] at hMetricAux
-  have hEvalZero : A.restrictValue P 0 = 0 := normOf_eq_zero.1 (by rw [LocalExpansionData.norm_reduce]; exact normOf_eq_zero.2 rfl)
+  have hEvalZero : A.reduceFiltration P 0 = 0 := normOf_eq_zero.1 (by rw [LocalExpansionData.norm_reduce]; exact normOf_eq_zero.2 rfl)
   rw [hMetricAux, hEvalZero, dist_self]
   simp
 
@@ -334,7 +334,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 
 variable {n : ℕ} {σ : Type}
 
@@ -354,16 +354,16 @@ private theorem sum_order_weight_mul (o : σ → ℕ) {α : σ} (ho : o α ≤ n
   split_ifs <;> simp
 
 private theorem order_weight_tail_eq_indicator (o : σ → ℕ) {α : σ} (ho : o α ≤ n) (l : ℕ) :
-    level2 (fun j : Fin n => orderIndicator o (α, j)) l = if l < o α then 1 else 0 := by
-  rw [level2, Finset.sum_congr rfl (g := fun i : Fin n =>
+    tailWeight (fun j : Fin n => orderIndicator o (α, j)) l = if l < o α then 1 else 0 := by
+  rw [tailWeight, Finset.sum_congr rfl (g := fun i : Fin n =>
       if (i : ℕ) + 1 = o α then (if l ≤ (i : ℕ) then (1 : ℝ≥0) else 0) else 0)
     fun i _ => by simp only [orderIndicator]; split_ifs <;> rfl,
     sum_succ_eq_indicator ho fun i => if l ≤ i then (1 : ℝ≥0) else 0]
   split_ifs <;> first | rfl | omega
 
 private theorem order_weight_mass (o : σ → ℕ) {α : σ} (ho : o α ≤ n) (κ : ℝ) :
-    EffectiveMixedShimuraModelForm.mass2 n κ (fun j : Fin n => orderIndicator o (α, j)) = o α * κ := by
-  rw [EffectiveMixedShimuraModelForm.mass2, Finset.sum_congr rfl fun i _ => mul_assoc _ _ _,
+    GrowthScaleModels.weightedLevelMass n κ (fun j : Fin n => orderIndicator o (α, j)) = o α * κ := by
+  rw [GrowthScaleModels.weightedLevelMass, Finset.sum_congr rfl fun i _ => mul_assoc _ _ _,
     sum_order_weight_mul o ho fun i => ((i : ℝ) + 1) * κ]
   split_ifs with h
   · rw [Nat.cast_sub h]

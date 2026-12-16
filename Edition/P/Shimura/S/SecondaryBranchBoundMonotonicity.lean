@@ -15,7 +15,7 @@ open PureShimura2 MixedShimura3.L MixedDatum Siegel2.F
 open MixedShimura2 (modular_uniform_below_budget FixesLowVectors)
 open MixedShimura2.N (subset_of_closed6)
 open PureShimuraBounds2 (isBoundedDatum ContainsSpecialLinear2)
-open PureShimuraBounds2.K (scaleOfGrowthBound o097893)
+open PureShimuraBounds2.K (scaleOfGrowthBound le_affineLineGrading_of_le)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {R R' : ℕ}
 theorem coefficient_bound_mono {K : Type} [CommRing K] {z : K} (h : PureShimuraBounds2.flagWeightsSatisfy R z) (l : R ≤ R') : PureShimuraBounds2.flagWeightsSatisfy R' z :=
@@ -63,27 +63,27 @@ theorem secondary_branch_of_bounded_inputs (a : OptimalSubvarietyInputs) (x₀ :
     ⟨γ, u, δ, d, v, level_function_mono w (M0.trans_le (hMLeR.trans (up _))) 𝔰.up⟩
   obtain ⟨Γ, hGammaCardLe, hΓ⟩ := (MixedShimura2.SymmetricOrbitExtensions.toValueContext2 a.G a.l a.b).exists_bounded_level_representatives (g := g) (r := r) M0 h2
   obtain ⟨T, hTCardLe, hT⟩ := PureShimuraBounds2.ThetaChartSetup.exists_finset_bounded_matrices B.D.n (𝔰.affineLineGrading (0 + 1))
-  obtain ⟨x₁, _, ex⟩ : ∃ x, PureShimuraBounds2.K.levelPowerOperator 𝔰 x 2 ∧ Fintype.card (Siegel2.LayeredIndex g M) = x := ⟨M ^ (g + g), ⟨o097893 𝔰 _ _⟩, by simp⟩
+  obtain ⟨x₁, _, ex⟩ : ∃ x, PureShimuraBounds2.K.levelPowerOperator 𝔰 x 2 ∧ Fintype.card (Siegel2.LayeredIndex g M) = x := ⟨M ^ (g + g), ⟨le_affineLineGrading_of_le 𝔰 _ _⟩, by simp⟩
   obtain ⟨x₂, _, hCardEqXTwo⟩ : ∃ x, PureShimuraBounds2.K.levelPowerOperator 𝔰 x 2 ∧ Fintype.card (MixedShimura2.UpperIndex r) = x := ⟨_, ⟨le_trans (by
-    rw [Fintype.card_option]; exact Nat.succ_le_succ ((Fintype.card_subtype_le _).trans (by simp))) (o097893 𝔰 (r * r + 1) _)⟩, rfl⟩
+    rw [Fintype.card_option]; exact Nat.succ_le_succ ((Fintype.card_subtype_le _).trans (by simp))) (le_affineLineGrading_of_le 𝔰 (r * r + 1) _)⟩, rfl⟩
   replace hGammaCardLe : Γ.card ≤ x₁.factorial * (4 * M) ^ (x₂ * x₁) := by rw [← ex, ← hCardEqXTwo, ← Fintype.card_prod]; exact hGammaCardLe
-  have hGammaCardBound : PureShimuraBounds2.K.levelPowerOperator 𝔰 Γ.card 9 := ⟨hGammaCardLe.trans (o097893 𝔰 _ _)⟩
-  have hTCardBound : PureShimuraBounds2.K.levelPowerOperator 𝔰 T.card 9 := ⟨hTCardLe.trans (o097893 𝔰 _ _)⟩
+  have hGammaCardBound : PureShimuraBounds2.K.levelPowerOperator 𝔰 Γ.card 9 := ⟨hGammaCardLe.trans (le_affineLineGrading_of_le 𝔰 _ _)⟩
+  have hTCardBound : PureShimuraBounds2.K.levelPowerOperator 𝔰 T.card 9 := ⟨hTCardLe.trans (le_affineLineGrading_of_le 𝔰 _ _)⟩
   have nu : Γ.card * T.card * Fintype.card (MixedShimura2.UpperIndex r → Siegel2.LayeredIndex g M) * 𝔰.affineLineGrading (20 + 1) * 3 ≤ PureShimuraBounds2.hxPolar Φ R := by
     rw [Fintype.card_fun (α := MixedShimura2.UpperIndex r), ex, hCardEqXTwo]
-    exact (o097893 𝔰 _ 99).trans_eq hScaleSpec
+    exact (le_affineLineGrading_of_le 𝔰 _ 99).trans_eq hScaleSpec
   have L := (l1 g r B).2
   have hCutEstimate := fun V (cut : GrowthBounds.IsCutOutByHomogeneousEquations (B.X r) (stateAt D.θ ((𝒮.C B.D).θ M)) Set.univ R V) S Q => exists_iterated_lift_of_card_bound (S := S) (Q := Q) (C := 𝔰.affineLineGrading (20 + 1))
     a x₀ trace_mul_neg l1 h3 hg D M0 (normExponent g M hLevelKappa r 𝔲 D h3 B _ _ _ hb).2 (fun p h =>
       (al g M hLevelKappa r 𝔲 D h3 B _ _ _ hb _ p ((L _ p).1 ((l1 g r B).1 𝔲 D.symm p h).1).1 le_sup_right).2) (quadratic_limit_of_bounded_defect g M hLevelKappa r 𝔲 D h3 B _ _ _ hb).2.2
     (ju g M hLevelKappa r 𝔲 D h3 B _ _ _ hb) red hΓ (T := T) (fun δ d => let ⟨t, u, _, w⟩ := r2 δ (roundedWeight_le_scaled x₀.lv _ (one_dvd 3) d)
       ⟨t, (hT t).2 u, by simpa using mul_mem d (inv_mem (roundedWeight_le_scaled x₀.lv _ h3 w)), w⟩) nu (cut.closure_subset2 subset_rfl)
-    (modular_image_inter_equations a x₀ trace_mul_neg l1 hAnalytic32 M0 h2 (a.b.hMLeB2 g r M _ _ hg) D bs hRConditions.1.2.2.1 cut (o097893 𝔰 _ _) (o097893 𝔰 _ _))
+    (modular_image_inter_equations a x₀ trace_mul_neg l1 hAnalytic32 M0 h2 (a.b.hMLeB2 g r M _ _ hg) D bs hRConditions.1.2.2.1 cut (le_affineLineGrading_of_le 𝔰 _ _) (le_affineLineGrading_of_le 𝔰 _ _))
   rw [← s1 20] at hCutEstimate
   refine ⟨fun e V e0 eisensteinSix cut k N F n1 hF => ?_, fun e V e0 eisensteinSix cut s hs k N F n1 hF => ?_⟩
   · have hV : Closed2 (B.X r) (coordForm (stateAt D.θ ((𝒮.C B.D).θ M))) V := cut.closure_subset2 subset_rfl
     have hInst3 := i eisensteinSix
-    refine hCutEstimate V cut _ _ (counting_curve_of_bounded_locus a l1 cn hLevelSix φ (layered_index_bound_mono hRConditions (up 20))) 0 e0 (o097893 𝔰 _ _) () k N N F (Nat.one_le_cast.2 n1) le_rfl
+    refine hCutEstimate V cut _ _ (counting_curve_of_bounded_locus a l1 cn hLevelSix φ (layered_index_bound_mono hRConditions (up 20))) 0 e0 (le_affineLineGrading_of_le 𝔰 _ _) () k N N F (Nat.one_le_cast.2 n1) le_rfl
       fun p m => ⟨(hF p m).1, (hF p m).2.1, fun z u γ i δ d => ?_⟩
     obtain ⟨v, -, n, v1, l, x, v2, v3, hScaleEq22⟩ := hF p m
     obtain ⟨hZMem, hZCondition, -⟩ := vertical_locus_preserves_hull_and_dim a l1 D.symm (subset_of_closed6 hV v) u
@@ -106,16 +106,16 @@ theorem secondary_branch_of_bounded_inputs (a : OptimalSubvarietyInputs) (x₀ :
   obtain ⟨D₂, e₁, q, d₂⟩ := pd B.D B.D _ (datum_bound_mono hBRCondition.1 (up 0)) (datum_bound_mono hBRCondition.1 (up 0))
   obtain ⟨E₂, e₂, q₂, d₃⟩ := pd B.E B.E _ (datum_bound_mono hBRCondition.2.2.1 (up 0)) (datum_bound_mono hBRCondition.2.2.1 (up 0))
   rw [s1] at d₂ d₃
-  obtain ⟨B₂, rfl, hContextSpec⟩ := projectiveNumerator.main_reduction (g + g) D₂ _ (o097893 𝔰 _ _) d₂
+  obtain ⟨B₂, rfl, hContextSpec⟩ := projectiveNumerator.main_reduction (g + g) D₂ _ (le_affineLineGrading_of_le 𝔰 _ _) d₂
   have hReductionComparison := upper_threshold_of_core_bounds (projectiveNumerator.red B.E _ (datum_bound_mono hBRCondition.2.2.1 (up 0))).1 (projectiveNumerator.red B.E _ (datum_bound_mono hBRCondition.2.2.1 ((up _).trans (s1 0).ge))).2.1
   rw [s1] at hContextSpec hReductionComparison
   rw [s1] at hReductionComparison
   obtain ⟨⟨a₁, hFirstBound, hFirstSpec⟩, a₂, hSecondBound, hSecondSpec⟩ := And.intro (LinearGroup.HeightBoundedSubspaces.integral_descent_of_height_bounds B.E _ (𝔰.exists_model_with_given_periods 0) (datum_size_of_datum_bound (datum_bound_mono hBRCondition.2.2.1 (up 0)))) (LinearGroup.HeightBoundedSubspaces.integral_descent_of_height_bounds E₂ _ d₃.1 (datum_size_of_datum_bound d₃))
   obtain ⟨c, hCBound, hLower⟩ := exists_controlled_paired_exponent 𝔰 q₂ x₀ hReductionComparison hFirstSpec hSecondSpec ⟨𝔰.up⟩ ⟨(hFirstBound.trans (s2 _)).trans 𝔰.up⟩ ⟨(hSecondBound.trans (s2 _)).trans 𝔰.up⟩
-  obtain ⟨n, hNBound, hNSpec⟩ := controlled_modular_pair_bound 𝔰 a l1 D.symm x₀ trace_mul_neg q hLower (slotDegree g r B B B₂ e₁ E₂ e₂ _ q q₂ (o097893 𝔰 _ _) (context_bound_mono hBRCondition (up _)) (context_bound_mono hBRCondition (up _)) hContextSpec
+  obtain ⟨n, hNBound, hNSpec⟩ := controlled_modular_pair_bound 𝔰 a l1 D.symm x₀ trace_mul_neg q hLower (slotDegree g r B B B₂ e₁ E₂ e₂ _ q q₂ (le_affineLineGrading_of_le 𝔰 _ _) (context_bound_mono hBRCondition (up _)) (context_bound_mono hBRCondition (up _)) hContextSpec
     (datum_bound_mono d₃ 𝔰.up)) hRConditions.1.2.2.2 hCBound ⟨(s1 _).le⟩ hAtSelf
   obtain ⟨γ₁, i₁, δ₁, d₁, r₁⟩ := red s hs
-  refine hCutEstimate V cut _ _ (counting_curve_of_paired_locus a l1 y₀ two hContextCondition hLevelSix φ (layered_index_bound_mono hRConditions (up 20)) q (context_bound_mono hContextSpec 𝔰.up)) n e0 (o097893 𝔰 _ _) ⟨_, r₁⟩ k ⌊N⌋₊ N F n1
+  refine hCutEstimate V cut _ _ (counting_curve_of_paired_locus a l1 y₀ two hContextCondition hLevelSix φ (layered_index_bound_mono hRConditions (up 20)) q (context_bound_mono hContextSpec 𝔰.up)) n e0 (le_affineLineGrading_of_le 𝔰 _ _) ⟨_, r₁⟩ k ⌊N⌋₊ N F n1
     (Nat.floor_le (by linarith)) fun p m => ⟨(hF p m).1, (hF p m).2.1, fun z u γ i δ d => ?_⟩
   obtain ⟨v, -, ⟨𝔮, n₁, v1, v2⟩, U, n₂, v3, hScaleEq22, hUCondition, v6, hVConclusion⟩ := hF p m
   exact (hNSpec _ s hs p (subset_of_closed6 hV v) ⟨𝔮, n₁, Nat.cast_le.2 (Nat.le_floor v1), v2⟩ ⟨U, n₂, v3, hScaleEq22, hUCondition, Nat.cast_le.2 (Nat.le_floor v6), hVConclusion⟩

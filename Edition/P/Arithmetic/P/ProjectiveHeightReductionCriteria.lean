@@ -39,6 +39,6 @@ def noEntireCurveSearchCriterion : Prop := ∀ (k : IntermediateField ℚ ℂ) [
 def noEntireCurveSearchReduction : Prop := ValuativeFormsOfConstantCurves → SearchHeights2.GeneralCaseTransfer → noEntireCurveSearchCriterion
 
 def LogarithmicHyperbolicReduction : Prop := SearchHeights2.GeneralCaseTransfer → SearchHeights2.HyperbolicGeneralCase → noEntireCurveSearchCriterion →
-  ∀ G, finiteFamilyBounds G → importedLogarithmicHyperbolicWith fun g => G (g + 1)
+  ∀ G, finiteFamilyBounds G → projectiveHyperbolicWith fun g => G (g + 1)
 
 end ArithmeticCore.ProjectiveHeights2

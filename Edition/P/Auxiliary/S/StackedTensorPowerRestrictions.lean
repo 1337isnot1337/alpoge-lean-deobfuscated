@@ -1,7 +1,7 @@
 /- Reading edition
-Defines stacked coefficient tensors obtained as zero-one restrictions of tensor powers,
-proves closure under word products, exponential coefficient bounds, and the existence of
-controlled approximations for these products.
+Defines isBinaryPowRestriction on StackedTensor, proving wordTensor closure, scaling,
+and compact Flat covers under HasSpreadGain. For wordTensor, gives exponential bounds
+from HasSequentialBound and ControlledApprox from congruence and valuation drop.
 -/
 
 module
@@ -21,7 +21,7 @@ abbrev StackedTensor (Input2 Wo : V → Type) (m ν : ℕ) : Type := (∀ s : Gr
 abbrev stackedPositions (y : V → EuclideanPlane) (m : ℕ) (s : GridBoundary V m) : EuclideanPlane := gridLabel y s.1
 
 def isBinaryPowRestriction (T : (∀ v, Input2 v × Wo v) → ℚ) (m R ν : ℕ) (a : StackedTensor Input2 Wo m ν) : Prop :=
-  ∃ u θ, (∀ b z, θ b z = 0 ∨ θ b z = 1) ∧ a = ((gridFamily T m R).scale2 ν).weightedContraction u θ
+  ∃ u θ, (∀ b z, θ b z = 0 ∨ θ b z = 1) ∧ a = ((gridFamily T m R).tensorPow ν).weightedContraction u θ
 
 variable {T : (∀ v, Input2 v × Wo v) → ℚ} {m R ν n : ℕ} {ι : Type}
 
@@ -41,33 +41,33 @@ theorem isBinaryPowRestriction.exists_nonzero_mul_degree {a : StackedTensor Inpu
     ∃ a' : StackedTensor Input2 Wo m (n * ν), isBinaryPowRestriction T m R _ a' ∧ a' ≠ 0 ∧
       ∀ (G : Flat) (p : GridBoundary V m → EuclideanPlane), G.val (mkLabeled a' p) = n * G.val (mkLabeled a p) := by
   have e : Equivalent (fun x => wordTensor (fun _ : Unit => a) (fun _ : Fin n => ()) fun s => flattenFinEquiv _ n ν (x s))
-      (scale2 n a) := Equivalent.of_equiv3 (fun _ => flattenFinEquiv _ n ν) fun _ => rfl
-  exact ⟨_, wordProduct_isBinaryPowRestriction (fun _ => h) _, e.2.upper_companion.ne_zero_of_ne_zero (tensorPow_ne_zero h0 n),
+      (tensorPow n a) := Equivalent.of_equiv3 (fun _ => flattenFinEquiv _ n ν) fun _ => rfl
+  exact ⟨_, wordProduct_isBinaryPowRestriction (fun _ => h) _, e.2.toRatRestricts.ne_zero_of_ne_zero (tensorPow_ne_zero h0 n),
     fun G p => by rw [G.congr e, G.pow]⟩
 
 theorem exists_finite_cover [Nonempty V] (h0 : T ≠ 0) (y : V → EuclideanPlane) {c s : ℝ} (hR : 0 < R)
     (hc : ∑ v, Real.log (Fintype.card (Wo v)) ≤ c + Real.log R) {K : Set Flat} (hK : IsCompact K)
     (hSpreadGain : ∀ G ∈ K, HasSpreadGain G T y c) (hs : ∀ G ∈ K, s < G.val (mkLabeled T y)) (m : ℕ) :
-    ∃ (r basePoint5 : ℕ), 0 < basePoint5 ∧ ∀ ν, basePoint5 ∣ ν → ∃ a : Fin r → StackedTensor Input2 Wo m ν, (∀ i, isBinaryPowRestriction T m R ν (a i) ∧ a i ≠ 0) ∧
+    ∃ (r nu0 : ℕ), 0 < nu0 ∧ ∀ ν, nu0 ∣ ν → ∃ a : Fin r → StackedTensor Input2 Wo m ν, (∀ i, isBinaryPowRestriction T m R ν (a i) ∧ a i ≠ 0) ∧
       ∀ G ∈ K, ∃ i, ν * (m + 1) ^ Fintype.card V * s ≤ G.val (mkLabeled (a i) (stackedPositions y m)) := by
   have one (G : K) : ∃ ν > 0, ∃ a : StackedTensor Input2 Wo m ν, isBinaryPowRestriction T m R ν a ∧ a ≠ 0 ∧
       ν * (m + 1) ^ Fintype.card V * s < G.1.val (mkLabeled a (stackedPositions y m)) := by
     have hε := sub_pos.2 (hs G G.2)
-    obtain ⟨ν, hν, u, θ, hθ, ha, hApprox⟩ := exists_binary_grid_eval_lower_bound G h0 y (hSpreadGain G G.2) hR hc m (half_pos hε)
-    refine ⟨ν, hν, _, ⟨u, θ, hθ, rfl⟩, ha, lt_of_lt_of_le ?_ hApprox⟩
+    obtain ⟨ν, hν, u, θ, hθ, ha, hEvalLower⟩ := exists_binary_grid_eval_lower_bound G h0 y (hSpreadGain G G.2) hR hc m (half_pos hε)
+    refine ⟨ν, hν, _, ⟨u, θ, hθ, rfl⟩, ha, lt_of_lt_of_le ?_ hEvalLower⟩
     have hB : (1 : ℝ) ≤ (m + 1) ^ Fintype.card V := one_le_pow₀ (by simp)
     rw [mul_assoc]
     exact mul_lt_mul_of_pos_left (by nlinarith) (by exact_mod_cast hν)
-  choose ν hν a hClosed4 ha hApprox using one
+  choose ν hν a hBinPow ha hValLower using one
   obtain ⟨t, ht⟩ := hK.elim_finite_subcover
     (fun G : K => {G' : Flat | ν G * (m + 1) ^ Fintype.card V * s < G'.val (mkLabeled (a G) (stackedPositions y m))})
-    (fun G => isOpen_lt continuous_const (Flat.continuous_val2 _)) fun G hG => Set.mem_iUnion.2 ⟨⟨G, hG⟩, hApprox _⟩
+    (fun G => isOpen_lt continuous_const (Flat.continuous_val2 _)) fun G hG => Set.mem_iUnion.2 ⟨⟨G, hG⟩, hValLower _⟩
   refine ⟨#t, ∏ G ∈ t, ν G, prod_pos fun G _ => hν G, fun ν' hν' => ?_⟩
   have pow (G : t) : ∃ a' : StackedTensor Input2 Wo m ν', (isBinaryPowRestriction T m R ν' a' ∧ a' ≠ 0) ∧ ∀ G' : Flat,
       ν G * (m + 1) ^ Fintype.card V * s < G'.val (mkLabeled (a G) (stackedPositions y m)) →
       ν' * (m + 1) ^ Fintype.card V * s ≤ G'.val (mkLabeled a' (stackedPositions y m)) := by
     obtain ⟨n, rfl⟩ := exists_eq_mul_left_of_dvd ((dvd_prod_of_mem ν G.2).trans hν')
-    obtain ⟨a', h1, h2, h3⟩ := (hClosed4 G).exists_nonzero_mul_degree (ha G) n
+    obtain ⟨a', h1, h2, h3⟩ := (hBinPow G).exists_nonzero_mul_degree (ha G) n
     refine ⟨a', ⟨h1, h2⟩, fun G' hG' => ?_⟩
     rw [h3, Nat.cast_mul, mul_assoc, mul_assoc, ← mul_assoc (ν G : ℝ)]
     exact mul_le_mul_of_nonneg_left hG'.le n.cast_nonneg
@@ -97,10 +97,10 @@ theorem exists_controlledApprox_wordProduct (F : Flat) (y : V → EuclideanPlane
   obtain ⟨A, h1, h2, h3, h4⟩ := hH (n * ν) u θ hθ
   have res : RatRestricts (fun z => A fun s => (flattenFinEquiv _ n ν).symm (z s)) A :=
     RatRestricts.sub' (fun _ => (flattenFinEquiv _ n ν).symm) fun _ => rfl
-  refine ⟨fun z => A fun s => (flattenFinEquiv _ n ν).symm (z s), fun z => h1 _, fun z => ?_, fun z => ?_, fun arg => ?_⟩
+  refine ⟨fun z => A fun s => (flattenFinEquiv _ n ν).symm (z s), fun z => h1 _, fun z => ?_, fun z => ?_, fun hNeZero => ?_⟩
   · exact (h2 _).trans_eq (by push_cast; ring_nf)
   · simpa only [← he, Equiv.apply_symm_apply] using h3 fun s => (flattenFinEquiv _ n ν).symm (z s)
-  · refine (F.upper_companion res _).trans ((h4 (res.ne_zero_of_ne_zero arg)).trans ?_)
+  · refine (F.val_le_of_ratRestricts res _).trans ((h4 (res.ne_zero_of_ne_zero hNeZero)).trans ?_)
     have := mul_le_mul_of_nonneg_left hε (by positivity : (0 : ℝ) ≤ (m + 1) ^ Fintype.card V)
     push_cast at this ⊢
     linarith

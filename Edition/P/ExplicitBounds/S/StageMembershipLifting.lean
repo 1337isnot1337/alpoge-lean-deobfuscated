@@ -1,7 +1,7 @@
 /- Reading edition
-Proves weight bound closure under convex combinations, membership of one, a degree budget
-inequality, and that stage members of the null family lift to the lowered system
-criterion.
+Under arithmeticHypotheses (0 < n, 0 < J, i < s, cardinalities, n, s ≤ k), uses
+nonnegative weight combinations, a degree budget, and exists_auxiliary_bezout_identity
+to bound liftedWeight and lift stage-i nullStage into stage i + 1 of extended null.
 -/
 
 import P.ExplicitBounds.W.WittRelationProductWeightControl
@@ -66,23 +66,23 @@ variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ}
 theorem stage_member_lifts (hn : 0 < n) (hι : Fintype.card ι ≤ k)
     (hκ : Fintype.card κ ≤ k) (hφ : Fintype.card φ ≤ k) (hnk : n ≤ k) (hs : s ≤ k)
     {degreeBound7 : ℕ} {J : ℝ} {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ}
-    {u : ℕ → φ → MvPolynomial ι ℤ} {g : ℕ → φ → ℕ} {τ : ι → ℝ} {γ : ℕ → ℝ} (hIndexJ : 0 < J)
+    {u : ℕ → φ → MvPolynomial ι ℤ} {g : ℕ → φ → ℕ} {τ : ι → ℝ} {γ : ℕ → ℝ} (hJPos : 0 < J)
     (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k degreeBound7 J z ρ u g τ γ) (p : ℕ) [Fact p.Prime] {i : ℕ} (hi : i <
         s)
     {P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n}
     (hP : P ∈ PrimeDefectBounds.nullStage p n k (relationFamily p n ρ) τ γ (liftPowers p n u g) i) :
-    weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ P ∈
+    weightedInverseTailSubst (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ P ∈
         weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (liftedWeight (s := s) n k τ) (roundedStageDegree n k γ i) ∧
       homogenizeToDegree (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ (roundedStageDegree n k γ i)
-          (weightedHomogenization (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n k τ P) ∈
+          (weightedInverseTailSubst (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n k τ P) ∈
         ArithmeticCore.null p (PrimeCoordinates.PrimeFieldClosure p) n (sizeBound k) (extendedRelationFamily (s := s) p n k τ ρ u)
           (targetExponent (s := s) n k τ u) (shiftedGamma k γ) (auxiliaryLiftPowers (s := s) p n g) (i + 1) := by
   have hk : 1 ≤ k := hn.trans_le hnk
   have hp : (p : ℝ) ^ (n - 1) ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero)
-  obtain ⟨hTauMem, gammaSize, evenPairIndex⟩ := parameters_of_certificate hφ hn hnk hIndexJ hC
+  obtain ⟨hTauMem, gammaSize, hSizeBudget⟩ := parameters_of_certificate hφ hn hnk hJPos hC
   have hτ : ∀ l, 0 ≤ τ l ∧ τ l ≤ 1 / 4 := fun l => ⟨(hTauMem l).1, (hC.1 l).2⟩
   have hρ : ∀ i, (ρ i).totalDegree ≤ k := fun i => (hC.2.1 i).1.1
-  have hEvenPairReal : 4 * (extendedDegreeBound n k : ℝ) + 2 * k ≤ sizeBound k := by exact_mod_cast evenPairIndex
+  have hSizeBudgetReal : 4 * (extendedDegreeBound n k : ℝ) + 2 * k ≤ sizeBound k := by exact_mod_cast hSizeBudget
   have hKNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg _
   have hDegNonneg : (0 : ℝ) ≤ extendedDegreeBound n k := Nat.cast_nonneg _
   have mul : ∀ {a b : ℕ} {F G : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : LiftedVar ι φ s => n},
@@ -96,7 +96,7 @@ theorem stage_member_lifts (hn : 0 < n) (hι : Fintype.card ι ≤ k)
     fun a d F hF => by
     have := homogenizeWitt_degree_bound (hn := hn) (k := k) (τ := τ) (N := p ^ (n - 1) * a) hF
     rwa [Nat.cast_mul, Nat.cast_pow, mul_div_cancel_left₀ _ hp] at this
-  set Φ := weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ
+  set Φ := weightedInverseTailSubst (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ
   have cof : ∀ A ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k,
       Φ A ∈ weightAtMost p _ _ (liftedWeight n k τ) ((n + 1) * k ^ 2 * k + n * k : ℕ) ∧
         Φ A ∈ weightAtMost p _ _ 1 (n * k) := fun A hA => by
@@ -207,7 +207,7 @@ theorem stage_member_lifts (hn : 0 < n) (hι : Fintype.card ι ≤ k)
       wittFrobeniusSubstitution p _ _ (X (auxVar ⟨i, hi⟩ f 0)) ^ g i f := by
     simp only [auxiliaryLiftPowers, factorVar, hi, ↓reduceDIte, map_X]
   rw [← hFrobPow] at hDecomp
-  have hb := extended_relation_coeff_power_bound hn hk τ ρ u p (Sum.inr ((⟨i, hi⟩, f), 1))
+  have hb := extended_relation_coeff_zero_pow_mem_relationSpace hn hk τ ρ u p (Sum.inr ((⟨i, hi⟩, f), 1))
   generalize homogenizeToDegree p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ (roundedStageDegree n k γ i) (Φ P) =
       T at hPMemZ hDegBound ⊢
   rw [← mul_one T, hDecomp, mul_add, mul_add, ← mul_assoc, mul_left_comm T, mul_left_comm T]

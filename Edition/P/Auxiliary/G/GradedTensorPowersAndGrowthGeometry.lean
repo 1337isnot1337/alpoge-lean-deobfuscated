@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes nonvanishing and valuation bounds for graded tensor powers and proves
-finiteness, convex containment, and half-support bounds for growth configurations.
+Shows nonzero tensors admit nonzero powers, products and binary contractions. Bounds
+the value of exposed powers from below and estimates the growth hull and support.
 -/
 
 module
@@ -14,14 +14,14 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.GradedTensorGrowth
 variable {B Z W V A Z' W' : Type} {X X' : V → Type}
 
-theorem tensorPow_ne_zero {T : StructuralData B Z W V X} (h0 : T ≠ 0) (n : ℕ) : T.scale2 n ≠ 0 := by
+theorem tensorPow_ne_zero {T : GradedTensor B Z W V X} (h0 : T ≠ 0) (n : ℕ) : T.tensorPow n ≠ 0 := by
   obtain ⟨z, hz⟩ := Function.ne_iff.1 h0
   obtain ⟨w, hw⟩ := Function.ne_iff.1 hz
   obtain ⟨x, hx⟩ := Function.ne_iff.1 hw
   intro h
   exact prod_ne_zero_iff.2 (fun _ _ => hx) (congrFun₃ h (fun b _ => z b) (fun b _ => w b) fun v _ => x v)
 
-theorem tensor_ne_zero {S : StructuralData B Z W V X} {T : StructuralData B Z' W' V X'} (hS : S ≠ 0) (hT : T ≠ 0) : S.tensor2 T ≠ 0 := by
+theorem tensor_ne_zero {S : GradedTensor B Z W V X} {T : GradedTensor B Z' W' V X'} (hS : S ≠ 0) (hT : T ≠ 0) : S.tensor2 T ≠ 0 := by
   obtain ⟨z, hz⟩ := Function.ne_iff.1 hS
   obtain ⟨w, hw⟩ := Function.ne_iff.1 hz
   obtain ⟨x, hx⟩ := Function.ne_iff.1 hw
@@ -33,7 +33,7 @@ theorem tensor_ne_zero {S : StructuralData B Z W V X} {T : StructuralData B Z' W
 
 variable [Fintype B] [DecidableEq B] [Fintype Z]
 
-theorem exists_binary_nonzero_specialization {T : StructuralData B Z W V X} (h0 : T ≠ 0) :
+theorem exists_binary_nonzero_specialization {T : GradedTensor B Z W V X} (h0 : T ≠ 0) :
     ∃ u θ, (∀ b z, θ b z = 0 ∨ θ b z = 1) ∧ T.weightedContraction u θ ≠ 0 := by
   classical
   obtain ⟨z, hz⟩ := Function.ne_iff.1 h0
@@ -41,7 +41,7 @@ theorem exists_binary_nonzero_specialization {T : StructuralData B Z W V X} (h0 
   refine ⟨fun b _ => w b, fun b z' => if z' = z b then 1 else 0, fun b z' => ?_, fun h => hw ?_⟩
   · by_cases e : z' = z b <;> simp [e]
   · funext x
-    simpa [StructuralData.weightedContraction, Fintype.prod_boole, ← funext_iff] using congrFun h x
+    simpa [GradedTensor.weightedContraction, Fintype.prod_boole, ← funext_iff] using congrFun h x
 
 def splitPowerCoordinates (X : V → Type) (Z W A : Type) (n : ℕ) : ∀ p, (Fin n → sumFamily X (fun _ : A => Z × W) p) →
     sumFamily (fun v => Fin n → X v) (fun _ : A => (Fin n → Z) × (Fin n → W)) p
@@ -50,11 +50,11 @@ def splitPowerCoordinates (X : V → Type) (Z W A : Type) (n : ℕ) : ∀ p, (Fi
 
 variable [Fintype W]
 
-theorem tensor_pow_node_expansion (T : StructuralData B Z W V X) (node : A → B) (n : ℕ) (x : ∀ p, Fin n →
+theorem tensor_pow_node_expansion (T : GradedTensor B Z W V X) (node : A → B) (n : ℕ) (x : ∀ p, Fin n →
     sumFamily X (fun _ : A => Z × W) p) :
-    scale2 n (T.exposeGrades node) x = (T.scale2 n).exposeGrades node fun p => splitPowerCoordinates X Z W A n p (x p) := by
+    tensorPow n (T.exposeGrades node) x = (T.tensorPow n).exposeGrades node fun p => splitPowerCoordinates X Z W A n p (x p) := by
   classical
-  simp only [scale2, StructuralData.exposeGrades]
+  simp only [tensorPow, GradedTensor.exposeGrades]
   rw [Fintype.prod_sum]
   refine Fintype.sum_equiv (Equiv.piComm _) _ _ fun z => ?_
   rw [Fintype.prod_sum]
@@ -67,12 +67,12 @@ theorem tensor_pow_node_expansion (T : StructuralData B Z W V X) (node : A → B
 
 variable [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] [Fintype A] [DecidableEq A]
 
-theorem mul_val_le_power_node_val (F : Flat) (T : StructuralData B Z W V X) (node : A → B) (n : ℕ) (y : V ⊕ A → EuclideanPlane) :
-    n * F.val (mkLabeled (T.exposeGrades node) y) ≤ F.val (mkLabeled ((T.scale2 n).exposeGrades node) y) :=
-  F.pow (T.exposeGrades node) y n ▸ F.upper_companion (RatRestricts.sub' (splitPowerCoordinates X Z W A n)
+theorem mul_val_le_power_node_val (F : Flat) (T : GradedTensor B Z W V X) (node : A → B) (n : ℕ) (y : V ⊕ A → EuclideanPlane) :
+    n * F.val (mkLabeled (T.exposeGrades node) y) ≤ F.val (mkLabeled ((T.tensorPow n).exposeGrades node) y) :=
+  F.pow (T.exposeGrades node) y n ▸ F.val_le_of_ratRestricts (RatRestricts.sub' (splitPowerCoordinates X Z W A n)
       (tensor_pow_node_expansion T node n)) y
 
-section ErrorParameters
+section GrowthDataGeometry
 variable {D : PlanarGrowthData B} {ε γ₀ : ℝ}
 
 omit [Fintype B] [DecidableEq B] in
@@ -84,12 +84,12 @@ theorem deformed_positions_finite (D : PlanarGrowthData B) (t : D.J → ℝ) (b 
 
 omit [Fintype B] in
 theorem node_positions_nonempty (hD : D.Good ε γ₀) (b : B) : (D.nodePoints b).Nonempty :=
-  let ⟨a, ha⟩ := hD.jet_block_map_eq_top b
+  let ⟨a, ha⟩ := hD.node_surjective b
   ⟨_, a, ha, rfl⟩
 
 omit [Fintype B] in
 theorem deformed_positions_nonempty (hD : D.Good ε γ₀) (hγ : 0 < γ₀) (t : D.J → ℝ) (b : B) : (D.interpolatedPoints t b).Nonempty := by
-  obtain ⟨a, ha⟩ := hD.jet_block_map_eq_top b
+  obtain ⟨a, ha⟩ := hD.node_surjective b
   rcases hc : D.indexOf a with _ | i
   · exact ⟨_, .inl ⟨a, ⟨ha, hc⟩, rfl⟩⟩
   obtain ⟨j, hj, -⟩ := exists_ne_zero_of_sum_ne_zero (hγ.trans_le (hD.hGammaLower i)).ne'
@@ -107,10 +107,10 @@ theorem deformed_positions_subset_hull (hD : D.Good ε γ₀) {t : D.J → ℝ} 
 omit [Fintype B] [DecidableEq B] in
 theorem admissible_hulls_of_finite_subsets {R : Set EuclideanPlane} {K S : B → Set EuclideanPlane} (hK :
     IsConvexBodyFamily R K) (hfin : ∀ b, (S b).Finite)
-    (hNonzero : ∀ b, (S b).Nonempty) (hS : ∀ b, S b ⊆ K b) :
+    (hNonempty : ∀ b, (S b).Nonempty) (hS : ∀ b, S b ⊆ K b) :
     IsConvexBodyFamily R (fun b => convexHull ℝ (S b)) ∧ ∀ b, convexHull ℝ (S b) ⊆ K b :=
   have hsub := fun b => convexHull_min (hS b) (hK b).2.2.1
-  ⟨fun b => ⟨(hNonzero b).convexHull, (hfin b).isCompact_convexHull ℝ, convex_convexHull ℝ _,
+  ⟨fun b => ⟨(hNonempty b).convexHull, (hfin b).isCompact_convexHull ℝ, convex_convexHull ℝ _,
     (hsub b).trans (hK b).2.2.2⟩, hsub⟩
 
 omit [Fintype B] [DecidableEq V] in
@@ -123,6 +123,6 @@ theorem extended_half_support_le (hD : D.Good ε γ₀) {y : V → EuclideanPlan
   · exact hR _ ⟨D.selectedPoint j, rfl, rfl⟩
   · exact convexHull_min (hR _) (convex_convexHull ℝ _) (hD.segment_endpoint_mem_region j)
 
-end ErrorParameters
+end GrowthDataGeometry
 
 end AuxiliaryTheory.PlanarValuation.GradedTensorGrowth

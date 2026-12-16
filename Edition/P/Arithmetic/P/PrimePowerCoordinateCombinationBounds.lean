@@ -9,7 +9,7 @@ import P.Auxiliary.M.ModularEquidistributionAndCouplings
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.CoordinateCombination
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.EffectiveMixedShimuraModelForm.ClassWordReduction AuxiliaryTheory.EffectiveMixedShimuraModelForm.ModularEquidistribution ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.GrowthScaleModels.ClassWordReduction AuxiliaryTheory.GrowthScaleModels.ModularEquidistribution ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
 
 theorem nondegenerate_update_unimodular {p : ℕ} [Fact p.Prime] [NeZero p] {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ]
     {E : σ → SampleDomain → ZMod (p ^ n)} (hE : Uniform2 fun ω α => E α ω) {α γ : σ} (hNonzero : α ≠ γ) {b : ZMod (p ^ n)}
@@ -40,7 +40,7 @@ theorem coordinate_combination_bounds : PrimePowerCombinationApproximation := by
       Function.update E α (fun ω => E α ω + ((N v : ℤ) : ZMod (p ^ n)) * E γ ω) δ ω := fun v => by
     simpa only [one_mul] using nondegenerate_update_unimodular hE hNonzero isUnit_one ((N v : ℤ) : ZMod (p ^ n))
   have hUs := nondegenerate_update_unimodular hE hNonzero isUnit ((s₁ : ℤ) : ZMod (p ^ n))
-  have hBound := frame_norm_eq_of_nondegenerate hζ hUs hE a
+  have hBound := norm_eq_of_uniform hζ hUs hE a
   set z : Fin k → W.M.F := fun v =>
     ζ (Function.update E α fun ω => E α ω + ((N v : ℤ) : ZMod (p ^ n)) * E γ ω) a with hz
   set s := residueProjectivePoint (((s₁ : ℤ) : ZMod p) / ((s₂ : ℤ) : ZMod p)) with hs
@@ -48,7 +48,7 @@ theorem coordinate_combination_bounds : PrimePowerCombinationApproximation := by
   have hDistPair := dist_and_norm_charPGlued_le W.mass p hinj u z s
   have hDistSelf := dist_and_norm_charPGlued_le W.mass p hinj z z s
   have hNormH : MetricCone.norm2 h ≤ k * MetricCone.norm2 (ζ E a) := hDistSelf.2.trans_eq (by
-    rw [Finset.sum_congr rfl fun v _ => frame_norm_eq_of_nondegenerate hζ (hUpdate v) hE a, Finset.sum_const, Finset.card_fin,
+    rw [Finset.sum_congr rfl fun v _ => norm_eq_of_uniform hζ (hUpdate v) hE a, Finset.sum_const, Finset.card_fin,
       nsmul_eq_mul])
   have hsum : ∑ v, dist (u v) (z v) ≤ k * e₀ := by
     refine (Finset.sum_le_sum fun v _ => hu v).trans_eq ?_
@@ -57,7 +57,7 @@ theorem coordinate_combination_bounds : PrimePowerCombinationApproximation := by
     have t := dist_triangle x (perfectFieldFiltration (K := AlgebraicClosure (ZMod p)) p (fun v => residueProjectivePoint (((N v : ℤ) : ZMod p))) u s) h
     linarith [hDistPair.1]
   have pairing2 : k * MetricCone.norm2 (ζ E a) ^ 2 -
-      (mass2 n κ (fun j => a (α, j)) - mass2 n κ (fun j => a (γ, j)) + e) ≤
+      (weightedLevelMass n κ (fun j => a (α, j)) - weightedLevelMass n κ (fun j => a (γ, j)) + e) ≤
       MetricCone.pairing2 h (ζ (Function.update E α fun ω => ((s₂ : ℤ) : ZMod (p ^ n)) * E α ω + ((s₁ : ℤ) : ZMod (p ^ n)) * E γ ω) a) := by
     have := bound
     linarith

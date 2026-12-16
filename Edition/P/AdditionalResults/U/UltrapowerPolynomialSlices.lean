@@ -10,7 +10,7 @@ set_option maxSynthPendingDepth 3
 set_option linter.unusedSectionVars false
 
 namespace SupplementaryConditions.TraceForms
-open MvPolynomial E291425
+open MvPolynomial ArithmeticBackground
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
 noncomputable section
 

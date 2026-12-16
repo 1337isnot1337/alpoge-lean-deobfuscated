@@ -85,7 +85,7 @@ lemma exists_relation_for_sections (hL : SignedPolynomialCorrectness) {K : Type}
     (hpos : ∀ (i : ℕ) (hi : i < chains3.length), ∀ m ∈ chains3[i], a ≤ m ∧ m < B ∧ ζ m ≠ 0)
     (hcov : ∀ O : ValuationSubring K, (∀ c ∈ gen fun i : Fin a => ζ i, c ∈ O) →
       ∃ (i : ℕ) (hi : i < chains3.length), ∀ m ∈ chains3[i], (ζ m)⁻¹ ∈ O) :
-    ∀ ch ∈ chains3.sections, ∃ c : SearchProcedure2 × SearchProcedure2,
+    ∀ ch ∈ chains3.sections, ∃ c : SignedPolynomialCode × SignedPolynomialCode,
       (c.1.isNonzeroBelow a && c.2.usesAllowedVariables a ch && c.2.all fun m => m.2.any (a ≤ ·)) = true ∧
         toPolynomial4 (c.1.sub2 c.2) ∈ supported ℤ (Set.Iio B) ∧
           aeval ζ (toPolynomial4 (c.1.sub2 c.2)) = 0 := by
@@ -148,7 +148,7 @@ theorem polynomial_presentation_search : AtlasCertificateReduction := by
   obtain ⟨dyadicFactor, hCoeff, hExtend5⟩ := exists_encode_vars_bounded hL W (a + n + 1) [] fun i hi =>
     Or.inl (by simpa using mem_supported.1 hWs hi)
   choose D p hD hp hDXi hDCondition using hRatioBound
-  set fr : List (SearchProcedure2 × SearchProcedure2) :=
+  set fr : List (SignedPolynomialCode × SignedPolynomialCode) :=
     List.ofFn fun d : Fin L => (encodePoly hL (D (κ d)), encodePoly hL (p (κ d))) with hfr
   have hLength2 : fr.length = L := List.length_ofFn
   have hFrameEq3 : ∀ d : Fin fr.length, fr[d] = (encodePoly hL (D (κ d)), encodePoly hL (p (κ d))) :=
@@ -223,14 +223,14 @@ theorem polynomial_presentation_search : AtlasCertificateReduction := by
     exact hC _
   have hBoundApplied := exists_relation_for_sections hL a (a + n + 1 + fr.length) ζ chains3 (by omega) hMixedBounds2 hValuationClosure
   obtain ⟨vanishing_on_generated_subgroup, hGenSpec7, hGenAux3, hGenBound2⟩ := exists_list_matching
-    (fun (c : SearchProcedure2 × SearchProcedure2) (ch : List ℕ) =>
+    (fun (c : SignedPolynomialCode × SignedPolynomialCode) (ch : List ℕ) =>
       c.1.isNonzeroBelow a && c.2.usesAllowedVariables a ch && c.2.all fun m => m.2.any (a ≤ ·))
     (fun c => toPolynomial4 (c.1.sub2 c.2) ∈ supported ℤ (Set.Iio (a + n + 1 + fr.length)) ∧
       aeval ζ (toPolynomial4 (c.1.sub2 c.2)) = 0) chains3.sections hBoundApplied
-  have hQuerySpec2 : ∀ q ∈ FactorCertificate.constraints (dyadicFactor, fr, List.ofFn CC, vanishing_on_generated_subgroup, []),
+  have hQuerySpec2 : ∀ q ∈ FactorAtlasCertificate.constraints (dyadicFactor, fr, List.ofFn CC, vanishing_on_generated_subgroup, []),
       toPolynomial4 q ∈ supported ℤ (Set.Iio (a + n + 1 + fr.length)) ∧ aeval ζ (toPolynomial4 q) = 0 := by
     intro q hq
-    simp only [FactorCertificate.constraints, List.mem_append, List.mem_flatMap, List.mem_ofFn,
+    simp only [FactorAtlasCertificate.constraints, List.mem_append, List.mem_flatMap, List.mem_ofFn,
       List.mem_map] at hq
     rcases hq with ⟨hQueryMem, ⟨j, rfl⟩, hMem⟩ | ⟨c, hc, rfl⟩
     · obtain ⟨h1, h2⟩ := hIndexedSupport j q hMem
@@ -240,23 +240,23 @@ theorem polynomial_presentation_search : AtlasCertificateReduction := by
       omega
     · exact hGenBound2 c hc
   obtain ⟨cert2, hCertValid, hCertSpec⟩ := exists_list_zip_all_of_forall
-    (fun (cert : SearchProcedure2 × List SearchProcedure2) q => cert.1.isNonzeroBelow (a + n) &&
+    (fun (cert : SignedPolynomialCode × List SignedPolynomialCode) q => cert.1.isNonzeroBelow (a + n) &&
       ((cert.1.mul q).sub2
-        (SearchProcedure2.dotProduct2 cert.2 (FactorCertificate.equations (dyadicFactor, fr, [], [], []) (a + n)))).isZero2)
-    (FactorCertificate.constraints (dyadicFactor, fr, List.ofFn CC, vanishing_on_generated_subgroup, [])) fun q hq => by
+        (SignedPolynomialCode.dotProduct2 cert.2 (FactorAtlasCertificate.equations (dyadicFactor, fr, [], [], []) (a + n)))).isZero2)
+    (FactorAtlasCertificate.constraints (dyadicFactor, fr, List.ofFn CC, vanishing_on_generated_subgroup, [])) fun q hq => by
       obtain ⟨h1, h2⟩ := hQuerySpec2 q hq
       obtain ⟨cert, hc1, hc2⟩ := exists_ideal_membership_cert hL (a + n) ζ dyadicFactor fr hD' hp' hFrNonzero hEvalFactorZero hRelation28 hDvdOfZero
         q h1 h2
       exact ⟨cert, by simp [hc1, hc2]⟩
   refine ⟨(dyadicFactor, fr, List.ofFn CC, vanishing_on_generated_subgroup, cert2), hCoeff, ?_⟩
-  simp only [FactorCertificate.check, Bool.and_eq_true, beq_iff_eq]
+  simp only [FactorAtlasCertificate.check, Bool.and_eq_true, beq_iff_eq]
   refine ⟨⟨⟨⟨⟨⟨hExtend5, ?_⟩, ?_⟩, hGenSpec7⟩, hGenAux3⟩, hCertValid⟩, hCertSpec⟩
   · rw [List.all_eq_true]
     intro d hd
     obtain ⟨d, rfl⟩ := List.mem_ofFn.1 hd
     simp only [Bool.and_eq_true]
     refine ⟨?_, encode_poly_vars_check hL _ _ _ fun i hi => Or.inl (by simpa using mem_supported.1 (hp _) hi)⟩
-    simp only [SearchProcedure2.isNonzeroBelow, Bool.and_eq_true, Bool.not_eq_true']
+    simp only [SignedPolynomialCode.isNonzeroBelow, Bool.and_eq_true, Bool.not_eq_true']
     refine ⟨encode_poly_vars_check hL _ _ _ fun i hi => Or.inl (by simpa using mem_supported.1 (hD _) hi), ?_⟩
     have : ¬ (encodePoly hL (D (κ d))).isZero2 = true := by
       rw [is_zero_iff_polynomial_eq_zero2 hL, poly_val_encode_poly]

@@ -47,7 +47,7 @@ theorem distanceReduction_holds : upperLengthReduction := by
     rw [← inner_self]; exact hb
   have hI : A.isFiniteBasic ((k : ℝ≥0) • Filtration2.indicator2 T) := (ArithmeticModel.isFiniteBasic.indicator2 hT).smul _
   have hIR : LocalModels.IsIntegerStep ((k : ℝ≥0) • Filtration2.indicator2 T) R :=
-    ((EffectiveMixedShimuraModelForm.BoxAdditivity.isIntegerStep_indicator T).smul k).mono (by simpa using hk)
+    ((GrowthScaleModels.BoxAdditivity.isIntegerStep_indicator T).smul k).mono (by simpa using hk)
   have hEstimate13 := setup.exact.hEstimate13 A d q p hp
   have hind : IsAdmissibleZeta.localFiltrationValue d q p ((k : ℝ≥0) • Filtration2.indicator2 T) = -((k : ℝ) * IsAdmissibleZeta.constrainedValue d q p T) := by
     rw [hEstimate13.1 T (k : ℝ≥0), NNReal.coe_natCast]
@@ -61,7 +61,7 @@ theorem distanceReduction_holds : upperLengthReduction := by
   have hxp : IsAdmissibleZeta.localFiltrationValue d q p x = IsAdmissibleZeta.localFiltrationValue d q Λ x + Real.log q * ((A.pl q).b x Λ - (A.pl q).b x p) := by
     unfold IsAdmissibleZeta.localFiltrationValue; ring
   have e1 : norm2 (Filtration2.indicator2 T).center2 ≤ 1 := by
-    simpa using FourPointHeights.norm_truncation_le (EffectiveMixedShimuraModelForm.BoxAdditivity.isIntegerStep_indicator (M := A.M) T)
+    simpa using FourPointHeights.norm_truncation_le (GrowthScaleModels.BoxAdditivity.isIntegerStep_indicator (M := A.M) T)
   have hV : (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).center2 = x.center2 ⊞₂ (k : ℝ≥0) • (Filtration2.indicator2 T).center2 := by
     rw [← centered_add3, Filtration2.truncation_smul]
   have hNormSq13 : norm2 (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).center2 ^ 2 =

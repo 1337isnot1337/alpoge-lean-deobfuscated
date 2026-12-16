@@ -1,7 +1,7 @@
 /- Reading edition
-Develops reindexing of Witt coordinates, relations among weight-bounded submodules, and
-monotonicity of the weight and translated filtrations, then bounds weights of evaluations
-of polynomials at filtered Witt families.
+Reindexes Witt coordinates via mapCoordIndex for depPrime = dep ∘ φ and proves
+weight-submodule inclusions. Converts weightFiltration and vanishingFiltration to weight
+bounds when dep l ≤ n, and bounds HasWittDegreeBound evaluations when dep l ≤ m + 1.
 -/
 
 module
@@ -76,17 +76,17 @@ theorem exactWeight_implies_upper_bound (hQ : Q ∈ exactWeight p dep K ω γ) :
   mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hQ a ha).le
 
 theorem mem_weightAtLeast_of_exact (hQ : Q ∈ exactWeight p dep K ω γ) : Q ∈ weightAtLeast p dep K ω γ :=
-  mem_weightedDegGeOne.2 fun a ha => (mem_exactWeight_iff.1 hQ a ha).ge
+  mem_weightAtLeast_iff.2 fun a ha => (mem_exactWeight_iff.1 hQ a ha).ge
 
 theorem mem_weightAbove_of_atLeast (hQ : Q ∈ weightAtLeast p dep K ω γ) (hγ : γ' < γ) : Q ∈ weightAbove p dep K ω γ' :=
-  mem_weight_gt_iff.2 fun a ha => hγ.trans_le (mem_weightedDegGeOne.1 hQ a ha)
+  mem_weight_gt_iff.2 fun a ha => hγ.trans_le (mem_weightAtLeast_iff.1 hQ a ha)
 
 theorem mem_weightBelow_of_atMost (hQ : Q ∈ weightAtMost p dep K ω γ) (hγ : γ < γ') : Q ∈ weightBelow p dep K ω γ' :=
   mem_weight_lt_iff.2 fun a ha => (mem_weightAtMost_iff.1 hQ a ha).trans_lt hγ
 
 theorem mul_mem_weightAbove (hω : ∀ l, 0 ≤ ω l) (hQ : Q ∈ weightAbove p dep K ω γ) (R : CoordPolynomial K dep) :
     Q * R ∈ weightAbove p dep K ω γ := by
-  simpa using mul_mem_weight_gt_of_gt_ge hQ (mem_weightedDegGeOne.2 fun a _ => indexWeight_nonneg hω a : R ∈ weightAtLeast p dep K ω 0)
+  simpa using mul_mem_weight_gt_of_gt_ge hQ (mem_weightAtLeast_iff.2 fun a _ => indexWeight_nonneg hω a : R ∈ weightAtLeast p dep K ω 0)
 
 theorem mem_weightBelow_of_X_pow_mul {v : CoordIndex dep} {k : ℕ} (hQ : X v ^ k * Q ∈ weightBelow p dep K ω γ) :
     Q ∈ weightBelow p dep K ω (γ - k * (ω v.1.1 * coordWeight p v)) := by
@@ -98,7 +98,7 @@ theorem mem_weightBelow_of_X_pow_mul {v : CoordIndex dep} {k : ℕ} (hQ : X v ^ 
   rw [multiIndexWeight_add, multiIndexWeight_single] at this
   linarith
 
-theorem exists_X_pow_mul_of_support_le {σ : Type} {A : MvPolynomial σ K} {v : σ} {k : ℕ} (hA : ∀ a ∈ A.support, k ≤ a v) :
+theorem X_pow_dvd_of_le_support {σ : Type} {A : MvPolynomial σ K} {v : σ} {k : ℕ} (hA : ∀ a ∈ A.support, k ≤ a v) :
     X v ^ k ∣ A := by
   rw [A.as_sum, X_pow_eq_monomial]
   refine Finset.dvd_sum fun a ha => monomial_dvd_monomial.2 ⟨Or.inr ?_, one_dvd _⟩
@@ -143,7 +143,7 @@ theorem translate_mem_weightAtLeast_of_filtration (hn : ∀ l, dep l ≤ n) {y :
     ℕ} (hQ : Q ∈ (vanishingFiltration dep K n T y).F (-s)) :
     translateWitt dep K y Q ∈ weightAtLeast p dep K (indicatorWeight2 T) (s * p / (p : ℝ) ^ n) := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  refine mem_weightedDegGeOne.2 fun a ha => ?_
+  refine mem_weightAtLeast_iff.2 fun a ha => ?_
   have h1 : s ≤ Finsupp.weight (scaledCoordWeight p n T) a := WittAuxiliary.mem_negWeightFiltration_iff_order.1 hQ a ha
   have h2 : (s : ℝ) ≤ (Finsupp.weight (scaledCoordWeight p n T) a : ℕ) := by exact_mod_cast h1
   rw [div_le_iff₀ (by positivity), ← scaled_weight_eq_index_weight_mul hn]
@@ -156,7 +156,7 @@ theorem indexWeight_constantDepth (a : WittMultiIndex fun _ : κ => m + 1) :
   rw [indexWeight_eq_sum, Nat.cast_sum, Finset.sum_mul, Finset.sum_div]
   simp
 
-theorem ev_mem_degreeSubmodule (hn : ∀ l, dep l ≤ m + 1) {c : ℕ} {z : CoordinateFamily p κ (CoordPolynomial K dep)}
+theorem ev_mem_weightAtMost (hn : ∀ l, dep l ≤ m + 1) {c : ℕ} {z : CoordinateFamily p κ (CoordPolynomial K dep)}
     (hz : ∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration p dep K (m + 1) Finset.univ) c m (z l)) {A :
         CoordPolynomial K fun _ : κ => m + 1}
     (hA : A ∈ weightAtMost p _ K 1 γ) : ev K _ z A ∈ weightAtMost p dep K 1 (c * γ) := by

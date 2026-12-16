@@ -1,7 +1,7 @@
 /- Reading edition
-Identifies extended degree with a filtration defect, proves lower semicontinuity, and
-approximates finite degree projective filtrations by finite range filtrations without
-increasing degree.
+Verifies DegreeAxioms for negativeDegree at 0 to equate extendedDegree with
+integratedDefect, prove lower semicontinuity, and build finite-range approximations
+with finite-degree steps, nonincreasing in degree4 when extendedDegree is finite.
 -/
 
 module
@@ -50,16 +50,16 @@ theorem negativeDegree_satisfies_degree_axioms : Filtration2.DegreeAxioms (negat
     exact le_negativeDegree_iff.2 ⟨(le_negativeDegree_iff.1 (hx 0)).1, ApproximableFamily.energy_le_of_tendsto x y _ (tendsto_iff_dist_tendsto_zero.1 lim)
       fun i => (le_negativeDegree_iff.1 (hx i)).2⟩
 
-theorem supportFiltration_supports_score : Filtration2.IsSupportingFiltration (negativeDegree : ApproximableFamily Λ M → EReal) 0 := by
+theorem isSupportingFiltration_negativeDegree_zero : Filtration2.IsSupportingFiltration (negativeDegree : ApproximableFamily Λ M → EReal) 0 := by
   refine ⟨fun S => by simp [negativeDegree, EReal.coe_ennreal_nonneg], fun a => ?_⟩
   rw [Filtration2.zero_step]
   split_ifs <;> simp [negativeDegree, degree_top, degree_bot]
 
-theorem defect_eq_extendedDegree (ξ : ProjectiveFiltration Λ M) : Filtration2.sectionMassDefect negativeDegree 0 ξ = ξ.extendedDegree := by
-  simp [Filtration2.sectionMassDefect, ProjectiveFiltration.extendedDegree, negativeDegree, sub_eq_add_neg]
+theorem defect_eq_extendedDegree (ξ : ProjectiveFiltration Λ M) : Filtration2.integratedDefect negativeDegree 0 ξ = ξ.extendedDegree := by
+  simp [Filtration2.integratedDefect, ProjectiveFiltration.extendedDegree, negativeDegree, sub_eq_add_neg]
 
 theorem lowerSemicontinuous_extendedDegree : LowerSemicontinuous (ProjectiveFiltration.extendedDegree : ProjectiveFiltration Λ M → ℝ≥0∞) :=
-  funext (defect_eq_extendedDegree (Λ := Λ) (M := M)) ▸ supportFiltration_supports_score.lowerSemicontinuous_integratedDefect negativeDegree_satisfies_degree_axioms
+  funext (defect_eq_extendedDegree (Λ := Λ) (M := M)) ▸ isSupportingFiltration_negativeDegree_zero.lowerSemicontinuous_integratedDefect negativeDegree_satisfies_degree_axioms
 
 theorem step_degree_ne_top_of_finite_range {ξ : ProjectiveFiltration Λ M} (fin : (range ξ.step).Finite) (h : ξ.HasFiniteDegree2) (a : ℝ) : (ξ.step a).degree4 ≠ ∞ := by
   obtain ⟨b, hb, e⟩ := Filtration2.exists_lt_step_eq fin a
@@ -77,20 +77,20 @@ theorem extendedDegree_eq_ofReal_integral2 {ξ : ProjectiveFiltration Λ M} (fin
 
 theorem exists_finite_approx_degree_le {ξ : ProjectiveFiltration Λ M} (h : ξ.HasFiniteDegree2) {ε : ℝ} (hε : 0 < ε) : ∃ y : ProjectiveFiltration Λ M,
     (range y.step).Finite ∧ (∀ a, (y.step a).degree4 ≠ ∞) ∧ dist ξ y < ε ∧ y.degree4 ≤ ξ.degree4 := by
-  obtain ⟨y, fin, -, controlled_approx_of_same_point, le⟩ := supportFiltration_supports_score.exists_finite_steps_defect_le negativeDegree_satisfies_degree_axioms ξ hε
+  obtain ⟨y, fin, -, controlled_approx_of_same_point, le⟩ := isSupportingFiltration_negativeDegree_zero.exists_finite_steps_defect_le negativeDegree_satisfies_degree_axioms ξ hε
   rw [defect_eq_extendedDegree, defect_eq_extendedDegree] at le
   exact ⟨y, fin, step_degree_ne_top_of_finite_range fin (ne_top_of_le_ne_top h le), controlled_approx_of_same_point, ENNReal.toReal_mono h le⟩
 
-theorem exists_finite_range_approx_cost_le (ξ : ProjectiveFiltration Λ M) {ε : ℝ} (hε : 0 < ε) : ∃ y : ProjectiveFiltration Λ M,
+theorem exists_finite_range_approx (ξ : ProjectiveFiltration Λ M) {ε : ℝ} (hε : 0 < ε) : ∃ y : ProjectiveFiltration Λ M,
     (range y.step).Finite ∧ (∀ a, (y.step a).degree4 ≠ ∞) ∧ dist ξ y < ε := by
   have dense := Filtration2.dense_finite_valued (𝒟 := {x : ApproximableFamily Λ M | x.degree4 ≠ ∞}) (by simp [degree_top]) (by simp [degree_bot])
     (fun x hx y hy => ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨hx, hy⟩) (le_self_add.trans (ApproximableFamily.energy_sup_add_inf_le x y)))
     fun x δ hδ => by
-      obtain ⟨f, 𝔟, h, controlled_approx_of_same_point⟩ := x.2 _ (half_pos hδ)
+      obtain ⟨f, 𝔟, h, hPointwiseDist⟩ := x.2 _ (half_pos hδ)
       exact ⟨ApproximableFamily.gen Λ f 𝔟 h, ne_top_of_le_ne_top ENNReal.ofReal_ne_top (ApproximableFamily.energy_gen_le f 𝔟 h),
-        ((ApproximableFamily.dist_le_iff_forall x (ApproximableFamily.gen Λ f 𝔟 h) _).2 controlled_approx_of_same_point).trans_lt (half_lt_self hδ)⟩
-  obtain ⟨y, hy, controlled_approx_of_same_point⟩ := Metric.mem_closure_iff.1 (dense ξ) ε hε
-  exact ⟨y, hy.1, hy.2, controlled_approx_of_same_point⟩
+        ((ApproximableFamily.dist_le_iff_forall x (ApproximableFamily.gen Λ f 𝔟 h) _).2 hPointwiseDist).trans_lt (half_lt_self hδ)⟩
+  obtain ⟨y, hy, hDistLt⟩ := Metric.mem_closure_iff.1 (dense ξ) ε hε
+  exact ⟨y, hy.1, hy.2, hDistLt⟩
 
 end GrowthApproximation
 end LocalModels

@@ -44,8 +44,8 @@ theorem reducedFourVertexData_prod {s : Sc} {n b i : ℕ} (w : List (SquareMatri
   have t := K.P.eq_zero_of_zsmul_eq_zero (k := 2) (s.exists_model_with_given_periods (i + 6))
   rw [q]
   refine alg_bound_mono (bounded_mul6 (of_int_cast_abs_le ((c x y).trans ?_) (by omega)) (bounded_inv (of_int_cast_abs_le ?_ (by omega))) t) (s.intStep _ 4)
-  · exact_mod_cast K.o097893 s ((n * (b.factorial * (b + 1)) + 1) ^ w.length) (i + 6)
-  · exact (Nat.abs_cast _).trans_le (Int.ofNat_le.2 (K.o097893 s _ (i + 6)))
+  · exact_mod_cast K.le_affineLineGrading_of_le s ((n * (b.factorial * (b + 1)) + 1) ^ w.length) (i + 6)
+  · exact (Nat.abs_cast _).trans_le (Int.ofNat_le.2 (K.le_affineLineGrading_of_le s _ (i + 6)))
 
 theorem combine_coordinate_and_torsion_bounds (hCombined3 : LinearGroup.IntegralScalingHeightBound) (progression2 : Lattice3.BoundedWeightEigenbasis) (down2 : HolomorphicOrbitIdentity) {F : ℕ → ℕ} {S : Scheme2} (G : GroundRelation F) (ch : OrbitVanishingBound F) (hEqOn : DomainModelTransitionAndLift F S) (fieldInput2 : UnramifiedAndSplitPrimeBound F) (tor : ConditionalRationalTorsionBound F)
     (hTorsion10 : RepSubgroupConjAndIndex F) (exists_theta_specialSet : PrimeSimilitudeHeightBound F) (gatherAt : AdaptedPolynomialBasis F) : CentralizerOrbitVanishing (hxPolar F) S := by

@@ -74,26 +74,26 @@ private theorem eval₂_mem {σ K : Type} [Field K] [CharZero K] (L : Intermedia
   | add p q hp hq => rw [map_add]; exact add_mem hp hq
   | mul_X p i hp => rw [map_mul, eval₂Hom_X']; exact mul_mem hp (hWitness i)
 
-private theorem val_cons {R : Type} [CommRing R] (x : ℕ → R) (m : Bool × List ℕ) (p : SearchProcedure2) :
-    SearchProcedure2.val x (m :: p) = (if m.1 then -1 else 1) * (m.2.map x).prod + SearchProcedure2.val x p := by
-  simp [SearchProcedure2.val]
+private theorem val_cons {R : Type} [CommRing R] (x : ℕ → R) (m : Bool × List ℕ) (p : SignedPolynomialCode) :
+    SignedPolynomialCode.val x (m :: p) = (if m.1 then -1 else 1) * (m.2.map x).prod + SignedPolynomialCode.val x p := by
+  simp [SignedPolynomialCode.val]
 
-private theorem val_append {R : Type} [CommRing R] (x : ℕ → R) (p q : SearchProcedure2) :
-    SearchProcedure2.val x (p ++ q) = SearchProcedure2.val x p + SearchProcedure2.val x q := by
-  simp [SearchProcedure2.val]
+private theorem val_append {R : Type} [CommRing R] (x : ℕ → R) (p q : SignedPolynomialCode) :
+    SignedPolynomialCode.val x (p ++ q) = SignedPolynomialCode.val x p + SignedPolynomialCode.val x q := by
+  simp [SignedPolynomialCode.val]
 
-private theorem val_flat_map {R α : Type} [CommRing R] (x : ℕ → R) (l : List α) (f : α → SearchProcedure2) :
-    SearchProcedure2.val x (l.flatMap f) = (l.map fun a => SearchProcedure2.val x (f a)).sum := by
+private theorem val_flat_map {R α : Type} [CommRing R] (x : ℕ → R) (l : List α) (f : α → SignedPolynomialCode) :
+    SignedPolynomialCode.val x (l.flatMap f) = (l.map fun a => SignedPolynomialCode.val x (f a)).sum := by
   induction l with
-  | nil => simp [SearchProcedure2.val]
+  | nil => simp [SignedPolynomialCode.val]
   | cons a l ih => rw [List.flatMap_cons, val_append, ih, List.map_cons, List.sum_cons]
 
-private theorem valShift {R : Type} [CommRing R] (x : ℕ → R) (N k : ℕ) (p : SearchProcedure2)
+private theorem valShift {R : Type} [CommRing R] (x : ℕ → R) (N k : ℕ) (p : SignedPolynomialCode)
     (hp : ∀ m ∈ p, ∀ i ∈ m.2, i < N) :
-    SearchProcedure2.val x (p.map fun m => (m.1, m.2.filter (· < N) ++ List.replicate k N)) =
-      SearchProcedure2.val x p * x N ^ k := by
+    SignedPolynomialCode.val x (p.map fun m => (m.1, m.2.filter (· < N) ++ List.replicate k N)) =
+      SignedPolynomialCode.val x p * x N ^ k := by
   induction p with
-  | nil => simp [SearchProcedure2.val]
+  | nil => simp [SignedPolynomialCode.val]
   | cons m p ih =>
     rw [List.map_cons, val_cons, val_cons, ih fun m' hm' => hp m' (List.mem_cons_of_mem _ hm'),
       add_mul]
@@ -102,17 +102,17 @@ private theorem valShift {R : Type} [CommRing R] (x : ℕ → R) (N k : ℕ) (p 
     simp only [hf, List.map_append, List.prod_append, List.map_replicate, List.prod_replicate]
     ring
 
-private theorem val_monic_polynomial {R : Type} [CommRing R] (x : ℕ → R) (N : ℕ) (w : List SearchProcedure2)
+private theorem val_monic_polynomial {R : Type} [CommRing R] (x : ℕ → R) (N : ℕ) (w : List SignedPolynomialCode)
     (hw : ∀ p ∈ w, ∀ m ∈ p, ∀ i ∈ m.2, i < N) :
-    SearchProcedure2.val x (SearchProcedure2.monicPolynomial N w) =
-      x N ^ w.length + (w.zipIdx.map fun c => SearchProcedure2.val x c.1 * x N ^ c.2).sum := by
-  rw [SearchProcedure2.monicPolynomial, val_cons, val_flat_map]
+    SignedPolynomialCode.val x (SignedPolynomialCode.monicPolynomial N w) =
+      x N ^ w.length + (w.zipIdx.map fun c => SignedPolynomialCode.val x c.1 * x N ^ c.2).sum := by
+  rw [SignedPolynomialCode.monicPolynomial, val_cons, val_flat_map]
   simp only [Bool.false_eq_true, ↓reduceIte, one_mul, List.map_replicate, List.prod_replicate]
   congr 2
   refine List.map_congr_left fun c hc => ?_
   exact valShift x N c.2 c.1 (hw c.1 (List.fst_mem_of_mem_zipIdx hc))
 
-private theorem sum_zip_idx_map_range {M : Type} [AddCommMonoid M] (r : ℕ → SearchProcedure2) (F : SearchProcedure2 → ℕ → M)
+private theorem sum_zip_idx_map_range {M : Type} [AddCommMonoid M] (r : ℕ → SignedPolynomialCode) (F : SignedPolynomialCode → ℕ → M)
     (d : ℕ) : ((((List.range d).map r).zipIdx).map fun c => F c.1 c.2).sum =
       ∑ k ∈ Finset.range d, F (r k) k := by
   induction d with
@@ -234,7 +234,7 @@ theorem bounded_atlas_reduction_holds : BoundedAtlasReduction := by
     · exact hxEqT i
   have hRenameCoeff := fun k => (hAddLaws [] []).2.2.2.2.2.2 (rename φ (W.coeff k))
   choose r hr using hRenameCoeff
-  let procList : List SearchProcedure2 := (List.range W.natDegree).map r
+  let procList : List SignedPolynomialCode := (List.range W.natDegree).map r
   have hIdxLt : ∀ p ∈ procList, ∀ m ∈ p, ∀ i ∈ m.2, i < a + n := by
     intro p hp m hm i hi
     obtain ⟨k, -, rfl⟩ := List.mem_map.1 hp
@@ -246,12 +246,12 @@ theorem bounded_atlas_reduction_holds : BoundedAtlasReduction := by
     rcases v with v | v
     · exact v.elim
     · exact v.isLt
-  have hValEq : ∀ k, SearchProcedure2.val x (r k) = evaluationHom2 c T (W.coeff k) := by
+  have hValEq : ∀ k, SignedPolynomialCode.val x (r k) = evaluationHom2 c T (W.coeff k) := by
     intro k
     rw [(hAddLaws (r k) []).2.2.2.2.2.1 K x, (hr k).1, aeval_rename, hxφ]
     rfl
-  have hW : (SearchProcedure2.monicPolynomial (a + n) procList).val x = 0 := by
-    rw [val_monic_polynomial x (a + n) procList hIdxLt, sum_zip_idx_map_range r (fun p k => SearchProcedure2.val x p * x (a + n) ^ k)]
+  have hW : (SignedPolynomialCode.monicPolynomial (a + n) procList).val x = 0 := by
+    rw [val_monic_polynomial x (a + n) procList hIdxLt, sum_zip_idx_map_range r (fun p k => SignedPolynomialCode.val x p * x (a + n) ^ k)]
     simp only [procList, List.length_map, List.length_range, hValEq, hxLast]
     have h1 : evalCoeffPoly c T ϑ W = 0 := hRoot
     rw [evalCoeffPoly, Polynomial.eval₂_eq_sum_range, Finset.sum_range_succ, hWAux.coeff_natDegree,

@@ -6,7 +6,7 @@ dimensions of subspaces annihilated by these operators using a graded kernel.
 import P.PrimeSelection.G.GradedOperatorPolynomialFactors
 
 open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleModel ArithmeticCore.PrimeBounds.GradedOperators
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 respectsWeights coordinatesOverSlots)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 ProjectorGrading coordinatesOverSlots)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (WittMultiIndex CoordIndex CoordPolynomial dualIndexWeight indicatorWeight2)
 
 noncomputable section
@@ -244,7 +244,7 @@ private theorem kernel_eq_comap_bot :
     Z.kernel h = Sub.comapEnd (nuProduct Z (flattenFinEquiv dep) (exponentCutoff p h)) ⊥ := by
   rw [nu_product_perm Z level_order_perm_univ]; rfl
 
-private theorem kernel_graded : Z.G.weightedCoeffBound (Z.kernel h) := by
+private theorem kernel_graded : Z.G.respectsSubmodule (Z.kernel h) := by
   obtain ⟨δ, hδ⟩ := nu_product_shifts_grade Z (flattenFinEquiv dep) (exponentCutoff p h)
   rw [kernel_eq_comap_bot]
   exact Z.G.kernel_graded_of_intertwining (φ := fun i => i + δ) hδ
@@ -261,7 +261,7 @@ private theorem exponent_le_cutoff_of_weight_le {t : CoordIndex dep → ℕ} (ht
 private theorem dim_le_sum_kernel_components (F : Finset (CoordIndex dep → ℕ)) :
     (∀ t ∈ F, ∀ β, t β ≤ exponentCutoff p h β) → ∀ S : Z.N.Sub Unit, S ≤ Z.G.sub2 ↑F →
     (∀ t ∈ F, S.mapEnd ((flattenedGradedOperator Z h).coeff (Finsupp.equivFunOnFinite.symm t)) = ⊥) →
-    size2 S ≤ ∑ t ∈ F, size2 (Z.kernel h ⊓ Z.G.sub2 {t}) := by
+    relativeDimension S ≤ ∑ t ∈ F, relativeDimension (Z.kernel h ⊓ Z.G.sub2 {t}) := by
   classical
   refine Finset.induction_on_min_value (fun t => ∑ β, t β) F ?_ ?_
   · intro _ S hS _
@@ -269,9 +269,9 @@ private theorem dim_le_sum_kernel_components (F : Finset (CoordIndex dep → ℕ
     rw [hS, dim_bot, Finset.sum_empty]
   intro a s ha hsProp ih hMeasurable2 S hS hCoeffBot
   set x := (flattenedGradedOperator Z h).coeff (Finsupp.equivFunOnFinite.symm a)
-  have hInsertEq : Z.G.prob ↑(insert a s) = Z.G.π a + Z.G.prob ↑s := by
+  have hInsertEq : Z.G.setProj ↑(insert a s) = Z.G.π a + Z.G.setProj ↑s := by
     rw [Finset.coe_insert, Set.insert_eq, Z.G.setProj_union_of_disjoint (by simpa using ha), Z.G.setProj_singleton]
-  have hxs : x * Z.G.prob ↑s = 0 := by
+  have hxs : x * Z.G.setProj ↑s = 0 := by
     rw [set_proj_finset_eq_sum, Finset.mul_sum]
     refine Finset.sum_eq_zero fun u hu => ?_
     rw [coeff_proj_of_sum_le Z h (hMeasurable2 u (Finset.mem_insert_of_mem hu)) (hsProp u hu),
@@ -286,9 +286,9 @@ private theorem dim_le_sum_kernel_components (F : Finset (CoordIndex dep → ℕ
     funext β
     simp [Nat.add_sub_cancel' (hMeasurable2 a (Finset.mem_insert_self a s) β)]
   have hMulPi : nuProduct Z (flattenFinEquiv dep) (exponentCutoff p h) * Z.G.π a =
-      nuProduct Z (flattenFinEquiv dep) a * (x * Z.G.prob ↑(insert a s)) := by
+      nuProduct Z (flattenFinEquiv dep) a * (x * Z.G.setProj ↑(insert a s)) := by
     rw [hInsertEq, mul_add, hxs, add_zero, hxa, hsplit, mul_assoc]
-  have hfix : ∀ y ∈ S.1, ∀ i, (Z.G.prob ↑(insert a s)).1 (y i) = y i :=
+  have hfix : ∀ y ∈ S.1, ∀ i, (Z.G.setProj ↑(insert a s)).1 (y i) = y i :=
     fun y hy => (mem_sub_iff_set_proj_fixed Z.G).1 (hS hy)
   have hZeroOn : ∀ y ∈ S.1, ∀ i, x.1 (y i) = 0 := fun y hy i => by
     have hmem : (fun i => x.1 (y i)) ∈ (S.mapEnd x).1 := ⟨y, hy, rfl⟩
@@ -302,7 +302,7 @@ private theorem dim_le_sum_kernel_components (F : Finset (CoordIndex dep → ℕ
     funext i
     change (nuProduct Z (flattenFinEquiv dep) (exponentCutoff p h)).1 ((Z.G.π a).1 (y i)) = 0
     rw [← mul_apply3, hMulPi, mul_apply3, mul_apply3, hfix y hy i, hZeroOn y hy i, map_zero]
-  · rw [respectsWeights.sub2, Z.G.setProj_singleton]
+  · rw [ProjectorGrading.sub2, Z.G.setProj_singleton]
     exact (Sub.gc_mapEnd_comapEnd _).monotone_l le_top
   · rintro y ⟨hyS, hyk⟩
     rw [mem_sub_iff_set_proj_fixed]
@@ -310,7 +310,7 @@ private theorem dim_le_sum_kernel_components (F : Finset (CoordIndex dep → ℕ
     have h₁ := hfix y hyS i
     have h₂ : (Z.G.π a).1 (y i) = 0 := congrFun (mem_bot_iff_eq_zero.1 (Sub.mem_comapEnd.1 hyk)) i
     rw [hInsertEq] at h₁
-    change (Z.G.π a).1 (y i) + (Z.G.prob ↑s).1 (y i) = y i at h₁
+    change (Z.G.π a).1 (y i) + (Z.G.setProj ↑s).1 (y i) = y i at h₁
     rwa [h₂, zero_add] at h₁
   · intro t ht
     exact le_bot_iff.1 (((Sub.gc_mapEnd_comapEnd _).monotone_l inf_le_left).trans
@@ -319,7 +319,7 @@ private theorem dim_le_sum_kernel_components (F : Finset (CoordIndex dep → ℕ
 private theorem dim_le_graded_kernel_inter (H : Set (CoordIndex dep → ℕ)) (S : Z.N.Sub Unit)
     (hH : ∀ t ∈ H, ∀ β, scaledCoord2 p t β ≤ h) (hS : S ≤ Z.G.sub2 H)
     (hCoeffBot : ∀ t ∈ H, S.mapEnd ((flattenedGradedOperator Z h).coeff (Finsupp.equivFunOnFinite.symm t)) = ⊥) :
-    size2 S ≤ size2 (Z.G.sub2 H ⊓ Z.kernel h) := by
+    relativeDimension S ≤ relativeDimension (Z.G.sub2 H ⊓ Z.kernel h) := by
   classical
   set F := (Fintype.piFinset fun β => Finset.range (exponentCutoff p h β + 1)).filter (· ∈ H)
   have hF : (↑F : Set (CoordIndex dep → ℕ)) = H := by
@@ -330,11 +330,11 @@ private theorem dim_le_graded_kernel_inter (H : Set (CoordIndex dep → ℕ)) (S
     Nat.lt_succ_iff.1 (Finset.mem_range.1 (Fintype.mem_piFinset.1 (Finset.mem_filter.1 ht).1 β))
   rw [← hF] at hS hCoeffBot ⊢
   have hU : (⋃ t ∈ F, ({t} : Set (CoordIndex dep → ℕ))) = ↑F := by ext; simp
-  calc size2 S ≤ ∑ t ∈ F, size2 (Z.kernel h ⊓ Z.G.sub2 {t}) := dim_le_sum_kernel_components Z h F hMeasurable2 S hS hCoeffBot
-    _ = size2 (Z.kernel h ⊓ Z.G.sub2 ↑F) := by
+  calc relativeDimension S ≤ ∑ t ∈ F, relativeDimension (Z.kernel h ⊓ Z.G.sub2 {t}) := dim_le_sum_kernel_components Z h F hMeasurable2 S hS hCoeffBot
+    _ = relativeDimension (Z.kernel h ⊓ Z.G.sub2 ↑F) := by
       rw [← hU, (kernel_graded Z h).dim_inf_sub_finset_iUnion F (fun t => {t})
         (fun a _ b _ hab => Set.disjoint_singleton.2 hab)]
-    _ = size2 (Z.G.sub2 ↑F ⊓ Z.kernel h) := by rw [inf_comm]
+    _ = relativeDimension (Z.G.sub2 ↑F ⊓ Z.kernel h) := by rw [inf_comm]
 end Reduction2
 
 theorem constructCoefficientProjections : reductionExists := fun _ _ _ _ _ _ Z h =>

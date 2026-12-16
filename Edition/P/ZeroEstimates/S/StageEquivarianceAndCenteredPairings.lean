@@ -29,7 +29,7 @@ namespace Witness3
 
 def TakesBasicValues2 {K : Type} [Field K] (W : EquivariantModel K) (y : W.M.F) : Prop := ∀ c, y.step c ∈ W.basicSubs
 
-theorem basic_valued_of_adapted {K : Type} [Field K] {W : EquivariantModel K} {x : PartitionPath CoordSlot} (hx : x.IsAdapted2) : TakesBasicValues2 W (W.F x) :=
+theorem basic_valued_of_adapted {K : Type} [Field K] {W : EquivariantModel K} {x : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) : TakesBasicValues2 W (W.F x) :=
   fun c => ⟨x, c, hx, rfl⟩
 
 theorem TakesBasicValues2.discretize {K : Type} [Field K] {W : EquivariantModel K} {y : W.M.F} (h : TakesBasicValues2 W y) (δ θ : ℝ)
@@ -118,7 +118,7 @@ theorem pairing_action_invariant (g : finiteRenamingGroup CoordSlot) (z : h.W.M.
     (h.stageFactor p).b (h.W.modularAction g z) ((h.localAction p).actOnChains g n) = (h.stageFactor p).b z n :=
   (nu_and_pairing_equivariant h p g z n).2
 
-theorem dist_nu_eq_dist_centered {x x' : PartitionPath CoordSlot} (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) :
+theorem dist_nu_eq_dist_centered {x x' : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) (hx' : x'.IsFinitelyAdapted) :
     dist ((h.stageFactor p).nu2 (h.W.F x)) ((h.stageFactor p).nu2 (h.W.F x')) = dist (h.W.F x).center2 (h.W.F x').center2 := by
   set v := h.stageFactor p with hWitness
   have hex : ∀ {a b : h.W.M.F}, Witness3.TakesBasicValues2 h.W a → Witness3.TakesBasicValues2 h.W b → ∀ c c',

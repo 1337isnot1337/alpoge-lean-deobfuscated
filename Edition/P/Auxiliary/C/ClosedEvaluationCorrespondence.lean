@@ -23,7 +23,7 @@ variable {R : Type} [CommRing R] {A : Type} {M : StrictMeasuredSystem.{u} R} {ι
 def evalGraphClosure (U V : A → M.toSubmoduleModel.Sub Unit) (ι : Type) [Fintype ι] : Set (M.toSubmoduleModel.Sub ι × M.toSubmoduleModel.Sub ι) :=
   closure (Set.range fun e : BlockExpr R A ι => (e.eval U, e.eval V))
 
-def valClosure (U : A → M.toSubmoduleModel.Sub Unit) (ι : Type) [Fintype ι] : Set (M.toSubmoduleModel.Sub ι) := {S | (S, S) ∈ evalGraphClosure U U ι}
+def evalClosure (U : A → M.toSubmoduleModel.Sub Unit) (ι : Type) [Fintype ι] : Set (M.toSubmoduleModel.Sub ι) := {S | (S, S) ∈ evalGraphClosure U U ι}
 
 def PreservesEvalRelations (U V : A → M.toSubmoduleModel.Sub Unit) : Prop :=
   ∀ (ι : Type) [Fintype ι] (e e' : BlockExpr R A ι), M.rel (e.eval V) (e'.eval V) = M.rel (e.eval U) (e'.eval U)
@@ -63,7 +63,7 @@ theorem inf_comap_mem_graphClosure (t : Matrix κ ι R) (h : (S, S') ∈ evalGra
   obtain ⟨e, h₁, h₂⟩ := mem_graphClosure_iff_tendsto.1 h
   obtain ⟨e', h₁', h₂'⟩ := mem_graphClosure_iff_tendsto.1 h'
   exact mem_graphClosure_iff_tendsto.2 ⟨fun n => .infComap t (e n) (e' n),
-    SubmoduleMetric.tendsto_val_inf_apply h₁ (SubmoduleMetric.tendsto_comap2 t h₁'), SubmoduleMetric.tendsto_val_inf_apply h₂ (SubmoduleMetric.tendsto_comap2 t h₂')⟩
+    SubmoduleMetric.tendsto_inf h₁ (SubmoduleMetric.tendsto_comap2 t h₁'), SubmoduleMetric.tendsto_inf h₂ (SubmoduleMetric.tendsto_comap2 t h₂')⟩
 
 theorem map_sup_mem_graphClosure (t : Matrix κ ι R) (h : (S, S') ∈ evalGraphClosure U V ι) (h' : (B, B') ∈ evalGraphClosure U V κ) :
     (S.map t ⊔ B, S'.map t ⊔ B') ∈ evalGraphClosure U V κ := by
@@ -90,16 +90,16 @@ theorem inf_mem_graphClosure (h : (S, S') ∈ evalGraphClosure U V ι) (h' : (T,
 theorem le_of_mem_graphClosure (hUV : ∀ a, U a ≤ V a) (h : (S, S') ∈ evalGraphClosure U V ι) : S ≤ S' :=
   closure_minimal (by rintro _ ⟨e, rfl⟩; exact e.eval_mono2 hUV) SubmoduleMetric.isClosed_le2 h
 
-theorem mem_generated_iff_tendsto : S ∈ valClosure U ι ↔ ∃ e : ℕ → BlockExpr R A ι, Tendsto (fun n => (e n).eval U) atTop (𝓝 S) := by
-  simp only [valClosure, Set.mem_ofPred_eq, mem_graphClosure_iff_tendsto, and_self]
+theorem mem_generated_iff_tendsto : S ∈ evalClosure U ι ↔ ∃ e : ℕ → BlockExpr R A ι, Tendsto (fun n => (e n).eval U) atTop (𝓝 S) := by
+  simp only [evalClosure, Set.mem_ofPred_eq, mem_graphClosure_iff_tendsto, and_self]
 
-theorem isClosed_generated : IsClosed (valClosure U ι) := isClosed_closure.preimage (continuous_id.prodMk continuous_id)
+theorem isClosed_generated : IsClosed (evalClosure U ι) := isClosed_closure.preimage (continuous_id.prodMk continuous_id)
 
-theorem snd_mem_generated_of_comp {f : A → A} (h : (S, S') ∈ evalGraphClosure V (U ∘ f) ι) : S' ∈ valClosure U ι :=
+theorem snd_mem_generated_of_comp {f : A → A} (h : (S, S') ∈ evalGraphClosure V (U ∘ f) ι) : S' ∈ evalClosure U ι :=
   let ⟨e, _, h₂⟩ := mem_graphClosure_iff_tendsto.1 h
   mem_generated_iff_tendsto.2 ⟨fun n => (e n).mapGenerators f, by simpa only [eval_mapGenerators] using h₂⟩
 
-theorem exists_eval_edist_lt (h : S ∈ valClosure U ι) {ε : ℝ≥0∞} (hε : 0 < ε) : ∃ e : BlockExpr R A ι, edist S (e.eval U) < ε := by
+theorem exists_eval_edist_lt (h : S ∈ evalClosure U ι) {ε : ℝ≥0∞} (hε : 0 < ε) : ∃ e : BlockExpr R A ι, edist S (e.eval U) < ε := by
   obtain ⟨e, he⟩ := mem_generated_iff_tendsto.1 h
   obtain ⟨n, hn⟩ := (EMetric.tendsto_nhds.1 he ε hε).exists
   exact ⟨e n, by rwa [edist_comm]⟩
@@ -117,13 +117,13 @@ theorem edist_eq_of_mem_graphClosure (hI : PreservesEvalRelations U V) (h : (S, 
     edist S' T' = edist S T := by
   rw [SubmoduleMetric.edist_eq_rel_add_rel, SubmoduleMetric.edist_eq_rel_add_rel, hI.rel_eq_of_mem_graphClosure h h', hI.rel_eq_of_mem_graphClosure h' h]
 
-theorem app_le_app_iff (hI : PreservesEvalRelations U V) (h : (S, S') ∈ evalGraphClosure U V ι) (h' : (T, T') ∈ evalGraphClosure U V ι) : S' ≤ T' ↔ S ≤ T :=
+theorem le_iff_of_mem_graphClosure (hI : PreservesEvalRelations U V) (h : (S, S') ∈ evalGraphClosure U V ι) (h' : (T, T') ∈ evalGraphClosure U V ι) : S' ≤ T' ↔ S ≤ T :=
   ⟨fun hle => M.strict (hI.rel_eq_of_mem_graphClosure h h' ▸ M.rel_eq_zero_of_le hle), fun hle => M.strict (hI.rel_eq_of_mem_graphClosure h h' ▸ M.rel_eq_zero_of_le hle)⟩
 
 theorem unique2 (hI : PreservesEvalRelations U V) (h : (S, S') ∈ evalGraphClosure U V ι) (h' : (S, T') ∈ evalGraphClosure U V ι) : S' = T' :=
-  le_antisymm ((hI.app_le_app_iff h h').2 le_rfl) ((hI.app_le_app_iff h' h).2 le_rfl)
+  le_antisymm ((hI.le_iff_of_mem_graphClosure h h').2 le_rfl) ((hI.le_iff_of_mem_graphClosure h' h).2 le_rfl)
 
-theorem exists_snd_of_mem_generated (hI : PreservesEvalRelations U V) (h : S ∈ valClosure U ι) : ∃ S', (S, S') ∈ evalGraphClosure U V ι := by
+theorem exists_snd_of_mem_generated (hI : PreservesEvalRelations U V) (h : S ∈ evalClosure U ι) : ∃ S', (S, S') ∈ evalGraphClosure U V ι := by
   obtain ⟨e, he⟩ := mem_generated_iff_tendsto.1 h
   have hc : CauchySeq fun n => (e n).eval V := by
     simpa only [EMetric.cauchySeq_iff, hI.edist_eq_of_mem_graphClosure (eval_pair_mem_graphClosure _) (eval_pair_mem_graphClosure _)] using he.cauchySeq

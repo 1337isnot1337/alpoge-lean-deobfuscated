@@ -108,7 +108,7 @@ theorem scalar_restriction_degree_bound (d : DegreeTheory A) (scale2 : IntegralB
   simp only [pair_restriction_degree_eq]
   set D : ℝ := (finrank ℚ F : ℝ)
   set σ := ∑ ℓ ∈ s, Real.log ℓ * (B.opDefect ℓ t S).toReal
-  set R := FiniteRankModel.size2 (S.map (toFieldMatrix t) : B.M.Sub κ) * (c + degreeErrorConstant2 F) +
+  set R := FiniteRankModel.relativeDimension (S.map (toFieldMatrix t) : B.M.Sub κ) * (c + degreeErrorConstant2 F) +
       2 * (sizeLogCost (Fintype.card ι + Fintype.card κ) + (Fintype.card ι + Fintype.card κ) * (1 + Real.log D))
   have key : 2 * D * (d.deg Y / (2 * D) - d.deg (doubledEmbed fieldData e (S ⊓ SubmoduleModel.Sub.comap2 (toFieldMatrix t) ⊥)) / (2 * D) -
       d.deg (doubledEmbed fieldData e (S.map (toFieldMatrix t))) / (2 * D) + σ) ≤ 2 * D * R := by
@@ -118,7 +118,7 @@ theorem scalar_restriction_degree_bound (d : DegreeTheory A) (scale2 : IntegralB
         d.deg (doubledEmbed fieldData e (S.map (toFieldMatrix t))) + 2 * D * σ := by
       field_simp
     rw [e1]
-    have hScaledRExpansion : 2 * D * R = 2 * D * FiniteRankModel.size2 (S.map (toFieldMatrix t) : B.M.Sub κ) * (c + degreeErrorConstant2 F) +
+    have hScaledRExpansion : 2 * D * R = 2 * D * FiniteRankModel.relativeDimension (S.map (toFieldMatrix t) : B.M.Sub κ) * (c + degreeErrorConstant2 F) +
         2 * (2 * D * (sizeLogCost (Fintype.card ι + Fintype.card κ) +
           (Fintype.card ι + Fintype.card κ) * (1 + Real.log D))) := by
       ring

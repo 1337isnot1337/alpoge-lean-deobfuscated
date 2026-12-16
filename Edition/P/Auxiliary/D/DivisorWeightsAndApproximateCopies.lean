@@ -1,6 +1,6 @@
 /- Reading edition
-Uses divisors of factorial powers to construct normalized vanishing weights admitting
-disjoint scaled copies after discarding arbitrarily little squared weight.
+Uses divisors of (i!)^i to build vanishing weights with squared sum 1, eventually
+giving q disjoint (1/√q)-scaled copies outside ≤ δ squared weight for q, δ > 0.
 -/
 
 module
@@ -99,50 +99,50 @@ theorem eventually_one_le_mul_card {δ : ℝ} (hδ : 0 < δ) : ∀ᶠ i in atTop
     omega⟩
   exact_mod_cast card_pos.2 ⟨_, top⟩
 
-def to_classWord (F : Finset ℕ) : Finset ℕ := (F.sigma range).image fun z => Nat.pair z.1 z.2
+def liftIndices (F : Finset ℕ) : Finset ℕ := (F.sigma range).image fun z => Nat.pair z.1 z.2
 
-theorem mem_lift_iff {F : Finset ℕ} {c : ℕ} : c ∈ to_classWord F ↔ c.unpair.1 ∈ F ∧ c.unpair.2 < c.unpair.1 := by
-  simp only [to_classWord, mem_image, mem_sigma, mem_range]
+theorem mem_liftIndices_iff {F : Finset ℕ} {c : ℕ} : c ∈ liftIndices F ↔ c.unpair.1 ∈ F ∧ c.unpair.2 < c.unpair.1 := by
+  simp only [liftIndices, mem_image, mem_sigma, mem_range]
   refine ⟨?_, fun h => ⟨⟨_, _⟩, h, Nat.pair_unpair c⟩⟩
   rintro ⟨z, h, rfl⟩
   simpa only [Nat.unpair_pair] using h
 
-def lossWeight (i c : ℕ) : ℝ := 1 / √(#(factorialDivisors i) * c.unpair.1)
+def divisorWeight (i c : ℕ) : ℝ := 1 / √(#(factorialDivisors i) * c.unpair.1)
 
 theorem sum_sq_weights_eq_card_ratio (i : ℕ) {F : Finset ℕ} (hF : F ⊆ factorialDivisors i) :
-    ∑ c ∈ to_classWord F, lossWeight i c ^ 2 = #F / #(factorialDivisors i) := by
-  rw [to_classWord, sum_image fun z _ z' _ e => by
+    ∑ c ∈ liftIndices F, divisorWeight i c ^ 2 = #F / #(factorialDivisors i) := by
+  rw [liftIndices, sum_image fun z _ z' _ e => by
     obtain ⟨e₁, e₂⟩ := Nat.pair_eq_pair.1 e
     exact Sigma.ext e₁ (heq_of_eq e₂), sum_sigma, card_eq_sum_ones F, Nat.cast_sum, sum_div]
   refine sum_congr rfl fun d hd => ?_
   have pos : (0 : ℝ) < d := Nat.cast_pos.2 (pos_of_mem_factorial_divisors (hF hd))
-  simp only [lossWeight, Nat.unpair_pair, sum_const, card_range, nsmul_eq_mul]
+  simp only [divisorWeight, Nat.unpair_pair, sum_const, card_range, nsmul_eq_mul]
   rw [div_pow, Real.sq_sqrt (by positivity)]
   field_simp
   simp
 
 private theorem factorial_divisors_card_pos (i : ℕ) : (0 : ℝ) < #(factorialDivisors i) := Nat.cast_pos.2 (card_pos.2 ⟨1, one_mem_factorial_divisors i⟩)
 
-theorem weight_pos {i c : ℕ} (hc : c ∈ to_classWord (factorialDivisors i)) : 0 < lossWeight i c := by
+theorem weight_pos {i c : ℕ} (hc : c ∈ liftIndices (factorialDivisors i)) : 0 < divisorWeight i c := by
   have := factorial_divisors_card_pos i
-  have : (0 : ℝ) < c.unpair.1 := Nat.cast_pos.2 (pos_of_mem_factorial_divisors (mem_lift_iff.1 hc).1)
-  rw [lossWeight]
+  have : (0 : ℝ) < c.unpair.1 := Nat.cast_pos.2 (pos_of_mem_factorial_divisors (mem_liftIndices_iff.1 hc).1)
+  rw [divisorWeight]
   positivity
 
-def generated_app (i : ℕ) : SystemTransform where
-  s := to_classWord (factorialDivisors i)
-  w := lossWeight i
+def divisorTransform (i : ℕ) : SystemTransform where
+  s := liftIndices (factorialDivisors i)
+  w := divisorWeight i
   pos _ := weight_pos
   sq := by rw [sum_sq_weights_eq_card_ratio i Subset.rfl, div_self (factorial_divisors_card_pos i).ne']
 
-theorem divisor_weights_vanish : SystemTransform.VanishingWeights generated_app := by
+theorem divisor_weights_vanish : SystemTransform.VanishingWeights divisorTransform := by
   intro ε hε
   filter_upwards [eventually_one_le_mul_card (pow_pos hε 2)] with i hi c hc
-  have one : (1 : ℝ) ≤ c.unpair.1 := Nat.one_le_cast.2 (pos_of_mem_factorial_divisors (mem_lift_iff.1 hc).1)
+  have one : (1 : ℝ) ≤ c.unpair.1 := Nat.one_le_cast.2 (pos_of_mem_factorial_divisors (mem_liftIndices_iff.1 hc).1)
   have pos := factorial_divisors_card_pos i
   refine le_of_sq_le_sq ?_ hε.le
-  change lossWeight i c ^ 2 ≤ _
-  rw [lossWeight, div_pow, Real.sq_sqrt (by positivity), one_pow, div_le_iff₀ (by positivity), ← mul_assoc]
+  change divisorWeight i c ^ 2 ≤ _
+  rw [divisorWeight, div_pow, Real.sq_sqrt (by positivity), one_pow, div_le_iff₀ (by positivity), ← mul_assoc]
   exact hi.trans (le_mul_of_one_le_right (by positivity) one)
 
 structure ApproximateCopyEmbedding (W : SystemTransform) (q : ℕ) (δ : ℝ) (T : Finset ℕ) (e : Fin q × ℕ → ℕ) : Prop where
@@ -150,15 +150,15 @@ structure ApproximateCopyEmbedding (W : SystemTransform) (q : ℕ) (δ : ℝ) (T
   mem : ∀ k, ∀ c ∈ T, e (k, c) ∈ W.s
   inj : Function.Injective e
   weight : ∀ k, ∀ c ∈ T, W.w (e (k, c)) = W.w c * (1 / √q)
-  combined_hypotheses : ∑ c ∈ W.s \ T, W.w c ^ 2 ≤ δ
+  tail_weight_le : ∑ c ∈ W.s \ T, W.w c ^ 2 ≤ δ
 
 theorem eventually_exists_copy_embedding {q : ℕ} (hq : 0 < q) {δ : ℝ} (hδ : 0 < δ) :
-    ∀ᶠ i in atTop, ∃ T e, ApproximateCopyEmbedding (generated_app i) q δ T e := by
+    ∀ᶠ i in atTop, ∃ T e, ApproximateCopyEmbedding (divisorTransform i) q δ T e := by
   filter_upwards [eventually_mul_boundary_small hq.ne' δ hδ] with i hi
-  refine ⟨(generated_app i).s \ to_classWord (mulBoundary (factorialDivisors i) q),
+  refine ⟨(divisorTransform i).s \ liftIndices (mulBoundary (factorialDivisors i) q),
     fun z => Nat.pair (z.2.unpair.1 * q) (z.2.unpair.2 * q + z.1), sdiff_subset, fun k c hc => ?_, ?_,
     fun k c _ => ?_, ?_⟩
-  · simp only [generated_app, Finset.mem_sdiff, mem_lift_iff, mulBoundary, mem_filter, Nat.unpair_pair] at hc ⊢
+  · simp only [divisorTransform, Finset.mem_sdiff, mem_liftIndices_iff, mulBoundary, mem_filter, Nat.unpair_pair] at hc ⊢
     refine ⟨by tauto, ?_⟩
     calc c.unpair.2 * q + k < (c.unpair.2 + 1) * q := by rw [add_one_mul]; exact Nat.add_lt_add_left k.2 _
       _ ≤ c.unpair.1 * q := Nat.mul_le_mul_right q hc.1.2
@@ -170,10 +170,10 @@ theorem eventually_exists_copy_embedding {q : ℕ} (hq : 0 < q) {δ : ℝ} (hδ 
     have hc : c.unpair = c'.unpair := Prod.ext (Nat.eq_of_mul_eq_mul_right hq e₁)
       (Nat.eq_of_mul_eq_mul_right hq (Nat.add_right_cancel e₂))
     rw [← Nat.pair_unpair c, hc, Nat.pair_unpair]
-  · simp only [generated_app, lossWeight, Nat.unpair_pair, Nat.cast_mul]
+  · simp only [divisorTransform, divisorWeight, Nat.unpair_pair, Nat.cast_mul]
     rw [← mul_assoc, Real.sqrt_mul' _ (Nat.cast_nonneg q), one_div_mul_one_div]
-  · have sub : to_classWord (mulBoundary (factorialDivisors i) q) ⊆ (generated_app i).s := fun c hc =>
-      mem_lift_iff.2 ⟨filter_subset _ _ (mem_lift_iff.1 hc).1, (mem_lift_iff.1 hc).2⟩
+  · have sub : liftIndices (mulBoundary (factorialDivisors i) q) ⊆ (divisorTransform i).s := fun c hc =>
+      mem_liftIndices_iff.2 ⟨filter_subset _ _ (mem_liftIndices_iff.1 hc).1, (mem_liftIndices_iff.1 hc).2⟩
     rw [Finset.sdiff_sdiff_eq_self sub]
     exact (sum_sq_weights_eq_card_ratio i (filter_subset _ _)).trans_le ((div_le_iff₀ (factorial_divisors_card_pos i)).2 hi)
 

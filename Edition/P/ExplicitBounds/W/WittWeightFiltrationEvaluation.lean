@@ -136,7 +136,7 @@ theorem ev_add_sub_linear_mem_relation (Q : CoordPolynomial K fun _ : Fin N => n
     refine Submodule.mul_mem_mul ?_ ?_
     · rw [hEvalMonomialComp]
       refine Submodule.mem_map_of_mem (f := (ev K (fun _ : κ => n) r).toLinearMap) ⟨?_, ?_⟩
-      · exact mem_weightedDegGeOne.2 fun a ha => (mem_exactWeight_iff.1 hEvalMonomialMem a ha).symm ▸ hI.2
+      · exact mem_weightAtLeast_iff.2 fun a ha => (mem_exactWeight_iff.1 hEvalMonomialMem a ha).symm ▸ hI.2
       · exact mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hEvalMonomialMem a ha).trans_le (hWeightLeGamma.trans hγ)
     · refine mem_mono ?_ (ev_mem_weightAtMost_of_scaled (fun _ : Fin N => n) (fun _ : ι => n) evalFamily2 hc hCoeffWeightBound
         (mem_weightAtMost_of_exact hD))

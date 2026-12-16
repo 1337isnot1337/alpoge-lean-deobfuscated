@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 namespace ValuationHeights3.M.Approx4
 attribute [local irreducible] SupplementaryConsequences.slotDegree
-open MvPolynomial BoundContext E291425 DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta SupplementaryConsequences.C.Construction16
+open MvPolynomial BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta SupplementaryConsequences.C.Construction16
 open SupplementaryConsequences.C (left_supplement_of_base)
 open Fintype (card)
 noncomputable section

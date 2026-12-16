@@ -8,7 +8,7 @@ import P.Arithmetic.D.DegreeTransferReductionStatementsPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.DegreeCompatible.isWindowWeight.AuxiliaryLemmas2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
 
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ]
 
@@ -18,13 +18,13 @@ lemma block_min_gram_symm (κ : ℝ) (x y : σ × Fin n) : blockMinGram σ n κ 
   · rw [if_pos h, if_pos h.symm, min_comm]
   · rw [if_neg h, if_neg (Ne.symm h)]
 
-lemma block_gram_form_symm (S : FrobeniusData d n) (a b : σ × Fin n → ℝ) : product_le_sections S a b = product_le_sections S b a := by
+lemma block_gram_form_symm (S : PrimePowerApproximationData d n) (a b : σ × Fin n → ℝ) : product_le_sections S a b = product_le_sections S b a := by
   unfold product_le_sections
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
   rw [block_min_gram_symm]; ring
 
-lemma block_gram_form_sub_self (S : FrobeniusData d n) (a b : σ × Fin n → ℝ) :
+lemma block_gram_form_sub_self (S : PrimePowerApproximationData d n) (a b : σ × Fin n → ℝ) :
     product_le_sections S (fun x => a x - b x) (fun x => a x - b x) = product_le_sections S a a + product_le_sections S b b - 2 * product_le_sections S a b := by
   have h : product_le_sections S (fun x => a x - b x) (fun x => a x - b x) = product_le_sections S a a - product_le_sections S a b - product_le_sections S b a + product_le_sections S b b := by
     simp only [product_le_sections, sub_mul, mul_sub, Finset.sum_sub_distrib]
@@ -53,7 +53,7 @@ theorem combination_gram_identities : CombinationGramIdentities := by
       funext x; simp
     rw [h0, ← hn a, Real.sqrt_sq (by unfold MetricCone.norm2; exact dist_nonneg)]
 
-lemma row (S : FrobeniusData d n) (c : σ × Fin n → ℝ) (x : σ × Fin n) :
+lemma row (S : PrimePowerApproximationData d n) (c : σ × Fin n → ℝ) (x : σ × Fin n) :
     ∑ y, (if x.1 = y.1 then (n : ℝ) * S.κ * (|c x| * |c y|) else 0) = n * S.κ * |c x| * ∑ k, |c (x.1, k)| := by
   rw [Fintype.sum_prod_type, Fintype.sum_eq_single x.1]
   · rw [Finset.mul_sum]
@@ -63,7 +63,7 @@ lemma row (S : FrobeniusData d n) (c : σ × Fin n → ℝ) (x : σ × Fin n) :
   · intro β hβ
     simp [Ne.symm hβ]
 
-lemma gram_self_le_sum_sq_block_norms (S : FrobeniusData d n) (c : σ × Fin n → ℝ) :
+lemma gram_self_le_sum_sq_block_norms (S : PrimePowerApproximationData d n) (c : σ × Fin n → ℝ) :
     product_le_sections S c c ≤ n * S.κ * ∑ α, (∑ j, |c (α, j)|) ^ 2 := by
   have hκ := S.kappa_nonneg3
   have step : product_le_sections S c c ≤ ∑ x, ∑ y, (if x.1 = y.1 then (n : ℝ) * S.κ * (|c x| * |c y|) else 0) := by

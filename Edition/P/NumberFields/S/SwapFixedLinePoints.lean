@@ -7,7 +7,7 @@ import P.NumberFields.W.WittOrbitLineExtensionConditions
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
     ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector)
 
@@ -29,8 +29,8 @@ theorem swap_fix_of_coords_zero2 {g : LinearGroup p m} {i : ℕ} {a : LevelVecto
 
 theorem act_linePoint {g : LinearGroup p m} {i : ℕ} {a : LevelVector p m} (h0 : a 0 = 0) (hi : a i =
     0) (hg : IsSwapGenerator g i) (j : ℕ) :
-    modularAction g (linearCombo a j) = linearCombo a j := by
-  rw [modularAction, linearCombo, Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, map_smul,
+    modularAction g (cyclicSubmodule a j) = cyclicSubmodule a j := by
+  rw [modularAction, cyclicSubmodule, Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, map_smul,
       swap_fix_of_coords_zero2 h0 hi hg]
 
 end SwapFixesLineZeta

@@ -1,7 +1,7 @@
 /- Reading edition
-Builds functionals from flats and studies their weighted type-class suprema, proving
-tensor, power, pullback and domination inequalities and log-sum-exp bounds for sums of
-tensors.
+Builds WeightedValuationBounds via ofFlat and proves weightedValue laws for nonzero
+tensors, including tensor subadditivity, exact power homogeneity, degeneration
+monotonicity, exp sum bounds for G > 0 with G >= φ.G, and near-optimal frequency slices.
 -/
 
 module
@@ -32,7 +32,7 @@ def ofFlat : WeightedValuationBounds V where
   g S := F.g fun v : S => y v
   g_nonneg _ := F.g_nonneg2 _
   le_bound _ := F.g_mono_of_range_subset (by rintro _ ⟨v, rfl⟩; exact ⟨v, rfl⟩)
-  mono h h0 := F.mono _ _ y h.upper_companion h0
+  mono h h0 := F.mono _ _ y h.toRatRestricts h0
   product2 hS hT := (F.mul _ _ y hS hT).le
   pow n _ := F.pow _ y n
   sum_le T _ h h0 := F.val_sum_le_log_card T y h h0
@@ -48,14 +48,14 @@ namespace WeightedValuationBounds
 variable (φ : WeightedValuationBounds V) {Λ : V → Type} [∀ v, Fintype (Λ v)]
 
 theorem val_typeClass_add_le (c : ∀ v, X v → Λ v) (β : ∀ v, Λ v → ℝ) (T : (∀ v, X v) → ℚ) (n : ℕ) (τ : ∀ v, Λ v → ℕ)
-    (h : coordinateSubmodule c T n τ ≠ 0) :
-    φ.val (coordinateSubmodule c T n τ) + frequencyWeight β τ ≤ n * φ.weightedValue T fun v a => β v (c v a) :=
-  φ.val_add_le_mul_weighted_value ((WeightedDegeneration.refl2 _ _).coordinateSubmodule c β) h
+    (h : frequencySlice c T n τ ≠ 0) :
+    φ.val (frequencySlice c T n τ) + frequencyWeight β τ ≤ n * φ.weightedValue T fun v a => β v (c v a) :=
+  φ.val_add_le_mul_weighted_value ((WeightedDegeneration.refl2 _ _).restrict_frequencySlice c β) h
 
 theorem weighted_zero_eq_val {T : (∀ v, X v) → ℚ} (h0 : T ≠ 0) : φ.weightedValue T 0 = φ.val T := by
   refine le_antisymm (φ.weighted_value_le h0 fun n τ h => by simpa [frequencyWeight] using φ.val_slice_le_mul_val h) ?_
   simpa using φ.masked_pullback_le_weighted_value (T := T) (wt := 0) (w := 0) (n := 1) (fun _ a _ => a) (fun _ _ => True)
-    (fun _ _ => by simp [scale2]) (by simp) (by simp) h0
+    (fun _ _ => by simp [tensorPow]) (by simp) (by simp) h0
 
 theorem weighted_le_add_of_le {T : (∀ v, X v) → ℚ} (h0 : T ≠ 0) {wt otherWeight2 : ∀ v, X v → ℝ} {c : ℝ}
     (h : ∀ x, T x ≠ 0 → ∑ v, wt v (x v) ≤ ∑ v, otherWeight2 v (x v) + c) : φ.weightedValue T wt ≤ φ.weightedValue T otherWeight2 + c := by
@@ -72,9 +72,9 @@ theorem weighted_le_add_of_le {T : (∀ v, X v) → ℚ} (h0 : T ≠ 0) {wt othe
 private theorem weighted_le_of_dominates {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} {ws : ∀ v, X v → ℝ} {wt : ∀ v, Y v → ℝ}
     (h : WeightedDegeneration S (fun x => ∑ v, ws v (x v)) T fun z => ∑ v, wt v (z v)) (h0 : S ≠ 0) :
         φ.weightedValue S ws ≤ φ.weightedValue T wt := by
-  refine φ.weighted_value_le h0 fun n τ hp => φ.val_add_le_mul_weighted_value (WeightedDegeneration.coordinateSubmodule
+  refine φ.weighted_value_le h0 fun n τ hp => φ.val_add_le_mul_weighted_value (WeightedDegeneration.restrict_frequencySlice
       (fun _ a => a) ws ?_) hp
-  simpa only [sum_comm (γ := Fin n)] using h.scale2 n
+  simpa only [sum_comm (γ := Fin n)] using h.tensorPow n
 
 theorem weighted_le_of_int_map {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (A : ∀ v, X v → Y v → ℤ)
     (h : ∀ x, S x = localApply (fun v a b => (A v a b : ℚ)) T x) (h0 : S ≠ 0)
@@ -101,23 +101,23 @@ theorem weighted_tensor_le {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ}
   refine φ.weighted_value_le (tensor_ne_zero hS hT) fun n σ hp => ?_
   obtain ⟨z, hz⟩ := Function.ne_iff.1 hp
   have hσ := counts_eq_of_slice_ne_zero hz
-  set τ : ∀ v, X v → ℕ := fun v => left_independent_input_proof Prod.fst (z v)
-  set τ' : ∀ v, Y v → ℕ := fun v => left_independent_input_proof Prod.snd (z v)
-  have hsplit (x : ∀ v, Fin n → X v × Y v) (hx : ∀ v, left_independent_input_proof (fun a => a) (x v) = σ v) :
-      coordinateSubmodule (fun _ a => a) (tensor2 S T) n σ x =
-        coordinateSubmodule (fun _ a => a) S n τ (fun v i => (x v i).1) * coordinateSubmodule (fun _ a =>
+  set τ : ∀ v, X v → ℕ := fun v => labelCount Prod.fst (z v)
+  set τ' : ∀ v, Y v → ℕ := fun v => labelCount Prod.snd (z v)
+  have hsplit (x : ∀ v, Fin n → X v × Y v) (hx : ∀ v, labelCount (fun a => a) (x v) = σ v) :
+      frequencySlice (fun _ a => a) (tensor2 S T) n σ x =
+        frequencySlice (fun _ a => a) S n τ (fun v i => (x v i).1) * frequencySlice (fun _ a =>
             a) T n τ' fun v i => (x v i).2 := by
     rw [slice_eq_pow_of_counts_eq _ _ hx, slice_eq_pow_of_counts_eq, slice_eq_pow_of_counts_eq]
     · exact prod_mul_distrib
     · exact fun v => count_eq_of_identity_count_eq Prod.snd ((hx v).trans (hσ v).symm)
     · exact fun v => count_eq_of_identity_count_eq Prod.fst ((hx v).trans (hσ v).symm)
   have hFactorsNeZero := mul_ne_zero_iff.1 (hsplit z hσ ▸ hz)
-  have h1 : coordinateSubmodule (fun _ a => a) S n τ ≠ 0 := Function.ne_iff.2 ⟨_, hFactorsNeZero.1⟩
-  have h2 : coordinateSubmodule (fun _ a => a) T n τ' ≠ 0 := Function.ne_iff.2 ⟨_, hFactorsNeZero.2⟩
-  have hres : IntRestricts (coordinateSubmodule (fun _ a => a) (tensor2 S T) n σ)
-      (tensor2 (coordinateSubmodule (fun _ a => a) S n τ) (coordinateSubmodule (fun _ a => a) T n τ')) :=
+  have h1 : frequencySlice (fun _ a => a) S n τ ≠ 0 := Function.ne_iff.2 ⟨_, hFactorsNeZero.1⟩
+  have h2 : frequencySlice (fun _ a => a) T n τ' ≠ 0 := Function.ne_iff.2 ⟨_, hFactorsNeZero.2⟩
+  have hres : IntRestricts (frequencySlice (fun _ a => a) (tensor2 S T) n σ)
+      (tensor2 (frequencySlice (fun _ a => a) S n τ) (frequencySlice (fun _ a => a) T n τ')) :=
     int_restricts_of_masked_pullback (fun _ a => (fun i => (a i).1, fun i => (a i).2)) (fun v a =>
-        left_independent_input_proof (fun a => a) a = σ v) hsplit
+        labelCount (fun a => a) a = σ v) hsplit
       fun _ => slice_eq_zero_of_counts_ne _ _
   have hPhiBound := (φ.mono hres hp).trans (φ.product2 h1 h2)
   have hw : frequencyWeight (fun v a => ws v a.1 + wt v a.2) σ = frequencyWeight ws τ + frequencyWeight wt τ' := by
@@ -127,10 +127,10 @@ theorem weighted_tensor_le {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ}
   linarith [φ.val_typeClass_add_le (fun _ a => a) ws S n τ h1, φ.val_typeClass_add_le (fun _ a => a) wt T n τ' h2]
 
 theorem weighted_tensorPow {T : (∀ v, X v) → ℚ} (h0 : T ≠ 0) (wt : ∀ v, X v → ℝ) (n : ℕ) :
-    φ.weightedValue (scale2 n T) (fun v a => ∑ i, wt v (a i)) = n * φ.weightedValue T wt := by
+    φ.weightedValue (tensorPow n T) (fun v a => ∑ i, wt v (a i)) = n * φ.weightedValue T wt := by
   refine le_antisymm (φ.weighted_value_le (tensorPow_ne_zero h0 n) fun m σ hp => ?_) ?_
   · rw [← mul_assoc, ← Nat.cast_mul]
-    refine φ.val_add_le_mul_weighted_value (WeightedDegeneration.coordinateSubmodule (fun _ a => a) _ ?_) hp
+    refine φ.val_add_le_mul_weighted_value (WeightedDegeneration.restrict_frequencySlice (fun _ a => a) _ ?_) hp
     exact (WeightedDegeneration.refl2 _ _).comap2 (fun v => flattenEquiv (X v) m n) (fun _ _ => True) (fun z _ =>
         (tensor_pow_flatten T z).symm)
       (by simp) fun z _ => (sum_congr rfl fun v _ => (sum_flatten2 (wt v) (z v)).symm).le
@@ -143,7 +143,7 @@ theorem weighted_tensorPow {T : (∀ v, X v) → ℚ} (h0 : T ≠ 0) (wt : ∀ v
     refine φ.weighted_value_le h0 fun m τ hp => ?_
     rw [← mul_div_assoc, le_div_iff₀' hn', mul_add, ← φ.pow n hp]
     refine φ.masked_pullback_le_weighted_value (fun _ a j i => a i j) (fun v a =>
-        ∀ i, left_independent_input_proof (fun a => a) (a i) = τ v)
+        ∀ i, labelCount (fun a => a) (a i) = τ v)
       (fun x hx => ?_) (fun x hx => ?_) (fun x hx => ?_) (tensorPow_ne_zero hp n)
     · exact (prod_congr rfl fun i _ => slice_eq_pow_of_counts_eq _ T fun v => hx v i).trans prod_comm
     · obtain ⟨i, hi⟩ := not_forall.1 (hx <| forall_comm.1 ·)
@@ -154,8 +154,8 @@ theorem weighted_tensorPow {T : (∀ v, X v) → ℚ} (h0 : T ≠ 0) (wt : ∀ v
         _ = _ := sum_comm.trans (sum_congr rfl fun v _ => sum_comm)
 
 theorem weighted_mono_of_typeClass (ψ : WeightedValuationBounds V) {T : (∀ v, X v) → ℚ} (h0 : T ≠ 0) (wt : ∀ v, X v → ℝ)
-    (h : ∀ n τ, coordinateSubmodule (fun _ a => a) T n τ ≠ 0 →
-      φ.val (coordinateSubmodule (fun _ a => a) T n τ) ≤ ψ.val (coordinateSubmodule (fun _ a => a) T n τ)) :
+    (h : ∀ n τ, frequencySlice (fun _ a => a) T n τ ≠ 0 →
+      φ.val (frequencySlice (fun _ a => a) T n τ) ≤ ψ.val (frequencySlice (fun _ a => a) T n τ)) :
     φ.weightedValue T wt ≤ ψ.weightedValue T wt :=
   φ.weighted_value_le h0 fun n τ hp => by linarith [h n τ hp, ψ.val_typeClass_add_le (fun _ a => a) wt T n τ hp]
 
@@ -165,7 +165,7 @@ private theorem weighted_bigTensor_le {M : Type} (T : M → (∀ v, X v) → ℚ
   induction n with
   | zero =>
     have h0 : (bigTensor fun i => T (u i)) ≠ 0 := bigTensor_ne_zero hu
-    have h1 : (bigTensor fun i => T (u i)) = scale2 0 (0 : (∀ v, X v) → ℚ) := funext fun _ => by simp [bigTensor, scale2]
+    have h1 : (bigTensor fun i => T (u i)) = tensorPow 0 (0 : (∀ v, X v) → ℚ) := funext fun _ => by simp [bigTensor, tensorPow]
     have h2 := φ.weighted_zero_eq_val h0
     rw [h1, φ.val_tensor_pow_zero] at h2
     simpa [h1, Pi.zero_def] using h2.le
@@ -178,21 +178,21 @@ private theorem weighted_bigTensor_le {M : Type} (T : M → (∀ v, X v) → ℚ
 
 private theorem exists_typeClass_decomposition {M : Type} [Fintype M] (T : M → (∀ v, X v) → ℚ) (wt : ∀ v, X v → ℝ) (n : ℕ)
     (τ : ∀ v, X v → ℕ) : ∃ W : (Fin n → M) → (∀ v, Fin n → X v) → ℚ,
-      coordinateSubmodule (fun _ a => a) (∑ m, T m) n τ = ∑ u, W u ∧
+      frequencySlice (fun _ a => a) (∑ m, T m) n τ = ∑ u, W u ∧
       ∀ u, W u ≠ 0 → (∀ i, T (u i) ≠ 0) ∧ φ.val (W u) + frequencyWeight wt τ ≤ ∑ i, φ.weightedValue (T (u i)) wt := by
   classical
-  refine ⟨fun u z => if ∀ v, left_independent_input_proof (fun a => a) (z v) = τ v then bigTensor (fun i => T (u i)) z else 0,
+  refine ⟨fun u z => if ∀ v, labelCount (fun a => a) (z v) = τ v then bigTensor (fun i => T (u i)) z else 0,
     funext fun z => ?_, fun u hu => ?_⟩
   · rw [Finset.sum_apply]
     split_ifs with hz
-    · simp only [slice_eq_pow_of_counts_eq _ _ hz, scale2, bigTensor, Finset.sum_apply, Fintype.prod_sum]
+    · simp only [slice_eq_pow_of_counts_eq _ _ hz, tensorPow, bigTensor, Finset.sum_apply, Fintype.prod_sum]
     · simp [slice_eq_zero_of_counts_ne _ _ hz]
   · have hT (i : Fin n) : T (u i) ≠ 0 := fun h => hu <| funext fun z => by
       simp [bigTensor, prod_eq_zero (f := fun i => T (u i) fun v => z v i) (mem_univ i) (congrFun h _)]
     refine ⟨hT, le_trans ?_ (φ.weighted_bigTensor_le T wt u hT)⟩
     rw [← one_mul (φ.weightedValue _ _), ← Nat.cast_one (R := ℝ)]
-    exact φ.masked_pullback_le_weighted_value (fun _ a _ => a) (fun v a => left_independent_input_proof (fun a => a) a = τ v)
-      (fun x hx => by simp [scale2, hx]) (fun x hx => ite_eq_right hx)
+    exact φ.masked_pullback_le_weighted_value (fun _ a _ => a) (fun v a => labelCount (fun a => a) a = τ v)
+      (fun x hx => by simp [tensorPow, hx]) (fun x hx => ite_eq_right hx)
       (fun x hx => by simp [frequency_weight_eq_sum wt hx]) hu
 
 theorem weighted_sum_le_add_log_card {M : Type} [Fintype M] (T : M → (∀ v, X v) → ℚ) (wt : ∀ v, X v → ℝ) {s : ℝ}
@@ -237,7 +237,7 @@ private theorem weighted_sum_le_logSumExp {M : Type} [Fintype M] (T : M → (∀
   refine HasLogSliceBound.weighted_value_le (C := φ.G * Fintype.card M) (fun n τ hp => ?_) hs
   obtain ⟨W, hW, hle⟩ := φ.exists_typeClass_decomposition T wt n τ
   rw [hW] at hp ⊢
-  have h1 := φ.val_sum_le_logSumExp_classes W (K := M → Fin (n + 1)) (fun u m => ⟨left_independent_input_proof (fun a =>
+  have h1 := φ.val_sum_le_logSumExp_classes W (K := M → Fin (n + 1)) (fun u m => ⟨labelCount (fun a =>
       a) u m, count_lt_length_succ ..⟩) hG h0
     (fun u u' h => ?_) (fun u hu => (hle u hu).2) hp
   · have h2 : ∑ u : Fin n → M, Real.exp ((∑ i, φ.weightedValue (T (u i)) wt) / G) =
@@ -246,7 +246,7 @@ private theorem weighted_sum_le_logSumExp {M : Type} [Fintype M] (T : M → (∀
     simp only [h2, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Real.log_pow, Nat.cast_add,
       Nat.cast_one] at h1
     linarith
-  · have hc : left_independent_input_proof (fun a => a) u = left_independent_input_proof (fun a => a) u' :=
+  · have hc : labelCount (fun a => a) u = labelCount (fun a => a) u' :=
       funext fun m => congrArg Fin.val (congrFun h m)
     rw [sum_eq_sum_mul_count (fun a => a) u fun m => φ.weightedValue (T m) wt,
       sum_eq_sum_mul_count (fun a => a) u' fun m => φ.weightedValue (T m) wt, hc]
@@ -264,16 +264,16 @@ theorem exp_weighted_sum_le {M : Type} [Fintype M] (T : M → (∀ v, X v) → �
   exact (Real.le_log_iff_exp_le (sum_pos (fun _ _ => Real.exp_pos _) ⟨m₀, (hmem m₀).2 hm₀⟩)).1 h1
 
 theorem exists_typeClass_lower_bound (c : ∀ v, X v → Λ v) (β : ∀ v, Λ v → ℝ) {T : (∀ v, X v) → ℚ} (h0 : T ≠ 0) (n : ℕ) :
-    ∃ τ, coordinateSubmodule c T n τ ≠ 0 ∧ n * (φ.weightedValue T fun v a =>
-        β v (c v a)) ≤ φ.val (coordinateSubmodule c T n τ) + frequencyWeight β τ +
+    ∃ τ, frequencySlice c T n τ ≠ 0 ∧ n * (φ.weightedValue T fun v a =>
+        β v (c v a)) ≤ φ.val (frequencySlice c T n τ) + frequencyWeight β τ +
       φ.G * ((∑ v, (Fintype.card (Λ v) : ℝ)) * Real.log (n + 1)) := by
   classical
-  have hs : ∑ τ : ∀ v, Λ v → Fin (n + 1), coordinateSubmodule c T n (fun v l => τ v l) ≠ 0 :=
+  have hs : ∑ τ : ∀ v, Λ v → Fin (n + 1), frequencySlice c T n (fun v l => τ v l) ≠ 0 :=
       sum_slices_eq_tensor_pow c T n ▸ tensorPow_ne_zero h0 n
   obtain ⟨τ₀, -, hSummandNeZero⟩ := exists_ne_zero_of_sum_ne_zero hs
   obtain ⟨τ, hτ, hmax⟩ := exists_max_image
-    (univ.filter fun τ : ∀ v, Λ v → Fin (n + 1) => coordinateSubmodule c T n (fun v l => τ v l) ≠ 0)
-    (fun τ => φ.val (coordinateSubmodule c T n fun v l => τ v l) + frequencyWeight β fun v l => τ v l) ⟨τ₀, by simpa using hSummandNeZero⟩
+    (univ.filter fun τ : ∀ v, Λ v → Fin (n + 1) => frequencySlice c T n (fun v l => τ v l) ≠ 0)
+    (fun τ => φ.val (frequencySlice c T n fun v l => τ v l) + frequencyWeight β fun v l => τ v l) ⟨τ₀, by simpa using hSummandNeZero⟩
   refine ⟨_, (mem_filter.1 hτ).2, ?_⟩
   rw [← φ.weighted_tensorPow h0, ← log_card_frequency_profiles, ← sum_slices_eq_tensor_pow c T n]
   refine φ.weighted_sum_le_add_log_card _ _ (fun σ hσ => le_trans ?_ (hmax σ (by simpa using hσ))) hs

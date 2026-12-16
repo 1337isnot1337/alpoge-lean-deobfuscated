@@ -87,7 +87,7 @@ lemma orbit_factor_expansion (h : LocalExpansionData D i p γ A) (C : CycleLabel
         indicator2 (∀ b k, X (cond b (C.partner2 r) r) (false, k) = X (cond (!b) (C.partner2 r) r) (true, k)))
         (fun X (_ : Unit) => indicator2 (∀ b k, X (cond b (C.partner2 r) r) (false, k) = X (cond (!b) (C.partner2 r) r) (true, k)))
         fun _ _ _ => 0 :=
-      batchedBoxRep.const (fun _ => (IsSign.indicator2 _).f670928) fun _ => by simpa using norm_indicator_le_one (D := D) _
+      batchedBoxRep.const (fun _ => (IsSign.indicator2 _).varsInRange) fun _ => by simpa using norm_indicator_le_one (D := D) _
     refine (hc.mono zero_le_one le_rfl).congr (fun _ => rfl) fun X k => ?_
     have hw : ∀ μ : MaskPayloadIndex (Bool ⊕ R) w → F,
         C.point2 A X r μ = indicator2 (μ = 0) * indicator2 (∀ i, X r (false, i) = X r (true, i)) := fun μ => by
@@ -160,7 +160,7 @@ theorem permutation_equality_expansion (hk : card J ≤ 2 ^ k) (h : LocalExpansi
       (fun x y => combinedTensor e₁ e₂ e₃ A c x y * pairConsistencyIndicator y) fun _ y => left_independent_input_proof y := by
   obtain ⟨C⟩ := exists_permutation_certificate π
   have H := (batchedBoxRep.abelianProd fun r : C.DegreeCompatible => orbit_factor_expansion h C r.1).weighted_sum2 (fun _ (_ : J × L → F) => (1 : LaurentPoly))
-    (fun x v => spliceInputs x v) (fun _ _ => IsSign.one2.f670928) (m' := card J * card L) fun _ => by
+    (fun x v => spliceInputs x v) (fun _ _ => IsSign.one2.varsInRange) (m' := card J * card L) fun _ => by
       simp [Fintype.card_prod, ZMod.card]
   refine (H.mono ?_ (by simp)).congr (fun x => ?_) fun x k => ?_
   · have := Fintype.card_le_of_injective (fun r : C.DegreeCompatible => r.1) Subtype.val_injective

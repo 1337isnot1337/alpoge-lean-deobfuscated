@@ -20,7 +20,7 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 def blockFloor (κ : ℝ) (b radius8 : ℕ) (θ : ℝ) (x : ℝ) : ℝ :=
   b * ⌊(x / κ + radius8 + θ) / b⌋
 
-theorem block_floor_frobenius_data {κ : ℝ} (hκ : 0 < κ) (b radius8 : ℕ) (θ : ℝ) : Filtration2.FrobeniusData (blockFloor κ b radius8 θ) := by
+theorem block_floor_frobenius_data {κ : ℝ} (hκ : 0 < κ) (b radius8 : ℕ) (θ : ℝ) : Filtration2.MonotoneWithLinearGrowth (blockFloor κ b radius8 θ) := by
   refine ⟨fun x y hxy => ?_, ⟨1 / κ + radius8 + |θ| + b, fun x => ?_⟩⟩
   · unfold blockFloor
     gcongr

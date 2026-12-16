@@ -231,7 +231,7 @@ def specializedScale {R : Type} [CommRing R] {χ : B →+* R} (φ : FormLocaliza
   exceptionRateNNReal i σ := (𝒞.θ i).eval₂ χ (S.ρ i σ)
   ep' i σ := (𝒞.e' i).eval₂ χ (S.ρ i σ)
   z i σ := φ (localizedInverse hS 𝒞 k₂ 𝒞.D) * (𝒞.extraSets i).eval₂ χ (S.ρ i σ)
-  f670928 a := 𝒞.e.eval₂ χ (S.Θ a)
+  pointScale a := 𝒞.e.eval₂ χ (S.Θ a)
   be a := φ (localizedInverse hS 𝒞 k₂ 𝒞.D) * 𝒞.be.eval₂ χ (S.Θ a)
   coeff12 a := φ (localizedInverse hS 𝒞 k₂ 𝒞.β * localizedInverse hS 𝒞 k₂ 𝒞.vp ^ (k₁ + 1) * localizedInverse hS 𝒞 k₂ 𝒞.D) * 𝒞.be.eval₂ χ (S.Θ a)
   y j a := φ (localizedInverse hS 𝒞 k₂ 𝒞.D) * (𝒞.y j).eval₂ χ (S.Θ a)
@@ -322,7 +322,7 @@ theorem specialized_scale_within_bounds (hW : 𝒞.W.Monic) (hMonic102 : ∀ i, 
   · simp only [specializedScale, map_mul, map_pow]
     linear_combination (φ (localizedInverse hS 𝒞 k₂ 𝒞.D) * 𝒞.be.eval₂ χ (S.Θ a) *
       (φ (localizedInverse hS 𝒞 k₂ 𝒞.vp) * χ 𝒞.vp) ^ (k₁ + 1)) * hβ' + (φ (localizedInverse hS 𝒞 k₂ 𝒞.D) * 𝒞.be.eval₂ χ (S.Θ a)) * hPowOne
-  · have hs : ∑ a, (specializedScale hS 𝒞 k₂ k₁ φ S).f670928 a ^ k₂ = χ (rootValueTrace hS 𝒞.W (𝒞.e ^ k₂)) := by
+  · have hs : ∑ a, (specializedScale hS 𝒞 k₂ k₁ φ S).pointScale a ^ k₂ = χ (rootValueTrace hS 𝒞.W (𝒞.e ^ k₂)) := by
       rw [(map_trace_charpoly_of_split hS hW _ χ S.inj.1 S.exists_iterated_contraction.1).1]
       simp only [specializedScale, eval₂_pow]
     rw [hs]

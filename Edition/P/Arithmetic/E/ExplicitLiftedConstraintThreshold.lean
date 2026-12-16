@@ -15,7 +15,7 @@ theorem lifted_constraints_of_aux_bounds (model : HasGaussianFiltrationModel) (i
     (hT : 10 ^ 6 * ((hWMeasurable 2000 T.n : ℝ) + 1) ^ 3 ≤ t) (hK : t ^ combinedParameterBound 2000 T.n ≤ J) (hLogBound28 : Real.log J ≤ t) :
     LiftedConstraints.liftedModelPrimeRealization T s m Q' J := by
   obtain ⟨modelData⟩ := model
-  obtain ⟨A⟩ := cone_input_of_imported_model modelData
+  obtain ⟨A⟩ := nonempty_arithmeticModel_of_imported modelData
   obtain ⟨d⟩ := degreeTheory_nonempty A
   obtain ⟨-, n0, hQ, hQBound35⟩ := stageHypotheses_bounds hyp
   have c : (2000 : ℝ) ≤ (2000 : ℕ) := by norm_num

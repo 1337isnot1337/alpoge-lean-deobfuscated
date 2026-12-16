@@ -230,8 +230,8 @@ theorem cut2 (c2 : AnalyticUniformization.LevelFourPeriodicVectorsFixed) (hAuxIn
   obtain ⟨F, f1, f2⟩ := hF w
   have sub := connectedComponentIn_subset S p
   generalize connectedComponentIn S p = 𝒞 at sub hSubgroupProperty
-  choose! o f670928 using fun s (h : ∃ v, (w, v, s) ∈ S) => h
-  choose! δ d1 d2 using fun q (hq : (w, q) ∈ S) => tr _ (f670928 q.2 ⟨q.1, hq⟩) _ hq rfl
+  choose! o hoMem using fun s (h : ∃ v, (w, v, s) ∈ S) => h
+  choose! δ d1 d2 using fun q (hq : (w, q) ∈ S) => tr _ (hoMem q.2 ⟨q.1, hq⟩) _ hq rfl
   choose! x x1 scaled_C_zero_add_beta_le_C_zero_aux using fun l (h : ∃ q, (w, q) ∈ 𝒞 ∧ (q.2, f (δ q)) = l) => h
   refine ⟨((F ×ˢ Finset.univ).filter fun l => ∃ q, (w, q) ∈ 𝒞 ∧ (q.2, f (δ q)) = l).image x, Nat.cast_le.2
     (Finset.card_image_le.trans ((Finset.card_filter_le _ _).trans ((Finset.card_product _ _).trans_le
@@ -239,7 +239,7 @@ theorem cut2 (c2 : AnalyticUniformization.LevelFourPeriodicVectorsFixed) (hAuxIn
     fun q hq => ?_⟩
   have m := x1 _ ⟨q, hq, rfl⟩
   obtain ⟨e1, e2⟩ := Prod.ext_iff.1 (scaled_C_zero_add_beta_le_C_zero_aux _ ⟨q, hq, rfl⟩)
-  obtain ⟨γ, hγ, e⟩ := k _ (f670928 q.2 ⟨q.1, sub hq⟩) _ (d1 _ (sub m)) _ (d1 q (sub hq)) e2
+  obtain ⟨γ, hγ, e⟩ := k _ (hoMem q.2 ⟨q.1, sub hq⟩) _ (d1 _ (sub m)) _ (d1 q (sub hq)) e2
   have e3 := d2 _ (sub m)
   rw [show (x (q.2, f (δ q))).2 = q.2 from e1, e, ← d2 q (sub hq)] at e3
   exact ⟨γ, hSubgroupProperty γ hγ _ hq (e3 ▸ m), Finset.mem_image.2 ⟨_, Finset.mem_filter.2

@@ -1,7 +1,7 @@
 /- Reading edition
-Derives convergence of bounded continuous integrals from characteristic functions and uses
-truncation to extend weak convergence to continuous functions with uniformly bounded
-second moments.
+Derives weak convergence of probability measures on finite-dimensional real
+normed spaces from dual characteristic functions. Uses truncation to extend weak
+convergence to continuous L2 functions with uniformly bounded second moments.
 -/
 
 module
@@ -16,15 +16,15 @@ namespace AuxiliaryTheory.GaussianConvergence
 
 section FiniteDimensional2
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E] {ν : ℕ → Measure E} {basePoint5 : Measure E}
-  [∀ i, IsProbabilityMeasure (ν i)] [IsProbabilityMeasure basePoint5]
+  [MeasurableSpace E] [BorelSpace E] {ν : ℕ → Measure E} {limitMeasure : Measure E}
+  [∀ i, IsProbabilityMeasure (ν i)] [IsProbabilityMeasure limitMeasure]
 
 theorem tendsto_integral_of_charFunDual
-    (h : ∀ L : StrongDual ℝ E, Tendsto (fun i => charFunDual (ν i) L) atTop (𝓝 (charFunDual basePoint5 L)))
-    (g : E →ᵇ ℝ) : Tendsto (fun i => ∫ z, g z ∂ν i) atTop (𝓝 (∫ z, g z ∂basePoint5)) := by
+    (h : ∀ L : StrongDual ℝ E, Tendsto (fun i => charFunDual (ν i) L) atTop (𝓝 (charFunDual limitMeasure L)))
+    (g : E →ᵇ ℝ) : Tendsto (fun i => ∫ z, g z ∂ν i) atTop (𝓝 (∫ z, g z ∂limitMeasure)) := by
   set e := toEuclidean (E := E)
   have he : Measurable e := e.continuous.measurable
-  have hE : TendstoInDistribution (fun _ : ℕ => (e : E → _)) atTop e ν basePoint5 := by
+  have hE : TendstoInDistribution (fun _ : ℕ => (e : E → _)) atTop e ν limitMeasure := by
     refine .of_tendsto_charFun (fun _ => he.aemeasurable) he.aemeasurable fun t => ?_
     have hCharFunMap (ρ : Measure E) : charFun (ρ.map e) t =
         charFunDual ρ ((InnerProductSpace.toDualMap ℝ _ t).comp (e : E →L[ℝ] _)) := by
@@ -41,7 +41,7 @@ theorem tendsto_integral_of_charFunDual
 
 end FiniteDimensional2
 
-section RingProperties
+section Truncation
 
 def cut2 (R a : ℝ) : ℝ := max (-R) (min R a)
 
@@ -72,23 +72,23 @@ theorem integral_clip_error_le2 (hf : Continuous f) {R : ℝ} (hR : 0 < R) (ρ :
     ← Real.norm_eq_abs]
   exact norm_integral_le_of_norm_le (h2.integrable_sq.div_const R) (ae_of_all _ fun z => abs_sub_clip_le_sq_div hR (f z))
 
-theorem tendsto_integral_of_second_moment {ν : ℕ → Measure E} {basePoint5 : Measure E}
-    [∀ i, IsProbabilityMeasure (ν i)] [IsProbabilityMeasure basePoint5]
-    (hw : ∀ g : E →ᵇ ℝ, Tendsto (fun i => ∫ z, g z ∂ν i) atTop (𝓝 (∫ z, g z ∂basePoint5)))
-    (hf : Continuous f) (h2 : ∀ i, MemLp f 2 (ν i)) (hMemLp : MemLp f 2 basePoint5) {B : ℝ}
-    (hB : ∀ i, ∫ z, f z ^ 2 ∂ν i ≤ B) : Tendsto (fun i => ∫ z, f z ∂ν i) atTop (𝓝 (∫ z, f z ∂basePoint5)) := by
+theorem tendsto_integral_of_second_moment {ν : ℕ → Measure E} {limitMeasure : Measure E}
+    [∀ i, IsProbabilityMeasure (ν i)] [IsProbabilityMeasure limitMeasure]
+    (hw : ∀ g : E →ᵇ ℝ, Tendsto (fun i => ∫ z, g z ∂ν i) atTop (𝓝 (∫ z, g z ∂limitMeasure)))
+    (hf : Continuous f) (h2 : ∀ i, MemLp f 2 (ν i)) (hMemLp : MemLp f 2 limitMeasure) {B : ℝ}
+    (hB : ∀ i, ∫ z, f z ^ 2 ∂ν i ≤ B) : Tendsto (fun i => ∫ z, f z ∂ν i) atTop (𝓝 (∫ z, f z ∂limitMeasure)) := by
   refine Metric.tendsto_nhds.2 fun ε hε => ?_
-  set B₀ := ∫ z, f z ^ 2 ∂basePoint5
+  set B₀ := ∫ z, f z ^ 2 ∂limitMeasure
   have hlim : Tendsto (fun R : ℝ => (B + B₀) / R) atTop (𝓝 0) := tendsto_const_nhds.div_atTop tendsto_id
-  obtain ⟨R, hRPos, hR⟩ := ((hlim.eventually (gt_mem_nhds (half_pos hε))).and (eventually_gt_atTop 0)).exists
+  obtain ⟨R, hErrLt, hR⟩ := ((hlim.eventually (gt_mem_nhds (half_pos hε))).and (eventually_gt_atTop 0)).exists
   filter_upwards [Metric.tendsto_nhds.1 (hw (boundedClip hf hR.le)) _ (half_pos hε)] with i hi
   have h₁ := (integral_clip_error_le2 hf hR (ν i) (h2 i)).trans (div_le_div_of_nonneg_right (hB i) hR.le)
-  have h₀ := integral_clip_error_le2 hf hR basePoint5 hMemLp
-  rw [add_div] at hRPos
+  have h₀ := integral_clip_error_le2 hf hR limitMeasure hMemLp
+  rw [add_div] at hErrLt
   rw [Real.dist_eq, abs_lt] at hi ⊢
   rw [abs_le] at h₀ h₁
   constructor <;> linarith [h₀.1, h₀.2, h₁.1, h₁.2, hi.1, hi.2]
 
-end RingProperties
+end Truncation
 
 end AuxiliaryTheory.GaussianConvergence

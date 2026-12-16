@@ -73,7 +73,7 @@ theorem algebraic_dependence_holds : AlgebraicDependenceStatement := by
   · let v₀ : ℕ → Option (Option (κ π)) := prepend (some none) fun k =>
       if h : k < Nat.card (κ π) then some (some (enum.symm ⟨k, h⟩)) else none
     have hAevalEq : ∀ t : ℂ, MvPolynomial.aeval (fun o : Option (κ π) => o.elim t (y ∘ a π))
-        (SearchProcedure2.val (fun i => (v₀ i).elim 0 (MvPolynomial.X : Option (κ π) → MvPolynomial (Option (κ π)) ℤ)) p) =
+        (SignedPolynomialCode.val (fun i => (v₀ i).elim 0 (MvPolynomial.X : Option (κ π) → MvPolynomial (Option (κ π)) ℤ)) p) =
           p.val (prepend t x') := by
       intro t
       rw [show ∀ q : MvPolynomial (Option (κ π)) ℤ, MvPolynomial.aeval (fun o : Option (κ π) => o.elim t (y ∘ a π)) q =

@@ -15,67 +15,67 @@ namespace AuxiliaryTheory.PrimeCoordinates.ProjectiveInterpolation
 
 variable {k : Type} [Field k] {ι : Type}
 
-def compare_of_coordinate_dependence (b : OnePoint k) (D : ℕ) (q : k[X]) : k[X] := b.elim (reflect D q) fun c => q.comp (X + C c)
-def ratio_scalar_descends (b : OnePoint k) : k[X] := b.elim 1 fun c => X - C c
+def localPolynomial (b : OnePoint k) (D : ℕ) (q : k[X]) : k[X] := b.elim (reflect D q) fun c => q.comp (X + C c)
+def pointFactor (b : OnePoint k) : k[X] := b.elim 1 fun c => X - C c
 def localUnitPolynomial (b : OnePoint k) (e : ℕ) : k[X] := b.elim (X ^ e) fun _ => 1
-def VanishesToOrder (b : OnePoint k) (D m : ℕ) (q : k[X]) : Prop := X ^ m ∣ compare_of_coordinate_dependence b D q
+def VanishesToOrder (b : OnePoint k) (D m : ℕ) (q : k[X]) : Prop := X ^ m ∣ localPolynomial b D q
 
-theorem localPolynomial_infty (D : ℕ) (q : k[X]) : compare_of_coordinate_dependence OnePoint.infty D q = reflect D q := rfl
-theorem localPolynomial_coe (c : k) (D : ℕ) (q : k[X]) : compare_of_coordinate_dependence (c : OnePoint k) D q = q.comp (X + C c) := rfl
-theorem pointFactor_infty : ratio_scalar_descends (OnePoint.infty : OnePoint k) = 1 := rfl
-theorem pointFactor_coe (c : k) : ratio_scalar_descends (c : OnePoint k) = X - C c := rfl
+theorem localPolynomial_infty (D : ℕ) (q : k[X]) : localPolynomial OnePoint.infty D q = reflect D q := rfl
+theorem localPolynomial_coe (c : k) (D : ℕ) (q : k[X]) : localPolynomial (c : OnePoint k) D q = q.comp (X + C c) := rfl
+theorem pointFactor_infty : pointFactor (OnePoint.infty : OnePoint k) = 1 := rfl
+theorem pointFactor_coe (c : k) : pointFactor (c : OnePoint k) = X - C c := rfl
 
-theorem localPolynomial_zero (b : OnePoint k) (D : ℕ) : compare_of_coordinate_dependence b D (0 : k[X]) = 0 := by
+theorem localPolynomial_zero (b : OnePoint k) (D : ℕ) : localPolynomial b D (0 : k[X]) = 0 := by
   induction b using OnePoint.rec with
   | infty => simp [localPolynomial_infty]
   | coe c => simp [localPolynomial_coe]
 
-theorem localPolynomial_sub (b : OnePoint k) (D : ℕ) (p q : k[X]) : compare_of_coordinate_dependence b D (p - q) =
-    compare_of_coordinate_dependence b D p - compare_of_coordinate_dependence b D q := by
+theorem localPolynomial_sub (b : OnePoint k) (D : ℕ) (p q : k[X]) : localPolynomial b D (p - q) =
+    localPolynomial b D p - localPolynomial b D q := by
   induction b using OnePoint.rec with
   | infty => simp only [localPolynomial_infty, reflect_sub]
   | coe c => simp only [localPolynomial_coe, sub_comp]
 
-theorem localPolynomial_C_mul (b : OnePoint k) (D : ℕ) (a : k) (q : k[X]) : compare_of_coordinate_dependence b D (C a *
-    q) = C a * compare_of_coordinate_dependence b D q := by
+theorem localPolynomial_C_mul (b : OnePoint k) (D : ℕ) (a : k) (q : k[X]) : localPolynomial b D (C a *
+    q) = C a * localPolynomial b D q := by
   induction b using OnePoint.rec with
   | infty => simp only [localPolynomial_infty, reflect_C_mul]
   | coe c => simp only [localPolynomial_coe, mul_comp, C_comp]
 
 theorem localPolynomial_mul (b : OnePoint k) {D E : ℕ} {p q : k[X]} (hp : p.natDegree ≤ D) (hq : q.natDegree ≤ E) :
-    compare_of_coordinate_dependence b (D + E) (p * q) = compare_of_coordinate_dependence b D p *
-        compare_of_coordinate_dependence b E q := by
+    localPolynomial b (D + E) (p * q) = localPolynomial b D p *
+        localPolynomial b E q := by
   induction b using OnePoint.rec with
   | infty => exact reflect_mul p q hp hq
   | coe c => simp only [localPolynomial_coe, mul_comp]
 
-theorem localPolynomial_one (b : OnePoint k) : compare_of_coordinate_dependence b 0 (1 : k[X]) = 1 := by
+theorem localPolynomial_one (b : OnePoint k) : localPolynomial b 0 (1 : k[X]) = 1 := by
   induction b using OnePoint.rec with
   | infty => simp [localPolynomial_infty]
   | coe c => simp [localPolynomial_coe]
 
 theorem localPolynomial_pow_linear (b : OnePoint k) {p : k[X]} (hp : p.natDegree ≤ 1) (m : ℕ) :
-    compare_of_coordinate_dependence b m (p ^ m) = compare_of_coordinate_dependence b 1 p ^ m := by
+    localPolynomial b m (p ^ m) = localPolynomial b 1 p ^ m := by
   induction m with
   | zero => simp [localPolynomial_one]
   | succ m ih =>
     have hm : (p ^ m).natDegree ≤ m := natDegree_pow_le.trans (by nlinarith)
     rw [pow_succ, localPolynomial_mul b hm hp, ih, pow_succ]
 
-theorem pointFactor_monic (b : OnePoint k) : (ratio_scalar_descends b).Monic := by
+theorem pointFactor_monic (b : OnePoint k) : (pointFactor b).Monic := by
   induction b using OnePoint.rec with
   | infty => exact monic_one
   | coe c => exact monic_X_sub_C c
 
-theorem natDegree_pointFactor_le (b : OnePoint k) : (ratio_scalar_descends b).natDegree ≤ 1 := by
+theorem natDegree_pointFactor_le (b : OnePoint k) : (pointFactor b).natDegree ≤ 1 := by
   induction b using OnePoint.rec with
   | infty => simp [pointFactor_infty]
   | coe c => simp [pointFactor_coe]
 
-theorem natDegree_pointFactor_pow_le (b : OnePoint k) (m : ℕ) : (ratio_scalar_descends b ^ m).natDegree ≤ m :=
+theorem natDegree_pointFactor_pow_le (b : OnePoint k) (m : ℕ) : (pointFactor b ^ m).natDegree ≤ m :=
   natDegree_pow_le.trans (by have := natDegree_pointFactor_le b; nlinarith)
 
-theorem localPolynomial_pointFactor (b : OnePoint k) : compare_of_coordinate_dependence b 1 (ratio_scalar_descends b) = X := by
+theorem localPolynomial_pointFactor (b : OnePoint k) : localPolynomial b 1 (pointFactor b) = X := by
   induction b using OnePoint.rec with
   | infty => simp [localPolynomial_infty, pointFactor_infty]
   | coe c => simp [localPolynomial_coe, pointFactor_coe]
@@ -85,14 +85,14 @@ theorem natDegree_localUnitPolynomial_le (b : OnePoint k) (e : ℕ) : (localUnit
   | infty => simp [localUnitPolynomial]
   | coe c => simp [localUnitPolynomial]
 
-theorem localPolynomial_localUnit_eq_one (b : OnePoint k) (e : ℕ) : compare_of_coordinate_dependence b e
+theorem localPolynomial_localUnit_eq_one (b : OnePoint k) (e : ℕ) : localPolynomial b e
     (localUnitPolynomial b e) = 1 := by
   induction b using OnePoint.rec with
   | infty => simp [localPolynomial_infty, localUnitPolynomial, reflect_monomial]
   | coe c => simp [localPolynomial_coe, localUnitPolynomial]
 
 theorem coprime_X_localPointFactor_of_ne {b b' : OnePoint k} (h : b ≠ b') :
-    IsCoprime X (compare_of_coordinate_dependence b' 1 (ratio_scalar_descends b)) := by
+    IsCoprime X (localPolynomial b' 1 (pointFactor b)) := by
   rw [irreducible_X.coprime_iff_not_dvd, X_dvd_iff]
   induction b using OnePoint.rec with
   | infty =>
@@ -130,7 +130,7 @@ theorem VanishesToOrder.mul {b : OnePoint k} {D E m m' : ℕ} {p q : k[X]} (dp :
   rw [VanishesToOrder, localPolynomial_mul b dp dq, pow_add]
   exact mul_dvd_mul hp hq
 
-theorem vanishesToOrder_pointFactor_pow (b : OnePoint k) (m : ℕ) : VanishesToOrder b m m (ratio_scalar_descends b ^ m) := by
+theorem vanishesToOrder_pointFactor_pow (b : OnePoint k) (m : ℕ) : VanishesToOrder b m m (pointFactor b ^ m) := by
   rw [VanishesToOrder, localPolynomial_pow_linear b (natDegree_pointFactor_le b), localPolynomial_pointFactor]
 
 theorem vanishes_iff_le_order_of_ne_zero {b : OnePoint k} {D m : ℕ} {q : k[X]} (h0 : q ≠ 0) (hq : q.natDegree ≤ D) :
@@ -171,18 +171,18 @@ theorem projectiveVanishingOrder_mul (b : OnePoint k) {D E : ℕ} {p q : k[X]} (
 theorem VanishesToOrder.exists_const_sub_raise_order {b : OnePoint k} {D m : ℕ} {p q : k[X]} (hp :
     VanishesToOrder b D m p) (hq : VanishesToOrder b D m q)
     (hp' : ¬ VanishesToOrder b D (m + 1) p) : ∃ a : k, VanishesToOrder b D (m + 1) (q - C a * p) := by
-  obtain ⟨p₁, f670928⟩ := hp
+  obtain ⟨p₁, hLocalFactorization⟩ := hp
   obtain ⟨q₁, eq⟩ := hq
   have h1 : p₁.coeff 0 ≠ 0 := fun h => hp' (by
-    rw [VanishesToOrder, f670928, pow_succ]
+    rw [VanishesToOrder, hLocalFactorization, pow_succ]
     exact mul_dvd_mul_left _ (X_dvd_iff.2 h))
   refine ⟨q₁.coeff 0 / p₁.coeff 0, ?_⟩
-  rw [VanishesToOrder, localPolynomial_sub, localPolynomial_C_mul, f670928, eq, pow_succ, mul_left_comm, ← mul_sub]
+  rw [VanishesToOrder, localPolynomial_sub, localPolynomial_C_mul, hLocalFactorization, eq, pow_succ, mul_left_comm, ← mul_sub]
   refine mul_dvd_mul_left _ (X_dvd_iff.2 ?_)
   rw [coeff_sub, coeff_C_mul, div_mul_cancel₀ _ h1, sub_self]
 
 theorem VanishesToOrder.exists_pointFactor_quotient {b : OnePoint k} {D m : ℕ} {q : k[X]} (h : VanishesToOrder b D m q) (h0 : q ≠ 0)
-    (hq : q.natDegree ≤ D) : ∃ (e : ℕ) (r : k[X]), D = m + e ∧ r.natDegree ≤ e ∧ q = ratio_scalar_descends b ^ m * r := by
+    (hq : q.natDegree ≤ D) : ∃ (e : ℕ) (r : k[X]), D = m + e ∧ r.natDegree ≤ e ∧ q = pointFactor b ^ m * r := by
   rw [vanishes_iff_le_order_of_ne_zero h0 hq] at h
   induction b using OnePoint.rec with
   | infty =>
@@ -196,12 +196,12 @@ theorem VanishesToOrder.exists_pointFactor_quotient {b : OnePoint k} {D m : ℕ}
     exact ⟨D - m, r, by omega, by omega, hr⟩
 
 theorem VanishesToOrder.cancel_pointFactor_pow_of_ne {b b' : OnePoint k} (hb : b ≠ b') {m e m' : ℕ} {r : k[X]} (hr : r.natDegree ≤ e)
-    (h : VanishesToOrder b' (m + e) m' (ratio_scalar_descends b ^ m * r)) : VanishesToOrder b' e m' r := by
+    (h : VanishesToOrder b' (m + e) m' (pointFactor b ^ m * r)) : VanishesToOrder b' e m' r := by
   rw [VanishesToOrder, localPolynomial_mul b' (natDegree_pointFactor_pow_le b m) hr,
       localPolynomial_pow_linear b' (natDegree_pointFactor_le b)] at h
   exact (coprime_X_localPointFactor_of_ne hb).pow.dvd_of_dvd_mul_left h
 
-def vanishingProduct (m : ι → ℕ) (N : Finset ι) (b : ι → OnePoint k) : k[X] := ∏ v ∈ N, ratio_scalar_descends (b v) ^ m v
+def vanishingProduct (m : ι → ℕ) (N : Finset ι) (b : ι → OnePoint k) : k[X] := ∏ v ∈ N, pointFactor (b v) ^ m v
 
 theorem vanishingProduct_ne_zero (m : ι → ℕ) (N : Finset ι) (b : ι → OnePoint k) : vanishingProduct m N b ≠ 0 :=
   Finset.prod_ne_zero_iff.2 fun v _ => pow_ne_zero _ (pointFactor_monic (b v)).ne_zero
@@ -217,10 +217,10 @@ theorem vanishingProduct_double_eq (n : ι → ℕ) (N : Finset ι) (b : ι → 
   | infty => simp [pointFactor_infty]
   | coe c => simp [pointFactor_coe]
 
-theorem vanishesToOrder_vanishingProduct (m : ι → ℕ) {N : Finset ι} (b : ι → OnePoint k) {v : ι} (hWitness : v ∈ N) :
+theorem vanishesToOrder_vanishingProduct (m : ι → ℕ) {N : Finset ι} (b : ι → OnePoint k) {v : ι} (hvMem : v ∈ N) :
     VanishesToOrder (b v) (∑ w ∈ N, m w) (m v) (vanishingProduct m N b) := by
   classical
-  rw [vanishingProduct, ← Finset.mul_prod_erase N _ hWitness, ← Finset.add_sum_erase N _ hWitness]
+  rw [vanishingProduct, ← Finset.mul_prod_erase N _ hvMem, ← Finset.add_sum_erase N _ hvMem]
   exact VanishesToOrder.mul (m' := 0) (natDegree_pointFactor_pow_le _ _) (natDegree_vanishingProduct_le m (N.erase v) b)
       (vanishesToOrder_pointFactor_pow _ _)
     (vanishesToOrder_zero_order _ _ _)
@@ -231,13 +231,13 @@ theorem exists_vanishingProduct_quotient (m : ι → ℕ) (b : ι → OnePoint k
   classical
   induction N using Finset.induction_on generalizing D q with
   | empty => exact ⟨D, q, by simp, hq, by simp [vanishingProduct]⟩
-  | insert v N hWitness ih =>
+  | insert v N hvNotMem ih =>
     obtain ⟨e, r, rfl, hr, rfl⟩ := (h v (Finset.mem_insert_self v N)).exists_pointFactor_quotient h0 hq
     have hImagesNe : ∀ w ∈ N, b v ≠ b w := fun w hw e =>
-      hWitness (hb (by simp) (by simp [hw]) e ▸ hw)
+      hvNotMem (hb (by simp) (by simp [hw]) e ▸ hw)
     obtain ⟨e', r', rfl, hr', rfl⟩ := ih (hb.mono (by simp)) (right_ne_zero_of_mul h0) hr
       fun w hw => (h w (Finset.mem_insert_of_mem hw)).cancel_pointFactor_pow_of_ne (hImagesNe w hw) hr
-    refine ⟨e', r', by rw [Finset.sum_insert hWitness, add_assoc], hr', ?_⟩
-    rw [vanishingProduct, vanishingProduct, Finset.prod_insert hWitness, mul_assoc]
+    refine ⟨e', r', by rw [Finset.sum_insert hvNotMem, add_assoc], hr', ?_⟩
+    rw [vanishingProduct, vanishingProduct, Finset.prod_insert hvNotMem, mul_assoc]
 
 end AuxiliaryTheory.PrimeCoordinates.ProjectiveInterpolation

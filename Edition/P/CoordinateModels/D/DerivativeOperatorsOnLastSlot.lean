@@ -1,7 +1,7 @@
 /- Reading edition
-Shows elementary derivative operators preserve the subalgebra avoiding a last-slot
-variable, act there as derivation-type maps, agree with partial differentiation on that
-variable, and have p-th powers equal to such partial derivatives.
+Splits off a last variable y for elementary Witt derivatives. Over an infinite
+field, powers applied to Q lie in the ideal of its weight-bounded derivatives. In
+characteristic p above slot zero, the partial derivative in y is a p-th power.
 -/
 
 module
@@ -28,15 +28,15 @@ theorem derivation_single_mul (x : CoordIndex dep) (Q R : CoordPolynomial K dep)
 
 omit [Fintype ι] in
 theorem deriv_X_mem_avoiding (hy : y.1.2 + 1 = dep y.1.1) (x u : CoordIndex dep) :
-    D p K (Finsupp.single x 1) (X u) ∈ IsAdapted K y := by
+    D p K (Finsupp.single x 1) (X u) ∈ withoutVariable K y := by
   refine supported_mono ?_ (diff_single_X_triangular x u).2.2
   rintro t ⟨h1, h2⟩ rfl
   have := u.2
   rw [← h1] at this
   omega
 
-theorem deriv_mem_avoiding (hy : y.1.2 + 1 = dep y.1.1) (x : CoordIndex dep) {a : CoordPolynomial K dep} (ha : a ∈ IsAdapted K y) :
-    D p K (Finsupp.single x 1) a ∈ IsAdapted K y := by
+theorem deriv_mem_avoiding (hy : y.1.2 + 1 = dep y.1.1) (x : CoordIndex dep) {a : CoordPolynomial K dep} (ha : a ∈ withoutVariable K y) :
+    D p K (Finsupp.single x 1) a ∈ withoutVariable K y := by
   induction ha using Algebra.adjoin_induction with
   | mem a ha => obtain ⟨u, -, rfl⟩ := ha; exact deriv_X_mem_avoiding hy x u
   | algebraMap c =>
@@ -58,11 +58,11 @@ theorem deriv_last_eq_pderiv (hy : y.1.2 + 1 = dep y.1.1) (Q : CoordPolynomial K
   · simp
 
 variable (K y) in
-def conj (E : Module.End K (CoordPolynomial K dep)) : Polynomial (IsAdapted K y) →+ Polynomial (IsAdapted K y) :=
+def conj (E : Module.End K (CoordPolynomial K dep)) : Polynomial (withoutVariable K y) →+ Polynomial (withoutVariable K y) :=
   AddMonoidHom.mk' (fun f => θ K y (E (ε K y f))) fun f g => by rw [map_add, map_add, map_add]
 
 omit [Fintype ι] in
-theorem conj_apply2 (E : Module.End K (CoordPolynomial K dep)) (f : Polynomial (IsAdapted K y)) :
+theorem conj_apply2 (E : Module.End K (CoordPolynomial K dep)) (f : Polynomial (withoutVariable K y)) :
     conj K y E f = θ K y (E (ε K y f)) := rfl
 
 omit [Fintype ι] in
@@ -72,7 +72,7 @@ theorem conj_iterate (E : Module.End K (CoordPolynomial K dep)) (i : ℕ) (Q : C
   | zero => rfl
   | succ i ih => rw [Function.iterate_succ_apply', ih, conj_apply2, fromPoly_toPoly, pow_succ', Module.End.mul_apply]
 
-theorem conj_isSplitGadget (hy : y.1.2 + 1 = dep y.1.1) (x : CoordIndex dep) : IsSplitGadget (conj K y (D p K (Finsupp.single x 1))) where
+theorem conj_isPolynomialDerivation (hy : y.1.2 + 1 = dep y.1.1) (x : CoordIndex dep) : IsPolynomialDerivation (conj K y (D p K (Finsupp.single x 1))) where
   mul f g := by
     rw [conj_apply2, conj_apply2, conj_apply2, map_mul, derivation_single_mul, map_add, map_mul, map_mul,
         toPoly_fromPoly, toPoly_fromPoly]
@@ -108,10 +108,10 @@ theorem deriv_pow_mem_ideal_span (I : WittMultiIndex dep) (i : ℕ) {c : ℝ} (h
   generalize D p K I ^ i = E at hE
   induction hE using Submodule.span_induction with
   | mem E hE =>
-    obtain ⟨J, hJMem, rfl⟩ := hE
-    exact Ideal.subset_span ⟨J, (indexWeight_of_scaled_degree hJMem).trans_le h, rfl⟩
+    obtain ⟨J, hJDeg, rfl⟩ := hE
+    exact Ideal.subset_span ⟨J, (indexWeight_of_scaled_degree hJDeg).trans_le h, rfl⟩
   | zero => exact zero_mem _
-  | add E E' _ _ hE hRenamed => exact add_mem hE hRenamed
+  | add E E' _ _ hE hEPrime => exact add_mem hE hEPrime
   | smul a E _ hE =>
     rw [LinearMap.smul_apply, smul_eq_C_mul]
     exact Ideal.mul_mem_left _ _ hE

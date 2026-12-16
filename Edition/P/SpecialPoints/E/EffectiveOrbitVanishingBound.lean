@@ -116,7 +116,7 @@ theorem chain_of_normal (defectIdeal : LatticeIndexBound) (adjugateTracePairing 
   rw [ModPFrobenius.aeval_eq_aeval_homogeneousComponent m j P dg] at z ⊢
   have n1 : levelPowerOperator (scaleOfGrowthBound G' b) (F R) 1 := ⟨(J.ground_le_iterate99 G R).trans (J.ground_le_self_iterate (J.ground_iterate99 G) R)⟩
   have hAckBound : levelPowerOperator (scaleOfGrowthBound G' b) ((A 70)^[F R + 1] (F R + 1)) 3 := ⟨(((J.ground_iterate99 G).mono.le_iterate_of_le (fun R => aLeM G (by decide) R) _ _).trans
-    (J.ground_iterate_mono_count (J.ground_iterate99 G) (J.le_ground_apply (J.ground_iterate99 G) _) _)).trans ((G'.mono (o097893 (scaleOfGrowthBound G' b) _ 2)).trans ((scaleOfGrowthBound G' b).succ_of_scale_by_q 2).ge)⟩
+    (J.ground_iterate_mono_count (J.ground_iterate99 G) (J.le_ground_apply (J.ground_iterate99 G) _) _)).trans ((G'.mono (le_affineLineGrading_of_le (scaleOfGrowthBound G' b) _ 2)).trans ((scaleOfGrowthBound G' b).succ_of_scale_by_q 2).ge)⟩
   refine (aeval_evalCoords_eq_ev m _ _).symm.trans ((growthBound_scale defectIdeal adjugateTracePairing (coordStepRel_spec m o) (B := fun ρ => {w | ∃ t : List T.G, t.length ≤ ρ * (R ^ R + 1) ∧ (∀ s ∈ t, s ∈ E) ∧
     w = hCrossIntegral m (t.prod • x)}) (O := {hCrossIntegral m (g • x)}) ?_ ?_ ⟨_, [], Nat.zero_le _, by simp, rfl⟩ (R := F R + 1) (b.trans (by omega))
     (a.2.1.trans_lt (by omega)) (K.P.predicate_bound_mono (R := F R) ?_ (Nat.le_succ _)) le_rfl rfl).2 _
@@ -138,7 +138,7 @@ theorem chain_of_normal (defectIdeal : LatticeIndexBound) (adjugateTracePairing 
     obtain ⟨y', rfl⟩ := inducedMap T m R a m.κ _ a.2.1 (s g h).2 _ _ _ p e ⟨y, Prod.ext rfl (funext fun i => ev_rho_inv_eq_ev_smul g y _)⟩
     exact ⟨g, h, y', rfl, funext fun i => ev_rho_inv_eq_ev_smul g y' _⟩
   rintro _ ⟨t, t1, t2, rfl⟩
-  exact (aeval_evalCoords_eq_ev m _ _).trans (z t (t1.trans (o097893 (scaleOfGrowthBound G' b) _ 99)) t2)
+  exact (aeval_evalCoords_eq_ev m _ _).trans (z t (t1.trans (le_affineLineGrading_of_le (scaleOfGrowthBound G' b) _ 99)) t2)
 
 end OrbitVanishing
 end PureShimuraBounds2.M

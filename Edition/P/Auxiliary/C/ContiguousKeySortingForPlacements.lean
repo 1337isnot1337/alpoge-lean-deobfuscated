@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs permutations grouping equal keys into contiguous intervals with bounded
-auxiliary space and derives placement bounds for fixed or sorted target keys.
+For 0 < card C ≤ T + 1 and n + 1 ≤ 2 ^ T, builds a HasContiguousFibers permutation
+with hasSizeBound graph and derives HasPlacementSize for fixed or permuted keys.
 -/
 
 module
@@ -41,7 +41,7 @@ lemma exists_grouping_perm_with_size_bound {C : Type} [Fintype C] [Nonempty C] (
     exact funext (columnEquiv.surjective.forall.2 (congrFun this))
   have h4 := flagged_consistency_cost_bound (J := Bool × Fin (n + 1)) (CodeBit := Fin T) (Kv := C) (N := 2 * (n + 1)) (k := T + 1) (b := 8 * (T + 1))
     (by simp) (by rw [pow_succ]; omega) (by simp; omega)
-  have h5 : hasSizeBound _ (sortedRowsIndicator (n := n + 1) columnEquiv) := congr_fun2 (sum_aux_vars (h2.mul (h4.comp h1))) h3
+  have h5 : hasSizeBound _ (sortedRowsIndicator (n := n + 1) columnEquiv) := hasSizeBound_of_pointwise_eq (sum_aux_vars (h2.mul (h4.comp h1))) h3
   refine (reindex_vars h5 fun y => (y.1, e.symm y.2.1, y.2.2)).mono ?_ fun x => bool_indicator_congr ?_
   · have a1 : (T + 1 + 1) ^ 2 ≤ (2 * (T + 1)) ^ 2 := by gcongr; omega
     have a2 : T + 1 ≤ (T + 1) ^ 3 := Nat.le_self_pow (by simp) _

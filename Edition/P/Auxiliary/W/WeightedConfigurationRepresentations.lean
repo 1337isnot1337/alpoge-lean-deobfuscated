@@ -1,7 +1,7 @@
 /- Reading edition
-Defines representations by weighted sums of configurations and local determination at
-planar points, then derives comparison inequalities and preservation under products and
-extensions.
+Builds weighted representations for products, constant tensors, extensions and copies.
+Under local determination, a matching kernel gives reachability for ordered weights
+and a.ex F G ≤ exp(c/G) * b.ex F G for G > 0 when the weight excess is at most c.
 -/
 
 module
@@ -20,20 +20,20 @@ variable {S : Type} [Fintype S] {μ : S → ℚ} {a b : WeightedTensor} {φ : S 
 def HasWeightedRepresentation (a : WeightedTensor) (μ : S → ℚ) (φ : S → ∀ v, a.X v) : Prop :=
   ∀ x, a.T x = ∑ s, haveI := Classical.propDecidable (x = φ s); if x = φ s then μ s else 0
 
-def DeterminesAt (a : WeightedTensor) (φ : S → ∀ v, a.X v) (p : EuclideanPlane) {M : Type} (component2 : S → M) : Prop :=
-  ∀ s s', (∀ v, a.y v = p → φ s v = φ s' v) → component2 s = component2 s'
+def DeterminesAt (a : WeightedTensor) (φ : S → ∀ v, a.X v) (p : EuclideanPlane) {M : Type} (label : S → M) : Prop :=
+  ∀ s s', (∀ v, a.y v = p → φ s v = φ s' v) → label s = label s'
 
 theorem HasWeightedRepresentation.exists_preimage_of_ne_zero (h : HasWeightedRepresentation a μ φ) {x} (hx :
     a.T x ≠ 0) : ∃ s, x = φ s := by
-  by_contra hNonzero
-  push Not at hNonzero
-  exact hx (by rw [h x]; exact sum_eq_zero fun s _ => ite_eq_right (hNonzero s))
+  by_contra hNoPreimage
+  push Not at hNoPreimage
+  exact hx (by rw [h x]; exact sum_eq_zero fun s _ => ite_eq_right (hNoPreimage s))
 
 theorem representation_of_injective_support (hφ : Function.Injective φ) (h1 : ∀ s, a.T (φ s) = μ s)
     (h0 : ∀ x, a.T x ≠ 0 → ∃ s, x = φ s) : HasWeightedRepresentation a μ φ := fun x => by
   by_cases hx : ∃ s, x = φ s
   · obtain ⟨s, rfl⟩ := hx
-    rw [sum_eq_single s (fun s' _ hNonzero => ite_eq_right fun h => hNonzero (hφ h).symm) (by simp), ite_eq_left rfl, h1]
+    rw [sum_eq_single s (fun s' _ hNeS => ite_eq_right fun h => hNeS (hφ h).symm) (by simp), ite_eq_left rfl, h1]
   · rw [sum_eq_zero fun s _ => ite_eq_right fun h => hx ⟨s, h⟩]
     exact not_not.1 fun h => hx (h0 x h)
 
@@ -55,7 +55,7 @@ theorem HasWeightedRepresentation.ex_eq_zero_of_empty [IsEmpty S] (h : HasWeight
   have : a.T = 0 := funext fun x => by rw [h x]; simp
   simp [WeightedTensor.ex, this]
 
-theorem upper_stack_up (a : WeightedTensor) (c : ℝ) (x) : (a.up c).UpperStack x = a.UpperStack x + c :=
+theorem totalWeight_up (a : WeightedTensor) (c : ℝ) (x) : (a.up c).totalWeight x = a.totalWeight x + c :=
   (add_assoc _ _ _).symm
 
 open Classical in
@@ -69,8 +69,8 @@ def localMatchingKernel (a b : WeightedTensor) (φ : S → ∀ v, a.X v) (ψ : S
   A z x x' := if ∃ s, (∀ v, a.y v = z → x v = φ s v) ∧ ∀ v, b.y v = z → x' v = ψ s v then 1 else 0
   loc z x₁ x₂ x₁' x₂' h h' := by
     refine if_congr (exists_congr fun s => and_congr ?_ ?_) rfl rfl
-    · exact forall_congr' fun v => forall_congr' fun hWitness => by rw [h v (Subtype.ext hWitness)]
-    · exact forall_congr' fun v => forall_congr' fun hWitness => by rw [h' v (Subtype.ext hWitness)]
+    · exact forall_congr' fun v => forall_congr' fun hAtZ => by rw [h v (Subtype.ext hAtZ)]
+    · exact forall_congr' fun v => forall_congr' fun hAtZ => by rw [h' v (Subtype.ext hAtZ)]
 
 theorem eq_of_local_matches (hk : ∀ v, DeterminesAt b ψ (a.y v) fun s => φ s v) {x} {s : S}
     (h : ∀ z, (localMatchingKernel a b φ ψ).A z x (ψ s) ≠ 0) : x = φ s := by
@@ -88,15 +88,15 @@ theorem prod_local_matches_eq_indicator (hk : ∀ v, DeterminesAt b ψ (a.y v) f
   · by_contra hNonzero
     exact hx (eq_of_local_matches hk fun z => prod_ne_zero_iff.1 hNonzero z (mem_univ z))
 
-theorem HasWeightedRepresentation.commutant_bound_of_pow_sub (ha : HasWeightedRepresentation a μ φ) (hb :
+theorem HasWeightedRepresentation.reaches (ha : HasWeightedRepresentation a μ φ) (hb :
     HasWeightedRepresentation b μ ψ) (hk : ∀ v, DeterminesAt b ψ (a.y v) fun s => φ s v)
-    (hw : ∀ s, a.UpperStack (φ s) ≤ b.UpperStack (ψ s)) : a.Reaches b := by
+    (hw : ∀ s, a.totalWeight (φ s) ≤ b.totalWeight (ψ s)) : a.Reaches b := by
   classical
-  refine WeightedTensor.ForwardStep.commutant_bound_of_pow_sub ⟨localMatchingKernel a b φ ψ, fun x => ?_, fun x x' hx' hA => ?_⟩
+  refine WeightedTensor.ForwardStep.reaches ⟨localMatchingKernel a b φ ψ, fun x => ?_, fun x x' hx' hA => ?_⟩
   · simp only [hb _, mul_sum]
     rw [ha x, sum_comm]
     refine sum_congr rfl fun s _ => ?_
-    rw [sum_eq_single (ψ s) (fun x' _ hNonzero => by rw [ite_eq_right hNonzero, mul_zero]) (by simp), prod_local_matches_eq_indicator hk,
+    rw [sum_eq_single (ψ s) (fun x' _ hNePsi => by rw [ite_eq_right hNePsi, mul_zero]) (by simp), prod_local_matches_eq_indicator hk,
       ite_eq_left rfl, ite_mul, one_mul, zero_mul]
     congr
   · obtain ⟨s, rfl⟩ := hb.exists_preimage_of_ne_zero hx'
@@ -105,10 +105,10 @@ theorem HasWeightedRepresentation.commutant_bound_of_pow_sub (ha : HasWeightedRe
 
 theorem HasWeightedRepresentation.ex_le (ha : HasWeightedRepresentation a μ φ) (hb : HasWeightedRepresentation b μ ψ)
     (hk : ∀ v, DeterminesAt b ψ (a.y v) fun s => φ s v) {c : ℝ}
-    (hw : ∀ s, a.UpperStack (φ s) ≤ b.UpperStack (ψ s) + c) (F : Flat) {G : ℝ} (hG : 0 < G) :
+    (hw : ∀ s, a.totalWeight (φ s) ≤ b.totalWeight (ψ s) + c) (F : Flat) {G : ℝ} (hG : 0 < G) :
     a.ex F G ≤ Real.exp (c / G) * b.ex F G := by
   rw [← WeightedTensor.ex_up]
-  exact (ha.commutant_bound_of_pow_sub (hb.up c) hk fun s => (hw s).trans_eq (upper_stack_up b c _).symm).ex_le F hG
+  exact (ha.reaches (hb.up c) hk fun s => (hw s).trans_eq (totalWeight_up b c _).symm).ex_le F hG
 
 def productEncoding {S' : Type} (a b : WeightedTensor) (φ : S → ∀ v, a.X v) (ψ : S' → ∀ v, b.X v) (s : S × S') : ∀ v, (a.mul b).X v :=
   Sum.rec (φ s.1) (ψ s.2)
@@ -131,43 +131,43 @@ theorem HasWeightedRepresentation.mul {S' : Type} [Fintype S'] {ν : S' → ℚ}
 
 theorem constant_configuration_representation {V : Type} [Fintype V] [DecidableEq V] [Nonempty V] (M : Type)
     [Fintype M] (y : V → EuclideanPlane) :
-    HasWeightedRepresentation (WeightedTensor.scaleParameter M y) (fun _ : M => 1) fun m _ => m := by
+    HasWeightedRepresentation (WeightedTensor.diagonalTensor M y) (fun _ : M => 1) fun m _ => m := by
   obtain ⟨v₀⟩ := ‹Nonempty V›
   refine representation_of_injective_support (fun _ _ h => congrFun h v₀) (fun _ => ite_eq_left fun _ _ => rfl) fun x hx => ?_
   refine ⟨x v₀, funext fun v => ?_⟩
-  by_contra hNonzero
-  exact hx (ite_eq_right fun h => hNonzero (h v v₀))
+  by_contra hNeCoord
+  exact hx (ite_eq_right fun h => hNeCoord (h v v₀))
 
 variable {M Q : Type} [Fintype M] [Fintype Q] [DecidableEq Q]
 
 open Classical in
-def ext (a : WeightedTensor) (μ : S → ℚ) (φ : S → ∀ v, a.X v) (component2 : S → M) (q : Q → EuclideanPlane) : WeightedTensor where
+def ext (a : WeightedTensor) (μ : S → ℚ) (φ : S → ∀ v, a.X v) (label : S → M) (q : Q → EuclideanPlane) : WeightedTensor where
   V := a.V ⊕ Q
   X := Sum.rec a.X fun _ => M
   coordinateInstance := Sum.rec a.coordinateInstance fun _ => inferInstance
-  T x := ∑ s, haveI := Classical.propDecidable (x = Sum.rec (φ s) fun _ => component2 s)
-    if x = Sum.rec (φ s) (fun _ => component2 s) then μ s else 0
+  T x := ∑ s, haveI := Classical.propDecidable (x = Sum.rec (φ s) fun _ => label s)
+    if x = Sum.rec (φ s) (fun _ => label s) then μ s else 0
   y := Sum.elim a.y q
   wt := Sum.rec a.wt fun _ _ => 0
   w0 := a.w0
 
-def extensionEncoding (a : WeightedTensor) (μ : S → ℚ) (φ : S → ∀ v, a.X v) (component2 : S → M) (q : Q → EuclideanPlane) (s : S) :
-    ∀ v, (ext a μ φ component2 q).X v := Sum.rec (φ s) fun _ => component2 s
+def extensionEncoding (a : WeightedTensor) (μ : S → ℚ) (φ : S → ∀ v, a.X v) (label : S → M) (q : Q → EuclideanPlane) (s : S) :
+    ∀ v, (ext a μ φ label q).X v := Sum.rec (φ s) fun _ => label s
 
-theorem extension_representation (component2 : S → M) (q : Q → EuclideanPlane) : HasWeightedRepresentation
-    (ext a μ φ component2 q) μ (extensionEncoding a μ φ component2 q) := fun _ => rfl
+theorem extension_representation (label : S → M) (q : Q → EuclideanPlane) : HasWeightedRepresentation
+    (ext a μ φ label q) μ (extensionEncoding a μ φ label q) := fun _ => rfl
 
-theorem upper_stack_extension_encoding (component2 : S → M) (q : Q → EuclideanPlane) (s : S) :
-    (ext a μ φ component2 q).UpperStack (extensionEncoding a μ φ component2 q s) = a.UpperStack (φ s) :=
+theorem totalWeight_extensionEncoding (label : S → M) (q : Q → EuclideanPlane) (s : S) :
+    (ext a μ φ label q).totalWeight (extensionEncoding a μ φ label q s) = a.totalWeight (φ s) :=
   congrArg (· + a.w0) <| (Fintype.sum_sum_type _).trans <| (congrArg (_ + ·) sum_const_zero).trans (add_zero _)
 
-theorem DeterminesAt.ext {p : EuclideanPlane} {N : Type} {l : S → N} (h : DeterminesAt a φ p l) (component2 : S →
+theorem DeterminesAt.ext {p : EuclideanPlane} {N : Type} {l : S → N} (h : DeterminesAt a φ p l) (label : S →
     M) (q : Q → EuclideanPlane) :
-    DeterminesAt (ext a μ φ component2 q) (extensionEncoding a μ φ component2 q) p l :=
-  fun s s' hs => h s s' fun v hWitness => hs (.inl v) hWitness
+    DeterminesAt (ext a μ φ label q) (extensionEncoding a μ φ label q) p l :=
+  fun s s' hs => h s s' fun v hAtP => hs (.inl v) hAtP
 
-theorem extension_determines_label (component2 : S → M) (q : Q → EuclideanPlane) (p : Q) :
-    DeterminesAt (ext a μ φ component2 q) (extensionEncoding a μ φ component2 q) (q p) component2 :=
+theorem extension_determines_label (label : S → M) (q : Q → EuclideanPlane) (p : Q) :
+    DeterminesAt (ext a μ φ label q) (extensionEncoding a μ φ label q) (q p) label :=
   fun _ _ hs => hs (.inr p) rfl
 
 omit [Fintype S] in
@@ -178,13 +178,13 @@ theorem DeterminesAt.mono {p : EuclideanPlane} {N N' : Type} {l : S → N} {l' :
     (hl : ∀ s s', l s = l s' → l' s = l' s') : DeterminesAt a φ p l' := fun s s' hs => hl s s' (h s s' hs)
 
 def copiedCoordinateEncoding (a : WeightedTensor) (φ : S → ∀ v, a.X v) (v₀ : a.V) (c : a.X v₀ → M) (q : Q → EuclideanPlane) (s : S) :
-    ∀ v, (a.diagonalColorTensor v₀ c q).X v := Sum.rec (φ s) fun _ => c (φ s v₀)
+    ∀ v, (a.attachCopies v₀ c q).X v := Sum.rec (φ s) fun _ => c (φ s v₀)
 
-theorem HasWeightedRepresentation.diagonalColorTensor (h : HasWeightedRepresentation a μ φ) (v₀ : a.V) (c : a.X v₀ →
+theorem HasWeightedRepresentation.attach_copies (h : HasWeightedRepresentation a μ φ) (v₀ : a.V) (c : a.X v₀ →
     M) (q : Q → EuclideanPlane) :
-    HasWeightedRepresentation (a.diagonalColorTensor v₀ c q) μ (copiedCoordinateEncoding a φ v₀ c q) := fun x => by
+    HasWeightedRepresentation (a.attachCopies v₀ c q) μ (copiedCoordinateEncoding a φ v₀ c q) := fun x => by
   classical
-  simp only [WeightedTensor.diagonalColorTensor]
+  simp only [WeightedTensor.attachCopies]
   split_ifs with hx
   · refine (h _).trans <| sum_congr rfl fun s _ => if_congr ⟨fun h => funext ?_, fun h => ?_⟩ rfl rfl
     · rintro (v | p)
@@ -194,8 +194,8 @@ theorem HasWeightedRepresentation.diagonalColorTensor (h : HasWeightedRepresenta
   · exact (sum_eq_zero fun s _ => ite_eq_right fun h => hx (by subst h; exact fun _ => rfl)).symm
 
 omit [Fintype S] in
-theorem upper_stack_attach_copies (v₀ : a.V) (c : a.X v₀ → M) (q : Q → EuclideanPlane) (s : S) :
-    (a.diagonalColorTensor v₀ c q).UpperStack (copiedCoordinateEncoding a φ v₀ c q s) = a.UpperStack (φ s) :=
+theorem totalWeight_attachCopies (v₀ : a.V) (c : a.X v₀ → M) (q : Q → EuclideanPlane) (s : S) :
+    (a.attachCopies v₀ c q).totalWeight (copiedCoordinateEncoding a φ v₀ c q s) = a.totalWeight (φ s) :=
   congrArg (· + a.w0) <| (Fintype.sum_sum_type _).trans <| (congrArg (_ + ·) sum_const_zero).trans (add_zero _)
 
 end AuxiliaryTheory.PlanarValuation.GaussianLimit

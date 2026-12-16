@@ -1,7 +1,7 @@
 /- Reading edition
-Formulates bounded representation properties, proves conditional evaluation bounds for
-local relations, and establishes closure laws for representations formed from products
-over binary vector translations.
+Bounds sign tables on n bits by 8 · 2ⁿ and the map returning Φ or 1 according to
+a single-coordinate test by 10 times the size bound for Φ. Proves closure and
+valuation lifting for translation-invariant size.
 -/
 
 module
@@ -67,7 +67,7 @@ lemma exists_conditional_table_bound (n : ℕ) : ∀ {ι : Type} (a : (ι → F)
   induction n with
   | zero =>
     intro ι a o f hf _ ho
-    exact ⟨1, by simp, congr_fun2 (hasSizeBound.val ho ho ho (fun u _ _ => if u = 1 then f 0 else 1)
+    exact ⟨1, by simp, hasSizeBound_of_pointwise_eq (hasSizeBound.val ho ho ho (fun u _ _ => if u = 1 then f 0 else 1)
       fun _ _ _ => (hf 0).ite_guard .one2) fun x => by rw [Subsingleton.elim (a x) 0]⟩
   | succ n ih =>
     intro ι a o f hf ha ho
@@ -76,18 +76,18 @@ lemma exists_conditional_table_bound (n : ℕ) : ∀ {ι : Type} (a : (ι → F)
       (fun y => f (Fin.cons c y)) (fun _ => hf _) (fun i => (ha _).reindex2 Sum.inl) (v c)
     obtain ⟨s0, h0, hPropZero⟩ := k 0
     obtain ⟨s1, h1, k1_2⟩ := k 1
-    refine ⟨_, ?_, congr_fun2 (sum_aux_vars ((indicator_forall fun c => atom_relation ((ha 0).reindex2 Sum.inl) (ho.reindex2 Sum.inl) (v c)
+    refine ⟨_, ?_, hasSizeBound_of_pointwise_eq (sum_aux_vars ((indicator_forall fun c => atom_relation ((ha 0).reindex2 Sum.inl) (ho.reindex2 Sum.inl) (v c)
       fun p q r => r = if p = c then q else 0).mul (hPropZero.mul k1_2))) fun x => ?_⟩
     · simp; omega
     · simp only [Sum.elim_inl, Sum.elim_inr, ← funext_iff]
       rw [show f (a x) = f (Fin.cons (a x 0) fun i => a x i.succ) from congrArg f (Fin.cons_self_tail _).symm]
       rcases (by decide : ∀ c : F, c = 0 ∨ c = 1) (a x 0) with c | c <;> simp [c]
-theorem representable_sign_table (ι : Type) [Fintype ι] (Φ : (ι → F) → LaurentPoly) (hΦ : ∀ x, IsSign (Φ x) := by solve_witt_identities) :
+theorem representable_sign_table (ι : Type) [Fintype ι] (Φ : (ι → F) → LaurentPoly) (hΦ : ∀ x, IsSign (Φ x) := by solve_isSign) :
     hasSizeBound (8 * 2 ^ card ι) Φ := by
   obtain ⟨s, h, k⟩ := exists_conditional_table_bound (card ι) (ι := ι ⊕ Unit) (fun x i => x (.inl ((Fintype.equivFin ι).symm i)))
     (fun x => x (.inr ())) (fun y => Φ fun i => y (Fintype.equivFin ι i)) (fun _ => hΦ _) (fun _ => DependsOnOneCoord.coord3 _)
     (DependsOnOneCoord.coord3 _)
-  refine congr_fun2 (of_size_le (sum_aux_vars ((atom_relation (DependsOnOneCoord.coord3 (.inr ())) (DependsOnOneCoord.coord3 (.inr ())) (DependsOnOneCoord.coord3 (.inr ()))
+  refine hasSizeBound_of_pointwise_eq (of_size_le (sum_aux_vars ((atom_relation (DependsOnOneCoord.coord3 (.inr ())) (DependsOnOneCoord.coord3 (.inr ())) (DependsOnOneCoord.coord3 (.inr ()))
     fun u _ _ => u = 1).mul k)) (by simp; omega)) fun x => ?_
   simpa [funext_iff, Unique.forall_iff] using (sum_indicator_eq_mul_right (1 : Unit → F) fun b => if b () = 1 then Φ x else 1).symm
 private lemma representable_relation (arg : RelationInput → ι) (rel : LocalRelation) : hasSizeBound 1 fun x => rel.ev fun t => x (arg t) :=
@@ -98,7 +98,7 @@ private lemma representable_conditional_sign {b : (ι → F) → F} (hb : Depend
   have v : ∀ t, DependsOnOneCoord fun x : ι ⊕ F → F => x (.inr t) := fun t => DependsOnOneCoord.coord3 _
   have w : ∀ t, DependsOnOneCoord fun x : ι ⊕ F → F => x (.inl (arg t)) := fun t => DependsOnOneCoord.coord3 _
   have k := fun c => hasSizeBound.val (v c) (w 1) (w 2) fun y p q => if y = 1 then (rel ![c, p, q] : SignType) else 1
-  refine congr_fun2 (of_size_le (sum_aux_vars ((indicator_forall fun c => atom_relation (w 0) (hb.reindex2 Sum.inl) (v c)
+  refine hasSizeBound_of_pointwise_eq (of_size_le (sum_aux_vars ((indicator_forall fun c => atom_relation (w 0) (hb.reindex2 Sum.inl) (v c)
     fun p q r => r = if p = c then q else 0).mul ((k 0).mul (k 1)))) (by simp)) fun x => ?_
   have e : (fun t => x (arg t)) = ![x (arg 0), x (arg 1), x (arg 2)] := by
     ext t; fin_cases t <;> rfl
@@ -109,7 +109,7 @@ lemma representable_conditional_relation {b : (ι → F) → F} (hb : DependsOnO
   rcases rel with rel | ⟨t, gate, lit⟩
   · exact representable_conditional_sign hb (fun t => arg (.inl t)) rel
   have v : DependsOnOneCoord fun x : ι ⊕ Unit → F => x (.inr ()) := DependsOnOneCoord.coord3 _
-  refine congr_fun2 (of_size_le (sum_aux_vars ((atom_relation (hb.reindex2 Sum.inl) (DependsOnOneCoord.coord3 (.inl (arg (.inl 0)))) v
+  refine hasSizeBound_of_pointwise_eq (of_size_le (sum_aux_vars ((atom_relation (hb.reindex2 Sum.inl) (DependsOnOneCoord.coord3 (.inl (arg (.inl 0)))) v
     fun p q r => r = if p = 1 then gate q else 0).mul
     (representable_relation (Sum.elim (fun _ => .inr ()) fun k => .inl (arg (.inr k))) (.inr (t, id, lit))))) (by simp)) fun x => ?_
   have e : ∀ (c : F) (G : F → LaurentPoly), ∑ u : Unit → F, indicator2 (u () = c) * G (u ()) = G c := fun c G => by
@@ -119,7 +119,7 @@ lemma representable_conditional_relation {b : (ι → F) → F} (hb : DependsOnO
   by_cases h : b x = 1 <;> simp [h, LocalRelation.ev]
 theorem conditional_representation : HasConditionalRepresentation := fun ι s Φ b hb h => by
   obtain ⟨A, C, _, _, arg, rel, h1, h2, h3⟩ := auxiliarySpace_iff.1 h
-  refine congr_fun2 (of_size_le (sum_aux_vars ((prod_uniform fun c => representable_conditional_relation (hb.reindex2 Sum.inl) (arg c) (rel c)).mul
+  refine hasSizeBound_of_pointwise_eq (of_size_le (sum_aux_vars ((prod_uniform fun c => representable_conditional_relation (hb.reindex2 Sum.inl) (arg c) (rel c)).mul
     (indicator_forall fun a : A => atom_relation (hb.reindex2 Sum.inl) (DependsOnOneCoord.coord3 (.inr a)) (DependsOnOneCoord.coord3 (.inr a))
       fun c p _ => c ≠ 1 → p = 0))) (by omega)) fun x => ?_
   by_cases hx : b x = 1
@@ -155,10 +155,10 @@ lemma translated_sum_aux {B : Type} [Fintype B] {Θ : (BinaryVector T → ι ⊕
   rcases (arg c t).2 with (_ | _) | _ <;> rfl
 lemma translated_mul (h : hasTranslationInvariantSize s Θ) (h' : hasTranslationInvariantSize s' thetaPrime2) : hasTranslationInvariantSize (s + s') fun x => Θ x * thetaPrime2 x := by
   obtain ⟨A, C, _, _, arg, rel, h1, h2, h3⟩ := h
-  obtain ⟨A', C', _, _, arg', indexChoice, k1_2, hBound, hFinal⟩ := h'
+  obtain ⟨A', C', _, _, arg', relRight, hCardALe, hCardCLe, hFinal⟩ := h'
   refine ⟨A ⊕ A', C ⊕ C', inferInstance, inferInstance, Sum.elim
     (fun c t => ((arg c t).1, (arg c t).2.map id .inl)) fun c t => ((arg' c t).1, (arg' c t).2.map id .inr),
-    Sum.elim rel indexChoice, by simp; omega, by simp; omega, fun x => ?_⟩
+    Sum.elim rel relRight, by simp; omega, by simp; omega, fun x => ?_⟩
   simp only [h3, hFinal, sum_assignments_sum_type, sum_mul_sum, Fintype.prod_sum_type, prod_mul_distrib, Sum.elim_inl,
     Sum.elim_inr]
   congr! with b _ u _ g _ c _ t g _ c _ t
@@ -225,8 +225,8 @@ theorem translated_representation_laws : TranslatedRepresentationLaws := ⟨fun 
 lemma hasTranslationInvariantSize.lift' {V V' : Val} (h : V.Le V') {Θ : (BinaryVector T → ι → F) → LaurentPoly} (H : @hasTranslationInvariantSize V _ _ s Θ) :
     @hasTranslationInvariantSize V' _ _ s Θ := by
   obtain ⟨A, C, _, _, arg, rel, h1, h2, h3⟩ := H
-  choose indexChoice r e using fun c => LocalRelation.nonempty_lift_int h (rel c)
-  refine ⟨A, C, _, _, fun c t => arg c (r c t), indexChoice, h1, h2, fun x => (h3 x).trans ?_⟩
+  choose relLifted r e using fun c => LocalRelation.exists_lift_of_le h (rel c)
+  refine ⟨A, C, _, _, fun c t => arg c (r c t), relLifted, h1, h2, fun x => (h3 x).trans ?_⟩
   exact sum_congr rfl fun u _ => prod_congr rfl fun g _ => prod_congr rfl fun c _ => (e c _).symm
 lemma hasTranslationInvariantSize.lift (H : @hasTranslationInvariantSize Val.empty2 _ _ s Θ) : hasTranslationInvariantSize s Θ := hasTranslationInvariantSize.lift' (Val.empty_le _) H
 end

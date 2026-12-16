@@ -1,7 +1,7 @@
 /- Reading edition
-Builds the σ-algebra of measurable sets whose cells and complementary cells lie in a given
-family. Proves that real and vector-valued functions with cell-compatible superlevel sets
-are measurable there.
+IsCellSplit of opposite filtrations is a closed bounded sublattice, and such 𝒟 gives
+cellMeasurableSpace of measurable E with E, Eᶜ cells in 𝒟. A measurable g with ±gᵢ
+superlevel cells in 𝒟 is measurable there, so C.cell (g⁻¹'F) ∈ 𝒟 for measurable F.
 -/
 
 module

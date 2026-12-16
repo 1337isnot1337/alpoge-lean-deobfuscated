@@ -42,7 +42,7 @@ theorem binary_growth_mono_beta {d : ℕ} {κ β β' C : ℝ} {F : MvPolynomial 
 
 theorem binary_growth_of_prime_selection {adm : ℕ → ℕ → ℝ → Prop} {J₀ Q : ℕ → ℕ → ℕ}
     (hC : ∀ n d t : ℕ, 2 ≤ n → 3 ≤ d →
-      PrimeSelectionBound (Fin 3) Unit (Fin 2) n 2 (polynomialRothIndexBound n d t)
+      PrimeSelectionVanishing (Fin 3) Unit (Fin 2) n 2 (polynomialRothIndexBound n d t)
           (J₀ n (polynomialRothIndexBound n d t)) (Q n (polynomialRothIndexBound n d t)))
     (hP : RothParametersExistWith polynomialRothIndexBound adm) (hL : SelectionImpliesRestrictedRangeBound) (hS :
         RestrictedRangeImpliesFullBound) :
@@ -55,7 +55,7 @@ theorem binary_growth_of_prime_selection {adm : ℕ → ℕ → ℝ → Prop} {J
     (fun F' hF' ha => hL n d _ K h e t₀ _ _ _ hd hG hN (hC n d t hn hd) F' hF' ha) F hF)
 
 theorem binary_prime_selection_of_vanishing {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (n d t : ℕ) (hn : 2 ≤ n) :
-    PrimeSelectionBound (Fin 3) Unit (Fin 2) n 2 (polynomialRothIndexBound n d t) (B (polynomialRothIndexBound n d t))
+    PrimeSelectionVanishing (Fin 3) Unit (Fin 2) n 2 (polynomialRothIndexBound n d t) (B (polynomialRothIndexBound n d t))
         (B (polynomialRothIndexBound n d t)) :=
   hB (Fin 3) Unit (Fin 2) n 2 (polynomialRothIndexBound n d t)
     (by rw [Fintype.card_fin]; exact (binary_degree_bound_lower_bounds n d t).2.1)

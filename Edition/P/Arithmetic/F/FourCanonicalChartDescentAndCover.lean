@@ -127,7 +127,7 @@ theorem exists_covering_chart_pair (hg : 2 ≤ g) (hc : 8 * (8 * g - 8) ^ 4 ≤ 
       ∀ P : Place2 X.closure2 X.L, P.ord2 (algebraMap X.K X.L (evalLinearTriple e la 0)) + X.fourCanonicalDivisor P ≤ 1 := by
   have hm (la : Fin 3 → α → Fin (c + 1)) : evalLinearTriple (fun a => algebraMap X.K X.L (e a)) la =
       fun i => algebraMap X.K X.L (evalLinearTriple e la i) := funext fun i => (algebraMap_section_triple i).symm
-  have hSpanEq : Submodule.span X.closure2 (Set.range fun a => algebraMap X.K X.L (e a)) = combinedStageValue X.fourCanonicalDivisor :=
+  have hSpanEq : Submodule.span X.closure2 (Set.range fun a => algebraMap X.K X.L (e a)) = riemannRochSpace X.fourCanonicalDivisor :=
     span_basis_eq_pluricanonical X.transcendental he
   have hg' : 2 * genus2 X.closure2 X.L + 1 ≤ 8 * g - 8 := by rw [X.genusEq]; omega
   obtain ⟨la, la', G₁, hLaProp, h₁, h₁', hAux, -, hcov⟩ :=
@@ -145,7 +145,7 @@ theorem IsFourCanonicalChart.exists_bounded_numerator_for_section (hg : 2 ≤ g)
         aevalAeval (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) A := by
   have hc : IsSeparatingPlaneChart _ _ _ := h
   have hinj := map_injective _ (algebraMap X.F X.closure2).injective
-  have hs' : algebraMap X.K X.L s ∈ combinedStageValue (((1 : ℕ) : ℤ) • X.fourCanonicalDivisor) := by
+  have hs' : algebraMap X.K X.L s ∈ riemannRochSpace (((1 : ℕ) : ℤ) • X.fourCanonicalDivisor) := by
     rw [Nat.cast_one, one_smul]
     exact hs
   obtain ⟨q, hqMem, hqt, hq⟩ :=

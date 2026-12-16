@@ -83,10 +83,10 @@ def ReductionLocusConnected : Prop := ForallTranscendental fun {_ L} _ _ _ W f =
 
 def LargeDegreeDimensionAndApproximation : Prop := ForallCurveFields fun K L _ _ _ => (∀ D : Divisor3 K L, 2 * (genus2 K L : ℤ) - 1 ≤ D.degree →
   (divisorSpaceDimension D : ℤ) + genus2 K L = D.degree + 1) ∧ ∀ D E : Divisor3 K L, E ≤ D → 2 * (genus2 K L : ℤ) - 1 ≤ E.degree →
-    ∀ α ∈ boundedAdeleSpace D, ∃ x ∈ combinedStageValue D, (α - fun _ => x) ∈ boundedAdeleSpace E
+    ∀ α ∈ boundedAdeleSpace D, ∃ x ∈ riemannRochSpace D, (α - fun _ => x) ∈ boundedAdeleSpace E
 
 def DivisorSpecializationProperties : Prop := ForallTranscendental fun {K _} _ _ _ W f => (∀ (c : Preliminaries5 W f), (∀ U, LiesOver3 W U → ¬ HasTranscendentalResidue K U f →
-    c.t (compare_of_coordinate_dependence W f U) ≠ 0) ∧ ∀ x ∈ combinedStageValue c.D, (∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V) →
+    c.t (compare_of_coordinate_dependence W f U) ≠ 0) ∧ ∀ x ∈ riemannRochSpace c.D, (∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V) →
   (∀ U, LiesOver3 W U → ¬ HasTranscendentalResidue K U f → x / c.t (compare_of_coordinate_dependence W f U) ∈ compare_of_coordinate_dependence W f U) ∧ c.IsCompatibleSection fun V => V.reduce2 x) ∧
   (∃ c : Preliminaries5 W f, (∀ O, c.t O = if f ∈ O then 1 else f) ∧ c.D = (principalDivisorOfFunction K f)⁻ ∧
     ∀ V ∈ residualTranscendenceLocus W f, c.E V = (principalDivisorOfFunction (ResidueField W) (V.reduce2 f))⁻) ∧
@@ -106,7 +106,7 @@ def ReductionGenusAndBranchIdentities : Prop := ForallNodalReduction fun {K L} _
 def Lift : Prop := ForallNodalReduction fun {_ L} _ _ _ {W f _ _} ν => ∀ (c : Preliminaries5 W f) (S : Set (ResidualTranscendentalValuation L W)),
   (∀ V ∈ S, V.g = 0 ∧ c.E V = 0) → (∀ b ∈ ν.N, ∀ b' ∈ ν.N, b.1 ∈ S → b'.1 ∈ S → b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f → b = b') →
   (∀ V ∈ residualTranscendenceLocus W f, V ∉ S → 2 * V.g - 1 + ν.componentBranchCount V ≤ (c.E V).degree) →
-    ∀ y, c.IsCompatibleSection y → ∃ x ∈ combinedStageValue c.D, ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V ∧ V.reduce2 x = y V
+    ∀ y, c.IsCompatibleSection y → ∃ x ∈ riemannRochSpace c.D, ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V ∧ V.reduce2 x = y V
 
 def IsAdmissibleEmbedding : Prop := ForallTranscendental fun {_ L} _ _ _ W f => ∃ s : Finset L, ↑s ⊆ (hScaleBound10 W.toSubring f : Set L) ∧
   ∀ x ∈ hScaleBound10 W.toSubring f, x ∈ Submodule.span (gen W.toSubring {f}) (s : Set L)
@@ -164,7 +164,7 @@ def NormalizedDifferentialChartExistence : Prop := ForallNodalReduction fun {K L
 
 def IntegralClosureGeneratedByBoundedPoles : Prop := ForallNodalReduction fun {K _} _ _ _ {W f _ _} ν =>
   (∀ V ∈ residualTranscendenceLocus W f, 2 * V.g - 1 + ν.componentBranchCount V ≤ (principalDivisorOfFunction (ResidueField W) (V.reduce2 f))⁻.degree) →
-    hScaleBound10 W.toSubring f ≤ gen W.toSubring {x | x ∈ combinedStageValue (2 • (principalDivisorOfFunction K f)⁻) ∧ ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V}
+    hScaleBound10 W.toSubring f ≤ gen W.toSubring {x | x ∈ riemannRochSpace (2 • (principalDivisorOfFunction K f)⁻) ∧ ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V}
 
 def MarkedChartFamilyExistence : Prop := ForallRationalValuation fun {K} L _ _ _ W => ∀ (m : ℕ) (Q : Fin m → Place2 K L) (d : Derivation K L L),
   Function.Injective Q → 2 < 2 * genus2 K L + m → d ≠ 0 → ∃ Δ : ChartFamily K L m, Δ.Good W.toSubring Q d 16

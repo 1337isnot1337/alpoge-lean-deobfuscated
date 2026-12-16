@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes shift and join identities for measured submodules and recovers relative
-measurements and order from joins with integer shifts of the unit.
+Identifies scaling on the lattice with the negative shift. Recovers relative measure
+and order on closed submodules from their joins with natural-number shifts of the unit.
 -/
 
 module
@@ -17,14 +17,14 @@ namespace AuxiliaryTheory.ClosedSubmoduleTheory
 open Closed2
 variable {T : Closed2} {ι κ : Type} [Fintype ι] [Fintype κ] {S S' : T.Sub ι}
 
-theorem shift_eq_neg_lattice_shift (t : ℝ) (hS : S ∈ T.L ι) : T.scale2 t S = (T.shift (-t) ι ⟨S, hS⟩).1 := T.tensorPowEqShift t ⟨S, hS⟩
+theorem shift_eq_neg_lattice_shift (t : ℝ) (hS : S ∈ T.L ι) : T.scale2 t S = (T.shift (-t) ι ⟨S, hS⟩).1 := T.scale_eq_neg_shift t ⟨S, hS⟩
 
 theorem shift_mem_lattice (t : ℝ) (hS : S ∈ T.L ι) : T.scale2 t S ∈ T.L ι := by
   rw [shift_eq_neg_lattice_shift t hS]
   exact Subtype.prop _
 
 theorem shift_add4 (s t : ℝ) (hS : S ∈ T.L ι) : T.scale2 (s + t) S = T.scale2 s (T.scale2 t S) := by
-  rw [shift_eq_neg_lattice_shift _ hS, shift_eq_neg_lattice_shift t hS, T.tensorPowEqShift, neg_add, T.shift_add]
+  rw [shift_eq_neg_lattice_shift _ hS, shift_eq_neg_lattice_shift t hS, T.scale_eq_neg_shift, neg_add, T.shift_add]
 
 theorem shift_zero3 (hS : S ∈ T.L ι) : T.scale2 0 S = S := by
   have h : T.shift 0 ι ⟨S, hS⟩ = ⟨S, hS⟩ := (T.shift 0 ι).injective (by rw [← T.shift_add, add_zero])
@@ -35,30 +35,30 @@ theorem shift_mono3 (t : ℝ) (hS : S ∈ T.L ι) (hS' : S' ∈ T.L ι) (h : S �
   exact (T.shift (-t) ι).monotone (show (⟨S, hS⟩ : T.L ι) ≤ ⟨S', hS'⟩ from h)
 
 theorem rel_shift_shift3 (t : ℝ) (hS : S ∈ T.L ι) (hS' : S' ∈ T.L ι) : T.rel (T.scale2 t S) (T.scale2 t S') = T.rel S S' := by
-  rw [shift_eq_neg_lattice_shift t hS, shift_eq_neg_lattice_shift t hS', T.shift5]
+  rw [shift_eq_neg_lattice_shift t hS, shift_eq_neg_lattice_shift t hS', T.rel_shift]
 
 theorem shift_map_sup (t : ℝ) (g : Matrix κ ι ℤ) (hS : S ∈ T.L ι) {B : T.Sub κ} (hB : B ∈ T.L κ) :
     T.scale2 t (S.map g ⊔ B) = (T.scale2 t S).map g ⊔ T.scale2 t B := by
-  rw [shift_eq_neg_lattice_shift t (T.map3 g S hS B hB), shift_eq_neg_lattice_shift t hS, shift_eq_neg_lattice_shift t hB]
-  exact T.shift_mul (-t) g ⟨S, hS⟩ ⟨B, hB⟩
+  rw [shift_eq_neg_lattice_shift t (T.map_sup_mem g S hS B hB), shift_eq_neg_lattice_shift t hS, shift_eq_neg_lattice_shift t hB]
+  exact T.shift_preserves_map_sup (-t) g ⟨S, hS⟩ ⟨B, hB⟩
 
-theorem shifted_unit_mem (φ : ℝ) : T.scale2 φ (T.o.pow ι) ∈ T.L ι := shift_mem_lattice φ (T.base_mem_closed ι)
+theorem shifted_unit_mem (φ : ℝ) : T.scale2 φ (T.o.pow ι) ∈ T.L ι := shift_mem_lattice φ (T.base_pow_mem ι)
 
 theorem shift_shift_unit (t φ : ℝ) : T.scale2 t (T.scale2 (φ - t) (T.o.pow ι)) = T.scale2 φ (T.o.pow ι) := by
-  rw [← shift_add4 _ _ (T.base_mem_closed ι), add_sub_cancel]
+  rw [← shift_add4 _ _ (T.base_pow_mem ι), add_sub_cancel]
 
 theorem shifted_unit_antitone {φ φ' : ℝ} (h : φ ≤ φ') : T.scale2 φ' (T.o.pow ι) ≤ T.scale2 φ (T.o.pow ι) := by
   rw [← shift_shift_unit (φ' - φ) φ', sub_sub_cancel]
-  exact T.pow_le_pow_of_le _ (sub_nonneg.2 h) _ (T.closure3 ι (shifted_unit_mem φ))
+  exact T.scale_le_self _ (sub_nonneg.2 h) _ (T.lattice_le_closed ι (shifted_unit_mem φ))
 
 theorem map_shifted_unit_le (φ : ℝ) (g : Matrix κ ι ℤ) : (T.scale2 φ (T.o.pow ι)).map g ≤ T.scale2 φ (T.o.pow κ) := by
-  have h := shift_map_sup φ g (T.base_mem_closed ι) (T.base_mem_closed κ)
+  have h := shift_map_sup φ g (T.base_pow_mem ι) (T.base_pow_mem κ)
   rw [sup_eq_right.2 (SubmoduleModel.Sub.map_pow_le g T.o)] at h
   exact le_sup_left.trans h.ge
 
-theorem lowSup_mem (φ : ℝ) (hS : S ∈ T.C ι) : T.joinShiftedUnit φ S ∈ T.L ι := T.supShiftedOriginMem φ S hS
+theorem joinShiftedUnit_mem_lattice (φ : ℝ) (hS : S ∈ T.C ι) : T.joinShiftedUnit φ S ∈ T.L ι := T.supShiftedOriginMem φ S hS
 
-theorem height_le_append_identity (φ : ℝ) (S : T.Sub ι) : S ≤ T.joinShiftedUnit φ S := le_sup_left
+theorem le_joinShiftedUnit (φ : ℝ) (S : T.Sub ι) : S ≤ T.joinShiftedUnit φ S := le_sup_left
 
 theorem shifted_unit_le_joinShiftedUnit (φ : ℝ) (S : T.Sub ι) : T.scale2 φ (T.o.pow ι) ≤ T.joinShiftedUnit φ S := le_sup_right
 
@@ -71,8 +71,8 @@ theorem joinShiftedUnit_absorb {φ φ' : ℝ} (h : φ ≤ φ') (S : T.Sub ι) : 
     T.joinShiftedUnit φ S := by
   rw [joinShiftedUnit, joinShiftedUnit, joinShiftedUnit, sup_assoc, sup_eq_right.2 (shifted_unit_antitone h)]
 
-theorem joinShiftedUnit_tensorPow (t φ : ℝ) (hS : S ∈ T.C ι) : T.joinShiftedUnit φ (T.scale2 t S) =
-    T.scale2 t (T.joinShiftedUnit (φ - t) S) := T.tensorPow_limit_sup_shiftedBase t φ S hS
+theorem joinShiftedUnit_shift (t φ : ℝ) (hS : S ∈ T.C ι) : T.joinShiftedUnit φ (T.scale2 t S) =
+    T.scale2 t (T.joinShiftedUnit (φ - t) S) := T.scale_sup_shifted_origin t φ S hS
 
 theorem joinShiftedUnit_map (φ : ℝ) (g : Matrix κ ι ℤ) (S : T.Sub ι) :
     T.joinShiftedUnit φ (S.map g) = (T.joinShiftedUnit φ S).map g ⊔ T.scale2 φ (T.o.pow κ) := by
@@ -97,7 +97,7 @@ theorem le_of_le_joinShiftedUnit (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) (h : 
 
 theorem eq_of_joinShiftedUnit_eq (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) (h : ∀ φ : ℝ, T.joinShiftedUnit φ S =
     T.joinShiftedUnit φ S') : S = S' :=
-  le_antisymm (le_of_le_joinShiftedUnit hS hS' fun n => (height_le_append_identity _ S).trans (h n).le)
-    (le_of_le_joinShiftedUnit hS' hS fun n => (height_le_append_identity _ S').trans (h n).ge)
+  le_antisymm (le_of_le_joinShiftedUnit hS hS' fun n => (le_joinShiftedUnit _ S).trans (h n).le)
+    (le_of_le_joinShiftedUnit hS' hS fun n => (le_joinShiftedUnit _ S').trans (h n).ge)
 
 end AuxiliaryTheory.ClosedSubmoduleTheory

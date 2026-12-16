@@ -58,7 +58,7 @@ theorem exists_polynomial_relations (a : OptimalSubvarietyInputs) (y₀ : Auxili
     ∃ 𝓡 : Finset (MvPolynomial ((MixedShimura2.PreservesUpper g r M × κ) ⊕ MixedShimura2.PreservesUpper g r M × κ) ℂ), ∀ p ∈ B.X r, ∀ q ∈ B.X r, stateAt (MixedShimura2.co M) θ p c₀ ≠ 0 →
       stateAt (MixedShimura2.co M) θ q c₀ ≠ 0 → ((∀ f ∈ 𝓡, eval (Sum.elim (embed2 (stateAt (MixedShimura2.co M) θ) c₀ p) (embed2 (stateAt (MixedShimura2.co M) θ) c₀ q)) f = 0) ↔
         ∃ y, TorsionMatrixCompatibility l y ∧ p ∈ relfinrank_bounds_of_orbit_card M {y} ∧ q ∈ relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l y)) := fun g =>
-  MixedShimura2.FrobeniusData.mono (MixedShimura2.FrobeniusData.conj2 (rel g) (a.b.stabilizer2 g)) fun M _ ⟨rel, mu⟩ r _ _ h3 B κ _ θ 𝒯 b c₀ l => by
+  MixedShimura2.EventuallyOnPositiveMultiples.mono (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (rel g) (a.b.stabilizer2 g)) fun M _ ⟨rel, mu⟩ r _ _ h3 B κ _ θ 𝒯 b c₀ l => by
   by_cases ex : ∃ y, TorsionMatrixCompatibility l y
   swap
   · exact ⟨{1}, fun p _ q _ _ _ => ⟨fun h => (one_ne_zero ((map_one _).symm.trans (h 1 (Finset.mem_singleton_self _)))).elim,

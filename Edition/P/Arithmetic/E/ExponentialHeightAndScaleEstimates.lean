@@ -9,7 +9,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmetic
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible
 
 theorem mul_exp_le_inv_sqrt {J t k x : ℝ} (hIndexJ : 1 ≤ J) (ht : 3 ≤ t) (hk : k ≤ t)
     (hExpLe25 : Real.exp (-t) ≤ J⁻¹) (hx : x ≤ -t ^ 2) : k * Real.exp x ≤ J ^ (-1 / 2 : ℝ) := by
@@ -201,9 +201,9 @@ theorem scale_estimates_of_preconditions : shiftedTransvectionReduction := by
     refine hc3.trans ?_
     have hz : ∀ v, d.D (F.E.z v) = d.D y := fun v => by
       rw [F.component2 v]
-      exact d.D_modularAction (F.g v) hfin
-    have hSumEqKRho : F.E.degree2 = K.k * K.ρ₀ := by
-      simp only [LocalModels.Data2.degree2, F.range, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
+      exact d.D_actOn (F.g v) hfin
+    have hSumEqKRho : F.E.totalRadius = K.k * K.ρ₀ := by
+      simp only [LocalModels.Data2.totalRadius, F.range, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
     have hX : ((K.k * K.ρ₀ : ℕ) : ℝ) ≤ J ^ (1 / 10 : ℝ) := by
       have h1 : K.k * K.ρ₀ ≤ K.ρ := hN.nodes.2.1
       have h2 : (K.ρ : ℝ) ≤ J ^ (1 / 10 : ℝ) := Nat.floor_le (Real.rpow_nonneg (by linarith) _)

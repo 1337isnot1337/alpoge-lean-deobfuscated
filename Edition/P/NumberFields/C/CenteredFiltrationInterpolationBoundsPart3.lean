@@ -11,7 +11,7 @@ import P.Auxiliary.S.ShearMatricesAndModularReduction
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
 open ArithmeticCore.NumberFields.SlopeEstimates.AdjacentLevelShearLift NumberField HeightElimination
 
 namespace CutParameterBounds

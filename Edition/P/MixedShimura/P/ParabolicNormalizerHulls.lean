@@ -136,8 +136,8 @@ lemma lattice_bound_of_le {c c' : ℝ} {τ : CoordinateFamily g} (h : IsReduced3
     fun m => (mul_le_mul_of_nonneg_right hc (Finset.sum_nonneg fun i _ =>
       mul_nonneg (c0.le.trans (hc.trans (h.2.1 i))) (sq_nonneg _))).trans (h.2.2.2.1 m), h.2.2.2.2⟩
 theorem shearedGrading (q : Siegel2.uniformHeightOrSubspace.FrobeniusCharacterization) (go : unipotentGrowth) (lc : UniformFrobeniusCondition) : LatticeModel := by
-  have one : ∀ G, FrobeniusData fun M => ∃ c 𝒯, Good G M c 𝒯 ∧ ∀ U, U ∈ 𝒯 ↔ Siegel2.uniformHeightOrSubspace.IsCharacteristicCover U := fun G =>
-    FrobeniusData.mono (FrobeniusData.conj2 (q G) (go G)) fun M _ ⟨⟨𝒯, lv, hq⟩, c₁, _, h⟩ => by
+  have one : ∀ G, EventuallyOnPositiveMultiples fun M => ∃ c 𝒯, Good G M c 𝒯 ∧ ∀ U, U ∈ 𝒯 ↔ Siegel2.uniformHeightOrSubspace.IsCharacteristicCover U := fun G =>
+    EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (q G) (go G)) fun M _ ⟨⟨𝒯, lv, hq⟩, c₁, _, h⟩ => by
       obtain ⟨-, -, c, c', -, c0, le, -, red, -, b⟩ := id lv
       rcases le_total c' c₁ with e | e
       · obtain ⟨C, δ, d0, d⟩ := b.decay
@@ -146,8 +146,8 @@ theorem shearedGrading (q : Siegel2.uniformHeightOrSubspace.FrobeniusCharacteriz
         exact ⟨c', 𝒯, ⟨lv, ⟨c0, fun τ x => (red τ x).imp fun _ y => lattice_bound_of_le y le c0⟩, b,
           ⟨C, C0, fun τ x => d τ (lattice_bound_of_le x e h.red.1)⟩, h.is_galois_of_algebraic_alg_closed⟩, hq⟩
   intro g
-  refine FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (FrobeniusData.conj2 (one g) (one (g + g))) (lc (g + g)))
-    (⟨64, by norm_num, fun _ _ h => h⟩ : FrobeniusData (64 ∣ ·))) fun M _ h => ⟨h.2, ?_, h.1.2⟩
+  refine EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (one g) (one (g + g))) (lc (g + g)))
+    (⟨64, by norm_num, fun _ _ h => h⟩ : EventuallyOnPositiveMultiples (64 ∣ ·))) fun M _ h => ⟨h.2, ?_, h.1.2⟩
   rintro G (rfl | rfl)
   exacts [h.1.1.1, h.1.1.2]
 end MixedShimura2.Special2

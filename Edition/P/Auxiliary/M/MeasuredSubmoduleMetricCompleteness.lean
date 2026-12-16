@@ -17,16 +17,16 @@ universe u
 
 variable {R : Type} [CommRing R] {M : MeasuredSystem.{u} R} {ι κ : Type} [Fintype ι] [Fintype κ]
 
-theorem valDist_triangle (A B C : M.toSubmoduleModel.Sub ι) :
+theorem symmRel_triangle (A B C : M.toSubmoduleModel.Sub ι) :
     M.rel A C + M.rel C A ≤ M.rel A B + M.rel B A + (M.rel B C + M.rel C B) := by
   rw [add_add_add_comm, add_comm (M.rel B A)]
   exact add_le_add (rel_triangle M A B C) (rel_triangle M C B A)
 
-scoped instance submoduleEMetricSpace : PseudoEMetricSpace (M.toSubmoduleModel.Sub ι) where
+scoped instance submodulePseudoEMetricSpace : PseudoEMetricSpace (M.toSubmoduleModel.Sub ι) where
   edist A B := M.rel A B + M.rel B A
   edist_self A := by rw [rel_self, add_zero]
   edist_comm A B := add_comm _ _
-  edist_triangle := valDist_triangle
+  edist_triangle := symmRel_triangle
 
 theorem edist_eq_rel_add_rel (A B : M.toSubmoduleModel.Sub ι) : edist A B = M.rel A B + M.rel B A := rfl
 theorem rel_le_edist (A B : M.toSubmoduleModel.Sub ι) : M.rel A B ≤ edist A B := le_self_add
@@ -89,7 +89,7 @@ theorem tendsto_map2 (t : Matrix κ ι R) (h : Tendsto A l (𝓝 S)) : Tendsto (
 theorem tendsto_comap2 (t : Matrix κ ι R) (h : Tendsto B l (𝓝 T)) :
     Tendsto (fun x => (B x).comap2 t) l (𝓝 (T.comap2 t)) :=
   ((continuous_of_rel_le (rel_comap_le M t)).tendsto T).comp h
-theorem tendsto_val_inf_apply (h : Tendsto A l (𝓝 S)) (h' : Tendsto A' l (𝓝 S')) :
+theorem tendsto_sub_inf (h : Tendsto A l (𝓝 S)) (h' : Tendsto A' l (𝓝 S')) :
     Tendsto (fun x => A x ⊓ A' x) l (𝓝 (S ⊓ S')) := by
   simpa only [Function.comp_def] using
     ((continuous_of_rel_le_add (rel_inf_le_add M)).tendsto (S, S')).comp (h.prodMk_nhds h')

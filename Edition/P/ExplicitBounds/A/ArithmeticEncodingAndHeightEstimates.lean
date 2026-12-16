@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds parameters in the arithmetic encoding and derives logarithmic height estimates for
-integer products, algebraic norms, and small integer coefficients.
+Proves FieldInequalityAt ε-monotonicity and bounds requiredDegree (d ≥ 1, r ≥ 2),
+degreeStepFactor (d ≥ 1), log height, norm, discriminant, and logHouse (|c| ≤ 3).
 -/
 
 import P.Arithmetic.H.HeightBoundEliminationSetup
@@ -18,7 +18,7 @@ theorem StatementData.FieldInequalityAt.mono {d : ℕ} {ε ε' A : ℝ} (hε : �
   have := mul_le_mul_of_nonneg_right hε (ArithmeticCore.logarithmic_radical_nonneg x)
   linarith [h F hF x h0 h1]
 
-theorem encode_lower_bounds {d r : ℕ} (s l m κ : ℕ) (hd : 1 ≤ d) (hr : 2 ≤ r) :
+theorem requiredDegree_lower_bounds {d r : ℕ} (s l m κ : ℕ) (hd : 1 ≤ d) (hr : 2 ≤ r) :
     6 * r ^ 4 ≤ ArithmeticCore.HeightElimination.requiredDegree d r s l m κ ∧
         50 * d ≤ ArithmeticCore.HeightElimination.requiredDegree d r s l m κ ∧
       ∀ j < d + 1, ArithmeticCore.HeightElimination.vanishingOrders d s l m κ j ≤
@@ -36,7 +36,7 @@ theorem encode_lower_bounds {d r : ℕ} (s l m κ : ℕ) (hd : 1 ≤ d) (hr : 2 
   | zero => exact le_add_right (Nat.mul_le_mul_left _ (by omega))
   | succ j => exact le_add_left (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by omega) hj.le))
 
-theorem scaled_sum_le_next_weight {d : ℕ} (hd : 1 ≤ d) (κ j : ℕ) :
+theorem scaled_sum_le_next_degreeStepFactor {d : ℕ} (hd : 1 ≤ d) (κ j : ℕ) :
     7 * d * ∑ i ∈ Finset.range j, ArithmeticCore.HeightElimination.degreeStepFactor d κ (i + 1) ≤
         ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1) := by
   induction j with
@@ -49,13 +49,13 @@ theorem scaled_sum_le_next_weight {d : ℕ} (hd : 1 ≤ d) (κ j : ℕ) :
     rw [Finset.sum_range_succ, e]
     nlinarith
 
-theorem weight_mono {d : ℕ} (hd : 1 ≤ d) (κ : ℕ) {i j : ℕ} (h : i ≤ j) :
+theorem degreeStepFactor_mono {d : ℕ} (hd : 1 ≤ d) (κ : ℕ) {i j : ℕ} (h : i ≤ j) :
     ArithmeticCore.HeightElimination.degreeStepFactor d κ i ≤ ArithmeticCore.HeightElimination.degreeStepFactor d κ j :=
   Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by omega) h)
 
-theorem weight_succ_lower_bound {d : ℕ} (hd : 1 ≤ d) (κ j : ℕ) :
+theorem degreeStepFactor_succ_lower_bound {d : ℕ} (hd : 1 ≤ d) (κ j : ℕ) :
     8 * d * (κ + 1) ≤ ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1) := by
-  simpa [ArithmeticCore.HeightElimination.degreeStepFactor] using weight_mono hd κ (show 1 ≤ j + 1 by omega)
+  simpa [ArithmeticCore.HeightElimination.degreeStepFactor] using degreeStepFactor_mono hd κ (show 1 ≤ j + 1 by omega)
 
 theorem integerLogHeight_nonneg2 (x : ℤ) : 0 ≤ ArithmeticCore.integerLogHeight x :=
   Real.log_nonneg (le_max_left _ _)

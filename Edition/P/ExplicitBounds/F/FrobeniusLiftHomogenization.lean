@@ -1,7 +1,7 @@
 /- Reading edition
-Relates the Frobenius lift of integer polynomials to Witt homogenization, proving weight
-identities, compatibility with sums, powers and renaming, and combines degree budgets to
-verify the lifted factor criterion.
+Shows homogenizeToWeight commutes with sums, powers, and Frobenius lifts. For 0 < n ≤
+k, 0 ≤ τ ≤ 1/4, j < s, deg u, g ≤ k, and weight-k A, proves lifted_factor_criterion
+with extendedDegreeBound n k bounds via geometric-sum factoring.
 -/
 
 import P.ExplicitBounds.W.WittHomogenizationAlgebra
@@ -50,12 +50,12 @@ section wittFrobeniusSubstitution
 variable (p : ℕ) (hn : 0 < n)
 
 private abbrev frobeniusExponentMap : (LiftedVar ι φ s →₀ ℕ) →+ WittMultiIndex (fun _ : LiftedVar ι φ s => n) :=
-  PolynomialElimination.up (PolynomialElimination.map_const_bot (dep := fun _ : LiftedVar ι φ s => n) fun _ => hn)
+  PolynomialElimination.up (PolynomialElimination.baseCoord (dep := fun _ : LiftedVar ι φ s => n) fun _ => hn)
     fun _ => p ^ (n - 1)
 
 private theorem frobeniusLift_X (K : Type) [Field K] (l : LiftedVar ι φ s) :
     wittFrobeniusSubstitution p (fun _ : LiftedVar ι φ s => n) K (X l) =
-      X (PolynomialElimination.map_const_bot (dep := fun _ : LiftedVar ι φ s => n) (fun _ => hn) l) ^ p ^ (n - 1) := by
+      X (PolynomialElimination.baseCoord (dep := fun _ : LiftedVar ι φ s => n) (fun _ => hn) l) ^ p ^ (n - 1) := by
   rw [wittFrobeniusSubstitution, aeval_X]
   simp only [wittVariables, WittVector.coeff_mk, hn, ↓reduceDIte]
   rfl
@@ -79,7 +79,7 @@ private theorem totalWeight_mapDomain_inl (τ : ι → ℝ) (a : ι →₀ ℕ) 
       p ^ (n - 1) * Finsupp.weight (scaledWeight n k τ) a := by
   rw [tupleWeight, weight_up, weight_map_domain, ← weight_const_mul]
   refine congrArg (fun w => Finsupp.weight w a) (funext fun v => ?_)
-  simp only [PolynomialElimination.map_const_bot, pow_zero, mul_one]
+  simp only [PolynomialElimination.baseCoord, pow_zero, mul_one]
   rfl
 
 end wittFrobeniusSubstitution
@@ -179,10 +179,10 @@ theorem lifted_factor_criterion (hn : 0 < n) (hnk : n ≤ k) {τ : ι → ℝ} (
     (hτ : ∀ l, 0 ≤ τ l ∧ τ l ≤ 1 / 4) {j : ℕ} (hj : j < s) (f : φ)
     (hu : (u j f).totalDegree ≤ k) (hg : g j f ≤ k) {A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n}
     (hA : A ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 k) :
-    weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ (liftPowers p n u g j f * A) ∈
+    weightedInverseTailSubst (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ (liftPowers p n u g j f * A) ∈
         weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (liftedWeight n k τ) (extendedDegreeBound n k) ∧
       homogenizeToDegree p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ (extendedDegreeBound n k)
-          (weightedHomogenization (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n k τ (liftPowers p n u g j f * A)) ∈
+          (weightedInverseTailSubst (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n k τ (liftPowers p n u g j f * A)) ∈
         (Submodule.span _ {auxiliaryLiftPowers (s := s) p n g j f} ⊔
             ArithmeticCore.relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n (sizeBound k)
                 (extendedRelationFamily (s := s) p n k τ ρ
@@ -205,7 +205,7 @@ theorem lifted_factor_criterion (hn : 0 < n) (hnk : n ≤ k) {τ : ι → ℝ} (
           weight_mono2 (fun l => by rw [mul_one]; exact hw l) a
       _ = c * Finsupp.weight (fun _ : ι => (1 : ℕ)) a := weight_const_mul c _ a
       _ ≤ c * k := Nat.mul_le_mul_left _ h1
-  obtain ⟨hGBound, hUBound⟩ := degree_budget_bounds hk hnk hg hc hU
+  obtain ⟨hGUBudget, hGkBudget⟩ := degree_budget_bounds hk hnk hg hc hU
   have hGU : G * U ≤ extendedDegreeBound n k := by omega
   have hAMem : A ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (fun l => (w l : ℝ)) ((c : ℝ) * k) := by
     refine WeightBounds.relax_weight_bound (ω' := fun _ => (c : ℝ)) (fun l => by exact_mod_cast hw l)
@@ -213,15 +213,15 @@ theorem lifted_factor_criterion (hn : 0 < n) (hnk : n ≤ k) {τ : ι → ℝ} (
     rw [WeightBounds.constant_indexWeight]
     exact mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 hA a ha) (Nat.cast_nonneg _)
   obtain ⟨hφA, hPhiAux⟩ := substitution_degree_bound (s := s) (φ := φ) k τ hn hA hAMem
-  set Φ := weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ A
+  set Φ := weightedInverseTailSubst (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ A
   set B := wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p)
     (map (Int.castRingHom _) (rename (Sum.inl : ι → LiftedVar ι φ s) (u j f)))
-  have hφ : weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ (liftPowers p n u g j f * A) =
+  have hφ : weightedInverseTailSubst (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ (liftPowers p n u g j f * A) =
       B ^ G * Φ := by
     simp only [liftPowers, map_mul, map_pow, substitution_lift_map, B, Φ, G]
   have hAtU := lift_rename_mem_weighted (s := s) (φ := φ) (k := k) p hn τ (u j f)
   have hB := (mem_weightAtMost_iff2 _ _).2 hAtU
-  have hFirstBound3 : (G : ℝ) * U + c * k + n * k ≤ extendedDegreeBound n k := by exact_mod_cast hGBound
+  have hFirstBound3 : (G : ℝ) * U + c * k + n * k ≤ extendedDegreeBound n k := by exact_mod_cast hGUBudget
   have hKNonneg : (0 : ℝ) ≤ k := k.cast_nonneg
   refine ⟨?_, ?_⟩
   · rw [hφ]
@@ -252,7 +252,7 @@ theorem lifted_factor_criterion (hn : 0 < n) (hnk : n ≤ k) {τ : ι → ℝ} (
       n) (PrimeCoordinates.PrimeFieldClosure p) (X l) ∈
       weightAtMost p (fun _ : LiftedVar ι φ s => n) (PrimeCoordinates.PrimeFieldClosure p) 1 1 := fun l => by
     simpa using lift_mem_weightAtMost p hn (X l) (totalDegree_X l).le
-  have hrel := extended_relation_coeff_power_bound (s := s) (k := k) hn hk τ ρ u p
+  have hrel := extended_relation_coeff_zero_pow_mem_relationSpace (s := s) (k := k) hn hk τ ρ u p
     (Sum.inr ((⟨j, hj⟩, f), 0))
   rw [extended_relation_coeff_zero_power hn τ ρ u p] at hrel
   have hRightZeroEq : loweredSystem n k τ ρ u (Sum.inr ((⟨j, hj⟩, f), (0 : Fin 2))) =
@@ -293,7 +293,7 @@ theorem lifted_factor_criterion (hn : 0 < n) (hnk : n ≤ k) {τ : ι → ℝ} (
     linear_combination (-H) * geom_sum₂_mul Y (v * e) G
   have hcs : ((extendedDegreeBound n k - G * U : ℕ) : ℝ) = extendedDegreeBound n k - (G : ℝ) * U := by
     rw [Nat.cast_sub hGU, Nat.cast_mul]
-  have hSecondBound2 : (G : ℝ) * k + 2 * G + n * k ≤ extendedDegreeBound n k := by exact_mod_cast hUBound
+  have hSecondBound2 : (G : ℝ) * k + 2 * G + n * k ≤ extendedDegreeBound n k := by exact_mod_cast hGkBudget
   rw [hcs] at hH
   rw [heq]
   refine add_mem (Submodule.mul_mem_mul

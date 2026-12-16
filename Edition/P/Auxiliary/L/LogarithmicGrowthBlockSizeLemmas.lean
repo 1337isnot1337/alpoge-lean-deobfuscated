@@ -13,7 +13,7 @@ public import P.Auxiliary.A.AdmissiblePathPairAsymptotics
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ExpBounds
+namespace AuxiliaryTheory.GrowthScaleModels.ExpBounds
 variable {R : GrowthScale}
 
 theorem exists_multiset_enumeration {ι : Type} [Fintype ι] (B : ι → ℕ) :
@@ -110,4 +110,4 @@ theorem exists_fixed_point_approx (W : HeightModel R) {𝔖 : Set (ℕ → ℝ)}
   obtain ⟨p, hfix, hp⟩ := AuxiliaryTheory.CompleteCATZeroSpace.exists_fixedPoint_of_bounded_orbit (G := G) (W.ν prodPoly y) e move
   exact ⟨p, fun g hg => hfix ⟨g, hg⟩, hp⟩
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ExpBounds
+end AuxiliaryTheory.GrowthScaleModels.ExpBounds

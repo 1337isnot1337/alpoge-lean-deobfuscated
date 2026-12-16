@@ -179,7 +179,7 @@ variable {T : Closed2}
 
 theorem rel_inf_right_le2 (X Y Y' : T.Sub Unit) : T.rel X (Y ⊓ Y') ≤ T.rel X Y + T.rel X Y' := by
   refine (T.rel_triangle X (X ⊓ Y') _).trans ?_
-  rw [T.rel_refl, add_comm]
+  rw [T.rel_inf_right, add_comm]
   exact add_le_add (T.rel_inf_le X Y Y') le_rfl
 
 theorem rel_sup_inf_le_rel_of_modular {S S' B W : T.Sub Unit} (le : S ⊔ S' ≤ B) (hB : T.rel B W ≠ ∞)
@@ -203,7 +203,7 @@ theorem rel_height_inf_of_summable (hb : LiftInfCompat) (h : JoinDefectSummable)
   intro A ℓ a U U' V ha hU hU'
   have scalar := fun S => A.B.rel_scalar ℓ a S ha
   have nonneg : ∀ S : A.M.Sub Unit, 0 ≤ (padicValInt ℓ (Algebra.norm ℤ a) : ℝ) / Module.finrank ℚ
-      A.F * FiniteRankModel.size2 S :=
+      A.F * FiniteRankModel.relativeDimension S :=
     fun S => mul_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (FiniteRankModel.dim_nonneg S)
   have val_sup_add_val_inf2 : (A.B.pl ℓ).T.rel (A.B.placeImage ℓ (U ⊔ U'))
       (A.B.op ℓ (Matrix.of fun _ _ : Unit => a) (A.B.pl ℓ).T.o) +
@@ -304,7 +304,7 @@ open AuxiliaryTheory NumberField ArithmeticCore.NumberFields
 namespace LogNormFormula
 
 theorem log_eq_sum_padicVal (n : ℕ) :
-    Real.log n = ∑ ℓ ∈ EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction n, Real.log ℓ * (padicValNat ℓ n : ℝ) := by
+    Real.log n = ∑ ℓ ∈ GrowthScaleModels.AdmissibleModelData.primeFactorFinset n, Real.log ℓ * (padicValNat ℓ n : ℝ) := by
   rw [Real.log_nat_eq_sum_factorization, Finsupp.sum, Nat.support_factorization]
   have h := Finset.sum_subtype_of_mem (fun p : ℕ => Real.log p * (padicValNat p n : ℝ))
     fun p (hp : p ∈ n.primeFactors) => Nat.prime_of_mem_primeFactors hp
@@ -324,14 +324,14 @@ theorem algebra_norm_bound : LogNormFormula := by
   intro F _ _ q a ha
   have hz : Algebra.norm ℤ a ≠ 0 := Algebra.norm_ne_zero_iff.mpr ha
   have hn : (Algebra.norm ℤ a).natAbs ≠ 0 := Int.natAbs_ne_zero.mpr hz
-  have hNormSumEq : logNorm2 a = ∑ ℓ ∈ EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction (Algebra.norm ℤ a).natAbs,
+  have hNormSumEq : logNorm2 a = ∑ ℓ ∈ GrowthScaleModels.AdmissibleModelData.primeFactorFinset (Algebra.norm ℤ a).natAbs,
       Real.log ℓ * ((padicValInt ℓ (Algebra.norm ℤ a) : ℝ) / Module.finrank ℚ F) := by
     rw [logNorm2, integerLogHeight_of_ne_zero2 hz, log_eq_sum_padicVal, Finset.sum_div]
     refine Finset.sum_congr rfl fun ℓ _ => ?_
     rw [padicValInt_eq_natAbs, mul_div_assoc]
   refine ⟨hNormSumEq, ?_⟩
   rw [logNormAwayFrom, hNormSumEq]
-  by_cases hq : q ∈ EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction (Algebra.norm ℤ a).natAbs
+  by_cases hq : q ∈ GrowthScaleModels.AdmissibleModelData.primeFactorFinset (Algebra.norm ℤ a).natAbs
   · rw [Finset.sum_erase_eq_sub hq, mul_comm]
   · have hNormValuationZero : padicValInt q (Algebra.norm ℤ a) = 0 := by
       rw [padicValInt_eq_natAbs]
@@ -372,7 +372,7 @@ theorem assemble_powered_bound : PoweredBoundAssembly := by
     exact Finset.sum_nonneg fun ℓ _ => mul_nonneg (Real.log_natCast_nonneg _) ENNReal.toReal_nonneg
   · rw [hsum, Finset.sum_mul]
     unfold ArithmeticModel2.relativeHeightAwayFrom
-    calc _ ≤ ∑ ℓ ∈ (EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction (Algebra.norm ℤ a).natAbs).erase q,
+    calc _ ≤ ∑ ℓ ∈ (GrowthScaleModels.AdmissibleModelData.primeFactorFinset (Algebra.norm ℤ a).natAbs).erase q,
             Real.log ℓ * ((padicValInt ℓ (Algebra.norm ℤ a) : ℝ) / Module.finrank ℚ A.F) *
                 ValuedLattice.rel U U' := by
           refine Finset.sum_le_sum fun ℓ _ => ?_

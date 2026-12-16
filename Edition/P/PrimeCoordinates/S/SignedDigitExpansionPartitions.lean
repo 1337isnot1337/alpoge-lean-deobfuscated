@@ -31,7 +31,7 @@ variable {I J : Finset CoordSlot}
 private theorem partitionElement_restrict_eq (I : Finset CoordSlot) : partitionValue W (restrictTo I) = W.F (PartitionPath.F (agreeOn I)) := by
   rw [partitionValue, ker_restrict]
 
-private theorem orthogonal_indexElement_of_adapted {I D : Finset CoordSlot} {x : PartitionPath CoordSlot} (hx : x.Adapted2 I)
+private theorem orthogonal_indexElement_of_adapted {I D : Finset CoordSlot} {x : PartitionPath CoordSlot} (hx : x.AdaptedTo I)
     (h : Disjoint I D) : Orthogonal2 (partitionValue W (restrictTo D)) (indexElement W D) (W.F x) := by
   rw [partitionElement_restrict_eq]
   show pairing2 (W.F x) (W.F (PartitionPath.F (agreeOn D))) + pairing2 (W.F x) (W.F (PartitionPath.negStep ⊤ D)) = 0
@@ -61,7 +61,7 @@ theorem indexElement_eq_box_union (hd : Disjoint I J) : indexElement W I = parti
 theorem decomposition_eq (hd : Disjoint I J) : partitionValue W (restrictTo I) = partitionValue W (restrictTo (I ∪ J)) ⊞₂ indexElement W J := by
   rw [partitionElement_disjoint_union hd]; exact (Orthogonal2.field_point_ext_of_base_change (partition_index_opposite J) (orthogonal_partition_of_disjoint2 hd)).symm
 
-theorem cellSplit_of_supported_approxClosure {S : W.M.Sub Unit} (h : S ∈ W.M.approxClosure (supportedSteps PartitionPath.IsAdapted2 W.F I) Unit) :
+theorem cellSplit_of_supported_approxClosure {S : W.M.Sub Unit} (h : S ∈ W.M.approxClosure (supportedSteps PartitionPath.IsFinitelyAdapted W.F I) Unit) :
     Filtration2.IsCellSplit (partitionValue W (restrictTo I)) (indexElement W I) S := by
   rw [partitionElement_restrict_eq]
   refine FiniteRankModel.cell_split_of_mem_generated_closure (W.embed_negPair I) (W.degree_norm_embed ⟨I, PartitionPath.supported_F le_rfl⟩).1 ?_ h
@@ -105,11 +105,11 @@ end EncodesPermutation
 
 namespace SignedDigitExpansion
 
-private theorem move_bot2 (g : RenamingGroup) : (⊥ : CoordIndex CoordSlot).move g.1 = ⊥ :=
-  Setoid.ext fun a b => by rw [CoordIndex.move]; simp
+private theorem move_bot2 (g : RenamingGroup) : (⊥ : ConfigPartition CoordSlot).move g.1 = ⊥ :=
+  Setoid.ext fun a b => by rw [ConfigPartition.move]; simp
 
-private theorem top_move_eq_top (g : RenamingGroup) : (⊤ : CoordIndex CoordSlot).move g.1 = ⊤ :=
-  Setoid.ext fun a b => by rw [CoordIndex.move]
+private theorem top_move_eq_top (g : RenamingGroup) : (⊤ : ConfigPartition CoordSlot).move g.1 = ⊤ :=
+  Setoid.ext fun a b => by rw [ConfigPartition.move]
 
 theorem Is.top {B : SignedDigitExpansion} {Z : SampleDomain → Γ} (h : B.Is Z) : B.top W = partitionValue W Z := by
   simp only [SignedDigitExpansion.top, partitionValue, show Setoid.ker Z = B.coord3 from h]
@@ -135,8 +135,8 @@ theorem isAdapted_iff_of_relations_eq {B B' : SignedDigitExpansion} (h : B.coord
   suffices ∀ {B B' : SignedDigitExpansion}, B.coord3 = B'.coord3 → B.cast_val_of_dvd = B'.cast_val_of_dvd → SignedDigitExpansion.IsAdapted W B y → SignedDigitExpansion.IsAdapted W B' y from
     ⟨this h h', this h.symm h'.symm⟩
   intro B B' hWitness hc hy
-  have back {V U} (e : CoordIndex.move B.g.1 V = CoordIndex.move B'.g.1 U) : CoordIndex.move (B'.g⁻¹ * B.g).1 V = U :=
-    (congrArg (CoordIndex.move (B'.g⁻¹).1) e).trans (congrArg (CoordIndex.move ·.1 U) (inv_mul_cancel B'.g))
+  have back {V U} (e : ConfigPartition.move B.g.1 V = ConfigPartition.move B'.g.1 U) : ConfigPartition.move (B'.g⁻¹ * B.g).1 V = U :=
+    (congrArg (ConfigPartition.move (B'.g⁻¹).1) e).trans (congrArg (ConfigPartition.move ·.1 U) (inv_mul_cancel B'.g))
   simpa only [SignedDigitExpansion.IsAdapted, smul_smul, mul_assoc, mul_inv_cancel, mul_one] using
     StepsDisjointGenerated.move (back hWitness) (back hc) hy
 

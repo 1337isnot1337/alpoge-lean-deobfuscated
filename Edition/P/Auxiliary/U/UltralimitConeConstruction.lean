@@ -17,7 +17,7 @@ open Filter Topology Asymptotics
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.weightData2
+namespace AuxiliaryTheory.GrowthScaleModels.weightData2
 open FiltrationApproximation
 
 structure admissibleDefect (A : ArithmeticModel) : Type 1 where
@@ -194,4 +194,4 @@ theorem tendsto_limitPairing (y : ScaledSeqSpace S) (q : FrameReduction S T) :
 
 def limitCone : S.CATZeroModel := { B := HasTaggedMatrixLimit S T, ν := fun x => limitProj H x.1, busemannSlope := fun x => limitPairing x.1 }
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.weightData2
+end AuxiliaryTheory.GrowthScaleModels.weightData2

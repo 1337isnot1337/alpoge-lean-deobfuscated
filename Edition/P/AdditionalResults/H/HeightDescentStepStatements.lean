@@ -12,7 +12,7 @@ import P.AdditionalResults.D.DefinableFamiliesAndAlgebraicHeightStatements
 set_option autoImplicit false
 
 namespace ValuationHeights3
-open MvPolynomial IntermediateField BoundContext E291425 Matrix DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta NumberField
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground Matrix DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta NumberField
 open Fintype (card)
 open Module (finrank)
 noncomputable section

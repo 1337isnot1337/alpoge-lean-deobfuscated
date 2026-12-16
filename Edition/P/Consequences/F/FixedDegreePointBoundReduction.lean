@@ -67,7 +67,7 @@ theorem adjoin_preimage_coe_eq_top {F : Type} [Field F] [NumberField F] (S : Set
   intro x hx
   exact ⟨⟨x, subset_adjoin ℚ S hx⟩, rfl⟩
 
-theorem exists_near_minimal_height_model {n : ℕ → ℕ} (hM : HasGaussianFiltrationModel n) {F K : Type} [Field F] [NumberField F]
+theorem exists_near_minimal_height_model {n : ℕ → ℕ} (hM : HasPlaneModelOfBoundedDegree n) {F K : Type} [Field F] [NumberField F]
     [Field K] [Algebra F K] {g : ℕ} (hK : IsCurveFunctionField F K) (hg : genus2 F K = g) (h2 : 2 ≤ g) :
     ∃ (G₀ : F[X][X]) (t y : K), importedIsModel G₀ t y ∧ DegreeLe2 G₀ (n g) ∧
       ∀ (G : F[X][X]) (t' y' : K), importedIsModel G t' y' → DegreeLe2 G (n g) → height2 G₀ ≤ height2 G + 1 := by

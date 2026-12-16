@@ -193,7 +193,7 @@ theorem adjoin_two_has_model {baseField15 K Ω : Type} [Field baseField15] [Fiel
     have hK : ∀ k : K, algebraMap K E k ∈ A := by
       intro k
       have hk : k ∈ IntermediateField.adjoin baseField15 (Set.range X.x) :=
-        X.auxProof ▸ IntermediateField.mem_top
+        X.coordinatesGenerateField ▸ IntermediateField.mem_top
       have := (IntermediateField.mem_map (f := IsScalarTower.toAlgHom baseField15 K E) _).2 ⟨k, hk, rfl⟩
       rw [IntermediateField.adjoin_map] at this
       refine IntermediateField.adjoin.mono _ _ _ ?_ this

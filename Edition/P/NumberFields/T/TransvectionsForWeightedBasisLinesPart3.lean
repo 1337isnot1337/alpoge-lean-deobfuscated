@@ -8,7 +8,7 @@ import P.NumberFields.T.TransportedColumnGradingConditionsPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace UpdatedCoordinateGradingExistence
@@ -150,8 +150,8 @@ theorem weighted_basis_line_grading : UpdatedCoordinateGradingExistence := by
         PrimeCoordinates.indexElement W {pairIndex p m ι (i l)} := by
       have e := PrimeCoordinates.SignedDigitExpansion.neg_eq_of_agreeOff_eq (W := W) (B := ⟨h, {pairIndex p m (Function.Embedding.refl ℕ) (positiveIndex A l)}⟩)
         (B' := PrimeCoordinates.SignedDigitExpansion.copySupport {pairIndex p m ι (i l)}) (by
-          show CoordIndex.move h₀ (agreeOff _) = CoordIndex.move (1 : Equiv.Perm SampleDomain) (agreeOff _)
-          rw [(hRenamingSupport _).2, Finset.image_singleton, CoordIndex.move_one]
+          show ConfigPartition.move h₀ (agreeOff _) = ConfigPartition.move (1 : Equiv.Perm SampleDomain) (agreeOff _)
+          rw [(hRenamingSupport _).2, Finset.image_singleton, ConfigPartition.move_one]
           exact congrArg (fun n => agreeOff ({n} : Finset CoordSlot)) (hSigmaDigitIndex l))
       simpa [PrimeCoordinates.SignedDigitExpansion.neg2, PrimeCoordinates.SignedDigitExpansion.copySupport] using e
     rw [TorusOrbits.coordGrading_down, R.X.action_smul_zeta g (.inr (cofinite_hyp 1 _)), transvection_fixes_hyp, R.val _ (.inr (cofinite_hyp 1 _)),

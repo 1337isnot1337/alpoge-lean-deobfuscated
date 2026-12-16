@@ -14,9 +14,9 @@ open Finset
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.MatrixConstruction2
 variable {ρ κ : Type} [Fintype ρ] [Fintype κ] {I : Finset BinaryIndex} {E : Finset ℝ} {j n : ℕ}
-  {s : Scheme2 BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
+  {s : PathScheme BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
 
-abbrev entryAbs (s : Scheme2 BinaryIndex ρ κ) (r : ρ) (i : κ) : ℝ := |(s.v r i : ℝ)|
+abbrev entryAbs (s : PathScheme BinaryIndex ρ κ) (r : ρ) (i : κ) : ℝ := |(s.v r i : ℝ)|
 
 theorem row_fiber_sum_le_of_prod_bound {M : ℝ} (hMNonneg10 : 0 ≤ M)
     (hM : ∀ (r : Fin n → ρ) (U : Finset (Fin n → κ)), (∀ i ∈ U, AdmissibleIndexWords s τ r i) →

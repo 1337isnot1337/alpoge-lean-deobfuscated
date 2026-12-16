@@ -37,8 +37,8 @@ theorem card_signed_digit_expansion_le (h : T.WellFormed) : Fintype.card (G.Sign
   rw [sq]
   exact hinj.trans (Nat.mul_le_mul h.card.1 h.card.2.1)
 
-theorem restricted_coord_count_le_sq (h : T.WellFormed) (U : Finset T.ι) : G.o097893 T.dep U ≤ T.k ^ 2 := by
-  unfold G.o097893
+theorem restricted_coord_count_le_sq (h : T.WellFormed) (U : Finset T.ι) : G.coordinateCountOverSlots T.dep U ≤ T.k ^ 2 := by
+  unfold G.coordinateCountOverSlots
   exact (Finset.card_le_univ _).trans (card_signed_digit_expansion_le h)
 
 theorem one_le_height (h : satisfiesStageHypotheses T s m) : (1 : ℝ) ≤ m := by
@@ -75,17 +75,17 @@ theorem abs_gamma_mul_N_le_two_mul_cube (h : satisfiesStageHypotheses T s m) {γ
   rw [abs_le]; constructor <;> linarith
 
 theorem abs_count_mul_A_sub_theta_mul_N_le (h : satisfiesStageHypotheses T s m) (U : Finset T.ι) {θ : ℝ} (hThetaNonneg21 : 0 ≤ θ) (hθ : θ ≤ m) :
-    |(G.o097893 T.dep U : ℝ) * s.A - θ * s.N| ≤ 2 * (m : ℝ) ^ 3 := by
+    |(G.coordinateCountOverSlots T.dep U : ℝ) * s.A - θ * s.N| ≤ 2 * (m : ℝ) ^ 3 := by
   have h1 := one_le_height h
   have h3 := cast_le_cube_of_stage_hypotheses h
-  have hnb : (G.o097893 T.dep U : ℝ) ≤ (m : ℝ) ^ 2 := by
-    have : G.o097893 T.dep U ≤ m ^ 2 := (restricted_coord_count_le_sq h.wf U).trans (Nat.pow_le_pow_left h.k 2)
+  have hnb : (G.coordinateCountOverSlots T.dep U : ℝ) ≤ (m : ℝ) ^ 2 := by
+    have : G.coordinateCountOverSlots T.dep U ≤ m ^ 2 := (restricted_coord_count_le_sq h.wf U).trans (Nat.pow_le_pow_left h.k 2)
     exact_mod_cast this
   have hA := h.A
   have hAPos7 := s.A_pos
-  have hCardMulLe : (G.o097893 T.dep U : ℝ) * s.A ≤ (m : ℝ) ^ 2 * m := mul_le_mul hnb hA hAPos7.le (sq_nonneg _)
+  have hCardMulLe : (G.coordinateCountOverSlots T.dep U : ℝ) * s.A ≤ (m : ℝ) ^ 2 * m := mul_le_mul hnb hA hAPos7.le (sq_nonneg _)
   have hCubeEq : (m : ℝ) ^ 2 * m = (m : ℝ) ^ 3 := by ring
-  have hDepNonneg : 0 ≤ (G.o097893 T.dep U : ℝ) * s.A := mul_nonneg (Nat.cast_nonneg _) hAPos7.le
+  have hDepNonneg : 0 ≤ (G.coordinateCountOverSlots T.dep U : ℝ) * s.A := mul_nonneg (Nat.cast_nonneg _) hAPos7.le
   have hThetaMulLe : θ * s.N ≤ θ := mul_le_of_le_one_right hThetaNonneg21 h.N
   have hThetaNNonneg : 0 ≤ θ * s.N := mul_nonneg hThetaNonneg21 s.N_pos.le
   rw [abs_le]; constructor <;> linarith
@@ -173,7 +173,7 @@ theorem up_false_atom_bounds_and_support : falseLiftAtomBoundsAndSupport := by
   have hk : (T.k : ℝ) ≤ m := by exact_mod_cast h.k
   have hfix : ∀ a : FieldInequalityAt T, FieldInequalityAt.withinBounds T m a ∧ FieldInequalityAt.GenericFiberDistBound T a → FieldInequalityAt.withinBounds T m a ∧ FieldInequalityAt.supportedAtVertex T none a :=
     fun a ha => ⟨ha.1, by show a.y.2 = false; rw [ha.2.1]; rfl⟩
-  refine LatticeExpression.everyAtom.compose_sum (fun ℓ hℓ => ?_) hx
+  refine LatticeExpression.everyAtom.substituteAtoms (fun ℓ hℓ => ?_) hx
   cases ℓ with
   | t z U θ =>
     have hState3 : (U.Nonempty ∧ 0 ≤ θ ∧ θ ≤ (T.k : ℝ)) ∧ z ∈ T.small := hℓ

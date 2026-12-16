@@ -82,7 +82,7 @@ theorem bounded_forms_image_finite : ImageFinitenessStep := by
   letI : Algebra F K := ((algebraMap L K).comp (algebraMap F L)).toAlgebra
   haveI : IsScalarTower F L K := IsScalarTower.of_algebraMap_eq fun _ => rfl
   have hSubset : ∀ a ∈ candidateSet, a ∈ coordinateSubfield X F := fun a ha => mem_closure_of_mem_adjoin2
-    ((hA₁ F (fun a ha => hAF a (by simp [ha])) a ha).1 (by rw [X.auxProof]; trivial))
+    ((hA₁ F (fun a ha => hAF a (by simp [ha])) a ha).1 (by rw [X.coordinatesGenerateField]; trivial))
   choose chosenPoint2 htF using fun i => hAF (t i) (by simp)
   obtain ⟨r', t', ht'⟩ := exists_fin_trans_basis_of_fg hT2
   obtain ⟨h, hhSpec, hhBound, hA⟩ := ImportedLogarithmicSpecialAck.algebraic_specialization_height_bound F (Fin r') t' (T ∪ Finset.univ.image chosenPoint2)

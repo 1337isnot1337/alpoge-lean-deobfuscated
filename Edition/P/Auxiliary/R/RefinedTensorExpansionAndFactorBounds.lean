@@ -1,6 +1,6 @@
 /- Reading edition
-Expands a three-term tensor sum by refining its zeroth component, factors each summand,
-and bounds grouped contributions with prescribed total exponent.
+Splits L 0 as a sum and factors out unselected positions. Bounds grouped edge dimensions for
+integral L with |Q| = 2^u and dyadic bounds on the summands. Bounds the log sum for J > 0 and m ≤ k.
 -/
 
 module
@@ -19,11 +19,11 @@ set_option linter.unusedSectionVars false
 
 variable {Q : Type} [Fintype Q] [DecidableEq Q] {J k : ℕ} (L : Fin 3 → (CellSide → Q) → ℚ) (R : Fin J → (CellSide → Q) → ℚ)
 
-def coordinateSubmodule (c : Fin 3) (o : Option (Fin J)) : (CellSide → Q) → ℚ :=
+def refinedFactor (c : Fin 3) (o : Option (Fin J)) : (CellSide → Q) → ℚ :=
   if c = 0 then o.elim 0 R else o.elim (L c) 0
 
-def explicit_inequalities_hold (τ : Fin 3 → ℕ) (ν : Fin k → Option (Fin J)) (z : CellSide → Fin k → Q) : ℚ :=
-  ∑ ω : Fin k → Fin 3, if ∀ c, #{i | ω i = c} = τ c then ∏ i, coordinateSubmodule L R (ω i) (ν i) fun l => z l i else 0
+def refinedTensor (τ : Fin 3 → ℕ) (ν : Fin k → Option (Fin J)) (z : CellSide → Fin k → Q) : ℚ :=
+  ∑ ω : Fin k → Fin 3, if ∀ c, #{i | ω i = c} = τ c then ∏ i, refinedFactor L R (ω i) (ν i) fun l => z l i else 0
 
 def unselectedFactor2 (τ : Fin 3 → ℕ) (ν : Fin k → Option (Fin J)) (z : CellSide → {i // ν i = none} → Q) : ℚ :=
   ∑ ω : Fin k → Fin 3, if (∀ c, #{i | ω i = c} = τ c) ∧ ∀ i, ω i = 0 ↔ ν i ≠ none then
@@ -31,11 +31,11 @@ def unselectedFactor2 (τ : Fin 3 → ℕ) (ν : Fin k → Option (Fin J)) (z : 
 
 variable {L R}
 
-theorem tensor_sum_eq_sum_refinements (h : L 0 = ∑ j, R j) (τ : Fin 3 → ℕ) : fixedMultiplicityTensor L k τ = ∑ ν, explicit_inequalities_hold L R τ ν := by
-  have hp : ∀ c z, L c z = ∑ o, coordinateSubmodule L R c o z := fun c z => by
-    by_cases hc : c = 0 <;> simp [coordinateSubmodule, hc, h]
+theorem tensor_sum_eq_sum_refinements (h : L 0 = ∑ j, R j) (τ : Fin 3 → ℕ) : fixedMultiplicityTensor L k τ = ∑ ν, refinedTensor L R τ ν := by
+  have hp : ∀ c z, L c z = ∑ o, refinedFactor L R c o z := fun c z => by
+    by_cases hc : c = 0 <;> simp [refinedFactor, hc, h]
   funext z
-  simp only [fixedMultiplicityTensor, explicit_inequalities_hold, Finset.sum_apply]
+  simp only [fixedMultiplicityTensor, refinedTensor, Finset.sum_apply]
   rw [sum_comm]
   refine sum_congr rfl fun ω _ => ?_
   split_ifs
@@ -43,18 +43,18 @@ theorem tensor_sum_eq_sum_refinements (h : L 0 = ∑ j, R j) (τ : Fin 3 → ℕ
   · simp
 
 theorem refinement_smul (q : ℚ) (τ : Fin 3 → ℕ) (ν : Fin k → Option (Fin J)) :
-    explicit_inequalities_hold (q • L) (q • R) τ ν = q ^ k • explicit_inequalities_hold L R τ ν := by
-  have hp : ∀ c o z, coordinateSubmodule (q • L) (q • R) c o z = q * coordinateSubmodule L R c o z := fun c o z => by
-    by_cases hc : c = 0 <;> cases o <;> simp [coordinateSubmodule, hc]
+    refinedTensor (q • L) (q • R) τ ν = q ^ k • refinedTensor L R τ ν := by
+  have hp : ∀ c o z, refinedFactor (q • L) (q • R) c o z = q * refinedFactor L R c o z := fun c o z => by
+    by_cases hc : c = 0 <;> cases o <;> simp [refinedFactor, hc]
   funext z
-  simp [explicit_inequalities_hold, hp, prod_mul_distrib, mul_sum]
+  simp [refinedTensor, hp, prod_mul_distrib, mul_sum]
 
-theorem sum_abs_refinements_le (τ : Fin 3 → ℕ) : ∑ ν : Fin k → Option (Fin J), ∑ z, |(explicit_inequalities_hold L R τ ν z : ℝ)| ≤
-    (∑ o, ∑ c, ∑ z, |(coordinateSubmodule L R c o z : ℝ)|) ^ k := by
+theorem sum_abs_refinements_le (τ : Fin 3 → ℕ) : ∑ ν : Fin k → Option (Fin J), ∑ z, |(refinedTensor L R τ ν z : ℝ)| ≤
+    (∑ o, ∑ c, ∑ z, |(refinedFactor L R c o z : ℝ)|) ^ k := by
   rw [Fintype.sum_pow]
   refine sum_le_sum fun ν _ => ?_
   rw [prod_univ_sum, Fintype.piFinset_univ]
-  simp only [explicit_inequalities_hold, Rat.cast_sum]
+  simp only [refinedTensor, Rat.cast_sum]
   refine (sum_le_sum fun z _ => abs_sum_le_sum_abs _ _).trans ?_
   rw [sum_comm]
   refine sum_le_sum fun ω _ => ?_
@@ -65,8 +65,8 @@ theorem sum_abs_refinements_le (τ : Fin 3 → ℕ) : ∑ ν : Fin k → Option 
   · simpa using prod_nonneg fun _ _ => abs_nonneg _
 
 theorem refinement_eq_prod_mul_unselected (τ : Fin 3 → ℕ) (ν : Fin k → Option (Fin J)) (z : CellSide → Fin k → Q) :
-    explicit_inequalities_hold L R τ ν z = (∏ i, (ν i).elim 1 R fun l => z l i) * unselectedFactor2 L τ ν fun l i => z l i := by
-  rw [explicit_inequalities_hold, unselectedFactor2, mul_sum]
+    refinedTensor L R τ ν z = (∏ i, (ν i).elim 1 R fun l => z l i) * unselectedFactor2 L τ ν fun l i => z l i := by
+  rw [refinedTensor, unselectedFactor2, mul_sum]
   refine sum_congr rfl fun ω _ => ?_
   by_cases hc : ∀ c, #{i | ω i = c} = τ c
   swap
@@ -77,12 +77,12 @@ theorem refinement_eq_prod_mul_unselected (τ : Fin 3 → ℕ) (ν : Fin k → O
       prod_filter, ← prod_mul_distrib]
     refine prod_congr rfl fun i _ => ?_
     have := hω i
-    cases hi : ν i <;> simp_all [coordinateSubmodule]
+    cases hi : ν i <;> simp_all [refinedFactor]
   · push Not at hω
     obtain ⟨i, hi⟩ := hω
     rw [mul_zero]
     refine prod_eq_zero (mem_univ i) ?_
-    cases hi' : ν i <;> simp_all [coordinateSubmodule]
+    cases hi' : ν i <;> simp_all [refinedFactor]
 
 theorem integral_unselected_factor (h : ∀ c, Integral (L c)) (τ : Fin 3 → ℕ) (ν : Fin k → Option (Fin J)) :
     Integral (unselectedFactor2 L τ ν) := by
@@ -91,7 +91,7 @@ theorem integral_unselected_factor (h : ∀ c, Integral (L c)) (τ : Fin 3 → �
     ∏ i : {i // ν i = none}, n (ω i) fun l => z l i else 0, by simp [unselectedFactor2, hn]⟩
 
 theorem refinement_eq_zero_of_count_ne {τ : Fin 3 → ℕ} {ν : Fin k → Option (Fin J)} (h : #{i | ν i ≠ none} ≠ τ 0) :
-    explicit_inequalities_hold L R τ ν = 0 := by
+    refinedTensor L R τ ν = 0 := by
   funext z
   rw [refinement_eq_prod_mul_unselected, unselectedFactor2, sum_eq_zero, mul_zero, Pi.zero_apply]
   refine fun ω _ => ite_eq_right fun hω => h ?_
@@ -103,7 +103,7 @@ theorem refinement_factor_bounds (hQ : Fintype.card Q = 2 ^ u) (hL : ∀ c, Inte
     (hR : ∀ j, EdgeDimensionBound pairedCellSide (R j) fun e => 2 ^ ![p j, p j, u - p j, u - p j] e) (τ : Fin 3 → ℕ)
     (ν : Fin k → Option (Fin J)) {a b n : ℕ} (ha : ∑ i, (ν i).elim 0 p = a)
     (hb : ∑ i, (ν i).elim 0 (fun j => u - p j) = b) (hn : #{i | ν i = none} = n) :
-    EdgeDimensionBound pairedCellSide (explicit_inequalities_hold L R τ ν) fun e => 2 ^ (![a, a, b, b] e + u * n * ![1, 1, 2, 0] e) := by
+    EdgeDimensionBound pairedCellSide (refinedTensor L R τ ν) fun e => 2 ^ (![a, a, b, b] e + u * n * ![1, 1, 2, 0] e) := by
   have : Nonempty Q := Fintype.card_pos_iff.1 (hQ ▸ Nat.two_pow_pos u)
   have h1 : ∀ o : Option (Fin J), EdgeDimensionBound pairedCellSide (o.elim 1 R) fun e =>
       2 ^ ![o.elim 0 p, o.elim 0 p, o.elim 0 fun j => u - p j, o.elim 0 fun j => u - p j] e := by
@@ -117,18 +117,18 @@ theorem refinement_factor_bounds (hQ : Fintype.card Q = 2 ^ u) (hL : ∀ c, Inte
 
 theorem grouped_refinement_factor_bounds (hQ : Fintype.card Q = 2 ^ u) (hL : ∀ c, Integral (L c)) (hp : ∀ j, p j ≤ u)
     (hR : ∀ j, EdgeDimensionBound pairedCellSide (R j) fun e => 2 ^ ![p j, p j, u - p j, u - p j] e) (τ : Fin 3 → ℕ) (P : ℕ) :
-    EdgeDimensionBound pairedCellSide (∑ ν : Fin k → Option (Fin J), if ∑ i, (ν i).elim 0 p = P then explicit_inequalities_hold L R τ ν else 0) fun e =>
+    EdgeDimensionBound pairedCellSide (∑ ν : Fin k → Option (Fin J), if ∑ i, (ν i).elim 0 p = P then refinedTensor L R τ ν else 0) fun e =>
       ((J + 1) ^ k) ^ ![1, 1, 1, 0] e * 2 ^ (![min P (u * τ 0), min P (u * τ 0), u * τ 0 - P, u * τ 0 - P] e +
         u * (k - τ 0) * ![1, 1, 2, 0] e) := by
-  have h1 : ∀ ν : Fin k → Option (Fin J), EdgeDimensionBound pairedCellSide (if ∑ i, (ν i).elim 0 p = P then explicit_inequalities_hold L R τ ν else 0)
+  have h1 : ∀ ν : Fin k → Option (Fin J), EdgeDimensionBound pairedCellSide (if ∑ i, (ν i).elim 0 p = P then refinedTensor L R τ ν else 0)
       fun e => 2 ^ (![min P (u * τ 0), min P (u * τ 0), u * τ 0 - P, u * τ 0 - P] e +
         u * (k - τ 0) * ![1, 1, 2, 0] e) := fun ν => by
     split_ifs with hP
     swap
-    · exact EdgeDimensionBound.topPath
+    · exact EdgeDimensionBound.of_zero
     by_cases hm : #{i | ν i ≠ none} = τ 0
     swap
-    · exact refinement_eq_zero_of_count_ne (L := L) (R := R) hm ▸ EdgeDimensionBound.topPath
+    · exact refinement_eq_zero_of_count_ne (L := L) (R := R) hm ▸ EdgeDimensionBound.of_zero
     have hsum : P + ∑ i, (ν i).elim 0 (fun j => u - p j) = u * τ 0 := by
       rw [← hP, ← hm, ← sum_add_distrib, card_filter, mul_sum]
       refine sum_congr rfl fun i _ => ?_
@@ -139,7 +139,7 @@ theorem grouped_refinement_factor_bounds (hQ : Fintype.card Q = 2 ^ u) (hL : ∀
   have h2 := (IntRestricts.sum2 h1).trans (IntRestricts.tensor2 edgeDimensionBound_diagonalIndicator (IntRestricts.refl2 _))
   exact EdgeDimensionBound.mono (h2.trans (EdgeDimensionBound.tensor2 (IntRestricts.refl2 _) (IntRestricts.refl2 _))) fun e => by simp
 
-theorem sum_log_le {m : ℕ} (hIndexJ : 0 < J) (hm : m ≤ k) (P : ℕ) :
+theorem sum_log_le {m : ℕ} (hJpos : 0 < J) (hm : m ≤ k) (P : ℕ) :
     ∑ e : Fin 4, Real.log (((J + 1) ^ k) ^ ![1, 1, 1, 0] e * 2 ^ (![min P (u * m), min P (u * m), u * m - P,
       u * m - P] e + u * (k - m) * ![1, 1, 2, 0] e) : ℕ) ≤
       (2 * u * k + 2 * u * (k - m) + 3 * k) * Real.log 2 + 3 * k * Real.log J := by
@@ -147,7 +147,7 @@ theorem sum_log_le {m : ℕ} (hIndexJ : 0 < J) (hm : m ≤ k) (P : ℕ) :
     fun a b => by
       push_cast
       rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow, Real.log_pow]
-  have hJ' : (1 : ℝ) ≤ J := Nat.one_le_cast.2 hIndexJ
+  have hJ' : (1 : ℝ) ≤ J := Nat.one_le_cast.2 hJpos
   have h1 : Real.log (J + 1) ≤ Real.log 2 + Real.log J := by
     rw [← Real.log_mul two_ne_zero (by positivity)]
     exact Real.log_le_log (by positivity) (by linarith)

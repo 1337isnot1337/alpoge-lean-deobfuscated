@@ -13,7 +13,7 @@ namespace DedekindQuotientProof
 theorem published_result : DedekindConjecture.Quotient := by
   first
   | (intro k K _ _ _ _ _
-     obtain ⟨g, hg, h⟩ := ZetaTheory.DedekindResults.quotientIdentity k K
+     obtain ⟨g, hg, h⟩ := ZetaTheory.DedekindResults.zeta_quotient_entire k K
      refine ⟨g, hg, fun s hs => ?_⟩
      have e := h s hs
      first
@@ -24,7 +24,7 @@ theorem published_result : DedekindConjecture.Quotient := by
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e.symm)
   | (intro k K _ _ _ _ _
-     obtain ⟨g, hg, h⟩ := ZetaTheory.DedekindResults.quotientIdentity K k
+     obtain ⟨g, hg, h⟩ := ZetaTheory.DedekindResults.zeta_quotient_entire K k
      refine ⟨g, hg, fun s hs => ?_⟩
      have e := h s hs
      first
@@ -34,6 +34,6 @@ theorem published_result : DedekindConjecture.Quotient := by
         | linear_combination -e
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e.symm)
-  | exact ZetaTheory.DedekindResults.quotientIdentity
+  | exact ZetaTheory.DedekindResults.zeta_quotient_entire
 
 end DedekindQuotientProof

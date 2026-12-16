@@ -1,8 +1,8 @@
 /- Reading edition
-Defines exponential-type polynomials over Witt families, with constant term one and
-multiplicative under addition, and proves that their coefficient spans multiply
-additively, that coefficients raise to p-th powers predictably, and related derivative
-identities.
+Defines IsWittExponential and coeffSpan, proving graded multiplication and, when p = 0
+in A, single-variable p-th power shift and top-slot vanishing. Over an infinite field
+K, shows IsWittRepresentation coefficients commute and lift to an IsWittExponential,
+giving the CharP K p power shift for D alongside scaled span bounds for D^k.
 -/
 
 module
@@ -54,20 +54,20 @@ theorem IsWittExponential.coeff_single_pow_p_eq_next (hp : (p : A) = 0) (h : IsW
   exact h1.symm.trans (h2.trans (Reduction12.restrictToVar_coeff ⟨(l, i + 1), hi⟩ T s))
 
 theorem IsWittExponential.coeff_last_slot_pow_p_eq_zero (hp : (p : A) = 0) (h : IsWittExponential p T) (v :
-    CoordIndex dep) (hWitness : v.1.2 + 1 = dep v.1.1) {s : ℕ}
+    CoordIndex dep) (hLast : v.1.2 + 1 = dep v.1.1) {s : ℕ}
     (hs : s ≠ 0) : T.coeff (Finsupp.single v s) ^ p = 0 := by
   nontriviality A
   have : CharP A p := (CharP.charP_iff_prime_eq_zero Fact.out).mpr hp
-  rw [← Reduction12.ev_singleWittPoint_coeff_mul_p h.zero (h.add _), hWitness, Reduction12.ev_singleWittPoint_top,
+  rw [← Reduction12.ev_singleWittPoint_coeff_mul_p h.zero (h.add _), hLast, Reduction12.ev_singleWittPoint_top,
       Polynomial.algebraMap_apply,
     Polynomial.coeff_C_of_ne_zero (mul_ne_zero hs (Fact.out : p.Prime).ne_zero)]
 end comm
 
 variable {K : Type} [Field K] [Infinite K] {E : Type} [Ring E] [Algebra K E] {t : WittMultiIndex dep →₀ E}
 
-theorem IsWittRepresentation.commute_of_cross_cancellation (h : IsWittRepresentation p K t) (I J :
+theorem IsWittRepresentation.commute_coefficients (h : IsWittRepresentation p K t) (I J :
     WittMultiIndex dep) : Commute (t I) (t J) := by
-  rw [Commute, SemiconjBy, Reduction12.mul_eq_sum_proj_mul h, Reduction12.mul_eq_sum_proj_mul h]
+  rw [Commute, SemiconjBy, Reduction12.mul_eq_sum_structConst h, Reduction12.mul_eq_sum_structConst h]
   exact Finset.sum_congr rfl fun L _ => by rw [Reduction12.structConst_comm]
 
 theorem IsWittRepresentation.mul_mem2 (h : IsWittRepresentation p K t) {S S' S'' : (ι → ℕ) → Prop} (hS : ∀ w w',
@@ -75,27 +75,27 @@ theorem IsWittRepresentation.mul_mem2 (h : IsWittRepresentation p K t) {S S' S''
     {x y : E} (hx : x ∈ gradedPiece p K t S) (hy : y ∈ gradedPiece p K t S') : x * y ∈ gradedPiece p K t S'' := by
   refine Reduction12.mul_mem_of_span_mul ?_ hx hy
   rintro _ ⟨I, hI, rfl⟩ _ ⟨J, hIndexJ, rfl⟩
-  rw [Reduction12.mul_eq_sum_proj_mul h]
+  rw [Reduction12.mul_eq_sum_structConst h]
   exact Reduction12.structConst_sum_mem I J _ fun L hL => Submodule.subset_span ⟨L, hL ▸ hS _ _ hI hIndexJ, rfl⟩
 
-theorem IsWittRepresentation.exists_universal_realization (h : IsWittRepresentation p K t) : ∃ (A : Type) (_ :
+theorem IsWittRepresentation.exists_exponential_realization (h : IsWittRepresentation p K t) : ∃ (A : Type) (_ :
     CommRing A) (_ : Algebra K A) (f : A →ₐ[K] E)
     (T : CoordPolynomial A dep), Function.Injective f ∧ IsWittExponential p T ∧ (∀ I, f (T.coeff I) = t I) ∧
       ∀ y : CoordinateFamily p ι K, f (ev A dep (CoordinateFamily.map (algebraMap K A) y) T) = val t y := by
   have hcomm : IsMulCommutative (Algebra.adjoin K (Set.range t)) := by
     refine Algebra.isMulCommutative_adjoin K ?_
     rintro _ ⟨I, rfl⟩ _ ⟨J, rfl⟩ _
-    exact h.commute_of_cross_cancellation I J
+    exact h.commute_coefficients I J
   let A : Type := Algebra.adjoin K (Set.range t)
   let _ : CommRing A := { (inferInstance : Ring A) with mul_comm := hcomm.is_comm.comm }
   let f : A →ₐ[K] E := (Algebra.adjoin K (Set.range t)).val
   have hf : Function.Injective f := Subtype.val_injective
-  obtain ⟨T, hs, hT⟩ := Reduction12.nonempty_lift_int t (f : A →+* E) hf fun I => ⟨⟨t I, Algebra.subset_adjoin ⟨I, rfl⟩⟩, rfl⟩
+  obtain ⟨T, hs, hT⟩ := Reduction12.exists_poly_lift t (f : A →+* E) hf fun I => ⟨⟨t I, Algebra.subset_adjoin ⟨I, rfl⟩⟩, rfl⟩
   replace hT : ∀ I, f (T.coeff I) = t I := hT
   refine ⟨A, inferInstance, inferInstance, f, T, hf, ⟨hf ?_, fun S _ _ => Reduction12.exponential_of_D_eq fun J => ?_⟩, hT, fun y => ?_⟩
   · rw [constantCoeff_eq, hT, h.zero, map_one]
   · refine MvPolynomial.ext _ _ fun I => hf ?_
-    rw [Reduction12.coeff_D_eq_sum I J T hs, coeff_C_mul, mul_comm, map_mul, hT, hT, Reduction12.mul_eq_sum_proj_mul h, map_sum]
+    rw [Reduction12.coeff_D_eq_sum I J T hs, coeff_C_mul, mul_comm, map_mul, hT, hT, Reduction12.mul_eq_sum_structConst h, map_sum]
     exact Finset.sum_congr rfl fun L _ => by rw [map_zsmul, hT]
   · rw [Reduction12.ev_eq_sum_monomials _ T hs, map_sum, val, Finsupp.sum]
     refine Finset.sum_congr rfl fun I _ => ?_
@@ -112,7 +112,7 @@ theorem deriv_single_pow_p_eq_next [CharP K p] (l : ι) (i s : ℕ) (hi : i + 1 
       D p K (Finsupp.single (⟨(l, i + 1), hi⟩ : CoordIndex dep) s) := by
   refine LinearMap.ext fun Q => ?_
   obtain ⟨N, hN⟩ := Reduction12.exists_truncatedSpace_mem (p := p) Q
-  obtain ⟨A, _, _, f, T, -, hT, hf, -⟩ := (Reduction12.reg_isRepresentation (p := p) (dep := dep) (K := K) N).exists_universal_realization
+  obtain ⟨A, _, _, f, T, -, hT, hf, -⟩ := (Reduction12.reg_isRepresentation (p := p) (dep := dep) (K := K) N).exists_exponential_realization
   have hp : (p : A) = 0 := by rw [← map_natCast (algebraMap K A), CharP.cast_eq_zero, map_zero]
   have hMapEq := congrArg f (hT.coeff_single_pow_p_eq_next hp l i s hi)
   rw [map_pow, hf, hf] at hMapEq

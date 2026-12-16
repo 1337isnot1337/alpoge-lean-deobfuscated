@@ -11,10 +11,10 @@ noncomputable section
 namespace SupplementaryConditions.TraceForms.U
 open MvPolynomial Matrix
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2 SpecializationProperty)
 open scoped Classical
-open E291425 (indexWeight IndexSet)
+open ArithmeticBackground (indexWeight IndexSet)
 def boundedHeightSubfield (m : ℕ → ℕ) : Subfield (Germ hyperfilterNat Φ) where
   carrier := {u | ∀ c, ∀ᶠ n in hyperfilterNat, c * indexWeight Qbar (germRep u n) ≤ m n}
   mul_mem' {a b} h h' c := by
@@ -41,8 +41,8 @@ theorem mem_slowDegreeSubfield_of_monic_root {m : ℕ → ℕ} {N : ℕ} {w : Fi
   filter_upwards [Germ.coe_eq.1 this, eventually_all.2 fun i => h i ((N + 1) * c), eventually_out_one (K := Φ)] with n x y z
   rw [← l] at z
   have n0 : germRep (w (Fin.last N)) n ≠ 0 := z.trans_ne one_ne_zero
-  have := (E291425.degree_root_le_height_coeffs (k := Qbar) (fun i => germRep (w i) n) (fun q => n0 (congrFun q _)) _ (by simpa using x)).trans
-    (E291425.height_le_sum_degree_ratios _ n0)
+  have := (ArithmeticBackground.degree_root_le_height_coeffs (k := Qbar) (fun i => germRep (w i) n) (fun q => n0 (congrFun q _)) _ (by simpa using x)).trans
+    (ArithmeticBackground.height_le_sum_degree_ratios _ n0)
   simp only [z, div_one] at this
   have s := Finset.sum_le_card_nsmul _ _ _ fun i (_ : i ∈ Finset.univ) => y i
   rw [← Finset.mul_sum, Finset.card_fin, smul_eq_mul, mul_assoc] at s

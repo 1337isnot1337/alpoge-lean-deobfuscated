@@ -55,7 +55,7 @@ theorem exists_normalized_derivation_data (hAdaptedBasis3 : ExistsDominatingTran
     Y.x p.1 * columnMinor (derivationValueFrame ω ε hDOne) p.2
   have hzNe : z (0, α0) ≠ 0 := by simp [z, Y.x_zero, hα0]
   have hadj : IntermediateField.adjoin k (Set.range fun p => z p / z (0, α0)) = ⊤ := by
-    rw [eq_top_iff, ← Y.auxProof]
+    rw [eq_top_iff, ← Y.coordinatesGenerateField]
     apply IntermediateField.adjoin.mono
     rintro _ ⟨b, rfl⟩
     exact ⟨(b, α0), by simp [z, Y.x_zero, hα0]⟩

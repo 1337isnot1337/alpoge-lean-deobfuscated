@@ -171,10 +171,10 @@ theorem pairing_gain_single_update (hI : AdaptedPathDistanceIdentity A) (ℓ : N
   · subst hc
     simp [box_zero]
   · have hc' : (0 : ℝ) < c := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hc)
-    have hp : ((PartitionPath.F (Setoid.ker Z)).scale_transfer_props (c : ℝ)).IsAdapted2 := (partitionPath_isAdapted hDataZ.1).imp fun _ h => h.scale_transfer_props hc'
-    have hF : A.F ((PartitionPath.F (Setoid.ker Z)).scale_transfer_props (c : ℝ)) = c • partitionValue A.toEquivariantModel Z :=
+    have hp : ((PartitionPath.F (Setoid.ker Z)).rescaleTime (c : ℝ)).IsFinitelyAdapted := (partitionPath_isAdapted hDataZ.1).imp fun _ h => h.rescaleTime hc'
+    have hF : A.F ((PartitionPath.F (Setoid.ker Z)).rescaleTime (c : ℝ)) = c • partitionValue A.toEquivariantModel Z :=
       A.toEquivariantModel.scale c _ hc (partitionPath_isAdapted hDataZ.1)
-    have hu : PrimeCoordinates.Invariant2 Z (A.F ((PartitionPath.F (Setoid.ker Z)).scale_transfer_props (c : ℝ))) := by
+    have hu : PrimeCoordinates.Invariant2 Z (A.F ((PartitionPath.F (Setoid.ker Z)).rescaleTime (c : ℝ))) := by
       rw [hF]; exact (stabilizer_fixed_closed_subcone Z).1.smul c _ (partitionElement_fixedByStabilizer hDataZ.1)
     have h := pairing_add_gram_le hI ℓ hDataZ hp hu hP.2 hP.1 hy
     rwa [hF, inner_smul_right2] at h
@@ -183,8 +183,8 @@ theorem dist_scaled_neg_top (hI : AdaptedPathDistanceIdentity A) (ℓ : Nat.Prim
     dist ((A.pl ℓ).nu2 (t • c • B.neg2 A.toEquivariantModel)) ((A.pl ℓ).nu2 (t • c • B.top A.toEquivariantModel)) =
       t * dist (c • B.neg2 A.toEquivariantModel) (c • B.top A.toEquivariantModel) := by
   have hL : Loc Y := hB.compare_of_coordinate_dependence
-  have hn : (PartitionPath.move (↑B.g) (PartitionPath.negStep ⊤ B.I)).IsAdapted2 :=
-    PartitionPath.IsAdapted2.move (⟨B.I, PartitionPath.supported_negative_step le_top⟩ : (PartitionPath.negStep ⊤ B.I).IsAdapted2) B.g.2
+  have hn : (PartitionPath.move (↑B.g) (PartitionPath.negStep ⊤ B.I)).IsFinitelyAdapted :=
+    PartitionPath.IsFinitelyAdapted.move (⟨B.I, PartitionPath.supported_negative_step le_top⟩ : (PartitionPath.negStep ⊤ B.I).IsFinitelyAdapted) B.g.2
   have hNegEqMovedPath : B.neg2 A.toEquivariantModel = A.F (PartitionPath.move (↑B.g) (PartitionPath.negStep ⊤ B.I)) :=
     smul_F_of_adapted B.g ⟨B.I, PartitionPath.supported_negative_step le_top⟩
   have hTopEq : B.top A.toEquivariantModel = A.F (PartitionPath.F (Setoid.ker Y)) := hB.top
@@ -194,8 +194,8 @@ theorem dist_scaled_neg_top (hI : AdaptedPathDistanceIdentity A) (ℓ : Nat.Prim
     · subst h; simp
     · subst h; simp
   · have hk' : (0 : ℝ) < (t * c : ℝ≥0) := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hk)
-    have hn' := hn.imp fun _ h => h.scale_transfer_props hk'
-    have ht' := (partitionPath_isAdapted hL).imp fun _ h => h.scale_transfer_props hk'
+    have hn' := hn.imp fun _ h => h.rescaleTime hk'
+    have ht' := (partitionPath_isAdapted hL).imp fun _ h => h.rescaleTime hk'
     rw [hNegEqMovedPath, hTopEq, ← A.toEquivariantModel.scale _ _ hk hn, ← A.toEquivariantModel.scale _ _ hk (partitionPath_isAdapted hL), hI ℓ _ _ hn' ht',
       centered_of_first_moment_zero (A.toEquivariantModel.degree_norm_embed hn').1, centered_of_first_moment_zero (A.toEquivariantModel.degree_norm_embed ht').1,
       A.toEquivariantModel.scale _ _ hk hn, A.toEquivariantModel.scale _ _ hk (partitionPath_isAdapted hL), MetricCone.dist_smul_smul]

@@ -38,22 +38,22 @@ theorem imported_degree_bound_add_twenty_le {d : ℕ} (hd : 1 ≤ d) :
   omega
 
 theorem strong_uniformity_of_imported_bound (h : serreUniformityStatement (importedDegreeBound levelExponentBound)) : largePrimeTorsionGaloisImage := by
-  intro F _ _ W p hΔ hNoCyclic hp hB
+  intro F _ _ W p hΔ hNonCM hp hB
   have hlt := (imported_degree_bound_add_twenty_le finrank_pos).trans_lt hB
   by_cases hD : (p : ℤ) ∣ discr F
-  · obtain ⟨e, he, hg⟩ := h F W p hΔ hNoCyclic hp (lt_of_le_of_lt (Nat.le_add_right _ _) hlt)
+  · obtain ⟨e, he, hg⟩ := h F W p hΔ hNonCM hp (lt_of_le_of_lt (Nat.le_add_right _ _) hlt)
     exact ⟨e, he, fun g hgOr => hg ⟨g, hgOr.resolve_right (not_not.2 hD)⟩⟩
-  · obtain ⟨e, he, hg⟩ := full_image_bound_of_uniformity h F W p hΔ hNoCyclic hp hlt hD
+  · obtain ⟨e, he, hg⟩ := full_image_bound_of_uniformity h F W p hΔ hNonCM hp hlt hD
     exact ⟨e, he, fun g _ => hg g⟩
 
 theorem uniform_degree_bound_of_level_estimate
     (h : ∀ (K : Type) [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic] (N m : ℕ),
       finrank ℚ K ≤ m → NoComplexMultiplication W → CyclicIsogenyBounds.HasStableCyclicSubgroup W N → (N : ℝ) ≤ 6 * (10 ^ 1800) ^ 2 *
-        (2 * 180 * (CyclicIsogenyBounds.stripRegion (levelConstant (6 * m)) 1 (finrank ℚ K) : ℝ) ^ (CyclicIsogenyBounds.k1_2 + 2)) ^ (2 * 180 : ℝ)) :
+        (2 * 180 * (CyclicIsogenyBounds.isogenyBoundFactor (levelConstant (6 * m)) 1 (finrank ℚ K) : ℝ) ^ (CyclicIsogenyBounds.k1_2 + 2)) ^ (2 * 180 : ℝ)) :
     stableCyclicTorsionBound levelExponentBound := by
-  intro F _ _ W T m hΔ hNoCyclic hm hT
+  intro F _ _ W T m hΔ hNonCM hm hT
   have : W.IsElliptic := ⟨hΔ.isUnit⟩
-  have h1 := h F W (addOrderOf T) m hm hNoCyclic ⟨T, rfl, hT⟩
+  have h1 := h F W (addOrderOf T) m hm hNonCM ⟨T, rfl, hT⟩
   rw [show (2 * 180 : ℝ) = (360 : ℕ) by norm_num, Real.rpow_natCast] at h1
   refine le_trans ?_ (level_constant_le_bound hm)
   generalize CyclicIsogenyBounds.k1_2 + 2 = k at h1 ⊢

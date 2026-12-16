@@ -63,7 +63,7 @@ theorem aeval_scale_of_is_homogeneous {S : Type} [CommRing S] [Algebra L S] {m N
 theorem exists_homogeneous_fraction_representation2 {E : Type} [Field E] [Algebra L E] (Y : ImportedModel L E) (a : E) :
     ∃ (N : ℕ) (P D : MvPolynomial (Fin (Y.M + 1)) L), P.IsHomogeneous N ∧ D.IsHomogeneous N ∧
       aeval Y.x D ≠ 0 ∧ a * aeval Y.x D = aeval Y.x P := by
-  have ha : a ∈ IntermediateField.adjoin L (Set.range Y.x) := Y.auxProof ▸ trivial
+  have ha : a ∈ IntermediateField.adjoin L (Set.range Y.x) := Y.coordinatesGenerateField ▸ trivial
   obtain ⟨r, hr, s, hs, h⟩ := IntermediateField.mem_adjoin_iff_div.1 ha
   rw [Algebra.adjoin_range_eq_range_aeval] at hr hs
   obtain ⟨p, rfl⟩ := hr

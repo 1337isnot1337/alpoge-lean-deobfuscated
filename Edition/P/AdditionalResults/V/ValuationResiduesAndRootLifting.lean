@@ -7,7 +7,7 @@ import P.AdditionalResults.I.ImportedNamespaceScaffolding
 import P.AdditionalResults.E.EffectiveAlgebraicBoundStatements
 import P.AdditionalResults.B.BoundedPolynomialExceptionalSets
 set_option autoImplicit false
-open E291425 SupportingFramework SupplementaryContext EffectiveAlgebra.Vojta
+open ArithmeticBackground SupportingFramework SupplementaryContext EffectiveAlgebra.Vojta
 open MvPolynomial (aeval optionEquivLeft)
 open SupplementaryConsequences.B.Z (bounded_mono183 bounded_coeff_optionEquiv eval_optionEquivLeft_eq_aeval2)
 noncomputable section

@@ -37,16 +37,16 @@ variable {X : Type} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] {σ 
   (h : FlatSubcone 𝒦)
 include h
 
-theorem toClosedCone : IsBoxCone 𝒦 := ⟨h.zero, h.smul, h.box⟩
-theorem finsetBoxSum_mem (hu : ∀ i ∈ s, u i ∈ 𝒦) : coneSum s u ∈ 𝒦 := h.toClosedCone.coneSum hu
-theorem of_subset2 {tangentSet : Set X} (h' : IsBoxCone tangentSet) (sub : tangentSet ⊆ 𝒦) : FlatSubcone tangentSet :=
+theorem toIsBoxCone : IsBoxCone 𝒦 := ⟨h.zero, h.smul, h.box⟩
+theorem finsetBoxSum_mem (hu : ∀ i ∈ s, u i ∈ 𝒦) : coneSum s u ∈ 𝒦 := h.toIsBoxCone.coneSum hu
+theorem of_subset2 {subcone : Set X} (h' : IsBoxCone subcone) (sub : subcone ⊆ 𝒦) : FlatSubcone subcone :=
   ⟨h'.zero, h'.smul, h'.box, fun x hx y hy z hz => h.add x (sub hx) y (sub hy) z (sub hz)⟩
 set_option linter.unusedSectionVars false in
 theorem ext {x y : X} (hx : x ∈ 𝒦) (hy : y ∈ 𝒦) (e : ∀ z ∈ 𝒦, pairing2 z x = pairing2 z y) : x = y := by
   refine dist_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 ?_)
   rw [dist_sq_eq_norm_sq_sub_inner, ← inner_self, ← inner_self, ← e y hy, e x hx, inner_comm y x]
   ring
-theorem sum_inner_le_inner_finset_box_sum {z : X} (hz : z ∈ 𝒦) (hu : ∀ i ∈ s, u i ∈ 𝒦) : pairing2 z (coneSum s u) = ∑ i ∈ s, pairing2 z (u i) := by
+theorem inner_finsetBoxSum_eq_sum {z : X} (hz : z ∈ 𝒦) (hu : ∀ i ∈ s, u i ∈ 𝒦) : pairing2 z (coneSum s u) = ∑ i ∈ s, pairing2 z (u i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
@@ -54,32 +54,32 @@ theorem sum_inner_le_inner_finset_box_sum {z : X} (hz : z ∈ 𝒦) (hu : ∀ i 
     have hs : ∀ i ∈ s, u i ∈ 𝒦 := fun i hi => hu i (Finset.mem_insert_of_mem hi)
     rw [finset_box_sum_insert_of_flat h ha hu, h.add _ (hu a (Finset.mem_insert_self a s)) _ (h.finsetBoxSum_mem hs) z hz, ih hs,
       Finset.sum_insert ha]
-theorem finsetBoxSum_box (hu : ∀ i ∈ s, u i ∈ 𝒦) (hWitness : ∀ i ∈ s, v i ∈ 𝒦) :
+theorem finsetBoxSum_box (hu : ∀ i ∈ s, u i ∈ 𝒦) (hvMem : ∀ i ∈ s, v i ∈ 𝒦) :
     coneSum s (fun i => u i ⊞₂ v i) = coneSum s u ⊞₂ coneSum s v := by
-  have huv : ∀ i ∈ s, u i ⊞₂ v i ∈ 𝒦 := fun i hi => h.box _ (hu i hi) _ (hWitness i hi)
-  refine h.ext (h.finsetBoxSum_mem huv) (h.box _ (h.finsetBoxSum_mem hu) _ (h.finsetBoxSum_mem hWitness)) fun z hz => ?_
-  rw [h.add _ (h.finsetBoxSum_mem hu) _ (h.finsetBoxSum_mem hWitness) z hz, h.sum_inner_le_inner_finset_box_sum hz huv, h.sum_inner_le_inner_finset_box_sum hz hu, h.sum_inner_le_inner_finset_box_sum hz hWitness,
+  have huv : ∀ i ∈ s, u i ⊞₂ v i ∈ 𝒦 := fun i hi => h.box _ (hu i hi) _ (hvMem i hi)
+  refine h.ext (h.finsetBoxSum_mem huv) (h.box _ (h.finsetBoxSum_mem hu) _ (h.finsetBoxSum_mem hvMem)) fun z hz => ?_
+  rw [h.add _ (h.finsetBoxSum_mem hu) _ (h.finsetBoxSum_mem hvMem) z hz, h.inner_finsetBoxSum_eq_sum hz huv, h.inner_finsetBoxSum_eq_sum hz hu, h.inner_finsetBoxSum_eq_sum hz hvMem,
     ← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun i hi => h.add _ (hu i hi) _ (hWitness i hi) z hz
+  exact Finset.sum_congr rfl fun i hi => h.add _ (hu i hi) _ (hvMem i hi) z hz
 theorem finsetBoxSum_eq_single {a : σ} (ha : a ∈ s) (hu : u a ∈ 𝒦) (h0 : ∀ i ∈ s, i ≠ a → u i = 0) : coneSum s u = u a := by
   have mem : ∀ i ∈ s, u i ∈ 𝒦 := fun i hi => (eq_or_ne i a).elim (· ▸ hu) fun e => h0 i hi e ▸ h.zero
   refine h.ext (h.finsetBoxSum_mem mem) hu fun z hz => ?_
-  rw [h.sum_inner_le_inner_finset_box_sum hz mem, Finset.sum_eq_single_of_mem a ha fun i hi e => by rw [h0 i hi e, inner_zero_right2]]
+  rw [h.inner_finsetBoxSum_eq_sum hz mem, Finset.sum_eq_single_of_mem a ha fun i hi e => by rw [h0 i hi e, inner_zero_right2]]
 theorem finsetBoxSum_prod {τ : Type} [Fintype σ] [Fintype τ] {w : σ × τ → X} (hw : ∀ q, w q ∈ 𝒦) :
     coneSum Finset.univ w = coneSum Finset.univ fun a => coneSum Finset.univ fun b => w (a, b) := by
   have inner : ∀ a, (coneSum Finset.univ fun b => w (a, b)) ∈ 𝒦 := fun a => h.finsetBoxSum_mem fun b _ => hw _
   refine h.ext (h.finsetBoxSum_mem fun q _ => hw q) (h.finsetBoxSum_mem fun a _ => inner a) fun z hz => ?_
-  rw [h.sum_inner_le_inner_finset_box_sum hz fun q _ => hw q, h.sum_inner_le_inner_finset_box_sum hz fun a _ => inner a, Fintype.sum_prod_type]
-  exact Finset.sum_congr rfl fun a _ => (h.sum_inner_le_inner_finset_box_sum hz fun b _ => hw _).symm
+  rw [h.inner_finsetBoxSum_eq_sum hz fun q _ => hw q, h.inner_finsetBoxSum_eq_sum hz fun a _ => inner a, Fintype.sum_prod_type]
+  exact Finset.sum_congr rfl fun a _ => (h.inner_finsetBoxSum_eq_sum hz fun b _ => hw _).symm
 theorem finsetBoxSum_range {n : ℕ} {w : ℕ → X} (hw : ∀ i < n, w i ∈ 𝒦) :
     coneSum (Finset.range n) w = coneSum Finset.univ fun i : Fin n => w i := by
   have hr : ∀ i ∈ Finset.range n, w i ∈ 𝒦 := fun i hi => hw i (Finset.mem_range.1 hi)
   refine h.ext (h.finsetBoxSum_mem hr) (h.finsetBoxSum_mem fun i _ => hw i i.2) fun z hz => ?_
-  rw [h.sum_inner_le_inner_finset_box_sum hz hr, h.sum_inner_le_inner_finset_box_sum hz fun (i : Fin n) _ => hw i i.2, Finset.sum_range]
+  rw [h.inner_finsetBoxSum_eq_sum hz hr, h.inner_finsetBoxSum_eq_sum hz fun (i : Fin n) _ => hw i i.2, Finset.sum_range]
 theorem finsetBoxSum_embedding {τ : Type} [Fintype σ] [Fintype τ] (i : τ ↪ σ) (hu : ∀ a, u a ∈ 𝒦)
     (h0 : ∀ a ∉ Set.range i, u a = 0) : coneSum Finset.univ u = coneSum Finset.univ (u ∘ i) := by
   refine h.ext (h.finsetBoxSum_mem fun a _ => hu a) (h.finsetBoxSum_mem fun b _ => hu _) fun z hz => ?_
-  rw [h.sum_inner_le_inner_finset_box_sum hz fun a _ => hu a, h.sum_inner_le_inner_finset_box_sum (u := u ∘ i) hz fun b _ => hu _]
+  rw [h.inner_finsetBoxSum_eq_sum hz fun a _ => hu a, h.inner_finsetBoxSum_eq_sum (u := u ∘ i) hz fun b _ => hu _]
   exact (Fintype.sum_of_injective i i.injective _ _ (fun a ha => by rw [h0 a ha, inner_zero_right2]) fun _ => rfl).symm
 theorem box_box_comm2 {a b c d : X} (ha : a ∈ 𝒦) (hb : b ∈ 𝒦) (hc : c ∈ 𝒦) (hd : d ∈ 𝒦) :
     (a ⊞₂ b) ⊞₂ (c ⊞₂ d) = (a ⊞₂ c) ⊞₂ (b ⊞₂ d) := by

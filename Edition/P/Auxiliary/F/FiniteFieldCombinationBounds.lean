@@ -15,7 +15,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {η : ℝ} {Λ : Finset ℝ}
@@ -66,4 +66,4 @@ theorem exists_shear_error_bound {σ : Type} [Fintype σ] [DecidableEq σ] {α �
     (fun t => 𝒥.comb (joinedRays E α γ t) (patchState η Λ a)) s) (comb_update_eq_shear_of_shifted_tail_le hE hNonzero 𝒥 hβ h' hLevelLe)).symm
   rw [norm_sq_comb_eq_triple_form 𝒥 hE, hm]
   linarith
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

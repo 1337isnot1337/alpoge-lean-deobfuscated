@@ -18,7 +18,7 @@ open GrowthBounds (cross_layer_cons_zero E)
 open PureShimuraBounds2.B (heightAtMost_mono heightAtMost_mul heightAtMost_sum)
 open IsProductDecomp.poly7 (exists_int_factorial_mul heightAtMost_of_flagWeights)
 open SpecialSubvarietyBounds (exists_scaled_trace_projection)
-open PureShimuraBounds2.K (scaleOfGrowthBound o097893 levelPowerOperator)
+open PureShimuraBounds2.K (scaleOfGrowthBound le_affineLineGrading_of_le levelPowerOperator)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 variable {n g r R N : ℕ}
@@ -95,5 +95,5 @@ theorem size_bound_sup_closure_holds (a : OptimalSubvarietyInputs) (l1 : Special
   have : levelPowerOperator (scaleOfGrowthBound G hContainsSL3) (E 1 R) 1 := ⟨iterate_bound_step G (m := 0) hContainsSL3 le_rfl⟩
   have : levelPowerOperator (scaleOfGrowthBound G hContainsSL3) (E 5 R) 1 := ⟨iterate_bound_step G (m := 0) hContainsSL3 le_rfl⟩
   have : levelPowerOperator (scaleOfGrowthBound G hContainsSL3) c 4 := ⟨cl.trans (PureShimuraBounds2.K.aLeM G (n := 4) (by norm_num) R)⟩
-  exact ⟨induced_lie_size_le algebraic_height_properties hUProp lie sp (o097893 (scaleOfGrowthBound G hContainsSL3) _ 99), N, hNPos.trans (o097893 (scaleOfGrowthBound G hContainsSL3) _ 99), N2⟩
+  exact ⟨induced_lie_size_le algebraic_height_properties hUProp lie sp (le_affineLineGrading_of_le (scaleOfGrowthBound G hContainsSL3) _ 99), N, hNPos.trans (le_affineLineGrading_of_le (scaleOfGrowthBound G hContainsSL3) _ 99), N2⟩
 end ShimuraComponentBounds.Q.SupClosureSizeProof

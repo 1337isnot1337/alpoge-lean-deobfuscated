@@ -9,7 +9,7 @@ import P.NumberFields.A.AdmissibleValueContextInequalities
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation)
 
 namespace DisjointCopySystem
@@ -117,7 +117,7 @@ theorem doubling_invariant_iterate {K : ValueContext A n} (hK : K.Admissible6) (
 theorem scaled_bounds_and_centered_norm_le {K : ValueContext A n} (hK : K.Admissible6) (hM : UniversalFiltrationBounds) (hB : ProfileRenaming) (hR : representationMetricEstimates)
     {N : ℕ} (hN : N ≤ K.Q ^ 15 * 2 ^ K.r) {g : ℝ} {l : ℕ} {s : admissibleDefect A n} (hl : l ≤ K.j₀)
     (I : DoublingInvariant K N g l s) :
-    K.HasScaledBounds (K.Q ^ 43) s.y ∧ norm2 s.y.center2 ≤ √2 ^ l * g + 2 ^ l * (2 * K.invLogPow 60) := by
+    K.HasScaledBounds (K.Q ^ 43) s.y ∧ norm2 s.y.centerByFirstMoment ≤ √2 ^ l * g + 2 ^ l * (2 * K.invLogPow 60) := by
   have h₄ := two_pow_succ_le_four_mul_pow hK hl
   have hMomentLow := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 43) (by norm_num)
   have hMomentMid := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 59) (by norm_num)

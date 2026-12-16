@@ -72,7 +72,7 @@ theorem two_variety_of_orbit_and_model_bounds (n1 : Siegel2.F.hNPos4) (tensor2 :
   have sd : isBoundedDatum D ((scaleOfGrowthBound g b).affineLineGrading 1) := ⟨(scaleOfGrowthBound g b).exists_model_with_given_periods 1, hScaleBound 1, hSum⟩
   obtain ⟨E, e, h, isFormula_set_eq⟩ := exists_bounded_double_domain sd
   replace sd := is_bounded_datum_mono sd ((scaleOfGrowthBound g b).up (j := 2))
-  replace isFormula_set_eq := is_bounded_datum_mono isFormula_set_eq (o097893 (scaleOfGrowthBound g b) _ 2)
+  replace isFormula_set_eq := is_bounded_datum_mono isFormula_set_eq (le_affineLineGrading_of_le (scaleOfGrowthBound g b) _ 2)
   have l : logT M ((scaleOfGrowthBound g b).affineLineGrading 2) := ⟨M0, hNilpotent, hGrowth.trans (o 2)⟩
   obtain ⟨S, N, hAdmissible⟩ := exists_choice_with_source hFinMod
   obtain ⟨a, a1, r, θ, ζ, z, normExponent, hPeriodSpec⟩ := zero_add_shift_eq_mixed_add_zero D _ M _ sd (hAdmissible D) l
@@ -93,9 +93,9 @@ theorem two_variety_of_orbit_and_model_bounds (n1 : Siegel2.F.hNPos4) (tensor2 :
   refine ⟨?_, fun U φ i j w => ?_⟩
   · obtain ⟨γ, i, j⟩ := exists_orbit_rep_with_bounded_span n1 tensor2 lv algRoot hOrderAux fr al ms l sd ((S.C D).base M M0 hNilpotent).1 x1 f
       (IntermediateField.adjoin_simple_le_iff.2 t z) (hOver p v)
-    replace j := HeightBoundedSubspaces.mono j ((pow_le_slot_degree_two y ((Nat.pow_le_pow_left (Nat.mul_le_mul_right d ((hBox _).trans ((o097893 (scaleOfGrowthBound g b) _ 99).trans hUpBound))) k).trans
-      (Nat.pow_le_pow_right (by omega) (hScaledLe2.trans (o097893 (scaleOfGrowthBound g b) _ 30)))) hAck9Le).trans
-        (Nat.pow_le_pow_right (by omega) ((o097893 (scaleOfGrowthBound g b) _ 99).trans hUpBound)))
+    replace j := HeightBoundedSubspaces.mono j ((pow_le_slot_degree_two y ((Nat.pow_le_pow_left (Nat.mul_le_mul_right d ((hBox _).trans ((le_affineLineGrading_of_le (scaleOfGrowthBound g b) _ 99).trans hUpBound))) k).trans
+      (Nat.pow_le_pow_right (by omega) (hScaledLe2.trans (le_affineLineGrading_of_le (scaleOfGrowthBound g b) _ 30)))) hAck9Le).trans
+        (Nat.pow_le_pow_right (by omega) ((le_affineLineGrading_of_le (scaleOfGrowthBound g b) _ 99).trans hUpBound)))
     refine ⟨γ, i, {t | matrixCentralizer t ∈ D.partner (act2 γ p) ∧ ∀ i, |t i| ≤ ((ackermannBound2 s * d) ^ ackermannBound2 s : ℕ)}, fun t u i => by exact_mod_cast u.2 i,
       (congrArg (isMinimalLieSpan D.L D.y₀ · _) (le_antisymm (Submodule.span_le.2 (forall_mem_image.2 fun _ => And.left))
         (HeightBoundedSubspaces.indicator2 j fun t u w => Submodule.subset_span ⟨t, ⟨u, w⟩, rfl⟩))).mpr (mt _ (arithmeticAction_mem_of_terms lv i v.1))⟩
@@ -108,10 +108,10 @@ theorem two_variety_of_orbit_and_model_bounds (n1 : Siegel2.F.hNPos4) (tensor2 :
       (paired_orbit_defined_by_linear_forms dq lv N h sd isFormula_set_eq l (generated_field_countable_degree_pos f1).1 (fun t o => hKSpec t (bounded_polynomial_root_mono o up)) q (normExponent (hOver p v)) (normExponent (hOver _ w)))
     obtain ⟨α, -, β, -, rfl⟩ := (mem_congruence_product_iff h lv hNilpotent γ).1 i
     refine (den lv map_arithmeticAction2 hInvExt h isFormula_set_eq j q i u).imp fun T t => ⟨t.1, t.2.1.trans ((pow_le_slot_degree_two y (pow_le_slot_degree_two y ((Nat.pow_le_pow_left ?_ k').trans
-      (Nat.pow_le_pow_right (by omega) (y2.trans (o097893 (scaleOfGrowthBound g b) _ 30)))) hAck9Le) hAck9Le).trans
-        (Nat.pow_le_pow_right (by omega) ((o097893 (scaleOfGrowthBound g b) _ 99).trans hUpBound))), t.2.2⟩
+      (Nat.pow_le_pow_right (by omega) (y2.trans (le_affineLineGrading_of_le (scaleOfGrowthBound g b) _ 30)))) hAck9Le) hAck9Le).trans
+        (Nat.pow_le_pow_right (by omega) ((le_affineLineGrading_of_le (scaleOfGrowthBound g b) _ 99).trans hUpBound))), t.2.2⟩
     rw [mul_comm d, ← mul_assoc]
-    exact Nat.mul_le_mul_right d ((Nat.mul_le_mul_right _ (hCubeAux 1)).trans ((o097893 (scaleOfGrowthBound g b) _ 99).trans hUpBound))
+    exact Nat.mul_le_mul_right d ((Nat.mul_le_mul_right _ (hCubeAux 1)).trans ((le_affineLineGrading_of_le (scaleOfGrowthBound g b) _ 99).trans hUpBound))
 theorem top (n1 : Siegel2.F.hNPos4) (tensor2 : Siegel2.F.ModelDimensionFormula) (dq : Siegel2.uniformHeightOrSubspace.galoisClosedDescent) (lv : F.CanonicalHeights2) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (algRoot : CharacterizationStatement) (hOrderAux : AutomorphicClosedSetCriterion) (fa : LocalStructureStatement) (fr : AnalyticFrameCoordinates)
     (ho : HolomorphicFunctionAxioms) (al : ThetaAlgebraicityFromTorsion) (fl : boundedPrimitiveElementStatement) : uniformFromCore := fun symplecticMap hParam ms hInvExt mv _ ok =>
   two_variety_of_orbit_and_model_bounds n1 tensor2 dq lv map_arithmeticAction2 algRoot hOrderAux fa fr ho al fl ms hInvExt mv ok.inducedMap.1 ok.inducedMap.2 ok.hFinMod ok.hyPos (boxFinset symplecticMap hParam ok)

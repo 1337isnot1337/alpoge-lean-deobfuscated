@@ -1,7 +1,7 @@
 /- Reading edition
-Builds virtual representations from induced characters, expresses Dedekind zeta functions
-as exponentials of logarithmic L-series, and uses holomorphy to deduce Dedekind quotient
-statements.
+Builds virtual representations from induced characters, expresses
+Dedekind zeta functions as exponentials of logarithmic L-series and uses
+Artin meromorphy to construct entire factors for two zeta quotients.
 -/
 
 module
@@ -113,7 +113,7 @@ theorem exp_logL_entire_of_no_invariants (h : artinMeromorphyStatement) {M : Typ
   rw [h0, pow_zero, div_one] at h1
   exact (LocalFactors.hasProd_inv_euler_factors_eq_exp ρ P hPApply hs).unique h1
 
-theorem dedekind_conjecture_of_holomorphy (h : artinMeromorphyStatement) : zetaQuotientEntire := by
+theorem dedekind_quotient_of_artin_meromorphy (h : artinMeromorphyStatement) : zetaQuotientEntire := by
   intro K L _ _ _ _ _
   obtain ⟨M, _, _, _, _, _, _, _⟩ := GaloisInduction.exists_galois_extension_over_rat_and_base K L
   haveI : IsGalois L M := IsGalois.tower_top_of_isGalois K L M
@@ -128,7 +128,7 @@ theorem dedekind_conjecture_of_holomorphy (h : artinMeromorphyStatement) : zetaQ
   rw [hc, logL_sub _ _ hs]
   ring
 
-theorem dedekind_variant_of_holomorphy (h : artinMeromorphyStatement) : zetaCompositumIntersectionEntire := by
+theorem compositum_quotient_of_artin_meromorphy (h : artinMeromorphyStatement) : zetaCompositumIntersectionEntire := by
   intro M₀ _ _ K₁ K₂
   obtain ⟨M, _, _, hModel2, _, hM, _, hModelAux⟩ := GaloisInduction.exists_galois_extension_over_rat_and_base ℚ M₀
   clear hModelAux hM hModel2

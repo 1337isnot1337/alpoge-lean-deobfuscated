@@ -62,8 +62,8 @@ theorem continuousOn_stateAt (i) : ContinuousOn (fun p => stateAt 𝒟.θ θ p i
 end
 
 theorem consequence_of_branch_hypotheses (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) (l1 : SpecialSubvarietyAxioms) (quadratic_limit_of_bounded_defect : CoordinateComparisonAndActionGraphs) (al : SliceSubvarietyAndDimension) (main_statement_of_component_inputs : SpecialPointDensity) (slotDegree : ProductCompatibility4) : ProductCorrespondenceClosedOverField := by
-  refine fun g => MixedShimura2.FrobeniusData.mono (MixedShimura2.FrobeniusData.conj2 (a.b.frobBase g) (MixedShimura2.FrobeniusData.conj2 (a.b.frobBase (g + g)) (MixedShimura2.FrobeniusData.conj2 (a.b.stabilizer2 (g + g))
-    (MixedShimura2.FrobeniusData.conj2 (al (g + g)) (quadratic_limit_of_bounded_defect (g + g)))))) ?_
+  refine fun g => MixedShimura2.EventuallyOnPositiveMultiples.mono (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (a.b.frobBase (g + g)) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (a.b.stabilizer2 (g + g))
+    (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (al (g + g)) (quadratic_limit_of_bounded_defect (g + g)))))) ?_
   rintro M m0 ⟨⟨c, 𝒮, hg⟩, ⟨c₂, scalePair, hg₂⟩, mu, al, quadratic_limit_of_bounded_defect⟩ hBound r 𝔲 otherSub 𝒟 otherDatum B B' E₂ e₂ 𝔥 G κ κ' _ _ θ θ' 𝒯 familyPrime K p₂ b b' le cm hDomain hSubalgebra
   generalize hW : {p ∈ B.X r ×ˢ B'.X r | ∃ z ∈ relfinrank_bounds_of_orbit_card M {p.1}, ∃ z' ∈ relfinrank_bounds_of_orbit_card M {p.2}, ExplicitAbc B B' e₂ 𝔥 G z z'} = W
   have hMemWIff : ∀ p, p ∈ W ↔ (p.1 ∈ B.X r ∧ p.2 ∈ B'.X r) ∧ ∃ z ∈ relfinrank_bounds_of_orbit_card M {p.1}, ∃ z' ∈ relfinrank_bounds_of_orbit_card M {p.2}, ExplicitAbc B B' e₂ 𝔥 G z z' :=

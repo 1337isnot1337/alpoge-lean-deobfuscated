@@ -19,7 +19,7 @@ variable {g : ℕ}
 
 structure ImportedTopFormModel (L K : Type) [Field L] [Field K] [Algebra L K] (g : ℕ) where
   ring : Subalgebra L K
-  toAlgebra2 : ring.FG
+  ringFinitelyGenerated : ring.FG
   isFractionRing : IsFractionRing ring K
   coord : Fin g → ring
   isTranscendenceBasis : IsTranscendenceBasis L fun j => (coord j : K)

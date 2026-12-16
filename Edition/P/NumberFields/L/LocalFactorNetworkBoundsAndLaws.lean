@@ -9,7 +9,7 @@ import P.NumberFields.P.PrimeFrameDataForLayeredChainShears
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
@@ -19,7 +19,7 @@ structure FiltrationBoundLaws {A : LocalExpansionData} {n : ℕ} (K : ValueConte
   mid : ∀ c y, K.HasScaledBounds c y → c ≤ K.Q ^ 10 → K.TowerSandwichBounds y
   regular7 : ∀ y, K.TowerSandwichBounds y → K.S.ActiveKeysBounded y
   mono : ∀ c c' y, K.HasScaledBounds c y → c ≤ c' → K.HasScaledBounds c' y
-  mv : ∀ (g : finiteRenamingGroup) y, A.isFiniteBasic y → A.D (g • y) = A.D y ∧ norm2 (g • y).center2 = norm2 y.center2 ∧ (∀ c, K.HasScaledBounds c y → K.HasScaledBounds c (g • y)) ∧
+  mv : ∀ (g : finiteRenamingGroup) y, A.isFiniteBasic y → A.D (g • y) = A.D y ∧ norm2 (g • y).centerByFirstMoment = norm2 y.centerByFirstMoment ∧ (∀ c, K.HasScaledBounds c y → K.HasScaledBounds c (g • y)) ∧
     (K.UniformlyBounded y → K.UniformlyBounded (g • y)) ∧ (K.TowerSandwichBounds y → K.TowerSandwichBounds (g • y))
   box : ∀ c c' y y', K.HasScaledBounds c y → K.HasScaledBounds c' y' → c + c' ≤ K.Q ^ 60 → K.HasScaledBounds (c + c' + 1) (y ⊞₂ y')
   smul : ∀ (N : ℕ) c y, K.HasScaledBounds c y → K.HasScaledBounds (N * c) ((N : ℝ≥0) • y)
@@ -44,7 +44,7 @@ structure LocalFactorNetworkLaws {A : LocalExpansionData} {n : ℕ} (K : ValueCo
   hCardBound4 : ∀ a y e i, K.UniformlyBounded y → K.WittRepresentable Z w a y e i 1 → K.WittRepresentable Z w ((K.k : ℝ≥0) • a) ((K.k : ℝ≥0) • y) (K.k * e) i 1
   zero : ∀ i, (∀ P, IsFrameAtPrime P w) → K.WittRepresentable Z w 0 0 0 i 0
   shearMatrix : ∀ {B : Type} [Fintype B] (top bot : B → σ) (c : B → A.CoordPolynomial) (a : σ × Fin n → ℝ≥0) y e i m, SeparatedByPoints top bot →
-    (∀ β, c β = 0 ∨ ∀ l, level2 (fun j => a (top β, j)) l ≤ level2 (fun j => a (bot β, j)) l) →
+    (∀ β, c β = 0 ∨ ∀ l, tailWeight (fun j => a (top β, j)) l ≤ tailWeight (fun j => a (bot β, j)) l) →
     (K.WittRepresentable Z (addRowsWithCoefficients top bot c w) a y e i m ↔ K.WittRepresentable Z w a y e i m)
   shift_compat : ∀ a y e i c, K.WittRepresentable Z w a y e i c → K.S.HasModApproxInvariantApprox Z y e (i * K.π) (c * K.μ)
 def UniversalLocalFactorNetworkLaws : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n), K.Admissible6 → ∀ {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ]
@@ -84,8 +84,8 @@ def ProfileRenaming : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueC
 def representationMetricEstimates : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n), K.Admissible6 → ∀ {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ] (Z : 𝒜 → IntegerObservable)
   (w : σ → 𝒜 → A.CoordPolynomial) (a b : σ × Fin n → ℝ≥0) (y y' : A.M.F) (e e' : ℝ) (i i' c c' : ℕ), K.S.StructuralData Z ((10 : ℕ) * K.π) →
   K.WittRepresentable Z w a y e i c → K.WittRepresentable Z w b y' e' i' c' → 10 ≤ i → 10 ≤ i' → c + c' ≤ K.Q ^ 59 → |dist y y' - hRelation3 K.S a b| ≤ e + e' + 1 ∧
-  |pairing2 y.center2 y'.center2 - product_le_sections K.S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤ e * hRelation3 K.S b 0 + e' * (hRelation3 K.S a 0 + 2 * e) + 1 ∧
-  |norm2 y.center2 - hRelation3 K.S a 0| ≤ e ∧ |y.mean2| ≤ e ∧ hRelation3 K.S a a = 0
+  |pairing2 y.centerByFirstMoment y'.centerByFirstMoment - product_le_sections K.S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤ e * hRelation3 K.S b 0 + e' * (hRelation3 K.S a 0 + 2 * e) + 1 ∧
+  |norm2 y.centerByFirstMoment - hRelation3 K.S a 0| ≤ e ∧ |y.firstMoment| ≤ e ∧ hRelation3 K.S a a = 0
 def singleStepContractionLaws : Prop := ∀ {X : Type} [MetricSpace X] [MulAction finiteRenamingGroup X] [IsIsometricSMul finiteRenamingGroup X] {σ : Type} [Fintype σ] (Z : σ → IntegerObservable)
   (pt : X), (∀ α, Loc (Z α)) → HasAdaptedRenamingWithSmallDisplacement Z pt id 0 0 ∧ (∀ φ p δ p' δ', HasAdaptedRenamingWithSmallDisplacement Z pt φ p δ → p ≤ p' → δ ≤ δ' → HasAdaptedRenamingWithSmallDisplacement Z pt φ p' δ') ∧
   (∀ φ φ' p δ p' δ', HasAdaptedRenamingWithSmallDisplacement Z pt φ p δ → HasAdaptedRenamingWithSmallDisplacement Z pt φ' p' δ' → HasAdaptedRenamingWithSmallDisplacement Z pt (φ' ∘ φ) (p + p') (δ + δ')) ∧
@@ -107,7 +107,7 @@ def IntegralRepresentation : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K :
   IndexIntegrality.int α = IndexIntegrality.int γ → z γ + 2 * K.hXAux ≤ z α → K.UniformlyBounded y → K.WittRepresentable Z (K.importedIteratedJumpAckermannBound σ) a y (K.invLogPow 60) 100 1 →
   InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)) → K.S.ForMostGoodPrimes K.μ fun P => ∀ m : ℕ,
     m * Real.log (P.1 : ℕ) + z γ + K.hXAux ≤ z α → m * Real.log (P.1 : ℕ) ≤ K.J →
-    HasAdaptedRenamingWithSmallDisplacement (X := A.X P.1) Z ((A.bracket2 P.1).nu2 ((m : ℝ≥0) • y)) (mapFirstCoordinate (singleCoordinateShear α γ (((P.1 : ℕ) : ℤ) ^ m))) (K.π / (K.Q : ℝ) ^ 20)
+    HasAdaptedRenamingWithSmallDisplacement (X := A.X P.1) Z ((A.bracket2 P.1).centeredLift ((m : ℝ≥0) • y)) (mapFirstCoordinate (singleCoordinateShear α γ (((P.1 : ℕ) : ℤ) ^ m))) (K.π / (K.Q : ℝ) ^ 20)
       (m * K.invLogPow 59)
 def DisjointScaleTransfer : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n), K.Admissible6 → ∀ {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ] (Z : 𝒜 → IntegerObservable) (z : 𝒜 → ℝ)
   (w : σ → 𝒜 → A.CoordPolynomial) (a : σ × Fin n → ℝ≥0) (y : A.M.F) (e : ℝ) (i c : ℕ), JointLawApproximation Z z 0 → K.WittRepresentable Z w a y e i c → 2 * c ≤ K.Q ^ 60 →
@@ -117,20 +117,20 @@ def DisjointScaleTransfer : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : 
 def DisjointCopySystem : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n), K.Admissible6 → ∀ {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ] (Z : 𝒜 → IntegerObservable) (z : 𝒜 → ℝ)
   (w : σ → 𝒜 → A.CoordPolynomial) (a : σ × Fin n → ℝ≥0) (y : A.M.F), JointLawApproximation Z z 0 → (∀ α, K.hXAux ≤ z α) → Fintype.card 𝒜 ≤ K.Q ^ 15 * 2 ^ K.r →
   K.WittRepresentable Z w a y (K.invLogPow 60) 100 1 → ∃ (U : ℕ → A.M.F) (h : ℕ → finiteRenamingGroup), U 0 = y ∧ (∀ l, U (l + 1) = U l ⊞₂ h l • U l) ∧
-    ∀ l ≤ K.j₀, K.HasScaledBounds (K.Q ^ 43) (U l) ∧ norm2 (U l).center2 ≤ √2 ^ l * hRelation3 K.S a 0 + 2 ^ l * (2 * K.invLogPow 60)
+    ∀ l ≤ K.j₀, K.HasScaledBounds (K.Q ^ 43) (U l) ∧ norm2 (U l).centerByFirstMoment ≤ √2 ^ l * hRelation3 K.S a 0 + 2 ^ l * (2 * K.invLogPow 60)
 
 def upperLengthBound : Prop := ∀ {A : LocalExpansionData} (C J δ X Y : ℝ) (q : Nat.Primes) (Λ p : A.X q) (x : A.M.F)
-  (T : A.M.Sub Unit) (R k : ℕ), LocalFiltrationValueLaws A C → 1 ≤ R → k ≤ R → A.isFiniteBasic x → LocalModels.IsIntegerStep x R → A.Generated T → (A.bracket2 q).volume3 Λ = 0 →
-  (A.bracket2 q).volume3 p = 0 → 0 ≤ J → 0 ≤ δ → Real.log (q : ℕ) * dist p Λ ≤ J * (norm2 x.center2 + δ) →
-  Real.log (q : ℕ) * (A.bracket2 q).b x Λ + J * pairing2 x.center2 x.center2 - δ * J * norm2 x.center2 ≤ Real.log (q : ℕ) * (A.bracket2 q).b x p →
+  (T : A.M.Sub Unit) (R k : ℕ), LocalFiltrationValueLaws A C → 1 ≤ R → k ≤ R → A.isFiniteBasic x → LocalModels.IsIntegerStep x R → A.Generated T → (A.bracket2 q).relativeVolume Λ = 0 →
+  (A.bracket2 q).relativeVolume p = 0 → 0 ≤ J → 0 ≤ δ → Real.log (q : ℕ) * dist p Λ ≤ J * (norm2 x.centerByFirstMoment + δ) →
+  Real.log (q : ℕ) * (A.bracket2 q).b x Λ + J * pairing2 x.centerByFirstMoment x.centerByFirstMoment - δ * J * norm2 x.centerByFirstMoment ≤ Real.log (q : ℕ) * (A.bracket2 q).b x p →
   -A.localFiltrationValue q Λ (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T) ≤ X → A.localFiltrationValue q Λ x ≤ Y →
   k * A.constrainedValue q p T ≤ X + Y + C * R * Real.log (2 * R) +
-    J * (k * pairing2 (Filtration2.indicator2 T).center2 x.center2 + (k : ℝ) ^ 2 / 2 + δ * (2 * norm2 x.center2 + k))
+    J * (k * pairing2 (Filtration2.indicator2 T).centerByFirstMoment x.centerByFirstMoment + (k : ℝ) ^ 2 / 2 + δ * (2 * norm2 x.centerByFirstMoment + k))
 def localLiouvilleInequality : Prop := ∀ {A : LocalExpansionData} (C J c errorTerm21 eL eg : ℝ) (q : Nat.Primes) (Λ p : A.X q) (g : finiteRenamingGroup)
-  (x x' : A.M.F) (S K : A.M.Sub Unit), LocalFiltrationValueLaws A C → A.Generated S → A.Generated K → (A.bracket2 q).volume3 p = 0 → 0 ≤ J →
+  (x x' : A.M.F) (S K : A.M.Sub Unit), LocalFiltrationValueLaws A C → A.Generated S → A.Generated K → (A.bracket2 q).relativeVolume p = 0 → 0 ≤ J →
   (S ⊔ K) ⊓ x.step c ≤ K → S ≤ x'.step 0 →
-  (∀ T, T = S ⊔ K ∨ T = S ⊓ K → A.constrainedValue q p T ≤ J * pairing2 (Filtration2.indicator2 T).center2 x.center2 + errorTerm21) →
-  (∀ T, A.constrainedValue q Λ T + J * pairing2 (Filtration2.indicator2 T).center2 x.center2 - eL ≤ A.constrainedValue q p T) → Real.log (q : ℕ) * dist (g • p) p ≤ eg →
+  (∀ T, T = S ⊔ K ∨ T = S ⊓ K → A.constrainedValue q p T ≤ J * pairing2 (Filtration2.indicator2 T).centerByFirstMoment x.centerByFirstMoment + errorTerm21) →
+  (∀ T, A.constrainedValue q Λ T + J * pairing2 (Filtration2.indicator2 T).centerByFirstMoment x.centerByFirstMoment - eL ≤ A.constrainedValue q p T) → Real.log (q : ℕ) * dist (g • p) p ≤ eg →
   A.B.joinDefectAwayFrom q S K ≤ J * c * ValuedLattice.rel S K - A.constrainedValue q (g • Λ) S - A.constrainedValue q Λ K + 4 + 2 * errorTerm21 + 2 * eL + eg +
     J * (dist (g • x) x + 2 * dist x x')
 

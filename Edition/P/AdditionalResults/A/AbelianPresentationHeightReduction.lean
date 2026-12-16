@@ -133,7 +133,7 @@ theorem height_bound_of_presentation : PresentationBounds := by
           Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun b _ => Finset.sum_le_sum fun l _ => (hcc a b l).2
       _ = _ := by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
-theorem height_estimate_of_cut_and_presentation : AdditionLawsFromProjectiveModel := by
+theorem addition_laws_of_cut_and_presentation : AdditionLawsFromProjectiveModel := by
   intro projModel cut presentation F _ A r c X hX
   obtain ⟨n', σ, hSigmaSpec, hσ⟩ := cut F A r c X hX
   obtain ⟨n, ρ, ω, G, f, hρ, -, -, hΛ, hf⟩ := AbelianHeightBoundTransfer.exists_projective_group_model projModel presentation c

@@ -284,7 +284,7 @@ theorem height_lower_bound : HeightLowerBoundStatement2 := by
   let primeValueM : Nat.Primes → (L ≃ₐ[ℚ] L) → ℝ := fun q g => Construction6.normalizedOrder (w q) q (g M)
   let archEmbeddingSum : (L ≃ₐ[ℚ] L) → ℝ :=
       fun g => ∑ a, Construction6.localValuationContribution (fun y => -Real.log ‖τ y‖) (g (σ (A a) x₀))
-  let m768693 : (L ≃ₐ[ℚ] L) → ℝ := fun g => -Real.log ‖τ (g M)‖
+  let negLogTauNorm : (L ≃ₐ[ℚ] L) → ℝ := fun g => -Real.log ‖τ (g M)‖
   obtain ⟨K, hK⟩ : ∃ K : ℝ, K = s * (d * Real.log (4 * d * 4 ^ d) + 2 * Real.log 2) + Real.log
       s.factorial :=
     ⟨_, rfl⟩
@@ -306,7 +306,7 @@ theorem height_lower_bound : HeightLowerBoundStatement2 := by
     simp only [primeValueM]
     linarith
   have hinf : ∀ g (C : Matrix (Fin s) (Fin s) ℚ), C.det ≠ 0 → (∀ a l, |(C * V) a l / x l| ≤ 1) →
-      archEmbeddingSum g - K - m768693 g ≤ -Real.log |(C.det : ℝ)| := by
+      archEmbeddingSum g - K - negLogTauNorm g ≤ -Real.log |(C.det : ℝ)| := by
     intro g C hC hTransferCondition
     have := hKeyLe F L ι d s e x₀ v x V (ψ g) τ C hInputSpec (hDetNeZero g) hC hTransferCondition
     have h1 : |((C.det : ℚ) : ℝ)| ≠ 0 := abs_ne_zero.2 (by exact_mod_cast hC)
@@ -314,11 +314,11 @@ theorem height_lower_bound : HeightLowerBoundStatement2 := by
     rw [hDetMul, map_mul, map_ratCast, norm_mul, Complex.norm_ratCast, Real.log_mul h1 h2,
         ← hK] at this
     simp only [hψ] at this
-    simp only [archEmbeddingSum, m768693]
+    simp only [archEmbeddingSum, negLogTauNorm]
     linarith
   let o : Nat.Primes → ℝ := fun q =>
     if q ∈ S then (∑ g, (primeEmbeddingSum q g - largePrimeSum q g - primeValueM q g)) / Nat.card (L ≃ₐ[ℚ] L) else 0
-  let o' : ℝ := (∑ g, (archEmbeddingSum g - K - m768693 g)) / Nat.card (L ≃ₐ[ℚ] L)
+  let o' : ℝ := (∑ g, (archEmbeddingSum g - K - negLogTauNorm g)) / Nat.card (L ≃ₐ[ℚ] L)
   refine ⟨S, o, o', fun q hq => by simp [o, hq], ?_, fun C hC => ⟨fun q hqCondition => ?_, fun hTransferCondition => ?_⟩⟩
   rotate_left
   · by_cases hqMem5 : q ∈ S
@@ -359,18 +359,18 @@ theorem height_lower_bound : HeightLowerBoundStatement2 := by
   · have hT : ∑ q ∈ S, o q * Real.log (q : ℕ) + o' =
         IdealPrimes.DeterminantPlaceSums.total_layout_size_le S
             (fun q g => primeEmbeddingSum q g - largePrimeSum q g - primeValueM q g) (fun g =>
-                archEmbeddingSum g - K - m768693 g) / Nat.card
+                archEmbeddingSum g - K - negLogTauNorm g) / Nat.card
             (L ≃ₐ[ℚ] L) := by
       simp only [IdealPrimes.DeterminantPlaceSums.total_layout_size_le, o, o']
       rw [add_div, Finset.sum_div S]
       refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun q hq => ?_) rfl
       rw [ite_eq_left hq, div_mul_eq_mul_div, Finset.sum_mul]
     have hsplit : IdealPrimes.DeterminantPlaceSums.total_layout_size_le S
-        (fun q g => primeEmbeddingSum q g - largePrimeSum q g - primeValueM q g) (fun g => archEmbeddingSum g - K - m768693 g) =
+        (fun q g => primeEmbeddingSum q g - largePrimeSum q g - primeValueM q g) (fun g => archEmbeddingSum g - K - negLogTauNorm g) =
         IdealPrimes.DeterminantPlaceSums.total_layout_size_le S primeEmbeddingSum archEmbeddingSum - ∑ q ∈ S,
             ∑ g, largePrimeSum q g * Real.log (q : ℕ) -
             Nat.card (L ≃ₐ[ℚ] L) * K -
-          IdealPrimes.DeterminantPlaceSums.total_layout_size_le S primeValueM m768693 := by
+          IdealPrimes.DeterminantPlaceSums.total_layout_size_le S primeValueM negLogTauNorm := by
       simp only [IdealPrimes.DeterminantPlaceSums.total_layout_size_le, sub_mul, Finset.sum_sub_distrib, Finset.sum_const,
           Finset.card_univ,
         nsmul_eq_mul, Nat.card_eq_fintype_card]
@@ -456,7 +456,7 @@ theorem height_lower_bound : HeightLowerBoundStatement2 := by
           _ ≤ (d + 1) * (Nat.card (L ≃ₐ[ℚ] L) * (7 * d ^ 4)) := by
               refine mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (by positivity)
           _ = _ := by ring
-    have h3 : IdealPrimes.DeterminantPlaceSums.total_layout_size_le S primeValueM m768693 = 0 := by
+    have h3 : IdealPrimes.DeterminantPlaceSums.total_layout_size_le S primeValueM negLogTauNorm = 0 := by
       have := IdealPrimes.DeterminantPlaceSums.averaged_place_sum_mul_card w τ id M S fun q hq g => by
         rw [id, ← IdealPrimes.LocalOrbitDeterminants.normalized_order_comap_place]
         exact IdealPrimes.LocalOrbitDeterminants.normalized_order_zero_off_exceptional

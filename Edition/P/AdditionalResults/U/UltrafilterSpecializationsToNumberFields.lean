@@ -7,7 +7,7 @@ projective limits transfer between sequences and generic points.
 import P.AdditionalResults.F.FinitePlaceHeightsAndOrbitZeros
 import P.AdditionalResults.P.PlaceOrdersOfProjectivePointsAndCurves
 
-namespace E291425
+namespace ArithmeticBackground
 open MvPolynomial NumberField Height Filter
 noncomputable section
 
@@ -412,4 +412,4 @@ theorem exists_lift_over_map {N : ℕ} {U : Ultrafilter ℕ} (f : HomogeneousSel
     (f.map_mem2 P'.y P.b)⁻¹, fun i => inj ((hφ _).trans (hy i).symm)⟩⟩
 
 end
-end E291425
+end ArithmeticBackground

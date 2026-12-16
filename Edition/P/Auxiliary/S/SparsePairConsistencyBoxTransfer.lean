@@ -1,6 +1,6 @@
 /- Reading edition
-Transfers a box hypothesis at enlarged index bounds to a pair consistency box restricted
-by a predicate accepting inputs of bounded weight.
+Uses a flagged box bound at scaled sizes and a sparse pair reduction to obtain a box with
+increased budget. The gate on flagged consistency accepts every support of weight ≤ 64NW·2^T.
 -/
 
 module
@@ -28,12 +28,12 @@ theorem exists_sparse_pair_box_transfer : ∃ l, 1 ≤ l ∧ ∀ [Val] {Frame2 :
         fun y : BinaryVector T → Q × J × ((Bool ⊕ Fin τ) ⊕ Fin w) → F =>
           indicator2 (Good fun r => y r.1 (r.2.1, r.2.2, .inl (.inl true))) * flaggedConsistencyProduct y := by
   obtain ⟨l₀, hBaseSpec⟩ := exists_sparse_pair_reduction
-  refine ⟨l₀ + 1, by omega, fun {_ Frame2 T h i W W' N j k τ τ' w p} Q J _ _ hQ hIndexJ hN hW hWPrime hj hT hτ hk hτ' hc pb => ?_⟩
+  refine ⟨l₀ + 1, by omega, fun {_ Frame2 T h i W W' N j k τ τ' w p} Q J _ _ hQ hIndexJ hN hW hWLePow hj hT hτ hk hτ' hc pb => ?_⟩
   have hl : l₀ ≤ l₀ + 1 := by omega
   have hSuccPos : 0 < l₀ + 1 := by omega
   generalize l₀ + 1 = l at *
   obtain ⟨Q', J', _, _, Good, a1, a2, a3, hConstructionBound⟩ := hBaseSpec T W (64 * N) j (k + 6) Q J (Fin τ) (Fin w) hQ
-    (hIndexJ.trans_eq (mul_assoc ..)) (by rw [pow_add]; omega) hW hWPrime hj
+    (hIndexJ.trans_eq (mul_assoc ..)) (by rw [pow_add]; omega) hW hWLePow hj
     (hT.trans (Nat.mul_le_mul (by omega) (by simp; omega)))
   have hScaledBound : l₀ * 8 ^ j * W * (64 * N) ≤ l * 8 ^ j * 64 * (W * N) :=
     le_trans (le_of_eq (by ring)) (Nat.mul_le_mul_right (8 ^ j * 64 * (W * N)) hl) |>.trans_eq (by ring)

@@ -53,7 +53,7 @@ theorem frobenius_relations_membership : frobeniusRelationsMembership := by
     simp [support_monomial]
   have hFrobeniusPow := indexWeight_single_base_pow p m v rfl
   refine Submodule.mem_map.2 ⟨X v ^ p ^ m, Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
-  · refine (mem_weightedDegGeOne (p := p)).2 fun a ha => ?_
+  · refine (mem_weightAtLeast_iff (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     subst ha
     exact hFrobeniusPow.ge

@@ -124,7 +124,7 @@ theorem exists_countable_closed_field (s : Finset ℂ) : ∃ (n : ℕ) (κ : Fin
 
 theorem theta_finiteness_holds (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) (b : factorization3) (hAux68 : UltralimitSpecializationStatement) (em : boundedSectionSpan) : optFiniteOfCoreAndLift := by
   intro cls st hBase g
-  refine FrobeniusData.mono (FrobeniusData.conj2 (b.frobBase g) (FrobeniusData.conj2 (b.stabilizer2 g) (FrobeniusData.conj2 (b.frobStep g) (FrobeniusData.conj2 (em g) (hBase g))))) ?_
+  refine EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (b.frobBase g) (EventuallyOnPositiveMultiples.conj2 (b.stabilizer2 g) (EventuallyOnPositiveMultiples.conj2 (b.frobStep g) (EventuallyOnPositiveMultiples.conj2 (em g) (hBase g))))) ?_
   rintro M hM ⟨⟨c, 𝒯, hg⟩, mu, al, em, core⟩ r 𝔲 D V hV hc
   by_contra hinf
   have hs : D.Spec := (al r 𝔲 D).1

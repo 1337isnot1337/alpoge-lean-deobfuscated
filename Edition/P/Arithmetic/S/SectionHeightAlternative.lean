@@ -71,7 +71,7 @@ theorem exceptional_or_height_le_sections {G : ℕ → ℕ} (hG : Good G) (hS : 
       exact hM.trans (hG.le_growth_iterate 2 g)
   have hgen : ∀ c : P.K, c ∈ gen P.x := fun c => by
     show c ∈ IntermediateField.adjoin ℚ (Set.range P.x)
-    rw [P.auxProof]
+    rw [P.coordinatesGenerateField]
     exact IntermediateField.mem_top
   have hquot : ∀ l, QuotOfSize2 (G (G (G g))) P.x (σ l / σ 0) := fun l =>
     hS.2.2.2.2.1 (independentFamilyOfPair P T hP.2.1) (G (G g)) (Fin (P.M + 1)) P.x (σ l / σ 0) hGradedCurve (hAlgSizeRatio l) (hgen _)

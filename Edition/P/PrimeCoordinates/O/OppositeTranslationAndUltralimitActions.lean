@@ -1,7 +1,7 @@
 /- Reading edition
-Relates translation by an opposite filtration to difference measures and asymptotic
-distances, bounds truncation error, and constructs ultralimit actions from eventually
-containing subgroups.
+Under AsymptoticCompatibility d V V', gives the law, distances, V-cancellation, and
+truncation bound for d.toFiltration3 x ⊞₂ V' via differenceMeasure and asymptoticDist.
+Lifts actions of subgroups H i eventually containing each g ∈ Γ to UltraLimit.
 -/
 
 module
@@ -22,11 +22,11 @@ section DimensionComparison
 variable {d : FiniteRankModel.DimensionPreservingMap M N} {V : M.F} {V' : N.F} (h : FiniteRankModel.AsymptoticCompatibility d V V')
 include h
 
-theorem law_map_box_opposite (x : M.F) : (d.toFiltration3 x ⊞₂ V').extendedGroupLaw = differenceMeasure x V := by
-  have pair : Filtration2.jointMeasure (d.toFiltration3 x) (d.toFiltration3 V) = Filtration2.jointMeasure x V := Filtration2.joint_measure_map_of_inner_le _ _ _ (h.inner_eq_integral_mul x).le
+theorem law_map_box_opposite (x : M.F) : (d.toFiltration3 x ⊞₂ V').marginalMeasure = differenceMeasure x V := by
+  have pair : Filtration2.jointMeasure (d.toFiltration3 x) (d.toFiltration3 V) = Filtration2.jointMeasure x V := Filtration2.joint_measure_map_of_inner_le _ _ _ (h.pairing_preserved x).le
   have back : d.toFiltration3 V ⊞₂ (d.toFiltration3 x ⊞₂ V') = d.toFiltration3 x := by
-    rw [box_comm]; exact h.of_equiv2.symm.box_opposite_cancel (h.eval_pairing_cancels x).symm
-  have sum := Filtration2.distribution_sum_eq_convolution (d.toFiltration3 V) (d.toFiltration3 x ⊞₂ V')
+    rw [box_comm]; exact h.isOpposite.symm.box_opposite_cancel (h.eval_pairing_cancels x).symm
+  have sum := Filtration2.jointMeasure_box_right (d.toFiltration3 V) (d.toFiltration3 x ⊞₂ V')
   rw [back] at sum
   rw [differenceMeasure, ← pair, Filtration2.jointMeasure_swap, sum, ← Filtration2.map_snd_jointMeasure (d.toFiltration3 V), Measure.map_map (by fun_prop) (by fun_prop),
     Measure.map_map (by fun_prop) (by fun_prop)]
@@ -34,11 +34,11 @@ theorem law_map_box_opposite (x : M.F) : (d.toFiltration3 x ⊞₂ V').extendedG
   funext q
   simp
 
-theorem dist_low_eq_of_additivity (x y : M.F) : dist (d.toFiltration3 x ⊞₂ V') (d.toFiltration3 y ⊞₂ V') = asymptoticDist V x y := by
-  rw [h.of_equiv2.symm.dist_box_eq_of_compatible (h.eval_pairing_cancels x).symm (h.eval_pairing_cancels y).symm, asymptotic_dist_eq_map_dist h]
+theorem dist_map_box_opposite (x y : M.F) : dist (d.toFiltration3 x ⊞₂ V') (d.toFiltration3 y ⊞₂ V') = asymptoticDist V x y := by
+  rw [h.isOpposite.symm.dist_box_right_eq_of_cancellation (h.eval_pairing_cancels x).symm (h.eval_pairing_cancels y).symm, asymptotic_dist_eq_map_dist h]
 
-theorem low_box_of_eventual_box_eq (u : M.F) : d.toFiltration3 (u ⊞₂ V) ⊞₂ V' = d.toFiltration3 u := by
-  rw [d.transfer_add_of_inner_eq (h.inner_eq_integral_mul u), h.of_equiv2.box_opposite_cancel (h.eval_pairing_cancels u)]
+theorem map_box_opposite_cancel (u : M.F) : d.toFiltration3 (u ⊞₂ V) ⊞₂ V' = d.toFiltration3 u := by
+  rw [d.transfer_add_of_inner_eq (h.pairing_preserved u), h.isOpposite.box_opposite_cancel (h.eval_pairing_cancels u)]
 
 theorem dist_sq_map_box_opposite_truncate_le (x : M.F) (A : ℝ) :
     dist (d.toFiltration3 x ⊞₂ V') ((d.toFiltration3 x ⊞₂ V').truncate2 A.toNNReal) ^ 2 ≤ ∫ t, (max (|t| - A) 0) ^ 2 ∂differenceMeasure x V := by
@@ -51,7 +51,7 @@ theorem exists_ultralimit_group_action {I : Type} {𝒰 : Ultrafilter I} {P : I 
     {Γ : Type} [Group Γ] (H : I → Subgroup Γ) (hH : ∀ g, ∀ᶠ i in (𝒰 : Filter I), g ∈ H i)
     (b : ∀ i, FiniteRankModel.GroupAction2 (H i) (P i)) : ∃ (B : FiniteRankModel.GroupAction2 Γ N) (π : Γ → ∀ i, H i),
       (∀ g, ∀ᶠ i in (𝒰 : Filter I), (π g i : Γ) = g) ∧
-      ∀ g ι [Fintype ι] S, (B.hom g).app ι (U.weightLevelSet S) = U.weightLevelSet fun i => ((b i).hom (π g i)).app ι (S i) := by
+      ∀ g ι [Fintype ι] S, (B.hom g).app ι (U.submoduleClass S) = U.submoduleClass fun i => ((b i).hom (π g i)).app ι (S i) := by
   classical
   obtain ⟨B, hB⟩ := U.exists_lifted_group_action b
   let π : Γ → ∀ i, H i := fun g i => if h : g ∈ H i then ⟨g, h⟩ else 1
@@ -61,7 +61,7 @@ theorem exists_ultralimit_group_action {I : Type} {𝒰 : Ultrafilter I} {P : I 
     obtain ⟨S, rfl⟩ := U.quotient_map_surjective S
     rw [hB, hB]
     exact U.class_eq_of_eventually_eq (e.mono fun i hi => by rw [hi])
-  refine ⟨⟨⟨fun g => B.hom (π g), fun ι _ S => ?_, fun g g' ι _ S => ?_⟩, fun g => B.size2 (π g)⟩, π, hπ,
+  refine ⟨⟨⟨fun g => B.hom (π g), fun ι _ S => ?_, fun g g' ι _ S => ?_⟩, fun g => B.preservesDimension (π g)⟩, π, hπ,
     fun g => hB (π g)⟩
   · exact (germ ((hπ 1).mono fun i hi => Subtype.ext hi) ι S).trans (B.one ι S)
   · refine (germ ?_ ι S).trans (B.mul (π g) (π g') ι S)

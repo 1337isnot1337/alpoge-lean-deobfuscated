@@ -1,6 +1,6 @@
 /- Reading edition
-Publicly imports weighted type functionals, lower bounds for evaluations of tensor powers
-and the construction of Gaussian filtration models from minimal flat Liouville data.
+Publicly imports PairedImportBundleB, weighted type functional calculus, power
+evaluation lower bounds, and Gaussian filtration model existence.
 -/
 
 module

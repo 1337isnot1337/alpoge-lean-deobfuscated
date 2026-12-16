@@ -30,7 +30,7 @@ private def matrixTransformCoeff (p : Matrix ρ' ρ ℤ) (q : Matrix κ κ' ℤ)
 
 omit [Fintype ρ] [Fintype κ] [Fintype κ'] in
 open Classical in
-private theorem prod_matrix_transform_coeff {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} (p : Matrix ρ' ρ ℤ)
+private theorem prod_matrix_transform_coeff {s : PathScheme BinaryIndex ρ κ} {s' : PathScheme BinaryIndex ρ' κ'} (p : Matrix ρ' ρ ℤ)
     (q : Matrix κ κ' ℤ) (hq : ∀ i i', q i i' ≠ 0 → s.x i = s'.x i') (m₀ : κ') (r : ρ) (i : κ)
     (ω : CMFieldProperties2 I j) (m : κ') (x : SchemeVertex E → SchemeAlphabet ρ' κ' I j) :
     ∏ v, matrixTransformCoeff p q v (x v) (schemeAssignment s I E j r i ω v, if v ∈ base_proof E then m else m₀) =
@@ -59,7 +59,7 @@ private theorem prod_matrix_transform_coeff {s : Scheme2 BinaryIndex ρ κ} {s' 
   · simp [schemeAssignment, h, ht.1]
   · simpa [matrixTransformCoeff, schemeAssignment, base_proof, hx] using hWitness (.inr e)
 
-theorem scheme_value_le_of_matrix_transform {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} (p : Matrix ρ' ρ ℤ) (q : Matrix κ κ' ℤ)
+theorem scheme_value_le_of_matrix_transform {s : PathScheme BinaryIndex ρ κ} {s' : PathScheme BinaryIndex ρ' κ'} (p : Matrix ρ' ρ ℤ) (q : Matrix κ κ' ℤ)
     (hWitness : s'.v = p * s.v * q) (hq : ∀ i i', q i i' ≠ 0 → s.x i = s'.x i' ∧ s'.β i' ≤ s.β i)
     (hs : s.v ≠ 0) (hs' : s'.v ≠ 0) (hj : #I ≤ j) :
     weightedSchemeValue φ s' I j ≤ weightedSchemeValue φ s I j + φ.g (base_proof E) * Real.log (Fintype.card κ') := by
@@ -104,14 +104,14 @@ private theorem card_image_eq_of_equiv_fibers {A B : Type} [Fintype A] [Decidabl
 theorem scaled_path_log_count_move {g : Equiv.Perm (Config BinaryIndex)} (hg : Renaming g I) (x : PartitionPath BinaryIndex) :
     scaledPathLogCount (x.move g) I j = scaledPathLogCount x I j := by
   obtain ⟨e, he⟩ := exists_word_equiv_of_renaming hg j
-  have key (Y : CoordIndex BinaryIndex) : logClassWordCount (Y.move g) I j = logClassWordCount Y I j := by
+  have key (Y : ConfigPartition BinaryIndex) : logClassWordCount (Y.move g) I j = logClassWordCount Y I j := by
     unfold logClassWordCount
     rw [card_image_eq_of_equiv_fibers e (he Y)]
   simp only [scaledPathLogCount, PartitionPath.move, key]
 
-theorem scheme_value_sum_rename_left (s : Scheme2 BinaryIndex ρ κ) (s' : Scheme2 BinaryIndex ρ' κ') {g : Equiv.Perm (Config BinaryIndex)}
+theorem scheme_value_sum_rename_left (s : PathScheme BinaryIndex ρ κ) (s' : PathScheme BinaryIndex ρ' κ') {g : Equiv.Perm (Config BinaryIndex)}
     (hg : Renaming g I) (hs : s.v ≠ 0 ∨ s'.v ≠ 0) (hj : #I ≤ j) :
-    weightedSchemeValue φ ((s.mapPaths (PartitionPath.move g)).sum2 s') I j = weightedSchemeValue φ (s.sum2 s') I j := by
+    weightedSchemeValue φ ((s.mapPaths (PartitionPath.move g)).directSum s') I j = weightedSchemeValue φ (s.directSum s') I j := by
   have := CMFieldProperties2.nonempty_of_card_le2 hj
   have h : (∃ r i, s.v r i ≠ 0) ∨ ∃ u, (schemeLabeledTensor s' I E j).c u ≠ 0 := hs.imp (fun h => by
     obtain ⟨r, hr⟩ := Function.ne_iff.1 h
@@ -119,14 +119,14 @@ theorem scheme_value_sum_rename_left (s : Scheme2 BinaryIndex ρ κ) (s' : Schem
   obtain ⟨e, he⟩ := exists_word_equiv_of_renaming hg j
   unfold weightedSchemeValue
   rw [scheme_sum_value_eq_relation_value φ (s.mapPaths (PartitionPath.move g)) s' hj h, scheme_sum_value_eq_relation_value φ s s' hj h]
-  simp only [Scheme2.mapPaths, scaled_path_log_count_move hg]
+  simp only [PathScheme.mapPaths, scaled_path_log_count_move hg]
   refine (ValueContext.relation_value_eq_of_equiv _ e (fun q a b => ?_) _).symm
   rcases q with _ | ⟨i, e'⟩
   · exact e.injective.eq_iff
   · exact he (s.x i e') a b
 
 section scaleColumn
-variable [DecidableEq κ] (s : Scheme2 BinaryIndex ρ κ) (i : κ) (a : ℤ) (c : ℝ)
+variable [DecidableEq κ] (s : PathScheme BinaryIndex ρ κ) (i : κ) (a : ℤ) (c : ℝ)
 
 open Classical in
 private theorem scheme_tensor_scale_column (z : SchemeVertex E → SchemeAlphabet ρ κ I j) :
@@ -137,7 +137,7 @@ private theorem scheme_tensor_scale_column (z : SchemeVertex E → SchemeAlphabe
   rw [show schemeAssignment (s.scaleColumn i a c) I E j r i' ω = schemeAssignment s I E j r i' ω from rfl]
   by_cases hz : z = schemeAssignment s I E j r i' ω
   · subst hz
-    by_cases hi : i' = i <;> simp [Scheme2.scaleColumn, schemeAssignment, hi]
+    by_cases hi : i' = i <;> simp [PathScheme.scaleColumn, schemeAssignment, hi]
   · simp [hz]
 
 private theorem scheme_slice_scale_column (n : ℕ) (τ : SchemeVertex E → κ ⊕ ρ → ℕ) :
@@ -157,7 +157,7 @@ private theorem frequency_weight_scale_column (τ : SchemeVertex E → κ ⊕ ρ
       (τ (.inl false) (.inl i') : ℝ) = (s.β i' - scaledPathLogCount (s.x i') I j) * τ (.inl false) (.inl i') +
       if i' = i then c * τ (.inl false) (.inl i') else 0 := by
     split_ifs <;> ring
-  simp [frequencyWeight, typeWeights, Fintype.sum_sum_type, Scheme2.scaleColumn, key, sum_add_distrib, colCount]
+  simp [frequencyWeight, typeWeights, Fintype.sum_sum_type, PathScheme.scaleColumn, key, sum_add_distrib, colCount]
 
 theorem scheme_value_scale_column (ha : a ≠ 0)
     (h : ∀ {X : SchemeVertex E → Type} [∀ v, Fintype (X v)] (T : (∀ v, X v) → ℚ), T ≠ 0 →

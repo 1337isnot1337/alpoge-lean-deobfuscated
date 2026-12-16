@@ -1,6 +1,6 @@
 /- Reading edition
-Computes Gram pairings and squared norms of midpoints in a cone metric, and shows adding a
-third point preserves distance when Gram pairing is additive.
+In a complete CAT(0) MetricCone, gives midpoint pairing2 and norm2^2, and shows dist
+(x ⊞₂ z) (y ⊞₂ z) = dist x y if pairing2 z (x ⊞₂ y) = pairing2 z x + pairing2 z y.
 -/
 
 module

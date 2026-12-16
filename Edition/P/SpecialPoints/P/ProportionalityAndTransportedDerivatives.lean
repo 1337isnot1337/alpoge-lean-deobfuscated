@@ -160,7 +160,7 @@ theorem IsNondegenerate.powAct (i : IsNondegenerate K k θ d.y 1) (j : K.IsCompo
     simpa [vectorField_on_B_image, Prod.ext_iff, funext_iff] using this
   obtain ⟨u, rfl⟩ := LinearMap.injective_iff_surjective.1 ((injective_iff_map_eq_zero L).2 fun u e => a u fun _ => by rw [e, map_zero]) u
   rw [a u e, map_zero]
-theorem o097893 {U : Set (Vec2 D.n ℝ)} (hy : y ∈ D.X) (u : U ∈ 𝓝[D.X] y) : ∃ S ⊆ U, PolynomialAction D S ∧ IsPreconnected S ∧ y ∈ S :=
+theorem exists_preconnected_relOpen_nhds_subset {U : Set (Vec2 D.n ℝ)} (hy : y ∈ D.X) (u : U ∈ 𝓝[D.X] y) : ∃ S ⊆ U, PolynomialAction D S ∧ IsPreconnected S ∧ y ∈ S :=
   let ⟨ρ, _, a, _, b, _⟩ := (H.hDistLe6 D y hy).2.2.2 U u
   ⟨_, b, (H.b2 D y hy ρ).1, Set.inter_self (shiftedVertexProduct D y ρ) ▸ (H.hDistLe6 D y hy).2.2.1 y hy ρ, ((H.b2 D y hy ρ).2.1 a).1⟩
 theorem expansion_transfer {k' r' a : ℕ} {coeffFamily3 : _ → Fin r' → ℂ} (B₀ : ExpansionTermIndex (D := D) 3 k' coeffFamily3) (e : k = k' * a) (M0 : 0 < M) (hCubeMul : 3 ∣ M) (B : ExpansionTermIndex M k θ)

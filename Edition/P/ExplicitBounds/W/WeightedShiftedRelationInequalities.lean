@@ -11,11 +11,11 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace ArithBounds.LatticeReductionBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
-open AuxiliaryTheory.EffectiveMixedShimuraModelForm.FinitePlace2 (supportFunction)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
+open AuxiliaryTheory.GrowthScaleModels.AdmissibleModelData (primeFactorFinset)
 
 theorem log_mul_eq_sum_prime_weights (m : ℕ) (φ r : ℝ) :
-    Real.log m * φ * r = ∑ ℓ ∈ supportFunction m, Real.log ℓ * (φ * m.factorization ℓ * r) := by
+    Real.log m * φ * r = ∑ ℓ ∈ primeFactorFinset m, Real.log ℓ * (φ * m.factorization ℓ * r) := by
   refine Eq.trans ?_ (Finset.sum_subtype_of_mem (s := m.primeFactors) (p := Nat.Prime)
     (fun p : ℕ => Real.log p * (φ * m.factorization p * r))
     fun _ hp => Nat.prime_of_mem_primeFactors hp).symm

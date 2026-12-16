@@ -45,7 +45,7 @@ theorem aeval_eq_zero_of_specialization2 {N : ℕ} {η x : ℕ → ℂ} (hB : Pr
   rw [e] at this
   exact (mul_eq_zero.1 this).resolve_left (by exact_mod_cast hd)
 
-theorem isAlgebraic_adjoin_of_simpleRootBound (hC : SignedPolynomialCorrectness) (T : List ℕ) (η : ℕ → ℂ) (q : SearchProcedure2) (a : ℂ)
+theorem isAlgebraic_adjoin_of_simpleRootBound (hC : SignedPolynomialCorrectness) (T : List ℕ) (η : ℕ → ℂ) (q : SignedPolynomialCode) (a : ℂ)
     (h : IsSimpleRootRelation q a (selectCoordinates T η)) :
     IsAlgebraic (Algebra.adjoin ℚ (Set.range fun l : Fin T.length => η (T.get l))) a := by
   set R₀ := Algebra.adjoin ℚ (Set.range fun l : Fin T.length => η (T.get l))
@@ -67,7 +67,7 @@ theorem isAlgebraic_adjoin_of_simpleRootBound (hC : SignedPolynomialCorrectness)
       simp [v]
     rw [ringHom_comp_aeval, comp_prepend, hf]
     simp
-  refine ⟨aeval (prepend Polynomial.X fun l => Polynomial.C (v l)) (SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) q), fun hP => ?_, ?_⟩
+  refine ⟨aeval (prepend Polynomial.X fun l => Polynomial.C (v l)) (SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) q), fun hP => ?_, ?_⟩
   · have := congrArg (fun r => (Polynomial.aeval a).toRingHom (Polynomial.derivative r)) hP
     simp only [derivative_aeval_prepend_X, hk, map_zero] at this
     apply h.2
@@ -75,9 +75,9 @@ theorem isAlgebraic_adjoin_of_simpleRootBound (hC : SignedPolynomialCorrectness)
     exact this
   · exact (hk _).trans ((val_eq_aeval_val_x hC _ q).symm.trans h.1)
 
-theorem finite_roots_of_poly_relation (hC : SignedPolynomialCorrectness) (q : SearchProcedure2) (u : ℕ → ℂ) :
+theorem finite_roots_of_poly_relation (hC : SignedPolynomialCorrectness) (q : SignedPolynomialCode) (u : ℕ → ℂ) :
     {a | IsSimpleRootRelation q a u}.Finite := by
-  let P : Polynomial ℂ := aeval (prepend Polynomial.X fun l => Polynomial.C (u l)) (SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) q)
+  let P : Polynomial ℂ := aeval (prepend Polynomial.X fun l => Polynomial.C (u l)) (SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) q)
   have hqEval : ∀ a, q.val (prepend a u) = P.eval a := fun a => by rw [val_eq_aeval_val_x hC, eval_aeval_prepend_X]
   have hd : ∀ a, (q.partialDerivative 0).val (prepend a u) = (Polynomial.derivative P).eval a := fun a => by
     rw [val_eq_aeval_val_x hC, derivative_val_x_eq_pderiv hC, derivative_aeval_prepend_X, eval_aeval_prepend_X]

@@ -24,14 +24,14 @@ theorem dist_opposite_interpolants_le (hBCLe : G.d B C ≤ L) (hDALe : G.d D A �
   rw [G.d_comm A D] at h
   nlinarith [hx.1, hx.2]
 
-theorem dist_squareInterp_le_l1 (selectedCoordinates : G.d A B ≤ L) (hBCLe : G.d B C ≤ L) (cd : G.d C D ≤ L) (hDALe : G.d D A ≤ L)
+theorem dist_squareInterp_le_l1 (hABLe : G.d A B ≤ L) (hBCLe : G.d B C ≤ L) (cd : G.d C D ≤ L) (hDALe : G.d D A ≤ L)
     {x y x' y' : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) (hx' : x' ∈ Icc (0 : ℝ) 1)
     (hy' : y' ∈ Icc (0 : ℝ) 1) :
     G.d (squareInterp2 G A B C D x y) (squareInterp2 G A B C D x' y') ≤ |x - x'| * L + |y - y'| * L := by
   refine (G.d_triangle _ (squareInterp2 G A B C D x' y) _).trans (add_le_add ?_ ?_)
   · have h := G.d_geodesic_le_weighted_sum (G.interp A B x) (G.interp D C x) (G.interp A B x') (G.interp D C x') hy
     rw [G.d_geodesic_geodesic A B hx hx', G.d_geodesic_geodesic D C hx hx', G.d_comm D C] at h
-    have h₁ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left selectedCoordinates (abs_nonneg (x - x'))) (sub_nonneg.2 hy.2)
+    have h₁ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hABLe (abs_nonneg (x - x'))) (sub_nonneg.2 hy.2)
     have h₂ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left cd (abs_nonneg (x - x'))) hy.1
     unfold squareInterp2
     linarith
@@ -39,11 +39,11 @@ theorem dist_squareInterp_le_l1 (selectedCoordinates : G.d A B ≤ L) (hBCLe : G
     exact mul_le_mul_of_nonneg_left (dist_opposite_interpolants_le hBCLe hDALe hx') (abs_nonneg _)
 
 theorem dist_geodesic_sq_le_quadratic {u v p : P} {r s h : ℝ} (hL : 0 ≤ L) (huv : L ≤ G.d u v) (hr : r ∈ Icc (0 : ℝ) 1)
-    (hu : G.d u p ^ 2 ≤ L ^ 2 * (s ^ 2 + h)) (hWitness : G.d v p ^ 2 ≤ L ^ 2 * ((1 - s) ^ 2 + h)) :
+    (hu : G.d u p ^ 2 ≤ L ^ 2 * (s ^ 2 + h)) (hv : G.d v p ^ 2 ≤ L ^ 2 * ((1 - s) ^ 2 + h)) :
     G.d (G.interp u v r) p ^ 2 ≤ L ^ 2 * ((r - s) ^ 2 + h) := by
   have hSegmentEstimate := G.dist_sq_le_of_segment hr (G.interp_distances u v r hr).1 (G.interp_distances u v r hr).2 p
   have h₁ := mul_le_mul_of_nonneg_left hu (sub_nonneg.2 hr.2)
-  have h₂ := mul_le_mul_of_nonneg_left hWitness hr.1
+  have h₂ := mul_le_mul_of_nonneg_left hv hr.1
   have h₃ := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hL huv 2) (mul_nonneg hr.1 (sub_nonneg.2 hr.2))
   linarith
 
@@ -58,8 +58,8 @@ namespace IsMetricSquare
 theorem dist_opposite_interpolants_eq (h : IsMetricSquare G.toTensorValuation L A B C D) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
     G.d (G.interp A B x) (G.interp D C x) = L := by
   have hDistDCEq : G.d D C = L := G.d_comm C D ▸ h.cd
-  refine le_antisymm (dist_opposite_interpolants_le h.hBCLe.le h.hDALe.le hx) (h.side_le_opposite_points_dist hx.2 ?_ ?_ ?_ ?_)
-  exacts [h.selectedCoordinates ▸ (G.interp_distances A B x hx).1, h.selectedCoordinates ▸ (G.interp_distances A B x hx).2,
+  refine le_antisymm (dist_opposite_interpolants_le h.bc.le h.da.le hx) (h.side_le_opposite_points_dist hx.2 ?_ ?_ ?_ ?_)
+  exacts [h.ab ▸ (G.interp_distances A B x hx).1, h.ab ▸ (G.interp_distances A B x hx).2,
       hDistDCEq ▸ (G.interp_distances D C x hx).1,
     hDistDCEq ▸ (G.interp_distances D C x hx).2]
 
@@ -67,22 +67,22 @@ theorem dist_squareInterp_sq_le (h : IsMetricSquare G.toTensorValuation L A B C 
     ControlledApprox G.toTensorValuation L A B C D p ξ η)
     (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) :
     G.d (squareInterp2 G A B C D x y) p ^ 2 ≤ L ^ 2 * ((x - ξ) ^ 2 + (y - η) ^ 2) := by
-  have h₁ := dist_geodesic_sq_le_quadratic h.nonneg2 h.selectedCoordinates.ge hx hp.a hp.b
+  have h₁ := dist_geodesic_sq_le_quadratic h.nonneg2 h.ab.ge hx hp.a hp.b
   have h₂ := dist_geodesic_sq_le_quadratic h.nonneg2 (G.d_comm C D ▸ h.cd.ge) hx hp.d hp.c
   rw [add_comm] at h₁ h₂ ⊢
   exact dist_geodesic_sq_le_quadratic h.nonneg2 (h.dist_opposite_interpolants_eq hx).ge hy h₁ h₂
 
 theorem corner_bounds_a (h : IsMetricSquare F L A B C D) : ControlledApprox F L A B C D A 0 0 :=
-  ⟨by simp [F.d_self], by simp [F.d_comm B A, h.selectedCoordinates], by rw [F.d_comm, h.ac]; linarith, by simp [h.hDALe]⟩
+  ⟨by simp [F.d_self], by simp [F.d_comm B A, h.ab], by rw [F.d_comm, h.ac]; linarith, by simp [h.da]⟩
 
 theorem corner_bounds_b (h : IsMetricSquare F L A B C D) : ControlledApprox F L A B C D B 1 0 :=
-  ⟨by simp [h.selectedCoordinates], by simp [F.d_self], by simp [F.d_comm C B, h.hBCLe], by rw [F.d_comm, h.rowSchedule]; linarith⟩
+  ⟨by simp [h.ab], by simp [F.d_self], by simp [F.d_comm C B, h.bc], by rw [F.d_comm, h.bd]; linarith⟩
 
 theorem corner_bounds_c (h : IsMetricSquare F L A B C D) : ControlledApprox F L A B C D C 1 1 :=
-  ⟨by rw [h.ac]; linarith, by simp [h.hBCLe], by simp [F.d_self], by simp [F.d_comm D C, h.cd]⟩
+  ⟨by rw [h.ac]; linarith, by simp [h.bc], by simp [F.d_self], by simp [F.d_comm D C, h.cd]⟩
 
 theorem corner_bounds_d (h : IsMetricSquare F L A B C D) : ControlledApprox F L A B C D D 0 1 :=
-  ⟨by simp [F.d_comm A D, h.hDALe], by rw [h.rowSchedule]; linarith, by simp [h.cd], by simp [F.d_self]⟩
+  ⟨by simp [F.d_comm A D, h.da], by rw [h.bd]; linarith, by simp [h.cd], by simp [F.d_self]⟩
 
 theorem corner_bounds_squareInterp (h : IsMetricSquare G.toTensorValuation L A B C D) {x y : ℝ} (hx : x ∈ Icc (0 :
     ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) :
@@ -100,14 +100,14 @@ theorem le_dist_opposite_midpoints (h : IsMetricSquare G.toTensorValuation L A B
   have hl := h.corner_bounds_squareInterp (left_mem_Icc.2 zero_le_one) hm
   have hr := h.corner_bounds_squareInterp (right_mem_Icc.2 zero_le_one) hm
   have hMidpointCriterion : ∀ {u v m : P}, G.d u v = L → G.d u m ^ 2 ≤ (L / 2) ^ 2 → G.d v m ^ 2 ≤ (L / 2) ^ 2 →
-      G.d u m = 1 / 2 * L ∧ G.d m v = (1 - 1 / 2) * L := fun {u v m} huv hu hWitness => by
+      G.d u m = 1 / 2 * L ∧ G.d m v = (1 - 1 / 2) * L := fun {u v m} huv hu hv => by
     have h₁ := le_of_sq_le_sq hu (by positivity)
-    have h₂ := le_of_sq_le_sq hWitness (by positivity)
+    have h₂ := le_of_sq_le_sq hv (by positivity)
     have h₃ := G.d_triangle u m v
     rw [G.d_comm v m] at h₂
     constructor <;> linarith
-  obtain ⟨l₁, l₂⟩ := hMidpointCriterion h.hDALe (hl.d.trans_eq (by ring)) (hl.a.trans_eq (by ring))
-  obtain ⟨r₁, r₂⟩ := hMidpointCriterion (G.d_comm B C ▸ h.hBCLe) (hr.c.trans_eq (by ring)) (hr.b.trans_eq (by ring))
+  obtain ⟨l₁, l₂⟩ := hMidpointCriterion h.da (hl.d.trans_eq (by ring)) (hl.a.trans_eq (by ring))
+  obtain ⟨r₁, r₂⟩ := hMidpointCriterion (G.d_comm B C ▸ h.bc) (hr.c.trans_eq (by ring)) (hr.b.trans_eq (by ring))
   exact h.rotate2.rotate2.rotate2.side_le_opposite_points_dist (by norm_num) l₁ l₂ r₁ r₂
 
 theorem midline_dist_sq_ge (h : IsMetricSquare G.toTensorValuation L A B C D) {x x' : ℝ} (hx : x ∈ Icc (0 : ℝ) 1)
@@ -117,8 +117,8 @@ theorem midline_dist_sq_ge (h : IsMetricSquare G.toTensorValuation L A B C D) {x
   · rw [G.d_comm, ← neg_sub, neg_sq]
     exact this hx' hx (not_le.1 hle).le
   have hm : (1 / 2 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
-  have h₀ := dist_squareInterp_le_l1 h.selectedCoordinates.le h.hBCLe.le h.cd.le h.hDALe.le (left_mem_Icc.2 zero_le_one) hm hx hm
-  have h₁ := dist_squareInterp_le_l1 h.selectedCoordinates.le h.hBCLe.le h.cd.le h.hDALe.le hx' hm (right_mem_Icc.2 zero_le_one) hm
+  have h₀ := dist_squareInterp_le_l1 h.ab.le h.bc.le h.cd.le h.da.le (left_mem_Icc.2 zero_le_one) hm hx hm
+  have h₁ := dist_squareInterp_le_l1 h.ab.le h.bc.le h.cd.le h.da.le hx' hm (right_mem_Icc.2 zero_le_one) hm
   rw [sub_self, abs_zero, abs_of_nonpos (by linarith [hx.1])] at h₀
   rw [sub_self, abs_zero, abs_of_nonpos (by linarith [hx'.2])] at h₁
   have t₁ := G.d_triangle (squareInterp2 G A B C D 0 (1 / 2)) (squareInterp2 G A B C D x (1 / 2)) (squareInterp2 G A B C D 1 (1 / 2))

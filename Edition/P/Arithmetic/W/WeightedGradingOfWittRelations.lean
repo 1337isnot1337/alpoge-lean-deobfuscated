@@ -78,7 +78,7 @@ variable {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S] {Φ : WittAuxiliary.Fi
 
 theorem has_witt_degree_bound_int_cast5 (c : ℤ) : WittAuxiliary.HasWittDegreeBound Φ 0 m (c : WittVector p S) := by
   refine Int.induction_on c ?_ ?_ ?_
-  · rw [Int.cast_zero]; exact WittAuxiliary.HasWittDegreeBound.topPath
+  · rw [Int.cast_zero]; exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
   · intro i ih
     rw [Int.cast_add, Int.cast_one]
     exact (ih.add WittAuxiliary.HasWittDegreeBound.one2)

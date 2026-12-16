@@ -9,7 +9,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmeticPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
@@ -22,7 +22,7 @@ private theorem le_sum_map_of_mem {α : Type} (f : α → ℕ) : ∀ {l : List �
     · rw [List.map_cons, List.sum_cons]
       exact (le_sum_map_of_mem f h).trans (Nat.le_add_left _ _)
 
-private theorem forMostGoodPrimes_list_sum {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (hSpecialLinear5 : mostPrimesMonotonicity) (hAnd : mostPrimesConjunction)
+private theorem forMostGoodPrimes_list_sum {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) (hSpecialLinear5 : mostPrimesMonotonicity) (hAnd : mostPrimesConjunction)
     (projectiveStar : mostPrimesOfUniversal) {α : Type} (sz : α → ℕ) (c : ℝ) (r : α → Nat.Primes → Prop) :
     ∀ l : List α, (∀ x ∈ l, S.ForMostGoodPrimes (sz x * c) (r x)) → S.ForMostGoodPrimes ((l.map sz).sum * c) fun P => ∀ x ∈ l, r x P
   | [], _ => hSpecialLinear5 S 0 _ (fun _ => True) _ (projectiveStar S _ fun _ _ => trivial) (by simp)

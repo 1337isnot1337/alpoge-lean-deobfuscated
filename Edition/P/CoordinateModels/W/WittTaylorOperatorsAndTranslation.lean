@@ -1,7 +1,7 @@
 /- Reading edition
-Develops Taylor expansion for Witt addition, proves product and composition formulas for
-its coefficient operators, and relates first-order operators to ordinary partial
-derivatives.
+Proves the Witt addition Taylor expansion ev_add_taylor, product, commutativity, and
+translateWitt identities for D. When ι is finite, proves composition of D and uses
+triangularity of first-order D on X to expand in pderiv and deduce pderiv vanishing.
 -/
 
 module
@@ -115,14 +115,14 @@ private theorem ev_witt_variables_eq_map (Q : CoordPolynomial K dep) :
   exact DFunLike.congr_fun this Q
 
 variable (K dep) in
-private def pair2 (x η : CoordinateFamily p ι S) : CoordPolynomial (CoordPolynomial K dep) dep →ₐ[K] S :=
+private def evalPair (x η : CoordinateFamily p ι S) : CoordPolynomial (CoordPolynomial K dep) dep →ₐ[K] S :=
   aevalTower (ev K dep x) fun v => (η v.1.1).coeff v.1.2
 
 private theorem pair_addition_pullback (x η : CoordinateFamily p ι S) (Q : CoordPolynomial K dep) :
-    pair2 dep K x η (wittAdditionPullback p dep K Q) = ev K dep (x + η) Q := by
+    evalPair dep K x η (wittAdditionPullback p dep K Q) = ev K dep (x + η) Q := by
   rw [wittAdditionPullback, ev_map_eq, CoordinateFamily.map_add2, CoordinateFamily.map_map2]
   refine DFunLike.congr_fun (ev_eq_of_truncate_eq fun l => ?_) Q
-  rw [Pi.add_apply, Pi.add_apply, map_add, map_add, pair2, aevalTower_comp_C, truncate_map_ev_genericWitt]
+  rw [Pi.add_apply, Pi.add_apply, map_add, map_add, evalPair, aevalTower_comp_C, truncate_map_ev_genericWitt]
   congr 1
   refine AdditionPullback.truncate_eq_iff_coeff.2 fun j hj => ?_
   rw [CoordinateFamily.map, WittVector.map_coeff, AdditionPullback.wittVariables_coeff hj]
@@ -130,14 +130,14 @@ private theorem pair_addition_pullback (x η : CoordinateFamily p ι S) (Q : Coo
 
 omit [Fact p.Prime] in
 private theorem pair_monomial (x η : CoordinateFamily p ι S) (I : WittMultiIndex dep) (R : CoordPolynomial K dep) :
-    pair2 dep K x η (monomial I R) = ev K dep x R * ev K dep η (monomial I 1) := by
-  rw [monomial_eq, monomial_eq, C_1, one_mul, map_mul, map_finsuppProd, map_finsuppProd, pair2, aevalTower_C]
+    evalPair dep K x η (monomial I R) = ev K dep x R * ev K dep η (monomial I 1) := by
+  rw [monomial_eq, monomial_eq, C_1, one_mul, map_mul, map_finsuppProd, map_finsuppProd, evalPair, aevalTower_C]
   simp only [map_pow, aevalTower_X, ev_X]
 
 omit [Fact p.Prime] in
 private theorem pair_eq_sum_of_support_subset (x η : CoordinateFamily p ι S) {G : CoordPolynomial
     (CoordPolynomial K dep) dep} {s : Finset (WittMultiIndex dep)} (hs : G.support ⊆ s) :
-    pair2 dep K x η G = ∑ I ∈ s, ev K dep x (G.coeff I) * ev K dep η (monomial I 1) := by
+    evalPair dep K x η G = ∑ I ∈ s, ev K dep x (G.coeff I) * ev K dep η (monomial I 1) := by
   conv_lhs => rw [G.as_sum]
   rw [map_sum, ← Finset.sum_subset hs]
   · exact Finset.sum_congr rfl fun I _ => pair_monomial x η I _
@@ -167,11 +167,11 @@ private theorem coeff_ev_add_variables_eq_ev_diff (x : CoordinateFamily p ι S) 
 
 theorem D_zero : D p K (0 : WittMultiIndex dep) = 1 := by
   refine LinearMap.ext fun Q => ?_
-  have h : (pair2 dep K (wittVariables p dep K) 0 : CoordPolynomial (CoordPolynomial K dep) dep →+* CoordPolynomial K dep) =
+  have h : (evalPair dep K (wittVariables p dep K) 0 : CoordPolynomial (CoordPolynomial K dep) dep →+* CoordPolynomial K dep) =
       constantCoeff := by
     refine ringHom_ext (fun R => ?_) fun v => ?_
-    · rw [RingHom.coe_coe, pair2, aevalTower_C, ev_witt_variables, constantCoeff_C]
-    · rw [RingHom.coe_coe, pair2, aevalTower_X, constantCoeff_X]
+    · rw [RingHom.coe_coe, evalPair, aevalTower_C, ev_witt_variables, constantCoeff_C]
+    · rw [RingHom.coe_coe, evalPair, aevalTower_X, constantCoeff_X]
       exact WittVector.zero_coeff _ _ _
   have h' := pair_addition_pullback (wittVariables p dep K) 0 Q
   rw [add_zero, ev_witt_variables, ← RingHom.coe_coe, h] at h'
@@ -190,7 +190,7 @@ theorem slot_degree_of_mem_diff_support [DecidableEq ι] {I a : WittMultiIndex d
     ∃ b ∈ Q.support, slotDegree p b = slotDegree p a + slotDegree p I := by
   exact AdditionPullback.exists_support_slotDegree_split ha
 
-theorem finite_slotDegree_bounded_indices [Finite ι] [DecidableEq ι] (w : ι →
+theorem finite_slotDegree_eq [Finite ι] [DecidableEq ι] (w : ι →
     ℕ) : {a : WittMultiIndex dep | slotDegree p a = w}.Finite := by
   refine (Set.finite_Iic (Finsupp.equivFunOnFinite.symm fun v : CoordIndex dep => w v.1.1)).subset ?_
   rintro a rfl v
@@ -234,11 +234,11 @@ private theorem coeff_diff_symm (I J : WittMultiIndex dep) (R : CoordPolynomial 
 
 theorem diff_mul_diff_eq_sum [Finite ι] [DecidableEq ι] (I J : WittMultiIndex dep) :
     D p K I * D p K J =
-      ∑ L ∈ (finite_slotDegree_bounded_indices (p := p) (slotDegree p I + slotDegree p J)).toFinset,
+      ∑ L ∈ (finite_slotDegree_eq (p := p) (slotDegree p I + slotDegree p J)).toFinset,
           (D p K J (monomial L 1)).coeff I • D p K L := by
   refine LinearMap.ext fun Q => ?_
   rw [Module.End.mul_apply, LinearMap.sum_apply,
-    diff_diff_eq_sum_of_support_subset I J Q (s := (finite_slotDegree_bounded_indices (p :=
+    diff_diff_eq_sum_of_support_subset I J Q (s := (finite_slotDegree_eq (p :=
         p) (slotDegree p I + slotDegree p J)).toFinset ∪ (wittAdditionPullback p dep K Q).support)
       Finset.subset_union_right]
   refine (Finset.sum_subset Finset.subset_union_left fun L _ hL => ?_).symm
@@ -329,11 +329,11 @@ theorem diff_single_X_triangular [DecidableEq ι] (v u : CoordIndex dep) :
   · rintro rfl
     rw [AdditionPullback.carryTerm_linear_coeff_zero fun h => lt_irrefl _ h.2]
     simp
-  · have hNonzero : u ≠ v := by
+  · have huNeV : u ≠ v := by
       rintro rfl
       simp at h
     rw [AdditionPullback.carryTerm_linear_coeff_zero fun hWitness => h.elim (fun h => h hWitness.1.symm) fun h => lt_asymm h hWitness.2]
-    simp [hNonzero]
+    simp [huNeV]
   · split_ifs
     exacts [one_mem _, zero_mem _]
 
@@ -367,18 +367,18 @@ theorem diff_single_eq_sum_pderiv [Finite ι] [DecidableEq ι] (v : CoordIndex d
     ring
 
 theorem pderiv_eq_zero_of_slot_diff_eq_zero [Finite ι] [DecidableEq ι] {l : ι} {Q : CoordPolynomial K dep}
-    (h : ∀ v : CoordIndex dep, v.1.1 = l → D p K (Finsupp.single v 1) Q = 0) (v : CoordIndex dep) (hWitness : v.1.1 = l) :
+    (h : ∀ v : CoordIndex dep, v.1.1 = l → D p K (Finsupp.single v 1) Q = 0) (v : CoordIndex dep) (hvSlot : v.1.1 = l) :
     pderiv v Q = 0 := by
   induction hn : dep l - v.1.2 using Nat.strong_induction_on generalizing v with
   | _ n ih =>
     have e := diff_single_eq_sum_pderiv (p := p) v Q
-    rw [h v hWitness, Finset.sum_eq_single v, (diff_single_X_triangular v v).1 rfl, one_mul] at e
+    rw [h v hvSlot, Finset.sum_eq_single v, (diff_single_X_triangular v v).1 rfl, one_mul] at e
     · exact e.symm
     · intro u _ hu
       by_cases hlt : u.1.1 ≠ v.1.1 ∨ u.1.2 < v.1.2
       · rw [(diff_single_X_triangular v u).2.1 hlt, zero_mul]
       · push Not at hlt
-        have hul : u.1.1 = l := hlt.1.trans hWitness
+        have hul : u.1.1 = l := hlt.1.trans hvSlot
         have hSndLt : v.1.2 < u.1.2 := lt_of_le_of_ne hlt.2 fun e' => hu (AdditionPullback.coord_ext hlt.1 e'.symm)
         have hu2 : u.1.2 < dep l := hul ▸ u.2
         rw [ih (dep l - u.1.2) (by omega) u hul rfl, mul_zero]

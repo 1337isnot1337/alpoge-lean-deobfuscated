@@ -298,7 +298,7 @@ theorem const_jacobian_norm_lower_bound : constJacobianNormLowerBound := by
       rfl
     rw [e]
     exact hz
-  have hAe := (evalFieldElement_ae_hom_on_fg hM hτ hVanish33 m.ring m.toAlgebra2).and ((ae_all_iff.2 hAeEq).and hRho)
+  have hAe := (evalFieldElement_ae_hom_on_fg hM hτ hVanish33 m.ring m.ringFinitelyGenerated).and ((ae_all_iff.2 hAeEq).and hRho)
   obtain ⟨v, hVMem, hVAux⟩ := hAe.exists_mem
   obtain ⟨Z, fibreInterpInt, hSepZ⟩ := hsep
   have hNullUnion : volume (toMeasurable volume vᶜ ∪ toMeasurable volume Z) = 0 := by

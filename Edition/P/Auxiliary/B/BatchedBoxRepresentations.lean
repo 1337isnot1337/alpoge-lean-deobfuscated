@@ -1,7 +1,7 @@
 /- Reading edition
-Defines a uniform family of weighted decompositions into box-type gadgets with counted
-states, then proves monotonicity, congruence, products, weighted sums and a rewriting
-theorem producing a box bound.
+Defines batchedBoxRep for weighted IsSplitGadget expansions with counted TriState
+branches, proves product and sum closure via hasCountedExpansion, and under Flat,
+AdmissibleScale, and c+m+u*(p.m+2)+s <= h' gives a branch-truncated kernelApprox.
 -/
 
 module
@@ -19,7 +19,7 @@ noncomputable section
 def batchedBoxRep (D i : ℕ) (p : GadgetParams) (u m : ℕ) {X A : Type} [Fintype A] (f : X → LaurentPoly) (f' : X → A → LaurentPoly)
     (n : X → A → Bool → ℕ) : Prop :=
   ∀ x, ∃ (Y U : Type) (_ : Fintype Y) (_ : Fintype U) (L : Y → LaurentPoly) (I : Y → U → Prop) (g : Y → U → TriState → LaurentPoly),
-    card U ≤ u ∧ (∀ y, VarsInRange 0 i (L y)) ∧ ∑ y, norm2 D (L y) ≤ 2 ^ m ∧ (∀ y v, IsSplitGadget D i p (I y v) (g y v)) ∧
+    card U ≤ u ∧ (∀ y, VarsInRange 0 i (L y)) ∧ ∑ y, weightedCoeffNorm D (L y) ≤ 2 ^ m ∧ (∀ y v, IsSplitGadget D i p (I y v) (g y v)) ∧
     f x = ∑ y, L y * ∏ v, indicator2 (I y v) ∧
     ∀ k : Bool → ℕ, ∑ y, L y * ∑ st : U → TriState, indicator2 (∀ c, #{v | st v = some c} = k c) * ∏ v, g y v (st v) =
       ∑ a, indicator2 (n x a = k) * f' x a
@@ -54,32 +54,32 @@ lemma congr (h : batchedBoxRep D i p u m f f' n) {g : X → LaurentPoly} {g' : X
   intro x
   obtain ⟨Y, U, iY, iU, L, I, t, hU, hL, hn, ht, hf, hk⟩ := h x
   exact ⟨Y, U, iY, iU, L, I, t, hU, hL, hn, ht, (e x).trans hf, fun k => (hk k).trans (e' x k).symm⟩
-lemma one2 {I : X → Prop} {g : X → TriState → LaurentPoly} (h : ∀ x, IsSplitGadget D i p (I x) (g x)) :
+lemma single_gadget {I : X → Prop} {g : X → TriState → LaurentPoly} (h : ∀ x, IsSplitGadget D i p (I x) (g x)) :
     batchedBoxRep D i p 1 0 (fun x => indicator2 (I x)) g fun _ s c => if s = some c then 1 else 0 := by
   refine of_uniform_box (U := Unit) (by simp) fun x => ⟨Unit, inferInstance, fun _ => 1, fun _ _ => I x, fun _ _ => g x,
-    fun _ => IsSign.one2.f670928, by simp, fun _ _ => h x, by simp, fun G => ?_⟩
+    fun _ => IsSign.one2.varsInRange, by simp, fun _ _ => h x, by simp, fun G => ?_⟩
   rw [Fintype.sum_unique, one_mul]
   refine Fintype.sum_equiv (Equiv.funUnique Unit TriState) _ _ fun st => ?_
   have count : branchCounts st = fun c => if st default = some c then 1 else 0 :=
     funext fun c => by rw [branchCounts, card_filter, Fintype.sum_unique]
   rw [Fintype.prod_unique, count]
   rfl
-lemma const (he : ∀ x, VarsInRange 0 i (f x)) (hn : ∀ x, norm2 D (f x) ≤ 2 ^ m) :
+lemma const (he : ∀ x, VarsInRange 0 i (f x)) (hn : ∀ x, weightedCoeffNorm D (f x) ≤ 2 ^ m) :
     batchedBoxRep D i p 0 m f (fun x (_ : Unit) => f x) fun _ _ _ => 0 := by
   refine of_uniform_box (U := Empty) (by simp) fun x => ⟨Unit, inferInstance, fun _ => f x, nofun, nofun,
     fun _ => he x, by simpa using hn x, nofun, by simp, fun G => ?_⟩
   have none (st : Empty → TriState) : branchCounts st = fun _ => 0 := funext fun c => by simp [branchCounts]
   simp [none, mul_comm]
-lemma abelianProd {f : J → X → LaurentPoly} {f' : J → X → A → LaurentPoly} {n : J → X → A → Bool → ℕ}
+lemma indexed_product {f : J → X → LaurentPoly} {f' : J → X → A → LaurentPoly} {n : J → X → A → Bool → ℕ}
     (h : ∀ j, batchedBoxRep D i p u m (f j) (f' j) (n j)) :
     batchedBoxRep D i p (card J * u) (card J * m) (fun x => ∏ j, f j x) (fun x (a : J → A) => ∏ j, f' j x (a j))
       fun x a c => ∑ j, n j x (a j) c := by
   refine of_uniform_box (U := J × Fin u) (by simp) fun x => ?_
-  convert hasCountedExpansion.abelianProd fun j => (h j).has_counted_expansion x using 2
+  convert hasCountedExpansion.indexed_product fun j => (h j).has_counted_expansion x using 2
   funext c
   rw [Finset.sum_apply]
 lemma weighted_sum2 (h : batchedBoxRep D i p u m f f' n) (M : X' → B → LaurentPoly) (r : X' → B → X) (he : ∀ x b, VarsInRange 0 i (M x b))
-    (hn : ∀ x, ∑ b, norm2 D (M x b) ≤ 2 ^ m') : batchedBoxRep D i p u (m' + m) (fun x => ∑ b, M x b * f (r x b))
+    (hn : ∀ x, ∑ b, weightedCoeffNorm D (M x b) ≤ 2 ^ m') : batchedBoxRep D i p u (m' + m) (fun x => ∑ b, M x b * f (r x b))
       (fun x (a : B × A) => M x a.1 * f' (r x a.1) a.2) fun x a => n (r x a.1) a.2 :=
   of_uniform_box (U := Fin u) (by simp) fun x => hasCountedExpansion.weighted_sum2 (fun b => h.has_counted_expansion (r x b)) (M x) (he x) (hn x)
 theorem rw {Frame2 : Frame} {Z T : Type} [Fintype Z] [Fintype T] {h h' c σ : ℕ} {f : Z × T × T → LaurentPoly}
@@ -92,10 +92,10 @@ theorem rw {Frame2 : Frame} {Z T : Type} [Fintype Z] [Fintype T] {h h' c σ : �
       ∑ y, Φ y = ∑ y, Φ ⟨x, y⟩ := by
     rw [Fintype.sum_sigma]
     exact Fintype.sum_eq_single x fun x' e => sum_eq_zero fun y _ => h0 ⟨x', y⟩ e
-  refine (kernelApprox.exists_common_frame_coordinates (Y := Σ x, Y x) (U := Fin u) (m := m) hF (fun z a b y => indicator2 (y.1 = (z, a, b)) * L y.1 y.2)
-    (fun _ _ _ y => I y.1 y.2) (fun _ _ _ y => g y.1 y.2) (fun z a b y => (IsSign.indicator2 _).f670928.mul (hL _ _))
+  refine (kernelApprox.split_gadget_step (Y := Σ x, Y x) (U := Fin u) (m := m) hF (fun z a b y => indicator2 (y.1 = (z, a, b)) * L y.1 y.2)
+    (fun _ _ _ y => I y.1 y.2) (fun _ _ _ y => g y.1 y.2) (fun z a b y => (IsSign.indicator2 _).varsInRange.mul (hL _ _))
     (fun z a b => ?_) (fun z a b y v => hg _ _ _) (by simp) hc hp).congr (fun z a b => ?_) fun z a b => ?_
-  · rw [fibre (z, a, b) _ fun y e => by rw [bool_indicator_of_false e, zero_mul, norm_from_zero_zero]]
+  · rw [fibre (z, a, b) _ fun y e => by rw [bool_indicator_of_false e, zero_mul, norm_zero]]
     simpa using hn (z, a, b)
   · rw [fibre (z, a, b) _ fun y e => by rw [bool_indicator_of_false e, zero_mul, zero_mul]]
     simpa using hf (z, a, b)

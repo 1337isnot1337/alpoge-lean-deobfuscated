@@ -11,7 +11,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions.TraceForms.StableDivisorBound
-open MvPolynomial E291425 Matrix
+open MvPolynomial ArithmeticBackground Matrix
 variable {κ Ω : Type} [Field κ] [IsAlgClosed κ] [CharZero κ] [Field Ω] [Algebra κ Ω] {f : HomogeneousSelfMap κ 2}
 
 variable (Ω) in
@@ -229,7 +229,7 @@ theorem eval2 {V : ArithmeticCompatibleForms κ 2} (hV : CoordDual V) (J : ℤ) 
 
 end SupplementaryConditions.TraceForms.StableDivisorBound
 
-open MvPolynomial E291425 SupplementaryConditions.TraceForms.StableDivisorBound in
+open MvPolynomial ArithmeticBackground SupplementaryConditions.TraceForms.StableDivisorBound in
 theorem SupplementaryConditions.TraceForms.tail_control_of_uniform : SupplementaryConditions.TraceForms.BoundedOrbitFromPrimeFacts := by
   intro cp κ Ω _ _ _ _ _ _ f hd P p φ e N Z₂ E j h hE hIndexJ hP hn
   have hEProp : CoordDual E := (CoordDual.of_homogeneous_ne_zero f.jacobian_det_is_homogeneous f.jacobian_det_ne_zero2).1.of_dvd3 hIndexJ

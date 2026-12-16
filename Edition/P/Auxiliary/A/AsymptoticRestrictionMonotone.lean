@@ -1,7 +1,7 @@
 /- Reading edition
-Shows asymptotic restriction is preserved under sums into sigma tensors, that
-asymptotically monotone valuations respect it, and conversely derives restriction from
-valuation inequalities on identity placements.
+For nonempty finite V and nonzero integral targets, transfers AsympRestricts to
+sums into sigmaTensor, extends AsympMonotone O valuations to rational S by integral
+scaling, and derives AsympRestricts O S T from AsympMonotone O valuations at id.
 -/
 
 module
@@ -36,7 +36,7 @@ theorem TensorValuation.AsympMonotone.le' {P : Type} {F : TensorValuation P} (hF
   rw [← F.smul hq' S y]
   exact hF.le hT h0 (h.smul_left2 q) hS (smul_ne_zero hq' hS0) y
 
-theorem AsympRestricts.eventually_restricts_tensorPow {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (hT : Integral T) (h0 : T ≠ 0)
+theorem AsympRestricts.of_forall_val_le {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (hT : Integral T) (h0 : T ≠ 0)
     (h : ∀ F : TensorValuation V, F.AsympMonotone O → F.val (mkLabeled S id) ≤ F.val (mkLabeled T id)) : AsympRestricts O S T := by
   inhabit V
   exact OrderDual.asympRestricts_of_forall_val_le hT h0 h

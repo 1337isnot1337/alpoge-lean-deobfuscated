@@ -1,6 +1,6 @@
 /- Reading edition
-Derives elementary power inequalities to bound the range and cardinality of the size grid
-under spacing hypotheses and extracts dimension bounds from rule-system compatibility.
+Under LargeScaleConditions (100 ≤ Q, n ≤ Q, Q^200 ≤ t), bounds scaleSizes in [t^2,
+2J] and 100 n card ≤ t^3. From satisfiesStageHypotheses, gives 0 < T.n ≤ m ≤ 100 m^3.
 -/
 
 import P.ExplicitBounds.M.ModularPrimePowerCongruence
@@ -39,15 +39,15 @@ import P.Auxiliary.C.ContinuousPlaceAndConeConstruction
 import P.Auxiliary.D.DegreeTheoryExistence
 
 noncomputable section
-namespace ArithBounds.InfiniteDepthScaling
+namespace ArithBounds.PrimeFrameApproximation
 open AuxiliaryTheory ArithmeticCore ArithmeticCore.E
 
 private theorem eight_mul_sq_le_of_pow_le {b : ℕ} {J t : ℝ} (ht : 8 ≤ t)
-    (hIndexJ : t ^ (10 * (b + 30)) ≤ J) : 8 * t ^ 2 ≤ J :=
+    (hPowLeJ : t ^ (10 * (b + 30)) ≤ J) : 8 * t ^ 2 ≤ J :=
   calc 8 * t ^ 2 ≤ t * t ^ 2 := by gcongr
     _ = t ^ 3 := by ring
     _ ≤ t ^ (10 * (b + 30)) := pow_le_pow_right₀ (by linarith) (by omega)
-    _ ≤ J := hIndexJ
+    _ ≤ J := hPowLeJ
 
 private theorem four_hundred_mul_pow_le_cube {Q t : ℝ} (hQ : 100 ≤ Q) (ht : Q ^ 200 ≤ t) :
     400 * Q ^ 14 ≤ t ^ 3 :=
@@ -56,14 +56,14 @@ private theorem four_hundred_mul_pow_le_cube {Q t : ℝ} (hQ : 100 ≤ Q) (ht : 
     _ ≤ (Q ^ 200) ^ 3 := by rw [← pow_mul]; exact pow_le_pow_right₀ (by linarith) (by norm_num)
     _ ≤ t ^ 3 := by gcongr
 
-theorem sizeGrid_range_and_card_bound {n b C Q : ℕ} {c₀ J t : ℝ} (hEventually17 : LargeScaleConditions n b C c₀ J t) (hQ : 100 ≤ Q)
+theorem sizeGrid_range_and_card_bound {n b C Q : ℕ} {c₀ J t : ℝ} (hLargeScale : LargeScaleConditions n b C c₀ J t) (hQ : 100 ≤ Q)
     (hn : n ≤ Q) (ht : (Q : ℝ) ^ 200 ≤ t) :
     (∀ z ∈ scaleSizes J t Q, t ^ 2 ≤ z ∧ z ≤ 2 * J) ∧
       100 * (n : ℝ) * (scaleSizes J t Q).card ≤ t ^ 3 := by
   have hQ' : (100 : ℝ) ≤ Q := by exact_mod_cast hQ
   have hQLeT : (Q : ℝ) ≤ t := (le_self_pow₀ (by linarith) (by norm_num)).trans ht
-  have hIndexJ : 8 * t ^ 2 ≤ J := eight_mul_sq_le_of_pow_le (by linarith) hEventually17.hPowB
-  have hJNonneg : 0 ≤ J := by linarith [hEventually17.hJLarge]
+  have hEightSqLeJ : 8 * t ^ 2 ≤ J := eight_mul_sq_le_of_pow_le (by linarith) hLargeScale.hPowB
+  have hJNonneg : 0 ≤ J := by linarith [hLargeScale.hJLarge]
   have h12 : 100 ≤ (Q : ℝ) ^ 12 := hQ'.trans (le_self_pow₀ (by linarith) (by norm_num))
   have h13 : 100 ≤ (Q : ℝ) ^ 13 := hQ'.trans (le_self_pow₀ (by linarith) (by norm_num))
   have hDivPowTwelveLe : J / (Q : ℝ) ^ 12 ≤ J / 100 := div_le_div_of_nonneg_left hJNonneg (by norm_num) h12
@@ -102,4 +102,4 @@ theorem compat_dim_and_scale_bounds {T : ArithmeticCore.RuleSystem} {s : Coordin
   have hmLeCube : m ≤ m ^ 3 := Nat.le_self_pow (by norm_num) m
   exact ⟨hnm, hn, by omega, by omega⟩
 
-end ArithBounds.InfiniteDepthScaling
+end ArithBounds.PrimeFrameApproximation

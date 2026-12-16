@@ -9,7 +9,7 @@ import P.Arithmetic.V.ValueContextPowerAndErrorArithmetic
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 section
@@ -58,7 +58,7 @@ theorem matrixBound_holds : MatrixBoundReduction := by
   have hMostUniv := hMostFinset K.S (Finset.univ : Finset (DigitLayerIndex K dep)) K.μ
     (fun x P => (x.2 : ℕ) + 1 ≤ slotExponent K τ (G.SignedDigitExpansion.slot x.1) → ∀ m : ℕ,
       m * Real.log (P : ℕ) + budget K dep (chainIndex K dep x.1 x.2) + K.hXAux ≤ budget K dep (chainIndex K dep x.1 ((x.2 : ℕ) + 1)) →
-      m * Real.log (P : ℕ) ≤ K.J → HasAdaptedRenamingWithSmallDisplacement (A := A) (q := P) R.Z ((A.pl P).nu2 ((m : ℝ≥0) • R.yp))
+      m * Real.log (P : ℕ) ≤ K.J → HasAdaptedRenamingWithSmallDisplacement (A := A) (q := P) R.Z ((A.pl P).centeredLift ((m : ℝ≥0) • R.yp))
         (fun v => Function.update v (chainIndex K dep x.1 ((x.2 : ℕ) + 1))
           (v (chainIndex K dep x.1 ((x.2 : ℕ) + 1)) + ((P : ℕ) : ℤ) ^ m * v (chainIndex K dep x.1 x.2)))
         (K.π / (K.Q : ℝ) ^ 20) (m * K.invLogPow 59))
@@ -72,7 +72,7 @@ theorem matrixBound_holds : MatrixBoundReduction := by
     rw [mul_one]
     exact Nat.pow_le_pow_right (by have := hN.Q_lower_bound; omega) (by norm_num)
   have hMostSmall := hMostFinset K.S hCutNonneg.toFinset K.S.levelBounds3
-    (fun ω P => A.mapVector P (((K.Q ^ 24 : ℕ) : ℝ≥0) • R.y₀) (R.Θ ω) ≤ K.S.η)
+    (fun ω P => A.localBoxDefect P (((K.Q ^ 24 : ℕ) : ℝ≥0) • R.y₀) (R.Θ ω) ≤ K.S.η)
     fun ω _ => hDepthAux K.S _ _ _ _
       (transfer K.S _ _ hy₀ (hFilter.low 1 _ (R.thetaProp ω).1 (hN.one_le_q_pow 60))) le_rfl fun P _ h => h.1
   have hTailBound := hTail K.S M (K.Q * K.J) hM (by simpa [Int.cast_abs] using hMb)

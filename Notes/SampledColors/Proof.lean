@@ -8,7 +8,7 @@ namespace SampledColors
 theorem visibleMoments {N τ : ℕ} (k a b m i : ℕ) (Q : ℚ[X])
     (visible : ∀ w, a + b + m * w = i → τ + w < N) :
     (∑ ρ : Fin N, C ((lagrangeBasis ρ).coeff k) * X ^ a *
-      (C (branchSpace ρ ^ τ) * X ^ b * Q.comp (C (branchSpace ρ) * X ^ m))).coeff i =
+      (C (rationalNode ρ ^ τ) * X ^ b * Q.comp (C (rationalNode ρ) * X ^ m))).coeff i =
     ∑ w ∈ range (Q.natDegree + 1),
       (if k = τ + w then C (Q.coeff w) * X ^ (a + b + m * w) else 0).coeff i := by
   simp only [comp_eq_sum_left, sum_over_range Q (f := fun e a => C a * _ ^ e) (by simp), mul_sum]
@@ -16,8 +16,8 @@ theorem visibleMoments {N τ : ℕ} (k a b m i : ℕ) (Q : ℚ[X])
   refine sum_congr rfl fun w _ => ?_
   have factor :
       (∑ ρ : Fin N, C ((lagrangeBasis ρ).coeff k) * X ^ a *
-        (C (branchSpace ρ ^ τ) * X ^ b * (C (Q.coeff w) * (C (branchSpace ρ) * X ^ m) ^ w))) =
-      C (∑ ρ : Fin N, (lagrangeBasis ρ).coeff k * branchSpace ρ ^ (τ + w)) *
+        (C (rationalNode ρ ^ τ) * X ^ b * (C (Q.coeff w) * (C (rationalNode ρ) * X ^ m) ^ w))) =
+      C (∑ ρ : Fin N, (lagrangeBasis ρ).coeff k * rationalNode ρ ^ (τ + w)) *
         (C (Q.coeff w) * X ^ (a + b + m * w)) := by
     rw [map_sum, sum_mul]
     refine sum_congr rfl fun ρ _ => ?_
@@ -44,14 +44,14 @@ theorem visibleBelow {M D τ h w : ℕ} (hτ : τ < M) (hh : h < M)
 theorem filterAt {N M D τ h : ℕ} (hτ : τ < M) (hh : h < M) (Q : ℚ[X])
     (hN : h + D < N) {i : ℕ} (hi : i ≤ 2 * M * D + M ^ 2) :
     (∑ ρ : Fin N, C ((lagrangeBasis ρ).coeff (h + D)) * X ^ (M - h) ^ 2 *
-      (C (branchSpace ρ ^ τ) * X ^ (τ * (M + 2 * D + (M - τ))) *
-        Q.comp (C (branchSpace ρ) * X ^ (2 * (M - τ))))).coeff i =
+      (C (rationalNode ρ ^ τ) * X ^ (τ * (M + 2 * D + (M - τ))) *
+        Q.comp (C (rationalNode ρ) * X ^ (2 * (M - τ))))).coeff i =
     if i = 2 * M * D + M ^ 2 then if τ = h then Q.coeff D else 0 else 0 := by
   rw [visibleMoments _ _ _ _ _ Q fun w hw =>
     (visibleBelow hτ hh (w := w) (hw.trans_le hi)).trans_lt hN]
   by_cases e : τ = h
   · subst e
-    have hE := conductorExponent_eq hτ.le hτ.le (rfl : τ + D = τ + D)
+    have hE := quadratic_exponent_eq hτ.le hτ.le (rfl : τ + D = τ + D)
     rw [sub_self, zero_pow two_ne_zero, add_zero, Nat.cast_inj] at hE
     rw [sum_eq_single D, ite_eq_left rfl, ite_eq_left rfl, hE, coeff_C_mul_X_pow]
     · intro w _ hw
@@ -62,7 +62,7 @@ theorem filterAt {N M D τ h : ℕ} (hτ : τ < M) (hh : h < M) (Q : ℚ[X])
   · rw [ite_eq_right e, ite_self]
     refine sum_eq_zero fun w _ => ?_
     split_ifs with hw
-    · have hE := conductorExponent_eq hτ.le hh.le hw
+    · have hE := quadratic_exponent_eq hτ.le hh.le hw
       have hpos : 0 < ((h : ℤ) - τ) ^ 2 := sq_pos_of_ne_zero (by omega)
       rw [coeff_C_mul_X_pow, ite_eq_right (by omega)]
     · exact coeff_zero _

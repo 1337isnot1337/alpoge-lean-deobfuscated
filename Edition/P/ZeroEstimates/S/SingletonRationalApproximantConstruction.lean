@@ -29,7 +29,7 @@ noncomputable section
 namespace ZeroEstimates
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 
-attribute [-instance] EffectiveMixedShimuraModelForm.instNeZeroNatHPowValPrime_p
+attribute [-instance] GrowthScaleModels.instNeZeroNatHPowValPrime_p
 
 private theorem nondegenerate_unit_family4 {Γ : Type} [Fintype Γ] {E : SampleDomain → Γ} (h : Uniform2 E) : Uniform2 fun o (_ : Unit) => E o := by
   have h' := Locality.nondegenerate_comp_equiv h (Equiv.funUnique Unit Γ).symm

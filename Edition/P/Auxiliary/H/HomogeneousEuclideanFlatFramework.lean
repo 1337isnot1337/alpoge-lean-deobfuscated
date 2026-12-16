@@ -1,7 +1,7 @@
 /- Reading edition
-Defines homogeneous flats on the Euclidean plane, an angular support integral and modular
-tensor approximation conditions, then packages minimality and a quantitative Liouville
-bound.
+Defines flat Euclidean tensor valuations, positive homogeneity and the half-support
+integral. MinimalFlatLiouvilleData picks a minimal member of a closed family of positively
+homogeneous flats and assumes a Liouville bound under prime-power approximation.
 -/
 
 module
@@ -40,16 +40,16 @@ abbrev DistinguishedFlatExists : Prop := RealizableByFlat GrowthClass.allFunctio
 def Flat.ModularTensorApproximation (F : Flat) (x : LabeledTensor EuclideanPlane) (S : Finset ℕ) (s H c : ℝ) : Prop :=
   ∃ᶠ m : ℕ in atTop, ∃ (b : ℕ → ℕ) (y : ℕ → (∀ v, Fin m → x.X v) → ℚ),
     (∀ p ∈ S, Integral (y p) ∧ (∀ z, |(y p z : ℝ)| ≤ Real.exp (H * m)) ∧
-      (∀ z, ∃ n : ℤ, scale2 m x.T z - y p z = p ^ b p * n) ∧ (y p ≠ 0 → F.val (mkLabeled (y p) x.y) ≤ s * m)) ∧
-    ∀ z, |(scale2 m x.T z : ℝ)| * Real.exp (c * m) ≤ ∏ p ∈ S, (p : ℝ) ^ b p
+      (∀ z, ∃ n : ℤ, tensorPow m x.T z - y p z = p ^ b p * n) ∧ (y p ≠ 0 → F.val (mkLabeled (y p) x.y) ≤ s * m)) ∧
+    ∀ z, |(tensorPow m x.T z : ℝ)| * Real.exp (c * m) ≤ ∏ p ∈ S, (p : ℝ) ^ b p
 
 structure MinimalFlatLiouvilleData where
   K : Set Flat
   closed : IsClosed K
-  of_le_const_level : ∀ G ∈ K, G.PositivelyHomogeneous
+  posHomogeneous : ∀ G ∈ K, G.PositivelyHomogeneous
   F : Flat
   mem : F ∈ K
-  minimal : ∀ G ∈ K, G.ImportedBelow F.toTensorValuation → G = F
+  minimal : ∀ G ∈ K, G.PointwiseLe F.toTensorValuation → G = F
   liouville : ∀ (L : List (LabeledTensor EuclideanPlane)) (δ κ : ℝ), (∀ l ∈ L, ∀ v, ‖l.y v‖ ≤ 1) → 0 < δ → 0 < κ → ∃ C : ℝ,
     ∀ (x : LabeledTensor EuclideanPlane) (N v s H : ℝ) (S : Finset ℕ), Integral x.T → x.T ≠ 0 → (∀ u, ‖x.y u‖ ≤ 1) → 1 ≤ N →
       x.supportLogLe N → (∀ p ∈ S, p.Prime) →

@@ -111,7 +111,7 @@ theorem lo (g : GroundRelation F) (nm : ExplicitInequalities2 F S) (nu : FrameDe
     hp ▸ mul_pow_le_exp (by positivity) (u' j 9 h) (by linarith [u' 1 9 (by omega)])
   have Q : ∀ w ∈ boundedLocus D (F^[1] R), 1 ≤ exp p * ‖C.θ 3 w‖ := fun w e =>
     (nu w e.1).2.trans (mul_le_mul_of_nonneg_right (P 1 (by omega) w (e.2.trans (lt_add_one _).le)) (norm_nonneg _))
-  obtain ⟨i, m768693, hi⟩ := exists_singleton_norm_lower_bound n.one (exp_neg_le_of_one_le_mul d.1 d.2) (Q z hChart) hAuxBound9
+  obtain ⟨i, hIMem, hi⟩ := exists_singleton_norm_lower_bound n.one (exp_neg_le_of_one_le_mul d.1 d.2) (Q z hChart) hAuxBound9
   obtain ⟨α, a1, a2, a3⟩ : ∃ α, HasBoundedDenominator2 D (F^[2] R) α ∧ ‖modularAction D α x - x‖ ≤ 1 / (F^[1] R : ℕ) ∧
       exp (-((F^[9] R : ℕ) + (F^[9] R : ℕ) + p + p + 1)) ≤ ‖C.θ 3 (modularAction D α x) i‖ := by
     by_contra! c
@@ -121,7 +121,7 @@ theorem lo (g : GroundRelation F) (nm : ExplicitInequalities2 F S) (nu : FrameDe
     linarith
   have hActionNormLe : ‖modularAction D α x‖ ≤ (F^[1] R : ℕ) + 1 := (norm_le_insert' _ x).trans
     (add_le_add hXMem.2 (a2.trans ((one_div _).trans_le (Nat.cast_inv_le_one _))))
-  obtain ⟨j, hJMem, hj⟩ := exists_singleton_norm_lower_bound n.one (exp_neg_mul_le_of_div_pow_le (routing_lower_bound m768693 a3 ((nu _ (logT.mapsTo2 a1.1 hXMem.1)).1.trans (P 1 (by omega) _ hActionNormLe)))
+  obtain ⟨j, hJMem, hj⟩ := exists_singleton_norm_lower_bound n.one (exp_neg_mul_le_of_div_pow_le (routing_lower_bound hIMem a3 ((nu _ (logT.mapsTo2 a1.1 hXMem.1)).1.trans (P 1 (by omega) _ hActionNormLe)))
     (he.at g s 2 9 (by omega) α a1 x hXMem.1) (hOneLeIterate 9)) (Q x hXMem) hAuxBound9
   have ValuationCoefficientBounds := B 9
   obtain ⟨β, c1, c2⟩ := iso.at g s (9 + 1) 11 (by omega) k (hKBounds.trans (u 1 _ (by omega))) _ 1 a (boundedCoordinates_mono cs (u 1 _ (by omega))) (hKSpec j)

@@ -9,7 +9,7 @@ import P.NumberFields.A.AdmissibleValueContextInequalities
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 SeparatedByPoints scaledCoordWeight)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
@@ -67,7 +67,7 @@ theorem tower_point_shear_reduction : shearDisplacementBoundReduction := by
     refine (L.shearMatrix top bot _ _ _ _ _ _ hsep fun β => ?_).1 hCarry
     by_cases h : ω (G.SignedDigitExpansion.slot β) = τ (G.SignedDigitExpansion.slot β)
     · refine Or.inr fun l => le_of_eq ?_
-      exact congrArg (fun f => level2 f l) (weight_rows_eq_of_slot_eq hR ω β h)
+      exact congrArg (fun f => tailWeight f l) (weight_rows_eq_of_slot_eq hR ω β h)
     · refine Or.inl ?_
       simp [hz _ h, ValueContext.val]
   have hTenPiBound : K.S.StructuralData R.Z ((10 : ℕ) * K.π) :=
@@ -80,7 +80,7 @@ theorem tower_point_shear_reduction : shearDisplacementBoundReduction := by
     linarith
   have hν : dist (g • R.towerSpan q m ω) (R.towerSpan q m ω) ≤ m * (7 * K.invLogPow 60) := by
     unfold boundedProductExpansion.towerSpan
-    rw [← (A.placeData_actOn q g ((m : ℝ≥0) • (R.y₀ ⊞₂ R.Θ ω)) 0 ImportedChain.o).1]
+    rw [← (A.placeData_actOn q g ((m : ℝ≥0) • (R.y₀ ⊞₂ R.Θ ω)) 0 IntegrableChain.o).1]
     refine ((A.bracket2 q).center_dist_le _ _).trans ?_
     rw [EquivariantModel.actOn_smul, ← EquivariantModel.smul_eq_actOn, MetricCone.dist_smul_smul, NNReal.coe_natCast]
     exact mul_le_mul_of_nonneg_left hActionDistLe (Nat.cast_nonneg m)

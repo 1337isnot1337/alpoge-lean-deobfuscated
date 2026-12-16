@@ -69,7 +69,7 @@ theorem witt_vanishing_of_le {n m : ℕ} {w : WittVector p S} (h : n ≤ m) (hw 
 
 def wittVanishingSubgroup (n : ℕ) : AddSubgroup (WittVector p S) where
   carrier := {w | WittAuxiliary.WittVanishing.Z n w}
-  add_mem' hx hy := (WittAuxiliary.EquivariantBasisChanges.add_coeff_of_low_zero hx hy).1
+  add_mem' hx hy := (WittAuxiliary.FilteredWittAux.add_coeff_of_low_zero hx hy).1
   zero_mem' l _ := by simp
   neg_mem' {w} hw := by
     have e := WittVector.eq_iterate_verschiebung hw
@@ -95,7 +95,7 @@ theorem add_coeff_of_right_vanishing {n : ℕ} (x y : WittVector p S) (hy : Witt
   have e := WittVector.select_add_select_not (fun l => l < n) x
   have h2 : WittAuxiliary.WittVanishing.Z n (WittVector.select (fun l => ¬ l < n) x) := fun l hl => by
     rw [select_coeff, if_neg (not_not.2 hl)]
-  have hs := WittAuxiliary.EquivariantBasisChanges.add_coeff_of_low_zero h2 hy
+  have hs := WittAuxiliary.FilteredWittAux.add_coeff_of_low_zero h2 hy
   have ex : x + y = WittVector.select (fun l => l < n) x +
       (WittVector.select (fun l => ¬ l < n) x + y) := by
     rw [← add_assoc, e]
@@ -117,7 +117,7 @@ theorem sum_vanishing_and_coeff {ι : Type} (s : Finset ι) (f : ι → WittVect
   | insert i s hi ih =>
     rw [Finset.sum_insert hi, Finset.sum_insert hi]
     have hs := ih fun k hk => h k (Finset.mem_insert_of_mem hk)
-    have ha := WittAuxiliary.EquivariantBasisChanges.add_coeff_of_low_zero (h i (Finset.mem_insert_self i s)) hs.1
+    have ha := WittAuxiliary.FilteredWittAux.add_coeff_of_low_zero (h i (Finset.mem_insert_self i s)) hs.1
     exact ⟨ha.1, by rw [ha.2, hs.2]⟩
 
 theorem mul_coeff_of_right_vanishing [CharP S p] {n : ℕ} (z w : WittVector p S) (hw : WittAuxiliary.WittVanishing.Z n w) :
@@ -136,27 +136,27 @@ theorem mul_coeff_of_right_vanishing [CharP S p] {n : ℕ} (z w : WittVector p S
 theorem eval_translate_coeff_zero {Λ σ : Type} [CommRing Λ] (c : Λ →+* WittVector p S)
     (a : σ → WittVector p S)
     (Q : MvPolynomial σ Λ) (j : ℕ) :
-    (eval₂ c (fun i => WittAuxiliary.EquivariantBasisChanges.translateWitt j (a i)) Q).coeff 0 = (eval₂ c a Q).coeff 0 := by
-  have h : WittVector.truncate (j + 1) (eval₂ c (fun i => WittAuxiliary.EquivariantBasisChanges.translateWitt j (a i)) Q) =
+    (eval₂ c (fun i => WittAuxiliary.FilteredWittAux.truncWitt j (a i)) Q).coeff 0 = (eval₂ c a Q).coeff 0 := by
+  have h : WittVector.truncate (j + 1) (eval₂ c (fun i => WittAuxiliary.FilteredWittAux.truncWitt j (a i)) Q) =
       WittVector.truncate (j + 1) (eval₂ c a Q) := by
     rw [MvPolynomial.hom_eval₂, MvPolynomial.hom_eval₂]
     congr 1
     funext i
-    exact WittAuxiliary.EquivariantBasisChanges.truncate_truncWitt j (a i)
+    exact WittAuxiliary.FilteredWittAux.truncate_truncWitt j (a i)
   exact WittAuxiliary.truncate_eq_iff_coeff.1 h 0 (Nat.zero_le j)
 
 theorem sub_translate_vanishing_and_coeff (a : WittVector p S) (j : ℕ) :
-    WittAuxiliary.WittVanishing.Z (j + 1) (a - WittAuxiliary.EquivariantBasisChanges.translateWitt j a) ∧ (a - WittAuxiliary.EquivariantBasisChanges.translateWitt j a).coeff (j + 1) =
+    WittAuxiliary.WittVanishing.Z (j + 1) (a - WittAuxiliary.FilteredWittAux.truncWitt j a) ∧ (a - WittAuxiliary.FilteredWittAux.truncWitt j a).coeff (j + 1) =
         a.coeff (j + 1) := by
   have select_coeff : ∀ (Q : ℕ → Prop) [DecidablePred Q] (v : WittVector p S) (l : ℕ),
       (WittVector.select Q v).coeff l = if Q l then v.coeff l else 0 := by
     intro Q _ v l; simp [WittVector.select]
-  have hSelect : WittAuxiliary.EquivariantBasisChanges.translateWitt j a = WittVector.select (fun l => l ≤ j) a := by
+  have hSelect : WittAuxiliary.FilteredWittAux.truncWitt j a = WittVector.select (fun l => l ≤ j) a := by
     ext l
     rw [select_coeff]
-    simp [WittAuxiliary.EquivariantBasisChanges.translateWitt]
+    simp [WittAuxiliary.FilteredWittAux.truncWitt]
   have e := WittVector.select_add_select_not (fun l => l ≤ j) a
-  have hd : a - WittAuxiliary.EquivariantBasisChanges.translateWitt j a = WittVector.select (fun l => ¬ l ≤ j) a := by
+  have hd : a - WittAuxiliary.FilteredWittAux.truncWitt j a = WittVector.select (fun l => ¬ l ≤ j) a := by
     rw [hSelect]
     calc a - WittVector.select (fun l => l ≤ j) a
         = (WittVector.select (fun l => l ≤ j) a + WittVector.select (fun l => ¬ l ≤ j) a) -
@@ -175,7 +175,7 @@ theorem ArithmeticCore.UniformSelection.AuxVar.witt_coeff_formula_of_taylor_esti
   intro p _
   unfold ArithmeticCore.UniformSelection.AuxVar.WittCoeffFormulaOfTaylorEstimate ArithmeticCore.UniformSelection.AuxVar.WittSuccessorCoeffFormula
   intro hT Λ S σ _ _ _ _ _ c a P j
-  set t : σ → WittVector p S := fun i => WittAuxiliary.EquivariantBasisChanges.translateWitt j (a i) with ht
+  set t : σ → WittVector p S := fun i => WittAuxiliary.FilteredWittAux.truncWitt j (a i) with ht
   set h : σ → WittVector p S := fun i => a i - t i with hh
   have hZ : ∀ i, WittAuxiliary.WittVanishing.Z (j + 1) (h i) := fun i => (sub_translate_vanishing_and_coeff (a i) j).1
   have hT' := (hT Λ (WittVector p S) σ c (wittVanishingFiltration p S) 0
@@ -190,7 +190,7 @@ theorem ArithmeticCore.UniformSelection.AuxVar.witt_coeff_formula_of_taylor_esti
     fun i _ => witt_vanishing_of_le (by simp) (WittAuxiliary.WittVanishing.Z.mul (i := 0)
         (fun l hl => absurd hl (Nat.not_lt_zero l)) (hZ i))
   have hsum := sum_vanishing_and_coeff Finset.univ _ (j + 1) hTermsInZ
-  have hY := WittAuxiliary.EquivariantBasisChanges.add_coeff_of_low_zero hsum.1 (witt_vanishing_of_le (by omega) hZR)
+  have hY := WittAuxiliary.FilteredWittAux.add_coeff_of_low_zero hsum.1 (witt_vanishing_of_le (by omega) hZR)
   have hTaylorExpand : eval₂ c a P = eval₂ c t P + ((∑ i, eval₂ c t (pderiv i P) * h i) + R) := by
     rw [hR]; ring
   rw [hTaylorExpand, add_coeff_of_right_vanishing _ _ hY.1, hY.2, hsum.2, hZR (j + 1) (by omega), add_zero, add_comm]

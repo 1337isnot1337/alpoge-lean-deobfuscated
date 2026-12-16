@@ -8,9 +8,9 @@ import P.Arithmetic.F.FiniteShearInsertionIdentitiesPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
 
-theorem witt_representation_shear_iff (hRepInput : WittRepresentationTransvection) {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) {σ : Type} [Fintype σ]
+theorem witt_representation_shear_iff (hRepInput : WittRepresentationTransvection) {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) {σ : Type} [Fintype σ]
     [DecidableEq σ] {B : Type} [Fintype B] (top bot : B → σ) (c : B → ℤ) (Z : σ → IntegerObservable) (a : σ × Fin n → ℝ≥0)
     (y : A.M.F) (e p m : ℝ) (hs : SeparatedByPoints top bot)
     (hZeroOrLe : ∀ β, c β = 0 ∨ ∀ l, level2 (fun j => a (top β, j)) l ≤ level2 (fun j => a (bot β, j)) l) :

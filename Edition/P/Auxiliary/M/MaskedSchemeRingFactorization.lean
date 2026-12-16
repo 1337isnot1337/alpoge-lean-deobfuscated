@@ -1,6 +1,6 @@
 /- Reading edition
-Factors four-vertex scheme sums into ring terms using packed masked coordinates, proves
-uniqueness of the block cutoff, and bounds each ring term's representation size.
+Under mask-weight bounds and 0 < w, writes S.evaluate as a sum of S.ring products with
+unique cutoff and zero unused entries, and bounds locally realizable S.ring size.
 -/
 
 module
@@ -63,10 +63,10 @@ lemma sum_packed_products_eq_masked_sum (ε : Bool → O ≃ Fin N) {m : Option 
   exact sum_congr rfl fun L _ => sum_comm
 end FiniteIndices3
 
-def stageFactor (x w : ℕ) (b : Bool) : BlockCoordinate x w ≃ Fin (x * w) :=
+def blockCoordEquiv (x w : ℕ) (b : Bool) : BlockCoordinate x w ≃ Fin (x * w) :=
   ((cond b Fin.revPerm (Equiv.refl _)).prodCongr (Equiv.refl _)).trans finProdFinEquiv
-lemma stage_factor_false_val {x w : ℕ} (j : BlockCoordinate x w) : (stageFactor x w false j : ℕ) = j.2 + w * j.1 := rfl
-lemma stage_factor_true_val {x w : ℕ} (j : BlockCoordinate x w) : (stageFactor x w true j : ℕ) = j.2 + w * (x - (j.1 + 1)) := rfl
+lemma blockCoordEquiv_false_val {x w : ℕ} (j : BlockCoordinate x w) : (blockCoordEquiv x w false j : ℕ) = j.2 + w * j.1 := rfl
+lemma blockCoordEquiv_true_val {x w : ℕ} (j : BlockCoordinate x w) : (blockCoordEquiv x w true j : ℕ) = j.2 + w * (x - (j.1 + 1)) := rfl
 
 def InThresholdInterval (w c P : ℕ) : Prop := P ≤ c * w ∧ c * w < P + w
 lemma InThresholdInterval.unique3 {w c c' P : ℕ} (h : InThresholdInterval w c P) (h' : InThresholdInterval w c' P) : c = c' := by
@@ -82,14 +82,14 @@ lemma sum_block_cutoff_indicator {w x P : ℕ} (hw : 0 < w) (h : P ≤ x * w) : 
   exact ⟨⟨_, Nat.div_lt_of_lt_mul (by rw [mul_add, mul_comm]; omega)⟩, hc, fun c h => Fin.ext (h.unique3 hc)⟩
 
 namespace Scheme2
-variable {E squareCoords Y StepIndex InputVar : Type} [Fintype E] [Fintype StepIndex] [Fintype squareCoords]
-    [Fintype InputVar] (S : Scheme2 (InputVar → F) E squareCoords Y)
-  {x w N : ℕ} (i : ℕ) (Q : squareCoords → ℕ → Prop) (q : StepIndex × InputVar ⊕ Fin N ↪ Fin w)
+variable {E FlagIndex Y StepIndex InputVar : Type} [Fintype E] [Fintype StepIndex] [Fintype FlagIndex]
+    [Fintype InputVar] (S : Scheme2 (InputVar → F) E FlagIndex Y)
+  {x w N : ℕ} (i : ℕ) (Q : FlagIndex → ℕ → Prop) (q : StepIndex × InputVar ⊕ Fin N ↪ Fin w)
 
 def maskedVertexSum (c : ℕ) (v : Fin 4) (cd : StepIndex → InputVar → F) (L : Fin N → F) (y : StepIndex → Y →
     F) (u : Bool → BlockCoordinate (x + 1) w → F) :
     LaurentPoly := indicator2 (S.flagWeightsSatisfy Q cd ∧ InThresholdInterval w c (wt (S.combinedMask cd (some false)))) *
-  ∑ d : StepIndex × E → F, indicator2 (matchesPackedMasks (stageFactor (x + 1) w) (S.combinedMask cd) d L u) * S.vertexProduct i v cd y d
+  ∑ d : StepIndex × E → F, indicator2 (matchesPackedMasks (blockCoordEquiv (x + 1) w) (S.combinedMask cd) d L u) * S.vertexProduct i v cd y d
 
 def ring (e : StepIndex × Y → BlockCoordinate x w) (c : Fin (x + 1)) (v : Fin 4)
     (y : Fin w ⊕ BlockCoordinate x w ⊕ Bool × BlockCoordinate (x + 1) w → F) : LaurentPoly :=
@@ -114,12 +114,12 @@ lemma ring_unused_coordinate_zero (hm : ∀ cd : StepIndex → InputVar → F, w
   cases b
   · have := Nat.mul_le_mul_left w (not_lt.1 (by simpa using hj) : c.1 ≤ j.1.1)
     refine k.1.trans ?_
-    rw [stage_factor_false_val, mul_comm]; omega
+    rw [blockCoordEquiv_false_val, mul_comm]; omega
   · have h1 : j.1.1 + 1 ≤ c := hj.2 rfl
     have h2 := c.2
     have h3 := Nat.mul_le_mul_left w (show x + 1 ≤ (x + 1 - (j.1.1 + 1)) + c by omega)
     have h4 := k.2
-    rw [stage_factor_true_val]
+    rw [blockCoordEquiv_true_val]
     rw [mul_add, mul_add, mul_comm w x, mul_comm w c] at h3
     omega
 
@@ -147,7 +147,7 @@ lemma sum_ring_products_eq_generated (hw : 0 < w)
 
 lemma ring_size_bound [V : Val] (hS : S.LocallyRealizable V i) (hw : 0 < w) {σ Z : ℕ} (h1 : card StepIndex + 1 ≤ Z) (h2 : w ≤ Z)
     (h3 : card (StepIndex × E) + (x + 1) * w ≤ Z) (h4 : card (StepIndex × E) + N ≤ Z) (hσ : Z ≤ 2 ^ σ) (c v) :
-    hasSizeBound (10 ^ 6 * (card squareCoords + 1) * Z * (σ + 2) ^ 3) (S.ring i Q q e c v) := by
+    hasSizeBound (10 ^ 6 * (card FlagIndex + 1) * Z * (σ + 2) ^ 3) (S.ring i Q q e c v) := by
   have : Nonempty (Fin w) := ⟨⟨0, hw⟩⟩
   let ι := Fin w ⊕ BlockCoordinate x w ⊕ Bool × BlockCoordinate (x + 1) w
   let cd : (ι → F) → StepIndex → InputVar → F := fun y b k => y (.inl (q (.inl (b, k))))
@@ -164,23 +164,23 @@ lemma ring_size_bound [V : Val] (hS : S.LocallyRealizable V i) (hw : 0 < w) {σ 
     (val := fun y p => y (.inl (.inr p))) (out := fun y k => y (.inl (.inl (.inl (q (.inr k)))))) (h4.trans hσ)
     (fun _ => DependsOnOneCoord.coord3 _) (fun _ => DependsOnOneCoord.coord3 _) fun _ => DependsOnOneCoord.coord3 _)
   have hMaskSome := indicator_forall fun b : Bool => auxiliary_substitute_graph_table (hS.mask (some b)) hDependsOne
-      (auxiliary_pack_active_values (stageFactor (x + 1) w b)
+      (auxiliary_pack_active_values (blockCoordEquiv (x + 1) w b)
     (act := fun y p => y (.inr p)) (val := fun y p => y (.inl (.inr p)))
     (out := fun y j => y (.inl (.inl (.inr (.inr (b, j)))))) (h3.trans hσ)
     (fun _ => DependsOnOneCoord.coord3 _) (fun _ => DependsOnOneCoord.coord3 _) fun _ => DependsOnOneCoord.coord3 _)
-  have hMaskAll := vertex_product_size_bound hS hDependsOne v (y := fun y b r => y (.inl (.inr (.inl (e (b,
+  have hVertexProd := vertex_product_size_bound hS hDependsOne v (y := fun y b r => y (.inl (.inr (.inl (e (b,
       r)))))) (d := fun y p => y (.inr p))
     (fun _ _ => DependsOnOneCoord.coord3 _) fun _ => DependsOnOneCoord.coord3 _
-  refine of_size_le (p1.mul (p2.mul (sum_aux_vars ((indicator_and hMaskNone hMaskSome).mul hMaskAll)))) ?_
+  refine of_size_le (p1.mul (p2.mul (sum_aux_vars ((indicator_and hMaskNone hMaskSome).mul hVertexProd)))) ?_
   simp only [Fintype.card_fin, Fintype.card_bool]
   have a1 : Z * 1 ≤ Z * (σ + 2) ^ 3 := Nat.mul_le_mul_left _ (Nat.pow_pos (by omega))
   have a2 := Nat.mul_le_mul_right ((σ + 2) ^ 3) h3
   have a3 := Nat.mul_le_mul_right ((σ + 2) ^ 3) h4
-  have hCardMulLe : (card squareCoords + 1) * (card StepIndex + 1) ≤ (card squareCoords + 1) * (Z * (σ + 2) ^ 3) :=
+  have hCardMulLe : (card FlagIndex + 1) * (card StepIndex + 1) ≤ (card FlagIndex + 1) * (Z * (σ + 2) ^ 3) :=
       Nat.mul_le_mul_left _ (by omega)
   simp only [mul_assoc] at a2 a3 hCardMulLe ⊢
   generalize Z * (σ + 2) ^ 3 = U at *
-  rw [add_mul (card squareCoords) 1 U] at *
+  rw [add_mul (card FlagIndex) 1 U] at *
   omega
 end Scheme2
 end FourVertex

@@ -75,15 +75,15 @@ theorem signed_monomial_degree_and_norm_le {τ : Type} (v : ℕ → MvPolynomial
       rw [totalDegree_neg, coeffNorm_neg2]
       exact ⟨h1, (coeffNorm_monomial_one d).le⟩
 
-theorem bounded_code_val_of_zero_or_X {τ : Type} (c : SearchProcedure2) (v : ℕ → MvPolynomial τ ℤ) (hWitness : ∀ i, v i = 0 ∨ ∃ t, v i = X t) :
+theorem bounded_code_val_of_zero_or_X {τ : Type} (c : SignedPolynomialCode) (v : ℕ → MvPolynomial τ ℤ) (hWitness : ∀ i, v i = 0 ∨ ∃ t, v i = X t) :
     Bounded2 (SearchHeights2.size c) (c.val v) := by
-  have key : ∀ c : SearchProcedure2, (c.val v).totalDegree ≤ SearchHeights2.size c ∧ coeffNorm (c.val v) ≤ SearchHeights2.size c := by
+  have key : ∀ c : SignedPolynomialCode, (c.val v).totalDegree ≤ SearchHeights2.size c ∧ coeffNorm (c.val v) ≤ SearchHeights2.size c := by
     intro c
     induction c with
-    | nil => simp [SearchProcedure2.val, SearchHeights2.size, coeffNorm]
+    | nil => simp [SignedPolynomialCode.val, SearchHeights2.size, coeffNorm]
     | cons m c ih =>
-      have hv' : SearchProcedure2.val v (m :: c) = (if m.1 then -1 else 1) * (m.2.map v).prod + SearchProcedure2.val v c := by
-        simp [SearchProcedure2.val]
+      have hv' : SignedPolynomialCode.val v (m :: c) = (if m.1 then -1 else 1) * (m.2.map v).prod + SignedPolynomialCode.val v c := by
+        simp [SignedPolynomialCode.val]
       have hs : SearchHeights2.size (m :: c) = m.2.length + 1 + SearchHeights2.size c := by
         simp [SearchHeights2.size]
       obtain ⟨t1, t2⟩ := signed_monomial_degree_and_norm_le v hWitness m.1 m.2
@@ -91,7 +91,7 @@ theorem bounded_code_val_of_zero_or_X {τ : Type} (c : SearchProcedure2) (v : �
       refine ⟨(totalDegree_add _ _).trans (max_le (by omega) (by omega)), (coeffNorm_add_le8 _ _).trans (by omega)⟩
   exact ⟨(key c).1, (key c).2.trans (Nat.lt_two_pow_self).le⟩
 
-theorem exists_computable_enum_bounded_polys (hC : SignedPolynomialCorrectness) (hE : REPredClosure) : ∃ l : ℕ → List SearchProcedure2, Computable l ∧
+theorem exists_computable_enum_bounded_polys (hC : SignedPolynomialCorrectness) (hE : REPredClosure) : ∃ l : ℕ → List SignedPolynomialCode, Computable l ∧
     ∀ s, ∀ n ≤ s, ∀ H : MvPolynomial (Fin n) ℤ, Bounded2 s H → ∃ c ∈ l s, c.val X = rename Fin.val H := by
   obtain ⟨t1, ht1Mem, ht1Len⟩ := hE.enumeration (β := ℕ)
   obtain ⟨t2, ht2Mem, ht2Len⟩ := hE.enumeration (β := Bool × List ℕ)

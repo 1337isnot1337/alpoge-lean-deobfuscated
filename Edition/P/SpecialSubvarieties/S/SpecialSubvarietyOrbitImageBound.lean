@@ -72,7 +72,7 @@ theorem point2 (logDetDefect : ValuationMatrixBounds.BoundedGenericLift2 F) (sd 
   have hh (i j) : levelPowerOperator (scaleOfGrowthBound g sd.1) (v i j).natAbs 0 := .abs2 (hWitness i j)
   have : IsBoundedDefinable realOrder (scaleOfGrowthBound g sd.1) (fun _ (p : Vec2 D.n ℝ × Unit) => p.1 ∈ D.X) 3 :=
     ((IsBoundedDefinable.of_dist_le2 (s := scaleOfGrowthBound g sd.1) (logDetDefect D R (F R) sd le_rfl).2.1).comp _ (fun p : _ × Unit => p.1) _).up (by decide)
-  obtain ⟨y', ⟨m, e⟩, b⟩ := (ValuationMatrixBounds.real_bounded_witness ((scaleOfGrowthBound g sd.1).exists_model_with_given_periods 9) (o097893 (scaleOfGrowthBound g sd.1) _ 9)
+  obtain ⟨y', ⟨m, e⟩, b⟩ := (ValuationMatrixBounds.real_bounded_witness ((scaleOfGrowthBound g sd.1).exists_model_with_given_periods 9) (le_affineLineGrading_of_le (scaleOfGrowthBound g sd.1) _ 9)
     (S := fun x => x ∈ D.X ∧ v.map (Int.cast : ℤ → ℝ) *ᵥ x = (n : ℝ) • x) (predicate_bound_of_prod_unit (scaleOfGrowthBound g sd.1) 9) ⟨a.1, hStep16 p (compatible_of_admissible a) a.2.2⟩).1
   exact ⟨y', ⟨m, a.2.1, ((project2 U).smul_mem_iff (projection_zero_of_neg_eigenvector p).ne').1 (e ▸ weight_polynomial_matrix_bound p y')⟩, fun i => AlgebraicHeight.alg_bound_mono (b i)
     ((aLeM g (n := 1) (by decide) _).trans ((scaleOfGrowthBound g sd.1).succ_of_scale_by_q 9).ge)⟩
@@ -112,7 +112,7 @@ theorem special_orbit_image_bound (lv : PureShimura2.F.CanonicalHeights2) (overf
   have : levelPowerOperator (scaleOfGrowthBound g sd.1) (F (F R)) 2 := ⟨le_rfl⟩
   have k := normalize_with_positions g hbStep nm sub logDetDefect (isBoundedDatum_mono9 sd (u (Nat.zero_le 4))) (y := act2 γ y) ⟨o.1, o.2.1, (map_real_span_mem _).ge ⟨y, a.2.2,
     congrFun (PrimeFiltrationFamily.realMatrix_evalPolynomial_eq_cast γ) y⟩⟩ p (hn.trans (u (Nat.zero_le 4))) fun i j =>
-      ((re D _ (isBoundedDatum_mono9 sd (u (Nat.zero_le 1)))).2.1 _ _ n v q o p i j).trans (by exact_mod_cast o097893 (scaleOfGrowthBound g sd.1) (F (F R) * n ^ 2) 4)
+      ((re D _ (isBoundedDatum_mono9 sd (u (Nat.zero_le 1)))).2.1 _ _ n v q o p i j).trans (by exact_mod_cast le_affineLineGrading_of_le (scaleOfGrowthBound g sd.1) (F (F R) * n ^ 2) 4)
   rw [← Function.iterate_add_apply, ← w] at k
   suffices i : ∀ z, (∃ x ∈ act2 γ '' D.scheme_bound_of_auxiliary_inputs U y, Orthogonal2 ((S.C D).θ 3 x) z) ↔ ∃ x ∈ PureShimura2.relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y), Orthogonal2 ((S.C D).θ 3 x) z from
     fun _ _ _ _ e h => (i _).1 (k _ _ _ _ e ((i _).2 h))

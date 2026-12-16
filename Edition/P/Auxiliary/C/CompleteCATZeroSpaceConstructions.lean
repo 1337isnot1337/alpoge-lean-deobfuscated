@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that closed convex subspaces and real Hilbert spaces are complete CAT(0) spaces and
-gives a midpoint criterion on a dense subset.
+Shows closed convex subsets, real Hilbert spaces, and complete spaces with CAT(0)
+midpoints on a dense set are complete CAT(0), plus convex closures and isometry ranges.
 -/
 
 module
@@ -25,12 +25,12 @@ theorem geodesicConvex_closure {K : Set X} (h : isGeodesicConvex K) : isGeodesic
 
 theorem closed_convex_nonempty_range_isometry {Y : Type*} [MetricSpace Y] [CompleteCATZeroSpace Y] [Nonempty X] {f : X →
     Y} (hf : Isometry f) :
-    ClosedConvexSet (range f) := by
+    NonemptyClosedConvexSet (range f) := by
   refine ⟨hf.isClosedEmbedding.isClosed_range, ?_, range_nonempty f⟩
   rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ t ht
   exact ⟨interp x y t, map_geodesic_of_dist_eq hf.lipschitzWith (hf.dist_eq x y) ht⟩
 
-theorem completeCATZeroSpace_subtype {K : Set X} (h : ClosedConvexSet K) : CompleteCATZeroSpace K where
+theorem completeCATZeroSpace_subtype {K : Set X} (h : NonemptyClosedConvexSet K) : CompleteCATZeroSpace K where
   toCompleteSpace := h.closed.completeSpace_coe
   exists_midpoint x y := ⟨⟨mid (x : X) y, h.convex _ x.2 _ y.2 _ half_mem_Icc⟩, fun z => dist_mid_sq_le (x : X) y z⟩
 

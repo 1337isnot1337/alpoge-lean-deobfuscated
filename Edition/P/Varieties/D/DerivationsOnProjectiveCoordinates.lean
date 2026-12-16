@@ -35,20 +35,20 @@ theorem shiftDerivation (hD : ∀ c, D (algebraMap E R c) = algebraMap E R (δ c
     simp [this, hD]
   | add p q hp hq =>
     intro g h
-    obtain ⟨p', f670928⟩ : ∃ p' : MvPolynomial (Fin N) E, ∀ α, p'.coeff α = δ (p.coeff α) := ⟨_, co δ p⟩
+    obtain ⟨p', hPCoeff⟩ : ∃ p' : MvPolynomial (Fin N) E, ∀ α, p'.coeff α = δ (p.coeff α) := ⟨_, co δ p⟩
     obtain ⟨q', eq⟩ : ∃ q' : MvPolynomial (Fin N) E, ∀ α, q'.coeff α = δ (q.coeff α) := ⟨_, co δ q⟩
-    have : g = p' + q' := MvPolynomial.ext _ _ fun α => by simp [h, f670928, eq]
-    rw [this, map_add, map_add, hp _ f670928, hq _ eq, map_add]
+    have : g = p' + q' := MvPolynomial.ext _ _ fun α => by simp [h, hPCoeff, eq]
+    rw [this, map_add, map_add, hp _ hPCoeff, hq _ eq, map_add]
     simp only [map_add, add_mul, Finset.sum_add_distrib]
     ring
   | mul_X p j hp =>
     intro g h
-    obtain ⟨p', f670928⟩ : ∃ p' : MvPolynomial (Fin N) E, ∀ α, p'.coeff α = δ (p.coeff α) := ⟨_, co δ p⟩
-    have : g = p' * X j := MvPolynomial.ext _ _ fun α => by rw [h, coeff_mul_X', coeff_mul_X', apply_ite δ, map_zero, f670928]
+    obtain ⟨p', hPCoeff⟩ : ∃ p' : MvPolynomial (Fin N) E, ∀ α, p'.coeff α = δ (p.coeff α) := ⟨_, co δ p⟩
+    have : g = p' * X j := MvPolynomial.ext _ _ fun α => by rw [h, coeff_mul_X', coeff_mul_X', apply_ite δ, map_zero, hPCoeff]
     have e : ∀ i, aeval x (pderiv i (p * X j)) * D (x i) = x j * (aeval x (pderiv i p) * D (x i)) + if j = i then aeval x p * D (x i) else 0 := fun i => by
       rw [Derivation.leibniz, pderiv_X, Pi.single_apply]
       split_ifs <;> simp <;> ring
-    rw [this, map_mul, Derivation.leibniz, map_mul, hp _ f670928, aeval_X]
+    rw [this, map_mul, Derivation.leibniz, map_mul, hp _ hPCoeff, aeval_X]
     simp only [e, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_eq, Finset.mem_univ, if_true, smul_eq_mul]
     ring
 

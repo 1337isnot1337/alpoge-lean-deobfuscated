@@ -174,7 +174,7 @@ theorem tentBumpNN_le_one {η : ℝ} (hη : 0 < η) (x : ℝ) : tentBumpNN η x 
   have h : (tentBumpNN η x : ℝ) ≤ 1 := by rw [tentBumpNN_coe hη]; linarith [tentBump_le_half hη x]
   exact_mod_cast h
 
-theorem tentBumpNN_le_self {η : ℝ} (hη : 0 < η) (eta_le_one_div_fifty : η ≤ 1 / 5) (x : ℝ) (hx : 0 ≤ x) :
+theorem tentBumpNN_le_self {η : ℝ} (hη : 0 < η) (hEtaLeFifth : η ≤ 1 / 5) (x : ℝ) (hx : 0 ≤ x) :
     (tentBumpNN η x : ℝ) ≤ x := by
   rw [tentBumpNN_coe hη]
   rcases le_or_gt (1 / 2) x with h | h
@@ -186,7 +186,7 @@ theorem tentBumpNN_le_self {η : ℝ} (hη : 0 < η) (eta_le_one_div_fifty : η 
     rw [h0]
     exact hx
 
-theorem tentBumpNN_support_subset {η l : ℝ} (hη : 0 < η) (eta_le_one_div_fifty : η ≤ 1 / 5) (hl : 2 ≤ l) (x : ℝ)
+theorem tentBumpNN_support_subset {η l : ℝ} (hη : 0 < η) (hEtaLeFifth : η ≤ 1 / 5) (hl : 2 ≤ l) (x : ℝ)
     (hx : tentBumpNN η x ≠ 0) : x ∈ Set.Icc (1 / l) 2 := by
   have hpos : 0 < tentBump η x := by
     by_contra hle
@@ -203,7 +203,7 @@ theorem tentBumpNN_support_subset {η l : ℝ} (hη : 0 < η) (eta_le_one_div_fi
 theorem measurable_iteratedBump (η L : ℝ) : Measurable (iteratedShave L (tentBumpNN η)) :=
   measurable_iterate_shaveStep _ _ (measurable_tentBumpNN η)
 
-theorem iteratedBump_isRadialMollifier {η L : ℝ} (hη : 0 < η) (eta_le_one_div_fifty : η ≤ 1 / 5) (hL : 1 ≤ L) :
+theorem iteratedBump_isRadialMollifier {η L : ℝ} (hη : 0 < η) (hEtaLeFifth : η ≤ 1 / 5) (hL : 1 ≤ L) :
     IsLocalizedCutoff η fun x => (iteratedShave L (tentBumpNN η) x : ℝ) := by
   have hlen : 0 < iterationCount L := by
     unfold iterationCount

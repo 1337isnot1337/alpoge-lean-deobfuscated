@@ -1,7 +1,7 @@
 /- Reading edition
-Embeds finite vector tuples as polynomial tensors in the rational function extension,
-relates them to matrix actions and specialization, and proves denominator-clearing closure
-for shift-stable and saturated graded families.
+Embeds Fin e → W into RatFunc K ⊗[K] W as polyTensor with matrix-action and
+specialization formulas, and defines clear for IsShiftStable data. Under IsAlgClosed K,
+cancels polynomial factors for IsSaturated2 data and places specializations in fibers.
 -/
 
 module
@@ -21,15 +21,15 @@ variable {K : Type} [Field K]
 section Module
 variable {W : Type} [AddCommGroup W] [Module K W]
 variable (K) in
-def copyIndex (e : ℕ) : (Fin e → W) →ₗ[K] RatFunc K ⊗[K] W :=
-  ∑ i : Fin e, TensorProduct.mk K (RatFunc K) W (right_base_of_compatible_forms (X ^ (i : ℕ))) ∘ₗ LinearMap.proj i
-theorem polyTensor_apply (e : ℕ) (x : Fin e → W) : copyIndex K e x = ∑ i : Fin e, right_base_of_compatible_forms (X ^ (i : ℕ) : K[X]) ⊗ₜ x i := by
-  simp only [copyIndex, LinearMap.sum_apply, LinearMap.comp_apply, LinearMap.proj_apply, mk_apply]
+def polyTensor (e : ℕ) : (Fin e → W) →ₗ[K] RatFunc K ⊗[K] W :=
+  ∑ i : Fin e, TensorProduct.mk K (RatFunc K) W (polyToRatFunc (X ^ (i : ℕ))) ∘ₗ LinearMap.proj i
+theorem polyTensor_apply (e : ℕ) (x : Fin e → W) : polyTensor K e x = ∑ i : Fin e, polyToRatFunc (X ^ (i : ℕ) : K[X]) ⊗ₜ x i := by
+  simp only [polyTensor, LinearMap.sum_apply, LinearMap.comp_apply, LinearMap.proj_apply, mk_apply]
 
-theorem polyTensor_arithmeticAction {J : Type} [Fintype J] {e : ℕ} (f : J → K[X]) (t : Matrix (Fin e) J K)
+theorem polyTensor_matrixAction {J : Type} [Fintype J] {e : ℕ} (f : J → K[X]) (t : Matrix (Fin e) J K)
     (ht : ∀ r j, t r j = (f j).coeff r) (x : J → W) (h : ∀ j, (f j).degree < e ∨ x j = 0) :
-    copyIndex K e (act2 W t x) = ∑ j, right_base_of_compatible_forms (f j) ⊗ₜ x j := by
-  simp only [polyTensor_apply, arithmeticAction_apply, tmul_sum, ← smul_tmul, ht]
+    polyTensor K e (matrixAction W t x) = ∑ j, polyToRatFunc (f j) ⊗ₜ x j := by
+  simp only [polyTensor_apply, matrixAction_apply, tmul_sum, ← smul_tmul, ht]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun j _ => ?_
   rcases h j with hj | hj
@@ -40,26 +40,26 @@ theorem polyTensor_arithmeticAction {J : Type} [Fintype J] {e : ℕ} (f : J → 
   · simp [hj]
 
 theorem polyTensor_multMatrix {q : K[X]} {e e' : ℕ} (h : e + q.natDegree ≤ e') (x : Fin e → W) :
-    copyIndex K e' (act2 W (multMatrix q e e') x) = right_base_of_compatible_forms q • copyIndex K e x := by
-  rw [polyTensor_arithmeticAction (fun i : Fin e => q * X ^ (i : ℕ)) (multMatrix q e e') (fun _ _ => rfl) x
+    polyTensor K e' (matrixAction W (multMatrix q e e') x) = polyToRatFunc q • polyTensor K e x := by
+  rw [polyTensor_matrixAction (fun i : Fin e => q * X ^ (i : ℕ)) (multMatrix q e e') (fun _ _ => rfl) x
     fun j => .inl (PolynomialAction.degree_mul_lt_of_natDegree_le le_rfl (PolynomialAction.degree_X_pow_lt j.2) h), polyTensor_apply, Finset.smul_sum]
   simp only [map_mul, smul_tmul', smul_eq_mul]
 
 theorem polyTensor_chartMatrix_symPow (c : K) (e : ℕ) (u : Fin e → W) :
-    copyIndex K e (act2 W (symPowMatrix (chartMatrix (c : OnePoint K)) e) u) = ∑ j : Fin e, right_base_of_compatible_forms ((X - C c) ^ (j : ℕ)) ⊗ₜ u j := by
-  refine polyTensor_arithmeticAction _ _ (fun r j => ?_) u fun j => .inl (PolynomialAction.degree_lt_of_natDegree_lt (by simp [natDegree_pow]))
+    polyTensor K e (matrixAction W (symPowMatrix (chartMatrix (c : OnePoint K)) e) u) = ∑ j : Fin e, polyToRatFunc ((X - C c) ^ (j : ℕ)) ⊗ₜ u j := by
+  refine polyTensor_matrixAction _ _ (fun r j => ?_) u fun j => .inl (PolynomialAction.degree_lt_of_natDegree_lt (by simp [natDegree_pow]))
   simp [symPowMatrix, linearForm, chartMatrix, sub_eq_add_neg]
 
-theorem specializesTo_polyTensor_evalRow (c : K) (e : ℕ) (x : Fin e → W) : SpecializesTo c (copyIndex K e x) (act2 W (evalRow (c, 1) e) x ()) := by
-  rw [polyTensor_apply, arithmeticAction_apply]
+theorem specializesTo_polyTensor_evalRow (c : K) (e : ℕ) (x : Fin e → W) : SpecializesTo c (polyTensor K e x) (matrixAction W (evalRow (c, 1) e) x ()) := by
+  rw [polyTensor_apply, matrixAction_apply]
   exact specializesTo_sum _ fun i _ => by simpa [evalRow] using specializesTo_poly_tmul c (X ^ (i : ℕ)) (x i)
 
 theorem exists_polyTensor_degree_bound {e' : ℕ} (y : Fin e' → W) {q : K[X]} (hq : q ≠ 0) {c : ℤ} {e : ℕ}
     (he : (q.natDegree : ℤ) < c + e)
-    (h : (RatFunc.X ^ c * (right_base_of_compatible_forms q)⁻¹) • copyIndex K e' y ∈ regularTensorSubmodule OnePoint.infty (⊤ : Submodule K W)) :
-    ∃ x : Fin e → W, copyIndex K e x = copyIndex K e' y := by
-  refine ⟨act2 W (multMatrix (1 : K[X]) e' e) y, ?_⟩
-  rw [polyTensor_arithmeticAction (fun j : Fin e' => (X : K[X]) ^ (j : ℕ)) (multMatrix 1 e' e) (fun _ _ => by simp [multMatrix]) y, polyTensor_apply]
+    (h : (RatFunc.X ^ c * (polyToRatFunc q)⁻¹) • polyTensor K e' y ∈ regularTensorSubmodule OnePoint.infty (⊤ : Submodule K W)) :
+    ∃ x : Fin e → W, polyTensor K e x = polyTensor K e' y := by
+  refine ⟨matrixAction W (multMatrix (1 : K[X]) e' e) y, ?_⟩
+  rw [polyTensor_matrixAction (fun j : Fin e' => (X : K[X]) ^ (j : ℕ)) (multMatrix 1 e' e) (fun _ _ => by simp [multMatrix]) y, polyTensor_apply]
   intro j
   refine (lt_or_ge (j : ℕ) e).imp PolynomialAction.degree_X_pow_lt fun hj => (Module.forall_dual_apply_eq_zero_iff K _).1 fun φ => ?_
   have hφ := co_mem φ h
@@ -73,12 +73,12 @@ theorem exists_polyTensor_degree_bound {e' : ℕ} (y : Fin e' → W) {q : K[X]} 
     exact coeff_eq_zero_of_natDegree_lt (by omega)
 end Module
 
-variable {M : FiniteRankModel.{0} K} {a : StructuralData M}
+variable {M : FiniteRankModel.{0} K} {a : GradedSubspaceFamily M}
 
-def InGradedFamily (a : StructuralData M) (w : RatFunc K ⊗[K] M.W) : Prop := ∃ e, ∃ y ∈ (a e).1, w = copyIndex K e y
+def InGradedFamily (a : GradedSubspaceFamily M) (w : RatFunc K ⊗[K] M.W) : Prop := ∃ e, ∃ y ∈ (a e).1, w = polyTensor K e y
 
 theorem InGradedFamily.poly_smul_add (h : a.IsShiftStable) {w w'} (hw : InGradedFamily a w) (hw' : InGradedFamily a w') (q q' : K[X]) :
-    InGradedFamily a (right_base_of_compatible_forms q • w + right_base_of_compatible_forms q' • w') := by
+    InGradedFamily a (polyToRatFunc q • w + polyToRatFunc q' • w') := by
   obtain ⟨e, y, hy, rfl⟩ := hw
   obtain ⟨e', y', hy', rfl⟩ := hw'
   have he : e + q.natDegree ≤ e + q.natDegree + (e' + q'.natDegree) := by omega
@@ -87,14 +87,14 @@ theorem InGradedFamily.poly_smul_add (h : a.IsShiftStable) {w w'} (hw : InGraded
     by rw [map_add, polyTensor_multMatrix he, polyTensor_multMatrix hRightDegreeLeSum]⟩
 
 theorem InGradedFamily.of_xSubC_smul (h : a.IsSaturated2) {c : K} {w} (hw : w ∈ regularTensorSubmodule (c : OnePoint K) (⊤ : Submodule K M.W))
-    (h' : InGradedFamily a (wittVariables c • w)) : InGradedFamily a w := by
+    (h' : InGradedFamily a (xSubC c • w)) : InGradedFamily a w := by
   obtain ⟨e, y, hy, he⟩ := h'
-  have inj : ∀ {u u' : RatFunc K ⊗[K] M.W}, wittVariables c • u = wittVariables c • u' → u = u' := fun h =>
+  have inj : ∀ {u u' : RatFunc K ⊗[K] M.W}, xSubC c • u = xSubC c • u' → u = u' := fun h =>
     smul_right_injective _ (xSubC_ne_zero c) h
   cases e with
   | zero => exact ⟨0, y, hy, inj (by simp [he, polyTensor_apply])⟩
   | succ e =>
-    have h₀ : act2 M.W (evalRow (c, 1) (e + 1)) y () = 0 := (he ▸ specializesTo_polyTensor_evalRow c _ y).unique2 (specializesTo_xSubC_smul_zero hw)
+    have h₀ : matrixAction M.W (evalRow (c, 1) (e + 1)) y () = 0 := (he ▸ specializesTo_polyTensor_evalRow c _ y).unique2 (specializesTo_xSubC_smul_zero hw)
     have hk : y ∈ (SubmoduleModel.Sub.comap2 (M := M.toSubmoduleModel) (evalRow (c, 1) (e + 1)) ⊥).1 := funext fun _ => h₀
     rw [comap_evalRow_bot_eq_map_shiftMatrix (by simp)] at hk
     obtain ⟨y', -, rfl⟩ := hk
@@ -102,8 +102,8 @@ theorem InGradedFamily.of_xSubC_smul (h : a.IsSaturated2) {c : K} {w} (hw : w �
     rw [he, shiftMatrix_eq_multMatrix, polyTensor_multMatrix (Nat.add_le_add_left natDegree_linear_le e), ← algebraMap_X_sub_C]
     simp [sub_eq_add_neg]
 
-theorem InGradedFamily.of_scalar [IsAlgClosed K] (h : a.IsSaturated2) {q : K[X]} (hq : q ≠ 0) {w}
-    (hw : ∀ c, q.eval c = 0 → w ∈ regularTensorSubmodule (c : OnePoint K) (⊤ : Submodule K M.W)) (h' : InGradedFamily a (right_base_of_compatible_forms q • w)) :
+theorem InGradedFamily.of_poly_smul [IsAlgClosed K] (h : a.IsSaturated2) {q : K[X]} (hq : q ≠ 0) {w}
+    (hw : ∀ c, q.eval c = 0 → w ∈ regularTensorSubmodule (c : OnePoint K) (⊤ : Submodule K M.W)) (h' : InGradedFamily a (polyToRatFunc q • w)) :
     InGradedFamily a w := by
   induction hn : q.natDegree generalizing q with
   | zero =>
@@ -121,7 +121,7 @@ theorem InGradedFamily.of_scalar [IsAlgClosed K] (h : a.IsSaturated2) {q : K[X]}
     omega
 
 def clear (h : a.IsShiftStable) : Submodule (RatFunc K) (RatFunc K ⊗[K] M.W) where
-  carrier := {w | ∃ q : K[X], q ≠ 0 ∧ InGradedFamily a (right_base_of_compatible_forms q • w)}
+  carrier := {w | ∃ q : K[X], q ≠ 0 ∧ InGradedFamily a (polyToRatFunc q • w)}
   zero_mem' := ⟨1, one_ne_zero, 0, 0, zero_mem _, by rw [smul_zero, map_zero]⟩
   add_mem' := by
     rintro w w' ⟨q, hq, hw⟩ ⟨q', hq', hw'⟩
@@ -136,8 +136,8 @@ def clear (h : a.IsShiftStable) : Submodule (RatFunc K) (RatFunc K ⊗[K] M.W) w
     congr 1; ring
 
 theorem exists_polynomial_of_regular_at_finite [IsAlgClosed K] {w : RatFunc K ⊗[K] M.W}
-    (hw : ∀ c : K, w ∈ regularTensorSubmodule (c : OnePoint K) (⊤ : Submodule K M.W)) : ∃ e y, w = copyIndex K e y := by
-  have hs : StructuralData.IsSaturated2 (M := M) fun _ => ⊤ := fun _ _ _ _ => SubmoduleModel.Sub.comap_top2 _
+    (hw : ∀ c : K, w ∈ regularTensorSubmodule (c : OnePoint K) (⊤ : Submodule K M.W)) : ∃ e y, w = polyTensor K e y := by
+  have hs : GradedSubspaceFamily.IsSaturated2 (M := M) fun _ => ⊤ := fun _ _ _ _ => SubmoduleModel.Sub.comap_top2 _
   have : w ∈ clear hs.mul := by
     clear hw
     induction w with
@@ -146,7 +146,7 @@ theorem exists_polynomial_of_regular_at_finite [IsAlgClosed K] {w : RatFunc K �
       have : (1 : RatFunc K) ⊗ₜ[K] x ∈ clear hs.mul := ⟨1, one_ne_zero, 1, fun _ => x, trivial, by simp [polyTensor_apply]⟩
       simpa [smul_tmul'] using Submodule.smul_mem _ r this
   obtain ⟨q, hq, h⟩ := this
-  obtain ⟨e, y, -, h⟩ := h.of_scalar hs hq fun c _ => hw c
+  obtain ⟨e, y, -, h⟩ := h.of_poly_smul hs hq fun c _ => hw c
   exact ⟨e, y, h⟩
 
 def toSubmodule2 (A : M.Sub Unit) : Submodule K M.W := A.1.comap (LinearMap.pi fun _ => LinearMap.id)
@@ -160,12 +160,12 @@ theorem eval_mem_generic_fiber [IsAlgClosed K] (𝔟 : SaturatedFamily M) {s : K
   obtain ⟨q', e', hq'⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd q hq s
   rw [e', map_mul, mul_smul] at h
   have hQAux := specializesTo_poly_smul q' hx
-  obtain ⟨e, y, hy, he⟩ := h.of_scalar 𝔟.sat (pow_ne_zero _ (X_sub_C_ne_zero s)) fun c hc => by
+  obtain ⟨e, y, hy, he⟩ := h.of_poly_smul 𝔟.sat (pow_ne_zero _ (X_sub_C_ne_zero s)) fun c hc => by
     obtain rfl : c = s := by
       rw [eval_pow] at hc
       simpa [sub_eq_zero] using pow_eq_zero_iff'.1 hc |>.1
     exact mem_regularTensor_of_specializesTo hQAux
-  have hy' : act2 M.W (evalRow (s, 1) e) y () ∈ toSubmodule2 (𝔟.eval2 (s, 1)) :=
+  have hy' : matrixAction M.W (evalRow (s, 1) e) y () ∈ toSubmodule2 (𝔟.eval2 (s, 1)) :=
     toSubmodule_mono (le_iSup (fun e => (𝔟.b e).map (evalRow (s, 1) e)) e) ⟨y, hy, rfl⟩
   rw [he] at hQAux
   rw [← hQAux.unique2 (specializesTo_polyTensor_evalRow s e y)] at hy'

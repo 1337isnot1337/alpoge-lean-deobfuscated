@@ -40,7 +40,7 @@ theorem approximable_level_step_sub_inv (h : logT (k + 1) g M) : logT k (g + g) 
 
 theorem succ_of_scale_by_q (h : logT (k + 1) g M) : logT k (g + 1) M := h.exists_power_series_correction (Le.add (Le.pairSub (Nat.le_add_right _ _)) Le.discriminant_estimates_le_bound)
 
-theorem level2 {P : ℕ → Prop} (h : ∀ M, logT k g M → P M) : Siegel2.FrobeniusData P :=
+theorem level2 {P : ℕ → Prop} (h : ∀ M, logT k g M → P M) : Siegel2.EventuallyOnPositiveMultiples P :=
   ⟨_, Nat.factorial_pos _, fun M h0 d => h M ⟨h0, d⟩⟩
 
 end ZilberPink3.logT

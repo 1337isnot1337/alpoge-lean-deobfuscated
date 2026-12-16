@@ -27,15 +27,15 @@ def push (A : Type) [Ring A] [Algebra K A] (φ : P →ₐ[K] R) : P ⊗[K] A →
 section Contract
 variable {M : Type} [AddCommGroup M] [Module K M]
 
-def cycleContraction (P : Type) [CommRing P] [Algebra K P] (f : Module.Dual K M) : P ⊗[K] M →ₗ[P] P :=
+def baseChangeDual (P : Type) [CommRing P] [Algebra K P] (f : Module.Dual K M) : P ⊗[K] M →ₗ[P] P :=
   (TensorProduct.AlgebraTensorModule.rid K P P).toLinearMap ∘ₗ LinearMap.baseChange P f
 
-@[simp] theorem contract_tmul (f : Module.Dual K M) (p : P) (x : M) : cycleContraction P f (p ⊗ₜ x) = f x • p := by
-  simp [cycleContraction]
+@[simp] theorem contract_tmul (f : Module.Dual K M) (p : P) (x : M) : baseChangeDual P f (p ⊗ₜ x) = f x • p := by
+  simp [baseChangeDual]
 
-theorem eq_zero_of_contract_eq_zero {z : P ⊗[K] M} (h : ∀ f : Module.Dual K M, cycleContraction P f z = 0) : z = 0 := by
+theorem eq_zero_of_contract_eq_zero {z : P ⊗[K] M} (h : ∀ f : Module.Dual K M, baseChangeDual P f z = 0) : z = 0 := by
   let b := Module.Basis.ofVectorSpace K M
-  have key : ∀ (z : P ⊗[K] M) i, (Algebra.TensorProduct.basis P b).repr z i = cycleContraction P (b.coord i) z := by
+  have key : ∀ (z : P ⊗[K] M) i, (Algebra.TensorProduct.basis P b).repr z i = baseChangeDual P (b.coord i) z := by
     intro z i
     induction z using TensorProduct.inductionOn with
     | tmul p x => simp [Algebra.TensorProduct.basis_repr_tmul, Algebra.smul_def, mul_comm]
@@ -47,7 +47,7 @@ theorem eq_zero_of_contract_eq_zero {z : P ⊗[K] M} (h : ∀ f : Module.Dual K 
 end Contract
 
 theorem contract_push (φ : P →ₐ[K] R) (f : Module.Dual K A) (z : P ⊗[K] A) :
-    cycleContraction R f (push A φ z) = φ (cycleContraction P f z) := by
+    baseChangeDual R f (push A φ z) = φ (baseChangeDual P f z) := by
   induction z using TensorProduct.inductionOn with
   | tmul p x => simp
   | add x y hx hy => simp [hx, hy]

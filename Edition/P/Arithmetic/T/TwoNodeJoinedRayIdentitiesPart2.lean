@@ -33,7 +33,7 @@ theorem indep_box_dist_sq_and_gram {Z : SampleDomain → Γ} {Z' : SampleDomain 
     dist (x ⊞₂ y) (x' ⊞₂ y') ^ 2 = dist x x' ^ 2 + dist y y' ^ 2 ∧ pairing2 (x ⊞₂ y) (x' ⊞₂ y') = pairing2 x x' + pairing2 y y' := by
   obtain ⟨B, hB, hB'⟩ := h.exists_representative_of_blocks
   have flat := flat_subcone_two_generators a b
-  refine (subcone_adapted_product_formulas (B := B) ⟨flat.zero, flat.smul, flat.box⟩ ?_ hx hx' (hy.agreeOff hB') (hy'.agreeOff hB')).imp_right And.left
+  refine (subcone_adapted_product_formulas (B := B) ⟨flat.zero, flat.smul, flat.box⟩ ?_ hx hx' (hy.isAdapted_of_localOffBlock hB') (hy'.isAdapted_of_localOffBlock hB')).imp_right And.left
   rintro _ ⟨c, d, rfl⟩
   exact ⟨polar_weighted_box ha hb hab (fun q hq => ⟨ha.gram_eq_zero_of_finite_support (fa.finitely_supported h.1) hq, hb.gram_eq_zero_of_finite_support (fb.finitely_supported h.1) hq⟩) c d,
     (on_closed_subcone B).1.box _ ((on_closed_subcone B).1.smul c _ (fa.on hB)) _ ((on_closed_subcone B).1.smul d _ (fb.on hB))⟩
@@ -45,7 +45,7 @@ variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDe
 omit [Fact p.Prime] in
 theorem nondegenerate_neg_second_line_zero {E₁ E₂ : SampleDomain → ZMod (p ^ n)} (h : Uniform2 (pair2 E₁ E₂)) :
     Uniform2 (pair2 (fun ω => -E₂ ω) (linearCombo E₁ E₂ 0)) := by
-  have := Locality.nondegenerate_comp_equiv h
+  have := Locality.uniform_comp_equiv h
     { toFun := fun q => (-q.2, q.1), invFun := fun q => (q.2, -q.1),
       left_inv := fun q => by simp, right_inv := fun q => by simp }
   convert this using 1
@@ -54,11 +54,11 @@ theorem nondegenerate_neg_second_line_zero {E₁ E₂ : SampleDomain → ZMod (p
 
 theorem nondegenerate_line_neg_one_pairs {E₁ E₂ : SampleDomain → ZMod (p ^ n)} (h : Uniform2 (pair2 E₁ E₂)) :
     Uniform2 (pair2 E₂ (linearCombo E₁ E₂ (-1))) ∧ Uniform2 (pair2 (linearCombo E₁ E₂ 0) (linearCombo E₁ E₂ (-1))) := by
-  obtain ⟨hNondegLeft5, secondVolume, ind⟩ := nondegenerate_pair_iff.1 (WeightedStepFiberCompatibility.nondegenerate_line_point_pair h (-1))
+  obtain ⟨hNondegLeft5, secondVolume, ind⟩ := uniform_pair_iff.1 (WeightedStepFiberCompatibility.nondegenerate_line_point_pair h (-1))
   obtain ⟨hIndepLeft, indA⟩ := EquivariantIndependence.shift secondVolume ind.symm fun c => c
   have e : (fun ω => E₂ ω + linearCombo E₁ E₂ (-1) ω) = linearCombo E₁ E₂ 0 := funext fun ω => by simp [linearCombo]
   rw [e] at hIndepLeft indA
-  exact ⟨nondegenerate_pair_iff.2 ⟨secondVolume, hNondegLeft5, ind.symm⟩, nondegenerate_pair_iff.2 ⟨hIndepLeft, hNondegLeft5, indA⟩⟩
+  exact ⟨uniform_pair_iff.2 ⟨secondVolume, hNondegLeft5, ind.symm⟩, uniform_pair_iff.2 ⟨hIndepLeft, hNondegLeft5, indA⟩⟩
 
 variable (T : TowerConstants2 W n l η)
 
@@ -72,8 +72,8 @@ theorem two_node_sum_eq_scaled_level_sum (hj : j < n) (hle : Le (T.G j) (T.G (j 
   set A := linearCombo E₁ E₂ 0
   set B := linearCombo E₁ E₂ (-1)
   obtain ⟨pairWitness, hAB⟩ := nondegenerate_line_neg_one_pairs hE
-  obtain ⟨u₁, secondVolume, -⟩ := nondegenerate_pair_iff.1 hE
-  obtain ⟨hIndepLeft, hNondegLeft5, hAIndepB⟩ := nondegenerate_pair_iff.1 hAB
+  obtain ⟨u₁, secondVolume, -⟩ := uniform_pair_iff.1 hE
+  obtain ⟨hIndepLeft, hNondegLeft5, hAIndepB⟩ := uniform_pair_iff.1 hAB
   have h₀ : T.G (j + 1) A ⊞₂ T.G j E₂ = T.G (j + 1) A ⊞₂ T.G j B := by
     have := hle _ _ (nondegenerate_neg_second_line_zero hE)
     rw [T.G_neg_eq j hj.le E₂ secondVolume] at this
@@ -87,9 +87,9 @@ theorem two_node_sum_eq_scaled_level_sum (hj : j < n) (hle : Le (T.G j) (T.G (j 
     congr 2
     funext ω
     simp [A, linearCombo]
-  have h₂ := (indep_product_formulas hAIndepB ((T.up_symmetric (j + 1) hj).outputNode A hIndepLeft) ((T.up_symmetric j hj.le).outputNode A hIndepLeft) (hU.outputNode A hIndepLeft)
-    ((T.up_symmetric (j + 1) hj).eqv.perm_apply_eq_of_fixes_torsion hIndepLeft) ((T.up_symmetric j hj.le).eqv.perm_apply_eq_of_fixes_torsion hIndepLeft) ((T.up_symmetric j hj.le).eqv.perm_apply_eq_of_fixes_torsion hNondegLeft5)
-    ((T.up_symmetric (j + 1) hj).eqv.perm_apply_eq_of_fixes_torsion hNondegLeft5)).2.2
+  have h₂ := (indep_product_formulas hAIndepB ((T.G_equivariant (j + 1) hj).inFixedPolar A hIndepLeft) ((T.G_equivariant j hj.le).inFixedPolar A hIndepLeft) (hU.inFixedPolar A hIndepLeft)
+    ((T.G_equivariant (j + 1) hj).eqv.invariant_of_uniform hIndepLeft) ((T.G_equivariant j hj.le).eqv.invariant_of_uniform hIndepLeft) ((T.G_equivariant j hj.le).eqv.invariant_of_uniform hNondegLeft5)
+    ((T.G_equivariant (j + 1) hj).eqv.invariant_of_uniform hNondegLeft5)).2.2
   have h₃ : U A ⊞₂ U B = U E₂ ⊞₂ U B := by
     rw [← hSumLeSelf _ _ pairWitness]
     congr 2
@@ -107,7 +107,7 @@ theorem two_node_sum_eq_scaled_level_sum (hj : j < n) (hle : Le (T.G j) (T.G (j 
     | pred m ih => rw [← ih, ← step, show σ + (-(m : ℤ) - 1) + 1 = σ + -(m : ℤ) by ring]
   have hσ := shift (-1 - σ)
   rw [add_sub_cancel] at hσ
-  simp only [joinedRays, LevelStepLifting.component2, LevelStepLifting.levelStep_one]
+  simp only [joinedRays, LevelStepLifting.shiftedStep, LevelStepLifting.levelStep_one]
   rw [← smul_box, h₀, h₁, box_comm (T.G (j + 1) B), h₂, box_comm (T.G j B)]
   change lowerScaleNN η l • (U A ⊞₂ U B) = lowerScaleNN η l • (U (linearCombo E₁ E₂ σ) ⊞₂ U E₂)
   rw [h₃, box_comm, hσ]
@@ -119,26 +119,26 @@ theorem two_point_identities : twoNodeIdentitiesOfConsistency := by
   unfold twoNodeIdentitiesOfConsistency twoNodeIdentities
   intro cons p _ _ hPrimeAux n j η l S E₁ E₂ σ hSigma hSigmaAux hj hE
   obtain ⟨hle, hU, hSumLeSelf⟩ := cons S hSigma hSigmaAux hj
-  obtain ⟨hNondegLeft, secondVolume, iL⟩ := nondegenerate_pair_iff.1 (WeightedStepFiberCompatibility.nondegenerate_line_point_pair hE σ)
+  obtain ⟨hNondegLeft, secondVolume, iL⟩ := uniform_pair_iff.1 (WeightedStepFiberCompatibility.nondegenerate_line_point_pair hE σ)
   rw [twoNodeIdentitiesOfConsistency.two_node_sum_eq_scaled_level_sum S.T hj hle hU hSumLeSelf hE σ]
-  simp only [joinedRays, LevelStepLifting.component2, LevelStepLifting.levelStep_one]
+  simp only [joinedRays, LevelStepLifting.shiftedStep, LevelStepLifting.levelStep_one]
   have hlo : 0 ≤ lo η l := by
-    rw [lo]; nlinarith [hSigma.eta_lt_quarter, hSigma.routing_lower_bound, hSigma.hEtaNonneg3]
-  have hw : 0 ≤ dyadicScale η := by linarith [hSigma.variance_le_two.1, hSigma.hEtaNonneg3]
+    rw [lo]; nlinarith [hSigma.eta_lt_quarter, hSigma.two_le_l, hSigma.eta_pos]
+  have hw : 0 ≤ windowLogWidth η := by linarith [hSigma.windowLogWidth_bounds.1, hSigma.eta_pos]
   have hN : ((lowerScaleNN η l : ℝ≥0) : ℝ) = lo η l := Real.coe_toNNReal _ hlo
   have hNextNode := (S.T.G_norm_sq_and_gaussian_moments (j + 1) hj _ hNondegLeft).1
   have nb := (S.T.G_norm_sq_and_gaussian_moments j hj.le _ hNondegLeft).1
   have n₀ := (S.T.G_norm_sq_and_gaussian_moments j hj.le _ secondVolume).1
   have n₁ := (S.T.G_norm_sq_and_gaussian_moments (j + 1) hj _ secondVolume).1
-  have hDistSqEq : dist (S.T.G j (linearCombo E₁ E₂ σ)) (S.T.G (j + 1) (linearCombo E₁ E₂ σ)) ^ 2 = dyadicScale η := by
+  have hDistSqEq : dist (S.T.G j (linearCombo E₁ E₂ σ)) (S.T.G (j + 1) (linearCombo E₁ E₂ σ)) ^ 2 = windowLogWidth η := by
     simpa [geodesicPoint] using (S.T.growth_geodesic_moments_and_bounds j hj 0 ⟨le_rfl, zero_le_one⟩ _ hNondegLeft).2.2
-  have d₀ : dist (S.T.G j E₂) (S.T.G (j + 1) E₂) ^ 2 = dyadicScale η := by
+  have d₀ : dist (S.T.G j E₂) (S.T.G (j + 1) E₂) ^ 2 = windowLogWidth η := by
     simpa [geodesicPoint] using (S.T.growth_geodesic_moments_and_bounds j hj 0 ⟨le_rfl, zero_le_one⟩ _ secondVolume).2.2
-  have span := fun x x' y y' : S.W.M.F => twoNodeIdentitiesOfConsistency.indep_box_dist_sq_and_gram (x := x) (x' := x') (y := y) (y' := y') iL ((S.T.up_symmetric (j + 1) hj).outputNode _ hNondegLeft) ((S.T.up_symmetric j hj.le).outputNode _ hNondegLeft)
-    (hU.outputNode _ hNondegLeft) ((S.T.up_symmetric (j + 1) hj).eqv.perm_apply_eq_of_fixes_torsion hNondegLeft) ((S.T.up_symmetric j hj.le).eqv.perm_apply_eq_of_fixes_torsion hNondegLeft)
-  have f₀ := (S.T.up_symmetric j hj.le).eqv.perm_apply_eq_of_fixes_torsion secondVolume
-  have fU := hU.eqv.perm_apply_eq_of_fixes_torsion secondVolume
-  have hq : lineNorm η l j ^ 2 = lo η l ^ 2 * ((2 * j + 1) * dyadicScale η) := by
+  have span := fun x x' y y' : S.W.M.F => twoNodeIdentitiesOfConsistency.indep_box_dist_sq_and_gram (x := x) (x' := x') (y := y) (y' := y') iL ((S.T.G_equivariant (j + 1) hj).inFixedPolar _ hNondegLeft) ((S.T.G_equivariant j hj.le).inFixedPolar _ hNondegLeft)
+    (hU.inFixedPolar _ hNondegLeft) ((S.T.G_equivariant (j + 1) hj).eqv.invariant_of_uniform hNondegLeft) ((S.T.G_equivariant j hj.le).eqv.invariant_of_uniform hNondegLeft)
+  have f₀ := (S.T.G_equivariant j hj.le).eqv.invariant_of_uniform secondVolume
+  have fU := hU.eqv.invariant_of_uniform secondVolume
+  have hq : lineNorm η l j ^ 2 = lo η l ^ 2 * ((2 * j + 1) * windowLogWidth η) := by
     rw [lineNorm, mul_pow, Real.sq_sqrt (by positivity)]
   constructor
   · rw [inner_smul_smul, (span _ _ _ _ ⟨1, 0, by simp⟩ ⟨1, 1, by simp⟩ f₀ fU).2, twoNodeIdentitiesOfConsistency.inner_box_of_compatible,

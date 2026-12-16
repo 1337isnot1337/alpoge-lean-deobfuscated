@@ -12,7 +12,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace CoordinateFiltrationRenaming
@@ -44,7 +44,7 @@ theorem coordinate_filtration_renaming : CoordinateFiltrationRenaming := by
   intro p _ _ W _ D S U lam m ι l _ _ ok
   set E := coordForm ι (basisVector l : LevelVector p m)
   set I₀ := initialCoordSet (p ^ (m + 1)) ι l
-  set B := coneSum (Finset.range l) fun k => S.co (indicatorWeight U) lam (m + 1) (coordForm ι (basisVector k : LevelVector p m))
+  set B := coneSum (Finset.range l) fun k => S.co (identityIndicatorWeight U) lam (m + 1) (coordForm ι (basisVector k : LevelVector p m))
   have hCoeffMem := co_mem S ok.pf (nondegenerate_basis (ι := ι) (m := m) l) lam
   have hDependsOnSingleton : DependsOn E ({pairIndex p m ι l} : Finset CoordSlot) :=
       basis_form_dependsOn_of_mem (Finset.mem_singleton_self _)
@@ -67,9 +67,9 @@ theorem coordinate_filtration_renaming : CoordinateFiltrationRenaming := by
   rw [zero_box, zero_box] at swap
   have range : (Finset.range (l + 1)).erase l = Finset.range l := by
     rw [Finset.range_add_one, Finset.erase_insert Finset.notMem_range_self]
-  have eq : S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p m) l) =
-      S.co (indicatorWeight U) lam (m + 1) E ⊞₂ lam • indexElement W {pairIndex p m ι l} := by
-    rw [S.extendedRep_eq ok (d := l + 1) fun k hk => basis_vector_mem_hyp_one_of_lt hk, hyp_inf_low_succ_eq_low, Scheme2.tailPart,
+  have eq : S.extendedRep (identityIndicatorWeight U) lam ι (hyp (1 : LinearGroup p m) l) =
+      S.co (identityIndicatorWeight U) lam (m + 1) E ⊞₂ lam • indexElement W {pairIndex p m ι l} := by
+    rw [S.extendedRep_eq ok (d := l + 1) fun k hk => basis_vector_mem_hyp_one_of_lt hk, hyp_inf_low_succ_eq_low, WindowWeightScheme.tailPart,
       S.sum_co_split_erase ok (Nat.lt_succ_self l), range,
       box_assoc_smul_index_element hFirstSupported ((supported_on_closed_subcone _).1.box _ hInitialSupported _ hSecondSupported), swap, low_box_complement_eq_partition S ok.pf ok.le l,
       ← box_assoc_smul_index_element hInitialSupported ((supported_on_closed_subcone _).1.smul lam _ hPartitionSupported), ← smul_box, indexElement_eq_box_union hSingletonDisjoint, ← union]
@@ -89,17 +89,17 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {D : WeightedSupportSystem W}
 
-structure OrbitLineRealization (S : Scheme2 D) (U : Set ℝ) (lam : ℝ≥0) (m : ℕ) where
+structure OrbitLineRealization (S : WindowWeightScheme D) (U : Set ℝ) (lam : ℝ≥0) (m : ℕ) where
   Ω : FiniteRankModel.{0} (PrimeFieldClosure p)
-  X : TorusOrbits m Ω (logInner p (indicatorWeight U) (indicatorWeight U))
+  X : EquivariantGaussianEmbedding m Ω (logInner p (identityIndicatorWeight U) (identityIndicatorWeight U))
   φ : Ω.toSubmoduleModel.Hom W.M.toSubmoduleModel
   hφ : FiniteRankModel.PreservesDim φ
-  val : ∀ N, isTame N → mapFilt hφ (X.ζ N) = S.extendedRep (indicatorWeight U) lam (Function.Embedding.refl ℕ) N
+  val : ∀ N, isTame N → mapFilt hφ (X.ζ N) = S.extendedRep (identityIndicatorWeight U) lam (Function.Embedding.refl ℕ) N
   Λ : WittOrbitLines X
 
 def positiveIndex (A : Type) [Fintype A] : A ↪ ℕ :=
@@ -114,7 +114,7 @@ def chooseBasisRenaming {A : Type} [Fintype A] (m : ℕ) (Z : A → SampleDomain
   if h : ∃ g : finiteRenamingGroup, ∀ k, rename2 g (coordForm (Function.Embedding.refl ℕ) (basisVector (positiveIndex A k) : LevelVector p m)) =
       Z k then h.choose else 1
 
-def orbitFrameCombination {S : Scheme2 D} {U : Set ℝ} {lam : ℝ≥0} {m : ℕ} (R : OrbitLineRealization S U lam m) :
+def orbitFrameCombination {S : WindowWeightScheme D} {U : Set ℝ} {lam : ℝ≥0} {m : ℕ} (R : OrbitLineRealization S U lam m) :
     WittFrameCombination W (m + 1) :=
   fun {_ _} _ _ Z w a => chooseBasisRenaming m Z • PrimeCoordinates.coneSum Finset.univ fun α =>
       PrimeCoordinates.coneSum Finset.univ fun j : Fin (m + 1) =>
@@ -131,7 +131,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 def OrbitLineRealizationExistence : Prop := (ForAllOddPrimeTorusOrbits fun X => Nonempty (WittOrbitLines X)) →
@@ -162,10 +162,10 @@ def TaggedBasisTransport : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) {A A' 
 def DigitShearCompatibility : Prop := ForAllAdmissibleSchemes fun {p} _ _ {_} _ S U _ m =>
   ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ (m + 1))) a (α γ : σ) (i : ℕ)
     (χ : ZMod (p ^ (m + 1))), α ≠ γ → Uniform2 (fun ω α => E α ω) →
-    (∀ k, level2 (fun j => a (α, j)) (k + i) ≤ level2 (fun j => a (γ, j)) k) →
-    S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1) (Function.update E α fun ω =>
+    (∀ k, tailWeight (fun j => a (α, j)) (k + i) ≤ tailWeight (fun j => a (γ, j)) k) →
+    S.windowGeneratorSum (identityIndicatorWeight U) (m + 1) (Function.update E α fun ω =>
         E α ω + (p : ZMod (p ^ (m + 1))) ^ i * χ * E γ ω) a =
-      S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1) E a
+      S.windowGeneratorSum (identityIndicatorWeight U) (m + 1) E a
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates
 
@@ -178,14 +178,14 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 def OrbitFrameBaseLaw : Prop := TaggedCoordinateRenaming → ForAllAdmissibleSchemes fun {p} _ _ {_} _ S U lam m => ∀ R :
     OrbitLineRealization S U lam m,
   ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ (m + 1))) a,
       Uniform2 (fun ω α => E α ω) →
-    orbitFrameCombination R E 1 a = S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1) E a
+    orbitFrameCombination R E 1 a = S.windowGeneratorSum (identityIndicatorWeight U) (m + 1) E a
 
 def FrameCombinationCongruence : Prop := ForAllAdmissibleSchemes fun {p} _ _ {_} _ S U lam m => ∀ R : OrbitLineRealization S U lam m,
   ∀ {A σ : Type} [Fintype A] [DecidableEq A] [Fintype σ] (Z : A → SampleDomain → ZMod (p ^ (m + 1)))
@@ -220,12 +220,12 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {D : WeightedSupportSystem W}
 
-def transportedCoordGrading {S : Scheme2 D} {U : Set ℝ} {lam : ℝ≥0} {m : ℕ} (R : OrbitLineRealization S U lam m) (h : finiteRenamingGroup)
+def transportedCoordGrading {S : WindowWeightScheme D} {U : Set ℝ} {lam : ℝ≥0} {m : ℕ} (R : OrbitLineRealization S U lam m) (h : finiteRenamingGroup)
     (g : LinearGroup p m) (a : ℕ) :
     GradingRep W.M :=
   GradingRep.map (R.hφ.comp (W.hActDim h)) (GradingRep.map (R.X.act.hom_preserves_rank g) (R.X.coordGrading a))
@@ -235,7 +235,7 @@ def TransportedGradingCancellation : Prop := ForAllAdmissibleSchemes fun {p} _ _
       (l : A),
     Uniform2 (fun ω α => Z α ω) → g.1 (basisVector 0) = basisVector 0 → modularAction g (hyp 1 0) = hyp 1 0 →
     (∀ k, rename2 h (coordForm (Function.Embedding.refl ℕ) (g.1 (basisVector (positiveIndex A k)))) = Z k) →
-    ∀ a, (transportedCoordGrading R h g (positiveIndex A l)).CancelsOnSteps (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1) Z a)
+    ∀ a, (transportedCoordGrading R h g (positiveIndex A l)).CancelsOnSteps (S.windowGeneratorSum (identityIndicatorWeight U) (m + 1) Z a)
 
 def TransportedColumnApproximation : Prop := TaggedCoordinateRenaming → RealizedLineRenamingCompatibility → ForAllAdmissibleSchemes fun {p} _ _ {_} _ S U lam m => ∀ R :
     OrbitLineRealization S U lam m,
@@ -254,19 +254,19 @@ def CommonCompatibleColumnExtension : Prop := TaggedCoordinateRenaming → Reali
       (Z Z' : A → SampleDomain → ZMod (p ^ (m + 1))),
     Uniform2 (fun ω α => Z α ω) → Uniform2 (fun ω α => Z' α ω) → ∃ V : B → SampleDomain → ZMod (p ^ (m + 1)),
       Uniform2 (fun ω α => Sum.elim Z V α ω) ∧ Uniform2 (fun ω α => Sum.elim Z' V α ω) ∧
-      ∀ b, ∃ N, ColumnTorusCompatibility (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) (orbitFrameCombination R) (Sum.elim Z V) (.inr b) N ∧
-        ColumnTorusCompatibility (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) (orbitFrameCombination R) (Sum.elim Z' V) (.inr b) N
+      ∀ b, ∃ N, ColumnTorusCompatibility (S.windowGeneratorSum (identityIndicatorWeight U) (m + 1)) (orbitFrameCombination R) (Sum.elim Z V) (.inr b) N ∧
+        ColumnTorusCompatibility (S.windowGeneratorSum (identityIndicatorWeight U) (m + 1)) (orbitFrameCombination R) (Sum.elim Z' V) (.inr b) N
 
 def UpdatedCoordinateGradingExistence : Prop := TaggedCoordinateRenaming → RealizedLineRenamingCompatibility → TransportedGradingCancellation → TransportedColumnApproximation → CoordinateFiltrationRenaming →
     ColumnTorusRenaming →
   ForAllAdmissibleSchemes fun {p} _ _ {_} _ S U lam m => ∀ R : OrbitLineRealization S U lam m,
   ∀ (ι : ℕ ↪ ℕ) {A : Type} [Fintype A] [DecidableEq A] (i : A ↪ ℕ) (l : A)
       (c : A → ZMod (p ^ (m + 1))), c l = 1 →
-    ∃ N, ColumnTorusCompatibility (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) (orbitFrameCombination R)
+    ∃ N, ColumnTorusCompatibility (S.windowGeneratorSum (identityIndicatorWeight U) (m + 1)) (orbitFrameCombination R)
         (Function.update (fun k => coordForm ι (basisVector (i k) : LevelVector p m)) l
             (coordForm ι (∑ k, c k • basisVector (i k) : LevelVector p m))) l N ∧
-      N.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (∑ k, c k • basisVector (i k) : LevelVector p m)) ∧
-      N.down2 = S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p m) (i l))
+      N.up = S.extendedRep (identityIndicatorWeight U) lam ι (spanSingleton (∑ k, c k • basisVector (i k) : LevelVector p m)) ∧
+      N.down2 = S.extendedRep (identityIndicatorWeight U) lam ι (hyp (1 : LinearGroup p m) (i l))
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates
 
@@ -279,7 +279,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 theorem frame_gradings_of_orbit_line_laws (data : OrbitLineRealizationExistence) (hColumnData : TaggedCoordinateRenaming) (move : RealizedLineRenamingReduction)
@@ -328,7 +328,7 @@ open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.CoordinateModel
 theorem realization_of_orbit_lines : OrbitLineRealizationExistence := by
   intro hL p _ _ W _ D S U lam m hU hI ok
   obtain ⟨Ω, X, φ, hφ, hX⟩ := S.exists_equivariant_realization hU hI ok m (Function.Embedding.refl ℕ)
-  have hp : p ≠ 2 := by have := S.hScaledBound8; omega
+  have hp : p ≠ 2 := by have := S.seven_le_prime; omega
   obtain ⟨Λ⟩ := hL p m Ω _ X hp
   exact ⟨{ Ω := Ω, X := X, φ := φ, hφ := hφ, val := hX, Λ := Λ }⟩
 
@@ -341,7 +341,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 namespace RealizedLineRenamingReduction
@@ -374,7 +374,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 private theorem tagged_identity_row_eq_lift {p : ℕ} [Fact p.Prime] (m : ℕ) {σ : Type} [Fintype σ] [DecidableEq σ]
@@ -391,20 +391,20 @@ private theorem tagged_basisVector_apply_zero {p : ℕ} [Fact p.Prime] (m : ℕ)
 
 private theorem tagged_basisVector_primitive {p : ℕ} [Fact p.Prime] (m : ℕ) {σ : Type} [Fintype σ] (α : σ) :
     IsPrimitive2 (basisVector (positiveIndex σ α) : LevelVector p m) :=
-  basis_image_of_coord_eq_one (l := positiveIndex σ α) (by simp)
+  isPrimitive2_of_coord_eq_one (l := positiveIndex σ α) (by simp)
 
 private theorem smul_extended_rep_linear_combo2 {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} [W.IsDense]
-    (S : Scheme2 D)
-    {U : Set ℝ} {lam : ℝ≥0} (ok : withinBounds p (indicatorWeight U) lam) {m : ℕ} (g : finiteRenamingGroup) {a : LevelVector p m}
+    (S : WindowWeightScheme D)
+    {U : Set ℝ} {lam : ℝ≥0} (ok : withinBounds p (identityIndicatorWeight U) lam) {m : ℕ} (g : finiteRenamingGroup) {a : LevelVector p m}
     (ha : IsPrimitive2 a) {i : ℕ}
     (hi : i ≤ m + 1) :
-    g • S.extendedRep (indicatorWeight U) lam (Function.Embedding.refl ℕ) (linearCombo a i) =
-      S.G (indicatorWeight U) (m + 1) i (rename2 g (coordForm (Function.Embedding.refl ℕ) a)) := by
+    g • S.extendedRep (identityIndicatorWeight U) lam (Function.Embedding.refl ℕ) (cyclicSubmodule a i) =
+      S.G (identityIndicatorWeight U) (m + 1) i (rename2 g (coordForm (Function.Embedding.refl ℕ) a)) := by
   rw [S.extendedRep_of_fg (linePoint_fg a i), S.finiteBlockFiltration_linePoint ok.pf ha hi, (S.up_symmetric ok.pf hi).eqv g _ (nondegenerate_of_primitive ha)]
 
 theorem orbit_frame_base_of_renaming : OrbitFrameBaseLaw := by
   intro hC p _ _ W _ D S U lam m _ _ ok R σ _ _ E a hE
-  unfold orbitFrameCombination Scheme2.trivial_of_quartic_vanish
+  unfold orbitFrameCombination WindowWeightScheme.windowGeneratorSum
   rw [PrimeCoordinates.smul_finset_box_sum]
   refine PrimeCoordinates.finsetBoxSum_congr fun α _ => ?_
   rw [PrimeCoordinates.smul_finset_box_sum]

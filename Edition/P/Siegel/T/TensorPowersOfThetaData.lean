@@ -61,7 +61,7 @@ theorem AffineTransportCondition.pull {ρ' : Type} [Fintype ρ'] (l : AffineTran
   simpa only [← mulVec_mulVec] using l N K a b _ (smul_mulVec_mem_lattice2 μ hm)
 
 def column {ι ρ R : Type} (y : ι × ρ → R) (j : ρ) (i : ι) : R := y (i, j)
-def e721402 {ι R : Type} [Zero R] (j : ρ) (x : ι → R) (p : ι × ρ) : R := if p.2 = j then x p.1 else 0
+def singleColumn {ι R : Type} [Zero R] (j : ρ) (x : ι → R) (p : ι × ρ) : R := if p.2 = j then x p.1 else 0
 def blockDiag {ι R : Type} [Zero R] (ρ : Type) [DecidableEq ρ] (X : Matrix ι ι R) : Matrix (ι × ρ) (ι × ρ) R :=
   blockDiagonal fun _ => X
 def scale2 {ι : Type} (ρ : Type) [Fintype ρ] (Θ : (ι → ℂ) → ℂ) (y : ι × ρ → ℂ) : ℂ := ∏ j, Θ (column y j)
@@ -89,9 +89,9 @@ theorem ex_sum5 {α : Type} (t : Finset α) (f : α → ℂ) : ex (∑ j ∈ t, 
 theorem translate_tensorPow (f : (ι → ℂ) → ℂ) (x y : ι × ρ → ℂ) : L (blockDiag ρ Ω) x (scale2 ρ f) y = ∏ j, L Ω (column x j) f (column y j) := by
   simp only [translate_apply, Finset.prod_mul_distrib, ← ex_sum5, pairing_blockDiag_eq_sum, ← Finset.sum_div, Finset.sum_neg_distrib]; rfl
 omit [Fintype ρ] in
-theorem column_single {ι R : Type} [Zero R] (j j' : ρ) (x : ι → R) : column (e721402 j x) j' = if j' = j then x else 0 := by
-  ext i; simp only [column, e721402]; split_ifs <;> rfl
-theorem pairing_single_column (j : ρ) (x : ι → ℂ) (y : ι × ρ → ℂ) : logDeriv2 (blockDiag ρ Ω) (e721402 j x) y = logDeriv2 Ω x (column y j) := by
+theorem column_single {ι R : Type} [Zero R] (j j' : ρ) (x : ι → R) : column (singleColumn j x) j' = if j' = j then x else 0 := by
+  ext i; simp only [column, singleColumn]; split_ifs <;> rfl
+theorem pairing_single_column (j : ρ) (x : ι → ℂ) (y : ι × ρ → ℂ) : logDeriv2 (blockDiag ρ Ω) (singleColumn j x) y = logDeriv2 Ω x (column y j) := by
   rw [pairing_blockDiag_eq_sum, Finset.sum_eq_single j (fun b _ h => by rw [column_single, if_neg h, form_zero_left]) (by simp), column_single, if_pos rfl]
 theorem smul_mem_lattice_iff_columns {ι ρ : Type} {c : ℂ} {y : ι × ρ → ℂ} : c • y ∈ integerLattice4 (ι × ρ) ↔ ∀ j, c • column y j ∈ integerLattice4 ι := by
   refine ⟨fun ⟨m, h⟩ j => ⟨column m j, funext fun i => congrFun h (i, j)⟩, fun h => ?_⟩
@@ -119,20 +119,20 @@ theorem ActionCompatibilityData.pow (D : ActionCompatibilityData Ω χ J Θ) : A
     exact Finset.prod_congr rfl fun j _ => D.holomorphic.2 (column v j) (by rw [← column_blockDiag_mulVec, ← realToComplex_blockDiag, hWitness]; rfl) _
   · rw [translate_tensorPow, Pi.smul_apply, scale2, smul_eq_mul, ← Finset.prod_mul_distrib]
     exact Finset.prod_congr rfl fun j _ => congrFun (D.law (column m j)) _
-  · have hAdditive : ∀ (j : ρ) (x z : ι → ℂ), e721402 j (x + z) = e721402 j x + e721402 j z := fun j x z => by
-      ext p; simp only [e721402, Pi.add_apply]; split_ifs <;> simp
-    have h1 : ∀ (j : ρ) (w : ι × ρ → ℂ), column w j = 0 → ∃ c : ℂ, (fun z => f (e721402 j z + w)) = c • Θ := fun j w hw => by
-      have e : ∀ z, column (e721402 j z + w) j = z := fun z => by
-        ext i; simpa [column, e721402] using congrFun hw i
-      refine D.uniq _ ⟨hf.1.comp ⟨⟨e721402 j, hAdditive j⟩, fun c x => by ext p; simp [e721402]⟩ w, fun v hWitness z => ?_⟩
+  · have hAdditive : ∀ (j : ρ) (x z : ι → ℂ), singleColumn j (x + z) = singleColumn j x + singleColumn j z := fun j x z => by
+      ext p; simp only [singleColumn, Pi.add_apply]; split_ifs <;> simp
+    have h1 : ∀ (j : ρ) (w : ι × ρ → ℂ), column w j = 0 → ∃ c : ℂ, (fun z => f (singleColumn j z + w)) = c • Θ := fun j w hw => by
+      have e : ∀ z, column (singleColumn j z + w) j = z := fun z => by
+        ext i; simpa [column, singleColumn] using congrFun hw i
+      refine D.uniq _ ⟨hf.1.comp ⟨⟨singleColumn j, hAdditive j⟩, fun c x => by ext p; simp [singleColumn]⟩ w, fun v hWitness z => ?_⟩
         fun m => translate_eq_smul_iff.2 fun z => ?_
-      · have := hf.2 (e721402 j v) (by
+      · have := hf.2 (singleColumn j v) (by
           ext ⟨i, j'⟩
-          refine congrFun (?_ : column (local_rules (blockDiag ρ J) *ᵥ e721402 j v) j' = I • column (e721402 j v) j') i
-          rw [realToComplex_blockDiag, column_blockDiag_mulVec, column_single]; split_ifs <;> simp [hWitness]) (e721402 j z + w)
+          refine congrFun (?_ : column (local_rules (blockDiag ρ J) *ᵥ singleColumn j v) j' = I • column (singleColumn j v) j') i
+          rw [realToComplex_blockDiag, column_blockDiag_mulVec, column_single]; split_ifs <;> simp [hWitness]) (singleColumn j z + w)
         rwa [pairing_single_column, e, add_right_comm, ← hAdditive] at this
-      · have := translate_eq_smul_iff.1 (hl (e721402 j m)) (e721402 j z + w)
-        rwa [show matrixCentralizer (e721402 j m) = e721402 j (matrixCentralizer m) by ext p; simp [e721402, intVecToComplex_apply], pairing_single_column, e, add_right_comm, ← hAdditive,
+      · have := translate_eq_smul_iff.1 (hl (singleColumn j m)) (singleColumn j z + w)
+        rwa [show matrixCentralizer (singleColumn j m) = singleColumn j (matrixCentralizer m) by ext p; simp [singleColumn, intVecToComplex_apply], pairing_single_column, e, add_right_comm, ← hAdditive,
           Finset.prod_eq_single j (fun b _ h => by rw [column_single, if_neg h, D.char_zero_eq_one]) (by simp), column_single, if_pos rfl] at this
     have h2 : ∀ (y : ι × ρ → ℂ) (t : Finset ρ), f y * Θ y₀ ^ t.card =
         (f fun p => if p.2 ∈ t then y₀ p.1 else y p) * ∏ j ∈ t, Θ (column y j) := fun y t => by
@@ -141,9 +141,9 @@ theorem ActionCompatibilityData.pow (D : ActionCompatibilityData Ω χ J Θ) : A
       | insert j t h ih =>
         obtain ⟨c, hc⟩ := h1 j (fun p => if p.2 = j then 0 else if p.2 ∈ t then y₀ p.1 else y p) (by ext; simp [column])
         have a1 : (f fun p => if p.2 ∈ t then y₀ p.1 else y p) = c * Θ (column y j) :=
-          Eq.trans (congrArg f (by ext ⟨i, j'⟩; by_cases e : j' = j <;> simp [e721402, column, e, h])) (congrFun hc _)
+          Eq.trans (congrArg f (by ext ⟨i, j'⟩; by_cases e : j' = j <;> simp [singleColumn, column, e, h])) (congrFun hc _)
         have a2 : (f fun p => if p.2 ∈ insert j t then y₀ p.1 else y p) = c * Θ y₀ :=
-          Eq.trans (congrArg f (by ext ⟨i, j'⟩; by_cases e : j' = j <;> simp [e721402, e])) (congrFun hc _)
+          Eq.trans (congrArg f (by ext ⟨i, j'⟩; by_cases e : j' = j <;> simp [singleColumn, e])) (congrFun hc _)
         rw [Finset.card_insert_of_notMem h, Finset.prod_insert h, pow_succ, ← mul_assoc, ih, a1, a2]; ring
     refine ⟨(f fun p => y₀ p.1) / Θ y₀ ^ Fintype.card ρ, funext fun y => ?_⟩
     rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff (pow_ne_zero _ hy)]

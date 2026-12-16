@@ -497,7 +497,7 @@ theorem curve_product_form_bounds : CurveProductFormBounds := by
     field_simp
   let m : ImportedTopFormModel K F g :=
     { ring := R
-      toAlgebra2 := by
+      ringFinitelyGenerated := by
         refine Subalgebra.fg_def.mpr ⟨Set.range x ∪ Set.range y ∪ {((∏ i, (2 * y i + x i)) ^ 2)⁻¹},
           ((Set.finite_range x).union (Set.finite_range y)).union (Set.finite_singleton _), ?_⟩
         apply le_antisymm

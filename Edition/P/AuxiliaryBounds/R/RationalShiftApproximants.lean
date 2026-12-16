@@ -39,7 +39,7 @@ open RationalShiftApprox
 
 theorem Setup2.exists_rat_shift_approx (w : Setup2 L) {ω : PrimeWeights2} {S G : ℝ} (hreg : w.GrowthScale ω S G) {k : ℕ}
     (hk : (k : ℝ) ≤ G) {σ : ℝ} (hσ : 1 ≤ σ) (hSigmaLe3 : σ ≤ S) (π π' : Fin k → PartitionPath CoordSlot)
-    (hπ : ∀ v, (π v).IsAdapted2 ∧ (π' v).IsAdapted2) (hn : ∀ v, norm2 (w.W.F (π v)) ≤ σ ∧ norm2 (w.W.F (π' v)) ≤ σ)
+    (hπ : ∀ v, (π v).IsFinitelyAdapted ∧ (π' v).IsFinitelyAdapted) (hn : ∀ v, norm2 (w.W.F (π v)) ≤ σ ∧ norm2 (w.W.F (π' v)) ≤ σ)
     {u : w.W.M.F} {R B : ℝ} (hu : w.IsRat u R B) (hR : R ≤ S ^ 3) (hB : B ≤ G) :
     ∃ y : Fin k → w.W.M.F,
       (∀ v, w.IsRat (y v) (R + (40 * σ * (1 + Real.log (σ * G ^ 2)) + 4))

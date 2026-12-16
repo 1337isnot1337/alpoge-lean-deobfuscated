@@ -1,7 +1,7 @@
 /- Reading edition
-Develops bounded expansions approximating θ·S by few height-restricted integral tensors.
-Shows they transfer along pullbacks and sum decompositions, imply asymptotic restriction,
-and arise for large tensor products with explicit growth estimates.
+Transfers bounded expansions by pullback and finite sums. For integral T on a nonempty set of
+sites, suitable expansions of tensor powers imply asymptotic restriction. Bounds for every tensor
+valuation yield decompositions with height and entry bounds for two nonzero integral targets.
 -/
 
 module
@@ -24,7 +24,7 @@ theorem boundedExpansion_of_pullback (h : BoundedExpansion θ acc J H S' T) (g :
     BoundedExpansion θ acc J H S T := by
   obtain ⟨ι, _, R, c, Z, hIndexJ, hR, hx⟩ := h
   refine ⟨ι, inferInstance, fun i x => R i fun v => g v (x v), c, fun x => Z fun v => g v (x v), hIndexJ,
-    fun i => ⟨(IntRestricts.sub' g fun _ => rfl).intRestricts_trans (hR i).1, fun x => (hR i).2 _⟩, fun x => ?_⟩
+    fun i => ⟨(IntRestricts.sub' g fun _ => rfl).trans_height_restriction (hR i).1, fun x => (hR i).2 _⟩, fun x => ?_⟩
   rw [hg]
   exact hx _
 
@@ -53,7 +53,7 @@ theorem boundedExpansion_of_sum_decomp {κ : Type} (s : Finset κ) (P : κ → (
 
 theorem asympRestricts_of_bounded_expansion [Nonempty V] (hT : Integral T)
     (h : ∀ η : ℝ, 0 < η → ∀ C : ℝ, 1 ≤ C → ∀ᶠ n : ℕ in atTop, ∀ θ : ℝ,
-      BoundedExpansion θ (Real.exp (-C * n)) (Real.exp (η * n)) (Real.exp (Real.exp (η * n))) (scale2 n S) (scale2 n T)) :
+      BoundedExpansion θ (Real.exp (-C * n)) (Real.exp (η * n)) (Real.exp (Real.exp (η * n))) (tensorPow n S) (tensorPow n T)) :
     AsympRestricts GrowthClass.allFunctions S T := by
   refine AsympRestricts.of_double_exp_approx hT fun η hη => ?_
   choose n₀ hn₀ using fun (C : ℝ) (hC : 1 ≤ C) => eventually_atTop.1 (h η hη C hC)
@@ -69,7 +69,7 @@ theorem eventually_bigTensor_heightSumDecomp {Λ : Type} [Fintype Λ] [Decidable
     (h : ∀ i (F : TensorValuation Λ), F.val (mkLabeled (B i) id) ≤ a i * F.val (mkLabeled T₁ id) + c i * F.val (mkLabeled T₂ id)) :
     ∃ r : ℝ, ∀ᶠ j : ℕ in atTop, ∀ (ω : Fin j → ι) (α β : ℕ), ∑ i, a (ω i) + j ≤ α → ∑ i, c (ω i) + j ≤ β →
       heightSumDecomp (Real.exp j) (Real.exp (r * (j + α + β))) (bigTensor (X := fun _ => W) fun i => B (ω i))
-        (tensor2 (scale2 α T₁) (scale2 β T₂)) := by
+        (tensor2 (tensorPow α T₁) (tensorPow β T₂)) := by
   have round : ∀ (e : ι → ℝ), (∀ i, 0 ≤ e i) → ∀ {j : ℕ} (ω : Fin j → ι) (γ : ℕ), ∑ i, e (ω i) + j ≤ γ →
       ∑ i, ⌈e (ω i)⌉₊ ≤ γ := by
     intro e he j ω γ hγ

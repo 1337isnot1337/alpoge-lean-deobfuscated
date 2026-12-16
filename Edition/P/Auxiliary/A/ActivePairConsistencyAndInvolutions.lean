@@ -1,7 +1,7 @@
 /- Reading edition
-Defines consistency for active entries paired by matching keys and opposite bits,
-constructs a pairing involution, and factors consistency indicators and constrained sums
-over independent groups.
+Defines pair and key-value consistency and HasSparseInjectiveRouting. Builds pairing
+involutions, transfers consistency to compatible restrictions, factors pair indicators
+via disjoint-key embeddings, and factors products and invariant sums over orbits.
 -/
 
 module
@@ -30,7 +30,7 @@ def hasOppositePairs (c : J → Bool ⊕ CodeBit → F) : Prop := ∀ i, c i (.i
 def pairConsistencyIndicator (x : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F) : LaurentPoly :=
     indicator2 (hasOppositePairs (fun j k => x (j, .inl k)) ∧
   ∀ i j, sameActiveKey (fun j k => x (j, .inl k)) i j → ∀ k, x (i, .inr k) = x (j, .inr k))
-def Deduction2 (x : J × (CodeBit ⊕ Kv) → F) : LaurentPoly :=
+def keyValueConsistencyIndicator (x : J × (CodeBit ⊕ Kv) → F) : LaurentPoly :=
   indicator2 (∀ i j, (∀ k, x (i, .inl k) = x (j, .inl k)) → ∀ k, x (i, .inr k) = x (j, .inr k))
 end
 def HasSparseInjectiveRouting : Prop := ∃ c, ∀ (J Kv : Type) [Fintype J] [Fintype Kv] (i a k : ℕ), card J ≤ 2 ^ i * a → a ≤ 2 ^ k →
@@ -44,7 +44,7 @@ variable {J J' T T' V : Type}
 
 def isPairingInvolution (c : J → Bool ⊕ T → F) (π : J → J) : Prop := ∀ i, π (π i) = i ∧ (c i (.inl true) ≠ 1 → π i = i) ∧
   (c i (.inl true) = 1 → c i (.inl false) ≠ c (π i) (.inl false) ∧ ∀ k, sameActiveKey c i k ↔ k = i ∨ k = π i)
-lemma inv2 (c : J → Bool ⊕ T → F) : ∃ π, hasOppositePairs c → isPairingInvolution c π := by
+lemma exists_isPairingInvolution (c : J → Bool ⊕ T → F) : ∃ π, hasOppositePairs c → isPairingInvolution c π := by
   by_cases h : hasOppositePairs c
   swap; · exact ⟨id, (absurd · h)⟩
   choose π a b e using h
@@ -56,7 +56,7 @@ lemma inv2 (c : J → Bool ⊕ T → F) : ∃ π, hasOppositePairs c → isPairi
   refine ⟨((e _ m.2.1 i ⟨m.2.1, h, fun k => (m.2.2 k).symm⟩).resolve_left fun o => b i h (by rw [← o])).symm,
     (absurd h ·), fun _ => ⟨b i h, fun k => ⟨e i h k, ?_⟩⟩⟩
   rintro (rfl | rfl); exacts [⟨h, h, fun _ => rfl⟩, m]
-lemma isPairingInvolution.sub2 {c : J → Bool ⊕ T → F} {π} (h : isPairingInvolution c π) (c' : J → Bool ⊕ T' → F)
+lemma isPairingInvolution.restrict_consistency {c : J → Bool ⊕ T → F} {π} (h : isPairingInvolution c π) (c' : J → Bool ⊕ T' → F)
     (a : ∀ i, c' i (.inl true) = 1 → c i (.inl true) = 1 ∧ c' (π i) (.inl true) = 1)
     (b : ∀ i, c' i (.inl false) = c i (.inl false))
     (t : ∀ i j, (∀ k, c' i (.inr k) = c' j (.inr k)) ↔ ∀ k, c i (.inr k) = c j (.inr k)) : hasOppositePairs c' ∧ ∀ x : J → V → F,
@@ -107,7 +107,7 @@ include h
   rw [← prod_subtype (univ.filter R) (by simp) fun j => g j * if π j = j then 1 else g (π j), prod_mul_distrib,
     ← prod_filter_mul_prod_filter_not univ R, prod_ite, prod_const_one, one_mul]
   exact congrArg _ (prod_nbij' π π (by simp; grind) (by simp; grind) (by grind) (by grind) (by grind))
-lemma branchSelector [Fintype V] (f : J → V → LaurentPoly) : ∑ u : J → V, indicator2 (∀ j, u j = u (π j)) * ∏ j, f j (u j) =
+lemma sum_invariant_prod_pair [Fintype V] (f : J → V → LaurentPoly) : ∑ u : J → V, indicator2 (∀ j, u j = u (π j)) * ∏ j, f j (u j) =
     ∏ j : {j // R j}, ∑ v, f j v * if π j = j then 1 else f (π j) v := by
   rw [← sum_prod_pi]
   refine (sum_of_injOn (fun (v : {j // R j} → V) j => if c : R j then v ⟨j, c⟩ else v ⟨π j, by grind⟩)

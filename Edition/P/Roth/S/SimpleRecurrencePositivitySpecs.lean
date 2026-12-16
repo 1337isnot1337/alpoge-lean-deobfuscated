@@ -129,7 +129,7 @@ def DominantSumNegativityWindowReduction : Prop :=
 
 def ThresholdAndFiniteComputableSpec : Prop :=
   ∀ (A : ℕ × ℕ × ℕ × ℕ → ℕ) (C : ℕ × ℕ → ℕ), Computable A → Computable C →
-    Computable₂ (zeroIndexBound (fun n e d t => A (n, e, d, t)) (fun n d => C (n, d))) ∧
-      Computable₂ (totalZeroBound (fun n e d t => A (n, e, d, t)) (fun n d => C (n, d)))
+    Computable₂ (eventualNonnegativityBound (fun n e d t => A (n, e, d, t)) (fun n d => C (n, d))) ∧
+      Computable₂ (finiteNonnegativityTestBound (fun n e d t => A (n, e, d, t)) (fun n d => C (n, d)))
 
 end ArithmeticCore.Roth2.Subspace2

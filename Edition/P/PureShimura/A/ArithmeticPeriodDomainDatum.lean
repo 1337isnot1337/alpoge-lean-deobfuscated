@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2
 open Matrix Complex MvPolynomial
-open Siegel2 (Orthogonal2 FrobeniusData HasTranscendenceDegreeAtMost partitionEntropy ex)
+open Siegel2 (Orthogonal2 EventuallyOnPositiveMultiples HasTranscendenceDegreeAtMost partitionEntropy ex)
 
 abbrev Vec2 (n : ℕ) (R : Type) := Fin n → R
 abbrev SquareMatrix (n : ℕ) (R : Type) := Matrix (Fin n) (Fin n) R

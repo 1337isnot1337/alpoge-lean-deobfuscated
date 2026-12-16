@@ -39,13 +39,13 @@ def WittSuccessorCoeffFormula : Prop := ∀ (Λ S σ : Type) [CommRing Λ] [Comm
   (c : Λ →+* WittVector p S) (a : σ → WittVector p S) (P : MvPolynomial σ Λ) (j : ℕ),
   (eval₂ c a P).coeff (j + 1) = ∑ i, (eval₂ c a (pderiv i P)).coeff 0 ^ p ^ (j + 1) * (a i).coeff
       (j + 1) +
-    (eval₂ c (fun i => EquivariantBasisChanges.translateWitt j (a i)) P).coeff (j + 1)
+    (eval₂ c (fun i => FilteredWittAux.truncWitt j (a i)) P).coeff (j + 1)
 
 def WittCoeffFormulaOfTaylorEstimate : Prop := FilteredTaylorEstimate → WittSuccessorCoeffFormula p
 
 def PowerSubstitutionPreservesFiltration : Prop := ∀ (s m : ℕ) (R : Type) [CommRing R] [Algebra K R] (e : Fin s → ℤ)
     (i₀ : Fin s) (Q : ChartPolynomial R s m),
-  (∀ N, WeightedDegeneration (chartVariableWeight p) N Q → WeightedDegeneration (chartVariableWeight p) N (wittPowerSubstitution p R m e i₀ Q)) ∧
+  (∀ N, WeightedDegreeAtMost (chartVariableWeight p) N Q → WeightedDegreeAtMost (chartVariableWeight p) N (wittPowerSubstitution p R m e i₀ Q)) ∧
   (∀ V : Submodule K R, (∀ b, Q.coeff b ∈ V) → ∀ b, (wittPowerSubstitution p R m e i₀ Q).coeff b ∈ V) ∧
   ∀ (A : Type) [CommRing A] (f : R →+* A) (v' : Fin s × Fin m → A),
       eval₂ f v' (wittPowerSubstitution p R m e i₀ Q) =

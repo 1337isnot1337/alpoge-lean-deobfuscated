@@ -1,7 +1,7 @@
 /- Reading edition
-Develops the half-perimeter of planar sets via support function integrals, proving
-monotonicity, convex hull and Minkowski additivity, scaling, explicit segment, triangle
-and trapezoid formulas, and perturbation estimates for point configurations.
+Proves monotonicity, convex hull invariance, Minkowski additivity, nonnegative
+scaling, and segment, triangle, and trapezoid formulas for the planar half-perimeter.
+Also derives finite approximation, base-addition, lift, and flat reflection results.
 -/
 
 module
@@ -37,10 +37,10 @@ theorem halfPerimeter_singleton (p : EuclideanPlane) : halfSupportIntegral2 {p} 
 
 private theorem halfPerimeter_empty : halfSupportIntegral2 ∅ = 0 := by simp [halfSupportIntegral2, PlanarSupport.support_empty]
 
-private theorem halfPerimeter_mono_of_nonempty (h : K ⊆ K') (hNonzero : K.Nonempty) (hK' : Bornology.IsBounded K') :
+private theorem halfPerimeter_mono_of_nonempty (h : K ⊆ K') (hKNonempty : K.Nonempty) (hK' : Bornology.IsBounded K') :
     halfSupportIntegral2 K ≤ halfSupportIntegral2 K' := by
   simpa using PlanarSupport.half_support_le_of_projection_error (hK'.subset h) hK' 0 0 fun θ => by
-    simpa [PlanarSupport.directional_projection_zero] using PlanarSupport.support_mono2 h hNonzero hK' θ
+    simpa [PlanarSupport.directional_projection_zero] using PlanarSupport.support_mono2 h hKNonempty hK' θ
 
 theorem halfPerimeter_nonneg (hK : Bornology.IsBounded K) : 0 ≤ halfSupportIntegral2 K := by
   rcases K.eq_empty_or_nonempty with rfl | ⟨p, hp⟩
@@ -48,9 +48,9 @@ theorem halfPerimeter_nonneg (hK : Bornology.IsBounded K) : 0 ≤ halfSupportInt
   · exact halfPerimeter_singleton p ▸ halfPerimeter_mono_of_nonempty (Set.singleton_subset_iff.2 hp) (Set.singleton_nonempty p) hK
 
 theorem halfPerimeter_mono (h : K ⊆ K') (hK' : Bornology.IsBounded K') : halfSupportIntegral2 K ≤ halfSupportIntegral2 K' := by
-  rcases K.eq_empty_or_nonempty with rfl | hNonzero
+  rcases K.eq_empty_or_nonempty with rfl | hKNonempty
   · exact halfPerimeter_empty ▸ halfPerimeter_nonneg hK'
-  · exact halfPerimeter_mono_of_nonempty h hNonzero hK'
+  · exact halfPerimeter_mono_of_nonempty h hKNonempty hK'
 
 theorem halfPerimeter_convexHull (hK : Bornology.IsBounded K) : halfSupportIntegral2 (convexHull ℝ K) = halfSupportIntegral2 K := by
   rw [halfSupportIntegral2, halfSupportIntegral2, PlanarSupport.support_convex_hull hK]
@@ -82,18 +82,18 @@ theorem halfPerimeter_smul (hK : Bornology.IsBounded K) {t : ℝ} (ht : 0 ≤ t)
 
 theorem halfPerimeter_le_of_near (hK' : Bornology.IsBounded K') {δ : ℝ} (hδ : 0 ≤ δ) (h : ∀ p ∈ K, ∃ q ∈ K', dist p q ≤ δ) :
     halfSupportIntegral2 K ≤ halfSupportIntegral2 K' + Real.pi * δ := by
-  rcases K.eq_empty_or_nonempty with rfl | hNonzero
+  rcases K.eq_empty_or_nonempty with rfl | hKNonempty
   · exact halfPerimeter_empty ▸ add_nonneg (halfPerimeter_nonneg hK') (mul_nonneg Real.pi_pos.le hδ)
   have hK : Bornology.IsBounded K := (hK'.cthickening (δ := δ)).subset fun p hp =>
     let ⟨q, hq, hpq⟩ := h p hp
     Metric.mem_cthickening_of_dist_le p q δ K' hq hpq
   refine PlanarSupport.half_support_le_of_projection_error hK hK' 0 δ fun θ =>
-      PlanarSupport.support_le_of_projection_le hNonzero fun p hp => ?_
+      PlanarSupport.support_le_of_projection_le hKNonempty fun p hp => ?_
   obtain ⟨q, hq, hpq⟩ := h p hp
   rw [PlanarSupport.directional_projection_zero]
   linarith [PlanarSupport.projection_le_add_dist θ p q, PlanarSupport.projection_le_support hK' hq θ]
 
-theorem exists_finite_approx2 (hK : Bornology.IsBounded K) (hNonzero : K.Nonempty) {ε : ℝ} (hε : 0 < ε) :
+theorem exists_finite_approx2 (hK : Bornology.IsBounded K) (hKNonempty : K.Nonempty) {ε : ℝ} (hε : 0 < ε) :
     ∃ S : Finset EuclideanPlane, S.Nonempty ∧ (S : Set EuclideanPlane) ⊆ K ∧ halfSupportIntegral2 K - ε ≤ halfSupportIntegral2 S := by
   have hTotallyBounded : TotallyBounded K := hK.isCompact_closure.totallyBounded.subset subset_closure
   have hδ : 0 < ε / Real.pi := div_pos hε Real.pi_pos
@@ -102,7 +102,7 @@ theorem exists_finite_approx2 (hK : Bornology.IsBounded K) (hNonzero : K.Nonempt
     obtain ⟨q, hq, hpq⟩ := Set.mem_iUnion₂.1 (hcover hp)
     exact ⟨q, hq, (Metric.mem_ball.1 hpq).le⟩
   lift S to Finset EuclideanPlane using hfin
-  obtain ⟨p, hp⟩ := hNonzero
+  obtain ⟨p, hp⟩ := hKNonempty
   obtain ⟨q, hq, -⟩ := hNetCover p hp
   refine ⟨S, ⟨q, hq⟩, hSK, ?_⟩
   have h := halfPerimeter_le_of_near S.finite_toSet.isBounded hδ.le hNetCover
@@ -237,7 +237,7 @@ theorem halfSupport_add_base (k : V → EuclideanPlane) {a a' d : ℝ} (h : ∀ 
     rw [upperHalfSupportIntegral, upperHalfSupportIntegral, PlanarSupport.interval_integral_congr_on_Icc hπ.le fun θ hθ =>
         PlanarSupport.support_add_base_sin_nonneg k (fun i => (h i).2.2) ha ha'
       (Real.sin_nonneg_of_mem_Icc hθ)]
-  have affine_height_le_projection_add_const : lowerHalfSupportIntegral (Sum.elim k ![!₂[a, -d], !₂[a', -d]]) = d + (a' - a) / 2 := by
+  have hLowerIntegralEq : lowerHalfSupportIntegral (Sum.elim k ![!₂[a, -d], !₂[a', -d]]) = d + (a' - a) / 2 := by
     have hSinNonpos : ∀ θ ∈ Set.Icc Real.pi (Real.pi + Real.pi), Real.sin θ ≤ 0 := fun θ hθ => by
       have := Real.sin_nonneg_of_nonneg_of_le_pi (x := θ - Real.pi) (by linarith [hθ.1]) (by linarith [hθ.2])
       rwa [Real.sin_sub_pi, neg_nonneg] at this
@@ -247,7 +247,7 @@ theorem halfSupport_add_base (k : V → EuclideanPlane) {a a' d : ℝ} (h : ∀ 
           zero_add, Real.sqrt_sq_eq_abs,
       abs_of_nonpos (sub_nonpos.2 haLe)]
     simp; ring
-  rw [← upper_add_lower_eq, hUpperIntegralEq, affine_height_le_projection_add_const, add_assoc]
+  rw [← upper_add_lower_eq, hUpperIntegralEq, hLowerIntegralEq, add_assoc]
 
 theorem halfSupport_lift_lower_bound (base : V → EuclideanPlane) (k : V' → EuclideanPlane) {ϖ Y H δ : ℝ} (hH :
     0 < H) (hϖ : 0 ≤ ϖ) (hY : 0 ≤ Y)
@@ -255,7 +255,7 @@ theorem halfSupport_lift_lower_bound (base : V → EuclideanPlane) (k : V' → E
     (hk : ∀ i, k i 0 ≤ 0 ∧ ‖k i‖ ≤ δ) :
     halfSupportIntegral (fun o : Option V => o.elim !₂[0, H] base) + upperHalfSupportIntegral k - δ * (Y / H) ^ 2 - δ * (ϖ / H) ≤
       halfSupportIntegral (Sum.elim base fun i => !₂[0, H] + k i) := by
-  have hNonzero : Nonempty V' := ⟨h0.choose⟩
+  have hIndexNonempty : Nonempty V' := ⟨h0.choose⟩
   have hδ : 0 ≤ δ := (norm_nonneg _).trans (hk h0.choose).2
   have hπ := Real.pi_div_two_pos
   have hmono := PlanarSupport.support_le_translated_union_of_zero base k !₂[0, H] h0
@@ -276,7 +276,7 @@ theorem halfSupport_lift_lower_bound (base : V → EuclideanPlane) (k : V' → E
   have hPsiLeHalfPi : ψ ≤ Real.pi / 2 := min_le_right _ _
   have hNegScaled := PlanarSupport.const_mul_length_le_integral (c := -(δ * (Y / H))) hPhiNonneg hcf fun θ hθ => by
     linarith [hmono θ, PlanarSupport.range_support_le_small_angle hk hθ.1 (hθ.2.trans hφ1) (hθ.2.trans hφ2)]
-  have hAngle := PlanarSupport.const_mul_length_le_integral (a := φ) (b := Real.pi - ψ) (c := 0) (by linarith) hcf fun θ hθ => by
+  have hMidIntegralNonneg := PlanarSupport.const_mul_length_le_integral (a := φ) (b := Real.pi - ψ) (c := 0) (by linarith) hcf fun θ hθ => by
     linarith [PlanarSupport.support_add_le_translated_union base k !₂[0, H] fun v =>
         PlanarSupport.base_projection_le_apex hH hϖ hY (hb v) hθ.1 hθ.2]
   have hNegDelta := PlanarSupport.const_mul_length_le_integral (a := Real.pi - ψ) (b := Real.pi) (c := -δ) (by linarith) hcf fun θ _ => by
@@ -291,7 +291,7 @@ theorem halfSupport_lift_lower_bound (base : V → EuclideanPlane) (k : V' → E
   rw [← intervalIntegral.integral_add_adjacent_intervals (hcf.intervalIntegrable 0 φ) (hcf.intervalIntegrable _ _),
     ← intervalIntegral.integral_add_adjacent_intervals (hcf.intervalIntegrable φ (Real.pi - ψ))
       (hcf.intervalIntegrable _ _)] at hsum
-  have affine_height_le_projection_add_const : lowerHalfSupportIntegral A ≤ lowerHalfSupportIntegral B :=
+  have hLowerIntegralLe : lowerHalfSupportIntegral A ≤ lowerHalfSupportIntegral B :=
     div_le_div_of_nonneg_right (PlanarSupport.interval_integral_mono_of_continuous (by linarith) hSupportACont
         hSupportBCont fun θ _ => hmono θ) zero_le_two
   have e1 : φ * (δ * (Y / H)) ≤ Y / H * (δ * (Y / H)) :=
@@ -319,7 +319,7 @@ theorem halfSupport_option_sub (y : V → EuclideanPlane) {u v : V} {H : ℝ} (h
         (PlanarSupport.bounded_finite_range _) (PlanarSupport.bounded_finite_range _)
       (PlanarSupport.bounded_finite_range _) fun θ => (h θ).ge)
 
-theorem exists_flat_restriction (F : Flat) (h : F.PositivelyHomogeneous) : ∃ G : Flat, G.PositivelyHomogeneous ∧
+theorem exists_flat_reflect_y (F : Flat) (h : F.PositivelyHomogeneous) : ∃ G : Flat, G.PositivelyHomogeneous ∧
     ∀ x : LabeledTensor EuclideanPlane, G.val x = F.val { x with y := fun v => !₂[x.y v 0, -x.y v 1] } := by
   let σ : EuclideanPlane → EuclideanPlane := fun p => !₂[p 0, -p 1]
   have hdist : ∀ p q, dist (σ p) (σ q) = dist p q := fun p q => by

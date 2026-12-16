@@ -20,7 +20,7 @@ def rationalFunctionModel (ht : Transcendental ℂ t) (hK : IntermediateField.ad
   x_ne b := by
     have h : t ≠ 0 := fun h => ht (h ▸ isAlgebraic_zero)
     fin_cases b <;> simp [h]
-  auxProof := top_unique (hK.symm.le.trans (IntermediateField.adjoin.mono ℂ _ _ (Set.singleton_subset_iff.2 ⟨1, rfl⟩)))
+  coordinatesGenerateField := top_unique (hK.symm.le.trans (IntermediateField.adjoin.mono ℂ _ _ (Set.singleton_subset_iff.2 ⟨1, rfl⟩)))
 
 theorem aeval_one_pair_eq_univariate {A : Type} [CommRing A] [Algebra ℂ A] (G : MvPolynomial (Fin 2) ℂ) (a : A) :
     aeval ![1, a] G = Polynomial.aeval a (aeval (![1, Polynomial.X] : Fin 2 → Polynomial ℂ) G) := by

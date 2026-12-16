@@ -15,7 +15,7 @@ The following links follow the calls in that argument. They open the renamed Lea
 | [`log_radical_bound_of_second_stage`](Edition/P/Abc/R/RadicalContradictionViaWittEvaluation.lean#L91) | If the radical were too small, a nonzero field element would vanish. |
 | [`abc_of_log_radical_bound`](Edition/P/Abc/R/RadicalThresholdTowerReduction.lean#L26) and [`logGap_of_bounded_cutoffs`](Edition/P/Abc/T/TripleLogarithmGapReduction.lean#L46) | Convert the cutoff into the two final estimates. |
 
-**Lean checked all 2,511 modules in this import tree.** The [comparison](EntryPoints/project-11/AbcInequalityRationals.lean#L21-L33) matches the radical, exponent bound, tower, abc predicate and final type by definitional equality. The published theorem in the renamed library and its entry both use only `propext`, `Classical.choice` and `Quot.sound`.
+**The revised names are being checked.** The [previously checked edition](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/tree/e4b1ac37be8069023940f0eedf567fe2d06abb3e) passed Lean for all 2,511 modules. The [comparison](EntryPoints/project-11/AbcInequalityRationals.lean#L21-L33) covers the radical, exponent bound, tower, abc predicate and final type.
 
 ## 1. One cutoff, two estimates
 

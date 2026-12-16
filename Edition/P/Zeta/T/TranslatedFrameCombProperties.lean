@@ -120,16 +120,16 @@ theorem gram_translated_frame_comb (hU : IsOpen U) (hUI : U ⊆ admissibleWindow
   refine Finset.sum_congr rfl fun α _ => ?_
   simp only [Fintype.sum_prod_type]
   have h1 : ∀ j : Fin (m + 1), ∑ β : Fin (r + 1), ∑ k : Fin (m + 1), (shiftIncrement (m + 1) c (α, j) : ℝ) *
-      EffectiveMixedShimuraModelForm.blockMinGram (Fin (r + 1)) (m + 1) (logInner p (indicatorWeight U) (indicatorWeight U)) (α, j) (β, k) * (shiftIncrement (m + 1) c' (β, k) : ℝ) =
+      GrowthScaleModels.blockMinGram (Fin (r + 1)) (m + 1) (logInner p (indicatorWeight U) (indicatorWeight U)) (α, j) (β, k) * (shiftIncrement (m + 1) c' (β, k) : ℝ) =
       ∑ k : Fin (m + 1), (shiftIncrement (m + 1) c (α, j) : ℝ) *
         ((((min (j : ℕ) (k : ℕ) : ℕ) : ℝ) + 1) * logInner p (indicatorWeight U) (indicatorWeight U)) * (shiftIncrement (m + 1) c' (α, k) : ℝ) := by
     intro j
     rw [Finset.sum_eq_single α]
     · refine Finset.sum_congr rfl fun k _ => ?_
-      rw [EffectiveMixedShimuraModelForm.blockMinGram, if_pos rfl]
+      rw [GrowthScaleModels.blockMinGram, if_pos rfl]
     · intro β _ hβ
       refine Finset.sum_eq_zero fun k _ => ?_
-      rw [EffectiveMixedShimuraModelForm.blockMinGram, if_neg (Ne.symm hβ)]
+      rw [GrowthScaleModels.blockMinGram, if_neg (Ne.symm hβ)]
       ring
     · intro h
       exact absurd (Finset.mem_univ α) h

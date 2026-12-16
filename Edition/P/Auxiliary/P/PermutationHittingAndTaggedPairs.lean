@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds the number of permutations avoiding a target set, constructs families hitting large
-sets, factors permutations into involutions, and characterizes matching by tags and
-opposite roles.
+Bounds permutations mapping A off B to get 2*Q^2 permutations hitting A, B with card
+J < Q*#A and Q*#B. Given injective e below card J, uniquely labels τ-cycles via
+CycleLabelStep to factor τ into two involutions and characterizes TaggedPairing.
 -/
 
 module
@@ -81,7 +81,7 @@ lemma exists_cycle_labels_and_involutions (τ : Equiv.Perm J) (e : J → ℕ) (h
     (∀ b : J → Fin 3 → ℕ, (∀ y, CycleLabelStep (e (τ y)) (b y) (b (τ y))) ↔ b = a) ∧
     (∀ y z, a y 0 = a z 0 → a y 1 = a z 1 → y = z) ∧ (∀ s y, σ s (σ s y) = y ∧ a (σ s y) 0 = a y 0 ∧
       a (σ s y) 1 = a (cond s (τ⁻¹ y) y) 2 ∧ (τ y = y → σ s y = y)) ∧ ∀ y, σ true (σ false y) = τ y := by
-  have hCycleLabelCompare : ∀ a b : J → Fin 3 → ℕ, (∀ y, CycleLabelStep (e (τ y)) (a y) (a (τ y))) → (∀ y, CycleLabelStep (e (τ y)) (b y) (b (τ y))) →
+  have hCycleLabelUnique : ∀ a b : J → Fin 3 → ℕ, (∀ y, CycleLabelStep (e (τ y)) (a y) (a (τ y))) → (∀ y, CycleLabelStep (e (τ y)) (b y) (b (τ y))) →
       a = b := fun a b ha hb => by
     have k : ∀ a b : J → Fin 3 → ℕ, (∀ y, CycleLabelStep (e (τ y)) (a y) (a (τ y))) → (∀ y, CycleLabelStep (e (τ y)) (b y) (b (τ y))) →
         ∀ n y, a y 2 = n → b y 0 ≤ a y 0 := fun a b ha hb n => by
@@ -101,10 +101,10 @@ lemma exists_cycle_labels_and_involutions (τ : Equiv.Perm J) (e : J → ℕ) (h
       | succ n i => intro y q; have := ha y; have := hb y; have := hFirstLabelEq y; have := i (τ y); unfold CycleLabelStep at *; omega
     ext y i; fin_cases i
     exacts [hFirstLabelEq y, (hSecondLabelTransfer _ y rfl).symm, (hThirdLabelTransfer _ y rfl).symm]
-  choose l l1 routing_lower_bound using fun y => exists_min_image {z | τ.SameCycle z y} e ⟨y, by simp; rfl⟩
-  simp only [mem_filter, mem_univ, true_and] at l1 routing_lower_bound
+  choose l l1 hLeaderMin using fun y => exists_min_image {z | τ.SameCycle z y} e ⟨y, by simp; rfl⟩
+  simp only [mem_filter, mem_univ, true_and] at l1 hLeaderMin
   have hLeaderSameCycle : ∀ y z, τ.SameCycle y z → l y = l z := fun y z h =>
-    he (le_antisymm (routing_lower_bound _ _ ((l1 z).trans h.symm)) (routing_lower_bound _ _ ((l1 y).trans h)))
+    he (le_antisymm (hLeaderMin _ _ ((l1 z).trans h.symm)) (hLeaderMin _ _ ((l1 y).trans h)))
   let n := fun y => Function.minimalPeriod τ (l y)
   have n0 : ∀ y, 0 < n y := fun y => Function.minimalPeriod_pos_of_mem_periodicPts (τ.injective.mem_periodicPts _)
   choose p p1 p2 using fun y => show ∃ i < n y, τ^[i] (l y) = y from by
@@ -128,8 +128,8 @@ lemma exists_cycle_labels_and_involutions (τ : Equiv.Perm J) (e : J → ℕ) (h
   have ok : ∀ y, CycleLabelStep (e (τ y)) ![e (l y), p y, n y - 1 - p y] ![e (l (τ y)), p (τ y), n (τ y) - 1 - p (τ y)] := fun y => by
     have := p1 y; have := hPositionTau y
     simp only [CycleLabelStep, Matrix.cons_val, Ne, he.eq_iff, hLeaderIffPositionZero, hPeriodTau]
-    exact ⟨hLeaderTau y, routing_lower_bound _ _ (.refl ..), by split_ifs at this <;> omega⟩
-  refine ⟨_, fun s y => τ^[n y - p y - cond s 0 1] (l y), fun y i => ?_, fun b => ⟨fun h => hCycleLabelCompare _ _ h ok, by
+    exact ⟨hLeaderTau y, hLeaderMin _ _ (.refl ..), by split_ifs at this <;> omega⟩
+  refine ⟨_, fun s y => τ^[n y - p y - cond s 0 1] (l y), fun y i => ?_, fun b => ⟨fun h => hCycleLabelUnique _ _ h ok, by
     rintro rfl; exact ok⟩, fun y z a b => inj y z (he a) b, fun s y => ?_, fun y => ?_⟩
   · have : n y ≤ card J := Function.minimalPeriod_le_card
     have := p1 y; fin_cases i <;> simp [h1] <;> omega
@@ -145,8 +145,8 @@ lemma exists_cycle_labels_and_involutions (τ : Equiv.Perm J) (e : J → ℕ) (h
     refine inj _ _ (by simp only [hLeaderIterate, hLeaderTau]) ?_
     rw [hPositionIterate _ _ (by omega), hPeriodIterate, hPositionIterate _ _ (by omega), hPositionTau]; simp only [cond]; split_ifs <;> omega
 
-def TaggedPairing {J T V : Type} (ac : J → Prop) (isAscending : J → F) (tg : J → T) (evalCoeffs : J → V) : Prop := ∀ i, ac i →
-  ∃ j, ac j ∧ tg i = tg j ∧ isAscending i ≠ isAscending j ∧ evalCoeffs i = evalCoeffs j ∧ ∀ k, ac k → tg i = tg k → k = i ∨ k = j
+def TaggedPairing {J T V : Type} (ac : J → Prop) (role : J → F) (tg : J → T) (value : J → V) : Prop := ∀ i, ac i →
+  ∃ j, ac j ∧ tg i = tg j ∧ role i ≠ role j ∧ value i = value j ∧ ∀ k, ac k → tg i = tg k → k = i ∨ k = j
 lemma pairing_indicator_eq {J CodeBit Kv : Type} (y : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F) : pairConsistencyIndicator y = indicator2 (TaggedPairing (fun j => y (j, .inl (.inl true)) = 1)
     (fun j => y (j, .inl (.inl false))) (fun j k => y (j, .inl (.inr k))) fun j k => y (j, .inr k)) := by
   refine bool_indicator_congr ⟨fun h i a => ?_, fun h => ⟨fun i a => ?_, fun i j m => ?_⟩⟩
@@ -158,16 +158,16 @@ lemma pairing_indicator_eq {J CodeBit Kv : Type} (y : J × ((Bool ⊕ CodeBit) �
     rcases u j m.2.1 (funext m.2.2) with rfl | rfl
     exacts [fun _ => rfl, congrFun v]
 section
-variable {J J' T T' V V' : Type} {ac : J → Prop} {isAscending : J → F} {tg : J → T} {evalCoeffs : J → V}
-lemma taggedPairing_iff_partner_values (σ : J → J) (h : ∀ i, ac i → ac (σ i) ∧ isAscending i ≠ isAscending (σ i) ∧ ∀ k, ac k → (tg i = tg k ↔ k = i ∨ k = σ i)) :
-    TaggedPairing ac isAscending tg evalCoeffs ↔ ∀ i, ac i → evalCoeffs i = evalCoeffs (σ i) := by
+variable {J J' T T' V V' : Type} {ac : J → Prop} {role : J → F} {tg : J → T} {value : J → V}
+lemma taggedPairing_iff_partner_values (σ : J → J) (h : ∀ i, ac i → ac (σ i) ∧ role i ≠ role (σ i) ∧ ∀ k, ac k → (tg i = tg k ↔ k = i ∨ k = σ i)) :
+    TaggedPairing ac role tg value ↔ ∀ i, ac i → value i = value (σ i) := by
   refine forall₂_congr fun i a => ⟨fun ⟨j, b, e, r, v, _⟩ => ?_, fun v => ⟨_, (h i a).1, ((h i a).2.2 _ (h i a).1).2
     (.inr rfl), (h i a).2.1, v, fun k b => ((h i a).2.2 k b).1⟩⟩
   rcases ((h i a).2.2 j b).1 e with rfl | rfl
   exacts [absurd rfl r, v]
 lemma taggedPairing_iff_on_components {ι : Type} {I : ι → Type} (e : ∀ κ, I κ → J) (he : ∀ κ, (e κ).Injective)
     (h1 : ∀ j, ac j → ∃ κ i, e κ i = j) (h2 : ∀ κ i κ' i', tg (e κ i) = tg (e κ' i') → κ = κ') :
-    TaggedPairing ac isAscending tg evalCoeffs ↔ ∀ κ, TaggedPairing (ac ∘ e κ) (isAscending ∘ e κ) (tg ∘ e κ) (evalCoeffs ∘ e κ) := by
+    TaggedPairing ac role tg value ↔ ∀ κ, TaggedPairing (ac ∘ e κ) (role ∘ e κ) (tg ∘ e κ) (value ∘ e κ) := by
   refine ⟨fun h κ i a => ?_, fun h i a => ?_⟩
   · obtain ⟨j, b, t, r, v, u⟩ := h _ a
     obtain ⟨κ', j, rfl⟩ := h1 j b

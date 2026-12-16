@@ -1,6 +1,6 @@
 /- Reading edition
-Characterizes meets and joins of approximable families through cofinite convergence to
-pointwise lattice operations and establishes the valuation identity for growth rates.
+For infinite K, characterizes binary meets and joins via cofinite dist2 limits,
+equips ApproximableFamily with ValuedLattice, and proves every subset has an IsLUB.
 -/
 
 module
@@ -17,42 +17,42 @@ namespace FamilyApproximation
 open ValuedLattice
 variable {K : Type} [Field K] {Λ : FrobeniusData K} {M : FiniteRankModel.{0} K}
 
-theorem isCompatible_const (S : M.Sub Unit) : UniformlyApproximable Λ fun _ => S := by
+theorem uniformlyApproximable_const (S : M.Sub Unit) : UniformlyApproximable Λ fun _ => S := by
   have e : (SaturatedFamily.const S).at Λ 0 = fun _ => S := funext fun s => SaturatedFamily.eval_const2 S _
   exact e ▸ ApproximableFamily.uniformlyApproximable_at (SaturatedFamily.const_finiteDegree_and_degree_zero S).1 0
 
-theorem val_strictMono2 : StrictMono (ApproximableFamily.growthRate : ApproximableFamily Λ M → ℝ) := fun x y h => by
-  have hle : x.growthRate ≤ y.growthRate := val_mono (h.le OnePoint.infty)
+theorem val_strictMono2 : StrictMono (ApproximableFamily.sizeAtInfinity : ApproximableFamily Λ M → ℝ) := fun x y h => by
+  have hle : x.sizeAtInfinity ≤ y.sizeAtInfinity := val_mono (h.le OnePoint.infty)
   refine hle.lt_of_ne fun e => h.ne (ApproximableFamily.ext fun s => eq_of_le_of_val_le (h.le s) ?_)
   rw [val_apply2, val_apply2, e]
 
 theorem uniformlyApproximable_of_dist_eq {g : OnePoint K → M.Sub Unit} {a : ℕ → ApproximableFamily Λ M}
-    (lim : ∀ s, Tendsto (fun n => (a n).growthRate) atTop (𝓝 (val (g s))))
-    (h : ∀ n s, dist2 (g s) ((a n).1 s) = |val (g s) - (a n).growthRate|) : UniformlyApproximable Λ g :=
+    (lim : ∀ s, Tendsto (fun n => (a n).sizeAtInfinity) atTop (𝓝 (val (g s))))
+    (h : ∀ n s, dist2 (g s) ((a n).1 s) = |val (g s) - (a n).sizeAtInfinity|) : UniformlyApproximable Λ g :=
         uniformlyApproximable_of_approx fun ε hε => by
-  have h₀ : Tendsto (fun n => |val (g OnePoint.infty) - (a n).growthRate|) atTop (𝓝 0) := by
+  have h₀ : Tendsto (fun n => |val (g OnePoint.infty) - (a n).sizeAtInfinity|) atTop (𝓝 0) := by
     simpa using ((lim OnePoint.infty).const_sub (val (g OnePoint.infty))).abs
   obtain ⟨n, hn⟩ := (h₀.eventually_lt_const hε).exists
   exact ⟨a n, fun s => by rw [h, tendsto_nhds_unique (lim s) (lim OnePoint.infty)]; exact hn.le⟩
 
 theorem exists_ub_tendsto_val_of_monotone (a : ℕ → ApproximableFamily Λ M) (h : Monotone a) :
-    ∃ b, (∀ n, a n ≤ b) ∧ Tendsto (fun n => (a n).growthRate) atTop (𝓝 b.growthRate) := by
+    ∃ b, (∀ n, a n ≤ b) ∧ Tendsto (fun n => (a n).sizeAtInfinity) atTop (𝓝 b.sizeAtInfinity) := by
   have le : ∀ n s, (a n).1 s ≤ ⨆ n, (a n).1 s := fun n s => le_iSup (fun n => (a n).1 s) n
-  have lim : ∀ s, Tendsto (fun n => (a n).growthRate) atTop (𝓝 (val (⨆ n, (a n).1 s))) := fun s => by
+  have lim : ∀ s, Tendsto (fun n => (a n).sizeAtInfinity) atTop (𝓝 (val (⨆ n, (a n).1 s))) := fun s => by
     simpa only [val_apply2] using CompleteValuedLattice.tendsto_val_iSup (a := fun n => (a n).1 s) fun _ _ hmn => h hmn s
   refine ⟨⟨_, uniformlyApproximable_of_dist_eq lim fun n s => ?_⟩, le, lim OnePoint.infty⟩
   rw [valDist_comm, valDist_of_le (le n s), ← val_apply2 (a n) s, abs_of_nonneg (sub_nonneg.2 (val_mono (le n s)))]
 
 theorem exists_lb_tendsto_val_of_antitone (a : ℕ → ApproximableFamily Λ M) (h : Antitone a) :
-    ∃ b, (∀ n, b ≤ a n) ∧ Tendsto (fun n => (a n).growthRate) atTop (𝓝 b.growthRate) := by
+    ∃ b, (∀ n, b ≤ a n) ∧ Tendsto (fun n => (a n).sizeAtInfinity) atTop (𝓝 b.sizeAtInfinity) := by
   have le : ∀ n s, ⨅ n, (a n).1 s ≤ (a n).1 s := fun n s => iInf_le (fun n => (a n).1 s) n
-  have lim : ∀ s, Tendsto (fun n => (a n).growthRate) atTop (𝓝 (val (⨅ n, (a n).1 s))) := fun s => by
+  have lim : ∀ s, Tendsto (fun n => (a n).sizeAtInfinity) atTop (𝓝 (val (⨅ n, (a n).1 s))) := fun s => by
     simpa only [val_apply2] using CompleteValuedLattice.tendsto_val_iInf (a := fun n => (a n).1 s) fun _ _ hmn => h hmn s
   refine ⟨⟨_, uniformlyApproximable_of_dist_eq lim fun n s => ?_⟩, le, lim OnePoint.infty⟩
   rw [valDist_of_le (le n s), ← val_apply2 (a n) s, abs_sub_comm, abs_of_nonneg (sub_nonneg.2 (val_mono (le n s)))]
 
 theorem tendsto_val_of_dist_tendsto_zero2 {c : ApproximableFamily Λ M} {g : OnePoint K → M.Sub Unit}
-    (h : Tendsto (fun s => dist2 (c.1 s) (g s)) cofinite (𝓝 0)) : Tendsto (fun s => val (g s)) cofinite (𝓝 c.growthRate) :=
+    (h : Tendsto (fun s => dist2 (c.1 s) (g s)) cofinite (𝓝 0)) : Tendsto (fun s => val (g s)) cofinite (𝓝 c.sizeAtInfinity) :=
   tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg) (fun s => by
     rw [Real.dist_eq, abs_sub_comm, ← val_apply2 c s]
     exact abs_val_sub_le_valDist _ _) h)
@@ -98,7 +98,7 @@ theorem exists_approx_pointwise_inf (x y : ApproximableFamily Λ M) : ∃ m : Ap
     rw [valDist_comm] at h₂
     exact h₁.trans (by linarith [ha.2 s, hb.2 s])
 
-theorem exists_join (x y : ApproximableFamily Λ M) : ∃ j : ApproximableFamily Λ M, Tendsto (fun s =>
+theorem exists_approx_pointwise_sup (x y : ApproximableFamily Λ M) : ∃ j : ApproximableFamily Λ M, Tendsto (fun s =>
     dist2 (j.1 s) (x.1 s ⊔ y.1 s)) cofinite (𝓝 0) :=
   exists_limit_of_approx fun ε hε => by
     obtain ⟨f, 𝔞, 𝔟, ha, hb⟩ := exists_common_controlledApprox x y (ε := ε / 3) (by positivity)
@@ -135,18 +135,18 @@ theorem tendsto_dist_inf_of_isGLB {x y m : ApproximableFamily Λ M} (h : IsGLB {
 
 theorem tendsto_dist_sup_of_isLUB {x y j : ApproximableFamily Λ M} (h : IsLUB {x, y} j) :
     Tendsto (fun s => dist2 (j.1 s) (x.1 s ⊔ y.1 s)) cofinite (𝓝 0) := by
-  obtain ⟨j', hj⟩ := exists_join x y
+  obtain ⟨j', hj⟩ := exists_approx_pointwise_sup x y
   rwa [h.unique (isLUB_of_tendsto_dist_sup hj)]
 
 theorem val_sup_add_val_inf {x y j m : ApproximableFamily Λ M} (hj : IsLUB {x, y} j) (hm : IsGLB {x, y} m) :
-    j.growthRate + m.growthRate = x.growthRate + y.growthRate := by
+    j.sizeAtInfinity + m.sizeAtInfinity = x.sizeAtInfinity + y.sizeAtInfinity := by
   have h := (tendsto_val_of_dist_tendsto_zero2 (tendsto_dist_sup_of_isLUB hj)).add (tendsto_val_of_dist_tendsto_zero2
       (tendsto_dist_inf_of_isGLB hm))
   simp only [val_sup_add_val_inf2, val_apply2] at h
   exact tendsto_nhds_unique h tendsto_const_nhds
 
-theorem exists_lub_directed (S : Set (ApproximableFamily Λ M)) : ∃ b, IsLUB S b := by
-  choose j hj using fun x y : ApproximableFamily Λ M => (exists_join x y).imp fun _ => isLUB_of_tendsto_dist_sup
+theorem exists_isLUB (S : Set (ApproximableFamily Λ M)) : ∃ b, IsLUB S b := by
+  choose j hj using fun x y : ApproximableFamily Λ M => (exists_approx_pointwise_sup x y).imp fun _ => isLUB_of_tendsto_dist_sup
   choose m hm using fun x y : ApproximableFamily Λ M => (exists_approx_pointwise_inf x y).imp fun _ => isGLB_of_tendsto_dist_inf
   let : Lattice (ApproximableFamily Λ M) :=
     { (inferInstance : PartialOrder (ApproximableFamily Λ M)) with
@@ -159,9 +159,9 @@ theorem exists_lub_directed (S : Set (ApproximableFamily Λ M)) : ∃ b, IsLUB S
       inf_le_right := fun x y => (hm x y).1 (by simp)
       le_inf := fun x y z hx hy => (hm y z).2 (by simp [lowerBounds, hx, hy]) }
   let : BoundedOrder (ApproximableFamily Λ M) :=
-    { top := ⟨_, isCompatible_const ⊤⟩, le_top := fun _ _ => le_top, bot := ⟨_, isCompatible_const ⊥⟩, bot_le := fun _ _ => bot_le }
+    { top := ⟨_, uniformlyApproximable_const ⊤⟩, le_top := fun _ _ => le_top, bot := ⟨_, uniformlyApproximable_const ⊥⟩, bot_le := fun _ _ => bot_le }
   let : ValuedLattice (ApproximableFamily Λ M) :=
-    ⟨ApproximableFamily.growthRate, fun x y => val_sup_add_val_inf (hj x y) (hm x y), val_strictMono2, fun a h _ =>
+    ⟨ApproximableFamily.sizeAtInfinity, fun x y => val_sup_add_val_inf (hj x y) (hm x y), val_strictMono2, fun a h _ =>
         exists_ub_tendsto_val_of_monotone a h, fun a h _ => exists_lb_tendsto_val_of_antitone a h⟩
   exact exists_isLUB2 S
 

@@ -1,7 +1,7 @@
 /- Reading edition
-Defines the antidiagonal matrix that sums entries with i+j=r and shows it intertwines
-Kronecker products of multiplication, symmetric power and evaluation matrices, encoding
-coefficients of polynomial products.
+Defines convolveMatrix with entry 1 when r = i + j so multiplying a Kronecker
+product of coefficient matrices yields product coefficients. Shows it intertwines
+Kronecker products of symPowMatrix, evalRow, and multMatrix under degree bounds.
 -/
 
 module

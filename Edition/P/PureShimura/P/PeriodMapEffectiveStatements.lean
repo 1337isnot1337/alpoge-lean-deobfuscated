@@ -18,7 +18,7 @@ namespace PureShimura2.hPowDiv2
 open Matrix Complex
 open W hiding hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
-open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 bound_of_combined_polynomial_families periodGraphQuotient toR intToRat IsInfinitesimallySymplectic FrobeniusData)
+open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 bound_of_combined_polynomial_families periodGraphQuotient toR intToRat IsInfinitesimallySymplectic EventuallyOnPositiveMultiples)
 open MvPolynomial
 section
 variable {g : ℕ}
@@ -26,7 +26,7 @@ variable (D : Datum2) (l : SquareMatrix D.n ℚ) (r : Fin D.n → MatrixFamily g
 end
 def forAllApproximableFamilies (degree19 : ℕ) (Sₜ : PureShimuraBounds2.WeightedTensor.KernelTestBounds) (P : ℕ → ℚ → ∀ (D : Datum2) {g : ℕ}, SquareMatrix D.n ℚ → (Fin D.n → MatrixFamily g ℚ) → (Vec2 D.n ℝ → CoordinateFamily g) → ℕ → Prop) : Prop :=
   ∀ n g q, PureShimuraBounds2.WeightedTensor.ExponentVector ((PureShimuraBounds2.WeightedTensor.Condition n).conj2 ((PureShimuraBounds2.WeightedTensor.Condition g).conj2 ((PureShimuraBounds2.WeightedTensor.Condition q).conj2 (Sₜ)))) degree19 PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => ∀ (D : Datum2) l r τ B, D.n ≤ n → isIrreducibleDatum D → |(killingMatrix2 D.L ℤ).det| ≤ (B : ℕ) → ApproximableFamily (g := g) D l r τ B q → P c q D l r τ B
-def nearIntegerCongruenceMembership : Prop := ∀ g, PureShimuraBounds2.WeightedTensor.FrobeniusData (PureShimuraBounds2.WeightedTensor.affineLineGrading 8) (PureShimuraBounds2.WeightedTensor.Condition g) fun M => (PureShimuraBounds2.WeightedTensor.ExponentVector ((PureShimuraBounds2.WeightedTensor.Condition g).conj2 (PureShimuraBounds2.WeightedTensor.Condition M)) (PureShimuraBounds2.WeightedTensor.affineLineGrading 8) PureShimuraBounds2.WeightedTensor.Condition fun b => b > 0 ∧ choices g M b) ∧ ∀ δ : Siegel2.SubFamily g, Siegel2.CongruentMod (2 * M ^ 2) δ.1 1 → δ ∈ Siegel2.diagonal_equalizer_stable g M
+def nearIntegerCongruenceMembership : Prop := ∀ g, PureShimuraBounds2.WeightedTensor.BoundedEventuallyOnPositiveMultiples (PureShimuraBounds2.WeightedTensor.affineLineGrading 8) (PureShimuraBounds2.WeightedTensor.Condition g) fun M => (PureShimuraBounds2.WeightedTensor.ExponentVector ((PureShimuraBounds2.WeightedTensor.Condition g).conj2 (PureShimuraBounds2.WeightedTensor.Condition M)) (PureShimuraBounds2.WeightedTensor.affineLineGrading 8) PureShimuraBounds2.WeightedTensor.Condition fun b => b > 0 ∧ choices g M b) ∧ ∀ δ : Siegel2.SubFamily g, Siegel2.CongruentMod (2 * M ^ 2) δ.1 1 → δ ∈ Siegel2.diagonal_equalizer_stable g M
 theorem nearIntegerCongruenceMembership.to_combined_input : nearIntegerCongruenceMembership  → FrobeniusChoiceStatement  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance nearIntegerCongruenceMembership.coe : Coe (nearIntegerCongruenceMembership ) (FrobeniusChoiceStatement ) := ⟨nearIntegerCongruenceMembership.to_combined_input⟩
@@ -62,7 +62,7 @@ def periodMapEquivariance : Prop := forAllApproximableFamilies (degree19 := (Pur
 theorem periodMapEquivariance.to_combined_input : periodMapEquivariance  → CongruenceLiftOfLevel  := by
   repeat' first | exact id | refine forall_imp fun _ => ?_ | refine PureShimuraBounds2.WeightedTensor.ExponentVector.exists_of_imp fun _ => ?_ | refine Exists.imp fun _ => ?_ | refine And.imp ?_ ?_
 instance periodMapEquivariance.coe : Coe (periodMapEquivariance ) (CongruenceLiftOfLevel ) := ⟨periodMapEquivariance.to_combined_input⟩
-def automorphicFormGrowthBound : Prop := ∀ g, PureShimuraBounds2.WeightedTensor.FrobeniusData (PureShimuraBounds2.WeightedTensor.affineLineGrading 48) (PureShimuraBounds2.WeightedTensor.Condition g) fun M => ∀ (D : Datum2) r τ B q p b 𝒥, isIrreducibleDatum D → ApproximableFamily (g := g) D 1 r τ B q → thetaChar D 1 τ p b 𝒥 →
+def automorphicFormGrowthBound : Prop := ∀ g, PureShimuraBounds2.WeightedTensor.BoundedEventuallyOnPositiveMultiples (PureShimuraBounds2.WeightedTensor.affineLineGrading 48) (PureShimuraBounds2.WeightedTensor.Condition g) fun M => ∀ (D : Datum2) r τ B q p b 𝒥, isIrreducibleDatum D → ApproximableFamily (g := g) D 1 r τ B q → thetaChar D 1 τ p b 𝒥 →
   (∀ N : ℕ, 0 < N → ∀ P : MvPolynomial _ ℂ, P.IsHomogeneous (2 * b) → (fun y => 𝒥 y * eval (bound_of_combined_polynomial_families (M * N) (τ y)) P) ∈ D.polynomialGrowthFunctions) ∧
     ∀ Γ Y k f, GradingRep D Γ Y → coefficientSpace D Γ 1 (p * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖totalVariationDistance D τ M b 𝒥 y‖ ^ k
 theorem automorphicFormGrowthBound.to_combined_input : automorphicFormGrowthBound  → BoundedPolynomialForIntegrality  := by

@@ -1,7 +1,7 @@
 /- Reading edition
-Combines a bound on the number of supported monomials with exponential coefficient
-estimates to bound the logarithmic height of polynomial evaluations on bounded natural
-inputs.
+For F in ℤ[ι] with card ι ≤ k, totalDegree F ≤ k, Q > 0, Q * integerLogHeight
+(coeff d) ≤ J, and natural x i ≤ B, bounds |F.support| ≤ (k+1)^k and |coeff d| ≤
+exp(J/Q) to prove integerLogHeight (eval x F) ≤ J/Q + (k+1) log((B+2)(k+1)).
 -/
 
 import P.ExplicitBounds.P.PrimeDefectBoundStatements
@@ -37,13 +37,13 @@ private lemma support_card_le_of_degree_sum_le {ι : Type} [Fintype ι] {k : ℕ
     _ ≤ (k + 1) ^ k := Nat.pow_le_pow_right k.succ_pos hι
 
 theorem polynomial_evaluation_height_bound : PolynomialEvaluationHeightBound := by
-  intro ι _ k Q B J F x hι hQ hx ⟨hBound, hc⟩
+  intro ι _ k Q B J F x hι hQ hx ⟨hDegLe, hc⟩
   have hJNonneg : 0 ≤ J := (mul_nonneg (Nat.cast_nonneg _) (integerLogHeight_nonneg _)).trans (hc 0)
   have hOneLe : 1 ≤ ((B : ℝ) + 2) * (k + 1) :=
     one_le_mul_of_one_le_of_one_le (by linarith [B.cast_nonneg (α := ℝ)])
       (by linarith [k.cast_nonneg (α := ℝ)])
   have hsum : ∀ d ∈ F.support, ∑ i, d i ≤ k := fun d hd => by
-    simpa [Finsupp.sum_fintype] using (le_totalDegree hd).trans hBound
+    simpa [Finsupp.sum_fintype] using (le_totalDegree hd).trans hDegLe
   have hmono : ∀ d ∈ F.support, ∏ i, (x i : ℝ) ^ d i ≤ ((B : ℝ) + 1) ^ k := fun d hd =>
     calc ∏ i, (x i : ℝ) ^ d i ≤ ∏ i, ((B : ℝ) + 1) ^ d i := by
           gcongr with i

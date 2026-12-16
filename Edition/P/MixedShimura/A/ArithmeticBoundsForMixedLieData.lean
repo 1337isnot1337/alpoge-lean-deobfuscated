@@ -32,22 +32,22 @@ def IsCentralRelationSpace (s : CoordinateFamily r) (U : Submodule ℚ (MixedShi
   (∀ w ∈ U, ∀ w' ∈ U, scaledBoxBudget w w' ∈ L) ∧ s + local_rules (realMatrix s₀) ∈ baseChangeSubmodule ℂ L ∧ ∀ χ, IsSymmetricTraceAnnihilator χ U →
     (∃ b : ℚ, (χ.map (Int.cast : ℤ → ℂ) * s).trace = (b : ℂ)) → ∀ S ∈ L, (χ.map Int.cast * S).trace = 0
 
-def BasePeriodBounds : Prop := ∀ g (c : ℝ), 0 < c → FrobeniusData fun M => ∃ e : ℕ, ∀ (τ : CoordinateFamily g) k η, IsReduced3 c τ → Support2 M k τ → HasIntegralHeightBound M k τ η →
+def BasePeriodBounds : Prop := ∀ g (c : ℝ), 0 < c → EventuallyOnPositiveMultiples fun M => ∃ e : ℕ, ∀ (τ : CoordinateFamily g) k η, IsReduced3 c τ → Support2 M k τ → HasIntegralHeightBound M k τ η →
   let P := (Module.finrank ℚ k + η + 2) ^ e
   (∀ i j, |hcLe2 τ i j| ≤ P) ∧ imaginaryTrace τ ≤ P ∧ ThetaMatrixArithmetic.Small2 (ThetaMatrixArithmetic.IntLatticeEnd (-hcLe2 τ)) P ∧ ∃ 𝔩, IsOptimalLieSubalgebra 𝔩 τ ∧ ThetaMatrixArithmetic.Small2 (hErrorNonneg2.intStep 𝔩) P
-def QuadraticFieldExtensionBound : Prop := ∀ g, FrobeniusData fun M => ∃ C : ℕ, ∀ (τ : CoordinateFamily g) k, Support2 M k τ → ∃ k₁ : ComplexSubfield, FiniteDimensional ℚ k₁ ∧ k ≤ k₁ ∧
+def QuadraticFieldExtensionBound : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ C : ℕ, ∀ (τ : CoordinateFamily g) k, Support2 M k τ → ∃ k₁ : ComplexSubfield, FiniteDimensional ℚ k₁ ∧ k ≤ k₁ ∧
   Module.finrank ℚ k₁ ≤ C * Module.finrank ℚ k ^ 2 ∧ ∀ r (v : MixedShimura2.IsPowerProductForm g r ℝ) k', k₁ ≤ k' →
     (∀ j, firstRadius k' (valClosure (-J (Fin g) ℤ) (hErrorNonneg2.realOrder τ) M (vᵀ j))) → GaloisTransportAlongLattice (-J (Fin g) ℤ) (hErrorNonneg2.realOrder τ) k' v
 def NormalizedEvaluationBound : Prop := ∀ g, ∃ e : ℕ, ∀ r M, 4 ∣ M → 0 < M → ∀ T ∈ siegelBlockMatrices g r, ∀ c₀, bound_of_combined_polynomial_families M (tau2 T) c₀ ≠ 0 →
   ∀ (N n : ℕ) (x : SymplecticIndex g → ℤ) (m : Fin r → ℤ), 0 < N → ∑ j, |m j| ≤ n → Le (e * (n ^ 2 + 1))
     ![thetaFourierTerm T (ThetaMatrixArithmetic.survives N x) m / bound_of_combined_polynomial_families M (tau2 T) c₀] ((fun p : Fin 2 × _ => ![1, 1 / 2] p.1 * mem_roots_map_of_eval_eq_zero (co M T) p.2) ^ (e * (n ^ 2 + 1)))
-def CoordinateGaloisCompatibility : Prop := ∀ g, FrobeniusData fun M => ∀ r, 0 < r → ∀ T ∈ siegelBlockMatrices g r, ∀ (k : ComplexSubfield) σ, Special2.seq2 M ∈ k → firstRadius k (co M T) → IsTrivialOn k σ →
+def CoordinateGaloisCompatibility : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r, 0 < r → ∀ T ∈ siegelBlockMatrices g r, ∀ (k : ComplexSubfield) σ, Special2.seq2 M ∈ k → firstRadius k (co M T) → IsTrivialOn k σ →
   ∃ u, GaloisThetaTransport2 σ T T u
 def EvaluationFieldDegreeBound : Prop := ∀ g r M, 0 < M → ∃ c : ℕ, ∀ (T : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] (N : ℕ) (𝓜 : Finset (Fin r → ℤ)),
   0 < N → (∀ σ, IsTrivialOn k σ → ∃ u, GaloisThetaTransport2 σ T T u) → ∃ k' : ComplexSubfield, FiniteDimensional ℚ k' ∧ k ≤ k' ∧
     Module.finrank ℚ k' ≤ Module.finrank ℚ k * (N + 2) ^ c ∧ ex (1 / (2 * N ^ 2 : ℕ)) ∈ k' ∧
     ∀ c₀ x, ∀ m ∈ 𝓜, thetaFourierTerm T (ThetaMatrixArithmetic.survives N x) m / bound_of_combined_polynomial_families M (tau2 T) c₀ ∈ k'
-def TraceExponentialBounds : Prop := ∀ g, FrobeniusData fun M => ∀ r, ∃ c : ℕ, ∀ (T : CoordinateFamily (g + r)) k (X : ℝ) (Y q : ℕ) v₀ U, HasBoundedArithmeticData M T k X →
+def TraceExponentialBounds : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r, ∃ c : ℕ, ∀ (T : CoordinateFamily (g + r)) k (X : ℝ) (Y q : ℕ) v₀ U, HasBoundedArithmeticData M T k X →
   0 < q → q ≤ Y → SpannedByBounded U Y → (∀ w ∈ U, hcLe2 (tau2 T) * realMatrix w ∈ baseChangeSubmodule ℝ U) → lowerUnit T + realMatrix (hqFixed q v₀) ∈ baseChangeSubmodule ℝ U → ∃ n : ℕ, 0 < n ∧ n ≤ (Y + 2) ^ c ∧
   ∀ χ : ReducedFourVertexData r ℤ, IsSymmetricTraceAnnihilator χ U → (∀ i j, |χ i j| ≤ Y) → let β := ex (n * (χ.map Int.cast * shiftedCentralBlock T (hqFixed q v₀)).trace)
   ∃ k' : ComplexSubfield, FiniteDimensional ℚ k' ∧ k ≤ k' ∧ Module.finrank ℚ k' ≤ Module.finrank ℚ k * (Y + 2) ^ c ∧ β ∈ k' ∧
@@ -72,7 +72,7 @@ def ConjugatedNormalizerSizeBound : Prop := ∀ g r, ∃ c : ℕ, ∀ (𝔩 𝔢
   (∀ i j, |s₀ i j| ≤ X) → s₀.IsSymm → (∀ A, A ∈ 𝔥 ↔ ∃ c a, ∃ v ∈ U, ∃ S ∈ L, group_compatibility_of_lifts 1 (hqFixed q v₀) (hqFixed q' s₀) * A *
     (group_compatibility_of_lifts 1 (hqFixed q v₀) (hqFixed q' s₀))⁻¹ = toSubmodule2 c a v S ∧ IsInfinitesimallySymplectic a ∧ (∃ b ∈ 𝔩, a - b ∈ 𝔢) ∧ ∀ w ∈ U, a * w ∈ U) →
   SpannedByBounded 𝔥.toSubmodule ((X + 2) ^ c)
-def periodMatrix3 : Prop := ∀ g (c : ℝ), 0 < c → FrobeniusData fun M => ∀ r, ∃ e : ℕ, ∀ (T : CoordinateFamily (g + r)) k (X : ℕ), IsReducedMixedPoint c T → HasBoundedArithmeticData M T k X →
+def periodMatrix3 : Prop := ∀ g (c : ℝ), 0 < c → EventuallyOnPositiveMultiples fun M => ∀ r, ∃ e : ℕ, ∀ (T : CoordinateFamily (g + r)) k (X : ℕ), IsReducedMixedPoint c T → HasBoundedArithmeticData M T k X →
   ∃ (𝔩 : Lie g) (q : ℕ) (v₀ : MixedShimura2.IsPowerProductForm g r ℤ) (U : _), IsOptimalLieSubalgebra 𝔩 (tau2 T) ∧ ThetaMatrixArithmetic.Small2 (hErrorNonneg2.intStep 𝔩) ((X + 2) ^ e) ∧
     ThetaMatrixArithmetic.Small2 (ThetaMatrixArithmetic.IntLatticeEnd (-hcLe2 (tau2 T))) ((X + 2) ^ e) ∧ 0 < q ∧ q ≤ (X + 2) ^ e ∧ (∀ i j, |v₀ i j| ≤ (X + 2) ^ e) ∧
     SpannedByBounded U ((X + 2) ^ e) ∧ IsVectorRelationSpace (tau2 T) (lowerUnit T) (hqFixed q v₀) U

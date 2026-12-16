@@ -1,6 +1,6 @@
 /- Reading edition
-Relates scaled polynomial evaluation to integer coordinate polynomials after truncated
-Witt substitution and factors the norm polynomial into linear forms over Witt vectors.
+For p ∤ Δ and deg ρ i ≤ k, rewrites Witt coordinates j < n under wittMatrixSubst via
+ρ', and factors norm polynomial Nf into linear forms when ∏ σ i equals the norm.
 -/
 
 import P.ExplicitBounds.W.WittMatrixSubstitution
@@ -81,7 +81,7 @@ theorem witt_coeff_eq_coordinate_sum {F : Type} [Field F] [NumberField F] {d : �
     (n k : ℕ) (θ : 𝓞 F) (Δ : ℤ) (ρ' : κ × Fin d → MvPolynomial (ι × Fin d) ℤ)
     (ρ : κ → MvPolynomial ι (𝓞 F)) (p : ℕ) [Fact p.Prime]
     (σ : Fin d → (𝓞 F →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p))) (hp : ¬ (p : ℤ) ∣ Δ)
-    (hIndexWeightEq : ∀ i, (ρ i).totalDegree ≤ k)
+    (hTotalDegreeLe : ∀ i, (ρ i).totalDegree ≤ k)
     (hrel : ∀ i, ∑ b : Fin d, C (θ ^ (b : ℕ)) * map (Int.castRingHom (𝓞 F)) (ρ' (i, b)) =
       aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a))
         (homogenizeAt (Δ : 𝓞 F) (k + 1) (ρ i)))
@@ -104,7 +104,7 @@ theorem witt_coeff_eq_coordinate_sum {F : Type} [Field F] [NumberField F] {d : �
           (fun _ : ι × Fin d => n))) Δ, ← map_mul,
       Ring.inverse_mul_cancel _ hunit, map_one]
   have hE := eval_eq_coordinate_sum θ Δ (fun b => ρ' (i, b)) (ρ i) ((WittVector.map C).comp (σ q))
-    (wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p)) _ hu (hIndexWeightEq i) (hrel i)
+    (wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p)) _ hu (hTotalDegreeLe i) (hrel i)
   simp only [RingHom.comp_apply, map_mul, map_pow, mul_assoc, ← Finset.mul_sum] at hE ⊢
   rw [← hE]
   refine coeff_eq_of_truncate_eq ?_ hj

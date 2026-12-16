@@ -1,6 +1,6 @@
 /- Reading edition
-Defines coordinate factors for planar growth data, proves that node-dependent swaps are
-involutions, and assembles a weighted tensor using the resulting coordinate assignments.
+Defines IsSelected, IsGradeExposed, boxCoord, and involutive node-dependent label
+swaps swapNodeAssignments, then assembles the selected-box tensor and growthTensor.
 -/
 
 module
@@ -99,7 +99,7 @@ theorem indexed_box_of_inactive {a : Prop} (h : ¬a) (q : Q D) (ι₀ : Z₀) (k
 def selectedBoxFactor (V : Type) (H : Finset D.C) : V ⊕ Q D → LabelAssignment t → CoordinatePair t × SegmentOutputs t → ℚ :=
   Sum.elim (fun _ _ _ => 1) fun q e x => boxCoord t (IsSelected H q) q (readCoordinate t q e) x.1 x.2
 
-def int_matrix_ext_of_mod_mul_vec [Fintype B] [DecidableEq B] (V : Type) [Fintype V] (H : Finset D.C) : (V ⊕ Q D →
+def selectedBoxTensor [Fintype B] [DecidableEq B] (V : Type) [Fintype V] (H : Finset D.C) : (V ⊕ Q D →
     CoordinatePair t × SegmentOutputs t) → ℚ :=
   weightedProductSum (fun _ => 1) (selectedBoxFactor t V H)
 
@@ -205,10 +205,10 @@ def growthFactor (hz a : Q D → Prop) (ι₀ : Q D → (B → Z₀) → Z₀) :
 
 variable [Fintype B] [DecidableEq B] [Fintype Z]
 
-def nodeWeightedContraction (T : StructuralData B Z W V X) (l : B → t.ExtendedLabel) : (∀ v, X v) → ℚ :=
+def nodeWeightedContraction (T : GradedTensor B Z W V X) (l : B → t.ExtendedLabel) : (∀ v, X v) → ℚ :=
   T.weightedContraction (fun b => t.u b (l b)) fun b => t.θ b (l b)
 
-variable (T : StructuralData B Z W V X) (T₀ : StructuralData B Z₀ W₀ V X₀)
+variable (T : GradedTensor B Z W V X) (T₀ : GradedTensor B Z₀ W₀ V X₀)
 
 def wt (s : B → Finset Z₀) (h : CombinedTensorIndex Z₀ W₀ X X₀ t) : ℚ :=
   indicator2 (∀ b, h.1.2.1 b ∈ s b) * (T₀ h.1.2.1 h.1.2.2 (fun v => (h.1.1 v).2) *

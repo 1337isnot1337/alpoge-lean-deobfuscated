@@ -13,9 +13,9 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 namespace ScaledLimitSetup
-variable {R : GrowthScale} {S : FinitePlace2 R} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerProcess} {z : σ → ℕ → ℝ} {α γ : σ}
+variable {R : GrowthScale} {S : AdmissibleModelData R} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerProcess} {z : σ → ℕ → ℝ} {α γ : σ}
   {w : σ × Fin R.n → ℝ≥0} {P : ℕ → ℕ}
 
 def DegreeBalance (R : GrowthScale) (w w' : ℕ → ℝ) : Prop :=
@@ -40,13 +40,13 @@ theorem DegreeBalance.eventually_add_log_J_le {w w' : ℕ → ℝ} (h : DegreeBa
 
 omit [DecidableEq σ] in
 theorem DegreeBalance.coordinate2 (h : DegreeBalance R (z α) (z γ)) (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ)
-    (hP : ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.joinShiftedUnit i) : R.BoxLaw (Z α + constantLift P • Z γ) (z α) := by
+    (hP : ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.primeWindow i) : R.BoxLaw (Z α + asIntegerSequence P • Z γ) (z α) := by
   refine hDataZ.level_add_smul hNonzero (h.width_params_exist ?_)
   filter_upwards [hP, GrowthScale.tendsto_scale_atTop.eventually_ge_atTop 1] with i hi hIndexJ
   rw [Int.cast_natCast, Nat.abs_cast]
-  exact_mod_cast (R.mem_coefficient_window_iff hi hIndexJ).2.2.2
+  exact_mod_cast (R.prime_and_bounds_of_mem_primeWindow hi hIndexJ).2.2.2
 
-def truncationError (S : FinitePlace2 R) (z₀ : S.X) (m : ℝ) (k : ℕ) (a : ℝ≥0) : ℝ := dist z₀ (S.truncate2 a z₀) + √(2 * m / k)
+def truncationError (S : AdmissibleModelData R) (z₀ : S.X) (m : ℝ) (k : ℕ) (a : ℝ≥0) : ℝ := dist z₀ (S.truncate2 a z₀) + √(2 * m / k)
 
 theorem tendsto_truncation_error_zero (z₀ : S.X) (m : ℝ) : Tendsto (fun j : ℕ => truncationError S z₀ m (j + 2) j) atTop (𝓝 0) := by
   have tail := (tendsto_const_nhds (x := z₀)).dist ((S.tendsto_truncate2 z₀).comp tendsto_natCast_atTop_atTop)
@@ -56,9 +56,9 @@ theorem tendsto_truncation_error_zero (z₀ : S.X) (m : ℝ) : Tendsto (fun j : 
 
 theorem generic_shear_slope_lower_bound (hn : 0 < R.n) (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ) (importedHeightGapProof : DegreeBalance R (z α) (z γ))
     (hw : InterlacingTails (fun j => w (α, j)) fun j => w (γ, j)) {k : ℕ} (hk : 2 ≤ k) (a : ℝ≥0) : R.ForGenericSequence fun P =>
-    norm2 (S.K Z w) ^ 2 - 6 * truncationError S (S.K Z w) (mass2 R.n S.κ (fun j => w (α, j)) - mass2 R.n S.κ fun j => w (γ, j)) k a *
+    norm2 (S.K Z w) ^ 2 - 6 * truncationError S (S.K Z w) (weightedLevelMass R.n S.κ (fun j => w (α, j)) - weightedLevelMass R.n S.κ fun j => w (γ, j)) k a *
       norm2 (S.K Z w) ≤
-    S.exists_geometric_base_change.busemannSlope (.fin P) (S.K (Function.update Z α (Z α + constantLift P • Z γ)) w) (S.exists_geometric_base_change.ν (.fin P) (S.K Z w)) := by
+    S.heightModel.busemannSlope (.fin P) (S.K (Function.update Z α (Z α + asIntegerSequence P • Z γ)) w) (S.heightModel.ν (.fin P) (S.K Z w)) := by
   let N : Fin k → ℤ := fun v => -((v : ℕ) + 1)
   have neg : ∀ v, N v < 0 := fun v => by simp only [N]; omega
   have inj : Function.Injective N := fun v v' e => Fin.ext (by simp only [N] at e; omega)
@@ -72,22 +72,22 @@ theorem generic_shear_slope_lower_bound (hn : 0 < R.n) (hDataZ : R.JointBoxLaw Z
     fun P ⟨hPFirst, joinShiftedUnit⟩ => ?_
   have hP := GrowthScale.withinBounds_of_mem_prime_range joinShiftedUnit
   have size := importedHeightGapProof.coordinate2 hDataZ hNonzero joinShiftedUnit
-  obtain ⟨x, y, hy, e, -, -, hBoundOne⟩ := S.coprime_combination_bound hn F hDataZ hNonzero pos inj hw (constantLift P) 1 hP.2.1 (GrowthScale.exponential_bound_const 1)
+  obtain ⟨x, y, hy, e, -, -, hBoundOne⟩ := S.coprime_combination_bound hn F hDataZ hNonzero pos inj hw (asIntegerSequence P) 1 hP.2.1 (GrowthScale.exponential_bound_const 1)
     (.of_forall fun i => ⟨one_ne_zero, isCoprime_one_right, fun v =>
       ((mul_one (N v)).trans_lt ((neg v).trans_le (Int.natCast_nonneg (P i)))).ne'⟩) ⟨_, by rwa [one_smul]⟩
   rw [one_smul] at hBoundOne
-  have weightedColumnBlocks := HeightModel.StructuralData.of_joint_box_law hDataZ
+  have weightedColumnBlocks := HeightModel.BoxLawsWithUniformResidues.of_joint_box_law hDataZ
   have hk' : (0 : ℝ) < k := by exact_mod_cast pos
-  refine S.exists_geometric_base_change.pairing_lower_bound_perturb hP (S.exists_geometric_base_change.norm_combination_eq weightedColumnBlocks (weightedColumnBlocks.update_add_smul hNonzero ⟨_, size⟩) w) ?_ hBase hBoundOne
+  refine S.heightModel.pairing_lower_bound_perturb hP (S.heightModel.norm_combination_eq weightedColumnBlocks (weightedColumnBlocks.update_add_smul hNonzero ⟨_, size⟩) w) ?_ hBase hBoundOne
     (le_add_of_nonneg_right (Real.sqrt_nonneg _)) (S.norm_truncate_le a _) ?_
   · rw [GramCone.normOf_smul, NNReal.coe_inv, NNReal.coe_natCast, inv_mul_le_iff₀ hk']
     exact upper
-  · rw [S.exists_geometric_base_change.busemann_smul_shift _ _ _ _ hP, GramCone.normOf_smul, NNReal.coe_inv, NNReal.coe_natCast]
+  · rw [S.heightModel.busemann_smul _ _ _ _ hP, GramCone.normOf_smul, NNReal.coe_inv, NNReal.coe_natCast]
     refine le_of_eq_of_le ?_ (mul_le_mul_of_nonneg_left (hPFirst x y hy (e.mono fun _ => And.left)) (inv_pos.2 hk').le)
     ring
 
 theorem generic_finite_shear_of_balance (hn : 0 < R.n) (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ) (importedHeightGapProof : DegreeBalance R (z α) (z γ)) :
-    R.ForGenericSequence fun P => S.exists_geometric_base_change.shearInvariant (.fin P) (constantLift P) Z α γ := by
+    R.ForGenericSequence fun P => S.heightModel.shearInvariant (.fin P) (asIntegerSequence P) Z α γ := by
   obtain ⟨T, count, sub, dense⟩ := TopologicalSpace.exists_countable_dense_subset
     {w : σ × Fin R.n → ℝ≥0 | InterlacingTails (fun j => w (α, j)) fun j => w (γ, j)}
   have hCount := GrowthScale.ForGenericSequence.forall_mem_countable count fun w hw => GrowthScale.ForGenericSequence.all fun j : ℕ =>
@@ -95,11 +95,11 @@ theorem generic_finite_shear_of_balance (hn : 0 < R.n) (hDataZ : R.JointBoxLaw Z
   refine (hCount.and2 GrowthScale.eventually_mem_prime_range).mono fun P ⟨h, joinShiftedUnit⟩ => ?_
   have hP := GrowthScale.withinBounds_of_mem_prime_range joinShiftedUnit
   have size := importedHeightGapProof.coordinate2 hDataZ hNonzero joinShiftedUnit
-  have weightedColumnBlocks := HeightModel.StructuralData.of_joint_box_law hDataZ
-  refine S.exists_geometric_base_change.shearInvariant_of_dense hP weightedColumnBlocks hNonzero ⟨_, size⟩ dense fun w hw => ?_
-  refine S.exists_geometric_base_change.proj_eq_of_pairing_ge hP (S.exists_geometric_base_change.norm_combination_eq weightedColumnBlocks (weightedColumnBlocks.update_add_smul hNonzero ⟨_, size⟩) w)
+  have weightedColumnBlocks := HeightModel.BoxLawsWithUniformResidues.of_joint_box_law hDataZ
+  refine S.heightModel.shearInvariant_of_dense hP weightedColumnBlocks hNonzero ⟨_, size⟩ dense fun w hw => ?_
+  refine S.heightModel.proj_eq_of_pairing_ge hP (S.heightModel.norm_combination_eq weightedColumnBlocks (weightedColumnBlocks.update_add_smul hNonzero ⟨_, size⟩) w)
     (le_of_tendsto' (x := atTop) ?_ (h w hw))
   simpa using (((tendsto_truncation_error_zero (S.K Z w) _).const_mul 6).mul_const (norm2 (S.K Z w))).const_sub (norm2 (S.K Z w) ^ 2)
 
 end ScaledLimitSetup
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

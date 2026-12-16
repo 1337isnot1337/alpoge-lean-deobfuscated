@@ -88,7 +88,7 @@ private theorem interval_union_scheme_dist_sq_le [W.IsDense] {D : WeightedSuppor
     (hI : ∀ l ∈ Λ, joinShiftedUnit η l ⊆ admissibleWindow p) {lam : ℝ≥0} (ok : withinBounds p (indicatorWeight (intervalUnion η Λ)) lam) (hl : ∀ l ∈ Λ, upperWindow η l ≤ lam)
     {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) (a : σ × Fin n → ℝ≥0)
     (hE : Uniform2 (fun ω α => E α ω)) :
-    dist (S.trivial_of_quartic_vanish (indicatorWeight (intervalUnion η Λ)) n E a) (EffectiveMixedShimuraModelForm.schemeTensor 𝒥 E a) ^ 2 ≤
+    dist (S.trivial_of_quartic_vanish (indicatorWeight (intervalUnion η Λ)) n E a) (GrowthScaleModels.schemeTensor 𝒥 E a) ^ 2 ≤
       n * (∑ q, (a q : ℝ)) ^ 2 * ((η * lam) ^ 2 * (Λ.card * dyadicScale η)) := by
   obtain ⟨-, -, hLinkProp⟩ := routing_union_moments h hl
   have link : ∀ (l : Λ) (j : Fin n) E, Uniform2 E → 𝒥.comb (fun _ : Unit => E)
@@ -123,7 +123,7 @@ theorem interval_combination_of_scheme : ReductionToCoreAuxiliaryEstimates := by
   rw [hwFst, hwSnd] at zeta
   rw [hwFst] at hξ
   refine ⟨pushforwardFrame c (S.trivial_of_quartic_vanish (indicatorWeight (intervalUnion η Λ)) (m + 1)), ξ, frame_laws_pushforward c zeta, hξ, fun E a hE => ?_⟩
-  have schemeTensor : EffectiveMixedShimuraModelForm.schemeTensor hKBase E a = c.shiftIncrement (EffectiveMixedShimuraModelForm.schemeTensor 𝒥 E a) := e' _ _
+  have schemeTensor : GrowthScaleModels.schemeTensor hKBase E a = c.shiftIncrement (GrowthScaleModels.schemeTensor 𝒥 E a) := e' _ _
   rw [schemeTensor]
   exact (congrArg (· ^ 2) (c.isometry_pushforward.dist_eq _ _)).trans_le
     (interval_union_scheme_dist_sq_le S hw L 𝒥 (fun l j E hE => by rw [e l j E hE, hT]) hI ok hLam E a hE)

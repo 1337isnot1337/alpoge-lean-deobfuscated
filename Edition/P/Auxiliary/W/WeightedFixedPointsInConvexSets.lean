@@ -19,7 +19,7 @@ namespace CompleteCATZeroSpace
 variable {ι G : Type*} [Group G] {X : ι → Type*} [∀ a, MetricSpace (X a)] [∀ a, CompleteCATZeroSpace (X a)]
   [∀ a, MulAction G (X a)] [∀ a, IsIsometricSMul G (X a)]
 
-theorem exists_fixedPoint_weighted_dist_le [Fintype ι] {w : ι → ℝ} (hw : ∀ a, 0 < w a) {K : ∀ a, Set (X a)} (hK : ∀ a, ClosedConvexSet (K a))
+theorem exists_fixedPoint_weighted_dist_le [Fintype ι] {w : ι → ℝ} (hw : ∀ a, 0 < w a) {K : ∀ a, Set (X a)} (hK : ∀ a, NonemptyClosedConvexSet (K a))
     (x : ∀ a, X a) (hx : ∀ (g : G) a, g • x a ∈ K a) {r : ℝ}
     (hr : ∀ g : G, ∑ a, w a * dist (g • x a) (x a) ^ 2 ≤ r) :
     ∃ p : ∀ a, X a, (∀ a, p a ∈ K a) ∧ (∀ (g : G) a, g • p a = p a) ∧ ∑ a, w a * dist (p a) (x a) ^ 2 ≤ r := by
@@ -43,7 +43,7 @@ theorem exists_fixedPoint_weighted_dist_le [Fintype ι] {w : ι → ℝ} (hw : �
     refine (LipschitzWith.of_dist_le_mul (K := (√(w a)).toNNReal⁻¹) fun p q => ?_).continuous
     rw [NNReal.coe_inv, Real.coe_toNNReal _ (Real.sqrt_nonneg _), le_inv_mul_iff₀ (Real.sqrt_pos.2 (hw a))]
     exact PiLp.dist_apply_le p q a
-  have conv : ClosedConvexSet {p : PiLp 2 Y | ∀ a, c p a ∈ K a} := by
+  have conv : NonemptyClosedConvexSet {p : PiLp 2 Y | ∀ a, c p a ∈ K a} := by
     refine ⟨?_, fun p hp q hq t ht a => ?_, WithLp.toLp 2 fun a => (hK a).ne.some, fun a => (hK a).ne.some_mem⟩
     · rw [Set.ofPred_forall]
       exact isClosed_iInter fun a => (hK a).closed.preimage (cont a)
@@ -57,7 +57,7 @@ theorem exists_fixedPoint_weighted_dist_le [Fintype ι] {w : ι → ℝ} (hw : �
     (dist_sq_eq_integral_shiftOverlap p (WithLp.toLp 2 x)).symm.trans_le ((Real.le_sqrt dist_nonneg hrNonneg).1 controlled_approx_of_same_point)⟩
 
 theorem exists_fixedPoint_finset_dist_le (s : Finset ι) {w : ι → ℝ} (hw : ∀ a ∈ s, 0 < w a) {K : ∀ a, Set (X a)}
-    (hK : ∀ a, ClosedConvexSet (K a)) (o : ∀ a, X a) (ho : ∀ (g : G) a, g • o a = o a) (x : ∀ a, X a)
+    (hK : ∀ a, NonemptyClosedConvexSet (K a)) (o : ∀ a, X a) (ho : ∀ (g : G) a, g • o a = o a) (x : ∀ a, X a)
     (hx : ∀ (g : G) a, g • x a ∈ K a) :
     ∃ (p : ∀ a, X a) (g₀ : G), (∀ a, p a ∈ K a) ∧ (∀ g : G, ∀ a ∈ s, g • p a = p a) ∧
       ∑ a ∈ s, w a * dist (p a) (x a) ^ 2 ≤ 2 * ∑ a ∈ s, w a * dist (g₀ • x a) (x a) ^ 2 := by

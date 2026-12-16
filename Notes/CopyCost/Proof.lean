@@ -44,7 +44,7 @@ theorem withOverhead {P : Type} (F : TensorValuation P) {M : Type}
     simp only [tensor2, recordColor, diagonalIndicator, diagonalColorTensor, number.apply_eq_iff_eq,
       ite_true, onS, ite_and, mul_ite, mul_one, mul_zero]
     split_ifs <;> rfl
-  have lower := F.upper_companion extract y
+  have lower := F.val_le_of_ratRestricts extract y
   have upper := F.val_prod_le_add T
     (diagonalIndicator (A := Fin (2 * S.card * Fintype.card M + 1)) (insert q S)) y
   rw [F.mul _ _ y nonzero (diagonal_ne_zero S), F.val_uniform] at lower
@@ -55,14 +55,14 @@ theorem withOverhead {P : Type} (F : TensorValuation P) {M : Type}
 omit [∀ v, Fintype (X v)] in
 theorem bundleCopies {M : Type} [DecidableEq M] (S : Finset V) (q : V)
     (c : ∀ v, X v → M) (T : (∀ v, X v) → ℚ) (n : ℕ) (z : ∀ v, Fin n → X v × M) :
-    scale2 n (recordColor S q c T) z =
-      recordColor S q (fun v a i => c v (a i)) (scale2 n T)
+    tensorPow n (recordColor S q c T) z =
+      recordColor S q (fun v a i => c v (a i)) (tensorPow n T)
         fun v => (fun i => (z v i).1, fun i => (z v i).2) := by
   -- Testing each copy on all of S is the same as testing each vertex on a word.
   have swap : (∀ i, ∀ u ∈ S, c u (z u i).1 = (z q i).2) ↔
       ∀ u ∈ S, ∀ i, c u (z u i).1 = (z q i).2 :=
     ⟨fun h u hu i => h i u hu, fun h i u hu => h u hu i⟩
-  simp only [recordColor, scale2, Fintype.prod_ite_zero, funext_iff, swap]
+  simp only [recordColor, tensorPow, Fintype.prod_ite_zero, funext_iff, swap]
 
 -- Project 11 · P.M86327 · lines 94–100 · adapted
 theorem logBudget {s m : ℕ} (hm : 0 < m) (n : ℕ) :
@@ -87,16 +87,16 @@ theorem outside {P : Type} (F : TensorValuation P) {M : Type}
   -- This additive error is independent of the number of copies.
   refine TensorDegeneration.le_of_linear_const_bound
     (c := (F.g fun v : (insert q S : Finset V) => y v) * Real.log (2 * S.card + 1)) fun n => ?_
-  have packed : RatRestricts (scale2 n (recordColor S q c T))
-      (recordColor S q (fun v a i => c v (a i)) (scale2 n T)) :=
+  have packed : RatRestricts (tensorPow n (recordColor S q c T))
+      (recordColor S q (fun v a i => c v (a i)) (tensorPow n T)) :=
     RatRestricts.sub' (fun _ a => (fun i => (a i).1, fun i => (a i).2)) (bundleCopies S q c T n)
-  have wordsAgree : ∀ x, scale2 n T x ≠ 0 → ∀ u ∈ S, ∀ v ∈ S,
+  have wordsAgree : ∀ x, tensorPow n T x ≠ 0 → ∀ u ∈ S, ∀ v ∈ S,
       (fun i => c u (x u i)) = fun i => c v (x v i) := by
     intro x hx u hu v hv
     funext i
     exact agree _ (prod_ne_zero_iff.1 hx i (mem_univ i)) u hu v hv
-  have lower := F.upper_companion packed y
-  have upper := withOverhead F (scale2 n T) y hS wordsAgree hq
+  have lower := F.val_le_of_ratRestricts packed y
+  have upper := withOverhead F (tensorPow n T) y hS wordsAgree hq
     (packed.ne_zero_of_ne_zero (tensorPow_ne_zero nonzero n))
   have cost := mul_le_mul_of_nonneg_left (logBudget (s := S.card) (Fintype.card_pos (α := M)) n)
     (F.g_nonneg2 fun v : (insert q S : Finset V) => y v)
@@ -127,7 +127,7 @@ theorem copyCost {P : Type} (F : TensorValuation P) {M : Type} [Fintype M] [Deci
     F.g_mono_of_range_subset fun _ ⟨v, hv⟩ => ⟨⟨v, mem_insert_of_mem v.2⟩, hv⟩
   have fee := mul_nonneg (sub_nonneg.2 mono) (Real.log_natCast_nonneg (Fintype.card M))
   by_cases hq : q ∈ S
-  · exact (F.upper_companion (inside T agree hq) y).trans (le_add_of_nonneg_right fee)
+  · exact (F.val_le_of_ratRestricts (inside T agree hq) y).trans (le_add_of_nonneg_right fee)
   by_cases zero : recordColor S q c T = 0
   · rw [zero, F.zero]
     exact add_nonneg (F.nonneg2 _) fee

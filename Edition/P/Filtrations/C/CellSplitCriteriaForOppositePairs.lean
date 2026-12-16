@@ -129,7 +129,7 @@ theorem compatible_elements_closed (h : IsOpposite x x') : IsCellSplit x x' ⊥ 
   exact abs_nonpos_iff.1 (ge_of_tendsto (((continuous_const.mul Real.continuous_sqrt).tendsto' 0 0
     (by simp)).mono_left nhdsWithin_le_nhds) (eventually_nhdsWithin_of_forall key))
 
-theorem compatible_element_comp (h : IsOpposite x x') (φ : ℝ → ℝ) (hφ : FrobeniusData φ) (hφ' : FrobeniusData fun a => -φ (-a))
+theorem compatible_element_comp (h : IsOpposite x x') (φ : ℝ → ℝ) (hφ : MonotoneWithLinearGrowth φ) (hφ' : MonotoneWithLinearGrowth fun a => -φ (-a))
     {S : L} (hS : IsCellSplit x x' S) : IsCellSplit (Filtration2.comp φ hφ x) (Filtration2.comp _ hφ' x') S := by
   rw [isCellSplit_iff_val_le (isOpposite_comp_reflected h φ hφ hφ')]
   intro a

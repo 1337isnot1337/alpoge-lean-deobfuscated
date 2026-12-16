@@ -1,6 +1,6 @@
 /- Reading edition
-Proves integral limit estimates for nonnegative functions and uses mean value arguments to
-choose fine shifted grids with controlled sums of function increments.
+Proves Fatou bounds for nonnegative limits and b * e b → 0 for nonnegative antitone
+integrable e on Ioi 0. Uses mean value to build shifted grids for continuous f, g.
 -/
 
 module
@@ -76,9 +76,9 @@ private theorem exists_grid_sum_eq_endpoint_diff (hG : ∀ x, HasDerivAt G (g x)
       (∑ j ∈ Finset.range k, (g (a + θ + (j + 1) * δ) - g (a + θ + (j + 1) * δ - τ * δ))) θ := fun θ =>
     HasDerivAt.fun_sum fun j _ => ((hD _).comp_add_const _ _).comp_const_add a θ
   obtain ⟨θ, mem, hθ⟩ := exists_mean_value hΦ δ hδ.le
-  obtain ⟨ξ, hMemG, hξ⟩ := exists_mean_value hG (a + δ) t₀
+  obtain ⟨ξ, hXiMem, hξ⟩ := exists_mean_value hG (a + δ) t₀
   obtain ⟨ζ, hZetaMem, hζ⟩ := exists_mean_value hG (a + k * δ + δ) t₀
-  refine ⟨θ, by simpa using mem, ξ, ⟨by linarith [hMemG.1], hMemG.2⟩, ζ, ⟨by linarith [hZetaMem.1], hZetaMem.2⟩, ?_⟩
+  refine ⟨θ, by simpa using mem, ξ, ⟨by linarith [hXiMem.1], hXiMem.2⟩, ζ, ⟨by linarith [hZetaMem.1], hZetaMem.2⟩, ?_⟩
   have hTelescopingSum := Finset.sum_range_sub (fun j : ℕ => D (a + j * δ + δ)) k
   rw [← Finset.sum_sub_distrib, Finset.sum_congr rfl (g := fun j : ℕ => D (a + (j + 1 : ℕ) * δ + δ) - D (a + j * δ + δ))
     fun j _ => by congr 2 <;> push_cast <;> ring, hTelescopingSum] at hθ
@@ -100,13 +100,13 @@ theorem exists_step_approx {f : ℝ → ℝ} (hf : Continuous f) (hg : Continuou
   set δ := (b - a) / k with hδ
   have δpos : 0 < δ := div_pos (sub_pos.2 hab) kpos
   have hEndpointEq : a + k * δ = b := by rw [hδ, mul_div_cancel₀ _ kpos.ne']; ring
-  obtain ⟨θ, mem, ξ, hMemG, ζ, hZetaMem, sum⟩ :=
+  obtain ⟨θ, mem, ξ, hXiMem, ζ, hZetaMem, sum⟩ :=
     exists_grid_sum_eq_endpoint_diff (fun x => (hg.integral_hasStrictDerivAt 0 x).hasDerivAt) a δpos hτ k
   rw [hEndpointEq] at hZetaMem
   have hDistLtOfMemIcc : ∀ {x y η : ℝ}, x ∈ Icc y (y + δ) → δ < η → dist x y < η := fun h h' => by
     rw [Real.dist_eq, abs_lt]; constructor <;> linarith [h.1, h.2]
   have e₁ := abs_lt.1 (h₁ (hDistLtOfMemIcc (x := a + θ) ⟨by linarith [mem.1], by linarith [mem.2]⟩ k₁))
-  have e₂ := abs_lt.1 (h₂ (hDistLtOfMemIcc hMemG k₂))
+  have e₂ := abs_lt.1 (h₂ (hDistLtOfMemIcc hXiMem k₂))
   have e₃ := abs_lt.1 (h₃ (hDistLtOfMemIcc hZetaMem k₃))
   refine ⟨a + θ, δ, k, δpos, k₄.le, by linarith [mem.2], by linarith [mem.1], ?_⟩
   rw [sum]

@@ -116,7 +116,7 @@ theorem extended_theta_ratio_fields (a : OptimalSubvarietyInputs) {g r M n k : �
 
 theorem theta_field_transfer_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) : ArithmeticLiftAssembly := by
   intro l1 _ _ al S g
-  refine FrobeniusData.mono (FrobeniusData.conj2 (a.b.frobBase g) (FrobeniusData.conj2 (a.b.stabilizer2 g) (FrobeniusData.conj2 (a.emb g) (al g)))) ?_
+  refine EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (EventuallyOnPositiveMultiples.conj2 (a.b.stabilizer2 g) (EventuallyOnPositiveMultiples.conj2 (a.emb g) (al g)))) ?_
   rintro M M0 ⟨⟨c, 𝒯, hg⟩, mu, em, al⟩ hBase f ⟨r, 𝔲, D, B⟩ n κ K k1_2 hkAddTwo hPowEq19 hMulLe18
   have hBase2 := ((S.C B.D).base M M0 hBase).1
   let φ : ReducedFourVertexData r ℚ →ₗ[ℚ] ReducedFourVertexData (r + n) ℚ :=

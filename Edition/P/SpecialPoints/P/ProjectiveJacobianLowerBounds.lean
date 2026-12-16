@@ -295,7 +295,7 @@ theorem base_scale_input (hFinMod : FunctionalTranscendence.DefiningMatrixHeight
   have : K.levelPowerOperator (K.scaleOfGrowthBound g B) c.N 0 := ⟨le_trans (by
     simpa using LinearMap.finrank_le_finrank_of_injective (f := c.B.mulVecLin) c.op.2.2.2.1) sd.2.1.1⟩
   obtain ⟨m, m1, rho_inv_mul_rho, hFourMSqLe, hAckLe, hRest⟩ : ∃ m : ℕ, 2 ^ (S.C D).r 3 ≤ m ∧ c.N.factorial ≤ m ∧ 4 * m * m ≤ b ∧ A 1 (A 40 (F R)) ≤ m ∧
-      ∀ y ∈ D.X, ‖c.cd y‖ ≤ m := ⟨(K.scaleOfGrowthBound g B).affineLineGrading 7, K.o097893 _ _ 7, K.o097893 _ _ 7, (K.o097893 (K.scaleOfGrowthBound g B) _ 9).trans (iterate_le_of_scale_le g l),
+      ∀ y ∈ D.X, ‖c.cd y‖ ≤ m := ⟨(K.scaleOfGrowthBound g B).affineLineGrading 7, K.le_affineLineGrading_of_le _ _ 7, K.le_affineLineGrading_of_le _ _ 7, (K.le_affineLineGrading_of_le (K.scaleOfGrowthBound g B) _ 9).trans (iterate_le_of_scale_le g l),
     (A_succ_eq 40 _).ge.trans (A_iterate_le_iterate g R (i := 1) (k := 7)), fun y a => (((chartBound_scale.at g sd 0 7).2 c hc).2.2 y a).1⟩
   have m0 : 1 ≤ m := Nat.one_le_two_pow.trans m1
   have hmOne : (1 : ℝ) ≤ m := Nat.one_le_cast.2 m0

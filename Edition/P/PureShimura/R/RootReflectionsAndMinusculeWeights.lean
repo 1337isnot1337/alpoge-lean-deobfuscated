@@ -79,7 +79,7 @@ theorem norm_pos_of_ne_zero3 (n : p ≠ 0) : 0 < N p p := by
   rw [← a, e, map_smul, map_smul, LinearMap.smul_apply] at b
   exact (smul_pos_iff_of_pos_left d).1 ((smul_pos_iff_of_pos_left d).1 b)
 theorem topPath (n : N p p ≤ 0) : p = 0 := by_contra fun z => (h.norm_pos_of_ne_zero3 z).not_ge n
-theorem o153732 (p : ι → ℤ) : 0 ≤ N p p := le_of_not_gt fun n => by simp [h.topPath n.le] at n
+theorem cartanPairing_self_nonneg (p : ι → ℤ) : 0 ≤ N p p := le_of_not_gt fun n => by simp [h.topPath n.le] at n
 theorem exists_lattice_matrix_factorization (a b : ℤ) (p q : ι → ℤ) : N (a • p + b • q) (a • p + b • q) = a ^ 2 * N p p + 2 * a * b * N p q + b ^ 2 * N q q := by
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, h.stabilizer_proj_eq_of_cond_indep q p]
   simp only [zsmul_eq_mul]
@@ -96,7 +96,7 @@ theorem blockMinGram (i : ι) (u v : ι → ℤ) : simpleReflection M i u ⬝ᵥ
   rw [← h.dot_reflect_eq (v := simpleReflection M i u), ← h.row, ← mulVec_smul, ← mulVec_sub, ← Pi.single_smul, smul_eq_mul, mul_one, ← h.vecMul_eq_mulVec v]; rfl
 theorem norm_eq_two_of_isRoot (r : LocalChartData3 M v) : v ⬝ᵥ M *ᵥ v = 2 := isRoot_induction (P := fun v => v ⬝ᵥ M *ᵥ v = 2) h.hIdem4 (fun v i k => (h.blockMinGram i v v).trans k) r
 theorem of_norm_lt_two (n : N p p < 2) : isMinuscule M p := fun v r => by
-  have := (h.o153732 _).trans_eq (h.exists_lattice_matrix_factorization 2 (-(v ⬝ᵥ p)) p (M *ᵥ v))
+  have := (h.cartanPairing_self_nonneg _).trans_eq (h.exists_lattice_matrix_factorization 2 (-(v ⬝ᵥ p)) p (M *ᵥ v))
   rw [h.mem_roots_map_of_eval_eq_zero, h.hPairing6, h.norm_eq_two_of_isRoot r] at this
   have k : (v ⬝ᵥ p) ^ 2 < 2 ^ 2 := by rify; qify at this; exact_mod_cast (by push_cast at this; linarith : ((v ⬝ᵥ p : ℤ) : ℚ) ^ 2 < 4)
   exact Int.lt_add_one_iff.1 (abs_lt_of_sq_lt_sq k zero_le_two)

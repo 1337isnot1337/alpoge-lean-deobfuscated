@@ -50,10 +50,10 @@ theorem rename_mem_weightAtMost2 {e : σ → ι} (he : Function.Injective e) (ω
 
 theorem rename_mem_weightAtLeast {e : σ → ι} (he : Function.Injective e) (ω : ι → ℝ) (γ : ℝ) {A : JetCoeffIndex K n σ}
     (hA : A ∈ weightAtLeast p _ K (ω ∘ e) γ) : rename (coordMap6 n e) A ∈ weightAtLeast p _ K ω γ := by
-  refine mem_weightedDegGeOne.2 fun b hb => ?_
+  refine mem_weightAtLeast_iff.2 fun b hb => ?_
   obtain ⟨a, ha, rfl⟩ := exists_of_mem_support_rename he hb
   rw [indexWeight_mapDomain2]
-  exact mem_weightedDegGeOne.1 hA a ha
+  exact mem_weightAtLeast_iff.1 hA a ha
 
 omit [Fact p.Prime] in
 theorem rename_coeff_wittVariables {R : Type} [CommRing R] (e : σ → ι) (s : σ) (j : ℕ) :

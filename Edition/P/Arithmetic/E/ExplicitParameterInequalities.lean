@@ -42,7 +42,7 @@ theorem bound_of_prime_selection {boundFn2 : ℕ → ℕ → ℕ →
     ℕ} (hF : ArithBounds.Curves2.LargeHeightReductionStatement boundFn2) (hA :
     ArithBounds.Curves2.SingleWittWitnessStatement) (hP : ArithBounds.Curves2.ProductWittWitnessStatement)
     {a N d J₀ Q : ℕ}
-    (hO : NumberFieldPrimeSelectionBound d (Fin 5) (Fin 2) 2 1 (ArithBounds.Curves2.curveSelectionDegreeBound a N d) J₀ Q) :
+    (hO : NumberFieldPrimeSelectionVanishing d (Fin 5) (Fin 2) 2 1 (ArithBounds.Curves2.curveSelectionDegreeBound a N d) J₀ Q) :
     weightedCurveHeightBound a N d ((boundFn2 a N d * (J₀ + Q + 1) : ℕ) : ℝ) := by
   intro F _ _ hd G α β lam hD s t hst
   by_contra hlt
@@ -83,7 +83,7 @@ theorem coordinate_update_gram_bound_of_vanishing {B growthBound2 : ℕ → ℕ}
   generalize hk : ArithBounds.Curves2.curveSelectionDegreeBound a N d = k at h5 hKBound
   have hs := hO.1 k
   have hKLeBlockSize : k ≤ growthBound2 k := le_trans (by nlinarith) hs
-  have hc : NumberFieldPrimeSelectionBound d (Fin 5) (Fin 2) 2 1 k (B (growthBound2 k)) ((B (growthBound2 k) + 1) * growthBound2 k) :=
+  have hc : NumberFieldPrimeSelectionVanishing d (Fin 5) (Fin 2) 2 1 k (B (growthBound2 k)) ((B (growthBound2 k) + 1) * growthBound2 k) :=
     hO.2 d (Fin 5) (Fin 2) 2 1 k _ _ (by rw [Fintype.card_fin]; omega) (by rw [Fintype.card_fin]; omega)
       (by omega) (by norm_num) (by omega) (by omega)
       (hB _ _ _ _ _ _ (by rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]; omega)

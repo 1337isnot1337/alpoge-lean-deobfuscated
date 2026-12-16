@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes a closed-cone criterion for membership of filtration-pair generators and uses
-closure of an equivariant embedding's image to pull back equivariant filtration pairs
-whose projective values lie in the range.
+Proves a closed-cone criterion for Y.f 0 and Y.h 0, with nonneg-pairing cone,
+projective-pairing vanishing, and swap-vanishing lemmas. Pulls back any filtration
+pair whose projective values lie in an equivariant embedding's range up to Eqv.
 -/
 
 module
@@ -19,13 +19,13 @@ variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] {M N : FiniteRankModel.{0
 
 theorem exists_finitaryGL_map_coordForm {d : CoordSpace p} {φ : CoordDual p} (hφ : IsAdmissibleForm p φ) (hd : φ d ≠ 0) :
     ∃ g : finitaryGL p, g.1 (e p 0) = (φ d)⁻¹ • d ∧ dualAction g (coordForm2 p 0) = φ := by
-  obtain ⟨g, hg⟩ := finitaryGL.exists_partition_chain_coordinates ![(φ d)⁻¹ • d] ![φ] (by simpa using hφ) (by simp [hd])
+  obtain ⟨g, hg⟩ := finitaryGL.exists_map_dual_frame ![(φ d)⁻¹ • d] ![φ] (by simpa using hφ) (by simp [hd])
   exact ⟨g, hg 0⟩
 
 theorem f_zero_and_h_zero_mem_of_cone (Y : EquivariantFiltrationPair a) {𝒦 : Set M.F} (hc : IsClosed 𝒦) (hs : ∀ (c : ℝ≥0), ∀ x ∈ 𝒦, c • x ∈ 𝒦)
-    (hb : ∀ x ∈ 𝒦, ∀ y ∈ 𝒦, x ⊞₂ y ∈ 𝒦) (n : ℕ) (h : ∀ l > n, ∀ s, a.toFiltration3 (swapCoords p 1 l) (Y.coordinateSetoid s) ∈ 𝒦) :
+    (hb : ∀ x ∈ 𝒦, ∀ y ∈ 𝒦, x ⊞₂ y ∈ 𝒦) (n : ℕ) (h : ∀ l > n, ∀ s, a.toFiltration3 (swapCoords p 1 l) (Y.projectiveHalfBoxSum s) ∈ 𝒦) :
     Y.f 0 ∈ 𝒦 ∧ Y.h 0 ∈ 𝒦 := by
-  have lim : ∀ s z, Tendsto (runningMean fun l => a.toFiltration3 (swapCoords p 1 (l + n + 1)) (Y.coordinateSetoid s)) atTop
+  have lim : ∀ s z, Tendsto (runningMean fun l => a.toFiltration3 (swapCoords p 1 (l + n + 1)) (Y.projectiveHalfBoxSum s)) atTop
       (𝓝 ((1 / 2 : ℝ≥0) • z)) → z ∈ 𝒦 := fun s z hz => by
     have hLimitMem := hc.mem_of_tendsto hz (.of_forall fun k =>
       iterMean_mem_convex (convex_of_smul_box_mem hs hb) k fun l _ => h _ (by omega) s)
@@ -40,17 +40,17 @@ theorem nonneg_gram_box_mem (u : M.F) : ∀ z ∈ {z | 0 ≤ pairing2 z u}, ∀ 
 
 theorem gram_coordinate_eq_zero (X : EquivariantFiltrationPair a) (g : finitaryGL p) {u : M.F}
     (h : ∀ s t, s ≠ t → pairing2 u (X.F (g.1 (projectiveVector s))) + pairing2 u (X.H (dualAction g (projectiveForm2 t))) = 0) (s) :
-    pairing2 u (a.toFiltration3 g (X.coordinateSetoid s)) = 0 := by
-  have pair : ∀ s t, s ≠ t → pairing2 u (a.toFiltration3 g (X.coordinateSetoid s)) + pairing2 u (a.toFiltration3 g (X.coordinateSetoid t)) = 0 := fun s t hst => by
-    refine le_antisymm (Filtration2.IsOpposite.inner_add_inner_nonpos ((isoTransfer_equiv _ _).2 (X.opposite_projective_midpoints hst)) u) ?_
+    pairing2 u (a.toFiltration3 g (X.projectiveHalfBoxSum s)) = 0 := by
+  have pair : ∀ s t, s ≠ t → pairing2 u (a.toFiltration3 g (X.projectiveHalfBoxSum s)) + pairing2 u (a.toFiltration3 g (X.projectiveHalfBoxSum t)) = 0 := fun s t hst => by
+    refine le_antisymm (Filtration2.IsOpposite.inner_add_inner_nonpos ((mapFiltration_isOpposite_iff _ _).2 (X.opposite_projective_midpoints hst)) u) ?_
     rw [action_coordinate_formula, action_coordinate_formula, inner_smul_right2, inner_smul_right2, ← mul_add]
     refine mul_nonneg (NNReal.coe_nonneg _) ?_
-    linarith [h s t hst, h t s hst.symm, inner_box_left_of_compatible u (X.F (g.1 (projectiveVector s))) (X.H (dualAction g (projectiveForm2 s))),
-      inner_box_left_of_compatible u (X.F (g.1 (projectiveVector t))) (X.H (dualAction g (projectiveForm2 t)))]
+    linarith [h s t hst, h t s hst.symm, inner_add_le_inner_box u (X.F (g.1 (projectiveVector s))) (X.H (dualAction g (projectiveForm2 s))),
+      inner_add_le_inner_box u (X.F (g.1 (projectiveVector t))) (X.H (dualAction g (projectiveForm2 t)))]
   obtain ⟨t, v, h₁, h₂, h₃⟩ := exists_two_other_projective_points s
   linarith [pair _ _ h₁, pair _ _ h₂, pair _ _ h₃]
 
-theorem exists_doubling_element (g : finitaryGL p) {n : ℕ} (hn : ∀ i < n, dualAction g (coordForm2 p 0) (e p i) = 0) :
+theorem exists_swap_projectiveForm_zero (g : finitaryGL p) {n : ℕ} (hn : ∀ i < n, dualAction g (coordForm2 p 0) (e p i) = 0) :
     ∃ N, ∀ l > N, ∀ s, ∀ i < n, dualAction (g * swapCoords p 1 l) (projectiveForm2 s) (e p i) = 0 := by
   obtain ⟨N, hN⟩ := eventually_atTop.1 (finitaryGL.eventually_fix_coordForm g)
   refine ⟨N + n, fun l hl s i hi => ?_⟩
@@ -112,17 +112,17 @@ theorem filtrationPairAxioms_invFun :
   · rw [i.toFiltration_equivariant, F hd, F (g.1.map_ne_zero_iff.2 hd), Y.F_equivariant g d hd]
   · rw [i.toFiltration_equivariant, H hφ, H (hφ.dualAction g), Y.G_equivariant g φ hφ]
   · exact (firstMoment_mapFiltration _ (i.size2 Unit) _).symm.trans (F₀.symm ▸ Y.mean :)
-  · exact (isoTransfer_equiv _ (i.size2 Unit)).1 (F₀.symm ▸ H₀.symm ▸ Y.of_equiv2 :)
+  · exact (mapFiltration_isOpposite_iff _ (i.size2 Unit)).1 (F₀.symm ▸ H₀.symm ▸ Y.isOpposite_base :)
   · rw [hGramPreserved, F₀, F₁, Y.inner_zero_left3]
   · rw [hGramPreserved, F₀, H₁, Y.inner_zero_middle]
   · rw [hGramPreserved, H₀, H₁, Y.inner_zero_right3]
   · rw [box, box, F F₀₁, F₀, F₁, Y.F_add_box_eq]
   · rw [box, box, H hSumCoord2, H₀, H₁, Y.G_add_box_eq]
 end Descent
-theorem exists_pullback_of_range_mem (i : EquivariantEmbedding a b) {Y : EquivariantFiltrationPair b} (h : ∀ s, Y.coordinateSetoid s ∈ Set.range i.toFiltration3) :
+theorem exists_pullback_of_range_mem (i : EquivariantEmbedding a b) {Y : EquivariantFiltrationPair b} (h : ∀ s, Y.projectiveHalfBoxSum s ∈ Set.range i.toFiltration3) :
     ∃ Z : EquivariantFiltrationPair a, (Z.transfer3 i).Eqv Y := by
   obtain ⟨hf, hh⟩ := f_zero_and_h_zero_mem_of_cone Y (isClosed_range_toFiltration i) (smul_mem_range_toFiltration i) (box_mem_range_toFiltration i) 0
     fun l _ s => action_mem_range_toFiltration i (h s) _
-  exact ⟨(filtrationPairAxioms_invFun i hf hh).final_consequence, Function.invFun_eq hf, Function.invFun_eq hh⟩
+  exact ⟨(filtrationPairAxioms_invFun i hf hh).toPair, Function.invFun_eq hf, Function.invFun_eq hh⟩
 
 end AuxiliaryTheory.PrimeCoordinates.PairDescent

@@ -31,9 +31,9 @@ structure Pair : Type 1 where
   x : Fin (M + 1) → K
   x_zero : x 0 = 1
   x_ne : ∀ b, x b ≠ 0
-  auxProof : IntermediateField.adjoin ℚ (Set.range x) = ⊤
+  coordinatesGenerateField : IntermediateField.adjoin ℚ (Set.range x) = ⊤
   n : ℕ
-  shiftDerivation : Basis (Fin n) K (Derivation ℚ K K)
+  basisOfQDerivations : Basis (Fin n) K (Derivation ℚ K K)
   r : ℕ
   g : Fin r → MvPolynomial (Fin (M + 1)) ℤ
   deg : Fin r → ℕ
@@ -54,7 +54,7 @@ def UnitOff2 (b : Fin (P.M + 1)) (q : PrimeSpectrum (P.chart2 b)) (u : P.K) : Pr
   u ≠ 0 ∧ ∀ j, ∃ N : ℕ, P.RegularAt2 b q (aeval (fun i => P.x i / P.x b) (P.g j) ^ N * u) ∧
     P.RegularAt2 b q (aeval (fun i => P.x i / P.x b) (P.g j) ^ N * u⁻¹)
 
-noncomputable def logJacobian2 (u : Fin P.n → P.K) : P.K := (Matrix.of fun i j => P.shiftDerivation j (u i) / u i).det
+noncomputable def logJacobian2 (u : Fin P.n → P.K) : P.K := (Matrix.of fun i j => P.basisOfQDerivations j (u i) / u i).det
 
 def IsLogForm2 (m k : ℕ) (f : P.K) : Prop :=
   ∀ b q, ∃ (t : ℕ) (c : Fin t → P.K) (u : Fin t → Fin m → Fin P.n → P.K),

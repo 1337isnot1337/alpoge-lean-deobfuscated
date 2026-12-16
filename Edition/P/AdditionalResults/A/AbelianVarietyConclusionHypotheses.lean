@@ -19,7 +19,7 @@ structure CombinedHypotheses : Prop where
   num : NumericalBounds
   left_independent_input_proof : SmallPointGapAndCounting
   bas : PeriodMatrixChangeOfBasis
-  kerFixedField : boundedPrimitiveElementStatement
+  bounded_common_field_with_conjugation : BoundedCommonFieldWithConjugation
   left_supplement_of_base : AnalyticFrameCoordinates
   right_base_of_compatible_forms : polynomialClosureProperties
   left_combined_of_linear_input : TorsionCompatibilityOfRealizations
@@ -55,7 +55,7 @@ theorem exists_bounded_two_variety_data {K : Ground2} [NumberField K] (A B : Abe
   have q := le s
   obtain ⟨k₁, f₁, d₁, m₁, h₁⟩ := o.final_consequence_of_base K A A e _ Φ R p s.1 (by omega)
   obtain ⟨k₂, f₂, d₂, -, h₂⟩ := o.final_consequence_of_base K B B e _ Φ' R p' s.1 (by omega)
-  obtain ⟨k, l₁, l₂, f, hfSpec, c, hc⟩ := o.kerFixedField k₁ k₂ f₁ f₂
+  obtain ⟨k, l₁, l₂, f, hfSpec, c, hc⟩ := o.bounded_common_field_with_conjugation k₁ k₂ f₁ f₂
   obtain ⟨r, hr⟩ := o.res K e k fun x => l₁ (m₁ x)
   obtain ⟨χ, hχ⟩ := o.right_base_of_compatible_forms K
   refine ⟨k, r, c, hr, hc, (o.localShiftPoint _ _ _ Φ.L Φ'.L g R k r c χ (by simp; omega) (by simp; omega) s f hc

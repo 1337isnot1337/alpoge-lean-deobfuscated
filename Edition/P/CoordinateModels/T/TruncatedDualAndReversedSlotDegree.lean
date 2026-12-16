@@ -1,7 +1,7 @@
 /- Reading edition
-Studies coefficient functionals on truncated polynomial spaces, computing annihilators of
-weight-restricted subspaces, and introduces a reversed slot degree whose additivity and
-finiteness yield matching dimensions of truncated subspaces and their duals.
+Defines truncatedSpace coefficient functionals, reversedSlotDegree, and slotVectorWeight,
+and computes annihilators. Proves dualWeightLT and TruncatedDual have equal finrank, so
+ker π = dualWeightGE if π maps dualWeightLT onto ⊤ and dualWeightGE to ⊥.
 -/
 
 module
@@ -16,11 +16,11 @@ open MvPolynomial
 variable {p : ℕ} [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {K : Type} [Field K] {N : ℝ}
 
 variable (p K N) in
-def conjugationEndomorphism (I : WittMultiIndex dep) : TruncatedDual p dep K N := (lcoeff K I).comp (truncatedSpace p dep K N).subtype
+def coeffFunctional (I : WittMultiIndex dep) : TruncatedDual p dep K N := (lcoeff K I).comp (truncatedSpace p dep K N).subtype
 
 omit [Fact p.Prime] [Fintype ι] [DecidableEq ι] in
 theorem coeffFunctional_apply (I : WittMultiIndex dep) (Q : truncatedSpace p dep K N) :
-    conjugationEndomorphism p K N I Q = (Q : CoordPolynomial K dep).coeff I := rfl
+    coeffFunctional p K N I Q = (Q : CoordPolynomial K dep).coeff I := rfl
 
 omit [Fact p.Prime] [Fintype ι] [DecidableEq ι] in
 theorem mem_truncatedAnnihilator_iff {M : Submodule K (CoordPolynomial K dep)} {φ : TruncatedDual p dep K N} :
@@ -40,7 +40,7 @@ omit [DecidableEq ι] in
 theorem dual_eq_sum_coeffFunctional (φ : TruncatedDual p dep K N) :
     φ = ∑ I ∈ (finite_indexWeight_lt (p := p) (dep := dep) N).toFinset.attach,
       φ ⟨monomial I.1 1, monomial_mem_truncatedSpace ((finite_indexWeight_lt N).mem_toFinset.1 I.2)⟩ •
-          conjugationEndomorphism p K N I.1 := by
+          coeffFunctional p K N I.1 := by
   refine LinearMap.ext fun Q => ?_
   have hQ : Q = ∑ I ∈ (finite_indexWeight_lt (p := p) (dep := dep) N).toFinset.attach,
       (Q : CoordPolynomial K dep).coeff I.1 • (⟨monomial I.1 1, monomial_mem_truncatedSpace
@@ -58,7 +58,7 @@ theorem dual_eq_sum_coeffFunctional (φ : TruncatedDual p dep K N) :
 
 omit [DecidableEq ι] in
 theorem annihilator_restrictSupport_eq_span (U : Set (WittMultiIndex dep)) :
-    truncatedAnnihilator p dep K N (restrictSupport K U) = Submodule.span K (conjugationEndomorphism p K N '' Uᶜ) := by
+    truncatedAnnihilator p dep K N (restrictSupport K U) = Submodule.span K (coeffFunctional p K N '' Uᶜ) := by
   apply le_antisymm
   · intro φ hφ
     rw [dual_eq_sum_coeffFunctional φ]
@@ -88,7 +88,7 @@ theorem annihilator_weightAtLeast_eq_top : truncatedAnnihilator p dep K N (weigh
   have : Q = 0 := by
     apply Subtype.ext
     rw [Submodule.coe_zero, ← support_eq_empty, Finset.eq_empty_iff_forall_notMem]
-    exact fun a ha => absurd (mem_weight_lt_iff.1 Q.2 a ha) (not_lt.2 (mem_weightedDegGeOne.1 hQ a ha))
+    exact fun a ha => absurd (mem_weight_lt_iff.1 Q.2 a ha) (not_lt.2 (mem_weightAtLeast_iff.1 hQ a ha))
   rw [this, map_zero]
 
 omit [Fact p.Prime] [Fintype ι] [DecidableEq ι] in
@@ -168,13 +168,13 @@ theorem finite_reversedWeightBelow (N : ℝ) : Module.Finite K (dualWeightLT p d
 
 theorem finrank_reversedWeightBelow_eq_dual (N : ℝ) : Module.finrank K (dualWeightLT p dep K 1 N) =
     Module.finrank K (TruncatedDual p dep K N) := by
-  rw [finrank_eq_ncard_weight_lt]
+  rw [finrank_truncatedDual_eq_ncard_dualWeight_lt]
   exact Module.finrank_eq_nat_card_basis (basisRestrictSupport K _)
 
 theorem ker_eq_of_map_top_map_bot (π : CoordPolynomial K dep →ₗ[K] TruncatedDual p dep K N) (hlt : (dualWeightLT p dep K 1 N).map π = ⊤)
-    (hNegOne2 : (dualWeightGE p dep K 1 N).map π = ⊥) : LinearMap.ker π = dualWeightGE p dep K 1 N := by
+    (hge : (dualWeightGE p dep K 1 N).map π = ⊥) : LinearMap.ker π = dualWeightGE p dep K 1 N := by
   classical
-  have hle : dualWeightGE p dep K 1 N ≤ LinearMap.ker π := LinearMap.le_ker_iff_map.2 hNegOne2
+  have hle : dualWeightGE p dep K 1 N ≤ LinearMap.ker π := LinearMap.le_ker_iff_map.2 hge
   refine le_antisymm (fun φ hφ => ?_) hle
   have := finite_reversedWeightBelow (p := p) (dep := dep) (K := K) N
   have hinj : Function.Injective (π.domRestrict (dualWeightLT p dep K 1 N)) := by

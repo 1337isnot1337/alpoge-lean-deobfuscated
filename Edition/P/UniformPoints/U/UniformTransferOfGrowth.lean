@@ -121,7 +121,7 @@ theorem normalize_with_positions (left_supplement_of_base : UniformBounds2.Analy
         rw [reduce_sum3 _ fun x => mul_mem (a x.1 x.2).2 (hcMem x (i, l))] at hCoMem
         refine Eq.trans (Finset.sum_congr rfl fun x _ => ?_) hCoMem
         exact ((reduce_mul4 (a x.1 x.2).2 (hcMem x (i, l))).trans (congrArg₂ (· * ·) (reduce_coe2 (a x.1 x.2)) (reduce_of_mem2 (hcMem x (i, l))))).symm
-      · have hMulLe63 : ∀ J : Fin r → Fin ν, limitForm (W Ω p) (u (J ∘ Prod.snd)) = d * m768693 (B p) J := fun J =>
+      · have hMulLe63 : ∀ J : Fin r → Fin ν, limitForm (W Ω p) (u (J ∘ Prod.snd)) = d * columnMinorDet (B p) J := fun J =>
           (congrFun e2 _).trans (congrArg (d * ·) (Fin.prod_univ_one _))
         simp only [hMulLe63]
         exact spanDefect_eq_zero_of_mem_span d (B p) (e := limitForm (W Ω p) ∘ a o) (hB.2.1 ⟨a o, (hFinsumEq2 o).symm ▸ fa o, rfl⟩) J₀ j)

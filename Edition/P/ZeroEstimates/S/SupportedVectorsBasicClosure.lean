@@ -28,12 +28,12 @@ theorem InAdaptedPathRange.smul {u : A.M.F} (h : InAdaptedPathRange A u) (t : �
   obtain ⟨x, hx, rfl⟩ := h
   by_cases ht : t = 0
   · subst ht
-    refine ⟨PartitionPath.topPath, ⟨∅, PartitionPath.topPath_adapted⟩, ?_⟩
+    refine ⟨PartitionPath.zeroPath, ⟨∅, PartitionPath.topPath_adapted⟩, ?_⟩
     rw [MetricCone.zero_smul2]
     exact A.toEquivariantModel.embed_base_eq_zero
-  · refine ⟨x.scale_transfer_props t, ?_, A.toEquivariantModel.scale t x ht hx⟩
+  · refine ⟨x.rescaleTime t, ?_, A.toEquivariantModel.scale t x ht hx⟩
     obtain ⟨I, hI2⟩ := hx
-    exact ⟨I, hI2.scale_transfer_props (NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr ht))⟩
+    exact ⟨I, hI2.rescaleTime (NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr ht))⟩
 
 theorem partition_element_representable_of_loc {Γ : Type} {Z : SampleDomain → Γ} (hDataZ : Loc Z) : InAdaptedPathRange A (partitionValue A.toEquivariantModel Z) := by
   exact ⟨_, partitionPath_isAdapted hDataZ, rfl⟩

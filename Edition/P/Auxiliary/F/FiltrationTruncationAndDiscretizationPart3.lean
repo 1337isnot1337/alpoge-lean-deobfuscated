@@ -17,7 +17,7 @@ open Filter Topology MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.FiltrationApproximation
+namespace AuxiliaryTheory.GrowthScaleModels.FiltrationApproximation
 open MetricCone
 
 section Lattice
@@ -91,7 +91,7 @@ theorem isIntegerStep_modularAction {A : EquivariantModel K} {y : A.M.F} (h : Lo
   · rw [EquivariantModel.actOn_step, h.2.2]; simp
 end AdmissibleFamily
 
-section EffectiveMixedShimuraModelForm
+section DefectEstimates
 variable {A : ArithmeticModel} (d : DegreeTheory A) {y z : A.M.F}
 
 theorem mass_eq_one (A : ArithmeticModel) : mass2 (A.M.Sub Unit) = 1 := A.mass
@@ -153,6 +153,6 @@ theorem defect_sum_le_add_quadratic {C : ℝ} (hC : 0 ≤ C) (box : d.BoxDefectL
   rw [div_one] at hb
   nlinarith [mul_le_mul_of_nonneg_left hl (mul_nonneg hC r.cast_nonneg),
     mul_nonneg hC r.cast_nonneg]
-end EffectiveMixedShimuraModelForm
+end DefectEstimates
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.FiltrationApproximation
+end AuxiliaryTheory.GrowthScaleModels.FiltrationApproximation

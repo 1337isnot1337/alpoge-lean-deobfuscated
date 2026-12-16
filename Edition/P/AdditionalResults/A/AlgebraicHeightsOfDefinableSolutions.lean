@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 namespace SupplementaryConsequences.C
 open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.HeightGrowth firstRadius Height
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (algebraicTupleLogHeight HeightElimination affineHeight_comp_embedding)
 open Fintype (card)
 noncomputable section

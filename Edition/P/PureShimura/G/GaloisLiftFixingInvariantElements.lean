@@ -20,7 +20,7 @@ open MatrixGroup.AuxiliaryBounds (iota_injective eq_of_agree_on_eigenvectors rho
 namespace boundConstant
 variable {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {K : TriBits} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {ε : m.κ ≃ Fin (C.r 3)} {W : CompatibleTransport D C s K}
   {ψ : W.F ≃+* T.F} {σ : ℂ ≃+* ℂ} {y y' x x' : Vec2 D.n ℝ} {u v : ℕ → SquareMatrix D.n ℤ} {M : ℕ} {a b : W.F} {z w : ℂ}
-theorem exists_correction (m₀ : C.GaloisCompatibleData σ y y' u) (mk : C.GaloisCompatibleData σ x x' v) (l : FrobeniusData M) (c : sameValueAt M (v M) (u M)) {L : ℕ} (p : 0 < L) :
+theorem exists_correction (m₀ : C.GaloisCompatibleData σ y y' u) (mk : C.GaloisCompatibleData σ x x' v) (l : IsPositiveMultipleOfThree M) (c : sameValueAt M (v M) (u M)) {L : ℕ} (p : 0 < L) :
     ∃ γ ∈ D.level2 M, ∃ w, C.GaloisCompatibleData σ (act2 γ x) x' w ∧ sameValueAt L (w L) (u L) := by
   obtain ⟨u', mu, hInvU⟩ := inv2 m₀
   obtain ⟨v', mv, hInvV⟩ := inv2 mk
@@ -69,7 +69,7 @@ theorem ext_fixes_invariant (h : a ∈ W.logT M) {G : T.G} {γ} (g : γ ∈ D.le
 variable {Φ : T.R ≃+* T.R} {Ψ : W.F ≃+* W.F} (m₀ : C.GaloisCompatibleData σ y y' u) (hd : ∀ j f, T.extendedDegree j f → T.extendedDegree j (Φ f)) (mv : isCompatibleLift o C σ u Φ)
   (hΨ : ∀ a, T.φ (ψ (Ψ a)) = T.ext Φ (T.φ (ψ a)))
 include m₀ hd mv hΨ
-theorem powAct (l : FrobeniusData M) (h : a ∈ W.logT M) : W.HasBoundedDuplicationModel σ M (u M) a (Ψ a) := fun x x' v z mk c ev => by
+theorem powAct (l : IsPositiveMultipleOfThree M) (h : a ∈ W.logT M) : W.HasBoundedDuplicationModel σ M (u M) a (Ψ a) := fun x x' v z mk c ev => by
   obtain ⟨X, rfl⟩ := o.im.1.ge ev.1
   obtain ⟨X', rfl⟩ := o.im.1.ge (C.wf _ _ _ _ mk).2.1
   obtain ⟨j, f, -, g, -, hFMem11, dg, hGNe7, e1, e2⟩ := (hTLeL.ev X a z).1 ev
@@ -96,7 +96,7 @@ theorem powAct (l : FrobeniusData M) (h : a ∈ W.logT M) : W.HasBoundedDuplicat
     exact congrArg _ this
   · rw [k g fun h q => a2 h q.2, k f fun h q => a1 h q.1, ← map_mul, e2]
 omit m₀ hd mv hΨ
-theorem fixes_of_compatible (exceptionRateNNReal : FrobeniusNorm.ModularFormStatement) (l : FrobeniusData M) (h : a ∈ W.logT M) : ∃ A : Finset AlgNumbers, ∀ {σ : ℂ ≃+* ℂ} {y y' u Φ} {Ψ : W.F ≃+* W.F},
+theorem fixes_of_compatible (exceptionRateNNReal : FrobeniusNorm.ModularFormStatement) (l : IsPositiveMultipleOfThree M) (h : a ∈ W.logT M) : ∃ A : Finset AlgNumbers, ∀ {σ : ℂ ≃+* ℂ} {y y' u Φ} {Ψ : W.F ≃+* W.F},
     (∀ c ∈ A, σ c = c) → σ (C.ζ M) = C.ζ M → C.GaloisCompatibleData σ y y' u → sameValueAt M (u M) 1 → (∀ j f, T.extendedDegree j f → T.extendedDegree j (Φ f)) → isCompatibleLift o C σ u Φ →
       (∀ a, T.φ (ψ (Ψ a)) = T.ext Φ (T.φ (ψ a))) → Ψ a = a := by
   classical

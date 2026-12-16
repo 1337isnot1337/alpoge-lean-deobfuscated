@@ -12,7 +12,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open AuxiliaryTheory.CoordinateModels (MatchedGenerated BlockData ControlledApprox unitAction2)
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p]
@@ -48,7 +48,7 @@ structure WittFrameCombinationLaws (ζ : PrimePowerCombination W n) (ξ : WittFr
     (t : ℝ≥0) a, Uniform2 (fun ω α => Z α ω) → IsFrame2 w → ξ Z w (t • a) = t • ξ Z w a
   gram : ∀ {A σ : Type} [Fintype A] [DecidableEq A] [Fintype σ] [DecidableEq σ] (Z : A → SampleDomain → ZMod (p ^ n))
     (w : Matrix σ A (ResidueClosureWittVectors p)) a b, Uniform2 (fun ω α => Z α ω) → IsFrame2 w →
-    pairing2 (ξ Z w a) (ξ Z w b) = ∑ x, ∑ y, (a x : ℝ) * EffectiveMixedShimuraModelForm.blockMinGram σ n κ x y * b y
+    pairing2 (ξ Z w a) (ξ Z w b) = ∑ x, ∑ y, (a x : ℝ) * GrowthScaleModels.blockMinGram σ n κ x y * b y
   sub : ∀ {A σ τ : Type} [Fintype A] [DecidableEq A] [Fintype σ] [Fintype τ] (Z : A → SampleDomain → ZMod (p ^ n))
     (w : Matrix σ A (ResidueClosureWittVectors p)) (i : τ ↪ σ) a, Uniform2 (fun ω α => Z α ω) → IsFrame2 w → (∀ q, q.1 ∉ Set.range i → a q = 0) →
     ξ Z w a = ξ Z (w.submatrix i id) fun q => a (i q.1, q.2)

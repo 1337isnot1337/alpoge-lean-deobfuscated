@@ -190,7 +190,7 @@ theorem diagonal_conj_integral_iff {S : Subring ℂ} {E E' : SquareMatrix D.n �
   · rw [diagonal_apply]; split_ifs; exacts [h x, zero_mem _]
 
 open IsLocalRing in
-theorem o097893 (hCombined3 : LinearGroup.IntegralScalingHeightBound) (main_statement_of_theta_inputs : AdjointBasisCongruenceSpan) (hkLe3 : isotropic_rank_one_pair_orthogonal_mod_sq) (finiteness_branch_of_auxiliary_results : isotropic_lines_card_le_succ) : RepSubgroupConjAndIndex := fun D 𝔱 ρ M M0 hMSpec hRhoSpec => by
+theorem repSubgroupConjAndIndex_of_eigenbasis (hCombined3 : LinearGroup.IntegralScalingHeightBound) (main_statement_of_theta_inputs : AdjointBasisCongruenceSpan) (hkLe3 : isotropic_rank_one_pair_orthogonal_mod_sq) (finiteness_branch_of_auxiliary_results : isotropic_lines_card_le_succ) : RepSubgroupConjAndIndex := fun D 𝔱 ρ M M0 hMSpec hRhoSpec => by
   classical
   obtain ⟨E, E', t, i, hESpec, hEPrimeSpec, -, dg⟩ := exists_algebraic_eigenbasis ρ
   have hDiagRho := dg _ _ ρ.lieCenter.2.2

@@ -1,6 +1,6 @@
 /- Reading edition
-Organizes auxiliary parameters, scale constraints, and power-of-two identities into a
-choice condition and derives expanded linear formulas for the chosen parameters.
+Combines linear equations, ScaleConstraints, and PowerOfTwoConstraints on
+AuxiliaryParameters into Choice, and derives expanded formulas and order bounds in Flat.
 -/
 
 module
@@ -16,7 +16,7 @@ open Log2
 structure AuxiliaryParameters where
   (ν ζ μ τ Γ Ω A₁ A₂ α₀ p R w₀ remainingWidth w₃ s₁ s₂ : ℕ)
 
-structure IsCompatible3 (k : ConstParams) (choiceData : AuxConstants) (P : ParameterSet) (g : AuxiliaryParameters) : Prop where
+structure LinearRelations (k : ConstParams) (choiceData : AuxConstants) (P : ParameterSet) (g : AuxiliaryParameters) : Prop where
   A₁ : k.a * P.I₁ = g.A₁
   A₂ : k.a * P.I₂ = g.A₂
   Γ : g.Γ = 464 * g.ζ
@@ -36,8 +36,8 @@ structure IsCompatible3 (k : ConstParams) (choiceData : AuxConstants) (P : Param
   s₁ : g.s₁ = g.Γ + g.p + (g.Ω + g.Γ + g.ζ + (P.l + 1))
   s₂ : g.s₂ = g.remainingWidth + 2 * g.A₁ + P.I₂ + 2 * (P.l + 1) + P.T + g.Γ
   b : P.b = 10 * g.ζ
-  zetaEq : P.zetaEq = g.ζ
-  alphaBound : P.alphaBound = 4 * P.α k + g.ζ
+  zetaEq : P.firstWidth = g.ζ
+  secondWidth : P.secondWidth = 4 * P.α k + g.ζ
   q₁ : P.q₁ = g.μ
   d : P.d = 2 * P.l₂
   w : P.w = 3 * P.T
@@ -61,10 +61,10 @@ structure PowerOfTwoConstraints (P : ParameterSet) (g : AuxiliaryParameters) : P
   H : Exact2 (P.H + 1) P.b
   π : Exact2 P.π g.p
   q : Exact2 P.q (22 * g.ζ)
-  baseScale2 : Exact2 P.baseScale2 g.R
-  firstRadius : Exact2 P.firstRadius g.R
-  layoutScale : Exact2 P.layoutScale g.R
-  primeScale : Exact2 P.primeScale (g.p + 1032 * g.τ)
+  overflowCount : Exact2 P.overflowCount g.R
+  internalWireCount : Exact2 P.internalWireCount g.R
+  externalWireCount : Exact2 P.externalWireCount g.R
+  firstSizeBound : Exact2 P.firstSizeBound (g.p + 1032 * g.τ)
   y : Exact2 P.y (g.Γ + g.Ω)
   γ₁ : Exact2 P.γ₁ g.Γ
   k₀ : Exact2 P.k₀ (g.A₁ + g.Γ + g.p + g.ζ)
@@ -79,12 +79,12 @@ structure PowerOfTwoConstraints (P : ParameterSet) (g : AuxiliaryParameters) : P
   W₃ : Exact2 P.W₃ g.w₃
   σ₂ : Exact2 P.σ₂ g.s₂
   σ₃ : Exact2 P.σ₃ (2 * g.A₁ + g.Γ + 2 * (P.l + 1) + P.I₂ + g.ζ)
-  RoutingDataIndex : Exact2 P.RoutingDataIndex (3 * g.A₂ + 2 * P.I₂ + 3 * g.ζ)
+  secondConstant : Exact2 P.secondConstant (3 * g.A₂ + 2 * P.I₂ + 3 * g.ζ)
   thirdScaleBound : Exact2 P.thirdScaleBound (6 * g.A₂ + 4 * P.I₂ + 5 * g.ζ)
   secondaryScale : Exact2 P.secondaryScale (18 * g.A₂ + 12 * P.I₂ + 16 * g.ζ)
   secondScaleBound : Exact2 P.secondScaleBound (g.Ω + P.T + g.A₂ + P.I₂ + 2 * g.ζ)
   localScale : Exact2 P.localScale (2 * g.A₁ + 2 * (P.l + 1) + P.I₂ + 2 * g.ζ)
-  firstScaleBound : Exact2 P.firstScaleBound (2 * g.A₁ + 2 * (P.l + 1) + 2 * P.I₂ + g.A₂ + 2 * g.ζ)
+  trueSideBound : Exact2 P.trueSideBound (2 * g.A₁ + 2 * (P.l + 1) + 2 * P.I₂ + g.A₂ + 2 * g.ζ)
   x₂ : Exact2 P.x₂ (g.w₀ + 5 * g.τ + g.ζ)
   D₁ : Exact2 P.D₁ (25 * (g.A₂ + P.I₂))
   D : Exact2 P.D P.d
@@ -106,7 +106,7 @@ structure PowerOfTwoConstraints (P : ParameterSet) (g : AuxiliaryParameters) : P
   finalScale : Exact2 P.finalScale (g.Ω + 167 * g.ζ)
 
 structure Choice (k : ConstParams) (choiceData : AuxConstants) (P : ParameterSet) (g : AuxiliaryParameters) : Prop where
-  lin : IsCompatible3 k choiceData P g
+  lin : LinearRelations k choiceData P g
   sc : ScaleConstraints k choiceData P g
   scale2 : PowerOfTwoConstraints P g
   h : P.h = P.h₀ * 2 ^ P.T + 1
@@ -128,7 +128,7 @@ structure Flat (P : ParameterSet) (g : AuxiliaryParameters) : Prop where
   s₁ : g.s₁ = 2 * g.remainingWidth + 4 * g.A₁ + 2046 * g.A₂ + 2046 * P.I₂ + 4 * P.l + 929 * g.ζ + 4
   s₂ : g.s₂ = 2 * g.remainingWidth + 5 * g.A₁ + 1023 * g.A₂ + 1024 * P.I₂ + 5 * P.l + 929 * g.ζ + 5
   b : P.b = 10 * g.ζ
-  zetaEq : P.zetaEq = g.ζ
+  zetaEq : P.firstWidth = g.ζ
   q₁ : P.q₁ = g.μ
   d : P.d = 2042 * g.A₂ + 2042 * P.I₂
   branchSize : P.branchSize = P.kt
@@ -144,10 +144,10 @@ theorem Choice.flat {k : ConstParams} {choiceData : AuxConstants} {P : Parameter
   have l₂ : P.l₂ = 1021 * g.A₂ + 1021 * P.I₂ := by rw [l.l₂]; ring
   have Ω : g.Ω = g.remainingWidth + 2 * g.A₁ + 1023 * g.A₂ + 1023 * P.I₂ + 2 * P.l + 2 := by rw [l.Ω, l.p, l.w₀, l₂]; ring
   have T' : P.T' = g.remainingWidth + 3 * g.A₁ + 1023 * g.A₂ + 1023 * P.I₂ + 2 * P.l + 465 * g.ζ + 2 := by rw [l.T', Ω, Γ]; ring
-  obtain ⟨hOneLeIOne, hThreeLeTwoPowIOne, hOneLeCo, hKMulCoLeFirstAux, hFirstCubicLeNo, hNoDvdTwoPowLSucc⟩ := h.sc.order
+  obtain ⟨hNuLower, hNuToZeta, hI1LeA1, hI2LeA2, hTenLLeMu, hOmegaEqTenStep⟩ := h.sc.order
   obtain ⟨t1, t2⟩ := h.sc.kt
-  refine ⟨Γ, I₁, l.α₀, l₂, ?_, ?_, l.w₀, ?_, ?_, Ω, T', ?_, ?_, ?_, l.b, l.zetaEq, l.q₁, ?_, l.branchSize, hOneLeIOne, hThreeLeTwoPowIOne, I₁ ▸ hOneLeCo, I₂, hKMulCoLeFirstAux,
-    ?_, l.l ▸ Nat.le_add_right .., hFirstCubicLeNo, by omega, Ω ▸ hNoDvdTwoPowLSucc⟩
+  refine ⟨Γ, I₁, l.α₀, l₂, ?_, ?_, l.w₀, ?_, ?_, Ω, T', ?_, ?_, ?_, l.b, l.zetaEq, l.q₁, ?_, l.branchSize, hNuLower, hNuToZeta, I₁ ▸ hI1LeA1, I₂, hI2LeA2,
+    ?_, l.l ▸ Nat.le_add_right .., hTenLLeMu, by omega, Ω ▸ hOmegaEqTenStep⟩
   · rw [l.T₂]; ring
   · rw [l.Λ, l.T₂, l₂]; ring
   · rw [l.p, l.w₀, l₂]; ring
@@ -168,8 +168,8 @@ macro "simplify_choice_constraints " h:ident : tactic => `(tactic|
    repeat' apply And.intro
    all_goals omega))
 macro "prove_choice_size_bound " h:ident : tactic => `(tactic|
-  ((with_reducible first | apply le_of_pow_bounds | apply lt_of_exponent_lt); (· solve_dependence_goals); (· solve_bound_goals); (· clear * - $h; simplify_choice_constraints $h)))
-macro "weaken_choice_upper_bound " h:ident : tactic => `(tactic| (apply Upper.mono; (· solve_dependence_goals); (· clear * - $h; simplify_choice_constraints $h)))
-macro "weaken_choice_estimate " h:ident : tactic => `(tactic| (apply Lower.mono; (· solve_bound_goals); (· clear * - $h; simplify_choice_constraints $h)))
+  ((with_reducible first | apply le_of_pow_bounds | apply lt_of_exponent_lt); (· solve_upper_bounds); (· solve_lower_bounds); (· clear * - $h; simplify_choice_constraints $h)))
+macro "weaken_choice_upper_bound " h:ident : tactic => `(tactic| (apply Upper.mono; (· solve_upper_bounds); (· clear * - $h; simplify_choice_constraints $h)))
+macro "weaken_choice_estimate " h:ident : tactic => `(tactic| (apply Lower.mono; (· solve_lower_bounds); (· clear * - $h; simplify_choice_constraints $h)))
 
 end AuxiliaryTheory.SignedSumProduct

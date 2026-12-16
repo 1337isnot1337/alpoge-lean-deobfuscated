@@ -22,16 +22,16 @@ section
 variable {D i u m m' : ℕ} {p : GadgetParams} {X A TriBits : Type} [Fintype A] [Fintype TriBits] {f : X →
     LaurentPoly} {f' : X → A → LaurentPoly}
   {n : X → A → Bool → ℕ}
-lemma orbit_factor_expansion (h : ∀ x, batchedBoxRep D i p u m (fun _ : Unit => f x) (fun _ => f' x) fun _ =>
+lemma batched_box_rep_of_pointwise (h : ∀ x, batchedBoxRep D i p u m (fun _ : Unit => f x) (fun _ => f' x) fun _ =>
     n x) : batchedBoxRep D i p u m f f' n :=
   fun x => h x ()
 lemma batched_box_rep_at (h : batchedBoxRep D i p u m f f' n) (x : X) :
     batchedBoxRep D i p u m (fun _ : Unit => f x) (fun _ => f' x) fun _ => n x := fun _ => h x
 lemma batched_box_rep_of_zero (h : ∀ x, f x = 0) (h' : ∀ x a, f' x a = 0) : batchedBoxRep D i p u m f f' n :=
-  ((batchedBoxRep.const (f := fun _ : X => 0) (m := m) (fun _ => VarsInRange.topPath) fun _ => by simp).mono u.zero_le le_rfl).congr h
+  ((batchedBoxRep.const (f := fun _ : X => 0) (m := m) (fun _ => VarsInRange.zero) fun _ => by simp).mono u.zero_le le_rfl).congr h
     fun x k => by simp [h']
 lemma batched_box_rep_mul_left (h : batchedBoxRep D i p u m f f' n) (M : X → LaurentPoly) (he : ∀ x,
-    VarsInRange 0 i (M x)) (hn : ∀ x, norm2 D (M x) ≤ 2 ^ m') :
+    VarsInRange 0 i (M x)) (hn : ∀ x, weightedCoeffNorm D (M x) ≤ 2 ^ m') :
     batchedBoxRep D i p u (m' + m) (fun x => M x * f x) (fun x a => M x * f' x a) n :=
   (h.weighted_sum2 (B := Unit) (fun x _ => M x) (fun x _ => x) (fun x _ => he x) fun x => by simpa using hn x).congr
     (fun x => by simp) fun x k => by simp [Fintype.sum_prod_type]
@@ -77,19 +77,19 @@ lemma weight_prod_eq_sum_weights (a : I × I' → F) : wt a = ∑ i, wt fun j =>
 lemma sum_wt_comm (a : I → I' → F) : ∑ i, wt (a i) = ∑ j, wt fun i => a i j := by
   simp only [weight_eq_sum_single_bit_encodings]; exact sum_comm
 lemma wt_zero : wt (fun _ : I => (0 : F)) = 0 := by simp [wt]
-lemma weaken_factorial_parameter (a : I → F) : wt a ≤ card I := card_le_univ _
+lemma wt_le_card (a : I → F) : wt a ≤ card I := card_le_univ _
 end
 
 section
 variable {K J T T' V : Type} [Fintype K] (e : K ⊕ T ↪ T') (indexMap7 : J → K)
-def extend5 (y : J × ((Bool ⊕ T) ⊕ V) → F) (p : J × ((Bool ⊕ T') ⊕ V)) : F :=
+def extendWithGroupTag (y : J × ((Bool ⊕ T) ⊕ V) → F) (p : J × ((Bool ⊕ T') ⊕ V)) : F :=
   p.2.elim (Sum.elim (fun b => y (p.1, .inl (.inl b)))
     (Function.extend e (Sum.elim (fun κ => indicator2 (κ = indexMap7 p.1)) fun t => y (p.1, .inl (.inr t))) 0))
     fun v => y (p.1, .inr v)
 lemma tagged_pair_consistency_eq_prod {I : K → Type} (ν : ∀ κ, I κ → J) (hk : ∀ κ i, indexMap7 (ν κ i) = κ) (hi : ∀ κ, (ν κ).Injective)
     (hs : ∀ j, ∃ i, ν (indexMap7 j) i = j) (y : J × ((Bool ⊕ T) ⊕ V) → F) :
-    pairConsistencyIndicator (extend5 e indexMap7 y) = ∏ κ, pairConsistencyIndicator fun p : I κ × _ => y (ν κ p.1, p.2) := by
-  have tg : ∀ i j, (∀ k, extend5 e indexMap7 y (i, .inl (.inr k)) = extend5 e indexMap7 y (j, .inl (.inr k))) ↔
+    pairConsistencyIndicator (extendWithGroupTag e indexMap7 y) = ∏ κ, pairConsistencyIndicator fun p : I κ × _ => y (ν κ p.1, p.2) := by
+  have tg : ∀ i j, (∀ k, extendWithGroupTag e indexMap7 y (i, .inl (.inr k)) = extendWithGroupTag e indexMap7 y (j, .inl (.inr k))) ↔
       (∀ κ, (indicator2 (κ = indexMap7 i) : F) = indicator2 (κ = indexMap7 j)) ∧ ∀ t, y (i, .inl (.inr t)) =
           y (j, .inl (.inr t)) := fun i j =>
     (extend_zero_eq_iff e (Sum.elim (fun κ => indicator2 (κ = indexMap7 i)) fun t => y (i, .inl (.inr t)))
@@ -104,10 +104,10 @@ lemma tagged_pair_consistency_eq_prod {I : K → Type} (ν : ∀ κ, I κ → J)
   · simp [tg, hk]
 lemma tagging_depends_on_one_coord {ι : Type} [Nonempty ι] {y : (ι → F) → J × ((Bool ⊕ T) ⊕ V) → F} (h : ∀ p,
     DependsOnOneCoord (y · p)) (p) :
-    DependsOnOneCoord fun z => extend5 e indexMap7 (y z) p := by
+    DependsOnOneCoord fun z => extendWithGroupTag e indexMap7 (y z) p := by
   rcases p with ⟨j, (b | t) | v⟩
   · exact h _
-  · simp only [extend5, Sum.elim_inl, Sum.elim_inr, Function.extend_def]
+  · simp only [extendWithGroupTag, Sum.elim_inl, Sum.elim_inr, Function.extend_def]
     refine DependsOnOneCoord.dite2 (fun q => ?_) fun _ => .const _
     generalize Classical.choose q = a
     rcases a with a | a
@@ -116,7 +116,7 @@ lemma tagging_depends_on_one_coord {ι : Type} [Nonempty ι] {y : (ι → F) →
 end
 
 lemma tagged_pair_consistency_sum_type {K K' I I' T T' V : Type} [Fintype K] [Fintype K'] (e : (K ⊕ K') ⊕ T ↪ T')
-    (y : (K × I ⊕ K' × I') × ((Bool ⊕ T) ⊕ V) → F) : pairConsistencyIndicator (extend5 e (Sum.map Prod.fst Prod.fst) y) =
+    (y : (K × I ⊕ K' × I') × ((Bool ⊕ T) ⊕ V) → F) : pairConsistencyIndicator (extendWithGroupTag e (Sum.map Prod.fst Prod.fst) y) =
       (∏ κ, pairConsistencyIndicator fun p : I × _ => y (.inl (κ, p.1), p.2)) * ∏ κ, pairConsistencyIndicator fun p :
           I' × _ => y (.inr (κ, p.1), p.2) := by
   rw [tagged_pair_consistency_eq_prod e _ (I := Sum.elim (fun _ => I) fun _ => I')

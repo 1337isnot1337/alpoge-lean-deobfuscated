@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that adding a common independent filtration to every column increases the integrated
-functional by the row count times its first moment under the stated matrix hypothesis.
+For unit mass, standard basis columns and closed independent families, adding a common filtration
+z to all columns adds the row count times its first moment to integratedStepDimension.
 -/
 
 module
@@ -21,11 +21,11 @@ universe u
 variable {K : Type} [Field K] {M : FiniteRankModel.{u} K} {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ]
   {v : Matrix ρ κ ℤ} {𝒲 otherFamily : ∀ (ι : Type) [Fintype ι], Set (M.Sub ι)}
 
-theorem integral_box_independent_common (hm : M.mass2 = 1) (hWitness : HasStandardBasisColumns v) (h : M.Indep 𝒲 otherFamily) (c : SubmoduleModel.Closed2 𝒲)
+theorem integral_box_independent_common (hm : M.mass2 = 1) (hBasisCols : HasStandardBasisColumns v) (h : M.Indep 𝒲 otherFamily) (c : SubmoduleModel.Closed2 𝒲)
     (c' : SubmoduleModel.Closed2 otherFamily) {y : κ → M.F} {z : M.F} (hy : ∀ i a, (y i).step a ∈ 𝒲 Unit) (hz : ∀ a, z.step a ∈ otherFamily Unit)
-    (β : κ → ℝ) : integratedStepDimension v (fun i => y i ⊞₂ z) β = integratedStepDimension v y β + Fintype.card ρ * z.mean2 := by
-  refine le_antisymm (by simpa only [box_comm z] using profileIntegral_add_left_le hm hWitness z y β) ?_
-  rw [firstMoment_eq_columnSpanFiltration hm hWitness, firstMoment_eq_columnSpanFiltration hm hWitness, ← ColumnSpanTheory2.firstMoment_powFiltration, ← Filtration2.degree_box]
+    (β : κ → ℝ) : integratedStepDimension v (fun i => y i ⊞₂ z) β = integratedStepDimension v y β + Fintype.card ρ * z.firstMoment := by
+  refine le_antisymm (by simpa only [box_comm z] using profileIntegral_add_left_le hm hBasisCols z y β) ?_
+  rw [integratedStepDimension_eq_columnSpanFiltration_firstMoment hm hBasisCols, integratedStepDimension_eq_columnSpanFiltration_firstMoment hm hBasisCols, ← ColumnSpanTheory2.firstMoment_powFiltration, ← Filtration2.firstMoment_box]
   refine Filtration2.firstMoment_mono (Filtration2.sum_step_le fun a b => ?_)
   rw [columnSpanFiltration_step, columnSpanFiltration_step, FiniteRankModel.powFiltration_step, columnSpan_eq_span_cast, ← h.matrixImage_inf_const c c' _ (fun i => hy i _) (hz b),
     ← columnSpan_eq_span_cast]

@@ -122,13 +122,13 @@ variable {σ ν ζ φ : Type} [Fintype φ] [DecidableEq φ] (k a : ℕ) (D : MvP
   (b : Option φ → ζ → MvPolynomial (σ ⊕ ν) ℤ) (bi : Option φ → ν)
 def degree_le_of_bounded_shear (σ ν : Type) (T : Finset φ) : MvPolynomial (GridBoundary σ ν φ) ℤ :=
   X (.inl none) * (∏ f : Option φ, X (.inr (.inl f))) * ∏ f ∈ T, X (.inr (.inr (f, 0)))
-def o097893 (σ : Type) (f : Option φ) : MvPolynomial (GridBoundary σ ν φ) ℤ := X (.inl (some (.inr (bi f))))
-def gadgetDenominator : MvPolynomial (GridBoundary σ ν φ) ℤ := rename .inl (hom k D) * (o097893 bi σ none * degree_le_of_bounded_shear σ ν Finset.univ)
+def boundaryIndexVar (σ : Type) (f : Option φ) : MvPolynomial (GridBoundary σ ν φ) ℤ := X (.inl (some (.inr (bi f))))
+def gadgetDenominator : MvPolynomial (GridBoundary σ ν φ) ℤ := rename .inl (hom k D) * (boundaryIndexVar bi σ none * degree_le_of_bounded_shear σ ν Finset.univ)
 def gadgetRelation : DependsOnAtMost ζ φ → MvPolynomial (GridBoundary σ ν φ) ℤ
-  | .inl (f, w) => rename .inl (hom k (b f w)) * (X (.inr (.inl f)) * o097893 bi σ none * degree_le_of_bounded_shear σ ν Finset.univ)
+  | .inl (f, w) => rename .inl (hom k (b f w)) * (X (.inr (.inl f)) * boundaryIndexVar bi σ none * degree_le_of_bounded_shear σ ν Finset.univ)
   | .inr (f, i) => rename .inl (hom k D) * (degree_le_of_bounded_shear σ ν (Finset.univ.erase f) *
-      if i = 0 then X (.inr (.inr (f, 1))) * o097893 bi σ (some f) * X (.inr (.inl none)) ^ a
-      else o097893 bi σ none * (1 - X (.inr (.inr (f, 2))) * X (.inr (.inr (f, 1))) * X (.inr (.inl (some f))) ^ a))
+      if i = 0 then X (.inr (.inr (f, 1))) * boundaryIndexVar bi σ (some f) * X (.inr (.inl none)) ^ a
+      else boundaryIndexVar bi σ none * (1 - X (.inr (.inr (f, 2))) * X (.inr (.inr (f, 1))) * X (.inr (.inl (some f))) ^ a))
 end
 def GadgetPolynomialExists : Prop := QuantitativeInputs → HomogenizationProperties → ∀ (σ ν ζ φ : Type) [Fintype σ] [Fintype ν] [Fintype ζ] [Fintype φ] [DecidableEq φ]
   (n k : ℕ), 0 < n → 0 < k → ∃ k', ∀ (p : ℕ) [Fact p.Prime] (D : MvPolynomial (σ ⊕ ν) ℤ)

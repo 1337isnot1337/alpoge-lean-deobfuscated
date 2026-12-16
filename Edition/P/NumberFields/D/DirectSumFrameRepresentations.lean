@@ -9,7 +9,7 @@ import P.NumberFields.V.ValueContextScaleAndParameterBounds
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels HeightElimination
 open ArithmeticCore.E (IntegerObservable IsAdapted renameFamily2)
 
 namespace localApproxSumStatement

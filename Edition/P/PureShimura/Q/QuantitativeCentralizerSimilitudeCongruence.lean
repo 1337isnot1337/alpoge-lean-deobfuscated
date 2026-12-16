@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.Lattice3.X
 open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.ModPFrobenius NumberField
 open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey criterion_of_coordinate_denominators)
-theorem centralizer_similitude_congr_quantitative {F : ℕ → ℕ} (g : PureShimuraBounds2.GroundRelation F) (f670928 : scaleFactor5.AlgebraicIdempotentExists) (main_statement_of_theta_inputs : PureShimuraBounds2.M.AdjointBasisCongruenceSpan F) : PureShimuraBounds2.M.CentralizerSimilitudeCongr (PureShimuraBounds2.hxPolar F) := by
+theorem centralizer_similitude_congr_quantitative {F : ℕ → ℕ} (g : PureShimuraBounds2.GroundRelation F) (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (main_statement_of_theta_inputs : PureShimuraBounds2.M.AdjointBasisCongruenceSpan F) : PureShimuraBounds2.M.CentralizerSimilitudeCongr (PureShimuraBounds2.hxPolar F) := by
   intro D M R sd lm hRel
   have ch := g.selectCoordinateBlock sd.1
   have lv := fun N => (canonical_heights_holds3 D N).1
@@ -92,7 +92,7 @@ theorem centralizer_similitude_congr_quantitative {F : ℕ → ℕ} (g : PureShi
     have a2 := pairEntry d1 x y
     simp at a1 a2 ⊢
     rw [← a1, a2]; ring
-  obtain ⟨N, ι, _, y, z, hPos13, h1, h2⟩ := proj f670928 D
+  obtain ⟨N, ι, _, y, z, hPos13, h1, h2⟩ := proj hIdempotentExists D
   obtain ⟨s, N', q, r⟩ := Nat.exists_eq_pow_mul_and_not_dvd (mul_ne_zero (Int.natAbs_ne_zero.2 c0) hPos13.ne') p hp.one_lt.ne'
   obtain ⟨J, hJEq⟩ : ∃ J, J = j + (s + i * 6) := ⟨_, rfl⟩
   let π : SquareMatrix D.n v.V := ∑ k, (⟨_, PairingBoxLowerBound.mem_of_isIntegral6 v.V (h1 k).1⟩ : v.V) • intCastMatrixHom _ (z k)

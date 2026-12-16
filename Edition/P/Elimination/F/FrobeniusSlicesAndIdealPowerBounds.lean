@@ -1,6 +1,6 @@
 /- Reading edition
-Uses coefficient slices along exponent residue classes and a finite generator reduction to
-recover a supported polynomial of bounded weight from an ideal power.
+Given ideal-power reduction, uses inverse Frobenius and p-power slicing on a power
+of R ∈ J^ρ (R≠0, ρ>0, on S, weight ≤ cρ) to get P ∈ J on S (P≠0, weight ≤ (|σ|+2)c).
 -/
 
 import P.Elimination.W.WeightedPolynomialEliminationPrinciples
@@ -49,21 +49,21 @@ private lemma add_smul_eq_residue_iff {q : ℕ} {β : σ →₀ ℕ} (hβ : ∀ 
     c + q • b = β + q • a ↔ b ≤ a ∧ c = β + q • (a - b) := by
   constructor
   · intro h
-    have hWitness : ∀ v, c v + q * b v = β v + q * a v := fun v => by
+    have hCoordEq : ∀ v, c v + q * b v = β v + q * a v := fun v => by
       simpa using congrArg (fun m : σ →₀ ℕ => m v) h
     have hle : b ≤ a := by
       rw [Finsupp.le_def]
       intro v
       by_contra hlt
       push Not at hlt
-      have h1 := hWitness v
+      have h1 := hCoordEq v
       have h2 := hβ v
       have h3 : q * (a v + 1) ≤ q * b v := Nat.mul_le_mul_left q hlt
       rw [Nat.mul_add] at h3
       omega
     refine ⟨hle, ?_⟩
     ext v
-    have h1 := hWitness v
+    have h1 := hCoordEq v
     have h2 : q * b v ≤ q * a v := Nat.mul_le_mul_left q (Finsupp.le_def.1 hle v)
     simp only [Finsupp.add_apply, Finsupp.smul_apply, Finsupp.tsub_apply, smul_eq_mul, Nat.mul_sub]
     omega
@@ -144,7 +144,7 @@ private lemma span_pow_le_span_generator_powers {A ι : Type} [CommRing A] [Fint
   exact Ideal.span_mono (Set.singleton_subset_iff.2 ⟨j, rfl⟩)
 
 theorem descendFromIdealPower : IdealReductionToWeightBound := by
-  intro hReductionBound p _ σ K _ _ _ _ w S J R ρ c hρ hR hRS hRelA hRelB
+  intro hReductionBound p _ σ K _ _ _ _ w S J R ρ c hρ hR hRS hRMemJPow hRWeightBound
   classical
   obtain ⟨g, s, hGSpec, hSSpec⟩ := hReductionBound σ K J
   have hp : p.Prime := Fact.out
@@ -161,7 +161,7 @@ theorem descendFromIdealPower : IdealReductionToWeightBound := by
     omega
   have hmem : R ^ i ∈ Ideal.span (Set.range fun j => g j ^ q) := by
     have h1 : R ^ i ∈ J ^ (s + (Fintype.card σ + 1) * q) :=
-      Ideal.pow_le_pow_right hSLe (by rw [pow_mul]; exact Ideal.pow_mem_pow hRelA i)
+      Ideal.pow_le_pow_right hSLe (by rw [pow_mul]; exact Ideal.pow_mem_pow hRMemJPow i)
     have h2 := span_pow_le_span_generator_powers g q
     rw [Fintype.card_fin] at h2
     exact h2 (hSSpec ((Fintype.card σ + 1) * q) h1)
@@ -194,9 +194,9 @@ theorem descendFromIdealPower : IdealReductionToWeightBound := by
     simp only [coeff_slice, ← hm', AddMonoidAlgebra.coeff_zero] at this
     exact hm this
   · rw [MvPolynomial.mem_supported] at hRS ⊢
-    intro v hWitness
-    rw [Finset.mem_coe, mem_vars_iff_mem_support] at hWitness
-    obtain ⟨a, ha, hva⟩ := hWitness
+    intro v hvVars
+    rw [Finset.mem_coe, mem_vars_iff_mem_support] at hvVars
+    obtain ⟨a, ha, hva⟩ := hvVars
     rw [MvPolynomial.mem_support_iff, coeff_slice] at ha
     apply hRS
     apply vars_pow R i
@@ -218,7 +218,7 @@ theorem descendFromIdealPower : IdealReductionToWeightBound := by
   · intro a ha
     rw [MvPolynomial.mem_support_iff, coeff_slice] at ha
     have h1 : β + q • a ∈ (R ^ i).support := support_map_subset r _ (MvPolynomial.mem_support_iff.2 ha)
-    have h2 := has_weight_bound_pow hRelB i _ h1
+    have h2 := has_weight_bound_pow hRWeightBound i _ h1
     rw [map_add, map_nsmul, smul_eq_mul] at h2
     have h3 : q * weight w a ≤ q * ((Fintype.card σ + 2) * c) := by
       calc q * weight w a ≤ i * (c * ρ) := by omega

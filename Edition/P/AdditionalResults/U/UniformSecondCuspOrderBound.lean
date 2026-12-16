@@ -90,16 +90,16 @@ theorem secondCuspOrder_zero_le (E : ∀ g : SL(2, ZMod p), secondCuspOrder 0 c 
   simp only [sum_add_distrib, ← mul_sum (univ : Finset
     SL(2, ZMod p)), sum_weight_eq (U := ψ), mul_add, mul_left_comm _ (y / p ^ (4 - i) : ℝ), ← mul_sum _ _ (y / p ^ (4 - i) : ℝ), mul_zero, neg_zero,
     exp_zero, one_mul, sum_const, card_univ, nsmul_eq_mul] at all
-  obtain ⟨β, hBetaNonneg, hExtEq, hTagCapacity, hFirstIndexCard⟩ : ∃ β : ℝ, 0 ≤ β ∧ ext 0 ψ N₀ none = 10 ^ 6 * N₀ * β ∧ (∀ u ≠ 0, o153732 ψ (cuspRankOne 0 none u) ≤
-      Fintype.card SL(2, ZMod p) * if i = 2 then β else 1) ∧ ∀ u ≠ 0, o153732 (SubmoduleModel ψ) (cuspRankOne 0 none u) ≤
+  obtain ⟨β, hBetaNonneg, hExtEq, hTagCapacity, hFirstIndexCard⟩ : ∃ β : ℝ, 0 ≤ β ∧ ext 0 ψ N₀ none = 10 ^ 6 * N₀ * β ∧ (∀ u ≠ 0, countSL2MapsInto ψ (cuspRankOne 0 none u) ≤
+      Fintype.card SL(2, ZMod p) * if i = 2 then β else 1) ∧ ∀ u ≠ 0, countSL2MapsInto (SubmoduleModel ψ) (cuspRankOne 0 none u) ≤
       Fintype.card SL(2, ZMod p) * (2 * p ^ (4 - i) / p ^ 2 * β) := by
     rw [ext]
     by_cases k : ∃ u ≠ 0, LevelSubspace.IsOrthoOrMem ψ (cuspRankOne 0 none u)
     · refine ⟨1, zero_le_one, by rw [if_pos k]; push_cast; ring, fun u _ => by simpa using orbitCount_le_card_SL2 _ _, fun u a => le_trans (by simp)
         ((sum_orbitCount_singular_le (W := SubmoduleModel ψ) (fun _ : Unit => cuspRankOne 0 none u) (fun _ => (rank_one_kernel_determines_chart a _).1) fun _ _ _ => rfl).trans
         ((mul_le_mul_of_nonneg_right (det_fiber_card_le_pow_finrank _ _) (by positivity)).trans_eq (by rw [finrank_orthogonal2 ψ, hψ.1]; ring)))⟩
-    · have z : ∀ W : Sub p, (∀ X ∈ W, LevelSubspace.IsOrthoOrMem ψ X) → ∀ u ≠ 0, o153732 W (cuspRankOne 0 none u) = 0 := fun W a u b => by
-        rw [o153732, filter_false_of_mem, card_empty, Nat.cast_zero]
+    · have z : ∀ W : Sub p, (∀ X ∈ W, LevelSubspace.IsOrthoOrMem ψ X) → ∀ u ≠ 0, countSL2MapsInto W (cuspRankOne 0 none u) = 0 := fun W a u b => by
+        rw [countSL2MapsInto, filter_false_of_mem, card_empty, Nat.cast_zero]
         exact fun g _ e => k ⟨_, mt (eq_zero_of_mulVec_eq_zero (g.2.trans_ne one_ne_zero)) b,
           a _ (by simpa only [cuspRankOne, if_true, mul_vecMulVec] using e)⟩
       refine ⟨0, le_rfl, by simp [if_neg k], fun u a => ?_, fun u a => by simp [z (SubmoduleModel ψ) (fun _ => .inl) u a]⟩
@@ -115,7 +115,7 @@ theorem secondCuspOrder_zero_le (E : ∀ g : SL(2, ZMod p), secondCuspOrder 0 c 
   have f := fun W : Sub p => sum_orbitCount_singular_le (W := W) _ (fun l => (rank_one_kernel_determines_chart e1 l).1) fun l l' => (rank_one_kernel_determines_chart e1 l').2 l _
   have f1 := (f ψ).trans (mul_le_mul_of_nonneg_right ((le_div_iff₀ (by positivity)).2 d1) (by positivity))
   have f2 := (f (SubmoduleModel ψ)).trans (mul_le_mul_of_nonneg_right d2 (by positivity))
-  simp only [finrank_orthogonal2 ψ, hψ.1, o153732, div_pow, mul_pow _ (√y), sq_sqrt (zero_le_one.trans hImPos12)] at a1 a2 d1 d2 d3 f1 f2
+  simp only [finrank_orthogonal2 ψ, hψ.1, countSL2MapsInto, div_pow, mul_pow _ (√y), sq_sqrt (zero_le_one.trans hImPos12)] at a1 a2 d1 d2 d3 f1 f2
   have hi : i = 3 ∨ i = 2 := hψ.2.imp And.left And.left
   have x : ∑ l, (ext 0 ψ N₀ l : ℝ) ≤ 8 * (10 ^ 6 * N₀) := by
     have : #{l | ∃ u ≠ 0, LevelSubspace.IsOrthoOrMem ψ (cuspRankOne 0 l u)} ≤ 8 := by

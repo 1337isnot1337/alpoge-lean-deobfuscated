@@ -26,7 +26,7 @@ theorem projective_level_bound_holds_above (additionLawsExistIff : GrowthPropert
     (hProductBound23 : LevelPropagation)
     (hDenomBound2 : independenceToDegreeOneHeight) (root : simpleRootWeightStep) (trace : simpleRootToWeightedRootSum)
     (hProjective2 : weightedRootSumToChartTransfer) (cover : degreeOneToGeneralHeight) (hReduction23 : EliminationReduction)
-    (hPrimeBound7 : ArithmeticCore.AbcCriteria.UniformBound PrimeSelectionBound (PrimeBounds.enlargeGrowth
+    (hPrimeBound7 : ArithmeticCore.AbcCriteria.UniformBound PrimeSelectionVanishing (PrimeBounds.enlargeGrowth
         PrimeBounds.explicitGrowth))
     (pass : numberFieldVanishingReduction IntegralCoordinateTransfer.transferBound)
     (clear : WittPerturbations.WittHomogenization) (elim : PolynomialElimination.Elimination) (lifts :

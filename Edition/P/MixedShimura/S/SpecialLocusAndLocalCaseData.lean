@@ -22,7 +22,7 @@ def symmetricSpan (r : ℕ) : Sub r := Submodule.span ℚ {S | S.IsSymm}
 def beta2 (𝔲 : Sub r) (T : CoordinateFamily (g + r)) : Lie (g + r) := (specialHull 𝔲 T).normalizer ⊓ LieSubalgebra.lieSpan ℚ _ {A | IsParabolicInfinitesimal A}
 def LieSizeBound (g M : ℕ) : Prop := ∀ r, ∃ c : ℕ, ∀ (T : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] y, specializationData4 M T k y →
   ∃ N : ℕ, SizeAtMost2 (beta2 ⊥ T) N ∧ (N : ℝ) ≤ (Module.finrank ℚ k + ht y + 2) ^ c
-def UniformFrobeniusCondition : Prop := ∀ g, FrobeniusData (LieSizeBound g)
+def UniformFrobeniusCondition : Prop := ∀ g, EventuallyOnPositiveMultiples (LieSizeBound g)
 def Lw (g M : ℕ) : Prop := 64 ∣ M ∧ (∀ G, G = g ∨ G = g + g → ∃ c 𝒯, Good G M c 𝒯 ∧ ∀ U, U ∈ 𝒯 ↔ IsCharacteristicCover U) ∧ LieSizeBound (g + g) M
 def eligible {G : ℕ} (L : ℕ) (𝔥 hPrime7 : Lie G) (u : MatrixFamily G ℤ) : Prop :=
   ∀ A, intToRat A ∈ 𝔥 → ∃ B, intToRat B ∈ hPrime7 ∧ CongruentMod L (u * A) (B * u)

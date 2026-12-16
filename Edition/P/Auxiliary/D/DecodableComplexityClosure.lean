@@ -1,6 +1,6 @@
 /- Reading edition
-Shows decodable functions are closed under bounded weighted sums, filtered counts and
-coordinate reads, with explicit complexity parameters growing linearly in the inputs.
+Closes HasDecodeBudget under ℕ-sums < 2^(w+1) by binary encoding. For 2 ≤ z, gives
+linear IsCheapDecodable budgets for CardLePow-bounded filtered counts and coord reads.
 -/
 
 module
@@ -21,9 +21,9 @@ noncomputable section
 attribute [local instance] Val.empty2
 variable {R N ι B : Type} [Fintype ι] [Fintype B] {M S c c' : ℕ} {ν : (R → F) → N}
 
-lemma CoordPolynomial.sum_of_bounded (h : CoordPolynomial M S ν) (r : ι → B → R) (f : ι → N → (B → F) → ℕ) (w : ℕ)
+lemma HasDecodeBudget.sum_of_bounded (h : HasDecodeBudget M S ν) (r : ι → B → R) (f : ι → N → (B → F) → ℕ) (w : ℕ)
     (hw : ∀ n (b : ι → B → F), ∑ j, f j n (b j) < 2 ^ (w + 1)) :
-    CoordPolynomial (2 ^ (w + 1)) (S + 400 * (card ι + 1) * (2 ^ card B * M) * 2 ^ (w + 1)) fun ω =>
+    HasDecodeBudget (2 ^ (w + 1)) (S + 400 * (card ι + 1) * (2 ^ card B * M) * 2 ^ (w + 1)) fun ω =>
             ∑ j, f j (ν ω) fun b => ω (r j b) := by
   obtain ⟨I, _, μ, d, hI, hν, hμ⟩ := h
   have hf : ∀ j n t, f j n t < 2 ^ (w + 1) := fun j n t =>
@@ -39,7 +39,7 @@ lemma CoordPolynomial.sum_of_bounded (h : CoordPolynomial M S ν) (r : ι → B 
     (circuit_substitute_encoded (G := ι) (v := fun x j => f j (d fun i => x (.inr i)) fun b => x (.inl (.inl (r j b))))
       (p := fun x v => binaryEncode (fun i => x (.inl (.inr i))) = ∑ j, v j) (fun _ _ => hf _ _ _) hSumIndexAux
       (circuit_sum_encodings (fun _ _ => DependsOnOneCoord.coord3 _) fun _ => DependsOnOneCoord.coord3 _))
-  refine congr_fun2 (of_size_le k ?_) fun x => bool_indicator_congr ?_
+  refine hasSizeBound_of_pointwise_eq (of_size_le k ?_) fun x => bool_indicator_congr ?_
   · have h1 : card I < 2 ^ card I := Nat.lt_two_pow_self
     have h2 : w + 1 < 2 ^ (w + 1) := Nat.lt_two_pow_self
     have h0 : 0 < 2 ^ card B := by positivity
@@ -59,14 +59,14 @@ lemma CoordPolynomial.sum_of_bounded (h : CoordPolynomial M S ν) (r : ι → B 
 
 variable {z : ℕ} [hz : Fact (2 ≤ z)] {Γ : ValueContext (Fin z) z}
 
-lemma IsCheapDecodable.card_filter2 (h : IsCheapDecodable Γ c ν) (r : ι → B → R) (p : ι → N → (B → F) → Prop) (hι : Condition z c' ι) :
+lemma IsCheapDecodable.card_filter2 (h : IsCheapDecodable Γ c ν) (r : ι → B → R) (p : ι → N → (B → F) → Prop) (hι : CardLePow z c' ι) :
     IsCheapDecodable Γ (2 * c + 2 * c' + card B + 410) fun ω => #{j | p j (ν ω) fun b => ω (r j b)} := by
   simp only [card_filter]
   have h0 : 0 < z ^ c' := pow_mono_exponent (c := 0) zero_le
   have k : 2 ^ (Nat.log 2 (z ^ c') + 1) ≤ 2 * z ^ c' := by have := Nat.pow_log_le_self 2 h0.ne'; omega
   have k' : 2 ^ (Nat.log 2 (z ^ c') + 1) ≤ z ^ (2 + c') := k.trans (mul_le_pow_add (self_le_pow_self 2) le_rfl)
   have hB : 2 ^ card B ≤ z ^ card B := Nat.pow_le_pow_left hz.out _
-  refine (CoordPolynomial.sum_of_bounded h r (fun j n t => if p j n t then 1 else 0) (Nat.log 2 (z ^ c')) fun n b => ?_).mono
+  refine (HasDecodeBudget.sum_of_bounded h r (fun j n t => if p j n t then 1 else 0) (Nat.log 2 (z ^ c')) fun n b => ?_).mono
     (k'.trans (pow_mono_exponent (by omega))) ?_
   · rw [← card_filter]
     exact ((card_le_univ _).trans hι).trans_lt (Nat.lt_pow_succ_log_self one_lt_two _)

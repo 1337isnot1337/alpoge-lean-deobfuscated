@@ -10,18 +10,18 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.K
 open MvPolynomial Module
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (defectIdeal Over maxValuation2)
 open BoundContext.D BoundContext.exists_common_evaluation_bases Set
 variable {N : ℕ} {Ω : Type} [Field Ω] [Algebra Qbar Ω]
-theorem range_subset_closure_iterate (dom : MapAlgebraicOverSource) [IsAlgClosed Ω] {f : ℕ → E291425.HomogeneousSelfMap Qbar N} {j n : ℕ} {a : Fin N → Ω} (h : withinBounds f j n a) :
+theorem range_subset_closure_iterate (dom : MapAlgebraicOverSource) [IsAlgClosed Ω] {f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N} {j n : ℕ} {a : Fin N → Ω} (h : withinBounds f j n a) :
     range a ⊆ valClosure (range (relfinrank_bounds_of_orbit_card f j a n)) := by
   rintro _ ⟨l, rfl⟩; exact mem_closure_iff_is_algebraic_adjoin.2 (h.iterComp.2 ▸ dom N _ Ω a h.iterComp.1 l)
 theorem range_sumElim_subset_closure {ξ η compositeMap η' : Fin N → Ω} (a : range ξ ⊆ valClosure (range compositeMap)) (b : range η ⊆ valClosure (range η')) :
     range (Sum.elim ξ η) ⊆ valClosure (range (Sum.elim compositeMap η')) := by
   rw [Sum.elim_range, Sum.elim_range]
   exact union_subset (a.trans (generated_closure_mono subset_union_left)) (b.trans (generated_closure_mono subset_union_right))
-theorem mem_field_of_unique_preimage (fix : GaloisFixedDescent) [IsAlgClosed Ω] (F : IntermediateField Qbar Ω) {g : E291425.HomogeneousSelfMap Qbar N} {x y : Fin N → Ω}
+theorem mem_field_of_unique_preimage (fix : GaloisFixedDescent) [IsAlgClosed Ω] (F : IntermediateField Qbar Ω) {g : ArithmeticBackground.HomogeneousSelfMap Qbar N} {x y : Fin N → Ω}
     (H : ∀ y', y' ≠ y → defectIdeal Qbar (Sum.elim x y') = defectIdeal Qbar (Sum.elim x y) → act2 g y' ≠ act2 g y) (m1 : ∀ l, x l ∈ F)
     (hMemF4 : ∀ l, act2 g y l ∈ F) {l} (al : IsAlgebraic F (y l)) : y l ∈ F := by
   haveI : CharZero F := charZero_of_injective_algebraMap (algebraMap Qbar F).injective
@@ -32,7 +32,7 @@ theorem mem_field_of_unique_preimage (fix : GaloisFixedDescent) [IsAlgClosed Ω]
     · rw [← defect_ideal_le_comp φ (Sum.elim x y), Sum.comp_elim, show φ ∘ x = x from funext fun s => e _ (m1 s)]
     · simp only [act2, den, ← aeval_affineComponent, aeval_comp_alg_hom, map_div₀]
   exact hu ▸ u.2
-theorem exists_collision_of_large_degree (deg : DegreeBoundOfNonAlgebraic) (dom : MapAlgebraicOverSource) (fix : GaloisFixedDescent) (N : ℕ) : ∃ c : ℕ, ∀ (T : ℕ) (S : Set (BinaryPolynomial2 N)) (f f' : ℕ → E291425.HomogeneousSelfMap Qbar N)
+theorem exists_collision_of_large_degree (deg : DegreeBoundOfNonAlgebraic) (dom : MapAlgebraicOverSource) (fix : GaloisFixedDescent) (N : ℕ) : ∃ c : ℕ, ∀ (T : ℕ) (S : Set (BinaryPolynomial2 N)) (f f' : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N)
     (j a : ℕ) (Ω : Type) [Field Ω] [Algebra Qbar Ω] [IsAlgClosed Ω] (ξ η : Fin N → Ω), 2 ≤ T → filtrationScore S T → withinBounds f j a ξ →
     withinBounds f' j a η → Top S (Sum.elim (relfinrank_bounds_of_orbit_card f j ξ a) (relfinrank_bounds_of_orbit_card f' j η a)) → N < growthRate Qbar (Sum.elim (relfinrank_bounds_of_orbit_card f j ξ a) (relfinrank_bounds_of_orbit_card f' j η a)) →
     T ^ c < (iterComp f' j a).d → ∃ i < a, ∃ η' : Fin N → Ω, η' ≠ relfinrank_bounds_of_orbit_card f' j η i ∧
@@ -60,27 +60,27 @@ theorem exists_collision_of_large_degree (deg : DegreeBoundOfNonAlgebraic) (dom 
     refine r.not_ge ((rank_le_of_range_subset_closure (z' := relfinrank_bounds_of_orbit_card f j ξ a) ?_).trans (by simpa using rank_le_card2 (relfinrank_bounds_of_orbit_card f j ξ a)))
     rw [Sum.elim_range]
     exact union_subset (subset_closure2 _) (range_subset_iff.2 fun l => mem_closure_iff_is_algebraic_adjoin.2 (k l))
-def rel (g : E291425.HomogeneousSelfMap Qbar N) (l : Fin N) : MvPolynomial ((Fin N ⊕ Fin N) ⊕ Fin N) Qbar :=
+def rel (g : ArithmeticBackground.HomogeneousSelfMap Qbar N) (l : Fin N) : MvPolynomial ((Fin N ⊕ Fin N) ⊕ Fin N) Qbar :=
   rename (Sum.inl ∘ Sum.inr) (affineComponent g l.succ) * rename Sum.inr (affineComponent g 0) -
     rename (Sum.inl ∘ Sum.inr) (affineComponent g 0) * rename Sum.inr (affineComponent g l.succ)
-theorem aeval_rel_eq_zero_iff {g : E291425.HomogeneousSelfMap Qbar N} {z : (Fin N ⊕ Fin N) ⊕ Fin N → Ω} (a : den g (z ∘ Sum.inl ∘ Sum.inr) ≠ 0)
+theorem aeval_rel_eq_zero_iff {g : ArithmeticBackground.HomogeneousSelfMap Qbar N} {z : (Fin N ⊕ Fin N) ⊕ Fin N → Ω} (a : den g (z ∘ Sum.inl ∘ Sum.inr) ≠ 0)
     (b : den g (z ∘ Sum.inr) ≠ 0) : (∀ l, aeval z (rel g l) = 0) ↔ act2 g (z ∘ Sum.inl ∘ Sum.inr) = act2 g (z ∘ Sum.inr) := by
   simp only [rel, map_sub, map_mul, aeval_rename, aeval_affineComponent, funext_iff, act2, div_eq_div_iff a b, sub_eq_zero]
   exact forall_congr' fun l => Eq.congr_right (mul_comm _ _)
 theorem den_ne_zero_of_ideal_le {ι Ω' : Type} [Field Ω'] [Algebra Qbar Ω'] {z : ι → Ω} {z' : ι → Ω'} (h : defectIdeal Qbar z' ≤ defectIdeal Qbar z)
-    (e : Fin N → ι) {g : E291425.HomogeneousSelfMap Qbar N} (k : den g (z ∘ e) ≠ 0) : den g (z' ∘ e) ≠ 0 := by
+    (e : Fin N → ι) {g : ArithmeticBackground.HomogeneousSelfMap Qbar N} (k : den g (z ∘ e) ≠ 0) : den g (z' ∘ e) ≠ 0 := by
   rw [den, ← aeval_affineComponent, ← aeval_rename] at k ⊢
   exact fun n => k (h n)
 theorem defectIdeal_comp_le {ι κ Ω' : Type} [Field Ω'] [Algebra Qbar Ω'] {z : ι → Ω} {z' : ι → Ω'} (h : defectIdeal Qbar z' ≤ defectIdeal Qbar z)
     (e : κ → ι) : defectIdeal Qbar (z' ∘ e) ≤ defectIdeal Qbar (z ∘ e) := fun q hq =>
   (aeval_rename e z q).symm.trans (h ((aeval_rename e z' q).trans hq))
-theorem range_subset_closure_of_action_eq (dom : MapAlgebraicOverSource) [IsAlgClosed Ω] {g : E291425.HomogeneousSelfMap Qbar N} {z : (Fin N ⊕ Fin N) ⊕ Fin N → Ω} (b : den g (z ∘ Sum.inr) ≠ 0)
+theorem range_subset_closure_of_action_eq (dom : MapAlgebraicOverSource) [IsAlgClosed Ω] {g : ArithmeticBackground.HomogeneousSelfMap Qbar N} {z : (Fin N ⊕ Fin N) ⊕ Fin N → Ω} (b : den g (z ∘ Sum.inr) ≠ 0)
     (e : act2 g (z ∘ Sum.inl ∘ Sum.inr) = act2 g (z ∘ Sum.inr)) : range z ⊆ valClosure (range (z ∘ Sum.inl)) := by
   rintro _ ⟨i | l, rfl⟩
   · exact subset_closure2 _ ⟨i, rfl⟩
   · exact closure_subset_closure_of_subset (range_subset_iff.2 fun s => mem_closure_of_mem_adjoin5 (e ▸ iterate_mem_of_mem (a := z ∘ Sum.inl ∘ Sum.inr)
       (fun s => IntermediateField.subset_adjoin _ _ (mem_range_self (f := z ∘ Sum.inl) (.inr s))) (fun _ => g) 0 1 s)) (mem_closure_iff_is_algebraic_adjoin.2 (dom N g Ω _ b l))
-theorem exists_distinct_preimage_specialization (int : GenericIntegralityTransfer) (dom : MapAlgebraicOverSource) (N : ℕ) : ∃ c : ℕ, ∀ (T : ℕ) (S : Set (BinaryPolynomial2 N)) (g : E291425.HomogeneousSelfMap Qbar N) (Ω : Type)
+theorem exists_distinct_preimage_specialization (int : GenericIntegralityTransfer) (dom : MapAlgebraicOverSource) (N : ℕ) : ∃ c : ℕ, ∀ (T : ℕ) (S : Set (BinaryPolynomial2 N)) (g : ArithmeticBackground.HomogeneousSelfMap Qbar N) (Ω : Type)
     [Field Ω] [Algebra Qbar Ω] [IsAlgClosed Ω] (ξ η η' : Fin N → Ω) (q : BinaryPolynomial2 N), 2 ≤ T → filtrationScore S T →
     q.totalDegree + 2 * g.d ≤ T → Top S (Sum.elim ξ η) → den g η ≠ 0 → η' ≠ η →
     defectIdeal Qbar (Sum.elim ξ η') = defectIdeal Qbar (Sum.elim ξ η) → act2 g η' = act2 g η → aeval (Sum.elim ξ η) q ≠ 0 → ∃ ρ : BinaryPolynomial2 N,

@@ -30,7 +30,7 @@ instance (P : Nat.Primes) : CharP (algClosureZMod P) P.1 :=
   (inferInstance : CharP (AlgebraicClosure (ZMod P.1)) P.1)
 
 structure ArithmeticModel extends EquivariantModel ℚ where
-  prod : DisjointDimensionProduct PartitionPath.IsAdapted2 F
+  prod : DisjointDimensionProduct PartitionPath.IsFinitelyAdapted F
   dense : ∀ ι [Fintype ι] (S : M.Sub ι), ∀ ε > 0, ∃ S', toEquivariantModel.Generated S' ∧ ValuedLattice.dist2 S S' < ε
   pl : Nat.Primes → IndexSet (M.Sub Unit)
   shiftEq : ∀ ℓ, (pl ℓ).B = Set.univ
@@ -61,7 +61,7 @@ structure ArithmeticModel extends EquivariantModel ℚ where
   res : ∀ P : Nat.Primes, EquivariantModel (algClosureZMod P)
   red : ∀ P {ι : Type} [Fintype ι], M.Sub ι →o (res P).M.Sub ι
   dim_red : ∀ P {ι} [Fintype ι] (S : M.Sub ι), FiniteRankModel.size2 (M := (res P).M) (red P S) = FiniteRankModel.size2 S
-  redStep : ∀ P (x : PartitionPath CoordSlot) a, x.IsAdapted2 → red P ((F x).step a) = ((res P).F x).step a
+  redStep : ∀ P (x : PartitionPath CoordSlot) a, x.IsFinitelyAdapted → red P ((F x).step a) = ((res P).F x).step a
   map_renaming_eq_action : ∀ P g ι [Fintype ι] (S : M.Sub ι),
     red P ((act.hom g).app ι S) = ((res P).act.hom g).app ι (red P S)
   red_add : ∀ P {ι κ} [Fintype ι] [Fintype κ] (S : M.Sub ι) (S' : M.Sub κ),
@@ -93,7 +93,7 @@ theorem truncation_eq_zero_of_invariant (y : A.M.F) (h : ∀ g : finiteRenamingG
   A.toEquivariantModel.truncation_eq_zero_of_invariant A.prod (A.dense Unit) y h
 def placeEmbedding (ℓ : Nat.Primes) : PlaceEmbedding A.M (A.pl ℓ).T :=
   ⟨A.placeImage ℓ, A.pure2 ℓ, A.blockSum3 ℓ, A.frobeniusLift_comap ℓ, A.map_frobenius_lift2 ℓ⟩
-theorem reduce_filtration_of_adapted (P : Nat.Primes) {x : PartitionPath CoordSlot} (h : x.IsAdapted2) : A.restrictValue P (A.F x) = (A.res P).F x :=
+theorem reduce_filtration_of_adapted (P : Nat.Primes) {x : PartitionPath CoordSlot} (h : x.IsFinitelyAdapted) : A.restrictValue P (A.F x) = (A.res P).F x :=
   Filtration2.ext (funext fun a => A.redStep P x a h)
 private theorem placeMap_actOn (ℓ) (g : finiteRenamingGroup CoordSlot) {y : A.M.F} (hy : (Set.range y.step).Finite) :
     (A.pl ℓ).lubMap (A.toEquivariantModel.modularAction g y) = (A.localAction ℓ).actOnChains g ((A.pl ℓ).lubMap y) := by

@@ -1,7 +1,7 @@
 /- Reading edition
-Proves monotonicity under congruent changes of translation points and extends translated
-weight bounds from a finite integer grid to arbitrary integer inputs with a threshold
-loss.
+Proves TranslatedWeightCongruence via truncation and indicatorWeight2 monotonicity.
+Proves FiltrationTransfer via recursive vanishing polynomials on derivatives D p K
+I Q over the integer box when dimensionDepthBound d n M < p, 0 < θ, and N ≤ M * θ.
 -/
 
 import P.ExplicitBounds.P.PrimeDefectBoundStatements
@@ -43,14 +43,14 @@ open WittAuxiliary
 open scoped Polynomial
 
 private theorem exists_bounded_vanishing_polynomial (l M : ℕ) {σ α k : Type} [Field k] [Infinite k]
-    {w rk : σ → ℕ} {T : α → MvPolynomial σ k →ₐ[k] (MvPolynomial σ k)[X]} (hT : IsEigen w rk T)
+    {w rk : σ → ℕ} {T : α → MvPolynomial σ k →ₐ[k] (MvPolynomial σ k)[X]} (hT : IsWeightedShiftFamily w rk T)
     (P : MvPolynomial σ k) (N s : ℕ) (hP : P ≠ 0) (hl : P ∈ supported k {v | rk v < l})
-    (hN : WeightedDegeneration w N P) (hs : 0 < s) (hM : N ≤ M * s) :
-    ∃ H : MvPolynomial σ k, H ≠ 0 ∧ WeightedDegeneration w (ArithmeticCore.ConstantTuple2.recursiveBound l M) H ∧
-      ∀ τ, IsSplitGadget rk τ → CompatibleOppositePairs T τ → WeightedOrderAtLeast w s (τ P) → constantCoeff (τ H) = 0 := by
+    (hN : WeightedDegreeAtMost w N P) (hs : 0 < s) (hM : N ≤ M * s) :
+    ∃ H : MvPolynomial σ k, H ≠ 0 ∧ WeightedDegreeAtMost w (ArithmeticCore.ConstantTuple2.recursiveBound l M) H ∧
+      ∀ τ, IsUnitriangular rk τ → CommutesWithFamily T τ → WeightedOrderAtLeast w s (τ P) → constantCoeff (τ H) = 0 := by
   induction l generalizing M P N s with
   | zero =>
-    refine ⟨1, one_ne_zero, show WeightedDegeneration w 0 1 by simpa using WeightedDegeneration.C (w := w) 0 (1 : k), ?_⟩
+    refine ⟨1, one_ne_zero, show WeightedDegreeAtMost w 0 1 by simpa using WeightedDegreeAtMost.C (w := w) 0 (1 : k), ?_⟩
     intro τ _ _ h
     rw [show ({v | rk v < 0} : Set σ) = ∅ by simp, supported_empty, Algebra.mem_bot] at hl
     obtain ⟨c, rfl⟩ := hl
@@ -60,9 +60,9 @@ private theorem exists_bounded_vanishing_polynomial (l M : ℕ) {σ α k : Type}
     simp at this
     omega
   | succ l ih =>
-    obtain ⟨H, U, P₁, r, hH, hSplitBound3, hSplitU, hSplitP, hmul⟩ := split w hP hN hs hM
-    have hd : P₁ ∣ P := ⟨U, by rw [hSplitU, mul_comm]⟩
-    have hP₁ : P₁ ≠ 0 := by rintro rfl; exact hP (by simpa using hSplitU)
+    obtain ⟨H, U, P₁, r, hH, hEigenH, hPEqMul, hUDvdHPow, hmul⟩ := split w hP hN hs hM
+    have hd : P₁ ∣ P := ⟨U, by rw [hPEqMul, mul_comm]⟩
+    have hP₁ : P₁ ≠ 0 := by rintro rfl; exact hP (by simpa using hPEqMul)
     have hN₁ := hN.of_dvd3 hP hd
     have hl₁ := supported_of_dvd hl hP hd
     obtain ⟨Q, hPQ, hQN, hQl, hQ⟩ := exists_rel_prime_companion (t := (s - 1) / 2) hT hP₁ hN₁ hl₁
@@ -71,19 +71,19 @@ private theorem exists_bounded_vanishing_polynomial (l M : ℕ) {σ α k : Type}
       calc N ≤ M * s := hM
         _ ≤ M * (2 * (s - (s - 1) / 2)) := Nat.mul_le_mul_left _ (by omega)
         _ = _ := by ring
-    obtain ⟨R, N', s', hR, hRadius, hRatio, hs'', hMCast, hDet3⟩ :=
+    obtain ⟨R, N', s', hR, hRSupp, hRDeg, hs'', hRLeMul, hROrd⟩ :=
       elim hT.weight_pos2 hT.rank_injective hP₁ hPQ hl₁ hQl hN₁ hQN (by omega) hM'
-    obtain ⟨H', hReducedH, hReducedEigen, hReducedDet⟩ := ih _ R N' s' hR hRadius hRatio hs'' hMCast
-    refine ⟨H * H', mul_ne_zero hH hReducedH, hSplitBound3.mul hReducedEigen, fun τ ht hc h => ?_⟩
+    obtain ⟨H', hReducedH, hDegHPrime, hVanishHPrime⟩ := ih _ R N' s' hR hRSupp hRDeg hs'' hRLeMul
+    refine ⟨H * H', mul_ne_zero hH hReducedH, hEigenH.mul hDegHPrime, fun τ ht hc h => ?_⟩
     rw [map_mul, map_mul]
     by_cases hU : constantCoeff (τ U) = 0
-    · obtain ⟨G, hG⟩ := hSplitP
+    · obtain ⟨G, hG⟩ := hUDvdHPow
       have : constantCoeff (τ H) ^ r = 0 := by
         rw [← map_pow, ← map_pow, hG, map_mul, map_mul, hU, zero_mul]
       rw [eq_zero_of_pow_eq_zero this, zero_mul]
-    · rw [hSplitU, map_mul] at h
-      have h₁ := h.of_const_mul_error hU
-      rw [hReducedDet τ ht hc (hDet3 τ ht (h₁.mono (by omega)) (hQ τ hc s h₁)), mul_zero]
+    · rw [hPEqMul, map_mul] at h
+      have h₁ := h.of_mul_constantCoeff_ne_zero hU
+      rw [hVanishHPrime τ ht hc (hROrd τ ht (h₁.mono (by omega)) (hQ τ hc s h₁)), mul_zero]
 
 end Span
 
@@ -102,15 +102,15 @@ private theorem eq_zero_of_witt_box_weight_bounds (d n M p : ℕ) [Fact p.Prime]
       _ ≤ _ := by
         push_cast
         exact mul_le_mul_of_nonneg_left (Nat.lt_floor_add_one _).le (Nat.cast_nonneg M)
-  obtain ⟨H, hH, hSplitBound3, hDet⟩ := exists_bounded_vanishing_polynomial (n * d) M (WittAuxiliary.shift_isEigen (p := p) (n := d)
-    (k := K)) (rename FiltrationTransfer.evalCoeffs Q) _ _
-    (fun h => hNeZero15 (rename_injective FiltrationTransfer.evalCoeffs FiltrationTransfer.coordEmbed_injective (by simpa using h)))
+  obtain ⟨H, hH, hDegH, hVanishH⟩ := exists_bounded_vanishing_polynomial (n * d) M (WittAuxiliary.shift_isWeightedShiftFamily (p := p) (n := d)
+    (k := K)) (rename FiltrationTransfer.coordEmbed Q) _ _
+    (fun h => hNeZero15 (rename_injective FiltrationTransfer.coordEmbed FiltrationTransfer.coordEmbed_injective (by simpa using h)))
     (FiltrationTransfer.rename_supported_low Q) (FiltrationTransfer.weightAtMost_rename_degeneration hQ)
         (Nat.succ_pos _) hFloorNLeMulFloorSucc
-  obtain ⟨H₀, rfl, hIndexWeightEq⟩ := WittAuxiliary.ZeroSlotReduction.exists_zero_slot_poly_of_degree_lt hp hSplitBound3
+  obtain ⟨H₀, rfl, hDegH0⟩ := WittAuxiliary.ZeroSlotReduction.exists_zero_slot_poly_of_degree_lt hp hDegH
   refine hH ?_
-  rw [FiltrationTransfer.eq_zero_of_eval_box_eq_zero hp hIndexWeightEq fun ω h => ?_, map_zero]
-  have h2 := hDet (WittAuxiliary.trans (integerWittPoint p K ω)) (WittAuxiliary.trans_isSplitGadget _)
+  rw [FiltrationTransfer.eq_zero_of_eval_box_eq_zero hp hDegH0 fun ω h => ?_, map_zero]
+  have h2 := hVanishH (WittAuxiliary.trans (integerWittPoint p K ω)) (WittAuxiliary.trans_isUnitriangular _)
       (WittAuxiliary.trans_compatible_shift _) (by
     rw [FiltrationTransfer.translate_rename_comm]
     exact FiltrationTransfer.weightAbove_rename hθ (hω ω h))
@@ -120,7 +120,7 @@ private theorem eq_zero_of_witt_box_weight_bounds (d n M p : ℕ) [Fact p.Prime]
 theorem polynomial_evaluation_grid_extension : FiltrationTransfer := by
   intro d n M p _ hp K _ _ _ ι _ _ dep Ξ e₀ T N θ θ' Q hn hM2 hθ hN hQ hω z
   refine mem_vanishing_iff_ev_diff_eq_zero.2 fun I hI => ?_
-  have hIndexWeightEq : D p K I Q ∈ weightAtMost p dep K 1 N := mem_weightAtMost_iff.2 fun a ha =>
+  have hDerivWeight : D p K I Q ∈ weightAtMost p dep K 1 N := mem_weightAtMost_iff.2 fun a ha =>
     (mem_weightAtMost_iff.1 (deriv_mem_weightedDegLe I hQ) a ha).trans (sub_le_self _ (indexWeight_nonneg (fun _ => zero_le_one) I))
   have hind (ω : Fin d → ℤ) (h : ∀ i, 0 ≤ ω i ∧ ω i ≤ ArithmeticCore.ConstantTuple2.dimensionDepthBound d n M) :
       D p K I Q ∈ translatedWeightAbove dep K (integerWittPoint p K fun l => eval ω (Ξ l)) 1 θ := mem_weight_gt_iff.2 fun a ha => by
@@ -129,7 +129,7 @@ theorem polynomial_evaluation_grid_extension : FiltrationTransfer := by
       indexWeight_mono (fun l => by unfold indicatorWeight2; split_ifs <;> simp) a
     linarith
   have h0 := eq_zero_of_witt_box_weight_bounds d n M p hp K _ θ _ hθ hN (FiltrationTransfer.substitution_weightAtMost
-      hn hM2 hIndexWeightEq)
+      hn hM2 hDerivWeight)
     fun ω h => FiltrationTransfer.substitution_translatedWeightAbove hn ω (hind ω h)
   rw [← FiltrationTransfer.ev_substitution_integer hn z, h0, map_zero]
 

@@ -176,8 +176,8 @@ variable {K F : Type} [Field K] [Field F] [Algebra K F] {R : Subalgebra K F}
 theorem div_mem_of_U {x y : F} (hx : x ∈ R) (hy : U R y) : x / y ∈ R := by
   rw [div_eq_mul_inv]; exact mul_mem hx hy.2
 
-theorem coordinate_sup_order_zero2 (hw : ∀ g ∈ R, 0 ≤ secondaryOrder (w g)) (hWitness : PairwiseUnits R v) : secondaryOrder (n746359 w v) = 0 := by
-  unfold ArithmeticCore.ValuationComplexes.n746359
+theorem coordinate_sup_order_zero2 (hw : ∀ g ∈ R, 0 ≤ secondaryOrder (w g)) (hWitness : PairwiseUnits R v) : secondaryOrder (maxCoordValuation w v) = 0 := by
+  unfold ArithmeticCore.ValuationComplexes.maxCoordValuation
   have h1 := order_finset_sup_nonneg Finset.univ (fun i => w (v i)) fun i => (order_eq_zero_of_U hw (hWitness i i).1).ge
   have h2 := order_finset_sup_nonpos Finset.univ (fun i => w (v i)) fun i => (order_eq_zero_of_U hw (hWitness i i).1).le
   omega
@@ -197,13 +197,13 @@ theorem pp_order_nonneg (hD : ∀ g ∈ R, D g ∈ R) (hw : ∀ g ∈ R, 0 ≤ s
     (pow_mem (blockVector_mem hD (unitIn_div (hWitness i i).1 (hWitness j j).1)) 7))) (order_pow_nonpos (coordinate_sup_order_zero2 hw hWitness).le 2)
 
 theorem full_pair_bound_order_nonneg (hD : ∀ g ∈ R, D g ∈ R) (hw : ∀ g ∈ R, 0 ≤ secondaryOrder (w g)) (hWitness : PairwiseUnits R v) :
-    0 ≤ secondaryOrder (ArithmeticCore.DiophantineExamples.f670928 D w v) := by
-  unfold ArithmeticCore.DiophantineExamples.f670928
+    0 ≤ secondaryOrder (ArithmeticCore.DiophantineExamples.pairValuationSup D w v) := by
+  unfold ArithmeticCore.DiophantineExamples.pairValuationSup
   exact order_finset_sup_nonneg _ _ fun c => pp_order_nonneg hD hw hWitness c.1 c.2
 
 theorem valuationOrder_nonneg_of_units (hD : ∀ g ∈ R, D g ∈ R) (hw : ∀ g ∈ R, 0 ≤ secondaryOrder (w g)) (hWitness : PairwiseUnits R v) :
-    0 ≤ secondaryOrder (ArithmeticCore.DiophantineExamples.o153732 D w v) := by
-  unfold ArithmeticCore.DiophantineExamples.o153732
+    0 ≤ secondaryOrder (ArithmeticCore.DiophantineExamples.pairValuationMax D w v) := by
+  unfold ArithmeticCore.DiophantineExamples.pairValuationMax
   exact valuationOrder_max_nonneg (pp_order_nonneg hD hw hWitness 0 1) (pp_order_nonneg hD hw hWitness 2 3)
 
 theorem block_end_order_nonneg (hD : ∀ g ∈ R, D g ∈ R) (hδ : ∀ g ∈ R, δ g ∈ R) (hw : ∀ g ∈ R, 0 ≤ secondaryOrder (w g))

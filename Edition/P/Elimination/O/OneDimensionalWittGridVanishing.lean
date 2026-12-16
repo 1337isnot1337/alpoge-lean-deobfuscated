@@ -1,6 +1,6 @@
 /- Reading edition
-Combines lowest-layer elimination, derivative bounds for ideal powers, and lowest-layer
-grid vanishing to prove the one-dimensional Witt grid theorem.
+Proves UnivariateGridOfBasePower conditionally from lowest-layer elimination,
+derivative-ideal transfer, and base grid vanishing, applying them to a high power Q^i.
 -/
 
 import P.Elimination.W.WittEliminationAndGridExtensionAssembly
@@ -17,17 +17,17 @@ private theorem eq_zero_of_weight_zero_translate {Q : CoordPolynomial K (constan
     (hQ : Q ∈ weightAtMost p _ K 1 0) (hy : Q ∈ translatedWeightAbove _ K y 1 θ) : Q = 0 := by
   have hC : Q = C (Q.coeff 0) := by
     refine totalDegree_eq_zero_iff_eq_C.1 ((totalDegree_eq_zero_iff _ _).2 fun a ha v => ?_)
-    by_contra hWitness
+    by_contra hExpNeZero
     have h1 := mem_weightAtMost_iff.1 hQ a ha
     have h2 : (a v : ℝ) * coordWeight p v ≤ indexWeight p 1 a := by
       rw [indexWeight, Finsupp.weight_apply, Finsupp.sum]
-      have hmem : v ∈ a.support := Finsupp.mem_support_iff.2 hWitness
+      have hmem : v ∈ a.support := Finsupp.mem_support_iff.2 hExpNeZero
       refine le_trans (le_of_eq ?_) (Finset.single_le_sum
         (f := fun i => a i • ((1 : Fin 1 → ℝ) i.1.1 * coordWeight p i)) (fun i _ => ?_) hmem)
       · simp [nsmul_eq_mul]
       · exact nsmul_nonneg (by simpa using (coord_weight_pos (p := p) i).le) _
     have h3 : 0 < (a v : ℝ) * coordWeight p v :=
-      mul_pos (Nat.cast_pos.2 (Nat.pos_of_ne_zero hWitness)) (coord_weight_pos v)
+      mul_pos (Nat.cast_pos.2 (Nat.pos_of_ne_zero hExpNeZero)) (coord_weight_pos v)
     linarith
   have h0 := (mem_vanishing_iff_ev_diff_eq_zero.1 hy) 0 (by simpa [indexWeight] using hθ.le)
   rw [D_zero, Module.End.one_apply, hC, ev, aeval_C, Algebra.algebraMap_self, RingHom.id_apply] at h0
@@ -49,21 +49,21 @@ private theorem pow_mem_weight_above {ι : Type} {dep : ι → ℕ} {Q : CoordPo
   | base => simpa using h
   | succ k _ ih =>
     rw [pow_succ, Nat.cast_succ, add_mul, one_mul]
-    exact mul_mem_weight_gt_of_gt_ge ih (mem_weightedDegGeOne.2 fun a ha => (mem_weight_gt_iff.1 h a ha).le)
+    exact mul_mem_weight_gt_of_gt_ge ih (mem_weightAtLeast_iff.2 fun a ha => (mem_weight_gt_iff.1 h a ha).le)
 
 theorem oneSlotZeroCriterion : UnivariateGridOfBasePower := by
-  intro fibreInterpInt hI hL n M p _ hB K _ _ _ θ Q hθ hQ hQAux
+  intro hElim hI hL n M p _ hB K _ _ _ θ Q hθ hQ hQGrid
   have hg0 : ∀ i, (0 : ℤ) ≤ (0 : Fin 1 → ℤ) i ∧ (0 : Fin 1 → ℤ) i ≤ gridBound 1 n M := fun _ =>
     ⟨le_rfl, Nat.cast_nonneg _⟩
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · have : IsEmpty (CoordIndex (constantDepth 1 0)) := ⟨fun v => Nat.not_lt_zero _ v.2⟩
-    refine eq_zero_of_weight_zero_translate hθ (mem_weightAtMost_iff.2 fun a _ => ?_) (hQAux 0 hg0)
+    refine eq_zero_of_weight_zero_translate hθ (mem_weightAtMost_iff.2 fun a _ => ?_) (hQGrid 0 hg0)
     rw [Subsingleton.elim a 0]
     simp [indexWeight]
   rcases Nat.eq_zero_or_pos M with rfl | hM
-  · exact eq_zero_of_weight_zero_translate hθ (by simpa using hQ) (hQAux 0 hg0)
+  · exact eq_zero_of_weight_zero_translate hθ (by simpa using hQ) (hQGrid 0 hg0)
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  by_contra hQNonneg
+  by_contra hQNeZero
   set N : ℝ := 2 * ((m : ℝ) + 1) with hN
   have hNPos : 0 < N := by positivity
   have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hM
@@ -107,9 +107,9 @@ theorem oneSlotZeroCriterion : UnivariateGridOfBasePower := by
     refine mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 (pow_mem_weight_at_most hQ hi1) a ha).trans ?_
     calc (i : ℝ) * (M * θ) = M * (i * θ) := by ring
       _ ≤ γ := hMulLeGamma
-  obtain ⟨ρ, R, hρ, hRBound, hRs, hMemR, hDegR⟩ :=
-    fibreInterpInt p K 1 m (Q ^ i) γ δ e (pow_ne_zero _ hQNonneg) hQi hδ1 hDeltaLeGamma hGammaSuccLeEDelta hp
-  refine hRBound (hL p K m (gridBound 1 (m + 1) M) (ρ * δ) R hB (by positivity) hRs ?_ fun ω hω => ?_)
+  obtain ⟨ρ, R, hρ, hRNeZero, hRs, hMemR, hDegR⟩ :=
+    hElim p K 1 m (Q ^ i) γ δ e (pow_ne_zero _ hQNeZero) hQi hδ1 hDeltaLeGamma hGammaSuccLeEDelta hp
+  refine hRNeZero (hL p K m (gridBound 1 (m + 1) M) (ρ * δ) R hB (by positivity) hRs ?_ fun ω hω => ?_)
   · refine mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hDegR a ha).trans ?_
     have hGammaLeEDelta : γ ≤ e * δ := by omega
     have : γ * (1 * m).factorial * e ^ (1 * m) * ρ ≤ gridBound 1 (m + 1) M * (ρ * δ) := by
@@ -122,7 +122,7 @@ theorem oneSlotZeroCriterion : UnivariateGridOfBasePower := by
     have hQPowMem : Q ^ i ∈ translatedWeightAbove _ K (integerWittPoint p K ω) 1 (i * θ) := by
       refine Submodule.mem_comap.2 ?_
       rw [AlgHom.toLinearMap_apply, map_pow]
-      exact pow_mem_weight_above (Submodule.mem_comap.1 (hQAux ω hω)) hi1
+      exact pow_mem_weight_above (Submodule.mem_comap.1 (hQGrid ω hω)) hi1
     have hQPowBound : ∀ c : ℝ, c ≤ i * θ → derivativeIdeal p c (Q ^ i) ≤ q := by
       intro c hc
       refine Ideal.span_le.2 ?_

@@ -114,7 +114,7 @@ theorem quadrilateral_inequality (a b c d : X) :
   rw [dist_comm a d, dist_comm d c] at h
   linarith
 
-theorem normalize_to_quadric (x x' y y' : X) : dist x y' ^ 2 + dist x' y ^ 2 - dist x y ^ 2 - dist x' y' ^ 2
+theorem four_point_cauchy_schwarz_inequality (x x' y y' : X) : dist x y' ^ 2 + dist x' y ^ 2 - dist x y ^ 2 - dist x' y' ^ 2
     ≤ 2 * dist x x' * dist y y' := by
   rcases eq_or_ne x x' with rfl | hx
   · simp

@@ -13,7 +13,7 @@ public import P.Auxiliary.T.TotalVariationUniformIntegerMeasures
 open Filter Topology Asymptotics MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ModularEquidistribution
+namespace AuxiliaryTheory.GrowthScaleModels.ModularEquidistribution
 open GrowthScale
 
 theorem isBigO_of_le2 {ι : Type} {l : Filter ι} {f a g : ι → ℝ} (ha : a =O[l] g) (h0 : ∀ i, 0 ≤ f i)
@@ -160,4 +160,4 @@ theorem pair_level_of_indep {X Y : IntegerProcess} {x y} (hX : R.BoxLaw X x) (hY
   have hc := (JointBoxLaw.option hY hX h).comp ⟨![none, some ()], by decide⟩
   convert hc using 1 <;> funext a <;> fin_cases a <;> rfl
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ModularEquidistribution
+end AuxiliaryTheory.GrowthScaleModels.ModularEquidistribution

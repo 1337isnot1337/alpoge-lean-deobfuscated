@@ -1,7 +1,7 @@
 /- Reading edition
-Proves squared and linearized distance bounds for geodesic interpolants in a geodesic
-valuation, sums them over refined planar grid cells, and derives arbitrarily small total
-cell and boundary approximation errors.
+Proves squared and linearized geodesic interpolant bounds and sums them over grid
+cells. For ε > 0 and large m there is κ > 0 so any h > 0, L1-Lipschitz Φ and
+κ-close ι on [-2,2]^2 have total cell error ≤ ε*(2*m*h) and boundary error ≤ ε.
 -/
 
 module
@@ -56,8 +56,8 @@ private theorem sum_cell_geodesic_error_le {P : Type} (G : GeodesicValuation P) 
     P} {Φ : EuclideanPlane → P} {κ η : ℝ}
     (hm : 2 ≤ m) (hh : 0 < h) (hκ : κ ≤ 1) (hη : 0 < η) (hΦ : GridDistortion.IsLipschitzOnSquare G.toTensorValuation Φ)
     (hι : GridDistortion.ControlledApprox G.toTensorValuation ι Φ κ) :
-    ∑ s : ImportedHeightTransferSite (2 * m * h), ∑ l, G.d (G.interp (Φ (cellCenter s)) (ι (target
-        (leadingCoefficientSpace s) l)) (1 / (2 * m * h : ℕ)))
+    ∑ s : GridCell (2 * m * h), ∑ l, G.d (G.interp (Φ (cellCenter s)) (ι (target
+        (coarsenCell s) l)) (1 / (2 * m * h : ℕ)))
         (Φ (edgeMidpoint (cellEdge s l))) ≤
       (4 * (κ + 2 / m + η / 2) + 3 / η * (8 * m * (1 / m ^ 2 + 2 * κ))) * (2 * m * h : ℕ) := by
   have hg : (1 : ℝ) ≤ (2 * m * h : ℕ) := by exact_mod_cast (by positivity : 0 < 2 * m * h)
@@ -65,13 +65,13 @@ private theorem sum_cell_geodesic_error_le {P : Type} (G : GeodesicValuation P) 
   have hρ : κ + 2 / m ≤ 2 := by
     have : (2 : ℝ) / m ≤ 1 := (div_le_one (by positivity)).2 (by exact_mod_cast hm)
     linarith
-  calc _ ≤ ∑ s : ImportedHeightTransferSite (2 * m * h), ∑ l : CellSide,
-        (1 / (2 * m * h : ℕ) * (κ + 2 / m + η / 2) + 3 / η * GridDistortion.componentEntropy G.toTensorValuation ι Φ s l) :=
+  calc _ ≤ ∑ s : GridCell (2 * m * h), ∑ l : CellSide,
+        (1 / (2 * m * h : ℕ) * (κ + 2 / m + η / 2) + 3 / η * GridDistortion.cellSideDefect G.toTensorValuation ι Φ s l) :=
         sum_le_sum fun s _ => sum_le_sum fun l _ =>
           dist_geodesic_le_linear G _ _ _ ht (hΦ.dist_cellCenter_edgeMidpoint_le s l) hη (hι.abs_dist_cellCenter_target_sub_one_le s l) hρ
     _ = 4 * (κ + 2 / m + η / 2) * (2 * m * h : ℕ) +
-        3 / η * ∑ s : ImportedHeightTransferSite (2 * m * h), ∑ l : CellSide,
-            GridDistortion.componentEntropy G.toTensorValuation ι Φ s l := by
+        3 / η * ∑ s : GridCell (2 * m * h), ∑ l : CellSide,
+            GridDistortion.cellSideDefect G.toTensorValuation ι Φ s l := by
         simp only [sum_add_distrib, ← mul_sum, sum_const, card_univ, nsmul_eq_mul, Fintype.card_fun,
           Fintype.card_fin, Fintype.card_prod, Fintype.card_bool]
         rw [Nat.cast_pow, add_left_inj]
@@ -80,17 +80,17 @@ private theorem sum_cell_geodesic_error_le {P : Type} (G : GeodesicValuation P) 
         push_cast
         ring
     _ ≤ _ := by
-        have := mul_le_mul_of_nonneg_left (hΦ.sum_componentEntropy_le (h := h) hι hm) (by positivity : 0 ≤ 3 / η)
+        have := mul_le_mul_of_nonneg_left (hΦ.sum_cellSideDefect_le (h := h) hι hm) (by positivity : 0 ≤ 3 / η)
         linarith
 
 theorem eventually_grid_geodesic_error_le {ε : ℝ} (hε : 0 < ε) : ∀ᶠ m : ℕ in atTop, ∃ κ > 0, ∀ h : ℕ, 0 < h →
     ∀ {P : Type} (G : GeodesicValuation P) (ι : ExtendedGridPoint m → P) (Φ : EuclideanPlane → P),
       (∀ a a' : EuclideanPlane, (∀ i, |a i| ≤ 2) → (∀ i, |a' i| ≤ 2) → G.d (Φ a) (Φ a') ≤ |a 0 - a' 0| + |a 1 - a' 1|) →
       (∀ a : EuclideanPlane, (∀ i, |a i| ≤ 2) → ∀ p, |G.d (Φ a) (ι p) - dist a (extendedGridEmbedding p)| ≤ κ) →
-      ∑ s : ImportedHeightTransferSite (2 * m * h), ∑ l, G.d (G.interp (Φ (cellCenter s)) (ι (target
-          (leadingCoefficientSpace s) l)) (1 / (2 * m * h : ℕ)))
+      ∑ s : GridCell (2 * m * h), ∑ l, G.d (G.interp (Φ (cellCenter s)) (ι (target
+          (coarsenCell s) l)) (1 / (2 * m * h : ℕ)))
           (Φ (edgeMidpoint (cellEdge s l))) ≤ ε * (2 * m * h : ℕ) ∧
-        ∀ e : Compatibility (2 * m * h), G.d (Φ (edgeMidpoint (boundaryEdge e))) (ι (boundaryTarget (coarsenBoundary e))) ≤ ε := by
+        ∀ e : BoundaryIndex (2 * m * h), G.d (Φ (edgeMidpoint (boundaryEdge e))) (ι (boundaryTarget (coarsenBoundary e))) ≤ ε := by
   have hlim : ∀ᶠ m : ℕ in atTop, (12 + 288 / ε) / (m : ℝ) ≤ ε / 2 :=
     (tendsto_const_div_atTop_nhds_zero_nat _).eventually_le_const (half_pos hε)
   filter_upwards [hlim, eventually_ge_atTop 2] with m hLimitBound hm

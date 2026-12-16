@@ -12,13 +12,13 @@ import P.Auxiliary.G.GeodesicConvexityAndRigidity
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
-open AuxiliaryTheory.PrimeCoordinates (pair2 ApproxEqualJointLaws)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory.PrimeCoordinates (pair2 SameLaw)
 
 namespace EquivariantRenamingTransfer
 variable {Γ : Type}
 theorem approx_joint_laws_swap_of_indep {E₁ E₂ E₃ E₄ : SampleDomain → Γ} (h : Indep (pair2 E₄ E₃) (pair2 E₂ E₁)) (hIndep63 : Indep E₄ E₃) (h₂₁ : Indep E₂ E₁)
-    (l : ApproxEqualJointLaws E₃ E₁) : ApproxEqualJointLaws (pair2 (pair2 E₄ E₃) (pair2 E₂ E₁)) (pair2 (pair2 E₄ E₁) (pair2 E₂ E₃)) := by
+    (l : SameLaw E₃ E₁) : SameLaw (pair2 (pair2 E₄ E₃) (pair2 E₂ E₁)) (pair2 (pair2 E₄ E₁) (pair2 E₂ E₃)) := by
   have all : ∀ a b c d : Γ, prob (fun ω => (E₄ ω = a ∧ E₃ ω = b) ∧ E₂ ω = c ∧ E₁ ω = d) =
       prob (fun ω => E₄ ω = a) * prob (fun ω => E₁ ω = b) * (prob (fun ω => E₂ ω = c) * prob fun ω => E₁ ω = d) := fun a b c d => by
     have e := h.2.2 (a, b) (c, d)
@@ -70,11 +70,11 @@ theorem equivariant_renaming_transfer : EquivariantRenamingReduction := by
     have diag : dist (g' • x ⊞₂ g • x) (x ⊞₂ (g' * g) • x) = dist (x ⊞₂ g • x) (g' • x ⊞₂ (g' * g) • x) := by
       rw [← _root_.dist_smul γ (x ⊞₂ g • x), box, box, e₁, e₂, e₃, e₄]
     have left : ∀ z : W.M.F, dist (x ⊞₂ z) (g' • x ⊞₂ z) ≤ δ := fun z =>
-      (dist_box_eq_of_compatible _ _ _ _).trans (by rwa [dist_self, add_zero])
+      (dist_box_le_add_dist _ _ _ _).trans (by rwa [dist_self, add_zero])
     have right : ∀ y : W.M.F, dist (y ⊞₂ g • x) (y ⊞₂ (g' * g) • x) ^ 2 ≤ δ ^ 2 := fun y =>
-      pow_le_pow_left₀ dist_nonneg ((dist_box_eq_of_compatible _ _ _ _).trans (by rwa [dist_self, zero_add])) 2
+      pow_le_pow_left₀ dist_nonneg ((dist_box_le_add_dist _ _ _ _).trans (by rwa [dist_self, zero_add])) 2
     have δ0 : 0 ≤ δ := dist_nonneg.trans hDistSmulLe
-    have q := normalize_to_quadric (x ⊞₂ g • x) (g' • x ⊞₂ g • x) (x ⊞₂ (g' * g) • x) (g' • x ⊞₂ (g' * g) • x)
+    have q := four_point_cauchy_schwarz_inequality (x ⊞₂ g • x) (g' • x ⊞₂ g • x) (x ⊞₂ (g' * g) • x) (g' • x ⊞₂ (g' * g) • x)
     have prod := mul_le_mul (left (g • x)) (left ((g' * g) • x)) dist_nonneg δ0
     rw [box, ← mul_smul]
     refine (pow_le_pow_iff_left₀ dist_nonneg (by positivity) two_ne_zero).1 ?_

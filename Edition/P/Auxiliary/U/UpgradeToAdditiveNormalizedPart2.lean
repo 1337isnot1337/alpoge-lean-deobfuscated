@@ -57,7 +57,7 @@ theorem exists_additive_prime_functionals (I : Finset BinaryIndex) (E : Finset �
   refine ⟨_, fun ℓ h => ⟨localPrimeAxioms_of (hΔ ℓ h) (hq ℓ h).1 (hq ℓ h).2.1, scheme_functional_sum_additive _,
     fun x β hx => ?_⟩, hS⟩
   have hd := is_standard_diagonal hx β
-  refine eq_of_weighted_sum_ge_upper_bound hw (t := fun ℓ : P => schemeFunctional (D' ℓ) (Scheme2.diagonal2 x β)) (fun ℓ => ?_) ?_ ⟨ℓ, h⟩
+  refine eq_of_weighted_sum_ge_upper_bound hw (t := fun ℓ : P => schemeFunctional (D' ℓ) (PathScheme.diagonal x β)) (fun ℓ => ?_) ?_ ⟨ℓ, h⟩
   · exact ((scheme_functional_le_of_subadditive (hΔ ℓ ℓ.2) (hm ℓ ℓ.2) (hq ℓ ℓ.2).2.1 hd).trans
       ((hq ℓ ℓ.2).1.le _ hd)).trans_eq (hdiag x β hx)
   · exact (defect_entropy_bound_iff_imported.1 hS _ hd (W * ∑ j, β j) (hW ▸ imported_below_diagonal hdiag hx β)).trans_eq

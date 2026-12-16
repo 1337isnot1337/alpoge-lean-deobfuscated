@@ -1,6 +1,6 @@
 /- Reading edition
-Shows any step of a filtration is approximated within ε by a step at some point of a
-prescribed dense subset of ℝ, alongside closedness facts for filtration sets.
+Approximates x.step a in dist2 from any dense D ⊆ ℝ via left continuity, proving
+closedness of p.1 ≤ p.2 and of filtrations with all steps in a valClosure-closed set.
 -/
 
 module

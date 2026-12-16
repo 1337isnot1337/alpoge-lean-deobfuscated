@@ -1,7 +1,7 @@
 /- Reading edition
-Combines prime unit invertibility, step-count logarithmic bounds, and exponential
-coefficient estimates to construct finite renaming actions realizing frame shifts and
-transfer approximations.
+With ScaleInequalities and DepthWeightBounds, a K.π/4-close chainPrefixTransform renaming
+g gives IndepApproxExists for g⁻¹ (10*K.π) via shears. With PrimeStepConditions, bounds
+m*chainLength2*log q and realizes endpointShear within K.π on bounded z.
 -/
 
 import P.ExplicitBounds.C.ChainIndexWeightsAndShears
@@ -9,9 +9,9 @@ import P.ExplicitBounds.M.MultiShearRenamingAndInvariance
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithBounds.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore
-open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
+namespace ArithBounds.PrimeFrameApproximation
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore
+open ArithmeticCore.G (WittCoordinateIndex PairedCoordinateIndex)
 
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι]
   {K : ScaleParameters d n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
@@ -21,19 +21,19 @@ private theorem isUnit_prime_zmod_pow {q P : Nat.Primes} (h : P ≠ q) (k : ℕ)
   (ZMod.isUnit_iff_coprime _ _).2 <|
     ((Nat.coprime_primes q.2 P.2).2 fun e => h (Subtype.ext e.symm)).pow_right k
 
-theorem inv_action_of_transfer_close (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ)
+theorem inv_action_of_transfer_close (h : K.ScaleInequalities) (hs : DepthWeightBounds K dep τ)
     (R : ChainFrame K dep τ) (q : Nat.Primes) (m : ℕ) (g : finiteRenamingGroup)
     (hoff : FamilyDisagreementBound (renameFamily g R.Z) (transformFrame (chainPrefixTransform K dep τ (((q : ℕ) : ℤ) ^ m)) R.Z) (K.π
         / 4)) :
-    Symmetrization.IndepApproxExists K.level R.I R.eventual_base_mem g⁻¹ (10 * K.π) 1 := by
+    Symmetrization.IndepApproxExists K.level R.I R.endpointFrame g⁻¹ (10 * K.π) 1 := by
   set u : ℤ := ((q : ℕ) : ℤ) ^ m
-  set L : IsPlaneNorm dep → IntRandomVariable :=
+  set L : PairedCoordinateIndex dep → IntRandomVariable :=
       fun β ω => transformFrame (chainPrefixTransform K dep τ u) R.Z (endpointIndex K dep τ β) ω
   have hπ : 0 < K.π := h.pi_lower_bounds.1
   obtain ⟨B, hB, hOutsideB⟩ := (ScaleParameters.frame_conditions_of_size_bounds h (g := 1) (Z' := R.Z ∘ Sum.inr)
     (box_law_restrict R.Z (extendedFrameSize K dep) 0 R.hCoordFamily Function.Embedding.inr)
     (fun α => (scaleAt_mem_sizes_and_ge_base h (.inr α)).2) (card_indexTypes_le_pow h hs).2.2).1
-  have hQuarterPiBound : FamilyDisagreementBound L (renameFamily g R.eventual_base_mem) (K.π / 4) :=
+  have hQuarterPiBound : FamilyDisagreementBound L (renameFamily g R.endpointFrame) (K.π / 4) :=
     coupled_symm _ _ _ (coupled_map _ _ _ hoff fun β v => v (endpointIndex K dep τ β))
   refine ⟨insert q B, ?_, fun P hP hPNotMemInsert => ?_⟩
   · have : ((insert q B).card : ℝ) ≤ B.card + 1 := by exact_mod_cast Finset.card_insert_le q B
@@ -44,18 +44,18 @@ theorem inv_action_of_transfer_close (h : K.NumericalBounds3) (hs : DepthWeightB
       TowerApproximation2.general_approximation_statements).2.2.2.2.2.2.1 _
     (R.Z ∘ Sum.inr) R.I R.I' E₀ K.π (fun α => R.rightDepends α) R.hDisjoint7 hEZero
   let U := (isUnit_prime_zmod_pow hPNeQ n).unit ^ m
-  let f : SignedDigitExpansion dep → (ChainPosition K dep → ℤ) → ℤ := fun β => (transfer_embed_false_decomp hs u β).choose
+  let f : WittCoordinateIndex dep → (ChainPosition K dep → ℤ) → ℤ := fun β => (transfer_embed_false_decomp hs u β).choose
   let Y : PrimeCoordinates.Locality.localConfig R.I → ChainPosition K dep → ℤ :=
     fun c x => R.Z (.inl x) (extend2 R.I c)
-  let w : IsPlaneNorm dep → (ZMod ((P : ℕ) ^ n))ˣ := fun α =>
-    if α.2 then 1 else U ^ chainLength2 K τ (G.SignedDigitExpansion.slot α.1)
-  let s : PrimeCoordinates.Locality.localConfig R.I → IsPlaneNorm dep → ZMod ((P : ℕ) ^ n) := fun c α =>
+  let w : PairedCoordinateIndex dep → (ZMod ((P : ℕ) ^ n))ˣ := fun α =>
+    if α.2 then 1 else U ^ chainLength2 K τ (G.WittCoordinateIndex.slot α.1)
+  let s : PrimeCoordinates.Locality.localConfig R.I → PairedCoordinateIndex dep → ZMod ((P : ℕ) ^ n) := fun c α =>
     if α.2 then 0 else ((f α.1 (Y c) : ℤ) : ZMod ((P : ℕ) ^ n))
   let e : PrimeCoordinates.Locality.localConfig R.I →
-      (IsPlaneNorm dep → ZMod ((P : ℕ) ^ n)) ≃ (IsPlaneNorm dep → ZMod ((P : ℕ) ^ n)) :=
+      (PairedCoordinateIndex dep → ZMod ((P : ℕ) ^ n)) ≃ (PairedCoordinateIndex dep → ZMod ((P : ℕ) ^ n)) :=
     fun c => Equiv.piCongrRight fun α => (Units.mulLeft (w α)).trans (Equiv.addLeft (s c α))
-  obtain ⟨hU, hI⟩ := PrimeCoordinates.Indep.shearMatrix hE.1 hind e
-  let E₁ : IsPlaneNorm dep → SampleDomain → ZMod ((P : ℕ) ^ n) := fun α ω =>
+  obtain ⟨hU, hI⟩ := PrimeCoordinates.Indep.uniform_and_indep_fiberwise_equiv hE.1 hind e
+  let E₁ : PairedCoordinateIndex dep → SampleDomain → ZMod ((P : ℕ) ^ n) := fun α ω =>
     e (PrimeCoordinates.restrictTo R.I ω) (fun α => E α ω) α
   have key : ∀ ω, (∀ α, E α ω = ((R.Z (.inr α) ω : ℤ) : ZMod ((P : ℕ) ^ n))) → ∀ β,
       E₁ β ω = ((L β ω : ℤ) : ZMod ((P : ℕ) ^ n)) := by
@@ -78,12 +78,12 @@ theorem inv_action_of_transfer_close (h : K.NumericalBounds3) (hs : DepthWeightB
     push Not at hc
     obtain ⟨α, hα⟩ := hω
     exact hα (key ω hc α)
-  have hEOneAux := mod_approx_rename _ (renameFamily g R.eventual_base_mem) E₁ _ (mod_approx_of_coupled _ _ _ E₁ K.π (K.π /
+  have hEOneAux := mod_approx_rename _ (renameFamily g R.endpointFrame) E₁ _ (mod_approx_of_coupled _ _ _ E₁ K.π (K.π /
       4) hEOneMeasure hQuarterPiBound)
     (fun β => (R.hCoordFamily.1 (endpointIndex K dep τ β)).rename2 g) g⁻¹
-  have hInvActionCancel : renameFamily g⁻¹ (renameFamily g R.eventual_base_mem) = R.eventual_base_mem := by
+  have hInvActionCancel : renameFamily g⁻¹ (renameFamily g R.endpointFrame) = R.endpointFrame := by
     funext β
-    change rename2 (g⁻¹ * g) (R.eventual_base_mem β) = R.eventual_base_mem β
+    change rename2 (g⁻¹ * g) (R.endpointFrame β) = R.endpointFrame β
     rw [inv_mul_cancel]
     rfl
   rw [hInvActionCancel] at hEOneAux
@@ -98,7 +98,7 @@ theorem inv_action_of_transfer_close (h : K.NumericalBounds3) (hs : DepthWeightB
 namespace PrimeStepConditions
 variable {R : ChainFrame K dep τ} {q : Nat.Primes} {m : ℕ}
 
-private theorem mul_stepCount_log_prime_bounds (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ)
+private theorem mul_stepCount_log_prime_bounds (h : K.ScaleInequalities) (hs : DepthWeightBounds K dep τ)
     (hg : PrimeStepConditions R q m) (l : ι) :
     τ l * K.J ≤ (m * chainLength2 K τ l : ℕ) * Real.log (q : ℕ) ∧
       (m * chainLength2 K τ l : ℕ) * Real.log (q : ℕ) ≤ 2 * K.J := by
@@ -120,13 +120,13 @@ private theorem mul_stepCount_log_prime_bounds (h : K.NumericalBounds3) (hs : De
       (h.q_pow_pos 13).le hTauNonneg]
   · nlinarith [mul_le_mul hr' (hg.hi.trans (by linarith : _ ≤ K.chainSpacing)) hx0 (by positivity)]
 
-private theorem shift_coeff_exp_le_target_exp (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ)
+private theorem shift_coeff_exp_le_target_exp (h : K.ScaleInequalities) (hs : DepthWeightBounds K dep τ)
     (hg : PrimeStepConditions R q m) {z : ι → ℤ}
-    (hz : withinShiftBounds K q (fun l => m * chainLength2 K τ l) z) (β : SignedDigitExpansion dep) :
-    |(z (G.SignedDigitExpansion.slot β) : ℝ)| * Real.exp (extendedFrameSize K dep (.inr (β, true)) + K.scaleSq) ≤
+    (hz : withinShiftBounds K q (fun l => m * chainLength2 K τ l) z) (β : WittCoordinateIndex dep) :
+    |(z (G.WittCoordinateIndex.slot β) : ℝ)| * Real.exp (extendedFrameSize K dep (.inr (β, true)) + K.scaleSq) ≤
       Real.exp (extendedFrameSize K dep (endpointIndex K dep τ (β, false))) := by
-  set r := chainLength2 K τ (G.SignedDigitExpansion.slot β)
-  have hW : extendedFrameSize K dep (endpointIndex K dep τ (β, false)) = K.errorTerm + r * K.chainSpacing :=
+  set r := chainLength2 K τ (G.WittCoordinateIndex.slot β)
+  have hW : extendedFrameSize K dep (endpointIndex K dep τ (β, false)) = K.chainStart + r * K.chainSpacing :=
     scaleAt_chainIndex β (stepCount_bounds hs _).2.1
   have hr : (1 : ℝ) ≤ r := by exact_mod_cast (stepCount_bounds hs _).1
   have hq : (0 : ℝ) < (q : ℕ) := Nat.cast_pos.2 q.2.pos
@@ -136,30 +136,30 @@ private theorem shift_coeff_exp_le_target_exp (h : K.NumericalBounds3) (hs : Dep
       (by positivity : (0 : ℝ) ≤ r)
     linarith
   rw [hW, show extendedFrameSize K dep (.inr (β, true)) = K.scaleSq from rfl]
-  calc |(z (G.SignedDigitExpansion.slot β) : ℝ)| * Real.exp (K.scaleSq + K.scaleSq)
+  calc |(z (G.WittCoordinateIndex.slot β) : ℝ)| * Real.exp (K.scaleSq + K.scaleSq)
       ≤ Real.exp (r * K.chainSpacing) * Real.exp (K.J / (K.Q : ℝ) ^ 12) *
           Real.exp (K.scaleSq + K.scaleSq) := by gcongr; exact (hz _).trans (by gcongr)
-    _ ≤ Real.exp (K.errorTerm + r * K.chainSpacing) := by
+    _ ≤ Real.exp (K.chainStart + r * K.chainSpacing) := by
       rw [← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
       linarith [h.scaleWidthBound.2.2.2.1]
 
-theorem chain_length_bounds_and_exists_renaming (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (hg :
+theorem chain_length_bounds_and_exists_renaming (h : K.ScaleInequalities) (hs : DepthWeightBounds K dep τ) (hg :
     PrimeStepConditions R q m) :
     (∀ l, τ l * K.J ≤ (m * chainLength2 K τ l : ℕ) * Real.log (q : ℕ) ∧
         (m * chainLength2 K τ l : ℕ) * Real.log (q : ℕ) ≤ 2 * K.J) ∧
       ∃ mv : (ι → ℤ) → finiteRenamingGroup, mv 0 = 1 ∧
         ∀ z, withinShiftBounds K q (fun l => m * chainLength2 K τ l) z →
           FamilyDisagreementBound (renameFamily (mv z) R.Z) (transformFrame (endpointShear K dep τ z) R.Z) K.π ∧
-            FamilyDisagreementBound (renameFamily (mv z) R.eventual_base_mem) (G.survives dep z R.eventual_base_mem) K.π := by
+            FamilyDisagreementBound (renameFamily (mv z) R.endpointFrame) (G.shearCoordinates dep z R.endpointFrame) K.π := by
   refine ⟨hg.mul_stepCount_log_prime_bounds h hs, ?_⟩
-  have hsep : separatedShearIndices (fun β : SignedDigitExpansion dep => endpointIndex K dep τ (β, false))
+  have hsep : separatedShearIndices (fun β : WittCoordinateIndex dep => endpointIndex K dep τ (β, false))
       fun β => (.inr (β, true) : ExtendedFrameIndex K dep) :=
     ⟨fun β β' e => (Prod.mk.inj (embed_injective hs e)).1,
       fun β β' e => Bool.false_ne_true (Prod.mk.inj (embed_injective hs e)).2⟩
   have hex : ∀ z, ∃ g : finiteRenamingGroup, withinShiftBounds K q (fun l => m * chainLength2 K τ l) z →
       FamilyDisagreementBound (renameFamily g R.Z) (transformFrame (endpointShear K dep τ z) R.Z) K.π := fun z => by
     by_cases hz : withinShiftBounds K q (fun l => m * chainLength2 K τ l) z
-    · obtain ⟨g, hg'⟩ := h.exists_renaming_approx_multiShear (fun β => z (G.SignedDigitExpansion.slot β)) hsep hs.cardLe
+    · obtain ⟨g, hg'⟩ := h.exists_renaming_approx_multiShear (fun β => z (G.WittCoordinateIndex.slot β)) hsep hs.cardLe
         R.hCoordFamily (hg.shift_coeff_exp_le_target_exp h hs hz)
       exact ⟨g, fun _ => hg'.trans (by linarith [h.pi_lower_bounds.1])⟩
     · exact ⟨1, fun h => absurd h hz⟩
@@ -176,14 +176,14 @@ theorem chain_length_bounds_and_exists_renaming (h : K.NumericalBounds3) (hs : D
       simp [FamilyDisagreementBound, PrimeCoordinates.prob, h.pi_lower_bounds.1.le]
     · exact (hex z).choose_spec hz
   refine ⟨key, ?_⟩
-  have e : G.survives dep z R.eventual_base_mem =
+  have e : G.shearCoordinates dep z R.endpointFrame =
       fun α ω => transformFrame (endpointShear K dep τ z) R.Z (endpointIndex K dep τ α) ω := by
     funext α ω
     have e := congrFun (topShear_comp_embed hs z fun x => R.Z x ω) α
-    rcases α with ⟨β, _ | _⟩ <;> simpa [G.survives, ChainFrame.eventual_base_mem, transformFrame] using e.symm
+    rcases α with ⟨β, _ | _⟩ <;> simpa [G.shearCoordinates, ChainFrame.endpointFrame, transformFrame] using e.symm
   rw [e]
   exact coupled_map _ _ _ key fun α v => v (endpointIndex K dep τ α)
 
 end PrimeStepConditions
 
-end ArithBounds.InfiniteDepthScaling
+end ArithBounds.PrimeFrameApproximation

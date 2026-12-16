@@ -24,7 +24,7 @@ def FieldInequalityAt.supportedAtVertex : Option T.V → FieldInequalityAt T →
   | some z, a => a.y = (z, true) ∨ FieldInequalityAt.GenericFiberDistBound T a
   | none, a => a.y.2 = false
 def up (s : InfiniteDepthScaling) (b : Bool) (x : LatticeExpression (ArithmeticCore.Constraint T.ι T.V)) : LatticeExpression (FieldInequalityAt T) :=
-  x.compose_sum fun a => G.InfiniteDepthScaling.S T.dep s (G.mapConstraint (fun v => ((v, b) : CoordinateFamily T)) a)
+  x.substituteAtoms fun a => G.InfiniteDepthScaling.S T.dep s (G.mapConstraint (fun v => ((v, b) : CoordinateFamily T)) a)
 
 structure LatticeModel2 (s : InfiniteDepthScaling) (m : ℕ) (dp : T.V → T.ι → ℝ) (w : ℕ) (ε : ℝ) : Type 1 where
   𝔏 : Type
@@ -56,7 +56,7 @@ attribute [instance] LatticeModel2.rk
 
 def LatticeModel2.approximatesStageValues {s : InfiniteDepthScaling} {m : ℕ} {dp : T.V → T.ι → ℝ} {w : ℕ} {ε : ℝ} (L : LatticeModel2 T s m dp w ε)
     (𝒲 : List (LatticeExpression (FieldInequalityAt T))) {p : ℕ} [Fact p.Prime] [NeZero p]
-    {W : PrimeCoordinates.ResidueClosureModel p} (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ) (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n))
+    {W : PrimeCoordinates.ResidueClosureModel p} (ζ : GrowthScaleModels.PrimePowerCombination W T.n) (σ : ℝ) (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n))
     (labels : T.V → T.ι → ZMod (p ^ T.n)) : Prop :=
   ∀ x ∈ 𝒲, |ValuedLattice.val (x.eval L.val) -
     ValuedLattice.val ((x.map (G.StageDatum.map fun v : CoordinateFamily T => labels v.1)).eval (G.stageSubspace ζ E σ))| ≤ atomCount x * ε
@@ -69,7 +69,7 @@ def liftedModelPrimeRealization (s : InfiniteDepthScaling) (m Q : ℕ) (J : ℝ)
   ∀ M : ℤ, M ≠ 0 → ArithmeticCore.integerLogHeight M ≤ m * J → ∃ q : ℕ, q.Prime ∧ ¬ (q : ℤ) ∣ M ∧ (q : ℝ) ≤ 2 * J ^ 10 ∧
     ∀ y e, ArithmeticCore.E.AdmissibleCoordinates T Q J q y e →
     ∃ L : LatticeModel2 T s m (fun v l => ArithmeticCore.integerLogHeight (y v l) / J) (35 * m ^ 3) (1 / (1200 * (m : ℝ) ^ 6)),
-        ∃ (p : ℕ) (_ : Fact p.Prime) (_ : NeZero p) (W : PrimeCoordinates.ResidueClosureModel p) (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ)
+        ∃ (p : ℕ) (_ : Fact p.Prime) (_ : NeZero p) (W : PrimeCoordinates.ResidueClosureModel p) (ζ : GrowthScaleModels.PrimePowerCombination W T.n) (σ : ℝ)
           (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)), ¬ (p : ℤ) ∣ q * M ∧ CoordinateModels.IsAdmissibleZeta ζ (σ ^ 2) ∧
           PrimeCoordinates.Uniform2 (fun ω α => E α ω) ∧ (m : ℝ) ≤ σ ∧ σ ^ 3 ≤ p ∧
           ∀ y' : T.V → T.ι → ℤ, (∀ v, ArithmeticCore.E.scaledCongruence q ((p : ℤ) ^ T.n) (y v) (e v) (y' v)) →

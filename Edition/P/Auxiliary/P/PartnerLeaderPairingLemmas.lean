@@ -1,7 +1,7 @@
 /- Reading edition
-Develops a scatter operation along injective labels and a partner involution with leaders
-for opposite-pair data, proving pairing constraints hold exactly when values agree across
-partners.
+Characterizes TaggedPairing by active partner agreement for involutions, two-sided
+pairs, and opposite-pair data, and defines activeFiberValue on active-injective
+maps. Under hasOppositePairs, builds the partner involution and 0-labeled leader.
 -/
 
 module
@@ -21,15 +21,15 @@ set_option linter.unusedVariables false
 noncomputable section
 attribute [local instance] Val.empty2
 
-section commutant_bound_of_pow_sub
+section involution_pairing
 variable {I G N A B T V : Type} {ac : I → Prop}
 
-lemma pairing_iff_of_involution (σ : I → I) (p : I → G) (k : I → N) {fa : G → N → Prop} {isAscending : G → N → F} {tg : G → N → T}
-    {evalCoeffs : G → N → V} (ha : ∀ g n, fa g n ↔ ∃ i, ac i ∧ p i = g ∧ k i = n)
-    (hσ : ∀ i, ac i → ac (σ i) ∧ p (σ i) = p i ∧ isAscending (p i) (k i) ≠ isAscending (p i) (k (σ i)))
+lemma pairing_iff_of_involution (σ : I → I) (p : I → G) (k : I → N) {fa : G → N → Prop} {lbl : G → N → F} {tg : G → N → T}
+    {val : G → N → V} (ha : ∀ g n, fa g n ↔ ∃ i, ac i ∧ p i = g ∧ k i = n)
+    (hσ : ∀ i, ac i → ac (σ i) ∧ p (σ i) = p i ∧ lbl (p i) (k i) ≠ lbl (p i) (k (σ i)))
     (ht : ∀ i j, ac i → ac j → p i = p j → (tg (p i) (k i) = tg (p i) (k j) ↔ j = i ∨ j = σ i)) :
-    (∀ g, TaggedPairing (fa g) (isAscending g) (tg g) (evalCoeffs g)) ↔ ∀ i, ac i → evalCoeffs (p i) (k i) =
-        evalCoeffs (p i) (k (σ i)) := by
+    (∀ g, TaggedPairing (fa g) (lbl g) (tg g) (val g)) ↔ ∀ i, ac i → val (p i) (k i) =
+        val (p i) (k (σ i)) := by
   constructor
   · intro H i hi
     obtain ⟨n, hn, e, r, v, -⟩ := H (p i) (k i) ((ha _ _).2 ⟨i, hi, rfl, rfl⟩)
@@ -63,7 +63,7 @@ lemma two_sided_pairing_iff (p : I → G) (indexA : I → A) (indexB : I → B) 
       simp only [← e] at t hTagRight <;> simp [t, hTagI, hTagRight]
   · simp only [Sum.forall, Sum.elim_inl, Sum.elim_inr, Sum.swap_inl, Sum.swap_inr, Sum.map_inl, Sum.map_inr]
     exact ⟨fun h => h.1, fun h => ⟨h, fun i a => (h i a).symm⟩⟩
-end commutant_bound_of_pow_sub
+end involution_pairing
 
 section mv
 variable {I S V : Type} [Zero V] {ac : I → Prop} {ν : I → S} {v : I → V}
@@ -83,59 +83,59 @@ lemma eq_scatter_iff (hν : ∀ i j, ac i → ac j → ν i = ν j → i = j) {u
     · obtain ⟨i, a, rfl⟩ := e
       rw [scatter_apply hν a, h.1 i a]
     · rw [scatter_eq_zero e, h.2 s e]
-lemma scatter_flag_eq_one_iff {R : Type} {v : I → R → F} {r : R} (hWitness : ∀ i, v i r = 1) (s : S) :
+lemma scatter_flag_eq_one_iff {R : Type} {v : I → R → F} {r : R} (hFlagOne : ∀ i, v i r = 1) (s : S) :
     activeFiberValue ac ν v s r = 1 ↔ ∃ i, ac i ∧ ν i = s := by
   unfold activeFiberValue
-  split_ifs with h <;> simp [h, hWitness]
+  split_ifs with h <;> simp [h, hFlagOne]
 end mv
 
-section mapInvariant
+section opposite_pairs
 variable {J CodeBit Kv L : Type} {c : J → Bool ⊕ CodeBit → F} {i j : J}
 
-abbrev GroupAction2 (c : J → Bool ⊕ CodeBit → F) (i : J) : Prop := c i (.inl true) = 1
+abbrev isActive (c : J → Bool ⊕ CodeBit → F) (i : J) : Prop := c i (.inl true) = 1
 abbrev pairLabel (c : J → Bool ⊕ CodeBit → F) (i : J) : F := c i (.inl false)
-def partner (c : J → Bool ⊕ CodeBit → F) : J → J := (inv2 c).choose
-def routedValue (c : J → Bool ⊕ CodeBit → F) (i : J) : J := if pairLabel c i = 0 then i else partner c i
-def lead [Zero L] (c : J → Bool ⊕ CodeBit → F) (component2 : J → L) (i : J) : L :=
-    if GroupAction2 c i then component2 (routedValue c i) else 0
+def partner (c : J → Bool ⊕ CodeBit → F) : J → J := (exists_isPairingInvolution c).choose
+def pairLeader (c : J → Bool ⊕ CodeBit → F) (i : J) : J := if pairLabel c i = 0 then i else partner c i
+def lead [Zero L] (c : J → Bool ⊕ CodeBit → F) (payload : J → L) (i : J) : L :=
+    if isActive c i then payload (pairLeader c i) else 0
 
-lemma partner_is_pairing (h : hasOppositePairs c) : isPairingInvolution c (partner c) := (inv2 c).choose_spec h
+lemma partner_is_pairing (h : hasOppositePairs c) : isPairingInvolution c (partner c) := (exists_isPairingInvolution c).choose_spec h
 lemma partner_partner2 (h : hasOppositePairs c) (i : J) : partner c (partner c i) = i := (partner_is_pairing h i).1
-lemma same_key_iff (h : hasOppositePairs c) (a : GroupAction2 c i) : sameActiveKey c i j ↔ j = i ∨ j = partner c i :=
+lemma same_key_iff (h : hasOppositePairs c) (a : isActive c i) : sameActiveKey c i j ↔ j = i ∨ j = partner c i :=
     (((partner_is_pairing h) i).2.2 a).2 j
-lemma same_key_partner (h : hasOppositePairs c) (a : GroupAction2 c i) : sameActiveKey c i (partner c i) :=
+lemma same_key_partner (h : hasOppositePairs c) (a : isActive c i) : sameActiveKey c i (partner c i) :=
     (same_key_iff h a).2 (.inr rfl)
-lemma active_partner (h : hasOppositePairs c) (a : GroupAction2 c i) : GroupAction2 c (partner c i) := (same_key_partner h a).2.1
-lemma label_ne_partner (h : hasOppositePairs c) (a : GroupAction2 c i) : pairLabel c i ≠ pairLabel c (partner c i) :=
+lemma active_partner (h : hasOppositePairs c) (a : isActive c i) : isActive c (partner c i) := (same_key_partner h a).2.1
+lemma label_ne_partner (h : hasOppositePairs c) (a : isActive c i) : pairLabel c i ≠ pairLabel c (partner c i) :=
     (((partner_is_pairing h) i).2.2 a).1
-lemma leader_cases (i : J) : routedValue c i = i ∨ routedValue c i = partner c i := by
-  unfold routedValue
+lemma leader_cases (i : J) : pairLeader c i = i ∨ pairLeader c i = partner c i := by
+  unfold pairLeader
   split_ifs <;> simp
-lemma active_leader (h : hasOppositePairs c) (a : GroupAction2 c i) : GroupAction2 c (routedValue c i) := by
+lemma active_leader (h : hasOppositePairs c) (a : isActive c i) : isActive c (pairLeader c i) := by
   rcases leader_cases (c := c) i with e | e <;> rw [e]
   exacts [a, active_partner h a]
-lemma leader_label_eq_zero (h : hasOppositePairs c) (a : GroupAction2 c i) : pairLabel c (routedValue c i) = 0 := by
+lemma leader_label_eq_zero (h : hasOppositePairs c) (a : isActive c i) : pairLabel c (pairLeader c i) = 0 := by
   have := label_ne_partner h a
-  unfold routedValue
+  unfold pairLeader
   split_ifs with r
   · exact r
   · exact (by decide : ∀ x y : F, ¬ x = 0 → x ≠ y → y = 0) _ _ r this
-lemma leader_partner (h : hasOppositePairs c) (a : GroupAction2 c i) : routedValue c (partner c i) = routedValue c i := by
+lemma leader_partner (h : hasOppositePairs c) (a : isActive c i) : pairLeader c (partner c i) = pairLeader c i := by
   have := label_ne_partner h a
-  unfold routedValue
+  unfold pairLeader
   rw [partner_partner2 h]
   by_cases r : pairLabel c i = 0
   · rw [ite_eq_left r, ite_eq_right fun e => this (r.trans e.symm)]
   · rw [ite_eq_right r, ite_eq_left ((by decide : ∀ x y : F, ¬ x = 0 → x ≠ y → y = 0) _ _ r this)]
-lemma eq_of_leader_eq (h : hasOppositePairs c) (e : routedValue c i = routedValue c j) : j = i ∨ j = partner c i := by
+lemma eq_of_leader_eq (h : hasOppositePairs c) (e : pairLeader c i = pairLeader c j) : j = i ∨ j = partner c i := by
   rcases leader_cases (c := c) i with a | a <;> rcases leader_cases (c := c) j with b | b <;> rw [a, b] at e
   · exact .inl e.symm
   · exact .inr (by rw [e, partner_partner2 h])
   · exact .inr e.symm
   · exact .inl (by rw [← partner_partner2 h j, ← e, partner_partner2 h])
 
-lemma pairing_iff_opposite_pairs {V : Type} (w : J → V) : TaggedPairing (GroupAction2 c) (pairLabel c) (fun j k => c j (.inr k)) w ↔
-    hasOppositePairs c ∧ ∀ i, GroupAction2 c i → w i = w (partner c i) := by
+lemma pairing_iff_opposite_pairs {V : Type} (w : J → V) : TaggedPairing (isActive c) (pairLabel c) (fun j k => c j (.inr k)) w ↔
+    hasOppositePairs c ∧ ∀ i, isActive c i → w i = w (partner c i) := by
   by_cases h : hasOppositePairs c
   · simp only [h, true_and]
     refine taggedPairing_iff_partner_values (partner c) fun i a => ⟨active_partner h a, label_ne_partner h a, fun k b => ?_⟩
@@ -146,22 +146,22 @@ lemma pairing_iff_opposite_pairs {V : Type} (w : J → V) : TaggedPairing (Group
     exact ⟨j, ⟨a, b, congrFun e⟩, r, fun k m => u k m.2.1 (funext m.2.2)⟩
 lemma pair_consistency_indicator_eq (x : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F) : pairConsistencyIndicator x =
     indicator2 (hasOppositePairs (fun j k => x (j, .inl k)) ∧
-    ∀ i, GroupAction2 (fun j k => x (j, .inl k)) i →
+    ∀ i, isActive (fun j k => x (j, .inl k)) i →
       (fun k => x (i, .inr k)) = fun k => x (partner (fun j k => x (j, .inl k)) i, .inr k)) :=
   (pairing_indicator_eq x).trans (bool_indicator_congr (pairing_iff_opposite_pairs (c := fun j k => x (j,
       .inl k)) fun j k => x (j, .inr k)))
 
-lemma leader_pairing_iff {G X IsPlaneNorm V : Type} [Zero L] (h : hasOppositePairs c) (p : J → G) (k : J →
-    IsPlaneNorm) (component2 : J → L) {fb : G → F × IsPlaneNorm → F}
-    {ta : G → X → L} {tb : G → F × IsPlaneNorm → L} {va : G → X → V} {vb : G → F × IsPlaneNorm → V}
-    (hb : ∀ g n, fb g n = 1 ↔ ∃ i, GroupAction2 c i ∧ p i = g ∧ (pairLabel c i, k i) = n)
-    (hp : ∀ i, GroupAction2 c i → p (partner c i) = p i) (ht : ∀ i, GroupAction2 c i → tb (p i) (pairLabel c i,
-        k i) = lead c component2 i)
-    (hi : ∀ i j, GroupAction2 c i → GroupAction2 c j → p i = p j → pairLabel c i = pairLabel c j → component2 i = component2 j → i = j) :
+lemma leader_pairing_iff {G X KeyIndex V : Type} [Zero L] (h : hasOppositePairs c) (p : J → G) (k : J →
+    KeyIndex) (payload : J → L) {fb : G → F × KeyIndex → F}
+    {ta : G → X → L} {tb : G → F × KeyIndex → L} {va : G → X → V} {vb : G → F × KeyIndex → V}
+    (hb : ∀ g n, fb g n = 1 ↔ ∃ i, isActive c i ∧ p i = g ∧ (pairLabel c i, k i) = n)
+    (hp : ∀ i, isActive c i → p (partner c i) = p i) (ht : ∀ i, isActive c i → tb (p i) (pairLabel c i,
+        k i) = lead c payload i)
+    (hi : ∀ i j, isActive c i → isActive c j → p i = p j → pairLabel c i = pairLabel c j → payload i = payload j → i = j) :
     (∀ g, TaggedPairing (fun n => Sum.elim (fun _ => 0) (fb g) n = 1) (Sum.elim (fun _ => 0) Prod.fst) (Sum.elim (ta g) (tb g))
       (Sum.elim (va g) (vb g))) ↔
-    ∀ i, GroupAction2 c i → vb (p i) (pairLabel c i, k i) = vb (p (partner c i)) (pairLabel c (partner c i), k (partner c i)) := by
-  have pl : ∀ i, GroupAction2 c i → p (routedValue c i) = p i := fun i a => by
+    ∀ i, isActive c i → vb (p i) (pairLabel c i, k i) = vb (p (partner c i)) (pairLabel c (partner c i), k (partner c i)) := by
+  have pl : ∀ i, isActive c i → p (pairLeader c i) = p i := fun i a => by
     rcases leader_cases (c := c) i with e | e <;> rw [e]
     exact hp i a
   refine (pairing_iff_of_involution (partner c) p (fun i => .inr (pairLabel c i, k i)) ?_ (fun i a =>
@@ -179,7 +179,7 @@ lemma leader_pairing_iff {G X IsPlaneNorm V : Type} [Zero L] (h : hasOppositePai
     · rw [leader_label_eq_zero h a, leader_label_eq_zero h b]
     · rintro (rfl | rfl)
       exacts [rfl, by rw [leader_partner h a]]
-end mapInvariant
+end opposite_pairs
 
 end
 end AuxiliaryTheory.SignedSumProduct.PairingNetwork

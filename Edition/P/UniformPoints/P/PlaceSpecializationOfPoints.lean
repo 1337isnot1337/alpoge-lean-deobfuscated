@@ -7,7 +7,7 @@ import P.AdditionalResults.P.PlacesFromDedekindPrimesAndIntegrality
 set_option autoImplicit false
 
 namespace UniformPoints2.PlaceSpecialization
-open MvPolynomial Set E291425
+open MvPolynomial Set ArithmeticBackground
 open scoped IntermediateField
 noncomputable section
 variable {k K ι ν : Type} [Field k] [Field K] [Algebra k K]

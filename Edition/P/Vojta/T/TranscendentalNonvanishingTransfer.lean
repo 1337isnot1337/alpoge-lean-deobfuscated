@@ -14,60 +14,60 @@ open MvPolynomial V.SchemeSetting2 SearchHeights2 Encodable
 
 @[reducible] def TranscendentalOverCoordinates (x : ℕ → ℂ) (t : ℂ) : Prop := Transcendental (IntermediateField.adjoin ℚ (Set.range x)) t
 
-theorem val_mul35 (C : SignedPolynomialCorrectness) (p q : SearchProcedure2) (u : ℕ → ℂ) : (p.mul q).val u = p.val u * q.val u := by
+theorem val_mul35 (C : SignedPolynomialCorrectness) (p q : SignedPolynomialCode) (u : ℕ → ℂ) : (p.mul q).val u = p.val u * q.val u := by
   have h1 := (C (p.mul q) q).2.2.2.2.2.1 ℂ u
   have h2 := (C p q).2.2.1
   have h3 := (C p q).2.2.2.2.2.1 ℂ u
   have h4 := (C q p).2.2.2.2.2.1 ℂ u
   rw [h1, h2, map_mul, ← h3, ← h4]
 
-def prodCodes (l : List SearchProcedure2) : SearchProcedure2 := l.foldr SearchProcedure2.mul [(false, [])]
+def prodCodes (l : List SignedPolynomialCode) : SignedPolynomialCode := l.foldr SignedPolynomialCode.mul [(false, [])]
 
-theorem val_prod (C : SignedPolynomialCorrectness) (l : List SearchProcedure2) (u : ℕ → ℂ) :
+theorem val_prod (C : SignedPolynomialCorrectness) (l : List SignedPolynomialCode) (u : ℕ → ℂ) :
     (prodCodes l).val u = (l.map fun p => p.val u).prod := by
   induction l with
-  | nil => simp [prodCodes, SearchProcedure2.val]
+  | nil => simp [prodCodes, SignedPolynomialCode.val]
   | cons p l ih =>
     rw [List.map_cons, List.prod_cons, ← ih]
     exact val_mul35 C p _ u
 
-theorem val_eq_zero_iff_of_comparable (C : SignedPolynomialCorrectness) {u u' : ℕ → ℂ} (h : MutuallyComparable u u') (p : SearchProcedure2) : p.val u = 0 ↔ p.val u' = 0 := by
+theorem val_eq_zero_iff_of_comparable (C : SignedPolynomialCorrectness) {u u' : ℕ → ℂ} (h : MutuallyComparable u u') (p : SignedPolynomialCode) : p.val u = 0 ↔ p.val u' = 0 := by
   rw [(C p p).2.2.2.2.2.1 ℂ u, (C p p).2.2.2.2.2.1 ℂ u']
   exact h _
 
-theorem val_ne_zero_of_transcendental (hEmbeddings2 : ComplexEmbeddingFacts) {p : SearchProcedure2} {x : ℕ → ℂ} {t : ℂ} (ht : TranscendentalOverCoordinates x t)
+theorem val_ne_zero_of_transcendental (hEmbeddings2 : ComplexEmbeddingFacts) {p : SignedPolynomialCode} {x : ℕ → ℂ} {t : ℂ} (ht : TranscendentalOverCoordinates x t)
     (hp : ∃ t', p.val (prepend t' x) ≠ 0) : p.val (prepend t x) ≠ 0 :=
   fun h => ht ((hEmbeddings2.relation x t).2 ⟨p, h, hp⟩)
 
-theorem transfer (hEmbeddings2 : ComplexEmbeddingFacts) (C : SignedPolynomialCorrectness) {x x' : ℕ → ℂ} (hs : MutuallyComparable x x') {p : SearchProcedure2}
+theorem transfer (hEmbeddings2 : ComplexEmbeddingFacts) (C : SignedPolynomialCorrectness) {x x' : ℕ → ℂ} (hs : MutuallyComparable x x') {p : SignedPolynomialCode}
     (hp : ∃ t, p.val (prepend t x) ≠ 0) : ∃ t, p.val (prepend t x') ≠ 0 := by
   obtain ⟨t, -, ht⟩ := hEmbeddings2.avoid ℕ x ∅ Set.countable_empty
   obtain ⟨t', -, ht'⟩ := hEmbeddings2.avoid ℕ x' ∅ Set.countable_empty
   exact ⟨t', fun h => val_ne_zero_of_transcendental hEmbeddings2 ht hp ((val_eq_zero_iff_of_comparable C (hEmbeddings2.free x x' t t' hs ht ht') p).2 h)⟩
 
-theorem exists_nontrivial_polynomial_vanishing (T : AuxiliaryInputs) (hEmbeddings2 : ComplexEmbeddingFacts) (hK : Compactness2) (G : List SearchProcedure2) (x : ℕ → ℂ) (t₁ : ℂ)
+theorem exists_nontrivial_polynomial_vanishing (T : AuxiliaryInputs) (hEmbeddings2 : ComplexEmbeddingFacts) (hK : Compactness2) (G : List SignedPolynomialCode) (x : ℕ → ℂ) (t₁ : ℂ)
     (ht₁ : TranscendentalOverCoordinates x t₁) (hG : ¬HasAuxiliarySolution G (prepend t₁ x)) :
-    ∃ p : SearchProcedure2, (∃ t, p.val (prepend t x) ≠ 0) ∧ ∀ t, HasAuxiliarySolution G (prepend t x) → p.val (prepend t x) = 0 := by
+    ∃ p : SignedPolynomialCode, (∃ t, p.val (prepend t x) ≠ 0) ∧ ∀ t, HasAuxiliarySolution G (prepend t x) → p.val (prepend t x) = 0 := by
   classical
   by_contra hno
   push Not at hno
   have C := T.code
-  obtain ⟨hComputable, -, hEvalEq2⟩ := (definable_zero_locus2 T (interp_tree_val_tail_of_computable T (c := fun q : SearchProcedure2 => q) Computable.id)).1
-  obtain ⟨hPath, -, hEvalEqSnd⟩ := (definable_zero_locus2 T (interp_tree_val_tail_of_computable T (c := fun q : SearchProcedure2 => q) Computable.id)).2
-  obtain ⟨hComputable2, -, hEvalEq⟩ := (definable_zero_locus2 T (interp_tree_val_of_computable T (c := fun q : SearchProcedure2 => q) Computable.id)).2
-  let nz : SearchProcedure2 → Prop := fun p => ∃ t, p.val (prepend t x) ≠ 0
-  let F : SearchProcedure2 ⊕ SearchProcedure2 ⊕ Unit → List SearchProcedure2 := Sum.elim (fun q => if q.val x = 0 then hComputable q else hPath q)
+  obtain ⟨hComputable, -, hEvalEq2⟩ := (definable_zero_locus2 T (interp_tree_val_tail_of_computable T (c := fun q : SignedPolynomialCode => q) Computable.id)).1
+  obtain ⟨hPath, -, hEvalEqSnd⟩ := (definable_zero_locus2 T (interp_tree_val_tail_of_computable T (c := fun q : SignedPolynomialCode => q) Computable.id)).2
+  obtain ⟨hComputable2, -, hEvalEq⟩ := (definable_zero_locus2 T (interp_tree_val_of_computable T (c := fun q : SignedPolynomialCode => q) Computable.id)).2
+  let nz : SignedPolynomialCode → Prop := fun p => ∃ t, p.val (prepend t x) ≠ 0
+  let F : SignedPolynomialCode ⊕ SignedPolynomialCode ⊕ Unit → List SignedPolynomialCode := Sum.elim (fun q => if q.val x = 0 then hComputable q else hPath q)
     (Sum.elim (fun p => if nz p then hComputable2 p else []) fun _ => G)
-  let E' : ℕ → List SearchProcedure2 := fun i => (decode (α := SearchProcedure2 ⊕ SearchProcedure2 ⊕ Unit) i).elim [] F
+  let E' : ℕ → List SignedPolynomialCode := fun i => (decode (α := SignedPolynomialCode ⊕ SignedPolynomialCode ⊕ Unit) i).elim [] F
   have hEncodeEq : ∀ s, E' (encode s) = F s := fun s => by
-    show Option.elim (decode (α := SearchProcedure2 ⊕ SearchProcedure2 ⊕ Unit) (encode s)) [] F = F s
+    show Option.elim (decode (α := SignedPolynomialCode ⊕ SignedPolynomialCode ⊕ Unit) (encode s)) [] F = F s
     rw [encodek]
     rfl
   have triv : ∀ u, HasAuxiliarySolution [] u := fun u => ⟨u, by simp⟩
   have hFiniteValuation : ∀ N, ∃ u, ∀ i ≤ N, HasAuxiliarySolution (E' i) u := by
     intro N
-    let Ps : List SearchProcedure2 := ((List.range (N + 1)).filterMap fun i =>
-      (decode (α := SearchProcedure2 ⊕ SearchProcedure2 ⊕ Unit) i).bind fun s => s.elim (fun _ => none) (Sum.elim some fun _ => none)).filter
+    let Ps : List SignedPolynomialCode := ((List.range (N + 1)).filterMap fun i =>
+      (decode (α := SignedPolynomialCode ⊕ SignedPolynomialCode ⊕ Unit) i).bind fun s => s.elim (fun _ => none) (Sum.elim some fun _ => none)).filter
         fun p => decide (nz p)
     have hPs : ∀ p ∈ Ps, nz p := fun p hp => of_decide_eq_true (List.mem_filter.1 hp).2
     obtain ⟨t₀, -, ht₀⟩ := hEmbeddings2.avoid ℕ x ∅ Set.countable_empty
@@ -79,17 +79,17 @@ theorem exists_nontrivial_polynomial_vanishing (T : AuxiliaryInputs) (hEmbedding
     obtain ⟨t, hValNonneg, hValProd⟩ := hno _ hnz
     rw [val_prod C] at hValProd
     refine ⟨prepend t x, fun i hi => ?_⟩
-    cases hd : decode (α := SearchProcedure2 ⊕ SearchProcedure2 ⊕ Unit) i with
+    cases hd : decode (α := SignedPolynomialCode ⊕ SignedPolynomialCode ⊕ Unit) i with
     | none =>
       have e : E' i = [] := by
-        show Option.elim (decode (α := SearchProcedure2 ⊕ SearchProcedure2 ⊕ Unit) i) [] F = _
+        show Option.elim (decode (α := SignedPolynomialCode ⊕ SignedPolynomialCode ⊕ Unit) i) [] F = _
         rw [hd]
         rfl
       rw [e]
       exact triv _
     | some s =>
       have e : E' i = F s := by
-        show Option.elim (decode (α := SearchProcedure2 ⊕ SearchProcedure2 ⊕ Unit) i) [] F = _
+        show Option.elim (decode (α := SignedPolynomialCode ⊕ SignedPolynomialCode ⊕ Unit) i) [] F = _
         rw [hd]
         rfl
       rw [e]
@@ -119,7 +119,7 @@ theorem exists_nontrivial_polynomial_vanishing (T : AuxiliaryInputs) (hEmbedding
     have e2 : aeval (fun i => u (i + 1)) P = r.val fun i => u (i + 1) := by
       rw [← hr, (C r r).2.2.2.2.2.1 ℂ (fun i => u (i + 1))]
     rw [e1, e2]
-    have hF := hu (encode (Sum.inl r : SearchProcedure2 ⊕ SearchProcedure2 ⊕ Unit))
+    have hF := hu (encode (Sum.inl r : SignedPolynomialCode ⊕ SignedPolynomialCode ⊕ Unit))
     rw [hEncodeEq] at hF
     change HasAuxiliarySolution (if r.val x = 0 then hComputable r else hPath r) u at hF
     by_cases hr0 : r.val x = 0
@@ -131,7 +131,7 @@ theorem exists_nontrivial_polynomial_vanishing (T : AuxiliaryInputs) (hEmbedding
     intro halg
     obtain ⟨p, hp0, hp⟩ := (hEmbeddings2.relation _ _).1 halg
     have hNz3 : nz p := transfer hEmbeddings2 C (fun P => (hTailWitness P).symm) hp
-    have hF := hu (encode (Sum.inr (Sum.inl p) : SearchProcedure2 ⊕ SearchProcedure2 ⊕ Unit))
+    have hF := hu (encode (Sum.inr (Sum.inl p) : SignedPolynomialCode ⊕ SignedPolynomialCode ⊕ Unit))
     rw [hEncodeEq] at hF
     change HasAuxiliarySolution (if nz p then hComputable2 p else []) u at hF
     rw [ite_eq_left hNz3] at hF
@@ -139,7 +139,7 @@ theorem exists_nontrivial_polynomial_vanishing (T : AuxiliaryInputs) (hEmbedding
     exact (hEvalEq p u).2 hF hp0
   have hValuationRing : HasAuxiliarySolution G (prepend (u 0) fun i => u (i + 1)) := by
     rw [prepend_head_tail]
-    have hF := hu (encode (Sum.inr (Sum.inr ()) : SearchProcedure2 ⊕ SearchProcedure2 ⊕ Unit))
+    have hF := hu (encode (Sum.inr (Sum.inr ()) : SignedPolynomialCode ⊕ SignedPolynomialCode ⊕ Unit))
     rwa [hEncodeEq] at hF
   exact hG (hEmbeddings2.shadow G _ _ (hEmbeddings2.free _ x _ _ (fun P => (hTailWitness P).symm) ht' ht₁) hValuationRing)
 

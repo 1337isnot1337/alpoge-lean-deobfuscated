@@ -8,7 +8,7 @@ import P.SurfaceInequalities.D.DerivationChartsAndLatticeInputs
 import P.SurfaceInequalities.D.DerivationsUnderEtaleAndUnramifiedMaps
 
 noncomputable section
-namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.bmy_inequality_of_estimates
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.fibre_identities_of_node_criteria
 open CategoryTheory AlgebraicGeometry SmoothCurveData Limits
 open scoped TensorProduct
 
@@ -160,4 +160,4 @@ theorem dim2 [Nontrivial R] {n : ℕ} [Algebra.IsStandardSmoothOfRelativeDimensi
   have b := Algebra.IsStandardSmoothOfRelativeDimension.trans n 0 k R (Localization.Away t)
   simpa using b.rank_kaehlerDifferential.symm.trans a.rank_kaehlerDifferential
 
-end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.bmy_inequality_of_estimates
+end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.fibre_identities_of_node_criteria

@@ -13,13 +13,13 @@ import P.Auxiliary.E.EquivariantFiltrationModelErgodicity
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 
 theorem modularAction_indicator_of_fixed {F' : Type} [Field F'] (B : EquivariantModel F') (g : finiteRenamingGroup) {S : B.M.Sub Unit}
-    (hS : (B.act.hom g).app Unit S = S) : B.modularAction g (Filtration2.indicator2 S) = Filtration2.indicator2 S := by
+    (hS : (B.act.hom g).app Unit S = S) : B.actOn g (Filtration2.indicator2 S) = Filtration2.indicator2 S := by
   refine Filtration2.ext (funext fun c => ?_)
   rw [EquivariantModel.actOn_step, Filtration2.step_indicator]
   split_ifs
@@ -69,7 +69,7 @@ theorem atomCount_holds : AtomCountReduction := by
     linarith
   obtain ⟨hEvalCond, hd⟩ := hMainBound P hP hPCond
   refine ⟨(N : ℝ≥0) • Filtration2.indicator2 (x.eval fun i => V.agreeOn i P E), fun h hh => ?_, ?_⟩
-  · show (A.res P).modularAction h _ = _
+  · show (A.res P).actOn h _ = _
     rw [EquivariantModel.actOn_smul, modularAction_indicator_of_fixed _ h (hfix P hP hEvalCond E hE.1 h hh)]
   · rw [ArithmeticModel.reduce_smul, AuxiliaryTheory.MetricCone.dist_smul_smul, ArithmeticModel.reduce_indicator, NNReal.coe_natCast, div_eq_mul_one_div]
     refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg N)

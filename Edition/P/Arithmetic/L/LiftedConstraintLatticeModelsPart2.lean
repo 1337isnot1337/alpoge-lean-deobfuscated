@@ -23,7 +23,7 @@ def FieldInequalityAt.supportedAtVertex : Option T.V → FieldInequalityAt T →
   | some z, a => a.y = (z, true) ∨ FieldInequalityAt.GenericFiberDistBound T a
   | none, a => a.y.2 = false
 def up (s : InfiniteDepthScaling) (b : Bool) (x : LatticeExpression (ArithmeticCore.Constraint T.ι T.V)) : LatticeExpression (FieldInequalityAt T) :=
-  x.compose_sum fun a => G.InfiniteDepthScaling.S T.dep s (G.mapConstraint (fun v => ((v, b) : CoordinateFamily T)) a)
+  x.substituteAtoms fun a => G.InfiniteDepthScaling.S T.dep s (G.mapConstraint (fun v => ((v, b) : CoordinateFamily T)) a)
 
 structure LatticeModel2 (s : InfiniteDepthScaling) (m : ℕ) (dp : T.V → T.ι → ℝ) (w : ℕ) (ε : ℝ) : Type 1 where
   𝔏 : Type

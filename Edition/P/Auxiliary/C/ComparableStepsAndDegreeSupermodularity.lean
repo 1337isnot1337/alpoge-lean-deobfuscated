@@ -1,7 +1,7 @@
 /- Reading edition
-Combines additivity for comparable filtration steps with limits of normalized degree
-defects to prove supermodularity of adjusted degree with a nonnegative prime-weighted
-correction.
+Proves height and basePairing additivity for eventually comparable filtration steps,
+deduces adjustedDegree supermodularity with nonnegative joinDefect, and proves
+InfiniteDepthScaling by expressing depth-scaled Busemann slopes via logRatioPairing.
 -/
 
 module
@@ -19,11 +19,11 @@ open scoped NNReal BigOperators
 
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone ValuedLattice
 
-namespace FinitePlace2
-variable {R : GrowthScale} {S : FinitePlace2 R} {x x' z : S.X} {y y' : ℕ → S.A.M.F} {T T' T'' : S.SubmoduleSequence}
+namespace AdmissibleModelData
+variable {R : GrowthScale} {S : AdmissibleModelData R} {x x' z : S.X} {y y' : ℕ → S.A.M.F} {T T' T'' : S.SubmoduleSequence}
 
 theorem box_steps_and_sum_of_comparable {y y' : S.A.M.F} {ρ ρ' : ℕ} (h : LocalModels.IsIntegerStep y ρ) (h' : LocalModels.IsIntegerStep y' ρ')
     (hc : StepsComparable y y') (φ : S.A.M.Sub Unit → ℝ) :
@@ -31,36 +31,36 @@ theorem box_steps_and_sum_of_comparable {y y' : S.A.M.F} {ρ ρ' : ℕ} (h : Loc
       ∑ i ∈ Finset.Ioc (-(ρ : ℤ)) ρ, φ (y.step i) + ∑ i ∈ Finset.Ioc (-(ρ' : ℤ)) ρ', φ (y'.step i) :=
   ⟨h.box h', BoxAdditivity.sum_steps_box_eq h h' hc φ⟩
 
-theorem DegreeCompatible.height_box_eq_add_of_comparable (h : S.DegreeCompatible y x.1) (h' : S.DegreeCompatible y' x'.1)
+theorem IsAdmissibleRep.height_box_eq_add_of_comparable (h : S.IsAdmissibleRep y x.1) (h' : S.IsAdmissibleRep y' x'.1)
     (hc : ∀ᶠ i in (R.U : Filter ℕ), StepsComparable (y i) (y' i)) : S.ht (fun i => y i ⊞₂ y' i) = S.ht y + S.ht y' := by
-  obtain ⟨ρ, component2, -⟩ := h.1.range
+  obtain ⟨ρ, hyInt, -⟩ := h.1.range
   obtain ⟨ρ', hRho, -⟩ := h'.1.range
-  refine ultrafilterLimit_eq_of_tendsto (((IsAdmissibleExtension.tendsto_height_and_nonneg h.1).1.add (IsAdmissibleExtension.tendsto_height_and_nonneg h'.1).1).congr' ?_)
+  refine ultrafilterLimit_eq_of_tendsto (((IsAdmissibleSeq.tendsto_height_and_nonneg h.1).1.add (IsAdmissibleSeq.tendsto_height_and_nonneg h'.1).1).congr' ?_)
   filter_upwards [hc] with i hi
-  rw [BoxAdditivity.height_box_le_add S.d (h.1.fin i) (h'.1.fin i) (component2 i) (hRho i) hi, add_div]
+  rw [BoxAdditivity.D_box_add S.d (h.1.fin i) (h'.1.fin i) (hyInt i) (hRho i) hi, add_div]
 
-private theorem DegreeCompatible.exists_degree_compatible_truncation_steps (h : S.DegreeCompatible y x.1) (a : ℕ) : ∃ w, S.DegreeCompatible w (S.truncate2 a x).1 ∧
+private theorem IsAdmissibleRep.exists_admissible_truncation_steps (h : S.IsAdmissibleRep y x.1) (a : ℕ) : ∃ w, S.IsAdmissibleRep w (S.truncate2 a x).1 ∧
     (∀ i, LocalModels.IsIntegerStep (w i) (2 * a * S.lam i)) ∧ ∀ i, BoxAdditivity.StepsIn (w i) (y i) := by
-  obtain ⟨ρ, component2, -⟩ := h.1.range
-  obtain ⟨v, hWitness, le, close, -⟩ := DegreeCompatible.truncate2 h a
-  choose w fin hD controlled_approx_of_same_point int steps using fun i => BoxAdditivity.exists_truncation_approx S.d (h.1.fin i) (component2 i) (a * S.lam i)
+  obtain ⟨ρ, hyInt, -⟩ := h.1.range
+  obtain ⟨v, hvRep, le, close, -⟩ := IsAdmissibleRep.truncate2 h a
+  choose w fin hD hCloseW int steps using fun i => BoxAdditivity.exists_truncation_approx S.d (h.1.fin i) (hyInt i) (a * S.lam i)
   have boundedBy_dual : ∀ i, LocalModels.IsIntegerStep (w i) (2 * a * S.lam i) := fun i => by
     simpa only [NNReal.coe_mul, NNReal.coe_natCast, ← Nat.cast_mul, Nat.ceil_natCast, mul_assoc] using int i
-  refine ⟨w, (UltralimitRepresentation.represents_of_close hWitness fin boundedBy_dual ?_ (FiltrationApproximation.tendsto_div_lambda_of_bounded S (c := 5) (.of_forall fun i => ?_))
+  refine ⟨w, (UltralimitRepresentation.represents_of_close hvRep fin boundedBy_dual ?_ (FiltrationApproximation.tendsto_div_lambda_of_bounded S (c := 5) (.of_forall fun i => ?_))
     (c := S.ht y) fun ε hε => ?_).1, boundedBy_dual, steps⟩
   · simpa only [Nat.cast_mul] using (FiltrationApproximation.lambda_isBigO_J_tenth S).const_mul_left ((2 : ℕ) * a : ℝ)
   · rw [abs_of_nonneg dist_nonneg]
-    linarith [dist_triangle_right (v i) (w i) ((y i).truncate2 (a * S.lam i)).center2, close i, controlled_approx_of_same_point i]
-  · filter_upwards [(IsAdmissibleExtension.tendsto_height_and_nonneg h.1).1.eventually_le_const (lt_add_of_pos_right _ hε), FiltrationApproximation.eventually_pos_lam_sq_mul_J S]
+    linarith [dist_triangle_right (v i) (w i) ((y i).truncate2 (a * S.lam i)).centerByFirstMoment, close i, hCloseW i]
+  · filter_upwards [(IsAdmissibleSeq.tendsto_height_and_nonneg h.1).1.eventually_le_const (lt_add_of_pos_right _ hε), FiltrationApproximation.eventually_pos_lam_sq_mul_J S]
       with i hi pos
     exact (div_le_div_of_nonneg_right (hD i) pos.le).trans hi
 
-private theorem tendsto_laurentCorrection_basePairing {w : ℕ → S.A.M.F} (h : S.DegreeCompatible y x.1) (hw : S.DegreeCompatible w z.1) {ρ r : ℕ → ℕ} {c : ℕ}
+private theorem tendsto_laurentCorrection_basePairing {w : ℕ → S.A.M.F} (h : S.IsAdmissibleRep y x.1) (hw : S.IsAdmissibleRep w z.1) {ρ r : ℕ → ℕ} {c : ℕ}
     (int : ∀ i, LocalModels.IsIntegerStep (y i) (ρ i)) (boundedBy_dual : ∀ i, LocalModels.IsIntegerStep (w i) (r i)) (hρ : ∀ i, ρ i ≤ c * S.lam i)
     (hr : ∀ i, r i ≤ c * S.lam i) :
     Tendsto (fun i => S.d.laurentVolumeCorrection (y i) (w i) (ρ i) (r i) (u₀ R i) / ((S.lam i : ℝ) ^ 2 * Real.log (u₀ R i)))
       (R.U : Filter ℕ) (𝓝 (S.basePairing x z)) := by
-  have ok : (P₀ R).withinBounds R := inf_u0_withinBounds_and_depth.1
+  have ok : (P₀ R).IsAdmissiblePlace R := inf_u0_withinBounds_and_depth.1
   have lim := (S.infinite_stage_factor_spec ok).laurentVolumeCorrection x z y w ρ r c (fun i => u₀ R i) 1 h hw ?_ (tendsto_const_nhds.congr' ?_)
   · rwa [one_smul] at lim
   · filter_upwards [ok.1] with i hi
@@ -71,32 +71,32 @@ private theorem tendsto_laurentCorrection_basePairing {w : ℕ → S.A.M.F} (h :
     rw [Rat.cast_natCast, Nat.abs_cast, NNReal.coe_one]
     exact (div_self hi.ne').symm
 
-private theorem basePairing_truncate_box_add (h : S.DegreeCompatible y x.1) (h' : S.DegreeCompatible y' x'.1)
+private theorem basePairing_truncate_box_add (h : S.IsAdmissibleRep y x.1) (h' : S.IsAdmissibleRep y' x'.1)
     (hc : ∀ᶠ i in (R.U : Filter ℕ), StepsComparable (y i) (y' i)) (z : S.X) (a : ℕ) :
     S.basePairing (S.truncate2 a x ⊞ S.truncate2 a x') (S.truncate2 a z) =
       S.basePairing (S.truncate2 a x) (S.truncate2 a z) + S.basePairing (S.truncate2 a x') (S.truncate2 a z) := by
-  obtain ⟨v, hWitness, int, steps⟩ := h.exists_degree_compatible_truncation_steps a
-  obtain ⟨v', hv', boundedBy_dual, steps'⟩ := h'.exists_degree_compatible_truncation_steps a
-  obtain ⟨w, hw, hBoxBound, -⟩ := (S.rep_spec2 z).exists_degree_compatible_truncation_steps a
+  obtain ⟨v, hvRep, int, steps⟩ := h.exists_admissible_truncation_steps a
+  obtain ⟨v', hv', hvPrimeInt, steps'⟩ := h'.exists_admissible_truncation_steps a
+  obtain ⟨w, hw, hwInt, -⟩ := (S.rep_spec2 z).exists_admissible_truncation_steps a
   have hScaleLe : ∀ i, 2 * a * S.lam i ≤ 4 * a * S.lam i := fun i => by gcongr; norm_num
-  have hBoxBound2 := tendsto_laurentCorrection_basePairing (x := S.truncate2 a x ⊞ S.truncate2 a x') (hWitness.box hv').1 hw (c := 4 * a)
-    (fun i => (int i).box (boundedBy_dual i)) hBoxBound (fun i => le_of_eq (by ring)) hScaleLe
-  refine tendsto_nhds_unique hBoxBound2 (((tendsto_laurentCorrection_basePairing hWitness hw int hBoxBound hScaleLe hScaleLe).add
-    (tendsto_laurentCorrection_basePairing hv' hw boundedBy_dual hBoxBound hScaleLe hScaleLe)).congr' ?_)
+  have hLimBox := tendsto_laurentCorrection_basePairing (x := S.truncate2 a x ⊞ S.truncate2 a x') (hvRep.box hv').1 hw (c := 4 * a)
+    (fun i => (int i).box (hvPrimeInt i)) hwInt (fun i => le_of_eq (by ring)) hScaleLe
+  refine tendsto_nhds_unique hLimBox (((tendsto_laurentCorrection_basePairing hvRep hw int hwInt hScaleLe hScaleLe).add
+    (tendsto_laurentCorrection_basePairing hv' hw hvPrimeInt hwInt hScaleLe hScaleLe)).congr' ?_)
   filter_upwards [hc] with i hi
-  rw [BoxAdditivity.laurentVolumeCorrection_box_add S.d (int i) (boundedBy_dual i) ((steps i).comparable_of_steps_from (steps' i) hi), add_div]
+  rw [BoxAdditivity.laurentVolumeCorrection_box_add S.d (int i) (hvPrimeInt i) ((steps i).comparable_of_steps_from (steps' i) hi), add_div]
 
-theorem DegreeCompatible.basePairing_box_add_of_comparable (h : S.DegreeCompatible y x.1) (h' : S.DegreeCompatible y' x'.1)
+theorem IsAdmissibleRep.basePairing_box_add_of_comparable (h : S.IsAdmissibleRep y x.1) (h' : S.IsAdmissibleRep y' x'.1)
     (hc : ∀ᶠ i in (R.U : Filter ℕ), StepsComparable (y i) (y' i)) (z : S.X) : S.basePairing (x ⊞ x') z = S.basePairing x z + S.basePairing x' z := by
-  have additionLawsExistIff := S.additionLawsExistIff (inf_u0_withinBounds_and_depth (R := R)).1
+  have hConeAxioms := S.coneAxioms_of_isAdmissiblePlace (inf_u0_withinBounds_and_depth (R := R)).1
   have clip : ∀ x : S.X, Tendsto (fun a : ℕ => S.truncate2 a x) atTop (𝓝 x) := fun x =>
     (S.tendsto_truncate2 x).comp tendsto_natCast_atTop_atTop
-  have point := (additionLawsExistIff.continuous_map3.tendsto z).comp (clip z)
+  have point := (hConeAxioms.continuous_map3.tendsto z).comp (clip z)
   have box : Tendsto (fun a : ℕ => S.truncate2 a x ⊞ S.truncate2 a x') atTop (𝓝 (x ⊞ x')) :=
     (GramCone.continuous_box.tendsto (x, x')).comp (f := fun a : ℕ => (S.truncate2 a x, S.truncate2 a x'))
       ((clip x).prodMk_nhds (clip x'))
-  exact tendsto_nhds_unique (additionLawsExistIff.tendsto_pairing2 box point)
-    (((additionLawsExistIff.tendsto_pairing2 (clip x) point).add (additionLawsExistIff.tendsto_pairing2 (clip x') point)).congr fun a =>
+  exact tendsto_nhds_unique (hConeAxioms.tendsto_pairing2 box point)
+    (((hConeAxioms.tendsto_pairing2 (clip x) point).add (hConeAxioms.tendsto_pairing2 (clip x') point)).congr fun a =>
       (basePairing_truncate_box_add h h' hc z a).symm)
 
 private theorem weighted_join_defect_nonneg (U U' : S.A.M.Sub Unit) :
@@ -113,7 +113,7 @@ theorem AdmissibleSubspaceSequence.tendsto_normalized_join_defect (h : S.Admissi
   obtain ⟨C', hC'⟩ := h'.deg
   refine tendsto_ultrafilterLimit_of_bounded R.U (C := C + C' + 4) ?_
   filter_upwards [hC, hC', eventually_one_le_scale_product (S := S)] with i hi hi' one
-  have sup := S.d.sup_left (h.word i) (h'.word i)
+  have sup := S.d.degree_defect_bound (h.word i) (h'.word i)
   rw [Fintype.card_unit, Nat.cast_one] at sup
   rw [abs_of_nonneg (div_nonneg (weighted_join_defect_nonneg _ _) (by linarith)), div_le_iff₀ (by linarith)]
   linarith [S.d.nonpos _ ((h.word i).sup (h'.word i)), S.d.nonpos _ ((h.word i).inf (h'.word i))]
@@ -137,7 +137,7 @@ private theorem indicator_steps_comparable_of_le (le : T' ≤ T) (i : ℕ) : Ste
 
 theorem AdmissibleSubspaceSequence.adjustedDegree_supermodular (h : S.AdmissibleSubspaceSequence T) (h' : S.AdmissibleSubspaceSequence T') (z : S.X) :
     S.adjustedDegree z T + S.adjustedDegree z T' + S.joinDefect T T' ≤ S.adjustedDegree z (T ⊔ T') + S.adjustedDegree z (T ⊓ T') := by
-  have col := infinite_defect_le_limit (c := 1) inf_u0_withinBounds_and_depth.1 rfl (S.exists_geometric_base_change.ν (P₀ R) z) h.shiftedIndicator_represents h'.shiftedIndicator_represents
+  have col := infinite_defect_le_limit (c := 1) inf_u0_withinBounds_and_depth.1 rfl (S.heightModel.ν (P₀ R) z) h.shiftedIndicator_represents h'.shiftedIndicator_represents
     (fun i => (one_mul (S.lam i)).symm ▸ shiftedIndicator_isIntegerStep T i) (fun i => (one_mul (S.lam i)).symm ▸ shiftedIndicator_isIntegerStep T' i)
     (.of_forall fun _ => le_rfl) (h.tendsto_indicator_box_degree_defect h')
   rw [inf_u0_withinBounds_and_depth.2, one_mul, h.subspace_add_eq_sup_add_inf h'] at col
@@ -146,23 +146,23 @@ theorem AdmissibleSubspaceSequence.adjustedDegree_supermodular (h : S.Admissible
   simp only [adjustedDegree]
   linarith
 
-theorem scale_transfer_props (S : FinitePlace2 R) : S.exists_geometric_base_change.InfiniteDepthScaling := by
-  intro u u' ξ hXi x z hu hu' e
+theorem infinite_depth_scaling (S : AdmissibleModelData R) : S.heightModel.InfiniteDepthScaling := by
+  intro u u' ξ xi2 x z hu hu' e
   have size : R.budget (fun i => Real.log (u₀ R i / (1 : ℕ))) = 1 := by
     simp only [Nat.cast_one, div_one]
     exact inf_u0_withinBounds_and_depth.2
-  have hDepth : ∀ {u : ℕ → ℕ} (ξ 𝔡 : ℝ≥0), (Place2.inf u).withinBounds R → (𝔡 : ℝ) = (Place2.inf u).depth R →
-      (Place2.inf u).depth R * (S.stageFactor _).busemannSlope x ((S.stageFactor (.inf u)).ν (ξ • z)) =
-        S.logRatioPairing (fun _ => 1) (u₀ R) x ((ξ * 𝔡) • z) := fun {u} ξ 𝔡 hu hDualNeZero => by
-    have ne : 𝔡 ≠ 0 := (NNReal.coe_pos.1 (hDualNeZero ▸ hu.2.2 u rfl)).ne'
-    rw [S.laurent_limit_eq_depth_mul_pairing (c := u₀ R) (fun i => ⟨one_pos, Nat.ceil_pos.2 (Real.exp_pos _)⟩) inf_u0_withinBounds_and_depth.1.2.1 u 𝔡⁻¹ x _ hu
-      (by rw [size, ← hDualNeZero, ← NNReal.coe_mul, inv_mul_cancel₀ ne, NNReal.coe_one]), ← mul_smul, mul_comm ξ,
+  have hDepth : ∀ {u : ℕ → ℕ} (ξ 𝔡 : ℝ≥0), (Place2.inf u).IsAdmissiblePlace R → (𝔡 : ℝ) = (Place2.inf u).depth R →
+      (Place2.inf u).depth R * (S.coneAtPlace _).busemannSlope x ((S.coneAtPlace (.inf u)).ν (ξ • z)) =
+        S.logRatioPairing (fun _ => 1) (u₀ R) x ((ξ * 𝔡) • z) := fun {u} ξ 𝔡 hu hDepthD => by
+    have ne : 𝔡 ≠ 0 := (NNReal.coe_pos.1 (hDepthD ▸ hu.2.2 u rfl)).ne'
+    rw [S.logRatioPairing_eq_depth_mul_busemannSlope (c := u₀ R) (fun i => ⟨one_pos, Nat.ceil_pos.2 (Real.exp_pos _)⟩) inf_u0_withinBounds_and_depth.1.2.1 u 𝔡⁻¹ x _ hu
+      (by rw [size, ← hDepthD, ← NNReal.coe_mul, inv_mul_cancel₀ ne, NNReal.coe_one]), ← mul_smul, mul_comm ξ,
       inv_mul_cancel_left₀ ne]
-  lift (Place2.inf u).depth R to ℝ≥0 using (hu.2.2 u rfl).le with 𝔡 hDualNeZero
+  lift (Place2.inf u).depth R to ℝ≥0 using (hu.2.2 u rfl).le with 𝔡 hDepthD
   lift (Place2.inf u').depth R to ℝ≥0 using (hu'.2.2 u' rfl).le with depthVal hDepthEq
-  rw [hDualNeZero, hDepthEq]
-  refine (hDepth ξ 𝔡 hu hDualNeZero).trans (Eq.trans ?_ (hDepth hXi depthVal hu' hDepthEq).symm)
-  rw [show ξ * 𝔡 = hXi * depthVal by exact_mod_cast e]
+  rw [hDepthD, hDepthEq]
+  refine (hDepth ξ 𝔡 hu hDepthD).trans (Eq.trans ?_ (hDepth xi2 depthVal hu' hDepthEq).symm)
+  rw [show ξ * 𝔡 = xi2 * depthVal by exact_mod_cast e]
 
-end FinitePlace2
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AdmissibleModelData
+end AuxiliaryTheory.GrowthScaleModels

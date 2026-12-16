@@ -185,7 +185,7 @@ private theorem exists_cofactor_combination {N : ℕ} (y : Fin (N - 1) → Fin N
     · rw [Pi.single_apply]
       split_ifs
       · exact WittAuxiliary.HasWittDegreeBound.one2.mono (weightFiltration_monotone2 p K m) zero_le_one
-      · exact WittAuxiliary.HasWittDegreeBound.topPath
+      · exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
     · exact hasWittDegreeBound_wittVariables3 p K m _
   · have hCoeffSumOffDiag : ∀ i, i ≠ j₁ → ∑ b, ((-1) ^ (j₁ : ℕ) * A.adjugate j' b).coeff 0 *
         (wittVariables p (fun _ : ι => m + 1) K (y b i)).coeff 0 = if i = j then (wittCofactor p K m y j₁).coeff 0 else 0 := by

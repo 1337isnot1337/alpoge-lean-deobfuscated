@@ -30,7 +30,7 @@ def UniformZilberPinkBounds (g M : ℕ) (C : ℕ → ℕ → ℕ) (κ : ℕ) : P
     ∀ δ D e K, 0 < e → FinitelyGeneratedOfDegree2 D K → IsCutOutByThetaEquations K M δ V → ∀ ω ω' : ℝ, ω = C δ e * (D : ℝ) ^ (1 / (e : ℝ)) → ω' = (C δ 1 * D : ℝ) ^ κ →
       FiniteOptimalCover Γ K M ω ω' V ∧ AuxiliaryPolynomialExists3 Γ K M ω V ∧ CurveOrbitFiniteness Γ K M ω ω' V
 
-def Uniform3 : Prop := ∀ g, FrobeniusData fun M => ∃ C κ, UniformZilberPinkBounds g M C κ
+def Uniform3 : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∃ C κ, UniformZilberPinkBounds g M C κ
 def CombinedExplicitBoundsForm : Prop := ∀ g M, 0 < M → level2 g ∣ M → UniformZilberPinkBounds g M (SampleDomain g M) (ackermannBound2 M)
 
 def importedTwoVarietyStatement : Prop := ∀ g M, 0 < M → level2 g ∣ M → ∀ Γ : Subgroup (SubFamily g), (∀ γ : SubFamily g, CongruentMod M γ.1 1 → γ ∈ Γ) →

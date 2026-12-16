@@ -21,9 +21,9 @@ The zero condition applies to $Z$ at $1$ as well. It says nothing about zeros wi
 
 ## Which `erhProof` supplies the result?
 
-The archive uses `w012975` twice. Both declarations read as `erhProof` in Lean, so follow the namespace.
+The archive gives two declarations the code `w012975`. The reading edition names the outer result and its conditional proof separately.
 [`Consequences.erhProof`](../Edition/P/Zeta/U/UnconditionalRiemannConsequences.lean#L17-L18) supplies two proved inputs.
-[`AuxiliaryInterpolation.erhProof`](../Edition/P/Zeta/I/InverseGammaFactorProperties.lean#L71-L74) takes those inputs as hypotheses and constructs the entire function field by field.
+[`AuxiliaryInterpolation.erh_of_functional_equation_and_zero_free_half_plane`](../Edition/P/Zeta/I/InverseGammaFactorProperties.lean#L71-L74) takes those inputs as hypotheses and constructs the entire function field by field.
 
 | Source in `project-zeros` | Step in the reading edition |
 | --- | --- |
@@ -64,8 +64,8 @@ Here is how `P.M33739 66–128` uses them.
 The defining equality with $(s-1)\zeta_K(s)$ only holds for $\Re s>1$, so substituting $s=1$ there would be invalid.
 Instead, $1$ lies inside $U$. The [identity theorem step](../Edition/P/Zeta/I/InverseGammaFactorProperties.lean#L102-L111) gives $Z(1)=W(1)\ne0$.
 
-Two local names in the reading draft are easy to reverse. In the [unpacking of the zero-free hypothesis](../Edition/P/Zeta/I/InverseGammaFactorProperties.lean#L74),
-`hWNonzero` supplies **agreement** on $\Re s>1$, while `hWZeta` supplies **nonvanishing** on $U$.
+In the [unpacking of the zero-free hypothesis](../Edition/P/Zeta/I/InverseGammaFactorProperties.lean#L74),
+`hWEqRegularizedZeta` supplies **agreement** on $\Re s>1$, while `hWNeZero` supplies **nonvanishing** on $U$.
 The [order of the conjuncts](../Edition/P/ZeroEstimates/Z/ZeroFreeRegionsForDedekindZeta.lean#L16-L19) explains both uses.
 
 ## Where the functional equation enters

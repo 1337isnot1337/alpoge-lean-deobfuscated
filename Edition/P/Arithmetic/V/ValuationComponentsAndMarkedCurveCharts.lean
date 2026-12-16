@@ -116,7 +116,7 @@ structure Preliminaries5 (f : L) : Type where
   generic2 : ∀ Q, D Q = -Q.ord2 (t (compare_of_coordinate_dependence W f (compositeValuationSubring W Q)))
   closed : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → E b.1 b.2 = -b.2.ord2 (b.1.reduce2 (t (b.compare_of_coordinate_dependence f)))
 
-def Preliminaries5.IsCompatibleSection {f : L} (c : Preliminaries5 W f) (y : ∀ V : ResidualTranscendentalValuation L W, V.residueField4) : Prop := (∀ V ∈ residualTranscendenceLocus W f, y V ∈ combinedStageValue (c.E V)) ∧
+def Preliminaries5.IsCompatibleSection {f : L} (c : Preliminaries5 W f) (y : ∀ V : ResidualTranscendentalValuation L W, V.residueField4) : Prop := (∀ V ∈ residualTranscendenceLocus W f, y V ∈ riemannRochSpace (c.E V)) ∧
   ∀ b b' : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b'.1 ∈ residualTranscendenceLocus W f → b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f →
     b.2.ev (y b.1 / b.1.reduce2 (c.t (b.compare_of_coordinate_dependence f))) = b'.2.ev (y b'.1 / b'.1.reduce2 (c.t (b'.compare_of_coordinate_dependence f)))
 
@@ -185,7 +185,7 @@ abbrev ring (b : Bool) : Subring L := gen R (Set.range fun i => Δ.e i / Δ.u b)
 structure Good (d : Derivation K L L) (k : ℕ) : Prop where
   tr : Transcendental K Δ.f
   indep : LinearIndependent K Δ.e
-  span : ∀ C, IsDerivationDivisor d C → Submodule.span K (Set.range Δ.e) = combinedStageValue (k • (C + ∑ j, point2 (Q j)))
+  span : ∀ C, IsDerivationDivisor d C → Submodule.span K (Set.range Δ.e) = riemannRochSpace (k • (C + ∑ j, point2 (Q j)))
   mem : ∀ b, InSubringSpan R Δ.e (Δ.u b) ∧ Δ.φ b ∈ Δ.ring R b
   integral : ∀ b i, Δ.e i / Δ.u b ∈ hScaleBound10 R (Δ.φ b)
   normal : ∀ b, hScaleBound10 (⊤ : Subring K) (Δ.φ b) ≤ Δ.ring ⊤ b

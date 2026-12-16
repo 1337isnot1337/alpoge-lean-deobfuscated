@@ -9,7 +9,7 @@ import P.PrimeCoordinates.L.LocalEntropyInequalities
 open MeasureTheory
 noncomputable section
 namespace ArithmeticCore.E.CoordIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E
 
 theorem modular_coupling_diff_entropy_le : modApproxDifferenceEntropyBound := by
   intro σ _ _ q _ Z E E' p p' hE hEquiv hpp α
@@ -27,7 +27,7 @@ theorem modular_coupling_diff_entropy_le : modApproxDifferenceEntropyBound := by
       by_contra hn
       simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_exists, not_not] at hn
       exact hω (by rw [hn.1 α, hn.2 α, sub_self])
-    calc r ≤ PrimeCoordinates.pairConsistencyIndicator.real ({ω | ∃ β, E β ω ≠ (Z β ω : ZMod q)} ∪
+    calc r ≤ PrimeCoordinates.uniformProductMeasure.real ({ω | ∃ β, E β ω ≠ (Z β ω : ZMod q)} ∪
           {ω | ∃ β, E' β ω ≠ (Z β ω : ZMod q)}) :=
           measureReal_mono hsub
       _ ≤ PrimeCoordinates.prob (fun ω => ∃ β, E β ω ≠ (Z β ω : ZMod q)) +

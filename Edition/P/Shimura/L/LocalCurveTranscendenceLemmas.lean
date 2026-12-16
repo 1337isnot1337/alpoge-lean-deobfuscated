@@ -14,7 +14,7 @@ noncomputable section
 namespace MixedShimura3.J
 open PureShimura2 MixedShimura3.L MixedDatum Siegel2.F Module Matrix Metric Filter Topology MvPolynomial
 open Siegel2 (Orthogonal2 IsHolomorphicAtIdentity HasTranscendenceDegreeAtMost CoordinateFamily)
-open MixedShimura2 (FrobeniusData.mono FrobeniusData.conj2 modular_uniform_below_budget)
+open MixedShimura2 (EventuallyOnPositiveMultiples.mono EventuallyOnPositiveMultiples.conj2 modular_uniform_below_budget)
 open MixedShimura2.N (analytic_on_nhd_coord analyticOn_unit_comp mem_ball_unit_iff exists_rescaling_unit_ball_of_eventually comp_mul_left2 eventually_coord_ne_zero monomials_holomorphic subset_of_closed6)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r M : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} {x : ℂ → B.P r} {l k : B.L r} {p z : B.P r}
@@ -85,7 +85,7 @@ theorem ratioAlgebraic_mul_right {κ κ' κ₂ : Type} {u : κ → ℂ} {v : κ'
 
 set_option maxHeartbeats 800000 in
 theorem curve_criterion_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyticInputs) (trace_mul_neg : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (routing_lower_bound : SpecialLocalParametrization) (exists_singleton_norm_lower_bound : AnalyticCountableUnionCriterion) (normExponent : ProductModelAndOrbitCriterion) (as : CurveTranscendenceBound) (al : SliceSubvarietyAndDimension) : CurveCriterionForLift := fun g =>
-    FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (a.b.frobBase g) (al g)) (FrobeniusData.conj2 (as g) (normExponent g)))
+    EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (al g)) (EventuallyOnPositiveMultiples.conj2 (as g) (normExponent g)))
     fun M _ ⟨⟨⟨c, 𝒯, hg⟩, al⟩, as, normExponent⟩ r 𝔲 D h3 B κ _ θ hThetaProp hb V Z x₁ hV hx hO hOrbitAux hr => by
   obtain ⟨c₀, hc⟩ := ((a.b.hMLeB2 g r M c 𝒯 hg).off _ hO.1).2 none
   obtain ⟨i₀, hi⟩ := Function.ne_iff.1 (D.discriminant_ne_zero_of_adjoint hO.1)

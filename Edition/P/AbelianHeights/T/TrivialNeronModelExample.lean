@@ -25,7 +25,7 @@ def pointSmoothModel (L R : Type) [Field L] [CommRing R] [Algebra R L] : Importe
   hom := 𝟙 _
   smooth := inferInstance
   separated := inferInstance
-  algInst2 := inferInstance
+  homQuasiCompact := inferInstance
   generic2 := Spec.map (CommRingCat.ofHom (algebraMap R L))
   isPullback := IsPullback.id_vert _
 

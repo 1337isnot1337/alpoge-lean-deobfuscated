@@ -14,11 +14,11 @@ theorem period_height_of_dual_basis_bound : PeriodHeightOfDualBasisBound := by
   intro hD hE G hV g P T m k N f 𝒞 p q hP h𝒞 hp hq F _ _ y hy
   obtain ⟨b, hbt, hb⟩ := ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.PeriodHeightTruncatedCountBound.exists_dual_derivation_basis_and_expansion hD hE
     (ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.PeriodHeightTruncatedCountBound.is_transcendence_basis_of_pair_bounded P T hP)
-  have hδ := ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.PeriodHeightTruncatedCountBound.chartMatrix_det_ne_zero P.shiftDerivation b hbt
-  set δ := (Matrix.of fun l j => P.shiftDerivation j ((P.x ∘ T) l)).det
-  let P' : Pair := { P with shiftDerivation := b }
+  have hδ := ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.PeriodHeightTruncatedCountBound.chartMatrix_det_ne_zero P.basisOfQDerivations b hbt
+  set δ := (Matrix.of fun l j => P.basisOfQDerivations j ((P.x ∘ T) l)).det
+  let P' : Pair := { P with basisOfQDerivations := b }
   have hValueEqMulDelta : ∀ u, P.logJacobian2 u = P'.logJacobian2 u * δ := fun u =>
-    ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.PeriodHeightTruncatedCountBound.log_jacobian_det_change_basis P.shiftDerivation b hb u
+    ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.PeriodHeightTruncatedCountBound.log_jacobian_det_change_basis P.basisOfQDerivations b hb u
   let 𝒞' : importedCharts.PeriodRepresentation P' m k fun i => f i / δ ^ m :=
     { hPair6 := 𝒞.hPair6, pairing_radical_bound := 𝒞.pairing_radical_bound, chart2 := 𝒞.chart2, s := 𝒞.s, r := 𝒞.r, den := 𝒞.den,
       den_pos := 𝒞.den_pos, partition := 𝒞.partition, c := 𝒞.c, u := 𝒞.u, unit := 𝒞.unit,

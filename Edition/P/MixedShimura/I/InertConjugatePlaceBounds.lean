@@ -169,8 +169,8 @@ theorem every_atom_of_auxiliary_inputs (G : GeometricAndArithmeticHypotheses) (l
     MixedShimura2.LargeGaloisOrbitStatement everyAtom := by
   classical
   intro g
-  refine FrobeniusData.mono (FrobeniusData.conj2 (b.frobBase g) (FrobeniusData.conj2 (b.frobStep g) (FrobeniusData.conj2 (tensorInput g) (FrobeniusData.conj2 (geometricInput g)
-    (FrobeniusData.conj2 (hb g) (FrobeniusData.conj2 (radius2 g) (lc g))))))) ?_
+  refine EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (b.frobBase g) (EventuallyOnPositiveMultiples.conj2 (b.frobStep g) (EventuallyOnPositiveMultiples.conj2 (tensorInput g) (EventuallyOnPositiveMultiples.conj2 (geometricInput g)
+    (EventuallyOnPositiveMultiples.conj2 (hb g) (EventuallyOnPositiveMultiples.conj2 (radius2 g) (lc g))))))) ?_
   rintro M M0 ⟨⟨c₀, 𝒯, hg⟩, al, hLevelEight, bounded_family_statement_holds, hb, radius2, lc⟩ r 𝔲 D E V hDCond hECond hV -
   have A := Siegel2.ValuationGaloisDescent.isAut_of G.f.fieldTag
   have hu : depth4 𝔲 := D.symm

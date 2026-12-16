@@ -15,7 +15,7 @@ public theorem model_finite_over_coordinates_holds : ModelFiniteOverCoordinates 
   haveI := m.isFractionRing
   set E := IntermediateField.adjoin L (Set.range fun j => (m.coord j : K))
   haveI : Algebra.IsAlgebraic E K := m.isTranscendenceBasis.isAlgebraic_field
-  obtain ⟨t, ht⟩ := m.toAlgebra2
+  obtain ⟨t, ht⟩ := m.ringFinitelyGenerated
   haveI : Finite (t : Set K) := t.finite_toSet.to_subtype
   have fin : FiniteDimensional E (IntermediateField.adjoin E (t : Set K)) :=
     IntermediateField.finiteDimensional_adjoin fun x _ => (Algebra.IsAlgebraic.isAlgebraic x).isIntegral

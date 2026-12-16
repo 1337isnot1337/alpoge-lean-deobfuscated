@@ -262,7 +262,7 @@ theorem cayley_graph_tensor_realization {k d β ld b K C C' n J : ℕ} {g : Fin 
     (toX := fun y v => pairIndex fun l => y (v, l)) hTSpec (π := (· + q))
     (fun y => forall_congr' fun v => hV2 _ _) (by simpa using hK) hC hC' hn hm hl
   exact ⟨A, hA, fun s v => ⟨hasSizeBound.lift' (V := of_single j φ) (fun _ => hV) (hP s v), fun a =>
-    ⟨hasSizeBound.f670928 (V := of_single j φ) (hP s v) hS fun p => a p.1 p.2,
+    ⟨hasSizeBound.varsInRange (V := of_single j φ) (hP s v) hS fun p => a p.1 p.2,
       hasSizeBound.norm_from_zero_le (V := of_single j φ) (hP s v) hS fun p => a p.1 p.2⟩⟩⟩
 
 end

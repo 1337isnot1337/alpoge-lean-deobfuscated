@@ -1,7 +1,7 @@
 /- Reading edition
-Sets up weighted degree and order predicates on multivariate polynomials, ring
-filtrations, weight functions on Witt coordinate variables, evaluation maps, charts, and
-the defining conditions for an auxiliary polynomial.
+Defines weighted degree and order predicates, ℤ-filtrations, Witt coordinate weights
+on V n = Fin n × ℕ, evaluation/chart/shift maps, auxiliary polynomial conditions,
+abstract unitriangular and weighted shift-family predicates, and multi-index masses.
 -/
 
 module
@@ -14,7 +14,7 @@ namespace WittAuxiliary
 open MvPolynomial
 open scoped Polynomial ENNReal
 
-def WeightedDegeneration {σ R : Type*} [CommSemiring R] (w : σ → ℕ) (N : ℕ) (P : MvPolynomial σ R) : Prop :=
+def WeightedDegreeAtMost {σ R : Type*} [CommSemiring R] (w : σ → ℕ) (N : ℕ) (P : MvPolynomial σ R) : Prop :=
   ∀ a ∈ P.support, Finsupp.weight w a ≤ N
 
 def WeightedOrderAtLeast {σ R : Type*} [CommSemiring R] (w : σ → ℕ) (s : ℕ) (P : MvPolynomial σ R) : Prop :=
@@ -75,26 +75,26 @@ def shift (k : Type*) [CommRing k] (i : Fin n) :
   ev k fun i' => WittVector.map Polynomial.C (wittVariables p k i') +
     if i' = i then WittVector.teichmuller p Polynomial.X else 0
 
-structure AuxVar {p : ℕ} [Fact p.Prime] {k : Type*} [CommRing k] {β : Type*}
+structure IsAuxiliaryPolynomial {p : ℕ} [Fact p.Prime] {k : Type*} [CommRing k] {β : Type*}
     (B' : β → Matrix (Fin n) (Fin n) (WittVector p k)) (m μ₁ μ₂ T : ℕ)
     (P : MvPolynomial (V n) k) : Prop where
   ne : P ≠ 0
   supp : P ∈ supported k {v : V n | v.2 ≤ m}
-  deg : WeightedDegeneration (slotVectorWeight p) (n * μ₂) P
-  up : ∀ b i, WeightedDegeneration (copyWeight p i) μ₂ (ev k (act2 (B' b) (wittVariables p k)) P)
+  deg : WeightedDegreeAtMost (slotVectorWeight p) (n * μ₂) P
+  up : ∀ b i, WeightedDegreeAtMost (copyWeight p i) μ₂ (ev k (act2 (B' b) (wittVariables p k)) P)
   lo : ∀ b e i0 i, WeightedOrderAtLeast (w0 i) μ₁
     (ev k (act2 (B' b) (chart2 p e i0 (X : V n → MvPolynomial (V n) k))) P)
-  pole : ∀ b e i0, WeightedDegeneration (copyTailWeight p i0) (μ₂ + 2 * T * ∑ i, e i)
+  pole : ∀ b e i0, WeightedDegreeAtMost (copyTailWeight p i0) (μ₂ + 2 * T * ∑ i, e i)
     (ev k (act2 (B' b) (chart2 p e i0 (X : V n → MvPolynomial (V n) k))) P)
 end Witt
 
 section Abstract
 variable {σ α k : Type*} [CommRing k]
 
-def IsSplitGadget (rk : σ → ℕ) (τ : MvPolynomial σ k →ₐ[k] MvPolynomial σ k) : Prop :=
+def IsUnitriangular (rk : σ → ℕ) (τ : MvPolynomial σ k →ₐ[k] MvPolynomial σ k) : Prop :=
   ∀ v, τ (X v) - X v ∈ supported k {u | rk u < rk v}
 
-structure IsEigen (w rk : σ → ℕ) (T : α → MvPolynomial σ k →ₐ[k] (MvPolynomial σ k)[X]) : Prop where
+structure IsWeightedShiftFamily (w rk : σ → ℕ) (T : α → MvPolynomial σ k →ₐ[k] (MvPolynomial σ k)[X]) : Prop where
   weight_pos2 : ∀ v, 0 < w v
   rank_injective : Function.Injective rk
   zero : ∀ i P, (T i P).coeff 0 = P
@@ -102,7 +102,7 @@ structure IsEigen (w rk : σ → ℕ) (T : α → MvPolynomial σ k →ₐ[k] (M
   supp : ∀ i v a, (T i (X v)).coeff a ∈ supported k {u | rk u ≤ rk v}
   ker : ∀ F, Irreducible F → ∃ i, (T i F).coeff 1 ≠ 0
 
-def CompatibleOppositePairs (T : α → MvPolynomial σ k →ₐ[k] (MvPolynomial σ k)[X])
+def CommutesWithFamily (T : α → MvPolynomial σ k →ₐ[k] (MvPolynomial σ k)[X])
     (τ : MvPolynomial σ k →ₐ[k] MvPolynomial σ k) : Prop :=
   ∀ i P a, τ ((T i P).coeff a) = (T i (τ P)).coeff a
 end Abstract

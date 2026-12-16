@@ -43,7 +43,7 @@ private theorem is_transcendence_basis_of_pair_bounded2 {g : ℕ} (P : Pair) (T 
     IntermediateField.adjoin_le_iff.2 (IntermediateField.subset_adjoin L _)
   refine ⟨fun z => ?_⟩
   have hz : z ∈ E :=
-    (IntermediateField.mem_restrictScalars ℚ).1 (hle (P.auxProof ▸ IntermediateField.mem_top))
+    (IntermediateField.mem_restrictScalars ℚ).1 (hle (P.coordinatesGenerateField ▸ IntermediateField.mem_top))
   exact (hE.isAlgebraic ⟨z, hz⟩).algHom E.val
 
 private theorem sum_smul_derivation_apply {n : ℕ} (c : Fin n → K) (D : Fin n → Derivation ℚ K K) (z : K) :
@@ -101,7 +101,7 @@ private theorem log_jacobian_change_of_basis {n : ℕ} {t : Fin n → K} (shiftD
 end Helpers
 
 abbrev withDerivationBasis (P : Pair) (b : Basis (Fin P.n) P.K (Derivation ℚ P.K P.K)) : Pair :=
-  { P with shiftDerivation := b }
+  { P with basisOfQDerivations := b }
 
 theorem exists_admissible_basis_change {g : ℕ} (P : Pair) (T : Fin P.n → Fin (P.M + 1)) (hP : PairBounded2 g P T) :
     ∃ (b : Basis (Fin P.n) P.K (Derivation ℚ P.K P.K)) (δ : P.K),
@@ -109,8 +109,8 @@ theorem exists_admissible_basis_change {g : ℕ} (P : Pair) (T : Fin P.n → Fin
         ∀ u : Fin P.n → P.K, P.logJacobian2 u = (withDerivationBasis P b).logJacobian2 u * δ := by
   obtain ⟨b, hbt, hb⟩ :=
     exists_dual_derivation_basis4 LogJacobianBounds.finite_dual_derivations_exist LogJacobianBounds.derivation_eq_zero_of_basis (is_transcendence_basis_of_pair_bounded2 P T hP)
-  refine ⟨b, (Matrix.of fun l j => P.shiftDerivation j ((P.x ∘ T) l)).det, derivation_matrix_det_ne_zero_of_dual P.shiftDerivation b hbt,
-    fun i j => ?_, fun u => log_jacobian_change_of_basis P.shiftDerivation b hb u⟩
+  refine ⟨b, (Matrix.of fun l j => P.basisOfQDerivations j ((P.x ∘ T) l)).det, derivation_matrix_det_ne_zero_of_dual P.basisOfQDerivations b hbt,
+    fun i j => ?_, fun u => log_jacobian_change_of_basis P.basisOfQDerivations b hb u⟩
   change b j (P.x (T i)) = _
   rw [show P.x (T i) = (P.x ∘ T) i from rfl, hbt]
   exact if_congr eq_comm rfl rfl

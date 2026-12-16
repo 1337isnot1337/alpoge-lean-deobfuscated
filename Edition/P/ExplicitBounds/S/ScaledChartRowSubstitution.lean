@@ -122,7 +122,7 @@ theorem scaled_row_substitution_bounds {s H m g l c w₀ D : ℕ} {R : Type} [Co
       ((α * ((j : ℕ) + 1) - 4 * g : ℤ) * (p : ℤ) ^ ((j : ℕ) + 1))
       (C (M' ^ p ^ ((j : ℕ) + 1)) * η j))
     (hSupport22 : ∀ b ∈ Q.support, AdmissibleExponent p l c w₀ b) (hD : ∀ b, Q.coeff b ∈ Φ.space D) :
-    WeightedDegeneration (Construction6.chartLevelWeight p) w₀ (substituteChart i₀ η M' (l * p ^ m) Q) ∧
+    WeightedDegreeAtMost (Construction6.chartLevelWeight p) w₀ (substituteChart i₀ η M' (l * p ^ m) Q) ∧
       ∀ y ≥ c, ∀ b, AdmissibleExponent p l y w₀ b →
         (substituteChart i₀ η M' (l * p ^ m) Q).coeff b ∈ Φ.space (D + 25 * g * s * y * p ^ m) := by
   have key := substituteChart_mem_bound Φ i₀ η Q hMulInv5 hM hM' hη hSupport22 hD

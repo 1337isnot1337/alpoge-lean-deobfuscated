@@ -56,7 +56,7 @@ def AuxiliaryParametersAchievable : Prop :=
 
 def AuxiliaryConstructionImpliesWeightedBound : Prop :=
   ∀ (a b δ n k K J₀ Q : ℕ) (e μ : ℝ), 0 < a → a ≤ b → a + b < δ → AuxiliaryParameterConstraints a b δ n k K e μ →
-    AuxiliaryConstructionExists a b δ k K e μ → PrimeSelectionBound (Fin 3) Unit Unit 2 1 k J₀ Q →
+    AuxiliaryConstructionExists a b δ k K e μ → PrimeSelectionVanishing (Fin 3) Unit Unit 2 1 k J₀ Q →
     ∀ Φ : MvPolynomial (Fin 2) ℤ, WeightedFormHypotheses a b δ Φ → WeightedValueLowerBound a b δ (1 / ((n : ℝ) + 1)) (J₀ + 1) (Q + 1) Φ
 
 def WeightedBoundImpliesHomogeneousBound : Prop := EffectiveWeightedValueBound → EffectiveHomogeneousFormValueBound

@@ -14,7 +14,7 @@ public import P.Auxiliary.D.DifferenceQuotientAndLogShiftLemmas
 open Filter Topology Asymptotics MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.Density2
+namespace AuxiliaryTheory.GrowthScaleModels.Density2
 open GrowthScale HeightModel
 
 variable {R : GrowthScale} (W : HeightModel R) {σ : Type} [Fintype σ]
@@ -189,4 +189,4 @@ theorem dist_le_of_auxiliary_sum_bound (hWithinBounds3 : 𝔭.withinBounds R) (h
     exact h (C k) (hC.coordinate2 k) (approx_indep_of_indepFun (fun i => hC.1 k i) l fun i =>
       (hind i).comp (measurable_pi_apply k) measurable_id)
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.Density2
+end AuxiliaryTheory.GrowthScaleModels.Density2

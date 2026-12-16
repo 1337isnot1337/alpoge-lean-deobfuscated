@@ -24,7 +24,7 @@ open ArithmeticCore.Roth2.Subspace2 renaming
   simple_list_nonnegativity_decidable → subspaceSimplePositivityProof
 open ArithmeticCore.Roth2.Positivity2 (classFormExistenceProof classFormCountProof effectiveSignThresholdProof)
 open ArithmeticCore.Roth2.Positivity2 (stableOrOscillatingPositivityProof tamePositivityProof)
-open ArithmeticCore.Roth2.Positivity2 (simpleDominantPositivityProof simpleListDominantProof)
+open ArithmeticCore.Roth2.Positivity2 (dominantDegreeZeroNonnegativityDeciders simpleListDominantProof)
 open ArithmeticCore.Roth2.Positivity2 renaming
   BoundedRecurrenceData → importedIsRecurrence,
   ResidueClassExponentialForm → importedIsClassForm,
@@ -103,7 +103,7 @@ theorem SkolemPositivityProof.statementEqImportedConjunction :
       (type_of% @effectiveSignThresholdProof) ∧
       (type_of% @stableOrOscillatingPositivityProof) ∧
       (type_of% @tamePositivityProof) ∧
-      (type_of% @simpleDominantPositivityProof) ∧
+      (type_of% @dominantDegreeZeroNonnegativityDeciders) ∧
       (type_of% @orderFivePositivityProof) ∧
       (type_of% @simpleListDominantProof) ∧
       (type_of% @simplePositivityProof) ∧
@@ -117,7 +117,7 @@ theorem SkolemPositivityProof.proveSkolemPositivity : SkolemPositivity.Statement
     @effectiveSignThresholdProof,
     @stableOrOscillatingPositivityProof,
     @tamePositivityProof,
-    @simpleDominantPositivityProof,
+    @dominantDegreeZeroNonnegativityDeciders,
     @orderFivePositivityProof,
     @simpleListDominantProof,
     @simplePositivityProof,

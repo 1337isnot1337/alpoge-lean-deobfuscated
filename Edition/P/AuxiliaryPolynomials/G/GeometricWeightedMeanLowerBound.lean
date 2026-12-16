@@ -1,6 +1,6 @@
 /- Reading edition
-Factors geometric series over multiindices and bounds their coordinate means to obtain the
-lower bound pᵐ times the difference between T times the harmonic sum and two.
+Proves meanWeightEstimate (p ≥ 2, T > 0) by factoring geometricWeightSum and the
+tailSlotDegree moment, giving finite nonzero mass and mean ≥ p^m(T harmonic m - 2).
 -/
 
 import P.AuxiliaryPolynomials.M.MultiindexGeometricSeriesFactorization
@@ -13,7 +13,7 @@ namespace ArithmeticCore.AuxiliaryPolynomials
 
 theorem inv_one_sub_eq_ofReal_inv {r : ℝ≥0∞} (hr : r < 1) :
     (1 - r)⁻¹ = ENNReal.ofReal (1 - r.toReal)⁻¹ := by
-  simpa using WittAuxiliary.GeometricPoint2.inv_one_sub_pow_eq_ofReal hr one_pos
+  simpa using WittAuxiliary.GeometricSeriesBounds.inv_one_sub_pow_eq_ofReal hr one_pos
 
 theorem ofReal_div_one_sub_eq_mul_inv {r : ℝ≥0∞} (hr : r < 1) :
     ENNReal.ofReal (r.toReal / (1 - r.toReal)) = r * (1 - r)⁻¹ := by
@@ -24,7 +24,7 @@ theorem tsum_nat_mul_geometric {r : ℝ≥0∞} (hr : r < 1) :
     ∑' k : ℕ, (k : ℝ≥0∞) * r ^ k = r * (1 - r)⁻¹ * (1 - r)⁻¹ := by
   have hrNeTop : r ≠ ⊤ := ne_top_of_lt hr
   have h0 : 0 ≤ r.toReal := ENNReal.toReal_nonneg
-  have h1 : r.toReal < 1 := WittAuxiliary.GeometricPoint2.toReal_lt_one_of_lt_one hr
+  have h1 : r.toReal < 1 := WittAuxiliary.GeometricSeriesBounds.toReal_lt_one_of_lt_one hr
   have hn : ‖r.toReal‖ < 1 := by rwa [Real.norm_of_nonneg h0]
   have hs : Summable (fun k : ℕ => (k : ℝ) * r.toReal ^ k) := by
     simpa using summable_pow_mul_geometric_of_norm_lt_one 1 hn
@@ -52,10 +52,10 @@ theorem tsum_coord_mul_prod_geometric {n : ℕ} (r : Fin n → ℝ≥0∞) (hr :
   have h2 : ∀ v, ∑' k : ℕ, (if v = j then (k : ℝ≥0∞) else 1) * r v ^ k =
       (if v = j then r j * (1 - r j)⁻¹ else 1) * (1 - r v)⁻¹ := by
     intro v
-    by_cases hWitness : v = j
-    · subst hWitness
+    by_cases hvj : v = j
+    · subst hvj
       simp [tsum_nat_mul_geometric (hr v)]
-    · simp [hWitness, ENNReal.tsum_geometric]
+    · simp [hvj, ENNReal.tsum_geometric]
   simp_rw [h2]
   rw [prod_mul_distrib, prod_ite_eq' univ j]
   simp
@@ -114,7 +114,7 @@ private theorem weighted_moment_eq_sum_prod {p m : ℕ} {T : ℝ} (hp : 2 ≤ p)
 private theorem coordinate_mean_nonneg {p m : ℕ} {T : ℝ} (hp : 2 ≤ p) (hT : 0 < T) (j : Fin m) :
     0 ≤ coordinateMean p m T j :=
   mul_nonneg (by positivity) (div_nonneg ENNReal.toReal_nonneg
-    (sub_nonneg.2 (WittAuxiliary.GeometricPoint2.toReal_lt_one_of_lt_one (coordinate_ratio_lt_one hp hT j)).le))
+    (sub_nonneg.2 (WittAuxiliary.GeometricSeriesBounds.toReal_lt_one_of_lt_one (coordinate_ratio_lt_one hp hT j)).le))
 
 private theorem coordinate_ratio_toReal (p m : ℕ) (T : ℝ) (j : Fin m) :
     (coordinateRatio p m T j).toReal =
@@ -143,7 +143,7 @@ private theorem sum_coordinate_mean_lower_bound {p m : ℕ} {T : ℝ} (hp : 2 �
     Fin.sum_univ_eq_sum_range (fun i => T * p ^ m / ((i : ℝ) + 1) - (p : ℝ) ^ (i + 1)) m
   have hHarmonic : ∑ i ∈ range m, T * (p : ℝ) ^ m / ((i : ℝ) + 1) = T * p ^ m * harmonic m := by
     simp [harmonic, mul_sum, div_eq_mul_inv]
-  have hHarmBound := sum_succ_powers_le_two_mul_pow (show (2 : ℝ) ≤ p by exact_mod_cast hp) m
+  have hPowSumLe := sum_succ_powers_le_two_mul_pow (show (2 : ℝ) ≤ p by exact_mod_cast hp) m
   rw [hrange, sum_sub_distrib, hHarmonic] at hSumLe
   linarith
 

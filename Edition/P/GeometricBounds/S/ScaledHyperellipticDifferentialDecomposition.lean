@@ -74,8 +74,8 @@ theorem scaled_differential_decomposition : ScaledDifferentialDecomposition := b
     obtain ⟨g, rfl⟩ : ∃ g', g = g' + 1 := ⟨g - 1, by omega⟩
     let _ := invertibleOfNonzero hx0
     have hReflectEval := eval₂_reflect_mul_pow (algebraMap Λ L) x (2 * (g + 1) + 2) G hDegreeEq
-    have f670928 := eval₂_reflect_mul_pow (algebraMap Λ L) x g p (by omega)
-    rw [invOf_eq_inv, ← aeval_def, ← aeval_def] at hReflectEval f670928
+    have hReflectEvalP := eval₂_reflect_mul_pow (algebraMap Λ L) x g p (by omega)
+    rw [invOf_eq_inv, ← aeval_def, ← aeval_def] at hReflectEval hReflectEvalP
     have hScaledNeZero : y * x⁻¹ ^ (g + 2) ≠ 0 := mul_ne_zero hy (pow_ne_zero _ (inv_ne_zero hx0))
     have hScaledSq : (y * x⁻¹ ^ (g + 2)) ^ 2 = aeval x⁻¹ (reflect (2 * (g + 1) + 2) G) := by
       rw [mul_pow, hYAlgOfSize, ← hReflectEval, ← pow_mul, inv_pow, show (g + 2) * 2 = 2 * (g + 1) + 2 by ring]
@@ -90,7 +90,7 @@ theorem scaled_differential_decomposition : ScaledDifferentialDecomposition := b
     refine ⟨_, mul_mem (mul_mem (neg_mem hq) (hm A)) hScaledInt, _,
       mul_mem (mul_mem h2 (neg_mem hq)) (hm B), x⁻¹, hInvMem, _, hScaledInt, inv_mem hxc,
       mul_mem hyc (pow_mem (inv_mem hxc) _), ?_⟩
-    rw [← h, D.leibniz_inv, smul_smul, ← f670928]
+    rw [← h, D.leibniz_inv, smul_smul, ← hReflectEvalP]
     congr 1
     simp only [inv_pow]
     field_simp

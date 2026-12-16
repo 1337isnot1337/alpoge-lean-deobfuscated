@@ -48,8 +48,8 @@ def placeCountOrCorrespondence (g r M : ℕ) (P : CoordinateFamily (g + r) → C
     (LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T')) O ∧ P T T' O) (ht y / A + A ^ c) ∨ smallAdmissibleCorrespondence 𝔲 (A ^ c) T T') ∧
     (LaurentPoly k (fun O => isInertConjugate (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T)) (mem_roots_map_of_eval_eq_zero (MixedShimura2.co M T')) O ∧ P T T' O ∧
       (T' ∉ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) T) ∨ DiagonalTorsion M 𝔲 T' O)) (ht y / A + A ^ c) ∨ hasSmallSubSpecial 𝔲 B T')
-def UniformLevelExistenceCondition : Prop := ∀ g, FrobeniusData fun M => ∀ r, placeCountOrCorrespondence g r M fun _ _ _ => True
-def BoundedLieHullStatement : Prop := ∀ g, FrobeniusData fun M => ∀ r, ∃ c : ℕ, ∀ (T : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] y, specializationData4 M T k y →
+def UniformLevelExistenceCondition : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r, placeCountOrCorrespondence g r M fun _ _ _ => True
+def BoundedLieHullStatement : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r, ∃ c : ℕ, ∀ (T : CoordinateFamily (g + r)) (k : ComplexSubfield) [NumberField k] y, specializationData4 M T k y →
   ∃ (𝔥 : Lie (g + r)) (N : ℕ), MixedShimura2.IsAdmissibleExtension 𝔥 T ∧ (∀ A ∈ 𝔥, ∀ B ∈ 𝔥, A * B - B * A ∈ MixedShimura2.partner T) ∧ SizeAtMost2 𝔥 N ∧
     (N : ℝ) ≤ (Module.finrank ℚ k + ht y + 2) ^ c
 def GaloisConjugateSpecialStatement : Prop := consistentBlockSum fun g r M _ D => ∀ (E : Subfield ℂ) V σ p p', ex (1 / (2 * M ^ 2)) ∈ E →
@@ -61,7 +61,7 @@ def GaloisHeightAssembly : Prop :=
 def maximalThetaAtPlace (M : ℕ) (T : CoordinateFamily (g + r)) (O : ValuationSubring ℂ) : Prop := ∀ a : SymplecticIndex g → ℤ, ∃ c : LayeredIndex g M,
   (∀ i, (2 * M : ℤ) ∣ 4 * ((c i : ℕ) : ℤ) - M * a i) ∧
     ∀ c', O.valuation (MixedShimura2.co M T (none, c')) ≤ O.valuation (MixedShimura2.co M T (none, c))
-def NonsplitPlaceCountStatement : Prop := ∀ g, FrobeniusData fun M => ∀ r, placeCountOrCorrespondence g r M fun _ T' O => maximalThetaAtPlace M T' O ∧ ¬ DiagonalTorsion M ⊥ T' O
-def MaximalThetaPlaceCountStatement : Prop := ∀ g, FrobeniusData fun M => ∀ r, placeCountOrCorrespondence g r M fun _ T' O => maximalThetaAtPlace M T' O
+def NonsplitPlaceCountStatement : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r, placeCountOrCorrespondence g r M fun _ T' O => maximalThetaAtPlace M T' O ∧ ¬ DiagonalTorsion M ⊥ T' O
+def MaximalThetaPlaceCountStatement : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r, placeCountOrCorrespondence g r M fun _ T' O => maximalThetaAtPlace M T' O
 
 end MixedShimura2.Special2

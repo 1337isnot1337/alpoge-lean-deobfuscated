@@ -1,7 +1,7 @@
 /- Reading edition
-Derives consequences of modular Gaussian embeddings, including opposite vectors for
-complementary blocks, cancellation for comparable blocks, additivity over disjoint or
-codisjoint blocks, squared norms as log indices, and Gaussianity.
+For IsModularEmbedding m κ ζ, proves opposite tame complements, cancellation,
+disjoint/codisjoint additivity, and κ·logRelIndex norm squared on FG blocks. For
+IsGaussianEmbedding and tame N, gives IsCenteredGaussian and zero singleton law mass if ζ N ≠ 0.
 -/
 
 module
@@ -20,12 +20,12 @@ namespace IsModularEmbedding
 variable (h : IsModularEmbedding m κ ζ)
 include h
 
-theorem of_equiv2 (hA : isTame A) (hA' : isTame A') (c : IsCompl A A') : Filtration2.IsOpposite (ζ A) (ζ A') := by
+theorem isOpposite_of_isCompl (hA : isTame A) (hA' : isTame A') (c : IsCompl A A') : Filtration2.IsOpposite (ζ A) (ζ A') := by
   rw [Filtration2.IsOpposite, h.mod A A' hA hA', c.sup_eq_top, c.inf_eq_bot, h.top, h.bot, box_zero]
 
-theorem eval_pairing_cancels (hA : A.FG) (hA' : isCofinite A') (c : IsCompl A A') (hN : isTame N) (e : N = N ⊓ A ⊔ N ⊓ A') :
+theorem cancelsOnSteps_of_split (hA : A.FG) (hA' : isCofinite A') (c : IsCompl A A') (hN : isTame N) (e : N = N ⊓ A ⊔ N ⊓ A') :
     Filtration2.CancelsOnSteps (ζ A) (ζ A') (ζ N) := by
-  refine ((h.of_equiv2 (.inl hA) (.inr hA') c).compatible_iff_inner_add_eq_zero _).2 ?_
+  refine ((h.isOpposite_of_isCompl (.inl hA) (.inr hA') c).compatible_iff_inner_add_eq_zero _).2 ?_
   obtain ⟨e₁, e₂⟩ := logIndex_isCompl c e
   rcases hN with hN | hN
   · rw [h.gram_fg_fg N A hN hA, h.gram_fg_cofinite N A' hN hA', e₁, add_neg_cancel]
@@ -33,12 +33,12 @@ theorem eval_pairing_cancels (hA : A.FG) (hA' : isCofinite A') (c : IsCompl A A'
 
 theorem cancels_of_le_either (hA : A.FG) (hA' : isCofinite A') (c : IsCompl A A') (hN : isTame N) (e : N ≤ A ∨ N ≤ A') :
     Filtration2.CancelsOnSteps (ζ A) (ζ A') (ζ N) := by
-  refine h.eval_pairing_cancels hA hA' c hN (le_antisymm ?_ (sup_le inf_le_left inf_le_left))
+  refine h.cancelsOnSteps_of_split hA hA' c hN (le_antisymm ?_ (sup_le inf_le_left inf_le_left))
   exact e.elim (fun e => le_sup_of_le_left (le_inf le_rfl e)) fun e => le_sup_of_le_right (le_inf le_rfl e)
 
 theorem cancels_of_ge_either (hA : A.FG) (hA' : isCofinite A') (c : IsCompl A A') (hN : isTame N) (e : A ≤ N ∨ A' ≤ N) :
     Filtration2.CancelsOnSteps (ζ A) (ζ A') (ζ N) := by
-  refine h.eval_pairing_cancels hA hA' c hN ?_
+  refine h.cancelsOnSteps_of_split hA hA' c hN ?_
   rcases e with e | e
   · rw [inf_eq_right.2 e, inf_comm, ← sup_inf_assoc_of_le _ e, c.sup_eq_top, top_inf_eq]
   · rw [inf_eq_right.2 e, sup_comm, inf_comm, ← sup_inf_assoc_of_le _ e, c.symm.sup_eq_top, top_inf_eq]
@@ -52,9 +52,9 @@ theorem zeta_inf_of_codisjoint (hN : isTame N) (hN' : isTame N') (e : Codisjoint
 theorem normSq_zeta (hN : N.FG) : norm2 (ζ N) ^ 2 = κ * logRelIndex N ⊥ := by
   rw [← inner_self, h.gram_fg_fg N N hN hN, inf_idem]
 
-theorem compatible_line_pairs (g : LinearGroup p m) : Filtration2.CompatibleOppositePairs (fun l => ζ (.span _ {PrimeCoordinates.survives g l})) fun l => ζ (hyp g l) where
-  of_equiv2 l := h.of_equiv2 (.inl (Submodule.fg_span_singleton _)) (.inr (cofinite_hyp g l)) (isCompl_span_hyp g l)
-  eval_pairing_cancels l l' := by
+theorem compatible_line_pairs (g : LinearGroup p m) : Filtration2.CompatibleOppositePairs (fun l => ζ (.span _ {PrimeCoordinates.basisImage g l})) fun l => ζ (hyp g l) where
+  isOpposite l := h.isOpposite_of_isCompl (.inl (Submodule.fg_span_singleton _)) (.inr (cofinite_hyp g l)) (isCompl_span_hyp g l)
+  cancelsOnSteps l l' := by
     have k := fun {N} => h.cancels_of_le_either (N := N) (Submodule.fg_span_singleton _) (cofinite_hyp g l) (isCompl_span_hyp g l)
     have k' := fun {N} => h.cancels_of_ge_either (N := N) (Submodule.fg_span_singleton _) (cofinite_hyp g l) (isCompl_span_hyp g l)
     rcases eq_or_ne l l' with rfl | ne
@@ -68,11 +68,11 @@ namespace IsGaussianEmbedding
 variable (h : IsGaussianEmbedding m κ ζ)
 include h
 
-theorem matched_zeta (hN : isTame N) : MatchedGenerated (ζ N) :=
-  let ⟨g, hg⟩ := hN.exists_splitting_of_ker_le_range
+theorem isCenteredGaussian_zeta (hN : isTame N) : IsCenteredGaussian (ζ N) :=
+  let ⟨g, hg⟩ := hN.exists_split
   h.normal g _ (.gen ⟨N, hg, rfl⟩)
 
-theorem pairSub (hN : isTame N) (h0 : ζ N ≠ 0) (a : ℝ) : (ζ N).extendedGroupLaw {a} = 0 := (h.matched_zeta hN).pairSub h0 a
+theorem marginalMeasure_singleton_eq_zero (hN : isTame N) (h0 : ζ N ≠ 0) (a : ℝ) : (ζ N).marginalMeasure {a} = 0 := (h.isCenteredGaussian_zeta hN).marginalMeasure_singleton_eq_zero h0 a
 end IsGaussianEmbedding
 
 end AuxiliaryTheory.CoordinateModels

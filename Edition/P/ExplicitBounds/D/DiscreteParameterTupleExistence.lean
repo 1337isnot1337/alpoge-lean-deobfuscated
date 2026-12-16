@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a discrete parameter tuple satisfying approximation and weighted sum bounds by
-controlling rounding errors and discarding terms with small weights or zero exponents.
+At scale N = DiscreteGridParameters.sz k, round τ and γ up and drop terms with g = 0 or
+weight below 1/N. The resulting tuple satisfies tupleApproximates and tupleSumBounds.
 -/
 
 import P.ExplicitBounds.D.DiscreteRuleProofObligations
@@ -9,11 +9,11 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithBounds.DiscreteRules
 
-variable [Size2]
+variable [DiscreteGridParameters]
 
 
-private theorem hundred_mul_cube_le_size (k : ℕ) : 100 * k ^ 3 ≤ Size2.sz k :=
-    by have := Size2.hundred_le_lam k; omega
+private theorem hundred_mul_cube_le_size (k : ℕ) : 100 * k ^ 3 ≤ DiscreteGridParameters.sz k :=
+    by have := DiscreteGridParameters.cubic_le_sz k; omega
 
 private theorem stageCoefficient_ratio_bounds (k s j : ℕ) (hk : 1 ≤ k) (hj1 : 1 ≤ j) (hjs : j ≤ s) :
     0 < PrimeDefectBounds.stageScale k s j ∧ 0 ≤ PrimeDefectBounds.stageScale k s (j - 1) ∧ PrimeDefectBounds.stageScale k s (j
@@ -54,15 +54,15 @@ private theorem stageCoefficient_ratio_bounds (k s j : ℕ) (hk : 1 ≤ k) (hj1 
         rw [this]; unfold PrimeDefectBounds.stageScale; simp
       rw [h0]
       exact ⟨le_refl 0, mul_nonneg hcpos.le hr0.le⟩
-  have hMarginLe : PrimeDefectBounds.baseMargin k s = PrimeDefectBounds.stageScale k s 1 * (1 / (12 * (k : ℝ) ^ 4)) / 20 :=
+  have hBaseMarginEq : PrimeDefectBounds.baseMargin k s = PrimeDefectBounds.stageScale k s 1 * (1 / (12 * (k : ℝ) ^ 4)) / 20 :=
       by
     unfold PrimeDefectBounds.baseMargin; rw [← hr]; ring
   have hCoeffOneLe : PrimeDefectBounds.stageScale k s 1 ≤ PrimeDefectBounds.stageScale k s j := by
     rw [hc1, hcj]
     exact mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hr0.le hr1 (by omega)) hq.le
   refine ⟨hcpos, hPrevCoeffBounds.1, hPrevCoeffBounds.2, ?_, ?_⟩
-  · rw [hMarginLe]; exact div_nonneg (mul_nonneg hCoeffOnePos.le hr0.le) (by norm_num)
-  · rw [hMarginLe]
+  · rw [hBaseMarginEq]; exact div_nonneg (mul_nonneg hCoeffOnePos.le hr0.le) (by norm_num)
+  · rw [hBaseMarginEq]
     have := mul_le_mul_of_nonneg_right hCoeffOneLe hr0.le
     linarith
 
@@ -180,13 +180,13 @@ private theorem truncated_weighted_sum_lower {φ : Type} [Fintype φ] (A : Finse
   linarith
 
 theorem parameter_tuple_existence : parameterTupleExistence := by
-  intro ι φ _ _ s k _hι hφ hk _hs g τ γ hg2 hτ hj
+  intro ι φ _ _ s k _hι hφ hk _hs g τ γ weight hτ hj
   have hK : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hK0 : (0 : ℝ) < k := by linarith
   have hOneLeCube : (1 : ℝ) ≤ (k : ℝ) ^ 3 := one_le_pow₀ hK
   have hK2 : (1 : ℝ) ≤ (k : ℝ) ^ 2 := one_le_pow₀ hK
-  have hR : 100 * (k : ℝ) ^ 3 ≤ (Size2.sz k : ℝ) := by exact_mod_cast hundred_mul_cube_le_size k
-  have hSizePos2 : (0 : ℝ) < Size2.sz k := by linarith
+  have hR : 100 * (k : ℝ) ^ 3 ≤ (DiscreteGridParameters.sz k : ℝ) := by exact_mod_cast hundred_mul_cube_le_size k
+  have hSizePos2 : (0 : ℝ) < DiscreteGridParameters.sz k := by linarith
   have hCardPhiLeK : (Fintype.card φ : ℝ) ≤ k := by exact_mod_cast hφ
   have heC : PrimeDefectBounds.errorScale k = 1 / (12 * (k : ℝ) ^ 2) := rfl
   have he0 : 0 ≤ PrimeDefectBounds.errorScale k := by rw [heC]; positivity
@@ -194,10 +194,10 @@ theorem parameter_tuple_existence : parameterTupleExistence := by
     rw [heC]; apply one_div_le_one_div_of_le (by norm_num); nlinarith
   have hEpsDivKLeTwelfth : PrimeDefectBounds.errorScale k / k ≤ 1 / 12 := le_trans (div_le_self he0 hK) hEpsLeTwelfth
   have hEpsDivKNonneg : 0 ≤ PrimeDefectBounds.errorScale k / k := div_nonneg he0 hK0.le
-  have hWeightedGBound : ∀ j, j < s → ∑ f, (g j f : ℝ) * hg2 j f ≤ (k : ℝ) ^ 2 / 4 := by
+  have hWeightedGBound : ∀ j, j < s → ∑ f, (g j f : ℝ) * weight j f ≤ (k : ℝ) ^ 2 / 4 := by
     intro j hj'
     have h := hj j hj'
-    calc ∑ f, (g j f : ℝ) * hg2 j f ≤ ∑ _f : φ, (k : ℝ) * (1 / 4) :=
+    calc ∑ f, (g j f : ℝ) * weight j f ≤ ∑ _f : φ, (k : ℝ) * (1 / 4) :=
           Finset.sum_le_sum (fun f _ => mul_le_mul (by exact_mod_cast (h.1 f).1) (h.1 f).2.2
             (h.1 f).2.1 hK0.le)
       _ = (Fintype.card φ : ℝ) * ((k : ℝ) * (1 / 4)) := by
@@ -210,37 +210,37 @@ theorem parameter_tuple_existence : parameterTupleExistence := by
     have h2 := hWeightedGBound j hj'
     have h3 : 0 ≤ 1 / (k : ℝ) := by positivity
     linarith
-  have hCeilLtSize : ∀ l, ⌈(τ l + PrimeDefectBounds.errorScale k / k) * (Size2.sz k : ℝ)⌉₊ < Size2.sz k := by
+  have hCeilLtSize : ∀ l, ⌈(τ l + PrimeDefectBounds.errorScale k / k) * (DiscreteGridParameters.sz k : ℝ)⌉₊ < DiscreteGridParameters.sz k := by
     intro l
-    have hy0 : 0 ≤ (τ l + PrimeDefectBounds.errorScale k / k) * (Size2.sz k : ℝ) := mul_nonneg
+    have hy0 : 0 ≤ (τ l + PrimeDefectBounds.errorScale k / k) * (DiscreteGridParameters.sz k : ℝ) := mul_nonneg
         (by linarith [(hτ l).1]) hSizePos2.le
     have h1 := Nat.ceil_lt_add_one hy0
-    have h2 : (τ l + PrimeDefectBounds.errorScale k / k) * (Size2.sz k : ℝ) ≤ (1 / 4 + 1 / 12) * (Size2.sz k :
+    have h2 : (τ l + PrimeDefectBounds.errorScale k / k) * (DiscreteGridParameters.sz k : ℝ) ≤ (1 / 4 + 1 / 12) * (DiscreteGridParameters.sz k :
         ℝ) :=
       mul_le_mul_of_nonneg_right (by linarith [(hτ l).2]) hSizePos2.le
-    have h3 : (⌈(τ l + PrimeDefectBounds.errorScale k / k) * (Size2.sz k : ℝ)⌉₊ : ℝ) < Size2.sz k :=
+    have h3 : (⌈(τ l + PrimeDefectBounds.errorScale k / k) * (DiscreteGridParameters.sz k : ℝ)⌉₊ : ℝ) < DiscreteGridParameters.sz k :=
         by linarith
     exact_mod_cast h3
-  have hgq : ∀ i : Fin s, ⌈(γ i + 2 * PrimeDefectBounds.errorScale k) * (Size2.sz k : ℝ)⌉₊ ≤ k * k * Size2.sz
+  have hgq : ∀ i : Fin s, ⌈(γ i + 2 * PrimeDefectBounds.errorScale k) * (DiscreteGridParameters.sz k : ℝ)⌉₊ ≤ k * k * DiscreteGridParameters.sz
       k := by
     intro i
     have hGammaUpper := hGammaBound i i.isLt
     have hGamma := (hj i i.isLt).2.1
-    have hy0 : 0 ≤ (γ i + 2 * PrimeDefectBounds.errorScale k) * (Size2.sz k : ℝ) := mul_nonneg
+    have hy0 : 0 ≤ (γ i + 2 * PrimeDefectBounds.errorScale k) * (DiscreteGridParameters.sz k : ℝ) := mul_nonneg
         (by linarith) hSizePos2.le
     have h1 := Nat.ceil_lt_add_one hy0
-    have h2 : (γ i + 2 * PrimeDefectBounds.errorScale k) * (Size2.sz k : ℝ) ≤ ((k : ℝ) ^ 2 / 4 + 1 / 6) *
-        (Size2.sz k : ℝ) :=
+    have h2 : (γ i + 2 * PrimeDefectBounds.errorScale k) * (DiscreteGridParameters.sz k : ℝ) ≤ ((k : ℝ) ^ 2 / 4 + 1 / 6) *
+        (DiscreteGridParameters.sz k : ℝ) :=
       mul_le_mul_of_nonneg_right (by linarith) hSizePos2.le
-    have h4 : (Size2.sz k : ℝ) ≤ (k : ℝ) ^ 2 * (Size2.sz k : ℝ) := le_mul_of_one_le_left hSizePos2.le hK2
-    have h3 : (⌈(γ i + 2 * PrimeDefectBounds.errorScale k) * (Size2.sz k : ℝ)⌉₊ : ℝ) ≤ ((k * k * Size2.sz k :
+    have h4 : (DiscreteGridParameters.sz k : ℝ) ≤ (k : ℝ) ^ 2 * (DiscreteGridParameters.sz k : ℝ) := le_mul_of_one_le_left hSizePos2.le hK2
+    have h3 : (⌈(γ i + 2 * PrimeDefectBounds.errorScale k) * (DiscreteGridParameters.sz k : ℝ)⌉₊ : ℝ) ≤ ((k * k * DiscreteGridParameters.sz k :
         ℕ) : ℝ) := by
       push_cast; nlinarith
     exact_mod_cast h3
-  refine ⟨(fun l => ⟨⌈(τ l + PrimeDefectBounds.errorScale k / k) * (Size2.sz k : ℝ)⌉₊, hCeilLtSize l⟩,
-      fun i => ⟨⌈(γ i + 2 * PrimeDefectBounds.errorScale k) * (Size2.sz k : ℝ)⌉₊, Nat.lt_succ_of_le (hgq i)⟩,
+  refine ⟨(fun l => ⟨⌈(τ l + PrimeDefectBounds.errorScale k / k) * (DiscreteGridParameters.sz k : ℝ)⌉₊, hCeilLtSize l⟩,
+      fun i => ⟨⌈(γ i + 2 * PrimeDefectBounds.errorScale k) * (DiscreteGridParameters.sz k : ℝ)⌉₊, Nat.lt_succ_of_le (hgq i)⟩,
       fun i f => ⟨g i f, Nat.lt_succ_of_le ((hj i i.isLt).1 f).1⟩,
-      fun i f => decide (1 ≤ g i f ∧ 1 / (Size2.sz k : ℝ) ≤ hg2 i f)), ?_, ?_, ?_⟩
+      fun i f => decide (1 ≤ g i f ∧ 1 / (DiscreteGridParameters.sz k : ℝ) ≤ weight i f)), ?_, ?_, ?_⟩
 
   · unfold tupleApproximates
     refine ⟨?_, ?_, ?_⟩
@@ -249,15 +249,15 @@ theorem parameter_tuple_existence : parameterTupleExistence := by
       simp only [decide_eq_true_eq] at h
       exact ⟨rfl, h.1⟩
     · intro l
-      have hy0 : 0 ≤ (τ l + PrimeDefectBounds.errorScale k / k) * (Size2.sz k : ℝ) := mul_nonneg
+      have hy0 : 0 ≤ (τ l + PrimeDefectBounds.errorScale k / k) * (DiscreteGridParameters.sz k : ℝ) := mul_nonneg
           (by linarith [(hτ l).1]) hSizePos2.le
       have h1 := Nat.ceil_lt_add_one hy0
-      have h0 := Nat.le_ceil ((τ l + PrimeDefectBounds.errorScale k / k) * (Size2.sz k : ℝ))
-      have h3 : (τ l + PrimeDefectBounds.errorScale k / k + 3 / (Size2.sz k : ℝ)) * (Size2.sz k : ℝ) = (τ l +
+      have h0 := Nat.le_ceil ((τ l + PrimeDefectBounds.errorScale k / k) * (DiscreteGridParameters.sz k : ℝ))
+      have h3 : (τ l + PrimeDefectBounds.errorScale k / k + 3 / (DiscreteGridParameters.sz k : ℝ)) * (DiscreteGridParameters.sz k : ℝ) = (τ l +
           PrimeDefectBounds.errorScale k / k) *
-          (Size2.sz k : ℝ) + 3 := by
+          (DiscreteGridParameters.sz k : ℝ) + 3 := by
         rw [add_mul, div_mul_cancel₀ (3 : ℝ) hSizePos2.ne']
-      unfold tupleWeight2
+      unfold tupleCoordWeight
       dsimp only
       push_cast
       constructor
@@ -278,7 +278,7 @@ theorem parameter_tuple_existence : parameterTupleExistence := by
       unfold PrimeDefectBounds.stageWeightThreshold PrimeDefectBounds.weightGain PrimeDefectBounds.rawWeightGain tupleGamma
       dsimp only
       have hi := hj i i.isLt
-      obtain ⟨hcpos, hCoeffBound16, hCoeffAux2, hRatioBound9, hParamBound⟩ := stageCoefficient_ratio_bounds k s (↑i +
+      obtain ⟨hcpos, hPrevScaleNonneg, hPrevScaleLe, hBaseMarginNonneg, hBaseMarginLe⟩ := stageCoefficient_ratio_bounds k s (↑i +
           1) hk (by omega) (by omega)
       have h12 : 12 * (k : ℝ) ^ 4 * (1 / (12 * (k : ℝ) ^ 4)) = 1 :=
         mul_one_div_cancel (mul_pos (by norm_num) (pow_pos hK0 4)).ne'
@@ -293,23 +293,23 @@ theorem parameter_tuple_existence : parameterTupleExistence := by
       have hMuLe2 : PrimeDefectBounds.stageMargin k s (↑i + 1) ≤ (1 + 2 * (k : ℝ)) * PrimeDefectBounds.baseMargin k s := by
         unfold PrimeDefectBounds.stageMargin
         have : ((s - (↑i + 1) : ℕ) : ℝ) ≤ k := by exact_mod_cast (by omega : s - (↑i + 1) ≤ k)
-        exact mul_le_mul_of_nonneg_right (by linarith) hRatioBound9
-      have hRoundedGammaLe : (⌈(γ ↑i + 2 * PrimeDefectBounds.errorScale k) * (Size2.sz k : ℝ)⌉₊ : ℝ) / (Size2.sz k : ℝ) ≤
-          γ ↑i + 2 * PrimeDefectBounds.errorScale k + 1 / (Size2.sz k : ℝ) := by
-        have h5 : (γ ↑i + 2 * PrimeDefectBounds.errorScale k + 1 / (Size2.sz k : ℝ)) * (Size2.sz k : ℝ) =
-            (γ ↑i + 2 * PrimeDefectBounds.errorScale k) * (Size2.sz k : ℝ) + 1 := by
+        exact mul_le_mul_of_nonneg_right (by linarith) hBaseMarginNonneg
+      have hRoundedGammaLe : (⌈(γ ↑i + 2 * PrimeDefectBounds.errorScale k) * (DiscreteGridParameters.sz k : ℝ)⌉₊ : ℝ) / (DiscreteGridParameters.sz k : ℝ) ≤
+          γ ↑i + 2 * PrimeDefectBounds.errorScale k + 1 / (DiscreteGridParameters.sz k : ℝ) := by
+        have h5 : (γ ↑i + 2 * PrimeDefectBounds.errorScale k + 1 / (DiscreteGridParameters.sz k : ℝ)) * (DiscreteGridParameters.sz k : ℝ) =
+            (γ ↑i + 2 * PrimeDefectBounds.errorScale k) * (DiscreteGridParameters.sz k : ℝ) + 1 := by
           linear_combination one_div_mul_cancel hSizePos2.ne'
         rw [div_le_iff₀ hSizePos2, h5]
         exact (Nat.ceil_lt_add_one (mul_nonneg (by linarith [hi.2.1]) hSizePos2.le)).le
-      refine rounded_threshold_le_sum (k : ℝ) (Size2.sz k : ℝ) (PrimeDefectBounds.stageScale k s (↑i + 1) * (1 / (12 * (k : ℝ)
+      refine rounded_threshold_le_sum (k : ℝ) (DiscreteGridParameters.sz k : ℝ) (PrimeDefectBounds.stageScale k s (↑i + 1) * (1 / (12 * (k : ℝ)
           ^ 4))) _ _
         (PrimeDefectBounds.stageScale k s (↑i + 1 - 1)) _ _ (γ ↑i) _ _ hK hR hw
         (by linear_combination (-PrimeDefectBounds.stageScale k s (↑i + 1)) *
-            h12) heC hCoeffBound16 hCoeffAux2 hRatioBound9 hParamBound hMuLe2 hi.2.1
+            h12) heC hPrevScaleNonneg hPrevScaleLe hBaseMarginNonneg hBaseMarginLe hMuLe2 hi.2.1
         (hGammaBound i i.isLt) hRoundedGammaLe ?_
-      refine truncated_weighted_sum_lower _ (k : ℝ) (Size2.sz k : ℝ) _ (PrimeDefectBounds.baseMargin k s) (γ ↑i)
+      refine truncated_weighted_sum_lower _ (k : ℝ) (DiscreteGridParameters.sz k : ℝ) _ (PrimeDefectBounds.baseMargin k s) (γ ↑i)
           (fun f => g ↑i f)
-        (fun f => hg2 ↑i f) hK0.le hSizePos2 (by linarith) hRatioBound9 hCardPhiLeK (fun f => ⟨(hi.1 f).2.1, (hi.1 f).2.2⟩)
+        (fun f => weight ↑i f) hK0.le hSizePos2 (by linarith) hBaseMarginNonneg hCardPhiLeK (fun f => ⟨(hi.1 f).2.1, (hi.1 f).2.2⟩)
         (fun f => by exact_mod_cast (hi.1 f).1) (fun f hf => ?_) hi.2.2
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, decide_eq_true_eq, not_and,
         not_le] at hf
@@ -320,13 +320,13 @@ theorem parameter_tuple_existence : parameterTupleExistence := by
       unfold PrimeDefectBounds.weightGain PrimeDefectBounds.rawWeightGain
       dsimp only
       have hi := hj i i.isLt
-      obtain ⟨hcpos, hCoeffBound16, -, hRatioBound9, -⟩ := stageCoefficient_ratio_bounds k s (↑i + 1) hk (by omega) (by omega)
+      obtain ⟨hcpos, hPrevScaleNonneg, -, hBaseMarginNonneg, -⟩ := stageCoefficient_ratio_bounds k s (↑i + 1) hk (by omega) (by omega)
       have hb : PrimeDefectBounds.stageScale k s (↑i + 1) - 2 * PrimeDefectBounds.stageScale k s (↑i + 1 - 1) - 4 *
           PrimeDefectBounds.baseMargin k s ≤ PrimeDefectBounds.stageScale k s (↑i + 1) :=
           by linarith
       exact truncated_weighted_sum_upper _ (k : ℝ) (PrimeDefectBounds.stageScale k s (↑i + 1)) _ (PrimeDefectBounds.baseMargin k s)
           (fun f => g ↑i f)
-        (fun f => hg2 ↑i f) hK0.le hcpos.le hb hRatioBound9 hCardPhiLeK
+        (fun f => weight ↑i f) hK0.le hcpos.le hb hBaseMarginNonneg hCardPhiLeK
         (fun f => ⟨(hi.1 f).2.1, (hi.1 f).2.2⟩) (fun f => by exact_mod_cast (hi.1 f).1)
   · intro i f
     simp only [decide_eq_true_eq]

@@ -170,7 +170,7 @@ theorem exists_right_inverse [NoZeroDivisors A] [CharZero A] : ∃ X : Matrix (F
 end
 end
 
-open K (levelPowerOperator smallCols Place2 polyQbar IsBoundedDefinable hasGraphSizeBound BoundedGraphInput hcLe3 scaleOfGrowthBound Sc predicate_bound_at_level o097893)
+open K (levelPowerOperator smallCols Place2 polyQbar IsBoundedDefinable hasGraphSizeBound BoundedGraphInput hcLe3 scaleOfGrowthBound Sc predicate_bound_at_level le_affineLineGrading_of_le)
 open MatrixGroup (AuxiliaryBounds TorsionExponents Is AlgNumbers)
 open M (hCrossIntegral FrobeniusNorm GeneralPosition2 SubFamily IsBoundedIntegral)
 structure PointCountHypotheses (F : ℕ → ℕ) : Prop where
@@ -340,7 +340,7 @@ variable {F : ℕ → ℕ} (H : PointCountHypotheses F) {T : AuxiliaryBounds} {m
 theorem coordinate_count_fun_le (h : Fintype.card κ ≤ R) : lexKey ℂ (κ → ℂ) ≤ R := ((Fintype.card_prod κ Unit).trans (mul_one _)).trans_le h
 theorem level_power_operator_of_le (b : ContainsSpecialLinear2 R) {k : ℕ} (h : k ≤ R) (i : ℕ) : levelPowerOperator (hcLe3 ((scaleOfGrowthBound H.g b).exists_model_with_given_periods i)) k 0 := ⟨h.trans ((scaleOfGrowthBound H.g b).up (Nat.zero_le i))⟩
 theorem quintic_arith_bound (b : ContainsSpecialLinear2 R) (k i : ℕ) {j : ℕ} [levelPowerOperator (hcLe3 ((scaleOfGrowthBound H.g b).exists_model_with_given_periods 0)) k j] (l : j ≤ 9 := by decide) :
-    levelPowerOperator (hcLe3 ((scaleOfGrowthBound H.g b).exists_model_with_given_periods (i + 1))) k 0 := ⟨((o097893 (hcLe3 ((scaleOfGrowthBound H.g b).exists_model_with_given_periods 0)) k 9 l).trans (H.g.le R)).trans ((scaleOfGrowthBound H.g b).up (Nat.le_add_left 1 i))⟩
+    levelPowerOperator (hcLe3 ((scaleOfGrowthBound H.g b).exists_model_with_given_periods (i + 1))) k 0 := ⟨((le_affineLineGrading_of_le (hcLe3 ((scaleOfGrowthBound H.g b).exists_model_with_given_periods 0)) k 9 l).trans (H.g.le R)).trans ((scaleOfGrowthBound H.g b).up (Nat.le_add_left 1 i))⟩
 theorem val_sum_algebraic_mul {B : Subgroup T.G} (c : κ → AlgNumbers) {f : κ → T.F} {v : κ → ℂ} (h : ∀ i, Val B x (f i) (v i)) :
     Val B x (∑ i, algebraicConstants T (c i) * f i) ((fun i => (c i : ℂ)) ⬝ᵥ v) := val_sum12 _ fun i => val_mul53 (val_algebraic_constant _) (h i)
 include H in
@@ -377,7 +377,7 @@ theorem spec (h0 : FrobeniusNorm m R) (gp : FrameworkConditions ξ ε) (hx : a.S
   rw [← funext fun μ => val_unique (gp.2 _) ((hValTransfer2 _ _ _).2 (P.val_bot4 (v1 _ (supported_on_smul a gp.1 hx g) μ)))] at hStepAlt
   generalize modularAction R (T.k * (T.n + 1) + 2) (a.I 0) p = mv at *
   obtain ⟨S, hSSpec, hSAux, firstCost⟩ := H.existsDigitVector T m _ (frobenius_norm_mono h0 (u0 7)) ξ ε gp _ (Sum.elim (fun o : PolynomialAction n × _ => applyOperator π a.d o.1 (φ o.2)) k)
-    (((o097893 (hcLe3 ((scaleOfGrowthBound H.g b).exists_model_with_given_periods (0 + 1))) _ 9).trans (growth_bound_le_scale_add_four H b 1 9)).trans (scaleOfGrowthBound H.g b).up) (algebraic_over_coords_pi.2 (by
+    (((le_affineLineGrading_of_le (hcLe3 ((scaleOfGrowthBound H.g b).exists_model_with_given_periods (0 + 1))) _ 9).trans (growth_bound_le_scale_add_four H b 1 9)).trans (scaleOfGrowthBound H.g b).up) (algebraic_over_coords_pi.2 (by
       rintro (⟨(_ | _) | i, μ⟩ | i)
       exacts [algebraic_over_coords_mono (algebraic_over_coords_pi.1 hStepR μ) (scaleOfGrowthBound H.g b).up, algebraic_over_coords_mono (algebraic_over_coords_pi.1 hStepAlt μ) (scaleOfGrowthBound H.g b).up, algebraic_over_coords_mono (H.gatherAt T m _ (frobenius_norm_mono h0 (u0 _)) ξ ε gp n a i _ hSupported
         (algebraic_over_coords_pi.1 hStepR μ)) ((scaleOfGrowthBound H.g b).succ_of_scale_by_q 6).ge, algebraic_over_coords_mono (algebraic_over_coords_pi.1 rk i) (u0 _)]))

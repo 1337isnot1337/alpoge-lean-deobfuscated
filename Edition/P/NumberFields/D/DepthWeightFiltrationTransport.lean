@@ -9,7 +9,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 namespace DepthWitnessOfIdentityFrame
 
@@ -53,7 +53,7 @@ theorem row_shear_one_mul {A σ : Type} [Fintype σ] [DecidableEq σ] (w : Matri
   simp [rowShear, inverseBasisMatrix, Matrix.mul_apply, add_mul, Finset.sum_add_distrib, Matrix.one_apply, ite_mul]
 
 theorem projective_map_of_unit_dim_condition {K : Type} [Field K] [Infinite K] {Λ : LocalModels.FrobeniusData K} {M N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel)
-    (hφ : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit A) = FiniteRankModel.size2 A) (c : LocalModels.ProjectiveFiltration Λ M) :
+    (hφ : ∀ A : M.Sub Unit, FiniteRankModel.relativeDimension (M := N) (φ.app Unit A) = FiniteRankModel.relativeDimension A) (c : LocalModels.ProjectiveFiltration Λ M) :
     (c.hom φ hφ).extendedDegree ≤ c.extendedDegree :=
   MeasureTheory.lintegral_mono fun a => LocalModels.ApproximableFamily.degree_hom_le φ hφ (c.step a)
 
@@ -61,7 +61,7 @@ def extendByZeroAtInfinity {X : Type} [Zero X] (y : PrimeCoordinates.PrimeFieldC
 
 theorem reduction_dist_sq_le_step_error_sum {M : FiniteRankModel.{0} (PrimeCoordinates.PrimeFieldClosure p)} (T : Finset (PrimeCoordinates.PrimeFieldClosure p)) (hT : T.Nonempty)
     (y : PrimeCoordinates.PrimeFieldClosure p → M.F) {r δ D : ℝ} (hr : 0 ≤ r) (hy : ∀ t ∈ T, norm2 (y t) = r)
-    {c : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.iterateFrobenius2 (PrimeCoordinates.PrimeFieldClosure p) p) M} (hc : c.HasFiniteDegree2) (third_joint_of_generation_and_bounds : c.degree4 ≤ D) (hn : norm2 c = r)
+    {c : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.ofCharP (PrimeCoordinates.PrimeFieldClosure p) p) M} (hc : c.HasFiniteDegree2) (third_joint_of_generation_and_bounds : c.degree4 ≤ D) (hn : norm2 c = r)
     (hcon : ∀ t ∈ T, r ^ 2 - δ ≤ LocalModels.ProjectiveFiltration.localPairing (t : OnePoint (PrimeCoordinates.PrimeFieldClosure p)) (y t) c) :
     dist c (((T.card : ℝ≥0)⁻¹) • PrimeCoordinates.projectiveLimit p (T.map ⟨((↑) : PrimeCoordinates.PrimeFieldClosure p → OnePoint (PrimeCoordinates.PrimeFieldClosure p)),
       OnePoint.coe_injective⟩) (extendByZeroAtInfinity y)) ^ 2 ≤ 2 * δ + 2 * D / T.card := by
@@ -69,7 +69,7 @@ theorem reduction_dist_sq_le_step_error_sum {M : FiniteRankModel.{0} (PrimeCoord
   set h := PrimeCoordinates.projectiveLimit p N (extendByZeroAtInfinity y)
   have H := PrimeCoordinates.projective_limit_condition p N (extendByZeroAtInfinity y)
   have hm : (0 : ℝ) < T.card := by exact_mod_cast hT.card_pos
-  have hsum : ∀ ξ : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.iterateFrobenius2 (PrimeCoordinates.PrimeFieldClosure p) p) M,
+  have hsum : ∀ ξ : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.ofCharP (PrimeCoordinates.PrimeFieldClosure p) p) M,
       LocalModels.ProjectiveFiltration.filtrationScore N (extendByZeroAtInfinity y) ξ = ∑ t ∈ T, LocalModels.ProjectiveFiltration.localPairing (t : OnePoint (PrimeCoordinates.PrimeFieldClosure p)) (y t) ξ - ξ.degree4 := fun ξ => by
     simp only [LocalModels.ProjectiveFiltration.filtrationScore, N, Finset.sum_map]
     rfl
@@ -154,8 +154,8 @@ theorem exists_eventually_reindex_sequence (lim : FiltrationApproximationLaws) (
     {A σ : Type} [Fintype A] [DecidableEq A] [Fintype σ] [DecidableEq σ] (Z : A → SampleDomain → ZMod (p ^ n))
     (w : Matrix σ A (ResidueClosureWittVectors p)) {α γ : σ} (j : Fin n) (hαγ : α ≠ γ) (hDataZ : Uniform2 (fun ω α => Z α ω)) (hw : IsFrame2 w)
     (T : Finset (PrimeCoordinates.PrimeFieldClosure p)) {ε : ℝ} (hε : 0 < ε) :
-    ∃ c : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.iterateFrobenius2 (PrimeCoordinates.PrimeFieldClosure p) p) W.M, c.HasFiniteDegree2 ∧
-      c.degree4 ≤ mass2 n κ (fun i => adjacentPairWeights α γ j (α, i)) - mass2 n κ (fun i => adjacentPairWeights α γ j (γ, i)) ∧
+    ∃ c : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.ofCharP (PrimeCoordinates.PrimeFieldClosure p) p) W.M, c.HasFiniteDegree2 ∧
+      c.degree4 ≤ weightedLevelMass n κ (fun i => adjacentPairWeights α γ j (α, i)) - weightedLevelMass n κ (fun i => adjacentPairWeights α γ j (γ, i)) ∧
       norm2 c = norm2 (ξ Z w (adjacentPairWeights α γ j)) ∧ ∀ t ∈ T,
         dist (c.eval2 t) (ξ Z (rowShear α γ (WittVector.teichmuller p t) w) (adjacentPairWeights α γ j)) ≤ ε ∧
         norm2 (ξ Z w (adjacentPairWeights α γ j)) ^ 2 ≤ c.localPairing t (c.eval2 t) := by
@@ -175,10 +175,10 @@ theorem exists_eventually_reindex_sequence (lim : FiltrationApproximationLaws) (
     fun t ht => ⟨?_, ?_⟩⟩
   · obtain ⟨t₀, ht₀⟩ := Infinite.exists_notMem_finset B
     have iso : ∀ x : W.M.F, norm2 (FiniteRankModel.mapFiltration Φ (hΦ Unit) x) = norm2 x := fun x => by
-      have d := (FiniteRankModel.isometry_isoTransfer Φ (hΦ Unit)).dist_eq x 0
-      rw [FiniteRankModel.isoTransfer_zero] at d
+      have d := (FiniteRankModel.mapFiltration_isometry Φ (hΦ Unit)).dist_eq x 0
+      rw [FiniteRankModel.mapFiltration_zero] at d
       exact d
-    rw [← LocalModels.ProjectiveFiltration.normFromZero_genericFiber _ (t₀ : OnePoint (PrimeCoordinates.PrimeFieldClosure p)), LocalModels.ProjectiveFiltration.generic_fiber_hom, iso, (hFiberOutsideB t₀ ht₀).1]
+    rw [← LocalModels.ProjectiveFiltration.norm_eval _ (t₀ : OnePoint (PrimeCoordinates.PrimeFieldClosure p)), LocalModels.ProjectiveFiltration.generic_fiber_hom, iso, (hFiberOutsideB t₀ ht₀).1]
     exact norm_eq2 hR E Z _ w _ hE hDataZ (isFrame_row_shear hαγ _ is_frame_one5) hw
   · have d := dist_le_sqrt_of_rel_le lim hε.le (h ⟨t, ht⟩)
     rw [LocalModels.ProjectiveFiltration.generic_fiber_hom, (hFiberOutsideB t (Finset.disjoint_right.1 hB ht)).1]
@@ -198,10 +198,10 @@ theorem exists_analytic_tangent_curve (lim : FiltrationApproximationLaws) (hLim3
     (hDataZ : Uniform2 (fun ω α => Z α ω)) (hw : IsFrame2 w) : ∃ c, GenericFiberPairingData ξ κ Z w α γ (adjacentPairWeights α γ j) F c := by
   have := countable_residueClosure (p := p)
   have : Denumerable (PrimeCoordinates.PrimeFieldClosure p) := (nonempty_denumerable _).some
-  have := Filtration2.importedComplete (L := LocalModels.ApproximableFamily (LocalModels.FrobeniusData.iterateFrobenius2 (PrimeCoordinates.PrimeFieldClosure p) p) W.M)
+  have := Filtration2.filtration_completeSpace (L := LocalModels.ApproximableFamily (LocalModels.FrobeniusData.ofCharP (PrimeCoordinates.PrimeFieldClosure p) p) W.M)
   set q : ℕ ≃ PrimeCoordinates.PrimeFieldClosure p := (Denumerable.eqv (PrimeCoordinates.PrimeFieldClosure p)).symm
   set e := adjacentPairWeights α γ j
-  set D := mass2 n κ (fun i => e (α, i)) - mass2 n κ (fun i => e (γ, i))
+  set D := weightedLevelMass n κ (fun i => e (α, i)) - weightedLevelMass n κ (fun i => e (γ, i))
   set r := norm2 (ξ Z w e)
   set z : PrimeCoordinates.PrimeFieldClosure p → W.M.F := fun t => ξ Z (rowShear α γ (WittVector.teichmuller p t) w) e
   set T : ℕ → Finset (PrimeCoordinates.PrimeFieldClosure p) := fun k => (Finset.range (k + 1)).map q.toEmbedding
@@ -248,7 +248,7 @@ theorem exists_analytic_tangent_curve (lim : FiltrationApproximationLaws) (hLim3
   have hLimitFinite : c'.HasFiniteDegree2 := ne_top_of_le_ne_top ENNReal.ofReal_ne_top Dg
   have hDistTendstoZero := tendsto_iff_dist_tendsto_zero.1 lim'
   have hFiberTendsto : ∀ s : OnePoint (PrimeCoordinates.PrimeFieldClosure p), Tendsto (fun k => (c k).eval2 s) atTop (𝓝 (c'.eval2 s)) := fun s =>
-    tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg) (fun k => LocalModels.ProjectiveFiltration.dist_genericFiber_le _ _ s) hDistTendstoZero)
+    tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg) (fun k => LocalModels.ProjectiveFiltration.dist_eval_le _ _ s) hDistTendstoZero)
   have hCoordEq : ∀ t : PrimeCoordinates.PrimeFieldClosure p, c'.eval2 t = z t := fun t => by
     refine dist_le_zero.1 (le_of_tendsto_of_tendsto ((hFiberTendsto t).dist tendsto_const_nhds) (tendsto_const_div_nat_add_one 1)
       (eventually_atTop.2 ⟨q.symm t, fun k hk => (controlled_approx_of_same_point k t (hMemOfIndexLe t k hk)).1⟩))

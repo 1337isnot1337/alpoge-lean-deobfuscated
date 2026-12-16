@@ -14,7 +14,7 @@ public import P.Auxiliary.M.ModularEquidistributionTools
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 namespace GrowthScale
 open ModularEquidistribution
@@ -237,4 +237,4 @@ theorem UniformPrimePowerResidues.shearMatrix [DecidableEq σ] {Z : σ → Integ
 
 end GrowthScale
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

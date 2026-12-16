@@ -119,7 +119,7 @@ def hasPrimeCombinationLifts {A : ArithmeticModel} (d : DegreeTheory A)
           (badLocus.card : ℝ) ≤ t⁻¹ ^ 5 *
             ((Finset.Icc ⌈J ^ C₀⌉₊ ⌊2 * J ^ C₀⌋₊).filter Nat.Prime).card ∧
           ∀ (p : Nat.Primes) h h', p.1 ∉ badLocus → ∀ (E : SampleDomain → ZMod ((p : ℕ) ^ n)) (I : Finset CoordSlot), Uniform2 E →
-            CoordIndex.On2 (Setoid.ker E) I → CoordIndex.On2 (Setoid.ker L) I →
+            ConfigPartition.DependsOnlyOn (Setoid.ker E) I → ConfigPartition.DependsOnlyOn (Setoid.ker L) I →
             finiteProb I (fun ω => E ω ≠ L ω) ≤ J⁻¹ ^ 4 →
             dist (A.restrictValue p y) ((𝒥 p h h').comb (fun _ : Unit => E) fun q => if q.2 = (l, j) then 1 else 0) ≤
               2 * t⁻¹ ^ 5

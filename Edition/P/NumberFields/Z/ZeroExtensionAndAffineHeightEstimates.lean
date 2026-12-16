@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 open ArithmeticCore.E.InfiniteDepthScaling (scaledCoordWeight map_mem2)
 open ArithmeticCore.E (IntegerObservable IsAdapted renameFamily2)
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 open Function
 
@@ -62,7 +62,7 @@ variable {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableE
 theorem affine_height_eq_weighted_sum (K : ValueContext A n) {σ : Type} [Fintype σ] (z : σ → ℝ) (a : σ × Fin n → ℝ≥0) :
     K.affineHeight2 z a = ∑ p, (a p : ℝ) * ((((p.2 : ℕ) : ℝ) + 1) * K.S.κ * z p.1) := by
   rw [Fintype.sum_prod_type]
-  unfold ValueContext.affineHeight2 EffectiveMixedShimuraModelForm.mass2
+  unfold ValueContext.affineHeight2 GrowthScaleModels.weightedLevelMass
   refine Finset.sum_congr rfl fun α _ => ?_
   rw [Finset.sum_mul]
   refine Finset.sum_congr rfl fun j _ => ?_

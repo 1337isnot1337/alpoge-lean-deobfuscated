@@ -1,6 +1,6 @@
 /- Reading edition
-Uses a determinant estimate to bound the logarithmic heights of integer power basis
-coordinates in terms of the element’s house and the field discriminant.
+Under discriminant bounds on house θ and Δ, bounds integerLogHeight of power-basis
+coordinates of Δ * x via house x, onePlusLogAbsDiscriminant F, and Cramer's rule.
 -/
 
 import P.ExplicitBounds.I.IntegralCoordinateTransferDefinitions
@@ -24,7 +24,7 @@ private theorem norm_det_le_card_pow_mul_bound_pow {n : Type} [Fintype n] [Decid
 
 theorem power_basis_coordinate_height_le (F : Type) [Field F] [NumberField F] (d : ℕ) (θ : 𝓞 F)
     (f : Polynomial ℤ) (Δ : ℤ) (hd : Module.finrank ℚ F = d) (hMonic12 : f.Monic)
-    (hIndexWeightEq : f.natDegree = d) (hRoot5 : Polynomial.aeval θ f = 0)
+    (hfDeg : f.natDegree = d) (hRoot5 : Polynomial.aeval θ f = 0)
     (hind : LinearIndependent ℤ (fun a : Fin d => θ ^ (a : ℕ)))
     (hθ : Real.log (max 1 (house (θ : F))) ≤ 2 * (d + 1) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) (hΔ : Δ ≠ 0)
     (hDeltaHeight : ArithmeticCore.integerLogHeight Δ ≤ 4 * (d + 1) ^ 3 *

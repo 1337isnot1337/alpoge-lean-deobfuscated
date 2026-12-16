@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes Lipschitz bounds for the base and point coefficients of projective
-interpolation, proves their homogeneous transforms preserve admissibility, and derives
-estimates for the triple {0, 2, 3}.
+Shows hom f preserves weight admissibility for zero-preserving Lipschitz f,
+proves N.card-Lipschitz bounds and large-weight identities for base and point
+coefficients, and derives {0, 2, 3} density formulas and bounds for primes p ≥ 7.
 -/
 
 module
@@ -65,25 +65,25 @@ theorem hom_indicator (S : Set ℝ) : hom f (S.indicator γ) = S.indicator (hom 
 end ZeroPreservingLipschitz
 
 variable (N : Finset (OnePoint (ZMod p))) (s t : OnePoint (ZMod p))
-def base_proof (ω : ℝ≥0) : ℝ≥0 := (N.card * ω - uniformLimitDensity N ω) / 2
+def baseCoeff (ω : ℝ≥0) : ℝ≥0 := (N.card * ω - uniformLimitDensity N ω) / 2
 open Classical in
-def importedHeightGapProof (ω : ℝ≥0) : ℝ≥0 := if squareInterp N ω s = t then uniformLimitDensity N ω else 0
+def pointCoeff (ω : ℝ≥0) : ℝ≥0 := if uniformLimitSlopeMap N ω s = t then uniformLimitDensity N ω else 0
 
 theorem uniformLimitDensity_le_card_mul (ω : ℝ≥0) : uniformLimitDensity N ω ≤ N.card * ω := by simpa using limitDensity_le_sum N fun _ => ω
 theorem uniformLimitDensity_zero : uniformLimitDensity N 0 = 0 := by simpa using uniformLimitDensity_le_card_mul N 0
 theorem uniformLimitDensity_lipschitz (ω ω' : ℝ≥0) : |(uniformLimitDensity N ω : ℝ) - uniformLimitDensity N ω'| ≤ N.card * |(ω : ℝ) - ω'| := by
   simpa using limitDensity_lipschitz N (fun _ => ω) fun _ => ω'
-theorem coe_baseCoeff (ω : ℝ≥0) : (base_proof N ω : ℝ) = (N.card * ω - uniformLimitDensity N ω) / 2 := by
-  simp [base_proof, NNReal.coe_sub (uniformLimitDensity_le_card_mul N ω)]
-theorem baseCoeff_lipschitz : ZeroPreservingLipschitz N.card (base_proof N) where
-  zero := by simp [base_proof]
+theorem coe_baseCoeff (ω : ℝ≥0) : (baseCoeff N ω : ℝ) = (N.card * ω - uniformLimitDensity N ω) / 2 := by
+  simp [baseCoeff, NNReal.coe_sub (uniformLimitDensity_le_card_mul N ω)]
+theorem baseCoeff_lipschitz : ZeroPreservingLipschitz N.card (baseCoeff N) where
+  zero := by simp [baseCoeff]
   distBound2 ω ω' := by
     have h₁ := abs_le.1 (uniformLimitDensity_lipschitz N ω ω')
     have h₂ : |N.card * ((ω : ℝ) - ω')| = N.card * |(ω : ℝ) - ω'| := by rw [abs_mul, Nat.abs_cast]
     have h₃ := abs_le.1 h₂.le
     rw [coe_baseCoeff, coe_baseCoeff, abs_le, NNReal.coe_natCast]
     constructor <;> linarith [h₁.1, h₁.2, h₃.1, h₃.2]
-theorem density_le_of_target_ne {ω ω' : ℝ≥0} (h : squareInterp N ω s ≠ squareInterp N ω' s) : (uniformLimitDensity N ω : ℝ) ≤ N.card * |(ω : ℝ) - ω'| := by
+theorem density_le_of_target_ne {ω ω' : ℝ≥0} (h : uniformLimitSlopeMap N ω s ≠ uniformLimitSlopeMap N ω' s) : (uniformLimitDensity N ω : ℝ) ≤ N.card * |(ω : ℝ) - ω'| := by
   have distBound2 := (abs_le.1 (uniformLimitDensity_lipschitz N ω ω')).2
   rcases limitDensity_of_slope_ne N (fun _ => ω) (fun _ => ω') (fun e => h (congrFun e s)) with e | e
   · rcases min_eq_bot.1 e with e | e
@@ -91,26 +91,26 @@ theorem density_le_of_target_ne {ω ω' : ℝ≥0} (h : squareInterp N ω s ≠ 
     · rwa [show uniformLimitDensity N ω' = 0 from e, NNReal.coe_zero, sub_zero] at distBound2
   · simp only [Finset.sum_const, nsmul_eq_mul] at e
     exact (le_add_of_nonneg_right (NNReal.coe_nonneg _)).trans e
-theorem pointCoeff_lipschitz : ZeroPreservingLipschitz N.card (importedHeightGapProof N s t) where
-  zero := by simp [importedHeightGapProof, uniformLimitDensity_zero]
+theorem pointCoeff_lipschitz : ZeroPreservingLipschitz N.card (pointCoeff N s t) where
+  zero := by simp [pointCoeff, uniformLimitDensity_zero]
   distBound2 ω ω' := by
-    unfold importedHeightGapProof
+    unfold pointCoeff
     split_ifs with h h' h'
     · exact uniformLimitDensity_lipschitz N ω ω'
     · simpa using density_le_of_target_ne N s fun e => h' (e ▸ h)
     · simpa [abs_sub_comm] using density_le_of_target_ne N s fun e => h (e ▸ h')
     · simp only [sub_self, abs_zero]; positivity
-theorem target_eq_of_hom_pointCoeff_ne_zero (h : hom (importedHeightGapProof N s t) γ μ ≠ 0) : γ μ ≠ 0 ∧ squareInterp N (γ μ / μ.toNNReal) s = t :=
-  ⟨fun e => h ((pointCoeff_lipschitz N s t).hom_eq_zero e), by_contra fun e => h (by simp [hom, importedHeightGapProof, e])⟩
-theorem pointCoeff_eq_of_target {ω : ℝ≥0} (h : 0 < uniformLimitDensity N ω → squareInterp N ω s = t) :
-    importedHeightGapProof N s t ω = uniformLimitDensity N ω ∧ ∀ u, u ≠ t → importedHeightGapProof N s u ω = 0 := by
+theorem target_eq_of_hom_pointCoeff_ne_zero (h : hom (pointCoeff N s t) γ μ ≠ 0) : γ μ ≠ 0 ∧ uniformLimitSlopeMap N (γ μ / μ.toNNReal) s = t :=
+  ⟨fun e => h ((pointCoeff_lipschitz N s t).hom_eq_zero e), by_contra fun e => h (by simp [hom, pointCoeff, e])⟩
+theorem pointCoeff_eq_of_target {ω : ℝ≥0} (h : 0 < uniformLimitDensity N ω → uniformLimitSlopeMap N ω s = t) :
+    pointCoeff N s t ω = uniformLimitDensity N ω ∧ ∀ u, u ≠ t → pointCoeff N s u ω = 0 := by
   rcases eq_zero_or_pos (uniformLimitDensity N ω) with e | e
-  · simp [importedHeightGapProof, e]
-  · exact ⟨by simp [importedHeightGapProof, h e], fun u hu => by simp [importedHeightGapProof, h e, hu.symm]⟩
+  · simp [pointCoeff, e]
+  · exact ⟨by simp [pointCoeff, h e], fun u hu => by simp [pointCoeff, h e, hu.symm]⟩
 
 theorem hom_coeffs_of_large_weight (hμ : 1 ≤ μ) (h : γ μ = 0 ∨ 2 * μ ≤ N.card * (γ μ : ℝ) ∧ (γ μ : ℝ) ≤ μ) :
-    hom (base_proof N) γ μ = {μ | γ μ ≠ 0}.indicator Real.toNNReal μ ∧ (∀ u, u ≠ s → hom (importedHeightGapProof N s u) γ μ = 0) ∧
-      hom (base_proof N) γ μ + hom (importedHeightGapProof N s s) γ μ = N.card * γ μ - μ.toNNReal := by
+    hom (baseCoeff N) γ μ = {μ | γ μ ≠ 0}.indicator Real.toNNReal μ ∧ (∀ u, u ≠ s → hom (pointCoeff N s u) γ μ = 0) ∧
+      hom (baseCoeff N) γ μ + hom (pointCoeff N s s) γ μ = N.card * γ μ - μ.toNNReal := by
   have pos : 0 < μ := zero_lt_one.trans_le hμ
   rcases h with h | h
   · simp [(baseCoeff_lipschitz N).hom_eq_zero h, (pointCoeff_lipschitz N s _).hom_eq_zero h, h]
@@ -118,8 +118,8 @@ theorem hom_coeffs_of_large_weight (hμ : 1 ≤ μ) (h : γ μ = 0 ∨ 2 * μ �
   have r := constant_weight_formula_le_one N (γ μ / μ.toNNReal) (by rw [coe_div_toNNReal pos.le, ← mul_div_assoc, le_div_iff₀ pos]; exact h.1)
     (by rw [← NNReal.coe_le_coe, coe_div_toNNReal pos.le, NNReal.coe_one, div_le_one pos]; exact h.2)
   have g := pointCoeff_eq_of_target N s s fun e => congrFun (r.2 e) s
-  have b : hom (base_proof N) γ μ = μ.toNNReal := by
-    have : base_proof N (γ μ / μ.toNNReal) = 1 := NNReal.coe_injective (by rw [coe_baseCoeff, r.1]; simp)
+  have b : hom (baseCoeff N) γ μ = μ.toNNReal := by
+    have : baseCoeff N (γ μ / μ.toNNReal) = 1 := NNReal.coe_injective (by rw [coe_baseCoeff, r.1]; simp)
     rw [hom, this, mul_one]
   refine ⟨by simp [b, ne], fun u hu => by simp [hom, g.2 u hu], ?_⟩
   refine eq_tsub_of_add_eq (NNReal.coe_injective ?_)
@@ -142,17 +142,17 @@ theorem card_zeroTwoThree : (zeroTwoThreePoints p).card = 3 := by
 theorem projective_six_ne_two : ((6 : ZMod p) : OnePoint (ZMod p)) ≠ (2 : ZMod p) := fun e =>
   natCast_ne_of_lt_seven hp (a := 6) (b := 2) (by simp) (by simp) (by simp) (by exact_mod_cast OnePoint.coe_injective e)
 theorem triple_six_coeffs_supported_six_two (ω : ℝ≥0) :
-    importedHeightGapProof (zeroTwoThreePoints p) (6 : ZMod p) (6 : ZMod p) ω + importedHeightGapProof (zeroTwoThreePoints p) (6 : ZMod p) (2 : ZMod p) ω = uniformLimitDensity (zeroTwoThreePoints p) ω ∧
-      ∀ u : OnePoint (ZMod p), u ≠ (6 : ZMod p) → u ≠ (2 : ZMod p) → importedHeightGapProof (zeroTwoThreePoints p) (6 : ZMod p) u ω = 0 := by
+    pointCoeff (zeroTwoThreePoints p) (6 : ZMod p) (6 : ZMod p) ω + pointCoeff (zeroTwoThreePoints p) (6 : ZMod p) (2 : ZMod p) ω = uniformLimitDensity (zeroTwoThreePoints p) ω ∧
+      ∀ u : OnePoint (ZMod p), u ≠ (6 : ZMod p) → u ≠ (2 : ZMod p) → pointCoeff (zeroTwoThreePoints p) (6 : ZMod p) u ω = 0 := by
   rcases eq_zero_or_pos (uniformLimitDensity (zeroTwoThreePoints p) ω) with e | e
-  · simp [importedHeightGapProof, e]
+  · simp [pointCoeff, e]
   rcases three_point_map_six_eq_six_or_two ω hp e with h | h
   · have g := pointCoeff_eq_of_target _ _ _ fun _ => h
     exact ⟨by rw [g.1, g.2 _ (projective_six_ne_two hp).symm, add_zero], fun u hu _ => g.2 u hu⟩
   · have g := pointCoeff_eq_of_target _ _ _ fun _ => h
     exact ⟨by rw [g.1, g.2 _ (projective_six_ne_two hp), zero_add], fun u _ hu => g.2 u hu⟩
-theorem parameter_bounds {ω : ℝ≥0} (h₁ : 2 < 3 * (ω : ℝ)) (h₂ : 3 * (ω : ℝ) < 4) (s : OnePoint (ZMod p)) :
-    (uniformLimitDensity (zeroTwoThreePoints p) ω : ℝ) = min (3 * ω - 2 : ℝ) (4 - 3 * ω) ∧ squareInterp (zeroTwoThreePoints p) ω s = s := by
+theorem triple_middle_density_and_slope {ω : ℝ≥0} (h₁ : 2 < 3 * (ω : ℝ)) (h₂ : 3 * (ω : ℝ) < 4) (s : OnePoint (ZMod p)) :
+    (uniformLimitDensity (zeroTwoThreePoints p) ω : ℝ) = min (3 * ω - 2 : ℝ) (4 - 3 * ω) ∧ uniformLimitSlopeMap (zeroTwoThreePoints p) ω s = s := by
   have card := card_zeroTwoThree hp
   rcases le_total ω 1 with h | h
   · have r := constant_weight_formula_le_one (zeroTwoThreePoints p) ω (by rw [card]; exact_mod_cast h₁.le) h
@@ -165,7 +165,7 @@ theorem parameter_bounds {ω : ℝ≥0} (h₁ : 2 < 3 * (ω : ℝ)) (h₂ : 3 * 
 theorem triple_density_bound_outside_middle {ω : ℝ≥0} (lo : 2 < p * (ω : ℝ)) (hi : 2 * (ω : ℝ) ≤ p) (h : ¬ (2 < 3 * (ω : ℝ) ∧ 3 * (ω : ℝ) < 4)) :
     5 * (uniformLimitDensity (zeroTwoThreePoints p) ω : ℝ) ≤ 3 * ω := by
   have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast (by omega : 1 ≤ p)
-  refine mod_cast three_point_weight_bound_outside_gaps (zeroTwoThreePoints p) ω (card_zeroTwoThree hp) fun i hi' => ?_
+  refine mod_cast three_point_density_le_outside_pow_windows (zeroTwoThreePoints p) ω (card_zeroTwoThree hp) fun i hi' => ?_
   rcases lt_trichotomy i 0 with neg | rfl | pos
   · have : (p : ℝ) ^ (i + 1) ≤ 1 := zpow_le_one_of_nonpos₀ hp1 (by omega)
     rw [zpow_add_one₀ (by positivity)] at this

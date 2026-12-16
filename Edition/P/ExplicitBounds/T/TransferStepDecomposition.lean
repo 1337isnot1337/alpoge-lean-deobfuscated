@@ -1,7 +1,7 @@
 /- Reading edition
-Decomposes the chain transfer operator into elementary single-step shears via partial
-transfers and inductively propagates approximate renaming-action realization bounds across
-all chains.
+Decomposes chainPrefixTransform into chainStepShear steps via partialTransfer. Given
+single-step realizesMove bounds (p, δ) with 0 ≤ p, δ, K.ScaleInequalities,
+DepthWeightBounds, and Loc (Z α), proves realizesMove at K.Q ^ 15 * p and K.Q ^ 15 * δ.
 -/
 
 import P.ExplicitBounds.C.ChainIndexWeightsAndShears
@@ -9,9 +9,9 @@ import P.ExplicitBounds.A.ApproximateMoveCompositionAndShears
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithBounds.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore
-open ArithmeticCore.G (SignedDigitExpansion)
+namespace ArithBounds.PrimeFrameApproximation
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore
+open ArithmeticCore.G (WittCoordinateIndex)
 
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι]
   {K : ScaleParameters d n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
@@ -19,14 +19,14 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Finty
 section Partial
 variable (K dep)
 
-private def partialTransfer (u : ℤ) (c : SignedDigitExpansion dep → ℕ) (v : ExtendedFrameIndex K dep → ℤ) :
+private def partialTransfer (u : ℤ) (c : WittCoordinateIndex dep → ℕ) (v : ExtendedFrameIndex K dep → ℤ) :
     ExtendedFrameIndex K dep → ℤ
   | .inl x => if (x.2 : ℕ) + 1 ≤ c x.1 then
       ∑ k ∈ Finset.range ((x.2 : ℕ) + 2), u ^ ((x.2 : ℕ) + 1 - k) * v (chainIndex K dep x.1 k)
     else v (.inl x)
   | .inr x => v (.inr x)
 
-private def chainStepShear (u : ℤ) (β : SignedDigitExpansion dep) (i : ℕ) (v : ExtendedFrameIndex K dep → ℤ) :
+private def chainStepShear (u : ℤ) (β : WittCoordinateIndex dep) (i : ℕ) (v : ExtendedFrameIndex K dep → ℤ) :
     ExtendedFrameIndex K dep → ℤ :=
   Function.update v (chainIndex K dep β (i + 1)) (v (chainIndex K dep β (i + 1)) + u * v (chainIndex K dep β i))
 
@@ -39,18 +39,18 @@ private theorem partialTransfer_zero (u : ℤ) : partialTransfer K dep u 0 = id 
 
 omit [Fintype ι] [DecidableEq ι] in
 private theorem partialTransfer_stepCount_eq_transfer (u : ℤ) :
-    partialTransfer K dep u (fun β => chainLength2 K τ (G.SignedDigitExpansion.slot β)) = chainPrefixTransform K dep τ u := by
+    partialTransfer K dep u (fun β => chainLength2 K τ (G.WittCoordinateIndex.slot β)) = chainPrefixTransform K dep τ u := by
   funext v x
   cases x <;> rfl
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem chainIndex_succ_of_lt (β : SignedDigitExpansion dep) {i : ℕ} (h : i < K.Q ^ 13 + 1) :
+private theorem chainIndex_succ_of_lt (β : WittCoordinateIndex dep) {i : ℕ} (h : i < K.Q ^ 13 + 1) :
     chainIndex K dep β (i + 1) = .inl (β, ⟨i, h⟩) :=
   chainIndex_inl_eq (β, ⟨i, h⟩)
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem partialTransfer_chainIndex_of_le (u : ℤ) (c : SignedDigitExpansion dep → ℕ) (v : ExtendedFrameIndex K dep → ℤ)
-    (β : SignedDigitExpansion dep) {i : ℕ} (hi : i ≤ c β) (hQ : i ≤ K.Q ^ 13 + 1) :
+private theorem partialTransfer_chainIndex_of_le (u : ℤ) (c : WittCoordinateIndex dep → ℕ) (v : ExtendedFrameIndex K dep → ℤ)
+    (β : WittCoordinateIndex dep) {i : ℕ} (hi : i ≤ c β) (hQ : i ≤ K.Q ^ 13 + 1) :
     partialTransfer K dep u c v (chainIndex K dep β i) =
       ∑ k ∈ Finset.range (i + 1), u ^ (i - k) * v (chainIndex K dep β k) := by
   cases i with
@@ -60,7 +60,7 @@ private theorem partialTransfer_chainIndex_of_le (u : ℤ) (c : SignedDigitExpan
     simp [partialTransfer, hi]
 
 omit [Fintype ι] in
-private theorem partialTransfer_add_single (u : ℤ) (c : SignedDigitExpansion dep → ℕ) (β : SignedDigitExpansion dep)
+private theorem partialTransfer_add_single (u : ℤ) (c : WittCoordinateIndex dep → ℕ) (β : WittCoordinateIndex dep)
     (hc : c β < K.Q ^ 13 + 1) :
     partialTransfer K dep u (c + Pi.single β 1) =
       chainStepShear K dep u β (c β) ∘ partialTransfer K dep u c := by
@@ -79,7 +79,7 @@ private theorem partialTransfer_add_single (u : ℤ) (c : SignedDigitExpansion d
     ring
   · rw [Function.update_of_ne hx]
     rcases x with ⟨β', i'⟩ | x
-    · have hSuccLeAddSingleIff : (i' : ℕ) + 1 ≤ (c + Pi.single β 1 : SignedDigitExpansion dep → ℕ) β' ↔ (i' : ℕ) + 1 ≤ c β' := by
+    · have hSuccLeAddSingleIff : (i' : ℕ) + 1 ≤ (c + Pi.single β 1 : WittCoordinateIndex dep → ℕ) β' ↔ (i' : ℕ) + 1 ≤ c β' := by
         by_cases hb : β' = β
         · subst hb
           have hIndexNeCount : (i' : ℕ) ≠ c β' := by
@@ -96,9 +96,9 @@ private theorem partialTransfer_add_single (u : ℤ) (c : SignedDigitExpansion d
 
 private theorem approxRealizes_partialTransfer (hs : DepthWeightBounds K dep τ) {q : Nat.Primes}
     {Z : ExtendedFrameIndex K dep → IntRandomVariable} {pt : A.X q} {u : ℤ} {p δ : ℝ} (hDataZ : ∀ α, Loc (Z α))
-    (hStepDistLe : ∀ (β : SignedDigitExpansion dep) (i : ℕ), i + 1 ≤ chainLength2 K τ (G.SignedDigitExpansion.slot β) →
+    (hStepRealizes : ∀ (β : WittCoordinateIndex dep) (i : ℕ), i + 1 ≤ chainLength2 K τ (G.WittCoordinateIndex.slot β) →
       realizesMove Z pt (chainStepShear K dep u β i) p δ) (N : ℕ) :
-    ∀ c : SignedDigitExpansion dep → ℕ, (∀ β, c β ≤ chainLength2 K τ (G.SignedDigitExpansion.slot β)) → ∑ β, c β = N →
+    ∀ c : WittCoordinateIndex dep → ℕ, (∀ β, c β ≤ chainLength2 K τ (G.WittCoordinateIndex.slot β)) → ∑ β, c β = N →
       realizesMove Z pt (partialTransfer K dep u c) (N * p) (N * δ) := by
   induction N with
   | zero =>
@@ -108,8 +108,8 @@ private theorem approxRealizes_partialTransfer (hs : DepthWeightBounds K dep τ)
   | succ N ih =>
     intro c hle hsum
     obtain ⟨β, hβ⟩ : ∃ β, c β ≠ 0 := by
-      by_contra! imported_bound_spec
-      simp [imported_bound_spec] at hsum
+      by_contra! hAllZero
+      simp [hAllZero] at hsum
     set c₀ := Function.update c β (c β - 1)
     have hsplit : c = c₀ + Pi.single β 1 := by
       funext β'
@@ -119,41 +119,41 @@ private theorem approxRealizes_partialTransfer (hs : DepthWeightBounds K dep τ)
     have hReducedSumEqN : ∑ β', c₀ β' = N := by
       rw [hsplit] at hsum
       simpa [Finset.sum_add_distrib, Finset.sum_pi_single'] using hsum
-    have hReducedCountBound : ∀ β', c₀ β' ≤ chainLength2 K τ (G.SignedDigitExpansion.slot β') := by
+    have hReducedCountBound : ∀ β', c₀ β' ≤ chainLength2 K τ (G.WittCoordinateIndex.slot β') := by
       intro β'
       by_cases hb : β' = β
       · subst hb; simpa [c₀] using (Nat.sub_le _ _).trans (hle β')
       · simpa [c₀, hb] using hle β'
-    have htop : c₀ β + 1 ≤ chainLength2 K τ (G.SignedDigitExpansion.slot β) := by
+    have htop : c₀ β + 1 ≤ chainLength2 K τ (G.WittCoordinateIndex.slot β) := by
       have := hle β
       simp only [c₀, Function.update_self]
       omega
     have hQ : c₀ β < K.Q ^ 13 + 1 := by
-      have := (stepCount_bounds hs (G.SignedDigitExpansion.slot β)).2.1
+      have := (stepCount_bounds hs (G.WittCoordinateIndex.slot β)).2.1
       omega
-    have hComposite3 := (ih c₀ hReducedCountBound hReducedSumEqN).comp hDataZ (hStepDistLe β (c₀ β) htop)
+    have hComposite3 := (ih c₀ hReducedCountBound hReducedSumEqN).comp hDataZ (hStepRealizes β (c₀ β) htop)
     rw [← partialTransfer_add_single u c₀ β hQ, ← hsplit] at hComposite3
     rwa [Nat.cast_succ, add_one_mul, add_one_mul]
 
 end Partial
 
-theorem approxRealizes_transfer (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) {q : Nat.Primes}
+theorem approxRealizes_transfer (h : K.ScaleInequalities) (hs : DepthWeightBounds K dep τ) {q : Nat.Primes}
     {Z : ExtendedFrameIndex K dep → IntRandomVariable} {pt : A.X q} {u : ℤ} {p δ : ℝ} (hDataZ : ∀ α, Loc (Z α))
     (hp : 0 ≤ p) (hδ : 0 ≤ δ)
-    (hStepDistLe : ∀ (β : SignedDigitExpansion dep) (i : ℕ), i + 1 ≤ chainLength2 K τ (G.SignedDigitExpansion.slot β) → realizesMove Z pt
+    (hStepRealizes : ∀ (β : WittCoordinateIndex dep) (i : ℕ), i + 1 ≤ chainLength2 K τ (G.WittCoordinateIndex.slot β) → realizesMove Z pt
       (fun v => Function.update v (chainIndex K dep β (i + 1))
         (v (chainIndex K dep β (i + 1)) + u * v (chainIndex K dep β i))) p δ) :
     realizesMove Z pt (chainPrefixTransform K dep τ u) ((K.Q : ℝ) ^ 15 * p) ((K.Q : ℝ) ^ 15 * δ) := by
-  have hN : ∑ β : SignedDigitExpansion dep, chainLength2 K τ (G.SignedDigitExpansion.slot β) ≤ K.Q ^ 15 :=
-    calc ∑ β : SignedDigitExpansion dep, chainLength2 K τ (G.SignedDigitExpansion.slot β) ≤ ∑ _β :
-        SignedDigitExpansion dep, (K.Q ^ 13 + 1) :=
+  have hN : ∑ β : WittCoordinateIndex dep, chainLength2 K τ (G.WittCoordinateIndex.slot β) ≤ K.Q ^ 15 :=
+    calc ∑ β : WittCoordinateIndex dep, chainLength2 K τ (G.WittCoordinateIndex.slot β) ≤ ∑ _β :
+        WittCoordinateIndex dep, (K.Q ^ 13 + 1) :=
           Finset.sum_le_sum fun β _ => (stepCount_bounds hs _).2.1
       _ = Fintype.card (ChainPosition K dep) := by simp [Fintype.card_prod]
       _ ≤ K.Q ^ 15 := (card_indexTypes_le_pow h hs).2.1
-  have hN' : ((∑ β : SignedDigitExpansion dep, chainLength2 K τ (G.SignedDigitExpansion.slot β) : ℕ) : ℝ) ≤ (K.Q : ℝ) ^ 15 := by
+  have hN' : ((∑ β : WittCoordinateIndex dep, chainLength2 K τ (G.WittCoordinateIndex.slot β) : ℕ) : ℝ) ≤ (K.Q : ℝ) ^ 15 := by
     exact_mod_cast hN
-  have hComposite3 := approxRealizes_partialTransfer hs hDataZ hStepDistLe _ _ (fun _ => le_rfl) rfl
+  have hComposite3 := approxRealizes_partialTransfer hs hDataZ hStepRealizes _ _ (fun _ => le_rfl) rfl
   rw [partialTransfer_stepCount_eq_transfer] at hComposite3
   exact hComposite3.mono (mul_le_mul_of_nonneg_right hN' hp) (mul_le_mul_of_nonneg_right hN' hδ)
 
-end ArithBounds.InfiniteDepthScaling
+end ArithBounds.PrimeFrameApproximation

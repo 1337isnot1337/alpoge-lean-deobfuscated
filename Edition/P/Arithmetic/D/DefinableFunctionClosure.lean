@@ -70,7 +70,7 @@ theorem definable_pow (closure7 : PolyFamilyClosure) {φ : α → (ℕ → ℂ) 
         (closure7.var (f := fun _ : α × ℕ => 1) (Computable.const 1)))
   exact definable_unop D (op := fun a u => u ^ n a) (D.zero hP).1 (fun a z => by simp [sub_eq_zero]) hφ
 
-theorem definable_poly_eval (closure7 : PolyFamilyClosure) {c : α → SearchProcedure2} {φ : α × ℕ → (ℕ → ℂ) → ℂ} (hc : Computable c) (hφ : HasDefinableGraph φ) :
+theorem definable_poly_eval (closure7 : PolyFamilyClosure) {c : α → SignedPolynomialCode} {φ : α × ℕ → (ℕ → ℂ) → ℂ} (hc : Computable c) (hφ : HasDefinableGraph φ) :
     HasDefinableGraph fun a x => (c a).val fun i => φ (a, i) x := by
   have h0 : IsComputablePolyFamily fun a => (c a).val (X : ℕ → MvPolynomial ℕ ℤ) := ⟨c, hc, fun _ => rfl⟩
   have h1 : IsComputablePolyFamily fun q : α × ℕ => (X (2 * q.2 + 1) : MvPolynomial ℕ ℤ) := closure7.var (by fun_prop)

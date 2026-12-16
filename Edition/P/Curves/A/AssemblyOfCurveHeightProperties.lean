@@ -50,7 +50,7 @@ theorem curve_geometry_inputs : SectionHeightReductions where
   tau6 := height_identity_proof
   upsilon := height_statement_equivalences
 
-theorem curve_height_properties : SectionHeightResults := curve_geometry_inputs.top (all_ingredients.second_effective_companion (slope_one_ingredients.before curve_prerequisites_assembly))
+theorem curve_height_properties : SectionHeightResults := curve_geometry_inputs.top (all_ingredients.second_effective_companion (curve_construction_steps.before curve_prerequisites_assembly))
 
 theorem parameter_and_mass_invariance : ParameterAndMassInvariance := curve_height_properties.parameter_and_mass_invariance
 

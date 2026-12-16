@@ -70,7 +70,7 @@ theorem quot_of_size_of_alg (hS : Size2.BoxEstimates G) (hP : PairBounded2 g P T
   · rw [Fintype.card_fin]
     omega
   · change f ∈ IntermediateField.adjoin ℚ (Set.range P.x)
-    rw [P.auxProof]
+    rw [P.coordinatesGenerateField]
     exact IntermediateField.mem_top
 
 theorem frame_values_ne_zero (hG : Good G) (hS : Size2.BoxEstimates G) (hP : PairBounded2 g P T) (hD : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T)

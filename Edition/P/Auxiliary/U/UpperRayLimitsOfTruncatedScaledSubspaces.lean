@@ -25,7 +25,7 @@ variable {N : Type} [SizedIndex N] [DecidableEq N] {Q : PartitionPath N → Prop
 
 namespace Realization
 variable (R : Realization Q f)
-variable (hQ : ChainClosure Q) (hf : BoxEstimates Q f) (hp : SatisfiesHingeLaw Q f) {x : PartitionPath N}
+variable (hQ : ChainClosure Q) (hf : IsAdmissibleFunctional Q f) (hp : SatisfiesHingeLaw Q f) {x : PartitionPath N}
 
 include hQ hf hp
 private theorem origin_mem_cone : R.T.o ∈ R.T.C Unit := R.U_zero ▸ R.mem _ hQ.zero
@@ -60,13 +60,13 @@ theorem antitone_upper_ray (hx : Q x) : Antitone (R.upperRay x) := fun β β' h 
     exact (R.upper_ray_le_approx hQ hf hp hx β' t).trans (inf_le_inf_left _ (Closed2.shift_antitone
       (mul_le_mul_of_nonneg_left h (Real.exp_pos t).le) (R.mem _ (hQ.scale hx (Real.exp_pos t))))))
 set_option linter.unusedVariables false in
-theorem upper_ray_scale (hx : Q x) {ξ : ℝ} (hξ : 0 < ξ) (β : ℝ) : R.upperRay (x.scale_transfer_props ξ) (ξ * β) = R.upperRay x β := by
-  have e : R.truncatedScaledSub (x.scale_transfer_props ξ) (ξ * β) = R.truncatedScaledSub x β ∘ fun t => t + Real.log ξ := by
+theorem upper_ray_scale (hx : Q x) {ξ : ℝ} (hξ : 0 < ξ) (β : ℝ) : R.upperRay (x.rescaleTime ξ) (ξ * β) = R.upperRay x β := by
+  have e : R.truncatedScaledSub (x.rescaleTime ξ) (ξ * β) = R.truncatedScaledSub x β ∘ fun t => t + Real.log ξ := by
     funext t
     simp only [Function.comp_apply, truncatedScaledSub, PartitionPath.scale_scale, Real.exp_add, Real.exp_log hξ,
         mul_assoc]
   simp only [upperRay, e, (add_right_surjective (Real.log ξ)).range_comp]
-theorem upper_ray_top_path (β : ℝ) : R.upperRay PartitionPath.topPath β = if β ≤ 0 then R.T.o else ⊥ := by
+theorem upper_ray_top_path (β : ℝ) : R.upperRay PartitionPath.zeroPath β = if β ≤ 0 then R.T.o else ⊥ := by
   obtain ⟨hP, hr⟩ := R.upper_ray_saturated_and_growth hQ hf hp hQ.zero β
   rw [PartitionPath.norm_zero2, gaussianTail_zero] at hr
   split_ifs at hr ⊢
@@ -121,27 +121,27 @@ private theorem tendsto_ray_span_shift_overlap {ρ κ : Type} [Fintype ρ] [Fint
     (Closed2.controlledApprox_matrix_span v fun i => (R.upper_ray_inf_and_tendsto hQ hf hp (hy i) (b i)).2 φ)
 set_option linter.unusedVariables false in
 theorem ray_span_shift_overlap_scale {integerShift : Type} (x x' : integerShift → PartitionPath N) (hx : ∀ a, Q (x a)) (hx' : ∀ a, Q (x' a))
-    (z : ∃ a, x a = PartitionPath.topPath ∧ x' a = PartitionPath.topPath) (c : ℝ) (hc : 0 < c)
+    (z : ∃ a, x a = PartitionPath.zeroPath ∧ x' a = PartitionPath.zeroPath) (c : ℝ) (hc : 0 < c)
     (e : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → integerShift) (ξ β : κ → ℝ),
-      (∀ i, 0 < ξ i) → HasStandardBasisColumns v → f ⟨v, fun i => (x' (a i)).scale_transfer_props (ξ i), fun i => c * β i⟩ =
-        c * f ⟨v, fun i => (x (a i)).scale_transfer_props (ξ i), β⟩)
+      (∀ i, 0 < ξ i) → HasStandardBasisColumns v → f ⟨v, fun i => (x' (a i)).rescaleTime (ξ i), fun i => c * β i⟩ =
+        c * f ⟨v, fun i => (x (a i)).rescaleTime (ξ i), β⟩)
     {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → integerShift) (b : κ → ℝ) {φ : ℝ} (hφ : 0 ≤ φ) :
     R.T.shiftOverlap (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.upperRay (x' (a i)) (c * b i)) (c * φ) =
       c * R.T.shiftOverlap (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.upperRay (x (a i)) (b i)) φ := by
   obtain ⟨a₀, h₀, h₀'⟩ := z
   have ho := R.origin_mem_cone hQ hf hp
-  have hs : ∀ {y : PartitionPath N}, Q y → ∀ t, Q (y.scale_transfer_props (Real.exp t)) := fun hy t => hQ.scale hy
+  have hs : ∀ {y : PartitionPath N}, Q y → ∀ t, Q (y.rescaleTime (Real.exp t)) := fun hy t => hQ.scale hy
       (Real.exp_pos t)
-  let V : (integerShift × ℝ) × ℝ → R.T.Sub Unit := fun p => R.T.scale2 p.2 (R.U ((x p.1.1).scale_transfer_props (Real.exp
+  let V : (integerShift × ℝ) × ℝ → R.T.Sub Unit := fun p => R.T.scale2 p.2 (R.U ((x p.1.1).rescaleTime (Real.exp
       p.1.2)))
-  let V' : (integerShift × ℝ) × ℝ → R.T.Sub Unit := fun p => R.T.scale2 (c * p.2) (R.U ((x' p.1.1).scale_transfer_props (Real.exp
+  let V' : (integerShift × ℝ) × ℝ → R.T.Sub Unit := fun p => R.T.scale2 (c * p.2) (R.U ((x' p.1.1).rescaleTime (Real.exp
       p.1.2)))
   have hvol := fun {ι : Type} [Fintype ι] (E P : BlockExpr ℤ _ ι) => BlockExpr.volume_eval_scale R.T.toMeasuredLattice
       R.T.toMeasuredLattice V V'
     (fun p => Closed2.shift_mem_lattice _ (R.U_mem_lattice (hs (hx _) _))) (fun p => Closed2.shift_mem_lattice _ (R.U_mem_lattice (hs
         (hx' _) _)))
     (⟨c, hc.le⟩ : ℝ≥0) (fun v α hWitness =>
-    R.volume_span_shift_scale hQ (fun p : integerShift × ℝ => (x p.1).scale_transfer_props (Real.exp p.2)) (fun p => (x' p.1).scale_transfer_props
+    R.volume_span_shift_scale hQ (fun p : integerShift × ℝ => (x p.1).rescaleTime (Real.exp p.2)) (fun p => (x' p.1).rescaleTime
         (Real.exp p.2))
       (fun p => hs (hx _) _) (fun p => hs (hx' _) _) ⟨(a₀, 0), by simp [h₀, h₀', PartitionPath.scale_one]⟩ c
       (fun v a β hWitness => e v (fun i => (a i).1) (fun i => Real.exp (a i).2) β (fun i => Real.exp_pos

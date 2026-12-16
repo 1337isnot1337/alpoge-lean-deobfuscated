@@ -14,7 +14,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open MetricCone
 namespace FinitePlace2
@@ -131,4 +131,4 @@ theorem tripleNormLimit_sub_le (x y z x' y' z' : S.X) : S.tripleNormLimit x y z 
     (S.norm_triple_glue_lipschitz_bounds (hModLoc x i) (hModLoc y i) (hModLoc z i) (hModLoc x' i) (hModLoc y' i) (hModLoc z' i) (hLamNonneg2 i)).1
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

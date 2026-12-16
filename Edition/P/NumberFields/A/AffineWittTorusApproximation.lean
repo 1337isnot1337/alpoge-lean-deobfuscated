@@ -9,7 +9,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels
     ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel
     WeightedSupportSystem Core)
@@ -34,11 +34,11 @@ def TorusTranslationApproximation (ξ : WittFrameCombination W n) (V : Bool → 
     HasGeometricApproximation p (fun D => unitAction2 (conjugatedTorusPair L D w (inverseIterateFrobenius D t)) • ξ V (pairRow y) a)
       (ξ V (pairRow (y + WittVector.teichmuller p t * (w.val : ResidueClosureWittVectors p))) a)
 
-def WittProductLineApproximation {D : WeightedSupportSystem W} (S : Scheme2 D) (U : Set ℝ) (lam : ℝ≥0) : Prop :=
+def WittProductLineApproximation {D : WeightedSupportSystem W} (S : WindowWeightScheme D) (U : Set ℝ) (lam : ℝ≥0) : Prop :=
   ∀ (o : ℕ) (ξ : WittFrameCombination W (o + 1)) (ι : ℕ ↪ ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p))
-      (X : TorusOrbits o Ω (logInner p (indicatorWeight U) (indicatorWeight U)))
+      (X : EquivariantGaussianEmbedding o Ω (logInner p (identityIndicatorWeight U) (identityIndicatorWeight U)))
     (φ : Ω.toSubmoduleModel.Hom W.M.toSubmoduleModel) (hφ : FiniteRankModel.PreservesDim φ), IsAdmissibleFrameCombination S U lam o ξ →
-    (∀ N, isTame N → FiniteRankModel.mapFiltration φ (hφ Unit) (X.ζ N) = S.extendedRep (indicatorWeight U) lam ι N) →
+    (∀ N, isTame N → FiniteRankModel.mapFiltration φ (hφ Unit) (X.ζ N) = S.extendedRep (identityIndicatorWeight U) lam ι N) →
         ∀ z : ResidueClosureWittVectors p, ∃ c : ℝ, ∀ᶠ D in atTop,
       ∀ x : ResidueClosureWittVectors p, (WittVector.frobenius)^[D + o] x = z →
         ControlledApprox (unitAction2 (wittTorusProduct (fun y => (X.slopeGrading y).map hφ) D x) •

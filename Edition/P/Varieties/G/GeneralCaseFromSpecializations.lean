@@ -19,10 +19,10 @@ theorem general_case_of_specialization_inputs : CoreFoundations → goodReductio
   refine ⟨fun σ => f σ + g σ, ((o.addClosure _ _).2 hf hg).1, ?_⟩
   rintro N n d K _ _ S _ rfl
   have r1 : 1 ≤ 2 * finrank ℚ K := Nat.mul_pos two_pos finrank_pos
-  have c0 : 0 ≤ SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 S := add_nonneg (add_nonneg zero_le_one (Finset.sum_nonneg fun v _ =>
+  have c0 : 0 ≤ SmoothHypersurfaces2.EffectiveCase2.logConductorSize S := add_nonneg (add_nonneg zero_le_one (Finset.sum_nonneg fun v _ =>
     Real.log_natCast_nonneg _)) ((Real.log_intCast_nonneg _).trans_eq (Real.log_abs _).symm)
-  have up : ∀ c ≤ f (N + d) + g (N + d), (2 * finrank ℚ K : ℝ) ^ c * SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 S ≤
-      ((2 * finrank ℚ K) ^ (f (N + d) + g (N + d)) : ℕ) * SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 S := fun c l =>
+  have up : ∀ c ≤ f (N + d) + g (N + d), (2 * finrank ℚ K : ℝ) ^ c * SmoothHypersurfaces2.EffectiveCase2.logConductorSize S ≤
+      ((2 * finrank ℚ K) ^ (f (N + d) + g (N + d)) : ℕ) * SmoothHypersurfaces2.EffectiveCase2.logConductorSize S := fun c l =>
     mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.pow_le_pow_right r1 l) c0
   have hIdealImp : ∀ I : Ideal (Poly2 N K), FieldCase2.ImportedIsGeneral n d I → FieldCase2.GoodOutside2 n S I → BirationalCase2.IsAdmissibleVariety n d S I :=
     fun I i h => ⟨i.1, i.2.1, i.2.2, hAbsSumLe N n d K S I i.1 i.2.1 h⟩

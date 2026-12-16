@@ -19,7 +19,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+namespace AuxiliaryTheory.GrowthScaleModels.ScaleAssembly
 open MetricCone
 
 theorem loc_sample (z : ℝ) : Loc (PrimeCoordinates.centeredCoord z 0) := by
@@ -82,7 +82,7 @@ def GoodApprox (C : ℕ) (l : Λ) (j : Fin n) (z : ℝ) (L : SampleDomain → �
       Real.log J ^ C ∧
     (badLocus.card : ℝ) ≤ (Real.log J)⁻¹ ^ 5 * primeDivisors J ∧
     ∀ (p : Nat.Primes) h h', p.1 ∉ badLocus → ∀ (E : SampleDomain → ZMod ((p : ℕ) ^ n)) (I : Finset CoordSlot), Uniform2 E →
-      CoordIndex.On2 (Setoid.ker E) I → CoordIndex.On2 (Setoid.ker L) I → PrimeCoordinates.finiteProb I (fun ω => E ω ≠ L ω) ≤
+      ConfigPartition.DependsOnlyOn (Setoid.ker E) I → ConfigPartition.DependsOnlyOn (Setoid.ker L) I → PrimeCoordinates.finiteProb I (fun ω => E ω ≠ L ω) ≤
         J⁻¹ ^ 4 →
       dist (A.restrictValue p y) ((𝒥 p h h').comb (fun _ : Unit => E)
           fun q => if q.2 = (l, j) then 1 else 0) ≤
@@ -247,4 +247,4 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
     rw [Finset.sum_const, nsmul_eq_mul, ← mul_add]
     exact mul_le_mul_of_nonneg_right hcard (add_nonneg (add_nonneg zero_le_two
       (mul_nonneg (pow_nonneg t0.le b) hInvLogNonneg)) (Real.sqrt_nonneg _))
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+end AuxiliaryTheory.GrowthScaleModels.ScaleAssembly

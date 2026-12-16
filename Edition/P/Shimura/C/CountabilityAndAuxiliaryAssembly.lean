@@ -13,7 +13,7 @@ noncomputable section
 namespace MixedShimura3.G
 open Matrix MvPolynomial Filter Topology Metric PureShimura2 MixedShimura3.A MixedDatum
 open Siegel2.F (embed2 coordForm Closed2 Subvariety2)
-open MixedShimura2 (FrobeniusData.mono FrobeniusData.conj2)
+open MixedShimura2 (EventuallyOnPositiveMultiples.mono EventuallyOnPositiveMultiples.conj2)
 open PureShimura2.G (affineCoord2 hom eq_of_close analyticAt_aeval2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
@@ -40,8 +40,8 @@ theorem countable_rat_submodules {V : Type} [AddCommGroup V] [Module ℚ V] [Mod
 
 theorem eventual_domain_and_chart_bounds (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) (j : Gate) (heights_statement_holds : FormCharacterization) (atlas : MixedShimura2.AnalyticUniformization.FiniteChartCover2) (flow_dimension_from_factorization : PureShimura2.G.zariskiLimit) (trace_mul_neg : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (routing_lower_bound : SpecialLocalParametrization)
     (exists_singleton_norm_lower_bound : AnalyticCountableUnionCriterion) (quadratic_limit_of_bounded_defect : CoordinateComparisonAndActionGraphs) (al : SliceSubvarietyAndDimension) (w0 : FamilyCriterionAndCountableCover) (rel : ProductCorrespondenceClosedOverField) (as : CurveTranscendenceBound) : EventualDomainAndChartBounds := fun g =>
-  FrobeniusData.mono (FrobeniusData.conj2 (FrobeniusData.conj2 (FrobeniusData.conj2 (quadratic_limit_of_bounded_defect g) (level_locus_subvariety_and_dim a heights_statement_holds quadratic_limit_of_bounded_defect al g)) (FrobeniusData.conj2 (w0 g) (exists_polynomial_relations a y rel g))) (FrobeniusData.conj2 (FrobeniusData.conj2 (as g) (atlas g))
-    (FrobeniusData.conj2 (a.b.frobBase g) (a.b.stabilizer2 g)))) fun M m0 ⟨⟨⟨quadratic_limit_of_bounded_defect, al⟩, w0, rel⟩, ⟨as, atlas⟩, ⟨c, hCProp, hWeightedBound⟩, mu⟩ r _ _ h3 B κ _ θ 𝒯 b V hV => by
+  EventuallyOnPositiveMultiples.mono (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (quadratic_limit_of_bounded_defect g) (level_locus_subvariety_and_dim a heights_statement_holds quadratic_limit_of_bounded_defect al g)) (EventuallyOnPositiveMultiples.conj2 (w0 g) (exists_polynomial_relations a y rel g))) (EventuallyOnPositiveMultiples.conj2 (EventuallyOnPositiveMultiples.conj2 (as g) (atlas g))
+    (EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (a.b.stabilizer2 g)))) fun M m0 ⟨⟨⟨quadratic_limit_of_bounded_defect, al⟩, w0, rel⟩, ⟨as, atlas⟩, ⟨c, hCProp, hWeightedBound⟩, mu⟩ r _ _ h3 B κ _ θ 𝒯 b V hV => by
   obtain ⟨𝒟⟩ := mu r ⊥ fun S u => by rw [show S = 0 from u]; exact isSymm_zero
   obtain ⟨⟨hLimit, hWeightedMonomial⟩, q, -⟩ := quadratic_limit_of_bounded_defect r _ 𝒟 h3 B κ θ 𝒯 b
   have hFixedPoints : ∀ p ∈ B.X r, ∀ z ∈ scheme_bound_of_auxiliary_inputs (MixedShimura2.modular_uniform_below_budget g ⊥, ⊥) p, z = p := fun p hp z v => by

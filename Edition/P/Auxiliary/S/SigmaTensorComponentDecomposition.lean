@@ -1,7 +1,7 @@
 /- Reading edition
-Splits a tensor on sigma-typed inputs into a sum of single-component pieces, showing it is
-nonzero only on inputs drawn from one component and that local application distributes
-over components.
+Defines sigmaTensor as a sum over component tags. It vanishes on mixed inputs
+and recovers each component when V is nonempty. Local application distributes
+over the sum by reindexing each component.
 -/
 
 module

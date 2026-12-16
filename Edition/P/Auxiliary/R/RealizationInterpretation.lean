@@ -1,7 +1,7 @@
 /- Reading edition
-Converts any realization of shift data into an interpretation by matching Witt coordinate
-values. Combined with existence of realizations, this shows every shift datum has an
-interpretation.
+Builds a model realization from a shift-data realization via its pair model. Identifying
+the shifted base on Unit with levelSub transfers the generation, shift and volume laws.
+Existence of a shift-data realization then gives existence of a model realization.
 -/
 
 module
@@ -23,11 +23,11 @@ namespace ShiftData
 variable {T : Type} [Preorder T] (τ : ShiftData T)
 
 theorem Realization2.interpretation_nonempty {τ : ShiftData T} (R : τ.Realization2) : Nonempty τ.ModelRealization := by
-  have hO : ∀ φ, R.pairModel.pairModel2.shiftedBase φ Unit = R.CoordPolynomial φ := fun φ =>
+  have hO : ∀ φ, R.pairModel.measuredLattice.shiftedBase φ Unit = R.levelSub φ := fun φ =>
       (R.pairModel_level_pow φ Unit).trans (SubmoduleModel.Sub.pow_unit _)
-  have hU : (fun p : T × ℝ => R.U p.1 ⊔ R.pairModel.pairModel2.shiftedBase p.2 Unit) = R.pairModel.U :=
+  have hU : (fun p : T × ℝ => R.U p.1 ⊔ R.pairModel.measuredLattice.shiftedBase p.2 Unit) = R.pairModel.U :=
     funext fun p => congrArg (R.U p.1 ⊔ ·) (hO p.2)
-  refine ⟨⟨R.pairModel.pairModel2, R.pairModel_property, R.U, R.mono, fun φ => (hO φ).symm, hU ▸ R.pairModel.gen, fun ϑ φ l => ?_,
+  refine ⟨⟨R.pairModel.measuredLattice, R.shiftChainCondition, R.U, R.mono, fun φ => (hO φ).symm, hU ▸ R.pairModel.gen, fun ϑ φ l => ?_,
     fun φ ρ κ _ _ v l => ?_⟩⟩
   · simp only [hO]
     exact R.pairModel.pairModel_shift_generator ϑ (l, φ) _

@@ -20,7 +20,7 @@ private theorem exists_small_residue_representative (d : ℕ) (F : Type) [Field 
           F := by
   obtain ⟨θ, f, Δ, co, hT⟩ := PeriodBounds.QuotientAndDeterminantSizeBounds.exists_integral_coordinate_data2 F d hd
   have hD : 1 ≤ onePlusLogAbsDiscriminant F := PeriodBounds.QuotientAndDeterminantSizeBounds.one_le_log_discr_bound
-  have hK : logHouse θ ≤ (IntegralCoordinateTransfer.coordinateHeightFactor d : ℝ) * onePlusLogAbsDiscriminant F := hT.hLogHouseLe3
+  have hK : logHouse θ ≤ (IntegralCoordinateTransfer.coordinateHeightFactor d : ℝ) * onePlusLogAbsDiscriminant F := hT.generatorLogHouseBound
   have hΔ : ArithmeticCore.integerLogHeight Δ ≤ (IntegralCoordinateTransfer.coordinateHeightFactor d :
       ℝ) * onePlusLogAbsDiscriminant F := hT.deltaHeight
   have hMulNe : Δ * m ≠ 0 := mul_ne_zero hT.ne_zero hm
@@ -199,7 +199,7 @@ private theorem small_basis_of_independence (indep : ShortFullRankVectors) (d : 
   have hExpLtBAddOne : Real.exp (L - C1 * D) < B + 1 := Nat.lt_floor_add_one _
   have hLogBUpper : Real.log B ≤ L - C1 * D := (Real.log_le_iff_le_exp (by linarith)).mpr hBLeExp
   obtain ⟨θ, f, Δ, co, hT⟩ := PeriodBounds.QuotientAndDeterminantSizeBounds.exists_integral_coordinate_data2 F d hd
-  have hθ : logHouse θ ≤ K * D := hT.hLogHouseLe3
+  have hθ : logHouse θ ≤ K * D := hT.generatorLogHouseBound
   have hThetaHeightNonneg := PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_nonneg4 θ
   have hind := NumberFieldBounds.linearIndependent_powers_rat_of_int d θ hT.linearIndependent
   have hLogBSizeBound : Real.log B + (d + 1) * IntegralCoordinateTransfer.coordinateHeightFactor d * onePlusLogAbsDiscriminant F + 2 * d ≤

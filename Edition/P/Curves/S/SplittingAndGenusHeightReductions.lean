@@ -12,7 +12,7 @@ import P.Curves.S.SplittingViaLaurentExpansionLifts
 
 namespace ArithmeticCore.SmoothCurveData
 
-theorem second_effective_companion : ArithmeticPrerequisites := all_ingredients.second_effective_companion (slope_one_ingredients.before curve_prerequisites_assembly)
+theorem second_effective_companion : ArithmeticPrerequisites := all_ingredients.second_effective_companion (curve_construction_steps.before curve_prerequisites_assembly)
 
 theorem weighted_copy_family_properties : WeightedCopyFamily.BaseIngredients := WeightedCopyFamily.weighted_copy_family_properties curve_geometry_inputs second_effective_companion MilnorWood2.ArithmeticModel.height_base_change
 

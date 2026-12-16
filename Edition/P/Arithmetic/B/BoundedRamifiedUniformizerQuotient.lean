@@ -29,7 +29,7 @@ private theorem exists_uniformizer_regular_at_finite_places {Ω : Type} [Field �
     nlinarith
   have h2 := FunctionFields.dimension_sub_two_points hE v v
   have h3 := (coordinateData.V.dim_bounds_sub_place E v).2
-  have hnle : ¬ coordinateData.V.combinedStageValue (E - coordinateData.V.point2 v) ≤ coordinateData.V.combinedStageValue (E - coordinateData.V.point2 v - coordinateData.V.point2 v) := fun h => by
+  have hnle : ¬ coordinateData.V.riemannRochSpace (E - coordinateData.V.point2 v) ≤ coordinateData.V.riemannRochSpace (E - coordinateData.V.point2 v - coordinateData.V.point2 v) := fun h => by
     have := Submodule.finrank_mono h
     simp only [coordinateData.V.divisorSpaceDimension] at h2 h3
     omega
@@ -37,7 +37,7 @@ private theorem exists_uniformizer_regular_at_finite_places {Ω : Type} [Field �
   refine ⟨T, ?_, fun P hP => ?_⟩
   · rw [coordinateData.V.valuation_eq_of_mem_not_mem_sub_point hT hT', Finsupp.sub_apply, hVanishOfNonneg v hWitness, Finsupp.single_eq_same]
     rfl
-  · have hTMem : T ∈ coordinateData.V.combinedStageValue E :=
+  · have hTMem : T ∈ coordinateData.V.riemannRochSpace E :=
       coordinateData.V.divisor_space_mono (sub_le_self _ (Finsupp.single_nonneg.2 zero_le_one)) hT
     have := coordinateData.V.mem_riemann_roch_iff_valuation_le.1 hTMem P
     rw [hVanishOfNonneg P hP, WithZero.exp_zero] at this

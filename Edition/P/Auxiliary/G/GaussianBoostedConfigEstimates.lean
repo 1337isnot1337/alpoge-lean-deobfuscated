@@ -94,7 +94,7 @@ theorem scaled_config_radius_tendsto_zero (hε : 0 ≤ ε) (Ξ : ℕ) :
   (tendsto_scaled_canonical_radius_zero I x (mul_nonneg (by linarith) (Nat.cast_nonneg Ξ))).mono_left
     Nat.hyperfilter_le_atTop
 
-variable (hF : F.PositivelyHomogeneous) (hx : x.IsAdapted2) (hσ : 0 < quantileNorm I x) (hWitness : GaussianMomentLimits F I x) (hε : 0 < ε)
+variable (hF : F.PositivelyHomogeneous) (hx : x.IsFinitelyAdapted) (hσ : 0 < quantileNorm I x) (hWitness : GaussianMomentLimits F I x) (hε : 0 < ε)
 include hF hx hσ hWitness hε
 
 theorem eventually_stack_value_lower_bound {ϑ : ℝ} (h0 : 0 < ϑ) (hTheta13 : ϑ < 1 - gaussianTail (quantileNorm I x) b) :

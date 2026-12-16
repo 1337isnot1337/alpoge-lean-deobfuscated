@@ -18,7 +18,7 @@ import P.Auxiliary.D.DepthRescalingAndBusemannContinuity
 open Filter Topology Asymptotics
 open scoped NNReal BigOperators
 noncomputable section
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.Sieve2
+namespace AuxiliaryTheory.GrowthScaleModels.Sieve2
 theorem exists_prime_weights_pairing_lower {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} (hG : d.ValuationPairingLowerBound C) {k : ℕ} (hk : 2 ≤ k)
     (E : ArithmeticModel.IntegralSupportData A k) (off : E.IsAdapted (0, 1)) : ∃ τ₀ : Nat.Primes → ℝ, (∀ ℓ, 0 ≤ τ₀ ℓ) ∧
     (∀ s : Finset Nat.Primes, ∑ ℓ ∈ s, τ₀ ℓ * Real.log ℓ ≤
@@ -104,4 +104,4 @@ theorem pairing_lower_bound_limit (hk : 2 ≤ k) (hN : ∀ v, N v < 0) {x₀ : S
   rw [← he] at this; rw [hyi, hi.1]
   refine le_of_eq_of_le ?_ (div_le_div_of_nonneg_right this (by positivity)); ring
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.Sieve2
+end AuxiliaryTheory.GrowthScaleModels.Sieve2

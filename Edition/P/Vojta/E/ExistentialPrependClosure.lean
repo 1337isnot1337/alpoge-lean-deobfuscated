@@ -27,10 +27,10 @@ theorem definable_zero_locus2 (T : AuxiliaryInputs) {φ : α → (ℕ → ℂ) �
   definable_predicate_congr2 (T.term.eq h (T.term.int (f := fun _ : α => (0 : ℤ)) (Computable.const 0)))
     fun a x => by simp
 
-theorem interp_tree_val_of_computable (T : AuxiliaryInputs) {c : α → SearchProcedure2} (hc : Computable c) : HasDefinableGraph fun a x => (c a).val x :=
+theorem interp_tree_val_of_computable (T : AuxiliaryInputs) {c : α → SignedPolynomialCode} (hc : Computable c) : HasDefinableGraph fun a x => (c a).val x :=
   T.term.val (φ := fun p x => x p.2) hc (T.term.var Computable.snd)
 
-theorem interp_tree_val_tail_of_computable (T : AuxiliaryInputs) {c : α → SearchProcedure2} (hc : Computable c) :
+theorem interp_tree_val_tail_of_computable (T : AuxiliaryInputs) {c : α → SignedPolynomialCode} (hc : Computable c) :
     HasDefinableGraph fun a (z : ℕ → ℂ) => (c a).val fun i => z (i + 1) :=
   T.term.val (φ := fun p z => z (p.2 + 1)) hc (T.term.var (Computable.succ.comp Computable.snd))
 
@@ -54,15 +54,15 @@ theorem diophantine_exists_prepend (T : AuxiliaryInputs) {B : α → (ℕ → �
   exact definability_congr2 (T.exElim.ex (R := fun a x y => B a (prepend (y 0) x)) h2) fun a x =>
     ⟨fun ⟨t, ht⟩ => ⟨fun _ => t, ht⟩, fun ⟨y, hy⟩ => ⟨y 0, hy⟩⟩
 
-@[reducible] def separatesValues (b : List SearchProcedure2 × SearchProcedure2) (x : ℕ → ℂ) : Prop :=
+@[reducible] def separatesValues (b : List SignedPolynomialCode × SignedPolynomialCode) (x : ℕ → ℂ) : Prop :=
   (∃ t, b.2.val (prepend t x) ≠ 0) ∧ ((∀ t, HasAuxiliarySolution b.1 (prepend t x) → b.2.val (prepend t x) = 0) ∨
     ∀ t, ¬HasAuxiliarySolution b.1 (prepend t x) → b.2.val (prepend t x) = 0)
 
 theorem diophantine_separatesValues (T : AuxiliaryInputs) (hC : DefinableClosedUnderNot) :
-    IsDiophantineRel fun (b : List SearchProcedure2 × SearchProcedure2) x => separatesValues b x := by
-  have hFirstPred : IsDiophantineRel fun (b : List SearchProcedure2 × SearchProcedure2) (u : ℕ → ℂ) => HasAuxiliarySolution b.1 u :=
+    IsDiophantineRel fun (b : List SignedPolynomialCode × SignedPolynomialCode) x => separatesValues b x := by
+  have hFirstPred : IsDiophantineRel fun (b : List SignedPolynomialCode × SignedPolynomialCode) (u : ℕ → ℂ) => HasAuxiliarySolution b.1 u :=
     ⟨fun b => b.1, Computable.fst, fun _ _ => Iff.rfl⟩
-  have hNeZeroPred : IsDiophantineRel fun (b : List SearchProcedure2 × SearchProcedure2) (u : ℕ → ℂ) => ¬b.2.val u = 0 :=
+  have hNeZeroPred : IsDiophantineRel fun (b : List SignedPolynomialCode × SignedPolynomialCode) (u : ℕ → ℂ) => ¬b.2.val u = 0 :=
     (definable_zero_locus2 T (interp_tree_val_of_computable T Computable.snd)).2
   have d1 := diophantine_exists_prepend T hNeZeroPred
   have d2 := hC _ _ (diophantine_exists_prepend T (T.exElim.and hFirstPred hNeZeroPred))

@@ -1,7 +1,7 @@
 /- Reading edition
-Decomposes two-variable Witt exponents into digit rows, computes slot degrees and log
-weights, and uses a weighted counting inequality on exponent sets to find a nonzero
-polynomial meeting all vanishing constraints.
+Proves vanishingPolynomialReduction from countingInequality, FrameSubstitutionWeightBounds,
+and ChartSubstitutionWeightBounds. Digit-row weights and exists_nonzero_solution_of_mass_lt
+yield a nonzero exactWeight polynomial with slot and chart bounds.
 -/
 
 import P.AuxiliaryPolynomials.W.WittPolynomialCertificateChain
@@ -91,7 +91,7 @@ theorem levelWeightedDegree_mkExponent (p : ℕ) (c : ℕ) (α : Fin m → ℕ) 
   rw [levelWeightedDegree_eq_tail_sum, digitRow_mkExponent_zero, digitRow_mkExponent_one, Fin.tail_cons,
     Fin.tail_cons]
 
-theorem compatible_pairing_sum_formula (p : ℕ) (hp : p ≠ 0) (ω : Fin 2 → ℝ) (b : WittMultiIndex (constantDepth 2 (m + 1))) :
+theorem indexWeight_eq_slotDegree_sum (p : ℕ) (hp : p ≠ 0) (ω : Fin 2 → ℝ) (b : WittMultiIndex (constantDepth 2 (m + 1))) :
     indexWeight p ω b = (ω 0 * slotDegree p b 0 + ω 1 * slotDegree p b 1) / (p : ℝ) ^ m := by
   have hp' : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hp
   rw [indexWeight, weight_eq_sum_coordinates, slotDegree_eq_sum, slotDegree_eq_sum, Fin.sum_univ_two]
@@ -100,8 +100,8 @@ theorem compatible_pairing_sum_formula (p : ℕ) (hp : p ≠ 0) (ω : Fin 2 → 
   rw [add_div, Finset.mul_sum, Finset.mul_sum, Finset.sum_div, Finset.sum_div]
   congr 1 <;> refine Finset.sum_congr rfl fun j _ => ?_ <;> field_simp <;> ring
 
-theorem lt_of_weighted_ineq {baseDim pairing2 c s u e0 : ℕ} (hcs : c = baseDim + pairing2 + s)
-    (h : (e0 + 2 + 1) * c < (e0 + 2 - 1) * baseDim + (c + u)) : baseDim + (e0 + 2) * (pairing2 + s) < u := by
+theorem lt_of_weighted_ineq {baseShift stepShift c s u e0 : ℕ} (hcs : c = baseShift + stepShift + s)
+    (h : (e0 + 2 + 1) * c < (e0 + 2 - 1) * baseShift + (c + u)) : baseShift + (e0 + 2) * (stepShift + s) < u := by
   subst hcs
   simp only [Nat.add_succ_sub_one] at h
   nlinarith
@@ -149,15 +149,15 @@ private def constraintCoeff (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (m D i
     (c : Fin q × (LowSlotExponents p m D i ⊕ ChartExponents p m D i)) (a : CandidateExponents p m N) : K :=
   Sum.elim
     (fun x => (wittMatrixSubstitution p K m (B' c.1) (monomial (isoExponent p N a.1) 1)).coeff (isoExponent p N x.1))
-    (fun x => (chart2 p K m (x.1.1.1 + 2) (wittMatrixSubstitution p K m (B' c.1)
+    (fun x => (firstSlotUnitPowerChart p K m (x.1.1.1 + 2) (wittMatrixSubstitution p K m (B' c.1)
       (monomial (isoExponent p N a.1) 1))).coeff (chartExponent p D i N x.1)) c.2
 
-private theorem constraint_weight_lt_total (hBound19 : countingInequality) {p m q D i N : ℕ} {T : ℝ} (hp : 2 ≤ p)
+private theorem constraint_weight_lt_total (hCounting : countingInequality) {p m q D i N : ℕ} {T : ℝ} (hp : 2 ≤ p)
     (hq : 2 ≤ q) (hT : 0 < T) (hm : 1 ≤ m) (hi : 1 ≤ i) (hHarmonicBalance : HarmonicDegreeBound q m D i N T) :
     ∑' c : Fin q × (LowSlotExponents p m D i ⊕ ChartExponents p m D i), geometricRatio p m T ^ pairWeightSum p m D i c <
       ∑' a : CandidateExponents p m N, geometricRatio p m T ^ (tailLevelWeightedDegree p a.1.2.1 +
           tailLevelWeightedDegree p a.1.2.2) := by
-  refine lt_of_eq_of_lt ?_ (hBound19 q p m D i N T hq hp hT hm hi hHarmonicBalance)
+  refine lt_of_eq_of_lt ?_ (hCounting q p m D i N T hq hp hT hm hi hHarmonicBalance)
   rw [ENNReal.tsum_prod', tsum_congr fun _ => Summable.tsum_sum ENNReal.summable ENNReal.summable]
   simp only [pairWeightSum, Sum.elim_inl, Sum.elim_inr, tsum_fintype, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul]
@@ -173,7 +173,7 @@ private theorem constraint_weight_le_of_coeff_ne_zero (hframe : FrameSubstitutio
   · have hx := (hframe p K m (B' v) _ _ (mem_support_iff.2 h)).2
     simpa only [pairWeightSum, Sum.elim_inl, isoExponent, levelWeightedDegree_mkExponent] using hx
   · obtain ⟨b, hb, hx⟩ :=
-      exists_up_of_mem_map_support (chart2 p K m (x.1.1.1 + 2)).toLinearMap _ (mem_support_iff.2 h)
+      exists_up_of_mem_map_support (firstSlotUnitPowerChart p K m (x.1.1.1 + 2)).toLinearMap _ (mem_support_iff.2 h)
     have hx' := ((hChartWeightBounds p K m (x.1.1.1 + 2) b).1 _ hx).2.2.trans (hframe p K m (B' v) _ b hb).2
     simpa only [pairWeightSum, Sum.elim_inr, isoExponent, chartExponent, levelWeightedDegree_mkExponent] using hx'
 
@@ -196,7 +196,7 @@ private theorem coeff_combinePoly (u : CandidateExponents p m N →₀ K) (a : C
     (combinePoly p N u).coeff (isoExponent p N a.1) = u a := by
   rw [combinePoly, Finsupp.sum, coeff_sum, Finset.sum_eq_single a]
   · simp [coeff_monomial]
-  · exact fun a' _ hNonzero => by simp [coeff_monomial, isoExponent_injective.ne hNonzero]
+  · exact fun a' _ haNe => by simp [coeff_monomial, isoExponent_injective.ne haNe]
   · exact fun ha => by simp [Finsupp.notMem_support_iff.1 ha]
 
 private theorem combinePoly_ne_zero {u : CandidateExponents p m N →₀ K} (hu : u ≠ 0) : combinePoly p N u ≠ 0 := by
@@ -209,8 +209,8 @@ private theorem slotDegree_sum_of_mem_support {u : CandidateExponents p m N →�
   rw [mem_support_iff, combinePoly, Finsupp.sum, coeff_sum] at hb
   obtain ⟨a, -, ha⟩ := Finset.exists_ne_zero_of_sum_ne_zero hb
   obtain rfl : isoExponent p N a.1 = b := by
-    by_contra hNonzero
-    exact ha (by simp [coeff_monomial, hNonzero])
+    by_contra hIsoExponentNe
+    exact ha (by simp [coeff_monomial, hIsoExponentNe])
   obtain ⟨h0, h1⟩ := slotDegree_mkExponent p a.1.1 a.1.2.1
     (N * p ^ m - a.1.1 - tailSlotDegree p a.1.2.1 - tailSlotDegree p a.1.2.2) a.1.2.2
   rw [isoExponent, h0, h1]
@@ -228,7 +228,7 @@ private theorem mem_exactWeight_of_iso [Fact p.Prime]
   refine mem_exactWeight_iff.2 fun b hb => ?_
   have h : (slotDegree p b 0 : ℝ) + slotDegree p b 1 = N * (p : ℝ) ^ m := by exact_mod_cast hiso b hb
   have hp' : (p : ℝ) ^ m ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 hp)
-  rw [compatible_pairing_sum_formula p hp, Pi.one_apply, Pi.one_apply, one_mul, one_mul, h, mul_div_cancel_right₀ _ hp']
+  rw [indexWeight_eq_slotDegree_sum p hp, Pi.one_apply, Pi.one_apply, one_mul, one_mul, h, mul_div_cancel_right₀ _ hp']
 
 private theorem slotDegree_ge_of_coeff_zero (hiso : ∀ b ∈ Q.support, slotDegree p b 0 + slotDegree p b 1 = N * p ^ m)
     (hLowSlotExclusion : ∀ x : LowSlotExponents p m D i, Q.coeff (isoExponent p N x.1) = 0) :
@@ -250,8 +250,8 @@ private theorem mem_weightAtLeast_of_bound [Fact p.Prime]
     (hLowSlotExclusion : ∀ b ∈ Q.support, (D + i) * p ^ m ≤ slotDegree p b 0) : Q ∈ weightAtLeast p _ K
         (indicatorWeight2 {0}) (D + i) := by
   have hp : p.Prime := Fact.out
-  refine mem_weightedDegGeOne.2 fun b hb => ?_
-  rw [compatible_pairing_sum_formula p hp.ne_zero, le_div_iff₀ (pow_pos (Nat.cast_pos.2 hp.pos) m)]
+  refine mem_weightAtLeast_iff.2 fun b hb => ?_
+  rw [indexWeight_eq_slotDegree_sum p hp.ne_zero, le_div_iff₀ (pow_pos (Nat.cast_pos.2 hp.pos) m)]
   simp only [indicatorWeight2, Fin.isValue, Finset.mem_singleton, ↓reduceIte, one_mul, one_ne_zero, zero_mul,
     add_zero]
   exact_mod_cast hLowSlotExclusion b hb
@@ -259,10 +259,10 @@ private theorem mem_weightAtLeast_of_bound [Fact p.Prime]
 private theorem chartOrderBound_of_coeff_zero (hChartWeightBounds : ChartSubstitutionWeightBounds) [Fact p.Prime] [CharP K p]
     (hiso : ∀ b ∈ Q.support, slotDegree p b 0 + slotDegree p b 1 = N * p ^ m)
     (hLowSlotExclusion : ∀ b ∈ Q.support, (D + i) * p ^ m ≤ slotDegree p b 0)
-    (hChartCoefficientsZero : ∀ x : ChartExponents p m D i, (chart2 p K m (x.1.1.1 + 2) Q).coeff (chartExponent p D i N x.1) = 0)
+    (hChartCoefficientsZero : ∀ x : ChartExponents p m D i, (firstSlotUnitPowerChart p K m (x.1.1.1 + 2) Q).coeff (chartExponent p D i N x.1) = 0)
     {e : ℕ} (he : 1 ≤ e) : chartOrderBound p K m e ((e - 1) * (D * p ^ m)) Q := by
   intro b hb
-  obtain ⟨a, ha, hb'⟩ := exists_up_of_mem_map_support (chart2 p K m e).toLinearMap _ hb
+  obtain ⟨a, ha, hb'⟩ := exists_up_of_mem_map_support (firstSlotUnitPowerChart p K m e).toLinearMap _ hb
   obtain ⟨hc, h1, -⟩ := (hChartWeightBounds p K m e a).1 b hb'
   rcases Nat.lt_or_ge e 2 with hECase | hECase
   · obtain rfl : e = 1 := by omega
@@ -293,12 +293,12 @@ end existsVanishingPolynomial
 open existsVanishingPolynomial
 
 theorem existsPolynomialWithSupport : vanishingPolynomialReduction := by
-  intro hBound19 hframe hChartWeightBounds p _ K _ _ m q D i N T B' hq hT hm hi hHarmonicBalance
+  intro hCounting hframe hChartWeightBounds p _ K _ _ m q D i N T B' hq hT hm hi hHarmonicBalance
   have hp : p.Prime := Fact.out
   obtain ⟨u, hu0, hu⟩ := WittAuxiliary.exists_nonzero_solution_of_mass_lt (k := K)
     (fun a : CandidateExponents p m N => tailLevelWeightedDegree p a.1.2.1 + tailLevelWeightedDegree p a.1.2.2) (pairWeightSum p m D i)
     (ENNReal.ofReal_pos.2 (Real.exp_pos _)) (geometric_ratio_lt_one hp.two_le hT)
-    (constraint_weight_lt_total hBound19 hp.two_le hq hT hm hi hHarmonicBalance) (constraintCoeff p K m D i N B')
+    (constraint_weight_lt_total hCounting hp.two_le hq hT hm hi hHarmonicBalance) (constraintCoeff p K m D i N B')
     (constraint_weight_le_of_coeff_ne_zero hframe hChartWeightBounds B')
   have hiso : ∀ v, ∀ b ∈ (wittMatrixSubstitution p K m (B' v) (combinePoly p N u)).support,
       slotDegree p b 0 + slotDegree p b 1 = N * p ^ m := by
@@ -312,7 +312,7 @@ theorem existsPolynomialWithSupport : vanishingPolynomialReduction := by
     mem_exactWeight_of_iso fun b => slotDegree_sum_of_mem_support,
     fun v => ⟨mem_weightAtLeast_of_bound (hLowSlotExclusion v), fun e he => ?_⟩⟩
   refine chartOrderBound_of_coeff_zero hChartWeightBounds (hiso v) (hLowSlotExclusion v) (fun x => ?_) he
-  exact (coeff_linear_sum_monomial ((chart2 p K m (x.1.1.1 + 2)).comp (wittMatrixSubstitution p K m (B' v))).toLinearMap u _
+  exact (coeff_linear_sum_monomial ((firstSlotUnitPowerChart p K m (x.1.1.1 + 2)).comp (wittMatrixSubstitution p K m (B' v))).toLinearMap u _
     _).trans (hu (v, .inr x))
 
 end ArithmeticCore.AuxiliaryPolynomials

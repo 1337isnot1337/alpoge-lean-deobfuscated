@@ -84,7 +84,7 @@ private theorem witt_coeffs_mem_relation_space (r : Fin 2 → WittVector p (Coor
     have h := X_pow_mem_exactWeight (p := p) (K := K) v e
     rw [he] at h
     rw [ArithmeticCore.relationSpace, Submodule.mem_map]
-    refine ⟨X v ^ e, Submodule.mem_inf.2 ⟨mem_weightedDegGeOne.2 fun a ha => (mem_exactWeight_iff.1 h a ha).ge,
+    refine ⟨X v ^ e, Submodule.mem_inf.2 ⟨mem_weightAtLeast_iff.2 fun a ha => (mem_exactWeight_iff.1 h a ha).ge,
       mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 h a ha).trans_le (by exact_mod_cast hk)⟩, ?_⟩
     simp [ev]
   refine ⟨key ⟨(q, 0), by norm_num⟩ p ?_, ?_⟩

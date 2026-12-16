@@ -32,7 +32,7 @@ open scoped NNReal
 
 namespace ClampedEstimates
 
-theorem affine_isReparam (t : ℝ≥0) (s : ℝ) : Filtration2.FrobeniusData fun a : ℝ => (t : ℝ) * a + s := by
+theorem affine_isReparam (t : ℝ≥0) (s : ℝ) : Filtration2.MonotoneWithLinearGrowth fun a : ℝ => (t : ℝ) * a + s := by
   refine ⟨fun x y hxy => ?_, ⟨t + |s|, fun a => ?_⟩⟩
   · have : (t : ℝ) * x ≤ t * y := mul_le_mul_of_nonneg_left hxy t.2
     linarith
@@ -41,7 +41,7 @@ theorem affine_isReparam (t : ℝ≥0) (s : ℝ) : Filtration2.FrobeniusData fun
         _ = t * |a| + |s| := by rw [abs_mul, NNReal.abs_eq]
     nlinarith [abs_nonneg a, abs_nonneg s, t.2, mul_nonneg (abs_nonneg s) (abs_nonneg a)]
 
-theorem linear_isReparam (t : ℝ≥0) : Filtration2.FrobeniusData fun a : ℝ => (t : ℝ) * a := by
+theorem linear_isReparam (t : ℝ≥0) : Filtration2.MonotoneWithLinearGrowth fun a : ℝ => (t : ℝ) * a := by
   simpa using affine_isReparam t 0
 
 theorem comp_affine_eq_smul_translate {L : Type*} [CompleteValuedLattice L] (t : ℝ≥0) (s : ℝ) (x : Filtration2 L) :
@@ -64,7 +64,7 @@ theorem dist_box_add_sq_le_gram {X : Type*} [MetricSpace X] [MetricCone X] [Comp
   linarith
 
 theorem clampedAffine_isReparam (t : ℝ≥0) (s L : ℝ) (hL : 0 ≤ L) :
-    Filtration2.FrobeniusData fun a : ℝ => min (max ((t : ℝ) * a + s) 0) L := by
+    Filtration2.MonotoneWithLinearGrowth fun a : ℝ => min (max ((t : ℝ) * a + s) 0) L := by
   refine ⟨fun x y hxy => ?_, ⟨L, fun a => ?_⟩⟩
   · have : (t : ℝ) * x + s ≤ t * y + s := by
       have h : (t : ℝ) * x ≤ t * y := mul_le_mul_of_nonneg_left hxy t.2

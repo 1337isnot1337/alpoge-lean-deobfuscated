@@ -34,8 +34,8 @@ theorem agreeOn_inf_agreeOff_eq_bot (I : Finset BinaryIndex) : agreeOn I ⊓ agr
 
 theorem admissible_of_step_conditions (mono : Monotone x) (finite : (Set.range x).Finite)
     (left : ∀ t, 0 < t → ∃ ε > 0, ∀ s ∈ Set.Ioc (t - ε) t, x s = x t) (high : ∃ t, x t = ⊤)
-    (pos : ∀ t, 0 < t → CoordIndex.On2 (x t) I) (neg : ∀ t ≤ 0, x t = ⊥) : IsAdmissible I x := by
-  have on : x.Adapted2 I :=
+    (pos : ∀ t, 0 < t → ConfigPartition.DependsOnlyOn (x t) I) (neg : ∀ t ≤ 0, x t = ⊥) : IsAdmissible I x := by
+  have on : x.AdaptedTo I :=
     { mono, finite, high, pos
       left := fun t => by
         rcases le_or_gt t 0 with ht | ht
@@ -47,12 +47,12 @@ theorem admissible_of_step_conditions (mono : Monotone x) (finite : (Set.range x
 
 theorem admissible_mono (h : IsAdmissible I x) (hI : I ⊆ I') : IsAdmissible I' x := ⟨h.1, PartitionPathRenaming.adapted_mono h.2 hI⟩
 
-theorem adapted_chain_top_path (I : Finset BinaryIndex) : IsAdmissible I PartitionPath.topPath :=
-  admissible_mono ⟨⟨⟨∅, PartitionPathRenaming.supported_zero⟩, fun t ht => by rw [PartitionPathRenaming.top_path_apply,
+theorem admissible_zeroPath (I : Finset BinaryIndex) : IsAdmissible I PartitionPath.zeroPath :=
+  admissible_mono ⟨⟨⟨∅, PartitionPathRenaming.supported_zero⟩, fun t ht => by rw [PartitionPathRenaming.zero_path_apply,
       ite_eq_left ht]⟩, PartitionPathRenaming.supported_zero⟩
     (Finset.empty_subset I)
 
-theorem admissible_scale_of_pos (h : IsAdmissible I x) {y : ℝ} (hy : 0 < y) : IsAdmissible I (x.scale_transfer_props y) := by
+theorem admissible_scale_of_pos (h : IsAdmissible I x) {y : ℝ} (hy : 0 < y) : IsAdmissible I (x.rescaleTime y) := by
   refine admissible_of_step_conditions (fun s t hst => h.2.mono (div_le_div_of_nonneg_right hst hy.le))
     (h.2.finite.subset (by rintro _ ⟨t, rfl⟩; exact ⟨_, rfl⟩)) (fun t _ => ?_) ?_
     (fun t ht => h.2.pos _ (div_pos ht hy)) fun t ht => h.1.2 _ (div_nonpos_of_nonpos_of_nonneg ht hy.le)
@@ -61,18 +61,18 @@ theorem admissible_scale_of_pos (h : IsAdmissible I x) {y : ℝ} (hy : 0 < y) : 
     rw [lt_div_iff₀ hy, sub_mul, div_mul_cancel₀ t hy.ne']
     exact hs.1
   · obtain ⟨t, ht⟩ := h.2.high
-    exact ⟨t * y, by rw [PartitionPath.scale_transfer_props, mul_div_cancel_right₀ t hy.ne', ht]⟩
+    exact ⟨t * y, by rw [PartitionPath.rescaleTime, mul_div_cancel_right₀ t hy.ne', ht]⟩
 
-theorem scaled_path_zero (x : PartitionPath BinaryIndex) : shift3 x 0 = PartitionPath.topPath := ite_eq_left le_rfl
+theorem scaled_path_zero (x : PartitionPath BinaryIndex) : scaleOrTop x 0 = PartitionPath.zeroPath := ite_eq_left le_rfl
 
-theorem admissible_shift (h : IsAdmissible I x) (y : ℝ) : IsAdmissible I (shift3 x y) := by
-  unfold shift3
+theorem admissible_scale (h : IsAdmissible I x) (y : ℝ) : IsAdmissible I (scaleOrTop x y) := by
+  unfold scaleOrTop
   split_ifs with hy
-  exacts [adapted_chain_top_path I, admissible_scale_of_pos h (not_le.1 hy)]
+  exacts [admissible_zeroPath I, admissible_scale_of_pos h (not_le.1 hy)]
 
-theorem importedChain_shift (h : x.ImportedChain) (y : ℝ) : (shift3 x y).ImportedChain :=
+theorem isPosAdapted_scaleOrTop (h : x.IsPosAdapted) (y : ℝ) : (scaleOrTop x y).IsPosAdapted :=
   let ⟨_, on⟩ := h.1
-  (admissible_shift ⟨h, on⟩ y).1
+  (admissible_scale ⟨h, on⟩ y).1
 
 private theorem admissible_add_same_support (h : IsAdmissible I x) (h' : IsAdmissible I x') : IsAdmissible I (x.add x') := by
   have neg : ∀ t ≤ 0, x.add x' t = ⊥ := fun t ht => by simp [PartitionPath.add, ht, h.1.2 t ht, h'.1.2 t ht]
@@ -111,34 +111,34 @@ theorem admissible_move (h : IsAdmissible I x) {g : Equiv.Perm (Config BinaryInd
   rw [PartitionPath.move, h.1.2 t ht]
   exact (PartitionPathRenaming.moveOrderIso g).map_bot
 
-theorem add_topPath_and_topPath_add (x : PartitionPath BinaryIndex) : x.add PartitionPath.topPath = x ∧
-    PartitionPath.topPath.add x = x := by
-  constructor <;> funext t <;> rw [PartitionPath.add, PartitionPathRenaming.top_path_apply] <;> split_ifs <;> simp
+theorem add_zeroPath_and_zeroPath_add (x : PartitionPath BinaryIndex) : x.add PartitionPath.zeroPath = x ∧
+    PartitionPath.zeroPath.add x = x := by
+  constructor <;> funext t <;> rw [PartitionPath.add, PartitionPathRenaming.zero_path_apply] <;> split_ifs <;> simp
 
-theorem move_top_path (g : Equiv.Perm (Config BinaryIndex)) : (PartitionPath.topPath : PartitionPath BinaryIndex).move g =
-    PartitionPath.topPath := by
+theorem move_zero_path (g : Equiv.Perm (Config BinaryIndex)) : (PartitionPath.zeroPath : PartitionPath BinaryIndex).move g =
+    PartitionPath.zeroPath := by
   funext t
-  rw [PartitionPath.move, PartitionPathRenaming.top_path_apply]
+  rw [PartitionPath.move, PartitionPathRenaming.zero_path_apply]
   split_ifs
   exacts [(PartitionPathRenaming.moveOrderIso g).map_bot, (PartitionPathRenaming.moveOrderIso g).map_top]
 
-theorem shift_move (x : PartitionPath BinaryIndex) (g : Equiv.Perm (Config BinaryIndex)) (y : ℝ) : shift3 (x.move g) y =
-    (shift3 x y).move g := by
-  unfold shift3
+theorem scale_move (x : PartitionPath BinaryIndex) (g : Equiv.Perm (Config BinaryIndex)) (y : ℝ) : scaleOrTop (x.move g) y =
+    (scaleOrTop x y).move g := by
+  unfold scaleOrTop
   split_ifs
-  exacts [(move_top_path g).symm, rfl]
+  exacts [(move_zero_path g).symm, rfl]
 
-theorem shift_add2 (x x' : PartitionPath BinaryIndex) (y : ℝ) : shift3 (x.add x') y = (shift3 x y).add (shift3 x' y) := by
-  unfold shift3
+theorem scaleOrTop_add (x x' : PartitionPath BinaryIndex) (y : ℝ) : scaleOrTop (x.add x') y = (scaleOrTop x y).add (scaleOrTop x' y) := by
+  unfold scaleOrTop
   split_ifs with hy
-  · exact (add_topPath_and_topPath_add _).1.symm
+  · exact (add_zeroPath_and_zeroPath_add _).1.symm
   · funext t
-    simp only [PartitionPath.add, PartitionPath.scale_transfer_props, div_le_iff₀ (not_le.1 hy), zero_mul]
+    simp only [PartitionPath.add, PartitionPath.rescaleTime, div_le_iff₀ (not_le.1 hy), zero_mul]
 
-theorem compatible_self (h : x.Adapted2 I) : PartitionPath.Comparable3 I x x :=
+theorem comparableOn_self (h : x.AdaptedTo I) : PartitionPath.ComparableOn I x x :=
   ⟨h, h, fun s t => (le_total s t).imp (fun l => sup_le_sup_right (h.mono l) _) fun l => sup_le_sup_right (h.mono l) _⟩
 
-theorem partition_entropy_nonneg2 (I : Finset BinaryIndex) (Y : CoordIndex BinaryIndex) : 0 ≤ partitionEntropy I Y :=
+theorem partition_entropy_nonneg2 (I : Finset BinaryIndex) (Y : ConfigPartition BinaryIndex) : 0 ≤ partitionEntropy I Y :=
   Finset.expect_nonneg fun _ _ => neg_nonneg.2 (Real.log_nonpos (by positivity) (mod_cast Finset.dens_le_one))
 
 theorem quantile_inner_self_nonneg (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) : 0 ≤ PartitionPath.quantileInner I x x :=

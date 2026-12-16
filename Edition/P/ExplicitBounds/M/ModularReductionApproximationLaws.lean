@@ -13,7 +13,7 @@ import Mathlib.MeasureTheory.Measure.Real
 open MeasureTheory
 noncomputable section
 namespace ArithBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
 
 def BoxLawModReduction : Prop := ∀ {σ : Type} [Fintype σ] (Z : σ → IntRandomVariable) (z : σ → ℝ)
   (π : ℝ), ApproxProductUniform Z z π → ∀ Q : σ → ℕ, (∀ α, 1 ≤ Q α) →
@@ -70,7 +70,7 @@ def ModApproxEntropyBound : Prop := ∀ {σ : Type} [Fintype σ] [DecidableEq σ
 theorem box_law_mod_reduction : BoxLawModReduction := by
   intro σ _ Z z π ⟨hl, ht⟩ Q hQ
   refine (ModularEquidistribution.tv_mod_le hl (fun α => (Q α : ℤ)) (fun α => by exact_mod_cast hQ α)
-    (Measure.pi fun α => box_estimate_of_components (z α))).trans (add_le_add ht ?_)
+    (Measure.pi fun α => integerBoxLaw (z α))).trans (add_le_add ht ?_)
   refine (tvDist_pi_box_mod_le_sum z Q hQ).trans (Finset.sum_le_sum fun α _ => ?_)
   split_ifs with h1
   · simp only [h1, Nat.cast_one, map_mod_one_eq_uniformMod_one, total_variation_self, le_refl]
@@ -83,9 +83,9 @@ theorem exists_mod_approx_of_uniform : ExistsModApproxOfUniform := by
 
 theorem exists_mod_approx_fresh_coords : ExistsModApproxFreshCoords := by
   intro σ _ _ q _ Z I K π hDataZ hR
-  obtain ⟨E₀, J, hd, hUniformCopy, hBound⟩ := PrimeCoordinates.exists_disjoint_uniform_copy (σ → ZMod q) (I ∪ K)
+  obtain ⟨E₀, J, hd, hUniformCopy, hCopySupp⟩ := PrimeCoordinates.exists_disjoint_uniform_copy (σ → ZMod q) (I ∪ K)
   have hDependsOnUnion : DependsOn E₀ ((I ∪ J : Finset CoordSlot) : Set CoordSlot) :=
-    (PrimeCoordinates.Locality.dependsOn_of_copySupport_is hBound).mono (by simp)
+    (PrimeCoordinates.Locality.dependsOn_of_copySupport_is hCopySupp).mono (by simp)
   have hZc : DependsOn (fun ω α => (Z α ω : ZMod q)) ((I ∪ J : Finset CoordSlot) : Set CoordSlot) :=
     fun ω ω' e => funext fun α =>
       congrArg (fun z : ℤ => (z : ZMod q)) (hDataZ α fun i hi => e i (by simp [hi]))
@@ -93,10 +93,10 @@ theorem exists_mod_approx_fresh_coords : ExistsModApproxFreshCoords := by
     (PrimeCoordinates.Loc.stack fun α => ⟨I, hDataZ α⟩).comp fun x α => x α % (q : ℤ)
   have lv : Loc fun ω α => ((E₀ ω α).val : ℤ) := hUniformCopy.1.comp fun x α => ((x α).val : ℤ)
   obtain ⟨g, hg, hgp⟩ := PrimeCoordinates.exists_renaming_mismatch_le hDependsOnUnion hZc
-    (ε := totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α ω % (q : ℤ)) (Measure.pi fun _ => uniformMod q)) fun A => by
+    (ε := totalVariationDistance (uniformProductMeasure.map fun ω α => Z α ω % (q : ℤ)) (Measure.pi fun _ => uniformMod q)) fun A => by
       rw [← ModularEquidistribution.map_val_eq_uniform hUniformCopy, total_variation_symm]
-      have h := (abs_sub_le_iff.1 (abs_sub_le_total_variation (pairConsistencyIndicator.map fun ω α => ((E₀ ω α).val : ℤ))
-        (pairConsistencyIndicator.map fun ω α => Z α ω % (q : ℤ)) {c | (fun α => (c α : ZMod q)) ∈ A})).1
+      have h := (abs_sub_le_iff.1 (abs_sub_le_total_variation (uniformProductMeasure.map fun ω α => ((E₀ ω α).val : ℤ))
+        (uniformProductMeasure.map fun ω α => Z α ω % (q : ℤ)) {c | (fun α => (c α : ZMod q)) ∈ A})).1
       rw [map_measureReal_apply (measurable_of_local lv) MeasurableSet.of_discrete,
         map_measureReal_apply (measurable_of_local hLocMod) MeasurableSet.of_discrete] at h
       simpa [prob] using h
@@ -134,7 +134,7 @@ theorem mod_approx_push_hom : ModApproxPushHom := by
   exact hβ (congrFun ((congrArg Φ (funext hcon)).trans (hDataZ ω)) β)
 
 theorem mod_approx_row_op : ModApproxRowOp := by
-  intro σ _ _ q _ Z E p α γ β χ h hNonzero hu
+  intro σ _ _ q _ Z E p α γ β χ h hCoordNe hu
   have hDataZ : ∀ ω, ModularEquidistribution.rowOp α γ (β : ZMod q) (χ : ZMod q)
       (fun δ => (Z δ ω : ZMod q)) = fun δ => (updateLinearCombination Z α γ β χ δ ω : ZMod q) := fun ω => by
     funext δ
@@ -148,10 +148,10 @@ theorem mod_approx_row_op : ModApproxRowOp := by
     · subst hδ; simp [ModularEquidistribution.rowOp]
     · simp [ModularEquidistribution.rowOp, hδ]
   rw [hE]
-  exact mod_approx_push_hom q Z E p _ _ h (ModularEquidistribution.rowOp_surjective hNonzero hu _) hDataZ
+  exact mod_approx_push_hom q Z E p _ _ h (ModularEquidistribution.rowOp_surjective hCoordNe hu _) hDataZ
 
 theorem mod_approx_row_op_inv : ModApproxRowOpInv := by
-  intro σ _ _ q _ Z E' p α γ β χ hNonzero hu h
+  intro σ _ _ q _ Z E' p α γ β χ hCoordNe hu h
   obtain ⟨b', hb'⟩ := hu.exists_right_inv
   have hBPrimeUnit : IsUnit b' := IsUnit.of_mul_eq_one_right _ hb'
   have hDataZ : ∀ ω, ModularEquidistribution.rowOp α γ b' (-(b' * (χ : ZMod q)))
@@ -159,15 +159,15 @@ theorem mod_approx_row_op_inv : ModApproxRowOpInv := by
     funext δ
     by_cases hδ : δ = α
     · subst hδ
-      simp [ModularEquidistribution.rowOp, updateLinearCombination, Function.update_apply, hNonzero.symm]
+      simp [ModularEquidistribution.rowOp, updateLinearCombination, Function.update_apply, hCoordNe.symm]
       linear_combination (Z δ ω : ZMod q) * hb'
     · simp [ModularEquidistribution.rowOp, updateLinearCombination, hδ]
   refine ⟨fun δ ω => ModularEquidistribution.rowOp α γ b' (-(b' * (χ : ZMod q))) (fun δ' => E' δ' ω) δ,
-    mod_approx_push_hom q _ E' p Z _ h (ModularEquidistribution.rowOp_surjective hNonzero hBPrimeUnit _) hDataZ, ?_⟩
+    mod_approx_push_hom q _ E' p Z _ h (ModularEquidistribution.rowOp_surjective hCoordNe hBPrimeUnit _) hDataZ, ?_⟩
   funext δ ω
   by_cases hδ : δ = α
   · subst hδ
-    simp [ModularEquidistribution.rowOp, Function.update_apply, hNonzero.symm]
+    simp [ModularEquidistribution.rowOp, Function.update_apply, hCoordNe.symm]
     linear_combination ((χ : ZMod q) * E' γ ω - E' δ ω) * hb'
   · simp [ModularEquidistribution.rowOp, hδ]
 
@@ -182,8 +182,8 @@ theorem mod_approx_entropy_bound : ModApproxEntropyBound := by
   intro σ _ _ q _ Z E E' p p' hE hEPrime hpp α
   have hloc : Loc fun ω => E α ω - E' α ω :=
     ((hE.1.1.comp fun v => v α).pair2 (hEPrime.1.1.comp fun v => v α)).comp fun x => x.1 - x.2
-  have hLocAtZero := PrimeCoordinates.entropy_le_fano_const hloc 0
-  rw [ZMod.card] at hLocAtZero
+  have hFanoAtZero := PrimeCoordinates.entropy_le_fano_const hloc 0
+  rw [ZMod.card] at hFanoAtZero
   set r := prob fun ω => E α ω - E' α ω ≠ 0
   have hr0 : 0 ≤ r := measureReal_nonneg
   have hr : r ≤ p + p' := by

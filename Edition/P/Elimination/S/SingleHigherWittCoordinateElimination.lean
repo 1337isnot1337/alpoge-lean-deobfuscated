@@ -1,6 +1,6 @@
 /- Reading edition
-Combines support preservation, two-polynomial elimination, product weight bounds, and
-derivative estimates to derive the elimination step for one higher Witt coordinate.
+Proves CoordinateRemovalCriterion for higher y via a prime q disjoint from nonzero S
+\ {y} polynomials, taking irreducible F ∣ R and level-0 derivative G ∈ q with F ∤ G.
 -/
 
 import P.Elimination.W.WittEliminationAndGridExtensionAssembly
@@ -23,10 +23,10 @@ private theorem supported_diff_of_exponent_zero {σ K : Type} [Field K] {S : Set
   exact (Finsupp.mem_support_iff.1 hxa) (h a ha)
 
 private theorem prime_mul_lowest_weight_le_higher {p : ℕ} [Fact p.Prime] {r n : ℕ} {v y : CoordIndex (constantDepth r n)}
-    (hWitness : v.1.2 = 0)
+    (hvLevelZero : v.1.2 = 0)
     (hy : y.1.2 ≠ 0) : (p : ℝ) * coordWeight p v ≤ coordWeight p y := by
   have hp : (1 : ℝ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).one_lt.le
-  simp only [coordWeight, constantDepth, hWitness, zero_add, pow_one]
+  simp only [coordWeight, constantDepth, hvLevelZero, zero_add, pow_one]
   rw [← mul_div_assoc, ← pow_two]
   gcongr
   all_goals first | exact hp | omega
@@ -42,7 +42,7 @@ private theorem coord_weight_le_index_weight {p : ℕ} [Fact p.Prime] {r n : ℕ
   nlinarith
 
 theorem removeHigherCoordinate : CoordinateRemovalCriterion := by
-  intro hShiftDerivation dvd two ext pow hSum hAuxiliary hPreparation p _ K _ _ _ r m S y Q c γ δ e hS hy hQ hδ hUpper he hp hInf
+  intro hShiftDerivation dvd two ext pow hSum hIrredFactor hPreparation p _ K _ _ _ r m S y Q c γ δ e hS hy hQ hδ hUpper he hp hInf
   classical
   by_contra hnot
   let M : Submonoid (CoordPolynomial K (constantDepth r (m + 1))) :=
@@ -55,7 +55,7 @@ theorem removeHigherCoordinate : CoordinateRemovalCriterion := by
   have hout : ∀ x ∈ q, x ∈ supported K (S \ {y}) → x = 0 := fun x hx hxS => by
     by_contra h0
     exact Set.disjoint_left.1 hQDisjoint hx ⟨hxS, h0⟩
-  obtain ⟨ρ, R, hρ, hRBound, hRS, hRProp, hRExtra⟩ := pow p K r m S Q c γ δ e hS hQ hδ hUpper he hInf
+  obtain ⟨ρ, R, hρ, hRNeZero, hRS, hRProp, hRWeightBound⟩ := pow p K r m S Q c γ δ e hS hQ hδ hUpper he hInf
   have hRelR : DerivativesInIdeal p q (ρ * δ) R := by
     refine hSum p K r (m + 1) q Q R (c + δ) δ ρ hρ ?_ hRProp
     have hc : (c + δ + δ : ℝ) = c + 2 * δ := by ring
@@ -73,10 +73,10 @@ theorem removeHigherCoordinate : CoordinateRemovalCriterion := by
       calc γ * N.factorial * e ^ N * ρ ≤ p * δ * ρ := Nat.mul_le_mul_right _ key
         _ = p * (ρ * δ) := by ring
     have hFactorialProdCastLe : ((γ * N.factorial * e ^ N * ρ : ℕ) : ℝ) ≤ p * (ρ * δ) := by exact_mod_cast hFactorialProdLe
-    exact mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hRExtra a ha).trans hFactorialProdCastLe
-  obtain ⟨F, hIrred, hFDvdR, hFProp⟩ := hAuxiliary p K r (m + 1) q R (ρ * δ) hq hRBound hRWeight hRelR
+    exact mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hRWeightBound a ha).trans hFactorialProdCastLe
+  obtain ⟨F, hIrred, hFDvdR, hFProp⟩ := hIrredFactor p K r (m + 1) q R (ρ * δ) hq hRNeZero hRWeight hRelR
   have hF0 : F ≠ 0 := hIrred.ne_zero
-  have hFSupported : F ∈ supported K S := dvd _ K S F R hRBound hRS hFDvdR
+  have hFSupported : F ∈ supported K S := dvd _ K S F R hRNeZero hRS hFDvdR
   have hSupportNonempty : F.support.Nonempty := Finset.nonempty_iff_ne_empty.2 (mt MvPolynomial.support_eq_empty.1 hF0)
   have hp0 : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   have hFMemQ : F ∈ q := by
@@ -89,7 +89,7 @@ theorem removeHigherCoordinate : CoordinateRemovalCriterion := by
     by_contra h
     push Not at h
     exact hF0 (hout F hFMemQ (supported_diff_of_exponent_zero hFSupported h))
-  obtain ⟨v, hVSpec, hVExtra⟩ := hPreparation p K r (m + 1) F hIrred
+  obtain ⟨v, hVSpec, hDerivFNeZero⟩ := hPreparation p K r (m + 1) F hIrred
   set G := D p K (Finsupp.single v 1) F with hG
   have hSingleWeight : indexWeight p 1 (Finsupp.single v 1) = coordWeight p v := by
     rw [PolynomialElimination.multiIndexWeight_single, Nat.cast_one, one_mul]
@@ -106,7 +106,7 @@ theorem removeHigherCoordinate : CoordinateRemovalCriterion := by
     have hSingleEstimate := deriv_mem_weightedDegLe (Finsupp.single v 1) hFWeightSup
     have hHNeZero2 : H ≠ 0 := by
       rintro rfl
-      exact hVExtra (by rw [hH, mul_zero])
+      exact hDerivFNeZero (by rw [hH, mul_zero])
     obtain ⟨b, hb⟩ := Finset.nonempty_iff_ne_empty.2 (mt MvPolynomial.support_eq_empty.1 hHNeZero2)
     obtain ⟨d, hd, hle⟩ := (ext _ K (fun u => (1 : Fin r → ℝ) u.1.1 * coordWeight p u) F H a₁ ha₁ b hb).2
     change indexWeight p 1 a₁ + indexWeight p 1 b ≤ indexWeight p 1 d at hle
@@ -116,10 +116,10 @@ theorem removeHigherCoordinate : CoordinateRemovalCriterion := by
     have := PolynomialElimination.unit_index_weight_nonneg (p := p) b
     have := coord_weight_pos (p := p) v
     linarith
-  obtain ⟨H, hHMemSpan, hHNeZero2, hHSpec2⟩ := two _ K S y F G hIrred hFSupported hGSupported hFNotDvdG
+  obtain ⟨H, hHMemSpan, hHNeZero2, hHSupported⟩ := two _ K S y F G hIrred hFSupported hGSupported hFNotDvdG
   have hHMemQ : H ∈ q := (Ideal.span_le.2 (by
     rw [Set.insert_subset_iff, Set.singleton_subset_iff]
     exact ⟨hFMemQ, hGMemQ⟩)) hHMemSpan
-  exact hHNeZero2 (hout H hHMemQ hHSpec2)
+  exact hHNeZero2 (hout H hHMemQ hHSupported)
 
 end ArithmeticCore.PolynomialElimination

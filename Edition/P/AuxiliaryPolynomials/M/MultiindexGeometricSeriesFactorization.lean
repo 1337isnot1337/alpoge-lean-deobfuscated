@@ -1,6 +1,6 @@
 /- Reading edition
-Splits sums over finite tuples of natural numbers into iterated sums and factors
-multivariate geometric series into products of reciprocal differences.
+Proves geometricRatio p m T < 1 (p ≥ 2, T > 0), and splits ENNReal sums over Fin
+n → ℕ inductively to factor ∑' β, y ^ (∑ j, c j * β j) as ∏ j, (1 - y ^ c j)⁻¹.
 -/
 
 import P.AuxiliaryPolynomials.W.WeightedExponentCountingEstimates

@@ -61,7 +61,7 @@ def IsNatural : Prop :=
   ∀ (R S : Type) [CommRing R] [Algebra K R] [CommRing S] [Algebra K S] (f : R →ₐ[K] S) (P : T.CoordinateFamily R),
     (ψ S (T.map f P)).toMul.left = specMap2 (f : R →+* S) ≫ (ψ R P).toMul.left
 
-variable {T} (ho : T.degreeBound30 o)
+variable {T} (ho : T.IsChartIndex o)
 
 def universalChartPoint : T.CoordinateFamily (ChartRing3 ρ o) :=
   (T.exists_point_of_chart_solution ho chartGen_self_eq_one aeval_chartGens_relation_eq_zero).choose

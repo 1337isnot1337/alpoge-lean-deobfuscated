@@ -38,22 +38,22 @@ theorem _root_.ArithmeticCore.Scales.dist_proj_le_of_lift (a c : ℕ) (ha : 1 �
     ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 c (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_J 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hd eventually_sizeParams_of_large_radius hat hP invLambdaPow invLogPow ht hl hIndexJ hJ₁ 𝒮 j hj B G hG
   clear hAlBound2 hBeLower2
-  have size : s.base_proof n C₀ ≤ s.budget n C₀ (ex n j) := (Nat.le_self_pow (by unfold ex; omega) _).trans (Nat.le_add_right _ _)
-  have exists_uniform_multiplier_of_lifts : Uniform2 B.Y := (nondegenerate_pair_iff.1 (B.exists_uniform_multiplier_of_lifts (s.two_le_budget ..) (s.two_le_budget ..))).2.1
-  have hBound := eventually_sizeParams_of_large_radius _ B.Y size exists_uniform_multiplier_of_lifts
+  have size : s.baseSizeBound n C₀ ≤ s.budget n C₀ (ex n j) := (Nat.le_self_pow (by unfold ex; omega) _).trans (Nat.le_add_right _ _)
+  have hUniformY : Uniform2 B.Y := (uniform_pair_iff.1 (B.uniform_coordinate_pair (s.two_le_budget ..) (s.two_le_budget ..))).2.1
+  have hBound := eventually_sizeParams_of_large_radius _ B.Y size hUniformY
   refine dist_proj_le_of_stabilizer_bound B.Y G fun g hg => ?_
-  have lift := hG.lift.g (fun p => ((𝒮 p).T.up_symmetric j hj.le).eqv) hBound.1 g
+  have lift := hG.lift.g (fun p => ((𝒮 p).T.G_equivariant j hj.le).eqv) hBound.1 g
   rw [show rename2 g (lift2 B.Y) = lift2 (rename2 g B.Y) from rfl, hg] at lift
   have read := hd (g • G) G _ _ (hG.rat.g hA g) hG.rat (by linarith)
     (by linarith [le_self_pow₀ hJ₁ (by norm_num : 3 ≠ 0)])
   have hInvLogLe : (ArithmeticCore.Scales.invLogPow s) a ≤ 1 / 4 := (invLogPow.2.1 ha).trans (by rw [ArithmeticCore.Scales.invLogPow, pow_one, one_div]; gcongr)
   obtain ⟨p, ⟨h₁, h₂⟩, h₃⟩ := ((lift.conj2 hG.lift).conj2 read).exists_of_lt_one (by linarith) hP
   obtain ⟨E, hE⟩ := hat hBound p
-  linarith [h₁ E hE, h₂ E hE, dist_triangle_right (A.restrictValue p.1 (g • G)) (A.restrictValue p.1 G) ((𝒮 p).shiftIncrement ((𝒮 p).T.G j E))]
+  linarith [h₁ E hE, h₂ E hE, dist_triangle_right (A.reduceFiltration p.1 (g • G)) (A.reduceFiltration p.1 G) ((𝒮 p).pushforward ((𝒮 p).T.G j E))]
 omit hA in
 private theorem _root_.ArithmeticCore.Scales.eventually_exists_good_injective_sample2
     [ArithmeticCore.Scales.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (r : ℕ) (z : Fin (s.floorJPower C₀ + 1) → A.M.F)
-    (err : PowerOfTwoConstraints C₀ s.J → (Fin (2 * r) → Fin (s.floorJPower C₀ + 1)) → ℝ), (r : ℝ) * s.exceptionRateNNReal 16 ≤ s.lam ^ 4 →
+    (err : PrimeInDyadicInterval C₀ s.J → (Fin (2 * r) → Fin (s.floorJPower C₀ + 1)) → ℝ), (r : ℝ) * s.exceptionRateNNReal 16 ≤ s.lam ^ 4 →
     (∀ i, IsDiscreteBounded (z i) (s.exceptionRateNNReal 16) (r * s.exceptionRateNNReal 16)) → (∀ p σ, 0 ≤ err p σ) →
     (∀ p, (𝔼 σ, err p σ) ≤ 5 * r * (s.exceptionRateNNReal 16 : ℝ) ^ 2) → ∃ σ, Function.Injective (castSuccIndex ℚ ∘ σ) ∧
       norm2 (genericFiberPoint A.mass (castSuccIndex ℚ) (s.exceptionRateNNReal 16) r z σ 0) ^ 2 -
@@ -67,13 +67,13 @@ private theorem _root_.ArithmeticCore.Scales.eventually_exists_good_injective_sa
   obtain ⟨count, -, many, prime⟩ := sizes r hr
   have l₀ : 0 < s.lam := by linarith
   have l₁ : 1 ≤ s.lam := by linarith
-  have pos : 0 < s.exceptionRateNNReal 16 := by rw [← NNReal.coe_pos, coe_cut_weight l₀.le]; exact anti.2.2.1 16
+  have pos : 0 < s.exceptionRateNNReal 16 := by rw [← NNReal.coe_pos, coe_exceptionRateNNReal l₀.le]; exact anti.2.2.1 16
   have inj : Function.Injective (castSuccIndex ℚ : Fin (s.floorJPower C₀ + 1) → ℚ) := fun i i' e =>
     Fin.ext (Nat.succ_injective (Nat.cast_injective e))
   have clippedFloor : 5 * r * (s.exceptionRateNNReal 16 : ℝ) ^ 2 ≤ 5 * s.invLambdaPow 12 :=
     calc 5 * r * (s.exceptionRateNNReal 16 : ℝ) ^ 2 = 5 * (s.exceptionRateNNReal 16 * (r * s.exceptionRateNNReal 16)) := by ring
       _ ≤ 5 * (s.exceptionRateNNReal 16 * s.lam ^ 4) := by gcongr
-      _ = 5 * s.invLambdaPow 12 := by rw [coe_cut_weight l₀.le, exceptionRate_add_mul_pow l₀ 12 4]
+      _ = 5 * s.invLambdaPow 12 := by rw [coe_exceptionRateNNReal l₀.le, exceptionRate_add_mul_pow l₀ 12 4]
   have hMass := (expected_sample_defect_le A.mass pos (fiber_bound_of_injective inj) (by
     rw [Fintype.card_fin, mul_one_div, div_le_one (by positivity)]
     exact_mod_cast many) hz).trans clippedFloor
@@ -86,7 +86,7 @@ private theorem _root_.ArithmeticCore.Scales.eventually_exists_good_injective_sa
           (normOf_nonneg _) (by positivity))
     linarith [sample_correction_nonneg A.mass (ν := castSuccIndex ℚ) (ϑ := s.exceptionRateNNReal 16) (z := z) σ,
       sq_nonneg (norm2 (genericFiberPoint A.mass (castSuccIndex ℚ) (s.exceptionRateNNReal 16) r z σ 0))]
-  have mean : ∀ p : PowerOfTwoConstraints C₀ s.J, (𝔼 σ, (err p σ + 2 * badSampleIndicator (castSuccIndex (algClosureZMod p.1)) σ)) ≤ 6 * s.invLambdaPow 12 := fun p => by
+  have mean : ∀ p : PrimeInDyadicInterval C₀ s.J, (𝔼 σ, (err p σ + 2 * badSampleIndicator (castSuccIndex (algClosureZMod p.1)) σ)) ≤ 6 * s.invLambdaPow 12 := fun p => by
     have p₀ : (0 : ℝ) < (p.1 : ℕ) := Nat.cast_pos.2 p.1.2.pos
     have hExpectLe : (𝔼 σ : Fin (2 * r) → Fin (s.floorJPower C₀ + 1), badSampleIndicator (castSuccIndex (algClosureZMod p.1)) σ) ≤ _ :=
       expected_badSampleIndicator_le (fiber_bound_cast_succ (K := algClosureZMod p.1) p.1 p.1.2.pos (by have := (prime p).2; omega)) (2 * r)
@@ -127,13 +127,13 @@ private theorem _root_.ArithmeticCore.Scales.eventually_shift_increment_dist_le2
     [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hAlBound2 : 2 * a' + 3 ≤ ArithmeticCore.Scales.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (j : ℕ), j < n →
     ∀ (B : BudgetBox s n C₀ j) (G y z₀ : A.M.F) (R D D' D'' ε ς : ℝ) (r : ℕ), ArithmeticCore.Scales.OffCoordinateLift d 𝒮 B G ς D' → ArithmeticCore.Scales.SumProductState d 𝒮 B y R D ε →
     ArithmeticCore.Scales.GridApproximation d C₀ s y G R D'' r z₀ → ε ≤ 1 / 2 → norm2 y ≤ 2 * (ArithmeticCore.Scales.encoding_of_combined_input s) * s.lam → (r : ℝ) * s.exceptionRateNNReal 16 ≤ s.lam ^ 4 →
-    ∃ (u : ∀ p, (𝒮 p).W.M.F) (err : PowerOfTwoConstraints C₀ s.J → (Fin (2 * r) → Fin (s.floorJPower C₀ + 1)) → ℝ), (∀ p σ, 0 ≤ err p σ) ∧
+    ∃ (u : ∀ p, (𝒮 p).W.M.F) (err : PrimeInDyadicInterval C₀ s.J → (Fin (2 * r) → Fin (s.floorJPower C₀ + 1)) → ℝ), (∀ p σ, 0 ≤ err p σ) ∧
       (∀ p, (𝔼 σ, err p σ) ≤ 5 * r * (s.exceptionRateNNReal 16 : ℝ) ^ 2) ∧ ForMostGoodPrimes (ε + ς + s.invLambdaPow 16) fun p =>
         IsBoundedBy (u p) (R + 2 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) ∧
-        TaggedSlotIndex (𝒮 p).T j (ε * s.lam + (ArithmeticCore.Scales.invLogPow s) a' * s.lam) (orbitExtension B.X (stabilizerProj B.X (u p))) ∧
+        TowerApproxBounds (𝒮 p).T j (ε * s.lam + (ArithmeticCore.Scales.invLogPow s) a' * s.lam) (orbitExtension B.X (stabilizerProj B.X (u p))) ∧
         ∀ σ, Function.Injective (castSuccIndex (algClosureZMod p.1) ∘ σ) →
-          dist (genericFiberPoint (A.res p.1).mass (castSuccIndex _) (s.exceptionRateNNReal 16) r (fun i => B.g (i + 1) • A.restrictValue p.1 z₀) σ 0)
-            ((𝒮 p).shiftIncrement (u p)) ≤ √(err p σ) + (ε * s.lam + upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam * ς + 3 * s.invLambdaPow 16) + 1 := by
+          dist (genericFiberPoint (A.res p.1).mass (castSuccIndex _) (s.exceptionRateNNReal 16) r (fun i => B.g (i + 1) • A.reduceFiltration p.1 z₀) σ 0)
+            ((𝒮 p).pushforward (u p)) ≤ √(err p σ) + (ε * s.lam + upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam * ς + 3 * s.invLambdaPow 16) + 1 := by
   classical
   filter_upwards [ArithmeticCore.Scales.eventually_box_interpolation_bound n h₀ a' (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_log 3 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
@@ -141,25 +141,25 @@ private theorem _root_.ArithmeticCore.Scales.eventually_shift_increment_dist_le2
     hG hy hz hε hn hr
   clear hAlBound2
   obtain ⟨hRed, card, good⟩ := (hy.shadow.conj2 hG.lift).conj2 hz.red
-  have one : ∀ p : PowerOfTwoConstraints C₀ s.J, ∃ (u : (𝒮 p).W.M.F) (err : (Fin (2 * r) → Fin (s.floorJPower C₀ + 1)) → ℝ),
+  have one : ∀ p : PrimeInDyadicInterval C₀ s.J, ∃ (u : (𝒮 p).W.M.F) (err : (Fin (2 * r) → Fin (s.floorJPower C₀ + 1)) → ℝ),
       (∀ σ, 0 ≤ err σ) ∧ (𝔼 σ, err σ) ≤ 5 * r * (s.exceptionRateNNReal 16 : ℝ) ^ 2 ∧ (p.1.1 ∉ hRed →
-        IsBoundedBy u (R + 2 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) ∧ TaggedSlotIndex (𝒮 p).T j (ε * s.lam + (ArithmeticCore.Scales.invLogPow s) a' * s.lam) (orbitExtension B.X (stabilizerProj B.X u)) ∧
+        IsBoundedBy u (R + 2 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) ∧ TowerApproxBounds (𝒮 p).T j (ε * s.lam + (ArithmeticCore.Scales.invLogPow s) a' * s.lam) (orbitExtension B.X (stabilizerProj B.X u)) ∧
         ∀ σ, Function.Injective (castSuccIndex (algClosureZMod p.1) ∘ σ) →
-          dist (genericFiberPoint (A.res p.1).mass (castSuccIndex _) (s.exceptionRateNNReal 16) r (fun i => B.g (i + 1) • A.restrictValue p.1 z₀) σ 0)
-            ((𝒮 p).shiftIncrement u) ≤ √(err σ) + (ε * s.lam + upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam * ς + 3 * s.invLambdaPow 16) + 1) := fun p => by
+          dist (genericFiberPoint (A.res p.1).mass (castSuccIndex _) (s.exceptionRateNNReal 16) r (fun i => B.g (i + 1) • A.reduceFiltration p.1 z₀) σ 0)
+            ((𝒮 p).pushforward u) ≤ √(err σ) + (ε * s.lam + upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam * ς + 3 * s.invLambdaPow 16) + 1) := fun p => by
     by_cases hp : p.1.1 ∈ hRed
     · exact ⟨0, 0, fun _ => le_rfl, by simpa using by positivity, fun h => absurd hp h⟩
     obtain ⟨⟨⟨yo, sh, range, controlled_approx_of_same_point⟩, lift⟩, red⟩ := good p hp
     have size : norm2 (yo B.X) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 * s.lam := by
-      have h₁ := norm_le_norm_add_dist ((𝒮 p).shiftIncrement (yo B.X)) (A.restrictValue p.1 y)
-      rw [((𝒮 p).pushforward_firstMoment_and_norm _).2, (degree_reduce p.1 y).2, dist_comm] at h₁
+      have h₁ := norm_le_norm_add_dist ((𝒮 p).pushforward (yo B.X)) (A.reduceFiltration p.1 y)
+      rw [((𝒮 p).pushforward_firstMoment_and_norm _).2, (reduce_firstMoment_and_norm p.1 y).2, dist_comm] at h₁
       have h₂ : (2 * (ArithmeticCore.Scales.encoding_of_combined_input s) + ε) * s.lam ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 * s.lam := by gcongr; nlinarith
       linarith
     obtain ⟨u, err, e₀, e₁, e₂⟩ := loc p (A.res p.1) (𝒮 p) j hj B yo _ R
-      (ε * s.lam + upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam * ς + 3 * s.invLambdaPow 16) r (A.restrictValue p.1 z₀) sh range size hz.low hr
+      (ε * s.lam + upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam * ς + 3 * s.invLambdaPow 16) r (A.reduceFiltration p.1 z₀) sh range size hz.low hr
       ((reduce_range_and_grid p.1).2 hz.clippedFloor) fun E hE => by
-        have box := dist_box_eq_of_compatible (A.restrictValue p.1 y) (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • A.restrictValue p.1 G) ((𝒮 p).shiftIncrement (yo B.X))
-          (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • (𝒮 p).shiftIncrement ((𝒮 p).T.G j E))
+        have box := dist_box_le_add_dist (A.reduceFiltration p.1 y) (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • A.reduceFiltration p.1 G) ((𝒮 p).pushforward (yo B.X))
+          (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • (𝒮 p).pushforward ((𝒮 p).T.G j E))
         rw [MetricCone.dist_smul_smul] at box
         rw [(𝒮 p).pushforward_add, (𝒮 p).pushforward_smul]
         refine (dist_triangle _ _ _).trans ((add_le_add red box).trans ?_)
@@ -171,7 +171,7 @@ private theorem _root_.ArithmeticCore.Scales.eventually_norm_sq_decrease2 (a c :
     [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C : ℝ)] (hAlBound2 : a + 1 ≤ ArithmeticCore.Scales.logT.al) (hBeLower2 : c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (j : ℕ), j < n →
     ∀ (B : BudgetBox s n C₀ j) (G y z₀ u y' : A.M.F) (R D D' ε Ψ : ℝ) (r : ℕ), ArithmeticCore.Scales.OffCoordinateLift d 𝒮 B G ((ArithmeticCore.Scales.invLogPow s) a) (s.lam ^ c) →
     ArithmeticCore.Scales.SumProductState d 𝒮 B y R D ε → ArithmeticCore.Scales.GridApproximation d C₀ s y G R D' r z₀ → norm2 y ≤ 2 * (ArithmeticCore.Scales.encoding_of_combined_input s) * s.lam → norm2 u ≤ s.lam ^ 4 →
-    u.mean2 = z₀.mean2 → pairing2 z₀ (stabilizerProj B.Y G) ≤ pairing2 u (stabilizerProj B.Y G) → dist y' (stabilizerProj B.X u.center2) ≤ s.invLambdaPow 16 →
+    u.firstMoment = z₀.firstMoment → pairing2 z₀ (stabilizerProj B.Y G) ≤ pairing2 u (stabilizerProj B.Y G) → dist y' (stabilizerProj B.X u.centerByFirstMoment) ≤ s.invLambdaPow 16 →
     Ψ ≤ norm2 z₀ ^ 2 - norm2 u ^ 2 + 2 → norm2 y' ^ 2 ≤ norm2 y ^ 2 - Ψ + 40 * (ArithmeticCore.Scales.invLogPow s) a * s.lam ^ 2 := by
   filter_upwards [ArithmeticCore.Scales.dist_proj_le_of_lift (n := n) hA h₀ a c ha (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_log 3 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
@@ -210,9 +210,9 @@ private theorem _root_.ArithmeticCore.Scales.eventually_norm_sq_decrease2 (a c :
       _ = 36 * (ArithmeticCore.Scales.invLogPow s) a * s.lam ^ 2 := by ring
   have e₃ : 1 ≤ (ArithmeticCore.Scales.invLogPow s) a * s.lam ^ 2 := by nlinarith
   have close : norm2 y' ≤ norm2 (stabilizerProj B.X u) + 3 * s.invLambdaPow 16 := by
-    have h₁ := (dist_stabilizerProj_le B.X u.center2 u).trans_eq (dist_centered_eq_abs_first_moment u)
+    have h₁ := (dist_stabilizerProj_le B.X u.centerByFirstMoment u).trans_eq (dist_centered_eq_abs_first_moment u)
     rw [mean] at h₁
-    linarith [norm_le_norm_add_dist y' (stabilizerProj B.X u.center2), norm_le_norm_add_dist (stabilizerProj B.X u.center2) (stabilizerProj B.X u), hz.mean]
+    linarith [norm_le_norm_add_dist y' (stabilizerProj B.X u.centerByFirstMoment), norm_le_norm_add_dist (stabilizerProj B.X u.centerByFirstMoment) (stabilizerProj B.X u), hz.mean]
   have short : norm2 (stabilizerProj B.X u) ≤ s.lam ^ 4 := (norm_proj_le (stabilizer_fixed_closed_subcone B.X).1 (stabilizer_fixed_closed_subcone B.X).2 u).trans hu
   have e₄ := pow_le_pow_left₀ (normOf_nonneg _) close 2
   have e₅ := mul_le_mul_of_nonneg_left short hAnti.le
@@ -252,7 +252,7 @@ theorem _root_.ArithmeticCore.Scales.exists_energy_decrement (a' : ℕ)
   have l₀ : 0 < s.lam := by linarith
   have l₁ : 1 ≤ s.lam := by linarith
   have hLamMono : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := fun h => pow_le_pow_right₀ l₁ h
-  have pos : 0 < s.exceptionRateNNReal 16 := by rw [← NNReal.coe_pos, coe_cut_weight l₀.le]; exact anti.2.2.1 16
+  have pos : 0 < s.exceptionRateNNReal 16 := by rw [← NNReal.coe_pos, coe_exceptionRateNNReal l₀.le]; exact anti.2.2.1 16
   have hRateLeTenth : ∀ k, 1 ≤ k → s.invLambdaPow k ≤ 1 / 10 := fun k hk =>
     (anti.2.2.2 hk).trans (by rw [Sc.invLambdaPow, pow_one, one_div]; gcongr)
   have hLamBound := hRateLeTenth 16 (by norm_num)
@@ -275,10 +275,10 @@ theorem _root_.ArithmeticCore.Scales.exists_energy_decrement (a' : ℕ)
     (by linarith [hz.ht, pow_nonneg l₀.le (C₁ + 42)]) inj
   have psi := orbit_interpolation_estimate (W := A.toEquivariantModel) (castSuccIndex ℚ) (s.exceptionRateNNReal 16) r (fun i => B.g (i + 1)) z₀ σ
   set ξ := genericFiberPoint A.mass (castSuccIndex ℚ) (s.exceptionRateNNReal 16) r (fun i => B.g (i + 1) • z₀) σ
-  have mean : (ξ 0).mean2 = z₀.mean2 := first_moment_sample_of_step_val_eq A.mass pos inj z₀ hz.clippedFloor (fun i a => A.hActDim _ _ _) 0
-  have small : |(ξ 0).mean2| ≤ 2 * s.invLambdaPow 16 := mean ▸ hz.mean
+  have mean : (ξ 0).firstMoment = z₀.firstMoment := first_moment_sample_of_step_val_eq A.mass pos inj z₀ hz.clippedFloor (fun i a => A.hActDim _ _ _) 0
+  have small : |(ξ 0).firstMoment| ≤ 2 * s.invLambdaPow 16 := mean ▸ hz.mean
   have range : IsBoundedBy (ξ 0) (r * s.exceptionRateNNReal 16) := sample_filtration_bounded A.mass σ 0
-  obtain ⟨y', rat, controlled_approx_of_same_point, lift⟩ := proj 𝒮 B.X (ξ 0).center2 _ _ uo ⟨_, coord_dependsOn_singleton _ _⟩ (IsRat.center2 hA fin range)
+  obtain ⟨y', rat, controlled_approx_of_same_point, lift⟩ := proj 𝒮 B.X (ξ 0).centerByFirstMoment _ _ uo ⟨_, coord_dependsOn_singleton _ _⟩ (IsRat.centerByFirstMoment hA fin range)
     (by linarith [hLamMono (show 4 ≤ 16 by norm_num)]) (by linarith [hz.ht, pow_nonneg l₀.le (C₁ + 42)])
   refine ⟨y', 𝔼 i : Fin (s.floorJPower C₀ + 1), dist (B.g (i + 1) • z₀) (ξ (castSuccIndex ℚ i)) ^ 2,
     Finset.expect_nonneg fun _ _ => sq_nonneg _, ⟨rat.mono (by linarith [hz.high]) ?_, ?_, ?_⟩, ?_, ?_⟩
@@ -288,13 +288,13 @@ theorem _root_.ArithmeticCore.Scales.exists_energy_decrement (a' : ℕ)
   · exact (CompleteCATZeroSpace.dist_proj_le ((stabilizer_fixed_closed_subcone B.X).1.closed_convex_nonempty (stabilizer_fixed_closed_subcone B.X).2) y' (fixed_proj B.X _)).trans
       (controlled_approx_of_same_point.trans (anti.2.2.2 (by norm_num)))
   ·
-    have exists_uniform_multiplier_of_lifts : Uniform2 B.X := (nondegenerate_pair_iff.1 (B.exists_uniform_multiplier_of_lifts (s.two_le_budget ..) (s.two_le_budget ..))).1
+    have hUniformX : Uniform2 B.X := (uniform_pair_iff.1 (B.uniform_coordinate_pair (s.two_le_budget ..) (s.two_le_budget ..))).1
     refine (((shadow.conj2 good).conj2 red).conj2 lift).mono ?_ fun p ⟨⟨⟨⟨h₁, h₂, h₃⟩, h₄, h₅, h₆⟩, h₇⟩, h₈⟩ => ?_
     · linarith [anti.2.2.2 (show 1 ≤ 16 by norm_num), anti.2.2.2 (show 1 ≤ 21 by norm_num)]
-    have read := (orbit_extension_eqv_and_base exists_uniform_multiplier_of_lifts (fixed_proj B.X (uo p))).2
+    have read := (orbit_extension_eqv_and_base hUniformX (fixed_proj B.X (uo p))).2
     refine ⟨_, h₂.mono (add_mul _ _ _).ge, ?_, ?_⟩ <;> rw [read]
     · exact (h₁.stabilizerProj B.X).mono (by linarith)
-    have d₁ := (lipschitz_reduce p.1 (ξ 0).center2 (ξ 0)).trans_eq (dist_centered_eq_abs_first_moment _)
+    have d₁ := (lipschitz_reduce p.1 (ξ 0).centerByFirstMoment (ξ 0)).trans_eq (dist_centered_eq_abs_first_moment _)
     have d₂ := h₇ h₅ 0 fun v => Nat.cast_zero.trans_ne (h₆ v).symm
     have d₃ := h₃ σ h₅
     have hSqrtErrLe : √(err p σ) ≤ 1 := Real.sqrt_le_one.2 h₄
@@ -321,7 +321,7 @@ theorem _root_.ArithmeticCore.Scales.exists_energy_decrement (a' : ℕ)
         linarith [(prime p).1, hLamMono (show 20 ≤ 52 by norm_num)]
       exact_mod_cast this
     have move := prime_orbit_displacement_le p.1 hEightLe (prime p).2 B.g_add z₀ ξ _ _ (h₂ h₁)
-    refine (dist_triangle4 _ (B.g p.1 • A.restrictValue p.1 z₀) (A.restrictValue p.1 z₀) _).trans ?_
-    rw [_root_.dist_smul, dist_comm _ (A.restrictValue p.1 z₀)]
+    refine (dist_triangle4 _ (B.g p.1 • A.reduceFiltration p.1 z₀) (A.reduceFiltration p.1 z₀) _).trans ?_
+    rw [_root_.dist_smul, dist_comm _ (A.reduceFiltration p.1 z₀)]
     linarith [hRateLeTenth 21 (by norm_num)]
 end AuxiliaryTheory.PrimeCoordinates

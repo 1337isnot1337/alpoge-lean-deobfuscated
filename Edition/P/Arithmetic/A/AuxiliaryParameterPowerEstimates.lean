@@ -142,7 +142,7 @@ theorem parameter_estimates_of_growth_bounds : frameNumericsReduction := by
     have hQSixtyLeJSq : (Q : ℝ) ^ 60 ≤ J ^ 2 :=
       ((pow_le_pow_right₀ hOneLeQ (by norm_num)).trans hQPowLeJ).trans (le_self_pow₀ hJ1 (by norm_num))
     refine ⟨?_, ?_⟩
-    · unfold FrobeniusData.translateWitt
+    · unfold PrimePowerApproximationData.translateWitt
       refine Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩
       have h120 : 8 * (Q : ℝ) ^ 120 ≤ w ^ 35 :=
         mul_pow_le_pow_of_lt_two_hundred (by linarith) hOneLeQ (by norm_num) ht hSlotDegreeEq hw1 (by norm_num)
@@ -190,7 +190,7 @@ theorem parameter_estimates_of_growth_bounds : frameNumericsReduction := by
   ·
     show 0 ≤ S.levelBounds3 ∧ S.levelBounds3 ≤ J ^ 6 ∧ (Q : ℝ) ^ 20 * J ^ 2 ≤ S.η * J ^ 6
     have hDefEq : S.levelBounds3 = 4 * (J ^ 3 + S.c₀ * (S.depth5 : ℝ) ^ 2) / (J ^ 2)⁻¹ := by
-      unfold FrobeniusData.levelBounds3; rw [hP.num.Db, hη]
+      unfold PrimePowerApproximationData.levelBounds3; rw [hP.num.Db, hη]
     refine ⟨?_, ?_, ?_⟩
     · rw [hDefEq]
       exact div_nonneg (mul_nonneg (by norm_num) (add_nonneg (by positivity)

@@ -8,7 +8,7 @@ import P.Arithmetic.S.SquareRootAndHeightErrorBoundsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 
 theorem parameter_bounds_of_preconditions : primePowerTransvectionReduction := by
   intro hWindowData stepOne stepTwo A d n S b C J t Q pre

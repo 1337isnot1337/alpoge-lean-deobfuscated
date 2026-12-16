@@ -24,7 +24,7 @@ theorem CanonicalHeights2.P.EndomorphismProjection.exists_bounded_endomorphism_p
   exact ⟨N, hN.trans (num.1 4 17 99 R _ _ witness (by omega) (by omega) (num.1 9 16 17 R _ _ witness (by omega) (by omega) le_rfl)), pr⟩
 
 open CanonicalHeights2.P.PeriodEndomorphisms CanonicalHeights2.P.EndomorphismProjection Matrix Module in
-theorem CanonicalHeights2.P.torsion_bound_of_projection_inputs (level_four_theta_of_hermitian_lifts : CanonicalHeights2.ThetaGaloisLawOnTorsion) (sharedConsequence2 : TorsionPoints2.kernelBoundTransfer) (minimalSpanBound : TorsionPoints2.MinimalSubspaceSpanBound) (consequence_of_common_and_shared : TorsionPoints2.SiegelProjectionStatement) (adj : TorsionPoints2.AlgebraicExtensionZeroBound) (nm : TorsionPoints2.NumericalBounds) : CanonicalHeights2.BoundedScaledProjectionModuloSubspace := by
+theorem CanonicalHeights2.P.torsion_bound_of_projection_inputs (level_four_theta_of_hermitian_lifts : CanonicalHeights2.ThetaGaloisLawOnTorsion) (sharedConsequence2 : TorsionPoints2.kernelBoundTransfer) (minimalSpanBound : TorsionPoints2.MinimalSubspaceSpanBound) (consequence_of_common_and_shared : TorsionPoints2.SiegelProjectionStatement) (adj : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy) (nm : TorsionPoints2.NumericalBounds) : CanonicalHeights2.BoundedScaledProjectionModuloSubspace := by
   intro h e W c ε θ hWSpec k fd lv U hU
   have s : W ∈ Siegel2.siegelProof h := hWSpec.sg
   have d0 : 0 < finrank ℚ k := finrank_pos

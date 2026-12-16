@@ -13,7 +13,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints scaledCoordWeight hasNormalizedWeights)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
@@ -88,18 +88,18 @@ theorem step_reduction_of_filtration_bounds : ScaledStepEstimateReduction := by
     hIndexJ.smul E _ _ _ hU hF
   have hNPos : (0 : ℝ≥0) < N := by exact_mod_cast hN
   set y' : A.M.F := (N : ℝ≥0)⁻¹ • y with hDecomp4
-  have hd : dist (A.restrictValue P y') w ≤ K.invLogPow 52 := by
+  have hd : dist (A.reduceFiltration P y') w ≤ K.invLogPow 52 := by
     have hw' : w = (N : ℝ≥0)⁻¹ • ((N : ℝ≥0) • w) := (inv_smul_smul₀ hNPos.ne' w).symm
     rw [hDecomp4, LocalExpansionData.reduce_smul, hw', ← hScaleSmul, MetricCone.dist_smul_smul]
     calc (((N : ℝ≥0)⁻¹ : ℝ≥0) : ℝ) *
-          dist (A.restrictValue P y) (K.S.point2 (shearedCoordinateRows K dep z) ((N : ℝ≥0) • G.wt dep s t) P E)
+          dist (A.reduceFiltration P y) (K.S.point2 (shearedCoordinateRows K dep z) ((N : ℝ≥0) • G.wt dep s t) P E)
         ≤ (((N : ℝ≥0)⁻¹ : ℝ≥0) : ℝ) * (N * K.invLogPow 52) :=
           mul_le_mul_of_nonneg_left hdy (by positivity)
       _ = K.invLogPow 52 := by
         have : (N : ℝ) ≠ 0 := by exact_mod_cast hN.ne'
         push_cast
         field_simp
-  have hnorm : w.extendedGroupLaw = ProbabilityTheory.gaussianReal 0 (norm2 w ^ 2).toNNReal :=
+  have hnorm : w.marginalMeasure = ProbabilityTheory.gaussianReal 0 (norm2 w ^ 2).toNNReal :=
     hIndexJ.normal E _ _ hU hF
   set v : ℝ≥0 := (norm2 w ^ 2).toNNReal with hvDef
   have hLamLe : K.lam ^ 2 / 12 ≤ (v : ℝ) := by
@@ -128,7 +128,7 @@ theorem step_reduction_of_filtration_bounds : ScaledStepEstimateReduction := by
     push_cast
     field_simp
   have hr := hK.errorBound_pos 35
-  have hR := hLatticeDet _ (A.restrictValue P y') w v (K.invLogPow 52) (K.invLogPow 35) ((l : ℝ) / N) hVPos hr hnorm hd
+  have hR := hLatticeDet _ (A.reduceFiltration P y') w v (K.invLogPow 52) (K.invLogPow 35) ((l : ℝ) / N) hVPos hr hnorm hd
   rw [LocalExpansionData.step_reduce, hScaledStep] at hR
   have hshift : ValuedLattice.dist2 (w.step ((l : ℝ) / N)) (w.step b) ≤ 2 * h / K.lam := by
     refine (step_dist_le_abs_val_sub w _ _).trans ?_
@@ -186,7 +186,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 
 private theorem dist_sup_le_add {L : Type*} [Lattice L] [ValuedLattice L] (a a' b b' : L) :
     ValuedLattice.dist2 (a ⊔ a') (b ⊔ b') ≤ ValuedLattice.dist2 a b + ValuedLattice.dist2 a' b' := by
@@ -268,7 +268,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 hasNormalizedWeights)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
@@ -345,13 +345,13 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone
 
 namespace BoundedExpressionReduction
 
-theorem norm_centered_bool_indicator_le_one2 (A : LocalExpansionData) (T : A.M.Sub Unit) : norm2 (Filtration2.indicator2 T).center2 ≤ 1 := by
+theorem norm_centered_bool_indicator_le_one2 (A : LocalExpansionData) (T : A.M.Sub Unit) : norm2 (Filtration2.indicator2 T).centerByFirstMoment ≤ 1 := by
   have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass2
-  have h₁ := Filtration2.norm_truncation_le hm (Filtration2.indicator2 T)
+  have h₁ := Filtration2.norm_centerByFirstMoment_le hm (Filtration2.indicator2 T)
   have h₂ : norm2 (Filtration2.indicator2 T) ^ 2 ≤ 1 := (Filtration2.norm_indicator_sq T).trans_le ((Filtration2.val_le_total T).trans_eq hm)
   exact h₁.trans ((sq_le_one_iff₀ (normOf_nonneg _)).1 h₂)
 
@@ -382,7 +382,7 @@ theorem bounded_expression_reduction : uniformityInputReduction := by
   have hMoveTransfer := hBase2.move (pairedCoordinateShear K dep z) (pairedCoordinateShear K dep (-z)) (a.mv z) _ _ _ _ _ a.hCoordFamily.1
     (a.hAdapted9 z (coordinate_bound_two_of_admissible a hz)) hNegStage hinv hIndicatorFiltration
   have htop := a.top _ _ hmid (by positivity) hMoveTransfer
-  have hvol : (A.bracket2 a.q).volume3 (a.mv z • a.Λ) = 0 := (A.height_smul_origin_fixed a.q (a.mv z) a.Λ).1.trans a.volume3
+  have hvol : (A.bracket2 a.q).relativeVolume (a.mv z • a.Λ) = 0 := (A.height_smul_origin_fixed a.q (a.mv z) a.Λ).1.trans a.volume3
   have h₃ := K.S.additionLawsExistIff.twist.ind a.q (a.mv z • a.Λ) (x.eval V.val) ((1 : ℕ) : ℝ≥0) hvol
   have h₁ := (K.S.additionLawsExistIff.twist.inv a.q (a.mv z) a.Λ).2 _ hmid.1
   rw [smul_inv_smul, h₃] at h₁
@@ -390,11 +390,11 @@ theorem bounded_expression_reduction : uniformityInputReduction := by
       -A.localFiltrationValue a.q a.Λ ((a.mv z)⁻¹ • ((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)) := by
     rw [← h₁]
     simp [LocalGeodesicModel.latticeValue]
-  have hn : norm2 ((a.mv z)⁻¹ • ((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)).center2 ≤ 1 := by
-    rw [hMoved.2.1, Filtration2.truncation_smul, normOf_smul]
+  have hn : norm2 ((a.mv z)⁻¹ • ((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)).centerByFirstMoment ≤ 1 := by
+    rw [hMoved.2.1, Filtration2.centerByFirstMoment_smul, normOf_smul]
     simpa using norm_centered_bool_indicator_le_one2 A (x.eval V.val)
   have hIndexJ := hK.j_pos
-  have e₁ : K.invLogPow 10 * K.J * norm2 ((a.mv z)⁻¹ • ((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)).center2 ≤
+  have e₁ : K.invLogPow 10 * K.J * norm2 ((a.mv z)⁻¹ • ((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)).centerByFirstMoment ≤
       K.invLogPow 10 * K.J := mul_le_of_le_one_right (mul_nonneg (hK.errorBound_pos 10).le hIndexJ.le) hn
   have e₂ : (K.Q : ℝ) ^ 11 * K.lam * K.J * (((1 : ℕ) : ℝ) / (K.Q : ℝ) ^ 15) = K.invLogPow 4 * K.J := by
     have := hK.prime_pow_real_pos 15

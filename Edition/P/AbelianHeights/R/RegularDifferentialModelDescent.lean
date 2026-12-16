@@ -51,7 +51,7 @@ private theorem exists_complex_embedding_extension {K L : Type} [Field K] [Numbe
 private def scaleModelCoefficient {g : ℕ} {K E : Type} [Field K] [Field E] [Algebra K E]
     (m : ImportedTopFormModel K E g) (b : E) (hb : b ≠ 0) : ImportedTopFormModel K E g where
   ring := m.ring ⊔ Algebra.adjoin K {b}
-  toAlgebra2 := m.toAlgebra2.sup ⟨{b}, by rw [Finset.coe_singleton]⟩
+  ringFinitelyGenerated := m.ringFinitelyGenerated.sup ⟨{b}, by rw [Finset.coe_singleton]⟩
   isFractionRing := by
     have := m.isFractionRing
     refine IsFractionRing.of_field _ _ fun z => ?_

@@ -10,7 +10,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 namespace SaturatedFiltrationAdditivity
 
@@ -21,7 +21,7 @@ theorem paired_mass_difference_add {n : ℕ} (κ : ℝ) {σ B : Type} [Fintype B
   unfold pairedMassDifference
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun β _ => ?_
-  simp only [EffectiveMixedShimuraModelForm.mass2, Pi.add_apply, NNReal.coe_add, add_mul, Finset.sum_add_distrib]
+  simp only [GrowthScaleModels.mass2, Pi.add_apply, NNReal.coe_add, add_mul, Finset.sum_add_distrib]
   ring
 
 theorem gram_combination_add_right2 {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ξ : WittFrameCombination W n} {κ : ℝ} {ζ : PrimePowerCombination W n}
@@ -42,7 +42,7 @@ theorem inner_eq_integral_mul {W : PrimeCoordinates.ResidueClosureModel p} {n : 
     {a b₁ b₂ : σ × Fin n → ℝ≥0} {c₁ c₂ : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.iterateFrobenius2 (PrimeCoordinates.PrimeFieldClosure p) p) W.M}
     (hDataZ : Uniform2 (fun ω α => Z α ω)) (hw : IsFrame2 w) (hinj : Function.Injective (Sum.elim top bot))
     (h₁ : SaturatedRowWitness ξ κ Z w top bot N s a b₁ c₁) (h₂ : SaturatedRowWitness ξ κ Z w top bot N s a b₂ c₂) :
-    pairing2 c₁ c₂ = ∑ x, ∑ y, (b₁ x : ℝ) * EffectiveMixedShimuraModelForm.blockMinGram σ n κ x y * b₂ y := by
+    pairing2 c₁ c₂ = ∑ x, ∑ y, (b₁ x : ℝ) * GrowthScaleModels.blockMinGram σ n κ x y * b₂ y := by
   have hlim := (LocalModels.ProjectiveFiltration.tendsto_gram_genericFiber c₁ c₂).comp
     (OnePoint.coe_injective (X := PrimeCoordinates.PrimeFieldClosure p)).tendsto_cofinite
   refine tendsto_nhds_unique hlim (tendsto_const_nhds.congr' ?_)

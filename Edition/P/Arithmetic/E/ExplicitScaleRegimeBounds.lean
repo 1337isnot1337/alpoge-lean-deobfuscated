@@ -191,16 +191,16 @@ theorem eventually_invPowers_pos_antitone : ∀ᶠ s : Sc in scaleFilter, (∀ a
 theorem eventually_size_and_log_bounds (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀) [Control (n : ℝ)] : ∀ᶠ s : Sc in scaleFilter,
     20 ≤ s.logSizeBound n C₀ ∧
     s.logSizeBound n C₀ ≤ ((n + 4) * C₀ + 21) * (ArithmeticCore.Scales.encoding_of_combined_input s) ∧
-        (2 * s.J ^ C₀) ^ (n + 3) * s.J ^ 20 ≤ s.base_proof n C₀ := by
+        (2 * s.J ^ C₀) ^ (n + 3) * s.J ^ 20 ≤ s.baseSizeBound n C₀ := by
   filter_upwards [eventually_le_J 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)), eventually_two_pow_le_J n,
       eventually_log_J_le, eventually_le_J 3 (ArithmeticCore.Scales.le_T_of_le_million
       (by norm_num))] with s h2 hn hScaleCondition2 h3
   set N := (n + 4) * C₀ + 20 with hN
   have hIndexJ : 0 < s.J := by linarith
   have hOneLeJPow : 1 ≤ s.J ^ N := one_le_pow₀ (by linarith)
-  have hJPowLeBase : s.J ^ N ≤ s.base_proof n C₀ := Nat.le_ceil _
-  have hBaseLeJPowSucc : (s.base_proof n C₀ : ℝ) ≤ s.J ^ (N + 1) :=
-    calc (s.base_proof n C₀ : ℝ) ≤ s.J ^ N + 1 := (Nat.ceil_lt_add_one (by positivity)).le
+  have hJPowLeBase : s.J ^ N ≤ s.baseSizeBound n C₀ := Nat.le_ceil _
+  have hBaseLeJPowSucc : (s.baseSizeBound n C₀ : ℝ) ≤ s.J ^ (N + 1) :=
+    calc (s.baseSizeBound n C₀ : ℝ) ≤ s.J ^ N + 1 := (Nat.ceil_lt_add_one (by positivity)).le
       _ ≤ s.J ^ N * 2 := by linarith
       _ ≤ s.J ^ N * s.J := by gcongr
       _ = s.J ^ (N + 1) := (pow_succ _ _).symm

@@ -18,7 +18,7 @@ open MvPolynomial Encodable ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSettin
 
 private lemma exists_bounded_chart_of_certificate (hL : SignedPolynomialCorrectness) {a n E : ℕ} {K : Type} [Field K] [CharZero K]
     (x' : ℕ → K) (y : Fin a → K) (hy : ∀ i : Fin a, x' i = y i) (C : ChartCertificate)
-    (hC : C.bounded_coordinate_chart a (a + n) = true) (hValZero8 : ∀ q ∈ C.constraints, SearchProcedure2.val x' q = 0)
+    (hC : C.bounded_coordinate_chart a (a + n) = true) (hValZero8 : ∀ q ∈ C.constraints, SignedPolynomialCode.val x' q = 0)
     (htop : (gen fun i : Fin (a + n + 1) => x' i) = ⊤) (hE : encode C ≤ E) :
     ∃ A : JacobianChart y n, A.s ≤ E ∧ (∀ i, ∃ t ∈ C.coneGenerators, A.x i = x' t) ∧
       (∀ i, Bounded2 E (A.ρ i)) ∧ Bounded2 (squaredTowerBound E) A.inv := by
@@ -77,7 +77,7 @@ private lemma exists_bounded_chart_of_certificate (hL : SignedPolynomialCorrectn
           simp only [List.length_append] at hk; omega
         exact ⟨.inr (.inr ⟨k - n, hk'⟩), by
           simp [e, ind, show n + (k - n) = k by omega, List.getElem?_eq_getElem hk]⟩
-  have hUsedIndexInRange : ∀ p : SearchProcedure2, p.usesAllowedVariables a (U ++ V) = true → ∀ m ∈ p, ∀ i ∈ m.2, ∃ t, e t = i :=
+  have hUsedIndexInRange : ∀ p : SignedPolynomialCode, p.usesAllowedVariables a (U ++ V) = true → ∀ m ∈ p, ∀ i ∈ m.2, ∃ t, e t = i :=
     fun p hp m hm i hi => hAllowedIndexInRange i (vars_check_eq_true_iff.1 hp m hm i hi)
   let xC : Fin n ⊕ Fin V.length → K := fun t => x' (e (.inr t))
   have hz : Sum.elim y xC = fun t => x' (e t) := by
@@ -103,33 +103,33 @@ private lemma exists_bounded_chart_of_certificate (hL : SignedPolynomialCorrectn
       · rw [hl]; exact ⟨rfl, by simp⟩
     · rw [hc, List.getD_nil]; exact ⟨rfl, by simp⟩
   let ρ : Fin V.length → MvPolynomial (Fin a ⊕ Fin n ⊕ Fin V.length) ℤ := fun r =>
-    SearchProcedure2.val (pullbackVar e) (R.getD r [])
+    SignedPolynomialCode.val (pullbackVar e) (R.getD r [])
   let polyMatrix : Matrix (Fin V.length) (Fin V.length) (MvPolynomial (Fin a ⊕ Fin n ⊕ Fin V.length) ℤ) :=
-    Matrix.of fun l c => SearchProcedure2.val (pullbackVar e) ((auxList.getD c []).getD l [])
-  have hIndexedEval : ∀ (k : Fin a ⊕ Fin n ⊕ Fin V.length) (p : SearchProcedure2), p.usesAllowedVariables a (U ++ V) = true →
-      aeval (fun t => x' (e t)) (pderiv k (SearchProcedure2.val (pullbackVar e) p)) =
-        SearchProcedure2.val x' (p.partialDerivative (e k)) := by
+    Matrix.of fun l c => SignedPolynomialCode.val (pullbackVar e) ((auxList.getD c []).getD l [])
+  have hIndexedEval : ∀ (k : Fin a ⊕ Fin n ⊕ Fin V.length) (p : SignedPolynomialCode), p.usesAllowedVariables a (U ++ V) = true →
+      aeval (fun t => x' (e t)) (pderiv k (SignedPolynomialCode.val (pullbackVar e) p)) =
+        SignedPolynomialCode.val x' (p.partialDerivative (e k)) := by
     intro k p hp
     rw [show (fun t => x' (e t)) = x' ∘ e from rfl, ← aeval_rename, ← pderiv_rename he,
       rename_val_pullback_var e p (hUsedIndexInRange p hp), val_derivative_eq_aeval_pderiv hL]
   have hVl : ∀ l : Fin V.length, (U ++ V).getD (n + l) 0 = V.getD l 0 := fun l => by
     simp [List.getD_eq_getElem?_getD, hLengthU]
   have hMatrixProduct : (Matrix.of fun r l : Fin V.length =>
-        SearchProcedure2.val x' ((R.getD r []).partialDerivative ((U ++ V).getD (n + l) 0))) *
-      (Matrix.of fun l c : Fin V.length => SearchProcedure2.val x' ((auxList.getD c []).getD l [])) = 1 := by
+        SignedPolynomialCode.val x' ((R.getD r []).partialDerivative ((U ++ V).getD (n + l) 0))) *
+      (Matrix.of fun l c : Fin V.length => SignedPolynomialCode.val x' ((auxList.getD c []).getD l [])) = 1 := by
     ext r c
     have hr : (r : ℕ) < R.length := by have := r.isLt; omega
     have hc : (c : ℕ) < auxList.length := by have := c.isLt; omega
-    have hm : (SearchProcedure2.dotProduct2 (V.map fun l => R[r].partialDerivative l) auxList[c]).sub2
+    have hm : (SignedPolynomialCode.dotProduct2 (V.map fun l => R[r].partialDerivative l) auxList[c]).sub2
         (if (r : ℕ) = c then [(false, [])] else []) ∈ ChartCertificate.constraints (U, V, R, auxList, T) := by
       simp only [ChartCertificate.constraints, List.mem_append, List.mem_flatMap, List.mem_map]
       exact Or.inl (Or.inr ⟨(R[r], r), get_elem_mem_zip_idx hr, (auxList[c], c), get_elem_mem_zip_idx hc, rfl⟩)
     have h := hValZero8 _ hm
     rw [val_sub10 hL, sub_eq_zero, val_dot_product hL, List.length_map, ← Fin.sum_univ_eq_sum_range] at h
     rw [Matrix.mul_apply, Matrix.one_apply]
-    have h' : SearchProcedure2.val x' (if (r : ℕ) = c then [(false, [])] else []) = if r = c then 1 else 0 := by
+    have h' : SignedPolynomialCode.val x' (if (r : ℕ) = c then [(false, [])] else []) = if r = c then 1 else 0 := by
       by_cases hrc : r = c
-      · subst hrc; simp [SearchProcedure2.val]
+      · subst hrc; simp [SignedPolynomialCode.val]
       · have hRowNeCol : (r : ℕ) ≠ c := fun h => hrc (Fin.ext h)
         simp [hrc, hRowNeCol, val_nil]
     rw [← h', ← h]
@@ -156,14 +156,14 @@ private lemma exists_bounded_chart_of_certificate (hL : SignedPolynomialCorrectn
         exact Or.inl (Or.inl (Or.inr (hGetRMem r)))))
   · rw [hz, map_mul, AlgHom.map_det, AlgHom.map_det]
     have h1 : (aeval fun t => x' (e t)).mapMatrix polyMatrix =
-        Matrix.of fun l c : Fin V.length => SearchProcedure2.val x' ((auxList.getD c []).getD l []) := by
+        Matrix.of fun l c : Fin V.length => SignedPolynomialCode.val x' ((auxList.getD c []).getD l []) := by
       ext l c
       simp only [AlgHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, polyMatrix]
       exact aeval_comp_val_pullback_var e _ (hUsedIndexInRange _ (hM c l).1) x'
     have h2 : (aeval fun t => x' (e t)).mapMatrix
         (Matrix.of fun i j : Fin V.length => pderiv (Sum.inr (Sum.inr j)) (ρ i)) =
         Matrix.of fun r l : Fin V.length =>
-          SearchProcedure2.val x' ((R.getD r []).partialDerivative ((U ++ V).getD (n + l) 0)) := by
+          SignedPolynomialCode.val x' ((R.getD r []).partialDerivative ((U ++ V).getD (n + l) 0)) := by
       ext r l
       simp only [AlgHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, ρ]
       exact hIndexedEval _ _ (hEachNondegenerate _ (hGetRMem r))
@@ -179,7 +179,7 @@ private lemma exists_bounded_chart_of_certificate (hL : SignedPolynomialCorrectn
       simp only [ChartCertificate.constraints, List.mem_append, List.mem_map]
       exact Or.inr ⟨(T[(t : ℕ)], (t : ℕ)), get_elem_mem_zip_idx ht, rfl⟩
     have h : x' T[(t : ℕ)].2.1 * x' t + (-x' T[(t : ℕ)].1 + x' T[(t : ℕ)].2.2) = 0 := by
-      simpa [SearchProcedure2.val] using hValZero8 _ hm
+      simpa [SignedPolynomialCode.val] using hValZero8 _ hm
     have hmem : ∀ j ∈ U ++ V, x' j ∈ IntermediateField.adjoin ℚ (Set.range fun t => x' (e t)) :=
       fun j hj => by
         obtain ⟨τ, hτ⟩ := hAllowedIndexInRange j (Or.inr hj)
@@ -200,9 +200,9 @@ private lemma exists_bounded_chart_of_certificate (hL : SignedPolynomialCorrectn
     obtain ⟨h1, h2⟩ := det_degree_and_norm_le_bound ((length_le_encode V).trans hEncodeVLeE)
     exact ⟨hd.trans h1, hl.trans h2⟩
 
-private lemma exists_chart_cover_of_certificate (hL : SignedPolynomialCorrectness) {a n : ℕ} (P : FactorCertificate) (hP : P.check a (a + n) = true)
+private lemma exists_chart_cover_of_certificate (hL : SignedPolynomialCorrectness) {a n : ℕ} (P : FactorAtlasCertificate) (hP : P.check a (a + n) = true)
     {K : Type} [Field K] [CharZero K] (x : ℕ → K)
-    (hx : AlgebraicIndependent ℚ fun i : Fin (a + n) => x i) (hW : SearchProcedure2.val x P.1 = 0)
+    (hx : AlgebraicIndependent ℚ fun i : Fin (a + n) => x i) (hW : SignedPolynomialCode.val x P.1 = 0)
     (htop : (gen fun i : Fin (a + n + 1) => x i) = ⊤) :
     ∃ J ≤ squaredTowerBound (encode P), ∃ A : Fin J → JacobianChart (fun i : Fin a => x i) n,
       CoversValuations A ∧ ∀ j, (A j).s ≤ squaredTowerBound (encode P) ∧
@@ -211,49 +211,49 @@ private lemma exists_chart_cover_of_certificate (hL : SignedPolynomialCorrectnes
         Bounded2 (squaredTowerBound (encode P)) (A j).inv := by
   classical
   have hShiftLift2 := hP
-  simp only [FactorCertificate.check, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq,
+  simp only [FactorAtlasCertificate.check, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq,
     List.any_eq_true] at hShiftLift2
   obtain ⟨⟨⟨⟨⟨⟨hInitialCondition, hD⟩, hListCondition⟩, hlen⟩, hRestrict⟩, hFormulaStep⟩, hQ⟩ := hShiftLift2
   set N := a + n with hN
   set E := encode P with hE
   let x' : ℕ → K := fun j => if j ≤ N then x j else
-    ((P.2.1[j - (N + 1)]?).map fun d => SearchProcedure2.val x d.2 / SearchProcedure2.val x d.1).getD 0
+    ((P.2.1[j - (N + 1)]?).map fun d => SignedPolynomialCode.val x d.2 / SignedPolynomialCode.val x d.1).getD 0
   have hAgreeUpToN : ∀ j ≤ N, x' j = x j := fun j hj => ite_eq_left hj
-  have hFirstValNeZero : ∀ d ∈ P.2.1, SearchProcedure2.val x d.1 ≠ 0 := fun d hd =>
+  have hFirstValNeZero : ∀ d ∈ P.2.1, SignedPolynomialCode.val x d.1 ≠ 0 := fun d hd =>
     val_ne_zero_of_algebraicIndependent hL hx (var_lt_of_vars_check_nil (nonzero_base_check_iff.1 (hD d hd).1).1) (nonzero_base_check_iff.1 (hD d hd).1).2
-  have hValEqOfIndicesBounded : ∀ p : SearchProcedure2, (∀ m ∈ p, ∀ i ∈ m.2, i < N + 1) → SearchProcedure2.val x' p = SearchProcedure2.val x p :=
+  have hValEqOfIndicesBounded : ∀ p : SignedPolynomialCode, (∀ m ∈ p, ∀ i ∈ m.2, i < N + 1) → SignedPolynomialCode.val x' p = SignedPolynomialCode.val x p :=
     fun p hp => config_val_congr fun m hm i hi => hAgreeUpToN i (by have := hp m hm i hi; omega)
-  have hWeakenIndexBound : ∀ p : SearchProcedure2, (∀ m ∈ p, ∀ i ∈ m.2, i < N) → ∀ m ∈ p, ∀ i ∈ m.2, i < N + 1 :=
+  have hWeakenIndexBound : ∀ p : SignedPolynomialCode, (∀ m ∈ p, ∀ i ∈ m.2, i < N) → ∀ m ∈ p, ∀ i ∈ m.2, i < N + 1 :=
     fun p hp m hm i hi => by have := hp m hm i hi; omega
-  have heq : ∀ q ∈ P.equations N, SearchProcedure2.val x' q = 0 := by
+  have heq : ∀ q ∈ P.equations N, SignedPolynomialCode.val x' q = 0 := by
     intro q hq
-    simp only [FactorCertificate.equations, List.mem_cons, List.mem_map] at hq
+    simp only [FactorAtlasCertificate.equations, List.mem_cons, List.mem_map] at hq
     rcases hq with rfl | ⟨⟨d, i⟩, hdi, rfl⟩
     · rw [hValEqOfIndicesBounded _ (var_lt_of_vars_check_nil hInitialCondition)]
       exact hW
     · have h1 := List.mem_zipIdx_iff_getElem?.1 hdi
       have hdm : d ∈ P.2.1 := List.mem_of_getElem? h1
-      have hxi : x' (N + 1 + i) = SearchProcedure2.val x d.2 / SearchProcedure2.val x d.1 := by
+      have hxi : x' (N + 1 + i) = SignedPolynomialCode.val x d.2 / SignedPolynomialCode.val x d.1 := by
         simp only [x']
         rw [ite_eq_right (by omega), show N + 1 + i - (N + 1) = i by omega, h1]
         rfl
-      have hValSingleton : SearchProcedure2.val x' [(false, [N + 1 + i])] = x' (N + 1 + i) := by simp [SearchProcedure2.val]
+      have hValSingleton : SignedPolynomialCode.val x' [(false, [N + 1 + i])] = x' (N + 1 + i) := by simp [SignedPolynomialCode.val]
       rw [val_sub10 hL, mem_and_val_mul hL, hValSingleton, hxi, hValEqOfIndicesBounded _ (var_lt_of_vars_check_nil (hD d hdm).2),
         hValEqOfIndicesBounded _ (hWeakenIndexBound _ (var_lt_of_vars_check_nil (nonzero_base_check_iff.1 (hD d hdm).1).1)), mul_div_assoc',
         mul_div_cancel_left₀ _ (hFirstValNeZero d hdm), sub_self]
-  have hValZero8 : ∀ q ∈ P.constraints, SearchProcedure2.val x' q = 0 := by
+  have hValZero8 : ∀ q ∈ P.constraints, SignedPolynomialCode.val x' q = 0 := by
     intro q hq
     obtain ⟨r, hr⟩ := exists_mem_zip_of_mem_right hFormulaStep hq
     obtain ⟨hs, hz⟩ := hQ _ hr
     have h1 := val_eq_zero_of_is_zero hL x' hz
     rw [val_sub10 hL, mem_and_val_mul hL, val_dot_product_eq_zero hL x' _ _ heq, sub_zero] at h1
-    have hNonzero : SearchProcedure2.val x' r.1 ≠ 0 := by
+    have hNonzero : SignedPolynomialCode.val x' r.1 ≠ 0 := by
       rw [hValEqOfIndicesBounded _ (hWeakenIndexBound _ (var_lt_of_vars_check_nil (nonzero_base_check_iff.1 hs).1))]
       exact val_ne_zero_of_algebraicIndependent hL hx (var_lt_of_vars_check_nil (nonzero_base_check_iff.1 hs).1) (nonzero_base_check_iff.1 hs).2
     exact (mul_eq_zero.1 h1).resolve_left hNonzero
-  have hConstraintVanish : ∀ C ∈ P.2.2.1, ∀ q ∈ C.constraints, SearchProcedure2.val x' q = 0 := fun C hC q hq =>
+  have hConstraintVanish : ∀ C ∈ P.2.2.1, ∀ q ∈ C.constraints, SignedPolynomialCode.val x' q = 0 := fun C hC q hq =>
     hValZero8 q (by
-      simp only [FactorCertificate.constraints, List.mem_append, List.mem_flatMap]
+      simp only [FactorAtlasCertificate.constraints, List.mem_append, List.mem_flatMap]
       exact Or.inl ⟨C, hC, hq⟩)
   have hGenEqTop : (gen fun i : Fin (N + 1) => x' i) = ⊤ := by
     have h : (fun i : Fin (N + 1) => x' i) = fun i : Fin (N + 1) => x i :=
@@ -271,7 +271,7 @@ private lemma exists_chart_cover_of_certificate (hL : SignedPolynomialCorrectnes
   have hquot : ∀ t, N < t → QuotOfSize2 E (fun i : Fin (N + 1) => x i) (x' t) := by
     intro t ht
     have hxt : x' t =
-        ((P.2.1[t - (N + 1)]?).map fun d => SearchProcedure2.val x d.2 / SearchProcedure2.val x d.1).getD 0 :=
+        ((P.2.1[t - (N + 1)]?).map fun d => SignedPolynomialCode.val x d.2 / SignedPolynomialCode.val x d.1).getD 0 :=
       ite_eq_right (by omega)
     rcases hd : P.2.1[t - (N + 1)]? with _ | d
     · rw [hxt, hd]
@@ -280,12 +280,12 @@ private lemma exists_chart_cover_of_certificate (hL : SignedPolynomialCorrectnes
       have hdm : d ∈ P.2.1 := List.mem_of_getElem? hd
       have hEncodeDLeE : encode d ≤ E :=
         (encode_le_encode_list_of_mem hdm).trans ((encode_fst_le_encode _).trans (encode_snd_le_encode P))
-      have hr : ∀ p : SearchProcedure2, (∀ m ∈ p, ∀ i ∈ m.2, i < N + 1) →
+      have hr : ∀ p : SignedPolynomialCode, (∀ m ∈ p, ∀ i ∈ m.2, i < N + 1) →
           ∀ m ∈ p, ∀ i ∈ m.2, ∃ s : Fin (N + 1), (s : ℕ) = i :=
         fun p hp m hm i hi => ⟨⟨i, hp m hm i hi⟩, rfl⟩
       have h1 := hWeakenIndexBound _ (var_lt_of_vars_check_nil (nonzero_base_check_iff.1 (hD d hdm).1).1)
       have h2 := var_lt_of_vars_check_nil (hD d hdm).2
-      refine ⟨SearchProcedure2.val (pullbackVar Fin.val) d.2, SearchProcedure2.val (pullbackVar Fin.val) d.1,
+      refine ⟨SignedPolynomialCode.val (pullbackVar Fin.val) d.2, SignedPolynomialCode.val (pullbackVar Fin.val) d.1,
         bounded_val_pullback_var_of_encode _ ((encode_snd_le_encode d).trans hEncodeDLeE),
         bounded_val_pullback_var_of_encode _ ((encode_fst_le_encode d).trans hEncodeDLeE), ?_, ?_⟩
       · rw [aeval_comp_val_pullback_var _ _ (hr _ h1) x]
@@ -321,15 +321,15 @@ private lemma exists_chart_cover_of_certificate (hL : SignedPolynomialCorrectnes
     obtain ⟨procedurePair, hPairMemZip⟩ := exists_mem_zip_of_mem_right hlen hch
     obtain ⟨⟨hLeftRestriction, hus⟩, hMon⟩ := hRestrict _ hPairMemZip
     have hZipLeftMem : procedurePair ∈ P.2.2.2.1 := (List.of_mem_zip hPairMemZip).1
-    have hPairValsEq : SearchProcedure2.val x' procedurePair.1 = SearchProcedure2.val x' procedurePair.2 := by
+    have hPairValsEq : SignedPolynomialCode.val x' procedurePair.1 = SignedPolynomialCode.val x' procedurePair.2 := by
       rw [← sub_eq_zero, ← val_sub10 hL]
       exact hValZero8 _ (by
-        simp only [FactorCertificate.constraints, List.mem_append, List.mem_map]
+        simp only [FactorAtlasCertificate.constraints, List.mem_append, List.mem_map]
         exact Or.inr ⟨procedurePair, hZipLeftMem, rfl⟩)
     have hInitialCoordsMem : ∀ i < a, x' i ∈ O := fun i hi => by
       rw [hAgreeUpToN i (by omega)]
       exact hO _ (IntermediateField.subset_adjoin _ _ ⟨⟨i, hi⟩, rfl⟩)
-    have hlt : O.valuation (SearchProcedure2.val x' procedurePair.2) < 1 := by
+    have hlt : O.valuation (SignedPolynomialCode.val x' procedurePair.2) < 1 := by
       refine valuation_poly_val_lt_one O x' procedurePair.2 fun m hm => ⟨fun i hi => ?_, ?_⟩
       · rcases vars_check_eq_true_iff.1 hus m hm i hi with h | h
         · exact (O.valuation_le_one_iff _).2 (hInitialCoordsMem i h)
@@ -342,20 +342,20 @@ private lemma exists_chart_cover_of_certificate (hL : SignedPolynomialCorrectnes
         · obtain ⟨u, rfl, hu1, hu2⟩ := hChoiceSpec i h
           exact valuation_inv_lt_one_of_not_mem2 O hu1 hu2
     have hLeftIndicesLtA : ∀ m ∈ procedurePair.1, ∀ i ∈ m.2, i < a := var_lt_of_vars_check_nil (nonzero_base_check_iff.1 hLeftRestriction).1
-    have hS : SearchProcedure2.val x' procedurePair.1 ∈ gen (fun i : Fin a => x i) := val_mem_intermediateField _ fun m hm i hi => by
+    have hS : SignedPolynomialCode.val x' procedurePair.1 ∈ gen (fun i : Fin a => x i) := val_mem_intermediateField _ fun m hm i hi => by
       rw [hAgreeUpToN i (by have := hLeftIndicesLtA m hm i hi; omega)]
       exact IntermediateField.subset_adjoin _ _ ⟨⟨i, hLeftIndicesLtA m hm i hi⟩, rfl⟩
-    have hNonzero : SearchProcedure2.val x' procedurePair.1 ≠ 0 := by
+    have hNonzero : SignedPolynomialCode.val x' procedurePair.1 ≠ 0 := by
       have hN' : ∀ m ∈ procedurePair.1, ∀ i ∈ m.2, i < N := fun m hm i hi => by
         have := hLeftIndicesLtA m hm i hi; omega
       rw [hValEqOfIndicesBounded _ (hWeakenIndexBound _ hN')]
       exact val_ne_zero_of_algebraicIndependent hL hx hN' (nonzero_base_check_iff.1 hLeftRestriction).2
-    have hinv : O.valuation (SearchProcedure2.val x' procedurePair.1)⁻¹ ≤ 1 :=
+    have hinv : O.valuation (SignedPolynomialCode.val x' procedurePair.1)⁻¹ ≤ 1 :=
       (O.valuation_le_one_iff _).2 (hO _ (inv_mem hS))
-    have h1 : O.valuation (SearchProcedure2.val x' procedurePair.1 * (SearchProcedure2.val x' procedurePair.1)⁻¹) < 1 := by
+    have h1 : O.valuation (SignedPolynomialCode.val x' procedurePair.1 * (SignedPolynomialCode.val x' procedurePair.1)⁻¹) < 1 := by
       rw [map_mul]
-      calc O.valuation (SearchProcedure2.val x' procedurePair.1) * O.valuation (SearchProcedure2.val x' procedurePair.1)⁻¹
-          ≤ O.valuation (SearchProcedure2.val x' procedurePair.1) * 1 := mul_le_mul_right hinv _
+      calc O.valuation (SignedPolynomialCode.val x' procedurePair.1) * O.valuation (SignedPolynomialCode.val x' procedurePair.1)⁻¹
+          ≤ O.valuation (SignedPolynomialCode.val x' procedurePair.1) * 1 := mul_le_mul_right hinv _
         _ < 1 := by rw [mul_one, hPairValsEq]; exact hlt
     rw [mul_inv_cancel₀ hNonzero, map_one] at h1
     exact lt_irrefl _ h1
@@ -365,7 +365,7 @@ private lemma exists_chart_cover_of_certificate (hL : SignedPolynomialCorrectnes
 
 theorem certificate_bound_reduction : CertificateBoundReduction := by
   intro hL G G' hG a n w c hc K _ _ x hx hw htop
-  simp only [checkFactorization, Bool.and_eq_true, List.all_eq_true] at hc
+  simp only [checkFactorizationAndCharts, Bool.and_eq_true, List.all_eq_true] at hc
   obtain ⟨hBaseBound, hProgramSpec⟩ := hc
   have h0 := val_eq_zero_of_is_zero hL x hBaseBound
   rw [val_sub10 hL, hw, zero_sub, neg_eq_zero, val_foldr_mul_eq_prod hL] at h0

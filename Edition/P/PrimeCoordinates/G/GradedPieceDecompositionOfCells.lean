@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that cell split subobjects decompose as finite suprema of their graded pieces, with
-additive values and Gram pairings, and that pieces and their complements are cell split
-for cancelling opposite pairs.
+Using idempotent projections on pieceRange e, decomposes cell-split S into gradedPiece
+parts with additive val and, under CancelsOnSteps e.z e.z' x, additive Gram pairings.
+Pieces and complements split for opposite pairs cancelling e.z and e.z'.
 -/
 
 module
@@ -37,20 +37,20 @@ private theorem exists_projections : ∃ π : ℤ → M.toSubmoduleModel.endomor
     (∀ m m' (S : M.Sub Unit), m ≠ m' → S ≤ gradedPiece e m' → S.mapEnd (π m) ≤ ⊥) ∧
     (∀ S : M.Sub Unit, S ≤ (pieceRange e).sup fun m => S.mapEnd (π m)) ∧
     ∀ S : M.Sub Unit, Filtration2.IsCellSplit e.z e.z' S ↔ ∀ m, S.mapEnd (π m) ≤ S := by
-  obtain ⟨π, idem, trace_zero_on_real_span, sum, im, -, -, eval_pairing_cancels⟩ := e.exists_idempotent_of_opposite
+  obtain ⟨π, idem, hProjOrth, sum, im, -, -, hIsCellSplitIff⟩ := e.exists_idempotent_of_opposite
   have fix : ∀ m, ∀ x ∈ (gradedPiece e m).1, (fun i => (π m).1 (x i)) = x := fun m x hx => by
     rw [gradedPiece, ← im] at hx
     obtain ⟨y, -, rfl⟩ := SubmoduleModel.Sub.mem_mapEnd.1 hx
     exact funext fun i => LinearMap.congr_fun (congrArg Subtype.val (idem m)) (y i)
   refine ⟨π, fun m S x hx => ⟨x, hx.1, fix m x hx.2⟩, fun m S => ?_, fun m S h y hy => ?_,
-    fun m m' S ne h y hy => ?_, fun S x hx => ?_, eval_pairing_cancels⟩
+    fun m m' S ne h y hy => ?_, fun S x hx => ?_, hIsCellSplitIff⟩
   · rw [gradedPiece, ← im]
     exact SubmoduleModel.Sub.map_end_mono _ le_top
   · obtain ⟨x, hx, rfl⟩ := SubmoduleModel.Sub.mem_mapEnd.1 hy
     rwa [fix m x (h hx)]
   · obtain ⟨x, hx, rfl⟩ := SubmoduleModel.Sub.mem_mapEnd.1 hy
     rw [← fix m' x (h hx)]
-    exact funext fun i => LinearMap.congr_fun (congrArg Subtype.val (trace_zero_on_real_span m m' ne)) (x i)
+    exact funext fun i => LinearMap.congr_fun (congrArg Subtype.val (hProjOrth m m' ne)) (x i)
   · have : x = ∑ m ∈ pieceRange e, fun i => (π m).1 (x i) := funext fun i => by
       have := LinearMap.congr_fun (congrArg Subtype.val sum) (x i)
       simpa [pieceRange] using this.symm
@@ -59,31 +59,31 @@ private theorem exists_projections : ∃ π : ℤ → M.toSubmoduleModel.endomor
 
 variable {e}
 theorem eq_sup_inf_pieces (hS : Filtration2.IsCellSplit e.z e.z' S) : S = (pieceRange e).sup fun m => S ⊓ gradedPiece e m := by
-  obtain ⟨π, -, im, -, -, sum, eval_pairing_cancels⟩ := exists_projections e
-  refine le_antisymm ((sum S).trans (Finset.sup_mono_fun fun m _ => le_inf ((eval_pairing_cancels S).1 hS m) (im m S))) ?_
+  obtain ⟨π, -, im, -, -, sum, hIsCellSplitIff⟩ := exists_projections e
+  refine le_antisymm ((sum S).trans (Finset.sup_mono_fun fun m _ => le_inf ((hIsCellSplitIff S).1 hS m) (im m S))) ?_
   exact Finset.sup_le fun m _ => inf_le_left
 
-section ScaledLevelEstimates
+section GradedPieceFamilies
 variable (s : Finset ℤ) {A : ℤ → M.Sub Unit} (hA : ∀ m, A m ≤ gradedPiece e m)
 include hA
 theorem finset_sup_inf_piece (m : ℤ) : s.sup A ⊓ gradedPiece e m = if m ∈ s then A m else ⊥ := by
-  obtain ⟨π, le, -, fix, trace_zero_on_real_span, -, -⟩ := exists_projections e
+  obtain ⟨π, le, -, fix, hPieceOrth, -, -⟩ := exists_projections e
   refine le_antisymm ((le m _).trans (map_finset_sup_le _ s fun m' hm' => ?_)) ?_
   · rcases eq_or_ne m m' with rfl | ne
     · rw [ite_eq_left hm']
       exact fix m _ (hA m)
-    · exact (trace_zero_on_real_span m m' _ ne (hA m')).trans bot_le
+    · exact (hPieceOrth m m' _ ne (hA m')).trans bot_le
   · split_ifs with hm
     exacts [le_inf (Finset.le_sup hm) (hA m), bot_le]
 
 theorem isCellSplit_of_le_piece (m : ℤ) : Filtration2.IsCellSplit e.z e.z' (A m) := by
-  obtain ⟨π, -, -, fix, trace_zero_on_real_span, -, eval_pairing_cancels⟩ := exists_projections e
-  refine (eval_pairing_cancels _).2 fun m' => ?_
+  obtain ⟨π, -, -, fix, hPieceOrth, -, hIsCellSplitIff⟩ := exists_projections e
+  refine (hIsCellSplitIff _).2 fun m' => ?_
   rcases eq_or_ne m' m with rfl | ne
-  exacts [fix _ _ (hA _), (trace_zero_on_real_span m' m _ ne (hA m)).trans bot_le]
+  exacts [fix _ _ (hA _), (hPieceOrth m' m _ ne (hA m)).trans bot_le]
 
 theorem isCellSplit_finset_sup2 : Filtration2.IsCellSplit e.z e.z' (s.sup A) :=
-  e.of_equiv2.isCellSplit_finset_sup s fun m _ => isCellSplit_of_le_piece hA m
+  e.isOpposite.isCellSplit_finset_sup s fun m _ => isCellSplit_of_le_piece hA m
 
 theorem val_finset_sup2 : val (s.sup A) = ∑ m ∈ s, val (A m) := by
   induction s using Finset.induction_on with
@@ -97,10 +97,10 @@ theorem val_finset_sup2 : val (s.sup A) = ∑ m ∈ s, val (A m) := by
       exact inf_le_inf_left _ (hA m)
     rw [hInfSupBot, CompleteValuedLattice.val_bot, add_zero] at h
     rw [Finset.sup_insert, Finset.sum_insert hm, h, ih]
-end ScaledLevelEstimates
+end GradedPieceFamilies
 
 theorem sup_gradedPiece_eq_top (e : LocalModels.CellDecomposition M) : (pieceRange e).sup (gradedPiece e) = ⊤ := by
-  simpa using (eq_sup_inf_pieces e.of_equiv2.isCellSplit_top).symm
+  simpa using (eq_sup_inf_pieces e.isOpposite.isCellSplit_top).symm
 
 theorem gradedPiece_eq_bot_of_not_mem {m : ℤ} (hm : m ∉ pieceRange e) : gradedPiece e m = ⊥ := by
   have := finset_sup_inf_piece (pieceRange e) (fun _ => le_rfl : ∀ m, gradedPiece e m ≤ gradedPiece e m) m
@@ -114,13 +114,13 @@ theorem eq_of_pieces_eq (hS : Filtration2.IsCellSplit e.z e.z' S) (hT : Filtrati
   rw [eq_sup_inf_pieces hS, eq_sup_inf_pieces hT]
   exact Finset.sup_congr rfl h
 
-def combined_hypotheses (e : LocalModels.CellDecomposition M) (m : ℤ) : M.Sub Unit := ((pieceRange e).erase m).sup (gradedPiece e)
+def gradedPieceComplement (e : LocalModels.CellDecomposition M) (m : ℤ) : M.Sub Unit := ((pieceRange e).erase m).sup (gradedPiece e)
 
-theorem piece_inf_complement_eq_bot (e : LocalModels.CellDecomposition M) (m : ℤ) : gradedPiece e m ⊓ combined_hypotheses e m = ⊥ := by
-  rw [inf_comm, combined_hypotheses, finset_sup_inf_piece _ (fun _ => le_rfl), ite_eq_right (Finset.notMem_erase m _)]
+theorem piece_inf_complement_eq_bot (e : LocalModels.CellDecomposition M) (m : ℤ) : gradedPiece e m ⊓ gradedPieceComplement e m = ⊥ := by
+  rw [inf_comm, gradedPieceComplement, finset_sup_inf_piece _ (fun _ => le_rfl), ite_eq_right (Finset.notMem_erase m _)]
 
 theorem eq_piece_sup_complement (hS : Filtration2.IsCellSplit e.z e.z' S) (m : ℤ) : S = (S ⊓ gradedPiece e m) ⊔
-    (S ⊓ combined_hypotheses e m) := by
+    (S ⊓ gradedPieceComplement e m) := by
   refine le_antisymm ((eq_sup_inf_pieces hS).trans_le (Finset.sup_le fun m' hm' => ?_)) (sup_le inf_le_left inf_le_left)
   rcases eq_or_ne m' m with rfl | ne
   · exact le_sup_left
@@ -132,7 +132,7 @@ theorem piece_isCellSplit_of_cancels {n n' : M.F} (h : Filtration2.IsOpposite n 
 
 theorem complement_isCellSplit_of_cancels {n n' : M.F} (h : Filtration2.IsOpposite n n') (hz :
     Filtration2.CancelsOnSteps n n' e.z) (hz' : Filtration2.CancelsOnSteps n n' e.z') (m : ℤ) :
-    Filtration2.IsCellSplit n n' (combined_hypotheses e m) := h.isCellSplit_finset_sup _ fun m' _ =>
+    Filtration2.IsCellSplit n n' (gradedPieceComplement e m) := h.isCellSplit_finset_sup _ fun m' _ =>
         piece_isCellSplit_of_cancels h hz hz' m'
 
 theorem gram_indicator_eq_sum_pieces (hS : Filtration2.IsCellSplit e.z e.z' S) {x : M.F} (hx : Filtration2.CancelsOnSteps e.z e.z' x) :
@@ -141,7 +141,7 @@ theorem gram_indicator_eq_sum_pieces (hS : Filtration2.IsCellSplit e.z e.z' S) {
   rw [← integral_finsetSum _ fun m _ => Filtration2.integrable_centered_val_inf_step _ x]
   congr 1
   ext a
-  rw [val_eq_sum_pieces (e.of_equiv2.isCellSplit_sup_inf hS (hx a)).2, val_eq_sum_pieces hS, Finset.sum_sub_distrib]
+  rw [val_eq_sum_pieces (e.isOpposite.isCellSplit_sup_inf hS (hx a)).2, val_eq_sum_pieces hS, Finset.sum_sub_distrib]
   simp only [inf_right_comm S]
   split_ifs <;> simp
 

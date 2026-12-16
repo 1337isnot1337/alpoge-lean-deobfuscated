@@ -37,13 +37,13 @@ namespace WeightedTensor
 def eval3 (F : Flat) (a : WeightedTensor) : ℝ := (ofFlat F.toTensorValuation a.y).weightedValue a.T a.wt + a.w0
 open Classical in
 def ex (F : Flat) (G : ℝ) (a : WeightedTensor) : ℝ := if a.T = 0 then 0 else Real.exp (a.eval3 F / G)
-def UpperStack (a : WeightedTensor) (x : ∀ v, a.X v) : ℝ := ∑ v, a.wt v (x v) + a.w0
+def totalWeight (a : WeightedTensor) (x : ∀ v, a.X v) : ℝ := ∑ v, a.wt v (x v) + a.w0
 
 def up (a : WeightedTensor) (c : ℝ) : WeightedTensor := { a with w0 := a.w0 + c }
 def withTensor2 (a : WeightedTensor) (T : (∀ v, a.X v) → ℚ) : WeightedTensor := { a with T := T }
 def withGeometry (a : WeightedTensor) (y : a.V → EuclideanPlane) (wt : ∀ v, a.X v → ℝ) (w0 : ℝ) : WeightedTensor :=
     { a with y := y, wt := wt, w0 := w0 }
-def scale_transfer_props (a : WeightedTensor) (t : ℝ) : WeightedTensor := a.withGeometry (fun v =>
+def scaleGeometryAndWeights (a : WeightedTensor) (t : ℝ) : WeightedTensor := a.withGeometry (fun v =>
     t • a.y v) (fun v x => t * a.wt v x) (t * a.w0)
 def shift (a : WeightedTensor) (c : EuclideanPlane) : WeightedTensor := a.withGeometry (fun v => a.y v + c) a.wt a.w0
 def reflect2 (a : WeightedTensor) : WeightedTensor := a.withGeometry (fun v => reflectY (a.y v)) a.wt a.w0
@@ -58,7 +58,7 @@ def mul (a b : WeightedTensor) : WeightedTensor where
   w0 := a.w0 + b.w0
 
 open Classical in
-def scaleParameter {V : Type} [Fintype V] [DecidableEq V] (M : Type) [Fintype M] (y : V → EuclideanPlane) : WeightedTensor where
+def diagonalTensor {V : Type} [Fintype V] [DecidableEq V] (M : Type) [Fintype M] (y : V → EuclideanPlane) : WeightedTensor where
   V := V
   X _ := M
   T z := if ∀ u v, z u = z v then 1 else 0
@@ -67,7 +67,7 @@ def scaleParameter {V : Type} [Fintype V] [DecidableEq V] (M : Type) [Fintype M]
   w0 := 0
 
 open Classical in
-def diagonalColorTensor (a : WeightedTensor) {M Q : Type} [Fintype M] [Fintype Q] [DecidableEq Q] (v₀ : a.V) (c : a.X v₀ →
+def attachCopies (a : WeightedTensor) {M Q : Type} [Fintype M] [Fintype Q] [DecidableEq Q] (v₀ : a.V) (c : a.X v₀ →
     M) (q : Q → EuclideanPlane) :
     WeightedTensor where
   V := a.V ⊕ Q
@@ -116,16 +116,16 @@ attribute [instance] LocalKernel.instFintypeZ
 
 def WeightedTensor.ForwardStep (a b : WeightedTensor) : Prop :=
   ∃ S : LocalKernel ℚ a.X b.X a.y b.y, (∀ x, a.T x = ∑ x', (∏ z, S.A z x x') * b.T x') ∧
-    ∀ x x', b.T x' ≠ 0 → (∀ z, S.A z x x' ≠ 0) → a.UpperStack x ≤ b.UpperStack x'
+    ∀ x x', b.T x' ≠ 0 → (∀ z, S.A z x x' ≠ 0) → a.totalWeight x ≤ b.totalWeight x'
 
 def WeightedTensor.Reaches : WeightedTensor → WeightedTensor → Prop := Relation.ReflTransGen WeightedTensor.ForwardStep
 
-def WeightedTensor.filtrationScore (a b : WeightedTensor) : Prop :=
+def WeightedTensor.PolynomialForwardStep (a b : WeightedTensor) : Prop :=
   ∃ (S : LocalKernel (Polynomial ℚ) a.X b.X a.y b.y) (e : ℕ),
     (∀ x, ∀ i ≤ e, (∑ x', (∏ z, S.A z x x') * Polynomial.C (b.T x')).coeff i = if i = e then a.T x else 0) ∧
-    ∀ x x', b.T x' ≠ 0 → (∀ z, S.A z x x' ≠ 0) → a.UpperStack x ≤ b.UpperStack x'
+    ∀ x x', b.T x' ≠ 0 → (∀ z, S.A z x x' ≠ 0) → a.totalWeight x ≤ b.totalWeight x'
 
-structure Compatibility (A : Type) : Type 1 where
+structure WeightedTensorFamily (A : Type) : Type 1 where
   L : Type
   X : L → Type
   [instFintypeL : Fintype L]
@@ -136,20 +136,20 @@ structure Compatibility (A : Type) : Type 1 where
   wt : ∀ l, X l → ℝ
   w0 : ℝ
 
-attribute [instance] Compatibility.instFintypeL Compatibility.instDecidableEqL Compatibility.coordinateInstance
+attribute [instance] WeightedTensorFamily.instFintypeL WeightedTensorFamily.instDecidableEqL WeightedTensorFamily.coordinateInstance
 
-namespace Compatibility
+namespace WeightedTensorFamily
 variable {A B : Type}
-def radius2 (e : Compatibility A) : ℝ := ⨆ l, ‖e.d l‖
-def UpperStack (e : Compatibility A) (x : ∀ l, e.X l) : ℝ := ∑ l, e.wt l (x l) + e.w0
-def up (e : Compatibility A) (c : ℝ) : Compatibility A := { e with w0 := e.w0 + c }
-def scale_transfer_props (e : Compatibility A) (t : ℝ) : Compatibility A :=
+def radius2 (e : WeightedTensorFamily A) : ℝ := ⨆ l, ‖e.d l‖
+def totalWeight (e : WeightedTensorFamily A) (x : ∀ l, e.X l) : ℝ := ∑ l, e.wt l (x l) + e.w0
+def up (e : WeightedTensorFamily A) (c : ℝ) : WeightedTensorFamily A := { e with w0 := e.w0 + c }
+def scaleGeometryAndWeights (e : WeightedTensorFamily A) (t : ℝ) : WeightedTensorFamily A :=
   { e with d := fun l => t • e.d l, wt := fun l x => t * e.wt l x, w0 := t * e.w0 }
-def reflect2 (e : Compatibility A) : Compatibility A := { e with d := fun l => reflectY (e.d l) }
-def comap2 (e : Compatibility A) (f : B → A) : Compatibility B := { e with T := fun b => e.T (f b) }
+def reflect2 (e : WeightedTensorFamily A) : WeightedTensorFamily A := { e with d := fun l => reflectY (e.d l) }
+def comap2 (e : WeightedTensorFamily A) (f : B → A) : WeightedTensorFamily B := { e with T := fun b => e.T (f b) }
 
 open Classical in
-def basis2 (A : Type) [Fintype A] : Compatibility A where
+def basis2 (A : Type) [Fintype A] : WeightedTensorFamily A where
   L := Unit
   X _ := A
   T ω z := if z () = ω then 1 else 0
@@ -157,7 +157,7 @@ def basis2 (A : Type) [Fintype A] : Compatibility A where
   wt _ _ := 0
   w0 := 0
 
-def mul (e : Compatibility A) (e' : Compatibility B) : Compatibility (A × B) where
+def mul (e : WeightedTensorFamily A) (e' : WeightedTensorFamily B) : WeightedTensorFamily (A × B) where
   L := e.L ⊕ e'.L
   X := Sum.rec e.X e'.X
   coordinateInstance := Sum.rec e.coordinateInstance e'.coordinateInstance
@@ -167,7 +167,7 @@ def mul (e : Compatibility A) (e' : Compatibility B) : Compatibility (A × B) wh
   w0 := e.w0 + e'.w0
 
 open Classical in
-def stack {P : Type} [Fintype P] {A : P → Type} (e : ∀ p, Compatibility (A p)) : Compatibility (∀ p, A p) where
+def stack {P : Type} [Fintype P] {A : P → Type} (e : ∀ p, WeightedTensorFamily (A p)) : WeightedTensorFamily (∀ p, A p) where
   L := Σ p, (e p).L
   X l := (e l.1).X l.2
   T ω z := ∏ p, (e p).T (ω p) fun l => z ⟨p, l⟩
@@ -176,7 +176,7 @@ def stack {P : Type} [Fintype P] {A : P → Type} (e : ∀ p, Compatibility (A p
   w0 := ∑ p, (e p).w0
 
 open Classical in
-def matrixBlock {ι : Type} [Fintype ι] (a : ι → Compatibility A) : Compatibility (ι × A) where
+def matrixBlock {ι : Type} [Fintype ι] (a : ι → WeightedTensorFamily A) : WeightedTensorFamily (ι × A) where
   L := Option (Σ i, (a i).L)
   X := Option.rec ι fun p => Option ((a p.1).X p.2)
   coordinateInstance := Option.rec inferInstance fun _ => inferInstance
@@ -185,17 +185,17 @@ def matrixBlock {ι : Type} [Fintype ι] (a : ι → Compatibility A) : Compatib
   wt := Option.rec (fun i => (a i).w0) fun p o => o.elim 0 ((a p.1).wt p.2)
   w0 := 0
 
-def ForwardStep (e e' : Compatibility A) : Prop :=
+def ForwardStep (e e' : WeightedTensorFamily A) : Prop :=
   (∀ l, e.d l = 0 ∨ ∃ l', e'.d l' = e.d l) ∧ ∃ S : LocalKernel ℚ e.X e'.X e.d e'.d, (∀ ω x, e.T ω x = ∑ x',
       (∏ z, S.A z x x') * e'.T ω x') ∧
-    ∀ ω x x', e'.T ω x' ≠ 0 → (∀ z, S.A z x x' ≠ 0) → e.UpperStack x ≤ e'.UpperStack x'
+    ∀ ω x x', e'.T ω x' ≠ 0 → (∀ z, S.A z x x' ≠ 0) → e.totalWeight x ≤ e'.totalWeight x'
 
-def Reaches : Compatibility A → Compatibility A → Prop := Relation.ReflTransGen ForwardStep
-def Eqv (e e' : Compatibility A) : Prop := e.Reaches e' ∧ e'.Reaches e
-def IsBasis2 [Fintype A] (e : Compatibility A) : Prop := e.Eqv (basis2 A)
-end Compatibility
+def Reaches : WeightedTensorFamily A → WeightedTensorFamily A → Prop := Relation.ReflTransGen ForwardStep
+def Eqv (e e' : WeightedTensorFamily A) : Prop := e.Reaches e' ∧ e'.Reaches e
+def EqvIdentity [Fintype A] (e : WeightedTensorFamily A) : Prop := e.Eqv (basis2 A)
+end WeightedTensorFamily
 
-def contract2 {A B : Type} [Fintype A] [Fintype B] (s : ℝ) (t : Compatibility B) (u : Compatibility A) (k : B →
+def contract2 {A B : Type} [Fintype A] [Fintype B] (s : ℝ) (t : WeightedTensorFamily B) (u : WeightedTensorFamily A) (k : B →
     A → ℚ) : WeightedTensor where
   V := t.L ⊕ u.L
   X := Sum.rec t.X u.X
@@ -206,25 +206,25 @@ def contract2 {A B : Type} [Fintype A] [Fintype B] (s : ℝ) (t : Compatibility 
   w0 := t.w0 + u.w0
 
 open Classical in
-def pair2 {A : Type} [Fintype A] (s : ℝ) (t u : Compatibility A) : WeightedTensor :=
+def pair2 {A : Type} [Fintype A] (s : ℝ) (t u : WeightedTensorFamily A) : WeightedTensor :=
   (contract2 s t u fun β α => if β = α then 1 else 0).up (-(s * Real.log (Fintype.card A)))
 
 open Classical in
-def matrixPair {A ι κ : Type} [Fintype A] [Fintype ι] [Fintype κ] (s : ℝ) (b : κ → Compatibility A) (a : ι → Compatibility A)
+def matrixPair {A ι κ : Type} [Fintype A] [Fintype ι] [Fintype κ] (s : ℝ) (b : κ → WeightedTensorFamily A) (a : ι → WeightedTensorFamily A)
     (m : Matrix κ ι ℚ) : WeightedTensor :=
-  (contract2 s (Compatibility.matrixBlock b) (Compatibility.matrixBlock a) fun β α => if β.2 = α.2 then m β.1 α.1 else 0).up
+  (contract2 s (WeightedTensorFamily.matrixBlock b) (WeightedTensorFamily.matrixBlock a) fun β α => if β.2 = α.2 then m β.1 α.1 else 0).up
     (-(s * Real.log (Fintype.card A)))
 
-def Compatibility.auxiliary_structure_of_components (F : Flat) {A : Type} [Fintype A] (τ : Compatibility A) : ℝ :=
-    (pair2 0 τ (Compatibility.basis2 A)).eval3 F
+def WeightedTensorFamily.evalAtBasis (F : Flat) {A : Type} [Fintype A] (τ : WeightedTensorFamily A) : ℝ :=
+    (pair2 0 τ (WeightedTensorFamily.basis2 A)).eval3 F
 
 def ConvergesToForm (F : Flat) {S C R : Type} (𝒰 : Filter S) {A : S → Type} [∀ σ, Fintype (A σ)] (s : ℝ)
-    (u : C → ∀ σ, Compatibility (A σ)) (t : R → ∀ σ, Compatibility (A σ)) (r : TaggedMatrixRank C R) : Prop :=
+    (u : C → ∀ σ, WeightedTensorFamily (A σ)) (t : R → ∀ σ, WeightedTensorFamily (A σ)) (r : TaggedMatrixRank C R) : Prop :=
   ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → Tag R) (a : ι → Tag C) (m : Matrix κ ι ℚ),
     Tendsto (fun σ => (matrixPair s (fun k => (t (b k).c σ).up (-(s * (b k).h)))
       (fun i => (u (a i).c σ).up (s * (a i).h)) m).ex F s) 𝒰 (𝓝 (r.N b a m))
 
-def VanishingRadius {S C : Type} (𝒰 : Filter S) {A : S → Type} (u : C → ∀ σ, Compatibility (A σ)) : Prop :=
+def VanishingRadius {S C : Type} (𝒰 : Filter S) {A : S → Type} (u : C → ∀ σ, WeightedTensorFamily (A σ)) : Prop :=
   ∀ c, Tendsto (fun σ => (u c σ).radius2) 𝒰 (𝓝 0)
 
 end AuxiliaryTheory.PlanarValuation

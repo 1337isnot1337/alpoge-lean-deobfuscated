@@ -70,7 +70,7 @@ private theorem tendsto_of_secant_bounds {φ S : ℝ → ℝ} (between : ∀ t, 
   · simpa [sub_eq_add_neg] using (between t).1
   · simpa [one_add_one_eq_two] using (between t).2
 
-private theorem mean2 {μ : Measure ℝ} [IsFiniteMeasure μ] (int : ∀ r, Integrable (fun a => max (a - r) 0) μ) {c : ℝ}
+private theorem first_moment_of_pos_part_tendsto {μ : Measure ℝ} [IsFiniteMeasure μ] (int : ∀ r, Integrable (fun a => max (a - r) 0) μ) {c : ℝ}
     (lim : Tendsto (fun r => ∫ a, max (a - r) 0 ∂μ + r * μ.real univ) atBot (𝓝 c)) :
     Integrable (fun a => a) μ ∧ ∫ a, a ∂μ = c := by
   have cut : ∀ r : ℝ, (fun a => max a r) = fun a => max (a - r) 0 + r := fun r => funext fun a => by
@@ -118,7 +118,7 @@ theorem exists_measure_of_convex_asymptotics {φ : ℝ → ℝ} (hConvex2 : Conv
   have key := integral_pos_part_of_tail (μ := S.measure) (g := fun t => -S t) (Φ := φ) S.mono.neg
     (fun t => neg_nonneg.2 (S.mono.ge_of_tendsto hTendstoTop t)) (fun t => by rw [S.measure_Ioi hTendstoTop, zero_sub])
     (fun a b => by rw [intervalIntegral.integral_neg, prim, neg_sub]) top
-  have first := mean2 (μ := S.measure) (c := c) (fun r => (key r).1)
+  have first := first_moment_of_pos_part_tendsto (μ := S.measure) (c := c) (fun r => (key r).1)
     (by simpa only [(key _).2, Measure.real, mass, ENNReal.toReal_ofReal hn] using bot)
   exact ⟨S.measure, mass, first.1, first.2, fun r => (key r).2⟩
 
@@ -137,7 +137,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ
 theorem integrable_pos_part_sub (int : Integrable X μ) (r : ℝ) : Integrable (fun ω => max (X ω - r) 0) μ :=
   (int.sub (integrable_const r)).pos_part
 
-theorem integral_sq_eq_twice_pos_parts (measurable_coe_real : Measurable X) (int : Integrable X μ)
+theorem integral_sq_eq_twice_pos_parts (hMeasX : Measurable X) (int : Integrable X μ)
     (conv : IntegrableOn (fun r => ∫ ω, max (X ω - r) 0 ∂μ + ∫ ω, max (-X ω - r) 0 ∂μ) (Ioi 0)) :
     Integrable (fun ω => X ω ^ 2) μ ∧
       ∫ ω, X ω ^ 2 ∂μ = 2 * ∫ r in Ioi 0, (∫ ω, max (X ω - r) 0 ∂μ + ∫ ω, max (-X ω - r) 0 ∂μ) := by

@@ -27,7 +27,7 @@ theorem iterate_mul_eq_scaled_derivative_iterate {p : ℕ} {c : A}
 
 variable [IsDomain A] {p : ℕ} [Fact p.Prime] [CharP A p]
 
-theorem iterates_linearIndependent (h : IsSplitGadget T) {c : A} (hc : c ≠ 0)
+theorem iterates_linearIndependent (h : IsPolynomialDerivation T) {c : A} (hc : c ≠ 0)
     (hIterDeriv3 : ∀ f, T^[p] f = Polynomial.C c * Polynomial.derivative f) {f : Polynomial A} (hf : f ≠ 0)
     (hp : f.natDegree < p) : LinearIndependent A fun i : Fin (f.natDegree + 1) => T^[i] f := by
   by_contra hCoordinateDependence
@@ -38,7 +38,7 @@ theorem iterates_linearIndependent (h : IsSplitGadget T) {c : A} (hc : c ≠ 0)
   rw [Polynomial.smul_eq_C_mul, ← iterate_mul_eq_scaled_derivative_iterate hIterDeriv3]
   exact iterate_mem_saturation T h.smul hIterEq _
 
-theorem iterate_coeff_matrix_det_ne_zero (h : IsSplitGadget T) {c : A} (hc : c ≠ 0)
+theorem iterate_coeff_matrix_det_ne_zero (h : IsPolynomialDerivation T) {c : A} (hc : c ≠ 0)
     (hIterDeriv3 : ∀ f, T^[p] f = Polynomial.C c * Polynomial.derivative f) {f : Polynomial A} (hf : f ≠ 0)
     (hp : f.natDegree < p) :
     (Matrix.of fun i k : Fin (f.natDegree + 1) => (T^[i] f).coeff k).det ≠ 0 := by
@@ -64,7 +64,7 @@ theorem twisted_derivative_X2 (b : ℕ) :
 def twistedDerivativeAddHom (hAddCompat2 : TwistedDerivativeLaws) (b : ℕ) : AuxiliaryPolynomial2 p →+ AuxiliaryPolynomial2 p :=
   AddMonoidHom.mk' (twistedDerivative p b) fun f g => (hAddCompat2 p 0 b 0 f g).2.2.2
 
-theorem twisted_derivative_isSplitGadget (hAddCompat2 : TwistedDerivativeLaws) (b : ℕ) : IsSplitGadget (twistedDerivativeAddHom p hAddCompat2 b) where
+theorem twisted_derivative_isSplitGadget (hAddCompat2 : TwistedDerivativeLaws) (b : ℕ) : IsPolynomialDerivation (twistedDerivativeAddHom p hAddCompat2 b) where
   mul f g := by
     change twistedDerivative p b (f * g) = f * twistedDerivative p b g + g * twistedDerivative p b f
     rw [(hAddCompat2 p 0 b 0 f g).2.2.1]

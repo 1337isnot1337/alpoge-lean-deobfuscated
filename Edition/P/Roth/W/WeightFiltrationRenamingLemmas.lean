@@ -28,7 +28,7 @@ private theorem weight_ideal_le_of_le {ι : Type} {p : ℕ} [Fact p.Prime] {K : 
     (f : WittVector p (CoordPolynomial K dep)) {t t' : ℝ} (h : t ≤ t') : weightIdeal2 p K dep n f t' ≤ weightIdeal2 p K dep n f t := by
   unfold weightIdeal2
   exact Ideal.span_mono (SetLike.coe_subset_coe.2 (Submodule.map_mono fun Q hQ =>
-    mem_weightedDegGeOne.2 fun a ha => h.trans (mem_weightedDegGeOne.1 hQ a ha)))
+    mem_weightAtLeast_iff.2 fun a ha => h.trans (mem_weightAtLeast_iff.1 hQ a ha)))
 
 theorem rename_frobeniusLift_eq {p : ℕ} [Fact p.Prime] (n : ℕ) (f : MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)) :
     binaryToTernaryCoords p n (wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) f) =

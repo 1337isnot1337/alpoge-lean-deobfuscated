@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds Gaussian masses of coordinate strips above and below using density estimates and
-multiplies the coordinate bounds to obtain a box estimate.
+Bound Gaussian mass in a two-dimensional strip and control the change under a shift.
+Multiply the coordinate bounds to obtain the box estimate in scaleToStripMass.
 -/
 
 import P.PrimeSelection.U.UniformLengthBoundAssembly
@@ -10,7 +10,7 @@ open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (Orthogonal2 coordinateFamily coordLevel)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (StripData gaussianProductMeasure coordLevel)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (CoordIndex)
 
 section Bounds3
@@ -27,19 +27,19 @@ private theorem gaussian_pdf_le_at_zero (u : ℝ) : gaussianPDFReal 0 v u ≤ ga
   refine mul_le_of_le_one_right (by positivity) (Real.exp_le_one_iff.2 ?_)
   exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 (sq_nonneg _)) (by positivity)
 
-private theorem volume_mul_lower_le_gaussian (hWitness : v ≠ 0) {s : Set ℝ} (hs : MeasurableSet s) {c : ℝ}
+private theorem volume_mul_lower_le_gaussian (hVarianceNeZero : v ≠ 0) {s : Set ℝ} (hs : MeasurableSet s) {c : ℝ}
     (h : ∀ x ∈ s, c ≤ gaussianPDFReal 0 v x) :
     ENNReal.ofReal c * volume s ≤ gaussianReal 0 v s := by
-  rw [gaussianReal_apply 0 hWitness, ← setLIntegral_const]
+  rw [gaussianReal_apply 0 hVarianceNeZero, ← setLIntegral_const]
   exact setLIntegral_mono' hs fun x hx => ENNReal.ofReal_le_ofReal (h x hx)
 
-private theorem gaussian_le_upper_mul_volume (hWitness : v ≠ 0) {s : Set ℝ} {c : ℝ}
+private theorem gaussian_le_upper_mul_volume (hVarianceNeZero : v ≠ 0) {s : Set ℝ} {c : ℝ}
     (h : ∀ x ∈ s, gaussianPDFReal 0 v x ≤ c) :
     gaussianReal 0 v s ≤ ENNReal.ofReal c * volume s := by
-  rw [gaussianReal_apply 0 hWitness, ← setLIntegral_const]
+  rw [gaussianReal_apply 0 hVarianceNeZero, ← setLIntegral_const]
   exact setLIntegral_mono measurable_const fun x hx => ENNReal.ofReal_le_ofReal (h x hx)
 
-private theorem gaussian_strip_mass_lower (hWitness : v ≠ 0) {A Δ R : ℝ} (h6 : 6 ≤ Δ) (hA : Δ ≤ A) (hR : 2 * Δ ≤ R) :
+private theorem gaussian_strip_mass_lower (hVarianceNeZero : v ≠ 0) {A Δ R : ℝ} (h6 : 6 ≤ Δ) (hA : Δ ≤ A) (hR : 2 * Δ ≤ R) :
     ENNReal.ofReal ((Δ - 6) * gaussianPDFReal 0 v A * (Δ * gaussianPDFReal 0 v (2 * Δ))) ≤
       ((gaussianReal 0 v).prod (gaussianReal 0 v)) {q : ℝ × ℝ | A ≤ q.1 + q.2 ∧
         q.1 + q.2 < A + Δ ∧ 0 ≤ q.2 ∧ q.2 < R ∧ Δ + 6 ≤ A + Δ - q.1 ∧ A + Δ - q.1 < 2 * Δ} := by
@@ -54,7 +54,7 @@ private theorem gaussian_strip_mass_lower (hWitness : v ≠ 0) {A Δ R : ℝ} (h
     intro z hz
     obtain ⟨hz₁, hz₂⟩ := hz
     refine le_trans ?_ (measure_mono (s := Set.Ico (A - z) (A + Δ - z)) ?_)
-    · have h := volume_mul_lower_le_gaussian hWitness measurableSet_Ico (s := Set.Ico (A - z) (A + Δ - z))
+    · have h := volume_mul_lower_le_gaussian hVarianceNeZero measurableSet_Ico (s := Set.Ico (A - z) (A + Δ - z))
         (c := gaussianPDFReal 0 v (2 * Δ))
         fun x hx => gaussian_pdf_antitone_nonneg (by linarith [hx.1]) (by linarith [hx.2])
       rw [Real.volume_Ico, ← ENNReal.ofReal_mul (gaussianPDFReal_nonneg _ _ _)] at h
@@ -64,9 +64,9 @@ private theorem gaussian_strip_mass_lower (hWitness : v ≠ 0) {A Δ R : ℝ} (h
       obtain ⟨hx₁, hx₂⟩ := hx
       simp only [Set.mem_preimage, Set.mem_ofPred_eq]
       refine ⟨by linarith, by linarith, by linarith, by linarith, by linarith, by linarith⟩
-  have affine_height_le_projection_add_const : ENNReal.ofReal ((Δ - 6) * gaussianPDFReal 0 v A) ≤
+  have hFirstCoordMassLower : ENNReal.ofReal ((Δ - 6) * gaussianPDFReal 0 v A) ≤
       gaussianReal 0 v (Set.Ioc (A - Δ) (A - 6)) := by
-    have h := volume_mul_lower_le_gaussian hWitness measurableSet_Ioc (s := Set.Ioc (A - Δ) (A - 6))
+    have h := volume_mul_lower_le_gaussian hVarianceNeZero measurableSet_Ioc (s := Set.Ioc (A - Δ) (A - 6))
       (c := gaussianPDFReal 0 v A) fun x hx => gaussian_pdf_antitone_nonneg (by linarith [hx.1]) (by linarith [hx.2])
     rw [Real.volume_Ioc, ← ENNReal.ofReal_mul (gaussianPDFReal_nonneg _ _ _)] at h
     convert h using 2
@@ -83,7 +83,7 @@ private theorem gaussian_strip_mass_lower (hWitness : v ≠ 0) {A Δ R : ℝ} (h
     _ ≤ _ := setLIntegral_mono' measurableSet_Ioc hGaussianSectionBound
     _ ≤ _ := setLIntegral_le_lintegral _ _
 
-private theorem shifted_gaussian_strip_mass_upper (hWitness : v ≠ 0) {A Δ R k : ℝ} (hΔ : 0 ≤ Δ) (hc : 0 ≤ A - Δ - 6 - k) :
+private theorem shifted_gaussian_strip_mass_upper (hVarianceNeZero : v ≠ 0) {A Δ R k : ℝ} (hΔ : 0 ≤ Δ) (hc : 0 ≤ A - Δ - 6 - k) :
     ((gaussianReal 0 v).prod (gaussianReal 0 v)) {q : ℝ × ℝ | A ≤ q.1 + q.2 ∧
         q.1 + q.2 < A + Δ ∧ 0 ≤ q.2 ∧ q.2 < R ∧ A + Δ - q.1 - k ∈ Set.Icc Δ (2 * Δ + 6)} ≤
       ENNReal.ofReal ((Δ + 6) * gaussianPDFReal 0 v (A - Δ - 6 - k) *
@@ -103,7 +103,7 @@ private theorem shifted_gaussian_strip_mass_upper (hWitness : v ≠ 0) {A Δ R k
       · intro x hx
         simp only [Set.mem_preimage, Set.mem_ofPred_eq] at hx
         exact ⟨by linarith [hx.1], by linarith [hx.2.1]⟩
-      · refine (gaussian_le_upper_mul_volume hWitness (c := gaussianPDFReal 0 v 0)
+      · refine (gaussian_le_upper_mul_volume hVarianceNeZero (c := gaussianPDFReal 0 v 0)
           fun x _ => gaussian_pdf_le_at_zero x).trans ?_
         rw [Real.volume_Icc, ← ENNReal.ofReal_mul (gaussianPDFReal_nonneg _ _ _)]
         apply le_of_eq
@@ -114,9 +114,9 @@ private theorem shifted_gaussian_strip_mass_upper (hWitness : v ≠ 0) {A Δ R k
       exfalso
       simp only [Set.mem_preimage, Set.mem_ofPred_eq, Set.mem_Icc] at hx
       exact hz ⟨by linarith [hx.2.2.2.2.2], by linarith [hx.2.2.2.2.1]⟩
-  have affine_height_linear_forms_le_add_const : gaussianReal 0 v (Set.Icc (A - Δ - 6 - k) (A - k)) ≤
+  have hFirstCoordMassUpper : gaussianReal 0 v (Set.Icc (A - Δ - 6 - k) (A - k)) ≤
       ENNReal.ofReal ((Δ + 6) * gaussianPDFReal 0 v (A - Δ - 6 - k)) := by
-    refine (gaussian_le_upper_mul_volume hWitness (c := gaussianPDFReal 0 v (A - Δ - 6 - k))
+    refine (gaussian_le_upper_mul_volume hVarianceNeZero (c := gaussianPDFReal 0 v (A - Δ - 6 - k))
       fun x hx => gaussian_pdf_antitone_nonneg hc hx.1).trans ?_
     rw [Real.volume_Icc, ← ENNReal.ofReal_mul (gaussianPDFReal_nonneg _ _ _)]
     apply le_of_eq
@@ -133,7 +133,7 @@ private theorem shifted_gaussian_strip_mass_upper (hWitness : v ≠ 0) {A Δ R k
     _ = _ := by
         rw [← ENNReal.ofReal_mul (by have := gaussianPDFReal_nonneg 0 v 0; positivity), mul_comm]
 
-private theorem strip_density_ratio_bound {A N Δ b : ℝ} (hb : 1 ≤ b) (hWitness : 0 < (v : ℝ))
+private theorem strip_density_ratio_bound {A N Δ b : ℝ} (hb : 1 ≤ b) (hvPos : 0 < (v : ℝ))
     (h80 : 80 * b ≤ Δ) (hDeltaLeN : Δ ≤ N) (hAN : 8 * b * (A * N) ≤ v) :
     (Δ + 6) * gaussianPDFReal 0 v (A - 2 * N) * (Δ * gaussianPDFReal 0 v 0) ≤
       Real.exp (1 / (2 * b)) *
@@ -183,7 +183,7 @@ private theorem strip_density_ratio_bound {A N Δ b : ℝ} (hb : 1 ≤ b) (hWitn
     _ = _ := by ring
 
 private theorem strip_density_scaled_lower {A Δ σ m d i : ℝ} (hσ : 0 < σ) (hi : 1 ≤ i)
-    (hWitness : (v : ℝ) = i * σ ^ 2) (hA : A = m * σ) (hd : d = Δ / σ) (h80 : 80 ≤ Δ)
+    (hvEq : (v : ℝ) = i * σ ^ 2) (hA : A = m * σ) (hd : d = Δ / σ) (h80 : 80 ≤ Δ)
     (hOneNinetyTwo : 192 * Δ ≤ σ) :
     Real.exp (-m ^ 2 / (2 * i)) * d ^ 2 / (8 * i) ≤
       (Δ - 6) * gaussianPDFReal 0 v A * (Δ * gaussianPDFReal 0 v (2 * Δ)) := by
@@ -191,14 +191,14 @@ private theorem strip_density_scaled_lower {A Δ σ m d i : ℝ} (hσ : 0 < σ) 
       (√(2 * Real.pi * v))⁻¹ * Real.exp (-u ^ 2 / (2 * v)) := fun u => by
     rw [gaussianPDFReal, sub_zero]
   have hInvSqrtMulSelf : (√(2 * Real.pi * v))⁻¹ * (√(2 * Real.pi * v))⁻¹ = (2 * Real.pi * (i * σ ^ 2))⁻¹ := by
-    rw [← mul_inv, Real.mul_self_sqrt (by positivity), hWitness]
+    rw [← mul_inv, Real.mul_self_sqrt (by positivity), hvEq]
   have eA : Real.exp (-A ^ 2 / (2 * v)) = Real.exp (-m ^ 2 / (2 * i)) := by
     congr 1
-    rw [hWitness, hA]
+    rw [hvEq, hA]
     field_simp
   have ht := Real.add_one_le_exp (-(2 * Δ) ^ 2 / (2 * v))
   have hDeltaSqDivLe : (2 * Δ) ^ 2 / (2 * v) ≤ 1 / 1000 := by
-    rw [hWitness, div_le_div_iff₀ (by positivity) (by norm_num)]
+    rw [hvEq, div_le_div_iff₀ (by positivity) (by norm_num)]
     nlinarith [pow_le_pow_left₀ (by linarith : (0 : ℝ) ≤ 192 * Δ) hOneNinetyTwo 2,
       mul_le_mul_of_nonneg_right hi (sq_nonneg σ)]
   have hGaussianExpLower : 999 / 1000 ≤ Real.exp (-(2 * Δ) ^ 2 / (2 * v)) := by
@@ -225,18 +225,18 @@ private theorem strip_density_scaled_lower {A Δ σ m d i : ℝ} (hσ : 0 < σ) 
 end Bounds3
 
 private theorem gaussian_box_measure_eq_prod {B : Type} [Fintype B] (j : B → ℕ) (κ : ℝ) (S : B → Set (ℝ × ℝ)) :
-    (coordinateFamily j κ).real (Set.univ.pi S) = ∏ β, ((gaussianReal 0 ((j β + 1) * κ).toNNReal).prod
+    (gaussianProductMeasure j κ).real (Set.univ.pi S) = ∏ β, ((gaussianReal 0 ((j β + 1) * κ).toNNReal).prod
       (gaussianReal 0 ((j β + 1) * κ).toNNReal)).real (S β) := by
-  rw [measureReal_def, coordinateFamily, Measure.pi_pi, ENNReal.toReal_prod]
+  rw [measureReal_def, gaussianProductMeasure, Measure.pi_pi, ENNReal.toReal_prod]
   rfl
 
-private theorem strip_inter_forall_eq_pi (P : Orthogonal2) {B : Type} (Q : B → ℝ → Prop) :
-    P.boundedStrip ∩ {ω : AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.logT B | ∀ β, Q β (P.y ω β)} =
+private theorem strip_inter_forall_eq_pi (P : StripData) {B : Type} (Q : B → ℝ → Prop) :
+    P.boundedStrip ∩ {ω : AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.SampleSpace B | ∀ β, Q β (P.y ω β)} =
       Set.univ.pi fun β => {q : ℝ × ℝ | P.A ≤ q.1 + q.2 ∧ q.1 + q.2 < P.A + P.Δ ∧ 0 ≤ q.2 ∧
         q.2 < P.R ∧ Q β (P.A + P.Δ - q.1)} := by
   ext ω
-  simp only [Orthogonal2.boundedStrip, Orthogonal2.sumStrip, AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.lowerUnit,
-      Orthogonal2.y, Set.mem_inter_iff,
+  simp only [StripData.boundedStrip, StripData.sumStrip, AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.coordSum,
+      StripData.y, Set.mem_inter_iff,
     Set.mem_ofPred_eq, Set.mem_univ_pi]
   constructor
   · rintro ⟨⟨h₁, h₂⟩, h₃⟩ β
@@ -246,25 +246,25 @@ private theorem strip_inter_forall_eq_pi (P : Orthogonal2) {B : Type} (Q : B →
       fun β => (h β).2.2.2.2⟩
 
 theorem boxMeasureBounds : scaleToStripMass := by
-  intro scale ι _ _ dep n a e σ P hDepthPos hPolyWitness hP
-  obtain ⟨h80, hScaleBound, -, hTwentyFour, h3, hAN, hThousand, -⟩ := scale _ _ _ _ _ _ hPolyWitness hP
+  intro scale ι _ _ dep n a e σ P hDepBound hParams hP
+  obtain ⟨h80, hScaleBound, -, hTwentyFour, h3, hAN, hThousand, -⟩ := scale _ _ _ _ _ _ hParams hP
   set b := Fintype.card (CoordIndex dep) with hb
-  have hb1 : (1 : ℝ) ≤ b := by exact_mod_cast hPolyWitness.blocks
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hPolyWitness.order
-  have ha : 3 ≤ a := hPolyWitness.tail.1
-  have he : 0 < e := hPolyWitness.importedHeightGapProof.1
+  have hb1 : (1 : ℝ) ≤ b := by exact_mod_cast hParams.blocks
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hParams.order
+  have ha : 3 ≤ a := hParams.tail.1
+  have he : 0 < e := hParams.error_bounds.1
   have hσ : 0 < σ := by
     have hbPos : (0 : ℝ) < b := by linarith
     have hnPos : (0 : ℝ) < n := by linarith
     have ha0 : 0 < a := by linarith
-    have := hPolyWitness.hLogLarge
+    have := hParams.sigma_lower_bound
     have : 0 < 320 * (b : ℝ) ^ 3 * n * a / e ^ 2 := by positivity
     linarith
   have hA : P.A = n * a * σ := by subst hP; rfl
   have hR : P.R = σ ^ 2 := by subst hP; rfl
   have hΔ : P.Δ = (e / (2 * b)) ^ 2 / (n * a) * σ := by
     subst hP
-    simp only [gridCorner]
+    simp only [scaledStripData]
     ring
   have hDeltaGe : 80 ≤ P.Δ := by nlinarith
   have hPNNonneg : 0 ≤ P.N := by linarith
@@ -277,7 +277,7 @@ theorem boxMeasureBounds : scaleToStripMass := by
   have hCoordVarianceCast : ∀ β : CoordIndex dep,
       ((((coordLevel dep β : ℝ) + 1) * σ ^ 2).toNNReal : ℝ) = ((coordLevel dep β : ℝ) + 1) * σ ^ 2 := fun β =>
     Real.coe_toNNReal _ (hCoordVariancePos β).le
-  have affine_height_le_projection_add_const : ∀ β : CoordIndex dep,
+  have hCoordStripMassLower : ∀ β : CoordIndex dep,
       (P.Δ - 6) * gaussianPDFReal 0 (((coordLevel dep β : ℝ) + 1) * σ ^ 2).toNNReal P.A *
         (P.Δ * gaussianPDFReal 0 (((coordLevel dep β : ℝ) + 1) * σ ^ 2).toNNReal (2 * P.Δ)) ≤
       ((gaussianReal 0 (((coordLevel dep β : ℝ) + 1) * σ ^ 2).toNNReal).prod
@@ -286,7 +286,7 @@ theorem boxMeasureBounds : scaleToStripMass := by
           P.Δ + 6 ≤ P.A + P.Δ - q.1 ∧ P.A + P.Δ - q.1 < 2 * P.Δ} := fun β =>
     (ENNReal.ofReal_le_iff_le_toReal (measure_ne_top _ _)).1
       (gaussian_strip_mass_lower (hCoordVarianceNeZero β) (by linarith) hDeltaLeA hTwoDeltaLe)
-  refine ⟨(coordinateFamily (coordLevel dep) (σ ^ 2)).real
+  refine ⟨(gaussianProductMeasure (coordLevel dep) (σ ^ 2)).real
     (P.boundedStrip ∩ {ω | ∀ β, P.Δ + 6 ≤ P.y ω β ∧ P.y ω β < 2 * P.Δ}), ?_, le_rfl, fun I => ?_, ?_⟩
   · rw [strip_inter_forall_eq_pi P (fun _ y => P.Δ + 6 ≤ y ∧ y < 2 * P.Δ), gaussian_box_measure_eq_prod]
     have h2 : 2 * gaussianMassConstant dep n a e = ∏ β : CoordIndex dep,
@@ -295,14 +295,14 @@ theorem boxMeasureBounds : scaleToStripMass := by
       unfold gaussianMassConstant
       ring
     rw [h2]
-    refine Finset.prod_le_prod₀ (fun β _ => by positivity) fun β _ => le_trans ?_ (affine_height_le_projection_add_const β)
+    refine Finset.prod_le_prod₀ (fun β _ => by positivity) fun β _ => le_trans ?_ (hCoordStripMassLower β)
     refine strip_density_scaled_lower hσ (by simp) (hCoordVarianceCast β) hA ?_ hDeltaGe (by linarith)
     rw [hΔ]
     field_simp
   · rw [strip_inter_forall_eq_pi P
       (fun β y => y - (if β ∈ I then (⌈P.N⌉₊ : ℝ) else 0) ∈ Set.Icc P.Δ (2 * P.Δ + 6)),
       strip_inter_forall_eq_pi P (fun _ y => P.Δ + 6 ≤ y ∧ y < 2 * P.Δ), gaussian_box_measure_eq_prod, gaussian_box_measure_eq_prod]
-    have affine_height_linear_forms_le_add_const : ∀ β : CoordIndex dep,
+    have hCoordShiftedMassLe : ∀ β : CoordIndex dep,
         ((gaussianReal 0 (((coordLevel dep β : ℝ) + 1) * σ ^ 2).toNNReal).prod
           (gaussianReal 0 (((coordLevel dep β : ℝ) + 1) * σ ^ 2).toNNReal)).real
           {q : ℝ × ℝ | P.A ≤ q.1 + q.2 ∧ q.1 + q.2 < P.A + P.Δ ∧ 0 ≤ q.2 ∧ q.2 < P.R ∧
@@ -330,7 +330,7 @@ theorem boxMeasureBounds : scaleToStripMass := by
         nlinarith [mul_le_mul_of_nonneg_right hj (sq_nonneg σ)]
       refine (ENNReal.toReal_le_of_le_ofReal (by positivity)
         (shifted_gaussian_strip_mass_upper (hCoordVarianceNeZero β) (by linarith) (hDiffNonneg.trans hc))).trans ?_
-      refine le_trans ?_ (mul_le_mul_of_nonneg_left (affine_height_le_projection_add_const β) (Real.exp_pos _).le)
+      refine le_trans ?_ (mul_le_mul_of_nonneg_left (hCoordStripMassLower β) (Real.exp_pos _).le)
       refine le_trans ?_ (strip_density_ratio_bound (N := P.N) hb1 (by rw [hCoordVarianceCast β]; exact hCoordVariancePos β)
         (by linarith) (by linarith) hCoordVarianceLower)
       refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
@@ -341,7 +341,7 @@ theorem boxMeasureBounds : scaleToStripMass := by
             (gaussianReal 0 (((coordLevel dep β : ℝ) + 1) * σ ^ 2).toNNReal)).real
             {q : ℝ × ℝ | P.A ≤ q.1 + q.2 ∧ q.1 + q.2 < P.A + P.Δ ∧ 0 ≤ q.2 ∧ q.2 < P.R ∧
               P.Δ + 6 ≤ P.A + P.Δ - q.1 ∧ P.A + P.Δ - q.1 < 2 * P.Δ} :=
-          Finset.prod_le_prod₀ (fun β _ => measureReal_nonneg) fun β _ => affine_height_linear_forms_le_add_const β
+          Finset.prod_le_prod₀ (fun β _ => measureReal_nonneg) fun β _ => hCoordShiftedMassLe β
       _ = Real.exp (1 / (2 * b)) ^ b * ∏ β : CoordIndex dep,
           ((gaussianReal 0 (((coordLevel dep β : ℝ) + 1) * σ ^ 2).toNNReal).prod
             (gaussianReal 0 (((coordLevel dep β : ℝ) + 1) * σ ^ 2).toNNReal)).real
@@ -361,7 +361,7 @@ theorem boxMeasureBounds : scaleToStripMass := by
       calc ∑ β : CoordIndex dep, ((coordLevel dep β : ℝ) + 1) ≤ ∑ _β : CoordIndex dep, (n : ℝ) :=
             Finset.sum_le_sum fun β _ => by
               have := β.2
-              have := hDepthPos β.1.1
+              have := hDepBound β.1.1
               exact_mod_cast (show coordLevel dep β + 1 ≤ n by simp only [coordLevel]; omega)
         _ = b * n := by simp [hb]
     rw [hR, div_le_div_iff₀ (by positivity) hσ]

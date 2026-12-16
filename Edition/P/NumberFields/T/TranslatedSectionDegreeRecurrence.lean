@@ -86,7 +86,7 @@ theorem translated_evaluation_degree_bound : TranslatedEvaluationDegreeBound := 
     congr 1
     ext i j
     fin_cases i <;> fin_cases j <;> simp [shearMatrix4]
-  have hGenerated : ∀ n, A.B.toEquivariantModel.Generated (E.product_le_sections n) := fun n => (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) n n).2
+  have hGenerated : ∀ n, A.B.toEquivariantModel.Generated (E.sectionSpace n) := fun n => (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) n n).2
   have hGenE : A.B.toEquivariantModel.Generated (shearedSections E s (e + 1)) := SubmoduleModel.Generated.map _ (hGenerated _)
   have hGenMap : A.B.toEquivariantModel.Generated ((shearedSections E s (e + 1)).map (equivMatrix A.F (finSuccEquivUnitSum e))) :=
     SubmoduleModel.Generated.map _ hGenE
@@ -95,13 +95,13 @@ theorem translated_evaluation_degree_bound : TranslatedEvaluationDegreeBound := 
   have hTauNonneg : 0 ≤ A.B.tau2 (projLeft Unit (Fin e)) ((shearedSections E s (e + 1)).map (equivMatrix A.F (finSuccEquivUnitSum e))) :=
     tsum_nonneg fun _ => mul_nonneg (Real.log_natCast_nonneg _) ENNReal.toReal_nonneg
   have hMapProj : ((shearedSections E s (e + 1)).map (equivMatrix A.F (finSuccEquivUnitSum e))).map (intMatrixCast A.F (projLeft Unit (Fin e))) =
-      (E.product_le_sections (e + 1)).map (evalRow ((s : A.F), 1) (e + 1)) := by
+      (E.sectionSpace (e + 1)).map (evalRow ((s : A.F), 1) (e + 1)) := by
     rw [shearedSections, hσ, SubmoduleModel.Sub.map_map2, SubmoduleModel.Sub.map_map2, proj_left_mul_split_eq_eval_row, evalRow_mul_symPowMatrix]
     simp [shearMatrix4]
   have hoff : E.IsAdapted (-(s : A.F), -1) := by
     refine ⟨fun h => by simpa using congrArg Prod.snd h, fun v => ?_⟩
     have h := hs.2 v
-    simp only [LocalModels.Data2.ratio_scalar_descends] at h ⊢
+    simp only [LocalModels.Data2.formValue] at h ⊢
     intro h'
     exact h (by linear_combination -h')
   have hCastEq : ((shearedSections E s (e + 1)).map (equivMatrix A.F (finSuccEquivUnitSum e))).comap2 (intMatrixCast A.F (inclRight Unit (Fin e))) =

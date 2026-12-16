@@ -24,7 +24,7 @@ theorem exists_power_series_correction (U : ValuationSubring L) {η κ γ : L} (
 
 theorem exists_scale_pole_bound [IsAlgClosed K] [hasGraphSizeBound K L] {Φ : WeilFamily2} {d : Derivation K L L} {S : DifferentialWeilData Φ d} {m : ℕ}
     {y : Fin m → Place2 K L} (hy : Function.Injective y) (low : IsRatioIntegralEverywhere S y) (d0 : d ≠ 0) {C : Divisor3 K L} (hC : IsDerivationDivisor d C)
-    {n : ℕ} {η : L} (hη : η ∈ combinedStageValue (n • (C + ∑ j, point2 (y j)))) (P : Place2 K L) :
+    {n : ℕ} {η : L} (hη : η ∈ riemannRochSpace (n • (C + ∑ j, point2 (y j)))) (P : Place2 K L) :
     ∃ κ ≠ 0, IsRatioIntegral S {z | P.1 z ≤ 1} κ ∧ P.1 (η / κ ^ n) ≤ 1 := by
   obtain ⟨u1, hUOne, u0⟩ := P.uniformizer_spec
   have du := (deriv_uniformizer_ne_zero_and_val_eq d0 P hUOne).1

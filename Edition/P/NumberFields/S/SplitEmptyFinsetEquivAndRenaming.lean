@@ -13,7 +13,7 @@ import P.Arithmetic.I.IndependentApproximationAndNearFixedness
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
@@ -77,7 +77,7 @@ theorem layered_shear_renaming_reduction : chainShearConsequence2 := by
     fun c => Equiv.piCongrRight fun α => if α.2 then Equiv.refl _ else
       (Units.mulLeft ((hq.unit ^ m) ^ top K τ (G.SignedDigitExpansion.slot α.1))).trans
         (Equiv.addLeft (fs α.1 fun x => R.Z (.inl x, ∅) (extend2 (R.I ∪ J) c) : ℤ))
-  obtain ⟨hU, hI⟩ := PrimeCoordinates.Indep.shearMatrix hE.1 hind e
+  obtain ⟨hU, hI⟩ := PrimeCoordinates.Indep.uniform_and_indep_fiberwise_equiv hE.1 hind e
   generalize hE1Def : (fun ω => e (PrimeCoordinates.restrictTo (R.I ∪ J) ω) fun α => E α ω) = E₁ at hU hI
   have key : ∀ ω, (∀ α, E α ω = (R.Z (.inr α, ∅) ω : ℤ)) → ∀ α, E₁ ω α = (L (α, ∅) ω : ℤ) := by
     rintro ω h ⟨β, _ | _⟩
@@ -92,7 +92,7 @@ theorem layered_shear_renaming_reduction : chainShearConsequence2 := by
     pair_index_mutual_dependence ((hJSpec l).mono (Finset.coe_subset.2 Finset.subset_union_right)) _ _ e
   let H : IsPlaneNorm dep × K.C → SampleDomain → ZMod ((P.1 : ℕ) ^ n) := fun l ω => RenamedShearBound.emptyNonemptySplitEquiv _ _ _ (E₁ ω, fun l => S l ω) l
   have hH : ModApprox ((P.1 : ℕ) ^ n) L H ((1 : ℕ) * K.π + (1 : ℕ) * K.π) := by
-    refine ⟨PrimeCoordinates.Locality.nondegenerate_comp_equiv (PrimeCoordinates.nondegenerate_pair_iff.2 ⟨hU, hS₁.1, hI.mono (fun _ _ e => e) hSideEq⟩)
+    refine ⟨PrimeCoordinates.Locality.uniform_comp_equiv (PrimeCoordinates.uniform_pair_iff.2 ⟨hU, hS₁.1, hI.mono (fun _ _ e => e) hSideEq⟩)
       (RenamedShearBound.emptyNonemptySplitEquiv _ _ _), le_trans (le_trans (MeasureTheory.measureReal_mono fun ω hω => ?_)
         (MeasureTheory.measureReal_union_le _ _)) (add_le_add hE.2 hS₁.2)⟩
     by_contra hc
@@ -114,7 +114,7 @@ theorem layered_shear_renaming_reduction : chainShearConsequence2 := by
   refine ⟨fun l => rename2 g⁻¹ (H l), hLaws _ _ _ _ _ hLocInv (by push_cast; linarith), _,
     PrimeCoordinates.pair2 E₁ (PrimeCoordinates.restrictTo (J \ R.I)), ((hI.mono (fun _ _ e => e) fun _ _ e => Prod.ext
       (pair_index_mutual_dependence ((hFiniteFieldBound _).mono (Finset.coe_subset.2 (Finset.sdiff_subset.trans Finset.subset_union_right))) _ _ e)
-      (pair_index_mutual_dependence ((hFiniteFieldBound _).mono (Finset.coe_subset.2 Finset.subset_union_left)) _ _ e)).box_assoc2
+      (pair_index_mutual_dependence ((hFiniteFieldBound _).mono (Finset.coe_subset.2 Finset.subset_union_left)) _ _ e)).pair_reassoc
       (PrimeCoordinates.indep_of_disjoint_supports (hFiniteFieldBound _) (hFiniteFieldBound _) Finset.sdiff_disjoint)).1, fun h k hV l => ?_⟩
   have hJh : CancelsOnSteps J h := funext fun ω => funext fun x => by
     by_cases hx : x.1 ∈ R.I

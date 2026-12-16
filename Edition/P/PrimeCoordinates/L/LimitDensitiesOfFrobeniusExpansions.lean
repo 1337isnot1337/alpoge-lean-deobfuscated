@@ -1,7 +1,7 @@
 /- Reading edition
-Defines the limiting normalized count for weighted pairs of polynomials under Frobenius
-expansion together with a limiting slope map, proving Lipschitz bounds, an upper bound,
-separation and scaling by p.
+Defines limitDensity and limitSlopeMap from normalized maximal diagonalPairScore along
+wt p ω e, identifies them from positive-limit Frobenius expansions of coprime pairs,
+and proves L1-Lipschitz, slope-separation, weight-sum, and p-scaling properties.
 -/
 
 module
@@ -35,13 +35,13 @@ def limitDensity (N : Finset (OnePoint (ZMod p))) (ω : OnePoint (ZMod p) → �
 def limitSlopeMap (N : Finset (OnePoint (ZMod p))) (ω : OnePoint (ZMod p) → ℝ≥0) : OnePoint (ZMod p) → OnePoint (ZMod p) :=
   (exists_limit_density N ω).choose_spec.choose
 abbrev uniformLimitDensity (N : Finset (OnePoint (ZMod p))) (ω : ℝ≥0) : ℝ≥0 := limitDensity N fun _ => ω
-abbrev squareInterp (N : Finset (OnePoint (ZMod p))) (ω : ℝ≥0) : OnePoint (ZMod p) → OnePoint (ZMod p) := limitSlopeMap N fun _ => ω
+abbrev uniformLimitSlopeMap (N : Finset (OnePoint (ZMod p))) (ω : ℝ≥0) : OnePoint (ZMod p) → OnePoint (ZMod p) := limitSlopeMap N fun _ => ω
 variable (N : Finset (OnePoint (ZMod p))) (ω ω' : OnePoint (ZMod p) → ℝ≥0)
 theorem limitDensity_spec (f g : ℕ → (ZMod p)[X]) (h : ∀ e, IsMaximizingPair (wt p ω e) N (f e) (g e)) :
     Tendsto (fun e => (diagonalPairScore (wt p ω e) N (f e) (g e) : ℝ) / p ^ e) atTop (𝓝 (limitDensity N ω)) ∧
       (0 < limitDensity N ω → ∀ᶠ e in atTop, projectivePairEval (f e) (g e) = limitSlopeMap N ω) :=
   (exists_limit_density N ω).choose_spec.choose_spec f g h
-private theorem tendsto_minCount_limitDensity : Tendsto (fun e => (DiagonalPairOptimization.maxDiagonalScore
+private theorem tendsto_maxDiagonalScore_limitDensity : Tendsto (fun e => (DiagonalPairOptimization.maxDiagonalScore
     (wt p ω e) N : ℝ) / p ^ e) atTop (𝓝 (limitDensity N ω)) := by
   obtain ⟨F, G, h⟩ := DiagonalPairOptimization.exists_maximizing_pair_seq ω N
   exact (limitDensity_spec N ω F G h).1.congr fun e => by rw [DiagonalPairOptimization.maxDiagonalScore_eq_of_maximizing (h e)]
@@ -54,7 +54,7 @@ theorem limitDensity_of_coprime {f g : (ZMod p)[X]} (h : IsCoprime f g) {δ : �
     filter_upwards [hl.eventually_const_lt hδ] with e he
     exact_mod_cast (div_pos_iff_of_pos_right (DiagonalPairOptimization.prime_pow_real_pos e)).1 he
   have hLimitEq : (limitDensity N ω : ℝ) = δ := by
-    refine tendsto_nhds_unique_of_eventuallyEq (tendsto_minCount_limitDensity N ω) hl ?_
+    refine tendsto_nhds_unique_of_eventuallyEq (tendsto_maxDiagonalScore_limitDensity N ω) hl ?_
     filter_upwards [hp] with e he
     rw [DiagonalPairOptimization.maxDiagonalScore_eq_of_maximizing (DiagonalPairOptimization.maximizingPair_of_score_pos
         (DiagonalPairOptimization.even_wt ω e) (hc e) he)]
@@ -65,7 +65,7 @@ theorem limitDensity_of_coprime {f g : (ZMod p)[X]} (h : IsCoprime f g) {δ : �
   rw [← h1, DiagonalPairOptimization.eval_eq_of_positive_score (DiagonalPairOptimization.even_wt ω e) (hFG e) (hc e) h2,
       DiagonalPairOptimization.projectivePairEval_expand_prime_pow]
 theorem limitDensity_lipschitz : |(limitDensity N ω : ℝ) - limitDensity N ω'| ≤ ∑ v ∈ N, |(ω v : ℝ) - ω' v| :=
-  le_of_tendsto_of_tendsto' ((tendsto_minCount_limitDensity N ω).sub (tendsto_minCount_limitDensity N ω')).abs
+  le_of_tendsto_of_tendsto' ((tendsto_maxDiagonalScore_limitDensity N ω).sub (tendsto_maxDiagonalScore_limitDensity N ω')).abs
       (DiagonalPairOptimization.tendsto_sum_abs_normalized_wt_diff ω ω')
     fun e => DiagonalPairOptimization.normalized_max_score_diff_le (DiagonalPairOptimization.even_wt ω' e)
         (DiagonalPairOptimization.even_wt ω e) e 0
@@ -78,10 +78,10 @@ theorem limitDensity_of_slope_ne (h : limitSlopeMap N ω ≠ limitSlopeMap N ω'
   obtain ⟨t, hφ⟩ := limitDensity_spec N ω F G hFG
   obtain ⟨t', hφ'⟩ := limitDensity_spec N ω' F' G' hFGSpec
   refine le_of_tendsto_of_tendsto (t.add t') (DiagonalPairOptimization.tendsto_sum_abs_normalized_wt_diff ω ω') ?_
-  filter_upwards [hφ h1, hφ' h2] with e he hOneLeE4
+  filter_upwards [hφ h1, hφ' h2] with e he hEvalEq2
   have hle := (DiagonalPairOptimization.eval_eq_or_score_le_neg_max (DiagonalPairOptimization.even_wt ω' e)
       (hFGSpec e) (hFG e).1).resolve_left
-    fun hEq => h (he.symm.trans (hEq.symm.trans hOneLeE4))
+    fun hEq => h (he.symm.trans (hEq.symm.trans hEvalEq2))
   have hle' : (diagonalPairScore (wt p ω' e) N (F e) (G e) : ℝ) / p ^ e ≤ -(diagonalPairScore (wt p ω' e) N (F' e) (G' e) / p ^ e) := by
     rw [← neg_div]
     exact div_le_div_of_nonneg_right (by exact_mod_cast hle) (DiagonalPairOptimization.prime_pow_real_pos e).le
@@ -96,7 +96,7 @@ theorem limitDensity_le_sum : limitDensity N ω ≤ ∑ v ∈ N, ω v := by
     exact_mod_cast DiagonalPairOptimization.diagonalPairScore_le_sum_weights (wt p ω e) N (F e) (G e)
   refine (div_le_div_of_nonneg_right h (DiagonalPairOptimization.prime_pow_real_pos e).le).trans ?_
   rw [Finset.sum_div]
-  exact Finset.sum_le_sum fun v _ => DiagonalPairOptimization.weaken_factorial_parameter ω e v
+  exact Finset.sum_le_sum fun v _ => DiagonalPairOptimization.normalized_wt_le ω e v
 theorem limitDensity_mul_prime : limitDensity N (fun v => p * ω v) = p * limitDensity N ω ∧
     (0 < limitDensity N ω → limitSlopeMap N (fun v => p * ω v) = limitSlopeMap N ω) := by
   have hp : 0 < p := (Fact.out : p.Prime).pos

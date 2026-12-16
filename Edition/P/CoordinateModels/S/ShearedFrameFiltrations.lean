@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs paired gradings and a measure lattice from a frame, identifies weighted
-filtration steps with measurable cells, and proves invariance and transport properties
-under integer shears.
+Builds shearedGrading, secondGrading, and a coordinate MeasureLattice C from
+GaussianFiltrationData, identifying zero-shear steps with C cells. Proves step cancellation,
+shear invariance of shearedFiltration when s ≤ t, and size-preserving transport.
 -/
 
 module
@@ -21,7 +21,7 @@ noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate
 open FiniteRankModel SubmoduleModel
 open MetricCone AuxiliaryTheory.PrimeCoordinates
-variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ} {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {κ : ℝ}
+variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ} {ζ : GrowthScaleModels.PrimePowerCombination W n} {κ : ℝ}
   {σ : Type} [Fintype σ] [DecidableEq σ] {j : σ → ℕ} {E : σ × Bool → SampleDomain → ZMod (p ^ n)}
 
 def shearFrame (z : σ → ℤ) (E : σ × Bool → SampleDomain → ZMod (p ^ n)) : σ × Bool → SampleDomain → ZMod (p ^ n)
@@ -29,18 +29,18 @@ def shearFrame (z : σ → ℤ) (E : σ × Bool → SampleDomain → ZMod (p ^ n
   | (β, true) => E (β, true)
 def pairedLevelWeights (n : ℕ) (j : σ → ℕ) (s t : σ → ℝ≥0) : (σ × Bool) × Fin n → ℝ≥0 := fun q =>
   if (q.2 : ℕ) = j q.1.1 then (if q.1.2 then t q.1.1 else s q.1.1) else 0
-def shearedFiltration (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n) (j : σ → ℕ) (E : σ × Bool → SampleDomain → ZMod (p ^ n)) (z : σ → ℤ) (s t : σ → ℝ≥0) : W.M.F :=
+def shearedFiltration (ζ : GrowthScaleModels.PrimePowerCombination W n) (j : σ → ℕ) (E : σ × Bool → SampleDomain → ZMod (p ^ n)) (z : σ → ℤ) (s t : σ → ℝ≥0) : W.M.F :=
   ζ (shearFrame z E) (pairedLevelWeights n j s t)
 private theorem shearedFiltration_eq (z : σ → ℤ) (s t : σ → ℝ≥0) : shearedFiltration ζ j E z s t = ζ (shearFrame z E) (pairedLevelWeights n j s t) := rfl
 
-structure GaussianFiltrationData (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n) (κ : ℝ) (j : σ → ℕ) (E : σ × Bool → SampleDomain → ZMod (p ^ n)) where
+structure GaussianFiltrationData (ζ : GrowthScaleModels.PrimePowerCombination W n) (κ : ℝ) (j : σ → ℕ) (E : σ × Bool → SampleDomain → ZMod (p ^ n)) where
   ex : IsAdmissibleZeta ζ κ
   lt : ∀ β, j β < n
-  exists_uniform_multiplier_of_lifts : Uniform2 fun ω α => E α ω
+  uniform : Uniform2 fun ω α => E α ω
   b : BlockData ζ κ j E
 
-theorem second_line_hyp_opposite {m : ℕ} {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} (X : TorusOrbits m Ω κ) : Filtration2.IsOpposite (X.ζ (linearCombo (basisVector 1) (m + 1))) (X.ζ (hyp 1 1)) :=
-  linePoint_full (p := p) (basisVector 1) ▸ (X.additionLawsExistIff.toIsModularEmbedding.compatible_line_pairs 1).of_equiv2 1
+theorem second_line_hyp_opposite {m : ℕ} {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} (X : EquivariantGaussianEmbedding m Ω κ) : Filtration2.IsOpposite (X.ζ (cyclicSubmodule (basisVector 1) (m + 1))) (X.ζ (hyp 1 1)) :=
+  linePoint_full (p := p) (basisVector 1) ▸ (X.isGaussianEmbedding.toIsModularEmbedding.compatible_line_pairs 1).isOpposite 1
 
 section ShearComplementarity
 variable {m : ℕ}
@@ -58,21 +58,21 @@ end ShearComplementarity
 
 namespace GaussianFiltrationData
 variable (d : GaussianFiltrationData ζ κ j E)
-def shearedGrading (β : σ) (z : ZMod (p ^ (j β + 1))) : GradingRep W.M := ((d.b.X β).slopeGrading z).map (d.b.size2 β)
-def secondGrading (β : σ) : GradingRep W.M := GradingRep.map (d.b.size2 β) ⟨_, _, second_line_hyp_opposite (d.b.X β)⟩
-structure RoundedOppositePair (C : MeasureLattice (logT σ) (W.M.Sub Unit)) : Prop where
+def shearedGrading (β : σ) (z : ZMod (p ^ (j β + 1))) : GradingRep W.M := ((d.b.X β).slopeGrading z).map (d.b.preservesDim β)
+def secondGrading (β : σ) : GradingRep W.M := GradingRep.map (d.b.preservesDim β) ⟨_, _, second_line_hyp_opposite (d.b.X β)⟩
+structure IsCoordCellDecomposition (C : MeasureLattice (SampleSpace σ) (W.M.Sub Unit)) : Prop where
   cell_up_fst : ∀ β a, C.cell {ω | a ≤ (ω β).1} = (d.shearedGrading β 0).up.step a
   cell_down_fst : ∀ β a, C.cell {ω | a ≤ -(ω β).1} = (d.shearedGrading β 0).down2.step a
   cell_up_snd : ∀ β a, C.cell {ω | a ≤ (ω β).2} = (d.secondGrading β).up.step a
-  cellStep : ∀ β a, C.cell {ω | a ≤ -(ω β).2} = (d.secondGrading β).down2.step a
-  eval_pairing_cancels : ∀ S, (∀ β, (d.shearedGrading β 0).IsCellSplit S ∧ (d.secondGrading β).IsCellSplit S) → C.IsCellSplit S
+  cell_down_snd : ∀ β a, C.cell {ω | a ≤ -(ω β).2} = (d.secondGrading β).down2.step a
+  isCellSplit_of_gradings : ∀ S, (∀ β, (d.shearedGrading β 0).IsCellSplit S ∧ (d.secondGrading β).IsCellSplit S) → C.IsCellSplit S
 
-private abbrev Z (β : σ) (N : Condition p (j β)) : W.M.F := mapFilt (d.b.size2 β) ((d.b.X β).ζ N)
+private abbrev Z (β : σ) (N : Condition p (j β)) : W.M.F := mapFilt (d.b.preservesDim β) ((d.b.X β).ζ N)
 
 private theorem sheared_grading_up (β : σ) (w : ZMod (p ^ (j β + 1))) :
     (d.shearedGrading β w).up = d.Z β (.span _ {basisVector 0 + w • basisVector 1}) := by
   rw [← linePoint_full]
-  exact congrArg (mapFilt (d.b.size2 β)) ((d.b.X β).slope_grading_up w)
+  exact congrArg (mapFilt (d.b.preservesDim β)) ((d.b.X β).slope_grading_up w)
 private theorem sheared_grading_zero_up (β : σ) : (d.shearedGrading β 0).up = d.Z β (.span _ {basisVector 0}) := by
   rw [sheared_grading_up, zero_smul, add_zero]
 private theorem shearedGrading_down (β : σ) (w : ZMod (p ^ (j β + 1))) : (d.shearedGrading β w).down2 = d.Z β (hyp 1 0) := rfl
@@ -84,57 +84,57 @@ private theorem secondGrading_down (β : σ) : (d.secondGrading β).down2 = d.Z 
 private theorem map_cancelsOnSteps {β : σ} {A A' N : Condition p (j β)} (o : Filtration2.IsOpposite ((d.b.X β).ζ A) ((d.b.X β).ζ A'))
     (h : Filtration2.CancelsOnSteps ((d.b.X β).ζ A) ((d.b.X β).ζ A') ((d.b.X β).ζ N)) :
     Filtration2.CancelsOnSteps (d.Z β A) (d.Z β A') (d.Z β N) := by
-  refine ((FiniteRankModel.isoTransfer_equiv _ _ o).compatible_iff_inner_add_eq_zero _).2 ?_
-  rw [FiniteRankModel.inner_isoTransfer, FiniteRankModel.inner_isoTransfer]
+  refine ((FiniteRankModel.mapFiltration_isOpposite _ _ o).compatible_iff_inner_add_eq_zero _).2 ?_
+  rw [FiniteRankModel.inner_mapFiltration, FiniteRankModel.inner_mapFiltration]
   exact (o.compatible_iff_inner_add_eq_zero _).1 h
 
 private theorem cancelsOnSteps_of_distinct_blocks {β β' : σ} (ne : β ≠ β') {A A' : Condition p (j β)} {N : Condition p (j β')} (hA : isTame A)
     (hA' : isTame A') (hN : isTame N) (o : Filtration2.IsOpposite (d.Z β A) (d.Z β A')) :
     Filtration2.CancelsOnSteps (d.Z β A) (d.Z β A') (d.Z β' N) := by
   refine (o.compatible_iff_inner_add_eq_zero _).2 ?_
-  rw [d.b.trace_zero_on_real_span β' β N A ne.symm hN hA, d.b.trace_zero_on_real_span β' β N A' ne.symm hN hA', add_zero]
+  rw [d.b.pairing_eq_zero_of_distinct_tame_blocks β' β N A ne.symm hN hA, d.b.pairing_eq_zero_of_distinct_tame_blocks β' β N A' ne.symm hN hA', add_zero]
 
 private theorem sheared_cancels_other_block {β β' : σ} (ne : β ≠ β') (w : ZMod (p ^ (j β + 1))) {N : Condition p (j β')} (hN : isTame N) :
     (d.shearedGrading β w).CancelsOnSteps (d.Z β' N) := by
-  have o := (d.shearedGrading β w).of_equiv2
+  have o := (d.shearedGrading β w).up_down_opposite
   rw [GradingRep.CancelsOnSteps, sheared_grading_up, shearedGrading_down] at *
   exact d.cancelsOnSteps_of_distinct_blocks ne (admissible_span_singleton _) (admissible_hyp 0) hN o
 
 private theorem sheared_cancels_of_hyp_or_mem (β : σ) (w : ZMod (p ^ (j β + 1))) {N : Condition p (j β)} (hN : isTame N)
     (e : N ≤ hyp 1 0 ∨ basisVector 0 + w • basisVector 1 ∈ N) : (d.shearedGrading β w).CancelsOnSteps (d.Z β N) := by
-  have additionLawsExistIff := (d.b.X β).additionLawsExistIff.toIsModularEmbedding
+  have hModularEmbedding := (d.b.X β).isGaussianEmbedding.toIsModularEmbedding
   have fg := Submodule.fg_span_singleton (R := ZMod (p ^ (j β + 1))) (basisVector 0 + w • basisVector 1 : LevelVector p (j β))
   rw [GradingRep.CancelsOnSteps, sheared_grading_up, shearedGrading_down]
-  refine d.map_cancelsOnSteps (additionLawsExistIff.of_equiv2 (.inl fg) (admissible_hyp 0) (is_compl_span_add_smul_hyp w)) ?_
+  refine d.map_cancelsOnSteps (hModularEmbedding.isOpposite_of_isCompl (.inl fg) (admissible_hyp 0) (is_compl_span_add_smul_hyp w)) ?_
   rcases e with e | e
-  · exact additionLawsExistIff.cancels_of_le_either fg (cofinite_hyp 1 0) (is_compl_span_add_smul_hyp w) hN (.inr e)
-  · exact additionLawsExistIff.cancels_of_ge_either fg (cofinite_hyp 1 0) (is_compl_span_add_smul_hyp w) hN
+  · exact hModularEmbedding.cancels_of_le_either fg (cofinite_hyp 1 0) (is_compl_span_add_smul_hyp w) hN (.inr e)
+  · exact hModularEmbedding.cancels_of_ge_either fg (cofinite_hyp 1 0) (is_compl_span_add_smul_hyp w) hN
       (.inl ((Submodule.span_singleton_le_iff_mem _ _).2 e))
 
 private theorem basis_hyp_family_compatible : Filtration2.CompatibleOppositePairs (fun α : σ × Bool => d.Z α.1 (.span _ {basisVector α.2.toNat}))
     fun α => d.Z α.1 (hyp 1 α.2.toNat) := by
-  have frame := fun β => (d.b.X β).additionLawsExistIff.toIsModularEmbedding.compatible_line_pairs 1
-  have of_equiv2 := fun α : σ × Bool => FiniteRankModel.isoTransfer_equiv _ (d.b.size2 α.1 Unit) ((frame α.1).of_equiv2 α.2.toNat)
-  refine ⟨of_equiv2, fun ⟨β, b⟩ ⟨β', b'⟩ => ?_⟩
+  have frame := fun β => (d.b.X β).isGaussianEmbedding.toIsModularEmbedding.compatible_line_pairs 1
+  have hPairsOpposite := fun α : σ × Bool => FiniteRankModel.mapFiltration_isOpposite _ (d.b.preservesDim α.1 Unit) ((frame α.1).isOpposite α.2.toNat)
+  refine ⟨hPairsOpposite, fun ⟨β, b⟩ ⟨β', b'⟩ => ?_⟩
   rcases eq_or_ne β β' with rfl | ne
-  · exact ((frame β).eval_pairing_cancels b.toNat b'.toNat).imp (d.map_cancelsOnSteps ((frame β).of_equiv2 _)) (d.map_cancelsOnSteps ((frame β).of_equiv2 _))
-  · exact ⟨d.cancelsOnSteps_of_distinct_blocks ne (admissible_span_singleton _) (admissible_hyp _) (admissible_span_singleton _) (of_equiv2 (β, b)),
-      d.cancelsOnSteps_of_distinct_blocks ne (admissible_span_singleton _) (admissible_hyp _) (admissible_hyp _) (of_equiv2 (β, b))⟩
+  · exact ((frame β).cancelsOnSteps b.toNat b'.toNat).imp (d.map_cancelsOnSteps ((frame β).isOpposite _)) (d.map_cancelsOnSteps ((frame β).isOpposite _))
+  · exact ⟨d.cancelsOnSteps_of_distinct_blocks ne (admissible_span_singleton _) (admissible_hyp _) (admissible_span_singleton _) (hPairsOpposite (β, b)),
+      d.cancelsOnSteps_of_distinct_blocks ne (admissible_span_singleton _) (admissible_hyp _) (admissible_hyp _) (hPairsOpposite (β, b))⟩
 
-theorem exists_cellDecomposition : ∃ C, d.RoundedOppositePair C := by
-  obtain ⟨C, coord, eval_pairing_cancels⟩ := d.basis_hyp_family_compatible.exists_cellDecomposition
-  let π : (σ × Bool → ℝ) → logT σ := fun x β => (x (β, false), x (β, true))
-  have measurable_coe_real : Measurable π := by fun_prop
-  refine ⟨C.comap2 π measurable_coe_real, fun β a => ?_, fun β a => (coord (β, false) a).2, fun β a => ?_,
-    fun β a => (coord (β, true) a).2, fun S hS E hE => eval_pairing_cancels S (fun ⟨β, b⟩ => ?_) _ (measurable_coe_real hE)⟩
+theorem exists_cellDecomposition : ∃ C, d.IsCoordCellDecomposition C := by
+  obtain ⟨C, coord, hCellSplit⟩ := d.basis_hyp_family_compatible.exists_jointMeasureLattice
+  let π : (σ × Bool → ℝ) → SampleSpace σ := fun x β => (x (β, false), x (β, true))
+  have hMeasPi : Measurable π := by fun_prop
+  refine ⟨C.pushforward π hMeasPi, fun β a => ?_, fun β a => (coord (β, false) a).2, fun β a => ?_,
+    fun β a => (coord (β, true) a).2, fun S hS E hE => hCellSplit S (fun ⟨β, b⟩ => ?_) _ (hMeasPi hE)⟩
   · exact d.sheared_grading_zero_up β ▸ (coord (β, false) a).1
   · exact d.secondGrading_up β ▸ (coord (β, true) a).1
   · have hSBeta := hS β
     rw [GradingRep.IsCellSplit, GradingRep.IsCellSplit, sheared_grading_zero_up, secondGrading_up] at hSBeta
     cases b
     exacts [hSBeta.1, hSBeta.2]
-def C : MeasureLattice (logT σ) (W.M.Sub Unit) := d.exists_cellDecomposition.choose
-theorem roundedOppositePair_C : d.RoundedOppositePair d.C := d.exists_cellDecomposition.choose_spec
+def C : MeasureLattice (SampleSpace σ) (W.M.Sub Unit) := d.exists_cellDecomposition.choose
+theorem isCoordCellDecomposition_C : d.IsCoordCellDecomposition d.C := d.exists_cellDecomposition.choose_spec
 
 include d in
 theorem nondegenerate_shearFrame (z : σ → ℤ) : Uniform2 fun ω α => shearFrame z E α ω := by
@@ -148,7 +148,7 @@ theorem nondegenerate_shearFrame (z : σ → ℤ) : Uniform2 fun ω α => shearF
     · simp [shearMatrix]
   let e : (σ × Bool → ZMod (p ^ n)) ≃ (σ × Bool → ZMod (p ^ n)) :=
     ⟨shearMatrix z, shearMatrix (-z), fun x => inv _ _ x (neg_add_cancel z), fun x => inv _ _ x (add_neg_cancel z)⟩
-  convert d.exists_uniform_multiplier_of_lifts.comp (uniform_fibers_equiv e) using 1
+  convert d.uniform.comp (uniform_fibers_equiv e) using 1
   ext ω ⟨β, b⟩
   cases b <;> simp [shearFrame, e, shearMatrix]
 
@@ -216,7 +216,7 @@ private theorem shearedFiltration_induction (z : σ → ℤ) {P : (σ → ℝ≥
 
 theorem cancelsOnSteps_of_adapted (β : σ) (w : ZMod (p ^ (j β + 1))) (z : σ → ℤ) {s t : σ → ℝ≥0} (hs : s β = 0) :
     (d.shearedGrading β w).CancelsOnSteps (shearedFiltration ζ j E z s t) := by
-  have o := (d.shearedGrading β w).of_equiv2
+  have o := (d.shearedGrading β w).up_down_opposite
   refine d.shearedFiltration_induction z (P := fun s _ y => s β = 0 → (d.shearedGrading β w).CancelsOnSteps y) (fun _ => o.compatible_const 0)
     (fun s _ _ s' _ _ h h' e => ?_) (fun β' c e => ?_) (fun β' c _ => o.compatible_smul ?_ c) s t hs
   · obtain ⟨e₁, e₂⟩ := add_eq_zero.1 e
@@ -239,35 +239,35 @@ private theorem exists_lp_grading_coordinates : ∃ f g : σ → Lp ℝ 2 d.C.ν
     ((f β =ᵐ[d.C.ν] fun ω => (ω β).1) ∧ d.C.level2 (f β) = (d.shearedGrading β 0).up ∧ d.C.level2 (-f β) = (d.shearedGrading β 0).down2) ∧
       (g β =ᵐ[d.C.ν] fun ω => (ω β).2) ∧ d.C.level2 (g β) = (d.secondGrading β).up ∧ d.C.level2 (-g β) = (d.secondGrading β).down2 := by
   choose f hf using fun β => MeasureFiltrations.exists_lp_of_opposite_level_sets d.C (g := fun ω => (ω β).1) (by fun_prop)
-    fun a => ⟨d.roundedOppositePair_C.cell_up_fst β a, d.roundedOppositePair_C.cell_down_fst β a⟩
+    fun a => ⟨d.isCoordCellDecomposition_C.cell_up_fst β a, d.isCoordCellDecomposition_C.cell_down_fst β a⟩
   choose g hg using fun β => MeasureFiltrations.exists_lp_of_opposite_level_sets d.C (g := fun ω => (ω β).2) (by fun_prop)
-    fun a => ⟨d.roundedOppositePair_C.cell_up_snd β a, d.roundedOppositePair_C.cellStep β a⟩
+    fun a => ⟨d.isCoordCellDecomposition_C.cell_up_snd β a, d.isCoordCellDecomposition_C.cell_down_snd β a⟩
   exact ⟨f, g, fun β => ⟨hf β, hg β⟩⟩
 
 private theorem coord_sum_cells (β : σ) (a : ℝ) :
-    d.C.cell {ω | a ≤ lowerUnit ω β} = (d.Z β (.span _ {basisVector 0} ⊔ .span _ {basisVector 1})).step a ∧
-      d.C.cell {ω | a ≤ -lowerUnit ω β} = (d.Z β (hyp 1 0 ⊓ hyp 1 1)).step a := by
+    d.C.cell {ω | a ≤ coordSum ω β} = (d.Z β (.span _ {basisVector 0} ⊔ .span _ {basisVector 1})).step a ∧
+      d.C.cell {ω | a ≤ -coordSum ω β} = (d.Z β (hyp 1 0 ⊓ hyp 1 1)).step a := by
   obtain ⟨f, g, h⟩ := d.exists_lp_grading_coordinates
-  obtain ⟨⟨hInnerLeft, hInnerMid, fd⟩, eg, hOuterMid, hOuterRight⟩ := h β
-  have additionLawsExistIff := (d.b.X β).additionLawsExistIff.toIsModularEmbedding
-  have measurable_coe_real : Measurable fun ω : logT σ => lowerUnit ω β := (measurable_pi_apply β).comp measurable_coordSum
-  have e : ⇑(f β + g β) =ᵐ[d.C.ν] fun ω => lowerUnit ω β := (Lp.coeFn_add _ _).trans (hInnerLeft.add eg)
+  obtain ⟨⟨hFae, hFUp, fd⟩, eg, hGUp, hGDown⟩ := h β
+  have hModularEmbedding := (d.b.X β).isGaussianEmbedding.toIsModularEmbedding
+  have hMeasCoordSum : Measurable fun ω : SampleSpace σ => coordSum ω β := (measurable_pi_apply β).comp measurable_coordSum
+  have e : ⇑(f β + g β) =ᵐ[d.C.ν] fun ω => coordSum ω β := (Lp.coeFn_add _ _).trans (hFae.add eg)
   have le : (.span _ {basisVector 1} : Condition p (j β)) ≤ hyp 1 0 :=
     (Submodule.span_singleton_le_iff_mem _ _).2 (basisVector_mem_hyp_of_ne one_ne_zero)
   have le' : (.span _ {basisVector 0} : Condition p (j β)) ≤ hyp 1 1 :=
     (Submodule.span_singleton_le_iff_mem _ _).2 (basisVector_mem_hyp_of_ne zero_ne_one)
   constructor
-  · rw [← d.C.filtration_step _ measurable_coe_real e, d.C.filtration_add, hInnerMid, hOuterMid, sheared_grading_zero_up, secondGrading_up, ← FiniteRankModel.isoTransfer_add,
-      additionLawsExistIff.zeta_sup_of_disjoint (admissible_span_singleton (basisVector 0)) (admissible_span_singleton _) ((isCompl_span_hyp 1 0).disjoint.mono_right le)]
-  · rw [← d.C.filtration_step _ measurable_coe_real.fun_neg ((Lp.coeFn_neg _).trans e.neg), neg_add, d.C.filtration_add, fd, hOuterRight, shearedGrading_down, secondGrading_down,
-      ← FiniteRankModel.isoTransfer_add, additionLawsExistIff.zeta_inf_of_codisjoint (admissible_hyp 0) (admissible_hyp 1)
+  · rw [← d.C.filtration_step _ hMeasCoordSum e, d.C.filtration_add, hFUp, hGUp, sheared_grading_zero_up, secondGrading_up, ← FiniteRankModel.mapFiltration_add,
+      hModularEmbedding.zeta_sup_of_disjoint (admissible_span_singleton (basisVector 0)) (admissible_span_singleton _) ((isCompl_span_hyp 1 0).disjoint.mono_right le)]
+  · rw [← d.C.filtration_step _ hMeasCoordSum.fun_neg ((Lp.coeFn_neg _).trans e.neg), neg_add, d.C.filtration_add, fd, hGDown, shearedGrading_down, secondGrading_down,
+      ← FiniteRankModel.mapFiltration_add, hModularEmbedding.zeta_inf_of_codisjoint (admissible_hyp 0) (admissible_hyp 1)
         ((isCompl_span_hyp 1 0).codisjoint.symm.mono_right le')]
 
 theorem sheared_split_coord_sum_cell (β : σ) (w : ZMod (p ^ (j β + 1))) {F : Set (σ → ℝ)} (hF : MeasurableSet F) :
-    (d.shearedGrading β w).IsCellSplit (d.C.cell (lowerUnit ⁻¹' F)) := by
+    (d.shearedGrading β w).IsCellSplit (d.C.cell (coordSum ⁻¹' F)) := by
   have hPairTameAtEverySlot : ∀ β', isTame (.span _ {basisVector 0} ⊔ .span _ {basisVector 1} : Condition p (j β')) := fun _ => (admissible_span_singleton _).sup2 (admissible_span_singleton _)
   have hHypInf : ∀ β', isTame (hyp 1 0 ⊓ hyp 1 1 : Condition p (j β')) := fun _ => (admissible_hyp 0).inf2 (admissible_hyp 1)
-  refine (d.shearedGrading β w).of_equiv2.isCellSplit_family.cell_preimage_mem d.C measurable_coordSum (fun β' a => ?_) (fun β' a => ?_) hF
+  refine (d.shearedGrading β w).up_down_opposite.isCellSplit_family.cell_preimage_mem d.C measurable_coordSum (fun β' a => ?_) (fun β' a => ?_) hF
   · rw [(d.coord_sum_cells β' a).1]
     rcases eq_or_ne β β' with rfl | ne
     · exact d.sheared_cancels_of_hyp_or_mem β w (hPairTameAtEverySlot β) (.inr (Submodule.add_mem_sup (Submodule.mem_span_singleton_self _)
@@ -277,30 +277,30 @@ theorem sheared_split_coord_sum_cell (β : σ) (w : ZMod (p ^ (j β + 1))) {F : 
     rcases eq_or_ne β β' with rfl | ne
     · exact d.sheared_cancels_of_hyp_or_mem β w (hHypInf β) (.inl inf_le_left) a
     · exact d.sheared_cancels_other_block ne w (hHypInf β') a
-theorem zero_shear_step_eq_cell (s t : σ → ℝ≥0) (c : ℝ) : (shearedFiltration ζ j E 0 s t).step c = d.C.cell {ω | c ≤ ratio_scalar_descends s t ω} := by
+theorem zero_shear_step_eq_cell (s t : σ → ℝ≥0) (c : ℝ) : (shearedFiltration ζ j E 0 s t).step c = d.C.cell {ω | c ≤ weightedGaussianCoordSum s t ω} := by
   obtain ⟨f, g, h⟩ := d.exists_lp_grading_coordinates
-  have level : ∃ u : Lp ℝ 2 d.C.ν, u =ᵐ[d.C.ν] ratio_scalar_descends s t ∧ d.C.level2 u = shearedFiltration ζ j E 0 s t := by
-    refine d.shearedFiltration_induction 0 (P := fun s t y => ∃ u : Lp ℝ 2 d.C.ν, u =ᵐ[d.C.ν] ratio_scalar_descends s t ∧ d.C.level2 u = y)
-      ⟨0, (Lp.coeFn_zero ..).trans (.of_forall fun ω => by simp [ratio_scalar_descends]), d.C.filtration_zero⟩ ?_ (fun β c => ?_)
+  have level : ∃ u : Lp ℝ 2 d.C.ν, u =ᵐ[d.C.ν] weightedGaussianCoordSum s t ∧ d.C.level2 u = shearedFiltration ζ j E 0 s t := by
+    refine d.shearedFiltration_induction 0 (P := fun s t y => ∃ u : Lp ℝ 2 d.C.ν, u =ᵐ[d.C.ν] weightedGaussianCoordSum s t ∧ d.C.level2 u = y)
+      ⟨0, (Lp.coeFn_zero ..).trans (.of_forall fun ω => by simp [weightedGaussianCoordSum]), d.C.filtration_zero⟩ ?_ (fun β c => ?_)
       (fun β c => ?_) s t
-    · rintro s t _ s' t' _ ⟨u, hEq19, rfl⟩ ⟨u', huRel, rfl⟩
-      refine ⟨u + u', ((Lp.coeFn_add _ _).trans (hEq19.add huRel)).trans (.of_forall fun ω => ?_), d.C.filtration_add u u'⟩
-      simp only [ratio_scalar_descends, Pi.add_apply, NNReal.coe_add, ← Finset.sum_add_distrib]
+    · rintro s t _ s' t' _ ⟨u, huAe, rfl⟩ ⟨u', huRel, rfl⟩
+      refine ⟨u + u', ((Lp.coeFn_add _ _).trans (huAe.add huRel)).trans (.of_forall fun ω => ?_), d.C.filtration_add u u'⟩
+      simp only [weightedGaussianCoordSum, Pi.add_apply, NNReal.coe_add, ← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl fun β _ => by ring
     · refine ⟨(c : ℝ) • f β, ?_, by rw [d.C.filtration_smul, (h β).1.2.1, Pi.zero_apply, Int.cast_zero]⟩
       filter_upwards [Lp.coeFn_smul (c : ℝ) (f β), (h β).1.1] with ω e e'
-      simp [e, e', ratio_scalar_descends, Pi.single_apply, apply_ite NNReal.toReal]
+      simp [e, e', weightedGaussianCoordSum, Pi.single_apply, apply_ite NNReal.toReal]
     · refine ⟨(c : ℝ) • g β, ?_, by rw [d.C.filtration_smul, (h β).2.2.1]⟩
       filter_upwards [Lp.coeFn_smul (c : ℝ) (g β), (h β).2.1] with ω e e'
-      simp [e, e', ratio_scalar_descends, Pi.single_apply, apply_ite NNReal.toReal]
-  obtain ⟨u, hEq19, hu⟩ := level
-  rw [← hu, d.C.filtration_step u (measurable_weightedSum s t) hEq19]
+      simp [e, e', weightedGaussianCoordSum, Pi.single_apply, apply_ite NNReal.toReal]
+  obtain ⟨u, huAe, hu⟩ := level
+  rw [← hu, d.C.filtration_step u (measurable_weightedSum s t) huAe]
 
 include d in
 private theorem shearedFiltration_add_single (z : σ → ℤ) (β : σ) (c : ℤ) {s t : σ → ℝ≥0} (h : s β ≤ t β) :
     shearedFiltration ζ j E (z + Pi.single β c) s t = shearedFiltration ζ j E z s t := by
   obtain ⟨_, _, zeta⟩ := d.ex.zeta
-  rw [shearedFiltration_eq, shearedFiltration_eq, ← zeta.shearMatrix (shearFrame z E) _ (β, false) (β, true) 1 c (by simp) isUnit_one (d.nondegenerate_shearFrame z) fun m => ?_]
+  rw [shearedFiltration_eq, shearedFiltration_eq, ← zeta.invariant_under_unit_shear (shearFrame z E) _ (β, false) (β, true) 1 c (by simp) isUnit_one (d.nondegenerate_shearFrame z) fun m => ?_]
   · refine congrArg (ζ · _) (funext fun ⟨β', b⟩ => funext fun ω => ?_)
     cases b
     · rcases eq_or_ne β' β with rfl | ne
@@ -312,7 +312,7 @@ private theorem shearedFiltration_add_single (z : σ → ℤ) (β : σ) (c : ℤ
     split_ifs
     exacts [h, le_rfl, le_rfl]
 include d in
-theorem perm_apply_eq_of_fixes_torsion (z : σ → ℤ) {s t : σ → ℝ≥0} (h : s ≤ t) : shearedFiltration ζ j E z s t = shearedFiltration ζ j E 0 s t := by
+theorem shearedFiltration_eq_unshifted_of_le (z : σ → ℤ) {s t : σ → ℝ≥0} (h : s ≤ t) : shearedFiltration ζ j E z s t = shearedFiltration ζ j E 0 s t := by
   have shift : ∀ z', shearedFiltration ζ j E (z' + z) s t = shearedFiltration ζ j E z' s t := by
     induction z using Pi.single_induction with
     | zero => simp
@@ -320,10 +320,10 @@ theorem perm_apply_eq_of_fixes_torsion (z : σ → ℤ) {s t : σ → ℝ≥0} (
     | single β c => exact fun z' => d.shearedFiltration_add_single z' β c (h β)
   simpa using shift 0
 include d in
-theorem move (z : σ → ℤ) : ∃ g : W.M.Sub Unit ≃o W.M.Sub Unit, (∀ S, size2 (g S) = size2 S) ∧
+theorem move (z : σ → ℤ) : ∃ g : W.M.Sub Unit ≃o W.M.Sub Unit, (∀ S, relativeDimension (g S) = relativeDimension S) ∧
     ∀ s t c, g ((shearedFiltration ζ j E 0 s t).step c) = (shearedFiltration ζ j E z s t).step c := by
   obtain ⟨_, _, zeta⟩ := d.ex.zeta
-  obtain ⟨g, hg⟩ := conj' (d.nondegenerate_shearFrame 0).1 (d.nondegenerate_shearFrame z).1 (Locality.same_law_of_nondegenerate (d.nondegenerate_shearFrame 0) (d.nondegenerate_shearFrame z))
+  obtain ⟨g, hg⟩ := conj' (d.nondegenerate_shearFrame 0).1 (d.nondegenerate_shearFrame z).1 (Locality.same_law_of_uniform (d.nondegenerate_shearFrame 0) (d.nondegenerate_shearFrame z))
   have frame : (fun α => rename2 g (shearFrame 0 E α)) = shearFrame z E := funext fun α => funext fun ω => congrFun (congrFun hg ω) α
   refine ⟨(groupAut ⟨W.act, W.hActDim⟩ g).1, W.hActDim g Unit, fun s t c => ?_⟩
   rw [shearedFiltration_eq, shearedFiltration_eq, ← frame, ← zeta.hEquivariant _ _ g (d.nondegenerate_shearFrame 0)]

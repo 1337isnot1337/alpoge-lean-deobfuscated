@@ -28,8 +28,8 @@ theorem valuation_deriv_uniformizer {z : L} (hz : IsSeparatingElement k z) (P : 
   rw [eq_inv_of_mul_eq_one_left h, map_inv₀, P.v_eq_sum_V h2, differentialDivisor_apply hz, differentialOrder, WithZero.exp_neg,
     inv_inv]
 
-theorem deriv_mem_differential_add_twice {z : L} (hz : IsSeparatingElement k z) {E : Divisor3 k L} (hE : 0 ≤ E) {f : L} (hf : f ∈ combinedStageValue E) :
-    derivativeWrt k z f ∈ combinedStageValue (differentialDivisor k z + 2 • E) := by
+theorem deriv_mem_differential_add_twice {z : L} (hz : IsSeparatingElement k z) {E : Divisor3 k L} (hE : 0 ≤ E) {f : L} (hf : f ∈ riemannRochSpace E) :
+    derivativeWrt k z f ∈ riemannRochSpace (differentialDivisor k z + 2 • E) := by
   rw [mem_riemann_roch_iff_valuation_le]
   intro P
   rw [derivative_chain_rule2 hz (uniformizer_isSeparating P) f, map_mul, valuation_deriv_uniformizer hz P, Finsupp.add_apply,

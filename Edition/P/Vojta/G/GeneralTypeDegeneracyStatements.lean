@@ -57,7 +57,7 @@ def PairLogFormCriterion : Prop :=
   ∀ (P : Pair) (m : ℕ) (f : P.K), (∀ b q, ∃ (t : ℕ) (c : Fin t → P.K)
     (z : Fin t → Fin m → Fin P.n → P.K), (∀ a, P.RegularAt2 b q (c a)) ∧
       (∀ a e i, P.RegularAt2 b q (z a e i)) ∧
-        f = ∑ a, c a * ∏ e, (Matrix.of fun i j => P.shiftDerivation j (z a e i)).det) →
+        f = ∑ a, c a * ∏ e, (Matrix.of fun i j => P.basisOfQDerivations j (z a e i)).det) →
     P.IsLogForm2 m 0 f
 
 def NoSpecializationHom : Prop :=

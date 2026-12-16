@@ -19,7 +19,7 @@ theorem composite_valuation_ring_properties (h : HypChangeOfDerivations) (hW : �
   (h.basic K L W hW).2.2.2.1 b
 
 theorem normalized_sections_generate_unit_ideal (h : HypChangeOfDerivations) (hW : ∀ q : ℚ, (q : K) ∈ W) {f : L} (hf : Transcendental K f)
-    (c : Preliminaries5 W f) {x₀ x₁ : L} (h₀ : x₀ ∈ combinedStageValue c.D) (h₁ : x₁ ∈ combinedStageValue c.D) (m₀ : ∀ V ∈ residualTranscendenceLocus W f, x₀ ∈ V.V)
+    (c : Preliminaries5 W f) {x₀ x₁ : L} (h₀ : x₀ ∈ riemannRochSpace c.D) (h₁ : x₁ ∈ riemannRochSpace c.D) (m₀ : ∀ V ∈ residualTranscendenceLocus W f, x₀ ∈ V.V)
     (m₁ : ∀ V ∈ residualTranscendenceLocus W f, x₁ ∈ V.V) (hDichotomy10 : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f →
       b.2.1 (b.1.reduce2 x₀) = WithZero.exp (c.E b.1 b.2) ∨ b.2.1 (b.1.reduce2 x₁) = WithZero.exp (c.E b.1 b.2))
     (U : ValuationSubring L) (hU : LiesOver3 W U) (hm : ¬ HasTranscendentalResidue K U f) :
@@ -30,7 +30,7 @@ theorem normalized_sections_generate_unit_ideal (h : HypChangeOfDerivations) (hW
   obtain ⟨b, hb1, hb⟩ := (h.basisBounds K L W hW f hf U hU hm).1
   rw [← hb]
   obtain ⟨hBase, hB⟩ := composite_valuation_ring_properties h hW b
-  have key : ∀ x, x ∈ combinedStageValue c.D → (∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V) →
+  have key : ∀ x, x ∈ riemannRochSpace c.D → (∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V) →
       b.2.1 (b.1.reduce2 x) = WithZero.exp (c.E b.1 b.2) → (x / c.t (b.compare_of_coordinate_dependence f))⁻¹ ∈ b.compare_of_coordinate_dependence f := by
     intro x hx hxMem ex
     have mem : x / c.t (b.compare_of_coordinate_dependence f) ∈ b.compare_of_coordinate_dependence f := by rw [hb]; exact (s2 x hx hxMem).1 U hU hm

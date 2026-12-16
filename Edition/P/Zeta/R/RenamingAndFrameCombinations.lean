@@ -19,7 +19,7 @@ noncomputable section
 namespace ZetaTheory.ProjectiveLineShells.FrameCombinationRenaming2
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.CoordinateModels MetricCone Matrix ZetaTheory.WittFrameConstruction
 
-variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {n : ℕ} {ζ : AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {ξ : WittMatrixFiltrationFamily W n}
+variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {n : ℕ} {ζ : AuxiliaryTheory.GrowthScaleModels.PrimePowerCombination W n} {ξ : WittMatrixFiltrationFamily W n}
   {κ : ℝ} {ι : Type} [Fintype ι] [DecidableEq ι]
 
 section DisjointCopySystem
@@ -126,7 +126,7 @@ theorem frameCombination_inFixedPolar (hξ : IsCompatibleWittMatrixExtension ζ 
   have hGramZero : pairing2 (ξ Y blockW (∑ k ∈ Finset.range N, sliceA k)) (ξ Y blockW (sliceA N)) = 0 := by
     rw [hξ.gram Y blockW _ _ hY hBlockValid]
     refine Finset.sum_eq_zero fun q _ => Finset.sum_eq_zero fun q' _ => ?_
-    simp only [EffectiveMixedShimuraModelForm.blockMinGram]
+    simp only [GrowthScaleModels.blockMinGram]
     split_ifs with h
     · by_cases hN : (q'.1.2 : ℕ) = N
       · have h0 : (∑ k ∈ Finset.range N, sliceA k) q = 0 := by

@@ -15,7 +15,7 @@ end ValuationHeights3.EndomorphismEquations
 namespace DynamicalHeightDescent.EndomorphismEquations
 open ValuationHeights3 ValuationHeights3.EndomorphismEquations
 variable [HeightEliminationData]
-open MvPolynomial Matrix BoundContext E291425 DerivationHeights DerivationHeights.Compatibility SupplementaryConsequences Submodule
+open MvPolynomial Matrix BoundContext ArithmeticBackground DerivationHeights DerivationHeights.Compatibility SupplementaryConsequences Submodule
 open Fintype (card)
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 theorem permutationTags {ι κ Q L : Type} [Field Q] [Field L] [Algebra Q L] (w : ι → L) (y : κ → Q) :

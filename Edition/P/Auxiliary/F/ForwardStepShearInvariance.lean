@@ -13,7 +13,7 @@ import P.Auxiliary.S.ShearInvarianceForAdmissiblePathPairs
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 open HeightModel
 
@@ -198,4 +198,4 @@ theorem forwardStep_fin (hn : 0 < R.n) {u : ℕ → ℕ} (h : (Place2.fin u).wit
       dist_self]
 end HeightEstimateModel
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

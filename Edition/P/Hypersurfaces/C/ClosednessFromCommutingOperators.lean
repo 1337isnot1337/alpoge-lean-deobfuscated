@@ -26,8 +26,8 @@ theorem closed_of_box_and_commuting_eval : SmoothnessLaws → CommutingPolynomia
   choose Φ hΦ using OperatorPerturbations.exists_aeval_shift_eq_rename_add_sum (ι := Fin n)
   have e : ∀ g, ρ (rename .inl g + ∑ j, X (.inr j) * Φ g j) = M.m g := fun g => by rw [em, AlgHom.comp_apply, hΦ]
   have ce : ∀ s r, Commute (M.e s) (ρ r) ∧ Commute (M.e' s) (ρ r) := fun s r =>
-    ⟨OperatorPerturbations.commute_map_of_commute_X2 ρ (by rintro (i | i) <;> rw [hρ]; exacts [(M.eCommute s _).1.smul_right _, (L.f670928 s i).2.1]) r,
-      OperatorPerturbations.commute_map_of_commute_X2 ρ (by rintro (i | i) <;> rw [hρ]; exacts [(M.eCommute s _).2.2.1.smul_right _, (L.f670928 s i).2.2.2]) r⟩
+    ⟨OperatorPerturbations.commute_map_of_commute_X2 ρ (by rintro (i | i) <;> rw [hρ]; exacts [(M.eCommute s _).1.smul_right _, (L.ep_commute s i).2.1]) r,
+      OperatorPerturbations.commute_map_of_commute_X2 ρ (by rintro (i | i) <;> rw [hρ]; exacts [(M.eCommute s _).2.2.1.smul_right _, (L.ep_commute s i).2.2.2]) r⟩
   obtain ⟨u, h1, h2⟩ := OperatorPerturbations.exists_kernel_vector_preserving_functional (ρ : MvPolynomial (Fin n ⊕ Fin n) ℂ →+* Module.End ℂ S) (fun i => M.e (.inl i)) (fun i => M.e (.inr i)) (fun i => M.e' (.inr i))
     (fun i r => (ce _ r).1) (fun i r => (ce _ r).1) (fun i r => (ce _ r).2) (fun i j => M.isActiveSlot.anti _ _) (fun i j => M.isActiveSlot.anti _ _)
     (fun i j => (M.isActiveSlot.isActiveSlot _ _).trans (by simp)) (fun i j => (M.isActiveSlot.isActiveSlot _ _).trans (by simp)) (fun j => X (.inr j)) (fun i => rename .inl (pderiv i F))

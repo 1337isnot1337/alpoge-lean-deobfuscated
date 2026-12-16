@@ -19,7 +19,7 @@ end SupplementaryConsequences.FirstAuxIndex
 
 namespace SupplementaryConditions.K.FirstAuxIndex
 open MvPolynomial Module
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (defectIdeal Over maxValuation2)
 noncomputable section
 
@@ -44,7 +44,7 @@ def GenericSpecializationBound (B : ℕ → ℕ) : Prop := ∀ N, ∃ c ≤ B N,
   q.totalDegree ≤ T ^ c ∧ q'.totalDegree ≤ T ^ c ∧ ∀ a b : Fin N → Qbar, On2 S (Sum.elim a b) → eval a q ≠ 0 → eval b q' ≠ 0 →
     ∃ (Ω : Type) (_ : Field Ω) (_ : Algebra Qbar Ω) (_ : IsAlgClosed Ω) (ξ η : Fin N → Ω), AlgIndependent ξ ∧ AlgIndependent η ∧
       On2 S (Sum.elim ξ η) ∧ defectIdeal Qbar (Sum.elim ξ η) ≤ defectIdeal Qbar (Sum.elim a b)
-def SelfMapDegreeBound (B : ℕ → ℕ) : Prop := ∀ N, ∃ c ≤ B N, ∀ (T : ℕ) (S : Set (BinaryPolynomial2 N)) (Φ : E291425.HomogeneousSelfMap Qbar N) (Ω : Type) [Field Ω] [Algebra Qbar Ω]
+def SelfMapDegreeBound (B : ℕ → ℕ) : Prop := ∀ N, ∃ c ≤ B N, ∀ (T : ℕ) (S : Set (BinaryPolynomial2 N)) (Φ : ArithmeticBackground.HomogeneousSelfMap Qbar N) (Ω : Type) [Field Ω] [Algebra Qbar Ω]
   [IsAlgClosed Ω] (ξ η : Fin N → Ω) (E : IntermediateField Qbar Ω), 2 ≤ T → filtrationScore S T → den Φ η ≠ 0 →
   Top S (Sum.elim ξ (act2 Φ η)) → (∀ l, ξ l ∈ E) → (∀ x ∈ E, IsAlgebraicOverAdjoin3 Qbar ξ x) →
   (∀ l, η l ∈ E ⊔ IntermediateField.adjoin Qbar (Set.range (act2 Φ η))) → (∃ l, ¬ IsAlgebraicOverAdjoin3 Qbar ξ (act2 Φ η l)) → Φ.d ≤ T ^ c
@@ -59,7 +59,7 @@ def HomogeneousNullstellensatzBound (B : ℕ → ℕ) : Prop := ∀ N, ∃ c ≤
 
 section
 open MvPolynomial Module Set
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (defectIdeal Over maxValuation2)
 open IntermediateField (adjoin)
 variable {k Ω Ω' ι σ τ : Type} [Field k] [Field Ω] [Field Ω'] [Algebra k Ω] [Algebra k Ω']
@@ -171,7 +171,7 @@ end
 
 section
 open MvPolynomial Module
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (defectIdeal Over maxValuation2)
 open BoundContext.D BoundContext.exists_common_evaluation_bases Set
 open IntermediateField (adjoin subset_adjoin)
@@ -213,7 +213,7 @@ theorem selfMap_degree_bound : SelfMapDegreeBound (fun N => (2 * (2 * (N + N + 1
   generalize adjoin Qbar (E ∪ ζ '' A) = κ at hx hESubAdjoin e2
   obtain ⟨r, -, r2, hValBound16, hrEval⟩ := int T S Ω _ e 1 h d t (fun i => mem_closure_iff_is_algebraic_adjoin.1 (e1 ⟨i, rfl⟩)) (by simp) (by simp)
   have hTPowPos : 0 < T ^ (c + 1) := by positivity
-  have D1 : T ^ c ≤ T ^ (c + 1) := pow_le_pow_of_le h (by omega)
+  have D1 : T ^ c ≤ T ^ (c + 1) := scale_le_self h (by omega)
   have D2 : T ≤ T ^ (c + 1) := Nat.le_self_pow (by omega) T
   rw [pow_mul]
   generalize T ^ (c + 1) = D at hTPowPos D1 D2
@@ -278,11 +278,11 @@ theorem filtration_dimension_bound : FiltrationDimensionBound2 (fun N => 2 * (2 
   haveI := Module.Finite.of_injective (IntermediateField.inclusion le).toLinearMap (IntermediateField.inclusion_injective le)
   have a1 := (IntermediateField.finrank_le_of_le_right le).trans f2
   have k := bigraded_rank_bounds_of_denominator (η := η) i r1 r2 (fun l => hValBound16 (.inr l)) rfl
-  refine ⟨_, finrank_pos, a1.trans (pow_le_pow_of_le h (by omega)), fun p q => ⟨?_, (finrank_le_of_rank_le (k p q).2).trans
+  refine ⟨_, finrank_pos, a1.trans (scale_le_self h (by omega)), fun p q => ⟨?_, (finrank_le_of_rank_le (k p q).2).trans
     (Nat.mul_le_mul_left _ (Nat.choose_le_choose _ ?_))⟩⟩
   · exact (Cardinal.toNat_natCast _).ge.trans (Cardinal.toNat_le_toNat (k p 0).1 ((k p _).2.trans_lt Cardinal.natCast_lt_aleph0))
   · have := mul_le_pow_of_le h (le_refl (T ^ c)) a1 le_rfl
-    have := Nat.mul_le_mul_right q (pow_le_pow_of_le h (c.le_add_right (Fintype.card (Fin N ⊕ Fin N))))
+    have := Nat.mul_le_mul_right q (scale_le_self h (c.le_add_right (Fintype.card (Fin N ⊕ Fin N))))
     nlinarith
 end
 end

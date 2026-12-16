@@ -1,7 +1,7 @@
 /- Reading edition
-Uses truncation to express saturated family local pairings as averages over shifted
-discretizations and proves convergence of normalized jet integrals for saturated
-filtrations.
+For invertible g, localPairing is the average over shifted discretizations. For steps ⊤ on a
+≤ 0 and ⊥ on a > 1 it equals a Gram pairing with the indicator of the kernel-vector fiber.
+The centered jet integrals divided by q converge to the saturated filtration pairing.
 -/
 
 module
@@ -138,19 +138,19 @@ end SaturatedFamily
 
 theorem SaturatedFiltration.jetPairing_eq_integral (c : SaturatedFiltration M) {g : Matrix (Fin 2) (Fin 2) K}
     (hg : g.det ≠ 0) (z : M.F) (q : ℕ) :
-    Integrable (fun a => (c.step a).jetPairing g z q - if a ≤ 0 then z.mean2 * q else 0) ∧
+    Integrable (fun a => (c.step a).jetPairing g z q - if a ≤ 0 then z.firstMoment * q else 0) ∧
     pairing2 (shiftedJetFiltration z q) (c.jets g hg q) - pairing2 (shiftedJetFiltration (0 : M.F) q) (c.jets g hg q) =
-      ∫ a, ((c.step a).jetPairing g z q - if a ≤ 0 then z.mean2 * q else 0) := by
-  have mean : (shiftedJetFiltration z q).mean2 - (shiftedJetFiltration (0 : M.F) q).mean2 = z.mean2 * q := by
+      ∫ a, ((c.step a).jetPairing g z q - if a ≤ 0 then z.firstMoment * q else 0) := by
+  have mean : (shiftedJetFiltration z q).firstMoment - (shiftedJetFiltration (0 : M.F) q).firstMoment = z.firstMoment * q := by
     have := SaturatedFamily.jetEnergy_const hg ⊤ z q
-    rw [SaturatedFamily.jetPairing, SaturatedFamily.jet_const _ hg, sigmaTensor_top, inner_comm,
+    rw [SaturatedFamily.jetPairing, SaturatedFamily.jet_const _ hg, productSub_top, inner_comm,
         inner_comm (shiftedJetFiltration 0 q)] at this
     simpa only [Filtration2.indicator_top, Filtration2.inner_const_left, one_mul] using this
-  have e : ∀ a, ((c.step a).jetPairing g z q - if a ≤ 0 then z.mean2 * q else 0) =
+  have e : ∀ a, ((c.step a).jetPairing g z q - if a ≤ 0 then z.firstMoment * q else 0) =
       (pairing2 (Filtration2.indicator2 ((c.jets g hg q).step a)) (shiftedJetFiltration z q) - if a ≤
-          0 then (shiftedJetFiltration z q).mean2 else 0) -
+          0 then (shiftedJetFiltration z q).firstMoment else 0) -
       (pairing2 (Filtration2.indicator2 ((c.jets g hg q).step a)) (shiftedJetFiltration 0 q) - if a ≤
-          0 then (shiftedJetFiltration (0 : M.F) q).mean2 else 0) := by
+          0 then (shiftedJetFiltration (0 : M.F) q).firstMoment else 0) := by
     intro a
     rw [SaturatedFamily.jetPairing, inner_comm, inner_comm (shiftedJetFiltration 0 q), ← mean]
     change _ = pairing2 (Filtration2.indicator2 ((c.step a).jets g q)) _ - _ - (pairing2 (Filtration2.indicator2
@@ -164,29 +164,29 @@ theorem SaturatedFiltration.jetPairing_eq_integral (c : SaturatedFiltration M) {
 
 theorem SaturatedFiltration.tendsto_normalized_jet_integral (c : SaturatedFiltration M) {g : Matrix (Fin 2)
     (Fin 2) K} (hg : g.det ≠ 0) (z : M.F) :
-    Tendsto (fun q : ℕ => ∫ a, ((c.step a).jetPairing g z q - if a ≤ 0 then z.mean2 * q else 0) / q) atTop
+    Tendsto (fun q : ℕ => ∫ a, ((c.step a).jetPairing g z q - if a ≤ 0 then z.firstMoment * q else 0) / q) atTop
       (𝓝 (c.localPairing g z)) := by
   obtain ⟨lo, hlo⟩ := c.low
   obtain ⟨hi, hhi⟩ := c.high
-  have e : c.localPairing g z = ∫ a, ((c.step a).localPairing g z - if a ≤ 0 then z.mean2 else 0) := by
+  have e : c.localPairing g z = ∫ a, ((c.step a).localPairing g z - if a ≤ 0 then z.firstMoment else 0) := by
     refine integral_congr_ae ?_
     filter_upwards [compl_mem_ae_iff.2 (measure_singleton (0 : ℝ))] with a ha
     simp only [le_iff_lt_or_eq, show ¬ a = 0 from ha, or_false]
-  have div : ∀ q : ℕ, 0 < q → ∀ a, ((c.step a).jetPairing g z q - if a ≤ 0 then z.mean2 * q else 0) / q =
-      (c.step a).jetPairing g z q / q - if a ≤ 0 then z.mean2 else 0 := fun q hq a => by
+  have div : ∀ q : ℕ, 0 < q → ∀ a, ((c.step a).jetPairing g z q - if a ≤ 0 then z.firstMoment * q else 0) / q =
+      (c.step a).jetPairing g z q / q - if a ≤ 0 then z.firstMoment else 0 := fun q hq a => by
     rw [sub_div, ite_div, zero_div, mul_div_cancel_right₀ _ (by positivity)]
   rw [e]
   refine tendsto_integral_filter_of_dominated_convergence
-    ((Set.Icc (min lo 0) (max hi 1)).indicator fun _ => √M.mass2 * norm2 z + |z.mean2|)
+    ((Set.Icc (min lo 0) (max hi 1)).indicator fun _ => √M.mass2 * norm2 z + |z.firstMoment|)
     (.of_forall fun q => ((c.jetPairing_eq_integral hg z q).1.div_const _).aestronglyMeasurable) ?_
     ((integrableOn_const (by simp)).integrable_indicator measurableSet_Icc) (.of_forall fun a => ?_)
   · filter_upwards [eventually_gt_atTop 0] with q hq
     refine .of_forall fun a => ?_
     by_cases ha : a ∈ Set.Icc (min lo 0) (max hi 1)
-    · have hStepAtZero := (c.step a).normalized_jetPairing_sub_le hg z 0 q
-      rw [SaturatedFamily.jetPairing_zero, zero_div, sub_zero] at hStepAtZero
+    · have hJetPairingLe := (c.step a).normalized_jetPairing_sub_le hg z 0 q
+      rw [SaturatedFamily.jetPairing_zero, zero_div, sub_zero] at hJetPairingLe
       rw [div q hq, Set.indicator_of_mem ha]
-      refine (abs_sub _ _).trans (add_le_add (hStepAtZero.trans ?_) (by split_ifs <;> simp))
+      refine (abs_sub _ _).trans (add_le_add (hJetPairingLe.trans ?_) (by split_ifs <;> simp))
       exact mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt (c.step a).growthRate_le_mass) dist_nonneg
     rw [Set.indicator_of_notMem ha, norm_le_zero_iff, div_eq_zero_iff]
     left

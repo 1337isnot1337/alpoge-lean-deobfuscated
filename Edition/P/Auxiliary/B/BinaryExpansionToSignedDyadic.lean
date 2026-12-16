@@ -1,6 +1,6 @@
 /- Reading edition
-Uses binary expansions of integer coefficients and local maps to convert bounded tensor
-expansions into signed dyadic approximations with explicit error and term bounds.
+Given Integral T, expands localApply and weights in base 2 to convert BoundedExpansion
+into SignedDyadicApprox with <= J * a^(|V|+1) terms and error acc + J * H^2 / 2^a.
 -/
 
 module
@@ -81,7 +81,7 @@ private theorem dyadic_local_apply_expansion (hT : Integral T) (A : ∀ v, X v �
       ∑ p : (V → Fin a) × Fin a with binaryDigit (z * 2 ^ ∑ v, (p.1 v : ℕ)) p.2 = 1,
         (signedLocalApply (fun v x y => binaryDigit (A v x y) (p.1 v)) T x : ℝ) / 2 ^ (a - p.2) + w := by
   obtain ⟨w, hw⟩ := local_apply_binary_expansion hT A a x
-  choose s hs using fun k : V → Fin a => (signed_transform_int_restriction (fun v x y => binaryDigit (A v x y) (k v)) T).curve_coordinates_integral_over_x hT x
+  choose s hs using fun k : V → Fin a => (signed_transform_int_restriction (fun v x y => binaryDigit (A v x y) (k v)) T).preserves_integral hT x
   refine ⟨∑ k : V → Fin a, (z * 2 ^ ∑ v, (k v : ℕ)) / 2 ^ a * s k + z * w, ?_⟩
   rw [hw, sum_filter, Fintype.sum_prod_type, Int.cast_add, Int.cast_sum, ← add_assoc, ← sum_add_distrib]
   simp only [hs, Rat.cast_add, Rat.cast_sum, Rat.cast_mul, Rat.cast_pow, Rat.cast_ofNat, Rat.cast_intCast]
@@ -106,8 +106,8 @@ private theorem signed_dyadic_approx_of_finset {κ : Type} (s : Finset κ) (A : 
 theorem BoundedExpansion.exists_signed_dyadic_approx (hT : Integral T) (h : BoundedExpansion θ acc J H S T) (a : ℕ) :
     ∃ J₁ : ℕ, (J₁ : ℝ) ≤ J * a ^ (Fintype.card V + 1) ∧ SignedDyadicApprox θ (acc + J * H ^ 2 / 2 ^ a) J₁ S T := by
   classical
-  obtain ⟨ι, _, R, c, W, hWSpec, hR, h⟩ := h
-  choose q hq hQBound25 A hA using fun i => (hR i).1
+  obtain ⟨ι, _, R, c, W, hCardLe, hR, h⟩ := h
+  choose q hq hQLeH A hA using fun i => (hR i).1
   set z : ι → ℤ := fun i => ⌊c i / q i * 2 ^ a⌋ with hz
   choose w hw using fun i x => dyadic_local_apply_expansion hT (A i) (z i) a x
   have hApproxErrorLe : ∀ i x, |c i * R i x - z i / 2 ^ a * localApply (fun v x y => (A i v x y : ℚ)) T x| ≤ H ^ 2 / 2 ^ a := by
@@ -123,13 +123,13 @@ theorem BoundedExpansion.exists_signed_dyadic_approx (hT : Integral T) (h : Boun
       abs_of_pos (by positivity : (0 : ℝ) < 2 ^ a), sq]
     refine div_le_div_of_nonneg_right ?_ (by positivity)
     exact (mul_le_of_le_one_left (by positivity) (Int.fract_lt_one _).le).trans
-      (mul_le_mul (hQBound25 i) ((hR i).2 x) (abs_nonneg _) (hq'.le.trans (hQBound25 i)))
+      (mul_le_mul (hQLeH i) ((hR i).2 x) (abs_nonneg _) (hq'.le.trans (hQLeH i)))
   refine ⟨_, ?_, signed_dyadic_approx_of_finset
     ({p | binaryDigit (z p.1 * 2 ^ ∑ v, (p.2.1 v : ℕ)) p.2.2 = 1} : Finset (ι × (V → Fin a) × Fin a))
     (fun p v x y => binaryDigit (A p.1 v x y) (p.2.1 v)) (fun p => a - p.2.2) (fun x => W x + ∑ i, w i x) fun x => ?_⟩
   · refine (Nat.cast_le.2 (card_le_univ _)).trans ?_
     simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, Nat.cast_mul, Nat.cast_pow, ← pow_succ]
-    exact mul_le_mul_of_nonneg_right hWSpec (by positivity)
+    exact mul_le_mul_of_nonneg_right hCardLe (by positivity)
   · have e : ∑ p : ι × (V → Fin a) × Fin a with binaryDigit (z p.1 * 2 ^ ∑ v, (p.2.1 v : ℕ)) p.2.2 = 1,
         (AuxiliaryTheory.signedLocalApply (fun v x y => binaryDigit (A p.1 v x y) (p.2.1 v)) T x : ℝ) / 2 ^ (a - p.2.2) =
         ∑ i, ((z i : ℝ) / 2 ^ a * localApply (fun v x y => (A i v x y : ℚ)) T x - w i x) := by
@@ -147,6 +147,6 @@ theorem BoundedExpansion.exists_signed_dyadic_approx (hT : Integral T) (h : Boun
     refine (abs_add_le _ _).trans (add_le_add (h x) ((abs_sum_le_sum_abs _ _).trans ?_))
     refine (sum_le_card_nsmul univ _ _ fun i _ => hApproxErrorLe i x).trans ?_
     rw [nsmul_eq_mul, mul_div_assoc]
-    exact mul_le_mul_of_nonneg_right hWSpec (by positivity)
+    exact mul_le_mul_of_nonneg_right hCardLe (by positivity)
 
 end AuxiliaryTheory

@@ -26,8 +26,8 @@ def WittHomCountBounds : Prop := ∀ (F : Type) [Field F] [NumberField F],
 
 def FrobeniusInvariantImageDimension (A : ArithmeticModel) : Prop :=
   ∀ (P : Nat.Primes) {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι (algClosureZMod P)) (S : A.M.Sub ι),
-    FiniteRankModel.size2 (M := (A.res P).M) ((A.red P S).map (t.map fun x => x ^ (P : ℕ))) =
-      FiniteRankModel.size2 (M := (A.res P).M) ((A.red P S).map t)
+    FiniteRankModel.relativeDimension (M := (A.res P).M) ((A.red P S).map (t.map fun x => x ^ (P : ℕ))) =
+      FiniteRankModel.relativeDimension (M := (A.res P).M) ((A.red P S).map t)
 
 def FrobeniusInvariantConeExistence : Prop := Nonempty ArithmeticModel → ∃ A : ArithmeticModel, FrobeniusInvariantImageDimension A
 
@@ -35,14 +35,14 @@ abbrev toFieldMatrix {F : Type} [Field F] {ι κ : Type} (t : Matrix κ ι (𝓞
   t.map (algebraMap (𝓞 F) F)
 
 structure ArithmeticModel2 (A : ArithmeticModel) (𝔽 : Type) [Field 𝔽] [NumberField 𝔽] extends EquivariantModel 𝔽 where
-  pl : Nat.Primes → IndexSet (M.Sub Unit)
+  pl : Nat.Primes → FiltrationPlace (M.Sub Unit)
   shiftEq : ∀ ℓ, (pl ℓ).B = Set.univ
-  shiftOverlap : ∀ ℓ {ι} [Fintype ι] [DecidableEq ι], ∀ S ∈ (pl ℓ).T.C ι, ∀ q : ℤ, q ≠ 0 →
+  place_map_smul_eq_scale : ∀ ℓ {ι} [Fintype ι] [DecidableEq ι], ∀ S ∈ (pl ℓ).T.C ι, ∀ q : ℤ, q ≠ 0 →
     SubmoduleModel.Sub.map (q • (1 : Matrix ι ι ℤ)) S = (pl ℓ).T.scale2 (padicValInt ℓ q) S
   placeImage : ∀ ℓ {ι : Type} [Fintype ι], M.Sub ι →o (pl ℓ).T.toSubmoduleModel.Sub ι
   embeddingEq : ∀ ℓ S, placeImage ℓ S = (pl ℓ).placeImage S
   pure2 : ∀ ℓ {ι} [Fintype ι] (S : M.Sub ι), (pl ℓ).T.isIntegralSaturated (placeImage ℓ S) ∧ (pl ℓ).T.growthRate (placeImage ℓ S) =
-      FiniteRankModel.size2 S
+      FiniteRankModel.relativeDimension S
   blockSum3 : ∀ ℓ {ι κ} [Fintype ι] [Fintype κ] (S : M.Sub ι) (S' : M.Sub κ),
     placeImage ℓ (S.blockSum S' : M.Sub (ι ⊕ κ)) = (placeImage ℓ S).blockSum (placeImage ℓ S')
   frobeniusLift_comap : ∀ ℓ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ) (S : M.Sub ι) (S' : M.Sub κ),
@@ -64,9 +64,9 @@ structure ArithmeticModel2 (A : ArithmeticModel) (𝔽 : Type) [Field 𝔽] [Num
     op ℓ t (placeImage ℓ S) ≤ placeImage ℓ (S.map (toFieldMatrix t))
   rel_scalar : ∀ (ℓ : Nat.Primes) (a : 𝓞 𝔽) (S : M.Sub Unit), a ≠ 0 →
     (pl ℓ).T.rel (placeImage ℓ S) (op ℓ (Matrix.of fun _ _ : Unit => a) (pl ℓ).T.o) =
-      ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) / finrank ℚ 𝔽 * FiniteRankModel.size2 S)
+      ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) / finrank ℚ 𝔽 * FiniteRankModel.relativeDimension S)
   red : ∀ (π : Pair 𝔽) {ι : Type} [Fintype ι], M.Sub ι →o (A.res π.1).M.Sub ι
-  dim_red : ∀ π {ι} [Fintype ι] (S : M.Sub ι), FiniteRankModel.size2 (M := (A.res π.1).M) (red π S) = FiniteRankModel.size2 S
+  dim_red : ∀ π {ι} [Fintype ι] (S : M.Sub ι), FiniteRankModel.relativeDimension (M := (A.res π.1).M) (red π S) = FiniteRankModel.relativeDimension S
   map_renaming_eq_action : ∀ π g ι [Fintype ι] (S : M.Sub ι), red π ((act.hom g).app ι S) =
       ((A.res π.1).act.hom g).app ι (red π S)
   red_add : ∀ π {ι κ} [Fintype ι] [Fintype κ] (S : M.Sub ι) (S' : M.Sub κ),
@@ -78,7 +78,7 @@ structure ArithmeticModel2 (A : ArithmeticModel) (𝔽 : Type) [Field 𝔽] [Num
     ∑ τ ∈ s, (A.res P).M.rel (red ⟨P, τ⟩ (S.map (intMatrixCast 𝔽 t))) ((red ⟨P, τ⟩ S).map (intMatrixCast _ t)) ≤
       finrank ℚ 𝔽 * (pl P).T.rel (placeImage P (S.map (intMatrixCast 𝔽 t))) ((placeImage P S).map t)
   ext : A.M.Sub Unit →o M.Sub Unit
-  dim_ext2 : ∀ U, FiniteRankModel.size2 (ext U) = FiniteRankModel.size2 U
+  dim_ext2 : ∀ U, FiniteRankModel.relativeDimension (ext U) = FiniteRankModel.relativeDimension U
   ext_top : ext ⊤ = ⊤
   ext_pred : ∀ U, A.Generated U → toEquivariantModel.Generated (ext U)
   redExt : ∀ π U, red π (ext U) = A.red π.1 U
@@ -95,7 +95,7 @@ def tau2 (t : Matrix κ ι ℤ) (S : B.M.Sub ι) : ℝ :=
 theorem reduction_top (π : Pair F) : B.red π (⊤ : B.M.Sub Unit) = ⊤ :=
   CompleteValuedLattice.eq_top_of_total_le (L := (A.res π.1).M.Sub Unit)
       (((B.dim_red π ⊤).trans B.mass).trans (A.res π.1).mass.symm).ge
-def restrictValue (π : Pair F) (y : B.M.F) : (A.res π.1).M.F :=
+def reduceFiltration (π : Pair F) (y : B.M.F) : (A.res π.1).M.F :=
   Filtration2.map2 (L' := (A.res π.1).M.Sub Unit) (B.red π) (B.dim_red π) (B.reduction_top π) y
 def extendFiltration (y : A.M.F) : B.M.F := Filtration2.map2 (L' := B.M.Sub Unit) B.ext B.dim_ext2 B.ext_top y
 def isFiniteBasic (y : B.M.F) : Prop := (Set.range y.step).Finite ∧ ∀ a, B.toEquivariantModel.Generated (y.step a)
@@ -115,8 +115,8 @@ def frobeniusRelativeValue (ℓ : Nat.Primes) (a : 𝓞 F) (U U' : B.M.Sub Unit)
       (B.pl ℓ).T.o)).toReal
 open Classical in
 def relativeHeightAwayFrom (q : Nat.Primes) (a : 𝓞 F) (U U' : B.M.Sub Unit) : ℝ :=
-  ∑ ℓ ∈ (EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction (Algebra.norm ℤ a).natAbs).erase q, Real.log ℓ * B.frobeniusRelativeValue ℓ a U U'
-def localPairingDefect (q : Nat.Primes) (z x : B.M.F) : ℝ := (B.pl q).b z ((B.pl q).nu2 x) - pairing2 x.center2 z.center2
+  ∑ ℓ ∈ (GrowthScaleModels.AdmissibleModelData.primeFactorFinset (Algebra.norm ℤ a).natAbs).erase q, Real.log ℓ * B.frobeniusRelativeValue ℓ a U U'
+def localPairingDefect (q : Nat.Primes) (z x : B.M.F) : ℝ := (B.pl q).b z ((B.pl q).centeredLift x) - pairing2 x.centerByFirstMoment z.centerByFirstMoment
 structure IntegralSupportData (k : ℕ) extends LocalModels.Data2 B.M k where
   mappedLift : Fin k → Matrix (Fin 2) (Fin 2) ℤ
   cast : ∀ v, g v = intMatrixCast F (mappedLift v)
@@ -126,7 +126,7 @@ structure IntegralSupportData (k : ℕ) extends LocalModels.Data2 B.M k where
   bound : ∀ v, matrixHeight (mappedLift v) ≤ H
 def IntegralSupportData.IsReduction {B : ArithmeticModel2 A F} {k} (E : B.IntegralSupportData k) (π : Pair F)
     (E' : LocalModels.Data2 (A.res π.1).M k) : Prop :=
-  (∀ v, E'.g v = intMatrixCast _ (E.mappedLift v)) ∧ (∀ v, E'.z v = B.restrictValue π (E.z v)) ∧ E'.R = E.R
+  (∀ v, E'.g v = intMatrixCast _ (E.mappedLift v)) ∧ (∀ v, E'.z v = B.reduceFiltration π (E.z v)) ∧ E'.R = E.R
 end ArithmeticModel2
 
 def logNormAwayFrom {F : Type} [Field F] [NumberField F] (q : Nat.Primes) (a : 𝓞 F) : ℝ :=
@@ -148,7 +148,7 @@ structure ArithmeticDegreeTheory {A : ArithmeticModel} (d : DegreeTheory A) {F :
   act : ∀ g {ι} [Fintype ι] (S : B.M.Sub ι), B.Generated S → deg ((B.act.hom g).app ι S) = deg S
   commutant_bound_of_pow_sub : ∀ {ι κ} [Fintype ι] [Fintype κ] (g : Matrix κ ι ℤ) (S : B.M.Sub ι), B.Generated S →
           Function.Injective g.mulVec →
-    deg S + B.tau2 g S - FiniteRankModel.size2 S * Real.log (matrixHeight g) - logRowSupport g ≤
+    deg S + B.tau2 g S - FiniteRankModel.relativeDimension S * Real.log (matrixHeight g) - logRowSupport g ≤
         deg (S.map (intMatrixCast F g) : B.M.Sub κ)
   cut : ∀ {ι κ} [Fintype ι] [Fintype κ] (S : B.M.Sub (ι ⊕ κ)), B.Generated S →
     deg S + B.tau2 (projLeft ι κ) S - Fintype.card (ι ⊕ κ) * Real.log 2 ≤

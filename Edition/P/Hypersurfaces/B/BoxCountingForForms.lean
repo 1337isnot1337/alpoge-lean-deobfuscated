@@ -34,7 +34,7 @@ theorem SmoothHypersurfaces2.Vojta.form_count_bound : SmoothHypersurfaces2.Vojta
   intro hPrim no ⟨G, cG, sz⟩
   refine ⟨fun σ => σ * σ + 4 + G σ, ((hPrim _ G).2 (Primrec.nat_add.comp (Primrec.nat_mul.comp Primrec.id Primrec.id) (Primrec.const 4)).to_comp cG).1, fun n d d3 K _ _ S => ?_⟩
   have hFinrankPos : 0 < finrank ℚ K := finrank_pos
-  have c1 : 1 ≤ SmoothHypersurfaces2.Vojta.discriminantBound5 S := (le_add_of_nonneg_right (Finset.sum_nonneg fun v _ => Real.log_natCast_nonneg _)).trans
+  have c1 : 1 ≤ SmoothHypersurfaces2.Vojta.logConductorSize S := (le_add_of_nonneg_right (Finset.sum_nonneg fun v _ => Real.log_natCast_nonneg _)).trans
     (le_add_of_nonneg_right (by rw [Real.log_abs]; exact Real.log_intCast_nonneg _))
   have hOneLe := one_le_mul_of_one_le_of_one_le (one_le_pow₀ (n := G (n + d)) (show (1 : ℝ) ≤ 2 * finrank ℚ K by exact_mod_cast (show 1 ≤ 2 * finrank ℚ K by omega))) c1
   obtain ⟨T, hTSpec, hT⟩ := no K _ hOneLe

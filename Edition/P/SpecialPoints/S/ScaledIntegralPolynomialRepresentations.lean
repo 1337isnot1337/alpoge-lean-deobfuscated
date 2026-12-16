@@ -38,8 +38,8 @@ theorem of_dist_le2 (k : ℕ) [h : logT c υ a j] (l : j ≤ k := by decide) : l
 theorem coord3 [h : levelPowerOperator c (Fintype.card τ) k] (t : τ) : logT c υ (υ t) k := ⟨h.le, X t, poly_bound_X (eq_zero_of_zsmul_eq_zero (c.exists_model_with_given_periods k)) t, (aeval_X _ _).symm⟩
 section
 variable [levelPowerOperator c (Fintype.card τ) k]
-instance int {z : ℤ} [h : levelPowerOperator c z.natAbs i] : logT c υ (z : U) (max k i) := ⟨o097893 c _ _, C z, boundedPoly_C (of_int_cast_abs_le (K := ℤ)
-  ((Int.natCast_natAbs z).ge.trans (Int.ofNat_le.2 (o097893 c _ _))) (eq_zero_of_zsmul_eq_zero (c.exists_model_with_given_periods _))), by simp⟩
+instance int {z : ℤ} [h : levelPowerOperator c z.natAbs i] : logT c υ (z : U) (max k i) := ⟨le_affineLineGrading_of_le c _ _, C z, boundedPoly_C (of_int_cast_abs_le (K := ℤ)
+  ((Int.natCast_natAbs z).ge.trans (Int.ofNat_le.2 (le_affineLineGrading_of_le c _ _))) (eq_zero_of_zsmul_eq_zero (c.exists_model_with_given_periods _))), by simp⟩
 instance exists_aux_bound_of_ack_estimates {n : ℕ} [h : levelPowerOperator c n i] : logT c υ (n : U) (max k i) := Int.cast_natCast (R := U) n ▸ int (z := n) (h := h)
 instance topPath : logT c υ (0 : U) (max k 0) := Nat.cast_zero (R := U) ▸ exists_aux_bound_of_ack_estimates (h := ⟨Nat.zero_le _⟩)
 instance one2 : logT c υ (1 : U) (max k 0) := Nat.cast_one (R := U) ▸ exists_aux_bound_of_ack_estimates (h := ⟨eq_zero_of_zsmul_eq_zero c.hundred_le_lam⟩)
@@ -47,10 +47,10 @@ instance slotDegree : logT c υ (2 : U) (max k 0) := exists_aux_bound_of_ack_est
 variable {t : Finset ι} {f : ι → U} [levelPowerOperator c t.card i]
 theorem sum2 (h : ∀ x ∈ t, logT c υ (f x) j) : logT c υ (∑ x ∈ t, f x) (max k (max i j) + 1) := by
   choose! g p e using fun x q => ((h x q).up (j := max k (max i j))).h
-  exact ⟨o097893 c _ _, ∑ x ∈ t, g x, permutation_expansion_mono (poly_bound_sum_monomials (o097893 c _ _) p) (c.intStep _ 4), by rw [map_sum]; exact Finset.sum_congr rfl e⟩
+  exact ⟨le_affineLineGrading_of_le c _ _, ∑ x ∈ t, g x, permutation_expansion_mono (poly_bound_sum_monomials (le_affineLineGrading_of_le c _ _) p) (c.intStep _ 4), by rw [map_sum]; exact Finset.sum_congr rfl e⟩
 theorem abelianProd (h : ∀ x ∈ t, logT c υ (f x) j) : logT c υ (∏ x ∈ t, f x) (max k (max i j) + 1) := by
   choose! g p e using fun x q => ((h x q).up (j := max k (max i j))).h
-  exact ⟨o097893 c _ _, ∏ x ∈ t, g x, permutation_expansion_mono (boundedPoly_prod (o097893 c _ _) (o097893 c _ _) p) (c.intStep _ 8), by rw [map_prod]; exact Finset.prod_congr rfl e⟩
+  exact ⟨le_affineLineGrading_of_le c _ _, ∏ x ∈ t, g x, permutation_expansion_mono (boundedPoly_prod (le_affineLineGrading_of_le c _ _) (le_affineLineGrading_of_le c _ _) p) (c.intStep _ 8), by rw [map_prod]; exact Finset.prod_congr rfl e⟩
 instance [h : ∀ x, logT c υ (f x) j] : logT c υ (∑ x ∈ t, f x) (max k (max i j) + 1) := sum2 fun x _ => h x
 instance [h : ∀ x, logT c υ (f x) j] : logT c υ (∏ x ∈ t, f x) (max k (max i j) + 1) := abelianProd fun x _ => h x
 end
@@ -92,7 +92,7 @@ include h h'
 theorem ev : logT c υ (ψ a') (j + 1) := by
   obtain ⟨f, p, rfl⟩ := h.h
   choose g q e using fun t => (h' t).h
-  refine ⟨o097893 c _ _, bind₁ g f, permutation_expansion_mono (boundedPoly_bind n.le h.n (eq_zero_of_zsmul_eq_zero (c.exists_model_with_given_periods j)) q p) (c.intStep _ 28), ?_⟩
+  refine ⟨le_affineLineGrading_of_le c _ _, bind₁ g f, permutation_expansion_mono (boundedPoly_bind n.le h.n (eq_zero_of_zsmul_eq_zero (c.exists_model_with_given_periods j)) q p) (c.intStep _ 28), ?_⟩
   rw [aeval_bind₁, ← funext e]
   exact comp_aeval_apply x ψ.toIntAlgHom f
 theorem shiftDerivation (d : Derivation ℤ U U) (hd : ∀ t, logT c υ (d (ψ (x t))) j) : logT c υ (d (ψ a')) (j + 4) := by
@@ -106,18 +106,18 @@ theorem shiftDerivation (d : Derivation ℤ U U) (hd : ∀ t, logT c υ (d (ψ (
       simp only [map_mul, map_add, aeval_X, Derivation.leibniz, u, smul_eq_mul, add_mul, Finset.sum_add_distrib, Finset.mul_sum,
         mul_assoc, pderiv_X, Pi.single_apply]
       simp [apply_ite]
-  have (t : τ') : logT c υ (ψ (aeval x (pderiv t f))) (j + 1 + 1) := ev ψ (n := ⟨o097893 c _ _⟩) ⟨h.n.trans c.up, _,
+  have (t : τ') : logT c υ (ψ (aeval x (pderiv t f))) (j + 1 + 1) := ev ψ (n := ⟨le_affineLineGrading_of_le c _ _⟩) ⟨h.n.trans c.up, _,
     permutation_expansion_mono (pderiv_polynomial_bound p (eq_zero_of_zsmul_eq_zero (c.exists_model_with_given_periods j)) t) (c.intStep _ 4), rfl⟩ fun t => (h' t).up
   have : levelPowerOperator c (Fintype.card τ') j := ⟨h.n⟩
   rw [e]
   exact up inferInstance
 omit n h h'
 theorem budget [n : levelPowerOperator c (Fintype.card τ) j] [levelPowerOperator c R 0] {f : MvPolynomial τ ℤ} (h : SizeAtMost2 R f) : logT c υ (aeval υ f) j :=
-  ⟨n.le, f, ⟨h.1.trans (o097893 c _ _), fun m => of_int_cast_abs_le (K := ℤ) ((h.2 m).trans (Int.ofNat_le.2 (o097893 c _ _))) (eq_zero_of_zsmul_eq_zero (c.exists_model_with_given_periods _))⟩, rfl⟩
+  ⟨n.le, f, ⟨h.1.trans (le_affineLineGrading_of_le c _ _), fun m => of_int_cast_abs_le (K := ℤ) ((h.2 m).trans (Int.ofNat_le.2 (le_affineLineGrading_of_le c _ _))) (eq_zero_of_zsmul_eq_zero (c.exists_model_with_given_periods _))⟩, rfl⟩
 theorem toSubmodule2 (h : logT c υ a j) : SubmoduleReindexing (c.affineLineGrading (j + 1)) υ a := h.h.imp fun f q => ⟨⟨q.1.1.trans c.up, fun m => by
   have := (everyAtom.algebraic_height_properties _ _ (height_bound_map (Int.castRingHom ℂ) (q.1.2 m))).1
   rw [eq_intCast, Complex.norm_intCast] at this
-  exact le_trans (by exact_mod_cast this) (Int.ofNat_le.2 (o097893 c (c.affineLineGrading j + 1) _))⟩, q.2⟩
+  exact le_trans (by exact_mod_cast this) (Int.ofNat_le.2 (le_affineLineGrading_of_le c (c.affineLineGrading j + 1) _))⟩, q.2⟩
 theorem toC (h : logT c υ a j) : ∃ f : MvPolynomial τ ℂ, productCoeff (c.affineLineGrading j) f ∧ ∀ ψ : U →+* ℂ, ψ a = eval (ψ ∘ υ) f := by
   obtain ⟨f, p, rfl⟩ := h.h
   exact ⟨f.map (Int.castRingHom ℂ), ⟨(Finset.sup_mono (support_map_subset _ _)).trans p.1, fun m => by

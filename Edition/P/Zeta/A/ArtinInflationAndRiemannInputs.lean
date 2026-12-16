@@ -75,7 +75,7 @@ theorem extended_riemann_of_inputs (hG : characterTheoryInputs) (hH : heckeAnaly
     rwa [logL_inflation_compat (M := M) ρ hs, hfe s hs] at h
 
 theorem internal_erh_of_inputs (hDataZ : dedekindZetaFunctionalEquation) (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf) : internalERH :=
-  AuxiliaryInterpolation.erhProof hDataZ hERHInput
+  AuxiliaryInterpolation.erh_of_functional_equation_and_zero_free_half_plane hDataZ hERHInput
 
 end
 

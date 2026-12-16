@@ -79,7 +79,7 @@ theorem all_ingredients : MainHypotheses2 where
   auxTheta := rational_reduction_assembly
   auxIota := AuxiliaryNonvanishing
 
-theorem pair_dictionary : AuxiliaryNonvanishingResults := all_ingredients.top (slope_one_ingredients.before curve_prerequisites_assembly)
+theorem pair_dictionary : AuxiliaryNonvanishingResults := all_ingredients.top (curve_construction_steps.before curve_prerequisites_assembly)
 
 theorem divisor_ideal_exists : DivisorIdealExists := pair_dictionary.divisor_ideal_exists
 

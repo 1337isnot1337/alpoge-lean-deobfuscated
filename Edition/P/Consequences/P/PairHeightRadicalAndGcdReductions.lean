@@ -140,7 +140,7 @@ def isRootDifferencePairModel {N k m : ℕ} (F : MvPolynomial (Fin (N + k + 1)) 
     IsTranscendenceBasis ℚ (Fin.append (E ∘ I) Y) ∧
     (∀ a, IsAlgebraic (Algebra.adjoin ℚ (Set.range (E ∘ I))) (E a)) ∧
     (∀ j l : Fin (m + k),
-      Q.shiftDerivation (Fin.cast hn.symm j) (Fin.append (E ∘ I) Y l) = if j = l then 1 else 0) ∧
+      Q.basisOfQDerivations (Fin.cast hn.symm j) (Fin.append (E ∘ I) Y l) = if j = l then 1 else 0) ∧
     ∀ j, Q.g j = rename (Fin.cast (congrArg (· + 1) hM).symm) F
 
 def GenericProductNonvanishing : Prop :=

@@ -16,14 +16,14 @@ namespace PureShimuraBounds2
 open AlgebraicHeight Matrix
 variable {F : ℕ → ℕ} (g : GroundRelation F) {R : ℕ}
 include g
-theorem GroundRelation.m768693 (R : ℕ) : R ≤ F R := (Setup6.standardProductBasis le_rfl).trans (g.le R)
+theorem GroundRelation.le_apply_self (R : ℕ) : R ≤ F R := (Setup6.standardProductBasis le_rfl).trans (g.le R)
 theorem GroundRelation.iter_le_of_le_nine {j : ℕ} (h : j ≤ 9 := by decide) : A j R ≤ F R := (Setup6.ack_iterate_mono_index h).trans (g.le R)
-theorem GroundRelation.hMax2 (j : ℕ) (h : j ≤ 99 := by decide) : F^[j] R ≤ hxPolar F R := Function.monotone_iterate_of_id_le g.m768693 h R
+theorem GroundRelation.hMax2 (j : ℕ) (h : j ≤ 99 := by decide) : F^[j] R ≤ hxPolar F R := Function.monotone_iterate_of_id_le g.le_apply_self h R
 theorem GroundRelation.selectCoordinateBlock (b : ContainsSpecialLinear2 R) : 65536 ≤ R ∧ R ≤ F R ∧ F R ≤ F (F R) ∧ F (F R) ≤ F (F (F R)) ∧ F (F (F R)) ≤ F (F (F (F R))) ∧
     F (F (F (F R))) ≤ F (F (F (F (F R)))) ∧ F (F (F (F (F R)))) ≤ F (F (F (F (F (F R))))) ∧
     F (F (F (F (F (F R))))) ≤ F (F (F (F (F (F (F R)))))) ∧ F (F (F (F (F (F (F R)))))) ≤ F (F (F (F (F (F (F (F R))))))) ∧
     F (F (F (F (F (F (F (F R))))))) ≤ hxPolar F R :=
-  ⟨b, g.m768693 _, g.m768693 _, g.m768693 _, g.m768693 _, g.m768693 _, g.m768693 _, g.m768693 _, g.m768693 _, g.hMax2 8⟩
+  ⟨b, g.le_apply_self _, g.le_apply_self _, g.le_apply_self _, g.le_apply_self _, g.le_apply_self _, g.le_apply_self _, g.le_apply_self _, g.le_apply_self _, g.hMax2 8⟩
 variable (R) {a c : ℕ}
 theorem GroundRelation.mul (x : a ≤ R := by omega) (y : c ≤ R := by omega) (b : 65536 ≤ R := by omega) : a * c ≤ F R := (Setup6.segmentProfile (j := 0) b x y).trans g.iter_le_of_le_nine
 theorem GroundRelation.pow (x : a ≤ R := by omega) (y : c ≤ R := by omega) (b : 65536 ≤ R := by omega) : a ^ c ≤ F R := (Setup6.scale2 (j := 0) b x y).trans g.iter_le_of_le_nine
@@ -204,7 +204,7 @@ theorem factorial_mul_den_eq_one {q : ℚ} (h : flagWeightsSatisfy R q) : ((R.fa
   obtain ⟨k, e⟩ := Nat.dvd_factorial q.den_pos ((PureShimuraBounds2.K.everyAtom.algebraic_height_properties R _ (rat_cast_complex h)).2.2.2.2.2.2 q rfl).1
   rw [e, Nat.cast_mul, mul_right_comm, Rat.den_mul_eq_num, ← Int.cast_natCast, ← Int.cast_mul, Rat.den_intCast]
 theorem projHeight_factorial (g : GroundRelation F) {α d} (s : isBoundedDatum D R) (q : ReducedFourVertexData R α) (h : IsBoundedIsogeny D D d α) : IsBoundedIsogeny D D (F R).factorial α :=
-  ⟨Nat.factorial_pos _, h.2.1, h.2.2.imp fun β k => ⟨k.1, k.2.1, k.2.2.1, fun i j => ⟨factorial_mul_den_eq_one (alg_bound_mono (q i j) (g.m768693 R)),
+  ⟨Nat.factorial_pos _, h.2.1, h.2.2.imp fun β k => ⟨k.1, k.2.1, k.2.2.1, fun i j => ⟨factorial_mul_den_eq_one (alg_bound_mono (q i j) (g.le_apply_self R)),
     factorial_mul_den_eq_one (g.bounded_inverse_entries q k.2.1 ((Fintype.card_fin _).trans_le s.2.1.1) s.1 j i)⟩⟩⟩
 
 end PureShimuraBounds2.M

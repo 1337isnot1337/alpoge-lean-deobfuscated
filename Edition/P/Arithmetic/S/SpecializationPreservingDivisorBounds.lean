@@ -44,7 +44,7 @@ private theorem map_domain_apply_eq_fiber_sum (D : Divisor3 k L) (Q : Place2 res
 
 theorem reduction_mem_stage_of_effective (hg : genus2 k L = genus2 residueField6 boundedField) (hStage12 : ∀ Q : Place2 residueField6 boundedField, ∃ t : L,
       R.IsGoodReductionParameter t ∧ Q.1 (R.residueMap8 t) ≤ 1 ∧ ∀ P, R.IsCompatiblePointReduction t P Q → sp P = Q)
-    {D : Divisor3 k L} (hD : 0 ≤ D) {f : L} (hf : f ∈ combinedStageValue D) : R.residueMap8 f ∈ combinedStageValue (D.mapDomain sp) := by
+    {D : Divisor3 k L} (hD : 0 ≤ D) {f : L} (hf : f ∈ riemannRochSpace D) : R.residueMap8 f ∈ riemannRochSpace (D.mapDomain sp) := by
   classical
   by_cases hFMemW : f ∈ R.W
   swap
@@ -112,7 +112,7 @@ theorem reduction_mem_stage_of_effective (hg : genus2 k L = genus2 residueField6
     _ ≤ WithZero.exp (D.mapDomain sp Q) := by rw [one_mul]; exact WithZero.exp_le_exp.2 hc
 
 theorem IsGoodReduction.preserves_stage_values_of_effective (h : R.IsGoodReduction)
-    (hStage12 : ∀ D : Divisor3 k L, 0 ≤ D → ∀ f ∈ combinedStageValue D, R.residueMap8 f ∈ combinedStageValue (D.mapDomain sp)) : R.preservesStageValues sp := by
+    (hStage12 : ∀ D : Divisor3 k L, 0 ≤ D → ∀ f ∈ riemannRochSpace D, R.residueMap8 f ∈ riemannRochSpace (D.mapDomain sp)) : R.preservesStageValues sp := by
   intro D f hf
   by_cases hFMemW : f ∈ R.W
   swap
@@ -134,7 +134,7 @@ theorem IsGoodReduction.preserves_stage_values_of_effective (h : R.IsGoodReducti
     have := neg_le_negPart D
     rwa [neg_le_iff_add_nonneg, add_comm] at this
   have hMapDegree : (E.mapDomain sp).degree = E.degree := degree_map_domain2 sp E
-  have hres : R.reducedSubmodule (combinedStageValue E) = combinedStageValue (E.mapDomain sp) := by
+  have hres : R.reducedSubmodule (riemannRochSpace E) = riemannRochSpace (E.mapDomain sp) := by
     refine ht.reduced_submodule_eq_of_finrank_le (hStage12 E hENonneg) ?_
     have h1 := riemann_roch_eq_of_degree_ge (k := k) (L := L) (D := E) (by omega)
     have h2 := riemann_roch_eq_of_degree_ge (k := residueField6) (L := boundedField) (D := E.mapDomain sp) (by rw [hMapDegree, ← h.genusEq]; omega)

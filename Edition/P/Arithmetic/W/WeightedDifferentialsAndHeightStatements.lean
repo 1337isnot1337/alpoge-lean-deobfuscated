@@ -157,7 +157,7 @@ def ValuativeSpecializationBound : Prop := ∀ (K B : Type) [Field K] [CharZero 
 def IsExplicitPairDescent {p : ℕ} (τ : Fin p → K) (f : Fin (p + 1) → K) (P : StatementData.Pair) (ι : P.K →+* K) (h : P.n = p)
     (τ₀ : Fin P.n → P.K) (f₀ : Fin (p + 1) → P.K) : Prop := (∀ a : k, algebraMap k K a ∈ ι.range) ∧
   (∀ i, ι (τ₀ i) = τ (i.cast h)) ∧ (∀ i, ι (f₀ i) = f i) ∧ IsTranscendenceBasis ℚ τ₀ ∧
-    ∀ a i, P.shiftDerivation a (τ₀ i) = if a = i then 1 else 0
+    ∀ a i, P.basisOfQDerivations a (τ₀ i) = if a = i then 1 else 0
 
 def ExistsExplicitPairDescent : Prop := ∀ (k K : Type) [Field k] [NumberField k] [Field K] [Algebra k K] (Y : ImportedModel k K)
   (Δ : WeightedEquationSystem Y) (p m : ℕ) (τ : Fin p → K) (f : Fin (p + 1) → K), Δ.HasIndependentRegularPowers m τ f →

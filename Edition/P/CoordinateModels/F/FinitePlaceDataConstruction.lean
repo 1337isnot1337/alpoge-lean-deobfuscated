@@ -19,7 +19,7 @@ open Filter Topology Asymptotics
 open scoped NNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.CoordinateModels
-open EffectiveMixedShimuraModelForm EffectiveMixedShimuraModelForm.ScaleAssembly
+open GrowthScaleModels GrowthScaleModels.ScaleAssembly
 
 theorem level_witness_frame_comparison {R : GrowthScale} (S : FinitePlace2 R) (numerator kappa42 : ℕ → ℝ)
     (ζ : ∀ p : ℕ × Nat.Primes, PrimePowerCombination (p := p.2) (S.A.res p.2) R.n)

@@ -11,8 +11,8 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
-open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory.CoordinateModels (IsCenteredGaussian ControlledApprox mapFilt)
 
 namespace ShearBaseOfUnitInvariance
 
@@ -71,8 +71,8 @@ theorem integerShear_pow_action [Fintype σ] {n : ℕ} (E : σ → SampleDomain 
     simp [integerShear, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply, add_mul, Finset.sum_add_distrib]
   · simp [integerShear, hβ, Ne.symm hβ, Matrix.add_apply, Matrix.one_apply]
 
-theorem tailWeight_antitone {n : ℕ} (b : Fin n → ℝ≥0) {l l' : ℕ} (h : l ≤ l') : level2 b l' ≤ level2 b l := by
-  unfold level2
+theorem tailWeight_antitone {n : ℕ} (b : Fin n → ℝ≥0) {l l' : ℕ} (h : l ≤ l') : tailWeight b l' ≤ tailWeight b l := by
+  unfold tailWeight
   refine Finset.sum_le_sum fun j _ => ?_
   split_ifs with h1 h2 <;> first | exact le_rfl | positivity | omega
 
@@ -138,7 +138,7 @@ theorem combination_scale_unit_row (hU : FrameUnitRowInvariance ξ) (E : σ → 
     · exact isUnit_one
 
 theorem shear_base_of_precision_bound (lim : FiltrationApproximationLaws) (hξ : WittFrameBaseLaws ζ ξ) (hU : FrameUnitRowInvariance ξ) (a : σ × Fin n → ℝ≥0) {α γ : σ}
-    (hNonzero : α ≠ γ) (i : ℕ) (hShift19 : ∀ m, level2 (fun j => a (α, j)) (m + i) ≤ level2 (fun j => a (γ, j)) m) (k : ℕ) :
+    (hNonzero : α ≠ γ) (i : ℕ) (hShift19 : ∀ m, tailWeight (fun j => a (α, j)) (m + i) ≤ tailWeight (fun j => a (γ, j)) m) (k : ℕ) :
     ∀ j, n ≤ j + k → ∀ (E : σ → SampleDomain → ZMod (p ^ n)) (χ : ResidueClosureWittVectors p), (Uniform2 fun ω β => E β ω) →
       ξ E (wittShear2 α γ ((p : ResidueClosureWittVectors p) ^ (i + j) * χ)) a = ζ E a := by
   induction k with
@@ -181,9 +181,9 @@ theorem shear_base_of_precision_bound (lim : FiltrationApproximationLaws) (hξ :
           Function.update E α (fun ω => E α ω + (p : ZMod (p ^ n)) ^ (i + j) * 1 * E γ ω) β ω := fun β ω =>
         congrFun (congrFun hF β) ω
       simp only [hF']
-      convert ElementaryShear.nondegenerate_update_unimodular hE hNonzero isUnit_one ((p : ZMod (p ^ n)) ^ (i + j) * 1) using 3
+      convert ElementaryShear.uniform_update_unit hE hNonzero isUnit_one ((p : ZMod (p ^ n)) ^ (i + j) * 1) using 3
       simp [Function.update_apply]
-    have hShiftedAlphaLeGamma : ∀ m, level2 (fun l => a (α, l)) (m + (i + j)) ≤ level2 (fun l => a (γ, l)) m := fun m =>
+    have hShiftedAlphaLeGamma : ∀ m, tailWeight (fun l => a (α, l)) (m + (i + j)) ≤ tailWeight (fun l => a (γ, l)) m := fun m =>
       (tailWeight_antitone _ (by omega)).trans (hShift19 m)
     have hmid : ξ E (wittShear2 α γ z) a = ζ E a := by
       have e : wittShear2 α γ z = wittShear2 α γ ((p : ResidueClosureWittVectors p) ^ (i + (j + 1)) * (χ' * s)) *

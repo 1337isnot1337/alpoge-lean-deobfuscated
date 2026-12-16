@@ -109,7 +109,7 @@ private theorem exceptional_or_height_le_collision_sum (count : importedCharts.T
     rw [Function.iterate_succ_apply' G 4]
     rw [← Function.iterate_succ_apply' G 3] at h₄
     exact additionLawsExistIff.2.2.2.2.1 E _ _ P.x _ ⟨by simpa [E] using (pairBounded_n_le_and_M_lt (hP 4 (by norm_num))).1,
-      by simpa using (pairBounded_n_le_and_M_lt (hP 4 (by norm_num))).2, (hP 4 (by norm_num)).2.2.1⟩ h₄ (P.auxProof.ge trivial)
+      by simpa using (pairBounded_n_le_and_M_lt (hP 4 (by norm_num))).2, (hP 4 (by norm_num)).2.2.1⟩ h₄ (P.coordinatesGenerateField.ge trivial)
   have hSmall : ∀ i, ProofSteps.IsDivisorialForm2 P m 0 (P.x i ^ j * f) := fun i O b hO hx => by
     obtain ⟨u, hu, hle⟩ := hRest i.succ O hO
     have hWronskNe : placeVolumeSum X.D u ≠ 0 := fun h => by

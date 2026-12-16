@@ -14,7 +14,7 @@ public import P.Auxiliary.O.OrthogonalBoxCommutation
 open scoped NNReal
 noncomputable section
 namespace ZetaTheory.WittFrameConstruction.WittCoordinates2.WittVectors
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ZetaTheory.WittFrameConstruction
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ZetaTheory.WittFrameConstruction
 
 namespace FrameRowShearOfShearBase
 

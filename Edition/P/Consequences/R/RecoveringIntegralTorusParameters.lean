@@ -45,7 +45,7 @@ theorem exists_torus_rep_after_localization {T : ProjectiveGroupFunctor ρ} {t :
       hno ⟨L, inferInstance, inferInstance, ψ, hψ, hNo⟩)
   obtain ⟨ψ', hψ'⟩ := hlift L ψ hPsiProp
   have hPsi := hLocalize L ψ' (by rw [hψ']; exact hψ)
-  have hj : T.degreeBound30 j := T.chartOf2 hPsi
+  have hj : T.IsChartIndex j := T.chartOf2 hPsi
   obtain ⟨j₀, e, he⟩ := T.cover (0 : T.CoordinateFamily k)
   have hNonzero63 : e j ≠ 0 := by
     intro hNonzero63
@@ -104,7 +104,7 @@ theorem torus_units_of_integral_coords {T : ProjectiveGroupFunctor ρ} {t : ℕ}
     exact ⟨Finset.univ.biUnion T₀, fun L _ _ O hO u o y hy hyIntegral5 => hT₀ o L O
       (fun c hc => hO c (Finset.mem_biUnion.2 ⟨o, Finset.mem_univ _, hc⟩)) u y hy hyIntegral5⟩
   intro o
-  by_cases ho : T'.degreeBound30 o
+  by_cases ho : T'.IsChartIndex o
   swap
   · exact ⟨∅, fun L _ _ O _ u y hy => absurd (T'.chartOf2 hy) ho⟩
   obtain ⟨J, hJIff⟩ : ∃ J : Ideal (MvPolynomial (Fin (r' + 1)) k), ∀ p, p ∈ J ↔

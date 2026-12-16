@@ -51,7 +51,7 @@ theorem preservesStageValues.principal_divisor_reduce_eq (hStage12 : R.preserves
   have hfNe : f ≠ 0 := by
     rintro rfl
     exact hfb reduce_zero2
-  have hmem : f ∈ combinedStageValue (-principalDivisorOfFunction k f) := (mem_riemann_roch_iff_effective hfNe).2 (by simp)
+  have hmem : f ∈ riemannRochSpace (-principalDivisorOfFunction k f) := (mem_riemann_roch_iff_effective hfNe).2 (by simp)
   have hle := (mem_riemann_roch_iff_effective hfb).1 (hStage12 _ f hmem)
   have hn : Finsupp.mapDomain sp (-principalDivisorOfFunction k f) = -Finsupp.mapDomain sp (principalDivisorOfFunction k f) :=
     map_neg (Finsupp.mapDomain.addMonoidHom sp) _
@@ -80,12 +80,12 @@ theorem IsGoodReduction.riemann_roch_dim_map_domain_eq (h : R.IsGoodReduction) {
   omega
 
 theorem preservesStageValues.reduced_riemann_roch_eq (hStage12 : R.preservesStageValues sp) (h : R.IsGoodReduction) {D : Divisor3 k L}
-    (hD : 2 * (genus2 k L : ℤ) - 1 ≤ D.degree) : R.reducedSubmodule (combinedStageValue D) = combinedStageValue (D.mapDomain sp) := by
+    (hD : 2 * (genus2 k L : ℤ) - 1 ≤ D.degree) : R.reducedSubmodule (riemannRochSpace D) = riemannRochSpace (D.mapDomain sp) := by
   obtain ⟨t, ht⟩ := h.exists_base_element
   exact ht.reduced_submodule_eq_of_finrank_le (fun f hf => hStage12 D f hf) (h.riemann_roch_dim_map_domain_eq hD).le
 
 theorem preservesStageValues.order_eq_of_reduced_order_eq (hStage12 : R.preservesStageValues sp) {D : Divisor3 k L} {s : L}
-    (hs : s ∈ combinedStageValue D) (h0 : R.residueMap8 s ≠ 0) {P : Place2 k L}
+    (hs : s ∈ riemannRochSpace D) (h0 : R.residueMap8 s ≠ 0) {P : Place2 k L}
     (hP : (sp P).ord2 (R.residueMap8 s) = -D.mapDomain sp (sp P)) : P.ord2 s = -D P := by
   have hWitness : R.valuation4 s = 1 := reduce_ne_zero_iff_valuation_eq_one.1 h0
   have hs0 : s ≠ 0 := by
@@ -99,7 +99,7 @@ theorem preservesStageValues.order_eq_of_reduced_order_eq (hStage12 : R.preserve
   omega
 
 theorem good_parameter_of_pole_degree_le {x : L} (hx : Transcendental residueField6 (R.residueMap8 x)) {D : Divisor3 k L} (hD : 0 ≤ D)
-    (hm : x ∈ combinedStageValue D) (hd : D.degree ≤ (principalDivisorOfFunction residueField6 (R.residueMap8 x))⁻.degree) : R.IsGoodReductionParameter x := by
+    (hm : x ∈ riemannRochSpace D) (hd : D.degree ≤ (principalDivisorOfFunction residueField6 (R.residueMap8 x))⁻.degree) : R.IsGoodReductionParameter x := by
   have hWitness := valuation_eq_one_of_transcendental hx
   have hxk : Transcendental k x := transcendental_of_residue_transcendental hx
   have hx0 : x ≠ 0 := fun e => hxk (e ▸ isAlgebraic_zero)

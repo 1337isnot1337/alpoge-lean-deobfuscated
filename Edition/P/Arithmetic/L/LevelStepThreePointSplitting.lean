@@ -27,26 +27,26 @@ theorem le_partition (L : OrderedLevels D η l) (j : ℕ) : Le (L.G j) (partitio
     obtain ⟨O, hG', -, -⟩ := L.step k
     simpa using hG'.le
 
-theorem projected_shift_le_scaled_partition (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η l) (j : ℕ) {ρ : ℝ≥0} (hρ : 1 ≤ ρ) :
-    EquivariantPolarFamily (meet2 W l.toNNReal fun E => ρ • L.q j E) ∧
-      Le (meet2 W l.toNNReal fun E => ρ • L.q j E) fun E => l.toNNReal • L.G (j + 1) E := by
+theorem projected_shift_le_scaled_partition (h : PrimeCoordinates.WindowParams p η l) (L : OrderedLevels D η l) (j : ℕ) {ρ : ℝ≥0} (hρ : 1 ≤ ρ) :
+    EquivariantPolarFamily (projectedShift W l.toNNReal fun E => ρ • L.q j E) ∧
+      Le (projectedShift W l.toNNReal fun E => ρ • L.q j E) fun E => l.toNNReal • L.G (j + 1) E := by
   obtain ⟨O, hG', hq, -⟩ := L.step j
   have hG := L.good j
-  have hm := O.lift_scaled_energy h hG hq hρ
+  have hm := O.lift_clipped_scaled_tentWeight h hG hq hρ
   obtain ⟨S, -, hA, hS⟩ := RowInterpolation.exists_indicator_lift_of_scaled_row h hG hG' (x := L.G (j + 1)) (Or.inr rfl)
   refine ⟨hm.symmetric2, hm.mono h hG hS le_rfl fun μ _ => ?_⟩
-  by_cases hμ : μ ∈ joinShiftedUnit η l
+  by_cases hμ : μ ∈ scaleWindow η l
   · rw [Set.indicator_of_mem (hA hμ)]
     exact inf_le_left
-  · have : energy η l μ = 0 := nonpos_iff_eq_zero.1 (not_lt.1 fun e => hμ ((h.energy_bound_and_pos_iff μ).2.1 e))
+  · have : tentWeight η l μ = 0 := nonpos_iff_eq_zero.1 (not_lt.1 fun e => hμ ((h.tentWeight_bound_and_pos_iff μ).2.1 e))
     simp [this]
 
 omit [NeZero p] [W.IsDense] in
 private theorem eval_eq_linear_combo_add {j : ℕ} (x y : LevelFunction W (j + 1)) (A₁ A₂ : SampleDomain → ZMod (p ^ (j + 1))) {s : ℕ}
     (hs : s < p) :
-    component2 x y A₁ A₂ (WeightedStepFiberCompatibility.branchSpace p s) = x (linearCombo A₁ A₂ s) ⊞₂ y A₂ := by
+    projectivePairSum x y A₁ A₂ (WeightedStepFiberCompatibility.primeFieldNode p s) = x (linearCombo A₁ A₂ s) ⊞₂ y A₂ := by
   have e : ((s : ZMod p)).val = s := ZMod.val_cast_of_lt hs
-  simp only [component2, WeightedStepFiberCompatibility.branchSpace, Int.cast_natCast]
+  simp only [projectivePairSum, WeightedStepFiberCompatibility.primeFieldNode, Int.cast_natCast]
   have hl : linearCombo A₁ A₂ (s : ℤ) = fun ω => A₁ ω + (s : ZMod (p ^ (j + 1))) * A₂ ω := funext fun ω => by
     simp [linearCombo]
   simp only [projectiveForm, projectiveCompanion, e, hl]
@@ -61,7 +61,7 @@ private theorem succ_mul_log_le_sq {j n : ℕ} (hp : 1 ≤ p) (hj : j < n) {t : 
 def to_classWord (L : OrderedLevels D η l) (j : ℕ) (A₁ A₂ : SampleDomain → ZMod (p ^ (j + 1))) (v : Fin 3) : W.M.F :=
   l.toNNReal • prependDigit (L.G j) (linearCombo A₁ A₂ (sampleDegrees v)) ⊞₂ l.toNNReal • (L.G j).up (j + 1) A₂
 
-theorem split (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η l) {j n : ℕ} (hp : 7 ≤ p)
+theorem split (h : PrimeCoordinates.WindowParams p η l) (L : OrderedLevels D η l) {j n : ℕ} (hp : 7 ≤ p)
     (hj : j < n) {t : ℝ}
     (hn : n * Real.log p ≤ t ^ 2) (ht : 0 ≤ t) (hθ : (upperLevel η l : ℝ) ≤ 2 * l) {Δ : Type}
     (A₁ A₂ : SampleDomain → ZMod (p ^ (j + 1)))
@@ -72,40 +72,40 @@ theorem split (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η 
         20 * l * t * norm2 (fixedProj (cutThreePointAtSix (upperLevel η l) c)) := by
   obtain ⟨O, hG', hq, -⟩ := L.step j
   have hG := L.good j
-  have hl : 0 ≤ l := by linarith [h.routing_lower_bound]
+  have hl : 0 ≤ l := by linarith [h.two_le_l]
   obtain ⟨S, hS, hA, hx⟩ := RowInterpolation.exists_indicator_lift_of_scaled_row h hG hG' (x := prependDigit (L.G j)) (Or.inl rfl)
   obtain ⟨outputNode, hOutput⟩ := RowInterpolation.three_node_interp_polar_and_cut h hG hq hS hA hx hE
   set x := to_classWord L j A₁ A₂ with hxDef
-  set X := component2 (fun E => l.toNNReal • prependDigit (L.G j) E)
+  set X := projectivePairSum (fun E => l.toNNReal • prependDigit (L.G j) E)
       (fun E => l.toNNReal • (L.G j).up (j + 1) E) A₁ A₂
   have lt : ∀ v : Fin 3, sampleDegrees v < p := fun v => by fin_cases v <;> simp [sampleDegrees] <;> omega
-  have hXEq : ∀ v : Fin 3, X (WeightedStepFiberCompatibility.branchSpace p (sampleDegrees v)) = x v := fun v => by
+  have hXEq : ∀ v : Fin 3, X (WeightedStepFiberCompatibility.primeFieldNode p (sampleDegrees v)) = x v := fun v => by
     exact eval_eq_linear_combo_add (fun E => l.toNNReal • prependDigit (L.G j) E)
         (fun E => l.toNNReal • (L.G j).up (j + 1) E) A₁ A₂ (lt v)
-  set c' := Function.extend (fun v : Fin 3 => WeightedStepFiberCompatibility.branchSpace p (sampleDegrees v)) c fun _ => 0
-  have ext : ∀ v, c' (WeightedStepFiberCompatibility.branchSpace p (sampleDegrees v)) = c v :=
+  set c' := Function.extend (fun v : Fin 3 => WeightedStepFiberCompatibility.primeFieldNode p (sampleDegrees v)) c fun _ => 0
+  have ext : ∀ v, c' (WeightedStepFiberCompatibility.primeFieldNode p (sampleDegrees v)) = c v :=
     (WeightedStepFiberCompatibility.nodeIndex_cast_injective (WeightedStepFiberCompatibility.sample_degrees_injective_mod_prime hp)).extend_apply c _
-  have hBranchSix : WeightedStepFiberCompatibility.branchSpace p 6 = ((6 : ZMod p) : OnePoint (ZMod p)) := by simp [WeightedStepFiberCompatibility.branchSpace]
-  have hx₁ : hDataZ p (fun v => (sampleDegrees v : ℤ)) x 6 = fibreInterp p (zeroTwoThreePoints p) X (6 : ZMod p) := by
+  have hBranchSix : WeightedStepFiberCompatibility.primeFieldNode p 6 = ((6 : ZMod p) : OnePoint (ZMod p)) := by simp [WeightedStepFiberCompatibility.primeFieldNode]
+  have hx₁ : fiberInterpInt p (fun v => (sampleDegrees v : ℤ)) x 6 = fibreInterp p (zeroTwoThreePoints p) X (6 : ZMod p) := by
     rw [WeightedStepFiberCompatibility.integer_interp_eq_fibre_interp hXEq, WeightedStepFiberCompatibility.sample_nodes_eq_zero_two_three, hBranchSix]
-  have hc₁ : hDataZ p (fun v => (sampleDegrees v : ℤ)) c 6 = fibreInterp p (zeroTwoThreePoints p) c' (6 : ZMod p) := by
+  have hc₁ : fiberInterpInt p (fun v => (sampleDegrees v : ℤ)) c 6 = fibreInterp p (zeroTwoThreePoints p) c' (6 : ZMod p) := by
     rw [WeightedStepFiberCompatibility.integer_interp_eq_fibre_interp ext, WeightedStepFiberCompatibility.sample_nodes_eq_zero_two_three, hBranchSix]
   have hy : ∀ v ∈ zeroTwoThreePoints p, Invariant2 Z (c' v) := fun v hWitness => by
     rw [← WeightedStepFiberCompatibility.sample_nodes_eq_zero_two_three] at hWitness
-    obtain ⟨i, rfl⟩ : ∃ i, WeightedStepFiberCompatibility.branchSpace p (sampleDegrees i) = v := by simpa [WeightedStepFiberCompatibility.threeBranchMatrices] using hWitness
+    obtain ⟨i, rfl⟩ : ∃ i, WeightedStepFiberCompatibility.primeFieldNode p (sampleDegrees i) = v := by simpa [WeightedStepFiberCompatibility.intNodeFinset] using hWitness
     exact (ext i).symm ▸ hc i
   have box := hx.fibreInterp_add_fixed h hG hE (zeroTwoThreePoints p) hi c' hy (6 : ZMod p)
-  have hsum : hDataZ p (fun v => (sampleDegrees v : ℤ)) (fun v => x v ⊞₂ c v) 6 =
-      hDataZ p (fun v => (sampleDegrees v : ℤ)) x 6 ⊞₂ hDataZ p (fun v => (sampleDegrees v : ℤ)) c 6 := by
+  have hsum : fiberInterpInt p (fun v => (sampleDegrees v : ℤ)) (fun v => x v ⊞₂ c v) 6 =
+      fiberInterpInt p (fun v => (sampleDegrees v : ℤ)) x 6 ⊞₂ fiberInterpInt p (fun v => (sampleDegrees v : ℤ)) c 6 := by
     rw [hx₁, hc₁, ← box, WeightedStepFiberCompatibility.integer_interp_eq_fibre_interp (w := fun s => X s ⊞₂ c' s)
         (fun v => by simp only [hXEq, ext]),
       WeightedStepFiberCompatibility.sample_nodes_eq_zero_two_three, hBranchSix]
-  set u₁ := hDataZ p (fun v => (sampleDegrees v : ℤ)) x 6
-  set secondVolume := hDataZ p (fun v => (sampleDegrees v : ℤ)) c 6
-  have hE2 := (nondegenerate_pair_iff.1 hE).2.1
-  have hFixedLift : Invariant2 A₂ ((L.G j).up (j + 1) A₂) := (O.lift_up_zero h hG).symmetric2.eqv.perm_apply_eq_of_fixes_torsion hE2
+  set u₁ := fiberInterpInt p (fun v => (sampleDegrees v : ℤ)) x 6
+  set secondVolume := fiberInterpInt p (fun v => (sampleDegrees v : ℤ)) c 6
+  have hE2 := (uniform_pair_iff.1 hE).2.1
+  have hFixedLift : Invariant2 A₂ ((L.G j).up (j + 1) A₂) := (O.lift_up_zero h hG).symmetric2.eqv.invariant_of_uniform hE2
   have fx : ∀ v, Invariant2 (pair2 A₁ A₂) (x v) := fun v => EquivariantPartitions.fixed_box
-    (EquivariantPartitions.fixed_smul (((O.lift_successor_one h hG).symmetric2.eqv.perm_apply_eq_of_fixes_torsion (nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hE _)).1).mono
+    (EquivariantPartitions.fixed_smul (((O.lift_successor_one h hG).symmetric2.eqv.invariant_of_uniform (uniform_pair_iff.1 (nondegenerate_line_point_pair hE _)).1).mono
       (line_point_factors_through (fun _ _ e => congrArg Prod.fst e) (fun _ _ e => congrArg Prod.snd e) _)) _)
           (EquivariantPartitions.fixed_smul (hFixedLift.mono fun _ _ e => congrArg Prod.snd e) _)
   have hCutEq : cut2 W (upperLevel η l) u₁ = L.q j (linearCombo A₁ A₂ 6) ⊞₂ upperScaleNN η l • (L.G j).up (j + 1) A₂ := by
@@ -115,12 +115,12 @@ theorem split (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η 
     simp only [Nat.cast_ofNat] at e
     rw [← hBranchSix]
     exact e
-  obtain ⟨hNondeg, -, iL⟩ := nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hE 6)
+  obtain ⟨hNondeg, -, iL⟩ := uniform_pair_iff.1 (nondegenerate_line_point_pair hE 6)
   have hFixedU : InFixedPolar u₁ := by rw [hx₁]; exact outputNode
   have hFixedCut : InFixedPolar (cut2 W (upperLevel η l) u₁) := by
     rw [hCutEq]
-    exact (invariantPart_and_polar_box_of_indep iL (hq.symmetric2.outputNode _ hNondeg) (hq.symmetric2.eqv.perm_apply_eq_of_fixes_torsion hNondeg) (EquivariantPartitions.fixed_smul hFixedLift _)).2
-      (((O.lift_up_zero h hG).symmetric2.outputNode _ hE2).smul _)
+    exact (invariantPart_and_polar_box_of_indep iL (hq.symmetric2.inFixedPolar _ hNondeg) (hq.symmetric2.eqv.invariant_of_uniform hNondeg) (EquivariantPartitions.fixed_smul hFixedLift _)).2
+      (((O.lift_up_zero h hG).symmetric2.inFixedPolar _ hE2).smul _)
   have key := weight_cut_box_defect_le hE hi (fixed_by_stabilizer_eval_int (injective_cast_zero_two_three hp) fx 6) (fixed_by_stabilizer_eval_int (injective_cast_zero_two_three hp) hc 6) (upperLevel η l) hFixedU hFixedCut
   rw [hCutEq] at key
   have hStageApplied := succ_mul_log_le_sq (by omega) hj hn
@@ -134,7 +134,7 @@ theorem split (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η 
     refine (EquivariantPartitions.norm_box_le_add _ _).trans ?_
     rw [normOf_smul, normOf_smul, Real.coe_toNNReal _ hl]
     have a := hNormLeT (O.lift_successor_one h hG).symmetric2 (by simpa using (O.lift_successor_one h hG).le) _
-        (nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hE (sampleDegrees v))).1
+        (uniform_pair_iff.1 (nondegenerate_line_point_pair hE (sampleDegrees v))).1
     have b := hNormLeT (O.lift_up_zero h hG).symmetric2 (by simpa using (O.lift_up_zero h hG).le) _ hE2
     nlinarith
   have hu₁ : norm2 u₁ ≤ 6 * l * t := (norm_eval_int_le_sum p (injective_cast_zero_two_three hp) x 6).trans (by
@@ -148,7 +148,7 @@ theorem split (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η 
     nlinarith
   have hLevelBound : (upperLevel η l : ℝ) * √(H (pair2 A₁ A₂)) ≤ 2 * l * (3 / 2 * t) :=
     mul_le_mul hθ hH (Real.sqrt_nonneg _) (by positivity)
-  change dist (cut2 W (upperLevel η l) (hDataZ p (fun v => (sampleDegrees v : ℤ)) (fun v => x v ⊞₂ c v) 6)) _ ^ 2 ≤ _
+  change dist (cut2 W (upperLevel η l) (fiberInterpInt p (fun v => (sampleDegrees v : ℤ)) (fun v => x v ⊞₂ c v) 6)) _ ^ 2 ≤ _
   rw [hsum]
   refine key.trans (mul_le_mul_of_nonneg_right ?_ (normOf_nonneg _))
   nlinarith [mul_nonneg hl ht]
@@ -190,9 +190,9 @@ omit [W.IsDense] in
 theorem fixed_by_stabilizer_linear_combo_add_up {y : LevelFunction W (j + 1)} {y' : LevelFunction W j} (hy : Eqv y) (hy' : Eqv y')
     {E E₂ : SampleDomain → ZMod (p ^ (j + 1))} (hE : Uniform2 (pair2 E E₂)) (v : Fin 3) :
     Invariant2 (pair2 E E₂) (y (linearCombo E E₂ ((sampleDegrees v : ℤ) - 6)) ⊞₂ y'.up (j + 1) E₂) :=
-  fixed_box ((hy.perm_apply_eq_of_fixes_torsion (nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hE _)).1).mono
+  fixed_box ((hy.invariant_of_uniform (uniform_pair_iff.1 (nondegenerate_line_point_pair hE _)).1).mono
       (line_point_factors_through (Locality.fst_factors_through_pair _ _) (Locality.snd_factors_through_pair _ _) _))
-    (((hy'.comp (balanced_reduce (Nat.le_succ j))).perm_apply_eq_of_fixes_torsion (nondegenerate_pair_iff.1 hE).2.1).mono
+    (((hy'.comp (balanced_reduce (Nat.le_succ j))).invariant_of_uniform (uniform_pair_iff.1 hE).2.1).mono
       (Locality.snd_factors_through_pair _ _))
 
 theorem smul_threePointCut2 (hp : 7 ≤ p) (θ : ℝ≥0) {y : LevelFunction W (j + 1)} {y' : LevelFunction W j} (hy : Eqv y)
@@ -203,20 +203,20 @@ theorem smul_threePointCut2 (hp : 7 ≤ p) (θ : ℝ≥0) {y : LevelFunction W (
   rw [smul_cut_three_point hp hE.1 (fixed_by_stabilizer_linear_combo_add_up hy hy' hE) θ g]
   congr 1
   funext v
-  rw [smul_box2, hy g _ (nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hE _)).1, rename_line_point,
-    (hy'.comp (balanced_reduce (Nat.le_succ j))) g _ (nondegenerate_pair_iff.1 hE).2.1]
+  rw [smul_box2, hy g _ (uniform_pair_iff.1 (nondegenerate_line_point_pair hE _)).1, rename_line_point,
+    (hy'.comp (balanced_reduce (Nat.le_succ j))) g _ (uniform_pair_iff.1 hE).2.1]
 
 end ProjectedCutExistence
 
 open ProjectedCutExistence in
 theorem choose_fourth_term : ProjectedCutExistence := by
   intro p _ _ W _ j θ y y' hp hy hy'
-  obtain ⟨A, hA, -⟩ := exists_nondegenerate_indep (ZMod (p ^ (j + 1)) × ZMod (p ^ (j + 1)))
+  obtain ⟨A, hA, -⟩ := exists_uniform_indep (ZMod (p ^ (j + 1)) × ZMod (p ^ (j + 1)))
     (Z := fun _ : SampleDomain => (0 : ZMod 1)) ⟨∅, fun _ _ _ => rfl⟩
   set A₁ : SampleDomain → ZMod (p ^ (j + 1)) := fun ω => (A ω).1
   set A₂ : SampleDomain → ZMod (p ^ (j + 1)) := fun ω => (A ω).2
   replace hA : Uniform2 (pair2 A₁ A₂) := hA
-  have u₁ := (nondegenerate_pair_iff.1 hA).1
+  have u₁ := (uniform_pair_iff.1 hA).1
   obtain ⟨eqv, -⟩ := orbit_extension_eqv_and_base u₁ (fixed_proj A₁ (shiftedThreePointCut θ y y' A₁ A₂))
   refine ⟨_, eqv, fun E E₂ hE => ?_⟩
   obtain ⟨g, hg⟩ := conj' hA.1 hE.1 fun c => (hA.2 c).trans (hE.2 c).symm
@@ -319,14 +319,14 @@ theorem evaluate_independent_input (hIndepExt : IndependentExtension) : ShiftLev
   have hu : dist (h • (a ⊞₂ l • partitionValue W (shift2 (x ∘ Z) (lift2 E')))) (a ⊞₂ l • partitionValue W (shift2 (x ∘ Z) V)) ≤
       d + 1 := by
     rw [smul_box2, smul_comm h l, partitionElement_equivariant h _ hLiftShiftNondeg, hRenameShift]
-    exact (dist_box_eq_of_compatible _ _ _ _).trans (add_le_add ha
+    exact (dist_box_le_add_dist _ _ _ _).trans (add_le_add ha
       (dist_partition_le_one_of_close hN hS.size.2.2 (hRenameShift ▸ hLiftShiftNondeg.rename2 h) hVShiftNondeg hShiftMismatchLe))
   have f₁ : Invariant2 (pair2 Z E') (a ⊞₂ l • partitionValue W (shift2 (x ∘ Z) (lift2 E'))) :=
     fixed_box (hS.fix.mono (TowerApproximation.fst_factors_through_pair _ _))
-        (fixed_smul ((partitionElement_equivariant.perm_apply_eq_of_fixes_torsion hLiftShiftNondeg).mono (by prove_determined_by)) l)
+        (fixed_smul ((partitionElement_equivariant.invariant_of_uniform hLiftShiftNondeg).mono (by prove_determined_by)) l)
   have f₂ : Invariant2 (pair2 Z V) (a ⊞₂ l • partitionValue W (shift2 (x ∘ Z) V)) :=
     fixed_box (hS.fix.mono (TowerApproximation.fst_factors_through_pair _ _))
-        (fixed_smul ((partitionElement_equivariant.perm_apply_eq_of_fixes_torsion hVShiftNondeg).mono (by prove_determined_by)) l)
+        (fixed_smul ((partitionElement_equivariant.invariant_of_uniform hVShiftNondeg).mono (by prove_determined_by)) l)
   have p₁ := proj_eq_of_indep_factor hIndepPairZ2.symm (TowerApproximation.fst_factors_through_pair _ _) f₁
   rw [stabilizer_proj_eq_of_mutual_dep (TowerApproximation.determined_by_integer_lift E') (by prove_determined_by)] at p₁
   have p₂ := proj_eq_of_indep_factor hIndepPairZ2.symm (TowerApproximation.snd_factors_through_pair _ _) f₂
@@ -370,9 +370,9 @@ theorem smul_partition_add_level_eq_proj {j : ℕ} {Z : SampleDomain → Δ} {x 
     (hu : Uniform2 (pair2 D E))
     (hi : Indep (pair2 D E) Z) :
     l • partitionValue W D ⊞₂ Y E = stabilizerProj (pair2 D E) (a ⊞₂ l • partitionValue W (pair2 D (shift2 (x ∘ Z) (lift2 E)))) := by
-  obtain ⟨-, hNondegE8, hIndepDE⟩ := nondegenerate_pair_iff.1 hu
+  obtain ⟨-, hNondegE8, hIndepDE⟩ := uniform_pair_iff.1 hu
   have hIndepDPair2 : Indep D (pair2 Z E) := indep_of_determined_right (indep_pair_of_pair_indep hIndepDE hi)
-      (pair_determinedBy_restrict_union (snd_factors_through_pair _ _) (fst_factors_through_pair _ _))
+      (pair_determinedBy (snd_factors_through_pair _ _) (fst_factors_through_pair _ _))
   have hDetermined3 : determinedBy (shift2 (x ∘ Z) (lift2 E)) (pair2 Z E) := by prove_determined_by
   have hFixedPair : PrimeCoordinates.Invariant2 (pair2 Z E) (a ⊞₂ l • partitionValue W (shift2 (x ∘ Z) (lift2 E))) :=
     fixed_box (ha.mono (fst_factors_through_pair _ _)) (fixed_smul (partitionElement_fixedByStabilizer ((hIndepDPair2.2.1).of_determined hDetermined3)) l |>.mono hDetermined3)
@@ -417,8 +417,8 @@ end ShiftLevelPartitionBound
 open ShiftLevelPartitionBound in
 theorem compare_model_to_reference : ShiftLevelPartitionBound := by
   intro p _ _ W _ n j Q _ Δ l θ R t J m d Z x a Y hN hj hs hY hP
-  obtain ⟨E, hNondegE8, hEProp⟩ := exists_nondegenerate_indep (ZMod (p ^ j)) hs.loc
-  obtain ⟨D, uD, hIndepDPair2⟩ := exists_nondegenerate_indep (ZMod (p ^ j)) (hNondegE8.1.pair2 hs.loc)
+  obtain ⟨E, hNondegE8, hEProp⟩ := exists_uniform_indep (ZMod (p ^ j)) hs.loc
+  obtain ⟨D, uD, hIndepDPair2⟩ := exists_uniform_indep (ZMod (p ^ j)) (hNondegE8.1.pair2 hs.loc)
   have hIndepDE : Indep D E := indep_of_determined_right hIndepDPair2 (fst_factors_through_pair _ _)
   have hIndepPairZ2 : Indep (pair2 D E) Z := (indep_pair_rotate hIndepDPair2 hEProp).symm
   set E' : SampleDomain → ZMod (p ^ j) := fun ω => E ω + D ω with hRenamed
@@ -427,10 +427,10 @@ theorem compare_model_to_reference : ShiftLevelPartitionBound := by
   have part : determinedBy (pair2 D E) (pair2 D E') := fun ω ω' e => by
     simp only [pair2, Prod.mk.injEq, hRenamed] at e ⊢
     exact ⟨e.1, by simpa [e.1] using e.2⟩
-  have hIndepPairZ : Indep (pair2 D E') Z := indep_of_determined_left hIndepPairZ2 (pair_determinedBy_restrict_union (fst_factors_through_pair _ _) hPair)
-  refine approx_le_of_one_uniform_pair hY.1 (eqv_smul partitionElement_equivariant l) (nondegenerate_pair_linear_forms hNondegE8 uD hIndepDE.symm) ?_
-  rw [box_comm (Y _), box_comm (Y E), smul_partition_add_level_eq_proj hY hs.fix (nondegenerate_pair_linear_forms uD hRename4 hShift.symm) hIndepPairZ,
-    smul_partition_add_level_eq_proj hY hs.fix (nondegenerate_pair_linear_forms uD hNondegE8 hIndepDE) hIndepPairZ2, stabilizer_proj_eq_of_mutual_dep (pair_determinedBy_restrict_union (fst_factors_through_pair _ _) hPair) part]
+  have hIndepPairZ : Indep (pair2 D E') Z := indep_of_determined_left hIndepPairZ2 (pair_determinedBy (fst_factors_through_pair _ _) hPair)
+  refine approx_le_of_one_uniform_pair hY.1 (eqv_smul partitionElement_equivariant l) (uniform_pair_of_indep hNondegE8 uD hIndepDE.symm) ?_
+  rw [box_comm (Y _), box_comm (Y E), smul_partition_add_level_eq_proj hY hs.fix (uniform_pair_of_indep uD hRename4 hShift.symm) hIndepPairZ,
+    smul_partition_add_level_eq_proj hY hs.fix (uniform_pair_of_indep uD hNondegE8 hIndepDE) hIndepPairZ2, stabilizer_proj_eq_of_mutual_dep (pair_determinedBy (fst_factors_through_pair _ _) hPair) part]
   set S : ZMod (p ^ j) × ZMod (p ^ j) → ℤ :=
       fun c => (c.1.val : ℤ) + c.2.val - ((c.2 + c.1).val : ℤ) with hS
   have size : ∀ ω, |(S (pair2 D E ω) : ℝ)| ≤ m ∧ (p : ℤ) ^ j ∣ S (pair2 D E ω) := fun ω => by
@@ -462,16 +462,16 @@ theorem compare_model_to_reference : ShiftLevelPartitionBound := by
     show pair2 (rename2 g D) (shift2 (rename2 g (x ∘ Z)) (lift2 (rename2 g E'))) = _
     rw [hRenameD, hRenameE]
   rw [smul_box2, smul_comm, smul_partitionElement g hLocV, hRenameEq5]
-  refine (dist_box_eq_of_compatible _ _ _ _).trans ?_
+  refine (dist_box_le_add_dist _ _ _ _).trans ?_
   have iX : Indep (x ∘ Z) (pair2 D E) := indep_of_determined_left hIndepPairZ2.symm fun ω ω' e => by
     simp only [Function.comp, e]
   obtain ⟨u₁, i₁⟩ := nondegenerate_indep_integer_shift (V := lift2 E') hs.exists_uniform_multiplier_of_lifts iX (by rw [hRenamed]; prove_determined_by)
   obtain ⟨secondVolume, i₂⟩ := nondegenerate_indep_integer_shift (V := lift2 E) hs.exists_uniform_multiplier_of_lifts iX (by prove_determined_by)
   obtain ⟨u₃, i₃⟩ := nondegenerate_indep_integer_shift (V := lift2 D) secondVolume i₂ (by prove_determined_by)
-  have hNondegV : Uniform2 V := nondegenerate_pair_linear_forms uD u₁ (indep_of_determined_right i₁ (fst_factors_through_pair _ _)).symm
+  have hNondegV : Uniform2 V := uniform_pair_of_indep uD u₁ (indep_of_determined_right i₁ (fst_factors_through_pair _ _)).symm
   have hRenamed2 := hNondegV.rename2 g
   rw [hRenameEq5] at hRenamed2
-  have hNondegThree := nondegenerate_pair_linear_forms uD u₃ (indep_of_determined_right i₃ (fst_factors_through_pair _ _)).symm
+  have hNondegThree := uniform_pair_of_indep uD u₃ (indep_of_determined_right i₃ (fst_factors_through_pair _ _)).symm
   have hPartitionEval : partitionValue W (pair2 D (shift2 (x ∘ Z) (lift2 E))) =
       partitionValue W (pair2 D (shift2 (shift2 (x ∘ Z) (lift2 E)) (lift2 D))) := by
     refine partitionElement_eq_of_refines (fun ω ω' e => ?_) fun ω ω' e =>

@@ -25,7 +25,7 @@ private theorem torus_coord_one {t : ℕ} {R : Type} [CommRing R] (ε : Option (
   rcases ε with _ | ⟨j, _ | _⟩ <;> simp [torusFactor]
 
 section Universal
-variable {T : ProjectiveGroupFunctor ρ} {t : ℕ} {E : TorusExtension T t} (hT : ∀ j, T.degreeBound30 j)
+variable {T : ProjectiveGroupFunctor ρ} {t : ℕ} {E : TorusExtension T t} (hT : ∀ j, T.IsChartIndex j)
   (σ : ∀ (b : Fin (r + 1)) (R : Type) [CommRing R] [Algebra k R], ChartPoint ρ b R → E.CoordinateFamily R)
   (hσ : ∀ (b : Fin (r + 1)) (R : Type) [CommRing R] [Algebra k R] (x : ChartPoint ρ b R),
     T.FieldInequalityAt (E.proj (σ b R x)) b x.1)
@@ -213,7 +213,7 @@ end Universal
 
 variable {T : ProjectiveGroupFunctor ρ} {t : ℕ} {E : TorusExtension T t}
 
-theorem exists_transition_data_of_sections (hT : ∀ j, T.degreeBound30 j) (hE : E.HasNaturalChartSections) : Nonempty E.ChartData := by
+theorem exists_transition_data_of_sections (hT : ∀ j, T.IsChartIndex j) (hE : E.HasNaturalChartSections) : Nonempty E.ChartData := by
   choose σ hσ hMapEq12 using hE
   choose n A hA using fun b c ε => exists_transition_polynomial hT σ hσ hMapEq12 b c ε
   obtain ⟨N₁, hN₁⟩ : ∃ N₁, ∀ b c ε, n b c ε ≤ N₁ :=

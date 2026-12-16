@@ -129,12 +129,12 @@ theorem exists_translates_missed_card_le [Nonempty I] {A : Finset I} (hA : 2 * #
     refine ⟨Fin.cons a g, ?_⟩
     rw [hnew]
     set n := #{i | a • i ∈ (if i ∈ C then Aᶜ else ∅ : Finset I)}
-    have hCardLower : 2 * n ≤ #C := by
+    have hMissedHalved : 2 * n ≤ #C := by
       refine Nat.le_of_mul_le_mul_left ?_ (Fintype.card_pos (α := I))
       rw [hsum] at ha
       nlinarith
     calc 2 ^ (R + 1) * n = 2 ^ R * (2 * n) := by ring
-      _ ≤ 2 ^ R * #C := Nat.mul_le_mul_left _ hCardLower
+      _ ≤ 2 ^ R * #C := Nat.mul_le_mul_left _ hMissedHalved
       _ ≤ _ := hg
 
 variable (G) in

@@ -1,6 +1,6 @@
 /- Reading edition
-Computes coset probabilities and subgroup index products to prove conditional independence
-of two homomorphic images when the conditioning kernel equals the join of their kernels.
+For uniform T in a finite abelian group A, computes coset probabilities and index
+products to prove condIndep (f ∘ T) (f' ∘ T) (e ∘ T) when e.ker = f.ker ⊔ f'.ker.
 -/
 
 module

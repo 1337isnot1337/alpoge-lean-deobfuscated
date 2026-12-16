@@ -39,7 +39,7 @@ theorem exists_algebraic_conjugator_of_diag : LatticeModel.ConjugacyFromAuxiliar
   obtain ⟨hkAddTwo, hLower, hWeightedLe⟩ := inv_mem_and_mul_inv_eq_one hRightData hAdjointPairs
   have hMap := mul_inv_pair (tensorPow_mul_neg (H := H) ν E.v) hLower
   have r' : ϱ⁻¹ = k⁻¹ * H.scale2 (-ν) E.v * g⁻¹.map E.ι := inv_eq_right_inv (r ▸ mul_inv_pair (map_mul_eq_one_of_mul_eq_one E.ι g2) hMap)
-  obtain ⟨t, t1, t2, k₀, hAdSumZero, hNextBound, z, hTraceBound, topGram, hRatioBound⟩ := o097893 E hMap (w := w) (by
+  obtain ⟨t, t1, t2, k₀, hAdSumZero, hNextBound, z, hTraceBound, topGram, hRatioBound⟩ := exists_torus_lift_decomposition E hMap (w := w) (by
     rwa [r', r, Matrix.map_mul, map_tau_map_iota, mul_assoc, mul_mul_cancel_left (map_mul_eq_one_of_mul_eq_one E.ι hgRel)] at hw) γ hν hAdjointPairs rfl m1 hRhoInvMul hSecondBound (fun i f => f.2) (by omega)
   replace hAdSumZero := G_mono inf_le_left hAdSumZero
   obtain ⟨hPredsDefinable, hScalarsFormula, hEvalAdNeg⟩ := inv_mem_and_mul_inv_eq_one hLeftData (mul_mem hAdSumZero s1)

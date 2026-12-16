@@ -9,7 +9,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.scaleParams.Setup2.MomentComparison
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly
 
 theorem inflated_moment_le_two_fifths {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ 1 / 400) : (1 + η) ^ 2 * (3 / 8 + 3 * η) ≤ 2 / 5 := by
   have e2 : η * η ≤ η / 400 := by nlinarith
@@ -45,7 +45,7 @@ theorem scaleMomentBounds_holds : AckermannAndIntervalFirstMomentBounds := by
   have hΛ : ∀ l ∈ W.Λ, 0 < l := fun l hl => by have := (hmem l hl).1; linarith
   have hX := CoordinateModels.FrameApproximation.second_window_moment_bounds hEtaPos hEtaLtQuarter hΛ
   have hk : ackermannBound2 W.t W.Λ = ∑ l ∈ geometricGrid (1 / 2) (etaOfScale W.t) (W.t ^ W.b),
-      PrimeCoordinates.lo (etaOfScale W.t) l ^ 2 * PrimeCoordinates.dyadicScale (etaOfScale W.t) := rfl
+      PrimeCoordinates.lo (etaOfScale W.t) l ^ 2 * PrimeCoordinates.windowLogWidth (etaOfScale W.t) := rfl
   have hLambdaEq : CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ = CoordinateModels.intervalFirstMomentSum (etaOfScale W.t)
       (geometricGrid (1 / 2) (etaOfScale W.t) (W.t ^ W.b)) := rfl
   rw [← hk] at hs

@@ -24,7 +24,7 @@ def CountingImpliesArcAtLevel (g M : ℕ) (c : ℝ) : Prop := ∀ (V : Set (Coor
     C * T ^ ε < S.card → ∃ p ∈ S, ∃ p' ∈ S, ∃ (τ : ℂ → CoordinateFamily g) (w : ℂ → TensorMatrix g ℂ),
       LocalModelGrowth τ ∧ IsHolomorphicAtIdentity (partitionEntropy w) ∧ τ 0 = p ∧ w 0 = (v p').map (Int.cast : ℤ → ℂ) ∧ HasTranscendenceDegreeAtMost 1 (partitionEntropy w) ∧
         ∀ t ∈ Metric.ball (0 : ℂ) 1, τ t ∈ V ∧ PreservesPeriodFlag (w t) (τ t)
-def CountingForFixedReductionConstant : Prop := ∀ g (c : ℝ), 0 < c → FrobeniusData fun M => CountingImpliesArcAtLevel g M c
+def CountingForFixedReductionConstant : Prop := ∀ g (c : ℝ), 0 < c → EventuallyOnPositiveMultiples fun M => CountingImpliesArcAtLevel g M c
 theorem counting_for_fixed_constant (h : CountingImpliesAnalyticArc) : CountingForFixedReductionConstant := fun g c hc =>
   let ⟨M₀, h₀, h₁⟩ := h g
   ⟨M₀, h₀, fun M a b V ε hV hε => h₁ M a b V c ε hV hc hε⟩
@@ -93,7 +93,7 @@ def FinitenessTransferToModularForms : Prop := ∀ g M 𝒯, GradingRep g M 𝒯
   F.hasSpecialClosure (siegelProof g) (thetaForms M) (IsSpecialSet (diagonal_equalizer_stable g M)) → OptFinite2 (thetaForms M) (diagonal_equalizer_stable g M) →
     FinitenessConditions (forms2 Γ) Γ ∧ OptFinite2 (forms2 Γ) Γ ∧ AtypFinite2 (forms2 Γ) Γ
 
-theorem FrobeniusData.conj2 {P Q : ℕ → Prop} (h : FrobeniusData P) (h' : FrobeniusData Q) : FrobeniusData fun M => P M ∧ Q M :=
+theorem EventuallyOnPositiveMultiples.conj2 {P Q : ℕ → Prop} (h : EventuallyOnPositiveMultiples P) (h' : EventuallyOnPositiveMultiples Q) : EventuallyOnPositiveMultiples fun M => P M ∧ Q M :=
   let ⟨a, ha, h₁⟩ := h
   let ⟨b, hb, h₂⟩ := h'
   ⟨a * b, Nat.mul_pos ha hb, fun M hM hd =>

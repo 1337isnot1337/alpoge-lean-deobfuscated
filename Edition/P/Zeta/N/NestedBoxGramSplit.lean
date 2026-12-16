@@ -63,7 +63,7 @@ theorem split {Q₂ Q smallModulus : ℕ} [NeZero Q₂] [NeZero Q] [NeZero small
   have ht : Invariant2 (fun o => (B' o, Z o)) (y₁.Y fun o => liftAdd (B' o) (Z o)) :=
     _root_.ZetaTheory.PrimePowerApproximation.IndependentSums.fixed_by_stabilizer_of_determined_by hBZDetByPair (y₁.fix _ hBZNondeg)
   have h0 : Invariant2 (fun o => (B' o, Z o)) (0 : w.A.M.F) := (stabilizer_fixed_closed_subcone _).1.zero
-  have n746359 : InFixedPolar (y.Y A) := polar_of_mean_zero_of_dimensionProduct w.A.prod (y.mean A hA)
+  have hYPolar : InFixedPolar (y.Y A) := polar_of_mean_zero_of_dimensionProduct w.A.prod (y.mean A hA)
   have hSelfBoxPolar : InFixedPolar (y.Y A ⊞₂ y.Y A) := polar_of_mean_zero_of_dimensionProduct w.A.prod (by rw [Filtration2.degree_box, y.mean A hA, add_zero])
   have hYMean : InFixedPolar (y.Y fun o => liftAdd (A o) (liftAdd (B' o) (Z o))) := polar_of_mean_zero_of_dimensionProduct w.A.prod (y.mean _ hA')
   have hNestedBoxPolar : InFixedPolar ((y.Y fun o => liftAdd (A o) (liftAdd (B' o) (Z o))) ⊞₂
@@ -72,8 +72,8 @@ theorem split {Q₂ Q smallModulus : ℕ} [NeZero Q₂] [NeZero Q] [NeZero small
   have hFixA := y.fix A hA
   have hFixFull := y.fix _ hA'
   refine ⟨?_, ?_, ?_, normFromZero_eq_of_nondegenerate y _ _ hA' hA⟩
-  · rw [(indep_product_formulas hI n746359 n746359 hSelfBoxPolar hFixA hFixA hs ht).2.1, inner_self]
-  · have := (indep_product_formulas hI n746359 n746359 hSelfBoxPolar hFixA hFixA hs h0).2.1
+  · rw [(indep_product_formulas hI hYPolar hYPolar hSelfBoxPolar hFixA hFixA hs ht).2.1, inner_self]
+  · have := (indep_product_formulas hI hYPolar hYPolar hSelfBoxPolar hFixA hFixA hs h0).2.1
     rwa [box_zero, inner_comm _ (0 : w.A.M.F), gram_zero_left4, add_zero, inner_self] at this
   · have := (indep_product_formulas hI' hYMean hYMean hNestedBoxPolar hFixFull hFixFull hs h0).2.1
     rwa [box_zero, inner_comm _ (0 : w.A.M.F), gram_zero_left4, add_zero, inner_self] at this

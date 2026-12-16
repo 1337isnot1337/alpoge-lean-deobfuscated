@@ -176,7 +176,7 @@ theorem relations_vanish_on_chart (hρ : Homogeneous2 ρ) {T : ProjectiveGroupFu
   rw [hz', aeval_smul_of_isHomogeneous5 he, ← aeval_aeval3,
     aeval_eq_of_sub_mem_span hEq79 (q := 0) (by rw [sub_zero]; exact F.aeval_relation_poly_mem_span hρ _), map_zero, mul_zero]
 
-theorem exists_point_of_chart_solution {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.degreeBound30 j) {R : Type} [CommRing R] [Algebra k R]
+theorem exists_point_of_chart_solution {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.IsChartIndex j) {R : Type} [CommRing R] [Algebra k R]
     {c : Fin (F.r₁ + 1)} {z : Fin (F.r₁ + 1) → R} (hc : z c = 1) (hz : ∀ i, aeval z (F.indexedChartEquation i) = 0) :
     ∃ P, F.FieldInequalityAt T P c z := by
   have hrel : ∀ i, aeval z (F.chartEquation i) = 0 := fun i => by

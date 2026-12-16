@@ -12,7 +12,7 @@ public import P.Auxiliary.T.TopWeightsAndBusemannConditions
 
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleChainCancellation
+namespace AuxiliaryTheory.GrowthScaleModels.ScaleChainCancellation
 
 variable {n : ℕ} (o : Fin n)
 
@@ -69,4 +69,4 @@ theorem prefix_sub_spike_quadratic_le (i : ℕ) : ∑ j : Fin n, ∑ j' : Fin n,
         simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
         nlinarith [mul_nonneg (sq_nonneg ((o : ℕ) : ℝ)) (sub_nonneg.2 h)]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleChainCancellation
+end AuxiliaryTheory.GrowthScaleModels.ScaleChainCancellation

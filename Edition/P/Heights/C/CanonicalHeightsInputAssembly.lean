@@ -122,14 +122,14 @@ structure ImportedInputs : Prop where
   neronSpec : ArithmeticCore.AbelianHeights2.Neron2.abelianBaseChangeExists
   dualSpec : ArithmeticCore.AbelianHeights2.Neron2.faltingsHeightLeFormBound
   semistableInput : ArithmeticCore.AbelianHeights2.Semistable2.ModelDegreeBoundCriterion
-  hThird4 : TorsionPoints2.AlgebraicExtensionZeroBound
+  hThird4 : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy
   sharedConsequence : TorsionPoints2.kernelBoundTransfer
   hJoint7 : TorsionPoints2.ReducedFormGeneratorBound
   relationConsequence : TorsionPoints2.MinimalSubspaceSpanBound
   base_input3 : TorsionPoints2.NumericalBounds
   commonSharedConsequence : TorsionPoints2.SiegelProjectionStatement
   heightCondition : CoordinateHeightImprovement
-  rescaledSupportFiber : CanonicalHeights2.P.TopFormTransfer.FrobeniusData
+  rescaledSupportFiber : CanonicalHeights2.P.TopFormTransfer.HasEffectiveThetaLevels
 
 theorem growth_function_properties : TowerGrowthBounds := CanonicalHeights2.P.slot_degree_growth_bounds
 theorem height_eq_log_height_div_degree : HeightNormalization := CanonicalHeights2.P.height_embedding_eq_log_height_div

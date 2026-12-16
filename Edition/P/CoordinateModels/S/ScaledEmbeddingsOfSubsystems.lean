@@ -1,7 +1,7 @@
 /- Reading edition
-Defines embeddings of a system into tuples lying in a fixed subspace with dimensions
-scaled by a constant, constructs one from the quotient by the zero subspace, and proves
-lift and dimension bounds.
+Defines ScaledEmbedding into a κ-tuple subspace A with c-scaled lifted relativeDimension and
+lifted A-invariant matrix endomorphisms. Constructs one for positive c by rescaling the
+quotient A/⊥, and proves lift preserves meets and top with relativeDimension bounds for 0 <= c.
 -/
 
 module
@@ -25,14 +25,14 @@ structure ScaledEmbedding (A : M.Sub κ) (c : ℝ) where
   rep_mem : ∀ y, rep y ∈ A.1
   lift : M.Sub Unit → N.Sub Unit
   mem_lift : ∀ S y, y ∈ (lift S).1 ↔ ∀ k, (fun _ : Unit => rep (y ()) k) ∈ S.1
-  dim_lift : ∀ S, size2 (lift S) = c * size2 (S.pow κ ⊓ A)
+  dim_lift : ∀ S, relativeDimension (lift S) = c * relativeDimension (S.pow κ ⊓ A)
   op : ∀ t : Matrix κ κ M.toSubmoduleModel.endomorphismAlgebra, A.mapEndMatrix t ≤ A →
       ∃ g : N.toSubmoduleModel.endomorphismAlgebra, ∀ y, rep (g.1 y) = endMatrixAction t (rep y)
 
 section Construction
 variable (A : M.Sub κ)
 
-abbrev subspaceSystem : FiniteRankModel.{0} K := M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A ⊥ bot_le (rel_ne_top _ _)
+abbrev subspaceSystem : FiniteRankModel.{0} K := M.toStrictMeasuredSystem.subquotientModel A ⊥ bot_le (rel_ne_top _ _)
 
 def subspaceRep : (subspaceSystem A).toSubmoduleModel.W →ₗ[K] (κ → M.toSubmoduleModel.W) :=
   ((⊥ : M.Sub κ).1.comap A.1.subtype).liftQ A.1.subtype fun _ hx => hx
@@ -45,7 +45,7 @@ theorem subspace_rep_injective : Function.Injective (subspaceRep A) := fun y y' 
   obtain ⟨x', rfl⟩ := exists_mk_eq A y'
   exact congrArg _ (Subtype.ext e)
 
-def subspaceLift (S : M.Sub Unit) : (subspaceSystem A).Sub Unit := StrictMeasuredSystem.upper_companion bot_le
+def subspaceLift (S : M.Sub Unit) : (subspaceSystem A).Sub Unit := StrictMeasuredSystem.projectToSubquotient bot_le
     (rel_ne_top _ _) ((S.pow κ).rowProductSubmodule Unit)
 
 theorem lift_subspace_lift_eq (S : M.Sub Unit) : StrictMeasuredSystem.lift (subspaceLift A S) =
@@ -64,10 +64,10 @@ theorem mem_subspace_lift_iff (S : M.Sub Unit) (y : Unit → (subspaceSystem A).
       (fun q : Unit × κ => x.1 q.2) ∈ (StrictMeasuredSystem.lift (subspaceLift A S)).1 := ⟨fun h => ⟨fun _ => x.2, h⟩, fun h => h.2⟩
   refine above.trans ?_
   rw [lift_subspace_lift_eq, Sub.mem_product_iff]
-  exact ⟨fun h => Sub.mem_step_iff_fixed.1 (h ()).1, fun h _ => ⟨Sub.mem_step_iff_fixed.2 h, x.2⟩⟩
+  exact ⟨fun h => Sub.mem_pow.1 (h ()).1, fun h _ => ⟨Sub.mem_pow.2 h, x.2⟩⟩
 
-theorem dim_subspace_lift (S : M.Sub Unit) : size2 (subspaceLift A S) = size2 (S.pow κ ⊓ A) := by
-  rw [StrictMeasuredSystem.dimension_eq_rel_lift_bot, lift_subspace_lift_eq, M.rel_replicate, size2]
+theorem dim_subspace_lift (S : M.Sub Unit) : relativeDimension (subspaceLift A S) = relativeDimension (S.pow κ ⊓ A) := by
+  rw [StrictMeasuredSystem.dimension_eq_rel_lift_bot, lift_subspace_lift_eq, M.rel_replicate, relativeDimension]
   simp
 
 theorem exists_op_of_invariant (t : Matrix κ κ M.toSubmoduleModel.endomorphismAlgebra) (ht : A.mapEndMatrix t ≤ A) :
@@ -102,20 +102,20 @@ theorem lift_top3 : Z.lift ⊤ = ⊤ := top_unique fun y _ => (Z.mem_lift ⊤ y)
 theorem endo_ext_of_rep {g g' : Z.N.toSubmoduleModel.endomorphismAlgebra} (h : ∀ y, Z.rep (g.1 y) = Z.rep (g'.1 y)) : g = g' :=
   Subtype.ext (LinearMap.ext fun y => Z.inj (h y))
 
-theorem dim_lift_le_measure_add (hc : 0 ≤ c) (S : M.Sub Unit) : size2 (Z.lift S) ≤ c * (Fintype.card κ * size2 S) := by
+theorem dim_lift_le_card_mul (hc : 0 ≤ c) (S : M.Sub Unit) : relativeDimension (Z.lift S) ≤ c * (Fintype.card κ * relativeDimension S) := by
   rw [Z.dim_lift, ← dim_pow]
   exact mul_le_mul_of_nonneg_left (dim_strictMono.monotone inf_le_left) hc
 
-theorem measure_le_dim_lift (hc : 0 ≤ c) {ι : Type} [Fintype ι] {f : ι → κ} (hf : Function.Injective f)
+theorem card_mul_le_dim_lift (hc : 0 ≤ c) {ι : Type} [Fintype ι] {f : ι → κ} (hf : Function.Injective f)
     (hA : ∀ x, (∀ k, k ∉ Set.range f → x k = 0) → x ∈ A.1) (S : M.Sub Unit) :
-    c * (Fintype.card ι * size2 S) ≤ size2 (Z.lift S) := by
+    c * (Fintype.card ι * relativeDimension S) ≤ relativeDimension (Z.lift S) := by
   have hPowLeMapInf : S.pow ι ≤ (S.pow κ ⊓ A).map (selectionMatrix K f) := fun x hx => by
-    refine Sub.mem_map_reindex.2 ⟨Function.extend f x 0, ⟨Sub.mem_step_iff_fixed.2 fun k => ?_, hA _ fun k hk => ?_⟩,
+    refine Sub.mem_map_reindex.2 ⟨Function.extend f x 0, ⟨Sub.mem_pow.2 fun k => ?_, hA _ fun k hk => ?_⟩,
       Function.extend_comp hf x 0⟩
     · by_cases hk : ∃ i, f i = k
       · obtain ⟨i, rfl⟩ := hk
         rw [hf.extend_apply]
-        exact Sub.mem_step_iff_fixed.1 hx i
+        exact Sub.mem_pow.1 hx i
       · rw [Function.extend_apply' _ _ _ hk]
         exact S.1.zero_mem
     · exact Function.extend_apply' _ _ _ hk

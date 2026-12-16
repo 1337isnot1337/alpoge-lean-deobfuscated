@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs dimension theories over extended scalars and proves dimension-preserving
-equivalences for suitable localizations and quotients, including rational and modular
-extensions of integer theories.
+Builds extendScalars2 when S-scalars have HasAdmissibleGraph, proving ScalarExtensionEquiv
+for fraction extensions, localizations with comap2 q ⊥ = ⊥ on denominators, and quotients
+with map q ⊤ = ⊥ when q divides the kernel, giving ℚ and ZMod n from ℤ.
 -/
 
 module
@@ -26,10 +26,10 @@ variable (M : FiniteRankModel.{u} R) [Module S M.W] [IsScalarTower R S M.W] [SMu
 private def scalarEndomorphism (s : S) : M.toSubmoduleModel.endomorphismAlgebra := ⟨DistribSMul.toLinearMap R M.W s, h s⟩
 omit [Algebra R S] [IsScalarTower R S M.W] in
 private theorem scalarEndomorphism_matrix_action {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι S) (x : ι → M.W) :
-    SubmoduleModel.endMatrixAction (t.map (scalarEndomorphism M h)) x = act2 M.W t x := funext fun k =>
+    SubmoduleModel.endMatrixAction (t.map (scalarEndomorphism M h)) x = matrixAction M.W t x := funext fun k =>
         SubmoduleModel.endMatrixAction_apply _ x k
 private theorem restrictScalars_map {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι S) (A : Submodule S (ι → M.W)) :
-    (A.map (act2 M.W t)).restrictScalars R = (A.restrictScalars R).map (SubmoduleModel.endMatrixAction (t.map
+    (A.map (matrixAction M.W t)).restrictScalars R = (A.restrictScalars R).map (SubmoduleModel.endMatrixAction (t.map
         (scalarEndomorphism M h))) :=
   Submodule.ext fun y => by
     simp only [Submodule.restrictScalars_mem, Submodule.mem_map, scalarEndomorphism_matrix_action]
@@ -37,7 +37,7 @@ omit [SMulCommClass S R M.W] in
 private theorem restrictScalars_sup2 {ι : Type} (A B : Submodule S (ι → M.W)) :
     (A ⊔ B).restrictScalars R = A.restrictScalars R ⊔ B.restrictScalars R := Submodule.restrictScalars_sup R A B
 private theorem restrictScalars_comap {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι S) (B : Submodule S (κ → M.W)) :
-    (B.comap (act2 M.W t)).restrictScalars R = (B.restrictScalars R).comap (SubmoduleModel.endMatrixAction
+    (B.comap (matrixAction M.W t)).restrictScalars R = (B.restrictScalars R).comap (SubmoduleModel.endMatrixAction
         (t.map (scalarEndomorphism M h))) :=
   Submodule.ext fun y => by
     simp only [Submodule.restrictScalars_mem, Submodule.mem_comap, scalarEndomorphism_matrix_action]
@@ -51,17 +51,17 @@ theorem extended_isSubmoduleSystem : IsSubmoduleSystem S M.W fun ι => {A | A.re
   map_mem t A hA := by
     rw [Set.mem_ofPred_eq, restrictScalars_map M h]
     exact SubmoduleModel.map_endMatrixAction_mem _ ⟨_, hA⟩
-  closedUnderReindexing t B hB := by
+  comap_mem t B hB := by
     rw [Set.mem_ofPred_eq, restrictScalars_comap M h]
     exact SubmoduleModel.comap_endMatrixAction_mem _ ⟨_, hB⟩
-def extendedSubmoduleSystem : SubmoduleModel.{u} S := SubmoduleModel.of_dist_le2 M.W (fun ι =>
+def extendedSubmoduleSystem : SubmoduleModel.{u} S := SubmoduleModel.ofAxioms M.W (fun ι =>
     {A | A.restrictScalars R ∈ M.D ι}) (extended_isSubmoduleSystem M h)
 def restrictSubmodule {ι : Type} (A : (extendedSubmoduleSystem M h).Sub ι) : M.Sub ι :=
   ⟨Submodule.restrictScalars R (show Submodule S (ι → M.W) from A.1), A.2⟩
 theorem extended_isMeasuredSystem : IsMeasuredSystem (extendedSubmoduleSystem M h) fun A B =>
     M.rel (restrictSubmodule M h A) (restrictSubmodule M h B) where
   rel_eq_zero_of_le hAB := M.rel_eq_zero_of_le hAB
-  rel_refl A B := M.rel_refl (restrictSubmodule M h A) (restrictSubmodule M h B)
+  rel_inf_right A B := M.rel_inf_right (restrictSubmodule M h A) (restrictSubmodule M h B)
   rel_add hCB hBA := M.rel_add hCB hBA
   rel_map t A B := by
     have e : restrictSubmodule M h (A.map t ⊔ B) = (restrictSubmodule M h A).mapEndMatrix (t.map
@@ -81,7 +81,7 @@ private theorem stable_of_rel_tendsto_zero {ι : Type} [Fintype ι] (f : M.toSub
   rw [add_comm, ← M.toMeasuredSystem.rel_sup_left (B.mapEnd f), M.toMeasuredSystem.rel_sup_map_end_eq_comap]
   exact add_le_add le_rfl (M.toMeasuredSystem.rel_anti_right B ((SubmoduleModel.Sub.gc_mapEnd_comapEnd f).le_u (hA n)))
 theorem extended_isStrictCompleteFinite :
-    IsStrictCompleteFinite (MeasuredSystem.of_dist_le2 (extendedSubmoduleSystem M h) (fun A B =>
+    IsStrictCompleteFinite (MeasuredSystem.ofIsMeasuredSystem (extendedSubmoduleSystem M h) (fun A B =>
         M.rel (restrictSubmodule M h A) (restrictSubmodule M h B)) (extended_isMeasuredSystem M h)) where
   strict e := M.strict e
   complete := MeasuredSystem.complete_of_cauchy_converges fun ι _ A hA => by
@@ -90,14 +90,14 @@ theorem extended_isStrictCompleteFinite :
     rintro _ ⟨y, hy, rfl⟩
     exact (A n).1.smul_mem s hy
   fin := M.fin
-def extendScalars2 : FiniteRankModel.{u} S := FiniteRankModel.of_dist_le2 (MeasuredSystem.of_dist_le2
+def extendScalars2 : FiniteRankModel.{u} S := FiniteRankModel.ofIsStrictCompleteFinite (MeasuredSystem.ofIsMeasuredSystem
     (extendedSubmoduleSystem M h) (fun A B => M.rel (restrictSubmodule M h A) (restrictSubmodule M h B))
   (extended_isMeasuredSystem M h)) (extended_isStrictCompleteFinite M h)
 end Over
 
 structure ScalarExtensionEquiv (M : FiniteRankModel.{u} R) (N : FiniteRankModel.{u} S) where
   app : ∀ (ι : Type) [Fintype ι], M.Sub ι ≃o N.Sub ι
-  hDimPreserved : ∀ ι [Fintype ι] A, size2 (app ι A) = size2 A
+  hDimPreserved : ∀ ι [Fintype ι] A, relativeDimension (app ι A) = relativeDimension A
   mapComm : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι R) A,
     app κ (A.map t) = (app ι A).map (t.map (algebraMap R S))
   comapComm : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι R) B,
@@ -114,19 +114,19 @@ private theorem scalar_map_admissible_of_fraction : M.toSubmoduleModel.HasAdmiss
   refine ⟨_, (SubmoduleModel.Sub.comap2 (Matrix.of fun _ : Unit => Sum.elim (fun _ : Unit => -r) fun _ : Unit => q)
     (⊥ : M.Sub Unit)).2, fun x => ?_⟩
   rw [SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_bot2, DistribSMul.toLinearMap_apply, eq_smul_iff_clear_denominator hq e]
-  simp [funext_iff, arithmeticAction_apply, neg_add_eq_zero, @eq_comm _ (r • _)]
+  simp [funext_iff, matrixAction_apply, neg_add_eq_zero, @eq_comm _ (r • _)]
 private theorem smul_mem_of_fraction {ι : Type} [Fintype ι] (A : M.Sub ι) {x} (hx : x ∈ A.1) : s • x ∈ A.1 := by
   classical
   have ker : SubmoduleModel.Sub.comap2 (M := M.toSubmoduleModel) (q • (1 : Matrix ι ι R)) ⊥ = ⊥ := bot_unique fun y hy => by
     have := SubmoduleModel.Sub.mem_bot2.1 (SubmoduleModel.Sub.mem_comap2.1 hy)
-    rw [arithmeticAction_smul_apply, arithmeticAction_one_apply, ← algebraMap_smul S q, ← smul_zero (algebraMap R S q),
+    rw [matrixAction_smul_apply, matrixAction_one_apply, ← algebraMap_smul S q, ← smul_zero (algebraMap R S q),
         hq.smul_left_cancel] at this
     exact SubmoduleModel.Sub.mem_bot2.2 this
-  have jet_block_map_eq_top : A.map (q • (1 : Matrix ι ι R)) = A :=
+  have hMapQEq : A.map (q • (1 : Matrix ι ι R)) = A :=
     eq_of_le_of_dim_le ((SubmoduleModel.Sub.map_smul_matrix_le q 1 A).trans (SubmoduleModel.Sub.map_one2 A).le)
         (dim_map_of_comap_bot ker A).ge
-  obtain ⟨a, ha, hEq⟩ := SubmoduleModel.Sub.mem_map2.1 (jet_block_map_eq_top.ge (A.1.smul_mem r hx))
-  rw [arithmeticAction_smul_apply, arithmeticAction_one_apply, ← eq_smul_iff_clear_denominator hq e] at hEq
+  obtain ⟨a, ha, hEq⟩ := SubmoduleModel.Sub.mem_map2.1 (hMapQEq.ge (A.1.smul_mem r hx))
+  rw [matrixAction_smul_apply, matrixAction_one_apply, ← eq_smul_iff_clear_denominator hq e] at hEq
   exact hEq ▸ ha
 end Fractions
 private theorem exists_scalarExtension_of_fractions (M : FiniteRankModel.{u} R) [Module S M.W] [IsScalarTower R S M.W]
@@ -136,7 +136,7 @@ private theorem exists_scalarExtension_of_fractions (M : FiniteRankModel.{u} R) 
   have h : ∀ s : S, M.toSubmoduleModel.HasAdmissibleGraph (DistribSMul.toLinearMap R M.W s) := fun s =>
       scalar_map_admissible_of_fraction M (hq s) (e s)
   have hMatrixAction : ∀ {ι κ : Type} [Fintype ι] (t : Matrix κ ι R) (x : ι → M.W),
-      act2 M.W (t.map (algebraMap R S)) x = act2 M.W t x := fun t x => funext fun k => by simp [arithmeticAction_apply]
+      matrixAction M.W (t.map (algebraMap R S)) x = matrixAction M.W t x := fun t x => funext fun k => by simp [matrixAction_apply]
   refine ⟨extendScalars2 M h, ⟨⟨fun ι _ =>
     { toFun A := ofScalarStable M h A fun s _ => smul_mem_of_fraction M (hq s) (e s) A
       invFun := restrictSubmodule M h
@@ -149,16 +149,16 @@ private theorem exists_scalarExtension_of_fractions (M : FiniteRankModel.{u} R) 
 private theorem exists_scalarExtension_localization (M : FiniteRankModel.{u} R) (P : Submonoid R) [IsLocalization P S]
     (h : ∀ q ∈ P, SubmoduleModel.Sub.comap2 (Matrix.of fun _ _ : Unit => q) (⊥ : M.Sub Unit) = ⊥) :
     ∃ N : FiniteRankModel.{u} S, Nonempty (ScalarExtensionEquiv M N) := by
-  have hAct2 : ∀ (q : R) (x : Unit → M.W), act2 M.W (Matrix.of fun _ _ : Unit => q) x = fun _ => q • x () :=
-    fun q x => funext fun _ => by simp [arithmeticAction_apply]
+  have hAct2 : ∀ (q : R) (x : Unit → M.W), matrixAction M.W (Matrix.of fun _ _ : Unit => q) x = fun _ => q • x () :=
+    fun q x => funext fun _ => by simp [matrixAction_apply]
   have unit : ∀ q : P, IsUnit (algebraMap R (Module.End R M.W) q) := fun q => by
     refine (Module.End.isUnit_iff _).2 ⟨(injective_iff_map_eq_zero _).2 fun w hw => ?_, fun w => ?_⟩
     · refine congrFun (SubmoduleModel.Sub.mem_bot2.1 ((h q q.2).le (SubmoduleModel.Sub.mem_comap2.2 (SubmoduleModel.Sub.mem_bot2.2 ?_) :
         (fun _ : Unit => w) ∈ _))) ()
       rw [hAct2]
       exact funext fun _ => hw
-    · have jet_block_map_eq_top := eq_of_le_of_dim_le le_top (dim_map_of_comap_bot (h q q.2) ⊤).ge
-      obtain ⟨x, -, ex⟩ := SubmoduleModel.Sub.mem_map2.1 (jet_block_map_eq_top.ge (SubmoduleModel.Sub.mem_top2 fun _ => w))
+    · have hMapQTop := eq_of_le_of_dim_le le_top (dim_map_of_comap_bot (h q q.2) ⊤).ge
+      obtain ⟨x, -, ex⟩ := SubmoduleModel.Sub.mem_map2.1 (hMapQTop.ge (SubmoduleModel.Sub.mem_top2 fun _ => w))
       rw [hAct2] at ex
       exact ⟨x (), congrFun ex ()⟩
   have : IsLocalizedModule P (LinearMap.id : M.W →ₗ[R] M.W) :=
@@ -173,7 +173,7 @@ private theorem exists_scalarExtension_quotient (M : FiniteRankModel.{u} R) (q :
     (h : SubmoduleModel.Sub.map (Matrix.of fun _ _ : Unit => q) (⊤ : M.Sub Unit) = ⊥) :
     ∃ N : FiniteRankModel.{u} S, Nonempty (ScalarExtensionEquiv M N) := by
   have kill : ∀ w : M.W, q • w = 0 := fun w => by
-    simpa [arithmeticAction_apply] using congrFun (SubmoduleModel.Sub.mem_bot2.1 (h.le ⟨fun _ => w, trivial, rfl⟩)) ()
+    simpa [matrixAction_apply] using congrFun (SubmoduleModel.Sub.mem_bot2.1 (h.le ⟨fun _ => w, trivial, rfl⟩)) ()
   have ker : RingHom.ker (algebraMap R S) ≤ RingHom.ker (algebraMap R (Module.End R M.W)) := fun r hr => by
     obtain ⟨c, rfl⟩ := hk r hr
     exact LinearMap.ext fun w => (mul_smul q c w).trans (kill _)

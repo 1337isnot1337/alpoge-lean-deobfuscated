@@ -226,7 +226,7 @@ theorem specialised_coordinate_height_bound {G : ℕ → ℕ} (hGrowth9 : Good G
     · show Fintype.card (Fin (Fintype.card (Option ((Fin p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1)))) + 1)) ≤ g₃
       rw [Fintype.card_fin]
       exact (by omega : Fintype.card (Option ((Fin p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1)))) + 1 ≤ m₁).trans hMOneLeGThree
-  obtain ⟨h₁, hb₁, hFamilyBound10, hPSpec⟩ := hPBound E g₃ (Fin (P.M + 1)) P.x 𝒢 hGradedX P.auxProof hFew
+  obtain ⟨h₁, hb₁, hFamilyBound10, hPSpec⟩ := hPBound E g₃ (Fin (P.M + 1)) P.x 𝒢 hGradedX P.coordinatesGenerateField hFew
   obtain ⟨testPoly, hQb, hQNotExc, hQIndep⟩ := exists_exceptional_test_polynomial hGrowth9 (G g') (Fin T₀.card)
   set h' : MvPolynomial (Fin (P.M + 1)) ℤ :=
     h₁ * (if q = 0 then 1 else pp 0) * rename (τ := Fin (P.M + 1)) (pairCoordIndex T₀) testPoly

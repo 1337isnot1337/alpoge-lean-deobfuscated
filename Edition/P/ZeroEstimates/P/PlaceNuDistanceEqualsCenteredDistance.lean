@@ -17,8 +17,8 @@ open scoped NNReal
 namespace ZeroEstimates
 open AuxiliaryTheory MetricCone PrimeCoordinates
 
-theorem dist_nu_eq_dist_centered {A : ArithmeticModel} (h : FiltrationPreservesJoins A) (ℓ : Nat.Primes) {x x' : PartitionPath CoordSlot} (hx : x.IsAdapted2)
-    (hx' : x'.IsAdapted2) : dist ((A.pl ℓ).nu2 (A.F x)) ((A.pl ℓ).nu2 (A.F x')) = dist (A.F x).center2 (A.F x').center2 := by
+theorem dist_nu_eq_dist_centered {A : ArithmeticModel} (h : FiltrationPreservesJoins A) (ℓ : Nat.Primes) {x x' : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted)
+    (hx' : x'.IsFinitelyAdapted) : dist ((A.pl ℓ).nu2 (A.F x)) ((A.pl ℓ).nu2 (A.F x')) = dist (A.F x).center2 (A.F x').center2 := by
   have hex : ∀ {a b : A.M.F}, CenteredFiltrations.TakesBasicValues A a → CenteredFiltrations.TakesBasicValues A b → ∀ c c',
       (A.pl ℓ).placeImage (a.step c ⊔ b.step c') = (A.pl ℓ).placeImage (a.step c) ⊔ (A.pl ℓ).placeImage (b.step c') := by
     intro a b ha hb c c'

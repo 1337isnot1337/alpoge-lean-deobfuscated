@@ -1,7 +1,7 @@
 /- Reading edition
-Introduces lifts of filtrations through an auxiliary lattice with evaluation maps and a
-degree, then defines a penalized energy, its correlation form, strict minimizers and a
-bounded fiber condition on sample points.
+Defines bounded and discrete-step filtrations and a lattice with evaluations, a
+lower semicontinuous degree and local lifts. Introduces penalized energy and
+correlation, minimizers with a quadratic energy gap, and bounded fibers.
 -/
 
 module
@@ -33,12 +33,12 @@ structure EvaluationTransfer (M : FiniteRankModel.{0} K) (hM : M.mass2 = 1) wher
   constantLift : BoundedLatticeHom (M.Sub Unit) S
   evalConstantLift : ∀ s U, ev s (constantLift U) = U
   dg : S → ℝ≥0∞
-  energy_basic_eq_zero : ∀ U, dg (constantLift U) = 0
-  energy_le_of_tendsto : ∀ (x : ℕ → S) (y : S) (c : ℝ≥0∞), Tendsto (fun i => ValuedLattice.dist2 (x i) y) atTop (𝓝 0) →
+  dg_constantLift_eq_zero : ∀ U, dg (constantLift U) = 0
+  dg_le_of_tendsto : ∀ (x : ℕ → S) (y : S) (c : ℝ≥0∞), Tendsto (fun i => ValuedLattice.dist2 (x i) y) atTop (𝓝 0) →
     (∀ i, dg (x i) ≤ c) → dg y ≤ c
   drop : ∀ (x y : S) (T : Finset K),
     dg (x ⊔ y) + dg (x ⊓ y) + ∑ s ∈ T, ENNReal.ofReal (val (ev s x ⊓ ev s y) - val (x ⊓ y)) ≤ dg x + dg y
-  push : ∀ φ : M.toSubmoduleModel.Hom M.toSubmoduleModel, (∀ (ι : Type) [Fintype ι] (A : M.Sub ι), FiniteRankModel.size2 (M := M) (φ.app ι A) = FiniteRankModel.size2 A) →
+  push : ∀ φ : M.toSubmoduleModel.Hom M.toSubmoduleModel, (∀ (ι : Type) [Fintype ι] (A : M.Sub ι), FiniteRankModel.relativeDimension (M := M) (φ.app ι A) = FiniteRankModel.relativeDimension A) →
     ∃ ψ : BoundedLatticeHom S S, (∀ x, val (ψ x) = val x) ∧ (∀ s x, ev s (ψ x) = φ.app Unit (ev s x)) ∧
       ∀ x, dg (ψ x) ≤ dg x
   hn : ∀ {k : ℕ} (D : LocalModels.Data2 M k), ∃ h : Filtration2 S,
@@ -61,7 +61,7 @@ def penalizedEnergy (ν : ι → K) (ϑ : ℝ) (z : ι → M.F) (ξ : Filtration
   (𝔼 i, dist (z i) (L.evalAt (ν i) ξ) ^ 2) / 2 + ϑ * (L.totalDegree2 ξ).toReal
 def penalizedCorrelation (ν : ι → K) (ϑ : ℝ) (z : ι → M.F) (ξ : Filtration2 L.S) : ℝ :=
   (𝔼 i, pairing2 (z i) (L.evalAt (ν i) ξ)) - ϑ * (L.totalDegree2 ξ).toReal
-def IsStrictMinimizer (ν : ι → K) (ϑ : ℝ) (z : ι → M.F) (ξ : Filtration2 L.S) : Prop :=
+def IsQuadraticGrowthMinimizer (ν : ι → K) (ϑ : ℝ) (z : ι → M.F) (ξ : Filtration2 L.S) : Prop :=
   L.totalDegree2 ξ ≠ ∞ ∧ ∀ ζ, L.totalDegree2 ζ ≠ ∞ → L.penalizedEnergy ν ϑ z ξ + dist ζ ξ ^ 2 / 2 ≤ L.penalizedEnergy ν ϑ z ζ
 end EvaluationTransfer
 

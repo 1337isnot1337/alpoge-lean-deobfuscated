@@ -1,6 +1,6 @@
 /- Reading edition
-Combines support and weighted filtration estimates to control polynomial evaluation under
-Witt matrix actions and chart substitutions.
+Over fields of characteristic p, Witt matrix actions preserve support truncation and weighted
+degree bounds. Chart substitution gives both upper degree bounds and lower bounds on slot weights.
 -/
 
 module
@@ -33,9 +33,9 @@ theorem algebraMap_mem_truncatedSupport (m : ℕ) (c : k) : algebraMap k (MvPoly
     (truncatedSupportFiltration k n m).F 0 :=
   (supported k _).algebraMap_mem c
 
-theorem X_mem_truncatedSupport {m : ℕ} {v : V n} (hWitness : v.2 ≤ m) (x : ℤ) :
+theorem X_mem_truncatedSupport {m : ℕ} {v : V n} (hvLeM : v.2 ≤ m) (x : ℤ) :
     (X v : MvPolynomial (V n) k) ∈ (truncatedSupportFiltration k n m).F x :=
-  mem_truncatedSupportFiltration_iff.2 (X_mem_supported.2 hWitness)
+  mem_truncatedSupportFiltration_iff.2 (X_mem_supported.2 hvLeM)
 
 theorem coeffFactor_support_bound (m : ℕ) (i : Fin n) :
     HasWittDegreeBound (truncatedSupportFiltration k n m) 0 m (oneUnitWitt p fun j => (X (i, j) : MvPolynomial (V n) k)) := by
@@ -73,8 +73,8 @@ theorem arithmeticAction_eval_supported {m : ℕ} {z : Fin n → WittVector p (M
   have : ev k (act2 B z) P ∈ (truncatedSupportFiltration k n m).F 0 := by
     refine Filtration2.aeval_mem_of_weight_le (truncatedSupportFiltration k n m) (truncatedSupportFiltration_mono m)
         (algebraMap_mem_truncatedSupport m) (fun _ => 0) _ 0 P ?_ ?_
-    · intro v hWitness
-      have hIndexLeM : v.2 ≤ m := (mem_supported.1 hP) hWitness
+    · intro v hvVars
+      have hIndexLeM : v.2 ≤ m := (mem_supported.1 hP) hvVars
       exact mem_truncatedSupportFiltration_iff.2 (mem_truncatedSupportFiltration_iff.1 (hact v.1 v.2 hIndexLeM))
     · intro a _; simp [Finsupp.weight_apply]
   exact mem_truncatedSupportFiltration_iff.1 this
@@ -97,7 +97,7 @@ variable {s : ℕ}
 theorem arithmeticAction_eval_mem_filtration (Φ : Filtration2 (MvPolynomial (V n) k)) (hm : Monotone Φ.F)
     (hk : ∀ c : k, algebraMap k (MvPolynomial (V n) k) c ∈ Φ.F 0)
     (B : Matrix (Fin n) (Fin n) (WittVector p k)) (z : Fin n → WittVector p (MvPolynomial (V n) k))
-    (hz : ∀ i m, WittFilteredShifted Φ 1 m (z i)) {P : MvPolynomial (V n) k} (hP : WeightedDegeneration (linearSlotWeight p) s P) :
+    (hz : ∀ i m, WittFilteredShifted Φ 1 m (z i)) {P : MvPolynomial (V n) k} (hP : WeightedDegreeAtMost (linearSlotWeight p) s P) :
     ev k (act2 B z) P ∈ Φ.F s := by
   refine Filtration2.aeval_mem_of_weight_le Φ hm hk (fun v => (linearSlotWeight p v : ℤ)) _ s P ?_ ?_
   · intro v _
@@ -142,16 +142,16 @@ theorem chart_shifted_weight_bound (m : ℕ) (e : Fin n → ℕ) (i0 i : Fin n) 
   have := WittFilteredShifted.mul hm (WittFilteredShifted.mul hm h1 h2) h3
   simpa [chart2] using this
 
-theorem coeffFactor_neg_slot_weight_bound (m : ℕ) (i one_le_I_two : Fin n) :
+theorem coeffFactor_neg_slot_weight_bound (m : ℕ) (i i2 : Fin n) :
     HasWittDegreeBound (weightFiltration2 k fun v : V n => -(w0 i v : ℤ)) 0 m
-      (oneUnitWitt p fun j => (X (one_le_I_two, j) : MvPolynomial (V n) k)) := by
+      (oneUnitWitt p fun j => (X (i2, j) : MvPolynomial (V n) k)) := by
   intro j _
   by_cases h : j = 0
   · subst h
     simp only [oneUnitWitt, WittVector.coeff_mk, if_true]
     simpa using (weightFiltration2 k fun v : V n => -(w0 i v : ℤ)).one
   · simp only [oneUnitWitt, WittVector.coeff_mk, h, if_false]
-    convert X_mem_weightFiltration (R := k) (fun v : V n => -(w0 i v : ℤ)) (one_le_I_two, j) using 2
+    convert X_mem_weightFiltration (R := k) (fun v : V n => -(w0 i v : ℤ)) (i2, j) using 2
     simp [w0, h]
 
 theorem chart_neg_slot_weight_bound (m : ℕ) (e : Fin n → ℕ) (i0 i i' : Fin n) :
@@ -175,7 +175,7 @@ end WittChartBounds
 
 open WittChartBounds in
 theorem arithmeticAction_weighted_degree_le (B : Matrix (Fin n) (Fin n) (WittVector p k)) {P : MvPolynomial (V n) k} {s : ℕ}
-    (hP : WeightedDegeneration (linearSlotWeight p) s P) : WeightedDegeneration (linearSlotWeight p) s (ev k
+    (hP : WeightedDegreeAtMost (linearSlotWeight p) s P) : WeightedDegreeAtMost (linearSlotWeight p) s (ev k
         (act2 B (wittVariables p k)) P) := by
   have hz : ∀ i m, WittFilteredShifted (weightFiltration2 k fun v : V n => (linearSlotWeight p v : ℤ)) 1 m (wittVariables p k i) := by
     intro i m j _
@@ -187,8 +187,8 @@ theorem arithmeticAction_weighted_degree_le (B : Matrix (Fin n) (Fin n) (WittVec
 
 open WittChartBounds in
 theorem chart_eval_weighted_degree_le (B : Matrix (Fin n) (Fin n) (WittVector p k)) (e : Fin n → ℕ) (i0 : Fin n)
-    {P : MvPolynomial (V n) k} {s : ℕ} (hP : WeightedDegeneration (linearSlotWeight p) s P) :
-    WeightedDegeneration (tailSlotWeight p) s (ev k (act2 B (chart2 p e i0 (X : V n → MvPolynomial (V n) k))) P) :=
+    {P : MvPolynomial (V n) k} {s : ℕ} (hP : WeightedDegreeAtMost (linearSlotWeight p) s P) :
+    WeightedDegreeAtMost (tailSlotWeight p) s (ev k (act2 B (chart2 p e i0 (X : V n → MvPolynomial (V n) k))) P) :=
   mem_weightFiltration_iff_degree.1 (arithmeticAction_eval_mem_filtration _ (weightFiltration_monotone _)
       (algebraMap_mem_weight_filtration_zero _) B _
     (fun i m => chart_shifted_weight_bound m e i0 i) hP)

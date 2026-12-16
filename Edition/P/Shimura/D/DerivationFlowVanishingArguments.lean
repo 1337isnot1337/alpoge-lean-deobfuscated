@@ -134,8 +134,8 @@ theorem hDistSwap (𝔞 : OptimalSubvarietyInputs) (sz : ThetaHeightBound4) (u1 
   have h0 := 𝔞.h0
   have good := 𝔞.b.frobBase
   have hBaseProp := 𝔞.b.hMLeB2
-  refine MixedShimura2.FrobeniusData.mono (MixedShimura2.FrobeniusData.conj2 (MixedShimura2.FrobeniusData.conj2 (sz g) (tan g)) (MixedShimura2.FrobeniusData.conj2 (MixedShimura2.FrobeniusData.conj2 (hSpecialInput g) (good g))
-    (show FrobeniusData fun M => 4 ∣ M from ⟨4, by norm_num, fun _ _ h => h⟩))) ?_
+  refine MixedShimura2.EventuallyOnPositiveMultiples.mono (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (sz g) (tan g)) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (hSpecialInput g) (good g))
+    (show EventuallyOnPositiveMultiples fun M => 4 ∣ M from ⟨4, by norm_num, fun _ _ h => h⟩))) ?_
   rintro M hM ⟨⟨⟨hSize, sz⟩, tan⟩, ⟨hSpecialInput, c, 𝒯, hg⟩, h4⟩ r 𝔲 D ι _ 𝒢 h𝒢
   suffices H : ∀ θ, ∃ C : ℝ, ∀ a (p : isChartPlace D ⊥ (vanishingLocus D 𝒢 a) θ) (α : ι → p.k), (∀ i, (α i : ℂ) = a i) →
       ht p.y ≤ C * (logRootDiscriminant2 p.k + p.t + Module.finrank ℚ p.k + ht α) by

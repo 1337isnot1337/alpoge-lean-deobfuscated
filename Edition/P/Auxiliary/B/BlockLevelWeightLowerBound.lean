@@ -15,7 +15,7 @@ import P.Auxiliary.F.FloorWeightRoundingAndParameterChoice
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 namespace HeightEstimateModel
 variable {R : GrowthScale} {a b c : ℕ → ℕ} (W : HeightEstimateModel R a b c) {σ : Type} [Fintype σ]
@@ -46,4 +46,4 @@ theorem block_gram_le_height {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw 
   nlinarith [hg x, mul_le_mul_of_nonneg_right hb hx]
 
 end HeightEstimateModel
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

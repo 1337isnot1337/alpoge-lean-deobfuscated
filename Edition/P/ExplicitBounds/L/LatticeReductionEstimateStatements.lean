@@ -23,11 +23,11 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace ArithBounds.LatticeReductionBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
-open AuxiliaryTheory.EffectiveMixedShimuraModelForm.FinitePlace2 (supportFunction)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.CoordinateModels MetricCone ValuedLattice
+open AuxiliaryTheory.GrowthScaleModels.AdmissibleModelData (primeFactorFinset)
 
 def shiftedRelation (A : ArithmeticModel) (m : ℕ) (φ : ℝ) (U U' : A.M.Sub Unit) : ℝ :=
-  ∑ ℓ ∈ supportFunction m, Real.log ℓ * LocalRelations.localShiftedRel ℓ (φ * m.factorization ℓ) U U'
+  ∑ ℓ ∈ primeFactorFinset m, Real.log ℓ * LocalRelations.localShiftedRel ℓ (φ * m.factorization ℓ) U U'
 
 def totalJoinDefect (A : ArithmeticModel) (U U' : A.M.Sub Unit) : ℝ :=
   ∑' ℓ : Nat.Primes, Real.log ℓ * A.localJoinDefect ℓ U U'
@@ -51,8 +51,8 @@ def ShiftedRelationRange : Prop := ∀ (A : ArithmeticModel) (m : ℕ) (φ : ℝ
   0 ≤ shiftedRelation A m φ U U' ∧ shiftedRelation A m φ U U' ≤ Real.log m * φ * rel U U'
 
 def ShiftedRelationTriangle : Prop :=
-  ∀ (A : ArithmeticModel) (m : ℕ) (φ : ℝ) (U U' targetSteps : A.M.Sub Unit), 0 ≤ φ →
-    shiftedRelation A m φ U targetSteps ≤ shiftedRelation A m φ U U' + shiftedRelation A m φ U' targetSteps
+  ∀ (A : ArithmeticModel) (m : ℕ) (φ : ℝ) (U U' thirdSubobject : A.M.Sub Unit), 0 ≤ φ →
+    shiftedRelation A m φ U thirdSubobject ≤ shiftedRelation A m φ U U' + shiftedRelation A m φ U' thirdSubobject
 
 def JoinDefectDegreeBounds : Prop :=
   ∀ (A : ArithmeticModel) (d : DegreeTheory A) (U U' : A.M.Sub Unit), A.Generated U → A.Generated U' →
@@ -105,18 +105,18 @@ def GaussianTailLipschitz : Prop := ∀ (d b b' : ℝ), 0 < d →
   |scaledGaussianTail d b - scaledGaussianTail d b'| ≤ |b - b'| / (d * Real.sqrt (2 * Real.pi))
 
 def GaussianStepValue : Prop := ∀ (L : Type) [CompleteValuedLattice L] (y : Filtration2 L) (v : ℝ≥0), 0 < v →
-  y.extendedGroupLaw = ProbabilityTheory.gaussianReal 0 v →
+  y.marginalMeasure = ProbabilityTheory.gaussianReal 0 v →
     ∀ c : ℝ, val (y.step c) = scaledGaussianTail (Real.sqrt v) c
 
 def GaussianStepDistanceBound : Prop :=
   ∀ (L : Type) [CompleteValuedLattice L] (x w : Filtration2 L) (v : ℝ≥0) (e r b : ℝ), 0 < v → 0 < r →
-    w.extendedGroupLaw = ProbabilityTheory.gaussianReal 0 v → dist x w ≤ e →
+    w.marginalMeasure = ProbabilityTheory.gaussianReal 0 v → dist x w ≤ e →
     dist2 (x.step b) (w.step b) ≤ 2 * (e / r) ^ 2 + 2 * r / Real.sqrt (2 * Real.pi * v)
 
 def ReducedGaussianStepDistanceBound : Prop :=
   ∀ (A : ArithmeticModel) (P : Nat.Primes) (y : A.M.F) (w : (A.res P).M.F) (v : ℝ≥0) (e r b : ℝ),
-    0 < v → 0 < r → w.extendedGroupLaw = ProbabilityTheory.gaussianReal 0 v →
-    dist (A.restrictValue P y) w ≤ e →
+    0 < v → 0 < r → w.marginalMeasure = ProbabilityTheory.gaussianReal 0 v →
+    dist (A.reduceFiltration P y) w ≤ e →
     dist2 (A.red P (y.step b)) (w.step b) ≤ 2 * (e / r) ^ 2 + 2 * r / Real.sqrt (2 * Real.pi * v)
 
 def LatticeReductionEstimates : Prop :=

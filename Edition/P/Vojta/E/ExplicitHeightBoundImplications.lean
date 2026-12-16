@@ -57,7 +57,7 @@ def PolynomialSystemEstimate : Prop := ∀ (g m : ℕ) (ι κ : Type) [Fintype �
     ∀ (F : Type) [Field F] [NumberField F] (x : ι → F),
       m * logHeight x ≤ logHeight (fun k => aeval x (f k)) + G g * finrank ℚ F
 
-def IsAdmissiblePair2 (P : Pair) (T : Fin P.n → Fin (P.M + 1)) : Prop := ∀ i j, P.shiftDerivation j (P.x (T i)) = if i = j then 1 else 0
+def IsAdmissiblePair2 (P : Pair) (T : Fin P.n → Fin (P.M + 1)) : Prop := ∀ i j, P.basisOfQDerivations j (P.x (T i)) = if i = j then 1 else 0
 
 def SpecialisedFrameBound : Prop := ∀ (g : ℕ) (P : Pair) (T : Fin P.n → Fin (P.M + 1)) (B : Type) [Fintype B]
   (u : B → Fin P.n → P.K), PairBounded2 g P T → IsAdmissiblePair2 P T → card B ≤ g → (∀ β i, QuotOfSize2 g P.x (u β i)) →

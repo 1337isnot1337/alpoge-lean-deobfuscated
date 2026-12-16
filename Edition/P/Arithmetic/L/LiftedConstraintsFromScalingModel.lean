@@ -12,7 +12,7 @@ import P.CoordinateModels.E.EventualSpreadLevelWitnesses
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 theorem combine_scaling_components (chainLaws : layeredChainIndexLaws) (ref : boundedProductExpansionExistence) (good : ExistsGrowthPrimeAvoidingDivisor) (localShiftPoint : ForwardChainAndDisplacementOfGrowth) (top : LocalValueUpperBoundOfGrowth)
@@ -31,13 +31,13 @@ theorem combine_scaling_components (chainLaws : layeredChainIndexLaws) (ref : bo
     change K.hXAux + K.hXAux ≤ budget K dep (chainIndex K dep β (slotExponent K τ (G.SignedDigitExpansion.slot β)))
     linarith [hK.num.xs2.2.2.2.1]
   refine ⟨⟨q, R.point2 q m, R.F, budget K dep ∘ base_proof K dep τ, fun l => m * slotExponent K τ l, mv, hq.mem,
-    ((A.pl q).center_properties _ 0).2.1, R.hFrameFixed2, fun α => r.size _, hTrueAddLeFalse, hEntrywise, hMvSpec, fun z hz => (off z hz).2,
+    ((A.pl q).centeredLift_bounds _ 0).2.1, R.hFrameFixed2, fun α => r.size _, hTrueAddLeFalse, hEntrywise, hMvSpec, fun z hz => (off z hz).2,
     (localShiftPoint K dep τ hK.num sh R q m hq).2.2, top K dep τ hK.num sh R q m hq, auxiliary_structure_of_components K dep τ hK.num sh R q m hq,
-    small K dep τ hK.num sh R q m hq⟩, hm, fun ω hω hτ => ⟨R.towerSpan q m ω, ((A.pl q).center_properties _ 0).2.1,
+    small K dep τ hK.num sh R q m hq⟩, hm, fun ω hω hτ => ⟨R.towerSpan q m ω, ((A.pl q).centeredLift_bounds _ 0).2.1,
     upperRay K dep τ hK.num sh R q m hq ω hτ (clean ω hω), fun z hz supp =>
       shearMatrix K dep τ hK.num sh R q m hq ω z _ supp (off z hz).1⟩⟩
 
-theorem stage_constraints_of_preliminaries (infinite_depth_scaling_laws : InfiniteDepthScalingLaws) (st : AuxiliaryParameterEstimates) {A : ArithmeticModel} {d : DegreeTheory A} {T : RuleSystem} {S : FrobeniusData d T.n} {b C m Q' : ℕ}
+theorem stage_constraints_of_preliminaries (infinite_depth_scaling_laws : InfiniteDepthScalingLaws) (st : AuxiliaryParameterEstimates) {A : ArithmeticModel} {d : DegreeTheory A} {T : RuleSystem} {S : PrimePowerApproximationData d T.n} {b C m Q' : ℕ}
     {J t : ℝ} {s : CoordinateModels.InfiniteDepthScaling} (pre : FrameReduction S b C J t (100 * m ^ 3)) (hyp : LiftedConstraints.satisfiesStageHypotheses T s m)
     (tol : (100 * m ^ 3) ^ 12 ≤ Q') : LiftedConstraints.liftedModelPrimeRealization T s m Q' J := by
   have frameReduction2 : FrameReductionEstimates := st.frameReduction2 infinite_depth_scaling_laws
@@ -109,7 +109,7 @@ theorem stageHypotheses_bounds {T : RuleSystem} {s : CoordinateModels.InfiniteDe
 
 theorem lifted_constraints_of_scaling_model (model : HasGaussianFiltrationModel) (infinite_depth_scaling_laws : InfiniteDepthScalingLaws) (st : AuxiliaryParameterEstimates) : LiftedConstraints.uniformLiftedModelRealization importedAuxiliaryConstant := by
   obtain ⟨modelData⟩ := model
-  obtain ⟨A⟩ := cone_input_of_imported_model modelData
+  obtain ⟨A⟩ := nonempty_arithmeticModel_of_imported modelData
   obtain ⟨d⟩ := degreeTheory_nonempty A
   intro T s m wf tau hk hA he hN hmN J hIndexJ
   have hyp : LiftedConstraints.satisfiesStageHypotheses T s m := ⟨wf, tau, hk, hA, he, hN, hmN⟩

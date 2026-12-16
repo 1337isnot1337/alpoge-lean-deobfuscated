@@ -58,7 +58,7 @@ theorem charts_and_compatibility_of_hypotheses (_ : Siegel2.F.domainAutomorphism
   have : valuationModelCriterion := by apply PureShimura2.scaleFactor5.ChartVectorFieldCalculus.valuation_criterion_of_bound <;> assumption
   have : torsionLevelFromThreeBounds := by apply PureShimura2.scaleFactor5.ChartVectorFieldCalculus.hcLe2 <;> assumption
   have : ConjugationDataLaws := by apply PureShimura2.scaleFactor5.ChartVectorFieldCalculus.conjugation_data_laws_hold <;> assumption
-  have : AlgebraicIdempotentExists := by apply PureShimura2.scaleFactor5.SpanProjection.f670928 <;> assumption
+  have : AlgebraicIdempotentExists := by apply PureShimura2.scaleFactor5.SpanProjection.algebraicIdempotentExists_of_approximatingTranslate <;> assumption
   have : CompactProjectionLaws := by apply PureShimura2.scaleFactor5.SpanProjection.flip_conjugate_holds <;> assumption
   have : CommutationCriterion := by apply PureShimura2.scaleFactor5.CayleyChart.perm_apply_eq_of_fixes_torsion <;> assumption
   have : FinitelyGeneratedOfDegree2 := by apply PureShimura2.scaleFactor5.SiegelSetFinitenessAndGeneration.finitely_generated_of_assembly <;> assumption

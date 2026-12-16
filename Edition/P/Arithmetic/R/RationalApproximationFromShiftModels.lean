@@ -41,11 +41,11 @@ theorem rational_approximation (hPrimeParameterBounds : PrimeParameterBounds) (h
     linarith [hL.hundred_mul_lam_mul_t_sq_le_lam_sq, hL.hundred_mul_lam_pow_le_of_lt (show 2 < 3 by omega), hL.one_le_lam_pow 2]
   have hti : s.invLambdaPow 3 ≤ s.invLambdaPow 1 := hL.exceptionRate_antitone (by omega)
   have hScaleAux := hL.exceptionRate_le_one 3
-  have key : ∀ V, SizeParams s n 10 V → (∀ ω, |(V ω : ℝ)| ≤ s.budget n 10 k) →
+  have key : ∀ V, HasUniformPrimePowerApproximations s n 10 V → (∀ ω, |(V ω : ℝ)| ≤ s.budget n 10 k) →
       ∃ u, IsRat d u (R + s.lam * encoding_of_combined_input s ^ 2 + 2) (B + s.lam ^ 138) ∧
         ArithmeticCore.Scales.GoodApprox 𝒮 (ς + 2 * s.invLambdaPow 1) (e + δ + 4) u (fun p => (Y p).up n) V := by
     intro V hConstantCase2 hV
-    rcases isEmpty_or_nonempty (PowerOfTwoConstraints 10 s.J) with hP | ⟨⟨p₀⟩⟩
+    rcases isEmpty_or_nonempty (PrimeInDyadicInterval 10 s.J) with hP | ⟨⟨p₀⟩⟩
     · exact ⟨v, hV2.mono (by nlinarith [mul_nonneg hL.eventually_lam_pos.le (sq_nonneg (encoding_of_combined_input s))]) (by linarith [hL.one_le_lam_pow 138]),
         ForMostGoodPrimes.mono hper (by linarith [hL.exceptionRate_pos 1]) fun p => isEmptyElim p⟩
     have hSrcLoc := (hsrc p₀).loc
@@ -53,7 +53,7 @@ theorem rational_approximation (hPrimeParameterBounds : PrimeParameterBounds) (h
     set V' := rename2 g V
     have hIndepVZ : Indep V' Z := FiniteProbability.indep_of_determined_left hind fun _ _ e => congrArg Prod.fst e
     have hVLoc : Loc V' := hConstantCase2.1.rename2 g
-    have hW : Uniform2 (shift2 (x ∘ Z) V') := nondegenerate_shift_of_indep (hsrc p₀).exists_uniform_multiplier_of_lifts (FiniteProbability.indep_of_determined_left hIndepVZ.symm fun _ _ e => congrArg x e)
+    have hW : Uniform2 (shift2 (x ∘ Z) V') := nondegenerate_shift_of_indep (hsrc p₀).uniform (FiniteProbability.indep_of_determined_left hIndepVZ.symm fun _ _ e => congrArg x e)
     have hQCondition : ArithmeticCore.Scales.Small2 s Q := by
       have hScaleBound := (hScaleBounds hs).2.2.2.2.2.2.2
       have hQPos : (0 : ℝ) < Q := by exact_mod_cast NeZero.pos Q
@@ -73,20 +73,20 @@ theorem rational_approximation (hPrimeParameterBounds : PrimeParameterBounds) (h
       obtain ⟨hReducedApprox, hSumEstimate2⟩ := RationalApproximation.prime_power_approx_reduce hj hE
       have hSumBound := hShiftLevelApproximation ((hPrimeParameterBounds hs) p).1 hj (hsrc p) (hY p) hpd V' hIndepVZ
         (fun ω => by have := hV (g.1.symm ω); simp only [V', rename2, Function.comp_apply]; linarith) _ hReducedApprox hSumEstimate2
-      have hPartitionSumEq : (𝒮 p).shiftIncrement (b p ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W (shift2 (x ∘ Z) V')) =
-          (𝒮 p).shiftIncrement (b p) ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) (shift2 (x ∘ Z) V') := by
-        rw [ImportedHeightTransferSite.pushforward_add, ImportedHeightTransferSite.pushforward_smul, ImportedHeightTransferSite.pushforward_partitionElement _ hW.1]
+      have hPartitionSumEq : (𝒮 p).pushforward (b p ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W (shift2 (x ∘ Z) V')) =
+          (𝒮 p).pushforward (b p) ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) (shift2 (x ∘ Z) V') := by
+        rw [TowerTransport.pushforward_add, TowerTransport.pushforward_smul, TowerTransport.pushforward_partitionElement _ hW.1]
       rw [hPartitionSumEq] at hp₂
-      have hb := dist_box_eq_of_compatible (A.restrictValue p.1 v) (s.lambdaNNReal • partitionValue (A.res p.1) (shift2 (x ∘ Z) V')) ((𝒮 p).shiftIncrement (b p))
+      have hb := dist_box_le_add_dist (A.reduceFiltration p.1 v) (s.lambdaNNReal • partitionValue (A.res p.1) (shift2 (x ∘ Z) V')) ((𝒮 p).pushforward (b p))
         (s.lambdaNNReal • partitionValue (A.res p.1) (shift2 (x ∘ Z) V'))
       rw [dist_self] at hb
       rw [← (𝒮 p).dist_pushforward] at hSumBound
-      have := dist_triangle (A.restrictValue p.1 w) ((𝒮 p).shiftIncrement (projectedShift2 Z x (b p) s.lambdaNNReal V')) ((𝒮 p).shiftIncrement ((Y p).up n E))
-      have := dist_triangle (A.restrictValue p.1 v₁) (A.restrictValue p.1 v ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) (shift2 (x ∘ Z) V'))
-        ((𝒮 p).shiftIncrement (b p) ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) (shift2 (x ∘ Z) V'))
-      change dist _ ((𝒮 p).shiftIncrement (projectedShift2 Z x (b p) s.lambdaNNReal V')) ≤ _ at hp₂
-      change dist _ ((𝒮 p).shiftIncrement ((Y p) (reduce2 p.1 j ∘ E))) ≤ _ at hSumBound
-      change dist _ ((𝒮 p).shiftIncrement ((Y p) (reduce2 p.1 j ∘ E))) ≤ _
+      have := dist_triangle (A.reduceFiltration p.1 w) ((𝒮 p).pushforward (projectedShift2 Z x (b p) s.lambdaNNReal V')) ((𝒮 p).pushforward ((Y p).up n E))
+      have := dist_triangle (A.reduceFiltration p.1 v₁) (A.reduceFiltration p.1 v ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) (shift2 (x ∘ Z) V'))
+        ((𝒮 p).pushforward (b p) ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) (shift2 (x ∘ Z) V'))
+      change dist _ ((𝒮 p).pushforward (projectedShift2 Z x (b p) s.lambdaNNReal V')) ≤ _ at hp₂
+      change dist _ ((𝒮 p).pushforward ((Y p) (reduce2 p.1 j ∘ E))) ≤ _ at hSumBound
+      change dist _ ((𝒮 p).pushforward ((Y p) (reduce2 p.1 j ∘ E))) ≤ _
       linarith
     refine ⟨g⁻¹ • w, (hw.g hA g⁻¹).mono (by linarith) ?_, ?_⟩
     · linarith [hL.add_lam_pow_le_of_lt (show 17 < 138 by omega) (show 137 < 138 by omega)]

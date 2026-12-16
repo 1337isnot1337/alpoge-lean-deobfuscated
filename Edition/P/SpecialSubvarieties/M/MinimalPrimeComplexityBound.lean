@@ -12,7 +12,7 @@ import P.SpecialPoints.I.IteratedScalesAndCoordinateBounds
 set_option autoImplicit false
 namespace ShimuraComponentBounds.H.PeriodDomainPowers
 open MvPolynomial PureShimuraBounds2 PureShimuraBounds2.AlgebraicHeight
-open PureShimuraBounds2.K (hcLe3 o097893)
+open PureShimuraBounds2.K (hcLe3 le_affineLineGrading_of_le)
 
 theorem intMatrixCastLinearMap {κ : Type} [Fintype κ] {R : ℕ} (b : 1 ≤ R) {q : Ideal (MvPolynomial κ ℂ)} (k : q = Ideal.span {f ∈ q | productCoeff R f}) :
     coeffBound2 R fun x : κ → ℂ => ∀ f ∈ q, eval x f = 0 := fun _ x _ x' u h => by
@@ -38,8 +38,8 @@ theorem flagWeights_of_zilberPink_bound {ι : Type} [Fintype ι] {x : ι → ℂ
   obtain ⟨n, n0, a, P, p0, p1, p2, hSmallSpec⟩ := small (x := y i) l ((Finset.single_le_sum (fun j _ => Height.zero_le_logHeight₁ (y j))
     (Finset.mem_univ i)).trans (((div_le_iff₀ p).1 t).trans (mul_le_mul_of_nonneg_left (Nat.cast_le.2 l) R.cast_nonneg)))
   have g : ContainsSpecialLinear2 (A 8 R) := b.trans (le_ack_iterate2 8 R)
-  have u : flagWeightsSatisfy (A 8 R) ((n : k) * y i) := ⟨P, p0, p1.trans (le_ack_iterate2 8 R), fun j => (p2 j).trans (Int.ofNat_le.2 (o097893 (hcLe3 b) _ 8)), hSmallSpec⟩
-  have v : flagWeightsSatisfy (A 8 R) ((n : ℤ) : k) := of_int_cast_abs_le ((Nat.abs_cast n).trans_le (Int.ofNat_le.2 (a.trans (o097893 (hcLe3 b) _ 8)))) (le_trans (by decide) g)
+  have u : flagWeightsSatisfy (A 8 R) ((n : k) * y i) := ⟨P, p0, p1.trans (le_ack_iterate2 8 R), fun j => (p2 j).trans (Int.ofNat_le.2 (le_affineLineGrading_of_le (hcLe3 b) _ 8)), hSmallSpec⟩
+  have v : flagWeightsSatisfy (A 8 R) ((n : ℤ) : k) := of_int_cast_abs_le ((Nat.abs_cast n).trans_le (Int.ofNat_le.2 (a.trans (le_affineLineGrading_of_le (hcLe3 b) _ 8)))) (le_trans (by decide) g)
   have w := alg_bound_mono (bounded_mul6 (bounded_inv v) u (le_trans (by decide) g)) ((iterate_le_A_one_of_large g).trans_eq (A_comp_eq_add 1 8 R))
   rw [Int.cast_natCast, inv_mul_cancel_left₀ (Nat.cast_ne_zero.2 n0)] at w
   exact e i ▸ K.P.height_bound_map (algebraMap k ℂ) w

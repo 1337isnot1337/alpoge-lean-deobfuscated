@@ -58,10 +58,10 @@ theorem orthogonal_height_of_null_membership (alg : AuxiliaryNullMembership) : O
     (Nat.le_self_pow (by norm_num) _).trans (Nat.le_mul_of_pos_left _ (by norm_num))
   generalize 5 * complexityBound N q d t u ^ 2 = k at bound h ⊢
   have sq : k * k ≤ IntegralCoordinateTransfer.transferBound k :=
-      sq k ▸ IntegralCoordinateTransfer.code_size_satisfies_reduction.1 k
+      sq k ▸ IntegralCoordinateTransfer.transferBound_satisfies_vanishing_reduction.1 k
   have hk := (Nat.le_mul_self k).trans sq
   have pos := Nat.mul_pos ((Nat.zero_le _).trans_lt card) hd
-  refine prime_selection_bound_mono (IntegralCoordinateTransfer.code_size_satisfies_reduction.2 d _ _ _ _ k _ _ (by omega)
+  refine prime_selection_bound_mono (IntegralCoordinateTransfer.transferBound_satisfies_vanishing_reduction.2 d _ _ _ _ k _ _ (by omega)
       (by omega) (by omega) (Nat.succ_pos _) (by omega) (by omega)
     (uniform_selection _ _ Unit _ _ _ _ (by rw [Fintype.card_prod, Fintype.card_fin]) ?_ pos pos
       ((Nat.mul_le_mul (by omega) (by omega)).trans sq) (Nat.succ_pos _) (by omega) (by omega)))

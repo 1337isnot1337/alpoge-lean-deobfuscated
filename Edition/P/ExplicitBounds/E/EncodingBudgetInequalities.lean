@@ -1,7 +1,7 @@
 /- Reading edition
-Collects arithmetic inequalities showing the encoding size dominates the parameters, the
-auxiliary degree bound and the per-step and null-stage budgets needed in the algebraic
-step.
+For r ≥ 2 the required degree bounds the initial vanishing budget. If also d ≥
+1, it exceeds r² and κ, bounds the auxiliary degree, and allows each step with δ
+≤ κ to use at most half the required degree.
 -/
 
 import P.ExplicitBounds.A.AlgebraicStepDefinitions
@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithBounds.AlgebraicStep
 
 
-private theorem lt_renamingGroup_top {d : ℕ} (κ : ℕ) (hd : 1 ≤ d) : κ < ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) :=
+private theorem lt_degreeStepFactor {d : ℕ} (κ : ℕ) (hd : 1 ≤ d) : κ < ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) :=
   Nat.lt_of_lt_of_le κ.lt_succ_self (Nat.le_mul_of_pos_left _ (Nat.pow_pos (by omega)))
 
 private theorem encode_eq_expanded (d r s l m κ : ℕ) :
@@ -33,7 +33,7 @@ theorem encode_dominates_parameters (s l m κ d r : ℕ) (hd : 1 ≤ d) (hr : 2 
     r ^ 2 < ArithmeticCore.HeightElimination.requiredDegree d r s l m κ ∧
         κ < ArithmeticCore.HeightElimination.requiredDegree d r s l m κ ∧ auxDegreeBound r s l m ≤
         ArithmeticCore.HeightElimination.requiredDegree d r s l m κ := by
-  have hG := lt_renamingGroup_top κ hd
+  have hG := lt_degreeStepFactor κ hd
   have hRSqLe : r ^ 2 ≤ r ^ 4 * ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) :=
     (Nat.pow_le_pow_right (by omega) (by norm_num)).trans (Nat.le_mul_of_pos_right _ (by omega))
   have hκ : κ < r ^ 4 * ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) :=
@@ -58,7 +58,7 @@ theorem step_budget_le_half_encode (d r s l m κ δ : ℕ) (hd : 1 ≤ d) (hr : 
       _ ≤ r ^ 4 * (ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s + 1)) := by gcongr
   have hDeltaLe : (r + 1) * δ ≤ 2 * (r ^ 4 * ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1)) :=
     calc (r + 1) * δ ≤ (2 * r ^ 4) * ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) :=
-          Nat.mul_le_mul (by omega) (hδ.trans (lt_renamingGroup_top κ hd).le)
+          Nat.mul_le_mul (by omega) (hδ.trans (lt_degreeStepFactor κ hd).le)
       _ = 2 * (r ^ 4 * ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1)) := by ring
   have hK := auxDegreeBound_le r s l m
   rw [encode_eq_expanded, show ∀ x y : ℕ, d * (100 * x + 100 * y) = 2 * (d * (50 * x + 50 * y)) by

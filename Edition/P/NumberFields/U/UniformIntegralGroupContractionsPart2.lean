@@ -10,7 +10,7 @@ import P.NumberFields.A.AdmissibleValueContextInequalitiesPart3
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (scaledCoordWeight)
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
@@ -48,7 +48,7 @@ theorem eventually_hasSmallDisplacement (integralRep2 : IntegralRepresentation) 
     K.S.ForMostGoodPrimes K.μ fun P => (x.2 : ℕ) + 1 ≤ top K τ (G.SignedDigitExpansion.slot x.1) → ∀ m : ℕ,
       m * Real.log (P.1 : ℕ) + budget K dep τ (chainIndex K dep τ x.1 x.2) + K.hXAux ≤
         budget K dep τ (chainIndex K dep τ x.1 ((x.2 : ℕ) + 1)) → m * Real.log (P.1 : ℕ) ≤ K.J →
-      HasAdaptedRenamingWithSmallDisplacement (X := A.X P.1) R.Z ((A.bracket2 P.1).nu2 ((m : ℝ≥0) • R.yp))
+      HasAdaptedRenamingWithSmallDisplacement (X := A.X P.1) R.Z ((A.bracket2 P.1).centeredLift ((m : ℝ≥0) • R.yp))
         (mapEmptyColumn (singleCoordinateShear (chainIndex K dep τ x.1 ((x.2 : ℕ) + 1)) (chainIndex K dep τ x.1 x.2)
           (((P.1 : ℕ) : ℤ) ^ m)))
         (K.π / (K.Q : ℝ) ^ 20) (m * K.invLogPow 59) := by

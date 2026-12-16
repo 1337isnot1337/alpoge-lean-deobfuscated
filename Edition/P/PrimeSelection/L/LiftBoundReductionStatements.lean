@@ -1,7 +1,7 @@
 /- Reading edition
-States explicit numeric bounding functions and the propositions linking length axioms,
-rule inequalities and good prime selection, forming the reduction chain from scale
-estimates to tower-type cutoff bounds.
+Define the growth rates and the length, rule and prime bounds. State how the
+auxiliary estimate and length bounds would give uniform selection and a
+power-of-two cutoff for the growth of polynomial lifts.
 -/
 
 import P.PolynomialCriteria.E.ExplicitPrimeSelectionAndRadicalBounds
@@ -22,7 +22,7 @@ end ArithmeticCore.PrimeBounds
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels E
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (CoordPolynomial truncatedSpace weightBelow translatedWeightAbove
@@ -39,7 +39,7 @@ def contractAtom (e : ℝ) : Constraint ι V → Constraint ι V
 def atomThresholdAtLeast (x : ℝ) : Constraint ι V → Prop
   | .t _ _ θ => x ≤ θ
   | .c _ _ => True
-def ruleThresholdAtom (vertexWeight : V → ℝ) (r : Rule2 ι V) : LatticeExpression (Constraint ι V) := .atom (.t r.z r.T (vertexWeight r.z))
+def ruleThresholdAtom (vertexWeight : V → ℝ) (r : SelectionRule ι V) : LatticeExpression (Constraint ι V) := .atom (.t r.z r.T (vertexWeight r.z))
 
 structure AdmissibleLength [Fintype ι] [DecidableEq ι] (p : ℕ) [Fact p.Prime] (dep : ι → ℕ) (N e : ℝ) (k : ℕ)
     (y : V → ι → ℤ) (len : LatticeExpression (Constraint ι V) → LatticeExpression (Constraint ι V) → ℝ) : Prop where
@@ -65,7 +65,7 @@ def AuxiliaryEstimate (F : ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (n c E : ℕ), Nonempty ι → (∀ l, 0 < dep l ∧ dep l ≤ n) →
     Fintype.card ι ≤ c → 4 ≤ E → ∃ s : InfiniteDepthScaling, s.A ≤ F c n E ∧ s.ε ≤ 1 ∧ s.N ≤ 1 ∧ 1 ≤ F c n E * s.N ∧
     ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p) (ζ : PrimePowerCombination W n) (σ : ℝ)
-      (X : G.IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) {V : Type} (y : V → ι → ℤ) (k : ℕ), 0 < k →
+      (X : G.PairedCoordinateIndex dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) {V : Type} (y : V → ι → ℤ) (k : ℕ), 0 < k →
       CoordinateModels.IsAdmissibleZeta ζ (σ ^ 2) → PrimeCoordinates.Uniform2 (fun ω α => X α ω) →
           ((k + 1) * F c n E ^ 2 : ℕ) ≤ σ → σ ^ 3 ≤ p →
       AdmissibleLength p dep ((1 - 1 / E) * (s.N * σ)) (1 / E) k y fun x x' => F c n E *
@@ -83,7 +83,7 @@ def goodPrimeLift (s : InfiniteDepthScaling) (m Q : ℕ) (J : ℝ) : Prop :=
   ∀ M : ℤ, M ≠ 0 → integerLogHeight M ≤ m * J → ∃ q : ℕ, q.Prime ∧ ¬ (q : ℤ) ∣ M ∧ (q : ℝ) ≤ 2 * J ^ 10 ∧
     ∀ y e, AdmissibleCoordinates T Q J q y e → ∃ (p : ℕ) (_ : Fact p.Prime) (_ : NeZero p) (W :
         PrimeCoordinates.ResidueClosureModel p) (ζ : PrimePowerCombination W T.n)
-      (σ : ℝ) (X : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)), ¬ (p : ℤ) ∣ q * M ∧
+      (σ : ℝ) (X : G.PairedCoordinateIndex T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)), ¬ (p : ℤ) ∣ q * M ∧
           CoordinateModels.IsAdmissibleZeta ζ (σ ^ 2) ∧
       PrimeCoordinates.Uniform2 (fun ω α => X α ω) ∧ m ≤ σ ∧ σ ^ 3 ≤ p ∧
       ∀ y', (∀ v, scaledCongruence q ((p : ℤ) ^ T.n) (y v) (e v) (y' v)) →
@@ -111,7 +111,7 @@ def scaleToLengthReduction : Prop := AuxiliaryEstimate auxiliaryHeight → ∀ L
 def lengthToSelectionReduction : Prop :=
   PolynomialElimination.GridExtension PolynomialElimination.gridBound → ∀ F, lengthBoundHolds F →
       AbcCriteria.UniformBound coordinateVanishingCriterion (amplifiedGrowth F)
-def HeightBound : Prop := AbcCriteria.SizeBound → ∀ (L : ℕ → ℕ → ℕ) (K j : ℕ), 2 ≤ j → 1 ≤ K →
+def CutoffPowerBound : Prop := AbcCriteria.SizeBound → ∀ (L : ℕ → ℕ → ℕ) (K j : ℕ), 2 ≤ j → 1 ≤ K →
   (∀ m, 2 ^ (AbcCriteria.depth j + 1) ^ 2 ≤ m → L (AbcCriteria.depth j + 1) m ≤ m ^ K) →
   AbcCriteria.cutoffAt (enlargeGrowth L) j ≤ 2 ^ (2 ^ 28 * j ^ 2 * (j + 300) * (AbcCriteria.depth j + 1) ^ 2 * K)
 

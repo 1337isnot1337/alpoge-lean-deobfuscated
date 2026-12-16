@@ -51,7 +51,7 @@ theorem SkolemPositivityProof.target_matches :
       (type_of% @ArithmeticCore.Roth2.Positivity2.effectiveSignThresholdProof) ∧
       (type_of% @ArithmeticCore.Roth2.Positivity2.stableOrOscillatingPositivityProof) ∧
       (type_of% @ArithmeticCore.Roth2.Positivity2.tamePositivityProof) ∧
-      (type_of% @ArithmeticCore.Roth2.Positivity2.simpleDominantPositivityProof) ∧
+      (type_of% @ArithmeticCore.Roth2.Positivity2.dominantDegreeZeroNonnegativityDeciders) ∧
       (type_of% @ArithmeticCore.Roth2.Positivity2.nonnegativity_up_to_order_five) ∧
       (type_of% @ArithmeticCore.Roth2.Positivity2.simpleListDominantProof) ∧
       (type_of% @ArithmeticCore.Roth2.Positivity2.simple_nonnegativity_via_class_forms) ∧
@@ -64,7 +64,7 @@ theorem SkolemPositivityProof.published_result : SkolemPositivity.Statement :=
     @ArithmeticCore.Roth2.Positivity2.effectiveSignThresholdProof,
     @ArithmeticCore.Roth2.Positivity2.stableOrOscillatingPositivityProof,
     @ArithmeticCore.Roth2.Positivity2.tamePositivityProof,
-    @ArithmeticCore.Roth2.Positivity2.simpleDominantPositivityProof,
+    @ArithmeticCore.Roth2.Positivity2.dominantDegreeZeroNonnegativityDeciders,
     @ArithmeticCore.Roth2.Positivity2.nonnegativity_up_to_order_five,
     @ArithmeticCore.Roth2.Positivity2.simpleListDominantProof,
     @ArithmeticCore.Roth2.Positivity2.simple_nonnegativity_via_class_forms,

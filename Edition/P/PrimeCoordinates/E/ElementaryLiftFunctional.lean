@@ -1,7 +1,7 @@
 /- Reading edition
-Builds candidate lift vectors from elementary generator data, proves they are fixed,
-supported and stable under enlarging index sets, and deduces polarity and eventual
-orthogonality of the lift functional.
+For dense W, WindowParams p η l, and Good D η l j G, stable liftCandidate sums equate
+functionalElement to kernelLiftWithCorrection past the support of admissible φ. Gives
+InFixedPolar, support, eventual truncatedSum orthogonality, and lapply value.
 -/
 
 module
@@ -19,31 +19,31 @@ variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ}
 
 namespace MixedLift
 private def liftCandidate (D : WeightedSupportSystem W) (η l : ℝ) (G : LevelFunction W j) (g : LinearGroup p j) (i : ℕ) (t : Finset ℕ) : W.M.F :=
-  (coneSum t (fun a => point2 G (a ≠ i) (evenLinearForm (survives g a))) ⊞₂ coneSum t fun a => tailComplementSum D η l j (evenLinearForm (survives 1 a))) ⊞₂
+  (coneSum t (fun a => mixedLiftTerm G (a ≠ i) (evenLinearForm (basisImage g a))) ⊞₂ coneSum t fun a => tailComplementSum D η l j (evenLinearForm (basisImage 1 a))) ⊞₂
     indexElement W (pairIndexImage (p ^ (j + 1)) evenEmbedding t)
 
-variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G) {g : LinearGroup p j}
+variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowParams p η l) {G : LevelFunction W j} (hG : Good D η l j G) {g : LinearGroup p j}
   {i : ℕ} {t : Finset ℕ}
 include h hG
-private theorem liftCandidate_parts_fixed (hg : ∀ a, (survives g a).support ⊆ {a, i}) (hi : i ∈ t) :
-    Invariant2 (restrictTo (pairIndexImage (p ^ (j + 1)) evenEmbedding t)) (coneSum t fun a => point2 G (a ≠ i) (evenLinearForm (survives g a))) ∧
-      Invariant2 (restrictTo (pairIndexImage (p ^ (j + 1)) evenEmbedding t)) (coneSum t fun a => tailComplementSum D η l j (evenLinearForm (survives 1 a))) :=
+private theorem liftCandidate_parts_fixed (hg : ∀ a, (basisImage g a).support ⊆ {a, i}) (hi : i ∈ t) :
+    Invariant2 (restrictTo (pairIndexImage (p ^ (j + 1)) evenEmbedding t)) (coneSum t fun a => mixedLiftTerm G (a ≠ i) (evenLinearForm (basisImage g a))) ∧
+      Invariant2 (restrictTo (pairIndexImage (p ^ (j + 1)) evenEmbedding t)) (coneSum t fun a => tailComplementSum D η l j (evenLinearForm (basisImage 1 a))) :=
   ⟨(boxSum_pointToModel_polar_and_fixed h hG g t _ fun a ha => (hg a).trans (Finset.insert_subset ha (by simpa using hi))).2,
     (boxSum_tail_polar_fixed h hG 1 t fun _ ha => Finsupp.support_single_subset.trans (by simpa using ha)).2⟩
-private theorem liftCandidate_supportedOn (hg : ∀ a, (survives g a).support ⊆ {a, i}) (hi : i ∈ t) :
+private theorem liftCandidate_supportedOn (hg : ∀ a, (basisImage g a).support ⊆ {a, i}) (hi : i ∈ t) :
     SupportedOn (pairIndexImage (p ^ (j + 1)) evenEmbedding t) (liftCandidate D η l G g i t) :=
   have cone := (supported_on_closed_subcone (X := W.M.F) (pairIndexImage (p ^ (j + 1)) evenEmbedding t)).1
   cone.box _ (cone.box _ ((liftCandidate_parts_fixed h hG hg hi).1.supported_on_of_depends_on (restrict_dependsOn _)) _
-    ((liftCandidate_parts_fixed h hG hg hi).2.supported_on_of_depends_on (restrict_dependsOn _))) _ (copySupport_neg2 (W := W) _ ▸ copySupport_on_iff2.1 (SignedDigitExpansion.on_top _).2)
-private theorem liftCandidate_insert_eq (hg : ∀ a, (survives g a).support ⊆ {a, i}) (hi : i ∈ t) {a : ℕ} (ha : a ∉ t)
-    (e : survives g a = basisVector a) : liftCandidate D η l G g i (insert a t) = liftCandidate D η l G g i t := by
+    ((liftCandidate_parts_fixed h hG hg hi).2.supported_on_of_depends_on (restrict_dependsOn _))) _ (copySupport_neg2 (W := W) _ ▸ copySupport_on_iff2.1 (CoordBlock.on_top _).2)
+private theorem liftCandidate_insert_eq (hg : ∀ a, (basisImage g a).support ⊆ {a, i}) (hi : i ∈ t) {a : ℕ} (ha : a ∉ t)
+    (e : basisImage g a = basisVector a) : liftCandidate D η l G g i (insert a t) = liftCandidate D η l G g i t := by
   obtain ⟨f₁, f₂⟩ := liftCandidate_parts_fixed h hG hg hi
   have u : Uniform2 (evenLinearForm (basisVector a : LevelVector p j)) := generator_form_nondegenerate 1 a
   have hFlat := tail_relation_prependDigit h hG u
-  have flat : HasCommonFlatCone (insert a t) fun a => tailComplementSum D η l j (evenLinearForm (survives 1 a)) :=
-    hasCommonFlatCone_of_indep (Z := fun a => evenLinearForm (survives 1 a)) (generator_forms_independent 1 _) fun a _ => tail_inFixedPolar_and_fixed h hG (generator_form_nondegenerate 1 a)
+  have flat : HasCommonFlatCone (insert a t) fun a => tailComplementSum D η l j (evenLinearForm (basisImage 1 a)) :=
+    hasCommonFlatCone_of_indep (Z := fun a => evenLinearForm (basisImage 1 a)) (generator_forms_independent 1 _) fun a _ => tail_inFixedPolar_and_fixed h hG (generator_form_nondegenerate 1 a)
   have top : partitionValue W (evenLinearForm (basisVector a : LevelVector p j)) = partitionValue W (restrictTo (pairIndexImage (p ^ (j + 1)) evenEmbedding {a})) := by
-    rw [partitionElement_image_eq_boxSum, finsetBoxSum_singleton, evenLinearForm, linear_form_single_one, ← (singleton_copySupport_is_coord (twice_last_radius_le_twice_total p j) _).top, copySupport_top]
+    rw [partitionElement_image_eq_boxSum, finsetBoxSum_singleton, evenLinearForm, linear_form_single_one, ← (singleton_copySupport_is_coord (two_le_prime_pow_succ p j) _).top, copySupport_top]
   have names : pairIndexImage (p ^ (j + 1)) evenEmbedding (insert a t) = pairIndexImage (p ^ (j + 1)) evenEmbedding t ∪ pairIndexImage (p ^ (j + 1)) evenEmbedding {a} := by
     rw [← Finset.image_union, Finset.union_comm, ← Finset.insert_eq]
   have hSupported := (((stabilizer_fixed_closed_subcone _).1.box _ f₁ _ f₂).supported_on_of_depends_on (restrict_dependsOn _)).mono (names.ge.trans' Finset.subset_union_left)
@@ -51,10 +51,10 @@ private theorem liftCandidate_insert_eq (hg : ∀ a, (survives g a).support ⊆ 
     (names.ge.trans' Finset.subset_union_right)
   rw [liftCandidate, liftCandidate, (generator_mixed_lift_family h hG g _ (· ≠ i)).insert2 ha, flat.insert2 ha,
     mixed_lift_of_true G (c := a ≠ i) fun e => ha (e ▸ hi), e,
-    show survives (1 : LinearGroup p j) a = basisVector a from rfl,
-    (indep_product_formulas (indep_basis_of_not_mem ha) hFlat.outputNode hFlat.polarRight hFlat.box hFlat.fix hFlat.fix' f₁ f₂).2.2, hG.prepend_box_tail_complement h u, top,
+    show basisImage (1 : LinearGroup p j) a = basisVector a from rfl,
+    (indep_product_formulas (indep_basis_of_not_mem ha) hFlat.inFixedPolar hFlat.polarRight hFlat.box hFlat.fix hFlat.fix' f₁ f₂).2.2, hG.prepend_box_tail_complement h u, top,
     box_comm (partitionValue W _), ← add_assoc_indexElement hSupported hSupportedW, names, ← indexElement_eq_box_union (pairIndexImage_disjoint (by simpa using ha))]
-private theorem liftCandidate_superset_eq (hg : ∀ a, (survives g a).support ⊆ {a, i}) (hi : i ∈ t) (e : ∀ a ∉ t, survives g a = basisVector a)
+private theorem liftCandidate_superset_eq (hg : ∀ a, (basisImage g a).support ⊆ {a, i}) (hi : i ∈ t) (e : ∀ a ∉ t, basisImage g a = basisVector a)
     {t' : Finset ℕ} (ht : t ⊆ t') : liftCandidate D η l G g i t' = liftCandidate D η l G g i t := by
   rw [← Finset.union_eq_right.2 ht]
   clear ht
@@ -67,12 +67,12 @@ private theorem liftCandidate_superset_eq (hg : ∀ a, (survives g a).support �
     · rw [liftCandidate_insert_eq h hG hg (Finset.mem_union_left r hi) ha (e a fun ha' => ha (Finset.mem_union_left r ha')), ih]
 
 private theorem exists_elementary_lift_data {φ : CoordDual p} (hφ : IsAdmissibleForm p φ) : ∃ (g : LinearGroup p j) (i : ℕ) (t : Finset ℕ), i ∈ t ∧
-    (∀ a, a ∈ t ↔ φ (Finsupp.single a 1) ≠ 0) ∧ survives g i = basisVector i ∧ (∀ a, (survives g a).support ⊆ {a, i}) ∧
+    (∀ a, a ∈ t ↔ φ (Finsupp.single a 1) ≠ 0) ∧ basisImage g i = basisVector i ∧ (∀ a, (basisImage g a).support ⊆ {a, i}) ∧
     ∀ d, (∀ a, d ≤ a → φ (Finsupp.single a 1) = 0) → kernelLiftWithCorrection D η l G 1 φ d = liftCandidate D η l G g i t := by
   obtain ⟨g, i, t, hi, ht, off, self, supp, ad⟩ := exists_sparse_kernel_basis (j := j) hφ
   refine ⟨g, i, t, hi, ht, self, supp, fun d hd => ?_⟩
   have sub : t ⊆ Finset.range d := fun a ha => Finset.mem_range.2 (lt_of_not_ge fun hda => (ht a).1 ha (hd a hda))
-  have z : subspaceLiftSum G (LinearMap.ker φ ⊓ firstCoordsSubmodule p d) d = coneSum (Finset.range d) fun a => point2 G (a ≠ i) (evenLinearForm (survives g a)) :=
+  have z : subspaceLiftSum G (LinearMap.ker φ ⊓ firstCoordsSubmodule p d) d = coneSum (Finset.range d) fun a => mixedLiftTerm G (a ≠ i) (evenLinearForm (basisImage g a)) :=
     (submodule_value_eq_generator_sum h hG (ad d sub)).trans (finsetBoxSum_congr fun a ha => if_congr (by simp [ha]) rfl rfl)
   obtain ⟨f₁, f₂⟩ := liftCandidate_parts_fixed h hG supp (sub hi)
   rw [← liftCandidate_superset_eq h hG supp hi off sub, kernelLiftWithCorrection, z, correctionSum, liftCandidate]
@@ -80,7 +80,7 @@ private theorem exists_elementary_lift_data {φ : CoordDual p} (hφ : IsAdmissib
 end MixedLift
 open MixedLift
 
-variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G) {d : ℕ}
+variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : WindowParams p η l) {G : LevelFunction W j} (hG : Good D η l j G) {d : ℕ}
 include h hG
 variable {φ : CoordDual p} (hφ : IsAdmissibleForm p φ)
 include hφ
@@ -93,8 +93,8 @@ theorem liftFunctional_polar_supported : InFixedPolar (functionalElement D η l 
   obtain ⟨d, hd⟩ := eventually_atTop.1 hφ.2
   rw [liftFunctional_eq_of_vanish h hG hφ hd]
   refine ⟨?_, fun s hs => ?_⟩
-  · obtain ⟨of_equiv2, outputNode, on, eval_pairing_cancels, -⟩ := lift_opposite_polar_supported_cancels h hG (one_supported_in_range d)
-    simpa [kernelLiftWithCorrection] using (polar_box_smul_opposites of_equiv2 ⟨(submoduleValue_polar_fixed_gram_nonneg h hG le_rfl).1, _, supportedOn_oppositeBase h hG le_rfl⟩ ⟨outputNode, _, on⟩
+  · obtain ⟨hOpp, inFixedPolar, on, eval_pairing_cancels, -⟩ := lift_opposite_polar_supported_cancels h hG (one_supported_in_range d)
+    simpa [kernelLiftWithCorrection] using (polar_box_smul_opposites hOpp ⟨(submoduleValue_polar_fixed_gram_nonneg h hG le_rfl).1, _, supportedOn_subspaceLiftSum h hG le_rfl⟩ ⟨inFixedPolar, _, on⟩
       (submoduleValue_polar_fixed_gram_nonneg h hG inf_le_right).1 (eval_pairing_cancels (LinearMap.ker φ ⊓ firstCoordsSubmodule p d) d inf_le_right le_rfl) 1).2
   · obtain ⟨g, i, t, hi, ht, -, supp, e⟩ := exists_elementary_lift_data h hG hφ
     rw [e d hd]
@@ -102,13 +102,13 @@ theorem liftFunctional_polar_supported : InFixedPolar (functionalElement D η l 
 theorem eventually_gram_liftFunctional_zero : ∀ᶠ d in atTop, pairing2 (truncatedSum G d) (functionalElement D η l G φ) = 0 := by
   obtain ⟨d₀, hd₀⟩ := eventually_atTop.1 hφ.2
   filter_upwards [eventually_ge_atTop d₀] with d hd
-  obtain ⟨of_equiv2, -, -, eval_pairing_cancels, -⟩ := lift_opposite_polar_supported_cancels h hG (one_supported_in_range d)
-  have par : ∀ ExpansionTermIndex ≤ firstCoordsSubmodule p d, MetricCone.Orthogonal2 (correctionSum D η l 1 d) (fullLiftSum G d) (subspaceLiftSum G ExpansionTermIndex d) := fun ExpansionTermIndex hB =>
-    MetricCone.Orthogonal2.symm ((of_equiv2.compatible_iff_inner_add_eq_zero _).1 (eval_pairing_cancels ExpansionTermIndex d hB le_rfl))
+  obtain ⟨hOpp, -, -, eval_pairing_cancels, -⟩ := lift_opposite_polar_supported_cancels h hG (one_supported_in_range d)
+  have par : ∀ subspace ≤ firstCoordsSubmodule p d, MetricCone.PairingSumZero (correctionSum D η l 1 d) (fullLiftSum G d) (subspaceLiftSum G subspace d) := fun subspace hB =>
+    MetricCone.PairingSumZero.symm ((hOpp.compatible_iff_inner_add_eq_zero _).1 (eval_pairing_cancels subspace d hB le_rfl))
   have bot := par ⊥ bot_le
   rw [liftFunctional_eq_of_vanish h hG hφ fun i hi => hd₀ i (hd.trans hi), kernelLiftWithCorrection, ← submoduleValue_bot h hG,
-    MetricCone.Orthogonal2.inner_box_left_of_compatible ((box_comm _ _).trans of_equiv2) (par _ inf_le_right) bot, (submoduleValue_gram_and_sup_inf h hG bot_le inf_le_right).1]
-  rw [MetricCone.Orthogonal2, fullLiftSum, (submoduleValue_gram_and_sup_inf h hG bot_le le_rfl).1] at bot
+    MetricCone.PairingSumZero.inner_box_right_of_pairingSumZero ((box_comm _ _).trans hOpp) (par _ inf_le_right) bot, (submoduleValue_gram_and_sup_inf h hG bot_le inf_le_right).1]
+  rw [MetricCone.PairingSumZero, fullLiftSum, (submoduleValue_gram_and_sup_inf h hG bot_le le_rfl).1] at bot
   rw [bot_inf_eq] at bot ⊢
   linarith
 omit hφ in
@@ -125,7 +125,7 @@ theorem liftFunctional_lapply (i : ℕ) : functionalElement D η l G (Finsupp.la
   obtain rfl : t = {i'} := Finset.ext fun a => by rw [ht, val, Finset.mem_singleton]
   obtain ⟨f₁, f₂⟩ := liftCandidate_parts_fixed h hG supp hi
   rw [liftFunctional_eq_of_vanish h hG hφ hLapplyZero, e _ hLapplyZero, liftCandidate, ← add_assoc_indexElement (f₁.supported_on_of_depends_on (restrict_dependsOn _)) (f₂.supported_on_of_depends_on (restrict_dependsOn _)),
-    finsetBoxSum_singleton, finsetBoxSum_singleton, mixed_lift_of_false G (by simp), self, pairIndexImage, Finset.image_singleton, SignedDigitExpansion.neg2, coordinateExpansion, map_one,
+    finsetBoxSum_singleton, finsetBoxSum_singleton, mixed_lift_of_false G (by simp), self, pairIndexImage, Finset.image_singleton, CoordBlock.neg2, coordinateExpansion, map_one,
     one_smul]
   rfl
 

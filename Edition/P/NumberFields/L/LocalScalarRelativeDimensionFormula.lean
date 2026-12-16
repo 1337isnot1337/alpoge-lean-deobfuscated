@@ -25,7 +25,7 @@ private theorem map_nonzero_scalar_unit (c : 𝓞 𝔽) (hc : c ≠ 0) (S : E.B.
 
 private theorem frobenius_map_scalar_le (c : 𝓞 𝔽) (hc : c ≠ 0) (S : E.B.M.Sub Unit) :
     (A.placeImage ℓ (E.st.e Unit S)).map (restrictScalarsMatrix ω (Matrix.of fun _ _ : Unit => c)) ≤ A.placeImage ℓ (E.st.e Unit S) := by
-  have key := A.map_frobenius_lift2 ℓ (restrictScalarsMatrix ω (Matrix.of fun _ _ : Unit => c)) (E.st.e Unit S)
+  have key := A.map_placeImage_le ℓ (restrictScalarsMatrix ω (Matrix.of fun _ _ : Unit => c)) (E.st.e Unit S)
   rwa [map_nonzero_scalar_unit E c hc S] at key
 
 private theorem frobenius_inf_scalar_image (a : 𝓞 𝔽) (ha : a ≠ 0) (S : E.B.M.Sub Unit) :
@@ -70,9 +70,9 @@ private theorem frobenius_inf_scalar_image (a : 𝓞 𝔽) (ha : a ≠ 0) (S : E
     show restrictScalarsMatrix ω _ * restrictScalarsMatrix ω _ = _
     rw [← blockLeftMul_mul, e1, restrict_scalars_int_matrix_cast, blockDiag_scalar_one]
     exact Matrix.ext fun i j => by simp only [intMatrixCast, Matrix.map_apply, Int.cast_id]
-  have h1 : Z.map (q • 1) = T.scale2 (padicValInt ℓ q) Z := A.place_tree_compatible ℓ Z hZMem q hq
+  have h1 : Z.map (q • 1) = T.scale2 (padicValInt ℓ q) Z := A.place_isPadicScaling ℓ Z hZMem q hq
   have h2 : evalObject ⊓ O.map (q • 1) = T.scale2 (padicValInt ℓ q) evalObject := by
-    rw [A.place_tree_compatible ℓ O hOMem q hq]
+    rw [A.place_isPadicScaling ℓ O hOMem q hq]
     exact hpure.2.2 _ (Nat.cast_nonneg _)
   have h3 : Z.map (q • 1) ≤ evalObject ⊓ O.map (q • 1) := by
     rw [← hRPrimeMulR, ← SubmoduleModel.Sub.map_map2, ← SubmoduleModel.Sub.map_map2, hMapZEqY]
@@ -80,11 +80,11 @@ private theorem frobenius_inf_scalar_image (a : 𝓞 𝔽) (ha : a ≠ 0) (S : E
       (SubmoduleModel.Sub.map_mono2 _ inf_le_right)
   rw [h1, h2] at h3
   rw [← hMapZEqY]
-  exact SubmoduleModel.Sub.map_mono2 _ ((Closed2.shift_le_shift_iff _ hZMem hC).1 h3)
+  exact SubmoduleModel.Sub.map_mono2 _ ((Closed2.scale_le_scale_iff _ hZMem hC).1 h3)
 
 theorem rel_scalar_eq_norm_valuation (hs : E.ScalarLocalDefectFormula fun _ _ _ => True) (a : 𝓞 𝔽) (S : E.B.M.Sub Unit) (ha : a ≠ 0) :
     T'.rel (E.restrictScalarsSub ℓ h Unit S) (h.integralMatrixOp ω (Matrix.of fun _ _ : Unit => a) T'.o) =
-      ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) / finrank ℚ 𝔽 * FiniteRankModel.size2 S) := by
+      ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) / finrank ℚ 𝔽 * FiniteRankModel.relativeDimension S) := by
   classical
   have hidx := hs ℓ Unit S a trivial ha
   have e1 : (a • (1 : Matrix Unit Unit (𝓞 𝔽))) = Matrix.of fun _ _ => a := by
@@ -97,11 +97,11 @@ theorem rel_scalar_eq_norm_valuation (hs : E.ScalarLocalDefectFormula fun _ _ _ 
   have hEvalUnitEq : h.e Unit (h.integralMatrixOp ω (Matrix.of fun _ _ : Unit => a) T'.o) =
       ((A.pl ℓ).T.o.pow (Unit × Fin (finrank ℚ 𝔽))).map (restrictScalarsMatrix ω (Matrix.of fun _ _ : Unit => a)) := by
     rw [TensorIdentityEquivalence.integralMatrixOp, OrderIso.apply_symm_apply, h.transport_unit_object]
-  rw [E.transport_restrictScalarsSub, hEvalUnitEq, ← (A.pl ℓ).T.rel_refl,
+  rw [E.transport_restrictScalarsSub, hEvalUnitEq, ← (A.pl ℓ).T.rel_inf_right,
     frobenius_inf_scalar_image E ℓ a ha S, hidx, Fintype.card_fin] at hrel
   have hd : (0 : ℝ) < finrank ℚ 𝔽 := by exact_mod_cast Module.finrank_pos
-  rw [show (padicValInt ℓ (Algebra.norm ℤ a) : ℝ) / finrank ℚ 𝔽 * FiniteRankModel.size2 S =
-      padicValInt ℓ (Algebra.norm ℤ a) * FiniteRankModel.size2 S / finrank ℚ 𝔽 by ring, ENNReal.ofReal_div_of_pos hd,
+  rw [show (padicValInt ℓ (Algebra.norm ℤ a) : ℝ) / finrank ℚ 𝔽 * FiniteRankModel.relativeDimension S =
+      padicValInt ℓ (Algebra.norm ℤ a) * FiniteRankModel.relativeDimension S / finrank ℚ 𝔽 by ring, ENNReal.ofReal_div_of_pos hd,
     ENNReal.ofReal_natCast, ENNReal.eq_div_iff (by exact_mod_cast hd.ne') (ENNReal.natCast_ne_top _)]
   exact hrel
 

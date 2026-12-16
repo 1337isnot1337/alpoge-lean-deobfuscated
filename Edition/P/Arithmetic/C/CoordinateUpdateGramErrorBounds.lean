@@ -1,6 +1,6 @@
 /- Reading edition
-Combines bounds on scale primes and the quadratic scale sum to control the Gram error for
-coordinate updates with interlacing tails.
+Proves coordinateUpdateReduction by replacing scale primes P with ⌈J^10⌉ and bounding
+coordinateGramError using scale-prime bounds and quadratic_scale_sum_approx.
 -/
 
 import P.Arithmetic.P.PlainLimitSystemRequirements
@@ -11,24 +11,24 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.ScaleApproximation.Setup2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
-    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels
+    AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
-private theorem scale_prime_ceil_and_bounds {J : ℝ} (hIndexJ : 0 ≤ J) {P : Nat.Primes} (hP : P ∈ ArithBounds.scalePrimes J) :
+private theorem scale_prime_ceil_and_bounds {J : ℝ} (hJNonneg : 0 ≤ J) {P : Nat.Primes} (hP : P ∈ ArithBounds.scalePrimes J) :
     ⌈J ^ 10⌉₊ ≤ (P : ℕ) ∧ J ^ 10 ≤ ((P : ℕ) : ℝ) ∧ ((P : ℕ) : ℝ) ≤ 2 * J ^ 10 := by
   have hP' : (P : ℕ) ∈ (Finset.Icc ⌈J ^ 10⌉₊ ⌊2 * J ^ 10⌋₊).filter Nat.Prime := Finset.mem_subtype.1 hP
   rw [Finset.mem_filter, Finset.mem_Icc] at hP'
   obtain ⟨⟨h1, h2⟩, -⟩ := hP'
   exact ⟨h1, Nat.ceil_le.1 h1, (Nat.le_floor_iff (by positivity)).1 h2⟩
 
-private theorem coordinate_gram_error_bounds (n k t J lam L ackermannBound2 card s P : ℝ) (hn : 0 ≤ n) (hnt :
-    n ≤ t) (ht : 20 ≤ t) (hIndexJ : 20 ≤ J)
+private theorem coordinate_gram_error_bounds (n k t J lam L quadraticScaleSum card s P : ℝ) (hn : 0 ≤ n) (hnt :
+    n ≤ t) (ht : 20 ≤ t) (hJGe20 : 20 ≤ J)
     (hTPowSevenLeJ : t ^ 7 ≤ J) (hL : 0 ≤ L) (hLLeLam : L ≤ lam)
-    (hAckermannEstimate : |ackermannBound2 - (1 - (1 / 2 : ℝ) ^ 2) / 2 * L ^ 2| ≤ 3 * (t⁻¹ ^ 2) * L ^ 2)
+    (hQuadScaleSumApprox : |quadraticScaleSum - (1 - (1 / 2 : ℝ) ^ 2) / 2 * L ^ 2| ≤ 3 * (t⁻¹ ^ 2) * L ^ 2)
     (hc0 : 0 ≤ card) (hc : card ≤ 2 * t ^ 2) (hKNonneg9 : 0 ≤ k) (hk : k ≤ J) (hs0 : 0 ≤ s) (hs : s ≤ J)
     (hP : J ^ 10 ≤ P) :
-    0 ≤ t⁻¹ ^ 2 * (n * ackermannBound2) + 2 * n * k * (2 + 2 * n + n * s) * (card + 1) ^ 2 * lam ^ 2 / P ∧
-    t⁻¹ ^ 2 * (n * ackermannBound2) + 2 * n * k * (2 + 2 * n + n * s) * (card + 1) ^ 2 * lam ^ 2 / P ≤ n * lam ^ 2 / (2 * t ^ 2) := by
+    0 ≤ t⁻¹ ^ 2 * (n * quadraticScaleSum) + 2 * n * k * (2 + 2 * n + n * s) * (card + 1) ^ 2 * lam ^ 2 / P ∧
+    t⁻¹ ^ 2 * (n * quadraticScaleSum) + 2 * n * k * (2 + 2 * n + n * s) * (card + 1) ^ 2 * lam ^ 2 / P ≤ n * lam ^ 2 / (2 * t ^ 2) := by
   have t0 : 0 < t := by linarith
   have hJPos : 0 < J := by linarith
   have P0 : 0 < P := lt_of_lt_of_le (by positivity) hP
@@ -37,10 +37,10 @@ private theorem coordinate_gram_error_bounds (n k t J lam L ackermannBound2 card
     rw [inv_pow, ← one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
     nlinarith
   have L2 : L ^ 2 ≤ lam ^ 2 := pow_le_pow_left₀ hL hLLeLam 2
-  rw [abs_le] at hAckermannEstimate
+  rw [abs_le] at hQuadScaleSumApprox
   have hInvTSqMulLSqBound : t⁻¹ ^ 2 * L ^ 2 ≤ 1 / 400 * L ^ 2 := mul_le_mul_of_nonneg_right hInvTSqBound (sq_nonneg L)
-  have hAckermannBoundNonneg : 0 ≤ ackermannBound2 := by nlinarith [sq_nonneg L]
-  have hAckermannBoundLe : ackermannBound2 ≤ 2 / 5 * lam ^ 2 := by nlinarith [sq_nonneg L]
+  have hQuadScaleSumNonneg : 0 ≤ quadraticScaleSum := by nlinarith [sq_nonneg L]
+  have hQuadScaleSumLe : quadraticScaleSum ≤ 2 / 5 * lam ^ 2 := by nlinarith [sq_nonneg L]
   have hXNonneg : 0 ≤ 2 + 2 * n + n * s := by positivity
   have hX : 2 + 2 * n + n * s ≤ 3 * t * J := by
     have : n * s ≤ t * J := mul_le_mul hnt hs hs0 t0.le
@@ -54,7 +54,7 @@ private theorem coordinate_gram_error_bounds (n k t J lam L ackermannBound2 card
     have a2 : 2 * k * (2 + 2 * n + n * s) ≤ 2 * J * (3 * t * J) := mul_le_mul a1 hX hXNonneg (by linarith)
     exact mul_le_mul a2 hC (by positivity) (by positivity)
   have hLowerJPowSeven : (1080 : ℝ) ≤ J ^ 7 := by
-    have : (20 : ℝ) ^ 7 ≤ J ^ 7 := pow_le_pow_left₀ (by norm_num) hIndexJ 7
+    have : (20 : ℝ) ^ 7 ≤ J ^ 7 := pow_le_pow_left₀ (by norm_num) hJGe20 7
     norm_num at this ⊢
     linarith
   have hQP : Q * (10 * t ^ 2) ≤ P := by
@@ -78,33 +78,33 @@ private theorem coordinate_gram_error_bounds (n k t J lam L ackermannBound2 card
     linarith
   have hNLamSqMulRatioBound : n * lam ^ 2 * (Q / P) ≤ n * lam ^ 2 * (1 / (10 * t ^ 2)) :=
       mul_le_mul_of_nonneg_left hQDivPBound hNLamSqNonneg
-  have T1 : t⁻¹ ^ 2 * (n * ackermannBound2) ≤ t⁻¹ ^ 2 * (n * (2 / 5 * lam ^ 2)) :=
-    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hAckermannBoundLe hn) hInvTSqNonneg
+  have T1 : t⁻¹ ^ 2 * (n * quadraticScaleSum) ≤ t⁻¹ ^ 2 * (n * (2 / 5 * lam ^ 2)) :=
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hQuadScaleSumLe hn) hInvTSqNonneg
   have hsum : t⁻¹ ^ 2 * (n * (2 / 5 * lam ^ 2)) + n * lam ^ 2 * (1 / (10 * t ^ 2)) = n * lam ^ 2 / (2 * t ^ 2) := by
     field_simp
     ring
   have hNLamSqMulRatioNonneg : 0 ≤ n * lam ^ 2 * (Q / P) := mul_nonneg hNLamSqNonneg (div_nonneg hQNonneg P0.le)
   rw [hFactorQDivP]
   constructor
-  · have : 0 ≤ t⁻¹ ^ 2 * (n * ackermannBound2) := mul_nonneg hInvTSqNonneg (mul_nonneg hn hAckermannBoundNonneg)
+  · have : 0 ≤ t⁻¹ ^ 2 * (n * quadraticScaleSum) := mul_nonneg hInvTSqNonneg (mul_nonneg hn hQuadScaleSumNonneg)
     linarith
   · linarith
 
 theorem coordinate_update_reduction : coordinateUpdateReduction := by
-  intro baseParam A d n W
+  intro hPrimeUpdateBound A d n W
   have hB := W.explicitBounds
   have hT := W.scaleHyp
-  have hIndexJ : (0 : ℝ) ≤ W.J := by linarith [hB.hJLarge]
+  have hJNonneg : (0 : ℝ) ≤ W.J := by linarith [hB.hJLarge]
   have hη := eta_of_scale_bounds hT.hLogLarge
-  obtain ⟨𝒥, hFamily, -⟩ := hT.spanningFamily
-  have hl : ∀ x ∈ W.Λ, 0 < x ∧ PrimeCoordinates.upperWindow (etaOfScale W.t) x ≤ ((ceilLogPow W.b W.t : ℕ) : ℝ) := fun x hx =>
-    ⟨(hT.mem x hx).1, (hT.mem x hx).2.trans (by exact_mod_cast log_pow_le_ceil)⟩
+  obtain ⟨𝒥, hFamily, -⟩ := hT.exists_scheme_family
+  have hl : ∀ x ∈ W.Λ, 0 < x ∧ PrimeCoordinates.upperWindow (etaOfScale W.t) x ≤ ((ceilScalePow W.b W.t : ℕ) : ℝ) := fun x hx =>
+    ⟨(hT.mem x hx).1, (hT.mem x hx).2.trans (by exact_mod_cast scale_pow_le_ceil)⟩
   refine ⟨?_, ?_⟩
   · intro P hP σ _ _ α γ a k hPowNeZero ha hk
-    obtain ⟨hc, h1, h2⟩ := scale_prime_ceil_and_bounds hIndexJ hP
+    obtain ⟨hc, h1, h2⟩ := scale_prime_ceil_and_bounds hJNonneg hP
     obtain ⟨zeta, hζ⟩ := hFamily P h1 h2
     have hTwoKAddEightLeP : 2 * k + 8 ≤ (P : ℕ) := hk.trans hc
-    have key := baseParam hPowNeZero a ha k (P : ℕ) (A.res P) (etaOfScale W.t) W.Λ (𝒥 P h1 h2) ((ceilLogPow W.b W.t :
+    have key := hPrimeUpdateBound hPowNeZero a ha k (P : ℕ) (A.res P) (etaOfScale W.t) W.Λ (𝒥 P h1 h2) ((ceilScalePow W.b W.t :
         ℕ) : ℝ) zeta hη.1 hη.2
       hl hTwoKAddEightLeP
     rw [hζ]
@@ -114,13 +114,13 @@ theorem coordinate_update_reduction : coordinateUpdateReduction := by
       have : (0 : ℝ) < W.J ^ 10 := by have := hB.hJLarge; positivity
       exact this.trans_le (Nat.le_ceil _)
     have hnum : 0 ≤ 2 * (n : ℝ) * k * (2 + 2 * n + n * ∑ q, (a q : ℝ)) * (W.Λ.card + 1) ^ 2 *
-        ((ceilLogPow W.b W.t : ℕ) : ℝ) ^ 2 := by positivity
+        ((ceilScalePow W.b W.t : ℕ) : ℝ) ^ 2 := by positivity
     have hWeightedProductBound : 2 * (n : ℝ) * k * (2 + 2 * n + n * ∑ q, (a q : ℝ)) * (W.Λ.card + 1) ^ 2 *
-        ((ceilLogPow W.b W.t : ℕ) : ℝ) ^ 2 / ((P : ℕ) : ℝ) ≤ 2 * (n : ℝ) * k * (2 + 2 * n + n * ∑ q, (a q : ℝ)) *
-        (W.Λ.card + 1) ^ 2 * ((ceilLogPow W.b W.t : ℕ) : ℝ) ^ 2 / (⌈W.J ^ 10⌉₊ : ℝ) :=
+        ((ceilScalePow W.b W.t : ℕ) : ℝ) ^ 2 / ((P : ℕ) : ℝ) ≤ 2 * (n : ℝ) * k * (2 + 2 * n + n * ∑ q, (a q : ℝ)) *
+        (W.Λ.card + 1) ^ 2 * ((ceilScalePow W.b W.t : ℕ) : ℝ) ^ 2 / (⌈W.J ^ 10⌉₊ : ℝ) :=
       div_le_div_of_nonneg_left hnum hpos (by exact_mod_cast hc)
-    have e : W.coordinateGramError k (∑ q, (a q : ℝ)) = etaOfScale W.t * (n * ackermannBound2 W.t W.Λ) + 2 * (n : ℝ) * k *
-        (2 + 2 * n + n * ∑ q, (a q : ℝ)) * (W.Λ.card + 1) ^ 2 * ((ceilLogPow W.b W.t : ℕ) : ℝ) ^ 2 / (⌈W.J ^ 10⌉₊ : ℝ) := rfl
+    have e : W.coordinateGramError k (∑ q, (a q : ℝ)) = etaOfScale W.t * (n * quadraticScaleSum W.t W.Λ) + 2 * (n : ℝ) * k *
+        (2 + 2 * n + n * ∑ q, (a q : ℝ)) * (W.Λ.card + 1) ^ 2 * ((ceilScalePow W.b W.t : ℕ) : ℝ) ^ 2 / (⌈W.J ^ 10⌉₊ : ℝ) := rfl
     rw [e]
     exact sub_le_sub_left (add_le_add le_rfl hWeightedProductBound) _
   · intro k s hk hs0 hs
@@ -133,8 +133,8 @@ theorem coordinate_update_reduction : coordinateUpdateReduction := by
     have hsq := quadratic_scale_sum_approx (θ := 1 / 2) (by norm_num) (by norm_num) hη.1 hη.2 hL
     have hcard : (W.Λ.card : ℝ) ≤ 2 * W.t ^ 2 := hT.card
     have hP : W.J ^ 10 ≤ (⌈W.J ^ 10⌉₊ : ℝ) := Nat.le_ceil _
-    have := coordinate_gram_error_bounds n k W.t W.J ((ceilLogPow W.b W.t : ℕ) : ℝ) (W.t ^ W.b) (ackermannBound2 W.t W.Λ) W.Λ.card s
-      (⌈W.J ^ 10⌉₊ : ℝ) hn (by linarith) hTwentyLeT hB.hJLarge hTPowSevenLeJ hL.le log_pow_le_ceil hsq (Nat.cast_nonneg _) hcard
+    have := coordinate_gram_error_bounds n k W.t W.J ((ceilScalePow W.b W.t : ℕ) : ℝ) (W.t ^ W.b) (quadraticScaleSum W.t W.Λ) W.Λ.card s
+      (⌈W.J ^ 10⌉₊ : ℝ) hn (by linarith) hTwentyLeT hB.hJLarge hTPowSevenLeJ hL.le scale_pow_le_ceil hsq (Nat.cast_nonneg _) hcard
       (Nat.cast_nonneg _) hk hs0 hs hP
     exact this
 

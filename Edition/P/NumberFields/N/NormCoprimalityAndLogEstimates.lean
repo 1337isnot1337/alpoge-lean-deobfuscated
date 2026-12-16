@@ -9,7 +9,7 @@ import P.NumberFields.A.ArithmeticJetReductionStatements
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 
 namespace ArithmeticReductionEstimates
 
@@ -90,10 +90,10 @@ theorem log_norm_shift_bounds {F : Type} [Field F] [NumberField F] {s : 𝓞 F} 
 theorem norm_le_of_boundedBy {A : LocalExpansionData} {y : A.M.F} {R : ℕ} (hy : LocalModels.IsIntegerStep y R) : norm2 y ≤ R :=
   (grid_bounded_one_iff_integer_step.2 hy).bounded2.norm_le_of_boundedBy R.cast_nonneg A.mass2.le
 
-theorem norm_truncation_le {A : LocalExpansionData} {y : A.M.F} {R : ℕ} (hy : LocalModels.IsIntegerStep y R) : norm2 y.center2 ≤ R :=
-  (Filtration2.norm_truncation_le (L := A.M.Sub Unit) A.mass2 y).trans (norm_le_of_boundedBy hy)
+theorem norm_truncation_le {A : LocalExpansionData} {y : A.M.F} {R : ℕ} (hy : LocalModels.IsIntegerStep y R) : norm2 y.centerByFirstMoment ≤ R :=
+  (Filtration2.norm_centerByFirstMoment_le (L := A.M.Sub Unit) A.mass2 y).trans (norm_le_of_boundedBy hy)
 
-theorem abs_degree_le {A : LocalExpansionData} {y : A.M.F} {R : ℕ} (hy : LocalModels.IsIntegerStep y R) : |y.mean2| ≤ R :=
+theorem abs_degree_le {A : LocalExpansionData} {y : A.M.F} {R : ℕ} (hy : LocalModels.IsIntegerStep y R) : |y.firstMoment| ≤ R :=
   (Filtration2.abs_firstMoment_le_norm_of_mass_one (L := A.M.Sub Unit) A.mass2 y).trans (norm_le_of_boundedBy hy)
 
 theorem neg_weighted_sum_le_of_close {k : ℕ} (t L B : ℝ) (x M : Fin k → ℝ) (hx : ∀ v, |x v - t| ≤ L) (hM : ∀ v, |M v| ≤ B) :
@@ -182,8 +182,8 @@ theorem coprime_sub {F : Type} [Field F] [NumberField F] {s : 𝓞 F} {q m H : �
     exact h1.add_mul_left_left _
 
 theorem lift_bot (A : LocalExpansionData) (ℓ : Nat.Primes) {ι : Type} [Fintype ι] : A.B.placeImage ℓ (⊥ : A.M.Sub ι) = ⊥ :=
-  (SubmoduleGrowthTheory.eq_of_le_of_growth_rate_eq SubmoduleGrowthTheory.saturated_bot_growth_rate (A.B.pure2 ℓ ⊥).1 bot_le
-    (by rw [(A.B.pure2 ℓ ⊥).2, SubmoduleGrowthTheory.val_bot3, FiniteRankModel.dim_bot])).symm
+  (SubmoduleGrowthTheory.eq_of_le_of_growth_rate_eq SubmoduleGrowthTheory.isIntegralSaturated_bot (A.B.pure2 ℓ ⊥).1 bot_le
+    (by rw [(A.B.pure2 ℓ ⊥).2, SubmoduleGrowthTheory.growth_rate_bot, FiniteRankModel.dim_bot])).symm
 
 end ArithmeticReductionEstimates
 
@@ -193,11 +193,11 @@ theorem arithmetic_reduction_estimates_holds : ArithmeticReductionEstimates := b
   refine ⟨fun C s Q hs hQ => ⟨(hCardinalityBounds A C s Q hs hQ).1, (hCardinalityBounds A C s Q hs hQ).2.1⟩, ?_, fun C => hReduced A C⟩
   intro k R H N z C q m R' s y hy hyR hYBound hN hcop hAux
   set Q : ℕ := (q : ℕ) ^ m with hQDef
-  set n := (A.bracket2 q).nu2 y
+  set n := (A.bracket2 q).centeredLift y
   have hQ : 0 < Q := pow_pos q.2.pos m
   have hQPos : (0 : ℝ) < Q := by exact_mod_cast hQ
   have hQCast : ((Q : ℕ) : ℝ) = ((q : ℕ) : ℝ) ^ m := by simp [hQDef]
-  have hDigitComboZero : (A.bracket2 q).volume3 n = 0 := ((A.bracket2 q).center_properties y y).2.1
+  have hDigitComboZero : (A.bracket2 q).relativeVolume n = 0 := ((A.bracket2 q).centeredLift_bounds y y).2.1
   have hst : A.B.IsStableUnderIntegers q n := hA.1.nu q y hy
   have hHouseNonneg := house_nonneg (s : A.F)
   have hs : ∀ v, s ≠ N v * Q := fun v e => by
@@ -210,7 +210,7 @@ theorem arithmetic_reduction_estimates_holds : ArithmeticReductionEstimates := b
     nlinarith
   have hCoprimeQ : IsCoprime s (Q : A.CoordPolynomial) := by simpa [hQDef] using hcop
   have hHouseLeQ : house (s : A.F) ≤ Q := by rw [hQCast]; linarith
-  have hGenerated : ∀ e, A.B.toEquivariantModel.Generated (C.E.product_le_sections e) := fun e => (C.E.word_saturatedFamily_and_sections (fun v => (C.E.fin v).2) e e).2
+  have hGenerated : ∀ e, A.B.toEquivariantModel.Generated (C.E.sectionSpace e) := fun e => (C.E.word_saturatedFamily_and_sections (fun v => (C.E.fin v).2) e e).2
   obtain ⟨fin, component2, mean, steps, hStepBound⟩ := hCardinalityBounds A C s Q hs hQ
   obtain ⟨𝔓, x, hPMem, hx, tor⟩ := hPeriodAux A C s Q hA hs hQ hCoprimeQ
   have hQNotMem : q ∉ 𝔓 := fun hq => by
@@ -220,12 +220,12 @@ theorem arithmetic_reduction_estimates_holds : ArithmeticReductionEstimates := b
     exact coprime_sub q.2 hYBound (hN v) (C.le v) hcop hAux
   have hsum := hSumAux A q n (vectorJet C s Q) (k * R) hDigitComboZero fin component2
   have hSectionsBound := hSections A C.E q n hDigitComboZero
-  have ev := fun j => hEAux A q n s Q j (C.E.product_le_sections (j + 1)) 𝔓 hA hst hQ hCoprimeQ hHouseLeQ (hGenerated _) hQNotMem
-  have hDivAt := fun j => hDiv A q n s Q j (C.E.product_le_sections j) hA hst hQ hCoprimeQ hHouseLeQ (hGenerated _)
+  have ev := fun j => hEAux A q n s Q j (C.E.sectionSpace (j + 1)) 𝔓 hA hst hQ hCoprimeQ hHouseLeQ (hGenerated _) hQNotMem
+  have hDivAt := fun j => hDiv A q n s Q j (C.E.sectionSpace j) hA hst hQ hCoprimeQ hHouseLeQ (hGenerated _)
   have step : ∀ j : ℕ, -degreeWithLocalHeight A q n ((vectorJet C s Q).step (((k * R : ℕ) : ℝ) - j)) ≤
-      degreeWithLocalHeight A q n (C.E.product_le_sections j) - degreeWithLocalHeight A q n (C.E.product_le_sections (j + 1)) -
-      Real.log Q * (FiniteRankModel.size2 (C.E.product_le_sections j) - j * FiniteRankModel.size2 ((vectorJet C s Q).step (((k * R : ℕ) : ℝ) - j))) -
-      ∑ ℓ ∈ 𝔓, Real.log ℓ * (A.B.opDefect ℓ (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) (C.E.product_le_sections (j + 1))).toReal +
+      degreeWithLocalHeight A q n (C.E.sectionSpace j) - degreeWithLocalHeight A q n (C.E.sectionSpace (j + 1)) -
+      Real.log Q * (FiniteRankModel.relativeDimension (C.E.sectionSpace j) - j * FiniteRankModel.relativeDimension ((vectorJet C s Q).step (((k * R : ℕ) : ℝ) - j))) -
+      ∑ ℓ ∈ 𝔓, Real.log ℓ * (A.B.opDefect ℓ (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) (C.E.sectionSpace (j + 1))).toReal +
       (degreeMapError A.F (j + 2) 1 + degreeMapError A.F (2 * j + 1) j) := by
     intro j
     have e := ev j
@@ -236,19 +236,19 @@ theorem arithmetic_reduction_estimates_holds : ArithmeticReductionEstimates := b
     linarith
   have A1 := Finset.sum_le_sum fun j (_ : j ∈ Finset.range (2 * (k * R))) => step j
   simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_neg_distrib, ← Finset.mul_sum] at A1
-  have hAdjustedDegreeSum : ∑ j ∈ Finset.range (2 * (k * R)), degreeWithLocalHeight A q n (C.E.product_le_sections j) -
-      ∑ j ∈ Finset.range (2 * (k * R)), degreeWithLocalHeight A q n (C.E.product_le_sections (j + 1)) =
-      degreeWithLocalHeight A q n (C.E.product_le_sections 0) - degreeWithLocalHeight A q n (C.E.product_le_sections (2 * (k * R))) := by
+  have hAdjustedDegreeSum : ∑ j ∈ Finset.range (2 * (k * R)), degreeWithLocalHeight A q n (C.E.sectionSpace j) -
+      ∑ j ∈ Finset.range (2 * (k * R)), degreeWithLocalHeight A q n (C.E.sectionSpace (j + 1)) =
+      degreeWithLocalHeight A q n (C.E.sectionSpace 0) - degreeWithLocalHeight A q n (C.E.sectionSpace (2 * (k * R))) := by
     rw [← Finset.sum_sub_distrib]; exact Finset.sum_range_sub' _ _
   simp only [Finset.sum_sub_distrib] at hStepBound
   rw [← hsum, hAdjustedDegreeSum, hStepBound] at A1
-  have hRadiusEq : C.E.degree2 = k * R := by simp [LocalModels.Data2.degree2, C.range]
+  have hRadiusEq : C.E.totalRadius = k * R := by simp [LocalModels.Data2.totalRadius, C.range]
   rw [hRadiusEq, C.H_eq_map_weight] at hSectionsBound
   simp only [C.component2, Finset.sum_neg_distrib] at hSectionsBound
-  have hInitialDegreeNonpos : degreeWithLocalHeight A q n (C.E.product_le_sections 0) ≤ 0 := by
+  have hInitialDegreeNonpos : degreeWithLocalHeight A q n (C.E.sectionSpace 0) ≤ 0 := by
     have d0 := A.dg.nonpos _ (hGenerated 0)
-    have hInitialHeightZero : A.B.localHeight q (C.E.product_le_sections 0) n = 0 := by
-      rw [SubmoduleModel.Sub.eq_of_isEmpty (C.E.product_le_sections 0) ⊥, ArithmeticModel2.localHeight, lift_bot, Closed2.heightAt_bot n.pt.2]
+    have hInitialHeightZero : A.B.localHeight q (C.E.sectionSpace 0) n = 0 := by
+      rw [SubmoduleModel.Sub.eq_of_isEmpty (C.E.sectionSpace 0) ⊥, ArithmeticModel2.localHeight, lift_bot, Closed2.heightAt_bot n.pt.2]
     unfold degreeWithLocalHeight
     rw [hInitialHeightZero, mul_zero, add_zero]
     exact d0
@@ -288,29 +288,29 @@ theorem arithmetic_reduction_estimates_holds : ArithmeticReductionEstimates := b
     have := mul_nonneg hKNonneg hLNonneg
     rw [abs_le]
     constructor <;> linarith
-  have hM : ∀ v, |(k * R + f.mean2) * (R - (z v).mean2) - norm2 f.center2 * norm2 (z v).center2| ≤ 5 * (k * R) * R :=
+  have hM : ∀ v, |(k * R + f.firstMoment) * (R - (z v).firstMoment) - norm2 f.centerByFirstMoment * norm2 (z v).centerByFirstMoment| ≤ 5 * (k * R) * R :=
     fun v => by
-    have a1 : |k * R + f.mean2| ≤ 2 * (k * R) := (abs_add_le _ _).trans (by rw [abs_of_nonneg (by positivity)]; linarith)
-    have a2 : |R - (z v).mean2| ≤ 2 * R := (abs_sub _ _).trans (by rw [abs_of_nonneg hRNonneg]; linarith [abs_degree_le (hZCondition v)])
+    have a1 : |k * R + f.firstMoment| ≤ 2 * (k * R) := (abs_add_le _ _).trans (by rw [abs_of_nonneg (by positivity)]; linarith)
+    have a2 : |R - (z v).firstMoment| ≤ 2 * R := (abs_sub _ _).trans (by rw [abs_of_nonneg hRNonneg]; linarith [abs_degree_le (hZCondition v)])
     have a3 := norm_truncation_le (hZCondition v)
     have p1 := mul_le_mul a1 a2 (abs_nonneg _) (by positivity)
     have p2 := mul_le_mul hShiftedStepBound a3 (normOf_nonneg _) (by positivity)
-    have hNormProdNonneg := mul_nonneg (normOf_nonneg f.center2) (normOf_nonneg (z v).center2)
+    have hNormProdNonneg := mul_nonneg (normOf_nonneg f.centerByFirstMoment) (normOf_nonneg (z v).centerByFirstMoment)
     rw [← abs_mul] at p1
     refine (abs_sub _ _).trans ?_
     rw [abs_of_nonneg hNormProdNonneg]
     linarith
   have key := neg_weighted_sum_le_of_close t ((k + 1) * L) (5 * (k * R) * R) x
-    (fun v => (k * R + f.mean2) * (R - (z v).mean2) - norm2 f.center2 * norm2 (z v).center2) hAbsSubLe hM
-  have hMomentSumEq : ∑ v, ((k * R + f.mean2) * (R - (z v).mean2) - norm2 f.center2 * norm2 (z v).center2) =
-      (k * R + f.mean2) * (k * R - f.mean2) - norm2 f.center2 * ∑ v, norm2 (z v).center2 := by
+    (fun v => (k * R + f.firstMoment) * (R - (z v).firstMoment) - norm2 f.centerByFirstMoment * norm2 (z v).centerByFirstMoment) hAbsSubLe hM
+  have hMomentSumEq : ∑ v, ((k * R + f.firstMoment) * (R - (z v).firstMoment) - norm2 f.centerByFirstMoment * norm2 (z v).centerByFirstMoment) =
+      (k * R + f.firstMoment) * (k * R - f.firstMoment) - norm2 f.centerByFirstMoment * ∑ v, norm2 (z v).centerByFirstMoment := by
     rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_const,
       Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mean]
   rw [hMomentSumEq] at key
-  have hFBound := Filtration2.normOf_truncation_sq (L := A.M.Sub Unit) A.mass2 f
-  have alg : -t * (norm2 f ^ 2 - (k * R) ^ 2) - t * ((k * R + f.mean2) * (k * R - f.mean2) -
-      norm2 f.center2 * ∑ v, norm2 (z v).center2) = t * (norm2 f.center2 * (∑ v, norm2 (z v).center2 - norm2 f.center2)) := by
-    rw [show norm2 f ^ 2 = norm2 f.center2 ^ 2 + f.mean2 ^ 2 by linarith]
+  have hFBound := Filtration2.normOf_centerByFirstMoment_sq (L := A.M.Sub Unit) A.mass2 f
+  have alg : -t * (norm2 f ^ 2 - (k * R) ^ 2) - t * ((k * R + f.firstMoment) * (k * R - f.firstMoment) -
+      norm2 f.centerByFirstMoment * ∑ v, norm2 (z v).centerByFirstMoment) = t * (norm2 f.centerByFirstMoment * (∑ v, norm2 (z v).centerByFirstMoment - norm2 f.centerByFirstMoment)) := by
+    rw [show norm2 f ^ 2 = norm2 f.centerByFirstMoment ^ 2 + f.firstMoment ^ 2 by linarith]
     ring
   have hTEqMulLog : t = m * Real.log (q : ℕ) := by rw [ht, hQCast, Real.log_pow]
   have hKSqLeCube : (k : ℝ) ^ 2 ≤ k ^ 3 := by

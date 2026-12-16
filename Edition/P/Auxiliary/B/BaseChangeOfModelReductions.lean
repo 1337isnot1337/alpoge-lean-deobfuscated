@@ -1,7 +1,7 @@
 /- Reading edition
-Shows integer matrices commute with field extension, base change preserves relative values
-and equivariance, and hence a model reduction over one field transfers to an extension
-field.
+Shows intMatrixCast commutes with algebraMap and base change preserves relative
+valuations. For an algebraic field extension K' of K, lifts the model and group action
+to build ModelTransportData and transfer a FrobeniusPointReduction from K to K'.
 -/
 
 module
@@ -59,9 +59,9 @@ theorem FrobeniusPointReduction.reduction_baseChange {A : EquivariantModel ℚ} 
             dim_red S := (B.hDimPreserved _ _).trans (r.dim_red S)
             redStep x c hx := congrArg (B.app Unit) (r.redStep x c hx)
             map_renaming_eq_action g ι _ S := (congrArg (B.app ι) (r.map_renaming_eq_action g ι S)).trans (ha g ι _).symm
-            red_add S S' := (congrArg (B.app _) (r.red_add S S')).trans (B.app_prod _ _)
-            red_shift_bounds t S := ?_ }⟩
-  obtain ⟨le, rel⟩ := r.red_shift_bounds t S
+            red_blockSum S S' := (congrArg (B.app _) (r.red_blockSum S S')).trans (B.app_prod _ _)
+            red_map_bounds t S := ?_ }⟩
+  obtain ⟨le, rel⟩ := r.red_map_bounds t S
   have e := B.mapComm (intMatrixCast K t) (r.red S)
   rw [intMatrix_map_algebraMap] at e
   exact ⟨e.symm.trans_le (OrderHomClass.mono (B.app _) le),

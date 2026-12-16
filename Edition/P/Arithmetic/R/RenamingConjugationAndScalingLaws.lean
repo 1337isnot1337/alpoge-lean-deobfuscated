@@ -10,7 +10,7 @@ import P.Arithmetic.M.ModularShearAndScalingSurjectivity
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E.DegreeCompatible
     ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
@@ -53,7 +53,7 @@ theorem renaming_result_of_scaling_laws : inverseRenamingNearFixedReduction := b
       refine congrArg (fun v => Φ v β) (funext fun α => ?_)
       exact congrFun ((rename_conjugate_rename g h (E α)).trans (congrArg (rename2 g) (hh α))) ω
     rw [← mul_smul, show h * g⁻¹ = g⁻¹ * (g * h * g⁻¹) by group, mul_smul, hk]
-  · rw [show A.restrictValue P (g⁻¹ • y) = g⁻¹ • A.restrictValue P y from ArithmeticModel.reduce_action P g⁻¹ y, _root_.dist_smul]
+  · rw [show A.reduceFiltration P (g⁻¹ • y) = g⁻¹ • A.reduceFiltration P y from ArithmeticModel.reduce_action P g⁻¹ y, _root_.dist_smul]
     exact hd
 
 end ArithmeticCore.E.InfiniteDepthScaling

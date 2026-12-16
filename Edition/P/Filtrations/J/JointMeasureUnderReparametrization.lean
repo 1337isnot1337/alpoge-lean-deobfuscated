@@ -37,7 +37,7 @@ theorem joint_measure_prod_upper_sets (x y : Filtration2 L) {U V : Set ℝ} (hU 
   rw [← measure_biUnion_ordConnected y _ (fun _ _ l => prod_mono le_rfl (Ici_subset_Ici.2 l)) first hV.ordConnected,
     ← prod_iUnion₂, biUnion_Ici_eq_upper_set hV]
 
-theorem jointMeasure_comp (φ ψ : ℝ → ℝ) (hφ : FrobeniusData φ) (hψ : FrobeniusData ψ) (x y : Filtration2 L) :
+theorem jointMeasure_comp (φ ψ : ℝ → ℝ) (hφ : MonotoneWithLinearGrowth φ) (hψ : MonotoneWithLinearGrowth ψ) (x y : Filtration2 L) :
     jointMeasure (comp φ hφ x) (comp ψ hψ y) = (jointMeasure x y).map fun p => (φ p.1, ψ p.2) :=
   jointMeasure_unique _ _ fun a b => by
     have hMeas : Measurable fun p : ℝ × ℝ => (φ p.1, ψ p.2) :=
@@ -46,7 +46,7 @@ theorem jointMeasure_comp (φ ψ : ℝ → ℝ) (hφ : FrobeniusData φ) (hψ : 
       ← joint_measure_prod_upper_sets x y (fun _ _ l h => h.trans (hφ.mono l)) fun _ _ l h => h.trans (hψ.mono l)]
     rfl
 
-theorem jointMeasure_self (x : Filtration2 L) : jointMeasure x x = x.extendedGroupLaw.map fun a => (a, a) :=
+theorem jointMeasure_self (x : Filtration2 L) : jointMeasure x x = x.marginalMeasure.map fun a => (a, a) :=
   jointMeasure_unique _ _ fun a b => by
     rw [map_measureReal_apply (by fun_prop) (measurableSet_Ici.prod measurableSet_Ici), ← x.anti.map_sup, ← distribution_Ici,
       ← Ici_inter_Ici]
@@ -55,13 +55,13 @@ theorem jointMeasure_self (x : Filtration2 L) : jointMeasure x x = x.extendedGro
 theorem iSup_step_Ici (x : Filtration2 L) (a : ℝ) : ⨆ b ∈ Ici a, x.step b = x.step a :=
   le_antisymm (iSup₂_le fun _ h => x.anti h) (le_iSup₂_of_le a self_mem_Ici le_rfl)
 
-theorem tail_sum_mul_left (t : ℝ≥0) : FrobeniusData fun a => (t : ℝ) * a where
+theorem admissible_mul_left (t : ℝ≥0) : MonotoneWithLinearGrowth fun a => (t : ℝ) * a where
   mono _ _ h := mul_le_mul_of_nonneg_left h t.coe_nonneg
-  card_weightLevel_sqrt_growth := ⟨t, fun a => by
+  linear_growth := ⟨t, fun a => by
     rw [abs_mul, abs_of_nonneg t.coe_nonneg]
     exact mul_le_mul_of_nonneg_left (by linarith) t.coe_nonneg⟩
 
-theorem scale_eq_comp (t : ℝ≥0) (x : Filtration2 L) : scale_transfer_props t x = comp _ (tail_sum_mul_left t) x := by
+theorem scale_eq_comp (t : ℝ≥0) (x : Filtration2 L) : scaleFiltration t x = comp _ (admissible_mul_left t) x := by
   ext a
   rw [step_comp]
   rcases eq_or_ne t 0 with rfl | ht
@@ -72,21 +72,21 @@ theorem scale_eq_comp (t : ℝ≥0) (x : Filtration2 L) : scale_transfer_props t
     simp only [mem_Ici, div_le_iff₀' pos, mem_ofPred_eq]
 
 theorem jointMeasure_scale (s t : ℝ≥0) (x y : Filtration2 L) :
-    jointMeasure (scale_transfer_props s x) (scale_transfer_props t y) = (jointMeasure x y).map fun p =>
+    jointMeasure (scaleFiltration s x) (scaleFiltration t y) = (jointMeasure x y).map fun p =>
         ((s : ℝ) * p.1, (t : ℝ) * p.2) := by
   rw [scale_eq_comp, scale_eq_comp, jointMeasure_comp]
 
-theorem admissible_id : FrobeniusData id := ⟨monotone_id, 1, fun a => by simp⟩
+theorem admissible_id : MonotoneWithLinearGrowth id := ⟨monotone_id, 1, fun a => by simp⟩
 
 theorem comp_id2 (x : Filtration2 L) : comp id admissible_id x = x := Filtration2.ext (funext fun a => iSup_step_Ici x a)
 
-theorem admissible_indicator_upper_set {U : Set ℝ} (hU : IsUpperSet U) : FrobeniusData (U.indicator 1) where
+theorem admissible_indicator_upper_set {U : Set ℝ} (hU : IsUpperSet U) : MonotoneWithLinearGrowth (U.indicator 1) where
   mono a b h := by
     by_cases ha : a ∈ U
     · simp [ha, hU h ha]
     · rw [indicator_of_notMem ha]
       exact indicator_nonneg (by simp) b
-  card_weightLevel_sqrt_growth := ⟨1, fun a => by
+  linear_growth := ⟨1, fun a => by
     by_cases h : a ∈ U <;> simp [h, add_nonneg]⟩
 
 theorem bool_indicator_eq_comp_upper (x : Filtration2 L) {U : Set ℝ} (hU : IsUpperSet U) :

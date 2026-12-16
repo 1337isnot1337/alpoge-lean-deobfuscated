@@ -119,16 +119,16 @@ theorem initial_column (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : Sca
   · have h0 : 0 ≤ √(encoding_of_combined_input s * firstErrorBound n a s) * s.lam := mul_nonneg (Real.sqrt_nonneg _) hLamLower
     refine ⟨fun _ _ => 0, fun _ g _ _ => action_zero g, ForMostGoodPrimes.of_forall2 (by linarith) fun p =>
       ⟨fun E E' _ => ?_, fun E E' _ => by rw [dist_self]; exact h0, fun E _ => ?_⟩,
-      fun V _ _ => ⟨0, (IsRat.topPath hA).mono (by positivity) (by positivity),
+      fun V _ _ => ⟨0, (IsRat.zero_of_estimates hA).mono (by positivity) (by positivity),
           ForMostGoodPrimes.of_forall2 (by linarith) fun p E _ => ?_⟩⟩
     · simp only [(T.low p).zero, dist_self]
       exact h0
     · rw [fixedProj, CompleteCATZeroSpace.proj_eq_self ((globally_fixed_closed_subcone (X := (𝒮 p).W.M.F)).1.closed_convex_nonempty globally_fixed_closed_subcone.2)
           (fun g => action_zero g)]
       exact (dist_self _).trans_le (by positivity)
-    · calc dist (A.restrictValue p.1 0) ((𝒮 p).shiftIncrement ((fun _ => (0 : (𝒮 p).W.M.F)) (reduce2 p.1 0 ∘ E)))
-            = norm2 (A.restrictValue p.1 (0 : A.M.F)) := by rw [ImportedHeightTransferSite.pushforward_zero]; rfl
-        _ = norm2 (0 : A.M.F) := (degree_reduce _ 0).2
+    · calc dist (A.reduceFiltration p.1 0) ((𝒮 p).pushforward ((fun _ => (0 : (𝒮 p).W.M.F)) (reduce2 p.1 0 ∘ E)))
+            = norm2 (A.reduceFiltration p.1 (0 : A.M.F)) := by rw [TowerTransport.pushforward_zero]; rfl
+        _ = norm2 (0 : A.M.F) := (reduce_firstMoment_and_norm _ 0).2
         _ ≤ _ := (dist_self _).trans_le (by positivity)
   obtain ⟨c, I, u, uo, hst, hnI, hper⟩ := hFixedPoint2 T hA hadm
   let i : Fin n := ⟨n - j, by omega⟩
@@ -148,7 +148,7 @@ theorem initial_column (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : Sca
     obtain ⟨hnum, -, -, hpn⟩ := hPrimeBounds hadm p
     have hp1 : (1 : ℝ) ≤ ((p.1 : ℕ) : ℝ) := by exact_mod_cast p.1.2.one_lt.le
     refine ⟨Locality.loc_restrict _, hx ▸ FiniteProbability.nondegenerate_coord (hTwoLeSize i) _,
-      (stabilizer_fixed_closed_subcone _).1.smul ρ _ ((hst.fix p).mono (SupportedStabilizerProjections.pair_index_mutual_dependence (Finset.subset_insert _ _))),
+      (stabilizer_fixed_closed_subcone _).1.smul ρ _ ((hst.fix p).mono (SupportedStabilizerProjections.restrict_determinedBy_of_subset (Finset.subset_insert _ _))),
           ?_, ?_, ?_⟩
     · have := (pow_le_pow_right₀ hp1 hj).trans (hpn.trans (hmono (show 1 ≤ 2 * n + 50 by omega)))
       simp only [m]
@@ -182,7 +182,7 @@ theorem initial_column (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : Sca
     have h4 : (0 : ℝ) ≤ s.budget n 10 (2 * n + 50) := Nat.cast_nonneg _
     simp only [m]
     nlinarith
-  have hScaledDistBound : ForMostGoodPrimes (2 * firstErrorBound n a s) fun p => dist (A.restrictValue p.1 (ρ • u)) ((𝒮 p).shiftIncrement (ρ • uo p)) ≤
+  have hScaledDistBound : ForMostGoodPrimes (2 * firstErrorBound n a s) fun p => dist (A.reduceFiltration p.1 (ρ • u)) ((𝒮 p).pushforward (ρ • uo p)) ≤
       ρ * tau2 n a s ∧
       ApproxPrimeShift (restrictTo (insert (c.name n) I)) x (ρ • uo p) j m s.J (4 * n * (6 * tau2 n a s)) ∧
       Lower (restrictTo (insert (c.name n) I)) x (ρ • uo p) (fun E => s.lambdaNNReal • (T.low p).G j E)
@@ -196,7 +196,7 @@ theorem initial_column (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : Sca
           (hst.fix p) hab hpp hMJPowLeSize hNLeJ i x hx
       rw [hij] at hP hL
       refine ⟨?_, hP, hL⟩
-      rw [ArithmeticModel.reduce_smul, ImportedHeightTransferSite.pushforward_smul, MetricCone.dist_smul_smul]
+      rw [ArithmeticModel.reduce_smul, TowerTransport.pushforward_smul, MetricCone.dist_smul_smul]
       exact mul_le_mul_of_nonneg_left hd ρ.2
   obtain ⟨liftWitness, hlift⟩ := hRationalApprox2 (k := 2 * n + 50) hA hadm (by omega) le_rfl hj
     (Nat.cast_le.1 (hmono (Nat.sub_le _ _))) (hst.rat.smul hA ρ) hR (hB.trans hScaleBound)
@@ -210,7 +210,7 @@ theorem initial_column (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : Sca
       ((((T.low p).good j).le_partition growthLabelVertex).smul _) hlo
     have up := hPartitionBound4 hnum hj (hsrc p) (hY p) hP
     refine ⟨fun E E' h => (low E E' h).trans hN2, fun E E' h => ?_, fun E hE => (h0 E hE).trans hNFourth⟩
-    have e := hDiagonalPartition (T.high p) E' (Locality.nondegenerate_snd_of_pair h)
+    have e := hDiagonalPartition (T.high p) E' (Locality.uniform_snd_of_pair h)
     beta_reduce
     rw [e]
     exact (up E E' h).trans hNCubeLe
@@ -236,7 +236,7 @@ private theorem iterated_prepend_zero {p : ℕ} [Fact p.Prime] [NeZero p] {W : R
     (L : OrderedLevels D η l) (j : ℕ) : model_integral_le_pow L 0 j = L.G j := by
   cases j <;> rfl
 
-private theorem dyadic_scale_nonneg {η : ℝ} (h₀ : 0 ≤ η) (h₁ : η ≤ 3) : 0 ≤ dyadicScale η :=
+private theorem dyadic_scale_nonneg {η : ℝ} (h₀ : 0 ≤ η) (h₁ : η ≤ 3) : 0 ≤ windowLogWidth η :=
   Real.log_nonneg ((one_le_div (by linarith)).2 (by linarith))
 
 theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : ScaleBounds)
@@ -250,7 +250,7 @@ theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleB
   have hl := hs.lam
   have hJ := hs.J
   have hLamCoe := hs.lambdaNNReal
-  have hbase : 1 ≤ s.base_proof n 10 := Nat.ceil_pos.2 (pow_pos (by nlinarith) _)
+  have hbase : 1 ≤ s.baseSizeBound n 10 := Nat.ceil_pos.2 (pow_pos (by nlinarith) _)
   obtain ⟨u, hu, lift⟩ := lifts V hVMem fun ω => (hV ω).trans (by
     exact_mod_cast ImportedChain.budget_mono2 hbase (by unfold ex; omega))
   have hWGeOne : (1 : ℝ) ≤ widthDenominator n a s := by exact_mod_cast hScaleGeOne
@@ -292,7 +292,7 @@ theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleB
     have := adm.exponent
     have := Nat.mul_le_mul (show 2 * a + 2 ≤ 12 * a + 12 by omega) (show j ≤ n + 1 by omega)
     omega
-  have key : ∀ p : PowerOfTwoConstraints 10 s.J, (ApproxLe (auxiliary_structure_of_components a s ^ j * √(encoding_of_combined_input s * firstErrorBound n a s) * s.lam)
+  have key : ∀ p : PrimeInDyadicInterval 10 s.J, (ApproxLe (auxiliary_structure_of_components a s ^ j * √(encoding_of_combined_input s * firstErrorBound n a s) * s.lam)
       (fun E => s.lambdaNNReal • (T.low p).G j E) (y p) ∧
       (ApproxLe (auxiliary_structure_of_components a s ^ j * √(encoding_of_combined_input s * firstErrorBound n a s) * s.lam) (y p) fun E =>
           s.lambdaNNReal • model_integral_le_pow (T.high p) (j - j) j E) ∧
@@ -303,7 +303,7 @@ theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleB
     have hEtaNonneg2 : 0 ≤ etaOfScale s := by unfold etaOfScale; positivity
     have hEtaLeOne : etaOfScale s ≤ 1 := pow_le_one₀ (by positivity) hinv
     have hTwoDivLe : (2 : ℝ) / widthDenominator n a s ≤ 2 := div_le_self (by norm_num) hWGeOne
-    have hNonneg : 0 ≤ dyadicScale (enlargedWidth n a s) :=
+    have hNonneg : 0 ≤ windowLogWidth (enlargedWidth n a s) :=
       dyadic_scale_nonneg (add_nonneg hEtaNonneg2 (by positivity)) (show etaOfScale s + 2 / widthDenominator n a s ≤ 3 by linarith)
     have hn : (n : ℝ) + 1 ≤ encoding_of_combined_input s := (ArithmeticCore.Scale3.nat_succ_le_T n).trans adm.ok.1
     have hj' : (j : ℝ) ≤ n := by exact_mod_cast hj
@@ -314,8 +314,8 @@ theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleB
     have hPrime := hVarianceDist (T.high p) (T.low p) (hPrimeBounds adm p).2.2.1 (hPrimeBounds adm p).2.1
       ((mul_le_mul_of_nonneg_right hj' hNonneg).trans hScaleTail)
       ((mul_le_mul_of_nonneg_left hs.variance_le_two (Nat.cast_nonneg j)).trans hJEtaLe) (eqv p) lo up nu E hE
-    have hdiff : (j : ℝ) * (dyadicScale (enlargedWidth n a s) - dyadicScale (etaOfScale s)) ≤ invLogPow s a ^ 2 / 4 := by
-      rcases le_total 0 (dyadicScale (enlargedWidth n a s) - dyadicScale (etaOfScale s)) with h | h
+    have hdiff : (j : ℝ) * (windowLogWidth (enlargedWidth n a s) - windowLogWidth (etaOfScale s)) ≤ invLogPow s a ^ 2 / 4 := by
+      rcases le_total 0 (windowLogWidth (enlargedWidth n a s) - windowLogWidth (etaOfScale s)) with h | h
       · exact (mul_le_mul_of_nonneg_right hj' h).trans hScaleRatio
       · nlinarith [mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg j) h]
     obtain ⟨D, hD⟩ : ∃ D, D = dist (y p E) (s.lambdaNNReal • (T.low p).G j E) := ⟨_, rfl⟩
@@ -349,12 +349,12 @@ theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleB
     refine ForMostGoodPrimes.mono (ForMostGoodPrimes.conj2 lift hRound) le_rfl ?_
     rintro p ⟨hp₁, hp₂⟩ E hE
     have h₁ := key p hp₂ _ (RowInterpolation.nondegenerate_reduce hj hE.1)
-    rw [← (𝒮 p).dist_pushforward, ImportedHeightTransferSite.pushforward_smul] at h₁
+    rw [← (𝒮 p).dist_pushforward, TowerTransport.pushforward_smul] at h₁
     have h₂ := (dist_triangle _ _ _).trans (add_le_add (hp₁ E hE) h₁)
-    have h₃ := MetricCone.dist_smul_smul s.lambdaNNReal (A.restrictValue p.1 (s.lambdaNNReal⁻¹ • u)) ((𝒮 p).shiftIncrement ((𝒮 p).T.G j E))
+    have h₃ := MetricCone.dist_smul_smul s.lambdaNNReal (A.reduceFiltration p.1 (s.lambdaNNReal⁻¹ • u)) ((𝒮 p).pushforward ((𝒮 p).T.G j E))
     rw [ArithmeticModel.reduce_smul, smul_smul, mul_inv_cancel₀ hLamNeZero, one_smul, hLamCoe, ← ArithmeticModel.reduce_smul,
         T.link p j] at h₃
-    show dist _ ((𝒮 p).shiftIncrement ((𝒮 p).T.G j E)) ≤ _
+    show dist _ ((𝒮 p).pushforward ((𝒮 p).T.G j E)) ≤ _
     rw [T.link p j]
     exact le_of_mul_le_mul_left (h₃.ge.trans (h₂.trans_eq (by ring))) hLamLower
   have hSqLe : invLogPow s a ^ 2 ≤ invLogPow s a := pow_le_of_le_one hInvPos.le hEBound two_ne_zero
@@ -364,7 +364,7 @@ theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleB
     (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))) s adm.ok 𝒮 _ _ _ _ _ _ V (fun p E hE =>
       ⟨((𝒮 p).T.G_norm_sq_and_gaussian_moments _ hj E hE).2, ArithmeticCore.Scale3.eventually_scale_iff.1 (ArithmeticCore.Scale3.eventually_tower_norm_le_one n) s adm.ok
           (𝒮 p).T j hj E hE,
-        (((𝒮 p).T.up_symmetric _ hj).outputNode E hE).mean2⟩) hVMem (by linarith) (by linarith)
+        (((𝒮 p).T.G_equivariant _ hj).inFixedPolar E hE).firstMoment⟩) hVMem (by linarith) (by linarith)
             (hu.smul hA s.lambdaNNReal⁻¹) hApproxSum
   have hti : s.invLambdaPow 1 * (invLogPow s a * s.lam) = invLogPow s a := by
     rw [show s.invLambdaPow 1 * (invLogPow s a * s.lam) = invLogPow s a * (s.lam * s.invLambdaPow 1) by ring, hs.lam_mul_exceptionRate_one, mul_one]

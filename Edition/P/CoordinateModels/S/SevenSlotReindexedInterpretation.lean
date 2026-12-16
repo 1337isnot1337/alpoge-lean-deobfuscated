@@ -18,7 +18,7 @@ noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate
 open FiniteRankModel SubmoduleModel
 open MetricCone AuxiliaryTheory.PrimeCoordinates
-variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ} {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n}
+variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ} {ζ : GrowthScaleModels.PrimePowerCombination W n}
   {κ : ℝ}
 
 private def toSevenSlotCoord (n : ℕ) :
@@ -88,8 +88,8 @@ theorem sevenSlot_coords_nonempty (hn : 0 < n) {T : Finset (Fin 7)} (h : T.Nonem
   obtain ⟨β, rfl⟩ := exists_coord_index_of_slot hn l
   exact ⟨β, by simp [coordinatesOverSlots, hl]⟩
 private theorem slot_count_eq_card (T : Finset (Fin 7)) :
-    o097893 n T = (coordinatesOverSlots (CoordinateModels.WittPolynomials.sevenSlotDepth n) T).card := by
-  unfold o097893 coordinatesOverSlots
+    sevenSlotCoordinateCount n T = (coordinatesOverSlots (CoordinateModels.WittPolynomials.sevenSlotDepth n) T).card := by
+  unfold sevenSlotCoordinateCount coordinatesOverSlots
   refine Finset.card_equiv (torsion_eq_iff_mod_eq n).symm fun β => ?_
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
   rw [← sevenSlotEquiv_slot ((torsion_eq_iff_mod_eq n).symm β), Equiv.apply_symm_apply]

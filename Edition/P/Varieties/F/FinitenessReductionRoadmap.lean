@@ -28,10 +28,10 @@ def uniformOverPrimeSets (Q : ∀ (_c _N _n _d : ℕ) (K : Type) [Field K] [Numb
     Prop := HasComputableWitness fun σ c => ∀ (N n d : ℕ) (K : Type) [Field K] [NumberField K] S, N + d ≤ σ → Q c N n d K S
 
 def goodReductionHeightBound : Prop := uniformOverPrimeSets fun c N n d K _ _ S => ∀ I : Ideal (Poly2 N K), BirationalCase2.IsAdmissibleVariety n d S I →
-  HasBoundedHeightRelation n ((2 * finrank ℚ K) ^ c) ((2 * finrank ℚ K) ^ c * SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 S) I
+  HasBoundedHeightRelation n ((2 * finrank ℚ K) ^ c) ((2 * finrank ℚ K) ^ c * SmoothHypersurfaces2.EffectiveCase2.logConductorSize S) I
 
 def birationalClassesFinite : Prop := uniformOverPrimeSets fun c N n d K _ _ S => ∃ T : Finset (Ideal (Poly2 N K)),
-  (T.card : ℝ) ≤ Real.exp ((2 * finrank ℚ K) ^ c * SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 S) ∧ ∀ I, BirationalCase2.IsAdmissibleVariety n d S I →
+  (T.card : ℝ) ≤ Real.exp ((2 * finrank ℚ K) ^ c * SmoothHypersurfaces2.EffectiveCase2.logConductorSize S) ∧ ∀ I, BirationalCase2.IsAdmissibleVariety n d S I →
     ∃ J ∈ T, BirationalCase2.IsAdmissibleVariety n d S J ∧ BirationalCase2.Birational2 (AlgebraicClosure K) I J
 
 def automorphismCountBound2 : Prop := uniformOverPrimeSets fun c N n d K _ _ S => ∀ (I : Ideal (Poly2 N K)) (R : Type) [Field R]
@@ -48,7 +48,7 @@ def boundedFieldExtensionCount : Prop := HasComputableWitness fun σ c => ∀ (K
       ∀ L : IntermediateField K Ω, Module.rank K L ≤ σ → (∀ y ∈ L, IsFixedByInertiaOver {(M : K)⁻¹} y) → L ∈ T
 
 def BoundedComponentCount : Prop := uniformOverPrimeSets fun c N n d K _ _ S => ∃ T : Finset (Ideal (Poly2 N K)),
-  (T.card : ℝ) ≤ Real.exp ((2 * finrank ℚ K) ^ c * SmoothHypersurfaces2.EffectiveCase2.discriminantBound5 S) ∧ ∀ I, BirationalCase2.IsAdmissibleVariety n d S I →
+  (T.card : ℝ) ≤ Real.exp ((2 * finrank ℚ K) ^ c * SmoothHypersurfaces2.EffectiveCase2.logConductorSize S) ∧ ∀ I, BirationalCase2.IsAdmissibleVariety n d S I →
     ∃ J ∈ T, BirationalCase2.Birational2 K I J
 
 structure RoadmapSteps : Prop where

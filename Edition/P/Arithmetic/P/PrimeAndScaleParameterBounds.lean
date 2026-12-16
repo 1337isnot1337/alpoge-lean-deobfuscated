@@ -15,8 +15,8 @@ namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates
 open ArithmeticCore.Scale3 (logT encoding_of_combined_input etaOfScale)
 
-private theorem orthogonal_of_prime_lower_bound {s : Sc} {p : ℕ} {η : ℝ} (h0 : 0 < η) (h4 : η < 1 / 4) (hl : 2 ≤ s.lam)
-    (hIndexJ : 768 * s.lam ^ 2 ≤ s.J) (hp : s.J ^ 10 ≤ p) : Orthogonal2 p η s.lam := by
+private theorem windowParams_of_prime_lower_bound {s : Sc} {p : ℕ} {η : ℝ} (h0 : 0 < η) (h4 : η < 1 / 4) (hl : 2 ≤ s.lam)
+    (hIndexJ : 768 * s.lam ^ 2 ≤ s.J) (hp : s.J ^ 10 ≤ p) : WindowParams p η s.lam := by
   have hJ1 : 1 ≤ s.J := by nlinarith
   have hJLeP : s.J ≤ p := (le_self_pow₀ hJ1 (by norm_num)).trans hp
   refine ⟨?_, h0, h4, hl, by nlinarith⟩
@@ -51,7 +51,7 @@ variable [K : logT] {n a : ℕ} {s : Sc}
 
 private theorem prelim_prime_scale_bounds [hn : Scale3.Control (n : ℝ)] (h : ScaleAssumptions n a s) :
     11 * (n : ℝ) + 4 ≤ encoding_of_combined_input s ∧ encoding_of_combined_input s ^ 2 ≤ s.lam ∧ 768 * s.lam ^ 2 ≤ s.J ∧
-      (2 * s.J ^ 10) ^ (n + 3) * s.J ^ 20 ≤ s.base_proof n 10 := by
+      (2 * s.J ^ 10) ^ (n + 3) * s.J ^ 20 ≤ s.baseSizeBound n 10 := by
   have ev {q : Sc → Prop} (hq : ∀ᶠ s' in Scale3.scaleFilter, q s') : q s :=
       Scale3.eventually_scale_iff.1 hq s h.ok
   refine ⟨ev (Scale3.eventually_le_log _ (Scale3.le_T_of_le_mul (by linarith [hn.le, K.m.cast_nonneg (α := ℝ)]))), ?_,
@@ -88,14 +88,14 @@ theorem prime_parameter_bounds : PrimeParameterBounds := by
   have he : etaOfScale s = (encoding_of_combined_input s ^ 2)⁻¹ := by rw [Scale3.etaOfScale, inv_pow]
   have he0 : 0 < etaOfScale s := by rw [he]; positivity
   have hEtaLtQuarter : etaOfScale s < 1 / 4 := by rw [he]; exact inv_lt_of_inv_lt₀ (by norm_num) (by nlinarith)
-  have hP := orthogonal_of_prime_lower_bound hu0 hUBound hl hIndexJ hp1
+  have hP := windowParams_of_prime_lower_bound hu0 hUBound hl hIndexJ hp1
   have hLamCoeEq : (s.lambdaNNReal : ℝ) = s.lam := Real.coe_toNNReal _ (by linarith)
   have hθ : (upperLevel (enlargedWidth n a s) s.lam : ℝ) = s.lam * (2 - enlargedWidth n a s / 2) :=
     Real.coe_toNNReal _ (mul_nonneg (by linarith) (by linarith))
   have hR : (upperScaleNN (enlargedWidth n a s) s.lam : ℝ) = s.lam * (1 + enlargedWidth n a s / 2) :=
     Real.coe_toNNReal _ (mul_nonneg (by linarith) (by linarith))
   rw [hLamCoeEq]
-  refine ⟨⟨hP.hScaledBound8, ?_, ?_, ⟨?_, hFourLeEncoding, ?_⟩, scaled_entropy_sqrt_le_one hl hIndexJ⟩, orthogonal_of_prime_lower_bound he0 hEtaLtQuarter hl hIndexJ hp1, hP, ?_⟩
+  refine ⟨⟨hP.seven_le_p, ?_, ?_, ⟨?_, hFourLeEncoding, ?_⟩, scaled_entropy_sqrt_le_one hl hIndexJ⟩, windowParams_of_prime_lower_bound he0 hEtaLtQuarter hl hIndexJ hp1, hP, ?_⟩
   · apply NNReal.eq
     rw [NNReal.coe_add, NNReal.coe_mul, hθ, hR, hLamCoeEq]
     push_cast; ring
@@ -119,8 +119,8 @@ theorem prime_parameter_bounds : PrimeParameterBounds := by
       _ ≤ (2 * s.J ^ 10) ^ (n + 3) * s.J   ^ 20 :=
         (pow_le_pow_right₀ hOneLeTwiceJPowTen (by omega)).trans
             (le_mul_of_one_le_right (by    positivity) (one_le_pow₀ hJ1))
-      _ ≤ s.base_proof n 10 := hbase
-      _ ≤ (s.base_proof n 10 : ℝ) + 2 := by linarith
+      _ ≤ s.baseSizeBound n 10 := hbase
+      _ ≤ (s.baseSizeBound n 10 : ℝ) + 2 := by linarith
 
 end ArithmeticCore.E.Admissible9
 
@@ -137,21 +137,21 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates
 open ArithmeticCore.Scale3 (logT encoding_of_combined_input etaOfScale invLogPow)
 
 private theorem variance_sub_le_sub {η η' : ℝ} (h0 : 0 ≤ η) (hle : η ≤ η') (h1 : η' ≤ 1) :
-    dyadicScale η' - dyadicScale η ≤ η' - η := by
+    windowLogWidth η' - windowLogWidth η ≤ η' - η := by
   have hA : 0 < 1 + η / 2 := by linarith
   have hB : 0 < 1 - η / 4 := by linarith
   have hA' : 0 < 1 + η' / 2 := by linarith
   have hB' : 0 < 1 - η' / 4 := by linarith
-  unfold dyadicScale
+  unfold windowLogWidth
   rw [← Real.log_div (div_pos hA' hB').ne' (div_pos hA hB).ne']
   refine (Real.log_le_sub_one_of_pos (div_pos (div_pos hA' hB') (div_pos hA hB))).trans ?_
   rw [div_div_div_eq, sub_le_iff_le_add, div_le_iff₀ (mul_pos hB' hA)]
   nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.2 hle) h0) (by linarith : (0 : ℝ) ≤ 4 - η'),
     mul_nonneg (sub_nonneg.2 hle) (sub_nonneg.2 h1)]
 
-private theorem dyadic_scale_le_self {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ 1) : dyadicScale η ≤ η := by
+private theorem dyadic_scale_le_self {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ 1) : windowLogWidth η ≤ η := by
   have h := variance_sub_le_sub le_rfl h0 h1
-  simpa [dyadicScale] using h
+  simpa [windowLogWidth] using h
 
 section Bounds
 variable [K : logT] {n a : ℕ} {s : Sc}
@@ -185,22 +185,22 @@ private theorem twice_budget_mul_pow_le_next (hIndexJ : 6 ≤ s.J) (k : ℕ) : 2
   simp only [Sc.budget]
   push_cast
   have hJ1 : 1 ≤ s.J := by linarith
-  have hB : s.J ^ 60 ≤ (s.base_proof n 10 : ℝ) := by
+  have hB : s.J ^ 60 ≤ (s.baseSizeBound n 10 : ℝ) := by
     refine (pow_le_pow_right₀ hJ1 (show 60 ≤ (n + 4) * 10 + 20 by omega)).trans ?_
-    simp only [Sc.base_proof]
+    simp only [Sc.baseSizeBound]
     exact Nat.le_ceil _
-  have hX : 1 ≤ (s.base_proof n 10 : ℝ) ^ k := one_le_pow₀ ((one_le_pow₀ hJ1).trans hB)
+  have hX : 1 ≤ (s.baseSizeBound n 10 : ℝ) ^ k := one_le_pow₀ ((one_le_pow₀ hJ1).trans hB)
   have hY : 0 ≤ s.J ^ 45 := by positivity
   have hSixLeJPow : 6 ≤ s.J ^ 15 := hIndexJ.trans (le_self_pow₀ hJ1 (by norm_num))
-  have h1 : 6 * ((s.base_proof n 10 : ℝ) ^ k * s.J ^ 45) ≤ (s.base_proof n 10 : ℝ) ^ k * s.base_proof n 10 := by
+  have h1 : 6 * ((s.baseSizeBound n 10 : ℝ) ^ k * s.J ^ 45) ≤ (s.baseSizeBound n 10 : ℝ) ^ k * s.baseSizeBound n 10 := by
     have : s.J ^ 60 = s.J ^ 45 * s.J ^ 15 := by rw [← pow_add]
-    nlinarith [mul_le_mul_of_nonneg_left hB (by linarith : (0 : ℝ) ≤ (s.base_proof n 10 : ℝ) ^ k),
-      mul_le_mul_of_nonneg_left hSixLeJPow (mul_nonneg (by linarith : (0 : ℝ) ≤ (s.base_proof n 10 : ℝ) ^ k) hY)]
-  have h2 : s.J ^ 45 ≤ (s.base_proof n 10 : ℝ) ^ k * s.J ^ 45 := by nlinarith
-  calc 2 * ((s.base_proof n 10 : ℝ) ^ k + 2) * s.J ^ 45 =
-        2 * ((s.base_proof n 10 : ℝ) ^ k * s.J ^ 45) + 4 * s.J ^ 45 := by ring
-    _ ≤ (s.base_proof n 10 : ℝ) ^ k * s.base_proof n 10 := by linarith
-    _ ≤ (s.base_proof n 10 : ℝ) ^ (k + 1) + 2 := by rw [pow_succ]; linarith
+    nlinarith [mul_le_mul_of_nonneg_left hB (by linarith : (0 : ℝ) ≤ (s.baseSizeBound n 10 : ℝ) ^ k),
+      mul_le_mul_of_nonneg_left hSixLeJPow (mul_nonneg (by linarith : (0 : ℝ) ≤ (s.baseSizeBound n 10 : ℝ) ^ k) hY)]
+  have h2 : s.J ^ 45 ≤ (s.baseSizeBound n 10 : ℝ) ^ k * s.J ^ 45 := by nlinarith
+  calc 2 * ((s.baseSizeBound n 10 : ℝ) ^ k + 2) * s.J ^ 45 =
+        2 * ((s.baseSizeBound n 10 : ℝ) ^ k * s.J ^ 45) + 4 * s.J ^ 45 := by ring
+    _ ≤ (s.baseSizeBound n 10 : ℝ) ^ k * s.baseSizeBound n 10 := by linarith
+    _ ≤ (s.baseSizeBound n 10 : ℝ) ^ (k + 1) + 2 := by rw [pow_succ]; linarith
 
 omit K in
 private theorem size_zero_le_pow (hIndexJ : 3 ≤ s.J) :
@@ -208,15 +208,15 @@ private theorem size_zero_le_pow (hIndexJ : 3 ≤ s.J) :
   have hJ1 : 1 ≤ s.J := by linarith
   simp only [size, Sc.budget, Nat.sub_zero]
   push_cast
-  have hb : (s.base_proof n 10 : ℝ) ≤ s.J ^ (10 * n + 61) := by
+  have hb : (s.baseSizeBound n 10 : ℝ) ≤ s.J ^ (10 * n + 61) := by
     have h1 := Nat.ceil_lt_add_one (by positivity : (0 : ℝ) ≤ s.J ^ ((n + 4) * 10 + 20))
     have h2 : (1 : ℝ) ≤ s.J ^ ((n + 4) * 10 + 20) := one_le_pow₀ hJ1
     have h3 : s.J ^ (10 * n + 61) = s.J ^ ((n + 4) * 10 + 20) * s.J := by
       rw [← pow_succ]; ring_nf
-    simp only [Sc.base_proof] at *
+    simp only [Sc.baseSizeBound] at *
     nlinarith
-  have hCastNonneg : (0 : ℝ) ≤ s.base_proof n 10 := Nat.cast_nonneg _
-  have hp : (s.base_proof n 10 : ℝ) ^ (3 * n + 51) ≤ (s.J ^ (10 * n + 61)) ^ (3 * n + 51) :=
+  have hCastNonneg : (0 : ℝ) ≤ s.baseSizeBound n 10 := Nat.cast_nonneg _
+  have hp : (s.baseSizeBound n 10 : ℝ) ^ (3 * n + 51) ≤ (s.J ^ (10 * n + 61)) ^ (3 * n + 51) :=
       pow_le_pow_left₀ hCastNonneg hb _
   have hq : (1 : ℝ) ≤ (s.J ^ (10 * n + 61)) ^ (3 * n + 51) := one_le_pow₀ (one_le_pow₀ hJ1)
   rw [pow_succ s.J, pow_mul]
@@ -315,7 +315,7 @@ theorem extend_independence : IndependentExtension := by
   have hRenamedZDepends : DependsOn (rename2 σ Z) (I' : Set CoordSlot) := by
     simpa using hσ.depends_on_rename (Finset.disjoint_empty_left _) (Z := Z) (by simpa using hZDepends)
   have hIndicesDisjoint : Disjoint I I' := (hFreshDisjoint.mono_right Finset.subset_union_left).symm
-  have law : ApproxEqualJointLaws (pair2 T (rename2 σ Z)) (pair2 T Z) :=
+  have law : SameLaw (pair2 T (rename2 σ Z)) (pair2 T Z) :=
     Locality.same_law_pair_of_indep (indep_of_disjoint_supports hTDepends hRenamedZDepends hIndicesDisjoint) h (fun _ => rfl)
       (Locality.same_law_of_action h.2.1 σ)
   obtain ⟨g, hg⟩ := conj' (h.1.pair2 (h.2.1.rename2 σ)) (h.1.pair2 h.2.1) law
@@ -340,19 +340,19 @@ namespace StabilizerProjectionBound
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {target3 : ResidueClosureModel p} {n : ℕ} {lam η : ℝ}
 
-theorem dist_pushforward_sublevel_regular (S : ImportedHeightTransferSite target3 n lam η) (r : target3.M.F) {e : ℝ} {y : S.W.M.F}
-    (hy : dist r (S.shiftIncrement y) ≤ e) : ClosedConvexSet {v : S.W.M.F | dist r (S.shiftIncrement v) ≤ e} := by
-  have iso : Isometry S.shiftIncrement := FiniteRankModel.isometry_isoTransfer S.φ S.size2
+theorem dist_pushforward_sublevel_regular (S : TowerTransport target3 n lam η) (r : target3.M.F) {e : ℝ} {y : S.W.M.F}
+    (hy : dist r (S.pushforward y) ≤ e) : NonemptyClosedConvexSet {v : S.W.M.F | dist r (S.pushforward v) ≤ e} := by
+  have iso : Isometry S.pushforward := FiniteRankModel.mapFiltration_isometry S.φ S.size2
   refine ⟨isClosed_le (continuous_const.dist iso.continuous) continuous_const, ?_, y, hy⟩
   intro a ha b hb t ht
   simp only [Set.mem_ofPred_eq] at ha hb ⊢
   rw [isometry_map_geodesic iso a b ht]
-  have cn := dist_sq_interp_le (S.shiftIncrement a) (S.shiftIncrement b) r ht
+  have cn := dist_sq_interp_le (S.pushforward a) (S.pushforward b) r ht
   have e0 : 0 ≤ e := dist_nonneg.trans ha
-  have sq : dist r (interp (S.shiftIncrement a) (S.shiftIncrement b) t) ^ 2 ≤ e ^ 2 := by
+  have sq : dist r (interp (S.pushforward a) (S.pushforward b) t) ^ 2 ≤ e ^ 2 := by
     have hDistASqLe := pow_le_pow_left₀ dist_nonneg ha 2
     have hDistBSqLe := pow_le_pow_left₀ dist_nonneg hb 2
-    have cross : 0 ≤ t * (1 - t) * dist (S.shiftIncrement a) (S.shiftIncrement b) ^ 2 :=
+    have cross : 0 ≤ t * (1 - t) * dist (S.pushforward a) (S.pushforward b) ^ 2 :=
       mul_nonneg (mul_nonneg ht.1 (sub_nonneg.2 ht.2)) (sq_nonneg _)
     nlinarith [ht.1, ht.2]
   exact (pow_le_pow_iff_left₀ dist_nonneg e0 two_ne_zero).1 sq
@@ -363,7 +363,7 @@ theorem preserve_distance_under_projection : StabilizerProjectionBound := by
   intro p _ _ target3 n lam η e Γ Δ S Z T y r hDataZ hT hy h
   obtain ⟨I, hI⟩ := hDataZ
   obtain ⟨J, hIndexJ⟩ := hT
-  have one : dist r (S.shiftIncrement y) ≤ e := by simpa using h 1 rfl
+  have one : dist r (S.pushforward y) ≤ e := by simpa using h 1 rfl
   exact EquivariantIndependence.stabilizerProj_mem_of_orbit_subset (I₀ := ∅) (Finset.disjoint_empty_right (I ∪ J))
     (hI.mono (by simp)) ((hy.supported_on_of_depends_on hIndexJ).mono Finset.subset_union_right)
     (StabilizerProjectionBound.dist_pushforward_sublevel_regular S r one) fun g _ hg _ _ => h g hg
@@ -384,41 +384,41 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoord
 private theorem add_reassoc_of_grid_boundary {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {Γ Δ : Type}
     [Fintype Γ]
     {x y : (SampleDomain → Γ) → W.M.F} (hx : Eqv x) (hy : EquivariantPolarFamily y) {A D : SampleDomain → Γ} {Z : SampleDomain → Δ}
-    {z : W.M.F} (hz : Invariant2 Z z) (t : GridBoundary A D Z) :
+    {z : W.M.F} (hz : Invariant2 Z z) (t : IndependentPairWithAuxiliary A D Z) :
     y D ⊞₂ (x A ⊞₂ z) = (x A ⊞₂ y D) ⊞₂ z ∧ y D ⊞₂ (x A ⊞₂ z) = (y D ⊞₂ z) ⊞₂ x A := by
-  have fx := (hx.perm_apply_eq_of_fixes_torsion t.nondegA).mono (fst_factors_through_pair A Z)
+  have fx := (hx.invariant_of_uniform t.nondegA).mono (fst_factors_through_pair A Z)
   have hFixedPair := hz.mono (snd_factors_through_pair A Z)
-  have n := hy.outputNode D t.nondegD
-  have hPermEq := hy.eqv.perm_apply_eq_of_fixes_torsion t.nondegD
+  have n := hy.inFixedPolar D t.nondegD
+  have hPermEq := hy.eqv.invariant_of_uniform t.nondegD
   exact ⟨by rw [(dist_box_and_assoc_of_indep t.indep_right_pair n hPermEq fx hFixedPair).2, box_comm (y D)],
     by rw [box_comm (x A), (dist_box_and_assoc_of_indep t.indep_right_pair n hPermEq hFixedPair fx).2]⟩
 
 private theorem grid_shift_first_dist_le {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {Γ Δ : Type}
     [Fintype Γ]
     [AddCommGroup Γ] {x y : (SampleDomain → Γ) → W.M.F} (hx : Eqv x) (hy : EquivariantPolarFamily y) {A D : SampleDomain → Γ} {Z : SampleDomain → Δ}
-    {z : W.M.F} {a : ℝ} (hz : Invariant2 Z z) (h : ApproxLe a x y) (t : GridBoundary A D Z) :
+    {z : W.M.F} {a : ℝ} (hz : Invariant2 Z z) (h : ApproxLe a x y) (t : IndependentPairWithAuxiliary A D Z) :
     dist (y D ⊞₂ (x (fun ω => A ω + D ω) ⊞₂ z)) (y D ⊞₂ (x A ⊞₂ z)) ≤ a := by
   rw [(add_reassoc_of_grid_boundary hx hy hz (t.left Prod.fst)).1, (add_reassoc_of_grid_boundary hx hy hz t).1]
-  exact (dist_box_le_left _ _ _).trans (h _ _ t.exists_uniform_multiplier_of_lifts)
+  exact (dist_box_le_left _ _ _).trans (h _ _ t.uniform_pair)
 
 private theorem grid_shift_second_dist_le {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense]
     {Γ Δ : Type} [Fintype Γ]
     [AddCommGroup Γ] {x y : (SampleDomain → Γ) → W.M.F} (hx : Eqv x) (hy : EquivariantPolarFamily y) {A D : SampleDomain → Γ} {Z : SampleDomain → Δ}
-    {f : Δ → Γ} {z : W.M.F} {b : ℝ} (hz : Invariant2 Z z) (h : ApproxShiftInvariant b y Z f z) (t : GridBoundary A D Z) :
+    {f : Δ → Γ} {z : W.M.F} {b : ℝ} (hz : Invariant2 Z z) (h : ApproxShiftInvariant b y Z f z) (t : IndependentPairWithAuxiliary A D Z) :
     dist (y (fun ω => D ω + f (Z ω)) ⊞₂ (x A ⊞₂ z)) (y D ⊞₂ (x A ⊞₂ z)) ≤ b := by
   rw [(add_reassoc_of_grid_boundary hx hy hz (t.right f)).2, (add_reassoc_of_grid_boundary hx hy hz t).2]
   exact (dist_box_le_left _ _ _).trans (h _ t.nondegD t.indepDZ)
 
 theorem transfer_model_error : ApproxShiftTransfer := by
   intro p _ _ W _ Γ Δ _ _ x y Z f z a b hx hy hz h h' E hE hi
-  obtain ⟨D, t⟩ := exists_gridBoundary hE hi
+  obtain ⟨D, t⟩ := exists_independentPairWithAuxiliary hE hi
   have hAddReorder : (fun ω => E ω + f (Z ω) + D ω) = fun ω => E ω + (D ω + f (Z ω)) :=
       funext fun _ => by abel
   have f₁ : Invariant2 (pair2 E Z) (x fun ω => E ω + f (Z ω)) :=
-    (hx.perm_apply_eq_of_fixes_torsion (shift hE hi f).1).mono (determined_comp (fun q : Γ × Δ => q.1 + f q.2) (pair2 E Z))
+    (hx.invariant_of_uniform (shift hE hi f).1).mono (determined_comp (fun q : Γ × Δ => q.1 + f q.2) (pair2 E Z))
   have hFixedPair := hz.mono (snd_factors_through_pair E Z)
-  rw [← (dist_box_and_assoc_of_indep t.indep_right_pair (hy.outputNode D t.nondegD) (hy.eqv.perm_apply_eq_of_fixes_torsion t.nondegD) ((stabilizer_fixed_closed_subcone _).1.box _ f₁ _ hFixedPair)
-    ((stabilizer_fixed_closed_subcone _).1.box _ ((hx.perm_apply_eq_of_fixes_torsion hE).mono (fst_factors_through_pair E Z)) _ hFixedPair)).1]
+  rw [← (dist_box_and_assoc_of_indep t.indep_right_pair (hy.inFixedPolar D t.nondegD) (hy.eqv.invariant_of_uniform t.nondegD) ((stabilizer_fixed_closed_subcone _).1.box _ f₁ _ hFixedPair)
+    ((stabilizer_fixed_closed_subcone _).1.box _ ((hx.invariant_of_uniform hE).mono (fst_factors_through_pair E Z)) _ hFixedPair)).1]
   have s₁ : dist (y D ⊞₂ (x (fun ω => E ω + f (Z ω) + D ω) ⊞₂ z))
       (y D ⊞₂ (x (fun ω => E ω + f (Z ω)) ⊞₂ z)) ≤ a :=
     grid_shift_first_dist_le hx hy hz h (t.left fun q => f q.2)

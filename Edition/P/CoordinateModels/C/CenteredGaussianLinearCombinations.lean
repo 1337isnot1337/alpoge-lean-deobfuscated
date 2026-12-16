@@ -82,7 +82,7 @@ theorem gaussian_pair_of_nonneg_coeffs (ν : Measure (ℝ × ℝ)) [IsProbabilit
   have hExpEqOnPos : ∀ s > 0, ∀ t > 0, bivariateMgf ν s t = Real.exp (Q s t / 2) := fun s hs t ht => by
     obtain ⟨v, hWitness⟩ := h ⟨s, hs.le⟩ ⟨t, ht.le⟩
     exact integral_exp_eq_exp_second_moment (by fun_prop) hWitness
-  have height_transfer_of_form_evaluation : ∀ s t, bivariateMgf ν s t = Real.exp (Q s t / 2) := fun s t => by
+  have hBivariateMgfEq : ∀ s t, bivariateMgf ν s t = Real.exp (Q s t / 2) := fun s t => by
     have hEventuallyOneAddMulPos : ∀ u : ℝ, ∀ᶠ τ in 𝓝 (0 : ℝ), 0 < 1 + τ * u := fun u =>
       (by fun_prop : Continuous fun τ : ℝ => 1 + τ * u).continuousAt.eventually (lt_mem_nhds (by simp))
     have hExpAnalytic : AnalyticOnNhd ℝ (fun τ => Real.exp (Q (1 + τ * (s - 1)) (1 + τ * (t - 1)) / 2)) Set.univ := by
@@ -100,7 +100,7 @@ theorem gaussian_pair_of_nonneg_coeffs (ν : Measure (ℝ × ℝ)) [IsProbabilit
   funext τ
   rw [mgf_id_gaussianReal, mgf]
   simp only [line]
-  refine (height_transfer_of_form_evaluation _ _).trans (congrArg Real.exp ?_)
+  refine (hBivariateMgfEq _ _).trans (congrArg Real.exp ?_)
   rw [Real.coe_toNNReal _ nonneg, form, form]
   ring
 

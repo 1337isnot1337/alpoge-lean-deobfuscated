@@ -1,7 +1,7 @@
 /- Reading edition
-Defines iterated exponential towers and states explicit abc and uniform height
-inequalities whose constants are towers of heights ten and nine in the precision parameter
-and the degree.
+Defines expTower by iterating x ↦ 2^x. At ε = 1/(n+1), states rational abc with
+multiplicative constant expTower 10 (2^15·(n+2)) and degree-d abc with
+discriminant coefficient expTower 9 (2^(d+14)·(n+2)).
 -/
 
 import P.AdditionalResults.A.AbcAndUniformHeightStatements

@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial IntermediateField Filter E291425
+open MvPolynomial IntermediateField Filter ArithmeticBackground
 noncomputable section
 variable {k K L Ω ι : Type} [Field k] [Field K] [Field L] [Field Ω]
 
@@ -2653,7 +2653,7 @@ theorem finite_places_order_ne_zero (a : K) (ha : a ∈ Algebra.adjoin k (Set.ra
     v.ordGe_zero_iff.mpr (integral_mem_placeRing t v hWitness.1 _ (isIntegral_algebraMap (x := (⟨x i, hxA i⟩ :
       Algebra.adjoin k (Set.range t)))))
   have hle : ∀ v : IndexSet k K, isDivisorialOver t v → ∀ h : MvPolynomial (Fin n) k, v.val (aeval x h) ≤ 1 :=
-    fun v hWitness h => v.ordGe_zero_iff.mp (E291425.IndexSet.OrderGE.aeval (hxv v hWitness) h)
+    fun v hWitness h => v.ordGe_zero_iff.mp (ArithmeticBackground.IndexSet.OrderGE.aeval (hxv v hWitness) h)
   have hValLt14 : ∀ v : IndexSet k K, isDivisorialOver t v → v.val a < 1 → v.val (aeval x c) < 1 := by
     intro v hWitness hva
     have := hfin
@@ -2704,7 +2704,7 @@ theorem finite_places_order_ne_zero (a : K) (ha : a ∈ Algebra.adjoin k (Set.ra
         have hr : ∀ g : MvPolynomial (Fin n) k, v.val (aeval x g) < 1 →
             aeval (fun i => reduce2 v (x i)) g = 0 := fun g hg => by
           rw [← residueMap_aeval v x (hxv v hWitness) g,
-            residueMap_eq_zero_iff v _ (E291425.IndexSet.OrderGE.aeval (hxv v hWitness) g)]
+            residueMap_eq_zero_iff v _ (ArithmeticBackground.IndexSet.OrderGE.aeval (hxv v hWitness) g)]
           exact hg
         refine hypersurface_trdeg_eq f hirr (fun i => reduce2 v (x i)) (hr f hvf) ?_ h (hr h hh)
         have h1 : (n : Cardinal) ≤ Algebra.trdeg k K := by
@@ -3486,7 +3486,7 @@ theorem valuation_comap_aux {L F Γ : Type} [Field L] [Field F] [Algebra F L]
   obtain ⟨i, hi, j, hj, hij, heq⟩ := hex
   have hci : p.coeff i ≠ 0 := Polynomial.mem_support_iff.mp hi
   have hcj : p.coeff j ≠ 0 := Polynomial.mem_support_iff.mp hj
-  obtain ⟨m768693, hmi⟩ := hF _ hci
+  obtain ⟨mi, hmi⟩ := hF _ hci
   obtain ⟨mj, hmj⟩ := hF _ hcj
   set x := w a with hx
   have hx0 : x ≠ 0 := by simpa [hx] using ha
@@ -3501,7 +3501,7 @@ theorem valuation_comap_aux {L F Γ : Type} [Field L] [Field F] [Algebra F L]
       rw [← hx] at this
       rw [this, show x ^ j = x ^ i * x ^ d by rw [← pow_add, ← hjEqAdd]]; ac_rfl
     exact mul_right_cancel₀ (pow_ne_zero _ hx0) h1
-  have hxPowEq : x ^ (d * M) = g ^ (m768693 - mj) := by
+  have hxPowEq : x ^ (d * M) = g ^ (mi - mj) := by
     rw [zpow_sub₀ hg, ← hmi, ← hmj, key, mul_pow, pow_mul]
     field_simp
   have hDPos14 : 0 < d := by omega
@@ -3509,7 +3509,7 @@ theorem valuation_comap_aux {L F Γ : Type} [Field L] [Field F] [Algebra F L]
     have := Polynomial.le_natDegree_of_mem_supp j hj
     omega
   obtain ⟨q, hq⟩ := Nat.dvd_factorial hDPos14 hdLeN
-  refine ⟨(m768693 - mj) * q, ?_⟩
+  refine ⟨(mi - mj) * q, ?_⟩
   rw [hq, show d * q * M = d * M * q by ring, pow_mul, hxPowEq, zpow_mul, zpow_natCast]
 
 theorem aeval_option_eq3 {σ : Type} (s : σ → K) (z : K) (P : MvPolynomial (Option σ) k) :

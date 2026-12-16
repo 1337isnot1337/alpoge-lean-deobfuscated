@@ -48,8 +48,8 @@ theorem kernelCycle_holds : Statement2.SupportPointFromFlatComplex := by
     have h := mul_lt_mul_right_of_ne_zero2 hu0 ((Valuation.ne_zero_iff u).2 (hOctic.ne 3))
     rw [← map_mul, div_mul_cancel₀ _ (hOctic.ne 3), one_mul, e0, hBThreeEq, map_mul, hUnitEps, one_mul] at h
     exact h
-  have hq : u (a q) = n746359 u a := (max_eq_right huZeroLtQ.le).symm.trans (hM u hu 0 q q0.symm)
-  have hp : u (a p) = n746359 u a := by
+  have hq : u (a q) = maxCoordValuation u a := (max_eq_right huZeroLtQ.le).symm.trans (hM u hu 0 q q0.symm)
+  have hp : u (a p) = maxCoordValuation u a := by
     have h := hM u hu 0 p p0.symm
     rcases le_total (u (a 0)) (u (a p)) with z | z
     · rwa [max_eq_right z] at h

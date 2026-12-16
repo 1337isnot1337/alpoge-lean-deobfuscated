@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs stage representatives from Laurent evaluations of integer-step filtrations and
-uses explicit coefficient bounds to establish shifted lower bounds and a limiting volume
-estimate.
+Build a Laurent representative from integer-step filtrations. Bound it below by
+shifts of submodules in the filtration steps. If firstMoment * log |x| / σ.u
+tends to μ, the realized representative has relativeVolume at most μ.
 -/
 
 module
@@ -45,10 +45,10 @@ theorem laurentStepColumn_entriesBoundedBy {x : ℚ} (hx : 1 ≤ |x|) (r : ℕ) 
 theorem laurentStepColumn_affineCompatible {z : A.M.F} {r : ℕ} (hz : LocalModels.IsIntegerStep z r) {x : ℚ} (hx : x ≠ 0) (a : ℝ) (N : ℚ)
     {S : A.M.Sub Unit} (hS : S ≤ z.step a) :
     AffineCompatible (laurentStepColumn x r a N) S (N • 1) (stepTensor z r) (laurentEvaluation x r) := fun w hw => by
-  have col : ∀ i, act2 A.M.W (laurentStepColumn x r a N) w i = laurentStepColumn x r a N i () • w () :=
-      fun i => by simp [arithmeticAction_apply]
+  have col : ∀ i, matrixAction A.M.W (laurentStepColumn x r a N) w i = laurentStepColumn x r a N i () • w () :=
+      fun i => by simp [matrixAction_apply]
   constructor
-  · refine SubmoduleReindexing.mem_sigmaTensor_iff.2 fun i => ?_
+  · refine SubmoduleReindexing.mem_productSub_iff.2 fun i => ?_
     rw [col, laurentStepColumn, Matrix.of_apply]
     split_ifs with h
     · have le : z.step a ≤ z.step (((i : ℕ) : ℝ) - r) := by
@@ -64,7 +64,7 @@ theorem laurentStepColumn_affineCompatible {z : A.M.F} {r : ℕ} (hz : LocalMode
       let j : Fin (2 * r + 1) := ⟨(max ⌈a⌉ (-r) + r).toNat, by omega⟩
       have hj : ((j : ℕ) : ℤ) - r = max ⌈a⌉ (-r) := by simp only [j]; omega
       funext u
-      rw [arithmeticAction_smul_apply, arithmeticAction_one_apply, arithmeticAction_apply,
+      rw [matrixAction_smul_apply, matrixAction_one_apply, matrixAction_apply,
           Finset.sum_eq_single j (fun i _ hi => ?_) (by simp), col, smul_smul, laurentStepColumn,
         Matrix.of_apply, ite_eq_left hj, laurentEvaluation, mul_left_comm, ← zpow_add₀ hx, add_neg_cancel, zpow_zero, mul_one]
       · rfl
@@ -80,20 +80,20 @@ theorem eventually_laurentEvaluation_bounded (hr : ∀ J, r J ≤ c * lam J) (h�
     (hx : Tendsto (fun J => lam J * Real.log |(x J : ℝ)| / σ.u J) σ.𝒰 (𝓝 ξ)) :
     ∃ C : ℝ, ∀ᶠ J in (σ.𝒰 : Filter ℕ), entriesBoundedBy (laurentEvaluation (x J) (r J)) (Real.exp (C * σ.u J)) := by
   refine ⟨c * (ξ + 1), ?_⟩
-  filter_upwards [hx.eventually_le_const (lt_add_one ξ), σ.eventually_pos_scale] with J hIndexJ hu k i
+  filter_upwards [hx.eventually_le_const (lt_add_one ξ), σ.eventually_pos_scale] with J hLogLe hu k i
   have log : 0 ≤ Real.log |(x J : ℝ)| := Real.log_nonneg (by exact_mod_cast h₁ J)
   have le : ((((i : ℕ) : ℤ) - r J : ℤ) : ℝ) ≤ c * lam J := by
     have := i.2
     have := hr J
     exact_mod_cast (by omega : ((i : ℕ) : ℤ) - r J ≤ (c * lam J : ℕ))
   rw [laurentEvaluation, abs_rat_zpow_eq_exp_log (abs_pos.1 (one_pos.trans_le (h₁ J))), Real.exp_le_exp]
-  rw [div_le_iff₀ hu] at hIndexJ
+  rw [div_le_iff₀ hu] at hLogLe
   refine (mul_le_mul_of_nonneg_right le log).trans ?_
   rw [mul_assoc, mul_assoc]
-  exact mul_le_mul_of_nonneg_left hIndexJ c.cast_nonneg
+  exact mul_le_mul_of_nonneg_left hLogLe c.cast_nonneg
 
 structure LaurentStageData (σ : UltrafilterScale) (lam : ℕ → ℕ) (c : ℕ) (z : ℕ → A.M.F) (r : ℕ → ℕ) (x : ℕ → ℚ) (ξ : ℝ) : Prop where
-  hHeight12 : σ.CubicGrowthBound lam
+  cubicGrowth : σ.CubicGrowthBound lam
   fin : ∀ J, A.isFiniteBasic (z J)
   int : ∀ J, LocalModels.IsIntegerStep (z J) (r J)
   range : ∀ J, r J ≤ c * lam J
@@ -104,19 +104,19 @@ namespace LaurentStageData
 variable (h : LaurentStageData σ lam c z r x ξ)
 def laurentRepresentative : StageRepresentative A σ :=
   ⟨fun J => 2 * r J + 1, fun J => stepTensor (z J) (r J), fun J => laurentEvaluation (x J) (r J),
-    fun J => generated_of_integral_steps (h.fin J) _, laurent_width_scale_bound h.hHeight12 h.range,
+    fun J => generated_of_integral_steps (h.fin J) _, laurent_width_scale_bound h.cubicGrowth h.range,
         eventually_laurentEvaluation_bounded h.range h.one_le h.lim⟩
 
 theorem shift_sub_le_laurentRepresentative (b : ℝ) {S : ℕ → A.M.Sub Unit} (hS : ∀ J, A.Generated (S J))
     (le : ∀ J, S J ≤ (z J).step (b * lam J)) : shift2 (ξ * b) (sub2 S hS) ≤ h.laurentRepresentative := by
-  refine shift_sub_le_iff_importedBelow.2 ⟨fun J => laurentStepColumn (x J) (r J) (b * lam J) (rationalExp (σ.u J)
+  refine shift_sub_le_iff_eventuallyBelow.2 ⟨fun J => laurentStepColumn (x J) (r J) (b * lam J) (rationalExp (σ.u J)
       (ξ * b)), fun ε hε => ?_,
     .of_forall fun J => laurentStepColumn_affineCompatible (h.int J) (abs_pos.1 (one_pos.trans_le (h.one_le J))) _ _ (le J)⟩
   have lim := (σ.tendsto_log_rationalExp_div (ξ * b)).sub (h.lim.const_mul b)
   rw [mul_comm b ξ, sub_self] at lim
-  filter_upwards [lim.eventually_le_const hε, σ.eventually_pos_scale] with J hIndexJ hu k i
+  filter_upwards [lim.eventually_le_const hε, σ.eventually_pos_scale] with J hLogDiffLe hu k i
   refine (laurentStepColumn_entriesBoundedBy (h.one_le J) _ _ (scaleFactor_pos _ _) k i).trans (Real.exp_le_exp.2 ?_)
-  rwa [← mul_div_assoc, ← sub_div, div_le_iff₀ hu, ← mul_assoc] at hIndexJ
+  rwa [← mul_div_assoc, ← sub_div, div_le_iff₀ hu, ← mul_assoc] at hLogDiffLe
 
 theorem shift_origin_le_laurentRepresentative : shift2 (ξ * -c) o ≤ h.laurentRepresentative :=
   h.shift_sub_le_laurentRepresentative (-c) _ fun J => ((h.int J).bounded2.low _ (by
@@ -126,12 +126,12 @@ theorem shift_origin_le_laurentRepresentative : shift2 (ξ * -c) o ≤ h.laurent
 theorem laurentRepresentative_boundedBelow : h.laurentRepresentative.BoundedBelowByShift :=
     ⟨ξ * c, by simpa only [mul_neg] using h.shift_origin_le_laurentRepresentative⟩
 
-theorem volume_le_image_dim_log_add_cost {d : DegreeTheory A} (R : (rankStructure d σ).Real) {μ : ℝ}
-    (hμ : Tendsto (fun J => (z J).mean2 * Real.log |(x J : ℝ)| / σ.u J) σ.𝒰 (𝓝 μ)) :
-    R.C.toMeasuredLattice.volume3 (R.U h.laurentRepresentative) ≤ μ := by
+theorem relativeVolume_le {d : DegreeTheory A} (R : (rankStructure d σ).Real) {μ : ℝ}
+    (hμ : Tendsto (fun J => (z J).firstMoment * Real.log |(x J : ℝ)| / σ.u J) σ.𝒰 (𝓝 μ)) :
+    R.C.toMeasuredLattice.relativeVolume (R.U h.laurentRepresentative) ≤ μ := by
   obtain ⟨C, hC, hCBound⟩ := d.degree_tower_le
   have err : Tendsto (fun J => C * (r J : ℝ) ^ 2 * Real.log (2 * r J) / σ.u J) σ.𝒰 (𝓝 0) := by
-    refine ((h.hHeight12.const_mul2 c).mono h.range).tendsto_div_scale_of_sizeLogCost_bound (C := C) (.of_forall fun J => le_of_eq ?_)
+    refine ((h.cubicGrowth.const_mul2 c).mono h.range).tendsto_div_scale_of_sizeLogCost_bound (C := C) (.of_forall fun J => le_of_eq ?_)
     rw [show C * (r J : ℝ) ^ 2 * Real.log (2 * r J) = C * (r J * sizeLogCost (r J)) by rw [sizeLogCost]; ring]
     exact abs_of_nonneg (mul_nonneg hC (mul_nonneg (r J).cast_nonneg (sizeLogCost_nonneg _)))
   refine le_of_tendsto_of_tendsto (h.laurentRepresentative_boundedBelow.U R).2.2 (add_zero μ ▸ hμ.add err) ?_

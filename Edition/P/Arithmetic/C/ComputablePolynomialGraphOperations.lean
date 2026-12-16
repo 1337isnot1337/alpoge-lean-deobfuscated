@@ -92,7 +92,7 @@ theorem interp_tree_of_auxiliary_values {φ : α × β → (ℕ → ℂ) → ℂ
       ∃ y : ℕ → ℂ, (∀ b ∈ l a, y (encode b) = φ (a, b) fun i => x (i + 1)) ∧ Q a (interleave6 x y)) : HasDefinableGraph ψ :=
   diophantine_congr (definable_exists_values D (interp_tree_shift D hφ) hl hQ) fun a x => (h a x).symm
 
-theorem representable_code_eq_zero {P : α → SearchProcedure2} (hP : Computable P) : IsDiophantineRel fun a z => (P a).val z = 0 :=
+theorem representable_code_eq_zero {P : α → SignedPolynomialCode} (hP : Computable P) : IsDiophantineRel fun a z => (P a).val z = 0 :=
   diophantine_congr (D.zero (p := fun a => (P a).val X) ⟨P, hP, fun _ => rfl⟩).1 fun a z => by rw [aeval_val_X]
 
 theorem representable_aeval_eq_zero (correctness : SignedPolynomialCorrectness) (P : MvPolynomial ℕ ℤ) : IsDiophantineRel fun (_ : α) z => aeval z P = 0 := by

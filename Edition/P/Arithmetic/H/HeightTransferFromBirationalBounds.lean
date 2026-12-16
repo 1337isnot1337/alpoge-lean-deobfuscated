@@ -41,7 +41,7 @@ theorem height_transfer_of_form_evaluation : generalTypeImpliesSearchCondition :
     local_form_generator forms_regular_univ divisorial_regularity_reduction) form_evaluation_of_basis_data
 
 theorem cases_of_input_bound (h : Birational2 fun n => ack 9 (n + 1)) :
-    (ImportedGeneralCase ∧ ImportedLogarithmicSpecialAck ∧ Hyperbolic2 ∧ IsUniformSignNetwork) ∧ finiteFamilyBounds fun g => ack 21 (g + 5) := by
+    (ImportedGeneralCase ∧ ImportedProjectiveSpecialAck ∧ Hyperbolic2 ∧ ProjectedTupleHeightBoundAck) ∧ finiteFamilyBounds fun g => ack 21 (g + 5) := by
   obtain ⟨field, point, image⟩ := projective_height_ack_bounds monomial_section_criterion_holds (by norm_num : 9 ≤ 16) le_rfl
     (ordered_levels_from_controlled_ratios _ (fun _ => ack_pos _ _) h)
   exact ⟨⟨fun g M X hM hX gen => field g M X hM hX fun _ => height_transfer_of_form_evaluation M X gen,

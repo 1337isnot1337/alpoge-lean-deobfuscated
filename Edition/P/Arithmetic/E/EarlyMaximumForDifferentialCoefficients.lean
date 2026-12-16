@@ -16,7 +16,7 @@ variable {K L : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field L] [Algebra 
 
 theorem exists_max_coeff_below_genus_bound (h : WithExpansionValuation) (hW : ∀ q : ℚ, (q : K) ∈ W) (ν : MarkedReductionData W f Q) (ht : ν.HasSimpleMarkedFibersAndDivisor) (i : Fin m)
     {J : L →ₐ[K] K⸨X⸩} (hIndexJ : IsCompatibleExpansion (Q i) (centerAt (Q i) f) J) {d : Derivation K L L} {C : Divisor3 K L} (hd : d ≠ 0)
-    (hC : IsDerivationDivisor d C) {n : ℕ} (hn : 2 * genus2 K L ≤ n + 1) {φ : L} (hφ : φ ∈ combinedStageValue C) (h0 : φ ≠ 0) : ∃ j : Fin n, ∀ l,
+    (hC : IsDerivationDivisor d C) {n : ℕ} (hn : 2 * genus2 K L ≤ n + 1) {φ : L} (hφ : φ ∈ riemannRochSpace C) (h0 : φ ≠ 0) : ∃ j : Fin n, ∀ l,
       W.valuation ((J (φ / d f)).coeff l) ≤ W.valuation ((J (φ / d f)).coeff j) := by
   obtain ⟨-, -, hPointSpec, hPointBound, -⟩ := h.hExistsPoint K L W hW f m Q ν ht i
   have hTrace := derivation_ne_zero_of_transcendental3 hd ν.tr
@@ -25,7 +25,7 @@ theorem exists_max_coeff_below_genus_bound (h : WithExpansionValuation) (hW : �
   obtain ⟨z, hz⟩ : ∃ z, φ / d f = a • z := ⟨a⁻¹ • (φ / d f), by rw [smul_inv_smul₀ a0]⟩
   have hConstReduction : (ν.points9 i).1.V.valuation z = 1 := by
     rwa [hz, Algebra.smul_def, map_mul, mul_eq_left₀ (by simpa using a0)] at ha
-  have hZMem : z ∈ combinedStageValue (C + principalDivisorOfFunction K (d f)) := by
+  have hZMem : z ∈ riemannRochSpace (C + principalDivisorOfFunction K (d f)) := by
     rw [← Submodule.smul_mem_iff _ a0, ← hz, div_eq_mul_inv]
     refine mul_mem_combinedStageValue hφ ((mem_riemann_roch_iff_effective (inv_ne_zero hTrace)).2 ?_)
     rw [← principal_divisor_mul (inv_ne_zero hTrace) hTrace, inv_mul_cancel₀ hTrace, principal_divisor_eq_zero_iff.2 ⟨1, map_one _⟩]
@@ -64,7 +64,7 @@ theorem pole_construction_of_max_coeff (h : WithExpansionValuation) : CurveHeigh
   obtain ⟨d, d1⟩ := exists_derivation_apply_eq_one2 t1
   have hd : d ≠ 0 := by rintro rfl; simp at d1
   obtain ⟨C, hC⟩ := exists_derivation_divisor hd
-  obtain ⟨a, a1, a2⟩ := h.hLinearRelation2 K (combinedStageValue C) W n (quotientCoeffDual J (d f) C n) (fun j => quotientCoeffDual J (d f) C j) fun φ => by
+  obtain ⟨a, a1, a2⟩ := h.hLinearRelation2 K (riemannRochSpace C) W n (quotientCoeffDual J (d f) C n) (fun j => quotientCoeffDual J (d f) C j) fun φ => by
     rcases eq_or_ne φ 0 with rfl | h0
     · exact .inl (map_zero _)
     · exact .inr ((DifferentialCoefficientBounds.exists_max_coeff_below_genus_bound h hW ν ht i hIndexJ hd hC hk φ.2 (by simpa using h0)).imp fun _ t => t n)

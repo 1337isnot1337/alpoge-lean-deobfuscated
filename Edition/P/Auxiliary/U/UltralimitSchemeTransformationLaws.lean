@@ -1,7 +1,7 @@
 /- Reading edition
-Transfers finite score comparisons to ultralimit functionals, establishing monotonicity,
-gluing, renaming invariance, subadditivity, doubling and conditional column scaling
-invariance.
+Proves Φ.q on BoundedValuationFamily satisfies scheme and gluing monotonicity,
+renaming invariance, sum subadditivity, and doubling via normalized value limits, and
+column scaling invariance for ℓ ≠ 0 if scaling nonzero tensors by ℓ shifts val by -1.
 -/
 
 module
@@ -24,7 +24,7 @@ theorem Local2.move {x : PartitionPath BinaryIndex} (hx : Local2 I E x) {g : Equ
 section aux
 variable {ρ κ ρ' κ' : Type} [Fintype ρ] [Fintype κ] [Fintype ρ'] [Fintype κ']
 
-private theorem score_le_of_raw_score_le {φ : WeightedValuationBounds (SchemeVertex E)} {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} {j : ℕ} {L c : ℝ}
+private theorem score_le_of_raw_score_le {φ : WeightedValuationBounds (SchemeVertex E)} {s : PathScheme BinaryIndex ρ κ} {s' : PathScheme BinaryIndex ρ' κ'} {j : ℕ} {L c : ℝ}
     (hc : Fintype.card ρ' = Fintype.card ρ) (h : Nonempty ρ → weightedSchemeValue φ s' I j ≤ weightedSchemeValue φ s I j + c) :
     normalizedSchemeValue φ s' I j L ≤ normalizedSchemeValue φ s I j L + Fintype.card ρ * c := by
   rw [normalizedSchemeValue, normalizedSchemeValue, hc, ← mul_add]
@@ -32,7 +32,7 @@ private theorem score_le_of_raw_score_le {φ : WeightedValuationBounds (SchemeVe
   · simp
   · exact mul_le_mul_of_nonneg_left (by linarith [h hρ]) (Nat.cast_nonneg _)
 
-private theorem score_eq_of_raw_score_eq {φ : WeightedValuationBounds (SchemeVertex E)} {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} {j : ℕ} {L : ℝ}
+private theorem score_eq_of_raw_score_eq {φ : WeightedValuationBounds (SchemeVertex E)} {s : PathScheme BinaryIndex ρ κ} {s' : PathScheme BinaryIndex ρ' κ'} {j : ℕ} {L : ℝ}
     (hc : Fintype.card ρ' = Fintype.card ρ) (h : Nonempty ρ → weightedSchemeValue φ s' I j = weightedSchemeValue φ s I j) :
     normalizedSchemeValue φ s' I j L = normalizedSchemeValue φ s I j L := by
   rw [normalizedSchemeValue, normalizedSchemeValue, hc]
@@ -40,17 +40,17 @@ private theorem score_eq_of_raw_score_eq {φ : WeightedValuationBounds (SchemeVe
   · simp
   · exact congrArg (fun a => _ * (a - _)) (h hρ)
 
-private theorem raw_score_eq_normalized_score_add [Nonempty ρ] (φ : WeightedValuationBounds (SchemeVertex E)) (s : Scheme2 BinaryIndex ρ κ) (j : ℕ) (L : ℝ) : weightedSchemeValue φ s I j =
+private theorem raw_score_eq_normalized_score_add [Nonempty ρ] (φ : WeightedValuationBounds (SchemeVertex E)) (s : PathScheme BinaryIndex ρ κ) (j : ℕ) (L : ℝ) : weightedSchemeValue φ s I j =
     normalizedSchemeValue φ s I j L / Fintype.card ρ + L * (Real.log (Fintype.card ρ) + logBalancedWordCount I j) := by
   rw [normalizedSchemeValue, mul_div_cancel_left₀ _ (Nat.cast_ne_zero.2 Fintype.card_ne_zero), sub_add_cancel]
 
 variable [DecidableEq ρ] [DecidableEq ρ'] (Φ : BoundedValuationFamily F I E)
 
-private theorem BoundedValuationFamily.q_eq_zero_of_empty_rows [IsEmpty ρ] {s : Scheme2 BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) : Φ.q s = 0 :=
+private theorem BoundedValuationFamily.q_eq_zero_of_empty_rows [IsEmpty ρ] {s : PathScheme BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) : Φ.q s = 0 :=
   limit_eq_of_eventually_eq (Φ.tendsto_score_q hs) tendsto_const_nhds (.of_forall fun _ => by simp [normalizedSchemeValue])
 
-private theorem BoundedValuationFamily.q_sum_of_empty_rows {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} (hs : s.IsStandard (Local2 I E))
-    (hs' : s'.IsStandard (Local2 I E)) (h : IsEmpty ρ ∨ IsEmpty ρ') : Φ.q (s.sum2 s') = Φ.q s + Φ.q s' := by
+private theorem BoundedValuationFamily.q_sum_of_empty_rows {s : PathScheme BinaryIndex ρ κ} {s' : PathScheme BinaryIndex ρ' κ'} (hs : s.IsStandard (Local2 I E))
+    (hs' : s'.IsStandard (Local2 I E)) (h : IsEmpty ρ ∨ IsEmpty ρ') : Φ.q (s.directSum s') = Φ.q s + Φ.q s' := by
   rcases h with h | h
   · rw [Φ.q_eq_zero_of_empty_rows hs, zero_add]
     refine limit_eq_of_eventually_eq (Φ.tendsto_score_q (is_standard_sum3 hs hs')) (Φ.tendsto_score_q hs')
@@ -77,7 +77,7 @@ theorem q_mono : IsSchemeMonotone I E Φ.q := by
   · have : IsEmpty ρ' := Fintype.card_eq_zero_iff.1 (hc.trans Fintype.card_eq_zero)
     exact ((Φ.q_eq_zero_of_empty_rows hs').trans (Φ.q_eq_zero_of_empty_rows hs).symm).le
   have : Nonempty ρ' := Fintype.card_pos_iff.1 (hc ▸ Fintype.card_pos)
-  obtain ⟨K, hK⟩ := exists_g_subset_variance_bound Φ (positive_labels_of_standard_local hs)
+  obtain ⟨K, hK⟩ := exists_g_subset_dyadic_bound Φ (positive_labels_of_standard_local hs)
   refine limit_le_of_vanishing_errors (Φ.tendsto_score_q hs') (Φ.tendsto_score_q hs) (Fintype.card ρ * (Real.log (Fintype.card κ') * K)) 0
     ((eventually_pos_and_level_ge #I).mono fun r hr => ?_)
   rw [zero_div, add_zero, mul_assoc, mul_assoc]
@@ -107,7 +107,7 @@ theorem q_sum_subadditive : IsSumSubadditive I E Φ.q := by
   obtain ⟨_, _⟩ : Nonempty ρ ∧ Nonempty ρ' := by simpa [not_or] using hρ
   obtain ⟨K, hK⟩ := Φ.bdd s hs
   obtain ⟨K', hK'⟩ := Φ.bdd s' hs'
-  obtain ⟨C, hC⟩ := exists_G_variance_bounds Φ (positive_labels_of_standard_local hs)
+  obtain ⟨C, hC⟩ := exists_G_dyadic_bounds Φ (positive_labels_of_standard_local hs)
   set B : ℝ := Fintype.card ρ + Fintype.card ρ'
   have hb : (1 : ℝ) ≤ Fintype.card ρ := Nat.one_le_cast.2 Fintype.card_pos
   have hb' : (1 : ℝ) ≤ Fintype.card ρ' := Nat.one_le_cast.2 Fintype.card_pos
@@ -128,7 +128,7 @@ theorem q_doubling : IsDoubling I E Φ.q := by
   refine le_antisymm ((Φ.q_sum_subadditive s s hs hs).trans_eq (two_mul _).symm) ?_
   rcases isEmpty_or_nonempty ρ with hρ | hρ
   · exact ((Φ.q_sum_of_empty_rows hs hs (.inl hρ)).trans (two_mul _).symm).ge
-  obtain ⟨C, hC⟩ := exists_G_variance_bounds Φ (positive_labels_of_standard_local hs)
+  obtain ⟨C, hC⟩ := exists_G_dyadic_bounds Φ (positive_labels_of_standard_local hs)
   refine le_of_tendsto_of_tendsto ((Φ.tendsto_score_q hs).const_mul 2) (Φ.tendsto_score_q (is_standard_sum3 hs hs))
     (((eventually_pos_and_level_ge #I).mono fun p hp => ?_).filter_mono (Ultrafilter.of_le _))
   have hb : (0 : ℝ) < Fintype.card ρ := Nat.cast_pos.2 Fintype.card_pos

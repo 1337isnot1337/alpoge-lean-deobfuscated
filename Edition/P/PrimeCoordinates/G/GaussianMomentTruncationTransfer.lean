@@ -52,7 +52,7 @@ private theorem ceil_moment_factor_le_exp_neg {t σ a : ℝ} (ht : 2 ≤ t) (ha 
     _ = Real.exp (-⌈t⌉₊) := by rw [← Real.exp_nat_mul, mul_neg_one]
     _ ≤ Real.exp (-t) := Real.exp_le_exp.2 (neg_le_neg (Nat.le_ceil t))
 theorem _root_.ArithmeticCore.canTransfer.eventually_dist_truncate_le_rate (c : ℕ)
-    (hExp3 : 4 * c + 1 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ {L : Type} [CompleteValuedLattice L] (x : Filtration2 L) (a : ℝ≥0), HasGaussianMoments x →
+    (hExp3 : 4 * c + 1 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ {L : Type} [CompleteValuedLattice L] (x : Filtration2 L) (a : ℝ≥0), HasGaussianEvenMomentBounds x →
     (a : ℝ) ≤ s.lam ^ c → 10 * √s.t * norm2 x ≤ a → dist x (x.truncate2 a) ≤ s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.canTransfer.eventually_scale_pos,
     ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 1 (4 * c) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
@@ -68,7 +68,7 @@ theorem _root_.ArithmeticCore.canTransfer.eventually_dist_truncate_le_rate (c : 
     exact (invLambdaPow c).le
   refine (pow_le_pow_iff_left₀ dist_nonneg (invLambdaPow c).le two_ne_zero).1 ?_
   calc dist x (x.truncate2 a) ^ 2 ≤ a ^ 2 * (2 * ⌈s.t⌉₊ * norm2 x ^ 2 / a ^ 2) ^ ⌈s.t⌉₊ :=
-        hx.dist_truncate_eq le_rfl pos (Nat.ceil_pos.2 (by linarith))
+        hx.dist_truncate_sq_le le_rfl pos (Nat.ceil_pos.2 (by linarith))
     _ ≤ (s.lam ^ c) ^ 2 * Real.exp (-s.t) := by
         gcongr
         exact ceil_moment_factor_le_exp_neg ht pos (normOf_nonneg x) hσ

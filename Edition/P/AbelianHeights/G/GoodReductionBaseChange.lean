@@ -138,7 +138,7 @@ def baseChangeSmoothModel {K L : Type} [Field K] [NumberField K] [Field L] [Numb
     {A : AbelianVariety2 K} (𝒩 : ImportedSmoothModel A (𝓞 K)) : ImportedSmoothModel (baseChange2 a A) (𝓞 L) := by
   haveI := 𝒩.smooth
   haveI := 𝒩.separated
-  haveI := 𝒩.algInst2
+  haveI := 𝒩.homQuasiCompact
   let z : Spec (.of (𝓞 L)) ⟶ Spec (.of (𝓞 K)) := Spec.map (CommRingCat.ofHom (RingOfIntegers.mapRingHom a))
   let y : Spec (.of L) ⟶ Spec (.of K) := Spec.map (CommRingCat.ofHom a)
   have hyz : y ≫ Spec.map (CommRingCat.ofHom (algebraMap (𝓞 K) K)) =
@@ -156,7 +156,7 @@ def baseChangeSmoothModel {K L : Type} [Field K] [NumberField K] [Field L] [Numb
       hom := pullback.snd 𝒩.hom z
       smooth := inferInstance
       separated := inferInstance
-      algInst2 := inferInstance
+      homQuasiCompact := inferInstance
       generic2 := pullback.lift (pullback.fst A.toOver.hom y ≫ 𝒩.generic2)
         (pullback.snd A.toOver.hom y ≫ Spec.map (CommRingCat.ofHom (algebraMap (𝓞 L) L)))
         hw

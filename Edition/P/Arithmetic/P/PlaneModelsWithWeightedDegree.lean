@@ -46,7 +46,7 @@ private theorem valuation_aeval_of_pole {P : Place2 k L} (hx : 1 < P.1 x) {q : k
       exact mul_lt_mul_of_pos_right (by exact_mod_cast hi) hx
 
 theorem exists_plane_model_total_degree (hx : IsSeparatingElement k x) (htop : adjoin k {x, y} = ⊤)
-    (hy : y ∈ combinedStageValue (principalDivisorOfFunction k x)⁻) : ∃ G : k[X][Y], IsPlaneModel x y G ∧ TotalDegreeLE G.natDegree G := by
+    (hy : y ∈ riemannRochSpace (principalDivisorOfFunction k x)⁻) : ∃ G : k[X][Y], IsPlaneModel x y G ∧ TotalDegreeLE G.natDegree G := by
   have hxt := hx.1
   have hx0 : x ≠ 0 := by rintro rfl; exact hxt isAlgebraic_zero
   have := finite_dimensional_over_parameter hxt
@@ -132,10 +132,10 @@ theorem exists_plane_model_total_degree (hx : IsSeparatingElement k x) (htop : a
   have := le_of_mul_le_mul_right hle hP1
   omega
 
-theorem aevalAeval_mem_weighted_space (hx : x ≠ 0) (hy : y ∈ combinedStageValue (principalDivisorOfFunction k x)⁻) {m : ℕ} {q : k[X][Y]}
-    (hq : TotalDegreeLE m q) : aevalAeval x y q ∈ combinedStageValue ((m : ℤ) • (principalDivisorOfFunction k x)⁻) := by
+theorem aevalAeval_mem_weighted_space (hx : x ≠ 0) (hy : y ∈ riemannRochSpace (principalDivisorOfFunction k x)⁻) {m : ℕ} {q : k[X][Y]}
+    (hq : TotalDegreeLE m q) : aevalAeval x y q ∈ riemannRochSpace ((m : ℤ) • (principalDivisorOfFunction k x)⁻) := by
   have hD : 0 ≤ (principalDivisorOfFunction k x)⁻ := negPart_nonneg _
-  have h1 : x ∈ combinedStageValue (principalDivisorOfFunction k x)⁻ := (mem_riemann_roch_iff_effective hx).2 (by
+  have h1 : x ∈ riemannRochSpace (principalDivisorOfFunction k x)⁻ := (mem_riemann_roch_iff_effective hx).2 (by
     rw [← sub_eq_iff_eq_add.1 (posPart_sub_negPart (principalDivisorOfFunction k x))]; exact posPart_nonneg _)
   rw [hq.aeval_aeval_eq_homogeneous_eval_one, homogeneousEval4]
   refine Submodule.sum_mem _ fun j hj => Submodule.sum_mem _ fun i hi => ?_
@@ -146,7 +146,7 @@ theorem aevalAeval_mem_weighted_space (hx : x ≠ 0) (hy : y ∈ combinedStageVa
   exact nsmul_le_nsmul_left hD (by omega)
 
 theorem mem_weighted_space_of_monic_relation (hx : x ≠ 0) (hG : G.Monic) (hd : TotalDegreeLE G.natDegree G)
-    (h0 : aevalAeval x y G = 0) : y ∈ combinedStageValue (principalDivisorOfFunction k x)⁻ := by
+    (h0 : aevalAeval x y G = 0) : y ∈ riemannRochSpace (principalDivisorOfFunction k x)⁻ := by
   refine mem_riemann_roch_iff_valuation_le.2 fun P => ?_
   by_contra hlt
   rw [not_le] at hlt

@@ -20,24 +20,24 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (h : LocalExpansi
 
 namespace PathOps2
 
-def scalePathOrZero (ξ : ℝ≥0) (x : PartitionPath CoordSlot) : PartitionPath CoordSlot := if ξ = 0 then PartitionPath.topPath else x.scale_transfer_props (ξ : ℝ)
+def scalePathOrZero (ξ : ℝ≥0) (x : PartitionPath CoordSlot) : PartitionPath CoordSlot := if ξ = 0 then PartitionPath.zeroPath else x.rescaleTime (ξ : ℝ)
 
 variable {K : Type} [Field K] (M : EquivariantModel K)
 
-theorem model_scale_path_or_zero (ξ : ℝ≥0) {x : PartitionPath CoordSlot} (hx : x.IsAdapted2) : M.F (scalePathOrZero ξ x) = ξ • M.F x := by
+theorem model_scale_path_or_zero (ξ : ℝ≥0) {x : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) : M.F (scalePathOrZero ξ x) = ξ • M.F x := by
   unfold scalePathOrZero
   split_ifs with hξ
   · subst hξ
     rw [M.embed_base_eq_zero, MetricCone.zero_smul2]
   · exact M.scale ξ x hξ hx
 
-theorem scale_path_or_zero_adapted (ξ : ℝ≥0) {x : PartitionPath CoordSlot} {J : Finset CoordSlot} (hx : x.IsAdapted2) (hIndexJ : x.Adapted2 J) :
-    (scalePathOrZero ξ x).IsAdapted2 ∧ (scalePathOrZero ξ x).Adapted2 J := by
+theorem scale_path_or_zero_adapted (ξ : ℝ≥0) {x : PartitionPath CoordSlot} {J : Finset CoordSlot} (hx : x.IsFinitelyAdapted) (hIndexJ : x.AdaptedTo J) :
+    (scalePathOrZero ξ x).IsFinitelyAdapted ∧ (scalePathOrZero ξ x).AdaptedTo J := by
   unfold scalePathOrZero
   split_ifs with hξ
   · exact ⟨chainClosure_reachable.zero, PartitionPath.topPath_adapted⟩
   · have h0 : (0 : ℝ) < (ξ : ℝ) := NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr hξ)
-    exact ⟨chainClosure_reachable.scale hx h0, hIndexJ.scale_transfer_props h0⟩
+    exact ⟨chainClosure_reachable.scale hx h0, hIndexJ.rescaleTime h0⟩
 
 theorem foldr_box_sum_smul {ι : Type} (g : finiteRenamingGroup CoordSlot) (l : List ι) (v : ι → M.M.F) :
     (l.map fun i => g • v i).foldr (· ⊞₂ ·) 0 = g • (l.map v).foldr (· ⊞₂ ·) 0 := by
@@ -50,8 +50,8 @@ theorem foldr_box_sum_smul {ι : Type} (g : finiteRenamingGroup CoordSlot) (l : 
     rw [M.actOn_add]
 
 theorem adapted_list_sum_and_model_eq {ι : Type} [DecidableEq ι] (I : ι → Finset CoordSlot) (l : List ι) (x : ι → PartitionPath CoordSlot) (hnd : l.Nodup)
-    (hdis : ∀ i ∈ l, ∀ j ∈ l, i ≠ j → Disjoint (I i) (I j)) (hx : ∀ i ∈ l, (x i).IsAdapted2 ∧ (x i).Adapted2 (I i)) :
-    (PartitionPath.listSum2 (l.map x)).IsAdapted2 ∧ (PartitionPath.listSum2 (l.map x)).Adapted2 (l.toFinset.biUnion I) ∧
+    (hdis : ∀ i ∈ l, ∀ j ∈ l, i ≠ j → Disjoint (I i) (I j)) (hx : ∀ i ∈ l, (x i).IsFinitelyAdapted ∧ (x i).AdaptedTo (I i)) :
+    (PartitionPath.listSum2 (l.map x)).IsFinitelyAdapted ∧ (PartitionPath.listSum2 (l.map x)).AdaptedTo (l.toFinset.biUnion I) ∧
       (l.map fun i => M.F (x i)).foldr (· ⊞₂ ·) 0 = M.F (PartitionPath.listSum2 (l.map x)) := by
   induction l with
   | nil => exact ⟨chainClosure_reachable.zero, PartitionPath.topPath_adapted, M.embed_base_eq_zero.symm⟩
@@ -72,18 +72,18 @@ theorem adapted_list_sum_and_model_eq {ι : Type} [DecidableEq ι] (I : ι → F
     rw [ih'.2.2, M.add _ _ _ _ hxa.2 ih'.2.1 hd]
 
 theorem list_sums_cancel_of_disjoint {ι : Type} [DecidableEq ι] (I : ι → Finset CoordSlot) (l : List ι) (x y : ι → PartitionPath CoordSlot) (hnd : l.Nodup)
-    (hdis : ∀ i ∈ l, ∀ j ∈ l, i ≠ j → Disjoint (I i) (I j)) (hx : ∀ i ∈ l, (x i).IsAdapted2 ∧ (x i).Adapted2 (I i))
-    (hy : ∀ i ∈ l, (y i).IsAdapted2 ∧ (y i).Adapted2 (I i)) (hxy : ∀ i ∈ l, M.F (x i) ⊞₂ M.F (y i) = 0) :
+    (hdis : ∀ i ∈ l, ∀ j ∈ l, i ≠ j → Disjoint (I i) (I j)) (hx : ∀ i ∈ l, (x i).IsFinitelyAdapted ∧ (x i).AdaptedTo (I i))
+    (hy : ∀ i ∈ l, (y i).IsFinitelyAdapted ∧ (y i).AdaptedTo (I i)) (hxy : ∀ i ∈ l, M.F (x i) ⊞₂ M.F (y i) = 0) :
     M.F (PartitionPath.listSum2 (l.map x)) ⊞₂ M.F (PartitionPath.listSum2 (l.map y)) = 0 := by
   induction l with
-  | nil => rw [show PartitionPath.listSum2 (([] : List ι).map x) = PartitionPath.topPath from rfl,
-      show PartitionPath.listSum2 (([] : List ι).map y) = PartitionPath.topPath from rfl, M.embed_base_eq_zero, box_zero]
+  | nil => rw [show PartitionPath.listSum2 (([] : List ι).map x) = PartitionPath.zeroPath from rfl,
+      show PartitionPath.listSum2 (([] : List ι).map y) = PartitionPath.zeroPath from rfl, M.embed_base_eq_zero, box_zero]
   | cons a l ih =>
     have hNodup := List.nodup_cons.mp hnd
     have hPairwiseDisjoint : ∀ i ∈ l, ∀ j ∈ l, i ≠ j → Disjoint (I i) (I j) :=
       fun i hi j hj hij => hdis i (List.mem_cons_of_mem a hi) j (List.mem_cons_of_mem a hj) hij
-    have hx' : ∀ i ∈ l, (x i).IsAdapted2 ∧ (x i).Adapted2 (I i) := fun i hi => hx i (List.mem_cons_of_mem a hi)
-    have hy' : ∀ i ∈ l, (y i).IsAdapted2 ∧ (y i).Adapted2 (I i) := fun i hi => hy i (List.mem_cons_of_mem a hi)
+    have hx' : ∀ i ∈ l, (x i).IsFinitelyAdapted ∧ (x i).AdaptedTo (I i) := fun i hi => hx i (List.mem_cons_of_mem a hi)
+    have hy' : ∀ i ∈ l, (y i).IsFinitelyAdapted ∧ (y i).AdaptedTo (I i) := fun i hi => hy i (List.mem_cons_of_mem a hi)
     have ih' := ih hNodup.2 hPairwiseDisjoint hx' hy' (fun i hi => hxy i (List.mem_cons_of_mem a hi))
     have hXMem := adapted_list_sum_and_model_eq M I l x hNodup.2 hPairwiseDisjoint hx'
     have hYMem := adapted_list_sum_and_model_eq M I l y hNodup.2 hPairwiseDisjoint hy'
@@ -107,7 +107,7 @@ theorem list_sums_cancel_of_disjoint {ι : Type} [DecidableEq ι] (I : ι → Fi
 
 theorem smul_top_eq_renamed_scaled_path (c : ℝ≥0) (g : RenamingGroup) (J : Finset CoordSlot) :
     c • (SignedDigitExpansion.mk g J).top M = g • M.F (scalePathOrZero c (PartitionPath.F (agreeOn J))) := by
-  have hp : (PartitionPath.F (agreeOn J)).IsAdapted2 := by
+  have hp : (PartitionPath.F (agreeOn J)).IsFinitelyAdapted := by
     have := partitionPath_isAdapted (Locality.loc_restrict J)
     rwa [ker_restrict] at this
   rw [SignedDigitExpansion.decomposition_eq, model_scale_path_or_zero M c hp]
@@ -135,14 +135,14 @@ theorem is_opposite_reduce_disjoint_box_sums {ι : Type} (s : Finset ι) (g : Re
   have hnd : s.toList.Nodup := Finset.nodup_toList s
   have hdis : ∀ i ∈ s.toList, ∀ j ∈ s.toList, i ≠ j → Disjoint (I i) (I j) := fun i hi j hj hij =>
     hI i (Finset.mem_toList.mp hi) j (Finset.mem_toList.mp hj) hij
-  have hFinsetImageProperty : ∀ J : Finset CoordSlot, (PartitionPath.F (agreeOn J)).IsAdapted2 := fun J => by
+  have hFinsetImageProperty : ∀ J : Finset CoordSlot, (PartitionPath.F (agreeOn J)).IsFinitelyAdapted := fun J => by
     have := partitionPath_isAdapted (Locality.loc_restrict J)
     rwa [ker_restrict] at this
-  have hT : ∀ i ∈ s.toList, (PathOps2.scalePathOrZero (c i) (PartitionPath.F (agreeOn (I i)))).IsAdapted2 ∧
-      (PathOps2.scalePathOrZero (c i) (PartitionPath.F (agreeOn (I i)))).Adapted2 (I i) := fun i _ =>
+  have hT : ∀ i ∈ s.toList, (PathOps2.scalePathOrZero (c i) (PartitionPath.F (agreeOn (I i)))).IsFinitelyAdapted ∧
+      (PathOps2.scalePathOrZero (c i) (PartitionPath.F (agreeOn (I i)))).AdaptedTo (I i) := fun i _ =>
     PathOps2.scale_path_or_zero_adapted (c i) (hFinsetImageProperty (I i)) (PartitionPath.supported_F le_rfl)
-  have hN : ∀ i ∈ s.toList, (PathOps2.scalePathOrZero (c i) (PartitionPath.negStep ⊤ (I i))).IsAdapted2 ∧
-      (PathOps2.scalePathOrZero (c i) (PartitionPath.negStep ⊤ (I i))).Adapted2 (I i) := fun i _ =>
+  have hN : ∀ i ∈ s.toList, (PathOps2.scalePathOrZero (c i) (PartitionPath.negStep ⊤ (I i))).IsFinitelyAdapted ∧
+      (PathOps2.scalePathOrZero (c i) (PartitionPath.negStep ⊤ (I i))).AdaptedTo (I i) := fun i _ =>
     PathOps2.scale_path_or_zero_adapted (c i) (negStep_top_adapted (I i)) (PartitionPath.supported_negative_step le_top)
   have hTopEq := PathOps2.adapted_list_sum_and_model_eq h.W I s.toList _ hnd hdis hT
   have hNormEq := PathOps2.adapted_list_sum_and_model_eq h.W I s.toList _ hnd hdis hN

@@ -58,8 +58,8 @@ theorem cm_disc_bound_dichotomy (A : ℝ) (B : ℕ) (hA : 1 ≤ A) (hU : CyclicI
     (hRSq3 : r ^ 2 = ((b ^ 2 - 4 * c : ℤ) : ℂ)) :
     ∃ d1 N : ℕ, d1 ≤ 6 * Module.finrank ℚ hFirstFamily ∧ 1 ≤ N ∧ (N : ℤ) ≤ |b ^ 2 - 4 * c| ∧
       |b ^ 2 - 4 * c| ≤ 4 * (N : ℤ) ∧
-      (N ≤ CyclicIsogenyBounds.stripRegion A B d1 ^ CyclicIsogenyBounds.k1_2 ∨
-        Real.log ‖jComplex tauPoint‖ ≤ (d1 : ℝ) * ((CyclicIsogenyBounds.stripRegion A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 * Real.log (6 * N))) := by
+      (N ≤ CyclicIsogenyBounds.isogenyBoundFactor A B d1 ^ CyclicIsogenyBounds.k1_2 ∨
+        Real.log ‖jComplex tauPoint‖ ≤ (d1 : ℝ) * ((CyclicIsogenyBounds.isogenyBoundFactor A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 * Real.log (6 * N))) := by
   have hTauMem10 : tauPoint ∈ hFirstFamily := by
     have hrSq : r ^ 2 = (b : ℂ) ^ 2 - 4 * c := by rw [hRSq3]; push_cast; ring
     have e : (2 * tauPoint + b - r) * (2 * tauPoint + b + r) = 0 := by linear_combination 4 * hq - hrSq
@@ -217,10 +217,10 @@ theorem cm_height_bound_proof : CMDiscriminantBound := by
   intro A B hA hU hFirstFamily hF0 tauPoint b c hMem102 hq hj0 hsq
   obtain ⟨r, hrSpec3, hRSq3⟩ := hsq
   have hRankPos : 1 ≤ Module.finrank ℚ hFirstFamily := Module.finrank_pos
-  have hKc : 1024 ≤ CyclicIsogenyBounds.stripRegion A B (6 * Module.finrank ℚ hFirstFamily) := CyclicIsogenyBounds.auxiliary_bound_ge_1024 hA B (by omega)
-  have hOneLeK : (1 : ℝ) ≤ (CyclicIsogenyBounds.stripRegion A B (6 * Module.finrank ℚ hFirstFamily) : ℝ) ^ CyclicIsogenyBounds.k1_2 :=
-    one_le_pow₀ (by exact_mod_cast (show 1 ≤ CyclicIsogenyBounds.stripRegion A B (6 * Module.finrank ℚ hFirstFamily) by omega))
-  set K' : ℝ := (CyclicIsogenyBounds.stripRegion A B (6 * Module.finrank ℚ hFirstFamily) : ℝ) ^ CyclicIsogenyBounds.k1_2 with hK'
+  have hKc : 1024 ≤ CyclicIsogenyBounds.isogenyBoundFactor A B (6 * Module.finrank ℚ hFirstFamily) := CyclicIsogenyBounds.auxiliary_bound_ge_1024 hA B (by omega)
+  have hOneLeK : (1 : ℝ) ≤ (CyclicIsogenyBounds.isogenyBoundFactor A B (6 * Module.finrank ℚ hFirstFamily) : ℝ) ^ CyclicIsogenyBounds.k1_2 :=
+    one_le_pow₀ (by exact_mod_cast (show 1 ≤ CyclicIsogenyBounds.isogenyBoundFactor A B (6 * Module.finrank ℚ hFirstFamily) by omega))
+  set K' : ℝ := (CyclicIsogenyBounds.isogenyBoundFactor A B (6 * Module.finrank ℚ hFirstFamily) : ℝ) ^ CyclicIsogenyBounds.k1_2 with hK'
   set d0 : ℝ := (Module.finrank ℚ hFirstFamily : ℝ) with hD0Def
   have hOneLeD0 : (1 : ℝ) ≤ d0 := by rw [hD0Def]; exact_mod_cast hRankPos
   set C := 1 + 2 * |hHermitianBound| + |C1| with hC
@@ -254,11 +254,11 @@ theorem cm_height_bound_proof : CMDiscriminantBound := by
     have hXLeFourN : X ≤ 4 * (N : ℝ) := by rw [hX]; exact_mod_cast hNSpec
     have hOneLeN : (1 : ℝ) ≤ N := by exact_mod_cast hN1
     have hX1 : 1 ≤ X := le_trans hOneLeN hNLeX
-    have hKLe : (CyclicIsogenyBounds.stripRegion A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 ≤ K' :=
+    have hKLe : (CyclicIsogenyBounds.isogenyBoundFactor A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 ≤ K' :=
       pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast bound_mono5 (by linarith) B hD1) _
-    have hK0 : (0 : ℝ) ≤ (CyclicIsogenyBounds.stripRegion A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 := pow_nonneg (Nat.cast_nonneg _) _
+    have hK0 : (0 : ℝ) ≤ (CyclicIsogenyBounds.isogenyBoundFactor A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 := pow_nonneg (Nat.cast_nonneg _) _
     rcases hNBound with hc1 | hCoeffLe13
-    · have h1 : (N : ℝ) ≤ (CyclicIsogenyBounds.stripRegion A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 := by exact_mod_cast hc1
+    · have h1 : (N : ℝ) ≤ (CyclicIsogenyBounds.isogenyBoundFactor A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 := by exact_mod_cast hc1
       have hOneLeZ : 1 ≤ Z := by linarith
       have hXZ : X ≤ Z := by nlinarith
       calc X ≤ Z := hXZ
@@ -266,18 +266,18 @@ theorem cm_height_bound_proof : CMDiscriminantBound := by
     · have hLogLe : Real.log (6 * N) ≤ Real.log (6 * X) :=
         Real.log_le_log (by positivity) (by linarith)
       have hq4 := log_six_mul_le_quartic_root X hX1
-      have hProdNonneg : 0 ≤ (d1 : ℝ) * (CyclicIsogenyBounds.stripRegion A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 := mul_nonneg (Nat.cast_nonneg _) hK0
-      have hProdLe : (d1 : ℝ) * (CyclicIsogenyBounds.stripRegion A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 ≤ 6 * d0 * K' :=
+      have hProdNonneg : 0 ≤ (d1 : ℝ) * (CyclicIsogenyBounds.isogenyBoundFactor A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 := mul_nonneg (Nat.cast_nonneg _) hK0
+      have hProdLe : (d1 : ℝ) * (CyclicIsogenyBounds.isogenyBoundFactor A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 ≤ 6 * d0 * K' :=
         mul_le_mul (by rw [hD0Def]; exact_mod_cast hD1) hKLe hK0 (by positivity)
-      have h2 : (d1 : ℝ) * ((CyclicIsogenyBounds.stripRegion A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 * Real.log (6 * N)) ≤
-          (d1 : ℝ) * (CyclicIsogenyBounds.stripRegion A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 * (8 * X ^ ((1 : ℝ) / 4)) := by
+      have h2 : (d1 : ℝ) * ((CyclicIsogenyBounds.isogenyBoundFactor A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 * Real.log (6 * N)) ≤
+          (d1 : ℝ) * (CyclicIsogenyBounds.isogenyBoundFactor A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 * (8 * X ^ ((1 : ℝ) / 4)) := by
         rw [← mul_assoc]
         exact mul_le_mul_of_nonneg_left (le_trans hLogLe hq4) hProdNonneg
       have hImBound : 2 * Real.pi * tauPoint.im - C1 ≤
-          8 * ((d1 : ℝ) * (CyclicIsogenyBounds.stripRegion A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2) * X ^ ((1 : ℝ) / 4) := by
+          8 * ((d1 : ℝ) * (CyclicIsogenyBounds.isogenyBoundFactor A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2) * X ^ ((1 : ℝ) / 4) := by
         have := le_trans (le_trans hLogBound47 hCoeffLe13) h2
         linarith
-      have hSumLe49 : 8 * ((d1 : ℝ) * (CyclicIsogenyBounds.stripRegion A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2) + C ≤ Z := by
+      have hSumLe49 : 8 * ((d1 : ℝ) * (CyclicIsogenyBounds.isogenyBoundFactor A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2) + C ≤ Z := by
         rw [hDataZ]
         linarith
       exact quartic_bound_of_log_estimate X tauPoint.im C1 _ Z C hy hXEq12 hX1 hProdNonneg hSumLe49 (by linarith [le_abs_self C1])

@@ -8,7 +8,7 @@ import P.AdditionalResults.H.HomogeneousMapDescentAndIntegrality
 set_option autoImplicit false
 
 namespace DerivationHeights.Compatibility
-open MvPolynomial IntermediateField BoundContext E291425 ENNReal Matrix
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground ENNReal Matrix
 noncomputable section
 variable (σ : InfiniteDepthScaling) {ι κ κ' : Type} [Fintype ι] [Fintype κ] [Fintype κ'] {c : ℝ≥0∞}
 
@@ -126,7 +126,7 @@ theorem exists_fin_range_cover_of_encard_le : LieEnvelopeDimensionCondition := f
     rw [one_mul, show (N *ᵥ T.col p.2) i = (N * T) i p.2 from rfl, u', Matrix.one_apply]
     split_ifs
     exacts [one_mem _, zero_mem _]
-  obtain ⟨c, s, c0, hs, hSpec⟩ := exists_uniform_valuation_bound D.prime D.hom hF D.nd hY' u fun x hx => ⟨hx.1.2.1, hT _ hx.1, hT _ hx.2⟩
+  obtain ⟨c, s, c0, hs, hSpec⟩ := smallPrime D.prime D.hom hF D.nd hY' u fun x hx => ⟨hx.1.2.1, hT _ hx.1, hT _ hx.2⟩
   have S0 : ⨆ x : D.P, σ.indicatorWeight (T *ᵥ x.1) = 0 := by_contra fun n => by
     refine (ENNReal.half_lt_self n (ne_top_of_le_ne_top (add_ne_top.2 ⟨hNeTop, C0⟩) (iSup_le fun x => ?_))).not_ge (iSup_le fun x => ?_)
     · have := height_le_of_max_valuation_pow_le σ _ _ (mt (hEqZeroOfMulVec _) x.2.1) 1 fun O => (pow_one _).trans_le (max_valuation_mulVec_le O T x.1)

@@ -9,7 +9,7 @@ import P.NumberFields.L.LiftCalculusForMonomialRowsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2 coordinateShear2 SeparatedByPoints)
 open ArithmeticCore.E.InfiniteDepthScaling (scaledCoordWeight hasNormalizedWeights)
@@ -61,7 +61,7 @@ def UniformlyBounded (y : A.M.F) : Prop := A.AdmissibleData K.ρ₀ K.D₁ y
 def TowerSandwichBounds (y : A.M.F) : Prop := A.AdmissibleData (K.Q ^ 10 * K.ρ) ((K.Q : ℝ) ^ 10 * K.ρ * K.D₀) y
 def WittRepresentable {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (a : σ × Fin n → ℝ≥0)
     (y : A.M.F) (e : ℝ) (i c : ℕ) : Prop := K.HasScaledBounds c y ∧ K.S.IsWittRepresentation Z w a y e (i * K.π) (c * K.μ)
-def affineHeight2 {σ : Type} [Fintype σ] (z : σ → ℝ) (a : σ × Fin n → ℝ≥0) : ℝ := ∑ α, EffectiveMixedShimuraModelForm.mass2 n K.S.κ (fun j => a (α, j)) * z α
+def affineHeight2 {σ : Type} [Fintype σ] (z : σ → ℝ) (a : σ × Fin n → ℝ≥0) : ℝ := ∑ α, GrowthScaleModels.weightedLevelMass n K.S.κ (fun j => a (α, j)) * z α
 
 structure Admissible6 : Prop where
   Q_lower_bound : 100 ≤ K.Q
@@ -168,17 +168,17 @@ structure boundedProductExpansion where
   thetaProp : ∀ ω, K.WittRepresentable (Z ∘ Prod.map (base_proof K dep τ) id) (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (exceptionRateNNReal K dep τ ω) (Θ ω) (K.invLogPow 60) 100 1
   consistency : ∀ ω, K.WittRepresentable Z (K.importedIteratedJumpAckermannBound _) (rightLayerWeights K dep τ ω) (Θ ω) (K.invLogPow 60) 100 1
   replicate2 : U 0 = y₀ ∧ (∀ l, U (l + 1) = U l ⊞₂ h l • U l) ∧ ∀ l ≤ K.j₀, K.HasScaledBounds (K.Q ^ 43) (U l) ∧
-    norm2 (U l).center2 ≤ √2 ^ l * hRelation3 K.S (prodA K dep τ) 0 + 2 ^ l * (2 * K.invLogPow 60)
+    norm2 (U l).centerByFirstMoment ≤ √2 ^ l * hRelation3 K.S (prodA K dep τ) 0 + 2 ^ l * (2 * K.invLogPow 60)
 variable {K dep τ}
 def boundedProductExpansion.F (R : boundedProductExpansion K dep τ) : IsPlaneNorm dep × K.C → IntegerObservable := R.Z ∘ Prod.map (base_proof K dep τ) id
-def boundedProductExpansion.point2 (R : boundedProductExpansion K dep τ) (q : Nat.Primes) (m : ℕ) : A.X q := (A.bracket2 q).nu2 ((m : ℝ≥0) • R.y₀)
-def boundedProductExpansion.towerSpan (R : boundedProductExpansion K dep τ) (q : Nat.Primes) (m : ℕ) (ω : ι → ℝ≥0) : A.X q := (A.bracket2 q).nu2 ((m : ℝ≥0) • (R.y₀ ⊞₂ R.Θ ω))
+def boundedProductExpansion.point2 (R : boundedProductExpansion K dep τ) (q : Nat.Primes) (m : ℕ) : A.X q := (A.bracket2 q).centeredLift ((m : ℝ≥0) • R.y₀)
+def boundedProductExpansion.towerSpan (R : boundedProductExpansion K dep τ) (q : Nat.Primes) (m : ℕ) (ω : ι → ℝ≥0) : A.X q := (A.bracket2 q).centeredLift ((m : ℝ≥0) • (R.y₀ ⊞₂ R.Θ ω))
 structure Good (R : boundedProductExpansion K dep τ) (q : Nat.Primes) (m : ℕ) : Prop where
   le : ((q : ℕ) : ℝ) ≤ 2 * K.J ^ 10
   pos : 0 < m
   lo : K.L - K.J / (K.Q : ℝ) ^ 60 ≤ m * Real.log (q : ℕ)
   hi : m * Real.log (q : ℕ) ≤ K.L - K.hXAux
-  step : ∀ (β : SignedDigitExpansion dep) (i : ℕ), i + 1 ≤ slotExponent K τ (G.SignedDigitExpansion.slot β) → HasAdaptedRenamingWithSmallDisplacement (X := A.X q) R.Z ((A.bracket2 q).nu2 ((m : ℝ≥0) • R.yp))
+  step : ∀ (β : SignedDigitExpansion dep) (i : ℕ), i + 1 ≤ slotExponent K τ (G.SignedDigitExpansion.slot β) → HasAdaptedRenamingWithSmallDisplacement (X := A.X q) R.Z ((A.bracket2 q).centeredLift ((m : ℝ≥0) • R.yp))
     (mapFirstCoordinate (singleCoordinateShear (chainIndex K dep β (i + 1)) (chainIndex K dep β i) (((q : ℕ) : ℤ) ^ m))) (K.π / (K.Q : ℝ) ^ 20) (m * K.invLogPow 59)
   merge : ∀ l < K.j₀, A.B.mapVector q (((K.Q ^ 100 : ℕ) : ℝ≥0) • R.U l) (R.h l • R.U l) ≤ K.S.η ∧
     A.B.mapVector q (((K.Q ^ 100 : ℕ) : ℝ≥0) • R.h l • R.U l) (R.U l) ≤ K.S.η
@@ -194,9 +194,9 @@ def HasScaledCoefficientBound (c : ℕ) (z : ι → K.C → ℤ) : Prop :=
   ∀ l I, |(z l I : ℝ)| ≤ c * (((q : ℕ) : ℝ) ^ SubmodulesInCoordinateSpan l * Real.exp (K.J / (K.Q : ℝ) ^ 12))
 def HasBoundedPrimePowerFactorization (z : ι → K.C → ℤ) : Prop := ∃ y : ι → K.C → ℤ, (∀ l I, |(y l I : ℝ)| ≤ Real.exp (K.J / (K.Q : ℝ) ^ 12)) ∧
   z = fun l I => y l I * ((q : ℕ) : ℤ) ^ SubmodulesInCoordinateSpan l
-def LogWeightedDistanceBound : Prop := Real.log (q : ℕ) * dist Λ ImportedChain.o ≤ (K.Q : ℝ) ^ 8 * K.lam * K.J
+def LogWeightedDistanceBound : Prop := Real.log (q : ℕ) * dist Λ IntegrableChain.o ≤ (K.Q : ℝ) ^ 8 * K.lam * K.J
 def NegLocalFiltrationValueUpperBound : Prop := ∀ (y : A.M.F) (e : ℝ), K.TowerSandwichBounds y → 0 ≤ e → K.S.HasModApproxInvariantApprox F y e (10 * K.π) ((K.Q : ℝ) ^ 10 * K.μ) →
-  -A.localFiltrationValue q Λ y ≤ K.invLogPow 10 * K.J * norm2 y.center2 + (K.Q : ℝ) ^ 11 * K.lam * K.J * e + K.invLogPow 40 * K.J
+  -A.localFiltrationValue q Λ y ≤ K.invLogPow 10 * K.J * norm2 y.centerByFirstMoment + (K.Q : ℝ) ^ 11 * K.lam * K.J * e + K.invLogPow 40 * K.J
 def LocalPairingAffineHeightLowerBound (finiteBlockFiltration : IsPlaneNorm dep → ℝ) : Prop := ∀ (N : ℕ) (s t : SignedDigitExpansion dep → ℝ≥0) (y : A.M.F), 0 < N → (∀ β, s β ≤ 1 ∧ t β ≤ 1) →
   K.WittRepresentable F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) ((N : ℝ≥0) • G.wt dep s t) y (N * K.invLogPow 50) 10 (K.Q ^ 10) →
   N * (K.affineHeight2 finiteBlockFiltration (G.wt dep s t) - K.invLogPow 9 * K.lam * K.J) ≤ Real.log (q : ℕ) * (A.bracket2 q).b y Λ
@@ -204,8 +204,8 @@ def HasSmallAdaptedShears : Prop := ∀ z, HasBoundedPrimePowerFactorization K q
   ∃ h : finiteRenamingGroup, Real.log (q : ℕ) * dist (h • Λ) Λ ≤ K.invLogPow 10 * K.J ∧ IsAdapted (renameFamily2 h F) (map_mem2 (pairedCoordinateShear K dep z) F) K.π
 def HasWeightedPointBounds (ω : ι → ℝ≥0) (p : A.X q) : Prop := ∀ x : A.M.F,
   K.WittRepresentable F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (G.wt dep 0 fun β => ω (G.SignedDigitExpansion.slot β)) x (K.invLogPow 50) 10 (K.Q ^ 10) →
-  Real.log (q : ℕ) * dist p Λ ≤ K.J * (norm2 x.center2 + K.invLogPow 10) ∧ ∀ v : A.M.F,
-    Real.log (q : ℕ) * (A.bracket2 q).b v Λ + K.J * pairing2 v.center2 x.center2 - K.invLogPow 10 * K.J * norm2 v.center2 ≤ Real.log (q : ℕ) * (A.bracket2 q).b v p
+  Real.log (q : ℕ) * dist p Λ ≤ K.J * (norm2 x.centerByFirstMoment + K.invLogPow 10) ∧ ∀ v : A.M.F,
+    Real.log (q : ℕ) * (A.bracket2 q).b v Λ + K.J * pairing2 v.centerByFirstMoment x.centerByFirstMoment - K.invLogPow 10 * K.J * norm2 v.centerByFirstMoment ≤ Real.log (q : ℕ) * (A.bracket2 q).b v p
 end Laws
 
 structure LocalGeodesicModel (K : ValueContext A n) (dep : ι → ℕ) (τ : ι → ℝ≥0) where
@@ -216,7 +216,7 @@ structure LocalGeodesicModel (K : ValueContext A n) (dep : ι → ℕ) (τ : ι 
   SubmodulesInCoordinateSpan : ι → ℕ
   mv : (ι → K.C → ℤ) → finiteRenamingGroup
   le : ((q : ℕ) : ℝ) ≤ 2 * K.J ^ 10
-  volume3 : (A.bracket2 q).volume3 Λ = 0
+  volume3 : (A.bracket2 q).relativeVolume Λ = 0
   hCoordFamily : JointLawApproximation F (K.flipFirstBlock finiteBlockFiltration) 0
   size : ∀ α, K.Size2 α.2 (finiteBlockFiltration α) ∧ K.hXAux ≤ finiteBlockFiltration α
   hMax2 : ∀ l, τ l * K.J ≤ SubmodulesInCoordinateSpan l * Real.log (q : ℕ) ∧ SubmodulesInCoordinateSpan l * Real.log (q : ℕ) ≤ 2 * K.J
@@ -236,7 +236,7 @@ def IsStabilizerInvariant {K : ValueContext A n} {dep : ι → ℕ} (U : LocalSu
 namespace LocalGeodesicModel
 variable {K : ValueContext A n} {dep : ι → ℕ} {τ : ι → ℝ≥0} (a : LocalGeodesicModel K dep τ)
 abbrev IsAdmissibleExtension (z : ι → K.C → ℤ) : Prop := HasScaledCoefficientBound K a.q a.SubmodulesInCoordinateSpan 1 z
-def HasAlmostFixedWeightedPoint (ω : ι → ℝ≥0) : Prop := ∃ p : A.X a.q, (A.bracket2 a.q).volume3 p = 0 ∧ HasWeightedPointBounds K a.q a.Λ a.F ω p ∧
+def HasAlmostFixedWeightedPoint (ω : ι → ℝ≥0) : Prop := ∃ p : A.X a.q, (A.bracket2 a.q).relativeVolume p = 0 ∧ HasWeightedPointBounds K a.q a.Λ a.F ω p ∧
   ∀ z, a.IsAdmissibleExtension z → (∀ l, ω l ≠ τ l → z l = 0) → Real.log (a.q : ℕ) * dist (a.mv z • p) p ≤ K.invLogPow 10 * K.J
 def withinBounds (x : G.StageDatum dep (ι → K.C → ℤ)) : Prop := a.IsAdmissibleExtension x.y ∧ hasNormalizedWeights x.s x.t
 def latticeValue (z : ι → K.C → ℤ) (T : A.M.Sub Unit) : ℝ := A.constrainedValue a.q (a.mv z • a.Λ) T
@@ -248,7 +248,7 @@ structure WeightedFiltrationData where
   level2 : (SignedDigitExpansion dep → ℝ≥0) → (SignedDigitExpansion dep → ℝ≥0) → ℝ → ℤ
   fin : ∀ s t, A.isFiniteBasic (x s t)
   rep : ∀ s t, (∀ β, s β ≤ 1 ∧ t β ≤ 1) → K.UniformlyBounded (x s t) ∧ K.WittRepresentable a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) (G.wt dep s t) (x s t) (K.invLogPow 60) 100 1 ∧
-    A.D (x s t) ≤ K.affineHeight2 a.finiteBlockFiltration (G.wt dep s t) + K.invLogPow 60 * K.lam * K.J ∧ norm2 (x s t).center2 ≤ K.Q * K.lam ∧
+    A.D (x s t) ≤ K.affineHeight2 a.finiteBlockFiltration (G.wt dep s t) + K.invLogPow 60 * K.lam * K.J ∧ norm2 (x s t).centerByFirstMoment ≤ K.Q * K.lam ∧
     A.localFiltrationValue a.q a.Λ (x s t) ≤ 2 * K.invLogPow 9 * K.lam * K.J
   joinShiftedUnit : ∀ s t b, b * K.sig ≤ level2 s t b ∧ level2 s t b ≤ b * K.sig + 2 * K.invLogPow 4
   hFlat8 : ∀ s t b, (∀ β, s β ≤ 1 ∧ t β ≤ 1) → -(K.invLogPow 4 * K.J) ≤ A.constrainedValue a.q a.Λ ((x s t).step (level2 s t b))

@@ -21,7 +21,7 @@ open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (alg_of_size_mono2)
 
 namespace ValuationJacobianBound
 
-theorem log_jacobian_eq_jacobian_div_prod2 (P : Pair) (u : Fin P.n → P.K) : P.logJacobian2 u = jacobianDet4 P.shiftDerivation u / ∏ i, u i := by
+theorem log_jacobian_eq_jacobian_div_prod2 (P : Pair) (u : Fin P.n → P.K) : P.logJacobian2 u = jacobianDet4 P.basisOfQDerivations u / ∏ i, u i := by
   unfold Pair.logJacobian2 jacobianDet4
   rw [div_eq_mul_inv, ← Finset.prod_inv_distrib, mul_comm, ← Matrix.det_mul_column]
   congr 1
@@ -29,7 +29,7 @@ theorem log_jacobian_eq_jacobian_div_prod2 (P : Pair) (u : Fin P.n → P.K) : P.
   simp [div_eq_inv_mul]
 
 theorem valuation_log_jacobian_eq (P : Pair) (O : ValuationSubring P.K) {u : Fin P.n → P.K}
-    (hu : ∀ l, O.valuation (u l) = 1) : O.valuation (P.logJacobian2 u) = O.valuation (jacobianDet4 P.shiftDerivation u) := by
+    (hu : ∀ l, O.valuation (u l) = 1) : O.valuation (P.logJacobian2 u) = O.valuation (jacobianDet4 P.basisOfQDerivations u) := by
   rw [log_jacobian_eq_jacobian_div_prod2, map_div₀, map_prod]
   simp [hu]
 
@@ -50,7 +50,7 @@ theorem has_point_expansion_mono {K : Type} [Field K] [CharZero K] {n g g' : ℕ
 theorem coord_tuple_bound_of_pair {g : ℕ} {P : Pair} {T : Fin P.n → Fin (P.M + 1)} (h : PairBounded2 g P T) :
     HasBoundedFieldGenerators (g + 1) (P.x ∘ T) :=
   ⟨h.2.1, (LogJacobianWitnessAssembly.dimension_le_of_pair_bounded h).trans (Nat.le_succ g), P.M + 1, by have := h.1; omega, P.x,
-    fun b => alg_of_size_mono2 (Nat.le_succ g) (h.2.2.1 b), P.auxProof⟩
+    fun b => alg_of_size_mono2 (Nat.le_succ g) (h.2.2.1 b), P.coordinatesGenerateField⟩
 
 theorem bounded_monomial_one4 {σ : Type} {g : ℕ} {p : MvPolynomial σ ℤ} (m : σ →₀ ℕ) (hp : p = monomial m 1)
     (hd : p.totalDegree ≤ g) : Bounded2 g p := by
@@ -72,36 +72,36 @@ theorem valuation_jacobian_bound : ValuationJacobianBound := by
   have hn : P.n ≤ g := LogJacobianWitnessAssembly.dimension_le_of_pair_bounded hBControl
   let E := TruncatedLogJacobianTransfer.independentParameterFieldOfPair P T hBControl.2.1
   have hcard : Fintype.card E.τ = P.n := Fintype.card_fin _
-  have hBinNe : jacobianDet4 P.shiftDerivation u ≠ 0 := fun h => hUNeZero (by rw [log_jacobian_eq_jacobian_div_prod2, h, zero_div])
-  obtain ⟨hind, D, hD2, hchain⟩ := (hCriterion P.K P.n P.shiftDerivation u).2 hBinNe
+  have hBinNe : jacobianDet4 P.basisOfQDerivations u ≠ 0 := fun h => hUNeZero (by rw [log_jacobian_eq_jacobian_div_prod2, h, zero_div])
+  obtain ⟨hind, D, hD2, hchain⟩ := (hCriterion P.K P.n P.basisOfQDerivations u).2 hBinNe
   have hCrit := (hCriterion P.K P.n D u).1 hD2
   obtain ⟨hRbFirst, hRbSecond⟩ := hRb (g + 1) P.K P.n (P.x ∘ T) u (coord_tuple_bound_of_pair hBControl) hind
     fun l => alg_of_size_mono2 (Nat.le_succ g) (huMem l)
   have hconst : ∀ m : ℤ, m.natAbs ≤ 2 ^ g → AlgOfSize2 (G g) (P.x ∘ T) (m : P.K) :=
     fun m hm => (hS.1 E g b b hb hb).2.2.2.2.2 m hm
-  have hBoundAll : ∀ l, E.StructuralData (G g) fun i => P.shiftDerivation l (E.y i) := by
+  have hBoundAll : ∀ l, E.StructuralData (G g) fun i => P.basisOfQDerivations l (E.y i) := by
     intro l
     refine ⟨by rw [hcard]; exact hn.trans (hGood.lowerTail g).le, by rw [hcard]; exact hn.trans (hGood.lowerTail g).le,
       fun i => ?_⟩
-    change AlgOfSize2 (G g) (P.x ∘ T) (P.shiftDerivation l (P.x (T i)))
+    change AlgOfSize2 (G g) (P.x ∘ T) (P.basisOfQDerivations l (P.x (T i)))
     rw [hDual i l]
     split_ifs
     · simpa using hconst 1 (by simp [Nat.one_le_two_pow])
     · simpa using hconst 0 (by simp)
-  have hBinSize : AlgOfSize2 (G^[3] g) (P.x ∘ T) (jacobianDet4 P.shiftDerivation u) :=
-    (hS.2.1 E (G (G g)) (Fin P.n)).2 (Matrix.of fun i j => P.shiftDerivation j (u i))
+  have hBinSize : AlgOfSize2 (G^[3] g) (P.x ∘ T) (jacobianDet4 P.basisOfQDerivations u) :=
+    (hS.2.1 E (G (G g)) (Fin P.n)).2 (Matrix.of fun i j => P.basisOfQDerivations j (u i))
       (by rw [Fintype.card_fin]; exact hn.trans (hIterGe 2))
-      fun i l => hS.2.2.2.2.2.2.2.1 E (G g) (P.shiftDerivation l) (u i) (hBoundAll l) (alg_of_size_mono2 (hGood.lowerTail g).le (huMem i))
-  have hc : AlgOfSize2 (G^[4] g) (P.x ∘ T) (b * jacobianDet4 P.shiftDerivation u ^ e) := by
-    have hw : ∀ l, AlgOfSize2 (G^[3] g) E.y (![b, jacobianDet4 P.shiftDerivation u] l) := by
+      fun i l => hS.2.2.2.2.2.2.2.1 E (G g) (P.basisOfQDerivations l) (u i) (hBoundAll l) (alg_of_size_mono2 (hGood.lowerTail g).le (huMem i))
+  have hc : AlgOfSize2 (G^[4] g) (P.x ∘ T) (b * jacobianDet4 P.basisOfQDerivations u ^ e) := by
+    have hw : ∀ l, AlgOfSize2 (G^[3] g) E.y (![b, jacobianDet4 P.basisOfQDerivations u] l) := by
       intro l
       fin_cases l
       · exact alg_of_size_mono2 (hIterGe 3) hb
       · exact hBinSize
     have hMonomialEq : (X 0 * X 1 ^ e : MvPolynomial (Fin 2) ℤ) = monomial (Finsupp.single 0 1 + Finsupp.single 1 e) 1 := by
       rw [X_pow_eq_monomial, X, monomial_mul, one_mul]
-    have hq : aeval ![b, jacobianDet4 P.shiftDerivation u] (1 : MvPolynomial (Fin 2) ℤ) * (b * jacobianDet4 P.shiftDerivation u ^ e) =
-        aeval ![b, jacobianDet4 P.shiftDerivation u] (X 0 * X 1 ^ e : MvPolynomial (Fin 2) ℤ) := by
+    have hq : aeval ![b, jacobianDet4 P.basisOfQDerivations u] (1 : MvPolynomial (Fin 2) ℤ) * (b * jacobianDet4 P.basisOfQDerivations u ^ e) =
+        aeval ![b, jacobianDet4 P.basisOfQDerivations u] (X 0 * X 1 ^ e : MvPolynomial (Fin 2) ℤ) := by
       simp
     rw [Function.iterate_succ_apply']
     refine (hS.2.1 E (G^[3] g) (Fin 2)).1 _ _ hw ⟨X 0 * X 1 ^ e, 1, bounded_monomial_one4 _ hMonomialEq ?_,
@@ -112,7 +112,7 @@ theorem valuation_jacobian_bound : ValuationJacobianBound := by
     omega
   have hGSuccLe : G (g + 1) ≤ G^[5] g :=
     (hGood.1 (hg1 4 (by norm_num))).trans_eq (Function.iterate_succ_apply' G 4 g).symm
-  have hcu : AlgOfSize2 (G^[5] g) u (b * jacobianDet4 P.shiftDerivation u ^ e) := by
+  have hcu : AlgOfSize2 (G^[5] g) u (b * jacobianDet4 P.basisOfQDerivations u ^ e) := by
     rw [Function.iterate_succ_apply']
     exact (hRbSecond (G^[4] g) (hg1 4 (by norm_num)) _).1 hc
   have htu : ∀ j, AlgOfSize2 (G^[5] g) u (t j) := fun j =>
@@ -142,14 +142,14 @@ theorem valuation_jacobian_bound : ValuationJacobianBound := by
       rcases eq_or_ne l j with rfl | hl
       · simpa using hy1
       · simpa [hl] using hunit l
-    have hUpdateMul : jacobianDet4 P.shiftDerivation (Function.update u j y) = D j x * jacobianDet4 P.shiftDerivation u := by
+    have hUpdateMul : jacobianDet4 P.basisOfQDerivations (Function.update u j y) = D j x * jacobianDet4 P.basisOfQDerivations u := by
       rw [hchain (Function.update u j y), hCrit j y, hDyEq]
     have hDGt : 1 < O.valuation (D j x) := by
       rw [← not_le, O.valuation_le_one_iff]
       exact hxj
     have hlt : O.valuation (P.logJacobian2 u) < O.valuation (P.logJacobian2 (Function.update u j y)) := by
       rw [valuation_log_jacobian_eq P O hunit, valuation_log_jacobian_eq P O hUpdateVal, hUpdateMul, map_mul]
-      have hpos : 0 < O.valuation (jacobianDet4 P.shiftDerivation u) := by
+      have hpos : 0 < O.valuation (jacobianDet4 P.basisOfQDerivations u) := by
         rw [zero_lt_iff]
         exact (Valuation.ne_zero_iff _).2 hBinNe
       simpa using mul_lt_mul_of_pos_right hDGt hpos
@@ -165,10 +165,10 @@ theorem valuation_jacobian_bound : ValuationJacobianBound := by
     · exact Or.inl hWitness
     exfalso
     push_neg at hWitness
-    have hvc : O.valuation (b * jacobianDet4 P.shiftDerivation u ^ e) < 1 := by
+    have hvc : O.valuation (b * jacobianDet4 P.basisOfQDerivations u ^ e) < 1 := by
       rwa [map_mul, map_pow, ← valuation_log_jacobian_eq P O hunit, ← map_pow, ← map_mul]
     have hOu : ContainsCoords O u := ⟨hUMem.1, fun l => (O.valuation_le_one_iff _).1 (hunit l).le⟩
-    obtain ⟨O', hOValid, hOBound, hdom⟩ := hSt (G^[5] g) P.K O P.n u D (b * jacobianDet4 P.shiftDerivation u ^ e)
+    obtain ⟨O', hOValid, hOBound, hdom⟩ := hSt (G^[5] g) P.K O P.n u D (b * jacobianDet4 P.basisOfQDerivations u ^ e)
       (has_point_expansion_mono hGSuccLe hRbFirst) hD2 hOu (mul_ne_zero hRegAux (pow_ne_zero _ hBinNe)) hcu hvc hEscape
     have hOT : ContainsCoords O' t := ⟨fun q => by simpa using hOValid.1 q, fun j => (hdom _ (htu j)).1 (hUMem.2 j)⟩
     obtain ⟨u', huUnit, hu'v⟩ := hreg O' hOValid hOT
@@ -176,7 +176,7 @@ theorem valuation_jacobian_bound : ValuationJacobianBound := by
     have hValLeOne : O'.valuation (jacobianDet4 D u') ≤ 1 :=
       (O'.valuation_le_one_iff _).2 (jacobian_mem_of_deriv_mem O' D hOBound fun l => (O'.valuation_le_one_iff _).1 (huUnit l).le)
     have heq : O'.valuation (b * P.logJacobian2 u' ^ e) =
-        O'.valuation (b * jacobianDet4 P.shiftDerivation u ^ e) * O'.valuation (jacobianDet4 D u') ^ e := by
+        O'.valuation (b * jacobianDet4 P.basisOfQDerivations u ^ e) * O'.valuation (jacobianDet4 D u') ^ e := by
       rw [map_mul, map_pow, valuation_log_jacobian_eq P O' huUnit, hchain u', map_mul, map_mul, map_pow, mul_pow]
       ac_rfl
     have hlt : O'.valuation (b * P.logJacobian2 u' ^ e) < 1 := by

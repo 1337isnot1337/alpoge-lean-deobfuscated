@@ -18,8 +18,8 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates
-open _root_.AuxiliaryTheory _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels.UniformCoordinates
+open _root_.AuxiliaryTheory _root_.AuxiliaryTheory.GrowthScaleModels
 open PrimeCoordinates
 
 section Uniform2
@@ -187,4 +187,4 @@ theorem exists_truncated_coupling {Γ : Type} {N q l₁ l₂ : ℕ} [NeZero N] (
     gcongr
     omega
 
-end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates
+end AuxiliaryTheory.AuxiliaryBounds.AuxiliaryTheory.GrowthScaleModels.UniformCoordinates

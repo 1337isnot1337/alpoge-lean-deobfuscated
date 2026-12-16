@@ -1,7 +1,7 @@
 /- Reading edition
-Defines when square and shift gadgets exist with bounded size and degree, derives square
-gadgets from row hypotheses, and asserts shift encodings exist for suitable group
-generators given a hypothesis.
+Defines monotone size bounds for square and shift gadgets. A four-vertex
+representation gives a square gadget, and permutation approximation yields shift
+encodings via Cayley realizations.
 -/
 
 module
@@ -24,22 +24,22 @@ set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-def hasSquareGadget [Val] (D j : ℕ) (p : GadgetParams) (l s : ℕ) : Prop := ∃ A : SideFactorFamily (LatticeExpression l),
+def hasSquareGadget [Val] (D j : ℕ) (p : GadgetParams) (l s : ℕ) : Prop := ∃ A : SideFactorFamily (BinaryVectorFn l),
     IsEqualityFactorization D j p A ∧
   ∀ row st side, hasCubeInputSize s (A row st side) ∧ ∀ a, VarsInRange j (j + 1) (A row st side a) ∧
-      norm2 D (A row st side a) ≤ 2 ^ (2 * s)
+      weightedCoeffNorm D (A row st side a) ≤ 2 ^ (2 * s)
 def hasShiftGadget [Val] (D j : ℕ) (p : GadgetParams) (l s : ℕ) {H G : Type} [Fintype H] [Fintype G] [AddCommGroup H]
-    (fl : G → Equiv.Perm H) (β ld : ℕ) : Prop := ∀ q : H, ∃ A : TranslationFactorFamily (LatticeExpression l) H G β ld,
+    (fl : G → Equiv.Perm H) (β ld : ℕ) : Prop := ∀ q : H, ∃ A : TranslationFactorFamily (BinaryVectorFn l) H G β ld,
         IsPermutationFactorization D j p fl (· + q) A ∧
-  ∀ st v, hasCubeInputSize s (A st v) ∧ ∀ a, VarsInRange j (j + 1) (A st v a) ∧ norm2 D (A st v a) ≤ 2 ^ (2 * s)
+  ∀ st v, hasCubeInputSize s (A st v) ∧ ∀ a, VarsInRange j (j + 1) (A st v a) ∧ weightedCoeffNorm D (A st v a) ≤ 2 ^ (2 * s)
 
 theorem hasSquareGadget_of_rows [Val] {D j l s : ℕ} {p : GadgetParams} (h : HasFourVertexRepresentation D j p 4 (2 ^ l) s) :
     hasSquareGadget D j p l (1000 * (s + 2 ^ l)) := exists_row_gadget h
 
 def shiftEncoding {k d : ℕ} (g : Fin d → BinaryVector k) (β ld K C C' b n : ℕ) (φ : (Fin (K * n) → F) → SignType × ℤ) : Prop :=
   (∀ v, |(φ v).2| ≤ ((C + C' + b) * n : ℕ)) ∧ ∀ (V : Val) (D j l : ℕ), V.Has2 j φ → (C + C' + b) * n ≤ D →
-    n ∣ 2 ^ l → K * n ≤ 2 ^ l → hasShiftGadget D j ⟨C * 2 ^ l / K, (C + b) * 2 ^ l, C' * 2 ^ l / K, K * 2 ^ l * size2 (2 ^ l)⟩ l
-      (K * 2 ^ l * size2 (2 ^ l)) (fun i => Equiv.addRight (g i)) β ld
+    n ∣ 2 ^ l → K * n ≤ 2 ^ l → hasShiftGadget D j ⟨C * 2 ^ l / K, (C + b) * 2 ^ l, C' * 2 ^ l / K, K * 2 ^ l * logCube (2 ^ l)⟩ l
+      (K * 2 ^ l * logCube (2 ^ l)) (fun i => Equiv.addRight (g i)) β ld
 
 theorem exists_shift_encoding (h : PermutationApproximationHypothesis) : ∃ K₀ : ℕ, ∀ ν k₀ : ℕ, ∃ k ≥ k₀,
     ∃ (d : ℕ) (g : Fin d → BinaryVector k) (β ld : ℕ),
@@ -61,14 +61,14 @@ theorem exists_shift_encoding (h : PermutationApproximationHypothesis) : ∃ K�
 
 lemma hasSquareGadget.mono [Val] {D j l s s' : ℕ} {p p' : GadgetParams} (h : hasSquareGadget D j p l s) (h0 : s ≤ s') (h1 : p'.e ≤ p.e)
     (h2 : p.b ≤ p'.b) (h3 : p'.ζ ≤ p.ζ) (h4 : p.m ≤ p'.m) : hasSquareGadget D j p' l s' := by
-  obtain ⟨A, ⟨ψ, degree_blockSum_ge, hψ⟩, hA⟩ := h
-  exact ⟨A, ⟨ψ, fun x => (degree_blockSum_ge x).mono h1 h2 h3 h4, hψ⟩, fun row st side => ⟨of_size_le (hA row st side).1 h0, fun a =>
+  obtain ⟨A, ⟨ψ, hSplitGadget, hψ⟩, hA⟩ := h
+  exact ⟨A, ⟨ψ, fun x => (hSplitGadget x).mono h1 h2 h3 h4, hψ⟩, fun row st side => ⟨of_size_le (hA row st side).1 h0, fun a =>
     ⟨((hA row st side).2 a).1, ((hA row st side).2 a).2.trans (pow_le_pow_right₀ one_le_two (by omega))⟩⟩⟩
 lemma hasShiftGadget.mono [Val] {D j l s s' β ld : ℕ} {p p' : GadgetParams} {H G : Type} [Fintype H] [Fintype G] [AddCommGroup H]
     {fl : G → Equiv.Perm H} (h : hasShiftGadget D j p l s fl β ld) (h0 : s ≤ s') (h1 : p'.e ≤ p.e) (h2 : p.b ≤ p'.b)
     (h3 : p'.ζ ≤ p.ζ) (h4 : p.m ≤ p'.m) : hasShiftGadget D j p' l s' fl β ld := fun q => by
-  obtain ⟨A, degree_blockSum_ge, hA⟩ := h q
-  exact ⟨A, fun x => (degree_blockSum_ge x).mono h1 h2 h3 h4, fun st v => ⟨of_size_le (hA st v).1 h0, fun a =>
+  obtain ⟨A, hSplitGadget, hA⟩ := h q
+  exact ⟨A, fun x => (hSplitGadget x).mono h1 h2 h3 h4, fun st v => ⟨of_size_le (hA st v).1 h0, fun a =>
     ⟨((hA st v).2 a).1, ((hA st v).2 a).2.trans (pow_le_pow_right₀ one_le_two (by omega))⟩⟩⟩
 
 end

@@ -11,7 +11,7 @@ open coordinateData.V IsLocalRing
 
 theorem exists_single_pole_vanishing_on_finset (h : LargeDegreeDimensionAndApproximation) {k F : Type} [Field k] [IsAlgClosed k] [CharZero k] [Field F] [Algebra k F] [hasGraphSizeBound k F]
     {A : Set (Place2 k F)} (hA : A.Finite) (M : ℤ) : ∃ (P : Place2 k F) (n : ℤ) (y : F), P ∉ A ∧ M ≤ n ∧ 0 < n ∧
-      y ∈ combinedStageValue (n • point2 P) ∧ P.1 y = WithZero.exp n ∧ ∀ R ∈ A, R.1 y < 1 := by
+      y ∈ riemannRochSpace (n • point2 P) ∧ P.1 y = WithZero.exp n ∧ ∀ R ∈ A, R.1 y < 1 := by
   classical
   lift A to Finset (Place2 k F) using hA
   obtain ⟨P, hP⟩ := Infinite.exists_notMem_finset A
@@ -22,7 +22,7 @@ theorem exists_single_pole_vanishing_on_finset (h : LargeDegreeDimensionAndAppro
   have d' : (D - point2 P).degree = n - A.card - 1 := by simp [d]
   have e := (h k F).1 D (by omega)
   have e' := (h k F).1 (D - point2 P) (by omega)
-  obtain ⟨y, hy, ny⟩ : ∃ y ∈ combinedStageValue D, y ∉ combinedStageValue (D - point2 P) := by
+  obtain ⟨y, hy, ny⟩ : ∃ y ∈ riemannRochSpace D, y ∉ riemannRochSpace (D - point2 P) := by
     by_contra! c
     have : divisorSpaceDimension D ≤ divisorSpaceDimension (D - point2 P) := Submodule.finrank_mono c
     omega

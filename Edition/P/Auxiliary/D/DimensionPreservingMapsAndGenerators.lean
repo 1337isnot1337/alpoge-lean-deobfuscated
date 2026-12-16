@@ -22,12 +22,12 @@ variable {R : Type} [CommRing R]
 section Isometric
 variable {M N : FiniteRankModel.{u} R} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel) {ι : Type} [Fintype ι]
 
-theorem dist_app_of_preserves_dim (h : ∀ A : M.Sub ι, size2 (M := N) (φ.app ι A) = size2 A) (A B : M.Sub ι) :
+theorem dist_app_of_preserves_dim (h : ∀ A : M.Sub ι, relativeDimension (M := N) (φ.app ι A) = relativeDimension A) (A B : M.Sub ι) :
     ValuedLattice.dist2 (L := N.Sub ι) (φ.app ι A) (φ.app ι B) = ValuedLattice.dist2 A B := by
-  change size2 (M := N) (φ.app ι A ⊔ φ.app ι B) - size2 (M := N) (φ.app ι A ⊓ φ.app ι B) = size2 (A ⊔ B) - size2 (A ⊓ B)
+  change relativeDimension (M := N) (φ.app ι A ⊔ φ.app ι B) - relativeDimension (M := N) (φ.app ι A ⊓ φ.app ι B) = relativeDimension (A ⊔ B) - relativeDimension (A ⊓ B)
   rw [← φ.app_sup, ← φ.app_inf, h, h]
 
-theorem injective_app_of_preserves_dim (h : ∀ A : M.Sub ι, size2 (M := N) (φ.app ι A) = size2 A) : Function.Injective (φ.app ι) :=
+theorem injective_app_of_preserves_dim (h : ∀ A : M.Sub ι, relativeDimension (M := N) (φ.app ι A) = relativeDimension A) : Function.Injective (φ.app ι) :=
   fun A B e => ValuedLattice.eq_of_valDist_eq_zero (L := M.Sub ι) (by rw [← dist_app_of_preserves_dim φ h, e, ValuedLattice.valDist_self])
 
 theorem app_iSup_finite {J : Type} [Fintype J] (A : J → M.Sub ι) :
@@ -37,25 +37,25 @@ theorem app_iSup_finite {J : Type} [Fintype J] (A : J → M.Sub ι) :
 
 theorem app_eq_of_approxClosure_eq_univ {ψ : M.toSubmoduleModel.Hom N.toSubmoduleModel} {𝒰 : Set (M.Sub Unit)}
     (hgen : M.approxClosure 𝒰 ι = Set.univ)
-    (hφ : ∀ A : M.Sub ι, size2 (M := N) (φ.app ι A) = size2 A) (hψ : ∀ A : M.Sub ι, size2 (M := N) (ψ.app ι A) = size2 A)
+    (hφ : ∀ A : M.Sub ι, relativeDimension (M := N) (φ.app ι A) = relativeDimension A) (hψ : ∀ A : M.Sub ι, relativeDimension (M := N) (ψ.app ι A) = relativeDimension A)
     (h : ∀ U ∈ 𝒰, φ.app Unit U = ψ.app Unit U) (A : M.Sub ι) : φ.app ι A = ψ.app ι A := by
   refine ValuedLattice.eq_of_valDist_eq_zero (L := N.Sub ι) (le_antisymm (le_of_forall_pos_le_add fun ε hε =>
       ?_) (ValuedLattice.valDist_nonneg _ _))
   obtain ⟨B, hB, d⟩ := hgen.ge (Set.mem_univ A) (ε / 2) (half_pos hε)
-  have hLift := ValuedLattice.valDist_triangle (L := N.Sub ι) (φ.app ι A) (φ.app ι B) (ψ.app ι A)
+  have hTri := ValuedLattice.valDist_triangle (L := N.Sub ι) (φ.app ι A) (φ.app ι B) (ψ.app ι A)
   rw [dist_app_of_preserves_dim φ hφ, φ.app_eq_of_eq_on_generators h hB, dist_app_of_preserves_dim ψ hψ,
-      ValuedLattice.valDist_comm B] at hLift
+      ValuedLattice.valDist_comm B] at hTri
   linarith
 
-variable (h : ∀ A : M.Sub Unit, size2 (M := N) (φ.app Unit A) = size2 A)
+variable (h : ∀ A : M.Sub Unit, relativeDimension (M := N) (φ.app Unit A) = relativeDimension A)
 theorem gram_mapFiltration (x y : M.F) : pairing2 (mapFiltration φ h x) (mapFiltration φ h y) = pairing2 x y :=
-    inner_isometry_of_map_zero (isometry_isoTransfer φ h) (isoTransfer_zero φ h) x y
-theorem firstMoment_mapFiltration (x : M.F) : (mapFiltration φ h x).mean2 = x.mean2 := Filtration2.degree_map2 _ _ _ x
+    inner_isometry_of_map_zero (mapFiltration_isometry φ h) (mapFiltration_zero φ h) x y
+theorem firstMoment_mapFiltration (x : M.F) : (mapFiltration φ h x).firstMoment = x.firstMoment := Filtration2.firstMoment_map2 _ _ _ x
 theorem isOpposite_mapFiltration_iff {x y : M.F} : Filtration2.IsOpposite (mapFiltration φ h x) (mapFiltration φ h y) ↔
     Filtration2.IsOpposite x y := by
-  rw [Filtration2.IsOpposite, Filtration2.IsOpposite, ← isoTransfer_add, ← isoTransfer_zero φ h,
-      (isometry_isoTransfer φ h).injective.eq_iff]
-theorem mapFiltration_cancelsOnSteps_iff {n n' x : M.F} (o : Filtration2.IsOpposite n n') (k : Filtration2.CancelsOnSteps n n' x) :
+  rw [Filtration2.IsOpposite, Filtration2.IsOpposite, ← mapFiltration_add, ← mapFiltration_zero φ h,
+      (mapFiltration_isometry φ h).injective.eq_iff]
+theorem mapFiltration_cancelsOnSteps {n n' x : M.F} (o : Filtration2.IsOpposite n n') (k : Filtration2.CancelsOnSteps n n' x) :
     Filtration2.CancelsOnSteps (mapFiltration φ h n) (mapFiltration φ h n') (mapFiltration φ h x) := by
   rw [((isOpposite_mapFiltration_iff φ h).2 o).compatible_iff_inner_add_eq_zero, gram_mapFiltration, gram_mapFiltration]
   exact (o.compatible_iff_inner_add_eq_zero x).1 k
@@ -87,13 +87,13 @@ theorem exists_mapFiltration_of_steps_in_range {y : N.F} (hy : ∀ a, y.step a �
   · rw [CompleteValuedLattice.map_iInf_directed (L' := N.Sub Unit) mono hLipschitz anti.directed_ge, φ.app_bot]
     simp only [hs]
     exact y.bot
-  · simpa only [hValStep] using y.lowerIntegrable
-  · simpa only [hValStep, hMassEq] using y.upperIntegrable
+  · simpa only [hValStep] using y.posTailIntegrable
+  · simpa only [hValStep, hMassEq] using y.negTailIntegrable
 end Isometric
 
 section Gen
 variable (M : FiniteRankModel.{u} R) (𝒰 : Set (M.Sub Unit)) {ι : Type} [hι : Fintype ι]
-theorem dim_closureInclusion (A : (M.gen 𝒰).Sub ι) : size2 (M := M) ((M.closureInclusion 𝒰).app ι A) = size2 A := rfl
+theorem dim_closureInclusion (A : (M.gen 𝒰).Sub ι) : relativeDimension (M := M) ((M.closureInclusion 𝒰).app ι A) = relativeDimension A := rfl
 theorem mem_range_closureInclusion_iff {A : M.Sub ι} : A ∈ Set.range ((M.closureInclusion 𝒰).app ι) ↔ A ∈ M.approxClosure 𝒰 ι := by
   constructor
   · rintro ⟨B, rfl⟩

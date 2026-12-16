@@ -1,7 +1,7 @@
 /- Reading edition
-Builds a space from pure variable powers and linear parameter terms, then applies
-projection-preserving normalization to obtain a power reduction with prescribed constant
-terms.
+For infinite K, finite φ, finite-dim U, and a v ≠ 0, projects normalizationSpace U
+a via coeff 0 and applies transcendence and normalization hypotheses to bound its
+L-span powers by monomial 1 f₀ and C (X v^a v) + monomial 1 (h v) with f₀, h v ∈ U.
 -/
 
 import P.Elimination.W.WeightedPolynomialEliminationPrinciples
@@ -22,9 +22,9 @@ private theorem linear_independent_X_powers (a : φ → ℕ) (ha : ∀ v, a v �
   classical
   have hinj : Function.Injective fun v => Finsupp.single v (a v) := by
     intro v w hvw
-    by_contra hNonzero
+    by_contra hvNeW
     have := congrArg (fun f => f v) hvw
-    simp [Ne.symm hNonzero] at this
+    simp [Ne.symm hvNeW] at this
     exact ha v this
   have hL : LinearIndependent L (fun v => (X v ^ a v : MvPolynomial φ L)) := by
     have := (MvPolynomial.basisMonomials φ L).linearIndependent.comp _ hinj
@@ -62,7 +62,7 @@ private theorem normalization_space_decomposition {U : Submodule K (MvPolynomial
   rw [hc]
   exact ⟨key.2, u, hu, by rw [LinearMap.restrictScalars_apply, ← key.1]⟩
 
-theorem exists_pure_power_normalization [Infinite K] [Fintype φ] (hFieldProperty2 : PolynomialTranscendenceBound)
+theorem exists_pure_power_normalization [Infinite K] [Fintype φ] (hTransBound : PolynomialTranscendenceBound)
     (hnorm : ProjectionPreservingNormalization) (U : Submodule K (MvPolynomial φ L)) (hU : U.FG) (a : φ → ℕ) (ha : ∀ v, a v ≠ 0) :
     ∃ f₀ ∈ U, ∃ (h : φ → MvPolynomial φ L) (s : ℕ), (∀ v, h v ∈ U) ∧
       Submodule.span L (normalizationSpace U a : Set (Polynomial (MvPolynomial φ L))) ^ (s + 1) ≤
@@ -88,24 +88,24 @@ theorem exists_pure_power_normalization [Infinite K] [Fintype φ] (hFieldPropert
   have hSpanFinrank : Module.finrank K (Submodule.span K (Set.range fun v => (X v ^ a v : MvPolynomial φ L))) =
       Fintype.card φ := finrank_span_eq_card hli
   have hSubmoduleFG : (normalizationSpace U a).FG := (Submodule.fg_span (Set.finite_range _)).sup (hU.map _)
-  obtain ⟨V', s, hVSub, hNormControl, hScaleBound, hRadPowGeOne⟩ := hnorm K L (Polynomial (MvPolynomial φ L)) (MvPolynomial φ L)
-    (Fintype.card φ + 1) (normalizationSpace U a) π (hFieldProperty2 L φ) hSubmoduleFG (by rw [hMapEqSpan, hSpanFinrank]; omega)
+  obtain ⟨V', s, hVSub, hFinrankLe, hMapEq, hSpanPowLe⟩ := hnorm K L (Polynomial (MvPolynomial φ L)) (MvPolynomial φ L)
+    (Fintype.card φ + 1) (normalizationSpace U a) π (hTransBound L φ) hSubmoduleFG (by rw [hMapEqSpan, hSpanFinrank]; omega)
   have hq : ∀ v, ∃ q ∈ V', π q = X v ^ a v := fun v => by
-    have : X v ^ a v ∈ V'.map π := by rw [hScaleBound, hMapEqSpan]; exact Submodule.subset_span ⟨v, rfl⟩
+    have : X v ^ a v ∈ V'.map π := by rw [hMapEq, hMapEqSpan]; exact Submodule.subset_span ⟨v, rfl⟩
     exact Submodule.mem_map.mp this
-  choose q hqMem hLeast using hq
+  choose q hqMem hMapEqPow using hq
   have hh : ∀ v, ∃ u ∈ U, q v = Polynomial.C (X v ^ a v) + Polynomial.monomial 1 u := fun v => by
     obtain ⟨-, u, hu, heq⟩ := normalization_space_decomposition (hVSub (hqMem v))
     refine ⟨u, hu, ?_⟩
-    rw [← hLeast v, hπ]
+    rw [← hMapEqPow v, hπ]
     exact heq
-  choose h hMemU hMulLower2 using hh
+  choose h hMemU hqDecomposition using hh
   have : FiniteDimensional K (normalizationSpace U a) := Module.Finite.iff_fg.mpr hSubmoduleFG
   have : FiniteDimensional K V' := Submodule.finiteDimensional_of_le hVSub
   have hKerFinrankLeOne : Module.finrank K (LinearMap.ker (π.domRestrict V')) ≤ 1 := by
     have h1 := LinearMap.finrank_range_add_finrank_ker (π.domRestrict V')
     have h2 : Module.finrank K (LinearMap.range (π.domRestrict V')) = Fintype.card φ := by
-      rw [LinearMap.range_domRestrict, hScaleBound, hMapEqSpan, hSpanFinrank]
+      rw [LinearMap.range_domRestrict, hMapEq, hMapEqSpan, hSpanFinrank]
     omega
   obtain ⟨w, hw⟩ := finrank_le_one_iff.mp hKerFinrankLeOne
   have hw0 : π ((w : V') : Polynomial (MvPolynomial φ L)) = 0 := w.2
@@ -118,14 +118,14 @@ theorem exists_pure_power_normalization [Infinite K] [Fintype φ] (hFieldPropert
     intro y hy
     apply Submodule.span_le_restrictScalars K L
     have hyS : π y ∈ Submodule.span K (Set.range fun v => (X v ^ a v : MvPolynomial φ L)) := by
-      rw [← hMapEqSpan, ← hScaleBound]; exact Submodule.mem_map_of_mem hy
+      rw [← hMapEqSpan, ← hMapEq]; exact Submodule.mem_map_of_mem hy
     obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun K).mp hyS
     have hr : y - ∑ v, c v • q v ∈ V' := V'.sub_mem hy (V'.sum_mem fun v _ => V'.smul_mem _ (hqMem v))
     have hrk : (⟨_, hr⟩ : V') ∈ LinearMap.ker (π.domRestrict V') := by
       rw [LinearMap.mem_ker]
       change π (y - ∑ v, c v • q v) = 0
       rw [map_sub, map_sum]
-      simp only [map_smul, hLeast]
+      simp only [map_smul, hMapEqPow]
       rw [hc, sub_self]
     obtain ⟨d, hd⟩ := hw ⟨_, hrk⟩
     have hd' : d • ((w : V') : Polynomial (MvPolynomial φ L)) = y - ∑ v, c v • q v :=
@@ -133,13 +133,13 @@ theorem exists_pure_power_normalization [Infinite K] [Fintype φ] (hFieldPropert
     have hy' : y = d • Polynomial.monomial 1 f₀ +
         ∑ v, c v • (Polynomial.C (X v ^ a v) + Polynomial.monomial 1 (h v)) := by
       rw [← hwf, hd']
-      simp only [← hMulLower2]
+      simp only [← hqDecomposition]
       abel
     rw [hy']
     exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_insert _ _)))
       (Submodule.sum_mem _ fun v _ => Submodule.smul_mem _ _
         (Submodule.subset_span (Set.mem_insert_of_mem _ ⟨v, rfl⟩)))
-  refine ⟨f₀, hf₀, h, s, hMemU, le_trans hRadPowGeOne ?_⟩
+  refine ⟨f₀, hf₀, h, s, hMemU, le_trans hSpanPowLe ?_⟩
   gcongr ?_ * _ ⊔ _
 
 end ArithmeticCore.PolynomialElimination

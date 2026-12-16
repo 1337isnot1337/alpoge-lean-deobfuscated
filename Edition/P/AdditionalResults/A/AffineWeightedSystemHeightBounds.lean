@@ -13,7 +13,7 @@ namespace SupplementaryConsequences.C.hTensor4
 open MvPolynomial hiding funext
 open Module SupplementaryConditions.TraceForms
 open Matrix hiding map
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar FixedSlotDegreeForms CoordDual)
 open BoundContext (algebraicTupleLogHeight)
 noncomputable section
 
@@ -69,7 +69,7 @@ variable {ι : Type} [Fintype ι] {N e m D : ℕ} {S : ℝ}
 omit [Fintype ι] in
 theorem ne_zero_of_only_trivial_common_zero {P : ι → AlgebraicForms N} (n : ∀ y, (∀ i, eval y (P i) = 0) → y = 0) : P ≠ 0 := fun z => one_ne_zero (n 1 fun i => by simp [z])
 theorem boundedCoannihilator {P : ι → AlgebraicForms N} (g : ∀ i, (P i).IsHomogeneous e) (n : ∀ y, (∀ i, eval y (P i) = 0) → y = 0) : IsPrimitiveTuple e P := fun G h c => by
-  obtain ⟨r, q, hRBound, hScalars⟩ := E291425.exists_homogeneous_power_identity P e g n
+  obtain ⟨r, q, hRBound, hScalars⟩ := ArithmeticBackground.exists_homogeneous_power_identity P e g n
   have a : ∀ i j, X i ^ (r + e) * G j = (∑ l, q i l * G l) * P j := fun i j => by
     rw [← hScalars, Finset.sum_mul, Finset.sum_mul]
     exact Finset.sum_congr rfl fun l _ => by rw [mul_assoc, c]; ring
@@ -132,7 +132,7 @@ theorem eq_of_comp_equiv_symm_eq (a : j + k ≤ 3 * J) {B n u : ℕ} (b : algebr
     | zero => exact fun _ => by rw [pow_zero, one_mul, show (c.Φ j 0).map_mem2 t = t from funext fun i => aeval_X _ _]; rfl
     | succ k ih =>
       intro a
-      rw [pow_succ, show (c.Φ j (k + 1)).map_mem2 t = (c.φ (j + k)).map_mem2 ((c.Φ j k).map_mem2 t) from E291425.HomogeneousSelfMap.comp_eval2 _ _ _]
+      rw [pow_succ, show (c.Φ j (k + 1)).map_mem2 t = (c.φ (j + k)).map_mem2 ((c.Φ j k).map_mem2 t) from ArithmeticBackground.HomogeneousSelfMap.comp_eval2 _ _ _]
       exact scaled_height_step (ih (by omega)) (by exact_mod_cast (c.step (j + k) a).1) (c.ge _ a _) (Nat.cast_nonneg _)
         (Nat.cast_le.2 (c.le _ a)) (by exact_mod_cast c.two) (by positivity)
   refine (le_of_scaled_height_ineq (this k a) (pow_pos (Nat.cast_pos.2 f.d_pos) _) (Nat.one_le_cast.2 (c.pr j).scaled_adjoint_product_nonneg) (Nat.cast_le.2 (c.le _ a))
@@ -147,7 +147,7 @@ theorem chart_coeff_and_critical_bound (a : j ≤ 3 * J) : hWitness @algebraicTu
 theorem pull (a : j + k ≤ 3 * J) {V : AlgebraicForms 2} (v : V.IsHomogeneous e) : ∃ x : Qbar, x ≠ 0 ∧
     (c.Φ j k).pull (bind₁ (c.ι (j + k)) V) = C x * bind₁ (c.ι j) ((f.pow k).pull V) :=
   let ⟨x, x0, w⟩ := (composeLeft f _ c.toPullbackChain j k a).2
-  ⟨x ^ e, pow_ne_zero _ x0, (bind₁_bind₁ _ _ _).trans (((congrArg (bind₁ · V) (funext w)).trans (E291425.aeval_smul_of_is_homogeneous v (C x) _)).trans
+  ⟨x ^ e, pow_ne_zero _ x0, (bind₁_bind₁ _ _ _).trans (((congrArg (bind₁ · V) (funext w)).trans (ArithmeticBackground.aeval_smul_of_is_homogeneous v (C x) _)).trans
     (congrArg₂ _ (map_pow C x e).symm (bind₁_bind₁ _ _ _).symm))⟩
 theorem hPrimeCase (a : j ≤ 2 * J) {V : AlgebraicForms 2} (v : V.IsHomogeneous e) (hELeK : e ≤ k) {H n u : ℕ} (h : homogeneousComponent_bind V ≤ H * (c.τ + c.U))
     (q : ¬ c.q (j + J) ∣ V) (z : eval (point2 (c.ι j) t) ((f.pow J).pull V) = 0) (n1 : 1 ≤ n)

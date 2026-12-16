@@ -1,7 +1,7 @@
 /- Reading edition
-Proves product, degeneration, tagging and pushforward bounds for weighted tensor
-valuations, together with joint convexity, translation invariance and conditional positive
-homogeneity.
+Proves product and pushforward equalities and degeneration, tagging, update, and
+color-copy bounds for weightedValue on nonzero tensors. For Flat F, proves joint convexity
+(T != 0), translation invariance, and t >= 0 scaling if F.PositivelyHomogeneous.
 -/
 
 module
@@ -50,7 +50,7 @@ theorem weighted_val_update_le {T : (∀ v, X v) → ℚ} (h0 : T ≠ 0) (y : V 
       (ofFlat F y).weightedValue T wt + Real.log A.card * F.d (y v) q := by
   refine WeightedValuationBounds.weighted_val_le_of_slice_bounds _ h0 wt fun n τ hτ => ?_
   have h1 := (ofFlat F y).val_typeClass_add_le (fun _ a => a) wt T n τ hτ
-  have h2 := F.move (coordinateSubmodule (fun _ a => a) T n τ) y v q (Fintype.piFinset fun _ => A)
+  have h2 := F.move (frequencySlice (fun _ a => a) T n τ) y v q (Fintype.piFinset fun _ => A)
     fun x hx => Fintype.mem_piFinset.2 fun i => hA _ ((of_multiplicity_slice_ne_zero hx).2 i)
   rw [Fintype.card_piFinset_const, Nat.cast_pow, Real.log_pow] at h2
   simp only [ofFlat_val] at h1 ⊢
@@ -73,7 +73,7 @@ theorem weighted_val_joint_convex {T : (∀ v, X v) → ℚ} (h0 : T ≠ 0) :
   refine ⟨convex_univ, fun p _ q _ a b ha hb hab => WeightedValuationBounds.weighted_val_le_of_slice_bounds _ h0 _ fun n τ hτ => ?_⟩
   have hp := mul_le_mul_of_nonneg_left ((ofFlat F.toTensorValuation p.1).val_typeClass_add_le (fun _ a => a) p.2 T n τ hτ) ha
   have hq := mul_le_mul_of_nonneg_left ((ofFlat F.toTensorValuation q.1).val_typeClass_add_le (fun _ a => a) q.2 T n τ hτ) hb
-  have h1 := (F.convexOn_val (coordinateSubmodule (fun _ a => a) T n τ)).2 (Set.mem_univ p.1) (Set.mem_univ q.1) ha hb hab
+  have h1 := (F.convexOn_val (frequencySlice (fun _ a => a) T n τ)).2 (Set.mem_univ p.1) (Set.mem_univ q.1) ha hb hab
   have h2 : frequencyWeight (a • p + b • q).2 τ = a * frequencyWeight p.2 τ + b * frequencyWeight q.2 τ := by
     simp [frequencyWeight, add_mul, sum_add_distrib, mul_sum, mul_assoc]
   simp only [ofFlat_val, smul_eq_mul, Prod.fst_add, Prod.smul_fst] at hp hq h1 ⊢

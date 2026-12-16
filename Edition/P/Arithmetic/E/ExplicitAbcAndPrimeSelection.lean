@@ -50,7 +50,7 @@ theorem PrimeBounds.abc_and_gap : StatementData.RationalAbcInequality ∧ Statem
     ArithBounds.Abc.TwoStageMethod.logGap_of_bounded_cutoffs
 
 theorem PrimeBounds.uniform_selection :
-    AbcCriteria.UniformBound PrimeSelectionBound (PrimeBounds.enlargeGrowth PrimeBounds.explicitGrowth) :=
+    AbcCriteria.UniformBound PrimeSelectionVanishing (PrimeBounds.enlargeGrowth PrimeBounds.explicitGrowth) :=
   PrimeBounds.uniform_prime_selection_bound @PrimeBounds.local_estimate @E.PrimeLifting.provide_lifts
 
 theorem rational_abc : StatementData.RationalAbcInequality := PrimeBounds.abc_and_gap.1

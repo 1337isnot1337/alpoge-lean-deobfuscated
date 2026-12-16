@@ -45,8 +45,8 @@ theorem dist_normalize_trunc_le_dist_add_two (R : ℕ) (a b : w.A.M.F) :
   linarith
 
 theorem generated_step_normalizeTrunc {J : Finset CoordSlot} {u : w.A.M.F} (R : ℕ)
-    (hu : ∀ t, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 w.A.F J) Unit (u.step t)) (t : ℝ) :
-    SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 w.A.F J) Unit ((LocalModels.normalizeTrunc R u).step t) := by
+    (hu : ∀ t, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted w.A.F J) Unit (u.step t)) (t : ℝ) :
+    SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted w.A.F J) Unit ((LocalModels.normalizeTrunc R u).step t) := by
   rw [(LocalModels.boundedBy_rounded_truncation R u).1 t, FiltrationSteps.normalize_trunc_step]
   split_ifs
   · exact SubmoduleModel.Generated.top Unit
@@ -82,10 +82,10 @@ theorem dist_genericFiber_add_le {k : ℕ} {Γ Δ : Type} [Fintype Γ] [Fintype 
     obtain ⟨v, -, hWitness⟩ := Finset.mem_biUnion.1 hn₂
     exact Finset.disjoint_left.1 (hJ' v) hWitness
       (Finset.mem_sdiff.2 ⟨Finset.mem_union_right _ hn, hJOneAvoidsIPrime n hn⟩)
-  have hw₁ : ∀ v t, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 w.A.F J₁) Unit ((u v).step t) := fun v t =>
+  have hw₁ : ∀ v t, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted w.A.F J₁) Unit ((u v).step t) := fun v t =>
     SubmoduleModel.Generated.mono (fun U hU => SubmoduleModel.Generated.gen (supported_steps_mono (Finset.subset_biUnion_of_mem J (Finset.mem_univ v)) hU))
       (hw v t)
-  have hw₂ : ∀ v t, SubmoduleModel.Generated (supportedSteps PartitionPath.IsAdapted2 w.A.F J₂) Unit ((u' v).step t) := fun v t =>
+  have hw₂ : ∀ v t, SubmoduleModel.Generated (supportedSteps PartitionPath.IsFinitelyAdapted w.A.F J₂) Unit ((u' v).step t) := fun v t =>
     SubmoduleModel.Generated.mono (fun U hU => SubmoduleModel.Generated.gen (supported_steps_mono (Finset.subset_biUnion_of_mem J' (Finset.mem_univ v)) hU))
       (hw' v t)
   set z : Fin k → w.A.M.F := fun v => LocalModels.normalizeTrunc R (u v) with hzDef2

@@ -14,8 +14,8 @@ open MvPolynomial NumberField Module Height StatementData V.SchemeSetting2 V.Voj
 
 namespace CertificateHeightBoundStep
 
-theorem val_eq_aeval_val_X (hL : SignedPolynomialCorrectness) {R : Type} [CommRing R] (p : SearchProcedure2) (z : ℕ → R) :
-    p.val z = aeval z (SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) p) :=
+theorem val_eq_aeval_val_X (hL : SignedPolynomialCorrectness) {R : Type} [CommRing R] (p : SignedPolynomialCode) (z : ℕ → R) :
+    p.val z = aeval z (SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) p) :=
   (hL p p).2.2.2.2.2.1 R z
 
 theorem logHeight_cons_one_le {F : Type} [Field F] [NumberField F] {N M : ℕ} (y : Fin N → F)
@@ -54,9 +54,9 @@ theorem certificate_height_bound_proof : CertificateHeightBoundStep := by
   let scaledY : ℕ → F := prepend (1 / c.1.val (selectCoordinates T (extendByZero12 y))) (extendByZero12 y)
   have hBelowSpec := transfer_aeval_eq hv hT hbelow hD i hy
   let y' : Fin ((pair2 hv δ).M + 1) → F := fun j => (c.2.1.getD j []).val scaledY
-  have hCoordEval : ∀ j, aeval scaledPoint (SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) (c.2.1.getD j [])) = c.coord2 N T η j := fun j =>
+  have hCoordEval : ∀ j, aeval scaledPoint (SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) (c.2.1.getD j [])) = c.coord2 N T η j := fun j =>
     (val_eq_aeval_val_X hL _ scaledPoint).symm
-  have hy' : ∀ j : Fin ((pair2 hv δ).M + 1), aeval scaledY (SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) (c.2.1.getD j [])) = y' j := fun j =>
+  have hy' : ∀ j : Fin ((pair2 hv δ).M + 1), aeval scaledY (SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) (c.2.1.getD j [])) = y' j := fun j =>
     (val_eq_aeval_val_X hL _ scaledY).symm
   have hX : ∀ k < N, aeval scaledPoint (X (k + 1) : MvPolynomial ℕ ℤ) = η k := fun k hk => by
     simp [scaledPoint, representativeOrZero_range, hk]
@@ -84,7 +84,7 @@ theorem certificate_height_bound_proof : CertificateHeightBoundStep := by
       have hu : ∀ l, i ((y' ∘ T') l) = x (T.get l) := by
         intro l
         have hl : T.get l < N := hT _ (List.get_mem _ _)
-        have e := hBelowSpec (SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) (c.2.1.getD (T' l) [])) (X (T.get l + 1))
+        have e := hBelowSpec (SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) (c.2.1.getD (T' l) [])) (X (T.get l + 1))
           (by rw [hCoordEval, hX _ hl]; exact congrArg Subtype.val (hT' l))
         rw [hy', hVarEval _ hl] at e
         show i (y' (T' l)) = _
@@ -92,7 +92,7 @@ theorem certificate_height_bound_proof : CertificateHeightBoundStep := by
       obtain ⟨H, hHSpec, hb, h0⟩ := exceptional_of_embedded_tuple i (y' ∘ T') hu hE
       exact ⟨H, hHSpec, bounded_mono224 hB (by omega) hb, h0⟩
     · have h0 : y' 0 = 1 := by
-        have e := hBelowSpec (SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) (c.2.1.getD 0 [])) 1
+        have e := hBelowSpec (SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) (c.2.1.getD 0 [])) 1
           (by rw [hCoordEval, map_one]; exact hv.2.1)
         rw [map_one] at e
         rw [← hy' 0]
@@ -108,7 +108,7 @@ theorem certificate_height_bound_proof : CertificateHeightBoundStep := by
         · right
           have hj' : j < (pair2 hv δ).M + 1 := by show j < c.2.1.length - 1 + 1; omega
           refine ⟨⟨j, hj'⟩, ?_⟩
-          have e := hBelowSpec (X (k + 1)) (SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) (c.2.1.getD j []))
+          have e := hBelowSpec (X (k + 1)) (SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) (c.2.1.getD j []))
             (by rw [hX _ k.2, hCoordEval]; exact h)
           rw [hVarEval _ k.2] at e
           exact e.trans (hy' ⟨j, hj'⟩)
@@ -119,7 +119,7 @@ theorem certificate_height_bound_proof : CertificateHeightBoundStep := by
         _ = _ := by push_cast; ring
   · intro f hf
     have h1 : aeval scaledPoint (aeval (fun j : Fin ((pair2 hv δ).M + 1) =>
-        SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) (c.2.1.getD j [])) f) = 0 := by
+        SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) (c.2.1.getD j [])) f) = 0 := by
       rw [aeval_aeval11]
       simp only [hCoordEval]
       have h4 := congrArg (coordFieldSubtype c N T η) hf

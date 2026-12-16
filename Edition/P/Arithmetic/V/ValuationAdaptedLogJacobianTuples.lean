@@ -43,7 +43,7 @@ theorem exists_valuation_adapted_tuple (P : Pair) (O : ValuationSubring P.K) {S 
 
 theorem log_jacobian_coords_eq_prod_inv {P : Pair} {T : Fin P.n → Fin (P.M + 1)} (hT : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T) :
     P.logJacobian2 (P.x ∘ T) = ∏ c, (P.x (T c))⁻¹ := by
-  have h : (Matrix.of fun i j => P.shiftDerivation j ((P.x ∘ T) i) / (P.x ∘ T) i) =
+  have h : (Matrix.of fun i j => P.basisOfQDerivations j ((P.x ∘ T) i) / (P.x ∘ T) i) =
       Matrix.diagonal fun c => (P.x (T c))⁻¹ := by
     ext i j
     simp only [Matrix.of_apply, Function.comp_apply, Matrix.diagonal_apply, hT i j]
@@ -63,13 +63,13 @@ theorem transcendence_basis_of_pair_bounded {g : ℕ} {P : Pair} {T : Fin P.n �
         (algebraicClosure F P.K).restrictScalars ℚ :=
       IntermediateField.adjoin_le_iff.2 (Set.range_subset_iff.2 fun b =>
         mem_algebraicClosure_iff.2 (hF b))
-    exact hle (P.auxProof ▸ IntermediateField.mem_top)
+    exact hle (P.coordinatesGenerateField ▸ IntermediateField.mem_top)
   have : Algebra.IsAlgebraic F P.K := (algebraicClosure.eq_top_iff F P.K).1 htop
   have : Algebra.IsAlgebraic (Algebra.adjoin ℚ (Set.range (P.x ∘ T))) P.K :=
     IntermediateField.isAlgebraic_adjoin_iff_top.1 this
   exact hind.isTranscendenceBasis_iff_isAlgebraic.2 this
 
 theorem fg_top_intermediateField (P : Pair) : (⊤ : IntermediateField ℚ P.K).FG :=
-  ⟨(Set.finite_range P.x).toFinset, by rw [Set.Finite.coe_toFinset, P.auxProof]⟩
+  ⟨(Set.finite_range P.x).toFinset, by rw [Set.Finite.coe_toFinset, P.coordinatesGenerateField]⟩
 
 end ArithmeticCore.Complete2.IdealSheafHeightBounds.DeriveValuationJacobianWitness

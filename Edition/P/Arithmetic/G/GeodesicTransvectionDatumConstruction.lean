@@ -8,16 +8,16 @@ import P.Arithmetic.T.TransvectionFiberLawDependencies
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.Datum3
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.E
     ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
 
 theorem discriminant_second_factor_adapted : AdaptedOfWithinBounds := by
   intro A σ _ _ Z α γ y ρ k H N π' F s hs
   obtain ⟨-, h2, hN⟩ := hs
   refine ⟨fun e => h2 (by simpa [intPairToRat] using congrArg Prod.snd e), fun v => ?_⟩
-  have hg : F.E.g v = intMatrixCast ℚ (ClassWordReduction.branchSpace (N v)) := by rw [F.E.cast v, F.mappedLift v]
+  have hg : F.E.g v = intMatrixCast ℚ (ClassWordReduction.negativeShearMatrix (N v)) := by rw [F.E.cast v, F.mappedLift v]
   have hl := ClassWordReduction.node_linear_form_eq_sub_mul F.E.toData2 hg s.1 s.2
-  change F.E.toData2.ratio_scalar_descends v ((s.1 : ℚ), (s.2 : ℚ)) ≠ 0
+  change F.E.toData2.formValue v ((s.1 : ℚ), (s.2 : ℚ)) ≠ 0
   rw [hl]
   exact Int.cast_ne_zero.2 (sub_ne_zero.2 (hN v))
 
@@ -54,25 +54,25 @@ theorem auxiliary_estimate_of_coordinate_laws (hV : wittCoordinateLaws) : DatumO
     rw [← Int.natCast_natAbs] at this
     exact_mod_cast this
   let E : ArithmeticModel.IntegralSupportData A k :=
-    { g := fun v => intMatrixCast ℚ (ClassWordReduction.branchSpace (N v))
+    { g := fun v => intMatrixCast ℚ (ClassWordReduction.negativeShearMatrix (N v))
       det := fun v => by simp [intMatrixCast, Matrix.det_fin_two]
       pairwise_first_rows_independent := fun v w hvw e => hvw (hinj (by
         simp [intMatrixCast] at e
         first | exact_mod_cast e.symm | exact_mod_cast e))
       z := fun v => g v • y
       R := fun _ => ρ
-      int := fun v => FiltrationApproximation.isIntegerStep_modularAction (A := A.toEquivariantModel) hint (g v)
-      mappedLift := fun v => ClassWordReduction.branchSpace (N v)
+      int := fun v => FiltrationApproximation.isIntegerStep_actOn (A := A.toEquivariantModel) hint (g v)
+      integralMatrices := fun v => ClassWordReduction.negativeShearMatrix (N v)
       cast := fun _ => rfl
       one := fun v => by simp [Matrix.det_fin_two]
-      fin := fun v => hfin.modularAction (g v)
+      fin := fun v => hfin.actOn (g v)
       H := H
       bound := fun v => by
         unfold matrixHeight
         refine Finset.sup_le fun p _ => ?_
         have h1 := hb v
         rcases p with ⟨i, j⟩
-        fin_cases i <;> fin_cases j <;> simp [ClassWordReduction.branchSpace, Int.natAbs_neg] <;> omega }
+        fin_cases i <;> fin_cases j <;> simp [ClassWordReduction.negativeShearMatrix, Int.natAbs_neg] <;> omega }
   refine ⟨⟨g, fun v h => if_pos h, fun v => ?_, E, fun _ => rfl, fun _ => rfl, fun _ => rfl, rfl, hinj, hle⟩⟩
   by_cases h : N v = 0
   · have e : g v = 1 := if_pos h

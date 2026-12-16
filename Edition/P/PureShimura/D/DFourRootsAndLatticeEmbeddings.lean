@@ -174,7 +174,7 @@ theorem maxCoord {η : Matrix κ ι ℤ} {t : ℚ} (a : ∀ i j, N (η j) (η i)
   have k := h.exists_lattice_matrix_factorization 2 (-1) p (y ᵥ* η)
   rw [s p z b, s _ (y ᵥ* M') (fun i => (h.stabilizer_proj_eq_of_cond_indep _ _).trans (s _ _ fun j => a j i)), h'.vecMul_eq_mulVec, d, e] at k
   push_cast at k
-  have hTrans := (h.o153732 _).trans_eq k
+  have hTrans := (h.cartanPairing_self_nonneg _).trans_eq k
   choose F f1 f2 using c
   have l := fun i => h.exists_lattice_matrix_factorization 1 (-1) (η i) (M *ᵥ F i)
   simp only [a, h.hPairing6, f2, h.norm_eq_two_of_isRoot (f1 _), h'.isActiveSlot.two, one_smul, neg_smul, ← sub_eq_add_neg] at l

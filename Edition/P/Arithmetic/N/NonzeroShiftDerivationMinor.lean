@@ -23,13 +23,13 @@ private theorem sum_smul_derivation_apply {K ι : Type} [Field K] [CharZero K] (
       smul_eq_mul]
 
 theorem exists_chart_minor_det_ne_zero (P : Pair) (b : Fin (P.M + 1)) :
-    ∃ σ : Fin P.n → Fin (P.M + 1), (Matrix.of fun i j => P.shiftDerivation j (P.x (σ i) / P.x b)).det ≠ 0 := by
-  refine exists_det_ne_zero_of_ker_eq_bot (fun l j => P.shiftDerivation j (P.x l / P.x b)) fun c hc => ?_
-  have hE : ∑ j, c j • P.shiftDerivation j = 0 := by
+    ∃ σ : Fin P.n → Fin (P.M + 1), (Matrix.of fun i j => P.basisOfQDerivations j (P.x (σ i) / P.x b)).det ≠ 0 := by
+  refine exists_det_ne_zero_of_ker_eq_bot (fun l j => P.basisOfQDerivations j (P.x l / P.x b)) fun c hc => ?_
+  have hE : ∑ j, c j • P.basisOfQDerivations j = 0 := by
     refine derivation_eq_zero_of_kills_ratios P b _ fun l => ?_
     rw [sum_smul_derivation_apply (K := P.K)]
     simpa only [mul_comm (c _)] using hc l
   funext j
-  exact Fintype.linearIndependent_iff.mp P.shiftDerivation.linearIndependent c hE j
+  exact Fintype.linearIndependent_iff.mp P.basisOfQDerivations.linearIndependent c hE j
 
 end ArithmeticCore.EffectiveHeights.RegularGaussianRankBound

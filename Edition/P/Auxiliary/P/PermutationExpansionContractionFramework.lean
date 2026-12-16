@@ -1,7 +1,7 @@
 /- Reading edition
-Defines permutation expansions with quadratic load bounds, local factorizations for
-equality and translation constraints, and hypotheses for single-step and iterated
-contraction.
+Defines quadratic-load equality and permutation expansions, IsSplitGadget
+factorizations for x 0 = x 2 ∧ x 1 = x 3 and H-translations, bounded translation
+routing on BinaryVector k, and single-step and iterated contraction statements.
 -/
 
 module
@@ -35,7 +35,7 @@ def HasBoundedEqualityExpansion {D : Type} [Fintype D] (𝒜 : ExpansionContext)
     ∀ ω, Good 𝒜.σ₁ component2 ω → ∑ k, ∑ o, (n k o ω : ℝ) ^ 2 ≤ Ψ
 def HasPermutationExpansion (𝒜 : ExpansionContext) (c : ℕ) (D : Type) [Fintype D] (nR N K level4 s : ℕ) (realBound Φ : ℝ) : Prop :=
   ∃ (X : Type) (_ : Fintype X) (_ : Nonempty X) (π : D → Equiv.Perm X) (Ψ : ℝ),
-    card X ≤ realBound ∧ LevelIndex level4 s π ∧ HasBoundedEqualityExpansion 𝒜 c nR N (normalize_permutation_endpoints π) K Ψ ∧
+    card X ≤ realBound ∧ HasBinaryTranslationFibers level4 s π ∧ HasBoundedEqualityExpansion 𝒜 c nR N (condPerm π) K Ψ ∧
         card X * card D * Ψ ≤ Φ
 
 def sideVertex (row side b : Bool) : Fin 4 :=
@@ -49,7 +49,7 @@ def IsEqualityFactorization {W : Type} [Fintype W] (D j : ℕ) (p : GadgetParams
       s.elim (ψ (.inl false) x + ψ (.inl true) x) fun b => ψ (.inr b) x) ∧
     ∀ row s x, ψ s x = ∑ θ, ∏ side, A row s side (Sum.elim (fun p => x (sideVertex row side p.1) p.2) θ)
 def HasEqualityFactorization (𝓕 : GradedFunctionFamily) (p : GadgetParams) (j : ℕ) : Prop :=
-  ∃ A : SideFactorFamily 𝓕.W, IsEqualityFactorization 𝓕.D j p A ∧ ∀ row s side, 𝓕.FieldInequalityAt (j + 1) _ (A row s side)
+  ∃ A : SideFactorFamily 𝓕.W, IsEqualityFactorization 𝓕.D j p A ∧ ∀ row s side, 𝓕.IsAdmissible (j + 1) _ (A row s side)
 
 def translationEdgeArity (h β ld : ℕ) (s : TriState) : ℕ := s.elim (ld + 1) fun _ => 2 * β * h
 abbrev TranslationFactorFamily (W H G : Type) [Fintype H] (β ld : ℕ) :=
@@ -63,20 +63,20 @@ def IsPermutationFactorization {W H G : Type} [Fintype W] [Fintype H] [Fintype G
 def HasTranslationFactorizations (𝓕 : GradedFunctionFamily) (p : GadgetParams) (j : ℕ) {H G : Type} [Fintype H]
     [Fintype G] [AddCommGroup H] (fl : G → Equiv.Perm H)
     (β ld : ℕ) : Prop := ∀ q : H, ∃ A : TranslationFactorFamily 𝓕.W H G β ld, IsPermutationFactorization 𝓕.D j p fl (· +
-        q) A ∧ ∀ s v, 𝓕.FieldInequalityAt (j + 1) _ (A s v)
+        q) A ∧ ∀ s v, 𝓕.IsAdmissible (j + 1) _ (A s v)
 def permutationEdgeEndpoint {H G : Type} (fl : G → Equiv.Perm H) (p : H × G) (b : Bool) : H := cond b (fl p.2 p.1) p.1
 
 def HasBoundedTranslationRouting {H G₁ : Type} [Fintype H] [Fintype G₁] [AddCommGroup H] (f₁ : G₁ →
     Equiv.Perm H) (d β ld lam : ℕ) : Prop :=
   ∃ c, ∀ (J : Type) [Fintype J] (a b : J → H), ∃ (r : ℕ) (n : H × G₁ → ℕ), r ≤ c * (card J + 1) ∧
     (∀ p, n p ≤ c * (card J + 1)) ∧ card G₁ * ∑ u, ∑ g, n (u, g) ^ 2 + d * (card H * (d * (r * card H * ld) ^ 2))
-      ≤ lam * (∑ u, o097893 (a · = u) ^ 2 + ∑ u, o097893 (b · = u) ^ 2) + c ∧
-    ∀ (𝓦 : LocalFunctionFamily) (Λ : Type) (cl hClosure2 : J → Λ), ∃ g : (H → Λ ⊕ (Fin r × H) × Bool × Fin β → 𝓦.W) → LaurentPoly,
+      ≤ lam * (∑ u, countSatisfying (a · = u) ^ 2 + ∑ u, countSatisfying (b · = u) ^ 2) + c ∧
+    ∀ (𝓦 : LocalFunctionFamily) (Λ : Type) (cl clRight : J → Λ), ∃ g : (H → Λ ⊕ (Fin r × H) × Bool × Fin β → 𝓦.W) → LaurentPoly,
       HasLocalFactorNetwork (c * (card J + 1)) (permutationEdgeEndpoint f₁) n g ∧ ∀ x : H → Λ →
-          𝓦.W, indicator2 (∀ j, x (a j) (cl j) = x (b j) (hClosure2 j)) =
+          𝓦.W, indicator2 (∀ j, x (a j) (cl j) = x (b j) (clRight j)) =
         ∑ y : H → (Fin r × H) × Bool × Fin β → 𝓦.W, g (fun v => Sum.elim (x v) (y v)) *
           ∏ q : Fin r × H, indicator2 (∀ v t, y v (q, true, t) = y (v + q.2) (q, false, t))
-def ApproxClosureExistence : Prop := ∀ C, ∃ lam, ∀ (k a d β ld : ℕ), k ≤ a * a → 0 < β → ld * d ≤ C * β →
+def TranslationRoutingExistence : Prop := ∀ C, ∃ lam, ∀ (k a d β ld : ℕ), k ≤ a * a → 0 < β → ld * d ≤ C * β →
   ∃ f₁ : Fin (2 * 4 ^ a) → Equiv.Perm (BinaryVector k), HasBoundedTranslationRouting f₁ d β ld lam
 
 def ExpansionContext.satisfiesStageHypotheses (𝒜 : ExpansionContext) (hyp : GradedFunctionFamily → GadgetParams → ℕ → Prop) : Prop :=

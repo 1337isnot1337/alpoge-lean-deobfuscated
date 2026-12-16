@@ -22,7 +22,7 @@ theorem weighted_span_bound_self {R : Subring K} (e : Fin n → L) (i : Fin n) :
 variable [IsAlgClosed K] [hasGraphSizeBound K L]
 
 theorem GoodGeneratorData.mul_mem_iff_mem_twice_pole_divisor (H : GoodGeneratorData W Q d C f η) (y : L) :
-    η * y ∈ combinedStageValue (16 • (C + ∑ j, point2 (Q j))) ↔ y ∈ combinedStageValue (2 • (principalDivisorOfFunction K f)⁻) := by
+    η * y ∈ riemannRochSpace (16 • (C + ∑ j, point2 (Q j))) ↔ y ∈ riemannRochSpace (2 • (principalDivisorOfFunction K f)⁻) := by
   rcases eq_or_ne y 0 with rfl | hyPos
   · simp
   · rw [mem_riemann_roch_iff_effective hyPos, mem_riemann_roch_iff_effective (mul_ne_zero H.ne hyPos), principal_divisor_mul H.ne hyPos, ← H.div, add_comm (principalDivisorOfFunction K η) (principalDivisorOfFunction K y), add_assoc]
@@ -39,7 +39,7 @@ theorem GoodGeneratorData.is_generator (H : GoodGeneratorData W Q d C f η) : Is
 variable [CharZero K] (h : HypGeneration) (hW : ∀ q : ℚ, (q : K) ∈ W)
 include h hW
 
-theorem mem_integralClosure_of_pole_bound (tr : Transcendental K f) {x : L} (hx : x ∈ combinedStageValue (2 • (principalDivisorOfFunction K f)⁻))
+theorem mem_integralClosure_of_pole_bound (tr : Transcendental K f) {x : L} (hx : x ∈ riemannRochSpace (2 • (principalDivisorOfFunction K f)⁻))
     (hV : ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V) : x ∈ hScaleBound10 W.toSubring f := by
   obtain ⟨-, -, -, a, b, -⟩ := h.closure K L W hW f tr
   refine (b x).2 ⟨(a x).2 fun P hP => ?_, hV⟩
@@ -47,7 +47,7 @@ theorem mem_integralClosure_of_pole_bound (tr : Transcendental K f) {x : L} (hx 
   rwa [twice_pole_divisor_apply_eq_zero hP] at this
 
 theorem GoodGeneratorData.gen_div_eq_integral_closure (H : GoodGeneratorData W Q d C f η) (hs : ∀ y, InSubringSpan W.toSubring e y ↔
-    y ∈ combinedStageValue (16 • (C + ∑ j, point2 (Q j))) ∧ ∀ V ∈ residualTranscendenceLocus W f, y / η ∈ V.V) :
+    y ∈ riemannRochSpace (16 • (C + ∑ j, point2 (Q j))) ∧ ∀ V ∈ residualTranscendenceLocus W f, y / η ∈ V.V) :
     gen W.toSubring (Set.range fun i => e i / η) = hScaleBound10 W.toSubring f := by
   obtain ⟨ν, -, deg⟩ := H.components2
   refine le_antisymm (gen_le_iff.2 ⟨fun a ha => gen_le_integral_closure_of_generator _ _ (algebraMap_mem_gen ha), ?_⟩)

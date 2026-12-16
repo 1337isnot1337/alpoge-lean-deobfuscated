@@ -24,7 +24,7 @@ namespace EquivariantScalarExtension
 @[simp] theorem transport_restrictScalarsSub (S : E.B.M.Sub ι) : h.e ι (E.restrictScalarsSub ℓ h ι S) = A.placeImage ℓ (E.st.e ι S) :=
   (h.e ι).apply_symm_apply _
 
-theorem restrictScalarsSub_saturated_growth (S : E.B.M.Sub ι) : T'.isIntegralSaturated (E.restrictScalarsSub ℓ h ι S) ∧ T'.growthRate (E.restrictScalarsSub ℓ h ι S) = FiniteRankModel.size2 S := by
+theorem restrictScalarsSub_saturated_growth (S : E.B.M.Sub ι) : T'.isIntegralSaturated (E.restrictScalarsSub ℓ h ι S) ∧ T'.growthRate (E.restrictScalarsSub ℓ h ι S) = FiniteRankModel.relativeDimension S := by
   refine ⟨(h.isIntegralSaturated_transport_iff _).2 (by rw [transport_restrictScalarsSub]; exact (A.pure2 ℓ _).1), ?_⟩
   have key := h.growthRate_transport (E.restrictScalarsSub ℓ h ι S)
   rw [transport_restrictScalarsSub, (A.pure2 ℓ _).2, E.st.size2] at key
@@ -37,22 +37,22 @@ theorem restrictScalarsSub_blockSum (S : E.B.M.Sub ι) (S' : E.B.M.Sub κ) :
     E.restrictScalarsSub ℓ h (ι ⊕ κ) (S.blockSum S') = (E.restrictScalarsSub ℓ h ι S).blockSum (E.restrictScalarsSub ℓ h κ S') := by
   apply (h.e (ι ⊕ κ)).injective
   rw [h.embed_block_sum, transport_restrictScalarsSub, transport_restrictScalarsSub, transport_restrictScalarsSub, E.st.embed_block_sum, ← top_inf_eq ((E.st.e ι S).comap2 _),
-    ← SubmodulePresentations.castMatrix_selectionMatrix (R := ℚ), ← SubmodulePresentations.castMatrix_selectionMatrix (R := ℚ), A.frobeniusLift_comap, A.frobeniusLift_comap,
+    ← SubmodulePresentations.castMatrix_selectionMatrix (R := ℚ), ← SubmodulePresentations.castMatrix_selectionMatrix (R := ℚ), A.placeImage_inf_comap, A.placeImage_inf_comap,
     show A.placeImage ℓ ⊤ = _ from (A.placeEmbedding ℓ).lift_top2 A.mass, inf_assoc]
   refine inf_eq_right.2 ?_
   rw [SubmoduleModel.Sub.le_iff_pointwise]
   intro x hx
   have h1 := (SubmoduleModel.Sub.mem_comap_reindex.1 hx.1)
   have h2 := (SubmoduleModel.Sub.mem_comap_reindex.1 hx.2)
-  rw [SubmoduleModel.Sub.mem_step_iff_fixed]
+  rw [SubmoduleModel.Sub.mem_pow]
   rintro ⟨j | j, m⟩
-  · exact SubmoduleModel.Sub.mem_step_iff_fixed.1 ((A.pure2 ℓ (E.st.e ι S)).1.2.1 h1) (j, m)
-  · exact SubmoduleModel.Sub.mem_step_iff_fixed.1 ((A.pure2 ℓ (E.st.e κ S')).1.2.1 h2) (j, m)
+  · exact SubmoduleModel.Sub.mem_pow.1 ((A.pure2 ℓ (E.st.e ι S)).1.2.1 h1) (j, m)
+  · exact SubmoduleModel.Sub.mem_pow.1 ((A.pure2 ℓ (E.st.e κ S')).1.2.1 h2) (j, m)
 
 theorem restrictScalarsSub_inf_comap (t : Matrix κ ι ℤ) (S : E.B.M.Sub ι) (S' : E.B.M.Sub κ) :
     E.restrictScalarsSub ℓ h ι (S ⊓ S'.comap2 (intMatrixCast 𝔽 t)) = E.restrictScalarsSub ℓ h ι S ⊓ (E.restrictScalarsSub ℓ h κ S').comap2 t := by
   apply (h.e ι).injective
-  rw [transport_restrictScalarsSub, map_inf, E.st.transport_comap_intMatrix, A.frobeniusLift_comap, map_inf, h.comap, transport_restrictScalarsSub, transport_restrictScalarsSub]
+  rw [transport_restrictScalarsSub, map_inf, E.st.transport_comap_intMatrix, A.placeImage_inf_comap, map_inf, h.comap, transport_restrictScalarsSub, transport_restrictScalarsSub]
 
 theorem restrictScalarsSub_action_compat (a : T'.GroupAction2 (finiteRenamingGroup CoordSlot))
     (ha : ∀ g ι [Fintype ι] (S : T'.Sub ι), h.e ι (a.app g S) = (A.localAction ℓ).app g (h.e ι S)) (g : finiteRenamingGroup CoordSlot) (ι : Type)

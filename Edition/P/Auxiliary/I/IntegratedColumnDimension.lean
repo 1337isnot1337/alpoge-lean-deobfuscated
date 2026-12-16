@@ -21,7 +21,7 @@ universe u
 
 variable {K : Type} [Field K] {M : FiniteRankModel.{u} K} {ρ κ : Type} [Fintype ρ] [Fintype κ]
 
-theorem integrated_column_dimension_eq_integral {N : Type} [SizedIndex N] [DecidableEq N] (F : PartitionPath N → M.F) (s : Scheme2 N ρ κ) :
+theorem integrated_column_dimension_eq_integral {N : Type} [SizedIndex N] [DecidableEq N] (F : PartitionPath N → M.F) (s : PathScheme N ρ κ) :
     integratedColumnDimension F s = integratedStepDimension s.v (fun i => F (s.x i)) s.β := by
   have e : Fintype.ofFinite ρ = ‹Fintype ρ› := Subsingleton.elim _ _
   unfold integratedColumnDimension
@@ -154,8 +154,8 @@ variable {N : Type} [SizedIndex N] [DecidableEq N] {M : FiniteRankModel.{u} ℚ}
 include hm
 
 omit hm [Fintype κ] [DecidableEq N] in
-private theorem centered_column_dim_block_decomp {ρ' κ' : Type} [Fintype ρ'] (t : Matrix (ρ ⊕ ρ') (κ ⊕ κ') ℤ) (s : Scheme2 N ρ κ)
-    (s' : Scheme2 N ρ' κ') (b : ℝ) : normalizedStepDimension t (fun i => F (Sum.elim s.x s'.x i)) (Sum.elim s.β s'.β) b =
+private theorem centered_column_dim_block_decomp {ρ' κ' : Type} [Fintype ρ'] (t : Matrix (ρ ⊕ ρ') (κ ⊕ κ') ℤ) (s : PathScheme N ρ κ)
+    (s' : PathScheme N ρ' κ') (b : ℝ) : normalizedStepDimension t (fun i => F (Sum.elim s.x s'.x i)) (Sum.elim s.β s'.β) b =
       normalizedStepDimension s.v (fun i => F (s.x i)) s.β b + normalizedStepDimension s'.v (fun i => F (s'.x i)) s'.β b +
         (FiniteRankModel.size2 (columnSpan t fun i => (F (Sum.elim s.x s'.x i)).step (b - Sum.elim s.β s'.β i)) -
           (FiniteRankModel.size2 (columnSpan s.v fun i => (F (s.x i)).step (b - s.β i)) +
@@ -163,16 +163,16 @@ private theorem centered_column_dim_block_decomp {ρ' κ' : Type} [Fintype ρ'] 
   simp only [normalizedStepDimension, Fintype.card_sum, Nat.cast_add]
   split_ifs <;> ring
 
-theorem integrated_column_dimension_sum {ρ' κ' : Type} [DecidableEq ρ] [Fintype ρ'] [DecidableEq ρ'] [Fintype κ'] (s : Scheme2 N ρ κ)
-    (s' : Scheme2 N ρ' κ') (h : s.IsStandard Q) (h' : s'.IsStandard Q) :
-    integratedColumnDimension F (s.sum2 s') = integratedColumnDimension F s + integratedColumnDimension F s' := by
-  simp only [integrated_column_dimension_eq_integral, Scheme2.sum2, Scheme2.glue2, integratedStepDimension]
+theorem integrated_column_dimension_sum {ρ' κ' : Type} [DecidableEq ρ] [Fintype ρ'] [DecidableEq ρ'] [Fintype κ'] (s : PathScheme N ρ κ)
+    (s' : PathScheme N ρ' κ') (h : s.IsStandard Q) (h' : s'.IsStandard Q) :
+    integratedColumnDimension F (s.directSum s') = integratedColumnDimension F s + integratedColumnDimension F s' := by
+  simp only [integrated_column_dimension_eq_integral, PathScheme.directSum, PathScheme.glueWith, integratedStepDimension]
   rw [← integral_add (integrable_centered_column_dim hm h.2 _ _) (integrable_centered_column_dim hm h'.2 _ _)]
   congr 1; funext b
   rw [centered_column_dim_block_decomp, dim_columnSpan_blockDiagonal]
   simp
-theorem column_dimension_le_of_factorization {ρ' κ' : Type} [DecidableEq ρ] [Fintype ρ'] [DecidableEq ρ'] [Fintype κ'] (s : Scheme2 N ρ κ)
-    (s' : Scheme2 N ρ' κ') (p : Matrix ρ' ρ ℤ) (p' : Matrix ρ ρ' ℤ) (q : Matrix κ κ' ℤ) (h : s.IsStandard Q)
+theorem column_dimension_le_of_factorization {ρ' κ' : Type} [DecidableEq ρ] [Fintype ρ'] [DecidableEq ρ'] [Fintype κ'] (s : PathScheme N ρ κ)
+    (s' : PathScheme N ρ' κ') (p : Matrix ρ' ρ ℤ) (p' : Matrix ρ ρ' ℤ) (q : Matrix κ κ' ℤ) (h : s.IsStandard Q)
     (h' : s'.IsStandard Q) (e : p * p' = 1) (e' : p' * p = 1) (hWitness : s'.v = p * s.v * q)
     (hq : ∀ i i', q i i' ≠ 0 → s.x i = s'.x i' ∧ s'.β i' ≤ s.β i) : integratedColumnDimension F s' ≤ integratedColumnDimension F s := by
   have hc : Fintype.card ρ' = Fintype.card ρ := by
@@ -189,11 +189,11 @@ theorem column_dimension_le_of_factorization {ρ' κ' : Type} [DecidableEq ρ] [
   refine dim_mono (columnSpan_mul_le _ _ fun i i' hIdxRel => ?_)
   obtain ⟨hx, hβ⟩ := hq i i' hIdxRel
   rw [hx]; exact (F _).anti (by linarith)
-theorem column_dimension_sum_le_glue {ρ' κ' : Type} [DecidableEq ρ] [Fintype ρ'] [DecidableEq ρ'] [Fintype κ'] (s : Scheme2 N ρ κ)
-    (w : Matrix ρ κ' ℤ) (s' : Scheme2 N ρ' κ') (h : s.IsStandard Q) (h' : s'.IsStandard Q) (h'' : (s.glue2 w s').IsStandard Q) :
-    integratedColumnDimension F (s.sum2 s') ≤ integratedColumnDimension F (s.glue2 w s') := by
+theorem column_dimension_sum_le_glue {ρ' κ' : Type} [DecidableEq ρ] [Fintype ρ'] [DecidableEq ρ'] [Fintype κ'] (s : PathScheme N ρ κ)
+    (w : Matrix ρ κ' ℤ) (s' : PathScheme N ρ' κ') (h : s.IsStandard Q) (h' : s'.IsStandard Q) (h'' : (s.glueWith w s').IsStandard Q) :
+    integratedColumnDimension F (s.directSum s') ≤ integratedColumnDimension F (s.glueWith w s') := by
   rw [integrated_column_dimension_sum hm Q F s s' h h']
-  simp only [integrated_column_dimension_eq_integral, Scheme2.glue2, integratedStepDimension]
+  simp only [integrated_column_dimension_eq_integral, PathScheme.glueWith, integratedStepDimension]
   rw [← integral_add (integrable_centered_column_dim hm h.2 _ _) (integrable_centered_column_dim hm h'.2 _ _)]
   refine integral_mono ((integrable_centered_column_dim hm h.2 _ _).add (integrable_centered_column_dim hm h'.2 _ _))
     (integrable_centered_column_dim hm h''.2 _ _) fun b => ?_
@@ -202,24 +202,24 @@ theorem column_dimension_sum_le_glue {ρ' κ' : Type} [DecidableEq ρ] [Fintype 
   simp only [Sum.elim_inl, Sum.elim_inr] at this
   simp only [centered_column_dim_block_decomp]
   linarith
-theorem column_dimension_add_constant_shift [DecidableEq ρ] (s : Scheme2 N ρ κ) (c : ℝ) (h : s.IsStandard Q) :
+theorem column_dimension_add_constant_shift [DecidableEq ρ] (s : PathScheme N ρ κ) (c : ℝ) (h : s.IsStandard Q) :
     integratedColumnDimension F (s.withShifts fun i => s.β i + c) = integratedColumnDimension F s + Fintype.card ρ * c := by
   have hWitness : HasStandardBasisColumns s.v := h.2
   rw [integrated_column_dimension_eq_integral, integrated_column_dimension_eq_integral]
-  simp only [Scheme2.withShifts]
+  simp only [PathScheme.withShifts]
   rw [firstMoment_eq_columnSpanFiltration hm hWitness, firstMoment_eq_columnSpanFiltration hm hWitness, columnSpanFiltration_add_const, Filtration2.degree_translate, FiniteRankModel.lattice_unitDim_pi, hm]
   ring
-theorem column_dimension_scale_column [DecidableEq κ] (s : Scheme2 N ρ κ) (i : κ) (q : ℤ) (hq : q ≠ 0) :
+theorem column_dimension_scale_column [DecidableEq κ] (s : PathScheme N ρ κ) (i : κ) (q : ℤ) (hq : q ≠ 0) :
     integratedColumnDimension F (s.scaleColumn i q 0) = integratedColumnDimension F s := by
   have e : ∀ U : κ → M.Sub Unit, columnSpan (s.scaleColumn i q 0).v U = columnSpan s.v U := fun U => by
     unfold columnSpan
     refine iSup_congr fun k => ?_
     by_cases hk : k = i
     · subst hk
-      simpa [Scheme2.scaleColumn] using mapVector_mul_of_ne_zero (Int.cast_ne_zero.2 hq) (fun j => (s.v j k : ℚ)) (U k)
-    · simp [Scheme2.scaleColumn, hk]
+      simpa [PathScheme.scaleColumn] using mapVector_mul_of_ne_zero (Int.cast_ne_zero.2 hq) (fun j => (s.v j k : ℚ)) (U k)
+    · simp [PathScheme.scaleColumn, hk]
   simp only [integrated_column_dimension_eq_integral, integratedStepDimension, normalizedStepDimension, e]
-  simp [Scheme2.scaleColumn]
+  simp [PathScheme.scaleColumn]
 end Laws
 
 end AuxiliaryTheory

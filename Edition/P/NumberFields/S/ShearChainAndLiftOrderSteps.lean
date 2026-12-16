@@ -13,7 +13,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
 open NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
@@ -218,8 +218,8 @@ theorem shear_chain_step : shearChainStep := by
   rw [ones, NNReal.coe_natCast, mul_zero, zero_mul, add_zero,
       Finset.sum_congr rfl (g := fun _ => A.D y) fun v _ => hDInvariant _, Finset.sum_const,
     Finset.card_fin, nsmul_eq_mul] at total
-  have bracket : pairing2 y.center2 y'.center2 + (L.S.lam : ℝ) ^ 2 / (L.U : ℝ) ^ 3 - norm2 y.center2 ^ 2 + 2 *
-      (5 * (L.U * L.ε)) * norm2 y.center2 ≤
+  have bracket : pairing2 y.centerByFirstMoment y'.centerByFirstMoment + (L.S.lam : ℝ) ^ 2 / (L.U : ℝ) ^ 3 - norm2 y.centerByFirstMoment ^ 2 + 2 *
+      (5 * (L.U * L.ε)) * norm2 y.centerByFirstMoment ≤
       -L.S.κ + (L.S.lam : ℝ) ^ 2 / L.U / 10 := by
     have drop := mul_le_mul_of_nonneg_right
         (show ((∑ β, min (o β) ((o ∘ Equiv.swap α γ) β) : ℕ) : ℝ) + 1 ≤ (∑ β, o β : ℕ) by
@@ -232,10 +232,10 @@ theorem shear_chain_step : shearChainStep := by
     have b₂ := mul_le_mul (show c * L.ε + L.ε / 2 + L.ε / 2 ≤ L.U * L.ε by linarith)
       (show r + 2 * (c * L.ε) ≤ 2 * r by linarith) (by linarith) (by linarith)
     have b₃ := pow_le_pow_left₀ (show 0 ≤ r - L.U * L.ε by linarith)
-        (show _ ≤ norm2 y.center2 by linarith [ny.1]) 2
+        (show _ ≤ norm2 y.centerByFirstMoment by linarith [ny.1]) 2
     have b₄ := mul_le_mul_of_nonneg_right (show r ≤ L.U * L.S.lam by linarith)
         (zero_le_one.trans e1)
-    have hScaledNormLe := mul_le_mul_of_nonneg_right (show norm2 y.center2 ≤ L.U * L.S.lam by linarith [ny.2])
+    have hScaledNormLe := mul_le_mul_of_nonneg_right (show norm2 y.centerByFirstMoment ≤ L.U * L.S.lam by linarith [ny.2])
         (zero_le_one.trans e1)
     have b₆ := one_le_mul_of_one_le_of_one_le (show 1 ≤ (L.U : ℝ) * L.S.lam by linarith) e1
     have hSqLeOne : L.S.translateWitt ^ 2 ≤ 1 := pow_le_one₀ (Real.sqrt_nonneg _) tr
@@ -268,7 +268,7 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.E (IntegerObservable JointLawApproximation IsAdapted renameFamily2 ModApprox)
 open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 

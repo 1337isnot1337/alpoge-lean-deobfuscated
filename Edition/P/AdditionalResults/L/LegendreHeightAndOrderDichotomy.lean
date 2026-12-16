@@ -211,7 +211,7 @@ open CyclicIsogenyBounds CyclicIsogenyBounds.F CyclicIsogenyBounds.G NumberField
 
 theorem order_or_j_height_of_lambda_height : OrderOrJHeightFromLambdaHeight := by
   intro hBoundInput hReduction A B hA hU K _ _ W _ N hS
-  by_cases hN : N ≤ stripRegion A B (Module.finrank ℚ K) ^ k1_2
+  by_cases hN : N ≤ isogenyBoundFactor A B (Module.finrank ℚ K) ^ k1_2
   · exact Or.inl hN
   · right
     rw [not_le] at hN
@@ -234,7 +234,7 @@ theorem lambda_height_of_arithmetic_bounds : LambdaHeightFromArithmeticBounds :=
   have hk := auxiliary_bound_ge_1024 hA B hd
   have hNPos : 0 < N := hCompat47.1
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hNPos
-  generalize hkDef2 : stripRegion A B (Module.finrank ℚ K) = k at *
+  generalize hkDef2 : isogenyBoundFactor A B (Module.finrank ℚ K) = k at *
   have hk' : (1024 : ℝ) ≤ k := by exact_mod_cast hk
   have hOneLeH8 := LegendreHeightReduction.one_le_log_six_mul hNPos
   have hM : (1 : ℝ) ≤ (Core.towerBound4 k : ℝ) := by

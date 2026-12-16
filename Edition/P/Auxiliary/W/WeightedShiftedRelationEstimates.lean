@@ -17,7 +17,7 @@ open scoped NNReal BigOperators
 
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone ValuedLattice
 
 namespace FinitePlace2
@@ -177,4 +177,4 @@ theorem AdmissibleSubspaceSequence.sum_disjoint_limLocalRel_gap_le (h : S.Admiss
       (fun f => mul_lam_nonneg (hu f).2 i) fun _ _ ne => hi _ _ ne)
 
 end FinitePlace2
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

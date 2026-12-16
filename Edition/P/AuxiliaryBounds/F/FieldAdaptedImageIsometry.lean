@@ -20,10 +20,10 @@ open AuxiliaryTheory MetricCone AuxiliaryTheory.PrimeCoordinates ZeroEstimates.F
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
-def InAdaptedPathRange (h : LocalExpansionData L) (u : h.W.M.F) : Prop := ∃ x : PartitionPath CoordSlot, x.IsAdapted2 ∧ h.W.F x = u
+def InAdaptedPathRange (h : LocalExpansionData L) (u : h.W.M.F) : Prop := ∃ x : PartitionPath CoordSlot, x.IsFinitelyAdapted ∧ h.W.F x = u
 
 def AdaptedPathDistanceIdentity (h : LocalExpansionData L) : Prop :=
-  ∀ (p : Place2 L) (x x' : PartitionPath CoordSlot), x.IsAdapted2 → x'.IsAdapted2 →
+  ∀ (p : Place2 L) (x x' : PartitionPath CoordSlot), x.IsFinitelyAdapted → x'.IsFinitelyAdapted →
     dist ((h.stageFactor p).nu2 (h.W.F x)) ((h.stageFactor p).nu2 (h.W.F x')) = dist (h.W.F x).center2 (h.W.F x').center2
 
 theorem adapted_path_distance_identity (h : LocalExpansionData L) : AdaptedPathDistanceIdentity h := fun p _ _ hx hx' =>

@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds the error modulo integers from truncating three-part indicator products and derives
-rank estimates for filtered coefficient matrices and bounded matrices approximating half
-the identity.
+Under the stated scale and size bounds, truncating three-branch indicator products gives
+error modulo integers at most 1/2^s for dyadic weights and 2/2^s for filtered split gadgets.
+Also proves rank bounds for filtered matrices and approximations to half the identity.
 -/
 
 module
@@ -21,11 +21,11 @@ variable {D i : ℕ} {H : ℕ → ℕ}
 def boundedBranchCounts {U : Type} [Fintype U] (σ : ℕ) (st : U → TriState) : Prop := ∀ b, #{u | st u = some b} ≤ σ
 
 theorem weighted_truncation_mod_one {Y U : Type} [Fintype Y] [Fintype U] {c s h σ : ℕ} (p : GadgetParams) (ℓ : Y → ℚ) (I : Y → U → Prop)
-    (g : Y → U → TriState → ℚ) (hℓ : ∑ y, |ℓ y| ≤ 2 ^ c) (hCastEq10 : ∀ y, IsDyadicMultiple (-(h : ℤ)) (ℓ y))
+    (g : Y → U → TriState → ℚ) (hℓ : ∑ y, |ℓ y| ≤ 2 ^ c) (hDyadicWeight : ∀ y, IsDyadicMultiple (-(h : ℤ)) (ℓ y))
     (hg : ∀ y u, ∑ t, g y u t = indicator2 (I y u) ∧ |g y u (some false)| ≤ 1 / 2 ^ p.e ∧
       IsDyadicMultiple (-p.b) (g y u (some false)) ∧ IsDyadicMultiple p.ζ (g y u (some true)))
     (hc : c + s ≤ h) (hp : p.AdmissibleScale h (card U) σ) :
-    IsNearInteger (1 / 2 ^ s) (∑ y, ℓ y * ∏ u, indicator2 (I y u))
+    CloseModInt (1 / 2 ^ s) (∑ y, ℓ y * ∏ u, indicator2 (I y u))
       (∑ y, ℓ y * ∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, g y u (st u)) := by
   set falseTail : Y → ℚ := fun y => ∑ st : U → TriState, indicator2 (σ < #{u | st u = some false}) * ∏ u, g y u (st u)
   set trueTail : Y → ℚ := fun y => ∑ st : U → TriState,
@@ -41,7 +41,7 @@ theorem weighted_truncation_mod_one {Y U : Type} [Fintype Y] [Fintype U] {c s h 
       by_cases hI : I y u <;> simp [hI]
     · rw [div_le_div_iff₀ (by positivity) (by positivity), ← pow_add, one_mul, add_comm]
       exact pow_le_pow_right₀ one_le_two hp.1
-  have hYAll : ∀ y, IsDyadicMultiple h (trueTail y) := fun y => isDyadicMultiple_sum fun st _ => by
+  have hTrueTailDyadic : ∀ y, IsDyadicMultiple h (trueTail y) := fun y => isDyadicMultiple_sum fun st _ => by
     by_cases hst : #{u | st u = some false} ≤ σ ∧ σ < #{u | st u = some true}
     · rw [bool_indicator_of_true hst, one_mul]
       refine isDyadicMultiple_of_le (isDyadicMultiple_prod_of_many_true (g y) (fun u => (hg y u).1 ▸ isDyadicMultiple_boolIndicator _) (fun u => (hg y u).2.2.1)
@@ -51,7 +51,7 @@ theorem weighted_truncation_mod_one {Y U : Type} [Fintype Y] [Fintype U] {c s h 
     · rw [bool_indicator_of_false hst, zero_mul]
       exact isDyadicMultiple_zero
   obtain ⟨z, hz⟩ : IsDyadicMultiple 0 (∑ y, ℓ y * trueTail y) :=
-    isDyadicMultiple_sum fun y _ => isDyadicMultiple_of_le (isDyadicMultiple_mul (hCastEq10 y) (hYAll y)) (by omega)
+    isDyadicMultiple_sum fun y _ => isDyadicMultiple_of_le (isDyadicMultiple_mul (hDyadicWeight y) (hTrueTailDyadic y)) (by omega)
   rw [zpow_zero, one_mul] at hz
   refine ⟨z, ?_⟩
   simp only [hsplit, mul_add, sum_add_distrib, hz]
@@ -64,12 +64,12 @@ theorem weighted_truncation_mod_one {Y U : Type} [Fintype Y] [Fintype U] {c s h 
         rw [mul_one_div, div_le_div_iff₀ (by positivity) (by positivity), ← pow_add, one_mul]
         exact pow_le_pow_right₀ one_le_two hc
 
-private lemma norm_truncated_sum_le {U : Type} [Fintype U] {m u σ : ℕ} (g : U → TriState → LaurentPoly) (hg : ∀ v t, norm2 D (g v t) ≤ 2 ^ m)
-    (hU : card U ≤ u) : norm2 D (∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ v, g v (st v)) ≤ 2 ^ (u * (m + 2)) :=
-  calc _ ≤ ∑ st : U → TriState, ∏ v, norm2 D (g v (st v)) :=
+private lemma norm_truncated_sum_le {U : Type} [Fintype U] {m u σ : ℕ} (g : U → TriState → LaurentPoly) (hg : ∀ v t, weightedCoeffNorm D (g v t) ≤ 2 ^ m)
+    (hU : card U ≤ u) : weightedCoeffNorm D (∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ v, g v (st v)) ≤ 2 ^ (u * (m + 2)) :=
+  calc _ ≤ ∑ st : U → TriState, ∏ v, weightedCoeffNorm D (g v (st v)) :=
         (norm_sum_le2 _ _).trans (sum_le_sum fun st _ => norm_mul_le2.trans
           ((mul_le_of_le_one_left (normOf_nonneg _ _) (norm_indicator_le_one _)).trans (norm_prod_le _ _)))
-    _ = ∏ v, ∑ t, norm2 D (g v t) := sum_prod_pi fun v t => norm2 D (g v t)
+    _ = ∏ v, ∑ t, weightedCoeffNorm D (g v t) := sum_prod_pi fun v t => weightedCoeffNorm D (g v t)
     _ ≤ ∏ _v : U, (2 : ℝ) ^ (m + 2) := by
         refine prod_le_prod₀ (fun v _ => sum_nonneg fun t _ => normOf_nonneg _ _) fun v _ => ?_
         rw [sum_triState, pow_add]
@@ -80,15 +80,15 @@ private lemma norm_truncated_sum_le {U : Type} [Fintype U] {m u σ : ℕ} (g : U
 
 theorem filtered_truncation_mod_one {Y U : Type} [Fintype Y] [Fintype U] {c s h u σ : ℕ} {p : GadgetParams} (L : Y → LaurentPoly) (I : Y → U → Prop)
     (g : Y → U → TriState → LaurentPoly) (hi : 1 ≤ i) (h0 : H (i - 1) ≤ h) (h1 : h ≤ H i) (hL : ∀ y, VarsInRange 0 i (L y))
-    (hn : ∑ y, norm2 D (L y) ≤ 2 ^ c) (hg : ∀ y u, IsSplitGadget D i p (I y u) (g y u)) (hU : card U ≤ u)
+    (hn : ∑ y, weightedCoeffNorm D (L y) ≤ 2 ^ c) (hg : ∀ y u, IsSplitGadget D i p (I y u) (g y u)) (hU : card U ≤ u)
     (hc : c + u * (p.m + 2) + s ≤ h) (hp : p.AdmissibleScale h u σ) :
-    IsNearInteger (2 / 2 ^ s) (frameEval H i (∑ y, L y * ∏ u, indicator2 (I y u)))
+    CloseModInt (2 / 2 ^ s) (frameEval H i (∑ y, L y * ∏ u, indicator2 (I y u)))
       (frameEval H (i + 1) (∑ y, L y * ∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, g y u (st u))) := by
   have hSumEq : ∀ b : Y → LaurentPoly, (∀ y, VarsInRange i (i + 1) (b y)) →
       frameEval H i (∑ y, L y * b y) = ∑ y, frameEval H i (L y) * ev (b y) := fun b hb =>
     (weightedEval_sum _ _).trans (sum_congr rfl fun y _ => weightedEval_mul_of_supported (prefixOk_add_single_iff le_rfl) (hb y))
   have hep : ∀ y, VarsInRange i (i + 1) (∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, g y u (st u)) := fun y =>
-    VarsInRange.sum2 fun st _ => (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun v _ => (hg y v).f670928 _)
+    VarsInRange.sum2 fun st _ => (IsSign.indicator2 _).varsInRange.mul (VarsInRange.finset_prod fun v _ => (hg y v).varsInRange _)
   have hEvalSum : ∀ y, ev (∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, g y u (st u)) =
       ∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, ev (g y u (st u)) := fun y =>
     (weightedEval_sum _ _).trans (sum_congr rfl fun st _ => by rw [← ev, ev_mul, ev_boolIndicator, ev_prod])
@@ -99,22 +99,22 @@ theorem filtered_truncation_mod_one {Y U : Type} [Fintype Y] [Fintype U] {c s h 
     (fun y => isDyadicMultiple_of_le (truncEval_dyadic hi (hL y)) (neg_le_neg (Int.ofNat_le.2 h0)))
     (fun y v => ⟨(hg y v).sum, (hg y v).small, (hg y v).pole, (hg y v).div⟩) (by omega)
     ⟨by have := hp.1; omega, (Nat.add_le_add_left (Nat.mul_le_mul_left _ hU) _).trans hp.2⟩
-  have hT : IsNearInteger (1 / 2 ^ s) (frameEval H i (∑ y, L y * ∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, g y u (st u)))
+  have hT : CloseModInt (1 / 2 ^ s) (frameEval H i (∑ y, L y * ∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, g y u (st u)))
       (frameEval H (i + 1) (∑ y, L y * ∑ st : U → TriState, indicator2 (boundedBranchCounts σ st) * ∏ u, g y u (st u))) := by
     refine trunc (D := D) (c := c + u * (p.m + 2))
       (VarsInRange.sum2 fun y _ => ((hL y).mono le_rfl i.le_succ).mul ((hep y).mono i.zero_le le_rfl)) ?_ (hc.trans h1)
-    calc _ ≤ ∑ y, norm2 D (L y) * 2 ^ (u * (p.m + 2)) :=
+    calc _ ≤ ∑ y, weightedCoeffNorm D (L y) * 2 ^ (u * (p.m + 2)) :=
           (norm_sum_le2 _ _).trans (sum_le_sum fun y _ => norm_mul_le2.trans (mul_le_mul_of_nonneg_left
             (norm_truncated_sum_le (g y) (fun v => (hg y v).norm) hU) (normOf_nonneg _ _)))
       _ ≤ _ := by rw [← sum_mul, pow_add]; gcongr
   rw [hSumEq _ hep] at hT
-  rw [hSumEq _ fun y => (IsSign.abelianProd fun v => IsSign.indicator2 (I y v)).f670928]
+  rw [hSumEq _ fun y => (IsSign.prod fun v => IsSign.indicator2 (I y v)).varsInRange]
   simp only [hEvalSum] at hT
   simp only [ev_prod, ev_boolIndicator]
   exact (hA.trans hT).mono (le_of_eq (by ring))
 
 lemma IsSplitGadget.trivial_extension (p : GadgetParams) : IsSplitGadget D i p True fun s => indicator2 (s = none) where
-  f670928 _ := (IsSign.indicator2 _).f670928
+  varsInRange _ := (IsSign.indicator2 _).varsInRange
   sum := by simp [ev_boolIndicator]
   small := by rw [ev_boolIndicator]; simp
   pole := ⟨0, by rw [ev_boolIndicator]; simp⟩
@@ -123,7 +123,7 @@ lemma IsSplitGadget.trivial_extension (p : GadgetParams) : IsSplitGadget D i p T
 
 lemma IsSplitGadget.mono {p p' : GadgetParams} {I : Prop} {g : TriState → LaurentPoly} (h : IsSplitGadget D i p I g) (h1 : p'.e ≤ p.e) (h2 : p.b ≤ p'.b)
     (h3 : p'.ζ ≤ p.ζ) (h4 : p.m ≤ p'.m) : IsSplitGadget D i p' I g where
-  f670928 := h.f670928
+  varsInRange := h.varsInRange
   sum := h.sum
   small := h.small.trans (one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ one_le_two h1))
   pole := isDyadicMultiple_of_le h.pole (by omega)
@@ -139,7 +139,7 @@ theorem rank_filtered_matrix_le {X Y : Type} [Fintype X] [Fintype Y] {n : ℝ} {
     _ ≤ _ := by push_cast; gcongr
 
 theorem card_le_rank_mul_of_close_half_id {X : Type} [Fintype X] {h : ℕ} (A : Matrix X X ℚ) (hA : ∀ x y, |A x y| ≤ 2 ^ h)
-    (hc : ∀ x y, IsNearInteger (1 / (16 * card X)) (indicator2 (x = y) / 2) (A x y)) :
+    (hc : ∀ x y, CloseModInt (1 / (16 * card X)) (indicator2 (x = y) / 2) (A x y)) :
     card X ≤ A.rank * (h + Nat.log 2 (card X) + 8) := card_le_rank_mul_log A hA hc
 
 namespace HasRankAtMost
@@ -169,7 +169,7 @@ lemma mul (h : HasRankAtMost n T) (h' : HasRankAtMost n' T') : HasRankAtMost (n 
   · beta_reduce
     rw [hT, hT', sum_mul_sum, Fintype.sum_prod_type]
     exact sum_congr rfl fun m _ => sum_congr rfl fun m' _ => mul_mul_mul_comm ..
-lemma pairing_radical_bound [Fintype J] {T : J → X → Y → LaurentPoly} (h : ∀ j, HasRankAtMost n (T j)) :
+lemma rank_sum_le_card_mul [Fintype J] {T : J → X → Y → LaurentPoly} (h : ∀ j, HasRankAtMost n (T j)) :
     HasRankAtMost (card J * n) fun x y => ∑ j, T j x y := by
   choose M iM A B hM hT using h
   refine ⟨Σ j, M j, inferInstance, fun m => A m.1 m.2, fun m => B m.1 m.2, ?_, fun x y => ?_⟩
@@ -188,38 +188,38 @@ lemma sum2 [Fintype X'] [Fintype Y'] {T : X × X' → Y × Y' → LaurentPoly} (
 end HasRankAtMost
 
 open W (F)
-def CutOutInWeight2 {Λ : Type} (sd : Λ → Bool) (b : ℝ) (T : (Λ → F) → LaurentPoly) : Prop :=
+def CutRankBound {Λ : Type} (sd : Λ → Bool) (b : ℝ) (T : (Λ → F) → LaurentPoly) : Prop :=
   HasRankAtMost (2 ^ b) fun x y : Λ → F => T fun j => cond (sd j) y x j
-namespace CutOutInWeight2
+namespace CutRankBound
 variable {Λ Λ' J : Type} {sd : Λ → Bool} {b b' : ℝ} {T T' : (Λ → F) → LaurentPoly}
-lemma mono (h : CutOutInWeight2 sd b T) (e : b ≤ b') : CutOutInWeight2 sd b' T :=
+lemma mono (h : CutRankBound sd b T) (e : b ≤ b') : CutRankBound sd b' T :=
   HasRankAtMost.mono h (Real.rpow_le_rpow_of_exponent_le one_le_two e)
-lemma congr (h : CutOutInWeight2 sd b T) (e : ∀ x, T' x = T x) : CutOutInWeight2 sd b T' := by rwa [funext e]
-lemma topPath : CutOutInWeight2 sd b fun _ => 0 :=
+lemma congr (h : CutRankBound sd b T) (e : ∀ x, T' x = T x) : CutRankBound sd b T' := by rwa [funext e]
+lemma zeroTensor : CutRankBound sd b fun _ => 0 :=
   ⟨Empty, inferInstance, fun _ _ => 0, fun _ _ => 0, by simp; positivity, fun x y => by simp⟩
-lemma sub2 {targetSide : Λ' → Bool} (h : CutOutInWeight2 sd b T) (g : (Λ' → F) → Λ → F)
-    (hg : ∀ i x y, (∀ j, targetSide j = sd i → x j = y j) → g x i = g y i) : CutOutInWeight2 targetSide b fun x => T (g x) := by
+lemma subst_of_same_side {targetSide : Λ' → Bool} (h : CutRankBound sd b T) (g : (Λ' → F) → Λ → F)
+    (hg : ∀ i x y, (∀ j, targetSide j = sd i → x j = y j) → g x i = g y i) : CutRankBound targetSide b fun x => T (g x) := by
   refine (HasRankAtMost.comp h g g).congr fun x y => congrArg T (funext fun i => ?_)
   cases hi : sd i
   · exact hg i _ _ fun j hj => by rw [hj, hi, Bool.cond_false]
   · exact hg i _ _ fun j hj => by rw [hj, hi, Bool.cond_true]
-lemma reindex2 {targetSide : Λ' → Bool} (h : CutOutInWeight2 sd b T) (r : Λ → Λ') (e : ∀ i, targetSide (r i) = sd i) :
-    CutOutInWeight2 targetSide b fun x => T fun i => x (r i) := h.sub2 _ fun i _ _ H => H _ (e i)
-lemma compare_of_coordinate_dependence (p : Bool) (h : ∀ x y, (∀ j, sd j = p → x j = y j) → T x = T y) : CutOutInWeight2 sd 0 T := by
-  rw [CutOutInWeight2, Real.rpow_zero]
+lemma reindex2 {targetSide : Λ' → Bool} (h : CutRankBound sd b T) (r : Λ → Λ') (e : ∀ i, targetSide (r i) = sd i) :
+    CutRankBound targetSide b fun x => T fun i => x (r i) := h.subst_of_same_side _ fun i _ _ H => H _ (e i)
+lemma of_one_side (p : Bool) (h : ∀ x y, (∀ j, sd j = p → x j = y j) → T x = T y) : CutRankBound sd 0 T := by
+  rw [CutRankBound, Real.rpow_zero]
   cases p
   · exact (HasRankAtMost.left T).congr fun x y => h _ _ fun j hj => by rw [hj, Bool.cond_false]
   · exact (HasRankAtMost.right T).congr fun x y => h _ _ fun j hj => by rw [hj, Bool.cond_true]
-lemma mul (h : CutOutInWeight2 sd b T) (h' : CutOutInWeight2 sd b' T') : CutOutInWeight2 sd (b + b') fun x => T x * T' x := by
-  rw [CutOutInWeight2, Real.rpow_add two_pos]
+lemma mul (h : CutRankBound sd b T) (h' : CutRankBound sd b' T') : CutRankBound sd (b + b') fun x => T x * T' x := by
+  rw [CutRankBound, Real.rpow_add two_pos]
   exact HasRankAtMost.mul h h'
-lemma abelianProd [Fintype J] {b : J → ℝ} {T : J → (Λ → F) → LaurentPoly} (h : ∀ j, CutOutInWeight2 sd (b j) (T j)) :
-    CutOutInWeight2 sd (∑ j, b j) fun x => ∏ j, T j x := by
+lemma finProd [Fintype J] {b : J → ℝ} {T : J → (Λ → F) → LaurentPoly} (h : ∀ j, CutRankBound sd (b j) (T j)) :
+    CutRankBound sd (∑ j, b j) fun x => ∏ j, T j x := by
   induction (univ : Finset J) using Finset.induction_on with
-  | empty => exact compare_of_coordinate_dependence true fun _ _ _ => rfl
+  | empty => exact of_one_side true fun _ _ _ => rfl
   | insert j s e i => simpa only [sum_insert e, prod_insert e] using (h j).mul i
-lemma sum2 [Fintype Λ'] {T : (Λ ⊕ Λ' → F) → LaurentPoly} (p : Λ' → Bool) (h : CutOutInWeight2 (Sum.elim sd p) b T) :
-    CutOutInWeight2 sd b fun x => ∑ u, T (Sum.elim x u) := by
+lemma sum2 [Fintype Λ'] {T : (Λ ⊕ Λ' → F) → LaurentPoly} (p : Λ' → Bool) (h : CutRankBound (Sum.elim sd p) b T) :
+    CutRankBound sd b fun x => ∑ u, T (Sum.elim x u) := by
   let e := (Equiv.piEquivPiSubtypeProd (fun j => p j = true) fun _ => F).symm
   have h' := HasRankAtMost.sum2 (HasRankAtMost.comp h (fun z : (Λ → F) × ({j // ¬ p j = true} → F) => Sum.elim z.1 (e (0, z.2)))
     fun z : (Λ → F) × ({j // p j = true} → F) => Sum.elim z.1 (e (z.2, 0)))
@@ -230,21 +230,21 @@ lemma sum2 [Fintype Λ'] {T : (Λ ⊕ Λ' → F) → LaurentPoly} (p : Λ' → B
   rintro (j | j)
   · cases hj : sd j <;> simp [hj]
   · cases hj : p j <;> simp [hj, e]
-lemma coord_eq_indicator (i j : Λ) : CutOutInWeight2 sd (if sd i = sd j then 0 else 1) fun x => indicator2 (x i = x j) := by
+lemma coord_eq_indicator (i j : Λ) : CutRankBound sd (if sd i = sd j then 0 else 1) fun x => indicator2 (x i = x j) := by
   split_ifs with hij
-  · exact compare_of_coordinate_dependence (sd i) fun x y e => by rw [e i rfl, e j hij.symm]
+  · exact of_one_side (sd i) fun x y e => by rw [e i rfl, e j hij.symm]
   · have h : HasRankAtMost (2 ^ (1 : ℝ)) fun a c : F => (indicator2 (a = c) : LaurentPoly) := (HasRankAtMost.triv _).mono (by simp)
     cases hi : sd i
     · have hj : sd j = true := by simpa [hi] using hij
       exact (h.comp (· i) (· j)).congr fun x y => by simp only [hi, hj, Bool.cond_true, Bool.cond_false]
     · have hj : sd j = false := by simpa [hi] using hij
       exact (h.comp (· i) (· j)).swap.congr fun x y => by simp only [hi, hj, Bool.cond_true, Bool.cond_false]
-lemma pairing_radical_bound [Fintype J] {n : ℕ} (hn : card J ≤ 2 ^ n) {T : J → (Λ → F) → LaurentPoly} (h : ∀ j, CutOutInWeight2 sd b (T j)) :
-    CutOutInWeight2 sd (b + n) fun x => ∑ j, T j x := by
-  refine (HasRankAtMost.pairing_radical_bound h).mono ?_
+lemma sum_of_card_le_two_pow [Fintype J] {n : ℕ} (hn : card J ≤ 2 ^ n) {T : J → (Λ → F) → LaurentPoly} (h : ∀ j, CutRankBound sd b (T j)) :
+    CutRankBound sd (b + n) fun x => ∑ j, T j x := by
+  refine (HasRankAtMost.rank_sum_le_card_mul h).mono ?_
   rw [Real.rpow_add two_pos, Real.rpow_natCast, mul_comm]
   exact mul_le_mul_of_nonneg_left (by exact_mod_cast hn) (by positivity)
-end CutOutInWeight2
+end CutRankBound
 
 end
 end AuxiliaryTheory.SignedSumProduct

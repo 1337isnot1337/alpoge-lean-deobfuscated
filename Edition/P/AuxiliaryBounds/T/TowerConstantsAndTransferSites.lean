@@ -108,7 +108,7 @@ structure DenseTowerRealization (ambient : ResidueClosureModel p) (n : ℕ) (lam
   φ : W.M.toSubmoduleModel.Hom ambient.M.toSubmoduleModel
   size2 : ∀ S : W.M.Sub Unit, FiniteRankModel.size2 (M := ambient.M) (φ.app Unit S) = FiniteRankModel.size2 S
   shift_increment_renaming_smul2 : ∀ (g : RenamingGroup) (y : W.M.F), FiniteRankModel.mapFiltration φ size2 (g • y) = g • FiniteRankModel.mapFiltration φ size2 y
-  transfer_eq : ∀ x : PartitionPath CoordSlot, x.IsAdapted2 → FiniteRankModel.mapFiltration φ size2 (W.F x) = ambient.F x
+  transfer_eq : ∀ x : PartitionPath CoordSlot, x.IsFinitelyAdapted → FiniteRankModel.mapFiltration φ size2 (W.F x) = ambient.F x
   T : TowerConstants2 W n lam η
 attribute [instance] DenseTowerRealization.dense
 def DenseTowerRealization.shiftIncrement {ambient : ResidueClosureModel p} {n : ℕ} {lam η : ℝ} (S : DenseTowerRealization ambient n lam η) (y : S.W.M.F) : ambient.M.F :=

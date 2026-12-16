@@ -34,10 +34,10 @@ theorem abs_clippedFloor_le (a : ℝ) : |clippedFloor δ θ R a| ≤ R := by
 private theorem le_mul_one_add_abs (a : ℝ) : (R : ℝ) ≤ R * (1 + |a|) :=
   le_mul_of_one_le_right R.cast_nonneg (by linarith [abs_nonneg a])
 
-theorem clippedFloor_admissible (hδ : 0 < δ) : Filtration2.FrobeniusData (clippedFloor δ θ R) :=
+theorem clippedFloor_admissible (hδ : 0 < δ) : Filtration2.MonotoneWithLinearGrowth (clippedFloor δ θ R) :=
   ⟨mono49 hδ, R, fun a => (abs_clippedFloor_le a).trans (le_mul_one_add_abs a)⟩
 
-theorem reflectedClippedFloor_admissible (hδ : 0 < δ) : Filtration2.FrobeniusData fun a => -clippedFloor δ θ R (-a) :=
+theorem reflectedClippedFloor_admissible (hδ : 0 < δ) : Filtration2.MonotoneWithLinearGrowth fun a => -clippedFloor δ θ R (-a) :=
   ⟨((mono49 hδ).comp_antitone monotone_id.neg).neg, R,
     fun a => by rw [abs_neg]; exact (abs_clippedFloor_le _).trans (le_mul_one_add_abs a)⟩
 

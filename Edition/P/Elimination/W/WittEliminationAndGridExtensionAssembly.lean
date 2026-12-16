@@ -1,6 +1,6 @@
 /- Reading edition
-Formulates support reduction, derivative and grid vanishing criteria and combines them
-with weighted elimination results to establish grid extension and polynomial elimination.
+Defines Witt support and grid-vanishing interfaces. Proves elimination_of_auxiliary_bounds,
+deriving GridExtension gridBound ∧ Elimination from 27 assumed claims.
 -/
 
 import P.Elimination.W.WeightedPolynomialEliminationPrinciples

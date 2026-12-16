@@ -12,7 +12,7 @@ public import P.Auxiliary.U.UniformResiduesAndCoordinateStabilizers
 open Filter Topology MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators ENNReal
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.CoprimeBlockApproximation
+namespace AuxiliaryTheory.GrowthScaleModels.CoprimeBlockApproximation
 open PrimeCoordinates (digitIndex coord2)
 open BoxDistributions
 
@@ -20,7 +20,7 @@ variable {κ σ : Type} [Fintype κ] [Fintype σ] {Q : κ → σ → ℕ}
 
 theorem exists_local_crt_lift (hQ : ∀ b α, 2 ≤ Q b α) (hc : ∀ α, Pairwise fun b b' => Nat.Coprime (Q b α) (Q b' α))
     (idx : κ × σ ↪ ℕ) :
-    ∃ F : SampleDomain → σ → ℤ, Loc F ∧ (pairConsistencyIndicator.map F = Measure.pi fun α => uniformMod (∏ b, Q b α : ℕ)) ∧
+    ∃ F : SampleDomain → σ → ℤ, Loc F ∧ (uniformProductMeasure.map F = Measure.pi fun α => uniformMod (∏ b, Q b α : ℕ)) ∧
       ∀ b α, ∀ ω ω' : SampleDomain, ω (digitIndex (Q b α) (idx (b, α))) = ω' (digitIndex (Q b α) (idx (b, α))) →
         F ω α ≡ F ω' α [ZMOD Q b α] := by
   classical
@@ -31,7 +31,7 @@ theorem exists_local_crt_lift (hQ : ∀ b α, 2 ≤ Q b α) (hc : ∀ α, Pairwi
     rintro ⟨α, b⟩ ⟨α', b'⟩ h
     obtain ⟨rfl, rfl⟩ : b = b' ∧ α = α' := Prod.ext_iff.1 (idx.injective h)
     rfl⟩
-  have hE := (nondegenerate_coords_of_embedding (fun p : Σ _ : σ, κ => Q p.2 p.1) (fun p => hQ _ _) pairEmb).comp (PrimeCoordinates.uniform_fibers_equiv
+  have hE := (uniform_coords_of_embedding (fun p : Σ _ : σ, κ => Q p.2 p.1) (fun p => hQ _ _) pairEmb).comp (PrimeCoordinates.uniform_fibers_equiv
     ((Equiv.piCurry fun α (b : κ) => ZMod (Q b α)).trans (Equiv.piCongrRight fun α => (crtEquiv α).symm.toEquiv)))
   refine ⟨_, hE.1.comp fun x α => ((x α).val : ℤ), map_val_eq_uniform hE, fun b α ω ω' h => ?_⟩
   have hValCast : ∀ x, (((ZMod.val x : ℕ) : ℤ) : ZMod (Q b α)) = crtEquiv α x b := fun x => by
@@ -48,8 +48,8 @@ theorem local_model_log_estimate {Z : σ → SampleDomain → ℤ} (l : ∀ α, 
     (hc : ∀ α, Pairwise fun b b' => Nat.Coprime (Q b α) (Q b' α)) (idx : κ × σ ↪ ℕ) :
     ∃ g : finiteRenamingGroup, ∀ b α, ∀ h : finiteRenamingGroup,
       (∀ ω, (g⁻¹ * h * g : finiteRenamingGroup).1 ω (digitIndex (Q b α) (idx (b, α))) = ω (digitIndex (Q b α) (idx (b, α)))) →
-      pairConsistencyIndicator.real {ω | ¬ Z α ω ≡ rename2 h (Z α) ω [ZMOD Q b α]} ≤
-        2 * totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α ω % (∏ b, Q b α : ℕ)) (Measure.pi fun α => uniformMod (∏ b, Q b α : ℕ)) := by
+      uniformProductMeasure.real {ω | ¬ Z α ω ≡ rename2 h (Z α) ω [ZMOD Q b α]} ≤
+        2 * totalVariationDistance (uniformProductMeasure.map fun ω α => Z α ω % (∏ b, Q b α : ℕ)) (Measure.pi fun α => uniformMod (∏ b, Q b α : ℕ)) := by
   obtain ⟨F, lF, hF, hres⟩ := exists_local_crt_lift hQ hc idx
   have hLoc : Loc fun ω α => Z α ω % (∏ b, Q b α : ℕ) := (PrimeCoordinates.Loc.stack l).comp fun x α => x α % (∏ b, Q b α : ℕ)
   obtain ⟨g, hg⟩ := exists_renaming_coupling lF hLoc
@@ -67,7 +67,7 @@ theorem local_model_log_estimate {Z : σ → SampleDomain → ℤ} (l : ∀ α, 
     refine hω ((hCongr ω h₁).symm.trans ((hres b α _ _ ?_).trans (hCongr _ h₂)))
     rw [← hh (g.1.symm (h.1.symm ω))]
     simp [Equiv.Perm.inv_def]
-  have hRenameMeasure : pairConsistencyIndicator.real {ω | rename2 h isBad ω} = pairConsistencyIndicator.real {ω | isBad ω} := PrimeCoordinates.prob_rename h hLocBad
+  have hRenameMeasure : uniformProductMeasure.real {ω | rename2 h isBad ω} = uniformProductMeasure.real {ω | isBad ω} := PrimeCoordinates.prob_rename h hLocBad
   refine (measureReal_mono hsub).trans ((measureReal_union_le _ _).trans ?_)
   rw [hRenameMeasure, two_mul]
   exact add_le_add hg hg
@@ -76,7 +76,7 @@ theorem exists_stabilizers_of_uniform_residues {R : GrowthScale} {Z : σ → Int
     (hQ : ∀ᶠ i in (R.U : Filter ℕ), (∀ b α, 2 ≤ Q b α i) ∧
       ∀ α, Pairwise fun b b' => Nat.Coprime (Q b α i) (Q b' α i))
     (hu : R.UniformResidues Z fun α i => ∏ b, Q b α i) :
-    ∃ H : κ → Set ProjectiveVarieties2, GrowthScale.DisjointCoordinateStabilizers H ∧ ∀ b, ∀ g ∈ H b, ∀ α, R.CompatibleOrder (Q b α) (Z α) (g • Z α) := by
+    ∃ H : κ → Set FiniteRenamingSequence, GrowthScale.DisjointCoordinateStabilizers H ∧ ∀ b, ∀ g ∈ H b, ∀ α, R.CongruentWithInverseScaleError (Q b α) (Z α) (g • Z α) := by
   classical
   obtain ⟨idx⟩ := nonempty_embedding_nat (κ × σ)
   let I : κ → ℕ → Finset CoordSlot := fun b i => Finset.univ.image fun α => digitIndex (Q b α i) (idx (b, α))
@@ -92,4 +92,4 @@ theorem exists_stabilizers_of_uniform_residues {R : GrowthScale} {Z : σ → Int
       (hQ.mono fun i hi => ?_)
     exact hg i hi b α (h i) fun ω => hh i ω _ (Finset.mem_image_of_mem _ (Finset.mem_univ α))
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.CoprimeBlockApproximation
+end AuxiliaryTheory.GrowthScaleModels.CoprimeBlockApproximation

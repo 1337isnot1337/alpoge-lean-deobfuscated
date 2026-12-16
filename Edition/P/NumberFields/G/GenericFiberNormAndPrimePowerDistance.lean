@@ -12,24 +12,24 @@ import P.Auxiliary.F.FiltrationTruncationGeometry
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace PrimePowerFiberComparison
 
 theorem centered_generic_fiber_norm_sq_eq_sum (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) {p : A.F × A.F} (hp : E.IsAdapted p) :
-    norm2 (E.eval2 p).center2 ^ 2 =
-      2 * ∑ e ∈ Finset.range (2 * E.degree2), FiniteRankModel.size2 (E.product_le_sections (e + 1)) -
-        (2 * E.degree2 + 1) * ∑ v, (E.z v).mean2 - E.degree2 * (E.degree2 + 1) * A.M.mass2 - (∑ v, (E.z v).mean2) ^ 2 := by
-  have a := LocalModels.Data2.sum_dim_product_eq_norm_sq E.toData2 hp.1
+    norm2 (E.eval2 p).centerByFirstMoment ^ 2 =
+      2 * ∑ e ∈ Finset.range (2 * E.totalRadius), FiniteRankModel.relativeDimension (E.sectionSpace (e + 1)) -
+        (2 * E.totalRadius + 1) * ∑ v, (E.z v).firstMoment - E.totalRadius * (E.totalRadius + 1) * A.M.mass2 - (∑ v, (E.z v).firstMoment) ^ 2 := by
+  have a := LocalModels.Data2.sum_dim_sections_eq_norm_sq E.toData2 hp.1
   have b := LocalModels.Data2.supportFiltration_degree_eq_sum E.toData2 hp.1
   rw [LocalModels.Data2.supportFiltration_eval_of_adapted E.toData2 hp] at a b
   have hm : mass2 (A.M.Sub Unit) = 1 := A.mass2
-  rw [Filtration2.normOf_truncation_sq hm, b]
+  rw [Filtration2.normOf_centerByFirstMoment_sq hm, b]
   linarith
 
 theorem centered_norm_generic_fiber_eq (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) {p p' : A.F × A.F} (hp : E.IsAdapted p) (hp' : E.IsAdapted p') :
-    norm2 (E.eval2 p).center2 = norm2 (E.eval2 p').center2 := by
-  rw [← Real.sqrt_sq (normOf_nonneg (E.eval2 p).center2), ← Real.sqrt_sq (normOf_nonneg (E.eval2 p').center2),
+    norm2 (E.eval2 p).centerByFirstMoment = norm2 (E.eval2 p').centerByFirstMoment := by
+  rw [← Real.sqrt_sq (normOf_nonneg (E.eval2 p).centerByFirstMoment), ← Real.sqrt_sq (normOf_nonneg (E.eval2 p').centerByFirstMoment),
     centered_generic_fiber_norm_sq_eq_sum A E hp, centered_generic_fiber_norm_sq_eq_sum A E hp']
 
 end PrimePowerFiberComparison
@@ -38,7 +38,7 @@ open PrimePowerFiberComparison in
 theorem prime_power_distance_of_aux_bounds (defectBound : Inputs3.TotalZeroEvalDefectBound) (pairingLower : Inputs3.FiberLocalPairingLowerBound) : PrimePowerFiberDistanceBound := by
   intro A k R H N z C hk hN
   have kpos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
-  have hRadiusEq : C.E.degree2 = k * R := by simp [LocalModels.Data2.degree2, C.range]
+  have hRadiusEq : C.E.totalRadius = k * R := by simp [LocalModels.Data2.totalRadius, C.range]
   have hs0 : ∀ v, (0 : A.CoordPolynomial) ≠ N v := fun v h => by
     have e : (0 : ℤ) = N v := by exact_mod_cast h
     linarith [hN v]
@@ -75,21 +75,21 @@ theorem prime_power_distance_of_aux_bounds (defectBound : Inputs3.TotalZeroEvalD
   have G := pairingLower A C.E q hOnCurve huPos.ne' huOnCurve hzApprox hzStep
   rw [hvu] at G
   push_cast at G
-  have height_bound_of_offdiag := LocalModels.height_bound_of_offdiag A.mass2 C.E.toData2 hk 1 (by simp) (by simpa using hOnCurve) k (by simp)
+  have hTruncatedPairing := LocalModels.truncatedLocalPairing_lower_bound A.mass2 C.E.toData2 hk 1 (by simp) (by simpa using hOnCurve) k (by simp)
     (by exact_mod_cast (show k ≠ 0 by omega)) z' (R + 1) hzStep
   simp only [Matrix.one_apply_eq, ne_eq, zero_ne_one, not_false_eq_true, Matrix.one_apply_ne, neg_zero,
-    NNReal.coe_natCast] at height_bound_of_offdiag
+    NNReal.coe_natCast] at hTruncatedPairing
   have hm : mass2 (A.M.Sub Unit) = 1 := A.mass2
-  have short := Filtration2.dist_truncation_le hm z' ((k : ℝ≥0)⁻¹ • C.E.eval2 (0, 1))
-  rw [Filtration2.truncation_smul] at short
-  have hNormNonneg : 0 ≤ norm2 (C.E.eval2 (0, 1)).center2 := normOf_nonneg _
-  have hQ : norm2 (C.E.eval2 (0, 1)).center2 ^ 2 / k - 2 * norm2 (C.E.eval2 (0, 1)).center2 ≤
-      (C.E.h A.mass2).truncatedLocalPairing 1 z' (R + 1) - z'.mean2 * ∑ v, (C.E.z v).mean2 := by
-    nlinarith [height_bound_of_offdiag, mul_le_mul_of_nonneg_right (short.trans hzBound) hNormNonneg]
-  have hb : ((m : ℝ≥0) : ℝ) * ((norm2 (C.E.eval2 (0, 1)).center2 / k) ^ 2 - 2 * (norm2 (C.E.eval2 (0, 1)).center2 / k)) -
+  have short := Filtration2.dist_centerByFirstMoment_le hm z' ((k : ℝ≥0)⁻¹ • C.E.eval2 (0, 1))
+  rw [Filtration2.centerByFirstMoment_smul] at short
+  have hNormNonneg : 0 ≤ norm2 (C.E.eval2 (0, 1)).centerByFirstMoment := normOf_nonneg _
+  have hQ : norm2 (C.E.eval2 (0, 1)).centerByFirstMoment ^ 2 / k - 2 * norm2 (C.E.eval2 (0, 1)).centerByFirstMoment ≤
+      (C.E.h A.mass2).truncatedLocalPairing 1 z' (R + 1) - z'.firstMoment * ∑ v, (C.E.z v).firstMoment := by
+    nlinarith [hTruncatedPairing, mul_le_mul_of_nonneg_right (short.trans hzBound) hNormNonneg]
+  have hb : ((m : ℝ≥0) : ℝ) * ((norm2 (C.E.eval2 (0, 1)).centerByFirstMoment / k) ^ 2 - 2 * (norm2 (C.E.eval2 (0, 1)).centerByFirstMoment / k)) -
       2 * ((R : ℝ) + 1) * Inputs3.totalZeroEvalDefect A C.E q / k ≤
-      (A.bracket2 q).b ((k : ℝ≥0)⁻¹ • C.E.eval2 ((u : A.F), 1)) ((A.bracket2 q).nu2 ((m : ℝ≥0) • z')) := by
-    have h := (A.bracket2 q).busemann_smul_shift (k : ℝ≥0)⁻¹ 0 (C.E.eval2 ((u : A.F), 1)) ((A.bracket2 q).nu2 ((m : ℝ≥0) • z'))
+      (A.bracket2 q).b ((k : ℝ≥0)⁻¹ • C.E.eval2 ((u : A.F), 1)) ((A.bracket2 q).centeredLift ((m : ℝ≥0) • z')) := by
+    have h := (A.bracket2 q).busemann_smul_shift (k : ℝ≥0)⁻¹ 0 (C.E.eval2 ((u : A.F), 1)) ((A.bracket2 q).centeredLift ((m : ℝ≥0) • z'))
     rw [Filtration2.translate_zero, NNReal.coe_inv, NNReal.coe_natCast] at h
     rw [h, NNReal.coe_natCast]
     have hm1 := mul_le_mul_of_nonneg_left hQ (Nat.cast_nonneg (α := ℝ) m)
@@ -97,14 +97,14 @@ theorem prime_power_distance_of_aux_bounds (defectBound : Inputs3.TotalZeroEvalD
     have := mul_le_mul_of_nonneg_left hG (inv_nonneg.2 kpos.le)
     refine le_trans (le_of_eq ?_) this
     field_simp
-  have hNormScale : norm2 ((k : ℝ≥0)⁻¹ • C.E.eval2 (0, 1)).center2 = norm2 (C.E.eval2 (0, 1)).center2 / k := by
-    rw [Filtration2.truncation_smul, MetricCone.normOf_smul, NNReal.coe_inv, NNReal.coe_natCast, inv_mul_eq_div]
-  have hX1 : norm2 ((k : ℝ≥0)⁻¹ • C.E.eval2 ((u : A.F), 1)).center2 = norm2 (C.E.eval2 (0, 1)).center2 / k := by
-    rw [Filtration2.truncation_smul, MetricCone.normOf_smul, centered_norm_generic_fiber_eq A C.E huOnCurve hOnCurve, NNReal.coe_inv, NNReal.coe_natCast,
+  have hNormScale : norm2 ((k : ℝ≥0)⁻¹ • C.E.eval2 (0, 1)).centerByFirstMoment = norm2 (C.E.eval2 (0, 1)).centerByFirstMoment / k := by
+    rw [Filtration2.centerByFirstMoment_smul, MetricCone.normOf_smul, NNReal.coe_inv, NNReal.coe_natCast, inv_mul_eq_div]
+  have hX1 : norm2 ((k : ℝ≥0)⁻¹ • C.E.eval2 ((u : A.F), 1)).centerByFirstMoment = norm2 (C.E.eval2 (0, 1)).centerByFirstMoment / k := by
+    rw [Filtration2.centerByFirstMoment_smul, MetricCone.normOf_smul, centered_norm_generic_fiber_eq A C.E huOnCurve hOnCurve, NNReal.coe_inv, NNReal.coe_natCast,
       inv_mul_eq_div]
-  have hX : norm2 (C.E.eval2 (0, 1)).center2 / k ≤ R := by
+  have hX : norm2 (C.E.eval2 (0, 1)).centerByFirstMoment / k ≤ R := by
     rw [div_le_iff₀ kpos]
-    have h := MidpointSplitting.norm_truncation_le2 hm (Nat.cast_nonneg _) (grid_bounded_one_iff_integer_step.2 hIntegerStep)
+    have h := MidpointSplitting.norm_centerByFirstMoment_le_of_grid hm (Nat.cast_nonneg _) (grid_bounded_one_iff_integer_step.2 hIntegerStep)
     push_cast at h
     linarith
   have step := ArithmeticCore.E.WindowWeightTheory.isWindowWeight.FiltrationInterpolation.interp (A.bracket2 q) _ _ z' (m : ℝ≥0) _ _ hNormScale hX1 hzBound hb
@@ -112,10 +112,10 @@ theorem prime_power_distance_of_aux_bounds (defectBound : Inputs3.TotalZeroEvalD
   rw [e0, e1]
   refine step.trans ?_
   have m0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-  have hMainIneq : (m : ℝ) ^ 2 * (8 * (norm2 (C.E.eval2 (0, 1)).center2 / k) + 4) +
+  have hMainIneq : (m : ℝ) ^ 2 * (8 * (norm2 (C.E.eval2 (0, 1)).centerByFirstMoment / k) + 4) +
       2 * m * (2 * ((R : ℝ) + 1) * Inputs3.totalZeroEvalDefect A C.E q / k) ≤
       (m : ℝ) ^ 2 * (8 * R + 4) + 4 * m * (R + 1) * Inputs3.totalZeroEvalDefect A C.E q / k := by
-    have h1 : (m : ℝ) ^ 2 * (8 * (norm2 (C.E.eval2 (0, 1)).center2 / k) + 4) ≤ (m : ℝ) ^ 2 * (8 * R + 4) := by gcongr
+    have h1 : (m : ℝ) ^ 2 * (8 * (norm2 (C.E.eval2 (0, 1)).centerByFirstMoment / k) + 4) ≤ (m : ℝ) ^ 2 * (8 * R + 4) := by gcongr
     have h2 : 2 * (m : ℝ) * (2 * ((R : ℝ) + 1) * Inputs3.totalZeroEvalDefect A C.E q / k) =
         4 * m * (R + 1) * Inputs3.totalZeroEvalDefect A C.E q / k := by ring
     linarith

@@ -9,7 +9,7 @@ import P.NumberFields.A.AdmissibleValueContextInequalitiesPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
@@ -211,9 +211,9 @@ theorem map_stage_zero (hz : c T.o = 0) (s t : SignedDigitExpansion T.dep → �
 theorem map_stage_singleton_approx (hz : c T.o = 0) (s : CoordinateModels.InfiniteDepthScaling) (ϖ : T.ι) (g θ : ℝ) :
     mapStageCoordinates c (G.InfiniteDepthScaling.controlled_approx_of_same_point T.dep s (0 : E.LiftedConstraints.CoordinateFamily T) {ϖ} (g + θ)) =
       ⟨0, fun β => if G.SignedDigitExpansion.slot β ∈ ({ϖ} : Finset T.ι) then 1 else 0, 0,
-        G.o097893 T.dep {ϖ} * s.A - θ * s.N - g * s.N⟩ := by
+        G.coordinateCountOverSlots T.dep {ϖ} * s.A - θ * s.N - g * s.N⟩ := by
   change (⟨c T.o, fun β => if G.SignedDigitExpansion.slot β ∈ ({ϖ} : Finset T.ι) then 1 else 0, 0,
-      G.o097893 T.dep {ϖ} * s.A - (g + θ) * s.N⟩ : G.StageDatum T.dep (T.ι → K.C → ℤ)) = _
+      G.coordinateCountOverSlots T.dep {ϖ} * s.A - (g + θ) * s.N⟩ : G.StageDatum T.dep (T.ι → K.C → ℤ)) = _
   rw [hz]
   congr 1
   ring
@@ -231,7 +231,7 @@ theorem mapped_stage_within_bounds {m : ℕ} (hadm : ∀ v, a.IsAdmissibleExtens
 
 theorem mapped_expression_within_bounds {m : ℕ} (hadm : ∀ v, a.IsAdmissibleExtension (c v)) {x : LatticeExpression (E.LiftedConstraints.FieldInequalityAt T)}
     (hx : x.everyAtom (E.LiftedConstraints.FieldInequalityAt.withinBounds T m)) : (x.map (mapStageCoordinates c)).everyAtom a.withinBounds :=
-  LatticeExpression.everyAtom.compose_sum (q' := a.withinBounds) (g := fun b => LatticeExpression.atom (mapStageCoordinates c b))
+  LatticeExpression.everyAtom.substituteAtoms (q' := a.withinBounds) (g := fun b => LatticeExpression.atom (mapStageCoordinates c b))
     (fun _ hb => mapped_stage_within_bounds hadm hb) hx
 
 theorem mapped_stage_support_cases {m : ℕ} (hz : c T.o = 0) (hLogPowLe4 : ∀ v ∈ T.small, HasBoundedPrimePowerFactorization K a.q a.SubmodulesInCoordinateSpan (c v)) :
@@ -449,7 +449,7 @@ def core_slope_of_bounded_components (V : a.WeightedFiltrationData) (s : Coordin
     have hx0 : 0 ≤ f.g * s.N * K.sig := mul_nonneg hg0 hK.sig_pos.le
     obtain ⟨divisor, hdvd⟩ := rule_value_ne_zero_and_dvd hM hWitness hc hr (hS r hr).1 hf
     have h := hcon (c r.z) f.ϖ (y r.z f.ϖ) (rulePieceExponent s K f) (f.g * s.N)
-      (G.o097893 T.dep {f.ϖ} * s.A - r.θ * s.N)
+      (G.coordinateCountOverSlots T.dep {f.ϖ} * s.A - r.θ * s.N)
       (fun β => if G.SignedDigitExpansion.slot β ∈ ({f.ϖ} : Finset T.ι) then 1 else 0)
       (hc.adm r.z) hFCondition divisor hdvd (hShiftLift2 _ _ (rule_coordinate_dvd_modulus hWitness hr hf)).1 hLeQ (rule_piece_exponent_bounds s K f hx0).1
       (rule_piece_exponent_bounds s K f hx0).2 (fun β => by simp only [Finset.mem_singleton])

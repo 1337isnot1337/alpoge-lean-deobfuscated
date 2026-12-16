@@ -111,7 +111,7 @@ theorem homogeneous_product_equation_bound (f : GrowthBounds.negStep.K.IsTrivial
   have : levelPowerOperator (hcLe3 b) d 0 := ⟨h2⟩
   have : levelPowerOperator (hcLe3 b) j 0 := ⟨h3⟩
   have : levelPowerOperator (hcLe3 b) v 0 := ⟨le_trans (by omega) h1⟩
-  have : levelPowerOperator (hcLe3 b) (segmentProfile (Fintype.card κ) d) 4 := ⟨by rw [segmentProfile]; exact o097893 _ _ _⟩
+  have : levelPowerOperator (hcLe3 b) (segmentProfile (Fintype.card κ) d) 4 := ⟨by rw [segmentProfile]; exact le_affineLineGrading_of_le _ _ _⟩
   have hValDef : coeffBound2 (A 36 R) fun p : Unit × _ => Val v d c p.2 := by unfold Val; exact predicate_bound_at_level (hcLe3 b) 36
   obtain ⟨z, g⟩ := (f.fieldTag Siegel2.F.AlgNumbers ((Algebraic.countable ℚ ℂ).mono fun _ h => mem_algebraicClosure_iff.1 h).to_subtype).2
     (segmentProfile (Fintype.card κ) d + j * v + 2)
@@ -127,7 +127,7 @@ theorem homogeneous_product_equation_bound (f : GrowthBounds.negStep.K.IsTrivial
     omega
   obtain ⟨P, ⟨p1, p2⟩, p0⟩ : ∃ P ∈ {f ∈ vanishingIdeal ℂ {x | Val v d c x} | productCoeff (A 9 (A 36 R)) f}, P ≠ 0 := by
     by_contra! n
-    exact t0 (rename_injective _ i ((Ideal.span_eq_bot.2 n).le ((((defectIdeal Unit _ _ _ () ((hcLe3 b).exists_model_with_given_periods 36) (o097893 _ _ _) (o097893 _ _ _) hValDef).2 _
+    exact t0 (rename_injective _ i ((Ideal.span_eq_bot.2 n).le ((((defectIdeal Unit _ _ _ () ((hcLe3 b).exists_model_with_given_periods 36) (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _) hValDef).2 _
       (mem_insert _ _)).2 nofun).le fun x w => (eval_rename _ x T).trans ((congrArg (eval · T) (q x).symm).trans (t1 _ w)))
         |>.trans (map_zero _).symm))
   rw [show A 9 (A 36 R) = A 45 R from (Function.iterate_add_apply _ 9 36 R).symm] at p2

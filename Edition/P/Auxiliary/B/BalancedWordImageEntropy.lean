@@ -1,6 +1,6 @@
 /- Reading edition
-Combines factorial estimates and equal fiber counts to bound the difference between the
-logarithmic image size of balanced words and the corresponding entropy term.
+For nonempty A, m > 0, and |K| = m|A|, Stirling and equal fiber counts bound the log
+c-image size of balanced words within |A|(1 + log m) of |K| times the entropy of c.
 -/
 
 module
@@ -17,10 +17,10 @@ variable {K A B : Type*} [Fintype K] [DecidableEq K] [Fintype A] [DecidableEq A]
 
 instance : DecidablePred (IsBalanced k : (K → A) → Prop) := fun _ => Fintype.decidableForallFintype
 
-def cmFieldPropertiesProof (K A : Type*) [Fintype K] [DecidableEq K] [Fintype A] [DecidableEq A] (k : ℕ) : Finset (K → A) :=
+def balancedWords (K A : Type*) [Fintype K] [DecidableEq K] [Fintype A] [DecidableEq A] (k : ℕ) : Finset (K → A) :=
   {ω | IsBalanced k ω}
 
-theorem mem_balanced_words {ω : K → A} : ω ∈ cmFieldPropertiesProof K A k ↔ IsBalanced k ω := by simp [cmFieldPropertiesProof]
+theorem mem_balanced_words {ω : K → A} : ω ∈ balancedWords K A k ↔ IsBalanced k ω := by simp [balancedWords]
 
 theorem log_factorial_le (hm : m ≠ 0) : Real.log m ! ≤ m * Real.log m - m + (1 + Real.log m) := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm
@@ -41,7 +41,7 @@ theorem mul_log_sub_le_log_factorial (hk : k ≠ 0) : k * Real.log k - k ≤ Rea
   linarith
 
 theorem factorial_le_mul_card_balanced_words (hk : Fintype.card K = m * Fintype.card A) :
-    (Fintype.card K)! ≤ m ! ^ Fintype.card A * #(cmFieldPropertiesProof K A (Fintype.card K)) := by
+    (Fintype.card K)! ≤ m ! ^ Fintype.card A * #(balancedWords K A (Fintype.card K)) := by
   obtain ⟨ω, hω⟩ := exists_balanced_word hk
   have hstab : #{g : Equiv.Perm K | ω ∘ g = ω} = m ! ^ Fintype.card A := by
     rw [← Fintype.card_subtype, DomMulAct.stabilizer_card, ← card_univ, ← prod_const]
@@ -49,8 +49,8 @@ theorem factorial_le_mul_card_balanced_words (hk : Fintype.card K = m * Fintype.
     rw [Fintype.card_subtype, Nat.eq_of_mul_eq_mul_right (Fintype.card_pos_iff.2 ⟨a⟩) ((hω a).trans hk)]
   rw [← Fintype.card_perm, ← card_univ]
   refine card_le_mul_card_image_of_maps_to (f := fun g : Equiv.Perm K => ω ∘ g)
-    (fun g _ => mem_balanced_words.2 (hω.permute_positions g)) _ fun ω' hEq15 => ?_
-  obtain ⟨σ, hσ⟩ := hω.exists_perm_positions (mem_balanced_words.1 hEq15)
+    (fun g _ => mem_balanced_words.2 (hω.permute_positions g)) _ fun ω' hMemBalanced => ?_
+  obtain ⟨σ, hσ⟩ := hω.exists_perm_positions (mem_balanced_words.1 hMemBalanced)
   rw [← hstab]
   refine (card_equiv (Equiv.mulRight σ⁻¹) fun g => ?_).le
   simp only [mem_filter, mem_univ, true_and, Equiv.coe_mulRight, funext_iff, Function.comp_apply, ← hσ]
@@ -58,10 +58,10 @@ theorem factorial_le_mul_card_balanced_words (hk : Fintype.card K = m * Fintype.
 
 theorem le_log_card_balanced_words [Nonempty A] (hm : m ≠ 0) (hk : Fintype.card K = m * Fintype.card A) :
     Fintype.card K * Real.log (Fintype.card A) - Fintype.card A * (1 + Real.log m) ≤
-      Real.log #(cmFieldPropertiesProof K A (Fintype.card K)) := by
+      Real.log #(balancedWords K A (Fintype.card K)) := by
   have hA : Fintype.card A ≠ 0 := Fintype.card_ne_zero
   obtain ⟨ω, hω⟩ := exists_balanced_word hk
-  have hW : (0 : ℝ) < #(cmFieldPropertiesProof K A (Fintype.card K)) := Nat.cast_pos.2 (card_pos.2 ⟨ω, mem_balanced_words.2 hω⟩)
+  have hW : (0 : ℝ) < #(balancedWords K A (Fintype.card K)) := Nat.cast_pos.2 (card_pos.2 ⟨ω, mem_balanced_words.2 hω⟩)
   have h₁ := Real.log_le_log (by positivity) (Nat.cast_le (α := ℝ).2 (factorial_le_mul_card_balanced_words hk))
   rw [Nat.cast_mul, Real.log_mul (by positivity) hW.ne', Nat.cast_pow, Real.log_pow] at h₁
   have h₂ := mul_log_sub_le_log_factorial (k := Fintype.card K) (hk ▸ mul_ne_zero hm hA)
@@ -88,19 +88,19 @@ theorem card_comp_fiber_of_balanced (c : A → B) {ω ω' : K → A} (h : IsBala
   simp only [hσ]
 
 theorem card_balanced_words_le_prod_mul_image (c : A → B) {ω : K → A} (h : IsBalanced k ω) :
-    #(cmFieldPropertiesProof K A k) ≤ (∏ i, #{b | c b = c (ω i)}) * #((cmFieldPropertiesProof K A k).image (c ∘ ·)) := by
+    #(balancedWords K A k) ≤ (∏ i, #{b | c b = c (ω i)}) * #((balancedWords K A k).image (c ∘ ·)) := by
   refine card_le_mul_card_image _ _ fun z hz => ?_
-  obtain ⟨ω', hEq15, rfl⟩ := mem_image.1 hz
-  rw [← card_comp_fiber_of_balanced c h (mem_balanced_words.1 hEq15)]
+  obtain ⟨ω', hMemBalanced, rfl⟩ := mem_image.1 hz
+  rw [← card_comp_fiber_of_balanced c h (mem_balanced_words.1 hMemBalanced)]
   exact card_le_card (filter_subset_filter _ (subset_univ _))
 
 theorem mul_card_image_le_card_pow (c : A → B) {ω : K → A} (h : IsBalanced k ω) :
-    (∏ i, #{b | c b = c (ω i)}) * #((cmFieldPropertiesProof K A k).image (c ∘ ·)) ≤ Fintype.card A ^ Fintype.card K := by
+    (∏ i, #{b | c b = c (ω i)}) * #((balancedWords K A k).image (c ∘ ·)) ≤ Fintype.card A ^ Fintype.card K := by
   rw [← Fintype.card_fun, ← card_univ, card_eq_sum_card_image (fun η : K → A => c ∘ η) univ, mul_comm,
     ← smul_eq_mul, ← sum_const]
   refine le_trans (sum_le_sum fun z hz => ?_) (sum_le_sum_of_subset (image_subset_image (subset_univ _)))
-  obtain ⟨ω', hEq15, rfl⟩ := mem_image.1 hz
-  exact (card_comp_fiber_of_balanced c h (mem_balanced_words.1 hEq15)).ge
+  obtain ⟨ω', hMemBalanced, rfl⟩ := mem_image.1 hz
+  exact (card_comp_fiber_of_balanced c h (mem_balanced_words.1 hMemBalanced)).ge
 
 omit [DecidableEq K] in
 theorem log_prod_fiber_card_eq [Nonempty A] (c : A → B) {ω : K → A} (h : IsBalanced k ω) :
@@ -118,11 +118,11 @@ theorem log_prod_fiber_card_eq [Nonempty A] (c : A → B) {ω : K → A} (h : Is
   ring
 
 theorem abs_log_card_image_sub_entropy_le [Nonempty A] (hm : m ≠ 0) (hk : Fintype.card K = m * Fintype.card A) (c : A → B) :
-    |Real.log #((cmFieldPropertiesProof K A (Fintype.card K)).image (c ∘ ·)) -
+    |Real.log #((balancedWords K A (Fintype.card K)).image (c ∘ ·)) -
       Fintype.card K * 𝔼 a, -Real.log (dens {b | c b = c a} : ℝ)| ≤ Fintype.card A * (1 + Real.log m) := by
   obtain ⟨ω, hω⟩ := exists_balanced_word hk
-  have hW : (cmFieldPropertiesProof K A (Fintype.card K)).Nonempty := ⟨ω, mem_balanced_words.2 hω⟩
-  have hS : (0 : ℝ) < #((cmFieldPropertiesProof K A (Fintype.card K)).image (c ∘ ·)) := Nat.cast_pos.2 (card_pos.2 (hW.image _))
+  have hW : (balancedWords K A (Fintype.card K)).Nonempty := ⟨ω, mem_balanced_words.2 hω⟩
+  have hS : (0 : ℝ) < #((balancedWords K A (Fintype.card K)).image (c ∘ ·)) := Nat.cast_pos.2 (card_pos.2 (hW.image _))
   have hF : (0 : ℝ) < (∏ i, #{b | c b = c (ω i)} : ℕ) :=
     Nat.cast_pos.2 (prod_pos fun i _ => card_pos.2 ⟨ω i, by simp⟩)
   have h₁ := Real.log_le_log (Nat.cast_pos.2 (card_pos.2 hW)) (Nat.cast_le (α := ℝ).2 (card_balanced_words_le_prod_mul_image c hω))

@@ -1,6 +1,6 @@
 /- Reading edition
-Iterates the map z ↦ 4z/(1+z)² to bound all infinite places simultaneously while
-preserving a lower bound for height minus logarithmic radical.
+By pigeonhole on d+1 iterates of 4z/(1+z)², bounds infinite places by exp(3d+1),
+turning radical ≤ (1-δ)ht (ht ≥ 5, 0 ≤ δ ≤ 1) into δht/2^(d+2) - (7d+5) ≤ ht - radical.
 -/
 
 import P.ExplicitBounds.Q.QuadraticTransformHeightComparison
@@ -147,7 +147,7 @@ private theorem rescaled_height_gap_bound {d k : ℕ} (hk : k ≤ d) {δ h n H N
   nlinarith [mul_nonneg hDeltaNonneg (by linarith : 0 ≤ h)]
 
 theorem exists_archimedean_normalization {F : Type} [Field F] [NumberField F] (x : F) (δ : ℝ)
-    (hDeltaNonneg : 0 ≤ δ) (hDeltaLeOne : δ ≤ 1) (hHeightBound26 : StatementData.logarithmicRadical2 x ≤ (1 - δ) * StatementData.ht x)
+    (hDeltaNonneg : 0 ≤ δ) (hDeltaLeOne : δ ≤ 1) (hRadicalLe : StatementData.logarithmicRadical2 x ≤ (1 - δ) * StatementData.ht x)
     (hx : 5 ≤ StatementData.ht x) :
     ∃ X : F, X ≠ 0 ∧ X ≠ 1 ∧ (∀ w : InfinitePlace F, w X ≤ Real.exp (3 * finrank ℚ F + 1)) ∧
       StatementData.ht x ≤ StatementData.ht X ∧
@@ -157,6 +157,6 @@ theorem exists_archimedean_normalization {F : Type} [Field F] [NumberField F] (x
   obtain ⟨hle, hHeightBound27, hGapLe⟩ := iterate_height_radical_bounds x hx k
   obtain ⟨h0, h1, -⟩ := ne_zero_one_neg_one_of_height (hx.trans hle)
   exact ⟨quadraticTransform^[k] x, h0, h1, fun w => (hw w).trans (two_mul_pow_le_exp _), hle,
-    rescaled_height_gap_bound hk hDeltaNonneg hx hHeightBound26 hHeightBound27 hGapLe⟩
+    rescaled_height_gap_bound hk hDeltaNonneg hx hRadicalLe hHeightBound27 hGapLe⟩
 
 end ArithBounds.NumberFieldReduction2

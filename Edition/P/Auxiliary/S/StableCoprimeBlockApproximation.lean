@@ -15,7 +15,7 @@ import P.Auxiliary.U.UniformResiduesToStabilizers
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.Approximation13
+namespace AuxiliaryTheory.GrowthScaleModels.Approximation13
 open ExpBounds
 variable {R : GrowthScale} {σ : Type} [Fintype σ]
 
@@ -92,4 +92,4 @@ theorem exists_coprime_block_fixed_points {a' b c : ℕ → ℕ} (W : HeightEsti
       fun P hP => (pr β i P hP).prime.squarefree,
     ⟨H, hH, fun β g hg => hCoeffBound15 β g (Set.ext_iff.1 (hK β) g |>.2 hg)⟩, hd⟩
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.Approximation13
+end AuxiliaryTheory.GrowthScaleModels.Approximation13

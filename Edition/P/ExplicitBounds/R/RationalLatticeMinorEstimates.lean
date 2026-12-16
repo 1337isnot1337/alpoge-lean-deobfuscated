@@ -199,28 +199,28 @@ theorem rational_lattice_minor_estimate : RationalLatticeMinorEstimate := by
       apply hx0
       rw [hSumExpansion]
       exact Finset.sum_eq_zero fun I _ => by rw [not_not.1 (hNonzero (Finset.mem_univ I)), mul_zero]
-    choose primeIndex hFilterMem hFilter2 using fun q : Nat.Primes => S.exists_max_image
+    choose map_u_eq_swapped_level hFilterMem hFilter2 using fun q : Nat.Primes => S.exists_max_image
         (fun I => padicNorm (q : ℕ) (selectedColumnDet ν I)) hS
-    have hNeZero5 : ∀ q, selectedColumnDet ν (primeIndex q) ≠ 0 := fun q => (Finset.mem_filter.1 (hFilterMem q)).2
+    have hNeZero5 : ∀ q, selectedColumnDet ν (map_u_eq_swapped_level q) ≠ 0 := fun q => (Finset.mem_filter.1 (hFilterMem q)).2
     have hPrimeLogLe : ∀ q : Nat.Primes,
         Real.log (RationalHeights.ratPlaceAbs (some q) x) ≤ Real.log (RationalHeights.ratPlaceAbs (some q) (selectedColumnDet ν
-            (primeIndex q))) := by
+            (map_u_eq_swapped_level q))) := by
       intro q
       have := Fact.mk q.2
       rw [abs_value_some_eq_padic_norm, abs_value_some_eq_padic_norm]
-      have hle : padicNorm (q : ℕ) x ≤ padicNorm (q : ℕ) (selectedColumnDet ν (primeIndex q)) := by
+      have hle : padicNorm (q : ℕ) x ≤ padicNorm (q : ℕ) (selectedColumnDet ν (map_u_eq_swapped_level q)) := by
         rw [hSumExpansion]
         refine padicNorm.sum_le' (fun I _ => ?_) (padicNorm.nonneg _)
         rw [padicNorm.mul]
         have ha : padicNorm (q : ℕ) (∏ k, (P k (I k) : ℚ)) ≤ 1 := by
           rw [← Int.cast_prod]
           exact padicNorm.of_int _
-        have hb' : padicNorm (q : ℕ) (selectedColumnDet ν I) ≤ padicNorm (q : ℕ) (selectedColumnDet ν (primeIndex q)) := by
+        have hb' : padicNorm (q : ℕ) (selectedColumnDet ν I) ≤ padicNorm (q : ℕ) (selectedColumnDet ν (map_u_eq_swapped_level q)) := by
           by_cases hI : selectedColumnDet ν I = 0
           · rw [hI, padicNorm.zero]
             exact padicNorm.nonneg _
           · exact hFilter2 q I (Finset.mem_filter.2 ⟨Finset.mem_univ _, hI⟩)
-        calc _ ≤ 1 * padicNorm (q : ℕ) (selectedColumnDet ν (primeIndex q)) :=
+        calc _ ≤ 1 * padicNorm (q : ℕ) (selectedColumnDet ν (map_u_eq_swapped_level q)) :=
               mul_le_mul ha hb' (padicNorm.nonneg _) zero_le_one
           _ = _ := one_mul _
       have hpos : 0 < padicNorm (q : ℕ) x :=
@@ -228,14 +228,14 @@ theorem rational_lattice_minor_estimate : RationalLatticeMinorEstimate := by
             (padicNorm.zero_of_padicNorm_eq_zero h.symm)
       exact Real.log_le_log (by exact_mod_cast hpos) (by exact_mod_cast hle)
     have hPrimeLogSupport : (Function.support fun q : Nat.Primes => Real.log
-        (RationalHeights.ratPlaceAbs (some q) (selectedColumnDet ν (primeIndex q)))).Finite := by
+        (RationalHeights.ratPlaceAbs (some q) (selectedColumnDet ν (map_u_eq_swapped_level q)))).Finite := by
       refine (S.finite_toSet.biUnion fun I hI
           => (finite_support_and_product_formula (Finset.mem_filter.1 hI).2).1).subset ?_
       intro q hq
-      exact Set.mem_iUnion₂.2 ⟨primeIndex q, hFilterMem q, hq⟩
-    calc _ ≤ ∑ᶠ q : Nat.Primes, Real.log (RationalHeights.ratPlaceAbs (some q) (selectedColumnDet ν (primeIndex q))) :=
+      exact Set.mem_iUnion₂.2 ⟨map_u_eq_swapped_level q, hFilterMem q, hq⟩
+    calc _ ≤ ∑ᶠ q : Nat.Primes, Real.log (RationalHeights.ratPlaceAbs (some q) (selectedColumnDet ν (map_u_eq_swapped_level q))) :=
           finsum_le_finsum (finite_support_and_product_formula hx0).1 hPrimeLogSupport hPrimeLogLe
-      _ ≤ V := h2 primeIndex hNeZero5
+      _ ≤ V := h2 map_u_eq_swapped_level hNeZero5
   · intro y y' hIndexEq φ
     have hq := (Finite.equivFin Q).injective hIndexEq
     rw [QuotientAddGroup.eq, AddSubgroup.mem_addSubgroupOf] at hq

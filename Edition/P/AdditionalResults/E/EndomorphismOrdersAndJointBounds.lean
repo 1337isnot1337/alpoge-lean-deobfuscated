@@ -54,7 +54,7 @@ theorem order_bound_mono {X Y : ℕ} {O : Subring (Matrix ι ι ℤ)} (h : Order
 theorem factorial_succ_le_first_bound {R n : ℕ} (hR : GrowthBounds.ContainsSpecialLinear2 R) (hn : n ≤ R) : (n + 1).factorial ≤ GrowthBounds.E 1 R :=
   GrowthBounds.cross_layer_cons_zero hR ((GrowthBounds.Le.factorial3 (GrowthBounds.Le.add (GrowthBounds.Le.pairSub (j := 0) hn) GrowthBounds.Le.discriminant_estimates_le_bound)).mono)
 
-theorem endomorphism_orders_of_inputs (h1 : CyclicIsogenyBounds) (h2 : AlgebraicExtensionZeroBound) (h3 : AdaptedPolynomialBasis) (h4 : ReducedFormGeneratorBound) (h5 : OrderDiscriminantBound) (hNumerical2 : NumericalBounds) : EigenDecomposition := by
+theorem endomorphism_orders_of_inputs (h1 : CyclicIsogenyBounds) (h2 : IntegralAdjointsAndTraceNondegeneracy) (h3 : AdaptedPolynomialBasis) (h4 : ReducedFormGeneratorBound) (h5 : OrderDiscriminantBound) (hNumerical2 : NumericalBounds) : EigenDecomposition := by
   intro Γ ι _ _ _ L R X χ Δ hR hn hLattice hInvariant
   obtain ⟨γ, L₁, E, w, hγ, hγ', hinv, hw⟩ := h3 Γ ι L χ hLattice
   have hiso : IsometricMatch L₁ L := ⟨rfl, γ.1, hγ, 1, one_pos, γ⁻¹.1, by rw [one_smul]; exact γ.inv_mul⟩
@@ -81,5 +81,5 @@ theorem endomorphism_orders_of_inputs (h1 : CyclicIsogenyBounds) (h2 : Algebraic
 
 end TorsionPoints2.P.EndomorphismOrders
 
-theorem TorsionPoints2.P.ord2 (h1 : TorsionPoints2.CyclicIsogenyBounds) (h2 : TorsionPoints2.AlgebraicExtensionZeroBound) (h3 : TorsionPoints2.AdaptedPolynomialBasis) (h4 : TorsionPoints2.ReducedFormGeneratorBound) (h5 : TorsionPoints2.OrderDiscriminantBound) (hNumerical2 : TorsionPoints2.NumericalBounds) : TorsionPoints2.EigenDecomposition :=
+theorem TorsionPoints2.P.ord2 (h1 : TorsionPoints2.CyclicIsogenyBounds) (h2 : TorsionPoints2.IntegralAdjointsAndTraceNondegeneracy) (h3 : TorsionPoints2.AdaptedPolynomialBasis) (h4 : TorsionPoints2.ReducedFormGeneratorBound) (h5 : TorsionPoints2.OrderDiscriminantBound) (hNumerical2 : TorsionPoints2.NumericalBounds) : TorsionPoints2.EigenDecomposition :=
   TorsionPoints2.P.EndomorphismOrders.endomorphism_orders_of_inputs h1 h2 h3 h4 h5 hNumerical2

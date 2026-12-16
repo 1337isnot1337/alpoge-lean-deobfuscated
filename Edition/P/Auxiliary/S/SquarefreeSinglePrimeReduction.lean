@@ -13,7 +13,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 namespace FinitePlace2
 
 theorem mem_primeSupport_iff {m : ℕ} {ℓ : Nat.Primes} : ℓ ∈ supportFunction m ↔ (ℓ : ℕ) ∈ m.primeFactors :=
@@ -123,4 +123,4 @@ theorem exists_prime_dist_ge {u : ℕ → ℕ} (h : (Place2.fin u).withinBounds 
   exact (pow_le_pow_iff_left₀ dist_nonneg dist_nonneg two_ne_zero).1 hle
 
 end FinitePlace2
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

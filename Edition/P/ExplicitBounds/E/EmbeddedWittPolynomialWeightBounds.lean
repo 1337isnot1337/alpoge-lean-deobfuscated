@@ -1,6 +1,6 @@
 /- Reading edition
-Combines weight preservation under the base embedding with degree estimates for Frobenius
-lifts and monomials evaluated on polynomial Witt families.
+Proves EmbeddedWeightBounds for 0 < n by lifting weightAtMost bounds for
+wittFrobeniusSubstitution and monomials in polynomial Witt families along embedBase.
 -/
 
 import P.ExplicitBounds.P.PrimeDefectBoundStatements
@@ -51,7 +51,7 @@ private theorem eval_relation_monomial_weight_le [Finite ι] [Finite κ] (ρ : �
       m + 1) (PrimeCoordinates.PrimeFieldClosure p) (m + 1) Finset.univ)
       (k : ℤ) m (aeval (wittVariables p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p)) (ρ c)) := by
     simpa using FiltrationTransfer.hasWittDegreeBound_aeval (SevenSlotEmbedding.filtration_mono (p := p)) zero_le_one hu (hρ c)
-  refine SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) hz (mem_weightAtMost_iff.2 fun a ha => ?_)
+  refine SevenSlotEmbedding.ev_mem_weightAtMost (fun _ => le_rfl) hz (mem_weightAtMost_iff.2 fun a ha => ?_)
   rw [Finset.mem_singleton.1 (support_monomial_subset ha)]
 
 theorem embedded_weight_bounds : EmbeddedWeightBounds := by

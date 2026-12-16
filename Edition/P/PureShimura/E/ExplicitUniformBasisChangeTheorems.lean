@@ -119,7 +119,7 @@ theorem graded_family_exists_explicit (cn : ProjectiveThetaImageInvariance) (mu 
           (τ i (queryKey γ * l * queryKey γ⁻¹) (act2 γ y)) φ) ∧ separatedImageBound W i (α i l * ι) l (τ i l) (X + B) c) →
       ∀ β : ℝ, ((X + M + k + B + T + 2 : ℕ) : ℝ) ^ e ≤ β → ∃ F, StructuralData D (reindexRat ι y₀) t η (D.level2 M) B T (w * k) β F := by
   choose π _ hPos54 index_branch_basis_change_explicit using fun i => (index_branch_basis_change_explicit W hStepBound19 adic_lift_theorem uniform_bound_assembly C n i).ex
-  obtain ⟨M₀, m0, h⟩ := PureShimuraBounds2.WeightedTensor.FrobeniusData.conj2 (PureShimuraBounds2.WeightedTensor.FrobeniusData.conj2 (mu g) (weight_basis_assembly g)) (PureShimuraBounds2.WeightedTensor.FrobeniusData.conj2 (hFinMod g) (inr g))
+  obtain ⟨M₀, m0, h⟩ := PureShimuraBounds2.WeightedTensor.BoundedEventuallyOnPositiveMultiples.conj2 (PureShimuraBounds2.WeightedTensor.BoundedEventuallyOnPositiveMultiples.conj2 (mu g) (weight_basis_assembly g)) (PureShimuraBounds2.WeightedTensor.BoundedEventuallyOnPositiveMultiples.conj2 (hFinMod g) (inr g))
   obtain ⟨⟨⟨⟨b₁, b1, hPosB⟩, -⟩, weight_basis_assembly⟩, hFinMod, inr⟩ := h M₀ m0 dvd_rfl
   obtain ⟨p₀, b₀, p0, exists_injective_family_of_distinct_fibers, canonical_height_bound_proof⟩ := canonical_height_bound_proof n g q
   obtain ⟨N, hPos13, weight_basis_from_core_statements⟩ := weight_basis_from_core_statements n g

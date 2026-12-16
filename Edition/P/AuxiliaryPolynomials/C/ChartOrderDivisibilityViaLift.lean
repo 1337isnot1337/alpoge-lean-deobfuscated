@@ -1,7 +1,7 @@
 /- Reading edition
-Builds a monomial lifting homomorphism into three Witt variables, tracks weight
-filtrations under it and truncated Teichmüller identities, and deduces that the chart
-order bound gives divisibility by a power of the parameter.
+Builds the Witt monomial endomorphism liftHom and proves liftHom_comp_eval for e * f
+≡ 1 (mod p^m). Tracking paramWeight under chartSubst proves supportToDivisibility,
+yielding X (parameterCoord m) ^ g divisibility from chartOrderBound when ¬ p ∣ e.
 -/
 
 import P.AuxiliaryPolynomials.W.WittEvaluationWeightFiltration
@@ -44,7 +44,7 @@ theorem weight_lift (l : Fin 3) (a : WittMultiIndex (constantDepth 3 (m + 1))) :
     Finsupp.weight (liftWeight p m l) (lift p m a) = Finsupp.weight (liftWeight p m l) a := by
   simp [lift_apply, Finsupp.weight_single, liftWeight_parameterCoord, liftWeight_auxCoord]
 
-theorem lift_injective2 : Function.Injective (lift p m) := by
+theorem lift_multiIndex_injective : Function.Injective (lift p m) := by
   refine Function.LeftInverse.injective (g := fun b => b -
     Finsupp.single (auxCoord m) (Finsupp.weight (liftWeight p m 2) b) -
       Finsupp.single (parameterCoord m) (Finsupp.weight (liftWeight p m 1) b)) ?_
@@ -66,7 +66,7 @@ theorem coeff_liftHom_lift (F : CoordPolynomial K (constantDepth 3 (m + 1))) (a 
   induction F using MvPolynomial.induction_on' with
   | monomial b r =>
     rw [liftHom_monomial, coeff_monomial, coeff_monomial]
-    simp only [(lift_injective2 p m).eq_iff]
+    simp only [(lift_multiIndex_injective p m).eq_iff]
   | add F G hF hG => simp [hF, hG]
 
 theorem liftHom_X (v : CoordIndex (constantDepth 3 (m + 1))) : liftHom p m K (X v) =
@@ -74,7 +74,7 @@ theorem liftHom_X (v : CoordIndex (constantDepth 3 (m + 1))) : liftHom p m K (X 
   rw [X, liftHom_monomial, lift_apply, Finsupp.weight_single, Finsupp.weight_single]
   simp only [smul_eq_mul, one_mul, X_pow_eq_monomial, monomial_mul_monomial, mul_one]
 
-theorem witt_variable_coeff_of_lt {ι : Type} (dep : ι → ℕ) (l : ι) (j : ℕ) :
+theorem witt_variable_coeff {ι : Type} (dep : ι → ℕ) (l : ι) (j : ℕ) :
     (wittVariables p dep K l).coeff j =
       (if h : j < dep l then X (σ := CoordIndex dep) ⟨(l, j), h⟩ else 0 : CoordPolynomial K dep) := rfl
 
@@ -97,9 +97,9 @@ def paramWeight : CoordIndex (constantDepth 3 (m + 1)) → ℤ := fun v =>
 theorem paramWeight_apply (v : CoordIndex (constantDepth 3 (m + 1))) :
     paramWeight p m v =
       if v.1.1 = 1 then (if v.1.2 = 0 then -1 else (p : ℤ) ^ v.1.2) else 0 := by
-  have hWitness : v = parameterCoord m ↔ v.1.1 = 1 ∧ v.1.2 = 0 :=
+  have hParamCoordIff : v = parameterCoord m ↔ v.1.1 = 1 ∧ v.1.2 = 0 :=
     ⟨fun h => by subst h; exact ⟨rfl, rfl⟩, fun h => Subtype.ext (Prod.ext h.1 h.2)⟩
-  simp only [paramWeight, liftWeight, hWitness]
+  simp only [paramWeight, liftWeight, hParamCoordIff]
   split_ifs <;> simp_all
 
 theorem weight_paramWeight_lift (a : WittMultiIndex (constantDepth 3 (m + 1))) :
@@ -116,9 +116,9 @@ def chartWeight (e : ℕ) : CoordIndex (constantDepth 2 (m + 1)) → ℤ := fun 
 theorem chartWeight_apply (e : ℕ) (v : CoordIndex (constantDepth 2 (m + 1))) :
     chartWeight p m e v =
       if v.1.1 = 0 then (if v.1.2 = 0 then -(e : ℤ) else (p : ℤ) ^ v.1.2) else 0 := by
-  have hWitness : v = leadCoord m ↔ v.1.1 = 0 ∧ v.1.2 = 0 :=
+  have hLeadCoordIff : v = leadCoord m ↔ v.1.1 = 0 ∧ v.1.2 = 0 :=
     ⟨fun h => by subst h; exact ⟨rfl, rfl⟩, fun h => Subtype.ext (Prod.ext h.1 h.2)⟩
-  simp only [chartWeight, hWitness]
+  simp only [chartWeight, hLeadCoordIff]
   split_ifs <;> simp_all
 
 theorem weight_chartWeight (e : ℕ) (a : WittMultiIndex (constantDepth 2 (m + 1))) :
@@ -133,7 +133,7 @@ section Locus
 variable (p m : ℕ) [Fact p.Prime] (K : Type) [Field K]
 
 private theorem map_liftHom_wittVar (l : Fin 3) (v : CoordIndex (constantDepth 3 (m + 1)))
-    (hWitness : v = ⟨(l, 0), Nat.succ_pos m⟩)
+    (hvBaseCoord : v = ⟨(l, 0), Nat.succ_pos m⟩)
     (hX : ∀ j (hj : j < m + 1), liftHom p m K (X (AdditionPullback.mkCoord l j hj)) =
       X v ^ (if j = 0 then 0 else p ^ j) * X (AdditionPullback.mkCoord l j hj)) :
     WittVector.map (liftHom p m K : CoordPolynomial K (constantDepth 3 (m + 1)) →+* CoordPolynomial K (constantDepth 3 (m + 1)))
@@ -141,12 +141,12 @@ private theorem map_liftHom_wittVar (l : Fin 3) (v : CoordIndex (constantDepth 3
       WittVector.teichmuller p (X v) * WittAuxiliary.oneUnitWitt p (wittVariables p (constantDepth 3 (m + 1)) K l).coeff := by
   refine WittVector.ext fun j => ?_
   rw [WittVector.map_coeff, WittAuxiliary.teichmuller_mul_coeff2]
-  simp only [witt_variable_coeff_of_lt, WittAuxiliary.oneUnitWitt, WittVector.coeff_mk]
+  simp only [witt_variable_coeff, WittAuxiliary.oneUnitWitt, WittVector.coeff_mk]
   by_cases h : j < m + 1
   · simp only [h, dite_true, RingHom.coe_coe]
     refine (hX j h).trans ?_
     rcases Nat.eq_zero_or_pos j with rfl | hj
-    · subst hWitness
+    · subst hvBaseCoord
       simp [AdditionPullback.mkCoord]
     · simp [AdditionPullback.mkCoord, hj.ne']
   · simp [h, show j ≠ 0 by omega]
@@ -188,7 +188,7 @@ theorem truncate_chartSubst_eq (e f : ℕ) :
   refine AdditionPullback.truncate_eq_iff_coeff.2 fun i hi => ?_
   rcases Nat.eq_zero_or_pos i with rfl | hiBound3
   · simp [WittAuxiliary.oneUnitWitt, unitProduct_coeff_zero]
-  · simp only [WittAuxiliary.oneUnitWitt, WittVector.coeff_mk, hiBound3.ne', ite_false, witt_variable_coeff_of_lt, hi, dite_true]
+  · simp only [WittAuxiliary.oneUnitWitt, WittVector.coeff_mk, hiBound3.ne', ite_false, witt_variable_coeff, hi, dite_true]
     refine (aeval_X _ _).trans ?_
     simp [chartSubst, hiBound3.ne']
 
@@ -222,17 +222,17 @@ private theorem algHom_coeff_eq_map {R S : Type} [CommRing R] [CommRing S] [Alge
 
 theorem liftHom_comp_eval [CharP K p] (e f : ℕ) (hef : e * f % p ^ m = 1 % p ^ m) :
     (liftHom p m K).comp (ev K _ (wittSubstFamily p K m e)) =
-      (aeval (chartSubst p m K e f)).comp (chart2 p K m e) := by
+      (aeval (chartSubst p m K e f)).comp (firstSlotUnitPowerChart p K m e) := by
   apply MvPolynomial.algHom_ext
   intro v
-  simp only [AlgHom.comp_apply, ev, chart2, wittSubstFamily, aeval_X]
+  simp only [AlgHom.comp_apply, ev, firstSlotUnitPowerChart, wittSubstFamily, aeval_X]
   obtain ⟨⟨l, j⟩, hj⟩ := v
   have hjm : j < m + 1 := hj
   fin_cases l
   · simp only [Fin.zero_eta, Matrix.cons_val_zero]
     have hAevalCoeff : aeval (chartSubst p m K e f) ((wittVariables p (constantDepth 2 (m + 1)) K 0).coeff 0) =
         X (parameterCoord m) ^ e * X (auxCoord m) := by
-      simp only [witt_variable_coeff_of_lt, show 0 < constantDepth 2 (m + 1) 0 from Nat.succ_pos m, dite_true]
+      simp only [witt_variable_coeff, show 0 < constantDepth 2 (m + 1) 0 from Nat.succ_pos m, dite_true]
       refine (aeval_X _ _).trans ?_
       simp [chartSubst]
     rw [algHom_coeff_eq_map, algHom_coeff_eq_map, map_mul, map_pow, map_liftHom_wittVar_one, map_liftHom_wittVar_two, map_mul, map_pow,
@@ -240,7 +240,7 @@ theorem liftHom_comp_eval [CharP K p] (e f : ℕ) (hef : e * f % p ^ m = 1 % p ^
     refine AdditionPullback.truncate_eq_iff_coeff.1 ?_ j hjm
     rw [truncate_teichmuller_pow_mul p m K e f hef]
     simp only [RingHom.coe_coe, hAevalCoeff, map_mul, map_pow, truncate_chartSubst_eq]
-  · simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero, witt_variable_coeff_of_lt,
+  · simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero, witt_variable_coeff,
       show j < constantDepth 3 (m + 1) 0 from hjm, dite_true]
     refine (liftHom_X p m K _).trans (Eq.trans ?_ (aeval_X _ _).symm)
     simp [liftWeight, chartSubst]
@@ -279,7 +279,7 @@ theorem chartSubst_mem_filtration (e f : ℕ) (v : CoordIndex (constantDepth 2 (
     · simp [chartSubst, h0]
 
 theorem chart_eval_mem_filtration (e f g : ℕ) (Q : CoordPolynomial K (constantDepth 2 (m + 1))) (hQ : chartOrderBound p K m e g Q) :
-    aeval (chartSubst p m K e f) (chart2 p K m e Q) ∈
+    aeval (chartSubst p m K e f) (firstSlotUnitPowerChart p K m e Q) ∈
       (WittAuxiliary.weightFiltration2 K (paramWeight p m)).F (-(g : ℤ)) := by
   refine WittAuxiliary.Filtration2.aeval_mem_of_weight_le _ (WittAuxiliary.weightFiltration_monotone _) (fun c =>
       ?_) (chartWeight p m e) _ _ _
@@ -307,7 +307,7 @@ theorem supportToDivisibility : chartOrderDivisibility := by
     simp only [AlgHom.comp_apply] at h
     rw [h]
     exact chart_eval_mem_filtration p m K e f g Q hQ
-  refine SevenSlotEmbedding.exists_X_pow_mul_of_support_le fun a ha => ?_
+  refine SevenSlotEmbedding.X_pow_dvd_of_le_support fun a ha => ?_
   have hlift : lift p m a ∈ (liftHom p m K F).support := by
     rwa [mem_support_iff, coeff_liftHom_lift, ← mem_support_iff]
   have hWeightMem := WittAuxiliary.mem_weightFiltration_iff.1 hmem _ hlift

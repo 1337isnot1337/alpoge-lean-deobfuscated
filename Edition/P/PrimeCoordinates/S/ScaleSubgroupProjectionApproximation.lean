@@ -34,7 +34,7 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_subgroupProj_approx (hA : Degree
     [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 30 * c + 19 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 30 * c + 17 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (S : Subgroup RenamingGroup) [Finite S]
     (v : A.M.F) (R B : ℝ), IsRat d v R B → R ≤ s.lam ^ c → B ≤ 2 * s.J ^ 2 →
     ∃ w, IsRat d w (R + 1) (B + s.lam ^ C') ∧ dist w (subgroupProj S v) ≤ 2 * s.invLambdaPow c ∧
-      ForMostGoodPrimes (2 * s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => dist (A.restrictValue p.1 w) (subgroupProj S (A.restrictValue p.1 v)) ≤ 2 * s.invLambdaPow c) := by
+      ForMostGoodPrimes (2 * s.invLambdaPow c) fun p : PrimeInDyadicInterval C₀ s.J => dist (A.reduceFiltration p.1 w) (subgroupProj S (A.reduceFiltration p.1 v)) ≤ 2 * s.invLambdaPow c) := by
   obtain ⟨C', hConstPos, hC'⟩ := ArithmeticCore.Scales.exists_rat_approx_boxAverage hA h₀ (5 * c + 2) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, ?_⟩
   filter_upwards [hC',
@@ -57,9 +57,9 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_subgroupProj_approx (hA : Degree
   have hInvLambdaPowLe : s.invLambdaPow (5 * c + 2) ≤ s.invLambdaPow c := anti (by omega)
   obtain ⟨θ, hθ, hThetaCondition⟩ := ForMostGoodPrimes.choice (C₀ := C₀) (J := s.J) (ε' := 0)
     (fun θ : Fin N → S => dist (boxAverage (orbitSample θ v) N) (subgroupProj S v) ^ 2)
-    (fun θ p => dist (boxAverage (orbitSample θ (A.restrictValue p.1 v)) N) (subgroupProj S (A.restrictValue p.1 v)) ^ 2)
+    (fun θ p => dist (boxAverage (orbitSample θ (A.reduceFiltration p.1 v)) N) (subgroupProj S (A.reduceFiltration p.1 v)) ^ 2)
     (fun _ => sq_nonneg _) (fun _ _ => sq_nonneg _) (expected_sq_dist_orbit_average_le S hNormVLeR hN) (pos c)
-    (ForMostGoodPrimes.of_forall2 le_rfl fun p => expected_sq_dist_orbit_average_le S ((degree_reduce p.1 v).2.trans_le hNormVLeR) hN)
+    (ForMostGoodPrimes.of_forall2 le_rfl fun p => expected_sq_dist_orbit_average_le S ((reduce_firstMoment_and_norm p.1 v).2.trans_le hNormVLeR) hN)
   have rat : ∀ i < N, IsRat d (orbitSample θ v i) R B := fun i hi => by
     rw [orbitSample, dite_eq_left hi]
     exact hWitness.g hA _
@@ -70,5 +70,5 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_subgroupProj_approx (hA : Degree
     linarith [dist_triangle w (boxAverage (orbitSample θ v) N) (subgroupProj S v)]
   · simp only [reduce_orbitSample] at h₁
     have := (sq_le_sq₀ dist_nonneg (pos c).le).1 (h₂.trans small)
-    linarith [dist_triangle (A.restrictValue p.1 w) (boxAverage (orbitSample θ (A.restrictValue p.1 v)) N) (subgroupProj S (A.restrictValue p.1 v))]
+    linarith [dist_triangle (A.reduceFiltration p.1 w) (boxAverage (orbitSample θ (A.reduceFiltration p.1 v)) N) (subgroupProj S (A.reduceFiltration p.1 v))]
 end AuxiliaryTheory.PrimeCoordinates.Lift

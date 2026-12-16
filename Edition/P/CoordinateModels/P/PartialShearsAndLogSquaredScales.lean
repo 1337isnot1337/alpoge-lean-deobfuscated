@@ -18,7 +18,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
 namespace AuxiliaryTheory.CoordinateModels.PairedCoordinateShears2
-open EffectiveMixedShimuraModelForm EffectiveMixedShimuraModelForm.GrowthScale
+open GrowthScaleModels GrowthScaleModels.GrowthScale
 
 section Frames
 variable {n : ℕ}
@@ -177,24 +177,24 @@ variable {R : GrowthScale}
 
 theorem tendsto_log_squared_div_scale : Tendsto (fun i => R.logSquaredScale i / R.J i) (R.U : Filter ℕ) (𝓝 0) := by
   have h := (Real.tendsto_pow_log_div_mul_add_atTop 1 0 2 one_ne_zero).comp
-    (EffectiveMixedShimuraModelForm.GrowthScale.tendsto_scale_atTop (R := R))
+    (GrowthScaleModels.GrowthScale.tendsto_scale_atTop (R := R))
   refine h.congr fun i => ?_
   simp [Function.comp, GrowthScale.logSquaredScale]
 
 theorem tendsto_mul_scale_div_scale2 (t : ℝ) : Tendsto (fun i => t * R.J i / R.J i) (R.U : Filter ℕ) (𝓝 t) := by
   refine tendsto_const_nhds.congr' ?_
-  filter_upwards [(EffectiveMixedShimuraModelForm.GrowthScale.tendsto_scale_atTop (R := R)).eventually_gt_atTop 0] with i hi
+  filter_upwards [(GrowthScaleModels.GrowthScale.tendsto_scale_atTop (R := R)).eventually_gt_atTop 0] with i hi
   rw [mul_div_assoc, div_self hi.ne', mul_one]
 
 theorem log_squared_admissible_budget_zero : R.AdmissibleLogWidth R.logSquaredScale ∧ R.budget R.logSquaredScale = 0 := by
-  exact EffectiveMixedShimuraModelForm.GrowthScale.admissible_of_tendsto_div_scale (Eventually.of_forall fun _ => le_rfl) (by norm_num)
+  exact GrowthScaleModels.GrowthScale.admissible_of_tendsto_div_scale (Eventually.of_forall fun _ => le_rfl) (by norm_num)
     tendsto_log_squared_div_scale
 
 theorem mul_scale_admissible_budget {t : ℝ} (h0 : 0 < t) (h2 : t < 2) :
     R.AdmissibleLogWidth (fun i => t * R.J i) ∧ R.budget (fun i => t * R.J i) = t := by
-  refine EffectiveMixedShimuraModelForm.GrowthScale.admissible_of_tendsto_div_scale ?_ h2 (tendsto_mul_scale_div_scale2 t)
+  refine GrowthScaleModels.GrowthScale.admissible_of_tendsto_div_scale ?_ h2 (tendsto_mul_scale_div_scale2 t)
   filter_upwards [(tendsto_log_squared_div_scale (R := R)).eventually (gt_mem_nhds h0),
-    (EffectiveMixedShimuraModelForm.GrowthScale.tendsto_scale_atTop (R := R)).eventually_gt_atTop 0] with i h1 hIndexJ
+    (GrowthScaleModels.GrowthScale.tendsto_scale_atTop (R := R)).eventually_gt_atTop 0] with i h1 hIndexJ
   rw [div_lt_iff₀ hIndexJ] at h1
   exact h1.le
 
@@ -202,8 +202,8 @@ theorem tendsto_log_size_div_scale {u : IntegerSequence} (h : R.ExpBounded u) :
     Tendsto (fun i => Real.log (max 1 |(u i : ℝ)|) / R.J i)
     (R.U : Filter ℕ) (𝓝 (R.budget fun i => Real.log (max 1 |(u i : ℝ)|))) := by
   obtain ⟨C, hC⟩ := h
-  refine EffectiveMixedShimuraModelForm.GrowthScale.tendsto_ultralimit_of_bounded (C := |C|) ?_
-  filter_upwards [hC, (EffectiveMixedShimuraModelForm.GrowthScale.tendsto_scale_atTop (R := R)).eventually_gt_atTop 0] with i hi hIndexJ
+  refine GrowthScaleModels.GrowthScale.tendsto_ultralimit_of_bounded (C := |C|) ?_
+  filter_upwards [hC, (GrowthScaleModels.GrowthScale.tendsto_scale_atTop (R := R)).eventually_gt_atTop 0] with i hi hIndexJ
   have hLogMaxNonneg : 0 ≤ Real.log (max 1 |(u i : ℝ)|) := Real.log_nonneg (le_max_left _ _)
   have hl : Real.log (max 1 |(u i : ℝ)|) ≤ |C| * R.J i := by
     rcases le_total 1 |(u i : ℝ)| with h1 | h1
@@ -217,14 +217,14 @@ theorem tendsto_log_size_div_scale {u : IntegerSequence} (h : R.ExpBounded u) :
 
 theorem tendsto_const_log_size_div_scale (c : ℤ) :
     Tendsto (fun i => Real.log (max 1 |(c : ℝ)|) / R.J i) (R.U : Filter ℕ) (𝓝 0) := by
-  exact tendsto_const_nhds.div_atTop (EffectiveMixedShimuraModelForm.GrowthScale.tendsto_scale_atTop (R := R))
+  exact tendsto_const_nhds.div_atTop (GrowthScaleModels.GrowthScale.tendsto_scale_atTop (R := R))
 
 theorem eventually_scaled_size_le_exp {u : IntegerSequence} {r t : ℝ}
     (h : Tendsto (fun i => Real.log (max 1 |(u i : ℝ)|) / R.J i) (R.U : Filter ℕ) (𝓝 r))
     (ht : r < t) :
     ∀ᶠ i in (R.U : Filter ℕ), R.J i * |(u i : ℝ)| * Real.exp (R.logSquaredScale i) ≤ Real.exp (t * R.J i) := by
   have hA := (Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero).comp
-    (EffectiveMixedShimuraModelForm.GrowthScale.tendsto_scale_atTop (R := R))
+    (GrowthScaleModels.GrowthScale.tendsto_scale_atTop (R := R))
   have h2 : Tendsto (fun i => (Real.log (R.J i) + R.logSquaredScale i) / R.J i) (R.U : Filter ℕ) (𝓝 0) := by
     have := hA.add (tendsto_log_squared_div_scale (R := R))
     rw [add_zero] at this
@@ -232,7 +232,7 @@ theorem eventually_scaled_size_le_exp {u : IntegerSequence} {r t : ℝ}
     simp [Function.comp, add_div]
   have h1 := h.eventually (gt_mem_nhds (show r < r + (t - r) / 2 by linarith))
   have h3 := h2.eventually (gt_mem_nhds (show (0 : ℝ) < (t - r) / 2 by linarith))
-  filter_upwards [h1, h3, (EffectiveMixedShimuraModelForm.GrowthScale.tendsto_scale_atTop (R := R)).eventually_gt_atTop 0] with i h1 h3 hIndexJ
+  filter_upwards [h1, h3, (GrowthScaleModels.GrowthScale.tendsto_scale_atTop (R := R)).eventually_gt_atTop 0] with i h1 h3 hIndexJ
   rw [div_lt_iff₀ hIndexJ] at h1 h3
   have hm : 0 < max 1 |(u i : ℝ)| := lt_of_lt_of_le one_pos (le_max_left _ _)
   calc R.J i * |(u i : ℝ)| * Real.exp (R.logSquaredScale i)
@@ -245,7 +245,7 @@ theorem small_const_smul_of_log_squared_box {X : IntegerProcess} (h : R.BoxLaw X
   intro ε hε
   refine TransvectionCancel.imported_below_smul h.le_ack_five_factorial_add _ ?_
   filter_upwards [eventually_scaled_size_le_exp (u := fun _ => c) (tendsto_const_log_size_div_scale c) hε,
-    (EffectiveMixedShimuraModelForm.GrowthScale.tendsto_scale_atTop (R := R)).eventually_ge_atTop 1] with i hi hIndexJ
+    (GrowthScaleModels.GrowthScale.tendsto_scale_atTop (R := R)).eventually_ge_atTop 1] with i hi hIndexJ
   have e : |((c : IntegerSequence) i : ℝ)| = |(c : ℝ)| := by simp
   rw [e]
   calc |(c : ℝ)| * Real.exp (R.logSquaredScale i) ≤ R.J i * |(c : ℝ)| * Real.exp (R.logSquaredScale i) := by
@@ -277,7 +277,7 @@ theorem pair_smul_independence_error {σ : Type} [Fintype σ] {Z : σ → Intege
     have hf : f = Prod.map id (fun x : ℤ => u i * x) ∘ fun v => (v α, v γ) := rfl
     have hc : scaledCoord = (fun x : ℤ => u i * x) ∘ Function.eval γ := rfl
     rw [hf, ← Measure.map_map (measurable_id.prodMap mm) Measurable.of_discrete,
-      EffectiveMixedShimuraModelForm.Encoding2.map_pi_pair_of_ne _ hNonzero.symm, ← Measure.map_prod_map _ _ measurable_id mm, hc,
+      GrowthScaleModels.Encoding2.map_pi_pair_of_ne _ hNonzero.symm, ← Measure.map_prod_map _ _ measurable_id mm, hc,
       ← Measure.map_map mm (measurable_pi_apply γ)]
     simp [Q, fa, Measure.pi_map_eval]
   rw [e1, e2, hScaledMapEq]

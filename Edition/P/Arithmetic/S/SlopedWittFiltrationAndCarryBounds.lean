@@ -139,8 +139,8 @@ theorem add_carry_eq_lower_coeff_add (j : ℕ) (a b : WittVector p S) :
     have hbSplit : WittVector.select P b + bRest = b := WittVector.select_add_select_not P b
     rw [← add_assoc, WittVector.select_add_select_not, hc]
     linear_combination -haSplit - hbSplit
-  have hab := EquivariantBasisChanges.add_coeff_of_low_zero (hi a) (hi b)
-  have hcab := EquivariantBasisChanges.add_coeff_of_low_zero (x := c2) (hi c) hab.1
+  have hab := FilteredWittAux.add_coeff_of_low_zero (hi a) (hi b)
+  have hcab := FilteredWittAux.add_coeff_of_low_zero (x := c2) (hi c) hab.1
   rw [e, WittVector.coeff_add_of_disjoint j, hcab.2, hab.2]
   · rw [selectionMatrix]
     simp only [P, lt_irrefl, ↓reduceIte]

@@ -16,8 +16,8 @@ def interleave4 {R : Type} (x y : ℕ → R) (i : ℕ) : R := if i % 2 = 0 then 
 theorem mix_rows_eq_interleave (x y : ℕ → ℂ) : interleave6 x y = interleave4 x y := rfl
 
 theorem val_comp_ring_hom2 {R S F : Type} [CommRing R] [CommRing S] [FunLike F R S] [RingHomClass F R S] (f : F)
-    (v : ℕ → R) (c : SearchProcedure2) : c.val (fun i => f (v i)) = f (c.val v) := by
-  unfold SearchProcedure2.val
+    (v : ℕ → R) (c : SignedPolynomialCode) : c.val (fun i => f (v i)) = f (c.val v) := by
+  unfold SignedPolynomialCode.val
   rw [map_list_sum, List.map_map]
   congr 1
   apply List.map_congr_left
@@ -29,24 +29,24 @@ theorem map_interleave {R S : Type} (f : R → S) (x y : ℕ → R) :
     (fun i => f (interleave4 x y i)) = interleave4 (fun i => f (x i)) (fun i => f (y i)) := by
   funext i; unfold interleave4; split_ifs <;> rfl
 
-theorem val_congr2 {R : Type} [CommRing R] (c : SearchProcedure2) (u v : ℕ → R) (h : ∀ m ∈ c, ∀ i ∈ m.2, u i = v i) :
+theorem val_congr2 {R : Type} [CommRing R] (c : SignedPolynomialCode) (u v : ℕ → R) (h : ∀ m ∈ c, ∀ i ∈ m.2, u i = v i) :
     c.val u = c.val v := by
-  unfold SearchProcedure2.val
+  unfold SignedPolynomialCode.val
   congr 1
   apply List.map_congr_left
   intro m hm
   congr 2
   exact List.map_congr_left (h m hm)
 
-def variableIndexBound (E : List SearchProcedure2) : ℕ := (E.flatMap fun c => c.flatMap fun m => m.2).sum + 1
+def variableIndexBound (E : List SignedPolynomialCode) : ℕ := (E.flatMap fun c => c.flatMap fun m => m.2).sum + 1
 
-theorem index_lt_varBound (E : List SearchProcedure2) {c : SearchProcedure2} (hc : c ∈ E) {m : Bool × List ℕ} (hm : m ∈ c) {i : ℕ}
+theorem index_lt_varBound (E : List SignedPolynomialCode) {c : SignedPolynomialCode} (hc : c ∈ E) {m : Bool × List ℕ} (hm : m ∈ c) {i : ℕ}
     (hi : i ∈ m.2) : i < variableIndexBound E := by
   have : i ∈ E.flatMap fun c => c.flatMap fun m => m.2 :=
     List.mem_flatMap.mpr ⟨c, hc, List.mem_flatMap.mpr ⟨m, hm, hi⟩⟩
   exact Nat.lt_succ_of_le (List.le_sum_of_mem this)
 
-theorem val_interleave_congr_right {R : Type} [CommRing R] (E : List SearchProcedure2) {c : SearchProcedure2} (hc : c ∈ E) (x y y' : ℕ → R)
+theorem val_interleave_congr_right {R : Type} [CommRing R] (E : List SignedPolynomialCode) {c : SignedPolynomialCode} (hc : c ∈ E) (x y y' : ℕ → R)
     (h : ∀ j < variableIndexBound E, y j = y' j) : c.val (interleave4 x y) = c.val (interleave4 x y') := by
   refine val_congr2 c _ _ fun m hm i hi => ?_
   unfold interleave4
@@ -54,7 +54,7 @@ theorem val_interleave_congr_right {R : Type} [CommRing R] (E : List SearchProce
   · rfl
   · exact h _ (lt_of_le_of_lt (Nat.div_le_self _ _) (index_lt_varBound E hc hm hi))
 
-theorem val_eq_aeval2 {R : Type} [CommRing R] (v : ℕ → R) (c : SearchProcedure2) :
+theorem val_eq_aeval2 {R : Type} [CommRing R] (v : ℕ → R) (c : SignedPolynomialCode) :
     c.val v = aeval v (c.val (X : ℕ → MvPolynomial ℕ ℤ)) := by
   rw [← val_comp_ring_hom2 (aeval (R := ℤ) v)]; simp only [aeval_X]
 
@@ -114,7 +114,7 @@ theorem map_aeval_int15 {ι R S : Type} [CommRing R] [CommRing S] (f : R →+* S
   | add p q hp hq => simp only [map_add, hp, hq]
   | mul_X p i hp => simp only [map_mul, hp, aeval_X]
 
-def configOfPoly (h : SignedPolynomialCorrectness) (f : MvPolynomial ℕ ℤ) : SearchProcedure2 := Classical.choose ((h [] []).2.2.2.2.2.2 f)
+def configOfPoly (h : SignedPolynomialCorrectness) (f : MvPolynomial ℕ ℤ) : SignedPolynomialCode := Classical.choose ((h [] []).2.2.2.2.2.2 f)
 
 theorem configOfPoly_val (h : SignedPolynomialCorrectness) (f : MvPolynomial ℕ ℤ) {R : Type} [CommRing R] (v : ℕ → R) :
     (configOfPoly h f).val v = aeval v f := by

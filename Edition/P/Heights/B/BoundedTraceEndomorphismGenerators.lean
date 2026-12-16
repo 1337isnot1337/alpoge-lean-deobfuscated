@@ -23,7 +23,7 @@ theorem conj {A : Type} [Monoid A] {g g' b j j' : A} (e1 : g * j = j' * g) (e2 :
   rw [mul_assoc, e1, ← mul_assoc, mul_assoc g', c, ← mul_assoc, e2]
   simp only [mul_assoc]
 
-theorem gen (sharedConsequence2 : kernelBoundTransfer) (minimalSpanBound : MinimalSubspaceSpanBound) (consequence_of_common_and_shared : SiegelProjectionStatement) (jointInput3 : ReducedFormGeneratorBound) (adj : AlgebraicExtensionZeroBound) (num : NumericalBounds) {h R : ℕ} {k : Siegel2.hErrorNonneg2.ComplexSubfield} {W : CoordinateFamily h}
+theorem gen (sharedConsequence2 : kernelBoundTransfer) (minimalSpanBound : MinimalSubspaceSpanBound) (consequence_of_common_and_shared : SiegelProjectionStatement) (jointInput3 : ReducedFormGeneratorBound) (adj : IntegralAdjointsAndTraceNondegeneracy) (num : NumericalBounds) {h R : ℕ} {k : Siegel2.hErrorNonneg2.ComplexSubfield} {W : CoordinateFamily h}
     (sc : Sc h R) (fd : FiniteDimensional ℚ k) (valuation_condition_algebraic_iff : Over k W) (a : MatrixFamily h ℤ) (ha : intMatrixCast4 ℝ a * -hcLe2 W = -hcLe2 W * intMatrixCast4 ℝ a) :
     a ∈ AddSubgroup.closure {b : MatrixFamily h ℤ | intMatrixCast4 ℝ b * -hcLe2 W = -hcLe2 W * intMatrixCast4 ℝ b ∧
       (J (Fin h) ℤ * (bᵀ * -J (Fin h) ℤ * b)).trace ≤ scale2 99 R (Module.finrank ℚ k)} := by

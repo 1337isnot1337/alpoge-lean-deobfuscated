@@ -35,12 +35,12 @@ def stepCompatibility {K F : Type} [Field K] [Field F] [Algebra K F] {D : Deriva
     S.projectedUnitValuation τ = 1 ∧ S.projectedUnitValuation (τ + 1) = 1
 
 theorem allPairSumsBelowMax_of_forall {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F)
-    (hO : ∀ i j, w (u i + u j) < ArithmeticCore.ValuationComplexes.n746359 w u) (i : Fin 4) :
-    w (u i) = ArithmeticCore.ValuationComplexes.n746359 w u := by
+    (hO : ∀ i j, w (u i + u j) < ArithmeticCore.ValuationComplexes.maxCoordValuation w u) (i : Fin 4) :
+    w (u i) = ArithmeticCore.ValuationComplexes.maxCoordValuation w u := by
   obtain ⟨k, -, hk⟩ :=
     Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty fun i => w (u i)
-  have hk' : ArithmeticCore.ValuationComplexes.n746359 w u = w (u k) := hk
-  have hle : w (u i) ≤ ArithmeticCore.ValuationComplexes.n746359 w u :=
+  have hk' : ArithmeticCore.ValuationComplexes.maxCoordValuation w u = w (u k) := hk
+  have hle : w (u i) ≤ ArithmeticCore.ValuationComplexes.maxCoordValuation w u :=
     Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
   refine le_antisymm hle (not_lt.mp fun hlt => ?_)
   rw [hk'] at hlt
@@ -49,8 +49,8 @@ theorem allPairSumsBelowMax_of_forall {F : Type} [Field F] (w : Valuation F Γ) 
   exact lt_irrefl _ h
 
 theorem maxVal_comp_perm {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F)
-    (σ : Equiv.Perm (Fin 4)) : ArithmeticCore.ValuationComplexes.n746359 w (u ∘ σ) = ArithmeticCore.ValuationComplexes.n746359 w u := by
-  unfold ArithmeticCore.ValuationComplexes.n746359
+    (σ : Equiv.Perm (Fin 4)) : ArithmeticCore.ValuationComplexes.maxCoordValuation w (u ∘ σ) = ArithmeticCore.ValuationComplexes.maxCoordValuation w u := by
+  unfold ArithmeticCore.ValuationComplexes.maxCoordValuation
   apply le_antisymm
   · exact Finset.sup_le fun i _ => Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ (σ i))
   · refine Finset.sup_le fun i _ => ?_
@@ -59,18 +59,18 @@ theorem maxVal_comp_perm {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 �
 
 theorem blockVector_val_bound_of_coords {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (u : Fin 4 → F) (σ : Equiv.Perm (Fin 4)) :
-    ArithmeticCore.DiophantineExamples.f670928 D w (u ∘ σ) = ArithmeticCore.DiophantineExamples.f670928 D w u := by
-  unfold ArithmeticCore.DiophantineExamples.f670928 ArithmeticCore.DiophantineExamples.pp
+    ArithmeticCore.DiophantineExamples.pairValuationSup D w (u ∘ σ) = ArithmeticCore.DiophantineExamples.pairValuationSup D w u := by
+  unfold ArithmeticCore.DiophantineExamples.pairValuationSup ArithmeticCore.DiophantineExamples.pp
   rw [maxVal_comp_perm w u σ]
   apply le_antisymm
   · refine Finset.sup_le fun c _ => ?_
     exact Finset.le_sup
       (f := fun c : Fin 4 × Fin 4 => w (u c.1 * u c.2 * logDeriv2 D (u c.1 / u c.2) ^ 7) /
-        ArithmeticCore.ValuationComplexes.n746359 w u ^ 2) (Finset.mem_univ (σ c.1, σ c.2))
+        ArithmeticCore.ValuationComplexes.maxCoordValuation w u ^ 2) (Finset.mem_univ (σ c.1, σ c.2))
   · refine Finset.sup_le fun c _ => ?_
     have h := Finset.le_sup
       (f := fun c : Fin 4 × Fin 4 => w ((u ∘ σ) c.1 * (u ∘ σ) c.2 *
-        logDeriv2 D ((u ∘ σ) c.1 / (u ∘ σ) c.2) ^ 7) / ArithmeticCore.ValuationComplexes.n746359 w u ^ 2)
+        logDeriv2 D ((u ∘ σ) c.1 / (u ∘ σ) c.2) ^ 7) / ArithmeticCore.ValuationComplexes.maxCoordValuation w u ^ 2)
       (Finset.mem_univ (σ.symm c.1, σ.symm c.2))
     simpa using h
 
@@ -81,7 +81,7 @@ theorem rescale_pow_seven_identity (a x : Γ) (ha : a ≠ 0) : (a ^ 4) ^ 2 * (x 
 theorem squareStep_level_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) :
-    S.projectedUnitValuation (auxiliaryExpression D S.δ0 q0 u) ^ 7 < max (f670928 D S.projectedUnitValuation u) (approxDefect D S.projectedUnitValuation S.δ0 u) ^ 2 := by
+    S.projectedUnitValuation (auxiliaryExpression D S.δ0 q0 u) ^ 7 < max (pairValuationSup D S.projectedUnitValuation u) (approxDefect D S.projectedUnitValuation S.δ0 u) ^ 2 := by
   obtain ⟨_, hu, _, _, _, hPermInv, hDataZ, hO⟩ := hS
   have hAllMax := allPairSumsBelowMax_of_forall S.projectedUnitValuation u hO
   have hnot : ∀ i, ¬ LocalConfiguration D S.projectedUnitValuation (permutePairing i u) := fun i h =>
@@ -89,10 +89,10 @@ theorem squareStep_level_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [Ch
   have h1 := hPermInv (Equiv.refl _) (auxiliaryExpression D S.δ0 q0 u / u 0)
   simp only [Equiv.coe_refl, Function.comp_id] at h1
   have h2 := h1 (Or.inr ⟨hnot, Or.inl ⟨hAllMax 0, rfl⟩⟩)
-  have ha : ArithmeticCore.ValuationComplexes.n746359 S.projectedUnitValuation u ≠ 0 := by
+  have ha : ArithmeticCore.ValuationComplexes.maxCoordValuation S.projectedUnitValuation u ≠ 0 := by
     rw [← hAllMax 0]
     exact (Valuation.ne_zero_iff _).mpr (hu.ne 0)
-  have hProdEq : S.projectedUnitValuation (∏ i, u i) = ArithmeticCore.ValuationComplexes.n746359 S.projectedUnitValuation u ^ 4 := by
+  have hProdEq : S.projectedUnitValuation (∏ i, u i) = ArithmeticCore.ValuationComplexes.maxCoordValuation S.projectedUnitValuation u ^ 4 := by
     rw [map_prod, Fin.prod_univ_four, hAllMax 0, hAllMax 1, hAllMax 2, hAllMax 3]
     simp only [pow_succ, pow_zero, one_mul]
   have hHeightEval : nu2 S.projectedUnitValuation u (auxiliaryExpression D S.δ0 q0 u / u 0) = (S.projectedUnitValuation (auxiliaryExpression D S.δ0 q0 u) ^ 7) ^ 7 := by
@@ -100,7 +100,7 @@ theorem squareStep_level_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [Ch
     rw [map_div₀, map_mul, map_pow, map_pow, map_div₀, hProdEq, hAllMax 0,
       rescale_pow_seven_identity _ _ ha]
   have hR : pairingGrowth D S.projectedUnitValuation S.δ0 u =
-      (max (f670928 D S.projectedUnitValuation u) (approxDefect D S.projectedUnitValuation S.δ0 u) ^ 2) ^ 7 := by
+      (max (pairValuationSup D S.projectedUnitValuation u) (approxDefect D S.projectedUnitValuation S.δ0 u) ^ 2) ^ 7 := by
     rw [pairingGrowth, dif_neg hDataZ, ← pow_mul]
     rfl
   rw [hHeightEval, hR] at h2
@@ -188,17 +188,17 @@ theorem half_correction_val_bound {F : Type} [Field F] (w : Valuation F Γ) (δ 
 theorem exists_square_step_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (u : Fin 4 → F) (w : Valuation F Γ) (δ q : F → F) (hL : Loc)
     (hu : NondegenerateSolution D u) (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hO : AllPairSumsBelowMax w u) :
-    w (logDeriv2 D (u 1 / u 3) * logDeriv2 D (u 2 / u 3)) ^ 7 ≤ f670928 D w u ^ 2 ∧
+    w (logDeriv2 D (u 1 / u 3) * logDeriv2 D (u 2 / u 3)) ^ 7 ≤ pairValuationSup D w u ^ 2 ∧
     ∃ X : F, w (auxiliaryExpression D δ q u - X ^ 2 - logDeriv2 D (u 1 / u 3) * logDeriv2 D (u 2 / u 3)) ^ 7 <
-        max (f670928 D w u) (w X ^ 7) ^ 2 ∧
-      w (halfSymbol D δ (-u 1 / u 3) (-u 2 / u 3)) ^ 7 ≤ max (f670928 D w u) (w X ^ 7) := by
+        max (pairValuationSup D w u) (w X ^ 7) ^ 2 ∧
+      w (halfSymbol D δ (-u 1 / u 3) (-u 2 / u 3)) ^ 7 ≤ max (pairValuationSup D w u) (w X ^ 7) := by
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
   have hTwoNe8 : (2 : F) ≠ 0 := two_ne_zero
-  have hN : ∀ i, w (u i) = n746359 w u := by
+  have hN : ∀ i, w (u i) = maxCoordValuation w u := by
     intro i
     obtain ⟨j, -, hj⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => w (u i))
-    have hle : w (u i) ≤ n746359 w u :=
+    have hle : w (u i) ≤ maxCoordValuation w u :=
       Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
     refine le_antisymm hle ?_
     by_contra hc
@@ -207,17 +207,17 @@ theorem exists_square_step_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZe
     have := hO i j
     rw [Valuation.map_add_eq_of_lt_right w hj', ← hj] at this
     exact lt_irrefl _ (this.trans_le le_rfl)
-  have hMaxNe7 : n746359 w u ≠ 0 := by rw [← hN 0]; exact (Valuation.ne_zero_iff w).mpr (hu.ne 0)
+  have hMaxNe7 : maxCoordValuation w u ≠ 0 := by rw [← hN 0]; exact (Valuation.ne_zero_iff w).mpr (hu.ne 0)
   have hpp : ∀ i j, pp D w u i j = w (logDeriv2 D (u i / u j)) ^ 7 := by
     intro i j
     unfold pp
     rw [map_mul, map_mul, map_pow, hN i, hN j, ← sq]
     exact mul_div_cancel_left₀ _ (pow_ne_zero 2 hMaxNe7)
-  have hle : ∀ i j, w (logDeriv2 D (u i / u j)) ^ 7 ≤ f670928 D w u := by
+  have hle : ∀ i j, w (logDeriv2 D (u i / u j)) ^ 7 ≤ pairValuationSup D w u := by
     intro i j
     rw [← hpp]
     exact Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2) (Finset.mem_univ (i, j))
-  have hFPos2 : 0 < f670928 D w u := by
+  have hFPos2 : 0 < pairValuationSup D w u := by
     obtain ⟨i, j, hij⟩ := hu.exists_nondegenerate_index
     have hx : u i / u j ≠ 0 := div_ne_zero (hu.ne i) (hu.ne j)
     have ho : logDeriv2 D (u i / u j) ≠ 0 := div_ne_zero hij hx
@@ -233,7 +233,7 @@ theorem exists_square_step_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZe
     rw [e1, Valuation.map_neg, map_div₀, hN 3]
     by_contra hc
     rw [not_lt] at hc
-    have h1 := mul_le_mul' hc (le_refl (n746359 w u))
+    have h1 := mul_le_mul' hc (le_refl (maxCoordValuation w u))
     rw [one_mul, div_mul_cancel₀ _ hMaxNe7] at h1
     exact absurd (hO i 3) (not_lt.mpr h1)
   obtain ⟨sg, hsgForm, hsg, hOneLe, hgSpec⟩ := half_correction_val_bound w δ q h2 hTwoNe8 hA hF _ (hRatioNearOne 1)
@@ -246,13 +246,13 @@ theorem exists_square_step_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZe
   set a := logDeriv2 D (u 1 / u 3) with ha
   set c := logDeriv2 D (u 2 / u 3) with hc
   set n := halfSymbol D δ (-u 1 / u 3) (-u 2 / u 3) with hn
-  have haPowLe : w a ^ 7 ≤ f670928 D w u := hle 1 3
-  have hcPowLe : w c ^ 7 ≤ f670928 D w u := hle 2 3
+  have haPowLe : w a ^ 7 ≤ pairValuationSup D w u := hle 1 3
+  have hcPowLe : w c ^ 7 ≤ pairValuationSup D w u := hle 2 3
   refine ⟨?_, n + sg * c + sh * a, ?_⟩
   · rw [map_mul, mul_pow, sq]
     exact mul_le_mul' haPowLe hcPowLe
   set X := n + sg * c + sh * a with hX
-  set M := max (f670928 D w u) (w X ^ 7) with hM
+  set M := max (pairValuationSup D w u) (w X ^ 7) with hM
   have hMPos23 : 0 < M := lt_of_lt_of_le hFPos2 (le_max_left _ _)
   have haM : w a ^ 7 ≤ M := haPowLe.trans (le_max_left _ _)
   have hcM : w c ^ 7 ≤ M := hcPowLe.trans (le_max_left _ _)
@@ -420,15 +420,15 @@ theorem stepCompatibility_of_hu {K F : Type} [Field K] [Field F] [Algebra K F] {
 theorem square_step_exists_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (u : Fin 4 → F) (w : Valuation F Γ) (δ q : F → F) (hL : Loc)
     (hu : NondegenerateSolution D u) (h2 : w 2 < 1) (hA : IsApproximateDerivation2 2 w δ) (hF : QuadraticCorrectionBounds w δ q) (hO : AllPairSumsBelowMax w u) :
-    approxDefect D w δ u ≤ max (f670928 D w u) (w (halfSymbol D δ (-u 1 / u 3) (-u 2 / u 3)) ^ 7) := by
+    approxDefect D w δ u ≤ max (pairValuationSup D w u) (w (halfSymbol D δ (-u 1 / u 3) (-u 2 / u 3)) ^ 7) := by
   have hTwoNe2 : (2 : F) ≠ 0 := by
     have h := (map_ne_zero (algebraMap K F)).mpr (two_ne_zero : (2 : K) ≠ 0)
     rwa [map_ofNat] at h
   obtain ⟨⟨-, -, hLocalCond, -⟩, -⟩ := hL
   have hNonzero : ∀ i, u i ≠ 0 := hu.ne
-  have hAllMax : ∀ i, w (u i) = n746359 w u := by
+  have hAllMax : ∀ i, w (u i) = maxCoordValuation w u := by
     intro i
-    have hle : w (u i) ≤ n746359 w u := Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
+    have hle : w (u i) ≤ maxCoordValuation w u := Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
     obtain ⟨j, -, hj⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => w (u i))
     by_contra hne'
@@ -436,15 +436,15 @@ theorem square_step_exists_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZe
     have h := hO i j
     rw [Valuation.map_add_eq_of_lt_right w hlt] at h
     exact (lt_irrefl _) (lt_of_lt_of_eq h hj)
-  have hMaxNe7 : n746359 w u ≠ 0 := by
+  have hMaxNe7 : maxCoordValuation w u ≠ 0 := by
     rw [← hAllMax 0]
     exact (Valuation.ne_zero_iff w).mpr (hNonzero 0)
-  have hnA : ∀ v : Fin 4 → F, (∀ i, w (v i) = n746359 w u) → n746359 w v = n746359 w u := by
+  have hnA : ∀ v : Fin 4 → F, (∀ i, w (v i) = maxCoordValuation w u) → maxCoordValuation w v = maxCoordValuation w u := by
     intro v hWitness
     refine le_antisymm (Finset.sup_le fun i _ => (hWitness i).le) ?_
     rw [← hWitness 0]
     exact Finset.le_sup (f := fun i => w (v i)) (Finset.mem_univ 0)
-  have hjk : ∀ v : Fin 4 → F, (∀ i, w (v i) = n746359 w u) →
+  have hjk : ∀ v : Fin 4 → F, (∀ i, w (v i) = maxCoordValuation w u) →
       normalizedRankWeight D w δ v = w (halfSymbol D δ (v 1 / v 3) (v 2 / v 3)) ^ 7 := by
     intro v hWitness
     unfold normalizedRankWeight
@@ -457,7 +457,7 @@ theorem square_step_exists_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZe
     rw [hEDef29]
     exact Finset.le_sup (f := fun c : Fin 4 × Fin 4 => w (logDeriv2 D (u c.1 / u c.2)))
       (Finset.mem_univ (i, j))
-  have hEPowLe : E ^ 7 ≤ f670928 D w u := by
+  have hEPowLe : E ^ 7 ≤ pairValuationSup D w u := by
     obtain ⟨c, -, hc⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun c : Fin 4 × Fin 4 => w (logDeriv2 D (u c.1 / u c.2)))
     have hc' : E = w (logDeriv2 D (u c.1 / u c.2)) := hEDef29.trans hc
@@ -487,7 +487,7 @@ theorem square_step_exists_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZe
   have s1 : w (halfSymbol D δ (u 0 / u 3) (u 2 / u 3)) ≤ M :=
     val_le_of_val_mul_add_mul_le w ((hAllMax 0).trans (hAllMax 3).symm) ((hAllMax 1).trans (hAllMax 3).symm) h3 hNonneg76
       s0 (hom 2 3)
-  have hSwapEq2 : ∀ i, w ((u ∘ Equiv.swap 1 2) i) = n746359 w u := fun i => hAllMax _
+  have hSwapEq2 : ∀ i, w ((u ∘ Equiv.swap 1 2) i) = maxCoordValuation w u := fun i => hAllMax _
   have hSwapApply := (hLocalCond K F D (u ∘ Equiv.swap 1 2) (stepCompatibility_of_hu hu _) w δ q h2 hA hF
     (by rw [hnA _ hSwapEq2]; exact hSwapEq2 3)).1
   have e0 : Equiv.swap (1 : Fin 4) 2 0 = 0 :=
@@ -570,7 +570,7 @@ theorem val_combined_pow_seven_bound {F : Type} [Field F] (w : Valuation F Γ) (
   rwa [max_eq_left hJLeE] at hH
 
 theorem allPairSums_of_equal_val {F : Type} [Field F] (w : Valuation F Γ) (v : Fin 4 → F) (c : Γ)
-    (hWitness : ∀ k, w (v k) = c) : n746359 w v = c := by
+    (hWitness : ∀ k, w (v k) = c) : maxCoordValuation w v = c := by
   apply le_antisymm
   · exact Finset.sup_le fun k _ => (hWitness k).le
   · rw [← hWitness 0]
@@ -595,12 +595,12 @@ theorem logDeriv_mul2 {K F : Type} [Field K] [Field F] [Algebra K F] (D : Deriva
   ring
 
 theorem val_coord_eq_max_of_pairSums {F : Type} [Field F] {w : Valuation F Γ} {u : Fin 4 → F}
-    (hO : AllPairSumsBelowMax w u) (k : Fin 4) : w (u k) = n746359 w u := by
+    (hO : AllPairSumsBelowMax w u) (k : Fin 4) : w (u k) = maxCoordValuation w u := by
   obtain ⟨maxIdx, -, hNonneg76⟩ :=
     Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty fun i => w (u i)
-  have hle : w (u k) ≤ n746359 w u := Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ k)
+  have hle : w (u k) ≤ maxCoordValuation w u := Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ k)
   refine le_antisymm hle (not_lt.1 fun hlt => ?_)
-  have h1 : w (u maxIdx) = n746359 w u := hNonneg76.symm
+  have h1 : w (u maxIdx) = maxCoordValuation w u := hNonneg76.symm
   have h2 := hO maxIdx k
   rw [Valuation.map_add_eq_of_lt_left w (h1 ▸ hlt), h1] at h2
   exact lt_irrefl _ h2
@@ -609,12 +609,12 @@ theorem level_bound_of_compat_closed {K F : Type} [Field K] [IsAlgClosed K] [Cha
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) (X : F)
     (hX : S.projectedUnitValuation (auxiliaryExpression D S.δ0 q0 u - X ^ 2 - logDeriv2 D (u 1 / u 3) * logDeriv2 D (u 2 / u 3)) ^ 7 <
-      max (f670928 D S.projectedUnitValuation u) (S.projectedUnitValuation X ^ 7) ^ 2)
-    (hH : S.projectedUnitValuation (auxiliaryExpression D S.δ0 q0 u) ^ 7 < f670928 D S.projectedUnitValuation u ^ 2) :
+      max (pairValuationSup D S.projectedUnitValuation u) (S.projectedUnitValuation X ^ 7) ^ 2)
+    (hH : S.projectedUnitValuation (auxiliaryExpression D S.δ0 q0 u) ^ 7 < pairValuationSup D S.projectedUnitValuation u ^ 2) :
     stepCompatibility u S (X / logDeriv2 D (u 1 / u 3)) := by
   obtain ⟨-, hu, -, -, -, -, hDataZ, hO⟩ := hS
-  have hN : ∀ k, S.projectedUnitValuation (u k) = n746359 S.projectedUnitValuation u := val_coord_eq_max_of_pairSums hO
-  have hMaxNe7 : n746359 S.projectedUnitValuation u ≠ 0 := by
+  have hN : ∀ k, S.projectedUnitValuation (u k) = maxCoordValuation S.projectedUnitValuation u := val_coord_eq_max_of_pairSums hO
+  have hMaxNe7 : maxCoordValuation S.projectedUnitValuation u ≠ 0 := by
     rw [← hN 0]
     exact (map_ne_zero S.projectedUnitValuation).2 (hu.ne 0)
   have hpp : ∀ i j, pp D S.projectedUnitValuation u i j = S.projectedUnitValuation (logDeriv2 D (u i / u j)) ^ 7 :=
@@ -639,12 +639,12 @@ theorem level_bound_of_compat_closed {K F : Type} [Field K] [IsAlgClosed K] [Cha
   have hom : ∀ i j, S.projectedUnitValuation (logDeriv2 D (u i / u j)) ≤ M := fun i j => by
     rw [hdiff]
     exact (S.projectedUnitValuation.map_sub _ _).trans (max_le (haM i) (haM j))
-  have hMaxLePowSeven : f670928 D S.projectedUnitValuation u ≤ M ^ 7 := by
-    unfold ArithmeticCore.DiophantineExamples.f670928
+  have hMaxLePowSeven : pairValuationSup D S.projectedUnitValuation u ≤ M ^ 7 := by
+    unfold ArithmeticCore.DiophantineExamples.pairValuationSup
     exact Finset.sup_le fun c _ => by
       rw [hpp]
       exact pow_le_pow_left₀ zero_le (hom _ _) 7
-  have hRatioPowLeMax : ∀ k, S.projectedUnitValuation (logDeriv2 D (u k / u 3)) ^ 7 ≤ f670928 D S.projectedUnitValuation u := fun k => by
+  have hRatioPowLeMax : ∀ k, S.projectedUnitValuation (logDeriv2 D (u k / u 3)) ^ 7 ≤ pairValuationSup D S.projectedUnitValuation u := fun k => by
     rw [← hpp]
     exact Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D S.projectedUnitValuation u c.1 c.2)
       (Finset.mem_univ (k, 3))
@@ -655,7 +655,7 @@ theorem level_bound_of_compat_closed {K F : Type} [Field K] [IsAlgClosed K] [Cha
     · rcases le_total (S.projectedUnitValuation (logDeriv2 D (u 0 / u 3))) (S.projectedUnitValuation (logDeriv2 D (u 1 / u 3))) with h' | h'
       · exact ⟨1, by rw [hM, max_eq_left h, max_eq_right h']⟩
       · exact ⟨0, by rw [hM, max_eq_left h, max_eq_left h']⟩
-  have hPowSevenLeMax : M ^ 7 ≤ f670928 D S.projectedUnitValuation u := by
+  have hPowSevenLeMax : M ^ 7 ≤ pairValuationSup D S.projectedUnitValuation u := by
     obtain ⟨k, hk⟩ := hMk
     rw [← hk]
     exact hRatioPowLeMax k
@@ -700,26 +700,26 @@ theorem level_bound_of_compat_closed {K F : Type} [Field K] [IsAlgClosed K] [Cha
     calc S.projectedUnitValuation 2 * S.projectedUnitValuation y ≤ S.projectedUnitValuation 2 * M := by gcongr
       _ < 1 * M := mul_lt_mul_of_pos_right h2               hMPos
       _ = M := one_mul M
-  have hz : ∀ t, f670928 D S.projectedUnitValuation u ≤ o153732 D S.projectedUnitValuation (permutePairing t u) := fun t => not_lt.1 fun h => hDataZ ⟨t, h⟩
+  have hz : ∀ t, pairValuationSup D S.projectedUnitValuation u ≤ pairValuationMax D S.projectedUnitValuation (permutePairing t u) := fun t => not_lt.1 fun h => hDataZ ⟨t, h⟩
   have key : ∀ y z : F, S.projectedUnitValuation y < M → S.projectedUnitValuation z < M →
-      ¬ f670928 D S.projectedUnitValuation u ≤ max (S.projectedUnitValuation y ^ 7) (S.projectedUnitValuation z ^ 7) := by
+      ¬ pairValuationSup D S.projectedUnitValuation u ≤ max (S.projectedUnitValuation y ^ 7) (S.projectedUnitValuation z ^ 7) := by
     intro y z hy hz' h
     have h7 := h.trans_lt (max_lt (pow_lt_pow_left₀ hy zero_le (by norm_num))
       (pow_lt_pow_left₀ hz' zero_le (by norm_num)))
     exact lt_irrefl _ (hPowSevenLeMax.trans_lt h7)
-  have n0 : o153732 D S.projectedUnitValuation (permutePairing 0 u) =
+  have n0 : pairValuationMax D S.projectedUnitValuation (permutePairing 0 u) =
       max (S.projectedUnitValuation (logDeriv2 D (u 0 / u 1)) ^ 7) (S.projectedUnitValuation (logDeriv2 D (u 2 / u 3)) ^ 7) := by
-    unfold ArithmeticCore.DiophantineExamples.o153732
+    unfold ArithmeticCore.DiophantineExamples.pairValuationMax
     rw [hPairPowerFormula, hPairPowerFormula]
     rfl
-  have n1 : o153732 D S.projectedUnitValuation (permutePairing 1 u) =
+  have n1 : pairValuationMax D S.projectedUnitValuation (permutePairing 1 u) =
       max (S.projectedUnitValuation (logDeriv2 D (u 0 / u 2)) ^ 7) (S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ^ 7) := by
-    unfold ArithmeticCore.DiophantineExamples.o153732
+    unfold ArithmeticCore.DiophantineExamples.pairValuationMax
     rw [hPairPowerFormula, hPairPowerFormula]
     rfl
-  have hFineEq : o153732 D S.projectedUnitValuation (permutePairing 2 u) =
+  have hFineEq : pairValuationMax D S.projectedUnitValuation (permutePairing 2 u) =
       max (S.projectedUnitValuation (logDeriv2 D (u 0 / u 3)) ^ 7) (S.projectedUnitValuation (logDeriv2 D (u 2 / u 1)) ^ 7) := by
-    unfold ArithmeticCore.DiophantineExamples.o153732
+    unfold ArithmeticCore.DiophantineExamples.pairValuationMax
     rw [hPairPowerFormula, hPairPowerFormula]
     rfl
   have hc' : S.projectedUnitValuation (logDeriv2 D (u 2 / u 3)) = M := by
@@ -751,7 +751,7 @@ theorem level_bound_of_compat_closed {K F : Type} [Field K] [IsAlgClosed K] [Cha
     exact hSumLt
   have hP : S.projectedUnitValuation (logDeriv2 D (u 1 / u 3) * logDeriv2 D (u 2 / u 3)) = M ^ 2 := by
     rw [map_mul, ha', hc', sq]
-  have hXPowLe : S.projectedUnitValuation X ^ 7 ≤ f670928 D S.projectedUnitValuation u := by
+  have hXPowLe : S.projectedUnitValuation X ^ 7 ≤ pairValuationSup D S.projectedUnitValuation u := by
     by_contra hgt
     rw [not_le] at hgt
     rw [max_eq_right hgt.le, show (S.projectedUnitValuation X ^ 7) ^ 2 = (S.projectedUnitValuation X ^ 2) ^ 7 by
@@ -771,7 +771,7 @@ theorem level_bound_of_compat_closed {K F : Type} [Field K] [IsAlgClosed K] [Cha
       exact S.projectedUnitValuation.map_sub_lt (S.projectedUnitValuation.map_sub_lt hHeightLtXSq hE) hP'
     rw [map_pow] at h3
     exact lt_irrefl _ h3
-  have hmax : max (f670928 D S.projectedUnitValuation u) (S.projectedUnitValuation X ^ 7) ≤ M ^ 7 := max_le hMaxLePowSeven (hXPowLe.trans hMaxLePowSeven)
+  have hmax : max (pairValuationSup D S.projectedUnitValuation u) (S.projectedUnitValuation X ^ 7) ≤ M ^ 7 := max_le hMaxLePowSeven (hXPowLe.trans hMaxLePowSeven)
   have hPowSevenSq : (M ^ 7) ^ 2 = (M ^ 2) ^ 7 := by rw [← pow_mul, ← pow_mul]
   have hE : S.projectedUnitValuation (auxiliaryExpression D S.δ0 q0 u - X ^ 2 - logDeriv2 D (u 1 / u 3) * logDeriv2 D (u 2 / u 3)) < M ^ 2 := by
     refine lt_of_pow_lt_pow_left₀ 7 zero_le (hX.trans_le ?_)
@@ -932,17 +932,17 @@ theorem val_mul_lt_bound {F : Type} [Field F] (v : Valuation F Γ) {s x : F} {N 
 theorem coord_bound_of_step_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ) (d : S.Dir) :
-    secondaryOrder (f670928 D (S.w d) u) = 7 * (secondaryOrder (S.w d (logDeriv2 D (u 1 / u 3))) + 2 * min 0 (secondaryOrder (S.w d τ))) := by
+    secondaryOrder (pairValuationSup D (S.w d) u) = 7 * (secondaryOrder (S.w d (logDeriv2 D (u 1 / u 3))) + 2 * min 0 (secondaryOrder (S.w d τ))) := by
   obtain ⟨-, hu, -, -, -, -, -, hO⟩ := hS
   obtain ⟨hRankBound14, hCA, hτ1, hTauRel⟩ := hτ
   have hNonzero := hu.ne
   have h2 : S.projectedUnitValuation (2 : F) < 1 := by simpa using S.small
-  have hN : ∀ j, S.projectedUnitValuation (u j) = n746359 S.projectedUnitValuation u := by
+  have hN : ∀ j, S.projectedUnitValuation (u j) = maxCoordValuation S.projectedUnitValuation u := by
     intro j
     apply le_antisymm (Finset.le_sup (f := fun i => S.projectedUnitValuation (u i)) (Finset.mem_univ j))
     obtain ⟨k, -, hk⟩ :=
       Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty (fun i => S.projectedUnitValuation (u i))
-    have hk' : n746359 S.projectedUnitValuation u = S.projectedUnitValuation (u k) := hk
+    have hk' : maxCoordValuation S.projectedUnitValuation u = S.projectedUnitValuation (u k) := hk
     by_contra hlt
     rw [not_le, hk] at hlt
     have := hO k j
@@ -954,7 +954,7 @@ theorem coord_bound_of_step_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZ
     apply squareStep_spec
     rw [Valuation.map_neg, sub_neg_eq_add, hN 3]
     exact hO i 3
-  have hEqualVals : n746359 (S.w d) u = S.w d (u 3) := by
+  have hEqualVals : maxCoordValuation (S.w d) u = S.w d (u 3) := by
     apply le_antisymm
     · exact Finset.sup_le fun i _ => (hU i).le
     · exact Finset.le_sup (f := fun i => S.w d (u i)) (Finset.mem_univ 3)
@@ -1077,11 +1077,11 @@ theorem coord_bound_of_step_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZ
       | exact hDiffTwoZero | exact hDiffTwoOne | exact hDiffTwoThree | exact hDiffThreeZero | exact hDiffThreeOne | exact hDiffThreeTwo
   have hpp : ∀ i j, pp D (S.w d) u i j = S.w d (E i - E j) ^ 7 := by
     intro i j
-    show S.w d (u i * u j * logDeriv2 D (u i / u j) ^ 7) / n746359 (S.w d) u ^ 2 = _
+    show S.w d (u i * u j * logDeriv2 D (u i / u j) ^ 7) / maxCoordValuation (S.w d) u ^ 2 = _
     rw [map_mul, map_mul, map_pow, hU i, hU j, hEqualVals, hom, pow_two]
     exact mul_div_cancel_left₀ _ (mul_ne_zero hu3 hu3)
-  have hep : ArithmeticCore.DiophantineExamples.f670928 D (S.w d) u = T ^ 7 := by
-    unfold ArithmeticCore.DiophantineExamples.f670928
+  have hep : ArithmeticCore.DiophantineExamples.pairValuationSup D (S.w d) u = T ^ 7 := by
+    unfold ArithmeticCore.DiophantineExamples.pairValuationSup
     apply le_antisymm
     · exact Finset.sup_le fun c _ => by rw [hpp]; exact pow_le_pow_left' (hV c.1 c.2) 7
     · rcases le_total (S.w d τ) 1 with h | h
@@ -1262,12 +1262,12 @@ theorem squareStep_weight_bound {K F : Type} [Field K] [Field F] [Algebra K F] {
 
 theorem squareStep_shift_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) (v : Fin 4 → F) :
-    sameDim (n746359 (S.w d) v) (n746359 S.projectedUnitValuation v) :=
+    sameDim (maxCoordValuation (S.w d) v) (maxCoordValuation S.projectedUnitValuation v) :=
   sameDim_finset_sup _ _ _ fun i => squareStep_weight_bound S d (v i)
 
 theorem squareStep_level_le {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) (v : Fin 4 → F) :
-    sameDim (f670928 D (S.w d) v) (f670928 D S.projectedUnitValuation v) :=
+    sameDim (pairValuationSup D (S.w d) v) (pairValuationSup D S.projectedUnitValuation v) :=
   sameDim_finset_sup _ _ _ fun _ =>
     sameDim_div (squareStep_weight_bound S d _)
       (sameDim_pow (squareStep_shift_bound S d v) 2)
@@ -1275,7 +1275,7 @@ theorem squareStep_level_le {K F : Type} [Field K] [Field F] [Algebra K F] {D : 
 theorem squareStep_dir_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) (δ : F → F) (v : Fin 4 → F) :
     sameDim (normalizedRankWeight D (S.w d) δ v)
-      (S.projectedUnitValuation ((∏ i, v i) * halfSymbol D δ (v 1 / v 3) (v 2 / v 3) ^ 7) / n746359 S.projectedUnitValuation v ^ 4) :=
+      (S.projectedUnitValuation ((∏ i, v i) * halfSymbol D δ (v 1 / v 3) (v 2 / v 3) ^ 7) / maxCoordValuation S.projectedUnitValuation v ^ 4) :=
   sameDim_div (squareStep_weight_bound S d _)
     (sameDim_pow (squareStep_shift_bound S d v) 4)
 
@@ -1343,7 +1343,7 @@ theorem mul_pow_seven_div_mono {a x y N : Γ} (h : x ≤ y) : a * x ^ 7 / N ≤ 
   exact mul_le_mul_left (mul_le_mul_right (pow_le_pow_left' h 7) a) _
 
 theorem maxVal_perm {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F)
-    (σ : Equiv.Perm (Fin 4)) : n746359 w (u ∘ σ) = n746359 w u := by
+    (σ : Equiv.Perm (Fin 4)) : maxCoordValuation w (u ∘ σ) = maxCoordValuation w u := by
   apply le_antisymm
   · exact Finset.sup_le fun i _ =>
       Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ (σ i))
@@ -1355,53 +1355,53 @@ theorem maxVal_perm {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F)
 theorem approx_error_combined {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ δ' : F → F) (φ : F) (h2 : w 2 ≠ 0)
     (hc : ∀ g, w (δ' g - δ g - φ * D g) ≤ w 2 * w g) (u : Fin 4 → F) (hNonzero : ∀ i, u i ≠ 0)
-    (σ : Equiv.Perm (Fin 4)) (hk : normalizedRankWeight D w δ (u ∘ σ) ≤ f670928 D w u) :
+    (σ : Equiv.Perm (Fin 4)) (hk : normalizedRankWeight D w δ (u ∘ σ) ≤ pairValuationSup D w u) :
     w ((∏ i, (u ∘ σ) i) * halfSymbol D δ' ((u ∘ σ) 1 / (u ∘ σ) 3) ((u ∘ σ) 2 / (u ∘ σ) 3) ^ 7) /
-      n746359 w (u ∘ σ) ^ 4 ≤ f670928 D w u := by
+      maxCoordValuation w (u ∘ σ) ^ 4 ≤ pairValuationSup D w u := by
   set v := u ∘ σ with hWitness
   have hvNe : ∀ i, v i ≠ 0 := fun i => hNonzero (σ i)
-  have hle : ∀ i, w (v i) ≤ n746359 w v := fun i =>
+  have hle : ∀ i, w (v i) ≤ maxCoordValuation w v := fun i =>
     Finset.le_sup (f := fun i => w (v i)) (Finset.mem_univ i)
-  have hN : n746359 w v ≠ 0 :=
+  have hN : maxCoordValuation w v ≠ 0 :=
     ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 ((Valuation.ne_zero_iff w).2 (hvNe 0))) (hle 0))
-  have hpp : ∀ i j, pp D w v i j ≤ f670928 D w u := fun i j => by
-    show w (v i * v j * logDeriv2 D (v i / v j) ^ 7) / n746359 w v ^ 2 ≤ _
+  have hpp : ∀ i j, pp D w v i j ≤ pairValuationSup D w u := fun i j => by
+    show w (v i * v j * logDeriv2 D (v i / v j) ^ 7) / maxCoordValuation w v ^ 2 ≤ _
     rw [hWitness, maxVal_perm]
     exact Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2)
       (Finset.mem_univ (σ i, σ j))
   have hRankLe14 := approx_error_bound D w δ δ' φ h2 hc (div_ne_zero (hvNe 1) (hvNe 3))
     (div_ne_zero (hvNe 2) (hvNe 3))
-  have hom : ∀ i, w (∏ i, v i) * w (logDeriv2 D (v i / v 3)) ^ 7 / n746359 w v ^ 4 ≤ pp D w v i 3 →
-      w (∏ i, v i) * w (logDeriv2 D (v i / v 3)) ^ 7 / n746359 w v ^ 4 ≤ f670928 D w u :=
+  have hom : ∀ i, w (∏ i, v i) * w (logDeriv2 D (v i / v 3)) ^ 7 / maxCoordValuation w v ^ 4 ≤ pp D w v i 3 →
+      w (∏ i, v i) * w (logDeriv2 D (v i / v 3)) ^ 7 / maxCoordValuation w v ^ 4 ≤ pairValuationSup D w u :=
     fun i h => le_trans h (hpp i 3)
   rw [map_mul, map_pow]
   rcases le_max_iff.1 hRankLe14 with h | h
   · refine le_trans (mul_pow_seven_div_mono h) (le_trans (le_of_eq ?_) hk)
-    show _ = w ((∏ i, v i) * halfSymbol D δ (v 1 / v 3) (v 2 / v 3) ^ 7) / n746359 w v ^ 4
+    show _ = w ((∏ i, v i) * halfSymbol D δ (v 1 / v 3) (v 2 / v 3) ^ 7) / maxCoordValuation w v ^ 4
     rw [map_mul, map_pow]
   rcases le_max_iff.1 h with h | h
   · refine le_trans (mul_pow_seven_div_mono h) (hom 1 ?_)
-    show _ ≤ w (v 1 * v 3 * logDeriv2 D (v 1 / v 3) ^ 7) / n746359 w v ^ 2
+    show _ ≤ w (v 1 * v 3 * logDeriv2 D (v 1 / v 3) ^ 7) / maxCoordValuation w v ^ 2
     simp only [Fin.prod_univ_four, map_mul, map_pow]
-    calc w (v 0) * w (v 1) * w (v 2) * w (v 3) * w (logDeriv2 D (v 1 / v 3)) ^ 7 / n746359 w v ^ 4
-        = w (v 0) * w (v 2) * (w (v 1) * w (v 3) * w (logDeriv2 D (v 1 / v 3)) ^ 7) / n746359 w v ^ 4 := by
+    calc w (v 0) * w (v 1) * w (v 2) * w (v 3) * w (logDeriv2 D (v 1 / v 3)) ^ 7 / maxCoordValuation w v ^ 4
+        = w (v 0) * w (v 2) * (w (v 1) * w (v 3) * w (logDeriv2 D (v 1 / v 3)) ^ 7) / maxCoordValuation w v ^ 4 := by
           congr 1
           ac_rfl
       _ ≤ _ := mul_div_pow_four_le (hle 0) (hle 2) hN
   · refine le_trans (mul_pow_seven_div_mono h) (hom 2 ?_)
-    show _ ≤ w (v 2 * v 3 * logDeriv2 D (v 2 / v 3) ^ 7) / n746359 w v ^ 2
+    show _ ≤ w (v 2 * v 3 * logDeriv2 D (v 2 / v 3) ^ 7) / maxCoordValuation w v ^ 2
     simp only [Fin.prod_univ_four, map_mul, map_pow]
-    calc w (v 0) * w (v 1) * w (v 2) * w (v 3) * w (logDeriv2 D (v 2 / v 3)) ^ 7 / n746359 w v ^ 4
-        = w (v 0) * w (v 1) * (w (v 2) * w (v 3) * w (logDeriv2 D (v 2 / v 3)) ^ 7) / n746359 w v ^ 4 := by
+    calc w (v 0) * w (v 1) * w (v 2) * w (v 3) * w (logDeriv2 D (v 2 / v 3)) ^ 7 / maxCoordValuation w v ^ 4
+        = w (v 0) * w (v 1) * (w (v 2) * w (v 3) * w (logDeriv2 D (v 2 / v 3)) ^ 7) / maxCoordValuation w v ^ 4 := by
           congr 1
           ac_rfl
       _ ≤ _ := mul_div_pow_four_le (hle 0) (hle 1) hN
 
 theorem blockVector_val_le_max {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (w : Valuation F Γ) (u : Fin 4 → F) (hu : NondegenerateSolution D u) : f670928 D w u ≠ 0 := by
+    (w : Valuation F Γ) (u : Fin 4 → F) (hu : NondegenerateSolution D u) : pairValuationSup D w u ≠ 0 := by
   obtain ⟨i, j, h⟩ := hu.exists_nondegenerate_index
   have hq : u i / u j ≠ 0 := div_ne_zero (hu.ne i) (hu.ne j)
-  have hN : n746359 w u ≠ 0 :=
+  have hN : maxCoordValuation w u ≠ 0 :=
     ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 ((Valuation.ne_zero_iff w).2 (hu.ne 0)))
       (Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ 0)))
   have hp : pp D w u i j ≠ 0 := by
@@ -1414,9 +1414,9 @@ theorem blockVector_val_le_max {K F : Type} [Field K] [Field F] [Algebra K F] (D
 
 theorem order_bound_of_step_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
-    (hS : MatchedCorrectionHypotheses u S q0 q) (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ f670928 D S.projectedUnitValuation u) (d : S.Dir)
+    (hS : MatchedCorrectionHypotheses u S q0 q) (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) (d : S.Dir)
     (hd : ¬ HasSubmaximalPairing D (S.w d) u) :
-    directionalRadiusOrder u S d ≤ 14 * secondaryOrder (f670928 D (S.w d) u) := by
+    directionalRadiusOrder u S d ≤ 14 * secondaryOrder (pairValuationSup D (S.w d) u) := by
   have hu : NondegenerateSolution D u := hS.2.1
   obtain ⟨φ, hφ⟩ := S.compat d
   have hTwoNe2 : (2 : F) ≠ 0 := by
@@ -1498,10 +1498,10 @@ theorem lt_one_iff_dim_order3 (γ : Γ) (h : γ ≠ 0) : γ < 1 ↔ size2 γ < 0
 
 theorem compat_val_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} (hO : AllPairSumsBelowMax S.projectedUnitValuation u) (i : Fin 4) :
-    S.projectedUnitValuation (u i) = n746359 S.projectedUnitValuation u := by
+    S.projectedUnitValuation (u i) = maxCoordValuation S.projectedUnitValuation u := by
   obtain ⟨m, -, hm⟩ :=
     Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty (fun k => S.projectedUnitValuation (u k))
-  have hm' : n746359 S.projectedUnitValuation u = S.projectedUnitValuation (u m) := hm
+  have hm' : maxCoordValuation S.projectedUnitValuation u = S.projectedUnitValuation (u m) := hm
   apply le_antisymm (Finset.le_sup (f := fun k => S.projectedUnitValuation (u k)) (Finset.mem_univ i))
   by_contra hle
   have hlt : S.projectedUnitValuation (u i) < S.projectedUnitValuation (u m) := hm ▸ not_le.mp hle
@@ -1598,8 +1598,8 @@ theorem coords_val_bound {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (u : Fin 4 → F) {c : Γ} (hc : c ≠ 0)
     (h : ∀ i, w (u i) = c) (i j : Fin 4) :
     pp D w u i j = w (logDeriv2 D (u i / u j)) ^ 7 := by
-  have hn : n746359 w u = c := by
-    unfold n746359
+  have hn : maxCoordValuation w u = c := by
+    unfold maxCoordValuation
     simp only [h]
     exact Finset.sup_const Finset.univ_nonempty c
   unfold pp
@@ -1609,15 +1609,15 @@ theorem coords_val_bound {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem level_contradiction_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ) :
-    f670928 D S.projectedUnitValuation u = S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ^ 7 ∧ ∀ d, f670928 D (S.w d) u ≠ 0 ∧
-      size2 (f670928 D (S.w d) u) = 7 * size2 (S.w d (logDeriv2 D (u 1 / u 3))) := by
+    pairValuationSup D S.projectedUnitValuation u = S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ^ 7 ∧ ∀ d, pairValuationSup D (S.w d) u ≠ 0 ∧
+      size2 (pairValuationSup D (S.w d) u) = 7 * size2 (S.w d (logDeriv2 D (u 1 / u 3))) := by
   have hS' := hS
   obtain ⟨-, hu, -, -, -, -, -, hO⟩ := hS'
   have hNonzero : ∀ i, u i ≠ 0 := hu.ne
   obtain ⟨i0, -, hSupEq9⟩ :=
     Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty (fun i => S.projectedUnitValuation (u i))
-  have hMaxEq : n746359 S.projectedUnitValuation u = S.projectedUnitValuation (u i0) := by
-    unfold n746359
+  have hMaxEq : maxCoordValuation S.projectedUnitValuation u = S.projectedUnitValuation (u i0) := by
+    unfold maxCoordValuation
     exact hSupEq9
   have hw : ∀ i, S.projectedUnitValuation (u i) = S.projectedUnitValuation (u i0) := by
     intro i
@@ -1673,8 +1673,8 @@ theorem level_contradiction_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZ
     intro i j
     rw [hom]
     exact (Valuation.map_sub _ _ _).trans (max_le (hk i) (hk j))
-  have hFPos2 : f670928 D S.projectedUnitValuation u = S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ^ 7 := by
-    unfold f670928
+  have hFPos2 : pairValuationSup D S.projectedUnitValuation u = S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ^ 7 := by
+    unfold pairValuationSup
     apply le_antisymm
     · exact Finset.sup_le fun c _ => by
         show pp D S.projectedUnitValuation u c.1 c.2 ≤ _
@@ -1691,17 +1691,17 @@ theorem level_contradiction_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZ
     exact e
   have hCoordBound2 := coords_val_bound D (S.w d) u hLastNe hWitness
   have hValBlockNeZero : S.w d (logDeriv2 D (u 1 / u 3)) ≠ 0 := (_root_.map_ne_zero _).mpr ha0
-  have hle : S.w d (logDeriv2 D (u 1 / u 3)) ^ 7 ≤ f670928 D (S.w d) u := by
+  have hle : S.w d (logDeriv2 D (u 1 / u 3)) ^ 7 ≤ pairValuationSup D (S.w d) u := by
     rw [← hCoordBound2 1 3]
-    unfold f670928
+    unfold pairValuationSup
     exact Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D (S.w d) u c.1 c.2)
       (Finset.mem_univ (1, 3))
   have hValBlockPowNeZero : S.w d (logDeriv2 D (u 1 / u 3)) ^ 7 ≠ 0 := pow_ne_zero 7 hValBlockNeZero
-  have hMaxNeZero : f670928 D (S.w d) u ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr hValBlockPowNeZero) hle)
+  have hMaxNeZero : pairValuationSup D (S.w d) u ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr hValBlockPowNeZero) hle)
   refine ⟨hMaxNeZero, ?_⟩
   obtain ⟨c, -, hcMax⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     (fun c : Fin 4 × Fin 4 => pp D (S.w d) u c.1 c.2)
-  have hCostEq : f670928 D (S.w d) u = S.w d (logDeriv2 D (u c.1 / u c.2)) ^ 7 := by
+  have hCostEq : pairValuationSup D (S.w d) u = S.w d (logDeriv2 D (u c.1 / u c.2)) ^ 7 := by
     rw [← hCoordBound2]
     exact hcMax
   have hMaxBlockNe : S.w d (logDeriv2 D (u c.1 / u c.2)) ≠ 0 := fun h =>
@@ -1830,26 +1830,26 @@ theorem dimPair_pow {x x' : Γ} (hx : (x = 0 ↔ x' = 0) ∧ size2 x = size2 x')
 
 theorem squareStep_level_nonneg {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (u : Fin 4 → F) (d : S.Dir) :
-    (f670928 D (S.w d) u = 0 ↔ f670928 D S.projectedUnitValuation u = 0) ∧ size2 (f670928 D (S.w d) u) = size2 (f670928 D S.projectedUnitValuation u) := by
+    (pairValuationSup D (S.w d) u = 0 ↔ pairValuationSup D S.projectedUnitValuation u = 0) ∧ size2 (pairValuationSup D (S.w d) u) = size2 (pairValuationSup D S.projectedUnitValuation u) := by
   have hw : ∀ g, (S.w d g = 0 ↔ S.projectedUnitValuation g = 0) ∧ size2 (S.w d g) = size2 (S.projectedUnitValuation g) := fun g =>
     ⟨by rw [Valuation.zero_iff, Valuation.zero_iff], S.size d g⟩
-  have hA : (n746359 (S.w d) u = 0 ↔ n746359 S.projectedUnitValuation u = 0) ∧ size2 (n746359 (S.w d) u) = size2 (n746359 S.projectedUnitValuation u) :=
+  have hA : (maxCoordValuation (S.w d) u = 0 ↔ maxCoordValuation S.projectedUnitValuation u = 0) ∧ size2 (maxCoordValuation (S.w d) u) = size2 (maxCoordValuation S.projectedUnitValuation u) :=
     dimPair_finset_prod _ _ _ fun i => hw (u i)
-  unfold ArithmeticCore.DiophantineExamples.f670928 ArithmeticCore.DiophantineExamples.pp
+  unfold ArithmeticCore.DiophantineExamples.pairValuationSup ArithmeticCore.DiophantineExamples.pp
   exact dimPair_finset_prod _ _ _ fun c =>
     dimPair_max (hw _) (dimPair_pow hA 2)
 
 theorem weight_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q)
-    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ f670928 D S.projectedUnitValuation u) (d : S.Dir) :
-    size2 (pairingGrowth D (S.w d) (S.δ d) u) = 14 * size2 (f670928 D (S.w d) u) := by
+    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) (d : S.Dir) :
+    size2 (pairingGrowth D (S.w d) (S.δ d) u) = 14 * size2 (pairValuationSup D (S.w d) u) := by
   obtain ⟨hL, hu, hB, hF0, hF, -, hDataZ, -⟩ := hS
   have h1 := hL.2.2.1 K F D u hu S q0 q hB hF0 hF d
-  have h0 : pairingGrowth D S.projectedUnitValuation S.δ0 u = f670928 D S.projectedUnitValuation u ^ 14 := by
+  have h0 : pairingGrowth D S.projectedUnitValuation S.δ0 u = pairValuationSup D S.projectedUnitValuation u ^ 14 := by
     unfold ArithmeticCore.DiophantineExamples.pairingGrowth
     rw [dite_cond_eq_false (eq_false hDataZ)]
-    show max (f670928 D S.projectedUnitValuation u) (approxDefect D S.projectedUnitValuation S.δ0 u) ^ 14 = _
+    show max (pairValuationSup D S.projectedUnitValuation u) (approxDefect D S.projectedUnitValuation S.δ0 u) ^ 14 = _
     rw [max_eq_left hIndexJ]
   rw [h1, h0, dim_pow_any, (squareStep_level_nonneg S u d).2]
   push_cast
@@ -1879,8 +1879,8 @@ theorem dim_neg_of_lt_one_order_zero2 {γ : Γ} (h0 : γ ≠ 0) (h : γ < 1) (ho
 theorem shift_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) (d : S.Dir)
-    (hd : o153732 D (S.w d) (permutePairing 0 u) < f670928 D (S.w d) u) :
-    f670928 D (S.w d) u ^ 6 *
+    (hd : pairValuationMax D (S.w d) (permutePairing 0 u) < pairValuationSup D (S.w d) u) :
+    pairValuationSup D (S.w d) u ^ 6 *
         S.w d ((u 0 + u 1) / u 3 * halfSymbol D (S.δ d) (u 1 / u 3) ((u 0 + u 1) / u 3)) ^ 56 ≤
       pairingGrowth D (S.w d) (S.δ d) u := by
   have hNonzero : ∀ i, u i ≠ 0 := hS.2.1.ne
@@ -1902,8 +1902,8 @@ theorem shift_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [
   have heq : ∀ i, S.w d (u i) = S.w d (u 1) := fun i => by
     have h := (pair_sum_bound_closed hS d i 1).1
     rwa [map_div₀, div_eq_one_iff_eq hw1] at h
-  have hnA : ArithmeticCore.ValuationComplexes.n746359 (S.w d) u = S.w d (u 1) := by
-    unfold ArithmeticCore.ValuationComplexes.n746359
+  have hnA : ArithmeticCore.ValuationComplexes.maxCoordValuation (S.w d) u = S.w d (u 1) := by
+    unfold ArithmeticCore.ValuationComplexes.maxCoordValuation
     simp_rw [heq]
     exact Finset.sup_const Finset.univ_nonempty _
   have hDegreeOne2 : ArithmeticCore.ValuationComplexes.pairMaxRatio (S.w d) u = 1 := by
@@ -1977,8 +1977,8 @@ theorem eq_of_dim_order_eq5 {a b : Γ} (ha : a ≠ 0) (hb : b ≠ 0) (h1 : size2
 theorem dir_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ) (d : S.Dir)
-    (hd : o153732 D (S.w d) (permutePairing 0 u) < f670928 D (S.w d) u)
-    (hF : secondaryOrder (f670928 D (S.w d) u) = 7 * (secondaryOrder (S.w d (logDeriv2 D (u 1 / u 3))) + 2 * min 0 (secondaryOrder (S.w d τ)))) :
+    (hd : pairValuationMax D (S.w d) (permutePairing 0 u) < pairValuationSup D (S.w d) u)
+    (hF : secondaryOrder (pairValuationSup D (S.w d) u) = 7 * (secondaryOrder (S.w d (logDeriv2 D (u 1 / u 3))) + 2 * min 0 (secondaryOrder (S.w d τ)))) :
     0 < secondaryOrder (S.w d τ) := by
   by_contra hNegReal
   have hneg := not_lt.mp hNegReal
@@ -2003,7 +2003,7 @@ theorem dir_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Fi
   obtain ⟨hDirBound2, hCOrder2⟩ := hC d
   have hMinEq : min 0 (secondaryOrder (S.w d τ)) = secondaryOrder (S.w d τ) := min_eq_right hneg
   rw [hMinEq] at hF
-  have hE : f670928 D (S.w d) u = S.w d (logDeriv2 D (u 2 / u 3)) ^ 7 := by
+  have hE : pairValuationSup D (S.w d) u = S.w d (logDeriv2 D (u 2 / u 3)) ^ 7 := by
     rw [hc]
     apply eq_of_dim_order_eq5 hDirBound2 (pow_ne_zero 7 hc0)
     · rw [hCOrder2, (dim_order_pow3 hc0 7).1, (dim_order_mul7 hyValNe (pow_ne_zero 2 hTauValNe)).1,
@@ -2020,18 +2020,18 @@ theorem dir_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Fi
     have h1 := (pair_sum_bound_closed hS d i 3).1
     rw [map_div₀, div_eq_one_iff_eq hu3] at h1
     exact h1
-  have hnA : n746359 (S.w d) u = S.w d (u 3) := by
+  have hnA : maxCoordValuation (S.w d) u = S.w d (u 3) := by
     apply le_antisymm
     · exact Finset.sup_le fun i _ => (hui i).le
     · exact Finset.le_sup (f := fun i => S.w d (u i)) (Finset.mem_univ 3)
-  have hpp : pp D (S.w d) u 2 3 = f670928 D (S.w d) u := by
+  have hpp : pp D (S.w d) u 2 3 = pairValuationSup D (S.w d) u := by
     rw [hE, pp, hnA, map_mul, map_mul, map_pow, hui 2, div_eq_iff (pow_ne_zero 2 hu3), sq]
     exact mul_comm _ _
   have hFineId : permutePairing 0 u = u := by
     funext i
     simp [permutePairing]
   rw [hFineId] at hd
-  have hle : f670928 D (S.w d) u ≤ o153732 D (S.w d) u := by
+  have hle : pairValuationSup D (S.w d) u ≤ pairValuationMax D (S.w d) u := by
     rw [← hpp]
     exact le_max_right _ _
   exact absurd hd (not_lt.mpr hle)
@@ -2091,10 +2091,10 @@ theorem compat_coord_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D : D
   rw [map_mul, map_pow, hτ.2.2.1, one_pow, one_mul]
 
 theorem val_eq_max_coord_valuation_of_pair_sums_below_max {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F)
-    (hO : AllPairSumsBelowMax w u) (j : Fin 4) : w (u j) = n746359 w u := by
+    (hO : AllPairSumsBelowMax w u) (j : Fin 4) : w (u j) = maxCoordValuation w u := by
   obtain ⟨i0, -, hSupEq9⟩ :=
     Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty (fun i => w (u i))
-  have e : n746359 w u = w (u i0) := hSupEq9
+  have e : maxCoordValuation w u = w (u i0) := hSupEq9
   have hlt : w (u j + u i0) < w (u i0) := e ▸ hO j i0
   have : u j = -u i0 + (u j + u i0) := by ring
   rw [e, this, Valuation.map_add_eq_of_lt_left _ (by rwa [Valuation.map_neg]),
@@ -2103,7 +2103,7 @@ theorem val_eq_max_coord_valuation_of_pair_sums_below_max {F : Type} [Field F] (
 theorem encoded_level_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ)
-    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ f670928 D S.projectedUnitValuation u) :
+    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) :
     S.projectedUnitValuation (halfSymbol D S.δ0 (-u 1 / u 3) (-u 2 / u 3)) ≤ S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ∧
       ∀ d, S.projectedUnitValuation (halfSymbol D (S.δ d) (-u 1 / u 3) (-u 2 / u 3)) ≤ S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) := by
   obtain ⟨-, hu, -, -, -, -, -, hO⟩ := id hS
@@ -2122,13 +2122,13 @@ theorem encoded_level_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZ
       simpa using this
     have h3 := h1.trans hIndexJ
     rw [(level_contradiction_closed hS hτ).1] at h3
-    have hn : n746359 S.projectedUnitValuation u ≠ 0 := by
+    have hn : maxCoordValuation S.projectedUnitValuation u ≠ 0 := by
       rw [← hnA 0]
       exact (_root_.map_ne_zero _).mpr (hu.ne 0)
     have e : normalizedRankWeight D S.projectedUnitValuation S.δ0 u = S.projectedUnitValuation (halfSymbol D S.δ0 (u 1 / u 3) (u 2 / u 3)) ^ 7 := by
       unfold normalizedRankWeight
       rw [map_mul, map_prod, Fin.prod_univ_four, hnA 0, hnA 1, hnA 2, hnA 3, map_pow,
-        show n746359 S.projectedUnitValuation u * n746359 S.projectedUnitValuation u * n746359 S.projectedUnitValuation u * n746359 S.projectedUnitValuation u = n746359 S.projectedUnitValuation u ^ 4 by
+        show maxCoordValuation S.projectedUnitValuation u * maxCoordValuation S.projectedUnitValuation u * maxCoordValuation S.projectedUnitValuation u * maxCoordValuation S.projectedUnitValuation u = maxCoordValuation S.projectedUnitValuation u ^ 4 by
           simp only [pow_succ, pow_zero, one_mul]]
       exact mul_div_cancel_left₀ _ (pow_ne_zero 4 hn)
     rwa [e] at h3
@@ -2572,9 +2572,9 @@ end Aux7
 theorem level_upper_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ)
-    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ f670928 D S.projectedUnitValuation u) (d : S.Dir)
-    (hd : o153732 D (S.w d) (permutePairing 0 u) < f670928 D (S.w d) u) :
-    directionalRadiusOrder u S d ≤ 14 * secondaryOrder (f670928 D (S.w d) u) + 56 * parameterOrderBound S τ d := by
+    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) (d : S.Dir)
+    (hd : pairValuationMax D (S.w d) (permutePairing 0 u) < pairValuationSup D (S.w d) u) :
+    directionalRadiusOrder u S d ≤ 14 * secondaryOrder (pairValuationSup D (S.w d) u) + 56 * parameterOrderBound S τ d := by
   open Aux7 in
   obtain ⟨hCLe28, hValCA⟩ := level_contradiction_closed hS hτ
   have hRankBound14 := squareStep_level_bound_closed hS
@@ -2600,7 +2600,7 @@ theorem level_upper_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZer
     rw [S.size, hτ.2.2.1]
     simp [size2]
     rfl
-  have hOrderEq25 : secondaryOrder (f670928 D (S.w d) u) = 7 * secondaryOrder (S.w d (logDeriv2 D (u 1 / u 3))) := by
+  have hOrderEq25 : secondaryOrder (pairValuationSup D (S.w d) u) = 7 * secondaryOrder (S.w d (logDeriv2 D (u 1 / u 3))) := by
     rw [hApprox71, min_eq_left hTauValNe.le]
     ring
   have hk := Aux7.pow_fifty_six_bound _ _ _ _ hNonzero hTauValNe2 hα hE hD hlg hDimZero2 hOrderEq25
@@ -2684,12 +2684,12 @@ theorem squareStep_prev_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D 
 theorem pair_val_lower_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) :
-    (∀ i, S.projectedUnitValuation (u i) = n746359 S.projectedUnitValuation u) ∧ (∀ d i, S.w d (u i) = n746359 (S.w d) u) ∧
+    (∀ i, S.projectedUnitValuation (u i) = maxCoordValuation S.projectedUnitValuation u) ∧ (∀ d i, S.w d (u i) = maxCoordValuation (S.w d) u) ∧
       ∀ d i j, S.w d (u i + u j) < S.w d (u j) := by
   have hO : AllPairSumsBelowMax S.projectedUnitValuation u := hS.2.2.2.2.2.2.2
   obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup (Finset.univ : Finset (Fin 4))
     Finset.univ_nonempty (fun i => S.projectedUnitValuation (u i))
-  have hnA : n746359 S.projectedUnitValuation u = S.projectedUnitValuation (u k) := hk
+  have hnA : maxCoordValuation S.projectedUnitValuation u = S.projectedUnitValuation (u k) := hk
   have h0 : ∀ i, S.projectedUnitValuation (u i) = S.projectedUnitValuation (u k) := by
     intro i
     have h1 : S.projectedUnitValuation (u i + u k) < S.projectedUnitValuation (u k) := by rw [← hnA]; exact hO i k
@@ -2700,7 +2700,7 @@ theorem pair_val_lower_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K
     have h1 : S.projectedUnitValuation (u i - -u k) < S.projectedUnitValuation (-u k) := by
       rw [sub_neg_eq_add, Valuation.map_neg, ← hnA]; exact hO i k
     rw [squareStep_prev_bound S d h1, Valuation.map_neg]
-  have hnd : ∀ d, n746359 (S.w d) u = S.w d (u k) := by
+  have hnd : ∀ d, maxCoordValuation (S.w d) u = S.w d (u k) := by
     intro d
     apply le_antisymm
     · exact Finset.sup_le fun i _ => (hd d i).le
@@ -2733,8 +2733,8 @@ theorem compat_of_hu_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D : D
 
 theorem coords_deriv_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (u : Fin 4 → F) (w : Valuation F Γ) :
-    n746359 w (permutePairing 1 u) = n746359 w u ∧ f670928 D w (permutePairing 1 u) = f670928 D w u := by
-  have hA : n746359 w (permutePairing 1 u) = n746359 w u :=
+    maxCoordValuation w (permutePairing 1 u) = maxCoordValuation w u ∧ pairValuationSup D w (permutePairing 1 u) = pairValuationSup D w u := by
+  have hA : maxCoordValuation w (permutePairing 1 u) = maxCoordValuation w u :=
     sup_comp_perm2 (fun i => w (u i)) (Equiv.swap 1 2)
   refine ⟨hA, ?_⟩
   show Finset.univ.sup (fun c : Fin 4 × Fin 4 => pp D w (permutePairing 1 u) c.1 c.2) =
@@ -2764,11 +2764,11 @@ theorem logDeriv_div_nonzero {K F : Type} [Field K] [Field F] [Algebra K F]
   field_simp
 
 theorem coords_deriv_val_le {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (u : Fin 4 → F) (w : Valuation F Γ) (hu : NondegenerateSolution D u) (hU : ∀ i, w (u i) = n746359 w u) :
-    f670928 D w u = max (w (logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3))) ^ 7 ∧
-      w (logDeriv2 D (u 1 / u 3)) ^ 7 ≤ o153732 D w (permutePairing 1 u) := by
+    (u : Fin 4 → F) (w : Valuation F Γ) (hu : NondegenerateSolution D u) (hU : ∀ i, w (u i) = maxCoordValuation w u) :
+    pairValuationSup D w u = max (w (logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3))) ^ 7 ∧
+      w (logDeriv2 D (u 1 / u 3)) ^ 7 ≤ pairValuationMax D w (permutePairing 1 u) := by
   have hNonzero := hu.ne
-  have hnCase : n746359 w u ≠ 0 := by rw [← hU 0]; exact (Valuation.ne_zero_iff _).mpr (hNonzero 0)
+  have hnCase : maxCoordValuation w u ≠ 0 := by rw [← hU 0]; exact (Valuation.ne_zero_iff _).mpr (hNonzero 0)
   have hpp : ∀ i j, pp D w u i j = w (logDeriv2 D (u i / u j)) ^ 7 := by
     intro i j
     simp only [pp, Valuation.map_mul, Valuation.map_pow, hU]
@@ -2826,7 +2826,7 @@ theorem coords_deriv_val_le {K F : Type} [Field K] [Field F] [Algebra K F] (D : 
     rcases le_total (w (logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3))) with h | h
     · rw [hM, max_eq_right h]; exact h23
     · rw [hM, max_eq_left h]; exact h13
-  · have hFineMaxEq : n746359 w (permutePairing 1 u) = n746359 w u := (coords_deriv_bound D u w).1
+  · have hFineMaxEq : maxCoordValuation w (permutePairing 1 u) = maxCoordValuation w u := (coords_deriv_bound D u w).1
     have e2 : permutePairing 1 u 2 = u 1 := by
       show u (Equiv.swap 1 (Fin.succ 1) 2) = u 1
       congr 1
@@ -2896,12 +2896,12 @@ theorem projected_half_symbol_sub_le_max_log_deriv {K F : Type} [Field K] [Field
 
 theorem level_lower_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
-    (hS : MatchedCorrectionHypotheses u S q0 q) (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ f670928 D S.projectedUnitValuation u) :
-    pairingGrowth D S.projectedUnitValuation S.δ0 u = f670928 D S.projectedUnitValuation u ^ 14 := by
+    (hS : MatchedCorrectionHypotheses u S q0 q) (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) :
+    pairingGrowth D S.projectedUnitValuation S.δ0 u = pairValuationSup D S.projectedUnitValuation u ^ 14 := by
   have hDataZ : ¬ HasSubmaximalPairing D S.projectedUnitValuation u := hS.2.2.2.2.2.2.1
   rw [ArithmeticCore.DiophantineExamples.pairingGrowth, dif_neg hDataZ]
-  have hm : max (f670928 D S.projectedUnitValuation u) (Finset.univ.sup fun k => normalizedRankWeight D S.projectedUnitValuation S.δ0 (u ∘ Equiv.swap 0 k)) =
-      f670928 D S.projectedUnitValuation u := max_eq_left hIndexJ
+  have hm : max (pairValuationSup D S.projectedUnitValuation u) (Finset.univ.sup fun k => normalizedRankWeight D S.projectedUnitValuation S.δ0 (u ∘ Equiv.swap 0 k)) =
+      pairValuationSup D S.projectedUnitValuation u := max_eq_left hIndexJ
   rw [hm]
 
 theorem coord_val_eq_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
@@ -2925,7 +2925,7 @@ theorem coord_val_eq_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] 
 theorem order_lower_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ)
-    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ f670928 D S.projectedUnitValuation u) :
+    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) :
     S.projectedUnitValuation (halfSymbol D S.δ0 (-u 1 / u 3) (-u 2 / u 3)) ≤ S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) := by
   have hu : NondegenerateSolution D u := hS.2.1
   have hU := (pair_val_lower_closed hS).1
@@ -2947,9 +2947,9 @@ theorem order_lower_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZer
         logDeriv2 D (u 2 / u 3) := by ring
     rw [e] at h4
     rw [h4, h1]
-  have hep : f670928 D S.projectedUnitValuation u = S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ^ 7 := by
+  have hep : pairValuationSup D S.projectedUnitValuation u = S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ^ 7 := by
     rw [(coords_deriv_val_le D u S.projectedUnitValuation hu hU).1, hc, max_self]
-  have hnA : n746359 S.projectedUnitValuation u ≠ 0 := by
+  have hnA : maxCoordValuation S.projectedUnitValuation u ≠ 0 := by
     rw [← hU 0]; exact (Valuation.ne_zero_iff _).mpr (hNonzero 0)
   have hk : normalizedRankWeight D S.projectedUnitValuation S.δ0 (u ∘ Equiv.swap 0 0) ≤ approxDefect D S.projectedUnitValuation S.δ0 u :=
     Finset.le_sup (f := fun k : Fin 4 => normalizedRankWeight D S.projectedUnitValuation S.δ0 (u ∘ Equiv.swap 0 k)) (Finset.mem_univ 0)
@@ -2985,7 +2985,7 @@ theorem order_lower_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZer
 theorem projected_auxiliary_expression_lt_log_deriv_sq {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ)
-    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ f670928 D S.projectedUnitValuation u) (d : S.Dir) :
+    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) (d : S.Dir) :
     S.projectedUnitValuation (auxiliaryExpression D (S.δ d) (q d) u) < S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ^ 2 := by
   have hA := squareStep_level_bound_closed hS
   have hU := (pair_val_lower_closed hS).1
@@ -3056,7 +3056,7 @@ theorem squareStep_order_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D
 theorem step_order_contradiction {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ)
-    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ f670928 D S.projectedUnitValuation u) (d : S.Dir) (ht : 1 < S.w d τ) :
+    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) (d : S.Dir) (ht : 1 < S.w d τ) :
     S.w d ((u 0 + u 2) / u 3 * halfSymbol D (S.δ d) (u 2 / u 3) ((u 0 + u 2) / u 3)) =
       S.w d (logDeriv2 D (u 1 / u 3)) * S.w d τ := by
   have hu : NondegenerateSolution D u := hS.2.1
@@ -3278,7 +3278,7 @@ theorem step_order_contradiction {K F : Type} [Field K] [IsAlgClosed K] [CharZer
 
 theorem level_order_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
-    (hS : MatchedCorrectionHypotheses u S q0 q) (d : S.Dir) (hd : o153732 D (S.w d) (permutePairing 1 u) < f670928 D (S.w d) u) :
+    (hS : MatchedCorrectionHypotheses u S q0 q) (d : S.Dir) (hd : pairValuationMax D (S.w d) (permutePairing 1 u) < pairValuationSup D (S.w d) u) :
     symbolOrMinorSize D (S.w d) (S.δ d) (permutePairing 1 u) =
       S.w d ((u 0 + u 2) / u 3 * halfSymbol D (S.δ d) (u 2 / u 3) ((u 0 + u 2) / u 3)) ^ 7 ∧
       pairMaxRatio (S.w d) (permutePairing 1 u) = 1 := by
@@ -3294,7 +3294,7 @@ theorem level_order_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZer
   have h1 := hu.ne 1
   have h2 := hu.ne 2
   have h3 := hu.ne 3
-  have hN : n746359 (S.w d) u ≠ 0 := by rw [← hU' 0]; exact (Valuation.ne_zero_iff _).mpr h0
+  have hN : maxCoordValuation (S.w d) u ≠ 0 := by rw [← hU' 0]; exact (Valuation.ne_zero_iff _).mpr h0
   have hControlled8 : LocalConfiguration D (S.w d) (permutePairing 1 u) := by
     refine ⟨hep ▸ hd, ?_, ?_⟩
     · rw [e0, e1]; exact hP d 0 2
@@ -3317,9 +3317,9 @@ theorem level_order_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZer
 theorem step_dim_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ)
-    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ f670928 D S.projectedUnitValuation u) (d : S.Dir)
-    (hd : o153732 D (S.w d) (permutePairing 1 u) < f670928 D (S.w d) u) :
-    directionalRadiusOrder u S d ≤ 14 * secondaryOrder (f670928 D (S.w d) u) + 56 * parameterOrderBound S τ d := by
+    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) (d : S.Dir)
+    (hd : pairValuationMax D (S.w d) (permutePairing 1 u) < pairValuationSup D (S.w d) u) :
+    directionalRadiusOrder u S d ≤ 14 * secondaryOrder (pairValuationSup D (S.w d) u) + 56 * parameterOrderBound S τ d := by
   have hu : NondegenerateSolution D u := hS.2.1
   have hTwoLt6 : S.w d 2 < 1 := by
     have h := squareStep_next_bound S d (g := (2 : F)) (h := 1) (by simpa using S.small)
@@ -3338,7 +3338,7 @@ theorem step_dim_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K
     by_contra hc
     rw [not_lt] at hc
     obtain ⟨he, hn⟩ := coords_deriv_val_le D u (S.w d) hu (hEqualU d)
-    have hle : f670928 D (S.w d) u ≤ o153732 D (S.w d) (permutePairing 1 u) := by
+    have hle : pairValuationSup D (S.w d) u ≤ pairValuationMax D (S.w d) (permutePairing 1 u) := by
       rw [he]
       refine le_trans (le_of_eq ?_) hn
       congr 1
@@ -3349,17 +3349,17 @@ theorem step_dim_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K
         _ = _ := one_mul _
     exact absurd hd (not_lt.mpr hle)
   have htd : S.w d τ ≠ 0 := ne_of_gt (lt_trans zero_lt_one ht)
-  have hCostEq2 : f670928 D (S.w d) u = (S.w d τ ^ 2 * S.w d (logDeriv2 D (u 1 / u 3))) ^ 7 := by
+  have hCostEq2 : pairValuationSup D (S.w d) u = (S.w d τ ^ 2 * S.w d (logDeriv2 D (u 1 / u 3))) ^ 7 := by
     rw [(coords_deriv_val_le D u (S.w d) hu (hEqualU d)).1, hc']
     congr 1
     exact max_eq_right (le_mul_of_one_le_left' (one_le_pow_of_one_le' ht.le 2))
-  have hFPos2 : f670928 D S.projectedUnitValuation u = S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ^ 7 := by
+  have hFPos2 : pairValuationSup D S.projectedUnitValuation u = S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ^ 7 := by
     rw [(coords_deriv_val_le D u S.projectedUnitValuation hu hPairLower).1, hc0, max_self]
   have hcont := hS.1.2.2.1 K F D u hu S q0 q hS.2.2.1 hS.2.2.2.1 hS.2.2.2.2.1 d
   have hTorusData := level_lower_bound_closed hS hIndexJ
   obtain ⟨hjs, hDegreeOne2⟩ := level_order_bound_closed hS d hd
   have hDirInfo := step_order_contradiction hS hτ hIndexJ d ht
-  have hC : (pairMaxRatio (S.w d) (permutePairing 1 u) * f670928 D (S.w d) (permutePairing 1 u)) ^ 6 *
+  have hC : (pairMaxRatio (S.w d) (permutePairing 1 u) * pairValuationSup D (S.w d) (permutePairing 1 u)) ^ 6 *
       symbolOrMinorSize D (S.w d) (S.δ d) (permutePairing 1 u) ^ 8 ≤ pairingGrowth D (S.w d) (S.δ d) u := by
     rw [hRadiusEq5]
     unfold ArithmeticCore.DiophantineExamples.localValuationBound
@@ -3477,11 +3477,11 @@ theorem squareStep_shift_val {K F : Type} [Field K] [Field F] [Algebra K F] {D :
 
 theorem squareStep_weight_val {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (S : DirectionalValuationSystem 2 K F D) {u : Fin 4 → F} (hO : AllPairSumsBelowMax S.projectedUnitValuation u) :
-    (∀ i, S.projectedUnitValuation (u i) = n746359 S.projectedUnitValuation u) ∧ ∀ d i, S.w d (u i) = S.w d (u 3) := by
+    (∀ i, S.projectedUnitValuation (u i) = maxCoordValuation S.projectedUnitValuation u) ∧ ∀ d i, S.w d (u i) = S.w d (u 3) := by
   obtain ⟨j, -, hj⟩ := Finset.exists_mem_eq_sup (Finset.univ : Finset (Fin 4))
     Finset.univ_nonempty (fun i => S.projectedUnitValuation (u i))
-  have hj' : n746359 S.projectedUnitValuation u = S.projectedUnitValuation (u j) := hj
-  have h1 : ∀ i, S.projectedUnitValuation (u i) = n746359 S.projectedUnitValuation u := by
+  have hj' : maxCoordValuation S.projectedUnitValuation u = S.projectedUnitValuation (u j) := hj
+  have h1 : ∀ i, S.projectedUnitValuation (u i) = maxCoordValuation S.projectedUnitValuation u := by
     intro i
     have h : S.projectedUnitValuation (u i - -u j) < S.projectedUnitValuation (-u j) := by
       rw [sub_neg_eq_add, Valuation.map_neg, ← hj']; exact hO i j
@@ -3492,7 +3492,7 @@ theorem squareStep_weight_val {K F : Type} [Field K] [Field F] [Algebra K F] {D 
   rw [squareStep_shift_val S h d, Valuation.map_neg]
 
 theorem maxVal_of_const {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F) (c : Γ)
-    (h : ∀ i, w (u i) = c) : n746359 w u = c := by
+    (h : ∀ i, w (u i) = c) : maxCoordValuation w u = c := by
   show Finset.univ.sup (fun i => w (u i)) = c
   rw [show (fun i => w (u i)) = fun _ => c from funext h]
   exact Finset.sup_const Finset.univ_nonempty _
@@ -3514,11 +3514,11 @@ theorem pp_eq_val_log_deriv_pow_seven2 {K F : Type} [Field K] [Field F] [Algebra
     div_self (pow_ne_zero 2 hc), one_mul]
 
 theorem pair_valuation_sup_comp_perm {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) (hn : n746359 w (u ∘ σ) = n746359 w u) :
-    DiophantineExamples.f670928 D w (u ∘ σ) = DiophantineExamples.f670928 D w u := by
+    (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) (hn : maxCoordValuation w (u ∘ σ) = maxCoordValuation w u) :
+    DiophantineExamples.pairValuationSup D w (u ∘ σ) = DiophantineExamples.pairValuationSup D w u := by
   have hp : ∀ i j, DiophantineExamples.pp D w (u ∘ σ) i j = DiophantineExamples.pp D w u (σ i) (σ j) := by
     intro i j; unfold DiophantineExamples.pp; rw [hn]; rfl
-  unfold DiophantineExamples.f670928
+  unfold DiophantineExamples.pairValuationSup
   apply le_antisymm
   · refine Finset.sup_le fun c _ => ?_
     rw [hp]
@@ -3540,9 +3540,9 @@ theorem logDeriv_inv_mul {K F : Type} [Field K] [Field F] [Algebra K F] (D : Der
 
 theorem compat_level_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {τ : F} (hu : DiophantineExamples.NondegenerateSolution D u)
-    (hMaxNe7 : ∀ i, S.projectedUnitValuation (u i) = n746359 S.projectedUnitValuation u) (hτ : stepCompatibility u S τ) :
-    DiophantineExamples.f670928 D S.projectedUnitValuation u = S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ^ 7 := by
-  have hnA : n746359 S.projectedUnitValuation u ≠ 0 := by rw [← hMaxNe7 3]; exact (Valuation.ne_zero_iff _).mpr (hu.ne 3)
+    (hMaxNe7 : ∀ i, S.projectedUnitValuation (u i) = maxCoordValuation S.projectedUnitValuation u) (hτ : stepCompatibility u S τ) :
+    DiophantineExamples.pairValuationSup D S.projectedUnitValuation u = S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ^ 7 := by
+  have hnA : maxCoordValuation S.projectedUnitValuation u ≠ 0 := by rw [← hMaxNe7 3]; exact (Valuation.ne_zero_iff _).mpr (hu.ne 3)
   have hg : ∀ k, S.projectedUnitValuation (u k / u 3) = 1 := fun k => by rw [map_div₀, hMaxNe7 k, hMaxNe7 3, div_self hnA]
   have hom : ∀ k, S.projectedUnitValuation (logDeriv2 D (u k / u 3)) = S.projectedUnitValuation (D (u k / u 3)) := fun k => by
     unfold logDeriv2; rw [map_div₀, hg k, div_one]
@@ -3577,11 +3577,11 @@ theorem compat_level_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D : D
       unfold logDeriv2
       rw [Derivation.map_one_eq_zero, zero_div, Valuation.map_zero]
       exact zero_le
-  have hle : DiophantineExamples.pp D S.projectedUnitValuation u 1 3 ≤ DiophantineExamples.f670928 D S.projectedUnitValuation u :=
+  have hle : DiophantineExamples.pp D S.projectedUnitValuation u 1 3 ≤ DiophantineExamples.pairValuationSup D S.projectedUnitValuation u :=
     Finset.le_sup (f := fun c : Fin 4 × Fin 4 => DiophantineExamples.pp D S.projectedUnitValuation u c.1 c.2) (Finset.mem_univ (1, 3))
   rw [pp_eq_val_log_deriv_pow_seven2 D S.projectedUnitValuation u _ hnA hMaxNe7] at hle
   refine le_antisymm ?_ hle
-  unfold DiophantineExamples.f670928
+  unfold DiophantineExamples.pairValuationSup
   refine Finset.sup_le fun c _ => ?_
   show DiophantineExamples.pp D S.projectedUnitValuation u c.1 c.2 ≤ _
   rw [pp_eq_val_log_deriv_pow_seven2 D S.projectedUnitValuation u _ hnA hMaxNe7]
@@ -3600,14 +3600,14 @@ theorem dim_le_of_le22 {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) (h : x ≤ y) : 
 
 theorem compat_order_bound {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {τ : F} (hu : DiophantineExamples.NondegenerateSolution D u)
-    (hMaxNe7 : ∀ i, S.projectedUnitValuation (u i) = n746359 S.projectedUnitValuation u) (hEqualVals : ∀ d i, S.w d (u i) = S.w d (u 3))
-    (hτ : stepCompatibility u S τ) (d : S.Dir) (hNonzero : DiophantineExamples.f670928 D (S.w d) u ≠ 0) :
-    size2 (DiophantineExamples.f670928 D (S.w d) u) ≤ 7 * size2 (S.projectedUnitValuation (logDeriv2 D (u 1 / u 3))) := by
+    (hMaxNe7 : ∀ i, S.projectedUnitValuation (u i) = maxCoordValuation S.projectedUnitValuation u) (hEqualVals : ∀ d i, S.w d (u i) = S.w d (u 3))
+    (hτ : stepCompatibility u S τ) (d : S.Dir) (hNonzero : DiophantineExamples.pairValuationSup D (S.w d) u ≠ 0) :
+    size2 (DiophantineExamples.pairValuationSup D (S.w d) u) ≤ 7 * size2 (S.projectedUnitValuation (logDeriv2 D (u 1 / u 3))) := by
   have hwUThreeNeZero : S.w d (u 3) ≠ 0 := (Valuation.ne_zero_iff _).mpr (hu.ne 3)
-  have hnA : n746359 S.projectedUnitValuation u ≠ 0 := by rw [← hMaxNe7 3]; exact (Valuation.ne_zero_iff _).mpr (hu.ne 3)
+  have hnA : maxCoordValuation S.projectedUnitValuation u ≠ 0 := by rw [← hMaxNe7 3]; exact (Valuation.ne_zero_iff _).mpr (hu.ne 3)
   obtain ⟨c, -, hc⟩ := Finset.exists_mem_eq_sup (Finset.univ : Finset (Fin 4 × Fin 4))
     Finset.univ_nonempty (fun c : Fin 4 × Fin 4 => DiophantineExamples.pp D (S.w d) u c.1 c.2)
-  have he : DiophantineExamples.f670928 D (S.w d) u = S.w d (logDeriv2 D (u c.1 / u c.2)) ^ 7 := by
+  have he : DiophantineExamples.pairValuationSup D (S.w d) u = S.w d (logDeriv2 D (u c.1 / u c.2)) ^ 7 := by
     rw [← pp_eq_val_log_deriv_pow_seven2 D (S.w d) u _ hwUThreeNeZero (hEqualVals d)]; exact hc
   have hom : logDeriv2 D (u c.1 / u c.2) ≠ 0 := by
     intro h; rw [he, h, Valuation.map_zero, zero_pow (by norm_num)] at hNonzero; exact hNonzero rfl
@@ -3625,7 +3625,7 @@ theorem compat_order_bound {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem encoded_order_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ) (d : S.Dir)
-    (hd : o153732 D (S.w d) (permutePairing 2 u) < f670928 D (S.w d) u) :
+    (hd : pairValuationMax D (S.w d) (permutePairing 2 u) < pairValuationSup D (S.w d) u) :
     S.w d (τ + 1) < 1 ∧
       S.w d (logDeriv2 D (u 2 / u 1)) = S.w d (τ + 1) ^ 2 * S.w d (logDeriv2 D (u 1 / u 3)) := by
   obtain ⟨hMaxNe7, hEqualVals⟩ := squareStep_weight_val S hS.2.2.2.2.2.2.2
@@ -3673,18 +3673,18 @@ theorem encoded_order_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZ
     · rw [not_lt] at hneg; exact hOrderNonpos.trans hneg
   have hProdNe2 : S.w d (τ + 1) ^ 2 * S.w d (logDeriv2 D (u 1 / u 3)) ≠ 0 := mul_ne_zero (pow_ne_zero 2 hτ1) ha
   have hnn : (S.w d (τ + 1) ^ 2 * S.w d (logDeriv2 D (u 1 / u 3))) ^ 7 ≤
-      DiophantineExamples.o153732 D (S.w d) (permutePairing 2 u) := by
+      DiophantineExamples.pairValuationMax D (S.w d) (permutePairing 2 u) := by
     refine le_trans ?_ (le_max_right _ _)
     rw [pp_eq_val_log_deriv_pow_seven2 D (S.w d) (permutePairing 2 u) (S.w d (u 3)) hwUThreeNeZero (fun i => hEqualVals d _), ← hBlockEq]
     exact le_of_eq (by simp [permutePairing, Equiv.swap_apply_def])
-  have hNonzero : DiophantineExamples.f670928 D (S.w d) u ≠ 0 := ne_of_gt (lt_of_le_of_lt zero_le hd)
+  have hNonzero : DiophantineExamples.pairValuationSup D (S.w d) u ≠ 0 := ne_of_gt (lt_of_le_of_lt zero_le hd)
   have hTauLocalAux := compat_order_bound hu hMaxNe7 hEqualVals hτ d hNonzero
   have hTauEstimate3 := coord_bound_of_step_closed hS hτ d
   obtain ⟨hm1, hOrdMul⟩ := dim_order_mul_pair (pow_ne_zero 2 hτ1) ha
   obtain ⟨hFirst27, hOrdPow2⟩ := dim_order_pow_pair hτ1 2
   obtain ⟨hp1, hp2⟩ := dim_order_pow_pair hProdNe2 7
   have hla : size2 (S.w d (logDeriv2 D (u 1 / u 3))) = size2 (S.projectedUnitValuation (logDeriv2 D (u 1 / u 3))) := S.size d _
-  have hep : DiophantineExamples.f670928 D (S.w d) u ≤ (S.w d (τ + 1) ^ 2 * S.w d (logDeriv2 D (u 1 / u 3))) ^ 7 := by
+  have hep : DiophantineExamples.pairValuationSup D (S.w d) u ≤ (S.w d (τ + 1) ^ 2 * S.w d (logDeriv2 D (u 1 / u 3))) ^ 7 := by
     rw [le_iff_dim_order_nonzero hNonzero (pow_ne_zero 7 hProdNe2), hp1, hp2, hm1, hOrdMul, hFirst27, hOrdPow2, hDimZero]
     push_cast at hTauLocalAux hTauEstimate3 ⊢
     rcases lt_or_eq_of_le hTauLocalAux with h | h
@@ -3870,7 +3870,7 @@ theorem normalized_rank_weight_eq_val_half_symbol_pow_seven {K F : Type} [Field 
 theorem level_dim_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ)
-    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ f670928 D S.projectedUnitValuation u) :
+    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) :
     (∀ i j, S.projectedUnitValuation (logDeriv2 D (u i / u j)) ≤ S.projectedUnitValuation (logDeriv2 D (u 1 / u 3))) ∧
       ∀ s t : F, s ^ 2 = 1 → t ^ 2 = 1 → ∀ i j k l,
         S.projectedUnitValuation (halfSymbol D S.δ0 (s * (u i / u j)) (t * (u k / u l))) ≤ S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ∧
@@ -3878,11 +3878,11 @@ theorem level_dim_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero 
             S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) := by
   have hu : DiophantineExamples.NondegenerateSolution D u := hS.2.1
   obtain ⟨hMaxNe7, -⟩ := squareStep_weight_val S hS.2.2.2.2.2.2.2
-  have hnA : n746359 S.projectedUnitValuation u ≠ 0 := by rw [← hMaxNe7 3]; exact (Valuation.ne_zero_iff _).mpr (hu.ne 3)
+  have hnA : maxCoordValuation S.projectedUnitValuation u ≠ 0 := by rw [← hMaxNe7 3]; exact (Valuation.ne_zero_iff _).mpr (hu.ne 3)
   have hep := compat_level_bound hu hMaxNe7 hτ
   have hom : ∀ i j, S.projectedUnitValuation (logDeriv2 D (u i / u j)) ≤ S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) := by
     intro i j
-    have hle : DiophantineExamples.pp D S.projectedUnitValuation u i j ≤ DiophantineExamples.f670928 D S.projectedUnitValuation u :=
+    have hle : DiophantineExamples.pp D S.projectedUnitValuation u i j ≤ DiophantineExamples.pairValuationSup D S.projectedUnitValuation u :=
       Finset.le_sup (f := fun c : Fin 4 × Fin 4 => DiophantineExamples.pp D S.projectedUnitValuation u c.1 c.2)
         (Finset.mem_univ (i, j))
     rw [pp_eq_val_log_deriv_pow_seven2 D S.projectedUnitValuation u _ hnA hMaxNe7, hep] at hle
@@ -3965,7 +3965,7 @@ theorem level_dim_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero 
 theorem projected_auxiliary_expression_lt_log_deriv_sq2 {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ)
-    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ f670928 D S.projectedUnitValuation u) (d : S.Dir) :
+    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) (d : S.Dir) :
     S.projectedUnitValuation (auxiliaryExpression D (S.δ d) (q d) u) < S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ^ 2 := by
   have hu : DiophantineExamples.NondegenerateSolution D u := hS.2.1
   have hMaxNe7 := (squareStep_weight_val S hS.2.2.2.2.2.2.2).1
@@ -4063,7 +4063,7 @@ theorem blockVector_neg_eq {K F : Type} [Field K] [Field F] [Algebra K F] (D : D
 theorem coord_dim_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ)
-    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ f670928 D S.projectedUnitValuation u) (d : S.Dir) :
+    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) (d : S.Dir) :
     S.projectedUnitValuation (auxiliaryExpression D (S.δ d) (q d) (permutePairing 2 u) + auxiliaryExpression D (S.δ d) (q d) u) <
       S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ^ 2 := by
   have hu : DiophantineExamples.NondegenerateSolution D u := hS.2.1
@@ -4202,8 +4202,8 @@ theorem val_div_two_le {F : Type} [Field F] (w : Valuation F Γ) {m a : F} (h2 :
 theorem step_sum_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ)
-    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ f670928 D S.projectedUnitValuation u) (d : S.Dir)
-    (hd : o153732 D (S.w d) (permutePairing 2 u) < f670928 D (S.w d) u) :
+    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) (d : S.Dir)
+    (hd : pairValuationMax D (S.w d) (permutePairing 2 u) < pairValuationSup D (S.w d) u) :
     S.w d (((u 0 + u 3) / u 1 * halfSymbol D (S.δ d) (-u 3 / u 1) ((u 0 + u 3) / u 1)) ^ 2 -
         logDeriv2 D (u 1 / u 3) * D ((u 0 + u 3) / u 1)) <
       (S.w d (logDeriv2 D (u 1 / u 3)) * S.w d (τ + 1)) ^ 2 := by
@@ -4227,7 +4227,7 @@ theorem step_sum_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K
     have := squareStep_dir_val S (x := (2 : F)) (y := 1) (by rwa [Valuation.map_one]) d
     rwa [Valuation.map_one] at this
   have hbNe26 : (u 0 + u 3) / u 1 ≠ 0 := div_ne_zero hSumNe7 h1
-  have hnA : 0 < n746359 S.projectedUnitValuation u := by
+  have hnA : 0 < maxCoordValuation S.projectedUnitValuation u := by
     rw [← hMaxNe7 1]; exact zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr h1)
   have hBaseSumRatioSmall : S.projectedUnitValuation ((u 0 + u 3) / u 1) < 1 := by
     rw [map_div₀, hMaxNe7 1, div_lt_one₀ hnA]
@@ -4357,8 +4357,8 @@ end final_contradiction
 theorem step_final_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ)
-    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ f670928 D S.projectedUnitValuation u) (d : S.Dir)
-    (hd : o153732 D (S.w d) (permutePairing 2 u) < f670928 D (S.w d) u) :
+    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) (d : S.Dir)
+    (hd : pairValuationMax D (S.w d) (permutePairing 2 u) < pairValuationSup D (S.w d) u) :
     S.w d (logDeriv2 D (u 1 / u 3)) * S.w d (τ + 1) ≤ S.w d (u 1 * scaledPairSumHalfSymbol D (S.δ d) (permutePairing 2 u)) := by
   obtain ⟨hτ1, hTauAddOneSpec⟩ := final_contradiction.encoded_order_bound_closed hS hτ d hd
   have hDirData := final_contradiction.step_sum_bound_closed hS hτ hIndexJ d hd
@@ -4457,9 +4457,9 @@ theorem step_final_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero
 theorem final_contradiction {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ)
-    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ f670928 D S.projectedUnitValuation u) (d : S.Dir)
-    (hd : o153732 D (S.w d) (permutePairing 2 u) < f670928 D (S.w d) u) :
-    directionalRadiusOrder u S d ≤ 14 * secondaryOrder (f670928 D (S.w d) u) + 56 * parameterOrderBound S τ d := by
+    (hIndexJ : approxDefect D S.projectedUnitValuation S.δ0 u ≤ pairValuationSup D S.projectedUnitValuation u) (d : S.Dir)
+    (hd : pairValuationMax D (S.w d) (permutePairing 2 u) < pairValuationSup D (S.w d) u) :
+    directionalRadiusOrder u S d ≤ 14 * secondaryOrder (pairValuationSup D (S.w d) u) + 56 * parameterOrderBound S τ d := by
   have hL := hS.1
   have hu : DiophantineExamples.NondegenerateSolution D u := hS.2.1
   have hB := hS.2.2.1
@@ -4479,7 +4479,7 @@ theorem final_contradiction {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] 
   have hu' := compat_sum_bound hu (Equiv.swap 1 3)
   have hLocalDir2 := hL.2.1 K F D _ hu' (S.w d) (S.δ d) (q d) hTwoLt6 (S.ap d) (hF d)
   have hSwapEq : ∀ i, S.w d ((u ∘ Equiv.swap 1 3) i) = S.w d (u 3) := fun i => hEqualVals d _
-  have hSwapMax : n746359 (S.w d) (u ∘ Equiv.swap 1 3) = n746359 (S.w d) u := by
+  have hSwapMax : maxCoordValuation (S.w d) (u ∘ Equiv.swap 1 3) = maxCoordValuation (S.w d) u := by
     rw [maxVal_of_const _ _ _ hSwapEq, maxVal_of_const _ _ _ (hEqualVals d)]
   have hep := pair_valuation_sup_comp_perm D (S.w d) u (Equiv.swap 1 3) hSwapMax
   have hFineId : permutePairing 2 u = u ∘ Equiv.swap 1 3 := rfl
@@ -4506,7 +4506,7 @@ theorem final_contradiction {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] 
     rw [maxVal_of_const _ _ _ hSwapEq]
     simp only [hSwapEq, max_self, min_self]
     exact div_self hN
-  have hRadiusLower : ∀ E, E ≤ f670928 D (S.w d) u →
+  have hRadiusLower : ∀ E, E ≤ pairValuationSup D (S.w d) u →
       E ^ 6 * (S.w d (logDeriv2 D (u 1 / u 3)) * S.w d (τ + 1)) ^ 56 ≤ pairingGrowth D (S.w d) (S.δ d) u := by
     intro E hE
     rw [hRadiusEq5]
@@ -4514,7 +4514,7 @@ theorem final_contradiction {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] 
     rw [hDegreeOne2, one_mul, hep, hjs, ← pow_mul]
     exact mul_le_mul' (pow_le_pow_left' hE 6) (pow_le_pow_left' hDirInfo 56)
   have hFPos2 := compat_level_bound hu hMaxNe7 ⟨ha0, hTauProp, hTauNeZero3, hτ1⟩
-  have hRadiusEq : pairingGrowth D S.projectedUnitValuation S.δ0 u = f670928 D S.projectedUnitValuation u ^ 14 := by
+  have hRadiusEq : pairingGrowth D S.projectedUnitValuation S.δ0 u = pairValuationSup D S.projectedUnitValuation u ^ 14 := by
     unfold DiophantineExamples.pairingGrowth; rw [dif_neg hDataZ]; exact congrArg (· ^ 14) (max_eq_left hIndexJ)
   have hcont := hL.2.2.1 K F D u hu S q0 q hB hF0 hF d
   have hBaseBlockNeZero : S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ≠ 0 := (Valuation.ne_zero_iff _).mpr ha0
@@ -4535,7 +4535,7 @@ theorem final_contradiction {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] 
   show secondaryOrder (pairingGrowth D (S.w d) (S.δ d) u) ≤ _
   unfold parameterOrderBound
   by_cases ht : 0 ≤ secondaryOrder (S.w d τ)
-  · have hE : S.w d (logDeriv2 D (u 1 / u 3)) ^ 7 ≤ f670928 D (S.w d) u := by
+  · have hE : S.w d (logDeriv2 D (u 1 / u 3)) ^ 7 ≤ pairValuationSup D (S.w d) u := by
       rw [← pp_eq_val_log_deriv_pow_seven2 D (S.w d) u _ hN (hEqualVals d) 1 3]
       exact Finset.le_sup (f := fun c : Fin 4 × Fin 4 => DiophantineExamples.pp D (S.w d) u c.1 c.2)
         (Finset.mem_univ (1, 3))
@@ -4569,7 +4569,7 @@ theorem final_contradiction {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] 
       rw [squareStep_shift_val S (y := τ ^ 2 * logDeriv2 D (u 1 / u 3)) ?_ d, map_mul, map_pow]
       rw [map_mul, map_pow, hTauNeZero3, one_pow, one_mul]
       exact hTauProp
-    have hE : (S.w d τ ^ 2 * S.w d (logDeriv2 D (u 1 / u 3))) ^ 7 ≤ f670928 D (S.w d) u := by
+    have hE : (S.w d τ ^ 2 * S.w d (logDeriv2 D (u 1 / u 3))) ^ 7 ≤ pairValuationSup D (S.w d) u := by
       rw [← hc, ← pp_eq_val_log_deriv_pow_seven2 D (S.w d) u _ hN (hEqualVals d) 2 3]
       exact Finset.le_sup (f := fun c : Fin 4 × Fin 4 => DiophantineExamples.pp D (S.w d) u c.1 c.2)
         (Finset.mem_univ (2, 3))
@@ -4654,8 +4654,8 @@ theorem logDeriv_mul_nonzero {K F : Type} [Field K] [Field F] [Algebra K F] (D :
 theorem blockVector_val_eq {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (v : Fin 4 → F) {U : Γ} (hU : U ≠ 0) (hWitness : ∀ k, w (v k) = U)
     (a b : Fin 4) : ArithmeticCore.DiophantineExamples.pp D w v a b = w (logDeriv2 D (v a / v b)) ^ 7 := by
-  have hN : n746359 w v = U := by
-    unfold n746359
+  have hN : maxCoordValuation w v = U := by
+    unfold maxCoordValuation
     simp only [hWitness]
     exact Finset.sup_const Finset.univ_nonempty U
   unfold ArithmeticCore.DiophantineExamples.pp
@@ -4664,7 +4664,7 @@ theorem blockVector_val_eq {K F : Type} [Field K] [Field F] [Algebra K F] (D : D
 theorem pair_order_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} {S : DirectionalValuationSystem 2 K F D} {q0 : F → F} {q : S.Dir → F → F}
     (hS : MatchedCorrectionHypotheses u S q0 q) {τ : F} (hτ : stepCompatibility u S τ) (d : S.Dir) (i : Fin 3)
-    (hd : o153732 D (S.w d) (permutePairing i u) < f670928 D (S.w d) u) :
+    (hd : pairValuationMax D (S.w d) (permutePairing i u) < pairValuationSup D (S.w d) u) :
     0 < parameterOrderBound S τ d := by
   by_contra hk'
   have hk := not_lt.mp hk'
@@ -4682,10 +4682,10 @@ theorem pair_order_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero
       fun i => projectedUnitValuation (u i)
     have h3 : projectedUnitValuation (u 3) = projectedUnitValuation (u k) := val_eq_of_val_add_lt projectedUnitValuation (by
       have := hO 3 k
-      rwa [n746359, hk] at this)
+      rwa [maxCoordValuation, hk] at this)
     intro i
     have := hO i 3
-    rwa [n746359, hk, ← h3] at this
+    rwa [maxCoordValuation, hk, ← h3] at this
   have hEqualU : ∀ i, w (u i) = w (u 3) := fun i =>
     val_eq_of_val_add_lt w (squareStep_order_nonneg S d (hN i))
   have hU : w (u 3) ≠ 0 := w.ne_zero_iff.mpr (hNonzero 3)
@@ -4791,14 +4791,14 @@ theorem pair_order_bound_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero
       ring
     rw [hBlockDiff]
     exact le_trans (w.map_sub _ _) (max_le (hΔ a) (hΔ b))
-  have hep : ArithmeticCore.DiophantineExamples.f670928 D w u ≤ w A ^ 7 := by
-    unfold ArithmeticCore.DiophantineExamples.f670928
+  have hep : ArithmeticCore.DiophantineExamples.pairValuationSup D w u ≤ w A ^ 7 := by
+    unfold ArithmeticCore.DiophantineExamples.pairValuationSup
     refine Finset.sup_le fun c _ => ?_
     rw [blockVector_val_eq D w u hU hEqualU]
     exact pow_le_pow_left' (hAllMax _ _) 7
   have hFineId : ∀ k, w (permutePairing i u k) = w (u 3) := fun k => hEqualU _
-  have hnn : w A ^ 7 ≤ ArithmeticCore.DiophantineExamples.o153732 D w (permutePairing i u) := by
-    unfold ArithmeticCore.DiophantineExamples.o153732
+  have hnn : w A ^ 7 ≤ ArithmeticCore.DiophantineExamples.pairValuationMax D w (permutePairing i u) := by
+    unfold ArithmeticCore.DiophantineExamples.pairValuationMax
     rw [blockVector_val_eq D w (permutePairing i u) hU hFineId, blockVector_val_eq D w (permutePairing i u) hU hFineId]
     simp only [permutePairing, Function.comp_apply]
     rcases (by decide : ∀ j : Fin 3, j = 0 ∨ j = 1 ∨ j = 2) i with rfl | rfl | rfl

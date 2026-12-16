@@ -23,7 +23,7 @@ open Classical in
 def H (Y : Ω → α) : ℝ := ∑ a ∈ Finset.univ.image Y, Real.negMulLog (prob fun ω => Y ω = a)
 def conditionalEntropy (Y : Ω → α) (Z : Ω → β) : ℝ := H (fun ω => (Y ω, Z ω)) - H Z
 
-section jump_iterate_property
+section entropy_helpers
 
 private theorem prob_nonneg_aux (p : Ω → Prop) : 0 ≤ prob p := by
   unfold prob; positivity
@@ -119,7 +119,7 @@ private theorem entropy_le_of_determined_aux {Y : Ω → α} {Z : Ω → β} (h 
 private theorem entropy_le_cross_entropy (Y : Ω → α) (q : α → ℝ) (hq : ∀ ω, 0 < q (Y ω)) (s : Finset α) (hs : ∀ ω, Y ω ∈ s)
     (h0 : ∀ a ∈ s, 0 ≤ q a) (h1 : ∑ a ∈ s, q a ≤ 1) :
     H Y ≤ (∑ ω, -Real.log (q (Y ω))) / Fintype.card Ω := by
-  rcases isEmpty_or_nonempty Ω with hPos22 | hPos22
+  rcases isEmpty_or_nonempty Ω with hOmega | hOmega
   · simp [entropy_of_isEmpty]
   have hNegLogBound : ∀ ω, -Real.log (prob fun ω' => Y ω' = Y ω) ≤
       -Real.log (q (Y ω)) + q (Y ω) / (prob fun ω' => Y ω' = Y ω) - 1 := fun ω => by
@@ -162,7 +162,7 @@ private theorem prediction_error_bound_aux (Y : Ω → α) (Z : Ω → β) (f : 
     conditionalEntropy Y Z ≤ Real.binEntropy (prob fun ω => Y ω ≠ f (Z ω)) +
       (prob fun ω => Y ω ≠ f (Z ω)) * Real.log s.card := by
   classical
-  rcases isEmpty_or_nonempty Ω with hPos22 | hPos22
+  rcases isEmpty_or_nonempty Ω with hOmega | hOmega
   · simp [conditionalEntropy_of_isEmpty, prob]
   have hk : (0 : ℝ) < s.card := Nat.cast_pos.2 (Finset.card_pos.2 ⟨_, hs (Classical.arbitrary Ω)⟩)
   set ε := prob fun ω => Y ω ≠ f (Z ω) with hε
@@ -196,7 +196,7 @@ private theorem prediction_error_bound_aux (Y : Ω → α) (Z : Ω → β) (f : 
   linarith
 
 private theorem entropy_le_log_support_card (Y : Ω → α) {s : Finset α} (hs : ∀ ω, Y ω ∈ s) : H Y ≤ Real.log s.card := by
-  rcases isEmpty_or_nonempty Ω with hPos22 | hPos22
+  rcases isEmpty_or_nonempty Ω with hOmega | hOmega
   · simpa only [entropy_of_isEmpty] using Real.log_natCast_nonneg s.card
   have hk : (0 : ℝ) < s.card := Nat.cast_pos.2 (Finset.card_pos.2 ⟨_, hs (Classical.arbitrary Ω)⟩)
   have h := entropy_le_cross_entropy Y (fun _ => (s.card : ℝ)⁻¹) (fun _ => inv_pos.2 hk) s hs (fun _ _ => (inv_pos.2 hk).le)
@@ -205,7 +205,7 @@ private theorem entropy_le_log_support_card (Y : Ω → α) {s : Finset α} (hs 
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {Θ : ι → Type*} [∀ i, Fintype (Θ i)]
 
-end jump_iterate_property
+end entropy_helpers
 
 theorem conditionalEntropy_le_entropy (Y : Ω → α) (Z : Ω → β) : conditionalEntropy Y Z ≤ H Y := by
   classical

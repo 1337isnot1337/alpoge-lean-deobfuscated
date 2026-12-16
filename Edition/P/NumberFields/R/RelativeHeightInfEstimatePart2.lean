@@ -16,7 +16,7 @@ variable {T : Closed2}
 
 theorem rel_inf_right_le2 (X Y Y' : T.Sub Unit) : T.rel X (Y ⊓ Y') ≤ T.rel X Y + T.rel X Y' := by
   refine (T.rel_triangle X (X ⊓ Y') _).trans ?_
-  rw [T.rel_refl, add_comm]
+  rw [T.rel_inf_right, add_comm]
   exact add_le_add (T.rel_inf_le X Y Y') le_rfl
 
 theorem rel_sup_inf_le_rel_of_modular {S S' B W : T.Sub Unit} (le : S ⊔ S' ≤ B) (hB : T.rel B W ≠ ∞)
@@ -38,7 +38,7 @@ open RelHeightInf in
 theorem rel_height_inf_of_summable (hb : LiftInfCompat) (h : JoinDefectSummable) : RelHeightInf := by
   intro A ℓ a U U' V ha hU hU'
   have scalar := fun S => A.B.rel_scalar ℓ a S ha
-  have nonneg : ∀ S : A.M.Sub Unit, 0 ≤ (padicValInt ℓ (Algebra.norm ℤ a) : ℝ) / Module.finrank ℚ A.F * FiniteRankModel.size2 S :=
+  have nonneg : ∀ S : A.M.Sub Unit, 0 ≤ (padicValInt ℓ (Algebra.norm ℤ a) : ℝ) / Module.finrank ℚ A.F * FiniteRankModel.relativeDimension S :=
     fun S => mul_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (FiniteRankModel.dim_nonneg S)
   have val_sup_add_val_inf2 : (A.B.pl ℓ).T.rel (A.B.placeImage ℓ (U ⊔ U')) (A.B.op ℓ (Matrix.of fun _ _ : Unit => a) (A.B.pl ℓ).T.o) +
       (A.B.pl ℓ).T.rel (A.B.placeImage ℓ U ⊓ A.B.placeImage ℓ U') (A.B.op ℓ (Matrix.of fun _ _ : Unit => a) (A.B.pl ℓ).T.o) =

@@ -62,7 +62,7 @@ theorem joint_measure_prod_upper_sets (x y : Filtration2 L) {U V : Set ℝ} (hU 
     (fun a c h => prod_mono (Ici_subset_Ici.2 h) subset_rfl) (fun a => by rw [hIciProdMeasureEq, inf_comm])
     hU.ordConnected, ← iUnion₂_prod_const, biUnion_Ici_eq_upper_set hU]
 
-theorem jointMeasure_comp (φ ψ : ℝ → ℝ) (hφ : FrobeniusData φ) (hψ : FrobeniusData ψ) (x y : Filtration2 L) :
+theorem jointMeasure_comp (φ ψ : ℝ → ℝ) (hφ : MonotoneWithLinearGrowth φ) (hψ : MonotoneWithLinearGrowth ψ) (x y : Filtration2 L) :
     jointMeasure (comp φ hφ x) (comp ψ hψ y) = (jointMeasure x y).map fun p => (φ p.1, ψ p.2) := by
   have := hφ.mono.measurable
   have := hψ.mono.measurable
@@ -82,7 +82,7 @@ theorem jointMeasure_self (x : Filtration2 L) : jointMeasure x x = x.extendedGro
 theorem iSup_step_Ici (x : Filtration2 L) (a : ℝ) : ⨆ b ∈ Ici a, x.step b = x.step a :=
   le_antisymm (iSup₂_le fun _ hb => x.anti hb) (le_iSup₂_of_le a le_rfl le_rfl)
 
-theorem nonneg_scalar_mul (t : ℝ≥0) : FrobeniusData fun a => (t : ℝ) * a :=
+theorem nonneg_scalar_mul (t : ℝ≥0) : MonotoneWithLinearGrowth fun a => (t : ℝ) * a :=
   ⟨fun a b hab => by gcongr, t, fun a => by rw [abs_mul, NNReal.abs_eq]; gcongr; linarith⟩
 
 theorem scale_eq_comp (t : ℝ≥0) (x : Filtration2 L) : scale_transfer_props t x = comp _ (nonneg_scalar_mul t) x := by
@@ -99,13 +99,13 @@ theorem jointMeasure_scale (s t : ℝ≥0) (x y : Filtration2 L) :
     jointMeasure (scale_transfer_props s x) (scale_transfer_props t y) = (jointMeasure x y).map fun p => ((s : ℝ) * p.1, (t : ℝ) * p.2) := by
   rw [scale_eq_comp, scale_eq_comp, jointMeasure_comp]
 
-theorem admissible_id : FrobeniusData id :=
+theorem admissible_id : MonotoneWithLinearGrowth id :=
   ⟨monotone_id, ⟨1, fun a => by simp only [id, one_mul]; linarith [abs_nonneg a]⟩⟩
 
 theorem comp_id2 (x : Filtration2 L) : comp id admissible_id x = x :=
   Filtration2.ext (funext fun a => by rw [step_comp]; exact iSup_step_Ici x a)
 
-theorem frobenius_data_indicator_of_is_upper_set {U : Set ℝ} (hU : IsUpperSet U) : FrobeniusData (U.indicator 1) :=
+theorem frobenius_data_indicator_of_is_upper_set {U : Set ℝ} (hU : IsUpperSet U) : MonotoneWithLinearGrowth (U.indicator 1) :=
   ⟨fun a b hab => by by_cases ha : a ∈ U <;> by_cases hb : b ∈ U <;> simp_all [hU hab],
     1, fun a => by by_cases ha : a ∈ U <;> simp [ha]; positivity⟩
 

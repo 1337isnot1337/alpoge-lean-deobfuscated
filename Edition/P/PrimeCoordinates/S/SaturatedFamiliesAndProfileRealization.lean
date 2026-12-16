@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs compatible families closed under nonnegative rational sums and extremal
-witnesses, then uses witness order bounds to obtain an affine extension admitting a
-profile realization.
+For algebraically closed K of char p, extends X via MapsBasePair into a compatible
+family closed under ℚ≥0-decompositions and extremal witnesses, then uses witness
+bounds on 0 < l < l' < p l to build DenseScaleApproximation and ProfileRealization.
 -/
 
 module
@@ -25,7 +25,7 @@ variable [IsAlgClosed K]
 open EquivariantFiltrationPair
 theorem exists_saturated_compatible_family (O : AdmissibleData K (finitaryGL p)) (X : EquivariantFiltrationPair O.a) :
     ∃ (O' : AdmissibleData K (finitaryGL p)) (d : EquivariantDimensionMap O.a O'.a) (X' : EquivariantFiltrationPair O'.a)
-        (𝒟 : Set (EquivariantFiltrationPair O'.a)), d.AffineCompatible X X' ∧
+        (𝒟 : Set (EquivariantFiltrationPair O'.a)), d.MapsBasePair X X' ∧
       X' ∈ 𝒟 ∧ (∀ Y ∈ 𝒟, ∀ Z ∈ 𝒟, Compatible3 Y Z) ∧
       (∀ Y ∈ 𝒟, ∀ Z ∈ 𝒟, ∀ s t : ℚ≥0, ∃ W ∈ 𝒟, IsCompatibleDecomposition ((s : ℝ≥0) • Y) ((t : ℝ≥0) • Z) W) ∧
       ∀ Y ∈ 𝒟, ∃ P ∈ 𝒟, IsExtremalWitness Y P := by
@@ -50,8 +50,8 @@ section Mono
 variable {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} (hM : M.mass2 = 1) {X Y P P' : EquivariantFiltrationPair a}
 include hM
 private theorem extremal_witness_congr_left (h : IsExtremalWitness X P) (e : Eqv X Y) : IsExtremalWitness Y P :=
-  ⟨h.compat.congr e ⟨rfl, rfl⟩, h.hPreservesExtremal, by rw [← e.S hM, h.eq, importedHeightGapProof,
-      importedHeightGapProof, e.coordinateSetoid]⟩
+  ⟨h.compat.congr e ⟨rfl, rfl⟩, h.isExtremal, by rw [← e.S hM, h.eq, scaledCoordinateDist,
+      scaledCoordinateDist, e.projectiveHalfBoxSum]⟩
 private theorem smul_witness_le_of_scale_eq {l l' c c' : ℝ≥0} (h : IsExtremalWitness (l • X) P) (h' :
     IsExtremalWitness (l' • X) P') (hc : Compatible3 P P')
     (e : c * (p * l) = c' * l') : Le (c • P) (c' • P') := by
@@ -71,11 +71,11 @@ private theorem witness_order_bounds_of_scale_gap {l l' : ℝ≥0} (h : IsExtrem
   have right : ∀ {W}, Compatible3 P W → Compatible3 ((p : ℝ≥0) • P) W := fun hW => by
     simpa only [EquivariantFiltrationPair.one_smul3] using hW.smul p 1
   constructor
-  · refine le_of_smul_le_of_saturated_extremals hM h'.hPreservesExtremal h.hPreservesExtremal hc sat (θ := l' / (p * l)) ?_ ?_
+  · refine le_of_smul_le_of_saturated_extremals hM h'.isExtremal h.isExtremal hc sat (θ := l' / (p * l)) ?_ ?_
     · rwa [← mul_div_assoc, mul_div_mul_left _ _ hp, one_lt_div h0]
     · simpa only [EquivariantFiltrationPair.one_smul3] using smul_witness_le_of_scale_eq hM h h' hc (c := l' / (p * l)) (c' := 1)
         (by rw [div_mul_cancel₀ _ (mul_ne_zero hp h0.ne'), one_mul])
-  · refine le_of_smul_le_of_saturated_extremals hM ((extremal_smul_p_iff hM).2 h.hPreservesExtremal) h'.hPreservesExtremal
+  · refine le_of_smul_le_of_saturated_extremals hM ((extremal_smul_p_iff hM).2 h.isExtremal) h'.isExtremal
       (right hc).symm (fun s t => ?_) (θ := l / l') ?_ ?_
     · obtain ⟨Y, Q, hY, hQ, c, c'⟩ := sat (t * p) s
       refine ⟨Y, Q, ?_, hQ, c', right c⟩
@@ -84,7 +84,7 @@ private theorem witness_order_bounds_of_scale_gap {l l' : ℝ≥0} (h : IsExtrem
     · rwa [← mul_div_assoc, one_lt_div hLPrimePos]
     · exact smul_witness_le_of_scale_eq hM h' h hc.symm (by field_simp)
 end Mono
-theorem nonempty_of_saturated_family {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} (hM : M.mass2 =
+theorem nonempty_denseScaleApproximation_of_saturated_family {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} (hM : M.mass2 =
     1) {X : EquivariantFiltrationPair a} {𝒟 : Set (EquivariantFiltrationPair a)}
     (hX : X ∈ 𝒟) (hc : ∀ Y ∈ 𝒟, ∀ Z ∈ 𝒟, Compatible3 Y Z)
     (hs : ∀ Y ∈ 𝒟, ∀ Z ∈ 𝒟, ∀ s t : ℚ≥0, ∃ W ∈ 𝒟, IsCompatibleDecomposition ((s : ℝ≥0) • Y) ((t : ℝ≥0) • Z) W)
@@ -93,23 +93,23 @@ theorem nonempty_of_saturated_family {M : FiniteRankModel.{0} K} {a : GroupActio
     by_cases hl : l ∈ Set.range (NNRat.cast : ℚ≥0 → ℝ≥0)
     · obtain ⟨q, rfl⟩ := hl
       obtain ⟨W, hW, sum⟩ := hs X hX X hX q 0
-      obtain ⟨P, hP, hPCompat⟩ := hP W hW
+      obtain ⟨P, hP, hPWitness⟩ := hP W hW
       have e := is_sum_smul_add X q ((0 : ℚ≥0) : ℝ≥0)
       rw [show (q : ℝ≥0) + ((0 : ℚ≥0) : ℝ≥0) = q by simp] at e
-      exact ⟨P, hP, fun _ => extremal_witness_congr_left hM hPCompat ⟨sum.2.1.trans e.2.1.symm, sum.2.2.trans e.2.2.symm⟩⟩
+      exact ⟨P, hP, fun _ => extremal_witness_congr_left hM hPWitness ⟨sum.2.1.trans e.2.1.symm, sum.2.2.trans e.2.2.symm⟩⟩
     · exact ⟨X, hX, fun h => absurd h hl⟩
-  choose P mem hPCompat using ex
-  refine ⟨⟨Set.range NNRat.cast, dense_range_nnrat_cast, P, hPCompat, fun l _ => hc X hX _ (mem l),
+  choose P mem hPWitness using ex
+  refine ⟨⟨Set.range NNRat.cast, dense_range_nnrat_cast, P, hPWitness, fun l _ => hc X hX _ (mem l),
     fun l _ l' _ => hc _ (mem l) _ (mem l'), fun l hl l' hl' => ?_⟩⟩
-  refine witness_order_bounds_of_scale_gap hM (hPCompat l hl) (hPCompat l' hl') (hc _ (mem l) _ (mem l')) fun s t => ?_
+  refine witness_order_bounds_of_scale_gap hM (hPWitness l hl) (hPWitness l' hl') (hc _ (mem l) _ (mem l')) fun s t => ?_
   obtain ⟨W, hW, sum⟩ := hs _ (mem l) _ (mem l') s t
   obtain ⟨Q, hQ, hQWitness⟩ := hP W hW
   exact ⟨W, Q, sum, hQWitness, hc _ (mem l) _ hQ, hc _ (mem l') _ hQ⟩
 theorem exists_affine_profile_realization (O : AdmissibleData K (finitaryGL p)) (X : EquivariantFiltrationPair O.a) :
     ∃ (O' : AdmissibleData K (finitaryGL p)) (d : EquivariantDimensionMap O.a O'.a) (X' : EquivariantFiltrationPair O'.a),
-        d.AffineCompatible X X' ∧ Nonempty (ProfileRealization X') := by
+        d.MapsBasePair X X' ∧ Nonempty (ProfileRealization X') := by
   obtain ⟨O', d, X', 𝒟, h, hX, hc, hs, hP⟩ := exists_saturated_compatible_family O X
-  obtain ⟨P⟩ := nonempty_of_saturated_family O'.one hX hc hs hP
-  exact ⟨O', d, X', h, P.coordinateTransport O'.one⟩
+  obtain ⟨P⟩ := nonempty_denseScaleApproximation_of_saturated_family O'.one hX hc hs hP
+  exact ⟨O', d, X', h, P.nonempty_profileRealization O'.one⟩
 
 end AuxiliaryTheory.PrimeCoordinates

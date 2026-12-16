@@ -23,7 +23,7 @@ structure ProofInputs : Prop where
   basis : RationalDerivationBasis
   evaluation : PluriFormEvaluation
 
-structure AuxiliaryParameterEstimates : Prop where
+structure ExplicitInequalitySteps : Prop where
   sizes : TranscendenceBasisAlgSize
   unitDrop : DerivativeUnitDrop
   fraction : ValuationIntegralityCriterion
@@ -52,7 +52,7 @@ structure AuxiliaryParameterEstimates : Prop where
   lang : LiftedLangVojtaBounds
   importedBombieriLangProof : LangVojtaToBombieriLang
 
-theorem unit_step_holds_above (k : Complete2.CountingPrerequisites) (s : Preliminaries) (a : ProofInputs) (p : AuxiliaryParameterEstimates) {G : ℕ → ℕ} (h₀ : Good G)
+theorem unit_step_holds_above (k : Complete2.CountingPrerequisites) (s : Preliminaries) (a : ProofInputs) (p : ExplicitInequalitySteps) {G : ℕ → ℕ} (h₀ : Good G)
     (hHolds : HoldsAbove G WeakArithmeticEstimates) : HoldsAbove (jump2 (jump2 G))^[99 ^ 0] fun H => UnitFrameImprovement H fun _ => True := by
   replace hHolds : HoldsAbove G^[99 ^ 0] WeakArithmeticEstimates := hHolds
   have additionLawsExistIff : ∀ i, Size2.BoxEstimates G^[99 ^ i] := fun i => (hHolds.at h₀ i (Nat.zero_le i)).height_bounds_of_growth_lift.1
@@ -72,7 +72,7 @@ theorem unit_step_holds_above (k : Complete2.CountingPrerequisites) (s : Prelimi
     p.round _ _ h (additionLawsExistIff 5) (sh.at h₀ 5) (hLiftRe.at h₀ 5)
   exact h₀.jump2.holds_above_jump_of_iterated_lift fun _ h => p.unique11 s.slot_optional_label_card_le _ _ h ((hRootHolds.next h₀).at h₀.jump2 0)
 
-theorem two_jump_atlas_bounds (k : Complete2.CountingPrerequisites) (s : Preliminaries) (q : IdealSheafHeightBounds.IdealHeightPrerequisites) (a : ProofInputs) (p : AuxiliaryParameterEstimates) {H : ℕ → ℕ} (h₁ : Good H)
+theorem two_jump_atlas_bounds (k : Complete2.CountingPrerequisites) (s : Preliminaries) (q : IdealSheafHeightBounds.IdealHeightPrerequisites) (a : ProofInputs) (p : ExplicitInequalitySteps) {H : ℕ → ℕ} (h₁ : Good H)
     (hHolds : HoldsAbove H^[99 ^ 0] WeakArithmeticEstimates) (fr : HoldsAbove H^[99 ^ 1] IdealSheafHeightBounds.BoundedValuationJacobianWitness)
     (hRootHolds : HoldsAbove H^[99 ^ 0] fun H => UnitFrameImprovement H fun _ => True) :
     (ImportedPairHeightWith (jump2 H) ∧ ImportedLangVojtaWith (jump2 H) ∧ SchemeSetting2.ImportedBombieriLangWith (jump2 H)) ∧
@@ -101,7 +101,7 @@ theorem two_jump_atlas_bounds (k : Complete2.CountingPrerequisites) (s : Prelimi
   exact ⟨top (by norm_num) shiftedTeich, top (by norm_num) lt⟩
 
 theorem explicit_atlas_bounds_holds (k : Complete2.CountingPrerequisites) (k' : EffectiveDerivationBounds.CountingPrerequisites) (l : EffectiveDerivationBounds.AuxiliaryParameterEstimates) (s : Preliminaries) (q : IdealSheafHeightBounds.IdealHeightPrerequisites)
-    (a : ProofInputs) (p : AuxiliaryParameterEstimates) (w : WeakExplicitBoundStatement) (e : StrongExplicitBoundStatement) : ExplicitInequalities2 := by
+    (a : ProofInputs) (p : ExplicitInequalitySteps) (w : WeakExplicitBoundStatement) (e : StrongExplicitBoundStatement) : ExplicitInequalities2 := by
   have three : ∀ (f : (ℕ → ℕ) → ℕ → ℕ) G, f^[3] G = f (f (f G)) := fun _ _ => rfl
   have up : ∀ {G P}, Good G → HoldsAbove G P → HoldsAbove (jump2 (jump2 G))^[99 ^ 0] P := fun h₀ h _ h' =>
     h _ fun b => ((h₀.le_jump b).trans (h₀.jump2.le_jump b)).trans (h' b)

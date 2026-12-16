@@ -110,9 +110,9 @@ def IsDiagonalUnipotentClass (g r M : ℕ) (𝔲 : Sub r) (V : Set (CoordinateFa
 abbrev SchemeClass := ∀ g r _M : ℕ, Sub r → Set (CoordinateFamily (g + r)) → Prop
 def everyAtom : SchemeClass := fun _ _ _ _ _ => True
 def consistentBlockSum (P : ∀ (g r M : ℕ) (𝔲 : Sub r), AsympMonotone g r M 𝔲 → Prop) : Prop :=
-  ∀ g, FrobeniusData fun M => ∀ r 𝔲 D, P g r M 𝔲 D
+  ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r 𝔲 D, P g r M 𝔲 D
 
-def ThetaModelExistence : Prop := ∀ g, FrobeniusData fun M => ∀ r (𝔲 : Sub r), (∀ S ∈ 𝔲, S.IsSymm) → Nonempty (AsympMonotone g r M 𝔲)
+def ThetaModelExistence : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r (𝔲 : Sub r), (∀ S ∈ 𝔲, S.IsSymm) → Nonempty (AsympMonotone g r M 𝔲)
 def GaloisTransportExistence : Prop := ∀ g r σ (T : CoordinateFamily (g + r)) τ' u₀, T ∈ siegelBlockMatrices g r → GaloisCompatibleData σ (tau2 T) τ' u₀ → ∀ L, 0 < L →
   ∃ T' u, GaloisThetaTransport2 σ T T' u ∧ tau2 T' = τ' ∧ (∀ N, castBlock (u N) = u₀ N) ∧
     ∀ j, u L *ᵥ Pi.single (.inr (Fin.natAdd g j)) 1 = Pi.single (.inr (Fin.natAdd g j)) 1
@@ -121,14 +121,14 @@ def TransportPreservesDimension : Prop := ∀ g r σ (T T' : CoordinateFamily (g
 def ThetaModelSpecStatement : Prop := consistentBlockSum fun g r M 𝔲 D => F.Spec (siegelBlockMatrices g r) D.θ D.SpecialSet2 D.toFamily2 D.KernelTestBounds (ex (1 / (2 * M ^ 2))) ∧
   ∀ 𝔥 T, IsAdmissibleExtension 𝔥 T → modular_uniform_below_budget g 𝔲 ≤ 𝔥 →
     F.dim (siegelBlockMatrices g r) D.coordForm (relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔥 T)) + Module.finrank ℚ 𝔲 = hFinMod 𝔥 T
-def DiscTranscendenceStatement : Prop := ∀ g, FrobeniusData fun M => ∀ r (T : ℂ → CoordinateFamily (g + r)) (c₀ : PreservesUpper g r M), IsAdmissibleDisc2 T →
+def DiscTranscendenceStatement : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r (T : ℂ → CoordinateFamily (g + r)) (c₀ : PreservesUpper g r M), IsAdmissibleDisc2 T →
   (∃ t ∈ Metric.ball (0 : ℂ) 1, T t ≠ T 0) → (∀ t ∈ Metric.ball (0 : ℂ) 1, co M (T t) c₀ ≠ 0) →
   ∃ 𝔩, TorsionMatrixCompatibility 𝔩 (T 0) ∧ (∀ t ∈ Metric.ball (0 : ℂ) 1, T t ∈ scheme_bound_of_auxiliary_inputs 𝔩 (T 0)) ∧
     ∀ a b, HasTranscendenceDegreeAtMost a (partitionEntropy T) → HasTranscendenceDegreeAtMost b (fun t => F.embed2 (co M) c₀ (T t)) → hFinMod 𝔩 (T 0) + 1 ≤ a + b
 def CurveInvarianceStatement : Prop := consistentBlockSum fun g r _ 𝔲 D => ∀ V (T : ℂ → CoordinateFamily (g + r)), F.Closed2 (siegelBlockMatrices g r) D.coordForm V → IsAdmissibleDisc2 T →
   (∀ t ∈ Metric.ball (0 : ℂ) 1, T t ∈ V) → HasTranscendenceDegreeAtMost 1 (partitionEntropy T) →
   (∃ t ∈ Metric.ball (0 : ℂ) 1, T t ∉ scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) (T 0)) → D.IsOptimalAt V (T 0)
-def ExceptionalLocusStatement : Prop := ∀ g, FrobeniusData fun M => ∀ r (W : Set (CoordinateFamily (g + r))), F.Subvariety2 (siegelBlockMatrices g r) (F.coordForm (co M)) W →
+def ExceptionalLocusStatement : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ r (W : Set (CoordinateFamily (g + r))), F.Subvariety2 (siegelBlockMatrices g r) (F.coordForm (co M)) W →
   ∃ (B : Set (CoordinateFamily (g + r))) (h : CoordinateFamily (g + r) → ℂ) (𝔩 : Lie (g + r)), B ⊆ W ∧ h ∈ F.coordForm (co M) ∧ (∃ T ∈ W, h T ≠ 0) ∧
     (∀ T ∈ W, h T ≠ 0 → T ∈ relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) B) ∧
     (∀ T ∈ B, TorsionMatrixCompatibility 𝔩 T ∧ B ⊆ scheme_bound_of_auxiliary_inputs 𝔩 T ∧ ∀ liePrime, B ⊆ scheme_bound_of_auxiliary_inputs liePrime T → 𝔩 ≤ liePrime) ∧

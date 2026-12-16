@@ -97,7 +97,7 @@ theorem normalize_with_positions (idealUnit : Siegel2.F.domainAutomorphismProper
   have : DomainSizeBound (hcLe3 B) D 0 := ⟨h⟩
   have : smallCols ℝ (hcLe3 B) y 0 := ⟨ay⟩
   have hRatio5 := fun u => hRatio5 lv bs hFixedPair ge m (u := u)
-  have hO := o097893 (hcLe3 B) ((D.n * R + 1) ^ (D.n * D.n)) 4
+  have hO := le_affineLineGrading_of_le (hcLe3 B) ((D.n * R + 1) ^ (D.n * D.n)) 4
   generalize (D.n * R + 1) ^ (D.n * D.n) = c at hRatio5 hO
   have fin : {δ : D.level2 3 | ∀ i j, |δ.1.1 i j| ≤ c}.Finite :=
     ((Set.Finite.pi' fun i => Set.Finite.pi' fun j => Set.finite_Icc (-c : ℤ) c).preimage (f := fun δ : D.level2 3 => δ.1.1)
@@ -114,7 +114,7 @@ theorem normalize_with_positions (idealUnit : Siegel2.F.domainAutomorphismProper
   have az : ∀ a, ad D.L ℂ (augmentedCoords ℂ a) = (Int.castRingHom ℂ).mapMatrix (ad D.L ℤ a) := fun a =>
     (PureShimura2.H.SpecialPointTorsion.ad_map_ringHom (Int.castRingHom ℂ) a).symm
   have := exists_bezout_on_zero_locus (LayeredIndex D.n) {f | ArithmeticCompatibleForms ℂ ((hcLe3 B).affineLineGrading 40) f ∧ O.valuation (f pt) < 1} (fun x => (coordMatrix x true - 1 : SquareMatrix D.n ℂ) i j) (A 40 R) (Setup6.hundred_le_lam B)
-    (o097893 (hcLe3 B) _ 40) (Set.forall_mem_insert.2 ⟨bracket2 (hcLe3 B) 40, fun f q => q.1⟩) (fun x x1 u0 => ?_) O c0 pt p0 fun f q => q.2
+    (le_affineLineGrading_of_le (hcLe3 B) _ 40) (Set.forall_mem_insert.2 ⟨bracket2 (hcLe3 B) 40, fun f q => q.1⟩) (fun x x1 u0 => ?_) O c0 pt p0 fun f q => q.2
   · beta_reduce at this
     rwa [p1, ← map_one (Int.castRingHom ℂ).mapMatrix, ← map_sub] at this
   have us : ∀ F : (LayeredIndex D.n → ℂ) → SquareMatrix D.n ℂ, ArithmeticCompatibleForms ℂ ((hcLe3 B).affineLineGrading 40) F → (∀ i j, O.valuation (F pt i j) < 1) → F x = 0 := fun F p q =>
@@ -136,7 +136,7 @@ theorem normalize_with_positions (idealUnit : Siegel2.F.domainAutomorphismProper
     simp only [hConjAd]
   · have hCastEq : ∀ a : Vec2 D.n ℤ, permutationTags (countable_algebraicClosure_rat (matrixCentralizer a)) = augmentedCoords ℂ a := fun a => funext fun i => by simp [permutationTags, countable_algebraicClosure_rat, matrixCentralizer]
     have hSpan := (everyAtom.bounded_integral_kernel (Fin D.n) (A 21 R)
-        {l | ∃ δ ∈ D.level2 3, (∀ i j, |δ.1 i j| ≤ c) ∧ ∃ i, l = D.complexAdjoint (act2 δ y) i} (Setup6.hundred_le_lam       B) (o097893 (hcLe3 B) _ 21)
+        {l | ∃ δ ∈ D.level2 3, (∀ i j, |δ.1 i j| ≤ c) ∧ ∃ i, l = D.complexAdjoint (act2 δ y) i} (Setup6.hundred_le_lam       B) (le_affineLineGrading_of_le (hcLe3 B) _ 21)
         fun l ⟨δ, _, q, i, e⟩ t => by have := hSmallPert δ q; rw [e]; exact sc (M := D.complexAdjoint (act2                δ y)) (degreeBlock _ 20) i t.1).1 (matrixCentralizer a) (fun l ⟨δ, g, _, i, e⟩ => by
           rw [e]
           exact (congrFun (complexAdjoint_complexify _ (countable_algebraicClosure_rat (matrixCentralizer a))) i).trans (by

@@ -28,7 +28,7 @@ theorem volume_le_ncard_weight_lt (hw : ∀ v, 0 < w v) {T : ℝ} (hT : 0 < T) :
   rw [WeightedLatticeCount.supportedPoints_univ, Finset.card_univ] at h
   rwa [div_le_iff₀' (by positivity)]
 
-theorem extended_state_factor_count_le (hw : ∀ v, 0 < w v) {T : ℝ} (hT : 0 ≤ T) :
+theorem ncard_weight_le_volume_bound (hw : ∀ v, 0 < w v) {T : ℝ} (hT : 0 ≤ T) :
     ({a : σ →₀ ℕ | Finsupp.weight w a ≤ T}.ncard : ℝ) ≤
       (T + ∑ v, w v) ^ Fintype.card σ / ((Fintype.card σ).factorial * ∏ v, w v) := by
   have hP : 0 < ∏ v, w v := Finset.prod_pos fun v _ => hw v
@@ -134,7 +134,7 @@ theorem finrank_weight_lt (N : ℝ) :
     Module.finrank K (weightBelow p dep K 1 N) = {a : WittMultiIndex dep | indexWeight p 1 a < N}.ncard :=
   finrank_restrict_support _
 
-theorem finrank_eq_ncard_weight_lt (N : ℝ) :
+theorem finrank_truncatedDual_eq_ncard_dualWeight_lt (N : ℝ) :
     Module.finrank K (TruncatedDual p dep K N) = {a : WittMultiIndex dep | dualIndexWeight p 1 a < N}.ncard := by
   rw [Subspace.dual_finrank_eq, finrank_weight_lt]
   exact ncard_weight_pred_eq_dual 1 1 fun x _ => x < N
@@ -171,7 +171,7 @@ theorem scaled_dual_finrank_le_weight_lt {θ N : ℝ} (hθ : 0 < θ) (hN : 0 < N
       (2 * N) ^ Fintype.card (CoordIndex dep) / ((Fintype.card (CoordIndex dep)).factorial * ∏ v, w v) := by
     have h₁ : {a : WittMultiIndex dep | indexWeight p 1 a < N}.ncard ≤ {a : WittMultiIndex dep | Finsupp.weight w a ≤ N}.ncard :=
       Set.ncard_le_ncard (fun a (ha : indexWeight p 1 a < N) => ha.le) (finite_weight_le_of_pos hw N)
-    refine (Nat.cast_le.mpr h₁).trans ((extended_state_factor_count_le hw hN.le).trans ?_)
+    refine (Nat.cast_le.mpr h₁).trans ((ncard_weight_le_volume_bound hw hN.le).trans ?_)
     gcongr
     linarith
   rw [Subspace.dual_finrank_eq, finrank_weight_lt, finrank_weight_lt]

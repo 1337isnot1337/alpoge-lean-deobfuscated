@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs rational restrictions from diagonal tensors, groups tensor powers of sums by
-subset cardinality, and expresses edge diagonals as products of individual diagonals.
+For nonempty V, gives RatRestricts to diagonalIndicator for sum-of-products and Bool
+pushes, expands tensorPow n (S+T) by subset size, and writes edgeDiagonal as bigTensor.
 -/
 
 module
@@ -42,22 +42,22 @@ theorem push_bool_diagonal_restricts [Nonempty V] [Fintype V'] [DecidableEq V'] 
 
 theorem subset_prod_restricts_tensorPow (S T : (∀ v, X v) → ℚ) {n k : ℕ} (s : Finset (Fin n)) (hs : s.card = k) :
     RatRestricts (fun z : ∀ v, Fin n → X v => (∏ i ∈ s, S fun v => z v i) * ∏ i ∈ sᶜ, T fun v => z v i)
-      (tensor2 (scale2 k S) (scale2 (n - k) T)) := by
+      (tensor2 (tensorPow k S) (tensorPow (n - k) T)) := by
   have hc : sᶜ.card = n - k := by rw [card_compl, Fintype.card_fin, hs]
   refine RatRestricts.sub' (fun _ x => (fun j => x ((s.equivFinOfCardEq hs).symm j),
     fun j => x ((sᶜ.equivFinOfCardEq hc).symm j))) fun z => ?_
-  simp only [tensor2, scale2]
+  simp only [tensor2, tensorPow]
   rw [← prod_coe_sort s, ← prod_coe_sort sᶜ, ← (s.equivFinOfCardEq hs).symm.prod_comp,
     ← (sᶜ.equivFinOfCardEq hc).symm.prod_comp]
 
 theorem exists_tensorPow_add_expansion [Nonempty V] (S T : (∀ v, X v) → ℚ) (n : ℕ) :
-    ∃ W : ℕ → (∀ v, Fin n → X v) → ℚ, scale2 n (S + T) = ∑ k ∈ range (n + 1), W k ∧ ∀ k,
+    ∃ W : ℕ → (∀ v, Fin n → X v) → ℚ, tensorPow n (S + T) = ∑ k ∈ range (n + 1), W k ∧ ∀ k,
       RatRestricts (W k) (tensor2 (diagonalIndicator (A := powersetCard k (univ : Finset (Fin n))) univ)
-          (tensor2 (scale2 k S) (scale2 (n - k) T))) := by
+          (tensor2 (tensorPow k S) (tensorPow (n - k) T))) := by
   refine ⟨fun k => ∑ s : powersetCard k (univ : Finset (Fin n)),
     fun z => (∏ i ∈ s.1, S fun v => z v i) * ∏ i ∈ s.1ᶜ, T fun v => z v i, funext fun z => ?_,
     fun k => RatRestricts.sum2 fun s => subset_prod_restricts_tensorPow S T s.1 (mem_powersetCard.1 s.2).2⟩
-  simp only [scale2, Pi.add_apply, Finset.sum_apply]
+  simp only [tensorPow, Pi.add_apply, Finset.sum_apply]
   rw [prod_add, sum_powerset, card_univ, Fintype.card_fin]
   refine sum_congr rfl fun k _ => ?_
   rw [← sum_coe_sort]

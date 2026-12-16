@@ -17,20 +17,20 @@ def BoundsListEncoding (labelCost : ℕ → ℕ) : Prop := ∀ (β : Type) [Prim
   (∀ a ∈ l, encode a ≤ b) → encode l ≤ labelCost b
 
 theorem constant_relation_bound (V : Type) (p : Prop) :
-    IsBoundedDiophantine (encode ([[(false, [])]] : List SearchProcedure2)) fun _ : V → ℂ => p := by
+    IsBoundedDiophantine (encode ([[(false, [])]] : List SignedPolynomialCode)) fun _ : V → ℂ => p := by
   by_cases hp : p
   · exact ⟨[], fun _ => none, by simp, fun y => ⟨fun _ => ⟨fun _ => 0, by simp⟩, fun _ => hp⟩⟩
   · refine ⟨[[(false, [])]], fun _ => none, le_rfl, fun y => ⟨fun h => absurd h hp, fun ⟨z, hz⟩ => ?_⟩⟩
     have := hz _ List.mem_cons_self
-    simp [SearchProcedure2.val] at this
+    simp [SignedPolynomialCode.val] at this
 
-theorem negation_bound {N : List SearchProcedure2 → List SearchProcedure2} (hN : ∀ E x, ¬HasAuxiliarySolution E x ↔ HasAuxiliarySolution (N E) x) {negBound : ℕ → ℕ}
+theorem negation_bound {N : List SignedPolynomialCode → List SignedPolynomialCode} (hN : ∀ E x, ¬HasAuxiliarySolution E x ↔ HasAuxiliarySolution (N E) x) {negBound : ℕ → ℕ}
     (hEncodeN : ∀ a b, encode a ≤ b → encode (N a) ≤ negBound b) (V : Type) (R : (V → ℂ) → Prop) (b : ℕ)
     (h : IsBoundedDiophantine b R) : IsBoundedDiophantine (negBound b) fun y => ¬R y := by
   obtain ⟨E, v, hE, hR⟩ := h
   exact ⟨N E, v, hEncodeN E b hE, fun y => (not_congr (hR y)).trans (hN E _)⟩
 
-theorem forall_bound {A : List (List SearchProcedure2) → List SearchProcedure2} (hA : ∀ L x, solvesAllBlocks L x ↔ HasAuxiliarySolution (A L) x) {LinearGroup : ℕ → ℕ}
+theorem forall_bound {A : List (List SignedPolynomialCode) → List SignedPolynomialCode} (hA : ∀ L x, solvesAllBlocks L x ↔ HasAuxiliarySolution (A L) x) {LinearGroup : ℕ → ℕ}
     (hEncodeA : ∀ a b, encode a ≤ b → encode (A a) ≤ LinearGroup b) {labelCost : ℕ → ℕ} (hCost3 : BoundsListEncoding labelCost)
     (V J : Type) [Finite J] (R : J → (V → ℂ) → Prop) (b : ℕ) (hIndexJ : Nat.card J ≤ b) (h : ∀ j, IsBoundedDiophantine b (R j)) :
     IsBoundedDiophantine (LinearGroup (labelCost b)) fun y => ∀ j, R j y := by
@@ -61,8 +61,8 @@ theorem forall_bound {A : List (List SearchProcedure2) → List SearchProcedure2
       have := (key (e j) (e j).2).1 (hy _ (e j).2)
       simpa using this
 
-theorem zero_set_bound (T : AuxiliaryInputs) {labelCost : ℕ → ℕ} (hCost3 : BoundsListEncoding labelCost) {Z : SearchProcedure2 → List SearchProcedure2}
-    (hDataZ : ∀ c x, aeval x (SearchProcedure2.val (X : ℕ → MvPolynomial ℕ ℤ) c) = 0 ↔ HasAuxiliarySolution (Z c) x) {sizeBound17 : ℕ → ℕ}
+theorem zero_set_bound (T : AuxiliaryInputs) {labelCost : ℕ → ℕ} (hCost3 : BoundsListEncoding labelCost) {Z : SignedPolynomialCode → List SignedPolynomialCode}
+    (hDataZ : ∀ c x, aeval x (SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) c) = 0 ↔ HasAuxiliarySolution (Z c) x) {sizeBound17 : ℕ → ℕ}
     (hEncodeZ : ∀ a b, encode a ≤ b → encode (Z a) ≤ sizeBound17 b) (V : Type) (p : MvPolynomial V ℤ) (b : ℕ)
     (hp : polynomialSize3 p ≤ b) : IsBoundedDiophantine (sizeBound17 (labelCost (b + (labelCost (b * b + b) + 2) ^ 2))) fun y => aeval y p = 0 := by
   classical
@@ -112,19 +112,19 @@ theorem zero_set_bound (T : AuxiliaryInputs) {labelCost : ℕ → ℕ} (hCost3 :
     have e : encode m = encode (m.1, m.2) := rfl
     omega
   · rw [← hDataZ r]
-    change aeval y p = 0 ↔ aeval (fun i => (v i).elim 0 y) (SearchProcedure2.val X r) = 0
+    change aeval y p = 0 ↔ aeval (fun i => (v i).elim 0 y) (SignedPolynomialCode.val X r) = 0
     have hy : aeval y p = aeval (y ∘ g) q := by rw [← aeval_rename, hq]
     rw [hr, aeval_rename, hy]
     have : (fun i => (v i).elim 0 y) ∘ Fin.val = y ∘ g := funext fun k => by simp [v, k.2]
     rw [this]
 
-theorem encode_pair_bound {labelCost : ℕ → ℕ} (hCost3 : BoundsListEncoding labelCost) (E : List SearchProcedure2) (s : List (Option (Bool × ℕ))) (b : ℕ)
+theorem encode_pair_bound {labelCost : ℕ → ℕ} (hCost3 : BoundsListEncoding labelCost) (E : List SignedPolynomialCode) (s : List (Option (Bool × ℕ))) (b : ℕ)
     (hE : encode E ≤ b) (hs : s.length ≤ b) (ht : ∀ q ∈ s, ∀ t ∈ q, t.2 ≤ b) :
     encode ((E, s) : ProjectionCode) ≤ (b + labelCost ((b + 2) ^ 2 + 1) + 1) ^ 2 := by
   have h1 := hCost3 _ s ((b + 2) ^ 2 + 1) (by nlinarith) fun q hq => encode_option_le q b (ht q hq)
   exact (encode_pair_le E s).trans (Nat.pow_le_pow_left (by omega) 2)
 
-theorem exists_bound6 (S : CodeSizeBounds) {U : ProjectionCode → List SearchProcedure2} (hU : ∀ a x, HasWitnessExtension a x ↔ HasAuxiliarySolution (U a) x) {costBound2 : ℕ → ℕ}
+theorem exists_bound6 (S : CodeSizeBounds) {U : ProjectionCode → List SignedPolynomialCode} (hU : ∀ a x, HasWitnessExtension a x ↔ HasAuxiliarySolution (U a) x) {costBound2 : ℕ → ℕ}
     (hGU : ∀ a b, encode a ≤ b → encode (U a) ≤ costBound2 b) {labelCost : ℕ → ℕ} (hCost3 : BoundsListEncoding labelCost)
     (V W : Type) (R : (V ⊕ W → ℂ) → Prop) (b : ℕ) (h : IsBoundedDiophantine b R) :
     IsBoundedDiophantine (costBound2 ((b + labelCost ((b + 2) ^ 2 + 1) + 1) ^ 2)) fun y => ∃ a, R (Sum.elim y a) := by
@@ -183,10 +183,10 @@ theorem exists_bound6 (S : CodeSizeBounds) {U : ProjectionCode → List SearchPr
     · rintro ⟨z, hz⟩
       exact ⟨fun w => z (kf (some (Sum.inr w))), (satisfaction_iff_of_eq_below_encode S (pt z _ fun i w hw => by rw [hw])).1 hz⟩
 
-theorem reindex_bound (S : CodeSizeBounds) {U : ProjectionCode → List SearchProcedure2} (hU : ∀ a x, HasWitnessExtension a x ↔ HasAuxiliarySolution (U a) x) {costBound2 : ℕ → ℕ}
+theorem reindex_bound (S : CodeSizeBounds) {U : ProjectionCode → List SignedPolynomialCode} (hU : ∀ a x, HasWitnessExtension a x ↔ HasAuxiliarySolution (U a) x) {costBound2 : ℕ → ℕ}
     (hGU : ∀ a b, encode a ≤ b → encode (U a) ≤ costBound2 b) {labelCost : ℕ → ℕ} (hCost3 : BoundsListEncoding labelCost)
     (V : Type) (R : (V → ℂ) → Prop) (e : V → ℕ) (b : ℕ) (h : IsBoundedDiophantine b R) (he : ∀ v, e v ≤ b) :
-    ∃ E : List SearchProcedure2, encode E ≤ costBound2 ((b + labelCost ((b + 2) ^ 2 + 1) + 1) ^ 2) ∧
+    ∃ E : List SignedPolynomialCode, encode E ≤ costBound2 ((b + labelCost ((b + 2) ^ 2 + 1) + 1) ^ 2) ∧
       ∀ x : ℕ → ℂ, R (x ∘ e) ↔ HasAuxiliarySolution E x := by
   obtain ⟨E, v, hE, hR⟩ := h
   obtain ⟨s, hs⟩ : ∃ s, s = List.ofFn fun i : Fin (encode E) => (v i).map fun a => (false, e a) := ⟨_, rfl⟩

@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs subsystems from families closed under lattice and matrix operations, proves
-generation and lifting properties, and establishes completeness under metric closure.
+Builds a subsystem and Hom lift from IsClosedFamily C. In a FiniteRankModel, valClosure
+preserves IsClosedFamily and valClosure-closed C yields IsStrictCompleteFinite.
 -/
 
 module
@@ -42,12 +42,12 @@ theorem isSubmoduleSystem : IsSubmoduleSystem R M.W fun ι => {A | ∃ h : A ∈
   inf_mem := fun {_ _ A B} ⟨a, ha⟩ ⟨b, hb⟩ => (mem_subsystem_iff (⟨A, a⟩ ⊓ ⟨B, b⟩)).2 (h.inf ha hb)
   sup_mem := fun {_ _ A B} ⟨a, ha⟩ ⟨b, hb⟩ => (mem_subsystem_iff (⟨A, a⟩ ⊔ ⟨B, b⟩)).2 (h.sup ha hb)
   map_mem := fun t A ⟨a, ha⟩ => (mem_subsystem_iff (Sub.map t ⟨A, a⟩)).2 (h.map t ha)
-  closedUnderReindexing := fun t A ⟨a, ha⟩ => (mem_subsystem_iff (Sub.comap2 t ⟨A, a⟩)).2 (h.comap t ha)
+  comap_mem := fun t A ⟨a, ha⟩ => (mem_subsystem_iff (Sub.comap2 t ⟨A, a⟩)).2 (h.comap t ha)
 
-def rankStructure : SubmoduleModel.{u} R :=
-  SubmoduleModel.of_dist_le2 M.W (fun ι => {A | ∃ h : A ∈ M.D ι, ∀ [Fintype ι], (⟨A, h⟩ : M.Sub ι) ∈ C ι}) h.isSubmoduleSystem
+def subsystem : SubmoduleModel.{u} R :=
+  SubmoduleModel.ofAxioms M.W (fun ι => {A | ∃ h : A ∈ M.D ι, ∀ [Fintype ι], (⟨A, h⟩ : M.Sub ι) ∈ C ι}) h.isSubmoduleSystem
 
-def genericFiberProjection : h.rankStructure.Hom M where
+def inclusion : h.subsystem.Hom M where
   app _ _ :=
     { toFun A := ⟨A.1, A.2.1⟩
       map_sup' _ _ := rfl
@@ -57,7 +57,7 @@ def genericFiberProjection : h.rankStructure.Hom M where
   mapComm _ _ := rfl
   comapComm _ _ := rfl
 
-theorem range_projection_eq : Set.range (h.genericFiberProjection.app ι) = C ι :=
+theorem range_inclusion_eq : Set.range (h.inclusion.app ι) = C ι :=
   Set.ext fun A => ⟨fun ⟨B, e⟩ => e ▸ B.2.2, fun hA => ⟨⟨A.1, (mem_subsystem_iff A).2 hA⟩, rfl⟩⟩
 
 theorem mem_of_generated {𝒰 : Set (M.Sub Unit)} (hU : 𝒰 ⊆ C Unit) {A : M.Sub ι} (hA : Generated 𝒰 ι A) : A ∈ C ι := by
@@ -69,7 +69,7 @@ theorem mem_of_generated {𝒰 : Set (M.Sub Unit)} (hU : 𝒰 ⊆ C Unit) {A : M
   | map t _ a => exact h.map t a
   | comap t _ a => exact h.comap t a
 
-def lift (φ : N.Hom M) (hφ : ∀ ι [Fintype ι] A, φ.app ι A ∈ C ι) : N.Hom h.rankStructure where
+def lift (φ : N.Hom M) (hφ : ∀ ι [Fintype ι] A, φ.app ι A ∈ C ι) : N.Hom h.subsystem where
   app ι _ :=
     { toFun A := ⟨(φ.app ι A).1, (mem_subsystem_iff _).2 (hφ ι A)⟩
       map_sup' A B := Subtype.ext (congrArg Subtype.val (φ.app_sup A B) :)
@@ -107,12 +107,12 @@ theorem closure_isClosedFamily (h : SubmoduleModel.IsClosedFamily C) : Submodule
   comap t A a ε hε := let ⟨B, hB, d⟩ := a ε hε; ⟨B.comap2 t, h.comap t hB, (dist_comap_le t A B).trans_lt d⟩
 
 theorem subsystem_isMeasuredSystem (h : SubmoduleModel.IsClosedFamily C) :
-    IsMeasuredSystem h.rankStructure fun A B => M.rel (h.genericFiberProjection.app _ A) (h.genericFiberProjection.app _ B) where
-  rel_eq_zero_of_le l := M.rel_eq_zero_of_le (h.genericFiberProjection.mono l)
-  rel_refl A B := by rw [h.genericFiberProjection.app_inf, M.rel_refl]
-  rel_add l l' := M.rel_add (h.genericFiberProjection.mono l) (h.genericFiberProjection.mono l')
-  rel_map t A B := by rw [h.genericFiberProjection.app_sup, h.genericFiberProjection.mapComm,
-      h.genericFiberProjection.comapComm, M.rel_map]
+    IsMeasuredSystem h.subsystem fun A B => M.rel (h.inclusion.app _ A) (h.inclusion.app _ B) where
+  rel_eq_zero_of_le l := M.rel_eq_zero_of_le (h.inclusion.mono l)
+  rel_inf_right A B := by rw [h.inclusion.app_inf, M.rel_inf_right]
+  rel_add l l' := M.rel_add (h.inclusion.mono l) (h.inclusion.mono l')
+  rel_map t A B := by rw [h.inclusion.app_sup, h.inclusion.mapComm,
+      h.inclusion.comapComm, M.rel_map]
 
 theorem mem_closure_of_rel_tendsto_zero {s : Set (M.Sub ι)} {A : ℕ → M.Sub ι} {B : M.Sub ι} (hA : ∀ n, A n ∈ s)
     (h : Tendsto (fun n => M.rel (A n) B + M.rel B (A n)) atTop (𝓝 0)) : B ∈ ValuedLattice.valClosure s := fun ε hε => by
@@ -124,13 +124,13 @@ theorem mem_closure_of_rel_tendsto_zero {s : Set (M.Sub ι)} {A : ℕ → M.Sub 
 
 theorem subsystem_isStrictCompleteFinite (h : SubmoduleModel.IsClosedFamily C) (hc : ∀ ι [Fintype ι],
     ValuedLattice.valClosure (L := M.Sub ι) (C ι) ⊆ C ι) : IsStrictCompleteFinite
-    (MeasuredSystem.of_dist_le2 h.rankStructure (fun A B => M.rel (h.genericFiberProjection.app _ A)
-        (h.genericFiberProjection.app _ B)) (subsystem_isMeasuredSystem h)) where
+    (MeasuredSystem.ofIsMeasuredSystem h.subsystem (fun A B => M.rel (h.inclusion.app _ A)
+        (h.inclusion.app _ B)) (subsystem_isMeasuredSystem h)) where
   strict e := M.strict e
   complete := MeasuredSystem.complete_of_cauchy_converges fun ι _ A hA => by
-    obtain ⟨B, hB⟩ := M.complete.exists_limit_of_cauchy (fun n => h.genericFiberProjection.app ι (A n)) hA
-    obtain ⟨B', rfl⟩ := h.range_projection_eq.ge (hc ι (mem_closure_of_rel_tendsto_zero (fun n =>
-        h.range_projection_eq.le ⟨A n, rfl⟩) hB))
+    obtain ⟨B, hB⟩ := M.complete.exists_limit_of_cauchy (fun n => h.inclusion.app ι (A n)) hA
+    obtain ⟨B', rfl⟩ := h.range_inclusion_eq.ge (hc ι (mem_closure_of_rel_tendsto_zero (fun n =>
+        h.range_inclusion_eq.le ⟨A n, rfl⟩) hB))
     exact ⟨B', hB⟩
   fin := M.fin
 end FiniteRankModel

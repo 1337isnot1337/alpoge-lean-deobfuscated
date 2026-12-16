@@ -8,13 +8,13 @@ import P.NumberFields.R.RowGramBoundByScaledDepthWitnesses
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 namespace RowGramBoundOfDepthReduction
 
 variable {n : ℕ} {σ B : Type}
 
-theorem tail_sum_eq_add_tail_sum_succ (a : Fin n → ℝ≥0) (i : Fin n) : level2 a i = a i + level2 a ((i : ℕ) + 1) := by
+theorem tail_sum_eq_add_tail_sum_succ (a : Fin n → ℝ≥0) (i : Fin n) : tailWeight a i = a i + tailWeight a ((i : ℕ) + 1) := by
   have h : ∀ j : Fin n, (if (i : ℕ) ≤ j then a j else 0) =
       (if i = j then a j else 0) + if (i : ℕ) + 1 ≤ j then a j else 0 := by
     intro j
@@ -25,13 +25,13 @@ theorem tail_sum_eq_add_tail_sum_succ (a : Fin n → ℝ≥0) (i : Fin n) : leve
       by_cases hle : (i : ℕ) ≤ j
       · rw [ite_eq_left hle, ite_eq_right hij, ite_eq_left (by omega), zero_add]
       · rw [ite_eq_right hle, ite_eq_right hij, ite_eq_right (by omega), zero_add]
-  simp only [level2, h, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+  simp only [tailWeight, h, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
-theorem eq_zero_of_le_index (a : Fin n → ℝ≥0) {l : ℕ} (h : n ≤ l) : level2 a l = 0 :=
+theorem eq_zero_of_le_index (a : Fin n → ℝ≥0) {l : ℕ} (h : n ≤ l) : tailWeight a l = 0 :=
   Finset.sum_eq_zero fun j _ => ite_eq_right (by omega)
 
 def rowTailGap (top bot : B → σ) (a : σ × Fin n → ℝ≥0) (β : B) (l : ℕ) : ℝ≥0 :=
-  level2 (fun j => a (top β, j)) l - level2 (fun j => a (bot β, j)) l
+  tailWeight (fun j => a (top β, j)) l - tailWeight (fun j => a (bot β, j)) l
 
 def weightedAdjacentPairSum [DecidableEq σ] [Fintype B] (top bot : B → σ) (a : σ × Fin n → ℝ≥0) : σ × Fin n → ℝ≥0 :=
   ∑ x : B × Fin n, rowTailGap top bot a x.1 x.2 • adjacentPairWeights (top x.1) (bot x.1) x.2
@@ -94,24 +94,24 @@ theorem depth_sum_eq_zero_off_pairs (top bot : B → σ) (a : σ × Fin n → �
   rw [ite_eq_right (fun h => (hr x.1).1 h.1), ite_eq_right (fun h => (hr x.1).2 h.1), mul_zero]
 
 theorem interlacing_tail_difference_decomposition {x y : Fin n → ℝ≥0} (hI : InterlacingTails x y) (i : Fin n) :
-    level2 x i - level2 y i ≤ x i ∧ x i - (level2 x i - level2 y i) = level2 y i - level2 x ((i : ℕ) + 1) ∧
-    level2 x ((i : ℕ) + 1) - level2 y ((i : ℕ) + 1) ≤ y i ∧
-    y i - (level2 x ((i : ℕ) + 1) - level2 y ((i : ℕ) + 1)) = level2 y i - level2 x ((i : ℕ) + 1) := by
+    tailWeight x i - tailWeight y i ≤ x i ∧ x i - (tailWeight x i - tailWeight y i) = tailWeight y i - tailWeight x ((i : ℕ) + 1) ∧
+    tailWeight x ((i : ℕ) + 1) - tailWeight y ((i : ℕ) + 1) ≤ y i ∧
+    y i - (tailWeight x ((i : ℕ) + 1) - tailWeight y ((i : ℕ) + 1)) = tailWeight y i - tailWeight x ((i : ℕ) + 1) := by
   obtain ⟨h1, -, h3⟩ := hI i
   obtain ⟨hBound, -, -⟩ := hI ((i : ℕ) + 1)
   have hx := tail_sum_eq_add_tail_sum_succ x i
   have hy := tail_sum_eq_add_tail_sum_succ y i
-  have r1 : ((level2 x i - level2 y i : ℝ≥0) : ℝ) = level2 x i - level2 y i := NNReal.coe_sub h1
-  have r2 : ((level2 x ((i : ℕ) + 1) - level2 y ((i : ℕ) + 1) : ℝ≥0) : ℝ) = level2 x ((i : ℕ) + 1) - level2 y ((i : ℕ) + 1) :=
+  have r1 : ((tailWeight x i - tailWeight y i : ℝ≥0) : ℝ) = tailWeight x i - tailWeight y i := NNReal.coe_sub h1
+  have r2 : ((tailWeight x ((i : ℕ) + 1) - tailWeight y ((i : ℕ) + 1) : ℝ≥0) : ℝ) = tailWeight x ((i : ℕ) + 1) - tailWeight y ((i : ℕ) + 1) :=
     NNReal.coe_sub hBound
-  have hCoeSub : ((level2 y i - level2 x ((i : ℕ) + 1) : ℝ≥0) : ℝ) = level2 y i - level2 x ((i : ℕ) + 1) := NNReal.coe_sub h3
-  have hx' : (level2 x i : ℝ) = x i + level2 x ((i : ℕ) + 1) := by rw [hx, NNReal.coe_add]
-  have hy' : (level2 y i : ℝ) = y i + level2 y ((i : ℕ) + 1) := by rw [hy, NNReal.coe_add]
-  have hCoeLe : (level2 x ((i : ℕ) + 1) : ℝ) ≤ level2 y i := NNReal.coe_le_coe.mpr h3
-  have hCoeLeSucc : (level2 y ((i : ℕ) + 1) : ℝ) ≤ level2 x ((i : ℕ) + 1) := NNReal.coe_le_coe.mpr hBound
-  have l1 : level2 x i - level2 y i ≤ x i := by
+  have hCoeSub : ((tailWeight y i - tailWeight x ((i : ℕ) + 1) : ℝ≥0) : ℝ) = tailWeight y i - tailWeight x ((i : ℕ) + 1) := NNReal.coe_sub h3
+  have hx' : (tailWeight x i : ℝ) = x i + tailWeight x ((i : ℕ) + 1) := by rw [hx, NNReal.coe_add]
+  have hy' : (tailWeight y i : ℝ) = y i + tailWeight y ((i : ℕ) + 1) := by rw [hy, NNReal.coe_add]
+  have hCoeLe : (tailWeight x ((i : ℕ) + 1) : ℝ) ≤ tailWeight y i := NNReal.coe_le_coe.mpr h3
+  have hCoeLeSucc : (tailWeight y ((i : ℕ) + 1) : ℝ) ≤ tailWeight x ((i : ℕ) + 1) := NNReal.coe_le_coe.mpr hBound
+  have l1 : tailWeight x i - tailWeight y i ≤ x i := by
     rw [← NNReal.coe_le_coe, r1]; linarith
-  have hDiffLe : level2 x ((i : ℕ) + 1) - level2 y ((i : ℕ) + 1) ≤ y i := by
+  have hDiffLe : tailWeight x ((i : ℕ) + 1) - tailWeight y ((i : ℕ) + 1) ≤ y i := by
     rw [← NNReal.coe_le_coe, r2]; linarith
   refine ⟨l1, ?_, hDiffLe, ?_⟩
   · apply NNReal.eq

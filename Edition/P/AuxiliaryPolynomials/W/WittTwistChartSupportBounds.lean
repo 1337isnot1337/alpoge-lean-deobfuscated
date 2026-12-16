@@ -1,6 +1,6 @@
 /- Reading edition
-Uses weight filtrations to track the first base exponent, preserve the second slot degree
-and bound the level weight of monomials after chart substitution.
+In the first-slot chart, the exponent at (0,0) equals the input degree in slot 0. Slot 1
+keeps its degree and the level weight cannot increase. Also prove the order bound for e = 1.
 -/
 
 import P.AuxiliaryPolynomials.W.WittEvaluationWeightFiltration
@@ -49,8 +49,8 @@ private theorem chart_support_weight_le [Fact p.Prime] (e : ℕ) {u ω : CoordIn
     (hSecondCoeffMem : ∀ j (hj : j < m + 1),
       (wittVariables p (constantDepth 2 (m + 1)) K 1).coeff j ∈ (WittAuxiliary.weightFiltration2 K u).F (ω ⟨(1, j), hj⟩))
     (a : WittMultiIndex (constantDepth 2 (m + 1))) :
-    ∀ b ∈ (chart2 p K m e (monomial a 1)).support, Finsupp.weight u b ≤ Finsupp.weight ω a := by
-  rw [chart2, AdditionPullback.wittVariables_coeff (dep := constantDepth 2 (m + 1)) (l := 0) (Nat.succ_pos m)]
+    ∀ b ∈ (firstSlotUnitPowerChart p K m e (monomial a 1)).support, Finsupp.weight u b ≤ Finsupp.weight ω a := by
+  rw [firstSlotUnitPowerChart, AdditionPullback.wittVariables_coeff (dep := constantDepth 2 (m + 1)) (l := 0) (Nat.succ_pos m)]
   refine eval_monomial_support_weight_le (fun v => ?_) a
   obtain ⟨⟨l, j⟩, hj⟩ := v
   fin_cases l
@@ -59,12 +59,12 @@ private theorem chart_support_weight_le [Fact p.Prime] (e : ℕ) {u ω : CoordIn
 
 private theorem scaled_base_exponent_le_slot_degree [Fact p.Prime] (s : ℤ) (e : ℕ)
     (a : WittMultiIndex (constantDepth 2 (m + 1))) :
-    ∀ b ∈ (chart2 p K m e (monomial a 1)).support,
+    ∀ b ∈ (firstSlotUnitPowerChart p K m e (monomial a 1)).support,
       s * b ⟨(0, 0), Nat.succ_pos m⟩ ≤ s * slotDegree p a 0 := by
   intro b hb
   let u : CoordIndex (constantDepth 2 (m + 1)) → ℤ := fun v => s * ((if v.1 = (0, 0) then 1 else 0 : ℕ) : ℤ)
-  have hCoeffBounds := twisted_first_witt_degree_bound (p := p) (K := K) e (u := u) le_rfl fun j _ hNotMem => by
-    simp [u, hNotMem.ne']
+  have hCoeffBounds := twisted_first_witt_degree_bound (p := p) (K := K) e (u := u) le_rfl fun j _ hjPos => by
+    simp [u, hjPos.ne']
   have hWeightedFiltration := chart_support_weight_le (u := u)
     (ω := fun v => s * ((if v.1.1 = 0 then p ^ v.1.2 else 0 : ℕ) : ℤ)) e
     (fun j hj => by simpa [u] using hCoeffBounds j (Nat.lt_succ_iff.mp hj))
@@ -76,7 +76,7 @@ private theorem scaled_base_exponent_le_slot_degree [Fact p.Prime] (s : ℤ) (e 
 
 private theorem scaled_second_slot_degree_le [Fact p.Prime] (s : ℤ) (e : ℕ)
     (a : WittMultiIndex (constantDepth 2 (m + 1))) :
-    ∀ b ∈ (chart2 p K m e (monomial a 1)).support, s * slotDegree p b 1 ≤ s * slotDegree p a 1 := by
+    ∀ b ∈ (firstSlotUnitPowerChart p K m e (monomial a 1)).support, s * slotDegree p b 1 ≤ s * slotDegree p a 1 := by
   intro b hb
   let u : CoordIndex (constantDepth 2 (m + 1)) → ℤ := fun v => s * ((if v.1.1 = 1 then p ^ v.1.2 else 0 : ℕ) : ℤ)
   have hCoeffBounds := twisted_first_witt_degree_bound (p := p) (K := K) e (u := u) le_rfl fun j _ _ => by simp [u]
@@ -88,7 +88,7 @@ private theorem scaled_second_slot_degree_le [Fact p.Prime] (s : ℤ) (e : ℕ)
   rwa [weight_int_scale, weight_int_scale] at hWeightedFiltration
 
 private theorem chart_one_first_slot_degree_le_twice [Fact p.Prime] (a : WittMultiIndex (constantDepth 2 (m + 1))) :
-    ∀ b ∈ (chart2 p K m 1 (monomial a 1)).support, slotDegree p b 0 ≤ 2 * slotDegree p a 0 := by
+    ∀ b ∈ (firstSlotUnitPowerChart p K m 1 (monomial a 1)).support, slotDegree p b 0 ≤ 2 * slotDegree p a 0 := by
   intro b hb
   let u : CoordIndex (constantDepth 2 (m + 1)) → ℤ := fun v => ((if v.1.1 = 0 then p ^ v.1.2 else 0 : ℕ) : ℤ)
   have hCoeffBounds := twisted_first_witt_degree_bound (p := p) (K := K) 1 (u := u) zero_le_one fun j _ _ => by simp [u]
@@ -104,7 +104,7 @@ private theorem chart_one_first_slot_degree_le_twice [Fact p.Prime] (a : WittMul
   exact_mod_cast hWeightedFiltration
 
 private theorem chart_level_weight_le [Fact p.Prime] [CharP K p] (e : ℕ) (a : WittMultiIndex (constantDepth 2 (m + 1))) :
-    ∀ b ∈ (chart2 p K m e (monomial a 1)).support, levelWeightedDegree p m b ≤ levelWeightedDegree p m a := by
+    ∀ b ∈ (firstSlotUnitPowerChart p K m e (monomial a 1)).support, levelWeightedDegree p m b ≤ levelWeightedDegree p m a := by
   intro b hb
   let u : CoordIndex (constantDepth 2 (m + 1)) → ℤ := fun v => ((v.1.2 * p ^ v.1.2 : ℕ) : ℤ)
   have hm := WittAuxiliary.weightFiltration_monotone (R := K) u

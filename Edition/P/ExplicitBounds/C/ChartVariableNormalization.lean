@@ -94,7 +94,7 @@ theorem normalize_chart_variables_spec {s H m l c w₀ D : ℕ} {R : Type} [Comm
     (Φ : Construction6.PolynomialGrowthFiltration K R s H) (ξ compositeMap : Fin s → R) (Q : Construction6.WittChartPoly R s m)
     (hξ : ∀ i, ξ i * compositeMap i = 1 ∧ ξ i ∈ Φ.space 1 ∧ compositeMap i ∈ Φ.space 1)
     (hSupportBound6 : ∀ b ∈ Q.support, AdmissibleExponent p l c w₀ b) (hD : ∀ b, Q.coeff b ∈ Φ.space D) :
-    WeightedDegeneration (Construction6.chartLevelWeight p) w₀ (rescale4 p ξ compositeMap (l * p ^ m) Q) ∧
+    WeightedDegreeAtMost (Construction6.chartLevelWeight p) w₀ (rescale4 p ξ compositeMap (l * p ^ m) Q) ∧
       (∀ b, (rescale4 p ξ compositeMap (l * p ^ m) Q).coeff b ∈ Φ.space (D + s * c * p ^ m)) ∧
       ∀ (A : Type) [CommRing A] (f : R →+* A) (x : Fin s × Fin m → A), eval₂ f x Q =
         f (∏ i, ξ i) ^ (l * p ^ m) *

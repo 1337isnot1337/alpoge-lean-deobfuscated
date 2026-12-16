@@ -195,8 +195,8 @@ omit trace_mul_neg base_ad_cube_mul_vec
 
 theorem jacobian_control_of_inputs (y : AuxiliaryConstructionInputs) (routing_lower_bound : SpecialLocalParametrization) : jacobianControlFromInputs := by
   intro trace_mul_neg l1 _ slotDegree _ normExponent _ al w0 S sp zp g
-  refine MixedShimura2.FrobeniusData.mono (MixedShimura2.FrobeniusData.conj2 (MixedShimura2.FrobeniusData.conj2 (MixedShimura2.FrobeniusData.conj2 (a.b.frobBase g) (MixedShimura2.FrobeniusData.conj2 (a.b.frobBase (g + g)) (a.b.stabilizer2 (g + g))))
-    (MixedShimura2.FrobeniusData.conj2 (normExponent g) (MixedShimura2.FrobeniusData.conj2 (al g) (w0 g)))) (MixedShimura2.FrobeniusData.conj2 (normExponent (g + g)) (MixedShimura2.FrobeniusData.conj2 (al (g + g)) (MixedShimura2.FrobeniusData.conj2 (sp (g + g)) (zp (g + g)))))) ?_
+  refine MixedShimura2.EventuallyOnPositiveMultiples.mono (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (a.b.frobBase g) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (a.b.frobBase (g + g)) (a.b.stabilizer2 (g + g))))
+    (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (normExponent g) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (al g) (w0 g)))) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (normExponent (g + g)) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (al (g + g)) (MixedShimura2.EventuallyOnPositiveMultiples.conj2 (sp (g + g)) (zp (g + g)))))) ?_
   rintro M m0 ⟨⟨⟨⟨c, 𝒮, hg⟩, ⟨c₂, hC2, hg₂⟩, mu⟩, normExponent, al, w0⟩, hSecondBound7, al₂, sp, zp⟩ r 𝔲 𝒟 base_ad_cube_mul_vec B p hp
   obtain ⟨B₂, e, hCompatEquiv⟩ : ∃ (B₂ : MixedDatum (g + g)) (e : Fin B.D.n ⊕ Fin B.D.n ≃ Fin B₂.D.n), IsProductDatum e :=
     let ⟨D, e, hCompatEquiv⟩ := y.pd B.D B.D

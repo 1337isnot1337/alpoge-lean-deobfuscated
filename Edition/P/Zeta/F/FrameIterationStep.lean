@@ -47,7 +47,7 @@ theorem nondegenerate_combineDigits {σ : Type} [Fintype σ] [DecidableEq σ] {N
       invFun := fun p => (p.1 - h k p.2, p.2)
       left_inv := fun p => by simp
       right_inv := fun p => by simp }
-  have h1 := AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates.nondegenerate_comp_equiv hU (Equiv.piCongrRight sh)
+  have h1 := AuxiliaryTheory.GrowthScaleModels.UniformCoordinates.nondegenerate_comp_equiv hU (Equiv.piCongrRight sh)
   have h2 : (fun ω => (Equiv.piCongrRight sh) (fun k => (X₁ k ω, E k ω, X' k ω))) =
       fun ω k => (liftedInputs ch X₁ E X' k ω, (E k ω, X' k ω)) := by
     funext ω k

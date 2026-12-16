@@ -81,7 +81,7 @@ theorem eventually_gaussian_lower_bound (hF : F.PositivelyHomogeneous) (hx : IsA
   rw [ex_eq_exp_value F (pair_ne_zero F I x b ε δ Ξ j exists_identity_tensor_ne_zero 1), div_one, ← Real.exp_log hp0]
   exact Real.exp_le_exp.2 (hj.trans (threshold_pair_score_le_scaled hF hδ))
 
-private theorem eventually_threshold_pair_score_le (hF : F.PositivelyHomogeneous) (hx : x.IsAdapted2) (hσ : 0 < quantileNorm I x) (hWitness : GaussianMomentLimits F I x)
+private theorem eventually_threshold_pair_score_le (hF : F.PositivelyHomogeneous) (hx : x.IsFinitelyAdapted) (hσ : 0 < quantileNorm I x) (hWitness : GaussianMomentLimits F I x)
     (hε : 0 < ε) (hδ : 0 < δ) {y m : ℝ} (hy0 : 0 ≤ y) (hm : y * b < m) :
     ∀ᶠ Ξ in atTop, ∀ᶠ j in (hyperUltrafilter : Filter ℕ),
       (pair2 δ ((boostedConfig F I x b ε Ξ j).scale_transfer_props δ) ((canonicalConfig I j x).scale_transfer_props y)).eval3 F ≤ m := by

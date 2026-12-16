@@ -1,7 +1,7 @@
 /- Reading edition
-Specializes a conditional abc estimate to bound the Weierstrass invariants, Faltings
-height and Tamagawa product using the conductor. The separate modular parametrization
-estimate still requires a modularity hypothesis.
+Applies the proved rational abc inequality to bound Weierstrass invariants,
+Faltings height and the Tamagawa product in terms of the conductor.
+The separate modular parametrization bound still assumes modularity.
 -/
 
 import P.Consequences.D.DivisibilityAndJointCorollaries

@@ -8,7 +8,7 @@ import P.AdditionalResults.C.CanonicalHeightUniformityConjectures
 set_option autoImplicit false
 
 namespace DerivationHeights.S
-open MvPolynomial IntermediateField Filter BoundContext E291425 ENNReal Matrix
+open MvPolynomial IntermediateField Filter BoundContext ArithmeticBackground ENNReal Matrix
 noncomputable section
 structure StructuralData (k Ω : Type) [Field k] [Field Ω] [Algebra k Ω] where
   (s M κ δ : ℕ)

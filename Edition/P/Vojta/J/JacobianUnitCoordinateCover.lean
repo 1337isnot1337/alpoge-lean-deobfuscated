@@ -156,8 +156,8 @@ theorem jacobian_ne_zero_of_form_ne_zero {k K : Type} [Field k] [NumberField k] 
   simp [Finset.prod_const, h0, hm.ne']
 
 theorem log_jacobian_eq_det_div_prod2 (P : Pair) (z : Fin P.n → P.K) :
-    P.logJacobian2 z = jacobianDet3 P.shiftDerivation z / ∏ i, z i := by
-  have h := Matrix.det_mul_column (fun i => (z i)⁻¹) (Matrix.of fun i j => P.shiftDerivation j (z i))
+    P.logJacobian2 z = jacobianDet3 P.basisOfQDerivations z / ∏ i, z i := by
+  have h := Matrix.det_mul_column (fun i => (z i)⁻¹) (Matrix.of fun i j => P.basisOfQDerivations j (z i))
   simp only [Matrix.of_apply] at h
   rw [Pair.logJacobian2, jacobianDet3, div_eq_inv_mul, ← Finset.prod_inv_distrib, ← h]
   congr 1

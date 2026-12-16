@@ -65,7 +65,7 @@ theorem normalizedHeight_eq_logHeight_div [NumberField K] (X : A.importedCharts 
       exact ⟨y, hy, rfl⟩
   rw [importedCharts.heightBound16, this, csInf_singleton]
 
-theorem exists_dense_point : NumberFieldHeights4.AdmissibleIndexWords 1 fun A => ∃ P : A.rationalPoints2, IsDense (zpowRange P) := by
+theorem exists_dense_point : NumberFieldHeights4.ExistsAbelianVarietyOfDim 1 fun A => ∃ P : A.rationalPoints2, IsDense (zpowRange P) := by
   obtain ⟨K, _, A, σ, m, X, P, hP⟩ := exists_genus_one_theta_model 16 (by decide) dvd_rfl
   refine ⟨K, ‹_›, ⟨Grp.mk A.X, A.proper, A.integral⟩, X.dim_eq, P.hom, fun O hO => ?_⟩
   obtain ⟨j, hj⟩ := hP O hO

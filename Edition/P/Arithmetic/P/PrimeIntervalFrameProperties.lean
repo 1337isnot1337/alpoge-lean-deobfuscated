@@ -9,7 +9,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.Setup2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly MetricCone
 
 theorem primeIntervalLocalLaws_holds : PrimeIntervalZetaLaws := by
   intro A d n W P hP
@@ -22,7 +22,7 @@ theorem primeIntervalLocalLaws_holds : PrimeIntervalZetaLaws := by
   · rw [eq]
     exact schemeTensor_bound (𝒥 P h h') (ceilLogPow W.b W.J) (eta_of_scale_bounds W.hScheme2.hLogLarge) fun x hx =>
       ⟨(W.hScheme2.mem x hx).1, (W.hScheme2.mem x hx).2.trans (by exact_mod_cast log_pow_le_ceil)⟩
-  · refine (B.controlled_approx_of_same_point E a hE).trans (le_of_eq ?_)
+  · refine (B.dist_le E a hE).trans (le_of_eq ?_)
     simp only [Setup2.gramScale]
     push_cast
     ring

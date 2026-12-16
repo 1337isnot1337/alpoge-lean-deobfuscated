@@ -1,6 +1,6 @@
 /- Reading edition
-Proves matrix norms decrease under submatrices and that every family of norms indexed
-along an ultrafilter converges pointwise to a limit norm structure.
+Proves OrderedMatrixRank is submatrix-monotone and subadditive, giving a pointwise
+ultrafilter limit by compactness when each (r σ).one2 b a is eventually bounded.
 -/
 
 module
@@ -44,11 +44,11 @@ theorem val_add_le (b : κ → R) (a : ι → C) (m m' : Matrix κ ι ℚ) : r.N
   · rintro k (k' | k') h <;> simp_all [Matrix.one_apply]
   · rintro (k | k) k' h <;> simp_all [Matrix.one_apply]
 
-theorem val_sum_le_log_card {J : Type} (s : Finset J) (b : κ → R) (a : ι → C) (m : J → Matrix κ ι ℚ) :
+theorem norm_sum_le_sum {J : Type} (s : Finset J) (b : κ → R) (a : ι → C) (m : J → Matrix κ ι ℚ) :
     r.N b a (∑ j ∈ s, m j) ≤ ∑ j ∈ s, r.N b a (m j) :=
   Finset.le_sum_of_subadditive (r.N b a) (r.zero b a).le (val_add_le r b a) s m
 
-theorem indicatorExponent_le [DecidableEq ι] [DecidableEq κ] (b : κ → R) (a : ι → C) (k : κ) (i : ι) (x : ℚ) :
+theorem norm_single_le_oneEntry [DecidableEq ι] [DecidableEq κ] (b : κ → R) (a : ι → C) (k : κ) (i : ι) (x : ℚ) :
     (r.N b a (Matrix.single k i x) : ℝ) ≤ r.one2 (b k) (a i) := by
   have h : Matrix.single k i x =
       Matrix.single k () x * ((1 : Matrix Unit Unit ℚ) * Matrix.single () i (1 : ℚ)) := by
@@ -57,12 +57,12 @@ theorem indicatorExponent_le [DecidableEq ι] [DecidableEq κ] (b : κ → R) (a
   refine NNReal.coe_le_coe.2 ((r.row (fun _ => b k) _ _ _ _ fun k' _ hk => ?_).trans
     (r.col _ (fun _ => a i) _ _ _ fun _ i' hi => ?_))
   · have : k = k' := by
-      by_contra hNonzero
-      exact hk (Matrix.single_apply_of_row_ne hNonzero _ _ _)
+      by_contra hRowNe
+      exact hk (Matrix.single_apply_of_row_ne hRowNe _ _ _)
     exact this ▸ le_rfl
   · have : i = i' := by
-      by_contra hNonzero
-      exact hi (Matrix.single_apply_of_col_ne _ _ hNonzero _)
+      by_contra hColNe
+      exact hi (Matrix.single_apply_of_col_ne _ _ hColNe _)
     exact this ▸ le_rfl
 
 theorem rank_le_sum_one (b : κ → R) (a : ι → C) (m : Matrix κ ι ℚ) :
@@ -71,10 +71,10 @@ theorem rank_le_sum_one (b : κ → R) (a : ι → C) (m : Matrix κ ι ℚ) :
   calc (r.N b a m : ℝ) = r.N b a (∑ k, ∑ i, Matrix.single k i (m k i)) := by
         rw [← Matrix.matrix_eq_sum_single]
     _ ≤ ((∑ k, ∑ i, r.N b a (Matrix.single k i (m k i)) : ℝ≥0) : ℝ) :=
-        NNReal.coe_le_coe.2 ((val_sum_le_log_card r _ b a _).trans (sum_le_sum fun k _ => val_sum_le_log_card r _ b a _))
+        NNReal.coe_le_coe.2 ((norm_sum_le_sum r _ b a _).trans (sum_le_sum fun k _ => norm_sum_le_sum r _ b a _))
     _ ≤ _ := by
         push_cast
-        exact sum_le_sum fun k _ => sum_le_sum fun i _ => indicatorExponent_le r b a k i _
+        exact sum_le_sum fun k _ => sum_le_sum fun i _ => norm_single_le_oneEntry r b a k i _
 
 section exists_ultrafilter_limit
 variable {S : Type} (𝒰 : Ultrafilter S) (r : S → OrderedMatrixRank C R)

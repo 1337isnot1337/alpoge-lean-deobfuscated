@@ -8,7 +8,7 @@ import P.NumberFields.T.TotalZeroEvaluationDefectPart3
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def DegreeIndexWeightSum : Prop :=
   ∀ (A : LocalExpansionData) (y : A.M.F) (R : ℕ), A.isFiniteBasic y → LocalModels.IsIntegerStep y R →

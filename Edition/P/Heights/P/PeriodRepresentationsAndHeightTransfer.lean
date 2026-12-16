@@ -38,6 +38,6 @@ def PeriodRepresentationOfChartBounds : Prop := ForAllPeriodSetups fun {_ _ A _ 
   ∀ f n, n ≠ 0 → NoHomogeneousRelation s.W f → ArithmeticCore.AbelianHeights2.UniformExplicitBoundsForm.HasTranscendenceBound (levelFourTheta s.W) (8 * A.dim) → HasIntegralAdditionLaw (levelFourTheta s.W) n →
     (∃ u₀ l Φ, ArithmeticCore.AbelianHeights2.UniformExplicitBoundsForm.ProjectiveChartBounds (levelFourTheta s.W) f s.k (relationDegree2 (8 * A.dim) 4) n u₀ l Φ) →
       Nonempty (ThetaCoverData A s.k (V (Fin (8 * A.dim))) (LayeredIndex (Fin (8 * A.dim)) 4) (8 * A.dim) (relationDegree2 (8 * A.dim) 4) n)
-def BoundedSeminormKernelGenerators : Prop := HeightTransferViaPeriodRepresentation → Poly.DegreeBalance → Poly.ImportedOverGround
+def BoundedSeminormKernelGenerators : Prop := HeightTransferViaPeriodRepresentation → Poly.HeightGapAndSubgroupCount → Poly.ImportedOverGround
 
 end CanonicalHeights2

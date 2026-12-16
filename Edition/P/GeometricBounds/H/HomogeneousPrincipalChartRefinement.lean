@@ -237,7 +237,7 @@ theorem exists_homogeneous_chart_refinement : FiniteLocalizationCover := by
   · rw [Function.comp_apply, ← hτ, τ.symm_apply_apply]
     simp [w, monomialsWithScaledGenerators, Y.x_zero]
   · have hrange : range (w ∘ τ.symm) = range w := EquivLike.range_comp w τ.symm
-    rw [hrange, eq_top_iff, ← Y.auxProof]
+    rw [hrange, eq_top_iff, ← Y.coordinatesGenerateField]
     refine IntermediateField.adjoin.mono _ _ _ ?_
     rintro _ ⟨i, rfl⟩
     refine ⟨Sum.inl (Fin.cons i fun _ => 0), ?_⟩

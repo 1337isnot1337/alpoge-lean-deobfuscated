@@ -29,7 +29,7 @@ private theorem eval_frobenius_pow_mem_relationSpace {p : ℕ} [Fact p.Prime] {�
   have h := homogeneous_lift_exactWeight (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (dep := fun _ : κ => n) (fun _ => hn)
     ((isHomogeneous_X (PrimeCoordinates.PrimeFieldClosure p) j).pow l)
   refine Submodule.mem_map.2 ⟨wittFrobeniusSubstitution p (fun _ : κ => n) (PrimeCoordinates.PrimeFieldClosure p) (X j ^ l), Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
-  · refine mem_weightedDegGeOne.2 fun a ha => ?_
+  · refine mem_weightAtLeast_iff.2 fun a ha => ?_
     rw [mem_exactWeight_iff.1 h a ha, one_mul]
     exact_mod_cast hl
   · refine mem_weightAtMost_iff.2 fun a ha => ?_

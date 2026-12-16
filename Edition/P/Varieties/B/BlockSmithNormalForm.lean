@@ -102,16 +102,16 @@ theorem of_offdiag_zero_outside (S : Finset ι) : ∀ g : Matrix ι ι K, IsBloc
       by_contra n
       exact n (z i (by_contra fun c => n (o i j e (.inl c))) j (by_contra fun c => n (o i j e (.inr c))))
   push Not at z
-  obtain ⟨i, m768693, j, hjMem11, n⟩ := z
-  obtain ⟨⟨a, c⟩, m, l⟩ := (S ×ˢ S).exists_max_image (fun t => O.valuation (g t.1 t.2)) ⟨(i, j), Finset.mk_mem_product m768693 hjMem11⟩
+  obtain ⟨i, hiMemS, j, hjMem11, n⟩ := z
+  obtain ⟨⟨a, c⟩, m, l⟩ := (S ×ˢ S).exists_max_image (fun t => O.valuation (g t.1 t.2)) ⟨(i, j), Finset.mk_mem_product hiMemS hjMem11⟩
   obtain ⟨hiMem, hjMem⟩ := Finset.mem_product.1 m
-  have z : g a c ≠ 0 := O.valuation.pos_iff.1 ((O.valuation.pos_iff.2 n).trans_le (l (i, j) (Finset.mk_mem_product m768693 hjMem11)))
+  have z : g a c ≠ 0 := O.valuation.pos_iff.1 ((O.valuation.pos_iff.2 n).trans_le (l (i, j) (Finset.mk_mem_product hiMemS hjMem11)))
   have k : κ a = κ c := by_contra fun n => z (b a c n)
   have k' : ∀ i, κ (Equiv.swap a c i) = κ i := Equiv.apply_swap_eq_self k
   have s' : ∀ i, (Equiv.swap a c i ∈ S) = (i ∈ S) := Equiv.apply_swap_eq_self (v := (· ∈ S)) (propext (iff_of_true hiMem hjMem))
   have fx : ∀ i ∉ S, Equiv.swap a c i = i := fun i h => Equiv.swap_apply_of_ne_of_ne (fun t => h (t ▸ hiMem)) fun t => h (t ▸ hjMem)
   have := (hBlockDiag (g.submatrix (Equiv.swap a c) id) (fun i j n => b _ j (by rwa [k'])) (fun i j n c => o _ j (fun t => n (c.elim
-    (fun c => (fx i c).symm.trans t) fun c => (Equiv.swap a _).injective (t.trans (fx j c).symm))) (by rwa [s'])) c hjMem (by simpa using z) fun i m768693 j hjMem11 => by
+    (fun c => (fx i c).symm.trans t) fun c => (Equiv.swap a _).injective (t.trans (fx j c).symm))) (by rwa [s'])) c hjMem (by simpa using z) fun i hiMemS j hjMem11 => by
       simpa using l (Equiv.swap a c i, j) (Finset.mk_mem_product (by rwa [s']) hjMem11)).mul (a := (1 : Matrix ι ι O).submatrix (Equiv.swap a c) id)
     (fun i j n => isBlockDiagonal_one (κ := κ) _ j (by rwa [k'])) (by
       rw [det_permute, det_one, mul_one]

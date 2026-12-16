@@ -71,7 +71,7 @@ theorem exists_max_embedding_norm {K : Type} [Field K] {n : ℕ} (σ : K →+* �
 theorem positivity_threshold_of_power_sums (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ)
     (hCF : SimpleRecurrenceExpSumSpec) (hTE : TorsionOrderBoundSpec) (hRS : NondegenerateSubsequenceSpec) (hRadiusRestriction : RealPowerSumRadiusRestriction)
     (hCS : DominantSignAgreementSpec A) (hInfinitelyNeg : DominantSumInfinitelyNegSpec) (hC : GeneratorDiscriminantBounds C) :
-    EventualNonnegativityCutoff (zeroIndexBound A C) := by
+    EventualNonnegativityCutoff (eventualNonnegativityBound A C) := by
   intro k H a u hu hSmall m₀ hm₀
   obtain ⟨K, hNumberField3, iN, σ, τ, L, hτ, hFieldDeg, hLPos22, hOrderBound16, hD, hResidueSpec3⟩ :=
     exists_residue_power_sum_data C hCF hTE hRS hC hu
@@ -135,7 +135,7 @@ theorem positivity_threshold_of_power_sums (A : ℕ → ℕ → ℕ → ℕ → 
 theorem positivity_finite_of_power_sums (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ)
     (hCF : SimpleRecurrenceExpSumSpec) (hTE : TorsionOrderBoundSpec) (hRS : NondegenerateSubsequenceSpec) (hRadiusRestriction : RealPowerSumRadiusRestriction)
     (hCS : DominantSignAgreementSpec A) (hNegWindow : DominantSumNegativityWindowSpec) (hC : GeneratorDiscriminantBounds C) :
-    FiniteNonnegativityTest (totalZeroBound A C) := by
+    FiniteNonnegativityTest (finiteNonnegativityTestBound A C) := by
   intro k H a u hu hAssump m₀
   by_contra hneg
   rw [not_le] at hneg
@@ -164,7 +164,7 @@ theorem positivity_finite_of_power_sums (A : ℕ → ℕ → ℕ → ℕ → ℕ
   set T := recursiveLayerBound A n (Module.finrank ℚ K) (rootHeightBound k H (Module.finrank ℚ K))
       (C k (Module.finrank ℚ K) * (1 + k * H))
   set boundConst := dominantRootBound n (Module.finrank ℚ K) (rootHeightBound k H (Module.finrank ℚ K))
-  have hbound : L * (T + boundConst + 1) ≤ totalZeroBound A C k H := by
+  have hbound : L * (T + boundConst + 1) ≤ finiteNonnegativityTestBound A C k H := by
     have h1 := Finset.le_sup (f := fun n => recursiveLayerBound A n (Module.finrank ℚ K)
       (rootHeightBound k H (Module.finrank ℚ K)) (C k (Module.finrank ℚ K) * (1 + k * H)) +
         dominantRootBound n (Module.finrank ℚ K) (rootHeightBound k H (Module.finrank ℚ K)))
@@ -174,7 +174,7 @@ theorem positivity_finite_of_power_sums (A : ℕ → ℕ → ℕ → ℕ → ℕ
         dominantRootBound n d (rootHeightBound k H d)) + 1))
       (Finset.mem_range.2 (Nat.lt_succ_of_le hFieldDeg))
     exact (Nat.mul_le_mul hOrderBound16 (Nat.succ_le_succ h1)).trans h2
-  have hThresholdLe4 : totalZeroBound A C k H < m₀ :=
+  have hThresholdLe4 : finiteNonnegativityTestBound A C k H < m₀ :=
     not_le.1 fun hle => not_le.2 hneg (hAssump m₀ hle)
   have hq : T ≤ m₀ / L := by
     refine Nat.le_of_succ_le ((Nat.le_div_iff_mul_le hLPos22).2 ?_)
@@ -193,7 +193,7 @@ theorem positivity_finite_of_power_sums (A : ℕ → ℕ → ℕ → ℕ → ℕ
     · exact absurd h.2 (not_lt.2 hmPrimeNeg.le)
     · exact h.1
   rw [hProgression] at hSumPrimeNeg
-  have hIndexLe : L * m' + m₀ % L ≤ totalZeroBound A C k H := by
+  have hIndexLe : L * m' + m₀ % L ≤ finiteNonnegativityTestBound A C k H := by
     have hIndexLt : L * m' + m₀ % L < L * (T + boundConst + 1) := by
       have h7 : L * (m' + 1) ≤ L * (T + boundConst + 1) := Nat.mul_le_mul_left _ (by omega)
       rw [Nat.mul_succ] at h7

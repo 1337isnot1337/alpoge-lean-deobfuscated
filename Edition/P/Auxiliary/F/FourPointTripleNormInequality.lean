@@ -17,7 +17,7 @@ import P.PrimeCoordinates.Z.ZeroOneInfinityFibreLimits
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 section FiniteFields
 open AuxiliaryTheory.PrimeCoordinates MetricCone
@@ -111,4 +111,4 @@ theorem four_vertex_triple_norm_inequality {K : Type} [Field K] [Infinite K] [Ch
     triple_norm_swap_first_two 2 (z 2 3) (z 0 2), triple_norm_swap_last_two 2 (z 0 2) (z 2 3)] at key
   rw [hz 1 0, hz 2 0, hz 2 1, hz 3 0, hz 3 1, hz 3 2]
   linarith
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

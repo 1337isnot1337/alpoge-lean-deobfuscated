@@ -431,7 +431,7 @@ private theorem exists_graded_cone_model (k K : Type) [Field k] [Field K] [Algeb
     exact ⟨c, (hc : Polynomial.monomial d c = (a : Polynomial K)).symm⟩
   · intro y
     have hy : y ∈ IntermediateField.adjoin k (Set.range Y.x) := by
-      rw [Y.auxProof]
+      rw [Y.coordinatesGenerateField]
       trivial
     obtain ⟨r, hr, s, hs, rfl⟩ := IntermediateField.mem_adjoin_iff_div.mp hy
     by_cases hs0 : s = 0

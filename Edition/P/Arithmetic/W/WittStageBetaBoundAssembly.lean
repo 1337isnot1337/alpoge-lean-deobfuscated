@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that evaluated Witt monomials with small weighted index lie in the scaled evaluated
-filtration, and combines this with integer inequalities and a unit decomposition identity
-to prove the stage beta bound reduction.
+Places evaluated Witt monomials of small weighted index in the scaled
+filtration. Integer bounds and a unit decomposition yield the beta estimate.
+Bounds on adjugate entries and the determinant control the inverse.
 -/
 
 import P.Arithmetic.W.WittStageCoefficientBoundReductions

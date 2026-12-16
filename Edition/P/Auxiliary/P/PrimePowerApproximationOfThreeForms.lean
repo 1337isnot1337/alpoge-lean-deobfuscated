@@ -15,7 +15,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 theorem exists_odd_nat_near (x : ℝ) : ∃ q : ℕ, Odd q ∧ (0 < x → 3 ≤ q ∧ x ≤ q ∧ (q : ℝ) ≤ x + 3) := by
@@ -57,7 +57,7 @@ theorem PrimePowerApproximation.exists_injective_variable_code {σ : Type} [Fint
     IntegerProcess} {E} (h : R.PrimePowerApproximation Z E) :
     ∃ I : ℕ → Finset CoordSlot, ∀ᶠ p in R.indexedPrimeFilter, DependsOn (fun ω α => E p α ω) (I p.1 : Set CoordSlot) := by
   obtain ⟨I, hI⟩ := (h.1.mono fun p hp => hp.1).choice
-  refine ⟨fun i => ((R.joinShiftedUnit i).subtype Nat.Prime : Finset Nat.Primes).biUnion fun P => I (i, P), ?_⟩
+  refine ⟨fun i => ((R.primeWindow i).subtype Nat.Prime : Finset Nat.Primes).biUnion fun P => I (i, P), ?_⟩
   filter_upwards [hI, tendsto_comap.eventually R.eventually_mem_primeWindow] with p hp hw
   refine hp.mono fun m hm => ?_
   exact Finset.mem_coe.2 (Finset.mem_biUnion.2 ⟨p.2, Finset.mem_subtype.2 hw, hm⟩)
@@ -65,14 +65,14 @@ theorem PrimePowerApproximation.exists_injective_variable_code {σ : Type} [Fint
 variable {Z : Fin 2 → IntegerProcess} {z : Fin 2 → ℕ → ℝ}
 theorem JointBoxLaw.sum_law_of_log_width_gap (hDataZ : R.JointBoxLaw Z z)
     (hz : ∀ᶠ i in (R.U : Filter ℕ), z 1 i + 2 * Real.log (R.J i) ≤ z 0 i) : R.BoxLaw (Z 0 + Z 1) (z 0) := by
-  have below : R.ImportedBelow (Z 1) fun i => 1 * Real.exp (z 0 i) / R.J i := by
-    refine IsBigO.trans (IsBigO.of_bound 1 ?_) (hDataZ.coordinate2 1).le_ack_five_factorial_add
+  have below : R.BoundedWithInverseScaleError (Z 1) fun i => 1 * Real.exp (z 0 i) / R.J i := by
+    refine IsBigO.trans (IsBigO.of_bound 1 ?_) (hDataZ.coordinate2 1).bounded_by_exp
     filter_upwards [hz, tendsto_scale_atTop.eventually_ge_atTop 1] with i hz hOneLeJ
     have le : Real.exp (z 1 i) ≤ 1 * Real.exp (z 0 i) / R.J i := by
       rw [one_mul, ← Real.exp_log (by linarith : 0 < R.J i), ← Real.exp_sub]
       exact Real.exp_le_exp.2 (by linarith [Real.log_nonneg hOneLeJ])
-    rw [Real.norm_of_nonneg measureReal_nonneg, Real.norm_of_nonneg measureReal_nonneg, one_mul (pairConsistencyIndicator.real _)]
-    exact measureReal_mono (fun ω hω => le.trans_lt hω) (measure_ne_top pairConsistencyIndicator _)
+    rw [Real.norm_of_nonneg measureReal_nonneg, Real.norm_of_nonneg measureReal_nonneg, one_mul (uniformProductMeasure.real _)]
+    exact measureReal_mono (fun ω hω => le.trans_lt hω) (measure_ne_top uniformProductMeasure _)
   exact (box_update_add_small_shift hDataZ 0 (fun _ w => w 1) (fun _ _ _ h => h 1 (by simp)) ⟨1, below⟩).1.coordinate2 0
 
 def forms2 (Z : Fin 2 → IntegerProcess) : Fin 3 → IntegerProcess := ![Z 0, Z 0 + Z 1, Z 1]
@@ -86,22 +86,22 @@ theorem PrimePowerApproximation.forms2 {E} (h : R.PrimePowerApproximation Z E) (
   let e (α : Fin 2) : Unit ↪ Fin 2 := ⟨fun _ => α, fun _ _ _ => rfl⟩
   fin_cases v
   · exact h.comp (e 0)
-  · have := (h.shearMatrix (α := 0) (γ := 1) (by decide) (β := fun _ => 1) (χ := fun _ => 1) (exponential_bound_const 1)
+  · have := (h.row_update (α := 0) (γ := 1) (by decide) (β := fun _ => 1) (χ := fun _ => 1) (exponential_bound_const 1)
       (.of_forall fun _ => one_ne_zero)).comp (e 0)
     have he : ∀ u, e 0 u = 0 := fun _ => rfl
     convert this using 2 <;> ext <;> simp [he, GrowthScale.forms2]
   · exact h.comp (e 1)
 end GrowthScale
 
-namespace FinitePlace2
-variable {R : GrowthScale} (S : FinitePlace2 R) {Z : Fin 2 → IntegerProcess} {z : Fin 2 → ℕ → ℝ}
+namespace AdmissibleModelData
+variable {R : GrowthScale} (S : AdmissibleModelData R) {Z : Fin 2 → IntegerProcess} {z : Fin 2 → ℕ → ℝ}
 def processSumTriple (Z : Fin 2 → IntegerProcess) (v : Fin 3) : S.X := S.K (fun _ : Unit => GrowthScale.forms2 Z v) fun p => top R.n 1 p.2
 theorem controlledApprox_form_reduction (hDataZ : R.JointBoxLaw Z z) (hz : ∀ᶠ i in (R.U : Filter ℕ),
     z 1 i + 2 * Real.log (R.J i) ≤ z 0 i) {E}
     (hE : R.PrimePowerApproximation Z E) (v : Fin 3) :
-    S.ControlledApprox (fun p => S.A.restrictValue p.2 (S.rep (S.processSumTriple Z v) p.1)) fun p => zetaSumTriple (S.ζ p) (E p) v :=
-  (reduction_rep_of_representative (S.rep_spec2 _)).controlled_approx_of_same_point (S.combination_integralChange
+    S.ControlledApprox (fun p => S.A.reduceFiltration p.2 (S.rep (S.processSumTriple Z v) p.1)) fun p => zetaSumTriple (S.ζ p) (E p) v :=
+  (reduction_rep_of_representative (S.rep_spec2 _)).controlled_approx_of_same_point (S.combination_reductionRep
       (fun _ => hDataZ.exists_boxLaw_forms hz v) (hE.forms2 v) _)
-end FinitePlace2
+end AdmissibleModelData
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

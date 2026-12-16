@@ -9,7 +9,7 @@ import P.NumberFields.S.SlopeEstimateDependencyReductionsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone CompleteCATZeroSpace
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone CompleteCATZeroSpace
 
 namespace AdjacentLevelShearLift
 variable {A : LocalExpansionData} {n : ℕ} {L : LiftParameters A n}

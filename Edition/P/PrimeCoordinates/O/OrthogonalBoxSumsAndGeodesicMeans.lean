@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that orthogonal partial box sums have linearly growing squared norm and proves
-convergence of scaled geodesic means after translation by a common orthogonal term.
+Proves norm2 (partialBoxSum x k)^2 = r^2 * k for equal-norm orthogonal x and runningMean
+(c • (x i ⊞₂ n)) → c • n for x orthogonal to n with partial-sum norm^2 = C * k.
 -/
 
 module
@@ -16,21 +16,21 @@ namespace AuxiliaryTheory.PrimeCoordinates.FrameGeometry
 open MetricCone CompleteCATZeroSpace
 variable {X : Type*} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] {n n' : X} {x : ℕ → X}
 
-theorem orthogonal_partialBoxSum (o : n ⊞₂ n' = 0) {k : ℕ} (h : ∀ i < k, Orthogonal2 n n' (x i)) : Orthogonal2 n n' (partialBoxSum x k) := by
+theorem pairingSumZero_partialBoxSum (o : n ⊞₂ n' = 0) {k : ℕ} (h : ∀ i < k, PairingSumZero n n' (x i)) : PairingSumZero n n' (partialBoxSum x k) := by
   induction k with
   | zero => exact compatible_zero n n'
-  | succ k ih => exact Orthogonal2.box o (ih fun i hi => h i (by omega)) (h k (by omega))
+  | succ k ih => exact PairingSumZero.box o (ih fun i hi => h i (by omega)) (h k (by omega))
 
-theorem gram_partialBoxSum_eq_zero (o : n ⊞₂ n' = 0) {k : ℕ} (h : ∀ i < k, Orthogonal2 n n' (x i)) (h0 : ∀ i < k, pairing2 n (x i) = 0) :
+theorem gram_partialBoxSum_eq_zero (o : n ⊞₂ n' = 0) {k : ℕ} (h : ∀ i < k, PairingSumZero n n' (x i)) (h0 : ∀ i < k, pairing2 n (x i) = 0) :
     pairing2 n (partialBoxSum x k) = 0 := by
   induction k with
   | zero => exact inner_zero_right2 n
   | succ k ih =>
-    rw [partialBoxSum, Orthogonal2.inner_box_of_compatible o (orthogonal_partialBoxSum o fun i hi => h i (by omega)) (h k (by omega)),
+    rw [partialBoxSum, PairingSumZero.inner_box_of_compatible o (pairingSumZero_partialBoxSum o fun i hi => h i (by omega)) (h k (by omega)),
       ih (fun i hi => h i (by omega)) fun i hi => h0 i (by omega), h0 k (by omega), add_zero]
 
 theorem norm_partialBoxSum_sq {x' : ℕ → X} {r : ℝ} (o : ∀ i, x i ⊞₂ x' i = 0) (hr : ∀ i, norm2 (x i) = r)
-    (h : ∀ i k, i < k → Orthogonal2 (x k) (x' k) (x i) ∧ pairing2 (x k) (x i) = 0) (k : ℕ) : norm2 (partialBoxSum x k) ^ 2 = r ^ 2 * k := by
+    (h : ∀ i k, i < k → PairingSumZero (x k) (x' k) (x i) ∧ pairing2 (x k) (x i) = 0) (k : ℕ) : norm2 (partialBoxSum x k) ^ 2 = r ^ 2 * k := by
   induction k with
   | zero => simp [partialBoxSum]
   | succ k ih =>
@@ -39,13 +39,13 @@ theorem norm_partialBoxSum_sq {x' : ℕ → X} {r : ℝ} (o : ∀ i, x i ⊞₂ 
     push_cast
     ring
 
-theorem partialBoxSum_box_const (o : n ⊞₂ n' = 0) (h : ∀ i, Orthogonal2 n n' (x i)) (k : ℕ) :
+theorem partialBoxSum_box_const (o : n ⊞₂ n' = 0) (h : ∀ i, PairingSumZero n n' (x i)) (k : ℕ) :
     partialBoxSum (fun i => x i ⊞₂ n) k = partialBoxSum x k ⊞₂ (k : ℝ≥0) • n := by
   induction k with
   | zero => simp [partialBoxSum]
   | succ k ih =>
-    have hPrefix := orthogonal_partialBoxSum o fun i (_ : i < k) => h i
-    rw [partialBoxSum, partialBoxSum, ih, Orthogonal2.box_box_comm2 (smul_box_eq_zero o k) o (hPrefix.smul_left2 k) ((h k).smul_left2 k) hPrefix (h k)
+    have hPrefix := pairingSumZero_partialBoxSum o fun i (_ : i < k) => h i
+    rw [partialBoxSum, partialBoxSum, ih, PairingSumZero.box_box_comm2 (smul_box_eq_zero o k) o (hPrefix.smul_left2 k) ((h k).smul_left2 k) hPrefix (h k)
       ((compatible_self_of_box_eq_zero o).smul k), Nat.cast_succ, ← smul_box_smul_same, one_smul]
 
 theorem geodesicMean_smul (c : ℝ≥0) (x : ℕ → X) (k : ℕ) : runningMean (fun i => c • x i) k = c • runningMean x k := by
@@ -54,7 +54,7 @@ theorem geodesicMean_smul (c : ℝ≥0) (x : ℕ → X) (k : ℕ) : runningMean 
   | succ k ih => rw [runningMean, runningMean, ih, MetricCone.smul_geodesic _ _ _ ⟨by positivity, by
       rw [div_le_one (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) k]⟩]
 
-theorem tendsto_geodesicMean_smul_box_const (o : n ⊞₂ n' = 0) (h : ∀ i, Orthogonal2 n n' (x i)) {C : ℝ}
+theorem tendsto_geodesicMean_smul_box_const (o : n ⊞₂ n' = 0) (h : ∀ i, PairingSumZero n n' (x i)) {C : ℝ}
     (hC : ∀ k, norm2 (partialBoxSum x k) ^ 2 = C * k) (c : ℝ≥0) :
     Tendsto (runningMean fun i => c • (x i ⊞₂ n)) atTop (𝓝 (c • n)) := by
   have mean : ∀ k, runningMean (fun i => x i ⊞₂ n) k = n ⊞₂ runningMean x k := fun k => by

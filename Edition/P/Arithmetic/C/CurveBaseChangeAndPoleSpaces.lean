@@ -18,7 +18,7 @@ theorem is_integral_adjoin_iff_bounded_at_places (h : Pipeline.IntegralClosurePr
   exact Iff.rfl
 
 theorem pole_eq_red (h : Pipeline.IntegralClosureProperties) {t : M} (ht : Transcendental k t) (m : ℕ) :
-    polePowerSpace k t m = combinedStageValue (m • (principalDivisorOfFunction k t)⁻) := by
+    polePowerSpace k t m = riemannRochSpace (m • (principalDivisorOfFunction k t)⁻) := by
   have t0 : t ≠ 0 := fun e => ht (e ▸ isAlgebraic_zero)
   refine (congrArg (Submodule.span k) (Set.ext fun f => ?_)).trans (Submodule.span_eq _)
   rw [Set.mem_ofPred, is_integral_adjoin_iff_bounded_at_places h ht, is_integral_adjoin_iff_bounded_at_places h (fun c => ht (IsAlgebraic.inv_iff.1 c)), SetLike.mem_coe,

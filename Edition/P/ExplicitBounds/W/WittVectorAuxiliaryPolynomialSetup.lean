@@ -67,8 +67,8 @@ variable (K : Type) [Field K] [CharP K p]
 def ProjectiveLineAction.HasWeightedReduction {Λ 𝒜 G B : Type} [CommRing Λ] [CommRing 𝒜] [Algebra Λ 𝒜] {s g ρ : ℕ}
     (M : ProjectiveLineAction Λ 𝒜 s g ρ G B) (σ : Λ →+* WittVector p K) (l m D κ : ℕ)
     (Q : CoordPolynomial K fun _ : Fin s => m + 1) (β : B) (e : Fin s → ℤ) (ε N : ℕ) : Prop :=
-  ∃ R : MvPolynomial (G ⊕ WittVarIndex s m) K, WeightedDegeneration (Sum.elim 1 0) D R ∧
-    WeightedDegeneration (Sum.elim 0 (wittVarWeight p)) κ R ∧
+  ∃ R : MvPolynomial (G ⊕ WittVarIndex s m) K, WeightedDegreeAtMost (Sum.elim 1 0) D R ∧
+    WeightedDegreeAtMost (Sum.elim 0 (wittVarWeight p)) κ R ∧
     ∀ (S : Type) [CommRing S] [Algebra K S] (χ : 𝒜 →+* TruncatedWittVector p (m + 1) S)
       (u : WittVector p S) (u' : Fin s → WittVector p S) (t : Fin s → S),
       (∀ c, χ (algebraMap Λ 𝒜 c) =
@@ -101,7 +101,7 @@ def WittAuxiliaryPolynomialExists : Prop :=
 
 def HasWittReduction {R : Type} [CommRing R] [Algebra K R] {s m : ℕ} (V : Submodule K R) (κ : ℕ)
     (q : WittChartPoly R s m) (e : Fin s → ℤ) (ε N : ℕ) : Prop :=
-  ∃ poly6 : MvPolynomial (WittVarIndex s m) R, (∀ a, poly6.coeff a ∈ V) ∧ WeightedDegeneration (wittVarWeight p) κ poly6 ∧
+  ∃ poly6 : MvPolynomial (WittVarIndex s m) R, (∀ a, poly6.coeff a ∈ V) ∧ WeightedDegreeAtMost (wittVarWeight p) κ poly6 ∧
     ∀ (A : Type) [CommRing A] [Algebra K A] (f : R →ₐ[K] A) (x u' : Fin s → WittVector p A)
       (u : WittVector p A) (x' t : Fin s → A), (∀ i, (x i).coeff 0 * x' i = 1) →
       IsUnit (u.coeff 0) → (∀ i, t i * (u' i).coeff 0 = u.coeff 0 ^ ε) →
@@ -113,20 +113,20 @@ def HasWittReduction {R : Type} [CommRing R] [Algebra K R] {s m : ℕ} (V : Subm
 def TrivialExponentReduction : Prop :=
   ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R)
     (q : WittChartPoly R s m),
-    (∀ b, q.coeff b ∈ V) → WeightedDegeneration (chartLevelWeight p) W q → HasWittReduction p K V (2 * W) q 0 0 0
+    (∀ b, q.coeff b ∈ V) → WeightedDegreeAtMost (chartLevelWeight p) W q → HasWittReduction p K V (2 * W) q 0 0 0
 
 def CoprimeExponentReduction : Prop :=
   ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R)
     (q : WittChartPoly R s m),
-    (∀ b, q.coeff b ∈ V) → WeightedDegeneration (chartLevelWeight p) W q →
+    (∀ b, q.coeff b ∈ V) → WeightedDegreeAtMost (chartLevelWeight p) W q →
     ∀ (e : Fin s → ℤ) (i₀ : Fin s) (N : ℕ), ¬ (p : ℤ) ∣ e i₀ →
-      WeightedDegeneration (wittBlockWeight p i₀) N (wittMonomialSubstitution p R m e i₀ q) →
+      WeightedDegreeAtMost (wittBlockWeight p i₀) N (wittMonomialSubstitution p R m e i₀ q) →
       HasWittReduction p K V (4 * W) q e 0 (min N W)
 
 def UnitShiftReduction : Prop :=
   ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R)
     (q : WittChartPoly R s m),
-    (∀ b, q.coeff b ∈ V) → WeightedDegeneration (chartLevelWeight p) W q → ∀ e : Fin s → ℤ,
+    (∀ b, q.coeff b ∈ V) → WeightedDegreeAtMost (chartLevelWeight p) W q → ∀ e : Fin s → ℤ,
       HasWittReduction p K V (2 * W) q e 1 W
 
 def TeichmullerNormalization : Prop :=
@@ -140,7 +140,7 @@ def TeichmullerNormalization : Prop :=
 def WeightedHomogenizationEval : Prop :=
   ∀ (R A ι κ : Type) [CommRing R] [CommRing A] (f : R →+* A) (d : ι → ℕ) (N : ℕ)
     (q : MvPolynomial ι R) (y : ι → A) (G : ι → MvPolynomial κ R) (z : κ → A) (i₀ : κ),
-    WeightedDegeneration d N q → (∀ v, z i₀ ^ d v * y v = eval₂ f z (G v)) →
+    WeightedDegreeAtMost d N q → (∀ v, z i₀ ^ d v * y v = eval₂ f z (G v)) →
     z i₀ ^ N * eval₂ f y q =
       eval₂ f z (∑ b ∈ q.support, C (q.coeff b) * X i₀ ^ (N - Finsupp.weight d b) *
         ∏ v ∈ b.support, G v ^ b v)

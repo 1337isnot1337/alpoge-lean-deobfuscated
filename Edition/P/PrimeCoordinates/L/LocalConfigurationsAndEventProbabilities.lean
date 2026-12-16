@@ -104,7 +104,7 @@ theorem prob_eq_zero {A : SampleDomain → Prop} (h : ∀ ω, ¬ A ω) : prob A 
 end Locality
 
 theorem dependsOn_iff_kerOn {Z : SampleDomain → Γ} {I : Finset CoordSlot} :
-    DependsOn Z (I : Set CoordSlot) ↔ CoordIndex.On2 (Setoid.ker Z) I :=
+    DependsOn Z (I : Set CoordSlot) ↔ ConfigPartition.DependsOnlyOn (Setoid.ker Z) I :=
   ⟨fun h _ _ e => h fun i hi => congrFun e ⟨i, hi⟩, fun h _ _ e => h (funext fun n => e n n.2)⟩
 
 theorem Loc.of_determined {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Loc Z) (h' : determinedBy Z' Z) : Loc Z' :=
@@ -129,7 +129,7 @@ theorem Loc.finite_range2 {Z : SampleDomain → Γ} (h : Loc Z) : (Set.range Z).
   (Set.finite_range fun x : Locality.localConfig I => Z (extend2 I x)).subset
     (Set.range_subset_iff.2 fun ω => ⟨restrictTo I ω, Locality.apply_extend_restrict hI ω⟩)
 
-theorem ker_rename (g : RenamingGroup) (Z : SampleDomain → Γ) : Setoid.ker (rename2 g Z) = CoordIndex.move g.1 (Setoid.ker Z) := rfl
+theorem ker_rename (g : RenamingGroup) (Z : SampleDomain → Γ) : Setoid.ker (rename2 g Z) = ConfigPartition.move g.1 (Setoid.ker Z) := rfl
 
 theorem ker_restrict (I : Finset CoordSlot) : Setoid.ker (restrictTo I) = agreeOn I := rfl
 

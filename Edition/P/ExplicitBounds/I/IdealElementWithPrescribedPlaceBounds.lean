@@ -1,6 +1,6 @@
 /- Reading edition
-Finds a nonzero ideal element satisfying prescribed infinite place bounds up to a
-discriminant factor when their weighted product dominates the ideal norm.
+For nonzero ideal I and positive t on infinite places with absNorm I ≤ ∏ w, t w ^
+w.mult, Minkowski's theorem yields nonzero u ∈ I with w u ≤ e * |discr F| * t w.
 -/
 
 import P.ExplicitBounds.N.NumberFieldReductionParameters

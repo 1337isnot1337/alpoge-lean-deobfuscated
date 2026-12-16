@@ -12,7 +12,7 @@ set_option linter.unusedVariables false
 noncomputable section
 namespace MixedShimura3
 open Matrix Complex PureShimura2 Filter
-open Siegel2 (CoordinateFamily FrobeniusData Orthogonal2 HasTranscendenceDegreeAtMost partitionEntropy)
+open Siegel2 (CoordinateFamily EventuallyOnPositiveMultiples Orthogonal2 HasTranscendenceDegreeAtMost partitionEntropy)
 open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht logRootDiscriminant2 LaurentPoly isInertConjugate hasSmallSubSpecial)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 open MixedDatum

@@ -13,7 +13,7 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoundedRoots
+namespace AuxiliaryTheory.GrowthScaleModels.BoundedRoots
 variable {R : GrowthScale} {S : FinitePlace2 R}
 
 theorem quadratic_comparison_of_linear_bound {n X m hTLeL k : ℝ} (hk : 0 ≤ k) (h : (k + 1) * n ^ 2 - m - (k + 1) * hTLeL * n ≤ X *
@@ -79,4 +79,4 @@ theorem exists_power_series_correction (hn : 0 < R.n) {𝔭 : Place2} (hNonzero 
   linarith [mul_le_mul_of_nonneg_left node c0, mul_le_mul_of_nonneg_left distBound2 (mul_nonneg hd c0),
     mul_le_mul_of_nonneg_left short hd]
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoundedRoots
+end AuxiliaryTheory.GrowthScaleModels.BoundedRoots

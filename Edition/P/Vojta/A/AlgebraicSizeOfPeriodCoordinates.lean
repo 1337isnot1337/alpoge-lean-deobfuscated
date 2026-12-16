@@ -141,16 +141,16 @@ private theorem alg_of_size_log_jacobian2 (hG : Good G) (hL : Size2.BoxEstimates
     (hWitness : ∀ i, AlgOfSize2 (G g) (P.x ∘ T) (v i)) :
     AlgOfSize2 (G^[4] g) (P.x ∘ T) (P.logJacobian2 v) := by
   have hn : P.n ≤ G g := (n_le_add_one_of_pair_bounded hP).trans (by have := (linear_and_two_pow_and_three_le_growth hG g).1; omega)
-  have hEntrySize : ∀ i j, AlgOfSize2 (G (G g)) (P.x ∘ T) (P.shiftDerivation j (v i)) := fun i j => by
-    refine hL.2.2.2.2.2.2.2.1 (pairParameterField P T hP.2.1) (G g) (P.shiftDerivation j) (v i)
+  have hEntrySize : ∀ i j, AlgOfSize2 (G (G g)) (P.x ∘ T) (P.basisOfQDerivations j (v i)) := fun i j => by
+    refine hL.2.2.2.2.2.2.2.1 (pairParameterField P T hP.2.1) (G g) (P.basisOfQDerivations j) (v i)
       ⟨(Fintype.card_fin P.n).trans_le hn, (Fintype.card_fin P.n).trans_le hn, fun l => ?_⟩ (hWitness i)
     refine alg_of_size_mono2 (alg_of_size_one_of_eq_int_cast _ (c := if (show Fin P.n from l) = j then 1 else 0)
       (by split_ifs <;> simp) ?_) (by have := (linear_and_two_pow_and_three_le_growth hG g).2.2; omega)
-    change P.shiftDerivation j (P.x (T l)) = _
+    change P.basisOfQDerivations j (P.x (T l)) = _
     rw [hD l j]
     split_ifs <;> simp <;> rfl
   have hRatioSize : ∀ i j, AlgOfSize2 (G (G (G g))) (P.x ∘ T)
-      (Matrix.of (fun i j => P.shiftDerivation j (v i) / v i) i j) := fun i j => by
+      (Matrix.of (fun i j => P.basisOfQDerivations j (v i) / v i) i j) := fun i j => by
     rw [Matrix.of_apply, div_eq_mul_inv]
     exact alg_of_size_mul hL hP.2.1 (hEntrySize i j) (alg_of_size_inv hL hP.2.1 (hWitness i))
   exact (hL.2.1 (pairParameterField P T hP.2.1) (G (G (G g))) (Fin P.n)).2 _

@@ -13,7 +13,7 @@ namespace Siegel2.GaloisActionOnDomainPoints
 open Matrix Complex
 variable {g : ℕ} {σ : ℂ ≃+* ℂ}
 
-def DiagonalGaloisThetaExistence : Prop := ∀ g, FrobeniusData fun L => ∀ (σ : ℂ ≃+* ℂ) (k : ℤ),
+def DiagonalGaloisThetaExistence : Prop := ∀ g, EventuallyOnPositiveMultiples fun L => ∀ (σ : ℂ ≃+* ℂ) (k : ℤ),
   σ (ex (1 / (2 * L ^ 2))) = ex (k / (2 * L ^ 2)) → ∀ τ ∈ siegelProof g, ∃ τ' ∈ siegelProof g, ∃ κ : ℂ, κ ≠ 0 ∧
     ∀ y : SymplecticIndex g → ℤ, σ (exceptionRateNNReal τ fun i => (y i : ℚ) / L) =
       κ * exceptionRateNNReal τ' fun i => ((((fromBlocks (k • 1) 0 0 1 : MatrixFamily g ℤ) *ᵥ y) i : ℤ) : ℚ) / L

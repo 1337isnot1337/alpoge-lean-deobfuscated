@@ -26,7 +26,7 @@ def MovingCoordinatesActionFormula : Prop :=
 def MovingDerivativeExponentBound : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] [Infinite K] (m q : ℕ)
     (θ : Fin q → WittVector p K) (μ₁ μ₂ T : ℕ) (Q : CoordPolynomial K (constantDepth 2 (m + 1))),
-    WittAuxiliary.AuxVar (fun v => parameterMatrix (θ v)) m μ₁ μ₂ T (rename (fun v : CoordIndex (constantDepth 2 (m + 1)) => v.1) Q) →
+    WittAuxiliary.IsAuxiliaryPolynomial (fun v => parameterMatrix (θ v)) m μ₁ μ₂ T (rename (fun v : CoordIndex (constantDepth 2 (m + 1)) => v.1) Q) →
     ∀ (v : Fin q) (e : ℕ), ¬ p ∣ e → ∀ (I : WittMultiIndex (constantDepth 2 (m + 1))) (a : WittMultiIndex (constantDepth 3 (m + 1))),
       a ∈ (ev K _ (wittShear p K m (θ v) e) (D p K I Q)).support →
       μ₁ * e - (μ₂ + 2 * T * e) - (e + m + 1) * SectorVanishing.wt p I ≤ a (parameterCoord m)
@@ -143,8 +143,8 @@ end MovingDerivativeExponentBound
 
 theorem exponent_bound_of_action_formula (hF : MovingCoordinatesActionFormula) : MovingDerivativeExponentBound := by
   intro p _ K _ _ _ m q θ μ₁ μ₂ T Q hP v e he I a ha
-  have : Infinite (SectorVanishing.Orthogonal2 K m) :=
-    Infinite.of_injective _ (algebraMap K (SectorVanishing.Orthogonal2 K m)).injective
+  have : Infinite (SectorVanishing.CoordFracField K m) :=
+    Infinite.of_injective _ (algebraMap K (SectorVanishing.CoordFracField K m)).injective
   refine SectorVanishing.le_exponent_of_X_pow_dvd_frac ?_ ha
   have hNe : ∀ l : Fin 3, l ≠ 1 → (⟨(l, 0), Nat.succ_pos m⟩ : CoordIndex (constantDepth 3 (m + 1))) ≠ parameterCoord m :=
     fun l hl h => hl (congrArg (fun w : CoordIndex (constantDepth 3 (m + 1)) => w.1.1) h)

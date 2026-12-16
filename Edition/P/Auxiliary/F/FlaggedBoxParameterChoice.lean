@@ -20,7 +20,7 @@ variable {V : Val} {Frame2 : Frame} {T h i N N' τ u v : ℕ}
 
 lemma exists_dyadic_global_box_reduction (hT : 10 ^ 8 ≤ T) (hN : N ≤ N') (h1 : 2 ^ (T / 2 + 1) ≤ N') (h2 : 16 * N' ≤ 2 ^ T) (hu : (τ + T) ^ 12 ≤ u)
     (hWitness : N' * u ≤ v) (hv' : v ≤ 2 ^ T) : ∃ W k, k ≤ T / 4 + 4 ∧ W * 2 ^ k ≤ 24576 * N' ∧ ∀ p : BoxBudget,
-      Frame2.Flat i (i + p.f670928) h → FlaggedBoxBound Frame2 T h i p W (2 ^ k) k u →
+      Frame2.Flat i (i + p.span) h → FlaggedBoxBound Frame2 T h i p W (2 ^ k) k u →
       GlobalFlaggedBoxBound Frame2 T h i (p + ⟨0, 10 ^ 19 * v, 10 ^ 19 * v, N' * (τ + T) ^ 11, 0⟩) N τ u := by
   obtain ⟨m, hm⟩ : ∃ m, m = Nat.clog 2 (16 * N') := ⟨_, rfl⟩
   have hN' : 0 < N' := by have := Nat.one_le_two_pow (n := T / 2 + 1); omega
@@ -65,7 +65,7 @@ lemma exists_dyadic_global_box_reduction (hT : 10 ^ 8 ≤ T) (hN : N ≤ N') (h1
       _ = 192 * (N' * u) := by ring
       _ ≤ 192 * v := Nat.mul_le_mul_left _ hWitness) hBoxTheta
   refine global_flagged_box_budget_mono (global_flagged_box_of_three_boxes (m := v) hT hN h1 hu hWitness hv' hBoxEta) ?_ ?_
-  all_goals have hAddEq : ∀ p q : BoxBudget, p + q = ⟨p.f670928 + q.f670928, p.cm + q.cm, p.s + q.s, p.α + q.α, p.S + q.S⟩ :=
+  all_goals have hAddEq : ∀ p q : BoxBudget, p + q = ⟨p.span + q.span, p.cm + q.cm, p.s + q.s, p.α + q.α, p.S + q.S⟩ :=
     fun _ _ => rfl
   · simp only [BoxBudget.Le, hAddEq]
     refine ⟨by omega, by omega, by omega, by omega, by omega⟩

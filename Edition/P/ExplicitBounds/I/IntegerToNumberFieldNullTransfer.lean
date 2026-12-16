@@ -1,6 +1,6 @@
 /- Reading edition
-Combines Witt matrix substitution, norm polynomial factorization and integral coordinate
-reconstruction to transfer integer null vanishing to number field points.
+Transfers IntegerNullVanishing at transferBound k and shifted weights to
+NumberFieldNullVanishing for primes not dividing Δ via wittMatrixSubst and norm factorization.
 -/
 
 import P.ExplicitBounds.I.IntegralCoordinateTransferDefinitions
@@ -84,13 +84,13 @@ theorem number_field_null_of_integer_null {F : Type} [Field F] [NumberField F] {
     {u : ℕ → ι} {g : ℕ → ℕ} {τ : ι → ℝ} {γ : ℕ → ℝ} {p : ℕ} [Fact p.Prime]
     {σ : Fin d → (𝓞 F →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p))} (hT : IntegralCoordinateData F d θ f Δ co)
     (hEvalNorm3 : ∀ m : Fin d → ℤ, eval m Nf = Algebra.norm ℤ (∑ a : Fin d, m a • θ ^ (a : ℕ)))
-    (hIndexWeightEq : ∀ i, (ρ i).totalDegree ≤ k)
+    (hTotalDegreeLe : ∀ i, (ρ i).totalDegree ≤ k)
     (hrel : ∀ i, ∑ b : Fin d, C (θ ^ (b : ℕ)) * map (Int.castRingHom (𝓞 F)) (ρ' (i, b)) =
       aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a))
         (homogenizeAt (Δ : 𝓞 F) (k + 1) (ρ i)))
     (hp : ¬ (p : ℤ) ∣ Δ)
     (hσ : ∀ x, ∏ i, σ i x = ((Algebra.norm ℤ x : ℤ) : WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
-    (hShiftedBound : IntegerNullVanishing p n s (transferBound k) ρ'
+    (hIntegerNull : IntegerNullVanishing p n s (transferBound k) ρ'
       (fun q => τ q.1 + weightIncrement k) (fun j => γ j + weightIncrement k * k)
       (signedNormPolynomial co Nf z u) g (fun q => co (z q.1) q.2)) :
     NumberFieldNullVanishing p n s k σ z ρ u g τ γ := by
@@ -99,11 +99,11 @@ theorem number_field_null_of_integer_null {F : Type} [Field F] [NumberField F] {
     Ring.inverse (Δ : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) * σ q (θ ^ (a : ℕ))
   have hk : (k : ℝ) ≤ transferBound k := by exact_mod_cast le_transfer_bound k
   have hδ : 0 ≤ weightIncrement k := by unfold weightIncrement; positivity
-  have hResidueClosureAux := map_weight_le_witt_matrix_subst p (K := PrimeCoordinates.PrimeFieldClosure p) (ι := ι) (n := n) c
+  have hSubstWeightLe := map_weight_le_witt_matrix_subst p (K := PrimeCoordinates.PrimeFieldClosure p) (ι := ι) (n := n) c
   have hD : (weightAtMost p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k).map
       (wittMatrixSubst p _ ι d n c).toLinearMap ≤
       weightAtMost p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) 1 (transferBound k) :=
-    (hResidueClosureAux (fun _ => 1) k).trans (weight_at_most_mono2 hk)
+    (hSubstWeightLe (fun _ => 1) k).trans (weight_at_most_mono2 hk)
   have hB : ∀ j < s, (weightAtMost p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k ⊓
       weightAtMost p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) (fun q => τ q.1) (γ j)).map
         (wittMatrixSubst p _ ι d n c).toLinearMap ≤
@@ -113,13 +113,13 @@ theorem number_field_null_of_integer_null {F : Type} [Field F] [NumberField F] {
     intro j _
     have e := weight_bound_add_const p (PrimeCoordinates.PrimeFieldClosure p) (ι × Fin d) n k (fun q => τ q.1) (γ j) hδ
     refine (Submodule.map_inf_le _).trans (le_inf (inf_le_left.trans hD) ?_)
-    exact (inf_le_inf (hResidueClosureAux (fun _ => 1) k) (hResidueClosureAux τ (γ j))).trans e
+    exact (inf_le_inf (hSubstWeightLe (fun _ => 1) k) (hSubstWeightLe τ (γ j))).trans e
   have h0 := (map_relation_space_le_of_coeff_eq p k (wittMatrixSubst p _ ι d n c)
     (fun q b => Ring.inverse (Δ : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) ^ (k + 1) * σ q (θ ^ (b : ℕ)))
     (fun q => eval₂ ((WittVector.map C).comp (σ q.2))
       (fun l => wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) (l, q.2)) (ρ q.1))
     (fun i => aeval (wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ' i))
-    (witt_coeff_eq_coordinate_sum n k θ Δ ρ' ρ p σ hp hIndexWeightEq hrel)).trans
+    (witt_coeff_eq_coordinate_sum n k θ Δ ρ' ρ p σ hp hTotalDegreeLe hrel)).trans
       (relation_space_mono2 p n (le_transfer_bound k) _)
   have hN := prod_linear_forms_eq_norm_polynomial θ Nf p σ hEvalNorm3 hσ
   have hU : ∀ j < s, ∀ _ : Unit, wittMatrixSubst p _ ι d n c
@@ -132,7 +132,7 @@ theorem number_field_null_of_integer_null {F : Type} [Field F] [NumberField F] {
       Nf hN (u j) (if 0 ≤ eval (co (z (u j))) Nf then 1 else -1) (by split_ifs <;> norm_num)
     rw [map_pow, ht, smul_pow]
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
-  have hMapMemAux := hShiftedBound _ (map_null_le_of_compatible p hD hB h0 hU (Submodule.mem_map_of_mem hG))
+  have hSubstEvalZero := hIntegerNull _ (map_null_le_of_compatible p hD hB h0 hU (Submodule.mem_map_of_mem hG))
   have hWittMapSum : (fun q : ι × Fin d => ∑ a : Fin d,
       WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (PrimeCoordinates.PrimeFieldClosure p)) (c q.2 a) *
         integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (fun q : ι × Fin d => co (z q.1) q.2) (q.1, a)) =
@@ -141,6 +141,6 @@ theorem number_field_null_of_integer_null {F : Type} [Field F] [NumberField F] {
     simp only [Algebra.algebraMap_self, WittVector.map_id, integerWittPoint]
     exact witt_sum_coords_eq_embedding hp hT.mul_eq_sum_proj_mul (σ q.2) (z q.1)
   rw [← hWittMapSum, ← eval_comp_witt_matrix_subst]
-  exact hMapMemAux
+  exact hSubstEvalZero
 
 end ArithBounds.IntegralCoordinateTransfer

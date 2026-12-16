@@ -360,21 +360,21 @@ theorem size_comparison_of_derivation_extension : TowerPlaceSumComparisonReducti
       exact ⟨y₀ i, hJyZeroEq i⟩
     intro p
     have hp : p ∈ IntermediateField.adjoin ℚ (Set.range P.x) := by
-      rw [P.auxProof]
+      rw [P.coordinatesGenerateField]
       exact IntermediateField.mem_top
     exact hle hp
   obtain ⟨ι', hι'⟩ := nonempty_lift_int J ι hrange
   have hTopFg : (⊤ : IntermediateField ℚ P.K).FG :=
-    ⟨Finset.univ.image P.x, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, P.auxProof]⟩
+    ⟨Finset.univ.image P.x, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, P.coordinatesGenerateField]⟩
   have hXTEq : X.T = ι' ∘ (P.x ∘ indexMap16) := funext fun k => J.injective (by
     show M.subtype (j (T₀ k)) = J (ι' (P.x (indexMap16 k)))
     rw [hι']
     exact congrArg M.subtype ((congrFun hjT k).trans (hCLogT k).symm))
-  have hLogJacEq : ∀ u : Fin P.n → P.K, logJacobianDet P.shiftDerivation u = P.logJacobian2 u := fun u => by
+  have hLogJacEq : ∀ u : Fin P.n → P.K, logJacobianDet P.basisOfQDerivations u = P.logJacobian2 u := fun u => by
     unfold logJacobianDet Pair.logJacobian2
     rw [← Matrix.det_transpose]
     rfl
-  obtain ⟨ψ, S, G, N, hContrFirst, -, -, hC⟩ := contraction X P.K hTopFg ι' P.n P.shiftDerivation (P.x ∘ indexMap16) hXTEq 𝒰.B 𝒰.u
+  obtain ⟨ψ, S, G, N, hContrFirst, -, -, hC⟩ := contraction X P.K hTopFg ι' P.n P.basisOfQDerivations (P.x ∘ indexMap16) hXTEq 𝒰.B 𝒰.u
     𝒰.ne_zero fun a => by rw [hLogJacEq]; exact 𝒰.jacobian_det_ne_zero2 a
   let t : Fin s' → K₁ := fun k => J (T₀ k)
   let B' := {p : 𝒰.B × (Fin s' → Fin P.n) // logJacobianDet X.D (ι' ∘ 𝒰.u p.1 ∘ p.2) ≠ 0}
@@ -444,7 +444,7 @@ theorem size_comparison_of_derivation_extension : TowerPlaceSumComparisonReducti
           exact hy ⟨pre c, Finset.mem_image_of_mem pre hc⟩
         obtain ⟨e, he0, he1, heSpec⟩ := hCSpec w μ hμ hS β
         have hLogJacNeZero : logJacobianDet X.D (ι' ∘ 𝒰.u β ∘ e) ≠ 0 := fun h0 => he0 (by rw [h0, val_zero2])
-        have hValLogJacEq : (restrictPoint J z).val (ι' (logJacobianDet P.shiftDerivation (𝒰.u β))) = z.val (ι (P.logJacobian2 (𝒰.u β))) := by
+        have hValLogJacEq : (restrictPoint J z).val (ι' (logJacobianDet P.basisOfQDerivations (𝒰.u β))) = z.val (ι (P.logJacobian2 (𝒰.u β))) := by
           rw [hValEq14, hι', hLogJacEq]
         have hValDetEq : (restrictPoint J z).val (logJacobianDet X.D (ι' ∘ 𝒰.u β ∘ e)) = z.val (A ⟨(β, e), hLogJacNeZero⟩).det := by
           rw [hValEq14]

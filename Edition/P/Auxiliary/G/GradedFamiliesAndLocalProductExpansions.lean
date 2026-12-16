@@ -31,7 +31,7 @@ structure GradedFunctionFamily where
   D : ℕ
   degree15 : ℕ
   lw : ℕ
-  f670928 : ∀ {i Λ f}, FieldInequalityAt i Λ f → ∀ a, VarsInRange 0 i (f a)
+  varsInRange : ∀ {i Λ f}, FieldInequalityAt i Λ f → ∀ a, VarsInRange 0 i (f a)
   norm2 : ∀ {i Λ f}, FieldInequalityAt i Λ f → ∀ a, norm2 D (f a) ≤ 2 ^ degree15
   card : card W ≤ 2 ^ lw
 attribute [instance] GradedFunctionFamily.one_le_I_two GradedFunctionFamily.alpha_add_three_le_two_pow_I_two
@@ -72,7 +72,7 @@ def HasLocalProductExpansion (𝒜 : ExpansionContext) (c N : ℕ) (TaggedIndex 
   ∃ (C : Type) (_ : Fintype C) (st : X → Λ → (R → F) → Option (Option 𝒜.ExtraInput))
     (op : X → C → (R → F) → (Λ → 𝒜.W) → LaurentPoly), card Λ ≤ 𝒜.Γ.budget c ∧ card C ≤ 𝒜.Γ.budget c ∧
     (∀ v i, IsBudgetDecodable 𝒜.Γ c (st v i)) ∧ (∀ v j, IsBudgetDecodable 𝒜.Γ c (op v j)) ∧ (∀ v j κ, 𝒜.FieldInequalityAt _ (op v j κ)) ∧
-    (∀ κ, TaggedIndex κ → ∑ v, (o097893 (st v · κ ≠ none) + o097893 (op v · κ ≠ 1)) ≤ N) ∧
+    (∀ κ, TaggedIndex κ → ∑ v, (countSatisfying (st v · κ ≠ none) + countSatisfying (op v · κ ≠ 1)) ≤ N) ∧
     (∀ κ o, ∃! p : X × Λ, st p.1 p.2 κ = some (some o)) ∧
     ∀ κ x, V κ x = ∑ a : X → Λ → 𝒜.W,
       (∏ v, indicator2 (∀ i, IsSaturated2 x (st v i κ) (a v i)) * ∏ j, op v j κ (a v)) * shareChannel κ a
@@ -140,9 +140,9 @@ theorem HasLocalProductExpansion.exists_power_series_correction {U B : Type} [Fi
     (fun κ x a => (∏ v, indicator2 (∀ i, IsSaturated2 x (st v i κ) (a v i)) * ∏ j, op v j κ (a v)) * indicator2 (q κ a))
     (fun κ _ => I κ) (fun κ _ => g κ) (fun κ _ => g' κ)
     (fun κ x => by simp only [hLabelCardLeEightSq, mul_assoc])
-    (fun κ x a => (VarsInRange.abelianProd fun v _ => (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun j _ => 𝒜.𝓕.f670928 (h5 v j κ) (a
+    (fun κ x a => (VarsInRange.abelianProd fun v _ => (IsSign.indicator2 _).varsInRange.mul (VarsInRange.abelianProd fun j _ => 𝒜.𝓕.varsInRange (h5 v j κ) (a
         v))).mul
-      (IsSign.indicator2 _).f670928) (fun x => ?_) (fun κ _ => hg κ) (fun κ _ => hg' κ) (fun κ _ => hz κ) h3
+      (IsSign.indicator2 _).varsInRange) (fun x => ?_) (fun κ _ => hg κ) (fun κ _ => hg' κ) (fun κ _ => hz κ) h3
     (le_of_eq_of_le (by ring) ok.2.2.1) ok.2.2.2, C, _, fun v i ω => st v i fun r => ω (.inl r),
     fun v j ω => op v j fun r => ω (.inl r), hFirstProp, h2', fun v i => CoordPolynomial.comp (hThirdProp v i) Sum.inl,
     fun v j => CoordPolynomial.comp (hFourthProp v j) Sum.inl, fun v j κ => 𝒜.𝓕.mono (Nat.le_succ _) (h5 v j _),
@@ -160,13 +160,13 @@ theorem HasLocalProductExpansion.exists_power_series_correction {U B : Type} [Fi
     (Nat.mul_le_mul_right 𝒜.𝓕.degree15 ((Nat.mul_le_mul_left _ h2').trans h2))
   linarith
 
-lemma count_prod2 {α β : Type} [Fintype α] [Fintype β] (p : α × β → Prop) : o097893 p = ∑ a, o097893 fun b => p
+lemma count_prod2 {α β : Type} [Fintype α] [Fintype β] (p : α × β → Prop) : countSatisfying p = ∑ a, countSatisfying fun b => p
     (a, b) := by
   simp only [count_eq_sum_indicator, Fintype.sum_prod_type]
 lemma count_sum2 {α β : Type} [Fintype α] [Fintype β] (p : α ⊕ β → Prop) :
-    o097893 p = o097893 (fun a => p (.inl a)) + o097893 fun b => p (.inr b) := by
+    countSatisfying p = countSatisfying (fun a => p (.inl a)) + countSatisfying fun b => p (.inr b) := by
   simp only [count_eq_sum_indicator, Fintype.sum_sum_type]
-lemma count_mono2 {α : Type} [Fintype α] {p q : α → Prop} (h : ∀ a, p a → q a) : o097893 p ≤ o097893 q := by
+lemma count_mono2 {α : Type} [Fintype α] {p q : α → Prop} (h : ∀ a, p a → q a) : countSatisfying p ≤ countSatisfying q := by
   exact count_le_of_surjective_on id fun a ha => ⟨a, h a ha, rfl⟩
 
 lemma sum_product_of_injective_placement {Y S U : Type} [Fintype Y] [Fintype S] [Fintype U] {W : Type} [Fintype W] [Inhabited W]
@@ -221,7 +221,7 @@ lemma HasLocalProductExpansion.stageFactor {S : Type} [Fintype S] (h : HasLocalP
     exacts [𝒜.𝓕.reindex2 (h5 (cand (v, p.1)) p.2 κ) fun l => some (p.1, l), 𝒜.𝓕.constantLift 1 (Or.inr rfl)]
   · intro κ hκ
     simp only [count_prod2, ← sum_add_distrib]
-    refine (sum_le_of_injective_placement (pl κ) (hi κ) (fun y => o097893 (st y · κ ≠ none) + o097893 (op y · κ ≠ 1)) _ (fun y =>
+    refine (sum_le_of_injective_placement (pl κ) (hi κ) (fun y => countSatisfying (st y · κ ≠ none) + countSatisfying (op y · κ ≠ 1)) _ (fun y =>
         ?_)
       fun x s hn => ?_).trans (h6 κ hκ)
     · simp only [Prod.mk.eta, hc, if_true]
@@ -251,7 +251,7 @@ variable {Q LocalIndex Index9 P : Type} [Fintype Q] [Fintype LocalIndex] [Fintyp
 def HasLocalAuxiliaryExpansion {𝓦 : LocalFunctionFamily} {Λ U C : Type} [Fintype U] [Fintype C] (N : ℕ) (g : (Index9 → Λ → 𝓦.W) → LaurentPoly)
     (g' : (Index9 → Λ ⊕ U → 𝓦.W) → Prop) (lv : Index9 → U → Prop) (op : Index9 → C → (Λ ⊕ U → 𝓦.W) → LaurentPoly) : Prop
         :=
-  (∀ v c, 𝓦.FieldInequalityAt _ (op v c)) ∧ ∑ v, (o097893 (lv v) + o097893 (op v · ≠ 1)) ≤ N ∧
+  (∀ v c, 𝓦.FieldInequalityAt _ (op v c)) ∧ ∑ v, (countSatisfying (lv v) + countSatisfying (op v · ≠ 1)) ≤ N ∧
     ∀ x, g x = ∑ y : Index9 → U → 𝓦.W, (∏ v, indicator2 (∀ u, ¬ lv v u → y v u = 0) *
       ∏ c, op v c (Sum.elim (x v) (y v))) * indicator2 (g' fun v => Sum.elim (x v) (y v))
 lemma HasLocalProductExpansion.expand_local_factors {U C' : Type} [Fintype U] [Fintype C'] (hU : Condition 𝒜.z c₂ U) (hC : Condition 𝒜.z c₂ C')
@@ -306,15 +306,15 @@ lemma HasLocalProductExpansion.expand_local_factors {U C' : Type} [Fintype U] [F
     · exact 𝒜.𝓕.reindex2 (h5 x j κ) fun l => some (Sum.inl l)
     · exact 𝒜.𝓕.reindex2 ((hL _).2.2 p.2 κ) fun l => some (l.map id (p.1, ·))
   · intro κ hκ
-    refine (sum_le_sum fun x _ => (?_ : _ ≤ (o097893 (st x · κ ≠ none) + o097893 (op x · κ ≠ 1)) +
-      ∑ indexMap2, (o097893 (levelExtension (x, indexMap2) · κ) + o097893 (iteratedDerivation (x, indexMap2) · κ ≠ 1)))).trans ?_
+    refine (sum_le_sum fun x _ => (?_ : _ ≤ (countSatisfying (st x · κ ≠ none) + countSatisfying (op x · κ ≠ 1)) +
+      ∑ indexMap2, (countSatisfying (levelExtension (x, indexMap2) · κ) + countSatisfying (iteratedDerivation (x, indexMap2) · κ ≠ 1)))).trans ?_
     · simp only [count_sum2, count_prod2, Sum.elim_inl, Sum.elim_inr, ne_eq, ite_eq_right_iff,
         reduceCtorEq, imp_false,
         not_not, sum_add_distrib]
       rw [add_add_add_comm]
       gcongr <;> exact count_mono2 fun j hj e => hj (by rw [e]; rfl)
     · refine sum_add_distrib.le.trans (Nat.add_le_add (h6 κ hκ) ((sum_le_of_injective_placement pl hi
-        (fun y => o097893 (lv y.1.1 y.1.2 κ y.2) + o097893 (op' y.1.1 y.1.2 κ y.2 · ≠ 1)) _ (fun y => ?_)
+        (fun y => countSatisfying (lv y.1.1 y.1.2 κ y.2) + countSatisfying (op' y.1.1 y.1.2 κ y.2 · ≠ 1)) _ (fun y => ?_)
         fun x s hs => ?_).trans ?_))
       · simp only [Prod.mk.eta, levelExtension, iteratedDerivation, hi.extend_apply, le_refl]
       · simp [levelExtension, iteratedDerivation, Function.extend_apply' _ _ _ hs, funext_iff]

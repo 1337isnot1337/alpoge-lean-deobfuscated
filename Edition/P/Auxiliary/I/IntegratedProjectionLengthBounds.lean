@@ -1,6 +1,6 @@
 /- Reading edition
-Integrates directional projection inequalities to compare total edge length with the
-support integral and characterizes convex hull membership through directional bounds.
+Hahn-Banach yields convex hull membership for finite K from projection bounds. Integrating
+width bounds for bounded K compares norm sums with 2 * halfSupportIntegral2 K.
 -/
 
 module

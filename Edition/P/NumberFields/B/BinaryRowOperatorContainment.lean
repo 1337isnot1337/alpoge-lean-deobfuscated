@@ -9,7 +9,7 @@ import P.NumberFields.A.ArithmeticJetReductionStatements
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 private theorem const_unit_matrix_mul {R : Type} [CommRing R] {ι : Type} [Fintype ι] (c : R) (t : Matrix Unit ι R) :
     (Matrix.of fun _ _ : Unit => c) * t = c • t := by
@@ -29,10 +29,10 @@ private theorem evalRow_eq_sum {R : Type} [CommRing R] (u w : R) (e : ℕ) :
 private theorem sigmaTensor_map_coord_le {K : Type} [Field K] {M : FiniteRankModel.{0} K} {e : ℕ} (V : Fin e → M.Sub Unit) (i : Fin e) :
     (LocalModels.productSub V).map (LocalModels.coord2 K e i) ≤ V i := by
   rintro _ ⟨x, hx, rfl⟩
-  have hx' := (LocalModels.mem_sigmaTensor_iff V x).1 hx i
+  have hx' := (LocalModels.mem_productSub_iff V x).1 hx i
   convert hx' using 1
   funext k
-  simp [arithmeticAction_apply, LocalModels.coord2, Fin.val_inj]
+  simp [matrixAction_apply, LocalModels.coord2, Fin.val_inj]
 
 variable (A : LocalExpansionData) (ℓ : Nat.Primes)
 
@@ -49,9 +49,9 @@ private theorem op_frobeniusLift_le {ι : Type} [Fintype ι] (t : Matrix Unit ι
 
 private theorem map_scalar_le (c : A.CoordPolynomial) (V : A.M.Sub Unit) : V.map (toFieldMatrix (Matrix.of fun _ _ : Unit => c)) ≤ V := by
   rintro _ ⟨x, hx, rfl⟩
-  have e : act2 A.M.W (toFieldMatrix (Matrix.of fun _ _ : Unit => c)) x = (c : A.F) • x := by
+  have e : matrixAction A.M.W (toFieldMatrix (Matrix.of fun _ _ : Unit => c)) x = (c : A.F) • x := by
     funext k
-    simp [arithmeticAction_apply]
+    simp [matrixAction_apply]
   rw [e]
   exact V.1.smul_mem _ hx
 
@@ -72,7 +72,7 @@ private theorem nat_scalar_op_eq_of_not_dvd {m : ℕ} (hm : ¬ (ℓ : ℕ) ∣ m
   have hValZero : padicValInt ℓ (m : ℤ) = 0 := by
     rw [padicValInt.of_nat]
     exact padicValNat.eq_zero_of_not_dvd hm
-  rw [hc, A.B.op_intMatrix, A.B.shiftOverlap ℓ _ (A.B.pure2 ℓ V).1.1 _ hm0, hValZero, Nat.cast_zero,
+  rw [hc, A.B.op_intMatrix, A.B.place_map_smul_eq_scale ℓ _ (A.B.pure2 ℓ V).1.1 _ hm0, hValZero, Nat.cast_zero,
     Closed2.shift_zero (A.B.pure2 ℓ V).1.1]
 
 private theorem scalar_op_eq_of_unit_multiple (c d : A.CoordPolynomial) {m : ℕ} (hm : ¬ (ℓ : ℕ) ∣ m) (h : (m : A.CoordPolynomial) * c = d)
@@ -92,20 +92,20 @@ theorem eval_lift_le_weighted_sup : EvalLiftLeWeightedSup := by
   set Z : ℕ → A.M.Sub Unit := fun i => (z v).step ((R : ℝ) - i) with hDataZ
   set g : Matrix (Fin 2) (Fin 2) A.CoordPolynomial := !![1, (N v : A.CoordPolynomial); 0, 1] with hg
   set coeffRow : Fin e → Matrix Unit (Fin e) A.CoordPolynomial := fun i => LocalModels.coord2 A.CoordPolynomial e i * LocalModels.symPowMatrix g e with hCf
-  have hG : C.E.product_le_sections e ≤ (LocalModels.productSub fun j : Fin e => Z j).map (LocalModels.symPowMatrix (intMatrixCast A.F (ClassWordReduction.branchSpace (N v))) e) := by
-    have h0 : C.E.product_le_sections e ≤ (LocalModels.productSub fun j : Fin e => (C.E.z v).step (C.E.R v - j)).map (LocalModels.symPowMatrix (C.E.g v) e) :=
+  have hG : C.E.sectionSpace e ≤ (LocalModels.productSub fun j : Fin e => Z j).map (LocalModels.symPowMatrix (intMatrixCast A.F (ClassWordReduction.negativeShearMatrix (N v))) e) := by
+    have h0 : C.E.sectionSpace e ≤ (LocalModels.productSub fun j : Fin e => (C.E.z v).step (C.E.R v - j)).map (LocalModels.symPowMatrix (C.E.g v) e) :=
       iInf_le (fun w => (LocalModels.productSub fun j : Fin e => (C.E.z w).step (C.E.R w - j)).map (LocalModels.symPowMatrix (C.E.g w) e)) v
     rwa [C.E.cast v, C.mappedLift v, C.component2 v, C.range v] at h0
-  have coef : ∀ i, A.B.op ℓ (coeffRow i) (A.B.placeImage ℓ (C.E.product_le_sections e)) ≤ A.B.placeImage ℓ (Z i) := by
+  have coef : ∀ i, A.B.op ℓ (coeffRow i) (A.B.placeImage ℓ (C.E.sectionSpace e)) ≤ A.B.placeImage ℓ (Z i) := by
     intro i
     refine (A.B.op_sub ℓ _ _).trans ((A.B.placeImage ℓ).mono ((SubmoduleModel.Sub.map_mono2 _ hG).trans ?_))
-    have hgn : intMatrixCast A.F (ClassWordReduction.branchSpace (N v)) * g.map (algebraMap A.CoordPolynomial A.F) = 1 := by
+    have hgn : intMatrixCast A.F (ClassWordReduction.negativeShearMatrix (N v)) * g.map (algebraMap A.CoordPolynomial A.F) = 1 := by
       ext x y
-      fin_cases x <;> fin_cases y <;> simp [g, intMatrixCast, ClassWordReduction.branchSpace, Matrix.mul_apply, Fin.sum_univ_two]
+      fin_cases x <;> fin_cases y <;> simp [g, intMatrixCast, ClassWordReduction.negativeShearMatrix, Matrix.mul_apply, Fin.sum_univ_two]
     have hc : (LocalModels.coord2 A.CoordPolynomial e i).map (algebraMap A.CoordPolynomial A.F) = LocalModels.coord2 A.F e i := by
       ext x c
       simp [LocalModels.coord2, apply_ite (algebraMap A.CoordPolynomial A.F)]
-    have ht : toFieldMatrix (coeffRow i) * LocalModels.symPowMatrix (intMatrixCast A.F (ClassWordReduction.branchSpace (N v))) e = LocalModels.coord2 A.F e i := by
+    have ht : toFieldMatrix (coeffRow i) * LocalModels.symPowMatrix (intMatrixCast A.F (ClassWordReduction.negativeShearMatrix (N v))) e = LocalModels.coord2 A.F e i := by
       rw [toFieldMatrix, Matrix.map_mul, hc, LocalModels.map_symPowMatrix, Matrix.mul_assoc, ← LocalModels.symPowMatrix_mul, hgn, LocalModels.symPowMatrix_one,
         Matrix.mul_one]
     rw [SubmoduleModel.Sub.map_map2, ht]
@@ -133,7 +133,7 @@ theorem eval_lift_le_weighted_sup : EvalLiftLeWeightedSup := by
     intro i
     rw [Nat.cast_pow, ← mul_assoc, ← mul_pow, hb, mul_pow, mul_assoc]
   rw [hExpand]
-  refine Finset.sum_induction _ (fun t => A.B.op ℓ t (A.B.placeImage ℓ (C.E.product_le_sections e)) ≤ _)
+  refine Finset.sum_induction _ (fun t => A.B.op ℓ t (A.B.placeImage ℓ (C.E.sectionSpace e)) ≤ _)
     (fun t t' ht ht' => (A.B.op_add ℓ t t' _).trans (sup_le ht ht')) ?_ fun i _ => ?_
   · rw [← Matrix.mul_zero (M := (Matrix.of fun _ _ : Unit => a ^ (2 * R) : Matrix Unit Unit A.CoordPolynomial)) (o := Fin e),
       A.B.op_mul]

@@ -197,7 +197,7 @@ theorem curve_point_gives_solution (G : GroundRelation F) (noether_normalization
   rw [← (noether_normalization2 T m R h.1).1] at e
   have : levelPowerOperator (hFrame7 o₁) (card m.κ) 0 := ⟨n⟩
   have : levelPowerOperator (hFrame7 o₁) T.n 0 := ⟨n'.trans (hLeF R)⟩
-  have : levelPowerOperator (hFrame7 o₁) (card ν) 2 := ⟨c.trans (o097893 (hFrame7 o₁) _ _)⟩
+  have : levelPowerOperator (hFrame7 o₁) (card ν) 2 := ⟨c.trans (le_affineLineGrading_of_le (hFrame7 o₁) _ _)⟩
   have c1 := (le_ack_six_of_scale_bound o₁ (card ν + (T.n + 1) + card m.κ * card ν)).trans (l1 _)
   have c2 := (le_ack_six_of_scale_bound o₁ (card (Fin (T.n + 1) → m.κ) + card Unit * card ν)).trans (l1 _)
   choose J hFirstCond hSum8 using hRest

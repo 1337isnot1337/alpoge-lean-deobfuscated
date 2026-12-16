@@ -1,7 +1,7 @@
 /- Reading edition
-Derives asymptotic budget limits, box-law distributions, and modular equidistribution
-bounds for integer-scaled linear combinations of random variables, and constructs
-compatible group action sets for pairwise coprime block moduli.
+For admissible pairs, derives box laws, budget relations and residue estimates for X + uY
+and uX + Y. Separately, local processes with uniform residues modulo block products give
+disjoint stabilizers for eventually pairwise coprime moduli ≥ 2, up to inverse-scale error.
 -/
 
 module
@@ -15,7 +15,7 @@ import P.Auxiliary.U.UniformResiduesAndCoordinateStabilizers
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 namespace GrowthScale
 open ModularEquidistribution BoxDistributions
@@ -35,14 +35,14 @@ private theorem AdmissiblePathPair.tendsto_log_u_div_J (h : R.AdmissiblePathPair
     (R.U : Filter ℕ) (𝓝 (R.budget fun i => Real.log (u i))) := by
   obtain ⟨c, -, hc⟩ := h.yBound3.2
   refine (ExpBounded.tendsto_log_div ⟨c, ?_⟩).1
-  filter_upwards [hc, h.eventually_log_bound, eventually_one_le_log_J] with i hc hu hIndexJ
+  filter_upwards [hc, h.eventually_log_bound, eventually_one_le_log_J] with i hc hu hOneLeLogJ
   have hu0 : (0 : ℝ) < u i := by exact_mod_cast hu.1.trans_lt' two_pos
   rw [Int.cast_natCast, Nat.abs_cast, ← Real.log_le_iff_le_exp hu0]
   linarith [hu.2]
 
 private theorem AdmissiblePathPair.tendsto_x_div_J (h : R.AdmissiblePathPair X Y W x y w u) :
     Tendsto (fun i => x i / R.J i) (R.U : Filter ℕ) (𝓝 (R.budget y)) := by
-  have := h.yBound3.tendsto_pairing.add (tendsto_log_J_div_J.const_mul 2)
+  have := h.yBound3.tendsto_budget.add (tendsto_log_J_div_J.const_mul 2)
   rw [mul_zero, add_zero] at this
   refine this.congr' (h.eventually_eq_add_log.mono fun i hi => ?_)
   simp only [hi, add_div, mul_div_assoc]
@@ -72,10 +72,10 @@ private theorem AdmissiblePathPair.eventually_exp_x_bounds (h : R.AdmissiblePath
   rw [mul_zero] at h3
   filter_upwards [h.eventually_eq_add_log, h.eventually_log_bound, eventually_one_le_log_J, eventually_J_pos,
       h3.eventually_lt h.tendsto_log_u_div_J h.depth]
-    with i hx hu hl hIndexJ hd
+    with i hx hu hl hJPos hd
   have hu0 : (0 : ℝ) < u i := by exact_mod_cast hu.1.trans_lt' two_pos
-  rw [← mul_div_assoc, div_lt_div_iff_of_pos_right hIndexJ] at hd
-  rw [Nat.cast_one, one_mul, ← Real.exp_log hu0, ← Real.exp_log hIndexJ, ← Real.exp_add, ← Real.exp_add, ← Real.exp_add,
+  rw [← mul_div_assoc, div_lt_div_iff_of_pos_right hJPos] at hd
+  rw [Nat.cast_one, one_mul, ← Real.exp_log hu0, ← Real.exp_log hJPos, ← Real.exp_add, ← Real.exp_add, ← Real.exp_add,
     Real.exp_le_exp, Real.exp_le_exp]
   exact ⟨by omega, by linarith [hu.2], by linarith⟩
 
@@ -87,31 +87,31 @@ private theorem AdmissiblePathPair.y_add_log_u_admissible (h : R.AdmissiblePathP
   · filter_upwards [hx, h.eventually_eq_add_log, eventually_one_le_log_J] with i h₁ h₂ h₃
     linarith
 
-private theorem constantLift_one_smul (Z : IntegerProcess) : constantLift (fun _ => 1) • Z = Z := by
+private theorem asIntegerSequence_one_smul (Z : IntegerProcess) : asIntegerSequence (fun _ => 1) • Z = Z := by
   funext i ω
   simp
 
 theorem AdmissiblePathPair.box_law_add_smul_right (h : R.AdmissiblePathPair X Y W x y w u) (k : κ) :
-    R.BoxLaw (X k + constantLift u • Y k) fun i => y i + Real.log (u i) := by
+    R.BoxLaw (X k + asIntegerSequence u • Y k) fun i => y i + Real.log (u i) := by
   have := box_of_coprime_linear_form h.hCoordFamily (α := .inr (.inl k)) (γ := .inl k) (by simp) (a := fun _ => 1)
     (Eventually.of_forall fun i => Nat.coprime_one_left (u i)) h.eventually_exp_x_bounds h.y_add_log_u_admissible
-  rwa [constantLift_one_smul, add_comm] at this
+  rwa [asIntegerSequence_one_smul, add_comm] at this
 theorem AdmissiblePathPair.box_law_smul_left_add (h : R.AdmissiblePathPair X Y W x y w u) (k : κ) :
-    R.BoxLaw (constantLift u • X k + Y k) fun i => x i + Real.log (u i) := by
+    R.BoxLaw (asIntegerSequence u • X k + Y k) fun i => x i + Real.log (u i) := by
   have := box_of_coprime_linear_form h.hCoordFamily (α := .inl k) (γ := .inr (.inl k)) (by simp) (a := fun _ => 1)
     (Eventually.of_forall fun i => Nat.coprime_one_left (u i)) h.eventually_exp_y_bounds h.size
-  rwa [constantLift_one_smul] at this
+  rwa [asIntegerSequence_one_smul] at this
 theorem AdmissiblePathPair.budget_relations (h : R.AdmissiblePathPair X Y W x y w u) : R.budget (fun i =>
     Real.log (u i)) ≤ R.budget y ∧ R.budget x = R.budget y ∧
     R.budget (fun i => x i + Real.log (u i)) = R.budget y + R.budget (fun i => Real.log (u i)) ∧
     R.budget (fun i => y i + Real.log (u i)) = R.budget y + R.budget fun i => Real.log (u i) := by
-  refine ⟨le_of_tendsto_of_tendsto h.tendsto_log_u_div_J h.yBound3.tendsto_pairing ?_, ultralimit_eq_of_tendsto h.tendsto_x_div_J,
+  refine ⟨le_of_tendsto_of_tendsto h.tendsto_log_u_div_J h.yBound3.tendsto_budget ?_, ultralimit_eq_of_tendsto h.tendsto_x_div_J,
     ultralimit_eq_of_tendsto (h.tendsto_add_log_u_div_J h.tendsto_x_div_J), ultralimit_eq_of_tendsto
-        (h.tendsto_add_log_u_div_J h.yBound3.tendsto_pairing)⟩
-  filter_upwards [h.eventually_log_bound, eventually_one_le_log_J, eventually_J_pos] with i hu hl hIndexJ
-  exact div_le_div_of_nonneg_right (by linarith [hu.2]) hIndexJ.le
+        (h.tendsto_add_log_u_div_J h.yBound3.tendsto_budget)⟩
+  filter_upwards [h.eventually_log_bound, eventually_one_le_log_J, eventually_J_pos] with i hu hl hJPos
+  exact div_le_div_of_nonneg_right (by linarith [hu.2]) hJPos.le
 theorem AdmissiblePathPair.mod_equidist_add_smul_right (h : R.AdmissiblePathPair X Y W x y w u) :
-    R.UniformResiduesBelowDepth (Sum.elim (fun k => X k + constantLift u • Y k) (Sum.elim Y W))
+    R.UniformResiduesBelowDepth (Sum.elim (fun k => X k + asIntegerSequence u • Y k) (Sum.elim Y W))
       (Sum.elim (fun _ => R.budget y + R.budget fun i => Real.log (u i))
         (Sum.elim (fun _ => R.budget y - R.budget fun i => Real.log (u i)) fun β => R.budget (w β))) := by
   have hswap : R.JointBoxLaw (Sum.elim Y (Sum.elim X W)) (Sum.elim (fun _ => y) (Sum.elim (fun _ => x) w)) := by
@@ -119,25 +119,25 @@ theorem AdmissiblePathPair.mod_equidist_add_smul_right (h : R.AdmissiblePathPair
     have he : Function.Involutive e := by rintro (k | k | β) <;> rfl
     convert h.hCoordFamily.comp ⟨e, he.injective⟩ using 1 <;> funext s <;> rcases s with k | k | β <;> rfl
   simpa only [add_comm (X _)] using
-    paired_linear_form_mod_estimate hswap h.eventually_exp_x_bounds (h.tendsto_add_log_u_div_J h.yBound3.tendsto_pairing)
+    paired_linear_form_mod_estimate hswap h.eventually_exp_x_bounds (h.tendsto_add_log_u_div_J h.yBound3.tendsto_budget)
         (h.tendsto_sub_log_u_div_J h.tendsto_x_div_J)
 theorem AdmissiblePathPair.mod_equidist_smul_left_add (h : R.AdmissiblePathPair X Y W x y w u) :
-    R.UniformResiduesBelowDepth (Sum.elim (fun k => constantLift u • X k + Y k) (Sum.elim X W))
+    R.UniformResiduesBelowDepth (Sum.elim (fun k => asIntegerSequence u • X k + Y k) (Sum.elim X W))
       (Sum.elim (fun _ => R.budget y + R.budget fun i => Real.log (u i))
         (Sum.elim (fun _ => R.budget y - R.budget fun i => Real.log (u i)) fun β => R.budget (w β))) :=
   paired_linear_form_mod_estimate h.hCoordFamily h.eventually_exp_y_bounds (h.tendsto_add_log_u_div_J h.tendsto_x_div_J)
-      (h.tendsto_sub_log_u_div_J h.yBound3.tendsto_pairing)
+      (h.tendsto_sub_log_u_div_J h.yBound3.tendsto_budget)
 theorem exists_coprime_block_actions {σ ι : Type} [Fintype σ] [DecidableEq κ] [DecidableEq ι] {Z : σ →
     IntegerProcess} (l : ∀ α i, Loc (Z α i))
-    (matrixBlock : σ → ι) (c : κ → ι) (Q : κ → ℕ → ℕ) (hQ : ∀ᶠ i in (R.U : Filter ℕ), (∀ b, 2 ≤ Q b i) ∧
+    (blockOf : σ → ι) (c : κ → ι) (Q : κ → ℕ → ℕ) (hQ : ∀ᶠ i in (R.U : Filter ℕ), (∀ b, 2 ≤ Q b i) ∧
       Pairwise fun b b' => Nat.Coprime (Q b i) (Q b' i))
-    (hu : R.UniformResidues Z fun α i => ∏ b with c b = matrixBlock α, Q b i) :
-    ∃ H : κ → Set ProjectiveVarieties2, DisjointCoordinateStabilizers H ∧ ∀ b, ∀ g ∈ H b, ∀ α, matrixBlock α =
-        c b → R.CompatibleOrder (Q b) (Z α) (g • Z α) := by
+    (hu : R.UniformResidues Z fun α i => ∏ b with c b = blockOf α, Q b i) :
+    ∃ H : κ → Set FiniteRenamingSequence, DisjointCoordinateStabilizers H ∧ ∀ b, ∀ g ∈ H b, ∀ α, blockOf α =
+        c b → R.CongruentWithInverseScaleError (Q b) (Z α) (g • Z α) := by
   obtain ⟨idx⟩ := nonempty_embedding_nat (κ × σ)
   let I : κ → ℕ → Finset CoordSlot := fun b i => Finset.univ.image fun α => PrimeCoordinates.digitIndex (Q b i) (idx (b, α))
   choose! g hg using fun i (hi : (∀ b, 2 ≤ Q b i) ∧ Pairwise fun b b' => Nat.Coprime (Q b i) (Q b' i)) =>
-    local_model_log_estimate matrixBlock c (fun α => l α i) hi.1 hi.2 idx
+    exists_local_coprime_block_action blockOf c (fun α => l α i) hi.1 hi.2 idx
   refine ⟨_, ⟨g, I, fun i b b' hb => ?_, fun _ => rfl⟩, fun b h hh α hα => ?_⟩
   · refine Finset.disjoint_left.2 fun m hm hm' => ?_
     obtain ⟨α, -, rfl⟩ := Finset.mem_image.1 hm
@@ -147,4 +147,4 @@ theorem exists_coprime_block_actions {σ ι : Type} [Fintype σ] [DecidableEq κ
     exact hg i hi b α hα (h i) fun ω => hh i ω _ (Finset.mem_image_of_mem _ (Finset.mem_univ α))
 end GrowthScale
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

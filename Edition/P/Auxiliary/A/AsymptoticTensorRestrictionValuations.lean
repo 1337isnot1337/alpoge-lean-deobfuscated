@@ -1,7 +1,7 @@
 /- Reading edition
-Defines restriction of rational tensors by local matrices, growth classes, signed dyadic
-approximations, asymptotic restriction, and monotone multiplicative tensor valuations with
-a derived distance on labeled points.
+Defines rational and integral tensor restrictions, polynomial degeneration and asymptotic
+restriction via signed dyadic approximations. Introduces labeled tensor valuations
+additive on products of nonzero tensors, geodesic valuations and four-point violations.
 -/
 
 module
@@ -32,7 +32,7 @@ def tensor2 (S : (∀ v, X v) → ℚ) (T : (∀ v, Y v) → ℚ) (z : ∀ v, X 
 def bigTensor {ι : Type} [Fintype ι] {X : ι → V → Type} (T : ∀ i, (∀ v, X i v) → ℚ) (z : ∀ v, ∀ i, X i v) : ℚ :=
   ∏ i, T i fun v => z v i
 
-def scale2 (n : ℕ) (T : (∀ v, X v) → ℚ) (z : ∀ v, Fin n → X v) : ℚ := ∏ i, T fun v => z v i
+def tensorPow (n : ℕ) (T : (∀ v, X v) → ℚ) (z : ∀ v, Fin n → X v) : ℚ := ∏ i, T fun v => z v i
 
 def push (h : V → V') (T : (∀ v, X v) → ℚ) (z : V' → ∀ v, X v) : ℚ := T fun v => z (h v) v
 
@@ -85,7 +85,7 @@ def GrowthClass.polynomialGrowth (A : ℕ) (hA : 1 ≤ A) : GrowthClass where
 def AsympRestricts (O : GrowthClass) [Fintype V] [DecidableEq V] [∀ v, Fintype (Y v)] (S : (∀ v, X v) → ℚ) (T : (∀ v, Y v) → ℚ) :
     Prop :=
   ∀ η : ℝ, 0 < η → ∃ n₀ ∈ O.mem, ∀ C : ℝ, 1 ≤ C → ∀ n : ℕ, n₀ C ≤ n → ∀ θ : ℝ, ∃ J : ℕ,
-    (J : ℝ) ≤ Real.exp (η * n) ∧ SignedDyadicApprox θ (Real.exp (-C * n)) J (scale2 n S) (scale2 n T)
+    (J : ℝ) ≤ Real.exp (η * n) ∧ SignedDyadicApprox θ (Real.exp (-C * n)) J (tensorPow n S) (tensorPow n T)
 
 def DegeneratesWith [Fintype V] [DecidableEq V] [∀ v, Fintype (Y v)] (A : ∀ v, X v → Y v → Polynomial ℚ) (e : ℕ)
     (S : (∀ v, X v) → ℚ) (T : (∀ v, Y v) → ℚ) : Prop :=
@@ -126,7 +126,7 @@ structure TensorValuation (P : Type) where
   add : ∀ {V : Type} {X : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] (S T : (∀ v, X v) → ℚ)
     (y : V → P), S ≠ 0 → T ≠ 0 → S + T ≠ 0 → val (mkLabeled (S + T) y) ≤ max (val (mkLabeled S y)) (val (mkLabeled T y)) +
       val (mkLabeled (diagonalIndicator (A := Bool) (univ : Finset V)) y)
-  preservesRelation2 : ∀ {V : Type} {X : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] (T : (∀ v, X v) → ℚ)
+  constLabel_zero : ∀ {V : Type} {X : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] (T : (∀ v, X v) → ℚ)
     (y : V → P), (∀ u v, y u = y v) → val (mkLabeled T y) = 0
 
 namespace TensorValuation
@@ -144,7 +144,7 @@ def AsympMonotone (O : GrowthClass) : Prop :=
 
 abbrev asympMonotoneAll : Prop := F.AsympMonotone GrowthClass.allFunctions
 
-def ImportedBelow (F G : TensorValuation P) : Prop := ∀ x, F.val x ≤ G.val x
+def PointwiseLe (F G : TensorValuation P) : Prop := ∀ x, F.val x ≤ G.val x
 
 end TensorValuation
 

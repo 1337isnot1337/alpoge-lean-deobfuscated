@@ -10,7 +10,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
 
 namespace SaturatedPairRestrictionLaw
 
@@ -86,7 +86,7 @@ theorem gram_eq_zero_of_disjoint_row_support [DecidableEq σ] (hr : WittFrameCom
   · by_cases hxy : x.1 = y.1
     · rw [ha x (hxy ▸ hy)]
       simp
-    · simp [EffectiveMixedShimuraModelForm.blockMinGram, hxy]
+    · simp [GrowthScaleModels.blockMinGram, hxy]
   · simp [hb y hy]
 
 theorem gram_restrict_eq_norm_sq [DecidableEq σ] (hr : WittFrameCombinationLaws ζ ξ κ) (hDataZ : Uniform2 (fun ω α => Z α ω)) (S : σ → Prop)
@@ -99,7 +99,7 @@ theorem gram_restrict_eq_norm_sq [DecidableEq σ] (hr : WittFrameCombinationLaws
   by_cases hy : S y.1
   · by_cases hxy : x.1 = y.1
     · rw [hAgree11 x (hxy ▸ hy)]
-    · simp [EffectiveMixedShimuraModelForm.blockMinGram, hxy]
+    · simp [GrowthScaleModels.blockMinGram, hxy]
   · simp [he y hy]
 
 end SaturatedPairRestrictionLaw
@@ -136,7 +136,7 @@ theorem row_pair_support_reduction : SaturatedPairRestrictionLaw := by
         rintro (h | h)
         · exact hsep β β' h.symm
         · exact hNonzero (Sum.inr_injective (@hinj (.inr β') (.inr β) h)))
-      simp [EffectiveMixedShimuraModelForm.mass2, h1, h2]
+      simp [GrowthScaleModels.mass2, h1, h2]
     · simp
   have hValLe : ∀ v, pairing2 (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) e) ≤
       c.localPairing (residueProjectivePoint (N v : ZMod p)) (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) := by

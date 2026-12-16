@@ -69,7 +69,7 @@ theorem mem_polyMatrix : ϱ.map C * diagonal (ramificationPoly H E m) * rhoInv.m
     rw [d1, d1, sub_right_inj, ← sub_eq_zero, ← sub_dotProduct]
     exact (mem_kernel_lattice_iff.1 (by_contra fun f => z (mem_weightSpace_of_mem (hRhoEq8 ▸ mul_mem (SecondAuxIndex.T_le_G (torusElt_mem_torus2 _ _))
       (mem_G_of_le le_top (G_mono_lattice hk fun i a => mem_kernel_lattice_iff.2 ⟨a, hPullData i a⟩))) a c f))).2)]
-theorem o097893 : ∃ t ∈ G H Λ (⊤ : Subring K), t.map E.ι = ϱ * torusElement2 H (encoding_of_combined_input E m) * rhoInv ∧ ∃ k₀ ∈ G H Λ E.W.toSubring,
+theorem exists_torus_lift_decomposition : ∃ t ∈ G H Λ (⊤ : Subring K), t.map E.ι = ϱ * torusElement2 H (encoding_of_combined_input E m) * rhoInv ∧ ∃ k₀ ∈ G H Λ E.W.toSubring,
     t * k₀ * H.scale2 (-m 0) E.ϖ ∈ G H Λ E.W.toSubring ∧ ∃ y ∈ G H Λ E.O.toSubring, ApproximableFamily E.O.toSubring E.v y (k₀.map E.ι) ∧
       rhoInv * y ∈ TaggedSlotIndex H F (natSmulCancels (m 0)) := by
   have hTower := (degreeFactor_extension E γ).d.toTaggedIndex

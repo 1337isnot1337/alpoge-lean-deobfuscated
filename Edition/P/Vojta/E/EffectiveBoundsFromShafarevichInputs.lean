@@ -1,6 +1,6 @@
 /- Reading edition
-Derives a consequence of effective Shafarevich bounds, proves computability of a shifted
-Ackermann function and assembles three effective results including a mixed Shimura bound.
+Derives a plane model height estimate from effective Shafarevich, proves the
+shifted Ackermann function computable and bounds degrees and local log norms.
 -/
 
 import P.SurfaceInequalities.B.BmyMainConsequences
@@ -41,8 +41,8 @@ theorem effective_bounds_of_inputs : CombinedExplicitBoundsForm ∧ EffectiveDeg
 
 theorem combinedExplicitBounds : CombinedExplicitBoundsForm := effective_bounds_of_inputs.1
 
-theorem mixed_shimura_first_consequence : EffectiveDegreeDifferenceBounds := effective_bounds_of_inputs.2.1
+theorem effective_degree_difference_bounds : EffectiveDegreeDifferenceBounds := effective_bounds_of_inputs.2.1
 
-theorem mixed_shimura_second_consequence : EffectiveLocalLogNormBound := effective_bounds_of_inputs.2.2
+theorem effective_local_log_norm_bound : EffectiveLocalLogNormBound := effective_bounds_of_inputs.2.2
 
 end ArithmeticCore.BogomolovMiyaokaYauTheory

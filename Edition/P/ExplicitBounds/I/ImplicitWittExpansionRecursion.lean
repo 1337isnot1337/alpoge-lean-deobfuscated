@@ -52,7 +52,7 @@ end Degree
 section Basic
 
 theorem coeff_translateWitt {p : ℕ} {S : Type} [CommRing S] (j n : ℕ) (a : WittVector p S) :
-    (EquivariantBasisChanges.translateWitt j a).coeff n = if n ≤ j then a.coeff n else 0 := rfl
+    (FilteredWittAux.truncWitt j a).coeff n = if n ≤ j then a.coeff n else 0 := rfl
 
 end Basic
 

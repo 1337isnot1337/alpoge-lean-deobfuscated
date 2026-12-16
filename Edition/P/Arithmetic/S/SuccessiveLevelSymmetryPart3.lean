@@ -1,6 +1,6 @@
 /- Reading edition
-Uses orthogonality to compare a lifted level with its successor and establish symmetry of
-their filtration sum in the level induction.
+Under the numerical window bounds, compare a lifted level with its successor.
+Transport their order and the symmetry of their sum to any common depth n ≥ j + 1.
 -/
 
 import P.Arithmetic.P.PrimeCombinationLiftAssembly
@@ -15,7 +15,7 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone AuxiliaryTheory
 namespace successiveLevelComparison
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ}
 
-theorem exists_power_series_correction (h : Orthogonal2 p η l) (L : OrderedLevels D η l) (j : ℕ) :
+theorem exists_power_series_correction (h : WindowParams p η l) (L : OrderedLevels D η l) (j : ℕ) :
     Le ((L.G j).up (j + 1)) (L.G (j + 1)) ∧ EquivariantPolarFamily (fun E => L.G (j + 1) E ⊞₂ (L.G j).up (j + 1) E) ∧
       Le (fun E => L.G (j + 1) E ⊞₂ (L.G j).up (j + 1) E) fun E => L.G (j + 1) E ⊞₂ (L.G j).up (j + 1) E := by
   obtain ⟨O, hG', -⟩ := L.step j

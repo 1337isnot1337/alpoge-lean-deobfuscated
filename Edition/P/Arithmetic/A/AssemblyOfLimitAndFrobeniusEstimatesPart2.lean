@@ -8,7 +8,7 @@ import P.Arithmetic.L.LimitEstimatesAndPrimeSystemRequirementsPart2
 
 noncomputable section
 namespace ArithmeticCore.E
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ScaleAssembly
 
 theorem plain_limit_data_of_lifts_and_growth (hE : plainLimitDataFromFrameLifts) (hL : frameLiftsFromParameters) (hA : growthBoundsFromScaleThreshold) : plainLimitDataAboveThreshold := by
   intro A d c₀ M hc hM n J hJSpec

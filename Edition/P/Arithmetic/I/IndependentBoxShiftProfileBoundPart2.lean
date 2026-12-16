@@ -10,7 +10,7 @@ open MeasureTheory ProbabilityTheory
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.E.CoordIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ModularEquidistribution
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels AuxiliaryTheory.GrowthScaleModels.ModularEquidistribution
 
 theorem depends_on_family_of_coordinates {ρ : Type} {Z : ρ → IntegerObservable} {I : Finset CoordSlot} (h : ∀ α, DependsOn (Z α) (I : Set CoordSlot)) :
     DependsOn (fun ω α => Z α ω) (I : Set CoordSlot) := by

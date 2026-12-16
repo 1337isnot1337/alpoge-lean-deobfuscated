@@ -1,7 +1,7 @@
 /- Reading edition
-Decomposes paired coordinate shears into elementary updates, derives identities for paired
-level weights and establishes logarithmic growth and approximate independence estimates
-for integer processes.
+Factor paired shears via addMultiple with surjective shearAddHom. Prove wt
+identities, W.K Z a = 0 → a = 0, the AdmissibleLogWidth budgets (0 < t < 2),
+Small2 for c • X and the pair independence estimate for γ ≠ α.
 -/
 
 module
@@ -18,117 +18,117 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
 namespace AuxiliaryTheory.CoordinateModels.PairedCoordinateShears2
-open EffectiveMixedShimuraModelForm EffectiveMixedShimuraModelForm.GrowthScale
+open GrowthScaleModels GrowthScaleModels.GrowthScale
 
 section Frames
 variable {n : ℕ}
 
-theorem zero_shear_eq_self (Z : IsPlaneNorm n → IntegerProcess) : survives (0 : CoordinateFamily IntegerSequence) Z = Z := by
+theorem zero_shear_eq_self (Z : SevenSlotBranch n → IntegerProcess) : pairedShear (0 : CoordinateFamily IntegerSequence) Z = Z := by
   funext ⟨β, b⟩
-  cases b <;> simp [survives]
+  cases b <;> simp [pairedShear]
 
-def partialShear (s : Finset (SignedDigitExpansion n)) (y : CoordinateFamily IntegerSequence) (Z : IsPlaneNorm n →
-    IntegerProcess) : IsPlaneNorm n → IntegerProcess
+def partialShear (s : Finset (SevenSlotIndex n)) (y : CoordinateFamily IntegerSequence) (Z : SevenSlotBranch n →
+    IntegerProcess) : SevenSlotBranch n → IntegerProcess
   | (β, false) => if β ∈ s then Z (β, false) + y β.slot • Z (β, true) else Z (β, false)
   | (β, true) => Z (β, true)
 
-theorem partial_shear_empty (y : CoordinateFamily IntegerSequence) (Z : IsPlaneNorm n → IntegerProcess) : partialShear ∅ y Z = Z := by
+theorem partial_shear_empty (y : CoordinateFamily IntegerSequence) (Z : SevenSlotBranch n → IntegerProcess) : partialShear ∅ y Z = Z := by
   funext ⟨β, b⟩
   cases b <;> simp [partialShear]
 
-theorem partial_shear_univ (y : CoordinateFamily IntegerSequence) (Z : IsPlaneNorm n → IntegerProcess) :
-    partialShear Finset.univ y Z = survives y Z := by
+theorem partial_shear_univ (y : CoordinateFamily IntegerSequence) (Z : SevenSlotBranch n → IntegerProcess) :
+    partialShear Finset.univ y Z = pairedShear y Z := by
   funext ⟨β, b⟩
-  cases b <;> simp [partialShear, survives]
+  cases b <;> simp [partialShear, pairedShear]
 
-theorem partial_shear_insert {s : Finset (SignedDigitExpansion n)} {β : SignedDigitExpansion n} (hβ : β ∉ s)
-    (y : CoordinateFamily IntegerSequence) (Z : IsPlaneNorm n → IntegerProcess) :
-    partialShear (insert β s) y Z = TransvectionCancel.shearMatrix (β, false) (β, true) (y β.slot) (partialShear s y Z) := by
+theorem partial_shear_insert {s : Finset (SevenSlotIndex n)} {β : SevenSlotIndex n} (hβ : β ∉ s)
+    (y : CoordinateFamily IntegerSequence) (Z : SevenSlotBranch n → IntegerProcess) :
+    partialShear (insert β s) y Z = TransvectionCancel.addMultiple (β, false) (β, true) (y β.slot) (partialShear s y Z) := by
   funext ⟨γ, b⟩
   cases b
   · by_cases hγ : γ = β
-    · simp [partialShear, TransvectionCancel.shearMatrix, hγ, hβ]
-    · simp [partialShear, TransvectionCancel.shearMatrix, hγ]
-  · simp [partialShear, TransvectionCancel.shearMatrix]
+    · simp [partialShear, TransvectionCancel.addMultiple, hγ, hβ]
+    · simp [partialShear, TransvectionCancel.addMultiple, hγ]
+  · simp [partialShear, TransvectionCancel.addMultiple]
 
-theorem shear_induction {P : (IsPlaneNorm n → IntegerProcess) → Prop} {y : CoordinateFamily IntegerSequence}
-    {Z : IsPlaneNorm n → IntegerProcess} (base : P Z)
-    (step : ∀ V β, P V → P (TransvectionCancel.shearMatrix (β, false) (β, true) (y β.slot) V)) : P (survives y Z) := by
+theorem shear_induction {P : (SevenSlotBranch n → IntegerProcess) → Prop} {y : CoordinateFamily IntegerSequence}
+    {Z : SevenSlotBranch n → IntegerProcess} (base : P Z)
+    (step : ∀ V β, P V → P (TransvectionCancel.addMultiple (β, false) (β, true) (y β.slot) V)) : P (pairedShear y Z) := by
   rw [← partial_shear_univ]
-  induction (Finset.univ : Finset (SignedDigitExpansion n)) using Finset.induction_on with
+  induction (Finset.univ : Finset (SevenSlotIndex n)) using Finset.induction_on with
   | empty => rwa [partial_shear_empty]
   | insert β s hβ ih => exact partial_shear_insert hβ y Z ▸ step _ β ih
 
-def shearAddHom {A : Type} [CommRing A] (y : CoordinateFamily A) : (IsPlaneNorm n → A) →+ (IsPlaneNorm n → A) where
-  toFun := survives y
+def shearAddHom {A : Type} [CommRing A] (y : CoordinateFamily A) : (SevenSlotBranch n → A) →+ (SevenSlotBranch n → A) where
+  toFun := pairedShear y
   map_zero' := by
     funext ⟨β, b⟩
-    cases b <;> simp [survives]
+    cases b <;> simp [pairedShear]
   map_add' v w := by
     funext ⟨β, b⟩
     cases b
-    · simp only [survives, Pi.add_apply, smul_eq_mul]
+    · simp only [pairedShear, Pi.add_apply, smul_eq_mul]
       ring
     · rfl
 
 theorem shear_add_hom_surjective {A : Type} [CommRing A] (y : CoordinateFamily A) : Function.Surjective (shearAddHom (n :=
     n) y) := fun v =>
-  ⟨survives (-y) v, by
+  ⟨pairedShear (-y) v, by
     funext ⟨β, b⟩
-    cases b <;> simp [shearAddHom, survives]⟩
+    cases b <;> simp [shearAddHom, pairedShear]⟩
 
 end Frames
 
 section Weights
 variable {n : ℕ}
 
-theorem slot_eq_six_iff_none {β : SignedDigitExpansion n} : β.slot = 6 ↔ β = none := by
+theorem slot_eq_six_iff_none {β : SevenSlotIndex n} : β.slot = 6 ↔ β = none := by
   rcases β with _ | ⟨l, j⟩
-  · simp [SignedDigitExpansion.slot]
-  · simpa [SignedDigitExpansion.slot] using (Fin.castSucc_lt_last l).ne
+  · simp [SevenSlotIndex.slot]
+  · simpa [SevenSlotIndex.slot] using (Fin.castSucc_lt_last l).ne
 
-theorem level_lt_of_pos (hn : 0 < n) (β : SignedDigitExpansion n) : β.depth3 < n := by
+theorem level_lt_of_pos (hn : 0 < n) (β : SevenSlotIndex n) : β.depth3 < n := by
   rcases β with _ | ⟨l, j⟩
   exacts [hn, j.2]
 
-def ord2 (hn : 0 < n) (β : SignedDigitExpansion n) : Fin n := ⟨β.depth3, level_lt_of_pos hn β⟩
+def levelFin (hn : 0 < n) (β : SevenSlotIndex n) : Fin n := ⟨β.depth3, level_lt_of_pos hn β⟩
 
-def representativeOrZero (s t : SignedDigitExpansion n → ℝ≥0) (α : IsPlaneNorm n) : ℝ≥0 := if α.2 then t α.1 else s α.1
+def branchWeight (s t : SevenSlotIndex n → ℝ≥0) (α : SevenSlotBranch n) : ℝ≥0 := if α.2 then t α.1 else s α.1
 
-theorem wt_eq_block_level_weights (hn : 0 < n) (s t : SignedDigitExpansion n → ℝ≥0) : wt s t = blockLevelWeights (fun α =>
-    ord2 hn α.1) (representativeOrZero s t) := by
+theorem wt_eq_block_level_weights (hn : 0 < n) (s t : SevenSlotIndex n → ℝ≥0) : wt s t = blockLevelWeights (fun α =>
+    levelFin hn α.1) (branchWeight s t) := by
   funext q
-  simp [wt, blockLevelWeights, levelWeight, ord2, representativeOrZero, Fin.ext_iff]
+  simp [wt, blockLevelWeights, levelWeight, levelFin, branchWeight, Fin.ext_iff]
 
-theorem wt_apply_false (hn : 0 < n) (s t : SignedDigitExpansion n → ℝ≥0) (β : SignedDigitExpansion n) (j : Fin n) :
-    wt s t ((β, false), j) = levelWeight (ord2 hn β) (s β) j := by
-  simp [wt_eq_block_level_weights hn, blockLevelWeights, representativeOrZero]
+theorem wt_apply_false (hn : 0 < n) (s t : SevenSlotIndex n → ℝ≥0) (β : SevenSlotIndex n) (j : Fin n) :
+    wt s t ((β, false), j) = levelWeight (levelFin hn β) (s β) j := by
+  simp [wt_eq_block_level_weights hn, blockLevelWeights, branchWeight]
 
-theorem wt_apply_true (hn : 0 < n) (s t : SignedDigitExpansion n → ℝ≥0) (β : SignedDigitExpansion n) (j : Fin n) :
-    wt s t ((β, true), j) = levelWeight (ord2 hn β) (t β) j := by
-  simp [wt_eq_block_level_weights hn, blockLevelWeights, representativeOrZero]
+theorem wt_apply_true (hn : 0 < n) (s t : SevenSlotIndex n → ℝ≥0) (β : SevenSlotIndex n) (j : Fin n) :
+    wt s t ((β, true), j) = levelWeight (levelFin hn β) (t β) j := by
+  simp [wt_eq_block_level_weights hn, blockLevelWeights, branchWeight]
 
-theorem wt_add (s s' t t' : SignedDigitExpansion n → ℝ≥0) : wt (s + s') (t + t') = wt s t + wt s' t' := by
+theorem wt_add (s s' t t' : SevenSlotIndex n → ℝ≥0) : wt (s + s') (t + t') = wt s t + wt s' t' := by
   funext q
   simp only [wt, Pi.add_apply]
   split_ifs <;> simp
 
-theorem wt_smul (ξ : ℝ≥0) (s t : SignedDigitExpansion n → ℝ≥0) : wt (ξ • s) (ξ • t) = ξ • wt s t := by
+theorem wt_smul (ξ : ℝ≥0) (s t : SevenSlotIndex n → ℝ≥0) : wt (ξ • s) (ξ • t) = ξ • wt s t := by
   funext q
   simp only [wt, Pi.smul_apply]
   split_ifs <;> simp
 
-theorem wt_eq_zero_iff (hn : 0 < n) {s t : SignedDigitExpansion n → ℝ≥0} : wt s t = 0 ↔ s = 0 ∧ t = 0 := by
+theorem wt_eq_zero_iff (hn : 0 < n) {s t : SevenSlotIndex n → ℝ≥0} : wt s t = 0 ↔ s = 0 ∧ t = 0 := by
   refine ⟨fun h => ⟨funext fun β => ?_, funext fun β => ?_⟩, ?_⟩
-  · simpa [wt_apply_false hn, levelWeight] using congrFun h ((β, false), ord2 hn β)
-  · simpa [wt_apply_true hn, levelWeight] using congrFun h ((β, true), ord2 hn β)
+  · simpa [wt_apply_false hn, levelWeight] using congrFun h ((β, false), levelFin hn β)
+  · simpa [wt_apply_true hn, levelWeight] using congrFun h ((β, true), levelFin hn β)
   · rintro ⟨rfl, rfl⟩
     funext q
     simp [wt]
 
-theorem wt_of_slot_six_indicator (hn : 0 < n) {s : SignedDigitExpansion n → ℝ≥0} (hs : ∀ β, s β =
-    if SignedDigitExpansion.slot β = 6 then 1 else 0) :
-    wt s 0 = fun p => if p.1 = (none, false) then levelWeight (ord2 hn none) 1 p.2 else 0 := by
+theorem wt_of_slot_six_indicator (hn : 0 < n) {s : SevenSlotIndex n → ℝ≥0} (hs : ∀ β, s β =
+    if SevenSlotIndex.slot β = 6 then 1 else 0) :
+    wt s 0 = fun p => if p.1 = (none, false) then levelWeight (levelFin hn none) 1 p.2 else 0 := by
   funext ⟨⟨β, b⟩, j⟩
   cases b
   · by_cases hβ : β = none <;> simp [wt_apply_false hn, hs, slot_eq_six_iff_none, hβ, levelWeight]
@@ -137,11 +137,11 @@ theorem wt_of_slot_six_indicator (hn : 0 < n) {s : SignedDigitExpansion n → �
 end Weights
 
 theorem eq_zero_of_K_eq_zero {R : GrowthScale} (W : HeightModel R) {σ : Type} [Fintype σ] {Z : σ →
-    IntegerProcess} (h : HeightModel.StructuralData R Z)
+    IntegerProcess} (h : HeightModel.BoxLawsWithUniformResidues R Z)
     {a : σ × Fin R.n → ℝ≥0} (e : W.K Z a = 0) : a = 0 := by
   have sum := W.gram_combination_eq_sum h a a
   rw [e, GramCone.gram_zero_right, eq_comm] at sum
-  have κ := W.growth
+  have κ := W.kappa_pos
   funext ⟨α, j⟩
   have h₁ := (Finset.sum_eq_zero_iff_of_nonneg fun _ _ => by positivity).1 sum α (Finset.mem_univ _)
   have h₂ := (Finset.sum_eq_zero_iff_of_nonneg fun _ _ => by positivity).1 h₁ j (Finset.mem_univ _)
@@ -188,28 +188,28 @@ theorem eventually_scaled_size_le_exp {u : IntegerSequence} {r t : ℝ}
     ∀ᶠ i in (R.U : Filter ℕ), R.J i * |(u i : ℝ)| * Real.exp (R.logSquaredScale i) ≤ Real.exp (t * R.J i) := by
   have lim := (BoxDistributions.tendsto_log_J_div_J.add h).add tendsto_log_squared_div_scale
   rw [zero_add, add_zero] at lim
-  filter_upwards [lim.eventually_le_const ht, tendsto_scale_atTop.eventually_gt_atTop 0] with i hi hIndexJ
-  rw [← add_div, ← add_div, div_le_iff₀ hIndexJ] at hi
+  filter_upwards [lim.eventually_le_const ht, tendsto_scale_atTop.eventually_gt_atTop 0] with i hi hJPos
+  rw [← add_div, ← add_div, div_le_iff₀ hJPos] at hi
   refine le_trans ?_ (Real.exp_le_exp.2 hi)
-  rw [Real.exp_add, Real.exp_add, Real.exp_log hIndexJ, Real.exp_log (one_pos.trans_le (le_max_left _ _))]
+  rw [Real.exp_add, Real.exp_add, Real.exp_log hJPos, Real.exp_log (one_pos.trans_le (le_max_left _ _))]
   gcongr
   exact le_max_right _ _
 
 theorem small_const_smul_of_log_squared_box {X : IntegerProcess} (h : R.BoxLaw X R.logSquaredScale) (c : ℤ) :
     R.Small2 ((c : IntegerSequence) • X) := fun ε hε => by
-  refine TransvectionCancel.imported_below_smul h.le_ack_five_factorial_add _ ?_
+  refine TransvectionCancel.bounded_with_inverse_scale_error_smul h.bounded_by_exp _ ?_
   filter_upwards [eventually_scaled_size_le_exp (u := c) (tendsto_const_log_size_div_scale c) hε,
-      tendsto_scale_atTop.eventually_ge_atTop 1] with i hi hIndexJ
+      tendsto_scale_atTop.eventually_ge_atTop 1] with i hi hJGeOne
   refine le_trans ?_ hi
   rw [mul_assoc]
-  exact le_mul_of_one_le_left (by positivity) hIndexJ
+  exact le_mul_of_one_le_left (by positivity) hJGeOne
 
 theorem pair_smul_independence_error {σ : Type} [Fintype σ] {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z)
-    {α γ : σ} (hNonzero : γ ≠ α)
-    (u : IntegerSequence) : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω =>
+    {α γ : σ} (hNe : γ ≠ α)
+    (u : IntegerSequence) : R.IsInverseScaleError fun i => totalVariationDistance (uniformProductMeasure.map fun ω =>
         (Z α i ω, (u • Z γ) i ω))
-      ((pairConsistencyIndicator.map (Z α i)).prod (pairConsistencyIndicator.map ((u • Z γ) i))) :=
-  AuxiliarySummandComparison.linear_form_error_isBigO_inv_J (V := fun _ : Unit => u • Z γ) (h.1 α) (fun _ i => (h.1 γ i).comp (u i * ·))
-    ((h.approx_indep_of_other_coords α (fun _ : Unit => γ) fun _ => hNonzero).comp (h.1 α) (fun _ => h.1 γ) fun _ i x => u i * x ()) ()
+      ((uniformProductMeasure.map (Z α i)).prod (uniformProductMeasure.map ((u • Z γ) i))) :=
+  AuxiliarySummandComparison.approx_indep_coord (V := fun _ : Unit => u • Z γ) (h.1 α) (fun _ i => (h.1 γ i).comp (u i * ·))
+    ((h.approx_indep_of_other_coords α (fun _ : Unit => γ) fun _ => hNe).comp (h.1 α) (fun _ => h.1 γ) fun _ i x => u i * x ()) ()
 
 end AuxiliaryTheory.CoordinateModels.PairedCoordinateShears2

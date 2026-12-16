@@ -89,13 +89,13 @@ theorem exists_injective_partition_area_formula (hU : IsOpen U) (h : ContDiffOn 
   refine ⟨S, p, u, j, fun T hT hMeas4 => ?_⟩
   have d : ∀ i, ∀ x ∈ T ∩ S i, HasFDerivWithinAt Φ (fderiv ℝ Φ x) (T ∩ S i) x := fun i x hx =>
     ((h.differentiableOn one_ne_zero).hasFDerivAt (hU.mem_nhds (hT hx.1))).hasFDerivWithinAt
-  have m768693 := fun i => measurable_image_of_fderivWithin (hMeas4.inter (m i)) (d i) ((j i).mono inter_subset_right)
-  rw [lintegral_tsum fun i => (measurable_one.indicator (m768693 i)).aemeasurable,
+  have hImageMeas := fun i => measurable_image_of_fderivWithin (hMeas4.inter (m i)) (d i) ((j i).mono inter_subset_right)
+  rw [lintegral_tsum fun i => (measurable_one.indicator (hImageMeas i)).aemeasurable,
     ← lintegral_inter_add_diff _ T hL.1.measurableSet, setLIntegral_eq_zero (hMeas4.diff hL.1.measurableSet) (fun x hx => ?_),
     add_zero, ← u, inter_iUnion, lintegral_iUnion (fun i => hMeas4.inter (m i))
       (p.mono fun i i' n => n.mono inter_subset_right inter_subset_right)]
   · exact tsum_congr fun i => by
-      rw [lintegral_indicator_one (m768693 i), lintegral_abs_det_fderiv_eq_addHaar_image _ (hMeas4.inter (m i)) (d i)
+      rw [lintegral_indicator_one (hImageMeas i), lintegral_abs_det_fderiv_eq_addHaar_image _ (hMeas4.inter (m i)) (d i)
         ((j i).mono inter_subset_right)]
   · have : (fderiv ℝ Φ x).det = 0 := LinearMap.det_eq_zero_iff_ker_ne_bot.2 fun e =>
       hx.2 ⟨hT hx.1, LinearMap.ker_eq_bot.1 e⟩

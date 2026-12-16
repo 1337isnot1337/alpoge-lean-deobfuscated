@@ -1,7 +1,7 @@
 /- Reading edition
-Elementary identities for the truncated Witt exponential product, including values at
-zero, stability under nilpotency, inverses, single-coordinate formulas, span membership,
-and Frobenius iterates on coefficients.
+For c 0 = 1, proves wittCharacterSeries values at 0, stability if ν ^ p ^ n = 0,
+single-coordinate and char-p p ^ j formulas, and submodule membership via aeval. For p
+= 0, gives IsWittCharacterSequence inverses if ν ^ p ^ n = 0 and Frobenius iterates.
 -/
 
 module

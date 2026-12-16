@@ -1,6 +1,6 @@
 /- Reading edition
-Uses barycenter convergence for independent copies and controlled digit approximations to
-bound the squared norm and asymptotic error of a stabilizer projection.
+Uses independent-copy barycenters to bound norm2^2 + asymptoticDist^2 of projectedShift
+by norm2^2 of the c ⊓ β digit sum for p ≥ 3, bounded admissible β, and ControlledApprox.
 -/
 
 module
@@ -29,7 +29,7 @@ theorem NondegenerateSequence.exists_independent_copies : ∃ g, IndependentCopi
   choose g hg using fun i : ℕ =>
     exists_renaming_of_fiberCount_eq (hE.pair2 (a := 0) (b := 1) (by simp)) (hE.pair2 (a := 0) (b := i + 1) (by simp))
   refine ⟨g, fun i => congrArg (Prod.fst ∘ ·) (hg i), fun i => congrArg (Prod.snd ∘ ·) (hg i), fun i => ?_⟩
-  refine (indep_pair_of_pair_indep (E := fun α : Fin (i + 2) => E α) (hE _ Fin.valEmbedding) (Fin.last _)).mono (fun _ _ e => e)
+  refine (indep_coord_of_uniform (E := fun α : Fin (i + 2) => E α) (hE _ Fin.valEmbedding) (Fin.last _)).mono (fun _ _ e => e)
     fun _ _ e => Prod.ext ?_ (funext fun l => ?_)
   · exact congrFun e ⟨0, (Fin.last_pos).ne⟩
   · exact congrFun e ⟨⟨l + 1, by omega⟩, by simp [Fin.ext_iff]; omega⟩
@@ -55,16 +55,16 @@ theorem shiftedPair_equivariant {y : (SampleDomain → Γ) → W.M.F} (hy : Eqv 
   rw [shiftedPair, smul_box2, smul_comm, hy g _ (nondegenerate_snd_of_pair h), smul_partitionElement g (nondegenerate_snd_of_pair (nondegenerate_pair_add_left h)).1]
   rfl
 theorem NondegenerateSequence.tendsto_barycenter_shiftedPair {E : ℕ → SampleDomain → Γ} (hE : NondegenerateSequence E) {y : (SampleDomain → Γ) → W.M.F} (hy : Eqv y) (c : ℝ≥0) :
-    Tendsto (prefixBarycenter fun i => shiftedPair c y (E 0) (E (i + 1))) atTop (𝓝 (meet2 W c y (E 0))) := by
+    Tendsto (prefixBarycenter fun i => shiftedPair c y (E 0) (E (i + 1))) atTop (𝓝 (projectedShift W c y (E 0))) := by
   rw [projected_shift_eq_of_pair hy c (hE.pair2 (a := 0) (b := 1) (by simp))]
   exact hE.tendsto_barycenter_stabilizerProj (shiftedPair_equivariant hy c)
 end Auxiliary22
 
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {n : ℕ}
-theorem digit_zero_zero : slotCompression p 0 (0 : ZMod (p ^ (n + 1))) = 0 := by simp [slotCompression]
-theorem digit_zero_one : slotCompression p 0 (1 : ZMod (p ^ (n + 1))) = 1 := by
+theorem digit_zero_zero : basePDigit p 0 (0 : ZMod (p ^ (n + 1))) = 0 := by simp [basePDigit]
+theorem digit_zero_one : basePDigit p 0 (1 : ZMod (p ^ (n + 1))) = 1 := by
   have : Fact (1 < p ^ (n + 1)) := ⟨Nat.one_lt_pow n.succ_ne_zero (Fact.out : p.Prime).one_lt⟩
-  simp [slotCompression, ZMod.val_one]
+  simp [basePDigit, ZMod.val_one]
 def weightedDigitPair (D : WeightedSupportSystem W) (c : ℝ≥0) (β : ℕ → ℝ → ℝ≥0) (L L' : SampleDomain → ZMod (p ^ n)) : W.M.F :=
   weightedDigitVector D β (digitsEquiv2 p n ∘ L') ⊞₂ weightedDigitVector D (fun _ _ => c) fun ω => digitsEquiv2 p n (L ω) + digitsEquiv2 p n (L' ω)
 
@@ -77,8 +77,8 @@ theorem weightedDigitVector_digits (β : ℕ → ℝ → ℝ≥0) (L : SampleDom
   rw [weightedDigitVector, ← Function.comp_assoc, Equiv.symm_comp_self, Function.id_comp]
 omit [W.IsDense] in
 theorem weightedDigitPair_eq_box_sums (β : ℕ → ℝ → ℝ≥0) (L L' : SampleDomain → ZMod (p ^ n)) : weightedDigitPair D c β L L' =
-    coneSum (Finset.range n) (fun i => D.fibre_interp_indicator_eq_box_add (β i) (slotCompression p i ∘ L')) ⊞₂
-      coneSum (Finset.range n) fun i => D.fibre_interp_indicator_eq_box_add (fun _ => c) fun ω => slotCompression p i (L ω) + slotCompression p i (L' ω) := by
+    coneSum (Finset.range n) (fun i => D.weightedSupport (β i) (basePDigit p i ∘ L')) ⊞₂
+      coneSum (Finset.range n) fun i => D.weightedSupport (fun _ => c) fun ω => basePDigit p i (L ω) + basePDigit p i (L' ω) := by
   rw [weightedDigitPair, weightedDigitVector_digits]
   exact congrArg _ (weightedDigitVector_eq_box_sum D fun _ => rfl)
 include hβ
@@ -87,32 +87,32 @@ theorem weightedDigitPair_equivariant (g : RenamingGroup) (L L' : SampleDomain �
   rw [weightedDigitPair, smul_box2]
   exact congrArg₂ _ ((weightedDigitVector_symmetric D hβ).eqv g _ (nondegenerate_snd_of_pair (nondegenerate_digit_family h)))
     ((weightedDigitVector_symmetric D fun _ => isAdmissibleWeight.const c).eqv g _ (nondegenerate_snd_of_pair (nondegenerate_pair_add_left (nondegenerate_digit_family h))))
-theorem stabilizerProj_weightedDigitPair {ϱ : ℝ≥0} (h0 : ϱ ≠ 0) (hGammaLe10 : ∀ i μ, β i μ ≤ ϱ) {L L' : SampleDomain → ZMod (p ^ n)} (h : Uniform2 (pair2 L L')) :
+theorem stabilizerProj_weightedDigitPair {ϱ : ℝ≥0} (h0 : ϱ ≠ 0) (hBetaLe : ∀ i μ, β i μ ≤ ϱ) {L L' : SampleDomain → ZMod (p ^ n)} (h : Uniform2 (pair2 L L')) :
     stabilizerProj L (weightedDigitPair D c β L L') = weightedDigitConeSum D n ((fun _ _ => c) ⊓ β) L := by
-  rw [← weightedDigitVector_digits, ← stabilizerProj_weightedDigitVector_box D hβ (fun _ => isAdmissibleWeight.const c) h0 hGammaLe10 (nondegenerate_digit_family h)]
+  rw [← weightedDigitVector_digits, ← stabilizerProj_weightedDigitVector_box D hβ (fun _ => isAdmissibleWeight.const c) h0 hBetaLe (nondegenerate_digit_family h)]
   exact stabilizer_proj_eq_of_mutual_dep (fun _ _ e => (digitsEquiv2 p n).injective e) (fun _ _ e => congrArg (digitsEquiv2 p n) e) _
 
 theorem controlledApprox_shiftedPair (hp : 3 ≤ p) {x : LevelFunction W (n + 1)} (hx : Eqv x)
-    (controlled_approx_of_same_point : ∀ L, Uniform2 L → ControlledApprox (prefixPartitionSum W (n + 1) L) (x L) (weightedDigitConeSum D (n + 1) β L)) {L L' : SampleDomain → ZMod (p ^ (n + 1))}
+    (hControlledApprox : ∀ L, Uniform2 L → ControlledApprox (prefixPartitionSum W (n + 1) L) (x L) (weightedDigitConeSum D (n + 1) β L)) {L L' : SampleDomain → ZMod (p ^ (n + 1))}
     (h : Uniform2 (pair2 L L')) : ControlledApprox (familyPrefixPartitionSum W (n + 1) ![L, L']) (shiftedPair c x L L') (weightedDigitPair D c β L L') := by
   have hE : Uniform2 fun ω α => ![L, L'] α ω := by
     convert nondegenerate_comp_equiv h (finTwoArrowEquiv _).symm using 1
     funext ω α
     fin_cases α <;> rfl
   have hS := nondegenerate_snd_of_pair (nondegenerate_pair_add_left h)
-  have e₀ : ratio_scalar_descends (!![0, 1; 1, 1] 0) ![L, L'] = L' := by funext ω; simp [ratio_scalar_descends]
-  have e₁ : ratio_scalar_descends (!![0, 1; 1, 1] 1) ![L, L'] = fun ω => L ω + L' ω := by funext ω; simp [ratio_scalar_descends]
-  have := chart2 (D := D) hE !![0, 1; 1, 1] (by simp [Matrix.isUnit_iff_isUnit_det]) ![β, fun _ _ => c]
+  have e₀ : coordLinearCombination (!![0, 1; 1, 1] 0) ![L, L'] = L' := by funext ω; simp [coordLinearCombination]
+  have e₁ : coordLinearCombination (!![0, 1; 1, 1] 1) ![L, L'] = fun ω => L ω + L' ω := by funext ω; simp [coordLinearCombination]
+  have := controlledApprox_coneSum_digitLinearCombination (D := D) hE !![0, 1; 1, 1] (by simp [Matrix.isUnit_iff_isUnit_det]) ![β, fun _ _ => c]
     (Fin.forall_fin_two.2 ⟨hβ, fun _ => isAdmissibleWeight.const c⟩) ![x L', c • partitionValue W fun ω => L ω + L' ω]
-    (Fin.forall_fin_two.2 ⟨e₀.symm ▸ hx.perm_apply_eq_of_fixes_torsion (nondegenerate_snd_of_pair h), e₁.symm ▸ (stabilizer_fixed_closed_subcone _).1.smul c _ (partitionElement_fixedByStabilizer hS.1)⟩)
-    (Fin.forall_fin_two.2 ⟨e₀.symm ▸ controlled_approx_of_same_point L' (nondegenerate_snd_of_pair h), e₁.symm ▸ controlled_approx_of_translate_eq (t := 0) ?_⟩) hp
+    (Fin.forall_fin_two.2 ⟨e₀.symm ▸ hx.invariant_of_uniform (nondegenerate_snd_of_pair h), e₁.symm ▸ (stabilizer_fixed_closed_subcone _).1.smul c _ (partitionElement_fixedByStabilizer hS.1)⟩)
+    (Fin.forall_fin_two.2 ⟨e₀.symm ▸ hControlledApprox L' (nondegenerate_snd_of_pair h), e₁.symm ▸ controlled_approx_of_translate_eq (t := 0) ?_⟩) hp
   · rw [finsetBoxSum_split_pair, finsetBoxSum_split_pair] at this
-    have d₀ : ∀ i, digitLinearCombination i (!![0, 1; 1, 1] 0) ![L, L'] = slotCompression p i ∘ L' := fun i => by
+    have d₀ : ∀ i, digitLinearCombination i (!![0, 1; 1, 1] 0) ![L, L'] = basePDigit p i ∘ L' := fun i => by
       funext ω
-      simp [digitLinearCombination, ratio_scalar_descends, digit_zero_zero, digit_zero_one]
-    have d₁ : ∀ i, digitLinearCombination i (!![0, 1; 1, 1] 1) ![L, L'] = fun ω => slotCompression p i (L ω) + slotCompression p i (L' ω) := fun i => by
+      simp [digitLinearCombination, coordLinearCombination, digit_zero_zero, digit_zero_one]
+    have d₁ : ∀ i, digitLinearCombination i (!![0, 1; 1, 1] 1) ![L, L'] = fun ω => basePDigit p i (L ω) + basePDigit p i (L' ω) := fun i => by
       funext ω
-      simp [digitLinearCombination, ratio_scalar_descends, digit_zero_one]
+      simp [digitLinearCombination, coordLinearCombination, digit_zero_one]
     simp only [d₀, d₁] at this
     rw [weightedDigitPair_eq_box_sums]
     exact this
@@ -123,17 +123,17 @@ theorem controlledApprox_shiftedPair (hp : 3 ≤ p) {x : LevelFunction W (n + 1)
     rw [const, (weighted_digit_sum_linear_and_gram (γ := fun _ => 1) (fun _ => isAdmissibleWeight.const 1) hβ c hS).2.1, weighted_digit_sum_one hS]
 
 omit [W.IsDense] in
-theorem cancelsOnSteps_weightedDigitPair {Ξ targetFiltration : W.M.F} (of_equiv2 : Filtration2.IsOpposite Ξ targetFiltration) {L L' : SampleDomain → ZMod (p ^ n)} (h : Uniform2 (pair2 L L'))
-    (eval_pairing_cancels : ∀ i < n, ∀ y, Invariant2 (pair2 (slotCompression p i ∘ L) (slotCompression p i ∘ L')) y → Filtration2.CancelsOnSteps Ξ targetFiltration y) :
+theorem cancelsOnSteps_weightedDigitPair {Ξ targetFiltration : W.M.F} (hOpp : Filtration2.IsOpposite Ξ targetFiltration) {L L' : SampleDomain → ZMod (p ^ n)} (h : Uniform2 (pair2 L L'))
+    (hDigitCancels : ∀ i < n, ∀ y, Invariant2 (pair2 (basePDigit p i ∘ L) (basePDigit p i ∘ L')) y → Filtration2.CancelsOnSteps Ξ targetFiltration y) :
     Filtration2.CancelsOnSteps Ξ targetFiltration (weightedDigitPair D c β L L') := by
-  have cone := (isFibreClosedCone_cancels W.mass of_equiv2).cone
-  have exists_uniform_multiplier_of_lifts : ∀ i < n, Uniform2 (pair2 (slotCompression p i ∘ L) (slotCompression p i ∘ L')) := fun i hi => nondegenerate_pair_iff.2
+  have cone := (isFibreClosedCone_cancels W.mass hOpp).cone
+  have hDigitPairUniform : ∀ i < n, Uniform2 (pair2 (basePDigit p i ∘ L) (basePDigit p i ∘ L')) := fun i hi => uniform_pair_iff.2
     ⟨(nondegenerate_fst_of_pair h).comp (balanced_digit hi), (nondegenerate_snd_of_pair h).comp (balanced_digit hi),
-      (indep_of_nondegenerate_pair h).mono (fun _ _ e => congrArg (slotCompression p i) e) fun _ _ e => congrArg (slotCompression p i) e⟩
+      (indep_of_nondegenerate_pair h).mono (fun _ _ e => congrArg (basePDigit p i) e) fun _ _ e => congrArg (basePDigit p i) e⟩
   rw [weightedDigitPair_eq_box_sums]
   refine cone.box _ (cone.coneSum fun i hi => ?_) _ (cone.coneSum fun i hi => ?_) <;> rw [Finset.mem_range] at hi
-  · exact eval_pairing_cancels i hi _ (((D.eqv _ (hβ i)).perm_apply_eq_of_fixes_torsion (nondegenerate_snd_of_pair (exists_uniform_multiplier_of_lifts i hi))).mono fun _ _ e => congrArg Prod.snd e)
-  · exact eval_pairing_cancels i hi _ (((D.eqv _ (isAdmissibleWeight.const c)).perm_apply_eq_of_fixes_torsion (nondegenerate_snd_of_pair (nondegenerate_pair_add_left (exists_uniform_multiplier_of_lifts i hi)))).mono
+  · exact hDigitCancels i hi _ (((D.eqv _ (hβ i)).invariant_of_uniform (nondegenerate_snd_of_pair (hDigitPairUniform i hi))).mono fun _ _ e => congrArg Prod.snd e)
+  · exact hDigitCancels i hi _ (((D.eqv _ (isAdmissibleWeight.const c)).invariant_of_uniform (nondegenerate_snd_of_pair (nondegenerate_pair_add_left (hDigitPairUniform i hi)))).mono
       fun _ _ e => congrArg (fun z : ZMod p × ZMod p => z.1 + z.2) e)
 
 omit hβ in
@@ -141,34 +141,34 @@ include D in
 theorem asymptoticDist_family_eq_component {σ : Type} [Fintype σ] [DecidableEq σ] {E : σ → SampleDomain → ZMod (p ^ n)} (hE : Uniform2 fun ω α => E α ω)
     (a : σ) {x y : W.M.F} (hx : Invariant2 (E a) x) (hy : Invariant2 (E a) y) :
     asymptoticDist (familyPrefixPartitionSum W n E) x y = asymptoticDist (prefixPartitionSum W n (E a)) x y := by
-  obtain ⟨exists_uniform_multiplier_of_lifts, ind⟩ := nondegenerate_family_iff.1 hE
+  obtain ⟨hCompUniform, ind⟩ := uniform_family_iff.1 hE
   have basic : ∀ α, InFixedPolar (prefixPartitionSum W n (E α)) ∧ Invariant2 (E α) (prefixPartitionSum W n (E α)) := fun α => by
-    obtain ⟨Z, -, hDataZ⟩ := exists_nondegenerate_indep Unit (exists_uniform_multiplier_of_lifts α).1
-    obtain ⟨B, hB, -⟩ := (exists_uniform_multiplier_of_lifts α).exists_representative_of_blocks hDataZ.symm
-    exact (digit_sums_opposite_and_cancel (D := D) (exists_uniform_multiplier_of_lifts α) hB).2.1
+    obtain ⟨Z, -, hIndepZ⟩ := exists_uniform_indep Unit (hCompUniform α).1
+    obtain ⟨B, hB, -⟩ := (hCompUniform α).exists_representative_of_blocks hIndepZ.symm
+    exact (digit_sums_opposite_and_cancel (D := D) (hCompUniform α) hB).2.1
   obtain ⟨𝒦, flat, mem, hKSpec⟩ := exists_flatSubcone_of_indep ind basic
   rw [familyPrefixPartitionSum, ← Finset.insert_erase (Finset.mem_univ a), finset_box_sum_insert_of_flat flat (Finset.notMem_erase a _) fun α _ => mem α]
-  refine controlled_dist_add_independent (indep_pair_of_pair_indep hE a).symm (hKSpec _ ((subcone_of_flatSubcone flat).coneSum fun α _ => mem α))
+  refine controlled_dist_add_independent (indep_coord_of_uniform hE a).symm (hKSpec _ ((subcone_of_flatSubcone flat).coneSum fun α _ => mem α))
     ((stabilizer_fixed_closed_subcone _).1.coneSum fun α hα => (basic α).2.mono fun _ _ e => ?_) (basic a).2 hx hy
   exact congrFun e ⟨α, (Finset.mem_erase.1 hα).1⟩
 
-theorem model_integral_le_pow (hp : 3 ≤ p) {ϱ : ℝ≥0} (h0 : ϱ ≠ 0) (hGammaLe10 : ∀ i μ, β i μ ≤ ϱ) {x : LevelFunction W (n + 1)} (hx : Eqv x)
-    (controlled_approx_of_same_point : ∀ L, Uniform2 L → ControlledApprox (prefixPartitionSum W (n + 1) L) (x L) (weightedDigitConeSum D (n + 1) β L))
+theorem projectedShift_norm_sq_add_dist_sq_le (hp : 3 ≤ p) {ϱ : ℝ≥0} (h0 : ϱ ≠ 0) (hBetaLe : ∀ i μ, β i μ ≤ ϱ) {x : LevelFunction W (n + 1)} (hx : Eqv x)
+    (hControlledApprox : ∀ L, Uniform2 L → ControlledApprox (prefixPartitionSum W (n + 1) L) (x L) (weightedDigitConeSum D (n + 1) β L))
     {E : ℕ → SampleDomain → ZMod (p ^ (n + 1))} (hE : NondegenerateSequence E) :
-    norm2 (meet2 W c x (E 0)) ^ 2 +
-      asymptoticDist (prefixPartitionSum W (n + 1) (E 0)) (meet2 W c x (E 0)) (weightedDigitConeSum D (n + 1) ((fun _ _ => c) ⊓ β) (E 0)) ^ 2 ≤
+    norm2 (projectedShift W c x (E 0)) ^ 2 +
+      asymptoticDist (prefixPartitionSum W (n + 1) (E 0)) (projectedShift W c x (E 0)) (weightedDigitConeSum D (n + 1) ((fun _ _ => c) ⊓ β) (E 0)) ^ 2 ≤
         norm2 (weightedDigitConeSum D (n + 1) ((fun _ _ => c) ⊓ β) (E 0)) ^ 2 := by
   have hPairZeroOne := hE.pair2 (a := 0) (b := 1) (by simp)
   have lim := hE.tendsto_barycenter_stabilizerProj (weightedDigitPair_equivariant D c hβ)
-  rw [stabilizerProj_weightedDigitPair D c hβ h0 hGammaLe10 hPairZeroOne] at lim
+  rw [stabilizerProj_weightedDigitPair D c hβ h0 hBetaLe hPairZeroOne] at lim
   refine norm_sq_add_asymptoticDist_sq_le (hE.tendsto_barycenter_shiftedPair hx c) lim fun N => ?_
   have hN : Uniform2 fun ω (α : Fin (N + 2)) => E α ω := hE _ Fin.valEmbedding
-  obtain ⟨Z, -, hDataZ⟩ := exists_nondegenerate_indep Unit hN.1
-  obtain ⟨B, hB, -⟩ := hN.exists_representative_of_blocks hDataZ.symm
-  obtain ⟨targetFiltration, of_equiv2, -, -, -, eval_pairing_cancels⟩ := exists_digitSum_opposite (W := W) (E := fun α : Fin (N + 2) => E α) hN hB
-  refine ⟨_, targetFiltration, of_equiv2, fun i hi => ⟨?_, ?_⟩, (asymptoticDist_family_eq_component D hN 0 ((projected_shift_equivariant hx c).perm_apply_eq_of_fixes_torsion (nondegenerate_fst_of_pair hPairZeroOne))
-    ((weighted_digit_sum_symmetric fun i => (isAdmissibleWeight.const c).min (hβ i).1).eqv.perm_apply_eq_of_fixes_torsion (nondegenerate_fst_of_pair hPairZeroOne))).ge⟩
-  · exact cancelsOnSteps_weightedDigitPair D c hβ of_equiv2 (hE.pair2 (by simp)) fun m hm y hy => eval_pairing_cancels m hm y
+  obtain ⟨Z, -, hIndepZ⟩ := exists_uniform_indep Unit hN.1
+  obtain ⟨B, hB, -⟩ := hN.exists_representative_of_blocks hIndepZ.symm
+  obtain ⟨targetFiltration, hOpp, -, -, -, hDigitCancels⟩ := exists_digitSum_opposite (W := W) (E := fun α : Fin (N + 2) => E α) hN hB
+  refine ⟨_, targetFiltration, hOpp, fun i hi => ⟨?_, ?_⟩, (asymptoticDist_family_eq_component D hN 0 ((projected_shift_equivariant hx c).invariant_of_uniform (nondegenerate_fst_of_pair hPairZeroOne))
+    ((weighted_digit_sum_symmetric fun i => (isAdmissibleWeight.const c).min (hβ i).1).eqv.invariant_of_uniform (nondegenerate_fst_of_pair hPairZeroOne))).ge⟩
+  · exact cancelsOnSteps_weightedDigitPair D c hβ hOpp (hE.pair2 (by simp)) fun m hm y hy => hDigitCancels m hm y
       (hy.mono fun _ _ e => Prod.ext (congrFun e 0) (congrFun e ⟨i + 1, by omega⟩))
   · have h := hE.pair2 (a := 0) (b := i + 1) (by simp)
     let ι : Fin 2 ↪ Fin (N + 2) := ⟨![0, ⟨i + 1, by omega⟩], by
@@ -180,7 +180,7 @@ theorem model_integral_le_pow (hp : 3 ≤ p) {ϱ : ℝ≥0} (h0 : ϱ ≠ 0) (hGa
       rw [hz g _ _ h, show rename2 g (E 0) = E 0 from congrArg (fun f ω => f ω 0) e,
         show rename2 g (E (i + 1)) = E (i + 1) from congrArg (fun f ω => f ω 1) e]
     refine (controlledApprox_subfamily_iff (E := fun α : Fin (N + 2) => E α) hN ι (fix _ (shiftedPair_equivariant hx c)) (fix _ (weightedDigitPair_equivariant D c hβ))).2 ?_
-    convert controlledApprox_shiftedPair D c hβ hp hx controlled_approx_of_same_point h using 2
+    convert controlledApprox_shiftedPair D c hβ hp hx hControlledApprox h using 2
     funext b
     fin_cases b <;> rfl
 

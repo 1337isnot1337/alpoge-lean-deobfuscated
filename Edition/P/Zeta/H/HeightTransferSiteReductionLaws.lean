@@ -74,14 +74,14 @@ theorem is_opposite_reduce_disjoint_box_sums {κ : Type} (s : Finset κ) (g : fi
   have hnd : s.toList.Nodup := Finset.nodup_toList s
   have hdis : ∀ i ∈ s.toList, ∀ j ∈ s.toList, i ≠ j → Disjoint (I i) (I j) := fun i hi j hj hij =>
     hI i (Finset.mem_toList.mp hi) j (Finset.mem_toList.mp hj) hij
-  have hFinsetImageProperty : ∀ J : Finset CoordSlot, (PartitionPath.F (agreeOn J)).IsAdapted2 := fun J => by
+  have hFinsetImageProperty : ∀ J : Finset CoordSlot, (PartitionPath.F (agreeOn J)).IsFinitelyAdapted := fun J => by
     have := partitionPath_isAdapted (Locality.loc_restrict J)
     rwa [ker_restrict] at this
-  have hT : ∀ i ∈ s.toList, (ZeroEstimates.Field.Quantitative2.LowerBound.PathOps.PathOps2.scalePathOrZero (t i) (PartitionPath.F (agreeOn (I i)))).IsAdapted2 ∧
-      (ZeroEstimates.Field.Quantitative2.LowerBound.PathOps.PathOps2.scalePathOrZero (t i) (PartitionPath.F (agreeOn (I i)))).Adapted2 (I i) := fun i _ =>
+  have hT : ∀ i ∈ s.toList, (ZeroEstimates.Field.Quantitative2.LowerBound.PathOps.PathOps2.scalePathOrZero (t i) (PartitionPath.F (agreeOn (I i)))).IsFinitelyAdapted ∧
+      (ZeroEstimates.Field.Quantitative2.LowerBound.PathOps.PathOps2.scalePathOrZero (t i) (PartitionPath.F (agreeOn (I i)))).AdaptedTo (I i) := fun i _ =>
     ZeroEstimates.Field.Quantitative2.LowerBound.PathOps.PathOps2.scale_path_or_zero_adapted (t i) (hFinsetImageProperty (I i)) (PartitionPath.supported_F le_rfl)
-  have hN : ∀ i ∈ s.toList, (ZeroEstimates.Field.Quantitative2.LowerBound.PathOps.PathOps2.scalePathOrZero (t i) (PartitionPath.negStep ⊤ (I i))).IsAdapted2 ∧
-      (ZeroEstimates.Field.Quantitative2.LowerBound.PathOps.PathOps2.scalePathOrZero (t i) (PartitionPath.negStep ⊤ (I i))).Adapted2 (I i) := fun i _ =>
+  have hN : ∀ i ∈ s.toList, (ZeroEstimates.Field.Quantitative2.LowerBound.PathOps.PathOps2.scalePathOrZero (t i) (PartitionPath.negStep ⊤ (I i))).IsFinitelyAdapted ∧
+      (ZeroEstimates.Field.Quantitative2.LowerBound.PathOps.PathOps2.scalePathOrZero (t i) (PartitionPath.negStep ⊤ (I i))).AdaptedTo (I i) := fun i _ =>
     ZeroEstimates.Field.Quantitative2.LowerBound.PathOps.PathOps2.scale_path_or_zero_adapted (t i) (negStep_top_adapted (I i)) (PartitionPath.supported_negative_step le_top)
   have hListTopEstimate := ZeroEstimates.Field.Quantitative2.LowerBound.PathOps.PathOps2.adapted_list_sum_and_model_eq h.W I s.toList _ hnd hdis hT
   have hListNegEstimate := ZeroEstimates.Field.Quantitative2.LowerBound.PathOps.PathOps2.adapted_list_sum_and_model_eq h.W I s.toList _ hnd hdis hN

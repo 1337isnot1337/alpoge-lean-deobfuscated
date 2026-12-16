@@ -1,6 +1,6 @@
 /- Reading edition
-Combines compactness and valuation gap estimates to bound the weighted logarithmic sum of
-prime powers in congruences between integral tensors.
+For 0 < κ < 1, congruences to zero or to tensors of value lower by ≥ η give (1−κ)∑ bℓ
+log ℓ ≤ h + log R under spread and size bounds if κη > halfSupportIntegral y · log 4.
 -/
 
 module
@@ -44,8 +44,8 @@ private theorem scaled_error_absorption {M B φ D n₁ ν C σ γ a κ : ℝ} (h
   rw [mul_right_comm (1 - κ), ← hγ]
   linarith
 
-private theorem not_le_max_of_value_gap {A f importedHeightGapProof ε e e' : ℝ} (hA : 0 < A) (hε : 0 < ε) (hGap2 : 8 * ε ≤ importedHeightGapProof) (hf : importedHeightGapProof ≤ f)
-    (he : e ≤ ε * A) (hOneLeE4 : e' ≤ ε * A) : ¬A * (f - 2 * ε) - e ≤ max (A * (f - importedHeightGapProof + ε) + e') 0 := by
+private theorem not_le_max_of_value_gap {A f gap ε e e' : ℝ} (hA : 0 < A) (hε : 0 < ε) (hGap2 : 8 * ε ≤ gap) (hf : gap ≤ f)
+    (he : e ≤ ε * A) (hePrime : e' ≤ ε * A) : ¬A * (f - 2 * ε) - e ≤ max (A * (f - gap + ε) + e') 0 := by
   have h1 := mul_le_mul_of_nonneg_left hGap2 hA.le
   have h2 := mul_le_mul_of_nonneg_left hf hA.le
   have h3 := mul_pos hA hε
@@ -63,15 +63,15 @@ theorem prime_power_log_sum_le_height (C : MinimalFlatLiouvilleData) [Nonempty V
     (1 - κ) * ∑ ℓ ∈ S, b ℓ * Real.log ℓ ≤ h + Real.log R := by
   have hσ : 0 ≤ ∑ ℓ ∈ S, b ℓ * Real.log ℓ :=
     sum_nonneg fun ℓ _ => mul_nonneg (b ℓ).cast_nonneg (Real.log_natCast_nonneg ℓ)
-  by_cases imported_bound_spec : ∀ ℓ ∈ S, U ℓ = 0
-  · have := SigmaTensorApproximation.sum_log_prime_valuation_le_height hT h0 hh hS fun ℓ hℓ x => by simpa [imported_bound_spec ℓ hℓ] using (hU ℓ hℓ).2.1 x
+  by_cases hAllZero : ∀ ℓ ∈ S, U ℓ = 0
+  · have := SigmaTensorApproximation.sum_log_prime_valuation_le_height hT h0 hh hS fun ℓ hℓ x => by simpa [hAllZero ℓ hℓ] using (hU ℓ hℓ).2.1 x
     linarith [mul_nonneg hκ.1.le hσ, Real.log_natCast_nonneg R]
   by_contra hcon
   have hg : 0 ≤ Flat.halfSupportIntegral y * Real.log 4 := mul_nonneg (halfSupport_nonneg y) (Real.log_nonneg (by norm_num))
   have hEtaPos : 0 < η := (mul_pos_iff_of_pos_left hκ.1).1 (hg.trans_lt hη)
   have hf : κ * η - Flat.halfSupportIntegral y * Real.log 4 ≤ C.F.val (mkLabeled T y) := by
-    obtain ⟨ℓ, hℓ, hFailure⟩ := by simpa only [not_forall] using imported_bound_spec
-    linarith [(hU ℓ hℓ).2.2 hFailure, C.F.nonneg2 (mkLabeled (U ℓ) y), mul_le_of_le_one_left hEtaPos.le hκ.2.le]
+    obtain ⟨ℓ, hℓ, hUNeZero⟩ := by simpa only [not_forall] using hAllZero
+    linarith [(hU ℓ hℓ).2.2 hUNeZero, C.F.nonneg2 (mkLabeled (U ℓ) y), mul_le_of_le_one_left hEtaPos.le hκ.2.le]
   obtain ⟨ε, hε, hEpsilonLe, hGap2⟩ : ∃ ε > 0, ε ≤ spreadMargin ∧ 8 * ε ≤ κ * η - Flat.halfSupportIntegral y * Real.log 4 :=
     ⟨min spreadMargin ((κ * η - Flat.halfSupportIntegral y * Real.log 4) / 8), lt_min hMarginPos (by linarith), min_le_left _ _,
       by linarith [min_le_right spreadMargin ((κ * η - Flat.halfSupportIntegral y * Real.log 4) / 8)]⟩
@@ -98,18 +98,18 @@ theorem prime_power_log_sum_le_height (C : MinimalFlatLiouvilleData) [Nonempty V
   have hφ1 : (1 : ℝ) ≤ Fintype.card (GridBoundary V m) := by exact_mod_cast Fintype.card_pos
   set t : ℝ := ((m + 1) * (1 + ∑ u, ‖y u‖))⁻¹ with ht
   have htPos : 0 < t := by positivity
-  obtain ⟨H, happ⟩ := SigmaTensorApproximation.exists_modularTensorApprox (C.of_le_const_level _ C.mem) hT h0 y hh hR hS hU hEtaPos.le ⟨hκ.1.le, hκ.2.le⟩
+  obtain ⟨H, happ⟩ := SigmaTensorApproximation.exists_modularTensorApprox (C.posHomogeneous _ C.mem) hT h0 y hh hR hS hU hEtaPos.le ⟨hκ.1.le, hκ.2.le⟩
     (fun i => (ha i).1) htPos.le hNuEstimate (scaled_error_absorption (C := C₀) hM hMLeB hφ (by positivity) (by positivity) hOneLeNu hσ
       (add_sub_cancel _ _) (hm.trans (mul_le_mul_of_nonneg_left (by linarith) hγ.le)))
   have key := hC _ _ (t * ν * (m + 1) ^ Fintype.card V * (C.F.val (mkLabeled T y) - 2 * ε)) _ _ S
     (Integral.sigmaTensor fun i => by obtain ⟨u, θ, hθ, he⟩ := (ha i).1; exact he ▸ grid_pow_transform_integral hT hθ)
-    ((IntRestricts.le_sigma_component a i₀).upper_companion.ne_zero_of_ne_zero (ha i₀).2) (normalized_label_norm_le_one y m)
-    (one_le_mul_of_one_le_of_one_le hφ1 (one_le_mul_of_one_le_of_one_le hOneLeNu hn₁)) (SigmaTensorApproximation.val_sigmaTensor_eq a hr _) hS
+    ((IntRestricts.le_sigma_component a i₀).toRatRestricts.ne_zero_of_ne_zero (ha i₀).2) (normalized_label_norm_le_one y m)
+    (one_le_mul_of_one_le_of_one_le hφ1 (one_le_mul_of_one_le_of_one_le hOneLeNu hn₁)) (SigmaTensorApproximation.supportLogLe_sigmaTensor a hr _) hS
     (fun G hG hGBound => by
       obtain ⟨i, hi⟩ := hCoverAt G ⟨hG, hGBound⟩
-      refine le_trans ?_ (C.of_le_const_level G hG (mkLabeled (sigmaTensor a) (SigmaTensorApproximation.stackedPositions y m)) t htPos.le).ge
+      refine le_trans ?_ (C.posHomogeneous G hG (mkLabeled (sigmaTensor a) (SigmaTensorApproximation.stackedPositions y m)) t htPos.le).ge
       rw [mul_assoc, mul_assoc, ← mul_assoc (ν : ℝ)]
-      exact mul_le_mul_of_nonneg_left (hi.trans (G.val_le_pi a _ i)) htPos.le) happ
+      exact mul_le_mul_of_nonneg_left (hi.trans (G.val_le_sigmaTensor a _ i)) htPos.le) happ
   refine not_le_max_of_value_gap (A := t * ν * (m + 1) ^ Fintype.card V) (by positivity) hε hGap2 hf ?_
     (e' := t * (Flat.halfSupportIntegral (SigmaTensorApproximation.stackedPositions y m) * Real.log (Fintype.card (Fin r)))) ?_ (key.trans_eq (by congr 1; ring))
   · rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity), ht]

@@ -1,7 +1,7 @@
 /- Reading edition
-Shows the scale functional of a flat valuation equals the width of the point range, and
-proves monotonicity, insertion, width-excess and Lipschitz-type displacement bounds for a
-position-dependent functional.
+Proves F.g y = halfSupportIntegral2 (range y) and range monotonicity of ψ.I b.
+For G > 0 and ψ extending F on R, insertion induction gives the bounded-K excess
+bound (for nonempty A') and ψ.I b pos ≤ ψ.I b pos' + |A|δ when dist ≤ δ.
 -/
 
 module
@@ -16,10 +16,10 @@ namespace AuxiliaryTheory.PlanarValuation.TensorPowers
 variable {B A A' : Type} [Fintype B] [DecidableEq B] [Fintype A] [DecidableEq A] [Fintype A'] [DecidableEq A']
   {R : Set EuclideanPlane} {G : ℝ} {F : Flat} {ψ : GradedValuation R B G}
 
-theorem g_eq_width_range (F : Flat) (y : A → EuclideanPlane) : F.g y = halfSupportIntegral2 (Set.range y) := by
+theorem g_eq_halfPerimeter_range (F : Flat) (y : A → EuclideanPlane) : F.g y = halfSupportIntegral2 (Set.range y) := by
   rw [← halfSupport_eq_halfPerimeter]
   rcases isEmpty_or_nonempty A with hA | hA
-  · rw [TensorValuation.g, F.preservesRelation2 _ _ fun u => hA.elim u, zero_div, Subsingleton.elim y fun _ => 0, halfSupport_const]
+  · rw [TensorValuation.g, F.constLabel_zero _ _ fun u => hA.elim u, zero_div, Subsingleton.elim y fun _ => 0, halfSupport_const]
   · exact F.g_eq_half_support_integral y
 
 theorem I_mono_range (ψ : GradedValuation R B G) (b : B) {pos : A → R} {pos' : A' → R} (h : Set.range pos ⊆ Set.range pos') :
@@ -40,7 +40,7 @@ private theorem I_insert_le [Nonempty A] (b : B) (pos : A → R) (q : R) {pos' :
   have hr : Set.range (fun o : Option A => o.elim q pos) = insert q (Set.range pos) := by
     ext p
     simp [Option.exists, eq_comm]
-  rw [TensorValuation.comap_g, TensorValuation.comap_g, g_eq_width_range, g_eq_width_range, Set.range_comp, Set.range_comp, hr] at ht
+  rw [TensorValuation.comap_g, TensorValuation.comap_g, g_eq_halfPerimeter_range, g_eq_halfPerimeter_range, Set.range_comp, Set.range_comp, hr] at ht
   exact (I_mono_range ψ b (hp.trans hr.ge)).trans ht
 
 private theorem I_le_add_of_subset_union [Nonempty A'] (b : B) (pos' : A' → R) (Z : Finset R) :
@@ -63,7 +63,7 @@ private theorem I_le_add_of_subset_union [Nonempty A'] (b : B) (pos' : A' → R)
     rw [hr] at h1
     linarith
 
-theorem I_le_width_add_excess [Nonempty A'] (b : B) {K : Set EuclideanPlane} (hK : Bornology.IsBounded K) (pos : A → R)
+theorem I_le_halfPerimeter_add_excess [Nonempty A'] (b : B) {K : Set EuclideanPlane} (hK : Bornology.IsBounded K) (pos : A → R)
     (hp : ∀ a, (pos a : EuclideanPlane) ∈ K) (pos' : A' → R) (hp' : ∀ a, (pos' a : EuclideanPlane) ∈ K) :
     ψ.I b pos ≤ halfSupportIntegral2 K + (ψ.I b pos' - halfSupportIntegral2 (Set.range (Subtype.val ∘ pos'))) := by
   classical

@@ -8,36 +8,36 @@ import P.Arithmetic.A.ArithmeticConstraintAndVanishingData
 namespace ArithBounds.PrimeDefectBounds
 open ArithmeticCore
 
-theorem le_sub_inv_mul_of_margin {a τ t e R J : ℝ} (hIndexJ : 0 ≤ J) (ha : a ≤ τ * J)
+theorem le_sub_inv_mul_of_margin {a τ t e R J : ℝ} (hZeroLeJ : 0 ≤ J) (ha : a ≤ τ * J)
     (ht : τ + e ≤ t) (he : 1 / R ≤ e) :
     a ≤ (t - 1 / R) * J :=
-  ha.trans (mul_le_mul_of_nonneg_right (by linarith) hIndexJ)
+  ha.trans (mul_le_mul_of_nonneg_right (by linarith) hZeroLeJ)
 
-theorem le_sub_inv_mul_of_quarter {a t R J : ℝ} (ht : t = 1) (hIndexJ : 0 ≤ J) (ha : a ≤ J / 4)
+theorem le_sub_inv_mul_of_quarter {a t R J : ℝ} (ht : t = 1) (hZeroLeJ : 0 ≤ J) (ha : a ≤ J / 4)
     (hR : 24 ≤ R) :
     a ≤ (t - 1 / R) * J := by
   subst ht
   have h1 : 1 / R ≤ 3 / 4 := by rw [div_le_iff₀ (by linarith)]; linarith
-  nlinarith [mul_le_mul_of_nonneg_right h1 hIndexJ]
+  nlinarith [mul_le_mul_of_nonneg_right h1 hZeroLeJ]
 
-theorem twice_le_sub_inv_mul_of_quarter {a t R J : ℝ} (ht : t = 1) (hIndexJ : 0 ≤ J)
+theorem twice_le_sub_inv_mul_of_quarter {a t R J : ℝ} (ht : t = 1) (hZeroLeJ : 0 ≤ J)
     (ha : a ≤ J / 4) (hR : 24 ≤ R) :
     2 * a ≤ (t - 1 / R) * J := by
   subst ht
   have h1 : 1 / R ≤ 1 / 2 := by rw [div_le_iff₀ (by linarith)]; linarith
-  nlinarith [mul_le_mul_of_nonneg_right h1 hIndexJ]
+  nlinarith [mul_le_mul_of_nonneg_right h1 hZeroLeJ]
 
-theorem mul_logHeight_zero_le {Q J : ℝ} (hIndexJ : 0 ≤ J) : Q * ArithmeticCore.integerLogHeight 0 ≤ J := by
+theorem mul_logHeight_zero_le {Q J : ℝ} (hZeroLeJ : 0 ≤ J) : Q * ArithmeticCore.integerLogHeight 0 ≤ J := by
   rwa [show ArithmeticCore.integerLogHeight 0 = 0 by simp [ArithmeticCore.integerLogHeight], mul_zero]
 
 theorem scaled_le_of_error_budget {a L Q R J e : ℝ} (hQ : 0 ≤ Q) (ha : a ≤ L) (hL : L + 2 ≤ e * R)
-    (he : e ≤ 1 / 12) (hR : 0 < R) (hIndexJ : (Q + 1) * R ≤ J) : Q * a ≤ J := by
+    (he : e ≤ 1 / 12) (hR : 0 < R) (hProdLeJ : (Q + 1) * R ≤ J) : Q * a ≤ J := by
   have h1 : L ≤ R := by nlinarith
   nlinarith [mul_le_mul_of_nonneg_left (ha.trans h1) hQ]
 
 theorem scaled_le_of_div_add_error {a L Q Q' R J e : ℝ} (hQ : 0 ≤ Q) (ha : a ≤ J / Q' + L)
     (hQ' : (Q + 1) * R ≤ Q') (hR : 24 ≤ R) (hL : L + 2 ≤ e * R) (he : e ≤ 1 / 12)
-    (hIndexJ : (Q + 1) * R ≤ J) : Q * a ≤ J := by
+    (hProdLeJ : (Q + 1) * R ≤ J) : Q * a ≤ J := by
   have hRPos : 0 < R := by linarith
   have hJNonneg : 0 ≤ J := by nlinarith
   have hQPrimePos : 0 < Q' := by nlinarith

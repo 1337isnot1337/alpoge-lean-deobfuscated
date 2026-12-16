@@ -55,7 +55,7 @@ theorem zilber_pink_of_orthogonal_to_both (h2 : GramDeterminantBounds) (d : Thet
 theorem leading_block_matrix_bound (g : ℕ) (c : ℝ) (hc : 0 < c) : ExponentVector ((Condition g).conj2 (Lower c)) 6 Lower (rowSchedule fun h : FirstAuxIndex => h g c hc) :=
   of_explicit_tower_bound 4 (translation_rules_hold g c hc) fun R b s => let ⟨x, η, l, h⟩ := explicit_bounds_bundle.2.2.2.2.1 g c hc R b s.1 ((le_abs_self _).trans s.2)
     ⟨x, (abs_of_pos (inv_pos.2 h.1)).trans_le l, η, h⟩
-theorem grading_rep (hDistLe6 : WeightedTensor.ThetaBaseExistence) (gatherAt : WeightedTensor.AdaptedPolynomialBasis) (g : ℕ) : WeightedTensor.FrobeniusData (affineLineGrading 2) (Condition g) fun M => ∃ 𝒯, Siegel2.GradingRep g M 𝒯 := by
+theorem grading_rep (hDistLe6 : WeightedTensor.ThetaBaseExistence) (gatherAt : WeightedTensor.AdaptedPolynomialBasis) (g : ℕ) : WeightedTensor.BoundedEventuallyOnPositiveMultiples (affineLineGrading 2) (Condition g) fun M => ∃ 𝒯, Siegel2.GradingRep g M 𝒯 := by
   obtain ⟨c, hc, mv⟩ := gatherAt g
   obtain ⟨c', η, h1, h2, h3, h4⟩ := leading_block_matrix_bound g c hc
   obtain ⟨M₀, m0, l⟩ := hDistLe6 g c' h1

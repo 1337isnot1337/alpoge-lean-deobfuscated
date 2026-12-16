@@ -192,7 +192,7 @@ public theorem multiplication_periodic_points_holds : MultiplicationPeriodicPoin
     genericPoint_fixed_of_fiber_injective hPG hFinDim _ fun x y hxy e => 𝒩.generic2.isEmbedding.injective
       (eq_of_specializes_of_quasiFinite f (hxy.map 𝒩.generic2.continuous) (by rw [sigma_complex_coordinates, sigma_complex_coordinates, e]))
   haveI := 𝒩.smooth
-  haveI := 𝒩.algInst2
+  haveI := 𝒩.homQuasiCompact
   obtain ⟨hNoeth, hFinDim2⟩ := noetherian_finiteDim_of_finiteType hD 𝒩.hom
   haveI := hNoeth
   obtain ⟨z, m, hzs, hm, hzf, hmax⟩ := exists_periodic_point_in_fiber hPG 𝒩.hom f hf hFinDim2

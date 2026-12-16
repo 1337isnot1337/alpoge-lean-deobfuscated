@@ -52,8 +52,8 @@ private theorem genericFiber_const_eq_smul {k : ℕ} {ν : Fin k → ℤ} (hν :
     ext i j
     fin_cases i <;> fin_cases j <;> simp [D, gradedDataOfIntegralMatrices, chartMatrix, LocalModels.chartMatrix, N, ]
   have hNormLe : norm2 (D.supportFiltration.eval2 p) ≤ k * norm2 L := by
-    have h1 := (EffectiveMixedShimuraModelForm.dist_and_norm_gluedFiber_le hM hN (z := D.z) (z' := D.z) (fun _ => ⟨R, hL⟩) (fun _ => ⟨R, hL⟩) hp).2
-    rw [EffectiveMixedShimuraModelForm.gluedFiber_eq_genericFiber_of_eq hM D hg hp] at h1
+    have h1 := (GrowthScaleModels.dist_and_norm_gluedFiber_le hM hN (z := D.z) (z' := D.z) (fun _ => ⟨R, hL⟩) (fun _ => ⟨R, hL⟩) hp).2
+    rw [GrowthScaleModels.gluedFiber_eq_genericFiber_of_eq hM D hg hp] at h1
     have hz : ∀ v, D.z v = L := fun _ => rfl
     simpa [hz, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] using h1
   have hpos : ∑ v, pairing2 (D.z v) L ≤ pairing2 (D.supportFiltration.eval2 p) L := LocalModels.scaled_adjoint_product_nonneg D p hp L

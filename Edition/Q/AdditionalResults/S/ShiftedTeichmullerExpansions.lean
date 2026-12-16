@@ -1,7 +1,7 @@
 /- Reading edition
-Expands Witt vectors as sums of Verschiebung-shifted Teichmüller elements, multiplies them
-in characteristic p, and shows the shifted filtration is stable under ring operations and
-that a^(p^m) truncates to one.
+Expand truncated Witt vectors in shifted Teichmüller lifts. In characteristic p, a₀ = 1
+implies a^(p^m) truncates to 1 at length m + 1. For monotone filtrations, shifted bounds
+add under products and persist under Witt matrices when base scalars lie in level 0.
 -/
 
 module

@@ -89,7 +89,7 @@ theorem tendsto_map2 (t : Matrix κ ι R) (h : Tendsto A l (𝓝 S)) : Tendsto (
   ((continuous_map2 t).tendsto S).comp h
 theorem tendsto_comap2 (t : Matrix κ ι R) (h : Tendsto B l (𝓝 T)) :
     Tendsto (fun x => (B x).comap2 t) l (𝓝 (T.comap2 t)) := ((continuous_comap t).tendsto T).comp h
-theorem tendsto_val_inf_apply (h : Tendsto A l (𝓝 S)) (h' : Tendsto A' l (𝓝 S')) :
+theorem tendsto_inf (h : Tendsto A l (𝓝 S)) (h' : Tendsto A' l (𝓝 S')) :
     Tendsto (fun x => A x ⊓ A' x) l (𝓝 (S ⊓ S')) := by
   simpa only [Function.comp_def] using (continuous_inf.tendsto (S, S')).comp (h.prodMk_nhds h')
 theorem tendsto_block_sum (h : Tendsto A l (𝓝 S)) (h' : Tendsto B l (𝓝 T)) :

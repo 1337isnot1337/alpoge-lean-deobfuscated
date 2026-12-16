@@ -15,7 +15,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 theorem exists_odd_nat_near (x : ℝ) : ∃ q : ℕ, Odd q ∧ (0 < x → 3 ≤ q ∧ x ≤ q ∧ (q : ℝ) ≤ x + 3) := by
@@ -122,4 +122,4 @@ theorem controlledApprox_form_reduction (hDataZ : R.JointBoxLaw Z z) (hz : ∀�
   IntegralChangeOfBasis.controlled_approx_of_same_point (reduction_rep_of_representative (S.rep_spec2 _)) (S.combination_integralChange (fun _ => hDataZ.exists_boxLaw_forms hz v) (hE.forms2 v) _)
 end FinitePlace2
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

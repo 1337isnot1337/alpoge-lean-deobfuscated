@@ -11,7 +11,7 @@ import P.AdditionalResults.B.BoundedAlgebraicRelationElimination
 import P.AdditionalResults.B.BoundedValuationRelations
 import P.AdditionalResults.T.ThreeModuleDependencyBundle
 set_option autoImplicit false
-open MvPolynomial IntermediateField BoundContext E291425 BoundConditions EffectiveAlgebra.Vojta
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground BoundConditions EffectiveAlgebra.Vojta
 open Fintype (card)
 noncomputable section
 namespace ImportedFramework.K

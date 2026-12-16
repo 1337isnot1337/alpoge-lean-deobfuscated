@@ -34,14 +34,14 @@ theorem exists_local_factorization {𝕜 J : Type} [CommMonoid 𝕜] [Fintype J]
             A := fun z x x' => ∏ j with q' j = z, A j x x'
             loc := fun z x₁ x₂ x₁' x₂' h h' => prod_congr rfl fun j hj => ?_ }, fun x x' => ?_⟩
   · have hj' : q' j = z := (mem_filter.1 hj).2
-    exact loc j _ _ _ _ (fun v hWitness => h v (hj' ▸ Subtype.ext hWitness)) fun v hWitness => h' v (hj' ▸ Subtype.ext hWitness)
+    exact loc j _ _ _ _ (fun v hPosEq => h v (hj' ▸ Subtype.ext hPosEq)) fun v hPosEq => h' v (hj' ▸ Subtype.ext hPosEq)
   · exact prod_fiberwise univ q' _
 
 theorem forwardStep_of_local_factors {J : Type} [Fintype J] (q : J → EuclideanPlane) (A : J → (∀ v, a.X v) → (∀ v, b.X v) → ℚ)
     (loc : ∀ j x₁ x₂ x₁' x₂', (∀ v, a.y v = q j → x₁ v = x₂ v) → (∀ v, b.y v = q j → x₁' v = x₂' v) →
       A j x₁ x₁' = A j x₂ x₂')
     (hT : ∀ x, a.T x = ∑ x', (∏ j, A j x x') * b.T x')
-    (hw : ∀ x x', b.T x' ≠ 0 → ∏ j, A j x x' ≠ 0 → a.UpperStack x ≤ b.UpperStack x') : a.ForwardStep b := by
+    (hw : ∀ x x', b.T x' ≠ 0 → ∏ j, A j x x' ≠ 0 → a.totalWeight x ≤ b.totalWeight x') : a.ForwardStep b := by
   obtain ⟨S, hS⟩ := exists_local_factorization a b q A loc
   refine ⟨S, fun x => by simp only [hS, hT x], fun x x' h h' => hw x x' h ?_⟩
   rw [← hS]
@@ -51,11 +51,11 @@ def Loc (a b : WeightedTensor) (r : (∀ v, a.X v) → ∀ v, b.X v) : Prop :=
   ∀ v' x₁ x₂, (∀ v, a.y v = b.y v' → x₁ v = x₂ v) → r x₁ v' = r x₂ v'
 
 theorem comparison_of_local_map (r : (∀ v, a.X v) → ∀ v, b.X v) (hr : Loc a b r) (hT : ∀ x, a.T x = b.T (r x))
-    (hw : ∀ x, a.T x ≠ 0 → a.UpperStack x ≤ b.UpperStack (r x)) : a.Reaches b := by
+    (hw : ∀ x, a.T x ≠ 0 → a.totalWeight x ≤ b.totalWeight (r x)) : a.Reaches b := by
   classical
   have key : ∀ x x', (∏ v, if x' v = r x v then (1 : ℚ) else 0) = if x' = r x then 1 else 0 := fun x x' => by
     rw [prod_ite_zero]; simp [funext_iff]
-  refine WeightedTensor.ForwardStep.commutant_bound_of_pow_sub (forwardStep_of_local_factors b.y (fun v x x' =>
+  refine WeightedTensor.ForwardStep.reaches (forwardStep_of_local_factors b.y (fun v x x' =>
       if x' v = r x v then 1 else 0) ?_ ?_ ?_)
   · intro v x₁ x₂ x₁' x₂' h h'
     rw [hr v x₁ x₂ h, h' v rfl]
@@ -67,12 +67,12 @@ theorem comparison_of_local_map (r : (∀ v, a.X v) → ∀ v, b.X v) (hr : Loc 
 
 theorem degenerates_of_partial_inverse (m : (∀ v, b.X v) → ∀ v, a.X v) (hm : Loc b a m)
     (inj : ∀ x₁ x₂, b.T x₁ ≠ 0 → b.T x₂ ≠ 0 → m x₁ = m x₂ → x₁ = x₂) (hT : ∀ x, b.T x ≠ 0 → a.T (m x) = b.T x)
-    (jet_block_map_eq_top : ∀ x, a.T x ≠ 0 → ∃ x', b.T x' ≠ 0 ∧ m x' = x) (hw : ∀ x, b.T x ≠ 0 → a.UpperStack (m x) ≤ b.UpperStack x) :
+    (hSurj : ∀ x, a.T x ≠ 0 → ∃ x', b.T x' ≠ 0 ∧ m x' = x) (hw : ∀ x, b.T x ≠ 0 → a.totalWeight (m x) ≤ b.totalWeight x) :
     a.Reaches b := by
   classical
   have key : ∀ x x', (∏ v, if x v = m x' v then (1 : ℚ) else 0) = if x = m x' then 1 else 0 := fun x x' => by
     rw [prod_ite_zero]; simp [funext_iff]
-  refine WeightedTensor.ForwardStep.commutant_bound_of_pow_sub (forwardStep_of_local_factors a.y (fun v x x' =>
+  refine WeightedTensor.ForwardStep.reaches (forwardStep_of_local_factors a.y (fun v x x' =>
       if x v = m x' v then 1 else 0) ?_ ?_ ?_)
   · intro v x₁ x₂ x₁' x₂' h h'
     rw [hm v x₁' x₂' h', h v rfl]
@@ -81,12 +81,12 @@ theorem degenerates_of_partial_inverse (m : (∀ v, b.X v) → ∀ v, a.X v) (hm
     by_cases hx : ∃ x', b.T x' ≠ 0 ∧ m x' = x
     · obtain ⟨x', hx', rfl⟩ := hx
       rw [sum_eq_single x', ite_eq_left rfl, one_mul, hT x' hx']
-      · intro x'' _ hNonzero
+      · intro x'' _ hNe
         by_cases h0 : b.T x'' = 0
         · rw [h0, mul_zero]
-        · rw [ite_eq_right fun e => hNonzero (inj _ _ h0 hx' e.symm), zero_mul]
+        · rw [ite_eq_right fun e => hNe (inj _ _ h0 hx' e.symm), zero_mul]
       · simp
-    · rw [not_not.1 fun h => hx (jet_block_map_eq_top x h)]
+    · rw [not_not.1 fun h => hx (hSurj x h)]
       refine (sum_eq_zero fun x' _ => ?_).symm
       by_cases h0 : b.T x' = 0
       · rw [h0, mul_zero]
@@ -96,15 +96,15 @@ theorem degenerates_of_partial_inverse (m : (∀ v, b.X v) → ∀ v, a.X v) (hm
     exact hw x' h
 
 theorem degenerates_both_of_injective (r : (∀ v, a.X v) → ∀ v, b.X v) (hr : Loc a b r) (inj : Function.Injective r)
-    (hT : ∀ x, a.T x = b.T (r x)) (jet_block_map_eq_top : ∀ x', b.T x' ≠ 0 → ∃ x, r x = x')
-    (hw : ∀ x, a.T x ≠ 0 → a.UpperStack x = b.UpperStack (r x)) : a.Reaches b ∧ b.Reaches a := by
+    (hT : ∀ x, a.T x = b.T (r x)) (hSurj : ∀ x', b.T x' ≠ 0 → ∃ x, r x = x')
+    (hw : ∀ x, a.T x ≠ 0 → a.totalWeight x = b.totalWeight (r x)) : a.Reaches b ∧ b.Reaches a := by
   refine ⟨comparison_of_local_map r hr hT fun x h => (hw x h).le, degenerates_of_partial_inverse r hr (fun _ _ _ _ e => inj e)
     (fun x _ => (hT x).symm) (fun x' h => ?_) fun x h => (hw x h).ge⟩
-  obtain ⟨x, rfl⟩ := jet_block_map_eq_top x' h
+  obtain ⟨x, rfl⟩ := hSurj x' h
   exact ⟨x, hT x ▸ h, rfl⟩
 
 theorem truncate_filtration (a : WeightedTensor) (g : ∀ v, a.X v → ℕ) (e : ℕ) (h : ∀ x, a.T x ≠ 0 → e ≤ ∑ v, g v (x v)) :
-    (a.withTensor2 fun x => if ∑ v, g v (x v) = e then a.T x else 0).filtrationScore a := by
+    (a.withTensor2 fun x => if ∑ v, g v (x v) = e then a.T x else 0).PolynomialForwardStep a := by
   classical
   have key : ∀ x x' : ∀ v, a.X v, (∏ v, if x' v = x v then (Polynomial.X : Polynomial ℚ) ^ g v (x v) else 0) =
       if x' = x then Polynomial.X ^ ∑ v, g v (x v) else 0 := fun x x' => by
@@ -135,8 +135,8 @@ theorem single_eq {x : ∀ l, X i l} (h : ∀ j l, j ≠ i → z ⟨j, l⟩ = no
     WeightedTensor.embedBranch i T z = T x := by
   classical
   rw [WeightedTensor.embedBranch, ite_eq_left h, sum_eq_single x, ite_eq_left hx]
-  · intro x' _ hNonzero
-    exact ite_eq_right fun h' => hNonzero (funext fun l => Option.some_injective _ ((h' l).symm.trans (hx l)))
+  · intro x' _ hNe
+    exact ite_eq_right fun h' => hNe (funext fun l => Option.some_injective _ ((h' l).symm.trans (hx l)))
   · simp
 
 theorem single_ne_zero_cases (h : WeightedTensor.embedBranch i T z ≠ 0) :

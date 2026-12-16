@@ -65,11 +65,11 @@ structure IsTrivialOn : Prop where
   n1 : F.hNPos4
   hQuadPrinciple : F.ApproximateQuadraticFormPrinciple
   q : F.QuotientByGroupTransfer
-  zp : ∀ g, FrobeniusData fun M => ∃ 𝒯, GradingRep g M 𝒯 ∧ F.NoetherianClosedSystem (siegelProof g) (thetaForms M) ∧
+  zp : ∀ g, EventuallyOnPositiveMultiples fun M => ∃ 𝒯, GradingRep g M 𝒯 ∧ F.NoetherianClosedSystem (siegelProof g) (thetaForms M) ∧
     F.hasSpecialClosure (siegelProof g) (thetaForms M) (Siegel2.IsSpecialSet (diagonal_equalizer_stable g M)) ∧ Siegel2.OptFinite2 (thetaForms M) (diagonal_equalizer_stable g M)
 
 theorem frobeniusData_localProductExpansion (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (del : LevelCongruenceNormalizes) (d : ActionCompatibilityData 𝔥 a j w) :
-    FrobeniusData fun M => ∀ 𝒯, GradingRep g M 𝒯 → ∃ G₀, HasLocalProductExpansion 𝔥 a j w G₀ M 𝒯 := by
+    EventuallyOnPositiveMultiples fun M => ∀ 𝒯, GradingRep g M 𝒯 → ∃ G₀, HasLocalProductExpansion 𝔥 a j w G₀ M 𝒯 := by
   obtain ⟨τ₀, h₀⟩ := d.ne
   obtain ⟨M₀, m0, hd⟩ := del g 𝔥 τ₀ (scaleFilter l1 d h₀)
   obtain ⟨G₀, N, n1, hQuadPrinciple, hGZeroSpec, hArithSpec, hArithAux⟩ := d.arith
