@@ -20220,6 +20220,379 @@ Compose with its inclusion into $L'$.
 The compatibility with $\iota'_{e(i)}$ follows from the compatibility of the corestricted maps.
 This supplies the last clause and finishes the independent-embedding theorem.
 
+#### Nonzero minors of the independent coordinate families
+
+The independent-compositum theorem has a determinant consequence which is proved in P.M73626 before applying it to field embeddings.
+Fix a family of coordinate rows $p_i=(p_i(b))_{b\in\operatorname{Fin}(r)}$ in a field $L$, indexed by a finite type $I$.
+The minor w601501 associated to a choice $s:\operatorname{Fin}(r)\to I$ is
+$$
+d(s)=\det(p_{s(a)}(b))_{a,b\in\operatorname{Fin}(r)}.
+$$
+See [P.M73626 9–12](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73626.lean#L9-L12) and [the reading edition](../Edition/P/AdditionalResults/M/MinorDeterminantsOfCoordinateFamilies.lean#L15-L18).
+The hypothesis of w723057 is linear independence over $\Omega$ of the family $\left(\prod_{i\in I}p_i(J(i))\right)_J$, indexed by all functions $J:I\to\operatorname{Fin}(r)$.
+There is also a distinguished index $o\in\operatorname{Fin}(r)$, so in this argument $r>0$.
+For each injective row selection $s$, the theorem concludes $d(s)\ne0$.
+
+Suppose instead that $d(s)=0$.
+See [P.M73626 13–28](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73626.lean#L13-L28) and [the reading edition](../Edition/P/AdditionalResults/M/MinorDeterminantsOfCoordinateFamilies.lean#L19-L34).
+For a permutation $\sigma$ of $\operatorname{Fin}(r)$, extend the assignment $s(a)\mapsto\sigma(a)$ to a function $J_\sigma:I\to\operatorname{Fin}(r)$ by putting $o$ on indices not in the image of $s$.
+The extension is well-defined because $s$ is injective.
+The map $\sigma\mapsto J_\sigma$ is injective: evaluating an equality of extensions at $s(a)$ recovers equality of their values at every $a$.
+Consequently the product family restricted to these extensions is linearly independent.
+The value of its member indexed by $\sigma$ is
+$$
+\prod_i p_i(J_\sigma(i))
+=\left(\prod_a p_{s(a)}(\sigma(a))\right)
+ \left(\prod_{i\notin\operatorname{range}(s)}p_i(o)\right).
+$$
+This follows by splitting the finite product over the image of $s$ and its complement.
+The second factor is independent of $\sigma$.
+Apply linear independence to the coefficient family consisting of the permutation signs, mapped from the integers into $\Omega$.
+The signed sum of the first factors is $d(s)$ by the determinant expansion, using the transposed determinant convention in the source.
+Thus the signed sum of the full family is zero by the supposed vanishing of $d(s)$.
+Linear independence would force the coefficient at the identity permutation to be zero.
+That coefficient is one, a contradiction.
+The argument does not divide by the product on the complementary rows.
+In particular there is no additional hypothesis of its nonvanishing.
+The required nonvanishing follows directly from the given product independence.
+
+Two elementary row identities are used later.
+The first, w215508, says that updating an injective function $s$ at one index $a$ to a value $z$ outside its original range preserves injectivity.
+See [P.M73626 30–36](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73626.lean#L30-L36) and [the reading edition](../Edition/P/AdditionalResults/M/MinorDeterminantsOfCoordinateFamilies.lean#L36-L42).
+For equality of two values of the updated function, separate the cases in which each input equals $a$.
+If both equal $a$, the inputs agree.
+If exactly one equals $a$, equality would put $z$ in the original range, contrary to the hypothesis.
+If neither equals $a$, injectivity of the original function gives equality.
+This supplies injectivity for each row replacement by a new row.
+
+The second identity w627130 is the row-replacement Cramer formula.
+See [P.M73626 38–48](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73626.lean#L38-L48) and [the reading edition](../Edition/P/AdditionalResults/M/MinorDeterminantsOfCoordinateFamilies.lean#L44-L54).
+For an arbitrary row index $z$ and a coordinate $b$ it asserts
+$$
+\sum_a p_{s(a)}(b)\,d(s[a\mapsto z])=d(s)p_z(b).
+$$
+Start with the transpose of the matrix having rows $p_{s(a)}$.
+The matrix-vector form of Cramer's identity applied to the vector $p_z$ yields a sum with a column-replacement determinant in each term.
+Transposing each replaced matrix gives the corresponding row-replacement matrix.
+The equality of the latter with the matrix defined by updating $s$ is checked entrywise, distinguishing the replaced row from the other rows.
+The determinant of the original transpose equals $d(s)$.
+These identities produce the displayed formula.
+It is valid also when $d(s)=0$; no inverse of this determinant is used in the proof.
+
+#### Restriction of ratios of products of minors to subfamilies
+
+Now the index set of the rows is $\Lambda\times\operatorname{Fin}(r)$, with $\Lambda$ finite.
+Assume $d(s)\ne0$ for every injective row selection $s$.
+For a permutation $\pi$ of the full row index set, put
+$$
+P(\pi)=\prod_{\lambda\in\Lambda}d(a\mapsto\pi(\lambda,a)).
+$$
+Let $F$ be a subfield of $L$ which contains every ratio $P(\pi)/P(1)$.
+See [P.M73626 50–55](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73626.lean#L50-L55) and [the reading edition](../Edition/P/AdditionalResults/M/MinorDeterminantsOfCoordinateFamilies.lean#L56-L61).
+The nonvanishing result w573971 is used for any injective selection of a family of blocks: if $e:\Lambda'\times\operatorname{Fin}(r)\to\Lambda\times\operatorname{Fin}(r)$ is injective, then the product of $d(a\mapsto e(l,a))$ over any finite set of $l$ is nonzero.
+Indeed the fixed-block index map $a\mapsto(l,a)$ is injective.
+Composing it with $e$ leaves an injective selection.
+The nonvanishing hypothesis applies to each factor.
+The product is therefore nonzero, including the empty product.
+This also proves $P(\pi)\ne0$ for every permutation of the full set.
+
+The theorem v121055 of P.M73626 establishes the subfamily ratio property.
+See [P.M73626 59–67](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73626.lean#L59-L67) and [the reading edition](../Edition/P/AdditionalResults/M/MinorDeterminantsOfCoordinateFamilies.lean#L65-L73).
+For finite $\Lambda'$ and an injective map $e$ as above, let $\pi'$ be a permutation of $\Lambda'\times\operatorname{Fin}(r)$.
+The desired membership in $F$ is
+$$
+\frac{\prod_l d(a\mapsto e(\pi'(l,a)))}
+     {\prod_l d(a\mapsto e(l,a))}\in F.
+$$
+The cardinal inequality from injectivity of $e$ is $|\Lambda'|r\le|\Lambda|r$.
+Because $r>0$, cancellation gives $|\Lambda'|\le|\Lambda|$.
+Choose an injection $f:\Lambda'\hookrightarrow\Lambda$.
+Its product with the identity on $\operatorname{Fin}(r)$ is an injection $g$ on row indices.
+A permutation-extension lemma gives a permutation $\rho$ of the full row set satisfying $\rho\circ g=e$.
+Extend $\pi'$ to a permutation of the full set supported on the image of $g$; it acts as the identity off that image.
+Write this extension as $\widetilde\pi'$.
+See [P.M73626 68–76](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73626.lean#L68-L76) and [the reading edition](../Edition/P/AdditionalResults/M/MinorDeterminantsOfCoordinateFamilies.lean#L74-L82).
+The product $P(\rho\widetilde\pi')$ splits into factors indexed by the image of $f$ and the complementary blocks.
+On the image, the equality $\rho g=e$ and the extension identity for $\widetilde\pi'$ give exactly the numerator of the desired ratio.
+On every complementary block the entire row tuple is unchanged by $\widetilde\pi'$.
+Thus
+$$
+P(\rho\widetilde\pi')
+=\left(\prod_l d(a\mapsto e(\pi'(l,a)))\right)C,
+$$
+where $C=\prod_{\lambda\notin f(\Lambda')}d(a\mapsto\rho(\lambda,a))$.
+The same formula for the identity permutation of the smaller index set expresses $P(\rho\widetilde 1)$ with the denominator of the desired ratio and the same factor $C$.
+Both $P(1)$ and $C$ are nonzero by w573971.
+The hypothesis puts $P(\rho\widetilde\pi')/P(1)$ and $P(\rho\widetilde 1)/P(1)$ in $F$.
+Divide these two members of the subfield.
+Cancel $P(1)$ and then the common nonzero complementary factor $C$.
+See [P.M73626 77–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73626.lean#L77-L79) and [the reading edition](../Edition/P/AdditionalResults/M/MinorDeterminantsOfCoordinateFamilies.lean#L83-L85).
+The resulting element is the desired ratio.
+This proves the subfamily claim without assuming that the injected rows form whole blocks of the original block partition.
+
+For swap, take two injective row selections $s,t:\operatorname{Fin}(r)\to\Lambda\times\operatorname{Fin}(r)$ with disjoint ranges, and choose an index $a$ of $s$.
+See [P.M73626 81–97](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73626.lean#L81-L97) and [the reading edition](../Edition/P/AdditionalResults/M/MinorDeterminantsOfCoordinateFamilies.lean#L87-L103).
+The theorem asserts membership in $F$ of
+$$
+\frac{d(s[a\mapsto t(o)])d(t[o\mapsto s(a)])}{d(s)d(t)}.
+$$
+Use the Boolean-indexed family of two blocks whose row selections are $s$ and $t$.
+The combined row map on $\operatorname{Bool}\times\operatorname{Fin}(r)$ is injective: equality within one block follows from its injection, and equality between blocks contradicts disjointness.
+Apply v121055 to the permutation interchanging the two selected slots.
+The block product over the Boolean type is the product of its two factors.
+The two affected row selections are the displayed replacements, by checking at the distinguished slot and at every other slot.
+This identifies the resulting ratio with the formula.
+In particular the proof of swap uses the subfamily membership result, rather than a new hypothesis about ratios of two blocks.
+
+#### Recovering all coordinate rows from a fixed sample
+
+The theorem v761929 of P.M73626 assumes $|\Lambda|\ge4$ and an injection $e:\operatorname{Option}(\operatorname{Fin}(r))\hookrightarrow\Lambda\times\operatorname{Fin}(r)$.
+See [P.M73626 99–109](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73626.lean#L99-L109) and [the reading edition](../Edition/P/AdditionalResults/M/MinorDeterminantsOfCoordinateFamilies.lean#L105-L115).
+Let $T$ be a subfield containing every coordinate of the sampled rows $p_{e(i)}$.
+The claim is that there is an invertible $r\times r$ matrix $A$ with entries in $T$ such that each row $p_z$, viewed as a coordinate vector, has the form
+$$
+p_z=c_z A\nu_z,\qquad \nu_z\in F^r,\quad c_z\in L.
+$$
+Use the $r$ rows selected by $s(a)=e(\operatorname{some}(a))$ and one additional row $u=e(\operatorname{none})$.
+The map $s$ is injective, and $u$ is outside its range by injectivity of $e$.
+For every index $a$ the replacement $s[a\mapsto u]$ is injective by w215508.
+Write $D=d(s)$ and $D_a=d(s[a\mapsto u])$.
+They are all nonzero by the standing hypothesis.
+Every row of each replacement is one of the sampled rows.
+Consequently its determinant $D_a$ belongs to $T$, by the determinant expansion as sums of signed products of entries in $T$.
+See [P.M73626 110–121](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73626.lean#L110-L121) and [the reading edition](../Edition/P/AdditionalResults/M/MinorDeterminantsOfCoordinateFamilies.lean#L116-L127).
+Take $A$ to be the transpose of the matrix of rows $p_{s(a)}$ multiplied by the diagonal matrix with entries $D_a$.
+Explicitly its entry at $(b,a)$ is $p_{s(a)}(b)D_a$.
+This lies in $T$.
+Its determinant is $D\prod_a D_a$, which is nonzero.
+The matrix is chosen once from the sampled rows, independently of $z$.
+
+By the Cramer identity w627130 it is enough to find, for each $z$, a scalar $w\ne0$ such that
+$$
+\nu_a=\frac{d(s[a\mapsto z])w}{D_a}\in F\quad\text{for every }a.
+$$
+See [P.M73626 122–128](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73626.lean#L122-L128) and [the reading edition](../Edition/P/AdditionalResults/M/MinorDeterminantsOfCoordinateFamilies.lean#L128-L134).
+Indeed multiplying $A$ by this vector gives, at coordinate $b$,
+$$
+(A\nu)_b=w\sum_a p_{s(a)}(b)d(s[a\mapsto z])=wD p_z(b).
+$$
+Each cancellation of $D_a$ is justified by its nonvanishing.
+Setting $c_z=(Dw)^{-1}$ then gives the desired row representation.
+
+First consider $z$ in the image of $e$.
+See [P.M73626 129–138](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73626.lean#L129-L138) and [the reading edition](../Edition/P/AdditionalResults/M/MinorDeterminantsOfCoordinateFamilies.lean#L135-L144).
+If $z=u$, take $w=1$ and every coordinate of $\nu$ equals one, which belongs to $F$.
+If $z=s(a_0)$, take $w=D_{a_0}/D$.
+It is nonzero.
+At $a=a_0$, updating $s$ to its own value leaves it unchanged, and the formula gives $\nu_{a_0}=1$.
+At $a\ne a_0$, the replacement matrix has equal rows at $a$ and $a_0$.
+Its determinant is zero, so $\nu_a=0$.
+All these coordinates are in $F$, completing the sampled-row case.
+
+Now suppose $z$ is outside the image of $e$.
+See [P.M73626 139–148](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73626.lean#L139-L148) and [the reading edition](../Edition/P/AdditionalResults/M/MinorDeterminantsOfCoordinateFamilies.lean#L145-L154).
+Choose an auxiliary injection $t:\operatorname{Fin}(r)\to\Lambda\times\operatorname{Fin}(r)$ disjoint from the sampled rows and from $z$.
+The excluded set has at most $r+2$ elements, since the image of $e$ has cardinality $r+1$.
+The ambient set has cardinality $|\Lambda|r\ge4r$.
+As $r\ge1$, at least $r$ slots remain: $4r-(r+2)\ge r$.
+This is the finite-cardinality estimate used to construct $t$.
+In particular $z$ and $u$ are outside its range, so both replacements $t[o\mapsto z]$ and $t[o\mapsto u]$ are injective.
+Their determinants are nonzero.
+Choose the common multiplier
+$$
+w=\frac{d(t[o\mapsto u])}{d(t[o\mapsto z])}.
+$$
+It is nonzero and does not depend on the coordinate $a$.
+
+For each $a$, apply swap to the two selections $s[a\mapsto u]$ and $t[o\mapsto z]$, at index $a$ in the first selection and the fixed index $o$ in the second.
+See [P.M73626 149–156](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73626.lean#L149-L156) and [the reading edition](../Edition/P/AdditionalResults/M/MinorDeterminantsOfCoordinateFamilies.lean#L155-L162).
+The first selection consists of sampled rows.
+The second consists of auxiliary rows and $z$, all outside the sampled set, so the two ranges are disjoint.
+Swapping the indicated slots replaces the first selected row $u$ by $z$ and the second selected row $z$ by $u$.
+Updating the same slot twice keeps only the last update.
+Thus the swap ratio is
+$$
+\frac{d(s[a\mapsto z])d(t[o\mapsto u])}{D_a d(t[o\mapsto z])}.
+$$
+By swap this lies in $F$.
+Rearrange the quotient to identify it with $d(s[a\mapsto z])w/D_a$.
+This proves the required membership for every $a$ with a single nonzero multiplier $w$.
+The matrix construction and Cramer computation above now apply also to rows outside the sample.
+This completes v761929.
+The use of four blocks is a sufficient cardinality condition for this auxiliary selection in the published proof, not a claim of sharpness.
+
+#### Applying the determinant results to field embeddings
+
+For the application in P.M35460, take fields $k\subseteq\Omega\subseteq R$ and an ambient extension $L$ of $\Omega$ as in w224932.
+The original hypotheses include characteristic zero of $k$, finite generation of $R/\Omega$, and relative algebraic closedness of $\Omega$ in $R$.
+Let $\psi:\operatorname{Fin}(r)\to R$ satisfy the ratio-generating basis condition w450223:
+$r>0$, the family is linearly independent over $\Omega$, and its pairwise ratios generate $R$ as a field over $\Omega$.
+See [P.M69038 31–36](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L31-L36) and [the reading edition](../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L37-L42).
+The family of embeddings $\iota:\Lambda\times\operatorname{Fin}(r)\to(R\to_\Omega L)$ is an independent compositum in the sense of v499093.
+Write $p_z(b)=\iota_z(\psi_b)$ for its row family.
+In the source the element w059037 is the product
+$$
+B(\iota)=\prod_{\lambda\in\Lambda}
+\det(\iota_{(\lambda,a)}(\psi_b))_{a,b}.
+$$
+The field $\Phi(k,\psi,\iota)$ is generated over $k$ by the ratios $B(\iota\circ\pi)/B(\iota)$ for all permutations $\pi$ of the row index type.
+It is a field over $k$, which need not contain the coefficient field $\Omega$ merely by this definition.
+The result w224932 has three clauses: nonvanishing of $B$, inclusion of the ratio fields associated with injected subfamilies, and the sampled-row representation when there are at least four blocks.
+See [P.M69038 82–86](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L82-L86) and [the reading edition](../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L88-L92).
+
+The proof w190975 of P.M35460 supplies these clauses from w896348 and the preceding determinant lemmas.
+See [P.M35460 7–12](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M35460.lean#L7-L12) and [the reading edition](../Edition/P/AdditionalResults/S/SamplingRankEmbeddingsFromTensorInput.lean#L13-L18).
+Characteristic zero of $\Omega$ follows from the embedding of the characteristic-zero field $k$.
+Apply the product-independence part of w896348 over $\Omega$ to the family $\psi$ and the independent compositum $\iota$.
+Its output is precisely the product family $\prod_z p_z(J(z))$ required by w723057.
+Use the index zero of $\operatorname{Fin}(r)$ supplied by $r>0$ as $o$.
+The minor nonvanishing theorem then gives $d(s)\ne0$ for every injective row selection.
+For the first clause of w224932, apply w573971 to the identity selection of the full family.
+The resulting nonzero product is $B(\iota)$.
+
+By the definition of $\Phi(k,\psi,\iota)$, every full-family permutation ratio is in this field.
+See [P.M35460 13–20](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M35460.lean#L13-L20) and [the reading edition](../Edition/P/AdditionalResults/S/SamplingRankEmbeddingsFromTensorInput.lean#L19-L26).
+This supplies exactly the subfield $F$ and the hypothesis hF used in the determinant lemmas.
+Given an injection $e:\Lambda'\times\operatorname{Fin}(r)\hookrightarrow\Lambda\times\operatorname{Fin}(r)$, apply the subfamily ratio theorem v121055.
+Every generator $B((\iota\circ e)\circ\pi')/B(\iota\circ e)$ of the smaller ratio field belongs to $\Phi(k,\psi,\iota)$.
+The coefficients of $k$ already belong there.
+The field-generation property therefore gives inclusion of the two intermediate fields.
+For the sampled-row clause take the subfield $T$ to be the join of the field ranges of the $r+1$ selected embeddings, viewed as a subfield of $L$.
+Every sampled coordinate belongs to $T$ by construction.
+Apply v761929 to get an invertible matrix $A$ with entries in $T$ and the representation of each row with a scalar in $L$ and a vector over $\Phi(k,\psi,\iota)$.
+The row $p_z$ is $\iota_z\circ\psi$, so this is exactly the third clause in w224932.
+No valuation bound is required in this application of the minor lemmas.
+
+#### Generation by one block over the ratio field
+
+The next applications in P.M27906 use the block decomposition of the indexing type.
+For the direct helper v749107 of P.M32617, let $\psi$ be a family in a field $K$ whose pairwise ratios generate $K$ over $F$.
+See [P.M32617 197–208](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32617.lean#L197-L208) and [the reading edition](../Edition/P/AdditionalResults/P/ProductEmbeddingReductionLemmas.lean#L203-L214).
+Let $\varphi:K\to L$ be an $F$-embedding and $E$ an intermediate field of $L/F$.
+Assume that a matrix $A$ and vector $\nu$ over $L$ have all their entries in $E$, and that
+$$
+\varphi\circ\psi=c A\nu
+$$
+for some $c\in L$.
+Each coordinate of $A\nu$ is a finite sum of products of elements of $E$, hence belongs to $E$.
+For a generator $\psi_i/\psi_j$ of $K$, its image under $\varphi$ is the quotient of the corresponding coordinates of $cA\nu$.
+If $c=0$, the quotient is zero using totalized division.
+If $c\ne0$, cancel the common factor $c$ to obtain a quotient of two elements of $E$.
+In either case the image lies in $E$.
+Since the original ratios generate the whole field, the field range of $\varphi$ is contained in $E$.
+The helper does not require invertibility of $A$ or a nonzero scalar in its own hypotheses.
+
+Now write the complete embedding family as $\iota_{((l,s),a)}$, with $l\in\Lambda$, $s\in\operatorname{Fin}(s_0)$, $a\in\operatorname{Fin}(r)$.
+Here the number $s_0$ of small blocks in one slice satisfies $s_0\ge4$.
+The direct slice embedding v641011 is
+$$
+e_l:(s,a)\mapsto((l,s),a).
+$$
+See [P.M32617 226–229](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32617.lean#L226-L229) and [the reading edition](../Edition/P/AdditionalResults/P/ProductEmbeddingReductionLemmas.lean#L232-L235).
+It is injective by equality of the last two components.
+The lemma v602423 gives an injection of $\operatorname{Option}(\operatorname{Fin}(r))$ into $\operatorname{Fin}(s_0)\times\operatorname{Fin}(r)$ when $s_0\ge2$ and $r>0$.
+See [P.M32617 217–218](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32617.lean#L217-L218) and [the reading edition](../Edition/P/AdditionalResults/P/ProductEmbeddingReductionLemmas.lean#L223-L224).
+Indeed the source and target cardinalities are $r+1$ and $s_0r$, and the former is at most the latter.
+Compose such an injection with $e_l$ to select the sample rows inside a single slice.
+
+The theorem gen in P.M27906 fixes a slice $l$ and an intermediate field $E_0$ of $L/\Phi(F,\psi,\iota)$.
+See [P.M27906 56–63](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L56-L63) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L62-L69).
+Its hypothesis is that $E_0$ contains the images of all elements of $R$ under every embedding of that slice.
+The field $F$ is the characteristic-zero ground field, and $\Omega$ is the coefficient field of the embeddings.
+To use the ratio-generation property of $\psi$ over $\Omega$, view $E_0$ as an intermediate field $E$ of $L/\Omega$.
+This is possible because $E_0$ contains the image of every element of $\Omega$: select any embedding in the slice, which exists by the chosen sample, and use its $\Omega$-algebra property.
+The two intermediate fields have the same underlying subset of $L$.
+The full number of blocks $|\Lambda\times\operatorname{Fin}(s_0)|$ is at least $s_0$, by the fixed $l$ and the injection $s\mapsto(l,s)$.
+It is therefore at least four.
+Apply the sampled-row clause of w224932 to the sample injection constructed inside this slice.
+
+Every sampled field range belongs to $E$ by the hypothesis on $E_0$.
+See [P.M27906 64–70](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L64-L70) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L70-L76).
+Their join therefore lies in $E$.
+In particular the sampled matrix $A$ has all entries in $E$.
+For each row of the full family, the representation from w224932 uses a vector over $\Phi(F,\psi,\iota)$, which belongs to $E_0$ because it is the base field of $E_0$.
+Thus the vector entries also lie in $E$.
+Use v749107 with coefficient field $\Omega$ to conclude that the field range of every embedding of the full family lies in $E$.
+By the field-generation component of v499093 their join is all of $L$.
+Thus $E=L$, so $E_0$ is top as well.
+In other words, adjoining the embeddings of one complete slice to the full ratio field generates $L$.
+This does not assert that $L$ is generated over the smaller ratio field of that slice alone.
+That stronger algebraicity issue is addressed by a later argument.
+
+#### Compatible slice embeddings and multiplication of ratios
+
+The reindexing lemma w407911 in P.M27906 preserves v499093 under an equivalence of finite index types.
+See [P.M27906 11–12](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L11-L12) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L17-L18).
+The join of the field ranges is unchanged because the equivalence is surjective, and the degree condition is unchanged because the two finite types have equal cardinalities.
+
+For a full family on $(\Lambda\times S)\times\operatorname{Fin}(r)$, w609303 is the product identity
+$$
+B(\iota)=\prod_{l\in\Lambda}B(\iota\circ e_l),
+$$
+where the smaller products on the right are indexed by $S$.
+See [P.M27906 14–18](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L14-L18) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L20-L24).
+This is just finite product decomposition over the two block indices.
+For permutations $\pi_l$ of $S\times\operatorname{Fin}(r)$, let $\widetilde\pi$ be the permutation of the full row index set acting on each slice by $\pi_l$.
+The construction v057790 uses the associativity equivalence for the product types and the permutation family in the second component.
+Its defining slice identity is
+$$
+(\iota\circ\widetilde\pi)\circ e_l=(\iota\circ e_l)\circ\pi_l.
+$$
+Consequently w123544 rewrites $B(\iota\circ\widetilde\pi)$ as the product over $l$ of $B((\iota\circ e_l)\circ\pi_l)$.
+The other elementary comparison w983049 notes that enlarging the coefficient field from $k$ to $F$ enlarges the field generated by the same ratios, after restricting scalars back to $k$.
+
+The map lemma w608453 assumes an algebra map $\alpha:B\to L$ respecting two families of embeddings $j_i,j'_i$, in the sense $\alpha(j_i(a))=j'_i(a)$ for all $i,a$.
+See [P.M27906 19–26](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L19-L26) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L25-L32).
+The coefficient fields for these algebra maps are those in the source; no assumption is made that $\alpha$ acts identically on the ambient fields.
+For each block, map its determinant along $\alpha$.
+By preservation of determinants, the result is the determinant of the matrix of entry images.
+The compatibility on each $j_i(\psi_b)$ identifies it with the matrix for $j'_i$.
+The helper v797047 of P.M32617 multiplies these identities over the finite set of blocks, using preservation of products by the ring map.
+See [P.M32617 212–215](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32617.lean#L212-L215) and [the reading edition](../Edition/P/AdditionalResults/P/ProductEmbeddingReductionLemmas.lean#L218-L221).
+This proves $\alpha(B(j))=B(j')$.
+Apply the same identity to the families precomposed by a permutation $\pi$, and use preservation of totalized division.
+The result w974397 is
+$$
+\alpha(B(j\circ\pi)/B(j))=B(j'\circ\pi)/B(j').
+$$
+Since $\alpha$ is an algebra map over $k$, its preimage of the target ratio field contains the coefficients and every generator of the source ratio field.
+The intermediate-field generation argument w533356 therefore sends every member of $\Phi(k,\psi,j)$ to a member of $\Phi(k,\psi,j')$.
+
+For v357690 of P.M27906, let $j$ be an independent compositum in a field $B$ on the smaller index type $\operatorname{Fin}(s_0)\times\operatorname{Fin}(r)$.
+See [P.M27906 72–80](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L72-L80) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L78-L86).
+Let $\iota$ be the full family in $L$, also an independent compositum.
+Use the extension part of w896348 over $\Omega$ with the slice injection $e_l$.
+It provides an $\Omega$-algebra map $\alpha:B\to L$ with $\alpha(j_i(a))=\iota_{e_l(i)}(a)$.
+In particular the map agrees with the coefficient maps on $\Omega$.
+Restrict its scalars to the ground field $F$ via the given scalar towers.
+By w533356, $\alpha$ maps $\Phi(F,\psi,j)$ into $\Phi(F,\psi,\iota\circ e_l)$.
+By the subfamily inclusion of w224932 the latter lies in $\Phi(F,\psi,\iota)$.
+Thus the restriction of $\alpha$ to the source ratio field corestricts to a ring map $\beta$ between the two ratio fields.
+The construction gives the compatibility
+$$
+\beta(a)\text{ mapped into }L=\alpha(a\text{ mapped into }B).
+$$
+The output retains both the compatibility on the indexed copies of $R$ and the compatibility on $\Omega$.
+This pair of maps is used in the subsequent reduction when primitive elements over the ratio fields are transported to each slice.
+
+Finally take a family $\alpha_l$ of such maps, one for each slice, and a family of permutations $\pi_l$ of the smaller index type.
+See [P.M27906 83–85](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27906.lean#L83-L85) and [the reading edition](../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L89-L91).
+By w974397 and compatibility of the embeddings,
+$$
+\alpha_l(B(j\circ\pi_l)/B(j))
+=\frac{B((\iota\circ e_l)\circ\pi_l)}{B(\iota\circ e_l)}.
+$$
+Multiply these equalities over the finite set of slices.
+The product of the quotients is the quotient of the two products.
+The numerator product is $B(\iota\circ\widetilde\pi)$ by w123544, while the denominator product is $B(\iota)$ by w609303.
+This is the exact product identity w938532:
+$$
+\prod_l\alpha_l(B(j\circ\pi_l)/B(j))
+=\frac{B(\iota\circ\widetilde\pi)}{B(\iota)}.
+$$
+The identity ties the independently selected block permutations to a single full-family permutation, with no alteration of the exponents or coefficients in the block product.
+It is an algebraic input for the later valuation estimate in reduction_main of P.M27906, not a valuation estimate itself.
+
 #### Algebraic descent of linear relations
 
 The relative transcendence degree of two embeddings $x,x':K\to L$ is the transcendence degree of the field generated by $x'(K)$ over $x(K)$.
