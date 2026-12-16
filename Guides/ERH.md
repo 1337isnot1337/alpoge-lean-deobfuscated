@@ -312,6 +312,46 @@ The proof then checks the modulus and prime size side conditions ([lines 180-199
 
 A final monotonicity step enlarges the size parameters to $T^c$ and $\beta T^c$. It also sets both error parameters to $(T^{c_1})^{-1}$, absorbing the bounds from the parameter chain ([line 118](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L118), [lines 204-231](../Edition/P/ZeroEstimates/F/FromIntervalToBandApproximants.lean#L204-L231)).
 
+The depth step predicate, `w796216`, is [`InductiveDepthStep`](../Edition/P/ZeroEstimates/A/ApproximationExistenceAndDepthStep.lean#L34-L67) (`P.M09036:29-62`).
+Its construction is [`quantitative_bound_of_three_estimates`](../Edition/P/ZeroEstimates/I/InductiveDepthStepAssembly.lean#L30-L35).
+The final assembly applies it to three earlier estimates ([line 35](../Edition/P/ZeroEstimates/F/FieldCriterionFromMainHypotheses.lean#L35)).
+Those are the interval profile estimate, the depth one plateau estimate and the parameterized profile estimate.
+They are used here by statement only.
+
+Two thresholds come first.
+The plateau estimate gives a single layer bound.
+All three estimates together give a vanishing weight bound ([lines 32-33](../Edition/P/ZeroEstimates/I/InductiveDepthStepAssembly.lean#L32-L33)).
+Write $B$ for the larger threshold. It is at least $10$.
+The scale parameter choice at $B$ returns exponents $c$ and $c'$.
+The predicate then uses $c$ and $(c'+1)B$ as its two exponents ([lines 34-39](../Edition/P/ZeroEstimates/I/InductiveDepthStepAssembly.lean#L34-L39)).
+That choice is used here by statement only.
+
+At admissible parameters the scale choice supplies the height, the level count and the scale values ([lines 60-61](../Edition/P/ZeroEstimates/I/InductiveDepthStepAssembly.lean#L60-L61)).
+A mollified height bound then gives the layer indices for each profile ([lines 93-96](../Edition/P/ZeroEstimates/I/InductiveDepthStepAssembly.lean#L93-L96)).
+That bound is used here by statement only.
+
+Write $A=2^h$ for the number of levels in each direction.
+The profile family is indexed by pairs from a set of size $A$, so it has $A^2$ members.
+Each member takes its scale $r_\alpha$ from its top layer index.
+Its tower comes from the tiling construction.
+Its profile $F_\alpha$ comes from the depth ratio construction.
+The shared shift is the scaled density at $m$ ([lines 98-108](../Edition/P/ZeroEstimates/I/InductiveDepthStepAssembly.lean#L98-L108)).
+The tiling and depth ratio estimates are used here by statement only.
+
+The two sided quartic bound is proved one first coordinate at a time.
+For each fixed first coordinate, summing over the second gives the quartic term.
+The error is at most $200A$ on each side.
+Since $200\le\ell^c$, those errors fit inside the stated $k\ell^c$ allowance ([lines 160-205](../Edition/P/ZeroEstimates/I/InductiveDepthStepAssembly.lean#L160-L205)).
+The same summing gives the count bound $\sum r_\alpha n_\alpha\le4R\kappa+k\ell^c$ ([lines 206-230](../Edition/P/ZeroEstimates/I/InductiveDepthStepAssembly.lean#L206-L230)).
+Here $R$ and $\kappa$ are as in the next section.
+
+The two simultaneous bounds close the proof.
+The first family of weights goes through the single layer bound.
+Its moduli are first checked admissible and large enough ([lines 231-267](../Edition/P/ZeroEstimates/I/InductiveDepthStepAssembly.lean#L231-L267)).
+The second family goes through the vanishing weight bound ([lines 268-279](../Edition/P/ZeroEstimates/I/InductiveDepthStepAssembly.lean#L268-L279)).
+Both end with the stated range and error $(m^2)^{-1}$.
+The error terms from the two thresholds are absorbed by $\ell^c$.
+
 With exactly these hypotheses, there exist $c,c',b,h\in\mathbb N$ with $c\ge1$ and $C\in\mathbb R$ such that for **every** $w,m,q$, record `P : w022612 w c c' w879939 cH m q₀` (`P.M56340:20-21`) and $\sigma\in\Gamma$,
 
 $$
@@ -622,7 +662,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The construction behind the other predicate and the nine remaining extension estimates remain upstream inputs here. The prime supply, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The nine remaining extension estimates remain upstream inputs here. The prime supply, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the inductive depth step construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 
