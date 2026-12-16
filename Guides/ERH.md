@@ -307,6 +307,48 @@ The error function is the sum of the step errors. Summing the weighted step boun
 
 The assembly takes this threshold as one of the twelve bounds ([line 34](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L34)) and fills `node` from it ([line 63](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L63)). The reduction error bound, the generic fiber facts and the distance estimate are cited by statement only.
 
+Another of the twelve is the discretization height bound, the `scaledPartitionFamily` field ([`discretizeHeightBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L25-L27), `P.M90161`). For an adapted partition path $x$, grid width $\delta>0$, shift $\theta$ and truncation $a\ge0$, the truncated discretization is finite basic. Its integrated score is at most $\lambda(\mathrm{norm2}(W.F\,x)+\delta)$.
+
+Its threshold is [`exists_discretizeHeightBound`](../Edition/P/ZeroEstimates/L/LocalExpansionTransferLemmas.lean#L93-L100) (`P.M52681`), with witness $2000$.
+
+The extension filtration identifies the two truncated discretizations. Finiteness on the extended side matches finiteness on the rational side, and the integrated score equals the rational degree $D$ ([lines 80-87](../Edition/P/ZeroEstimates/L/LocalExpansionTransferLemmas.lean#L80-L87)). The norms also match ([lines 90-91](../Edition/P/ZeroEstimates/L/LocalExpansionTransferLemmas.lean#L90-L91)).
+
+The degree discretization estimate traced above then gives finiteness and $D\le2000(\mathrm{norm2}(A.F\,x)+\delta)$. Rewriting the score and the norm, and using $\lambda\ge2000$ with $\mathrm{norm2}(A.F\,x)+\delta\ge0$, gives the bound.
+
+The assembly takes this threshold as one of the twelve bounds ([line 29](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L29)) and fills `scaledPartitionFamily` from it ([line 58](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L58)). The extension filtration facts are cited by statement only.
+
+Another of the twelve is the tower span bound, the `towerSpan` field ([`towerSpanBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L82-L86), `P.M90161`). Take expansion data with $k\ge1$ sections adapted at $(0,1)$, positive step counts $s_v$, and a step sandwich $W$ ([`StepSandwich`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L75-L80)). Write $\mathrm{sg}=\sum_v s_v$.
+
+For a natural number $m$, assume that section $v$ satisfies [`IsIntegerStep`](../Edition/P/Auxiliary/F/FrobeniusDataAndSymmetricPowerMatrices.lean#L28-L29) with radius $m s_v$. The step at $t$ is the step at $\lceil t\rceil$, with the whole space at $-m s_v$ and zero at $m s_v+1$. Then the score at $(0,1)$ is at most the section score sum, plus $\lambda\,\mathrm{sg}^2\log(2H)$, plus $\lambda(m+2)\,\mathrm{sg}\log(24\,\mathrm{sg})$.
+
+Its threshold is [`exists_towerSpanBound`](../Edition/P/ZeroEstimates/T/TowerSpanBoundExistence.lean#L23-L27) (`P.M17377`), with witness $5c_R+8c_F+1$. The constant $c_F$ comes from a prefix cell estimate. The constant $c_R$ comes from a Frobenius step lower bound.
+
+Write $F$ for the value at $(0,1)$ and $g_j$ for its step scores. Joint vertex scores at depths $3\,\mathrm{sg}+1$ and $2\,\mathrm{sg}+1$ give sequences $a_n$ and $b_n$. Section step scores give $Z_n$, and $w_j$ is the size of $W_j$ ([lines 35-46](../Edition/P/ZeroEstimates/T/TowerSpanBoundExistence.lean#L35-L46)).
+
+The prefix estimate bounds $a_n-c_Fc_1$ by a block of $\mathrm{sg}$ step scores plus $b_n$, where $c_1=(3\,\mathrm{sg}+1)(1+\lceil\log_2(3\,\mathrm{sg}+1)\rceil)\log 2$ ([lines 47-53](../Edition/P/ZeroEstimates/T/TowerSpanBoundExistence.lean#L47-L53)). The step lower bound gives $b_n+Z_n$ minus two error terms at most $a_{n+1}$ ([lines 54-55](../Edition/P/ZeroEstimates/T/TowerSpanBoundExistence.lean#L54-L55)).
+
+Summing over $2m+4$ blocks recovers the score of $F$ with a sign change ([lines 56-73](../Edition/P/ZeroEstimates/T/TowerSpanBoundExistence.lean#L56-L73)). Summing $Z_n$ over $2m+3$ blocks gives minus the section score sum ([lines 74-99](../Edition/P/ZeroEstimates/T/TowerSpanBoundExistence.lean#L74-L99)).
+
+Shifting the $a_n$ sum by one leaves the differences $a_{n+1}-b_n$ and the boundary terms $a_{-m}=0$ and $-b_{m+3}\ge0$ ([lines 100-113](../Edition/P/ZeroEstimates/T/TowerSpanBoundExistence.lean#L100-L113)). Adding the two summed inequalities joins the blocks ([lines 114-139](../Edition/P/ZeroEstimates/T/TowerSpanBoundExistence.lean#L114-L139)).
+
+The shifted size differences sum to at most $5$ ([lines 140-145](../Edition/P/ZeroEstimates/T/TowerSpanBoundExistence.lean#L140-L145)). Also $c_1\le4\,\mathrm{sg}\log(24\,\mathrm{sg})$ ([line 154](../Edition/P/ZeroEstimates/T/TowerSpanBoundExistence.lean#L154)).
+
+So $5c_R$ covers the $\mathrm{sg}^2\log(2H)$ error and $2c_R+8c_F$ covers the $(m+2)\,\mathrm{sg}\log(24\,\mathrm{sg})$ error. Both fit under $\lambda$ ([lines 157-169](../Edition/P/ZeroEstimates/T/TowerSpanBoundExistence.lean#L157-L169)).
+
+The assembly takes this threshold as one of the twelve bounds ([line 32](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L32)) and fills `towerSpan` from it ([line 61](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L61)). The prefix estimate, the step lower bound and the score sum identities are cited by statement only.
+
+Another of the twelve is the short generator bound, the `short` field ([`shortGeneratorBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L45-L48), `P.M90161`). For every nonzero ideal $\mathfrak a$ there are $\pi\in\mathfrak a$ and an ideal $\mathfrak m$ with $(\pi)=\mathfrak a\mathfrak m$ and $(m_0)\le\mathfrak m$.
+
+For every embedding $\varphi:L\to\mathbb C$, both $\lVert\varphi\pi\rVert\le\lambda(\mathrm{absNorm}\,\mathfrak a)^{1/d}$ and $(\mathrm{absNorm}\,\mathfrak a)^{1/d}\le\lambda\lVert\varphi\pi\rVert$ hold. Here $d$ is the basis size.
+
+Its threshold is [`exists_shortGeneratorBound`](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L63-L75) (`P.M72526`). It sets $m_0$ to the factorial of the ceiling of $C$, and the threshold to $C+c^{-1}$. The constants $c$ and $C$ come from a cited balanced ideal element result.
+
+That result supplies $\pi$, $\mathfrak m$, the product equation, a divisibility giving $(m_0)\le\mathfrak m$, and the two embedding bounds with constants $C$ and $c$ ([lines 64-68](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L64-L68)). The factorial makes $m_0$ positive.
+
+The basis size equals $[L:\mathbb Q]$, which converts the exponent ([line 70](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L70)). The upper bound then uses $\lambda\ge C$. The lower bound first gives $(\mathrm{absNorm}\,\mathfrak a)^{1/d}\le c^{-1}\lVert\varphi\pi\rVert$, then uses $\lambda\ge c^{-1}$ ([lines 71-75](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L71-L75)).
+
+The assembly takes $m_0$ and this threshold as one of the twelve bounds ([line 40](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L40)) and fills `short` from them ([line 69](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L69)). The balanced ideal element result is cited by statement only.
+
 #### Where the threshold enters
 
 Fix natural numbers $c,c',b,h$ with $1\le c$. Here $b$ is `w879939` and $h$ is `cH`. Given the preceding existence statement, `w564197` in `P.M14558:102-106` gives $A\in\mathbb N$, $A\ge1$, such that for every $B\in\mathbb N$ there is $D\in\mathbb R$ and, for all sufficiently large natural $m$, **every** prime $q\in\mathcal Q$ with
@@ -763,7 +805,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The three remaining extension estimates are upstream inputs here. The prime supply, the discretization estimate, the evaluation degree estimate, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the inductive depth step construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the auxiliary cell estimate, the frame value height bound, the width bound, the node reduction bound, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. Two of the twelve box estimates remain upstream inputs here: the threshold projection bound and the good reduction bound. The prime supply, the discretization estimate, the evaluation degree estimate, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the inductive depth step construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the auxiliary cell estimate, the frame value height bound, the width bound, the node reduction bound, the discretization height bound, the tower span bound, the short generator bound, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 
