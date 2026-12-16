@@ -14,7 +14,7 @@ open PureShimura2
 variable {F : Sc} {S : Scheme2}
 def orbitTransitivityUpToScale : Prop := ∀ (S : Scheme2) D, H.PowerValuesCommuteWithCells (S.C D)
 theorem budget {D : Datum2} {R : ℕ} (s : isBoundedDatum D R) : Setup6.SizeAtMost2 D R := ⟨s.2.1.1, fun i j k => by have := s.2.1.2 i j k; rw [Int.abs_eq_natAbs] at this; exact_mod_cast this⟩
-theorem hBounds2 (g : MonotoneWithAckermannLowerBound F) (n : ExplicitInequalities2 F S) (a : ValuationMatrixBounds.valuationBounds3 F) (b : ValuationMatrixBounds.ProjectiveThetaImageInvariance F) (c : ValuationMatrixBounds.AnalyticDiscDistortionBound F) (d : ValuationMatrixBounds.growthProp F S) (e : Ackermann2.uniformThetaSelfBound F S) (f : PureShimuraBounds2.uniformKernelLevelBound F S)
+theorem hBounds2 (g : MonotoneWithAckermannLowerBound F) (n : ExplicitInequalities2 F S) (a : ValuationMatrixBounds.QuadraticFormGrowthAtPeriodPoints F) (b : ValuationMatrixBounds.ProjectiveThetaImageInvariance F) (c : ValuationMatrixBounds.AnalyticDiscDistortionBound F) (d : ValuationMatrixBounds.growthProp F S) (e : Ackermann2.uniformThetaSelfBound F S) (f : PureShimuraBounds2.uniformKernelLevelBound F S)
     (z : Z.uniformIntegralSizeFromHeight F S) (m : X.uniformCoordinateSystemBound F S) : X.uniformSchemePeriodBound (hxPolar F) S := fun D R s => by
   have t := domain_bound_ground_iterate g s 97
   rw [iterate99_unfold_twice]

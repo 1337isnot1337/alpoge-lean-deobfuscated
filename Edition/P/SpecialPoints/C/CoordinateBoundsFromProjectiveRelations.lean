@@ -103,7 +103,7 @@ theorem polynomial_bound_rename2 {κ ι : Type} {K : Subfield ℂ} {δ : ℕ} {P
   exact ⟨⟨k, a, b.rename_isHomogeneous⟩, fun m => by rw [← map_rename, coeff_map]; exact Subtype.property _⟩
 
 open GrowthBounds.HeightBounds13 GrowthBounds.FixedField GrowthBounds.negStep.K in
-theorem frameExistence2_of_inputs (f : IsTrivialOn) (lv : PureShimura2.F.CanonicalHeights2) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (algRoot : CharacterizationStatement) (finiteIndex : ComponentBoundsTransfer) (ho : HolomorphicFunctionAxioms) (hOrderAux : AutomorphicClosedSetCriterion) (fr : AnalyticFrameCoordinates) (hbMem : GaussianFiltrationComplexityBound) : frameExistence2 := by
+theorem optimal_finiteness_of_theta_inputs (f : IsTrivialOn) (lv : PureShimura2.F.CanonicalHeights2) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (algRoot : CharacterizationStatement) (finiteIndex : ComponentBoundsTransfer) (ho : HolomorphicFunctionAxioms) (hOrderAux : AutomorphicClosedSetCriterion) (fr : AnalyticFrameCoordinates) (hbMem : GaussianFiltrationComplexityBound) : OptimalFinitenessFromThetaBounds := by
   intro D M κ _ θ 𝒯 M0 hCubeMul B ζ b C hBasisCond hHomogSpan hThirdCond hX hb hm Γ l g V hV
   classical
   have hModel := B.model
@@ -197,7 +197,7 @@ theorem uniform_bounds_of_coordinate_transfer {κ : Type} {θ : Vec2 D.n ℝ →
   refine ⟨⟨Z, ⟨𝒢, fun P u => ⟨(g1 P u).1.trans ((Nat.cast_le.2 (Nat.mul_le_mul_right _ a.le_succ)).trans o'), (g1 P u).2⟩, g2⟩, hTopGram⟩,
     S, s, A, fun x u i => (s1 x u i).trans ?_, s2⟩
   exact_mod_cast Nat.pow_le_pow_left (Nat.mul_le_mul_right _ ((Nat.le_mul_of_pos_left _ a.succ_pos).trans (le δ 1))) _
-theorem uniform_of_explicit_tower_bounds (fr : frameExistence2) (re : FundamentalDomainCoverExists) (hReps2 : QuadraticProjectionBound) (sp : SpecialStructureSpec) (hcLe2 : sourceTorsionLevel) (cn : CountingYieldsCurveStatement) (hFinMod : PeriodCoordinatesSatisfyDomain) {S : Scheme2} (h : torsionLevelFromThreeBounds S) :
+theorem uniform_of_explicit_tower_bounds (fr : OptimalFinitenessFromThetaBounds) (re : FundamentalDomainCoverExists) (hReps2 : QuadraticProjectionBound) (sp : SpecialStructureSpec) (hcLe2 : sourceTorsionLevel) (cn : CountingYieldsCurveStatement) (hFinMod : PeriodCoordinatesSatisfyDomain) {S : Scheme2} (h : torsionLevelFromThreeBounds S) :
     Uniform3 := fun n L J M _ m _ M0 hCubeMul _ => by
   obtain ⟨D, rfl, e, e'⟩ : ∃ D : Datum2, D.n = n ∧ D.L ≍ L ∧ D.y₀ ≍ J := ⟨⟨n, L, J, m⟩, rfl, .rfl, .rfl⟩
   subst e e'

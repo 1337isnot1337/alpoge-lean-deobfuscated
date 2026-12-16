@@ -26,7 +26,7 @@ theorem combined_bound_of_log_wronskian (p : LogJacobianAndSpanSteps) (s : Preli
     | zero => exact hG
     | succ i ih =>
       rw [Function.iterate_succ_apply']
-      exact ExplicitBoundAssembly.readCoordinate.hRegular41 _ ih
+      exact ExplicitBoundAssembly.counting_prerequisites.hRegular41 _ ih
   rw [ComputableUniformBound, eq]
   exact ⟨all _ ProofSteps.explicit_inequalities_hold.2.1 11, h _ fun _ => le_rfl⟩
 

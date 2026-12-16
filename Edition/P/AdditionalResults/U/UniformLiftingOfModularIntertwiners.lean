@@ -118,7 +118,7 @@ theorem lower_left_block_mem_hom (L : LatticeRepresentationData Γ ι) (L' : Lat
       zero_add, MonoidHom.coe_mk, OneHom.coe_mk] at this
     exact this.2.2.1
 
-def inducedMap {n : ℕ+} (φ : Matrix κ ι (ZMod n)) : AddSubgroup (ι ⊕ κ → ZMod n) where
+def graphSubgroup {n : ℕ+} (φ : Matrix κ ι (ZMod n)) : AddSubgroup (ι ⊕ κ → ZMod n) where
   carrier := {p | p ∘ Sum.inr = φ *ᵥ (p ∘ Sum.inl)}
   zero_mem' := by
     show (0 : κ → ZMod n) = φ *ᵥ 0
@@ -131,7 +131,7 @@ def inducedMap {n : ℕ+} (φ : Matrix κ ι (ZMod n)) : AddSubgroup (ι ⊕ κ 
     rw [mulVec_neg]; exact congrArg _ h
 
 theorem cast_pair_mem_graph (n : ℕ+) (f : Matrix κ ι ℤ) (v : ι → ℤ) :
-    (fun i => ((Sum.elim v (f *ᵥ v) i : ℤ) : ZMod n)) ∈ inducedMap (intMatrixCast4 (ZMod n) f) := by
+    (fun i => ((Sum.elim v (f *ᵥ v) i : ℤ) : ZMod n)) ∈ graphSubgroup (intMatrixCast4 (ZMod n) f) := by
   show _ = _
   ext i
   simp [mulVec, dotProduct]
@@ -140,7 +140,7 @@ theorem importedProjectiveLevelBound (L : LatticeRepresentationData Γ ι) (L' :
     (nd : ∀ y ∈ Hom (L.sum2 L') (L.sum2 L') ⊤, (∀ z ∈ Hom (L.sum2 L') (L.sum2 L') ⊤, (y * z).trace = 0) → y = 0)
     (hApprox56 : LevelFourRigidity (L.sum2 L') ⊤ X) (n : ℕ+) (f : Matrix κ ι ℤ) (hf : f ∈ modularHomSubgroup L L' n) :
     ∃ N, 0 < N ∧ N ≤ X ∧ ∃ c, N • f - (n : ℕ) • c ∈ Hom L L' ⊤ := by
-  have st : Stab (L.sum2 L') n (inducedMap (intMatrixCast4 (ZMod n) f)) := by
+  have st : Stab (L.sum2 L') n (graphSubgroup (intMatrixCast4 (ZMod n) f)) := by
     intro s p hp
     have e : reduceMod4 n ((L.sum2 L').ρ s) = fromBlocks (reduceMod4 n (L.ρ s)) 0 0 (reduceMod4 n (L'.ρ s)) := by
       ext (i | i) (j | j) <;> rfl

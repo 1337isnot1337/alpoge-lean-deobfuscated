@@ -390,7 +390,7 @@ theorem mean_sq_subgroup_average_error_le (S : Subgroup RenamingGroup) [Fintype 
   have cone := fixed_set_closed_subcone (X := X) (S : Set RenamingGroup)
   have hDistZero := dist_proj_le (cone.1.closed_convex_nonempty cone.2) u cone.1.zero
   simp only [box_average_succ_eq_inductive_mean, e]
-  refine (random_walk_barycenter_fixed_point (G := S) u n).trans ?_
+  refine (avg_dist_sq_runningMean_proj_le (G := S) u n).trans ?_
   rw [Nat.cast_succ, ← e]
   gcongr
   exact hDistZero

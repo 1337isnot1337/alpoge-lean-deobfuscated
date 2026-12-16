@@ -185,8 +185,8 @@ theorem local_atlas_jacobian_inequality (hPL : ProductFormulaProperties) (idealL
     rw [hbDef, div_eq_mul_inv, mul_inv, ← mul_assoc]
   have hProdMem : κ * φ⁻¹ * (j l)⁻¹ ∈ z.A := mul_mem (mul_mem hKappaLe hValPos6) hjPos2
   have hbv : z.val (b i') = (z.val κ / z.val φ * (z.val (j l))⁻¹) ^ c.den * z.val (h i') ^ c.num := by
-    rw [hbEq, mem_and_val_mul z (pow_mem hProdMem _) (pow_mem hHMem _), val_pow5 z hProdMem, val_pow5 z hHMem,
-      mem_and_val_mul z (mul_mem hKappaLe hValPos6) hjPos2, mem_and_val_mul z hKappaLe hValPos6, hValBound11, hjBound7, div_eq_mul_inv]
+    rw [hbEq, val_mul_of_mem z (pow_mem hProdMem _) (pow_mem hHMem _), val_pow5 z hProdMem, val_pow5 z hHMem,
+      val_mul_of_mem z (mul_mem hKappaLe hValPos6) hjPos2, val_mul_of_mem z hKappaLe hValPos6, hValBound11, hjBound7, div_eq_mul_inv]
   have hNormEq : w.norm (z.val (b i')) =
       (w.norm (z.val κ / z.val φ) * (w.norm (z.val (j l)))⁻¹) ^ c.den * w.norm (z.val (h i')) ^ c.num := by
     rw [hbv, (hm w ((z.val κ / z.val φ * (z.val (j l))⁻¹) ^ c.den) (z.val (h i') ^ c.num)).1,

@@ -103,7 +103,7 @@ theorem primitive_model_of_change_of_derivations (h : HypChangeOfDerivations) : 
       have e1 := card_spec_le_special_count ν V
       have e2 := hc V hV
       simp only [ResidualTranscendentalValuation.g] at e2
-      obtain ⟨T, hT⟩ := exists_adapted_section_pair_off_finite_set h.hCombination4 h.sublatticeBound (E := c.E V) (S := spec ν V) (τ := τ V) (fun P _ => hτ V hV P)
+      obtain ⟨T, hT⟩ := exists_adapted_section_pair_off_finite_set h.hCombination4 h.fiberCardinality (E := c.E V) (S := spec ν V) (τ := τ V) (fun P _ => hτ V hV P)
         (by omega)
       exact ⟨T, fun _ => hT⟩
     · exact ⟨∅, fun h => absurd h hV⟩

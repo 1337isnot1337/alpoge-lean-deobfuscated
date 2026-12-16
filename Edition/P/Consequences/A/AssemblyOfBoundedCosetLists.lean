@@ -88,7 +88,7 @@ private theorem aeval_eq_zero_of_subalgebra_map {E Ω n : Type} [Field E] [Field
 
 set_option maxHeartbeats 1000000 in
 theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : IteratedLift 1 G G') (hJ' : IteratedLift 1 G' G'') (hT : QuantitativeInputs G)
-    (hGenericLift : BoundedGenericLift G G') (hUnivPoint : BoundedUniversalPoint G) (hGrowthAux21 : BoundedDifferentialBasis G) (derivExpansion : BoundedSubgroupDecomposition G)
+    (hGenericLift : BoundedGenericLift G G') (hUnivPoint : BoundedUniversalPoint G) (hDiffBasis : BoundedDifferentialBasis G) (hSubgroupDecomp : BoundedSubgroupDecomposition G)
     (hIntApprox : BoundedIntegralApproximation G) (hLocalBounds2 : ValuativeChartBound G) (hSpecHeight : SpecialisedCoordinateHeightBound G) (S : ProductCompatibility) {g : ℕ} {θ : S.k}
     (hS : S.DataAndLawsOfSize g θ) (K : Type) [Field K] [Algebra S.k K] (o₁ : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K)
     (hgen : S.ω.IsGenericPoint2 o₁ ζ) {ι' : Type} {σ : ι' → MvPolynomial (Fin (S.r + 1)) S.k} (hσ : Homogeneous2 σ)
@@ -111,7 +111,7 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
     simp [x, div_eq_inv_mul]
   have hx : S.ω.InChart2 o x := ⟨hΛ, by simp [x, hzoNe], fun i => hPx.satisfies_equations S.homogeneous i⟩
   have hAevalSigmaZero : ∀ i, aeval x (σ i) = 0 := (hPx.isOn_iff_of_chart_coordinates hσ).1 hSigma20
-  obtain ⟨m, Ω, _, _, _, _, _, ξ, T, hgm, hOmega, hξ, hFixXi, hbasis, hLinIndep, hspec, hAction⟩ :=
+  obtain ⟨m, Ω, _, _, _, _, _, ξ, T, hgm, hIterMBound, hξ, hAevalXiZero, hbasis, hLinIndep, hspec, hPreserveNonvanish⟩ :=
     exists_bounded_chart_lift hG hGenericLift S hS hSized3 hx hAevalSigmaZero le_rfl
   haveI : CharZero Ω := charZero_of_injective_algebraMap (algebraMap S.E Ω).injective
   obtain ⟨point, hHasXi⟩ : ∃ point : S.G.RationalPoint2 Ω, point.Has2 ξ :=
@@ -119,14 +119,14 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
   have hSP : S.PointOfSize m point o ξ T := ⟨hξ, hHasXi, hbasis.1, hLinIndep⟩
   have hDataSizeM : S.DataAndLawsOfSize m θ := data_and_laws_of_size_mono2 hgm hS
   have hDataSizeG : S.DataAndLawsOfSize (G m) θ := data_and_laws_of_size_mono2 (hlt m).le hDataSizeM
-  obtain ⟨C, ⟨Γ⟩⟩ := hGrowthAux21 S m θ hDataSizeM Ω point o ξ T hSP hbasis
+  obtain ⟨C, ⟨Γ⟩⟩ := hDiffBasis S m θ hDataSizeM Ω point o ξ T hSP hbasis
   haveI : IsScalarTower S.k C Ω := IsScalarTower.of_algebraMap_eq fun c => by
     rw [IsScalarTower.algebraMap_apply S.k S.E Ω, IsScalarTower.algebraMap_apply S.k S.E C,
       ← IsScalarTower.algebraMap_apply S.E C Ω]
   obtain ⟨segmentOutputExists, η, H, δ, o', b, T', hη, hSegProp, hTBound8, hSegBound, hδ, hSegDelta, hstab, hOutput2⟩ :=
-    derivExpansion S (G m) θ hDataSizeG Ω C point o ξ Γ
+    hSubgroupDecomp S (G m) θ hDataSizeG Ω C point o ξ Γ
   obtain ⟨K₀, _, _, _, _, Z, basePoint, zetaZero, T₀, hFibreInterp, hZNondeg⟩ := hUnivPoint S m θ hDataSizeM K o₁ ζ hgen
-  obtain ⟨N, n, indexO, y, hyProp, hy, hint⟩ := hIntApprox S (G m) θ hDataSizeG K₀ Z basePoint zetaZero T₀ hFibreInterp hZNondeg Ω C point o ξ Γ
+  obtain ⟨N, n, indexO, y, hNBound, hy, hint⟩ := hIntApprox S (G m) θ hDataSizeG K₀ Z basePoint zetaZero T₀ hFibreInterp hZNondeg Ω C point o ξ Γ
   have hN : 0 < N := by
     obtain ⟨j, -⟩ := hint ⊤ (fun _ => ValuationSubring.mem_top _)
       ⟨o, hξ.1, by rw [hξ.2.1]; exact one_ne_zero, fun _ => ValuationSubring.mem_top _⟩
@@ -137,12 +137,12 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
   have hSizeLeG3 : Γ.a + N + Γ.p ≤ G^[3] m := by
     have h1 : Γ.a + Γ.p ≤ G^[2] m := (by have := Γ.card; omega : Γ.a + Γ.p ≤ G m).trans
       (hGProp 1 2 m m (by norm_num) le_rfl)
-    have h3 : Γ.a + Γ.p + N ≤ G^[3] m := (hsum 2 m (Γ.a + Γ.p) N h1 hyProp).1
+    have h3 : Γ.a + Γ.p + N ≤ G^[3] m := (hsum 2 m (Γ.a + Γ.p) N h1 hNBound).1
     omega
   have hu : AlgebraicIndependent ℚ Γ.u :=
     AlgebraicIndependent.of_comp (algebraMap C Ω).toRatAlgHom
       (Γ.basis.1.comp Sum.inl Sum.inl_injective)
-  obtain ⟨hh, hhDegree, hhVanish, hhBound⟩ := hSpecHeight S (G^[3] m) θ (data_and_laws_of_size_mono2 (hgm.trans ((hlt m).le.trans h13)) hS) C Γ.a N Γ.p Γ.u n indexO
+  obtain ⟨hh, hhDegree, hhNonvanish, hhBound⟩ := hSpecHeight S (G^[3] m) θ (data_and_laws_of_size_mono2 (hgm.trans ((hlt m).le.trans h13)) hS) C Γ.a N Γ.p Γ.u n indexO
     (fun i => y i.1 i.2) (fun i => Γ.lam i.1 i.2) _ hN hSizeLeG3 hu
     (fun i => ((hy i.1).2.2.2.1 i.2).1.mono h23) (fun i => exceptional_mono h13 (Γ.lamSpec i.1 i.2).1)
     (fun j => ⟨(hy j).1, ((hy j).2.1).trans h23, (hy j).2.2.1, fun D i => hAuxSpec j D i⟩) hDiffSpec
@@ -161,7 +161,7 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
     rw [Fintype.card_sum, Fintype.card_fin, Fintype.card_coe]
     omega
   have hCardLe43 : Fintype.card (Option (Fin N) × Fin (S.r + 1)) ≤ G^[4] m := by
-    have hN1 : N + 1 ≤ G^[3] m := (hsum 2 m N 1 hyProp hOneLeG2).1
+    have hN1 : N + 1 ≤ G^[3] m := (hsum 2 m N 1 hNBound hOneLeG2).1
     have hRLe : S.r + 1 ≤ G^[3] m := hr1.trans ((hlt m).le.trans h13)
     have := (hsum 3 m (N + 1) (S.r + 1) hN1 hRLe).2.1
     simpa [Fintype.card_prod, Fintype.card_option] using this
@@ -197,7 +197,7 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
     Sum.elim (fun i => algebraMap C Ω (W' i)) (Sum.elim (fun i => algebraMap C Ω (Γ.u i)) ξ)
   have hG1Le5 : G m ≤ G^[5] m := hGProp 1 5 m m (by norm_num) le_rfl
   have hGIter4Le5 : G (G^[4] m) ≤ G^[5] m := (Function.iterate_succ_apply' G 4 m).symm.le
-  have hGraded : EB.StructuralData (G^[4] m) W := by
+  have hWStructData : EB.StructuralData (G^[4] m) W := by
     refine ⟨hCardLe, ?_, fun i => ?_⟩
     · rw [Fintype.card_option, Fintype.card_fin]
       have := hlt m
@@ -217,7 +217,7 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
         (IsScalarTower.algebraMap_apply S.E C Ω _).symm
       rw [e]
       exact quot_of_size_mono hG1Le5 (Γ.lamSpec i b).2
-    · exact quot_of_size_mono hGIter4Le5 (hT.1.2.2.2.2.1 EB (G^[4] m) _ W _ hGraded
+    · exact quot_of_size_mono hGIter4Le5 (hT.1.2.2.2.2.1 EB (G^[4] m) _ W _ hWStructData
         ((alg_of_size_algebra_map_sum_left _ ((hy j).2.2.2.1 l).1).mono hG2Le4) ((hy j).2.2.2.1 l).2)
     · exact quot_of_size_mono hG1Le5 (Γ.quot i)
     · refine ⟨X (some l), 1, ((polynomial_bound_properties2 (Option (Fin (S.r + 1))) (Option (Fin (S.r + 1))) 0 0 0 0).2.2.1 _).mono
@@ -226,7 +226,7 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
           (by simp [Nat.one_le_two_pow])
       · simp only [map_one, one_mul, aeval_X]
         rfl
-  choose numPoly2 denPoly2 hqa hqb hqNonvanish hNumBound2 using hquot
+  choose numPoly2 denPoly2 hqa hqb hqNonvanish hQuotEq using hquot
   choose elimPoly hPolySpec10 hLeadNe2 hEta3 using fun l => exists_bounded_relation_lead_ne_zero hu (hTBound8 l)
   let reindex2 : MvPolynomial (Fin Γ.a) ℤ →+*
       MvPolynomial (Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) ⊕ (Fin Γ.a ⊕ Fin (S.r + 1))) ℤ :=
@@ -240,7 +240,7 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
     have hGLeG : S.ω.g ≤ G m := hg1.trans (hlt m).le
     have h1 : Γ.p * S.ω.g ≤ G^[2] m := (hsum 1 m Γ.p S.ω.g hp hGLeG).2.1
     have hrLe10 : S.r + 1 ≤ G^[2] m := hr1.trans ((hlt m).le.trans (hGProp 1 2 m m (by norm_num) le_rfl))
-    have h2 : N * (S.r + 1) ≤ G^[3] m := (hsum 2 m N (S.r + 1) hyProp hrLe10).2.1
+    have h2 : N * (S.r + 1) ≤ G^[3] m := (hsum 2 m N (S.r + 1) hNBound hrLe10).2.1
     have h3 : Γ.p * S.ω.g + N * (S.r + 1) ≤ G^[4] m :=
       (hsum 3 m _ _ (h1.trans (hGProp 2 3 m m (by norm_num) le_rfl)) h2).1
     have ha : Γ.a + (S.r + 1) + 1 ≤ G^[4] m := by
@@ -260,7 +260,7 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
     calc _ ≤ G (G^[8] m) := hG.1 h7
       _ = G^[9] m := (Function.iterate_succ_apply' G 8 m).symm
       _ ≤ G^[50] m := hGProp 9 50 m m (by norm_num) le_rfl
-  have hbx : ∀ q, aeval extPoint (denPoly2 q) ≠ 0 := fun q => hAction _ ((hqb q).mono hG5Le50) (hqNonvanish q)
+  have hbx : ∀ q, aeval extPoint (denPoly2 q) ≠ 0 := fun q => hPreserveNonvanish _ ((hqb q).mono hG5Le50) (hqNonvanish q)
   have hR : ∀ l, (mappedPolys l).eval₂ (aeval combinedPoint).toRingHom (algebraMap C Ω (η l)) = 0 := by
     intro l
     rw [Polynomial.eval₂_map]
@@ -275,7 +275,7 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
   have hlead : ∀ l, aeval (fun q => aeval extPoint (numPoly2 q) / aeval extPoint (denPoly2 q)) (mappedPolys l).leadingCoeff ≠ 0 := by
     intro l
     rw [Polynomial.leadingCoeff_map_of_injective (rename_injective _ (Sum.inr_injective.comp Sum.inl_injective))]
-    refine specialise_quotients_aeval_ne_zero hG (hM _ (hGProp 2 6 m m (by norm_num) le_rfl)) W extPoint hAction numPoly2 denPoly2 (fun q => ⟨hqa q, hqb q⟩) combinedPoint hqNonvanish hNumBound2 _
+    refine specialise_quotients_aeval_ne_zero hG (hM _ (hGProp 2 6 m m (by norm_num) le_rfl)) W extPoint hPreserveNonvanish numPoly2 denPoly2 (fun q => ⟨hqa q, hqb q⟩) combinedPoint hqNonvanish hQuotEq _
       (((hPolySpec10 l).2 _).rename _) ?_
     change aeval combinedPoint (rename (Sum.inr ∘ Sum.inl) (elimPoly l).leadingCoeff) ≠ 0
     rw [aeval_rename]
@@ -284,8 +284,8 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
       rfl
     rw [e]
     exact fun h => hLeadNe2 l ((map_eq_zero_iff _ (algebraMap C Ω).injective).1 h)
-  obtain ⟨A, φ, hWAux, hwAux, hEtaAux, hPhiMem, hφw, hSpecialization⟩ :=
-    exists_specialisation_of_roots W extPoint hWx numPoly2 denPoly2 combinedPoint hbx hNumBound2 (fun l => algebraMap C Ω (η l)) mappedPolys hR hlead
+  obtain ⟨A, φ, hWAux, hwAux, hEtaAux, hPhiOnW, hφw, hSpecialization⟩ :=
+    exists_specialisation_of_roots W extPoint hWx numPoly2 denPoly2 combinedPoint hbx hQuotEq (fun l => algebraMap C Ω (η l)) mappedPolys hR hlead
   have hAevalComm : ∀ p : MvPolynomial (Option (Fin (S.r + 1))) ℤ, aeval extPoint p = algebraMap F S.E (aeval fieldPoint p) := by
     intro p
     rw [hxF, ← aeval_algebraMap_apply]
@@ -296,12 +296,12 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
   have hVanish : ∀ (f : MvPolynomial (Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) ⊕ (Fin Γ.a ⊕ Fin (S.r + 1))) ℤ) (g'' : ℕ), g'' ≤ G^[6] m → Bounded2 g'' f → aeval combinedPoint f ≠ 0 →
       aeval quotientFamily f ≠ 0 := by
     intro f g'' hg hf hfw h0
-    refine specialise_quotients_aeval_ne_zero hG (hM g'' hg) W extPoint hAction numPoly2 denPoly2 (fun q => ⟨hqa q, hqb q⟩) combinedPoint hqNonvanish hNumBound2 f hf hfw ?_
+    refine specialise_quotients_aeval_ne_zero hG (hM g'' hg) W extPoint hPreserveNonvanish numPoly2 denPoly2 (fun q => ⟨hqa q, hqb q⟩) combinedPoint hqNonvanish hQuotEq f hf hfw ?_
     have e : (fun q => aeval extPoint (numPoly2 q) / aeval extPoint (denPoly2 q)) = algebraMap F S.E ∘ quotientFamily :=
       funext fun q => by rw [Function.comp_apply, hAevalComm, hAevalComm, map_div₀]
     rw [e, aeval_algebraMap_apply, h0, map_zero]
   have hRatio10 : ∀ l, quotientFamily (Sum.inr (Sum.inr l)) = z l / z o := fun l =>
-    (algebraMap F S.E).injective (by rw [← hPhiEq]; exact hPhiMem (some l))
+    (algebraMap F S.E).injective (by rw [← hPhiEq]; exact hPhiOnW (some l))
   let x' : Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) → F := fun i => quotientFamily (Sum.inl i)
   have hSpecX : Specialises2 W' x' := by
     intro f hf
@@ -318,7 +318,7 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
       rw [aeval_rename]
       change aeval (algebraMap C Ω ∘ W') hh ≠ 0
       rw [aeval_algebraMap_apply]
-      exact fun h => hhVanish ((map_eq_zero_iff _ (algebraMap C Ω).injective).1 h))
+      exact fun h => hhNonvanish ((map_eq_zero_iff _ (algebraMap C Ω).injective).1 h))
     rwa [aeval_rename] at h
   let indexEmbed : Option (Fin N) × Fin (S.r + 1) → Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) ⊕ (Fin Γ.a ⊕ Fin (S.r + 1)) :=
     fun q => q.1.elim (Sum.inr (Sum.inr q.2)) fun j => Sum.inl (some (Sum.inr (j, q.2)))
@@ -332,10 +332,10 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
   have hEvalNe13 : aeval (quotientFamily ∘ indexEmbed) hpS ≠ 0 := by
     have h := hVanish (rename indexEmbed hpS) (G (G^[4] m)) (hGIter4Le5.trans (hGProp 5 6 m m (by norm_num) le_rfl)) (hSAuxiliary.rename _) (by rw [aeval_rename, ← hXiEq4]; exact hSNe)
     rwa [aeval_rename] at h
-  obtain ⟨exceptSet, hTPow, hHeightBound⟩ := exists_bad_places_boundary_count_bound S.ω z hΛ hzoNe upperThreshold hRBound
+  obtain ⟨exceptSet, hGoodPlaces, hExceptBound⟩ := exists_bad_places_boundary_count_bound S.ω z hΛ hzoNe upperThreshold hRBound
   have hOutside : ∀ v ∉ exceptSet, ∃ j, IntegralAtFinitePlace S.ω.Λ v fun l => x' (some (.inr (j, l))) := by
     intro v hvNotMem
-    obtain ⟨idxJ, hjProp⟩ := hTPow v hvNotMem
+    obtain ⟨idxJ, hjProp⟩ := hGoodPlaces v hvNotMem
     have e : (fun l => (quotientFamily ∘ indexEmbed) (none, l)) = fun l => z l / z o := funext fun l => hRatio10 l
     obtain ⟨j, hj⟩ := hCoverFst F (quotientFamily ∘ indexEmbed) hXiFamily hEvalNe13 v idxJ (by rw [e]; exact hjProp)
     exact ⟨j, hj⟩
@@ -347,7 +347,7 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
   let inrEmbed : Fin N × Fin (S.r + 1) → Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) ⊕ (Fin Γ.a ⊕ Fin (S.r + 1)) := fun q => Sum.inl (some (Sum.inr q))
   have hCardBound : Γ.a + Fintype.card (Fin N × Fin (S.r + 1)) + 1 ≤ G^[4] m := by
     have hrLe10 : S.r + 1 ≤ G^[2] m := hr1.trans ((hlt m).le.trans (hGProp 1 2 m m (by norm_num) le_rfl))
-    have h2 : N * (S.r + 1) ≤ G^[3] m := (hsum 2 m N (S.r + 1) hyProp hrLe10).2.1
+    have h2 : N * (S.r + 1) ≤ G^[3] m := (hsum 2 m N (S.r + 1) hNBound hrLe10).2.1
     have hca := Γ.card
     have ha : Γ.a + 1 ≤ G^[3] m :=
       ((hsum 1 m Γ.a 1 (show Γ.a ≤ G m by omega) (Nat.zero_lt_of_lt (hlt m))).1).trans
@@ -399,13 +399,13 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
       rw [aeval_algebraMap_apply]
     rw [e1]
     exact hSpecialization l
-  obtain ⟨F', hF', hDegF, hFieldProp⟩ := exists_number_field_degree_le_prod e (fun _ => G (G m)) fun l =>
+  obtain ⟨F', hF', hMemFPrime, hFieldProp⟩ := exists_number_field_degree_le_prod e (fun _ => G (G m)) fun l =>
     ⟨_, fun h0 => hLeadNe l (by
         have h := Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero (aeval (R := ℤ) quotientFamily).toRingHom (hLeadNe l)
         rw [h0, Polynomial.leadingCoeff_zero] at h
         exact h.symm),
       Polynomial.natDegree_map_le.trans (Polynomial.natDegree_map_le.trans (hPolySpec10 l).1), hRoot l⟩
-  let yQ : Fin (S.r + 1) → F' := fun l => ⟨e l, hDegF l⟩
+  let yQ : Fin (S.r + 1) → F' := fun l => ⟨e l, hMemFPrime l⟩
   have hVanishImp : ∀ q : MvPolynomial (Fin (S.r + 1)) S.k, aeval η q = 0 → aeval e q = 0 := by
     intro q hq
     have hAevalZero : aeval (fun l => algebraMap C Ω (η l)) (map (algebraMap S.k S.E) q) = 0 := by
@@ -420,17 +420,17 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
     importedLogForms.RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous (fun i => hVanishImp _ (hη.2.2 i))
       ⟨o, hη.1, by rw [heo]; exact one_ne_zero⟩
   have hPProp : P.Has2 fun l => φ ⟨ξ l, hWAux (some l)⟩ := by
-    have e2 : (fun l => φ ⟨ξ l, hWAux (some l)⟩) = x := funext fun l => hPhiMem (some l)
+    have e2 : (fun l => φ ⟨ξ l, hWAux (some l)⟩) = x := funext fun l => hPhiOnW (some l)
     rw [e2]
     exact hPx
   obtain ⟨hPQ, hQProp⟩ := specialise_coset_containment S hHasXi hSegProp hSegBound (by rw [← hδ]; exact hSegDelta) hstab hσ
-    ((hHasXi.isOn_iff_of_chart_coordinates hσ).2 hFixXi) A φ (fun l => hWAux (some l)) hEtaAux hPProp hQ
+    ((hHasXi.isOn_iff_of_chart_coordinates hσ).2 hAevalXiZero) A φ (fun l => hWAux (some l)) hEtaAux hPProp hQ
   obtain ⟨hlt', -, -, hIterMono, -⟩ := growth_closure_properties_hold G' hJ'.1
   have hGLeNext : ∀ b, G' b ≤ G'' b := fun b =>
     (hIterMono 1 (G'^[99] b) b b ((Nat.zero_lt_of_lt (hlt' b)).trans_le (hIterMono 1 99 b b (by norm_num) le_rfl))
       le_rfl).trans (hJ'.2 b)
   have hto : ∀ i, i ≤ 50 → G^[i] m ≤ G'' g := fun i hi =>
-    ((hGProp i 50 m m hi le_rfl).trans hOmega).trans (hGLeNext g)
+    ((hGProp i 50 m m hi le_rfl).trans hIterMBound).trans (hGLeNext g)
   have hIterMono2 : ∀ i, i ≤ 10 → G^[i] m ≤ G^[10] m := fun i hi => hGProp i 10 m m hi le_rfl
   haveI := hF'
   let coeffVals : Fin Γ.a → F := fun i => quotientFamily (Sum.inr (Sum.inl i))
@@ -506,7 +506,7 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
     have hGMono : (G (G^[3] m + d) : ℝ) ≤ G (G^[10] m + d) := by
       exact_mod_cast hG.1 (Nat.add_le_add_right (hIterMono2 3 (by norm_num)) d)
     have hcs : 0 ≤ S.ω.boundaryCount2 z + d * Real.log upperThreshold := by positivity
-    have hMulBound := mul_le_mul_of_nonneg_left hHeightBound (Nat.cast_nonneg (G (G^[3] m)) : (0 : ℝ) ≤ G (G^[3] m))
+    have hMulBound := mul_le_mul_of_nonneg_left hExceptBound (Nat.cast_nonneg (G (G^[3] m)) : (0 : ℝ) ≤ G (G^[3] m))
     have hMulRight := mul_le_mul_of_nonneg_right hIterLe hcs
     have hMulDisc := mul_le_mul_of_nonneg_right hGMono (show (0 : ℝ) ≤ 1 + Real.log |(discr F : ℝ)| by linarith)
     rw [hDegScale]
@@ -527,7 +527,7 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
   have ha : Γ.a ≤ G^[10] m := (by have := Γ.card; omega : Γ.a ≤ G m).trans (hIterMono2 1 (by norm_num))
   have hn : S.r + 1 ≤ G^[10] m := hr1.trans ((hlt m).le.trans (hIterMono2 1 (by norm_num)))
   have hR' : upperThreshold ≤ G^[10] m := hRBoundAlt.trans (hGIter4Le5.trans (hIterMono2 5 (by norm_num)))
-  exact nested_bound_of_iterated_lifts hIndexJ hJ' hOmega hc hD (hFinrankLe.trans (hIterMono2 3 (by norm_num))) ha hn hRBound hR' hY hU hV hL
+  exact nested_bound_of_iterated_lifts hIndexJ hJ' hIterMBound hc hD (hFinrankLe.trans (hIterMono2 3 (by norm_num))) ha hn hRBound hR' hY hU hV hL
 
 end CosetListReduction
 

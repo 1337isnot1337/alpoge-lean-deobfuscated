@@ -56,7 +56,7 @@ theorem proj_fixedOutside_eq_proj_empty {o : X} (ho : ∀ g : RenamingGroup, g �
   have cc := fixedOutside_closed_convex_nonempty ho Q
   let D : Set X := ⋃ J : Finset CoordSlot, fixedOutside X Q (J \ A)
   have hD : NonemptyClosedConvexSet (closure D) :=
-    (closedConvex_and_tendsto_proj_iUnion (fun J => cc (J \ A))
+    (closedConvex_and_tendsto_proj_closure_iUnion (fun J => cc (J \ A))
       (fun _ _ h => fixedOutside_mono Q (Finset.sdiff_subset_sdiff h le_rfl)) u).1
   have sub : ∀ J, Disjoint J A → fixedOutside X Q J ⊆ D := fun J hDisjJA =>
     Set.subset_iUnion_of_subset J (by rw [Finset.sdiff_eq_self_of_disjoint hDisjJA])

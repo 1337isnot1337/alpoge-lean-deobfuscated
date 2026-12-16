@@ -312,7 +312,7 @@ open Matrix BinaryPolynomial2 Polynomial
 open Siegel2 (MatrixFamily CoordinateFamily SymplecticIndex hcLe2 extendModuli siegelProof)
 variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {ρ : Vec2 D.n ℚ →ₗ[ℚ] MatrixFamily g ℚ} {τ : CoordinateFamily g} {i : MatrixFamily g ℚ}
   {c c₁ c₂ c₃ : HasBoundedDuplicationModel y U ρ i}
-theorem bounded_constant_of_component_bounds (l1 : Siegel2.coefficientNorm2) (localReg : galoisCompatibilityStatement) (r1 : uniformImpliesSemisimpleData) (hLeMul3 : centerSpectrumBoundStatement) {S : Scheme2} {D : Datum2} {g G : ℕ} (hG : 4 * Fintype.card (SymplecticIndex g) = G) (g₀ : G ≤ R₀)
+theorem bounded_constant_of_component_bounds (l1 : Siegel2.coefficientNorm2) (localReg : CongruenceOfGaloisCompatibility) (r1 : uniformImpliesSemisimpleData) (hLeMul3 : centerSpectrumBoundStatement) {S : Scheme2} {D : Datum2} {g G : ℕ} (hG : 4 * Fintype.card (SymplecticIndex g) = G) (g₀ : G ≤ R₀)
     (shiftedCoordEval : hPos13 R₀ (PureShimuraBounds2.UniformConstantBounds.expansionBoundConst D g)) (gp : hPos13 R₀ (PureShimuraBounds2.UniformConstantBounds.quadraticExtensionBound D G)) (is : hPos13 R₀ (PureShimuraBounds2.UniformConstantBounds.trivialTorsionFiberDescentBound D G)) (bp : hPos13 R₀ (PureShimuraBounds2.UniformConstantBounds.expansionRouteConst D G))
     (powAct : hPos13 R₀ (PureShimuraBounds2.UniformConstantBounds.expansionStatementConst S D G)) (height_bound_of_offdiag : hPos13 R₀ (PureShimuraBounds2.UniformConstantBounds.PermutationStatement G)) (fl : hPos13 R₀ (PureShimuraBounds2.UniformConstantBounds.expansionAuxConst G)) : ExistsAckBounded 20 R₀ (PureShimuraBounds2.UniformConstantBounds.binaryStatementConst S D g) := by
   classical

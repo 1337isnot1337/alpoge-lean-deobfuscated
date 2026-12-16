@@ -53,7 +53,7 @@ theorem AlmostSuperadditive.slope_eval_lower_bound (L : AlmostSuperadditive T s 
     push_cast
     linarith
 
-theorem AlmostSuperadditive.pair_error_le_three_mul_width (L : AlmostSuperadditive T s m dp w ε) (hε : 0 ≤ ε) (v : Option T.V)
+theorem AlmostSuperadditive.pair_error_le_three_mul_width_mul_eps (L : AlmostSuperadditive T s m dp w ε) (hε : 0 ≤ ε) (v : Option T.V)
     (x x' : LatticeExpression (StageAtom T))
     (hx : x.everyAtom (fun a => StageAtom.IsBounded2 T m a ∧ StageAtom.matchesSlot T v a))
     (hx' : x'.everyAtom (fun a => StageAtom.IsBounded2 T m a ∧ StageAtom.matchesSlot T v a))

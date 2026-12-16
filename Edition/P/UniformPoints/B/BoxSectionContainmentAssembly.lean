@@ -18,7 +18,7 @@ theorem graded_span_denominator_containment (reduction_box_of_analytic_propagati
     [Algebra k K] [Algebra K M] [Algebra k M] [IsScalarTower k K M] [Algebra k F] [Algebra F M] [IsScalarTower k F M] [Algebra Qbar k] [Algebra Qbar F] [IsScalarTower Qbar k F]
     [Fintype σ] [DecidableEq σ] [Fintype β] [DecidableEq β] [Fintype κ] [DecidableEq κ] {z : σ → K} {D : σ → Derivation k K K} {y : M} {E : Option σ → Derivation k M M} (f : TranscendenceBasisWithDualDerivations z D)
     (top : adjoin K {y} = ⊤) (hHomogeneousY : TranscendenceBasisWithDualDerivations (Option.elim · y (algebraMap K M ∘ z)) E) (hBase72 : FinitelyGeneratedExtension Qbar k) (ge : FinitenessOverClosure k K) {μ : ValuationSubring K → ℕ} (bounds_pull : GenericMultiplicityOne k μ) {n N : ℕ}
-    (hBox9 : Box k F (gradedSectionSpan D μ y n : Set M) N) {s : β → F} {v : κ → M} {derivs6 : κ → Derivation F M M} (scaled_chart_comparison_of_component_bounds : IsTranscendenceBasis Qbar s) (hHomogeneousV : TranscendenceBasisWithDualDerivations v derivs6) :
+    (hBox9 : Box k F (gradedSectionSpan D μ y n : Set M) N) {s : β → F} {v : κ → M} {derivs6 : κ → Derivation F M M} (scaled_chart_comparison_of_component_bounds : IsTranscendenceBasis Qbar s) (hDualBasisV : TranscendenceBasisWithDualDerivations v derivs6) :
     ∃ (S τ : Type) (_ : Field S) (_ : Fintype τ) (_ : DecidableEq τ) (_ : Algebra M S) (_ : Algebra F S) (_ : Algebra Qbar S) (_ : IsScalarTower F M S) (_ : IsScalarTower Qbar F S)
       (ξ : τ → S) (Δ : β ⊕ τ ⊕ κ → Derivation Qbar S S) (a c : M), TranscendenceBasisWithDualDerivations (Sum.elim (algebraMap F S ∘ s) (Sum.elim ξ (algebraMap M S ∘ v))) Δ ∧ a ≠ 0 ∧ (y ^ 2)⁻¹ * c ≠ 0 ∧
       (∀ O, IsDiscreteValuationRingOver F O → ∀ m g, HasLogJacobianValuationBound E O m g 1 → HasLogJacobianValuationBound derivs6 O m (g * c ^ m) 1) ∧ ∀ p (x : Fin p → M), ∃ Ψ : ℕ → ℕ → Submodule F S,
@@ -26,10 +26,10 @@ theorem graded_span_denominator_containment (reduction_box_of_analytic_propagati
         (IsEmpty κ → ∀ w, (∀ i, ξ i ∈ Ψ w 0) → Algebra.IsAlgebraic (adjoin k (gradedSectionSpan D μ y w : Set M)) M) ∧
         ∀ w, ∀ q ∈ gradedSectionSpan D μ y w, (∀ i, q * x i ∈ gradedSectionSpan D μ y w) → ∀ w' d g, algebraMap M S g ∈ Ψ w' d → q ^ d * g ∈ span F (gradedSectionSpan D μ y (w' + w * d) : Set M) := by
   obtain ⟨Ω, L, S, τ, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, O, φ, t, z', ξ, combined, j, a, fr, hTendstoLine, hξ, hFgTop2, tt, hAdaptedBasis, un, hSurj22, lo, hc, hs, hx, hj, hF, hActive, hV, a0, hγ⟩ :=
-    reduction_box_of_analytic_propagation k F M hBase72 hHomogeneousY.fg (interp f.tb ge top hHomogeneousY.tb) _ N hBox9 β κ s v scaled_chart_comparison_of_component_bounds hHomogeneousV.tb
+    reduction_box_of_analytic_propagation k F M hBase72 hHomogeneousY.fg (interp f.tb ge top hHomogeneousY.tb) _ N hBox9 β κ s v scaled_chart_comparison_of_component_bounds hDualBasisV.tb
   have := charZero_of_algebra k Ω
-  obtain ⟨supplement, hSupplement, -⟩ := (hDualDerivations Qbar L hFgTop2 _ _ hAdaptedBasis.1).1
-  obtain ⟨c, E', c0, g', tr, tg⟩ := transfer_scaled_valuation_bound hDualDerivations polynomial_independence_lift_of_ratios hHomogeneousY hTendstoLine hHomogeneousV fr tt hξ hSupplement
+  obtain ⟨dualDerivsL, hDualDerivsL, -⟩ := (hDualDerivations Qbar L hFgTop2 _ _ hAdaptedBasis.1).1
+  obtain ⟨c, E', c0, g', tr, tg⟩ := transfer_scaled_valuation_bound hDualDerivations polynomial_independence_lift_of_ratios hHomogeneousY hTendstoLine hDualBasisV fr tt hξ hDualDerivsL
   obtain ⟨K', j', fr', hFramePrime, hj', top'⟩ := sub2 j f.tb top fr.1 (g'.tb.1.comp some (Option.some_injective σ))
   obtain ⟨D', f', -⟩ := (hDualDerivations Ω K' (fg_of_adjoin_range_eq_top j' f.fg fr'.1) _ _ hFramePrime).1
   obtain ⟨𝒱, I, hValuationSet, hDistinguishedValuation, mU⟩ := graded_mem_iff_valuation_bounds Ω K' L σ _ D' (j y) E' f' top' (by rw [opt j j' hj' y z]; exact g') (pull μ j'.toRingHom)
@@ -46,22 +46,22 @@ theorem graded_span_denominator_containment (reduction_box_of_analytic_propagati
   have gj : ∀ g, (j g, algebraMap M S g) ∈ inducedMap φ := fun g => mem_split_iff.2 (hj g)
   obtain ⟨hΘ, hPhiTheta⟩ : ∃ h, φ ⟨algebraMap Ω L (t none) * ((algebraMap Ω L (t none))⁻¹ * j ((y ^ 2)⁻¹ * c)), h⟩ = algebraMap M S ((y ^ 2)⁻¹ * c) :=
     mem_split_iff.1 (by rw [mul_inv_cancel_left₀ un.1]; exact gj _)
-  obtain ⟨Ψ, selectedCoordinates, hΨ⟩ := hResidueSystem L S (Option β ⊕ τ ⊕ κ) (β ⊕ τ ⊕ κ) O φ (Sum.elim (algebraMap Ω L ∘ t) (Sum.elim ξ (j ∘ v))) (Sum.inl none) supplement ε _ Δ hSurj22 lo hc hSupplement hAdaptedBasis un hε hDelta30 𝒱 I ((algebraMap Ω L (t none))⁻¹ * j ((y ^ 2)⁻¹ * c)) (j y) hΘ F (Fin p)
+  obtain ⟨Ψ, hBigradedSystem, hΨ⟩ := hResidueSystem L S (Option β ⊕ τ ⊕ κ) (β ⊕ τ ⊕ κ) O φ (Sum.elim (algebraMap Ω L ∘ t) (Sum.elim ξ (j ∘ v))) (Sum.inl none) dualDerivsL ε _ Δ hSurj22 lo hc hDualDerivsL hAdaptedBasis un hε hDelta30 𝒱 I ((algebraMap Ω L (t none))⁻¹ * j ((y ^ 2)⁻¹ * c)) (j y) hΘ F (Fin p)
     (fun i => ⟨j (x i), (hj (x i)).1⟩) (fun U m => ⟨UniformBounds2.IsDiscreteValuationRingOver.dropUnit (hValuationSet U m).1, tg U y _ (tt.1.ne_zero none) (hValuationSet U m).1 (hValuationSet U m).2⟩) hDistinguishedValuation (hPhiTheta.trans_ne ((map_ne_zero _).2 hThetaNe15))
     (hF.le.trans (image_mono fun g q U m => by
       obtain ⟨r, q⟩ := q
       rw [← q]
       exact (hValuationSet U m).1.2 r))
   have ex : (φ ∘ fun i => (⟨j (x i), (hj (x i)).1⟩ : O)) = algebraMap M S ∘ x := funext fun i => (hj (x i)).2
-  replace selectedCoordinates : BigradedExtensionSystem Δ (algebraMap M S ((y ^ 2)⁻¹ * c)) (algebraMap M S ∘ x) Ψ := by rw [← ex, ← hPhiTheta]; exact selectedCoordinates
+  replace hBigradedSystem : BigradedExtensionSystem Δ (algebraMap M S ((y ^ 2)⁻¹ * c)) (algebraMap M S ∘ x) Ψ := by rw [← ex, ← hPhiTheta]; exact hBigradedSystem
   have hMemPsiIff : ∀ w d b, b ∈ Ψ w d ↔ ∃ g, ((∀ U ∈ 𝒱, U.valuation g ≤ ht (j ∘ x) U ^ d) ∧ I.valuation g ≤ I.valuation (j y) ^ w * ht (j ∘ x) I ^ d) ∧ (g, b) ∈ inducedMap φ := fun w d b => by
     rw [← SetLike.mem_coe, hΨ, mem_graphImage_iff]
     rfl
   have m0 : ∀ w b, b ∈ Ψ w 0 ↔ ∃ g ∈ span Ω (j '' gradedSectionSpan D μ y w), (g, b) ∈ inducedMap φ := fun w b => by
     simp only [hMemPsiIff, pow_zero, mul_one, mU, ValuationSubring.valuation_le_one_iff]
-  refine ⟨Ψ, selectedCoordinates, ⟨(map_ne_zero _).2 a0, fun γ l => (m0 _ _).2 (mem_graphImage_iff.1 (hγ γ l))⟩, fun w g m => (m0 _ _).2 ⟨j g, subset_span ⟨g, m, rfl⟩, gj g⟩, fun _ w h => ?_, fun w q hFirstMem9 hSecondMem9 w' d g h => ?_⟩
+  refine ⟨Ψ, hBigradedSystem, ⟨(map_ne_zero _).2 a0, fun γ l => (m0 _ _).2 (mem_graphImage_iff.1 (hγ γ l))⟩, fun w g m => (m0 _ _).2 ⟨j g, subset_span ⟨g, m, rfl⟩, gj g⟩, fun _ w h => ?_, fun w q hFirstMem9 hSecondMem9 w' d g h => ?_⟩
   · choose G m e' using fun i => (m0 _ _).1 (h i)
-    refine isAlgebraic_of_card_le_algIndep j _ (isTranscendenceBasis_sum_elim hTendstoLine hHomogeneousV.tb) (up (φ := φ) (E := M) (fun c b h => ?_) e' hActive) (fun i => mem_adjoin_of_mem_span (m i)) (by simp)
+    refine isAlgebraic_of_card_le_algIndep j _ (isTranscendenceBasis_sum_elim hTendstoLine hDualBasisV.tb) (up (φ := φ) (E := M) (fun c b h => ?_) e' hActive) (fun i => mem_adjoin_of_mem_span (m i)) (by simp)
     obtain ⟨d, rfl⟩ := hF.ge (mem_graphImage_iff.2 ⟨_, ⟨c, rfl⟩, h⟩)
     exact ⟨_, (IsScalarTower.algebraMap_apply F M S d).symm⟩
   · obtain ⟨G, ⟨hValuationBounds, hIValuationBound⟩, e'⟩ := (hMemPsiIff _ _ _).1 h

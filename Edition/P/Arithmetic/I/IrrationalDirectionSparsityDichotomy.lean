@@ -11,7 +11,7 @@ public import P.Arithmetic.S.SectorPackingReductionFramework
 namespace ArithmeticCore.Deduction2.sourceSectorPacking
 open MvPolynomial ArithmeticCore.Deduction2.BinaryValues2
 
-private lemma top_degree_is_near_optimal_slice (f : BinaryPolynomial2) (hf : f ≠ 0) : IsMaxWeight f 1 f.totalDegree := by
+private lemma top_degree_is_max_weight (f : BinaryPolynomial2) (hf : f ≠ 0) : IsMaxWeight f 1 f.totalDegree := by
   have hw : ∀ m : Fin 2 →₀ ℕ, wt 1 m = ((m.sum fun _ e => e : ℕ) : ℚ) := by
     intro m
     simp [wt, Finsupp.sum_fintype, Fin.sum_univ_two]
@@ -27,7 +27,7 @@ theorem irrational_direction_dichotomy : IrrationalDirectionReduction := by
   have hf : f ≠ 0 := by
     rintro rfl
     simp at hFCondition
-  have htop := top_degree_is_near_optimal_slice f hf
+  have htop := top_degree_is_max_weight f hf
   rcases Nat.eq_zero_or_pos (edgeRootMultiplicity f 1 f.totalDegree a) with h0 | hpos
   · exact Or.inl (hInitialAssumption f a hFCondition ha h0)
   have hnr : ¬ ((1 : ℚ).num = 1 ∧ ∃ r : ℚ, a ^ (1 : ℚ).den = r) := by

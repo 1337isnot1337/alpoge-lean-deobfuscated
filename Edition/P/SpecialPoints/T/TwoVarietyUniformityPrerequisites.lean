@@ -17,6 +17,6 @@ def BoundedDenominator : Prop := LinearGroup.ForAllThetaCoordinateModels fun D D
   ∃ N : ℕ, 0 < N ∧ N ≤ (X + 2) ^ A 9 R ∧ ∀ (a : Vec2 D.n ℤ) (b : Vec2 D'.n ℚ), LinearGroup.prob e (matrixCentralizer a) b ∈ G → ∃ t, (N : ℚ) • b = matrixCentralizer t
 def transferAcrossDomain : Prop := ∀ n (L : LieLattice2 n), ∀ J ∈ periodPoints2 L, ∀ J' ∈ hermitianDomain2 L J, ∀ M R r (θ' : Fin r → Frame2 L J' → ℂ) ζ k,
   ImportedModel L J' θ' M R ζ → EffectiveSubspaceAndDenominatorBounds L J' θ' M ζ k → ∃ θ : Fin r → Frame2 L J → ℂ, ImportedModel L J θ M R ζ ∧ EffectiveSubspaceAndDenominatorBounds L J θ M ζ k
-def uniformFromCore : Prop := PureShimuraBounds2.F.SpecialStructureSpec → PureShimuraBounds2.F.frameExistence2 → MinimalSubspaceSpanBound → BoundedDenominator → transferAcrossDomain → ∀ F, ReductionInputs F → PeriodCoordinatesSatisfyDomain F → importedTwoVarietyStatement
+def uniformFromCore : Prop := PureShimuraBounds2.F.SpecialStructureSpec → PureShimuraBounds2.F.OptimalFinitenessFromThetaBounds → MinimalSubspaceSpanBound → BoundedDenominator → transferAcrossDomain → ∀ F, ReductionInputs F → PeriodCoordinatesSatisfyDomain F → importedTwoVarietyStatement
 
 end PureShimuraBounds2.G

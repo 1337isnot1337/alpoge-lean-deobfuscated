@@ -104,9 +104,9 @@ end BoundedTranslatesFromSpecialisation
 open BoundedTranslatesFromSpecialisation MvPolynomial ArithmeticCore.V.Vojta
 
 theorem bounded_translates_of_specialisation : BoundedTranslatesFromSpecialisation := by
-  intro G G' hTorusMulJ hT hG S g θ hS K₀ _ _ _ _ Z chartIndex4 ζ T₀ hFibreInterp hloc q hq hSupport
+  intro G G' hIterLift hT hG S g θ hS K₀ _ _ _ _ Z chartIndex4 ζ T₀ hChartData hloc q hq hSupport
   classical
-  obtain ⟨hPowP, hProjAux, hind, hsize⟩ := hFibreInterp
+  obtain ⟨hInChart, hZHasCoords, hind, hsize⟩ := hChartData
   have hr : S.r + 1 ≤ g := by obtain ⟨_, ⟨-, -, -, hr, -⟩, -⟩ := hS; exact hr
   haveI : CharZero S.E := charZero_of_injective_algebraMap (algebraMap S.k S.E).injective
   haveI : CharZero K₀ := charZero_of_injective_algebraMap (algebraMap S.E K₀).injective
@@ -139,21 +139,21 @@ theorem bounded_translates_of_specialisation : BoundedTranslatesFromSpecialisati
     · simp only [cc, if_pos h]; exact ⟨fun i => Nat.lt_succ_iff.1 (c i).2, h⟩
     · simp only [cc, if_neg h]; exact ⟨hcZeroBound, hEvalNeZero⟩
   choose w hwSpec13 hwBound6 using fun c => haSpec8 D (cc c) hDoubleLeD (hcc c).1 (hcc c).2
-  choose s hs hw1 hTEstimate using fun c => exists_point_of_chart_specialisation S (Ω := Ω) hPowP (hwBound6 c)
+  choose s hs hw1 hwEqOnT0 using fun c => exists_point_of_chart_specialisation S (Ω := Ω) hInChart (hwBound6 c)
   let e := (Fintype.equivFin (T₀ → Fin (D + 1))).symm
   refine ⟨Fintype.card (T₀ → Fin (D + 1)), fun j => s (e j), fun j => w (e j), ?_, fun j => ⟨hs (e j), fun l =>
-    exceptional_mono (exceptional_of_algOfSize_empty (hwSpec13 (e j) l)) (translate_grid_growth_bounds hTorusMulJ g).2⟩, ?_⟩
+    exceptional_mono (exceptional_of_algOfSize_empty (hwSpec13 (e j) l)) (translate_grid_growth_bounds hIterLift g).2⟩, ?_⟩
   · rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe]
-    exact (Nat.pow_le_pow_right (by omega) (hT₀.trans hr)).trans (translate_grid_growth_bounds hTorusMulJ g).1
+    exact (Nat.pow_le_pow_right (by omega) (hT₀.trans hr)).trans (translate_grid_growth_bounds hIterLift g).1
   intro M _ _ _ _ X
-  obtain ⟨P, hPdeg, hPRoot, hPAux⟩ := exists_translate_test_polynomial S hS hPowP hProjAux hloc hq hSupport X
-  obtain ⟨H, hHNonneg, hHDeg, hHSpec12⟩ := exists_nonvanishing_witness hTorusMulJ.1 hT.1 ζ T₀ (by simpa using hr) hind hsize P hPdeg hPRoot
+  obtain ⟨P, hPdeg, hPRoot, hPAux⟩ := exists_translate_test_polynomial S hS hInChart hZHasCoords hloc hq hSupport X
+  obtain ⟨H, hHNeZero, hHDeg, hHSpec12⟩ := exists_nonvanishing_witness hIterLift.1 hT.1 ζ T₀ (by simpa using hr) hind hsize P hPdeg hPRoot
   have hDegLe : (H * aMapped).totalDegree ≤ D := by
     refine (totalDegree_mul _ _).trans ?_
     have hA : aMapped.totalDegree ≤ G (g + g) := (total_degree_map_le5 (Int.castRingHom S.E) a).trans haDeg
     have hDDef2 : D = G^[20] (g + (g + 1) * (g + 1) + 1) + G (g + g) + g + g := rfl
     omega
-  obtain ⟨c, hcSpec, hc⟩ := exists_nat_grid_eval_ne_zero (mul_ne_zero hHNonneg hPolyNeZero5) hDegLe
+  obtain ⟨c, hcSpec, hc⟩ := exists_nat_grid_eval_ne_zero (mul_ne_zero hHNeZero hPolyNeZero5) hDegLe
   rw [eval_mul] at hc
   have hca : eval (fun i => (c i : ℤ)) a ≠ 0 := fun h => (right_ne_zero_of_mul hc) (by rw [hEvalCast, h, Int.cast_zero])
   refine ⟨e.symm fun i => ⟨c i, Nat.lt_succ_of_le (hcSpec i)⟩, fun τ => ?_⟩
@@ -165,10 +165,10 @@ theorem bounded_translates_of_specialisation : BoundedTranslatesFromSpecialisati
   have hActMem : Z.Specialises2 S.E (S.act2 τ (s c')) := by
     have : S.act2 τ (s c') ∈ S.specialisations Z := hloc ▸ Set.mem_univ _
     exact this
-  have hspec : SpecializesPolynomialRelations S.E ζ fun l => τ (w c' l) := (importedLogForms.RationalPoint2.specialises_iff_normalized_aeval hProjAux hActHom hPowP.2.1 hτ1).1 hActMem
+  have hspec : SpecializesPolynomialRelations S.E ζ fun l => τ (w c' l) := (importedLogForms.RationalPoint2.specialises_iff_normalized_aeval hZHasCoords hActHom hInChart.2.1 hτ1).1 hActMem
   have hHEvalNe : aeval (fun t : T₀ => τ (w c' t)) H ≠ 0 := by
     have : (fun t : T₀ => τ (w c' t)) = fun i => (c i : S.E) := by
-      funext t; rw [hTEstimate, hccEq, map_natCast]
+      funext t; rw [hwEqOnT0, hccEq, map_natCast]
     rw [this]
     exact left_ne_zero_of_mul hc
   exact hPAux _ _ hActHom hτ1 (hHSpec12 S.E _ hspec hHEvalNe)

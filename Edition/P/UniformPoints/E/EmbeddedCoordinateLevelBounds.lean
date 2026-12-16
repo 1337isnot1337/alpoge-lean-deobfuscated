@@ -45,8 +45,8 @@ theorem embedded_coordinate_level_bound (hAdaptedValuations : UniformPoints2.W.A
     exact Nat.mul_le_mul ((Nat.pow_le_pow_left hM _).trans (Nat.pow_le_pow_right (by omega) hTopLe)) (Nat.mul_le_mul_right _ hTopLe))
     fun i q => HasScaledJacobianBound D x (s + 4 * card σ * e) (i + 1 + 2 * e) (ψ i) (Fin.append (fun a => ψ i * U i a) (0 : Fin s → K)) (E q.1 q.2.1 q.2.2.1) q.2.2.2
   have hV : ∀ i, Fin.append (fun a => ψ i * U i a) (0 : Fin s → K) ≠ 0 ∧ ∀ a, Fin.append (fun a => ψ i * U i a) (0 : Fin s → K) a ∈ UniformBounds2.toFamily2 k x ^ (B + s) := fun i => ⟨fun q => by
-    obtain ⟨g, hGBound, hg⟩ := n' (s + 4 * card σ * e) le_self_add (i + 1 + 2 * e) (by omega)
-    refine hGBound ((Submodule.span_le (p := ⊥)).2 (range_subset_iff.2 fun a => ?_) ((hU i).ge (mem_weightedDerivationSpace_iff.2 hg)))
+    obtain ⟨g, hgNeZero, hg⟩ := n' (s + 4 * card σ * e) le_self_add (i + 1 + 2 * e) (by omega)
+    refine hgNeZero ((Submodule.span_le (p := ⊥)).2 (range_subset_iff.2 fun a => ?_) ((hU i).ge (mem_weightedDerivationSpace_iff.2 hg)))
     exact (mul_eq_zero.1 ((Fin.append_left (fun a => ψ i * U i a) (0 : Fin s → K) a).symm.trans (congrFun q _))).resolve_left (hPsiNe2 i), fun a => by
     refine Fin.addCases (fun a => ?_) (fun a => ?_) a
     · beta_reduce

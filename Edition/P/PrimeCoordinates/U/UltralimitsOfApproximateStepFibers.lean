@@ -83,7 +83,7 @@ private theorem EquivariantFamilyData.exists_zero_error_fiber_lim_H (hε : Tends
   refine ⟨{
     H j := E.U.lim fun n => (Φ n).H j
     G_equivariant g j hj := by simp only [E.action_ultralimitFiltration _ (flat_H_of_ne_zero hε Φ hj), fun n => (Φ n).G_equivariant g j hj]
-    H_smul_weight c j hc := by simp only [fun n => (Φ n).H_smul_weight c j hc]
+    H_smul_invariant c j hc := by simp only [fun n => (Φ n).H_smul_invariant c j hc]
     tail A := by
       rw [transfer_vectorStarAtInfinity, dist_toFiltration_truncate]
       exact le_of_tendsto_of_tendsto' (E.tendsto_dist_truncate2 h₀ A) (hε.const_add _) fun n => (Φ n).tail A

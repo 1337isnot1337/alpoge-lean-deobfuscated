@@ -46,7 +46,7 @@ def PrimeAvoidanceFiniteness : Prop := ForAllBoundedModels fun T m R => (RingHom
 def BoundedIntegralProps : Prop := ForAllBoundedModels fun T m R => ∀ f, (∀ ξ, GeneralPosition2 ξ → firstRadius ℂ R (hCrossIntegral m ξ) (T.ev ξ f) → IsBoundedIntegral m (F R) f) ∧ (IsBoundedIntegral m R f →
   (∀ x, firstRadius ℂ (F R) (hCrossIntegral m x) (T.ev x f)) ∧ (Ab R fun _ V => f ∈ m.B V ⊥) ∧ (∀ j ≤ R, T.extendedDegree j f → f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ → SubFamily m (F R) f) ∧
     ∃ A, Lattice3.logT m A ∧ f ∈ T.perm_apply_eq_of_fixes_torsion A ∧ A.relIndex m.Γ ∣ R.factorial)
-def BoundedDenominator : Prop := ForAllBoundedModels fun T m R => ∀ (ι : Type) [Fintype ι] (u : ι → T.R), Fintype.card ι ≤ R → (∀ i, IsBoundedIntegral m R (u i)) →
+def IntegralEvaluationRangeCoefficientBound : Prop := ForAllBoundedModels fun T m R => ∀ (ι : Type) [Fintype ι] (u : ι → T.R), Fintype.card ι ≤ R → (∀ i, IsBoundedIntegral m R (u i)) →
   coeffBound2 (F R) (· ∈ Set.range fun x => (hCrossIntegral m x, fun i => T.ev x (u i)))
 def InFundamentalDomain {T : AuxiliaryBounds} (m : T.termModel) {ι : Type} (a : ι → T.R) (f : T.R) : Prop :=
   ∃ q ∈ Algebra.adjoin AlgNumbers (Set.range m.z ∪ Set.range a), q ≠ 0 ∧ q * f ∈ Algebra.adjoin AlgNumbers (Set.range m.z ∪ Set.range a)

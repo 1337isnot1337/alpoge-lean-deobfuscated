@@ -18,7 +18,7 @@ def TopFormHeightFiniteness : Prop := forallNumberFieldModels fun L K _ _ _ _ _ 
 
 def TopFormFinitenessReduction : Prop := TopFormCoordinates → TopFormBaseChange → ModelNormCompat → AlgebraicValuationBasics → BaseChangeCompositum → TopFormHeightFiniteness
 
-def FaltingsBoundReduction : Prop := ModelNormCompat → CompositumDescent → EverywhereRegularClosure → UniformizationEighthPowerNormBounds → Small2 → TopFormHeightFiniteness → faltingsHeightLeFormBound →
+def ArchimedeanTopFormBoundReduction : Prop := ModelNormCompat → CompositumDescent → EverywhereRegularClosure → UniformizationEighthPowerNormBounds → Small2 → TopFormHeightFiniteness → faltingsHeightLeFormBound →
   ∀ R C C', ThetaHeightBoundForAbelian R C → FaltingsHeightBound2 C' → ArchimedeanTopFormBound
 
 end ArithmeticCore.AbelianHeights2.Dual

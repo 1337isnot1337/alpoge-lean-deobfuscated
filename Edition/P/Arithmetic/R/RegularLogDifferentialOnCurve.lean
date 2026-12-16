@@ -254,7 +254,7 @@ theorem inv_y_tau_smul_D_mem_span [CharZero k] {x y τ : L} {c : k} {m n : ℕ} 
     refine valuation_add_eq_one_of_lt h4 (valuation_mul_lt_one2 hValXAddOneLtOne (add_mem (mul_mem (add_mem (natCast_mem O r) (one_mem O))
       (sub_mem hXAddOneMem (ofNat_mem O 3))) (mul_mem hNO
         (sub_mem (mul_mem (ofNat_mem O 2) hXAddOneMem) (ofNat_mem O 3)))))
-  have hPolynomialIdentity : ((r : L) + 1) * ((x + 1) ^ 2 - 3 * (x + 1) + 4) +
+  have hDenomNeZero : ((r : L) + 1) * ((x + 1) ^ 2 - 3 * (x + 1) + 4) +
       (2 * (m : L) + r + 1) * (x + 1) * (2 * (x + 1) - 3) ≠ 0 := by
     intro h0; rw [h0, map_zero] at hE; exact zero_ne_one hE
   have hN : 2 * (m : L) + r + 1 ≠ 0 := by exact_mod_cast (by omega : 2 * m + r + 1 ≠ 0)
@@ -263,7 +263,7 @@ theorem inv_y_tau_smul_D_mem_span [CharZero k] {x y τ : L} {c : k} {m n : ℕ} 
         (2 * (m : L) + r + 1) * (x + 1) * (2 * (x + 1) - 3))) •
       KaehlerDifferential.D k L (y / τ) := by
     rw [Derivation.leibniz_div, hDy4, hDTau2]
-    conv_lhs => rw [inv_y_tau_explicit_identity hP hy hTauNe9 hX hN hPolynomialIdentity]
+    conv_lhs => rw [inv_y_tau_explicit_identity hP hy hTauNe9 hX hN hDenomNeZero]
     module
   rw [he]
   exact smul_D_mem_span (by rw [div_eq_mul_inv]; exact mul_mem (mul_mem (ofNat_mem O 2) hNO) (inv_mem' hE))

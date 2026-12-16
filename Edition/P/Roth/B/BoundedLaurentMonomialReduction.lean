@@ -283,7 +283,7 @@ private theorem eval_reduction_eq_laurent_monomial {K : Type} [Field K] {s m : �
       have h0 : (0 : ℤ) ≤ 2 * s * D₀ := by positivity
       have h1 : (1 : ℤ) ≤ D := by linarith
       exact_mod_cast h1
-    have hDegreeLeN : reductionMeasure D v ≤ n := by push_cast at hWitness; omega
+    have hMeasureLeN : reductionMeasure D v ≤ n := by push_cast at hWitness; omega
     rw [reductionPolynomial]
     split_ifs with hBound137 hu hd
     · rw [Finset.sum_eq_single (boxIndex D v hBound137)]
@@ -296,8 +296,8 @@ private theorem eval_reduction_eq_laurent_monomial {K : Type} [Field K] {s m : �
       generalize hu.choose = j at hj ⊢
       have hMeasureLt := measure_sub_twice_side_lt D hD1 v j hj
       have hShiftLt := fun i => measure_sub_side_add_shift_lt D D₀ hD v (e i) j hj (he i)
-      rw [ih _ (lt_of_lt_of_le hMeasureLt hDegreeLeN)]
-      have hRec4 := fun i => ih _ (lt_of_lt_of_le (hShiftLt i) hDegreeLeN)
+      rw [ih _ (lt_of_lt_of_le hMeasureLt hMeasureLeN)]
+      have hRec4 := fun i => ih _ (lt_of_lt_of_le (hShiftLt i) hMeasureLeN)
       simp only [hRec4]
       have hP : monomialEval x v =
           monomialEval x (v + Pi.single j (-(D : ℤ))) * x j ^ (D : ℤ) := by
@@ -321,8 +321,8 @@ private theorem eval_reduction_eq_laurent_monomial {K : Type} [Field K] {s m : �
       generalize hd.choose = j at hj ⊢
       have hMeasureLt := measure_add_twice_side_lt D hD1 v j hj
       have hShiftLt := fun i => measure_add_side_add_shift_lt D D₀ hD v (e i) j hj (he i)
-      rw [ih _ (lt_of_lt_of_le hMeasureLt hDegreeLeN)]
-      have hRec4 := fun i => ih _ (lt_of_lt_of_le (hShiftLt i) hDegreeLeN)
+      rw [ih _ (lt_of_lt_of_le hMeasureLt hMeasureLeN)]
+      have hRec4 := fun i => ih _ (lt_of_lt_of_le (hShiftLt i) hMeasureLeN)
       simp only [hRec4]
       have hP : monomialEval x v =
           monomialEval x (v + Pi.single j (D : ℤ)) * x j ^ (-(D : ℤ)) := by

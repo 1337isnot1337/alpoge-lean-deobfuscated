@@ -16,7 +16,7 @@ attribute [local irreducible] archimedeanFormNorm localFormNorm
 
 variable {E F : Type} [Field E] [Field F] [Algebra AlgebraicNumbers3 E] [Algebra AlgebraicNumbers3 F] {g : ℕ}
 
-private theorem triple_form_eq_of_map_eq (h : TopFormBaseChange) (j : E →ₐ[AlgebraicNumbers3] F) {φ ψ : E} {x T : Fin g → E} (b : IsFiniteTranscendenceBasis2 AlgebraicNumbers3 T)
+private theorem top_form_eq_of_map_eq (h : TopFormBaseChange) (j : E →ₐ[AlgebraicNumbers3] F) {φ ψ : E} {x T : Fin g → E} (b : IsFiniteTranscendenceBasis2 AlgebraicNumbers3 T)
     (e : tripleForm AlgebraicNumbers3 (j φ) (j ∘ x) = tripleForm AlgebraicNumbers3 (j ψ) (j ∘ T)) : tripleForm AlgebraicNumbers3 φ x = tripleForm AlgebraicNumbers3 ψ T := by
   have := (h AlgebraicNumbers3 E AlgebraicNumbers3 F (RingHom.id _) j g 2 ![φ, -ψ] ![x, T] (RingHom.ext j.commutes)).2
     (Algebra.IsAlgebraic.of_finite AlgebraicNumbers3 AlgebraicNumbers3) ⟨T, b⟩ (by simpa [tripleForm, add_neg_eq_zero] using e)
@@ -54,7 +54,7 @@ private theorem frame_of_comp_frame (j : E →ₐ[AlgebraicNumbers3] F) {y : Fin
     (RingEquiv.refl F) (RingHom.ext fun z => congrArg Subtype.val (k.apply_symm_apply z))
   exact .of_injective (⟨(j : E →+* F), fun _ => rfl⟩ : E →ₐ[adjoin AlgebraicNumbers3 (Set.range y)] F).toLinearMap j.injective
 
-public theorem embedding_height_compatibility : archRegularStep := by
+public theorem embedding_form_norm_compatibility : archRegularStep := by
   intro hB hM _ hA hC E F _ _ _ _ a j g φ₀ x₀ ⟨⟨b₀, z₀, r₀⟩, c₀, h⟩
   have b₂ : IsFiniteTranscendenceBasis2 AlgebraicNumbers3 (j ∘ a ∘ x₀) := ((hB AlgebraicNumbers3 E g x₀).2.2 b₀).2.1 _
     ((b₀.1.map' a.injective).map' j.injective)
@@ -75,7 +75,7 @@ public theorem embedding_height_compatibility : archRegularStep := by
   refine ⟨r₁, hC.1 E F a g φ₀ x₀ _ _ 1 c₀ (by rw [map_one, one_mul]), fun φ x => ⟨fun r => ?_, fun c b z e σ => ?_⟩⟩
   · obtain ⟨c, hc⟩ := (h _ _).1 (reg r)
     have d₀ : d ≠ 0 := fun q => (reg r₁).2.1 ((((hB AlgebraicNumbers3 E g _).2.2 b₂).1 _).unique rfl (by rw [hd, q]; simp [tripleForm]))
-    exact ⟨c / d, triple_form_eq_of_map_eq hM j b₁ (by rw [scale, div_mul_cancel₀ _ d₀, hc])⟩
+    exact ⟨c / d, top_form_eq_of_map_eq hM j b₁ (by rw [scale, div_mul_cancel₀ _ d₀, hc])⟩
   · have e₁ := (h _ _).2 _ (hn _ _ b z).1 (by simpa using z) ((hM.eq j e).trans (scale c)) σ
     have e₂ := (h _ _).2 _ b₂ (reg r₁).2.1 hd σ
     rw [(hn _ _ b₁ r₁.2.1).2] at e₂

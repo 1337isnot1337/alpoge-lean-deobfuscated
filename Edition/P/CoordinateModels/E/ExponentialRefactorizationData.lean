@@ -71,7 +71,7 @@ theorem Refactorization.lead (g : Refactorization p c F D n M ν) (h : CutoffDig
   have hn : ∀ β, n β D ∈ (F.comap2 (shift p D)).G (SameWeightHeightLe p (Finsupp.single β 1)) := fun β =>
     (F.comap2 _).mono (by rintro _ rfl; rw [pow_zero]; exact ⟨fun _ => rfl, le_rfl⟩) (h.shifted_digit_mem_single β 0)
   have := (F.comap2 (shift p D)).prod_sub_prod_mem sameWeightHeightLe_additive hle heightLt_add_heightLe Finset.univ
-    (fun β _ => (F.comap2 _).pow_mem_scaled_span sameWeightHeightLe_additive (hn β) (a β))
+    (fun β _ => (F.comap2 _).pow_mem_nsmul sameWeightHeightLe_additive (hn β) (a β))
     fun β _ => (F.comap2 _).pow_sub_pow_mem sameWeightHeightLe_additive hle heightLt_add_heightLe (hn β)
         (g.nu_sub_digit_mem_higher h hc β) (a β)
   simpa only [Finsupp.smul_single, smul_eq_mul, mul_one, Finsupp.univ_sum_single] using this

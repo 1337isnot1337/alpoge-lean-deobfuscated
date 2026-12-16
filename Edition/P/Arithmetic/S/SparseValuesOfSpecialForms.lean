@@ -261,7 +261,7 @@ theorem few_values_of_quadratic_norm (hI : QuadraticNormCharacterExists) (hInert
       _ ≤ K * N := mul_le_mul_of_nonneg_right (le_max_right _ _) (by linarith)
   have hKN : 2 ≤ K * N := by nlinarith
   have hScaledCardBound := hC₀ (K * N) hKN W' hbound
-  have hLogPos8 : Real.sqrt (Real.log N) ≤ Real.sqrt (Real.log (K * N)) :=
+  have hSqrtLogLe : Real.sqrt (Real.log N) ≤ Real.sqrt (Real.log (K * N)) :=
     Real.sqrt_le_sqrt (Real.log_le_log (by linarith) (by nlinarith))
   have hKNNonneg2 : 0 ≤ K * N := by linarith
   have hW' : (W'.card : ℝ) ≤ max C₀ 0 * K * (N / Real.sqrt (Real.log N)) :=
@@ -270,7 +270,7 @@ theorem few_values_of_quadratic_norm (hI : QuadraticNormCharacterExists) (hInert
           div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left _ _) hKNNonneg2)
             (Real.sqrt_nonneg _)
       _ ≤ max C₀ 0 * (K * N) / Real.sqrt (Real.log N) :=
-          div_le_div_of_nonneg_left (mul_nonneg (le_max_right _ _) hKNNonneg2) hs hLogPos8
+          div_le_div_of_nonneg_left (mul_nonneg (le_max_right _ _) hKNNonneg2) hs hSqrtLogLe
       _ = max C₀ 0 * K * (N / Real.sqrt (Real.log N)) := by ring
   have hCardTLe : (T.card : ℝ) ≤ 2 * ((W'.card : ℝ) + 1) := by
     have : T.card ≤ 2 * (W'.card + 1) := by omega

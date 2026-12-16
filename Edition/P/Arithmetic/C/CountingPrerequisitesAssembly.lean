@@ -34,7 +34,7 @@ public import P.Vojta.T.TangentBasisFromGeneratingCoordinates
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly
 open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.stages2 ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.TensorValuationExtension
 
-theorem readCoordinate : ArithmeticCore.V.Main7.CountingPrerequisites where
+theorem counting_prerequisites : ArithmeticCore.V.Main7.CountingPrerequisites where
   dual := LogJacobianBounds.finite_dual_derivations_exist
   hDualDerivations := LogJacobianBounds.dual_derivations_exist
   ext := LogJacobianBounds.derivation_eq_zero_of_basis
@@ -47,8 +47,8 @@ theorem readCoordinate : ArithmeticCore.V.Main7.CountingPrerequisites where
   short := short_vector_dichotomy_holds dual_lower_bound_basis_holds local_integral_basis_holds
   wronskian := Main9.wronskian_criterion
   simple := simple_root_log_derivative_bound
-  pairwise_first_rows_independent := separated_root_coeff_bound
-  controlled_approx_of_same_point := nearest_root_critical_point
+  separatedRootCoeffBound := separated_root_coeff_bound
+  nearestRootCriticalPoint := nearest_root_critical_point
   closure := derivation_lift_to_algebraic_closure
   above := Compatibility.finite_place_ramification_discriminant_bounds
   rankOne := Compatibility.nonarchimedean_det_rank_one_update_bound

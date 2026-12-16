@@ -65,7 +65,7 @@ theorem basicSubs : Preliminaries where
   rank := rank_differentials_eq_dim
   slotData := affine_normal_crossing_reduction
   slotLabels2 := affine_canonical_form_reduction
-  slot_optional_label_card_le := rational_places_facts_hold
+  slot_optional_label_card_le := product_formula_properties_hold
   familyData2 := lift_transfers_bound
   placeLogSum := pair_inequality_transfer
   genericData := lifted_place_bound_holds
@@ -84,7 +84,7 @@ theorem basicSubs : Preliminaries where
   adjoin_bounded_values := adjoin_bounded_values_proof
   modelData2 := affine_partition_of_unity
   local_weil_equation_bound := local_weil_bound_reduction
-  placeData3 := weil_function_bound_of_places_facts
+  placeData3 := weil_finite_support_of_places_facts
   placeExtension := generic_closed_facts_hold
   placesOver := places_over_finite_set_sum_bound
   residueData3 := height_bounds_of_atlas_inequalities

@@ -22,9 +22,9 @@ theorem pp (φ : K →+* L) (ψ : L →+* F) : pull (pull μ φ) ψ = pull μ (�
 section
 variable (φ : K →+* L) (hc : ∀ c, ∃ c', φ (algebraMap k K c) = algebraMap F L c')
 include hc
-theorem comap_over_of_not_contained {O : ValuationSubring L} (hRightO2 : IsDiscreteValuationRingOver F O) (n : ¬ ∀ a, φ a ∈ O) : IsDiscreteValuationRingOver k (O.comap φ) :=
-  have := hRightO2.1
-  ⟨(LowerComparisonBaseChange.map_mem_or_isDVR_comap φ O).resolve_left n, fun c => (hc c).elim fun c' e => show φ _ ∈ O from e ▸ hRightO2.2 c'⟩
+theorem comap_over_of_not_contained {O : ValuationSubring L} (hDVROver : IsDiscreteValuationRingOver F O) (n : ¬ ∀ a, φ a ∈ O) : IsDiscreteValuationRingOver k (O.comap φ) :=
+  have := hDVROver.1
+  ⟨(LowerComparisonBaseChange.map_mem_or_isDVR_comap φ O).resolve_left n, fun c => (hc c).elim fun c' e => show φ _ ∈ O from e ▸ hDVROver.2 c'⟩
 theorem bounds_pull (h : GenericMultiplicityOne k μ) : GenericMultiplicityOne F (pull μ φ) := h.elim fun T h => ⟨T.map ⟨φ, φ.injective⟩, fun O hRightO2 q => by
   by_cases t : ∀ a, φ a ∈ O
   · exact if_pos t
@@ -105,9 +105,9 @@ theorem dropUnit (eta : UniformBounds2.derivationPreservationEtaleAdjoin) (deriv
   rcases coordinate_bound_of_frame k K f.fg σ z D f hArg hRightO2 with t | ⟨u, i, hRegularAt2, un⟩
   · exact all t m0 _
   have tb := (congr3 k F L K j σ u hRegularAt2.1).1 fr
-  obtain ⟨O, hOSpec, tensorEmbedLieHom, o⟩ := LowerComparisonBaseChange.lift li hRightO2.2 hRegularAt2 un tb
+  obtain ⟨O, hOSpec, hAdaptedBasis, o⟩ := LowerComparisonBaseChange.lift li hRightO2.2 hRegularAt2 un tb
   obtain rfl : O.comap (j : K →+* L) = hArg := ValuationSubring.ext _ _ fun b => ⟨o b, hOSpec b⟩
-  obtain ⟨hOValuation, -, ⟨ϖ, hUniformizer⟩, -⟩ := dvr_of_transcendence_center F L f'.fg σ O _ i tensorEmbedLieHom
+  obtain ⟨hOValuation, -, ⟨ϖ, hUniformizer⟩, -⟩ := dvr_of_transcendence_center F L f'.fg σ O _ i hAdaptedBasis
   have h1 := swap (j : K →+* L) hUniformizer pu (h O hOValuation ϖ hUniformizer)
   rw [hμ O (map_uniformizer_lt_one_not_over _ pu).2] at h1
   generalize a * π ^ (m - m ⌈/⌉ μ (O.comap (j : K →+* L))) = a at h1 ⊢
@@ -117,7 +117,7 @@ theorem dropUnit (eta : UniformBounds2.derivationPreservationEtaleAdjoin) (deriv
   have mm : ∀ x ∈ adjoin k (range u), j x ∈ adjoin F (range (j ∘ u)) := fun x q =>
     (adjoin_le_iff (T := ((adjoin F (range (j ∘ u))).restrictScalars k).comap j)).2 (range_subset_iff.2 fun i => subset_adjoin F _ ⟨i, rfl⟩) q
   obtain ⟨all, χ', et'⟩ := LowerComparisonBaseChange.etaleChart_map hOSpec fr.1 _ _ mm top hTop
-  have l1 := LowerComparisonBaseChange.valuation_jacobianDet_le_one eta tensorEmbedLieHom f₂ all et' hyMem
+  have l1 := LowerComparisonBaseChange.valuation_jacobianDet_le_one eta hAdaptedBasis f₂ all et' hyMem
   have e : map_log_jacobian_det D' (j ∘ u) = j (map_log_jacobian_det D u) := LowerComparisonBaseChange.jacobianDet_map3 (j : K →+* L) ((congr3 k F L K j σ z f.tb).2 D D' f f') u
   have n := pow_ne_zero m ((left_supplement_of_base k K f.fg σ u hRegularAt2.1).2 z D f).1
   rw [(ch _ D' f').2 D₂ f₂ y, e, map_mul, one_mul] at hy
@@ -129,7 +129,7 @@ theorem dropUnit (eta : UniformBounds2.derivationPreservationEtaleAdjoin) (deriv
 
 theorem reduction_main (eta : UniformBounds2.derivationPreservationEtaleAdjoin) (derivInput : UniformBounds2.LocalSeparationAndMonogenicity) (hLocalJacobian : UniformBounds2.localJacobianBoundProperties) (weighted_section_properties : WeightedSectionProperties) (m0 : 0 < m) (hf : GenericMultiplicityOne k μ) {g : L}
     (h : g ∈ weightedSections D' (pull μ (j : K →+* L)) m) : g ∈ span F (j '' weightedSections D μ m) := by
-  have hCentralizerF := charZero_of_algebra F (AlgebraicClosure F)
+  have hCharZeroAlgClosure := charZero_of_algebra F (AlgebraicClosure F)
   obtain ⟨L', _, _, _, _, j', fr'⟩ := toTensor2.2 F L f'.fg (AlgebraicClosure F)
   let _ : Algebra k L' := ((algebraMap F L').comp (algebraMap k F)).toAlgebra
   have : IsScalarTower k F L' := .of_algebraMap_eq fun _ => rfl
@@ -153,7 +153,7 @@ theorem reduction_main (eta : UniformBounds2.derivationPreservationEtaleAdjoin) 
 end UniformPoints2.UniformizerTransfer.C
 
 open UniformBounds2 UniformPoints2.C in
-theorem UniformPoints2.UniformizerTransfer.C.uniform_bound_of_analytic_frame_estimates (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (hDerivationBaseChange : UniformBounds2.DerivationSpaceBaseChange) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hJacobianOrBasis : UniformBounds2.jacobianBoundOrAdaptedBasis) (hLocalJacobian : UniformBounds2.localJacobianBoundProperties) (eta : UniformBounds2.derivationPreservationEtaleAdjoin)
+theorem UniformPoints2.UniformizerTransfer.C.weightedSectionTransfer_of_frame_properties (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (hDerivationBaseChange : UniformBounds2.DerivationSpaceBaseChange) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hJacobianOrBasis : UniformBounds2.jacobianBoundOrAdaptedBasis) (hLocalJacobian : UniformBounds2.localJacobianBoundProperties) (eta : UniformBounds2.derivationPreservationEtaleAdjoin)
     (derivInput : UniformBounds2.LocalSeparationAndMonogenicity) (hBaseChange : UniformBounds2.BaseChangeProperties2) : UniformPoints2.C.WeightedSectionTransfer := by
   intro k F L _ _ _ _ _ _ _ _ K _ _ j ge fr σ _ _ z D D' f f'
   have congr3 : LowerComparisonBaseChange.ChartCompatibility2 := fun k F L _ _ _ _ _ _ _ _ K _ _ j σ _ _ z t =>

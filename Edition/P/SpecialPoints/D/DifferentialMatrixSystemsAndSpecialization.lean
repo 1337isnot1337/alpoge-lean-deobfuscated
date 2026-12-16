@@ -173,7 +173,7 @@ end
 open K (levelPowerOperator smallCols Place2 polyQbar IsBoundedDefinable hasGraphSizeBound BoundedGraphInput hcLe3 scaleOfGrowthBound Sc predicate_bound_at_level le_affineLineGrading_of_le)
 open MatrixGroup (AuxiliaryBounds TorsionExponents Is AlgNumbers)
 open M (hCrossIntegral FrobeniusNorm GeneralPosition2 SubFamily IsBoundedIntegral)
-structure PointCountHypotheses (F : ℕ → ℕ) : Prop where
+structure GenericDerivativeAndHeightInputs (F : ℕ → ℕ) : Prop where
   g : MonotoneWithAckermannLowerBound F
   adjugateTracePairing : K.complexEquivalenceExtension
   wi : K.complexFiberWitnesses
@@ -191,7 +191,7 @@ theorem algebraic_over_prepend_coords {c : γ} (h : firstRadius ℂ R x c) : fir
   have v : ∀ t : ℂ, ev (K := ℂ) ((a, x), t) (MvPolynomial.rename (Sum.map Sum.inr id) P) = ev (x, t) P := fun t =>
     (MvPolynomial.eval_rename _ _ _).trans (congrArg (MvPolynomial.eval · P) (funext (Sum.rec (fun _ => rfl) fun _ => rfl)))
   exact ⟨_, AlgebraicHeight.boundedPoly_rename (Sum.inr_injective.sumMap Function.injective_id) p, (v _).trans e, t, (v t).trans_ne n⟩
-variable (H : PointCountHypotheses F) (b : ScaleAtLeast65536 R) {f : β → γ} (i : ℕ) (hf : hasGraphSizeBound complexEquality (hcLe3 ((scaleOfGrowthBound H.g b).exists_model_with_given_periods i)) f 30)
+variable (H : GenericDerivativeAndHeightInputs F) (b : ScaleAtLeast65536 R) {f : β → γ} (i : ℕ) (hf : hasGraphSizeBound complexEquality (hcLe3 ((scaleOfGrowthBound H.g b).exists_model_with_given_periods i)) f 30)
 theorem growth_bound_le_scale_add_four (j : ℕ) (l : j ≤ 36 := by omega) : A j ((scaleOfGrowthBound H.g b).affineLineGrading i) ≤ (scaleOfGrowthBound H.g b).affineLineGrading (i + 4) :=
   (K.aLeM H.g (n := 4) l _).trans_eq ((Function.iterate_add_apply F 4 i R).symm.trans (congrArg (F^[·] R) (add_comm 4 i)))
 include hf
@@ -335,7 +335,7 @@ theorem graph_bound_coordinate_ratios (p : Fin n → κ) (i : κ) : hasGraphSize
 end
 
 section
-variable {F : ℕ → ℕ} (H : PointCountHypotheses F) {T : AuxiliaryBounds} {m : T.termModel} {n N R : ℕ} (a : complementDigitSum m n) {x ξ : T.X} {ε : T.F →+* ℂ} {g : T.G} {π : T.F →+* T.F}
+variable {F : ℕ → ℕ} (H : GenericDerivativeAndHeightInputs F) {T : AuxiliaryBounds} {m : T.termModel} {n N R : ℕ} (a : complementDigitSum m n) {x ξ : T.X} {ε : T.F →+* ℂ} {g : T.G} {π : T.F →+* T.F}
   {U V κ : Type} [Fintype U] [Fintype V] [Fintype κ]
 theorem coordinate_count_fun_le (h : Fintype.card κ ≤ R) : lexKey ℂ (κ → ℂ) ≤ R := ((Fintype.card_prod κ Unit).trans (mul_one _)).trans_le h
 theorem level_power_operator_of_le (b : ScaleAtLeast65536 R) {k : ℕ} (h : k ≤ R) (i : ℕ) : levelPowerOperator (hcLe3 ((scaleOfGrowthBound H.g b).exists_model_with_given_periods i)) k 0 := ⟨h.trans ((scaleOfGrowthBound H.g b).up (Nat.zero_le i))⟩

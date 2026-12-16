@@ -31,7 +31,7 @@ theorem dist_sq_smul_box_le (h q V : X) (W : ℝ≥0) :
   rw [dist_sq_eq_norm_sq_sub_inner, dist_sq_eq_norm_sq_sub_inner, h₂]
   linarith
 
-theorem norm_box_le_add (x y : X) {ν : ℝ} (hν : 0 ≤ ν) (hx : norm2 x = ν) (hy : norm2 y = ν) : norm2 (x ⊞₂ y) ≤ 2 * ν := by
+theorem norm_box_le_two_mul_of_norm_eq (x y : X) {ν : ℝ} (hν : 0 ≤ ν) (hx : norm2 x = ν) (hy : norm2 y = ν) : norm2 (x ⊞₂ y) ≤ 2 * ν := by
   have h₁ := normOf_box_sq x y
   have h₂ := (le_abs_self _).trans (abs_inner_le_norm_mul_norm x y)
   rw [hx, hy] at h₁ h₂
@@ -246,7 +246,7 @@ theorem normalized_average_distance : harmonicLevelEstimate := by
   rw [hV] at two
   set V := q 0 ⊞₂ q (-1) with hVDef
   obtain ⟨hPairingLeft, hDistVSq⟩ := hPairing S σ hR.par hF hj hE
-  have hNormBound : norm2 V ≤ 2 * ν := norm_box_le_add _ _ (by linarith) (hSection 0).1 (hSection (-1)).1
+  have hNormBound : norm2 V ≤ 2 * ν := norm_box_le_two_mul_of_norm_eq _ _ (by linarith) (hSection 0).1 (hSection (-1)).1
   obtain ⟨h, hh⟩ : ∃ h, h = fiberInterpInt p (negatedNodeIndex (ceilSeventhPower t + 2)) a σ := ⟨_, rfl⟩
   rw [← hh] at two
   rw [← hh]

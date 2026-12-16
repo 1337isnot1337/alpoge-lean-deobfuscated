@@ -40,7 +40,7 @@ structure PointCountHypotheses : Prop where
   rowSchedule : RationalProjection2.spanCondition
   gp : hPowDiv2.QuadraticFieldExtensionBound
   hOrderAux : RetractionForLocalCharts
-  li : GaloisAnnihilatorHeightBound
+  li : AnalyticDilationRigidity
 section
 variable {κ : Type} {a b c : κ → ℂ}
 theorem symm11 : NonzeroScalarProportional a b → NonzeroScalarProportional b a := fun ⟨s, h, e⟩ => ⟨s⁻¹, inv_ne_zero h, by rw [e, inv_smul_smul₀ h]⟩

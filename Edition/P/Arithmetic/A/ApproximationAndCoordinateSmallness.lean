@@ -72,7 +72,7 @@ theorem exists_integral_closure_approximation {S : Set (GoodReductionData L W)} 
   choose y hy using key
   have ev (b) (hb : b ∈ ν.N) (h : f ∈ b.ring) : b.2.ev (y b.1) = b.2.ev (α b) := ev_eq_of_valuation_sub_lt_one _ (hα b (ν.on b hb) h).1
     (((hy b.1 (ν.on b hb)).2 b.2 (.inr hb) h).trans_le (min_le_right _ _))
-  obtain ⟨x, hx, e⟩ := (H.h.surjective_to_field K L W H.rat f m Q ν).1 y (fun b hb h => (hy b.1 hb).1 _ (mem_ring_iff_mem_and_residue_le_one.1 h).2)
+  obtain ⟨x, hx, e⟩ := (H.h.residueGluingAndLifting K L W H.rat f m Q ν).1 y (fun b hb h => (hy b.1 hb).1 _ (mem_ring_iff_mem_and_residue_le_one.1 h).2)
     fun b hb b' hb' h e => by
       rw [ev b hb h, ev b' hb' (mem_of_same_localRing ν.tr (branch_ring_above b) (branch_ring_above b') e h), glue b hb b' hb' h e]
   exact ⟨x, hx, fun b hb hc h => e _ hc ▸ ((hy b.1 hc).2 b.2 (.inl hb) h).trans_le (min_le_left _ _)⟩
@@ -102,7 +102,7 @@ theorem exists_division_mod_maximal_ideal (a : W) (hy : y ∈ hScaleBound10 W.to
     rw [map_div₀, div_lt_one₀ (zero_le.trans_lt (h b hb c))]; exact h b hb c
   have eq (b : GoodReductionData L W) (hb : b.1 ∈ residualTranscendenceLocus W f) (hr : f ∈ b.ring) (c : ¬ b.ring.valuation t < 1) :
       b.2.1 (b.1.reduce2 t) = 1 := (branch_residue_le_one ν.tr hr ht).antisymm (not_lt.1 fun e => c (branch_val_lt_one_iff.2 ⟨mem_component_of_mem_integral_closure ν.tr hb ht, e⟩))
-  obtain ⟨u, hu, e⟩ := (H.h.surjective_to_field K L W H.rat f m Q ν).1 (fun V => V.reduce2 y / V.reduce2 t) (fun b hb hr => by
+  obtain ⟨u, hu, e⟩ := (H.h.residueGluingAndLifting K L W H.rat f m Q ν).1 (fun V => V.reduce2 y / V.reduce2 t) (fun b hb hr => by
     by_cases c : b.ring.valuation t < 1
     · exact (lt b hb c).le
     · rw [map_div₀, eq b hb hr c, div_one]; exact branch_residue_le_one ν.tr hr hy) fun b hb b' hb' hr e => by

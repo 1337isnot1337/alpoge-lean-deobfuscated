@@ -54,8 +54,8 @@ theorem exists_place_avoiding_element [Finite σ] [DecidableEq σ] [Finite ι] {
     rintro _ ⟨l, rfl⟩
     exact hξ l)
   obtain ⟨π, U, pp, hValuationBound7, hRangeMemU, lt, un⟩ := exists_prime_valuation_of_not_integral (R := MvPolynomial σ k) fun i => hNotIntegral3 (mem_hom_iff_intertwines O (fun r => le (hφ r)) i)
-  have MixedShimura2 : ∀ x ∈ Algebra.adjoin k (range ξ), x ∈ U := fun x m => mem_hom_iff_intertwines U hRangeMemU (int x m)
-  have xU : ∀ l, ξ l ∈ U := fun l => MixedShimura2 _ (Algebra.subset_adjoin ⟨l, rfl⟩)
+  have hAdjoinMemU : ∀ x ∈ Algebra.adjoin k (range ξ), x ∈ U := fun x m => mem_hom_iff_intertwines U hRangeMemU (int x m)
+  have xU : ∀ l, ξ l ∈ U := fun l => hAdjoinMemU _ (Algebra.subset_adjoin ⟨l, rfl⟩)
   have hMem9 : (1 : K)⁻¹ ∈ U := by
     rw [inv_one]
     exact U.one_mem
@@ -64,7 +64,7 @@ theorem exists_place_avoiding_element [Finite σ] [DecidableEq σ] [Finite ι] {
     refine pp.not_isUnit ?_
     rw [e]
     exact (Ne.isUnit fun c => pp.ne_zero (e.trans ((congrArg C c).trans C_0))).map C
-  obtain ⟨f, hf⟩ := swap (Δ := 1) U (fun c => MixedShimura2 _ (Subalgebra.algebraMap_mem _ c)) ξ xU (Subalgebra.one_mem _) one_ne_zero hMem9
+  obtain ⟨f, hf⟩ := swap (Δ := 1) U (fun c => hAdjoinMemU _ (Subalgebra.algebraMap_mem _ c)) ξ xU (Subalgebra.one_mem _) one_ne_zero hMem9
       (fun j : {j // j ≠ i} => φ (X j.1)) (fun j => Algebra.adjoin_mono sub (hφ _)) fun P n => by
     have n' : rename (Subtype.val : {j // j ≠ i} → σ) P ≠ 0 := (map_ne_zero_iff _ (rename_injective _ Subtype.val_injective)).2 n
     refine (congrArg _ ((aeval_rename Subtype.val (φ ∘ X) P).symm.trans (DFunLike.congr_fun (aeval_unique φ).symm _))).trans (un _ fun ⟨q, e⟩ => ?_)
@@ -81,10 +81,10 @@ theorem exists_place_avoiding_element [Finite σ] [DecidableEq σ] [Finite ι] {
 theorem hSq : UniformPoints2.W.SupportFromAdaptedValuations := by
   intro k K _ _ _ _ _ σ _ _ z D f A hA a ha O hBaseMem12 hInO
   by_contra hNotIntegral3
-  have levelA : range (fun b : A => (b : K)) = (A : Set K) := by
+  have hRangeA : range (fun b : A => (b : K)) = (A : Set K) := by
     ext x
     simp
-  obtain ⟨U, u, i, hu, hj, xU, hValuationBound7⟩ := exists_place_avoiding_element f.tb (fun b : A => (b : K)) (by rw [levelA]; exact hA) O hBaseMem12 (fun b => hInO b.1 b.2) hNotIntegral3
+  obtain ⟨U, u, i, hu, hj, xU, hValuationBound7⟩ := exists_place_avoiding_element f.tb (fun b : A => (b : K)) (by rw [hRangeA]; exact hA) O hBaseMem12 (fun b => hInO b.1 b.2) hNotIntegral3
   exact hValuationBound7 (ha U ⟨fun b hb => xU ⟨b, hb⟩, u, i, hu, fun j h => by
     obtain ⟨b, e⟩ := hj j h
     rw [← e]

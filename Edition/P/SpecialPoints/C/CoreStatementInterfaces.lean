@@ -47,18 +47,18 @@ end
 def forAllGenerators (P : ∀ (D : Datum2) {g m : ℕ}, PeriodRepresentation D.L D.y₀ g m → ℕ → Prop) : Prop :=
   ∀ (D : Datum2) g m (c : PeriodRepresentation D.L D.y₀ g m) R, IsBoundedApproximation D R → hermitianDataHeightAtMost c R → P D c R
 
-def GaloisAnnihilatorHeightBound : Prop := ∀ (a b : Type) [Fintype a] [Fintype b] R (A : Matrix a b ℚ), ScaleAtLeast65536 R → Fintype.card a ≤ R → Fintype.card b ≤ R →
+def BoundedGeneralizedInverse : Prop := ∀ (a b : Type) [Fintype a] [Fintype b] R (A : Matrix a b ℚ), ScaleAtLeast65536 R → Fintype.card a ≤ R → Fintype.card b ≤ R →
   (∀ i j, HeightAtMost2 R (A i j)) → ∃ G : Matrix b a ℚ, A * G * A = A ∧ ∀ i j, HeightAtMost2 (E 1 R) (G i j)
 def BoundedDiagonalTorsion : Prop := ∀ D R, IsBoundedApproximation D R → ∃ y u, DiagonalTorsion D y u ∧ ∀ k i, HeightAtMost2 (E 5 R) (u k i)
-def DiagonalTorsionFromInverse : Prop := GaloisAnnihilatorHeightBound → BoundedDiagonalTorsion
-def BoundedWiringExists : Prop := forAllGenerators fun D _ _ _ R => ∃ g m, ∃ (c : PeriodRepresentation D.L D.y₀ g m) (q : ℕ), 0 < q ∧ q ≤ E 8 R ∧ hermitianDataHeightAtMost c (E 8 R) ∧ TraceSquareProportionalToKilling c q
-def WiringFromInputs : Prop := GaloisAnnihilatorHeightBound → BoundedDiagonalTorsion → BoundedWiringExists
-def ApproximableFromWiring : Prop := forAllGenerators fun D _ _ c R => ∀ q τ, 0 < q → TraceSquareProportionalToKilling c q → HasCompatibleGaloisLift c τ → ∃ B ≤ E 3 R, ApproximableFamily D 1 c.ρ τ B q
-def ApproximableFromInverse : Prop := GaloisAnnihilatorHeightBound → ApproximableFromWiring
+def DiagonalTorsionFromGeneralizedInverse : Prop := BoundedGeneralizedInverse → BoundedDiagonalTorsion
+def BoundedPeriodRepresentationWithKillingTrace : Prop := forAllGenerators fun D _ _ _ R => ∃ g m, ∃ (c : PeriodRepresentation D.L D.y₀ g m) (q : ℕ), 0 < q ∧ q ≤ E 8 R ∧ hermitianDataHeightAtMost c (E 8 R) ∧ TraceSquareProportionalToKilling c q
+def PeriodRepresentationFromInverseAndTorsion : Prop := BoundedGeneralizedInverse → BoundedDiagonalTorsion → BoundedPeriodRepresentationWithKillingTrace
+def ApproximableFamilyFromKillingTrace : Prop := forAllGenerators fun D _ _ c R => ∀ q τ, 0 < q → TraceSquareProportionalToKilling c q → HasCompatibleGaloisLift c τ → ∃ B ≤ E 3 R, ApproximableFamily D 1 c.ρ τ B q
+def ApproximationFromGeneralizedInverse : Prop := BoundedGeneralizedInverse → ApproximableFamilyFromKillingTrace
 def ThetaHeightBoundOfGeneratingSet : Prop := forAllGenerators fun _ g _ c R => ∃ N ≤ E 16 R, Siegel2.PrimePowerOrbitLocalSpec (c.logHeight2 : Set (MatrixFamily g ℚ)) N
 def TorsionReductionRigidity : Prop := forAllGenerators fun D g _ c R => SiegelReductionBound g R → ∀ τ, HasCompatibleGaloisLift c τ → ∃ N, 0 < N ∧ N ≤ E 20 R ∧ ∀ δ : Siegel2.SubFamily g, CongruentMod N δ.1 1 →
   ∀ x ∈ D.X, ∀ x' ∈ D.X, τ x' = Siegel2.act2 δ.1 (τ x) → ∃ γ, IsEquivariantLift τ γ δ
-def TorsionRigidityFromInputs : Prop := GaloisAnnihilatorHeightBound → ThetaHeightBoundOfGeneratingSet → GrowthBounds.ExplicitProjectionEntryBound → TorsionReductionRigidity
+def TorsionRigidityFromInputs : Prop := BoundedGeneralizedInverse → ThetaHeightBoundOfGeneratingSet → GrowthBounds.ExplicitProjectionEntryBound → TorsionReductionRigidity
 def LatticeIndexBound : Prop := ∀ D g r τ (B q N R : ℕ) Λ, IsBoundedApproximation D R → ApproximableFamily (g := g) D 1 r τ B q → SiegelReductionBound g R → g ≤ R → B ≤ R → q ≤ R → 0 < N → N ≤ R →
   (∀ γ ∈ Λ, IsAut2 D.L D.y₀ γ) → (∀ γ δ, CongruentMod N δ.1 1 → IsEquivariantLift τ γ δ → γ ∈ Λ) → Index2 D.L D.y₀ Λ (E 12 R)
 
@@ -111,7 +111,7 @@ def CutOutOrbitTransfer : Prop := ∀ (D : Datum2) (Γ₀ Λ : Subgroup (IntGL D
 def ComponentBoundsTransfer : Prop := ∀ (D : Datum2) Λ Γ R (C : ℕ → ℕ), ScaleAtLeast65536 R → Index2 D.L D.y₀ Λ R → Index2 D.L D.y₀ Γ R → Monotone C →
   HasComponentBounds D.L D.y₀ Λ C → HasComponentBounds D.L D.y₀ Γ fun δ => E 1 (C (E 1 (δ + R)) + R)
 def TransferFromEqualityExpansion : Prop := HasBoundedEqualityExpansion → CutOutOrbitTransfer → ComponentBoundsTransfer
-def uniformFromCore : Prop := BoundedDiagonalTorsion → BoundedWiringExists → ApproximableFromWiring → ThetaHeightBoundOfGeneratingSet → TorsionReductionRigidity → LatticeIndexBound → ThetaCharacterExists → GradingLevelBounds → CutOutWeightBound → FormsDescendToSiegel → RelativeScaledBasisBound → AdaptedOrbitClosure → EffectiveTowerAndOptimalityBounds → IterationCountBound → ComponentBoundsAssembly → ComponentBoundsTransfer →
+def uniformFromCore : Prop := BoundedDiagonalTorsion → BoundedPeriodRepresentationWithKillingTrace → ApproximableFamilyFromKillingTrace → ThetaHeightBoundOfGeneratingSet → TorsionReductionRigidity → LatticeIndexBound → ThetaCharacterExists → GradingLevelBounds → CutOutWeightBound → FormsDescendToSiegel → RelativeScaledBasisBound → AdaptedOrbitClosure → EffectiveTowerAndOptimalityBounds → IterationCountBound → ComponentBoundsAssembly → ComponentBoundsTransfer →
   GrowthBounds.unipotentGrowth → GrowthBounds.ExplicitProjectionEntryBound → componentBoundsFromHeights
 
 end PureShimuraBounds2.B

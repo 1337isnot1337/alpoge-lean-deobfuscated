@@ -244,10 +244,10 @@ private lemma triple_law_eq_product : σ.extendedGroupLaw B C = (FiniteDistribut
 private lemma triple_law_is_probability (hA : σ.A'.Nonempty) (hB : B.Nonempty) (hC : C.Nonempty) : (σ.extendedGroupLaw B C).IsProbability :=
   FiniteDistribution.uniform_is_probability (hA.product (hB.product hC))
 
-private lemma state_comparison_of_same_subset (τ : SumProductState K) (f : SumProductState K → ℝ) (h : τ.A' = σ.A') (hNonzero : σ.A'.Nonempty) :
+private lemma state_comparison_of_same_subset (τ : SumProductState K) (f : SumProductState K → ℝ) (h : τ.A' = σ.A') (hANonempty : σ.A'.Nonempty) :
     SumProductState.mean2 σ τ {σ with A' := ∅} f = f τ := by
   simp only [SumProductState.mean2, h, card_empty, Nat.cast_zero, zero_div, zero_mul, add_zero]
-  rw [div_self (by exact_mod_cast hNonzero.card_pos.ne'), one_mul]
+  rw [div_self (by exact_mod_cast hANonempty.card_pos.ne'), one_mul]
 
 private lemma first_bit_cond_entropy_alternative (hL : EntropyBasics) {ε κ : ℝ} {R₀ : ℕ} (hst : σ.IsStuck P A B C ε κ R₀)
     (hZeroNotMem2 : (0 : K) ∉ C) (hB : B.Nonempty) (hC : C.Nonempty) (bit : K → Prop) :
@@ -255,11 +255,11 @@ private lemma first_bit_cond_entropy_alternative (hL : EntropyBasics) {ε κ : �
       ε * (σ.extendedGroupLaw B C).condEntropy (fun ω => bit ω.1) (fun ω => Quotient.mk σ.lam ω.1) <
         (σ.extendedGroupLaw B C).condEntropy (fun ω => bit ω.1) σ.hIncl := by
   obtain ⟨hWitness, -, -, hnc⟩ := hst
-  have hApplyMain := triple_law_is_probability hWitness.2.1 hB hC
-  have hG := (hL (σ.extendedGroupLaw B C) (fun ω => bit ω.1) (fun ω => Quotient.mk σ.lam ω.1) (fun ω => bit ω.1) hApplyMain).1
+  have hLawProb := triple_law_is_probability hWitness.2.1 hB hC
+  have hG := (hL (σ.extendedGroupLaw B C) (fun ω => bit ω.1) (fun ω => Quotient.mk σ.lam ω.1) (fun ω => bit ω.1) hLawProb).1
   by_contra hcon
   push Not at hcon
-  obtain ⟨hBitDet, hle⟩ := hcon
+  obtain ⟨hBitCondEntropyNeZero, hle⟩ := hcon
   have hCostDiff : σ.transferCost P B C - SumProductState.transferCost P B C {σ with lam := σ.lam ⊓ Setoid.ker bit} =
       (σ.extendedGroupLaw B C).condEntropy (fun ω => bit ω.1) σ.hIncl := by
     have h := FiniteDistribution.conditional_entropy_refinement_diff (σ.extendedGroupLaw B C) (fun ω => ω.2.2) σ.hIncl
@@ -315,7 +315,7 @@ private lemma first_bit_cond_entropy_alternative (hL : EntropyBasics) {ε κ : �
       state_comparison_of_same_subset (σ := σ) {σ with lam := σ.lam ⊓ Setoid.ker bit} _ rfl hWitness.2.1, hCostDiff, hWeightDiff]
     exact hle
   · rw [state_comparison_of_same_subset (σ := σ) {σ with lam := σ.lam ⊓ Setoid.ker bit} _ rfl hWitness.2.1]
-    linarith [lt_of_le_of_ne hG (Ne.symm hBitDet)]
+    linarith [lt_of_le_of_ne hG (Ne.symm hBitCondEntropyNeZero)]
 
 private lemma third_bit_cond_entropy_alternative (hL : EntropyBasics) {ε κ : ℝ} {R₀ : ℕ} (hε : 0 < ε) (hst : σ.IsStuck P A B C ε κ R₀)
     (hB : B.Nonempty) (hC : C.Nonempty) (bit : K → Prop) :
@@ -405,14 +405,14 @@ open Finset Real NumberField IsDedekindDomain
 open scoped Classical
 
 theorem class_median_entropy_result : ValuationScaleOfCopySeparation := by
-  intro ε κ κ₁ K₁ hε hKappaLeOne hκ₁ hK₁ hB R₀ K _ _ P A B C σ hBNonempty hMapNeZero hU0Lt hZeroNotMem2 hst q hq
+  intro ε κ κ₁ K₁ hε hKappaLeOne hκ₁ hK₁ hB R₀ K _ _ P A B C σ hBNonempty hCNonempty hZeroNotMemA hZeroNotMem2 hst q hq
   have hL : EntropyBasics := finite_entropy_laws
   have hA := hst.1.2.1
   have hsA : ∑ a ∈ σ.A', (FiniteDistribution.uniform2 σ.A').w a = 1 := (FiniteDistribution.uniform_is_probability hA).2
   have hsB : ∑ b ∈ B, (FiniteDistribution.uniform2 B).w b = 1 := (FiniteDistribution.uniform_is_probability hBNonempty).2
   have hStateFact := SumProductState.triple_law_eq_product (σ := σ) (B := B) (C := C)
   set μ₂ := (FiniteDistribution.uniform2 B).abelianProd (FiniteDistribution.uniform2 C) with hμ₂
-  have hMuTwoProb : μ₂.IsProbability := FiniteDistribution.prod_is_probability (FiniteDistribution.uniform_is_probability hBNonempty) (FiniteDistribution.uniform_is_probability hMapNeZero)
+  have hMuTwoProb : μ₂.IsProbability := FiniteDistribution.prod_is_probability (FiniteDistribution.uniform_is_probability hBNonempty) (FiniteDistribution.uniform_is_probability hCNonempty)
   set lamMedian : K → ℤ := fun a => integerMedian (σ.A'.filter (σ.lam.r a ·)) (valuationOrder2 q) with hLamMedianDef
   set muMedian : K → ℤ := fun c => integerMedian (C.filter (σ.mu.r c ·)) (valuationOrder2 q) with hMuMedianDef
   have hLamSign : ∀ (l : Quotient σ.lam) (s : ℤ), s = 1 ∨ s = -1 →
@@ -430,9 +430,9 @@ theorem class_median_entropy_result : ValuationScaleOfCopySeparation := by
       FiniteDistribution.prod_prob_snd _ _ hsB fun c => Quotient.mk σ.mu c = l
     rw [e₁, e₂]
     exact class_median_tail_prob_le_half C σ.mu (valuationOrder2 q) l s hs
-  have hNonzero : ∀ x ∈ σ.A', x ≠ 0 := fun x hx h0 => hU0Lt (by rw [← h0]; exact hst.1.1 hx)
+  have hNonzero : ∀ x ∈ σ.A', x ≠ 0 := fun x hx h0 => hZeroNotMemA (by rw [← h0]; exact hst.1.1 hx)
   have hCNeZero : ∀ x ∈ C, x ≠ 0 := fun x hx h0 => hZeroNotMem2 (by rw [← h0]; exact hx)
-  have hMeasureEq : ((FiniteDistribution.uniform2 σ.A').abelianProd μ₂).IsDeterminedBy σ.hIncl
+  have hObsDet : ((FiniteDistribution.uniform2 σ.A').abelianProd μ₂).IsDeterminedBy σ.hIncl
       (fun ω => (Quotient.mk σ.lam ω.1, Quotient.mk σ.mu ω.2.2, valuationOrder2 q ω.1 - lamMedian ω.1 +
           (valuationOrder2 q ω.2.2 - muMedian ω.2.2))) := by
     rw [← hStateFact]
@@ -456,7 +456,7 @@ theorem class_median_entropy_result : ValuationScaleOfCopySeparation := by
           (fun a => Quotient.mk σ.lam a) <
           ((FiniteDistribution.uniform2 σ.A').abelianProd μ₂).condEntropy (fun ω => ρ < ((s * (valuationOrder2 q ω.1 - lamMedian ω.1) : ℤ) : ℝ)) σ.hIncl := by
     intro s ρ _ _
-    have h := SumProductState.first_bit_cond_entropy_alternative hL hst hZeroNotMem2 hBNonempty hMapNeZero fun a => ρ < ((s * (valuationOrder2 q a - lamMedian a) : ℤ) : ℝ)
+    have h := SumProductState.first_bit_cond_entropy_alternative hL hst hZeroNotMem2 hBNonempty hCNonempty fun a => ρ < ((s * (valuationOrder2 q a - lamMedian a) : ℤ) : ℝ)
     have e₁ : (σ.extendedGroupLaw B C).condEntropy (fun ω => ρ < ((s * (valuationOrder2 q ω.1 - lamMedian ω.1) : ℤ) : ℝ))
         (fun ω => Quotient.mk σ.lam ω.1) = (FiniteDistribution.uniform2 σ.A').condEntropy
           (fun a => ρ < ((s * (valuationOrder2 q a - lamMedian a) : ℤ) : ℝ)) (fun a => Quotient.mk σ.lam a) := by
@@ -471,7 +471,7 @@ theorem class_median_entropy_result : ValuationScaleOfCopySeparation := by
           ((FiniteDistribution.uniform2 σ.A').abelianProd μ₂).condEntropy
             (fun ω => ρ < ((s * (valuationOrder2 q ω.2.2 - muMedian ω.2.2) : ℤ) : ℝ)) σ.hIncl := by
     intro s ρ _ _
-    have h := SumProductState.third_bit_cond_entropy_alternative hL hε hst hBNonempty hMapNeZero fun c => ρ < ((s * (valuationOrder2 q c - muMedian c) : ℤ) : ℝ)
+    have h := SumProductState.third_bit_cond_entropy_alternative hL hε hst hBNonempty hCNonempty fun c => ρ < ((s * (valuationOrder2 q c - muMedian c) : ℤ) : ℝ)
     have e₁ : (σ.extendedGroupLaw B C).condEntropy (fun ω => ρ < ((s * (valuationOrder2 q ω.2.2 - muMedian ω.2.2) : ℤ) : ℝ))
         (fun ω => Quotient.mk σ.mu ω.2.2) = μ₂.condEntropy
           (fun p => ρ < ((s * (valuationOrder2 q p.2 - muMedian p.2) : ℤ) : ℝ)) (fun p => Quotient.mk σ.mu p.2) := by
@@ -482,14 +482,14 @@ theorem class_median_entropy_result : ValuationScaleOfCopySeparation := by
     exact h
   rcases hB (FiniteDistribution.uniform2 σ.A') μ₂ (fun a => valuationOrder2 q a - lamMedian a) (fun a => Quotient.mk σ.lam a)
       (fun p => valuationOrder2 q p.2 - muMedian p.2) (fun p => Quotient.mk σ.mu p.2) σ.hIncl (FiniteDistribution.uniform_is_probability hA) hMuTwoProb
-      hLamSign hMuSign hMeasureEq hSignBound hSignBound2 with hSmallCase2 | ⟨Δ, hΔ, hMainBound13, hExpectBound⟩
+      hLamSign hMuSign hObsDet hSignBound hSignBound2 with hSmallCase2 | ⟨Δ, hΔ, hMainBound13, hExpectBound⟩
   · exfalso
     have hpos : ∀ ω ∈ ((FiniteDistribution.uniform2 σ.A').abelianProd μ₂).supp, 0 < ((FiniteDistribution.uniform2 σ.A').abelianProd μ₂).w ω := fun ω _ =>
       mul_pos (one_div_pos.2 (by exact_mod_cast hA.card_pos))
-        (mul_pos (one_div_pos.2 (by exact_mod_cast hBNonempty.card_pos)) (one_div_pos.2 (by exact_mod_cast hMapNeZero.card_pos)))
+        (mul_pos (one_div_pos.2 (by exact_mod_cast hBNonempty.card_pos)) (one_div_pos.2 (by exact_mod_cast hCNonempty.card_pos)))
     have hEntropyBound := FiniteDistribution.holds_on_support_of_prob_one (FiniteDistribution.prod_is_probability (FiniteDistribution.uniform_is_probability hA) hMuTwoProb) hpos hSmallCase2
     obtain ⟨b, hb⟩ := hBNonempty
-    obtain ⟨c₀, hc₀⟩ := hMapNeZero
+    obtain ⟨c₀, hc₀⟩ := hCNonempty
     obtain ⟨a₀, ha₀⟩ := hA
     have hAMedian : ∀ a ∈ σ.A', valuationOrder2 q a = lamMedian a := fun a ha => by
       have h : valuationOrder2 q a - lamMedian a = 0 :=

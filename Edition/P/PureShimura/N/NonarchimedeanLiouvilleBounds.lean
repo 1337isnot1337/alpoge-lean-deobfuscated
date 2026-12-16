@@ -145,7 +145,7 @@ theorem valuation_le_sup_pow (v : RulePiece p) (h : Le B w a b) (exists_injectiv
   rw [map_mul, map_pow, map_inv₀, inv_pow, inv_mul_le_iff₀ (pow_pos hNuPos _), mul_one] at this
   exact this.trans (pow_le_pow_left₀ hNuPos.le (le_ciSup (f := fun i => v.ν (b i)) (Finite.bddAbove_range _) j) w)
 
-theorem orbitPoint (aut : Siegel2.F.domainAutomorphismProperties) : ValuationLowerBound2 := by
+theorem orbitPoint (aut : Siegel2.F.domainAutomorphismProperties) : ValuationDecayExponentBound := by
   intro p v k ι κ _ t a b w B H T _ importedConstantZero H0 h l
   choose! s s0 hs using fun i q => (h i q).2.2.2
   have z := fun i q => isBoundedAlgebraic_mul_of_le (h i q).2.1 (hs i q)

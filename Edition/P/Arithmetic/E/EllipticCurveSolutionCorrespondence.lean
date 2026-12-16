@@ -15,7 +15,7 @@ open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExampl
 
 namespace curve_correspondence
 
-theorem quartic_form_smul {R : Type} [CommRing R] (c : R) (u : Fin 4 → R) :
+theorem octic_form_smul {R : Type} [CommRing R] (c : R) (u : Fin 4 → R) :
     planeOcticForm (c • u) = c ^ 8 * planeOcticForm u := by
   simp only [planeOcticForm, octicAuxiliaryPolynomial, Pi.smul_apply, smul_eq_mul]
   ring
@@ -49,7 +49,7 @@ theorem finite_affine_solutions (F : Type) [Field F] [CharZero F] (hD : FiniteOc
         exact div_mul_cancel₀ _ (hP.2.1 _)
       · show ∑ i, -32 / a (swapOneSucc j 3) * a (swapOneSucc j i) = 0
         rw [← Finset.mul_sum, Equiv.sum_comp (swapOneSucc j) a, hP.1, mul_zero]
-      · simp only [φ, quartic_form_smul, hO, mul_zero]
+      · simp only [φ, octic_form_smul, hO, mul_zero]
   · intro a ha b hb hab
     have h0 := congrFun hab 0
     simp only [φ, Pi.smul_apply, Function.comp_apply, perm_fixes_zero, ha.1, hb.1, smul_eq_mul,
@@ -275,13 +275,13 @@ theorem smul_property {F : Type} [Field F] {c : F} (hc : c ≠ 0) {s : Fin 4 →
   · simp only [Pi.smul_apply, smul_eq_mul, ← mul_add]
     exact mul_ne_zero hc (hs.2.2 i j hij)
 
-theorem eighth_power_units_smul {F : Type} [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F)))
+theorem valuation_admissibility_smul_of_eighth_power_val {F : Type} [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F)))
     (u : Fin 4 → F)
-    (hMulLe33 : ∀ v ∉ S, ∀ i, ∃ n : ℤ, v.valuation F (u i) = WithZero.exp (8 * n))
+    (hEighthPowerVal : ∀ v ∉ S, ∀ i, ∃ n : ℤ, v.valuation F (u i) = WithZero.exp (8 * n))
     {c : F} (hc : c ≠ 0) : ValuationAdmissibility S (c • u) := by
   intro v hWitness k hk i
-  obtain ⟨expI, hni⟩ := hMulLe33 v hWitness i
-  obtain ⟨expK, hnk⟩ := hMulLe33 v hWitness k
+  obtain ⟨expI, hni⟩ := hEighthPowerVal v hWitness i
+  obtain ⟨expK, hnk⟩ := hEighthPowerVal v hWitness k
   obtain ⟨expC, hValCEq⟩ := exceptional_quadruple_finiteness.valuation_eq_exp_of_ne_zero v hc
   have hik := hk i
   simp only [Pi.smul_apply, smul_eq_mul, Valuation.map_mul] at hik
@@ -387,7 +387,7 @@ theorem backward (F : Type) [Field F] [NumberField F] (S : Set (HeightOneSpectru
     rintro ⟨x, y⟩ ⟨hP, hb⟩
     obtain ⟨hpr, hMulLe33⟩ := curve_point_gives_solution x y hP hb
     have hc : (ellipticToOctic (x, y) 0)⁻¹ ≠ 0 := inv_ne_zero (hpr.2.1 0)
-    refine ⟨?_, smul_property hc hpr, eighth_power_units_smul S _ (fun v hWitness => hMulLe33 v (hS2 v hWitness)) hc⟩
+    refine ⟨?_, smul_property hc hpr, valuation_admissibility_smul_of_eighth_power_val S _ (fun v hWitness => hMulLe33 v (hS2 v hWitness)) hc⟩
     show (ellipticToOctic (x, y) 0)⁻¹ * ellipticToOctic (x, y) 0 = 1
     exact inv_mul_cancel₀ (hpr.2.1 0)
   have hFibreFinite : ∀ a : Fin 4 → F, {P | P ∈ G ∧ f P = a}.Finite := by

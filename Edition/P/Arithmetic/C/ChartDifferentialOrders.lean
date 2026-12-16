@@ -66,7 +66,7 @@ theorem chart_differential_orders (T : ν.HasSimpleMarkedFibersAndDivisor) (hb :
   | some j =>
     have i := (chart_marked_eq_some_iff ν).1 hm
     obtain ⟨h1, h2, h3, h4⟩ := marked_place_properties ν T hr i
-    obtain ⟨h5, hJetEq⟩ := ((H.h.surjective_to_field K L W H.rat f m Q ν).2 b hb (i ▸ ν.off j) _ h1).2 _ h2 h4 h3
+    obtain ⟨h5, hJetEq⟩ := ((H.h.residueGluingAndLifting K L W H.rat f m Q ν).2 b hb (i ▸ ν.off j) _ h1).2 _ h2 h4 h3
     rw [show (chart2 ν z b G h).residualTerm Q = f - algebraMap K L ((Q j).ev f) by rw [GaussianRayAgreement.residualTerm, hm]; rfl]
     refine ⟨fun P e => ?_, fun b' hb' e => ?_⟩
     · rw [Finset.sum_eq_single j (fun j' _ n => if_neg fun i' => n (ν.inj ((hSubGtOne e i').trans i.symm))) (by simp)]

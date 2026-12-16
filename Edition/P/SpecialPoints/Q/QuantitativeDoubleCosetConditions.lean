@@ -19,7 +19,7 @@ open Transfer4 (RulePiece queryKey Lower2)
 def extractTriplePredicate {X : Prop} {α β : Type} {γ : β → Type} {P : α → ∀ b, γ b → Prop} (_ : X → ∃ a b c, P a b c) := P
 variable (S : Scheme2) (D : Datum2) (n b : ℕ)
 
-def uniformDimensionWitnessBound2 : Prop := ∀ n R, ScaleAtLeast65536 R → n ≤ R → ∃ c ≤ A 9 R, stabilizerConst n c
+def BoundedStabilizerConstant : Prop := ∀ n R, ScaleAtLeast65536 R → n ≤ R → ∃ c ≤ A 9 R, stabilizerConst n c
 def factorialSpanModulusBound : Prop := ∀ n, rowSchedule (fun h : GeometricPointStabilizers.ModularNonmembershipWitness => h n) (n.factorial * (n + 1) ^ (n + 1)).factorial
 def adjointPolynomialDegreeBound : Prop := ∀ D : Datum2, rowSchedule (fun h => GeometricPointStabilizers.SpectrumMaximizingElements.exists_generic_spectrum_polynomial h D) (2 * D.n ^ 2)
 def congruencePreservesPrimeBlock : Prop := ∀ (D : Datum2) (r₀ : ℕ) [Fact r₀.Prime], ∀ γ ∈ D.level2 3, ∀ y, SourceHypotheses.Condition D r₀ y → SourceHypotheses.Condition D r₀ (act2 γ y)
@@ -38,7 +38,7 @@ def boundedFactorizationOnMinimalSpaces : Prop := ∀ D R, isBoundedDatum D R �
     ∀ a, α j *ᵥ a ∈ U₀) ∧ ∀ U y, PureShimura2.E.IsMinimalFlat D U y → Minimal (fun V => D.IsMinimalLie V y ∧ V ≠ ⊥) U → ∀ a ∈ U, ∑ j, β j *ᵥ α j *ᵥ a = a
 
 def boundedFieldPointExistence := ValuationMatrixBounds.forAllPeriodPoints F fun D _ b => ∃ y k, (S.C D).Support2 k y ∧ (S.C D).HasIntegralHeightBound k y b ∧ Module.finrank ℚ k ≤ b
-def uniformStabilizerWitnessBound := ValuationMatrixBounds.forAllPeriodPoints F fun D _ b => ∃ c ≤ b, rowSchedule (fun h : GeometricPointStabilizers.SeparatingFormsExist2 S => h D) c
+def UniformSeparatingFormsBound := ValuationMatrixBounds.forAllPeriodPoints F fun D _ b => ∃ c ≤ b, rowSchedule (fun h : GeometricPointStabilizers.SeparatingFormsExist2 S => h D) c
 def scaledThetaComparison {r : ℕ} (z : Vec2 D.n ℝ → Fin r → ℂ) : Prop := ∀ w Δ, W.CoordinateRankEmbedding D 3 w z Δ → W.scaledOrbitSet D 3 w ((S.C D).θ 3) z →
   ∃ (ρ : ℂ) (d : ℕ), ∃ k ≤ b, ρ ≠ 0 ∧ 0 < d ∧ 0 < k ∧ W.ExplicitAbc D.X b d k w (fun x => ρ • z x) ((S.C D).θ 3)
 def boundedThetaComparisonSystem : Prop := ∃ c ≤ b, ∃ r z, extractTriplePredicate (fun h : hPowDiv2.ModelProjectiveEmbeddingBounds S ∧ hPowDiv2.hasBoundedRepresentationData D => h.1 D h.2 n) c r z ∧ scaledThetaComparison S D b (z D 3)

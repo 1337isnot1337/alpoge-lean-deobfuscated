@@ -39,9 +39,9 @@ theorem polynomial_tail_integral_at_root {R Ω : Type*} [CommRing R] [Field Ω] 
       simp only [smul_eq_mul]
       have hmn : (m : ℕ) ≤ n := Nat.lt_succ_iff.mp m.isLt
       by_cases hm : j ≤ (m : ℕ)
-      · set tailSum := ∑ i ∈ (Finset.range (n + 1)).filter (fun i => ¬ j < i),
+      · set headSum := ∑ i ∈ (Finset.range (n + 1)).filter (fun i => ¬ j < i),
           algebraMap R Ω (g.coeff i) * x ^ (i + m - j) with hS2
-        have key : x ^ j * (Y * x ^ (m : ℕ)) + x ^ j * tailSum = x ^ (m : ℕ) * aeval x g := by
+        have key : x ^ j * (Y * x ^ (m : ℕ)) + x ^ j * headSum = x ^ (m : ℕ) * aeval x g := by
           rw [aeval_eq_sum_range, ← hn, Finset.mul_sum, hY, Finset.sum_mul, Finset.mul_sum,
             Finset.mul_sum,
             ← Finset.sum_filter_add_sum_filter_not (Finset.range (n + 1)) (fun i => j < i)]
@@ -57,7 +57,7 @@ theorem polynomial_tail_integral_at_root {R Ω : Type*} [CommRing R] [Field Ω] 
                 rw [← pow_add, eq_div_iff (pow_ne_zero _ hx), ← pow_add]; congr 1; omega]
             field_simp
         rw [hg, mul_zero, ← mul_add, mul_eq_zero] at key
-        have hYEq : Y * x ^ (m : ℕ) = -tailSum :=
+        have hYEq : Y * x ^ (m : ℕ) = -headSum :=
           eq_neg_of_add_eq_zero_left (key.resolve_left (pow_ne_zero _ hx))
         rw [hYEq]
         refine N.neg_mem (N.sum_mem fun i hi => hmem _ _ ?_)
@@ -146,9 +146,9 @@ theorem exists_algebraic_residue_lift (u : algClosureRatFunc k) (P : Ideal (inte
     rw [this, Multiset.map_map]
     show (g.roots.attach.map (fun c => x.1 - c.1)).prod = _
     rw [Multiset.attach_map_val' _ (fun c => x.1 - c)]
-  obtain ⟨y, hyL, hyNotMem6⟩ := (hP.isPrime.multiset_prod_mem_iff_exists_mem L).mp (hProdEq ▸ hfP)
+  obtain ⟨y, hyL, hyMem⟩ := (hP.isPrime.multiset_prod_mem_iff_exists_mem L).mp (hProdEq ▸ hfP)
   obtain ⟨c, _, rfl⟩ := Multiset.mem_map.mp hyL
-  exact hNonzero _ (hRootsAlg c.1 c.2).1 hyNotMem6
+  exact hNonzero _ (hRootsAlg c.1 c.2).1 hyMem
 
 theorem parameter_or_inverse_transcendental (u : algClosureRatFunc k) (hu : u = rationalVariable k ∨ u = (rationalVariable k)⁻¹) :
     Transcendental k u := by

@@ -36,7 +36,7 @@ private theorem logHeight_multiset_sum_le (m : Multiset K) {η : ℝ}
   | cons a m ih =>
     have ha := h a (Multiset.mem_cons_self a m)
     have hm := ih fun x hx => h x (Multiset.mem_cons_of_mem hx)
-    have hSumIff := (scalar_height_bounds_of_identities normalized_log_height_identities K a m.sum).2
+    have hSumLe := (scalar_height_bounds_of_identities normalized_log_height_identities K a m.sum).2
     rw [Multiset.sum_cons, Multiset.card_cons]
     push_cast
     linarith

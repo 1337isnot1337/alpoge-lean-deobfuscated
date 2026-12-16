@@ -46,16 +46,16 @@ private lemma imported_size_root_sq_bound_mono {ε K : ℝ} (hε : 0 < ε) (hε'
   gcongr
 
 theorem modular_degree_size_root_assembly : SecondaryBoundsOfMutualDivisibility := by
-  intro hAdmissible hConductorBound hDiscBound3 ε K hε hε' hK hParameterBounds W hΔ hMinModel N hN
+  intro hPosAndRadDvdCond hConductorBound hDiscBound3 ε K hε hε' hK hParameterBounds W hΔ hMinModel N hN
   obtain ⟨L, M, f, c, D, hW, hLevelProp, hc, hP, hD, hFinal⟩ :=
     abc_modular_parametrization_bound hDiscBound3 ε K hε hε' hK hParameterBounds W hΔ hMinModel
-  obtain ⟨hN1, hTLeN4⟩ := hAdmissible W hΔ hMinModel
+  obtain ⟨hN1, hRadDvdN⟩ := hPosAndRadDvdCond W hΔ hMinModel
   have hCond := hConductorBound W hΔ hMinModel
-  rw [← hN] at hN1 hTLeN4 hCond
+  rw [← hN] at hN1 hRadDvdN hCond
   have hE : satisfiesWeierstrassRecurrence W (W.baseChange ℚ).LFunction := weierstrass_lfunction_formula W hΔ hMinModel
   have hRadDvd : curveWeightedRadical W ∣ M := radical_dvd_level W M f _ hΔ hE hW.2.2.2.2
-  have hRadPos : 1 ≤ curveWeightedRadical W := Nat.pos_of_dvd_of_pos hTLeN4 hN1
-  exact ⟨L, M, f, c, D, hW, hLevelProp.trans (mul_dvd_mul_left 1728 hTLeN4),
+  have hRadPos : 1 ≤ curveWeightedRadical W := Nat.pos_of_dvd_of_pos hRadDvdN hN1
+  exact ⟨L, M, f, c, D, hW, hLevelProp.trans (mul_dvd_mul_left 1728 hRadDvdN),
     hCond.trans (mul_dvd_mul_left 1728 hRadDvd), hc, hP, hD,
-    hFinal.trans (imported_size_root_sq_bound_mono hε hε' hK hRadPos (Nat.le_of_dvd hN1 hTLeN4))⟩
+    hFinal.trans (imported_size_root_sq_bound_mono hε hε' hK hRadPos (Nat.le_of_dvd hN1 hRadDvdN))⟩
 end ArithmeticResults

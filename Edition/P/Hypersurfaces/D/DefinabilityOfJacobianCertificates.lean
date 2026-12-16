@@ -12,7 +12,7 @@ namespace SmoothHypersurfaces2.Vojta
 open Complexes.FirstOrder3 Complexes.IndexedDefinability DefinabilityApi
 namespace JacobianCertificateFormulas
 
-def badPair {ι : Type} [Fintype ι] {p c : ℕ} (E b m : ℕ) (y : ι → ℂ) (τ : Fin p → ℂ) (u : Fin c → Fin p → ℂ)
+def IsJacobianCertificate {ι : Type} [Fintype ι] {p c : ℕ} (E b m : ℕ) (y : ι → ℂ) (τ : Fin p → ℂ) (u : Fin c → Fin p → ℂ)
     (v : Fin c → Fin p → Fin p → ℂ) (ξ : Fin c → ℂ) (f : ℂ) : Prop :=
   GridBoundary E τ ∧ f ≠ 0 ∧ HasBoundedRationalExpression b y f ∧ (∀ a, τ a ≠ 0 ∧ HasBoundedRationalExpression b y (τ a)) ∧
   (∀ j, ξ j ≠ 0 ∧ base_scale_input (u j) (v j) ≠ 0 ∧ HasBoundedRationalExpression b y (ξ j) ∧ ∀ i, HasBoundedRationalExpression b y (u j i) ∧ HasBoundedImplicitDerivative b τ (u j i) fun a => v j a i) ∧
@@ -82,9 +82,9 @@ theorem is_formula_bounded_values_and_derivatives {u : ∀ a, Fin (p a) → ℂ}
 variable {u : ∀ a, Fin (c a) → Fin (p a) → ℂ} {v : ∀ a, Fin (c a) → Fin (p a) → Fin (p a) → ℂ} {ξ : ∀ a, Fin (c a) → ℂ}
 include V R C
 
-theorem hRescale2 (h : AdmissibleData2 Γ E b m c y τ) (hu : Vec2 Γ fun a (q : Fin (c a) × Fin (p a)) => u a q.1 q.2)
+theorem is_formula_jacobian_certificate (h : AdmissibleData2 Γ E b m c y τ) (hu : Vec2 Γ fun a (q : Fin (c a) × Fin (p a)) => u a q.1 q.2)
     (hWitness : Vec2 Γ fun a (q : Fin (c a) × Fin (p a) × Fin (p a)) => v a q.1 q.2.1 q.2.2) (hξ : Vec2 Γ ξ) (hf : AdmissibleSubspaceSequence Γ f) :
-    IsFormula Γ fun a => badPair (E a) (b a) (m a) (y a) (τ a) (u a) (v a) (ξ a) (f a) := by
+    IsFormula Γ fun a => IsJacobianCertificate (E a) (b a) (m a) (y a) (τ a) (u a) (v a) (ξ a) (f a) := by
   have yp := sort_fin2 K h.p
   have hGammaProp : Vec2 Γ fun a j => base_scale_input (u a j) (v a j) := isVector_of_coords K fun _ σ w j hj =>
     is_scalar_binary_values_input K M (u := fun e => u (σ e) (j e)) (v := fun e => v (σ e) (j e)) (is_nat_comp K w h.p) (is_vector_fixed_row K (isVector_pullback K w hu :) hj :)
@@ -116,19 +116,19 @@ theorem hRescale2 (h : AdmissibleData2 Γ E b m c y τ) (hu : Vec2 Γ fun a (q :
 
 theorem hSecondProduct (h : AdmissibleData2 Γ E b m c y τ) (hu : Vec2 Γ fun a (q : Fin (c a) × Fin (p a)) => u a q.1 q.2)
     (hWitness : Vec2 Γ fun a (q : Fin (c a) × Fin (p a) × Fin (p a)) => v a q.1 q.2.1 q.2.2) :
-    IsFormula Γ fun a => ∃ ξ f, badPair (E a) (b a) (m a) (y a) (τ a) (u a) (v a) ξ f :=
-  is_formula_exists_vector K (sort_fin2 K h.c) (Φ := fun a ξ => ∃ f, badPair (E a) (b a) (m a) (y a) (τ a) (u a) (v a) ξ f) fun _ σ w ξ hξ =>
-    xc K (Φ := fun e f => badPair (E (σ e)) (b (σ e)) (m (σ e)) (y (σ e)) (τ (σ e)) (u (σ e)) (v (σ e)) (ξ e) f)
-      fun _ ρ w' _ hf => hRescale2 K M V R C (u := fun e => u (σ (ρ e))) (v := fun e => v (σ (ρ e))) (ξ := fun e => ξ (ρ e))
+    IsFormula Γ fun a => ∃ ξ f, IsJacobianCertificate (E a) (b a) (m a) (y a) (τ a) (u a) (v a) ξ f :=
+  is_formula_exists_vector K (sort_fin2 K h.c) (Φ := fun a ξ => ∃ f, IsJacobianCertificate (E a) (b a) (m a) (y a) (τ a) (u a) (v a) ξ f) fun _ σ w ξ hξ =>
+    xc K (Φ := fun e f => IsJacobianCertificate (E (σ e)) (b (σ e)) (m (σ e)) (y (σ e)) (τ (σ e)) (u (σ e)) (v (σ e)) (ξ e) f)
+      fun _ ρ w' _ hf => is_formula_jacobian_certificate K M V R C (u := fun e => u (σ (ρ e))) (v := fun e => v (σ (ρ e))) (ξ := fun e => ξ (ρ e))
         (h.reindex6 K (computable_comp3 K w w')) (isVector_pullback K (computable_comp3 K w w') hu :) (isVector_pullback K (computable_comp3 K w w') hWitness :) (isVector_pullback K w' hξ :) hf
 
 theorem is_formula_exists_jacobian_certificate (h : AdmissibleData2 Γ E b m c y τ) : IsFormula Γ fun a => ∃ (u : Fin (c a) → Fin (p a) → ℂ) (v : _) (ξ : _) (f : ℂ),
-    badPair (E a) (b a) (m a) (y a) (τ a) u v ξ f := by
+    IsJacobianCertificate (E a) (b a) (m a) (y a) (τ a) u v ξ f := by
   have yp := sort_fin2 K h.p
   have hcSpec := sort_fin2 K h.c
   have s := is_formula_exists_vector K (lift6 K hcSpec yp) (Φ := fun a U => ∃ W : Fin (c a) × Fin (p a) × Fin (p a) → ℂ, ∃ ξ f,
-      badPair (E a) (b a) (m a) (y a) (τ a) (fun j i => U (j, i)) (fun j l i => W (j, l, i)) ξ f) fun _ σ w U hU =>
-    is_formula_exists_vector K (hOrth3 K w (lift6 K hcSpec (lift6 K yp yp)) :) (Φ := fun e W => ∃ ξ f, badPair (E (σ e)) (b (σ e)) (m (σ e)) (y (σ e)) (τ (σ e))
+      IsJacobianCertificate (E a) (b a) (m a) (y a) (τ a) (fun j i => U (j, i)) (fun j l i => W (j, l, i)) ξ f) fun _ σ w U hU =>
+    is_formula_exists_vector K (hOrth3 K w (lift6 K hcSpec (lift6 K yp yp)) :) (Φ := fun e W => ∃ ξ f, IsJacobianCertificate (E (σ e)) (b (σ e)) (m (σ e)) (y (σ e)) (τ (σ e))
       (fun j i => U e (j, i)) (fun j l i => W (j, l, i)) ξ f) fun _ ρ w' W hW =>
         hSecondProduct K M V R C (u := fun e j i => U (ρ e) (j, i)) (v := fun e j l i => W e (j, l, i)) (h.reindex6 K (computable_comp3 K w w'))
           (isVector_pullback K w' hU :) hW
@@ -138,9 +138,9 @@ end JacobianCertificateFormulas
 theorem bounded_jacobian_data_is_formula : GaloisBasis → FormulaClosureProperties → BoundedValueFormulas → IndependenceAndDerivativeFormulas → DiagonalRestrictionFormulas2 → BoundedJacobianDataFormulas := by
   intro K M V R C Γ ι _ _ t E b p y τ hE hb hp hy hτ
   have s := isFormula_exists_le K hb (Φ := fun a c => ∃ m ≤ b a, ∃ (u : Fin c → Fin (p a) → ℂ) (v : _) (ξ : _) (f : ℂ),
-      JacobianCertificateFormulas.badPair (E a) (b a) m (y a) (τ a) u v ξ f) fun _ σ w c hc =>
+      JacobianCertificateFormulas.IsJacobianCertificate (E a) (b a) m (y a) (τ a) u v ξ f) fun _ σ w c hc =>
     isFormula_exists_le K (is_nat_comp K w hb) (Φ := fun e m => ∃ (u : Fin (c e) → Fin (p (σ e)) → ℂ) (v : _) (ξ : _) (f : ℂ),
-      JacobianCertificateFormulas.badPair (E (σ e)) (b (σ e)) m (y (σ e)) (τ (σ e)) u v ξ f) fun _ ρ w' _ hm =>
+      JacobianCertificateFormulas.IsJacobianCertificate (E (σ e)) (b (σ e)) m (y (σ e)) (τ (σ e)) u v ξ f) fun _ ρ w' _ hm =>
         JacobianCertificateFormulas.is_formula_exists_jacobian_certificate K M V R C (y := fun e => y (σ (ρ e))) (τ := fun e => τ (σ (ρ e)))
           ⟨hOrth3 K (computable_comp3 K w w') t, is_nat_comp K (computable_comp3 K w w') hE, is_nat_comp K (computable_comp3 K w w') hb, hm, is_nat_comp K w' hc, is_nat_comp K (computable_comp3 K w w') hp,
             (isVector_pullback K (computable_comp3 K w w') hy :), (isVector_pullback K (computable_comp3 K w w') hτ :)⟩

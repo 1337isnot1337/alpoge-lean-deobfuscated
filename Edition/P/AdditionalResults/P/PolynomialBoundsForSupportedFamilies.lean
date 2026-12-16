@@ -12,7 +12,7 @@ namespace TorsionPoints2.P
 open Siegel2 Siegel2.hErrorNonneg2 ZilberPinkAssembly3 Matrix Complex IntermediateField
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
-theorem TowerBounds3.change_support_weight_bound (hDoubleG : PeriodMatrixStructure) {g M R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : g ≤ R₀) (exists_scheme_bound_of_orthogonality : GrowthBounds.kernelLevelBound g M R₀) (lt : GrowthBounds.dimensionDescentStep g M R₀)
+theorem TowerBounds3.change_support_weight_bound (hDoubleG : PeriodMatrixStructure) {g M R₀ : ℕ} (hR : GrowthBounds.ScaleAtLeast65536 R₀) (hκ : g ≤ R₀) (hKernelLevelBound : GrowthBounds.kernelLevelBound g M R₀) (lt : GrowthBounds.dimensionDescentStep g M R₀)
     (ht : GrowthBounds.heightOrSubspaceAlt g M R₀) : ∃ b ≤ GrowthBounds.E 2 R₀, ∀ (τ : CoordinateFamily g) k, Support2 M k τ →
       ∃ N, KernelTestBounds τ N ∧ N ≤ (Module.finrank ℚ k + 2) ^ b := by
   have key : ∀ r : ℕ, ∃ b : ℕ, b ≤ GrowthBounds.slotDegree (99 * r) R₀ ∧ ∀ (τ : CoordinateFamily g) k, Support2 M k τ → Module.finrank ℚ (partner τ) < r →
@@ -44,7 +44,7 @@ theorem TowerBounds3.change_support_weight_bound (hDoubleG : PeriodMatrixStructu
       generalize Module.finrank ℚ k * Real.log (3 * Nat.find e) + 2 = p at H p2 pd ⊢
       have p1 : 2 ≤ p ^ 1 := by simpa
       obtain h | ⟨𝔫, X, n0, hNormLeR, nm, nn, nd, hX⟩ := H
-      · obtain ⟨N, cN, hN'⟩ := exists_scheme_bound_of_orthogonality τ k _ hk h
+      · obtain ⟨N, cN, hN'⟩ := hKernelLevelBound τ k _ hk h
         refine (Nat.cast_le.2 (Nat.find_min' e cN)).trans (hN'.trans ((pow_le_pow_mul6 (by positivity)
           (add_le_pow_of_le_pows p2 (add_le_pow_of_le_pows p2 pd le_rfl) p1) _).trans (pow_le_pow_right₀ (by linarith) (by omega))))
       · obtain ⟨τ₁, k₁, i₁, d₁, r₁, up⟩ := lt τ k 𝔫 X hk ((hDoubleG g τ hk.1).2.2.2.2 𝔫 hNormLeR nm nn) nm n0 nd
@@ -67,13 +67,13 @@ theorem TowerBounds3.change_support_weight_bound (hDoubleG : PeriodMatrixStructu
 open GrowthBounds in
 theorem consequence_of_shared_condition (num : NumericalBounds) : kernelBoundTransfer := by
   intro g R k τ s f o
-  obtain ⟨hBoundedDefinable, hScalarsFormula, hEvalNeg⟩ := s.2 g le_rfl
+  obtain ⟨hAckLeR, hSiegelConstLeR, hEvalNeg⟩ := s.2 g le_rfl
   have hM : 0 < level2 g := Nat.factorial_pos _
   have hFactorial := growth_at_twentieth_iterate g _ hM dvd_rfl
   have hERLe : E 80 (E 20 (level2 g)) ≤ R := by
     rw [E_comp]
-    exact ((iterate_le_ack_five (lt_ack_right 5 _).le _).trans (ack_le_ack le_rfl (by norm_num))).trans hBoundedDefinable
-  clear hBoundedDefinable
+    exact ((iterate_le_ack_five (lt_ack_right 5 _).le _).trans (ack_le_ack le_rfl (by norm_num))).trans hAckLeR
+  clear hAckLeR
   generalize level2 g = M at hM hFactorial hERLe
   generalize E 20 M = b at hFactorial hERLe
   have hBaseBound := hFactorial.hundred_le_lam
@@ -112,7 +112,7 @@ theorem consequence_of_shared_condition (num : NumericalBounds) : kernelBoundTra
   obtain ⟨𝔥, a1, a2⟩ := (two_le_shift ⟨⟩ g γ τ).1 N cN
   have hNPos : (0 : ℝ) < Siegel2.N.reduce2 g := by exact_mod_cast Siegel2.N.siegelConstant_pos g
   obtain ⟨κ, hκ, hKappaSpec⟩ := lie_size_exponent_bound projection_structure_bounds explicit_projection_entry_bound g _ (one_div_pos.2 hNPos) R s.1 (by omega)
-    (by rw [one_div, inv_inv]; exact_mod_cast hScalarsFormula)
+    (by rw [one_div, inv_inv]; exact_mod_cast hSiegelConstLeR)
   have l : (N + 2) ^ κ ≤ scale2 16 R (Module.finrank ℚ k) := (Nat.pow_le_pow_right (by omega) hκ).trans
     (num.1 13 2 16 R _ _ s.1 (by omega) (by omega) hN)
   refine ⟨γ, 𝔥, hRed, a1, fun x m => Submodule.span_mono ?_

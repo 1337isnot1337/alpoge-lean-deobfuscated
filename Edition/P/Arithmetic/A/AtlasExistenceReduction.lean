@@ -44,9 +44,9 @@ private theorem mem_intermediateField_of_mem_adjoin {k K : Type} [Field k] [Fiel
 private theorem exists_affine_local_equations {k : Type} [Field k] (V : Variety2 k) {ι : Type} [Finite ι]
     (D : ι → V.Divisor2) (x : V.X) :
     ∃ U : V.X.affineOpens, x ∈ U.1 ∧ ∀ a, (D a).IsEquationOn2 U ((D a).eqn x) := by
-  choose O hXIntegral hO using fun a ↦ (D a).locally x
+  choose O hxMemOpen hO using fun a ↦ (D a).locally x
   have hopen : IsOpen (⋂ a, (O a : Set V.X)) := isOpen_iInter_of_finite fun a ↦ (O a).isOpen
-  have hx : x ∈ ⋂ a, (O a : Set V.X) := Set.mem_iInter.2 hXIntegral
+  have hx : x ∈ ⋂ a, (O a : Set V.X) := Set.mem_iInter.2 hxMemOpen
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWSub⟩ :=
     V.X.isBasis_affineOpens.exists_subset_of_mem_open hx hopen
   exact ⟨⟨W, hW⟩, hxW, fun a y hy ↦ hO a y (Set.mem_iInter.1 (hWSub hy) a)⟩
@@ -57,8 +57,8 @@ open FiniteAtlasExistenceReduction in
 theorem atlas_existence_reduction2 : FiniteAtlasExistenceReduction := by
   intro hprim hLocalGens hCond hbasis k _ _ V ι _ D
   classical
-  obtain ⟨θ, hThetaNatNe, hθ⟩ := hprim k
-  have hThetaNe : (θ : k) ≠ 0 := fun h ↦ hThetaNatNe (by exact_mod_cast h)
+  obtain ⟨θ, hThetaNeZero, hθ⟩ := hprim k
+  have hThetaNe : (θ : k) ≠ 0 := fun h ↦ hThetaNeZero (by exact_mod_cast h)
   set c : V.K := algebraMap k V.K (θ : k) with hc
   have hc0 : c ≠ 0 := by
     rw [hc]

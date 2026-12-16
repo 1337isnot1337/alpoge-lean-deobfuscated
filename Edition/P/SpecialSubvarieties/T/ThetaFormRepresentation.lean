@@ -23,8 +23,8 @@ def ThetaFormRepresentation : Prop := UniformlyHolds fun n D μ₀ _ _ _ _ e κ 
   ∃ (χ : κ → Vec2 n ℚ) (f : κ → MixedShimura3.Frame2 D μ₀ → ℂ), (∀ i, ShimuraComponentBounds.HeightAtMost2 (E 2 (δ + b)) (χ i) ∧ IsForm2 D μ₀ Γ k (χ i) (f i)) ∧
     ∀ μ Y, IsAdaptedFrame2 D μ₀ μ Y → ∃ s : ℂ, (μ = μ₁ → s ≠ 0) ∧ ∀ i, f i Y = s * Θ (e.σ μ) i
 
-theorem theta_form_representation (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (idealUnit : domainAutomorphismProperties) (hProd5 : GaloisEquivThetaRatios) : ThetaFormRepresentation := by
-  rintro n D μ₀ h₀ g r B 𝔲 e M κ _ t Λ Γ a₁ a₂ j b 𝒥 wronskianProductTerm ab₁ ab₂ hAbExtra sr fs sc lw δ hDelta μ₁ m₁
+theorem theta_form_representation (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (domainAutProperties : domainAutomorphismProperties) (hProd5 : GaloisEquivThetaRatios) : ThetaFormRepresentation := by
+  rintro n D μ₀ h₀ g r B 𝔲 e M κ _ t Λ Γ a₁ a₂ j b 𝒥 hbLarge ab₁ ab₂ hAbExtra sr fs sc lw δ hDelta μ₁ m₁
   obtain ⟨q, s, hProd5⟩ := hProd5 n D μ₀ h₀ g r B 𝔲 e
   obtain ⟨a0, hATwoPos, hJPos, q0⟩ : 0 < a₁ ∧ 0 < a₂ ∧ 0 < j ∧ 0 < q := ⟨fs.law.1, sc.holomorphic.1, sc.holomorphic.2.1, hProd5.le.1⟩
   obtain ⟨U, hUFirst, hUSecond, hU⟩ := fs.cusp_of_orders_11223 _ (point2 e m₁).1
@@ -46,12 +46,12 @@ theorem theta_form_representation (a : OptimalSubvarietyInputs) (x : LieAndAnaly
       obtain ⟨_ | o, c⟩ := c
       exacts [⟨1, ⟨by simp [MixedShimura2.mul_vec_eq_of_cm_fixed_torsion], by simp [MixedShimura2.mul_vec_eq_of_cm_fixed_torsion]⟩, .discriminant_estimates_le_bound⟩, .ite6 _ .one2]
     have cr : ∀ {l}, Le l b (Fintype.card (Fin r)) := .pairSub ((Fintype.card_fin r).trans_le sr.2.1)
-    refine ⟨⟨(coord_tagged_character idealUnit h₀ e a x M c).ho, (coord_tagged_character idealUnit h₀ e a x M c).finiteIndex⟩, hqLower fun i => tracedHeight.heightAtMost_E_succ (k := 0) (j := 50) wronskianProductTerm ?_,
+    refine ⟨⟨(coord_tagged_character domainAutProperties h₀ e a x M c).ho, (coord_tagged_character domainAutProperties h₀ e a x M c).finiteIndex⟩, hqLower fun i => tracedHeight.heightAtMost_E_succ (k := 0) (j := 50) hbLarge ?_,
       fun μ μ' s s' y _ => by simpa using congrFun y c, 1, zero_le_one, fun μ => by simpa using norm_le_pi_norm _ c⟩
     rw [stepIndex, div_eq_mul_inv]
-    exact .mul (.neg2 (.sum2 wronskianProductTerm cr fun p => .mul (v p) (.sum2 wronskianProductTerm cr fun p' => .mul (.pairSub (sr.2.2.1 i _ _) le_rfl) (v p'))))
+    exact .mul (.neg2 (.sum2 hbLarge cr fun p => .mul (v p) (.sum2 hbLarge cr fun p' => .mul (.pairSub (sr.2.2.1 i _ _) le_rfl) (v p'))))
       ⟨2, PureShimuraBounds2.B.heightAtMost_iff.2 ⟨1, 2, by simp, two_pos, le_rfl, by simp⟩, .discriminant_estimates_le_bound⟩
-  have T₂ : ∀ c, T 0 1 0 fun μ => t (e.σ μ).2 c := fun c => ⟨equivariant_zero_of_holomorphic a x idealUnit h₀ e (sc.holomorphic.2.2.2 c), hqPos2 _ _,
+  have T₂ : ∀ c, T 0 1 0 fun μ => t (e.σ μ).2 c := fun c => ⟨equivariant_zero_of_holomorphic a x domainAutProperties h₀ e (sc.holomorphic.2.2.2 c), hqPos2 _ _,
     fun μ μ' s s' _ y => by simpa using congrFun y c, 1, zero_le_one, fun μ => by simpa using norm_le_pi_norm _ c⟩
   have T₃ : T U.card k' 0 fun μ => (∏ c ∈ U, co M (e.σ μ).1 (none, c)) * eval (t (e.σ μ).2) h := by
     have i0 : stepIndex e (MixedShimura2.mul_vec_eq_of_cm_fixed_torsion none) = 0 := funext fun _ => by simp [stepIndex, show MixedShimura2.mul_vec_eq_of_cm_fixed_torsion (r := r) none = 0 from rfl]
@@ -61,7 +61,7 @@ theorem theta_form_representation (a : OptimalSubvarietyInputs) (x : LieAndAnaly
   simp only [add_zero, zero_add, mul_one, mul_zero, smul_zero] at p
   have hPowJ : B.D.IsHolomorphicAtIdentity fun y => 𝒥 y ^ (q * a₁ * (δ + b)) :=
     sc.holomorphic.2.2.1.elim fun φ p => ⟨φ ^ _, p.1.pow _, fun y u => congrArg (· ^ _) (p.2 y u)⟩
-  choose f f₁ f₂ using fun c => exists_form_of_character_equivariant a idealUnit h₀ e hProd5 lw (a₁ * (j * (δ + b))) (((p c).mul T₃).hFiberDistSq.mul (equivariant_zero_of_holomorphic a x idealUnit h₀ e hPowJ))
+  choose f f₁ f₂ using fun c => exists_form_of_character_equivariant a domainAutProperties h₀ e hProd5 lw (a₁ * (j * (δ + b))) (((p c).mul T₃).hFiberDistSq.mul (equivariant_zero_of_holomorphic a x domainAutProperties h₀ e hPowJ))
     (fun β hβ δ' hδ => ⟨(fs.law.2 β hβ).1, (sc.law δ' hδ).1, fun μ μ' m' y => by
       obtain ⟨s₁, l₁, l₂⟩ := (fs.law.2 β hβ).2 _ (point2 e m').1
       obtain ⟨s₂, l₃, l₄⟩ := (sc.law δ' hδ).2 _ (point2 e m').2.1
@@ -82,7 +82,7 @@ theorem theta_form_representation (a : OptimalSubvarietyInputs) (x : LieAndAnaly
       refine ⟨_, fun μ m y => le_of_eq_of_le ?_ (combined_growth_bound (q := q) (norm_nonneg _) (norm_nonneg _) (norm_nonneg _) (norm_nonneg _) (d0 μ m).le
         (hPosDen μ m).le hATwoPos.ne' (by ring) (hC μ) (b₁ _ (point2 e m).1 y) (b₂ _ (point2 e m).2.1))⟩
       simp only [norm_mul, norm_pow]) fun μ m => mul_pos (d0 μ m) (pow_pos (hPosDen μ m) q)
-  have rowSchedule := wronskianProductTerm.mono (le_add_self : b ≤ δ + b)
+  have rowSchedule := hbLarge.mono (le_add_self : b ≤ δ + b)
   have hLeE : ∀ {l y}, y ≤ b → Le l (E 1 (δ + b)) y := fun y => .pairSub (le_E_of_le 1 (y.trans le_add_self))
   have m1 : Le 9 (E 1 (δ + b)) (a₁ * (j * (δ + b))) := .mul (hLeE ab₁) (.mul (hLeE hAbExtra) (.pairSub (le_E_of_le 1 le_rfl)))
   have hLeEb : ∀ {l}, Le l (E 1 (δ + b)) (E 1 b) := .pairSub (GrowthBounds.E_mono 1 le_add_self)
@@ -98,15 +98,15 @@ theorem theta_form_representation (a : OptimalSubvarietyInputs) (x : LieAndAnaly
       (pow_ne_zero _ (norm_ne_zero_iff.1 (ne_zero_pow two_ne_zero (left_ne_zero_of_mul (z₂ _ (point2 e m₁).2.1).2)))))
       (pow_ne_zero _ (hProd5.ne _ Y c))
 
-theorem embed2 (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (idealUnit : domainAutomorphismProperties) (hProd5 : GaloisEquivThetaRatios) (intCast_mulVec_eq : EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.FiniteMonomialChartCover) (fst : SiegelTestsExist) (sr : ScaledBoundStatement) (F : ℕ → ℕ) (S : Scheme2) (G : PureShimuraBounds2.MonotoneWithAckermannLowerBound F)
+theorem embed2 (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (idealUnit : domainAutomorphismProperties) (hProd5 : GaloisEquivThetaRatios) (chartCover : EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.FiniteMonomialChartCover) (fst : SiegelTestsExist) (sr : ScaledBoundStatement) (F : ℕ → ℕ) (S : Scheme2) (G : PureShimuraBounds2.MonotoneWithAckermannLowerBound F)
     (nm : PureShimuraBounds2.ExplicitInequalities2 F S) : RationalImageAndCanonicalHeightBound (PureShimuraBounds2.hxPolar F) S := by
-  intro n D μ₀ p g r B 𝔲 e R M Γ hFormulaSet lv hLevel gp μ₁ m₁
-  have hRLarge : 65536 ≤ R := hFormulaSet.2.2.1.1.1
+  intro n D μ₀ p g r B 𝔲 e R M Γ hDatumBounds lv hLevel gp μ₁ m₁
+  have hRLarge : 65536 ≤ R := hDatumBounds.2.2.1.1.1
   have hLevelProp := MixedCoordinateModels.residue_zero_iff_exists_nsmul lv
-  obtain ⟨-, ⟨k, kl, bs⟩, -⟩ := nm.nm B.D M R hFormulaSet.2.2.1.1 ⟨lv.1, hLevelProp, hLevel⟩
+  obtain ⟨-, ⟨k, kl, bs⟩, -⟩ := nm.nm B.D M R hDatumBounds.2.2.1.1 ⟨lv.1, hLevelProp, hLevel⟩
   have r1 := (lt_growth_self G R).le
   have r2 := GrowthBounds.le_E 1 (F R)
-  obtain ⟨a₁, al, fs⟩ := fst g M r (F R) lv ⟨(GrowthBounds.E_mono 95 hLevel).trans (iterate_bound_step G (m := 0) hRLarge le_rfl), hFormulaSet.2.1.trans r1⟩
+  obtain ⟨a₁, al, fs⟩ := fst g M r (F R) lv ⟨(GrowthBounds.E_mono 95 hLevel).trans (iterate_bound_step G (m := 0) hRLarge le_rfl), hDatumBounds.2.1.trans r1⟩
   have hELe : E 3 R ≤ E 1 (F R) := (iterate_bound_step G (m := 0) hRLarge le_rfl).trans r2
   have hIterBound : E 1 (F R) ≤ F^[2] R := iterate_bound_step G (m := 1) (hRLarge.trans r1) le_rfl
   generalize E 1 (F R) = b at r2 al fs hELe hIterBound
@@ -114,7 +114,7 @@ theorem embed2 (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (idealUn
   have l : E 2 (1 + b) ≤ PureShimuraBounds2.hxPolar F R := (iterate_bound_step G (m := 3) (le_add_left wronskianProductTerm) ((show 1 + b ≤ F b by have := lt_growth_self G b; omega).trans
     (apply_le_iterate_succ5 G hIterBound))).trans (iterate_mono_count G (by norm_num) R)
   obtain ⟨j, hjBound, χ, f, u, v⟩ := theta_form_representation a x idealUnit hProd5 n D μ₀ p g r B 𝔲 e M _ _ _ Γ _ _ _ b _ wronskianProductTerm al (by omega) (kl.trans r2)
-    ((sr n D μ₀ p g r B 𝔲 e R hFormulaSet).mono hELe) fs (SpecialSubvarietyBounds.filteredWindow (b := b) x intCast_mulVec_eq lv.1 hLevelProp (by omega) bs) (fun γ u => ⟨gp.1.1 γ u, gp.2.1 γ u⟩)
+    ((sr n D μ₀ p g r B 𝔲 e R hDatumBounds).mono hELe) fs (SpecialSubvarietyBounds.filteredWindow (b := b) x chartCover lv.1 hLevelProp (by omega) bs) (fun γ u => ⟨gp.1.1 γ u, gp.2.1 γ u⟩)
     1 le_rfl μ₁ m₁
   exact ⟨j, hjBound.trans l, χ, f, fun i => ⟨fun c => ⟨((u i).1 c).1.trans l, ((u i).1 c).2.trans l⟩, (u i).2⟩, v⟩
 end ShimuraComponentBounds.Q.firstRadius

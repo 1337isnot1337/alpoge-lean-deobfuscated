@@ -57,7 +57,7 @@ private theorem nondominant_sum_norm_le (hNormSeparation : EmbeddingNormSeparati
         ((1 - 1 / (expHeightBound (Module.finrank ℚ K) h : ℝ)) * R) ^ m) := by
   have hG : (1 : ℝ) ≤ expHeightBound (Module.finrank ℚ K) h := by
     exact_mod_cast Nat.le_of_succ_le (two_le_gap_bound _ h)
-  have hPositive3 : 0 ≤ 1 - 1 / (expHeightBound (Module.finrank ℚ K) h : ℝ) := by
+  have hGapFactorNonneg : 0 ≤ 1 - 1 / (expHeightBound (Module.finrank ℚ K) h : ℝ) := by
     rw [sub_nonneg, div_le_one (by linarith)]
     exact hG
   have hRNonneg16 : 0 ≤ R := hs₀ ▸ norm_nonneg _
@@ -86,7 +86,7 @@ private theorem nondominant_sum_norm_le (hNormSeparation : EmbeddingNormSeparati
         rw [nsmul_eq_mul]
         exact mul_le_mul_of_nonneg_right hcard (by positivity)
 
-private theorem dominant_sum_norm_lower_bound (A : ℕ → ℕ → ℕ → ℕ → ℕ) (hRestrictBound3 : FormHeightComparisonSpec)
+private theorem dominant_sum_norm_lower_bound (A : ℕ → ℕ → ℕ → ℕ → ℕ) (hFormHeightComp : FormHeightComparisonSpec)
     (hExpSumBounds : InfinitePlaceExponentialSumBounds A) (σ : K →+* ℂ) {n h D : ℕ} (α e : Fin n → K)
     (hα : hasNondegenerateBases α) (he0 : ∀ s, e s ≠ 0) (hAlphaHeightLe : ∀ s, scalarHeight (α s) ≤ h)
     (hEHeightLe : ∀ s, scalarHeight (e s) ≤ h) (hD : Real.log |(discr K : ℝ)| ≤ D) {R : ℝ}
@@ -132,7 +132,7 @@ private theorem dominant_sum_norm_lower_bound (A : ℕ → ℕ → ℕ → ℕ �
             (fun s => ‖σ (α s)‖ = R)).card, (h : ℝ) := Finset.sum_le_sum fun j _ => hx j
         _ = (Finset.univ.filter (fun s => ‖σ (α s)‖ = R)).card * h := by simp
         _ ≤ n * h := mul_le_mul_of_nonneg_right (by exact_mod_cast hCardLe) (Nat.cast_nonneg _)
-    obtain ⟨hF, hg⟩ := hRestrictBound3 K _ (fun j => α (ι j))
+    obtain ⟨hF, hg⟩ := hFormHeightComp K _ (fun j => α (ι j))
     have hFTrans := hF.trans (hUniformBound19 _ fun j => hAlphaHeightLe _)
     have hrec : exponentialPolynomialHeight 0 (fun j => α (ι j)) (fun j => Polynomial.C (e (ι j))) =
         formHeight2 (fun j => α (ι j)) + ∑ j, scalarHeight (e (ι j)) := by
@@ -200,7 +200,7 @@ theorem power_sum_sign_comparison : DominantSignAgreementReduction := by
   refine ⟨hRealized, ?_⟩
   apply same_sign_of_norm_sub_lt hRealized
   rw [power_sum_eq_radius_sum_add_rest _ _ R m, add_sub_cancel_left]
-  have hRNonneg16 : 0 < R := hs₀ ▸ norm_pos_iff.mpr ((map_ne_zero σ).mpr (hα.1 s₀))
+  have hRPos : 0 < R := hs₀ ▸ norm_pos_iff.mpr ((map_ne_zero σ).mpr (hα.1 s₀))
   have hExpBound := two_le_gap_bound (Module.finrank ℚ K) h
   obtain ⟨G, hGEq⟩ : ∃ G : ℝ, G = expHeightBound (Module.finrank ℚ K) h := ⟨_, rfl⟩
   have hTwoLeG : 2 ≤ G := by rw [hGEq]; exact_mod_cast hExpBound
@@ -269,13 +269,13 @@ theorem power_sum_sign_comparison : DominantSignAgreementReduction := by
           (Real.exp (-(m / G)) * R ^ m)) := by
         rw [mul_pow]
         refine mul_le_mul hn (mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_right hPowLeExp (pow_nonneg hRNonneg16.le _)) (Real.exp_pos _).le)
+          (mul_le_mul_of_nonneg_right hPowLeExp (pow_nonneg hRPos.le _)) (Real.exp_pos _).le)
           (by positivity) (Real.exp_pos _).le
     _ = R ^ m * Real.exp (n + (Module.finrank ℚ K : ℝ) * h - m / G) := by
         rw [sub_eq_add_neg, Real.exp_add, Real.exp_add]
         ring
     _ < R ^ m * Real.exp (-((Module.finrank ℚ K : ℝ) * h +
           m * ((n * h : ℝ) / (2 * G * n * h + 1)))) :=
-        mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr hExpLt) (pow_pos hRNonneg16 m)
+        mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr hExpLt) (pow_pos hRPos m)
 
 end ArithmeticCore.Roth2.Subspace2

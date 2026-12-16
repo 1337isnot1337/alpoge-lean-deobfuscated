@@ -82,7 +82,7 @@ theorem segre_closed_of_polynomial_maps (D : Datum2) {β : Matrix (Fin D.n) (Fin
   exact ⟨L, q, ⟨(growthRate b).1, d, Top.U.Condition.hom (D := ⟨m, L, _, q⟩) s2 e⟩, ⟨(growthRate a).1, d.symm, Top.U.Condition.hom (F := ⟨m, L, _, q⟩) s1 rfl⟩, e, s2, hc⟩
 theorem queryKey {z : ℤ} {x : ℚ} (e : (z : ℚ) = x) (h : flagWeightsSatisfy R x) : |z| ≤ R := abs_int_le_height (bound_of_injective_map (Int.castRingHom ℚ) Int.cast_injective (e.symm ▸ h :))
 theorem card_fin_le_of_le (h : n ≤ R) : Fintype.card (Fin n) ≤ R := (Fintype.card_fin n).trans_le h
-variable (l : GaloisAnnihilatorHeightBound F) (b : ScaleAtLeast65536 R) (c : n ≤ R)
+variable (l : BoundedLinearSystemSolutions F) (b : ScaleAtLeast65536 R) (c : n ≤ R)
 include l b c
 theorem co {J : Vec2 n ℚ →ₗ[ℚ] τ → ℂ} (i : Function.Injective J) (h : ∀ a, IsIrreducibleClosed R (J (Pi.single a 1))) {x} (s : IsIrreducibleClosed R (J x)) : IsIrreducibleClosed (F R) x := by
   have e : ∀ x : Vec2 n ℚ, (of fun t a => J (Pi.single a 1) t) *ᵥ (fun a => (x a : ℂ)) = J x := fun x => funext fun t => by

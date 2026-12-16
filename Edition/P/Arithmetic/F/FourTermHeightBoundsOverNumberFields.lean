@@ -62,11 +62,11 @@ theorem logHeight_pair_bounds (hx : x ≠ 0) (hy : y ≠ 0) (g : product_le_sect
   have a1 := logHeight_le_of_quadratic (x := y) (a := 2 * x / (x + 1) ^ 2 + -2) (b := 1) (by field_simp; linear_combination g)
   have a2 := logHeight_le_of_quadratic (x := x) (a := 2 * (2 * x / (x + 1) ^ 2)⁻¹ + -2) (b := 1) (by field_simp; ring)
   have a3 := logHeight_add_le_finrank (2 * x / (x + 1) ^ 2) (-2)
-  have hMulLeftLe := logHeight_add_le_finrank (2 * (2 * x / (x + 1) ^ 2)⁻¹) (-2)
+  have hAddInvBound := logHeight_add_le_finrank (2 * (2 * x / (x + 1) ^ 2)⁻¹) (-2)
   have hHeightMul := logHeight₁_mul_le 2 (2 * x / (x + 1) ^ 2)⁻¹
   have hLogMul := logHeight₁_mul_le (2 * x) ((x + 1) ^ 2)⁻¹
   have a7 := logHeight_add_le_finrank x 1
-  simp only [logHeight₁_pow, logHeight₁_one, logHeight₁_neg, logHeight₁_inv, Nat.cast_ofNat] at a1 a2 a3 hMulLeftLe hLogMul a7
+  simp only [logHeight₁_pow, logHeight₁_one, logHeight₁_neg, logHeight₁_inv, Nat.cast_ofNat] at a1 a2 a3 hAddInvBound hLogMul a7
   rw [logHeight₁_inv] at hHeightMul
   rw [← div_eq_mul_inv] at hLogMul
   constructor <;> linarith [logHeight₁_mul_le 2 x]
@@ -94,7 +94,7 @@ variable {F : Type} [Field F] [NumberField F] {S : Set (HeightOneSpectrum (𝓞 
 include hS
 
 theorem place_count_le_of_aux_bound {x y : F} (hx : x ≠ 0) (hy : y ≠ 0) (hG : product_le_sections x y) (hg : 2 * x ^ 2 + 3 * x + 2 ≠ 0)
-    (hMulLe33 : AvoidsOrderEight S (exceptionalTuple x y)) : (primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => 1 < v.valuation F x ∨
+    (hAvoidsOrderEight : AvoidsOrderEight S (exceptionalTuple x y)) : (primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => 1 < v.valuation F x ∨
       v.valuation F (x * (2 * x ^ 2 + 3 * x + 2)) < 1) ≤ 7 / 4 * logHeight₁ x + primeLogNormSum (· ∈ S) + 18 * finrank ℚ F := by
   have hI : logHeight₁ (2 * x ^ 2 + 3 * x + 2) ≤ 2 * logHeight₁ x + 32 * finrank ℚ F := by
     have a1 := logHeight₁_mul_le ((4 * x + 3) ^ 2 + 7) 8⁻¹
@@ -131,7 +131,7 @@ theorem place_count_le_of_aux_bound {x y : F} (hx : x ≠ 0) (hy : y ≠ 0) (hG 
     have hm1 : m ≠ 1 := by
       rintro rfl
       simp only [Nat.cast_one, mul_one] at hValLe
-      exact hMulLe33 v hOff6 hValLe
+      exact hAvoidsOrderEight v hOff6 hValLe
     rw [hxm, WithZero.exp_le_exp]
     omega
   have hPb : ∀ v, Pl v → v.valuation F x⁻¹ ≤ WithZero.exp (-((2 : ℕ) : ℤ)) := by

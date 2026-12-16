@@ -9,5 +9,5 @@ import P.PureShimura.H.HeightBoundedSubspaceDescent
 
 set_option autoImplicit false
 namespace PureShimura2.LinearGroup.HeightBoundedSubspaces
-theorem twisted_torsion_fiber_bound : PureShimuraBounds2.EffectiveStabilizerBounds.TwistedTorsionFiberOfHeightBounds := fun _ _ b l => PureShimuraBounds2.Setup6.ignoreExtra (span_bound_of_cutout_bound b l)
+theorem twisted_torsion_fiber_bound : PureShimuraBounds2.EffectiveStabilizerBounds.AuxiliaryDimensionWitnessBound := fun _ _ b l => PureShimuraBounds2.Setup6.ignoreExtra (span_bound_of_cutout_bound b l)
 end PureShimura2.LinearGroup.HeightBoundedSubspaces

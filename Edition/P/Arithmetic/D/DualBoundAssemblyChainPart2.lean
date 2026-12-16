@@ -102,13 +102,13 @@ theorem dual_auxiliary_step : Dual.ValuationExtension9 :=
 theorem dual_imported_fact : Dual.GaussValuationExtension :=
   gauss_extension_proof
 theorem dual_core_input : Dual.ScaledPointProperties :=
-  scaled_point_properties_holds
-theorem dual_degree_input : Dual.GaussValuationPlace :=
+  place_axioms_holds
+theorem dual_gauss_valuation_place : Dual.GaussValuationPlace :=
   gauss_place_spec
-theorem dual_height_input : Dual.SmoothPointUnitFactorization :=
+theorem dual_smooth_point_factorization : Dual.SmoothPointUnitFactorization :=
   smooth_point_factorization_proof
 theorem dual_core_degree_height : Dual.FrameCriteria :=
-  frame_criteria_of_representation dual_foundation dual_core_input dual_degree_input dual_height_input
+  frame_criteria_of_representation dual_foundation dual_core_input dual_gauss_valuation_place dual_smooth_point_factorization
 theorem dual_core_upgrade : Dual.GaussValuationFrame :=
   gauss_property_of_frames dual_foundation dual_core_input
 theorem dual_core_refinement : Dual.ResidueFieldReduction :=
@@ -116,44 +116,44 @@ theorem dual_core_refinement : Dual.ResidueFieldReduction :=
 theorem dual_auxiliary_core : Dual.EmbeddingSeparation :=
   embedding_separation_spec dual_auxiliary dual_core_input
 theorem dual_core_package : Dual.sharpWitnessExists :=
-  local_form_norm_holds dual_foundation dual_core_input dual_degree_input dual_core_degree_height dual_core_upgrade dual_core_refinement dual_auxiliary_core
+  local_form_norm_holds dual_foundation dual_core_input dual_gauss_valuation_place dual_core_degree_height dual_core_upgrade dual_core_refinement dual_auxiliary_core
 theorem dual_auxiliary_package : Dual.IntegralSpecialization :=
-  frame_approximation_holds dual_foundation dual_auxiliary dual_imported_fact dual_core_input dual_degree_input dual_height_input dual_core_degree_height
+  frame_approximation_holds dual_foundation dual_auxiliary dual_imported_fact dual_core_input dual_gauss_valuation_place dual_smooth_point_factorization dual_core_degree_height
 theorem dual_core_variant : Dual.WeightedSupportSystem :=
   near_pth_power_proof dual_core_input
-theorem dual_ackermann_core : Dual.DifferentialFrameExchange :=
-  polynomial_sieve_bounds_holds dual_foundation dual_core_input
+theorem dual_differential_frame_exchange : Dual.DifferentialFrameExchange :=
+  differential_frame_exchange_of_scaled_points dual_foundation dual_core_input
 theorem dual_core_closure : Dual.FrameLifting :=
   dual_frame_lifting dual_foundation dual_core_input
 theorem lift : Dual.Lift :=
-  dual_main dual_foundation dual_foundation_step dual_auxiliary dual_core_input dual_height_input dual_core_degree_height dual_core_package dual_auxiliary_package dual_core_variant
-    dual_ackermann_core dual_core_closure
-theorem dual_auxiliary_height : Dual.Compositum2 :=
-  compositum_fraction_spec dual_auxiliary_step dual_imported_fact dual_degree_input dual_height_input
+  dual_main dual_foundation dual_foundation_step dual_auxiliary dual_core_input dual_smooth_point_factorization dual_core_degree_height dual_core_package dual_auxiliary_package dual_core_variant
+    dual_differential_frame_exchange dual_core_closure
+theorem dual_compositum_fractions : Dual.Compositum2 :=
+  compositum_fraction_spec dual_auxiliary_step dual_imported_fact dual_gauss_valuation_place dual_smooth_point_factorization
 theorem dual_lift_consequence : Dual.PrimeExtensionNormBound :=
   local_norm_lift_bound lift
 theorem dual_lift_package : Dual.CompositumLocalNorm :=
-  compositum_local_norm_bound dual_core_input dual_core_package lift dual_auxiliary_height
+  compositum_local_norm_bound dual_core_input dual_core_package lift dual_compositum_fractions
 theorem dual_foundation_bound : Dual.GaussResidueTranscendence :=
   gauss_residue_spec dual_foundation
 theorem dual_foundation_package : Dual.ProductNormSubmultiplicative :=
   valuation_sup_bound_of_inputs dual_foundation dual_foundation_pair dual_core_upgrade dual_core_package dual_foundation_bound
 theorem dual_step_consequence : Dual.NormScalingInvariance :=
   localFormNorm_invariance dual_foundation_step
-theorem dual_imported_table : Dual.DualSubgroupProperties :=
+theorem dual_subgroup_properties : Dual.DualSubgroupProperties :=
   ThetaGroup.theta_group_duality_proof
-theorem dual_count_input : Dual.GaloisCorrespondence :=
+theorem dual_galois_correspondence : Dual.GaloisCorrespondence :=
   galois_correspondence_holds
-theorem dual_cover_input : Dual.CompositumAutomorphisms :=
+theorem dual_compositum_automorphisms : Dual.CompositumAutomorphisms :=
   compositum_automorphism_spec
 theorem dual_count_cover : Dual.FieldDescentFromHeights :=
-  field_descent_holds dual_count_input dual_cover_input
+  field_descent_holds dual_galois_correspondence dual_compositum_automorphisms
 theorem dual_cover_consequence : Dual.TranslationHeightComparison :=
-  translation_height_comparison_holds dual_cover_input
+  compositum_galois_step_holds dual_compositum_automorphisms
 theorem dual_cover_package : Dual.DualPairCompositum :=
-  dual_pair_assembly dual_cover_input dual_count_cover dual_cover_consequence
+  dual_pair_assembly dual_compositum_automorphisms dual_count_cover dual_cover_consequence
 theorem dual_assembly_input : Dual.RelativeIndexNormInequality :=
-  theta_galois_chain_proof dual_step_consequence dual_lift_consequence dual_lift_package dual_imported_table dual_count_input dual_cover_package
+  theta_galois_chain_proof dual_step_consequence dual_lift_consequence dual_lift_package dual_subgroup_properties dual_galois_correspondence dual_cover_package
 theorem dual_points_input : Dual.ModelNormCompat :=
   model_norm_compat_holds
 theorem dual_points_foundation : Dual.ModelNormBaseChange :=
@@ -183,62 +183,62 @@ theorem dual_core_reduction : Dual.LocalChartIntegrality :=
 theorem dual_imported_bound : Dual.FractionalIdealPowerBound :=
   ideal_power_spec
 theorem dual_reduction_combo : Dual.LocalPowerBound :=
-  local_power_bound_holds dual_auxiliary_reduction dual_foundation_corollary dual_core_reduction dual_imported_bound
+  ideal_height_step_holds dual_auxiliary_reduction dual_foundation_corollary dual_core_reduction dual_imported_bound
 theorem dual_reduction_assembly : Dual.HeightComparison3 :=
   frame_height_bounds dual_auxiliary_reduction dual_reduction_witness dual_points_input dual_points_consequence dual_reduction_bound dual_reduction_combo
 theorem dual_points_reduction_bound : Dual.RegularBaseChange :=
   baseChange_regular_spec dual_foundation dual_foundation_step dual_points_input dual_auxiliary_reduction dual_reduction_witness
-theorem dual_height_base : Dual.ComplexAutExtension :=
+theorem dual_complex_aut_extension : Dual.ComplexAutExtension :=
   complex_aut_extension
-theorem dual_height_core : Dual.ThetaAnalyticFacts :=
+theorem dual_theta_analytic_facts : Dual.ThetaAnalyticFacts :=
   theta_properties_hold
-theorem dual_height_imported : Dual.ThetaLabelFunctoriality :=
+theorem dual_theta_label_functoriality : Dual.ThetaLabelFunctoriality :=
   torsion_compatibility_across_levels
-theorem dual_height_consequence : Dual.GenericThetaPointExists :=
-  theta_scaling_spec dual_height_core
+theorem dual_generic_theta_point_exists : Dual.GenericThetaPointExists :=
+  theta_scaling_spec dual_theta_analytic_facts
 theorem generic2 : Dual.ForGenericSequence :=
-  generic_sequence_criterion dual_height_core
+  generic_sequence_criterion dual_theta_analytic_facts
 theorem dual_joint_package : Dual.PlaceResidueProperties :=
-  dual_theta_theorem dual_height_base dual_height_core generic2
+  dual_theta_theorem dual_complex_aut_extension dual_theta_analytic_facts generic2
 theorem dual_joint_upgrade : Dual.TranslationAutomorphisms :=
-  galois_image_assembly2 dual_height_base dual_height_core dual_height_imported generic2 dual_joint_package
+  galois_image_assembly2 dual_complex_aut_extension dual_theta_analytic_facts dual_theta_label_functoriality generic2 dual_joint_package
 theorem dual_joint_imported : Dual.ThetaShiftCocycle :=
   theta_level_transformation2
 theorem dual_joint_assembly : Dual.ThetaLevelStructureExists :=
-  theta_level_structure_exists_proof dual_height_core generic2 dual_joint_package dual_joint_upgrade dual_joint_imported
+  theta_level_structure_exists_proof dual_theta_analytic_facts generic2 dual_joint_package dual_joint_upgrade dual_joint_imported
 theorem dual_joint_regular : Dual.ThetaStructureHasLaw :=
-  theta_structure_has_law_proof dual_height_base dual_height_core dual_height_imported generic2 dual_joint_package
+  theta_structure_has_law_proof dual_complex_aut_extension dual_theta_analytic_facts dual_theta_label_functoriality generic2 dual_joint_package
 theorem dual_joint_refined : Dual.GeometricDivisibilityAndTorsion :=
-  theta_generation_assembly dual_height_base dual_height_core dual_height_imported generic2 dual_joint_package
-theorem dual_joint_count : Dual.GaloisLatticeCorrespondence :=
-  GaloisLatticeCorrespondence.theta_translation_spec dual_count_input dual_height_core dual_joint_package
-theorem dual_height_closure : Dual.DualPairForLattice :=
-  DualPairForLattice.dual_pair_for_lattice_of_analytic dual_height_core
-theorem dual_imported_gap : Dual.FieldOfDefinitionStatement :=
+  theta_generation_assembly dual_complex_aut_extension dual_theta_analytic_facts dual_theta_label_functoriality generic2 dual_joint_package
+theorem dual_galois_lattice_correspondence : Dual.GaloisLatticeCorrespondence :=
+  GaloisLatticeCorrespondence.theta_translation_spec dual_galois_correspondence dual_theta_analytic_facts dual_joint_package
+theorem dual_pair_for_lattice : Dual.DualPairForLattice :=
+  DualPairForLattice.dual_pair_for_lattice_of_analytic dual_theta_analytic_facts
+theorem dual_field_of_definition : Dual.FieldOfDefinitionStatement :=
   dual_main_theorem
-theorem dual_imported_jump : Dual.LinearlyDisjointOverQbar :=
+theorem dual_linearly_disjoint_over_qbar : Dual.LinearlyDisjointOverQbar :=
   compositum_of_integrally_closed_base
 theorem dual_joint_full : Dual.AbelianFunctionFieldInFixedField :=
-  torsion_galois_compat_holds dual_height_base dual_height_core dual_height_imported generic2 dual_joint_package dual_joint_count dual_imported_gap dual_imported_jump
-theorem dual_joint_count_bound : Dual.CompositumStatement :=
-  torsion_descent_holds dual_height_base dual_height_core dual_height_imported generic2 dual_joint_package dual_joint_count
+  torsion_galois_compat_holds dual_complex_aut_extension dual_theta_analytic_facts dual_theta_label_functoriality generic2 dual_joint_package dual_galois_lattice_correspondence dual_field_of_definition dual_linearly_disjoint_over_qbar
+theorem dual_torsion_descent_compositum : Dual.CompositumStatement :=
+  torsion_descent_holds dual_complex_aut_extension dual_theta_analytic_facts dual_theta_label_functoriality generic2 dual_joint_package dual_galois_lattice_correspondence
 theorem dual_height_jump : Dual.NumberFieldModelExists :=
-  theta_model_holds dual_height_core dual_imported_jump
+  theta_model_holds dual_theta_analytic_facts dual_linearly_disjoint_over_qbar
 theorem dual_span_cover : Dual.ExistsFormAtDivisibleLevels :=
-  theta_modular_forms_spec dual_foundation dual_foundation_step dual_points_input dual_points_consequence dual_auxiliary_reduction dual_height_jump projective_auxiliary_estimates.1 projective_auxiliary_estimates.2.1
-    projective_auxiliary_estimates.2.2 readCoordinate.span readCoordinate.cover
+  theta_modular_forms_spec dual_foundation dual_foundation_step dual_points_input dual_points_consequence dual_auxiliary_reduction dual_height_jump regular_model_and_theta_form_properties.1 regular_model_and_theta_form_properties.2.1
+    regular_model_and_theta_form_properties.2.2 counting_prerequisites.span counting_prerequisites.cover
 theorem dual_points_triple : Dual.OptimalFormTransfer :=
-  embedding_height_compatibility dual_foundation dual_foundation_step dual_points_input dual_points_foundation dual_foundation_triple
+  embedding_form_norm_compatibility dual_foundation dual_foundation_step dual_points_input dual_points_foundation dual_foundation_triple
 theorem dual_reduction_extension : Dual.OptimalFormRegularModel :=
   regular_model_descent_holds dual_foundation dual_foundation_step dual_points_input dual_points_consequence dual_auxiliary_reduction dual_reduction_witness
 theorem dual_final_assembly : Dual.UniformizationEighthPowerNormBounds :=
-  monic_equation_estimates dual_foundation_package dual_imported_table dual_count_input dual_assembly_input dual_points_foundation dual_imported_points dual_points_pair dual_foundation_triple dual_height_consequence
-    dual_joint_assembly dual_joint_regular dual_joint_refined dual_height_closure dual_joint_full dual_joint_count_bound dual_span_cover dual_points_triple
+  monic_equation_estimates dual_foundation_package dual_subgroup_properties dual_galois_correspondence dual_assembly_input dual_points_foundation dual_imported_points dual_points_pair dual_foundation_triple dual_generic_theta_point_exists
+    dual_joint_assembly dual_joint_regular dual_joint_refined dual_pair_for_lattice dual_joint_full dual_torsion_descent_compositum dual_span_cover dual_points_triple
 theorem small : Dual.Small2 :=
   small_cases_hold
 
-theorem projective_level_ack_bound : ThetaHeightBoundForAbelian importedProjectiveLevelBound (finalHeightConstant2 importedProjectiveLevelBound fun t => ack 23 (t + 5)) :=
-  theta_to_height_holds dual_height_core period_lattice_symplectic_frame term_model_algebraic torsion_kernel_model_exists additiveCorrection theta_null_height_bound_holds _ _ _
+theorem theta_height_ack_bound : ThetaHeightBoundForAbelian importedProjectiveLevelBound (finalHeightConstant2 importedProjectiveLevelBound fun t => ack 23 (t + 5)) :=
+  theta_to_height_holds dual_theta_analytic_facts period_lattice_symplectic_frame term_model_algebraic balanced_uniformization_exists additiveCorrection theta_null_height_bound_holds _ _ _
     (fun _ _ h => ack_mono_right 23 (Nat.add_le_add_right h 5)) theta_height_bound_auxiliary_level fun g n =>
       ⟨projectiveLevelBound_pos g n, (dvd_mul_right _ _).mul_right _, (dvd_mul_left _ _).mul_right _⟩
 

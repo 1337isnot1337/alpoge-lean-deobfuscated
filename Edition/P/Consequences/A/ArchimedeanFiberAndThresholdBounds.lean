@@ -255,7 +255,7 @@ theorem error_threshold_le_quadratic (s : ℕ) (η : ℝ) (hEtaLeOne7 : η ≤ 1
   have hus : u ≤ s := by rw [hu, div_le_iff₀ hη]; linarith
   have hLogTwo3 := Real.log_two_gt_d9
   have hLogTwoPos : 0 < Real.log 2 := by linarith
-  have hLogThirtySixPos : Real.log 36 ≤ 35 := by have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 36); linarith
+  have hLogThirtySixLe : Real.log 36 ≤ 35 := by have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 36); linarith
   have hLogThirtySixNonneg : 0 ≤ Real.log 36 := Real.log_nonneg (by norm_num)
   have hLogTwoHundredOneLe : Real.log 201 ≤ 200 := by
     have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 201); linarith

@@ -49,7 +49,7 @@ theorem extendedGroupLaw {K : AbelianVarietyGalois.ComplexSubfield} {A : Abelian
 end TorsionPoints2.P.PairingCompatibility
 
 open TorsionPoints2.P.PairingCompatibility Matrix in
-theorem TorsionPoints2.P.consequence_of_upper_companion (res : TorsionPoints2.CompatibleGaloisRestrictionExists) : TorsionPoints2.UniformizationPairingCompatible := by
+theorem TorsionPoints2.P.uniformizationPairingCompatible_of_galois_restriction (res : TorsionPoints2.CompatibleGaloisRestrictionExists) : TorsionPoints2.UniformizationPairingCompatible := by
   rintro K _ A _ e g Φ χ E u ⟨F, hj, hl, -⟩ cyc inv ⟨U, t, h1, h2, h3, h4⟩
   have d := F.dim_eq
   subst d

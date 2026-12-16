@@ -75,7 +75,7 @@ theorem slice_le_shifted_normalizedValue (φ : WeightedValuationBounds (SchemeVe
     Fintype.card ρ * (sliceBaseValue φ s I j L n τ + ∑ i, colCount τ i / n * β i) ≤ normalizedSchemeValue φ (s.withShifts β) I j L := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have h1 := φ.val_typeClass_add_le (Λ := fun _ => κ ⊕ ρ) (fun _ a => a.1) (typeWeights (s.withShifts β) I E j) (schemeTensor s I E j) n τ h
-  rw [scheme_frequencyWeight_eq, ← typeWeights_eq_fst, ← div_le_iff₀' hn'] at h1
+  rw [scheme_frequencyWeight_eq, ← schemeWeights_eq_typeWeights_fst, ← div_le_iff₀' hn'] at h1
   refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
   simp only [sliceBaseValue, div_mul_eq_mul_div, ← sum_div]
   change (_ + (∑ i, colCount τ i * β i - ∑ i, colCount τ i * scaledPathLogCount (s.x i) I j)) / _ ≤
@@ -112,7 +112,7 @@ theorem exists_nearOptimalSlice [Nonempty ρ] (φ : WeightedValuationBounds (Sch
   have hl : 0 ≤ Real.log ((n : ℝ) + 1) := Real.log_nonneg (by linarith)
   obtain ⟨τ, hτ, htop⟩ := φ.exists_typeClass_lower_bound (Λ := fun _ => κ ⊕ ρ) (fun _ a => a.1) (typeWeights s I E j) (tensorModel_ne_zero hs hj) n
   refine ⟨n, τ, ⟨hn, hτ, mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)⟩, ?_⟩
-  · rw [scheme_frequencyWeight_eq, ← typeWeights_eq_fst, ← mul_assoc] at htop
+  · rw [scheme_frequencyWeight_eq, ← schemeWeights_eq_typeWeights_fst, ← mul_assoc] at htop
     have h1 := htop.trans (add_le_add_right ((mul_le_mul_of_nonneg_right (le_max_right C G) hl).trans hnSpec) _)
     rw [← le_div_iff₀' hn', add_div, mul_div_cancel_right₀ _ hn'.ne', add_div, sub_div] at h1
     simp only [sliceBaseValue, div_mul_eq_mul_div, ← sum_div, sub_div]

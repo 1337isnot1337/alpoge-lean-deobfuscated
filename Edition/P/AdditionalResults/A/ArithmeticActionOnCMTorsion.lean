@@ -18,7 +18,7 @@ theorem reduceMod_mul3 {I : Type} [Fintype I] [DecidableEq I] (n : ℕ+) (a b : 
 
 variable {K : Ground2}
 
-theorem apply_conj_eq_of_fixed (e : Algebraic2 →+* ℂ) {k : ComplexSubfield} (r : FixingAutomorphisms k →* absoluteGaloisGroup K) (c : FixingAutomorphisms k →* FixingAutomorphisms k) (hr : IsEmbeddingCompatible e r)
+theorem apply_conj_eq_of_isCM (e : Algebraic2 →+* ℂ) {k : ComplexSubfield} (r : FixingAutomorphisms k →* absoluteGaloisGroup K) (c : FixingAutomorphisms k →* FixingAutomorphisms k) (hr : IsEmbeddingCompatible e r)
     (hc : IsComplexConjugation c) (s : FixingAutomorphisms k) (x : Algebraic2) (hx : IsCM2 x) : r (c s) x = r s x := by
   obtain ⟨y, hy⟩ := hx
   have h : e (r s y) = starRingEnd ℂ (e (r s x)) := hy (e.comp (r s : Algebraic2 →+* Algebraic2))
@@ -33,7 +33,7 @@ theorem mul_vec_eq_of_cm_fixed_torsion {A : AbelianVariety2 K} {g : ℕ} (Φ : L
     (hP : ∀ s : absoluteGaloisGroup K, (∀ x, IsCM2 x → s x = x) → act2 s (Φ.t n (ofAdd p)) = Φ.t n (ofAdd p)) (s : FixingAutomorphisms k) :
     reduceMod4 n ((Φ.L.comap2 r).ρ (c s)) *ᵥ p = reduceMod4 n ((Φ.L.comap2 r).ρ s) *ᵥ p := by
   have hu : ∀ x, IsCM2 x → ((r s)⁻¹ * r (c s)) x = x := fun x hx => by
-    rw [AlgEquiv.mul_apply, apply_conj_eq_of_fixed e r c hr hc s x hx, AlgEquiv.aut_inv, AlgEquiv.symm_apply_apply]
+    rw [AlgEquiv.mul_apply, apply_conj_eq_of_isCM e r c hr hc s x hx, AlgEquiv.aut_inv, AlgEquiv.symm_apply_apply]
   have h1 : reduceMod4 n (Φ.L.ρ ((r s)⁻¹ * r (c s))) *ᵥ p = p := by
     have h := hP _ hu
     rw [Φ.law] at h
@@ -42,26 +42,26 @@ theorem mul_vec_eq_of_cm_fixed_torsion {A : AbelianVariety2 K} {g : ℕ} (Φ : L
   conv_lhs => rw [← mul_inv_cancel_left (r s) (r (c s))]
   rw [map_mul, reduceMod_mul3, ← Matrix.mulVec_mulVec, h1]
 
-def prob (K : Ground2) : Over.mk (specMap2 (algebraMap K Algebraic2)) ⟶ Over.mk (specMap2 (RingHom.id K)) :=
+def baseChangeSpec (K : Ground2) : Over.mk (specMap2 (algebraMap K Algebraic2)) ⟶ Over.mk (specMap2 (RingHom.id K)) :=
   Over.homMk (specMap2 (algebraMap K Algebraic2)) (by simp [specMap2])
 
-theorem base_change_points_injective {A : AbelianVariety2 K} : Function.Injective fun P : A.RationalPoint2 (RingHom.id K) => prob K ≫ P := by
+theorem base_change_points_injective {A : AbelianVariety2 K} : Function.Injective fun P : A.RationalPoint2 (RingHom.id K) => baseChangeSpec K ≫ P := by
   intro P Q h
   haveI : Epi (specMap2 (algebraMap K Algebraic2)) := Flat.epi_of_flat_of_surjective _
   have h' : specMap2 (algebraMap K Algebraic2) ≫ P.left = specMap2 (algebraMap K Algebraic2) ≫ Q.left :=
     congrArg CommaMorphism.left h
   exact Over.OverMorphism.ext ((cancel_epi _).1 h')
 
-theorem arithmetic_action_fixed_base_point {A : AbelianVariety2 K} (s : absoluteGaloisGroup K) (P : A.RationalPoint2 (RingHom.id K)) : act2 s (prob K ≫ P) = prob K ≫ P := by
+theorem arithmetic_action_fixed_base_point {A : AbelianVariety2 K} (s : absoluteGaloisGroup K) (P : A.RationalPoint2 (RingHom.id K)) : act2 s (baseChangeSpec K ≫ P) = baseChangeSpec K ≫ P := by
   unfold act2
   rw [← Category.assoc]
   congr 1
   ext
-  simp only [Over.comp_left, Over.homMk_left, prob, specMap2, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
+  simp only [Over.comp_left, Over.homMk_left, baseChangeSpec, specMap2, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
   exact congrArg (fun f => Spec.map (CommRingCat.ofHom f)) (RingHom.ext s.commutes)
 
 theorem finite_order_base_change {A : AbelianVariety2 K} (P : A.RationalPoint2 (RingHom.id K)) (h : IsOfFinOrder P) :
-    IsOfFinOrder (prob K ≫ P) := by
+    IsOfFinOrder (baseChangeSpec K ≫ P) := by
   obtain ⟨n, hn, hPowEqOne⟩ := isOfFinOrder_iff_pow_eq_one.1 h
   exact isOfFinOrder_iff_pow_eq_one.2 ⟨n, hn, by rw [← MonObj.comp_pow, hPowEqOne, MonObj.comp_one]⟩
 
@@ -86,9 +86,9 @@ theorem TorsionPoints2.P.torsion_count_reduction_of_cm_action : TorsionPoints2.T
     rintro P ⟨hf, hfix⟩
     obtain ⟨n0, hn0Eq⟩ : ∃ n0 : ℕ+, (n0 : ℕ) = orderOf P := ⟨⟨orderOf P, hf.orderOf_pos⟩, rfl⟩
     obtain ⟨p0, hp0, hPowEq⟩ := key P hfix n0 (by rw [hn0Eq]; exact pow_orderOf_eq_one P)
-    obtain ⟨orderExp, hOrderPos, hOrderDvd, h0⟩ := ht n0
+    obtain ⟨orderExp, hOrderPos, hOrderLe, h0⟩ := ht n0
     have hP0 : P ^ orderExp = 1 := by rw [← hp0, ← map_pow, ← ofAdd_nsmul, h0 p0 hPowEq, ofAdd_zero, map_one]
-    obtain ⟨j, hj⟩ := Nat.dvd_factorial hOrderPos hOrderDvd
+    obtain ⟨j, hj⟩ := Nat.dvd_factorial hOrderPos hOrderLe
     obtain ⟨p, hp, hpSpec⟩ := key P hfix m (by rw [hm, hj, pow_mul, hP0, one_pow])
     refine ⟨p, Finset.mem_coe.2 (Fintype.mem_piFinset.2 fun i => Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩), hp⟩
     have := congrFun (hN p hpSpec) i
@@ -104,7 +104,7 @@ theorem TorsionPoints2.P.torsion_count_reduction_of_cm_action : TorsionPoints2.T
       ≤ Y :=
     (Set.encard_le_encard hS).trans ((Set.encard_image_le _ _).trans (by rw [Set.encard_coe_eq_coe_finsetCard]; exact hCardLe))
   refine ⟨h1, le_trans ?_ h1⟩
-  have hinj : Set.InjOn (fun P : A.RationalPoint2 (RingHom.id K) => TorsionPoints2.P.CMTorsionAction.prob K ≫ P) {P | IsOfFinOrder P} :=
+  have hinj : Set.InjOn (fun P : A.RationalPoint2 (RingHom.id K) => TorsionPoints2.P.CMTorsionAction.baseChangeSpec K ≫ P) {P | IsOfFinOrder P} :=
     fun _ _ _ _ h => TorsionPoints2.P.CMTorsionAction.base_change_points_injective h
   rw [← hinj.encard_image]
   refine Set.encard_le_encard ?_

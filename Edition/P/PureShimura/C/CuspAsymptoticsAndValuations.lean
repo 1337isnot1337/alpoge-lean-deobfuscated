@@ -102,7 +102,7 @@ theorem wittVariables {n l : ℕ} (hl : l.Prime) {A : SquareMatrix n ℤ} (h : I
   rw [map_sub, map_one, sub_pow_char_pow_of_commute _ _ (Commute.one_right _), one_pow, sub_eq_zero] at e
   exact ⟨k, e⟩
 
-theorem main_step (hX : HasLocalProductExpansion.HolomorphicFunctionAxioms) (pu : AlgebraicFunctionHasExpOrder) : LocalStructure3 := by
+theorem main_step (hX : HasLocalProductExpansion.HolomorphicFunctionAxioms) (pu : AlgebraicFunctionHasExpOrder) : TranslationBoundsAndSubmoduleCriterion := by
   refine fun D C ζ _ m n _ => ⟨0, fun L _ _ _ I T ξ Y J g R 𝒮 Γ r y β e M γ κ u₀ O m₀ l Y' Λ v v' h B o lp hListStep nil li => ?_⟩
   have hLimit := theta_value_algebraic_along_curve hX h B Λ
   rw [show (fun j => Λ.U I.c₀ (R.pt j (actFiber γ.1 (β u₀)).1)) = _ from funext (theta_coordinates_monodromy_transform h (B.2 _ o.1) γ.1)]

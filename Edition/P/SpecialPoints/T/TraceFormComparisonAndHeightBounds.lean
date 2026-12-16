@@ -78,7 +78,7 @@ theorem symplectic_index_card_le (b : ScaleAtLeast65536 R) (h : g ≤ R) : Finty
 theorem matrixTracedHeight.translateWitt {ι : Type} [Fintype ι] {j : ℕ} {A : Matrix ι ι ℚ} (b : ScaleAtLeast65536 R) (l : Fintype.card ι ≤ R) (h : matrixTracedHeight j R A) :
     tracedHeight (j + 3) R A.trace := tracedHeight.sum2 b (.pairSub l) fun i => h i i
 variable {c}
-theorem comparison_matrix_traced_height (lin : GaloisAnnihilatorHeightBound) (n : IsBoundedApproximation D R) (s : hermitianDataHeightAtMost c R) : matrixTracedHeight 11 (E 2 R) (logDeriv2 c ℚ) := by
+theorem comparison_matrix_traced_height (lin : BoundedGeneralizedInverse) (n : IsBoundedApproximation D R) (s : hermitianDataHeightAtMost c R) : matrixTracedHeight 11 (E 2 R) (logDeriv2 c ℚ) := by
   obtain ⟨b, ⟨n1, hSizeConstraint⟩, -⟩ := n
   have l : Fintype.card (Fin D.n) ≤ R := by simpa using n1
   have k : ∀ i, matrixTracedHeight 0 R ((D.L.c i).map (Int.cast : ℤ → ℚ)) := fun i x y => .pairSub (heightAtMost_of_int (hSizeConstraint i x y) (lt_of_lt_of_le (by norm_num) b)) le_rfl
@@ -98,7 +98,7 @@ theorem height_dominated_of_entry_bounds (b : ScaleAtLeast65536 R) (h : g ≤ R)
       exact Le.pow (.pairSub (GrowthBounds.le_E _ _)) (.mul (.pairSub (symplectic_index_card_le b h)) (.pairSub (symplectic_index_card_le b h))))),
     fun i j => Finset.dvd_prod_of_mem (fun p : SymplecticIndex g × SymplecticIndex g => (A p.1 p.2).den) (Finset.mem_univ (i, j))⟩
 
-theorem convex_on : ApproximableFromInverse := fun lin D g m c R n s q τ q0 bal hBalancedSpec => by
+theorem convex_on : ApproximationFromGeneralizedInverse := fun lin D g m c R n s q τ q0 bal hBalancedSpec => by
   have b := n.1
   have hETwo := b.E 2
   have hTowerUpper := GrowthBounds.up (k := 2) (symplectic_index_card_le b s.1)

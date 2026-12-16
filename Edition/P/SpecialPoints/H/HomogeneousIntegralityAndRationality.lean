@@ -55,10 +55,10 @@ theorem rational_coord_of_unique_fibers {u : A → Option κ → ℂ} [IsDomain 
   haveI : Module.Finite S (CoordinateRing5 Y (optionWeights k) u) := Algebra.IsIntegral.finite
   haveI : CharZero S := charZero_of_injective_algebraMap (algebraMap ℂ S).injective
   obtain ⟨⟨_, R, rfl⟩, hrZeroCond, H⟩ := exists_common_denominator_of_finite S (CoordinateRing5 Y (optionWeights k) u)
-  obtain ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux, hXConclusion⟩ := pt R (by rw [← hΦ]; exact fun z => hrZeroCond (Subtype.ext z))
+  obtain ⟨x, x1, hEvalNeZero, hXConclusion⟩ := pt R (by rw [← hΦ]; exact fun z => hrZeroCond (Subtype.ext z))
   obtain ⟨ψ, hψ⟩ : ∃ ψ : CoordinateRing5 Y (optionWeights k) u →+* ℂ, ∀ P, ψ (Φ P) = eval x P := ⟨Φ.toRingHom.liftOfSurjective unitaryLieAlgebra
     ⟨eval x, fun P z => (pi P).1 z x x1⟩, Φ.toRingHom.liftOfRightInverse_comp_apply _ _ _⟩
-  obtain ⟨⟨_, P, rfl⟩, ⟨_, Q, rfl⟩, q0, e⟩ := H ψ ((hψ _).trans_ne scaled_C_zero_add_beta_le_C_zero_aux) (fun ψ' c => by
+  obtain ⟨⟨_, P, rfl⟩, ⟨_, Q, rfl⟩, q0, e⟩ := H ψ ((hψ _).trans_ne hEvalNeZero) (fun ψ' c => by
     have e2 : ∀ Q, ψ' (Φ (rename some Q)) = eval x (rename some Q) := fun Q => (c ⟨_, Q, rfl⟩).trans (hψ _)
     have e3 : ∀ P, ψ' (Φ P) = eval (fun o => ψ' (Φ (X o))) P := RingHom.congr_fun (ringHom_ext (f := ψ'.comp Φ.toRingHom)
       (g := eval fun o => ψ' (Φ (X o))) (fun c => by
@@ -215,10 +215,10 @@ theorem all_mem_of_integral_coordinates {r' k : ℕ} {u : _ → Option (Fin r) �
       rwa [Sum.elim_inr, smul_eq_mul] at this
     · simp only [map_pow, eval_X, Sum.elim_inl, Sum.elim_inr, hyPolar.eq]
       exact it _ _ (homogeneous_pow3 (hCoordSpec12 i) w)
-theorem SeparatingHomogeneousCoordinates.exists_principal_open_in_image2 (S : SeparatingHomogeneousCoordinates D M w z) (hDistLe6 : ThetaBaseExistence) (it : ∀ k f, D.IsAutomorphicForm M (w * k) f → Int D.X Set.univ k f z) {u : _ → Option (Fin r) → ℂ}
+theorem SeparatingHomogeneousCoordinates.exists_principal_open_in_image2 (S : SeparatingHomogeneousCoordinates D M w z) (hThetaBase : ThetaBaseExistence) (it : ∀ k f, D.IsAutomorphicForm M (w * k) f → Int D.X Set.univ k f z) {u : _ → Option (Fin r) → ℂ}
     (hyPolar : hLtMulDivSucc.K.depth4 M w z (optionWeights j) u some) : ∃ h i, (∃ x ∈ natSmulCancels D.X (optionWeights j) u, eval (x ∘ some) h ≠ 0) ∧ ∀ x ∈ transport2 D.X (optionWeights j) u,
       eval (x ∘ some) h ≠ 0 → x ∈ natSmulCancels D.X (optionWeights j) u ∧ x (some i) ≠ 0 := by
-  obtain ⟨r', θ, 𝒯, b⟩ := hDistLe6 D M S.m0 S.base_ad_cube_mul_vec
+  obtain ⟨r', θ, 𝒯, b⟩ := hThetaBase D M S.m0 S.base_ad_cube_mul_vec
   obtain ⟨k, hKPos, hk⟩ := b.full
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hKPos.ne'
   have hCoordSpec12 : ∀ i, D.IsAutomorphicForm M (k + 1) (θ · i) := fun i => by simpa using (hk 1 _).2 ⟨X i, isHomogeneous_X ℂ i, fun y _ => (eval_X i).symm⟩

@@ -18,7 +18,7 @@ open V.Vojta
 theorem explicit_plane_curve_bound : MordellThreeStepConeBound := by
   have good : Good (nestedBound2 22) := by
     rw [iteratedJumpBound_succ 21, iteratedJumpBound_succ 20]
-    exact Cone.twenty_jumps_bounded.jump2.jump2
+    exact Cone.twenty_jumps_good.jump2.jump2
   rw [MordellThreeStepConeBound, iteratedJumpBound_succ 22]
   exact ⟨computable_amplify_growth _ importedPointHeightDiagonal.1, fun _ _ three le =>
     PlaneCurveHeights.plane_height_jump_of_point_height PlaneCurveHeights.grid_extension_and_elimination.2.2.1 good importedPointHeightDiagonal.2 three le⟩

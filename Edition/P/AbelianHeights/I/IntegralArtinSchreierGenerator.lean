@@ -147,10 +147,10 @@ lemma exists_ker_eq_aut [Fact p.Prime] [CharP k p] {χ : fixingGroupOverT s →*
     (hunr : IsUnramifiedCharacter χ) (σ : algClosureRatFunc k ≃ₐ[kerFixedField χ] algClosureRatFunc k) :
     ∃ n : fixingGroupOverT s, χ n = 1 ∧ ∀ x, n.1 x = σ x := by
   have := isGalois_kerFixedField χ
-  obtain ⟨s', hsPrimeMem4, hs'⟩ := hunr.1
+  obtain ⟨s', hsFinite, hs'⟩ := hunr.1
   let N' : Subgroup (algClosureRatFunc k ≃ₐ[kerFixedField χ] algClosureRatFunc k) := (χ.comp toG).ker
   have hfin : FiniteDimensional (kerFixedField χ) (IntermediateField.adjoin (kerFixedField χ) s') := by
-    have : Finite s' := hsPrimeMem4.to_subtype
+    have : Finite s' := hsFinite.to_subtype
     exact IntermediateField.finiteDimensional_adjoin fun x _ => Algebra.IsIntegral.isIntegral x
   have hle : (IntermediateField.adjoin (kerFixedField χ) s').fixingSubgroup ≤ N' := by
     intro τ hτ

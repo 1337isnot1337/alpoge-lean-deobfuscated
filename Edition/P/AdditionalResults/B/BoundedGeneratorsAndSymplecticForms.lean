@@ -63,7 +63,7 @@ theorem bounded_constants_of_bounded_span (W : Submodule ℚ (Matrix ι ι ℚ))
 
 theorem pull {j : Matrix ι ι ℝ} {j' : Matrix κ κ ℝ} {a : Matrix κ ι ℤ} {a' : Matrix ι κ ℤ} {δ : ℕ} {E : Matrix κ κ ℤ} (δ0 : 0 < δ) (e : a' * a = δ • 1)
     (c : intMatrixCast4 ℝ a * j = j' * intMatrixCast4 ℝ a) (h : IsPolarizationForm2 1 (LatticeRepresentationData.ofComplexStructure j') E) : IsPolarizationForm2 1 (LatticeRepresentationData.ofComplexStructure j) (aᵀ * E * a) := by
-  obtain ⟨hDeltaPos, ⟨sk, pd⟩, -⟩ := h
+  obtain ⟨hjSq, ⟨sk, pd⟩, -⟩ := h
   have d : (δ : ℝ) ≠ 0 := Nat.cast_ne_zero.2 δ0.ne'
   have e' : intMatrixCast4 ℝ a' * intMatrixCast4 ℝ a = (δ : ℝ) • 1 := by
     rw [← int_matrix_cast_mul, e]
@@ -72,7 +72,7 @@ theorem pull {j : Matrix ι ι ℝ} {j' : Matrix κ κ ℝ} {a : Matrix κ ι �
     split_ifs <;> simp
   refine ⟨smul_right_injective _ d ?_, ⟨?_, ?_⟩, fun s => by simp [LatticeRepresentationData.ofComplexStructure]⟩
   · have : intMatrixCast4 ℝ a' * intMatrixCast4 ℝ a * (j * j) = intMatrixCast4 ℝ a' * intMatrixCast4 ℝ a * -1 := by
-      rw [Matrix.mul_assoc, ← Matrix.mul_assoc _ j, c, Matrix.mul_assoc j', c, ← Matrix.mul_assoc j', show j' * j' = -1 from hDeltaPos]
+      rw [Matrix.mul_assoc, ← Matrix.mul_assoc _ j, c, Matrix.mul_assoc j', c, ← Matrix.mul_assoc j', show j' * j' = -1 from hjSq]
       simp
     rw [e', Matrix.smul_mul, Matrix.smul_mul, Matrix.one_mul, Matrix.one_mul] at this
     exact this
@@ -101,7 +101,7 @@ end TorsionPoints2.P.BoundedGeneratorsAndForms
 
 open Matrix TorsionPoints2.P.BoundedGeneratorsAndForms Fintype in
 theorem TorsionPoints2.P.third_joint_of_generation_and_bounds (red : TorsionPoints2.ReducedPolarizationBasis) (consequence_of_common_and_shared : TorsionPoints2.SiegelProjectionStatement) (joint_consequence_of_inputs : TorsionPoints2.SmallHomSetStatement) (gen : TorsionPoints2.BoundedScaledLeftInverse) (hpr : TorsionPoints2.HodgeAlgebraTransport) (num : TorsionPoints2.NumericalBounds) : TorsionPoints2.FormBoundFromCore := by
-  intro ι _ _ h R X τ j ⟨hHundredLeLam, sc⟩ ⟨a, b, hDistLe, hj, hBij⟩ core
+  intro ι _ _ h R X τ j ⟨hHundredLeLam, sc⟩ ⟨a, b, hDistLe, hj, hIntertwineB⟩ core
   obtain ⟨-, rR, hR⟩ := sc h le_rfl
   have m := core.1.1
   have c2 : card (Siegel2.SymplecticIndex h) = h + h := by simp
@@ -115,7 +115,7 @@ theorem TorsionPoints2.P.third_joint_of_generation_and_bounds (red : TorsionPoin
   have hConjOne : γ⁻¹.1 * b * (a * γ.1) = 1 := by rw [Matrix.mul_assoc, ← Matrix.mul_assoc b, hDistLe, Matrix.one_mul, Units.inv_mul]
   have hIntertwine2 : intMatrixCast4 ℝ (a * γ.1) * j₁ = -Siegel2.hcLe2 τ * intMatrixCast4 ℝ (a * γ.1) := by rw [int_matrix_cast_mul, Matrix.mul_assoc, g1, ← Matrix.mul_assoc, hj, Matrix.mul_assoc]
   obtain ⟨N, hN, -, pr⟩ := (consequence_of_common_and_shared ι h R X τ j₁ hHundredLeLam hR ⟨_, _, hConjOne, hIntertwine2, by
-    rw [int_matrix_cast_mul, Matrix.mul_assoc, hBij, ← Matrix.mul_assoc, g2, Matrix.mul_assoc]⟩ m).2 core
+    rw [int_matrix_cast_mul, Matrix.mul_assoc, hIntertwineB, ← Matrix.mul_assoc, g2, Matrix.mul_assoc]⟩ m).2 core
   have hNPos : (0 : ℝ) < Siegel2.N.reduce2 h := Nat.cast_pos.2 (Siegel2.N.siegelConstant_pos h)
   obtain ⟨c', hcBound, c0, hMetric⟩ := Siegel2.explicit_reduced_metric_bounds h (1 / Siegel2.N.reduce2 h) (one_div_pos.2 hNPos) R hHundredLeLam (by omega) (by rw [one_div, inv_inv]; exact Nat.cast_le.2 rR)
   have hInvFactPos : (0 : ℝ) < 1 / (card ι + 1).factorial := one_div_pos.2 (Nat.cast_pos.2 (Nat.factorial_pos _))

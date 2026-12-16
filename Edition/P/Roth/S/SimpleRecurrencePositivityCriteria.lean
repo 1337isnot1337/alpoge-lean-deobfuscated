@@ -23,16 +23,16 @@ theorem exists_residue_power_sum_data (C : ℕ → ℕ → ℕ) (hCF : SimpleRec
         (∀ s, e s ≠ 0) ∧ (∀ s, scalarHeight (α s) ≤ rootHeightBound k H (Module.finrank ℚ K)) ∧
         (∀ s, scalarHeight (e s) ≤ rootHeightBound k H (Module.finrank ℚ K)) ∧
         ∀ m, ((u (L * m + r) : ℤ) : ℂ) = powerSum (fun s => σ (e s)) (fun s => σ (α s)) m := by
-  obtain ⟨K, hNumberField3, iN, σ, τ, β, γ, hFieldDeg, hτ, hinj, hNonzero, hadj, hBetaScaleLeH, hCorrelation, hGamma, hcf⟩ :=
+  obtain ⟨K, instField, iN, σ, τ, β, γ, hFieldDeg, hτ, hinj, hNonzero, hadj, hBetaScaleLeH, hCorrelation, hGamma, hcf⟩ :=
     hCF k H a u hu
   obtain ⟨L, hLPos22, hOrderBound16, hLProp⟩ := hTE K
-  refine ⟨K, hNumberField3, iN, σ, τ, L, hτ, hFieldDeg, hLPos22, hOrderBound16, ?_, ?_⟩
+  refine ⟨K, instField, iN, σ, τ, L, hτ, hFieldDeg, hLPos22, hOrderBound16, ?_, ?_⟩
   · refine (hC k (Module.finrank ℚ K) K rfl β hadj).trans ?_
     push_cast
     have h0 : (0 : ℝ) ≤ C k (Module.finrank ℚ K) := Nat.cast_nonneg _
     exact mul_le_mul_of_nonneg_left (by linarith) h0
   · intro r hr
-    obtain ⟨n, α, e, hnk, hnd, he, hAlphaHeightLe, hEHeightLe, hNondegenerate19⟩ :=
+    obtain ⟨n, α, e, hnk, hnd, he, hAlphaHeightLe, hEHeightLe, hSumEq⟩ :=
       hRS K k L H (recurrenceHeightConst k H) β γ hinj hNonzero hLPos22 hLProp hBetaScaleLeH hGamma r hr
     refine ⟨n, α, e, hnk, hnd, he, fun s => ?_, fun s => ?_, fun m => ?_⟩
     · have hk : 1 ≤ k := by have := s.isLt; omega
@@ -51,7 +51,7 @@ theorem exists_residue_power_sum_data (C : ℕ → ℕ → ℕ) (hCF : SimpleRec
       exact_mod_cast hN
     · calc ((u (L * m + r) : ℤ) : ℂ) = σ ((u (L * m + r) : ℤ) : K) := (map_intCast σ _).symm
         _ = σ (∑ j, γ j * β j ^ (L * m + r)) := by rw [hcf]
-        _ = σ (∑ s, e s * α s ^ m) := by rw [hNondegenerate19 m]
+        _ = σ (∑ s, e s * α s ^ m) := by rw [hSumEq m]
         _ = powerSum (fun s => σ (e s)) (fun s => σ (α s)) m := by
           simp [powerSum, map_sum, map_mul, map_pow]
 
@@ -72,10 +72,10 @@ theorem positivity_threshold_of_power_sums (A : ℕ → ℕ → ℕ → ℕ → 
     (hCF : SimpleRecurrenceExpSumSpec) (hTE : TorsionOrderBoundSpec) (hRS : NondegenerateSubsequenceSpec) (hRadiusRestriction : RealPowerSumRadiusRestriction)
     (hCS : DominantSignAgreementSpec A) (hInfinitelyNeg : DominantSumInfinitelyNegSpec) (hC : GeneratorDiscriminantBounds C) :
     EventualNonnegativityCutoff (eventualNonnegativityBound A C) := by
-  intro k H a u hu hSmall m₀ hm₀
+  intro k H a u hu hEventuallyNonneg m₀ hm₀
   obtain ⟨K, hNumberField3, iN, σ, τ, L, hτ, hFieldDeg, hLPos22, hOrderBound16, hD, hResidueSpec3⟩ :=
     exists_residue_power_sum_data C hCF hTE hRS hC hu
-  obtain ⟨lowerThreshold, hEventually⟩ := Filter.eventually_atTop.1 hSmall
+  obtain ⟨lowerThreshold, hEventually⟩ := Filter.eventually_atTop.1 hEventuallyNonneg
   have hr : m₀ % L < L := Nat.mod_lt _ hLPos22
   obtain ⟨n, α, e, hnk, hnd, he, hAlphaHeightLe, hEHeightLe, hNondegenerate19⟩ := hResidueSpec3 (m₀ % L) hr
   have hmDivMod : L * (m₀ / L) + m₀ % L = m₀ := Nat.div_add_mod m₀ L
@@ -205,11 +205,11 @@ theorem positivity_finite_of_power_sums (A : ℕ → ℕ → ℕ → ℕ → ℕ
 
 theorem positivity_criteria_of_aux_bounds (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ)
     (hCF : SimpleRecurrenceExpSumSpec) (hTE : TorsionOrderBoundSpec) (hRS : NondegenerateSubsequenceSpec) (hRadiusRestriction : RealPowerSumRadiusRestriction)
-    (hNormSeparation2 : EmbeddingNormSeparation) (hBasic7 : BasicScalarHeightBounds) (hFormHeight : FormHeightComparisonSpec) (cauchy_schwarz_bound : DominantSignAgreementReduction)
+    (hNormSeparation2 : EmbeddingNormSeparation) (hBasic7 : BasicScalarHeightBounds) (hFormHeight : FormHeightComparisonSpec) (hDominantSignRed : DominantSignAgreementReduction)
     (hTR : ArbitrarilyLateTorusReturns) (hGrowthInput : DominantSumInfinitelyNegReduction) (hNegWindow : DominantSumNegativityWindowSpec) :
     RecurrenceThresholdReduction A C := by
   intro hA hC
-  have hCS := cauchy_schwarz_bound A hNormSeparation2 hRadiusRestriction hBasic7 hFormHeight hA
+  have hCS := hDominantSignRed A hNormSeparation2 hRadiusRestriction hBasic7 hFormHeight hA
   exact ⟨positivity_threshold_of_power_sums A C hCF hTE hRS hRadiusRestriction hCS (hGrowthInput hTR) hC,
     positivity_finite_of_power_sums A C hCF hTE hRS hRadiusRestriction hCS hNegWindow hC⟩
 

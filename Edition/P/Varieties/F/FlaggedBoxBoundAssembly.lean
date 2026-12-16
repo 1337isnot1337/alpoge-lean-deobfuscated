@@ -55,11 +55,11 @@ theorem all : CoreFoundations → IntegralLogTensorExpansion → SectionsImplyGe
   obtain ⟨g₂, -, q₂⟩ := (ex ℂ _).2 R₂ j₂ ge l₂
   obtain ⟨w, hw⟩ := BaseFieldDescent.exists_fin_transcendenceBasis (l₂.2.2.trans t₀)
   obtain ⟨D, hD⟩ := (o.left_supplement_of_base ℂ R₂ (o.areaExport N d ℂ R₂ _ _ _ hG g₂).2.1 (Fin n) w hw).1.exists
-  obtain ⟨p, m, τ, π, hOneLeIOne, hAlphaLe, hOneLeSecond, hScaledLe⟩ := fb N n d K R R₁ _ _ z G₀ x j₁ top f₀ pt t₀ ge
+  obtain ⟨p, m, τ, π, hOneLeIOne, hAlphaLe, hOneLeSecond, hValEqOne⟩ := fb N n d K R R₁ _ _ z G₀ x j₁ top f₀ pt t₀ ge
     (q₂.1 (hThirdHyp N n d ℂ R₂ _ _ _ w D fa g₂ hD a e a0 gt)) l₁
   obtain ⟨M, f, hBase70, fr⟩ := hFrameIntegrality K p m {Set.range z} τ π (IntermediateField.fg_def.2 ⟨_, Set.finite_range z, top⟩)
     (Set.finite_singleton _) (fun T q => by rw [q]; exact ⟨Set.finite_range z, top⟩) hOneLeIOne hAlphaLe fun O hO => by
-      have h := hScaledLe O hO
+      have h := hValEqOne O hO
       rw [show {u | (∀ i, z i ∈ O) ∧ hasIntegralModel (N - (n + 1)) O G₀ → O.valuation u = 1} =
         {u | (∀ i, z i ∈ O) → O.valuation u = 1} from Set.ext fun u => ⟨fun k l => k ⟨l,
           (hEighthHyp.1 N _ e K ℂ _ _ G₀).2 O _ (sub O O.zero_mem l) rc⟩, fun k l => k l.1⟩] at h
@@ -73,13 +73,13 @@ theorem all : CoreFoundations → IntegralLogTensorExpansion → SectionsImplyGe
 
 
 theorem interp : CoreFoundations → GeneralTypeYieldsSections → PrimeIffPrimeToDegree → JacobianParameterHeightBound → ProjectionHeightModel → IntegralModelWitnesses → UniformlyBounded2 GeneralPositionStatement → IntegralModelHeightRelation := by
-  rintro o ⟨cm, pm, hm⟩ ir ⟨E, pE, ch, hChProp, hh⟩ ⟨hBase, pb, hb⟩ ⟨r1, ce, hNormEndpoints, r2⟩ generalPosition_of_inputs2
+  rintro o ⟨cm, pm, hm⟩ ir ⟨E, pE, ch, hChProp, hh⟩ ⟨hBase, pb, hb⟩ ⟨r1, ce, hCeComputable, r2⟩ generalPosition_of_inputs2
   have ad : ∀ {f g : ℕ → ℕ}, Computable f → Computable g → Computable fun σ => f σ + g σ := fun a b => ((o.addClosure _ _).2 a b).1
   obtain ⟨cf, pf, hf⟩ := generalPosition_of_inputs2 (fun _ k => E k) (pE.to_comp.comp Computable.snd).to₂
   obtain ⟨g, hgFirst, hgSecond, hgThird⟩ := o.valuationInput (fun u => (2 * u) ^ ch u)
     ((o.addClosure _ _).2 ((o.addClosure _ _).2 (Computable.const 2) Computable.id).2.1 hChProp).2.2.1
   obtain ⟨e₀, p0, e0⟩ : ∃ e₀ : ℕ → ℕ, Computable e₀ ∧ ∀ σ, e₀ σ = ce (σ + σ + 1) :=
-    ⟨_, hNormEndpoints.comp (ad (ad .id .id) (.const 1)), fun _ => rfl⟩
+    ⟨_, hCeComputable.comp (ad (ad .id .id) (.const 1)), fun _ => rfl⟩
   obtain ⟨s₁, p1, e1⟩ : ∃ s₁ : ℕ → ℕ, Computable s₁ ∧ ∀ σ, s₁ σ = σ + σ + cm σ + e₀ σ + e₀ σ :=
     ⟨_, ad (ad (ad (ad .id .id) pm) p0) p0, fun _ => rfl⟩
   obtain ⟨s₂, p2, e2⟩ : ∃ s₂ : ℕ → ℕ, Computable s₂ ∧ ∀ σ, s₂ σ = s₁ σ + cf (s₁ σ) + cf (s₁ σ) :=
@@ -140,23 +140,23 @@ theorem generalPosition_of_inputs2 : SearchFoundations → SectionDefinability �
   have s1 : bigN Γ fun z => (D z).s + 1 := isNat_add2 K hs (constants6 1)
   have n1 : bigN Γ fun z => (D z).n + 1 := isNat_add2 K hn (constants6 1)
   have hc : bigN Γ fun z => (D z).N - ((D z).n + 1) := isNat_sub K hN n1
-  have hFiltS := sort_fin2 K s1
-  have hFiltT := sort_fin2 K hT
+  have hFinS := sort_fin2 K s1
+  have hFinT := sort_fin2 K hT
   have a1 := isFormula_and2 K (hLogNorm3 K (constants6 1) ha) (hLogNorm3 K n1 hN)
-  have sz := (o.searchInput.1 Γ _ hFiltT).1 (fun z => (D z).y) hy
+  have sz := (o.searchInput.1 Γ _ hFinT).1 (fun z => (D z).y) hy
   have m := index_projection_morphism K Γ fun z => Fin ((D z).s + 1)
   have q := fun Z b hbMem hb => (o.searchInput.1 (Γ.finiteIndex fun z => Fin ((D z).s + 1)) _ (hOrth3 K m y)).2 Z (fun z => (D z.1).G z.2) b hbMem hG hb
-  have a2 := isFormula_forall_index3 K hFiltS (q (fun _ => Set.univ) (fun z => (D z.1).d) (LadderCompactness.unit_univ_has_local_expansion K _) (is_nat_comp K m hd :)).2.2.1
+  have a2 := isFormula_forall_index3 K hFinS (q (fun _ => Set.univ) (fun z => (D z.1).d) (LadderCompactness.unit_univ_has_local_expansion K _) (is_nat_comp K m hd :)).2.2.1
   have a3 := DiagonalCoefficientSums.forall_le_definable K hk (Φ := fun z e => JacobianMinorLocalGeneration ((D z).N - ((D z).n + 1)) (D z).d e (D z).G) fun Δ σ c e he2 =>
-    (o.jointSearchAux Δ _ (hOrth3 K c hFiltS) (fun b => (D (σ b)).N) (fun b => (D (σ b)).G) (is_nat_comp K c hN :) (LadderCompactness.hPointwise6 K c (G := fun z => (D z).G) hG :)
+    (o.jointSearchAux Δ _ (hOrth3 K c hFinS) (fun b => (D (σ b)).N) (fun b => (D (σ b)).G) (is_nat_comp K c hN :) (LadderCompactness.hPointwise6 K c (G := fun z => (D z).G) hG :)
       (fun b => (D (σ b)).N - ((D (σ b)).n + 1)) (fun b => (D (σ b)).d) e (is_nat_comp K c hc :) (is_nat_comp K c hd :) he2).1
-  have g := gt Γ _ hFiltS (fun z => (D z).N) (fun z => (D z).G) hN hG (fun z => (D z).n) (fun z => (D z).d) fun z => (D z).a
+  have g := gt Γ _ hFinS (fun z => (D z).N) (fun z => (D z).G) hN hG (fun z => (D z).n) (fun z => (D z).d) fun z => (D z).a
   have hGk := (g k hn hd ha hk).1
   have hGe := (g (fun z => (D z).e) hn hd ha he).2
-  have hEst := isFormula_forall_index3 K hFiltS (q (fun z => rangeWithZero (D z.1).y) (fun z => (D z.1).e)
+  have hEst := isFormula_forall_index3 K hFinS (q (fun z => rangeWithZero (D z.1).y) (fun z => (D z.1).e)
     (pS K m (S := fun z => {u : Unit → ℂ | u () ∈ rangeWithZero (D z).y}) sz :) (is_nat_comp K m he :)).2.1
-  have sg := (o.searchAux.2 Γ _ hFiltS (fun z => (D z).N) (fun z => (D z).G) hN hG).2 _ hc
-  have hEstY := is_index_sum K hFiltS (lift6 K (isType_fin_arrow K hFiltS hc) (isType_fin_arrow K y hc))
+  have sg := (o.searchAux.2 Γ _ hFinS (fun z => (D z).N) (fun z => (D z).G) hN hG).2 _ hc
+  have hEstY := is_index_sum K hFinS (lift6 K (isType_fin_arrow K hFinS hc) (isType_fin_arrow K y hc))
   have a7 := hActive K y (Φ := fun z l => HasBoundedIdealRepresentation (rangeWithZero (D z).y) (D z).e (withJacobianMinors ((D z).N - ((D z).n + 1)) (D z).G) (X l ^ (D z).e)) fun Δ σ c l hl => by
     have p := o.searchAux.1 Δ _ (hOrth3 K c y)
     have x := p.1 l hl
@@ -170,7 +170,7 @@ theorem generalPosition_of_inputs2 : SearchFoundations → SectionDefinability �
       have u := computable_comp3 K c c'
       have v := isVector_pullback K u (x := fun z => (D z).y) hy
       have p' := is_nat_comp K c' hp
-      exact isFormula_and2 K (o.extensionSearchResults Θ _ (hOrth3 K u hFiltT) (fun b => E (σ (ρ b))) (fun b => k (σ (ρ b))) (fun b => p (ρ b)) (fun b => (D (σ (ρ b))).y) τ (is_nat_comp K u hE :)
+      exact isFormula_and2 K (o.extensionSearchResults Θ _ (hOrth3 K u hFinT) (fun b => E (σ (ρ b))) (fun b => k (σ (ρ b))) (fun b => p (ρ b)) (fun b => (D (σ (ρ b))).y) τ (is_nat_comp K u hE :)
         (is_nat_comp K u hk :) p' v hτ) (bi Θ (fun b => D (σ (ρ b))) (fun b => k (σ (ρ b))) (is_nat_comp K u hs :) (is_nat_comp K u hN :) (is_nat_comp K u hn :) (is_nat_comp K u hd :)
         (is_nat_comp K u ha :) (is_nat_comp K u hb :) (is_nat_comp K u he :) (is_nat_comp K u hT :) (is_nat_comp K u hk :) (LadderCompactness.hPointwise6 K u (G := fun z => (D z).G) hG :) v
         (isVector_pullback K u (x := fun z (w : Fin (D z).N × Fin (D z).N) => (D z).g w.1 w.2) hg :) (fun b => p (ρ b)) τ p' hτ)

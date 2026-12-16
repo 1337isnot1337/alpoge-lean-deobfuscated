@@ -36,7 +36,7 @@ theorem adapted_valuation_count_and_bounds (hDualDerivations : UniformBounds2.Du
     exact (pow_le_pow_left' hValBound n).trans (pow_le_pow_right_of_le_one' d.2.1.le (la.trans h))
   refine ⟨fun p p0 => hValLower p p0 _ le_rfl, fun a a0 => (le_total 1 (O.valuation (x a))).elim (pow_le_one' u.2.1.le _).trans fun q => ?_, fun w hw => ?_⟩
   · obtain ⟨Q, hQ, -, c, e⟩ := poly d.1 _ (Submodule.subset_span ⟨a, rfl⟩)
-    obtain ⟨m, n, t, m0, -, t0, -, e⟩ := eq_zero_of_zsmul_eq_zero O d.1.1 hQ a0 e
+    obtain ⟨m, n, t, m0, -, t0, -, e⟩ := exists_coeff_valuation_eq_mul_pow_of_eval2_eq_zero O d.1.1 hQ a0 e
     exact (hValLower _ m0 s (c m)).trans (e.le.trans ((mul_le_of_le_one_left' (valuation_aeval_le_one d _)).trans ((pow_le_pow_right_of_le_one' q t0).trans_eq (pow_one _))))
   · obtain ⟨hBase, -, -, up, -⟩ := hAdaptedBasisProps k K fg σ O y i d
     obtain ⟨-, D', f', c, hFactor⟩ := ValuationDerivation.logJacobian_ne_zero_and_exists_derivation hDualDerivations shiftDerivation hDProp (up π u) (by rwa [Function.update_self])

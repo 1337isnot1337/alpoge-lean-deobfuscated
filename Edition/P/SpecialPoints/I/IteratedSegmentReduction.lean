@@ -11,8 +11,8 @@ import P.SpecialPoints.A.AckermannLevelLowerBounds
 set_option autoImplicit false
 namespace PureShimuraBounds2.QuantitativeReduction
 open PureShimura2
-theorem iterated_reduction_of_segment_bounds (x : SegmentOutputBound) (w : AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds) (a : X.uniformTraceDescentCondition) {F : ℕ → ℕ} {S : Scheme2} (g : MonotoneWithAckermannLowerBound F) (k : J.DominatesAckEight F) (n : ExplicitInequalities2 F S) (e : hasUniformReductionData F S)
-    (c : X.uniformPeriodModelSizeTransfer F) (s : X.DoubleCoverWithSmallBoundary F S) (d : X.uniformRestrictedStabilizerBound F) (h : X.uniformThetaTransportBound F S) (m : X.GaloisEquivThetaRatios F S) : X.uniformPrimeIndexedPeriodBound (hxPolar F) S := fun D R r₀ _ u v r2 l => by
+theorem iterated_reduction_of_segment_bounds (x : BoundedReductionWitnessesFromFrobenius) (w : AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds) (a : X.AbsoluteConstantsBoundedAtLargeScale) {F : ℕ → ℕ} {S : Scheme2} (g : MonotoneWithAckermannLowerBound F) (k : J.DominatesAckEight F) (n : ExplicitInequalities2 F S) (e : hasUniformReductionData F S)
+    (c : X.uniformPeriodModelSizeTransfer F) (s : X.DoubleCoverWithSmallBoundary F S) (d : X.uniformRestrictedStabilizerBound F) (h : X.uniformThetaTransportBound F S) (m : X.GaloisEquivThetaRatios F S) : X.UniformPrimeReductionWitnessBound (hxPolar F) S := fun D R r₀ _ u v r2 l => by
   have l1 := J.le_ground_apply g R
   have u1 := BoundedMatrixModels.bounded_datum_mono u l1
   have hAckLe : ack 8 (F (F R)) ≤ hxPolar F R := (k _).trans (BoundedMatrixModels.iterate_le_iter_ninety_nine g (k := 3) (by decide))

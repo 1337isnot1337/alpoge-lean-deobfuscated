@@ -67,7 +67,7 @@ variable {F G : Sc}
 theorem hermitianDomain2 (h : DominatesIterates F G) : embeddingDomainCorrespondence G := fun D R s =>
   have : K.DomainSizeBound (K.hFrame7 s.1) D 0 := ⟨s⟩
   K.P.predicate_bound_mono (K.predicate_bound_ack_six s.1 (h := K.domain_membership_bound)) ((ack_le_ground h.1 R).trans (h.iterate_le_dominating_scale R 1))
-theorem tor (h : DominatesIterates F G) (hSignSq : tripleNormLimit F) : ConditionalRationalTorsionBound G := by
+theorem tor (h : DominatesIterates F G) (hSignSq : tripleNormLimit F) : BoundedAbelianLieExtension G := by
   intro D R O s o d ne
   have : K.DomainSizeBound (K.hFrame7 s.1) D 0 := ⟨s⟩
   have : ∀ (α : Type) [FiniteCoords ℝ α] (f : α → Vec2 D.n ℝ) (i : ℕ) [K.BoundedGraphInput realOrder (K.hFrame7 s.1) f i], K.IsBoundedDefinable realOrder (K.hFrame7 s.1) (fun _ a => f a ∈ O) (max 5 i + 2) :=

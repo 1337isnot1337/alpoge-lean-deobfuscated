@@ -37,7 +37,7 @@ theorem encoded_witness_gives_chart (exists_finite_generators3 : UniformPoints2.
   have hExists : ∀ j, ∃ w, HasBoundedImplicitDerivative n (Sum.elim (algebraMap k K ∘ a₀) (liftedCoords5 ∘ some)) (η (.inr j)) w ∧ ∀ c, v c j = φ (w (.inr c)) := fun j => by
     obtain ⟨v', h⟩ := hRoots j
     replace h : HasBoundedImplicitDerivative n (φ ∘ Sum.elim (algebraMap k K ∘ a₀) (liftedCoords5 ∘ some)) (φ (η (.inr j))) (Sum.elim v' (v · j)) := hComp (liftedCoords5 ∘ some) ▸ h
-    choose w hw using SmoothHypersurfaces2.Vojta.FieldEmbeddingTransfer.hHalfSqLeSqrt φ h
+    choose w hw using SmoothHypersurfaces2.Vojta.FieldEmbeddingTransfer.exists_preimage_of_hasBoundedImplicitDerivative φ h
     rw [← funext hw] at h
     exact ⟨w, (SmoothHypersurfaces2.Vojta.FieldEmbeddingTransfer.has_bounded_implicit_derivative_map_iff φ).1 h, fun c => (hw (.inr c)).symm⟩
   choose w hImplicit hw using hExists

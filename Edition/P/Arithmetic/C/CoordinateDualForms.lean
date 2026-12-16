@@ -76,7 +76,7 @@ theorem coordDual_of_gridBoundary (h : WithGridBoundary) : CurveHeightHypotheses
   intro K L _ _ _ _ _ _ W hW f m Q ν T i st hGenusBound4 d C hd hC
   obtain ⟨-, p2, -, hP2Prop, -⟩ := h.hExistsPoint K L W hW f m Q ν T i
   obtain ⟨-, ⟨c₁, D₁, E₁⟩, -⟩ := h.toImportedCharts K L W hW f m Q ν T d C hd hC
-  obtain ⟨⟨c₂, D₂, E₂, E₂'⟩, -⟩ := (h.surjective_to_field K L W hW f m Q ν).2 _ (ν.memCover i) (ν.off i) (Q i) (ν.centre i).symm
+  obtain ⟨⟨c₂, D₂, E₂, E₂'⟩, -⟩ := (h.residueGluingAndLifting K L W hW f m Q ν).2 _ (ν.memCover i) (ν.off i) (Q i) (ν.centre i).symm
   have add := (h.sections K L W hW f ν.tr).2.2
   obtain ⟨c₃, -, D₃, E₃⟩ := add c₁ c₂ (-1)
   obtain ⟨c, -, D, E⟩ := add c₃ c₃ 15

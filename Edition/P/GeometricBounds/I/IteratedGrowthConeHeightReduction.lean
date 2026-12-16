@@ -32,7 +32,7 @@ theorem four_jump_bound_of_tangent_frames {G₀ G : ℕ → ℕ} (t : Quantitati
   have h₁ := h₀.jump2
   have h₂ := h₁.jump2
   have h₃ := h₂.jump2
-  have pl := rational_places_facts_hold
+  have pl := product_formula_properties_hold
   have fr : HoldsAbove G^[99 ^ 0] fun H => DegreeBoundStatement H H := fun H h g σ ν _ _ _ _ ρ hc hρ F _ _ hF x v hx =>
     (frames g σ ν ρ hc hρ F hF x v hx).imp (EffectiveHeights.LiftedPairHeightBounds.exceptional_mono ((le g).trans (h g)))
       fun b a a' ha ha' => (b a a' ha ha').trans (add_le_add le_rfl (Nat.cast_le.2 ((le g).trans (h g))))

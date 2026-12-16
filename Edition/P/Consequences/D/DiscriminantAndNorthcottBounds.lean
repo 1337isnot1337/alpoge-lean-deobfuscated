@@ -43,7 +43,7 @@ private theorem iterate_mono5 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) {m n : �
       exact hG.1 ih
   exact monotone_nat_of_le_succ hIterMono h
 
-private theorem seven_pow_seven_le_growth_twice {G : ℕ → ℕ} (hG : Good G) {d : ℕ} (hd : 1 ≤ d) :
+private theorem seven_mul_pow_seven_le_growth_twice {G : ℕ → ℕ} (hG : Good G) {d : ℕ} (hd : 1 ≤ d) :
     7 * d ^ 7 ≤ G (G d) := by
   set y := G d with hy
   have hdy : d + 2 ≤ y := add_two_le_growth hG d
@@ -90,15 +90,15 @@ private theorem log_discr_le_of_generator_height (F : Type) [Field F] [NumberFie
       (2 * ((finrank ℚ F : ℝ) - 1) * ((finrank ℚ F : ℝ) + 1) *
         ((finrank ℚ F : ℝ) ^ 2 + (finrank ℚ F : ℝ) ^ 4 + finrank ℚ F) +
           (finrank ℚ F : ℝ) ^ 2 * Real.log 2) * J := by
-  obtain ⟨T, hTS, hTcard, hTCover⟩ := ArithmeticCore.UniformDegreeBound2.bounded_generating_subset F S hgen
-  obtain ⟨c, hc, hcBound⟩ := ArithmeticCore.UniformDegreeBound2.primitive_element_of_generators
-    ArithmeticCore.UniformDegreeBound2.bounded_linear_form_avoidance ArithmeticCore.UniformDegreeBound2.primitive_of_separates_embeddings F T hTCover
-  obtain ⟨n, hn, hnle, hnHeight⟩ := exists_nat_le_mulHeight₁ (∑ t ∈ T, (c t : F) * t)
+  obtain ⟨T, hTS, hTcard, hTGen⟩ := ArithmeticCore.UniformDegreeBound2.bounded_generating_subset F S hgen
+  obtain ⟨c, hc, hcGen⟩ := ArithmeticCore.UniformDegreeBound2.primitive_element_of_generators
+    ArithmeticCore.UniformDegreeBound2.bounded_linear_form_avoidance ArithmeticCore.UniformDegreeBound2.primitive_of_separates_embeddings F T hTGen
+  obtain ⟨n, hn, hnle, hnIntegral⟩ := exists_nat_le_mulHeight₁ (∑ t ∈ T, (c t : F) * t)
   have hθ := ArithmeticCore.UniformDegreeBound2.GeneratorDiscriminantReduction.log_height_weighted_sum_le F T c J hIndexJ
     (fun t ht => hS t (hTS ht)) hc hTcard
   have hα := ArithmeticCore.UniformDegreeBound2.GeneratorDiscriminantReduction.log_height_nat_mul_le F _ n hn hnle
-  have h1 := ArithmeticCore.UniformDegreeBound2.abs_field_discr_le_abs_power_discr F _ hnHeight
-    (ArithmeticCore.UniformDegreeBound2.GeneratorDiscriminantReduction.adjoin_nat_mul_eq_top F _ n hn hcBound)
+  have h1 := ArithmeticCore.UniformDegreeBound2.abs_field_discr_le_abs_power_discr F _ hnIntegral
+    (ArithmeticCore.UniformDegreeBound2.GeneratorDiscriminantReduction.adjoin_nat_mul_eq_top F _ n hn hcGen)
   have h2 := ArithmeticCore.UniformDegreeBound2.log_power_discr_le_height F ((n : F) * ∑ t ∈ T, (c t : F) * t)
   have hdisc : 0 < |(discr F : ℝ)| := abs_pos.2 (Int.cast_ne_zero.2 (discr_ne_zero F))
   have hLogBound28 := (Real.log_le_log hdisc h1).trans h2
@@ -155,7 +155,7 @@ private theorem log_discr_le_growth_iterate {G : ℕ → ℕ} (hG : Good G) (F :
   have h1 := log_discr_le_of_generator_height F T _ hIndexJ hS hT
   have h2 := discr_coeff_poly_le_seven_pow (finrank ℚ F : ℝ) hFinrankGe
   have h3 : (7 : ℝ) * (finrank ℚ F : ℝ) ^ 7 ≤ (G (G (finrank ℚ F)) : ℝ) := by
-    exact_mod_cast seven_pow_seven_le_growth_twice hG Module.finrank_pos
+    exact_mod_cast seven_mul_pow_seven_le_growth_twice hG Module.finrank_pos
   have hHNonneg : 0 ≤ 1 + H := by linarith
   calc Real.log |(discr F : ℝ)| ≤ _ := h1
     _ = ((2 * ((finrank ℚ F : ℝ) - 1) * ((finrank ℚ F : ℝ) + 1) *

@@ -313,8 +313,8 @@ theorem zero_coord_ratio_bound {F : Type} [Field F] [NumberField F] (S : Set (He
   have key : ∀ b c d : Fin 4, b ≠ z → c ≠ z → d ≠ z → a b + a c + a d = 0 → b ≠ c → b ≠ d →
       ∀ i j, (i = z ∨ i = b ∨ i = c ∨ i = d) → (j = z ∨ j = b ∨ j = c ∨ j = d) →
       logHeight₁ (a i / a j) ≤ 2 * B := by
-    intro b c d hb hc hd hAuxBound hbc hCond i j hi hj
-    obtain ⟨h1, hRatioBound⟩ := three_term_ratio_bound S h2 B hA hR (a b) (a c) (a d) (hNonzero b hb) (hNonzero c hc) (hNonzero d hd) hAuxBound
+    intro b c d hb hc hd hThreeSumZero hbc hCond i j hi hj
+    obtain ⟨h1, hRatioBound⟩ := three_term_ratio_bound S h2 B hA hR (a b) (a c) (a d) (hNonzero b hb) (hNonzero c hc) (hNonzero d hd) hThreeSumZero
       (hp b c hbc) (hp b d hCond) (hw b) (hw c) (hw d)
     rcases hi with rfl | hi
     · rw [hz, zero_div, logHeight₁_zero]
@@ -377,14 +377,14 @@ theorem height_ratio_signed_powers {F : Type} [Field F] [NumberField F] (x : Fin
   fin_cases i <;> fin_cases j <;> simp [neg_div, div_neg, logHeight₁_neg]
 
 theorem reduction_main : EighthPowerFinitenessFromDescent := by
-  intro hWeightBase hWeightStep F _ _ hWitness
-  obtain ⟨v0, hHeightLe⟩ := hWitness
+  intro hTupleHeightBound hWeightStep F _ _ hWitness
+  obtain ⟨v0, hv0Two⟩ := hWitness
   set S : Set (HeightOneSpectrum (𝓞 F)) := {v | v.valuation F 2 ≠ 1} with hSDef15
   have hS : S.Finite := ArithmeticCore.DiophantineExamples.Field.exceptional_quadruple_finiteness.finite_nonunit_valuations2 (2 : F) two_ne_zero
   have h2 : ∀ v ∉ S, v.valuation F 2 = 1 := fun v hWitness => by simpa [hSDef15] using hWitness
   obtain ⟨heightBound, hA⟩ : ∃ heightBound : ℝ, ∀ a : Fin 4 → F, NondegenerateZeroSum a → ValuationAdmissibility S a →
       OnPermutedOctic a ∨ logHeight a ≤ heightBound :=
-    ⟨_, fun a hp hf => hWeightBase F S hS a hp hf⟩
+    ⟨_, fun a hp hf => hTupleHeightBound F S hS a hp hf⟩
   have hHeightLeSum : ∀ (u : Fin 4 → F) (i k : Fin 4),
       logHeight₁ (u i / u k) ≤ ∑ i', ∑ k', logHeight₁ (u i' / u k') := by
     intro u i k
@@ -479,10 +479,10 @@ theorem reduction_main : EighthPowerFinitenessFromDescent := by
     exacts [eight_dvd_order_of_eighth_power v0 (hx 0), eight_dvd_order_of_eighth_power v0 (hx 1), eight_dvd_order_neg (eight_dvd_order_of_eighth_power v0 (hx 2)),
       eight_dvd_order_neg (eight_dvd_order_of_eighth_power v0 (hx 3))]
   intro i j
-  rcases hA' a ⟨hsum, hz, hPairSumNe⟩ (full_of_forall_eighth_power_outside S a hAllProp) with ⟨halfSymbol, hRankSpec2⟩ | hh
-  · obtain ⟨u, hu, huSpec⟩ := normalize_dyadic_solution v0 hHeightLe a hz hE hsum halfSymbol hRankSpec2
+  rcases hA' a ⟨hsum, hz, hPairSumNe⟩ (full_of_forall_eighth_power_outside S a hAllProp) with ⟨permIdx, hOcticZero⟩ | hh
+  · obtain ⟨u, hu, huSpec⟩ := normalize_dyadic_solution v0 hv0Two a hz hE hsum permIdx hOcticZero
     rw [huSpec]
-    have h1 := (hHeightLeSum u (swapOneSucc halfSymbol i) (swapOneSucc halfSymbol j)).trans (hSumBound u hu)
+    have h1 := (hHeightLeSum u (swapOneSucc permIdx i) (swapOneSucc permIdx j)).trans (hSumBound u hu)
     have := le_abs_self sumBound
     have := abs_nonneg heightBound
     have := abs_nonneg rBound

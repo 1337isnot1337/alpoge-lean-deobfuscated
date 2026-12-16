@@ -182,13 +182,13 @@ theorem domain_automorphism_consequence (o : AssemblyInputs) : Siegel2.F.GaloisT
   Siegel2.F.complex_automorphism_toolkit (domain_automorphism_properties2 o)
 theorem level_three_special_set_spec (_o : AssemblyInputs) : Siegel2.F.LevelThreeSpecialSetSpec :=
   Siegel2.F.generic_extension_of_finite_type
-theorem level_three_special_set_consequence (o : AssemblyInputs) : Siegel2.F.BoundedDegreeSpecialization :=
+theorem bounded_degree_specialization (o : AssemblyInputs) : Siegel2.F.BoundedDegreeSpecialization :=
   Siegel2.F.specialize_to_bounded_degree (level_three_special_set_spec o)
 theorem theta_height_parallelogram_bounds2 (_o : AssemblyInputs) : Siegel2.F.hNPos4 :=
   Siegel2.F.noetherian_dimension_theory
 theorem f_auxiliary_input (_o : AssemblyInputs) : Siegel2.F.HasPairedFlagTransfer :=
   Siegel2.F.correspondence_transfer
-theorem successor_step_consequence (o : AssemblyInputs) : Siegel2.F.QuotientByGroupTransfer :=
+theorem quotient_by_group_transfer (o : AssemblyInputs) : Siegel2.F.QuotientByGroupTransfer :=
   Siegel2.F.invariant_closed_structure_transfer (theta_height_parallelogram_bounds2 o)
 theorem f_basic_fact (_o : AssemblyInputs) : Siegel2.F.OperatorAnticommutators :=
   Siegel2.F.irreducible_prime_ideal_correspondence
@@ -238,14 +238,14 @@ theorem f_lie_fact (_o : AssemblyInputs) : PureShimura2.F.LieDomainTransportByIs
   PureShimura2.L.lie_domain_transport_by_isomorphism2
 theorem lie_frame_derived (o : AssemblyInputs) : PureShimura2.F.SpecialPointCountabilityAndDensity :=
   PureShimura2.L.special_points_countable_dense (lie_primary_property o) (lie_secondary_property o)
-theorem chart_bound_scale2 (_o : AssemblyInputs) : PureShimura2.HasLocalProductExpansion.PeriodTopologyImplication :=
+theorem period_topology_implication (_o : AssemblyInputs) : PureShimura2.HasLocalProductExpansion.PeriodTopologyImplication :=
   PureShimura2.HasLocalProductExpansion.chartBound_scale
 theorem local_expansion_seed (_o : AssemblyInputs) : PureShimura2.HasLocalProductExpansion.FrameBoundImplication :=
   PureShimura2.HasLocalProductExpansion.height_condition_of_subgroup_vanishing
 theorem local_expansion_lie_step (o : AssemblyInputs) : PureShimura2.HasLocalProductExpansion.LocalStructureStatement :=
   local_expansion_seed o (lie_primary_property o) (lie_secondary_property o)
 theorem local_product_expansion_exists (o : AssemblyInputs) : PureShimura2.HasLocalProductExpansion.PeriodCoordinateTopology :=
-  chart_bound_scale2 o (lie_primary_property o) (lie_secondary_property o) (local_expansion_lie_step o)
+  period_topology_implication o (lie_primary_property o) (lie_secondary_property o) (local_expansion_lie_step o)
 theorem base_auxiliary_fact (_o : AssemblyInputs) : Siegel2.WeightedMaximum :=
   Siegel2.weighted_maximum_estimate
 theorem transcendence_reduction_input (_o : AssemblyInputs) : Siegel2.TraceBoundedConjugatesInSet :=
@@ -288,12 +288,12 @@ theorem entrywise_analytic_primary_input (o : AssemblyInputs) : PureShimura2.Ent
   PureShimura2.EntrywiseAnalyticAt.P.projective_theta_invariance_holds (n_side_bounded_frobenius_prime o) (normal_domain_automorphism_properties o) (lie_primary_property o) (lie_secondary_property o) (lie_basic_property o) (lie_galois_equiv_theta_ratios o)
 theorem optimal_uniformization_quotient (_o : AssemblyInputs) : MixedShimura2.AnalyticUniformization.AnalyticityAndNormalSums :=
   MixedShimura2.AnalyticUniformization.Q.analyticity_and_normal_sums
-theorem branch_chart_bound_scale (o : AssemblyInputs) : PureShimura2.FunctionalTranscendence.PeriodCoordinateTopology :=
+theorem branch_period_coordinate_topology (o : AssemblyInputs) : PureShimura2.FunctionalTranscendence.PeriodCoordinateTopology :=
   PureShimura2.FunctionalTranscendence.MatrixAnalyticity.chartBound_scale (lie_primary_property o) (lie_secondary_property o) (optimal_uniformization_quotient o)
 theorem entrywise_p_property (o : AssemblyInputs) : PureShimura2.EntrywiseAnalyticAt.automorphicFormsClosure :=
-  PureShimura2.EntrywiseAnalyticAt.P.automorphic_forms_closure_holds (entrywise_analytic_primary_input o) (branch_chart_bound_scale o) (f_lie_input o)
+  PureShimura2.EntrywiseAnalyticAt.P.automorphic_forms_closure_holds (entrywise_analytic_primary_input o) (branch_period_coordinate_topology o) (f_lie_input o)
 theorem entrywise_analytic_secondary (o : AssemblyInputs) : PureShimura2.EntrywiseAnalyticAt.HasPermutationExpansion :=
-  PureShimura2.EntrywiseAnalyticAt.P.permutation_expansion_holds (entrywise_analytic_primary_input o) (n_side_bounded_frobenius_prime o) (normal_domain_automorphism_properties o) (lie_primary_property o) (branch_chart_bound_scale o) (f_lie_input o)
+  PureShimura2.EntrywiseAnalyticAt.P.permutation_expansion_holds (entrywise_analytic_primary_input o) (n_side_bounded_frobenius_prime o) (normal_domain_automorphism_properties o) (lie_primary_property o) (branch_period_coordinate_topology o) (f_lie_input o)
 theorem entrywise_y_input (_o : AssemblyInputs) : PureShimura2.EntrywiseAnalyticAt.frameCoverFromInputs :=
   PureShimura2.EntrywiseAnalyticAt.Y.local_chart_assembly_holds
 theorem transcendence_extra_input (_o : AssemblyInputs) : Siegel2.AdaptedPolynomialBasis :=
@@ -304,14 +304,14 @@ theorem base_supporting_fact (_o : AssemblyInputs) : Siegel2.ReducedBoundPropert
   Siegel2.dominance_closure_properties
 theorem preliminary_reduction (o : AssemblyInputs) : PureShimura2.AdaptedPolynomialBasis :=
   PureShimura2.R.cartan_embedding (transcendence_extra_input o) (transcendence_aux_input o) (base_supporting_fact o) (transcendence_reduction_input o)
-theorem relfinrank_bounds (_o : AssemblyInputs) : PureShimura2.N.ChartAnalyticityImplication :=
+theorem chart_analyticity_implication (_o : AssemblyInputs) : PureShimura2.N.ChartAnalyticityImplication :=
   PureShimura2.N.HolomorphicSliceChart.relfinrank_bounds_of_orbit_card
 theorem n_side_consequence (o : AssemblyInputs) : PureShimura2.N.AdaptedValuationEstimates :=
-  relfinrank_bounds o (n_side_bounded_frobenius_prime o) (normal_domain_automorphism_properties o)
+  chart_analyticity_implication o (n_side_bounded_frobenius_prime o) (normal_domain_automorphism_properties o)
 theorem entrywise_n_consequence (o : AssemblyInputs) : PureShimura2.EntrywiseAnalyticAt.localSliceParametrization :=
   PureShimura2.N.RationalSubspaceInvariance.rational_subspace_slice_result (n_side_bounded_frobenius_prime o) (normal_domain_automorphism_properties o) (n_side_consequence o) (lie_frame_property o)
 theorem entrywise_p_consequence (o : AssemblyInputs) : PureShimura2.EntrywiseAnalyticAt.poincareSeriesConvergence :=
-  PureShimura2.EntrywiseAnalyticAt.P.poincare_series_converges (entrywise_analytic_primary_input o) (branch_chart_bound_scale o)
+  PureShimura2.EntrywiseAnalyticAt.P.poincare_series_converges (entrywise_analytic_primary_input o) (branch_period_coordinate_topology o)
 theorem entrywise_y_consequence (o : AssemblyInputs) : PureShimura2.EntrywiseAnalyticAt.SideFactorFamily :=
   PureShimura2.EntrywiseAnalyticAt.Y.guardedPhi (n_side_bounded_frobenius_prime o) (normal_domain_automorphism_properties o) (n_side_consequence o) (entrywise_analytic_primary_input o)
 theorem entrywise_n_property (_o : AssemblyInputs) : PureShimura2.EntrywiseAnalyticAt.ultrafilterCuspApproach :=
@@ -350,12 +350,12 @@ theorem n_side_auxiliary2 (_o : AssemblyInputs) : PureShimura2.N.ThetaAnalyticCo
   PureShimura2.N.ThetaExtension.projection_bounds
 theorem primary_estimate_combined (o : AssemblyInputs) : PureShimura2.CountingImpliesAnalyticArc :=
   n_side_count_bound o (count_bound_holds o) (adjoint_pairs_consequence o) (normal_domain_automorphism_properties o) (n_side_consequence o) (n_side_slice_consequence o) (normal_extra_fact o) (n_side_auxiliary2 o)
-theorem uniformization_theta_parallelogram_bounds (_o : AssemblyInputs) : Siegel2.AnalyticUniformization.hNPos4 :=
+theorem uniformization_noetherian_dimension_theory (_o : AssemblyInputs) : Siegel2.AnalyticUniformization.hNPos4 :=
   Siegel2.AnalyticUniformization.noetherian_dimension_theory
 theorem base_auxiliary_lemma (_o : AssemblyInputs) : Siegel2.HolomorphicTranscendenceDegreeRules :=
   Siegel2.AnalyticInputs2.holomorphic_trdeg_rules
-theorem branch_theta_parallelogram_consequence (o : AssemblyInputs) : PureShimura2.FunctionalTranscendence.UniformizationFromInputs :=
-  PureShimura2.FunctionalTranscendence.uniformization_from_inputs (uniformization_theta_parallelogram_bounds o) (base_auxiliary_lemma o)
+theorem branch_uniformization_from_inputs (o : AssemblyInputs) : PureShimura2.FunctionalTranscendence.UniformizationFromInputs :=
+  PureShimura2.FunctionalTranscendence.uniformization_from_inputs (uniformization_noetherian_dimension_theory o) (base_auxiliary_lemma o)
 theorem branch_auxiliary_property (_o : AssemblyInputs) : PureShimura2.FunctionalTranscendence.NormalizedEvaluationBound :=
   PureShimura2.FunctionalTranscendence.normalized_evaluation_bound
 theorem secondary_branch_condition (_o : AssemblyInputs) : PureShimura2.FunctionalTranscendence.ImplicitDataFromFrame :=
@@ -397,7 +397,7 @@ theorem branch_reduction_step (o : AssemblyInputs) : PureShimura2.FunctionalTran
 theorem branch_top_consequence (o : AssemblyInputs) : PureShimura2.FunctionalTranscendence.uniformFromCore :=
   PureShimura2.FunctionalTranscendence.top (f_lie_frame_consequence o) (lie_primary_property o) (lie_secondary_property o)
 theorem branch_reduction_auxiliary (o : AssemblyInputs) : PureShimura2.FunctionalTranscendence.AdmissibilityAlongDisc :=
-  PureShimura2.FunctionalTranscendence.AdmissibleDiscs.admissibility_along_disc (branch_chart_bound_scale o)
+  PureShimura2.FunctionalTranscendence.AdmissibleDiscs.admissibility_along_disc (branch_period_coordinate_topology o)
 theorem component_lie_bound (o : AssemblyInputs) : PureShimura2.FunctionalTranscendence.UniformBoundsFromInputs :=
   PureShimura2.FunctionalTranscendence.span_le2 (lie_primary_property o)
 theorem optimal_uniformization_primary (_o : AssemblyInputs) : MixedShimura2.AnalyticUniformization.NonvanishingLocusConnected :=
@@ -413,25 +413,25 @@ theorem branch_assembly_criterion (_o : AssemblyInputs) : PureShimura2.Functiona
 theorem analytic_uniformization_r_bound (_o : AssemblyInputs) : Siegel2.AnalyticUniformization.hPos13 :=
   Siegel2.AnalyticUniformization.R.theta_translate_norm_bounds3
 theorem entrywise_analytic_primary (o : AssemblyInputs) : PureShimura2.EntrywiseAnalyticAt.existsEquivariantMatrixForm :=
-  PureShimura2.EntrywiseAnalyticAt.P.equivariant_matrix_form_of_hyps (entrywise_analytic_primary_input o) (n_side_bounded_frobenius_prime o) (normal_domain_automorphism_properties o) (lie_primary_property o) (branch_chart_bound_scale o) (f_lie_input o)
+  PureShimura2.EntrywiseAnalyticAt.P.equivariant_matrix_form_of_hyps (entrywise_analytic_primary_input o) (n_side_bounded_frobenius_prime o) (normal_domain_automorphism_properties o) (lie_primary_property o) (branch_period_coordinate_topology o) (f_lie_input o)
 theorem branch_matrix_consequence (o : AssemblyInputs) : PureShimura2.FunctionalTranscendence.BoundedWronskianPowerExpansion :=
   PureShimura2.FunctionalTranscendence.WronskianJacobian.bounded_wronskian_power_expansion (lie_primary_property o) (lie_secondary_property o) (defining_matrix_height_bound4 o)
 theorem analytic_uniformization_holds2 (_o : AssemblyInputs) : Siegel2.AnalyticUniformization.existsTranscendenceBasis :=
   Siegel2.AnalyticUniformization.transcendence_basis_exists
 theorem analytic_uniformization_auxiliary (_o : AssemblyInputs) : Siegel2.AnalyticUniformization.existsSeparableSystem :=
   Siegel2.AnalyticUniformization.radical_polynomial_family_exists
-theorem paired_row_product (_o : AssemblyInputs) : Siegel2.AnalyticUniformization.pairedRowProduct :=
+theorem exists_lift_to_zariski_closure (_o : AssemblyInputs) : Siegel2.AnalyticUniformization.pairedRowProduct :=
   Siegel2.AnalyticUniformization.zariski_closure_fibre_lift_proof
 theorem analytic_uniformization_r_property (_o : AssemblyInputs) : Siegel2.AnalyticUniformization.BinaryField :=
   Siegel2.AnalyticUniformization.R.binaryField_holds
 theorem component_aux_fact (_o : AssemblyInputs) : PureShimura2.FunctionalTranscendence.IntegralScalingHeightBound :=
   PureShimura2.FunctionalTranscendence.integral_scaling_height
 theorem component_combined_bound (o : AssemblyInputs) : PureShimura2.FunctionalTranscendence.SliceSubvarietyAndDimension :=
-  PureShimura2.FunctionalTranscendence.exists_poly_eval_ne_zero (analytic_uniformization_holds2 o) (analytic_uniformization_auxiliary o) (paired_row_product o) (analytic_uniformization_r_property o) (component_aux_fact o)
+  PureShimura2.FunctionalTranscendence.exists_poly_eval_ne_zero (analytic_uniformization_holds2 o) (analytic_uniformization_auxiliary o) (exists_lift_to_zariski_closure o) (analytic_uniformization_r_property o) (component_aux_fact o)
 theorem branch_main_assembly (o : AssemblyInputs) : PureShimura2.FunctionalTranscendence.FrameChartExistence :=
   branch_assembly_criterion o (analytic_uniformization_base o) (analytic_uniformization_aux o) (analytic_uniformization_r_bound o) (n_side_bounded_frobenius_prime o) (normal_domain_automorphism_properties o) (entrywise_analytic_primary o) (defining_matrix_height_bound4 o) (branch_matrix_consequence o) (component_combined_bound o)
 theorem analytic_uniformization2 (o : AssemblyInputs) : PureShimura2.AnalyticUniformization :=
-  branch_theta_parallelogram_consequence o (branch_chart_bound_scale o) (branch_auxiliary_property o) (secondary_branch_condition o) (branch_elementary_fact o) (uniform_level_bound2 o) (branch_reduction_step o) (branch_top_consequence o) (branch_reduction_auxiliary o) (component_optimal_bound o) (branch_main_assembly o)
+  branch_uniformization_from_inputs o (branch_period_coordinate_topology o) (branch_auxiliary_property o) (secondary_branch_condition o) (branch_elementary_fact o) (uniform_level_bound2 o) (branch_reduction_step o) (branch_top_consequence o) (branch_reduction_auxiliary o) (component_optimal_bound o) (branch_main_assembly o)
 theorem transcendence_secondary_input (_o : AssemblyInputs) : Siegel2.existsUnitJacobianMinor :=
   Siegel2.AnalyticInputs2.polynomial_relations_of_derivations
 theorem transcendence_bound_from_tangent_kernel (o : AssemblyInputs) : Siegel2.TranscendenceBoundFromTangentKernel :=
@@ -446,8 +446,8 @@ theorem point_bounds_auxiliary (_o : AssemblyInputs) : PureShimura2.LinearGroup.
   PureShimura2.LinearGroup.CoordinateAgreement.transcendence_assembly
 theorem point_bounds_from_uniform (_o : AssemblyInputs) : PureShimura2.LinearGroup.GaloisTransportReduction :=
   PureShimura2.LinearGroup.CoordinateAgreement.main_descent_assembly
-theorem frame_constant_bound (o : AssemblyInputs) : PureShimura2.F.hTwoLeC :=
-  PureShimura2.TranscendenceData.algebraic_integer_galois_of_inputs2 (f_lie_input o) (lie_frame_property o) (f_lie_frame_consequence o) (f_lie_fact o)
+theorem level_three_stabilizer_fixes_lie_center (o : AssemblyInputs) : PureShimura2.F.hTwoLeC :=
+  PureShimura2.TranscendenceData.level_three_stabilizer_fixes_lie_center_of_inputs (f_lie_input o) (lie_frame_property o) (f_lie_frame_consequence o) (f_lie_fact o)
 theorem aux_generator_frobenius_norm (_o : AssemblyInputs) : PureShimura2.LinearGroup.FrobeniusNorm :=
   PureShimura2.LinearGroup.inverse_matching_holds
 theorem aux_generator_field (_o : AssemblyInputs) : PureShimura2.LinearGroup.K :=
@@ -467,22 +467,22 @@ theorem main_auxiliary_bound (o : AssemblyInputs) : PureShimura2.Characterizatio
 theorem uniform_statement_consequence (o : AssemblyInputs) : PureShimura2.LinearGroup.PointMorphisms :=
   PureShimura2.LinearGroup.UniformStatement.pre_finiteness_statement_holds (main_auxiliary_bound o) (aux_generator_frobenius_norm o)
 theorem finitely_generated_of_degree (o : AssemblyInputs) : PureShimura2.EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.PeakingApproximationHypothesis :=
-  PureShimura2.EntrywiseAnalyticAt.P.local_approx_holds (entrywise_analytic_primary_input o) (n_side_bounded_frobenius_prime o) (normal_domain_automorphism_properties o) (lie_primary_property o) (branch_chart_bound_scale o) (f_lie_input o)
+  PureShimura2.EntrywiseAnalyticAt.P.local_approx_holds (entrywise_analytic_primary_input o) (n_side_bounded_frobenius_prime o) (normal_domain_automorphism_properties o) (lie_primary_property o) (branch_period_coordinate_topology o) (f_lie_input o)
 theorem embedding_correspondence_criterion (o : AssemblyInputs) : PureShimura2.EntrywiseAnalyticAt.boundedFormsVanishAtCusps :=
   PureShimura2.EntrywiseAnalyticAt.Y.orbit_statement_holds (normal_domain_automorphism_properties o) (entrywise_analytic_primary_input o)
 theorem entrywise_y_assembly (o : AssemblyInputs) : PureShimura2.EntrywiseAnalyticAt.Y.FiniteCuspCover :=
   PureShimura2.EntrywiseAnalyticAt.Y.finite_cusp_cover_holds (preliminary_reduction o) (normal_domain_automorphism_properties o) (f_lie_input o) (f_lie_fact o) (prime_filtration_family_bound o) (entrywise_analytic_primary_input o) (entrywise_p_property o) (entrywise_analytic_bound o)
 theorem finitely_generated_of_degree_y (o : AssemblyInputs) : PureShimura2.EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.FiniteMonomialChartCover :=
   PureShimura2.EntrywiseAnalyticAt.Y.finitely_generated_of_cusp_cover (entrywise_y_assembly o)
-theorem entrywise_log_growth_bound (o : AssemblyInputs) : PureShimura2.EntrywiseAnalyticAt.stabilizes :=
+theorem entrywise_stabilizes (o : AssemblyInputs) : PureShimura2.EntrywiseAnalyticAt.stabilizes :=
   PureShimura2.EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.boundedMeasurable_holds (algebraic_locus_of_holomorphic o) (level_three_special_set_spec o) (dominates_nine_ack_iterates2 o) (entrywise_finitely_generated o)
 theorem finitely_generated_of_degree_analytic (o : AssemblyInputs) : PureShimura2.EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.homogeneousCoordinateModelExists :=
-  PureShimura2.EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.coordinate_model_of_stabilization (algebraic_locus_of_holomorphic o) (entrywise_finitely_generated o) (entrywise_log_growth_bound o)
+  PureShimura2.EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.coordinate_model_of_stabilization (algebraic_locus_of_holomorphic o) (entrywise_finitely_generated o) (entrywise_stabilizes o)
 theorem finitely_generated_of_degree_main (o : AssemblyInputs) : PureShimura2.EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.ThetaBaseWithDivisibleWeight :=
-  PureShimura2.EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.theta_base_of_structural_inputs (n_side_bounded_frobenius_prime o) (f_lie_input o) (lie_frame_property o) (branch_chart_bound_scale o) (defining_matrix_height_bound4 o) (branch_matrix_consequence o) (entrywise_p_property o) (finitely_generated_of_degree o) (entrywise_y_consequence o) (embedding_correspondence_criterion o) (eventual_frame_cover o) (finitely_generated_of_degree_y o) (finitely_generated_of_degree_analytic o)
+  PureShimura2.EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.theta_base_of_structural_inputs (n_side_bounded_frobenius_prime o) (f_lie_input o) (lie_frame_property o) (branch_period_coordinate_topology o) (defining_matrix_height_bound4 o) (branch_matrix_consequence o) (entrywise_p_property o) (finitely_generated_of_degree o) (entrywise_y_consequence o) (embedding_correspondence_criterion o) (eventual_frame_cover o) (finitely_generated_of_degree_y o) (finitely_generated_of_degree_analytic o)
 theorem finitely_generated_degree_consequence (o : AssemblyInputs) : PureShimura2.ThetaBaseExistence :=
   PureShimura2.EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.base_proof (finitely_generated_of_degree_main o)
-theorem trace_height_bound_holds (o : AssemblyInputs) : PureShimura2.LinearGroup.CorrespondencePreservesClosedSets :=
+theorem correspondence_preserves_closed_sets (o : AssemblyInputs) : PureShimura2.LinearGroup.CorrespondencePreservesClosedSets :=
   PureShimura2.LinearGroup.UniformStatement.trace_height_bound (f_auxiliary_input o) (main_auxiliary_bound o) (aux_generator_frobenius_norm o)
 theorem local_product_expansion_extra (_o : AssemblyInputs) : PureShimura2.HasLocalProductExpansion.TransferFromEqualityExpansion :=
   PureShimura2.HasLocalProductExpansion.stepIndex
@@ -497,15 +497,15 @@ theorem branch_basic_fact (_o : AssemblyInputs) : PureShimura2.FunctionalTransce
 theorem connected_prime_locus (o : AssemblyInputs) : PureShimura2.FunctionalTranscendence.ConnectedPrimeLocusLift :=
   PureShimura2.FunctionalTranscendence.connected_prime_locus_lift_holds (algebraic_locus_of_holomorphic o)
 theorem prime_filtration_family (o : AssemblyInputs) : PureShimura2.PrimeFiltrationFamily :=
-  component_base_fact o (branch_chart_bound_scale o) (defining_matrix_height_bound4 o) (optimal_analytic_uniformization o) (branch_basic_fact o) (connected_prime_locus o) (branch_reduction_step o) (component_optimal_bound o)
+  component_base_fact o (branch_period_coordinate_topology o) (defining_matrix_height_bound4 o) (optimal_analytic_uniformization o) (branch_basic_fact o) (connected_prime_locus o) (branch_reduction_step o) (component_optimal_bound o)
 theorem general_position_density (o : AssemblyInputs) : PureShimura2.F.GeneralPositionDensity :=
   PureShimura2.PrimeFiltrationFamily.generalPosition_of_inputs (f_lie_input o) (lie_frame_bound o) (f_lie_fact o) (local_product_expansion_exists o) (prime_filtration_consequence o)
 theorem aux_generator_uniform_statement (o : AssemblyInputs) : PureShimura2.LinearGroup.ValuativeCertificate :=
-  PureShimura2.LinearGroup.UniformStatement.widthFactor (lie_frame_property o) (f_lie_frame_consequence o) (frame_constant_bound o) (aux_generator_frobenius_norm o)
+  PureShimura2.LinearGroup.UniformStatement.widthFactor (lie_frame_property o) (f_lie_frame_consequence o) (level_three_stabilizer_fixes_lie_center o) (aux_generator_frobenius_norm o)
 theorem uniform_statement_main (o : AssemblyInputs) : PureShimura2.LinearGroup.growthStatement :=
-  PureShimura2.LinearGroup.UniformStatement.hPowerLower2 (finitely_generated_degree_consequence o) (main_auxiliary_bound o) (prime_filtration_family o) (prime_filtration_assembly2 o) (f_lie_frame_consequence o) (general_position_density o) (local_expansion_auxiliary_bound2 o) (aux_generator_frobenius_norm o) (trace_height_bound_holds o) (diagonal_absolute_value_estimates3 o) (aux_generator_uniform_statement o)
-theorem aux_generator_finitely_generated (o : AssemblyInputs) : PureShimura2.LinearGroup.MinimalLieDomainGaloisTransport :=
-  PureShimura2.LinearGroup.UniformStatement.height_bound_of_offdiag (finitely_generated_degree_consequence o) (prime_filtration_assembly2 o) (lie_frame_property o) (lie_frame_bound o) (f_lie_frame_consequence o) (f_lie_fact o) (prime_filtration_consequence o) (frame_constant_bound o) (aux_generator_field o) (aux_generator_frobenius_norm o) (trace_height_bound_holds o) (diagonal_absolute_value_estimates3 o) (uniform_statement_main o)
+  PureShimura2.LinearGroup.UniformStatement.hPowerLower2 (finitely_generated_degree_consequence o) (main_auxiliary_bound o) (prime_filtration_family o) (prime_filtration_assembly2 o) (f_lie_frame_consequence o) (general_position_density o) (local_expansion_auxiliary_bound2 o) (aux_generator_frobenius_norm o) (correspondence_preserves_closed_sets o) (diagonal_absolute_value_estimates3 o) (aux_generator_uniform_statement o)
+theorem minimal_lie_domain_galois_transport (o : AssemblyInputs) : PureShimura2.LinearGroup.MinimalLieDomainGaloisTransport :=
+  PureShimura2.LinearGroup.UniformStatement.height_bound_of_offdiag (finitely_generated_degree_consequence o) (prime_filtration_assembly2 o) (lie_frame_property o) (lie_frame_bound o) (f_lie_frame_consequence o) (f_lie_fact o) (prime_filtration_consequence o) (level_three_stabilizer_fixes_lie_center o) (aux_generator_field o) (aux_generator_frobenius_norm o) (correspondence_preserves_closed_sets o) (diagonal_absolute_value_estimates3 o) (uniform_statement_main o)
 theorem aux_generator_uniform_points (_o : AssemblyInputs) : PureShimura2.LinearGroup.InertiaFinitenessReduction :=
   PureShimura2.LinearGroup.CoordinateAgreement.galois_reduction_assembly
 theorem aux_generator_basic2 (_o : AssemblyInputs) : PureShimura2.LinearGroup.Transfer4 :=
@@ -516,20 +516,20 @@ theorem aux_generator_subfamily (_o : AssemblyInputs) : PureShimura2.LinearGroup
   PureShimura2.LinearGroup.isChartPlace.posDef_succ_smul_sub_of_form_le
 theorem chart_place_property (o : AssemblyInputs) : PureShimura2.LinearGroup.productCompat :=
   PureShimura2.LinearGroup.isChartPlace.integerLogHeight (n_side_bounded_frobenius_prime o) (f_lie_input o)
-theorem aux_generator_log_height (o : AssemblyInputs) : PureShimura2.LinearGroup.BoundedEntries :=
+theorem linear_group_bounded_entries (o : AssemblyInputs) : PureShimura2.LinearGroup.BoundedEntries :=
   PureShimura2.LinearGroup.SubmoduleModel.pm (chart_place_property o)
 theorem chart_place_consequence (o : AssemblyInputs) : PureShimura2.LinearGroup.ProductClosedSetsViaThetaProducts :=
   PureShimura2.LinearGroup.isChartPlace.product_theta_base_assembly (n_side_bounded_frobenius_prime o) (entrywise_analytic_primary_input o) (f_lie_input o) (finitely_generated_degree_consequence o) (main_auxiliary_bound o)
 theorem aux_generator_size_bound (o : AssemblyInputs) : PureShimura2.LinearGroup.hasSizeBound :=
-  PureShimura2.LinearGroup.SubmoduleModel.componentInterval (aux_generator_subfamily o) (aux_generator_log_height o) (chart_place_consequence o) (aux_generator_frobenius_norm o)
+  PureShimura2.LinearGroup.SubmoduleModel.componentInterval (aux_generator_subfamily o) (linear_group_bounded_entries o) (chart_place_consequence o) (aux_generator_frobenius_norm o)
 theorem aux_generator_condition (_o : AssemblyInputs) : PureShimura2.LinearGroup.MatrixTransportAxioms :=
   PureShimura2.LinearGroup.pair_matching_compatibility
 theorem aux_generator_reduction_holds (_o : AssemblyInputs) : PureShimura2.LinearGroup.LinearLeafMapIntoTarget :=
   PureShimura2.LinearGroup.DomainOrbitGeometry.reduction_holds
-theorem paired_coordinates_cut_out_by_torsion2 (_o : AssemblyInputs) : PureShimura2.LinearGroup.ProductCompatibility3 :=
+theorem product_compatibility3 (_o : AssemblyInputs) : PureShimura2.LinearGroup.ProductCompatibility3 :=
   PureShimura2.LinearGroup.isChartPlace.productCompatibility_holds
 theorem aux_generator_contraction (o : AssemblyInputs) : PureShimura2.LinearGroup.PairedLeafTransport :=
-  PureShimura2.LinearGroup.SubmoduleModel.evalGraphClosure (aux_generator_frobenius_norm o) (aux_generator_finitely_generated o) (aux_generator_reduction_holds o) (paired_coordinates_cut_out_by_torsion2 o)
+  PureShimura2.LinearGroup.SubmoduleModel.evalGraphClosure (aux_generator_frobenius_norm o) (minimal_lie_domain_galois_transport o) (aux_generator_reduction_holds o) (product_compatibility3 o)
 theorem submodule_system_property (_o : AssemblyInputs) : PureShimura2.LinearGroup.IsogenyImageLevelCompatibility :=
   PureShimura2.LinearGroup.SubmoduleModel.mul_eq_smul_one_of_reverse
 theorem projective_height_laws2 (o : AssemblyInputs) : PureShimura2.LinearGroup.ProjectiveHeightLaws :=
@@ -540,20 +540,20 @@ theorem special_point_fixing_automorphism2 (o : AssemblyInputs) : PureShimura2.L
   PureShimura2.LinearGroup.SpecialPointFixing.shiftOverlap (aux_generator_basic o)
 theorem aux_generator_count_bound (o : AssemblyInputs) : PureShimura2.LinearGroup.ChartVariationExists :=
   PureShimura2.LinearGroup.CoordinateAgreement.reduction_main2 (aux_generator_frobenius_norm o) (aux_generator_basic2 o) (projective_height_laws2 o) (special_point_fixing_automorphism2 o)
-theorem abelian_finiteness_main (o : AssemblyInputs) : PureShimura2.LinearGroup.WronskianNonvanishing :=
+theorem wronskian_nonvanishing (o : AssemblyInputs) : PureShimura2.LinearGroup.WronskianNonvanishing :=
   PureShimura2.LinearGroup.Ab.finiteness_main (lie_primary_property o) (lie_secondary_property o) (lie_frame_property o)
-theorem aux_generator_disjoint_center (o : AssemblyInputs) : PureShimura2.LinearGroup.WronskianGaloisEquivariance :=
+theorem wronskian_galois_equivariance (o : AssemblyInputs) : PureShimura2.LinearGroup.WronskianGaloisEquivariance :=
   PureShimura2.LinearGroup.FunctionalRelations.disjoint_center (n_side_bounded_frobenius_prime o) (lie_frame_property o) (entrywise_p_property o) (f_entrywise_consequence o) (defining_matrix_height_bound4 o) (branch_matrix_consequence o) (aux_generator_frobenius_norm o)
 theorem aux_generator_special_linear2 (o : AssemblyInputs) : PureShimura2.LinearGroup.SL :=
-  PureShimura2.LinearGroup.Ab.certificateBoxes (lie_primary_property o) (lie_secondary_property o) (entrywise_analytic_primary_input o) (branch_chart_bound_scale o) (defining_matrix_height_bound4 o) (submodule_system_property o)
+  PureShimura2.LinearGroup.Ab.certificateBoxes (lie_primary_property o) (lie_secondary_property o) (entrywise_analytic_primary_input o) (branch_period_coordinate_topology o) (defining_matrix_height_bound4 o) (submodule_system_property o)
 theorem abelian_auxiliary_assembly (o : AssemblyInputs) : PureShimura2.LinearGroup.GaloisEquivarianceOfCharpoly :=
-  PureShimura2.LinearGroup.Ab.jacobian_det_ne_zero_of_relations (entrywise_analytic_primary_input o) (branch_chart_bound_scale o) (f_lie_input o) (aux_generator_frobenius_norm o) (abelian_finiteness_main o) (aux_generator_disjoint_center o) (aux_generator_special_linear2 o)
+  PureShimura2.LinearGroup.Ab.jacobian_det_ne_zero_of_relations (entrywise_analytic_primary_input o) (branch_period_coordinate_topology o) (f_lie_input o) (aux_generator_frobenius_norm o) (wronskian_nonvanishing o) (wronskian_galois_equivariance o) (aux_generator_special_linear2 o)
 theorem aux_generator_uniform_bound (o : AssemblyInputs) : PureShimura2.LinearGroup.GeneralFrobAndReductionSpec :=
   PureShimura2.LinearGroup.CoordinateAgreement.reduction_chain_assembly (aux_generator_frobenius_norm o) (aux_generator_basic2 o) (aux_generator_size_bound o) (projective_height_laws2 o) (special_point_fixing_automorphism2 o) (abelian_auxiliary_assembly o)
 theorem aux_reduction_assembly (o : AssemblyInputs) : PureShimura2.F.InertiaFiniteness :=
   aux_generator_uniform_points o (aux_generator_frobenius_norm o) (aux_generator_field o) (aux_generator_basic2 o) (bounded_symplectic_diagonalization4 o) (aux_generator_size_bound o) (aux_generator_count_bound o) (aux_generator_uniform_bound o)
 theorem uniform_point_bounds (o : AssemblyInputs) : PureShimura2.GaloisTransportOfLieDomains :=
-  point_bounds_from_uniform o (lie_frame_property o) (lie_frame_bound o) (f_lie_frame_consequence o) (f_lie_consequence o) (lie_frame_derived o) (frame_constant_bound o) (aux_generator_frobenius_norm o) (aux_generator_field o) (uniform_statement_consequence o) (aux_generator_finitely_generated o) (aux_reduction_assembly o)
+  point_bounds_from_uniform o (lie_frame_property o) (lie_frame_bound o) (f_lie_frame_consequence o) (f_lie_consequence o) (lie_frame_derived o) (level_three_stabilizer_fixes_lie_center o) (aux_generator_frobenius_norm o) (aux_generator_field o) (uniform_statement_consequence o) (minimal_lie_domain_galois_transport o) (aux_reduction_assembly o)
 theorem level_three_special_set (o : AssemblyInputs) : PureShimura2.LevelThreeSpecialSetSpec :=
   point_bounds_auxiliary o (domain_automorphism_consequence o) (domain_extra_fact o) (f_lie_input o) (f_lie_consequence o) (f_lie_fact o) (lie_frame_derived o) (prime_filtration_exists o) (prime_filtration_consequence2 o) (local_expansion_auxiliary_bound2 o) (preliminary_reduction o) (prime_filtration_assembly2 o) (uniform_point_bounds o)
 theorem placement_structure_derived (o : AssemblyInputs) : PureShimura2.G.SpecialClosureCountableCover :=
@@ -571,7 +571,7 @@ theorem placement_from_base_input (o : AssemblyInputs) : PureShimura2.G.zariskiL
 theorem invariant_placement_size (o : AssemblyInputs) : PureShimura2.G.HasInvariantPlacementSize :=
   PureShimura2.G.hgZero2 (n_side_bounded_frobenius_prime o) (normal_domain_automorphism_properties o) (entrywise_analytic_primary o) (defining_matrix_height_bound4 o) (branch_matrix_consequence o)
 theorem placement_size_consequence (o : AssemblyInputs) : PureShimura2.G.AnalyticCurveStatement :=
-  PureShimura2.FunctionalTranscendence.filteredWindow (adjoint_pairs o) (f_basic_fact o) (adjoint_pairs_consequence o) (analytic_uniformization_auxiliary o) (paired_row_product o) (analytic_uniformization_r_property o) (component_aux_fact o) (optimal_analytic_uniformization o) (branch_chart_bound_scale o) (component_optimal_bound o)
+  PureShimura2.FunctionalTranscendence.filteredWindow (adjoint_pairs o) (f_basic_fact o) (adjoint_pairs_consequence o) (analytic_uniformization_auxiliary o) (exists_lift_to_zariski_closure o) (analytic_uniformization_r_property o) (component_aux_fact o) (optimal_analytic_uniformization o) (branch_period_coordinate_topology o) (component_optimal_bound o)
 theorem analytic_charts (o : AssemblyInputs) : PureShimura2.G.AnalyticProjectionSections :=
   PureShimura2.AdjointCharts.analytic_charts_of_domain_properties (lie_frame_property o) (n_side_bounded_frobenius_prime o) (normal_domain_automorphism_properties o) (n_side_consequence o)
 theorem arc_bound_from_adjoint_charts (o : AssemblyInputs) : PureShimura2.G.TranscendenceDegreeComparison :=
@@ -579,7 +579,7 @@ theorem arc_bound_from_adjoint_charts (o : AssemblyInputs) : PureShimura2.G.Tran
 theorem bounded_seminorm_kernel_generators (o : AssemblyInputs) : PureShimura2.G.BoundedSeminormKernelGenerators :=
   PureShimura2.G.GraphRelations.rel (n_side_bounded_frobenius_prime o) (entrywise_analytic_primary_input o) (f_lie_input o) (finitely_generated_degree_consequence o) (prime_filtration_assembly2 o)
 theorem placement_from_comparison (o : AssemblyInputs) : PureShimura2.G.FinitenessStatement2 :=
-  placement_comparison_derived o (placement_from_base_input o) (branch_chart_bound_scale o) (invariant_placement_size o) (placement_size_consequence o) (analytic_charts o) (arc_bound_from_adjoint_charts o) (bounded_seminorm_kernel_generators o) (placement_structure_derived o) (analytic_uniformization2 o) (prime_filtration_assembly2 o) (f_lie_input o) (f_lie_fact o)
+  placement_comparison_derived o (placement_from_base_input o) (branch_period_coordinate_topology o) (invariant_placement_size o) (placement_size_consequence o) (analytic_charts o) (arc_bound_from_adjoint_charts o) (bounded_seminorm_kernel_generators o) (placement_structure_derived o) (analytic_uniformization2 o) (prime_filtration_assembly2 o) (f_lie_input o) (f_lie_fact o)
 theorem aux_generator_extra (_o : AssemblyInputs) : PureShimura2.LinearGroup.DominatingRationalVectorExists :=
   PureShimura2.LinearGroup.DomainOrbitGeometry.exists_point5
 theorem aux_generator_property (_o : AssemblyInputs) : PureShimura2.LinearGroup.HeightSizeComparisons :=
@@ -587,9 +587,9 @@ theorem aux_generator_property (_o : AssemblyInputs) : PureShimura2.LinearGroup.
 theorem integral_scaling_height_bound3 (_o : AssemblyInputs) : PureShimura2.LinearGroup.IntegralScalingHeightBound :=
   PureShimura2.LinearGroup.hCombined3
 theorem point_bounds_from_uniform2 (o : AssemblyInputs) : PureShimura2.LinearGroup.SelfCorrespondencePreservesLeafSpace :=
-  PureShimura2.LinearGroup.CoordinateAgreement.self_correspondence_preserves_leaves (integral_scaling_height_bound3 o) (lie_frame_property o) (aux_generator_frobenius_norm o) (aux_generator_field o) (uniform_statement_consequence o) (aux_generator_finitely_generated o)
+  PureShimura2.LinearGroup.CoordinateAgreement.self_correspondence_preserves_leaves (integral_scaling_height_bound3 o) (lie_frame_property o) (aux_generator_frobenius_norm o) (aux_generator_field o) (uniform_statement_consequence o) (minimal_lie_domain_galois_transport o)
 theorem point_bounds_from_factorization (o : AssemblyInputs) : PureShimura2.LinearGroup.hMulLe17 :=
-  PureShimura2.LinearGroup.CoordinateAgreement.special_closure_of_analytic_curve (frame_constant_bound o) (aux_generator_frobenius_norm o) (aux_generator_field o) (aux_generator_basic2 o) (uniform_statement_consequence o) (aux_generator_finitely_generated o) (aux_generator_size_bound o) (aux_generator_count_bound o) (point_bounds_from_uniform2 o)
+  PureShimura2.LinearGroup.CoordinateAgreement.special_closure_of_analytic_curve (level_three_stabilizer_fixes_lie_center o) (aux_generator_frobenius_norm o) (aux_generator_field o) (aux_generator_basic2 o) (uniform_statement_consequence o) (minimal_lie_domain_galois_transport o) (aux_generator_size_bound o) (aux_generator_count_bound o) (point_bounds_from_uniform2 o)
 theorem aux_generator_fact (_o : AssemblyInputs) : PureShimura2.LinearGroup.BlockStatementFamily :=
   PureShimura2.LinearGroup.HeightBoundedSubspaces.scaleChain
 theorem transcendence_primary_input (_o : AssemblyInputs) : Siegel2.WeightedSlTwoNormEstimate :=
@@ -631,27 +631,27 @@ theorem mixed_shimura_reduction (_o : AssemblyInputs) : PureShimura2.HasLocalPro
 theorem successor_step (o : AssemblyInputs) : Siegel2.F.ApproximateQuadraticFormPrinciple :=
   Siegel2.F.special_defect_principle (theta_height_parallelogram_bounds2 o)
 theorem local_expansion_frame_consequence (o : AssemblyInputs) : PureShimura2.HasLocalProductExpansion.HoldsForArithmeticSubgroups :=
-  (mixed_shimura_reduction o (theta_height_parallelogram_bounds2 o) (successor_step o) (successor_step_consequence o) (adjoint_pairs_consequence o) (f_adjoint_consequence o) (f_lie_input o) (lie_frame_property o) (f_lie_fact o) (prime_filtration_assembly2 o) (main_auxiliary_bound o) (component_bounds_transfer2 o) (local_expansion_auxiliary_bound2 o) (local_expansion_main_bound o) (local_expansion_refinement o) (local_expansion_assembly o)).1 (finitely_generated_degree_consequence o)
+  (mixed_shimura_reduction o (theta_height_parallelogram_bounds2 o) (successor_step o) (quotient_by_group_transfer o) (adjoint_pairs_consequence o) (f_adjoint_consequence o) (f_lie_input o) (lie_frame_property o) (f_lie_fact o) (prime_filtration_assembly2 o) (main_auxiliary_bound o) (component_bounds_transfer2 o) (local_expansion_auxiliary_bound2 o) (local_expansion_main_bound o) (local_expansion_refinement o) (local_expansion_assembly o)).1 (finitely_generated_degree_consequence o)
 theorem top_paired_row_bound (o : AssemblyInputs) : PureShimura2.Top.RelativeScaledBasisBound :=
   PureShimura2.Top.CoordinateFieldGrowth.eval2 (f_base_frame_consequence o) (domain_automorphism_consequence o) (imported_paired_row_product o)
 theorem submodule_system_consequence (o : AssemblyInputs) : PureShimura2.LinearGroup.positiveRepresentationTraceBounds :=
-  PureShimura2.LinearGroup.SubmoduleModel.leftLeaf (domain_automorphism_consequence o) (domain_extra_fact o) (lie_frame_bound o) (f_lie_consequence o) (lie_frame_derived o) (aux_reduction_assembly o) (local_expansion_auxiliary_bound2 o) (finitely_generated_degree_consequence o) (main_auxiliary_bound o) (prime_filtration_assembly2 o) (chart_place_consequence o) (paired_coordinates_cut_out_by_torsion2 o)
+  PureShimura2.LinearGroup.SubmoduleModel.leftLeaf (domain_automorphism_consequence o) (domain_extra_fact o) (lie_frame_bound o) (f_lie_consequence o) (lie_frame_derived o) (aux_reduction_assembly o) (local_expansion_auxiliary_bound2 o) (finitely_generated_degree_consequence o) (main_auxiliary_bound o) (prime_filtration_assembly2 o) (chart_place_consequence o) (product_compatibility3 o)
 theorem top_contraction_bound (o : AssemblyInputs) : PureShimura2.Top.HeightTransfer4 :=
-  PureShimura2.Top.FieldGrowthTransfer.degree4 (top_paired_row_bound o) (lie_frame_derived o) (aux_generator_subfamily o) (chart_place_property o) (paired_coordinates_cut_out_by_torsion2 o) (bounded_symplectic_diagonalization4 o) (submodule_system_consequence o)
+  PureShimura2.Top.FieldGrowthTransfer.degree4 (top_paired_row_bound o) (lie_frame_derived o) (aux_generator_subfamily o) (chart_place_property o) (product_compatibility3 o) (bounded_symplectic_diagonalization4 o) (submodule_system_consequence o)
 theorem top_shared_consequence (o : AssemblyInputs) : PureShimura2.Top.kernelBoundTransfer :=
   PureShimura2.Top.ProductDatumLevels.main_theorem6 (preliminary_reduction o) (finiteness_reduction o) (f_lie_input o) (lie_frame_property o) (f_lie_fact o)
 theorem translation_invariant_size_aux (_o : AssemblyInputs) : PureShimura2.hasTranslationInvariantSize.FixingEndomorphismProperties :=
   PureShimura2.hasTranslationInvariantSize.fixing_endomorphism_properties_hold
 theorem translation_size_consequence (o : AssemblyInputs) : PureShimura2.ZilberPinkStatement2.maximalAtypicalReduction :=
-  PureShimura2.ZilberPinkStatement2.maximal_atypical_reduction_holds (domain_automorphism_properties2 o) (domain_automorphism_consequence o) (level_three_special_set_consequence o) (theta_height_parallelogram_bounds2 o) (f_auxiliary_input o) (successor_step_consequence o) (f_basic_fact o) (adjoint_pairs_consequence o) (domain_extra_fact o) (f_adjoint_consequence o) (dyadic_theta_dependence3 o) (unramified_discriminant o) (dyadic_theta_dependence_property o) (imported_paired_row_product o) (uniform_height_or_subspace_relation o) (transcendence_automorphism_bound o) (f_lie_input o) (lie_frame_property o) (lie_frame_bound o) (f_lie_frame_consequence o) (f_lie_consequence o) (f_lie_fact o) (lie_frame_derived o) (prime_filtration_consequence o) (prime_filtration_consequence2 o) (preliminary_reduction o) (finiteness_reduction o) (prime_filtration_assembly2 o) (negative_step_bound o) (level_three_special_set o) (main_auxiliary_bound o) (placement_structure_derived o) (placement_from_comparison o) (aux_generator_frobenius_norm o) (aux_generator_extra o) (aux_generator_property o) (point_bounds_from_factorization o) (aux_generator_reduction_consequence o) (paired_row_bound o) (point_bounds_lie_consequence o) (aux_generator_relation_axioms o) (component_bounds_transfer2 o) (local_expansion_auxiliary_bound2 o) (local_expansion_main_bound o) (local_expansion_refinement o) (local_expansion_assembly o) (local_expansion_frame_consequence o) (top_contraction_bound o) (top_shared_consequence o) (translation_invariant_size_aux o)
+  PureShimura2.ZilberPinkStatement2.maximal_atypical_reduction_holds (domain_automorphism_properties2 o) (domain_automorphism_consequence o) (bounded_degree_specialization o) (theta_height_parallelogram_bounds2 o) (f_auxiliary_input o) (quotient_by_group_transfer o) (f_basic_fact o) (adjoint_pairs_consequence o) (domain_extra_fact o) (f_adjoint_consequence o) (dyadic_theta_dependence3 o) (unramified_discriminant o) (dyadic_theta_dependence_property o) (imported_paired_row_product o) (uniform_height_or_subspace_relation o) (transcendence_automorphism_bound o) (f_lie_input o) (lie_frame_property o) (lie_frame_bound o) (f_lie_frame_consequence o) (f_lie_consequence o) (f_lie_fact o) (lie_frame_derived o) (prime_filtration_consequence o) (prime_filtration_consequence2 o) (preliminary_reduction o) (finiteness_reduction o) (prime_filtration_assembly2 o) (negative_step_bound o) (level_three_special_set o) (main_auxiliary_bound o) (placement_structure_derived o) (placement_from_comparison o) (aux_generator_frobenius_norm o) (aux_generator_extra o) (aux_generator_property o) (point_bounds_from_factorization o) (aux_generator_reduction_consequence o) (paired_row_bound o) (point_bounds_lie_consequence o) (aux_generator_relation_axioms o) (component_bounds_transfer2 o) (local_expansion_auxiliary_bound2 o) (local_expansion_main_bound o) (local_expansion_refinement o) (local_expansion_assembly o) (local_expansion_frame_consequence o) (top_contraction_bound o) (top_shared_consequence o) (translation_invariant_size_aux o)
 theorem core_hypothesis (o : AssemblyInputs) : AnalyticNumberTheoryInputs.UniformDedekindZetaZeroFreeRegion :=
   o.primeCount
 theorem bounded_frobenius_prime2 (o : AssemblyInputs) : AnalyticNumberTheoryInputs.BoundedFrobeniusPrime :=
   o.frobPrime
-theorem frobenius_prime_pair_holds (o : AssemblyInputs) : AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds :=
+theorem zeta_and_frobenius_bounds (o : AssemblyInputs) : AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds :=
   ⟨(core_hypothesis o), (bounded_frobenius_prime2 o)⟩
 theorem bounded_frobenius_prime_of_zilber_pink (o : AssemblyInputs) : PureShimura2.E.BoundedFrobeniusPrime :=
-  ZilberPinkReduction.bounded_frobenius_prime (frobenius_prime_pair_holds o)
+  ZilberPinkReduction.bounded_frobenius_prime (zeta_and_frobenius_bounds o)
 theorem auxiliary_base_fact (_o : AssemblyInputs) : PureShimura2.PadicFrobeniusLift.CoordinateDenominatorBound :=
   PureShimura2.PadicFrobeniusLift.sum_product_of_injective_placement
 theorem top_base_fact (_o : AssemblyInputs) : PureShimura2.Top.affineSubspaceLiftFromInputs :=
@@ -682,24 +682,24 @@ theorem lattice_model_property (_o : AssemblyInputs) : PureShimura2.LatticeModel
   PureShimura2.LatticeModel.level_subgroup_etale_reduction_holds
 theorem lattice_model_aux2 (_o : AssemblyInputs) : PureShimura2.LatticeModel.boundedFiberWitnesses :=
   PureShimura2.LatticeModel.bounded_fiber_witnesses_holds
-theorem lattice_point_bounds_from_field_inputs (_o : AssemblyInputs) : PureShimura2.LatticeModel.UniqueFrobeniusLift :=
+theorem unique_frobenius_lift (_o : AssemblyInputs) : PureShimura2.LatticeModel.UniqueFrobeniusLift :=
   PureShimura2.IsPrimrecBoundedIndex.hasActiveRole
 theorem lattice_model_aux_bound (_o : AssemblyInputs) : PureShimura2.LatticeModel.TransportNaturalUnderChartMaps :=
   PureShimura2.IsPrimrecBoundedIndex.exists_aux_bound_of_ack_estimates
 theorem lattice_model_basic2 (_o : AssemblyInputs) : PureShimura2.LatticeModel.HasInvariantPlacementSize :=
   PureShimura2.IsPrimrecBoundedIndex.hgZero2
 theorem lattice_model_auxiliary (o : AssemblyInputs) : PureShimura2.LatticeModel.frobeniusLiftsExist :=
-  PureShimura2.LatticeModel.Witness.frobeniusLift_package_of_inputs (lattice_point_bounds_from_field_inputs o) (lattice_model_aux_bound o) (lattice_model_basic2 o)
+  PureShimura2.LatticeModel.Witness.frobeniusLift_package_of_inputs (unique_frobenius_lift o) (lattice_model_aux_bound o) (lattice_model_basic2 o)
 theorem lattice_parameter_fiber (_o : AssemblyInputs) : PureShimura2.LatticeModel.factorization3 :=
   PureShimura2.IsPrimrecBoundedIndex.parameterFiber
-theorem translation_invariant_size_bound (o : AssemblyInputs) : PureShimura2.hasTranslationInvariantSize.FrobeniusWeightCompatibility :=
-  PureShimura2.hasTranslationInvariantSize.hTransfer5 (lattice_model_property o) (lattice_model_aux2 o) (f_lie_input o) (frame_constant_bound o) (aux_generator_frobenius_norm o) (translation_invariant_size_aux o) (lattice_model_auxiliary o) (lattice_point_bounds_from_field_inputs o) (lattice_model_aux_bound o) (lattice_parameter_fiber o) (lattice_model_basic2 o)
+theorem frobenius_weight_compatibility (o : AssemblyInputs) : PureShimura2.hasTranslationInvariantSize.FrobeniusWeightCompatibility :=
+  PureShimura2.hasTranslationInvariantSize.hTransfer5 (lattice_model_property o) (lattice_model_aux2 o) (f_lie_input o) (level_three_stabilizer_fixes_lie_center o) (aux_generator_frobenius_norm o) (translation_invariant_size_aux o) (lattice_model_auxiliary o) (unique_frobenius_lift o) (lattice_model_aux_bound o) (lattice_parameter_fiber o) (lattice_model_basic2 o)
 theorem weight_structure_input (_o : AssemblyInputs) : PureShimura2.isBoundedMeasurable2.MainStatement5 :=
   PureShimura2.isBoundedMeasurable2.main_theorem_holds
 theorem factorization_data_consequence (o : AssemblyInputs) : PureShimura2.isBoundedMeasurable2.LevelThreeActsFreely :=
-  PureShimura2.Lattice3.IsRelated2.of_algebraic_integer_galois (frame_constant_bound o)
+  PureShimura2.Lattice3.IsRelated2.of_algebraic_integer_galois (level_three_stabilizer_fixes_lie_center o)
 theorem point_count_hypotheses2 (o : AssemblyInputs) : PureShimura2.FrobeniusNorm.G.PointCountHypotheses :=
-  PureShimura2.Lattice3.IsRelated2.hyperUltrafilter (lie_primary_property o) (lie_secondary_property o) (entrywise_analytic_primary_input o) (branch_chart_bound_scale o) (defining_matrix_height_bound4 o) (lie_frame_property o) (f_lie_fact o) (lie_frame_derived o) (aux_reduction_assembly o) (factorization_data_consequence o) (domain_automorphism_consequence o) (branch_matrix_consequence o) (abelian_finiteness_main o) (aux_generator_disjoint_center o) (entrywise_p_property o) (f_entrywise_consequence o) (component_bounds_transfer2 o) (local_expansion_main_bound o) (aux_generator_size_bound o) (projective_height_laws2 o)
+  PureShimura2.Lattice3.IsRelated2.hyperUltrafilter (lie_primary_property o) (lie_secondary_property o) (entrywise_analytic_primary_input o) (branch_period_coordinate_topology o) (defining_matrix_height_bound4 o) (lie_frame_property o) (f_lie_fact o) (lie_frame_derived o) (aux_reduction_assembly o) (factorization_data_consequence o) (domain_automorphism_consequence o) (branch_matrix_consequence o) (wronskian_nonvanishing o) (wronskian_galois_equivariance o) (entrywise_p_property o) (f_entrywise_consequence o) (component_bounds_transfer2 o) (local_expansion_main_bound o) (aux_generator_size_bound o) (projective_height_laws2 o)
 theorem frobenius_norm_group_consequence (o : AssemblyInputs) : PureShimura2.FrobeniusNorm.modelInputsFromAnalyticInputs :=
   PureShimura2.FrobeniusNorm.G.mainTheorem_of_pointCount (point_count_hypotheses2 o)
 theorem frobenius_norm_base_input (_o : AssemblyInputs) : PureShimura2.FrobeniusNorm.ExistsFieldConstruction :=
@@ -707,7 +707,7 @@ theorem frobenius_norm_base_input (_o : AssemblyInputs) : PureShimura2.Frobenius
 theorem frobenius_norm_g_property (_o : AssemblyInputs) : PureShimura2.FrobeniusNorm.analyticDivisionProperty :=
   PureShimura2.FrobeniusNorm.G.exists_complex_compatible_form
 theorem frobenius_norm_g_bound (o : AssemblyInputs) : PureShimura2.FrobeniusNorm.ComponentBoundsAssembly :=
-  PureShimura2.FrobeniusNorm.G.component_bounds_assembly (lie_primary_property o) (lie_secondary_property o) (branch_chart_bound_scale o) (defining_matrix_height_bound4 o)
+  PureShimura2.FrobeniusNorm.G.component_bounds_assembly (lie_primary_property o) (lie_secondary_property o) (branch_period_coordinate_topology o) (defining_matrix_height_bound4 o)
 theorem matrix_structure_derived (o : AssemblyInputs) : PureShimura2.MatrixGroup.ExistsJointDomainModels :=
   (frobenius_norm_group_consequence o (frobenius_norm_base_input o) (frobenius_norm_g_property o) (frobenius_norm_g_bound o)).1
 theorem reduction_denominator_bound2 (_o : AssemblyInputs) : PureShimura2.MatrixGroup.ReductionDenominatorBound :=
@@ -763,7 +763,7 @@ theorem weight_filtration_auxiliary (_o : AssemblyInputs) : PureShimura2.isBound
 theorem height_preliminary_consequence (o : AssemblyInputs) : PureShimura2.H.FiniteSiegelCellCover :=
   PureShimura2.EntrywiseAnalyticAt.G.bound_of_adapted_basis_and_cusp (preliminary_reduction o) (entrywise_n_property o)
 theorem height_z_consequence (o : AssemblyInputs) : PureShimura2.H.PowerGrowthBound :=
-  PureShimura2.Z.everyAtom.dependsOn (entrywise_analytic_primary_input o) (branch_chart_bound_scale o) (entrywise_y_consequence o) (height_preliminary_consequence o)
+  PureShimura2.Z.everyAtom.dependsOn (entrywise_analytic_primary_input o) (branch_period_coordinate_topology o) (entrywise_y_consequence o) (height_preliminary_consequence o)
 theorem z_log_bound (_o : AssemblyInputs) : PureShimura2.Z.stabilizes :=
   PureShimura2.Z.logT.boundedMeasurable_holds
 theorem pair_model_log_bound (o : AssemblyInputs) : PureShimura2.isBoundedMeasurable2.stabilizes :=
@@ -790,7 +790,7 @@ theorem torsion_weight_consequence (o : AssemblyInputs) : PureShimura2.Lattice3.
   PureShimura2.Lattice3.IsRelated2.exists_bounded_algebraic_lift (pair_model_fact o)
 theorem prime_to_p_torsion_generation6 (_o : AssemblyInputs) : PureShimura2.ModPFrobenius.PrimeToPTorsionGeneration :=
   PureShimura2.ModPFrobenius.residue_kernel_eq_ideal
-theorem torsion_generation_injective (o : AssemblyInputs) : PureShimura2.ModPFrobenius.GoodPointStatement :=
+theorem mod_p_good_point_statement (o : AssemblyInputs) : PureShimura2.ModPFrobenius.GoodPointStatement :=
   PureShimura2.ModPFrobenius.P.inj (prime_to_p_torsion_generation6 o)
 theorem lattice_aux_fact (_o : AssemblyInputs) : PureShimura2.Lattice3.EtaleChartUpwardClosed :=
   PureShimura2.Lattice3.SpanProof.property_transfers_to_overgroup
@@ -807,7 +807,7 @@ theorem lattice_p_auxiliary (_o : AssemblyInputs) : PureShimura2.Lattice3.integr
 theorem lattice_p_statement (_o : AssemblyInputs) : PureShimura2.Lattice3.expansion_coeff_algebraic_and_equivariant :=
   PureShimura2.Lattice3.P.jet_algebraic_and_equivariant_holds
 theorem hw_le_theta_parallelogram_bounds (o : AssemblyInputs) : PureShimura2.hwLe.hNPos4 :=
-  PureShimura2.hwLe.quintic_arith_bound (valuation_secondary_input o) (prime_to_p_torsion_generation6 o) (torsion_generation_injective o) (torsion_galois_equiv_theta_ratios o) (lattice_p_auxiliary o) (lattice_p_statement o)
+  PureShimura2.hwLe.quintic_arith_bound (valuation_secondary_input o) (prime_to_p_torsion_generation6 o) (mod_p_good_point_statement o) (torsion_galois_equiv_theta_ratios o) (lattice_p_auxiliary o) (lattice_p_statement o)
 theorem theta_height_base_input (_o : AssemblyInputs) : PureShimura2.hwLe.CanonicalHeightsToModelHecke :=
   PureShimura2.hwLe.hbIntegrable
 theorem theta_height_auxiliary_input (_o : AssemblyInputs) : PureShimura2.hwLe.HeckeCosetBoundAssembly :=
@@ -829,13 +829,13 @@ theorem hw_le_consequence (o : AssemblyInputs) : PureShimura2.SquareMatrix3.Exis
 theorem torsion_comparison_input (_o : AssemblyInputs) : PureShimura2.Lattice3.UnramifiedAndSplitPrimeBound :=
   PureShimura2.Lattice3.X.unramified_split_prime_bound_holds
 theorem torsion_comparison_derived (o : AssemblyInputs) : PureShimura2.Lattice3.SpecialPointGaloisTriviality :=
-  PureShimura2.Lattice3.GoodParams.galois_level_statement_of_inputs (domain_automorphism_consequence o) (lie_frame_derived o) (aux_reduction_assembly o) (frame_constant_bound o)
+  PureShimura2.Lattice3.GoodParams.galois_level_statement_of_inputs (domain_automorphism_consequence o) (lie_frame_derived o) (aux_reduction_assembly o) (level_three_stabilizer_fixes_lie_center o)
 theorem theta_adapted_valuation_estimates (o : AssemblyInputs) : PureShimura2.hwLe.AdaptedValuationEstimates :=
   theta_valuation_input o (aux_generator_frobenius_norm o) (aux_contraction_assembly o) (lie_family_structure_derived o) (hw_le_consequence o) (torsion_comparison_input o) (torsion_comparison_derived o) (lattice_base_fact2 o)
 theorem scale_factor_abelian_lie (o : AssemblyInputs) : PureShimura2.scaleFactor5.LocalChartsExist :=
-  PureShimura2.scaleFactor5.Ab.local_charts_exist_of_realization (lie_primary_property o) (lie_secondary_property o) (branch_chart_bound_scale o)
+  PureShimura2.scaleFactor5.Ab.local_charts_exist_of_realization (lie_primary_property o) (lie_secondary_property o) (branch_period_coordinate_topology o)
 theorem scale_factor_bound2 (o : AssemblyInputs) : PureShimura2.scaleFactor5.ChartThetaCompatibility :=
-  (PureShimura2.scaleFactor5.charts_and_compatibility_of_hypotheses (domain_automorphism_properties2 o) (domain_automorphism_consequence o) (f_auxiliary_fact o) (adjoint_pairs o) (transcendence_primary_input o) (base_supporting_fact o) (transcendence_reduction_input o) (lie_primary_property o) (lie_secondary_property o) (n_side_bounded_frobenius_prime o) (normal_domain_automorphism_properties o) (n_side_consequence o) (f_lie_input o) (lie_frame_property o) (f_lie_frame_consequence o) (lie_frame_derived o) (frame_constant_bound o) (prime_filtration_consequence o) (entrywise_analytic_primary_input o) (entrywise_p_property o) (entrywise_analytic_primary o) (finitely_generated_of_degree_main o) (branch_chart_bound_scale o) (defining_matrix_height_bound4 o) (component_bounds_transfer2 o) (local_expansion_main_bound o) (local_product_expansion_estimate2 o) (preliminary_reduction o) (finitely_generated_degree_consequence o) (prime_filtration_family o) (prime_filtration_assembly2 o)).2
+  (PureShimura2.scaleFactor5.charts_and_compatibility_of_hypotheses (domain_automorphism_properties2 o) (domain_automorphism_consequence o) (f_auxiliary_fact o) (adjoint_pairs o) (transcendence_primary_input o) (base_supporting_fact o) (transcendence_reduction_input o) (lie_primary_property o) (lie_secondary_property o) (n_side_bounded_frobenius_prime o) (normal_domain_automorphism_properties o) (n_side_consequence o) (f_lie_input o) (lie_frame_property o) (f_lie_frame_consequence o) (lie_frame_derived o) (level_three_stabilizer_fixes_lie_center o) (prime_filtration_consequence o) (entrywise_analytic_primary_input o) (entrywise_p_property o) (entrywise_analytic_primary o) (finitely_generated_of_degree_main o) (branch_period_coordinate_topology o) (defining_matrix_height_bound4 o) (component_bounds_transfer2 o) (local_expansion_main_bound o) (local_product_expansion_estimate2 o) (preliminary_reduction o) (finitely_generated_degree_consequence o) (prime_filtration_family o) (prime_filtration_assembly2 o)).2
 theorem scale_factor_combined (o : AssemblyInputs) : PureShimura2.scaleFactor5.GenusTransferExists :=
   PureShimura2.scaleFactor5.ChartAssembly.canon2 (scale_factor_abelian_lie o) (scale_factor_bound2 o)
 theorem lie_family_bound_derived (o : AssemblyInputs) : PureShimura2.SquareMatrix3.ActionPreservesClass :=
@@ -843,7 +843,7 @@ theorem lie_family_bound_derived (o : AssemblyInputs) : PureShimura2.SquareMatri
 theorem torsion_family_consequence (o : AssemblyInputs) : PureShimura2.Lattice3.ModelChartReductionBridge :=
   PureShimura2.FrobeniusNorm.B.model_chart_reduction_bridge_holds (domain_automorphism_consequence o) (lie_frame_derived o) (aux_reduction_assembly o) (frobenius_norm_b_bound o) (frobenius_norm_b_property o) (matrix_structure_derived o) (reduction_denominator_bound2 o) (pair_model_fact o) (reduction_extra_fact o) (pair_model_basic o) (pair_model_property3 o)
 theorem lattice_expansion_bound (o : AssemblyInputs) : PureShimura2.Lattice3.BaseCaseAndSquaring :=
-  PureShimura2.Lattice3.ForwardStep2.lie_statement_of_inputs (f_lie_input o) (lie_frame_bound o) (f_lie_frame_consequence o) (frame_constant_bound o) (bounded_symplectic_diagonalization4 o) (local_product_expansion_exists o)
+  PureShimura2.Lattice3.ForwardStep2.lie_statement_of_inputs (f_lie_input o) (lie_frame_bound o) (f_lie_frame_consequence o) (level_three_stabilizer_fixes_lie_center o) (bounded_symplectic_diagonalization4 o) (local_product_expansion_exists o)
 theorem lattice_derived_bound (o : AssemblyInputs) : PureShimura2.Lattice3.CongruenceSubgroupLevelData :=
   PureShimura2.Lattice3.GoodParams.congruence_level_data_holds (lattice_base_fact2 o) (lattice_expansion_bound o)
 theorem lattice_pair_model_property2 (o : AssemblyInputs) : PureShimura2.Lattice3.isBoundedMeasurable2.KummerInertiaRootGeneration :=
@@ -851,7 +851,7 @@ theorem lattice_pair_model_property2 (o : AssemblyInputs) : PureShimura2.Lattice
 theorem lattice_hk_bound2 (o : AssemblyInputs) : PureShimura2.Lattice3.isBoundedMeasurable2.LevelTransport :=
   PureShimura2.Lattice3.IsRelated2.hkBound6 (reduction_aux_fact o)
 theorem lattice_projective_bound (o : AssemblyInputs) : PureShimura2.Lattice3.integral_expansion_and_rigid_ring_maps :=
-  PureShimura2.Lattice3.P.etale_integrality_holds (torsion_generation_injective o)
+  PureShimura2.Lattice3.P.etale_integrality_holds (mod_p_good_point_statement o)
 theorem torsion_weight_estimate (o : AssemblyInputs) : PureShimura2.Lattice3.CoprimeSimilitudeZpowersSpec :=
   PureShimura2.Lattice3.GoodParams.coprime_similitude_spec_holds (lattice_pair_model_property2 o) (lattice_hk_bound2 o) (lattice_projective_bound o) (torsion_family_consequence o) (lattice_derived_bound o)
 theorem torsion_weight_estimate_refined (o : AssemblyInputs) : PureShimura2.Lattice3.LocalFrobLiftFromOrbit :=
@@ -859,9 +859,9 @@ theorem torsion_weight_estimate_refined (o : AssemblyInputs) : PureShimura2.Latt
 theorem torsion_auxiliary_structure (_o : AssemblyInputs) : PureShimura2.Lattice3.GeneralFrobReductionAssembly :=
   PureShimura2.Lattice3.GeneralPos.reduction_chain_assembly
 theorem height_submodule_consequence (o : AssemblyInputs) : PureShimura2.heightSubmodule.ExistsWronskianGaloisScalar :=
-  PureShimura2.heightSubmodule.P.levelProduct (domain_automorphism_consequence o) (lie_primary_property o) (lie_secondary_property o) (entrywise_analytic_primary_input o) (f_lie_input o) (lie_frame_property o) (branch_matrix_consequence o) (abelian_finiteness_main o) (aux_generator_disjoint_center o) (aux_generator_special_linear2 o)
+  PureShimura2.heightSubmodule.P.levelProduct (domain_automorphism_consequence o) (lie_primary_property o) (lie_secondary_property o) (entrywise_analytic_primary_input o) (f_lie_input o) (lie_frame_property o) (branch_matrix_consequence o) (wronskian_nonvanishing o) (wronskian_galois_equivariance o) (aux_generator_special_linear2 o)
 theorem galois_equiv_theta_ratios4 (o : AssemblyInputs) : PureShimura2.H.GaloisEquivThetaRatios :=
-  PureShimura2.heightSubmodule.P.norm2 (lie_primary_property o) (lie_secondary_property o) (entrywise_analytic_primary_input o) (branch_chart_bound_scale o) (abelian_finiteness_main o) (aux_generator_size_bound o) (projective_height_laws2 o) (height_submodule_consequence o)
+  PureShimura2.heightSubmodule.P.norm2 (lie_primary_property o) (lie_secondary_property o) (entrywise_analytic_primary_input o) (branch_period_coordinate_topology o) (wronskian_nonvanishing o) (aux_generator_size_bound o) (projective_height_laws2 o) (height_submodule_consequence o)
 theorem aux_generator_auxiliary2 (_o : AssemblyInputs) : PureShimura2.LinearGroup.LeafIsExpOrbit :=
   PureShimura2.LinearGroup.DomainOrbitGeometry.orbit_eq_exp_image
 theorem entrywise_analytic_consequence (o : AssemblyInputs) : PureShimura2.EntrywiseAnalyticAt.integralityFromGrowthBound :=
@@ -902,7 +902,7 @@ theorem valuation_derived_bound (o : AssemblyInputs) : PureShimura2.ModPFrobeniu
   PureShimura2.ModPFrobenius.IsBetweenAt.isBetweenAt_of_affine (torsion_p_assembly o) (valuation_base_input o)
 theorem valuation_lower_bound2 (o : AssemblyInputs) : PureShimura2.ModPFrobenius.ValuationLowerBound2 :=
   (((((PureShimura2.ModPFrobenius.P.expTower (valuation_reduction_input o) (valuation_secondary_input o) (prime_to_p_torsion_generation6 o) (torsion_basic_fact o) (valuation_base_input o) (torsion_auxiliary_fact o) (torsion_galois_equiv_theta_ratios o)).2).2).2).2).1
-theorem torsion_characters_agree (o : AssemblyInputs) : PureShimura2.ModPFrobenius.ProjectedTransportBound :=
+theorem projected_transport_bound (o : AssemblyInputs) : PureShimura2.ModPFrobenius.ProjectedTransportBound :=
   PureShimura2.ModPFrobenius.IsRelated2.exists_supported_translate_relation (valuation_reduction_input o) (valuation_derived_bound o) (valuation_lower_bound2 o)
 theorem valuation_curve_bound (o : AssemblyInputs) : PureShimura2.ModPFrobenius.AdjointBasisCongruenceSpan :=
   PureShimura2.ModPFrobenius.BoundedIntegralPresentations.main_statement_of_theta_inputs (finitely_generated_degree_consequence o) (prime_filtration_family o) (prime_filtration_assembly2 o) (prime_filtration_consequence o) (f_lie_frame_consequence o)
@@ -921,25 +921,25 @@ theorem torsion_field_consequence (o : AssemblyInputs) : PureShimura2.ModPFroben
 theorem valuation_input_combined (o : AssemblyInputs) : PureShimura2.ModPFrobenius.torus_fixed_point_tangent_eigenvalues :=
   PureShimura2.ModPFrobenius.hSqLeCube.torsion_statement_of_inputs (n_side_bounded_frobenius_prime o) (normal_domain_automorphism_properties o) (entrywise_analytic_primary_input o)
 theorem torsion_diagonal_absolute_values (o : AssemblyInputs) : PureShimura2.ModPFrobenius.DiagonalAbsoluteValueEstimates :=
-  torsion_geometry_base_input o (reduction_denominator_bound2 o) (valuation_secondary_input o) (torsion_geometry_comparison_input o) (torsion_geometry_auxiliary_input o) (torsion_main_assembly o) (torsion_characters_agree o) (torsion_geometry_derived_bound o) (torsion_field_input o) (torsion_field_consequence o) (valuation_input_combined o)
+  torsion_geometry_base_input o (reduction_denominator_bound2 o) (valuation_secondary_input o) (torsion_geometry_comparison_input o) (torsion_geometry_auxiliary_input o) (torsion_main_assembly o) (projected_transport_bound o) (torsion_geometry_derived_bound o) (torsion_field_input o) (torsion_field_consequence o) (valuation_input_combined o)
 theorem valuation_projective_input (o : AssemblyInputs) : PureShimura2.ModPFrobenius.HolomorphicCoordinateHeightComparison :=
-  PureShimura2.ModPFrobenius.P.composeLeft (torsion_generation_injective o)
+  PureShimura2.ModPFrobenius.P.composeLeft (mod_p_good_point_statement o)
 theorem lattice_witt_pair_coordinates (o : AssemblyInputs) : PureShimura2.Lattice3.frobenius_lift_of_scaled_point :=
-  PureShimura2.Lattice3.hInitialBound3.main_of_good_point_and_comparison (torsion_generation_injective o) (valuation_projective_input o)
+  PureShimura2.Lattice3.hInitialBound3.main_of_good_point_and_comparison (mod_p_good_point_statement o) (valuation_projective_input o)
 theorem projection_automorphism_input (o : AssemblyInputs) : PureShimura2.MatrixGroup.EtaleCriterionStatement :=
   PureShimura2.isBoundedMeasurable2.stable_of_hypotheses (domain_automorphism_consequence o)
 theorem lattice_projection_bound2 (o : AssemblyInputs) : PureShimura2.Lattice3.hasFamilySizeWithAdvice :=
-  PureShimura2.Lattice3.P.hZero5 (projection_automorphism_input o) (torsion_generation_injective o)
+  PureShimura2.Lattice3.P.hZero5 (projection_automorphism_input o) (mod_p_good_point_statement o)
 theorem projection_bound_input (o : AssemblyInputs) : PureShimura2.MatrixGroup.FrameChartExistence :=
   PureShimura2.MatrixGroup.IntegralSpecialization2.frame_chart_exists (valuation_reduction_input o)
 theorem lattice_projection_composite (o : AssemblyInputs) : PureShimura2.Lattice3.factorial_power_intertwined_mod_subgroup :=
-  PureShimura2.Lattice3.P.twisted_minor_bound_holds (projection_bound_input o) (torsion_generation_injective o)
+  PureShimura2.Lattice3.P.twisted_minor_bound_holds (projection_bound_input o) (mod_p_good_point_statement o)
 theorem torsion_chart_estimate (o : AssemblyInputs) : PureShimura2.Lattice3.GaloisActionLevelCongruence :=
   PureShimura2.Lattice3.GoodParams.galois_level_congruence_holds (scale_factor_auxiliary o) (aux_generator_count_assembly o) (valuation_reduction_input o) (lattice_derived_bound o)
 theorem lattice_auxiliary_consequence (o : AssemblyInputs) : PureShimura2.Lattice3.CentralizerSimilitudeCongr :=
   PureShimura2.Lattice3.KillingCongruence.similitude_congr_of_span (valuation_curve_bound o)
 theorem torsion_chart_bound_refined (o : AssemblyInputs) : PureShimura2.Lattice3.BasepointFrobInertiaSpec :=
-  torsion_coordinate_consequence o (aux_generator_frobenius_norm o) (aux_generator_count_assembly o) (matrix_structure_derived o) (lattice_pair_model_property2 o) (valuation_reduction_input o) (torsion_generation_injective o) (valuation_aux_fact o) (torsion_diagonal_absolute_values o) (lattice_witt_pair_coordinates o) (lattice_projection_bound2 o) (lattice_projection_composite o) (conditional_rational_torsion_bound o) (torsion_comparison_input o) (torsion_comparison_derived o) (lattice_base_fact2 o) (lattice_automorphism_bound o) (lattice_derived_bound o) (torsion_chart_estimate o) (lattice_auxiliary_consequence o)
+  torsion_coordinate_consequence o (aux_generator_frobenius_norm o) (aux_generator_count_assembly o) (matrix_structure_derived o) (lattice_pair_model_property2 o) (valuation_reduction_input o) (mod_p_good_point_statement o) (valuation_aux_fact o) (torsion_diagonal_absolute_values o) (lattice_witt_pair_coordinates o) (lattice_projection_bound2 o) (lattice_projection_composite o) (conditional_rational_torsion_bound o) (torsion_comparison_input o) (torsion_comparison_derived o) (lattice_base_fact2 o) (lattice_automorphism_bound o) (lattice_derived_bound o) (torsion_chart_estimate o) (lattice_auxiliary_consequence o)
 theorem torsion_chart_auxiliary_input (_o : AssemblyInputs) : PureShimura2.Lattice3.BasepointSplitReductionAssembly :=
   PureShimura2.Lattice3.polynomialGrowthLiftSubring.fixed_point_statement_of_inputs
 theorem torsion_p_property (_o : AssemblyInputs) : PureShimura2.ModPFrobenius.UniformConstantsImplication :=
@@ -965,15 +965,15 @@ theorem lattice_pair_model_consequence (o : AssemblyInputs) : PureShimura2.Latti
 theorem torsion_frobenius_estimate (o : AssemblyInputs) : PureShimura2.Lattice3.TorusSimilitudePadicApprox :=
   PureShimura2.hwLe.natSmulCancels.torus_similitude_padic_approx_holds (valuation_aux_fact o)
 theorem torsion_reduction_estimate (o : AssemblyInputs) : PureShimura2.Lattice3.BasepointSplitReductionSpec :=
-  torsion_chart_auxiliary_input o (f_lie_input o) (aux_generator_frobenius_norm o) (aux_contraction_assembly o) (uniform_point_bounds_assembly o) (matrix_structure_derived o) (lattice_hk_bound2 o) (valuation_reduction_input o) (torsion_generation_injective o) (valuation_aux_fact o) (valuation_input_combined o) (torsion_diagonal_absolute_values o) (lattice_p_statement o) (lattice_projective_bound o) (lattice_witt_pair_coordinates o) (lattice_projection_bound2 o) (eight_block_hom_decomposition o) (lattice_normal_aux2 o) (lattice_witt_bound o) (conditional_rational_torsion_bound o) (lattice_pair_model_consequence o) (torsion_comparison_input o) (torsion_comparison_derived o) (lattice_base_fact2 o) (lattice_automorphism_bound o) (lattice_derived_bound o) (torsion_frobenius_estimate o) (torsion_chart_bound_refined o)
+  torsion_chart_auxiliary_input o (f_lie_input o) (aux_generator_frobenius_norm o) (aux_contraction_assembly o) (uniform_point_bounds_assembly o) (matrix_structure_derived o) (lattice_hk_bound2 o) (valuation_reduction_input o) (mod_p_good_point_statement o) (valuation_aux_fact o) (valuation_input_combined o) (torsion_diagonal_absolute_values o) (lattice_p_statement o) (lattice_projective_bound o) (lattice_witt_pair_coordinates o) (lattice_projection_bound2 o) (eight_block_hom_decomposition o) (lattice_normal_aux2 o) (lattice_witt_bound o) (conditional_rational_torsion_bound o) (lattice_pair_model_consequence o) (torsion_comparison_input o) (torsion_comparison_derived o) (lattice_base_fact2 o) (lattice_automorphism_bound o) (lattice_derived_bound o) (torsion_frobenius_estimate o) (torsion_chart_bound_refined o)
 theorem torsion_general_frob_and_reduction (o : AssemblyInputs) : PureShimura2.Lattice3.GeneralFrobAndReductionSpec :=
-  torsion_auxiliary_structure o (norm_product_consequence o) (lie_frame_property o) (aux_generator_finitely_generated o) (torsion_comparison_input o) (torsion_comparison_derived o) (lattice_base_fact2 o) (lattice_automorphism_bound o) (torsion_norm_estimate o) (torsion_chart_bound_refined o) (torsion_reduction_estimate o)
+  torsion_auxiliary_structure o (norm_product_consequence o) (lie_frame_property o) (minimal_lie_domain_galois_transport o) (torsion_comparison_input o) (torsion_comparison_derived o) (lattice_base_fact2 o) (lattice_automorphism_bound o) (torsion_norm_estimate o) (torsion_chart_bound_refined o) (torsion_reduction_estimate o)
 theorem torsion_reduction_auxiliary (_o : AssemblyInputs) : PureShimura2.Lattice3.PrimePowerOrbitAssembly :=
   PureShimura2.Lattice3.prime_power_orbit_assembly
 theorem torsion_p_auxiliary (_o : AssemblyInputs) : PureShimura2.ModPFrobenius.boundedCoordinateWitness :=
   PureShimura2.ModPFrobenius.P.exceptionRateNNReal
 theorem lattice_torsion_consequence (o : AssemblyInputs) : PureShimura2.Lattice3.lower_of_linear_coeff_vanishing :=
-  PureShimura2.Lattice3.SpanProof.targetNode (prime_to_p_torsion_generation6 o) (torsion_p_auxiliary o) (torsion_p_fact o) (torsion_generation_injective o)
+  PureShimura2.Lattice3.SpanProof.targetNode (prime_to_p_torsion_generation6 o) (torsion_p_auxiliary o) (torsion_p_fact o) (mod_p_good_point_statement o)
 theorem lattice_full_model_reduction_above (o : AssemblyInputs) : PureShimura2.Lattice3.isBoundedMeasurable2.FullModelReductionAbove :=
   PureShimura2.Lattice3.IsRelated2.full_model_reduction_transfer (full_model_reduction_above2 o)
 theorem lattice_composite_bound (o : AssemblyInputs) : PureShimura2.Lattice3.TangentExpressionsSpanAll :=
@@ -981,21 +981,21 @@ theorem lattice_composite_bound (o : AssemblyInputs) : PureShimura2.Lattice3.Tan
 theorem torsion_reduction_consequence (o : AssemblyInputs) : PureShimura2.Lattice3.SubspaceVanishingAssembly :=
   PureShimura2.Lattice3.Reduction25.reduction_of_canonical_inputs (n_side_bounded_frobenius_prime o) (normal_domain_automorphism_properties o) (n_side_consequence o) (f_lie_input o) (lattice_pair_model_property2 o) (lattice_projective_bound o)
 theorem lattice_primary_bound (o : AssemblyInputs) : PureShimura2.Lattice3.exists_adapted_valuation_of_chart :=
-  PureShimura2.Lattice3.P.framework_mem_of_intertwine (torsion_generation_injective o)
-theorem lattice_injectivity_consequence (o : AssemblyInputs) : PureShimura2.Lattice3.exists_etale_subgroup_with_invariants :=
-  PureShimura2.Lattice3.P.integral_invariants_holds (projection_automorphism_input o) (torsion_generation_injective o)
+  PureShimura2.Lattice3.P.framework_mem_of_intertwine (mod_p_good_point_statement o)
+theorem lattice_etale_subgroup_invariants (o : AssemblyInputs) : PureShimura2.Lattice3.exists_etale_subgroup_with_invariants :=
+  PureShimura2.Lattice3.P.integral_invariants_holds (projection_automorphism_input o) (mod_p_good_point_statement o)
 theorem lattice_torsion_assembly (o : AssemblyInputs) : PureShimura2.Lattice3.nilpotent_family_prime_criterion :=
-  PureShimura2.Lattice3.SpanProof.nilpotent_family_criterion_of_inputs (projection_bound_input o) (torsion_p_fact o) (torsion_generation_injective o) (lattice_injectivity_consequence o)
+  PureShimura2.Lattice3.SpanProof.nilpotent_family_criterion_of_inputs (projection_bound_input o) (torsion_p_fact o) (mod_p_good_point_statement o) (lattice_etale_subgroup_invariants o)
 theorem lattice_extra_bound (o : AssemblyInputs) : PureShimura2.Lattice3.BoundedSymplecticDiagonalization :=
   PureShimura2.Lattice3.SpanProof.exists_iterated_contraction (torsion_p_fact o)
-theorem lattice_characters_agree (_o : AssemblyInputs) : PureShimura2.Lattice3.extension_transfers_reduction_props :=
+theorem lattice_extension_transfers_reduction_props (_o : AssemblyInputs) : PureShimura2.Lattice3.extension_transfers_reduction_props :=
   PureShimura2.Lattice3.IsRelated2.exists_dual_derivations9
 theorem modular_form_quadratic_field_bound (o : AssemblyInputs) : PureShimura2.keyEstimate.QuadraticFieldExtensionBound :=
   PureShimura2.keyEstimate.X.fourPermutations (integral_scaling_height_bound3 o) (valuation_curve_bound o) (torsion_auxiliary_statement o) (secondary_input_basic o) (torsion_geometry_derived_bound o) (conditional_rational_torsion_bound o)
 theorem key_estimate (o : AssemblyInputs) : PureShimura2.keyEstimate.LowerOrPeriodicOrbit :=
-  PureShimura2.keyEstimate.lower_or_periodic_of_auxiliary (torsion_generation_injective o) (lattice_p_statement o) (lattice_projective_bound o) (lattice_injectivity_consequence o) (lattice_torsion_consequence o) (torsion_galois_equiv_theta_ratios o)
+  PureShimura2.keyEstimate.lower_or_periodic_of_auxiliary (mod_p_good_point_statement o) (lattice_p_statement o) (lattice_projective_bound o) (lattice_etale_subgroup_invariants o) (lattice_torsion_consequence o) (torsion_galois_equiv_theta_ratios o)
 theorem key_estimate_auxiliary (o : AssemblyInputs) : PureShimura2.keyEstimate.hKDLeW :=
-  PureShimura2.keyEstimate.dyadicScale (torsion_generation_injective o) (lattice_projective_bound o) (lattice_primary_bound o) (projection_bound_input o)
+  PureShimura2.keyEstimate.dyadicScale (mod_p_good_point_statement o) (lattice_projective_bound o) (lattice_primary_bound o) (projection_bound_input o)
 theorem theta_height_bound_of_generating_set (o : AssemblyInputs) : PureShimura2.keyEstimate.ThetaHeightBoundOfGeneratingSet :=
   PureShimura2.keyEstimate.den (key_estimate o) (key_estimate_auxiliary o)
 theorem torsion_field_extension_consequence (o : AssemblyInputs) : PureShimura2.Lattice3.DynamicalSetting2 :=
@@ -1007,15 +1007,15 @@ theorem lattice_residue_power_lifting (o : AssemblyInputs) : PureShimura2.Lattic
 theorem torsion_residue_lifting_consequence (o : AssemblyInputs) : PureShimura2.Lattice3.ExistsExtensionHolomorphicIntegral :=
   PureShimura2.Lattice3.AdmissibleData3.equality_factorization_exists (point_count_hypotheses2 o) (frobenius_norm_g_property o)
 theorem lattice_log_height_bound (o : AssemblyInputs) : PureShimura2.Lattice3.AffineSubdomainModelPullback :=
-  PureShimura2.Lattice3.ProductCountability.period_map_of_bounded_extension (point_count_hypotheses2 o) (frobenius_norm_g_property o) (frobenius_norm_b_bound o) (aux_generator_subfamily o) (chart_place_property o) (paired_coordinates_cut_out_by_torsion2 o) (bounded_symplectic_diagonalization4 o) (submodule_system_consequence o) (torsion_residue_lifting_consequence o)
+  PureShimura2.Lattice3.ProductCountability.period_map_of_bounded_extension (point_count_hypotheses2 o) (frobenius_norm_g_property o) (frobenius_norm_b_bound o) (aux_generator_subfamily o) (chart_place_property o) (product_compatibility3 o) (bounded_symplectic_diagonalization4 o) (submodule_system_consequence o) (torsion_residue_lifting_consequence o)
 theorem torsion_level_structure_derived (o : AssemblyInputs) : PureShimura2.Lattice3.AllSubspacesVanishingSpec :=
-  torsion_reduction_consequence o (matrix_structure_derived o) (lattice_full_model_reduction_above o) (torsion_weight_consequence o) (valuation_reduction_input o) (torsion_p_property o) (torsion_p_fact o) (torsion_generation_injective o) (valuation_aux_fact o) (torsion_field_input o) (lattice_p_statement o) (lattice_primary_bound o) (lattice_torsion_assembly o) (lattice_extra_bound o) (lattice_characters_agree o) (torsion_field_extension_consequence o) (torsion_family_consequence o) (lattice_base_fact2 o) (lattice_derived_bound o) (torsion_norm_estimate o) (lattice_residue_power_lifting o) (lattice_log_height_bound o) (torsion_weight_estimate o)
+  torsion_reduction_consequence o (matrix_structure_derived o) (lattice_full_model_reduction_above o) (torsion_weight_consequence o) (valuation_reduction_input o) (torsion_p_property o) (torsion_p_fact o) (mod_p_good_point_statement o) (valuation_aux_fact o) (torsion_field_input o) (lattice_p_statement o) (lattice_primary_bound o) (lattice_torsion_assembly o) (lattice_extra_bound o) (lattice_extension_transfers_reduction_props o) (torsion_field_extension_consequence o) (torsion_family_consequence o) (lattice_base_fact2 o) (lattice_derived_bound o) (torsion_norm_estimate o) (lattice_residue_power_lifting o) (lattice_log_height_bound o) (torsion_weight_estimate o)
 theorem torsion_level_structure_refined (o : AssemblyInputs) : PureShimura2.Lattice3.GeneralPrimePowerOrbit :=
-  torsion_reduction_auxiliary o (torsion_weight_consequence o) (valuation_reduction_input o) (torsion_p_fact o) (torsion_generation_injective o) (lattice_torsion_consequence o) (torsion_family_consequence o) (lattice_base_fact2 o) (lattice_derived_bound o) (lattice_composite_bound o) (torsion_weight_estimate o) (torsion_level_structure_derived o)
+  torsion_reduction_auxiliary o (torsion_weight_consequence o) (valuation_reduction_input o) (torsion_p_fact o) (mod_p_good_point_statement o) (lattice_torsion_consequence o) (torsion_family_consequence o) (lattice_base_fact2 o) (lattice_derived_bound o) (lattice_composite_bound o) (torsion_weight_estimate o) (torsion_level_structure_derived o)
 theorem torsion_level_reduction_input (_o : AssemblyInputs) : PureShimura2.Lattice3.LevelSubgroupEtaleAssembly :=
   PureShimura2.Lattice3.level_subgroup_etale_assembly
 theorem torsion_level_subgroup_etale_reduction (o : AssemblyInputs) : PureShimura2.Lattice3.LevelSubgroupEtaleReduction :=
-  torsion_level_reduction_input o (torsion_weight_consequence o) (torsion_generation_injective o) (lattice_projection_bound2 o) (conditional_rational_torsion_bound o) (torsion_weight_estimate_refined o) (torsion_family_consequence o) (torsion_comparison_input o) (lattice_base_fact2 o) (lattice_automorphism_bound o) (lattice_derived_bound o) (torsion_general_frob_and_reduction o) (torsion_level_structure_refined o)
+  torsion_level_reduction_input o (torsion_weight_consequence o) (mod_p_good_point_statement o) (lattice_projection_bound2 o) (conditional_rational_torsion_bound o) (torsion_weight_estimate_refined o) (torsion_family_consequence o) (torsion_comparison_input o) (lattice_base_fact2 o) (lattice_automorphism_bound o) (lattice_derived_bound o) (torsion_general_frob_and_reduction o) (torsion_level_structure_refined o)
 theorem torsion_etale_reduction_consequence (o : AssemblyInputs) : PureShimura2.Lattice3.DiagonalTorsionFromInverse :=
   PureShimura2.Lattice3.Q.diagonal_torsion_from_inverse (scale_factor_auxiliary o) (scale_factor_property o) (aux_generator_count_assembly o)
 theorem torsion_level_bound (o : AssemblyInputs) : PureShimura2.Lattice3.DerivationKernelReduction :=
@@ -1027,25 +1027,25 @@ theorem torsion_level_comparison (o : AssemblyInputs) : PureShimura2.Lattice3.Sp
 theorem lattice_projective_property (_o : AssemblyInputs) : PureShimura2.Lattice3.exists_translate_compatible_reduction :=
   PureShimura2.Lattice3.P.exists_good_translate_holds
 theorem lattice_primary_property (o : AssemblyInputs) : PureShimura2.Lattice3.FrobeniusLiftingProperty :=
-  PureShimura2.Lattice3.P.period_matrices_of_integral_pairing (torsion_generation_injective o)
+  PureShimura2.Lattice3.P.period_matrices_of_integral_pairing (mod_p_good_point_statement o)
 theorem torsion_level_estimate (o : AssemblyInputs) : PureShimura2.Lattice3.SplitPrimeAllLevelHeckeSpec :=
-  torsion_level_comparison o (aux_generator_frobenius_norm o) (aux_generator_count_assembly o) (matrix_structure_derived o) (lattice_pair_model_property2 o) (torsion_weight_consequence o) (valuation_reduction_input o) (torsion_generation_injective o) (lattice_p_fact o) (lattice_primary_bound o) (lattice_projective_property o) (lattice_primary_property o) (torsion_family_consequence o) (torsion_comparison_input o) (torsion_comparison_derived o) (lattice_base_fact2 o) (lattice_derived_bound o) (torsion_chart_estimate o) (torsion_general_frob_and_reduction o) (torsion_weight_estimate o) (torsion_level_subgroup_etale_reduction o)
+  torsion_level_comparison o (aux_generator_frobenius_norm o) (aux_generator_count_assembly o) (matrix_structure_derived o) (lattice_pair_model_property2 o) (torsion_weight_consequence o) (valuation_reduction_input o) (mod_p_good_point_statement o) (lattice_p_fact o) (lattice_primary_bound o) (lattice_projective_property o) (lattice_primary_property o) (torsion_family_consequence o) (torsion_comparison_input o) (torsion_comparison_derived o) (lattice_base_fact2 o) (lattice_derived_bound o) (torsion_chart_estimate o) (torsion_general_frob_and_reduction o) (torsion_weight_estimate o) (torsion_level_subgroup_etale_reduction o)
 theorem torsion_level_estimate_refined (o : AssemblyInputs) : PureShimura2.Lattice3.LocalLiftFrameAssembly :=
   PureShimura2.Lattice3.Q.final_reduction_assembly (scale_factor_auxiliary o) (scale_factor_property o)
 theorem torsion_level_derived_bound (o : AssemblyInputs) : PureShimura2.Lattice3.LocalLiftToCongruenceFrame :=
-  torsion_level_estimate_refined o (aux_generator_frobenius_norm o) (aux_generator_count_assembly o) (valuation_reduction_input o) (torsion_p_fact o) (torsion_generation_injective o) (lattice_p_fact o) (lattice_projective_property o) (lattice_primary_property o) (torsion_family_consequence o) (torsion_comparison_input o) (torsion_comparison_derived o) (lattice_base_fact2 o) (lattice_derived_bound o) (torsion_chart_estimate o) (torsion_general_frob_and_reduction o) (torsion_level_subgroup_etale_reduction o)
+  torsion_level_estimate_refined o (aux_generator_frobenius_norm o) (aux_generator_count_assembly o) (valuation_reduction_input o) (torsion_p_fact o) (mod_p_good_point_statement o) (lattice_p_fact o) (lattice_projective_property o) (lattice_primary_property o) (torsion_family_consequence o) (torsion_comparison_input o) (torsion_comparison_derived o) (lattice_base_fact2 o) (lattice_derived_bound o) (torsion_chart_estimate o) (torsion_general_frob_and_reduction o) (torsion_level_subgroup_etale_reduction o)
 theorem torsion_level_assembly (o : AssemblyInputs) : PureShimura2.Lattice3.BoundedDiagonalTorsion :=
-  torsion_etale_reduction_consequence o (aux_generator_frobenius_norm o) (matrix_structure_derived o) (torsion_weight_consequence o) (valuation_reduction_input o) (torsion_p_fact o) (torsion_generation_injective o) (lattice_primary_bound o) (conditional_rational_torsion_bound o) (torsion_weight_estimate_refined o) (torsion_family_consequence o) (torsion_comparison_input o) (torsion_comparison_derived o) (lattice_base_fact2 o) (lattice_automorphism_bound o) (torsion_general_frob_and_reduction o) (torsion_level_structure_refined o) (torsion_level_bound_refined o) (torsion_level_estimate o) (torsion_level_derived_bound o)
+  torsion_etale_reduction_consequence o (aux_generator_frobenius_norm o) (matrix_structure_derived o) (torsion_weight_consequence o) (valuation_reduction_input o) (torsion_p_fact o) (mod_p_good_point_statement o) (lattice_primary_bound o) (conditional_rational_torsion_bound o) (torsion_weight_estimate_refined o) (torsion_family_consequence o) (torsion_comparison_input o) (torsion_comparison_derived o) (lattice_base_fact2 o) (lattice_automorphism_bound o) (torsion_general_frob_and_reduction o) (torsion_level_structure_refined o) (torsion_level_bound_refined o) (torsion_level_estimate o) (torsion_level_derived_bound o)
 theorem scheme_torsion_consequence (o : AssemblyInputs) (S : PureShimura2.Scheme2) : PureShimura2.normalizationMatrix.ExistsSplitFrobModelLift S :=
-  torsion_structure_input o (torsion_weight_consequence o) (torsion_generation_injective o) (lattice_aux_fact o) (torsion_weight_estimate_refined o) (torsion_family_consequence o) (torsion_comparison_input o) (lattice_base_fact2 o) (lattice_automorphism_bound o) (lattice_derived_bound o) (torsion_general_frob_and_reduction o) (torsion_weight_estimate o) (torsion_level_structure_refined o) (torsion_level_subgroup_etale_reduction o) (torsion_level_assembly o) S (good_reduction_and_hecke_bounds2 o S)
+  torsion_structure_input o (torsion_weight_consequence o) (mod_p_good_point_statement o) (lattice_aux_fact o) (torsion_weight_estimate_refined o) (torsion_family_consequence o) (torsion_comparison_input o) (lattice_base_fact2 o) (lattice_automorphism_bound o) (lattice_derived_bound o) (torsion_general_frob_and_reduction o) (torsion_weight_estimate o) (torsion_level_structure_refined o) (torsion_level_subgroup_etale_reduction o) (torsion_level_assembly o) S (good_reduction_and_hecke_bounds2 o S)
 theorem theta_uniformity_input (_o : AssemblyInputs) : PureShimura2.hwLe.DeriveLevelThreeFrobCorresp :=
   PureShimura2.hwLe.huSpec3
 theorem theta_uniform_bounds (o : AssemblyInputs) : PureShimura2.hwLe.UniformBounds2 :=
-  PureShimura2.hwLe.span_le2 (valuation_reduction_input o) (valuation_secondary_input o) (prime_to_p_torsion_generation6 o) (torsion_generation_injective o)
+  PureShimura2.hwLe.span_le2 (valuation_reduction_input o) (valuation_secondary_input o) (prime_to_p_torsion_generation6 o) (mod_p_good_point_statement o)
 theorem torsion_uniformity_consequence (o : AssemblyInputs) : PureShimura2.Lattice3.lift_preserves_integral_frob_congruence :=
-  PureShimura2.Lattice3.P.of_eqOn (torsion_generation_injective o)
+  PureShimura2.Lattice3.P.of_eqOn (mod_p_good_point_statement o)
 theorem theta_uniformity_derived (o : AssemblyInputs) : PureShimura2.hwLe.FrobeniusCongruenceOrbitLift :=
-  PureShimura2.hwLe.frobenius_orbit_lift_of_inputs (valuation_reduction_input o) (prime_to_p_torsion_generation6 o) (torsion_generation_injective o) (lattice_projective_bound o) (torsion_uniformity_consequence o)
+  PureShimura2.hwLe.frobenius_orbit_lift_of_inputs (valuation_reduction_input o) (prime_to_p_torsion_generation6 o) (mod_p_good_point_statement o) (lattice_projective_bound o) (torsion_uniformity_consequence o)
 theorem theta_coordinate_comparison_input (_o : AssemblyInputs) : PureShimura2.hwLe.ProjectorRealizationFromExt :=
   PureShimura2.hwLe.degree_closure_realization
 theorem theta_coordinate_comparison (o : AssemblyInputs) : PureShimura2.hwLe.BoundedProjectorRealization :=
@@ -1057,7 +1057,7 @@ theorem theta_coordinate_estimate (o : AssemblyInputs) : PureShimura2.hwLe.Level
 theorem theta_coordinate_estimate_refined (o : AssemblyInputs) : PureShimura2.hwLe.Level3FrobFrameTransfer :=
   theta_coordinate_estimate o (f_lie_input o) (aux_generator_frobenius_norm o) (aux_generator_count_assembly o) (torsion_family_consequence o) (torsion_comparison_input o) (torsion_comparison_derived o) (lattice_base_fact2 o) (lattice_derived_bound o) (torsion_chart_estimate o) (torsion_general_frob_and_reduction o) (torsion_level_subgroup_etale_reduction o)
 theorem lie_family_estimate (o : AssemblyInputs) : PureShimura2.SquareMatrix3.ModThreeReduction :=
-  theta_uniformity_input o (torsion_weight_consequence o) (torsion_generation_injective o) (theta_uniform_bounds o) (theta_uniformity_derived o) (theta_height_consequence o) (theta_coordinate_comparison o) (theta_coordinate_auxiliary_input o) (theta_coordinate_estimate_refined o) (torsion_weight_estimate_refined o) (torsion_family_consequence o) (torsion_comparison_input o) (lattice_base_fact2 o) (lattice_derived_bound o) (torsion_weight_estimate o) (torsion_general_frob_and_reduction o) (torsion_level_structure_refined o) (torsion_level_subgroup_etale_reduction o)
+  theta_uniformity_input o (torsion_weight_consequence o) (mod_p_good_point_statement o) (theta_uniform_bounds o) (theta_uniformity_derived o) (theta_height_consequence o) (theta_coordinate_comparison o) (theta_coordinate_auxiliary_input o) (theta_coordinate_estimate_refined o) (torsion_weight_estimate_refined o) (torsion_family_consequence o) (torsion_comparison_input o) (lattice_base_fact2 o) (lattice_derived_bound o) (torsion_weight_estimate o) (torsion_general_frob_and_reduction o) (torsion_level_structure_refined o) (torsion_level_subgroup_etale_reduction o)
 theorem arithmetic_structure_derived (o : AssemblyInputs) : PureShimura2.extendLie.renamingAwayTransfer :=
   PureShimura2.extendLie.agreeOff (aux_generator_count_assembly o)
 theorem arithmetic_structure_input (_o : AssemblyInputs) : PureShimura2.extendLie.FormCharacterization :=
@@ -1068,8 +1068,8 @@ theorem arithmetic_comparison_derived (o : AssemblyInputs) : PureShimura2.extend
   PureShimura2.extendLie.sigma_equivariant (aux_contraction_assembly o)
 theorem arithmetic_comparison_refined (o : AssemblyInputs) : PureShimura2.extendLie.SecondAuxIndex :=
   PureShimura2.extendLie.alpha_vanishes_on_grade_two (arithmetic_structure_auxiliary o) (arithmetic_comparison_derived o) (galois_equiv_theta_ratios4 o) (frobenius_norm_b_bound o)
-theorem arithmetic_comparison_input (_o : AssemblyInputs) : PureShimura2.extendLie.hHost :=
-  PureShimura2.extendLie.hTwoLeX2.ack_three_le_iterated_bound
+theorem arithmetic_comparison_input (_o : AssemblyInputs) : PureShimura2.extendLie.EtaleReductionAndChartTransfer :=
+  PureShimura2.extendLie.hTwoLeX2.etale_reduction_and_chart_transfer
 theorem height_descent_base_input (_o : AssemblyInputs) : PureShimura2.matrixSubring2.transformedGrowthSumAssembly :=
   PureShimura2.matrixSubring2.P.transformed_growth_sum_holds
 theorem local_height_bound_from_regularity (_o : AssemblyInputs) : PureShimura2.matrixSubring2.AlgebraicRelationProperty :=
@@ -1093,7 +1093,7 @@ theorem height_descent_coordinate_input (_o : AssemblyInputs) : PureShimura2.mat
 theorem height_descent_field_auxiliary (_o : AssemblyInputs) : PureShimura2.matrixSubring2.DomainPointsHaveHermitianLifts :=
   PureShimura2.matrixSubring2.chart_points_realized_holds
 theorem scale_factor_abelian (o : AssemblyInputs) : PureShimura2.scaleFactor5.ChartAnalyticityLaws :=
-  PureShimura2.scaleFactor5.Ab.eq_zero_of_eventually_zero_convex (branch_chart_bound_scale o) (defining_matrix_height_bound4 o)
+  PureShimura2.scaleFactor5.Ab.eq_zero_of_eventually_zero_convex (branch_period_coordinate_topology o) (defining_matrix_height_bound4 o)
 theorem scale_factor_number_field (o : AssemblyInputs) : PureShimura2.scaleFactor5.valuationModelCriterion :=
   PureShimura2.scaleFactor5.ChartVectorFieldCalculus.valuation_criterion_of_bound (normal_domain_automorphism_properties o) (n_side_bounded_frobenius_prime o) (defining_matrix_height_bound4 o)
 theorem torsion_level_from_three_bounds (o : AssemblyInputs) : PureShimura2.scaleFactor5.torsionLevelFromThreeBounds :=
@@ -1101,7 +1101,7 @@ theorem torsion_level_from_three_bounds (o : AssemblyInputs) : PureShimura2.scal
 theorem height_descent_field_consequence (o : AssemblyInputs) : PureShimura2.matrixSubring2.ChartDerivations2 :=
   PureShimura2.matrixSubring2.ModelTranslations.core_statements_holds (scale_factor_abelian o) (scale_factor_number_field o) (torsion_level_from_three_bounds o) (entrywise_analytic_primary_input o) (entrywise_analytic_secondary o)
 theorem height_descent_field_refinement (o : AssemblyInputs) : PureShimura2.matrixSubring2.BoundedLocalDataPrimes :=
-  PureShimura2.matrixSubring2.bounded_local_data_primes_of_inputs (abelian_finiteness_main o) (domain_automorphism_consequence o) (lie_frame_derived o) (aux_reduction_assembly o)
+  PureShimura2.matrixSubring2.bounded_local_data_primes_of_inputs (wronskian_nonvanishing o) (domain_automorphism_consequence o) (lie_frame_derived o) (aux_reduction_assembly o)
 theorem height_descent_relation_input (_o : AssemblyInputs) : PureShimura2.matrixSubring2.SpanCongruenceBound :=
   PureShimura2.matrixSubring2.P.height_bound_of_growth_and_placement
 theorem height_descent_relation_consequence (o : AssemblyInputs) : PureShimura2.matrixSubring2.DerivationFromBoundedRelations :=
@@ -1109,7 +1109,7 @@ theorem height_descent_relation_consequence (o : AssemblyInputs) : PureShimura2.
 theorem height_descent_image_input (_o : AssemblyInputs) : PureShimura2.matrixSubring2.EffectiveBoundStatement :=
   PureShimura2.matrixSubring2.P.vanishing_of_lattice_translates
 theorem scale_factor_frame_bound (o : AssemblyInputs) : PureShimura2.scaleFactor5.SpecialPointStructure2 :=
-  PureShimura2.scaleFactor5.SpecialPointStructure.special_point_properties_hold (domain_automorphism_consequence o) (f_lie_input o) (f_lie_frame_consequence o) (lie_frame_derived o) (frame_constant_bound o)
+  PureShimura2.scaleFactor5.SpecialPointStructure.special_point_properties_hold (domain_automorphism_consequence o) (f_lie_input o) (f_lie_frame_consequence o) (lie_frame_derived o) (level_three_stabilizer_fixes_lie_center o)
 theorem height_descent_image_estimate (o : AssemblyInputs) : PureShimura2.matrixSubring2.specialPointJetAlgebraicity :=
   PureShimura2.matrixSubring2.P.localStatement_of (height_descent_image_input o) (height_descent_relation_consequence o) (scale_factor_frame_bound o)
 theorem height_descent_image_auxiliary (_o : AssemblyInputs) : PureShimura2.matrixSubring2.polynomialClosureProperties :=
@@ -1130,10 +1130,10 @@ theorem finite_growth_algebra_extra (_o : AssemblyInputs) : PureShimura2.FiniteG
   PureShimura2.FiniteGrowthAlgebra.SecondAuxIndex.bruhat_decomposition_holds
 theorem finite_growth_algebra_property (_o : AssemblyInputs) : PureShimura2.FiniteGrowthAlgebra.domainAutomorphismProperties :=
   PureShimura2.FiniteGrowthAlgebra.domain_automorphism_properties3
-theorem negation_matrix_fixing_two_torsion (_o : AssemblyInputs) : PureShimura2.FiniteGrowthAlgebra.InvariantsSeparateCartanOrbits :=
+theorem invariants_separate_cartan_orbits (_o : AssemblyInputs) : PureShimura2.FiniteGrowthAlgebra.InvariantsSeparateCartanOrbits :=
   PureShimura2.FiniteGrowthAlgebra.invariant_separation_holds
 theorem height_descent_growth_consequence (o : AssemblyInputs) : PureShimura2.matrixSubring2.existsInvariantPolynomials :=
-  PureShimura2.LatticeModel.Reduction25.analytic_function_field_of_inputs (finite_growth_algebra_basic o) (bounded_common_field_extension5 o) (finite_growth_algebra_extra o) (finite_growth_algebra_property o) (negation_matrix_fixing_two_torsion o)
+  PureShimura2.LatticeModel.Reduction25.analytic_function_field_of_inputs (finite_growth_algebra_basic o) (bounded_common_field_extension5 o) (finite_growth_algebra_extra o) (finite_growth_algebra_property o) (invariants_separate_cartan_orbits o)
 theorem height_descent_growth_refined (o : AssemblyInputs) : PureShimura2.matrixSubring2.RectangleKernelExistence :=
   PureShimura2.matrixSubring2.FinitenessStatement.exists_twisted_conjugate2 (height_descent_generation_input o) (height_descent_growth_consequence o)
 theorem bounded_coordinate_descent (o : AssemblyInputs) : PureShimura2.matrixSubring2.LocalStructureStatement :=
@@ -1233,11 +1233,11 @@ theorem arithmetic_inertia_consequence (o : AssemblyInputs) : PureShimura2.exten
 theorem arithmetic_inertia_finiteness (o : AssemblyInputs) : PureShimura2.extendLie.InertiaFiniteness :=
   PureShimura2.extendLie.ChartAmalgamation.inertia_of_inputs (arithmetic_generation_input o) (arithmetic_chart_auxiliary o) (arithmetic_basis_input o) (arithmetic_chart_estimate_refined o) (arithmetic_galois_consequence o)
 theorem scheme_inertia_consequence (o : AssemblyInputs) (S : PureShimura2.Scheme2) : PureShimura2.normalizationMatrix.GradedFamilyAuxiliaryData S :=
-  PureShimura2.extendLie.weightedColumnBlocks (S := S) (scheme_descent_consequence o S) (arithmetic_chart_consequence o) (arithmetic_point_morphisms o) (arithmetic_algebraic_integer_galois o) (arithmetic_scaled_basis_consequence o) (arithmetic_diagonal_absolute_values o) (arithmetic_valuative_certificate o) (arithmetic_certificate_consequence o) (arithmetic_certificate_refined o) (arithmetic_inertia_consequence o) (arithmetic_inertia_finiteness o) (torsion_generation_injective o)
+  PureShimura2.extendLie.weightedColumnBlocks (S := S) (scheme_descent_consequence o S) (arithmetic_chart_consequence o) (arithmetic_point_morphisms o) (arithmetic_algebraic_integer_galois o) (arithmetic_scaled_basis_consequence o) (arithmetic_diagonal_absolute_values o) (arithmetic_valuative_certificate o) (arithmetic_certificate_consequence o) (arithmetic_certificate_refined o) (arithmetic_inertia_consequence o) (arithmetic_inertia_finiteness o) (mod_p_good_point_statement o)
 theorem translation_invariant_size_base (_o : AssemblyInputs) : PureShimura2.hasTranslationInvariantSize.TorsionReductionRigidity :=
   PureShimura2.hasTranslationInvariantSize.torsion_reduction_rigidity_holds
 theorem scheme_translation_size_consequence (o : AssemblyInputs) (S : PureShimura2.Scheme2) : PureShimura2.normalizationMatrix.ExistsFrobFrameOperator S :=
-  PureShimura2.HeightCountStatement.squareInterp (aux_contraction_assembly o) (translation_invariant_size_base o) (translation_invariant_size_aux o) (torsion_generation_injective o) (torsion_family_consequence o) S
+  PureShimura2.HeightCountStatement.squareInterp (aux_contraction_assembly o) (translation_invariant_size_base o) (translation_invariant_size_aux o) (mod_p_good_point_statement o) (torsion_family_consequence o) S
 theorem section_statement_holds (o : AssemblyInputs) (S : PureShimura2.Scheme2) : PureShimura2.normProduct.existsUniformFamilyModel S :=
   PureShimura2.normalizationMatrix.scheme_finiteness_of_analytic_bounds (S := S) (good_reduction_and_hecke_bounds2 o S) (frobenius_norm_derived_bound o) (scheme_frobenius_norm_consequence o S) (scheme_torsion_consequence o S) (lie_family_estimate o) (scheme_inertia_consequence o S) (scheme_translation_size_consequence o S)
 theorem norm_product_bounded_field_extension (o : AssemblyInputs) : PureShimura2.normProduct.boundedCommonFieldExtension :=
@@ -1246,10 +1246,10 @@ theorem lattice_model_m_property (_o : AssemblyInputs) : PureShimura2.LatticeMod
   PureShimura2.LatticeModel.M.model_bound_of_growth_and_coordinates
 theorem lattice_model_main3 (o : AssemblyInputs) (S : PureShimura2.Scheme2) : PureShimura2.LatticeModel.hasUniformReductionData S :=
   PureShimura2.LatticeModel.environment_bound_of_lie_models (S := S) (section_statement_holds o S) (good_reduction_and_hecke_bounds2 o S) (norm_product_bounded_field_extension o) (lattice_model_aux2 o) (lattice_model_m_property o)
-theorem zilber_pink_reduction2 (o : AssemblyInputs) : ZilberPinkReduction.AdaptedProfileScheme :=
+theorem zilber_pink_reduction2 (o : AssemblyInputs) : ZilberPinkReduction.ThetaFamiliesExistForAllData :=
   ZilberPinkReduction.rankStructure (scale_factor_combined o)
-theorem algebraic_size_bounds_of_inputs (o : AssemblyInputs) : ZilberPinkReduction.hMulLe17 :=
-  Nonempty.elim (zilber_pink_reduction2 o) fun S => ZilberPinkReduction.special_closure_of_analytic_curve (S := S) (translation_size_consequence o) (lie_frame_derived o) (bounded_frobenius_prime_of_zilber_pink o) (auxiliary_base_fact o) (dimension_top_assembly o) (translation_invariant_size_bound o) (lattice_model_main3 o S)
+theorem maximal_atypical_finite_of_assembly_inputs (o : AssemblyInputs) : ZilberPinkReduction.hMulLe17 :=
+  Nonempty.elim (zilber_pink_reduction2 o) fun S => ZilberPinkReduction.special_closure_of_analytic_curve (S := S) (translation_size_consequence o) (lie_frame_derived o) (bounded_frobenius_prime_of_zilber_pink o) (auxiliary_base_fact o) (dimension_top_assembly o) (frobenius_weight_compatibility o) (lattice_model_main3 o S)
 
-theorem special_closure_of_analytic_curve (h : AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds) : PureShimura2.maximalAtypicalFinite := algebraic_size_bounds_of_inputs ⟨h.zeroFreeRegion, h.ch⟩ ()
+theorem special_closure_of_analytic_curve (h : AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds) : PureShimura2.maximalAtypicalFinite := maximal_atypical_finite_of_assembly_inputs ⟨h.zeroFreeRegion, h.ch⟩ ()
 end AbelianFinitenessAssembly

@@ -12,7 +12,7 @@ namespace UniformPoints2.DerivationRatioBounds.C
 open Set UniformBounds2.ValuationDescent2.ForwardStep
 open UniformBounds2 (ht upper_companion)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
-theorem residue_bigraded_system_of_growth (lim : UniformBounds2.ExistsGrowthSubmodule) (hres : UniformBounds2.ModPReductionGrowth) (hJacobianOrBasis : UniformBounds2.jacobianBoundOrAdaptedBasis) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (conductor_bounds_of_weight_zero_quotient : UniformBounds2.localJacobianBoundProperties) : UniformPoints2.C.ResidueBigradedSystem := by
+theorem residue_bigraded_system_of_growth (lim : UniformBounds2.ExistsGrowthSubmodule) (hres : UniformBounds2.ModPReductionGrowth) (hJacobianOrBasis : UniformBounds2.jacobianBoundOrAdaptedBasis) (hAdaptedBasis : UniformBounds2.adaptedBasisProperties) (hLocalJacobianBounds : UniformBounds2.localJacobianBoundProperties) : UniformPoints2.C.ResidueBigradedSystem := by
   intro L S σ τ _ _ _ _ _ _ _ _ O φ u i E ε w Δ hScalarSub lo cs f coordWeight un hw f' 𝒱 I Θ y h F ι _ _ _ x hDiffBound uy hThetaNe hF
   obtain ⟨t, htDef⟩ : ∃ t : ∀ U : ValuationSubring L, U.ValueGroup, t = ht fun i => (x i : L) := ⟨_, rfl⟩
   have t0 : ∀ U, 0 < t U := fun U => htDef ▸ one_pos.trans_le (le_max_left _ _)
@@ -44,17 +44,17 @@ theorem residue_bigraded_system_of_growth (lim : UniformBounds2.ExistsGrowthSubm
   rintro v P g n r c c' d hdNe n0 hAux γ hγ ⟨a, p, hpSpec⟩ ⟨b, q, hqB⟩
   obtain ⟨e1, e2, hDetCond⟩ := curve_valuation_ratio_cases (v := v) (fun i e => hdNe (Matrix.det_eq_zero_of_column_eq_zero i fun a => (congrArg (Δ a) e).trans (map_zero _)))
     γ g (MvPolynomial.aeval v P) (map_log_jacobian_det Δ v) hThetaNe r
-  have regressionCoeffs : LevelFunction φ (u i * Θ) (φ ⟨_, h⟩) := ⟨h, rfl⟩
+  have hLevelTheta : LevelFunction φ (u i * Θ) (φ ⟨_, h⟩) := ⟨h, rfl⟩
   have hbSatisfies : LevelFunction φ (b : L) _ := ⟨b.2, hqB⟩
-  obtain ⟨m, hm, am⟩ := exists_residue_lift_with_height_bound dvr_of_transcendence_center conductor_bounds_of_weight_zero_quotient lim hres ε hScalarSub lo cs f coordWeight un hw f' (A := g / ∏ i, v i) (g := a) (η := b * Θ) hdNe n0 hAux hγ
-    (by rw [e1]; exact ⟨a.2, hpSpec⟩) (by rw [e1, ← e2, mul_left_comm]; exact hbSatisfies.mul regressionCoeffs)
-  have hBound := level_function_div lo hm regressionCoeffs hThetaNe
+  obtain ⟨m, hm, am⟩ := exists_residue_lift_with_height_bound hAdaptedBasis hLocalJacobianBounds lim hres ε hScalarSub lo cs f coordWeight un hw f' (A := g / ∏ i, v i) (g := a) (η := b * Θ) hdNe n0 hAux hγ
+    (by rw [e1]; exact ⟨a.2, hpSpec⟩) (by rw [e1, ← e2, mul_left_comm]; exact hbSatisfies.mul hLevelTheta)
+  have hBound := level_function_div lo hm hLevelTheta hThetaNe
   rw [mul_div_mul_left _ _ un.1, hDetCond] at hBound
   have hDiffI := hDiffBound I (.inl rfl)
-  refine ⟨⟨_, hBound.1⟩, ⟨fun U k => ?_, b1 conductor_bounds_of_weight_zero_quotient f hDiffI.1 hThetaNe2 hDiffI.2 (am I hDiffI.1) (mul_pos (pow_pos (one_pos.trans hValGt) _) (pow_pos (t0 I) _)).ne'
+  refine ⟨⟨_, hBound.1⟩, ⟨fun U k => ?_, b1 hLocalJacobianBounds f hDiffI.1 hThetaNe2 hDiffI.2 (am I hDiffI.1) (mul_pos (pow_pos (one_pos.trans hValGt) _) (pow_pos (t0 I) _)).ne'
     (lt_of_le_of_lt p.2 ?_)⟩, hBound.2⟩
   · have hDiffU := hDiffBound U (.inr k)
-    exact b2 conductor_bounds_of_weight_zero_quotient f hDiffU.1 hThetaNe2 hDiffU.2 (am U hDiffU.1) hJacobianOrBasis n0 (pow_pos (t0 U) d).ne' ((p.1 U k).trans_eq (pow_mul' _ _ _)) ((q.1 U k).trans_eq (pow_mul' _ _ _))
+    exact b2 hLocalJacobianBounds f hDiffU.1 hThetaNe2 hDiffU.2 (am U hDiffU.1) hJacobianOrBasis n0 (pow_pos (t0 U) d).ne' ((p.1 U k).trans_eq (pow_mul' _ _ _)) ((q.1 U k).trans_eq (pow_mul' _ _ _))
   · rw [mul_pow, ← pow_mul', ← pow_mul']
     exact mul_lt_mul_of_pos_right (pow_lt_pow_right₀ hValGt (Nat.mul_lt_mul_of_pos_left c.lt_succ_self n0)) (pow_pos (t0 I) _)
 end UniformPoints2.DerivationRatioBounds.C

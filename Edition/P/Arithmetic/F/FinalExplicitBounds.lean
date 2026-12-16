@@ -139,12 +139,12 @@ theorem curve_point_count_final_bound : ShiftedBoxCurveCountBound finalBound :=
   shifted_box_bound_of_inputs _ auxiliary_arithmetic_input shift_evalEval_formula shift_preserves_degree_bound shift_preserves_abs_irreducible shift_preserves_genus bivariate_eval_compat_holds
     total_degree_bound_holds hypersurface_dim_le_one polynomial_parameter_constant_holds shifted_box_reduction_holds
 
-theorem height_bounds_of_growth_lift : ∃ G, Lift G finalBound ∧ UnrestrictedDenseHeightBound G ∧ IntegralPointBound G := by
+theorem exists_lift_height_and_integral_point_bound : ∃ G, Lift G finalBound ∧ UnrestrictedDenseHeightBound G ∧ IntegralPointBound G := by
   rw [final_bound_eq_jump_seven_six]
   exact exists_lift_integral_point_bound AckermannBounds5.base_bound_is_growth HeightBounds12.combined_bounds_at_height_threshold.1 lifted_vojta_height_bound lifted_vojta_le_base_bound
 
 theorem ternary_form_count_final_bound : IntegralPointCounting2.SphereCaps.IntegerCapCountBound finalBound :=
-  have ⟨G, lift, fibre, saturated_of_lift_base⟩ := height_bounds_of_growth_lift
-  IntegralPointCounting2.ModularIndependence.lift_bound_of_fibre_and_point_bounds G _ lift fibre saturated_of_lift_base
+  have ⟨G, lift, fibre, hIntegralPointBound⟩ := exists_lift_height_and_integral_point_bound
+  IntegralPointCounting2.ModularIndependence.lift_bound_of_fibre_and_point_bounds G _ lift fibre hIntegralPointBound
 
 end ArithmeticCore.FinalExplicitBounds

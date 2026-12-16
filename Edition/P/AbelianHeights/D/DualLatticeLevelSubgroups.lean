@@ -62,7 +62,7 @@ theorem residue_mem_residueSubgroup_iff {M : ℕ} (hM : 0 < M) {P : AddSubgroup 
   rw [hk]
   exact P.add_mem hn' (hP k)
 
-theorem hChartBounds {M : ℕ} (hM : 0 < M) (τ : Matrix (Fin g) (Fin g) ℂ) {P : AddSubgroup (Fin g ⊕ Fin g → ℚ)}
+theorem latticeDescription_residueSubgroup {M : ℕ} (hM : 0 < M) (τ : Matrix (Fin g) (Fin g) ℂ) {P : AddSubgroup (Fin g ⊕ Fin g → ℚ)}
     (hP : ∀ k : Fin g ⊕ Fin g → ℤ, (fun j => (M : ℚ) * k j) ∈ P) (hden : ∀ q ∈ P, ∃ n, q = rationalLabel M n)
     (Q : (Fin g → ℂ) → Prop) (hQ : ∀ z, Q z ↔ ∃ q ∈ P, z = remaining_condition τ q) : LatticeDescription τ M Q (residueSubgroup M P) := by
   intro z
@@ -129,8 +129,8 @@ public theorem dual_pair_for_lattice_of_analytic : thetaDensityStep := by
         exact ⟨k, by linarith⟩
     choose c hc using hc
     exact ⟨c, funext fun j => by simp only [rationalLabel]; rw [← hc j]; field_simp⟩
-  refine ⟨residueSubgroup M pullback3, residueSubgroup M PD, ⟨?_, ?_⟩, hChartBounds hM τ hMemPullback hPullbackRescale _ ?_,
-    hChartBounds hM τ hMemPD hPDRescale _ ?_⟩
+  refine ⟨residueSubgroup M pullback3, residueSubgroup M PD, ⟨?_, ?_⟩, latticeDescription_residueSubgroup hM τ hMemPullback hPullbackRescale _ ?_,
+    latticeDescription_residueSubgroup hM τ hMemPD hPDRescale _ ?_⟩
   · rintro a ⟨n, rfl, hn⟩
     obtain ⟨n', h1, h2⟩ := (hT.periods (remaining_condition τ (rationalLabel M n))).1 (hTheta _ hn)
     have hnn : n = n' := by

@@ -76,7 +76,7 @@ theorem octic_relations_of_quadrics {K : Type} [Field K] (α A B C E : K) (hα :
     - 10 * P ^ 6 * Q ^ 2 * β + 2 * P ^ 4 * Q ^ 4 * β ^ 2 + 21 * P ^ 4 * Q ^ 4
     - 10 * P ^ 2 * Q ^ 6 * β + Q ^ 8 * β ^ 2 + 2 * Q ^ 8) * hβ
 
-theorem trivial_of_quartic_vanish {K : Type} [Field K] (u : Fin 4 → K) (i0 hNoDense hIotaTwo2 hDichotomy12 : Fin 4) (hNeFirst : i0 ≠ hNoDense)
+theorem on_permuted_octic_of_vanish {K : Type} [Field K] (u : Fin 4 → K) (i0 hNoDense hIotaTwo2 hDichotomy12 : Fin 4) (hNeFirst : i0 ≠ hNoDense)
     (hNeSecond : i0 ≠ hIotaTwo2) (hNeThird : i0 ≠ hDichotomy12) (h12 : hNoDense ≠ hIotaTwo2) (h13 : hNoDense ≠ hDichotomy12) (h23 : hIotaTwo2 ≠ hDichotomy12)
     (hs : u i0 + u hNoDense + u hIotaTwo2 + u hDichotomy12 = 0) (hF : F (u i0) (u hNoDense) (u hIotaTwo2) (u hDichotomy12) = 0) :
     OnPermutedOctic u := by
@@ -97,7 +97,7 @@ theorem permuted_octic_of_eighth_power_witness : EighthPowerWitnessImpliesOctic 
   have hC : -C ^ 8 = u (σ 2) := by rw [hEightLeMax]; ring
   have hE : -E ^ 8 = u (σ 3) := by rw [hEBounds]; ring
   rw [hEighthPower, hRatioPowEight, hC, hE] at hs hF
-  exact permuted_octic_of_eighth_power_witness.trivial_of_quartic_vanish u _ _ _ _ (σ.injective.ne (by decide)) (σ.injective.ne (by decide))
+  exact permuted_octic_of_eighth_power_witness.on_permuted_octic_of_vanish u _ _ _ _ (σ.injective.ne (by decide)) (σ.injective.ne (by decide))
     (σ.injective.ne (by decide)) (σ.injective.ne (by decide)) (σ.injective.ne (by decide))
     (σ.injective.ne (by decide)) hs hF
 

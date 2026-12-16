@@ -22,7 +22,7 @@ theorem height_of_polynomial_bound {q : ℚ} (h : PureShimuraBounds2.flagWeights
   obtain ⟨P', p1, -, c', e'⟩ := PureShimuraBounds2.K.EqualityExpansion.inv2 p0 c d e
   obtain rfl | z := eq_or_ne q 0
   exacts [Nat.zero_le _, Rat.den_inv_of_ne_zero z ▸ PureShimuraBounds2.K.EqualityExpansion.den p1 c' e']
-theorem sum_inclusion_projection (li : GaloisAnnihilatorHeightBound) : ScaledBoundStatement := fun n D μ₀ h₀ g r B 𝔲 e R ⟨hScaleChain, hGraph, hSubAdd, sα, hRhoSpec, _⟩ => by
+theorem sum_inclusion_projection (li : BoundedGeneralizedInverse) : ScaledBoundStatement := fun n D μ₀ h₀ g r B 𝔲 e R ⟨hScaleChain, hGraph, hSubAdd, sα, hRhoSpec, _⟩ => by
   obtain ⟨hCore, sd, -⟩ : PureShimuraBounds2.isBoundedDatum B.D R := hSubAdd.1
   replace hCore : ScaleAtLeast65536 R := hCore
   refine ⟨le_E_of_le 3 hScaleChain.1, le_E_of_le 3 (le_add_self.trans hGraph), fun i p p' => heightAtMost_mono (height_of_polynomial_bound (hRhoSpec i p p')) (GrowthBounds.le_E 3 R), fun t h A hBound b i => ?_⟩

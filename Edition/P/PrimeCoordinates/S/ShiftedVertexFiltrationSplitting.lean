@@ -29,7 +29,7 @@ theorem map_shifted_vertex_eq_box_half_h {Y' : EquivariantFiltrationPair b} (hY 
   have h := map_cancellation_and_gram d.toDimensionPreservingMap hY.preservesOpposite (EquivariantFamilyData.HasDefectBound.hasDefectBound_b_cancels Φ Φ.defect_bound).1
   rw [hY.2, EquivariantFamilyData.shiftedVertexProduct, EquivariantDimensionMap.toFiltration3, EquivariantDimensionMap.toFiltration3, EquivariantDimensionMap.toFiltration3, toFiltration_box_of_gram_le, toFiltration_smul]
   rw [toFiltration_smul, inner_smul_right2, inner_smul_right2, h.2.2]
-theorem map_sig_eq_box_half_V {Y' : EquivariantFiltrationPair b} (hY : d.MapsBasePair Y Y') :
+theorem map_sig_eq_box_scaled_VPrime {Y' : EquivariantFiltrationPair b} (hY : d.MapsBasePair Y Y') :
     d.toFiltration3 Φ.sig = d.toFiltration3 Φ.H₀ ⊞₂ (((p : ℝ≥0) + 1) / 2) • Y'.V' := by
   obtain ⟨h₁, h₂⟩ := filtration_eq_of_rel hY
   have hOppositeV : Filtration2.IsOpposite (d.toFiltration3 Y.V) (d.toFiltration3 Y.V') := h₁.symm ▸ h₂.symm ▸ Y'.opposite_V
@@ -93,7 +93,7 @@ theorem shifted_vertex_filtration_splitting (hX : d.MapsBasePair X X') (hK : Φ.
   have hb := map_b_ortho_generators_succ Φ hN hX hK B
   obtain ⟨e₁, e₂, e₃⟩ := shifted_norm_and_split_of_ortho Φ hM (hb 0 γ.roundedProfile).2 h₁ h₂
   have e₄ := map_shifted_vertex_eq_box_half_h Φ hγ
-  refine ⟨e₁, e₂, e₃, by rw [map_sig_eq_box_half_V Φ hγ, e₂, e₄, reassoc_rounded_f_half_V (hb 0)], fun δ i hi => ?_⟩
+  refine ⟨e₁, e₂, e₃, by rw [map_sig_eq_box_scaled_VPrime Φ hγ, e₂, e₄, reassoc_rounded_f_half_V (hb 0)], fun δ i hi => ?_⟩
   obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le' hi
   exact e₄ ▸ (hb i).box ((isOrthoToGenerators_h_of_ne B γ (Nat.succ_ne_zero i).symm).smul _) δ
 

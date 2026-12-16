@@ -87,7 +87,7 @@ lemma card_pow_le_card_scaled (n m l k : ℕ) : #(weightLevelSet n m l) ^ k ≤ 
     simpa [mul_assoc] using this
   refine mem_filter.2 ⟨mem_boxFinset_of_wt_le e.le, e, ?_⟩
   rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type_right]; simp [(h _).2]
-lemma card_weightLevel_sqrt_growth : ∃ c : ℝ, 0 < c ∧ (∀ n m l, (#(weightLevelSet n m l) : ℝ) ≤ 2 ^ (c * √m)) ∧
+lemma card_weightLevel_two_pow_sqrt_growth : ∃ c : ℝ, 0 < c ∧ (∀ n m l, (#(weightLevelSet n m l) : ℝ) ≤ 2 ^ (c * √m)) ∧
     (∀ n j, (#(weightPairs n j) : ℝ) ≤ (j + 1) ^ 4 * 2 ^ (c * √(2 * j))) ∧
     ∀ c' < c, 0 < c' → ∃ m : ℕ, 0 < m ∧ ∀ k : ℕ, ∃ n l, 2 ^ (c' * √m * k) ≤ (#(weightLevelSet n (k * k * m) l) : ℝ) := by
   let f : ℕ × ℕ × ℕ → ℝ := fun p => Real.logb 2 #(weightLevelSet p.1 p.2.1 p.2.2) / √p.2.1
@@ -154,7 +154,7 @@ def QuadrilateralBound {Y : Type} (d : Y → Y → ℝ) (x y θ : ℝ) (a b c e 
     + x ^ 2 + y ^ 2 + θ ^ 2 * (d p p' ^ 2 + d q q' ^ 2) / 2
 set_option maxHeartbeats 600000 in
 lemma quadrilateralBound_of_point (h : NormMultFunctional φ) (x y : ℕ) {θ : ℝ} (hThetaPos4 : 0 < θ) (a b c e p p' q q') : QuadrilateralBound (d φ) x y θ a b c e p p' q q' := by
-  obtain ⟨κ, hKappaPos, g1, g2, hLower⟩ := card_weightLevel_sqrt_growth
+  obtain ⟨κ, hKappaPos, g1, g2, hLower⟩ := card_weightLevel_two_pow_sqrt_growth
   refine le_of_mul_le_mul_left (le_of_tendsto (x := 𝓝[<] κ) ((tendsto_id.mul_const _).mono_left nhdsWithin_le_nhds)
     (mem_of_superset (Ioo_mem_nhdsLT hKappaPos) fun κ' k => ?_)) hKappaPos
   obtain ⟨m, m0, hLower⟩ := hLower κ' k.2 k.1

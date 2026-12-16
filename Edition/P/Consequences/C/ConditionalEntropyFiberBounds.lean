@@ -90,9 +90,9 @@ theorem prob_true3 (μ : ArithmeticResults.SumProduct2.FiniteDistribution Ω) (h
 theorem partition_entropy_comp_injective2 {γ : Type} (μ : ArithmeticResults.SumProduct2.FiniteDistribution Ω) (X : Ω → α) (e : α → γ)
     (he : Function.Injective e) : μ.partitionEntropy (fun ω => e (X ω)) = μ.partitionEntropy X := by
   simp only [ArithmeticResults.SumProduct2.FiniteDistribution.partitionEntropy]
-  have hExtensionRelation : μ.supp.image (fun ω => e (X ω)) = (μ.supp.image X).image e := by
+  have hImageEq : μ.supp.image (fun ω => e (X ω)) = (μ.supp.image X).image e := by
     rw [Finset.image_image]; rfl
-  rw [hExtensionRelation, Finset.sum_image fun x _ y _ h => he h]
+  rw [hImageEq, Finset.sum_image fun x _ y _ h => he h]
   refine Finset.sum_congr rfl fun x _ => ?_
   simp only [he.eq_iff]
 
@@ -161,10 +161,10 @@ variable {Ω α β : Type}
 
 theorem condEntropy_le_of_good_fibers (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (X : Ω → α) (Y : Ω → β) (G : Ω → Prop)
     (M n : ℕ) (hM : 1 ≤ M) (hFiberCard6 : ∀ y, #((μ.supp.filter fun ω => G ω ∧ Y ω = y).image X) ≤ M)
-    (imported_bound_spec : #(μ.supp.image X) ≤ n) :
+    (hImageCard : #(μ.supp.image X) ≤ n) :
     μ.condEntropy X Y ≤ Real.log 2 + Real.log M + μ.hProb2 (fun ω => ¬ G ω) * Real.log n := by
   have hFiberCard : ∀ y, #((μ.supp.filter fun ω => ¬ G ω ∧ Y ω = y).image X) ≤ n := fun y =>
-    le_trans (Finset.card_le_card (Finset.image_subset_image (Finset.filter_subset _ _))) imported_bound_spec
+    le_trans (Finset.card_le_card (Finset.image_subset_image (Finset.filter_subset _ _))) hImageCard
   have hnn : ∀ P : Ω → Prop, 0 ≤ μ.hProb2 P := fun P => Finset.sum_nonneg fun ω _ => hμ.1 ω
   set g : β → ℝ := fun y => μ.hProb2 fun ω => G ω ∧ Y ω = y with hg
   set h : β → ℝ := fun y => μ.hProb2 fun ω => ¬ G ω ∧ Y ω = y with hh

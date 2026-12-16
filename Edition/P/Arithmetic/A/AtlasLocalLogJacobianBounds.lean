@@ -28,7 +28,7 @@ private theorem div_mem_and_val_div4 {G : ℕ → ℕ} (hG : Good G) (hS : Size2
   obtain ⟨hAValNe, -, -, -⟩ := val_inv_of_alg_of_size_ne_zero hG hS hy hz ha ha0
   obtain ⟨-, hBValInv, hbv, -⟩ := val_inv_of_alg_of_size_ne_zero hG hS hy hz hb hbNe18
   rw [div_eq_mul_inv]
-  exact ⟨z.A.mul_mem hAValNe hBValInv, by rw [mem_and_val_mul z hAValNe hBValInv, hbv, div_eq_mul_inv]⟩
+  exact ⟨z.A.mul_mem hAValNe hBValInv, by rw [val_mul_of_mem z hAValNe hBValInv, hbv, div_eq_mul_inv]⟩
 
 private theorem le_third_iterate_bounds {G : ℕ → ℕ} (hG : Good G) (g : ℕ) :
     g ≤ thirdIterate G g ∧ G (G g) ≤ thirdIterate G g ∧ G (G (G g)) ≤ thirdIterate G g ∧
@@ -94,7 +94,7 @@ theorem atlas_log_divisor_jacobian_bound {G : ℕ → ℕ} (hG : Good G) (hS : S
   obtain ⟨witness, hq⟩ := div_mem_and_val_div4 hG hS 𝒜.independent hGoodAll hκ.2 hφ hKappaNe10 hPhiNe9
   obtain ⟨hValH, -, -, -⟩ := val_inv_of_alg_of_size_ne_zero hG hS 𝒜.independent hGoodAll hh.2 hhNeZero
   have hValEq14 : z.val (κ / φ * h) = z.val κ / z.val φ * z.val h := by
-    rw [mem_and_val_mul z witness hValH, hq]
+    rw [val_mul_of_mem z witness hValH, hq]
   have hfr : HasLogDerivFrame (thirdIterate G g) 𝒜.τ shiftDerivation (𝒜.t i) (κ / φ * h) :=
     has_log_deriv_frame_mono (by have := succ_le_growth4 hG (G g); omega)
       (hAtlas2 g k V q s 𝒜 shiftDerivation K D φ κ h i h𝒜 hDual15 hU hK hκ.1 hD hh)

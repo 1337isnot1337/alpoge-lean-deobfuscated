@@ -80,7 +80,7 @@ private theorem eq_zero_of_shifted_support_high (A : Finset K) (n : ℕ) : ∀ (
     (∀ a : Fin n → K, (∀ l, a l ∈ A) → ∀ b ∈ (shiftAlgHom a f).support, t ≤ b.degree) → f = 0 := by
   induction n with
   | zero =>
-    intro d t f _ hdt hOrdInjective
+    intro d t f _ hdt hShiftOrderGe
     have ht : 0 < t := by
       rcases Nat.eq_zero_or_pos t with h | h
       · simp [h] at hdt
@@ -93,11 +93,11 @@ private theorem eq_zero_of_shifted_support_high (A : Finset K) (n : ℕ) : ∀ (
     have h0 : (0 : Fin 0 →₀ ℕ) ∈ (shiftAlgHom (fun l => l.elim0) f).support := by
       rw [eq_C_of_isEmpty f]
       simpa [shiftAlgHom] using hx
-    have := hOrdInjective (fun l => l.elim0) (fun l => l.elim0) 0 h0
+    have := hShiftOrderGe (fun l => l.elim0) (fun l => l.elim0) 0 h0
     simp at this
     omega
   | succ n ih =>
-    intro d t f hIndexWeightEq hdt hOrdInjective
+    intro d t f hIndexWeightEq hdt hShiftOrderGe
     by_contra hf
     set P := finSuccEquiv K n f with hPDef
     have hP : P ≠ 0 := fun h => hf ((finSuccEquiv K n).injective (by rw [map_zero]; exact h))
@@ -150,7 +150,7 @@ private theorem eq_zero_of_shifted_support_high (A : Finset K) (n : ℕ) : ∀ (
           induction l using Fin.cases with
           | zero => simpa using hc
           | succ j => simpa using ha j
-        have := hOrdInjective _ hConsMem (Finsupp.cons k β) (mem_support_iff.mpr hkReal)
+        have := hShiftOrderGe _ hConsMem (Finsupp.cons k β) (mem_support_iff.mpr hkReal)
         rw [degree_cons] at this
         omega
       have hroots : (t - s) • A.val ≤ h.roots := by

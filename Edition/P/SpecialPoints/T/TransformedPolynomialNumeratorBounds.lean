@@ -70,7 +70,7 @@ theorem jet_and_structure_bounds_of_pairings (kl : realizedFrameIdentities) (gat
   exact gatherAt T m _ (model_bound_mono2 ms.1 ((scaleOfGrowthBound g ms.1.1).up (i := 0))) ξ ε p n a j x i h
 omit p
 include g
-theorem bounded_transform_numerators_of_inputs (fr : LocalStructureStatement) (gb : existsNormalizedJetFrame) (kl : realizedFrameIdentities) (no : PrimeAvoidanceFiniteness F) (en : BoundedIntegralProps F) (gatherAt : genericDerivativeBound F) (selectByKeyOrder : shortJetRepresentations F) (hFirstCond : boundedPairingNumerators F) : boundedTransformNumerators (hxPolar F) :=
+theorem bounded_transform_numerators_of_inputs (fr : LocalStructureStatement) (gb : existsNormalizedJetFrame) (kl : realizedFrameIdentities) (no : PrimeAvoidanceFiniteness F) (en : BoundedIntegralProps F) (gatherAt : genericDerivativeBound F) (selectByKeyOrder : ShortRowPairingAndTransformRepresentations F) (hFirstCond : boundedPairingNumerators F) : boundedTransformNumerators (hxPolar F) :=
     fun T D o C m is R s E₀ K μ ψ a c hTraceInput hTracePairing hIgnore ex hc hr l H ν 𝒬 sh w b hw Q hQ e => by
   have ms := hTraceInput.2.1
   obtain ⟨f, ⟨e', he, Φ, fx, -, dg, q⟩, hf⟩ := selectByKeyOrder.2 T D o C m is R s E₀ K μ ψ a c hTraceInput hTracePairing hIgnore ex hc hr l H ν 𝒬 sh w b hw Q hQ e

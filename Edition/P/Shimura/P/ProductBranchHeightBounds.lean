@@ -94,7 +94,7 @@ theorem RationalPeriodMap.abs_entry_le_tower_bound {R : ℕ} (hContainsSL2 : Pur
   · simp only [Fintype.card_prod, Fintype.card_sum, Fintype.card_fin]
     exact by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | exact PureShimuraBounds2.Setup6.constantLift hContainsSL2 (by decide) | with_reducible first | apply PureShimuraBounds2.Setup6.ad hContainsSL2 | apply PureShimuraBounds2.Setup6.segmentProfile hContainsSL2 | apply PureShimuraBounds2.Setup6.scale2 hContainsSL2 | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL2
 open Polynomial (C eval_add eval_mul eval_pow eval_C eval_X eval_ofNat) in
-theorem RationalPeriodMap.exists_denominator_pow_bound (l : MixedShimura2.auxiliaryForms) (G : MixedShimura2.GeometricAndArithmeticHypotheses) (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) {R₀ R : ℕ} (hContainsSL2 : PureShimuraBounds2.ScaleAtLeast65536 R) (sz : PureShimuraBounds2.Setup6.SizeAtMost2 B₂.E R) (n₂ : E₂.n ≤ R)
+theorem RationalPeriodMap.exists_denominator_pow_bound (l : MixedShimura2.auxiliaryForms) (G : MixedShimura2.GeometricAndArithmeticHypotheses) (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.UniformProjectionAndSpanExponentBound) {R₀ R : ℕ} (hContainsSL2 : PureShimuraBounds2.ScaleAtLeast65536 R) (sz : PureShimuraBounds2.Setup6.SizeAtMost2 B₂.E R) (n₂ : E₂.n ≤ R)
     (hA : ∀ i k, |Λ i k| ≤ R) (re : PureShimuraBounds2.fundamentalDomainReach E₂ R₀) (smul_of_isIntegral : PureShimuraBounds2.projectionEntryBound E₂ R₀ R) : ∃ c ≤ PureShimuraBounds2.A 36 R, ∀ U N y, E₂.TorsionMatrixCompatibility U y → E₂.PrimePowerOrbitLocalSpec U N →
     ∃ N' ≤ (N + 2) ^ c, B₂.E.PrimePowerOrbitLocalSpec (U.map (Λ.map Int.cast).mulVecLin) N' := by
   obtain ⟨a, _, ha⟩ := scaleChain B₂.E R hContainsSL2 sz
@@ -121,7 +121,7 @@ theorem RationalPeriodMap.exists_denominator_pow_bound (l : MixedShimura2.auxili
   rw [mulVec_mulVec w (castMap2 γ⁻¹), show castMap2 γ⁻¹ * castMap2 γ = 1 from (cast_integral_matrix_inv_products γ).2, one_mulVec]
 omit h
 
-theorem secondaryBranch_of_iterate_six (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) {F : ℕ → ℕ} (inducedMap : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (re : PureShimuraBounds2.AdaptedPolynomialBasis F) : ShimuraComponentBounds.DiagonalJoinBound F^[6] := by
+theorem secondaryBranch_of_iterate_six (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.UniformProjectionAndSpanExponentBound) {F : ℕ → ℕ} (inducedMap : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (re : PureShimuraBounds2.AdaptedPolynomialBasis F) : ShimuraComponentBounds.DiagonalJoinBound F^[6] := by
   intro g r B B' B₂ e E₂ e₂ R p p₂ hg s s' s₂ sd
   obtain ⟨b, ρ, m⟩ := exists_basis_of_siegelModel B.sum_single_mul_eq
   obtain ⟨b', ρ', m'⟩ := exists_basis_of_siegelModel B'.sum_single_mul_eq
@@ -145,6 +145,6 @@ theorem secondaryBranch_of_iterate_six (a : OptimalSubvarietyInputs) (x : LieAnd
 theorem secondaryBranch_mono {F G : ℕ → ℕ} (h : ShimuraComponentBounds.DiagonalJoinBound F) (l : ∀ R, F R ≤ G R) : ShimuraComponentBounds.DiagonalJoinBound G := fun g r B B' B₂ e E₂ e₂ R p p₂ hg s s' s₂ sd U =>
   (h g r B B' B₂ e E₂ e₂ R p p₂ hg s s' s₂ sd U).imp fun _ q => ⟨fun N y o d => (q.1 N y o d).imp fun _ q =>
     ⟨q.1.trans (Nat.pow_le_pow_right (by omega) (l R)), q.2⟩, q.2⟩
-theorem secondaryBranch_holds (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) : ShimuraComponentBounds.principalModelReductionFromInputs := fun _ _ p =>
+theorem secondaryBranch_holds (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.UniformProjectionAndSpanExponentBound) : ShimuraComponentBounds.principalModelReductionFromInputs := fun _ _ p =>
   secondaryBranch_mono (secondaryBranch_of_iterate_six a x scaleChain p.inducedMap.toMonotoneWithAckermannLowerBound p.red) (ShimuraComponentBounds.iterate_mono_count p.inducedMap.toMonotoneWithAckermannLowerBound (by norm_num))
 end MixedShimura3.T

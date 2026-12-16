@@ -53,7 +53,7 @@ theorem hBEstimate2 (h : IsIrreducibleClosed (s.affineLineGrading j) v) (h' : Is
 end
 theorem fin (h : DominatesIterates F G) (b : ScaleAtLeast65536 R) (j : ℕ) (l : j ≤ 99 := by omega) : (scaleOfGrowthBound h.1 b).affineLineGrading j ≤ G R := ((scaleOfGrowthBound h.1 b).up l).trans (h.2 R)
 
-theorem weight_vector_bound_of_inputs (h : DominatesIterates F G) (lin : GaloisAnnihilatorHeightBound F) (jet_row_reconstruction_of_inputs : jetRowReconstruction F) : EigenvectorHeightBound G := fun D R 𝔱 y l x E ⟨b, c⟩ a z u m w => by
+theorem weight_vector_bound_of_inputs (h : DominatesIterates F G) (lin : BoundedLinearSystemSolutions F) (jet_row_reconstruction_of_inputs : jetRowReconstruction F) : EigenvectorHeightBound G := fun D R 𝔱 y l x E ⟨b, c⟩ a z u m w => by
   have x0 : x ≠ 0 := fun e => m (e ▸ zero_mem _)
   let s := scaleOfGrowthBound h.1 b
   have cd : ∀ j, Fintype.card (Fin D.n) ≤ s.affineLineGrading j := fun j => ((Fintype.card_fin _).trans_le c.1).trans (s.up j.zero_le)

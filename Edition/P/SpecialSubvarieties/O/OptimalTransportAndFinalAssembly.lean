@@ -76,7 +76,7 @@ omit [Fintype κ] in
 theorem SizeAtMost2.up {f : MvPolynomial κ ℤ} (h : SizeAtMost2 R f) (l : R ≤ R') : SizeAtMost2 R' f := ⟨h.1.trans l, fun m => (h.2 m).trans (Int.ofNat_le.2 l)⟩
 theorem HasBoundedAnnihilatingPolynomial.up {η : ℂ} (h : HasBoundedAnnihilatingPolynomial R η) (l : R ≤ R') : HasBoundedAnnihilatingPolynomial R' η := h.imp fun _ u => ⟨u.1, u.2.1.up l, u.2.2⟩
 omit [Fintype κ] in
-theorem orthogonal_trans3 {x y z : κ → ℂ} (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional y z) : NonzeroScalarProportional x z := by
+theorem proportional_trans {x y z : κ → ℂ} (h : NonzeroScalarProportional x y) (h' : NonzeroScalarProportional y z) : NonzeroScalarProportional x z := by
   obtain ⟨s, s0, rfl⟩ := h
   obtain ⟨t, t0, rfl⟩ := h'
   exact ⟨t * s, mul_ne_zero t0 s0, smul_smul _ _ _⟩
@@ -98,10 +98,10 @@ theorem complementDigitSum_hom_isSaturated (matrixCentralizer : ConeClosureDefin
   rintro w x w' x' e ⟨p, ⟨m, μ, u, q⟩, t⟩
   obtain ⟨p', ⟨m', ν, u', q'⟩, t'⟩ := complexity_mono d (le_ack_iterate2 9 R) w x w' x' e ⟨p, ⟨m, μ, u.1, q⟩, t⟩
   have := (matrixCentralizer κ R b k).1 η 𝓔 (a.up l) (fun f u => (e1 f u).up l) w x w' x' e fun f i s s0 =>
-    u.2 f i _ ⟨μ, rfl, orthogonal_trans3 (orthogonal_trans3 q t) ⟨s, s0, rfl⟩⟩
+    u.2 f i _ ⟨μ, rfl, proportional_trans (proportional_trans q t) ⟨s, s0, rfl⟩⟩
   refine ⟨p', ⟨m', ν, ⟨u', ?_⟩, q'⟩, t'⟩
   rintro f i _ ⟨_, rfl, s, s0, rfl⟩
-  obtain ⟨s', s1, rfl⟩ := orthogonal_trans3 q' t'
+  obtain ⟨s', s1, rfl⟩ := proportional_trans q' t'
   have := this f i (s * s'⁻¹) (mul_ne_zero s0 (inv_ne_zero s1))
   rwa [mul_smul, inv_smul_smul₀ s1] at this
 theorem exists_polynomial_simple_root (matrixCentralizer : ConeClosureDefinability) (b : ScaleAtLeast65536 R) (k : Fintype.card κ + 1 ≤ R) (m : MapsTo σ (MixedShimura3.hermitianDomain2 D μ₀) X) (hFinMod : Siegel2.F.ImportedModel X Θ 𝒯)
@@ -134,7 +134,7 @@ theorem exists_polynomial_simple_root (matrixCentralizer : ConeClosureDefinabili
     obtain ⟨p, v, w⟩ := hFinMod.image x (Function.ne_iff.2 ⟨i, u.1⟩) ⟨T, t, u.2⟩ fun k f hk o =>
       (e2 x).1 h f fun y ⟨q, v, w⟩ => (ZilberPink3.P.homogeneous_zero_iff_proportional hk w).2 (o q v.1)
     obtain ⟨-, μ, m', q⟩ := mem_of_zariski_closure_image z v w ((e2 x).1 h)
-    exact ⟨μ, m', orthogonal_trans3 q w⟩
+    exact ⟨μ, m', proportional_trans q w⟩
 end
 theorem iterate_add_le_of_ground_relation {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (hF : ∀ R, ScaleAtLeast65536 R → F R ≤ ack 23 R) {s Q : ℕ} (h : Q ≤ F^[12] (s + 65536)) (δ : ℕ) :
     F^[9] (δ + Q) ≤ ackermannBound2 (δ + s) := by
@@ -152,13 +152,13 @@ def CongruenceEmbeddingExists (F : ℕ → ℕ) : Prop := forAllPeriodPoints fun
   (e : CoordinateRankEmbedding D μ₀ r B 𝔲), separatedImageBound e (F R) ∧ ∀ M Λ, ZilberPink3.logT 9 g M → (F R).factorial ∣ M → e.IsLevelCompatible M Λ → ∀ γ ∈ Λ, ∀ i j, (N : ℤ) ∣ (γ.1 - 1) i j
 theorem final_assembly6 (fx : GrowthBounds.IsTrivialOn) (hOrderAux : formClosureAndSeparation) (l1 : SpecialSubvarietyAxioms) (hAlgebra3 : embeddingDomainCorrespondence) (matrixCentralizer : ConeClosureDefinability) (opt : OptimalSubgroupDescent) (lm : RationalPeriodMapAtLevel) (closedness_statement : GrowthDataFromUniform) {F : ℕ → ℕ} {S : Scheme2} (inducedMap : MonotoneWithAckermannLowerBound F)
     (hF : ∀ R, ScaleAtLeast65536 R → F R ≤ ack 23 R) (nm : PureShimuraBounds2.ExplicitInequalities2 F S) (emb : CongruenceEmbeddingExists F) (grp : CompatibleLevelSubgroup F) (heights_statement_holds : EmbeddingUniformBounds F S) (hx : HasEqualityFactorization F S) (rat : RationalImageAndCanonicalHeightBound F S)
-    (size_bound_sup_closure_holds : sizeBoundSupClosure F) : EffectiveMixedShimuraModelForm := fun n D μ₀ N s h₀ h₁ hThetaBounds hAux => by
+    (size_bound_sup_closure_holds : sizeBoundSupClosure F) : EffectiveMixedShimuraModelForm := fun n D μ₀ N s h₀ h₁ hNPos hAux => by
   have lt := lt_growth_self inducedMap
-  obtain ⟨g, r, B, 𝔲, e, s1, hSpec⟩ := emb n D μ₀ h₀ (s + 65536) N (Nat.le_add_left _ _) (LevelChoiceProof.small_mono28 h₁ (Nat.le_add_right _ _)) hThetaBounds (by omega)
+  obtain ⟨g, r, B, 𝔲, e, s1, hSpec⟩ := emb n D μ₀ h₀ (s + 65536) N (Nat.le_add_left _ _) (LevelChoiceProof.small_mono28 h₁ (Nat.le_add_right _ _)) hNPos (by omega)
   have hLt := (lt (s + 65536)).le
   generalize hR : F (s + 65536) = R at s1 hLt hSpec
   obtain ⟨M, hM⟩ : ∃ M, M = N * (E 9 (g + 65536) + F R).factorial := ⟨_, rfl⟩
-  have m0 : 0 < M := (Nat.mul_pos hThetaBounds (Nat.factorial_pos _)).trans_eq hM.symm
+  have m0 : 0 < M := (Nat.mul_pos hNPos (Nat.factorial_pos _)).trans_eq hM.symm
   have lv : ∀ k ≤ 9, ZilberPink3.logT k g M := fun k l => ⟨m0,
     ((Nat.factorial_dvd_factorial ((GrowthBounds.E_mono_index l _).trans (Nat.le_add_right _ _))).mul_left N).trans hM.symm.dvd⟩
   have hLevelNine := lv 9 le_rfl

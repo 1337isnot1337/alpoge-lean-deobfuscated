@@ -83,14 +83,14 @@ theorem lift_up_zero : O.Lift 1 0 (G.up (j + 1)) where
   symmetric2 := (hG.up_properties h j.le_succ).1
   le := by simpa using (hG.up_properties h j.le_succ).2.2.1
   gramUp L hL := by simpa using gram_up_self h hG hL
-  inducedMap := by rw [O.Z.F_zero_weight (by simp), one_smul, box_zero]
+  inducedMap_basisZero_eq := by rw [O.Z.F_zero_weight (by simp), one_smul, box_zero]
   controlled_approx L hL := (hG.prepend_and_up_controlled_approx h hL).2
 theorem lift_successor_one : O.Lift 1 1 (prependDigit G) where
   admissible_weight := isAdmissibleWeight.const 1
   symmetric2 := hG.prepend_digit_symmetric h
   le := by simpa using hG.prepend_digit_le_partition h
   gramUp L hL := by simpa using (hG.prepend_up_gram_and_nonpositive h hL).1
-  inducedMap := by rw [O.graph_prepend_digit_eq_growth_add_F h hG (reduceCoeffs_basis_ne_zero 0), reduce_coeffs_basis, one_smul]
+  inducedMap_basisZero_eq := by rw [O.graph_prepend_digit_eq_growth_add_F h hG (reduceCoeffs_basis_ne_zero 0), reduce_coeffs_basis, one_smul]
   controlled_approx L hL := (hG.prepend_and_up_controlled_approx h hL).1
 variable {O} {ϱ secondWeight : ℝ≥0} {γ γ' : ℝ → ℝ≥0} {q q' : LevelFunction W (j + 1)}
 theorem Lift.map_eval_of_reduction_ne_zero (hq : O.Lift ϱ γ q) {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) :
@@ -98,7 +98,7 @@ theorem Lift.map_eval_of_reduction_ne_zero (hq : O.Lift ϱ γ q) {a : LevelVecto
   obtain ⟨g, rfl⟩ := exists_first_basis_image ha
   have move : ∀ {x : LevelFunction W (j + 1)}, Eqv x → O.T.b.toFiltration3 g (O.inducedMap (x (evenLinearForm (basisVector 0)))) = O.inducedMap (x (evenLinearForm (basisImage g 0))) :=
     fun hx => by rw [O.T.transfer_equivariant, even_coordinate_action_apply, hx.action_linear_form g (reduceCoeffs_basis_ne_zero 0)]
-  rw [← move hq.symmetric2.eqv, hq.inducedMap, ← O.toFiltration_F_weight h hG hq.admissible_weight g (reduceCoeffs_basis_ne_zero 0), reduce_coeffs_basis, G',  G',
+  rw [← move hq.symmetric2.eqv, hq.inducedMap_basisZero_eq, ← O.toFiltration_F_weight h hG hq.admissible_weight g (reduceCoeffs_basis_ne_zero 0), reduce_coeffs_basis, G',  G',
     ← move (O.lift_up_zero h hG).symmetric2.eqv, GroupAction2.toFiltration3, isoTransfer_add, isoTransfer_smul]
   rfl
 theorem Lift.single_coordinate_condition (hq : O.Lift ϱ γ q) (g : LinearGroup p j) (i : ℕ) : EventuallyMatchesGrowth G g (Finsupp.single i ϱ) (q (evenLinearForm (basisImage g i))) :=
@@ -147,7 +147,7 @@ theorem Lift.smul (hq : O.Lift ϱ γ q) (c : ℝ≥0) : O.Lift (c * ϱ) (c • �
   symmetric2 := ⟨hq.symmetric2.eqv.smul c, fun E hE => (hq.symmetric2.inFixedPolar E hE).smul c⟩
   le := by simpa only [mul_smul] using hq.le.smul c
   gramUp L hL := by rw [inner_smul_left2, hq.gramUp L hL, NNReal.coe_mul, mul_assoc]
-  inducedMap := by rw [O.transfer_smul2, hq.inducedMap, smul_box, mul_smul, O.Z.F_smul_weight hq.admissible_weight c (by simp)]
+  inducedMap_basisZero_eq := by rw [O.transfer_smul2, hq.inducedMap_basisZero_eq, smul_box, mul_smul, O.Z.F_smul_weight hq.admissible_weight c (by simp)]
   controlled_approx L hL := by rw [degree_smul2 hq.admissible_weight hL, ControlledApprox, asymptotic_dist_smul, hq.controlled_approx L hL, mul_zero]
 private theorem Lift.controlled_approx_box_add_lifts (hq : O.Lift ϱ γ q) (hq' : O.Lift secondWeight γ' q') {L} (hL : Uniform2 L) :
     ControlledApprox (prefixPartitionSum W (j + 1) L) (q L ⊞₂ q' L) (transitionDigitSum D η l j (ϱ + secondWeight) (γ + γ') L) := by
@@ -200,7 +200,7 @@ theorem exists_lift_of_l2_tendsto {gammaSeq : ℕ → ℝ → ℝ≥0} {qs : ℕ
   · refine tendsto_nhds_unique (tendsto_gram (lim L hL) _) ?_
     exact tendsto_const_nhds.congr fun n => ((hq n).gramUp L hL).symm
   · refine tendsto_nhds_unique (((lipschitz_toFiltration O.T.inducedMap).continuous.tendsto _).comp (lim _ (nondegenerate_basis 0))) ?_
-    refine (tendsto_box tendsto_const_nhds (tendsto_of_dist_sq_tendsto_zero e fun n => ?_)).congr fun n => (hq n).inducedMap.symm
+    refine (tendsto_box tendsto_const_nhds (tendsto_of_dist_sq_tendsto_zero e fun n => ?_)).congr fun n => (hq n).inducedMap_basisZero_eq.symm
     rw [O.Z.dist_sq_F_eq_integral (hq n).admissible_weight hγ (by simp), O.measure_eq_logMeasure h hG]
   · exact controlledApprox_of_tendsto (lim L hL) (hTendsto4 L hL) fun n => (hq n).controlled_approx L hL
 theorem Lift.mass2 (hq : O.Lift ϱ γ q) {L} (hL : Uniform2 L) :

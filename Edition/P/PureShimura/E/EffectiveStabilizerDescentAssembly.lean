@@ -17,7 +17,7 @@ open Transfer4 (IsAdaptedPoint Lower2 queryKey digitIndex)
 open W (Le HasBoundedRepresentative reindexRat)
 open E (ComplexSubfield)
 open PureShimura2.LinearGroup (sameValueAt_trans sameValueAt_symm congr_refl2 sameValueAt_mul2 congr_one_mul_comm)
-theorem effective_descent_of_stabilizer (S : Scheme2) (pf : ValuationLowerBound2) (hSmul3 : truncatedSpace) (continuous_automorphy_det : ConjugateModularFormTransfer) (integral_homogeneous_descent_of_fin : integralHomogeneousDescent) (cls : SchemeClassFromZeroBound) (sigma_equivariant : transferAcrossDomain) {D : Datum2} {c : ℕ} (hc : PureShimuraBounds2.EffectiveStabilizerBounds.C.geometricStabilizerBound S D c) :
+theorem effective_descent_of_stabilizer (S : Scheme2) (pf : ValuationDecayExponentBound) (hSmul3 : AdaptedPointTransferByGaloisCompatibility) (continuous_automorphy_det : ConjugateModularFormTransfer) (integral_homogeneous_descent_of_fin : integralHomogeneousDescent) (cls : SchemeClassFromZeroBound) (sigma_equivariant : transferAcrossDomain) {D : Datum2} {c : ℕ} (hc : PureShimuraBounds2.EffectiveStabilizerBounds.C.geometricStabilizerBound S D c) :
     PureShimuraBounds2.EffectiveStabilizerBounds.C.periodicStabilizerConst S D (2 * D.n ^ 2 + 2 * c + 4) := by
   replace hc := fun y a => hc y a
   refine fun X B N k x y p v E n w m ψ lv hPrimary hSecondary ho hX hStAux st h o hundred_le_lam => by_contra fun ne => ?_

@@ -55,10 +55,10 @@ end PeriodIndexReduction
 
 theorem period_index_bounds : PeriodIndexBounds := by
   intro l Λ ℓ K1 _ _ ι l1 r hι hg hh hAuxCondition hCond8 hβ
-  obtain ⟨F, hF0, hFDiff, hFBound⟩ := exists_auxiliary_polynomial l Λ ℓ K1 ι l1 r hι hg hh hAuxCondition hCond8
-  obtain ⟨witness, hWitnessSpec⟩ := PeriodIndexReduction.map_int_complex_ne_zero_and_degree F (leftKer ℓ) hF0 hFDiff
+  obtain ⟨F, hF0, hFDeg, hFBound⟩ := exists_auxiliary_polynomial l Λ ℓ K1 ι l1 r hι hg hh hAuxCondition hCond8
+  obtain ⟨hFMapNeZero, hFMapDeg⟩ := PeriodIndexReduction.map_int_complex_ne_zero_and_degree F (leftKer ℓ) hF0 hFDeg
   have h1 : Λ.N ≤ (144 * leftKer ℓ) ^ 6 :=
-    multiplicity_degree_bound l Λ (leftKer ℓ) (Compat ℓ) (multiplicity_threshold_lt_order ℓ (by omega)) _ witness hWitnessSpec hFBound hβ
+    multiplicity_degree_bound l Λ (leftKer ℓ) (Compat ℓ) (multiplicity_threshold_lt_order ℓ (by omega)) _ hFMapNeZero hFMapDeg hFBound hβ
   exact ⟨h1, h1.trans (projectorPairDet_pow_le ℓ (by omega))⟩
 
 theorem height_scale_period_index_bounds : HeightScalePeriodIndexBounds := by

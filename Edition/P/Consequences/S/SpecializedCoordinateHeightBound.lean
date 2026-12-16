@@ -31,8 +31,8 @@ theorem restrict_coord_index_eq (hX : X.satisfiesStageHypotheses g) (a : X.U ⊕
 
 private theorem alg_of_size_mono4 {τ C : Type} [CommRing C] {e e' : ℕ} {u : τ → C} {t : C} (he : e ≤ e')
     (ht : AlgOfSize2 e u t) : AlgOfSize2 e' u t := by
-  obtain ⟨H, hHNe4, hEvalH6, hRest21⟩ := ht
-  exact ⟨H, hHNe4, (ArithmeticCore.V.Vojta.polynomial_bound_properties2 _ τ e e' H H).1 he hEvalH6, hRest21⟩
+  obtain ⟨H, hHNe4, hHBound, hRest21⟩ := ht
+  exact ⟨H, hHNe4, (ArithmeticCore.V.Vojta.polynomial_bound_properties2 _ τ e e' H H).1 he hHBound, hRest21⟩
 
 private theorem exceptional_mono {σ C : Type} [CommRing C] {e e' : ℕ} {t : σ → C} (he : e ≤ e')
     (ht : Exceptional2 e t) : Exceptional2 e' t := by
@@ -87,7 +87,7 @@ private theorem stage_bounds_le_growth_iterates {G : ℕ → ℕ} (hG : Good G) 
   obtain ⟨-, -, -, hmono, hAddBound9, hBounded, -⟩ := ArithmeticCore.V.Vojta.growth_closure_properties_hold G hG
   have hSumBound := fun i b x y (hx : x ≤ G^[i] b) (hy : y ≤ G^[i] b) => (hAddBound9 i b x y hx hy).1
   have hmul := fun i b x y (hx : x ≤ G^[i] b) (hy : y ≤ G^[i] b) => (hAddBound9 i b x y hx hy).2.1
-  have hMulBound := fun i b x y (hx : x ≤ G^[i] b) (hy : y ≤ G^[i] b) => (hAddBound9 i b x y hx hy).2.2.1
+  have hPowBound := fun i b x y (hx : x ≤ G^[i] b) (hy : y ≤ G^[i] b) => (hAddBound9 i b x y hx hy).2.2.1
   have hCompBound := fun i b x y (hx : x ≤ G^[i] b) (hy : y ≤ G^[i] b) => (hAddBound9 i b x y hx hy).2.2.2.2.2
   have up : ∀ {x b : ℕ} (i j : ℕ), i ≤ j → x ≤ G^[i] b → x ≤ G^[j] b := fun i j hij hx =>
     hx.trans (hmono i j _ _ hij le_rfl)
@@ -100,7 +100,7 @@ private theorem stage_bounds_le_growth_iterates {G : ℕ → ℕ} (hG : Good G) 
   · have hb : g ≤ G^[41] g := hmono 0 41 g g (by norm_num) le_rfl
     have hIterDouble : 2 * G^[41] g ≤ G^[42] g := hmul 41 g _ _ (small g 2 (by norm_num)) le_rfl
     have hg3 : g + 3 ≤ G^[42] g := hSumBound 41 g _ _ hb (small g 3 le_rfl)
-    have hCubeBound8 : (g + 3) ^ 3 ≤ G^[43] g := hMulBound 42 g _ _ hg3 (up 41 42 (by norm_num) (small g 3 le_rfl))
+    have hCubeBound8 : (g + 3) ^ 3 ≤ G^[43] g := hPowBound 42 g _ _ hg3 (up 41 42 (by norm_num) (small g 3 le_rfl))
     have hDoubleAtNonneg : 2 * G^[41] g * t ≤ G^[44] g :=
       hmul 43 g _ _ (up 42 43 (by norm_num) hIterDouble) (up 41 43 (by norm_num) (ht.trans hb))
     have h4 : 2 * G^[41] g * t * (g + 3) ^ 3 ≤ G^[45] g := hmul 44 g _ _ hDoubleAtNonneg (up 43 44 (by norm_num) hCubeBound8)
@@ -120,7 +120,7 @@ private theorem stage_bounds_le_growth_iterates {G : ℕ → ℕ} (hG : Good G) 
     have hGBound : G (G^[43] g + d) ≤ G^[45] b := hCompBound 44 b _ _ hIterAdd2 hIterAdd2
     have hIterLe20 : 2 * G^[41] g * t * G (G^[43] g + d) ≤ G^[46] b := hmul 45 b _ _ (up 43 45 (by norm_num) hDoubleAtNonneg) hGBound
     have hg3 : g + 3 ≤ G^[42] b := hSumBound 41 b _ _ (hgb.trans hb) (small b 3 le_rfl)
-    have hCubeBound8 : (g + 3) ^ 3 ≤ G^[43] b := hMulBound 42 b _ _ hg3 (up 41 42 (by norm_num) (small b 3 le_rfl))
+    have hCubeBound8 : (g + 3) ^ 3 ≤ G^[43] b := hPowBound 42 b _ _ hg3 (up 41 42 (by norm_num) (small b 3 le_rfl))
     have hProductBound16 : 2 * G^[41] g * t * (g + 3) ^ 3 ≤ G^[44] b := hmul 43 b _ _ hDoubleAtNonneg hCubeBound8
     have hProdLe29 : 2 * G^[41] g * t * (g + 3) ^ 3 * d ≤ G^[45] b :=
       hmul 44 b _ _ hProductBound16 (up 41 44 (by norm_num) (hdb.trans hb))
@@ -169,7 +169,7 @@ theorem exists_polynomial_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : Qua
   let u : B → Fin P.n → P.K := fun β => X.pairChartTuple hX shiftDerivation β.1.1 β.1.2.1 β.1.2.2
   have hCardLeG1 : Fintype.card B ≤ g₁ :=
     (Fintype.card_subtype_le _).trans ((X.card_chart_choice_le_instance_size hG hL hX hDerivative).trans hmLeG1)
-  obtain ⟨restrictTo2, hMappedFamily, hframes⟩ := hF g₁ P regularFunctions2 B u (pair_bounded_mono hmLeG1 (X.pair_bounded hG hL hX hDerivative))
+  obtain ⟨extraValues, hExtraAdmissible, hframes⟩ := hF g₁ P regularFunctions2 B u (pair_bounded_mono hmLeG1 (X.pair_bounded hG hL hX hDerivative))
     (X.pair_coord_condition_of_dual_basis hX hDerivative) hCardLeG1 (fun β i => quot_of_size_mono hmLeG1 (X.pair_chart_tuple_quot_of_size hG hL hX hDerivative _ _ _ i))
     (fun β => by simp only [u, P]; rw [X.pair_log_jacobian_eq]; exact β.2)
   have hRegularZero : X.normalizedPairCoords hX shiftDerivation 0 = 1 := rfl
@@ -206,21 +206,21 @@ theorem exists_polynomial_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : Qua
     have h2 : X.T.card ≤ r + 1 := (Finset.card_le_univ _).trans (by simp)
     have := hX.card_le
     simp only [Fintype.card_sum, Fintype.card_coe]; omega
-  have hGraded : E.StructuralData g₂ X.W :=
+  have hStructData : E.StructuralData g₂ X.W :=
     ⟨hSumCard.trans hgLeG2, hCardLe.trans hgLeG2, fun l => alg_of_size_mono4 hgLeG2 (hX.size l)⟩
-  have hHeightDominated : Field.IsAdmissible8 g₂ E.y (X.exceptionalValues shiftDerivation ∪ restrictTo2) := by
+  have hAdmissible : Field.IsAdmissible8 g₂ E.y (X.exceptionalValues shiftDerivation ∪ extraValues) := by
     obtain ⟨hEvalFew, hEvalOptimal⟩ := X.evaluation_set_few_optimal hG hL hX hDerivative
     refine ⟨(Finset.card_union_le _ _).trans ?_, fun f hf => ?_⟩
     · have h1 : m + G g₁ ≤ G^[0 + 1] (G g₁) :=
         (hAddBound9 0 (G g₁) _ _ (hmLeG1.trans hG1LeG) le_rfl).1
-      exact (Nat.add_le_add hEvalFew hMappedFamily.1).trans (h1.trans (hmono 1 2 _ _ (by norm_num) le_rfl))
+      exact (Nat.add_le_add hEvalFew hExtraAdmissible.1).trans (h1.trans (hmono 1 2 _ _ (by norm_num) le_rfl))
     · rcases Finset.mem_union.1 hf with hf | hf
       · exact alg_of_size_mono4 ((hmLeG1.trans hG1LeG).trans hGLeG2) (hEvalOptimal f hf)
-      · have h1 := hMappedFamily.2 f hf
+      · have h1 := hExtraAdmissible.2 f hf
         have hx : P.x ∘ regularFunctions2 = X.v ∘ e.symm := funext hPx
         rw [hx] at h1
         exact alg_of_size_mono4 hGLeG2 (alg_of_size_of_reindex X.v e.symm h1)
-  obtain ⟨h₀, hPointSpec6, hPointSpec, hPoint⟩ := hPBound E g₂ (γ ⊕ Fin (r + 1)) X.W (X.exceptionalValues shiftDerivation ∪ restrictTo2) hGraded hX.genTop hHeightDominated
+  obtain ⟨h₀, hPointSpec6, hPointSpec, hPoint⟩ := hPBound E g₂ (γ ⊕ Fin (r + 1)) X.W (X.exceptionalValues shiftDerivation ∪ extraValues) hStructData hX.genTop hAdmissible
   let N : MvPolynomial (γ ⊕ Fin (r + 1)) ℤ := ∏ i ∈ Finset.univ.filter (fun i => X.W i ≠ 0), MvPolynomial.X i
   refine ⟨h₀ * rename ι Q * N, ?_, ?_, ?_⟩
   · have hEffective := (ArithmeticCore.V.Vojta.polynomial_bound_properties2 _ (γ ⊕ Fin (r + 1)) _ 0 Q Q).2.2.2.2.2.2.2.2.2.1 hQb ι
@@ -266,7 +266,7 @@ theorem exists_polynomial_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : Qua
     simpa using hnz (.inr l) ((hX.chart2 b (hNonzero b hb)).1 l hl)
   have hc : ∀ j : X.U, c j ≠ 0 := fun j => by simpa using hnz (.inl j) (hX.indep.ne_zero (.inl j))
   have hNoneNe : fs none ≠ 0 := (val_inv_and_ne_zero3 z (hfA none) hNoneInvMem hX.denomNeZero).2
-  obtain ⟨a, logChordalDist, hajNe, hJ, hKey⟩ := X.global_bound_of_chart_expansions hX.card_le hX.bounded c x hxo hΛ hc fs hNoneNe logJacVals
+  obtain ⟨a, finiteChartChoice, hajNe, hJ, hKey⟩ := X.global_bound_of_chart_expansions hX.card_le hX.bounded c x hxo hΛ hc fs hNoneNe logJacVals
     (fun b hb ε s => X.val_minor_eq_sum_log_jacobians z hA hInvMem hValEq hX hDerivative hJacMem b hb ε s) V hV
   have hxA : ∀ i, P.x i ∈ z.A := fun i => by
     induction i using Fin.cases with
@@ -287,9 +287,9 @@ theorem exists_polynomial_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : Qua
     exact hTest _ (by rwa [aeval_rename] at hQ)
   have hframe := ((hframes F z fun f hf => hGeneratorsMem f (Finset.mem_union_right _ hf)).resolve_left hNotVanish)
   let a' : InfinitePlace F → B := fun v => ⟨a v, fun h0 => hajNe v (by simp only [logJacVals, h0, val_zero2])⟩
-  let b' : FinitePlace F → B := fun w => ⟨logChordalDist w, fun h0 => hJ w (by simp only [logJacVals, h0, val_zero2])⟩
+  let b' : FinitePlace F → B := fun w => ⟨finiteChartChoice w, fun h0 => hJ w (by simp only [logJacVals, h0, val_zero2])⟩
   have hPairingEq : ArithmeticCore.V.placeLogSum (fun β => z.val (P.logJacobian2 (u β))) (fun β i => z.val (u β i)) a' b' =
-      ArithmeticCore.V.placeLogSum logJacVals (fun β => X.specializedChartTuple c x β.1 β.2.1 β.2.2) a logChordalDist := by
+      ArithmeticCore.V.placeLogSum logJacVals (fun β => X.specializedChartTuple c x β.1 β.2.1 β.2.2) a finiteChartChoice := by
     have hj : ∀ β : B, z.val (P.logJacobian2 (u β)) = logJacVals β.1 := fun β => by
       simp only [u, P, logJacVals]
       rw [X.pair_log_jacobian_eq]
@@ -312,7 +312,7 @@ theorem exists_polynomial_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : Qua
       by_cases hw : ∃ i, w (z.val (u (b' w) i)) ≠ 1
       · rw [if_pos hw, if_pos ((hex w (b' w)).1 hw)]
       · rw [if_neg hw, if_neg fun h => hw ((hex w (b' w)).2 h)]
-  have h1 : ArithmeticCore.V.placeLogSum logJacVals (fun β => X.specializedChartTuple c x β.1 β.2.1 β.2.2) a logChordalDist ≤
+  have h1 : ArithmeticCore.V.placeLogSum logJacVals (fun β => X.specializedChartTuple c x β.1 β.2.1 β.2.2) a finiteChartChoice ≤
       1 / ((g₁ : ℝ) + 1) * logHeight (fun i => z.val (P.x i)) +
         G (g₁ + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|) :=
     hPairingEq.symm.trans_le (hframe a' b')
@@ -438,11 +438,11 @@ theorem exists_polynomial_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : Qua
     rw [mul_one_div, div_le_iff₀ (by positivity)]
     linarith
   have hab := le_of_coupled_bounds_of_coeff_le_half hANonneg htNonneg hSmall39 (logHeight_nonneg _) hY hΦ hxy
-  obtain ⟨constantsData, hConstants⟩ := stage_bounds_le_growth_iterates hG g (finrank ℚ F) X.T.card (by
+  obtain ⟨hFirstStageBound, hConstants⟩ := stage_bounds_le_growth_iterates hG g (finrank ℚ F) X.T.card (by
     have h1 : X.T.card ≤ r + 1 := (Finset.card_le_univ _).trans (by simp)
     have := hX.card_le; omega)
   have hCoeffBound : 2 * A + 2 * A * t * S₂ ≤ (G^[60] g : ℝ) := by
-    have := (Nat.cast_le (α := ℝ)).2 constantsData
+    have := (Nat.cast_le (α := ℝ)).2 hFirstStageBound
     push_cast at this
     simpa [hADef, htDef2, hS₂, hm, stageSizeBound] using this
   have hWeightedSumBound : 2 * A * d + 2 * A * t * S₁ + 2 * A * t * S₂ * d ≤ (G^[60] (g + finrank ℚ F) : ℝ) := by

@@ -43,7 +43,7 @@ theorem ackermann_absorb (d : ℕ) : d + ack 13 28 * d + ack 13 (d + 28) ≤ ack
   nlinarith
 
 
-theorem count_le_add {F : Type} [Field F] [NumberField F] {P Q R : HeightOneSpectrum (𝓞 F) → Prop}
+theorem primeLogNormSum_le_add {F : Type} [Field F] [NumberField F] {P Q R : HeightOneSpectrum (𝓞 F) → Prop}
     (hQ : {v | Q v}.Finite) (hR : {v | R v}.Finite) (h : ∀ v, P v → Q v ∨ R v) :
     primeLogNormSum P ≤ primeLogNormSum Q + primeLogNormSum R := by
   classical
@@ -77,7 +77,7 @@ theorem finite_bad_places {F : Type} [Field F] [NumberField F] {k : F} (hk : k �
     exact one_lt_inv_iff₀.mpr ⟨(Valuation.pos_iff _).mpr hk, h⟩
   · left; exact h
 
-theorem count_two_nonunit_le {F : Type} [Field F] [NumberField F] :
+theorem primeLogNormSum_two_nonunit_le {F : Type} [Field F] [NumberField F] :
     primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) => v.valuation F 2 ≠ 1) ≤ finrank ℚ F * Real.log 2 := by
   classical
   have hT := finite_bad_places (F := F) (k := 2) two_ne_zero
@@ -183,13 +183,13 @@ theorem sourceHeightLe_of_three_nonzero_terms (hD : FourNonzeroTermsHeightBound)
   have h3 : (primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => ∃ i, v.valuation F (c' i) ≠ 1) ≤
       (primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => ∃ i, v.valuation F (c i) ≠ 1) +
         primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => v.valuation F 2 ≠ 1 := by
-    refine count_le_add hfin (finite_bad_places two_ne_zero) fun v hWitness => ?_
+    refine primeLogNormSum_le_add hfin (finite_bad_places two_ne_zero) fun v hWitness => ?_
     obtain ⟨i, hi⟩ := hWitness
     by_contra hcon
     push Not at hcon
     apply hi
     fin_cases i <;> simp [c', hcon.1, hcon.2]
-  have h4 := count_two_nonunit_le (F := F)
+  have h4 := primeLogNormSum_two_nonunit_le (F := F)
   have h5 : ((finrank ℚ F : ℕ) : ℝ) + (ack 13 28 : ℕ) * (finrank ℚ F : ℕ) +
       (ack 13 (finrank ℚ F + 28) : ℕ) ≤ (ack 13 (finrank ℚ F + 29) : ℕ) := by
     exact_mod_cast ackermann_absorb (finrank ℚ F)
@@ -237,7 +237,7 @@ end off_lines_bound_of_four_nonzero_terms
 
 theorem off_lines_bound_of_four_nonzero_terms : OffLinesFromFourNonzeroTerms := by
   intro hD F _ _ N hN hNNeEight c x hc hsum hNBound2
-  have hNNonneg15 : N ≠ 0 := by omega
+  have hNNeZero : N ≠ 0 := by omega
   by_cases h0 : ∀ i, x i ≠ 0
   · have hH := hD F N hN hNNeEight c x
       ⟨hsum, fun i => mul_ne_zero (hc i) (pow_ne_zero _ (h0 i)), hNBound2⟩
@@ -255,24 +255,24 @@ theorem off_lines_bound_of_four_nonzero_terms : OffLinesFromFourNonzeroTerms := 
   have ht : ∀ j, j ≠ i → c j * x j ^ N ≠ 0 := by
     intro j hj h
     apply hNBound2 j i hj
-    rw [h, hi, zero_pow hNNonneg15, mul_zero, add_zero]
+    rw [h, hi, zero_pow hNNeZero, mul_zero, add_zero]
   rw [Fin.sum_univ_four] at hsum
   fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue] at hi
   · refine off_lines_bound_of_four_nonzero_terms.source_height_le_of_three_term_relation hD hN hNNeEight hc 1 2 3 (fun j hj => ?_) (ht 1 (by decide))
       (ht 2 (by decide)) (ht 3 (by decide))
-      (by rw [hi, zero_pow hNNonneg15] at hsum; linear_combination hsum)
+      (by rw [hi, zero_pow hNNeZero] at hsum; linear_combination hsum)
     fin_cases j <;> simp_all
   · refine off_lines_bound_of_four_nonzero_terms.source_height_le_of_three_term_relation hD hN hNNeEight hc 0 2 3 (fun j hj => ?_) (ht 0 (by decide))
       (ht 2 (by decide)) (ht 3 (by decide))
-      (by rw [hi, zero_pow hNNonneg15] at hsum; linear_combination hsum)
+      (by rw [hi, zero_pow hNNeZero] at hsum; linear_combination hsum)
     fin_cases j <;> simp_all
   · refine off_lines_bound_of_four_nonzero_terms.source_height_le_of_three_term_relation hD hN hNNeEight hc 0 1 3 (fun j hj => ?_) (ht 0 (by decide))
       (ht 1 (by decide)) (ht 3 (by decide))
-      (by rw [hi, zero_pow hNNonneg15] at hsum; linear_combination hsum)
+      (by rw [hi, zero_pow hNNeZero] at hsum; linear_combination hsum)
     fin_cases j <;> simp_all
   · refine off_lines_bound_of_four_nonzero_terms.source_height_le_of_three_term_relation hD hN hNNeEight hc 0 1 2 (fun j hj => ?_) (ht 0 (by decide))
       (ht 1 (by decide)) (ht 2 (by decide))
-      (by rw [hi, zero_pow hNNonneg15] at hsum; linear_combination hsum)
+      (by rw [hi, zero_pow hNNeZero] at hsum; linear_combination hsum)
     fin_cases j <;> simp_all
 
 end ArithmeticCore.PlaneOctic2

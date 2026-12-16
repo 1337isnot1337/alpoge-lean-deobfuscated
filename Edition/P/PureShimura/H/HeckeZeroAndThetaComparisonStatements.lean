@@ -18,7 +18,7 @@ open GeometricPointStabilizers (SymplecticGrowth isAutomorphicOfWeight GradingRe
 open Siegel2 (NonzeroScalarProportional)
 open Siegel2.F (AlgNumbers)
 
-def ValuationLowerBound2 : Prop := ∀ p (v : RulePiece p) (k : ComplexSubfield) (ι κ : Type) [Fintype κ] (s : Finset ι) (a : ι → ℂ) (b : ι → κ → ℂ) (w : ℕ)
+def ValuationDecayExponentBound : Prop := ∀ p (v : RulePiece p) (k : ComplexSubfield) (ι κ : Type) [Fintype κ] (s : Finset ι) (a : ι → ℂ) (b : ι → κ → ℂ) (w : ℕ)
   (B H T : ℝ), FiniteDimensional ℚ k → 0 ≤ B → 0 ≤ H → (∀ i ∈ s, a i ≠ 0 ∧ Le B w (a i) (b i) ∧ HasBoundedRepresentative H (b i)) →
   (∀ σ : ℂ ≃+* ℂ, (∀ z ∈ k, σ z = z) → ∃ i ∈ s, v.ν (σ (a i)) ≤ (⨆ j, v.ν (σ (b i j))) ^ w * (p : ℝ) ^ (-T)) →
     T ≤ 2 * Module.finrank ℚ k * s.card * (B + w * H)
@@ -30,7 +30,7 @@ def VanishingOrderBigOCharacterization : Prop := (∀ (D : Datum2) (c : Function
   ∀ N (φ : (Fin N → ℂ) → ℂ) v m, AnalyticAt ℂ φ v → (φ =O[𝓝 v] (fun w => ‖w - v‖ ^ (m + 1)) ↔
     φ v = 0 ∧ ∀ a, (fun w => fderiv ℂ φ w (Pi.single a 1)) =O[𝓝 v] fun w => ‖w - v‖ ^ m)
 
-def truncatedSpace : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) σ y y' u (N m w : ℕ) (ι : Type) (F F' : ι → Vec2 D.n ℝ → ℂ), 0 < N → 3 ∣ N →
+def AdaptedPointTransferByGaloisCompatibility : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) σ y y' u (N m w : ℕ) (ι : Type) (F F' : ι → Vec2 D.n ℝ → ℂ), 0 < N → 3 ∣ N →
   σ (C.ζ 3) = C.ζ 3 → C.GaloisCompatibleData σ y y' u → (∀ i, D.IsAutomorphicForm N w (F i) ∧ D.IsAutomorphicForm N w (F' i)) → (∀ x ∈ D.X, ∃ i, F i x ≠ 0) →
   (∀ x x', C.IsConjugateAtLevel σ u N x x' → NonzeroScalarProportional (fun i => σ (F i x)) fun i => F' i x') → ∀ i, IsAdaptedPoint D (F i) y m → IsAdaptedPoint D (F' i) y' m
 def ConjugateModularFormTransfer : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) N k, 0 < N → 3 ∣ N → HasLocalProductExpansion.LaurentPoly D 3 (C.θ 3) k → ∃ r, 0 < r ∧ ∀ σ y y' u κ B f,
@@ -56,7 +56,7 @@ def HeckeTranslateZeroStatement : Prop := ∀ D, hasBoundedRepresentationData D 
   ForwardStep (S.C D) v E N x y → (∀ i, D.IsHolomorphicAtIdentity (ψ i) ∧ IntegralBoundedRelation D.X B w (ψ i) ((S.C D).θ 3)) →
   (∀ γ ∈ D.level2 3, ∀ u u₀, absoluteGaloisGroup (S.C D) k y u → absoluteGaloisGroup (S.C D) k x u₀ → sameValueAt N (u N * γ.1) (u₀ N) →
     ∃ i, IsAdaptedPoint D (ψ i) (act2 γ x) m) → n * (w + B) * (X + 2) ^ c < m → ∃ g ∈ approxClosure D p E N, ∃ i, ψ i (reindexRat g y) = 0
-def HeckeZeroFromIngredients : Prop := ValuationLowerBound2 → truncatedSpace → ConjugateModularFormTransfer → integralHomogeneousDescent → SchemeClassFromZeroBound → transferAcrossDomain → ThetaHeightUnderHeckeBound S → HeckeTranslateZeroStatement S
+def HeckeZeroFromIngredients : Prop := ValuationDecayExponentBound → AdaptedPointTransferByGaloisCompatibility → ConjugateModularFormTransfer → integralHomogeneousDescent → SchemeClassFromZeroBound → transferAcrossDomain → ThetaHeightUnderHeckeBound S → HeckeTranslateZeroStatement S
 
 def encodedChartWitness {D₀ D : Datum2} {thetaIndex κ : Type} [Fintype thetaIndex] (θ : Vec2 D₀.n ℝ → thetaIndex → ℂ) (z : Vec2 D.n ℝ → κ → ℂ) (α : SymplecticGrowth D₀ D) (w w' : ℕ)
     (B : ℝ) : Prop := D₀.Hom D α ∧ 0 < w ∧ 0 < w' ∧ 0 ≤ B ∧ ∃ j, D₀.IsHolomorphicAtIdentity j ∧ (∀ x ∈ D₀.X, j x ≠ 0) ∧

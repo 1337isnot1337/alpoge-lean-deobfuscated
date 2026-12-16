@@ -28,11 +28,11 @@ private theorem iterate_le_of_iterated_lift {G G' : ℕ → ℕ} (hIndexJ : Iter
 
 private theorem alg_of_size_of_exceptional_singleton {τ C : Type} [CommRing C] {e : ℕ} (u : τ → C) {t : C}
     (ht : Exceptional2 e fun _ : Unit => t) : AlgOfSize2 e u t := by
-  obtain ⟨H, hPolyNeZero8, hPolyBound18, hHNe9⟩ := ht
+  obtain ⟨H, hPolyNeZero8, hPolyBound18, hHEvalZero⟩ := ht
   have hFormProp := (ArithmeticCore.V.Vojta.polynomial_bound_properties2 Unit (Option τ) e 0 H H).2.2.2.2.2.2.2.2.2.1
   refine ⟨rename (fun _ => (none : Option τ)) H, ?_, hFormProp hPolyBound18 _, ?_⟩
   · exact fun h => hPolyNeZero8 (rename_injective _ (fun _ _ _ => rfl) (h.trans (map_zero _).symm))
-  · rw [aeval_rename]; exact hHNe9
+  · rw [aeval_rename]; exact hHEvalZero
 
 private theorem alg_of_size_mono2 {τ C : Type} [CommRing C] {e e' : ℕ} (u : τ → C) {t : C} (he : e ≤ e')
     (ht : AlgOfSize2 e u t) : AlgOfSize2 e' u t := by

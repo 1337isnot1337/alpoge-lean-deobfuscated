@@ -30,19 +30,19 @@ The fingerprint includes the two checks, the entry source, the review and the bu
 
 | Published target | Project | Original module | Verification |
 | --- | --- | --- | --- |
-| [AbcInequalityFields.Statement](project-13/AbcInequalityFields.lean) | project-13 | `Statements.AbcInequalityFieldsProved` | **Checked** · The height, radical, tower and all three inequality predicates agree by reduction, so the statement is the conjunction of three internal theorems. The first two bound fields of degree d with ε = 1/(n + 1) and differ in the additive constant, which is a tower of three powers of 2 in the first and of two in the second. The third holds for all number fields and displays the degree and the discriminant explicitly in its error term. |
-| [AbcInequalityRationals.Statement](project-11/AbcInequalityRationals.lean) | project-11 | `Statements.AbcInequalityRationalsProved` | **Checked** · The radical, power and tower unfold to the published definitions. ArithmeticCore.rational_abc takes the first projection of PrimeBounds.abc_and_gap and proves the complete rational statement. |
-| [AbcInequalityRelative.RelativeForm](project-13/AbcInequalityRelativeA.lean) | project-13 | `Statements.AbcInequalityRelativeProvedA` | **Checked** · This part proves RelativeForm. The height, radical and RelativeAt agree by reduction. For each pair (r, n) the published and internal formulas for the two constants are the same, and both constants depend on r and n. AllDegrees is a separate entry. |
-| [AbcInequalityRelative.AllDegrees](project-02/AbcInequalityRelativeB.lean) | project-02 | `Statements.AbcInequalityRelativeProvedB` | **Checked** · The height, radical and both sets of explicit constants agree by reduction. AllDegrees pairs the bounds for every number field in order of radical coefficient, first 2 + 1/(t+1) and then 1 + 1/(t+1). RelativeForm is part A. |
+| [AbcInequalityFields.Statement](project-13/AbcInequalityFields.lean) | project-13 | `Statements.AbcInequalityFieldsProved` | Draft |
+| [AbcInequalityRationals.Statement](project-11/AbcInequalityRationals.lean) | project-11 | `Statements.AbcInequalityRationalsProved` | Draft |
+| [AbcInequalityRelative.RelativeForm](project-13/AbcInequalityRelativeA.lean) | project-13 | `Statements.AbcInequalityRelativeProvedA` | Draft |
+| [AbcInequalityRelative.AllDegrees](project-02/AbcInequalityRelativeB.lean) | project-02 | `Statements.AbcInequalityRelativeProvedB` | Draft |
 | [ArtinHolomorphy.Statement](project-zeros/ArtinHolomorphy.lean) | project-zeros | `Statements.ArtinHolomorphyProved` | Draft |
 | [BogomolovMiyaokaYau.Statement](project-02/BogomolovMiyaokaYau.lean) | project-02 | `Statements.BogomolovMiyaokaYauProved` | Draft |
 | [BombieriLangConjecture.BombieriLangBound](project-05/BombieriLangConjectureA.lean) | project-05 | `Statements.BombieriLangConjectureProvedA` | Draft |
-| [BombieriLangConjecture.LangVojtaFiniteness](project-01/BombieriLangConjectureB.lean) | project-01 | `Statements.BombieriLangConjectureProvedB` | **Checked** · Copying the model coordinates and generation proof transfers the log-general-type assertion, while the hyperbolic finiteness conjunct uses the imported proof unchanged under its entire-curve hypothesis. |
+| [BombieriLangConjecture.LangVojtaFiniteness](project-01/BombieriLangConjectureB.lean) | project-01 | `Statements.BombieriLangConjectureProvedB` | Draft |
 | [BombieriLangHeights.FromEquations](project-04/BombieriLangHeightsA.lean) | project-04 | `Statements.BombieriLangHeightsProvedA` | Draft |
 | [BombieriLangHeights.WithForms](project-05/BombieriLangHeightsC.lean) | project-05 | `Statements.BombieriLangHeightsProvedC` | Draft |
 | [BombieriLangHeights.ExplicitlyComputed](project-09/BombieriLangHeightsD.lean) | project-09 | `Statements.BombieriLangHeightsProvedD` | Draft |
 | [BombieriLangHypersurface.Statement](project-04/BombieriLangHypersurface.lean) | project-04 | `Statements.BombieriLangHypersurfaceProved` | Draft |
-| [ClassGroupsAndFields.Statement](project-11/ClassGroupsAndFields.lean) | project-11 | `Statements.ClassGroupsAndFieldsProved` | **Checked** · The five-exponential and six-exponential estimates are separate conclusions. The two sets of definitions agree with their public counterparts, and the final conjunction supplies both bounds. |
+| [ClassGroupsAndFields.Statement](project-11/ClassGroupsAndFields.lean) | project-11 | `Statements.ClassGroupsAndFieldsProved` | Draft |
 | [DedekindConjecture.Quotient](project-zeros/DedekindConjectureC.lean) | project-zeros | `Statements.DedekindConjectureProvedC` | Draft |
 | [DedekindConjecture.Compositum](project-zeros/DedekindConjectureE.lean) | project-zeros | `Statements.DedekindConjectureProvedE` | Draft |
 | [EffectiveFaltings.Statement](project-02/EffectiveFaltings.lean) | project-02 | `Statements.EffectiveFaltingsProved` | Draft |
@@ -51,9 +51,9 @@ The fingerprint includes the two checks, the entry source, the review and the bu
 | [EffectiveMordellSharp.Special](project-03/EffectiveMordellSharpA.lean) | project-03 | `Statements.EffectiveMordellSharpProvedA` | Draft |
 | [EffectiveMordellSharp.AllDegrees](project-06/EffectiveMordellSharpB.lean) | project-06 | `Statements.EffectiveMordellSharpProvedB` | Draft |
 | [EffectiveRidout.Statement](project-03/EffectiveRidout.lean) | project-03 | `Statements.EffectiveRidoutProved` | Draft |
-| [EffectiveRoth.Statement](project-11/EffectiveRoth.lean) | project-11 | `Statements.EffectiveRothProved` | **Checked** · The explicit denominator threshold agrees by reduction. The internal approximation theorem has the entire published type, including its quantifiers. |
-| [EffectiveShafarevich.Statement](project-02/EffectiveShafarevich.lean) | project-02 | `Statements.EffectiveShafarevichProved` | **Checked** · The reverse direction of the small-model equivalence preserves the genus and good-reduction hypotheses. The output has degree at most 8g − 8 and coefficient height sum at most ack 28 (g + [F : ℚ] + 5) times the stated conductor size. |
-| [EffectiveSubspace.Statement](project-11/EffectiveSubspace.lean) | project-11 | `Statements.EffectiveSubspaceProved` | **Checked** · The local norm product becomes a logarithmic height after taking the log and dividing by the field degree. With the leading coordinate in the form height, the internal theorem has the whole published type. |
+| [EffectiveRoth.Statement](project-11/EffectiveRoth.lean) | project-11 | `Statements.EffectiveRothProved` | Draft |
+| [EffectiveShafarevich.Statement](project-02/EffectiveShafarevich.lean) | project-02 | `Statements.EffectiveShafarevichProved` | Draft |
+| [EffectiveSubspace.Statement](project-11/EffectiveSubspace.lean) | project-11 | `Statements.EffectiveSubspaceProved` | Draft |
 | [ErdosSzemeredi.Statement](project-03/ErdosSzemeredi.lean) | project-03 | `Statements.ErdosSzemerediProved` | Draft |
 | [ExtendedRiemannHypothesis.Statement](project-zeros/ExtendedRiemannHypothesisB.lean) | project-zeros | `Statements.ExtendedRiemannHypothesisProvedB` | Draft |
 | [FourTermEquation.Bound](project-12/FourTermEquationA.lean) | project-12 | `Statements.FourTermEquationProvedA` | Draft |
@@ -62,13 +62,13 @@ The fingerprint includes the two checks, the entry source, the review and the bu
 | [FueterPolyaExplicit.Statement](project-03/FueterPolyaExplicit.lean) | project-03 | `Statements.FueterPolyaExplicitProved` | Draft |
 | [HeightConjecture.Statement](project-03/HeightConjecture.lean) | project-03 | `Statements.HeightConjectureProved` | Draft |
 | [LangSilvermanConjecture.Statement](project-01/LangSilvermanConjecture.lean) | project-01 | `Statements.LangSilvermanConjectureProved` | Draft |
-| [MordellPlaneCurves.Statement](project-11/MordellPlaneCurves.lean) | project-11 | `Statements.MordellPlaneCurvesProved` | **Checked** · HasLargeHeight encodes irreducibility and genus at least two. The bound on coefficient heights is a separate hypothesis in the plane curve theorem. |
+| [MordellPlaneCurves.Statement](project-11/MordellPlaneCurves.lean) | project-11 | `Statements.MordellPlaneCurvesProved` | Draft |
 | [PolynomialValues.FewValues](project-07/PolynomialValuesA.lean) | project-07 | `Statements.PolynomialValuesProvedA` | Draft |
 | [PolynomialValues.Sectors](project-07/PolynomialValuesB.lean) | project-07 | `Statements.PolynomialValuesProvedB` | Draft |
 | [SerreUniformityQuestion.LargeImageAbove (2 ^ 2 ^ 2 ^ 20)](project-06/SerreUniformityQuestionWA.lean) | project-06 | `Statements.SerreUniformityQuestionProvedWA` | Draft |
 | [SerreUniformityQuestion.StrongUniformity](project-04/SerreUniformityQuestionWB.lean) | project-04 | `Statements.SerreUniformityQuestionProvedWB` | Draft |
-| [SerreUniformityQuestion.SerreUniformity](project-08/SerreUniformityQuestionWC.lean) | project-08 | `Statements.SerreUniformityQuestionProvedWC` | **Checked** · The third conjunct uses the non-CM condition on period lattices, an explicit bound depending on field degree and discriminant, and a prime outside the discriminant. The equality identifies the full action of GL₂ on the chosen torsion coordinates. |
-| [SerreUniformityQuestion.SerreUniformityRatAbove (2 ^ 2 ^ 161)](project-07/SerreUniformityQuestionWD.lean) | project-07 | `Statements.SerreUniformityQuestionProvedWD` | **Checked** · Specializing the equality of the rational predicates at 2^(2^161) gives exactly the fourth conjunct. The prime inequality is strict and the non-CM condition uses the period lattice. |
+| [SerreUniformityQuestion.SerreUniformity](project-08/SerreUniformityQuestionWC.lean) | project-08 | `Statements.SerreUniformityQuestionProvedWC` | Draft |
+| [SerreUniformityQuestion.SerreUniformityRatAbove (2 ^ 2 ^ 161)](project-07/SerreUniformityQuestionWD.lean) | project-07 | `Statements.SerreUniformityQuestionProvedWD` | Draft |
 | [ShafarevichVarieties.Hypersurfaces](project-01/ShafarevichVarietiesA.lean) | project-01 | `Statements.ShafarevichVarietiesProvedA` | Draft |
 | [ShafarevichVarieties.Varieties](project-01/ShafarevichVarietiesB.lean) | project-01 | `Statements.ShafarevichVarietiesProvedB` | Draft |
 | [SharpMordellConjecture.Statement](project-02/SharpMordellConjecture.lean) | project-02 | `Statements.SharpMordellConjectureProved` | Draft |

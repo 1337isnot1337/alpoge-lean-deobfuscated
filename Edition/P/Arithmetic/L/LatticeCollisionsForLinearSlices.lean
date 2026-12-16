@@ -112,16 +112,16 @@ theorem exists_affine_lattice_collision (a g : ℚ[X]) {M : ℤ} (hM : 0 < M) (c
   obtain ⟨k, hk⟩ := hda (M * X') (M * X)
   obtain ⟨k', hk'⟩ := hScaledDiffG (M * X') (M * X)
   push_cast [hX'] at hk hk'
-  have hLatticeCastNeZero : (scaleA : ℚ) ≠ 0 := by exact_mod_cast hScaleAPos.ne'
-  have hIndexCastNeZero : (scaleG : ℚ) ≠ 0 := by exact_mod_cast hScaleGPos.ne'
+  have hScaleACastNeZero : (scaleA : ℚ) ≠ 0 := by exact_mod_cast hScaleAPos.ne'
+  have hScaleGCastNeZero : (scaleG : ℚ) ≠ 0 := by exact_mod_cast hScaleGPos.ne'
   set ρ : ℤ := 1 + M * scaleG * m * k with hρ
   have ha' : a.eval ((M : ℚ) * X') = a.eval ((M : ℚ) * X) * ρ := by
-    apply mul_left_cancel₀ hLatticeCastNeZero
+    apply mul_left_cancel₀ hScaleACastNeZero
     rw [hρ, hX']; push_cast
     linear_combination hk + ((M : ℚ) * scaleA * scaleG * k) * hDenEq2
   have hg' : g.eval ((M : ℚ) * X') =
       g.eval ((M : ℚ) * X) + M * scaleA * a.eval ((M : ℚ) * X) * m * k' := by
-    apply mul_left_cancel₀ hIndexCastNeZero
+    apply mul_left_cancel₀ hScaleGCastNeZero
     rw [hX']; push_cast
     linear_combination hk' + ((M : ℚ) * scaleA * scaleG * k') * hDenEq2
   have hRhoPos : 0 < ρ := by

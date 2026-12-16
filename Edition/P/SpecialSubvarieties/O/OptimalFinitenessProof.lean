@@ -47,8 +47,8 @@ theorem complementDigitSum_mono {P κ : Type} [Fintype κ] {V : Set P} {Θ : P �
 attribute [local irreducible] PureShimuraBounds2.A GrowthBounds.E
 variable (a : OptimalSubvarietyInputs) (adjugateTracePairing : complexEquivalenceExtension) (defectIdeal : LatticeIndexBound) (algebraic_height_properties : algebraicHeightProperties) (kerFixedField : boundedPrimitiveElementStatement)
 include a adjugateTracePairing defectIdeal algebraic_height_properties kerFixedField
-theorem optimal_finite_and_bounded {P κ κ' : Type} [Fintype κ] [Fintype κ'] {X V : Set P} {Θ : P → κ → ℂ} {θ : P → κ' → ℂ} (ε : κ' ≃ κ) (hIdem4 : ∀ z k, θ z k = Θ z (ε k))
-    (hCoordEq25 : coordForm θ = coordForm Θ) {𝒯} (normExponent : Siegel2.F.ImportedModel X Θ 𝒯) {SpecialSet2 : Set P → Prop} {KernelTestBounds : Set P → ℕ → Prop} (sub : ∀ Z, SpecialSet2 Z → Siegel2.F.Closed2 X (coordForm θ) Z) {F : ℕ → ℕ} {R : ℕ}
+theorem optimal_finite_and_bounded {P κ κ' : Type} [Fintype κ] [Fintype κ'] {X V : Set P} {Θ : P → κ → ℂ} {θ : P → κ' → ℂ} (ε : κ' ≃ κ) (hReindex : ∀ z k, θ z k = Θ z (ε k))
+    (hCoordEq25 : coordForm θ = coordForm Θ) {𝒯} (hModel : Siegel2.F.ImportedModel X Θ 𝒯) {SpecialSet2 : Set P → Prop} {KernelTestBounds : Set P → ℕ → Prop} (sub : ∀ Z, SpecialSet2 Z → Siegel2.F.Closed2 X (coordForm θ) Z) {F : ℕ → ℕ} {R : ℕ}
     (γ : MonotoneWithAckermannLowerBound F) (b : ScaleAtLeast65536 R) (n : Fintype.card κ' ≤ F^[2] R) (zp : ∀ Q, F^[1] R ≤ Q → ZilberPink3.OptimalSubvarietyBounds2 X θ SpecialSet2 KernelTestBounds Q (F Q))
     (hs : ∀ Z ω, ω ≤ F^[8] R → KernelTestBounds Z ω → complementDigitSum Θ (F^[9] R) Z) (cl : Siegel2.F.Closed2 X (coordForm Θ) V) (v : complementDigitSum Θ R V) :
     {W | Siegel2.F.Optimal2 X (coordForm Θ) SpecialSet2 V W}.Finite ∧ {W | Siegel2.F.Optimal2 X (coordForm Θ) SpecialSet2 V W}.ncard ≤ hxPolar F R ∧
@@ -56,7 +56,7 @@ theorem optimal_finite_and_bounded {P κ κ' : Type} [Fintype κ] [Fintype κ'] 
   have up : ∀ {m n}, m ≤ n → F^[m] R ≤ F^[n] R := fun h => iterate_mono_count γ h R
   have n' := (Fintype.card_congr ε).ge.trans n
   have gp : coeffBound2 (F^[3] R) (scaledThetaPairs V θ θ) := predicate_bound_mono (EntrywiseAnalyticAt.self adjugateTracePairing (exists_model_with_given_periods γ b 2) n n' ε.symm
-    (fun p i => by rw [hIdem4, ε.apply_symm_apply]) (complementDigitSum_mono v (up (m := 0) (by omega)))) (haStep γ 1 le_rfl)
+    (fun p i => by rw [hReindex, ε.apply_symm_apply]) (complementDigitSum_mono v (up (m := 0) (by omega)))) (haStep γ 1 le_rfl)
   obtain ⟨𝒢, c, g1, g2, hGProp⟩ := integral_presentation_of_closed adjugateTracePairing (exists_model_with_given_periods γ b 3) (n.trans (up (by omega))) (n.trans (up (by omega))) defectIdeal gp algebraic_height_properties kerFixedField (T := ∅) (fun _ => False.elim)
     (show Siegel2.F.Closed2 X (coordForm θ) V by rwa [hCoordEq25]) (fun w m => ⟨w, ⟨m, fun _ => False.elim⟩, 1, one_ne_zero, (one_smul _ _).symm⟩)
     fun p m => ⟨p, m.1, rfl⟩
@@ -68,10 +68,10 @@ theorem optimal_finite_and_bounded {P κ κ' : Type} [Fintype κ] [Fintype κ'] 
   rw [← hGProp, hCoordEq25] at w
   refine ⟨w.1, w.2.1.trans (hOmegaProp.trans (up (n := 99) (by omega))), fun W o => ?_⟩
   obtain ⟨-, Z, z, d⟩ := w.2.2 W o
-  have no := (a.G.f.hFieldInput _ _ _ _ 𝒯 normExponent).1
+  have no := (a.G.f.hFieldInput _ _ _ _ 𝒯 hModel).1
   have hSub := sub Z z.1.1
   rw [hCoordEq25] at hSub
-  have k : complementDigitSum Θ (A 9 (F^[9] R)) W := H.PeriodDomainPowers.composeLeft a.G.f.hNSucc a.G.f.hFieldInput defectIdeal _ _ _ _ 𝒯 _ _ _ normExponent (exists_model_with_given_periods γ b 9) (n'.trans (up (by omega)))
+  have k : complementDigitSum Θ (A 9 (F^[9] R)) W := H.PeriodDomainPowers.composeLeft a.G.f.hNSucc a.G.f.hFieldInput defectIdeal _ _ _ _ 𝒯 _ _ _ hModel (exists_model_with_given_periods γ b 9) (n'.trans (up (by omega)))
     ((a.G.f.hNSucc _ _ _ no).1 _ _ cl hSub) (hMax2 a.G.f.hNSucc no o z)
     (complexity_inter cl (fun _ m => hSub.elim fun _ u => (u.2.le m).1) (complementDigitSum_mono v (up (m := 0) (by omega))) (hs Z ω hOmegaProp d))
   exact complementDigitSum_mono k ((haStep γ 1 le_rfl).trans (up (n := 99) (by omega)))

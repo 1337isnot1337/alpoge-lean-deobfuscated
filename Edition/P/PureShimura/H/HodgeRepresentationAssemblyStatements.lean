@@ -64,7 +64,7 @@ def BoundedTermModelExists : Prop := ∀ (D : Datum2) J E r A (P : Lie.RationalS
   WeightStringData A ϖ s col → (∀ σ τ : IsIntegralAutomorph, ((∀ x ∈ E, τ x = σ x) → n τ = n σ) ∧ ((∀ x ∈ E, τ x = star (σ x)) → n τ = -n σ - 1)) →
   ∃ η : Fin r → ℝ, (∀ i, (η i : ℂ) ∈ E ∧ 0 < η i * (-1) ^ P.μ (.refl ℂ) i) ∧ ∃ ρ m β ϱ ψ a z,
     termModel (m := m) J E (fun p : s => ∏ i, (η i : ℂ) ^ p.1 i) (fun σ p => p.1 ⬝ᵥ P.μ σ) (mul_supported A ϖ s col Finset.univ) ρ β ϱ ψ a z n
-def ValuationCenterCountBound : Prop := ForallBoundedRoot fun D _ E _ _ _ h _ 𝔪 ρ => (∀ X ∈ 𝔪, IsIntegralMatrix2 E X → (∃ x, ρ x = X ∧ (∀ k, x k ∈ E) ∧
+def IntegralPreimagesAndRealScalarGenerators : Prop := ForallBoundedRoot fun D _ E _ _ _ h _ 𝔪 ρ => (∀ X ∈ 𝔪, IsIntegralMatrix2 E X → (∃ x, ρ x = X ∧ (∀ k, x k ∈ E) ∧
       ∀ σ : IsIntegralAutomorph, Place2 E σ (.refl ℂ) ∨ ρ (σ ∘ x) = 0) ∧ (Xᴴ * diagonal h + diagonal h * X = 0 → ∃ x, ρ (permutationTags (countable_algebraicClosure_rat x)) = X)) ∧
   (∀ ω ∈ boundedIntegralGeneratorData D, ∃ f ∈ E, star f = f ∧ ∀ x, ρ (hMem8 ω *ᵥ x) = f • ρ x) ∧
   ∀ f ∈ E, star f = f → ∃ ω ∈ boundedIntegralGeneratorData D, ∀ x, ρ (hMem8 ω *ᵥ x) = f • ρ x

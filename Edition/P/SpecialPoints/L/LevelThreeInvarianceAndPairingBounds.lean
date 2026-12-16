@@ -19,7 +19,7 @@ theorem fixed_by_level_three_of_val (lv : PureShimura2.F.CanonicalHeights2) {T :
   obtain ⟨g, e⟩ := (o.inj.2 (castMap2 γ)).2 ⟨1, one_pos, k γ hγ, castMap2 γ⁻¹, k _ (inv_mem hγ), (L.cast_integral_matrix_inv_products γ).2, (L.cast_integral_matrix_inv_products γ).1,
     fun i j => ⟨by simp [castMap2], by simp [castMap2]⟩⟩
   exact P.automorphism_fixes_image hIgnore discrete_value_height_bounds_holds ((is.level2 g).2 ⟨γ, hγ, by rw [Matrix.one_mul, Matrix.mul_one, e]; rfl⟩) (e ▸ p) h
-theorem bounded_pairing_numerators_of_inputs {F : ℕ → ℕ} (H : PointCountHypotheses F) (lv : PureShimura2.F.CanonicalHeights2) (noether_normalization2 : M.PrimeAvoidanceFiniteness F) (en : M.BoundedIntegralProps F) (assemble_differential_row_bounds : shortJetRepresentations F) (ackermannBound2 : boundedRowTransition F) (jet_row_reconstruction_of_inputs : jetRowReconstruction) (gb : existsNormalizedJetFrame)
+theorem bounded_pairing_numerators_of_inputs {F : ℕ → ℕ} (H : GenericDerivativeAndHeightInputs F) (lv : PureShimura2.F.CanonicalHeights2) (noether_normalization2 : M.PrimeAvoidanceFiniteness F) (en : M.BoundedIntegralProps F) (assemble_differential_row_bounds : ShortRowPairingAndTransformRepresentations F) (ackermannBound2 : boundedRowTransition F) (jet_row_reconstruction_of_inputs : jetRowReconstruction) (gb : existsNormalizedJetFrame)
     (kl : realizedFrameIdentities) : boundedPairingNumerators (hxPolar F) := by
   rintro T D o C m is R s E₀ K μ ψ a c scaleChain adjugateTracePairing hIgnore ⟨x₁, hx₁⟩ hc hMulZero v e v' e' l₁ l₂
   obtain ⟨down, ms, x, g, hNormSq, xs, hOrbit⟩ := id scaleChain

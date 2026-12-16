@@ -68,9 +68,9 @@ theorem horizontal_gap_of_partial_bounds : EvenCaseSpacingBound := by
     hC B σ G s t hB hBCond hσ hG hs ht fun i => ?_⟩
   obtain ⟨h1, h2, h3, h4, h5⟩ := hstBound i
   refine ⟨h1, h2, h3, h4, ?_⟩
-  have hEvalBound := BoxSeparation.eval_split_term_and_first_exponent h hmem (s i) (t i)
-  rw [hMtZero, hMtOne] at hEvalBound
-  rw [hEvalBound] at h5
+  have hEvalSplit := BoxSeparation.eval_split_term_and_first_exponent h hmem (s i) (t i)
+  rw [hMtZero, hMtOne] at hEvalSplit
+  rw [hEvalSplit] at h5
   exact h5
 
 end ArithmeticCore.Deduction2.BinaryValues2

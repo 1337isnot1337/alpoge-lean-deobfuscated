@@ -58,13 +58,13 @@ theorem SaturatedFiltration.local_pairing_add_limit_le (z z' : M.F) {r : ℝ}
   rw [SaturatedFiltration.jetGramDiff, shiftedJetFiltration_box, inner_comm, inner_comm (shiftedJetFiltration z q)]
   linarith [c.mul_limit_le_gram_jets hg hr q]
 set_option linter.unusedSectionVars false in
-theorem SaturatedFiltration.local_pairing_le_fiber_gram (z : M.F) : c.localPairing g z ≤ pairing2 z (c.eval2 (kernelVector g)) := by
-  have hp : kernelVector g ≠ 0 := fun h => hg (by
-    rw [kernelVector, Prod.mk_eq_zero, neg_eq_zero] at h
+theorem SaturatedFiltration.local_pairing_le_fiber_gram (z : M.F) : c.localPairing g z ≤ pairing2 z (c.eval2 (firstRowKernelVector g)) := by
+  have hp : firstRowKernelVector g ≠ 0 := fun h => hg (by
+    rw [firstRowKernelVector, Prod.mk_eq_zero, neg_eq_zero] at h
     rw [Matrix.det_fin_two, h.1, h.2, zero_mul, zero_mul, sub_zero])
-  have const : ∀ S, (SaturatedFamily.const S).localPairing g z = pairing2 (Filtration2.indicator2 ((SaturatedFamily.const S).eval2 (kernelVector g))) z := fun S => by
+  have const : ∀ S, (SaturatedFamily.const S).localPairing g z = pairing2 (Filtration2.indicator2 ((SaturatedFamily.const S).eval2 (firstRowKernelVector g))) z := fun S => by
     rw [SaturatedFamily.localPairing_const hg, SaturatedFamily.eval_const2]
-  have bot : pairing2 (Filtration2.indicator2 ((SaturatedFamily.const ⊥).eval2 (kernelVector g))) z = 0 := by rw [SaturatedFamily.eval_const2, Filtration2.indicator_bot, inner_zero_left2]
+  have bot : pairing2 (Filtration2.indicator2 ((SaturatedFamily.const ⊥).eval2 (firstRowKernelVector g))) z = 0 := by rw [SaturatedFamily.eval_const2, Filtration2.indicator_bot, inner_zero_left2]
   rw [c.pairing_eq_stepIntegral (by rw [SaturatedFamily.localPairing_const hg, Filtration2.inner_indicator_top]), inner_comm,
     (eval_rankScalingMap hp).inner_eq_stepIntegral (c := c) (fun _ => rfl)]
   exact c.stepIntegral_mono ((const _).trans bot) bot (const _) fun a => (c.step a).local_pairing_le_fiber_gram hg z

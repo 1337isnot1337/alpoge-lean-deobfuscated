@@ -59,11 +59,11 @@ theorem finite_quotient_from_cells : FiniteQuotientFromCells := by
   intro cells F _ g A I hA hI
   obtain ⟨-, hValEq, hGapLe⟩ := hA
   have hExact := cells.order_zero_constant_coeff.hMinimalVectors F g A
-  obtain ⟨C, hC, -, hMulEq⟩ := hExact.1 hValEq hGapLe
+  obtain ⟨C, hC, -, hAdjoinEq⟩ := hExact.1 hValEq hGapLe
   have hMonicPole : Genus2.IsMonicPole (2 * g + 1) (C.f (2 * g + 1)) :=
     (cells.order_zero_constant_coeff.hReduce F g C hC).2.1 _ (by omega)
-  have hmem : C.f (2 * g + 1) ∈ A := hMulEq ▸ Algebra.subset_adjoin ⟨_, rfl⟩
-  obtain ⟨hfin, -⟩ := (hExact.2 C hC hMulEq).2.2 (2 * g + 1) ⟨_, hmem⟩ hMonicPole (by omega)
+  have hmem : C.f (2 * g + 1) ∈ A := hAdjoinEq ▸ Algebra.subset_adjoin ⟨_, rfl⟩
+  obtain ⟨hfin, -⟩ := (hExact.2 C hC hAdjoinEq).2.2 (2 * g + 1) ⟨_, hmem⟩ hMonicPole (by omega)
   exact finite_quotient_of_finite_over_adjoin (⟨_, hmem⟩ : A) I hI
 
 end ArithmeticCore.MilnorWood2.StepBounds.Divisor2

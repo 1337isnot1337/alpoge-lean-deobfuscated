@@ -12,7 +12,7 @@ namespace PureShimuraBounds2.hBetaLe5.Morphism3
 open PureShimuraBounds2.K Filter Topology
 
 theorem iterate_comp_eq_add (j k R : ℕ) : A j (A k R) = A (j + k) R := (Function.iterate_add_apply _ _ _ _).symm
-theorem ratio_scalar_descends : GaloisAnnihilatorHeightBound := fun _ _ _ _ _ _ p0 p1 v hE e =>
+theorem analytic_dilation_rigidity : AnalyticDilationRigidity := fun _ _ _ _ _ _ p0 p1 v hE e =>
   ⟨fun h => (eventually_eq_homogeneous_taylor_term p0 p1 v hE e 0 (by rw [h, map_one, pow_zero])).mono fun _ u => by simpa using u,
     fun h => (eventually_eq_homogeneous_taylor_term p0 p1 v hE e 1 (by rw [h, pow_one])).mono fun _ u => by simpa using u⟩
 set_option synthInstance.maxSize 9999 in

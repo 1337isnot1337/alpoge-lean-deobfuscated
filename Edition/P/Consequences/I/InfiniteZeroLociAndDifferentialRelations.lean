@@ -48,7 +48,7 @@ theorem infinite_zero_locus_ker_aeval {E K : Type} [Field E] [IsAlgClosed E] [Fi
 
 variable (S : ProductCompatibility)
 
-theorem infinite_pair_set_of_nonzero_form {L : Type} [Field L] [Algebra S.k L] [Algebra S.E L] [IsScalarTower S.k S.E L]
+theorem infinite_specialisations_of_logDerivative_ne_zero {L : Type} [Field L] [Algebra S.k L] [Algebra S.E L] [IsScalarTower S.k S.E L]
     (δ : S.G.RationalPoint2 L) (D : Derivation S.E L L) (hD : S.logDerivative D δ ≠ 0) : (S.specialisations δ).Infinite := by
   classical
   haveI : IsAlgClosed S.E := IsAlgClosure.isAlgClosed S.k
@@ -65,7 +65,7 @@ theorem infinite_pair_set_of_nonzero_form {L : Type} [Field L] [Algebra S.k L] [
     refine Finset.sum_eq_zero fun l _ => ?_
     obtain ⟨c, hc⟩ := h l
     rw [← hc, Derivation.map_algebraMap, mul_zero]
-  have hNonconst := infinite_zero_locus_ker_aeval (E := S.E) hnc
+  have hZeroLocusInf := infinite_zero_locus_ker_aeval (E := S.E) hnc
   set Z := zeroLocus S.E (RingHom.ker (aeval β : MvPolynomial (Fin (S.r + 1)) S.E →ₐ[S.E] L)) with hZDef
   have hmem : ∀ x ∈ Z, ∀ q : MvPolynomial (Fin (S.r + 1)) S.E, aeval β q = 0 → aeval x q = 0 :=
     fun x hx q hq => hx q (RingHom.mem_ker.2 hq)
@@ -81,7 +81,7 @@ theorem infinite_pair_set_of_nonzero_form {L : Type} [Field L] [Algebra S.k L] [
         simpa [aeval_map_algebraMap] using this) ⟨o, hβ.1, by rw [hxo]; exact one_ne_zero⟩
     exact ⟨p, hp, (importedLogForms.RationalPoint2.specialises_iff_normalized_aeval hHasPoint hp hβ.2.1 hxo).2 (hmem x hx), hxo⟩
   choose! pt hPoint4 using hex
-  refine Set.infinite_of_injOn_mapsTo (f := pt) (fun x hx y hy hxy => ?_) (fun x hx => (hPoint4 x hx).2.1) hNonconst
+  refine Set.infinite_of_injOn_mapsTo (f := pt) (fun x hx y hy hxy => ?_) (fun x hx => (hPoint4 x hx).2.1) hZeroLocusInf
   obtain ⟨hpx, -, hxo⟩ := hPoint4 x hx
   obtain ⟨hpy, -, hyo⟩ := hPoint4 y hy
   rw [hxy] at hpx
@@ -89,11 +89,11 @@ theorem infinite_pair_set_of_nonzero_form {L : Type} [Field L] [Algebra S.k L] [
   have hu1 : u = 1 := by simpa [hxo, hyo] using (congrFun hu o).symm
   simpa [hu1] using hu.symm
 
-theorem exists_point_with_form_relations (hDerivationBound : FormCombinationDescent) {K : Type} [Field K] [Algebra S.k K] [Algebra S.E K]
+theorem exists_point_with_form_relations (hFormDescent : FormCombinationDescent) {K : Type} [Field K] [Algebra S.k K] [Algebra S.E K]
     [IsScalarTower S.k S.E K] [CharZero K] (P : S.G.RationalPoint2 K) {o : Fin (S.r + 1)} {ξ : Fin (S.r + 1) → K}
     (hξ : S.ω.InChart2 o ξ) (hHas : P.Has2 ξ) (hK : IntermediateField.adjoin S.E (Set.range ξ) = ⊤)
     (C : IntermediateField S.E K) (hConstants4 : ∀ f : K, (∀ v : Derivation C K K, v f = 0) → f ∈ (algebraMap C K).range)
-    {p : ℕ} (lam : Fin p → Fin S.ω.g → S.E) (hLamLowerBound : ∀ (v : Derivation C K K) i, ∑ a, lam i a • S.ω.value2 a o ξ v = 0) :
+    {p : ℕ} (lam : Fin p → Fin S.ω.g → S.E) (hLamVanish : ∀ (v : Derivation C K K) i, ∑ a, lam i a • S.ω.value2 a o ξ v = 0) :
     ∃ (n : ℕ) (δ : S.G.RationalPoint2 K), 0 < n ∧ (∀ (D' : Derivation S.E K K) i, ∑ a, lam i a • S.logDerivative D' δ a = 0) ∧
       ∀ D : Derivation S.E K K, (∀ f ∈ C, D f = 0) → ∀ a, S.logDerivative D δ a = n • S.ω.value2 a o ξ D := by
   classical
@@ -103,8 +103,8 @@ theorem exists_point_with_form_relations (hDerivationBound : FormCombinationDesc
       ← IsScalarTower.algebraMap_apply S.k S.E C]
   have hLogDeriv9 : ∀ (D' : Derivation S.E K K) a, S.logDerivative D' P a = S.ω.value2 a o ξ D' := fun D' a =>
     S.G.sum_term_eq_triple_form S.homogeneous a _ hHas hξ
-  obtain ⟨n, chartIndex, constantCoords, hn, hCoordEq, hψ⟩ := hDerivationBound S.k S.r S.ι S.ρ S.homogeneous S.ω S.G S.closed S.E C K o ξ hξ hK hConstants4 p
-    lam hLamLowerBound
+  obtain ⟨n, chartIndex, constantCoords, hn, hCoordEq, hψ⟩ := hFormDescent S.k S.r S.ι S.ρ S.homogeneous S.ω S.G S.closed S.E C K o ξ hξ hK hConstants4 p
+    lam hLamVanish
   obtain ⟨ψ, hPsiHas⟩ : ∃ ψ : S.G.RationalPoint2 C, ψ.Has2 constantCoords :=
     importedLogForms.RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous hCoordEq.2.2 ⟨chartIndex, hCoordEq.1, by rw [hCoordEq.2.1]; exact one_ne_zero⟩
   have hLogDerivativeMap : ∀ (D' : Derivation S.E K K) a,
@@ -145,7 +145,7 @@ theorem exists_point_with_form_relations (hDerivationBound : FormCombinationDesc
     have hLamSumZero : ∑ a, lam i a • S.ω.value2 a chartIndex (fun l => algebraMap C K (constantCoords l)) v = 0 :=
       Finset.sum_eq_zero fun a _ => by
         simp only [importedLogForms.value2, Derivation.map_algebraMap, mul_zero, Finset.sum_const_zero, smul_zero]
-    rw [hLamSum, hLamSum, hLamSumZero, hLamLowerBound v i, add_zero, add_zero, Finset.smul_sum]
+    rw [hLamSum, hLamSum, hLamSumZero, hLamVanish v i, add_zero, add_zero, Finset.smul_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [← DifferentialDescentStatement.algebraMap_sum_value S.ω lam chartIndex constantCoords (Dc j) (derivBasis j) (hDecomp j) i, hψ (derivBasis j) (Dc j) (hDecomp j) i,
       mul_smul_comm]
@@ -218,7 +218,7 @@ theorem differential_relations_result : DifferentialRelationsStatement := by
     exact FieldDerivations.derivation_zero_of_algebraic_adjoin D (S := Set.range ξ)
       (by rintro _ ⟨l, rfl⟩; exact hSpanning l)
       (isAlgebraic_algebraMap (⟨f, hf⟩ : IntermediateField.adjoin S.E (Set.range ξ)))
-  have hinf := infinite_pair_set_of_nonzero_form S δ D hValueNeZero
+  have hinf := infinite_specialisations_of_logDerivative_ne_zero S δ D hValueNeZero
   obtain ⟨c₀, hc₀⟩ := hinf.nonempty
   have hsub := hPointBounds S K K P δ ⟨o, ξ, hξ, hHas, hK⟩ hDeltaValid
   haveI : Infinite (S.specialisations δ) := hinf.to_subtype

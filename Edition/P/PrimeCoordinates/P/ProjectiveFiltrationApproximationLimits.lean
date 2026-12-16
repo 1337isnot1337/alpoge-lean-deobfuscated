@@ -67,7 +67,7 @@ theorem rescaled_generated_satisfies_condition (f : ℕ) : ProjectiveFiltration.
     exact Subtype.prop _
 
 omit [Infinite K] in
-theorem eval_kernelVector_chartMatrix (c : SaturatedFiltration M) (s : OnePoint K) : c.eval2 (kernelVector
+theorem eval_kernelVector_chartMatrix (c : SaturatedFiltration M) (s : OnePoint K) : c.eval2 (firstRowKernelVector
     (chartMatrix s)) = c.eval2 (point2 s) := by
   rcases kernelVector_chartMatrix_eq_or_neg s with e | e
   · rw [e]
@@ -77,7 +77,7 @@ theorem eval_kernelVector_chartMatrix (c : SaturatedFiltration M) (s : OnePoint 
 
 omit [Infinite K] in
 theorem scaled_data_adapted_outside {s : OnePoint K} (hs : s ∉ N) (f : ℕ) :
-    (scaledSupportData Λ N z f).IsAdapted (kernelVector (chartMatrix (Λ.down f s))) := by
+    (scaledSupportData Λ N z f).IsAdapted (firstRowKernelVector (chartMatrix (Λ.down f s))) := by
   classical
   have off : (scaledSupportData Λ N z f).IsAdapted (point2 (Λ.down f s)) := ⟨pointToModel_ne_zero _, fun v h => hs <| by
     obtain ⟨w, hw, e⟩ := Finset.mem_image.1 ((N.image (Λ.down f)).equivFin.symm v).2

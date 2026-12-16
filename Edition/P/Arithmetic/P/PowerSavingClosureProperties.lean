@@ -27,8 +27,8 @@ theorem power_saving_union {f : BinaryPolynomial2} {S S' : Set (ℚ × ℚ)} (hs
     HasPowerSavingCount f (S ∪ S') := by
   classical
   obtain ⟨H, δ, C, hH, hδ, hT⟩ := hs
-  obtain ⟨H', δ', C', hHReal, hDeltaPos, hT'⟩ := hs'
-  refine ⟨H * H', min δ δ', max C 0 + max C' 0, mul_ne_zero hH hHReal, lt_min hδ hDeltaPos,
+  obtain ⟨H', δ', C', hHPrimeNeZero, hDeltaPos, hT'⟩ := hs'
+  refine ⟨H * H', min δ δ', max C 0 + max C' 0, mul_ne_zero hH hHPrimeNeZero, lt_min hδ hDeltaPos,
     fun N hN T hTS => ?_⟩
   let P : ℤ × ℤ → Prop := fun z => ((z.1 : ℚ), (z.2 : ℚ)) ∈ S
   have h₁ := hT N hN (T.filter P) fun z hz => by

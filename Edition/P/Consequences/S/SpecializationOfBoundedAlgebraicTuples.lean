@@ -213,7 +213,7 @@ theorem bounded_specialisation_holds : BoundedSpecialisation := by
   have hu : AlgebraicIndependent ℚ fun i => algebraMap C Ω (u i) := hind.comp Sum.inl Sum.inl_injective
   have hsize' : ∀ l, ∃ H : MvPolynomial (Option (τ ⊕ τ')) ℤ, H ≠ 0 ∧ Bounded2 g H ∧
       aeval (fun o => o.elim (w l) (Sum.elim (fun i => algebraMap C Ω (u i)) t)) H = 0 := hsize
-  choose H hHNe5 hHBound9 hEigen using hsize'
+  choose H hHNe5 hHBound9 hHZero using hsize'
   let L : ι → MvPolynomial (τ ⊕ τ') ℤ := fun l => (optionEquivLeft ℤ _ (H l)).leadingCoeff
   have hLNe : ∀ l, L l ≠ 0 := fun l h => hHNe5 l ((optionEquivLeft ℤ _).injective
     ((Polynomial.leadingCoeff_eq_zero.1 h).trans (map_zero _).symm))
@@ -267,7 +267,7 @@ theorem bounded_specialisation_holds : BoundedSpecialisation := by
   have hP : ∀ l, (P l).eval₂ ((aeval t : MvPolynomial τ' C →ₐ[C] Ω) : MvPolynomial τ' C →+* Ω) (w l) = 0 := by
     intro l
     rw [Polynomial.eval₂_map, hComp, BoundedSpecialisation.eval2_optionEquivLeft_aeval]
-    exact hEigen l
+    exact hHZero l
   have hEvalNe : ∀ l, eval (fun i => (c i : C)) (κ (L l)) ≠ 0 := fun l => by rw [hEvalKappa]; exact hLc l
   have hlead : ∀ l, eval (fun i => (c i : C)) (P l).leadingCoeff ≠ 0 := by
     intro l
@@ -282,7 +282,7 @@ theorem bounded_specialisation_holds : BoundedSpecialisation := by
       o.elim (X (Sum.inr l)) (Sum.elim (fun i => MvPolynomial.C (u i)) fun j => X (Sum.inl j))) (H l)
     have h1 : aeval (Sum.elim t w) q = 0 := by
       rw [BoundedSpecialisation.aeval_aeval2]
-      convert hEigen l using 3
+      convert hHZero l using 3
       funext o
       rcases o with _ | _ | _ <;> simp
     have h2 := hw' q h1

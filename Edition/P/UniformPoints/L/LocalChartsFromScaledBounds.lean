@@ -22,10 +22,10 @@ open scoped Classical
 section
 variable {k K σ : Type} [Field k] [Field K] [Algebra k K] [CharZero k] [Fintype σ] [DecidableEq σ] {h : σ → K} {D : σ → Derivation k K K}
 
-theorem local_approximation_data_construction (uniform_flag_bound_of_step : UniformPoints2.W.UniformApproximationBound) (homogeneousData : TranscendenceBasisWithDualDerivations h D) (T : Finset K) (t0 : 0 ∉ T) {O : ValuationSubring K} (o : Over k O) :
+theorem local_approximation_data_construction (hUniformApproxBound : UniformPoints2.W.UniformApproximationBound) (hTransDeriv : TranscendenceBasisWithDualDerivations h D) (T : Finset K) (t0 : 0 ∉ T) {O : ValuationSubring K} (o : Over k O) :
     ∃ (A : Finset K) (β : K) (h : σ → K), (∀ b ∈ A, b ∈ O) ∧ hGrowthLe2 k (T : Set K) A β h := by
-  obtain ⟨c, -, hc⟩ := uniform_flag_bound_of_step
-  obtain ⟨y, θ, tb, e⟩ := exists_transcendence_basis_and_generator homogeneousData
+  obtain ⟨c, -, hc⟩ := hUniformApproxBound
+  obtain ⟨y, θ, tb, e⟩ := exists_transcendence_basis_and_generator hTransDeriv
   obtain ⟨s, s1, s2⟩ := ((eventually_ge_atTop (Fintype.card σ + Module.finrank (adjoin k (range y)) K + T.card)).and
     ((eventually_all_finset (insert θ T)).2 fun τ _ => eventually_exists_scaled_height_bound tb τ)).exists
   obtain ⟨Ξ, -, -, hXi⟩ := hc s _ k K y θ T ⟨by omega, tb, e, by omega, by omega, t0, s2⟩
@@ -51,7 +51,7 @@ theorem ext (hSq : UniformPoints2.W.SupportFromAdaptedValuations) (hValuationCan
 end
 
 theorem local_charts_of_scaled_bounds (uniform_flag_bound_of_step : UniformPoints2.W.UniformApproximationBound) (hSq : UniformPoints2.W.SupportFromAdaptedValuations) (hValuationCancellation : UniformPoints2.W.ValuationCancellation) (supported_log_derivative_bounds : UniformPoints2.W.LocalApproximationEstimates) (hScaledBound18 : UniformBounds2.LocalJacobianFactorization) (hLocalCharts2 : UniformPoints2.chartWronskianProperties) (hLocalJacobianData : UniformBounds2.localJacobianBoundProperties) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (d2 : UniformBounds2.adaptedBasisProperties) : UniformPoints2.C.LocalChartsOfScaledBounds := by
-  intro F K _ _ _ _ fg σ _ _ z D homogeneousData ι κ _ _ Θ b f m m0 hgt H O o
+  intro F K _ _ _ _ fg σ _ _ z D homogeneousData ι κ _ _ Θ b f m m0 hThetaNeZero H O o
   refine or_iff_not_imp_left.2 fun hNotSub => ?_
   obtain ⟨_, ⟨j₁, rfl⟩, n1⟩ := not_subset.1 hNotSub
   have : Nonempty κ := ⟨j₁⟩
@@ -98,7 +98,7 @@ theorem local_charts_of_scaled_bounds (uniform_flag_bound_of_step : UniformPoint
     refine ⟨1, (b i)⁻¹, h, hTbNeZero, hOSpec _ (inv_ne_zero fun e => r (e ▸ O₁.zero_mem)) ?_, .inr ⟨rfl, i, (inv_inv _).symm⟩, by rw [one_mul]; exact G A c1 hInvMem O o m1⟩
     rw [map_inv₀]
     exact inv_lt_one_of_one_lt₀ (not_le.1 fun a => r ((O₁.valuation_le_one_iff _).1 a))
-  have hNe := mul_ne_zero hfjNe (pow_ne_zero m hgt)
+  have hNe := mul_ne_zero hfjNe (pow_ne_zero m hThetaNeZero)
   have l : O₁.valuation (f j * Θ ^ m / (map_log_jacobian_det D h / ∏ a, h a) ^ m) < 1 := not_le.1 fun l => by
     have hDivNe := div_ne_zero hNe (pow_ne_zero m (div_ne_zero hTbNeZero (Finset.prod_ne_zero_iff.2 fun a (_ : a ∈ Finset.univ) => ne_zero_of_logJacobian_ne_zero3 hTbNeZero a)))
     have c2 := ext hSq hValuationCancellation hDualDerivations fg f' c1 fun d i => ⟨_, 2, (supportedSubalgebra F A).neg_mem (d i _ (G A c1 hInvMem)), (mul_derivation_inv_eq _ _ _).1⟩

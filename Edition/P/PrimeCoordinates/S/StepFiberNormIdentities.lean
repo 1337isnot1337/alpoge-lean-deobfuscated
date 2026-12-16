@@ -155,7 +155,7 @@ theorem exists_residual_vector_system (hb : norm2 Φ.shiftedVertexProduct ^ 2 �
       (s := (0 : ZMod p)) (OnePoint.infty_ne_coe _) (OnePoint.infty_ne_coe _) (by simp)
     simp only [projectiveVector, _root_.one_smul, _root_.zero_smul, add_zero] at this
     rw [box_comm, this, box_comm]
-  refine ⟨⟨residualFiltration Φ c b', fun g _ => action_residual Φ hb' g, fun r v hr => by rw [residualFiltration, Φ.H_smul_weight r v hr, residualFiltration], firstMoment_residual_e_zero Φ hc, hGramZero,
+  refine ⟨⟨residualFiltration Φ c b', fun g _ => action_residual Φ hb' g, fun r v hr => by rw [residualFiltration, Φ.H_smul_invariant r v hr, residualFiltration], firstMoment_residual_e_zero Φ hc, hGramZero,
     flat⟩, fun _ => rfl, fun _ => gram_residual_eventually_fixed_nonpos Φ hc hb', star, ?_, fun G hG => ?_⟩
   ·
     have hCancelTwo : X.cancelsAt 2 Φ.H₀ := Φ.level_H0 le_rfl

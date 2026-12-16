@@ -20,7 +20,7 @@ def fieldConstantTuple (_ : Unit) :=
 
 def abelianConstantTuple (_ : Unit) :=
   (ReciprocalBoundConsequences.fiftiethBound, ReciprocalBoundConsequences.specializedUnitBound, ReciprocalBoundConsequences.iteratedUnitBound,
-    ReciprocalBoundConsequences.heightBound2, ReciprocalBoundConsequences.unitBound, ReciprocalBoundConsequences.derivedQuarterBound,
+    ReciprocalBoundConsequences.powerExponentBound, ReciprocalBoundConsequences.unitBound, ReciprocalBoundConsequences.derivedQuarterBound,
     ReciprocalBoundConsequences.thueMahlerConst, ReciprocalBoundConsequences.companionSequenceBound, ReciprocalBoundConsequences.primarySequenceBound,
     ReciprocalBoundConsequences.quarterBound, heightBoundConst, factorialProductBound)
 

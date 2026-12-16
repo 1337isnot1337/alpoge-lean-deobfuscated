@@ -27,11 +27,11 @@ theorem max_order_index_spec (o : Fin 3 → ℕ) : o (maxOrderIndex o) = max (o 
   unfold maxOrderIndex
   split_ifs <;> omega
 
-theorem joined_rays_zero {R : Type} [CommRing R] (a b : R) : joinedRays 0 a b = b := by simp [joinedRays, exists_root_of_pow_eq]
+theorem joined_rays_zero {R : Type} [CommRing R] (a b : R) : joinedRays 0 a b = b := by simp [joinedRays, periodSlopes]
 
-theorem linear_form_one_eq_sub {R : Type} [CommRing R] (a b : R) : joinedRays 1 a b = b - a := by simp [joinedRays, exists_root_of_pow_eq]
+theorem linear_form_one_eq_sub {R : Type} [CommRing R] (a b : R) : joinedRays 1 a b = b - a := by simp [joinedRays, periodSlopes]
 
-theorem joined_rays_two {R : Type} [CommRing R] (a b : R) : joinedRays 2 a b = b + a := by simp [joinedRays, exists_root_of_pow_eq]
+theorem joined_rays_two {R : Type} [CommRing R] (a b : R) : joinedRays 2 a b = b + a := by simp [joinedRays, periodSlopes]
 
 theorem prime_multiplicity_mul (v : HeightOneSpectrum (𝓞 F)) {x y : 𝓞 F} (hx : x ≠ 0) (hy : y ≠ 0) :
     primeMultiplicity2 v (x * y) = primeMultiplicity2 v x + primeMultiplicity2 v y := by

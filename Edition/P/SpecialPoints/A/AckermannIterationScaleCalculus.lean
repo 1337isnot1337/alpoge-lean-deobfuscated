@@ -9,8 +9,8 @@ set_option autoImplicit false
 namespace PureShimuraBounds2.J
 abbrev Sc := ℕ → ℕ
 def B (m : ℕ) : Sc := (ack m)^[9]
-def Frame2 (m i : ℕ) (X : Sc → Prop) : Prop := ∀ F, MonotoneWithAckermannLowerBound F → B m ≤ F → X (hxPolar^[i] F)
-def IsMonotoneSubadditive (X : Sc → Prop) : Prop := ∀ F G, (∀ R, F R ≤ G R) → X F → X G
+def AtIteratedScale (m i : ℕ) (X : Sc → Prop) : Prop := ∀ F, MonotoneWithAckermannLowerBound F → B m ≤ F → X (hxPolar^[i] F)
+def MonotoneInScale (X : Sc → Prop) : Prop := ∀ F G, (∀ R, F R ≤ G R) → X F → X G
 variable {m m' i i' : ℕ} {F G : Sc} {X : Sc → Prop}
 
 theorem le_ground_apply (g : MonotoneWithAckermannLowerBound F) (R : ℕ) : R ≤ F R := (Setup6.standardProductBasis le_rfl).trans (g.le R)
@@ -34,15 +34,15 @@ theorem base_scale_mono (h : m ≤ m') : B m ≤ B m' := (ack_monotone_arg m).it
 theorem ground_base_scale (h : 6 ≤ m) : MonotoneWithAckermannLowerBound (B m) := ⟨(ack_monotone_arg m).iterate _, base_scale_mono h⟩
 theorem ack_le_base_scale (m R : ℕ) : ack m R ≤ B m R := Function.monotone_iterate_of_id_le (fun x => (lt_ack_right m x).le) (by decide : 1 ≤ 9) R
 
-theorem Frame2.at (h : Frame2 m i X) (g : MonotoneWithAckermannLowerBound F) (l : B m' ≤ F) (i' : ℕ) (a : m ≤ m' := by decide) (b : i ≤ i' := by decide) : X (hxPolar^[i'] F) := by
+theorem AtIteratedScale.at (h : AtIteratedScale m i X) (g : MonotoneWithAckermannLowerBound F) (l : B m' ≤ F) (i' : ℕ) (a : m ≤ m' := by decide) (b : i ≤ i' := by decide) : X (hxPolar^[i'] F) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le b
   rw [Function.iterate_add_apply]
   exact h _ (ground_iterated_scale g k) (((base_scale_mono a).trans l).trans (ground_le_iterated_scale g k))
-theorem Frame2.of_nested_iterates (k : ℕ) (h : ∀ F, MonotoneWithAckermannLowerBound F → B m ≤ F → X (hxPolar^[k] (hxPolar^[i] F))) : Frame2 m (k + i) X := fun F g l => by
+theorem AtIteratedScale.of_nested_iterates (k : ℕ) (h : ∀ F, MonotoneWithAckermannLowerBound F → B m ≤ F → X (hxPolar^[k] (hxPolar^[i] F))) : AtIteratedScale m (k + i) X := fun F g l => by
   rw [Function.iterate_add_apply]; exact h F g l
-theorem Frame2.shiftedCentralBlock (h : ∀ F, MonotoneWithAckermannLowerBound F → B m ≤ F → X (hxPolar (hxPolar^[i] F))) : Frame2 m (1 + i) X := .of_nested_iterates 1 h
-theorem Frame2.ad_period_on_grade_two (h : ∀ F, MonotoneWithAckermannLowerBound F → B m ≤ F → X (hxPolar (hxPolar (hxPolar^[i] F)))) : Frame2 m (2 + i) X := .of_nested_iterates 2 h
-theorem Frame2.hSumEstimate3 (h : ∀ F, MonotoneWithAckermannLowerBound F → B m ≤ F → X (hxPolar (hxPolar (hxPolar (hxPolar^[i] F))))) : Frame2 m (3 + i) X := .of_nested_iterates 3 fun F g l => by
+theorem AtIteratedScale.of_one_more_iteration (h : ∀ F, MonotoneWithAckermannLowerBound F → B m ≤ F → X (hxPolar (hxPolar^[i] F))) : AtIteratedScale m (1 + i) X := .of_nested_iterates 1 h
+theorem AtIteratedScale.of_two_more_iterations (h : ∀ F, MonotoneWithAckermannLowerBound F → B m ≤ F → X (hxPolar (hxPolar (hxPolar^[i] F)))) : AtIteratedScale m (2 + i) X := .of_nested_iterates 2 h
+theorem AtIteratedScale.of_three_more_iterations (h : ∀ F, MonotoneWithAckermannLowerBound F → B m ≤ F → X (hxPolar (hxPolar (hxPolar (hxPolar^[i] F))))) : AtIteratedScale m (3 + i) X := .of_nested_iterates 3 fun F g l => by
   rw [Function.iterate_succ_apply', Function.iterate_succ_apply', Function.iterate_one]; exact h F g l
 
 theorem ack_iterate_le_next_level (m c R : ℕ) : (ack m)^[c] R ≤ ack (m + 1) (R + c) := by
@@ -86,8 +86,8 @@ theorem Le.B {j} (h : Le m j F) (a : j ≤ 9 := by decide) : F ≤ B m := fun R 
   (h R).trans (Function.monotone_iterate_of_id_le (fun x => (lt_ack_right m x).le) a R)
 theorem iterated_scale_mono (g : MonotoneWithAckermannLowerBound F) (h : F ≤ G) (k : ℕ) : hxPolar^[k] F ≤ hxPolar^[k] G := by
   rw [iterated_scale_eq_pow_iterate, iterated_scale_eq_pow_iterate]; exact g.mono.iterate_le_of_le h _
-theorem Frame2.integerLogHeight (M : IsMonotoneSubadditive X) (k : ℕ) (h : MonotoneWithAckermannLowerBound (B m) → X (hxPolar^[k] (integerLogHeight (hxPolar^[i] (B m))))) (a : 6 ≤ m := by decide) (b : i ≤ 999 := by decide) :
-    Frame2 (m + 1) k X := fun _ _ l => M _ _ (iterated_scale_mono (ground_self_iterate (ground_iterated_scale (ground_base_scale a) i)) ((self_iterated_base_le_five_ack a b).B.trans l) k) (h (ground_base_scale a))
+theorem AtIteratedScale.integerLogHeight (M : MonotoneInScale X) (k : ℕ) (h : MonotoneWithAckermannLowerBound (B m) → X (hxPolar^[k] (integerLogHeight (hxPolar^[i] (B m))))) (a : 6 ≤ m := by decide) (b : i ≤ 999 := by decide) :
+    AtIteratedScale (m + 1) k X := fun _ _ l => M _ _ (iterated_scale_mono (ground_self_iterate (ground_iterated_scale (ground_base_scale a) i)) ((self_iterated_base_le_five_ack a b).B.trans l) k) (h (ground_base_scale a))
 theorem fin (a : 6 ≤ m) (b : i ≤ 999) (R : ℕ) (h : ScaleAtLeast65536 R) : hxPolar^[i] (B m) R ≤ ack (m + 2) R := by
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le' (le_trans (by decide : 3 ≤ 65536) h)
   refine (iterated_base_le_three_ack a b _).trans ?_

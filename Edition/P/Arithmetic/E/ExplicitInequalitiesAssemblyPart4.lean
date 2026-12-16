@@ -13,7 +13,7 @@ import P.Vojta.D.DerivationCoordinatesForPluriForms
 namespace ArithmeticCore.ProofSteps
 open StatementData ArithmeticCore.V ArithmeticCore.V.SchemeSetting2 ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
 
-theorem second_effective_companion : ProofInputs where
+theorem explicit_inequality_inputs : ProofInputs where
   logDeriv6 := TensorValuationExtension.algebraic_control_from_root_bounds TensorValuationExtension.simple_root_log_derivative_bound TensorValuationExtension.separated_root_coeff_bound TensorValuationExtension.nearest_root_critical_point
   closure := TensorValuationExtension.derivation_lift_to_algebraic_closure
   dual := LogJacobianBounds.finite_dual_derivations_exist
@@ -24,7 +24,7 @@ theorem second_effective_companion : ProofInputs where
   evaluation := pluriform_evaluation_of_basis
 
 theorem explicit_inequalities (p : ExplicitInequalitySteps) : ExplicitInequalities2 :=
-  explicit_atlas_bounds_holds Complete2.readCoordinate ExplicitBoundAssembly.readCoordinate EffectiveDerivationBounds.derivation_height_steps Complete2.basicSubs Complete2.IdealSheafHeightBounds.ideal_sheaf_inputs second_effective_companion p
+  explicit_atlas_bounds_holds Complete2.counting_prerequisites ExplicitBoundAssembly.counting_prerequisites EffectiveDerivationBounds.derivation_height_steps Complete2.basicSubs Complete2.IdealSheafHeightBounds.ideal_sheaf_inputs explicit_inequality_inputs p
     intermediate_growth_bound combined_computable_growth_bound
 
 theorem effective_bound_le_ack (g : ℕ) : weakAckermannBound g ≤ ack 17 (g + 5) := ExplicitBoundAssembly.iterate_jump_le_ack 3 g

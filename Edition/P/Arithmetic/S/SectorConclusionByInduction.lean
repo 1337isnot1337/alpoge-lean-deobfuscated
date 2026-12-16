@@ -52,10 +52,10 @@ lemma exists_rpow_ge {d : ℝ} (hd : 0 < d) (X : ℝ) :
 
 lemma curveNbhd_in_sector {lam lowerExp3 : ℚ} {a : ℝ} {S : Set (ℚ × ℚ)} (hl : lowerExp3 < lam) (ha : 0 < a)
     (h : HoldsForPositiveParameters (powerSector lam) (· ⊆ S)) : HoldsForPositiveParameters (curveNeighborhood lowerExp3 a) (· ⊆ S) := by
-  obtain ⟨leadCoeff2, c₀, hc0Pos, hc₀, hS⟩ := h
+  obtain ⟨sectorWidth, c₀, hSectorWidthPos, hc₀, hS⟩ := h
   obtain ⟨c₁, hc₁, hWitness⟩ := exists_rpow_ge (d := (lam : ℝ) - lowerExp3) (by
     have : (lowerExp3 : ℝ) < lam := by exact_mod_cast hl
-    linarith) (3 * a / (2 * leadCoeff2))
+    linarith) (3 * a / (2 * sectorWidth))
   refine ⟨a / 2, max c₀ c₁, by positivity, lt_max_of_lt_left hc₀, ?_⟩
   refine Set.Subset.trans ?_ hS
   rintro z ⟨h1, h2⟩
@@ -69,10 +69,10 @@ lemma curveNbhd_in_sector {lam lowerExp3 : ℚ} {a : ℝ} {S : Set (ℚ × ℚ)}
     congr 1
     ring
   have hX := hWitness (z.2 : ℝ) (by linarith)
-  have hX' : 3 * a / 2 ≤ leadCoeff2 * (z.2 : ℝ) ^ ((lam : ℝ) - lowerExp3) := by
-    have e : 3 * a / 2 = leadCoeff2 * (3 * a / (2 * leadCoeff2)) := by field_simp
+  have hX' : 3 * a / 2 ≤ sectorWidth * (z.2 : ℝ) ^ ((lam : ℝ) - lowerExp3) := by
+    have e : 3 * a / 2 = sectorWidth * (3 * a / (2 * sectorWidth)) := by field_simp
     rw [e]
-    exact mul_le_mul_of_nonneg_left hX hc0Pos.le
+    exact mul_le_mul_of_nonneg_left hX hSectorWidthPos.le
   obtain ⟨hLower, h2b⟩ := abs_le.mp h1
   refine ⟨?_, ?_, by linarith⟩
   · have : (0 : ℝ) < z.1 := by nlinarith
@@ -191,9 +191,9 @@ lemma rootMult_le_natDegree (f : BinaryPolynomial2) (lam μ : ℚ) (a : ℝ) :
 
 lemma sector_of_trailing_induction (hL : PowerSavingClosure) (hN : NewtonPolygonStep) (hM : MonomialDominancePowerSaving) (hT : RootStripInduction)
     {f : BinaryPolynomial2} {lam μ : ℚ} (htop : IsMaxWeight f lam μ) (hLamPos20 : 0 < lam)
-    (hMuBound11 : ∀ (g : BinaryPolynomial2) (l ν : ℚ), IsMaxWeight g l ν → 0 < l →
+    (ihTrailing : ∀ (g : BinaryPolynomial2) (l ν : ℚ), IsMaxWeight g l ν → 0 < l →
       (edgePolynomial g l ν).natTrailingDegree < (edgePolynomial f lam μ).natTrailingDegree → SectorConclusion g l)
-    (hNuBound7 : ∀ (g : BinaryPolynomial2) (n : ℕ) (ν : ℚ), IsMaxWeight g n ν → 1 ≤ n →
+    (ihSlope : ∀ (g : BinaryPolynomial2) (n : ℕ) (ν : ℚ), IsMaxWeight g n ν → 1 ≤ n →
       (edgePolynomial g n ν).natTrailingDegree = (edgePolynomial f lam μ).natTrailingDegree → (n : ℚ) < lam →
         SectorConclusion g n)
     {S : Set (ℚ × ℚ)} (hS : HoldsForPositiveParameters (powerSector lam) (· ⊆ S))
@@ -223,7 +223,7 @@ lemma sector_of_trailing_induction (hL : PowerSavingClosure) (hN : NewtonPolygon
     obtain ⟨κ₁, c₁, hκ₁, hc₁, hBound⟩ : HoldsForPositiveParameters (powerSector lowerExp3) (HasPowerSavingCount f) := by
       have hCases : (3 ≤ f.totalDegree ∧ lowerExp3 ≤ 1) ∨ ContainsVerticalConeTails S :=
         hsub.imp_left fun h => ⟨h.1, hl'l.le.trans h.2⟩
-      rcases hMuBound11 f lowerExp3 μ' hLtLam hLowSlice hNearOpt S (sectorContains_of_le hl'l.le hS) hCases with h | h | h
+      rcases ihTrailing f lowerExp3 μ' hLtLam hLowSlice hNearOpt S (sectorContains_of_le hl'l.le hS) hCases with h | h | h
       · exact h
       · exact absurd h hCase21
       · exfalso
@@ -238,9 +238,9 @@ lemma sector_of_trailing_induction (hL : PowerSavingClosure) (hN : NewtonPolygon
       refine (hT f lowerExp3 μ' a S hLtLam hLowSlice ha0 hk (curveNbhd_in_sector hl'l ha0 hS) h3 hDegY6 hAlphaOrDegree
         fun g n ν hSlice3 hn hDivisible hHomogeneous => ?_).resolve_right hCase21
       rcases lt_or_eq_of_le hTrailLe with hlt | heq
-      · exact hMuBound11 g n ν hSlice3 (by exact_mod_cast hn) (hDivisible ▸ hlt)
+      · exact ihTrailing g n ν hSlice3 (by exact_mod_cast hn) (hDivisible ▸ hlt)
       · rcases hHomogeneous with hn' | hlt'
-        · exact hNuBound7 g n ν hSlice3 hn (hDivisible.trans heq) (hn' ▸ hl'l)
+        · exact ihSlope g n ν hSlice3 hn (hDivisible.trans heq) (hn' ▸ hl'l)
         · exfalso
           rw [hDegBound] at hlt'
           omega
@@ -309,7 +309,7 @@ lemma exists_max_weight_of_ne_zero {f : BinaryPolynomial2} (hf : f ≠ 0) (lam :
   obtain ⟨m, hm, hmax⟩ := f.support.exists_max_image (wt lam) hSupportNonempty
   exact ⟨wt lam m, hmax, m, hm, rfl⟩
 
-lemma sector_conclusion_of_near_optimal_slice (hL : PowerSavingClosure) (hN : NewtonPolygonStep) (hM : MonomialDominancePowerSaving) (hD : QuadraticCaseTrichotomy)
+lemma sector_conclusion_by_induction (hL : PowerSavingClosure) (hN : NewtonPolygonStep) (hM : MonomialDominancePowerSaving) (hD : QuadraticCaseTrichotomy)
     (hT : RootStripInduction)
     (t : ℕ) : ∀ (n : ℕ) (f : BinaryPolynomial2) (lam μ : ℚ), IsMaxWeight f lam μ → 0 < lam →
       (edgePolynomial f lam μ).natTrailingDegree = t → ⌈lam⌉₊ = n → SectorConclusion f lam := by
@@ -333,5 +333,5 @@ open SectorInduction in
 theorem all_sectors_conclusion : AllSectorsAssembly := by
   intro hL hN hM hD hT f lam hf hLamPos20
   obtain ⟨μ, htop⟩ := exists_max_weight_of_ne_zero hf lam
-  exact sector_conclusion_of_near_optimal_slice hL hN hM hD hT _ _ f lam μ htop hLamPos20 rfl rfl
+  exact sector_conclusion_by_induction hL hN hM hD hT _ _ f lam μ htop hLamPos20 rfl rfl
 end ArithmeticCore.Deduction2.BinaryValues2

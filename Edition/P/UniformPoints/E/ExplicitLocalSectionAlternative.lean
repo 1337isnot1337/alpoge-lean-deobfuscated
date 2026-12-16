@@ -43,7 +43,7 @@ theorem iterated_improvement_of_valuation_estimates (hQuotientDenominators : Uni
       exact mul_le_mul_right (pow_le_pow_left' this n) _
   have key : ∀ w ≠ (0 : K), (∀ m g γ, HasLogJacobianValuationBound D O m g γ ↔ O.valuation g ≤ γ * O.valuation w ^ m) → (∀ i, x (J i) / x b ∈ O) → AlgebraicIndependent k (fun i => x (J i) / x b) →
       (∀ p ≠ (0 : MvPolynomial σ k), O.valuation π ^ (s * p.totalDegree) ≤ O.valuation (aeval (fun i => x (J i) / x b) p)) →
-      ConductorBoundAtPowers D ((m + m') * (2 * s + 1)) O π ∨ O.valuation (π ^ (s * a * (2 * s + 1)) * x b ^ s * w ^ m) ≤ O.valuation g := fun w hJacNeZero2 iff hWCondition hValuationCondition low => by
+      ConductorBoundAtPowers D ((m + m') * (2 * s + 1)) O π ∨ O.valuation (π ^ (s * a * (2 * s + 1)) * x b ^ s * w ^ m) ≤ O.valuation g := fun w hJacNeZero2 iff hWCondition hAlgIndep low => by
     refine (lt_or_ge (O.valuation g) _).imp_left fun lt j t' ht' => ?_
     rcases Nat.eq_zero_or_pos j with rfl | hInvJNonneg
     · rw [pow_zero]
@@ -59,8 +59,8 @@ theorem iterated_improvement_of_valuation_estimates (hQuotientDenominators : Uni
       beta_reduce at this
       rwa [← pow_add, ← two_mul, ← mul_pow, mul_inv_cancel₀ h, one_pow, one_pow, show (m + m' + (m + m') * (2 * s)) * j = (m + m') * ((2 * s + 1) * j) by ring] at this
     rw [mul_assoc] at ht' ⊢
-    obtain ⟨p, p0, dp, hp⟩ := hc ((Fintype.card_le_of_injective J fun a a' e => hValuationCondition.injective (congrArg (x · / x b) e)).trans ((Fintype.card_fin M).trans_le hModelData))
-      _ x _ u b J hRelTransfer hValuationCondition _ (by positivity) t' ht' _ tm
+    obtain ⟨p, p0, dp, hp⟩ := hc ((Fintype.card_le_of_injective J fun a a' e => hAlgIndep.injective (congrArg (x · / x b) e)).trans ((Fintype.card_fin M).trans_le hModelData))
+      _ x _ u b J hRelTransfer hAlgIndep _ (by positivity) t' ht' _ tm
     replace hp := hp O hPlaceProperty.2
     rw [show ht (fun i => x (J i) / x b) O = 1 from max_eq_left (Finset.sup_le fun i _ => (O.valuation_le_one_iff _).2 (hWCondition i)), one_pow, ← mul_div_assoc,
       map_div₀, div_le_one₀ (pos (pow_ne_zero _ (mul_ne_zero (mul_ne_zero hgRegular hGPrimeProperty) (pow_ne_zero _ hRelTransfer.2.1)))), map_mul] at hp

@@ -18,21 +18,21 @@ open MetricCone CompleteCATZeroSpace EquivariantFiltrationPair
 
 variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime]
 theorem exists_dimension_preserving_extension (S : ∀ n, CompatibleSystem K p n) (d : ∀ n, EquivariantDimensionMap (S n).O.a (S (n + 1)).O.a)
-    (exists_nonzero_common_multiplier : ∀ n, ∀ i ≤ n, (d n).MapsBasePair ((S n).G i) ((S (n + 1)).G i)) :
+    (hMapsBasePair : ∀ n, ∀ i ≤ n, (d n).MapsBasePair ((S n).G i) ((S (n + 1)).G i)) :
     ∃ (Ω : AdmissibleData K (finitaryGL p)) (l : ∀ n, EquivariantDimensionMap (S n).O.a Ω.a) (Y : ℕ → EquivariantFiltrationPair Ω.a),
       ∀ n, ∀ i ≤ n, (l n).MapsBasePair ((S n).G i) (Y i) := by
   obtain ⟨Ω, l, comm, hip⟩ := exists_limit_dimension_maps (fun n => (S n).O) d
   have norm : ∀ i, ∀ n ≥ i, norm2 (((S n).G i).f 0) = norm2 (((S i).G i).f 0) := fun i n hn => by
     induction n, hn using Nat.le_induction with
     | base => rfl
-    | succ n hn ih => rw [(exists_nonzero_common_multiplier n i hn).1, EquivariantDimensionMap.toFiltration3, norm_toFiltration, ih]
+    | succ n hn ih => rw [(hMapsBasePair n i hn).1, EquivariantDimensionMap.toFiltration3, norm_toFiltration, ih]
   have hDiagonal : ∀ i, (l i).PreservesOpposite ((S i).G i) := fun i =>
     preservesOpposite_of_gram_neg_sq _ _ <| hip i (fun n => ((S n).G i).f 0) (fun n => ((S n).G i).h 0) _ fun n hn =>
-      ⟨(exists_nonzero_common_multiplier n i hn).1, (exists_nonzero_common_multiplier n i hn).2, by rw [← norm i n hn]; exact (norm_inner_dist_of_box_eq_zero ((S n).G i).isOpposite_base).2.1⟩
+      ⟨(hMapsBasePair n i hn).1, (hMapsBasePair n i hn).2, by rw [← norm i n hn]; exact (norm_inner_dist_of_box_eq_zero ((S n).G i).isOpposite_base).2.1⟩
   refine ⟨Ω, l, fun i => ((S i).G i).map (l i) (hDiagonal i), fun n i hn => ?_⟩
   induction n, hn using Nat.le_induction with
   | base => exact mapsBasePair_of_preservesOpposite _ _
-  | succ n hn ih => exact ⟨by rw [ih.1, (exists_nonzero_common_multiplier n i hn).1, comm], by rw [ih.2, (exists_nonzero_common_multiplier n i hn).2, comm]⟩
+  | succ n hn ih => exact ⟨by rw [ih.1, (hMapsBasePair n i hn).1, comm], by rw [ih.2, (hMapsBasePair n i hn).2, comm]⟩
 
 variable [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] [IsAlgClosed K]
 theorem ExtensionRequirement.of_affine_compatible {n : ℕ} {S : CompatibleSystem K p (n + 1)} {t : ExtensionTask} (h : ExtensionRequirement S.G n t) {Ω : AdmissibleData K (finitaryGL p)}

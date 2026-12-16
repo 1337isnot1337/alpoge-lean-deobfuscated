@@ -172,9 +172,9 @@ upstream assembly, not part of these two proofs.
 
 Here are three proofs used in that assembly.
 
-**The normalizer witness.** `GaloisImageCMReduction` ([`P.M61427`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L190-L193)) has two parts. The first part says SL plus $p\nmid\operatorname{disc}F$ gives the full image. The second part produces the traceless witness over a field of degree at most $60[F:\mathbb Q]$ when SL fails or a normalizer matrix exists.
+**The normalizer witness.** `NonCMGaloisImageReduction` ([`P.M61427`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L190-L193)) has two parts. The first part says SL plus $p\nmid\operatorname{disc}F$ gives the full image. The second part produces the traceless witness over a field of degree at most $60[F:\mathbb Q]$ when SL fails or a normalizer matrix exists.
 
-[`galoisImageCMReduction_holds`](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L145-L197) in `P.M64245` proves both parts. For the first part, [`full_of_unramified`](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L54-L67) picks a primitive $p$-th root of unity.
+[`nonCM_galois_image_reduction`](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L145-L197) in `P.M64245` proves both parts. For the first part, [`full_of_unramified`](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L54-L67) picks a primitive $p$-th root of unity.
 
 It moves that root by a Galois automorphism to the power given by the determinant of the target matrix. That move needs $p\nmid\operatorname{disc}F$. It makes the cyclotomic field and $F$ linearly disjoint. Then an SL element corrects the rest.
 
@@ -182,9 +182,9 @@ For the second part, a complex torsion model gives the period pair, the torsion 
 
 In the remaining case, a nonzero traceless matrix normalized up to scalar by the image works over $F$ itself. If its determinant is zero, its image is a stable line. A nonzero vector in that line has order $p$. Its cyclic subgroup is the stable subgroup in the conclusion.
 
-**The compatible period pair.** `CompatibleCMExists` ([`P.M61427`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L152-L153)) asks for a second witness with the same determinant. The new period pair must also satisfy the isogeny degree condition.
+**The compatible period pair.** `CompatibleNonCMWitnessExists` ([`P.M61427`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L152-L153)) asks for a second witness with the same determinant. The new period pair must also satisfy the isogeny degree condition.
 
-[`compatibleCM_of_ext`](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L197-L210) in `P.M58036` proves it from `Ext`, `GaloisConjugateTorsion` and `GaloisTransportOfMatrices`. First, the $j$-value lies in the embedded field. Every automorphism fixing the field fixes $j$, by the witness condition. So `Ext` puts $j$ in the range of the embedding.
+[`compatibleNonCM_of_ext`](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L197-L210) in `P.M58036` proves it from `Ext`, `GaloisConjugateTorsion` and `GaloisTransportOfMatrices`. First, the $j$-value lies in the embedded field. Every automorphism fixing the field fixes $j$, by the witness condition. So `Ext` puts $j$ in the range of the embedding.
 
 Next, the set of primitive isogeny determinants from the period pair is finite. For each fixed embedding, the positive determinants divide each other, so they are equal. That bounds the set over each embedding, and there are finitely many embeddings. The proof then feeds the product of all those determinants into a reduction step. That step returns the new witness. Its determinant is unchanged.
 
@@ -192,7 +192,7 @@ The [reduction](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants
 
 **Distinct torsion coordinates.** `TorsionIntegralDistinct` ([`P.M61427`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L95-L96)) concerns a valuation subring $O$ of $\mathbb C$. It assumes $1<N$, $(6N)^{-1}\in O$ and $c_4\in O$. It concludes that $x_N(a)\in O$ for every nonzero label $a$.
 
-It also concludes that coordinates with nonzero labels $a,a'$ differ by a nonunit only when $a=\pm a'$. [`torsionIntegralDistinct_holds`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L87-L90) in `P.M13135` proves both parts. Integrality comes from [`thetaVar2`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L65-L69).
+It also concludes that coordinates with nonzero labels $a,a'$ differ by a nonunit only when $a=\pm a'$. [`torsionIntegralDistinct_holds`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L87-L90) in `P.M13135` proves both parts. Integrality comes from [`torsion_x_mem`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L65-L69).
 
 The sixth power of the coordinate is a modular orbit value. Its $q$-expansion has coefficients in $O$. So the sixth power lies in $O$, and then the coordinate does too.
 
@@ -206,7 +206,7 @@ Three further steps supply the finite place estimates, conjugate torsion and the
 
 The bad reduction height does not change under a field embedding. Every finite place also comes from a valuation subring of $\mathbb C$ through the embedding.
 
-[`weakHypothesis_holds`](../Edition/P/AdditionalResults/F/FinitePlaceAveragesAndBaseChange.lean#L162-L164) in `P.M38249` assembles the four parts. The lower bound reads the valuation of the residue characteristic. It is below $1$ and nonzero, so its negative logarithm is at least $1$ ([lines 42–48](../Edition/P/AdditionalResults/F/FinitePlaceAveragesAndBaseChange.lean#L42-L48)).
+[`finite_place_facts`](../Edition/P/AdditionalResults/F/FinitePlaceAveragesAndBaseChange.lean#L162-L164) in `P.M38249` assembles the four parts. The lower bound reads the valuation of the residue characteristic. It is below $1$ and nonzero, so its negative logarithm is at least $1$ ([lines 42–48](../Edition/P/AdditionalResults/F/FinitePlaceAveragesAndBaseChange.lean#L42-L48)).
 
 The upper bound compares norms. The prime power for the index divides the norm of the principal ideal generated by the residue characteristic. That norm is the prime raised to the degree ([lines 50–54](../Edition/P/AdditionalResults/F/FinitePlaceAveragesAndBaseChange.lean#L50-L54)).
 

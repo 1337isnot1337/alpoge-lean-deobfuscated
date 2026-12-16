@@ -31,7 +31,7 @@ theorem normalized_integral_generators : CoreFoundations → NormalizedIntegralG
   generalize C σ = c' at hC ⊢
   have hPowLe := Nat.pow_le_pow_right D.succ_pos (le_self_add.trans hσ)
   obtain ⟨-, D1, -⟩ := LocalEquivalenceHeightBounds.norm2 S
-  obtain ⟨hPresentation, hMinPoly⟩ := o.heightInput.2 K
+  obtain ⟨hValSubringClass, hMinPoly⟩ := o.heightInput.2 K
   have m₀ : importedIsModel n d 0 0 I := ⟨cut, basis.integral, 0, fun _ _ => 1, fun _ _ => by simpa using isHomogeneous_one _ _, fun k _ φ x a b =>
     (basis.smooth k φ x a b).elim fun w h => ⟨w, 1, h.1, h.2, one_ne_zero, fun _ _ => by simp⟩⟩
   have m₁ := ((o.additionLawsExistIff N n K I).1 d 0 0 m₀).2.2 D ((le_add_self.trans hσ).trans sigmaBound)
@@ -47,8 +47,8 @@ theorem normalized_integral_generators : CoreFoundations → NormalizedIntegralG
       exact ⟨g, fun h => (h m.1).elim, fun _ => ⟨q, G, fun j => (e _).1 (Submodule.subset_span ⟨j, rfl⟩),
         (hSection9 N n d 0 0 K _ _ hσ ((k.hEquationTransfer N n 0 0 K I g).2 d m₀) h q G this e).1⟩⟩
     · exact ⟨1, fun _ => rfl, fun h => by rw [(k.move N K I 1).1]; exact hT _ (h₀ v fun s => m ⟨s, h⟩)⟩
-  choose g one_le_I_one three_le_two_pow_I_one using ch
-  obtain ⟨γ, t, t0, hApprox, ht⟩ := g1 S₀ g one_le_I_one
+  choose g hgEqOne three_le_two_pow_I_one using ch
+  obtain ⟨γ, t, t0, hApprox, ht⟩ := g1 S₀ g hgEqOne
   obtain ⟨G, hG⟩ := hFinalCond.exists_integral_homogeneous_generators (D := D) (c := c') ((Nat.mul_le_mul_left 2 hPowLe).trans (le_add_self.trans (le_add_self.trans hC.le))) (move γ I)
   have hTopMem := ValuationSubring.mem_top (K := K)
   obtain ⟨G₀, rfl, e₀⟩ := hG ⊤
@@ -64,7 +64,7 @@ theorem normalized_integral_generators : CoreFoundations → NormalizedIntegralG
   obtain ⟨p1, hp1⟩ := LocalEquivalenceHeightBounds.valuation_nat_factors_eq_one _ u
   obtain ⟨G₁, b, e₁⟩ := hG O
   refine ⟨G₁, b, P.symplecticIndex_of_span_subset k (D := D) (I := move γ I) ?_ fun f h => mem_gen_of_mem_span ((e₁ f).2 h)⟩
-  obtain rfl | ⟨v, rfl⟩ := hPresentation O
+  obtain rfl | ⟨v, rfl⟩ := hValSubringClass O
   · exact (hT _ fun x _ => hTopMem x).of_move_integral k fun _ _ => ⟨hTopMem _, hTopMem _⟩
   have mm := fun x => (Valuation.mem_valuationSubring_iff (v.valuation K) x).2
   rw [← mul_inv_cancel_left (g v) γ, ← (k.move N K I (g v)).2.2.1]

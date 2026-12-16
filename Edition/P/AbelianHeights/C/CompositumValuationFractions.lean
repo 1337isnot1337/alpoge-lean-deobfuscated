@@ -71,9 +71,9 @@ theorem valuation_le_one_of_monic_root2 {K L : Type} [Field K] [Field L] [Algebr
   rw [← h2] at hlt
   exact lt_irrefl _ hlt
 
-theorem neron_contained (hS : CompositumSymm) (hT : LinearDisjointCoefficients) (etaleTransfer : SimpleRootsTransfer) : compositumFractionStep := by
+theorem compositum_fraction_step (hS : CompositumSymm) (hT : LinearDisjointCoefficients) (etaleTransfer : SimpleRootsTransfer) : compositumFractionStep := by
   classical
-  intro hBetaPos hGE hG hESpec F₁ F₂ F _ _ _ _ _ _ i₁ i₂ s v₁ v₂ g T hP h₁ h₂
+  intro hCompositumValExt hGE hG hESpec F₁ F₂ F _ _ _ _ _ _ i₁ i₂ s v₁ v₂ g T hP h₁ h₂
   obtain ⟨y, hy⟩ := h₂.etale
   set K₀ : IntermediateField AlgebraicNumbers3 F₂ := adjoin AlgebraicNumbers3 (Set.range T) with hK₀
   set E : IntermediateField AlgebraicNumbers3 F := adjoin AlgebraicNumbers3 (Set.range i₁ ∪ i₂ '' (K₀ : Set F₂)) with hE
@@ -148,7 +148,7 @@ theorem neron_contained (hS : CompositumSymm) (hT : LinearDisjointCoefficients) 
     rw [← hME]
     exact (IntermediateField.mem_restrictScalars AlgebraicNumbers3).1 hm
   obtain ⟨w, hw⟩ := hGE F₁ E g T' v₁ hind htop
-  obtain ⟨hwP, hBound⟩ := hG F₁ E g T' s v₁ w h₁ htop hw
+  obtain ⟨hwP, hFracRepr⟩ := hG F₁ E g T' s v₁ w h₁ htop hw
   have hValEval : ∀ P : MvPolynomial (Fin g) AlgebraicNumbers3,
       E.val (MvPolynomial.aeval T' P) = i₂ (MvPolynomial.aeval T P) := by
     intro P
@@ -193,7 +193,7 @@ theorem neron_contained (hS : CompositumSymm) (hT : LinearDisjointCoefficients) 
   have halg : Algebra.IsAlgebraic K₀ F₂ := by
     haveI := h₂.frame.basis.2
     infer_instance
-  obtain ⟨v, hv₂, hExt⟩ := hBetaPos K₀ F₂ E F (algebraMap K₀ F₂) (algebraMap K₀ E) i₂ (algebraMap E F) v₂ w hcomp
+  obtain ⟨v, hv₂, hExt⟩ := hCompositumValExt K₀ F₂ E F (algebraMap K₀ F₂) (algebraMap K₀ E) i₂ (algebraMap E F) v₂ w hcomp
     ⟨fun x => by obtain ⟨p, hp, h⟩ := halg.isAlgebraic x; exact ⟨p, hp, h⟩⟩ hValK
   have hcomap : v.comap (algebraMap E F) = w := Valuation.ext fun x => hExt x
   have hv₁ : ∀ x, v (i₁ x) = v₁ x := by
@@ -221,7 +221,7 @@ theorem neron_contained (hS : CompositumSymm) (hT : LinearDisjointCoefficients) 
   have hyv : v₂ y ≤ 1 := valuation_le_one_of_monic_root2 v₂ (minpoly.monic hy.1) hy.2.2.1 (minpoly.aeval _ _)
   obtain ⟨a, b', hab, hb1, hxb⟩ := hSecond x hx
   obtain ⟨α, hα, β, hβ, hvBeta, hRest⟩ := fraction_repr_of_polynomial_repr v R (fun e he => by
-      obtain ⟨A, B, hAB, hwB, heq⟩ := hBound e (by rw [← hExt]; exact he)
+      obtain ⟨A, B, hAB, hwB, heq⟩ := hFracRepr e (by rw [← hExt]; exact he)
       exact ⟨_, hCoeffLe A fun d => (hAB d).1, _, hCoeffLe B fun d => (hAB d).2, by rw [hExt]; exact hwB,
         by rw [← map_mul, heq]⟩)
     (hR₂ y hyv) (fun i => (hab i).1) (fun i => (hab i).2) hb1 hxb
@@ -230,6 +230,6 @@ theorem neron_contained (hS : CompositumSymm) (hT : LinearDisjointCoefficients) 
 end Compositum2
 
 public theorem compositum_fraction_spec : compositumFractionStep :=
-  Compositum2.neron_contained Compositum2.compositum_symm_holds Compositum2.compositum_coefficients_proof Compositum2.simple_roots_transfer_compositum
+  Compositum2.compositum_fraction_step Compositum2.compositum_symm_holds Compositum2.compositum_coefficients_proof Compositum2.simple_roots_transfer_compositum
 
 end ArithmeticCore.AbelianHeights2.Dual

@@ -1,7 +1,7 @@
 /- Reading edition
-Applies the Kronecker trace identity and the explicit inverse estimate to bound entries of
-integer matrices with bounded twisted trace, with the constant controlled by an explicit
-tower function.
+Bounds entries of an integer matrix A in a family with bounded twisted trace when
+the adjoint Q⁻¹ Aᵀ Q lies in the real span of the family. The proof uses a Kronecker
+trace identity and weighted bounds for the inverse and the masked coordinates.
 -/
 
 import Mathlib
@@ -40,15 +40,15 @@ private lemma kronecker_quadratic_eq_trace {κ : Type} [Fintype κ] [DecidableEq
 
 theorem explicit_integer_entry_trace_bound : ExplicitIntegerTraceBound := by
   intro κ _ _ c hc R₀ hR hκ hcR
-  obtain ⟨c', hCPrimePos, hc', hS1⟩ := explicit_inverse_weighted_estimate κ c hc R₀ hR hκ hcR
+  obtain ⟨c', hInvCPrimeLeE, hc', hS1⟩ := explicit_inverse_weighted_estimate κ c hc R₀ hR hκ hcR
   set c₀ := min c c'
   have hc₀ : 0 < c₀ := lt_min hc hc'
-  have hInvLeE : c₀⁻¹ ≤ GrowthBounds.E 1 R₀ := GrowthBounds.inv_min_le (GrowthBounds.real_le_E_of_le_base 1 hcR) hCPrimePos
-  obtain ⟨C₂, hC2Pos, hS2⟩ := explicit_weighted_coordinate_bound (κ × κ) (c₀ ^ 2) (by positivity) _ (hR.E 2) (GrowthBounds.up (GrowthBounds.card_self_prod_le_E_one hR hκ))
+  have hInvLeE : c₀⁻¹ ≤ GrowthBounds.E 1 R₀ := GrowthBounds.inv_min_le (GrowthBounds.real_le_E_of_le_base 1 hcR) hInvCPrimeLeE
+  obtain ⟨C₂, hC2LeE, hS2⟩ := explicit_weighted_coordinate_bound (κ × κ) (c₀ ^ 2) (by positivity) _ (hR.E 2) (GrowthBounds.up (GrowthBounds.card_self_prod_le_E_one hR hκ))
     (GrowthBounds.real_le_E_succ_of_abs_le (k := 1) hR (by repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | exact GrowthBounds.AbsLe.sqrt_of_le_base (by with_reducible assumption) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound))
-  rw [GrowthBounds.E_comp] at hC2Pos
-  refine ⟨Real.sqrt C₂ / c₀, GrowthBounds.real_le_E_succ_of_abs_le (k := 4) hR (by have := GrowthBounds.real_le_E_of_le_E (k := 4) hInvLeE; have := GrowthBounds.real_le_E_of_le_E (k := 4) hC2Pos; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | exact GrowthBounds.AbsLe.sqrt_of_le_base (by with_reducible assumption) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound), ?_⟩
-  clear hInvLeE hCPrimePos hC2Pos hcR hκ hR
+  rw [GrowthBounds.E_comp] at hC2LeE
+  refine ⟨Real.sqrt C₂ / c₀, GrowthBounds.real_le_E_succ_of_abs_le (k := 4) hR (by have := GrowthBounds.real_le_E_of_le_E (k := 4) hInvLeE; have := GrowthBounds.real_le_E_of_le_E (k := 4) hC2LeE; repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | exact GrowthBounds.AbsLe.sqrt_of_le_base (by with_reducible assumption) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound), ?_⟩
+  clear hInvLeE hInvCPrimeLeE hC2LeE hcR hκ hR
   intro Q χ ν 𝒜 hW hν hFamilyCond A hA hACond i j
   have hQ : Q.IsSymm := hW.1
   have hχ : ∀ k, 0 < χ k := hW.2.1

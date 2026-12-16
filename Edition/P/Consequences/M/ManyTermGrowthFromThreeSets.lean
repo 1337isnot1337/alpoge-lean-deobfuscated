@@ -123,20 +123,20 @@ private theorem many_term_growth_of_three_sets {h d N₀ : ℕ} {ε : ℝ} (hh :
     rw [Nat.cast_pow, ← Real.rpow_natCast_mul hCardPos.le]
     congr 1
     field_simp
-  have hStepDistLe : (#A : ℝ) ^ (1 - ε / h) = #A * (#A : ℝ) ^ (-(ε / h)) := by
+  have hRpowSplit : (#A : ℝ) ^ (1 - ε / h) = #A * (#A : ℝ) ^ (-(ε / h)) := by
     rw [sub_eq_add_neg, Real.rpow_add hCardPos, Real.rpow_one]
   rw [hN] at key
   rcases key with key | key
   · have hsub : (#(A + sums2 j A) : ℝ) ≤ #(sums2 (j + 1) A) := by
       exact_mod_cast card_le_card (add_sums_subset_sums_succ A j)
     have : (#(sums2 (j + 1) A) : ℝ) ≤ #A * #(sums2 j A) * (#A : ℝ) ^ (-(ε / h)) := by
-      rw [hStepDistLe] at hjs
+      rw [hRpowSplit] at hjs
       linarith
     linarith
   · have hsub : (#(A * productSet k A) : ℝ) ≤ #(productSet (k + 1) A) := by
       exact_mod_cast card_le_card (mul_prods_subset_prods_succ A k)
     have : (#(productSet (k + 1) A) : ℝ) ≤ #A * #(productSet k A) * (#A : ℝ) ^ (-(ε / h)) := by
-      rw [hStepDistLe] at hkp
+      rw [hRpowSplit] at hkp
       linarith
     linarith
 

@@ -103,6 +103,6 @@ def SpecializationStatement : Prop := InfiniteStabilizerOfDerivation → ∀ G G
   BoundedDifferentialSpecialization G G' → LocalIntegralityHeightBound G → CosetOrHeightBound2 G''
 def ExtendedEquationsStatement : Prop := ∀ G, CosetOrHeightBound2 G → importedCosetsUniform G (growthValue G)
 def CoefficientHeightEstimate : Prop := ∀ G G', IteratedLift 1 G G' → BoundedHomogeneousNullstellensatz G'
-def AdditionLawIdentitiesStatement : Prop := ∀ G G', IteratedLift 1 G G' → BoundedHomogeneousNullstellensatz G → AdditionLawIdentities G'
+def ChartCompatibilityOfDifferenceLaw : Prop := ∀ G G', IteratedLift 1 G G' → BoundedHomogeneousNullstellensatz G → AdditionLawIdentities G'
 
 end ArithmeticResults.LogCotangent2

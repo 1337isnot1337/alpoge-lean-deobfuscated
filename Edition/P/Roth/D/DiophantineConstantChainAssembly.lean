@@ -31,8 +31,8 @@ theorem constant_chain_bounds {B : ℕ → ℕ} (hB : uniformIntegerVanishing B)
   explicit_bounds_of_reductions hB assemble_auxiliary_estimate prime_selection_to_truncated_count balanced_to_general_truncated_count truncated_count_bound_reduction truncated_bound_consequence truncated_bound_to_ridout
     (abc_exponent_from_truncated_bound cubic_xy_sum_squarefree) admissibility_implies_binomial
 
-theorem computable_constant_chain_results {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (modelInst : Computable B) : TruncatedRadicalComputable ∧ SUnitValueComputable ∧ SAdicRootApproxComputable :=
-  computable_bounds_of_reductions hB modelInst explicit_bounds_computable assemble_auxiliary_estimate prime_selection_to_truncated_count balanced_to_general_truncated_count truncated_count_bound_reduction truncated_bound_consequence truncated_bound_to_ridout
+theorem computable_constant_chain_results {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (hBComputable : Computable B) : TruncatedRadicalComputable ∧ SUnitValueComputable ∧ SAdicRootApproxComputable :=
+  computable_bounds_of_reductions hB hBComputable explicit_bounds_computable assemble_auxiliary_estimate prime_selection_to_truncated_count balanced_to_general_truncated_count truncated_count_bound_reduction truncated_bound_consequence truncated_bound_to_ridout
     (abc_exponent_from_truncated_bound cubic_xy_sum_squarefree) admissibility_implies_binomial
 
 theorem imported_constant_chain_bounds :

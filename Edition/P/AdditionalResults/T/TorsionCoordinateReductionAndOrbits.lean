@@ -62,7 +62,7 @@ theorem modular_orbit_value_mem (Φ : SL(2, ℤ) → SixthRootPoint → ℂ) (h 
     exact congrArg (coeff · n) (Finset.prod_nbij _ (s2 k).1 (s2 k).2.1 (s2 k).2.2 fun _ _ => rfl)
   rw [← coeff_prod_apply s fun F => F, hH, j_eq_c4_cube, show P.c₄ ^ 3 = algebraMap O ℂ (⟨_, c⟩ ^ 3) from rfl, aeval_algebraMap_apply]
   exact Subtype.prop _
-theorem thetaVar2 (h : (6 * N : ℂ)⁻¹ ∈ O) {P : SixthRootPoint} (c : P.c₄ ∈ O) {a : Fin 2 → ZMod N} (ha : a ≠ 0) : P.x N a ∈ O := by
+theorem torsion_x_mem (h : (6 * N : ℂ)⁻¹ ∈ O) {P : SixthRootPoint} (c : P.c₄ ∈ O) {a : Fin 2 → ZMod N} (ha : a ≠ 0) : P.x N a ∈ O := by
   have := modular_orbit_value_mem (N := N) (fun g P => P.x N (inverseTorsionAction g a) ^ 6) (fun g g' e => by rw [e])
     (fun g k P => by rw [x_modular_action, inverse_torsion_action_mul]) (fun g => Hom.mem_qExpansionRing (k := 1) ((hom_torsion_x h (inverse_torsion_action_ne_zero g ha)).pow 6)) c
   rw [inverse_torsion_action_one] at this
@@ -72,9 +72,9 @@ theorem torsion_x_sub_not_mem_nonunits (h : (6 * N : ℂ)⁻¹ ∈ O) {P : Sixth
   have W := Modular2.wp_difference_units_of_orbits modular_function_polynomial_in_j j_invariant_core_facts.1 N
   have := modular_orbit_value_mem (N := N) (fun g P => (P.x N (inverseTorsionAction g a) - P.x N (inverseTorsionAction g b))⁻¹ ^ 12) (fun g g' e => by rw [e])
     (fun g k P => by rw [x_modular_action, x_modular_action, inverse_torsion_action_mul, inverse_torsion_action_mul]) (fun g => by
-      obtain ⟨-, m, A, β, β', hScaledBound, -, hTagCapacity⟩ := W _ _ (inverse_torsion_action_ne_zero g ha) (inverse_torsion_action_ne_zero g hb) ((inverse_torsion_action_injective g).ne h1)
+      obtain ⟨-, m, A, β, β', hScaledBound, -, hFourierExp⟩ := W _ _ (inverse_torsion_action_ne_zero g ha) (inverse_torsion_action_ne_zero g hb) ((inverse_torsion_action_injective g).ne h1)
         fun e => h2 (inverse_torsion_action_injective g (e.trans (mulVec_neg _ _).symm))
-      convert mul_mem (constant_mem_expansion_ring (pow_mem (inverses_mem_of_six_level_inv_mem h).2.2 m)) (mem_of_integral_fourier_expansion hTagCapacity fun n => cyclotomic_mem_valuation_subring (hScaledBound n).2) using 1
+      convert mul_mem (constant_mem_expansion_ring (pow_mem (inverses_mem_of_six_level_inv_mem h).2.2 m)) (mem_of_integral_fourier_expansion hFourierExp fun n => cyclotomic_mem_valuation_subring (hScaledBound n).2) using 1
       funext P
       have := natCast_ne_zero3 (N := N)
       simp only [Pi.mul_apply, wpDifferenceRatio, SixthRootPoint.x, ← P.u_pow_six, ← sub_div, inv_div, div_pow, inv_pow, div_div_eq_mul_div]
@@ -86,7 +86,7 @@ theorem torsion_x_sub_not_mem_nonunits (h : (6 * N : ℂ)⁻¹ ∈ O) {P : Sixth
 
 theorem torsionIntegralDistinct_holds : TorsionIntegralDistinct := fun O N P hN h c a ha => by
   have : Fact (1 < N) := ⟨hN⟩
-  exact ⟨thetaVar2 h c ha, fun b hb k => not_not.1 fun n => torsion_x_sub_not_mem_nonunits h c ha hb (not_or.1 n).1 (not_or.1 n).2 k⟩
+  exact ⟨torsion_x_mem h c ha, fun b hb k => not_not.1 fun n => torsion_x_sub_not_mem_nonunits h c ha hb (not_or.1 n).1 (not_or.1 n).2 k⟩
 
 def NonzeroInvariants (P : SixthRootPoint) : Prop := P.c₄ ≠ 0 ∧ P.c₆ ≠ 0
 variable (O) in

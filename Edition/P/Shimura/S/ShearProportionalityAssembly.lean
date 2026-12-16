@@ -89,7 +89,7 @@ theorem admissible_extension_of_bases (x : LieAndAnalyticInputs) (normalize_perm
     (funext q').symm.subst (tensor_proportional2 (proportional_shear_product otherMono hSecondTerm) (projectively_equivalent_trans (hThetaRel _ n₂ _ i₂ (congrArg Prod.fst q₂)).2 ⟨_, j₂, congrArg Prod.snd q₂⟩))⟩
 
 set_option maxHeartbeats 400000 in
-theorem main_of_finiteness_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (l1 : SpecialSubvarietyAxioms) (go : MixedShimura2.growthFunctionExists 8) (mu : ZilberPink3.boundedModelExistence) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound)
+theorem main_of_finiteness_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (l1 : SpecialSubvarietyAxioms) (go : MixedShimura2.growthFunctionExists 8) (mu : ZilberPink3.boundedModelExistence) (scaleChain : PureShimuraBounds2.Ackermann2.UniformProjectionAndSpanExponentBound)
     (fa : ∀ S, uniformKernelLevelBound S → ∀ g M, ZilberPink3.logT 8 g M → ∀ i : LayeredIndex g M, Nonempty (QuasiperiodicLift S i)) : ProductComplexityStep := by
   rintro F S projectiveNumerator ⟨pd, ht⟩ g M lv ⟨r, 𝔲, 𝒟, B⟩ f R ⟨hFiniteType, hSubAddSingle⟩ otherSub otherMono B' E₂ e₂ 𝔥 G ⟨ft', sa'⟩ p₂ s₂ hSectionInput3 ⟨N, coordGrading, down⟩ hAdmissibleForm
   dsimp only at *

@@ -122,13 +122,13 @@ theorem shifted_integral_model_exists : ImportedModel := by
     · rw [hCoeffEq2, coeff_eq_zero_of_natDegree_lt (p := shiftedPoly) (n := i) (by omega), map_zero, coeff_zero, zero_mul]
       exact S.zero_mem
   set coeffBound : ℝ := (N + 1) * ((2 * (l + 1)) ^ N * Real.exp heightBound) with hB1
-  have hMinorsNonneg : 0 ≤ coeffBound := by positivity
+  have hCoeffBoundNonneg : 0 ≤ coeffBound := by positivity
   have hHouseCoeff : ∀ i k, i < N → house ((scaledPoly.coeff i).coeff k) ≤
       ((a * N : ℕ) + 1) * ((2 * (j + 1)) ^ (a * N) * coeffBound) * Real.exp heightBound ^ (N - 1) := by
     intro i k hi
     rw [hfac i k hi]
     refine (house_mul_le _ _).trans (mul_le_mul ?_ ?_ (house_nonneg _) (by positivity))
-    · refine house_coeff_taylor_neg_nat_le ?_ hMinorsNonneg (fun n => ?_) j k
+    · refine house_coeff_taylor_neg_nat_le ?_ hCoeffBoundNonneg (fun n => ?_) j k
       · exact (natDegree_C_mul_le _ _).trans ((hD1.shape.wt i).trans (Nat.mul_le_mul_left _ (Nat.sub_le _ _)))
       · rw [coeff_C_mul]
         exact (hShearCoeff i n).2

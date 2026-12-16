@@ -60,11 +60,11 @@ theorem IsProjectiveTorusParametrization.hasMultihomogeneousRepresentation_comp_
       exact hT _ fun j => (h.inj _ _).1 (k j))
   intro a₀
   obtain ⟨p, d, p1, p2, hPSpec⟩ := R ⟨a₀, trivial⟩
-  obtain ⟨B, l, π, l1, routing_lower_bound, hSlot5, hDecomp42⟩ := exists_coefficient_projections (σ := Σ _ : J, ι) e
+  obtain ⟨B, l, π, l1, hCoeffProj, hSlot5, hDecomp42⟩ := exists_coefficient_projections (σ := Σ _ : J, ι) e
   obtain ⟨k₀, h₀⟩ := Function.ne_iff.1 p2
   obtain ⟨b, hb⟩ := not_forall.1 (mt (hDecomp42 (p k₀) _) h₀)
   have hHomogeneous15 : ∀ k, IsWeightedHomogeneous (fun s : Σ _ : J, ι => Finsupp.single s.1 1) (π b (p k)) d :=
-    fun k m hm => p1 k fun c => hm (by rw [routing_lower_bound, c, map_zero])
+    fun k m hm => p1 k fun c => hm (by rw [hCoeffProj, c, map_zero])
   refine ⟨fun k => π b (p k), d, hHomogeneous15, Function.ne_iff.2 ⟨k₀, hb⟩, fun a => ?_⟩
   have key : ∀ k k', eval₂ e (fun s => X (a s.1) s.2) (π b (p k)) * X (T a) k' =
       eval₂ e (fun s => X (a s.1) s.2) (π b (p k')) * X (T a) k := fun k k' => by

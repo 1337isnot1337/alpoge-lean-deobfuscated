@@ -57,6 +57,6 @@ def ThetaUpperBounds : Prop := ForAllLatticeBases fun _ D μ₀ g r _ _ e g' τ 
   Upper D μ₀ Γ (MixedShimura2.siegelBlockMatrices (g + g') (r + 0)) (MixedShimura2.co M) (signMatrix e τ) fun δ => F (δ + R + M)
 def ThetaLowerBounds : Prop := ForAllLatticeBases fun _ D μ₀ g r _ _ e g' τ M R => ∀ Γ, IsCompatibleArithmeticGroup e τ M Γ → SymplecticGrowth D μ₀ Γ (MixedShimura2.siegelBlockMatrices (g + g') (r + 0)) (MixedShimura2.co M) (MixedShimura2.periodMatrix3.SpecialPointSystem M) (signMatrix e τ) →
   Lower2 D μ₀ Γ (MixedShimura2.siegelBlockMatrices (g + g') (r + 0)) (MixedShimura2.co M) (signMatrix e τ) fun δ => F (δ + R + M)
-def ThetaFaithfulReduction : Prop := ComponentBoundsFromGrowth → ComponentBoundsDescend → ComponentBoundsTransfer → PureShimuraBounds2.B.BoundedWiringExists → MixedShimura2.periodMatrix3.TrivialUnipotentOptimal → ∀ F, MonotoneWithAckermannLowerBound F → (∀ R, ScaleAtLeast65536 R → F R ≤ ack 11 R) →
+def ThetaFaithfulReduction : Prop := ComponentBoundsFromGrowth → ComponentBoundsDescend → ComponentBoundsTransfer → PureShimuraBounds2.B.BoundedPeriodRepresentationWithKillingTrace → MixedShimura2.periodMatrix3.TrivialUnipotentOptimal → ∀ F, MonotoneWithAckermannLowerBound F → (∀ R, ScaleAtLeast65536 R → F R ≤ ack 11 R) →
   boundedFactorizationOnMinimalSpaces F → PeriodRepresentationOfChartBounds F → ThetaSubgroupExists F → ThetaUpperBounds F → ThetaLowerBounds F → FaithfulActionComponentBoundsForm
 end ShimuraComponentBounds

@@ -16,8 +16,8 @@ For R = ℤ in K = ℚ and reduction modulo 5, W consists of the fractions whose
 prime to 5. Their reduction is ψ'.
 
 The second half of ValuationExtensionAndCompactness is the finiteness statement of P.M63420
-(line 11). The hypothesis HypLeftRegularity records the place of this result in the staged
-assembly. This proof does not use it.
+(line 11). The proof accepts HypFiberCardinality to match the surrounding theorems
+in the sequence and never uses that hypothesis.
 -/
 
 import P.Arithmetic.H.HypothesisBundleChainFirstHalf
@@ -28,7 +28,7 @@ noncomputable section
 namespace ArithmeticCore.Pipeline
 open ValuationExtension
 
-theorem valuation_extension_and_compactness (_h : HypLeftRegularity) : ValuationExtensionAndCompactness := by
+theorem valuation_extension_and_compactness (_h : HypFiberCardinality) : ValuationExtensionAndCompactness := by
   intro K _
   refine ⟨fun R Ω _ _ ψ => ?_, exists_finite_valuation_subcover⟩
   let Γ : Subring (K × Ω) := (RingHom.prod R.subtype ψ).range

@@ -42,7 +42,7 @@ theorem exists_int_eq_factorial_mul (g : MonotoneWithAckermannLowerBound F) (b :
   rw [abs_mul, Nat.abs_cast]
   exact (mul_le_mul (Int.ofNat_le.2 (Nat.le_of_dvd R.factorial_pos (Dvd.intro_left _ e.symm))) w.2 (abs_nonneg _)
     (Int.natCast_nonneg _)).trans (by exact_mod_cast (Setup6.segmentProfile b (Setup6.toPoint2 (j := 0) b le_rfl) (Setup6.standardProductBasis le_rfl)).trans (ack_le_ground (F := F) g R))
-theorem coordinate_bound_of_inverse_basis (ln : GaloisAnnihilatorHeightBound F) (b : ScaleAtLeast65536 R) (c : n ≤ R) (e : unitaryLieAlgebra E h ≃ₗ[ℚ] Vec2 n ℚ) (s : ∀ k, Condition R (e.symm (Pi.single k 1)).1) (N : unitaryLieAlgebra E h)
+theorem coordinate_bound_of_inverse_basis (ln : BoundedLinearSystemSolutions F) (b : ScaleAtLeast65536 R) (c : n ≤ R) (e : unitaryLieAlgebra E h ≃ₗ[ℚ] Vec2 n ℚ) (s : ∀ k, Condition R (e.symm (Pi.single k 1)).1) (N : unitaryLieAlgebra E h)
     (m : Condition R N.1) : IsIrreducibleClosed (F R) (e N) := by
   let Θ := of fun (t : ι × ι) k => (e.symm (Pi.single k 1)).1 t.1 t.2
   have M : ∀ y : Vec2 n ℚ, Θ *ᵥ (fun j => (y j : ℂ)) = fun t => (e.symm y).1 t.1 t.2 := fun y => funext fun t => by
@@ -50,7 +50,7 @@ theorem coordinate_bound_of_inverse_basis (ln : GaloisAnnihilatorHeightBound F) 
   obtain ⟨y, u, v⟩ := (ln R _ _ Θ (fun t => N.1 t.1 t.2) ⊤ b ((Fintype.card_fin n).trans_le c) (fun t k => s k t.1 t.2)
     fun t => m t.1 t.2).2 (e N) ((M _).trans (by rw [e.symm_apply_apply]))
   rwa [← e.symm_apply_eq.1 (Subtype.ext (Matrix.ext fun p q => congrFun ((M y).symm.trans u) (p, q)) : e.symm y = N)]
-theorem vector_bound_of_conjugate_images (ln : GaloisAnnihilatorHeightBound F) (b : ScaleAtLeast65536 R) (c : n ≤ R) (Q : DegreeCompatible L J E ι) (s : ∀ k, Condition R (Q.ρ (Pi.single k 1))) {x : Vec2 n ℂ}
+theorem vector_bound_of_conjugate_images (ln : BoundedLinearSystemSolutions F) (b : ScaleAtLeast65536 R) (c : n ≤ R) (Q : DegreeCompatible L J E ι) (s : ∀ k, Condition R (Q.ρ (Pi.single k 1))) {x : Vec2 n ℂ}
     (m : ∀ σ : IsIntegralAutomorph, Condition R (Q.ρ (σ ∘ x))) : IsIrreducibleClosed (F R) x := by
   let Θ := of fun (t : IsIntegralAutomorph × ι × ι) k => t.1 (Q.ρ (Pi.single k 1) t.2.1 t.2.2)
   have M : ∀ y, Θ *ᵥ y = fun t => t.1 (Q.ρ (t.1.symm ∘ y) t.2.1 t.2.2) := fun y => funext fun t => by
@@ -111,7 +111,7 @@ theorem finrank_and_bounded_span : Module.finrank ℚ (unitaryLieAlgebra E h) �
       sum_mem fun k _ => mul_mem (SubfieldClass.ratCast_mem E _) (κ.mem k).1,
       u.1 none, Matrix.ext fun p q => u.1 (some (p, q))⟩, subset_span (hPhiIterateProp 4 y u.2), rfl⟩) l
   exact (Subtype.ext (e'.trans e) : N' = N) ▸ m
-theorem exists_bounded_unitary_lie_lattice (ln : GaloisAnnihilatorHeightBound F) : ∃ (n : ℕ) (L : LieLattice2 n) (e : unitaryLieAlgebra E h ≃ₗ[ℚ] Vec2 n ℚ), (∀ x y, e ⁅x, y⁆ = ad L ℚ (e x) *ᵥ e y) ∧
+theorem exists_bounded_unitary_lie_lattice (ln : BoundedLinearSystemSolutions F) : ∃ (n : ℕ) (L : LieLattice2 n) (e : unitaryLieAlgebra E h ≃ₗ[ℚ] Vec2 n ℚ), (∀ x y, e ⁅x, y⁆ = ad L ℚ (e x) *ᵥ e y) ∧
     BoxRow (F^[10] R) L ∧ ∀ k, Condition (F^[10] R) (e.symm (Pi.single k 1)).1 := by
   obtain ⟨f, sp⟩ := finrank_and_bounded_span g b c sh κ d a
   obtain ⟨β, s⟩ : ∃ β : Module.Basis (Fin (Module.finrank ℚ (unitaryLieAlgebra E h))) ℚ (unitaryLieAlgebra E h), ∀ k, Condition (F^[5] R) (β k).1 :=
@@ -131,7 +131,7 @@ theorem exists_bounded_unitary_lie_lattice (ln : GaloisAnnihilatorHeightBound F)
   exact height_bound_mul (F := F) g (large_growth_iterate g b 9) (of_int_cast_abs_le ((Nat.abs_cast _).trans_le (Int.ofNat_le.2 ((Setup6.toPoint2 (j := 0) (large_growth_iterate g b 8) le_rfl).trans (ack_le_ground (F := F) g _))))
     (b2 (large_growth_iterate g b 9))) (alg_bound_mono (s k p q) (up g R 5 9))
 end
-theorem matrix_model_of_lattice_and_rep_bounds (h : DominatesIterates F G) (ln : GaloisAnnihilatorHeightBound F) (hJetRow : jetRowReconstruction F) (kt : NumberFieldBounds3 F) (shifted_power_root_bound : boundedAbelianWeightRepresentation F) : NonabelianReduction G := fun D E r A P R s cm sp z hzSpec => by
+theorem matrix_model_of_lattice_and_rep_bounds (h : DominatesIterates F G) (ln : BoundedLinearSystemSolutions F) (hJetRow : jetRowReconstruction F) (kt : BoundedNumberFieldAndConjugates F) (shifted_power_root_bound : boundedAbelianWeightRepresentation F) : NonabelianReduction G := fun D E r A P R s cm sp z hzSpec => by
   have g := h.1
   obtain ⟨t, ne, Q, c, sh, hQSpec⟩ := shifted_power_root_bound D E r A P R s cm sp hzSpec
   obtain ⟨_, -, ⟨κ, d, a, -⟩, -⟩ := kt R E s.1 sp.1

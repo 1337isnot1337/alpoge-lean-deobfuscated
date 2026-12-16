@@ -148,7 +148,7 @@ theorem quadratic_packing_normal_form : QuadraticPackingNormalForm := by
   · exfalso
     obtain ⟨β, hBetaPos, hβα⟩ := exists_rat_btwn hP.1
     have hβ : (0 : ℚ) < β := by exact_mod_cast hBetaPos
-    obtain ⟨z, w, hzw, hZero, hzNe, hw0, hBetaVal, heq⟩ := sector_collision_of_discr_ne_zero a b c d e β hβ hD
+    obtain ⟨z, w, hzw, hzNonneg, hzSlope, hw0, hwSlope, heq⟩ := sector_collision_of_discr_ne_zero a b c d e β hβ hD
     have hValFormula : ∀ u : ℤ × ℤ, val f u =
         a * (u.1 : ℚ) ^ 2 + b * u.1 * u.2 + c * (u.2 : ℚ) ^ 2 + d * u.1 + e * u.2 + g := by
       intro u
@@ -169,6 +169,6 @@ theorem quadratic_packing_normal_form : QuadraticPackingNormalForm := by
       have h1r : (0 : ℝ) ≤ ((u.1 : ℚ) : ℝ) := by exact_mod_cast hu1Nonneg
       calc ((u.2 : ℚ) : ℝ) ≤ (β : ℝ) * ((u.1 : ℚ) : ℝ) := this
         _ ≤ α * ((u.1 : ℚ) : ℝ) := mul_le_mul_of_nonneg_right hβα.le h1r
-    exact hzw (hP.2.injOn (hmem z hZero hzNe) (hmem w hw0 hBetaVal) (by rw [hValFormula, hValFormula, heq]))
+    exact hzw (hP.2.injOn (hmem z hzNonneg hzSlope) (hmem w hw0 hwSlope) (by rw [hValFormula, hValFormula, heq]))
 
 end ArithmeticCore.Deduction2.sourceSectorPacking

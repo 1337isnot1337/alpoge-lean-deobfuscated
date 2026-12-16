@@ -157,7 +157,7 @@ theorem scheme_value_scale_column (ha : a ≠ 0)
         φ.val (schemeSlice s I E j n τ) + frequencyWeight (Λ := fun _ => κ ⊕ ρ) (typeWeights s I E j) τ := by
     rw [scheme_slice_scale_column, frequency_weight_scale_column, val_pow_smul_eq_sub φ ha' h hτ]
     ring
-  rw [weightedSchemeValue, weightedSchemeValue, typeWeights_eq_fst, typeWeights_eq_fst]
+  rw [weightedSchemeValue, weightedSchemeValue, schemeWeights_eq_typeWeights_fst, schemeWeights_eq_typeWeights_fst]
   exact le_antisymm
     (weighted_val_le_of_slice_bounds φ _ _ _ _ (schemeTensor_ne_zero hs' hj) fun n τ hτ =>
       ⟨(hNonzero n τ).1 hτ, (hShiftEq n τ ((hNonzero n τ).1 hτ)).le⟩)

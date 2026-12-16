@@ -36,7 +36,7 @@ theorem polynomial_input : ImportedInputs where
   shearForward2 := ArithmeticCore.AbelianHeights2.Dual.additiveCorrection
   dualAuxiliaryReduction := dual_auxiliary_reduction
   dualHeightJump := dual_height_jump
-  dualHeightInput := ArithmeticCore.AbelianHeights2.Dual.torsion_kernel_model_exists
+  dualHeightInput := ArithmeticCore.AbelianHeights2.Dual.balanced_uniformization_exists
   neronSpec := ArithmeticCore.AbelianHeights2.Neron2.abelian_baseChange_exists
   dualSpec := dual_spec_holds
   semistableInput := ArithmeticCore.Effective.SemistableCounting.semistable_counting_estimates

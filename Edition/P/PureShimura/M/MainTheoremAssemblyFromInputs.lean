@@ -14,7 +14,7 @@ variable {D : Datum2} {g : ℕ} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n} {�
   {c c₁ c₂ c₃ : HasBoundedDuplicationModel y U ρ i}
 
 theorem exists_domain_genus_constant_le_A60 (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (red : Siegel2.AdaptedPolynomialBasis) (s1 : Siegel2.WeightedSlTwoNormEstimate) (mulVec_eq_zero_of_det_ne_zero : Siegel2.ReducedBoundProperties) (exists_lower_bound_of_four_places : Siegel2.placesFour) (hFrame7 : Siegel2.TraceBoundedConjugatesInSet) (base : Siegel2.ThetaBaseExistence)
-    (a1 : Siegel2.NormalizedThetaGaloisExistence) (hThetaAux24 : Siegel2.hErrorNonneg2.ThetaStandardAndRational) (c2 : ThetaMatrixArithmetic.LevelFourPeriodicVectorsFixed) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (localReg : galoisCompatibilityStatement) (r1 : uniformImpliesSemisimpleData) (hLeMul3 : centerSpectrumBoundStatement) (shiftedCoordEval : integralModelExistenceStatement) (gp : QuadraticFieldExtensionBound) (is : LinearDescentOfTrivialTorsionFiber)
+    (a1 : Siegel2.NormalizedThetaGaloisExistence) (hThetaAux24 : Siegel2.hErrorNonneg2.ThetaStandardAndRational) (c2 : ThetaMatrixArithmetic.LevelFourPeriodicVectorsFixed) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (localReg : CongruenceOfGaloisCompatibility) (r1 : uniformImpliesSemisimpleData) (hLeMul3 : centerSpectrumBoundStatement) (shiftedCoordEval : integralModelExistenceStatement) (gp : QuadraticFieldExtensionBound) (is : LinearDescentOfTrivialTorsionFiber)
     (bp : UniformStatement) (S : Scheme2) (powAct : BoundedFieldOfDefinition S) : ModelDescentOverBoundedField S := fun D g => by
   classical
   obtain ⟨m, shiftedCoordEval⟩ := shiftedCoordEval D g

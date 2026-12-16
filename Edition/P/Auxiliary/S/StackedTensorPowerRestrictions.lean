@@ -32,7 +32,7 @@ omit [∀ v, Fintype (Wo v)] in
 theorem wordProduct_isBinaryPowRestriction {a : ι → StackedTensor Input2 Wo m ν} (h : ∀ i, isBinaryPowRestriction T m R ν (a i)) (w : Fin n → ι) :
     isBinaryPowRestriction T m R (n * ν) fun x => wordTensor a w fun s => flattenFinEquiv _ n ν (x s) := by
   choose u θ hθ ha using h
-  obtain ⟨u', θ', hThetaNew, h'⟩ := (gridFamily T m R).eval_tensorPow_eq_prod n ν (fun k => u (w k)) (fun k => θ (w k)) fun k => hθ _
+  obtain ⟨u', θ', hThetaNew, h'⟩ := (gridFamily T m R).exists_weightedContraction_tensorPow_eq_prod n ν (fun k => u (w k)) (fun k => θ (w k)) fun k => hθ _
   refine ⟨u', θ', hThetaNew, funext fun x => ?_⟩
   rw [h', wordTensor]
   exact prod_congr rfl fun k _ => by rw [ha]; rfl

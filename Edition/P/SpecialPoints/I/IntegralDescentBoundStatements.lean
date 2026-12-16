@@ -28,12 +28,12 @@ variable {D D'}
 def thetaLiftBound (C : D.ThetaFamilyData) (C' : D'.ThetaFamilyData) := rowSchedule fun h : Top.HeightTransfer4 ∧ HasCompatibleGaloisLift D D' α z => h.1 D D' C C' α z h.2
 end
 
-def uniformAuxiliaryGeneratorBound : Prop := ∀ D R, ScaleAtLeast65536 R → Setup6.SizeAtMost2 D R → ∃ c ≤ A 30 R, thetaLevelConst D c
+def UniformProjectionAndSpanExponentBound : Prop := ∀ D R, ScaleAtLeast65536 R → Setup6.SizeAtMost2 D R → ∃ c ≤ A 30 R, ProjectionAndSpanExponent D c
 def MinimalSubspaceSpanBound : Prop := ∀ (D : Datum2) R z, ScaleAtLeast65536 R → D.n ≤ R → hasBoundedCoords ℝ R z → D.shiftDerivation (D.partner z) = ⊥ → LinearGroup.SpannedByBounded (D.partner z) (A 9 R)
 def boundedProductDatum : Prop := ∀ D D' R, isBoundedDatum D R → isBoundedDatum D' R → isBoundedDatum (TranscendenceData.prodDatum D D') (A 1 R)
 def FiniteCosetRepresentatives : Prop := ∀ (D : Datum2) b B Γ, congruenceGeneration D 3 b → hPowDiv2.GradingRep D Γ B → ∀ γ ∈ D.level2 3, ∃ t ∈ D.level2 3, CellAssignment ((D.n * b + 1) ^ B) t ∧ γ * t⁻¹ ∈ Γ
 def reductionToFiniteFamilyBounds : Prop := ∀ F, MonotoneWithAckermannLowerBound F → PureShimuraBounds2.AdaptedPolynomialBasis F → uniformReductionFamilyBound (hxPolar F)
-def valuationToIntegralVectorBounds : Prop := ∀ F, MonotoneWithAckermannLowerBound F → ValuationMatrixBounds.BoundedGenericLift2 F → uniformIntegralVectorBound (hxPolar F)
+def IntegralVectorBoundsFromDefinability : Prop := ∀ F, MonotoneWithAckermannLowerBound F → ValuationMatrixBounds.DefinableBasicSetsAtPeriodPoints F → uniformIntegralVectorBound (hxPolar F)
 def dimensionDescentFromFiniteFamily : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) R, ScaleAtLeast65536 R → Setup6.SizeAtMost2 D R → boundedReductionFamily D R → boundedIntegralVector D R → dimensionDescentStep C (A 99 R)
 def torsionLevelFromDescentBounds : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) b, ScaleAtLeast65536 b → D.n ≤ b → flagWeightsSatisfy b (C.ζ 3) → kernelLevelBound C b → heightOrSubspaceAlt C b → dimensionDescentStep C b → polyTorsionLevelBound C (A 9 b)
 def compatibleLiftFromProductBound : Prop := ∀ D D' α z R, isBoundedDatum D R → isBoundedDatum D' R → ReducedFourVertexData R α → hasBoundedCoords ℝ R z → HasCompatibleGaloisLift D D' α z → boundedReductionFamily (TranscendenceData.prodDatum D D') R →
@@ -46,10 +46,10 @@ def thetaLiftFromScaledPairs : Prop := ∀ (D D' : Datum2) (C : D.ThetaFamilyDat
   (∀ y ∈ D.X, realMatrix α *ᵥ y + z ∈ D'.X) → coeffBound2 R (scaledThetaPairs D.X (C.θ 3) fun y => C'.θ 3 (realMatrix α *ᵥ y + z)) → thetaLiftBound α z C C' (A 20 R)
 def thetaBoundFromScaledSelfPairs : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) R, ScaleAtLeast65536 R → C.r 3 ≤ R → coeffBound2 R (scaledThetaPairs D.X (C.θ 3) (C.θ 3)) → EffectiveResidueSeparation.boundedThetaChartEquations C (A 20 R)
 variable (F : ℕ → ℕ) (S : Scheme2)
-def matrixTracedHeight : Prop := ∀ D D' α R, isBoundedDatum D R → isBoundedDatum D' R → ReducedFourVertexData R α → D.Hom D' α → ∃ c ≤ F R, homomorphismBound S D D' α c
+def UniformHomomorphismBound : Prop := ∀ D D' α R, isBoundedDatum D R → isBoundedDatum D' R → ReducedFourVertexData R α → D.Hom D' α → ∃ c ≤ F R, homomorphismBound S D D' α c
 def uniformThetaSelfBound : Prop := ∀ D R, isBoundedDatum D R → EffectiveResidueSeparation.boundedThetaChartEquations (S.C D) (F R)
 def DomainConstantBound : Prop := ∀ D U₀ R, LatticeExpressionJoinBound.boundedSubspaceWithPrime R D U₀ → ∃ c ≤ F R, openSetCondition S D (project2 U₀) c
-def homomorphismBoundFromThetaPairs : Prop := thetaLiftFromScaledPairs → ∀ F S, MonotoneWithAckermannLowerBound F → ExplicitInequalities2 F S → matrixTracedHeight (hxPolar F) S
+def homomorphismBoundFromThetaPairs : Prop := thetaLiftFromScaledPairs → ∀ F S, MonotoneWithAckermannLowerBound F → ExplicitInequalities2 F S → UniformHomomorphismBound (hxPolar F) S
 def uniformBoundFromThetaSelfPairs : Prop := thetaBoundFromScaledSelfPairs → ∀ F S, MonotoneWithAckermannLowerBound F → ExplicitInequalities2 F S → uniformThetaSelfBound (hxPolar F) S
 def kernelLevelFromProductAndThetaBounds : Prop := boundedProductDatum → compatibleLiftFromProductBound → thetaLiftFromScaledPairs → ∀ F S, MonotoneWithAckermannLowerBound F → ExplicitInequalities2 F S → LatticeExpressionJoinBound.boundedAffineSubspaceLift F → uniformReductionFamilyBound F → DomainConstantBound F S → uniformKernelLevelBound (hxPolar F) S
 def uniformDescentFromAuxiliaryBounds : Prop := dimensionDescentFromFiniteFamily → ∀ F S, MonotoneWithAckermannLowerBound F → uniformReductionFamilyBound F → uniformIntegralVectorBound F → uniformDimensionDescent (hxPolar F) S
@@ -57,8 +57,8 @@ theorem admissible_of_index {F S} (n : ∀ D, SourceSlot (S.C D)) (a : uniformKe
   obtain rfl : C = S.C D := h.choose_spec.trans (n D).choose_spec.symm
   exact ⟨a D R s, b D R s, c D R s⟩
 
-def uniformSimpleDatumBound : Prop := ∀ D R, isBoundedDatum D R → isIrreducibleDatum D → ∃ c ≤ F R, rowSchedule (fun h : hPowDiv2.coordinateDependenceTransfer ∧ isIrreducibleDatum D => h.1 D h.2 D.n) c
-def uniformDimensionParameterBound : Prop := ∀ n R, ScaleAtLeast65536 R → n ≤ R → ∃ c ≤ F R, rowSchedule (fun h : hPowDiv2.vanishingAtSmallPointsCriterion => h n) c
-def periodGenerationFromReduction : Prop := ∀ F, MonotoneWithAckermannLowerBound F → PureShimuraBounds2.AdaptedPolynomialBasis F → LatticeExpressionJoinBound.tripleNormLimit F → hBetaLe5.SubFamilyStable (hxPolar F)
-def torsionBoundFromPeriodGeneration : Prop := FiniteCosetRepresentatives → ∀ F, MonotoneWithAckermannLowerBound F → PureShimuraBounds2.AdaptedPolynomialBasis F → hBetaLe5.SubFamilyStable F → uniformSimpleDatumBound F → uniformDimensionParameterBound F → hBetaLe5.IrreducibleFormBounds (hxPolar F)
+def IrreducibleDatumRowScheduleBound : Prop := ∀ D R, isBoundedDatum D R → isIrreducibleDatum D → ∃ c ≤ F R, rowSchedule (fun h : hPowDiv2.coordinateDependenceTransfer ∧ isIrreducibleDatum D => h.1 D h.2 D.n) c
+def VanishingCriterionRowScheduleBound : Prop := ∀ n R, ScaleAtLeast65536 R → n ≤ R → ∃ c ≤ F R, rowSchedule (fun h : hPowDiv2.vanishingAtSmallPointsCriterion => h n) c
+def SubfamilyStabilityFromBounds : Prop := ∀ F, MonotoneWithAckermannLowerBound F → PureShimuraBounds2.AdaptedPolynomialBasis F → LatticeExpressionJoinBound.tripleNormLimit F → hBetaLe5.SubFamilyStable (hxPolar F)
+def IrreducibleFormBoundsFromRowSchedules : Prop := FiniteCosetRepresentatives → ∀ F, MonotoneWithAckermannLowerBound F → PureShimuraBounds2.AdaptedPolynomialBasis F → hBetaLe5.SubFamilyStable F → IrreducibleDatumRowScheduleBound F → VanishingCriterionRowScheduleBound F → hBetaLe5.IrreducibleFormBounds (hxPolar F)
 end PureShimuraBounds2.Ackermann2

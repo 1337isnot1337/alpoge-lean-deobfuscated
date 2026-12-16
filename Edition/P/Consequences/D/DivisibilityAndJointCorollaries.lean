@@ -94,7 +94,7 @@ theorem joint_implication_of_auxiliary_inputs : additiveTamagawaReduction :=
   combine_tate_index_cases exists_variable_change_all_div_p
     (index_bound_of_point_cover weighted_coset_index_bound singular_coordinates_lt_one) additive_reduction_index_cases
     (exceptional_star_covers_of_dvd padic_product_divisibility)
-    (singular_point_disc_bound padic_product_divisibility)
+    (zero_star_cover_of_divisibility padic_product_divisibility)
     (odd_star_cover_of_coordinate_criteria auxiliary_input_for_joint_implication (singular_point_difference_bound auxiliary_input_for_joint_implication))
     (even_star_cover_of_coordinate_criteria padic_product_divisibility auxiliary_input_for_joint_implication
       (singular_point_difference_bound auxiliary_input_for_joint_implication))

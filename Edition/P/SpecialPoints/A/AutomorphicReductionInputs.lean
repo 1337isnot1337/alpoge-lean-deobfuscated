@@ -44,7 +44,7 @@ structure ReductionInputs : Prop where
   hyPos : approxPoint F
   chartData2 : ArithmeticFormBounds F
   hcLe2 : sourceTorsionLevel F
-def AutomorphicZilberPinkReduction : Prop := PureShimuraBounds2.F.SpecialStructureSpec → PureShimuraBounds2.F.frameExistence2 → transferAcrossDomain → ∀ F, ReductionInputs F → PeriodCoordinatesSatisfyDomain F → CombinedExplicitBoundsForm ∧ BoundedCoordinatesExist
-def nonuniformReduction : Prop := PureShimuraBounds2.F.SpecialStructureSpec → PureShimuraBounds2.F.frameExistence2 → PureShimuraBounds2.F.sourceTorsionLevel → PureShimuraBounds2.F.PeriodCoordinatesSatisfyDomain → (∃ S, PureShimura2.torsionLevelFromThreeBounds S) → eventualGaussianFiltration → UniformPointCoordinateBounds
+def AutomorphicZilberPinkReduction : Prop := PureShimuraBounds2.F.SpecialStructureSpec → PureShimuraBounds2.F.OptimalFinitenessFromThetaBounds → transferAcrossDomain → ∀ F, ReductionInputs F → PeriodCoordinatesSatisfyDomain F → CombinedExplicitBoundsForm ∧ BoundedCoordinatesExist
+def nonuniformReduction : Prop := PureShimuraBounds2.F.SpecialStructureSpec → PureShimuraBounds2.F.OptimalFinitenessFromThetaBounds → PureShimuraBounds2.F.sourceTorsionLevel → PureShimuraBounds2.F.PeriodCoordinatesSatisfyDomain → (∃ S, PureShimura2.torsionLevelFromThreeBounds S) → eventualGaussianFiltration → UniformPointCoordinateBounds
 
 end PureShimuraBounds2

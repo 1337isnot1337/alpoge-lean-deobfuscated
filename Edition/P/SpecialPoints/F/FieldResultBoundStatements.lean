@@ -18,7 +18,7 @@ open H (thetaMonomialSum modularAction HasBoundedDenominator)
 open FunctionalTranscendence (ThetaCoordinateChange)
 open Siegel2 (intMatrixToReal2 LaurentPoly)
 def HasAckermannReduction : Prop := ∀ n R, ScaleAtLeast65536 R → n ≤ R → ∀ Q : SquareMatrix n ℝ, Q.PosDef → ∃ (P : IntGL n) (χ : Fin n → ℝ), LaurentPoly (1 / A 1 R) ((intMatrixToReal2 P.1)ᵀ * Q * intMatrixToReal2 P.1) χ
-def ua_mem_univ : Prop := ∀ (κ : Type) [Fintype κ] [DecidableEq κ] R, ScaleAtLeast65536 R → Fintype.card κ ≤ R → ∀ (Q B P P' : Matrix κ κ ℝ) (Z : Matrix κ κ ℤ) χ (ν : ℝ),
+def ConjugatedMatrixEntryBound : Prop := ∀ (κ : Type) [Fintype κ] [DecidableEq κ] R, ScaleAtLeast65536 R → Fintype.card κ ≤ R → ∀ (Q B P P' : Matrix κ κ ℝ) (Z : Matrix κ κ ℤ) χ (ν : ℝ),
   P * P' = 1 → intMatrixToReal2 Z = P' * B * P → LaurentPoly (1 / R) (Pᵀ * Q * P) χ → Q.det ≠ 0 → Bᵀ * Q = Q * B → 0 < ν → (B * B).trace ≤ ν →
     ∀ i j, |(Z i j : ℝ)| ≤ A 1 R * ν
 def HolomorphicDerivativeLowerBound : Prop := ∀ R (f : ℂ → ℂ) (s : ℝ), ScaleAtLeast65536 R → DifferentiableOn ℂ f (ball 0 (1 + 1 / R)) → (∀ q ∈ ball (0 : ℂ) (1 + 1 / R), ‖f q‖ ≤ R * s) →
@@ -101,11 +101,11 @@ end
 variable (F : ℕ → ℕ) (S : Scheme2)
 def forAllPeriodPoints (P : Datum2 → ℕ → ℕ → Prop) : Prop := ∀ D R b, isBoundedDatum D R → F R ≤ b → P D R b
 def forAllGenerators (P : ∀ {D : Datum2}, ℕ → ℕ → D.ThetaFamilyData → Prop) : Prop := forAllPeriodPoints F fun D R b => P R b (S.C D)
-def BoundedGenericLift2 := forAllPeriodPoints F fun D _ => DefinableBasicSets D
+def DefinableBasicSetsAtPeriodPoints := forAllPeriodPoints F fun D _ => DefinableBasicSets D
 def UniformDedekindZetaZeroFreeRegion := forAllPeriodPoints F fun D _ => FiniteSameValueFiber D
 def ArithmeticActionClosedSetCriterion := forAllPeriodPoints F SiegelSetCoverBounds
-def valuationBounds3 := forAllPeriodPoints F fun D _ => QuadraticFormGrowthBounds D
-def boundedSublattice := forAllPeriodPoints F fun D R b => projectionEntryBound D R b
+def QuadraticFormGrowthAtPeriodPoints := forAllPeriodPoints F fun D _ => QuadraticFormGrowthBounds D
+def ProjectionEntryBoundsAtPeriodPoints := forAllPeriodPoints F fun D R b => projectionEntryBound D R b
 def uniformLevelPointsInCusps := forAllPeriodPoints F LevelPointsInCusps
 def uniformLevelPointsNormBound := forAllPeriodPoints F LevelPointsNormBound
 def ProjectiveThetaImageInvariance := forAllPeriodPoints F fun D _ => CoordinateGrowthBounds D
@@ -130,7 +130,7 @@ def existsUnitJacobianMinor := forAllGenerators F S ThetaJacobianLowerBound
 def growthProp := forAllGenerators F S fun _ => ReductionFromThetaNorm
 def ThetaDecayBeatsPolynomial := forAllGenerators F S ThetaWeightedProductBound
 def PowerGrowthBound := forAllGenerators F S ThetaNormPowerComparison
-def ThetaChartLocalInvertibility := forAllGenerators F S ThetaChartAnalyticBound
+def UniformThetaChartAnalyticBounds := forAllGenerators F S ThetaChartAnalyticBound
 theorem forAllPeriodPoints.up {F F' P} (h : forAllPeriodPoints F P) (l : ∀ R, F R ≤ F' R) : forAllPeriodPoints F' P := fun D R b s k => h D R b s ((l R).trans k)
 
 end PureShimuraBounds2.ValuationMatrixBounds

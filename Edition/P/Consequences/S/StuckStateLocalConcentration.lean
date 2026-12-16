@@ -288,15 +288,15 @@ theorem local_concentration_of_stuck : ConcentrationOfStuck := by
     field_simp
   · intro Γ hΓ c hc c' hc'
     obtain ⟨y, hy, rfl⟩ := mem_image.1 hΓ
-    obtain ⟨repC, h1⟩ := σ.mem_candidates_spec C hc
-    obtain ⟨repOther, h2⟩ := σ.mem_candidates_spec C hc'
+    obtain ⟨hcMemC, h1⟩ := σ.mem_candidates_spec C hc
+    obtain ⟨hc2MemC, h2⟩ := σ.mem_candidates_spec C hc'
     have hr : σ.mu.r c c' := σ.mu.iseqv.trans (σ.mu.iseqv.symm h1) h2
-    refine ⟨fun q hq => ?_, place_lt_two_mul_of_dyadic_rel (ne_of_mem_of_not_mem repC hCAux) (ne_of_mem_of_not_mem repOther hCAux)
+    refine ⟨fun q hq => ?_, place_lt_two_mul_of_dyadic_rel (ne_of_mem_of_not_mem hcMemC hCAux) (ne_of_mem_of_not_mem hc2MemC hCAux)
       (hPrecond hr)⟩
     by_cases hqMem41 : q ∈ P
     · simp only [SumProductState.badPrimes2, mem_filter, not_and, not_or, not_not] at hq
-      exact (hq hqMem41).2 c repC c' repOther hr
-    · rw [hP q hqMem41 c (mem_union_right _ repC), hP q hqMem41 c' (mem_union_right _ repOther)]
+      exact (hq hqMem41).2 c hcMemC c' hc2MemC hr
+    · rw [hP q hqMem41 c (mem_union_right _ hcMemC), hP q hqMem41 c' (mem_union_right _ hc2MemC)]
   · rw [sum_filter]
     have e := key fun Γ => if R₀ ≤ #Γ then 1 else 0
     simp only [mul_ite, mul_one, mul_zero] at e

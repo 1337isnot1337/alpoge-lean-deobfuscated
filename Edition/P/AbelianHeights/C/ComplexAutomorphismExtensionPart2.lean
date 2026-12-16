@@ -92,10 +92,10 @@ theorem mem_range_of_fixed_by_stabilizer (hX : ExtendsAlongTranscendence) (E : T
       have h1 : #t ≤ ℵ₀ := Cardinal.mk_le_aleph0
       rw [transcendenceBasis_card_eq hTBasis, Cardinal.mk_complex] at h1
       exact absurd h1 (not_le.2 Cardinal.aleph0_lt_continuum)
-    obtain ⟨σ, hSigmaEq, hSigmaFix⟩ := hX A A (AlgEquiv.refl) t t _ _ hTBasis hTBasis
+    obtain ⟨σ, hSigmaEq, hSigmaBasis⟩ := hX A A (AlgEquiv.refl) t t _ _ hTBasis hTBasis
       (Equiv.swap ⟨a, hat (Set.mem_singleton a)⟩ ⟨a₂, ha₂⟩)
     have hSigmaEq14 : σ a = a₂ := by
-      have h := hSigmaFix ⟨a, hat (Set.mem_singleton a)⟩
+      have h := hSigmaBasis ⟨a, hat (Set.mem_singleton a)⟩
       simpa using h
     refine hNe (hSigmaEq14 ▸ ha σ fun y => ?_)
     exact hSigmaEq ⟨i y, hmem y⟩

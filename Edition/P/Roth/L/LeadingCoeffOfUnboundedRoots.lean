@@ -25,7 +25,7 @@ private theorem reversed_eval_at_zero (P : ℂ[X][X]) (y : ℂ) :
       P.leadingCoeff.eval y := by
   rw [Finset.sum_eq_single P.natDegree]
   · rw [Nat.sub_self, pow_zero, mul_one, Polynomial.leadingCoeff]
-  · intro k hk hNonzero
+  · intro k hk hkNeDeg
     have hpos : 0 < P.natDegree - k := by
       have := Finset.mem_range.mp hk
       omega
@@ -59,7 +59,7 @@ theorem leading_coeff_vanishes_of_unbounded_roots : UnboundedRootLeadingCoeffZer
     rw [reversed_eval_at_zero]
     exact hNonzero
   obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.mp (hcont (hopen.mem_nhds hmem))
-  obtain ⟨u, y, hu, hy, huyBound⟩ := h δ hδ (2 / δ)
+  obtain ⟨u, y, hu, hy, hRootEq⟩ := h δ hδ (2 / δ)
   have hTwoDivPos : 0 < 2 / δ := by positivity
   have hu0 : u ≠ 0 := by
     rintro rfl
@@ -76,7 +76,7 @@ theorem leading_coeff_vanishes_of_unbounded_roots : UnboundedRootLeadingCoeffZer
     rw [Prod.dist_eq, max_lt_iff, dist_eq_norm, dist_zero_right]
     exact ⟨hy, hinv⟩
   have hne' := hball hd
-  rw [eval_map_eq_pow_mul_reversed P y u hu0] at huyBound
-  exact hne' ((mul_eq_zero.mp huyBound).resolve_left (pow_ne_zero _ hu0))
+  rw [eval_map_eq_pow_mul_reversed P y u hu0] at hRootEq
+  exact hne' ((mul_eq_zero.mp hRootEq).resolve_left (pow_ne_zero _ hu0))
 
 end ArithmeticCore.Roth2.Subspace2

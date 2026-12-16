@@ -18,7 +18,7 @@ open scoped Classical
 def OrbitVanishingBound (F : ℕ → ℕ) : Prop := ForAllBoundedModels fun T m R => ∀ (E : Set T.G) x, m.CoordinatesIn AlgNumbers x → 1 ∈ E → (∀ g ∈ E, g⁻¹ ∈ E ∧ generators6 m R m g) →
   m.Γ ≤ .closure (E ∩ m.Γ) → ∀ j ≤ R, ∀ f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, T.extendedDegree j f →
     (∀ w : List T.G, w.length ≤ F R → (∀ g ∈ w, g ∈ E) → T.ev (w.prod • x) f = 0) → ∀ g ∈ Subgroup.closure E, T.ev (g • x) f = 0
-theorem OrbitVanishingBound.mono : J.IsMonotoneSubadditive OrbitVanishingBound := fun _ _ l h T m R a E x b c d e j u f v t z =>
+theorem OrbitVanishingBound.mono : J.MonotoneInScale OrbitVanishingBound := fun _ _ l h T m R a E x b c d e j u f v t z =>
   h T m R a E x b c d e j u f v t fun w s => z w (s.trans (l R))
 namespace OrbitVanishing
 theorem exists_short_word {G α : Type} [Group G] {E : Set G} (hyPolar : ∀ g ∈ E, g⁻¹ ∈ E) (φ : G → α) (h : ∀ a b s, φ a = φ b → φ (a * s) = φ (b * s))
@@ -106,7 +106,7 @@ theorem exists_short_word_hCrossIntegral_eq (b : 0 < R) (c : Fintype.card m.κ �
     ((Polynomial.card_roots' _).trans (complement_mul_add j))).trans (Nat.pow_le_pow_right b c))), fun s h => (t2 s h).1, funext fun j => ?_⟩
   have := congrArg (T.ev a) (congrFun hTProp j)
   rwa [ev_rho_inv_eq_ev_smul, ev_rho_inv_eq_ev_smul, ev_rho_inv_eq_ev_smul, ev_rho_inv_eq_ev_smul] at this
-theorem chain_of_normal (defectIdeal : LatticeIndexBound) (adjugateTracePairing : complexEquivalenceExtension) {F : ℕ → ℕ} (G : MonotoneWithAckermannLowerBound F) (inducedMap : BoundedDenominator F) : OrbitVanishingBound (hxPolar (integerLogHeight (hxPolar F))) := by
+theorem chain_of_normal (defectIdeal : LatticeIndexBound) (adjugateTracePairing : complexEquivalenceExtension) {F : ℕ → ℕ} (G : MonotoneWithAckermannLowerBound F) (inducedMap : IntegralEvaluationRangeCoefficientBound F) : OrbitVanishingBound (hxPolar (integerLogHeight (hxPolar F))) := by
   intro T m R a E x r o s l j hj f fx dg z g u
   have : Countable AlgNumbers := ((Algebraic.countable ℚ ℂ).mono fun x (a : x ∈ AlgNumbers) => mem_algebraicClosure_iff.1 a).to_subtype
   have b := a.1

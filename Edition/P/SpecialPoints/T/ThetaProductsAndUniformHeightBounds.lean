@@ -120,7 +120,7 @@ theorem low {𝒯} (B : D.Base 3 θ 𝒯) (W : HasLocalProductExpansion.LaurentP
 
 variable (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (G : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S)
 include ho overflow_le_bucket_capacity map_arithmeticAction2 frameworkInput G nm
-theorem bounded_theta_product_expansions_of_setup (paired_bounds_of_height_and_growth : ThetaChartSetup.TorsionEmbeddingInputs F) (va : ThetaChartSetup.DiscreteValueAndLogHeightBounds F S) {B Y : ℕ} (sd : isBoundedDatum D B) (W : HasLocalProductExpansion.LaurentPoly D 3 ((S.C D).θ 3) k) (k1_2 : k ≤ B) (r1 : (S.C D).r 3 ≤ B)
+theorem bounded_theta_product_expansions_of_setup (paired_bounds_of_height_and_growth : ThetaChartSetup.TorsionEmbeddingInputs F) (va : ThetaChartSetup.CanonicalThetaValueBounds F S) {B Y : ℕ} (sd : isBoundedDatum D B) (W : HasLocalProductExpansion.LaurentPoly D 3 ((S.C D).θ 3) k) (k1_2 : k ≤ B) (r1 : (S.C D).r 3 ≤ B)
     (c : fiberTranslationCentralizer D B y) (l : q ≤ B) (p : 0 < q) (d : DomainSizeBound D q α) (s : ReducedFourVertexData B α) (hIterLe17 : F^[30] B ≤ Y) : BoundedThetaProductExpansions (S.C D) k Y y α := by
   have u := le_apply_of_ground_relation G
   have up : ∀ j ≤ 30, F^[j] B ≤ Y := fun j e => (ground_iterate_mono_index G e B).trans hIterLe17
@@ -166,7 +166,7 @@ theorem bounded_theta_product_expansions_of_setup (paired_bounds_of_height_and_g
       (inv_ne_zero (pow_ne_zero k (det_ne_zero_of_equivariant cn d.1.1 m.1.1)))
     simp only [← div_eq_inv_mul] at this
     exact this
-variable (cm : ValuationMatrixBounds.IsSpecialPoint F) (paired_bounds_of_height_and_growth : ThetaChartSetup.TorsionEmbeddingInputs F) (va : ThetaChartSetup.DiscreteValueAndLogHeightBounds F S) (wr : ThetaChartSetup.WronskianPowerRepresentation F S)
+variable (cm : ValuationMatrixBounds.IsSpecialPoint F) (paired_bounds_of_height_and_growth : ThetaChartSetup.TorsionEmbeddingInputs F) (va : ThetaChartSetup.CanonicalThetaValueBounds F S) (wr : ThetaChartSetup.WronskianPowerRepresentation F S)
 include height_bound_of_offdiag cm paired_bounds_of_height_and_growth va wr
 theorem uniform_theta_data_of_iterate_bound {H : ℕ → ℕ} (hH : ∀ x, F^[30] x ≤ H x) {R R' : ℕ} (sd : isBoundedDatum D R) (l : F (F (F R)) ≤ R') : isAdmissibleRange H (S.C D) R' := by
   have u := le_apply_of_ground_relation G

@@ -22,7 +22,7 @@ variable {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] [DecidableEq 
 set_option linter.unusedSectionVars false
 
 omit [Fintype ρ] [DecidableEq ρ] [Fintype κ] [DecidableEq κ] in
-theorem typeWeights_eq_fst (s : PathScheme BinaryIndex ρ κ) (j : ℕ) : schemeWeights s I E j = fun v a => typeWeights s I E j v a.1 := by
+theorem schemeWeights_eq_typeWeights_fst (s : PathScheme BinaryIndex ρ κ) (j : ℕ) : schemeWeights s I E j = fun v a => typeWeights s I E j v a.1 := by
   funext v ⟨a, _⟩
   rcases v with (_ | _) | _ <;> rcases a with _ | _ <;> rfl
 

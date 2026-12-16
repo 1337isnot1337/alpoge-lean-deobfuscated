@@ -109,25 +109,25 @@ def stabilizerEtaleCover : Prop := ForAllThetaCoordinateModels fun {D C _ _} W _
       ∀ z : Q →+* ℂ, W.CoordinateFamily y (z.comp μ) → ∃ β : 𝓗, ∀ β' : 𝓗, (∀ q : Q, W.consistentBlockSum y (q.1 β') (z q)) ↔ ∃ γ ∈ D.level2 3, β'.1 = queryKey γ.1 * β
 
 def discLiftingCriterion : Prop := ForAllBoundedTuples fun {_ C s _} W _ _ N => W.isogenyIntegralAway N → ∃ 𝒢, W.isFiniteChartCover N 𝒢 ∧ FiniteIntegralCover C s 𝒢
-abbrev IsPrimrecBoundedIndex {A P : Prop} (_ : A → P) : Prop := P
+abbrev ProjectionConclusion {A P : Prop} (_ : A → P) : Prop := P
 def ForAllAdmissibleFamilies (Q : ∀ {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {K : TriBits} {N l p : ℕ} [Fact p.Prime] {v : Place2 p} (H : Transfer4.WeightedLieData s.N l)
     (𝒜 : ∀ M, Set (GaussianRayAgreement v C s M)) (𝒢 : Set (GlobalChartModel C s K N)), (BaseFamilyAxioms v C s H 𝒜 𝒢 0 0 0 ⊥ → BaseFamilyAxioms v C s H 𝒜 𝒢 0 0 0 ⊥) → Prop) : Prop :=
   ForAllThetaCoordinateModels fun W _ H N _ _ v => ∀ 𝒢, W.isFiniteChartCover N 𝒢 → Q H (W.chartAlgebraFamily v) 𝒢 id
-def PointMorphisms : Prop := ForAllAdmissibleFamilies fun _ _ _ F => IsPrimrecBoundedIndex (F · |>.all) ∧ IsPrimrecBoundedIndex (F · |>.dom) ∧ IsPrimrecBoundedIndex (F · |>.level2) ∧ IsPrimrecBoundedIndex (F · |>.codeBit_zero_of_fixes_uniformizer) ∧ IsPrimrecBoundedIndex (F · |>.inner_frame_apply_eq_matrix_sum) ∧ IsPrimrecBoundedIndex (F · |>.sg) ∧
-  IsPrimrecBoundedIndex (F · |>.compat9)
-def hTwoLeC : Prop := ForAllAdmissibleFamilies fun _ _ _ F => IsPrimrecBoundedIndex (F · |>.loc) ∧ IsPrimrecBoundedIndex (F · |>.hGlb) ∧ IsPrimrecBoundedIndex (F · |>.hFrob3) ∧ IsPrimrecBoundedIndex (F · |>.eta)
-def FieldEmbeddingTransfer : Prop := ForAllAdmissibleFamilies fun _ _ _ F => IsPrimrecBoundedIndex (F · |>.cover) ∧ IsPrimrecBoundedIndex (F · |>.fin) ∧ IsPrimrecBoundedIndex (F · |>.exists_lift_over) ∧ IsPrimrecBoundedIndex (F · |>.up) ∧ IsPrimrecBoundedIndex (F · |>.meet)
-def DiagonalAbsoluteValueEstimates : Prop := ForAllAdmissibleFamilies fun _ _ _ F => IsPrimrecBoundedIndex (F · |>.exists_finite_valuation_conditions) ∧ IsPrimrecBoundedIndex (F · |>.exists_avoiding_lift_maximal) ∧ IsPrimrecBoundedIndex (F · |>.arithmetic_action_preserves_curve)
-def ValuativeCertificate : Prop := ForAllAdmissibleFamilies fun _ _ _ F => IsPrimrecBoundedIndex (F · |>.fn)
-def growthStatement : Prop := ForAllAdmissibleFamilies fun _ _ _ F => IsPrimrecBoundedIndex (F · |>.tg)
+def PointMorphisms : Prop := ForAllAdmissibleFamilies fun _ _ _ F => ProjectionConclusion (F · |>.all) ∧ ProjectionConclusion (F · |>.dom) ∧ ProjectionConclusion (F · |>.level2) ∧ ProjectionConclusion (F · |>.codeBit_zero_of_fixes_uniformizer) ∧ ProjectionConclusion (F · |>.inner_frame_apply_eq_matrix_sum) ∧ ProjectionConclusion (F · |>.sg) ∧
+  ProjectionConclusion (F · |>.compat9)
+def hTwoLeC : Prop := ForAllAdmissibleFamilies fun _ _ _ F => ProjectionConclusion (F · |>.loc) ∧ ProjectionConclusion (F · |>.hGlb) ∧ ProjectionConclusion (F · |>.hFrob3) ∧ ProjectionConclusion (F · |>.eta)
+def FieldEmbeddingTransfer : Prop := ForAllAdmissibleFamilies fun _ _ _ F => ProjectionConclusion (F · |>.cover) ∧ ProjectionConclusion (F · |>.fin) ∧ ProjectionConclusion (F · |>.exists_lift_over) ∧ ProjectionConclusion (F · |>.up) ∧ ProjectionConclusion (F · |>.meet)
+def DiagonalAbsoluteValueEstimates : Prop := ForAllAdmissibleFamilies fun _ _ _ F => ProjectionConclusion (F · |>.exists_finite_valuation_conditions) ∧ ProjectionConclusion (F · |>.exists_avoiding_lift_maximal) ∧ ProjectionConclusion (F · |>.arithmetic_action_preserves_curve)
+def ValuativeCertificate : Prop := ForAllAdmissibleFamilies fun _ _ _ F => ProjectionConclusion (F · |>.fn)
+def growthStatement : Prop := ForAllAdmissibleFamilies fun _ _ _ F => ProjectionConclusion (F · |>.tg)
 def ConjugateSubvarietyExistence : Prop := ForAllThetaCoordinateModels fun {_ C _ _} W _ _ _ p _ v => ∀ r m c 𝔱, (∀ M : ℕ, M.Coprime p → ∀ U, U = ⊤ ∨ isAdaptedTripleBlock c 𝔱 U →
   commonUnitTranslate v C r m (3 * M) c U) → unitPreservingTranslation (W.chartAlgebraFamily v) r m c 𝔱
 def ConjugateSubvarietyRigidity : Prop := ForAllThetaCoordinateModels fun W _ H N _ _ v => ∀ T o m e, W.shareChannel (T := T) o m e →
-  IsPrimrecBoundedIndex (StructuralData.existsLift (H := H) (𝒜 := W.chartAlgebraFamily v) (K := ⊥) (N := N) (𝒢 := ∅) (r := 0) (m₀ := 0) (c := 0) (𝔱 := ⊥) (o := o) (m := m) (e₀ := e))
+  ProjectionConclusion (StructuralData.existsLift (H := H) (𝒜 := W.chartAlgebraFamily v) (K := ⊥) (N := N) (𝒢 := ∅) (r := 0) (m₀ := 0) (c := 0) (𝔱 := ⊥) (o := o) (m := m) (e₀ := e))
 def InertiaFiniteness : Prop := ForAllThetaCoordinateModels fun {_ C _ _} W _ H N _ _ v => ∀ T o m e r m₀ c, W.shareChannel (T := T) o m e → Function.Surjective e → ResidueProductClosure v C r m₀ c ⊤ →
   (∀ y I τ, ModPFrobenius.IsGoodPoint4 m v.V y I τ → ∀ i, ModPFrobenius.rescaleRange v.V (τ (m.z i))) →
-  IsPrimrecBoundedIndex (StructuralData.commutant_bound_of_pow_sub (H := H) (𝒜 := W.chartAlgebraFamily v) (K := ⊥) (N := N) (𝒢 := ∅) (r := 0) (m₀ := 0) (c := 0) (𝔱 := ⊥) (o := o) (m := m) (e₀ := e)) ∧
-  IsPrimrecBoundedIndex (StructuralData.exp (H := H) (𝒜 := W.chartAlgebraFamily v) (K := ⊥) (N := N) (𝒢 := ∅) (r := 0) (m₀ := 0) (c := 0) (𝔱 := ⊥) (o := o) (m := m) (e₀ := e))
+  ProjectionConclusion (StructuralData.commutant_bound_of_pow_sub (H := H) (𝒜 := W.chartAlgebraFamily v) (K := ⊥) (N := N) (𝒢 := ∅) (r := 0) (m₀ := 0) (c := 0) (𝔱 := ⊥) (o := o) (m := m) (e₀ := e)) ∧
+  ProjectionConclusion (StructuralData.exp (H := H) (𝒜 := W.chartAlgebraFamily v) (K := ⊥) (N := N) (𝒢 := ∅) (r := 0) (m₀ := 0) (c := 0) (𝔱 := ⊥) (o := o) (m := m) (e₀ := e))
 def firstStageValue (S : Scheme2) : Prop := normalizationMatrix.ForAllModels2 S fun D 𝔱 _ o m x => ∀ ε, normalizationMatrix.IsScaledLinearChange (S.C D) o m ε → ∀ (N : ℕ) (K₁ : TriBits), 0 < N → FiniteDimensional ℚ K₁ →
   ∃ (s : GradedPairingData) (l : ℕ) (H : Transfer4.WeightedLieData s.N l) (μ : Fin l → ℤ) (N₀ : ℕ) (K : TriBits) (W : CompatibleTransport D (S.C D) s K), normalizationMatrix.IsWeightLabelMatch s H μ ∧ N ∣ N₀ ∧ K₁ ≤ K ∧
     W.FieldOfDefinition H N₀ ∧ W.isogenyIntegralAway N₀ ∧ W.shareChannel o m ε.symm ∧ ∀ p : ℕ, p.Prime → ¬ p ∣ N₀ → ∀ (v : Place2 p) r m₀ δ,

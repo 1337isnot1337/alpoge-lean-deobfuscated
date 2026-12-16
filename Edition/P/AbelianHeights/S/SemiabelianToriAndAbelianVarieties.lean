@@ -100,7 +100,7 @@ theorem abelian_variety_is_semiabelian (k : Type) [Field k] (B : AbelianVariety2
 
 end semiabelian_basic_examples
 
-theorem semiabelian_basic_examples : CMFieldProperties2 := by
+theorem semiabelian_basic_examples : SplitToriAndAbelianVarietiesAreSemiabelian := by
   intro k _
   exact ⟨semiabelian_basic_examples.split_torus_is_semiabelian k, semiabelian_basic_examples.abelian_variety_is_semiabelian k⟩
 

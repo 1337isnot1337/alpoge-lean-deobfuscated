@@ -15,10 +15,10 @@ open W (reindexRat realSquareMatrix boundedIntegralGeneratorData FrameworkCondit
 open hPowDiv2 (hMem8 complexRho Intertwining2)
 open LT.A (IsIntegralAutomorph Place2)
 open Top.U (padicVal hqMem3)
-open PureShimuraBounds2.LatticeExpressionJoinBound (DominatesIterates GaloisAnnihilatorHeightBound NumberFieldBounds3 frameCoordinateAndSubspaceBounds BoundedFrameMatrixExists self_le_ground exists_model_with_given_periods large_growth_iterate up b2 height_bound_one height_bound_map bound_of_injective_map height_bound_mul height_bound_sub height_bound_neg height_bound_prod height_bound_sum_mul matrix_height_bound_mul matrix_height_bound_sum matrix_height_bound_ad bounded_datum_iff_lattice_and_point bounded_datum_mono)
+open PureShimuraBounds2.LatticeExpressionJoinBound (DominatesIterates BoundedLinearSystemSolutions BoundedNumberFieldAndConjugates frameCoordinateAndSubspaceBounds BoundedFrameMatrixExists self_le_ground exists_model_with_given_periods large_growth_iterate up b2 height_bound_one height_bound_map bound_of_injective_map height_bound_mul height_bound_sub height_bound_neg height_bound_prod height_bound_sum_mul matrix_height_bound_mul matrix_height_bound_sum matrix_height_bound_ad bounded_datum_iff_lattice_and_point bounded_datum_mono)
 open PureShimuraBounds2.LatticeExpressionJoinBound.TorsionRigidity
 open PureShimuraBounds2.AlgebraicHeight (alg_bound_mono bounded_zero3 of_int_cast_abs_le bounded_inv permutation_expansion_mono)
-theorem hyperbolicity_from_height_bounds_dominated {𝔉 𝔊 : ℕ → ℕ} (hg : DominatesIterates 𝔉 𝔊) (ln : GaloisAnnihilatorHeightBound 𝔉) : PureShimuraBounds2.LatticeExpressionJoinBound.HyperbolicityFromHeightBounds 𝔊 :=
+theorem hyperbolicity_from_height_bounds_dominated {𝔉 𝔊 : ℕ → ℕ} (hg : DominatesIterates 𝔉 𝔊) (ln : BoundedLinearSystemSolutions 𝔉) : PureShimuraBounds2.LatticeExpressionJoinBound.BoundedIntertwiningMatrixLift 𝔊 :=
     fun D J E ι _ _ h ν 𝔪 ρ m β ϱ ψ a z n M N₀ H H' φ φ' J' hPhi hPhiAlt hUBound U U' e b₀ ci cm sβ R' R u r => by
   obtain ⟨u, hUDet, hUSpec, hRegular⟩ := u
   have l := self_le_ground hg.1 N₀

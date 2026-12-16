@@ -44,7 +44,7 @@ theorem transcendental_scaled_generator (hx : Transcendental K x) (he : e ≠ 0)
     rw [map_add, map_mul, hc, baseChange3, div_mul_cancel₀ _ ((map_ne_zero _).2 he), sub_add_cancel]
   exact this ▸ isAlgebraic_algebraMap _
 
-variable [CharZero K] (h : HypSerreUniformity) (hq : ∀ q : ℚ, (q : K) ∈ W)
+variable [CharZero K] (h : HypFiniteUnionOfResidualLoci) (hq : ∀ q : ℚ, (q : K) ∈ W)
 include h hq
 
 theorem degree_mul_card_sub_one_le (V : ResidualTranscendentalValuation L W) (ha : a ∈ T) (hm : HasTranscendentalResidue K V.V (baseChange3 x a e)) (E : Finset K) (hE : E ⊆ T)
@@ -54,7 +54,7 @@ theorem degree_mul_card_sub_one_le (V : ResidualTranscendentalValuation L W) (ha
   obtain ⟨basisData, i0, hBasicSpec, -⟩ := h.basic K L W hq
   have hSpecV := (hBasicSpec V).1
   have tr := ((hBasicSpec V).2.2.1 _).1 hm
-  obtain ⟨_, H⟩ := h.sublatticeBound _ _ _ tr
+  obtain ⟨_, H⟩ := h.fiberCardinality _ _ _ tr
   let ρ : E → ResidueField W := fun t => residue W ⟨_, h1 t t.2⟩
   have inj : Function.Injective ρ := fun t t' c => by_contra fun n => by
     rw [← sub_eq_zero, ← map_sub, residue_eq_zero_iff, W.valuation_lt_one_iff] at c

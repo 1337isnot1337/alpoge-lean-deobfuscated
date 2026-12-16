@@ -96,7 +96,7 @@ private theorem generic_dist_eq_generated_dist : c.genericDist c' = dist (c.gene
   rw [SaturatedFiltration.genericDist, ← SaturatedFiltration.gram_generatedFiltration (Λ := Λ) c c f, ← SaturatedFiltration.gram_generatedFiltration (Λ := Λ) c' c' f,
     ← SaturatedFiltration.gram_generatedFiltration (Λ := Λ) c c' f, inner_self, inner_self, ← dist_sq_eq_norm_sq_sub_inner, Real.sqrt_sq dist_nonneg]
 
-private theorem genericFiber_eq : c.eval2 (kernelVector (chartMatrix (Λ.down f s))) = (c.generatedFiltration Λ f).eval2 s := by
+private theorem genericFiber_eq : c.eval2 (firstRowKernelVector (chartMatrix (Λ.down f s))) = (c.generatedFiltration Λ f).eval2 s := by
   rw [SaturatedFiltration.eval_generatedFiltration]
   rcases kernelVector_chartMatrix_eq_or_neg (Λ.down f s) with e | e
   · rw [e]

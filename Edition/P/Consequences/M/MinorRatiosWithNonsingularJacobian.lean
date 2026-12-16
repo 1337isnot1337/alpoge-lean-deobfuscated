@@ -19,12 +19,12 @@ private theorem span_eq_top_of_trivial_annihilator {K ι T : Type} [Field K] [Fi
     (h : ∀ c : T → K, (∀ i, ∑ t, c t * g i t = 0) → c = 0) :
     Submodule.span K (Set.range g) = ⊤ := by
   by_contra hNonzero
-  obtain ⟨f, hLeKer, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 hNonzero)
+  obtain ⟨f, hfNeZero, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 hNonzero)
   have hc : (fun t => f fun k => if t = k then (1 : K) else 0) = 0 := h _ fun i => by
     have h1 : f (g i) = 0 := hf (Submodule.subset_span ⟨i, rfl⟩)
     rw [LinearMap.pi_apply_eq_sum_univ] at h1
     exact (Finset.sum_congr rfl fun t _ => by rw [smul_eq_mul, mul_comm]).trans h1
-  apply hLeKer
+  apply hfNeZero
   refine LinearMap.ext fun x => ?_
   rw [LinearMap.pi_apply_eq_sum_univ, LinearMap.zero_apply]
   simp [show ∀ t, (f fun k => if t = k then (1 : K) else 0) = 0 from fun t => congrFun hc t]

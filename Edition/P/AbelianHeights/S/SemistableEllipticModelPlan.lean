@@ -19,10 +19,10 @@ def weierstrassCurveWithUnitAThree {O : Type} [CommRing O] (a : O) : Weierstrass
 
 def ellipticAsAbelianVariety : Prop := ∀ (K : ComplexSubfield) [NumberField K] (W : WeierstrassCurve.Projective K) [W.IsElliptic],
   ∃ (A : AbelianVariety3 K) (c : ProjectiveCoordCover A.X (Fin 3)) (θ : Hypotheses.GeometricPoint2 A ≃+ (W.baseChange AlgNumbers).toProjective.Point), Hypotheses.dim A = 1 ∧
-    IsFiberData A c W.polynomial ∧ ∀ P, ∃ y, c.FieldInequalityAt P.exists_morphism_of_point_map y ∧ (θ P).point = ⟦y⟧
+    IsCutOutByEquation A c W.polynomial ∧ ∀ P, ∃ y, c.FieldInequalityAt P.exists_morphism_of_point_map y ∧ (θ P).point = ⟦y⟧
 
 def smoothIntegralModelExists : Prop := ∀ (K : ComplexSubfield) [NumberField K] (W : WeierstrassCurve.Projective (𝓞 K)) (A : AbelianVariety3 K)
-  (c : ProjectiveCoordCover A.X (Fin 3)), IsUnit W.Δ → IsFiberData A c (map (algebraMap (𝓞 K) K) W.polynomial) →
+  (c : ProjectiveCoordCover A.X (Fin 3)), IsUnit W.Δ → IsCutOutByEquation A c (map (algebraMap (𝓞 K) K) W.polynomial) →
     ∃ (M : ProjectiveChartModel (Ideal.span {W.polynomial})) (j : A.X.left ⟶ M.space.left), Smooth M.space.hom ∧
       IsReduced M.space.left ∧ IsPullback j A.X.hom M.space.hom (Spec.map (CommRingCat.ofHom (algebraMap (𝓞 K) K))) ∧
       ∀ (R : Type) [CommRing R] (e : K →+* R) (P : CoordinateFamily A e) y, c.FieldInequalityAt P.exists_morphism_of_point_map y →

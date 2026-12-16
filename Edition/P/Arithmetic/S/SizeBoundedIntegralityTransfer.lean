@@ -58,7 +58,7 @@ theorem valuation_mul_lt_one_of_mem_right {O : ValuationSubring K} {a b : K} (ha
   rw [map_mul]
   exact (mul_le_of_le_one_right' ((O.valuation_le_one_iff b).2 hb)).trans_lt ha
 
-theorem derivation_aeval_option {D : Fin n → Derivation ℚ K K} {z : Fin n → K} (hD : isDualDerivationBasis D z) (j : Fin n)
+theorem derivation_aeval_eq_aeval_pderiv {D : Fin n → Derivation ℚ K K} {z : Fin n → K} (hD : isDualDerivationBasis D z) (j : Fin n)
     (p : MvPolynomial (Fin n) ℤ) : D j (aeval z p) = aeval z (pderiv j p) := by
   induction p using MvPolynomial.induction_on with
   | C a => simp [Derivation.map_intCast]
@@ -105,9 +105,9 @@ def toIndependentFamily (z : Fin n → K) (hz : AlgebraicIndependent ℚ z) : In
 theorem coordinate_small (z : Fin n → K) (l : Fin n) : AlgOfSize2 2 z (z l) := by
   obtain ⟨-, -, hX, -, hneg, -⟩ :=
     polynomial_bound_properties2 (Option (Fin n)) (Option (Fin n)) 1 1 (X (some l)) (0 : MvPolynomial (Option (Fin n)) ℤ)
-  obtain ⟨-, -, -, -, -, hDetEq, -⟩ :=
+  obtain ⟨-, -, -, -, -, hAddBounded, -⟩ :=
     polynomial_bound_properties2 (Option (Fin n)) (Option (Fin n)) 1 1 (-X (some l)) (X none)
-  refine ⟨-X (some l) + X none, ?_, hDetEq (hneg (hX _)) (hX _), by simp⟩
+  refine ⟨-X (some l) + X none, ?_, hAddBounded (hneg (hX _)) (hX _), by simp⟩
   rw [Ne, neg_add_eq_zero]
   exact fun h => Option.some_ne_none l (X_injective h)
 
@@ -192,15 +192,15 @@ theorem adapted_of_small_derivatives (hG : Good G) (hL : Size2.BoxEstimates G) (
       have hp' : aeval z p = z i * (aeval z p / z i) := by field_simp
       conv_lhs => rw [hp']
       rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, hD j i, if_neg hji, mul_zero, add_zero]
-    rw [← derivation_aeval_option hD j p, heq] at hpd
+    rw [← derivation_aeval_eq_aeval_pderiv hD j p, heq] at hpd
     exact (valuation_mul_lt_one_of_mem_right hi hd).ne hpd
   rw [hsplit, (O.valuation).map_add_eq_of_lt_right (by rw [hr1]; exact valuation_mul_lt_one_of_mem_right hi (aeval_mem_of_contains_coords hc _)), hr1]
 
 theorem mem_of_adapted (hSmallSearch : ValuationIntegralityCriterion) {O' : ValuationSubring K} (hz : AlgebraicIndependent ℚ z) {h : ℕ}
-    (hSize35 : isCoordinateDivisorialAt h O z i) (hc' : ContainsCoords O' z)
+    (hCoordDivisorial : isCoordinateDivisorialAt h O z i) (hc' : ContainsCoords O' z)
     (hValOne34 : ∀ b, IsIntegral (ring z) b → O.valuation b = 1 → O'.valuation b = 1) {a : K} (ha : a ∈ O)
     (hsize : AlgOfSize2 h z a) : a ∈ O' := by
-  obtain ⟨b, hb, hba, hb1⟩ := hSmallSearch K O n h z i a hz hSize35 hsize ha
+  obtain ⟨b, hb, hba, hb1⟩ := hSmallSearch K O n h z i a hz hCoordDivisorial hsize ha
   have hbSpec := hValOne34 b hb hb1
   have hbNe : b ≠ 0 := by rintro rfl; simp at hb1
   have hbInvMem : b⁻¹ ∈ O' := by rw [← O'.valuation_le_one_iff, map_inv₀, hbSpec, inv_one]

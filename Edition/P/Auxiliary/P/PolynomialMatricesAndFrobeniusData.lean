@@ -43,7 +43,7 @@ def shiftMatrix (α β : A) (e : ℕ) : Matrix (Fin (e + 1)) (Fin e) A := fun i 
 def trunc (A : Type) [CommRing A] (q e : ℕ) : Matrix (Fin q) (Fin e) A := fun i j => if (i : ℕ) = j then 1 else 0
 def coord2 (A : Type) [CommRing A] (e i : ℕ) : Matrix Unit (Fin e) A := fun _ j => if (j : ℕ) = i then 1 else 0
 end Ring
-def kernelVector (g : Matrix (Fin 2) (Fin 2) K) : K × K := (-g 0 1, g 0 0)
+def firstRowKernelVector (g : Matrix (Fin 2) (Fin 2) K) : K × K := (-g 0 1, g 0 0)
 def chartMatrix (s : OnePoint K) : Matrix (Fin 2) (Fin 2) K := s.elim !![0, 1; -1, 0] fun a => !![1, -a; 0, 1]
 def point2 (s : OnePoint K) : K × K := s.elim (1, 0) fun a => (a, 1)
 

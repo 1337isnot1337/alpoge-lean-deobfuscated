@@ -294,7 +294,7 @@ def chartAndUnitTripleCoords {K : Type} [Field K] [CharZero K] {a n J : ℕ} {y 
   | .inl p => if p.2.2 then 1 + (A p.1).x (.inl p.2.1) else (A p.1).x (.inl p.2.1)
   | .inr p => unitTriple2 (t p.1) p.2
 
-theorem exists_partition_chain_coordinates {k K : Type} [Field k] [NumberField k] [Field K] [CharZero K]
+theorem exists_indexed_unit_coords_integral_ratio {k K : Type} [Field k] [NumberField k] [Field K] [CharZero K]
     [Algebra k K] (hE : PluriFormEvaluation) (hS : ChartDifferentialExpansion) (hR : DivisorialRegularity)
     (hF : LocalFormGenerator) {n m J : ℕ} (hn : HasTrdeg2 k K n)
     (shiftDerivation : Basis (Fin n) K (Derivation ℚ K K)) (t : Fin n → K) (hTrBasis4 : IsTranscendenceBasis ℚ t)
@@ -357,7 +357,7 @@ theorem exists_partition_chain_coordinates {k K : Type} [Field k] [NumberField k
       have key : f i * jacobianDet3 shiftDerivation t ^ m = h * jacobianDet3 shiftDerivation u ^ m := jacobian_pow_eq_of_form_eq hE shiftDerivation he
       have hz : ∀ l, chartAndUnitTripleCoords A t (.inl (j, l, c l)) = if c l then 1 + u l else u l := fun l =>
         congrFun hframe l
-      have hDerivZero13 : ∏ l, chartAndUnitTripleCoords A t (.inl (j, l, c l)) ≠ 0 :=
+      have hProdNeZero : ∏ l, chartAndUnitTripleCoords A t (.inl (j, l, c l)) ≠ 0 :=
         Finset.prod_ne_zero_iff.2 fun l _ => by rw [hz]; exact hNonzero _ (hcu l)
       have heq : f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation (chartAndUnitTripleCoords A t ∘ fun l => .inl (j, l, c l)) /
           ∏ l, chartAndUnitTripleCoords A t (.inl (j, l, c l))) ^ m = h * (∏ l, chartAndUnitTripleCoords A t (.inl (j, l, c l))) ^ m := by
@@ -414,7 +414,7 @@ theorem exists_unit_coords_integral_ratio {k K : Type} [Field k] [NumberField k]
       (∀ l, O.valuation (candidateCoords A t (I l)) = 1) ∧
       ∀ i, f i * jacobianDet3 shiftDerivation t ^ m /
         (jacobianDet3 shiftDerivation (fun l => candidateCoords A t (I l)) / ∏ l, candidateCoords A t (I l)) ^ m ∈ O := by
-  obtain ⟨I, hIProp, hIAux, hIm⟩ := exists_partition_chain_coordinates hE hS hR hF hn shiftDerivation t hTrBasis4 f hf y A hA O hO
+  obtain ⟨I, hIProp, hIAux, hIm⟩ := exists_indexed_unit_coords_integral_ratio hE hS hR hF hn shiftDerivation t hTrBasis4 f hf y A hA O hO
   have hc : (fun l => candidateCoords A t (Fintype.equivFin _ (I l))) = fun l => chartAndUnitTripleCoords A t (I l) := by
     funext l; simp [candidateCoords]
   have hNonzero : ∀ l, chartAndUnitTripleCoords A t (I l) ≠ 0 := fun l => ne_zero_of_valuation_eq_one2 O (hIAux l)

@@ -139,7 +139,7 @@ theorem H_one_eq {φ} (hφ : IsAdmissibleForm p φ) : B.H 1 φ = FiniteRankModel
 variable {γ γ' : ℝ → ℝ≥0} (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ')
 include hγ
 theorem F_smul_digit {c : ZMod p} (hc : c ≠ 0) (d) : B.F γ (c • d) = B.F γ d := by
-  rw [B.F_eq_of_admissible hγ, B.F_eq_of_admissible hγ, EquivariantFiltrationPair.F_smul_weight _ c d hc]
+  rw [B.F_eq_of_admissible hγ, B.F_eq_of_admissible hγ, EquivariantFiltrationPair.F_smul_invariant _ c d hc]
 theorem F_smul_weight (c : ℝ≥0) {d} (hd : d ≠ 0) : B.F (c • γ) d = c • B.F γ d := by
   rw [B.F_eq_of_admissible (hγ.smul c), B.F_eq_of_admissible hγ, (B.B.smul c hγ.toWeight2 (hγ.smul c).toWeight2 fun _ => rfl).F hd,
     EquivariantFiltrationPair.smul_F, isoTransfer_smul]

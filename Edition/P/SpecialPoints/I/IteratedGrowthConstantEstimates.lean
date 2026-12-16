@@ -23,7 +23,7 @@ theorem A_nine_mul_le_iterate {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerB
     rw [Function.iterate_succ_apply', mul_add, add_comm, ← A_comp_eq_add]
     exact (g.le _).trans (g.mono i)
 theorem double_eq_add (g : ℕ) : Fintype.card (SymplecticIndex g) = g + g := by simp
-theorem exists_domain_genus_constant_le_A60 {S : Scheme2} (f : QuasiperiodicLift S) (sg : UniformGenusBound) (B : ScaleAtLeast65536 R) {D : Datum2} {g : ℕ} (n : D.n ≤ R) (d : (killingMatrix2 D.L ℤ).det.natAbs ≤ R)
+theorem exists_domain_genus_constant_le_A60 {S : Scheme2} (f : SiegelAndGaloisRepresentationInputs S) (sg : UniformGenusBound) (B : ScaleAtLeast65536 R) {D : Datum2} {g : ℕ} (n : D.n ≤ R) (d : (killingMatrix2 D.L ℤ).det.natAbs ≤ R)
     (h : g ≤ R) : ExistsAckBounded 60 R (binaryStatementConst S D g) := by
   obtain ⟨a2, l1, routing_lower_bound, -, -, -, -, -, -, hCoordProp, -, -, a3, hThetaAux24, c2, f1⟩ := f.localReg
   obtain ⟨overflow_le_bucket_capacity, minLie, hXsProp, -, hAuxInput13, hXsAux, localReg, -⟩ := f.xs
@@ -39,7 +39,7 @@ theorem exists_domain_genus_constant_le_A60 {S : Scheme2} (f : QuasiperiodicLift
     (linear_descent_of_trivial_torsion_fiber3 B' l1 hL1 r1 (KillingFormTransport.statement_of_coefficientNorm l1) D z.io).up (Intertwiners.bounded_constant_of_reduction_inputs B' r1 (hMonoParams.exists_poly_derivation_extends extendLie.isAdmissible.exists_scaled_trace_projection) padic_embedding_statement_holds D z.io).up
     (PadicLimits.bounded_constant_of_scheme_data B' a3 hXsAux hXsProp hAuxInput13 r1 S D z).up (bounded_constant_of_minor_norm B' l1 routing_lower_bound hCoordProp z) (bounded_constant_of_theta_dependence B' l1 routing_lower_bound hThetaAux24 c2 f1 z).up
   exact this.imp fun _ h => ⟨Setup6.up (h.1.trans_eq (A_comp_eq_add.trans A_comp_eq_add)), h.2⟩
-theorem height_bound_of_growth_and_placement {S : Scheme2} (f : QuasiperiodicLift S) (sg : UniformGenusBound) (B : ScaleAtLeast65536 R) {g : ℕ} (h : g ≤ R) : ExistsAckBounded 45 R (binaryPolyConst g) := by
+theorem height_bound_of_growth_and_placement {S : Scheme2} (f : SiegelAndGaloisRepresentationInputs S) (sg : UniformGenusBound) (B : ScaleAtLeast65536 R) {g : ℕ} (h : g ≤ R) : ExistsAckBounded 45 R (binaryPolyConst g) := by
   obtain ⟨-, l1, routing_lower_bound, hRoutingCost, overflow_le_bucket_capacity, hStep, minLie, hElevenStep, hAux, -, -, a1, -, hThetaAux24, c2, f1⟩ := f.localReg
   have G : FrameworkConditions g ≤ A 3 R := by
     rw [FrameworkConditions, Fintype.card_prod, Fintype.card_prod, Fintype.card_fin, double_eq_add]
@@ -47,7 +47,7 @@ theorem height_bound_of_growth_and_placement {S : Scheme2} (f : QuasiperiodicLif
   exact (bounded_constant_of_full_framework (Setup6.hundred_le_lam (Setup6.hundred_le_lam B)) l1 routing_lower_bound hRoutingCost overflow_le_bucket_capacity hStep minLie hElevenStep hAux a1 hThetaAux24 c2 f1 (sg _ _ (Setup6.hundred_le_lam B) (Setup6.standardProductBasis h)) (sg _ _ (Setup6.hundred_le_lam B) G)).imp
     fun _ h => ⟨Setup6.up (h.1.trans_eq (A_comp_eq_add.trans A_comp_eq_add)), h.2⟩
 
-theorem combined_bound_by_iterate_98 (kf : K.boundedPrimitiveElementStatement) (binaryEncode : traceDescentBounds) (sg : UniformGenusBound) {F : ℕ → ℕ} {S : Scheme2} (f : QuasiperiodicLift S) (inducedMap : MonotoneWithAckermannLowerBound F) (lc : hTLarge2.jacobsonEtaleLiftsUnderLocalization F) :
+theorem combined_bound_by_iterate_98 (kf : K.boundedPrimitiveElementStatement) (binaryEncode : traceDescentBounds) (sg : UniformGenusBound) {F : ℕ → ℕ} {S : Scheme2} (f : SiegelAndGaloisRepresentationInputs S) (inducedMap : MonotoneWithAckermannLowerBound F) (lc : hTLarge2.BoundedValuationDuality F) :
     hasUniformBoundBy S F^[98] := fun D U₀ R B i e => by
   obtain ⟨a2, l1, routing_lower_bound, -, -, -, -, -, -, -, base, a1, -, hThetaAux24, c2, f1⟩ := f.localReg
   obtain ⟨overflow_le_bucket_capacity, minLie, -, t1, hAuxInput13, -, -, conditional_inputs_of_aux_inputs, gen⟩ := f.xs

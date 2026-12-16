@@ -53,7 +53,7 @@ theorem isAlgebraic_transfer (t : K) : HasBoundedAlgebraicRelation b (φ ∘ y) 
 
 theorem grid_boundary_comp_iff : GridBoundary b (φ ∘ y) ↔ GridBoundary b y := forall_congr' fun P => by rw [ev, map_eq_zero]
 
-theorem hHalfSqLeSqrt {u : K} {v : ι → L} (h : HasBoundedImplicitDerivative b (φ ∘ y) (φ u) v) (a : ι) : ∃ s, φ s = v a := by
+theorem exists_preimage_of_hasBoundedImplicitDerivative {u : K} {v : ι → L} (h : HasBoundedImplicitDerivative b (φ ∘ y) (φ u) v) (a : ι) : ∃ s, φ s = v a := by
   obtain ⟨R, -, -, n, e⟩ := h
   have e := e a
   rw [option_elim_map_eq_comp, ev] at n
@@ -102,7 +102,7 @@ theorem field_embedding_transfer : HeightTransfer2 := by
     obtain rfl : (fun j => φ (ξ j)) = hUV := _root_.funext hξ
     choose u hu using fun j i => bounded_rational_value_in_range φ ((h5 j).2.2.2 i).1
     obtain rfl : (fun j => φ ∘ u j) = u' := _root_.funext fun j => _root_.funext (hu j)
-    choose v hWitness using fun j a i => hHalfSqLeSqrt φ (u := u j i) ((h5 j).2.2.2 i).2 a
+    choose v hWitness using fun j a i => exists_preimage_of_hasBoundedImplicitDerivative φ (u := u j i) ((h5 j).2.2.2 i).2 a
     obtain rfl : (fun j a i => φ (v j a i)) = v' := _root_.funext fun j => _root_.funext fun a => _root_.funext (hWitness j a)
     exact ⟨τ, rfl, c, lc, m, lm, u, v, ξ, f, (grid_boundary_comp_iff φ).1 h1, z.1 h2, (has_bounded_rational_expression_map_iff φ).1 h3, fun a => ⟨z.1 (h4 a).1, (has_bounded_rational_expression_map_iff φ).1 (h4 a).2⟩,
       fun j => ⟨z.1 (h5 j).1, (hNonzeroIff _ _).1 (h5 j).2.1, (has_bounded_rational_expression_map_iff φ).1 (h5 j).2.2.1, fun i => ⟨(has_bounded_rational_expression_map_iff φ).1 ((h5 j).2.2.2 i).1, (has_bounded_implicit_derivative_map_iff φ).1 ((h5 j).2.2.2 i).2⟩⟩,

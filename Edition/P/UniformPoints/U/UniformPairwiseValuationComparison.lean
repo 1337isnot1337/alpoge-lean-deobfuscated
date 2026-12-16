@@ -68,7 +68,7 @@ theorem vertexProduct (hPrimitiveSpecializations : UniformPoints2.W.primitiveSpe
   refine ⟨i, j, hijLt, g, fun J => ?_⟩
   obtain ⟨φ, hPhi, h⟩ := hg J
   refine ⟨φ, hPhi, fun O b pd => ?_⟩
-  have hLie := lie k K fg σ _ _ x y x1 tb hh O b pd
-  have := h O hLie
-  rwa [gauss_norm_pow hGauss, gauss_norm_pow hGauss, gauss_norm_linear_form, gauss_norm_linear_form, ← hh O hLie.1] at this
+  have hGaussPlace := lie k K fg σ _ _ x y x1 tb hh O b pd
+  have := h O hGaussPlace
+  rwa [gauss_norm_pow hGauss, gauss_norm_pow hGauss, gauss_norm_linear_form, gauss_norm_linear_form, ← hh O hGaussPlace.1] at this
 end UniformPoints2.EffectiveSectionComparisons.W

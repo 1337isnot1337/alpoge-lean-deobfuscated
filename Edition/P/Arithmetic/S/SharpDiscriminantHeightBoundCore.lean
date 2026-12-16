@@ -103,7 +103,7 @@ theorem exceptional_or_sharp_height_bound {G G' : ℕ → ℕ}
     have hi := aeval_mem_and_val_eq5 z P.x hxA (p i)
     have hj := aeval_mem_and_val_eq5 z P.x hxA (p j)
     rw [hzEval] at hi hj
-    rw [← hi.2, ← hj.2, ← mem_and_val_mul z hi.1 (hmem j), ← mem_and_val_mul z hj.1 (hmem i), hK]
+    rw [← hi.2, ← hj.2, ← val_mul_of_mem z hi.1 (hmem j), ← val_mul_of_mem z hj.1 (hmem i), hK]
   have hSumEq : ∑ l : Fin m, placeLogSum (fun a => z.val (P.logJacobian2 (u a)))
       (fun a i => z.val (u a i)) (poleSupportedFunction l) (hLoc l) ≤
         m * ((1 / ((G g + d : ℕ) + 1) : ℝ) * logHeight y + Real.log |(discr F : ℝ)| +

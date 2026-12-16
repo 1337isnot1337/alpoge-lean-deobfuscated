@@ -93,7 +93,7 @@ theorem cell_bound_le_A_two {R n : ℕ} (hn : n ≤ R) : n ^ 2 * (R * (A 1 R * (
     omega
   exact a1.trans (a2.trans ((Nat.pow_le_pow_right two_pos a3).trans (PureShimuraBounds2.N.hundred_le_lam x)))
 
-theorem cellBound_of_ground {G : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound G) : boundedSublattice G := fun D R b hs l U y N v ⟨P, hP, hr⟩ o d i j => by
+theorem cellBound_of_ground {G : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound G) : ProjectionEntryBoundsAtPeriodPoints G := fun D R b hs l U y N v ⟨P, hP, hr⟩ o d i j => by
   have c := cell_entry_bound hs.1 hs.2.1.1 hP hr o d i j
   have k : D.n ^ 2 * (R * (A 1 R * (D.n + 1)) * R) ≤ b :=
     (cell_bound_le_A_two hs.2.1.1).trans ((K.aLeM g (n := 1) (by omega) R).trans l)
@@ -103,6 +103,6 @@ theorem cellBound_of_ground {G : ℕ → ℕ} (g : MonotoneWithAckermannLowerBou
     nlinarith [sq_nonneg (N : ℝ)]
   exact_mod_cast c.trans k'
 
-theorem cellBound_scale {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : boundedSublattice (hxPolar F) := cellBound_of_ground (PureShimuraBounds2.N.ground_iterate99 g)
+theorem cellBound_scale {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : ProjectionEntryBoundsAtPeriodPoints (hxPolar F) := cellBound_of_ground (PureShimuraBounds2.N.ground_iterate99 g)
 
 end PureShimuraBounds2.ValuationMatrixBounds

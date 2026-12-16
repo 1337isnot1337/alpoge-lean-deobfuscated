@@ -284,7 +284,7 @@ theorem aux_generator_assembly_lemma (_o : Hypotheses) : PureShimura2.LinearGrou
 theorem frame_lie_n_bound (o : Hypotheses) : PureShimura2.F.MinimalLieDomainProperties :=
   PureShimura2.L.minimalLieDomain_of_inputs (lie_structure_input o) (lie_complement_input o) (frame_from_lie_and_n o) (frame_n_consequence o)
 theorem factorization_data_holds (o : Hypotheses) : PureShimura2.F.hTwoLeC :=
-  PureShimura2.TranscendenceData.algebraic_integer_galois_of_inputs2 (canonical_heights_holds o) (frame_from_lie_and_n o) (frame_lie_n_bound o) (frame_constant_input o)
+  PureShimura2.TranscendenceData.level_three_stabilizer_fixes_lie_center_of_inputs (canonical_heights_holds o) (frame_from_lie_and_n o) (frame_lie_n_bound o) (frame_constant_input o)
 theorem aux_generator_setup (_o : Hypotheses) : PureShimura2.LinearGroup.FrobeniusNorm :=
   PureShimura2.LinearGroup.inverse_matching_holds
 theorem aux_generator_field (_o : Hypotheses) : PureShimura2.LinearGroup.K :=
@@ -575,7 +575,7 @@ theorem branch_assembly_input (o : Hypotheses) : PureShimura2.scaleFactor5.Chart
   (PureShimura2.scaleFactor5.charts_and_compatibility_of_hypotheses (base_frame_input o) (base_frame_consequence o) (degree_filtration_input o) (primary_structure_derived o) (prelim_scaling_input o) (prelim_reduction_hypothesis o) (prelim_reduction_input o) (lie_structure_input o) (lie_complement_input o) (n_side_input o) (n_side_base o) (n_side_composite o) (canonical_heights_holds o) (frame_from_lie_and_n o) (frame_lie_n_bound o) (lie_pair_consequence o) (factorization_data_holds o) (prime_filtration_refinement o) (degree_structure_data o) (degree_height_comparison o) (degree_expansion_bound o) (finitely_generated_base_input o) (number_field_expansion_subring o) (number_field_lie_input o) (step_index_canonical o) (local_expansion_estimate o) (local_valuation_bound o) (preliminary_consequence2 o) (finitely_generated_base o) (prime_filtration_family o) (curve_valuation_ratio o)).2
 theorem canonical_form (o : Hypotheses) : PureShimura2.scaleFactor5.GenusTransferExists :=
   PureShimura2.scaleFactor5.ChartAssembly.canon2 (lie_number_field_branch o) (branch_assembly_input o)
-theorem rank_structure (o : Hypotheses) : ZilberPinkReduction.AdaptedProfileScheme :=
+theorem rank_structure (o : Hypotheses) : ZilberPinkReduction.ThetaFamiliesExistForAllData :=
   ZilberPinkReduction.rankStructure (canonical_form o)
 theorem sl2_height_input (_o : Hypotheses) : PureShimura2.H.FinalTheoremReduction :=
   PureShimura2.FinitenessEstimates.encodedChartWitness.ht
@@ -765,7 +765,7 @@ theorem joint_index_input (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.Al
   Siegel2.uniformHeightOrSubspace.I.exists_growth_exponent
 theorem ultralimit_filtration (o : Hypotheses) : PureShimura2.H.TaggedLimitProperty :=
   PureShimura2.H.E.ultralimitFiltration (local_product_expansion o) (zero_add_shift_mixed o) (joint_index_input o)
-theorem joint_expansion_height (o : Hypotheses) : PureShimura2.H.LocalStructure3 :=
+theorem joint_expansion_height (o : Hypotheses) : PureShimura2.H.TranslationBoundsAndSubmoduleCriterion :=
   PureShimura2.H.E.main_step (local_product_expansion o) (joint_index_input o)
 theorem rescale_unit (_o : Hypotheses) : Siegel2.uniformHeightOrSubspace.EmbeddingValuationEquidistribution :=
   Siegel2.uniformHeightOrSubspace.pairedRowProduct.rescaleUnit

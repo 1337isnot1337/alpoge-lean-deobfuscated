@@ -267,14 +267,14 @@ theorem root_deriv_lower_bound : ApproxImpliesDerivBound := by
     Polynomial.map_ne_zero (sliceEdge_ne_zero f lam μ hTop.2)
   obtain ⟨G, hG, hNotDvd⟩ := Polynomial.exists_eq_pow_rootMultiplicity_mul_and_not_dvd _ hE a
   have hGEvalNe : G.eval a ≠ 0 := fun h => hNotDvd (Polynomial.dvd_iff_isRoot.mpr h)
-  obtain ⟨hGEq, hGSpec2, hGBound9⟩ := root_mult_iter_pderiv_zero f lam μ a k G hG hGEvalNe k le_rfl
+  obtain ⟨hGEq, hGSpec2, hG0EvalNe⟩ := root_mult_iter_pderiv_zero f lam μ a k G hG hGEvalNe k le_rfl
   obtain ⟨hGForm, hGOne, hGSpec⟩ := root_mult_iter_pderiv_one f lam μ a hLamPos19 ha k G hG hGEvalNe k le_rfl
   rw [Nat.sub_self, pow_zero, one_mul] at hGSpec2 hGOne
-  obtain ⟨baseConst, c0, e0, hKappaPos, hKappaUpper, hc0, he0, h0⟩ :=
-    exists_value_lower_bound_near_curve hLeadingApprox _ lam _ a ha (wt_iter_pderiv_zero_le f lam μ hTop.1 k) (by rw [hGSpec2]; exact hGBound9)
-  obtain ⟨modelConst, c1, e1, hModelPos, -, -, he1, h1⟩ :=
+  obtain ⟨kappaU, c0, e0, hKappaPos, hKappaUpper, hc0, he0, h0⟩ :=
+    exists_value_lower_bound_near_curve hLeadingApprox _ lam _ a ha (wt_iter_pderiv_zero_le f lam μ hTop.1 k) (by rw [hGSpec2]; exact hG0EvalNe)
+  obtain ⟨kappaV, c1, e1, hKappaVPos, -, -, he1, h1⟩ :=
     exists_value_lower_bound_near_curve hLeadingApprox _ lam _ a ha (wt_iter_pderiv_one_le f lam μ hTop.1 k) (by rw [hGOne]; exact hGSpec)
-  refine ⟨min baseConst modelConst, max c0 c1, min e0 e1, lt_min hKappaPos hModelPos, lt_of_le_of_lt (min_le_left _ _) hKappaUpper,
+  refine ⟨min kappaU kappaV, max c0 c1, min e0 e1, lt_min hKappaPos hKappaVPos, lt_of_le_of_lt (min_le_left _ _) hKappaUpper,
     le_max_of_le_left hc0, lt_min he0 he1, fun u v huv hWitness => ⟨?_, ?_⟩⟩
   · have hvPos4 : 0 < v := by linarith [le_max_left c0 c1]
     have hs := Real.rpow_pos_of_pos hvPos4 (lam : ℝ)

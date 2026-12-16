@@ -62,9 +62,9 @@ theorem SaturatedFamily.localPairing_eq_of_first_row_smul {g' : Matrix (Fin 2) (
     𝔟.localPairing g' z = 𝔟.localPairing g z := by
   simpa using 𝔟.localPairing_eq_add_of_jetEnergy hg hg' (m := 0) fun q => by rw [𝔟.jetEnergy_eq_of_first_row_proportional hg hg' h, zero_mul, add_zero]
 theorem SaturatedFamily.extension_of_step_window {z : M.F} {a : ℝ} (h₀ : z.step a = ⊤) (h₁ : ∀ b > a + 1, z.step b = ⊥) :
-    𝔟.localPairing g z = pairing2 (Filtration2.indicator2 (𝔟.eval2 (kernelVector g))) z := by
-  have rk : FiniteRankModel.relativeDimension (𝔟.eval2 (kernelVector g)) = 𝔟.growthRate := 𝔟.dim_eval_eq_growthRate fun h => hg (by
-    rw [kernelVector, Prod.mk_eq_zero, neg_eq_zero] at h
+    𝔟.localPairing g z = pairing2 (Filtration2.indicator2 (𝔟.eval2 (firstRowKernelVector g))) z := by
+  have rk : FiniteRankModel.relativeDimension (𝔟.eval2 (firstRowKernelVector g)) = 𝔟.growthRate := 𝔟.dim_eval_eq_growthRate fun h => hg (by
+    rw [firstRowKernelVector, Prod.mk_eq_zero, neg_eq_zero] at h
     rw [Matrix.det_fin_two, h.1, h.2, zero_mul, zero_mul, sub_zero])
   have hResult := 𝔟.localPairing_eq_genericFiber_gram hg (z := z.translate2 (-a))
     (fun b hb => top_le_iff.1 (h₀ ▸ z.anti (by linarith))) fun b hb => h₁ _ (by linarith)

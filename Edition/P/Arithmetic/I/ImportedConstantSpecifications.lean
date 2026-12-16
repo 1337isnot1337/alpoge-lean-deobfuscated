@@ -94,7 +94,7 @@ theorem thue_mahler_int_family_spec :
   ReciprocalBoundConsequences.companion_sequence_bound_valid ImportedConstants.abc_variant_holds
 
 theorem perfect_power_family_spec :
-    ReciprocalBoundConsequences.perfectPowerFamily (ReciprocalBoundConsequences.heightBound2 ImportedConstants.abcVariantConstant) :=
-  ReciprocalBoundConsequences.height_bound_valid ImportedConstants.abc_variant_holds
+    ReciprocalBoundConsequences.perfectPowerFamily (ReciprocalBoundConsequences.powerExponentBound ImportedConstants.abcVariantConstant) :=
+  ReciprocalBoundConsequences.power_exponent_bound_valid ImportedConstants.abc_variant_holds
 
 end ArithmeticCore.Effective.ImportedConstantSpecs

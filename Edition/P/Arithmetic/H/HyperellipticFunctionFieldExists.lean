@@ -82,7 +82,7 @@ theorem finrank_ratfunc_eq_two : Module.finrank (RatFunc k) (AdjoinRoot (doubleC
   have h0 : doubleCoverPoly f ≠ 0 := (Fact.out : Irreducible (doubleCoverPoly f)).ne_zero
   rw [(AdjoinRoot.powerBasis h0).finrank, AdjoinRoot.powerBasis_dim, doubleCoverPoly, natDegree_X_pow_sub_C]
 
-theorem finrank_over_scale_eq_two :
+theorem finrank_over_baseCoordinate_eq_two :
     Module.finrank k⟮baseCoordinate2 f⟯ (AdjoinRoot (doubleCoverPoly f)) = 2 := by
   let φ : RatFunc k →+* k⟮baseCoordinate2 f⟯ :=
     (algebraMap (RatFunc k) (AdjoinRoot (doubleCoverPoly f))).codRestrict k⟮baseCoordinate2 f⟯
@@ -100,7 +100,7 @@ theorem finrank_over_scale_eq_two :
     (RingEquiv.refl (AdjoinRoot (doubleCoverPoly f))) (by ext r; rfl)]
   exact finrank_ratfunc_eq_two f
 
-theorem adjoin_scale_root_eq_top : k⟮baseCoordinate2 f, AdjoinRoot.root (doubleCoverPoly f)⟯ = ⊤ := by
+theorem adjoin_baseCoordinate_root_eq_top : k⟮baseCoordinate2 f, AdjoinRoot.root (doubleCoverPoly f)⟯ = ⊤ := by
   rw [eq_top_iff]
   intro x _
   have ht : baseCoordinate2 f ∈ k⟮baseCoordinate2 f, AdjoinRoot.root (doubleCoverPoly f)⟯ := subset_adjoin k _ (by simp)
@@ -134,11 +134,11 @@ theorem hyperelliptic_function_field_exists : CurveFunctionFieldLift := by
     (transcendental_algebraMap_iff
       (algebraMap (RatFunc k) (AdjoinRoot (hyperelliptic_function_field_exists.doubleCoverPoly f))).injective).2
       RatFunc.transcendental_X
-  have hfin := hyperelliptic_function_field_exists.finrank_over_scale_eq_two f
+  have hfin := hyperelliptic_function_field_exists.finrank_over_baseCoordinate_eq_two f
   refine ⟨AdjoinRoot (hyperelliptic_function_field_exists.doubleCoverPoly f), inferInstance, inferInstance, hyperelliptic_function_field_exists.baseCoordinate2 f,
     AdjoinRoot.root _, ⟨⟨hyperelliptic_function_field_exists.baseCoordinate2 f, hTransc,
       Module.finite_of_finrank_pos (by rw [hfin]; norm_num)⟩, ?_⟩,
-    hTransc, hyperelliptic_function_field_exists.adjoin_scale_root_eq_top f, hyperelliptic_function_field_exists.root_sq_eq f, hfin⟩
+    hTransc, hyperelliptic_function_field_exists.adjoin_baseCoordinate_root_eq_top f, hyperelliptic_function_field_exists.root_sq_eq f, hfin⟩
   intro x hx
   obtain ⟨c, hc⟩ := minpoly.mem_range_of_degree_eq_one k x
     (IsAlgClosed.degree_eq_one_of_irreducible k (minpoly.irreducible hx.isIntegral))

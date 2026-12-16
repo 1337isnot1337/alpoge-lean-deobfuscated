@@ -28,8 +28,8 @@ structure EquivariantFiltrationPair (a : GroupAction2 (finitaryGL p) M) where
   H : CoordDual p → M.F
   F_equivariant : ∀ (g : finitaryGL p) d, d ≠ 0 → a.toFiltration3 g (F d) = F (g.1 d)
   G_equivariant : ∀ (g : finitaryGL p) φ, IsAdmissibleForm p φ → a.toFiltration3 g (H φ) = H (φ ∘ₗ g.1.symm.toLinearMap)
-  F_smul_weight : ∀ (c : ZMod p) d, c ≠ 0 → F (c • d) = F d
-  H_smul_weight : ∀ (c : ZMod p) φ, c ≠ 0 → H (c • φ) = H φ
+  F_smul_invariant : ∀ (c : ZMod p) d, c ≠ 0 → F (c • d) = F d
+  H_smul_invariant : ∀ (c : ZMod p) φ, c ≠ 0 → H (c • φ) = H φ
   mean : (F (e p 0)).firstMoment = 0
   isOpposite_base : Filtration2.IsOpposite (F (e p 0)) (H (coordForm2 p 0))
   inner_zero_left3 : pairing2 (F (e p 0)) (F (e p 1)) = 0
@@ -40,7 +40,7 @@ structure EquivariantFiltrationPair (a : GroupAction2 (finitaryGL p) M) where
 structure VectorFiltrationSystem (a : GroupAction2 (finitaryGL p) M) where
   F : CoordSpace p → M.F
   F_equivariant : ∀ (g : finitaryGL p) d, d ≠ 0 → a.toFiltration3 g (F d) = F (g.1 d)
-  F_smul_weight : ∀ (c : ZMod p) d, c ≠ 0 → F (c • d) = F d
+  F_smul_invariant : ∀ (c : ZMod p) d, c ≠ 0 → F (c • d) = F d
   mean : (F (e p 0)).firstMoment = 0
   inner_zero_left3 : pairing2 (F (e p 0)) (F (e p 1)) = 0
   F_add_box_eq : F (e p 0 + e p 1) ⊞₂ F (e p 1) = F (e p 0) ⊞₂ F (e p 1)
@@ -76,8 +76,8 @@ private theorem exists_action_realizing_frame (a : GroupAction2 (finitaryGL p) M
       by simp [h.eq₁], by simp [h.eq₂]⟩
   obtain ⟨g, e₀, e₁, s₀, s₁⟩ := normed.exists_finitaryGL_of_normalized (by simp [h.hPhiUNeZero]) (by simp [h.hPsiVNeZero])
   exact ⟨g, fun X => by rw [action_f, e₀], fun X => by rw [action_f, e₁],
-    fun X => by rw [action_h, s₀, X.H_smul_weight _ _ (inv_ne_zero h.hPhiUNeZero)],
-    fun X => by rw [action_h, s₁, X.H_smul_weight _ _ (inv_ne_zero h.hPsiVNeZero)]⟩
+    fun X => by rw [action_h, s₀, X.H_smul_invariant _ _ (inv_ne_zero h.hPhiUNeZero)],
+    fun X => by rw [action_h, s₁, X.H_smul_invariant _ _ (inv_ne_zero h.hPsiVNeZero)]⟩
 private theorem gram_action (g : finitaryGL p) (x y : M.F) : pairing2 (a.toFiltration3 g x) (a.toFiltration3 g y) = pairing2 x y := gram_mapFiltration _ _ x y
 private theorem cancelsOnSteps_action2 (g : finitaryGL p) {x y z : M.F} (h : Filtration2.CancelsOnSteps x y z) :
     Filtration2.CancelsOnSteps (a.toFiltration3 g x) (a.toFiltration3 g y) (a.toFiltration3 g z) := (mapFiltration_cancelsOnSteps_iff _ _).2 h
@@ -151,7 +151,7 @@ theorem Compatible3.cancelsOnSteps_F (h : Compatible3 X Y) {d φ v} (hφ : IsAdm
   · obtain ⟨_, fr⟩ := exists_frame_second_form hφ hd hWitness hf
     exact (h.cancelsOnSteps_frame fr).2.2.1
   · obtain ⟨_, _, fr⟩ := exists_frame_of_eval_ne_zero hφ hd
-    rw [X.F_smul_weight c d (left_ne_zero_of_smul hWitness)]
+    rw [X.F_smul_invariant c d (left_ne_zero_of_smul hWitness)]
     exact (h.cancelsOnSteps_frame fr).1
 theorem Compatible3.cancelsOnSteps_H (h : Compatible3 X Y) {d φ ψ} (hφ : IsAdmissibleForm p φ) (hd : φ d ≠ 0) (hψ : IsAdmissibleForm p ψ)
     (hf : ψ d = 0 ∨ ∃ c : ZMod p, ψ = c • φ) : Filtration2.CancelsOnSteps (Y.F d) (Y.H φ) (X.H ψ) := by
@@ -159,7 +159,7 @@ theorem Compatible3.cancelsOnSteps_H (h : Compatible3 X Y) {d φ ψ} (hφ : IsAd
   · obtain ⟨_, fr⟩ := exists_frame_second_vector hφ hd hψ hf
     exact (h.cancelsOnSteps_frame fr).2.2.2
   · obtain ⟨_, _, fr⟩ := exists_frame_of_eval_ne_zero hφ hd
-    rw [X.H_smul_weight c φ (left_ne_zero_of_smul hψ.1)]
+    rw [X.H_smul_invariant c φ (left_ne_zero_of_smul hψ.1)]
     exact (h.cancelsOnSteps_frame fr).2.1
 theorem partialBoxSum_norm_sq (X : EquivariantFiltrationPair a) (ι : ℕ ↪ ℕ) (n) :
     norm2 (partialBoxSum (fun i => X.f (ι i)) n) ^ 2 = norm2 (X.f 0) ^ 2 * n ∧
@@ -230,7 +230,7 @@ theorem box_F_eq_of_span_eq (X : EquivariantFiltrationPair a) {u v u' v'} (h : L
     (hs : Submodule.span (ZMod p) {u, v} = Submodule.span (ZMod p) {u', v'}) :
     X.F u ⊞₂ X.F v = X.F u' ⊞₂ X.F v' := by
   refine pair_eq_of_span_eq (P := ⊤) (B := fun u v => X.F u ⊞₂ X.F v) (fun _ _ => box_comm _ _)
-    (fun c u v hc => by rw [X.F_smul_weight c u hc]) (fun u _ v _ huv => ?_) trivial trivial h hs
+    (fun c u v hc => by rw [X.F_smul_invariant c u hc]) (fun u _ v _ huv => ?_) trivial trivial h hs
   obtain ⟨φ, ψ, fr, h₁, h₂⟩ := exists_normalized_frame_forms huv
   obtain ⟨g, rfl, rfl, -⟩ := fr.exists_finitaryGL_of_normalized h₁ h₂
   have ne : e p 0 + e p 1 ≠ 0 := fun e => by simpa using congrArg (coordForm2 p 0) e
@@ -240,7 +240,7 @@ theorem box_H_eq_of_span_eq (X : EquivariantFiltrationPair a) {u v u' v'} (hu : 
     (hs : Submodule.span (ZMod p) {u, v} = Submodule.span (ZMod p) {u', v'}) :
     X.H u ⊞₂ X.H v = X.H u' ⊞₂ X.H v' := by
   refine pair_eq_of_span_eq (P := finitelySupportedDual p) (B := fun u v => X.H u ⊞₂ X.H v) (fun _ _ => box_comm _ _)
-    (fun c u v hc => by rw [X.H_smul_weight c u hc]) (fun φ hφ ψ hψ huv => ?_) hu.2 hWitness.2 h hs
+    (fun c u v hc => by rw [X.H_smul_invariant c u hc]) (fun φ hφ ψ hψ huv => ?_) hu.2 hWitness.2 h hs
   obtain ⟨u, v, fr, h₁, h₂⟩ := exists_normalized_frame_vectors ⟨huv.ne_zero 0, hφ⟩ ⟨huv.ne_zero 1, hψ⟩ huv
   obtain ⟨g, -, -, rfl, rfl⟩ := fr.exists_finitaryGL_of_normalized h₁ h₂
   have fin : IsAdmissibleForm p (coordForm2 p 0 + coordForm2 p 1) := ⟨fun e => by simpa using LinearMap.congr_fun e (PrimeCoordinates.e p 0),
@@ -353,7 +353,7 @@ private theorem swap_action_midpoints (X : EquivariantFiltrationPair a) {m : ℕ
   have zero : X.projectiveHalfBoxSum (0 : ZMod p) = (1 / 2 : ℝ≥0) • (X.h 1 ⊞₂ X.f 0) := by
     change _ • (X.F (e p 0 + (0 : ZMod p) • e p 1) ⊞₂ X.H ((0 : ZMod p) • coordForm2 p 0 - coordForm2 p 1)) = _
     rw [box_comm, zero_smul, zero_smul, add_zero, zero_sub, ← neg_one_smul (ZMod p),
-      X.H_smul_weight _ _ (neg_ne_zero.2 one_ne_zero)]
+      X.H_smul_invariant _ _ (neg_ne_zero.2 one_ne_zero)]
   have infty : X.projectiveHalfBoxSum OnePoint.infty = (1 / 2 : ℝ≥0) • (X.f 1 ⊞₂ X.h 0) := rfl
   simp only [zero, infty, toFiltration_smul3, toFiltration_box2, action_f, action_h, swapCoords, ofFinitaryPerm_e, dualAction_ofFinitaryPerm_coordForm, Equiv.swap_apply_left,
     Equiv.swap_apply_of_ne_of_ne zero_ne_one hm.symm, and_self]

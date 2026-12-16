@@ -40,7 +40,7 @@ theorem sub_ev_mem_and_lt_one (hf : Transcendental K f) (hr : f ∈ b.ring) {P :
 theorem div_mem_local_ring_of_simple_zero (hb : b.1 ∈ residualTranscendenceLocus W f) (n : b ∉ ν.N) {P : Place2 K L} (e : compare_of_coordinate_dependence W f (compositeValuationSubring W P) = b.compare_of_coordinate_dependence f) {u : L}
     (hu : u ∈ b.compare_of_coordinate_dependence f) (o : b.2.ord2 (b.1.reduce2 u) = 1) (l : P.1 u < 1) (hx : x ∈ b.compare_of_coordinate_dependence f) (l' : P.1 x < 1) :
     x / u ∈ b.compare_of_coordinate_dependence f := by
-  obtain ⟨hSubGtOne, hSubEqOne⟩ := ((H.h.surjective_to_field K L W H.rat f m Q ν).2 b hb n P e).2 u hu o l
+  obtain ⟨hSubGtOne, hSubEqOne⟩ := ((H.h.residueGluingAndLifting K L W H.rat f m Q ν).2 b hb n P e).2 u hu o l
   refine H.h.locality K L W H.rat f ν.tr b.ring (branch_ring_above b) (branch_ring_not_symmetric b f) _ (fun b' h1 h2 => ?_) fun P' h => ?_
   · obtain rfl := only ν hb n h1 h2
     rw [← valuation_le_one_iff_mem, map_div₀, b'.1.reduce_ne_zero_iff.1 (order_one_properties o).1, div_one, valuation_le_one_iff_mem]

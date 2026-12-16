@@ -201,14 +201,14 @@ lemma octic_vanishes_on_curve_image (hRightInvertible : PlaneOcticParametrizatio
   rw [e, ← map_plane_octic_form3] at h
   exact (map_eq_zero_iff φ φ.injective).1 h
 
-lemma factor_vanishes_on_curve_image (hRightInvertible : PlaneOcticParametrization) (hPeriodRepresentation : CurveFunctionFieldLift) [CharZero K] [IsAlgClosed K]
+lemma factor_vanishes_on_curve_image (hRightInvertible : PlaneOcticParametrization) (hCurveFunctionFieldLift : CurveFunctionFieldLift) [CharZero K] [IsAlgClosed K]
     {f g : MvPolynomial (Fin 3) K} (hfg : planeOcticPoly K = f * g) :
     (∀ P ∈ affineEllipticPoints K, MvPolynomial.eval (curveParamPoint P.1 P.2) f = 0) ∨
       (∀ P ∈ affineEllipticPoints K, MvPolynomial.eval (curveParamPoint P.1 P.2) g = 0) := by
   have hDegreeBound34 : 0 < (X ^ 3 + X + 2 : K[X]).natDegree := by
     have : (X ^ 3 + X + 2 : K[X]).natDegree = 3 := by compute_degree!
     omega
-  obtain ⟨L, _, _, t, y, -, hd⟩ := hPeriodRepresentation K (X ^ 3 + X + 2) squarefree_cubic_curve_rhs hDegreeBound34
+  obtain ⟨L, _, _, t, y, -, hd⟩ := hCurveFunctionFieldLift K (X ^ 3 + X + 2) squarefree_cubic_curve_rhs hDegreeBound34
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap K L).injective
   have hy : y ^ 2 = t ^ 3 + t + 2 := by
     rw [hd.2.2.1]
@@ -383,7 +383,7 @@ lemma planeOcticPoly_irreducible (hRightInvertible : PlaneOcticParametrization) 
     · have := eight_le_totalDegree_of_vanishing hRightInvertible (hfg.trans (mul_comm f g)) h
       exact Or.inl (hUnitDeg0 f hfNeZero2 (by omega))
 
-lemma coordinate_slices_injective [CharZero K] : Function.Injective fun j : Fin 3 =>
+lemma permuted_octic_loci_injective [CharZero K] : Function.Injective fun j : Fin 3 =>
     {u : Fin 4 → K | ∑ i, u i = 0 ∧ planeOcticForm (u ∘ swapOneSucc j) = 0} := by
   intro j j' h
   have hmem : (![1, 1, -2, 0] ∘ swapOneSucc j : Fin 4 → K) ∈
@@ -402,6 +402,6 @@ end plane_octic_irreducible
 
 theorem plane_octic_irreducible : OcticGeometryFromParametrization := by
   intro hRightInvertible hPeriodRepresentation K _ _ _
-  exact ⟨plane_octic_irreducible.planeOcticPoly_irreducible hRightInvertible hPeriodRepresentation, plane_octic_irreducible.coordinate_slices_injective⟩
+  exact ⟨plane_octic_irreducible.planeOcticPoly_irreducible hRightInvertible hPeriodRepresentation, plane_octic_irreducible.permuted_octic_loci_injective⟩
 
 end ArithmeticCore.PlaneOctic2

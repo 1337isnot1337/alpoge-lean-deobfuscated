@@ -104,9 +104,9 @@ private theorem elevenCurve_point_singular_reduction [Fact (Nat.Prime 11)] :
     norm_num
 
 private theorem elevenCurve_local_index_eq_five [Fact (Nat.Prime 11)] (hclosed : NonsingularPointsSubgroup)
-    (hReductionData6 : MultiplicativeTamagawaBound) : importedLocalIndex (elevenCurve.baseChange ℤ_[11]) = 5 := by
+    (hMultTamagawa : MultiplicativeTamagawaBound) : importedLocalIndex (elevenCurve.baseChange ℤ_[11]) = 5 := by
   classical
-  obtain ⟨h₁, h₅⟩ := hReductionData6 11 _ 5 elevenCurve_type_I_five_at_eleven
+  obtain ⟨h₁, h₅⟩ := hMultTamagawa 11 _ 5 elevenCurve_type_I_five_at_eleven
   set W := elevenCurve.baseChange ℤ_[11]
   set H := AddSubgroup.closure (importedNonsingularPoints W)
   have hΔ : W.Δ ≠ 0 := by simp [W, elevenCurve_padic_disc]
@@ -137,8 +137,8 @@ theorem elevenCurve_local_indices : ExampleProductOfLocalCriteria := by
   unfold ExampleTamagawaProductFive importedTamagawaProduct
   rw [finprod_eq_single _ ⟨11, by norm_num⟩]
   · exact elevenCurve_local_index_eq_five hclosed hReductionData6
-  · rintro ⟨q, hq⟩ hqDvd
+  · rintro ⟨q, hq⟩ hqNeEleven
     have : Fact q.Prime := ⟨hq⟩
-    exact hTamagawaOne q fun h => hqDvd (Subtype.ext h)
+    exact hTamagawaOne q fun h => hqNeEleven (Subtype.ext h)
 
 end ArithmeticResults

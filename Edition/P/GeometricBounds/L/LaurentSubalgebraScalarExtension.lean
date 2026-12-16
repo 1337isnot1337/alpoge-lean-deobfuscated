@@ -85,7 +85,7 @@ private def IsLaurentScalarExtension.extendBasis (hj : IsLaurentScalarExtension 
     rw [← hj.2]
     exact Submodule.span_le.2 (by rintro _ ⟨a, rfl⟩; exact hj.map_mem_span_basis b a))
 
-private theorem IsLaurentScalarExtension.basis_eq_root_pow (hj : IsLaurentScalarExtension j) {ι : Type} (b : Module.Basis ι F A) (i : ι) :
+private theorem IsLaurentScalarExtension.extendBasis_apply (hj : IsLaurentScalarExtension j) {ι : Type} (b : Module.Basis ι F A) (i : ι) :
     hj.extendBasis b i = j (b i) := by
   simp [IsLaurentScalarExtension.extendBasis]
 
@@ -101,7 +101,7 @@ private theorem IsLaurentScalarExtension.exists_alg_hom_extension2 (hj : IsLaure
     induction ha using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨i, rfl⟩ := hx
-      rw [← hj.basis_eq_root_pow b i, B.constr_basis]
+      rw [← hj.extendBasis_apply b i, B.constr_basis]
     | zero => rw [map_zero, map_zero, map_zero]
     | add x y _ _ hx hy => rw [map_add, map_add, hx, hy, map_add]
     | smul c x _ hx =>
@@ -113,7 +113,7 @@ private theorem IsLaurentScalarExtension.exists_alg_hom_extension2 (hj : IsLaure
     have := B.ext (f₁ := (LinearMap.mul L A').compr₂ ψ) (f₂ := (LinearMap.mul L T).compl₁₂ ψ ψ)
       (fun i => B.ext fun k => by
         simp only [LinearMap.compr₂_apply, LinearMap.mul_apply', LinearMap.compl₁₂_apply]
-        rw [hj.basis_eq_root_pow, hj.basis_eq_root_pow, ← map_mul, hψ, hψ, hψ, map_mul])
+        rw [hj.extendBasis_apply, hj.extendBasis_apply, ← map_mul, hψ, hψ, hψ, map_mul])
     exact congrArg (fun f => f x y) this
   exact hB x y
 
@@ -145,7 +145,7 @@ private theorem is_scalar_extension_canonical_map (A : Subalgebra F F⸨X⸩) :
 
 end
 
-theorem independent_differential_extension2 : LaurentSubalgebraBaseChange := by
+theorem laurent_subalgebra_base_change : LaurentSubalgebraBaseChange := by
   intro F L _ _ _ A
   refine ⟨⟨_, scalarExtensionMap A, is_scalar_extension_canonical_map A⟩, fun A' j hj => ?_⟩
   exact ⟨fun ι b hb => hj.linear_independent_comp hb, fun T _ _ φ hφ => hj.exists_alg_hom_extension2 φ hφ⟩

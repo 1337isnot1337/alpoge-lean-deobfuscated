@@ -43,7 +43,7 @@ def primarySequenceBound (A : ℕ → ℕ → ℕ) (n : ℕ) : ℕ := thueIntCon
 def companionSequenceBound (A : ℕ → ℕ → ℕ) (n : ℕ) : ℕ :=
   thueMahlerIntConst (fun n => thueMahlerConst A 1 n 0) n
 
-def heightBound2 (A : ℕ → ℕ → ℕ) (k H : ℕ) : ℕ :=
+def powerExponentBound (A : ℕ → ℕ → ℕ) (k H : ℕ) : ℕ :=
   polynomialPowerExponentBound (quarterBound A) k H
 
 private theorem input_at_reciprocal {A : ℕ → ℕ → ℕ} (hA : heightConductorFamily A) (d n : ℕ) {ε : ℝ}
@@ -109,8 +109,8 @@ theorem primary_sequence_bound_valid (hA : heightConductorFamily A) : thueIntFam
 theorem companion_sequence_bound_valid (hA : heightConductorFamily A) : thueMahlerIntFamily (companionSequenceBound A) :=
   thueMahler_int_family_of_numberField (c := fun n => thueMahlerConst A 1 n 0) (degree_one_bound_at_unit hA)
 
-theorem height_bound_valid (hA : heightConductorFamily A) :
-    perfectPowerFamily (heightBound2 A) :=
+theorem power_exponent_bound_valid (hA : heightConductorFamily A) :
+    perfectPowerFamily (powerExponentBound A) :=
   tenth_bound_of_second_bound (quarter_bound_valid hA)
 
 private theorem computable_fixed_second_arg (hA : Computable₂ A) (n : ℕ) : Computable fun d => A d n :=
@@ -152,7 +152,7 @@ theorem computable_companion_sequence_bound (hA : Computable₂ A) : Computable 
   thueMahlerIntConst_computable (computable_degree_one_sequence hA)
 
 theorem computable_height_bound (hA : Computable₂ A) :
-    Computable₂ (heightBound2 A) :=
+    Computable₂ (powerExponentBound A) :=
   power_exponent_bound_computable (computable_quarter_bound hA)
 
 theorem exists_unit_bound : AbcAtOneImpliesSUnitBound := fun h d => by
@@ -186,9 +186,9 @@ theorem exists_companion_sequence_bound : UniformAbcImpliesThueMahlerBound := fu
   obtain ⟨A, hA⟩ := exists_nat_bounds_of_uniform_abc hU
   exact ⟨_, companion_sequence_bound_valid hA n hn⟩
 
-theorem height_result_of_uniform_input : UniformAbcImpliesExponentBound := fun hU => by
+theorem exponent_bound_of_uniform_input : UniformAbcImpliesExponentBound := fun hU => by
   obtain ⟨A, hA⟩ := exists_nat_bounds_of_uniform_abc hU
-  exact polynomial_bound_of_tenth_bound (height_bound_valid hA)
+  exact polynomial_bound_of_tenth_bound (power_exponent_bound_valid hA)
 
 theorem exists_fiftieth_bound : AbcImpliesGeneralizedFermatBound := fun h d => by
   obtain ⟨a, ha⟩ := exists_nat_bounds_of_uniform_abc_at h

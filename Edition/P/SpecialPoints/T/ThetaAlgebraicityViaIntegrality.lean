@@ -47,7 +47,7 @@ theorem integral_of_bounded_coordinate (H : Z.BoundedQuotientIntegralOver) [Fint
   let π : MvPolynomial (σ ⊕ τ) ℂ →ₐ[ℂ] MvPolynomial σ ℂ := aeval (Sum.elim X ℓ)
   have e : ∀ p, π (rename Sum.inl p) = p := fun p => by
     rw [aeval_rename, Sum.elim_comp_inl, aeval_X_left_apply]
-  obtain ⟨Q, normExponent, q⟩ := exists_monic_mem_prime_of_bounded H (P := P.comap π.toRingHom) (Ideal.comap_isPrime _ _) (h := rename Sum.inl h)
+  obtain ⟨Q, hQMonic, q⟩ := exists_monic_mem_prime_of_bounded H (P := P.comap π.toRingHom) (Ideal.comap_isPrime _ _) (h := rename Sum.inl h)
     (fun z => hn (e h ▸ z)) Sum.inr (Sum.inl j) fun B => (rowSchedule B).imp fun C c y hyCond y2 hySecondCond =>
       c (y ∘ Sum.inl) (fun p m => (aeval_rename _ _ _).symm.trans (hyCond _ (show π _ ∈ P from (e p).symm ▸ m)))
         (eval_rename Sum.inl y h ▸ y2) fun a => by
@@ -55,7 +55,7 @@ theorem integral_of_bounded_coordinate (H : Z.BoundedQuotientIntegralOver) [Fint
             rw [map_sub, e, aeval_X, Sum.elim_inr, sub_self]; exact P.zero_mem)
           rw [map_sub, eval_X, eval_rename, sub_eq_zero] at this
           exact this ▸ hySecondCond a
-  refine ⟨Q, normExponent, ?_⟩
+  refine ⟨Q, hQMonic, ?_⟩
   have t : π.toRingHom.comp (rename Sum.inr : MvPolynomial τ ℂ →ₐ[ℂ] _).toRingHom =
       (aeval ℓ : MvPolynomial τ ℂ →ₐ[ℂ] _).toRingHom := ringHom_ext (fun _ => by simp) fun r => by simp [π]
   rw [Ideal.mem_comap, Polynomial.hom_eval₂, t] at q

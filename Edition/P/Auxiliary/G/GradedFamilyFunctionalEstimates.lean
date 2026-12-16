@@ -20,13 +20,13 @@ variable {B Z W V Z' W' V' A M P : Type} {X X' : V → Type}
 
 namespace GradedTensor
 
-theorem eval_tensorPow_eq_prod [Fintype B] [DecidableEq B] [Fintype Z] (T : GradedTensor B Z W V X) (m ν : ℕ)
+theorem exists_weightedContraction_tensorPow_eq_prod [Fintype B] [DecidableEq B] [Fintype Z] (T : GradedTensor B Z W V X) (m ν : ℕ)
     (u : Fin m → B → (Fin ν → Z) → Fin ν → W) (θ : Fin m → B → (Fin ν → Z) → ℚ)
     (hθ : ∀ s b z, θ s b z = 0 ∨ θ s b z = 1) :
     ∃ u' θ', (∀ b z, θ' b z = 0 ∨ θ' b z = 1) ∧ ∀ x : ∀ v, Fin (m * ν) → X v,
       (T.tensorPow (m * ν)).weightedContraction u' θ' x =
         ∏ s, (T.tensorPow ν).weightedContraction (u s) (θ s) fun v i => x v (finProdFinEquiv (s, i)) :=
-  GradedValuationTheory.eval_tensorPow_eq_prod T m ν u θ hθ
+  GradedValuationTheory.exists_weightedContraction_tensorPow_eq_prod T m ν u θ hθ
 
 end GradedTensor
 

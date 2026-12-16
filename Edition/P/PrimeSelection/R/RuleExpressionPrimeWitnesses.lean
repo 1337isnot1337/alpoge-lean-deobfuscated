@@ -181,7 +181,7 @@ theorem pieceDiscrepancy_le_piece_rel (hH : LiftedConstraints.satisfiesStageHypo
   have hAuxEstimate := L.rel_bound r hr f hf S thetaEval
   have hPieceDiscrepancyLe : L.pieceDiscrepancy r f thetaEval O ≤ 7 * w * ε :=
     (toAlmostSuperadditive L).cost_tagged_atom_le (standing_assumptions_of_compatible hH) hε hw r hr f hf
-  have hIoLe : L.io P O ≤ 3 * w * ε := (toAlmostSuperadditive L).pair_error_le_three_mul_width hε none _ _ hUpFactorBounds hUpShiftedAtomBounds hAtomCount2
+  have hIoLe : L.io P O ≤ 3 * w * ε := (toAlmostSuperadditive L).pair_error_le_three_mul_width_mul_eps hε none _ _ hUpFactorBounds hUpShiftedAtomBounds hAtomCount2
   change L.pieceDiscrepancy r f S (P ⊓ O) ≤ L.pieceDiscrepancy r f S P + L.pieceDiscrepancy r f S O + L.io P O at hFactorPairEstimate
   change L.io P O ≤ 3 * w * ε at hIoLe
   change L.pieceDiscrepancy r f S K ≤ c * (ValuedLattice.rel S P + ValuedLattice.rel S thetaEval) + 10 * w * ε

@@ -100,10 +100,10 @@ def Tag.move (g : finitaryGL p) : Tag p → Tag p
 structure FiltrationProfile {N : FiniteRankModel.{0} (PrimeFieldClosure p)} (F : CoordSpace p → N.F) (H : CoordDual p → N.F) : Prop where
   embed_base_eq_zero : F 0 = 0
   inv : MatrixDimInvariant (Sum.elim F fun φ => H φ.1) Tag.move
-  F_smul_weight : ∀ (c : ZMod p) d, c ≠ 0 → F (c • d) = F d
-  H_smul_weight : ∀ (c : ZMod p) φ, c ≠ 0 → IsAdmissibleForm p φ → H (c • φ) = H φ
+  F_smul_invariant : ∀ (c : ZMod p) d, c ≠ 0 → F (c • d) = F d
+  H_smul_invariant : ∀ (c : ZMod p) φ, c ≠ 0 → IsAdmissibleForm p φ → H (c • φ) = H φ
   mean : (F (e p 0)).firstMoment = 0
-  of_equiv2 : Filtration2.IsOpposite (F (e p 0)) (H (coordForm2 p 0))
+  isOpposite_base : Filtration2.IsOpposite (F (e p 0)) (H (coordForm2 p 0))
   inner_zero_left3 : pairing2 (F (e p 0)) (F (e p 1)) = 0
   inner_zero_middle : pairing2 (F (e p 0)) (H (coordForm2 p 1)) = 0
   inner_zero_right3 : pairing2 (H (coordForm2 p 0)) (H (coordForm2 p 1)) = 0
@@ -127,13 +127,13 @@ theorem FiltrationProfile.nonempty_profile_realization {N : FiniteRankModel.{0} 
       H := H₀
       F_equivariant := fun g d _ => move g _
       G_equivariant := fun g φ hφ => by rw [hInrEq hφ, hInrEq (admissible_comp_finitary_inv g hφ), move]; rfl
-      F_smul_weight := fun c d hc => inj (by rw [hF, hF, h.F_smul_weight c d hc])
-      H_smul_weight := fun c φ hc => by
+      F_smul_invariant := fun c d hc => inj (by rw [hF, hF, h.F_smul_invariant c d hc])
+      H_smul_invariant := fun c φ hc => by
         by_cases hφ : IsAdmissibleForm p φ
-        · exact inj (by rw [hH hφ, hH ((admissible_smul_iff hc).2 hφ), h.H_smul_weight c φ hc hφ])
+        · exact inj (by rw [hH hφ, hH ((admissible_smul_iff hc).2 hφ), h.H_smul_invariant c φ hc hφ])
         · simp only [H₀, admissible_smul_iff hc, hφ, dite_false]
       mean := by rw [← FiniteRankModel.firstMoment_mapFiltration ι (hι Unit), hF, h.mean]
-      isOpposite_base := by rw [← isOpposite_mapFiltration_iff ι (hι Unit), hF, hH e₀]; exact h.of_equiv2
+      isOpposite_base := by rw [← isOpposite_mapFiltration_iff ι (hι Unit), hF, hH e₀]; exact h.isOpposite_base
       inner_zero_left3 := by rw [← FiniteRankModel.gram_mapFiltration ι (hι Unit), hF, hF, h.inner_zero_left3]
       inner_zero_middle := by rw [← FiniteRankModel.gram_mapFiltration ι (hι Unit), hF, hH e₁, h.inner_zero_middle]
       inner_zero_right3 := by rw [← FiniteRankModel.gram_mapFiltration ι (hι Unit), hH e₀, hH e₁, h.inner_zero_right3]

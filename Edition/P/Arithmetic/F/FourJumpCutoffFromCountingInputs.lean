@@ -11,7 +11,7 @@ open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 Compatibility
 
 theorem four_jump_cutoff_bound : FourJumpCutoffBound := by
   rintro A ⟨hA, -, loc, free⟩ G' hG'
-  have k := ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly.readCoordinate
+  have k := ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly.counting_prerequisites
   have s := ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly.rational_extension_prerequisites
   have t := ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly.rational_place_prerequisites
   have h₃ := hA.jump_iterate_step_bounded 3

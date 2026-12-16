@@ -24,7 +24,7 @@ theorem over_comap_algebra_map {O : ValuationSubring K} (o : Over k O) : Over k 
   rw [ValuationSubring.mem_comap, ← IsScalarTower.algebraMap_apply]
   exact o c
 
-theorem local_approximation_data_construction (hSq : SupportFromAdaptedValuations) (hValuationCancellation : ValuationCancellation) (supported_log_derivative_bounds : LocalApproximationEstimates) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) {n : ℕ} {u w : K} {S T : Set F} {A : Finset F} {β : F} {h : Fin n → F} {A' : Finset K}
+theorem local_approximation_data_construction (supportFromAdaptedValuations : SupportFromAdaptedValuations) (hValuationCancellation : ValuationCancellation) (supported_log_derivative_bounds : LocalApproximationEstimates) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) {n : ℕ} {u w : K} {S T : Set F} {A : Finset F} {β : F} {h : Fin n → F} {A' : Finset K}
     (slotDegree : Transcendental F w) (top : adjoin F {w} = ⊤) (huEq6 : u = w ∨ u = w⁻¹) (hS : ∀ b ∈ S, b ≠ 0 → b ∈ T) (congr3 : hGrowthLe2 k T A β h)
     (hA : ∀ y, y ∈ A' ↔ y = w ∨ y = algebraMap F K β * w ∨ (∃ c ∈ A, algebraMap F K c = y) ∨ ∃ b ∈ S, u / (u - algebraMap F K b) = y) :
     hGrowthLe2 k (algebraMap F K '' T ∪ (fun b => u - algebraMap F K b) '' S) A' (algebraMap F K β * w) (Sum.elim (algebraMap F K ∘ h) fun _ : Fin 1 => w) := by
@@ -77,7 +77,7 @@ theorem local_approximation_data_construction (hSq : SupportFromAdaptedValuation
     rwa [← map_div₀, mul_div_cancel_left₀ _ d0] at this) (subset_adjoin k _ r1)
   have key : ∀ δ : Derivation k K K, (δ w = w ∨ δ w = 0) → (∀ c, ∃ c', δ (algebraMap F K c) = algebraMap F K c' ∧ (IntegralOverPlaces k A c → IntegralOverPlaces k A c') ∧ (c = β ∨ c ∈ T → IntegralOverPlaces k A (c' / c))) →
       IntegralOverPlaces k A' (δ (algebraMap F K β * w) / (algebraMap F K β * w)) ∧ ∀ a, IntegralOverPlaces k A' a → IntegralOverPlaces k A' (δ a) := fun δ p1 p2 => by
-    refine ⟨fun O o m => ?_, fun a ia => hSq k K fg _ _ D' hDPrime A' (is_algebraic_adjoin_mono (range_subset_iff.2 hElimMem) hDPrime.tb.isAlgebraic_field) _ fun O pa => ?_⟩
+    refine ⟨fun O o m => ?_, fun a ia => supportFromAdaptedValuations k K fg _ _ D' hDPrime A' (is_algebraic_adjoin_mono (range_subset_iff.2 hElimMem) hDPrime.tb.isAlgebraic_field) _ fun O pa => ?_⟩
     · obtain ⟨c', e, -, q⟩ := p2 β
       have : δ (algebraMap F K β * w) / (algebraMap F K β * w) = δ w / w + algebraMap F K (c' / β) := by
         rw [δ.leibniz, e, map_div₀, smul_eq_mul, smul_eq_mul]

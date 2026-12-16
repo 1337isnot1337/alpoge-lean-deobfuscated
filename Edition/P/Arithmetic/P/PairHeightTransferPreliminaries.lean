@@ -70,7 +70,7 @@ variable {K F : Type} [Field K] [Field F]
 theorem val_eq_phi_of_mem23 (z : RationalPoint2 K F) {a : K} (h : a ∈ z.A) : z.val a = z.φ ⟨a, h⟩ := by
   simp [RationalPoint2.val, h]
 
-theorem mem_and_val_mul (z : RationalPoint2 K F) {a b : K} (ha : a ∈ z.A) (hb : b ∈ z.A) :
+theorem val_mul_of_mem (z : RationalPoint2 K F) {a b : K} (ha : a ∈ z.A) (hb : b ∈ z.A) :
     z.val (a * b) = z.val a * z.val b := by
   rw [val_eq_phi_of_mem23 z ha, val_eq_phi_of_mem23 z hb, val_eq_phi_of_mem23 z (z.A.mul_mem ha hb), ← map_mul]
   rfl

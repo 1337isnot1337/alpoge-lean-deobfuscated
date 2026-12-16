@@ -151,8 +151,8 @@ theorem jets_step_le_vertical (D : Data2 M k) (hk : 2 ≤ k) {v₀ : Fin k} (h�
     {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (h₁ : g 0 1 = 0) (β : ℝ) (q : ℕ) : (D.supportFiltration.step β).jets g q ≤
       productSub fun j : Fin q => (D.supportFiltration.eval2 (0, 1)).step (β - (j : ℕ) * (k - 2 : ℝ)) := by
   have hc : g 0 0 ≠ 0 := fun h0 => hg (by simp [Matrix.det_fin_two, h0, h₁])
-  have hKernelProp : D.IsAdapted (kernelVector g) :=
-    ⟨by simp [kernelVector, hc], fun v => by simpa [Data2.formValue, kernelVector, h₁, hc] using hoff.2 v⟩
+  have hKernelProp : D.IsAdapted (firstRowKernelVector g) :=
+    ⟨by simp [firstRowKernelVector, hc], fun v => by simpa [Data2.formValue, firstRowKernelVector, h₁, hc] using hoff.2 v⟩
   refine (D.map_shiftSpan_eq_jets hg hKernelProp (D.stepIndex β) q q le_rfl).ge.trans ?_
   rcases eq_or_ne (D.stepIndex β) 0 with h | h
   · rw [h, SubmoduleModel.Sub.map_le_iff_le_comap2]
@@ -169,15 +169,15 @@ theorem jets_step_le_vertical (D : Data2 M k) (hk : 2 ≤ k) {v₀ : Fin k} (h�
       Nat.cast_mul, Nat.cast_sub hk, Nat.cast_ofNat]
 
 theorem jets_step_le_kernel (D : Data2 M k) (hk : 2 ≤ k) {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0)
-    (hoff : D.IsAdapted (kernelVector g)) (β : ℝ) (q : ℕ) : (D.supportFiltration.step β).jets g q ≤
-      productSub fun j : Fin q => (D.supportFiltration.eval2 (kernelVector g)).step (β - (j : ℕ) * (k - 2 : ℝ)) := by
+    (hoff : D.IsAdapted (firstRowKernelVector g)) (β : ℝ) (q : ℕ) : (D.supportFiltration.step β).jets g q ≤
+      productSub fun j : Fin q => (D.supportFiltration.eval2 (firstRowKernelVector g)).step (β - (j : ℕ) * (k - 2 : ℝ)) := by
   let v₀ : Fin k := ⟨0, by omega⟩
   let γ : Matrix (Fin 2) (Fin 2) K := !![D.g v₀ 0 1, -g 0 1; -D.g v₀ 0 0, g 0 0]
   have row : ∀ (a : Matrix (Fin 2) (Fin 2) K) j, (a * γ) 0 j = a 0 0 * γ 0 j + a 0 1 * γ 1 j := fun a j => by
     rw [Matrix.mul_apply, Fin.sum_univ_two]
   have hγ : γ.det ≠ 0 := fun h => hoff.2 v₀ (by
     simp only [γ, Matrix.det_fin_two_of] at h
-    simp only [Data2.formValue, kernelVector]
+    simp only [Data2.formValue, firstRowKernelVector]
     linear_combination h)
   have pairwise_first_rows_independent : Pairwise fun v w => (D.g v * γ) 0 0 * (D.g w * γ) 0 1 ≠ (D.g v * γ) 0 1 * (D.g w * γ) 0 0 :=
     fun v w h e => D.pairwise_first_rows_independent h (mul_right_cancel₀ hγ (by
@@ -187,9 +187,9 @@ theorem jets_step_le_kernel (D : Data2 M k) (hk : 2 ≤ k) {g : Matrix (Fin 2) (
   let E : Data2 M k := ⟨fun v => D.g v * γ, fun v => by rw [Matrix.det_mul]; exact mul_ne_zero (D.det v) hγ,
       pairwise_first_rows_independent,
     D.z, D.R, D.int⟩
-  have fib : E.supportFiltration.eval2 (0, 1) = D.supportFiltration.eval2 (kernelVector g) := by
+  have fib : E.supportFiltration.eval2 (0, 1) = D.supportFiltration.eval2 (firstRowKernelVector g) := by
     rw [support_genericFiber_changeCoordinates D E γ hγ (fun _ => rfl) rfl]
-    simp [γ, kernelVector]
+    simp [γ, firstRowKernelVector]
   have jets : (E.supportFiltration.step β).jets (g * γ) q = (D.supportFiltration.step β).jets g q := by
     rw [support_step_changeCoordinates D E (Matrix.GeneralLinearGroup.mkOfDetNeZero γ hγ) (fun _ => rfl) rfl]
     exact SaturatedFamily.jets_change_coordinates _ _ g q
@@ -197,7 +197,7 @@ theorem jets_step_le_kernel (D : Data2 M k) (hk : 2 ≤ k) {g : Matrix (Fin 2) (
   refine jets_step_le_vertical E hk (v₀ := v₀) ?_ ⟨by simp, fun v => ?_⟩
     (by rw [Matrix.det_mul]; exact mul_ne_zero hg hγ) ?_ β q
   · simp [E, row, γ, mul_comm]
-  · simpa [E, row, γ, Data2.formValue, kernelVector] using hoff.2 v
+  · simpa [E, row, γ, Data2.formValue, firstRowKernelVector] using hoff.2 v
   · simp [row, γ, mul_comm]
 
 end PolynomialAction

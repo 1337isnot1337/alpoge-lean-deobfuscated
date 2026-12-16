@@ -122,14 +122,14 @@ theorem special_family_parametrised : QuadricRealizationFromCurveModels := by
   have hsq : Squarefree f := (Polynomial.separable_prod_X_sub_C_iff.2 hinj).squarefree
   have hDegFour : f.natDegree = 4 := by
     rw [hf, Polynomial.natDegree_finsetProd_X_sub_C_eq_card]; simp
-  obtain ⟨L, _, _, p, y, hYRoot, hYEq⟩ := hPeriod k f hsq (by omega)
+  obtain ⟨L, _, _, p, y, hCurveField, hModelSpec⟩ := hPeriod k f hsq (by omega)
   have hgen : genus2 k L = 1 := by
-    rw [hRoot k L f p y hsq (by omega) hYEq, hDegFour]
+    rw [hRoot k L f p y hsq (by omega) hModelSpec, hDegFour]
   have hy : y ^ 2 = (p - algebraMap k L a) * (p + algebraMap k L a) * (p - algebraMap k L b)
       * (p + algebraMap k L b) := by
-    rw [hYEq.2.2.1, hf, map_prod]
+    rw [hModelSpec.2.2.1, hf, map_prod]
     simp [Fin.prod_univ_four, sub_neg_eq_add]
-  have hp : Transcendental k p := hYEq.1
+  have hp : Transcendental k p := hModelSpec.1
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap k L).injective
   have mδ : algebraMap k L δ ^ 2 = -2 := by rw [← map_pow, hδ, map_neg, map_ofNat]
   have hBeta8 : algebraMap k L β ^ 8 = 4 := by rw [← map_pow, hβ, map_ofNat]
@@ -151,9 +151,9 @@ theorem special_family_parametrised : QuadricRealizationFromCurveModels := by
   obtain ⟨⟨e1, e2⟩, hsum⟩ :=
     special_family_parametrised.param_satisfies_quadrics _ _ _ _ _ _ _ _ p y v mδ hBeta8 mγ
     ms hKappaMap hRMap hAMap hBMap hy hV0Eq hv1 hV2Eq hV3Eq
-  refine ⟨L, inferInstance, inferInstance, v, hYRoot, hgen, ?_, ?_, ?_⟩
+  refine ⟨L, inferInstance, inferInstance, v, hCurveField, hgen, ?_, ?_, ?_⟩
   · refine ⟨3, 2, fun halg => ?_⟩
-    obtain ⟨c, hc⟩ := hYRoot.2 _ halg
+    obtain ⟨c, hc⟩ := hCurveField.2 _ halg
     have hp0 : p ≠ 0 := hp.ne_zero
     have hD : algebraMap k L β ^ 2 - algebraMap k L κ * p ^ 2 ≠ 0 := by
       have := special_family_parametrised.aeval_transcendental_ne_zero hp

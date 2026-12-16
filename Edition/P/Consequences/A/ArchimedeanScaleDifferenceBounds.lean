@@ -196,7 +196,7 @@ theorem card_bad_scale_pairs_le (hD : ArchimedeanScaleBound) {θ : ℝ} (hθ : 0
       exact Prod.ext h1 h2)
 
 theorem prob_missing_place_scale_le [NumberField K] (hD : ArchimedeanScaleBound) (η θ : ℝ) (hη : 0 < η) (hθ : 0 < θ) (hThetaCondition : θ < 1 / 4)
-    (A B C : Finset K) (N : ℕ) (hA : A.Nonempty) (hB : B.Nonempty) (hC : C.Nonempty) (hC0Pos3 : (0 : K) ∉ C)
+    (A B C : Finset K) (N : ℕ) (hA : A.Nonempty) (hB : B.Nonempty) (hC : C.Nonempty) (hZeroNotMemC : (0 : K) ∉ C)
     (hAN : #A ≤ N) (hBN : #B ≤ N) (hCN : #C ≤ N) (hsum : (#(A + B) : ℝ) ≤ #A * #B * (N : ℝ) ^ (-η))
     (hSizeBound34 : (36 : ℝ) ^ (15 * Real.log N / Real.log (1 / (2 * θ))) ≤ (N : ℝ) ^ (η / 4)) :
     (FiniteDistribution.uniform2 (A ×ˢ B ×ˢ C)).hProb2 (fun ω => ¬ hasAllPlaceScales θ A B C ω.1 ω.2.1 ω.2.2) ≤
@@ -237,7 +237,7 @@ theorem prob_missing_place_scale_le [NumberField K] (hD : ArchimedeanScaleBound)
       (#((A ×ˢ B).filter fun p => T < R (p.1 + p.2) ∧
         ⌊Real.logb 2 (w c)⌋ ∉ scaleDifferences θ A B C w p.1 p.2 c) : ℝ) ≤ #A * #B * Q⁻¹ := by
     intro c hc w
-    have hc0 : c ≠ 0 := fun h => hC0Pos3 (h ▸ hc)
+    have hc0 : c ≠ 0 := fun h => hZeroNotMemC (h ▸ hc)
     set L := (A ×ˢ B).filter fun p => T < R (p.1 + p.2) ∧
       ⌊Real.logb 2 (w c)⌋ ∉ scaleDifferences θ A B C w p.1 p.2 c with hL
     have h := Finset.card_eq_sum_card_image (fun p : K × K => p.1 + p.2) L

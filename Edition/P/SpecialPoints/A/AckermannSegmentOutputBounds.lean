@@ -41,7 +41,7 @@ theorem hyperUltrafilter (o : Hypotheses) (a : Setup6.absoluteConstsBounded R₀
     uniform_bound_of_inputs := fun D c => bracket2 0 (uniform_restricted_stabilizer o D c) fun _ _ ⟨_, _, l, i⟩ => (i c).imp fun _ h => ⟨h.1.trans l, h.2⟩
     ch := top a.2.1
     hd := top a.2.2
-    embedding6 := fun D C s K N g d J f => bracket2 7 (gradient_models_cover o D C s K N g d J f) fun R b ⟨c, t, u, v, w⟩ =>
+    embedding6 := fun D C s K N g d J f => bracket2 7 (lift_coeff_height_bound o D C s K N g d J f) fun R b ⟨c, t, u, v, w⟩ =>
       ⟨_, le_rfl, embedding6 (PolynomialValueDescent.periodPoints2 PureShimuraBounds2.K.everyAtom.complex_fiber_witnesses) D C s K N g R f b c t d J u v w⟩
     gen := fun {D C} s {K N} g f ζ z => pair_bound_of_step 5 (Db.gen (finiteness_top_orbit_consequence o) g z) fun R b ⟨c, t, u, v⟩ =>
       let ⟨n, l, h⟩ := PolynomialValueDescent.gen PureShimuraBounds2.K.everyAtom.affineHeight2 (PolynomialValueDescent.periodPoints2 PureShimuraBounds2.K.everyAtom.complex_fiber_witnesses) D C s K N g R f b c t ζ u v; ⟨n, Setup6.standardProductBasis l, _, le_rfl, h⟩
@@ -68,7 +68,7 @@ theorem ground_iterate_mono_count {h : ℕ} (b : ScaleAtLeast65536 R) (e : h ≤
   have f : 2 ^ (r - 1) ≤ 2 ^ r := Nat.pow_le_pow_right two_pos (r.sub_le 1)
   rw [ack_succ_succ 7]
   exact (a _).trans ((J.ack_iterate_le_next_level 6 _ _).trans (ack_mono_right 7 (le_trans (by rw [pow_add]; omega) ((t r).trans (ack_mono_left r (by decide))))))
-theorem exit : SegmentOutputBound := fun w S D R r₀ _ s i r2 l => by
+theorem exit : BoundedReductionWitnessesFromFrobenius := fun w S D R r₀ _ s i r2 l => by
   letI := projectiveNumerator R
   have o : Hypotheses := ⟨w.zeroFreeRegion, w.ch⟩
   haveI := hyperUltrafilter o i.abs
@@ -79,7 +79,7 @@ theorem exit : SegmentOutputBound := fun w S D R r₀ _ s i r2 l => by
     obtain ⟨c', a, h⟩ := h.outputMatrix x
     obtain ⟨ζ, b, h⟩ := h.outputMatrix x
     exact ⟨c, c', a.trans (ground_iterate_mono_count i.abs.1), ζ, height_bound_mono2 b (ground_iterate_mono_count i.abs.1), h⟩
-  · obtain ⟨c, h⟩ := (finiteness_branch_for_scheme o S (finiteness_branch_holds o) D s t r₀ r2).to_combined_input
+  · obtain ⟨c, h⟩ := (finiteness_branch_for_scheme o S (uniform_dedekind_zeta_zero_free_region o) D s t r₀ r2).to_combined_input
     obtain ⟨c', a, h⟩ := h.outputMatrix x
     exact ⟨c, c', a.trans (ground_iterate_mono_count i.abs.1), h⟩
 end PureShimuraBounds2.QuantitativeReduction

@@ -49,9 +49,9 @@ theorem abs_sub_le_abs_add_abs (x y : ℝ) : |x - y| ≤ |x| + |y| := by
   constructor <;> linarith [neg_abs_le x, le_abs_self x, neg_abs_le y, le_abs_self y]
 
 
-theorem height_and_affine_offset_bounds (f H : BinaryPolynomial2) (k : ℕ) (hk : 1 ≤ k) (a b PrimeFieldClosure sectorWidth c0 e0 derivConst : ℝ) (ha : 0 < a)
+theorem height_and_affine_offset_bounds (f H : BinaryPolynomial2) (k : ℕ) (hk : 1 ≤ k) (a b rayDerivBound sectorWidth c0 e0 derivConst : ℝ) (ha : 0 < a)
     (hWidthPos5 : 0 < sectorWidth) (hc0 : 1 ≤ c0) (he0 : 0 < e0) (hDerivConstGe : 1 ≤ derivConst)
-    (hDerivBound15 : ∀ v : ℝ, 1 ≤ v → |aeval ![a * v + b, v] ((pderiv 0)^[k - 1] f)| ≤ PrimeFieldClosure * v ^ k)
+    (hDerivBound15 : ∀ v : ℝ, 1 ≤ v → |aeval ![a * v + b, v] ((pderiv 0)^[k - 1] f)| ≤ rayDerivBound * v ^ k)
     (hDerivLower : ∀ u v : ℝ, |u - a * v| ≤ sectorWidth * v → c0 < v →
       e0 * v ^ (k + 1) ≤ |aeval ![u, v] ((pderiv 0)^[k] f)|)
     (hch : ∀ z, val H z ≠ 0 → ∀ i j : ℕ, |(val ((pderiv 0)^[i] ((pderiv 1)^[j] f)) z : ℝ)| ≤
@@ -63,7 +63,7 @@ theorem height_and_affine_offset_bounds (f H : BinaryPolynomial2) (k : ℕ) (hk 
       (z.2 : ℝ) ^ 3 ≤ (derivConst ^ k * 2 ^ k) ^ 4 * (2 + a + sectorWidth) / e0 ^ 4 * |(val f z : ℝ)| ^ 4 ∧
       e0 * (z.2 : ℝ) ^ (k + 1) * |(z.1 : ℝ) - a * z.2 - b| ≤
         derivConst ^ (k - 1) * (2 * (z.2 : ℝ)) ^ (k - 1) * budget z ^ (1 / 4 : ℝ) * |(val f z : ℝ)| +
-          |PrimeFieldClosure| * (z.2 : ℝ) ^ k := by
+          |rayDerivBound| * (z.2 : ℝ) ^ k := by
   have hkPos : (0 : ℝ) < k := by exact_mod_cast hk
   have hcb : 0 ≤ 2 * |b| / sectorWidth := by positivity
   simp only [curveNeighborhood, Set.mem_ofPred_eq, Rat.cast_intCast, Rat.cast_one, Real.rpow_one] at hz
@@ -144,7 +144,7 @@ theorem height_and_affine_offset_bounds (f H : BinaryPolynomial2) (k : ℕ) (hk 
     rw [eval_horizontal_slice, eval_horizontal_slice] at hLowerBound46
     have hg1 := hchain (k - 1) (by omega)
     have hg2 := hDerivBound15 V hV1
-    have hCoeffLeAbsMul : PrimeFieldClosure * V ^ k ≤ |PrimeFieldClosure| * V ^ k :=
+    have hCoeffLeAbsMul : rayDerivBound * V ^ k ≤ |rayDerivBound| * V ^ k :=
       mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity)
     rw [sub_sub]
     refine hLowerBound46.trans ((abs_sub_le_abs_add_abs _ _).trans ?_)
@@ -196,17 +196,17 @@ theorem dyadic_strip_count_three_quarters (f H : BinaryPolynomial2) (k : ℕ) (S
   · simp only [Finset.card_empty, Nat.cast_zero]
     exact mul_nonneg (le_trans zero_le_one ((le_max_left _ _).trans (le_max_left _ _))) hNThreeQuartersNonneg
   have hB3Le : B ^ 3 ≤ K1 * N ^ 4 := by
-    obtain ⟨hs, hHs, hVLower2, hVUpper, -⟩ := hT z0 hzMem54
+    obtain ⟨hs, hHs, hValLeN, hBLeV, -⟩ := hT z0 hzMem54
     obtain ⟨-, -, -, hV3, -⟩ := hPointProps4 z0 hs hHs
-    calc B ^ 3 ≤ (z0.2 : ℝ) ^ 3 := pow_le_pow_left₀ hB0.le hVUpper 3
+    calc B ^ 3 ≤ (z0.2 : ℝ) ^ 3 := pow_le_pow_left₀ hB0.le hBLeV 3
       _ ≤ K1 * |(val f z0 : ℝ)| ^ 4 := hV3
       _ ≤ K1 * N ^ 4 :=
-        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) hVLower2 4) hKOnePos
+        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) hValLeN 4) hKOnePos
   have hStrip : ∀ s w : ℝ, 0 ≤ w → (∀ z ∈ T, |(z.1 : ℝ) - a * z.2 - s| ≤ w) →
       (T.card : ℝ) ≤ max irrConst 0 * (1 + B * (w + w ^ (1 / e : ℝ))) := by
     intro s w hw hzs
     refine (hStrip5 s B w B T hw hB fun z hz => ⟨hzs z hz, ?_⟩).trans ?_
-    · obtain ⟨-, -, -, hVUpper, hV2⟩ := hT z hz
+    · obtain ⟨-, -, -, hBLeV, hV2⟩ := hT z hz
       rw [abs_le]
       constructor <;> linarith
     · exact mul_le_mul_of_nonneg_right (le_max_left _ _)
@@ -237,7 +237,7 @@ theorem dyadic_strip_count_three_quarters (f H : BinaryPolynomial2) (k : ℕ) (S
       have : 0 ≤ N := by linarith
       positivity
     have h := hStrip b (K2 * R * N / B ^ 2 + offsetConst2 / B) hw0 fun z hz => by
-      obtain ⟨hs, hHs, hVLower2, hVUpper, hV2⟩ := hT z hz
+      obtain ⟨hs, hHs, hValLeN, hBLeV, hV2⟩ := hT z hz
       obtain ⟨hV1, -, hBudgetLe, -, hLowerBound46⟩ := hPointProps4 z hs hHs
       have hV0 : 0 < (z.2 : ℝ) := by linarith
       have hBudgetNonneg4 : 0 ≤ budget z := by rw [budget]; positivity
@@ -258,11 +258,11 @@ theorem dyadic_strip_count_three_quarters (f H : BinaryPolynomial2) (k : ℕ) (S
       rw [e1]
       have hA : 0 ≤ derivConst ^ (k - 1) * (2 * (z.2 : ℝ)) ^ (k - 1) := by positivity
       have hSqRatioOne : 1 ≤ (z.2 : ℝ) ^ 2 / B ^ 2 := by
-        rw [one_le_div (by positivity)]; exact pow_le_pow_left₀ hB0.le hVUpper 2
-      have hOneLeRatio : 1 ≤ (z.2 : ℝ) / B := by rw [one_le_div hB0]; exact hVUpper
+        rw [one_le_div (by positivity)]; exact pow_le_pow_left₀ hB0.le hBLeV 2
+      have hOneLeRatio : 1 ≤ (z.2 : ℝ) / B := by rw [one_le_div hB0]; exact hBLeV
       have t1 : derivConst ^ (k - 1) * (2 * (z.2 : ℝ)) ^ (k - 1) * budget z ^ (1 / 4 : ℝ) * |(val f z : ℝ)| ≤
           derivConst ^ (k - 1) * (2 * (z.2 : ℝ)) ^ (k - 1) * R * N * ((z.2 : ℝ) ^ 2 / B ^ 2) :=
-        (mul_le_mul (mul_le_mul_of_nonneg_left hBudgetRootLe hA) hVLower2 (abs_nonneg _) (mul_nonneg hA hRNonneg)).trans
+        (mul_le_mul (mul_le_mul_of_nonneg_left hBudgetRootLe hA) hValLeN (abs_nonneg _) (mul_nonneg hA hRNonneg)).trans
           (le_mul_of_one_le_right (mul_nonneg (mul_nonneg hA hRNonneg) (by linarith)) hSqRatioOne)
       have t2 : |PrimeFieldClosure| * (z.2 : ℝ) ^ k ≤ |PrimeFieldClosure| * (z.2 : ℝ) ^ k * ((z.2 : ℝ) / B) :=
         le_mul_of_one_le_right (by positivity) hOneLeRatio
@@ -281,7 +281,7 @@ end ShiftedRayBounds
 
 open ShiftedRayBounds in
 theorem assemble_irrational_line_count : OddCaseAssembly := by
-  intro hChain hDerivBound hPowLe hIrrApprox f k a hTop ha hirr hRel hk hMult
+  intro hChain hDyadicSum hPowLe hIrrApprox f k a hTop ha hirr hRel hk hMult
   have hTopOrder : SupportDegreeBound (2 * k + 1) f := fun m hm => by
     have h := hTop.1 m hm
     simp only [wt, mul_one] at h
@@ -316,7 +316,7 @@ theorem assemble_irrational_line_count : OddCaseAssembly := by
   have hPointProps4 := height_and_affine_offset_bounds f H k hk a b PrimeFieldClosure sectorWidth c0 e0 derivConst ha hWidthPos5 hc0 he0 hDerivConstGe hDerivBound15 hDerivLower hch
   have hcb : 0 ≤ 2 * |b| / sectorWidth := by positivity
   refine ⟨sectorWidth / 2, c0 + 2 * |b| / sectorWidth, by positivity, by linarith, ?_⟩
-  refine hDerivBound f H _ (1 / 4) (max (max 1 ((derivConst ^ k * 2 ^ k) ^ 4 * (2 + a + sectorWidth) / e0 ^ 4))
+  refine hDyadicSum f H _ (1 / 4) (max (max 1 ((derivConst ^ k * 2 ^ k) ^ 4 * (2 + a + sectorWidth) / e0 ^ 4))
     (max irrConst 0 * max stripConst2 cubeConst)) 2 hH (by norm_num) ?_ ?_
     (dyadic_strip_count_three_quarters f H k _ a b PrimeFieldClosure sectorWidth e0 derivConst irrConst stripConst2 cubeConst _ _ _ _ e hWidthPos5 he0 hDerivConstGe (by positivity) hA1 he1 heLeTwo
       hk rfl rfl hPointProps4 hStrip5 hCs hCubeBound21)

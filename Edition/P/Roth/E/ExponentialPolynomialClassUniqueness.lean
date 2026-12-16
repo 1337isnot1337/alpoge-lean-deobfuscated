@@ -36,12 +36,12 @@ theorem sum_polynomial_at_base_eq_exp_sum {s : ℕ} (β : Fin s → ℂ) (Q : Fi
   simp_rw [apply_ite (Polynomial.eval (m : ℂ)), Polynomial.eval_zero, ite_mul, zero_mul]
   rw [Finset.sum_ite_eq, ite_eq_left (hS i)]
 
-theorem coefficients_zero_of_sum_zero (hRecurrence5 : ExpPolyVanishingUnique) (S : Finset ℂ) (hS : (0 : ℂ) ∉ S)
+theorem coefficients_zero_of_sum_zero (hUnique : ExpPolyVanishingUnique) (S : Finset ℂ) (hS : (0 : ℂ) ∉ S)
     (R : ℂ → ℂ[X]) (h : ∀ m : ℕ, ∑ b ∈ S, (R b).eval (m : ℂ) * b ^ m = 0) :
     ∀ b ∈ S, R b = 0 := by
   intro b hb
   let e : S ≃ Fin S.card := S.equivFin
-  have key := hRecurrence5 S.card (fun i => (e.symm i : ℂ)) (fun i => R (e.symm i))
+  have key := hUnique S.card (fun i => (e.symm i : ℂ)) (fun i => R (e.symm i))
     (Subtype.val_injective.comp e.symm.injective)
     (fun i hi => hS (by rw [← hi]; exact (e.symm i).2))
     (fun m => by
@@ -79,22 +79,22 @@ theorem exists_matching_class_term (hRecurrence5 : ExpPolyVanishingUnique) {u : 
   · exact absurd (heq.symm.trans (polynomial_at_base_of_absent Q' hb)) (h.2.2.1 i)
 
 theorem transfer_class_form_bounds : CanonicityFromUniqueness := by
-  intro hRecurrence5 hBAux k H a u hu r hr s β Q hQRoot
-  obtain ⟨s', β', Q', hValLe, hHomogRel, hRoot, hconj⟩ := hBAux k H a u hu r hr
-  have back : ∀ j, ∃ i, β i = β' j ∧ Q i = Q' j := exists_matching_class_term hRecurrence5 hValLe hQRoot
-  choose f hf1 hf2 using exists_matching_class_term hRecurrence5 hQRoot hValLe
-  have finj : Function.Injective f := fun i i' hii => hQRoot.1 (by rw [← hf1 i, ← hf1 i', hii])
-  refine ⟨?_, ⟨hQRoot.2.1, fun i j hij m hm => ?_⟩, fun i => ?_⟩
+  intro hRecurrence5 hBAux k H a u hu r hr s β Q hResidueForm
+  obtain ⟨s', β', Q', hResidueFormPrime, hDegSumLe, hRoot, hconj⟩ := hBAux k H a u hu r hr
+  have back : ∀ j, ∃ i, β i = β' j ∧ Q i = Q' j := exists_matching_class_term hRecurrence5 hResidueFormPrime hResidueForm
+  choose f hf1 hf2 using exists_matching_class_term hRecurrence5 hResidueForm hResidueFormPrime
+  have finj : Function.Injective f := fun i i' hii => hResidueForm.1 (by rw [← hf1 i, ← hf1 i', hii])
+  refine ⟨?_, ⟨hResidueForm.2.1, fun i j hij m hm => ?_⟩, fun i => ?_⟩
   · calc ∑ i, ((Q i).natDegree + 1)
           = ∑ j ∈ Finset.univ.image f, ((Q' j).natDegree + 1) := by
             rw [Finset.sum_image fun x _ y _ hxy => finj hxy]
             simp_rw [hf2]
       _ ≤ ∑ j, ((Q' j).natDegree + 1) := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
-      _ ≤ k := hHomogRel
+      _ ≤ k := hDegSumLe
   · rw [← hf1 i, ← hf1 j]
     exact hRoot.2 (f i) (f j) (fun h => hij (finj h)) m hm
-  · obtain ⟨j', hjMem, hjConj⟩ := hconj (f i)
+  · obtain ⟨j', hjBaseConj, hjConj⟩ := hconj (f i)
     obtain ⟨j, hj1, hj2⟩ := back j'
-    exact ⟨j, by rw [hj1, hjMem, hf1], by rw [hj2, hjConj, hf2]⟩
+    exact ⟨j, by rw [hj1, hjBaseConj, hf1], by rw [hj2, hjConj, hf2]⟩
 
 end ArithmeticCore.Roth2.Positivity2

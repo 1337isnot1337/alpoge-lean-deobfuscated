@@ -41,7 +41,7 @@ theorem inv_height_bound : matrixTracedHeight (j + 6) R M⁻¹ := by
   split_ifs
   exacts [tracedHeight.one2, tracedHeight.ite6 False tracedHeight.one2, h u v]
 end
-theorem ratio_scalar_descends : GaloisAnnihilatorHeightBound := fun a b _ _ R A g la lb h => by
+theorem exists_generalized_inverse_of_bounded_height : BoundedGeneralizedInverse := fun a b _ _ R A g la lb h => by
   classical
   obtain ⟨κ, _, _, f, l, e⟩ := exists_bounded_inner_inverse A
   have m : ∀ j, matrixTracedHeight j R (A.submatrix id f) := fun j x y => .pairSub (h _ _) le_rfl
@@ -51,7 +51,7 @@ theorem ratio_scalar_descends : GaloisAnnihilatorHeightBound := fun a b _ _ R A 
 theorem ad_height_bound {n R' : ℕ} {L : LieLattice2 n} (s : Small2 L R') (g : ScaleAtLeast65536 R) (l : R' ≤ R) {v : Vec2 n ℚ} (h : ∀ i, tracedHeight j R (v i)) :
     matrixTracedHeight (j + 4) R (ad L ℚ v) := matrixTracedHeight.sum2 g ((Fintype.card_fin n).trans_le (s.1.trans l)) fun i => matrixTracedHeight.smul (h i) fun x y =>
   .pairSub (heightAtMost_of_int ((s.2 i x y).trans (Nat.cast_le.2 l)) (lt_of_lt_of_le (by norm_num) g)) le_rfl
-theorem consequence_of_common_and_shared (lin : GaloisAnnihilatorHeightBound) {a : Type} [Fintype a] {n k : ℕ} (g : ScaleAtLeast65536 R) (la : Fintype.card a ≤ E k R) (l : n ≤ R) {A : Matrix a (Fin n) ℚ}
+theorem consequence_of_common_and_shared (lin : BoundedGeneralizedInverse) {a : Type} [Fintype a] {n k : ℕ} (g : ScaleAtLeast65536 R) (la : Fintype.card a ≤ E k R) (l : n ≤ R) {A : Matrix a (Fin n) ℚ}
     (h : ∀ x y, HeightAtMost2 (E k R) (A x y)) : ∃ π : SquareMatrix n ℚ, matrixTracedHeight 6 (E (k + 1) R) π ∧ (∀ i, A *ᵥ πᵀ i = 0) ∧ ∀ (K : Type) [Field K] [CharZero K]
       (v : Vec2 n K), A.map (Rat.castHom K) *ᵥ v = 0 → v = ∑ i, v i • fun x => (πᵀ i x : K) := by
   obtain ⟨G, e, p⟩ := lin a _ _ A (g.E k) la ((Fintype.card_fin n).trans_le (GrowthBounds.le_E_of_le k l)) h
@@ -62,7 +62,7 @@ theorem consequence_of_common_and_shared (lin : GaloisAnnihilatorHeightBound) {a
     rw [Matrix.map_sub _ (map_sub _), Matrix.map_one _ (map_zero _) (map_one _), Matrix.map_mul, sub_mulVec, one_mulVec,
       ← mulVec_mulVec, z, mulVec_zero, sub_zero]
   exact this.symm.trans (funext fun x => by simp [mulVec, dotProduct, mul_comm])
-theorem main_statement_of_component_inputs : DiagonalTorsionFromInverse := fun lin D R ⟨g, s, y, m, b⟩ => by
+theorem main_statement_of_component_inputs : DiagonalTorsionFromGeneralizedInverse := fun lin D R ⟨g, s, y, m, b⟩ => by
   choose a a1 a2 using fun i => exists_bounded_rational_approximation g (b i)
   obtain ⟨v, hVEq⟩ : ∃ v : Vec2 D.n ℚ, ∀ i, (a i / (R ^ 8 : ℕ) : ℚ) = v i := ⟨_, fun _ => rfl⟩
   have p : ∀ i, tracedHeight 4 R (v i) := fun i => ⟨_, heightAtMost_iff.2 ⟨a i, _, a1 i, pow_pos (lt_of_lt_of_le (by norm_num) g) 8,

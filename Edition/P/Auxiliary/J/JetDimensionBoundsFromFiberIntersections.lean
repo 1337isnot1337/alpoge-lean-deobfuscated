@@ -31,8 +31,8 @@ variable (𝔟 : SaturatedFamily M) {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det �
 include hg
 
 theorem jet_intersection_dim_succ_le (q : ℕ) (X : ℕ → M.Sub Unit) : 𝔟.jetIntersectionDim g (q + 1) X ≤
-    FiniteRankModel.relativeDimension (M := M) (𝔟.eval2 (kernelVector g) ⊓ X 0) + 𝔟.jetIntersectionDim g q fun i => X (i + 1) := by
-  have lead : (𝔟.jets g (q + 1)).map (coord2 K (q + 1) 0) = 𝔟.eval2 (kernelVector g) := by
+    FiniteRankModel.relativeDimension (M := M) (𝔟.eval2 (firstRowKernelVector g) ⊓ X 0) + 𝔟.jetIntersectionDim g q fun i => X (i + 1) := by
+  have lead : (𝔟.jets g (q + 1)).map (coord2 K (q + 1) 0) = 𝔟.eval2 (firstRowKernelVector g) := by
     rw [first_coord_eq_mul_trunc, ← Sub.map_map2, 𝔟.map_trunc_jets hg (by omega), 𝔟.map_first_coord_jet_eq_eval hg]
   have hB := 𝔟.jet_intersection_dim_succ_of_bot hg (q := q) (X := fun i => if i = 0 then ⊥ else X i) rfl
   simp only [Nat.add_one_ne_zero, ite_false] at hB
@@ -46,18 +46,18 @@ theorem jet_intersection_dim_succ_le (q : ℕ) (X : ℕ → M.Sub Unit) : 𝔟.j
     exact first_coord_action q x ▸ hx.2
 
 theorem jet_intersection_dim_le_fiber_sum (q : ℕ) (X : ℕ → M.Sub Unit) :
-    𝔟.jetIntersectionDim g q X ≤ ∑ i : Fin q, FiniteRankModel.relativeDimension (M := M) (𝔟.eval2 (kernelVector g) ⊓ X i) := by
+    𝔟.jetIntersectionDim g q X ≤ ∑ i : Fin q, FiniteRankModel.relativeDimension (M := M) (𝔟.eval2 (firstRowKernelVector g) ⊓ X i) := by
   induction q generalizing X with
   | zero => simp [jet_intersection_dim_zero]
   | succ q ih =>
     rw [Fin.sum_univ_succ]
     exact (𝔟.jet_intersection_dim_succ_le hg q X).trans (add_le_add_right (ih _) _)
 
-theorem dim_generic_fiber_eq_growth_rate : FiniteRankModel.relativeDimension (𝔟.eval2 (kernelVector g)) = 𝔟.growthRate := by
+theorem dim_generic_fiber_eq_growth_rate : FiniteRankModel.relativeDimension (𝔟.eval2 (firstRowKernelVector g)) = 𝔟.growthRate := by
   simpa [jetIntersectionDim, productSub_top, 𝔟.val_jet hg] using (𝔟.jet_intersection_dim_one hg fun _ => ⊤).symm
 
 theorem jet_intersection_dim_eq_of_bot_top (q : ℕ) {X : ℕ → M.Sub Unit} (hX : ∀ i, X i = ⊥ ∨ ∀ j ≥ i, X j = ⊤) :
-    𝔟.jetIntersectionDim g q X = ∑ i : Fin q, FiniteRankModel.relativeDimension (M := M) (𝔟.eval2 (kernelVector g) ⊓ X i) := by
+    𝔟.jetIntersectionDim g q X = ∑ i : Fin q, FiniteRankModel.relativeDimension (M := M) (𝔟.eval2 (firstRowKernelVector g) ⊓ X i) := by
   induction q generalizing X with
   | zero => simp [jet_intersection_dim_zero]
   | succ q ih =>
@@ -68,9 +68,9 @@ theorem jet_intersection_dim_eq_of_bot_top (q : ℕ) {X : ℕ → M.Sub Unit} (h
     · simp [jetIntersectionDim, h, productSub_top, 𝔟.val_jet hg, 𝔟.dim_generic_fiber_eq_growth_rate hg]
 
 theorem jet_pairing_le_fiber_gram_mul (z : M.F) (q : ℕ) : 𝔟.jetPairing g z q ≤ pairing2 (Filtration2.indicator2
-    (𝔟.eval2 (kernelVector g))) z * q := by
-  have const : ∀ (y : M.F) a, (SaturatedFamily.const (𝔟.eval2 (kernelVector g))).jetProfile g q y a =
-      ∑ i : Fin q, FiniteRankModel.relativeDimension (M := M) (𝔟.eval2 (kernelVector g) ⊓ y.step (a - (i : ℕ))) := fun y a => by
+    (𝔟.eval2 (firstRowKernelVector g))) z * q := by
+  have const : ∀ (y : M.F) a, (SaturatedFamily.const (𝔟.eval2 (firstRowKernelVector g))).jetProfile g q y a =
+      ∑ i : Fin q, FiniteRankModel.relativeDimension (M := M) (𝔟.eval2 (firstRowKernelVector g) ⊓ y.step (a - (i : ℕ))) := fun y a => by
     rw [jetProfile, jetIntersectionDim, jet_const _ hg, productSub_inf, size_productSub]
   rw [← jetEnergy_const hg, jetPairing_eq_integral, jetPairing_eq_integral]
   refine integral_mono (integrable_jetProfile_sub _ g q z 0) (integrable_jetProfile_sub _ g q z 0) fun a => ?_
@@ -81,7 +81,7 @@ theorem jet_pairing_le_fiber_gram_mul (z : M.F) (q : ℕ) : 𝔟.jetPairing g z 
   · exact .inr fun j hj => Filtration2.step_const_of_le (by linarith [(Nat.cast_le (α := ℝ)).2 hj])
   · exact .inl (Filtration2.step_const_of_lt h)
 
-theorem local_pairing_le_fiber_gram (z : M.F) : 𝔟.localPairing g z ≤ pairing2 (Filtration2.indicator2 (𝔟.eval2 (kernelVector g))) z := by
+theorem local_pairing_le_fiber_gram (z : M.F) : 𝔟.localPairing g z ≤ pairing2 (Filtration2.indicator2 (𝔟.eval2 (firstRowKernelVector g))) z := by
   refine le_of_tendsto (𝔟.tendsto_jetPairing_div hg z) ?_
   filter_upwards [eventually_gt_atTop 0] with q hq
   exact (div_le_iff₀ (by exact_mod_cast hq)).2 (𝔟.jet_pairing_le_fiber_gram_mul hg z q)

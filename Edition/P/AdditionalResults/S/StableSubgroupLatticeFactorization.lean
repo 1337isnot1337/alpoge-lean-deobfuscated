@@ -131,4 +131,4 @@ end
 
 end TorsionPoints2.P.StableLatticeFactorization
 
-theorem TorsionPoints2.P.shared_intermediate_of_base (hTorsion18 : TorsionPoints2.ProfiniteIntegerLaws) : TorsionPoints2.StableSublatticeRealization := fun _ _ _ _ _ L n H hS => TorsionPoints2.P.StableLatticeFactorization.exists_lattice_of_stable_subgroup hTorsion18 L n H hS
+theorem TorsionPoints2.P.shared_intermediate_of_base (hProfinite : TorsionPoints2.ProfiniteIntegerLaws) : TorsionPoints2.StableSublatticeRealization := fun _ _ _ _ _ L n H hS => TorsionPoints2.P.StableLatticeFactorization.exists_lattice_of_stable_subgroup hProfinite L n H hS

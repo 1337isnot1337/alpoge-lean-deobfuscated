@@ -21,7 +21,7 @@ structure GrowthActionCompatibility.Lift (O : GrowthActionCompatibility D η l G
   symmetric2 : EquivariantPolarFamily q
   le : Le q fun E => ϱ • partitionValue W E
   gramUp : ∀ L, Uniform2 L → pairing2 (q L) (G.up (j + 1) L) = ϱ * (j * windowLogWidth η)
-  inducedMap : O.inducedMap (q (evenLinearForm (basisVector 0))) = ϱ • O.G' (basisVector 0) ⊞₂ O.Z.F γ (Finsupp.single 0 1)
+  inducedMap_basisZero_eq : O.inducedMap (q (evenLinearForm (basisVector 0))) = ϱ • O.G' (basisVector 0) ⊞₂ O.Z.F γ (Finsupp.single 0 1)
   controlled_approx : ∀ L, Uniform2 L → ControlledApprox (prefixPartitionSum W (j + 1) L) (q L) (transitionDigitSum D η l j ϱ γ L)
 
 end AuxiliaryTheory.PrimeCoordinates

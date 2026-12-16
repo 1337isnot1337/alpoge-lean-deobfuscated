@@ -91,8 +91,8 @@ private lemma exists_finite_cover_valuation_subrings (P : Finset K → Prop)
   have h2 : ∀ᶠ F in (U : Filter (Finset (Finset K))), G ∈ F :=
     Ultrafilter.of_le Filter.atTop
       ((Filter.eventually_ge_atTop {G}).mono fun F hF => hF (Finset.mem_singleton_self G))
-  obtain ⟨F, hOneLeF, hNormSq⟩ := (h1.and h2).exists
-  exact hO F G hNormSq hPG hOneLeF
+  obtain ⟨F, hOneLeF, hGMemF⟩ := (h1.and h2).exists
+  exact hO F G hGMemF hPG hOneLeF
 
 private noncomputable def bitProduct {N : ℕ} (g : Fin N → K) (b : ℕ) : K :=
   ∏ j : Fin N, if b.testBit j then g j else 1

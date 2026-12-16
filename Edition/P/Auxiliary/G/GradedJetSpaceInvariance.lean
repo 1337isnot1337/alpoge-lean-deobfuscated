@@ -74,8 +74,8 @@ theorem gradedJetSpace_congr (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M) {c c'
   gradedJetSpace_shift_invariant (m := 0) (by simp [hz]) (by simp [hz']) hg 𝔟
 
 theorem gradedJetSpace_of_zero (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M) {c : CellDecomposition M} (hz : c.z =
-    0) : 𝔟.gradedJetSpace g c = 𝔟.eval2 (kernelVector g) := by
-  have hp : kernelVector g ≠ 0 := fun h => hg (by
+    0) : 𝔟.gradedJetSpace g c = 𝔟.eval2 (firstRowKernelVector g) := by
+  have hp : firstRowKernelVector g ≠ 0 := fun h => hg (by
     have h₀ : g 0 0 = 0 := congrArg Prod.snd h
     have h₁ : g 0 1 = 0 := neg_eq_zero.1 (congrArg Prod.fst h)
     simp [Matrix.det_fin_two, h₀, h₁])

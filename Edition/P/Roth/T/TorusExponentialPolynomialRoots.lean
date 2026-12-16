@@ -25,7 +25,7 @@ private lemma abs_cos_sum_le_two_mul {s : ℕ} (D : ℕ) {x : Fin s → ℂ} (hx
           _ = 2 := by rw [norm_zpow, norm_zpow, hx j]; norm_num
     _ = 2 * s := by simp [mul_comm]
 
-private lemma continuous_at_exp_poly_re {s m : ℕ} (c : Fin m → ℂ) (e : Fin m → Fin s → ℤ)
+private lemma continuous_at_laurent_poly_re {s m : ℕ} (c : Fin m → ℂ) (e : Fin m → Fin s → ℤ)
     {x : Fin s → ℂ} (hx : ∀ j, x j ≠ 0) :
     ContinuousAt (fun y => (laurentPolyEval c e y).re) x := by
   unfold laurentPolyEval monomialEval
@@ -103,13 +103,13 @@ private lemma bivariate_char_poly_eval_eq_zero {s D : ℕ} (hD : 0 < D)
       ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true, Pi.zero_apply, hrel a,
       sub_self]
 
-theorem torus_exponential_sum_assembly : TorusLaurentNegativityGapReduction := by
+theorem torus_laurent_negativity_gap_reduction : TorusLaurentNegativityGapReduction := by
   intro hVanishingPoint hMainApp hRelLead hDet hRoot _ K _ _ σ s m D₀ h c e he hc hNormProd
   have hTorusNonempty : ({x : Fin s → ℂ | IsOnUnitTorus x}).Nonempty := ⟨fun _ => 1, fun _ => by simp⟩
   have hcont : ContinuousOn (fun x => (laurentPolyEval (fun i => σ (c i)) e x).re)
       {x | IsOnUnitTorus x} :=
     continuousOn_of_forall_continuousAt fun x hx =>
-      continuous_at_exp_poly_re _ e fun j h0 => by
+      continuous_at_laurent_poly_re _ e fun j h0 => by
         have h1 := hx j
         rw [h0, norm_zero] at h1
         exact zero_ne_one h1
@@ -120,7 +120,7 @@ theorem torus_exponential_sum_assembly : TorusLaurentNegativityGapReduction := b
   right
   push Not at hpos
   refine ⟨xs, hxs, ?_⟩
-  obtain ⟨A, hANonzero, hADeg, hAApprox⟩ := hMainApp K σ s m D₀ h c e he hc
+  obtain ⟨A, hANonzero, hAHeightBound, hAApprox⟩ := hMainApp K σ s m D₀ h c e he hc
   have hExpPos : 0 < exponentRange s D₀ := by simp [exponentRange]
   have key : ∀ t : ℝ, 0 < t → ∃ x : Fin s → ℂ,
       (laurentPolyEval (fun i => σ (c i)) e xs).re ≤ (laurentPolyEval (fun i => σ (c i)) e x).re ∧
@@ -183,7 +183,7 @@ theorem torus_exponential_sum_assembly : TorusLaurentNegativityGapReduction := b
   rw [bivariate_char_poly_map σ A, leadingCoeff_map_of_injective (map_injective σ σ.injective),
     coe_mapRingHom] at hRelLeadApp
   obtain ⟨hH, hDetBound⟩ := hDet K (Fin s → Fin (2 * exponentRange s D₀)) (monomialCountBound s D₀)
-    (coeffHeightBound s m D₀ h) A hANonzero hADeg
+    (coeffHeightBound s m D₀ h) A hANonzero hAHeightBound
   have hcard : Fintype.card (Fin s → Fin (2 * exponentRange s D₀)) = (2 * exponentRange s D₀) ^ s := by simp
   rw [hcard] at hH hDetBound
   have hp : (polyCharPoly A).leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr (bivariate_char_poly_ne_zero A)

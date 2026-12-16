@@ -41,14 +41,14 @@ theorem adapted_valuation_basis_comap [Fintype σ] [DecidableEq σ] [Algebra.IsA
     · exact ⟨π, fun q => absurd rfl q, by rw [Function.update_self]⟩
     · obtain ⟨w, a, b⟩ := Finset.mem_image.1 (hu l n)
       exact ⟨w, fun _ => a, by rw [Function.update_of_ne n, b]⟩
-  choose w hValuationLtOne two_mul_dist_le_of_geodesics using this
+  choose w hValuationLtOne hwMapEqUpdate using this
   have d' := AdaptedBasisBounds.update_transcendence_coordinate d ((map_ne_zero _).2 z) p
-  rw [← funext two_mul_dist_le_of_geodesics] at d'
+  rw [← funext hwMapEqUpdate] at d'
   refine ⟨fun b q => m _ (Finset.mem_image_of_mem _ q), w, i, ⟨.of_comp (IsScalarTower.toAlgHom k F K) (algebraMap F K).injective d'.1,
     (AdaptedValuationTransport.ScaledPrimitiveForm.composeLeft O _).lt_one_iff_lt_one.2 d'.2.1, fun P a b => (AdaptedValuationTransport.ScaledPrimitiveForm.composeLeft O _).eq_one_iff_eq_one.2 ?_⟩, hValuationLtOne⟩
   rw [Valuation.comap_apply, ← MvPolynomial.aeval_algebraMap_apply]
   exact d'.2.2 P a b
-theorem approximable_family_of_finite_extension (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hSq : UniformPoints2.W.SupportFromAdaptedValuations) (hValuationCancellation : UniformPoints2.W.ValuationCancellation) (supported_log_derivative_bounds : UniformPoints2.W.LocalApproximationEstimates) : UniformPoints2.W.ApproximableFamilyFiniteExtension := by
+theorem approximable_family_of_finite_extension (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (supportFromAdaptedValuations : UniformPoints2.W.SupportFromAdaptedValuations) (hValuationCancellation : UniformPoints2.W.ValuationCancellation) (supported_log_derivative_bounds : UniformPoints2.W.LocalApproximationEstimates) : UniformPoints2.W.ApproximableFamilyFiniteExtension := by
   intro k F K _ _ _ _ _ _ _ _ fin n T₀ Ξ T hExists un O o
   obtain ⟨A, β, h, sub, mem, hHeightBound⟩ := hExists _ (over_comap_algebraMap o)
   obtain ⟨D, f, hD⟩ := hHeightBound.shiftDerivation
@@ -68,7 +68,7 @@ theorem approximable_family_of_finite_extension (hDualDerivations : UniformBound
   · rcases t with t | ⟨i, rfl⟩
     · exact (un O o fun τ t => u1 O o m e τ (.inl t)).2 τ t
     · exact u1 O o m e _ (.inr ⟨i, rfl⟩)
-  refine hSq k K fg (Fin n) _ D' f' _ ⟨fun x => ?_⟩ _ fun O pa => ?_
+  refine supportFromAdaptedValuations k K fg (Fin n) _ D' f' _ ⟨fun x => ?_⟩ _ fun O pa => ?_
   · exact (f'.tb.isAlgebraic_field.1 x).tower_top_of_subalgebra_le (A := (adjoin k (range (algebraMap F K ∘ h))).toSubalgebra) (B := (adjoin k _).toSubalgebra)
       (adjoin.mono k _ _ (range_subset_iff.2 fun i => im (hHeightBound.mem.2.2 i)))
   have o : Over k O := let ⟨u, i, d, _⟩ := pa.2; (hAdaptedBasisProps k K fg (Fin n) O u i d).1.2

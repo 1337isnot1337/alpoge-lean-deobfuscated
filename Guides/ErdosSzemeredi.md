@@ -270,7 +270,7 @@ The theorem is `three_set_estimate_of_inputs`
 ([statement and inputs](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L52-L54)):
 it proves `EntropyToObstructionReduction`, i.e. the implication from the
 five inputs
-[`ExplicitCopyEntropyBound`, `HasBoundedFibers`,
+[`ExplicitCopyEntropyBound`, `ExplicitCopySeparationOrVanishing`,
 `QuotientEntropyGivenProductBound`, `ValuationScaleOfCopySeparation`,
 `ExplicitValuationClosenessBound`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L60-L67)
 to `ObstructionOfSmallSumProduct`. That target says: if
@@ -302,7 +302,7 @@ $1\le(\eta/70)t$ (as $(\eta/70)t=t/s$), $1\le2^{-50s}t$
 ([checks](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L79-L102)).
 These feed the closeness input at $t$. The copy entropy input at $(s,\eta/70)$ gives
 `CopyEntropyBound` $(\eta/70)\ (2^{-50s})$, while
-[`HasBoundedFibers`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L38-L39)
+[`ExplicitCopySeparationOrVanishing`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L38-L39)
 at $(s,\eta/70)$ gives `CopySeparationOrVanishing` $(\eta/70)\ (1/t)\ t$.
 
 **Logarithmic bounds from $N$.** Each factor of

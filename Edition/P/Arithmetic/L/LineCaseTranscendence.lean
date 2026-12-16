@@ -52,10 +52,10 @@ theorem eval_line_of_transcendental {k L : Type} [Field k] [Field L] [Algebra k 
   rw [← MvPolynomial.aeval_eq_eval, hf, ← h2]
 
 theorem transcendental_ratio_of_lines {k L : Type} [Field k] [Field L] [Algebra k L] (ζ η : k)
-    (a : Fin 4 → L) (hShape5 : HasTranscendentalRatio k a) (h0 : a 0 = ζ • a 1) (h2 : a 2 = η • a 3) :
+    (a : Fin 4 → L) (hTransRatio : HasTranscendentalRatio k a) (h0 : a 0 = ζ • a 1) (h2 : a 2 = η • a 3) :
     Transcendental k (a 1 / a 3) := by
   intro hs
-  obtain ⟨i, j, hij⟩ := hShape5
+  obtain ⟨i, j, hij⟩ := hTransRatio
   apply hij
   set c : Fin 4 → k := ![ζ, 1, η, 1] with hc
   set b : Fin 4 → L := ![a 1, a 1, a 3, a 3] with hb

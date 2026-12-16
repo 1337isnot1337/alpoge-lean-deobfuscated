@@ -86,12 +86,12 @@ private theorem valuation_eq_coord_mul_deriv (hS : TranscendenceBasisAlgSize) (h
   obtain ⟨h, hh⟩ := (hS K n z).2 ht a
   obtain ⟨e, c, he, hc, hValPowEq⟩ := (hO K O n h z i a ht.1 (hA h) hh ha).2 hlt
   obtain ⟨⟨hq, -⟩, -, -⟩ := hA 0
-  have hZNonneg3 : z i ≠ 0 := ht.1.ne_zero i
-  have hValZNeZero : O.valuation (z i) ≠ 0 := (Valuation.ne_zero_iff _).2 hZNonneg3
+  have hzNeZero : z i ≠ 0 := ht.1.ne_zero i
+  have hValZNeZero : O.valuation (z i) ≠ 0 := (Valuation.ne_zero_iff _).2 hzNeZero
   obtain ⟨e, rfl⟩ : ∃ e', e = e' + 1 := ⟨e - 1, by omega⟩
   obtain ⟨c, rfl⟩ : ∃ c', c = c' + 1 := ⟨c - 1, by omega⟩
   set η := a ^ (e + 1) / z i ^ (c + 1) with hη
-  have hEtaNeZero : η ≠ 0 := div_ne_zero (pow_ne_zero _ ha) (pow_ne_zero _ hZNonneg3)
+  have hEtaNeZero : η ≠ 0 := div_ne_zero (pow_ne_zero _ ha) (pow_ne_zero _ hzNeZero)
   have hEtaValOne : O.valuation η = 1 := by
     rw [hη, map_div₀, map_pow, map_pow, hValPowEq, div_self (pow_ne_zero _ hValZNeZero)]
   have hLogBound28 := hL K O n z D i ht hD hA
@@ -99,7 +99,7 @@ private theorem valuation_eq_coord_mul_deriv (hS : TranscendenceBasisAlgSize) (h
   obtain ⟨-, hLogEta⟩ := hLogBound28 η |>.1
   replace hLogEta := hLogEta trivial hEtaValOne
   simp only [Derivation.smul_apply, smul_eq_mul] at hLogA hLogEta
-  have hEtaMulPow : η * z i ^ (c + 1) = a ^ (e + 1) := div_mul_cancel₀ _ (pow_ne_zero _ hZNonneg3)
+  have hEtaMulPow : η * z i ^ (c + 1) = a ^ (e + 1) := div_mul_cancel₀ _ (pow_ne_zero _ hzNeZero)
   have hDerivZ : D i (z i) = 1 := by simpa using hD i i
   have h1 : D i (a ^ (e + 1)) = D i (η * z i ^ (c + 1)) := by rw [hEtaMulPow]
   rw [Derivation.leibniz, Derivation.leibniz_pow, Derivation.leibniz_pow, hDerivZ] at h1
@@ -110,7 +110,7 @@ private theorem valuation_eq_coord_mul_deriv (hS : TranscendenceBasisAlgSize) (h
   have hw : w * η = z i * D i η := div_mul_cancel₀ _ hEtaNeZero
   have hu : u * a = z i * D i a := div_mul_cancel₀ _ ha
   have hCastSuccEq : (((c + 1 : ℕ) : ℚ) : K) = ((e : K) + 1) * u - w := by
-    have hNonzero : η * a * z i ^ (c + 1) ≠ 0 := mul_ne_zero (mul_ne_zero hEtaNeZero ha) (pow_ne_zero _ hZNonneg3)
+    have hNonzero : η * a * z i ^ (c + 1) ≠ 0 := mul_ne_zero (mul_ne_zero hEtaNeZero ha) (pow_ne_zero _ hzNeZero)
     apply mul_right_cancel₀ hNonzero
     push_cast
     linear_combination (a * z i ^ (c + 1)) * hw - ((e + 1) * η * z i ^ (c + 1)) * hu - (z i * a) * h1 -

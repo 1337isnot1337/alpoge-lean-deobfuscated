@@ -14,7 +14,7 @@ namespace ArithmeticCore.Complete2
 theorem dual_derivation_basis_reduction : DualDerivationBasisReduction := by
   intro hK hBasisExists hDual k _ _ V τ hτ
   obtain ⟨b⟩ := hBasisExists k V.K V.dim (hK k V)
-  obtain ⟨hT, shiftDeriv, hShiftSpec⟩ := DualDerivationBasisReduction.transcendenceBasis_and_exists_dual_basis b hDual τ hτ
-  exact ⟨fun f => DualDerivationBasisReduction.exists_algOfSize_of_transcendenceBasis hT f, shiftDeriv, hShiftSpec⟩
+  obtain ⟨hT, dualDeriv, hShiftSpec⟩ := DualDerivationBasisReduction.transcendenceBasis_and_exists_dual_basis b hDual τ hτ
+  exact ⟨fun f => DualDerivationBasisReduction.exists_algOfSize_of_transcendenceBasis hT f, dualDeriv, hShiftSpec⟩
 
 end ArithmeticCore.Complete2

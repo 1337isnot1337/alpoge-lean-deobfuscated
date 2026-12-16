@@ -106,7 +106,7 @@ theorem exists_explicit_relation_certificate (a2 : Siegel2.F.GaloisTransitivity)
 
 end PureShimura2.GeometricPointStabilizers.SpecialPointTorsion
 
-theorem PureShimuraBounds2.EffectiveBounds3.EquivariantExponentBounds.finite_doubleCosets_of_bound (a2 : Siegel2.F.GaloisTransitivity) : PureShimuraBounds2.EffectiveBounds3.uniformDimensionWitnessBound2 := fun n R b hn => by
+theorem PureShimuraBounds2.EffectiveBounds3.EquivariantExponentBounds.finite_doubleCosets_of_bound (a2 : Siegel2.F.GaloisTransitivity) : PureShimuraBounds2.EffectiveBounds3.BoundedStabilizerConstant := fun n R b hn => by
   refine ⟨12 ^ PureShimuraBounds2.A 6 R, PureShimuraBounds2.Setup6.up (PureShimuraBounds2.Setup6.scale2 b (PureShimuraBounds2.Setup6.constantLift b (by norm_num)) le_rfl), fun S B f l k => ?_⟩
   obtain ⟨d, r, i, rfl⟩ := f.fin_param
   rw [Set.ncard_range_of_injective i, Nat.card_fin] at l

@@ -31,7 +31,7 @@ theorem chart_cotangent_relations_holds : InfinitesimalFormExistence := by
   have hN : ∀ b a l, (c₀ b a l).totalDegree ≤ N := fun b a l =>
     Finset.le_sup (f := fun t : Fin (r + 1) × Fin (r + 1) × Fin (r + 1) => (c₀ t.1 t.2.1 t.2.2).totalDegree)
       (Finset.mem_univ (b, a, l))
-  choose C hHomogTerm hCoeff10 using fun a b l : Fin (r + 1) => exists_homogeneous_chart_extension (c₀ b a l) b N (hN b a l)
+  choose C hHomogTerm hEvalOnChart using fun a b l : Fin (r + 1) => exists_homogeneous_chart_extension (c₀ b a l) b N (hN b a l)
   refine ⟨N + 1, fun a b l => X b * C a b l - if l = b then ∑ j, X j * C a b j else 0, ?_, ?_, ?_⟩
   · intro a b l
     refine IsHomogeneous.sub ?_ ?_
@@ -55,7 +55,7 @@ theorem chart_cotangent_relations_holds : InfinitesimalFormExistence := by
       intro l
       by_cases hl : l = b
       · subst hl; simp [hyb]
-      · simp [hl, hxb, hCoeff10 a b l R x hxb]
+      · simp [hl, hxb, hEvalOnChart a b l R x hxb]
     simp only [h]
 
 end ArithmeticResults.LogCotangent2

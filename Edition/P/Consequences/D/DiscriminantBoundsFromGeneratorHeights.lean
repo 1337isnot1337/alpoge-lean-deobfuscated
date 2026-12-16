@@ -195,7 +195,7 @@ private theorem log_discr_le_with_factorial (r : ℕ) (K : Type) [Field K] [Numb
   set d := finrank ℚ K with hd
   have hdPos : 0 < d := finrank_pos
   have hdR : (0 : ℝ) < d := by exact_mod_cast hdPos
-  choose n hnPos13 hnle hHeightLe48 using fun j => exists_nat_le_mulHeight₁ (u j)
+  choose n hnPos13 hnle hMulIntegral using fun j => exists_nat_le_mulHeight₁ (u j)
   set v : Fin k → K := fun j => (n j : K) * u j with hvDef
   have hH : ∀ j, mulHeight₁ (u j) ≤ Real.exp (d * T) := by
     intro j
@@ -237,7 +237,7 @@ private theorem log_discr_le_with_factorial (r : ℕ) (K : Type) [Field K] [Numb
   let : Fintype t := Fintype.ofFinite t
   have hIntegral : ∀ i, IsIntegral ℤ (b i) := fun i => by
     rw [Basis.mk_apply]
-    exact is_integral_of_mem_products_up_to (fun j => hHeightLe48 j) (htSubset i.2)
+    exact is_integral_of_mem_products_up_to (fun j => hMulIntegral j) (htSubset i.2)
   have hEmbedNormLe : ∀ i (σ : K →+* ℂ), ‖σ (b i)‖ ≤ R ^ d := fun i σ => by
     rw [Basis.mk_apply]
     exact (norm_embedding_product_le_pow hR σ (hWitness σ) (htSubset i.2)).trans (pow_le_pow_right₀ hR (Nat.sub_le d 1))

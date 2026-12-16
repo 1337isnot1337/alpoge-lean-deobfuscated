@@ -24,10 +24,10 @@ abbrev gen (R k : Type) [Field k] [CommRing R] [Algebra R k] : Spec (.of k) ⟶ 
 
 abbrev modelOver (𝒩 : ImportedSmoothModel A R) : Over (Spec (.of R)) := Over.mk 𝒩.hom
 
-abbrev eval2 (k : Type) [Field k] [Algebra R k] (X : Over (Spec (.of R))) : Over (Spec (.of k)) :=
+abbrev baseChangeToField (k : Type) [Field k] [Algebra R k] (X : Over (Spec (.of R))) : Over (Spec (.of k)) :=
   Over.mk (pullback.snd X.hom (gen R k))
 
-def genericFiberProjection (X : Over (Spec (.of R))) : Over.mk ((eval2 k X).hom ≫ gen R k) ⟶ X :=
+def genericFiberProjection (X : Over (Spec (.of R))) : Over.mk ((baseChangeToField k X).hom ≫ gen R k) ⟶ X :=
   Over.homMk (pullback.fst _ _) pullback.condition
 
 variable (𝒩 : ImportedSmoothModel A R)
@@ -47,7 +47,7 @@ lemma point_to_model_injective {Y : Scheme.{0}} {y : Y ⟶ Spec (.of k)} {P Q : 
     (h : point2 𝒩 P = point2 𝒩 Q) : P = Q :=
   generic_point_ext 𝒩 (congrArg CommaMorphism.left h)
 
-def restrictToGenericFiber {X : Over (Spec (.of R))} (h : X ⟶ modelOver 𝒩) : eval2 k X ⟶ A.toOver :=
+def restrictToGenericFiber {X : Over (Spec (.of R))} (h : X ⟶ modelOver 𝒩) : baseChangeToField k X ⟶ A.toOver :=
   Over.homMk (𝒩.isPullback.lift (pullback.fst _ _ ≫ h.left) (pullback.snd _ _) (by
     have e := Over.w h
     simp only [Over.mk_hom] at e
@@ -77,7 +77,7 @@ lemma model_hom_ext_of_restrict (hN : 𝒩.IsNeron2) {X : Over (Spec (.of R))} [
   model_hom_ext_of_projection hN (by rw [← point_to_model_restrict, ← point_to_model_restrict, h])
 
 lemma exists_extension_of_generic_map (hN : 𝒩.IsNeron2) {X : Over (Spec (.of R))} [Smooth X.hom]
-    (u : eval2 k X ⟶ A.toOver) : ∃ f : X ⟶ modelOver 𝒩, restrictToGenericFiber 𝒩 f = u := by
+    (u : baseChangeToField k X ⟶ A.toOver) : ∃ f : X ⟶ modelOver 𝒩, restrictToGenericFiber 𝒩 f = u := by
   obtain ⟨F, ⟨h1, h2⟩, -⟩ := hN X.left _ X.hom (pullback.snd X.hom (gen R k)) (pullback.fst _ _)
     inferInstance (IsPullback.of_hasPullback _ _) u.left (Over.w u)
   exact ⟨Over.homMk F h1, generic_point_ext 𝒩 (by rw [restrict_to_generic_fiber_left]; exact h2)⟩
@@ -137,7 +137,7 @@ open CartesianMonoidalCategory MonoidalCategory
 variable {k R : Type} [Field k] [CommRing R] [Algebra R k] {A : AbelianVariety2 k}
   {𝒩 : ImportedSmoothModel A R}
 
-def genericFiberMap {X Z : Over (Spec (.of R))} (h : X ⟶ Z) : eval2 k X ⟶ eval2 k Z :=
+def genericFiberMap {X Z : Over (Spec (.of R))} (h : X ⟶ Z) : baseChangeToField k X ⟶ baseChangeToField k Z :=
   Over.homMk (pullback.lift (pullback.fst X.hom (gen R k) ≫ h.left) (pullback.snd _ _)
     (by rw [Category.assoc, Over.w h]; exact pullback.condition)) (pullback.lift_snd _ _ _)
 
@@ -147,12 +147,12 @@ lemma restrict_to_generic_fiber_comp {X Z : Over (Spec (.of R))} (h : X ⟶ Z) (
     simp only [genericFiberMap, Over.comp_left, Over.homMk_left, Category.assoc, restrict_to_generic_fiber_left]
     rw [pullback.lift_fst_assoc, Category.assoc])
 
-def ext' (hN : 𝒩.IsNeron2) (X : Over (Spec (.of R))) [Smooth X.hom] (u : eval2 k X ⟶ A.toOver) :
+def ext' (hN : 𝒩.IsNeron2) (X : Over (Spec (.of R))) [Smooth X.hom] (u : baseChangeToField k X ⟶ A.toOver) :
     X ⟶ modelOver 𝒩 :=
   (exists_extension_of_generic_map hN u).choose
 
 lemma restrict_extension (hN : 𝒩.IsNeron2) (X : Over (Spec (.of R))) [Smooth X.hom]
-    (u : eval2 k X ⟶ A.toOver) : restrictToGenericFiber 𝒩 (ext' hN X u) = u :=
+    (u : baseChangeToField k X ⟶ A.toOver) : restrictToGenericFiber 𝒩 (ext' hN X u) = u :=
   (exists_extension_of_generic_map hN u).choose_spec
 
 def extendedOne (hN : 𝒩.IsNeron2) : 𝟙_ _ ⟶ modelOver 𝒩 := ext' hN _ 1
@@ -204,7 +204,7 @@ variable {k R : Type} [Field k] [CommRing R] [Algebra R k] {A : AbelianVariety2 
   {𝒩 : ImportedSmoothModel A R}
 
 def liftToGenericFiber {Y : Scheme.{0}} {y : Y ⟶ Spec (.of k)} {Z : Over (Spec (.of R))}
-    (L : Over.mk (y ≫ gen R k) ⟶ Z) : Over.mk y ⟶ eval2 k Z :=
+    (L : Over.mk (y ≫ gen R k) ⟶ Z) : Over.mk y ⟶ baseChangeToField k Z :=
   Over.homMk (pullback.lift L.left y (Over.w L)) (pullback.lift_snd _ _ _)
 
 lemma point_to_model_lift_comp_restrict {Y : Scheme.{0}} {y : Y ⟶ Spec (.of k)} {Z : Over (Spec (.of R))}

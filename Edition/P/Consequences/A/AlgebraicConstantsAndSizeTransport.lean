@@ -72,7 +72,7 @@ theorem derive_generic_point_size_bound : UniversalPointReduction := by
   haveI : CharZero S.E := charZero_of_injective_algebraMap (algebraMap S.k S.E).injective
   haveI : IsAlgClosed S.E := IsAlgClosure.isAlgClosed S.k
   let x : Option (Fin (S.r + 1)) → K₀ := fun i => i.elim (algebraMap S.k K₀ θ) ξ
-  obtain ⟨m, Ω, _, _, _, W, T, hgm, hWDef, hspec, hbasis, hsize, hVanish⟩ :=
+  obtain ⟨m, Ω, _, _, _, W, T, hgm, hIterLeGPrime, hspec, hbasis, hsize, hVanish⟩ :=
     hGPrime g (Option (Fin (S.r + 1))) K₀ x (by simp; omega)
   letI : Algebra S.E Ω := ((algebraMap K₀ Ω).comp (algebraMap S.E K₀)).toAlgebra
   letI : Algebra S.k Ω := ((algebraMap K₀ Ω).comp (algebraMap S.k K₀)).toAlgebra
@@ -81,7 +81,7 @@ theorem derive_generic_point_size_bound : UniversalPointReduction := by
   haveI : IsScalarTower S.k S.E Ω := IsScalarTower.of_algebraMap_eq fun c => by
     change algebraMap K₀ Ω (algebraMap S.k K₀ c) = algebraMap K₀ Ω (algebraMap S.E K₀ (algebraMap S.k S.E c))
     exact congrArg (algebraMap K₀ Ω) (IsScalarTower.algebraMap_apply S.k S.E K₀ c)
-  have hmLeGPrime : m ≤ G' g := (Function.id_le_iterate_of_id_le hSelfLeG 50 m).trans hWDef
+  have hmLeGPrime : m ≤ G' g := (Function.id_le_iterate_of_id_le hSelfLeG 50 m).trans hIterLeGPrime
   have h2 : 2 ≤ G^[50] m :=
     le_trans (le_trans (by omega) (le_trans (Nat.le_self_pow (by omega) (m + 2)) (hG.2 m)))
       (Function.id_le_iterate_of_id_le hSelfLeG 49 (G m))

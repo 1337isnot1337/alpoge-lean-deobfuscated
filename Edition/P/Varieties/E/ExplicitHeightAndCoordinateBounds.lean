@@ -40,8 +40,8 @@ open SmoothHypersurfaces2.Vojta
 
 namespace ProjectiveVarieties2.K
 
-theorem coordinate_gauge_input : C.ProofRoadmap where
-  gauge := C.asymp_restriction_holds
+theorem proof_roadmap : C.ProofRoadmap where
+  gauge := C.hasFrameWitness_of_foundations
   asympRestrict := C.general_type_of_sections
   foundation := C.valuative_homogeneous_lift
   asympLift := C.sections_of_general_type
@@ -65,9 +65,9 @@ theorem coordinate_gauge_input : C.ProofRoadmap where
   explicitConst := C.bounded_ramification_field_count
   explicitBound := C.family_count_by_fields
   effective := C.combined_explicit_bounds_of_counts
-  inst := C.second_counting_condition3
+  inst := C.model_implies_derivationGenerated
 
-theorem explicit_coordinate_estimates : C.CoreFoundations :=
+theorem core_foundations_hold : C.CoreFoundations :=
   have o := to_combined_input
   have e := E.arithmetic_toolkit_holds
   have l := E.height_constants_input
@@ -83,7 +83,7 @@ theorem explicit_coordinate_estimates : C.CoreFoundations :=
     height_estimates_input.uniformBound4 o uniform_bound_inputs_holds hB.patchData, height_estimates_input.patchCompatibility o uniform_bound_inputs_holds (height_estimates_input.directionsBound o) hB.patchData,
     SmoothHypersurfaces2.algebraic_component_inputs.traceDual o.heightInput, SmoothHypersurfaces2.field_and_counting_inputs.hull SmoothHypersurfaces2.field_and_counting_inputs.hullInput, ge.1, ge.2.2⟩
 
-theorem coordinate_height_constants : C.SearchFoundations :=
+theorem search_foundations_hold : C.SearchFoundations :=
   have f := E.definability_toolkit_holds
   have l := E.height_constants_input
   ⟨f, l.searchInput f, l.searchAux f, l.jointSearchAux f (l.searchInput f) (l.searchAux f)⟩
@@ -106,7 +106,7 @@ theorem controlled_approximation : ControlledApproximation :=
     main_results2.1 K.rational_frame_integrality K.point_bound_consequence B.imported_foundations.etaInput B.imported_foundations.additionLawsExistIff F.good_reduction_main
 
 theorem importedLogarithmicGeneralBound : FieldCase2.ImportedGeneralCase := (F.cases_of_input_bound B.imported_foundations.additionLawsExistIff F.good_reduction_main).2.2
-  (K.GeneralPosition2.combine_explicit_coordinate_bounds K.explicit_coordinate_estimates K.coordinate_height_constants K.coordinate_gauge_input (E.height_constants_input.search E.definability_toolkit_holds) B.integral_log_tensor_expansion K.rational_frame_integrality K.height_tail_compactness_consequence K.point_bound_consequence)
+  (K.GeneralPosition2.combine_explicit_coordinate_bounds K.core_foundations_hold K.search_foundations_hold K.proof_roadmap (E.height_constants_input.search E.definability_toolkit_holds) B.integral_log_tensor_expansion K.rational_frame_integrality K.height_tail_compactness_consequence K.point_bound_consequence)
 
 theorem count2 : GeneralTypeCase2.Count2 := (G.cases_of_input_bound K.general_type_estimate_input K.general_type_chart_input).1 importedLogarithmicGeneralBound
 

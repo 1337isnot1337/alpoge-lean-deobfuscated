@@ -47,7 +47,7 @@ theorem prod_mem2 (hR : IsAdditiveRelation R) {α : Type} (s : Finset α) {a : �
     exact F.mul (hR.add _ _) (h i (Finset.mem_insert_self _ _))
       (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
-theorem pow_mem_scaled_span (hR : IsAdditiveRelation R) {a : M} {x : A} (h : x ∈ F.G (R a)) (n : ℕ) : x ^ n ∈ F.G (R (n • a)) := by
+theorem pow_mem_nsmul (hR : IsAdditiveRelation R) {a : M} {x : A} (h : x ∈ F.G (R a)) (n : ℕ) : x ^ n ∈ F.G (R (n • a)) := by
   simpa using F.prod_mem2 hR (Finset.range n) (a := fun _ => a) (x := fun _ => x) fun _ _ => h
 
 theorem natCast_mul_mem {S : W → Prop} {x : A} (h : x ∈ F.G S) (z : ℕ) : (z : A) * x ∈ F.G S := by
@@ -59,7 +59,7 @@ theorem prod_mem_true {α : Type} (s : Finset α) {x : α → A} (h : ∀ i ∈ 
   F.prod_mem2 (R := fun (_ : ℕ) _ => True) ⟨trivial, fun _ _ _ _ _ _ => trivial⟩ s (a := fun _ => 0) h
 
 theorem pow_mem_true {x : A} (h : x ∈ F.G fun _ => True) (n : ℕ) : x ^ n ∈ F.G fun _ => True :=
-  F.pow_mem_scaled_span (R := fun (_ : ℕ) _ => True) ⟨trivial, fun _ _ _ _ _ _ => trivial⟩ (a := 0) h n
+  F.pow_mem_nsmul (R := fun (_ : ℕ) _ => True) ⟨trivial, fun _ _ _ _ _ _ => trivial⟩ (a := 0) h n
 
 theorem prod_sub_one_mem {S : W → Prop} (hS : ∀ w w', S w → S (w + w')) {α : Type} (s : Finset α) {x : α → A}
     (h : ∀ i ∈ s, x i - 1 ∈ F.G S) : ∏ i ∈ s, x i - 1 ∈ F.G S := by

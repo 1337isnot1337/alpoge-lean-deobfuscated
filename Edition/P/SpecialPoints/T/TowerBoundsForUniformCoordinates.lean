@@ -56,7 +56,7 @@ theorem uniform_coordinate_bounds_mono {C} (h : UniformCoordinateBounds L J θ M
       rcases (C δ 1 * d).eq_zero_or_pos with y | y
       · rw [y, Nat.cast_zero, zero_pow p.ne']; positivity
       · exact pow_le_pow_right₀ (Nat.one_le_cast.2 y) l), q.2⟩⟩⟩⟩⟩
-theorem fin (sp : SpecialStructureSpec) (fr : frameExistence2) {S : Scheme2} {D : Datum2} {θ : Fin r → Frame2 D.L D.y₀ → ℂ} (M0 : 0 < M) (hCubeMul : 3 ∣ M)
+theorem fin (sp : SpecialStructureSpec) (fr : OptimalFinitenessFromThetaBounds) {S : Scheme2} {D : Datum2} {θ : Fin r → Frame2 D.L D.y₀ → ℂ} (M0 : 0 < M) (hCubeMul : 3 ∣ M)
     (z : (S.C D).ζ M ∈ IntermediateField.adjoin ℚ {ζ}) (normExponent : ImportedModel D.L D.y₀ θ M t ζ) (w : AuxiliaryBounds D ((S.C D).θ M) θ ζ a)
     (d : GaussianFiltrationData D M ((S.C D).θ M) b (local_constancy_of_analytic_ring D.n b)) (c : polyTorsionLevelBound D M ((S.C D).θ M) b) (h : 16 ≤ b) (q : (S.C D).r M ≤ b) (l : 8 * b ≤ κ)
     (l' : a < κ) : UniformCoordinateBounds D.L D.y₀ θ M ζ (SampleDomain D.n κ) κ := by

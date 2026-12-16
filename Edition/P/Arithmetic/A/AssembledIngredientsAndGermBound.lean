@@ -50,7 +50,7 @@ theorem arithmetic_proof_inputs : ArithmeticProofInputs where
   residue_step := ProofSteps.coordinate_valuation_props
   ramification_modulus2 := ProofSteps.derivation_integrality ProofSteps.transcendence_basis_alg_size ProofSteps.valuation_integrality_criterion ProofSteps.valuation_power_relation
     (ProofSteps.log_derivative_extension (TensorValuationExtension.algebraic_control_from_root_bounds TensorValuationExtension.simple_root_log_derivative_bound TensorValuationExtension.separated_root_coeff_bound TensorValuationExtension.nearest_root_critical_point)
-      TensorValuationExtension.derivation_lift_to_algebraic_closure) ProofSteps.integral_closure_adjoin
+      TensorValuationExtension.derivation_lift_to_algebraic_closure) ProofSteps.derivative_clears_integral_elements
   iterated_derivatives := ProofSteps.iterated_derivative_bounds
   det_criterion := ProofSteps.derivation_det_facts
   derivationExtension := EffectiveDerivationBounds.criterion_drop_finiteness (EffectiveDerivationBounds.pole_to_criterion LogJacobianBounds.exists_pole_valuation EffectiveDerivationBounds.valuation_derivation_bound)

@@ -18,10 +18,10 @@ def SharpMordellDisc2 (G : ℕ → ℕ) : Prop := ∀ (s : ℕ) (F : Type) [Fiel
   finrank ℚ F ≤ s → 2 < 2 * P.C.genus2 + P.degree3 → P.C.genus2 + P.degree3 ≤ s →
     discHeight2 F P ≤ (1 + 1 / (s + 1)) * P.normalizedLogConductor2 + G s
 
-theorem disc_height_family_of_comparisons (weilDiscs : WeilOfDiscs2) (additional_joint_input_proof : DiscsOfWeil2) : DiscIsPsi2 := by
+theorem disc_height_family_of_comparisons (weilDiscs : WeilOfDiscs2) (discsOfWeil : DiscsOfWeil2) : DiscIsPsi2 := by
   intro γ n hn hyp Φ
   obtain ⟨c, hc⟩ := weilDiscs γ (n - 1) (by omega) Φ.toPointedFamily2 _ _ _ _ _ Φ.isAmple Φ.pos Φ.presentation
-  obtain ⟨c', hc'⟩ := additional_joint_input_proof γ (n - 1) (by omega) Φ.toPointedFamily2 _ _ _ _ _ Φ.isAmple Φ.pos Φ.presentation
+  obtain ⟨c', hc'⟩ := discsOfWeil γ (n - 1) (by omega) Φ.toPointedFamily2 _ _ _ _ _ Φ.isAmple Φ.pos Φ.presentation
   refine ⟨max c c', fun F _ _ P w gen hw => ?_⟩
   have low : w - c ∈ lowerBounds {h | P.DiscLe2 h} := fun h hh => sub_le_iff_le_add.2 (hc F P w gen hw h hh)
   have h₁ : discHeight2 F P ≤ w + c' := csInf_le ⟨_, low⟩ (hc' F P w gen hw)

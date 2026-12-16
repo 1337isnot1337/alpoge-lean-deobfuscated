@@ -14,7 +14,7 @@ open Matrix Module NumberField PureShimura2.L PureShimura2.LinearGroup PureShimu
 open Transfer4 (RulePiece logT ForwardStep)
 open scoped IntermediateField
 theorem _root_.PureShimuraBounds2.EffectiveStabilizerBounds.bound_of_galois_inputs (f1 : ThetaMatrixArithmetic.pairedRowProduct) (lv : F.CanonicalHeights2) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (c2 : F.hTwoLeC) (m0 : FrobeniusNorm) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (t1 : StabilizerFixesCentralizerModLevel) (truncWittVars_of_not_dvd : SelfCorrespondencePreservesLeafSpace)
-    (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) (S : Scheme2) : PureShimuraBounds2.EffectiveStabilizerBounds.geomProduct S := by
+    (eq_zero_of_posDef_conj : CorrespondenceCommutesWithCentralizer) (S : Scheme2) : PureShimuraBounds2.EffectiveStabilizerBounds.PairedSubspaceWitnessFromTowerBounds S := by
   rintro D U₀ D' shiftedIndex weightedSections n hFlipConjugate cI hModelExists hSchemeBound iso ⟨c, _, core⟩ ⟨cP, _, rank_and_reduction_of_inputs⟩
   haveI : NumberField (⊥ : ComplexSubfield) := ⟨⟩
   have : (NumberField.discr (⊥ : ComplexSubfield)).natAbs ≤ weightedSections := by

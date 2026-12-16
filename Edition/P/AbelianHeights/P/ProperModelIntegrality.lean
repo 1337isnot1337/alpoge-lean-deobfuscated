@@ -18,6 +18,6 @@ def SmoothModelIntegrality : Prop := ∀ (K : IntermediateField ℚ (AlgebraicCl
   (𝒩 : ImportedSmoothModel A (𝓞 K)) (law : GrpObj (Over.mk 𝒩.hom)), IsProper 𝒩.hom → IsLaw2 𝒩 law →
     GeometricallyIntegral 𝒩.hom ∧ HasSemiabelianReduction2 𝒩
 
-def ModelIntegralityReduction : Prop := ValuationRingExtension → BaseChangePointsEquiv → CMFieldProperties2 → ProperModelConnectedFibers → SmoothModelIntegrality
+def ModelIntegralityReduction : Prop := ValuationRingExtension → BaseChangePointsEquiv → SplitToriAndAbelianVarietiesAreSemiabelian → ProperModelConnectedFibers → SmoothModelIntegrality
 
 end ArithmeticCore.AbelianHeights2.Semiabelian2

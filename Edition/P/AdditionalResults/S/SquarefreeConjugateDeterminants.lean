@@ -86,11 +86,11 @@ theorem det_mem_of_conjugate_endpoints (c : WithoutComplexMultiplication2 x) (a 
   exact ⟨y, Z, b.trans ⟨σ, f⟩, w pr, u, v⟩
 
 theorem criterion_of_squarefree_ord_compl (c : WithoutComplexMultiplication2 x) (h : ∀ n, HasPrimitiveIsogenyOfDet x n → Squarefree (ordCompl[p] n.natAbs)) : IsogenyDegreeCompatible p x :=
-  fun t X Y Z j productDomain hYPrimitive hProdAux hDegreeXLe hAffineCompat2 intCastVec => by
-    have a := h _ (det_mem_of_conjugate_endpoints hC hI c (j 0) (j 1) productDomain hDegreeXLe)
-    obtain ⟨k, -, e⟩ := exists_smul_of_primitive_compatible (non_cm_of_conjugate_j hC c (j 0).choose_spec) hProdAux intCastVec (hAffineCompat2.mul_comp2 hDegreeXLe)
+  fun t X Y Z j hXPrimitive hYPrimitive hZPrimitive hXMobius hAffineCompat2 hZMobius => by
+    have a := h _ (det_mem_of_conjugate_endpoints hC hI c (j 0) (j 1) hXPrimitive hXMobius)
+    obtain ⟨k, -, e⟩ := exists_smul_of_primitive_compatible (non_cm_of_conjugate_j hC c (j 0).choose_spec) hZPrimitive hZMobius (hAffineCompat2.mul_comp2 hXMobius)
     refine ⟨a, squarefree_product_eq_gcd_sq_mul (k := ordCompl[p] k.natAbs) a (h _ (det_mem_of_conjugate_endpoints hC hI c (j 1) (j 2) hYPrimitive hAffineCompat2))
-      (h _ (det_mem_of_conjugate_endpoints hC hI c (j 0) (j 2) hProdAux intCastVec)) ?_⟩
+      (h _ (det_mem_of_conjugate_endpoints hC hI c (j 0) (j 2) hZPrimitive hZMobius)) ?_⟩
     simp only [detCoprimePart, sq, ← Nat.ordCompl_mul, ← Int.natAbs_mul]
     rw [← sq, ← e, det_mul, mul_comm]
 
@@ -108,9 +108,9 @@ theorem exists_isogeny_of_prime_dvd [Fact l.Prime] (c : WithoutComplexMultiplica
   refine ⟨B, d, fun y' Y' j' hjSpec hPhiFst u' => target_matches (reduce_adjugate l Y ▸ periods_ne_zero (primitive_adjugate pr)) e (by_contra fun f => v ?_)⟩
   have h := hPhiFst.mul_comp2 (affineCompatible_adjugate2 hAffineCompat2)
   obtain ⟨R, hPrimitive13, hCompatible15⟩ := exists_primitive_compatible2 h
-  obtain ⟨k, hkMem, hkSpec⟩ := exists_smul_of_primitive_compatible (non_cm_of_affine_compatible c hAffineCompat2) hPrimitive13 hCompatible15 h
+  obtain ⟨k, hSmulEq, hkSpec⟩ := exists_smul_of_primitive_compatible (non_cm_of_affine_compatible c hAffineCompat2) hPrimitive13 hCompatible15 h
   refine ⟨_, det_mem_of_conjugate_endpoints hC hI c j j' hPrimitive13 hCompatible15, (int_prime_of_fact_prime l).pow_dvd_of_dvd_mul_left _ (a := k ^ 2) (fun z => f ?_) ?_⟩
-  · rw [← reduce_adjugate, ← reduceMod_mul2, hkMem, reduce_smul3, (ZMod.intCast_zmod_eq_zero_iff_dvd _ l).2 ((int_prime_of_fact_prime l).dvd_of_dvd_pow z),
+  · rw [← reduce_adjugate, ← reduceMod_mul2, hSmulEq, reduce_smul3, (ZMod.intCast_zmod_eq_zero_iff_dvd _ l).2 ((int_prime_of_fact_prime l).dvd_of_dvd_pow z),
       zero_smul]
   · rw [← hkSpec, det_mul, det_adjugate_two, pow_succ']
     exact mul_dvd_mul u' u
@@ -125,12 +125,12 @@ theorem exists_conjugate_prime_step [Fact l.Prime] (c : WithoutComplexMultiplica
   obtain ⟨Y, hAffineCompat2, hYSpec39, hYPrimitive⟩ := move hI c' hPhiFst (σ.symm_apply_eq.2 e.symm) h
   obtain ⟨W, hWSpec21, -, hWEq24⟩ := exists_compatible_div_of_reduction_zero (l := l) (b.mul_comp2 (affineCompatible_adjugate2 hAffineCompat2)) (by
     rw [reduceMod_mul2, reduce_adjugate, g y Y ((AreGaloisConjugate.trans ⟨σ, e⟩ j).trans ⟨_, h⟩) (hYPrimitive pr) hAffineCompat2 (hYSpec39 ▸ u)])
-  obtain ⟨W', hWSubset, hWPrimeAux, -⟩ := move hI (non_cm_of_affine_compatible c hAffineCompat2) hWSpec21 (σ.symm_apply_eq.1 h).symm f
+  obtain ⟨W', hWPrimeMobius, hWPrimeAux, -⟩ := move hI (non_cm_of_affine_compatible c hAffineCompat2) hWSpec21 (σ.symm_apply_eq.1 h).symm f
   rw [det_mul, det_adjugate_two, d, sq, mul_assoc, mul_right_inj' (int_prime_of_fact_prime l).ne_zero] at hWEq24
   have k : reduceMod l (B' * (B'.adjugate * W')) = 0 :=
     reduction_eq_zero_iff_exists_smul.2 ⟨W', by rw [← Matrix.mul_assoc, mul_adjugate, d', smul_one_mul]⟩
   rw [← reduce_adjugate, ← reduceMod_mul2]
-  rcases eq_or_eq_neg_of_primitive_det_eq (non_cm_of_affine_compatible c' hPhiFst) (primitive_adjugate pr) (affineCompatible_adjugate2 hPhiFst) ((affineCompatible_adjugate2 b').mul_comp2 hWSubset) (by
+  rcases eq_or_eq_neg_of_primitive_det_eq (non_cm_of_affine_compatible c' hPhiFst) (primitive_adjugate pr) (affineCompatible_adjugate2 hPhiFst) ((affineCompatible_adjugate2 b').mul_comp2 hWPrimeMobius) (by
     rw [det_mul, det_adjugate_two, det_adjugate_two, d', hWPrimeAux, ← hWEq24, hYSpec39]) with r | r
   · rwa [← r]
   · rwa [r, Matrix.mul_neg, ← neg_one_smul ℤ, reduce_smul3, smul_eq_zero_iff_right (by simp)] at k
@@ -169,9 +169,9 @@ theorem exists_reduced_interpretation (N : ℕ) (hNNeZero11 : N ≠ 0) (hN : ∀
     have h := hN _ ⟨x', E, ⟨σ, e⟩, pE, hECompat, rfl⟩
     rw [Nat.cast_mul] at h
     by_cases v : (l : ℤ) ^ 2 ∣ E.det
-    · obtain ⟨V, hVOpen, -, hVSpec⟩ := exists_compatible_div_of_reduction_zero hWSpec21 (k v)
+    · obtain ⟨V, hVMobius, -, hVSpec⟩ := exists_compatible_div_of_reduction_zero hWSpec21 (k v)
       rw [← hWEq24, hVSpec, sq, mul_assoc, mul_dvd_mul_iff_left (int_prime_of_fact_prime l).ne_zero] at h
-      exact (primitive_det_dvd hNonCM hPrimitive13 hCompatible15 hVOpen).trans (dvd_of_mul_left_dvd h)
+      exact (primitive_det_dvd hNonCM hPrimitive13 hCompatible15 hVMobius).trans (dvd_of_mul_left_dvd h)
     refine (primitive_det_dvd hNonCM hPrimitive13 hCompatible15 hWSpec21).trans (hWEq24 ▸ ?_)
     by_cases v' : (l : ℤ) ∣ E.det
     · obtain ⟨m, hm⟩ := v'
@@ -194,7 +194,7 @@ theorem exists_reduced_interpretation (N : ℕ) (hNNeZero11 : N ≠ 0) (hN : ∀
     rw [← Matrix.mul_assoc, o, Matrix.smul_mul, Matrix.mul_assoc, k, Matrix.mul_smul, smul_comm]
 
 omit [Fact p.Prime] in
-theorem compatibleCM_of_ext (hE : Ext) : CompatibleNonCMWitnessExists := fun p _ K _ _ ι x φ _ S => by
+theorem compatibleNonCM_of_ext (hE : Ext) : CompatibleNonCMWitnessExists := fun p _ K _ _ ι x φ _ S => by
   obtain ⟨j, hj⟩ := (hE K ι).2 (modularJ x) fun σ h => by
     obtain ⟨P, P', M, c, rfl, a, r, -⟩ := S.fix σ h
     rw [conjugate_j_of_translation r, a]

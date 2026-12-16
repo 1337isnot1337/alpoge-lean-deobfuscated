@@ -20,7 +20,7 @@ open scoped NNReal ENNReal nonZeroDivisors
 
 namespace HeightComparison3
 
-theorem exists_finite_field_lift_matrix {K L₁ : Type} [Field K] [NumberField K] [Field L₁] [NumberField L₁] (a : K →+* AlgebraicNumbers3)
+theorem exists_common_number_field_lift {K L₁ : Type} [Field K] [NumberField K] [Field L₁] [NumberField L₁] (a : K →+* AlgebraicNumbers3)
     (e : L₁ →+* AlgebraicNumbers3) (c : AlgebraicNumbers3) : ∃ (L₂ : Type) (_ : Field L₂) (_ : NumberField L₂) (a₂ : L₂ →+* AlgebraicNumbers3)
       (i : K →+* L₂) (i₁ : L₁ →+* L₂) (c₀ : L₂), a₂.comp i = a ∧ a₂.comp i₁ = e ∧ a₂ c₀ = c := by
   let aQ := a.toRatAlgHom
@@ -72,12 +72,12 @@ theorem one_le_scaled_norm_pow {x y : ℝ≥0} {N N' : ℝ≥0∞} {r : ℕ} (hx
 end HeightComparison3
 
 public theorem frame_height_bounds : FrameHeightBoundCriterion := by
-  intro hEmb hLevel hNormAux hBase hGSize hScoreBound K E F _ _ _ _ _ _ a ψ hClosed L E' F' _ _ _ _ _ _ b ψ' hClosure
+  intro hEmb hLevel hNormAux hBase hGSize hIdealHeightBound K E F _ _ _ _ _ _ a ψ hClosed L E' F' _ _ _ _ _ _ b ψ' hClosure
     g g' r m m' c H hr hc hreg hRegular9 hRegular48 hloc hLocBound hbelow
   classical
   obtain ⟨L₁, _, _, a₁, hm'⟩ := hbelow
   obtain ⟨e₁, he₁⟩ := (hEmb L b).2.2.2 L₁ a₁
-  obtain ⟨L₂, _, _, a₂, iK, i₁, c₀, hCompat, hi₁, hc₀⟩ := HeightComparison3.exists_finite_field_lift_matrix a e₁ c
+  obtain ⟨L₂, _, _, a₂, iK, i₁, c₀, hCompat, hi₁, hc₀⟩ := HeightComparison3.exists_common_number_field_lift a e₁ c
   obtain ⟨⟨K₂, _, _, _, hK₂⟩, hψ₂⟩ := (hLevel K E F a ψ hClosed).2 L₂ iK a₂ hCompat
   obtain ⟨ψ₂, hPsiSpec, hPsi2Comp, -⟩ := hψ₂ K₂ hK₂
   letI : Algebra K L₂ := iK.toAlgebra
@@ -112,7 +112,7 @@ public theorem frame_height_bounds : FrameHeightBoundCriterion := by
     simp only [hf₂, hx₂, hPsiTwoAlg]
     rw [map_mul, map_inv₀, hc₀, map_mul, map_inv₀]
     exact HeightComparison3.one_le_scaled_norm_pow hx h1 hl
-  have hD := hScoreBound L₂ K₂ F a₂ ψ₂ hPsiSpec g m₂ J r hJNe hr (hDescent.mpr hRegular48) hCover13
+  have hD := hIdealHeightBound L₂ K₂ F a₂ ψ₂ hPsiSpec g m₂ J r hJNe hr (hDescent.mpr hRegular48) hCover13
   refine HeightComparison3.formIdealHeightBound_mono (hGalois _ hD) ?_
   have hσ : ∀ σ : L₂ →+* ℂ, 2 * Real.log ‖σ c₀‖ +
       Real.log (m'.archSqNorm2 (σ.comp (i₁.comp a₁))).toReal ≤ r * Real.log (m.archSqNorm2 (σ.comp iK)).toReal := by

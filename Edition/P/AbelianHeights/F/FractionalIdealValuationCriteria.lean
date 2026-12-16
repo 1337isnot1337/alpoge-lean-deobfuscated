@@ -136,7 +136,7 @@ public theorem ideal_power_spec : idealPowerStatement := by
   have hAlgComp : (algebraMap L' K').comp (b₀.comp a₀) = (algebraMap K K').comp (algebraMap L K) := hc.1.symm
   set M := Neron2.heightBoundOfLocalArchBounds.smoothMultiplierSubmodule L' K' (m.formIn2 L' K')
   have hMNeBot : M ≠ ⊥ := fun h => hC0Ne ((Submodule.eq_bot_iff _).mp h c₀ hc₀)
-  obtain ⟨J', hRegular, hJLe, hJAbs⟩ := exists_fractional_ideal_extension_norm_pow (L' := L') hIndexJ
+  obtain ⟨J', hJPrimeNeZero, hJLe, hJAbs⟩ := exists_fractional_ideal_extension_norm_pow (L' := L') hIndexJ
   have hbound : ∀ c ∈ M, ∀ w : HeightOneSpectrum (𝓞 L'), ∃ z ∈ J', w.valuation L' c ^ n ≤ w.valuation L' z := by
     intro c hc w
     obtain ⟨d, hd, hle⟩ := hS (b₀.comp a₀) hAlgComp w c hc
@@ -161,7 +161,7 @@ public theorem ideal_power_spec : idealPowerStatement := by
     apply hMNeBot
     simpa [hI3] using congrArg FractionalIdeal.coeToSubmodule h
   refine ⟨I, hI0, rfl, ?_⟩
-  have hPowLe : I ^ n ≤ J' := pow_le_of_valuation_dominated hRegular hn.ne' fun c hc w => hbound c hc w
+  have hPowLe : I ^ n ≤ J' := pow_le_of_valuation_dominated hJPrimeNeZero hn.ne' fun c hc w => hbound c hc w
   have hle := Neron2.heightBoundOfLocalArchBounds.absNorm_antitone (pow_ne_zero n hI0) hPowLe
   rw [map_pow] at hle
   have hNormPos : (0 : ℝ) < ((FractionalIdeal.absNorm J : ℚ) : ℝ) := by

@@ -34,7 +34,7 @@ private theorem importedBound_le_pow (hGrowth49 : GrowthIterationProperties) (b 
 
 
 
-theorem level_one_assembly_bound : ForwardChainObstructionReduction := by
+theorem forward_chain_obstruction_reduction : ForwardChainObstructionReduction := by
   intro hBounds hGrowth49 cancel bound wide algebra γ α β κ _ _ _ _ den num ρ u n len y g hn hy hyg hden hnum hρ F _ _ J
     γ' c z τ M hP hRhoBound17 hγ' imported_bound_spec
   have hy1 : 1 ≤ y := by omega

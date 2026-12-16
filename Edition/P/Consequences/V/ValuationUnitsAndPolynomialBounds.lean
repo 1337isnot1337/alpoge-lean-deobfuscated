@@ -18,7 +18,7 @@ private lemma valuation_eq_one_of_order_zero2 {K : Type} [Field K] [NumberField 
     unfold valuationOrder2 at h; omega
   rw [← WithZero.exp_log h0, hl, WithZero.exp_zero]
 
-theorem group_estimate_of_polynomial_bound : UnitBoundFromFrame := by
+theorem unit_bound_from_frame_holds : UnitBoundFromFrame := by
   intro hB G hF g k hg K _ _ hK s t hs ht hex Q hQ
   have hf : Bounded2 g (X 1 - 1 : MvPolynomial (Fin 2) ℤ) := by
     have h1 := (hB (Fin 2) (Fin 2) 1 g 0 0).2.2.1 1

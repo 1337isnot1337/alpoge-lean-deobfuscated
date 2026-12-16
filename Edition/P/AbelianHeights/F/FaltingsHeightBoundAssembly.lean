@@ -91,9 +91,9 @@ public theorem height_bound_assembly4 : ackBoundStep := by
     obtain ⟨σ, rfl⟩ := (hSL L a').2.2.1 s
     rw [archSqNorm_comp hAL hAB hψ' m' σ, hCoeff, hCoord]
     exact hPairData.2.2 σ
-  have hModelBound2 : formIdealNonzero m' := hMainBound L _ Ψ a' ψ' hψ' (8 * A.dim) m' (by rw [hCoeff, hCoord]; exact hFirstSpec)
+  have hModelFormIdealNonzero : formIdealNonzero m' := hMainBound L _ Ψ a' ψ' hψ' (8 * A.dim) m' (by rw [hCoeff, hCoord]; exact hFirstSpec)
   have hT2 := (hT (8 * A.dim)).2 (R A.dim n) hRBound hSqrtBound W hW.1 L ((algebraMap AlgebraicNumbers3 ℂ).comp a') y hZetaL hζ hrel F' ρ
-    hcone m' hModelRegular hModelBound2
+    hcone m' hModelRegular hModelFormIdealNonzero
   have hLe := HeightComparison3.formIdealHeightBound_mono hT2 (add_le_add (hZeta S hS4 L _ y hZetaL) le_rfl)
   have hcmp := hPhiLemma K A.functionField2 F (algebraMap K AlgebraicNumbers3) ψ hψ L _ Ψ a' ψ' hψ' A.dim (8 * A.dim) 8 m m'
     (c * c₁ ^ 8) _ (by norm_num) (mul_ne_zero hc (pow_ne_zero _ hC1Ne)) hm hModelRegular hKey (fun s => by

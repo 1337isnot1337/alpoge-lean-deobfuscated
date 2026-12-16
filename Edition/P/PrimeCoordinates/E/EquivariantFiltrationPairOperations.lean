@@ -23,8 +23,8 @@ variable {a : GroupAction2 (finitaryGL p) M} {b : GroupAction2 (finitaryGL p) N}
 structure FiltrationPairAxioms (a : GroupAction2 (finitaryGL p) M) (F : CoordSpace p → M.F) (H : CoordDual p → M.F) : Prop where
   F_equivariant : ∀ (g : finitaryGL p) d, d ≠ 0 → a.toFiltration3 g (F d) = F (g.1 d)
   G_equivariant : ∀ (g : finitaryGL p) φ, IsAdmissibleForm p φ → a.toFiltration3 g (H φ) = H (φ ∘ₗ g.1.symm.toLinearMap)
-  F_smul_weight : ∀ (c : ZMod p) d, c ≠ 0 → F (c • d) = F d
-  H_smul_weight : ∀ (c : ZMod p) φ, c ≠ 0 → H (c • φ) = H φ
+  F_smul_invariant : ∀ (c : ZMod p) d, c ≠ 0 → F (c • d) = F d
+  H_smul_invariant : ∀ (c : ZMod p) φ, c ≠ 0 → H (c • φ) = H φ
   mean : (F (e p 0)).firstMoment = 0
   isOpposite_base : Filtration2.IsOpposite (F (e p 0)) (H (coordForm2 p 0))
   inner_zero_left3 : pairing2 (F (e p 0)) (F (e p 1)) = 0
@@ -46,8 +46,8 @@ private theorem ext_of_F_H (hF : ∀ d, X.F d = Y.F d) (hH : ∀ φ, X.H φ = Y.
 theorem smul_axioms (t : ℝ≥0) (X : EquivariantFiltrationPair a) : FiltrationPairAxioms a (fun d => t • X.F d) fun φ => t • X.H φ where
   F_equivariant g d hd := by rw [transfer_smul, X.F_equivariant g d hd]
   G_equivariant g φ hφ := by rw [transfer_smul, X.G_equivariant g φ hφ]
-  F_smul_weight c d hc := by rw [X.F_smul_weight c d hc]
-  H_smul_weight c φ hc := by rw [X.H_smul_weight c φ hc]
+  F_smul_invariant c d hc := by rw [X.F_smul_invariant c d hc]
+  H_smul_invariant c φ hc := by rw [X.H_smul_invariant c φ hc]
   mean := by rw [Filtration2.firstMoment_smul, X.mean, mul_zero]
   isOpposite_base := X.isOpposite_base.smul t
   inner_zero_left3 := by rw [inner_smul_smul, X.inner_zero_left3, mul_zero]
@@ -62,8 +62,8 @@ instance : SMul ℝ≥0 (EquivariantFiltrationPair a) := ⟨smul⟩
 theorem box_axioms (h : Compatible3 X Y) : FiltrationPairAxioms a (fun d => X.F d ⊞₂ Y.F d) fun φ => X.H φ ⊞₂ Y.H φ where
   F_equivariant g d hd := by rw [transfer_box, X.F_equivariant g d hd, Y.F_equivariant g d hd]
   G_equivariant g φ hφ := by rw [transfer_box, X.G_equivariant g φ hφ, Y.G_equivariant g φ hφ]
-  F_smul_weight c d hc := by rw [X.F_smul_weight c d hc, Y.F_smul_weight c d hc]
-  H_smul_weight c φ hc := by rw [X.H_smul_weight c φ hc, Y.H_smul_weight c φ hc]
+  F_smul_invariant c d hc := by rw [X.F_smul_invariant c d hc, Y.F_smul_invariant c d hc]
+  H_smul_invariant c φ hc := by rw [X.H_smul_invariant c φ hc, Y.H_smul_invariant c φ hc]
   mean := by rw [Filtration2.firstMoment_box, X.mean, Y.mean, add_zero]
   isOpposite_base := Y.isOpposite_base.box X.isOpposite_base h.1 h.2.1
   inner_zero_left3 := gram_box_box_eq_zero X.isOpposite_base Y.isOpposite_base h.1 (cancelsAt_f_of_compatible X.compatible_refl 0 1) (cancelsAt_f_of_compatible h.symm 0 1) (cancelsAt_f_of_compatible h 0 1)
@@ -91,10 +91,10 @@ theorem dual_axioms (X : EquivariantFiltrationPair a) :
   F_equivariant g d hd := by rw [GroupAction2.induced_comp, X.G_equivariant _ _ (admissible_vectorToForm hd), ← dualAction_tau_vectorToForm]
   G_equivariant g φ hφ := by
     rw [ite_eq_left hφ, ite_eq_left (hφ.dualAction g), GroupAction2.induced_comp, X.F_equivariant _ _ (formToVector_ne_zero hφ), tau_apply_formToVector g hφ]
-  F_smul_weight c d hc := by rw [vectorToForm_smul, X.H_smul_weight c _ hc]
-  H_smul_weight c φ hc := by
+  F_smul_invariant c d hc := by rw [vectorToForm_smul, X.H_smul_invariant c _ hc]
+  H_smul_invariant c φ hc := by
     by_cases hφ : IsAdmissibleForm p φ
-    · rw [ite_eq_left hφ, ite_eq_left (hφ.smul hc), formToVector_smul hc hφ, X.F_smul_weight c _ hc]
+    · rw [ite_eq_left hφ, ite_eq_left (hφ.smul hc), formToVector_smul hc hφ, X.F_smul_invariant c _ hc]
     · rw [ite_eq_right hφ, ite_eq_right (mt (admissible_smul_iff2 hc).1 hφ)]
   mean := by rw [vectorToForm_e, X.firstMoment_H_eq_zero (admissible_coordForm 0)]
   isOpposite_base := by simpa only [vectorToForm_e, ite_eq_left (admissible_coordForm _), formToVector_coordForm] using X.isOpposite_base.symm
@@ -127,8 +127,8 @@ theorem reindex_axioms (X : EquivariantFiltrationPair a) (ι : ℕ ↪ ℕ) :
     F_equivariant g d hd := by
       rw [GroupAction2.induced_comp, X.F_equivariant _ _ ((map_ne_zero_iff _ (map_injective2 ι)).2 hd), reindexHom_embedVector]
     G_equivariant g φ hφ := by rw [GroupAction2.induced_comp, X.G_equivariant _ _ (hφ.embedForm ι), ← dualAction_reindexHom_embedForm]
-    F_smul_weight c d hc := by rw [LinearMap.map_smul, X.F_smul_weight c _ hc]
-    H_smul_weight c φ hc := by rw [embedForm_smul, X.H_smul_weight c _ hc]
+    F_smul_invariant c d hc := by rw [LinearMap.map_smul, X.F_smul_invariant c _ hc]
+    H_smul_invariant c φ hc := by rw [embedForm_smul, X.H_smul_invariant c _ hc]
     mean := by rw [embedVector_e, X.firstMoment_F_eq_zero (e_ne_zero2 _)]
     isOpposite_base := by rw [f₀, h₀]; exact (mapFiltration_isOpposite_iff _ _).2 X.isOpposite_base
     inner_zero_left3 := by rw [f₀, f₁]; exact (gram_mapFiltration _ _ _ _).trans X.inner_zero_left3
@@ -149,8 +149,8 @@ theorem map_axioms (d : EquivariantDimensionMap a b) (h : d.PreservesOpposite X)
   exact {
     F_equivariant g v hWitness := by rw [← d.toFiltration_equivariant, X.F_equivariant g v hWitness]
     G_equivariant g φ hφ := by rw [← d.toFiltration_equivariant, X.G_equivariant g φ hφ]
-    F_smul_weight c v hc := by rw [X.F_smul_weight c v hc]
-    H_smul_weight c φ hc := by rw [X.H_smul_weight c φ hc]
+    F_smul_invariant c v hc := by rw [X.F_smul_invariant c v hc]
+    H_smul_invariant c φ hc := by rw [X.H_smul_invariant c φ hc]
     mean := (firstMoment_toFiltration _ _).trans X.mean
     isOpposite_base := h
     inner_zero_left3 := (inner_comm _ _).trans ((map_cancellation_and_gram _ h kf).2.1.trans ((inner_comm _ _).trans X.inner_zero_left3))
@@ -268,7 +268,7 @@ theorem exists_gl_dual_coordinates : ∃ (γ : Matrix.GeneralLinearGroup (Fin 2)
   refine ⟨PairCompatibility.projectiveReflect p, fun X s => ?_⟩
   obtain ⟨⟨c, hc, hCEq⟩, c', hc', ec'⟩ := projectiveVector_reflect_form_duality s
   rw [projectiveHalfBoxSum, projectiveHalfBoxSum, dual_F, dual_H X (admissible_projectiveForm s), hCEq, ec', formToVector_vectorToForm (smul_ne_zero hc' (projectiveVector_ne_zero _)),
-    X.F_smul_weight c' _ hc', X.H_smul_weight c _ hc, box_comm]
+    X.F_smul_invariant c' _ hc', X.H_smul_invariant c _ hc, box_comm]
 private theorem limUnder_axioms (X : ℕ → EquivariantFiltrationPair a) {x x' : M.F} (hx : Tendsto (fun n => (X n).f 0) atTop (𝓝 x))
     (hx' : Tendsto (fun n => (X n).h 0) atTop (𝓝 x')) :
     FiltrationPairAxioms a (fun v => limUnder atTop fun n => (X n).F v) fun φ => limUnder atTop fun n => (X n).H φ := by
@@ -289,8 +289,8 @@ private theorem limUnder_axioms (X : ℕ → EquivariantFiltrationPair a) {x x' 
       have := ((continuous_toFiltration a g).tendsto _).comp (hHTendsto hφ)
       simp only [Function.comp_def, EquivariantFiltrationPair.G_equivariant _ g φ hφ] at this
       exact this.limUnder_eq.symm
-    F_smul_weight c v hc := by simp only [EquivariantFiltrationPair.F_smul_weight _ c v hc]
-    H_smul_weight c φ hc := by simp only [EquivariantFiltrationPair.H_smul_weight _ c φ hc]
+    F_smul_invariant c v hc := by simp only [EquivariantFiltrationPair.F_smul_invariant _ c v hc]
+    H_smul_invariant c φ hc := by simp only [EquivariantFiltrationPair.H_smul_invariant _ c φ hc]
     mean := by
       rw [← Filtration2.inner_indicator_top]
       exact gram_eq_zero_of_tendsto tendsto_const_nhds f₀ fun n => (Filtration2.inner_indicator_top _).trans (X n).mean
@@ -334,10 +334,10 @@ theorem exists_pair_of_opposite_families (Q : VectorFiltrationSystem a) (Q' : Ve
     G_equivariant g φ hφ := by
       rw [ite_eq_left hφ, ite_eq_left (hφ.dualAction g), ← tau_apply_formToVector g hφ, ← Q'.F_equivariant _ _ (formToVector_ne_zero hφ),
         GroupAction2.induced_comp, tau_tau]
-    F_smul_weight := Q.F_smul_weight
-    H_smul_weight c φ hc := by
+    F_smul_invariant := Q.F_smul_invariant
+    H_smul_invariant c φ hc := by
       by_cases hφ : IsAdmissibleForm p φ
-      · rw [ite_eq_left hφ, ite_eq_left (hφ.smul hc), formToVector_smul hc hφ, Q'.F_smul_weight c _ hc]
+      · rw [ite_eq_left hφ, ite_eq_left (hφ.smul hc), formToVector_smul hc hφ, Q'.F_smul_invariant c _ hc]
       · rw [ite_eq_right hφ, ite_eq_right (mt (admissible_smul_iff2 hc).1 hφ)]
     mean := Q.mean
     isOpposite_base := by simpa only [ite_eq_left (admissible_coordForm _), formToVector_coordForm] using h

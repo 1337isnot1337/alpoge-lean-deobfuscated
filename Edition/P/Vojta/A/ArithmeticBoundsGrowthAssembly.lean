@@ -38,8 +38,8 @@ structure CountingPrerequisites : Prop where
   short : AbcCriteria.PadicMatrixStatement
   wronskian : AbcCriteria.Main9.WronskianCriterion2
   simple : TensorValuationExtension.valuationSubringPrinciple
-  pairwise_first_rows_independent : TensorValuationExtension.valuationRootStatement
-  controlled_approx_of_same_point : TensorValuationExtension.ValuationSubringEstimate
+  separatedRootCoeffBound : TensorValuationExtension.valuationRootStatement
+  nearestRootCriticalPoint : TensorValuationExtension.ValuationSubringEstimate
   closure : TensorValuationExtension.DerivationStatement
   above : AbcCriteria.Compatibility.FinitePlaceRamificationDiscriminantBounds
   rankOne : AbcCriteria.Compatibility.NonarchimedeanDetRankOneUpdateBound
@@ -164,7 +164,7 @@ theorem local_of_inputs_four_jumps (k : CountingPrerequisites) (s : LocalEstimat
   have cf := h₀.holds_above_succ_of_lift 0 fun _ h =>
     s.residue2 k.dual k.ext k.compare _ _ h (polynomial_input.at h₀ 0).1 (polynomial_input.at h₀ 0).2.2.1 (polynomial_input.at h₀ 0).2.2.2.2.2.1
   have hbStep := h₀.holds_above_succ_of_lift 0 fun _ h => s.sum k.above k.rankOne _ _ h
-  have hLift := h₁.holds_above_jump_of_iterated_lift fun _ h => s.logDeriv6 k.simple k.pairwise_first_rows_independent k.controlled_approx_of_same_point _ _ h ((polynomial_input.next h₀).at h₁ 0).1
+  have hLift := h₁.holds_above_jump_of_iterated_lift fun _ h => s.logDeriv6 k.simple k.separatedRootCoeffBound k.nearestRootCriticalPoint _ _ h ((polynomial_input.next h₀).at h₁ 0).1
     ((hRoot.next h₀).at h₁ 0) ((mp.next h₀).at h₁ 0)
   have wo := h₀.holds_above_jump_of_iterated_lift fun _ h => s.cmFieldPropertiesProof _ _ h (polynomial_input.at h₀ 0).1
   have i₁ := polynomial_input.next h₀

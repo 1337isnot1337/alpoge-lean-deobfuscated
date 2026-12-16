@@ -69,7 +69,7 @@ theorem local_parameter_result_of_basic_data (h : WithFiniteGeneration) : CurveH
       rw [LocalParameterTranslation.centered_eq_of_sub_constant P a hCenterEq, centerAt, (ν.points9 i).1.reduce_sub5 hDiffMemV (((ν.points9 i).1.above _).2 hCoeffMemW),
         (ν.points9 i).1.reduce_algebraMap3 ⟨_, hCoeffMemW⟩,
         (residue_eq_zero_iff _).2 ((W.valuation_lt_one_iff _).2 ((small P e _ hSubMem7).2 lt)), map_zero, sub_zero]
-  have par := fun P (e : isAboveMarked ν i P) => ((h.surjective_to_field K L W hW f m Q ν).2 _ on (ν.off i) P e).2 _ (ce P e f hfMemMarked)
+  have par := fun P (e : isAboveMarked ν i P) => ((h.residueGluingAndLifting K L W hW f m Q ν).2 _ on (ν.off i) P e).2 _ (ce P e f hfMemMarked)
     (by rw [red P e, o]) (P.valuation_sub_ev_lt_one (hAboveBounded P e f hfMemMarked).1)
   have away : ∀ P, isAboveMarked ν i P → P ≠ Q i → P.1 (centerAt (Q i) f) = 1 := fun P e ne =>
     (hAboveBounded P e _ (ce _ hQ f hfMemMarked)).1.eq_of_not_lt fun s => ne ((par _ hQ).2 P e s)

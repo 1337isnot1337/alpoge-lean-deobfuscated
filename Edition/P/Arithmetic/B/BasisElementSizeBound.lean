@@ -15,7 +15,7 @@ noncomputable section
 namespace ArithmeticCore.ProofSteps
 open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.Complete2 ArithmeticCore.EffectiveHeights Real
 open ArithmeticCore.V.Vojta.PolynomialBoundProperties
-open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (alg_of_size_mono2 quot_of_size_mono val_eq_phi_of_mem23 mem_and_val_mul aeval_mem_and_val_eq5 add_two_le_growth
+open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (alg_of_size_mono2 quot_of_size_mono val_eq_phi_of_mem23 val_mul_of_mem aeval_mem_and_val_eq5 add_two_le_growth
   iterate_mono_in_count arithmetic_bounds_le_next_iterate)
 
 namespace BasisSizeBound
@@ -128,11 +128,11 @@ theorem basis_size_bound : BasisSizeBound := by
     have hfA : f i ∈ z.A := hz _ (halg i)
     have hNonzero : z.val (aeval P.x b) ≠ 0 := by
       intro h0
-      have := mem_and_val_mul z hbMem hInvMem
+      have := val_mul_of_mem z hbMem hInvMem
       rw [mul_inv_cancel₀ hPair11, hValOne, h0, zero_mul] at this
       exact one_ne_zero this
     refine ⟨a, b, ha, hb, by rwa [← hbv], ?_⟩
-    rw [← hbv, ← hav, ← mem_and_val_mul z hbMem hfA, hab]
+    rw [← hbv, ← hav, ← val_mul_of_mem z hbMem hfA, hab]
   set H := logHeight (z.val ∘ P.x)
   have hH : 0 ≤ H := logHeight_nonneg _
   have hx1 : ∀ l, logHeight₁ (z.val (P.x l)) ≤ H := fun l => log_height_one_le_log_height (z.val ∘ P.x) hy0 l

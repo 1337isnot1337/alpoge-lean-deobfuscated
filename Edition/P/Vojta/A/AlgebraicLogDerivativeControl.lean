@@ -24,7 +24,7 @@ theorem derivative_eval_eq_prod_sub {M : Type} [Field M] (x : M) (R : Multiset M
     (derivative ((X - C x) * (R.map fun y => X - C y).prod)).eval x = (R.map fun y => x - y).prod := by
   simp [derivative_mul, eval_multiset_prod, Multiset.map_map]
 
-theorem log_derivative_bound_separated_root (simple : valuationSubringPrinciple) (pairwise_first_rows_independent : valuationRootStatement) {M : Type} [Field M] [CharZero M]
+theorem log_derivative_bound_separated_root (simple : valuationSubringPrinciple) (hSeparatedRootCoeffBound : valuationRootStatement) {M : Type} [Field M] [CharZero M]
     (O : ValuationSubring M) (strict : Prop) (D : Derivation ℚ M M) (x : M) (R : Multiset M) (hx : x ≠ 0)
     (hR : x ∉ R) (hWitness : ∀ y ∈ R, O.valuation x ≤ O.valuation (x - y))
     (hc : ∀ i j, LogDerivBounded O strict D (((X - C x) * (R.map fun y => X - C y).prod).coeff i /
@@ -39,7 +39,7 @@ theorem log_derivative_bound_separated_root (simple : valuationSubringPrinciple)
   · rw [derivative_eval_eq_prod_sub]
     exact mul_ne_zero hx hProdNe
   · rw [derivative_eval_eq_prod_sub]
-    exact pairwise_first_rows_independent M O x R hWitness j
+    exact hSeparatedRootCoeffBound M O x R hWitness j
 
 theorem log_derivative_bound_of_close {M : Type} [Field M] [CharZero M] (O : ValuationSubring M) (strict : Prop) (D : Derivation ℚ M M)
     (x a : M) (hx : x ≠ 0) (hlt : O.valuation (x - a) < O.valuation x) (hxa : LogDerivBounded O strict D (x - a))
@@ -88,7 +88,7 @@ theorem linear_prod_comp_add_const {M : Type} [Field M] (x a : M) (R : Multiset 
   simp only [Function.comp_def, h]
 
 theorem algebraic_control_from_root_bounds : AlgebraicControlFromRootBounds := by
-  intro simple pairwise_first_rows_independent hAux M _ _ _ O hO K₀ x hx
+  intro simple hSeparatedRootCoeffBound hNearestRootCriticalPoint M _ _ _ O hO K₀ x hx
   classical
   suffices H : ∀ N : ℕ, ∀ x : M, IsIntegral K₀ x → (minpoly K₀ x).natDegree = N →
       ∃ candidates : Finset M, (∀ g ∈ candidates, g ∈ K₀) ∧ ∀ strict D, (∀ g ∈ candidates, LogDerivBounded O strict D g) →
@@ -118,7 +118,7 @@ theorem algebraic_control_from_root_bounds : AlgebraicControlFromRootBounds := b
       rw [hF, coeff_map, coeff_map]
       exact K₀.div_mem (Subtype.prop _) (Subtype.prop _)
     · intro strict D hD
-      refine log_derivative_bound_separated_root simple pairwise_first_rows_independent O strict D x R hx0 hxR hValLe30 fun i j => ?_
+      refine log_derivative_bound_separated_root simple hSeparatedRootCoeffBound O strict D x R hx0 hxR hValLe30 fun i j => ?_
       rw [← hFSplit]
       exact coeff_ratio_bound_of_mem_support O strict D F i j fun hi hj =>
         hD _ (Finset.mem_image.2 ⟨(i, j), Finset.mem_product.2 ⟨hi, hj⟩, rfl⟩)
@@ -131,7 +131,7 @@ theorem algebraic_control_from_root_bounds : AlgebraicControlFromRootBounds := b
     fun y hy => hMinVal y (Multiset.mem_toFinset.2 hy)
   have hY0NeX : y₀ ≠ x := fun h => hxR (h ▸ hy0Mem)
   have hlt : O.valuation (x - y₀) < O.valuation x := (hValLe y₁ hy1Mem).trans_lt hy₁
-  obtain ⟨a, ha, hva⟩ := hAux M O hO x y₀ R hy0Mem hY0NeX hValLe
+  obtain ⟨a, ha, hva⟩ := hNearestRootCriticalPoint M O hO x y₀ R hy0Mem hY0NeX hValLe
   rw [← hFSplit, hF, derivative_map, eval_map_algebraMap] at ha
   have hf1 : (minpoly K₀ x).natDegree ≠ 0 := (minpoly.natDegree_pos hxi).ne'
   have hDerivNe : derivative (minpoly K₀ x) ≠ 0 := derivative_ne_zero.2 hf1
@@ -172,7 +172,7 @@ theorem algebraic_control_from_root_bounds : AlgebraicControlFromRootBounds := b
   intro strict D hD
   have hSub := hCoeffAdj strict D fun g hg => hD g (Finset.mem_union_left _ hg)
   refine log_derivative_bound_of_close O strict D x a hx0 (hva.trans_lt hlt) ?_ hSub
-  refine log_derivative_bound_separated_root simple pairwise_first_rows_independent O strict D (x - a) (R.map fun y => y - a) hSubNeZero ?_ ?_ fun i j => ?_
+  refine log_derivative_bound_separated_root simple hSeparatedRootCoeffBound O strict D (x - a) (R.map fun y => y - a) hSubNeZero ?_ ?_ fun i j => ?_
   · intro h
     obtain ⟨y, hy, hya⟩ := Multiset.mem_map.1 h
     exact hxR (by rwa [sub_left_inj.1 hya] at hy)

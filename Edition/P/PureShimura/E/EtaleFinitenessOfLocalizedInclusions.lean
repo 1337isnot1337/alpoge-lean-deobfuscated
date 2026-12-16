@@ -95,8 +95,8 @@ theorem map_eq_zero_of_dehomogenization_zero (h : normalized ψ (m.z (ε.symm i)
   obtain ⟨N, b', d, r'⟩ := exists_homogeneous_rep (fun _ => MatrixGroup.AuxiliaryBounds.termModel.coeff_torusConjugate_mem_B) ⟨_, k⟩ (m.hOneLeZ2 _) b
   obtain rfl : b' = 0 := Subtype.ext (iota_injective (((h.iff d).2 ((r' _ (e.comp (Subring.subtype _)) (h.one2 (m.hOneLeZ2 _))).trans u)).symm.trans (by simp)))
   rw [← r' _ w r, map_zero]
-theorem intervalProjection2 (t : Compat o m ε W ψ) {l N : ℕ} {H : Transfer4.WeightedLieData s.N l} (fin : IsPrimrecBoundedIndex (FieldOfDefinition.fin (W := W) (H := H) (N := N)))
-    (gen : IsPrimrecBoundedIndex (FieldOfDefinition.gen (W := W) (H := H) (N := N))) (v : IsPositiveMultipleOfThree M) (n : V.valuation N = 1) (L : GradingRep (D' := D) o 1 M A) (E : m.EtaleIdentityChart V A) :
+theorem intervalProjection2 (t : Compat o m ε W ψ) {l N : ℕ} {H : Transfer4.WeightedLieData s.N l} (fin : ProjectionConclusion (FieldOfDefinition.fin (W := W) (H := H) (N := N)))
+    (gen : ProjectionConclusion (FieldOfDefinition.gen (W := W) (H := H) (N := N))) (v : IsPositiveMultipleOfThree M) (n : V.valuation N = 1) (L : GradingRep (D' := D) o 1 M A) (E : m.EtaleIdentityChart V A) :
     W.EtaleIdentityChart V.toSubring M := fun j => by
   obtain ⟨g1, g2, -, T₀, hT, coordWeight⟩ := gen j
   obtain ⟨le, E⟩ := E
@@ -131,7 +131,7 @@ theorem intervalProjection2 (t : Compat o m ε W ψ) {l N : ℕ} {H : Transfer4.
     (fun X _ w r => map_eq_zero_of_dehomogenization_zero h w _ (r _ (m.z_mem2 V _) (h.one2 (m.hOneLeZ2 _)))) hz g2 e1 e2 _ p hpCoe ?_ (E c k _ (prod_pow_eq c))⟩
   rw [map_prod]
   exact IsUnit.prod_iff.2 fun l k => by rw [map_pow]; exact (u l k).pow _
-theorem ack_three_le_iterated_bound : hHost := fun _ _ _ _ _ o _ _ _ _ _ H N t fin gen =>
+theorem etale_reduction_and_chart_transfer : EtaleReductionAndChartTransfer := fun _ _ _ _ _ o _ _ _ _ _ H N t fin gen =>
   ⟨fun M v => let ⟨_, L⟩ := exists_gradingRep o M; intervalProjection2 (V := ⊤) (H := H) t fin gen v (((⊤ : ValuationSubring ℂ).valuation_eq_one_iff ⟨N, trivial⟩).1
     (.of_mul_eq_one ⟨(N : ℂ)⁻¹, trivial⟩ (Subtype.ext (mul_inv_cancel₀ (Nat.cast_ne_zero.2 fin.2.2.1.ne'))))) L (level_group_properties t.is.1 v L).etale_chart_of_tame_assumption,
     fun _ _ _ => intervalProjection2 (H := H) t fin gen⟩

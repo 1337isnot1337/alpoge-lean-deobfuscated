@@ -235,7 +235,7 @@ theorem pow_sub_le_mul_abs_val_of_lower_bound (f : BinaryPolynomial2) (lam μ : 
   gcongr
 
 
-theorem card_le_of_value_lower_bound (f : BinaryPolynomial2) (lam μ : ℚ) (a κ c e subConst B N : ℝ) (k : ℕ) (u : ℤ)
+theorem card_le_of_deriv_lower_bound (f : BinaryPolynomial2) (lam μ : ℚ) (a κ c e subConst B N : ℝ) (k : ℕ) (u : ℤ)
     (hl : 0 < (lam : ℝ)) (hκ : 0 < κ) (hKappaLt3 : κ < a) (he : 0 < e) (hB : 1 ≤ B) (hN : 0 ≤ N)
     (hKAux8 : (k : ℝ) < μ)
     (hLowerBound47 : ∀ u v : ℝ, |u - a * v ^ (lam : ℝ)| ≤ κ * v ^ (lam : ℝ) → c < v →
@@ -328,7 +328,7 @@ theorem card_le_of_power_region (f : BinaryPolynomial2) (lam μ : ℚ) (a κ c e
   have hM2 : ∀ u : ℤ, (((T.filter fun z => z.1 = u).image Prod.snd).card : ℝ) ≤
       subConst * (1 + (N / (e * B ^ ((μ : ℝ) - k))) ^ (1 / k : ℝ)) := by
     intro u
-    refine card_le_of_value_lower_bound f lam μ a κ c e subConst B N k u hl hκ hKappaLt3 he hB hN hKAux8 hLowerBound47 hCs _ ?_
+    refine card_le_of_deriv_lower_bound f lam μ a κ c e subConst B N k u hl hκ hKappaLt3 he hB hN hKAux8 hLowerBound47 hCs _ ?_
     intro v hWitness
     obtain ⟨z, hz, rfl⟩ := Finset.mem_image.1 hWitness
     obtain ⟨hZMemT, hzu⟩ := Finset.mem_filter.1 hz
@@ -345,12 +345,12 @@ end PowerRegionCounting
 
 open PowerRegionCounting in
 theorem assemble_power_region_count : GenericRootAssembly := by
-  intro hCBound hD hSub hPowLe f lam μ a hTop hLamBound hOneLeLam ha hk hμ
+  intro hCBound hD hSub hPowLe f lam μ a hTop hLamBound hLamLeOneRat ha hk hμ
   obtain ⟨κ, c, e, hκ, hKappaLt3, hc, he, hT⟩ := hPowLe f lam μ a hTop hLamBound ha
   set k := edgeRootMultiplicity f lam μ a with hkDef2
   have hKPos14 : 0 < k := hk
   have hl : (0 : ℝ) < lam := by exact_mod_cast hLamBound
-  have hLamLeOne : (lam : ℝ) ≤ 1 := by exact_mod_cast hOneLeLam
+  have hLamLeOne : (lam : ℝ) ≤ 1 := by exact_mod_cast hLamLeOneRat
   have hExponentLtMu : (lam : ℝ) + k * (1 + lam) < μ := by exact_mod_cast hμ
   have hKGeOne2 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hKappaLtA : κ < a := by linarith

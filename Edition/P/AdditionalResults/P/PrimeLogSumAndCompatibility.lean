@@ -72,7 +72,7 @@ theorem compatibility_of_hypotheses (hW : FinitePlaceFacts2) (hE : Ext) (hC : Ga
   choose g hg using fun t => em ((σ t).toRingHom.comp ι)
   have hj' : ∀ t, inclL (g t j) = modularJ (Q t).τ := fun t => by rw [hg, ← hσ, ← hj]; rfl
   have hh : ∀ (f : K →+* L) x, ht (f x) = ht x := fun f x => let _ := f.toAlgebra; height_algebra_map_eq x
-  obtain ⟨e1, hRamificationBound, pl, -⟩ := hW L
+  obtain ⟨e1, hPrimeWeightedSumEq, pl, -⟩ := hW L
   have e0 : ∀ w : HeightOneSpectrum (𝓞 L), (0 : ℝ) ≤ hEvalSingle w := fun w => Int.cast_nonneg (by linarith [(e1 w).1])
   let _ := f.toAlgebra
   obtain ⟨hRelativeBound, hRelativeSpec⟩ := hR L K
@@ -141,7 +141,7 @@ theorem compatibility_of_hypotheses (hW : FinitePlaceFacts2) (hE : Ext) (hC : Ga
       obtain ⟨i, -, h⟩ := exists_ne_zero_of_sum_ne_zero ((Finset.sum_apply w univ b).symm.trans_ne h)
       exact Set.mem_iUnion.2 ⟨i, h⟩)
   · rw [weightedSum_finset_sum _ _ fb, weightedSum_finset_sum Ps _ fun l _ => (finite_projective_vanishing_support (l : L)).subset fun w h z => h (ite_eq_left z),
-      sum_congr rfl fun l h => hRamificationBound l (hPsSpec l h).1, Fin.sum_univ_five] at main
+      sum_congr rfl fun l h => hPrimeWeightedSumEq l (hPsSpec l h).1, Fin.sum_univ_five] at main
     simp only [b, Matrix.cons_val, weightedSum_finset_sum _ _ fun t _ => hSumSupportFinite t] at main
     have a1 := (positive_order_sum_le_height (f j)).trans_eq (hh f j)
     have a2 := ((positive_order_sum_le_height (f (j - 1728))).trans_eq (hh f _)).trans (height_sub_1728_le j)

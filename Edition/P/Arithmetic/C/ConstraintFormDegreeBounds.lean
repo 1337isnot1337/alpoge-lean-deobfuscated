@@ -87,14 +87,14 @@ theorem is_form_relation_poly (t : ℕ) (f : RelationIndex3 (clippedFloor t)) :
     · show (i + 1 : ℕ) * 4 + (8 * (i + 1 : ℕ) + 9) = 12 * (i + 1 : ℕ) + 8 + 1
       omega
   have hrel : f.constraintPolynomial = monomial (Finsupp.single (.inr (f, 2)) 1 + Finsupp.single (.inl 1) 1) 1 +
-      monomial (Finsupp.single (.inr (f, 2)) 1 + Finsupp.single (.inl 0) 1) (-exists_root_of_pow_eq f.1) +
+      monomial (Finsupp.single (.inr (f, 2)) 1 + Finsupp.single (.inl 0) 1) (-periodSlopes f.1) +
       monomial (Finsupp.single (.inr (f, 0)) f.e + Finsupp.single (.inr (f, 1)) 1) (-1) := by
     simp only [RelationIndex3.constraintPolynomial, joinedRays, monomial_single_add, ← C_mul_X_pow_eq_monomial, map_neg, map_one, eq_intCast,
       Int.cast_one]
     ring
-  have hAbsLeOne : |-exists_root_of_pow_eq f.1| ≤ 1 := by
+  have hAbsLeOne : |-periodSlopes f.1| ≤ 1 := by
     generalize f.1 = j
-    fin_cases j <;> simp [exists_root_of_pow_eq]
+    fin_cases j <;> simp [periodSlopes]
   have hStep : ∀ (x y : Constraint (clippedFloor t)) (i : ℕ) (c : ℤ), i + 1 ≤ certificateWeightBound t →
       (monomial (Finsupp.single x i + Finsupp.single y 1) c).totalDegree ≤ certificateWeightBound t := fun x y i c h =>
     (totalDegree_monomial_le _ _).trans (by

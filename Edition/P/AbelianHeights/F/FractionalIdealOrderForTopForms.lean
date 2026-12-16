@@ -73,7 +73,7 @@ public theorem ideal_order_bound_spec : idealOrderBoundStep := by
   obtain ⟨O, hOSpec, hOCompat, hOValuation⟩ := multiplier_count_le_order L K g (tripleForm L φ x) I hI0 hIdealCond w
   obtain ⟨T, hT⟩ := exists_chart_of_transcendence_basis L K g w O x (is_transcendence_basis_of_finite_basis hx) hOSpec hOCompat
   have hIndepT : IsFiniteTranscendenceBasis2 L T := ((hPartitionAux L K g x).2.2 hx).2.1 T hT.indep
-  obtain ⟨v, symplecticPoly, hFamily, hValuation⟩ := hU L K F a ψ hClosed g s w O T hw hT hIndepT
+  obtain ⟨v, hAdmissible, hFamily, hValuation⟩ := hU L K F a ψ hClosed g s w O T hw hT hIndepT
   obtain ⟨f₀, hf₀, -⟩ := ((hPartitionAux L K g T).2.2 hIndepT).1 (tripleForm L φ x)
   have hTripleEq : tripleForm AlgebraicNumbers3 (ψ φ) (ψ ∘ x) = tripleForm AlgebraicNumbers3 (ψ f₀) (ψ ∘ T) := by
     have h := (hStep L K AlgebraicNumbers3 F a ψ g 2 ![φ, -f₀] ![x, T] hClosed.1).1 (by
@@ -83,9 +83,9 @@ public theorem ideal_order_bound_spec : idealOrderBoundStep := by
     rwa [triple_form_neg2, add_neg_eq_zero] at h
   have hnorm : ((v (ψ f₀) : ℝ≥0) : ℝ≥0∞) ≤ localFormNorm s (ψ φ) (ψ ∘ x) := by
     unfold localFormNorm
-    exact le_iSup₂_of_le v (v (ψ f₀)) (le_iSup_of_le ⟨symplecticPoly, ψ ∘ T, ψ f₀, hFamily, hTripleEq, rfl⟩ le_rfl)
+    exact le_iSup₂_of_le v (v (ψ f₀)) (le_iSup_of_le ⟨hAdmissible, ψ ∘ T, ψ f₀, hFamily, hTripleEq, rfl⟩ le_rfl)
   have hconst : ∀ c : L, v (ψ (algebraMap L K c)) = s.v (a c) := fun c => by
-    rw [← RingHom.comp_apply ψ (algebraMap L K), hClosed.1, RingHom.comp_apply, symplecticPoly.const]
+    rw [← RingHom.comp_apply ψ (algebraMap L K), hClosed.1, RingHom.comp_apply, hAdmissible.const]
   obtain ⟨c₁, hcOneMem, hc1Spec, hc₁⟩ := exists_mem_order_le_count w hI0
   by_cases hf : f₀ = 0
   · exfalso

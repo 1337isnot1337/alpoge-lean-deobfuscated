@@ -112,7 +112,7 @@ theorem adapted_of_small_derivatives (hG : ShiftChainCondition a G) (hUnitDrop :
       have hp' : aeval z p = z i * (aeval z p / z i) := by field_simp [hz.ne_zero i]
       conv_lhs => rw [hp']
       rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, hD j i, if_neg hji, mul_zero, add_zero]
-    rw [← ProofSteps.IntegralityTransfer.derivation_aeval_option hD j p, heq] at hpd
+    rw [← ProofSteps.IntegralityTransfer.derivation_aeval_eq_aeval_pderiv hD j p, heq] at hpd
     exact (ProofSteps.IntegralityTransfer.valuation_mul_lt_one_of_mem_right hi hd).ne hpd
   rw [hsplit, (O.valuation).map_add_eq_of_lt_right (by
     rw [hr1]; exact ProofSteps.IntegralityTransfer.valuation_mul_lt_one_of_mem_right hi (ProofSteps.IntegralityTransfer.aeval_mem_of_contains_coords hc _)), hr1]

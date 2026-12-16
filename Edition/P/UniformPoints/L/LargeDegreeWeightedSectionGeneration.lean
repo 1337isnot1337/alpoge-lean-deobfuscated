@@ -16,7 +16,7 @@ open Coordinates4 (Qbar)
 
 theorem span_control_succ_eq_top (lim : UniformBounds2.ExistsGrowthSubmodule) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (level2 : UniformBounds2.uniformGeneralTypeBound) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) {k K σ : Type} [Field k] [CharZero k] [Field K]
     [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations z D) [Algebra Qbar k]
-    (hFieldEmbeds : FinitelyGeneratedExtension Qbar k) {μ : ValuationSubring K → ℕ} {m : ℕ} {g : K} (hStepAux5 : g ≠ 0)
+    (hFieldEmbeds : FinitelyGeneratedExtension Qbar k) {μ : ValuationSubring K → ℕ} {m : ℕ} {g : K} (hgNeZero : g ≠ 0)
     (hFiltration10 : AdaptedHeightBound D μ m (fun O => (ht z O)⁻¹ ^ (Fintype.card σ + 1)) (g ^ (Fintype.card σ + 1))) :
     span (adjoin k (range z)) {x | AdaptedHeightBound D μ (m + 1) (fun _ => 1) x} = ⊤ := by
   have hFinGen5 := f.fg
@@ -24,7 +24,7 @@ theorem span_control_succ_eq_top (lim : UniformBounds2.ExistsGrowthSubmodule) (r
   let _ : Algebra Qbar K := ((algebraMap k K).comp (algebraMap Qbar k)).toAlgebra
   have : IsScalarTower Qbar k K := .of_algebraMap_eq fun _ => rfl
   obtain ⟨τ, _, t, hTrBasis⟩ := vertexProduct hFieldEmbeds
-  obtain ⟨hFinGenAdj, hBound⟩ := UniformBounds2.ReductionMonomialBounds.sub2 f.tb
+  obtain ⟨hFinGenAdj, hAdjoinTrBasis⟩ := UniformBounds2.ReductionMonomialBounds.sub2 f.tb
   have := f.fin
   have : IsScalarTower Qbar (adjoin k (range z)) K := .of_algebraMap_eq fun _ => rfl
   have hFinGenAdjoin : FinitelyGeneratedExtension Qbar (adjoin k (range z)) := FinitelyGeneratedExtension.trans hFieldEmbeds hFinGenAdj
@@ -32,7 +32,7 @@ theorem span_control_succ_eq_top (lim : UniformBounds2.ExistsGrowthSubmodule) (r
   have := hFlatRep hFinGenAdjoin
   have := hFlatRep fK'
   obtain ⟨Z, hTrBasis2, hInlEq, hInrSpec⟩ : ∃ Z : τ ⊕ σ → adjoin k (range z), IsTranscendenceBasis Qbar Z ∧ (∀ i, algebraMap _ K (Z (.inl i)) = algebraMap k K (t i)) ∧
-      (algebraMap _ K ∘ Z) ∘ Function.Embedding.inr = z := ⟨_, isTranscendenceBasis_sum_elim hTrBasis hBound, fun _ => rfl, rfl⟩
+      (algebraMap _ K ∘ Z) ∘ Function.Embedding.inr = z := ⟨_, isTranscendenceBasis_sum_elim hTrBasis hAdjoinTrBasis, fun _ => rfl, rfl⟩
   obtain ⟨D₀, f₀, -⟩ := (hDualDerivations Qbar _ hFinGenAdjoin _ Z hTrBasis2).1
   obtain ⟨D₁, f₁, -⟩ := (hDualDerivations Qbar K fK' _ (algebraMap _ K ∘ Z) (by
     rw [show algebraMap _ K ∘ Z = Sum.elim (algebraMap k K ∘ t) z from funext (Sum.forall.2 ⟨hInlEq, congrFun hInrSpec⟩)]
@@ -44,7 +44,7 @@ theorem span_control_succ_eq_top (lim : UniformBounds2.ExistsGrowthSubmodule) (r
   obtain ⟨M, hSmulFixed, hMSpec, -, lm⟩ := lim W red K _ (algebraMap _ K ∘ Z) (l + 1) 1 (span Qbar (range fun q : (τ ⊕ σ → Fin (l + 2)) × Option (Fin n) =>
     (g ^ (Fintype.card σ + 1)) ^ (l + 1) * (∏ i, algebraMap _ K (Z i) ^ (q.1 i).1) * q.2.elim 1 fun i => d * b i)) _ l.succ_pos (fg_span (finite_range _))
       (fg_span_singleton (g ^ (Fintype.card σ + 1))) D₁ f₁
-  refine top_le_iff.1 ((family_congr red f₀ f₁ (span_scaled_basis_eq_top b d0) (pow_ne_zero _ hStepAux5) l.succ_pos hSmulFixed hMSpec (mem_span_singleton_self _)
+  refine top_le_iff.1 ((family_congr red f₀ f₁ (span_scaled_basis_eq_top b d0) (pow_ne_zero _ hgNeZero) l.succ_pos hSmulFixed hMSpec (mem_span_singleton_self _)
     fun α a o => subset_span ⟨(fun i => ⟨α i, Nat.lt_succ_of_le (a i)⟩, o), rfl⟩).ge.trans (span_mono fun x hMax2 => fun O o π u => ?_))
   have o' : IsDiscreteValuationRingOver Qbar O := o.dropUnit
   have h1 := one_le_height7 z O
@@ -59,7 +59,7 @@ theorem span_control_succ_eq_top (lim : UniformBounds2.ExistsGrowthSubmodule) (r
       rw [map_inv₀, map_inv₀, map_pow, map_pow]
       exact inv_anti₀ (p0 e) (pow_le_pow_of_le_one zero_le u.2.1.le le)) le_rfl)
   rw [mul_comm (_ : K)⁻¹, mul_inv_cancel_right₀ (pow_ne_zero _ u.1)] at w
-  have hBetaPos : (π ^ e)⁻¹ ≠ 0 := inv_ne_zero (pow_ne_zero _ u.1)
+  have hPiPowInvNeZero : (π ^ e)⁻¹ ≠ 0 := inv_ne_zero (pow_ne_zero _ u.1)
   have hG := (span_le (p := boundedSubmodule2 D₁ ((l + 1) * m) (O.valuation (π ^ e)⁻¹ ^ (l + 1) * (ht z O)⁻¹) Qbar o'.2)).2 (range_subset_iff.2 fun q : (τ ⊕ σ → Fin (l + 2)) × Option (Fin n) =>
     show HasLogJacobianValuationBound D₁ O _ ((g ^ (Fintype.card σ + 1)) ^ (l + 1) * (∏ i, algebraMap _ K (Z i) ^ (q.1 i).1) * q.2.elim 1 fun i => d * b i) _ by
       rw [mul_assoc, mul_comm (_ ^ (l + 1))]
@@ -73,10 +73,10 @@ theorem span_control_succ_eq_top (lim : UniformBounds2.ExistsGrowthSubmodule) (r
       · exact (map_one _).trans_le (one_le_pow₀ h1)
       · exact ((map_mul _ _ _).trans_le (mul_le_mul' le_rfl (valuation_le_inv_height b O i))).trans (hl O o.2))
   rw [mul_comm x]
-  refine (r O o _ _ _).1 ((lm O o' m _ hBetaPos ?_ x hMax2).smul (by rw [← map_mul, mul_inv_cancel₀ (pow_ne_zero _ u.1), map_one]))
+  refine (r O o _ _ _).1 ((lm O o' m _ hPiPowInvNeZero ?_ x hMax2).smul (by rw [← map_mul, mul_inv_cancel₀ (pow_ne_zero _ u.1), map_one]))
   rw [pow_one, one_mul]
   rcases h1.lt_or_eq with h | h
-  · exact .inl ⟨_, mul_lt_of_lt_one_right (pow_pos (zero_lt_iff.2 ((map_ne_zero _).2 hBetaPos)) _) (inv_lt_one_of_one_lt₀ h), fun y q => hG q⟩
+  · exact .inl ⟨_, mul_lt_of_lt_one_right (pow_pos (zero_lt_iff.2 ((map_ne_zero _).2 hPiPowInvNeZero)) _) (inv_lt_one_of_one_lt₀ h), fun y q => hG q⟩
   refine .inr ⟨fun y q => HasLogJacobianValuationBound.mono (hG q) (mul_le_of_le_one_right' (inv_le_one_of_one_le₀ h1)), fun y q =>
     (span_le (p := boundedSubmodule2 D₁ _ _ Qbar o'.2)).2 (singleton_subset_iff.2 ?_) q⟩
   have u' : HasLogJacobianValuationBound D O 1 1 1 := ⟨z, fun i => (O.valuation_le_one_iff _).1 ((valuation_le_inv_height z O i).trans h.ge), by

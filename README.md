@@ -2,19 +2,19 @@
 
 **Work in progress.** We are making all 41 [Alpöge–Anonymous–Claude results](https://math.mit.edu/~drew/alpoge-anon-claude/) readable in Lean. The [proof library](Edition/) keeps the authors’ statements, hypotheses and proof steps. Each renamed file can be converted back to the published source, byte for byte.
 
-**Review branch.** This revision incorporates the [rational abc audit](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/321) and replaces the remaining six-digit identifiers in the proof bodies. The counters below keep only checks whose inputs still match. The [last fully checked revision](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/tree/09b5df437c7170660d4925a71e87f6db8fd1907e) covers all 41 results.
+**Review branch.** This revision incorporates the [rational abc audit](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/321) and replaces the remaining six-digit identifiers in the proof bodies. The counters below keep only checks whose inputs still match. The [last fully checked revision](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/tree/047631f8f9d7279aa479579e60ac30e918137ed5) covers all 41 results.
 
 [Open the theorem](Edition/Statements/AbcInequalityRationalsProved.lean#L21-L22) · [Follow the argument](RATIONAL_ABC.md) · [Browse all results](Edition/STATUS.md#proofs) · [Contribute](CONTRIBUTING.md)
 
 ## What has Lean checked?
 
-**Entry checks** · **8 of 41 statements** checked in full · [12 of 56 entries](EntryPoints/README.md#results)
+**Entry checks** · **0 of 41 statements** checked in full · [0 of 56 entries](EntryPoints/README.md#results)
 
 ![Published statements with every part checked](.github/statement-progress.svg)
 
 Some statements have several parts. We count a statement only when **every part** builds, matches the published type and passes the axiom check. [See the results by statement](EntryPoints/README.md#results).
 
-**Lean builds** · [15,262 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (34.59%). [See each proof](Edition/STATUS.md#proofs)
+**Lean builds** · [9,755 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (22.11%). [See each proof](Edition/STATUS.md#proofs)
 
 ![Renamed proof library compiled with Lean](.github/edition-progress.svg)
 
@@ -51,7 +51,7 @@ theorem AbcProof.published_result : AbcInequalityRationals.Statement :=
   ArithmeticCore.rational_abc
 ```
 
-**The renamed proof passed Lean.** All 2,511 modules in its import tree compiled. The [entry check](EntryPoints/project-11/AbcInequalityRationals.lean) matches the published statement and finds only `propext`, `Classical.choice` and `Quot.sound`.
+**Rechecking rational abc.** The [last completed check](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/tree/047631f8f9d7279aa479579e60ac30e918137ed5) covered all 2,511 modules and the published theorem. The revised names need a fresh [entry check](EntryPoints/project-11/AbcInequalityRationals.lean).
 
 Follow [`rational_abc`](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L56) one step further. The proof takes the first half of [a pair of inequalities](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L30). The first bounds $c$ in terms of the distinct primes dividing $abc$. The second bounds a logarithmic gap. [See why the same cutoff works for both](RATIONAL_ABC.md#1-one-cutoff-two-estimates).
 

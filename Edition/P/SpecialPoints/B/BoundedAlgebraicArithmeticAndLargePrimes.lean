@@ -184,7 +184,7 @@ theorem Z.affineLineGrading (h : Z S R o C M m) : logT M R := h.sz.2.2.1
 theorem Z.hasBoundedModelData (h : Z S R o C M m) : HasBoundedModelData m R := h.sz.2.2.2.1
 theorem Z.inner_frame_apply_eq_matrix_sum (h : Z S R o C M m) : Support2 R o 1 (S.C D) M m := h.eq ▸ h.toSupport2
 theorem Z.to_combined_input (h : Z S R o C M m) : 0 < M ∧ 3 ∣ M ∧ Is o 1 C M m ∧ M ≤ R ∧ D.n ≤ R := ⟨h.affineLineGrading.1, h.affineLineGrading.2.1, h.is, h.affineLineGrading.2.2, h.sd.2.1.1⟩
-theorem SourceCodeIndex.up (h : SourceCodeIndex R C y 𝔱) (l : R ≤ R' := by first | with_reducible exact le_rfl | omega) : SourceCodeIndex R' C y 𝔱 := ⟨⟨valData_mono h.1.1 l, splitData_mono h.1.2 l⟩, splitData_mono h.2 l⟩
+theorem FrobeniusInertiaAndMatrixCongruenceAt.up (h : FrobeniusInertiaAndMatrixCongruenceAt R C y 𝔱) (l : R ≤ R' := by first | with_reducible exact le_rfl | omega) : FrobeniusInertiaAndMatrixCongruenceAt R' C y 𝔱 := ⟨⟨valData_mono h.1.1 l, splitData_mono h.1.2 l⟩, splitData_mono h.2 l⟩
 theorem PrimePowerOrbitLocalSpec.up (h : PrimePowerOrbitLocalSpec R y o m M r) (l : R ≤ R' := by first | with_reducible exact le_rfl | omega) : PrimePowerOrbitLocalSpec R' y o m M r := splitData_mono h l
 theorem HasBoundedAlgCoords.flagWeights_ev (h : HasBoundedAlgCoords m R x) (i : m.κ) : flagWeightsSatisfy R (T.ev x (m.z i)) := h (i, ())
 theorem HasBoundedAlgCoords.of_dist_le2 (h : ∀ i, flagWeightsSatisfy R (T.ev x (m.z i))) : HasBoundedAlgCoords m R x := fun j => h j.1

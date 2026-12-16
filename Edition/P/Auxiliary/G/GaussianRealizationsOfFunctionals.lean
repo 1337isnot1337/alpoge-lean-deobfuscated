@@ -102,7 +102,7 @@ theorem dist_eq_quantileDist {I : Finset N} {x x' : PartitionPath N} (hx : Q x) 
     simp only [PartitionPath.quantileDist, sub_sq_comm (x.entropyQuantile I _)]
   have sq := (r.dist_sq_eq_two_mul_integral hQ h hx hx').2
   simp only [h.pair I _ _ _ hx hx' hc, h.pair I _ _ _ hx' hx hc.symm, add_sub_cancel_left, comm,
-    GaussianLimits.integral_hinge_eq_sq] at sq
+    GaussianLimits.two_mul_integral_gaussianHinge_add_eq_sq] at sq
   exact (sq_eq_sq₀ dist_nonneg (Real.sqrt_nonneg _)).1 sq
 theorem firstMoment_eq_zero_and_norm_eq {x : PartitionPath N} (hx : Q x) : (F x).firstMoment = 0 ∧ norm2 (F x) = x.norm := by
   obtain ⟨I, hI⟩ := hQ.plus hx

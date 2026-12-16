@@ -97,7 +97,7 @@ theorem rational_place_prerequisites : GlobalReductionPrerequisites where
   periodBounds_simplify := Compatibility.bound_of_compatible_derivation_basis
 
 theorem height_bounds_of_effective_gate (gate : ArithmeticCore.V.Vojta.ModelRelationOfPrimeSelection) : CombinedArithmeticBounds heightThreshold5 :=
-  combined_bounds_at_height_threshold2 readCoordinate rational_extension_prerequisites rational_place_prerequisites ArithmeticCore.V.Vojta.baseBound_properties (inputs_of_fourfold_lift gate) uniform_integer_vanishing
+  combined_bounds_at_height_threshold2 counting_prerequisites rational_extension_prerequisites rational_place_prerequisites ArithmeticCore.V.Vojta.baseBound_properties (inputs_of_fourfold_lift gate) uniform_integer_vanishing
     number_field_vanishing_reduction
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly

@@ -18,7 +18,7 @@ open D (evalBivariate8)
 open HeightElimination (logHouse)
 open NumberFields (fieldConstant2 logNorm2 nonzeroWittVanishing one_le_field_constant2 log_norm_le_log_house mem_witt_null_space_one log_root_discriminant_nonneg)
 
-theorem thirty_mul_a_sq_degree_le_threshold {a N : ℕ} (ha : 1 ≤ a) (hN : 2 ≤ N) : 30 * a * N ^ 2 * 1 ≤ hCompat8 a N := by
+theorem thirty_mul_a_mul_N_sq_le_threshold {a N : ℕ} (ha : 1 ≤ a) (hN : 2 ≤ N) : 30 * a * N ^ 2 * 1 ≤ hCompat8 a N := by
   unfold hCompat8
   rw [mul_one]
   exact Nat.mul_le_mul (Nat.mul_le_mul (by norm_num) (Nat.le_self_pow two_ne_zero a))
@@ -41,16 +41,16 @@ theorem false_of_large_height_good_reduction (hE : AuxPolynomialModPStatement) {
     (ha : 1 ≤ a) (hN : 2 ≤ N) {ParameterInputIndex : (𝓞 F)[X][X]} {x y w u1 hTransBound m0 M : 𝓞 F}
     {B Λ h μ : ℝ} (hB : 100 ≤ B) (hOneLeLambda : 1 ≤ Λ) (n₃ : 8 * B ^ 2 * Λ ≤ h) (n₄ : Q * (2 * Λ) ≤ h) (hTLeH3 : T ≤ h)
     (hStageLe4 : (combinedStageValue a N : ℝ) + 1 ≤ B ^ 2) (hBLePrime : B ≤ (hCompat8 a N : ℝ)) (hBaseAux7 : 20 * μ ≤ B) (haLeMu : (a : ℝ) ≤ μ)
-    (hBoxXPolar : logHouse x ≤ h + Λ) (hBoxYPolar : logHouse y ≤ a * (h + 3 * Λ))
-    (swapLabel : 2 * N * logHouse w ≤ h + Λ) (hHouseLe12 : logHouse u1 ≤ h + Λ) (hHouseLe13 : logHouse hTransBound ≤ h + Λ)
+    (hHouseXLe : logHouse x ≤ h + Λ) (hHouseYLe : logHouse y ≤ a * (h + 3 * Λ))
+    (hHouseWLe : 2 * N * logHouse w ≤ h + Λ) (hHouseLe12 : logHouse u1 ≤ h + Λ) (hHouseLe13 : logHouse hTransBound ≤ h + Λ)
     (hXSpec11 : h - 1 ≤ logNorm2 x)
     (hρ : ∀ q, (rho2 a N ParameterInputIndex m0 q).totalDegree ≤ 2 * a * N ^ 2 ∧ (∀ m, logHouse ((rho2 a N ParameterInputIndex m0 q).coeff m) ≤ 2 * Λ) ∧
       MvPolynomial.eval ![x, y, w, u1, hTransBound] (rho2 a N ParameterInputIndex m0 q) = 0)
-    (hx0 : x ≠ 0) (hMNonneg5 : M ≠ 0) (sM : logHouse M ≤ h + B * (h + Λ))
+    (hx0 : x ≠ 0) (hMNeZero : M ≠ 0) (sM : logHouse M ≤ h + B * (h + Λ))
     (hp : ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)), IsUnit (σ M) → N < p →
       Good a N l p (ParameterInputIndex.map (mapRingHom σ)) (σ m0) fun i => σ (![x, y, w, u1, hTransBound] i)) : False := by
   obtain ⟨k₁, -, -, -, -, hK1First, hK1Second, -⟩ := prime_threshold_complexity_bounds ha hN le_rfl
-  have k₄ := thirty_mul_a_sq_degree_le_threshold ha hN
+  have k₄ := thirty_mul_a_mul_N_sq_le_threshold ha hN
   have ha' : (1 : ℝ) ≤ a := by exact_mod_cast ha
   have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hQ : (0 : ℝ) ≤ Q := Nat.cast_nonneg Q
@@ -86,7 +86,7 @@ theorem false_of_large_height_good_reduction (hE : AuxPolynomialModPStatement) {
     (fun i => by
       fin_cases i
       · exact hsize 1 (logHouse x) hμ1 (by linarith)
-      · exact hsize a (logHouse y) haLeMu hBoxYPolar
+      · exact hsize a (logHouse y) haLeMu hHouseYLe
       · refine hsize (1 / (2 * N)) (logHouse w) (le_trans (by rw [div_le_one (by linarith)]; linarith) hμ1) ?_
         rw [one_div, inv_mul_eq_div, le_div_iff₀ (by linarith)]
         linarith
@@ -95,7 +95,7 @@ theorem false_of_large_height_good_reduction (hE : AuxPolynomialModPStatement) {
     (fun q => ⟨⟨(hρ q).1.trans (hK1First.trans k₄), fun m => le_trans (mul_le_mul_of_nonneg_left
       ((hρ q).2.1 m) hQ) (n₄.trans hHLe5)⟩, (hρ q).2.2⟩)
     (fun _ _ => ⟨k₁, hx0, by positivity,
-      by rw [Nat.cast_add_one]; exact hEstimate⟩) hMNonneg5 ((log_norm_le_log_house M).trans hMk)
+      by rw [Nat.cast_add_one]; exact hEstimate⟩) hMNeZero ((log_norm_le_log_house M).trans hMk)
   obtain ⟨P, h₁, h₂, h₃, hPLast⟩ := hE a N l p hkp _ _ _ (hp p σ hSigmaSpec (lt_of_le_of_lt (hK1Second.trans k₄) hkp))
   simp only [rho_map_compatibility a N _ _ σ ParameterInputIndex m0] at h₃
   exact hPLast (hPSpec P (mem_witt_null_space_one h₁ (mul_comm τ (combinedStageValue a N : ℝ) ▸ D.mem_weight_at_most_scale hTauNonneg h₂) h₃))
@@ -109,7 +109,7 @@ theorem base_supplement_of_model_and_aux (hM : ImportedModel) (hE : AuxPolynomia
   have ha := hD.a1
   have hN := hD.N2
   obtain ⟨-, hB0, hBFirst, hBSecond, hBThird, hBN, hStageLe4, -, hBaseAux7⟩ := base_bound_comparisons ha hN le_rfl
-  have hBLePrime : base_proof a N 1 ≤ (hCompat8 a N : ℝ) := by unfold base_proof; exact_mod_cast thirty_mul_a_sq_degree_le_threshold ha hN
+  have hBLePrime : base_proof a N 1 ≤ (hCompat8 a N : ℝ) := by unfold base_proof; exact_mod_cast thirty_mul_a_mul_N_sq_le_threshold ha hN
   simp only [Nat.cast_one, mul_one] at hBFirst hBThird
   have ha' : (1 : ℝ) ≤ a := by exact_mod_cast ha
   have haLeMu : (a : ℝ) ≤ ((max a 1 : ℕ) : ℝ) := by exact_mod_cast le_max_left a 1
@@ -119,18 +119,18 @@ theorem base_supplement_of_model_and_aux (hM : ImportedModel) (hE : AuxPolynomia
   have y₃ := one_le_field_constant2 (F := F)
   have y₄ : 0 ≤ normalizedLogNormSum5 S :=
     div_nonneg (Finset.sum_nonneg fun _ _ => Real.log_natCast_nonneg _) (Nat.cast_nonneg _)
-  obtain ⟨ParameterInputIndex, j, s', hFormula, hNondeg, hRootSpec7, hBounded, hPoint, hj, hφ⟩ := hM a N l F G s t hD hirr hst
+  obtain ⟨ParameterInputIndex, j, s', hFormula, hNondeg, hAbsIrred, hBounded, hPoint, hj, hφ⟩ := hM a N l F G s t hD hirr hst
   obtain ⟨x, w, u1, hTransBound, m0, hx, hx0, hw0, hm0, hXSpec, hBoxXPolar, swapLabel, hHouseLe12, hHouseLe13, hTail, hXSpec11⟩ :=
     factorization_data_exists (2 * N) F S (t + j) Y (by omega) hφ
       (fun v hvMem => (Valuation.map_add _ _ _).trans (max_le (hBounds v hvMem) (by
         simpa using v.valuation_le_one (K := F) (j : 𝓞 F)))) (by linarith)
   have hsub := ht_le_ht_shift_add_field_constant t hj
-  have hLowerAux := fun Λ h₁ h₂ => height_root_derivative_norm_le norm_degree_and_house_bounds_hold root_height_bound_from_log_house ha hN hFormula (Λ := Λ) h₁ h₂ hNondeg.ne (t := t + j)
+  have hHeightUpperOfDiscZero := fun Λ h₁ h₂ => height_root_derivative_norm_le norm_degree_and_house_bounds_hold root_height_bound_from_log_house ha hN hFormula (Λ := Λ) h₁ h₂ hNondeg.ne (t := t + j)
   have hUpperAux := fun Λ L h₁ => bounded_integral_homogenized_point a N F ParameterInputIndex s' (t + j) x w u1 hTransBound m0 Λ L ha hN hFormula h₁ hPoint hx hXSpec
-  have hMainAux := fun z Λ L => good_reduction_holds2 a N 0 F ParameterInputIndex m0 z Λ L hFormula hNondeg hRootSpec7
-  generalize StatementData.ht (t + j) = h at hBoxXPolar swapLabel hHouseLe12 hHouseLe13 hXSpec11 hsub hLowerAux
+  have hMainAux := fun z Λ L => good_reduction_holds2 a N 0 F ParameterInputIndex m0 z Λ L hFormula hNondeg hAbsIrred
+  generalize StatementData.ht (t + j) = h at hBoxXPolar swapLabel hHouseLe12 hHouseLe13 hXSpec11 hsub hHeightUpperOfDiscZero
   generalize ((max a 1 : ℕ) : ℝ) = μ at hBaseAux7 haLeMu
-  generalize base_proof a N 1 = B at hlt hB0 hBFirst hBSecond hBThird hBN hStageLe4 hBLePrime hBaseAux7 hBounded hMainAux hUpperAux hLowerAux
+  generalize base_proof a N 1 = B at hlt hB0 hBFirst hBSecond hBThird hBN hStageLe4 hBLePrime hBaseAux7 hBounded hMainAux hUpperAux hHeightUpperOfDiscZero
   have hB : 100 ≤ B := by linarith
   have hOneLeY : 1 ≤ Y := by linarith
   have hQ : (0 : ℝ) ≤ Q := Nat.cast_nonneg Q
@@ -151,7 +151,7 @@ theorem base_supplement_of_model_and_aux (hM : ImportedModel) (hE : AuxPolynomia
   generalize B ^ 3 * Y = Λ at n₁ n₂ n₃ n₄ hBPow hNBound hNYLe hbd' hYLeB3Y
   have hOneLeLambda : 1 ≤ Λ := by linarith
   have hdisc : (norm2 (up ParameterInputIndex) (derivative (up ParameterInputIndex))).eval (t + j) ≠ 0 := fun h' => by
-    have b₁ := hLowerAux Λ hbd' (by linarith) h'
+    have b₁ := hHeightUpperOfDiscZero Λ hbd' (by linarith) h'
     have b₂ := mul_le_mul_of_nonneg_right hBSecond (show 0 ≤ 1 + B ^ 4 * (1 + 2 * Λ) by positivity)
     linarith
   push_cast at swapLabel

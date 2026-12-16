@@ -235,7 +235,7 @@ theorem weight_component_height_bound (h : IsIrreducibleClosed R j x) (b : IsIrr
 theorem exists_bounded_double_ad_preimage (h : IsIrreducibleClosed R j e) (c : ad D.L ℚ e ^ 3 = 0) : ∃ z, IsIrreducibleClosed R (j + 3) z ∧ (ad D.L ℚ e * ad D.L ℚ e) *ᵥ z = (-2 : ℚ) • e := by
   obtain ⟨z, hz'⟩ := FiniteGrowthAlgebra.evalSup.exists_ad_sq_preimage_of_nilpotent (killing_det_ne_zero D.mem) ⟨3, c⟩
   have n := fun j => (Fintype.card_fin _).trans_le (GrowthBounds.le_E_of_le j s.1)
-  obtain ⟨G, p, b⟩ := ratio_scalar_descends _ _ _ _ (GrowthBounds.ScaleAtLeast65536.E g (j + 1)) (n _) (n _) fun x y =>
+  obtain ⟨G, p, b⟩ := exists_generalized_inverse_of_bounded_height _ _ _ _ (GrowthBounds.ScaleAtLeast65536.E g (j + 1)) (n _) (n _) fun x y =>
     (matrixTracedHeight.mul (GrowthBounds.ScaleAtLeast65536.E g j) (n j) (ad_matrix_bound_of_vector_height g s h) (ad_matrix_bound_of_vector_height g s h) x y).heightAtMost_E_succ g
   refine ⟨G *ᵥ ((-2 : ℚ) • e), fun i => (hWitness (j := 1) (GrowthBounds.ScaleAtLeast65536.E g (j + 2)) (GrowthBounds.le_E_of_le _ s.1) (fun x y => .pairSub (b x y) le_rfl)
     (fun i => (gradingPoly (c := -2) (by decide)).mul ((h.mono (by omega)).coord_height_bound 0 i)) i).heightAtMost_E_succ g, ?_⟩

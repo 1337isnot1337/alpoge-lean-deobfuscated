@@ -14,7 +14,7 @@ public import P.AbelianHeights.D.DerivationKernelIsPthPowers
 noncomputable section
 namespace ArithmeticCore.AbelianHeights2.Dual
 
-public theorem polynomial_sieve_bounds_holds : polynomialSieveStep :=
+public theorem differential_frame_exchange_of_scaled_points : DifferentialFrameExchangeReduction :=
   DifferentialFrameExchange.differential_frame_exchange_criterion DifferentialFrameExchange.derivation_kernel_eq_pth_powers DifferentialFrameExchange.residue_frame_generates DifferentialFrameExchange.residue_derivations_exist
 
 end ArithmeticCore.AbelianHeights2.Dual

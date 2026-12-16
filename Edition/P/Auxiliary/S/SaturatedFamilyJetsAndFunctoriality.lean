@@ -30,7 +30,7 @@ include hg
 theorem monotone_jet_truncated_images (q : ℕ) : Monotone fun e => ((𝔟.b e).comap2 (symPowMatrix g e)).map (trunc K q e) :=
   PolynomialTruncation.monotone_truncated_images (PolynomialTruncation.chart2 𝔟 hg) q
 theorem val_jet (q : ℕ) : FiniteRankModel.relativeDimension (𝔟.jets g q) = q * 𝔟.growthRate := PolynomialTruncation.val_jet 𝔟 hg q
-theorem map_first_coord_jet_eq_eval : (𝔟.jets g 1).map (coord2 K 1 0) = 𝔟.eval2 (kernelVector g) :=
+theorem map_first_coord_jet_eq_eval : (𝔟.jets g 1).map (coord2 K 1 0) = 𝔟.eval2 (firstRowKernelVector g) :=
     PolynomialTruncation.map_first_coord_jet_eq_eval 𝔟 hg
 theorem map_trunc_jets {q q' : ℕ} (h : q ≤ q') : (𝔟.jets g q').map (trunc K q q') = 𝔟.jets g q :=
   PolynomialTruncation.map_trunc_truncatedFamily (PolynomialTruncation.chart2 𝔟 hg) h

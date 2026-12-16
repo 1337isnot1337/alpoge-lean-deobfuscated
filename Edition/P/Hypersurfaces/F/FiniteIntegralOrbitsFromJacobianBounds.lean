@@ -56,11 +56,11 @@ theorem ScaleData5.exists_finite_integral_orbit_representatives (hReduction54 : 
       subst g.val (map (algebraMap (S.integer K) K) F) = G
   swap
   · exact ⟨∅, Set.finite_empty, fun F g h1 h2 h3 => (hG ⟨F, g, h1, h2, h3⟩).elim⟩
-  obtain ⟨F₁, g₁, hAdjointPairs, hkAddTwo, hLower⟩ := hG
+  obtain ⟨F₁, g₁, hAdjointPairs, hkAddTwo, hF1Subst⟩ := hG
   obtain ⟨T, hT⟩ := la n (d * D) K S (Nat.mul_pos (by omega) hD)
   refine ⟨(fun g₀ : GL (Fin n) K => subst g₀.val (map (algebraMap (S.integer K) K) F₁)) '' T, T.finite_toSet.image _, fun F g h1 h2 h3 => ?_⟩
   obtain ⟨g', e⟩ : ∃ g' : GL (Fin n) K, subst g'.val (map (algebraMap (S.integer K) K) F) = map (algebraMap (S.integer K) K) F₁ := ⟨g * g₁⁻¹, by
-    rw [Units.val_mul, ← (hReduction54 n K _).2.1, h3, ← hLower, (hReduction54 n K _).2.1, Units.mul_inv, (hReduction54 n K _).1]⟩
+    rw [Units.val_mul, ← (hReduction54 n K _).2.1, h3, ← hF1Subst, (hReduction54 n K _).2.1, Units.mul_inv, (hReduction54 n K _).1]⟩
   have loc : ∀ v ∉ S, ∀ i j, ((d * D : ℕ) : K) * g'.val i j ∈ (v.valuation K).valuationSubring ∧
       ((d * D : ℕ) : K) * (g'⁻¹).val i j ∈ (v.valuation K).valuationSubring := by
     intro v hWitness

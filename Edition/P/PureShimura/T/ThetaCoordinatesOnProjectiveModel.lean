@@ -127,7 +127,7 @@ theorem hgIntegrable (monoElt : isBoundedMeasurable2.ModelProjectionProperties) 
   simpa only [pointToModel_eq_pr] using (((monoElt T D D o 1 C m ⟨1, absoluteHeight_self⟩ t.is.1).2.1 x).2.2.2 p v).1 ⟨1, by rwa [one_smul]⟩
 variable (monoElt : isBoundedMeasurable2.ModelProjectionProperties) (heights_statement_holds : FormCharacterization) {l N : ℕ} {H : Transfer4.WeightedLieData s.N l} (A : W.FieldOfDefinition H N)
 include monoElt heights_statement_holds A
-theorem zeta_statement (v : Place2 p) : IsPrimrecBoundedIndex (GoodPrimeData.zeta_statement (W := W) (N := N) (v := v)) := fun M i lv b hb => by
+theorem zeta_statement (v : Place2 p) : ProjectionConclusion (GoodPrimeData.zeta_statement (W := W) (N := N) (v := v)) := fun M i lv b hb => by
   by_cases n : W.ζ 1 i = 0
   · exact ⟨0, ⟨fun _ _ => zero_mem _, fun y h k => (((A.reg y h i).1 k).1 n).elim⟩, fun y h k => (((A.reg y h i).1 k).1 n).elim⟩
   obtain ⟨B, L, q, -⟩ := (monoElt T D D o 1 C m ⟨1, absoluteHeight_self⟩ t.is.1).2.2.2.2 M lv.1 lv.2
@@ -149,7 +149,7 @@ theorem zeta_statement (v : Place2 p) : IsPrimrecBoundedIndex (GoodPrimeData.zet
   field_simp
 theorem witnessRelation (invariant_integrality_holds : FrobeniusNorm.invariantIntegralityAtPrimes) (hRelation3 : ModPFrobenius.TaggedIndex m v.V p) (up : Upper m v.V)
     (intervalProjection2 : ∀ (M : ℕ) B, M.Coprime p → isBoundedMeasurable2.GradingRep (D' := D) o 1 M B → m.logT B → m.EtaleIdentityChart v.V B) :
-    IsPrimrecBoundedIndex (GoodPrimeData.witnessRelation (W := W) (N := N) (v := v)) := fun M j g lv hLv hg => by
+    ProjectionConclusion (GoodPrimeData.witnessRelation (W := W) (N := N) (v := v)) := fun M j g lv hLv hg => by
   have n := A.exists_ev_ne_zero j
   obtain ⟨B, L, q, -⟩ := (monoElt T D D o 1 C m ⟨1, absoluteHeight_self⟩ t.is.1).2.2.2.2 M lv.1 lv.2
   obtain ⟨ι, _, u, fx, lq⟩ := exists_finite_section_generators t lv L hg

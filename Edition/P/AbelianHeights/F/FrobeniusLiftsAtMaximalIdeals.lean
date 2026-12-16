@@ -432,13 +432,13 @@ theorem frobenius_lifts_of_conjugacy : FrobeniusPlacesReduction := by
   have : FiniteDimensional (RatFunc k) E :=
     IntermediateField.finiteDimensional_adjoin (fun x _ => Algebra.IsIntegral.isIntegral x)
   obtain ⟨f, hfinj, hfb⟩ := exists_distinct_minpolys k N
-  choose b hIntegral98 hLinearApproach2 using hfb
+  choose b hIntegral98 hfMinpoly using hfb
   let A := Finset.univ.sup (fun i => (f i).natDegree)
   have hfA : ∀ i, (f i).natDegree ≤ A := fun i =>
     Finset.le_sup (f := fun i => (f i).natDegree) (Finset.mem_univ i)
-  have hfNe32 : ∀ i, f i ≠ 0 := fun i => by rw [hLinearApproach2 i]; exact minpoly.ne_zero (hIntegral98 i)
+  have hfNe32 : ∀ i, f i ≠ 0 := fun i => by rw [hfMinpoly i]; exact minpoly.ne_zero (hIntegral98 i)
   have hDegPos : ∀ i, 0 < (f i).natDegree := fun i => by
-    rw [hLinearApproach2 i]; exact minpoly.natDegree_pos (hIntegral98 i)
+    rw [hfMinpoly i]; exact minpoly.natDegree_pos (hIntegral98 i)
   choose P hPMaximal hfP using fun i => exists_maximal_ideal_containing_aeval (hDegPos i)
   have hL := fun i => hloc k (rationalVariable k) (P i) (Or.inl rfl) (hPMaximal i)
   choose c hc using fun i => (hL i).1 ⟨rationalVariable k, parameter_mem_integral_closure⟩
@@ -470,8 +470,8 @@ theorem frobenius_lifts_of_conjugacy : FrobeniusPlacesReduction := by
     have := congrArg Subtype.val h0
     rwa [coe_aeval_integral_closure] at this
   have hfEqMinpoly : ∀ i, f i = minpoly k (c i : algClosureRatFunc k) := fun i =>
-    minpoly.eq_of_irreducible_of_monic (by rw [hLinearApproach2 i]; exact minpoly.irreducible (hIntegral98 i))
-      (hAevalZero i) (by rw [hLinearApproach2 i]; exact minpoly.monic (hIntegral98 i))
+    minpoly.eq_of_irreducible_of_monic (by rw [hfMinpoly i]; exact minpoly.irreducible (hIntegral98 i))
+      (hAevalZero i) (by rw [hfMinpoly i]; exact minpoly.monic (hIntegral98 i))
   refine ⟨(A * Module.finrank (RatFunc k) E).factorial, fun i => (c i : algClosureRatFunc k), O, φ,
     Nat.factorial_pos _, ?_, fun i => ⟨(hc i).1, ?_, ?_, hPhiSpec30 i, ?_⟩⟩
   · intro i j hij

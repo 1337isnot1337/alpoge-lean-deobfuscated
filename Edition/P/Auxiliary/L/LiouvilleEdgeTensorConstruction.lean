@@ -138,7 +138,7 @@ theorem exists_liouville_witness [Nonempty Λ] (F : TensorValuation Λ) (hE : E.
   · refine (val_liouvilleTensor_le F hL hGammaNonneg (fun e he => ⟨hlen e he, ?_, hF e he⟩)
       fun i => ⟨sub_nonneg.2 (hΓ i), by linarith⟩).trans (by linarith)
     exact single_le_sum (fun e he => (hlen e he).le) he
-  · obtain ⟨s, hs, hd, hg⟩ := f.exists_edge_slope_lower_bound hlen
+  · obtain ⟨s, hs, hd, hg⟩ := f.exists_max_edge_slope_and_val_lower_bound hlen
     refine ⟨s, hs, hd, fun i hi => (add_le_add le_rfl (hg _ (sub_nonneg.2 (hΓ i)))).trans ?_⟩
     exact val_liouvilleTensor_ge (ρ := fun i => Γ - a * F.val (mkLabeled (ℓ i) id)) f hE hi
 

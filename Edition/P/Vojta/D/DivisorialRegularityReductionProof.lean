@@ -12,7 +12,7 @@ public import P.Vojta.G.GeneralTypeDegeneracyStatements
 namespace ArithmeticCore.V.SchemeSetting2
 
 theorem divisorial_regularity_reduction : DivisorialRegularityReduction := by
-  intro hInputEstimate hDiv hCriterion hRepresentation11 k K _ _ _ _ n m A hA hBound ω hω q
+  intro hHeightOneIntersection hDiv hCriterion hRepresentation11 k K _ _ _ _ n m A hA hBound ω hω q
   obtain ⟨y, hyMem, hgen⟩ := hA.2.2.2 q
   by_cases hex : ∃ p : PrimeSpectrum A, p ≤ q ∧ p.asIdeal.height = 1
   · have key : ∀ p : PrimeSpectrum A, p ≤ q → p.asIdeal.height = 1 →
@@ -23,20 +23,20 @@ theorem divisorial_regularity_reduction : DivisorialRegularityReduction := by
       have hreg := hω O hO
       rw [hODiv] at hreg
       exact hCriterion k K n m A q y hyMem hgen p hpq ω hreg
-    obtain ⟨p₀, hpZeroMem2, hp₀⟩ := hex
-    obtain ⟨h, -, hh⟩ := key p₀ hpZeroMem2 hp₀
+    obtain ⟨p₀, hp0LeQ, hp₀⟩ := hex
+    obtain ⟨h, -, hh⟩ := key p₀ hp0LeQ hp₀
     by_cases hW : (PiTensorProduct.tprod K fun _ => wedgeD2 k n y : PluriForm2 k K n m) = 0
     · refine ⟨0, Fin.elim0, Fin.elim0, fun a => a.elim0, fun a => a.elim0, ?_⟩
       rw [hh, hW, smul_zero, Finset.univ_eq_empty, Finset.sum_empty]
     · have hmem : h ∈ localizationSet A q := by
-        refine hInputEstimate k K n A hA q h fun p hpq hp => ?_
+        refine hHeightOneIntersection k K n A hA q h fun p hpq hp => ?_
         obtain ⟨h', hh', hSmulEq⟩ := key p hpq hp
         have heq : h' = h := smul_left_injective K hW (hSmulEq.symm.trans hh)
         exact heq ▸ hh'
       refine ⟨1, fun _ => h, fun _ _ => y, fun _ => hmem, fun _ _ i => hyMem i, ?_⟩
       rw [hh, Fin.sum_univ_one]
   · have hAllMem : ∀ z : K, z ∈ localizationSet A q := fun z =>
-      hInputEstimate k K n A hA q z fun p hpq hp => absurd ⟨p, hpq, hp⟩ hex
+      hHeightOneIntersection k K n A hA q z fun p hpq hp => absurd ⟨p, hpq, hp⟩ hex
     obtain ⟨t, c, z, -, -, hrep⟩ := hRepresentation11 k K n m ω
     exact ⟨t, c, z, fun _ => hAllMem _, fun _ _ _ => hAllMem _, hrep⟩
 

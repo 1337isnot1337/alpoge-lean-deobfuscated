@@ -13,16 +13,16 @@ namespace ArithmeticCore.V.SchemeSetting2
 open StatementData
 
 theorem model_forms_not_dense_of_conductor (hConductor3 : UnboundedSpecializationConductor) (hTrdeg11 : TrdegOverRational)
-    (hCoefficientBounds2 : RationalDerivationBasis) (hPluriEval2 : PluriFormEvaluation) (hLog : PairLogFormCriterion)
+    (hRatDerivBasis : RationalDerivationBasis) (hPluriEval2 : PluriFormEvaluation) (hLog : PairLogFormCriterion)
     (hNoSpecReduction : NoSpecializationReduction) (hNoHomNotDense : NoHomImpliesNotDense) : ModelFormsNotDense := by
   intro k _ _ V n hn Y hY F _ _ _
-  obtain ⟨A, hA, hE⟩ := hNoSpecReduction hConductor3 hTrdeg11 hCoefficientBounds2 hPluriEval2 hLog k V.functionField2 n Y hn hY F
+  obtain ⟨A, hA, hE⟩ := hNoSpecReduction hConductor3 hTrdeg11 hRatDerivBasis hPluriEval2 hLog k V.functionField2 n Y hn hY F
   exact hNoHomNotDense k V F A hA hE
 
 theorem divisorial_regularity_of_height_one (hRegNormal : RegularImpliesNormal) (hGroupAux : HeightOneReduction)
-    (hDiv : HeightOneDivisorial) (hLocalGen : LocalFormGenerator) (hRepresentation11 : FormsRegularUniv)
-    (hCombinedBounds : DivisorialRegularityReduction) : DivisorialRegularity :=
-  hCombinedBounds (hGroupAux hRegNormal) hDiv hLocalGen hRepresentation11
+    (hDiv : HeightOneDivisorial) (hLocalGen : LocalFormGenerator) (hFormsRegular : FormsRegularUniv)
+    (hDivisorialRegularity : DivisorialRegularityReduction) : DivisorialRegularity :=
+  hDivisorialRegularity (hGroupAux hRegNormal) hDiv hLocalGen hFormsRegular
 
 theorem is_regular_on_mono {k K : Type} [Field k] [Field K] [Algebra k K] {n m : ℕ} {S T : Set K}
     (hST : S ⊆ T) {ω : PluriForm2 k K n m} (hω : IsRegularOn2 k n m S ω) :

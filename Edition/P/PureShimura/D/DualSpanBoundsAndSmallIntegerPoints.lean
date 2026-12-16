@@ -41,7 +41,7 @@ theorem norm_toBilin_le_of_entry_bound {n s : ℕ} {M : SquareMatrix n ℝ} (h :
   exact (a u (M *ᵥ x) ‖u‖ _ (fun i => norm_le_pi_norm u i) fun i => a (M i) x s ‖x‖ (h i) fun j => norm_le_pi_norm x j).trans_eq
     (by push_cast; ring)
 open Polynomial in
-theorem exists_small_projection_vector (ke : PureShimuraBounds2.EffectiveStabilizerBounds.TwistedTorsionFiberOfHeightBounds) {sizeBound11 : ℕ} (hSpecialLinear4 : PureShimuraBounds2.ScaleAtLeast65536 sizeBound11) (sz : PureShimuraBounds2.Setup6.SizeAtMost2 D sizeBound11) (t₀ : Vec2 D.n ℤ) (ht : ∀ i, |t₀ i| ≤ sizeBound11) :
+theorem exists_small_projection_vector (ke : PureShimuraBounds2.EffectiveStabilizerBounds.AuxiliaryDimensionWitnessBound) {sizeBound11 : ℕ} (hSpecialLinear4 : PureShimuraBounds2.ScaleAtLeast65536 sizeBound11) (sz : PureShimuraBounds2.Setup6.SizeAtMost2 D sizeBound11) (t₀ : Vec2 D.n ℤ) (ht : ∀ i, |t₀ i| ≤ sizeBound11) :
     ∃ c ≤ PureShimuraBounds2.A 35 sizeBound11, ∀ V y (B : ℕ), D.TorsionMatrixCompatibility V y → SpannedByBounded V B → ∃ (l : ℤ) (w : Vec2 D.n ℤ), 0 < l ∧ matrixCentralizer w ∈ V ∧
     (∀ x ∈ V, ((l : ℚ) • matrixCentralizer t₀ - matrixCentralizer w) ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ x = 0) ∧ ∀ i, |w i| ≤ ((B + 2) ^ c : ℕ) := by
   have hn := sz.1

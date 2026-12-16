@@ -41,7 +41,7 @@ theorem hasBoundedSpanningSet_of_bounded_equations {T : Set (Vec2 n ℚ)} (t : �
   bounded_of_complex_forms g b l (T := criterion_of_coordinate_denominators '' T) (forall_mem_image.2 fun l p => rat_cast_bounded (t l p)) fun x => by
     simp only [h, forall_mem_image, dot_product_rat_cast, Rat.cast_eq_zero]
 theorem cut2 (h : degreeBlock U ≤ span ℂ {x ∈ degreeBlock U | IsIrreducibleClosed R x}) : ∃ T : Set (Vec2 n ℂ), (∀ l ∈ T, IsIrreducibleClosed (F R) l) ∧ ∀ x, x ∈ U ↔ ∀ l ∈ T, l ⬝ᵥ criterion_of_coordinate_denominators x = 0 := by
-  have := ((ratio_scalar_descends g.le R (Fin n) {x ∈ degreeBlock U | IsIrreducibleClosed R x} (of fun x => x.1) 0 ⊤ b ((Fintype.card_fin n).trans_le l) (fun x => x.2.2)
+  have := ((linear_systems_have_bounded_solutions g.le R (Fin n) {x ∈ degreeBlock U | IsIrreducibleClosed R x} (of fun x => x.1) 0 ⊤ b ((Fintype.card_fin n).trans_le l) (fun x => x.2.2)
     fun _ => bounded_zero3 (b2 b)).1 fun _ => ⟨trivial, fun _ => trivial⟩).1
   refine ⟨_, ?_, mem_iff_forall_dotProduct_eq_zero (fun _ => And.left) h ?_ fun l p => this l (funext fun s => p s.1 s.2)⟩
   exacts [fun _ p => p.2.1, fun l p s q => congrFun p.1 ⟨s, q⟩]
@@ -106,7 +106,7 @@ theorem denominator_bound_factorial {N} (d : D.PrimePowerOrbitLocalSpec U N) : D
   have c := (Fintype.card_fin _).trans_le s.2.1
   have v : ∀ x : {x ∈ U | IsIrreducibleClosed R x}, IsIrreducibleClosed (F^[3] R) (criterion_of_coordinate_denominators (killingMatrix2 D.L ℚ *ᵥ x)) := fun x =>
     rat_cast_bounded (vector_height_bound_mul_vec g (large_growth_iterate g s.1 2) (c.trans (up g R 0 2)) (matrix_height_bound_killing g s) (x.2.2.mono (up g R 0 2)))
-  obtain ⟨w, a, o⟩ := (ratio_scalar_descends g.le (F^[3] R) _ _ _ _ ⊤ (large_growth_iterate g s.1 3) (c.trans (up g R 0 3)) (by
+  obtain ⟨w, a, o⟩ := (linear_systems_have_bounded_solutions g.le (F^[3] R) _ _ _ _ ⊤ (large_growth_iterate g s.1 3) (c.trans (up g R 0 3)) (by
     rintro (l | x); exacts [(t l l.2).mono (up g R 1 3), v x]) (by rintro (l | x); exacts [bounded_zero3 (b2 (large_growth_iterate g s.1 3)), v x i])).2 z ((e z).2 p)
   exact ⟨w, (e w).1 a, fun j => (branchSelector (o j)).imp fun _ => And.left⟩
 end
@@ -120,7 +120,7 @@ theorem hSignSq : tripleNormLimit G := fun D R U V s => have g := h.1
       ⟨m, φ, r, fun i j => of_int_cast_abs_le (K := ℤ) ((b i j).trans (Int.ofNat_le.2 (((Nat.mul_le_mul_right _ s.2.1).trans (hCombined3 g s.1)).trans (h.iterate_le_dominating_scale R 1))))
         ((b2 s.1).trans (h.iterate_le_dominating_scale R 0)), e⟩⟩⟩
 theorem torus_elements_bounded : TorusElementsBounded G := fun _ R _ s a c _ p q => (torus_element_bounded h.1 s a c p q).mono (h.iterate_le_dominating_scale R 5)
-theorem height_bound_of_growth_and_placement : SpanCongruenceBound G := fun R _ _ b _ => ⟨fun a => (row_spans_of_bounded_span a).trans (span_mono fun _ ⟨p, z, e, k⟩ => ⟨p, z, e, fun i =>
+theorem height_bound_of_growth_and_placement : BoundedSpanningSetComparison G := fun R _ _ b _ => ⟨fun a => (row_spans_of_bounded_span a).trans (span_mono fun _ ⟨p, z, e, k⟩ => ⟨p, z, e, fun i =>
     (k i).trans (Int.ofNat_le.2 ((factorial_mul_le h.1 b).trans (h.iterate_le_dominating_scale R 1)))⟩),
   fun a => le_trans a (span_mono (by rintro _ ⟨p, z, rfl, k⟩; exact ⟨p, fun i => of_int_cast_abs_le (k i) (b2 b)⟩))⟩
 theorem right_independent_of_basis_change : RepresentationIdentities G := fun R σ _ S b c s => by
@@ -132,7 +132,7 @@ theorem right_independent_of_basis_change : RepresentationIdentities G := fun R 
   replace l : m ≤ F R := l.trans ((le_affineLineGrading_of_le (hcLe3 b) _ 9).trans (g.le R))
   obtain ⟨t, a, j, e⟩ := exists_bounded_basis_of_denominators (S := S) i (fun k => subset_span (p k)) (F (F R)).factorial_pos fun x o => by
     obtain ⟨z, r⟩ := q x o
-    obtain ⟨w, r', v⟩ := (ratio_scalar_descends g.le (F R) (Fin m) σ (of u)ᵀ x ⊤ (exists_model_with_given_periods g b) ((Fintype.card_fin m).trans_le l)
+    obtain ⟨w, r', v⟩ := (linear_systems_have_bounded_solutions g.le (F R) (Fin m) σ (of u)ᵀ x ⊤ (exists_model_with_given_periods g b) ((Fintype.card_fin m).trans_le l)
       (fun i k => alg_bound_mono (s _ (p k) i) (self_le_ground g R)) ((s x o).mono (self_le_ground g R))).2 z ((modularAction u z).trans r)
     exact ⟨w, (modularAction u w).symm.trans r', fun k => (branchSelector (v k)).imp fun _ => And.left⟩
   obtain ⟨β, w⟩ := basis_of_independent_span j e

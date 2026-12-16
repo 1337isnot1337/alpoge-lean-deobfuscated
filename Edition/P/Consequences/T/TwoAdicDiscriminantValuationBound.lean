@@ -52,17 +52,17 @@ private lemma scaled_discriminant_two_val_le_seven (s t c w : ℤ_[2]) (j : ℕ)
 theorem two_adic_weierstrass_disc_bound : TwoOddTypeIStarBoundsOfB8 := by
   intro _ n hn W hW
   obtain ⟨j, rfl⟩ := hn
-  obtain ⟨⟨⟨⟨α, ha₁⟩, ⟨β, ha₂⟩, ⟨γ, ha₃⟩, ⟨δ, haFour⟩, ⟨ε, haSix⟩⟩, hNotTwoDvd⟩, hActionAux⟩ := hW
-  simp only [SatisfiesStarCondition2, show Odd (2 * j + 1) from ⟨j, rfl⟩, ↓reduceIte] at hActionAux
+  obtain ⟨⟨⟨⟨α, ha₁⟩, ⟨β, ha₂⟩, ⟨γ, ha₃⟩, ⟨δ, haFour⟩, ⟨ε, haSix⟩⟩, hNotTwoDvd⟩, hStarCond⟩ := hW
+  simp only [SatisfiesStarCondition2, show Odd (2 * j + 1) from ⟨j, rfl⟩, ↓reduceIte] at hStarCond
   rw [show (2 * j + 1 + 4) / 2 = j + 2 by omega] at ha₃
   rw [show (2 * j + 1 + 5) / 2 = j + 2 + 1 by omega] at haFour
   rw [show 2 * j + 1 + 3 = 2 * (j + 2) by omega] at haSix
-  rw [show 2 * j + 1 + 4 = 2 * (j + 2) + 1 by omega] at hActionAux
-  simp only [Nat.cast_ofNat] at ha₁ ha₂ ha₃ haFour haSix hNotTwoDvd hActionAux ⊢
+  rw [show 2 * j + 1 + 4 = 2 * (j + 2) + 1 by omega] at hStarCond
+  simp only [Nat.cast_ofNat] at ha₁ ha₂ ha₃ haFour haSix hNotTwoDvd hStarCond ⊢
   have hβ : ¬ 2 ∣ β := fun ⟨b, hb⟩ ↦ hNotTwoDvd ⟨b, by rw [ha₂, hb]; ring⟩
   have hc : ¬ 2 ∣ γ * γ + 2 * (2 * ε) := by
     rintro ⟨c, hc⟩
-    refine hActionAux ⟨c, ?_⟩
+    refine hStarCond ⟨c, ?_⟩
     rw [WeierstrassCurve.b₆, ha₃, haSix]
     linear_combination (2 : ℤ_[2]) ^ (2 * (j + 2)) * hc
   have hγ : ¬ 2 ∣ γ := fun h ↦ hc (dvd_add (h.mul_left γ) (dvd_mul_right 2 _))

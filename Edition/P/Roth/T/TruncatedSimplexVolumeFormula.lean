@@ -1,7 +1,7 @@
 /- Reading edition
-Computes volumes of scaled simplices and of simplices with a truncated partial coordinate
-sum by slicing integration, expressing the result through a binomial upper tail and a
-weighted product.
+Slices a simplex subject to a bound on a partial coordinate sum.
+A binomial upper tail gives the truncated volume. For positive
+coordinate weights, divide by the product of the weights.
 -/
 
 module

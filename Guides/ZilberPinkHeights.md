@@ -955,7 +955,7 @@ core hypotheses $x$). Everything after that is $x$-dependent wiring.
 Inside `statement_of_height_inputs` ([`P.M96381 20–30`](../Edition/P/SpecialSubvarieties/M/MixedShimuraModelHeightCorollaries.lean#L25-L35))
 the preparation is completely explicit:
 
-* `hx` is `hJT (exp_mul_exp_heisenberg …) (up (projectiveNumerator x) 19 930) (frameMatrix_branch_conditions x).1`,
+* `hx` is `hJT (exp_mul_exp_heisenberg …) (up (projectiveNumerator x) 19 930) (frame_bounds_of_core_hypotheses x).1`,
   where `exp_mul_exp_heisenberg` takes six named inputs — note $930$ here, not $940$ below.
 * `hAux` is an `intStep` (tensor/polynomial and rational-image/canonical-height
   parameters) at `firstRadius.embed2 … F S g p.nm`, applied to `projectiveNumerator x`.
@@ -969,7 +969,7 @@ The packaging step is the six-deep `hAnalytic2` nesting
 `hAnalytic2 (up … 19 940) (hAnalytic2 (up … 19 940) … ) _ g le_rfl`, packaging
 the seven `up`-wrapped inputs in order: `projectiveNumerator x`,
 `six_level_three_step_bound`, `group_compatibility_of_lifts`,
-`(frameMatrix_branch_conditions x).2`, `hx`, `hAux`, `sz`. It destructures to a
+`(frame_bounds_of_core_hypotheses x).2`, `hx`, `hAux`, `sz`. It destructures to a
 package $p$ plus six further components. The second of the seven (first named step theorem after `projectiveNumerator x`),
 `six_level_three_step_bound` ([`P.M96381 15–19`](../Edition/P/SpecialSubvarieties/M/MixedShimuraModelHeightCorollaries.lean#L20-L24)),
 is itself an `intStep` whose function, given the embedding data

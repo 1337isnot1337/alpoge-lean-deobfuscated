@@ -29,7 +29,7 @@ theorem restrictedStabilizer (hCombined3 : IntegralScalingHeightBound) (overflow
   rw [← mem_graph_extend_iff g, ← block_diagonal_mulVec_pair]
   exact c _ ((mem_graph_extend_iff g).2 ⟨a, rfl⟩)
 
-theorem compatible_of_reduction (hCombined3 : IntegralScalingHeightBound) (overflow_le_bucket_capacity : F.SpecialLieStructure) (m0 : FrobeniusNorm) (k : K) (height_bound_of_offdiag : MinimalLieDomainGaloisTransport) (productCompatibility_holds : ProductCompatibility3) (sp : SiegelModelExists) (scaleChain : GaloisConjugationStatement) (hOrderAux : HasPermutationExpansion) : HasPermutationExpansion.galoisCompatibilityStatement := by
+theorem compatible_of_reduction (hCombined3 : IntegralScalingHeightBound) (overflow_le_bucket_capacity : F.SpecialLieStructure) (m0 : FrobeniusNorm) (k : K) (height_bound_of_offdiag : MinimalLieDomainGaloisTransport) (productCompatibility_holds : ProductCompatibility3) (sp : SiegelModelExists) (scaleChain : GaloisConjugationStatement) (hOrderAux : HasPermutationExpansion) : HasPermutationExpansion.CongruenceOfGaloisCompatibility := by
   rintro S D g U ρ σ y u τ v ⟨r1, r2, hImageEq, evalFour, r, hRAux, hGrowth⟩ m m' c
   obtain ⟨E, _, π, s⟩ := sp g
   obtain ⟨b, rfl, h⟩ := exists_basis_of_siegelModel s

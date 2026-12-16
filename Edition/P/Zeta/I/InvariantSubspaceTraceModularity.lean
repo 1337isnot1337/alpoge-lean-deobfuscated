@@ -53,8 +53,8 @@ theorem subspace_trace_sup_add_inf {X : Type*} [AddCommGroup X] [Module ℂ X] [
       f.restrict hV x ∈ Submodule.comap V.subtype V ⊓ Submodule.comap V.subtype U :=
     fun x hx => Submodule.mem_inf.2
       ⟨hV x.1 (Submodule.mem_inf.1 hx).1, hU x.1 (Submodule.mem_inf.1 hx).2⟩
-  have hRankW := trace_eq_restrict_add_quotient (f.restrict hW) _ hU₁
-  have hRankV := trace_eq_restrict_add_quotient (f.restrict hV) _ hInter
+  have hTraceSplitW := trace_eq_restrict_add_quotient (f.restrict hW) _ hU₁
+  have hTraceSplitV := trace_eq_restrict_add_quotient (f.restrict hV) _ hInter
   have t1 := trace_eq_of_intertwining_equiv (Submodule.comapSubtypeEquivOfLe (le_sup_right : U ≤ V ⊔ U))
     ((f.restrict hW).restrict hU₁) (f.restrict hU) (fun x => Subtype.ext rfl)
   have t2 := trace_eq_of_intertwining_equiv
@@ -69,6 +69,6 @@ theorem subspace_trace_sup_add_inf {X : Type*} [AddCommGroup X] [Module ℂ X] [
       obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ q
       rfl)
   rw [subspace_trace_eq_trace_restrict f _ hW, subspace_trace_eq_trace_restrict f _ hI, subspace_trace_eq_trace_restrict f _ hU, subspace_trace_eq_trace_restrict f _ hV]
-  linear_combination hRankW - hRankV + t1 - t2 - hQuotEq
+  linear_combination hTraceSplitW - hTraceSplitV + t1 - t2 - hQuotEq
 
 end ZetaTheory.ZetaQuotients

@@ -32,7 +32,7 @@ variable {F : GradedSubmoduleFamily K A (CoordIndex dep → ℕ)} {D : ℕ} {n :
 omit [Fact p.Prime] [Fintype ι] [CharP K p] in
 theorem CutoffDigitFamily.pow_mem_scaled_span (h : CutoffDigitFamily p F D n) (β : CoordIndex dep) (i s :
     ℕ) : n β i ^ s ∈ F.G (· = Pi.single β (s * p ^ i)) := by
-  have := F.pow_mem_scaled_span eq_isAdditiveRelation (h.mem β i) s
+  have := F.pow_mem_nsmul eq_isAdditiveRelation (h.mem β i) s
   rwa [← Pi.single_smul, smul_eq_mul] at this
 
 omit [Fintype ι] [CharP K p] in

@@ -118,7 +118,7 @@ theorem exists_extended_tensorValuation (hG : 0 < G) : ∃ F : TensorValuation P
      constLabel_zero := fun T y h => ψ.trivialGrading_constLabel_zero T y h }, fun _ _ => rfl⟩
 
 omit [Fintype W] [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] in
-theorem eval_tensorPow_eq_prod (T : GradedTensor B Z W V X) (m ν : ℕ)
+theorem exists_weightedContraction_tensorPow_eq_prod (T : GradedTensor B Z W V X) (m ν : ℕ)
     (u : Fin m → B → (Fin ν → Z) → Fin ν → W) (θ : Fin m → B → (Fin ν → Z) → ℚ)
     (hθ : ∀ s b z, θ s b z = 0 ∨ θ s b z = 1) :
     ∃ u' θ', (∀ b z, θ' b z = 0 ∨ θ' b z = 1) ∧ ∀ x : ∀ v, Fin (m * ν) → X v,

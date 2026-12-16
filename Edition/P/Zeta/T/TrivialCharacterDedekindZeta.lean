@@ -29,8 +29,8 @@ theorem frobeniusPrimePairs_finite (v : HeightOneSpectrum (𝓞 K)) (j : ℕ) :
     (frobeniusPrimePairs (L := L) v j).Finite := by
   refine ((Algebra.QuasiFinite.finite_primesOver (S := 𝓞 L) v.asIdeal).prod
     Set.finite_univ).subset ?_
-  rintro ⟨Q, g⟩ ⟨hQ, hGEq, -⟩
-  exact ⟨⟨hQ, ⟨hGEq.symm⟩⟩, Set.mem_univ _⟩
+  rintro ⟨Q, g⟩ ⟨hQ, hQLiesOver, -⟩
+  exact ⟨⟨hQ, ⟨hQLiesOver.symm⟩⟩, Set.mem_univ _⟩
 
 theorem is_invariant_ring_of_integers3 [IsGalois K L] :
     Algebra.IsInvariant (𝓞 K) (𝓞 L) Gal(L/K) := by
@@ -86,8 +86,8 @@ theorem frobeniusPrimePairs_nonempty [IsGalois K L] (v : HeightOneSpectrum (𝓞
 theorem averageFrobeniusValue_one [IsGalois K L] (v : HeightOneSpectrum (𝓞 K)) (j : ℕ) :
     averageFrobeniusValue (fun _ : Gal(L/K) => (1 : ℂ)) v j = 1 := by
   have hfin := frobeniusPrimePairs_finite (L := L) v j
-  have hIdealPairsNonempty := frobeniusPrimePairs_nonempty (L := L) v j
-  have hpos : 0 < (frobeniusPrimePairs (L := L) v j).ncard := (Set.ncard_pos hfin).mpr hIdealPairsNonempty
+  have hFrobeniusPairsNonempty := frobeniusPrimePairs_nonempty (L := L) v j
+  have hpos : 0 < (frobeniusPrimePairs (L := L) v j).ncard := (Set.ncard_pos hfin).mpr hFrobeniusPairsNonempty
   unfold averageFrobeniusValue
   rw [finsum_mem_eq_finite_toFinset_sum _ hfin, Finset.sum_const, nsmul_eq_mul, mul_one,
     ← Set.ncard_eq_toFinset_card _ hfin]

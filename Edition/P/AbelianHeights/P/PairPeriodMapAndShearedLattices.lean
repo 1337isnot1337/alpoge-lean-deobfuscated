@@ -18,7 +18,7 @@ theorem periodMap_pair_eq (τ : Matrix (Fin m) (Fin m) ℂ) (a : RatCharSpace (F
   show τ *ᵥ (fun i => ((a.1 i : ℝ) : ℂ)) + (fun i => ((a.2 i : ℝ) : ℂ)) = _
   simp only [Complex.ofReal_ratCast]
 
-def castPoint (τ : Matrix (Fin m) (Fin m) ℂ) : RatCharSpace (Fin m) →+ (Fin m → ℂ) :=
+def pairPeriodHom (τ : Matrix (Fin m) (Fin m) ℂ) : RatCharSpace (Fin m) →+ (Fin m → ℂ) :=
   AddMonoidHom.mk' (fun a => Transcendence.K.remaining_condition τ (withTensor a)) fun a b => by
     have h : ∀ u v : Fin m → ℚ, (fun i => ((u + v) i : ℂ)) = (fun i => (u i : ℂ)) + fun i => (v i : ℂ) :=
       fun u v => funext fun i => by simp
@@ -26,16 +26,16 @@ def castPoint (τ : Matrix (Fin m) (Fin m) ℂ) : RatCharSpace (Fin m) →+ (Fin
     abel
 
 theorem pairPeriodHom_apply (τ : Matrix (Fin m) (Fin m) ℂ) (a : RatCharSpace (Fin m)) :
-    castPoint τ a = Transcendence.K.remaining_condition τ (withTensor a) := rfl
+    pairPeriodHom τ a = Transcendence.K.remaining_condition τ (withTensor a) := rfl
 
 theorem periodMap_eq_pairPeriodHom (τ : Matrix (Fin m) (Fin m) ℂ) (q : Fin m ⊕ Fin m → ℚ) :
-    Dual.remaining_condition τ q = castPoint τ (q ∘ Sum.inl, q ∘ Sum.inr) := by
+    Dual.remaining_condition τ q = pairPeriodHom τ (q ∘ Sum.inl, q ∘ Sum.inr) := by
   rw [pairPeriodHom_apply, periodMap_pair_eq]
   ext i
   simp [Dual.remaining_condition, fromCols_mulVec, Function.comp_def]
 
 theorem periodMap_sumElim (τ : Matrix (Fin m) (Fin m) ℂ) (b : RatCharSpace (Fin m)) :
-    Dual.remaining_condition τ (Sum.elim b.1 b.2) = castPoint τ b := by
+    Dual.remaining_condition τ (Sum.elim b.1 b.2) = pairPeriodHom τ b := by
   rw [periodMap_eq_pairPeriodHom, Sum.elim_comp_inl, Sum.elim_comp_inr]
 
 theorem symp_eq_ratSymp (l q : Fin m ⊕ Fin m → ℚ) :
@@ -48,7 +48,7 @@ theorem ratSymp_antisymm (a b : RatCharSpace (Fin m)) : hyPolar a b = -hyPolar b
   ring
 
 theorem inLattice_of_mem_intLattice {τ : Matrix (Fin m) (Fin m) ℂ} {b : RatCharSpace (Fin m)} (h : b ∈ Torsion5.intLattice _) :
-    IsComplexStructure τ 1 (castPoint τ b) := by
+    IsComplexStructure τ 1 (pairPeriodHom τ b) := by
   obtain ⟨h₁, h₂⟩ := AddSubgroup.mem_prod.1 h
   choose k₁ e₁ using fun i => AddSubgroup.mem_zmultiples_iff.1 ((AddSubgroup.mem_pi _).1 h₁ i trivial)
   choose k₂ e₂ using fun i => AddSubgroup.mem_zmultiples_iff.1 ((AddSubgroup.mem_pi _).1 h₂ i trivial)
@@ -60,7 +60,7 @@ theorem inLattice_of_mem_intLattice {τ : Matrix (Fin m) (Fin m) ℂ} {b : RatCh
   · simp [← e₂ i]
 
 theorem exists_intLattice_of_inLattice {τ : Matrix (Fin m) (Fin m) ℂ} {z : Fin m → ℂ} (h : IsComplexStructure τ 1 z) :
-    ∃ b ∈ Torsion5.intLattice (Fin m), z = castPoint τ b := by
+    ∃ b ∈ Torsion5.intLattice (Fin m), z = pairPeriodHom τ b := by
   obtain ⟨k, rfl⟩ := h
   refine ⟨(fun i => (k (.inl i) : ℚ), fun i => (k (.inr i) : ℚ)),
     AddSubgroup.mem_prod.2 ⟨(AddSubgroup.mem_pi _).2 fun i _ => AddSubgroup.mem_zmultiples_iff.2
@@ -90,7 +90,7 @@ end ShearedProductLattice
 
 open ShearedProductLattice in
 theorem additiveCorrection : ShearedProductLattice := by
-  intro g l Ω W L φ Λ hLambda _ iso hJetBlockTop ⟨a, sh⟩ hΛ hL
+  intro g l Ω W L φ Λ hLambda _ iso hPhiSurj ⟨a, sh⟩ hΛ hL
   choose N hN using fun k => iso.lin k
   let Ψ : (Fin (8 * g) → ℂ) →ₗ[ℂ] Bool × Fin 4 → Fin g → ℂ :=
     LinearMap.pi fun p => cond p.1 (N (p.2.castAdd 4)).mulVecLin
@@ -98,18 +98,18 @@ theorem additiveCorrection : ShearedProductLattice := by
   have hPsiShear : ∀ w, Ψ w = shearSplit a fun k => N k *ᵥ w := fun w => by
     refine funext fun p => ?_
     obtain ⟨_ | _, i⟩ := p <;> simp [Ψ, shearSplit, LinearMap.sum_apply, Int.cast_smul_eq_zsmul]
-  have hΨ : ∀ b, Ψ (castPoint W b) = fun p => castPoint Ω (shearSplit a (fun k => φ k b) p) := fun b => by
+  have hΨ : ∀ b, Ψ (pairPeriodHom W b) = fun p => pairPeriodHom Ω (shearSplit a (fun k => φ k b) p) := fun b => by
     refine funext fun p => ?_
     rw [hPsiShear, map_shear_matrix]
     exact congrArg (fun x => shearSplit a x p) (funext fun k => (hN k b).symm)
   have hHitsAll : ∀ y : Bool × Fin 4 → RatCharSpace (Fin g), ∃ b, shearSplit a (fun k => φ k b) = y := fun y => by
-    obtain ⟨b, hb⟩ := hJetBlockTop (Fin.addCases (m := 4) (n := 4) (fun i => y (true, i))
+    obtain ⟨b, hb⟩ := hPhiSurj (Fin.addCases (m := 4) (n := 4) (fun i => y (true, i))
       fun i => y (false, i) + ∑ j, a i j • y (true, j))
     exact ⟨b, (congrArg (shearSplit a) (funext hb)).trans (shearMatrix_addCases_inv a y)⟩
   obtain ⟨P, hP⟩ := Transcendence.K.CellAssignment.exists_differential_equiv_rat hLambda
-  have dense : DenseRange fun y : Bool × Fin 4 → RatCharSpace (Fin g) => fun p => castPoint Ω (y p) := by
-    have hd : DenseRange (castPoint Ω) := by
-      have : ⇑(castPoint Ω) = P ∘ withTensor := funext fun b => (congrFun hP (withTensor b)).symm
+  have dense : DenseRange fun y : Bool × Fin 4 → RatCharSpace (Fin g) => fun p => pairPeriodHom Ω (y p) := by
+    have hd : DenseRange (pairPeriodHom Ω) := by
+      have : ⇑(pairPeriodHom Ω) = P ∘ withTensor := funext fun b => (congrFun hP (withTensor b)).symm
       rw [this]
       exact P.surjective.denseRange.comp denseRange_withTensor P.continuous
     exact DenseRange.piMap (ι := Bool × Fin 4) fun _ => hd
@@ -131,15 +131,15 @@ theorem additiveCorrection : ShearedProductLattice := by
   have hT' : ∀ w, T (Ψ w) = w := fun w => by
     rw [← he]
     exact e.symm_apply_apply w
-  have hMapMem7 : ∀ b ∈ L, castPoint Ω b ∈ Λ := fun b h => by
+  have hMapMem7 : ∀ b ∈ L, pairPeriodHom Ω b ∈ Λ := fun b h => by
     rw [← periodMap_sumElim]
     exact (hL b).2 h
-  have hSurj6 : ∀ z ∈ Λ, ∃ r ∈ L, z = castPoint Ω r := fun z h => by
+  have hSurj6 : ∀ z ∈ Λ, ∃ r ∈ L, z = pairPeriodHom Ω r := fun z h => by
     obtain ⟨r, -, rfl⟩ := exists_intLattice_of_inLattice (hΛ z h)
     refine ⟨r, (hL r).1 ?_, rfl⟩
     rw [periodMap_sumElim]
     exact h
-  have dual : ∀ c, PairsIntegrally L c → IsDualLatticeVector Ω Λ (castPoint Ω c) := fun c h => by
+  have dual : ∀ c, PairsIntegrally L c → IsDualLatticeVector Ω Λ (pairPeriodHom Ω c) := fun c h => by
     refine ⟨Sum.elim c.1 c.2, (periodMap_sumElim Ω c).symm, fun l o => ?_⟩
     have mem : (l ∘ Sum.inl, l ∘ Sum.inr) ∈ L := (hL _).1 (by
       show Dual.remaining_condition Ω (Sum.elim (l ∘ Sum.inl) (l ∘ Sum.inr)) ∈ Λ
@@ -156,20 +156,20 @@ theorem additiveCorrection : ShearedProductLattice := by
   refine ⟨T, fun z => ⟨fun hz j => ?_, fun hz => ?_⟩⟩
   · obtain ⟨b, hb, e⟩ := exists_intLattice_of_inLattice hz
     have s := (sh b).1 hb j
-    have hz' : z = Ψ (castPoint W b) := by rw [← e, hT]
+    have hz' : z = Ψ (pairPeriodHom W b) := by rw [← e, hT]
     rw [hz', hΨ]
     exact ⟨hMapMem7 _ s.2, dual _ s.1⟩
-  · choose r hr invLogPow using fun j => hSurj6 _ (hz j).1
+  · choose r hr hrEq using fun j => hSurj6 _ (hz j).1
     have hd : ∀ j, ∃ q, z (true, j) = Dual.remaining_condition Ω q ∧
         ∀ l, Dual.remaining_condition Ω l ∈ Λ → ∃ k : ℤ, symplecticPairing4 l q = k := fun j => (hz j).2
     choose q eq' hq using hd
     obtain ⟨b, hb⟩ := hHitsAll fun p => cond p.1 (q p.2 ∘ Sum.inl, q p.2 ∘ Sum.inr) (r p.2)
-    have e : T z = castPoint W b := by
-      have : z = Ψ (castPoint W b) := by
+    have e : T z = pairPeriodHom W b := by
+      have : z = Ψ (pairPeriodHom W b) := by
         rw [hΨ, hb]
         refine funext fun p => ?_
         obtain ⟨_ | _, j⟩ := p
-        · exact invLogPow j
+        · exact hrEq j
         · exact (eq' j).trans (periodMap_eq_pairPeriodHom Ω (q j))
       rw [this, hT']
     rw [e]

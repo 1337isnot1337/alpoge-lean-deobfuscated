@@ -23,7 +23,7 @@ def forAllBoundedDimensions (P : ℕ → ℕ → Prop) : Prop := ∀ n R, ScaleA
 def ForAllPeriodSetups (P : Datum2 → ℕ → Prop) : Prop := ∀ D R, isBoundedDatum D R → ∃ c ≤ F R, P D c
 def UniformlyBounded3 (P : Datum2 → ℕ → Prop) : Prop := ∀ D R, LatticeExpressionJoinBound.hasBoundedRepresentationData R D → ∃ c ≤ F R, P D c
 
-def uniformTraceDescentCondition : Prop := ∀ R, ScaleAtLeast65536 R → Setup6.absoluteConstsBounded R
+def AbsoluteConstantsBoundedAtLargeScale : Prop := ∀ R, ScaleAtLeast65536 R → Setup6.absoluteConstsBounded R
 def RankStatement := forAllBoundedDimensions F fun n => rowSchedule fun h : hPowDiv2.RankStatement => h n
 def NumericalBounds := forAllBoundedDimensions F fun n => rowSchedule fun h : hPowDiv2.NumericalBounds => h n
 def uniformAuxiliaryChartBounds := forAllBoundedDimensions F fun n => rowSchedule fun h : hPowDiv2.uniformAuxiliaryChartBounds => h n

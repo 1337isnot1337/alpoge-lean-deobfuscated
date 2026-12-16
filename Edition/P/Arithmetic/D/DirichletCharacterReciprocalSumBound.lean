@@ -276,7 +276,7 @@ theorem factor_of_even_negative_char_orders (m : ℕ) : m ≠ 0 →
   induction m using Nat.recOnPrimeCoprime with
   | zero => intro h; exact absurd rfl h
   | prime_pow p k hp =>
-    intro _ hMinimal30
+    intro _ hEvenValOfCharNegOne
     rcases character_eq_zero_one_or_neg_one χ (p : ZMod q) with h0 | h1 | hm
     · have hpq : p ∣ q := prime_dvd_modulus_of_char_zero χ hp h0
       refine ⟨1, p ^ (k / 2), p ^ (k % 2), one_pos, by simp [Good], pow_pos hp.pos _, ?_, ?_⟩
@@ -290,14 +290,14 @@ theorem factor_of_even_negative_char_orders (m : ℕ) : m ≠ 0 →
       have : l = p := (Nat.prime_dvd_prime_iff_eq hl.1 hp).mp (hl.1.dvd_of_dvd_pow hl.2.1)
       rw [this]
       exact h1
-    · have hk := hMinimal30 p hp hm
+    · have hk := hEvenValOfCharNegOne p hp hm
       obtain ⟨j, hj⟩ : Even k := by simpa [Nat.factorization_pow, hp.factorization_self] using hk
       refine ⟨1, p ^ j, 1, one_pos, by simp [Good], pow_pos hp.pos _, one_dvd _, ?_⟩
       rw [hj, one_mul, mul_one, ← pow_mul]
       congr 1
       omega
   | coprime a b ha hb hab iha ihb =>
-    intro _ hMinimal30
+    intro _ hEvenValOfCharNegOne
     have ha0 : a ≠ 0 := by omega
     have hbNeZero17 : b ≠ 0 := by omega
     have hsplit : ∀ l, l.Prime → a.factorization l = 0 ∨ b.factorization l = 0 := by
@@ -315,11 +315,11 @@ theorem factor_of_even_negative_char_orders (m : ℕ) : m ≠ 0 →
     obtain ⟨a₁, s₁, t₁, ha₁, hg₁, hs₁, ht₁, e₁⟩ := iha ha0 fun l hl hlDvd2 => by
       rcases hsplit l hl with h | h
       · rw [h]; exact ⟨0, rfl⟩
-      · have := hMinimal30 l hl hlDvd2
+      · have := hEvenValOfCharNegOne l hl hlDvd2
         rwa [hfac, h, add_zero] at this
     obtain ⟨a₂, s₂, t₂, ha₂, hg₂, hs₂, ht₂, e₂⟩ := ihb hbNeZero17 fun l hl hlDvd2 => by
       rcases hsplit l hl with h | h
-      · have := hMinimal30 l hl hlDvd2
+      · have := hEvenValOfCharNegOne l hl hlDvd2
         rwa [hfac, h, zero_add] at this
       · rw [h]; exact ⟨0, rfl⟩
     have hT1Dvd : t₁ ∣ a := ⟨a₁ * s₁ ^ 2, by rw [← e₁]; ring⟩

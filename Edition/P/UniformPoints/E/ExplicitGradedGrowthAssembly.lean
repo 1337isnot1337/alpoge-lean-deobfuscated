@@ -25,15 +25,15 @@ theorem copyIndex (derivation_space_properties_proof : UniformBounds2.Derivation
   obtain ⟨c', cc, hc⟩ := bounded_common_section_denominator
   refine ⟨_, fun s => composite_growth_le_e_hundred_sq (hACompute s) (cc _), fun s => ?_⟩
   clear hACompute cc
-  intro k K _ _ _ _ fg σ _ _ z D coordForm ac _ _ M hBoundedData x l u x1 top _ rel transferHeight binaryEncode m hShiftEq c cs
+  intro k K _ _ _ _ fg σ _ _ z D coordForm ac _ _ M hBoundedData x l u x1 top _ rel transferHeight binaryEncode m hmLt c cs
   obtain ⟨b, hb⟩ := id x1
   obtain ⟨J, tb⟩ := exists_transcendence_basis_subfamily2 coordForm.tb top
   have lt : Fintype.card σ < Fintype.card (Fin M) := Fintype.card_lt_of_injective_of_notMem J tb.1.injective.of_comp (b := b) fun ⟨i, q⟩ =>
     tb.1.transcendental i (by rw [Function.comp_apply, q, hb]; exact isAlgebraic_one)
   have hCardLt := lt.trans_eq (Fintype.card_fin M)
-  obtain ⟨g, hGNe, hg⟩ := binaryEncode (l - m) (Nat.sub_pos_of_lt hShiftEq)
+  obtain ⟨g, hGNe, hg⟩ := binaryEncode (l - m) (Nat.sub_pos_of_lt hmLt)
   have e0 := mul_ne_zero (pow_ne_zero (2 * s) transferHeight.2.1) hGNe
-  have mem : ∀ h ∈ UniformBounds2.weightedDerivationSpace D m fun O => UniformBounds2.ht x O ^ c, u ^ (2 * s) * g * h ∈ UniformBounds2.inWidth D (l * (2 * s + 1)) := fun h q => killingMatrix2 transferHeight.2.2.1 hShiftEq cs hg (UniformBounds2.mem_weightedDerivationSpace_iff.1 q)
+  have mem : ∀ h ∈ UniformBounds2.weightedDerivationSpace D m fun O => UniformBounds2.ht x O ^ c, u ^ (2 * s) * g * h ∈ UniformBounds2.inWidth D (l * (2 * s + 1)) := fun h q => killingMatrix2 transferHeight.2.2.1 hmLt cs hg (UniformBounds2.mem_weightedDerivationSpace_iff.1 q)
   generalize (UniformBounds2.weightedDerivationSpace D m fun O => UniformBounds2.ht x O ^ c) = V at mem ⊢
   obtain ⟨_, rk⟩ := finite_and_finrank_le_of_mul_mem (derivation_space_properties_proof k K fg σ z D coordForm _).1 e0 mem
   replace rk := (rk.trans (transferHeight.2.2.2 _ (Nat.succ_pos _))).trans (discriminant_estimates_le_bound (hCardLt.le.trans hBoundedData)).2

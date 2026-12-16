@@ -202,7 +202,7 @@ public theorem residue_reduction_statement_holds : separatingParameterStep := by
   have hy : IsSeparable A y := Algebra.IsSeparable.isSeparable A y
   have hm0 : aeval y (minpoly A y) = 0 := minpoly.aeval A y
   have hm1 : aeval y (derivative (minpoly A y)) ≠ 0 := hy.aeval_derivative_ne_zero hm0
-  choose ℓ hShiftMem2 hRLe9 using fun i : ℕ => exists_integral_lift_of_mem_closure v T' hT'
+  choose ℓ hShiftMem2 hLiftResidueEq using fun i : ℕ => exists_integral_lift_of_mem_closure v T' hT'
     ((minpoly A y).coeff i : ResidueField v.valuationSubring) ((minpoly A y).coeff i).2
   let liftPoly : (v.valuationSubring)[X] := ∑ i ∈ (minpoly A y).support, monomial i (ℓ i)
   have hCoeff : ∀ n, liftPoly.coeff n = if n ∈ (minpoly A y).support then ℓ n else 0 := by
@@ -212,7 +212,7 @@ public theorem residue_reduction_statement_holds : separatingParameterStep := by
     ext n
     rw [coeff_map, coeff_map, hCoeff]
     split_ifs with h
-    · exact hRLe9 n
+    · exact hLiftResidueEq n
     · rw [map_zero, Polynomial.notMem_support_iff.1 h, map_zero]
   have hResidueEval : ∀ p : (v.valuationSubring)[X], residue v.valuationSubring (p.eval ⟨x, hx⟩) =
       (p.map (residue v.valuationSubring)).eval y := fun p => by

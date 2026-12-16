@@ -68,7 +68,7 @@ theorem taggedIndex_const_one_transfer {D : Fin n → Derivation K R R} {m : ℕ
 end NormNormalization
 open NormNormalization in
 theorem chart_exists_of_local_ring : GeometricInputs → LocalRingExists → ChartExists := by
-  intro o hPowLeLam N n K R _ _ _ _ x y D O ⟨d, I, scaleChain, cut, thetaProducts⟩ homogeneousCoefficients_comp_equiv hO
+  intro o hLocalRingExists N n K R _ _ _ _ x y D O ⟨d, I, scaleChain, cut, thetaProducts⟩ homogeneousCoefficients_comp_equiv hO
   have m₀ : importedIsModel n d 0 0 I := ⟨cut, scaleChain.integral, 0, fun _ _ => 1, fun _ _ => by simpa using isHomogeneous_one _ _, fun k _ φ x a b =>
     (scaleChain.smooth k φ x a b).elim fun w h => ⟨w, 1, h.1, h.2, one_ne_zero, fun _ _ => by simp⟩⟩
   obtain ⟨q, G, hG⟩ := B.IntegralGenerators.weightedColumnBlocks I d
@@ -77,7 +77,7 @@ theorem chart_exists_of_local_ring : GeometricInputs → LocalRingExists → Cha
   have nN : n + 1 ≤ N := ((o.additionLawsExistIff N n K _).2 scaleChain).2.2 inferInstance
   have hXNeZero : x ≠ 0 := fun z => (ProjectiveVarieties2.W.ModelReduction.isPrime_saturated_of_isModel o.sat m₀).2.2 ⟨0, by omega⟩
     ((thetaProducts.1 _ 1 (isHomogeneous_X K _)).2 ((aeval_X x _).trans (congrFun z _)))
-  obtain ⟨B, hB, dom, ⟨l, x0, hX0Spec⟩, h4⟩ := hPowLeLam N K R x O hXNeZero hO
+  obtain ⟨B, hB, dom, ⟨l, x0, hX0Spec⟩, h4⟩ := hLocalRingExists N K R x O hXNeZero hO
   have hAux := (h4 l x0).1 hX0Spec
   have hMemLocalIff : ∀ a, a ∈ Local2 K x O ↔ a ∈ B := fun a => by rw [← hB]; rfl
   have hEvalZero : ∀ j, aeval x (G j) = 0 := fun j => (thetaProducts.1 _ _ (hd j)).1 (g1 j).1

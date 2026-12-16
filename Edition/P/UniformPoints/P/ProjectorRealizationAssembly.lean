@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 namespace UniformPoints2.PlaceDerivationClosure.C
 open Set UniformBounds2 IntermediateField Classical
-theorem isolation_and_finiteness_of_adapted_valuations (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hProps11 : UniformBounds2.LocalSeparationAndMonogenicity) (hSq : UniformPoints2.W.SupportFromAdaptedValuations) (hValuationCancellation : UniformPoints2.W.ValuationCancellation) : UniformPoints2.C.ValuationIsolationAndFiniteness := by
+theorem isolation_and_finiteness_of_adapted_valuations (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hProps11 : UniformBounds2.LocalSeparationAndMonogenicity) (supportFromAdaptedValuations : UniformPoints2.W.SupportFromAdaptedValuations) (hValuationCancellation : UniformPoints2.W.ValuationCancellation) : UniformPoints2.C.ValuationIsolationAndFiniteness := by
   intro k K _ _ _ _ fg σ _ _
   refine ⟨fun O u i T d un hT => ?_, fun N x a a0 => ?_⟩
   · obtain ⟨⟨h, -, h1, h2⟩, hRest30⟩ := hProps11 k K fg σ O u i d
@@ -22,7 +22,7 @@ theorem isolation_and_finiteness_of_adapted_valuations (hDualDerivations : Unifo
       simp only [Finset.forall_mem_insert, Finset.forall_mem_union, Finset.forall_mem_image]
       exact ⟨m, (O.valuation_le_one_iff _).1 (by rw [map_inv₀, h1, inv_one]), hT, fun j _ => uo j⟩)
     replace hEta : ∀ S : Set K, ↑A ⊆ S → adjoin k S = ⊤ := fun S l => hEta S (l (s (by simp))) fun j => l (s (by simp))
-    refine ⟨A, fun t m => s (by simp [m]), d, un, ⟨fun j => s (by simp), D, f, fun j a m => hSq k K fg σ u D f A
+    refine ⟨A, fun t m => s (by simp [m]), d, un, ⟨fun j => s (by simp), D, f, fun j a m => supportFromAdaptedValuations k K fg σ u D f A
       ⟨fun y => isAlgebraic_algebraMap (⟨y, (hEta _ subset_rfl).ge trivial⟩ : adjoin k (A : Set K))⟩ _ fun U p => ?_⟩, fun a m => (hA a m).1, fun U l d' => (h2 U d').resolve_right fun v => ?_⟩
     · obtain ⟨l, w, e, q, -⟩ := id p
       have o' := (hAdaptedBasisProps k K fg σ U w e q).1.2

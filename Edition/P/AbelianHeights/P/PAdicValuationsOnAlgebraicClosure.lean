@@ -127,9 +127,9 @@ theorem exists_discrete_subfield_containing_finset (S : Finset AlgebraicNumbers3
   have hN : 0 < N := Nat.factorial_pos _
   have hValPow : ∀ x ∈ L, x ≠ 0 → ∃ m : ℤ, s.v x ^ N = s.v s.p ^ m := by
     intro x hxL hx
-    obtain ⟨k, hk, hkPos, m, hm⟩ := exists_pow_valuation_rational s x hx
+    obtain ⟨k, hk, hkLeDeg, m, hm⟩ := exists_pow_valuation_rational s x hx
     have hkLeFinrank : k ≤ Module.finrank ℚ L := by
-      refine hkPos.trans ?_
+      refine hkLeDeg.trans ?_
       rw [← IntermediateField.minpoly_eq (⟨x, hxL⟩ : L)]
       exact minpoly.natDegree_le _
     obtain ⟨t, ht⟩ := Nat.dvd_factorial hk hkLeFinrank
@@ -171,8 +171,8 @@ theorem exists_discrete_subfield_containing_finset (S : Finset AlgebraicNumbers3
       exact (pow_left_inj₀ (by simp) (by simp) hN.ne').1 (h.trans e.symm)
   refine ⟨L.toSubfield, π, fun x hx => IntermediateField.subset_adjoin ℚ _ hx, hPiMem, hPiVal, ?_, ?_⟩
   · have h1 : s.v s.p ^ a.natAbs < 1 := pow_lt_one₀ (by simp) s.lt (Int.natAbs_ne_zero.2 ha0)
-    refine lt_of_not_ge fun hNegOne2 => ?_
-    have := one_le_pow₀ (n := N) hNegOne2
+    refine lt_of_not_ge fun hGeOne => ?_
+    have := one_le_pow₀ (n := N) hGeOne
     rw [hπ, zpow_natCast] at this
     exact absurd h1 (not_lt.2 this)
   · intro x hxL hx
@@ -296,7 +296,7 @@ end ArithmeticCore.AbelianHeights2.Dual.ScaledPointProperties
 
 namespace ArithmeticCore.AbelianHeights2.Dual
 
-public theorem scaled_point_properties_holds : placeAxiomsStatement := fun s =>
+public theorem place_axioms_holds : placeAxiomsStatement := fun s =>
   ⟨ScaledPointProperties.is_locally_discrete_extension_self s, ScaledPointProperties.exists_frobenius_power_close s, ScaledPointProperties.exists_valuation_between_lt_one s,
     fun l ζ hl hζ => ScaledPointProperties.root_of_unity_valuation s l ζ hl hζ⟩
 

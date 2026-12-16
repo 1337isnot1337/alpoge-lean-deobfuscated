@@ -289,15 +289,15 @@ theorem exists_complex_curve_evaluation {g t : ℕ} {x y : Fin g → F} (hc : �
     Module.isTorsionFree_iff_algebraMap_injective.mpr
       (RingHom.lift_injective_of_ker_le_ideal _ hlift hc'.ge)
   let σ := IsAlgClosed.lift (M := ℂ) (R := A ⧸ Q.comap (algebraMap A B)) (S := B ⧸ Q)
-  let restrictHom : B →+* ℂ := σ.toRingHom.comp (Ideal.Quotient.mk Q)
-  have hLiftEq : ∀ a : A, restrictHom (algebraMap A B a) = liftMap a := by
+  let liftMapOnB : B →+* ℂ := σ.toRingHom.comp (Ideal.Quotient.mk Q)
+  have hLiftEq : ∀ a : A, liftMapOnB (algebraMap A B a) = liftMap a := by
     intro a
     show σ (Ideal.Quotient.mk Q (algebraMap A B a)) = liftMap a
     rw [show Ideal.Quotient.mk Q (algebraMap A B a) = algebraMap (A ⧸ Q.comap (algebraMap A B))
       (B ⧸ Q) (Ideal.Quotient.mk _ a) from rfl, σ.commutes]
     exact Ideal.Quotient.lift_mk _ _ _
-  have hRestrictX : ∀ i, restrictHom ⟨x i, hxB i⟩ = z i := fun i => (hLiftEq _).trans (hLiftX i)
-  have hRestrictAlg : ∀ k, restrictHom (algebraMap K B k) = s k := fun k => (hLiftEq _).trans (hLiftAlg k)
+  have hRestrictX : ∀ i, liftMapOnB ⟨x i, hxB i⟩ = z i := fun i => (hLiftEq _).trans (hLiftX i)
+  have hRestrictAlg : ∀ k, liftMapOnB (algebraMap K B k) = s k := fun k => (hLiftEq _).trans (hLiftAlg k)
   have hRel : ∀ i, isOnFamilyCurve t (⟨x i, hxB i⟩ : B) ⟨y i, hyMem i⟩ := by
     intro i
     have h := hc i
@@ -314,13 +314,13 @@ theorem exists_complex_curve_evaluation {g t : ℕ} {x y : Fin g → F} (hc : �
     apply Subtype.ext
     push_cast
     rw [Finset.prod_pow, e2]
-  have hRestrictProd : restrictHom ⟨_, hProdMem⟩ = ∏ i, z i * (4 * z i + 1) * (z i + 4 * t) := by
+  have hLiftMapOnBProd : liftMapOnB ⟨_, hProdMem⟩ = ∏ i, z i * (4 * z i + 1) * (z i + 4 * t) := by
     rw [hProdEq, map_prod]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [curve_completed_square (hRel i)]
-    simp [hRestrictX, map_ofNat restrictHom 4]
-  obtain ⟨ψ, hψ⟩ := extend_hom_to_adjoin_inverse B hProdMem (pow_ne_zero 2 hProdNe15) restrictHom
-    (by rw [hRestrictProd]; exact Finset.prod_ne_zero_iff.mpr fun i _ => hz i)
+    simp [hRestrictX, map_ofNat liftMapOnB 4]
+  obtain ⟨ψ, hψ⟩ := extend_hom_to_adjoin_inverse B hProdMem (pow_ne_zero 2 hProdNe15) liftMapOnB
+    (by rw [hLiftMapOnBProd]; exact Finset.prod_ne_zero_iff.mpr fun i _ => hz i)
   refine ⟨ψ, RingHom.ext fun k => ?_, fun i => ?_⟩
   · exact (hψ _ (B.algebraMap_mem k)).trans (hRestrictAlg k)
   · exact (hψ (x i) (hxB i)).trans (hRestrictX i)

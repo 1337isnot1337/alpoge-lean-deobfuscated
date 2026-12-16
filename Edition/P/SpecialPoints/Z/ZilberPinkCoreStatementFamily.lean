@@ -107,7 +107,7 @@ def isAdmissibleRange {D : Datum2} (C : D.ThetaFamilyData) (R : ℕ) : Prop := i
   HasLocalProductExpansion.LaurentPoly D 3 (C.θ 3) k ∧ c.N + k + C.r 3 ≤ R ∧ BoundedScaledWronskianPowers C c k R z ∧ fiberTranslationCentralizer D R y ∧
     ∀ B ≥ R, ∀ q ≤ B, ∀ α, 0 < q → DomainSizeBound D q α → ReducedFourVertexData B α → BoundedThetaProductExpansions C k (F B) y α
 def BlockStatementFamily : Prop := ∀ F, MonotoneWithAckermannLowerBound F → ∀ (D : Datum2) (C : D.ThetaFamilyData) R, isAdmissibleRange F C R → PureShimuraBounds2.H.HasSmallPrimeLevelStructure (hxPolar F R) C
-def correspondence_integrality_and_places : Prop := ∀ F, MonotoneWithAckermannLowerBound F → ∀ S, ExplicitInequalities2 F S → ValuationMatrixBounds.IsSpecialPoint F → ThetaChartSetup.TorsionEmbeddingInputs F → ThetaChartSetup.DiscreteValueAndLogHeightBounds F S → ThetaChartSetup.WronskianPowerRepresentation F S → hBetaLe5.BoundedFormExpansion (hxPolar F) →
+def correspondence_integrality_and_places : Prop := ∀ F, MonotoneWithAckermannLowerBound F → ∀ S, ExplicitInequalities2 F S → ValuationMatrixBounds.IsSpecialPoint F → ThetaChartSetup.TorsionEmbeddingInputs F → ThetaChartSetup.CanonicalThetaValueBounds F S → ThetaChartSetup.WronskianPowerRepresentation F S → hBetaLe5.BoundedFormExpansion (hxPolar F) →
   ∀ D R, isBoundedDatum D R → isAdmissibleRange (hxPolar^[3] F) (S.C D) (hxPolar^[3] F R)
 def GaloisEquivThetaRatios : Prop := ∀ F (D : Datum2) (C : D.ThetaFamilyData) R k, isAdmissibleRange F C R → (∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i) →
   ∃ ζ, flagWeightsSatisfy (A 1 R) ζ ∧ rowSchedule (fun h : PureShimura2.H.GaloisEquivThetaRatios ∧ ∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i => h.1 D C k h.2) ζ

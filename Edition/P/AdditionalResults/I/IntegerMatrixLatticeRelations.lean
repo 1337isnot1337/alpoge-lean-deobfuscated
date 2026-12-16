@@ -164,11 +164,11 @@ theorem related_trans {L₁ L : LatticeRepresentationData Γ ι} {L' : LatticeRe
 theorem property_of_related {L : LatticeRepresentationData Γ ι} {L' : LatticeRepresentationData Γ κ} (h : IsometricMatch L L') (χ : Γ → ProfiniteIntegers) (hp : ArithmeticCompatibleForms χ L') :
     ArithmeticCompatibleForms χ L := by
   obtain ⟨hc, T, hT, δ, hδ, a, ha⟩ := h
-  obtain ⟨E', hj, ⟨hLower36, hUpper41⟩, hTail23⟩ := hp
+  obtain ⟨E', hj, ⟨hSkew, hPosDef⟩, hSymplectic⟩ := hp
   rw [mem_hom_iff3] at hT
   unfold ArithmeticCompatibleForms IsPolarizationForm2 IsPositiveAlternatingForm
   refine ⟨Tᵀ * E' * T, sq_neg_one_of_intertwines real_natSmulCancels hδ (intMap_mul_eq_nsmul_one ha) hT.1 hj, ⟨?_, ?_⟩, fun s => ?_⟩
-  · simp [transpose_mul, hLower36, Matrix.mul_assoc]
+  · simp [transpose_mul, hSkew, Matrix.mul_assoc]
   · have hj2 : L.jᵀ * (intMatrixCast4 ℝ T)ᵀ = (intMatrixCast4 ℝ T)ᵀ * L'.jᵀ := by
       rw [← transpose_mul, ← transpose_mul, hT.1]
     have e : L.jᵀ * intMatrixCast4 ℝ (Tᵀ * E' * T) = (intMatrixCast4 ℝ T)ᴴ * (L'.jᵀ * intMatrixCast4 ℝ E') * intMatrixCast4 ℝ T := by
@@ -180,7 +180,7 @@ theorem property_of_related {L : LatticeRepresentationData Γ ι} {L' : LatticeR
       have := congrArg (intMatrixCast4 ℝ a *ᵥ ·) hvw
       simp only [mulVec_mulVec, intMap_mul_eq_nsmul_one ha, smul_mulVec, one_mulVec] at this
       exact funext fun i => real_natSmulCancels δ _ _ hδ (by simpa using congrFun this i)
-    rw [e]; exact hUpper41.conjTranspose_mul_mul_same inj
+    rw [e]; exact hPosDef.conjTranspose_mul_mul_same inj
   · have h1 := hT.2 s (Subgroup.mem_top s)
     have h2 : (L.ρ s)ᵀ * (intMatrixCast4 ProfiniteIntegers T)ᵀ = (intMatrixCast4 ProfiniteIntegers T)ᵀ * (L'.ρ s)ᵀ := by
       rw [← transpose_mul, ← transpose_mul, h1]
@@ -190,7 +190,7 @@ theorem property_of_related {L : LatticeRepresentationData Γ ι} {L' : LatticeR
       _ = (intMatrixCast4 ProfiniteIntegers T)ᵀ * ((L'.ρ s)ᵀ * intMatrixCast4 ProfiniteIntegers E' * L'.ρ s) * intMatrixCast4 ProfiniteIntegers T := by
           rw [h2, h1]; simp only [Matrix.mul_assoc]
       _ = χ s • intMatrixCast4 ProfiniteIntegers (Tᵀ * E' * T) := by
-          rw [hTail23 s, Matrix.mul_smul, Matrix.smul_mul, int_matrix_cast_mul, int_matrix_cast_mul, intMap_transpose]
+          rw [hSymplectic s, Matrix.mul_smul, Matrix.smul_mul, int_matrix_cast_mul, int_matrix_cast_mul, intMap_transpose]
 
 theorem sum_related_of_related {L L₁ : LatticeRepresentationData Γ ι} {L' L₁' : LatticeRepresentationData Γ κ} (h : IsometricMatch L₁ L) (h' : IsometricMatch L₁' L') :
     IsometricMatch (L₁.sum2 L₁') (L.sum2 L') := by
@@ -212,7 +212,7 @@ theorem sum_related_of_related {L L₁ : LatticeRepresentationData Γ ι} {L' L�
 theorem sum_condition_fromBlocks {L : LatticeRepresentationData Γ ι} {L' : LatticeRepresentationData Γ κ} (χ : Γ → ProfiniteIntegers) (E : Matrix ι ι ℤ) (E' : Matrix κ κ ℤ)
     (h : IsPolarizationForm2 χ L E) (h' : IsPolarizationForm2 χ L' E') : IsPolarizationForm2 χ (L.sum2 L') (fromBlocks E 0 0 E') := by
   obtain ⟨hj, ⟨hLower36, hUpper41⟩, hTail23⟩ := h
-  obtain ⟨hj', ⟨hPairing, hDichotomy⟩, hRest8⟩ := h'
+  obtain ⟨hj', ⟨hPairing, hPosDefPrime⟩, hRest8⟩ := h'
   unfold IsPolarizationForm2 IsPositiveAlternatingForm
   refine ⟨?_, ⟨?_, ?_⟩, fun s => ?_⟩
   · rw [sum_complex_eq_fromBlocks, fromBlocks_multiply, ← fromBlocks_one, fromBlocks_neg]; simp [hj, hj']
@@ -220,7 +220,7 @@ theorem sum_condition_fromBlocks {L : LatticeRepresentationData Γ ι} {L' : Lat
   · have e : (fromBlocks L.j 0 0 L'.j)ᵀ * (fromBlocks E 0 0 E').map (Int.cast : ℤ → ℝ) =
         fromBlocks (L.jᵀ * E.map (Int.cast : ℤ → ℝ)) 0 0 (L'.jᵀ * E'.map (Int.cast : ℤ → ℝ)) := by
       rw [fromBlocks_map, fromBlocks_transpose, fromBlocks_multiply]; simp
-    rw [sum_complex_eq_fromBlocks, e]; exact posDef_fromBlocks_diag hUpper41 hDichotomy
+    rw [sum_complex_eq_fromBlocks, e]; exact posDef_fromBlocks_diag hUpper41 hPosDefPrime
   · rw [sum_rho_eq_fromBlocks, intCast_fromBlocks2, fromBlocks_transpose, fromBlocks_multiply, fromBlocks_multiply, fromBlocks_smul]
     simp [hTail23 s, hRest8 s]
 

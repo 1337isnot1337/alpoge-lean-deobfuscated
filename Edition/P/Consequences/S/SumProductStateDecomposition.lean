@@ -202,11 +202,11 @@ private theorem union_decompositions (P : Finset (HeightOneSpectrum (𝓞 K))) (
     IsRefinementPartition P A B C ε κ R₀ σ (L₁ ∪ L₂) ∧ weightedTransferCost P B C σ (L₁ ∪ L₂) =
       (#τ₁.A' / #σ.A' : ℝ) * weightedTransferCost P B C τ₁ L₁ + (#τ₂.A' / #σ.A' : ℝ) * weightedTransferCost P B C τ₂ L₂ := by
   obtain ⟨a1, a2, a3⟩ := h1
-  obtain ⟨hFirstBound23, hSecondBound24, hLamBound11⟩ := h2
+  obtain ⟨hL2Spec, hL2Disjoint, hL2BiUnion⟩ := h2
   have hL1Sub : ∀ τ ∈ L₁, τ.A' ⊆ τ₁.A' := fun τ hτ => by
     rw [← a3]; exact Finset.subset_biUnion_of_mem SumProductState.A' hτ
   have hL2Sub : ∀ τ ∈ L₂, τ.A' ⊆ τ₂.A' := fun τ hτ => by
-    rw [← hLamBound11]; exact Finset.subset_biUnion_of_mem SumProductState.A' hτ
+    rw [← hL2BiUnion]; exact Finset.subset_biUnion_of_mem SumProductState.A' hτ
   have hdisj : Disjoint L₁ L₂ := by
     rw [Finset.disjoint_left]
     intro τ h₁ h₂
@@ -216,11 +216,11 @@ private theorem union_decompositions (P : Finset (HeightOneSpectrum (𝓞 K))) (
   · rcases Finset.mem_union.1 hτ with hτ | hτ
     · obtain ⟨c1, c2, hCardLe73, hLamLe7, hMuLe10, hRest29⟩ := a1 τ hτ
       exact ⟨c1, hr1.1.trans c2, hCardLe73.trans hr1.2.1, hLamLe7.trans hr1.2.2.1, hMuLe10.trans hr1.2.2.2, hRest29⟩
-    · obtain ⟨c1, c2, hCardLe73, hLamLe7, hMuLe10, hRest29⟩ := hFirstBound23 τ hτ
+    · obtain ⟨c1, c2, hCardLe73, hLamLe7, hMuLe10, hRest29⟩ := hL2Spec τ hτ
       exact ⟨c1, hRefines5.1.trans c2, hCardLe73.trans hRefines5.2.1, hLamLe7.trans hRefines5.2.2.1, hMuLe10.trans hRefines5.2.2.2, hRest29⟩
   · rw [Finset.coe_union, Set.pairwiseDisjoint_union]
-    exact ⟨a2, hSecondBound24, fun τ hτ τ' hτ' _ => hd.mono (hL1Sub τ hτ) (hL2Sub τ' hτ')⟩
-  · rw [Finset.union_biUnion, a3, hLamBound11, hu]
+    exact ⟨a2, hL2Disjoint, fun τ hτ τ' hτ' _ => hd.mono (hL1Sub τ hτ) (hL2Sub τ' hτ')⟩
+  · rw [Finset.union_biUnion, a3, hL2BiUnion, hu]
   · have hCardTau1Pos : (0 : ℝ) < #τ₁.A' := by exact_mod_cast hn1.card_pos
     have h2' : (0 : ℝ) < #τ₂.A' := by exact_mod_cast hn2.card_pos
     have hσ : (0 : ℝ) < #σ.A' := by
@@ -298,14 +298,14 @@ private theorem lex_lt_of_refinement_progress (P : Finset (HeightOneSpectrum (�
   have c1 := Finset.card_le_card s1
   have c2 := Finset.card_le_card s2
   have hCardLe73 := Finset.card_le_card hFilterSub
-  have hInputBoundLe : relatedPairCount C τ ≤ relatedPairCount C σ := by unfold relatedPairCount; omega
+  have hRelatedPairCountLe : relatedPairCount C τ ≤ relatedPairCount C σ := by unfold relatedPairCount; omega
   have hnl : ∀ q ∈ P, (bound P A + 1 - τ.n q).toNat ≤ (bound P A + 1 - σ.n q).toNat :=
     fun q _ => by have : σ.n q ≤ τ.n q := hn q; omega
   have hstrict : (∃ q ∈ P, σ.n q < τ.n q) → remainingValuationDepth P A τ < remainingValuationDepth P A σ := by
     rintro ⟨q, hq, hlt⟩
     exact Finset.sum_lt_sum hnl ⟨q, hq, by have := hle q hq; omega⟩
   rw [hA]
-  rcases lt_or_eq_of_le hInputBoundLe with hlt | heq
+  rcases lt_or_eq_of_le hRelatedPairCountLe with hlt | heq
   · exact Prod.Lex.right _ (Prod.Lex.left _ _ hlt)
   rw [heq]
   refine Prod.Lex.right _ (Prod.Lex.right _ (hstrict ?_))
@@ -438,12 +438,12 @@ private theorem exists_decomposition_cost_bound (hE : EntropyBasics) (ε κ : �
     refine ⟨{σ}, h1, ?_⟩
     have := distance_potential_nonneg hE P σ hWitness.2.1 hB hC
     rw [h2]; nlinarith
-  obtain ⟨hS, hNotDichot, hXD⟩ : ¬ σ.IsStuck P A B C ε κ R₀ ∧ ¬ σ.IsSeparated2 P ∧ ¬ σ.HasFewRepresentations B C R₀ := by tauto
-  have hle := depth_le_bound_of_not_injective P A σ hWitness.1 hNotDichot
+  obtain ⟨hS, hNotSeparated, hXD⟩ : ¬ σ.IsStuck P A B C ε κ R₀ ∧ ¬ σ.IsSeparated2 P ∧ ¬ σ.HasFewRepresentations B C R₀ := by tauto
+  have hle := depth_le_bound_of_not_injective P A σ hWitness.1 hNotSeparated
   have hCollision : ∃ a ∈ σ.A', ∃ a' ∈ σ.A', a ≠ a' ∧ localBallFamily P σ.n a = localBallFamily P σ.n a' := by
     by_contra h
     push Not at h
-    exact hNotDichot fun a ha a' ha' he => by_contra fun hNonzero => h a ha a' ha' hNonzero he
+    exact hNotSeparated fun a ha a' ha' he => by_contra fun hNonzero => h a ha a' ha' hNonzero he
   by_cases hSplitExists : ∃ τ₁ τ₂, IsGoodSplit P A B C σ τ₁ τ₂ ε
   · obtain ⟨τ₁, τ₂, ⟨hv1, hv2, hd, hu, hr⟩, hl, hp⟩ := hSplitExists
     have hr1 := hr τ₁ (by simp)
@@ -499,10 +499,10 @@ private theorem exists_decomposition_cost_bound (hE : EntropyBasics) (ε κ : �
       exact hXD (small_fibres_of_subset_bad_locus B C R₀ σ h)
     have hRestrict := standard_restrict P A C σ hWitness _ hBadSub hD0
     have hRestrictDiff := standard_restrict P A C σ hWitness _ Finset.sdiff_subset hSizePos2
-    obtain ⟨quotient_mul_inclusion, hIhMid, hIhLast⟩ := ih { σ with A' := σ.A' \ σ.badLocus B C R₀ }
+    obtain ⟨remainingPieces, hIhMid, hIhLast⟩ := ih { σ with A' := σ.A' \ σ.badLocus B C R₀ }
       (Prod.Lex.left _ _ (Finset.card_lt_card (Finset.sdiff_ssubset hBadSub hD0))) hRestrictDiff
     obtain ⟨hs1, hStrictSubset⟩ := singleton_decomposition P A B C ε κ R₀ _ hRestrict (Or.inr (Or.inr (small_fibres_on_bad_locus B C R₀ σ)))
-    obtain ⟨h, hsum⟩ := union_decompositions P A B C ε κ R₀ σ _ _ _ quotient_mul_inclusion hs1 hIhMid
+    obtain ⟨h, hsum⟩ := union_decompositions P A B C ε κ R₀ σ _ _ _ remainingPieces hs1 hIhMid
       ⟨le_rfl, le_rfl, le_rfl, le_rfl⟩ ⟨le_rfl, le_rfl, le_rfl, le_rfl⟩ Finset.disjoint_sdiff
       (Finset.union_sdiff_of_subset hBadSub) hD0 hSizePos2
     refine ⟨_, h, ?_⟩

@@ -1,6 +1,6 @@
 /- Reading edition
-Splits a surjective additive map into kernel and quotient coordinates and uses their
-independence to transport stabilizer projections through compatible quotient maps.
+Chooses a set-theoretic section of a surjective additive map. The resulting
+kernel and quotient coordinates let us transport stabilizer projections.
 -/
 
 module

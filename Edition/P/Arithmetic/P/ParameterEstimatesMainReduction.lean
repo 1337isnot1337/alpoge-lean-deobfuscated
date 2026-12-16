@@ -42,16 +42,16 @@ theorem explicit_bounds (p : TowerHeightReductionSteps) : ExplicitTowerBounds.Ex
 theorem main_consequences (p : TowerHeightReductionSteps) : SharpIdealPairInequality ∧ SharpIdealInequality ∧ (DegreeUniformAtlasHeightBound → GlobalHeightInequality3) :=
   have atlas := atlas_existence_reduction2 exists_integral_primitive_element affine_coordinates_exist regular_fraction_on_affine
     (local_diff_basis_of_fractions regular_fraction_on_affine)
-  have poly := adjoin_bounded_values_proof rational_places_facts_hold
+  have poly := adjoin_bounded_values_proof product_formula_properties_hold
   have hDual := big_by_reduction (rank_bound_of_denominator_and_aux exists_common_valuation_denominator trace_is_bounded_polynomial) atlas absolute_value_and_basis_data.dual
     valuative_center_exists
-  have divisor := Complete2.local_weil_bound_reduction rational_places_facts_hold poly affine_partition_of_unity
-  have ideal := IdealSheafHeightBounds.local_weil_bound_reduction rational_places_facts_hold poly affine_partition_of_unity
-  have bounded := (ideal_atlas_to_height_transfer rational_places_facts_hold atlas hDual absolute_value_and_basis_data.dual rank_differentials_eq_dim
+  have divisor := Complete2.local_weil_bound_reduction product_formula_properties_hold poly affine_partition_of_unity
+  have ideal := IdealSheafHeightBounds.local_weil_bound_reduction product_formula_properties_hold poly affine_partition_of_unity
+  have bounded := (ideal_atlas_to_height_transfer product_formula_properties_hold atlas hDual absolute_value_and_basis_data.dual rank_differentials_eq_dim
     det_pairing_exists poly divisor generic_closed_facts_hold ideal_support_and_generators ideal _ explicit_atlas_and_small_point_bounds.2 _).1
     (explicit_bounds p).2
-  ⟨bounded, remove_auxiliary_ideal rational_places_facts_hold affine_coordinates_exist bounded,
-    p.finalData2 rational_places_facts_hold atlas hDual absolute_value_and_basis_data.dual rank_differentials_eq_dim det_pairing_exists poly divisor
+  ⟨bounded, remove_auxiliary_ideal product_formula_properties_hold affine_coordinates_exist bounded,
+    p.finalData2 product_formula_properties_hold atlas hDual absolute_value_and_basis_data.dual rank_differentials_eq_dim det_pairing_exists poly divisor
       generic_closed_facts_hold ideal_support_and_generators ideal _ explicit_atlas_and_small_point_bounds.2⟩
 
 end ArithmeticCore.ExplicitTowerBounds

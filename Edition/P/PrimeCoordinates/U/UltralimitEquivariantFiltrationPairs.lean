@@ -126,8 +126,8 @@ theorem map_box_of_separated_vectors (u0 : u ≠ 0) (h₀ : ψ u = 0) (h₁ : ψ
 theorem filtrationPairAxioms : FiltrationPairAxioms T.Ω.a (fun v => T.d.toFiltration3 (Q.F v)) T.H where
   F_equivariant g v hWitness := by rw [← T.d.toFiltration_equivariant, Q.F_equivariant g v hWitness]
   G_equivariant g φ hφ := T.dual_filtration_equivariant hQ g hφ.1
-  F_smul_weight c v hc := by rw [Q.F_smul_weight c v hc]
-  H_smul_weight c φ hc := congrArg T.U.ultralimitFiltration (funext fun n => by rw [low, low, LinearMap.ker_smul φ c hc])
+  F_smul_invariant c v hc := by rw [Q.F_smul_invariant c v hc]
+  H_smul_invariant c φ hc := congrArg T.U.ultralimitFiltration (funext fun n => by rw [low, low, LinearMap.ker_smul φ c hc])
   mean := (firstMoment_toFiltration _ _).trans Q.mean
   isOpposite_base := T.opposite_of_eval_ne_zero hQ (by simp)
   inner_zero_left3 := (T.gram_vector_vector_and_dual_zero hQ (ψ := coordForm2 p 1) (e_ne_zero2 0) (by simp) (by simp)).1

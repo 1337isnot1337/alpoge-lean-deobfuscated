@@ -159,7 +159,7 @@ theorem finite_relation_families : FiniteRelationFamilies := by
   refine ((hfin.image fun J => {p : G.RationalPoint2 E | ∀ (q : MvPolynomial (Fin (r + 1)) E) (e : ℕ),
     q.IsHomogeneous e → q ∈ J → aeval p.1.rep q = 0}).preimage SetLike.coe_injective.injOn).subset ?_
   rintro elem ⟨L, _, _, _, _, δ, o, b, T, hb, -, hind, hsize, hmem⟩
-  choose hs hNonzero hFinite57 homogeneousEvaluation using hsize
+  choose hs hNonzero hBounded hAevalZero using hsize
   have hg : Function.Injective (aeval fun t : T => b t : MvPolynomial T E →ₐ[E] L) :=
     algebraicIndependent_iff_injective_aeval.1 hind
   set φ := IsFractionRing.liftAlgHom (K := FractionRing (MvPolynomial T E)) hg with hφ
@@ -177,13 +177,13 @@ theorem finite_relation_families : FiniteRelationFamilies := by
     rw [SetLike.mem_coe, RingHom.mem_ker]
     simp only [genericRelation]
     rw [ringHom_aeval_int]
-    convert homogeneousEvaluation l using 3
+    convert hAevalZero l using 3
     funext o
     cases o <;> simp [hψ, hPhiX]
   rw [Set.mem_preimage]
   refine ⟨RingHom.ker (aeval b : MvPolynomial (Fin (r + 1)) E →ₐ[E] L), ?_, ?_⟩
   · simp only [hKW2, Set.mem_iUnion]
-    exact ⟨T, hs, fun l => ⟨hNonzero l, hFinite57 l⟩, RingHom.ker ψ, ⟨RingHom.ker_isPrime ψ, hrel⟩, hcomap⟩
+    exact ⟨T, hs, fun l => ⟨hNonzero l, hBounded l⟩, RingHom.ker ψ, ⟨RingHom.ker_isPrime ψ, hrel⟩, hcomap⟩
   · obtain ⟨u, hu, hrep⟩ := hb.exists_finite_approx_smul (importedLogForms.RationalPoint2.has_rep δ)
     ext p
     simp only [Set.mem_setOf_eq, SetLike.mem_coe, hmem p, importedLogForms.RationalPoint2.Specialises2]

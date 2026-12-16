@@ -45,10 +45,10 @@ private theorem type_III_index_case (hW : HasCoefficientOrders2 W 1 1 1 1 1)
     (h : IsTateForm2 W .importedTypeIII) : IsSingleCosetCriterion W Set.univ := by
   obtain ⟨-, h₆, h₈⟩ := h
   have h₄ : ¬ (p : ℤ_[p]) ^ 2 ∣ W.a₄ := fun h₄ ↦ h₈ <| by
-    have hFourthTerm2 : (p : ℤ_[p]) ^ 3 ∣ W.a₄ ^ 2 :=
+    have hCubeDvdA4Sq : (p : ℤ_[p]) ^ 3 ∣ W.a₄ ^ 2 :=
       (pow_dvd_pow _ (by norm_num : 3 ≤ 4)).trans
         (by simpa [← pow_mul] using pow_dvd_pow_of_dvd h₄ 2)
-    simpa using dvd_sub (b8_add_a4_sq_cube_dvd hW h₆) hFourthTerm2
+    simpa using dvd_sub (b8_add_a4_sq_cube_dvd hW h₆) hCubeDvdA4Sq
   obtain ⟨⟨a₁, h₁⟩, ⟨a₂, h₂⟩, ⟨a₃, h₃⟩, -, -⟩ := hW
   rintro - - - - ⟨-, ⟨x₁, rfl⟩, ⟨y₁, rfl⟩⟩ ⟨-, ⟨x₂, rfl⟩, ⟨y₂, rfl⟩⟩ - -
   refine ⟨1, ?_, fun hN ↦ h₄ ?_⟩

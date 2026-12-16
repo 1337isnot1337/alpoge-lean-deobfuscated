@@ -36,7 +36,7 @@ private lemma truncated_x_size_eq_max_padic (R : (W.baseChange ℚ_[p]).toAffine
       max (min ‖R.xRep 0‖ 1) √‖W.b₈‖ := by
   simp [truncatedXSize, baseChange, map_b₈]
 
-private lemma nonsingular_of_truncated_size_one (hIntegrality9 : MultiplicativeSingularXSmall)
+private lemma nonsingular_of_truncated_size_one (hSingularXSmall : MultiplicativeSingularXSmall)
     (hW : IsMultiplicativeNormalForm W) {R : (W.baseChange ℚ_[p]).toAffine.Point}
     (hR : truncatedXSize (NormedField.toAbsoluteValue ℚ_[p]) (W.baseChange ℚ_[p]) R = 1) :
     R ∈ importedNonsingularPoints W := by
@@ -44,7 +44,7 @@ private lemma nonsingular_of_truncated_size_one (hIntegrality9 : MultiplicativeS
   · exact zero_mem_nonsingular_points W
   rw [some_mem_iff_not_singular_reduction W h]
   intro hxy
-  have hx := hIntegrality9 p W x y hW h.1 hxy
+  have hx := hSingularXSmall p W x y hW h.1 hxy
   have hb : √‖W.b₈‖ < 1 :=
     (Real.sqrt_lt' one_pos).mpr <|
       by simpa using (PadicInt.norm_lt_one_iff_dvd _).mpr hW.2.2.2.1

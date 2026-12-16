@@ -22,7 +22,7 @@ section
 variable (b b' : ℕ) {D : Datum2} (C : D.ThetaFamilyData) (c : Vec2 D.n ℝ) (𝔱 : RationalSubspace D.n) {T : AuxiliaryBounds} (o : TorsionExponents T D) (m : T.termModel)
 def FrobAndInertiaTorsionSpec : Prop := (setB b fun p v => ∀ M ∈ coprimeLevelSet D.n p, SameCoset v C c 1 1 M 0) ∧
   ExpansionTermIndex b fun p v => ∀ M j : ℕ, M.Coprime p → SameCoset v C c 1 1 M j ∧ ∀ δ, IsPrimrecBoundedIndex v c 𝔱 δ → SameCoset v C c p δ M j
-def SourceCodeIndex : Prop := FrobAndInertiaTorsionSpec b C c 𝔱 ∧ ExpansionTermIndex b fun _ v => polynomialGrowthLiftSubring v C c
+def FrobeniusInertiaAndMatrixCongruenceAt : Prop := FrobAndInertiaTorsionSpec b C c 𝔱 ∧ ExpansionTermIndex b fun _ v => polynomialGrowthLiftSubring v C c
 def PrimePowerOrbitLocalSpec (M r : ℕ) : Prop := ExpansionTermIndex b fun _ v => ∀ Δ x, Lattice3.IsMatrixPreimageSubgroup o (PrimePowerDegreeLevelOne D r M) Δ → o.pr x = c → m.CoordinateFamily v.V x → Lower2 m v.V Δ x
 def LocalFrobLiftChartSpec : Prop := ExpansionTermIndex b fun p v => ∀ δ x I τ, IsPrimrecBoundedIndex v c 𝔱 (o.mat δ) → o.pr x = c → m.CoordinatesIn AlgNumbers x → IsGoodPoint4 m v.V x I τ → ∃ s Φ,
   hBound6 m v.V p s δ Φ x I τ ∧ ∀ w, LaurentPoly m v.V τ w → ∃ j, ∃ h ∈ m.A v.V ⊤, T.extendedDegree j h ∧ v.V.valuation (T.ev x h) = 1 ∧ ∀ y,
@@ -59,7 +59,7 @@ def BoundedWeightEigenbasis : Prop := ForAllBoundedTorusData fun D _ 𝔱 R => �
 def ExistsBoundedBaseRep : Prop := ∀ D 𝔱 R, One D 𝔱 → AdmissibleData3 D D.y₀ 𝔱 R → ∃ ρ : ModPFrobenius.firstRadius D 𝔱, upperThreshold ρ (F R)
 def ExistsBoundedSubdomainData : Prop := ForAllBoundedTorusData fun _ c 𝔱 R => ∀ U, isAdaptedTripleBlock c 𝔱 U → ∃ D₁ baseIndex10 φ z, holdsAfterForwardStep c 𝔱 U D₁ baseIndex10 φ z ∧ AdmissibleData3 D₁ D₁.y₀ baseIndex10 (F R) ∧
   ReducedFourVertexData (F R) (φ.map Int.cast) ∧ hasBoundedCoords ℝ (F R) z
-def ChartStatements : Prop := ∀ D R, isBoundedDatum D R → (∃ c, D.IsSpecialPoint c ∧ hasBoundedCoords ℝ (F R) c) ∧ (Top.IsVariableOrZero D → ∃ 𝔱, AdmissibleData3 D D.y₀ 𝔱 (F R))
+def BoundedSpecialPointAndAdmissibleData : Prop := ∀ D R, isBoundedDatum D R → (∃ c, D.IsSpecialPoint c ∧ hasBoundedCoords ℝ (F R) c) ∧ (Top.IsVariableOrZero D → ∃ 𝔱, AdmissibleData3 D D.y₀ 𝔱 (F R))
 def AlgebraicIdempotentExists : Prop := ∀ D R e, isBoundedDatum D R → scaleFactor5.IsCompactFactorProjection D e → (∀ i j, flagWeightsSatisfy (F R) (e i j : ℂ)) ∧ ∃ (k : ℕ) (a : Fin k → ℂ) (Y : Fin k → SquareMatrix D.n ℤ),
   (∀ i, flagWeightsSatisfy (F R) (a i)) ∧ (∀ i x, Y i * ad D.L ℤ x = ad D.L ℤ x * Y i) ∧ e.map Complex.ofReal = ∑ i, a i • criterion_of_coordinate_denominators (queryKey (Y i))
 def PrimeToPTorsionGeneration : Prop := ForAllBoundedTorusData fun _ c 𝔱 R => ∃ d ≤ F R, 0 < d ∧ GeneralPos.GeneralPosition2 c 𝔱 d
@@ -67,10 +67,10 @@ def ModelValuationUpperSpec : Prop := ForAllBoundedModels fun _ m R => Ab (F R) 
 def GaloisEquivThetaRatios : Prop := ForAllBoundedDomains S fun D C R => ∀ k : ℕ, (∀ i, D.IsAutomorphicForm 3 k fun y => C.θ 3 y i) → ∀ (σ : ℂ ≃+* ℂ) x x' x'' u u'' α β, (∀ a ∈ boundedAlgField (F R), σ a = a) →
   D.EquivariantBasisChanges D α → D.EquivariantBasisChanges D β → C.GaloisCompatibleData σ x x' u → C.GaloisCompatibleData σ (translateWitt α x) x'' u'' → IsRationallyIntertwined u u'' α β → ∀ i j,
     σ (C.θ 3 (translateWitt α x) i / (D.idx5 (criterion_of_coordinate_denominators α) x ^ k * C.θ 3 x j)) = C.θ 3 (translateWitt β x') i / (D.idx5 (criterion_of_coordinate_denominators β) x' ^ k * C.θ 3 x' j)
-def ComplementaryIndex : Prop := ForAllBoundedDomains S fun _ C R => ∀ M, logT M R → IsPlaneNorm C M (F R)
+def BoundedDomainPlaneNorm : Prop := ForAllBoundedDomains S fun _ C R => ∀ M, logT M R → IsPlaneNorm C M (F R)
 
-def FullModelReductionAbove : Prop := ForAllBoundedModelData fun _ m R => Ab (F R) fun p V => TaggedIndex m V p
-def GoodReductionLevelWitness : Prop := ForAllBoundedDomains S fun D C R => Ab (F R) fun p V => ∀ h y, isBoundedMeasurable2.HasBoundedAnnihilatingPolynomial C y → inSomeLocalChart (p := p) ⟨V, h⟩ C y → ∃ s, ∀ Q ∈ coprimeLevelSet D.n p, isBoundedMeasurable2.UniformResiduesBelowDepth V C Q s y
+def GoodReductionOutsideModelBound : Prop := ForAllBoundedModelData fun _ m R => Ab (F R) fun p V => TaggedIndex m V p
+def UniformResiduesForCoprimeLevels : Prop := ForAllBoundedDomains S fun D C R => Ab (F R) fun p V => ∀ h y, isBoundedMeasurable2.HasBoundedAnnihilatingPolynomial C y → inSomeLocalChart (p := p) ⟨V, h⟩ C y → ∃ s, ∀ Q ∈ coprimeLevelSet D.n p, isBoundedMeasurable2.UniformResiduesBelowDepth V C Q s y
 def SimilitudeValuationSquaring : Prop := ForAllBoundedDomains S fun D C R => ∃ q ≤ F R, 0 < q ∧ Ab (F R) fun p V => ∀ h, ∀ y ∈ D.X, ∀ a, isBoundedMeasurable2.baseDim (p := p) ⟨V, h⟩ C y a →
   ∃ α b, IsBoundedIsogeny D D q α ∧ isBoundedMeasurable2.baseDim ⟨V, h⟩ C (translateWitt α y) b ∧ V.valuation a ≤ V.valuation b ^ 2 ∧ (inSomeLocalChart ⟨V, h⟩ C (translateWitt α y) → inSomeLocalChart ⟨V, h⟩ C y)
 def LevelWitnessToGoodReduction : Prop := ForAllBoundedDomains S fun _ C R => ∃ Q ≤ F R, 0 < Q ∧ Ab (F R) fun p V => ∀ h s y, isBoundedMeasurable2.UniformResiduesBelowDepth V C Q s y → inSomeLocalChart (p := p) ⟨V, h⟩ C y
@@ -92,7 +92,7 @@ def RepSubgroupConjAndIndex : Prop := ∀ D 𝔱 (ρ : ModPFrobenius.firstRadius
       levelPowerOperator Γ (μ ⁻¹' ρ.H V p M σ) p) ∧ ∀ (h : V.valuation p < 1) (d : ℕ) η η' δ, d.Coprime p → IsBoundedIsogeny D D d η → η * η' = 1 → Commute η (queryKey ρ.ω) →
     DiagonalTorsion ⟨V, h⟩ 𝔱 (M * d ^ 2) (ρ.e (σ, 1)) δ → η * δ * η' ∈ ρ.H V p M σ
 def LimitStructureStatement : Prop := ForAllBoundedModelsWithRep S fun _ _ _ _ _ _ m R => Ab (F R) fun _ V => m.MonomialRadical V
-def DiagonalAbsoluteValueEstimates : Prop := ForAllBoundedModelsWithRep S fun D 𝔱 ρ M T o m R => ∃ (d : ℕ) (x : T.X), d ≤ F R ∧ 0 < d ∧
+def BasepointFrobeniusLiftOnRatios : Prop := ForAllBoundedModelsWithRep S fun D 𝔱 ρ M T o m R => ∃ (d : ℕ) (x : T.X), d ≤ F R ∧ 0 < d ∧
   o.pr x = D.y₀ ∧ HasBoundedAlgCoords m (F R) x ∧ Ab (F R) fun p V => TaggedIndex m V p ∧ m.MonomialRadical V ∧ m.CoordinateFamily V x ∧ (∀ σ, levelPowerOperator m.Γ (o.mat ⁻¹' ρ.H V p M σ) p) ∧
     (IteratedContraction (boundedAlgField (F R)) V p → ∀ (h : V.valuation p < 1) (κ : Type) [Field κ] (r : m.A V ⊤ →+* κ) (δ : Fin T.n → T.G), ModPFrobenius.LevelFunction r →
       (∀ j, DiagonalTorsion ⟨V, h⟩ 𝔱 (M * d) (ρ.e (ρ.J (j.cast o.can.2), 1)) (o.mat (δ j))) → ∃ s Φ φ, ModPFrobenius.StructuralData p r x s δ Φ φ ∧
@@ -120,13 +120,13 @@ def TorusSimilitudePadicApprox : Prop := ∀ D 𝔱 R, One D 𝔱 → Admissible
 def CoprimeSimilitudeZpowersSpec : Prop := ForAllBoundedDomainModels S fun D C M _ o m R => setB (F R) fun p v => (∀ d α y, IsBoundedIsogeny D D d α → inSomeLocalChart v C y → inSomeLocalChart v C (translateWitt α y)) → ∀ d : ℕ, d.Coprime p →
   (d ∈ coprimeLevelSet D.n p ∨ ∀ (N : ℕ) A, N.Coprime p → Enumerates2 v o (M * N) 0 A → m.EtaleIdentityChart v.V A) → ∀ η, IsBoundedIsogeny D D d (o.mat η) → PrimeFieldClosure2 m v.V (.zpowers η)
 def BasepointFrobInertiaSpec : Prop := ∀ D (C : D.ThetaFamilyData) 𝔱 R, One D 𝔱 → C = S.C D → AdmissibleData3 D D.y₀ 𝔱 R → FrobAndInertiaTorsionSpec (F R) C D.y₀ 𝔱
-def BasepointSplitReductionSpec : Prop := ∀ D (C : D.ThetaFamilyData) 𝔱 R, One D 𝔱 → C = S.C D → AdmissibleData3 D D.y₀ 𝔱 R → ExpansionTermIndex (F R) fun _ v => polynomialGrowthLiftSubring v C D.y₀
-def GeneralFrobAndReductionSpec : Prop := ForAllBoundedChartTorusData S fun _ C c 𝔱 R => SourceCodeIndex (F R) C c 𝔱
-def LocalFrobLiftFromOrbit : Prop := ForAllBoundedDomainModels S fun D C M _ o m R => ∀ c 𝔱 r, AdmissibleData3 D c 𝔱 R → SourceCodeIndex R C c 𝔱 → r.Prime → r ≤ R → PrimePowerOrbitLocalSpec R c o m M r → LocalFrobLiftChartSpec (F R) c 𝔱 o m
+def BasepointGaloisMatrixCongruence : Prop := ∀ D (C : D.ThetaFamilyData) 𝔱 R, One D 𝔱 → C = S.C D → AdmissibleData3 D D.y₀ 𝔱 R → ExpansionTermIndex (F R) fun _ v => polynomialGrowthLiftSubring v C D.y₀
+def FrobeniusInertiaAndGaloisCongruence : Prop := ForAllBoundedChartTorusData S fun _ C c 𝔱 R => FrobeniusInertiaAndMatrixCongruenceAt (F R) C c 𝔱
+def LocalFrobLiftFromOrbit : Prop := ForAllBoundedDomainModels S fun D C M _ o m R => ∀ c 𝔱 r, AdmissibleData3 D c 𝔱 R → FrobeniusInertiaAndMatrixCongruenceAt R C c 𝔱 → r.Prime → r ≤ R → PrimePowerOrbitLocalSpec R c o m M r → LocalFrobLiftChartSpec (F R) c 𝔱 o m
 def AllSubspacesVanishingSpec : Prop := ForAllBoundedTorusModels S fun _ C c 𝔱 M _ o m R => ExpansionTermIndex (F R) fun r _ => ∀ U, isAdaptedTripleBlock c 𝔱 U → SubspaceVanishingFactorSpec r (F r) C c o m M r U
 def GeneralPrimePowerOrbit : Prop := ForAllBoundedTorusModels S fun _ _ c _ M _ o m R => ExpansionTermIndex (F R) fun r _ => PrimePowerOrbitLocalSpec (F r) c o m M r
 def LevelSubgroupEtaleReduction : Prop := ForAllBoundedTorusModels S fun _ _ _ _ M _ o m R => ExpansionTermIndex (F R) fun p v => ∀ (N : ℕ) j A, N.Coprime p → Enumerates2 v o (M * N) j A → m.EtaleIdentityChart v.V A
-def DerivationKernelCondition : Prop := ForAllBoundedTorusData fun D c 𝔱 R => ∀ m, 0 < m → m ≤ R → ExpansionTermIndex (F R) fun r _ => ExpansionTermIndex (F r) fun p v => (ResidueProductClosure v (S.C D) r (3 * m) c ⊤ ∧
+def ResidueClosureAndUnitTranslation : Prop := ForAllBoundedTorusData fun D c 𝔱 R => ∀ m, 0 < m → m ≤ R → ExpansionTermIndex (F R) fun r _ => ExpansionTermIndex (F r) fun p v => (ResidueProductClosure v (S.C D) r (3 * m) c ⊤ ∧
   ∀ U, isAdaptedTripleBlock c 𝔱 U → ResidueProductClosure v (S.C D) r (3 * m) c U ∧ ∀ y ∈ D.scheme_bound_of_auxiliary_inputs U c, inSomeLocalChart v (S.C D) y) ∧
     ∀ M : ℕ, M.Coprime p → ∀ U, U = ⊤ ∨ isAdaptedTripleBlock c 𝔱 U → commonUnitTranslate v (S.C D) r (3 * m) (3 * M) c U
 def SplitPrimeAllLevelHeckeSpec : Prop := ForAllBoundedTorusData fun D _ _ R => (setB (F R) fun p v => ∀ M ∈ coprimeLevelSet D.n p, IsFixedByInertia v (S.C D) M 0) ∧ ExpansionTermIndex (F R) fun p v => ∀ M j : ℕ,
@@ -142,10 +142,10 @@ def HeckeCosetCountBound : Prop := ∀ D c 𝔱 M R, AdmissibleData3 D c 𝔱 R 
   ∃ S : Finset (SquareMatrix D.n ℚ), S.card < 2 * p ^ complexDimension2 D.L D.y₀ ∧ ∀ β ∈ first_height_le_second_height D p M δ, ∃ t ∈ S, t ∈ first_height_le_second_height D p M δ ∧ ∃ γ ∈ D.level2 M, β = t * queryKey γ.1
 def ModelHeckeCosetBound : Prop := ForAllBoundedDomainModels S fun D _ M T o m R => ∀ c 𝔱, AdmissibleData3 D c 𝔱 R → ExpansionTermIndex (F R) fun p v => ∀ δ, IsPrimrecBoundedIndex v c 𝔱 (o.mat δ) →
   o.mat δ ∈ first_height_le_second_height D p M (o.mat δ) ∧ IsoData m.Γ (o.mat ⁻¹' first_height_le_second_height D p M (o.mat δ)) (2 * p ^ T.n)
-def AdaptedValuationEstimates : Prop := ForAllBoundedDomainModels S fun D C M _ o m R => ∀ c 𝔱, AdmissibleData3 D c 𝔱 R → SourceCodeIndex R C c 𝔱 → ExpansionTermIndex (F R) fun p v => ∀ δ η x (d : ℕ), IsPrimrecBoundedIndex v c 𝔱 (o.mat δ) →
+def AdaptedValuationEstimates : Prop := ForAllBoundedDomainModels S fun D C M _ o m R => ∀ c 𝔱, AdmissibleData3 D c 𝔱 R → FrobeniusInertiaAndMatrixCongruenceAt R C c 𝔱 → ExpansionTermIndex (F R) fun p v => ∀ δ η x (d : ℕ), IsPrimrecBoundedIndex v c 𝔱 (o.mat δ) →
   o.pr x = c → m.CoordinatesIn AlgNumbers x → d.Coprime p → IsBoundedIsogeny D D d (o.mat η) → m.CoordinateFamily v.V (η • x) → ∃ η', IsBoundedIsogeny D D d (o.mat η') ∧
     o.mat (η' * δ * η⁻¹) ∈ first_height_le_second_height D p M (o.mat δ) ∧ IsAdmissibleData2 m v.V p (η • x) (η' • x)
-def BoundedProjectorRealization : Prop := ForAllBoundedChartTorusData S fun D C c 𝔱 R => ExpansionTermIndex (F R) fun _ v => ∀ δ, IsPrimrecBoundedIndex v c 𝔱 δ →
+def LevelThreeDoubleCosetStability : Prop := ForAllBoundedChartTorusData S fun D C c 𝔱 R => ExpansionTermIndex (F R) fun _ v => ∀ δ, IsPrimrecBoundedIndex v c 𝔱 δ →
   normProduct.Stab v C 1 {β | ∃ γ ∈ D.level2 3, ∃ γ' ∈ D.level2 3, β = queryKey γ'.1 * (δ * queryKey γ.1)}
 def Level3FrobFrameTransfer : Prop := ForAllBoundedTorusModels S fun _ C c 𝔱 M T o m R => M = 3 → ExpansionTermIndex (F R) fun p v => ∀ δ x y i, IsPrimrecBoundedIndex v c 𝔱 (o.mat δ) → o.pr x = c →
   T.ev x (m.z i) = 1 → m.CoordinateFamily v.V y → hwLe.IsFrobeniusRelated m v.V p δ x y → normProduct.Frame2 v C (o.mat δ) (o.pr y)
@@ -161,8 +161,8 @@ def ExistsFrobFrameOperator : Prop := truncatedSpace S fun D 𝔱 _ o m x R => �
 def ExistsSplitFrobModelLift : Prop := truncatedSpace S fun D 𝔱 _ o m x R => ∀ m₀ : ℕ, 0 < m₀ → m₀ ≤ R → ∃ r ≤ F R, r.Prime ∧ ¬ r ∣ 3 * m₀ ∧ setB (F R) fun p v =>
   (∀ M ∈ coprimeLevelSet D.n p, IsFixedByInertia v (S.C D) M 0) ∧
     (IteratedContraction (boundedAlgField (F R)) v.V p → ∃ δ, ReductionSplitData v (S.C D) r (3 * m₀) (o.pr x) 𝔱 (o.mat δ) ∧ AdmissibleLevel o m v.V p δ x)
-def SecondAuxIndex : Prop := ForAllBoundedDomainModels S fun D C M _ o m R => M = 3 → ∀ s K ε (W : extendLie.CompatibleTransport D C s K) ψ l (H : PureShimura2.Transfer4.WeightedLieData s.N l) N, extendLie.Compat o m ε W ψ → boundedAlgField (F R) ≤ K →
-  extendLie.IsPrimrecBoundedIndex (extendLie.CompatibleTransport.FieldOfDefinition.act (W := W) (H := H) (N := N)) ∧ extendLie.IsPrimrecBoundedIndex (extendLie.CompatibleTransport.FieldOfDefinition.exists_finite_valuation_conditions (W := W) (H := H) (N := N))
+def LevelThreeTransportIndexBounds : Prop := ForAllBoundedDomainModels S fun D C M _ o m R => M = 3 → ∀ s K ε (W : extendLie.CompatibleTransport D C s K) ψ l (H : PureShimura2.Transfer4.WeightedLieData s.N l) N, extendLie.Compat o m ε W ψ → boundedAlgField (F R) ≤ K →
+  extendLie.ProjectionConclusion (extendLie.CompatibleTransport.FieldOfDefinition.act (W := W) (H := H) (N := N)) ∧ extendLie.ProjectionConclusion (extendLie.CompatibleTransport.FieldOfDefinition.exists_finite_valuation_conditions (W := W) (H := H) (N := N))
 def EffectiveConductorInertiaBound : Prop := ∀ D R, isBoundedDatum D R → Top.IsVariableOrZero D → ∃ c ≤ F R, ∀ y k η, (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η → ∃ r : ℕ, 0 < r ∧
   Real.log r ≤ (Module.finrank ℚ k + η + 2) ^ c ∧ ∀ (N q : ℕ) (O : ValuationSubring ℂ) σ u, 0 < N → q.Prime → ¬ q ∣ r →
     (∀ l : ℕ, l.Prime → l ∣ N → ¬ q ∣ l * Nat.card (GL (Fin D.n) (ZMod l))) → O.valuation (q : ℂ) < 1 →

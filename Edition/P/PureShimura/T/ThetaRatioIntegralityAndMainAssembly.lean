@@ -91,7 +91,7 @@ theorem uniform_period_consequence2 (binaryEncode : ModPFrobenius.totalVGram) (h
 end
 
 theorem thetaPowerProducts (full_model_reduction_of_tower : isBoundedMeasurable2.FullModelReductionAbove) (pairModel_property : isBoundedMeasurable2.KummerInertiaRootGeneration) (star : isBoundedMeasurable2.vanishingCriterion) (monoElt : isBoundedMeasurable2.ModelProjectionProperties) (hFixed7 : isBoundedMeasurable2.Level3GaloisActionLift) (binaryEncode : ModPFrobenius.totalVGram) (coprime_similitude_spec_holds : Lattice3.CoprimeSimilitudeZpowersSpec) (galois_level_statement_of_inputs : Lattice3.SpecialPointGaloisTriviality)
-    (progression2 : Lattice3.BoundedWeightEigenbasis) (off : renamingAwayTransfer) (heights_statement_holds : FormCharacterization) (a1 : FirstAuxIndex) (a2 : SecondAuxIndex) (a3 : hHost) (ack_iterate_bound : hFamilyBound2) (invariant_integrality_holds : FrobeniusNorm.invariantIntegralityAtPrimes) (S : Scheme2) (all : GoodReductionAndHeckeBounds S) : firstStageValue S := by
+    (progression2 : Lattice3.BoundedWeightEigenbasis) (off : renamingAwayTransfer) (heights_statement_holds : FormCharacterization) (a1 : FirstAuxIndex) (a2 : SecondAuxIndex) (a3 : EtaleReductionAndChartTransfer) (ack_iterate_bound : hFamilyBound2) (invariant_integrality_holds : FrobeniusNorm.invariantIntegralityAtPrimes) (S : Scheme2) (all : GoodReductionAndHeckeBounds S) : firstStageValue S := by
   intro D 𝔱 T o m x hParameterBound is rat ε li N K₁ n0 fd
   obtain ⟨N₁, n1, hRelation3⟩ := full_model_reduction_of_tower T m o.can.1
   obtain ⟨N₂, hLevelBound, hLevelSpec⟩ := coprime_similitude_spec_holds D _ 3 T o m three_pos dvd_rfl is

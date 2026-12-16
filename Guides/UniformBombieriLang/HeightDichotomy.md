@@ -170,13 +170,13 @@ The intermediate assembly in [P.M93940 20–34](https://github.com/Deicyde/alpog
 | Original declaration (line) | Reading name | Direct dependencies within P.M93940 |
 | --- | --- | --- |
 | `w969305` (20) | `lattice_model_of_height_bound` | height input |
-| `w682375` (21) | `eventually_uniform_of_local_bounds` | none |
+| `w682375` (21) | `height_noether_normalization` | none |
 | `w226404` (22) | `general_type_specialization` | none |
 | `w739165` (23) | `dominance_of_parameter_relations` | `w226404` |
 | `w714944` (24) | `connected_projection_consequence` | none |
-| `w188317` (25) | `good_reduction_bound` | none |
+| `w188317` (25) | `minimal_prime_bounded_points` | none |
 | `w421287` (26) | `bounded_subfield_presentation` | `w714944`, `w188317` |
-| `w299770` (27) | `opposite_bracket_centralizes_negative` | none |
+| `w299770` (27) | `bounded_general_type_presentation` | none |
 | `w986313` (28) | `bounded_general_type_point_tuple` | `w421287`, `w299770` |
 | `w638255` (29) | `point_bound_of_lattice_model` | `w986313`, `w421287`, `w969305` applied to the height input |
 | `w897703` (30) | `dominated_chart_bound` | `w682375`, `w739165`, `w638255` applied to the height input |

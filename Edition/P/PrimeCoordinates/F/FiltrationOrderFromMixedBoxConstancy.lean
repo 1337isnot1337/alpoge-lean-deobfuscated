@@ -65,7 +65,7 @@ theorem exists_gl_vector_two_forms {d : CoordSpace p} {φ φ' : CoordDual p} (h�
 
 theorem MixedBoxConstant.box_F_H_eq (hf : MixedBoxConstant Z X) (h : Compatible3 Z X) {d : CoordSpace p} {φ φ' : CoordDual p} (hφ : IsAdmissibleForm p φ)
     (hφ' : IsAdmissibleForm p φ') (hd : φ d ≠ 0) (hd' : φ' d ≠ 0) : Z.F d ⊞₂ X.H φ = Z.F d ⊞₂ X.H φ' := by
-  rw [← X.H_smul_weight _ φ (inv_ne_zero hd), ← X.H_smul_weight _ φ' (inv_ne_zero hd')]
+  rw [← X.H_smul_invariant _ φ (inv_ne_zero hd), ← X.H_smul_invariant _ φ' (inv_ne_zero hd')]
   by_contra ne
   obtain ⟨g, h₀, h₁, h₂⟩ := exists_gl_vector_two_forms (d := d) (hφ.smul (inv_ne_zero hd)) (hφ'.smul (inv_ne_zero hd'))
     (by simp [hd]) (by simp [hd']) fun e => ne (by rw [e])
@@ -97,7 +97,7 @@ theorem MixedBoxConstant.mixedVectorFiltration_smul (c : ZMod p) (d) (hc : c ≠
   rcases eq_or_ne d 0 with rfl | hd
   · rw [_root_.smul_zero]
   obtain ⟨hφ, h₁⟩ := chosenNonvanishingForm_spec hd
-  rw [hf.mixedVectorFiltration_eq_box h hφ (by simp [hc, h₁]), Z.F_smul_weight c d hc, mixedVectorFiltration]
+  rw [hf.mixedVectorFiltration_eq_box h hφ (by simp [hc, h₁]), Z.F_smul_invariant c d hc, mixedVectorFiltration]
 theorem MixedBoxConstant.mixedVectorFiltration_basis_add_box : mixedVectorFiltration Z X (e p 0 + e p 1) ⊞₂ mixedVectorFiltration Z X (e p 1) =
     mixedVectorFiltration Z X (e p 0) ⊞₂ mixedVectorFiltration Z X (e p 1) := by
   have key : ∀ {s t}, s ≠ t → mixedVectorFiltration Z X (projectiveVector s) ⊞₂ mixedVectorFiltration Z X (projectiveVector t) = mixedHalfSum Z X ⊞₂ mixedHalfSum Z X := fun hst => by
@@ -126,7 +126,7 @@ theorem gram_h_zero_h_one_eq_zero (h : Compatible3 Z X) : pairing2 (Z.h 0) (X.h 
 def MixedBoxConstant.toVectorFiltrationSystem (hf : MixedBoxConstant Z X) (h : Compatible3 Z X) : VectorFiltrationSystem a where
   F := mixedVectorFiltration Z X
   F_equivariant := hf.mixedVectorFiltration_equivariant h
-  F_smul_weight := hf.mixedVectorFiltration_smul h
+  F_smul_invariant := hf.mixedVectorFiltration_smul h
   mean := by rw [hf.mixedVectorFiltration_basis h, Filtration2.firstMoment_box, Z.mean, X.firstMoment_H_eq_zero (admissible_coordForm 0), add_zero]
   inner_zero_left3 := by
     rw [hf.mixedVectorFiltration_basis h, hf.mixedVectorFiltration_basis h, PairingSumZero.gram_add_add (isOpposite_f_h X 0).symm (isOpposite_f_h X 1).symm (orthogonal_basis_pair_f h 0 0).symm

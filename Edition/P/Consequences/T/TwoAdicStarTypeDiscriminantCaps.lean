@@ -31,7 +31,7 @@ private theorem not_four_dvd_of_toZModPow_ne_zero {x : ℤ_[2]} (hx : toZModPow 
   rw [← RingHom.mem_ker, ker_toZModPow, Ideal.mem_span_singleton]
   exact_mod_cast h
 
-private theorem not_pow_dvd_of_unit_factor {Δ X : ℤ_[2]} {j e : ℕ} (he : j + 2 ≤ e)
+private theorem not_pow_dvd_of_not_four_dvd_factor {Δ X : ℤ_[2]} {j e : ℕ} (he : j + 2 ≤ e)
     (hΔ : Δ = 2 ^ j * X) (hX : toZModPow 2 X ≠ 0) : ¬ (2 : ℤ_[2]) ^ e ∣ Δ := by
   intro h
   refine not_four_dvd_of_toZModPow_ne_zero hX
@@ -94,16 +94,16 @@ private theorem type_I0star_disc_cap : TateDiscriminantOrderLt 2 (.importedTypeI
   rw [disc_scaled_I0star_form]
   obtain ⟨a, rfl | rfl⟩ := exists_two_adic_parity α
   · obtain ⟨c, rfl | rfl⟩ := exists_two_adic_parity γ
-    · refine not_pow_dvd_of_unit_factor (j := 10) (X := (2 * a ^ 2 + β) ^ 2 * (δ + 4 * a * c) ^ 2
+    · refine not_pow_dvd_of_not_four_dvd_factor (j := 10) (X := (2 * a ^ 2 + β) ^ 2 * (δ + 4 * a * c) ^ 2
         - 4 * (δ + 4 * a * c) ^ 3 - 4 * (2 * a ^ 2 + β) ^ 3 * (2 * c ^ 2 + ε)
         + 18 * (2 * a ^ 2 + β) * (δ + 4 * a * c) * (2 * c ^ 2 + ε) - 27 * (2 * c ^ 2 + ε) ^ 2)
         (by norm_num) (by ring) ?_
       simp only [map_sub, map_add, map_mul, map_pow, map_ofNat]
       exact zmod4_disc_ne_zero_scaled _ _ _ _ _ key
-    · refine not_pow_dvd_of_unit_factor (by norm_num) rfl ?_
+    · refine not_pow_dvd_of_not_four_dvd_factor (by norm_num) rfl ?_
       simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, map_one]
       exact zmod4_disc_ne_zero_even_a1 _ _ _ _ _
-  · refine not_pow_dvd_of_unit_factor (by norm_num) rfl ?_
+  · refine not_pow_dvd_of_not_four_dvd_factor (by norm_num) rfl ?_
     simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, map_one]
     exact zmod4_disc_ne_zero_odd_a1 _ _ _ _ _ key
 
@@ -151,20 +151,20 @@ private theorem type_IIstar_disc_cap : TateDiscriminantOrderLt 2 .importedTypeII
   rw [disc_scaled_IIstar_form]
   obtain ⟨a, rfl | rfl⟩ := exists_two_adic_parity α
   · obtain ⟨c, rfl | rfl⟩ := exists_two_adic_parity γ
-    · refine not_pow_dvd_of_unit_factor (j := 14) (X := 4 * (a ^ 2 + β) ^ 2 * (δ + 2 * a * c) ^ 2
+    · refine not_pow_dvd_of_not_four_dvd_factor (j := 14) (X := 4 * (a ^ 2 + β) ^ 2 * (δ + 2 * a * c) ^ 2
         - 16 * (δ + 2 * a * c) ^ 3 - 8 * (a ^ 2 + β) ^ 3 * (2 * c ^ 2 + (2 * e + 1))
         + 36 * (a ^ 2 + β) * (δ + 2 * a * c) * (2 * c ^ 2 + (2 * e + 1))
         - 27 * (2 * c ^ 2 + (2 * e + 1)) ^ 2) (by norm_num) (by ring) ?_
       simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, map_one]
       exact zmod4_IIstar_even_case _ _ _ _ _
-    · refine not_pow_dvd_of_unit_factor (j := 12)
+    · refine not_pow_dvd_of_not_four_dvd_factor (j := 12)
         (X := 16 * (a ^ 2 + β) ^ 2 * (δ + a * (2 * c + 1)) ^ 2 - 64 * (δ + a * (2 * c + 1)) ^ 3
         - 16 * (a ^ 2 + β) ^ 3 * ((2 * c + 1) ^ 2 + 2 * (2 * e + 1))
         + 72 * (a ^ 2 + β) * (δ + a * (2 * c + 1)) * ((2 * c + 1) ^ 2 + 2 * (2 * e + 1))
         - 27 * ((2 * c + 1) ^ 2 + 2 * (2 * e + 1)) ^ 2) (by norm_num) (by ring) ?_
       simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, map_one]
       exact zmod4_IIstar_odd_c_case _ _ _ _ _
-  · refine not_pow_dvd_of_unit_factor (by norm_num) rfl ?_
+  · refine not_pow_dvd_of_not_four_dvd_factor (by norm_num) rfl ?_
     simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, map_one]
     exact zmod4_IIstar_odd_case _ _ _ _ _
 

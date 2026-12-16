@@ -140,7 +140,7 @@ open TopFormHeightFiniteness RegularBaseChange in
 public theorem top_form_height_finiteness : TopFormFinitenessReduction := by
   intro _ hStep hAL hSL hSupportFiber L K F _ _ _ _ _ _ a ψ hClosed g m hreg hcov
   classical
-  obtain ⟨c, 𝒮, hc0, hcover, hCoverBound2⟩ := hcov
+  obtain ⟨c, 𝒮, hc0, hcover, hCoverRepr⟩ := hcov
   obtain ⟨hfin, hComp⟩ := hSupportFiber L K F a ψ hClosed
   obtain ⟨L₁, hL₁, hcSubset, hra, hS⟩ := hfin (𝒮.biUnion id) {c}
   haveI : FiniteDimensional ℚ L₁ := hL₁
@@ -159,9 +159,9 @@ public theorem top_form_height_finiteness : TopFormFinitenessReduction := by
     rfl
   have hPsiAlgebraMap : ∀ y : K, ψ' (algebraMap K K' y) = ψ y := fun y => by rw [← RingHom.comp_apply, hPsiComp]
   have hFieldRange : ∀ S ∈ 𝒮, ∀ z ∈ S, z ∈ ψ'.fieldRange := by
-    intro S hSFinite2 z hz
+    intro S hSMem z hz
     have hz' : z ∈ Subfield.closure (Set.range ψ ∪ algebraMap AlgebraicNumbers3 F '' L₁) :=
-      hS (Finset.mem_coe.2 (Finset.mem_biUnion.2 ⟨S, hSFinite2, hz⟩))
+      hS (Finset.mem_coe.2 (Finset.mem_biUnion.2 ⟨S, hSMem, hz⟩))
     rw [hrange]
     refine Subfield.closure_mono (Set.union_subset_union_right _ ?_) hz'
     rintro _ ⟨q, hq, rfl⟩
@@ -169,12 +169,12 @@ public theorem top_form_height_finiteness : TopFormFinitenessReduction := by
   have hValuationAll : ∀ O : ValuationSubring K', InLogLattice2 O (algebraMap L₁ K' c₁⁻¹) (m.formIn2 L₁ K') := by
     intro O
     obtain ⟨B, hB⟩ := (O.toLocalSubring.map ψ').exists_le_valuationSubring
-    obtain ⟨S, hSFinite2, hSB⟩ := hcover B
+    obtain ⟨S, hSMem, hSB⟩ := hcover B
     have hpre : ∀ z ∈ S, ∃ y ∈ O, ψ' y = z := fun z hz => by
-      obtain ⟨y, rfl⟩ := RingHom.mem_fieldRange.1 (hFieldRange S hSFinite2 z hz)
+      obtain ⟨y, rfl⟩ := RingHom.mem_fieldRange.1 (hFieldRange S hSMem z hz)
       exact ⟨y, mem_of_map_mem_dominating ψ' O B hB (hSB _ hz), rfl⟩
-    obtain ⟨n, A, f, hmem, heq⟩ := hCoverBound2 S hSFinite2
-    choose A' hA' hUpdateNorm using fun j => hpre _ (hmem j).1
+    obtain ⟨n, A, f, hmem, heq⟩ := hCoverRepr S hSMem
+    choose A' hA' hPsiA using fun j => hpre _ (hmem j).1
     choose f' hf' hDerivEq2 using fun j i => hpre _ ((hmem j).2 i)
     have hsum := ((hStep L₁ K' AlgebraicNumbers3 F a' ψ' g (n + 1)
       (Fin.cons (algebraMap L₁ K' c₁ * algebraMap K K' (m.coeff : K)) fun j => -A' j)
@@ -190,7 +190,7 @@ public theorem top_form_height_finiteness : TopFormFinitenessReduction := by
         one_mul]
       rfl
     · rw [Fin.sum_univ_succ]
-      simp only [Fin.cons_zero, Fin.cons_succ, map_mul, map_neg, hPsiC, hPsiAlgebraMap, hUpdateNorm]
+      simp only [Fin.cons_zero, Fin.cons_succ, map_mul, map_neg, hPsiC, hPsiAlgebraMap, hPsiA]
       have hx' : ψ' ∘ (algebraMap K K' ∘ fun j => (m.coord j : K)) = fun j => ψ (m.coord j) :=
         funext fun j => hPsiAlgebraMap _
       have hf'' : ∀ j, ψ' ∘ f' j = f j := fun j => funext (hDerivEq2 j)

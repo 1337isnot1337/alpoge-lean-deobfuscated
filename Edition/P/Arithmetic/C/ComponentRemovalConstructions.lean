@@ -51,7 +51,7 @@ theorem exists_section_with_prescribed_divisors (h : HypSemistable) (hW : ∀ q 
     obtain ⟨c, d, e⟩ := ih fun V' a => hs V' (Finset.mem_insert_of_mem a)
     obtain ⟨R, hR⟩ := (h.basisBounds K L W hW f ν.tr _ (hb ⟨V, P V⟩).1 ((hb ⟨V, P V⟩).2 f).1).2.1
     obtain ⟨⟨c', d', e₁, e₂⟩, -⟩ :=
-      (h.surjective_to_field K L W hW f m Q ν).2 ⟨V, P V⟩ (hs V (Finset.mem_insert_self _ _)) (hP V) R hR
+      (h.residueGluingAndLifting K L W hW f m Q ν).2 ⟨V, P V⟩ (hs V (Finset.mem_insert_self _ _)) (hP V) R hR
     obtain ⟨c'', -, d'', e''⟩ := add c c' (n V)
     refine ⟨c'', ?_, fun V' => ?_⟩
     · rw [d'', d']; exact add_nonneg d (smul_nonneg (hn V) (by simp))

@@ -27,7 +27,7 @@ private theorem integral_neg_pos_part_eq_hinge (d ϑ : ℝ) : ∫ z, max (-(d * 
   rw [gaussianHinge, ← sym, integral_map (by fun_prop) (by fun_prop), sym]
   simp only [mul_neg, neg_neg]
 
-theorem integral_hinge_eq_sq (d : ℝ) :
+theorem two_mul_integral_gaussianHinge_add_eq_sq (d : ℝ) :
     2 * ∫ ϑ in Ioi (0 : ℝ), (gaussianHinge d ϑ + gaussianHinge d ϑ) = d ^ 2 := by
   have anti : Antitone (gaussianHinge d) := fun ϑ thetaTwo h =>
     integral_mono (PositivePartMoments.integrable_pos_part_sub (integrable_const_mul_gaussian2 d) _)

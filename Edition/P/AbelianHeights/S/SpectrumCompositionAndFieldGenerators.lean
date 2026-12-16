@@ -74,9 +74,9 @@ theorem group_reduction_of_cover_cases : CoprimeTorsionReduction := by
     have h2 : K.val (f' r) = algebraMap (RatFunc k) (algClosureRatFunc k) RatFunc.X := hr
     rw [h2, isAlgebraic_algebraMap_iff (algebraMap (RatFunc k) (algClosureRatFunc k)).injective] at h1
     exact RatFunc.transcendental_X h1
-  have hNotFin := mt (hU k K hfin) hNotAlg
-  simp only [not_forall] at hNotFin
-  obtain ⟨s, hs1, x, hx⟩ := hNotFin
+  have hNotTrivSection := mt (hU k K hfin) hNotAlg
+  simp only [not_forall] at hNotTrivSection
+  obtain ⟨s, hs1, x, hx⟩ := hNotTrivSection
   set inc : K →ₐ[k] DualNumber K := TrivSqZeroExt.inlAlgHom k K K
   set Q := specMap2 (s.comp f') ≫ j
   set P := specMap2 (inc.comp f') ≫ j

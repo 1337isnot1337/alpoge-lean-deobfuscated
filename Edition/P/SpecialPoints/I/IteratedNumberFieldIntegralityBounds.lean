@@ -11,7 +11,7 @@ set_option autoImplicit false
 namespace PureShimuraBounds2.J
 open PureShimura2 Matrix PureShimura2.L PureShimura2.LT PureShimura2.LT.A
 variable {F : Sc}
-theorem iterate99_bound_of_integrality (g : MonotoneWithAckermannLowerBound F) (sl : LatticeExpressionJoinBound.ChartStatements F) (ignoreExtra : LatticeExpressionJoinBound.positiveRepresentationTraceBounds F) : X.uniformPeriodModelSizeTransfer (hxPolar F) := fun D R s hLevel ⟨_, _, _, _, _, _, _, _, dt⟩ => by
+theorem iterate99_bound_of_integrality (g : MonotoneWithAckermannLowerBound F) (sl : LatticeExpressionJoinBound.BoundedToriAndFrameReductions F) (ignoreExtra : LatticeExpressionJoinBound.positiveRepresentationTraceBounds F) : X.uniformPeriodModelSizeTransfer (hxPolar F) := fun D R s hLevel ⟨_, _, _, _, _, _, _, _, dt⟩ => by
   obtain ⟨E, sd, -, ⟨m, r, A, U, P, cm, ⟨s1, s2⟩, ty⟩, -, sp⟩ := (sl D _ (domain_bound_ground_iterate g s 97) hLevel).2.2.1
   obtain ⟨⟨chart, hChart⟩, hPeriodModel, -⟩ := dt.cut.chartData2
   have : Nonempty (Fin D.n) := not_isEmpty_iff.1 fun _ => chart (Subsingleton.elim _ _)

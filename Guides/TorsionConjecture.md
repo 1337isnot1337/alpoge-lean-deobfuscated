@@ -420,7 +420,7 @@ four-step calculation
 $e(r(c\,s)x)=(c\,s)(e(x))=\overline{s(\overline{e(x)})}
  =\overline{e(r(s)y)}=e(r(s)x)$
 followed by injectivity of $e$ gives $r(c\,s)x=r(s)x$
-([apply_conj_eq_of_fixed](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L21-L29)).
+([apply_conj_eq_of_isCM](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L21-L29)).
 Consequently $(r\,s)^{-1}r(c\,s)$ fixes $U$ pointwise
 ([lines 35–36](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L35-L36)).
 If $P=t_n(p)$ is fixed by every $U$-fixing automorphism, the Galois law
@@ -466,7 +466,7 @@ $N^{\#}\le X^{\#}\le Y$; `Set.encard` monotonicity and
 $\#\{P\ \mathrm{torsion\ and\ CM\!-\!fixed}\}\le Y$
 ([lines 96–105](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L96-L105)).
 The rational bound is a subset argument, not a recount. Base change
-$P\mapsto P\circ\mathtt{prob}\,K$ from $K$-points to geometric points is
+$P\mapsto P\circ\mathtt{baseChangeSpec}\,K$ from $K$-points to geometric points is
 injective because a flat surjective structure map is an epimorphism and
 `cancel_epi` applies
 ([lines 48–53](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L48-L53));

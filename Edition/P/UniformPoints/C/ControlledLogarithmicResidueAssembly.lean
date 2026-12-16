@@ -12,10 +12,10 @@ namespace UniformPoints2.PolynomialValuationComparison.C
 open IntermediateField Set UniformBounds2 DerivationHeights.Frame2.J UniformPoints2.W UniformPoints2.ValuationBoundAssembly.W
 open BoundContext (Over)
 
-theorem exists_growth_data_of_uniform_approximation (uniform_flag_bound_of_step : UniformPoints2.W.UniformApproximationBound) (level2 : UniformBounds2.uniformGeneralTypeBound) {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {u : σ → K}
+theorem exists_growth_data_of_uniform_approximation (uniformApproximationBound : UniformPoints2.W.UniformApproximationBound) (level2 : UniformBounds2.uniformGeneralTypeBound) {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {u : σ → K}
     {E : σ → Derivation k K K} (f : TranscendenceBasisWithDualDerivations u E) {T : Finset K} (hZeroNotMem3 : 0 ∉ T) {O : ValuationSubring K} (o : Over k O) :
     ∃ (A : Finset K) (β : K) (h : σ → K), (∀ b ∈ A, b ∈ O) ∧ hGrowthLe2 k (T : Set K) A β h := by
-  obtain ⟨c, -, hc⟩ := uniform_flag_bound_of_step
+  obtain ⟨c, -, hc⟩ := uniformApproximationBound
   have f' := dual_basis_reindex f (Fintype.equivFin σ).symm
   obtain ⟨s, θ, a, b, d, e, g⟩ := exists_primitive_element_and_height_bound level2 f' T
   obtain ⟨Ξ, -, -, hXi⟩ := hc s _ k K _ θ T ⟨a, f'.tb, b, d, e, hZeroNotMem3, fun t m => g t (by simpa using m)⟩
@@ -23,17 +23,17 @@ theorem exists_growth_data_of_uniform_approximation (uniform_flag_bound_of_step 
   exact ⟨A, β, h ∘ Fintype.equivFin σ, m, ⟨p.1, p.2.1, fun i => p.2.2 _⟩, fun O o m v t ht => q O o m v t (ht.imp_right fun x => range_comp_subset_range _ _ x),
     _, dual_basis_reindex hIntegralCoords _, fun i => r _⟩
 
-theorem controlled_residue_of_log_bounds (uniform_flag_bound_of_step : UniformPoints2.W.UniformApproximationBound) (hSq : UniformPoints2.W.SupportFromAdaptedValuations) (hValuationCancellation : UniformPoints2.W.ValuationCancellation) (supported_log_derivative_bounds : UniformPoints2.W.LocalApproximationEstimates) (hDegreeWitness2 : UniformPoints2.chartWronskianProperties) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (dichotomy3 : UniformBounds2.jacobianBoundOrAdaptedBasis) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (shiftDerivation : UniformBounds2.DerivationIntegralityExtends)
+theorem controlled_residue_of_log_bounds (uniform_flag_bound_of_step : UniformPoints2.W.UniformApproximationBound) (supportFromAdaptedValuations : UniformPoints2.W.SupportFromAdaptedValuations) (hValuationCancellation : UniformPoints2.W.ValuationCancellation) (supported_log_derivative_bounds : UniformPoints2.W.LocalApproximationEstimates) (hDegreeWitness2 : UniformPoints2.chartWronskianProperties) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (dichotomy3 : UniformBounds2.jacobianBoundOrAdaptedBasis) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (shiftDerivation : UniformBounds2.DerivationIntegralityExtends)
     (coordBounds : UniformBounds2.localJacobianBoundProperties) (level2 : UniformBounds2.uniformGeneralTypeBound) (log : UniformBounds2.JacobianOrPowerRatioBasis) : UniformPoints2.C.ResidueSectionRestriction := by
-  intro k _ _ L S σ τ _ _ _ _ _ _ _ _ O φ u i E ε w Δ _ lo cs f d p reduceInteger f' A μ g m m0 ⟨_, _, ⟨hFixed, D, hIntegralCoords, hAckBound⟩, hOver, only⟩ ⟨T, hT⟩ one castIntegralMatrix
+  intro k _ _ L S σ τ _ _ _ _ _ _ _ _ O φ u i E ε w Δ _ lo cs f d p reduceInteger f' A μ g m m0 ⟨_, _, ⟨hFixed, D, hIntegralCoords, hDerivIntegral⟩, hOver, only⟩ ⟨T, hT⟩ one castIntegralMatrix
   obtain rfl : D = E := (hDualDerivations k L f.fg σ u f.tb).1.unique hIntegralCoords f
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero m0.ne'
   have u0 := f.tb.1.ne_zero i
-  have int : IntegralOverPlaces k A (u i ^ (m + 1) * g) := hSq k L f.fg σ u D f A (TranscendenceHeights.W.isAlgebraic_adjoin_of_isTranscendenceBasis f.tb hFixed) _ fun U pa => by
+  have int : IntegralOverPlaces k A (u i ^ (m + 1) * g) := supportFromAdaptedValuations k L f.fg σ u D f A (TranscendenceHeights.W.isAlgebraic_adjoin_of_isTranscendenceBasis f.tb hFixed) _ fun U pa => by
     have hBound := fun a => (hValuationCancellation k L f.fg σ A U (D a) pa).1 (supportedSubalgebra k A) (fun b => supported_on_of_mem) (adjoin_supported_subalgebra_eq_top f.tb hFixed)
     obtain ⟨hGenerator5, t, j, dt, -⟩ := pa
     obtain ⟨o, -, ⟨π, q⟩, -⟩ := hAdaptedBasisProps k L f.fg σ U t j dt
-    have hSpec := (hDegreeWitness2 k L f.fg σ u D f U u o.2 ⟨fun j => hGenerator5 _ (hFixed j), D, f, fun a => hBound a fun x hx => ⟨hx U o.2 hGenerator5, hAckBound a x hx⟩⟩).2.1
+    have hSpec := (hDegreeWitness2 k L f.fg σ u D f U u o.2 ⟨fun j => hGenerator5 _ (hFixed j), D, f, fun a => hBound a fun x hx => ⟨hx U o.2 hGenerator5, hDerivIntegral a x hx⟩⟩).2.1
     simp only [jacobian_eq_one_of_dual3 f, map_one, one_pow, mul_one] at hSpec
     have a := bound_one_of_inv_height (castIntegralMatrix U o π q)
     rcases ((U.valuation_le_one_iff _).2 (hGenerator5 _ (hFixed i))).eq_or_lt with e | l
@@ -69,7 +69,7 @@ theorem controlled_residue_of_log_bounds (uniform_flag_bound_of_step : UniformPo
   obtain ⟨B, β, h, hSub, hHeightBound⟩ := exists_growth_data_of_uniform_approximation uniform_flag_bound_of_step level2 f (Finset.notMem_erase 0 T) hOverQ2
   obtain ⟨D', hDPrime, -⟩ := hHeightBound.shiftDerivation
   have hFact := ((hDualDerivations k L f.fg σ h hDPrime.tb).2 u D f).1
-  have H : IntegralOverPlaces k B (a * g * ((∏ j, h j) / map_log_jacobian_det D h) ^ (m + 1)) := hSq k L f.fg σ u D f B (TranscendenceHeights.W.isAlgebraic_adjoin_of_isTranscendenceBasis hDPrime.tb hHeightBound.mem.2.2) _ fun U pa => by
+  have H : IntegralOverPlaces k B (a * g * ((∏ j, h j) / map_log_jacobian_det D h) ^ (m + 1)) := supportFromAdaptedValuations k L f.fg σ u D f B (TranscendenceHeights.W.isAlgebraic_adjoin_of_isTranscendenceBasis hDPrime.tb hHeightBound.mem.2.2) _ fun U pa => by
     obtain ⟨c1, c2⟩ := (supported_log_derivative_bounds k L f.fg σ h D' hDPrime _ B β hHeightBound).2 U pa
     obtain ⟨HasOptimalBound, t, j, dt, -⟩ := pa
     obtain ⟨o, -, ⟨π, q⟩, -⟩ := hAdaptedBasisProps k L f.fg σ U t j dt

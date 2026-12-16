@@ -51,20 +51,20 @@ structure EffectiveFormulaIngredients : Prop where
   FormRepresentationCompactness : JacobianOrPowerRatioBasis → GaloisBasis → UniformComputableBound → FormulaClosureProperties → JacobianEncodingFormulas → BoundedFormRepresentationFormulas → HasEventualBound → ComputableFormRepresentationBound
 
 theorem cases_of_input_bound (size2 : JacobianOrPowerRatioBasis) (k : GaloisBasis) (s : UniformComputableBound) (q : EffectiveFormulaIngredients) (l : EffectiveFormIngredients) (ce : CellDecomposition) (ch : JacobianParameterHeightBound) (bounds_pull : UniformFrameExistence)
-    (specializeParams4 : SubstitutionLaws) (gi : GoodReductionCriterion) (hCertificates : EliminationExists) (interleave2 : ValuationIntegralityCriteria) (sh : SizeHeightComparison) (hValChange : ValuationChangeOfVariablesBounds) (hTraceDual4 : TraceDualDenominatorBounds)
+    (substLaws : SubstitutionLaws) (gi : GoodReductionCriterion) (hCertificates : EliminationExists) (valuationIntegralityCriteria : ValuationIntegralityCriteria) (sh : SizeHeightComparison) (hValChange : ValuationChangeOfVariablesBounds) (hTraceDual4 : TraceDualDenominatorBounds)
     (ta : TracePairingEmbeddingBound) : SIntegralFormHeightBound ∧ IntegerFormCoefficientBound ∧ Szpiro2 ∧ Count2 :=
   have m := q.hQZero2 k
   have v := q.hGammaEq11 k m
   have sz := l.hTwoLeC l.C1
-  have hStep := q.FormRepresentationCompactness size2 k s m (q.jacobian_formulas k m) (q.bounded_form_formulas k m specializeParams4 v (q.JacobianCertificateFormulas k m v (q.hIdentity15 k m) (q.DiagonalRestrictionFormulas k m v)))
-    (l.EventualFormRepresentation specializeParams4 bounds_pull sz l.FieldEmbeddingTransfer (l.growthStatement sz (l.ValuativeCertificate l.C1) ce) l.jacobian_encoding)
+  have hStep := q.FormRepresentationCompactness size2 k s m (q.jacobian_formulas k m) (q.bounded_form_formulas k m substLaws v (q.JacobianCertificateFormulas k m v (q.hIdentity15 k m) (q.DiagonalRestrictionFormulas k m v)))
+    (l.EventualFormRepresentation substLaws bounds_pull sz l.FieldEmbeddingTransfer (l.growthStatement sz (l.ValuativeCertificate l.C1) ce) l.jacobian_encoding)
   have el := l.D2 l.C0 l.D1
-  have ge := l.annihilated_size_bound l.C0 l.D_one_pos specializeParams4 sh l.FieldEmbeddingTransfer l.jacobian_encoding hStep ch el (l.integral_jacobian_encoding specializeParams4 gi l.jacobian_encoding) (l.SizeArithmetic l.C0 l.D_one_pos l.C1)
-  have hInterleave := l.ScaledFormElimination l.C0 l.D_one_pos el specializeParams4 interleave2
-  have hOrthogonal := l.hUPowFive l.C0 specializeParams4
+  have ge := l.annihilated_size_bound l.C0 l.D_one_pos substLaws sh l.FieldEmbeddingTransfer l.jacobian_encoding hStep ch el (l.integral_jacobian_encoding substLaws gi l.jacobian_encoding) (l.SizeArithmetic l.C0 l.D_one_pos l.C1)
+  have hInterleave := l.ScaledFormElimination l.C0 l.D_one_pos el substLaws valuationIntegralityCriteria
+  have hOrthogonal := l.hUPowFive l.C0 substLaws
   have hFiniteness := l.LatticeBound
-  have hDescent := l.FormCoefficientDescent l.C0 l.D_one_pos specializeParams4 interleave2 sh hInterleave hValChange hOrthogonal (l.GaloisMatrixDescent l.C0 l.D_one_pos interleave2 hFiniteness hTraceDual4 ta) ge
-  have sp := l.hUPowFifteen l.C0 l.D_one_pos hCertificates specializeParams4 gi interleave2 sh (l.arithmeticConsequence l.C0 l.D_one_pos) hDescent
-  ⟨l.hUExp l.C0 l.D_one_pos specializeParams4 interleave2 sh hDescent, l.hPowPos5 l.C0 l.D_one_pos specializeParams4 interleave2 hInterleave hValChange hOrthogonal hFiniteness hDescent, sp, l.FormCounting l.C0 (l.NorthcottCounting sh) sp⟩
+  have hDescent := l.FormCoefficientDescent l.C0 l.D_one_pos substLaws valuationIntegralityCriteria sh hInterleave hValChange hOrthogonal (l.GaloisMatrixDescent l.C0 l.D_one_pos valuationIntegralityCriteria hFiniteness hTraceDual4 ta) ge
+  have sp := l.hUPowFifteen l.C0 l.D_one_pos hCertificates substLaws gi valuationIntegralityCriteria sh (l.arithmeticConsequence l.C0 l.D_one_pos) hDescent
+  ⟨l.hUExp l.C0 l.D_one_pos substLaws valuationIntegralityCriteria sh hDescent, l.hPowPos5 l.C0 l.D_one_pos substLaws valuationIntegralityCriteria hInterleave hValChange hOrthogonal hFiniteness hDescent, sp, l.FormCounting l.C0 (l.NorthcottCounting sh) sp⟩
 
 end SmoothHypersurfaces2.Vojta

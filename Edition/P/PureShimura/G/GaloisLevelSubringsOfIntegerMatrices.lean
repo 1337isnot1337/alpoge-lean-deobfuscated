@@ -63,7 +63,7 @@ theorem exists_pos_smul_mem_galoisLevelSubring (l1 : coefficientNorm2) (routing_
   obtain ⟨α, a0, a2, a3, hAlphaSpec⟩ := exists_symplectic_conj_integral_embedding (galoisLevelSubring k τ N) h0 fun x => mem_levelRing_of_reduce_eq (congr_iff_limMatrix_eq.1 (matrix_congr_iff_exists_smul.2 ⟨x, (zero_add _).symm⟩)) (zero_mem _)
   obtain ⟨t1, t2⟩ := flat_map_tensor_embed (extendedIndexEquiv g) locUnif (fun i => (i, .inl 0)) t
   obtain ⟨c1, c2, hcSpec⟩ := map_arithmeticAction2 _ α a0
-  obtain ⟨hcLeft, hcRight⟩ := c1 (𝔩.map (hDepL (extendedIndexEquiv g)))
+  obtain ⟨hcLeft, hcRight⟩ := c1 (𝔩.map (tensorEmbedLieHom (extendedIndexEquiv g)))
   have u := SymplecticGroup.symplectic_det a0
   have back : ∀ Y ∈ hcLeft, ∃ Y₀ ∈ 𝔩, α * tensorEmbed (hIdem4 (extendedIndexEquiv g)) ℚ Y₀ * α⁻¹ = Y := fun Y y => by
     have e : α * (α⁻¹ * Y * α) * α⁻¹ = Y := by

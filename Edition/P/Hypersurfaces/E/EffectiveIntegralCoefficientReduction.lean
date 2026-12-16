@@ -40,39 +40,39 @@ theorem hPowPos5.scaled_product_pow_upper_bound (hScaleEst : HeightScaleEstimate
   exact mul (by positivity) (mul (hENonneg7.trans hE) (nat (le_refl c₃)) a) b'
 
 theorem second_effective_condition_of_bounds : ArithmeticComputability2 → HeightScaleEstimates → SubstitutionLaws → ValuationIntegralityCriteria → ScaledFormChainBound → ValuationChangeOfVariablesBounds → ComplexSubstitutionBounds2 → LatticeBasisCoordinateBound2 → FormSizeBoundOverBase → IntegerFormCoefficientBound := by
-  rintro hComputable20 hScaleEst symplecticForm interleave ⟨f₂, k₂, tm⟩ binaryEncode ⟨f₃, k₃, hAbsSum⟩ gatherAt ⟨f, k₁, ms⟩
-  refine ⟨_, hPowPos5.computable_ex_of_computable hComputable20 k₁ k₂ k₃, fun n d hd F D hF D_one_pos hD => ?_⟩
+  rintro hComputable20 hScaleEst symplecticForm hValCriteria ⟨f₂, k₂, tm⟩ binaryEncode ⟨f₃, k₃, hAbsSum⟩ hLatticeBound ⟨f, k₁, ms⟩
+  refine ⟨_, hPowPos5.computable_ex_of_computable hComputable20 k₁ k₂ k₃, fun n d hd F D hF hDNeZero hD => ?_⟩
   have hc : ∀ (K : Type) [Field K] [NumberField K], finrank ℚ K = 1 → ∀ (N : ℕ) (F : MvPolynomial (Fin n) K), 0 < N → F.IsHomogeneous d → GoodReductionAwayFrom N F →
       ∃ g : GL (Fin n) K, ∀ α, IntegralSize (rowSchedule (f (n + d)) 1 (N * |(discr K : ℝ)|)) ((subst g.val F).coeff α) := fun K _ _ e N F p q r => by
     have := ms (n + d) n (Nat.le_add_right _ _) d (Nat.le_add_left _ _) hd K N F p q r
     rwa [e] at this
   have h₂ : ∀ (L : Type) [Field L] [NumberField L] (F : MvPolynomial (Fin n) L) (H : ℝ), finrank ℚ L = 1 → 1 ≤ H → F.IsHomogeneous d → IsSmoothForm2 F → (∀ α, Size2 H (F.coeff α)) →
       ∃ b D : ℕ, 0 < b ∧ 0 < D ∧ (D : ℝ) ≤ rowSchedule (f₂ (n + d)) 1 H ∧ ShiftChainCondition d D (rowSchedule (f₂ (n + d)) 1 H) (C ((b : L) ^ d) * F) := fun L _ _ F H e p q r t => by
-    obtain ⟨b, D, hDNeZero8, D_one_pos, l, u⟩ := tm (n + d) n (Nat.le_add_right _ _) d (Nat.le_add_left _ _) (by omega) L F H p q r t
+    obtain ⟨b, D, hbPos, hDNeZero, l, u⟩ := tm (n + d) n (Nat.le_add_right _ _) d (Nat.le_add_left _ _) (by omega) L F H p q r t
     have u' := u L
     rw [Algebra.algebraMap_self, MvPolynomial.map_id] at u'
     rw [e] at l u'
-    exact ⟨b, D, hDNeZero8, D_one_pos, l, u'⟩
+    exact ⟨b, D, hbPos, hDNeZero, l, u'⟩
   have h₃ := hAbsSum (n + d) n (Nat.le_add_right _ _) d (Nat.le_add_left _ _)
-  have h₄ := gatherAt n
+  have h₄ := hLatticeBound n
   have hQ := hF.map (Int.castRingHom ℚ)
-  obtain ⟨-, s2, ofThreeMoreIterates, auxCurveVanishing, doubleAckScale, dominatesAckSix, -⟩ := symplecticForm n ℚ (map (Int.castRingHom ℚ) F)
-  obtain ⟨g, hg⟩ := hc ℚ (finrank_self ℚ) D.natAbs _ (Int.natAbs_pos.2 D_one_pos) hQ fun O h => ⟨map (Int.castRingHom O) F, by rw [map_map, RingHom.ext_int (RingHom.comp _ _)],
+  obtain ⟨-, s2, ofThreeMoreIterates, substSmul, doubleAckScale, dominatesAckSix, -⟩ := symplecticForm n ℚ (map (Int.castRingHom ℚ) F)
+  obtain ⟨g, hg⟩ := hc ℚ (finrank_self ℚ) D.natAbs _ (Int.natAbs_pos.2 hDNeZero) hQ fun O h => ⟨map (Int.castRingHom O) F, by rw [map_map, RingHom.ext_int (RingHom.comp _ _)],
     eq_zero_of_jacobian_certificate hD ((O.valuation_eq_one_iff _).2 (by
       show O.valuation (D : ℚ) = 1
       rw [Nat.cast_natAbs, Int.cast_abs] at h
       rcases abs_choice (D : ℚ) with e | e
       · rwa [e] at h
       · rwa [e, Valuation.map_neg] at h))⟩
-  have hNPos4 : (1 : ℝ) ≤ |(D : ℝ)| := by exact_mod_cast Int.one_le_abs D_one_pos
+  have hNPos4 : (1 : ℝ) ≤ |(D : ℝ)| := by exact_mod_cast Int.one_le_abs hDNeZero
   have H1 : 1 ≤ rowSchedule (f (n + d)) 1 |(D : ℝ)| := hNPos4.trans (hScaleEst _ 0 1 1 0 _ 0 le_rfl hNPos4).1
   simp only [discr_rat, Int.cast_one, abs_one, mul_one, Nat.cast_natAbs, Int.cast_abs] at hg
-  obtain ⟨b, E, hDNeZero8, hENonneg7, hE, t1, t2, hHeightBound⟩ := h₂ ℚ _ _ (finrank_self ℚ) H1 (ofThreeMoreIterates g.val d hQ) (doubleAckScale g (eq_zero_of_jacobian_certificate hD (Int.cast_ne_zero.2 D_one_pos).isUnit)) fun α =>
+  obtain ⟨b, E, hbPos, hENonneg7, hE, t1, t2, hHeightBound⟩ := h₂ ℚ _ _ (finrank_self ℚ) H1 (ofThreeMoreIterates g.val d hQ) (doubleAckScale g (eq_zero_of_jacobian_certificate hD (Int.cast_ne_zero.2 hDNeZero).isUnit)) fun α =>
     ⟨⟨1, one_pos, Nat.cast_one.trans_le H1, by rw [Nat.cast_one, one_mul]; exact (hg α).1⟩, (hg α).2⟩
-  obtain ⟨γ, hγ⟩ : ∃ γ : GL (Fin n) ℚ, γ.val = (b : ℚ) • g.val := ⟨Units.mk0 (b : ℚ) (Nat.cast_ne_zero.2 hDNeZero8.ne') • g, rfl⟩
-  rw [← auxCurveVanishing _ _ d hQ, ← hγ] at t1 t2 hHeightBound
-  have io (y : ℚ) : (∀ O : ValuationSubring ℚ, y ∈ O) ↔ IsIntegral ℤ y := by simpa using interleave.1 ℚ 1 y one_pos
-  have t0 : (d * D * E : ℤ) ≠ 0 := mul_ne_zero (mul_ne_zero (by omega) D_one_pos) (by omega)
+  obtain ⟨γ, hγ⟩ : ∃ γ : GL (Fin n) ℚ, γ.val = (b : ℚ) • g.val := ⟨Units.mk0 (b : ℚ) (Nat.cast_ne_zero.2 hbPos.ne') • g, rfl⟩
+  rw [← substSmul _ _ d hQ, ← hγ] at t1 t2 hHeightBound
+  have io (y : ℚ) : (∀ O : ValuationSubring ℚ, y ∈ O) ↔ IsIntegral ℤ y := by simpa using hValCriteria.1 ℚ 1 y one_pos
+  have t0 : (d * D * E : ℤ) ≠ 0 := mul_ne_zero (mul_ne_zero (by omega) hDNeZero) (by omega)
   have hValBound (O : ValuationSubring ℚ) := (binaryEncode n d ℚ O _ hQ).2.2 γ ((d * D * E : ℤ) : ℚ) hd (intCast_mem O _) (fun α => ⟨by rw [coeff_map]; exact intCast_mem O _, (io _).2 (t1 α) O⟩)
     (by push_cast; exact (binaryEncode n d ℚ O _ hQ).2.1 _ _ (natCast_mem O E) (low hF hD O)) (by
       rw [mul_comm]

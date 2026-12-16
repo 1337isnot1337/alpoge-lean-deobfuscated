@@ -30,7 +30,7 @@ private lemma norm_le_one_of_mul_add_integral {y : ℚ_[p]} {c r : ℤ_[p]}
 
 theorem odd_order_result_of_split_divisibility : OddB8BoundOfDivisibility := by
   intro hAux p _ W x y hW hodd hxy
-  obtain ⟨-, hProductEstimate, hLeMul, -, hB8Val⟩ := hW
+  obtain ⟨-, hProductEstimate, hLeMul, -, hB8NeZero⟩ := hW
   obtain ⟨k, hk⟩ := hodd
   by_contra! hx
   have hx1 : ‖x‖ ≤ 1 := by
@@ -45,12 +45,12 @@ theorem odd_order_result_of_split_divisibility : OddB8BoundOfDivisibility := by
   have hXY : Y ^ 2 + W.a₁ * X * Y + W.a₃ * Y = X ^ 3 + W.a₂ * X ^ 2 + W.a₄ * X + W.a₆ :=
     Subtype.coe_injective (by push_cast; exact hxy)
   have hB8Dvd2 : (p : ℤ_[p]) ^ (2 * k + 1) ∣ W.b₈ :=
-    Ideal.mem_span_singleton.1 ((PadicInt.mem_span_pow_iff_le_valuation _ hB8Val _).2 hk.ge)
+    Ideal.mem_span_singleton.1 ((PadicInt.mem_span_pow_iff_le_valuation _ hB8NeZero _).2 hk.ge)
   have hpDvdFirst := hB8Dvd2.trans hProductEstimate
   have hpDvdSecond := hB8Dvd2.trans hLeMul
   have hX2 : (p : ℤ_[p]) ^ (2 * k + 1) ∣ X ^ 2 := by
     have hn : ‖W.b₈‖ = (p : ℝ) ^ (-((2 * k + 1 : ℕ) : ℤ)) := by
-      rw [PadicInt.norm_eq_zpow_neg_valuation hB8Val, hk]
+      rw [PadicInt.norm_eq_zpow_neg_valuation hB8NeZero, hk]
     rw [← Ideal.mem_span_singleton, ← PadicInt.norm_le_pow_iff_mem_span_pow, norm_pow,
       PadicInt.norm_def, ← hn]
     exact hx
@@ -87,7 +87,7 @@ theorem odd_order_result_of_split_divisibility : OddB8BoundOfDivisibility := by
     convert dvd_sub (dvd_sub hDvdA2 hR) hDvdB using 1
     rw [hBA]
     ring
-  have := (PadicInt.mem_span_pow_iff_le_valuation _ hB8Val _).1 (Ideal.mem_span_singleton.2 hB8Dvd)
+  have := (PadicInt.mem_span_pow_iff_le_valuation _ hB8NeZero _).1 (Ideal.mem_span_singleton.2 hB8Dvd)
   omega
 
 end ArithmeticResults

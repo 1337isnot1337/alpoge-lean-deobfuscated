@@ -14,7 +14,7 @@ theorem tower_existence (p : PointEvaluationProperties2) (t : MarkedModelGrowthT
   AuxiliaryEstimates6.presentation_tower_steps.top additionLawsExistIff (OrderedLevels.grid_extension_and_elimination additionLawsExistIff).discPullback
     (AuxiliaryEstimates6.assemble_field_arithmetic_inputs LaurentBasics.plane_model_presentation_steps Genus2.genus_ingredients Genus2.LaurentFiltrations.gradedFamily.hBoxAux4 p) t
 
-theorem genus_bound_theorem (p : PointEvaluationProperties2) : MarkedMassEffectivityAndRigidity :=
+theorem marked_mass_effectivity_and_rigidity (p : PointEvaluationProperties2) : MarkedMassEffectivityAndRigidity :=
   Size2.marked_mass_reduction_steps.top additionLawsExistIff (Size2.assemble_field_arithmetic_inputs FiltrationDifferentials.differential_metric_steps additionLawsExistIff independent_differential_extension Genus2.genus_ingredients Genus2.LaurentFiltrations.gradedFamily.hBoxAux4 p)
 
 end ArithmeticCore.MilnorWood2.StepBounds

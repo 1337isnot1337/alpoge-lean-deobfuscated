@@ -95,12 +95,12 @@ private def annihilator2 (G : AddSubgroup H) (hG : G ≤ Θ.H₀) : AddSubgroup 
       exact Θ.t_fix_r_of_mem Θ.H₀.zero_mem
     exact (Θ.pairing_eq_one_iff (hG hl)).1 (by rwa [h1, mul_one] at h0)
 
-private def charProduct (m : H) : Multiplicative Θ.H₀ →* AlgebraicNumbers3ˣ :=
+private def pairingCharLeft (m : H) : Multiplicative Θ.H₀ →* AlgebraicNumbers3ˣ :=
   MonoidHom.mk' (fun l : Multiplicative Θ.H₀ => Θ.translationPairing ((Multiplicative.toAdd l : Θ.H₀) : H) m)
     (fun a b => Θ.pairing_add_left3 (Multiplicative.toAdd a).2 (Multiplicative.toAdd b).2 m)
 
 private def pairingHom : H →+ Additive (Multiplicative Θ.H₀ →* AlgebraicNumbers3ˣ) :=
-  AddMonoidHom.mk' (fun m => Additive.ofMul (Θ.charProduct m)) fun m m' =>
+  AddMonoidHom.mk' (fun m => Additive.ofMul (Θ.pairingCharLeft m)) fun m m' =>
     congrArg Additive.ofMul (MonoidHom.ext fun l : Multiplicative Θ.H₀ =>
       Θ.pairing_add_right (Multiplicative.toAdd l).2 m m')
 

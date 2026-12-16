@@ -104,7 +104,7 @@ private theorem pderiv_pow_mul_iterated_deriv_eq_aeval {K : Type} [Field K] [Cha
   | succ k ih =>
     have e1 := implicit_derivative_eq D z y i hz hH (iteratedDerivPoly H i k)
     have e2 := implicit_derivative_eq D z y i hz hH (pderiv none H)
-    have hDerivBound := mul_derivation_pow D (aeval (fun o : Option (Fin n) => o.elim y z) (pderiv none H)) (2 * k)
+    have hDerivPowEq := mul_derivation_pow D (aeval (fun o : Option (Fin n) => o.elim y z) (pderiv none H)) (2 * k)
     have hDerivEq : D (aeval (fun o : Option (Fin n) => o.elim y z) (iteratedDerivPoly H i k)) =
         aeval (fun o : Option (Fin n) => o.elim y z) (pderiv none H) ^ (2 * k) * D (D^[k] y) +
           D^[k] y * D (aeval (fun o : Option (Fin n) => o.elim y z) (pderiv none H) ^ (2 * k)) := by
@@ -115,7 +115,7 @@ private theorem pderiv_pow_mul_iterated_deriv_eq_aeval {K : Type} [Field K] [Cha
     push_cast at *
     rw [← ih] at hDerivEq ⊢
     linear_combination -(aeval (fun o : Option (Fin n) => o.elim y z) (pderiv none H)) ^ 2 * hDerivEq -
-      (D^[k] y) * (aeval (fun o : Option (Fin n) => o.elim y z) (pderiv none H)) * hDerivBound
+      (D^[k] y) * (aeval (fun o : Option (Fin n) => o.elim y z) (pderiv none H)) * hDerivPowEq
 
 private theorem degree_size_of_bounded {σ : Type} {g : ℕ} {R : MvPolynomial (Option σ) ℤ}
     (hR : UnivariateCoefficientBound g (optionEquivLeft ℤ σ R)) : R.totalDegree ≤ 2 * g ∧ coeffNatAbsSum5 R ≤ 2 ^ (2 * g) := by

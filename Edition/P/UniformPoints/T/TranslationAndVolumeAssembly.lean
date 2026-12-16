@@ -11,26 +11,26 @@ namespace UniformPoints2.BigradedPowerBounds.C
 open UniformPoints2.C UniformBounds2
 
 theorem joint_bound_of_volume_and_translation (hGrowth69 : UniformPoints2.C.GradedSpanGrowth) (translate_zero_set_propagation2 : UniformPoints2.C.DimensionGrowthBound) (one : UniformPoints2.C.BasisDegreeBoundOfBox) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) : UniformPoints2.C.BasisDegreeInductionStep := by
-  rintro n b weightedMonomial prodB ih k K _ _ _ _ fg σ _ _ z D coordForm _ μ l' toAnalyticToolkit interp rfl hMuNe hBoundsPull lw'
+  rintro n b hbMono hOneLeBZero ih k K _ _ _ _ fg σ _ _ z D coordForm _ μ l' toAnalyticToolkit interp rfl hMuNe hBoundsPull lw'
   classical
   obtain ⟨l, lw, least⟩ : ∃ l, Lw D μ l ∧ ∀ m, Lw D μ m → l ≤ m := ⟨_, Nat.find_spec (⟨l', lw'⟩ : ∃ l, Lw D μ l), fun m => Nat.find_min' _⟩
   obtain ⟨β, s0, s1⟩ : ∃ β : ℕ → ℕ, β 0 = 1 ∧ ∀ d, β (d + 1) = b d := ⟨fun d => d.casesOn 1 b, rfl, fun _ => rfl⟩
   have hBetaMono : Monotone β := monotone_nat_of_le_succ fun d => by
     cases d with
-    | zero => rw [s0, s1]; exact prodB
-    | succ d => rw [s1, s1]; exact weightedMonomial d.le_succ
+    | zero => rw [s0, s1]; exact hOneLeBZero
+    | succ d => rw [s1, s1]; exact hbMono d.le_succ
   have hBetaPos : ∀ d, 0 < β d := fun d => (s0.ge.trans (hBetaMono d.zero_le) : 1 ≤ β d)
   rw [show ∏ d ∈ Finset.range (Fintype.card σ), b d = ∏ d ∈ Finset.range (Fintype.card σ + 1), β d by simp only [Finset.prod_range_succ', s0, s1, mul_one]]
   refine ⟨l, (le_or_gt l (2 * (32 * (Fintype.card σ + 3) ^ 3 * β (Fintype.card σ)))).elim (product_bound_of_last_weight_bound hBetaPos) fun hlGt => ?_, lw⟩
-  obtain ⟨hSmulFixed, tb, hFixedSpec⟩ := cone2 fg coordForm.tb (interp trivial)
-  obtain ⟨E, hESpec, -⟩ := (hDualDerivations k (RatFunc K) hSmulFixed (Option σ) _ tb).1
+  obtain ⟨fgRatFunc, tb, hFixedSpec⟩ := cone2 fg coordForm.tb (interp trivial)
+  obtain ⟨E, hESpec, -⟩ := (hDualDerivations k (RatFunc K) fgRatFunc (Option σ) _ tb).1
   obtain ⟨v1, J, hJSpec, g1, lo⟩ := hGrowth69 k K (RatFunc K) σ z D RatFunc.X E coordForm RatFunc.adjoin_X hESpec μ l hBoundsPull lw
   have hPowLe : ∀ c j, gradedSectionSpan D μ (RatFunc.X : RatFunc K) c ^ (j + 1) ≤ gradedSectionSpan D μ RatFunc.X ((j + 1) * c) := fun c j => by
     induction j with
     | zero => rw [zero_add, pow_one, one_mul]
     | succ j h => rw [pow_succ, add_one_mul (j + 1)]; exact (mul_le_mul' h le_rfl).trans (v1 _ _).2
   have hDenomPos : ∀ d, (0 : ℝ) < (4 * (32 * (Fintype.card σ + 3) ^ 3 * β d) * J : ℕ) := fun d => Nat.cast_pos.2 (by have := hBetaPos d; positivity)
-  refine count2 hBetaPos hJSpec lo (translate_zero_set_propagation2 k (RatFunc K) hSmulFixed hFixedSpec (Fintype.card σ + 1) (tb.cardinalMk_eq_trdeg.symm.trans (by simp)) (gradedSectionSpan D μ RatFunc.X (2 * l * J))
+  refine count2 hBetaPos hJSpec lo (translate_zero_set_propagation2 k (RatFunc K) fgRatFunc hFixedSpec (Fintype.card σ + 1) (tb.cardinalMk_eq_trdeg.symm.trans (by simp)) (gradedSectionSpan D μ RatFunc.X (2 * l * J))
     (fun d => ((4 * (32 * (Fintype.card σ + 3) ^ 3 * β d) * J : ℕ) : ℝ)⁻¹) (v1 _ 0).1 (fun e => ?_) g1 (fun d => inv_pos.2 (hDenomPos d))
     (fun d d' q => inv_anti₀ (hDenomPos d) (Nat.cast_le.2 (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (hBetaMono q)))))) fun F d j N hFProp tr lt hBound boxFinset => ?_)
   · have := lo 1 one_pos

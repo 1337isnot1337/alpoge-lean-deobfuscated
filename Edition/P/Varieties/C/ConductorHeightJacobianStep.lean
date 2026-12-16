@@ -14,11 +14,11 @@ open MvPolynomial NumberField Module SmoothHypersurfaces2 SmoothHypersurfaces2.V
 namespace ProjectiveVarieties2.L
 
 theorem conductor_height_bound_of_inputs : CoreFoundations → GeneralTypeYieldsSections → PrimeIffPrimeToDegree → JacobianParameterHeightBound → projectionHeightBound → IntegralModelWitnesses → UniformlyBounded2 GeneralPositionStatement → conductorHeightBound2 := by
-  rintro o ⟨cm, pm, hm⟩ ir ⟨E, pE, ch, hChProp, hh⟩ ⟨hBase, pb, hb⟩ ⟨r1, ce, hNormEndpoints, r2⟩ hFix
+  rintro o ⟨cm, pm, hm⟩ ir ⟨E, pE, ch, hChProp, hh⟩ ⟨hBase, pb, hb⟩ ⟨r1, ce, hCeComputable, r2⟩ hFix
   have ad : ∀ {f g : ℕ → ℕ}, Computable f → Computable g → Computable fun σ => f σ + g σ := fun a b => ((o.addClosure _ _).2 a b).1
   obtain ⟨cf, pf, hf⟩ := hFix (fun _ k => E k) (pE.to_comp.comp Computable.snd).to₂
   obtain ⟨e₀, p0, e0⟩ : ∃ e₀ : ℕ → ℕ, Computable e₀ ∧ ∀ σ, e₀ σ = ce (σ + σ + 1) :=
-    ⟨_, hNormEndpoints.comp (ad (ad .id .id) (.const 1)), fun _ => rfl⟩
+    ⟨_, hCeComputable.comp (ad (ad .id .id) (.const 1)), fun _ => rfl⟩
   obtain ⟨s₁, p1, e1⟩ : ∃ s₁ : ℕ → ℕ, Computable s₁ ∧ ∀ σ, s₁ σ = σ + σ + cm σ + e₀ σ + e₀ σ :=
     ⟨_, ad (ad (ad (ad .id .id) pm) p0) p0, fun _ => rfl⟩
   obtain ⟨s₂, p2, e2⟩ : ∃ s₂ : ℕ → ℕ, Computable s₂ ∧ ∀ σ, s₂ σ = s₁ σ + cf (s₁ σ) + cf (s₁ σ) :=

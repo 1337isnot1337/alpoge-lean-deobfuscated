@@ -58,7 +58,7 @@ def sourceTorsionLevel : Prop := ∀ S, torsionLevelFromThreeBounds S → ∀ (D
 def CountingYieldsCurveStatement : Prop := ForAllThetaBases fun D _ _ _ θ => ∀ P c, 0 < c → ∃ C, countingYieldsCurve D θ (D.IntegralChangeOfBasis P c) C
 def GaussianFiltrationComplexityBound : Prop := ForAllThetaBases fun D M _ _ θ => ∀ b C δ n, GaussianFiltrationData D M θ b C → 0 < n →
   HasExceptionalPointCountBound D.X θ (specialClosure D M) (hasComplexity D M) δ n (b * C δ (2 * n) * b)
-def frameExistence2 : Prop := ForAllThetaBases fun D M κ _ θ => ∀ ζ b C, IsAlgebraic ℚ ζ → Siegel2.F.Spec D.X θ (isSpecialSet D M) (specialClosure D M) (hasComplexity D M) ζ →
+def OptimalFinitenessFromThetaBounds : Prop := ForAllThetaBases fun D M κ _ θ => ∀ ζ b C, IsAlgebraic ℚ ζ → Siegel2.F.Spec D.X θ (isSpecialSet D M) (specialClosure D M) (hasComplexity D M) ζ →
   GaussianFiltrationData D M θ b C → polyTorsionLevelBound D M θ b → 16 ≤ b → Fintype.card κ ≤ b →
     optimalFinitenessBound D M θ ζ (fun δ e => (slotDegree 3 b * (C (δ + 1) (16 * b * e) + 1)) ^ 8) (8 * b)
 def PeriodCoordinatesSatisfyDomain : Prop := ForAllThetaBases fun D M _ _ θ => Siegel2.F.idealDefinedOver θ Siegel2.F.AlgNumbers D.X → ∀ ζ, IsAlgebraic ℚ ζ →

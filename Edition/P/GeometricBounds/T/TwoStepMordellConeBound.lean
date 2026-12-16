@@ -18,7 +18,7 @@ theorem importedPointHeightDiagonal : PointHeightDiagonal2 := by
   rw [PointHeightDiagonal2, iteratedJumpBound_succ 21, iteratedJumpBound_succ 20]
   exact ⟨computable_amplify_growth _ (computable_amplify_growth _ Cone.twenty_jumps_computable), fun _ _ pos le =>
     Genus2.two_step_bound_of_height ArithmeticModel.finite_place_facts Genus2.HasUniversalTranslatedEvaluator.Lemmas2 Genus2.grid_extension_and_elimination.1 Genus2.forms2
-      Genus2.grid_extension_and_elimination.2.1 Cone.twenty_jumps_bounded (Cone.twenty_jumps_comparison _ fun _ => le_rfl) pos le⟩
+      Genus2.grid_extension_and_elimination.2.1 Cone.twenty_jumps_good (Cone.twenty_jumps_cone_height_bound _ fun _ => le_rfl) pos le⟩
 
 theorem mordell_two_step_corollary : CurveReductionHeightExists := Genus2.two_step_corollary_of_uniform ArithmeticModel.finite_place_facts importedPointHeightDiagonal.2
 

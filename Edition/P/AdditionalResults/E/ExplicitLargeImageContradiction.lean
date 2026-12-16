@@ -17,7 +17,7 @@ open H
 
 theorem large_parameter_bounds_contradiction {B A p k d h ϖ l : ℝ} {E D : ℕ} (hB : 10 ^ 80 ≤ B) (hANonneg25 : 0 ≤ A) (AB : A ≤ B) (EB : E ≤ B)
     (hp : B ^ (10 ^ 10 * (E + 4)) ≤ p) (hRootLe2 : p ^ (1 / 4 : ℝ) ≤ k) (hkSqLe : k ^ 2 ≤ p) (hd : B ^ 3 * d ≤ k) (hDPos18 : 0 < D)
-    (hDLe30 : D ≤ 360 * d) (h0 : 0 ≤ h) (uniformizer2 : 0 ≤ ϖ) (hϖ : p * ϖ ≤ 120 * d * h)
+    (hDLe30 : D ≤ 360 * d) (h0 : 0 ≤ h) (hVarpiNonneg : 0 ≤ ϖ) (hϖ : p * ϖ ≤ 120 * d * h)
     (h1 : D ≤ p → l ≤ 10 ^ 50 * (D / k + exp (2 * (1 + log p) ^ (3 / 4 : ℝ)) / p ^ (1 / 80 : ℝ)) * (h + log p ^ 3 + ϖ) +
       10 * log p ^ 2 * (1 + ϖ)) (h2 : h ≤ 12 / 11 * (log p + 7 / 8 * h + ϖ) + A * (l + (1 + log D) ^ E) + 10 ^ 4)
     (h3 : k ^ 2 ≤ 10 ^ 50 * (D + k * √D) * (h + log p ^ 3 + ϖ) + 100 * l) : False := by
@@ -43,7 +43,7 @@ theorem large_parameter_bounds_contradiction {B A p k d h ϖ l : ℝ} {E D : ℕ
   refine false_of_numeric_bounds (r := √k) (D := D) hB hANonneg25 AB L1 ((pow_le_pow_left₀ (by linarith) (by linarith) 3).trans
     (pow_le_pow_right₀ (by linarith) (by omega))) ((pow_le_pow_left₀ (by positivity)
       (add_le_add_right (log_le_log (by linarith) a3) 1) E).trans (pow_le_pow_right₀ (by linarith) (by omega)))
-    (t1.trans (le_sqrt_of_sq_le hRpowLe)) h0 uniformizer2 (by positivity) ?_ ?_ (s.symm ▸ a2) (h1 a3) h2
+    (t1.trans (le_sqrt_of_sq_le hRpowLe)) h0 hVarpiNonneg (by positivity) ?_ ?_ (s.symm ▸ a2) (h1 a3) h2
     (by rwa [show 4 = 2 * 2 from rfl, pow_mul, s])
   · have hDivLe10 : D / k ≤ 1 / B ^ 2 := by rw [div_le_div_iff₀ (by linarith) (by linarith)]; linarith
     have hRatioBound17 : exp (2 * (1 + log p) ^ (3 / 4 : ℝ)) / T ^ 2 ≤ 1 / B ^ 2 := by
@@ -57,8 +57,8 @@ theorem large_parameter_bounds_contradiction {B A p k d h ϖ l : ℝ} {E D : ℕ
       (t1.trans ((le_self_pow₀ T1 two_ne_zero).trans hRpowLe))
     have hRatioBound17 : 10 ^ 80 * d ≤ k := le_trans (by gcongr; exact hB.trans (le_self_pow₀ hOneLeB11 three_ne_zero)) hd
     have hMulLe := mul_le_mul_of_nonneg_right hRatioBound17 h0
-    have hMulLeRight := mul_le_mul_of_nonneg_right hkSqLe uniformizer2
-    refine (mul_le_mul_of_nonneg_right hDivLe10 uniformizer2).trans (le_of_mul_le_mul_left ?_ (one_pos.trans_le hOneLe))
+    have hMulLeRight := mul_le_mul_of_nonneg_right hkSqLe hVarpiNonneg
+    refine (mul_le_mul_of_nonneg_right hDivLe10 hVarpiNonneg).trans (le_of_mul_le_mul_left ?_ (one_pos.trans_le hOneLe))
     linarith [mul_nonneg d0.le h0]
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [NumberField K] {ι : K →+* ℂ} {τ : ℍ} {φ : ModMatrix p}
@@ -109,7 +109,7 @@ theorem false_of_height_bound (hW : FinitePlaceFacts2) (hE : Ext) (hS : TorsionI
   · have : (finrank ℚ K : ℝ) ≤ 60 * d := by exact_mod_cast hK
     nlinarith
 
-theorem wittLiftWithBasis_holds (hW : FinitePlaceFacts2) (hE : Ext) (hS : TorsionIntegralDistinct) (hC : GaloisConjugateTorsion) (hT : NonCMGaloisImageReduction) (hM : CompatibleNonCMWitnessExists) (hD : Dual) (hP : BadReductionHeightBound2)
+theorem uniform_galois_image_bound_of_arith_bounds (hW : FinitePlaceFacts2) (hE : Ext) (hS : TorsionIntegralDistinct) (hC : GaloisConjugateTorsion) (hT : NonCMGaloisImageReduction) (hM : CompatibleNonCMWitnessExists) (hD : Dual) (hP : BadReductionHeightBound2)
     (hA : QuadraticLogRootDiscriminantBound) (hI : NonCMPrimeWeightBound) : GaloisImages2.UniformBoundStatement5 := fun A E H F _ _ W _ cm p hp => by
   have := Fact.mk hp
   have d1 : 1 ≤ finrank ℚ F := finrank_pos

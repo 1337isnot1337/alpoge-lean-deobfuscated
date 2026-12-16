@@ -19,7 +19,7 @@ open PureShimura2 (LieLattice2 periodPoints2 sameValueAt)
 open scoped Nat
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g n m N B M : ℕ}
-theorem exists_integral_lift_mod (exists_singleton_norm_lower_bound : hCoordBounds) (lin : GaloisAnnihilatorHeightBound) {L : LieLattice2 n} {J₀ : Fin n → ℝ} {c : PeriodRepresentation L J₀ g m} (h₀ : J₀ ∈ periodPoints2 L) {R : ℕ} (b : ScaleAtLeast65536 R)
+theorem exists_integral_lift_mod (exists_singleton_norm_lower_bound : hCoordBounds) (lin : BoundedGeneralizedInverse) {L : LieLattice2 n} {J₀ : Fin n → ℝ} {c : PeriodRepresentation L J₀ g m} (h₀ : J₀ ∈ periodPoints2 L) {R : ℕ} (b : ScaleAtLeast65536 R)
     (s1 : (g + g) * (g + g) ≤ R) (s2 : n + m ≤ R) (h1 : ∀ i a b, HeightAtMost2 R (c.ρ i a b)) (h2 : ∀ i a b, HeightAtMost2 R (c.z i a b)) {a : SubFamily g}
     (z : a ∈ arithmeticSubgroup c.logHeight2) (h : CongruentMod (M * ((E 1 R)! * R !)) a.1 1) :
     ∃ X : Matrix (Fin n) (Fin n) ℤ, sameValueAt M X 1 ∧ UniformPowerComparison c a (X.map (Int.cast : ℤ → ℝ)) := by
@@ -75,7 +75,7 @@ theorem exists_integral_lift_mod (exists_singleton_norm_lower_bound : hCoordBoun
   refine congrArg (· + _) (sum_congr rfl fun j _ => ?_)
   rw [map_smul, hX, map_smul, map_smul, smul_add]
 theorem torsion_rigidity_chain (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (exists_singleton_norm_lower_bound : hCoordBounds) (locUnif : LocalUniformization) (overflow_le_bucket_capacity : SpecialLieStructure) (hBlock5 : BlockLieProducts) (map_arithmeticAction2 : LieDomainTransportByIsomorphism) (p : DomainPointsHaveHermitianLifts) (o : HermitianPointsHaveDomainLifts) :
-    GaloisAnnihilatorHeightBound → ThetaHeightBoundOfGeneratingSet → GrowthBounds.ExplicitProjectionEntryBound → PureShimuraBounds2.Ackermann2.uniformCongruenceLiftBound := by
+    BoundedGeneralizedInverse → ThetaHeightBoundOfGeneratingSet → GrowthBounds.ExplicitProjectionEntryBound → PureShimuraBounds2.Ackermann2.uniformCongruenceLiftBound := by
   rintro lin hLinAux hCond D g m c R hRAux sz ⟨t, t0, t1, red⟩ τ hTauAux
   obtain ⟨N, n1, hNSpec⟩ := hLinAux D g m c R hRAux sz
   obtain ⟨b, ⟨nR, -⟩, -⟩ := hRAux

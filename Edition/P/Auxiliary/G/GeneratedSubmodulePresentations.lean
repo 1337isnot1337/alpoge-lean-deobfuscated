@@ -1,6 +1,6 @@
 /- Reading edition
-Proves by induction that every generated submodule admits a finite presentation using
-coordinate constraints, a matrix kernel and a matrix image.
+Describes each generated submodule as a matrix image of a matrix kernel
+with finitely many coordinate constraints from 𝒰 or the full module.
 -/
 
 module

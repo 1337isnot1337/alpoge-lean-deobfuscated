@@ -47,7 +47,7 @@ theorem norm_F_eq {d : CoordSpace p} (hd : d ≠ 0) : norm2 (Q.F d) ^ 2 = coordi
 theorem gram_vectors_nonneg {u v : CoordSpace p} (hu : u ≠ 0) (hvNeZero : v ≠ 0) : 0 ≤ pairing2 (Q.F u) (Q.F v) := by
   by_cases h : u ∈ coordLine v
   · obtain ⟨r, rfl⟩ := mem_span_singleton.1 h
-    rw [Q.F_smul_weight r v (left_ne_zero_of_smul hu), inner_self]
+    rw [Q.F_smul_invariant r v (left_ne_zero_of_smul hu), inner_self]
     positivity
   · obtain ⟨g, rfl, rfl⟩ := exists_finitaryGL_map_pair hvNeZero h
     rw [← Q.F_equivariant g _ (e_ne_zero2 0), ← Q.F_equivariant g _ (e_ne_zero2 1), GroupAction2.toFiltration3, GroupAction2.toFiltration3, gram_mapFiltration, Q.inner_zero_left3]
@@ -143,10 +143,10 @@ theorem line_weight_le_gram (h : IsFrame Q B x) : ∀ d ∈ B, d ≠ 0 → coord
   · rw [zero_smul, zero_add] at d0 ⊢
     linarith [inner_add_le_inner_box (Q.F u) (Q.F v) x, gram_vectors_nonneg Q d0 v0, lines u hu d0, inner_comm x (Q.F u)]
   obtain rfl | u0 := eq_or_ne u 0
-  · rw [add_zero, Q.F_smul_weight r v hrNeZero, gram_self_box, norm_F_eq Q v0, h.pairing_eq_zero_of_notMem hQ hvNotMem, add_zero]
+  · rw [add_zero, Q.F_smul_invariant r v hrNeZero, gram_self_box, norm_F_eq Q v0, h.pairing_eq_zero_of_notMem hQ hvNotMem, add_zero]
   by_cases hB : B ≤ coordLine u
   · obtain rfl : B = coordLine u ⊔ ⊥ := by simpa using hB.antisymm ((span_singleton_le_iff_mem _ _).2 hu)
-    rw [h.eq_of_line_gram_bounds hQ lines (IsFrame.bot.step (by simpa using u0)), box_zero, ← Q.F_smul_weight r v hrNeZero,
+    rw [h.eq_of_line_gram_bounds hQ lines (IsFrame.bot.step (by simpa using u0)), box_zero, ← Q.F_smul_invariant r v hrNeZero,
       ← flat Q u0 (by simpa [smul_mem_iff _ hrNeZero] using hvNotMem), gram_self_box, norm_F_eq Q d0]
     exact le_add_of_nonneg_right (gram_vectors_nonneg Q d0 u0)
   · obtain ⟨w, hw, hwu⟩ := SetLike.not_le_iff_exists.1 hB

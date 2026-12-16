@@ -22,7 +22,7 @@ theorem reduced_mono {κ : Type} [Fintype κ] {c c' : ℝ} {Q : Matrix κ κ ℝ
   refine ⟨s, p, fun i j => (mul_le_mul_of_nonneg_right l (abs_nonneg _)).trans (b i j), fun v => le_trans ?_ (m v)⟩
   exact mul_le_mul_of_nonneg_right l (Finset.sum_nonneg fun i _ => mul_nonneg (p i).le (sq_nonneg _))
 
-theorem conj_entry_bound_of_reduced (haStep : ua_mem_univ) {κ : Type} [Fintype κ] [DecidableEq κ] {R : ℕ} (B : ScaleAtLeast65536 R) (c : Fintype.card κ ≤ R) (Q : Matrix κ κ ℝ)
+theorem conj_entry_bound_of_reduced (haStep : ConjugatedMatrixEntryBound) {κ : Type} [Fintype κ] [DecidableEq κ] {R : ℕ} (B : ScaleAtLeast65536 R) (c : Fintype.card κ ≤ R) (Q : Matrix κ κ ℝ)
     (Y P P' : Matrix κ κ ℤ) (χ : κ → ℝ) (ν : ℝ) (e : P * P' = 1) (w : LaurentPoly (1 / R) ((intMatrixToReal2 P)ᵀ * Q * intMatrixToReal2 P) χ)
     (d : Q.det ≠ 0) (s : (intMatrixToReal2 Y)ᵀ * Q = Q * intMatrixToReal2 Y) (h0 : 0 < ν) (t : (intMatrixToReal2 Y * intMatrixToReal2 Y).trace ≤ ν) (i j : κ) :
     |((P' * Y * P) i j : ℝ)| ≤ A 1 R * ν :=
@@ -71,7 +71,7 @@ theorem base_point_reduced {D : Datum2} {b₁ b : ℕ} (z : QuadraticFormGrowthB
 
 theorem gl_det_ne_zero {n : ℕ} (P : IntGL n) : ((P.1.map (Int.cast : ℤ → ℝ))).det ≠ 0 := det_ne_zero_of_right_inverse (cast_integral_matrix_inv_products (R := ℝ) P).1
 
-theorem reductions_differ_bounded (haStep : ua_mem_univ) {D : Datum2} {R b : ℕ} (s : isBoundedDatum D R) (l : A 1 (2 * R) * (2 * D.n + 1) ≤ b) :
+theorem reductions_differ_bounded (haStep : ConjugatedMatrixEntryBound) {D : Datum2} {R b : ℕ} (s : isBoundedDatum D R) (l : A 1 (2 * R) * (2 * D.n + 1) ≤ b) :
     ∀ P P' y, D.IntegralChangeOfBasis P (1 / R) y → D.IntegralChangeOfBasis P' (1 / R) y → CellAssignment b (P⁻¹ * P') := fun P P' y ⟨hy, χ, w⟩ ⟨_, χ', w'⟩ => by
   have hTwoRCondition : ScaleAtLeast65536 (2 * R) := by have := s.1; unfold ScaleAtLeast65536 at this ⊢; omega
   have c2 : Fintype.card (Fin D.n ⊕ Fin D.n) ≤ 2 * R := by
@@ -159,7 +159,7 @@ theorem abs_adjugate_le {X : Matrix ι ι ℤ} {x : ℕ} (h : ∀ i j, |X i j| �
   · exact h k l
 end
 
-theorem structure_constants_bounded (haStep : ua_mem_univ) {D : Datum2} {R : ℕ} (s : isBoundedDatum D R) : ∃ N : ℕ, N ≤ A 17 R ∧
+theorem structure_constants_bounded (haStep : ConjugatedMatrixEntryBound) {D : Datum2} {R : ℕ} (s : isBoundedDatum D R) : ∃ N : ℕ, N ≤ A 17 R ∧
     ∀ (P : IntGL D.n) y, D.IntegralChangeOfBasis P (1 / R) y → ∀ i j, |(P⁻¹.1 * mulSpec D.L ℤ * (P.1 ⊗ₖ P.1)) i j| ≤ N := by
   have B := s.1
   have nR : D.n ≤ R := s.2.1.1
@@ -307,7 +307,7 @@ theorem counting_bound_le {n R N M b b₁ : ℕ} (B : ScaleAtLeast65536 R) (nR :
     _ ≤ A 22 R * b₁ := Nat.mul_le_mul_right _ hSqBound12
     _ ≤ b := l
 
-theorem exists_congruence_classifier (haStep : ua_mem_univ) {D : Datum2} {R b b₁ : ℕ} (s : isBoundedDatum D R) (traceOrthogonalCenter : FiniteSameValueFiber D b₁) (l : A 22 R * b₁ ≤ b) (exists_injective_family_of_distinct_fibers : 0 < b) :
+theorem exists_congruence_classifier (haStep : ConjugatedMatrixEntryBound) {D : Datum2} {R b b₁ : ℕ} (s : isBoundedDatum D R) (traceOrthogonalCenter : FiniteSameValueFiber D b₁) (l : A 22 R * b₁ ≤ b) (exists_injective_family_of_distinct_fibers : 0 < b) :
     ∀ M, 0 < M → M ≤ R → ∃ f : IntGL D.n → Fin b,
       ∀ P P' y y', D.IntegralChangeOfBasis P (1 / R) y → D.IntegralChangeOfBasis P' (1 / R) y' → f P = f P' → P' * P⁻¹ ∈ D.level2 M := by
   intro M m0 hMLe17
@@ -363,7 +363,7 @@ theorem exists_congruence_classifier (haStep : ua_mem_univ) {D : Datum2} {R b b�
   exact Finset.dvd_sum fun k _ => Dvd.dvd.mul_right
     ((ZMod.intCast_eq_intCast_iff_dvd_sub _ _ M).1 (congrFun (congrFun e3 p) k)) _
 
-theorem ArithmeticClosedSetReduction {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (hGrowth13 : HasAckermannReduction) (haStep : ua_mem_univ) (zeroFreeRegion : UniformDedekindZetaZeroFreeRegion F) (sizeBound10 : valuationBounds3 F) : ArithmeticActionClosedSetCriterion (hxPolar F) := by
+theorem ArithmeticClosedSetReduction {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (hGrowth13 : HasAckermannReduction) (haStep : ConjugatedMatrixEntryBound) (zeroFreeRegion : UniformDedekindZetaZeroFreeRegion F) (sizeBound10 : QuadraticFormGrowthAtPeriodPoints F) : ArithmeticActionClosedSetCriterion (hxPolar F) := by
   intro D R b s l
   have sz : QuadraticFormGrowthBounds D (F R) := sizeBound10 D R (F R) s le_rfl
   have traceOrthogonalCenter : FiniteSameValueFiber D (F R) := zeroFreeRegion D R (F R) s le_rfl

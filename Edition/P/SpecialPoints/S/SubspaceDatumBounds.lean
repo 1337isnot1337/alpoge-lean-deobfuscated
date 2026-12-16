@@ -15,7 +15,7 @@ open PureShimura2.Top.U hiding Condition
 open PureShimura2.W (reindexRat isIrreducibleDatum)
 variable {F G : Sc} {R n m : ℕ} {D H : Datum2}
 
-theorem bounded_subspace_datum (h : DominatesIterates F G) (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (minLie : PureShimura2.F.MinimalLieDomainProperties) (sp : LinearGroup.BoundedSymplecticDiagonalization) (li : GaloisAnnihilatorHeightBound F) (hSignSq : tripleNormLimit F) (progression2 : BoundedSubspaceCount F) (sub : BoundedSubdatumBasis F) :
+theorem bounded_subspace_datum (h : DominatesIterates F G) (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (minLie : PureShimura2.F.MinimalLieDomainProperties) (sp : LinearGroup.BoundedSymplecticDiagonalization) (li : BoundedLinearSystemSolutions F) (hSignSq : tripleNormLimit F) (progression2 : BoundedSubspaceCount F) (sub : BoundedSubdatumBasis F) :
     ExistsBoundedSubdomainData G := fun D c 𝔱 U R b r => by
   have g := h.1
   have s := (bounded_datum_iff_lattice_and_point.1 b.1).1.mono (self_le_ground g R)

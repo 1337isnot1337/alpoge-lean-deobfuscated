@@ -185,11 +185,11 @@ private theorem log_abs_eq_neg_order_mul_log_norm [NumberField K] (w : FinitePla
 private theorem log_product_formula [NumberField K] {x : K} (hx : x ≠ 0) :
     ∑ v : InfinitePlace K, v.mult * Real.log (v x) + ∑ᶠ w : FinitePlace K, Real.log (w x) = 0 := by
   have h := prod_abs_eq_one hx
-  have hLogBound28 := congrArg Real.log h
+  have hLogEq := congrArg Real.log h
   rw [Real.log_mul (left_ne_zero_of_mul_eq_one h) (right_ne_zero_of_mul_eq_one h), Real.log_one,
     Real.log_prod fun v _ => pow_ne_zero _ (InfinitePlace.pos_iff.2 hx).ne',
-    Real.log_finprod fun w => FinitePlace.pos_iff.2 hx] at hLogBound28
-  simpa [Real.log_pow] using hLogBound28
+    Real.log_finprod fun w => FinitePlace.pos_iff.2 hx] at hLogEq
+  simpa [Real.log_pow] using hLogEq
 
 private theorem finite_abs_eq_one_of_valuation_eq_one [NumberField K] (w : FinitePlace K) {y : K} (hy : y ≠ 0)
     (h : w.maximalIdeal.valuation K y = 1) : w y = 1 := by
@@ -204,8 +204,8 @@ private theorem log_frame_factor_eq_pair_score [NumberField K] (f : MvPolynomial
     Real.log (w (t j * (extendedTangentVectors f s a t (some j) (localCoordinateSelection Q a t w.maximalIdeal (some j)) /
         extendedPoint s a t (localCoordinateSelection Q a t w.maximalIdeal (some j))))) =
       (localPairScore (w.maximalIdeal.valuation K) (t j) (a * t j) : ℝ) * logNorm2 w.maximalIdeal := by
-  obtain ⟨hTNe, hValOne35, hATNeOne⟩ := ht j
-  have hTSubNe : t j - 1 ≠ 0 := sub_ne_zero.2 hValOne35
+  obtain ⟨hTNe, hTNeOne, hATNeOne⟩ := ht j
+  have hTSubNe : t j - 1 ≠ 0 := sub_ne_zero.2 hTNeOne
   have hSubOneNe : a * t j - 1 ≠ 0 := sub_ne_zero.2 hATNeOne
   have hATNe : a * t j ≠ 0 := mul_ne_zero ha hTNe
   simp only [localCoordinateSelection]

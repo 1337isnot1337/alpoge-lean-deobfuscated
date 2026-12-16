@@ -133,9 +133,9 @@ theorem weightedPerturbation_of_inputs (o : DirectionsIncluded) (e : ArithmeticT
   have hLevelAux3 := q.isSmooth_iff_imported o e
   have hArithmeticData := q.recursionInput o e
   have hArithmeticAux := q.recursionAux o e
-  have hLevelBound4 := q.recursiveConclusion o e hIrred8 hLevel hLevelAux3 hArithmeticData hArithmeticAux
+  have hEffectiveData := q.recursiveConclusion o e hIrred8 hLevel hLevelAux3 hArithmeticData hArithmeticAux
   have hConductorData := q.jacobianInput o e hConductorInput
-  have hHeightInput2 := q.extensionInput o e
+  have hGoodTransfer := q.extensionInput o e
   have hHeightAux8 := q.descentInput o e
   have hHeightData := q.recursionSupplement o e
   have hPhaseInput := q.searchInput f
@@ -151,18 +151,18 @@ theorem weightedPerturbation_of_inputs (o : DirectionsIncluded) (e : ArithmeticT
   have hSearchAux := q.initialSearchResult f hPhaseInput hPhaseData hPhaseAux
   have hPhaseResult := q.recursiveSearchResult f hPhaseInput hPhaseData hRationalPhase hPhaseEstimate
   have hInitialComplete := q.initialComplete o e
-  have hRecursiveComplete := q.recursiveComplete o e hLevelBound4 hHeightData
+  have hRecursiveComplete := q.recursiveComplete o e hEffectiveData hHeightData
   have hInitialResult := hSearch _ hSearchAux hInitialComplete
   have hRecursiveResult := hSearch _ hPhaseResult hRecursiveComplete
   have hGridInput := q.gridInput o e
   have hGridAux := q.gridAux o e hGridInput
   have hQProp := q.exists_bounded_coeffs_det_ne_zero o e
   have hJacobianEncoding := q.integralJacobianEncoding o e hConductorData hGridAux hQProp
-  have hPolynomialHeight := q.polynomialHeightBound2 o e
+  have hFieldModelFromSymmetry := q.polynomialHeightBound2 o e
   have hComparisonInput := q.comparisonInput2 o e hProjective
   have hComparisonBound := q.comparisonBound o e hEffective hComparisonInput
   have hInitialDescent := q.initialDescent o e hInitialResult
-  have hRecursiveDescent := q.recursiveDescent o e hLevelBound4 hRecursiveResult
+  have hRecursiveDescent := q.recursiveDescent o e hEffectiveData hRecursiveResult
   have hCombinedDescent := q.combineDescent o e hHeightAux8 hRecursiveDescent
   have hDescentAux2 := q.descentAux o e
   have hDescentConclusion := q.descentConclusion o e hInitialDescent hCombinedDescent hDescentAux2
@@ -170,7 +170,7 @@ theorem weightedPerturbation_of_inputs (o : DirectionsIncluded) (e : ArithmeticT
   have hBoundOfFormSize := q.boundOfFormSize o e hFormBoundInput
   have hHeightInput3 := q.effectiveHeightInput o e
   effective_height_results e.addClosure (q.valuationInput o e) hHeightInput3 up la hNonarch3 (hBoundOfFormSize _ (fun _ _ => monotone_const) (decomposition2 o e hComparisonBound
-    (uniform_bound_of_effective_data o e hHeightInput2 hLevelBound4 hJacobianEncoding hPolynomialHeight ch (hSearch _ (uniform_lowDegreePoint f hRationalPhase hPhaseBound hOrderInput)
-      (all o e hLevelBound4 hHeightInput2 fg fib frameIntegral))) hDescentConclusion))
+    (uniform_bound_of_effective_data o e hGoodTransfer hEffectiveData hJacobianEncoding hFieldModelFromSymmetry ch (hSearch _ (uniform_lowDegreePoint f hRationalPhase hPhaseBound hOrderInput)
+      (all o e hEffectiveData hGoodTransfer fg fib frameIntegral))) hDescentConclusion))
 
 end ProjectiveVarieties2.K.PairedSubspaceBounds

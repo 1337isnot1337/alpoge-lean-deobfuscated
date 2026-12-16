@@ -78,10 +78,10 @@ theorem local_weil_bound_reduction : LocalWeilBoundReduction := by
     obtain ⟨e, he⟩ := hBound a h hh
     exact bound_of_regular_pow_mul hL hB ht (fun y hy => (hreg a y hy).1) he N M
   choose NT hTBound using fun a (j : Fin (numGens (xa a))) => hExistsN a (generators11 (xa a) j) fun y _ hy => hLiftRel _ j y hy
-  choose quotExp hQuotBound2 using fun a => hExistsN a (f / fx (xa a)) fun y hy hyx => (hquot _ y hy hyx).2.1
-  choose invExp hInvBound9 using fun a => hExistsN a (fx (xa a) / f) fun y hy hyx => (hLocal _ y hy hyx).2.1
+  choose quotBound hQuotBound2 using fun a => hExistsN a (f / fx (xa a)) fun y hy hyx => (hquot _ y hy hyx).2.1
+  choose invBound hInvBound9 using fun a => hExistsN a (fx (xa a) / f) fun y hy hyx => (hLocal _ y hy hyx).2.1
   choose crossPairing hGenBound6 using fun a => hGen21 (xa a) (∏ j, NT a j)
-  refine ⟨∏ a, crossPairing a * quotExp a * invExp a, fun F _ _ _ P w hU hPD hPAux => ?_⟩
+  refine ⟨∏ a, crossPairing a * quotBound a * invBound a, fun F _ _ _ P w hU hPD hPAux => ?_⟩
   obtain ⟨a, ha⟩ := hM F P w hU hPAux
   have hga : IsUnitAt2 P.pt (g a) := by
     refine P.value_ne_zero_iff_isUnitAt.1 fun h0 => ?_
@@ -96,8 +96,8 @@ theorem local_weil_bound_reduction : LocalWeilBoundReduction := by
   have hAuxBound := hInvBound9 a F P w hU (hLocal _ _ hU hPx).2.1 hPAux ha
   rw [eval_div_of_is_unit_at P hfP hPointProperty] at hQa
   rw [eval_div_of_is_unit_at P hPointProperty hfP] at hAuxBound
-  have hOneLeBound : 1 ≤ w.bound (crossPairing a * quotExp a * invExp a) := ((hL F).2.1 w _ 1).1
+  have hOneLeBound : 1 ≤ w.bound (crossPairing a * quotBound a * invBound a) := ((hL F).2.1 w _ 1).1
   exact (abs_log_norm_transfer hL w (P.value_ne_zero_iff_isUnitAt.2 hfP) (P.value_ne_zero_iff_isUnitAt.2 hPointProperty) hPxBound hQa hAuxBound).trans
-    (Real.log_le_log (one_pos.trans_le hOneLeBound) (bound_le_bound_prod hL w (fun a => crossPairing a * quotExp a * invExp a) a))
+    (Real.log_le_log (one_pos.trans_le hOneLeBound) (bound_le_bound_prod hL w (fun a => crossPairing a * quotBound a * invBound a) a))
 
 end ArithmeticCore.Complete2

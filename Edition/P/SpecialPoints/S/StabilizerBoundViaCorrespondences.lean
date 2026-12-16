@@ -16,8 +16,8 @@ structure BoundedHomAndStabilizerData {D D' : Datum2} (𝒰 : Set (RationalSubsp
     D'.Sub (U₀.map (castMap2 γ).mulVecLin) → LinearGroup.SpannedByBounded (U₀.map (castMap2 γ).mulVecLin) (R * R ^ 2) → U₀.map (castMap2 γ).mulVecLin ∈ 𝒰
   hDist7 : hzPrimeBound D' R ∧ boundedIntegralVector D' R
   ht : existsBounded R (homomorphismWitness S D D' α) ∧ existsBounded R (combinedStabilizerWitness S D')
-def correspondenceStabilizerBound : Prop := ∀ (D : Datum2) R R' (ι : Type) [Fintype ι] (E : ι → Datum2) (α : ∀ j, GeometricPointStabilizers.SymplecticGrowth D (E j)) (β : ∀ j, GeometricPointStabilizers.SymplecticGrowth (E j) D) (𝒰 : ∀ j, Set (RationalSubspace (E j).n)),
-  ScaleAtLeast65536 R → R ≤ R' → D.n ≤ R → Fintype.card ι ≤ R → (∀ j, BoundedHomAndStabilizerData S (𝒰 j) R (α j) ∧ ReducedFourVertexData R (β j) ∧ ∀ W ∈ 𝒰 j, existsBounded R' (TrdegTowerFormula S (E j) W) ∧ ∀ j', ∀ W' ∈ 𝒰 j',
+def PeriodWitnessBoundFromFactorizations : Prop := ∀ (D : Datum2) R R' (ι : Type) [Fintype ι] (E : ι → Datum2) (α : ∀ j, GeometricPointStabilizers.SymplecticGrowth D (E j)) (β : ∀ j, GeometricPointStabilizers.SymplecticGrowth (E j) D) (𝒰 : ∀ j, Set (RationalSubspace (E j).n)),
+  ScaleAtLeast65536 R → R ≤ R' → D.n ≤ R → Fintype.card ι ≤ R → (∀ j, BoundedHomAndStabilizerData S (𝒰 j) R (α j) ∧ ReducedFourVertexData R (β j) ∧ ∀ W ∈ 𝒰 j, existsBounded R' (KillingProjectionExponent S (E j) W) ∧ ∀ j', ∀ W' ∈ 𝒰 j',
     existsBounded R' (pairedSubspaceWitness S (E j) (E j') W W')) → (∀ U y, PureShimura2.E.IsMinimalFlat D U y → Minimal (fun V => D.IsMinimalLie V y ∧ V ≠ ⊥) U → ∀ a ∈ U,
       ∑ j, β j *ᵥ α j *ᵥ a = a) → existsBounded (A 99 R') (periodWitness2 S D)
 end PureShimuraBounds2.EffectiveStabilizerBounds

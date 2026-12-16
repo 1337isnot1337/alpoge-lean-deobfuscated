@@ -15,7 +15,7 @@ open PureShimura2.LinearGroup hiding k
 open Matrix PureShimura2.L PureShimura2.LinearGroup.SubmoduleModel PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.MatrixGroup.AuxiliaryBounds.termModel PureShimura2.AsympMonotone.T
 open PureShimura2.normProduct (IsBoundedIsogeny translateWitt coprimeLevelSet Place2 inSomeLocalChart LocalAlgebraicChart)
 variable {T : AuxiliaryBounds} {D D' : Datum2} {o : TorsionExponents T D} {α : weights5 D'.n D.n ℚ} {C : D'.ThetaFamilyData} {m : T.termModel} {x : T.X} {g g' : T.G} {γ γ' : IntGL D'.n}
-theorem uniform_full_reduction_of_ground {ℱ : ℕ → ℕ} (hGround8 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (sp : PureShimuraBounds2.M.ReductionDenominatorBound ℱ) : PureShimuraBounds2.M.FullModelReductionAbove (PureShimuraBounds2.hxPolar ℱ) := fun T m R h =>
+theorem uniform_full_reduction_of_ground {ℱ : ℕ → ℕ} (hGround8 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (sp : PureShimuraBounds2.M.ReductionDenominatorBound ℱ) : PureShimuraBounds2.M.GoodReductionOutsideModelBound (PureShimuraBounds2.hxPolar ℱ) := fun T m R h =>
   let ⟨π, s, _, _, _, _, k⟩ := sp T m R h
   PureShimuraBounds2.M.large_primes_mono_imp (k _ le_rfl).2 (fun _ _ hp _ a => ⟨hp, _, π, s, (k _ le_rfl).1, a.1⟩) (hGround8.hMax2 2)
 theorem uniform_level3_galois_lift (S : Scheme2) : PureShimuraBounds2.M.Level3GaloisActionLift S := by
@@ -48,7 +48,7 @@ open PureShimura2.LinearGroup hiding k
 open Matrix PureShimura2.L PureShimura2.LinearGroup.SubmoduleModel PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.MatrixGroup.AuxiliaryBounds.termModel PureShimura2.AsympMonotone.T
 open PureShimura2.normProduct (IsBoundedIsogeny translateWitt coprimeLevelSet Place2 inSomeLocalChart LocalAlgebraicChart SubFamily)
 theorem uniform_good_reduction_residues {ℱ : ℕ → ℕ} {S : Scheme2} (hGround8 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (idealUnit : Siegel2.F.GaloisTransitivity) (fr : explicitStabilizerConstants) (ta : KummerInertiaRootGeneration) (st : vanishingCriterion) (monoElt : ModelProjectionProperties) (hVanishing15 : Level3GaloisActionLift) (unitaryLieAlgebra : SpecialPointsUniformResidues)
-    (hDim10 : PureShimuraBounds2.M.ExistsThetaCoordModel ℱ S) (sg : PureShimuraBounds2.M.FullModelReductionAbove ℱ) (selectionMatrix : PureShimuraBounds2.M.ChartStatements ℱ) (hk : PureShimuraBounds2.M.DomainModelTransitionAndLift ℱ S) : PureShimuraBounds2.M.GoodReductionLevelWitness (PureShimuraBounds2.hxPolar ℱ) S := by
+    (hDim10 : PureShimuraBounds2.M.ExistsThetaCoordModel ℱ S) (sg : PureShimuraBounds2.M.GoodReductionOutsideModelBound ℱ) (selectionMatrix : PureShimuraBounds2.M.BoundedSpecialPointAndAdmissibleData ℱ) (hk : PureShimuraBounds2.M.DomainModelTransitionAndLift ℱ S) : PureShimuraBounds2.M.UniformResiduesForCoprimeLevels (PureShimuraBounds2.hxPolar ℱ) S := by
   classical
   intro D C R e₀ s₀
   have := hGround8.selectCoordinateBlock s₀.1
@@ -143,7 +143,7 @@ open Matrix PureShimura2.L PureShimura2.LinearGroup.SubmoduleModel PureShimura2.
 open PureShimura2.normProduct (IsBoundedIsogeny translateWitt coprimeLevelSet Place2 inSomeLocalChart LocalAlgebraicChart SubFamily ShiftChainCondition SubFamilyIsogenyCompatible)
 variable {T : AuxiliaryBounds} {D D' E : Datum2} {o : TorsionExponents T D} {m m' : T.termModel} {x x' : T.X} {g : T.G} {V : ValuationSubring ℂ} {A A' : Subgroup T.G} {d M p : ℕ}
 theorem uniform_good_reduction_hecke_bounds {ℱ : ℕ → ℕ} {S : Scheme2} (hGround8 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (idealUnit : Siegel2.F.GaloisTransitivity) (frameworkInput : F.SpecialPointCountabilityAndDensity) (ignoreExtra : LevelThreeActsFreely) (fr : explicitStabilizerConstants) (ta : KummerInertiaRootGeneration) (bv : ReductionTransferUnderTranslation) (h2 : LevelTransport) (monoElt : ModelProjectionProperties)
-    (b2 : ReductionMatchesSubfamily) (normExponent : boundedWeightRealization) (unitaryLieAlgebra : SpecialPointsUniformResidues) (hDim10 : PureShimuraBounds2.M.ExistsJointDomainModels ℱ S) (d1 : PureShimuraBounds2.M.ExistsThetaCoordModel ℱ S) (sg : PureShimuraBounds2.M.FullModelReductionAbove ℱ) (hCore15 : PureShimuraBounds2.M.GoodReductionLevelWitness ℱ S) (dl : PureShimuraBounds2.M.LevelWitnessToGoodReduction ℱ S) : PureShimuraBounds2.M.GoodReductionAndHeckeBounds (PureShimuraBounds2.hxPolar ℱ) S := by
+    (b2 : ReductionMatchesSubfamily) (normExponent : boundedWeightRealization) (unitaryLieAlgebra : SpecialPointsUniformResidues) (hDim10 : PureShimuraBounds2.M.ExistsJointDomainModels ℱ S) (d1 : PureShimuraBounds2.M.ExistsThetaCoordModel ℱ S) (sg : PureShimuraBounds2.M.GoodReductionOutsideModelBound ℱ) (hCore15 : PureShimuraBounds2.M.UniformResiduesForCoprimeLevels ℱ S) (dl : PureShimuraBounds2.M.LevelWitnessToGoodReduction ℱ S) : PureShimuraBounds2.M.GoodReductionAndHeckeBounds (PureShimuraBounds2.hxPolar ℱ) S := by
   classical
   intro D D' R s₀ s₁
   have := hGround8.selectCoordinateBlock s₀.1

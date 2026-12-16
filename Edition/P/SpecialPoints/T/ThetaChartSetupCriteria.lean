@@ -40,12 +40,12 @@ def ExistsThetaSetupData : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) M, 0
 variable (F : ℕ → ℕ) (S : Scheme2)
 def ForallCanonical (P : ∀ D : Datum2, D.ThetaFamilyData → ℕ → ℕ → Prop) : Prop := ∀ D M R, isBoundedDatum D R → logT M R → P D (S.C D) M R
 def TorsionEmbeddingInputs : Prop := ∀ D R, isBoundedDatum D R → hBetaLe5.BoundedFormData F D R ∧ hBetaLe5.Has2 F D (hBetaLe5.IndependentExpansion D) R
-def DiscreteValueAndLogHeightBounds : Prop := ForallCanonical S fun D C M R => hBetaLe5.Val F D R (C.θ M)
+def CanonicalThetaValueBounds : Prop := ForallCanonical S fun D C M R => hBetaLe5.Val F D R (C.θ M)
 def WronskianPowerRepresentation : Prop := ForallCanonical S fun D C M R => ∀ (c : FunctionalTranscendence.ThetaCoordinateChange D), ∀ k ≤ R, scaleFactor5.ExpansionTermIndex M k (C.θ M) →
   hBetaLe5.HasScaledHomogeneousExpansion D (flagWeightsSatisfy (F R)) (k * (c.N + 1) + 1) (C.θ M) (thetaWronskianPower c (C.θ M) k)
 def BoundedThetaSetupExists : Prop := ForallCanonical S fun _ C M R => ∃ K ζ, flagWeightsSatisfy (F R) ζ ∧ ∃ b ≤ F R, Support2 C K M ![ζ] b
-def TorsionValuesFromExplicitBounds : Prop := MonotoneWithAckermannLowerBound F → ExplicitInequalities2 F S → DiscreteValueAndLogHeightBounds (hxPolar F) S
-def WronskiansFromTorsionValues : Prop := MonotoneWithAckermannLowerBound F → ExplicitInequalities2 F S → hBetaLe5.BoundedWronskianPowerExpansion F → TorsionEmbeddingInputs F → DiscreteValueAndLogHeightBounds F S → WronskianPowerRepresentation (hxPolar (hxPolar F)) S
+def TorsionValuesFromExplicitBounds : Prop := MonotoneWithAckermannLowerBound F → ExplicitInequalities2 F S → CanonicalThetaValueBounds (hxPolar F) S
+def WronskiansFromTorsionValues : Prop := MonotoneWithAckermannLowerBound F → ExplicitInequalities2 F S → hBetaLe5.BoundedWronskianPowerExpansion F → TorsionEmbeddingInputs F → CanonicalThetaValueBounds F S → WronskianPowerRepresentation (hxPolar (hxPolar F)) S
 def GeometryFromTransportAndInverse : Prop := ProjectedTransportBound → ExistsCommutingIdempotentInverse → MonotoneWithAckermannLowerBound F → ValuationMatrixBounds.AnalyticDiscDistortionBound F → ValuationMatrixBounds.PeriodCoordinateTopology F → EffectiveDomainAndChartBounds (hxPolar F)
 def ThetaSetupFromQuantitativeBounds : Prop := CommonAlgebraicParameter → WronskianScaleLowerBound → MonotoneWithAckermannLowerBound F → ExplicitInequalities2 F S → WronskianPowerRepresentation F S → EffectiveDomainAndChartBounds F → AdaptedPolynomialBasis F → ValuationMatrixBounds.FrameDeterminantBounds F S → ValuationMatrixBounds.growthProp F S → ValuationMatrixBounds.existsUnitJacobianMinor F S → ValuationMatrixBounds.unitCombination F S → BoundedThetaSetupExists (hxPolar F) S
 def AdmissibleSetupFromThetaData : Prop := HeightSizeComparisons.uniformFromCore → algebraicAdmissibleGrowth → ChartsFromBoundedThetaData → StrongGrowth F → (∀ D, SourceSlot (S.C D)) → EffectiveDomainAndChartBounds F → BoundedThetaSetupExists F S → AdaptedPolynomialBasis F → ArithmeticFormBounds (hxPolar F)

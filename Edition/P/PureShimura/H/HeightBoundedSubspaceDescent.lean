@@ -84,7 +84,7 @@ theorem exists_polynomial_bound2 {C : ℕ} (exists_model_with_given_periods : Pu
   rw [← ad_cast_int, ← e, ad_eq_ad_linear, ← map_smul, ← map_sub, ← ad_eq_ad_linear, ← ad_eq_ad_linear, ← killing_eq_trace_ad_mul] at this
   rw [e2, Nat.cast_mul, Nat.cast_pow, Nat.cast_natAbs, Int.cast_abs, sq_abs, mul_comm, mul_smul, ← smul_sub, smul_dotProduct,
     this, smul_zero]
-theorem integral_descent_of_height_bounds : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound := fun D e exists_model_with_given_periods s => by
+theorem integral_descent_of_height_bounds : PureShimuraBounds2.Ackermann2.UniformProjectionAndSpanExponentBound := fun D e exists_model_with_given_periods s => by
   obtain ⟨a, _, ha⟩ := span_bound_of_cutout_bound exists_model_with_given_periods s.1
   obtain ⟨b, _, hb⟩ := cutout_bound_of_span_bound exists_model_with_given_periods s.1
   have he := abs_ad_entry_le s

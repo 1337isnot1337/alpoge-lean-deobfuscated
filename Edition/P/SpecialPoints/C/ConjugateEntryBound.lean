@@ -14,7 +14,7 @@ namespace PureShimuraBounds2.ValuationMatrixBounds
 open Matrix
 open Siegel2 (intMatrixToReal2 LaurentPoly)
 
-theorem conjugate_entry_bound_holds : ua_mem_univ := fun κ _ _ R hR hκ Q B P P' Z χ ν e z w d s h0 t => by
+theorem conjugate_entry_bound_holds : ConjugatedMatrixEntryBound := fun κ _ _ R hR hκ Q B P P' Z χ ν e z w d s h0 t => by
   have hROne : 1 ≤ R := by unfold ScaleAtLeast65536 at hR; omega
   have hRPos : (0 : ℝ) < R := by exact_mod_cast hROne
   obtain ⟨C, hC, H⟩ := Siegel2.explicit_integer_entry_trace_bound κ (1 / R) (by positivity) R hR hκ (by rw [one_div, inv_inv])

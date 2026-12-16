@@ -220,11 +220,11 @@ theorem triple_copy_disagreement_gt_kappa {ε κ : ℝ} (hA : CopyEntropyBound �
       · exact le_rfl
     · exact ⟨le_rfl, le_rfl, le_rfl, le_rfl⟩
   · have hc : (#σ.A' : ℝ) ≠ 0 := by exact_mod_cast hANonempty.card_pos.ne'
-    have hFirstMoment : ∀ f : SumProductState K → ℝ, SumProductState.mean2 σ ⟨σ.A', n', σ.lam, σ.mu, σ.F⟩ ⟨∅, σ.n, σ.lam, σ.mu, σ.F⟩ f =
+    have hMeanEmptyRight : ∀ f : SumProductState K → ℝ, SumProductState.mean2 σ ⟨σ.A', n', σ.lam, σ.mu, σ.F⟩ ⟨∅, σ.n, σ.lam, σ.mu, σ.F⟩ f =
         f ⟨σ.A', n', σ.lam, σ.mu, σ.F⟩ := by
       intro f
       simp [SumProductState.mean2, hc]
-    rw [hFirstMoment, hFirstMoment]
+    rw [hMeanEmptyRight, hMeanEmptyRight]
     have e1 := cond_entropy_drop_with_side_info (σ.extendedGroupLaw B C) σ.n hq (fun ω : K × K × K => ω.1) (fun ω => ω.1 + ω.2.1)
     have e2 := cond_entropy_drop_eq_next_residue2 (σ.extendedGroupLaw B C) σ.n hq (fun ω : K × K × K => ω.1)
     have hMarginal := cond_entropy_drop_eq_next_residue2 (σ.extendedGroupLaw B C) σ.n hq (fun ω : K × K × K => ω.2.1)

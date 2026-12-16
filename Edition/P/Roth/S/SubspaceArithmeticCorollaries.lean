@@ -41,11 +41,11 @@ theorem derived_subspace_bound_computable : ComputableRootApproximationBounds :=
     computable_polynomial_bound exists_computable_galois_bound
 
 theorem first_corollary_explicit : UnitEquationHeightBounds (unitEquationBoundConstant (kappa40_2 specializedKappa39)) :=
-  unit_equation_bound_of_subspace explicit_zero_sum_bound unit_equation_height_bounds form_height_le_of_mul_eq_one
+  unit_equation_bound_of_subspace explicit_zero_sum_bound unit_equation_height_radical_reduction form_height_le_of_mul_eq_one
 theorem first_corollary_exists : UnitEquationBoundExistence :=
-  exists_unit_equation_bound explicit_zero_sum_bound unit_equation_height_bounds form_height_le_of_mul_eq_one
+  exists_unit_equation_bound explicit_zero_sum_bound unit_equation_height_radical_reduction form_height_le_of_mul_eq_one
 theorem first_corollary_computable : ComputableUnitEquationHeightBounds :=
-  computable_unit_equation_bound exists_computable_zero_sum_bound unit_equation_height_bounds form_height_le_of_mul_eq_one
+  computable_unit_equation_bound exists_computable_zero_sum_bound unit_equation_height_radical_reduction form_height_le_of_mul_eq_one
 
 theorem dependent_int_bound_explicit : ZeroSumRadicalBounds (integerRadicalBoundConstant (kappa40_2 specializedKappa39)) :=
   abc_bound_of_subspace explicit_zero_sum_bound primitive_integer_height_radical_bounds
@@ -69,9 +69,9 @@ theorem rec_bound_exists : ExponentialZeroBoundExistence := exists_recurrence_bo
 theorem rec_bound_computable : ComputableExponentialZeroBounds := computable_recurrence_bound exists_computable_zero_sum_bound
 
 theorem aux_rec_bound_explicit : WeightedZeroSumHeightBounds (dimensionShiftedConstant (kappa40_2 specializedKappa39)) :=
-  binary_form_bound_of_subspace explicit_zero_sum_bound
-theorem aux_rec_bound_exists : WeightedZeroSumBoundExistence := exists_binary_form_bound explicit_zero_sum_bound
-theorem aux_rec_bound_computable : ComputableWeightedZeroSumBounds := computable_binary_form_bound exists_computable_zero_sum_bound
+  weighted_zero_sum_height_bound_of_subspace explicit_zero_sum_bound
+theorem aux_rec_bound_exists : WeightedZeroSumBoundExistence := exists_weighted_zero_sum_bound explicit_zero_sum_bound
+theorem aux_rec_bound_computable : ComputableWeightedZeroSumBounds := computable_weighted_zero_sum_bound exists_computable_zero_sum_bound
 
 theorem cube_bound_valid : GeneratorDiscriminantBounds cubicDegreeBound := generator_discr_bound_cube
 theorem cube_bound_exists : GeneratorDiscriminantBoundExistence := fun n d => ⟨_, generator_discr_bound_cube n d⟩

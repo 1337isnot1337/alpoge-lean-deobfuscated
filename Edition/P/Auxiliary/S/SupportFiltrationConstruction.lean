@@ -299,18 +299,18 @@ theorem eval_generatedFamily_eq_diagonal (e : ℕ) {p : K × K} (hp : p ≠ 0) :
 theorem eval_generatedFamily_off_support (e : ℕ) {p : K × K} (hp : D.IsAdapted p) : (D.generatedFamily e).eval2 p = (D.sectionSpace e).map (evalRow p e) :=
   D.eval_generatedFamily_off_aux e hp
 
-private theorem comap_linear_pow_shiftSpan {g : Matrix (Fin 2) (Fin 2) K} (hoff : D.IsAdapted (kernelVector g)) {e e' : ℕ} (he : e ≤ e')
+private theorem comap_linear_pow_shiftSpan {g : Matrix (Fin 2) (Fin 2) K} (hoff : D.IsAdapted (firstRowKernelVector g)) {e e' : ℕ} (he : e ≤ e')
     (q : ℕ) : (D.shiftSpan e (e' + q)).comap2 (multMatrix (linearForm g 0 ^ q) e' (e' + q)) = D.shiftSpan e e' := by
   induction q with
   | zero => exact (congrArg (SubmoduleModel.Sub.comap2 · _) (PolynomialTruncation.mulMatrix_one e')).trans (SubmoduleModel.Sub.comap_one _)
   | succ q ih =>
     have step := D.comap_point_linear_shiftSpan hoff (he.trans (Nat.le_add_right e' q))
-    rw [kernelVector, neg_neg, shiftMatrix_eq_multMatrix] at step
+    rw [firstRowKernelVector, neg_neg, shiftMatrix_eq_multMatrix] at step
     rw [pow_succ', ← PolynomialTruncation.mulMatrix_mul_mulMatrix _ (e' := e' + q) (by have := PolynomialAction2.natDegree_linear_form_pow_le g 0 q; omega),
       ← SubmoduleModel.Sub.comap_comap2, ← ih]
     exact congrArg _ step
 
-theorem map_shiftSpan_eq_jets {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (hoff : D.IsAdapted (kernelVector g)) (e q j : ℕ) (hj : q ≤ j) :
+theorem map_shiftSpan_eq_jets {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (hoff : D.IsAdapted (firstRowKernelVector g)) (e q j : ℕ) (hj : q ≤ j) :
     (D.shiftSpan e (e + j)).map (truncInvSymPow g q _) = (D.generatedFamily e).jets g q := by
   refine PolynomialTruncation.eq_of_le_of_dim_le2 ?_ (le_of_eq ?_)
   · refine (SubmoduleModel.Sub.map_mono2 _ (D.shiftSpan_le_saturatedFamily (Nat.le_add_right e j))).trans ?_

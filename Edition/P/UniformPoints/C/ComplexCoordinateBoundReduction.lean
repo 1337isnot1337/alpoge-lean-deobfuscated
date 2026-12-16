@@ -66,16 +66,16 @@ theorem hUpperEstimate2 (uniform_height_bound_rules : HeightDominationRules) [Ch
   · exact ((uniform_height_bound_rules k K _ _ z ![a] (1 * B) (B + 1)).2.1 (((uniform_height_bound_rules k K _ _ z (z ∘ Fin.succ) 1 B).2.1 ((uniform_height_bound_rules k K _ _ z _ 0 0).1
       ((range_comp_subset_range _ z).trans (subset_insert _ _)))).2.2 _ _ (h a m))).1 (by omega)
 end
-theorem height_domination_assembly (uniform_height_bound_rules : UniformPoints2.W.HeightDominationRules) (uniform_flag_bound_of_step : UniformPoints2.W.UniformApproximationBound) (relation_degree_bound : UniformPoints2.W.RelationDegreeFromSectionGrowth) (chart_bound_of_height_inputs : UniformPoints2.W.BoundedAdmissibleExtension) (core : UniformPoints2.W.uniformLevelBound) : UniformPoints2.W.complexLevelBound := by
-  obtain ⟨a, haBound, ha⟩ := uniform_flag_bound_of_step
+theorem height_domination_assembly (uniform_height_bound_rules : UniformPoints2.W.HeightDominationRules) (uniformApproximationBound : UniformPoints2.W.UniformApproximationBound) (relation_degree_bound : UniformPoints2.W.RelationDegreeFromSectionGrowth) (boundedAdmissibleExtension : UniformPoints2.W.BoundedAdmissibleExtension) (core : UniformPoints2.W.uniformLevelBound) : UniformPoints2.W.complexLevelBound := by
+  obtain ⟨a, haBound, ha⟩ := uniformApproximationBound
   obtain ⟨R, hRAuxiliary, hR⟩ := relation_degree_bound
-  obtain ⟨W, hOffset, hW⟩ := chart_bound_of_height_inputs
+  obtain ⟨W, hOffset, hW⟩ := boundedAdmissibleExtension
   obtain ⟨B, hTowerBound, hB⟩ := core
   refine ⟨_, fun _ => le_rfl, ?_⟩
   rintro s K _ _ - n hnLe5 z D l u n0 coordForm top ⟨P, P0, Ps, hEvalZero88⟩ v hExists
   obtain ⟨c₁, s₁, s₂, s₃, s₄, e1, e2, hPairBound, hSumEq63, hStep, fin⟩ := composed_coordinate_bound_le_ack haBound hRAuxiliary hOffset hTowerBound s
-  obtain ⟨Ξ, hXiProp, hXiSpec, hMulVecEq⟩ := ha s n ℂ K _ _ _ (hDA2 hnLe5 coordForm.tb top P0 Ps hEvalZero88)
-  obtain ⟨ι, _, ξ, hXiCard, hXiLe, hEnlargement2, hHeightBound38, d1⟩ := hUpperEstimate2 uniform_height_bound_rules z Ξ hXiSpec
+  obtain ⟨Ξ, hXiProp, hXiSpec, hLocalApprox⟩ := ha s n ℂ K _ _ _ (hDA2 hnLe5 coordForm.tb top P0 Ps hEvalZero88)
+  obtain ⟨ι, _, ξ, hXiCard, hXiLe, hEnlargement2, hXiSubsetRange, d1⟩ := hUpperEstimate2 uniform_height_bound_rules z Ξ hXiSpec
   have c0 : 0 < c₁ := e1 ▸ Nat.mul_pos (by omega) (Nat.succ_pos _)
   have cn : card (Fin n) ≤ s := (Fintype.card_fin n).trans_le hnLe5
   replace d1 : Db ℂ z c₁ ξ := ((uniform_height_bound_rules ℂ K _ _ z ξ _ c₁).2.1 d1).1 (e1 ▸ Nat.mul_le_mul_right _ (by omega))
@@ -83,9 +83,9 @@ theorem height_domination_assembly (uniform_height_bound_rules : UniformPoints2.
   obtain ⟨u₁, v₁⟩ := localVectors v d1 c0 (Nat.le.intro e2)
   obtain ⟨M, MatrixGroup, x, hxSpec, d2, tm⟩ := hW s₂ ℂ K coordForm.fg _ _ D coordForm ι ξ (hAdjoinTop hEnlargement2) (by omega) hXiLe
     (HypersurfaceHeightEstimates.rel (hR s₁ ℂ K coordForm.fg _ _ D coordForm ι ξ (hAdjoinTop hEnlargement2) (by omega) _ _ v₁) (by omega) subset_rfl le_rfl) fun O o => by
-      obtain ⟨A, β, h, p, q, r⟩ := hMulVecEq O o
+      obtain ⟨A, β, h, p, q, r⟩ := hLocalApprox O o
       rw [Finset.coe_empty] at r
-      exact ⟨A, β, h, p.trans hHeightBound38, q, r⟩
+      exact ⟨A, β, h, p.trans hXiSubsetRange, q, r⟩
   have d3 : Db ℂ z (c₁ * (W s₂ + 1)) x := ((uniform_height_bound_rules ℂ K _ _ z ξ c₁ _).2.1 d1).2.2 _ x (((uniform_height_bound_rules ℂ K _ _ ξ x _ _).2.1 d2).1 (Nat.le_succ _))
   have hCPos : 0 < c₁ * (W s₂ + 1) := Nat.mul_pos c0 (Nat.succ_pos _)
   generalize c₁ * (W s₂ + 1) = c₃ at d3 hCPos hSumEq63

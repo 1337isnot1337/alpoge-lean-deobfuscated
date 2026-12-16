@@ -104,7 +104,7 @@ theorem map_jet_eq_comap_map_trunc (q : ℕ) {e : ℕ} (A : M.Sub (Fin e)) :
   rw [comap_eq_map_inv_of_det_ne_zero (det_symPowMatrix_ne_zero hg e), SubmoduleModel.Sub.map_map2, truncInvSymPow]
 
 omit hg in
-theorem eval_mul_coordChange (e : ℕ) : evalRow (kernelVector g) e * symPowMatrix g e = g.det ^ (e - 1) •
+theorem eval_mul_coordChange (e : ℕ) : evalRow (firstRowKernelVector g) e * symPowMatrix g e = g.det ^ (e - 1) •
     (coord2 K 1 0 * trunc K 1 e) := by
   rw [evalRow_mul_symPowMatrix]
   ext _ j
@@ -112,12 +112,12 @@ theorem eval_mul_coordChange (e : ℕ) : evalRow (kernelVector g) e * symPowMatr
   have h₁ : g 1 0 * -g 0 1 + g 1 1 * g 0 0 = g.det := by
     rw [Matrix.det_fin_two]
     ring
-  simp only [evalRow, kernelVector, h₀, h₁, Matrix.smul_apply, Matrix.mul_apply, coord2, trunc]
+  simp only [evalRow, firstRowKernelVector, h₀, h₁, Matrix.smul_apply, Matrix.mul_apply, coord2, trunc]
   rcases eq_or_ne (j : ℕ) 0 with h | h
   · simp [h]
   · simp [h, h.symm]
 
-theorem map_first_coord_jet_eq_eval : (𝔟.jets g 1).map (coord2 K 1 0) = 𝔟.eval2 (kernelVector g) := by
+theorem map_first_coord_jet_eq_eval : (𝔟.jets g 1).map (coord2 K 1 0) = 𝔟.eval2 (firstRowKernelVector g) := by
   rw [SaturatedFamily.jets, map_iSup2]
   refine iSup_congr fun e => ?_
   rw [SubmoduleModel.Sub.map_map2, ← map_smul_of_isUnit (hg.isUnit.pow (e - 1)), ← eval_mul_coordChange, ← SubmoduleModel.Sub.map_map2,

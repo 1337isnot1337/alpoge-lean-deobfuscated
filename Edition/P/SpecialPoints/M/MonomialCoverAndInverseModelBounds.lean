@@ -59,7 +59,7 @@ theorem bounded_predicate_swap {α β : Type} [FiniteCoords ℂ α] [FiniteCoord
   h () a.swap () a'.swap fun P Q p q => by
     rw [← k a P, ← k a Q, ← k a' P, ← k a' Q]
     exact e _ _ (boundedPoly_rename Sum.swap_leftInverse.injective p) (boundedPoly_rename Sum.swap_leftInverse.injective q)
-theorem inverseTransformation (en : BoundedIntegralProps F) (compatibleVectors : BoundedDenominator F) (h : FrobeniusNorm m R) {m' : T.termModel} (h' : FrobeniusNorm m' R) {γ : T.G} {ξ : T.X} (j : GeneralPosition2 ξ) (s : generators6 m R m' γ) :
+theorem inverseTransformation (en : BoundedIntegralProps F) (compatibleVectors : IntegralEvaluationRangeCoefficientBound F) (h : FrobeniusNorm m R) {m' : T.termModel} (h' : FrobeniusNorm m' R) {γ : T.G} {ξ : T.X} (j : GeneralPosition2 ξ) (s : generators6 m R m' γ) :
     generators6 m' (F (F (F R))) m γ⁻¹ := fun i => by
   have l : R ≤ F R := A_le g 0 R
   have w := K.everyAtom.complex_fiber_witnesses (m'.κ → ℂ) (m.κ → ℂ) (F R) (le_trans h.1 l) (coordinate_count_function.trans_le (h'.2.1.trans l)) (coordinate_count_function.trans_le (h.2.1.trans l)) _
@@ -72,7 +72,7 @@ theorem inverseTransformation (en : BoundedIntegralProps F) (compatibleVectors :
   refine (en T m' _ (frobeniusNorm_mono h' (l.trans (A_le g 0 (F R)))) _).1 (γ • ξ) (fun _ _ e => (T.ρ γ⁻¹).injective (j (by rw [eval_inverse_action, eval_inverse_action]; exact e))) ?_
   rw [eval_inverse_action, inv_smul_smul]
   exact fun _ => w (i, ())
-theorem exists_bounded_algebraic_lift (hBranch8 : PureShimura2.isBoundedMeasurable2.ModelTransitionBounds) (r1 : AlgRelTransitivity F) (fl : IntegralLinearSolvability F) (ne : PrimeAvoidanceFiniteness F) (en : BoundedIntegralProps F) (compatibleVectors : BoundedDenominator F) : M.ModelTransitionBounds (hxPolar F) := fun T m R h => by
+theorem exists_bounded_algebraic_lift (hBranch8 : PureShimura2.isBoundedMeasurable2.ModelTransitionBounds) (r1 : AlgRelTransitivity F) (fl : IntegralLinearSolvability F) (ne : PrimeAvoidanceFiniteness F) (en : BoundedIntegralProps F) (compatibleVectors : IntegralEvaluationRangeCoefficientBound F) : M.ModelTransitionBounds (hxPolar F) := fun T m R h => by
   have x : ∀ j, j ≤ 99 → F^[j] R ≤ hxPolar F R := fun j h => smul_up_eq_self g j h
   refine ⟨fun m' γ h' s => ?_, fun x k p a b V c => model_condition_iff_unit_support.2 ⟨fun i => ?_, ((m.periodPoints2 _).1 ⟨x, rfl⟩).1.imp fun _ => .imp_right fun u i w => ?_⟩,
     fun o => prime_threshold_mono (hCompact2 g fl ne h o) (x 3 (by omega))⟩

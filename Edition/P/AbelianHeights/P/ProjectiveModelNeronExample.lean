@@ -85,9 +85,9 @@ theorem neron_models_exist : neronModelsExist := by
     | zero => exact ⟨_, pointSmoothModel _ _, AbelianVarietyProducts.dim_trivial_abelian, extends_id⟩
     | succ n ih =>
       obtain ⟨A, 𝒩, d, h⟩ := ih
-      obtain ⟨family2, h'⟩ := abelianProd (B := ⟨E.X, E.grp, E.proper, E.integral⟩) (modelB := ⟨M.space.left, M.space.hom, hMSpec,
+      obtain ⟨productModel, h'⟩ := abelianProd (B := ⟨E.X, E.grp, E.proper, E.integral⟩) (modelB := ⟨M.space.left, M.space.hom, hMSpec,
         inferInstance, inferInstance, j, pb⟩) h (projective_model_extends (a := cbrt28Int) hΔ M)
-      exact ⟨_, family2, (AbelianVarietyProducts.dim_abelianProd _ _).trans (congrArg₂ (· + ·) d dim), h'⟩
+      exact ⟨_, productModel, (AbelianVarietyProducts.dim_abelianProd _ _).trans (congrArg₂ (· + ·) d dim), h'⟩
   refine ⟨CubicField28, inferInstance, A, d, fun L _ _ a => ?_⟩
   obtain ⟨ψ, hψ⟩ := GoodReductionBaseChange.exists_functionField_compositum a A
   exact ⟨_, ψ, GoodReductionBaseChange.baseChangeSmoothModel a 𝒩, hψ, h.lift_through_pullback (.of_hasPullback 𝒩.hom (Spec.map (CommRingCat.ofHom

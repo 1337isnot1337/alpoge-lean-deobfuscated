@@ -41,7 +41,7 @@ theorem eval_eq_zero_iff_of_eqv {x x' : κ → ℂ} {P : MvPolynomial κ ℂ} (l
   have k : ∀ x : κ → ℂ, ev x (rename (fun i => (i, ())) P : MvPolynomial (κ × Unit) ℂ) = eval x P := fun x => eval_rename _ _ _
   have := e _ 0 (productCoeff_rename2 (f := fun i => (i, ())) l (fun _ _ => congrArg Prod.fst) h) ⟨Nat.zero_le _, fun _ => AlgebraicHeight.bounded_zero3 l⟩
   rwa [k, k, ev, ev, map_zero, map_zero] at this
-theorem exists_productCoeff_eval_eq (b : ScaleAtLeast65536 R) (c : Fintype.card κ ≤ R) (a : flagWeightsSatisfy R η) {P : MvPolynomial (Option κ) ℤ} (h : SizeAtMost2 R P) :
+theorem exists_boundedComplexPoly_eval_eq (b : ScaleAtLeast65536 R) (c : Fintype.card κ ≤ R) (a : flagWeightsSatisfy R η) {P : MvPolynomial (Option κ) ℤ} (h : SizeAtMost2 R P) :
     ∃ Q, productCoeff (A 2 R) Q ∧ ∀ x, eval x Q = aeval (fun o => o.elim η x) P := by
   refine ⟨bind₁ (fun o => o.elim (C η) X) (map (algebraMap ℤ ℂ) P), polynomial_bound_mono2 (AlgebraicHeight.boundedPoly_bind (R := A (0 + 1) R) (Setup6.standardProductBasis c)
     (Fintype.card_option.trans_le (Setup6.ad b (Setup6.standardProductBasis c) (Setup6.constantLift b (by decide)))) (Setup6.constantLift b (by decide)) (fun o => ?_)
@@ -59,7 +59,7 @@ theorem snd {S : (κ → ℂ) → Prop} (l : 1 ≤ R) (d : coeffBound2 R S) : co
     exact u _ _ (productCoeff_rename2 l Sum.inr_injective a) (productCoeff_rename2 l Sum.inr_injective b)
 
 theorem matrixCentralizer : ConeClosureDefinability := fun κ _ R b c => ⟨fun η 𝓔 a h _ x _ x' e u P p s s0 => by
-  obtain ⟨Q, hQCondition, hQRelation⟩ := exists_productCoeff_eval_eq b c (flagWeightsSatisfy_of_algebraic a) (h P p)
+  obtain ⟨Q, hQCondition, hQRelation⟩ := exists_boundedComplexPoly_eval_eq b c (flagWeightsSatisfy_of_algebraic a) (h P p)
   have l : 1 ≤ A 9 R := Setup6.constantLift b (by decide)
   replace hQCondition : productCoeff (A 9 R) Q := polynomial_bound_mono2 hQCondition (Setup6.ack_iterate_mono_index (by decide))
   refine (hQRelation _).symm.trans ((joinedRays Q x').2 (fun n k => (eval_eq_zero_iff_of_eqv l e ⟨(homogeneousComponent_isHomogeneous n Q).totalDegree_le.trans

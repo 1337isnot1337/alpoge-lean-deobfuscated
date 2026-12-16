@@ -23,9 +23,9 @@ theorem translate_zero_set_propagation2 (exists_intermediate_field_box_bound : U
     have f2 : (span F (U : Set K)).FG := by
       obtain ⟨s, rfl⟩ := hU
       exact ⟨s, (span_span_of_tower k F _).symm⟩
-    obtain ⟨F', ne, g', j, hjPos, T, hTBound, j', hAeval, N, cn, b, l⟩ := exists_intermediate_field_box_bound F K f1 g d e d0 _ f2 (UniformBounds2.BoxDimensionInduction.ratio_generation_mono g1 subset_span)
+    obtain ⟨F', ne, g', j, hjPos, T, hTBound, j', hjPrimePos, N, cn, b, l⟩ := exists_intermediate_field_box_bound F K f1 g d e d0 _ f2 (UniformBounds2.BoxDimensionInduction.ratio_generation_mono g1 subset_span)
     have hjNe : (j : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hjPos.ne'
-    refine ⟨F', ne, g', j, hjPos, T / j, by positivity, ?_, j * j', Nat.mul_pos hjPos hAeval, N, Nat.pos_of_ne_zero fun z => (Nat.mul_pos hTBound hAeval).not_ge (l.trans_eq (by rw [z, mul_zero])), b, ?_⟩
+    refine ⟨F', ne, g', j, hjPos, T / j, by positivity, ?_, j * j', Nat.mul_pos hjPos hjPrimePos, N, Nat.pos_of_ne_zero fun z => (Nat.mul_pos hTBound hjPrimePos).not_ge (l.trans_eq (by rw [z, mul_zero])), b, ?_⟩
     · rintro E q t _ i0 ⟨i, rfl⟩
       have a := cn E q t i (Nat.pos_of_mul_pos_left i0)
       rw [← pow_mul, span_pow_eq_span_submodule_pow, UniformBounds2.growthRate, span_span_of_tower] at a

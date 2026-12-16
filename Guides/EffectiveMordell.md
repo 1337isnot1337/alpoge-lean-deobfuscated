@@ -501,7 +501,7 @@ In [`base_supplement_of_selection`](../Edition/P/Arithmetic/E/ExplicitCurveHeigh
 the local witnesses at the $\sigma_i$ are turned by `single_witt_witness` into a nonvanishing
 product pairing (`embedding_product_nonvanishing_holds`), while `hpBound` — the prime-selection
 vanishing — says the same product is zero: `exact hPairingNe (hpBound hEmbed hEmbedBound)`.
-[`imported_below_indices`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L70-L87)
+[`growth_and_scale_bounds_of_index_bound`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L70-L87)
 then converts index bounds into the exponent bounds above (with $X=15aNd\ge30d$,
 `ImportedBelow X 36 complexityBlockSize` from `block_size_and_card_bounds`); no further geometry enters.
 

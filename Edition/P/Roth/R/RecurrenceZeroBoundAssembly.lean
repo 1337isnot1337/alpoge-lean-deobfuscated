@@ -12,13 +12,13 @@ public import P.Roth.S.SkolemProblemSpecifications
 namespace ArithmeticCore.Roth2.Subspace2
 
 theorem recurrence_bound_of_hypotheses (hSumUnique : ExpPolySumUniquenessSpec)
-    (hPullAux : PolyExpRecurrenceSolutionSpec) (hCharUnique : RecSeqCharAndUniquenessSpec) (hRoot : CharRootIntegralHouseBoundSpec)
-    (hEval18 : ExpPolyInterpolationFromUnique) (hReprReduction : RecSeqExpPolyReprReduction) (hEvalAux22 : IntRootHouseBoundSpec)
+    (hPolyExpSol : PolyExpRecurrenceSolutionSpec) (hCharUnique : RecSeqCharAndUniquenessSpec) (hRoot : CharRootIntegralHouseBoundSpec)
+    (hEval18 : ExpPolyInterpolationFromUnique) (hReprReduction : RecSeqExpPolyReprReduction) (hIntRootBound : IntRootHouseBoundSpec)
     (hHeightLog : FormHeightLeLogHouseSpec) (hNondegen2 : ExpPolyNondegenSubseqSpec) (hResidueCollapse : ExpPolyResidueCollapseReduction)
-    (hInitialStep3 : LastNonzeroZerosPeriodicReduction) (hTrailingZero : RecSeqTrailingZeroShiftSpec) (hPeriodicBound : SkolemPeriodicZeroBoundReduction)
+    (hLastNonzeroPeriodic : LastNonzeroZerosPeriodicReduction) (hTrailingZero : RecSeqTrailingZeroShiftSpec) (hPeriodicBound : SkolemPeriodicZeroBoundReduction)
     (A : ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ) : SkolemPeriodicBoundFromAux A C := fun hA hC =>
-  hPeriodicBound A C hTrailingZero <| hInitialStep3 A C (hReprReduction hPullAux hCharUnique hRoot (hEval18 hSumUnique)) <|
-    hResidueCollapse A C hEvalAux22 hHeightLog hNondegen2 hA hC
+  hPeriodicBound A C hTrailingZero <| hLastNonzeroPeriodic A C (hReprReduction hPolyExpSol hCharUnique hRoot (hEval18 hSumUnique)) <|
+    hResidueCollapse A C hIntRootBound hHeightLog hNondegen2 hA hC
 
 theorem recurrence_bound_with_modular (hSumUnique : ExpPolySumUniquenessSpec)
     (hPullAux : PolyExpRecurrenceSolutionSpec) (hCharUnique : RecSeqCharAndUniquenessSpec) (hRoot : CharRootIntegralHouseBoundSpec)
@@ -51,19 +51,19 @@ theorem recurrence_bound_computable (hSumUnique : ExpPolySumUniquenessSpec)
     recurrence_bound_with_modular hSumUnique hPullAux hCharUnique hRoot hEval18 hReprReduction hEvalAux22 hHeightLog hNondegen2
       hResidueCollapse hInitialStep3 hTrailingZero hPeriodicBound hBoundOfPeriodic _ _ hA hC⟩
 
-theorem recurrence_effective_with_heights (hSumUnique : ExpPolySumUniquenessSpec)
+theorem skolem_decidable_from_aux (hSumUnique : ExpPolySumUniquenessSpec)
     (hPullAux : PolyExpRecurrenceSolutionSpec) (hCharUnique : RecSeqCharAndUniquenessSpec) (hRoot : CharRootIntegralHouseBoundSpec)
     (hEval18 : ExpPolyInterpolationFromUnique) (hReprReduction : RecSeqExpPolyReprReduction) (hEvalAux22 : IntRootHouseBoundSpec)
     (hHeightLog : FormHeightLeLogHouseSpec) (hNondegen2 : ExpPolyNondegenSubseqSpec) (hResidueCollapse : ExpPolyResidueCollapseReduction)
     (hInitialStep3 : LastNonzeroZerosPeriodicReduction) (hTrailingZero : RecSeqTrailingZeroShiftSpec) (hPeriodicBound : SkolemPeriodicZeroBoundReduction)
     (hBoundOfPeriodic : SkolemBoundOfPeriodicZerosSpec) (hComp : SkolemBoundsComputableSpec)
-    (listHeight2 : RecSeqListComputableSpec) (hHeightAux26 : SkolemDecidableOfBoundSpec) : SkolemDecidableFromAux :=
+    (listHeight2 : RecSeqListComputableSpec) (hDecidableOfBound : SkolemDecidableOfBoundSpec) : SkolemDecidableFromAux :=
   fun hA hC => by
     obtain ⟨B, hBc, hB⟩ := recurrence_bound_computable hSumUnique hPullAux hCharUnique hRoot hEval18 hReprReduction
       hEvalAux22 hHeightLog hNondegen2 hResidueCollapse hInitialStep3 hTrailingZero hPeriodicBound hBoundOfPeriodic hComp hA hC
-    exact hHeightAux26 listHeight2 B hBc hB
+    exact hDecidableOfBound listHeight2 B hBc hB
 
-theorem recurrence_effective_with_columns (hSumUnique : ExpPolySumUniquenessSpec)
+theorem skolem_zero_set_from_aux (hSumUnique : ExpPolySumUniquenessSpec)
     (hPullAux : PolyExpRecurrenceSolutionSpec) (hCharUnique : RecSeqCharAndUniquenessSpec) (hRoot : CharRootIntegralHouseBoundSpec)
     (hEval18 : ExpPolyInterpolationFromUnique) (hReprReduction : RecSeqExpPolyReprReduction) (hEvalAux22 : IntRootHouseBoundSpec)
     (hHeightLog : FormHeightLeLogHouseSpec) (hNondegen2 : ExpPolyNondegenSubseqSpec) (hResidueCollapse : ExpPolyResidueCollapseReduction)

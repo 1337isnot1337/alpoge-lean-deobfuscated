@@ -17,8 +17,8 @@ open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 abbrev RelationIndex3 (r : ℕ) : Type := Fin 3 × Option (Fin (r ^ 2))
 abbrev Constraint (r : ℕ) : Type := Fin 2 ⊕ RelationIndex3 r × Fin 3
-def exists_root_of_pow_eq : Fin 3 → ℤ := ![0, 1, -1]
-def joinedRays {R : Type} [CommRing R] (j : Fin 3) (a b : R) : R := b - exists_root_of_pow_eq j * a
+def periodSlopes : Fin 3 → ℤ := ![0, 1, -1]
+def joinedRays {R : Type} [CommRing R] (j : Fin 3) (a b : R) : R := b - periodSlopes j * a
 namespace RelationIndex3
 variable {r : ℕ} (f : RelationIndex3 r)
 def e : ℕ := f.2.elim r (· + 1)
@@ -37,7 +37,7 @@ def AdmissibleTriple {F : Type} [Field F] [NumberField F] {r : ℕ} (f : Relatio
     Prop := (∀ i, t i ≠ 0 ∧ Δ ∣ t i ∧ logHouse (t i) ≤ f.lossWeight i * θ) ∧ t 2 * joinedRays f.1 a b = t 0 ^ f.e * t 1
 
 def RootConstraintExpansion : Prop := ∀ (p : ℕ) [Fact p.Prime] (r s l m k : ℕ) (f : RelationIndex3 r) (P : CoordPolynomial (PrimeFieldClosure p) (constantDepth 2 (m + 1))), 1 ≤ r →
-  4 * (r ^ 2 + 2) * depthScaledWeightBound s l m + 1 ≤ k → P ∈ rootConstraintSpace p (PrimeFieldClosure p) m (fun j => (exists_root_of_pow_eq j : ResidueClosureWittVectors p)) (r ^ 2) l (baseMultiplicity m) s →
+  4 * (r ^ 2 + 2) * depthScaledWeightBound s l m + 1 ≤ k → P ∈ rootConstraintSpace p (PrimeFieldClosure p) m (fun j => (periodSlopes j : ResidueClosureWittVectors p)) (r ^ 2) l (baseMultiplicity m) s →
   InWeightedSpanModuloRelations p (m + 1) k RelationIndex3.constraintPolynomial (lossWeight r) (X (.inr (f, 2)) ^ depthScaledWeightBound s l m)
     (fun _ : Unit => X (.inr (f, 0)) ^ f.auxiliary_structure_of_components s l m) (fun _ => f.auxiliary_structure_of_components s l m * f.lossWeight 0) Finset.univ
     (auxiliaryDegreeAllowance s l m + depthScaledWeightBound s l m * f.lossWeight 2)

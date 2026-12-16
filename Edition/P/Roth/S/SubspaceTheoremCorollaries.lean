@@ -164,14 +164,14 @@ theorem computable_recurrence_bound (h : ComputableZeroSumProximityBound) : Comp
   exact ⟨_, rec_bound_computable2 _ heightGapDenominator (computable_derived_ternary_bound A hA) dimBound_computable,
     recurrence_bound_of_subspace hW⟩
 
-theorem binary_form_bound_of_subspace {A : ℕ → ℕ → ℕ → ℕ} (hS : UniformZeroSumProximityBound A) :
+theorem weighted_zero_sum_height_bound_of_subspace {A : ℕ → ℕ → ℕ → ℕ} (hS : UniformZeroSumProximityBound A) :
     WeightedZeroSumHeightBounds (dimensionShiftedConstant (kappa40_2 A)) :=
   normal_height_bound_of_scaled_bound (explicit_constant_of_subspace hS) affine_height_coordwise_mul_bound height_basic_bounds
 
-theorem exists_binary_form_bound {A : ℕ → ℕ → ℕ → ℕ} (hS : UniformZeroSumProximityBound A) : WeightedZeroSumBoundExistence :=
-  fun n d t hn => ⟨_, binary_form_bound_of_subspace hS n d t hn⟩
+theorem exists_weighted_zero_sum_bound {A : ℕ → ℕ → ℕ → ℕ} (hS : UniformZeroSumProximityBound A) : WeightedZeroSumBoundExistence :=
+  fun n d t hn => ⟨_, weighted_zero_sum_height_bound_of_subspace hS n d t hn⟩
 
-theorem computable_binary_form_bound (h : ComputableZeroSumProximityBound) : ComputableWeightedZeroSumBounds := by
+theorem computable_weighted_zero_sum_bound (h : ComputableZeroSumProximityBound) : ComputableWeightedZeroSumBounds := by
   obtain ⟨A, hA, hW⟩ := h
   exact computable_bound_of_zero_sum_radical ⟨_, computable_derived_ternary_bound A hA, explicit_constant_of_subspace hW⟩
     affine_height_coordwise_mul_bound height_basic_bounds

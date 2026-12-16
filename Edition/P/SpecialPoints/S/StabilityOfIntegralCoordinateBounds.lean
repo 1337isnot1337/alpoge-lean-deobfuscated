@@ -45,7 +45,7 @@ theorem one_of_one_le2 (h : 1 ≤ a) : CellAssignment a (1 : IntGL n) := fun i j
   rw [inv_one, and_self, Units.val_one, one_apply]
   split_ifs <;> simp [h]
 
-theorem reduce2 (g : MonotoneWithAckermannLowerBound F) (hClosedCriterion : ArithmeticActionClosedSetCriterion F) (hShiftLemma : boundedSublattice F) : AdaptedPolynomialBasis (hxPolar F) := fun D R s => by
+theorem reduce2 (g : MonotoneWithAckermannLowerBound F) (hClosedCriterion : ArithmeticActionClosedSetCriterion F) (hShiftLemma : ProjectionEntryBoundsAtPeriodPoints F) : AdaptedPolynomialBasis (hxPolar F) := fun D R s => by
   obtain ⟨e1, e2, -⟩ := forAllPeriodPoints.at hClosedCriterion g s 0 1
   obtain ⟨-, -, hPeriodBound, hPeriodSpec⟩ := forAllPeriodPoints.at hClosedCriterion g s 2 3
   have hBase := (bounded_datum_iterate g s 1).1

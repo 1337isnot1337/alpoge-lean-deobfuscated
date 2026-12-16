@@ -51,7 +51,7 @@ theorem IsLimitRelation.move {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ �
 private theorem IsLimitRelation.one_top_scaled_path_pos {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex}
     (hx : IsAdmissible I x) (y : ℝ≥0) (β : ℝ) :
     0 < r.one2 ⟨PartitionPath.zeroPath, 0⟩ ⟨scaleOrTop x y, β⟩ := by
-  obtain ⟨q, ξ, r', hr', -, hN⟩ := h.chain_of_normal I (fun _ => x) (fun _ => hx.1) hx.comparable_self
+  obtain ⟨q, ξ, r', hr', -, hN⟩ := h.gaussianRealizable_quantileInner_of_comparable I (fun _ => x) (fun _ => hx.1) hx.comparable_self
   have h₁ := hN (fun _ : Unit => (true, 0, 0)) (fun _ : Unit => (true, y, β)) 1
   have h₂ := hr'.tagHomogeneous.col (fun _ : Unit => ⟨((0 : ℝ≥0) : ℝ) • ξ true, 0⟩) (fun _ : Unit => ⟨(y : ℝ) • ξ true, 0⟩) 1 β
   have h₃ := hr'.pair ((y : ℝ) • ξ true) (((0 : ℝ≥0) : ℝ) • ξ true)

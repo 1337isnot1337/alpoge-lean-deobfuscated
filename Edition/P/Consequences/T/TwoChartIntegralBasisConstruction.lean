@@ -83,13 +83,13 @@ theorem exists_pow_mul_isIntegral {t : K} (ht : t ≠ 0) {f : K}
   have hMN : ∀ i ≤ p.natDegree, M i ≤ ∑ j ∈ Finset.range (p.natDegree + 1), M j := fun i hi =>
     Finset.single_le_sum (f := M) (fun _ _ => Nat.zero_le _) (Finset.mem_range.2 (Nat.lt_succ_of_le hi))
   set N := ∑ j ∈ Finset.range (p.natDegree + 1), M j
-  have hIndexWeightEq : (p.map (algebraMap (Algebra.adjoin k ({t⁻¹} : Set K)) K)).natDegree = p.natDegree :=
+  have hMapNatDegree : (p.map (algebraMap (Algebra.adjoin k ({t⁻¹} : Set K)) K)).natDegree = p.natDegree :=
     hp.natDegree_map _
   have hlift : (p.map (algebraMap (Algebra.adjoin k ({t⁻¹} : Set K)) K)).scaleRoots (t ^ N) ∈
       lifts (algebraMap (Algebra.adjoin k ({t} : Set K)) K) := by
     rw [lifts_iff_coeff_lifts]
     intro i
-    rw [coeff_scaleRoots, hIndexWeightEq, coeff_map]
+    rw [coeff_scaleRoots, hMapNatDegree, coeff_map]
     have hmem : algebraMap (Algebra.adjoin k ({t⁻¹} : Set K)) K (p.coeff i) * (t ^ N) ^ (p.natDegree - i) ∈
         Algebra.adjoin k ({t} : Set K) := by
       rcases lt_trichotomy i p.natDegree with hi | rfl | hi
@@ -175,7 +175,7 @@ theorem exists_inverse_chart_expansion {ι : Type} [Fintype ι] {t : K} (ht : Tr
   have := pow_ne_zero (d l).toNat htNeZero13
   field_simp
 
-theorem exists_dual_derivations [CharZero k] {ι : Type} [Fintype ι] [DecidableEq ι] {t : K}
+theorem exists_trace_dual_family [CharZero k] {ι : Type} [Fintype ι] [DecidableEq ι] {t : K}
     (B : Module.Basis ι k⟮t⟯ K) :
     ∃ δ : ι → K, ∀ l l', Algebra.trace k⟮t⟯ K (B l * δ l') = if l = l' then 1 else 0 := by
   have : CharZero k⟮t⟯ := charZero_of_injective_algebraMap (algebraMap k k⟮t⟯).injective
@@ -210,7 +210,7 @@ theorem exists_two_chart_basis_of_normalized [CharZero k] (hK : IsOneVarFunction
   have hB : ∀ l, B l = ω l := fun l => Module.Basis.mk_apply _ _ _
   choose table htable using fun l l' => (h.fin (ω l * ω l')).1
     (mul_mem_finite_lattice (basis_mem_finite_lattice h.toIsIntegralBasisPair l) (basis_mem_finite_lattice h.toIsIntegralBasisPair l'))
-  obtain ⟨δ, hδ⟩ := exists_dual_derivations B
+  obtain ⟨δ, hδ⟩ := exists_trace_dual_family B
   obtain ⟨D, hD⟩ := exists_derivation_apply_eq_one hK ht
   refine ⟨{
       t := t
@@ -245,19 +245,19 @@ end TwoChartIntegralBasisExistence
 
 theorem exists_two_chart_integral_basis : ArithmeticResults.Curves2.TwoChartIntegralBasisExistence := by
   intro k K _ _ _ _ hK t ht
-  have hSep : IsOneVarFunctionField k K := curve_is_function_field k K hK
-  obtain ⟨n, e, he, heInt, hef⟩ := finite_integral_basis_exists k K hSep t ht
-  obtain ⟨n', f, hf, hfInt, hfi⟩ := establish_integral_closure_at_infinity k K hSep t ht
+  have hFuncField : IsOneVarFunctionField k K := curve_is_function_field k K hK
+  obtain ⟨n, e, he, heSpan, hef⟩ := finite_integral_basis_exists k K hFuncField t ht
+  obtain ⟨n', f, hf, hfSpan, hfi⟩ := establish_integral_closure_at_infinity k K hFuncField t ht
   obtain rfl : n' = n := by
-    have h1 := Module.finrank_eq_card_basis (Module.Basis.mk he heInt.ge)
-    have h2 := Module.finrank_eq_card_basis (Module.Basis.mk hf hfInt.ge)
+    have h1 := Module.finrank_eq_card_basis (Module.Basis.mk he heSpan.ge)
+    have h2 := Module.finrank_eq_card_basis (Module.Basis.mk hf hfSpan.ge)
     simp only [Fintype.card_fin] at h1 h2
     omega
-  obtain ⟨ω, d, hω⟩ := transfer_rational_lattice_bases ratFunc_matrix_factorization k K hSep t ht n' e f he heInt hef hf hfInt hfi
-  obtain ⟨ω', d', l₀, hN⟩ := normalize_two_lattice_basis constants_of_mem_all_valuations k K hSep t ht n' ω d hω
+  obtain ⟨ω, d, hω⟩ := transfer_rational_lattice_bases ratFunc_matrix_factorization k K hFuncField t ht n' e f he heSpan hef hf hfSpan hfi
+  obtain ⟨ω', d', l₀, hN⟩ := normalize_two_lattice_basis constants_of_mem_all_valuations k K hFuncField t ht n' ω d hω
   obtain ⟨m, rfl⟩ : ∃ m, n' = m + 1 := ⟨n' - 1, by have := l₀.pos; omega⟩
   have h0 := TwoChartIntegralBasisExistence.normalized_basis_reindex hN (Equiv.swap 0 l₀)
   rw [Equiv.symm_swap, Equiv.swap_apply_right] at h0
-  exact TwoChartIntegralBasisExistence.exists_two_chart_basis_of_normalized hSep ht h0
+  exact TwoChartIntegralBasisExistence.exists_two_chart_basis_of_normalized hFuncField ht h0
 
 end ArithmeticResults.Curves2

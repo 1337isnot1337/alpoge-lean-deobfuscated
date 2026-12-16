@@ -139,10 +139,10 @@ theorem coupled_integer_separation_bound (ε θ : ℝ) (hε : 0 < ε) (hEpsLe15 
         (fun ρ hρ => hn₂ (-1) ρ (Or.inr rfl) hρ) h)
 
 
-theorem estimate_of_separation_bound (additionLawsExistIff : EntropyBasics) (ε : ℝ) (hε : 0 < ε) (hEpsLe15 : ε ≤ 1) (θ : ℝ) (hθ : 0 < θ)
+theorem estimate_of_separation_bound (hEntropyBasics : EntropyBasics) (ε : ℝ) (hε : 0 < ε) (hEpsLe15 : ε ≤ 1) (θ : ℝ) (hθ : 0 < θ)
     (hFourAux4 : θ ≤ 1 / 4) (hW : LogLossBound ε θ) :
     CopySeparationOrVanishing ε ((ε * θ / 24) ^ 2 / 2) (52 / (θ * ((ε * θ / 24) ^ 2 / 2))) := by
-  have decay := @vanishing_and_two_sided_tail_decay additionLawsExistIff ε hε θ hθ hFourAux4 hW
+  have decay := @vanishing_and_two_sided_tail_decay hEntropyBasics ε hε θ hθ hFourAux4 hW
   obtain ⟨hκ, hTwoKappaLe, sc⟩ := coupled_integer_separation_bound ε θ hε hEpsLe15 hθ (by linarith)
   set κ₁ := (ε * θ / 24) ^ 2 / 2 with hκ₁
   intro Ω₁ Ω₂ α β γ μ₁ μ₂ X lam Y mu W h₁ h₂ hm₁ hm₂ hW hn₁ hn₂
@@ -192,7 +192,7 @@ theorem CopySeparationOrVanishing.mono {ε κ₁ K₁ kappaSmall K₁' : ℝ} (h
     have : (0 : ℝ) ≤ Δ := Nat.cast_nonneg Δ
     nlinarith
 
-theorem explicit_separation_estimate : HasBoundedFibers := by
+theorem explicit_separation_estimate : ExplicitCopySeparationOrVanishing := by
   intro s ε hEpsLe15 hs1_2
   have hs0 : (0 : ℝ) ≤ s := Nat.cast_nonneg s
   have hε0 : 0 < ε := by

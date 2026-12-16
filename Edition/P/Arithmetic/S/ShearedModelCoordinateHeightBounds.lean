@@ -73,7 +73,7 @@ theorem coordinate_height_le {a₀ : 𝓞 K} (ha : a₀ ≠ 0) {Λ : ℝ} (hΛ :
   have h3 := height_sum_le Finset.univ ![P 0 - κ * P 1, κ * P 1]
   have h4 := height_mul_le3 (κ : K) (P 1)
   have h5 := height_sum_le (Finset.range κ) fun _ => (1 : K)
-  have hValuation := height_nonneg4 (P 0 - κ * P 1)
+  have hHtNonneg := height_nonneg4 (P 0 - κ * P 1)
   have h7 : (0 : ℝ) ≤ κ := Nat.cast_nonneg κ
   have hHtOne : StatementData.ht (1 : K) = 0 := by simp [StatementData.ht]
   simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, sub_add_cancel, Finset.card_univ,
@@ -115,7 +115,7 @@ theorem coordinate_height_le_pow_two_hundred {X n T H Λ κ h : ℝ} (hX : 30 �
   generalize X ^ 3 = b at *
   have u1 : c ≤ c * (1 + H + T) := le_mul_of_one_le_right (by linarith) (by linarith)
   have hLeScaled : Λ ≤ c * (1 + H + T) := hΛ.trans (mul_le_mul_of_nonneg_left (by linarith) (by linarith))
-  have twoCoordinateWittTriple : (n + 1) * T ≤ c * (1 + H + T) := mul_le_mul (by linarith) (by linarith) hT (by linarith)
+  have hScaledTLe : (n + 1) * T ≤ c * (1 + H + T) := mul_le_mul (by linarith) (by linarith) hT (by linarith)
   have u0 : 0 ≤ n * T := mul_nonneg hnNonneg hT
   generalize c * (1 + H + T) = U at *
   have u4 : (n + 1) * ((n + 1) * (Λ + 2 + n * T)) ≤ b * (b * (3 * U)) :=

@@ -18,7 +18,7 @@ open Module Polynomial
 open scoped NNReal
 
 theorem sum_pow_mul_ne_zero_of_not_pth_power {k : Type} [Field k] {p : ℕ} [hp : Fact p.Prime] [CharP k p] {α : k}
-    (hα : ∀ b : k, b ^ p ≠ α) (b : Fin p → k) {j₀ : Fin p} (hPivotOne : b j₀ ≠ 0) :
+    (hα : ∀ b : k, b ^ p ≠ α) (b : Fin p → k) {j₀ : Fin p} (hbNeZero : b j₀ ≠ 0) :
     ∑ j, b j ^ p * α ^ (j : ℕ) ≠ 0 := by
   intro hsum
   let K : Subfield k := (frobenius k p).fieldRange
@@ -51,7 +51,7 @@ theorem sum_pow_mul_ne_zero_of_not_pth_power {k : Type} [Field k] {p : ℕ} [hp 
   have hQNeZero : Q ≠ 0 := by
     intro h
     rw [h, coeff_zero] at hCoeffEq
-    apply hPivotOne
+    apply hbNeZero
     have h2 := congrArg Subtype.val hCoeffEq
     simp only [ZeroMemClass.coe_zero, pthPower] at h2
     exact pow_eq_zero_iff hp.out.ne_zero |>.1 h2.symm
@@ -114,7 +114,7 @@ theorem valuation_pow_sub_pow_le2 {x y : F} (hx : v x ≤ 1) (hy : v y ≤ 1) (n
           exact mul_le_one' (pow_le_one₀ zero_le hx) (pow_le_one₀ zero_le hy)
     _ = _ := one_mul _
 
-theorem valuation_le_one_of_eisenstein_root {y u : F} (β : ℕ → F) (hp : 0 < p) (hβ : ∀ j < p, v (β j) < 1) (hu : v u ≤ 1)
+theorem valuation_le_one_of_perturbed_pow_eq {y u : F} (β : ℕ → F) (hp : 0 < p) (hβ : ∀ j < p, v (β j) < 1) (hu : v u ≤ 1)
     (hy : y ^ p + ∑ j ∈ Finset.range p, β j * y ^ j = u) : v y ≤ 1 := by
   by_contra h
   push_neg at h
@@ -158,20 +158,20 @@ theorem valuation_sum_pow_sub_sum_pow_lt_one (hp : p.Prime) (hvp : v p < 1) {ι 
       rw [map_mul, map_mul, map_pow, map_pow]
       exact mul_le_one' (mul_le_one' (pow_le_one₀ zero_le hxi) (pow_le_one₀ zero_le hs))
         (valuation_natCast_le_one13 v _)
-    have hValLe7 : v ((p : F) * x i * S * R) < 1 := by
+    have hCrossTermValLtOne : v ((p : F) * x i * S * R) < 1 := by
       rw [map_mul, map_mul, map_mul]
       calc v (p : F) * v (x i) * v S * v R ≤ v (p : F) * 1 * 1 * 1 := by gcongr
         _ < 1 := by simpa using hvp
     have : x i ^ p + S ^ p + (p : F) * x i * S * R - (x i ^ p + ∑ j ∈ s, x j ^ p) =
         (S ^ p - ∑ j ∈ s, x j ^ p) + (p : F) * x i * S * R := by ring
     rw [this]
-    exact lt_of_le_of_lt (Valuation.map_add v _ _) (max_lt hIndStep hValLe7)
+    exact lt_of_le_of_lt (Valuation.map_add v _ _) (max_lt hIndStep hCrossTermValLtOne)
 
 theorem valuation_coeff_le_valuation_sum2 (hp : p.Prime) (hvp : v p < 1) {y : F} {u : E} (β : ℕ → F)
     (hβ : ∀ j < p, v (β j) < 1) (hy : y ^ p + ∑ j ∈ Finset.range p, β j * y ^ j = algebraMap E F u)
     (hu : v (algebraMap E F u) ≤ 1) (hnp : ∀ t : E, 1 ≤ v (algebraMap E F (u - t ^ p))) (a : Fin p → E)
     (j : Fin p) : v (algebraMap E F (a j)) ≤ v (∑ k, algebraMap E F (a k) * y ^ (k : ℕ)) := by
-  have hy1 := valuation_le_one_of_eisenstein_root v β hp.pos hβ hu hy
+  have hy1 := valuation_le_one_of_perturbed_pow_eq v β hp.pos hβ hu hy
   have hValResult := valuation_pow_sub_lt_one_of_root v β hβ hy hy1
   obtain ⟨j₀, -, hPivotOne⟩ := Finset.exists_max_image Finset.univ (fun k => v (algebraMap E F (a k)))
     ⟨j, Finset.mem_univ _⟩
@@ -269,14 +269,14 @@ theorem valuation_galois_sub_le (σ : F ≃ₐ[E] F) {y : F} (hy1 : v y ≤ 1) (
 end BasicProperties
 
 theorem statement_of_prerequisites (hP : PlaceExtendsByRadical) (hF : FrameUpdateStatement) : auxiliaryBoundStep := by
-  intro hPartitionAux hCP E F _ _ _ _ _ _ s v g T i z ζ c σ hfin hKey hframe hnp hζ hPowP hc1 hz hFAux hScale
+  intro hPartitionAux hCP E F _ _ _ _ _ _ s v g T i z ζ c σ hfin hKey hframe hnp hζ hValZetaLtC hc1 hz hFAux hScale
   set p := s.p with hpDef
   have hp : p.Prime := s.prime
   have hValZeta : s.v (ζ - 1) ^ (p - 1) = s.v p := ((hCP s).2.2.2 p ζ hp hζ).1
   have hconst : ∀ c' : AlgebraicNumbers3, v (algebraMap AlgebraicNumbers3 F c') = s.v c' := fun c' => by
     rw [IsScalarTower.algebraMap_apply AlgebraicNumbers3 E F c']
     exact hKey.const c'
-  have hcpos : 0 < s.v c := lt_of_le_of_lt zero_le hPowP
+  have hcpos : 0 < s.v c := lt_of_le_of_lt zero_le hValZetaLtC
   set cF := algebraMap AlgebraicNumbers3 F c with hConst4
   have hcF : cF ≠ 0 := by
     intro h
@@ -323,7 +323,7 @@ theorem statement_of_prerequisites (hP : PlaceExtendsByRadical) (hF : FrameUpdat
         _ = _ := mul_one _
     have hValLt : s.v p < s.v c ^ (p - 1) := by
       rw [← hValZeta]
-      exact pow_lt_pow_left₀ hPowP zero_le (by have := hp.two_le; omega)
+      exact pow_lt_pow_left₀ hValZetaLtC zero_le (by have := hp.two_le; omega)
     have hcj : s.v c ^ j ≤ s.v c := pow_le_of_le_one zero_le hc1 h0
     calc s.v (p.choose j : AlgebraicNumbers3) * s.v c ^ j ≤ s.v p * s.v c := by gcongr
       _ < s.v c ^ (p - 1) * s.v c := mul_lt_mul_of_pos_right hValLt hcpos
@@ -333,7 +333,7 @@ theorem statement_of_prerequisites (hP : PlaceExtendsByRadical) (hF : FrameUpdat
     exact s.lt
   have hu : v (algebraMap E F (T i)) ≤ 1 := hframe.mem i
   have hRelResult := valuation_coeff_le_valuation_sum2 v hp hvp (fun j => algebraMap AlgebraicNumbers3 F (β j)) hβ hrel hu hnp
-  have hy1 : v y ≤ 1 := valuation_le_one_of_eisenstein_root v (fun j => algebraMap AlgebraicNumbers3 F (β j)) hp.pos hβ hu hrel
+  have hy1 : v y ≤ 1 := valuation_le_one_of_perturbed_pow_eq v (fun j => algebraMap AlgebraicNumbers3 F (β j)) hp.pos hβ hu hrel
   have hind : ∀ a : Fin p → E, ∑ k, algebraMap E F (a k) * y ^ (k : ℕ) = 0 → ∀ k, a k = 0 := by
     intro a ha k
     have := hRelResult a k
@@ -363,7 +363,7 @@ theorem statement_of_prerequisites (hP : PlaceExtendsByRadical) (hF : FrameUpdat
     rw [this]
     refine le_trans (Valuation.map_add v _ _) (max_le hy1 ?_)
     rw [hValQuot]
-    exact div_le_one_of_le₀ hPowP.le zero_le
+    exact div_le_one_of_le₀ hValZetaLtC.le zero_le
   refine ⟨hP E F s v p y β (T i) hp.pos hKey hrel hSpanTop7 hsup,
     hF E F v g p T i y β hPartitionAux inferInstance hframe hy1 (fun j hj => (hβ j hj).le) hrel ?_, ?_⟩
   · intro x hx

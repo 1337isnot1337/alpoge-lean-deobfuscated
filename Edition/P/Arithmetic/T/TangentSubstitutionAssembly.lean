@@ -19,7 +19,7 @@ import P.Arithmetic.U.UnitJacobianThickeningVanishing
 
 namespace ArithmeticCore.FixedDegree2
 
-theorem normal_component : TangentSubstitutionAssembly := fun span sub _ inverse =>
+theorem tangent_substitution_assembly : TangentSubstitutionAssembly := fun span sub _ inverse =>
   tangent_substitution_filtration (filtered_witt_translation_reduction span inverse) (polynomial_substitution_bound span sub)
     (perturbed_witt_jet_reduction perturbed_equation_reduction shifted_coeff_filtered_span_bound perturbed_evaluation_reduction
       jacobian_inverse_bound_reduction span sub)

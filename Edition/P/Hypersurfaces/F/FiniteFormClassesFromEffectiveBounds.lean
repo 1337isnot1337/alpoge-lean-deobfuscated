@@ -24,13 +24,13 @@ theorem finite_classes_of_effective_bound : ArithmeticComputability2 → Substit
   have r2 : (1 : ℝ) ≤ 2 * finrank ℚ K := by exact_mod_cast (by omega : 1 ≤ 2 * finrank ℚ K)
   obtain ⟨T₀, t1, t2⟩ := no K ((2 * finrank ℚ K) ^ G (n + d) * logConductorSize S) (one_le_mul_of_one_le_of_one_le (one_le_pow₀ r2) c1)
   choose! g hg using H n d d3 K S
-  obtain ⟨T, hTMem, hTSpec⟩ := hTransformEq.exists_finset_representatives_card_le (fun F => F.IsHomogeneous d ∧ IsSmoothForm2 F)
+  obtain ⟨T, hTCardLe, hTSpec⟩ := hTransformEq.exists_finset_representatives_card_le (fun F => F.IsHomogeneous d ∧ IsSmoothForm2 F)
     (fun F => hTransformEq.coeffAtDigits d (subst (g F).val (map (algebraMap _ K) F))) (Fintype.piFinset fun _ => T₀)
     fun F hF => Fintype.mem_piFinset.2 fun w => t2 _ (hg F hF.1 hF.2 _)
   refine ⟨T, le_trans ?_ (hTransformEq.pow_monomial_count_le_exp n d _ _ _ _ r1 (zero_le_one.trans c1) t1), fun F h1 h2 => ?_⟩
   · rw [Fintype.card_piFinset, Finset.prod_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
-      Fintype.card_fin] at hTMem
-    exact Nat.cast_le.2 hTMem
+      Fintype.card_fin] at hTCardLe
+    exact Nat.cast_le.2 hTCardLe
   obtain ⟨F₀, m, ⟨h3, h4⟩, e⟩ := hTSpec F ⟨h1, h2⟩
   have e1 := hTransformEq.eq_of_coeffFun_eq ((hCompPair n K _).2.2.1 _ d (h3.map _)) ((hCompPair n K _).2.2.1 _ d (h1.map _)) e
   have e2 : subst (g F₀ * (g F)⁻¹).val (map (algebraMap _ K) F₀) = map (algebraMap _ K) F := by

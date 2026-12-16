@@ -125,7 +125,7 @@ theorem exists_bounded_approximable_family (uniform_height_bound_rules : Uniform
   obtain ⟨c, hLeadCoeff⟩ : ∃ c, P.leadingCoeff = c := ⟨_, rfl⟩
   have c0 : c ≠ 0 := hLeadCoeff ▸ leadingCoeff_ne_zero.2 P0
   have hCVal : DegreeBound2 k y d c := hLeadCoeff ▸ hCoeffVal _
-  obtain ⟨f, A, N, hCoordForm, hDenom, fd, ne, hOffset, hCoordWeight, hb⟩ := imported_height_bound_criterion2 k F d (P * C c⁻¹) (hLeadCoeff ▸ monic_mul_leadingCoeff_inv P0) ((natDegree_mul_C_le _ _).trans hDegreeLe)
+  obtain ⟨f, A, N, hCoordForm, hfNatDegreePos, fd, ne, hACardLe, hDivProdPow, hb⟩ := imported_height_bound_criterion2 k F d (P * C c⁻¹) (hLeadCoeff ▸ monic_mul_leadingCoeff_inv P0) ((natDegree_mul_C_le _ _).trans hDegreeLe)
   obtain ⟨u, hUEq⟩ : ∃ u, (d + 1) ^ (3 * d) = u := ⟨_, rfl⟩
   have u1 : d.factorial ≤ u := (Nat.factorial_le_pow d).trans ((Nat.pow_le_pow_left (Nat.le_succ d) d).trans (hUEq ▸ Nat.pow_le_pow_right (by omega) (by omega)))
   have hDLeU : d ≤ u := (Nat.self_le_factorial d).trans u1
@@ -154,7 +154,7 @@ theorem exists_bounded_approximable_family (uniform_height_bound_rules : Uniform
       refine (Finset.card_insert_le _ _).trans (le_trans (Nat.add_le_add_right ((Finset.card_union_le _ _).trans (add_le_add (Finset.card_image_le.trans ?_)
         (Finset.card_image_le.trans ?_))) 1) (hCubeBound.trans hPowThreeLeS))
       · rw [Finset.card_univ, Fintype.card_fin]; omega
-      · rw [Finset.offDiag_card]; exact (Nat.sub_le _ _).trans (Nat.mul_le_mul hOffset hOffset), by
+      · rw [Finset.offDiag_card]; exact (Nat.sub_le _ _).trans (Nat.mul_le_mul hACardLe hACardLe), by
       simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_image, Finset.mem_offDiag]
       rintro (h | ⟨i, -, h⟩ | ⟨q, h, h'⟩)
       · exact c0 h.symm
@@ -167,7 +167,7 @@ theorem exists_bounded_approximable_family (uniform_height_bound_rules : Uniform
       · exact (hPow.mul (height_bound_coordinate i)).mono (by omega)
       · exact ((hScaledVal _ (.inl h.1)).sub2 (hScaledVal _ (.inl h.2.1))).mono (by omega))⟩
   obtain ⟨t, hAevalEq2⟩ : ∃ t, aeval (z 0) f = t := ⟨_, rfl⟩
-  have tt : Transcendental F t := hAevalEq2 ▸ tr.aeval f hDenom.ne' (by rw [hCoordForm.leadingCoeff]; exact one_mem _)
+  have tt : Transcendental F t := hAevalEq2 ▸ tr.aeval f hfNatDegreePos.ne' (by rw [hCoordForm.leadingCoeff]; exact one_mem _)
   have := UniformBounds2.charZero_of_algebra F F⟮t⟯
   have : IsScalarTower k F⟮t⟯ K := .of_algebraMap_eq fun _ => rfl
   have c1 := hRationalExtension k F F⟮t⟯ n (AdjoinSimple.gen F t) A _ _ ((transcendental_algebraMap_iff (algebraMap F⟮t⟯ K).injective).1 tt)
@@ -177,7 +177,7 @@ theorem exists_bounded_approximable_family (uniform_height_bound_rules : Uniform
       exact .inr (.inr ⟨(a, a'), ⟨ha, ha', h⟩, rfl⟩)) hXiIntCast
   have hShiftMonic : (f.map (algebraMap F F⟮t⟯) - C (AdjoinSimple.gen F t)).Monic := (hCoordForm.map _).sub_of_left (degree_C_le.trans_lt (by
     rw [hCoordForm.degree_map]
-    exact natDegree_pos_iff_degree_pos.1 hDenom))
+    exact natDegree_pos_iff_degree_pos.1 hfNatDegreePos))
   have hShiftRoot : aeval (z 0) (f.map (algebraMap F F⟮t⟯) - C (AdjoinSimple.gen F t)) = 0 := by
     rw [map_sub, aeval_map_algebraMap, aeval_C, hAevalEq2, AdjoinSimple.algebraMap_gen, sub_self]
   have mapSub : (f.map (algebraMap F F⟮t⟯) - C (AdjoinSimple.gen F t)).map (algebraMap F⟮t⟯ K) = f.map (algebraMap F K) - C t := by
@@ -216,7 +216,7 @@ theorem exists_bounded_approximable_family (uniform_height_bound_rules : Uniform
         O.valuation (aeval (z 0) g) = 1 := fun g a b h => by
       rw [← eval_map_algebraMap]
       refine valuation_eval_one_of_dvd z0 (mem_lifts_ring_iff_coeff_mem.2 fun i => by rw [coeff_map]; exact a i) hProdPowMem
-        (by rwa [leadingCoeff_map]) (Polynomial.map_dvd _ (h.trans hCoordWeight)) ?_
+        (by rwa [leadingCoeff_map]) (Polynomial.map_dvd _ (h.trans hDivProdPow)) ?_
       rw [hMapProdPow, eval_pow, eval_prod, map_pow, map_prod, Finset.prod_eq_one, one_pow]
       intro a ha
       rw [eval_sub, eval_C, eval_map_algebraMap, hAevalEq2, h2 a ha]
@@ -232,11 +232,11 @@ theorem exists_bounded_approximable_family (uniform_height_bound_rules : Uniform
       exact O.add_mem _ _ (natCast_mem O i) O.one_mem
     · rw [leadingCoeff_derivative, hCoordForm.leadingCoeff, one_mul, map_natCast]
       have a := (O.valuation_le_one_iff _).2 (o (f.natDegree : k)⁻¹)
-      rw [map_inv₀, map_natCast, map_inv₀, inv_le_one₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 (Nat.cast_ne_zero.2 hDenom.ne')))] at a
+      rw [map_inv₀, map_natCast, map_inv₀, inv_le_one₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 (Nat.cast_ne_zero.2 hfNatDegreePos.ne')))] at a
       exact le_antisymm ((O.valuation_le_one_iff _).2 (natCast_mem O _)) a
   obtain ⟨G, hG⟩ : ∃ G : Finset K, G = insert 1 (A.image (fun a => t - algebraMap F K a) ∪ Finset.image₂ (fun a a' => algebraMap F K (a - a')) A A) := ⟨_, rfl⟩
   have cG : G.card ≤ (d + 1) ^ 3 := ((congrArg Finset.card hG).trans_le (Finset.card_insert_le _ _)).trans ((Nat.add_le_add_right ((Finset.card_union_le _ _).trans
-    (add_le_add (Finset.card_image_le.trans hOffset) ((Finset.card_image₂_le _ _ _).trans (Nat.mul_le_mul hOffset hOffset)))) 1).trans hCubeBound)
+    (add_le_add (Finset.card_image_le.trans hACardLe) ((Finset.card_image₂_le _ _ _).trans (Nat.mul_le_mul hACardLe hACardLe)))) 1).trans hCubeBound)
   have sz : ∀ i, algebraMap F K (y i) ∈ range z := fun i => ⟨_, (e i).symm⟩
   have hCoeffValLe : ∀ a ∈ ↑A ∪ range f.coeff, DegreeBound2 k z (d * u) (algebraMap F K (c ^ u) * algebraMap F K a) := fun a ha => by rw [← map_mul]; exact (hScaledVal a ha).up sz
   have hScaledTValLe : DegreeBound2 k z (d * u + u) (algebraMap F K (c ^ u) * t) := fun O o => by

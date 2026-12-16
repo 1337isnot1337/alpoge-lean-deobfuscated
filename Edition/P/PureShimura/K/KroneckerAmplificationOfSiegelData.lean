@@ -125,24 +125,24 @@ theorem galois_compatible_tensor_embed (l1 : coefficientNorm2) {σ : ℂ ≃+* �
 
 theorem to_real_tensor_embed (A : MatrixFamily g ℚ) : toR (tensorEmbed (hIdem4 ε) ℚ A) = tensorEmbed (hIdem4 ε) ℝ (toR A) := tensor_embed_map _ _ Rat.cast_zero A
 theorem cast_rat_tensor_embed (A : MatrixFamily g ℤ) : intToRat (tensorEmbed (hIdem4 ε) ℤ A) = tensorEmbed (hIdem4 ε) ℚ (intToRat A) := tensor_embed_map _ _ Int.cast_zero A
-abbrev hDepL : MatrixFamily g ℚ →ₗ⁅ℚ⁆ MatrixFamily G ℚ := (tensorEmbed (hIdem4 ε) ℚ).toLieHom
-theorem map_reduce_comm (𝔩 : Lie g) : project2 (𝔩.map (hDepL ε)) = (project2 𝔩).map (tensorEmbed (hIdem4 ε) ℝ).toLinearMap := by
+abbrev tensorEmbedLieHom : MatrixFamily g ℚ →ₗ⁅ℚ⁆ MatrixFamily G ℚ := (tensorEmbed (hIdem4 ε) ℚ).toLieHom
+theorem map_reduce_comm (𝔩 : Lie g) : project2 (𝔩.map (tensorEmbedLieHom ε)) = (project2 𝔩).map (tensorEmbed (hIdem4 ε) ℝ).toLinearMap := by
   rw [project2, project2, realSpan2, realSpan2, Submodule.map_span, Set.image_image]
   congr 1; ext Y
   exact ⟨fun ⟨_, ⟨A, a, b⟩, c⟩ => ⟨A, a, by rw [← c, ← b]; exact (to_real_tensor_embed ε A).symm⟩,
     fun ⟨A, a, b⟩ => ⟨_, ⟨A, a, rfl⟩, (to_real_tensor_embed ε A).trans b⟩⟩
 theorem mem_comap_of_tensor_embed_mem (locUnif : LocalUniformization) (k : SymplecticIndex g → κ) (𝔥 : Lie G) {Y : MatrixFamily g ℝ} (h : tensorEmbed (hIdem4 ε) ℝ Y ∈ project2 𝔥) :
-    Y ∈ project2 (𝔥.comap (hDepL ε)) := by
+    Y ∈ project2 (𝔥.comap (tensorEmbedLieHom ε)) := by
   have t : project2 (⊤ : Lie g) = ⊤ := by simpa using (locUnif g).1 ∅
-  have i := (locUnif G).1 {𝔥, (⊤ : Lie g).map (hDepL ε)}
-  have j : 𝔥 ⊓ (⊤ : Lie g).map (hDepL ε) = (𝔥.comap (hDepL ε)).map (hDepL ε) := by
+  have i := (locUnif G).1 {𝔥, (⊤ : Lie g).map (tensorEmbedLieHom ε)}
+  have j : 𝔥 ⊓ (⊤ : Lie g).map (tensorEmbedLieHom ε) = (𝔥.comap (tensorEmbedLieHom ε)).map (tensorEmbedLieHom ε) := by
     ext A
     exact ⟨fun ⟨a, B, _, b⟩ => ⟨B, by subst b; exact a, b⟩, fun ⟨B, a, b⟩ => ⟨by subst b; exact a, B, trivial, b⟩⟩
   rw [sInf_pair, iInf_pair, j, map_reduce_comm, map_reduce_comm, t] at i
   obtain ⟨Y', a, b⟩ := i.ge ⟨h, Y, trivial, rfl⟩
   rwa [← tensor_embed_injective (hIdem4 ε) k b]
 theorem flat_map_tensor_embed (locUnif : LocalUniformization) (k : SymplecticIndex g → κ) {τ : CoordinateFamily g} {𝔩 : Lie g} (h : IsMinimalLie 𝔩 τ) :
-    IsMinimalLie (𝔩.map (hDepL ε)) (tensorEmbed ε ℂ τ) ∧ (𝔩 ≤ partner τ → 𝔩.map (hDepL ε) ≤ partner (tensorEmbed ε ℂ τ)) := by
+    IsMinimalLie (𝔩.map (tensorEmbedLieHom ε)) (tensorEmbed ε ℂ τ) ∧ (𝔩 ≤ partner τ → 𝔩.map (tensorEmbedLieHom ε) ≤ partner (tensorEmbed ε ℂ τ)) := by
   obtain ⟨p1, p2⟩ := tensor_embed_mem_siegel ε h.1.1
   refine ⟨⟨⟨p1, ?_, ?_⟩, fun subalg b => LieSubalgebra.map_le_iff_le_comap.2 (h.2 _ fun Y y => mem_comap_of_tensor_embed_mem ε locUnif k _ (b ⟨?_, ?_⟩))⟩,
     fun a => LieSubalgebra.map_le_iff_le_comap.2 (a.trans (((locUnif g).2.2.2.2 τ h.1.1).2 _ (mem_comap_of_tensor_embed_mem ε locUnif k _ ?_)))⟩

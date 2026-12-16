@@ -39,7 +39,7 @@ theorem exists_action_map_coordinate (s s' : OnePoint (ZMod p)) :
   obtain ⟨t', u', h₁', h₂', h₃'⟩ := exists_two_other_projective_points s'
   obtain ⟨g, -, π, hs, -, -, -, -, h⟩ := finitaryGL.exists_lift_projective_triple h₁ h₂ h₃ h₁' h₂' h₃'
   obtain ⟨⟨r, hr, e⟩, r', hr', e'⟩ := h s
-  exact ⟨g, fun X => by rw [action_coordinate_formula, e, e', X.F_smul_weight r _ hr, X.H_smul_weight r' _ hr', hs, projectiveHalfBoxSum]⟩
+  exact ⟨g, fun X => by rw [action_coordinate_formula, e, e', X.F_smul_invariant r _ hr, X.H_smul_invariant r' _ hr', hs, projectiveHalfBoxSum]⟩
 theorem dist_coordinate_eq (X Y : EquivariantFiltrationPair a) (s s') : dist (X.projectiveHalfBoxSum s) (Y.projectiveHalfBoxSum s) = dist (X.projectiveHalfBoxSum s') (Y.projectiveHalfBoxSum s') := by
   obtain ⟨g, h⟩ := exists_action_map_coordinate (a := a) s s'
   rw [← h, ← h, GroupAction2.dist_to_filtration]

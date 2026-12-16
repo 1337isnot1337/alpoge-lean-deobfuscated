@@ -121,7 +121,7 @@ theorem localPairing_eq_discretized_average (z : M.F) : 𝔟.localPairing g z = 
     exact this.trans (mul_le_mul_of_nonneg_left (norm_truncate_discretize_le z hθ n) (Real.sqrt_nonneg _))
 
 theorem localPairing_eq_genericFiber_gram {z : M.F} (h₀ : ∀ a ≤ 0, z.step a = ⊤) (h₁ : ∀ a > 1, z.step a = ⊥) :
-    𝔟.localPairing g z = pairing2 (Filtration2.indicator2 (𝔟.eval2 (kernelVector g))) z := by
+    𝔟.localPairing g z = pairing2 (Filtration2.indicator2 (𝔟.eval2 (firstRowKernelVector g))) z := by
   have hz : z.SupportedIn (1 : ℕ) := ⟨fun a ha => h₀ a (by simp at ha; linarith), fun a ha => h₁ a (by simpa using ha)⟩
   rw [𝔟.localPairing_eq_integral_of_bounded hg hz, Filtration2.inner_indicator_eq_integral, Nat.cast_one, sub_self,
     intervalIntegral.integral_of_le zero_le_one]

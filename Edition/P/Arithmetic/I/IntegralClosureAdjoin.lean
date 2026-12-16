@@ -47,12 +47,12 @@ theorem mem_adjoin_rat_of_mem_adjoin_ring {z : Fin n → K} {y x : K} (hx : x �
 end DerivativeClearsIntegralElements
 
 open DerivativeClearsIntegralElements in
-public theorem integral_closure_adjoin : DerivativeClearsIntegralElements := by
+public theorem derivative_clears_integral_elements : DerivativeClearsIntegralElements := by
   intro K _ _ n z y W hz hW b hb
-  obtain ⟨hyIntegral, hAlgebraic, -, hgen⟩ := hW
+  obtain ⟨hWMonic, hWEvalZero, -, hgen⟩ := hW
   haveI := isIntegrallyClosed_ring hz
   have hyA : IsIntegral (ring z) y :=
-    ⟨W.map (evalToRing z), hyIntegral.map _, by rw [← aeval_def, aeval_map_evalToRing, hAlgebraic]⟩
+    ⟨W.map (evalToRing z), hWMonic.map _, by rw [← aeval_def, aeval_map_evalToRing, hWEvalZero]⟩
   have hyIntGen : IsIntegral (gen z) y := hyA.tower_top
   have hRangeEq : Set.range (fun o : Option (Fin n) => o.elim y z) = Set.range z ∪ {y} := by
     ext x
@@ -83,7 +83,7 @@ public theorem integral_closure_adjoin : DerivativeClearsIntegralElements := by
   rw [minpoly.isIntegrallyClosed_eq_field_fractions' (gen z) hyA, derivative_map,
     aeval_map_algebraMap]
   obtain ⟨ν, hν⟩ := minpoly.isIntegrallyClosed_dvd hyA
-    (p := W.map (evalToRing z)) (by rw [aeval_map_evalToRing]; exact hAlgebraic)
+    (p := W.map (evalToRing z)) (by rw [aeval_map_evalToRing]; exact hWEvalZero)
   have hDerivEq : evalRelation z y W.derivative =
       aeval y (derivative (minpoly (ring z) y)) * aeval y ν := by
     rw [← aeval_map_evalToRing, ← derivative_map, hν, derivative_mul, map_add, map_mul, map_mul,

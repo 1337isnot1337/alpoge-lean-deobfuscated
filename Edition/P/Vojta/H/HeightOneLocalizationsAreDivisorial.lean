@@ -55,9 +55,9 @@ private theorem exists_independent_mod_height_one (k A : Type) [Field k] [CommRi
       exact le_self_add
     · rw [Order.one_le_iff_ne_zero, Ne, Ideal.height_eq_zero_iff_eq_bot]
       exact hqNeBot
-  obtain ⟨h, hMemPrime, hProdSpec⟩ := Ideal.IsPrime.exists_mem_prime_of_ne_bot inferInstance hqNeBot
-  have hqs := q.eq_span_singleton_of_height_eq_one hq hMemPrime hProdSpec
-  obtain ⟨i, hi⟩ := exists_degreeOf_ne_zero_of_nonunit hProdSpec.ne_zero hProdSpec.not_isUnit
+  obtain ⟨h, hMemPrime, hPrime⟩ := Ideal.IsPrime.exists_mem_prime_of_ne_bot inferInstance hqNeBot
+  have hqs := q.eq_span_singleton_of_height_eq_one hq hMemPrime hPrime
+  obtain ⟨i, hi⟩ := exists_degreeOf_ne_zero_of_nonunit hPrime.ne_zero hPrime.not_isUnit
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := i.2; omega⟩
   rw [Nat.add_sub_cancel]
   refine ⟨fun j => g (X (i.succAbove j)), fun F hF hmem => ?_⟩
@@ -79,7 +79,7 @@ private theorem exists_independent_mod_height_one (k A : Type) [Field k] [CommRi
     rintro rfl
     rw [mul_zero] at hc
     exact hF0 hc
-  have hDegMul := degreeOf_mul_eq (n := i) hProdSpec.ne_zero hc0
+  have hDegMul := degreeOf_mul_eq (n := i) hPrime.ne_zero hc0
   rw [← hc] at hDegMul
   have hDegZero : degreeOf i (rename i.succAbove F) = 0 := by
     rw [degreeOf_eq_sup]
@@ -118,7 +118,7 @@ private theorem trdeg_chart_algebra_eq {n : ℕ} {A : Subalgebra k K} (hA : IsRe
   simpa using h2
 
 theorem height_one_divisorial : HeightOneDivisorial := by
-  intro k K _ _ _ _ n A hY hHeightOne p hp
+  intro k K _ _ _ _ n A hY hTrdeg p hp
   have hfr : IsFractionRing A K := isFractionRing_of_chart_algebra hY
   have hft : Algebra.FiniteType k A := ⟨(Subalgebra.fg_top A).mpr hY.1⟩
   have hle : p.asIdeal.primeCompl ≤ nonZeroDivisors A :=
@@ -155,7 +155,7 @@ theorem height_one_divisorial : HeightOneDivisorial := by
     have := (IsRegularLocalRing.iff_finrank_cotangentSpace L).mp hreg
     rw [hdim] at this
     exact_mod_cast this
-  have hAevalEq11 : ValuationRing L := ((IsDiscreteValuationRing.TFAE L hNotField).out 2 6).mpr hCotangentDim
+  have hValRing : ValuationRing L := ((IsDiscreteValuationRing.TFAE L hNotField).out 2 6).mpr hCotangentDim
   have hValuationRing : ∀ x : K, x ∈ L.toSubring ∨ x⁻¹ ∈ L.toSubring := fun x => by
     rcases ValuationRing.isInteger_or_isInteger L x with ⟨y, hy⟩ | ⟨y, hy⟩
     · left
@@ -169,7 +169,7 @@ theorem height_one_divisorial : HeightOneDivisorial := by
   have hA : ∀ a : A, (a : K) ∈ O := fun a =>
     (hMemIffLoc _).mpr ⟨1, p.asIdeal.primeCompl.one_mem, by simp⟩
   obtain ⟨z, hz⟩ :=
-    exists_independent_mod_height_one k A n (trdeg_chart_algebra_eq hY hHeightOne) p.asIdeal hp
+    exists_independent_mod_height_one k A n (trdeg_chart_algebra_eq hY hTrdeg) p.asIdeal hp
   refine ⟨O, ⟨fun a => hA (algebraMap k A a), fun htop => ?_, fun j => (z j : K),
     fun j => hA (z j), fun P hP => ?_⟩, Set.ext hMemIffLoc⟩
   · obtain ⟨t, htp, htNeZero⟩ :=

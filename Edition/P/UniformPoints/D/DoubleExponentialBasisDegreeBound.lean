@@ -11,5 +11,5 @@ theorem mono {v : Prop} {n B B' : ℕ} (h : UniformPoints2.C.UniformBasisDegreeB
   repeat intro _
   refine Exists.imp (fun m a => ⟨a.1.trans l, a.2⟩) (?_ : ∃ m ≤ B, _)
   apply h <;> assumption
-theorem all (joint_bound_of_volume_and_translation : UniformPoints2.C.BasisDegreeInductionStep) (graded_bound_of_base_extension : UniformPoints2.C.RemoveCompanionHypothesis) : UniformPoints2.C.DoubleExponentialBasisBound := fun n => mono (pow_ex_of_product_recurrence (fun n b m z h => graded_bound_of_base_extension _ _ (joint_bound_of_volume_and_translation n b m z h)) n) (pow_ex_le_double_exponential n)
+theorem all (hBasisDegreeStep : UniformPoints2.C.BasisDegreeInductionStep) (hRemoveCompanion : UniformPoints2.C.RemoveCompanionHypothesis) : UniformPoints2.C.DoubleExponentialBasisBound := fun n => mono (pow_ex_of_product_recurrence (fun n b m z h => hRemoveCompanion _ _ (hBasisDegreeStep n b m z h)) n) (pow_ex_le_double_exponential n)
 end UniformPoints2.BasisDegreeRecurrence.C

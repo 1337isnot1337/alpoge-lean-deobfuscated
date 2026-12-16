@@ -98,13 +98,13 @@ private lemma residue_class_eq_iff_sub_mem2 (q : HeightOneSpectrum (𝓞 K)) (k 
 theorem refined_product_residue_entropy_le (hE : EntropyBasics) {ε κ K₁ constC7 : ℝ} (hε : 0 < ε) (hK₁ : 0 < K₁) {R₀ : ℕ}
     {P : Finset (HeightOneSpectrum (𝓞 K))} {A B C : Finset K} {σ : SumProductState K} (hB : B.Nonempty)
     (hC : C.Nonempty) (hcNotZero : (0 : K) ∉ C) (hst : σ.IsStuck P A B C ε κ R₀) {q : HeightOneSpectrum (𝓞 K)}
-    (hq : q ∈ P) {Δ : ℕ} {m : K → ℤ} {κ₁ : ℝ} (hScaled8 : σ.HasValuationSpread B C q Δ m K₁ κ₁)
+    (hq : q ∈ P) {Δ : ℕ} {m : K → ℤ} {κ₁ : ℝ} (hSpread : σ.HasValuationSpread B C q Δ m K₁ κ₁)
     (hy : (σ.extendedGroupLaw B C).condEntropy (fun ω => valuationResidueClass q (σ.n q + lift Δ) ω.2.1) (fun ω => localBallFamily P σ.n ω.2.1) ≤ constC7) :
-    (σ.extendedGroupLaw B C).condEntropy (fun ω => (importedProjectiveLevelBound q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ ω.2.2) (ω.1 * ω.2.2)))
+    (σ.extendedGroupLaw B C).condEntropy (fun ω => (roundedValuationLevel q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ + roundedValuationLevel q m Δ ω.2.2) (ω.1 * ω.2.2)))
       (fun ω => Quotient.mk σ.F (ω.1, ω.2.2)) ≤ valuationEntropyBound K₁ + (valuationEntropyBound K₁ + constC7) / ε := by
   obtain ⟨hV, -, -, hnc⟩ := hst
   obtain ⟨hSubset, hANonempty, hAAux, hVProp, hPair4⟩ := hV
-  obtain ⟨hΔ, hm, hMuProp, -⟩ := hScaled8
+  obtain ⟨hΔ, hm, hMuProp, -⟩ := hSpread
   have hμ : (σ.extendedGroupLaw B C).IsProbability := uniform_is_probability _ (hANonempty.product (hB.product hC))
   have hsupp : ∀ ω ∈ (σ.extendedGroupLaw B C).supp, ω.1 ∈ σ.A' ∧ ω.2.1 ∈ B ∧ ω.2.2 ∈ C := fun ω hω => by
     simpa [SumProductState.extendedGroupLaw, FiniteDistribution.uniform2, Finset.mem_product] using hω
@@ -139,8 +139,8 @@ theorem refined_product_residue_entropy_le (hE : EntropyBasics) {ε κ K₁ cons
       rw [hBallAtQ, hBallAtQ, h2]
     · rw [hBallAway a q' hqNe, hBallAway a' q' hqNe, h1]
   let keyMap : K × K → ℤ × Set K := fun p =>
-    (importedProjectiveLevelBound q m Δ p.2, valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ p.2) (p.1 * p.2))
-  let mu' : Setoid K := ⟨fun c c' => σ.mu.r c c' ∧ importedProjectiveLevelBound q m Δ c = importedProjectiveLevelBound q m Δ c',
+    (roundedValuationLevel q m Δ p.2, valuationResidueClass q (σ.n q + lift Δ + roundedValuationLevel q m Δ p.2) (p.1 * p.2))
+  let mu' : Setoid K := ⟨fun c c' => σ.mu.r c c' ∧ roundedValuationLevel q m Δ c = roundedValuationLevel q m Δ c',
     ⟨fun c => ⟨σ.mu.iseqv.refl c, rfl⟩, fun h => ⟨σ.mu.iseqv.symm h.1, h.2.symm⟩,
       fun h h' => ⟨σ.mu.iseqv.trans h.1 h'.1, h.2.trans h'.2⟩⟩⟩
   let F' : Setoid (K × K) := ⟨fun p p' => σ.F.r p p' ∧ keyMap p = keyMap p',
@@ -154,14 +154,14 @@ theorem refined_product_residue_entropy_le (hE : EntropyBasics) {ε κ K₁ cons
       exact ⟨hAAux a ha a' ha' c hc c' hc' h.1, congrArg Prod.fst h.2⟩
     · intro a ha a' ha' c hc c' hc' hz hPair
       refine ⟨hVProp a ha a' ha' c hc c' hc' hz hPair.1, ?_⟩
-      show (importedProjectiveLevelBound q m Δ c, valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ c) (a * c)) =
-        (importedProjectiveLevelBound q m Δ c', valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ c') (a' * c'))
+      show (roundedValuationLevel q m Δ c, valuationResidueClass q (σ.n q + lift Δ + roundedValuationLevel q m Δ c) (a * c)) =
+        (roundedValuationLevel q m Δ c', valuationResidueClass q (σ.n q + lift Δ + roundedValuationLevel q m Δ c') (a' * c'))
       rw [hPair.2, hz]
     · intro a ha a' ha' c hc h
       obtain ⟨h1, h2⟩ := hBallInj a a' h
       refine ⟨hPair4 a ha a' ha' c hc h1, ?_⟩
-      show (importedProjectiveLevelBound q m Δ c, valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ c) (a * c)) =
-        (importedProjectiveLevelBound q m Δ c, valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ c) (a' * c))
+      show (roundedValuationLevel q m Δ c, valuationResidueClass q (σ.n q + lift Δ + roundedValuationLevel q m Δ c) (a * c)) =
+        (roundedValuationLevel q m Δ c, valuationResidueClass q (σ.n q + lift Δ + roundedValuationLevel q m Δ c) (a' * c))
       have hc0 : c ≠ 0 := fun h0 => hcNotZero (h0 ▸ hc)
       have := mul_mem_valuation_subgroup q h2 hc0
       rw [sub_mul] at this
@@ -191,10 +191,10 @@ theorem refined_product_residue_entropy_le (hE : EntropyBasics) {ε κ K₁ cons
   unfold SumProductState.IsGoodSplit at hNotCompat
   rw [hMomentEq, hMomentEq] at hNotCompat
   set μ := σ.extendedGroupLaw B C with hMuDef
-  have hCondEntBound : μ.condEntropy (fun ω => importedProjectiveLevelBound q m Δ ω.2.2) (fun ω => Quotient.mk σ.mu ω.2.2) ≤ valuationEntropyBound K₁ := by
+  have hCondEntBound : μ.condEntropy (fun ω => roundedValuationLevel q m Δ ω.2.2) (fun ω => Quotient.mk σ.mu ω.2.2) ≤ valuationEntropyBound K₁ := by
     set J : K × K × K → ℤ := fun ω => (valuationOrder2 q ω.2.2 - m ω.2.2) / ceilThird Δ with hIndexJ
     have hd := third_ceiling_pos hΔ
-    have h1 : μ.condEntropy (fun ω => importedProjectiveLevelBound q m Δ ω.2.2) (fun ω => Quotient.mk σ.mu ω.2.2) ≤
+    have h1 : μ.condEntropy (fun ω => roundedValuationLevel q m Δ ω.2.2) (fun ω => Quotient.mk σ.mu ω.2.2) ≤
         μ.condEntropy J (fun ω => Quotient.mk σ.mu ω.2.2) := by
       refine cond_entropy_le_of_determined_by_pair2 hE μ hμ _ _ _ fun ω hω ω' hOmegaMem16 h => ?_
       obtain ⟨h1, h2⟩ := Prod.mk.inj h
@@ -262,55 +262,55 @@ theorem refined_product_residue_entropy_le (hE : EntropyBasics) {ε κ K₁ cons
         rw [h2])
       (fun ω _ ω' _ h => by
         obtain ⟨h1, h2⟩ := Prod.mk.inj h
-        obtain ⟨hTopLeftEqOne, h12⟩ := Prod.mk.inj h1
+        obtain ⟨hFstEq, h12⟩ := Prod.mk.inj h1
         show (ω.1 + ω.2.1, localBallFamily P n' ω.1) = (ω'.1 + ω'.2.1, localBallFamily P n' ω'.1)
-        rw [hTopLeftEqOne, hBallEqImplies _ _ h12 h2])
+        rw [hFstEq, hBallEqImplies _ _ h12 h2])
     have hEntropyLe3 : μ.condEntropy (fun ω => valuationResidueClass q (σ.n q + lift Δ) ω.1) (fun ω => (ω.1 + ω.2.1, localBallFamily P σ.n ω.1)) ≤
         μ.condEntropy (fun ω => valuationResidueClass q (σ.n q + lift Δ) ω.2.1) (fun ω => (ω.1 + ω.2.1, localBallFamily P σ.n ω.1)) :=
       cond_entropy_le_of_determined_by_pair2 hE μ hμ _ _ _ fun ω _ ω' _ h => by
         obtain ⟨h1, h2⟩ := Prod.mk.inj h
-        obtain ⟨hTopLeftEqOne, -⟩ := Prod.mk.inj h1
+        obtain ⟨hFstEq, -⟩ := Prod.mk.inj h1
         show valuationResidueClass q _ ω.1 = valuationResidueClass q _ ω'.1
         have h2' : valuationResidueClass q (σ.n q + lift Δ) ω.2.1 = valuationResidueClass q (σ.n q + lift Δ) ω'.2.1 := h2
         rw [residue_class_eq_iff_sub_mem2] at h2' ⊢
-        have e : ω.1 - ω'.1 = -(ω.2.1 - ω'.2.1) := by linear_combination hTopLeftEqOne
+        have e : ω.1 - ω'.1 = -(ω.2.1 - ω'.2.1) := by linear_combination hFstEq
         rw [e]
         exact neg_mem h2'
     have hEntropy := (hE μ (fun ω => valuationResidueClass q (σ.n q + lift Δ) ω.2.1) (fun ω => localBallFamily P σ.n ω.2.1)
       (fun ω => (ω.1 + ω.2.1, localBallFamily P σ.n ω.1)) hμ).2.2.2.1 (fun ω _ ω' _ h => by
-        obtain ⟨hTopLeftEqOne, h12⟩ := Prod.mk.inj h
+        obtain ⟨hFstEq, h12⟩ := Prod.mk.inj h
         show localBallFamily P σ.n ω.2.1 = localBallFamily P σ.n ω'.2.1
         funext q'
         by_cases hq' : q' ∈ P
         · rw [residue_apply_eq_iff_sub_mem q' σ.n _ _ hq']
           have := (residue_apply_eq_iff_sub_mem q' σ.n _ _ hq').1 (congrFun h12 q')
-          have e : ω.2.1 - ω'.2.1 = -(ω.1 - ω'.1) := by linear_combination hTopLeftEqOne
+          have e : ω.2.1 - ω'.2.1 = -(ω.1 - ω'.1) := by linear_combination hFstEq
           rw [e]
           exact neg_mem this
         · simp [localBallFamily, hq'])
     have c2 := cond_entropy_drop_le_cond_entropy hE μ hμ (fun ω => ω.2.2)
       (fun ω => (ω.1 * ω.2.2, Quotient.mk σ.lam ω.1, Quotient.mk σ.mu ω.2.2))
-      (fun ω => (ω.1 * ω.2.2, Quotient.mk σ.lam ω.1, Quotient.mk mu' ω.2.2)) (fun ω => importedProjectiveLevelBound q m Δ ω.2.2)
+      (fun ω => (ω.1 * ω.2.2, Quotient.mk σ.lam ω.1, Quotient.mk mu' ω.2.2)) (fun ω => roundedValuationLevel q m Δ ω.2.2)
       (fun ω _ ω' _ h => by
         obtain ⟨-, h2⟩ := Prod.mk.inj h
-        show importedProjectiveLevelBound q m Δ ω.2.2 = importedProjectiveLevelBound q m Δ ω'.2.2
+        show roundedValuationLevel q m Δ ω.2.2 = roundedValuationLevel q m Δ ω'.2.2
         rw [h2])
       (fun ω _ ω' _ h => by
         obtain ⟨h1, h2⟩ := Prod.mk.inj h
-        obtain ⟨hTopLeftEqOne, h12⟩ := Prod.mk.inj h1
+        obtain ⟨hFstEq, h12⟩ := Prod.mk.inj h1
         obtain ⟨hSqEq, hQuotEq⟩ := Prod.mk.inj h12
         have hr : mu'.r ω.2.2 ω'.2.2 := ⟨Quotient.exact hQuotEq, h2⟩
         show (ω.1 * ω.2.2, Quotient.mk σ.lam ω.1, Quotient.mk mu' ω.2.2) =
           (ω'.1 * ω'.2.2, Quotient.mk σ.lam ω'.1, Quotient.mk mu' ω'.2.2)
-        rw [hTopLeftEqOne, hSqEq, Quotient.sound (s := mu') hr])
-    have hEntIneq2 := (hE μ (fun ω => importedProjectiveLevelBound q m Δ ω.2.2) (fun ω => Quotient.mk σ.mu ω.2.2)
+        rw [hFstEq, hSqEq, Quotient.sound (s := mu') hr])
+    have hEntIneq2 := (hE μ (fun ω => roundedValuationLevel q m Δ ω.2.2) (fun ω => Quotient.mk σ.mu ω.2.2)
       (fun ω => (ω.1 * ω.2.2, Quotient.mk σ.lam ω.1, Quotient.mk σ.mu ω.2.2)) hμ).2.2.2.1 (fun ω _ ω' _ h => by
         obtain ⟨-, h2⟩ := Prod.mk.inj h
         obtain ⟨-, hSndEq⟩ := Prod.mk.inj h2
         exact hSndEq)
     rw [hSigmaCost, hCostEq]
     linarith
-  have hEntropyLe : μ.condEntropy (fun ω => (importedProjectiveLevelBound q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ ω.2.2) (ω.1 * ω.2.2))) (fun ω => Quotient.mk σ.F (ω.1, ω.2.2)) - valuationEntropyBound K₁ ≤
+  have hEntropyLe : μ.condEntropy (fun ω => (roundedValuationLevel q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ + roundedValuationLevel q m Δ ω.2.2) (ω.1 * ω.2.2))) (fun ω => Quotient.mk σ.F (ω.1, ω.2.2)) - valuationEntropyBound K₁ ≤
       σ.distancePotential P B C - τ₁.distancePotential P B C := by
     have hp1 : σ.distancePotential P B C = μ.condEntropy (fun ω => ω.1) (fun ω => localBallFamily P σ.n ω.1) +
         μ.condEntropy (fun ω => ω.2.1) (fun ω => localBallFamily P σ.n ω.2.1) +
@@ -331,22 +331,22 @@ theorem refined_product_residue_entropy_le (hE : EntropyBasics) {ε κ K₁ cons
         have hr : mu'.r ω.2.2 ω'.2.2 := Quotient.exact h
         exact Quotient.sound hr.1)
     have hProdEnt := cond_entropy_drop_le_of_refinement hE μ hμ (fun ω => ω.1 * ω.2.2) (fun ω => Quotient.mk σ.F (ω.1, ω.2.2))
-      (fun ω => Quotient.mk F' (ω.1, ω.2.2)) (fun ω => (importedProjectiveLevelBound q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ ω.2.2) (ω.1 * ω.2.2))) (fun ω _ ω' _ h => by
+      (fun ω => Quotient.mk F' (ω.1, ω.2.2)) (fun ω => (roundedValuationLevel q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ + roundedValuationLevel q m Δ ω.2.2) (ω.1 * ω.2.2))) (fun ω _ ω' _ h => by
         have hr : F'.r (ω.1, ω.2.2) (ω'.1, ω'.2.2) := Quotient.exact h
         have hResEq : keyMap (ω.1, ω.2.2) = keyMap (ω'.1, ω'.2.2) := hr.2
         show (Quotient.mk σ.F (ω.1, ω.2.2), keyMap (ω.1, ω.2.2)) = (Quotient.mk σ.F (ω'.1, ω'.2.2), keyMap (ω'.1, ω'.2.2))
         rw [Quotient.sound (s := σ.F) hr.1, hResEq])
-    have hEntropyBound : μ.condEntropy (fun ω => (importedProjectiveLevelBound q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ ω.2.2) (ω.1 * ω.2.2))) (fun ω => (Quotient.mk σ.F (ω.1, ω.2.2), ω.1 * ω.2.2)) ≤
-        μ.condEntropy (fun ω => importedProjectiveLevelBound q m Δ ω.2.2) (fun ω => (Quotient.mk σ.F (ω.1, ω.2.2), ω.1 * ω.2.2)) :=
+    have hEntropyBound : μ.condEntropy (fun ω => (roundedValuationLevel q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ + roundedValuationLevel q m Δ ω.2.2) (ω.1 * ω.2.2))) (fun ω => (Quotient.mk σ.F (ω.1, ω.2.2), ω.1 * ω.2.2)) ≤
+        μ.condEntropy (fun ω => roundedValuationLevel q m Δ ω.2.2) (fun ω => (Quotient.mk σ.F (ω.1, ω.2.2), ω.1 * ω.2.2)) :=
       cond_entropy_le_of_determined_by_pair2 hE μ hμ _ _ _ fun ω _ ω' _ h => by
         obtain ⟨h1, h2⟩ := Prod.mk.inj h
         obtain ⟨-, h12⟩ := Prod.mk.inj h1
-        have h2' : importedProjectiveLevelBound q m Δ ω.2.2 = importedProjectiveLevelBound q m Δ ω'.2.2 := h2
+        have h2' : roundedValuationLevel q m Δ ω.2.2 = roundedValuationLevel q m Δ ω'.2.2 := h2
         have hProdEq : ω.1 * ω.2.2 = ω'.1 * ω'.2.2 := h12
-        show (importedProjectiveLevelBound q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ ω.2.2) (ω.1 * ω.2.2)) =
-          (importedProjectiveLevelBound q m Δ ω'.2.2, valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ ω'.2.2) (ω'.1 * ω'.2.2))
+        show (roundedValuationLevel q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ + roundedValuationLevel q m Δ ω.2.2) (ω.1 * ω.2.2)) =
+          (roundedValuationLevel q m Δ ω'.2.2, valuationResidueClass q (σ.n q + lift Δ + roundedValuationLevel q m Δ ω'.2.2) (ω'.1 * ω'.2.2))
         rw [h2', hProdEq]
-    have hEntIneq := (hE μ (fun ω => importedProjectiveLevelBound q m Δ ω.2.2) (fun ω => Quotient.mk σ.mu ω.2.2)
+    have hEntIneq := (hE μ (fun ω => roundedValuationLevel q m Δ ω.2.2) (fun ω => Quotient.mk σ.mu ω.2.2)
       (fun ω => (Quotient.mk σ.F (ω.1, ω.2.2), ω.1 * ω.2.2)) hμ).2.2.2.1 (fun ω hω ω' hOmegaMem16 h => by
         obtain ⟨h1, -⟩ := Prod.mk.inj h
         exact Quotient.sound (hAAux _ (hsupp ω hω).1 _ (hsupp ω' hOmegaMem16).1 _ (hsupp ω hω).2.2 _ (hsupp ω' hOmegaMem16).2.2
@@ -364,7 +364,7 @@ theorem refined_product_residue_entropy_le (hE : EntropyBasics) {ε κ K₁ cons
       fun h => hNotCompat ⟨hStep, h, Or.inl hlt⟩
     rw [not_le] at hc
     have h1 := mul_le_mul_of_nonneg_left hEntropyLe hε.le
-    have h2 : μ.condEntropy (fun ω => (importedProjectiveLevelBound q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ ω.2.2) (ω.1 * ω.2.2))) (fun ω => Quotient.mk σ.F (ω.1, ω.2.2)) - valuationEntropyBound K₁ < (valuationEntropyBound K₁ + constC7) / ε := by
+    have h2 : μ.condEntropy (fun ω => (roundedValuationLevel q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ + roundedValuationLevel q m Δ ω.2.2) (ω.1 * ω.2.2))) (fun ω => Quotient.mk σ.F (ω.1, ω.2.2)) - valuationEntropyBound K₁ < (valuationEntropyBound K₁ + constC7) / ε := by
       rw [lt_div_iff₀ hε]
       linarith
     linarith

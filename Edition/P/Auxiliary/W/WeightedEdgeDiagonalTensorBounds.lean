@@ -84,7 +84,7 @@ theorem log_edge_alphabet_card_le (hρ : 0 ≤ ρ) {l : ℝ} (hl : 0 < l) (h : �
   refine (Real.log_le_log (Nat.cast_pos.2 Fintype.card_pos) hcard).trans_eq ?_
   rw [Real.log_mul hCardEPos.ne' (Real.exp_pos _).ne', Real.log_exp, add_assoc]
 
-theorem TensorValuation.exists_edge_slope_lower_bound (F : TensorValuation Λ) (hlen : ∀ e ∈ E, 0 < len e) : ∃ s : ℝ, 0 ≤ s ∧
+theorem TensorValuation.exists_max_edge_slope_and_val_lower_bound (F : TensorValuation Λ) (hlen : ∀ e ∈ E, 0 < len e) : ∃ s : ℝ, 0 ≤ s ∧
     (∀ e ∈ E, F.d e.1 e.2 ≤ s * len e) ∧ ∀ ρ, 0 ≤ ρ → ρ * s ≤ F.val (mkLabeled (weightedEdgeTensor E len ρ) id) := by
   rcases E.eq_empty_or_nonempty with rfl | hE
   · exact ⟨0, le_rfl, by simp, fun ρ _ => by simpa using F.nonneg2 _⟩

@@ -49,7 +49,7 @@ end ExtendedEquationsStatement
 
 open ExtendedEquationsStatement in
 theorem extended_equations_result : ExtendedEquationsStatement := by
-  intro G hG g F _ _ r ι ι' _ _ ρ hρ ω groundRelation hs hc σ hσ hcard hRhoDiff hSigmaEq E _ _ _ z P hP hSigmaAction
+  intro G hG g F _ _ r ι ι' _ _ ρ hρ ω groundRelation hs hc σ hσ hcard hRhoDeg hSigmaDeg E _ _ _ z P hP hPOnSigma
   have hσ' : Homogeneous2 (Sum.elim ρ σ) := by
     rintro (i | i)
     exacts [hρ i, hσ i]
@@ -57,12 +57,12 @@ theorem extended_equations_result : ExtendedEquationsStatement := by
     rw [Fintype.card_sum]; omega
   have hd : ∀ i, (Sum.elim ρ σ i).totalDegree ≤ g := by
     rintro (i | i)
-    exacts [hRhoDiff i, hSigmaEq i]
+    exacts [hRhoDeg i, hSigmaDeg i]
   have hcd : ∀ a b l, (ω.c a b l).totalDegree ≤ g := fun a b l =>
     ((ω.homogeneous a b l).totalDegree_le).trans (by omega)
   have hon : P.On2 (Sum.elim ρ σ) := by
     rintro (i | i)
-    exacts [P.2.1 i, hSigmaAction i]
+    exacts [P.2.1 i, hPOnSigma i]
   rcases hG (setupOfLogForms hρ ω groundRelation hs hc E) g ω.g (ι ⊕ ι') (Sum.elim ρ σ) ω.c hσ' (extended_equations_condition hρ ω groundRelation hs hc E σ) hCardLe
     hd hcd z P hP hon with ⟨H, hH, hVanish68⟩ | h
   · exact Or.inl ⟨H, hH, fun b hb i => hVanish68 b hb (Sum.inr i)⟩

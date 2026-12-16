@@ -22,7 +22,7 @@ noncomputable def triv (W : ValuationSubring K) (f : L) : Preliminaries5 W f whe
   generic2 Q := by simp [Place2.ord2]
   closed b _ := by simp [Place2.ord2, ResidualTranscendentalValuation.reduce_one4]
 
-variable [IsAlgClosed K] [hasGraphSizeBound K L] [CharZero K] (h : HypSerreUniformity) (hq : ∀ q : ℚ, (q : K) ∈ W)
+variable [IsAlgClosed K] [hasGraphSizeBound K L] [CharZero K] (h : HypFiniteUnionOfResidualLoci) (hq : ∀ q : ℚ, (q : K) ∈ W)
 include h hq
 
 theorem exists_transcendental_genus_bound (hx : Transcendental K x) (T : Finset K) (hT : 1 < T.card) :
@@ -66,10 +66,10 @@ theorem exists_transcendental_genus_bound (hx : Transcendental K x) (T : Finset 
 end SemistableReduction3
 open SemistableReduction3
 
-theorem semistable_of_serre_uniformity (h : HypSerreUniformity) : MarkedReductionExistence := by
+theorem semistable_of_serre_uniformity (h : HypFiniteUnionOfResidualLoci) : MarkedReductionExistence := by
   intro K L _ _ _ _ _ _ W hq m Q hQ
   obtain ⟨x, hx, -⟩ := hasGraphSizeBound.ex (k := K) (F := L)
-  obtain ⟨T₀, H⟩ := h.sublatticeBound K L x hx
+  obtain ⟨T₀, H⟩ := h.fiberCardinality K L x hx
   let T : Finset K := {0, 1} ∪ T₀ ∪ Finset.univ.image fun j => (Q j).ev x
   have hT : 1 < T.card := Finset.one_lt_card.2 ⟨0, by simp [T], 1, by simp [T], zero_ne_one⟩
   obtain ⟨A, hA⟩ := exists_finset_poles_or_values hx T

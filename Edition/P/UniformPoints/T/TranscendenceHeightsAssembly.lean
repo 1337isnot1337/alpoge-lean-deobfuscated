@@ -17,12 +17,12 @@ theorem transcendence_heights_main (hSq : UniformPoints2.W.SupportFromAdaptedVal
   have hSquareNe : s * s ≠ 0 := mul_ne_zero s0 s0
   obtain ⟨A, β, h, hExistsRep, hSetMem, hLocalSpec⟩ := hLocalData O hO.2
   obtain ⟨hBetaMem, hBetaSpec, hA⟩ := hLocalSpec.mem
-  obtain ⟨denomPoly, hBasisSpec, -⟩ := hLocalSpec.shiftDerivation
+  obtain ⟨dualDerivs, hBasisSpec, -⟩ := hLocalSpec.shiftDerivation
   obtain ⟨hDenomNe, hChangeFormula⟩ := (hDualDerivations k K fg σ h hBasisSpec.tb).2 z D hCoordForm
   have h0 : ∀ j, h j ≠ 0 := hBasisSpec.tb.1.ne_zero
   have P0 : ∏ j, h j ≠ 0 := Finset.prod_ne_zero_iff.2 fun j _ => h0 j
   have key : ∀ O', HasAdaptedValuationBasis k σ A O' → (g * ((∏ j, h j) / map_log_jacobian_det D h) ^ m) ^ (s * s) / β ^ m ∈ O' ∧ ∀ j, β ^ (s * s) / h j ∈ O' := fun O' pa => by
-    obtain ⟨c1, c2⟩ := (supported_log_derivative_bounds k K fg σ h denomPoly hBasisSpec ∅ A β hLocalSpec).2 O' pa
+    obtain ⟨c1, c2⟩ := (supported_log_derivative_bounds k K fg σ h dualDerivs hBasisSpec ∅ A β hLocalSpec).2 O' pa
     obtain ⟨a1, u, i, du, hPlaceSpec⟩ := pa
     obtain ⟨hPlaceData, huMem, ⟨π, un⟩, hPlaceBound, -⟩ := hAdaptedBasisProps k K fg σ O' u i du
     rcases ((O'.valuation_le_one_iff β).2 (a1 β hBetaMem)).eq_or_lt with e | e
@@ -46,7 +46,7 @@ theorem transcendence_heights_main (hSq : UniformPoints2.W.SupportFromAdaptedVal
         obtain ⟨a, hAEq12⟩ := hUpdateMemRange j
         exact ⟨a, a, 1, Nat.one_le_pow _ _ (Nat.pos_of_ne_zero s0), 0, Nat.zero_le _, by rw [pow_one, pow_zero, div_one, hAEq12]⟩)
       have hw := ((hLocalJacobianBound3 k K fg σ z D hCoordForm O' hPlaceData).2.1 _ i m g 1 (hPlaceBound π un) (by rwa [Function.update_self])).1 hLocalBound
-      rw [hChangeFormula denomPoly hBasisSpec] at hw
+      rw [hChangeFormula dualDerivs hBasisSpec] at hw
       refine ⟨scaled_power_mem_of_valuation_le_pow hDenomNe hBetaSpec hw ((scaled_det_valuation_le O' _ h _ i (hAdaptedBasisProps k K fg σ O' _ i (hPlaceBound π un)).2.1 fun a b => c2 e a _).trans_eq (by rw [Function.update_self])) (hValLower β hBetaMem hBetaSpec), fun j => ?_⟩
       rw [coordWeight (h0 j), map_pow]
       exact (pow_le_pow_left₀ zero_le (un.2.2 β e) _).trans (hValLower _ (hA j) (h0 j))
@@ -59,10 +59,10 @@ theorem transcendence_heights_main (hSq : UniformPoints2.W.SupportFromAdaptedVal
     rwa [one_mul, pow_one, map_div₀, div_le_iff₀ ((Valuation.pos_iff _).2 P0), ← map_mul, ← mul_one (O.valuation (map_log_jacobian_det D h))] at hw
   obtain ⟨-, hvMem, -, -, hvSpec, -⟩ := hAdaptedBasisProps k K fg σ O v i hvSpec9
   rcases le_total (O.valuation β) (O.valuation (v i) ^ (s * s)) with q | q
-  · obtain ⟨⟨hBasisLeft, hBasisRight, -⟩, r⟩ := hDualDerivations k K fg σ v hvSpec9.1
+  · obtain ⟨⟨dualDerivsV, hDualDerivsV, -⟩, r⟩ := hDualDerivations k K fg σ v hvSpec9.1
     refine ⟨v, hvMem, valuation_le_pow_of_scaled_power_mem hDenomNe P0 hBetaSpec hSquareNe hGlobalMem q ?_⟩
-    rw [(r z D hCoordForm).2 hBasisLeft hBasisRight h, map_mul, map_mul, mul_assoc, ← map_mul, map_prod]
-    exact mul_le_mul_right (hvSpec hBasisLeft hBasisRight h).1 _
+    rw [(r z D hCoordForm).2 dualDerivsV hDualDerivsV h, map_mul, map_mul, mul_assoc, ← map_mul, map_prod]
+    exact mul_le_mul_right (hvSpec dualDerivsV hDualDerivsV h).1 _
   rcases log k K fg σ z D hCoordForm O v h i (s ^ 4) hvSpec9 un (fun j => ⟨hSetMem _ (hA j), by
     rw [show s ^ 4 = s * s * (s * s) by ring, pow_mul]
     exact (pow_le_pow_left₀ zero_le q _).trans ((map_pow _ _ _).ge.trans (hGlobalCoord j))⟩) with a | ⟨i₀, y, hUpdatedCoords, e, r⟩

@@ -17,8 +17,8 @@ namespace ProjectiveVarieties2.D
 open MvPolynomial hiding funext
 open IsLocalRing ProjectiveVarieties2.B ProjectiveVarieties2.B.AuxInequalities DerivationHeights.Frame2.J
 theorem derivations_compatible_with_valuation : GeometricHypotheses → primeReductionContent → SmoothOrbitRelationClosed → derivationsPreserveValuation := by
-  intro o hHeightBound pr N n d a b K _ _ O I m hScaleChain R _ _ x V y D hThetaProd ⟨hV, v3, hRatioLe⟩ homogeneousCoefficients_comp_equiv
-  obtain ⟨-, -, hKey, e₀, cn⟩ := hHeightBound N n d a b K O I m hScaleChain
+  intro o hPrimeReduction pr N n d a b K _ _ O I m hScaleChain R _ _ x V y D hThetaProd ⟨hV, v3, hRatioLe⟩ homogeneousCoefficients_comp_equiv
+  obtain ⟨-, -, hKey, e₀, cn⟩ := hPrimeReduction N n d a b K O I m hScaleChain
   have nN : n + 1 ≤ N := ((o.additionLawsExistIff N n O _).2 hScaleChain).2.2 inferInstance
   have hMapComapEq : (I.comap (map O.subtype)).map (map O.subtype) = I := (o.closure N K K O O (RingHom.id _) I fun _ => rfl).1
   have hSaturated : hom_isSaturated I = I := le_antisymm (W.primeEmbedding2.isPrime_and_saturated m).2 (TangentIdeal.le_saturation2 I)

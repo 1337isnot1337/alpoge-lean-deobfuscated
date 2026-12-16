@@ -35,7 +35,7 @@ def CopySeparationOrVanishing (ε κ₁ K₁ : ℝ) : Prop := ∀ {Ω₁ Ω₂ �
     κ₁ ≤ ((μ₁.abelianProd μ₂).copyFiltration W).hProb2 (fun p => (Δ : ℤ) ≤ |Y p.1.2 - Y p.2.2|) ∧
     μ₁.expect2 (fun ω => |(X ω : ℝ)|) + μ₂.expect2 (fun ω => |(Y ω : ℝ)|) ≤ K₁ * Δ
 
-def HasBoundedFibers : Prop := ∀ (s : ℕ) (ε : ℝ), ε ≤ 1 → 1 ≤ ε * s →
+def ExplicitCopySeparationOrVanishing : Prop := ∀ (s : ℕ) (ε : ℝ), ε ≤ 1 → 1 ≤ ε * s →
   CopySeparationOrVanishing ε (1 / 2 ^ (16000 * s ^ 2)) (2 ^ (16000 * s ^ 2))
 
 def QuotientEntropyGivenProductBound : Prop := ∀ (s : ℕ) (η : ℝ), η ≤ 1 → 1 ≤ η * s → ∀ (K : Type) [Field K] [NumberField K] (A B C : Finset K)
@@ -64,7 +64,7 @@ def ObstructionOfSmallSumProduct : Prop := ∀ n u R₀ : ℕ, expTower 3 (3 * 1
     (#(A + B) : ℝ) ≤ #A * #B * (N : ℝ) ^ (-(1 / (n + 1) : ℝ)) →
     (#(A * C) : ℝ) ≤ #A * #C * (N : ℝ) ^ (-(1 / (n + 1) : ℝ)) → LocalConcentration K (1 / u) u R₀
 
-def EntropyToObstructionReduction : Prop := ExplicitCopyEntropyBound → HasBoundedFibers → QuotientEntropyGivenProductBound → ValuationScaleOfCopySeparation → ExplicitValuationClosenessBound → ObstructionOfSmallSumProduct
+def EntropyToObstructionReduction : Prop := ExplicitCopyEntropyBound → ExplicitCopySeparationOrVanishing → QuotientEntropyGivenProductBound → ValuationScaleOfCopySeparation → ExplicitValuationClosenessBound → ObstructionOfSmallSumProduct
 
 def QuadraticUnitCircleCount : Prop := ∀ (r H : ℕ) (K : Type) [Field K] [NumberField K] (U : Finset K),
   finrank ℚ K ≤ r → (∀ x ∈ U, affineHeight2 x ≤ H) → #U ≤ 2 ^ (10 * (r + 1) ^ 3 * (H + 1))

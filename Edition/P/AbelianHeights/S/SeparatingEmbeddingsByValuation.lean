@@ -58,10 +58,10 @@ theorem exists_doubling_element (hC : ScaledPointProperties) (s : FinitePlace5) 
       rw [mul_sub, ← pow_add, Nat.add_sub_cancel' hab.le, mul_one], map_mul, map_pow, hζ1, one_pow, one_mul, h1]
   by_contra hcon
   push_neg at hcon
-  have hNearRoot : ∀ i ∈ Finset.range l, ∃ z ∈ S, w (j (ζ ^ i) - z) < 1 := fun i _ =>
+  have hNearElementOfS : ∀ i ∈ Finset.range l, ∃ z ∈ S, w (j (ζ ^ i) - z) < 1 := fun i _ =>
     hcon _ (le_of_eq (by rw [map_pow, hζ1, one_pow]))
-  choose! f hMapLe2 hf using hNearRoot
-  have hNonzero : ∀ a ∈ Finset.range l, ∀ b ∈ Finset.range l, a < b → f a ≠ f b := by
+  choose! f hMapLe2 hf using hNearElementOfS
+  have hInj : ∀ a ∈ Finset.range l, ∀ b ∈ Finset.range l, a < b → f a ≠ f b := by
     intro a ha b hb hab he
     have h1 := hf a ha
     have h2 := hf b hb
@@ -75,8 +75,8 @@ theorem exists_doubling_element (hC : ScaledPointProperties) (s : FinitePlace5) 
   obtain ⟨a, ha, b, hb, hab, heq⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to
     (by rw [Finset.card_range]; omega) hMapLe2
   rcases lt_or_gt_of_ne hab with h | h
-  · exact hNonzero a ha b hb h heq
-  · exact hNonzero b hb a ha h heq.symm
+  · exact hInj a ha b hb h heq
+  · exact hInj b hb a ha h heq.symm
 
 variable {F : Type} [Field F] [Algebra AlgebraicNumbers3 F] {K₀ : IntermediateField AlgebraicNumbers3 F} {N : Type*} [Field N] [Algebra F N]
 
@@ -99,7 +99,7 @@ theorem eq_algebra_map_of_residue_agreement {s : FinitePlace5} {v : Valuation F 
       rwa [map_inv₀, map_inv₀, inv_inj] at this
   intro x hx
   classical
-  obtain ⟨K, π, hSK, hPiEq, hPiNeZero, hPiValue, hPiSign⟩ := hP.level (insert x (Finset.univ.image T))
+  obtain ⟨K, π, hSK, hPiMem, hPiNeZero, hPiValue, hValPowPi⟩ := hP.level (insert x (Finset.univ.image T))
   have hxK : x ∈ K := hSK (by simp)
   have hTK : ∀ i, T i ∈ K := fun i => hSK (by simp)
   have hClosureLe2 : Subfield.closure (Set.range T) ≤ K := Subfield.closure_le.2 (by rintro _ ⟨i, rfl⟩; exact hTK i)
@@ -124,9 +124,9 @@ theorem eq_algebra_map_of_residue_agreement {s : FinitePlace5} {v : Valuation F 
           algebraMap F N (q.derivative.eval y) := by
         rw [derivative_map, eval_map, eval₂_at_apply]
       have hd : w (σ y - algebraMap F N y) < 1 := hσ y hy
-      have hRootBound := taylor_remainder_valuation_le w (q.map (algebraMap F N)) (fun i => by rw [coeff_map, hw]; exact (hq i).2)
+      have hTaylorRem := taylor_remainder_valuation_le w (q.map (algebraMap F N)) (fun i => by rw [coeff_map, hw]; exact (hq i).2)
         (a := algebraMap F N y) (h := σ y - algebraMap F N y) (by rw [hw]; exact hy) hd.le
-      rw [show algebraMap F N y + (σ y - algebraMap F N y) = σ y by ring, hDerivEval, ← e1, ← e2] at hRootBound
+      rw [show algebraMap F N y + (σ y - algebraMap F N y) = σ y by ring, hDerivEval, ← e1, ← e2] at hTaylorRem
       have hValProd : w (algebraMap F N (q.derivative.eval y) * (σ y - algebraMap F N y)) =
           w (σ y - algebraMap F N y) := by
         rw [map_mul, hw, hq', one_mul]
@@ -137,7 +137,7 @@ theorem eq_algebra_map_of_residue_agreement {s : FinitePlace5} {v : Valuation F 
             algebraMap F N (q.derivative.eval y) * (σ y - algebraMap F N y)) <
             w (algebraMap F N (q.derivative.eval y) * (σ y - algebraMap F N y)) := by
           rw [hValProd]
-          calc _ ≤ w (σ y - algebraMap F N y) ^ 2 := hRootBound
+          calc _ ≤ w (σ y - algebraMap F N y) ^ 2 := hTaylorRem
             _ < w (σ y - algebraMap F N y) := by rw [sq]; exact mul_lt_of_lt_one_left hDeriv27 hd
         have := Valuation.map_add_eq_of_lt_left w hlt
         rwa [add_sub_cancel, hValProd] at this
@@ -146,14 +146,14 @@ theorem eq_algebra_map_of_residue_agreement {s : FinitePlace5} {v : Valuation F 
         exact K.sum_mem fun i _ => K.mul_mem (hClosureLe2 (hq i).1) (K.pow_mem hyMem _)
       by_cases hqProp4 : q.eval y = 0
       · rw [hqProp4, map_zero, map_zero, sub_zero, map_zero] at hD; rw [← hD]; exact zero_le
-      obtain ⟨n, hn⟩ := hPiSign _ hEvalMem hqProp4
+      obtain ⟨n, hn⟩ := hValPowPi _ hEvalMem hqProp4
       obtain ⟨m, rfl | rfl⟩ := Int.eq_nat_or_neg n
       · rw [zpow_natCast] at hn
         have hm : m ≠ 0 := by rintro rfl; rw [pow_zero] at hn; exact absurd hqEval (by rw [hn]; exact lt_irrefl _)
         set y₁ := q.eval y / algebraMap AlgebraicNumbers3 F π ^ m with hRewrite17
         have hP1 : algebraMap AlgebraicNumbers3 F π ≠ 0 := fun h => by
           have := hP.const π; rw [h, map_zero] at this; exact hValPiPos.ne this
-        have hyOneMem : y₁ ∈ K := K.div_mem hEvalMem (K.pow_mem hPiEq m)
+        have hyOneMem : y₁ ∈ K := K.div_mem hEvalMem (K.pow_mem hPiMem m)
         have hy₁ : v y₁ ≤ 1 := le_of_eq (by
           rw [hRewrite17, map_div₀, map_pow, hP.const, hn, div_self (pow_ne_zero _ hValPiPos.ne')])
         have hEvalFactor : q.eval y = algebraMap AlgebraicNumbers3 F π ^ m * y₁ := by
@@ -182,10 +182,10 @@ theorem exists_bounded_separating_element (hC : ScaledPointProperties) {s : Fini
   have : Fintype (F →ₐ[K₀] N) := Fintype.ofFinite _
   have hj : ∀ c, w (((algebraMap F N).comp (algebraMap AlgebraicNumbers3 F)) c) = s.v c := fun c => by
     rw [RingHom.comp_apply, hw, hc]
-  obtain ⟨a, ha, hDoubling⟩ := exists_doubling_element hC s w _ hj (Finset.univ.image fun τ : F →ₐ[K₀] N => τ x)
-  simp only [RingHom.comp_apply] at hDoubling
+  obtain ⟨a, ha, hAvoid⟩ := exists_doubling_element hC s w _ hj (Finset.univ.image fun τ : F →ₐ[K₀] N => τ x)
+  simp only [RingHom.comp_apply] at hAvoid
   have hConjDistGe : ∀ τ : F →ₐ[K₀] N, 1 ≤ w (τ x - algebraMap F N (algebraMap AlgebraicNumbers3 F a)) := fun τ => by
-    rw [Valuation.map_sub_swap]; exact hDoubling _ (Finset.mem_image_of_mem _ (Finset.mem_univ τ))
+    rw [Valuation.map_sub_swap]; exact hAvoid _ (Finset.mem_image_of_mem _ (Finset.mem_univ τ))
   have hB1 : 1 ≤ w (algebraMap F N x - algebraMap F N (algebraMap AlgebraicNumbers3 F a)) :=
     hConjDistGe (IsScalarTower.toAlgHom K₀ F N)
   refine ⟨(x - algebraMap AlgebraicNumbers3 F a)⁻¹, fun τ => ?_, ?_⟩
@@ -218,7 +218,7 @@ theorem exists_simultaneous_separator2 (hC : ScaledPointProperties) {s : FiniteP
     rw [RingHom.comp_apply, hw, hc]
   induction S using Finset.induction_on with
   | empty => exact ⟨0, fun τ => by simp, by simp⟩
-  | insert σ₀ S hSigmaZero ih =>
+  | insert σ₀ S hSigmaNotMem ih =>
     obtain ⟨z, hz, hzSpec⟩ := ih (fun h => hS (Finset.mem_insert_of_mem h))
     obtain ⟨y, hy, hySpec⟩ := hA σ₀ (fun h => hS (by rw [← h]; exact Finset.mem_insert_self _ _))
     obtain ⟨c, hc1, hDoubling⟩ := exists_doubling_element hC s w _ hj ((insert σ₀ S).image fun σ : F →ₐ[K₀] N =>
@@ -292,7 +292,7 @@ public theorem embedding_separation_spec : embeddingSeparationStep := by
       rw [e, sub_self, map_zero] at h1
       exact absurd h1 (by norm_num)
   have hint : IsIntegral (adjoin AlgebraicNumbers3 (Set.range T)) z := IsIntegral.of_finite _ z
-  have hRootsBound : ∀ r ∈ (minpoly (adjoin AlgebraicNumbers3 (Set.range T)) z).aroots (AlgebraicClosure F),
+  have hRootFromEmbedding : ∀ r ∈ (minpoly (adjoin AlgebraicNumbers3 (Set.range T)) z).aroots (AlgebraicClosure F),
       ∃ τ : F →ₐ[adjoin AlgebraicNumbers3 (Set.range T)] AlgebraicClosure F, τ z = r := by
     intro r hr
     have hzu : z ∈ adjoin (adjoin AlgebraicNumbers3 (Set.range T)) (Set.univ : Set F) := subset_adjoin _ _ (Set.mem_univ z)
@@ -305,7 +305,7 @@ public theorem embedding_separation_spec : embeddingSeparationStep := by
     (algebraMap (adjoin AlgebraicNumbers3 (Set.range T)) (AlgebraicClosure F)) with hp
   have hMonic : p.Monic := (minpoly.monic hint).map _
   have hRootValLeOne : ∀ r ∈ p.roots, w r ≤ 1 := fun r hr => by
-    obtain ⟨τ, rfl⟩ := hRootsBound r hr; exact hz τ
+    obtain ⟨τ, rfl⟩ := hRootFromEmbedding r hr; exact hz τ
   have hcoeff : ∀ i, v (algebraMap (adjoin AlgebraicNumbers3 (Set.range T)) F
       ((minpoly (adjoin AlgebraicNumbers3 (Set.range T)) z).coeff i)) ≤ 1 := by
     intro i
@@ -332,7 +332,7 @@ public theorem embedding_separation_spec : embeddingSeparationStep := by
     refine Multiset.prod_eq_one fun u hu => ?_
     obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.1 hu
     obtain ⟨hNonzero, hr'⟩ := hnd.mem_erase_iff.1 hr
-    obtain ⟨τ, rfl⟩ := hRootsBound r hr'
+    obtain ⟨τ, rfl⟩ := hRootFromEmbedding r hr'
     have hτ : τ ≠ IsScalarTower.toAlgHom (adjoin AlgebraicNumbers3 (Set.range T)) F (AlgebraicClosure F) := by
       rintro rfl; exact hNonzero rfl
     simp only [Function.comp_apply]

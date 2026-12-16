@@ -118,7 +118,7 @@ theorem vanishes_succ_of_wronskian_updates (z : f (c.pt v) = 0) (n : local_const
 
 omit h a b in
 theorem hSmul3 (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) (wo : FunctionalTranscendence.BoundedWronskianPowerExpansion) (wz : LinearGroup.WronskianNonvanishing)
-    (disjoint_center : LinearGroup.WronskianGaloisEquivariance) : truncatedSpace := by
+    (disjoint_center : LinearGroup.WronskianGaloisEquivariance) : AdaptedPointTransferByGaloisCompatibility := by
   intro D C σ y y' u N m w ι F F' p d hDegree mk
   obtain ⟨c, -⟩ := height_bound_of_offdiag D
   obtain ⟨-, -, -, -, holomorphic⟩ := hFinMod D c

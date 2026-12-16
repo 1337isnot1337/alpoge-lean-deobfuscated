@@ -79,7 +79,7 @@ theorem iterate_growth_scale_bound {F : ℕ → ℕ} (g : MonotoneWithAckermannL
   ⟨(g.mono.iterate n (le_affineLineGrading_of_le (scaleOfGrowthBound g b) x i le_rfl)).trans_eq (Function.iterate_add_apply F n i R).symm⟩
 def GeneratorBounds (F : ℕ → ℕ) : Prop := forAllGenerators fun D C M R => ∃ c k, PureShimuraBounds2.F.optimalFinitenessBound D M (C.θ M) (C.ζ M) c k ∧ k ≤ F^[9] R ∧
   ∀ δ, c δ 1 ≤ F^[19] (δ + R)
-theorem boxFinset (hFirstInput6 : PureShimuraBounds2.F.SpecialStructureSpec) (left_supplement_of_base : PureShimuraBounds2.F.frameExistence2) {F : ℕ → ℕ} (ok : ReductionInputs F) : GeneratorBounds F := fun D C M R sd hNormHeight2 l => by
+theorem boxFinset (hFirstInput6 : PureShimuraBounds2.F.SpecialStructureSpec) (left_supplement_of_base : PureShimuraBounds2.F.OptimalFinitenessFromThetaBounds) {F : ℕ → ℕ} (ok : ReductionInputs F) : GeneratorBounds F := fun D C M R sd hNormHeight2 l => by
   obtain ⟨S, N, rfl, -⟩ := hNormHeight2.rankStructure hNormHeight2
   obtain ⟨B, al⟩ := (S.C D).base M l.1 l.2.1
   have g := ok.inducedMap.1.toMonotoneWithAckermannLowerBound

@@ -175,15 +175,15 @@ theorem eq_of_weight_eq_and_coord_eq {lam : ℚ} (hLamNe4 : lam ≠ 0) {m m' : F
   · exact key.1
   · exact key.2
 
-theorem top_weight_swap {f : BinaryPolynomial2} {lam μ : ℚ} (h : IsMaxWeight f lam μ) (hLamNe4 : 0 < lam) :
+theorem top_weight_swap {f : BinaryPolynomial2} {lam μ : ℚ} (h : IsMaxWeight f lam μ) (hLamPos : 0 < lam) :
     IsMaxWeight (rename (Equiv.swap 0 1) f) (1 / lam) (μ / lam) := by
   obtain ⟨hle, m, hm, hWitnessSpec⟩ := h
   rw [IsMaxWeight, support_rename_of_injective (Equiv.injective _)]
   refine ⟨fun m' hm' => ?_, Finsupp.mapDomain (Equiv.swap 0 1) m, Finset.mem_image_of_mem _ hm,
-    by rw [weight_swap_reciprocal hLamNe4.ne', hWitnessSpec]⟩
+    by rw [weight_swap_reciprocal hLamPos.ne', hWitnessSpec]⟩
   obtain ⟨m, hm, rfl⟩ := Finset.mem_image.1 hm'
-  rw [weight_swap_reciprocal hLamNe4.ne']
-  exact div_le_div_of_nonneg_right (hle m hm) hLamNe4.le
+  rw [weight_swap_reciprocal hLamPos.ne']
+  exact div_le_div_of_nonneg_right (hle m hm) hLamPos.le
 
 theorem edge_swap_eq_sum (f : BinaryPolynomial2) {lam : ℚ} (hLamNe4 : lam ≠ 0) (μ : ℚ) :
     edgePolynomial (rename (Equiv.swap 0 1) f) (1 / lam) (μ / lam) =

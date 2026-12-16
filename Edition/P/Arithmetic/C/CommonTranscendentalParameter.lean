@@ -35,7 +35,7 @@ theorem valuation_inv_lt_one_iff : U.valuation x⁻¹ < 1 ↔ x = 0 ∨ x ∉ U 
   · rw [← U.valuation_le_one_iff, map_inv₀, inv_lt_one₀ (zero_lt_iff.2 (by simpa using x0))]
     simp only [x0, false_or, not_le]
 
-variable [IsAlgClosed K] [CharZero K] [hasGraphSizeBound K L] (h : HypRightInvertible) (hW : ∀ q : ℚ, (q : K) ∈ W)
+variable [IsAlgClosed K] [CharZero K] [hasGraphSizeBound K L] (h : HypResidueGluing) (hW : ∀ q : ℚ, (q : K) ∈ W)
 include h hW
 
 theorem mem_local_ring_of_mem_all_above (hf : Transcendental K f) (hU : LiesOver3 W U) (hx : ∀ U', LiesOver3 W U' → compare_of_coordinate_dependence W f U = compare_of_coordinate_dependence W f U' → x ∈ U') :
@@ -143,7 +143,7 @@ theorem exists_covering_functions (hx : Transcendental K x) (hy : Transcendental
 end CommonParameter
 open CommonParameter
 
-theorem exists_common_parameter_of_finite (h : HypRightInvertible) : FiniteUnionOfResidualLoci := by
+theorem exists_common_parameter_of_finite (h : HypResidueGluing) : FiniteUnionOfResidualLoci := by
   intro K L _ _ _ _ _ _ W hW s ne
   induction ne using Finset.Nonempty.cons_induction with
   | singleton x =>

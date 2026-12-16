@@ -84,7 +84,7 @@ include hf in
 theorem F_mem_range_toFiltration {v : CoordSpace p} (hWitness : v ≠ 0) : Y.F v ∈ Set.range i.toFiltration3 := by
   obtain ⟨j, hj⟩ := Finsupp.ne_iff.1 hWitness
   obtain ⟨g, hg, -⟩ := exists_finitaryGL_map_coordForm (d := v) (admissible_coordForm j) hj
-  rw [← Y.F_smul_weight _ v (inv_ne_zero hj), show (v j)⁻¹ • v = g.1 (e p 0) from hg.symm, ← Y.F_equivariant g _ (e_ne_zero2 0)]
+  rw [← Y.F_smul_invariant _ v (inv_ne_zero hj), show (v j)⁻¹ • v = g.1 (e p 0) from hg.symm, ← Y.F_equivariant g _ (e_ne_zero2 0)]
   exact action_mem_range_toFiltration i hf g
 include hh in
 theorem H_mem_range_toFiltration {φ : CoordDual p} (hφ : IsAdmissibleForm p φ) : Y.H φ ∈ Set.range i.toFiltration3 := by
@@ -107,8 +107,8 @@ theorem filtrationPairAxioms_invFun :
   have H₁ := H (admissible_coordForm 1)
   have F₀₁ : e p 0 + e p 1 ≠ 0 := projectiveVector_one (p := p) ▸ projectiveVector_ne_zero _
   have hSumCoord2 : IsAdmissibleForm p (coordForm2 p 0 + coordForm2 p 1) := by simpa [vectorToForm_add] using admissible_vectorToForm F₀₁
-  refine ⟨fun g d hd => toFiltration_injective i ?_, fun g φ hφ => toFiltration_injective i ?_, fun c d hc => by rw [Y.F_smul_weight c d hc],
-    fun c φ hc => by rw [Y.H_smul_weight c φ hc], ?_, ?_, ?_, ?_, ?_, toFiltration_injective i ?_, toFiltration_injective i ?_⟩
+  refine ⟨fun g d hd => toFiltration_injective i ?_, fun g φ hφ => toFiltration_injective i ?_, fun c d hc => by rw [Y.F_smul_invariant c d hc],
+    fun c φ hc => by rw [Y.H_smul_invariant c φ hc], ?_, ?_, ?_, ?_, ?_, toFiltration_injective i ?_, toFiltration_injective i ?_⟩
   · rw [i.toFiltration_equivariant, F hd, F (g.1.map_ne_zero_iff.2 hd), Y.F_equivariant g d hd]
   · rw [i.toFiltration_equivariant, H hφ, H (hφ.dualAction g), Y.G_equivariant g φ hφ]
   · exact (firstMoment_mapFiltration _ (i.size2 Unit) _).symm.trans (F₀.symm ▸ Y.mean :)

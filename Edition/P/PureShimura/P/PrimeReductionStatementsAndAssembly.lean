@@ -72,8 +72,8 @@ structure ParameterBoundsSetup : Prop where
   hFinMod : (S.C D).r 3 ≤ R ∧ flagWeightsSatisfy R ((S.C D).ζ 3)
   x_of_ground_relation_and_m : ∃ c ≤ R, ∃ n ≤ R, conductorInertiaConst S D c n
   hIgnore : ∃ r₀ ≤ R, ∃ _ : Fact r₀.Prime, 2 < r₀ ∧ (∀ y ∈ D.X, y ∈ project2 U₀ → SourceHypotheses.Condition D r₀ y) ∧ QuantitativeReduction.BoundedReductionWitnesses S D R r₀
-def singleTowerBoundStatement : Prop := ∀ D U₀ R, absoluteConstsBounded R → ParameterBoundsSetup S D U₀ R → ∃ c ≤ A 300 R, TrdegTowerFormula S D U₀ c
-def pairedTowerBoundStatement : Prop := ∀ D D' U₀ shiftedIndexPrime f R, absoluteConstsBounded R → ParameterBoundsSetup S D U₀ R → boundedRepresentationExtras D R → ParameterBoundsSetup S D' shiftedIndexPrime R → f ≤ R → ∃ c ≤ A 300 R, pairedTowerConst S D D' U₀ shiftedIndexPrime f c
-def frameworkImpliesTowerBounds : Prop := F.CanonicalHeights2 → F.SpecialLieStructure → F.MinimalLieDomainProperties → F.LieDomainTransportByIsomorphism → PureShimura2.AdaptedPolynomialBasis → PureShimura2.QuadraticProjectionBound → LinearGroup.BlockStatementFamily → PadicFrobeniusLift.CoordinateDenominatorBound → Siegel2.uniformHeightOrSubspace.EffectiveConductorInertiaBound → EffectiveBounds3.uniformDimensionWitnessBound2 →
-  ∀ S, GeometricPointStabilizers.Ext S → GeometricPointStabilizers.LAdicLieSpanContains S → GeometricPointStabilizers.TorusDecompositionFacts → singleTowerBoundStatement S ∧ pairedTowerBoundStatement S
+def SingleTowerConstantBound : Prop := ∀ D U₀ R, absoluteConstsBounded R → ParameterBoundsSetup S D U₀ R → ∃ c ≤ A 300 R, KillingProjectionExponent S D U₀ c
+def PairedTowerConstantBound : Prop := ∀ D D' U₀ shiftedIndexPrime f R, absoluteConstsBounded R → ParameterBoundsSetup S D U₀ R → boundedRepresentationExtras D R → ParameterBoundsSetup S D' shiftedIndexPrime R → f ≤ R → ∃ c ≤ A 300 R, pairedTowerConst S D D' U₀ shiftedIndexPrime f c
+def frameworkImpliesTowerBounds : Prop := F.CanonicalHeights2 → F.SpecialLieStructure → F.MinimalLieDomainProperties → F.LieDomainTransportByIsomorphism → PureShimura2.AdaptedPolynomialBasis → PureShimura2.QuadraticProjectionBound → LinearGroup.BlockStatementFamily → PadicFrobeniusLift.CoordinateDenominatorBound → Siegel2.uniformHeightOrSubspace.EffectiveConductorInertiaBound → EffectiveBounds3.BoundedStabilizerConstant →
+  ∀ S, GeometricPointStabilizers.Ext S → GeometricPointStabilizers.LAdicLieSpanContains S → GeometricPointStabilizers.TorusDecompositionFacts → SingleTowerConstantBound S ∧ PairedTowerConstantBound S
 end PureShimuraBounds2.Setup6

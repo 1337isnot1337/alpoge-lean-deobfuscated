@@ -16,7 +16,7 @@ namespace ArithmeticResults.SumProduct2
 open Finset Real
 open scoped Classical
 
-private theorem log_error_le_of_prob_le_kappa (p κ S : ℝ) (hpk : p ≤ κ) (hκ : 0 < κ) (hFourthPower3 : κ ≤ 1 / 4)
+private theorem log_error_le_of_prob_le_kappa (p κ S : ℝ) (hpk : p ≤ κ) (hκ : 0 < κ) (hKappaLeQuarter : κ ≤ 1 / 4)
     (hS : 0 ≤ S) :
     (1 - p) * -Real.log (1 - κ) + p * (Real.log 2 - Real.log κ) + Real.sqrt p * (S / 2) ≤
       κ * (1 - Real.log κ) + κ * Real.log 2 + Real.sqrt κ * S := by

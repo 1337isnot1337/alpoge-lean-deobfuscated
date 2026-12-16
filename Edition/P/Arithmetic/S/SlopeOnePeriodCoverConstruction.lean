@@ -174,7 +174,7 @@ theorem lift_mem_C {t : ℕ} (hCE : RootConstraintExpansion) (hAuxExists2 : auxi
     generalize clippedFloor t ^ 2 = hVolumeBound at hn1 hDegBound ⊢
     generalize certificateWeightBound t = k at hDegBound ⊢
     nlinarith
-  have hinj : Function.Injective (fun v : Fin 3 => ((exists_root_of_pow_eq v : ResidueClosureWittVectors p)).coeff 0) := by
+  have hinj : Function.Injective (fun v : Fin 3 => ((periodSlopes v : ResidueClosureWittVectors p)).coeff 0) := by
     have hp3 : 3 ≤ p := by omega
     have hc : ∀ z : ℤ, ((z : ResidueClosureWittVectors p)).coeff 0 = (z : PrimeFieldClosure p) := fun z =>
       map_intCast (WittVector.constantCoeff (p := p) (R := PrimeFieldClosure p)) z
@@ -185,9 +185,9 @@ theorem lift_mem_C {t : ℕ} (hCE : RootConstraintExpansion) (hAuxExists2 : auxi
       have := Nat.le_of_dvd two_pos h'; omega
     intro i j hij
     simp only [hc] at hij
-    fin_cases i <;> fin_cases j <;> simp [exists_root_of_pow_eq] at hij ⊢ <;>
+    fin_cases i <;> fin_cases j <;> simp [periodSlopes] at hij ⊢ <;>
       first | (apply h2; linear_combination hij) | (apply h2; linear_combination -hij)
-  obtain ⟨h, δ, hhNonzero, hhom, hδ, hmem⟩ := hAuxExists2 (certificateLevel t) p (PrimeFieldClosure p) (fun j => (exists_root_of_pow_eq j : ResidueClosureWittVectors p)) ((clippedFloor t) ^ 2) hinj hSqLtP hNodeLtP
+  obtain ⟨h, δ, hhNonzero, hhom, hδ, hmem⟩ := hAuxExists2 (certificateLevel t) p (PrimeFieldClosure p) (fun j => (periodSlopes j : ResidueClosureWittVectors p)) ((clippedFloor t) ^ 2) hinj hSqLtP hNodeLtP
   refine ⟨h, δ, hhNonzero, hhom, hδ.trans hcd, ?_⟩
   have hCoordinateDependence : ∀ k : Fin 2, constantDepth 2 ((certificateDepth 3 (certificateLevel t)) + 1) k = (fun _ : Constraint (clippedFloor t) => (certificateDepth 3 (certificateLevel t)) + 1) (Sum.inl k) := fun _ => rfl
   have hEvalEq : ev (PrimeFieldClosure p) (constantDepth 2 ((certificateDepth 3 (certificateLevel t)) + 1)) (fun i => wittVariables p (fun _ : Constraint (clippedFloor t) => (certificateDepth 3 (certificateLevel t)) + 1) (PrimeFieldClosure p) (.inl i)) =
@@ -295,13 +295,13 @@ theorem period_cover_reduction : PeriodCoverReduction := by
           simpa using hB.le.1
         · show logHouse b ≤ ((1 : ℕ) : ℝ) * θ
           have := hB.le.2 0
-          simpa [joinedRays, exists_root_of_pow_eq] using this
+          simpa [joinedRays, periodSlopes] using this
       · exact ((hF f).1 i).2.2
   have hrel : ∀ f : RelationIndex3 r, (∃ D, BoundedWeightedHomogeneous (certificateWeightBound t) (lossWeight r) (RelationIndex3.constraintPolynomial f) D) ∧
       aeval z (RelationIndex3.constraintPolynomial f) = 0 := fun f => ⟨⟨_, ConstraintFormBounds.is_form_relation_poly t f⟩, by
     have h := (hF f).2
     simp only [RelationIndex3.constraintPolynomial, joinedRays, map_sub, map_mul, map_pow, aeval_X, map_intCast]
-    show tt f 2 * (b - (exists_root_of_pow_eq f.1 : 𝓞 F) * a) - tt f 0 ^ f.e * tt f 1 = 0
+    show tt f 2 * (b - (periodSlopes f.1 : 𝓞 F) * a) - tt f 0 ^ f.e * tt f 1 = 0
     simp only [joinedRays] at h
     rw [h, sub_self]⟩
   have hlead : ∀ f : RelationIndex3 r, BoundedWeightedHomogeneous (certificateWeightBound t) (lossWeight r) (X (.inr (f, 2)) ^ C) (C * f.lossWeight 2) ∧

@@ -78,9 +78,9 @@ theorem exists_bounded_augmented_index (z : ScaleAtLeast65536 c) (l : r + j + m 
   exact ⟨Fintype.card ({p : Fin r // {p} ∈ 𝒯} × (Fin r ⊕ Fin m)), le_ack_six_of_scale_bound z _, ⟨(Fintype.equivFin _).symm⟩⟩
 variable (M0 : 0 < M) (hCubeMul : 3 ∣ M) (B : D.Base M θ 𝒯) (wt : HasLocalProductExpansion.LaurentPoly D M θ k)
 include M0 hCubeMul B wt
-theorem eq_zero_of_zsmul_eq_zero (hFlatRep : AugmentedCoordinateModelBound) (re : GramDeterminantAndGenerationBounds) (hFinMod : ProjectiveModelOfCoordinates) (one : ∀ T ∈ 𝒯, T.card = 1) (le : D.level2 M ≤ D.level2 1) (hJCastNonneg : 0 < j) (z : ScaleAtLeast65536 c)
+theorem eq_zero_of_zsmul_eq_zero (hFlatRep : AugmentedCoordinateModelBound) (re : GramDeterminantAndGenerationBounds) (hFinMod : ProjectiveModelOfCoordinates) (one : ∀ T ∈ 𝒯, T.card = 1) (le : D.level2 M ≤ D.level2 1) (hjPos : 0 < j) (z : ScaleAtLeast65536 c)
     (l : r + j + m ≤ c) (l' : k ≤ c) (redMap : coeffBound2 c (· ∈ natSmulCancels D.X θ)) {u : _ → Fin N → Fin m → ℂ} {q Φ} (p : productCoeff c Φ)
-    (c1 : ApproximableFamily D M (k * j) u Γ q) (valuation_condition_algebraic_iff : Corresponds Φ D u θ j) : Pair D.L D.y₀ Γ M (A 20 (A 1 c)) := by
+    (c1 : ApproximableFamily D M (k * j) u Γ q) (hCorresp : Corresponds Φ D u θ j) : Pair D.L D.y₀ Γ M (A 20 (A 1 c)) := by
   obtain ⟨c2, p2, hTriv⟩ := triv (D := D) (M := M) (k := k) (j := j) (θ := θ) z
   have hBigA : 65536 ≤ A 1 c := Nat.le_trans z (lA2 c)
   obtain ⟨ζ, hFinMod⟩ := hFinMod (A 1 c) hBigA
@@ -88,11 +88,11 @@ theorem eq_zero_of_zsmul_eq_zero (hFlatRep : AugmentedCoordinateModelBound) (re 
   obtain ⟨n₁, l₁, ⟨e₁⟩⟩ := exists_bounded_augmented_index (𝒯 := 𝒯) z l l'
   obtain ⟨n₂, l₂, ⟨e₂⟩⟩ := exists_bounded_augmented_index (𝒯 := 𝒯) (j := j) (m := 0) z (by omega) l'
   obtain ⟨Θ, hThetaSpec, hThetaProp⟩ := @hFinMod D Γ (c1.2.2.1.trans le) (k * (j + 1)) _ (_) (fun y => augmentedCoords 𝒯 j (θ y) (u y q)) n₁ e₁ hDegPos l₁
-    (hFlatRep D M k r θ 𝒯 M0 hCubeMul B wt one j N m u Γ q Φ c hJCastNonneg z l redMap p c1 valuation_condition_algebraic_iff)
-    (re D M k r θ 𝒯 M0 hCubeMul B wt one j N m u Γ q hJCastNonneg c1)
+    (hFlatRep D M k r θ 𝒯 M0 hCubeMul B wt one j N m u Γ q Φ c hjPos z l redMap p c1 hCorresp)
+    (re D M k r θ 𝒯 M0 hCubeMul B wt one j N m u Γ q hjPos c1)
   obtain ⟨θ', hTheta2Spec, hTheta2Prop⟩ := @hFinMod D (D.level2 M) le (k * (j + 1)) _ (_) (fun y => augmentedCoords 𝒯 j (θ y) Fin.elim0) n₂ e₂ hDegPos l₂
-    (hFlatRep D M k r θ 𝒯 M0 hCubeMul B wt one j 1 0 (fun _ _ => Fin.elim0) _ 0 _ c hJCastNonneg z (by omega) redMap p2 c2 hTriv)
-    (re D M k r θ 𝒯 M0 hCubeMul B wt one j 1 0 (fun _ _ => Fin.elim0) _ 0 hJCastNonneg c2)
+    (hFlatRep D M k r θ 𝒯 M0 hCubeMul B wt one j 1 0 (fun _ _ => Fin.elim0) _ 0 _ c hjPos z (by omega) redMap p2 c2 hTriv)
+    (re D M k r θ 𝒯 M0 hCubeMul B wt one j 1 0 (fun _ _ => Fin.elim0) _ 0 hjPos c2)
   refine ⟨n₂, n₁, Θ, θ', e₁.symm ∘ Prod.map id (Sum.map id Fin.elim0) ∘ e₂, ζ, _, e₁.symm.injective.comp ((Function.injective_id.prodMap
     (Function.injective_id.sumMap (Function.injective_of_subsingleton _))).comp e₂.injective), hThetaSpec, congruence_model_iff_imported_model.1 hTheta2Spec,
     fun y u => ⟨hThetaProp y u, (hTheta2Prop y u).trans (congrArg _ (funext fun x => funext fun i => ?_))⟩⟩

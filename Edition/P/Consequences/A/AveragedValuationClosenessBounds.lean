@@ -19,10 +19,10 @@ noncomputable def valuationCloseness {K : Type} [Field K] [NumberField K] (S : F
 
 theorem exceptional_of_comp_injective_of_le {σ τ F : Type} [CommRing F] {ι : σ → τ} (hι : Function.Injective ι)
     {v : τ → F} {e E : ℕ} (he : e ≤ E) (h : Exceptional2 e (v ∘ ι)) : Exceptional2 E v := by
-  obtain ⟨H, hMonicRel, ⟨hCoeffBound2, hEvalSpec⟩, hCardLeK⟩ := h
+  obtain ⟨H, hHNeZero, ⟨hCoeffBound2, hEvalSpec⟩, hEvalZero⟩ := h
   refine ⟨MvPolynomial.rename ι H, ?_, ⟨?_, ?_⟩, ?_⟩
   · intro h0
-    apply hMonicRel
+    apply hHNeZero
     apply MvPolynomial.rename_injective ι hι
     simpa using h0
   · exact (MvPolynomial.totalDegree_rename_le ι H).trans (hCoeffBound2.trans he)
@@ -31,7 +31,7 @@ theorem exceptional_of_comp_injective_of_le {σ τ F : Type} [CommRing F] {ι : 
     simp only [MvPolynomial.coeff_rename_mapDomain ι hι]
     exact hEvalSpec.trans (Nat.pow_le_pow_right (by norm_num) he)
   · rw [MvPolynomial.aeval_rename]
-    exact hCardLeK
+    exact hEvalZero
 
 private theorem log_norm_nonneg {K : Type} [Field K] [NumberField K] (q : HeightOneSpectrum (𝓞 K)) :
     0 ≤ logNorm2 q :=
@@ -63,7 +63,7 @@ private theorem sum_closeness_low_height_le {K : Type} [Field K] [NumberField K]
       ¬ Exceptional2 E (fun o : Option (Fin k') => o.elim s u) →
         (∑ q ∈ S, ∑ j, (max 0 (valuationOrder2 q (u j - 1)) : ℝ) * logNorm2 q) / finrank ℚ K ≤ B)
     (v : Fin (k + 1) → K) (hvNe20 : ∀ i, v i ≠ 0) (hSUnit : ∀ i, ∀ q ∉ S, valuationOrder2 q (v i) = 0)
-    (hCountBound10 : ¬ Exceptional2 E v) (hIndicatorSum : ∀ j : Fin k, v j.succ ≠ 1) (hs : affineHeight2 (v 0) ≤ T) :
+    (hNotExceptional : ¬ Exceptional2 E v) (hIndicatorSum : ∀ j : Fin k, v j.succ ≠ 1) (hs : affineHeight2 (v 0) ≤ T) :
     ∑ j ∈ (univ : Finset (Fin k)).filter (fun j => affineHeight2 (v j.succ) ≤ T), valuationCloseness S Δ (v j.succ) ≤ B := by
   set J := (univ : Finset (Fin k)).filter (fun j => affineHeight2 (v j.succ) ≤ T) with hIndexJ
   set emb := J.orderEmbOfFin rfl
@@ -73,7 +73,7 @@ private theorem sum_closeness_low_height_le {K : Type} [Field K] [NumberField K]
     calc ∑ j ∈ J, f (v j.succ) = ∑ j ∈ (univ : Finset (Fin #J)).map emb.toEmbedding, f (v j.succ) := by
           rw [Finset.map_orderEmbOfFin_univ J rfl]
       _ = ∑ i, f (u i) := Finset.sum_map _ _ _
-  have hDeltaLeJoint : #J ≤ k := (Finset.card_filter_le _ _).trans (by simp)
+  have hCardJLe : #J ≤ k := (Finset.card_filter_le _ _).trans (by simp)
   have hinj : Function.Injective
       (fun o : Option (Fin #J) => o.elim (0 : Fin (k + 1)) fun i => (emb i).succ) := by
     intro a b hab
@@ -86,10 +86,10 @@ private theorem sum_closeness_low_height_le {K : Type} [Field K] [NumberField K]
       fun o : Option (Fin #J) => o.elim (v 0) u := by
     funext o
     cases o <;> rfl
-  have key := hInduct10 #J hDeltaLeJoint (v 0) u (hvNe20 0) (fun i => ⟨hvNe20 _, hIndicatorSum _⟩)
+  have key := hInduct10 #J hCardJLe (v 0) u (hvNe20 0) (fun i => ⟨hvNe20 _, hIndicatorSum _⟩)
     (fun q hq => ⟨hSUnit 0 q hq, fun i => hSUnit _ q hq⟩) hs
     (fun i => (Finset.mem_filter.1 (J.orderEmbOfFin_mem rfl i)).2)
-    (fun h => hCountBound10 (exceptional_of_comp_injective_of_le hinj le_rfl (by rw [hcomp]; exact h)))
+    (fun h => hNotExceptional (exceptional_of_comp_injective_of_le hinj le_rfl (by rw [hcomp]; exact h)))
   rw [hsum]
   refine le_trans ?_ key
   rw [Finset.sum_comm, Finset.sum_div]
@@ -99,7 +99,7 @@ private theorem sum_closeness_low_height_le {K : Type} [Field K] [NumberField K]
     (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ S) fun q _ _ =>
       div_nonneg (mul_nonneg (le_max_left _ _) (log_norm_nonneg q)) (by positivity))
   have h3 : (Δ q : ℤ) ≤ 3 * valuationOrder2 q (u i - 1) := ((Finset.mem_filter.1 hq).2).resolve_left (hIndicatorSum _)
-  have hIndicatorNonneg : (Δ q : ℝ) ≤ 3 * (valuationOrder2 q (u i - 1) : ℝ) := by exact_mod_cast h3
+  have hDeltaLeReal : (Δ q : ℝ) ≤ 3 * (valuationOrder2 q (u i - 1) : ℝ) := by exact_mod_cast h3
   apply div_le_div_of_nonneg_right _ (by positivity)
   apply mul_le_mul_of_nonneg_right _ (log_norm_nonneg q)
   exact le_max_of_le_right (by linarith)
@@ -117,14 +117,14 @@ private theorem sum_closeness_le_with_errors {K : Type} [Field K] [NumberField K
       ρ / 3 * ∑ j : Fin k, affineHeight2 (v j.succ) / T := by
   have hnn : 0 ≤ ∑ j : Fin k, affineHeight2 (v j.succ) / T :=
     Finset.sum_nonneg fun j _ => div_nonneg (affineHeight_nonneg _) hT.le
-  have hHeightDivNonneg : 0 ≤ (if Exceptional2 E v then (1 : ℝ) else 0) := by split_ifs <;> norm_num
+  have hExceptIndNonneg : 0 ≤ (if Exceptional2 E v then (1 : ℝ) else 0) := by split_ifs <;> norm_num
   have hi1 : 0 ≤ ∑ j : Fin k, (if v j.succ = 1 then (1 : ℝ) else 0) :=
     Finset.sum_nonneg fun j _ => by split_ifs <;> norm_num
-  have hRhoTermNonneg : 0 ≤ affineHeight2 (v 0) / T := div_nonneg (affineHeight_nonneg _) hT.le
-  have hSumCloseLe : 0 ≤ (k : ℝ) * ρ / 3 := div_nonneg (mul_nonneg (Nat.cast_nonneg k) hRhoNonneg21) (by norm_num)
+  have hHeight0DivNonneg : 0 ≤ affineHeight2 (v 0) / T := div_nonneg (affineHeight_nonneg _) hT.le
+  have hKRhoThirdNonneg : 0 ≤ (k : ℝ) * ρ / 3 := div_nonneg (mul_nonneg (Nat.cast_nonneg k) hRhoNonneg21) (by norm_num)
   have hThirdNonneg2 : 0 ≤ ρ / 3 := by linarith
   by_cases hCases19 : Exceptional2 E v ∨ (∃ j : Fin k, v j.succ = 1) ∨ T < affineHeight2 (v 0)
-  · have hNonzeroMem : ∑ j : Fin k, valuationCloseness S Δ (v j.succ) ≤ k * ρ / 3 := by
+  · have hSumClosenessLe : ∑ j : Fin k, valuationCloseness S Δ (v j.succ) ≤ k * ρ / 3 := by
       have := Finset.sum_le_card_nsmul (univ : Finset (Fin k)) (fun j => valuationCloseness S Δ (v j.succ)) (ρ / 3)
         fun j _ => hρ _
       simp only [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at this
@@ -141,7 +141,7 @@ private theorem sum_closeness_le_with_errors {K : Type} [Field K] [NumberField K
         linarith
       · have : 1 < affineHeight2 (v 0) / T := (one_lt_div hT).2 h
         linarith
-    nlinarith [mul_le_mul_of_nonneg_left h1 hSumCloseLe, mul_nonneg hThirdNonneg2 hnn]
+    nlinarith [mul_le_mul_of_nonneg_left h1 hKRhoThirdNonneg, mul_nonneg hThirdNonneg2 hnn]
   · push Not at hCases19
     obtain ⟨hCountBound10, hIndicatorSum, hs⟩ := hCases19
     rw [← Finset.sum_filter_add_sum_filter_not (univ : Finset (Fin k)) (fun j => affineHeight2 (v j.succ) ≤ T)]
@@ -156,7 +156,7 @@ private theorem sum_closeness_le_with_errors {K : Type} [Field K] [NumberField K
         _ ≤ ρ / 3 * (affineHeight2 (v j.succ) / T) := le_mul_of_one_le_right hThirdNonneg2 this.le
     have hk : 0 ≤ (k : ℝ) * ρ / 3 * ((if Exceptional2 E v then 1 else 0) +
         ∑ j : Fin k, (if v j.succ = 1 then (1 : ℝ) else 0) + affineHeight2 (v 0) / T) :=
-      mul_nonneg hSumCloseLe (by linarith)
+      mul_nonneg hKRhoThirdNonneg (by linarith)
     linarith
 
 theorem average_ratio_closeness_le {K : Type} [Field K] [NumberField K] (S : Finset (HeightOneSpectrum (𝓞 K)))
@@ -176,60 +176,60 @@ theorem average_ratio_closeness_le {K : Type} [Field K] [NumberField K] (S : Fin
   have hCardImageEq : ∀ c ∈ Γ, c ≠ 0 := fun c hc h => h0 (h ▸ hc)
   set Q := Γ.image (· / c₀) with hQ
   have hinj : Set.InjOn (· / c₀) (Γ : Set K) := fun a _ b _ h => (div_left_inj' hc0).1 h
-  have hSumReindex : #Q = #Γ := Finset.card_image_of_injOn hinj
-  have hQNonzero : ∀ f : K → ℝ, ∑ x ∈ Q, f x = ∑ c ∈ Γ, f (c / c₀) := fun f =>
+  have hCardQEq : #Q = #Γ := Finset.card_image_of_injOn hinj
+  have hSumQEq : ∀ f : K → ℝ, ∑ x ∈ Q, f x = ∑ c ∈ Γ, f (c / c₀) := fun f =>
     Finset.sum_image fun a ha b hb h => hinj ha hb h
-  have hVanishOutside : ∀ x ∈ Q, x ≠ 0 := by
+  have hQNeZero : ∀ x ∈ Q, x ≠ 0 := by
     intro x hx
     obtain ⟨c, hc, rfl⟩ := Finset.mem_image.1 hx
     exact div_ne_zero (hCardImageEq c hc) hc0
-  have hNPos2 : ∀ x ∈ Q, ∀ q ∉ S, valuationOrder2 q x = 0 := by
+  have hQValZeroOutsideS : ∀ x ∈ Q, ∀ q ∉ S, valuationOrder2 q x = 0 := by
     intro x hx q hq
     obtain ⟨c, hc, rfl⟩ := Finset.mem_image.1 hx
     rw [valuation_div q (hCardImageEq c hc) hc0, hGammaConst c hc q hq, sub_self]
   set P := Fintype.piFinset fun _ : Fin (k + 1) => Q with hP
   set N : ℕ := #Γ with hNSpec
   have hN : 1 ≤ N := hR₀.trans hR
-  have hCardP : (0 : ℝ) < N := by exact_mod_cast hN
+  have hNPosReal : (0 : ℝ) < N := by exact_mod_cast hN
   have hRZeroPosReal : (0 : ℝ) < R₀ := by exact_mod_cast hR₀
-  have hSumCoord : (#P : ℝ) = (N : ℝ) ^ (k + 1) := by
+  have hCardPEq : (#P : ℝ) = (N : ℝ) ^ (k + 1) := by
     rw [hP, Fintype.card_piFinset]
-    simp [hSumReindex]
+    simp [hCardQEq]
   have hRhoNonneg21 : 0 ≤ ρ := by
     rw [hρ]
     exact div_nonneg (Finset.sum_nonneg fun q _ => mul_nonneg (Nat.cast_nonneg _) (log_norm_nonneg q))
       (Nat.cast_nonneg _)
-  have hThirdNonneg2 : ∀ x, valuationCloseness S Δ x ≤ ρ / 3 := fun x => hρ ▸ valuationCloseness_le_total_third S Δ x
-  have hSumLe : ∀ (f : K → ℝ) (i : Fin (k + 1)), ∑ v ∈ P, f (v i) = (N : ℝ) ^ k * ∑ c ∈ Γ, f (c / c₀) := by
+  have hClosenessLeThird : ∀ x, valuationCloseness S Δ x ≤ ρ / 3 := fun x => hρ ▸ valuationCloseness_le_total_third S Δ x
+  have hSumCoordEq : ∀ (f : K → ℝ) (i : Fin (k + 1)), ∑ v ∈ P, f (v i) = (N : ℝ) ^ k * ∑ c ∈ Γ, f (c / c₀) := by
     intro f i
-    rw [hP, Fintype.sum_piFinset_apply, hSumReindex, hQNonzero, nsmul_eq_mul]
+    rw [hP, Fintype.sum_piFinset_apply, hCardQEq, hSumQEq, nsmul_eq_mul]
     simp
   have hCountBound10 : (#(P.filter fun u => Exceptional2 E u) : ℝ) ≤ D * (N : ℝ) ^ k := by
-    have := hExceptionalCount (fun _ => Q) N hN (fun _ => hSumReindex.ge)
-    rw [← hP, hSumCoord, pow_succ, ← mul_assoc] at this
-    exact le_of_mul_le_mul_right this hCardP
+    have := hExceptionalCount (fun _ => Q) N hN (fun _ => hCardQEq.ge)
+    rw [← hP, hCardPEq, pow_succ, ← mul_assoc] at this
+    exact le_of_mul_le_mul_right this hNPosReal
   have hIndicatorSum : ∑ c ∈ Γ, (if c / c₀ = 1 then (1 : ℝ) else 0) ≤ 1 := by
     rw [Finset.sum_boole]
     exact_mod_cast Finset.card_le_one.2 fun a ha b hb => by
       rw [Finset.mem_filter, div_eq_one_iff_eq hc0] at ha hb
       rw [ha.2, hb.2]
-  have heightSum := Finset.sum_le_sum fun v (hWitness : v ∈ P) =>
-    sum_closeness_le_with_errors S Δ k E ρ T B hRhoNonneg21 hThirdNonneg2 hT hB hInduct10 v
-      (fun i => hVanishOutside _ (Fintype.mem_piFinset.1 hWitness i)) (fun i => hNPos2 _ (Fintype.mem_piFinset.1 hWitness i))
+  have hSumClosenessBound := Finset.sum_le_sum fun v (hWitness : v ∈ P) =>
+    sum_closeness_le_with_errors S Δ k E ρ T B hRhoNonneg21 hClosenessLeThird hT hB hInduct10 v
+      (fun i => hQNeZero _ (Fintype.mem_piFinset.1 hWitness i)) (fun i => hQValZeroOutsideS _ (Fintype.mem_piFinset.1 hWitness i))
   set G := ∑ c ∈ Γ, valuationCloseness S Δ (c / c₀) with hG
   set hDiagSum := ∑ c ∈ Γ, affineHeight2 (c / c₀) with hHs
   have hL : ∑ v ∈ P, ∑ j : Fin k, valuationCloseness S Δ (v j.succ) = k * ((N : ℝ) ^ k * G) := by
     rw [Finset.sum_comm]
-    simp only [hSumLe, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← hG]
+    simp only [hSumCoordEq, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← hG]
   have e1 : ∑ v ∈ P, (if Exceptional2 E v then (1 : ℝ) else 0) = #(P.filter fun u => Exceptional2 E u) := by
     rw [Finset.sum_boole]
   have e2 : ∑ v ∈ P, ∑ j : Fin k, (if v j.succ = 1 then (1 : ℝ) else 0) =
       k * ((N : ℝ) ^ k * ∑ c ∈ Γ, (if c / c₀ = 1 then (1 : ℝ) else 0)) := by
-    rw [Finset.sum_comm, Finset.sum_congr rfl fun j _ => hSumLe (fun x => if x = 1 then (1 : ℝ) else 0) j.succ]
+    rw [Finset.sum_comm, Finset.sum_congr rfl fun j _ => hSumCoordEq (fun x => if x = 1 then (1 : ℝ) else 0) j.succ]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  have hSumDivT : ∑ v ∈ P, affineHeight2 (v 0) = (N : ℝ) ^ k * hDiagSum := hSumLe affineHeight2 0
-  have hPowPos : ∑ v ∈ P, ∑ j : Fin k, affineHeight2 (v j.succ) / T = k * ((N : ℝ) ^ k * hDiagSum) / T := by
-    rw [Finset.sum_comm, Finset.sum_congr rfl fun j _ => hSumLe (fun x => affineHeight2 x / T) j.succ]
+  have hSumHeight0 : ∑ v ∈ P, affineHeight2 (v 0) = (N : ℝ) ^ k * hDiagSum := hSumCoordEq affineHeight2 0
+  have hSumHeightSuccDivT : ∑ v ∈ P, ∑ j : Fin k, affineHeight2 (v j.succ) / T = k * ((N : ℝ) ^ k * hDiagSum) / T := by
+    rw [Finset.sum_comm, Finset.sum_congr rfl fun j _ => hSumCoordEq (fun x => affineHeight2 x / T) j.succ]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     rw [← Finset.sum_div, ← hHs]
     ring
@@ -241,12 +241,12 @@ theorem average_ratio_closeness_le {K : Type} [Field K] [NumberField K] (S : Fin
       ρ / 3 * ∑ v ∈ P, ∑ j : Fin k, affineHeight2 (v j.succ) / T := by
     simp only [Finset.sum_add_distrib, mul_add, Finset.mul_sum, Finset.sum_const, nsmul_eq_mul, Finset.sum_div]
     ring
-  rw [hL, hRs, e1, e2, hSumDivT, hPowPos, hSumCoord] at heightSum
+  rw [hL, hRs, e1, e2, hSumHeight0, hSumHeightSuccDivT, hCardPEq] at hSumClosenessBound
   have ha : 0 ≤ (k : ℝ) * ρ / 3 := div_nonneg (mul_nonneg (Nat.cast_nonneg k) hRhoNonneg21) (by norm_num)
-  have hDiagNonneg : 0 < (N : ℝ) ^ k := pow_pos hCardP k
-  have hScaled : 0 ≤ hDiagSum := Finset.sum_nonneg fun c _ => affineHeight_nonneg _
+  have hNPowPos : 0 < (N : ℝ) ^ k := pow_pos hNPosReal k
+  have hHeightSumNonneg : 0 ≤ hDiagSum := Finset.sum_nonneg fun c _ => affineHeight_nonneg _
   have hm1 := mul_le_mul_of_nonneg_left hCountBound10 ha
-  have hSumBound := mul_le_mul_of_nonneg_left hIndicatorSum (mul_nonneg ha (mul_nonneg (Nat.cast_nonneg k) hDiagNonneg.le))
+  have hSumBound := mul_le_mul_of_nonneg_left hIndicatorSum (mul_nonneg ha (mul_nonneg (Nat.cast_nonneg k) hNPowPos.le))
   have hAverage : (k : ℝ) * G * (N : ℝ) ^ k ≤
       (B * N + k * ρ / 3 * (D + k) + 2 * k * ρ / (3 * T) * hDiagSum) * (N : ℝ) ^ k := by
     have hT' : k * ρ / 3 * ((N : ℝ) ^ k * hDiagSum / T) + ρ / 3 * (k * ((N : ℝ) ^ k * hDiagSum) / T) =
@@ -255,16 +255,16 @@ theorem average_ratio_closeness_le {K : Type} [Field K] [NumberField K] (S : Fin
       ring
     have hB' : B * (N : ℝ) ^ (k + 1) = B * N * (N : ℝ) ^ k := by ring
     nlinarith [hm1, hSumBound, hT', hB']
-  have hRatioMono := le_of_mul_le_mul_right hAverage hDiagNonneg
-  have hPerCoord : (k : ℝ) * ρ / 3 * ((D + k) / N) ≤ k * ρ / 3 * ((D + k) / R₀) :=
+  have hTotalClosenessBound := le_of_mul_le_mul_right hAverage hNPowPos
+  have hErrorTermMono : (k : ℝ) * ρ / 3 * ((D + k) / N) ≤ k * ρ / 3 * ((D + k) / R₀) :=
     mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left (by positivity) hRZeroPosReal (by exact_mod_cast hR)) ha
-  have hClassSum : (k : ℝ) * (G / N) ≤ B + k * ρ / 3 * ((D + k) / N) + 2 * k * ρ / (3 * T) * (hDiagSum / N) := by
+  have hAvgClosenessBoundN : (k : ℝ) * (G / N) ≤ B + k * ρ / 3 * ((D + k) / N) + 2 * k * ρ / (3 * T) * (hDiagSum / N) := by
     rw [← sub_nonneg]
     have : B + k * ρ / 3 * ((D + k) / N) + 2 * k * ρ / (3 * T) * (hDiagSum / N) - k * (G / N) =
         (B * N + k * ρ / 3 * (D + k) + 2 * k * ρ / (3 * T) * hDiagSum - k * G) / N := by
       field_simp
     rw [this]
-    exact div_nonneg (by linarith) hCardP.le
+    exact div_nonneg (by linarith) hNPosReal.le
   linarith
 
 theorem weighted_pair_closeness_lower_bound {K : Type} [Field K] [NumberField K]
@@ -277,7 +277,7 @@ theorem weighted_pair_closeness_lower_bound {K : Type} [Field K] [NumberField K]
       ∑ Γ ∈ cls with R₀ ≤ #Γ, wt Γ * (∑ c₀ ∈ Γ, ∑ c ∈ Γ, valuationCloseness S Δ (c / c₀)) / (#Γ : ℝ) ^ 2 := by
   have hw : ∀ q, 0 ≤ (Δ q : ℝ) / 3 * logNorm2 q / finrank ℚ K := fun q =>
     div_nonneg (mul_nonneg (by positivity) (Real.log_natCast_nonneg _)) (Nat.cast_nonneg _)
-  have hOneLeProd : ∀ Γ ∈ cls, ∑ c₀ ∈ Γ, ∑ c ∈ Γ, valuationCloseness S Δ (c / c₀) =
+  have hPairClosenessSumEq : ∀ Γ ∈ cls, ∑ c₀ ∈ Γ, ∑ c ∈ Γ, valuationCloseness S Δ (c / c₀) =
       ∑ q ∈ S, (#((Γ ×ˢ Γ).filter fun p => p.1 = p.2 ∨ (Δ q : ℤ) ≤ 3 * valuationOrder2 q (p.2 / p.1 - 1)) : ℝ) *
         ((Δ q : ℝ) / 3 * logNorm2 q / finrank ℚ K) := by
     intro Γ hΓ
@@ -303,7 +303,7 @@ theorem weighted_pair_closeness_lower_bound {K : Type} [Field K] [NumberField K]
         simp_rw [sum_mul]
         rw [sum_comm]
         refine sum_congr rfl fun Γ hΓ => ?_
-        rw [hOneLeProd Γ (mem_filter.1 hΓ).1, mul_sum, sum_div]
+        rw [hPairClosenessSumEq Γ (mem_filter.1 hΓ).1, mul_sum, sum_div]
         exact sum_congr rfl fun q _ => by ring
 
 end ArithmeticResults.SumProduct2.ValuationCloseness

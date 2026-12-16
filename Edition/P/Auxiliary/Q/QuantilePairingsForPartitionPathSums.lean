@@ -21,7 +21,7 @@ open PartitionModels
 variable {F : Flat} {r : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)} (h : IsLimitRelation F r)
 include h
 
-theorem IsLimitRelation.chain_of_normal (I : Finset BinaryIndex) (x : Bool → PartitionPath BinaryIndex) (hx : ∀ j, (x j).IsPosAdapted)
+theorem IsLimitRelation.gaussianRealizable_quantileInner_of_comparable (I : Finset BinaryIndex) (x : Bool → PartitionPath BinaryIndex) (hx : ∀ j, (x j).IsPosAdapted)
     (hc : PartitionPath.ComparableOn I (x false) (x true)) :
     IsGaussianRealizable r (fun j => scaleOrTop (x j)) (fun j => scaleOrTop (x j)) fun j j' => PartitionPath.quantileInner I (x j) (x j') := by
   have hon : ∀ o, IsAdmissible I (x o) := fun o => ⟨hx o, by cases o; exacts [hc.1, hc.2.1]⟩

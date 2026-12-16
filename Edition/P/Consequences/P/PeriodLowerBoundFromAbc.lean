@@ -119,9 +119,9 @@ theorem period_lower_bound_of_abc : SixthPrimaryOfPeriodAndPowerBounds := by
   obtain ⟨hε0, hEpsSmall, ha, he⟩ := epsilon_choice_props m rfl
   have hK1 : (1 : ℝ) ≤ ((max (K (heightIndexShift m)) 1 : ℕ) : ℝ) := by
     exact_mod_cast le_max_right _ _
-  have hParamRel : AbcInequalityAt (1 / (((heightIndexShift m : ℕ) : ℝ) + 1)) ((max (K (heightIndexShift m)) 1 : ℕ) : ℝ) :=
+  have hAbcIneq : AbcInequalityAt (1 / (((heightIndexShift m : ℕ) : ℝ) + 1)) ((max (K (heightIndexShift m)) 1 : ℕ) : ℝ) :=
     abc_mono_constant (hK (heightIndexShift m)) (by exact_mod_cast le_max_left _ _)
-  have hGApplied := hG _ _ hε0 hEpsSmall hK1 hParamRel W hΔ hMin
+  have hGApplied := hG _ _ hε0 hEpsSmall hK1 hAbcIneq W hΔ hMin
   have hm : (0 : ℝ) ≤ m := m.cast_nonneg
   have hδ1 : 1 / ((m : ℝ) + 1) ≤ 1 := by
     rw [div_le_one (by positivity)]
@@ -129,8 +129,8 @@ theorem period_lower_bound_of_abc : SixthPrimaryOfPeriodAndPowerBounds := by
   have hN := weighted_radical_pos W
   have hMaxPos : (0 : ℝ) < ((max (|W.c₄| ^ 3) (W.c₆ ^ 2) : ℤ) : ℝ) :=
     Int.cast_pos.mpr (max_c4_c6_pos W hΔ)
-  have hC4CubeLe := le_trans (Int.cast_le.mpr (le_max_left _ _)) hGApplied
-  have hB := bound_rescale hK1 hN ha hδ1 he hC4CubeLe
+  have hMaxC4C6Le := le_trans (Int.cast_le.mpr (le_max_left _ _)) hGApplied
+  have hB := bound_rescale hK1 hN ha hδ1 he hMaxC4C6Le
   have key := neg_power_inequality hMaxPos (by positivity) hN hB
   have hC : ((periodConstant K m : ℕ) : ℝ) =
       3 * (1296 * ((max (K (heightIndexShift m)) 1 : ℕ) : ℝ) ^ 2) := by

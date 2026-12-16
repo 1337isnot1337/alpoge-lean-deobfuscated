@@ -39,7 +39,7 @@ structure RestIndex : Prop where
 variable (H : RestIndex) {F : ℕ → ℕ}
 include H
 theorem assemble7 : CoordPolynomial.PointCountHypotheses := ⟨H.cn, H.ch, H.idealUnit, H.hcLe2, H.hBlockEnd, H.valuation_criterion_of_bound, H.id, H.haStep, H.finiteIndex, H.hyPolar, H.pf, H.logDetDefect, H.sp, H.ignoreExtra, H.shiftedVertexProduct, H.b2, H.rowSchedule, H.gp,
-  PolynomialChartFunctions.energy H.normExponent H.hResidueBasis, Morphism3.ratio_scalar_descends⟩
+  PolynomialChartFunctions.energy H.normExponent H.hResidueBasis, Morphism3.analytic_dilation_rigidity⟩
 theorem height_domination_extension : HeightDominationExtension := IndexBound.height_domination_statement H.hDistLe6 H.f1
 theorem bounded_contracting_stabilizers : BoundedContractingStabilizers (A 20) := PolynomialChartFunctions.bounded_contracting_stabilizers H.hDomainAuto2 H.gp
 theorem controlledTensor : CompactProjectiveRealization := ProjectiveImageBounds.controlledTensor H.hDistLe6 H.down2 H.monoElt H.f1

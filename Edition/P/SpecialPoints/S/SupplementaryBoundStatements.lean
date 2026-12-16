@@ -23,7 +23,7 @@ variable (F : Sc)
 def jetRowReconstruction : Prop := ∀ R (σ : Type) [Fintype σ] [DecidableEq σ], ScaleAtLeast65536 R → Fintype.card σ ≤ R → (∀ (𝓔 : Set (MvPolynomial σ ℂ)) x, (∀ P ∈ 𝓔, productCoeff R P) →
   {y | ∀ P ∈ 𝓔, eval y P = 0}.Countable → (∀ P ∈ 𝓔, eval x P = 0) → IsIrreducibleClosed (F R) x) ∧
   ∀ (M : Matrix σ σ ℂ) (l : ℂ) x, Condition R M → x ≠ 0 → M *ᵥ x = l • x → flagWeightsSatisfy (F R) l
-def NumberFieldBounds3 : Prop := ∀ R (E : TriBits), ScaleAtLeast65536 R → IsBoundedIntegral R E → FiniteDimensional ℚ E ∧ Module.finrank ℚ E ≤ F R ∧
+def BoundedNumberFieldAndConjugates : Prop := ∀ R (E : TriBits), ScaleAtLeast65536 R → IsBoundedIntegral R E → FiniteDimensional ℚ E ∧ Module.finrank ℚ E ≤ F R ∧
   (∃ K : GaloisTraceDual E, K.d ≤ F R ∧ IsIrreducibleClosed (F R) K.a ∧ IsIrreducibleClosed (F R) K.b) ∧
   (∀ (K : GaloisTraceDual E) (w : Fin K.d → ℝ), (∀ t, ∀ x ∈ E, (K.s t x).im = 0) → (∀ t, w t ≠ 0) → ∃ x ∈ E, flagWeightsSatisfy (F R) x ∧ ∀ t, 0 < w t * (K.s t x).re) ∧
   (IsSpecialPoint E → (∀ E' : TriBits, (∀ x, x ∈ E' ↔ x ∈ E ∧ star x = x) → IsBoundedIntegral (F R) E') ∧

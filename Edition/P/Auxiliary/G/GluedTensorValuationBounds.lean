@@ -91,7 +91,7 @@ theorem glued_val_le_of_comparison [Nonempty Q] (hb : GluingValuationBound ε m 
     (F : TensorValuation (ExtendedGridPoint m)) :
     F.val (mkLabeled (boundaryTensorWithDiagonal q (multiplicityContraction L p.1.1)) id) ≤ totalMultiplicity p / (2 * m * h : ℕ) * F.val (mkLabeled (gridSum m D) id) +
       gluingError ε q p * F.val (mkLabeled (weightedEdgeTensor (offDiagonalPairs m) pairDist (Real.log (Fintype.card Q))) id) := by
-  obtain ⟨s, hs, hd, hgauge⟩ := F.exists_edge_slope_lower_bound (pairDist_pos hm)
+  obtain ⟨s, hs, hd, hgauge⟩ := F.exists_max_edge_slope_and_val_lower_bound (pairDist_pos hm)
   have hu0 : 0 ≤ Real.log (Fintype.card Q) := Real.log_natCast_nonneg _
   have hc := gluingError_nonneg (q := q) hε p
   have hScaledGaugeLe := mul_le_mul_of_nonneg_left (hgauge _ hu0) hc

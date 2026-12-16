@@ -188,7 +188,7 @@ end SpecializationStatement
 
 open SpecializationStatement in
 theorem specialization_result_of_inputs : SpecializationStatement := by
-  intro hSI G G' G'' hTorusMulJ hJ' hT hSizeAux hBalance S g p ι' _ σ c hσ hComp hcard hPointRelation hdc z P hPz hSigmaAction
+  intro hSI G G' G'' hLiftToGPrime hJ' hT hSizeAux hBalance S g p ι' _ σ c hσ hComp hcard hSigmaDegLe hdc z P hPz hPOnSigma
   classical
   obtain ⟨o, hLambdaEmpty, hMappedZoNe⟩ := hPz.has_open_chart
   have hzoNe : z o ≠ 0 := fun h => hMappedZoNe (by simp [h])
@@ -199,7 +199,7 @@ theorem specialization_result_of_inputs : SpecializationStatement := by
     Sum.elim σ fun idx19 => c idx19.1 idx19.2.1 idx19.2.2
   have hPiDegreeBound : ∀ i, (π i).totalDegree ≤ g := by
     rintro (i | ⟨i, b, l⟩)
-    · exact hPointRelation i
+    · exact hSigmaDegLe i
     · exact hdc i b l
   let x : Fin (S.r + 1) → S.k := fun l => z l / z o
   let mappedCoeffs : CoeffIndex π → S.E := fun j => algebraMap S.k S.E (coeffVal π j)
@@ -211,7 +211,7 @@ theorem specialization_result_of_inputs : SpecializationStatement := by
       (by simp only [Fintype.card_fin]; omega)
   letI : Algebra S.k K₀ := ((algebraMap S.E K₀).comp (algebraMap S.k S.E)).toAlgebra
   haveI : IsScalarTower S.k S.E K₀ := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have hGrowth : Good G := hTorusMulJ.1
+  have hGrowth : Good G := hLiftToGPrime.1
   obtain ⟨hlt, -, -, hmono, hBounded, hAux, -⟩ := growth_closure_properties_hold G hGrowth
   have hIterTwentyFive : m ≤ G^[25] m := by simpa using hmono 0 25 m m (by norm_num) le_rfl
   have hWMem : ∀ i, W i ∈ zp.A := fun i => (hSizeMem _ (alg_of_size_mono (hsize i) hIterTwentyFive)).1
@@ -226,21 +226,21 @@ theorem specialization_result_of_inputs : SpecializationStatement := by
     funext l
     simp [mappedPoint, x, div_eq_inv_mul]
   have hCoordOne2 : mappedPoint o = 1 := by simp [mappedPoint, x, hzoNe]
-  have hSigmaVanish : ∀ i, aeval mappedPoint (σ i) = 0 := (importedLogForms.RationalPoint2.Has2.isOn_iff_of_chart_coordinates hσ hxE).1 hSigmaAction
+  have hSigmaVanish : ∀ i, aeval mappedPoint (σ i) = 0 := (importedLogForms.RationalPoint2.Has2.isOn_iff_of_chart_coordinates hσ hxE).1 hPOnSigma
   have hLeIterThirty : ∀ {e}, e ≤ m → e ≤ G^[30] m := fun he => he.trans (by simpa using hmono 0 30 m m (by norm_num) le_rfl)
   have hrLeG : S.r ≤ g := by omega
-  have hbu : ∀ i, Bounded2 m (Lemmas2 π i) := fun i =>
+  have hbu : ∀ i, Bounded2 m (universalPoly π i) := fun i =>
     bounded_mono (bounded_universalPoly π hPiDegreeBound i)
       ((Nat.pow_le_pow_right (by omega : g + 2 > 0) (show S.r + 2 ≤ g + 2 by omega)).trans (by omega))
   have hWAtO : W (.inr o) = 1 := by
     have h := hVanishTransfer (X (.inr o) - 1) (bounded_mono (bounded_X_sub_one _) (hLeIterThirty (by omega))) (by simp [hCoordOne2])
     simpa [sub_eq_zero] using h
-  have hLeftEqnsVanish : ∀ i, aeval W (Lemmas2 π (.inl i)) = 0 := fun i => by
+  have hLeftEqnsVanish : ∀ i, aeval W (universalPoly π (.inl i)) = 0 := fun i => by
     refine hVanishTransfer _ (bounded_mono (hbu _) (hLeIterThirty le_rfl)) ?_
     · rw [show Sum.elim mappedCoeffs mappedPoint = Sum.elim (fun j => algebraMap S.k S.E (coeffVal π j)) mappedPoint from rfl,
         aeval_universalPoly]
       exact hSigmaVanish i
-  have hValAeval : ∀ i, zp.val (aeval W (Lemmas2 π i)) = aeval points10 (π i) := fun i => by
+  have hValAeval : ∀ i, zp.val (aeval W (universalPoly π i)) = aeval points10 (π i) := fun i => by
     rw [(mem_and_val_aeval_int zp _ hWMem).2, ← aeval_universalPoly π i K₀ points10]
     congr 2
     funext j
@@ -307,7 +307,7 @@ theorem specialization_result_of_inputs : SpecializationStatement := by
       rw [Derivation.map_smul, hs i]
     obtain ⟨J, hJSpec, hJAux⟩ := exists_minor_ratios_det_ne_zero (fun t : T => points10 t) D₀ hDual hDerivZero15 V points10 hinj hDerivImp
     let q : Fin p → Fin (S.r + 1) → Fin (S.r + 1) → MvPolynomial (CoeffIndex π ⊕ Fin (S.r + 1)) ℤ :=
-      fun i b l => Lemmas2 π (.inr (i, b, l))
+      fun i b l => universalPoly π (.inr (i, b, l))
     obtain ⟨⟨hTLeft, hTRight, -, -, -, -, -, hTAux, -⟩, -⟩ := hT
     let B : IndependentParameterField :=
       { K := K, τ := U ⊕ T, y := Sum.elim (fun j : U => W (.inl j)) fun t : T => W (.inr t), indep := hind }
@@ -368,18 +368,18 @@ theorem specialization_result_of_inputs : SpecializationStatement := by
         ∀ u : CoeffIndex π ⊕ Fin (S.r + 1) → K, (∀ j, QuotOfSize2 2 w (u j)) → QuotOfSize2 C₁ w (aeval u P) :=
       fun P hP u hu => quot_of_size_aeval_of_quot hP u hu
     have hQuotSizeAll : ∀ i (t : T), QuotOfSize2 ((S.r + 1) * (C₁ + 10)) w
-        (∑ l, aeval W (Lemmas2 π (.inr (i, o, l))) * D t (W (.inr l))) := fun i t => by
+        (∑ l, aeval W (universalPoly π (.inr (i, o, l))) * D t (W (.inr l))) := fun i t => by
       have h := quot_of_size_sum (N := C₁ + 9) Finset.univ
-        (fun l => aeval W (Lemmas2 π (.inr (i, o, l))) * D t (W (.inr l))) fun l _ =>
+        (fun l => aeval W (universalPoly π (.inr (i, o, l))) * D t (W (.inr l))) fun l _ =>
           quot_of_size_mono (quot_of_size_mul (hBoundedEval3 _ (hbu _) W fun j => quot_of_size_mono (hWQuotSize j) (by norm_num))
             (hDerivWQuotSize t _)) (by omega)
       simpa using h
-    have hentry : ∀ i (t : T), (∑ l, aeval W (Lemmas2 π (.inr (i, o, l))) * D t (W (.inr l))) ∈ zp.A ∧
-        zp.val (∑ l, aeval W (Lemmas2 π (.inr (i, o, l))) * D t (W (.inr l))) =
+    have hentry : ∀ i (t : T), (∑ l, aeval W (universalPoly π (.inr (i, o, l))) * D t (W (.inr l))) ∈ zp.A ∧
+        zp.val (∑ l, aeval W (universalPoly π (.inr (i, o, l))) * D t (W (.inr l))) =
           ∑ l, V i l * D₀ t (points10 l) := fun i t => by
-      have hm : ∀ l, aeval W (Lemmas2 π (.inr (i, o, l))) * D t (W (.inr l)) ∈ zp.A ∧
-          zp.val (aeval W (Lemmas2 π (.inr (i, o, l))) * D t (W (.inr l))) = V i l * D₀ t (points10 l) := fun l => by
-        have h1 := (mem_and_val_aeval_int zp (Lemmas2 π (.inr (i, o, l))) hWMem).1
+      have hm : ∀ l, aeval W (universalPoly π (.inr (i, o, l))) * D t (W (.inr l)) ∈ zp.A ∧
+          zp.val (aeval W (universalPoly π (.inr (i, o, l))) * D t (W (.inr l))) = V i l * D₀ t (points10 l) := fun l => by
+        have h1 := (mem_and_val_aeval_int zp (universalPoly π (.inr (i, o, l))) hWMem).1
         have h2 := hValMem7 t _ (hWMem (.inr l))
         refine ⟨(mem_and_val_mul zp h1 h2.1).1, ?_⟩
         rw [(mem_and_val_mul zp h1 h2.1).2, h2.2, hWEq22, hValAeval]
@@ -387,7 +387,7 @@ theorem specialization_result_of_inputs : SpecializationStatement := by
       have hs := mem_and_val_sum zp Finset.univ _ fun l _ => (hm l).1
       exact ⟨hs.1, hs.2.trans (Finset.sum_congr rfl fun l _ => (hm l).2)⟩
     let minorDet : Option T → K := fun s =>
-      (Matrix.of fun t t' : T => ∑ l, aeval W (Lemmas2 π (.inr (J s t, o, l))) * D t' (W (.inr l))).det
+      (Matrix.of fun t t' : T => ∑ l, aeval W (universalPoly π (.inr (J s t, o, l))) * D t' (W (.inr l))).det
     let f₀ : Option T → K₀ := fun s => (Matrix.of fun t t' : T => ∑ l, V (J s t) l * D₀ t' (points10 l)).det
     have hfA : ∀ s, minorDet s ∈ zp.A ∧ zp.val (minorDet s) = f₀ s := fun s => by
       have h := mem_and_val_det zp _ fun t t' => (hentry (J s t) t').1
@@ -398,10 +398,10 @@ theorem specialization_result_of_inputs : SpecializationStatement := by
     have hFormNoneNe : minorDet none ≠ 0 := fun h0 => hJSpec ((hfA none).2.symm.trans (by rw [h0, val_zero2]))
     have hInvNoneMem : (minorDet none)⁻¹ ∈ zp.A := by
       have he : ∀ t t' : T, AlgOfSize2 (G (G^[9] m)) B.y
-          (∑ l, aeval W (Lemmas2 π (.inr (J none t, o, l))) * D t' (W (.inr l))) := fun t t' =>
+          (∑ l, aeval W (universalPoly π (.inr (J none t, o, l))) * D t' (W (.inr l))) := fun t t' =>
         hQuotBound _ ((S.r + 1) * (C₁ + 10)) (le_trans (by omega) hN) (hQuotSizeAll _ _)
       have hDerivZero15 := (hTRight B (G (G^[9] m)) T).2 (Matrix.of fun t t' : T =>
-        ∑ l, aeval W (Lemmas2 π (.inr (J none t, o, l))) * D t' (W (.inr l)))
+        ∑ l, aeval W (universalPoly π (.inr (J none t, o, l))) * D t' (W (.inr l)))
         (by
           have h1 := Finset.card_le_univ T
           simp only [Fintype.card_fin] at h1
@@ -431,10 +431,10 @@ theorem specialization_result_of_inputs : SpecializationStatement := by
       ext s t
       exact ((hq s t).2).symm
     have hUnitPropagate : ∀ b, W (.inr b) ≠ 0 → (∀ l ∈ S.ω.Λ b, W (.inr l) ≠ 0) ∧ ∀ i (t : T),
-        ∑ l, aeval W (Lemmas2 π (.inr (i, o, l))) * D t (W (.inr l)) =
+        ∑ l, aeval W (universalPoly π (.inr (i, o, l))) * D t (W (.inr l)) =
           chartLogDifferential (S.ω.Λ b) b (fun l => W (.inr l))
             (fun l => aeval (Sum.elim (fun j => W (.inl j)) fun j => W (.inr j) / W (.inr b))
-              (Lemmas2 π (.inr (i, b, l)))) (D t) := by
+              (universalPoly π (.inr (i, b, l)))) (D t) := by
       intro b hb
       have hCoordNe : points10 b ≠ 0 := by
         rw [← hWEq22 b]
@@ -447,9 +447,9 @@ theorem specialization_result_of_inputs : SpecializationStatement := by
       refine ⟨hLambdaNe, fun i t => ?_⟩
       by_contra hNonzero
       have hAevalScaled : ∀ l, aeval (Sum.elim (fun j => W (.inl j)) fun j => W (.inr j) / W (.inr b))
-          (Lemmas2 π (.inr (i, b, l))) ∈ zp.A ∧
+          (universalPoly π (.inr (i, b, l))) ∈ zp.A ∧
           zp.val (aeval (Sum.elim (fun j => W (.inl j)) fun j => W (.inr j) / W (.inr b))
-            (Lemmas2 π (.inr (i, b, l)))) = aeval (fun j => points10 j / points10 b) (c i b l) := fun l => by
+            (universalPoly π (.inr (i, b, l)))) = aeval (fun j => points10 j / points10 b) (c i b l) := fun l => by
         have hu : ∀ j, (Sum.elim (fun j => W (.inl j)) fun j => W (.inr j) / W (.inr b)) j ∈ zp.A ∧
             zp.val ((Sum.elim (fun j => W (.inl j)) fun j => W (.inr j) / W (.inr b)) j) =
               Sum.elim (fun j => algebraMap S.k K₀ (coeffVal π j)) (fun j => points10 j / points10 b) j := by
@@ -458,21 +458,21 @@ theorem specialization_result_of_inputs : SpecializationStatement := by
           · simp only [Sum.elim_inr]
             rw [div_eq_mul_inv, div_eq_mul_inv, ← hWEq22, ← hWEq22, ← val_inv_of_mem zp (hWMem _) (hInvMem b)]
             exact mem_and_val_mul zp (hWMem _) (hInvMem b)
-        have h := mem_and_val_aeval_int zp (Lemmas2 π (.inr (i, b, l))) (fun j => (hu j).1)
+        have h := mem_and_val_aeval_int zp (universalPoly π (.inr (i, b, l))) (fun j => (hu j).1)
         refine ⟨h.1, h.2.trans ?_⟩
         rw [show (fun j => zp.val ((Sum.elim (fun j => W (.inl j)) fun j => W (.inr j) / W (.inr b)) j)) =
           Sum.elim (fun j => algebraMap S.k K₀ (coeffVal π j)) (fun j => points10 j / points10 b) from funext fun j => (hu j).2]
         exact aeval_universalPoly π _ K₀ _
-      have hValBound := mem_and_val_differential_expression zp (S.ω.Λ b) b (fun l => W (.inr l)) _ (D t) (D₀ t) (fun l => hWMem _)
+      have hDiffMemAndVal := mem_and_val_differential_expression zp (S.ω.Λ b) b (fun l => W (.inr l)) _ (D t) (D₀ t) (fun l => hWMem _)
         (hInvMem b) (fun l _ => hInvMem l) (fun l => (hAevalScaled l).1) (fun a ha => hValMem7 t a ha)
       have hEntry := hentry i t
       have hValScaled : ∀ l, zp.val (aeval (Sum.elim (fun j => W (.inl j)) fun j => W (.inr j) / W (.inr b))
-          (Lemmas2 π (.inr (i, b, l)))) = aeval (fun j => points10 j / points10 b) (c i b l) := fun l => (hAevalScaled l).2
-      have hValDiff : zp.val ((∑ l, aeval W (Lemmas2 π (.inr (i, o, l))) * D t (W (.inr l))) -
+          (universalPoly π (.inr (i, b, l)))) = aeval (fun j => points10 j / points10 b) (c i b l) := fun l => (hAevalScaled l).2
+      have hValDiff : zp.val ((∑ l, aeval W (universalPoly π (.inr (i, o, l))) * D t (W (.inr l))) -
           chartLogDifferential (S.ω.Λ b) b (fun l => W (.inr l))
             (fun l => aeval (Sum.elim (fun j => W (.inl j)) fun j => W (.inr j) / W (.inr b))
-              (Lemmas2 π (.inr (i, b, l)))) (D t)) = 0 := by
-        rw [(mem_and_val_sub zp hEntry.1 hValBound.1).2, hEntry.2, hValBound.2]
+              (universalPoly π (.inr (i, b, l)))) (D t)) = 0 := by
+        rw [(mem_and_val_sub zp hEntry.1 hDiffMemAndVal.1).2, hEntry.2, hDiffMemAndVal.2]
         simp only [hWEq22, hValScaled]
         rw [sub_eq_zero]
         exact (hMuSpec.2 (D₀ t)).2 i b hCoordNe
@@ -483,9 +483,9 @@ theorem specialization_result_of_inputs : SpecializationStatement := by
           (by simpa [pow_two] using quot_of_size_mul (hWQuotSize (.inr b)) (hWQuotSize (.inr b))) (pow_ne_zero 2 hb)
       have h2 : QuotOfSize2 ((S.r + 1) * (C₁ + 10)) w (chartLogDifferential (S.ω.Λ b) b (fun l => W (.inr l))
             (fun l => aeval (Sum.elim (fun j => W (.inl j)) fun j => W (.inr j) / W (.inr b))
-              (Lemmas2 π (.inr (i, b, l)))) (D t)) := by
+              (universalPoly π (.inr (i, b, l)))) (D t)) := by
         have hValLe7 : ∀ l, QuotOfSize2 (C₁ + 9) w
-            (aeval (Sum.elim (fun j => W (.inl j)) fun j => W (.inr j) / W (.inr b)) (Lemmas2 π (.inr (i, b, l))) *
+            (aeval (Sum.elim (fun j => W (.inl j)) fun j => W (.inr j) / W (.inr b)) (universalPoly π (.inr (i, b, l))) *
               (if l ∈ S.ω.Λ b then D t (W (.inr l) / W (.inr b)) / (W (.inr l) / W (.inr b))
                 else D t (W (.inr l) / W (.inr b)))) := fun l => by
           refine quot_of_size_mul (hBoundedEval3 _ (hbu _) _ ?_) ?_
@@ -530,7 +530,7 @@ theorem specialization_result_of_inputs : SpecializationStatement := by
         ∑ i, coeffHeight2 (σ i) + ∑ a, ∑ b, ∑ l, coeffHeight2 (c a b l) := by
       rw [sum_logHeight_coeffVal, Fintype.sum_sum_type]
       simp only [π, Sum.elim_inl, Sum.elim_inr, Fintype.sum_prod_type]
-    obtain ⟨hLiftBound, hLiftShift⟩ := iteratedLift_bound_and_shift (d := finrank ℚ S.k) hTorusMulJ hJ' (param_sum_le_pow_add_six hcard (by
+    obtain ⟨hLiftBound, hLiftShift⟩ := iteratedLift_bound_and_shift (d := finrank ℚ S.k) hLiftToGPrime hJ' (param_sum_le_pow_add_six hcard (by
       have := card_coeffIndex_le π hPiDegreeBound
       simpa [π, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin] using this)) hmAux
     have hch : ∀ q : MvPolynomial (Fin (S.r + 1)) S.k, 0 ≤ coeffHeight2 q := fun q =>

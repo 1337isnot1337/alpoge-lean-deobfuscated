@@ -71,7 +71,7 @@ theorem bounded_lie_model_of_period_domain (model_bound_of_growth_and_coordinate
         (fun z => mul_eq_zero_of_left (sh i j (by rwa [z, sub_zero])) _) fun z => mul_eq_zero_of_right _ (hx j (e ▸ z)))⟩
   exact ⟨l, H', P', small_lie_lattice_mono s' (Setup6.ack_iterate_mono_index (by omega)), fun i j => alg_bound_mono (a (i, j, ())) (by rw [Setup6.A_comp_eq_add, Setup6.A_comp_eq_add]), σ,
     (isUnit_iff_isUnit_det _).2 p1.isUnit, p2, fun x hx => mem_span_iff_dot_product_vanishes.2 (hPEq x hx)⟩
-theorem norm_sq_variation_bounds {F : ℕ → ℕ} {S : Scheme2} (output : LatticeModel.boundedFiberWitnesses) (model_bound_of_growth_and_coordinates : LatticeModel.PeriodCoordinatesSatisfyDomain) (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (sl : LatticeExpressionJoinBound.ChartStatements F)
+theorem norm_sq_variation_bounds {F : ℕ → ℕ} {S : Scheme2} (output : LatticeModel.boundedFiberWitnesses) (model_bound_of_growth_and_coordinates : LatticeModel.PeriodCoordinatesSatisfyDomain) (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (sl : LatticeExpressionJoinBound.BoundedToriAndFrameReductions F)
     (mod : M.DefiningMatrixHeightBound F S fun R 𝒢 => ∀ a ∈ 𝒢, PureShimuraBounds2.C.RankPresentation R a) (all : M.GoodReductionAndHeckeBounds F S) : hasUniformReductionData (hxPolar F) S :=
   environment_bound_of_lie_models g everyAtom.algebraic_height_properties everyAtom.kerFixedField output (fun D R s => (nm.nm D 3 R s ⟨by omega, dvd_rfl, P.eq_zero_of_zsmul_eq_zero s.1⟩).r) sl (bounded_lie_model_of_period_domain model_bound_of_growth_and_coordinates) (aLeM g (by omega)) mod all
 

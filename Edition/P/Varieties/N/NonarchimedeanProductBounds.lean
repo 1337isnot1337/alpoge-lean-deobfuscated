@@ -27,10 +27,10 @@ theorem product_bound_of_foundations : CoreFoundations → NonarchimedeanProduct
   have d : k.factorial ∣ σ.factorial * ((σ + 1) ^ σ * (σ * σ * (σ + σ + 2) ^ σ + 1)) :=
     (Nat.factorial_dvd_factorial (by omega)).mul_right _
   have n1 := pow_mul_le_factorial_mul_of_sum_le (show k + p + h + m ≤ σ by omega)
-  have hDiscM := pow_mul_le_factorial_mul_of_sum_le (show k + q + h + m ≤ σ by omega)
-  have hDisc0 := pow_mul_le_factorial_mul_of_sum_le (show k + q + h + 0 ≤ σ by omega)
+  have hPowMulLeM := pow_mul_le_factorial_mul_of_sum_le (show k + q + h + m ≤ σ by omega)
+  have hFactorialBoundAtZero := pow_mul_le_factorial_mul_of_sum_le (show k + q + h + 0 ≤ σ by omega)
   beta_reduce
-  generalize σ.factorial * ((σ + 1) ^ σ * (σ * σ * (σ + σ + 2) ^ σ + 1)) = A at d n1 hDiscM hDisc0 ⊢
+  generalize σ.factorial * ((σ + 1) ^ σ * (σ * σ * (σ + σ + 2) ^ σ + 1)) = A at d n1 hPowMulLeM hFactorialBoundAtZero ⊢
   have hw0Le : w 0 ≤ 1 := by simp
   have hLamNonneg := zero_le_one.trans hLambda
   refine ⟨fun hw => ?_, fun hw => ⟨?_, fun a1 hy nonarchimedean_sum_le7 hz => ?_⟩⟩
@@ -39,9 +39,9 @@ theorem product_bound_of_foundations : CoreFoundations → NonarchimedeanProduct
     have C1 := Nat.le_add_left 1 (h * k * (1 + 2 * h + 1) ^ k)
     generalize h * k * (1 + 2 * h + 1) ^ k + 1 = C at *
     have nm : p ^ m * C * (q * C) ^ m ≤ A ^ (σ + 2) := by
-      rw [pow_zero, one_mul] at hDisc0
+      rw [pow_zero, one_mul] at hFactorialBoundAtZero
       rw [mul_pow, pow_succ', pow_succ']
-      exact Nat.mul_le_mul n1 (Nat.mul_le_mul ((Nat.le_mul_of_pos_right _ C1).trans hDiscM) ((Nat.pow_le_pow_left hDisc0 m).trans (Nat.pow_le_pow_right (C1.trans hDisc0) (by omega))))
+      exact Nat.mul_le_mul n1 (Nat.mul_le_mul ((Nat.le_mul_of_pos_right _ C1).trans hPowMulLeM) ((Nat.pow_le_pow_left hFactorialBoundAtZero m).trans (Nat.pow_le_pow_right (C1.trans hFactorialBoundAtZero) (by omega))))
     refine (weighted_product_le (Λ := q * C * Λ) (hv j) (fun L => (one_mul _).symm.trans_le (mul_le_of_le_mul_invOrOne (Nat.cast_nonneg _) (hj (.inl (o, L)) hw0Le))) fun i a =>
       (w.sum_le _ _).trans ((Finset.sum_le_sum fun l _ => (map_mul w _ _).trans_le (mul_le_mul ((one_mul _).symm.trans_le (mul_le_of_le_mul_invOrOne (Nat.cast_nonneg _) (hj (.inr (a, l)) hw0Le)))
         (hl i l) (w.nonneg _) (Nat.cast_nonneg _))).trans_eq (by simp [mul_assoc]))).trans ?_

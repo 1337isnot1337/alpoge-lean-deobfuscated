@@ -12,7 +12,7 @@ set_option autoImplicit false
 namespace ProjectiveVarieties2.C
 open MvPolynomial SmoothHypersurfaces2 ProjectiveVarieties2.B hOneLe11 GenericPointBounds
 
-theorem asymp_restriction_holds : CoreFoundations → HasFrameWitness := by
+theorem hasFrameWitness_of_foundations : CoreFoundations → HasFrameWitness := by
   intro o N n d k R J _ _ _ _ _ _ G x y D ⟨hG, hBasisProp, e, γ, can⟩ ⟨ge, top⟩ fr
   have pt := on hG ge
   have z : ∀ j, aeval x (G j) = 0 := fun j => pt.2 _ (Ideal.subset_span ⟨j, rfl⟩)
@@ -41,11 +41,11 @@ theorem asymp_restriction_holds : CoreFoundations → HasFrameWitness := by
   · obtain ⟨ι, κ, p, -, q⟩ := hBasisProp R (algebraMap k R) x pt
     exact ⟨ι, fun r => q (by rw [← aeval_def, map_mul, hDetEval, r, zero_mul, mul_zero])⟩
   · obtain ⟨S, ι₀, κ, c, u, v⟩ := ch O l hAlgMem6 hlPos8 hLamBound9
-    have hUniformBound : UniformBounds2.TranscendenceBasisWithDualDerivations (Sum.elim Empty.elim fun u : Unit × Fin n => y u.2) (D ∘ emptySumUnitProdFinEquiv n) := by
+    have hFrameEquiv : UniformBounds2.TranscendenceBasisWithDualDerivations (Sum.elim Empty.elim fun u : Unit × Fin n => y u.2) (D ∘ emptySumUnitProdFinEquiv n) := by
       have := homogeneousCoefficients_comp_equiv (emptySumUnitProdFinEquiv n) fr
       rwa [show y ∘ emptySumUnitProdFinEquiv n = Sum.elim Empty.elim fun u : Unit × Fin n => y u.2 from _root_.funext (by rintro (⟨⟨⟩⟩ | _); rfl)] at this
     have q := o.baseExport N n d 0 m k k R J Empty Unit (algebraMap k R) G Empty.elim _ Fin.elim0 (fun _ => x) (D ∘ emptySumUnitProdFinEquiv n) g hG (fun _ => pt)
-      (fun c => Subalgebra.algebraMap_mem _ c) (fun i => i.elim0) (top_le_iff.1 (top.ge.trans (IntermediateField.adjoin.mono _ _ _ fun w a => .inr ⟨(), a⟩))) hUniformBound
+      (fun c => Subalgebra.algebraMap_mem _ c) (fun i => i.elim0) (top_le_iff.1 (top.ge.trans (IntermediateField.adjoin.mono _ _ _ fun w a => .inr ⟨(), a⟩))) hFrameEquiv
       (taggedIndex_const_one_transfer (emptySumUnitProdFinEquiv n) hg) O hAlgMem6 (fun i => i.elim0) (fun _ => l) (fun _ => S) (fun _ => ι₀) (fun _ => κ) fun _ => ⟨c, hlPos8, hLamBound9, u⟩
     have q' : O.valuation g ≤ O.valuation (DerivationHeights.Frame2.J.map_log_jacobian_det D fun b => x (S b) / x l) ^ m :=
       q.trans_eq (congrArg (O.valuation · ^ m) (Matrix.det_submatrix_equiv_self (Equiv.punitProd (Fin n)) (Matrix.of fun a b => D a (x (S b) / x l))))

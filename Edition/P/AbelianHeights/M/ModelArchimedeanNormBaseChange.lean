@@ -116,7 +116,7 @@ theorem transcendence_pair_map [FiniteDimensional E F] {g : ℕ} {x : Fin g → 
 
 theorem exists_extended_model_norm_scaled [FiniteDimensional E F] {g : ℕ} (m : ImportedTopFormModel AlgebraicNumbers3 E g)
     (hb : IsFiniteTranscendenceBasis2 AlgebraicNumbers3 (fun k => (m.coord k : E))) (y : F) (hy : E⟮y⟯ = ⊤) {q a b : m.ring[X]} (hq : q.Monic)
-    (hBelowFind : q.map (algebraMap m.ring E) = minpoly E y) (hab : a * q + b * derivative q = 1) :
+    (hqMinpoly : q.map (algebraMap m.ring E) = minpoly E y) (hab : a * q + b * derivative q = 1) :
     ∃ m' : ImportedTopFormModel AlgebraicNumbers3 F g, (m'.coeff : F) = algebraMap E F m.coeff ∧
       (∀ k, (m'.coord k : F) = algebraMap E F (m.coord k)) ∧
         ∀ σ, m'.archSqNorm2 σ = finrank E F * m.archSqNorm2 σ := by
@@ -135,12 +135,12 @@ theorem exists_extended_model_norm_scaled [FiniteDimensional E F] {g : ℕ} (m :
     intro p
     rw [aeval_def, aeval_def, eval₂_map]
     exact Polynomial.hom_eval₂ p _ (R'.val : R' →+* F) y'
-  have hy' : aeval y' q = 0 := Subtype.ext ((ev q).trans (by rw [hBelowFind, minpoly.aeval]; rfl))
+  have hy' : aeval y' q = 0 := Subtype.ext ((ev q).trans (by rw [hqMinpoly, minpoly.aeval]; rfl))
   have ker : ∀ p : m.ring[X], aeval y' p = 0 → q ∣ p := by
     intro p hp
     have h₁ : aeval y (p.map (algebraMap m.ring E)) = 0 := by rw [← ev, hp]; rfl
     have h₂ := minpoly.dvd E y h₁
-    rw [← hBelowFind] at h₂
+    rw [← hqMinpoly] at h₂
     rw [← Polynomial.modByMonic_eq_zero_iff_dvd hq]
     apply Polynomial.map_injective (algebraMap m.ring E) Subtype.val_injective
     rw [Polynomial.map_modByMonic _ hq, Polynomial.map_zero, (Polynomial.modByMonic_eq_zero_iff_dvd (hq.map _)).2 h₂]
@@ -159,7 +159,7 @@ theorem exists_extended_model_norm_scaled [FiniteDimensional E F] {g : ℕ} (m :
     have : u = ⟨t, ht⟩ := Subtype.ext hut
     exact this ▸ hu
   have hNatDegree : q.natDegree = finrank E F := by
-    rw [← hq.natDegree_map (algebraMap m.ring E), hBelowFind, ← IntermediateField.adjoin.finrank hint, hy,
+    rw [← hq.natDegree_map (algebraMap m.ring E), hqMinpoly, ← IntermediateField.adjoin.finrank hint, hy,
       IntermediateField.finrank_top']
   have hFracRing : IsFractionRing R' F := by
     have top : Algebra.adjoin E {y} = ⊤ := by

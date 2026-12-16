@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.EffectiveTranscendence
 open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2
   ArithmeticCore.EffectiveHeights ArithmeticCore.ProofSteps
-open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (withDerivationBasis alg_of_size_mono2 val_eq_phi_of_mem23 mem_and_val_mul aeval_mem_and_val_eq5 log_height_le_of_cross_mul_eq
+open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (withDerivationBasis alg_of_size_mono2 val_eq_phi_of_mem23 val_mul_of_mem aeval_mem_and_val_eq5 log_height_le_of_cross_mul_eq
   log_abs_discr_nonneg36)
 
 namespace LiftedPairHeightBounds
@@ -83,7 +83,7 @@ theorem lifted_pair_height_bounds2 : EffectiveTranscendence.LiftedPairHeightBoun
     have hj := aeval_mem_and_val_eq5 z P.x hxA (p j)
     simp only [Function.comp_apply]
     rw [show (fun c => z.val (P.x c)) = z.val ∘ P.x from rfl] at hi hj
-    rw [← hi.2, ← hj.2, ← mem_and_val_mul z hi.1 (hmem j), ← mem_and_val_mul z hj.1 (hmem i), hK]
+    rw [← hi.2, ← hj.2, ← val_mul_of_mem z hi.1 (hmem j), ← val_mul_of_mem z hj.1 (hmem i), hK]
   have hp' := div_le_div_of_nonneg_right hp (Nat.cast_nonneg (finrank ℚ F))
   beta_reduce
   linarith

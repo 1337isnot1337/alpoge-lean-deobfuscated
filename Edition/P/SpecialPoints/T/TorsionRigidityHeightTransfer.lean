@@ -41,7 +41,7 @@ theorem weight_zpow {x : ℂ} (h : flagWeightsSatisfy R x) {k : ℤ} (l : |k| �
   rcases k.natAbs_eq with e | e
   · rwa [e, zpow_natCast]
   · rw [e, _root_.zpow_neg, zpow_natCast]; exact bounded_inv p
-variable (ln : GaloisAnnihilatorHeightBound F)
+variable (ln : BoundedLinearSystemSolutions F)
 include ln
 theorem huSpec3 [Fintype σ] (c : Fintype.card σ ≤ R) {M : Matrix τ σ ℂ} {x : σ → ℂ} (s : Condition R M) (v : IsIrreducibleClosed R (M *ᵥ x))
     (i : ∀ y, M *ᵥ y = 0 → y = 0) : IsIrreducibleClosed (F R) x := by
@@ -152,7 +152,7 @@ theorem exists_bounded_polynomial_transfer (hBlock2 : Condition R γ) (cd : K.d 
   rw [show (polyMatrix.map (MvPolynomial.aeval fun i => y i.1 i.2)).map θ = polyMatrix.map (MvPolynomial.aeval fun i => y.map θ i.1 i.2) from
     Matrix.ext fun p q => map_aeval_int21 θ _ (polyMatrix p q)]
 omit g₀ b₀ ci f cm sβ
-theorem reindexRat (h : DominatesIterates F G) (ln : GaloisAnnihilatorHeightBound F) : BoundedDescendedSections G := by
+theorem reindexRat (h : DominatesIterates F G) (ln : BoundedLinearSystemSolutions F) : BoundedDescendedSections G := by
   have g := h.1
   refine ⟨fun D J E ι _ _ _ _ _ ρ z R U t ⟨⟨b, s, _⟩, _, _, ci, hRepr⟩ a i k => ?_, fun _ _ _ ι _ _ _ _ _ _ m β _ _ _ _ _ M R X c b ci cm sβ s e => ?_⟩
   · have hRMem : Condition R (LieFrameReduction.totalVariationDistance U) := matrix_bound_diagonal b fun p => by

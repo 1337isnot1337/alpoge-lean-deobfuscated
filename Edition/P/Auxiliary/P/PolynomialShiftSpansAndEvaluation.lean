@@ -156,16 +156,16 @@ theorem shift_span_succ_le_sup (j : ℕ) : monomialShiftSpan A (e + j + 1) ≤
 theorem comap_linear_pow_shift_range_le (n : ℕ) :
     comap2 (multMatrix (linearForm g 1 ^ n) (e + 1) (e + n + 1)) ((⊤ : M.Sub _).map (shiftMatrix (g 0 0) (g 0 1) (e + n))) ≤
       (⊤ : M.Sub _).map (shiftMatrix (g 0 0) (g 0 1) e) := by
-  have hp : kernelVector g ≠ 0 := fun h => hg (by
+  have hp : firstRowKernelVector g ≠ 0 := fun h => hg (by
     obtain ⟨h₀, h₁⟩ := Prod.mk_eq_zero.1 h
     simp [Matrix.det_fin_two, h₁, neg_eq_zero.1 h₀])
-  have ker : ∀ d, (⊤ : M.Sub _).map (shiftMatrix (g 0 0) (g 0 1) d) = comap2 (evalRow (kernelVector g) (d + 1)) ⊥ := fun d => by
-    rw [comap_evalRow_bot_eq_map_shiftMatrix hp, kernelVector, neg_neg]
-  have val : PolynomialAction2.val (kernelVector g) n (linearForm g 1 ^ n) ≠ 0 := by
+  have ker : ∀ d, (⊤ : M.Sub _).map (shiftMatrix (g 0 0) (g 0 1) d) = comap2 (evalRow (firstRowKernelVector g) (d + 1)) ⊥ := fun d => by
+    rw [comap_evalRow_bot_eq_map_shiftMatrix hp, firstRowKernelVector, neg_neg]
+  have val : PolynomialAction2.val (firstRowKernelVector g) n (linearForm g 1 ^ n) ≠ 0 := by
     rw [PolynomialAction2.val_linearForm_pow]
     refine pow_ne_zero _ fun h => hg ?_
     rw [Matrix.det_fin_two]
-    simp only [kernelVector] at h
+    simp only [firstRowKernelVector] at h
     linear_combination h
   rw [ker, ker, comap_comap2, eval_row_mul_mult_matrix _ (PolynomialAction2.natDegree_linear_form_pow_le g 1 n) (by omega),
     comap_smul_of_isUnit val.isUnit]

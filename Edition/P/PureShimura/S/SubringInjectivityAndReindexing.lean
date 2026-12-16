@@ -13,7 +13,7 @@ namespace PureShimura2.matrixSubring2.hFamilyBound2.N
 open Set Function PureShimura2.matrixSubring2.P PureShimura2.DerivationTools NumberField Filter Topology Matrix
 open MvPolynomial (aeval X eval₂ eval₂Hom)
 open MatrixGroup (AlgNumbers AuxiliaryBounds TorsionExponents Is)
-open extendLie (CompatibleTransport IsEtaleCoordinates IsPrimrecBoundedIndex)
+open extendLie (CompatibleTransport IsEtaleCoordinates ProjectionConclusion)
 open PureShimuraBounds2 PureShimuraBounds2.C
 
 section
@@ -60,8 +60,8 @@ theorem exists_compatibleTransport_and_boundedArithmeticModel (pt : DomainPoints
     (st : ∀ i (N : ℕ), 0 < N → IsEtaleCoordinates (algebraMap (a i).A (Localization.Away (N : (a i).A)) ∘ (a i).P.t) →
       (∀ e : (a i).A →+* ℂ, ∃ g, EquivariantBasisChanges (a i).P 𝒬 e g) → IsEtaleCoordinates (algebraMap (a i).A (Localization.Away (N' : (a i).A)) ∘ (a i).P.t) ∧
         frobeniusFixedEtaleLifts N₀ (a i).P 𝒬 ∧ boundedEtaleLifts N₀ R₀ (ρ i) (a i).P 𝒬) :
-    ∃ (W : CompatibleTransport D C s K) (ψ : W.F ≃+* T.F), boundedArithmeticModel R₀ W ∧ extendLie.Compat o m ε W ψ ∧ ∀ G : W.FieldOfDefinition H N₀ → W.FieldOfDefinition H N₀, IsPrimrecBoundedIndex (G · |>.fin) ∧
-      IsPrimrecBoundedIndex (G · |>.gen) ∧ IsPrimrecBoundedIndex (G · |>.cast_val_of_dvd) ∧ IsPrimrecBoundedIndex (G · |>.intervalProjection2) ∧ IsPrimrecBoundedIndex (G · |>.bounded_of_bounded_mul) ∧ IsPrimrecBoundedIndex (G · |>.fr) ∧ IsPrimrecBoundedIndex (G · |>.arithmetic_action_preserves_curve) ∧ IsPrimrecBoundedIndex (G · |>.hk) := by
+    ∃ (W : CompatibleTransport D C s K) (ψ : W.F ≃+* T.F), boundedArithmeticModel R₀ W ∧ extendLie.Compat o m ε W ψ ∧ ∀ G : W.FieldOfDefinition H N₀ → W.FieldOfDefinition H N₀, ProjectionConclusion (G · |>.fin) ∧
+      ProjectionConclusion (G · |>.gen) ∧ ProjectionConclusion (G · |>.cast_val_of_dvd) ∧ ProjectionConclusion (G · |>.intervalProjection2) ∧ ProjectionConclusion (G · |>.bounded_of_bounded_mul) ∧ ProjectionConclusion (G · |>.fr) ∧ ProjectionConclusion (G · |>.arithmetic_action_preserves_curve) ∧ ProjectionConclusion (G · |>.hk) := by
   classical
   have va := discrete_value_height_bounds_holds
   choose δ hδ using fun i => dehomogenize11 (m.hOneLeZ2 i)

@@ -38,7 +38,7 @@ theorem gradedJetSpace_slice_eq_leading (j : ℕ) (hj : j ≤ 2 * c.R) :
 theorem gradedJetSpace_translate {g' : Matrix (Fin 2) (Fin 2) K} (hg' : g'.det ≠ 0) {a : K} (h : g' 0 = a • g 0) (c' : CellDecomposition M)
     (m : ℤ) (hz : c'.z = c.z.translate2 m) (hz' : c'.z' = c.z'.translate2 (-m)) : 𝔟.gradedJetSpace g' c' = 𝔟.gradedJetSpace g c :=
   (OppositePair.gradedJetSpace_shift_invariant hz hz' hg' 𝔟).trans (OppositePair.gradedJetSpace_of_row_proportional hg hg' h 𝔟 c)
-theorem gradedJetSpace_of_zero (hz : c.z = 0) : 𝔟.gradedJetSpace g c = 𝔟.eval2 (kernelVector g) := OppositePair.gradedJetSpace_of_zero hg 𝔟 hz
+theorem gradedJetSpace_of_zero (hz : c.z = 0) : 𝔟.gradedJetSpace g c = 𝔟.eval2 (firstRowKernelVector g) := OppositePair.gradedJetSpace_of_zero hg 𝔟 hz
 theorem gradedJetSpace_changeCoordinates (γ : GL (Fin 2) K) : (𝔟.changeCoordinates γ).gradedJetSpace (g * γ) c = 𝔟.gradedJetSpace g c := by
   simp only [gradedJetSpace, leadingCoefficientSpace, jets_change_coordinates]
 theorem gradedJetSpace_map {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel)

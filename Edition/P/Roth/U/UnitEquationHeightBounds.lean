@@ -98,7 +98,7 @@ private theorem ite_le_of_imp_le {P : Prop} [Decidable P] {N G : ℝ} (hG : P �
   split_ifs with h
   exacts [hG h, hGNonneg]
 
-private theorem height_unit_equation_vector_le {n : ℕ} (T : Finset (FinitePlace K)) (a x : Fin n → K)
+private theorem log_radical_unit_equation_vector_le {n : ℕ} (T : Finset (FinitePlace K)) (a x : Fin n → K)
     (hx : ∀ i, isUnitOutside T (x i)) (ha : ∀ i, a i ≠ 0) :
     logRadical2 (augmentedUnitEquation a x) ≤ Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ) + 2 * n * formHeight2 a := by
   classical
@@ -193,10 +193,10 @@ private theorem height_unit_equation_vector_le {n : ℕ} (T : Finset (FinitePlac
   rw [e]
   linarith
 
-theorem unit_equation_height_bounds : UnitEquationHeightRadicalReduction := by
+theorem unit_equation_height_radical_reduction : UnitEquationHeightRadicalReduction := by
   intro K _ _ n T a x hx hsum hI
   have ha : ∀ i, a i ≠ 0 := fun i h0 => hI {i} (Finset.singleton_nonempty i) (by simp [h0])
-  exact ⟨no_vanishing_subsum_of_unit_equation a x hsum hI, height_unit_equation_vector_le T a x hx ha,
+  exact ⟨no_vanishing_subsum_of_unit_equation a x hsum hI, log_radical_unit_equation_vector_le T a x hx ha,
     form_height_le_affine_add a x ha⟩
 
 end ArithmeticCore.Roth2.Subspace2

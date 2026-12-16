@@ -103,7 +103,7 @@ theorem ratIndicator (l : n ≤ R) {M : SquareMatrix n ℚ} (h : Condition R M) 
     (bracket2 g b 9 (segmentProfile g b 8 (lc.trans (up g R 0 8)) (bracket2 g b 7 le_rfl le_rfl)) (b2 (B 9))))
   obtain ⟨P, hP⟩ := lagrangeInterpolant (minpoly ℚ M) χ fun σ a ha => c1 σ a (e.le ha)
   have hMonic := minpoly.monic (isIntegral_rat_matrix M)
-  obtain ⟨y, hYBound, y2⟩ := (ratio_scalar_descends g.le (F^[14] R) (Fin (n + 1)) Λ (of fun t k => (t : ℂ) ^ k.1) (fun t => χ t) ⊥ (B 14)
+  obtain ⟨y, hYBound, y2⟩ := (linear_systems_have_bounded_solutions g.le (F^[14] R) (Fin (n + 1)) Λ (of fun t k => (t : ℂ) ^ k.1) (fun t => χ t) ⊥ (B 14)
     ((Fintype.card_fin _).trans_le ((bracket2 g b 0 l (b2 b)).trans (up g R 1 14)))
     (fun t k => alg_bound_mono (pow_bounded_iter g b 5 (hIntegralT t) ((Nat.lt_succ_iff.1 k.2).trans (l.trans (up g R 0 5)))) (up g R 6 14)) fun t => by
       obtain ⟨k, hKLe, hKSpec⟩ := (hChiSpec t t.2).1
@@ -125,7 +125,7 @@ theorem ratIndicator (l : n ≤ R) {M : SquareMatrix n ℚ} (h : Condition R M) 
     alg_bound_mono (matrix_pow_bounded g b l h ((Nat.lt_succ_iff.1 k.2).trans l) i j) (up g R 2 15)
 
 omit g b in
-theorem sector_and_auxiliary_inputs (h : DominatesIterates F G) : TorsionReductionRigidity G := fun D 𝔱 x R s t m => by
+theorem sector_and_auxiliary_inputs (h : DominatesIterates F G) : BoundedTorusPolynomialGenerator G := fun D 𝔱 x R s t m => by
   have g := h.1
   have b := s.1
   have l : D.n ≤ R := s.2.1

@@ -12,7 +12,7 @@ public import P.Arithmetic.C.CommonPlaceBoundForFiniteFamilies
 
 namespace ArithmeticCore.Complete2
 
-theorem weil_function_bound_of_places_facts : WeilFiniteSupportReduction := by
+theorem weil_finite_support_of_places_facts : WeilFiniteSupportReduction := by
   intro hL k _ _ V D l hl F _ _ _ P hP
   obtain ⟨U, f, s, t, hxU, hf, -, hb⟩ := hl P.pt
   obtain ⟨N, hN⟩ := WeilFiniteSupportReduction.exists_common_place_bound fun j => P.value2 (t j)

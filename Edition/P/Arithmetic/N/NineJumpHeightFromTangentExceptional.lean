@@ -13,7 +13,7 @@ open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 private theorem height_triple_of_exceptional_jump {G : ℕ → ℕ} (h : Good G) (loc : HoldsAbove G Local2) (binaryEncode : ExceptionalOfLargePlaceLogJacobianSum G)
     {G' : ℕ → ℕ} (hG : ∀ b, jump2 G b ≤ G' b) : CombinedArithmeticBounds G' := by
-  have k := HeightBoundAssembly.readCoordinate
+  have k := HeightBoundAssembly.counting_prerequisites
   have t := HeightBoundAssembly.rational_place_prerequisites
   have up : ∀ {i : ℕ}, i ≤ 99 → ∀ b, G^[99 ^ i] b ≤ G' b := fun hi b =>
     (h.iterate_le_of_le_ninety_nine hi b).trans (hG b)

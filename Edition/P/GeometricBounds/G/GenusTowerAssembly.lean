@@ -26,7 +26,7 @@ theorem tower_existence : TowerFromMarkedModelGrowth :=
 theorem genus_ingredients : FiltrationDifferentials.FieldArithmeticInputs := FiltrationDifferentials.assemble_field_arithmetic_inputs LaurentBasics.plane_model_presentation_steps additionLawsExistIff LaurentBasics.field_arithmetic_inputs (RootMonodromy.pointwise_consequence_of_curve_inputs additionLawsExistIff)
   LaurentFiltrations.gradedFamily Core.field_arithmetic_inputs (OrderedLevels.grid_extension_and_elimination additionLawsExistIff).discPullback
 
-theorem genus_bound_theorem : MarkedMassEffectivityAndRigidity :=
+theorem marked_mass_effectivity_and_rigidity : MarkedMassEffectivityAndRigidity :=
   have h := FiltrationDifferentials.differential_metric_steps.top additionLawsExistIff genus_ingredients independent_differential_extension
   mass_estimate_of_weighted_bounds additionLawsExistIff LaurentFiltrations.gradedFamily.hBoxAux4 h.1 h.2
 

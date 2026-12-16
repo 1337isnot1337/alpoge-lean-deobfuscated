@@ -98,7 +98,7 @@ theorem j_eq_of_reduce_left_multiple (hp : p.Prime) (h : IsMobiusTransform X τ 
 def HeckeConjugateCompatible (τ : ℍ) (σ : RingAut ℂ) (M : ModMatrix p) : Prop := ∀ X τ', IsMobiusTransform X τ τ' → X.det = p →
   ∃ X' τ'' M', IsMobiusTransform X' τ τ'' ∧ X'.det = p ∧ σ (modularJ τ') = modularJ τ'' ∧ reduceMod p X' * M = M' * reduceMod p X
 
-theorem action_pow_eq_iterate {σ : RingAut ℂ} {M : ModMatrix p} (h : HeckeConjugateCompatible τ σ M) (n : ℕ) : HeckeConjugateCompatible τ (σ ^ n) (M ^ n) := by
+theorem heckeConjugateCompatible_pow {σ : RingAut ℂ} {M : ModMatrix p} (h : HeckeConjugateCompatible τ σ M) (n : ℕ) : HeckeConjugateCompatible τ (σ ^ n) (M ^ n) := by
   induction n with
   | zero => exact fun X τ' a b ↦ ⟨X, τ', 1, a, b, rfl, by simp⟩
   | succ n ih =>
@@ -113,9 +113,9 @@ theorem hAct2 [Fact p.Prime] (hC : GaloisConjugateTorsion) (hI : GaloisTransport
   intro X τ' a b
   have p1 := (Fact.out : p.Prime).one_lt
   obtain ⟨Q, rfl⟩ := exists_frame_with_tau τ'
-  obtain ⟨⟨Q', hDefinable, hQAux⟩, q⟩ := hC σ Q
-  obtain ⟨M', r', -⟩ := (q Q' (withoutCM_of_affineCompatible c a) hDefinable hQAux).2 p p1
-  have hSigmaEq : σ (modularJ Q.τ) = modularJ Q'.τ := by rw [jInvariant_eq_c4_cube, jInvariant_eq_c4_cube, map_pow, hDefinable]
+  obtain ⟨⟨Q', hQC4Map, hQAux⟩, q⟩ := hC σ Q
+  obtain ⟨M', r', -⟩ := (q Q' (withoutCM_of_affineCompatible c a) hQC4Map hQAux).2 p p1
+  have hSigmaEq : σ (modularJ Q.τ) = modularJ Q'.τ := by rw [jInvariant_eq_c4_cube, jInvariant_eq_c4_cube, map_pow, hQC4Map]
   obtain ⟨X', x1, hXSpec16, -, hXConj⟩ := hI σ P Q P' Q' X c a (by rw [jInvariant_eq_c4_cube, jInvariant_eq_c4_cube, map_pow, r.1]) hSigmaEq
   rw [e] at x1
   rcases hXConj p M M' p1 r r' with x | x
@@ -177,11 +177,11 @@ theorem valuation_two_eq_one2 {w : HeightOneSpectrum (𝓞 K)} (p0 : p ≠ 0) (h
 
 end Field
 
-theorem chartExponents_holds (hW : FinitePlaceFacts2) (hE : Ext) (hC : GaloisConjugateTorsion) (hI : GaloisTransportOfMatrices) : BadReductionHeightBound2 := by
+theorem badReductionHeightBound2_holds (hW : FinitePlaceFacts2) (hE : Ext) (hC : GaloisConjugateTorsion) (hI : GaloisTransportOfMatrices) : BadReductionHeightBound2 := by
   intro p hp K _ _ ι τ j hTauSpec hj
   have pp : p.Prime := hp.out
   have odd : Odd p := pp.odd_of_ne_two (by omega)
-  obtain ⟨Ψ, d1, d2, hΨ⟩ := constrainedValue_holds p pp
+  obtain ⟨Ψ, d1, d2, hΨ⟩ := modularPolynomialCongruence p pp
   obtain ⟨hWAux, -, -, hWFin⟩ := hW K
   have eqv (w : HeightOneSpectrum (𝓞 K)) : ∃ O : ValuationSubring ℂ,
       (O.valuation.comap ι).IsEquiv (w.valuation K) := by
@@ -210,7 +210,7 @@ theorem chartExponents_holds (hW : FinitePlaceFacts2) (hE : Ext) (hC : GaloisCon
         exact hXConj ▸ exists_heckeAction_j_eq pp x1 hXSpec16) (by
         rintro σ hσ _ ⟨B, rfl⟩
         obtain ⟨M, h, h1⟩ := act σ hσ
-        obtain ⟨X', t, M', x1, hXSpec16, hXConj, hSpec⟩ := action_pow_eq_iterate h _ _ _ (heckeMatrix_compatible_and_det pp B τ).1 (heckeMatrix_compatible_and_det pp B τ).2
+        obtain ⟨X', t, M', x1, hXSpec16, hXConj, hSpec⟩ := heckeConjugateCompatible_pow h _ _ _ (heckeMatrix_compatible_and_det pp B τ).1 (heckeMatrix_compatible_and_det pp B τ).2
         rw [h1, mul_one] at hSpec
         exact hXConj.trans (j_eq_of_reduce_left_multiple pp (heckeMatrix_compatible_and_det pp B τ).1 (heckeMatrix_compatible_and_det pp B τ).2 x1 hXSpec16 hSpec)) (by
         intro h

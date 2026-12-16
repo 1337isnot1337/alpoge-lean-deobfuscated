@@ -62,8 +62,8 @@ theorem AlmostSuperadditive.cost_tagged_atom_le (L : AlmostSuperadditive T s m d
     atomCount_lifted_expression_le T s m h true (.atom (.t r.z {f.ϖ} r.θ))
   have hCountNone : atomCount M + atomCount Y' + atomCount O ≤ 7 * m ^ 2 * 1 :=
     atomCount_lifted_expression_le T s m h false (.atom (.t T.o {f.ϖ} (f.g + r.θ)))
-  have hDistY := L.pair_error_le_three_mul_width hε (some r.z) (M ⊓ Y) O hValidY.1 hValidY.2 (by omega)
-  have hDistNone := L.pair_error_le_three_mul_width hε none M Y' hValidNone.1.1 hValidNone.1.2 (by omega)
+  have hDistY := L.pair_error_le_three_mul_width_mul_eps hε (some r.z) (M ⊓ Y) O hValidY.1 hValidY.2 (by omega)
+  have hDistNone := L.pair_error_le_three_mul_width_mul_eps hε none M Y' hValidNone.1.1 hValidNone.1.2 (by omega)
   have hLocalDist : L.localDist r f (Y.eval L.value) (Y'.eval L.value) ≤ ε :=
     L.compat5 r hr f hf
   have split := L.localDist_sup_left r hr f hf (M ⊓ Y) O
@@ -130,7 +130,7 @@ theorem AlmostSuperadditive.cost_rule_split_le (L : AlmostSuperadditive T s m dp
   have hRelBoundP := L.localDist_le_rel r hr f hf S P
   have hRelBoundT := L.localDist_le_rel r hr f hf S t
   have hAux := L.cost_tagged_atom_le h hε hw r hr f hf
-  have hDistBound := L.pair_error_le_three_mul_width hε none _ _ hP hO hCountLe
+  have hDistBound := L.pair_error_le_three_mul_width_mul_eps hε none _ _ hP hO hCountLe
   change L.localDist r f S (P ⊓ O) ≤ L.localDist r f S P + L.localDist r f S O +
     L.joinMeetDefect P O at hBound
   change L.joinMeetDefect P O ≤ 3 * w * ε at hDistBound

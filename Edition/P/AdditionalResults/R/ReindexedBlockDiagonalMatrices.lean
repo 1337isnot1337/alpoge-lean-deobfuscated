@@ -65,7 +65,7 @@ theorem exceptionRate_reindexedBlockDiag (y : SymplecticIndex G → ℚ) : excep
   rw [dotProduct_sum_split ε, dotProduct_sum_split ε (_ - _), dotProduct_sum_split ε (_ ∘ inr), (mul_vec_eq_of_cm_fixed_torsion _ _ _ _ _).1, (mul_vec_eq_of_cm_fixed_torsion _ _ _ _ _).2, add_div, add_div, add_add_add_comm (_ / 2), add_add_add_comm]
   rfl
 omit h h'
-theorem positivePowerValues_reindexedBlockDiag {σ : ℂ ≃+* ℂ} {u : ℕ → MatrixFamily g ℤ} {u' : ℕ → MatrixFamily g' ℤ} (m : GaloisCompatibleData σ τ τ u) (m' : GaloisCompatibleData σ τ' τ' u') :
+theorem galoisCompatibleData_reindexedBlockDiag {σ : ℂ ≃+* ℂ} {u : ℕ → MatrixFamily g ℤ} {u' : ℕ → MatrixFamily g' ℤ} (m : GaloisCompatibleData σ τ τ u) (m' : GaloisCompatibleData σ τ' τ' u') :
     GaloisCompatibleData σ (reindexedBlockDiag ε ε τ τ') (reindexedBlockDiag ε ε τ τ') fun N => reindexedBlockDiag (hIdem4 ε) (hIdem4 ε) (u N) (u' N) := by
   obtain ⟨⟨c, c0, v⟩, c', hcPrimeNe, v'⟩ := And.intro m.val m'.val
   refine ⟨signMatrix ε m.src m'.src, signMatrix ε m.src m'.src, fun N N' a b => dvd_sub_entry _ _ _ _ _ _ (m.action_entry_compatible N N' a b) (m'.action_entry_compatible N N' a b), fun N a => (m.mul N a).imp fun k p => ⟨p.1, ?_⟩,

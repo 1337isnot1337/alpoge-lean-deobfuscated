@@ -16,18 +16,18 @@ noncomputable section
 namespace ArithmeticCore.ProofSteps
 open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 ArithmeticCore.EffectiveHeights
 open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (withDerivationBasis exists_admissible_basis_change form_family_bounded_of_basis_change exceptional_mono alg_of_size_mono2
-  pair_bounded_mono val_eq_phi_of_mem23 mem_and_val_mul aeval_mem_and_val_eq5 log_height_le_of_cross_mul_eq log_abs_discr_nonneg36)
+  pair_bounded_mono val_eq_phi_of_mem23 val_mul_of_mem aeval_mem_and_val_eq5 log_height_le_of_cross_mul_eq log_abs_discr_nonneg36)
 
 private theorem basis_change_divisible {m k : ℕ} {P : Pair} {b : Basis (Fin P.n) P.K (Derivation ℚ P.K P.K)}
     {δ f : P.K} (hScale47 : ∀ u : Fin P.n → P.K, P.logJacobian2 u = (withDerivationBasis P b).logJacobian2 u * δ)
     (h : IsDivisorialForm2 P m k f) : IsDivisorialForm2 (withDerivationBasis P b) m k (f / δ ^ m) := by
   intro O c hO hc
   obtain ⟨u, hu, hmem, hunit⟩ := h O c hO hc
-  have hUnitEq := hScale47 u
-  refine ⟨u, fun h0 => hu (by rw [hUnitEq]; exact mul_eq_zero_of_left h0 δ), ?_, hunit⟩
+  have hScaleEq := hScale47 u
+  refine ⟨u, fun h0 => hu (by rw [hScaleEq]; exact mul_eq_zero_of_left h0 δ), ?_, hunit⟩
   change f / δ ^ m / (P.x c ^ k * (withDerivationBasis P b).logJacobian2 u ^ m) ∈ O
   have e : f / δ ^ m / (P.x c ^ k * (withDerivationBasis P b).logJacobian2 u ^ m) = f / (P.x c ^ k * P.logJacobian2 u ^ m) := by
-    rw [hUnitEq]
+    rw [hScaleEq]
     ring
   rw [e]
   exact hmem
@@ -90,7 +90,7 @@ private theorem height_bound_or_degenerate {G : ℕ → ℕ} (hG : Good G) (hBox
   have hValOne : z.val 1 = 1 := by rw [val_eq_phi_of_mem23 z z.A.one_mem]; exact map_one z.φ
   have hw : (z.val ∘ fun i => f i / δ ^ m) ≠ 0 := by
     intro h0
-    have h1 := mem_and_val_mul z (hmem i₀) hinv
+    have h1 := val_mul_of_mem z (hmem i₀) hinv
     rw [mul_inv_cancel₀ hf₀, hValOne] at h1
     have h2 : z.val (f i₀ / δ ^ m) = 0 := congrFun h0 i₀
     rw [h2, zero_mul] at h1
@@ -106,7 +106,7 @@ private theorem height_bound_or_degenerate {G : ℕ → ℕ} (hG : Good G) (hBox
     have hj := aeval_mem_and_val_eq5 z P.x hxA (p j)
     rw [hValComp] at hi hj
     simp only [Function.comp_apply]
-    rw [← hi.2, ← hj.2, ← mem_and_val_mul z hi.1 (hmem j), ← mem_and_val_mul z hj.1 (hmem i), hK]
+    rw [← hi.2, ← hj.2, ← val_mul_of_mem z hi.1 (hmem j), ← val_mul_of_mem z hj.1 (hmem i), hK]
   exact div_le_div_of_nonneg_right hp (Nat.cast_nonneg _)
 
 private theorem nested_growth_bounds_of_lift {G G' : ℕ → ℕ} (hL : Lift G G') (g d : ℕ) :

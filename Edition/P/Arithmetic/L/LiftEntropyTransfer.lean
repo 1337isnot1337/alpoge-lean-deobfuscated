@@ -31,7 +31,7 @@ theorem val_ratCast2 {K F : Type} [Field K] [Field F] [CharZero K] [CharZero F] 
     have h3 : z.val ((c.num : ℤ) : K) = (c.num : F) := by
       rw [ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.val_eq_phi_of_mem23 z hnum]
       exact map_intCast z.φ c.num
-    rw [← h2, ← ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.mem_and_val_mul z hc hden, h1, h3]
+    rw [← h2, ← ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.val_mul_of_mem z hc hden, h1, h3]
   have hd : (c.den : F) ≠ 0 := Nat.cast_ne_zero.mpr c.den_nz
   rw [eq_div_of_mul_eq hd key]
   exact_mod_cast (Rat.num_div_den c)
@@ -60,7 +60,7 @@ theorem lift_transfers_bound : ValuationTransferReduction := by
   have haMem : ∀ i, a i ∈ z.A := fun i => hz _ (alg_of_size_mono2 ((hle 0 (by norm_num)).trans' le_rfl) (ha.2.2 i))
   have hValLe : ∀ i, placeAbsoluteValue2 w (z.val (a i * c)) ≤ 1 := by
     intro i
-    rw [ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.mem_and_val_mul z (haMem i) hcMem, val_ratCast2 z c hcMem]
+    rw [ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.val_mul_of_mem z (haMem i) hcMem, val_ratCast2 z c hcMem]
     exact abs_scaled_le_one_of_norm_bound w g _ (hw i)
   obtain ⟨N, hN, hNSpec, k, hk⟩ := hWeightEq E (G^[4] g) α β (fun i => a i * c) b polyQBasis hb₁
     (fun O hOMem ha' => exists_valuation_ge_one_of_scaled a b c hc0 hO O hOMem ha') F z (placeAbsoluteValue2 w) hz₁

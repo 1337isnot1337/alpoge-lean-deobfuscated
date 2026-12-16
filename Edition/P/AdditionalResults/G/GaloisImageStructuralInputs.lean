@@ -24,11 +24,11 @@ public import P.AdditionalResults.H.HeckeGaloisActionsAndPoleBounds
 
 namespace LargeGaloisImages
 
-theorem computable_bound_of_components : ComputableBound := LargeGaloisImages.B.weighted_congruence_bound_of_lift C.ext F.weakHypothesis_holds (LargeGaloisImages.E.auxiliary_result_of_weighted_input Proof10.weighted_matrix_form_construction) A.hecke_reduction_lift
+theorem computable_bound_of_components : ComputableBound := LargeGaloisImages.B.weighted_congruence_bound_of_lift C.ext F.finite_place_facts (LargeGaloisImages.E.auxiliary_result_of_weighted_input Proof10.weighted_matrix_form_construction) A.hecke_reduction_lift
 
 theorem galois_image_input_of_components : GaloisImages2.UniformBoundStatement5 :=
-  J.wittLiftWithBasis_holds F.weakHypothesis_holds C.ext A.torsionIntegralDistinct_holds C.conj C.galoisImageCMReduction_holds (D.compatibleCM_of_ext C.conj C.conjugate_matrix_transport C.ext) (D.dual_holds C.conj C.conjugate_matrix_transport)
-    (G.chartExponents_holds F.weakHypothesis_holds C.ext C.conj C.conjugate_matrix_transport) (H.quadratic_log_root_discriminant_bound F.weakHypothesis_holds C.ext A.torsionIntegralDistinct_holds C.conj C.conjugate_matrix_transport D.symmDiff_family_bound F.mdiff_of_family computable_bound_of_components)
-    (I.compatibility_of_hypotheses F.weakHypothesis_holds C.ext C.conj C.conjugate_matrix_transport G.constrainedValue_holds F.ramanujanSystem_holds computable_bound_of_components)
+  J.uniform_galois_image_bound_of_arith_bounds F.finite_place_facts C.ext A.torsionIntegralDistinct_holds C.conj C.nonCM_galois_image_reduction (D.compatibleNonCM_of_ext C.conj C.conjugate_matrix_transport C.ext) (D.dual_holds C.conj C.conjugate_matrix_transport)
+    (G.badReductionHeightBound2_holds F.finite_place_facts C.ext C.conj C.conjugate_matrix_transport) (H.quadratic_log_root_discriminant_bound F.finite_place_facts C.ext A.torsionIntegralDistinct_holds C.conj C.conjugate_matrix_transport D.symmDiff_family_bound F.mdiff_of_family computable_bound_of_components)
+    (I.compatibility_of_hypotheses F.finite_place_facts C.ext C.conj C.conjugate_matrix_transport G.modularPolynomialCongruence F.ramanujanSystem_holds computable_bound_of_components)
 
 end LargeGaloisImages

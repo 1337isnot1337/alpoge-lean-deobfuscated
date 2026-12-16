@@ -102,7 +102,7 @@ theorem dual_auxiliary_step : Dual.ValuationExtension9 :=
 theorem dual_imported_fact : Dual.GaussValuationExtension :=
   gauss_extension_proof
 theorem dual_core_input : Dual.ScaledPointProperties :=
-  scaled_point_properties_holds
+  place_axioms_holds
 theorem dual_degree_input : Dual.GaussValuationPlace :=
   gauss_place_spec
 theorem dual_height_input : Dual.SmoothPointUnitFactorization :=
@@ -122,7 +122,7 @@ theorem dual_auxiliary_package : Dual.IntegralSpecialization :=
 theorem dual_core_variant : Dual.WeightedSupportSystem :=
   near_pth_power_proof dual_core_input
 theorem dual_ackermann_core : Dual.DifferentialFrameExchange :=
-  polynomial_sieve_bounds_holds dual_foundation dual_core_input
+  differential_frame_exchange_of_scaled_points dual_foundation dual_core_input
 theorem dual_core_closure : Dual.FrameLifting :=
   dual_frame_lifting dual_foundation dual_core_input
 theorem lift : Dual.Lift :=
@@ -149,7 +149,7 @@ theorem dual_cover_input : Dual.CompositumAutomorphisms :=
 theorem dual_count_cover : Dual.FieldDescentFromHeights :=
   field_descent_holds dual_count_input dual_cover_input
 theorem dual_cover_consequence : Dual.TranslationHeightComparison :=
-  translation_height_comparison_holds dual_cover_input
+  compositum_galois_step_holds dual_cover_input
 theorem dual_cover_package : Dual.DualPairCompositum :=
   dual_pair_assembly dual_cover_input dual_count_cover dual_cover_consequence
 theorem dual_assembly_input : Dual.RelativeIndexNormInequality :=
@@ -183,7 +183,7 @@ theorem dual_core_reduction : Dual.LocalChartIntegrality :=
 theorem dual_imported_bound : Dual.FractionalIdealPowerBound :=
   ideal_power_spec
 theorem dual_reduction_combo : Dual.LocalPowerBound :=
-  local_power_bound_holds dual_auxiliary_reduction dual_foundation_corollary dual_core_reduction dual_imported_bound
+  ideal_height_step_holds dual_auxiliary_reduction dual_foundation_corollary dual_core_reduction dual_imported_bound
 theorem dual_reduction_assembly : Dual.HeightComparison3 :=
   frame_height_bounds dual_auxiliary_reduction dual_reduction_witness dual_points_input dual_points_consequence dual_reduction_bound dual_reduction_combo
 theorem dual_points_reduction_bound : Dual.RegularBaseChange :=
@@ -226,9 +226,9 @@ theorem dual_height_jump : Dual.NumberFieldModelExists :=
   theta_model_holds dual_height_core dual_imported_jump
 theorem dual_span_cover : Dual.ExistsFormAtDivisibleLevels :=
   theta_modular_forms_spec dual_foundation dual_foundation_step dual_points_input dual_points_consequence dual_auxiliary_reduction dual_height_jump projective_auxiliary_estimates.1 projective_auxiliary_estimates.2.1
-    projective_auxiliary_estimates.2.2 readCoordinate.span readCoordinate.cover
+    projective_auxiliary_estimates.2.2 counting_prerequisites.span counting_prerequisites.cover
 theorem dual_points_triple : Dual.OptimalFormTransfer :=
-  embedding_height_compatibility dual_foundation dual_foundation_step dual_points_input dual_points_foundation dual_foundation_triple
+  embedding_form_norm_compatibility dual_foundation dual_foundation_step dual_points_input dual_points_foundation dual_foundation_triple
 theorem dual_reduction_extension : Dual.OptimalFormRegularModel :=
   regular_model_descent_holds dual_foundation dual_foundation_step dual_points_input dual_points_consequence dual_auxiliary_reduction dual_reduction_witness
 theorem dual_final_assembly : Dual.UniformizationEighthPowerNormBounds :=
@@ -238,7 +238,7 @@ theorem small : Dual.Small2 :=
   small_cases_hold
 
 theorem projective_level_ack_bound : ThetaHeightBoundForAbelian importedProjectiveLevelBound (finalHeightConstant2 importedProjectiveLevelBound fun t => ack 23 (t + 5)) :=
-  theta_to_height_holds dual_height_core period_lattice_symplectic_frame term_model_algebraic torsion_kernel_model_exists additiveCorrection theta_null_height_bound_holds _ _ _
+  theta_to_height_holds dual_height_core period_lattice_symplectic_frame term_model_algebraic balanced_uniformization_exists additiveCorrection theta_null_height_bound_holds _ _ _
     (fun _ _ h => ack_mono_right 23 (Nat.add_le_add_right h 5)) theta_height_bound_auxiliary_level fun g n =>
       ⟨projectiveLevelBound_pos g n, (dvd_mul_right _ _).mul_right _, (dvd_mul_left _ _).mul_right _⟩
 

@@ -31,7 +31,7 @@ theorem projectiveForm_one2 : projectiveForm2 ((1 : ZMod p) : OnePoint (ZMod p))
   rw [_root_.one_smul]
 theorem H_projectiveForm_zero (X : EquivariantFiltrationPair a) : X.H (projectiveForm2 ((0 : ZMod p) : OnePoint (ZMod p))) = X.h 1 := by
   change X.H ((0 : ZMod p) • coordForm2 p 0 - coordForm2 p 1) = _
-  rw [_root_.zero_smul, zero_sub, ← neg_one_smul (ZMod p), X.H_smul_weight _ _ (neg_ne_zero.2 one_ne_zero)]
+  rw [_root_.zero_smul, zero_sub, ← neg_one_smul (ZMod p), X.H_smul_invariant _ _ (neg_ne_zero.2 one_ne_zero)]
 
 theorem exists_gl_map_projective_triple {s t u s' t' u' : OnePoint (ZMod p)} (h₁ : s ≠ t) (h₂ : s ≠ u) (h₃ : t ≠ u)
     (h₁' : s' ≠ t') (h₂' : s' ≠ u') (h₃' : t' ≠ u') : ∃ g : finitaryGL p, ∀ X : EquivariantFiltrationPair a,
@@ -39,7 +39,7 @@ theorem exists_gl_map_projective_triple {s t u s' t' u' : OnePoint (ZMod p)} (h�
   obtain ⟨g, -, π, hs, ht, hu, -, -, h⟩ := finitaryGL.exists_lift_projective_triple h₁ h₂ h₃ h₁' h₂' h₃'
   have move : ∀ (X : EquivariantFiltrationPair a) c, a.toFiltration3 g (X.projectiveHalfBoxSum c) = X.projectiveHalfBoxSum (π c) := fun X c => by
     obtain ⟨⟨r, hr, e⟩, r', hr', e'⟩ := h c
-    rw [action_coordinate_formula, e, e', X.F_smul_weight r _ hr, X.H_smul_weight r' _ hr', projectiveHalfBoxSum]
+    rw [action_coordinate_formula, e, e', X.F_smul_invariant r _ hr, X.H_smul_invariant r' _ hr', projectiveHalfBoxSum]
   exact ⟨g, fun X => by simp only [move, hs, ht, hu, and_self]⟩
 theorem toFiltration3_box (g : finitaryGL p) (x y : M.F) : a.toFiltration3 g (x ⊞₂ y) = a.toFiltration3 g x ⊞₂ a.toFiltration3 g y := isoTransfer_add _ _ x y
 theorem gram_to_filtration_action (g : finitaryGL p) (x y : M.F) : pairing2 (a.toFiltration3 g x) (a.toFiltration3 g y) = pairing2 x y := gram_mapFiltration _ _ x y

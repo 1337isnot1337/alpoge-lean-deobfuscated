@@ -52,7 +52,7 @@ theorem bounded_parameter_data : BoundedParameterInputs :=
   have s := RelativeHeightBounds.point_model_ingredients_of_growth_properties growth_properties_hold3
   { growth_properties_hold3 := growth_properties_hold3
     bounded := polynomial_bound_properties2
-    parameters := readCoordinate.parameters
+    parameters := counting_prerequisites.parameters
     finitePlaceDiscriminantBounds := AbcCriteria.Compatibility.finite_place_ramification_discriminant_bounds
     importedIteratedJumpAckermannBound := One.padic_row_reduction
     minpoly := Main7.Compatibility.minpoly_coefficient_height_bound
@@ -65,7 +65,7 @@ open ArithmeticCore.Complete2
 
 theorem absolute_value_and_basis_data : AbsoluteValueAndBasisInputs :=
   have basis := local_diff_basis_of_fractions regular_fraction_on_affine
-  { productFormulaProperties := rational_places_facts_hold
+  { productFormulaProperties := product_formula_properties_hold
     dual := dual_derivation_basis_reduction rank_differentials_eq_dim derivation_basis_exists LogJacobianBounds.dual_derivations_exist
     logNorm3 := fun h => h valuative_center_exists rank_differentials_eq_dim det_pairing_exists
       (affine_canonical_form_reduction closed_center_dominating basis wedge_sum_collapse)
@@ -76,13 +76,13 @@ theorem absolute_value_and_basis_data : AbsoluteValueAndBasisInputs :=
 theorem three_conclusions_of_atlas_data (h : positivity_explicit2) : boundedDegreeLocalHeightBound ∧ boundedDegreeProximityBound ∧ boundedDegreeTruncatedCountBound := by
   have atlas := atlas_existence_reduction2 exists_integral_primitive_element affine_coordinates_exist regular_fraction_on_affine
     (local_diff_basis_of_fractions regular_fraction_on_affine)
-  have poly := adjoin_bounded_values_proof rational_places_facts_hold
-  have of := height_bounds_of_atlas_inequalities rational_places_facts_hold atlas
+  have poly := adjoin_bounded_values_proof product_formula_properties_hold
+  have of := height_bounds_of_atlas_inequalities product_formula_properties_hold atlas
     (big_by_reduction (rank_bound_of_denominator_and_aux exists_common_valuation_denominator trace_is_bounded_polynomial) atlas absolute_value_and_basis_data.dual
       valuative_center_exists) absolute_value_and_basis_data.dual rank_differentials_eq_dim det_pairing_exists poly
-    (local_weil_bound_reduction rational_places_facts_hold poly affine_partition_of_unity) generic_closed_facts_hold _ h.2
-  have pr := height_bound_consequences rational_places_facts_hold (weil_function_bound_of_places_facts rational_places_facts_hold) generic_closed_facts_hold
-    (places_over_finite_set_sum_bound rational_places_facts_hold)
+    (local_weil_bound_reduction product_formula_properties_hold poly affine_partition_of_unity) generic_closed_facts_hold _ h.2
+  have pr := height_bound_consequences product_formula_properties_hold (weil_finite_support_of_places_facts product_formula_properties_hold) generic_closed_facts_hold
+    (places_over_finite_set_sum_bound product_formula_properties_hold)
   have hOf := (of _).1 h.1
   exact ⟨hOf, pr.1 hOf⟩
 

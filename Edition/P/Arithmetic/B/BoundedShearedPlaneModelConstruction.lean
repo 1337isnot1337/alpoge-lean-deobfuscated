@@ -176,7 +176,7 @@ theorem exists_bounded_sheared_model (δ : ℕ) (K : Type) [Field K] [NumberFiel
   set a₀ : 𝓞 K := (topDegreeSpecialization G₀ N).eval (κ : 𝓞 K) with ha₀
   set g := shearedPoly G₀ N a₀ κ with hg
   obtain ⟨hGMonic, hGNatDegree⟩ := sheared_monic_and_natDegree G₀ N a₀ (κ : 𝓞 K) hN1 le_rfl
-  have hGPlaceSum : DegreeBound3 g N := sheared_coeff_degree_bound G₀ N a₀ (κ : 𝓞 K) le_rfl
+  have hGDegreeBound : DegreeBound3 g N := sheared_coeff_degree_bound G₀ N a₀ (κ : 𝓞 K) le_rfl
   have hA : f a₀ ≠ 0 := (map_ne_zero_iff f hf).mpr ha0
   have hA' : algebraMap AlgNumbers Ω (f a₀) ≠ 0 := (_root_.map_ne_zero _).mpr hA
   have hGZeroEvalEqZero : MvPolynomial.eval₂ ((algebraMap AlgNumbers Ω).comp f) ![x, y] G₀ = 0 := by
@@ -234,7 +234,7 @@ theorem exists_bounded_sheared_model (δ : ℕ) (K : Type) [Field K] [NumberFiel
   obtain ⟨hAZeroHouseBound, hgs⟩ := shear_coefficient_and_house_norm_bounds G₀ hN1 hNLeDelta le_rfl hKappaLe (Real.one_le_exp hLZeroNonneg) hE
   set houseBound : ℝ := 2 * Real.exp L₀ * ((δ : ℝ) + 1) ^ (δ + 2) with hBb
   have hδr : (1 : ℝ) ≤ δ := by exact_mod_cast hδ1
-  have hOneLeMat : 1 ≤ houseBound := by
+  have hOneLeHouseBound : 1 ≤ houseBound := by
     have h1 : 1 ≤ ((δ : ℝ) + 1) ^ (δ + 2) := one_le_pow₀ (by linarith)
     have h2 : 1 ≤ Real.exp L₀ := Real.one_le_exp hLZeroNonneg
     rw [hBb]; nlinarith
@@ -251,33 +251,33 @@ theorem exists_bounded_sheared_model (δ : ℕ) (K : Type) [Field K] [NumberFiel
   have hLogBoundNonneg5 : 0 ≤ logBound4 := by positivity
   have hMulLogLe2 : (2 * δ + 2 : ℕ) * Real.log houseBound ≤ logBound4 := by
     have h := sheared_height_le_cubic_bound δ d hδ1 hd H hH
-    have h0 : 0 ≤ Real.log houseBound := Real.log_nonneg hOneLeMat
+    have h0 : 0 ≤ Real.log houseBound := Real.log_nonneg hOneLeHouseBound
     calc ((2 * δ + 2 : ℕ) : ℝ) * Real.log houseBound ≤ (2 * (δ : ℝ) + 2) * (L₀ + δ * (δ + 2) + 1) := by
           push_cast; exact mul_le_mul_of_nonneg_left hLogHouseBoundLe (by positivity)
       _ ≤ logBound4 := h
   have hsize : ∀ k j, Real.log (max 1 (house (((g.coeff k).coeff j : 𝓞 K) : K))) ≤ logBound4 := fun k j ↦ by
     have h1 := (house_coeff_coeff_le_house_sum g k j).trans hgs
     calc Real.log (max 1 (house (((g.coeff k).coeff j : 𝓞 K) : K))) ≤ Real.log (houseBound ^ (2 * δ + 2)) :=
-          Real.log_le_log (by positivity) (max_le (one_le_pow₀ hOneLeMat) h1)
+          Real.log_le_log (by positivity) (max_le (one_le_pow₀ hOneLeHouseBound) h1)
       _ = (2 * δ + 2 : ℕ) * Real.log houseBound := Real.log_pow _ _
       _ ≤ logBound4 := hMulLogLe2
   have hLogAZeroHouseLe : Real.log (max 1 (house (a₀ : K))) ≤ logBound4 := by
-    calc Real.log (max 1 (house (a₀ : K))) ≤ Real.log houseBound := Real.log_le_log (by positivity) (max_le hOneLeMat hAZeroHouseBound)
-      _ ≤ (2 * δ + 2 : ℕ) * Real.log houseBound := le_mul_of_one_le_left (Real.log_nonneg hOneLeMat) (by
+    calc Real.log (max 1 (house (a₀ : K))) ≤ Real.log houseBound := Real.log_le_log (by positivity) (max_le hOneLeHouseBound hAZeroHouseBound)
+      _ ≤ (2 * δ + 2 : ℕ) * Real.log houseBound := le_mul_of_one_le_left (Real.log_nonneg hOneLeHouseBound) (by
           push_cast; linarith)
       _ ≤ logBound4 := hMulLogLe2
   have hw : ∀ k, (g.coeff k).natDegree ≤ δ * (g.natDegree - k) := fun k ↦ by
     rw [hGNatDegree]
     by_cases hk : g.coeff k = 0
     · rw [hk, natDegree_zero]; exact Nat.zero_le _
-    · have h := hGPlaceSum k hk
+    · have h := hGDegreeBound k hk
       have : N - k ≤ δ * (N - k) := Nat.le_mul_of_pos_left _ hδ1
       omega
-  obtain ⟨B, Δ, hBezout, hΔ, hDerivation, hDeltaBounds⟩ := exists_sized_derivative_bezout_relation g δ logBound4 hLogBoundNonneg5 hGMonic (by rw [hGNatDegree]; exact hN1)
+  obtain ⟨B, Δ, hBezout, hΔ, hBSizeBound, hDeltaBounds⟩ := exists_sized_derivative_bezout_relation g δ logBound4 hLogBoundNonneg5 hGMonic (by rw [hGNatDegree]; exact hN1)
     (by rw [hGNatDegree]; exact hNLeDelta) hw hsize
     ⟨Ω, inferInstance, (aeval C.t).toRingHom.comp (mapRingHom f), hAevalInj.comp hfK, hMappedGSpec⟩
   have hCubeBound20 : 0 ≤ ((δ : ℝ) + 2) ^ 3 * (logBound4 + 1) := by positivity
-  obtain ⟨R, hRBounds, hFiltration, hRSeparable⟩ := exists_sized_separable_pow_multiple Δ (2 * δ ^ 3) _ hCubeBound20 hΔ hDeltaBounds
+  obtain ⟨R, hRBounds, hFiltration, hRSizeBound⟩ := exists_sized_separable_pow_multiple Δ (2 * δ ^ 3) _ hCubeBound20 hΔ hDeltaBounds
   have hParameterBounds := model_height_le_pow_twenty δ d hδ1 hd H hH
   have hScaledLogBoundLeLambda : ((δ : ℝ) + 2) ^ 3 * (logBound4 + 1) ≤ Λ := by
     have hLogFactorNonneg : 0 ≤ Real.log (4 * ((2 * δ ^ 3 : ℕ) : ℝ) + 4) :=
@@ -299,11 +299,11 @@ theorem exists_bounded_sheared_model (δ : ℕ) (K : Type) [Field K] [NumberFiel
     calc (g.coeff k).natDegree ≤ δ * (g.natDegree - k) := hw k
       _ ≤ δ * δ := Nat.mul_le_mul_left _ (by rw [hGNatDegree]; omega)
       _ ≤ 2 * δ ^ 3 := hδδ'
-  have hGPlaceSumNatDegree : DegreeBound3 g g.natDegree := by rw [hGNatDegree]; exact hGPlaceSum
+  have hGDegreeBoundNatDeg : DegreeBound3 g g.natDegree := by rw [hGNatDegree]; exact hGDegreeBound
   refine ⟨⟨g, B, Δ, R, hGMonic, by rw [hGNatDegree]; exact hNLeDelta, hw, hBezout, hΔ, hRBounds, hFiltration,
-    ⟨hGSizeBound, planeModel_sized_mono hDerivation hScaledLogBoundLeLambda, planeModel_sized_mono hDeltaBounds hScaledLogBoundLeLambda, planeModel_sized_mono hRSeparable hWeightedLogBoundLeLambda⟩⟩,
+    ⟨hGSizeBound, planeModel_sized_mono hBSizeBound hScaledLogBoundLeLambda, planeModel_sized_mono hDeltaBounds hScaledLogBoundLeLambda, planeModel_sized_mono hRSizeBound hWeightedLogBoundLeLambda⟩⟩,
     C, κ, a₀, hKappaLe.trans hNLeDelta, ha0, hLogAZeroHouseLe.trans (hLogBoundLe.trans hScaledLogBoundLeLambda), rfl, ⟨hShearedEvalEqZero, hShearedGenerators, hCDegree.trans hGNatDegree.symm⟩,
-    hGPlaceSumNatDegree, ?_⟩
+    hGDegreeBoundNatDeg, ?_⟩
   intro P hP
   have h := eval_sheared_polynomial (algebraMap (𝓞 K) K) G₀ N (κ : 𝓞 K) hN1 le_rfl (P 0 - κ * P 1) (P 1)
   rw [map_natCast, sub_add_cancel] at h

@@ -27,7 +27,7 @@ theorem polynomial_input : ImportedInputs where
   dualAuxiliaryReduction := Poly.polynomial_input.dualAuxiliaryReduction
   dualHeightJump := Poly.polynomial_input.dualHeightJump
   dualHeightInput := Poly.polynomial_input.dualHeightInput
-  hSemistable := readCoordinate.model_metric_properties
+  hSemistable := counting_prerequisites.model_metric_properties
   hThird4 := Poly.polynomial_input.hThird4
   sharedConsequence := Poly.polynomial_input.sharedConsequence
   hJoint7 := Poly.polynomial_input.hJoint7
@@ -44,6 +44,6 @@ theorem polynomial_input : ImportedInputs where
   hPeriodRealization := PeriodLatticeRealization.theta_height_at_division_points
 
 theorem _root_.CanonicalHeights2.Poly.importedOverGroundProof : Poly.ImportedOverGround :=
-  relation_condition polynomial_input (fun _ _ _ _ _ _ _ _ _ _ _ _ c g _ _ r s => c.heightBelow_of_idealBound readCoordinate g r s) Poly.importedHeightGapProof
+  relation_condition polynomial_input (fun _ _ _ _ _ _ _ _ _ _ _ _ c g _ _ r s => c.heightBelow_of_idealBound counting_prerequisites g r s) Poly.importedHeightGapProof
 
 end CanonicalHeights2.KernelAndGraphConditions

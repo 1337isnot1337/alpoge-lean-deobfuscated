@@ -129,7 +129,7 @@ theorem paired_block_construction (adj : IntegralAdjointsAndTraceNondegeneracy) 
   obtain ⟨P, hPMem, hPProp⟩ := proj (n : ℕ) H
   obtain ⟨x0, hx0⟩ : ∃ x0 : Matrix ι ι ℤ, intMatrixCast4 (ZMod n) x0 = P :=
     ⟨P.map fun a => ((a.val : ℕ) : ℤ), by ext i j; simp⟩
-  obtain ⟨N, hNAvg, hNBound2, hN⟩ := avg n (rightEmbeddedSubgroup n H) (stab_sum_of_stab L n H st)
+  obtain ⟨N, hNPos, hNBound2, hN⟩ := avg n (rightEmbeddedSubgroup n H) (stab_sum_of_stab L n H st)
   obtain ⟨y, hy, hyAux, ty⟩ := hN _ (fromBlocks_witness_of_projector H x0 (by rw [hx0]; exact hPMem) (by rw [hx0]; exact hPProp))
   obtain ⟨A, B, C, D, rfl⟩ : ∃ A B C D, y = fromBlocks A B C D := ⟨_, _, _, _, (fromBlocks_toBlocks y).symm⟩
   obtain ⟨-, hB, hC, -⟩ := (fromBlocks_mem_hom_sum_iff L A B C D).1 hy
@@ -189,7 +189,7 @@ theorem paired_block_construction (adj : IntegralAdjointsAndTraceNondegeneracy) 
     rw [← intCast_mulVec_eq]; ext i; simp [hc i]
   have hNCastNe : (N : ZMod n) ≠ 0 := by
     rw [Ne, ZMod.natCast_eq_zero_iff]
-    intro h; have := Nat.le_of_dvd hNAvg h; omega
+    intro h; have := Nat.le_of_dvd hNPos h; omega
   have hs : ∀ (M : ℕ) p, intMatrixCast4 (ZMod n) (M • C) *ᵥ p = M • (intMatrixCast4 (ZMod n) C *ᵥ p) := by
     intro M p; rw [← smul_mulVec]; congr 1; ext i j
     simp only [Matrix.map_apply, Matrix.smul_apply]

@@ -189,7 +189,7 @@ include g
 theorem bounded_dependence_transitive : AlgRelTransitivity (hxPolar F) := fun _ _ _ _ R b p q _ _ _ u v => algebraic_over_mono (K.R.bounded_dependence_transitive b p q (le_affineLineGrading_of_le (hcLe3 b) _ 0) u v) (A_le_iterated_bound g R 18)
 theorem exists_integral_lift2 : IntegralLinearSolvability F := fun _ _ _ _ _ R _ b s t h p a l V v L k => K.R.exists_integral_lift2 b s everyAtom.flat t h p a (((ackIter_mono (j := 9)).trans (g.le R)).trans_lt l) V v L
   fun _ z => k (IntermediateField.subset_adjoin _ _ z)
-theorem boundedDenominator_holds2 : BoundedDenominator (hxPolar F) := fun _ _ R h _ _ _ c r => predicate_bound_mono (bounded_joint_coordinate_range h c fun i => bounded_relation_of_integral_map (r i) (.id _ _)) (A_le_iterated_bound g R 25)
+theorem boundedDenominator_holds2 : IntegralEvaluationRangeCoefficientBound (hxPolar F) := fun _ _ R h _ _ _ c r => predicate_bound_mono (bounded_joint_coordinate_range h c fun i => bounded_relation_of_integral_map (r i) (.id _ _)) (A_le_iterated_bound g R 25)
 theorem partitionEntropy : BoundedIntegralProps (hxPolar F) := fun _ _ R h _ => ⟨fun _ a r => bounded_integrality_mono (bounded_integral_of_bounded_relation h ((polynomial_dependence_map_iff a).1 (coordinate_polynomial_dependence r ()))) (A_le_iterated_bound g R 75), fun s =>
   ⟨fun _ => algebraic_over_mono (algebraic_of_local_factor_network h.1 h.2.1 (bounded_relation_of_integral_map s _)) (A_le_iterated_bound g R 11), mem_integral_ring_of_bounded_integral s, fun _ _ _ a => (exists_bounded_invariant_polynomial h (bounded_relation_of_integral_map s (.id _ _)) a).imp fun _ u =>
     ⟨permutation_expansion_mono u.1 (A_le_iterated_bound g R 46), u.2.1⟩, grading_rep (bounded_relation_of_integral_map s (.id _ _))⟩⟩

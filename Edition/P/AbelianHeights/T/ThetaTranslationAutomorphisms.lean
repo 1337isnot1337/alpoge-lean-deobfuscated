@@ -140,7 +140,7 @@ theorem exists_root_of_unity_exp [Algebra AlgebraicNumbers3 ℂ] (q : ℚ) :
   obtain ⟨i, -, hi⟩ := (hprim.map_of_injective (algebraMap AlgebraicNumbers3 ℂ).injective).eq_pow_of_pow_eq_one hw
   exact ⟨ζ ^ i, by rw [map_pow, hi]⟩
 
-def periodLattice3 (g M : ℕ) : AddSubgroup (LevelSquaredLabel g M) where
+def mTorsionSubgroup (g M : ℕ) : AddSubgroup (LevelSquaredLabel g M) where
   carrier := {a | M • a = 0}
   add_mem' {a b} ha hb := by
     show M • (a + b) = 0
@@ -151,7 +151,7 @@ def periodLattice3 (g M : ℕ) : AddSubgroup (LevelSquaredLabel g M) where
     rw [smul_neg, show M • a = 0 from ha, neg_zero]
 
 theorem mem_mTorsion_iff_dvd (hM : 0 < M) (n : Fin g ⊕ Fin g → ℤ) :
-    (fun j => (n j : ZMod (M ^ 2))) ∈ periodLattice3 g M ↔ ∀ j, (M : ℤ) ∣ n j := by
+    (fun j => (n j : ZMod (M ^ 2))) ∈ mTorsionSubgroup g M ↔ ∀ j, (M : ℤ) ∣ n j := by
   haveI : NeZero (M ^ 2) := ⟨pow_ne_zero 2 hM.ne'⟩
   show M • (fun j => (n j : ZMod (M ^ 2))) = 0 ↔ _
   rw [funext_iff]
@@ -341,9 +341,9 @@ theorem exists_theta_level_structure (hM : 0 < M) (hτ : sourceSiegel τ) (hx : 
     obtain ⟨k, hk⟩ := int_coords_of_integral_pairing _ hWitness j
     rw [div_eq_iff hM'] at hk
     exact ⟨k, by rw [mul_comm]; exact_mod_cast hk⟩
-  have hrep : ∀ a ∈ periodLattice3 g M, ∀ j, (M : ℤ) ∣ integerLabelLift2 a j := fun a ha =>
+  have hrep : ∀ a ∈ mTorsionSubgroup g M, ∀ j, (M : ℤ) ∣ integerLabelLift2 a j := fun a ha =>
     (mem_mTorsion_iff_dvd hM _).1 (by rw [cast_integer_label_lift hM a]; exact ha)
-  refine ⟨⟨translationAut t, periodLattice3 g M, evalSquaredLabel hM x, translationAut_add t hM ht hper huniq h₀, ?_, fun m => hNonzero _, ?_, ?_, ?_,
+  refine ⟨⟨translationAut t, mTorsionSubgroup g M, evalSquaredLabel hM x, translationAut_add t hM ht hper huniq h₀, ?_, fun m => hNonzero _, ?_, ?_, ?_,
     ?_⟩, ⟨fun n z ev h => translationAut_value t hM ht hper n h, ?_, ?_⟩⟩
   ·
     intro a ha

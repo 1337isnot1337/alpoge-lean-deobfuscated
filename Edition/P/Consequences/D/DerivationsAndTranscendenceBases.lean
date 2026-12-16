@@ -294,12 +294,12 @@ theorem exists_coordinate_basis {g : ℕ} (T : Submodule K (Fin g → K)) :
       (∀ s s', e s (σ s') = if s = s' then 1 else 0) ∧ ∀ v ∈ T, v = ∑ s, v (σ s) • e s := by
   classical
   obtain ⟨S, hsurj, hinj⟩ := exists_bijective_coordinate_projection T
-  obtain ⟨σ, hInjective, hSigmaSpec, hLeS⟩ : ∃ σ : Fin S.card → Fin g, Function.Injective σ ∧
+  obtain ⟨σ, hInjective, hSigmaSpec, hSurjS⟩ : ∃ σ : Fin S.card → Fin g, Function.Injective σ ∧
       (∀ s, σ s ∈ S) ∧ ∀ i ∈ S, ∃ s, σ s = i :=
     ⟨fun s => (S.equivFin.symm s : Fin g), fun a b h => S.equivFin.symm.injective (Subtype.ext h),
       fun s => (S.equivFin.symm s).2, fun i hi => ⟨S.equivFin ⟨i, hi⟩, by simp⟩⟩
   have hSigmaDetermines : ∀ v ∈ T, (∀ s, v (σ s) = 0) → v = 0 := fun v hWitness h => hinj v hWitness fun i hi => by
-    obtain ⟨s, rfl⟩ := hLeS i hi
+    obtain ⟨s, rfl⟩ := hSurjS i hi
     exact h s
   choose e he hSectionEq using fun s : Fin S.card => hsurj fun i => if i = σ s then 1 else 0
   have hδ : ∀ s s', e s (σ s') = if s = s' then 1 else 0 := by

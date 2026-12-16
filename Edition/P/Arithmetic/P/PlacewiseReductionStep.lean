@@ -15,16 +15,16 @@ import P.Vojta.G.GrowthIterationAndJumpClosure
 noncomputable section
 namespace ArithmeticCore.ProofSteps
 open StatementData NumberField MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2
-open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (alg_of_size_mono2 val_eq_phi_of_mem23 mem_and_val_mul)
+open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (alg_of_size_mono2 val_eq_phi_of_mem23 val_mul_of_mem)
 
 namespace PlacewiseReduction
 
-theorem bound_eq_one_mono {F : Type} [Field F] [NumberField F] (w : IndexSet F) {a c : ℕ} (h : a ≤ c)
+theorem bound_eq_one_antitone {F : Type} [Field F] [NumberField F] (w : IndexSet F) {a c : ℕ} (h : a ≤ c)
     (hc : w.bound (factorialPNat c) = 1) : w.bound (factorialPNat a) = 1 := by
   obtain ⟨m, hm⟩ := Nat.factorial_dvd_factorial h
   have hm0 : 0 < m := Nat.pos_of_ne_zero fun h0 => by simp [h0, Nat.factorial_ne_zero] at hm
   have he : factorialPNat c = factorialPNat a * ⟨m, hm0⟩ := PNat.eq hm
-  have hl := (rational_places_facts_hold F).2.1 w
+  have hl := (product_formula_properties_hold F).2.1 w
   rw [he, (hl (factorialPNat a) ⟨m, hm0⟩).2.1] at hc
   have h1 := (hl (factorialPNat a) 1).1
   have h2 := (hl ⟨m, hm0⟩ 1).1
@@ -75,8 +75,8 @@ theorem placewise_reduction : PlacewiseReduction := by
   have hGraded : E.StructuralData g₁ b :=
     ⟨hτ.trans hgBaseLeNext, (Fintype.card_subtype_le _).trans (hCardLe.trans hGBaseLe), fun f => alg_of_size_mono2 hgBaseLeNext f.1.2⟩
   have hgen : ContainsAlgebraicElementsOfSize (G g₁) E.y z := fun f hf => hz f (alg_of_size_mono2 hGNextLe hf)
-  have hw₁ : IndexSet.bound (.inr w) (factorialPNat g₁) = 1 := bound_eq_one_mono _ hNextLe hw
-  have hw₂ : IndexSet.bound (.inr w) (factorialPNat (G g₁)) = 1 := bound_eq_one_mono _ hGNextLe hw
+  have hw₁ : IndexSet.bound (.inr w) (factorialPNat g₁) = 1 := bound_eq_one_antitone _ hNextLe hw
+  have hw₂ : IndexSet.bound (.inr w) (factorialPNat (G g₁)) = 1 := bound_eq_one_antitone _ hGNextLe hw
   obtain ⟨O, hContains, hValLtOne⟩ : ∃ O : ValuationSubring E.K, ContainsCoords O a ∧ ∀ j, O.valuation (b j) < 1 := by
     by_contra hno
     push_neg at hno
@@ -92,7 +92,7 @@ theorem placewise_reduction : PlacewiseReduction := by
   have hInvMem : x⁻¹ ∈ z.A := hz _ (alg_of_size_mono2 hgBaseLe hxi)
   have hinv : x ≠ 0 → w (z.val x⁻¹) = (w (z.val x))⁻¹ := by
     intro h0
-    have h1 : z.val x * z.val x⁻¹ = 1 := by rw [← mem_and_val_mul z hxA hInvMem, mul_inv_cancel₀ h0, val_one2]
+    have h1 : z.val x * z.val x⁻¹ = 1 := by rw [← val_mul_of_mem z hxA hInvMem, mul_inv_cancel₀ h0, val_one2]
     rw [eq_inv_of_mul_eq_one_right h1, map_inv₀]
   have hValZero : w (z.val 0) = 0 := by rw [val_zero2, map_zero]
   have hMemOfLe : w (z.val x) ≤ 1 → x ∈ O := fun h => hContains.2 ⟨⟨x, hx₀⟩, h⟩

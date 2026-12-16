@@ -42,7 +42,7 @@ private theorem val_prod_of_mem4 {ι : Type} [Fintype ι] (f : ι → K) (hf : �
 
 private theorem val_mul_val_inv_eq_one2 {a : K} (ha : a ∈ z.A) (hai : a⁻¹ ∈ z.A) (h0 : a ≠ 0) :
     z.val a * z.val a⁻¹ = 1 := by
-  rw [← LiftedPairHeightBounds.mem_and_val_mul z ha hai, mul_inv_cancel₀ h0, val_one2]
+  rw [← LiftedPairHeightBounds.val_mul_of_mem z ha hai, mul_inv_cancel₀ h0, val_one2]
 
 end Value
 
@@ -116,7 +116,7 @@ private theorem exists_unit_triple_with_log_deriv_bound {K F : Type} [Field K] [
     have hValInvLt : v (z.val x⁻¹) < 1 := by rw [hi]; exact inv_lt_one_of_one_lt₀ h
     have hf : unitTripleDeriv x 2 = -(x⁻¹ * x⁻¹) := by simp [unitTripleDeriv, sq]
     have hValPowTwo : v (z.val (unitTripleDeriv x 2)) = (v (z.val x))⁻¹ * (v (z.val x))⁻¹ := by
-      rw [hf, val_neg_of_mem z (z.A.mul_mem hxi hxi), map_neg_eq_map, LiftedPairHeightBounds.mem_and_val_mul z hxi hxi, map_mul, hi]
+      rw [hf, val_neg_of_mem z (z.A.mul_mem hxi hxi), map_neg_eq_map, LiftedPairHeightBounds.val_mul_of_mem z hxi hxi, map_mul, hi]
     refine ⟨2, ?_, by rw [hf]; exact z.A.neg_mem (z.A.mul_mem hxi hxi), by rw [hValPowTwo]; positivity, ?_⟩
     · change v (z.val (1 + x⁻¹)) = 1
       rw [val_add_of_mem5 z z.A.one_mem hxi, val_one2]
@@ -165,7 +165,7 @@ private theorem exists_unit_frame_log_jacobian_bound {a : ℕ} {G : ℕ → ℕ}
       ∏ l, v (z.val (unitTripleDeriv (P.x (T l)) (c l))) := by
     rw [log_jacobian_unit_triple_eq_prod hD c, val_prod_of_mem4 z _ hfA, map_prod]
     refine Finset.prod_congr rfl fun l _ => ?_
-    rw [LiftedPairHeightBounds.mem_and_val_mul z (hc l).2.1 (hTripleInvMem l), map_mul]
+    rw [LiftedPairHeightBounds.val_mul_of_mem z (hc l).2.1 (hTripleInvMem l), map_mul]
     have hinv : v (z.val (ChartHeightSupport.unitTriple2 (P.x (T l)) (c l))) *
         v (z.val (ChartHeightSupport.unitTriple2 (P.x (T l)) (c l))⁻¹) = 1 := by
       rw [← map_mul, val_mul_val_inv_eq_one2 z (hTripleMem l) (hTripleInvMem l) (hu0 l), map_one]

@@ -38,10 +38,10 @@ open ArithmeticCore.V ArithmeticCore.V.Vojta
 
 theorem explicit_inequality_ingredients : ExplicitInequalitySteps :=
   ⟨transcendence_basis_alg_size, derivative_unit_drop, valuation_integrality_criterion, valuation_power_relation, valuation_domination,
-    coordinate_valuation_props, log_derivative_extension, integral_closure_adjoin, derivation_integrality, iterated_derivative_bounds,
+    coordinate_valuation_props, log_derivative_extension, derivative_clears_integral_elements, derivation_integrality, iterated_derivative_bounds,
     derivation_det_facts, change_of_transcendence_basis, effective_monic_relation, integrality_transfer, small_derivative_criterion,
     valuation_jacobian_bound, placewise_reduction, unit_height_step, placewise_regularity_bound, local_height_estimate,
-    divisorial_place_estimate, pair_growth_bound, basis_size_bound, global_height_sum, assembled_main_proof,
+    divisorial_place_estimate, specialisation_step, basis_size_bound, global_height_sum, assembled_main_proof,
     lifted_lang_vojta_bounds, lang_vojta_to_bombieri_lang⟩
 
 theorem explicit_inequalities_hold : ExplicitInequalities2 := explicit_inequalities explicit_inequality_ingredients

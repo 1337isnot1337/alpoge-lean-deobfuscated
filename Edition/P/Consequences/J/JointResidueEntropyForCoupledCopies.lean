@@ -41,7 +41,7 @@ private lemma cond_entropy_le_of_refinement2 (hE : EntropyBasics) {μ : FiniteDi
     (Z : Ω → γ) (h : μ.IsDeterminedBy Z Y) : μ.condEntropy X Z ≤ μ.condEntropy X Y :=
   (hE μ X Y Z hμ).2.2.2.1 h
 
-private lemma pushforward_is_probability2 (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (W : Ω → γ) : (μ.copyFiltration W).IsProbability := by
+private lemma cond_self_coupling_is_probability (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (W : Ω → γ) : (μ.copyFiltration W).IsProbability := by
   refine ⟨ResiduePredictionCopyBound.conditional_copy_weight_nonneg μ hμ W, ?_⟩
   have h := DistributionIdentities.coupling_fst_prob μ W hμ fun _ => True
   simp only [FiniteDistribution.hProb2, filter_true] at h
@@ -55,24 +55,24 @@ theorem coupled_residue_entropy_le (hE : EntropyBasics) {ε κ constC7 entropyBu
     {q : HeightOneSpectrum (𝓞 K)} {Δ : ℕ} (m : K → ℤ)
     (hy : (σ.extendedGroupLaw B C).condEntropy (fun ω => valuationResidueClass q (σ.n q + lift Δ) ω.2.1) (fun ω => localBallFamily P σ.n ω.2.1) ≤ constC7)
     (hξ : (σ.extendedGroupLaw B C).condEntropy
-      (fun ω => (importedProjectiveLevelBound q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ ω.2.2) (ω.1 * ω.2.2)))
+      (fun ω => (roundedValuationLevel q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ + roundedValuationLevel q m Δ ω.2.2) (ω.1 * ω.2.2)))
       (fun ω => Quotient.mk σ.F (ω.1, ω.2.2)) ≤ entropyBudget3) :
     ((σ.extendedGroupLaw B C).copyFiltration fun ω => (ω.1 + ω.2.1, localBallFamily P σ.n ω.1)).condEntropy
-      (fun x => (importedProjectiveLevelBound q m Δ x.1.2.2, valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ x.1.2.2) (x.1.1 * x.1.2.2),
-        valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ x.1.2.2) (x.2.1 * x.1.2.2),
+      (fun x => (roundedValuationLevel q m Δ x.1.2.2, valuationResidueClass q (σ.n q + lift Δ + roundedValuationLevel q m Δ x.1.2.2) (x.1.1 * x.1.2.2),
+        valuationResidueClass q (σ.n q + lift Δ + roundedValuationLevel q m Δ x.1.2.2) (x.2.1 * x.1.2.2),
         valuationResidueClass q (σ.n q + lift Δ) x.1.2.1, valuationResidueClass q (σ.n q + lift Δ) x.2.2.1))
       (fun x => (Quotient.mk σ.F (x.1.1, x.1.2.2), localBallFamily P σ.n x.1.2.1)) ≤ 2 * constC7 + 2 * entropyBudget3 := by
   have hstFirst := hst.1
   set μ := σ.extendedGroupLaw B C with hMuDef
   have hμ : μ.IsProbability := ResiduePredictionCopyBound.triple_law_is_probability2 hstFirst.2.1 hB hC
   set ν := μ.copyFiltration fun ω => (ω.1 + ω.2.1, localBallFamily P σ.n ω.1) with hNuDef
-  have hν : ν.IsProbability := pushforward_is_probability2 μ hμ _
+  have hν : ν.IsProbability := cond_self_coupling_is_probability μ hμ _
   have hsupp : ∀ x ∈ ν.supp, (x.1.1 ∈ σ.A' ∧ x.1.2.1 ∈ B ∧ x.1.2.2 ∈ C) ∧ (x.2.1 ∈ σ.A' ∧ x.2.2.1 ∈ B ∧ x.2.2.2 ∈ C) ∧
       x.1.1 + x.1.2.1 = x.2.1 + x.2.2.1 ∧ localBallFamily P σ.n x.1.1 = localBallFamily P σ.n x.2.1 := by
     intro x hx
     simp only [hNuDef, hMuDef, FiniteDistribution.copyFiltration, SumProductState.extendedGroupLaw, FiniteDistribution.uniform2, mem_filter, mem_product, Prod.mk.injEq] at hx
     exact ⟨hx.1.1, hx.1.2, hx.2.1, hx.2.2⟩
-  set e : K → ℤ := importedProjectiveLevelBound q m Δ
+  set e : K → ℤ := roundedValuationLevel q m Δ
   set k : ℤ := σ.n q + lift Δ
   set pairProj : K × K × K → Quotient σ.F := fun ω => Quotient.mk σ.F (ω.1, ω.2.2)
   set V : (K × K × K) × (K × K × K) → Quotient σ.F × (HeightOneSpectrum (𝓞 K) → Set K) :=

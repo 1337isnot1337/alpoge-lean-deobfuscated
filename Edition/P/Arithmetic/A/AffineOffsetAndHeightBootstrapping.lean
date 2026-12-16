@@ -286,7 +286,7 @@ theorem derive_affine_offset_estimates : DerivBoundsImplyHeight := by
     have h2 := mul_le_mul_of_nonneg_left hy1 (abs_nonneg b')
     have h3 := mul_nonneg (abs_nonneg b) (by linarith : (0 : ℝ) ≤ y)
     rw [hQuotientBound3]; linarith
-  have card_le_height_ker : |δ| / 4 * y ≤ |t| := by
+  have hAbsTLowerBound : |δ| / 4 * y ≤ |t| := by
     have h1 : |δ * y| ≤ |x - a * y| + |t| + |b'| := by
       have : δ * y = (x - a * y) - t - b' := by rw [← hShiftEqT]; ring
       rw [this]

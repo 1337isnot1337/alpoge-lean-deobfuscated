@@ -41,17 +41,17 @@ theorem integral_functions_algebraic_of_valuation_estimates (relfinrank_bounds_o
     exact pow_ne_zero _ hRel.2.1 h1
   refine hTopBound _ _ fun O b J go => ?_
   obtain ⟨w, i, hWMem, -⟩ := go.1.2.2
-  obtain ⟨dimGain, -, ⟨π, hπ⟩, -⟩ := dvr_of_transcendence_center k K fg σ O w i hWMem
+  obtain ⟨hValOver, -, ⟨π, hπ⟩, -⟩ := dvr_of_transcendence_center k K fg σ O w i hWMem
   rcases hf O b J π go hπ with g | g
   · have l := he (b, J)
     rw [add_mul, one_mul] at l
     obtain ⟨tb, h1⟩ : IsTranscendenceBasis k (fun a => x (J a) / x b) ∧ O.valuation π ^ e ≤ O.valuation (aeval (fun a => x (J a) / x b) (p (b, J))) := by
       rcases go.2 with hDone | ⟨r, i', d⟩
-      · exact ⟨hDone.2.elim fun _ h => h.1.tb, (pow_le_pow_right_of_le_one' hπ.2.1.le (le_of_add_le_right l)).trans ((hChartWronskian2 k K fg σ z D hDProp O _ dimGain.2 hDone).2.2 π hπ _ (p0 (b, J)))⟩
+      · exact ⟨hDone.2.elim fun _ h => h.1.tb, (pow_le_pow_right_of_le_one' hπ.2.1.le (le_of_add_le_right l)).trans ((hChartWronskian2 k K fg σ z D hDProp O _ hValOver.2 hDone).2.2 π hπ _ (p0 (b, J)))⟩
       · exact ⟨d.1, (pow_le_pow_right_of_le_one' hπ.2.1.le (le_of_add_le_left l)).trans (((relfinrank_bounds_of_orbit_card k K fg σ z D hDProp _ x top s _ i' x1 rel r).2 O π d hπ).1 _ (p0 (b, J)))⟩
-    have h2 := (O.valuation_le_one_iff _).2 (hp (b, J) tb O dimGain.2 fun a => go.1.2.1 _)
+    have h2 := (O.valuation_le_one_iff _).2 (hp (b, J) tb O hValOver.2 fun a => go.1.2.1 _)
     rw [map_mul, mul_comm] at h2
     exact hStep O _ t _ (g e t ht) ((mul_le_mul_right h1 _).trans h2)
-  · exact hStep O _ t _ (mem_weightedDerivationSpace_iff.1 ht O dimGain) (by rw [mul_one]; exact (O.valuation_le_one_iff _).2 g)
+  · exact hStep O _ t _ (mem_weightedDerivationSpace_iff.1 ht O hValOver) (by rw [mul_one]; exact (O.valuation_le_one_iff _).2 g)
 
 end UniformPoints2.ValuationDerivation.W

@@ -56,14 +56,14 @@ theorem addition_law_of_theta_relations {k : Type} [Field k] {r : ℕ} {e : ℚ 
   have hSubSmul : ∀ B : RatCharSpace (Fin g), (r - 2) • B = r • B - 2 • B := fun B => by
     rw [eq_sub_iff_add_eq, ← add_smul, Nat.sub_add_cancel hr]
   refine ⟨fun a q => ?_, fun i j l => ?_⟩
-  · obtain ⟨b, hStep63, hNormSub3⟩ := hs (r ^ 2 • a)
-    obtain ⟨z, hz⟩ := mem_int_lattice_iff.1 (sq_smul_mem_int_lattice hStep63)
+  · obtain ⟨b, hbTorsion, hNormSub3⟩ := hs (r ^ 2 • a)
+    obtain ⟨z, hz⟩ := mem_int_lattice_iff.1 (sq_smul_mem_int_lattice hbTorsion)
     obtain ⟨i, h1, -⟩ := exists_torsion_rep_mod m0 hz
     obtain ⟨v, -, hVSpec⟩ := twisted_theta_shift_lattice h h1
     have := hVSpec (r ^ 2 • a)
     rw [← hThetaEq, q, Pi.zero_apply, mul_zero] at this
     exact mul_ne_zero (ne_zero3 h _) hNormSub3 this
-  · obtain ⟨b, hStep63, hNormSub3⟩ := hs (hpq2 i - hpq2 j + ∑ s, hpq2 (l s))
+  · obtain ⟨b, hbTorsion, hNormSub3⟩ := hs (hpq2 i - hpq2 j + ∑ s, hpq2 (l s))
     let o : Fin r := ⟨0, by omega⟩
     let γ : Fin r → RatCharSpace (Fin g) := Function.update (fun _ => c) o (hpq2 i - hpq2 j + ∑ s, hpq2 (l s) + b)
     have g1 : ∏ s, θ (γ s) ≠ 0 := Finset.prod_ne_zero_iff.2 fun s _ => by
@@ -81,13 +81,13 @@ theorem addition_law_of_theta_relations {k : Type} [Field k] {r : ℕ} {e : ℚ 
             rw [show γ o = _ from Function.update_self .., smul_add, smul_add, smul_sub,
               Finset.smul_sum]
             exact add_mem (add_mem (sub_mem (nsmul_torsion_rep_mem m0 i) (nsmul_torsion_rep_mem m0 j))
-              (sum_mem fun s _ => nsmul_torsion_rep_mem m0 _)) (sq_smul_mem_int_lattice hStep63)
+              (sum_mem fun s _ => nsmul_torsion_rep_mem m0 _)) (sq_smul_mem_int_lattice hbTorsion)
           · change r ^ 2 • γ s ∈ _
             rw [show γ s = c from Function.update_of_ne q ..]
             exact sq_smul_mem_int_lattice c1
         · exact smul_neg (r ^ 2) (hpq2 (l s)) ▸ neg_mem (nsmul_torsion_rep_mem m0 _))
       (by
-        convert add_mem hStep63 (nsmul_mem c1 (Finset.univ \ {o}).card) using 1
+        convert add_mem hbTorsion (nsmul_mem c1 (Finset.univ \ {o}).card) using 1
         simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, γ,
           Finset.sum_update_of_mem (Finset.mem_univ o), Finset.sum_const, Finset.sum_neg_distrib,
           Finset.card_univ, Fintype.card_unit]
@@ -237,14 +237,14 @@ theorem level_four_addition_law (h : CellAssignment Ω) : HasBihomogeneousAdditi
 theorem exists_level_four_parametrization (h : CellAssignment Ω) : ∃ Λ, (∀ a, remaining_condition Ω a ∈ Λ ↔ a ∈ standardLattice2 g) ∧
     IsProjectiveTorusParametrization (RingHom.id ℂ) Λ (thetaLevel 4 Ω) := by
   obtain ⟨P, hP⟩ := h.exists_differential_equiv_rat
-  obtain ⟨K, hAdjPairs, hKAddTwo⟩ := exists_compact_fundamental_domain (n := Fin g)
+  obtain ⟨K, hKCompact, hKCover⟩ := exists_compact_fundamental_domain (n := Fin g)
   have hThetaDiff : ∀ m, Differentiable ℂ (thetaLevel m Ω) := fun m => differentiableOn_univ.1
     (analyticOnNhd_thetaLevel (Ω := fun _ => Ω) (z := fun z => z) isOpen_univ (fun _ _ => differentiableOn_const _)
       differentiableOn_id (fun _ _ => h) m).differentiableOn
   have mem : ∀ a, P a ∈ (standardLattice2 g).map (P : V (Fin g) →+ Fin g → ℂ) ↔ a ∈ standardLattice2 g := fun a =>
     AddSubgroup.mem_map_iff_mem (f := (P : V (Fin g) →+ Fin g → ℂ)) P.injective
   refine ⟨_, fun a => hP ▸ mem a, hThetaDiff 4, fun z => ?_, fun z w => ?_, fun z t c k => ?_,
-    ⟨P '' K, hAdjPairs.image P.continuous, fun z => ?_⟩, fun z _ _ _ => ⟨1, _, (one_smul _ _).symm⟩⟩
+    ⟨P '' K, hKCompact.image P.continuous, fun z => ?_⟩, fun z _ _ _ => ⟨1, _, (one_smul _ _).symm⟩⟩
   · obtain ⟨a, rfl⟩ := P.surjective z
     rw [hP, level_theta_eq_inv_ex_smul h]
     exact smul_ne_zero (inv_ne_zero (ex_ne_zero2 _)) (h.thetaTorsion_ne_zero (by decide) four_ne_zero a)
@@ -273,7 +273,7 @@ theorem exists_level_four_parametrization (h : CellAssignment Ω) : ∃ Λ, (∀
     rw [e2]
     exact funext fun b => congrFun k (D b)
   · obtain ⟨a, rfl⟩ := P.surjective z
-    obtain ⟨x, hx, l, rfl⟩ := hKAddTwo a
+    obtain ⟨x, hx, l, rfl⟩ := hKCover a
     exact ⟨_, ⟨x, hx, rfl⟩, by rw [← map_sub, mem, add_sub_cancel_left]; exact mem_lattice_iff_exists_shift.2 ⟨l, rfl⟩⟩
 
 end ThetaArithmetic.T

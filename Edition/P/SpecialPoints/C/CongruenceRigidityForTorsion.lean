@@ -113,7 +113,7 @@ theorem stabilizes_of_near_identity (routing_lower_bound : GramDeterminantBounds
   refine (Matrix.map_mul (f := Rat.castHom ℝ)).symm.trans (Eq.trans ?_ (Matrix.map_mul (f := Rat.castHom ℝ)))
   rw [mul_assoc, castMatrix_inv_mul4, mul_one]
 
-theorem exists_integral_lift_mod_three (exists_singleton_norm_lower_bound : hCoordBounds) (lin : GaloisAnnihilatorHeightBound) {L : LieLattice2 n} {J₀ : Fin n → ℝ} {c : PeriodRepresentation L J₀ g m} (h₀ : J₀ ∈ periodPoints2 L) {R : ℕ} (b : ScaleAtLeast65536 R)
+theorem exists_integral_lift_mod_three (exists_singleton_norm_lower_bound : hCoordBounds) (lin : BoundedGeneralizedInverse) {L : LieLattice2 n} {J₀ : Fin n → ℝ} {c : PeriodRepresentation L J₀ g m} (h₀ : J₀ ∈ periodPoints2 L) {R : ℕ} (b : ScaleAtLeast65536 R)
     (s1 : (g + g) * (g + g) ≤ R) (s2 : n + m ≤ R) (h1 : ∀ i a b, HeightAtMost2 R (c.ρ i a b)) (h2 : ∀ i a b, HeightAtMost2 R (c.z i a b)) {a : SubFamily g}
     (z : a ∈ arithmeticSubgroup c.logHeight2) (h : CongruentMod (3 * ((E 1 R)! * R !)) a.1 1) :
     ∃ X : Matrix (Fin n) (Fin n) ℤ, sameValueAt 3 X 1 ∧ UniformPowerComparison c a (X.map (Int.cast : ℤ → ℝ)) := by

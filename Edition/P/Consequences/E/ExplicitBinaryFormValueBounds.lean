@@ -35,7 +35,7 @@ def binaryFormExponent (M : ℕ → ℕ → ℕ) (n j : ℕ) : ℕ := M n j
 
 theorem binary_form_bound_of_radical_bound {M : ℕ → ℕ → ℕ} (h : UniformBinaryFormRadicalBound M) :
     ExplicitBinaryFormValueBound (binaryFormExponent M) := by
-  intro n j f hsep hdeg base25 hTwoLe30 hIntegral99 a b hab hF
+  intro n j f hsep hdeg base25 hTwoLe30 hCoeffBound a b hab hF
   subst hdeg
   have hTwoLe15 : (2 : ℝ) ≤ base25 := by exact_mod_cast hTwoLe30
   have hOneLePow : (1 : ℝ) ≤ (base25 : ℝ) ^ binaryFormExponent M f.natDegree j :=
@@ -52,7 +52,7 @@ theorem binary_form_bound_of_radical_bound {M : ℕ → ℕ → ℕ} (h : Unifor
     exact one_le_mul_of_one_le_of_one_le hOneLePow hOneLeAbs
   · set H := max |(a : ℝ)| |(b : ℝ)| with hH
     have hbF : b * homogenizedEval2 f a b ≠ 0 := mul_ne_zero hb hF
-    have h1 := h f hsep base25 j hTwoLe30 hIntegral99 a b hab hbF
+    have h1 := h f hsep base25 j hTwoLe30 hCoeffBound a b hab hbF
     have hb1 : 1 ≤ |(b : ℝ)| := by
       have : (1 : ℤ) ≤ |b| := Int.one_le_abs hb
       exact_mod_cast this
@@ -91,13 +91,13 @@ theorem binary_form_bound_of_explicit {A : ℕ → ℕ → ℕ} (h : ExplicitBin
   refine ⟨2 * (A n j : ℝ), ?_⟩
   intro f hsep hdeg base25 hTwoLe30 hIntegral99 a b hab hF
   set N : ℕ := ⌈base25⌉₊ with hN
-  have hCeilLe8 : base25 ≤ N := Nat.le_ceil base25
+  have hBaseLeCeil : base25 ≤ N := Nat.le_ceil base25
   have hN2 : 2 ≤ N := by
-    have : (2 : ℝ) ≤ N := le_trans hTwoLe30 hCeilLe8
+    have : (2 : ℝ) ≤ N := le_trans hTwoLe30 hBaseLeCeil
     exact_mod_cast this
   have hCoeffBound2 : ∀ i, |f.coeff i| ≤ (N : ℤ) := by
     intro i
-    have : |(f.coeff i : ℝ)| ≤ (N : ℝ) := le_trans (hIntegral99 i) hCeilLe8
+    have : |(f.coeff i : ℝ)| ≤ (N : ℝ) := le_trans (hIntegral99 i) hBaseLeCeil
     exact_mod_cast this
   have h1 := h n j f hsep hdeg N hN2 hCoeffBound2 a b hab hF
   have hMaxGeOne : 1 ≤ max |(a : ℝ)| |(b : ℝ)| := by

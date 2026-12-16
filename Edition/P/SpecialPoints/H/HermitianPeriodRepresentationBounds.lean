@@ -125,7 +125,7 @@ theorem hCompact2 (l : BoxRow R L) (h : 0 ∈ periodPoints2 L) : ∃ c : Hermiti
       (k.mono (up g R 4 7)) o
 end
 
-theorem cast_val_of_dvd (h : DominatesIterates F G) (exists_galois_basis : NumberFieldBounds3 F) (shifted_power_root_bound : boundedAbelianWeightRepresentation F) : PeriodRepresentationOfChartBounds G := fun D E r A P R sd cm sp o => by
+theorem cast_val_of_dvd (h : DominatesIterates F G) (exists_galois_basis : BoundedNumberFieldAndConjugates F) (shifted_power_root_bound : boundedAbelianWeightRepresentation F) : PeriodRepresentationOfChartBounds G := fun D E r A P R sd cm sp o => by
   have g := h.1
   have b := sd.1
   obtain ⟨l, y⟩ := bounded_datum_iff_lattice_and_point.1 sd

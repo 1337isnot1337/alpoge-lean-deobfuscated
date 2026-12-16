@@ -150,8 +150,8 @@ def filtrationPair (W : ResidueClosureModel p) [W.IsDense] (ι : ℕ ↪ ℕ) : 
   H := hyperplaneElement W ι
   F_equivariant g d _ := by rw [act2_toFiltration3, smul_partitionElement _ (triple_form_loc d), reindex_apply_linear_form]
   G_equivariant g _ hφ := reindex_smul_hyperplaneElement g hφ
-  F_smul_weight c d hc := by rw [linear_form_smul, partitionElement_mul_nonzero hc]
-  H_smul_weight _ φ hc := hyperplaneElement_smul hc φ
+  F_smul_invariant c d hc := by rw [linear_form_smul, partitionElement_mul_nonzero hc]
+  H_smul_invariant _ φ hc := hyperplaneElement_smul hc φ
   mean := (polar_partitionElement (triple_form_loc _)).firstMoment
   isOpposite_base := by
     rw [basis_partition_eq_singleton, hyperplaneElement_coord_dual]

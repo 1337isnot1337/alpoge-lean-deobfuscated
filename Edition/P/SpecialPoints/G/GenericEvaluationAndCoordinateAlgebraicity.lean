@@ -70,7 +70,7 @@ theorem algebraic_over_selected_coordinates {x I τ} (n : T.ev x (m.z (I 0) * m.
     exact d'.curve_valuation_ratio_cases (A := m.A ⊤ ⊤) iota_injective (fun a => (e _).2.symm.trans (congrArg TrivSqZeroExt.snd (m.aLeM
       (S := ψ.eqLocus ((TrivSqZeroExt.inlHom _ _).comp T.ι)) (fun c _ => TrivSqZeroExt.ext (e _).1 ((e _).2.trans (importedConstantZero.derivation_algebraMap_eq_zero3 d c)))
       (fun i => TrivSqZeroExt.ext (e _).1 ((e _).2.trans (k D d z i))) a.2))) (m.isIntegral_over_A_top f).isAlgebraic
-theorem binomialMatrix (noether_normalization2 : PrimeAvoidanceFiniteness F) (partitionEntropy : BoundedIntegralProps F) (boundedDenominator_holds2 : BoundedDenominator F) : AnalyticRelationPropagation (hxPolar F) := fun T m R h x I τ f b xs n t sf => by
+theorem binomialMatrix (noether_normalization2 : PrimeAvoidanceFiniteness F) (partitionEntropy : BoundedIntegralProps F) (boundedDenominator_holds2 : IntegralEvaluationRangeCoefficientBound F) : AnalyticRelationPropagation (hxPolar F) := fun T m R h x I τ f b xs n t sf => by
   classical
   let s := scaleOfGrowthBound g h.1
   have : levelPowerOperator s (Fintype.card m.κ) 0 := ⟨h.2.1⟩

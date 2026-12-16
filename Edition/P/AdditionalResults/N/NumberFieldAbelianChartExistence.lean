@@ -18,9 +18,9 @@ theorem abelian_charts_exist : AbelianChartsExist := by
   obtain ⟨δ, δ₀, hδ⟩ := divisors (hTableSpec A).2.2.1.toFinset
   have good : A.HasGoodReductionAwayFrom A.dimension7 δ :=
     ⟨le_rfl, fun w hw => by_contra fun h => hw ((hδ w).1 (by simpa using h))⟩
-  obtain ⟨_, -, trivialPeriodEncoding⟩ :=
+  obtain ⟨_, -, hChartExists⟩ :=
     (((lists _ _).1 ArithmeticCore.EffectiveDiophantineBounds2.vojta_elimination_height_bound).2.2.2.1 K n β T δ _ table δ₀).2 A good
-  obtain ⟨c, -⟩ := trivialPeriodEncoding
+  obtain ⟨c, -⟩ := hChartExists
   exact ⟨_, ⟨c⟩⟩
 
 end AbelianSetting2

@@ -25,7 +25,7 @@ theorem one_jump_relation_transfer_holds : OneJumpSpecializedRelationTransfer :=
     HeightBoundAssembly.rational_extension_prerequisites.kernel _ _ (hG.lift_of_iterate_bound 0 fun _ => le_rfl) (local_of_iterate_pos hA (by positivity)).1.2.2.1
   have hRelative : RegularPointHeightBound A^[99 ^ 2] :=
     HeightBoundAssembly.rational_extension_prerequisites.relative _ _ (hG.lift_of_iterate_bound 1 fun _ => le_rfl) ke
-  exact HeightBoundAssembly.rational_extension_prerequisites.push HeightBoundAssembly.readCoordinate.hDualDerivations HeightBoundAssembly.readCoordinate.expansion _ _
+  exact HeightBoundAssembly.rational_extension_prerequisites.push HeightBoundAssembly.counting_prerequisites.hDualDerivations HeightBoundAssembly.counting_prerequisites.expansion _ _
     (hG.lift_of_iterate_bound 2 fun b => (hG.iterate_le_of_le_ninety_nine (i := 3) (by norm_num) b).trans (hG' b))
     (local_of_iterate_pos hA (by positivity)).1.1 (local_of_iterate_pos hA (by positivity)).2.1 hRelative
 

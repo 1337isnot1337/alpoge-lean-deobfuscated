@@ -32,25 +32,25 @@ theorem sections_of_general_type : CoreFoundations → HasFrameWitness → Valua
       exact mul_ne_zero t0 one_ne_zero (congrFun z ⟨1, fun O _ _ => ⟨1, isEmptyElim, by simp⟩⟩))
     (top_le_iff.1 (top.ge.trans (IntermediateField.adjoin.mono _ _ _ fun w ⟨g, g', p, p', q⟩ => ⟨⟨g, p⟩, ⟨g', p'⟩, q.trans (mul_div_mul_left _ _ t0).symm⟩))) fr.dual
   have hChart : ∀ i (u : Fin N × (Fin (N - (n + 1)) → J)) (O : ValuationSubring R) l, Over k O → x l ≠ 0 → (∀ j, x j / x l ∈ O) →
-      (x u.1 ^ (n + 1) * ρ u.2) ^ m * (S i).1 / x l ^ (m * ((N - (n + 1)) * (d - 1))) ∈ O := fun i u O l hIntegral81 n0 h => by
+      (x u.1 ^ (n + 1) * ρ u.2) ^ m * (S i).1 / x l ^ (m * ((N - (n + 1)) * (d - 1))) ∈ O := fun i u O l hOverK n0 h => by
     have := mul_mem (pow_mem (pow_mem (h u.1) (n + 1)) m) ((hSpec m (S i).1).1 (fun O' q => by
       obtain ⟨a, v, w⟩ := (S i).2 O' q.1 q.2
       refine ⟨fun j => v j, fun j => (v j).2, ?_⟩
       rw [w, map_mul, map_pow]
-      exact mul_le_mul' (O'.valuation_le_one a) le_rfl) O l u.2 hIntegral81 n0 h)
+      exact mul_le_mul' (O'.valuation_le_one a) le_rfl) O l u.2 hOverK n0 h)
     rwa [mul_left_comm, ← mul_pow, div_pow, mul_div_assoc', mul_left_comm, div_mul_cancel₀ _ (pow_ne_zero _ n0), div_pow, ← pow_mul', mul_comm (ρ _), ← mul_div_assoc,
       mul_comm (S i).1] at this
   choose h h1 h2 using fun i (u : Fin N × (Fin (N - (n + 1)) → J)) => sl N n d k R J G x y D hBlocks ge fr hAuxTwo e (m * ((N - (n + 1)) * (d - 1)))
-    ((x u.1 ^ (n + 1) * ρ u.2) ^ m * (S i).1) he (fun O l hIntegral81 h => by
+    ((x u.1 ^ (n + 1) * ρ u.2) ^ m * (S i).1) he (fun O l hOverK h => by
       by_cases n0 : x l = 0
       · obtain ⟨l', a, b⟩ := hOneLe11.hundred_le_lam O on.1
-        have := hChart i u O l' hIntegral81 a b
+        have := hChart i u O l' hOverK a b
         generalize m * ((N - (n + 1)) * (d - 1)) = s at this ⊢
         rcases s with _ | s
         · rwa [pow_zero] at this ⊢
         · rw [n0, zero_pow s.succ_ne_zero, div_zero]
           exact zero_mem O
-      · exact hChart i u O l hIntegral81 n0 h) u.1
+      · exact hChart i u O l hOverK n0 h) u.1
   obtain ⟨p, w, q⟩ := point2 (fun a => hOneLe11.chain_of_normal (D a) x) (fun j => on.2 _ (Ideal.subset_span ⟨j, rfl⟩)) hxlZeroNe (h := fun i => h i (l₀, ι₀)) (by
     simpa only [h2, mul_assoc] using hS)
   refine ⟨h, fun i u => ⟨h1 i u, fun u' κ z hz => ?_⟩, p, (l₀, ι₀), w, q⟩

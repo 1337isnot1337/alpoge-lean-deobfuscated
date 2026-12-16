@@ -102,7 +102,7 @@ theorem bounded_span_inl_embedding {D D' E : Datum2} (e : Fin D.n ⊕ Fin D'.n �
   simp only [Prod.mk_add_mk, add_zero, zero_add] at this
   exact this
 
-theorem level_bound_inf (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) (g : MonotoneWithAckermannLowerBound F) (re : PureShimuraBounds2.AdaptedPolynomialBasis F) {E : Datum2} (s : isBoundedDatum E R) {U V : RationalSubspace E.n} {y} (n : E.TorsionMatrixCompatibility U y)
+theorem level_bound_inf (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.UniformProjectionAndSpanExponentBound) (g : MonotoneWithAckermannLowerBound F) (re : PureShimuraBounds2.AdaptedPolynomialBasis F) {E : Datum2} (s : isBoundedDatum E R) {U V : RationalSubspace E.n} {y} (n : E.TorsionMatrixCompatibility U y)
     (n' : E.TorsionMatrixCompatibility V y) {N N' : ℕ} (d : E.PrimePowerOrbitLocalSpec U N) (d' : E.PrimePowerOrbitLocalSpec V N') (l : N ≤ F^[5] R) (l' : N' ≤ F^[5] R) :
     ∃ m ≤ F^[7 + 1] R, E.PrimePowerOrbitLocalSpec (U ⊓ V) m := by
   obtain ⟨γ, hγ, r⟩ := (re E R s).1 y n.1
@@ -143,7 +143,7 @@ theorem flip_mem_of_admissible (a : OptimalSubvarietyInputs) (d : FormCharacteri
   rw [flip_inl]
   exact realSpan_le_realSpan_iff.2 ((hull_comap_eq_partner a d s h.1.1).ge.trans (projected_comap_mono k)) (admissible_minimal_subspace (mem_X h.1.1)).2.2
 
-theorem secondary_main (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (d : FormCharacterization) (tr : frameTransportUnderBasisChange) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) : LevelChoiceFromAdaptedBasis := fun F graphSubgroup re g r B R l x s hSAux ad sz => by
+theorem secondary_main (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (d : FormCharacterization) (tr : frameTransportUnderBasisChange) (scaleChain : PureShimuraBounds2.Ackermann2.UniformProjectionAndSpanExponentBound) : LevelChoiceFromAdaptedBasis := fun F graphSubgroup re g r B R l x s hSAux ad sz => by
   obtain ⟨⟨γ₀, i₀, sp⟩, N, hNSpec, N2⟩ := sz
   have n : TorsionMatrixCompatibility l x := ⟨ad.1.left_combined_of_linear_input a.l, compatible_of_admissible ad.2⟩
   have m : x ∈ B.X r := mem_domain_of_paired_point ad.1.1 ad.2.1

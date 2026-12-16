@@ -150,7 +150,7 @@ theorem weightedCoeffBound_wittCharacterFactor (hp : (p : A) = 0) (hR : IsAdditi
   by_cases hI : (wittCharacterFactor p dep c l i ν).coeff I = 0
   · rw [hI]; exact zero_mem _
   obtain ⟨s, z, hs, hz⟩ := wittCharacterFactor_coeff_form c hp l i ν I hI
-  have := F.natCast_mul_mem (F.pow_mem_scaled_span hR hν s) z
+  have := F.natCast_mul_mem (F.pow_mem_nsmul hR hν s) z
   rwa [← Pi.single_smul, smul_eq_mul, mul_comm s, ← hs, ← hz] at this
 
 theorem wittCharacterFactor_coeff_sub_mem (hc : IsWittCharacterSequence p c) (hp : (p : A) = 0) (hR : IsAdditiveRelation R)
@@ -182,7 +182,7 @@ theorem wittCharacterFactor_coeff_sub_mem (hc : IsWittCharacterSequence p c) (hp
   · rw [hz, hi, pow_succ, mul_add, mul_one, Pi.single_add]
     refine F.natCast_mul_mem (F.mul (fun w w' => hR' _ _ w w' (hNonzero _ ?_) (hNonzero _ (prime_pow_ne_zero _))) ?_ hν) z
     · exact mul_ne_zero (prime_pow_ne_zero _) s.succ_ne_zero
-    · have := F.pow_mem_scaled_span hR hν (s + 1)
+    · have := F.pow_mem_nsmul hR hν (s + 1)
       rwa [← Pi.single_smul, smul_eq_mul, mul_comm] at this
 
 theorem prod_wittCharacterFactor_coeff_sub_mem (hc : IsWittCharacterSequence p c) (hp : (p : A) = 0) (hR : IsAdditiveRelation R)

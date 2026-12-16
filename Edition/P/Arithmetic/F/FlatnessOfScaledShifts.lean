@@ -102,7 +102,7 @@ theorem exists_finset_poles_or_values (hx : Transcendental K x) (T : Finset K) :
     (finite_evaluation_fibers hx (T.finite_toSet.insert 0)).subset fun P hP => hP.imp P.ev_eq_zero_of_one_lt id
   exact ⟨this.toFinset, fun P => this.mem_toFinset⟩
 
-variable [CharZero K] (h : HypSerreUniformity) (hq : ∀ q : ℚ, (q : K) ∈ W)
+variable [CharZero K] (h : HypFiniteUnionOfResidualLoci) (hq : ∀ q : ℚ, (q : K) ∈ W)
 include h hq
 
 theorem ring_le_valuationSubring (b : GoodReductionData L W) : b.ring.toSubring ≤ b.1.V.toSubring := fun y hy =>

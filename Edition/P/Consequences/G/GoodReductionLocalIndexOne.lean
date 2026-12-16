@@ -41,7 +41,7 @@ private theorem norm_y_le_one_of_norm_x_le_one (W : WeierstrassCurve ℤ_[p]) {x
 private theorem p_dvd_disc_of_singular_reduction (W : WeierstrassCurve ℤ_[p]) {x y : ℚ_[p]}
     (h : (W.baseChange ℚ_[p]).toAffine.Equation x y) (hs : HasSingularReduction W x y) :
     (p : ℤ_[p]) ∣ W.Δ := by
-  obtain ⟨hx, hyInt, hEquation⟩ := hs
+  obtain ⟨hx, hPartialYLtOne, hPartialXLtOne⟩ := hs
   set X : ℤ_[p] := ⟨x, hx⟩
   set Y : ℤ_[p] := ⟨y, norm_y_le_one_of_norm_x_le_one W h hx⟩
   have hX : x = algebraMap ℤ_[p] ℚ_[p] X := rfl
@@ -50,11 +50,11 @@ private theorem p_dvd_disc_of_singular_reduction (W : WeierstrassCurve ℤ_[p]) 
   have hYDeriv : PadicInt.toZMod (2 * Y + W.a₁ * X + W.a₃) = 0 := by
     rw [to_zmod_eq_zero_iff_norm_lt_one, PadicInt.norm_def]
     push_cast
-    exact hyInt
+    exact hPartialYLtOne
   have hPartialZero : PadicInt.toZMod (W.a₁ * Y - (3 * X ^ 2 + 2 * W.a₂ * X + W.a₄)) = 0 := by
     rw [to_zmod_eq_zero_iff_norm_lt_one, PadicInt.norm_def]
     push_cast
-    exact hEquation
+    exact hPartialXLtOne
   by_contra hΔ
   have hDiscNe : (W.map PadicInt.toZMod).Δ ≠ 0 := by
     rw [map_Δ, Ne, to_zmod_eq_zero_iff_norm_lt_one, PadicInt.norm_lt_one_iff_dvd]

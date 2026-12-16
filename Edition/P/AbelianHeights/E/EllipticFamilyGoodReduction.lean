@@ -115,7 +115,7 @@ end Presentation4
 
 open Presentation4 in
 theorem exists_family_member_of_parts (hAbelian : EllipticCurveAsAbelianVariety) (prods : ProductsOfAbelianVarieties) (good : TorsionIntegralSeparation) (gen : GenericPointSurjective)
-    (hIso5 : ProductFunctionFieldGeneration) : ExistsGoodFamilyVariety := by
+    (hProdFuncFieldGen : ProductFunctionFieldGeneration) : ExistsGoodFamilyVariety := by
   intro K _ t g ht
   obtain ⟨E, dimE, ⟨a, b, hPair, top⟩, hE⟩ := exists_of_pos K t hAbelian good gen ht
   suffices ∃ A, isGoodFamilyMember K t g A by
@@ -131,7 +131,7 @@ theorem exists_family_member_of_parts (hAbelian : EllipticCurveAsAbelianVariety)
   | succ g ih =>
     obtain ⟨A, dA, ⟨x, y, hxy, top'⟩, hA⟩ := ih
     obtain ⟨C, p, q, d, iso, _, _⟩ := (prods K).2 E A
-    obtain ⟨i, j, hij⟩ := hIso5 K E A C p q iso
+    obtain ⟨i, j, hij⟩ := hProdFuncFieldGen K E A C p q iso
     refine ⟨C, by omega, ⟨Fin.cons (i (a 0)) (j ∘ x), Fin.cons (i (b 0)) (j ∘ y),
       Fin.forall_fin_succ.2 ⟨?_, fun l => ?_⟩, eq_top_iff.2 (hij.ge.trans (adjoin_le_iff.2 ?_))⟩,
       fun w hw σ hσ s n P hn hP => ?_⟩

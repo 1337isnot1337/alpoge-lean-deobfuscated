@@ -60,17 +60,17 @@ lemma sum_supported_selector_assignments [Fintype R] [Fintype J] (t : TriState) 
   refine sum_congr rfl fun θ _ => congrArg (· * _) (bool_indicator_congr (forall_congr' ?_))
   rintro ⟨c | r, k⟩ <;> simp [selectorMask, bool_indicator_eq_zero_iff]
 
-def representativeOrZero [Fintype M] (combinedMask : M → K → F) (a : K → F) (B : M → LaurentPoly) : LaurentPoly := ∑ m, indicator2 (a = combinedMask m) * B m
+def sumOverMaskFiber [Fintype M] (combinedMask : M → K → F) (a : K → F) (B : M → LaurentPoly) : LaurentPoly := ∑ m, indicator2 (a = combinedMask m) * B m
 
 section
 variable [Fintype M] {combinedMask : M → K → F} {a : K → F} {B : M → LaurentPoly}
-lemma representative_or_zero_at_mask (h : combinedMask.Injective) (m : M) : representativeOrZero combinedMask (combinedMask m) B = B m := by
-  simp only [representativeOrZero, h.eq_iff, sum_indicator_eq_mul]
-lemma mem_range_of_representative_ne_zero (h : representativeOrZero combinedMask a B ≠ 0) : ∃ m, a = combinedMask m :=
+lemma sumOverMaskFiber_at_injective_mask (h : combinedMask.Injective) (m : M) : sumOverMaskFiber combinedMask (combinedMask m) B = B m := by
+  simp only [sumOverMaskFiber, h.eq_iff, sum_indicator_eq_mul]
+lemma mem_range_of_sumOverMaskFiber_ne_zero (h : sumOverMaskFiber combinedMask a B ≠ 0) : ∃ m, a = combinedMask m :=
   (exists_ne_zero_of_sum_ne_zero h).imp fun _ k => of_indicator_ne_zero (left_ne_zero_of_mul k.2)
-lemma representative_or_zero_bound [Fintype K] {a : (ι → F) → K → F} {B : (ι → F) → M → LaurentPoly} (ha : ∀ k, DependsOnOneCoord (a · k))
+lemma sumOverMaskFiber_bounded_representation [Fintype K] {a : (ι → F) → K → F} {B : (ι → F) → M → LaurentPoly} (ha : ∀ k, DependsOnOneCoord (a · k))
     (h : ∀ m, BoundedRepresentation D i s (B · m)) :
-    BoundedRepresentation D i (card M * (card M + 11 + 10 * (card K + s)) + 11) fun z => representativeOrZero combinedMask (a z) (B z) :=
+    BoundedRepresentation D i (card M * (card M + 11 + 10 * (card K + s)) + 11) fun z => sumOverMaskFiber combinedMask (a z) (B z) :=
   .sum_fintype2 fun m => (BoundedRepresentation.of_indicator ((indicator_forall fun k => atom_relation (ha k) (ha k) (ha k) fun u _ _ => u = combinedMask m k).mono (by simp)
     fun _ => bool_indicator_congr funext_iff.symm)).mul (h m)
 lemma sum_eq_sum_over_masks [Fintype K] (h : combinedMask.Injective) {f : (K → F) → LaurentPoly} (hf : ∀ a, f a ≠ 0 → ∃ m, a = combinedMask m) :

@@ -234,7 +234,7 @@ theorem computable_choose_two2 : Computable fun p : ℕ × ℕ × ℕ => p.1.cho
       (computable_nat_const 2)).of_eq
     fun p => (Nat.choose_two_right p.1).symm
 
-theorem computable_quadraticSizeConstant : Computable fun p : ℕ × ℕ × ℕ => secondMinkowskiConstant p.1 p.2.1 p.2.2 :=
+theorem computable_secondMinkowskiConstant : Computable fun p : ℕ × ℕ × ℕ => secondMinkowskiConstant p.1 p.2.1 p.2.2 :=
   show Computable fun p : ℕ × ℕ × ℕ => 6 * ((p.1 + 1) ^ 2 * (p.2.2 + 1) ^ 2 * (p.2.1 ^ p.1 + p.2.2 + 2)) from
     computable_nat_mul (computable_nat_const 6) (computable_nat_mul (computable_nat_mul (computable_nat_pow
         (computable_nat_add Computable.fst (computable_nat_const 1)) (computable_nat_const 2))
@@ -255,7 +255,7 @@ theorem computable_exponentialSizeConstant :
 theorem computable_composedSizeConstant : Computable fun p : ℕ × ℕ × ℕ => wedgeRigidityConstant secondMinkowskiConstant p.1 p.2.1 p.2.2 :=
   show Computable fun p : ℕ × ℕ × ℕ =>
       p.1 * secondMinkowskiConstant p.1 p.2.1 p.2.2 + 16 * (p.2.1 ^ p.1 + 1) * 2 ^ p.1 * (p.1 + 1) ^ 3 from
-    computable_nat_add (computable_nat_mul Computable.fst computable_quadraticSizeConstant)
+    computable_nat_add (computable_nat_mul Computable.fst computable_secondMinkowskiConstant)
       (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_const 16) (computable_nat_add
           (computable_nat_pow (Computable.fst.comp Computable.snd) Computable.fst) (computable_nat_const 1)))
         (computable_nat_pow (computable_nat_const 2) Computable.fst)) (computable_nat_pow
@@ -306,14 +306,14 @@ theorem zeroSumConstant_computable :
         (reducedBasisConstant integralApproximationDegreeFactor) (wedgeRigidityConstant secondMinkowskiConstant)
         integralPointScalingConstant p.1 p.2.1 p.2.2 :=
   computable_subspace_constant (Cₛ := fun _ _ _ => 0) initialAnnihilatorConstant_computable
-      computable_quadraticSizeConstant computable_exponentialSizeConstant computable_composedSizeConstant
+      computable_secondMinkowskiConstant computable_exponentialSizeConstant computable_composedSizeConstant
       (Computable.const 0) computable_linearConstant Computable.fst
     (computable_nat_add Computable.fst (computable_nat_const 1)) (Computable.fst.comp Computable.snd) (Computable.snd.comp Computable.snd)
 
 theorem combinedRigidConstant_computable :
     Computable fun p : ℕ × ℕ × ℕ × ℕ => combinedRigidConstant p.1 p.2.1 p.2.2.1 p.2.2.2 :=
   Primrec.nat_max.to_comp.comp
-    (computable_subspace_constant initialAnnihilatorConstant_computable computable_quadraticSizeConstant
+    (computable_subspace_constant initialAnnihilatorConstant_computable computable_secondMinkowskiConstant
         computable_exponentialSizeConstant computable_composedSizeConstant computable_third_proj
         computable_linearConstant Computable.fst
       (Computable.fst.comp Computable.snd) (Computable.fst.comp (Computable.snd.comp Computable.snd))
@@ -322,7 +322,7 @@ theorem combinedRigidConstant_computable :
 
 
 theorem exists_computable_subspace_bound : SubspaceGapEffective :=
-  computable_subspace_bound_of_minima finitePlaceConstant_computable computable_quadraticSizeConstant
+  computable_subspace_bound_of_minima finitePlaceConstant_computable computable_secondMinkowskiConstant
       computable_exponentialSizeConstant computable_composedSizeConstant computable_third_proj computable_linearConstant
       (finite_place_annihilator_bound) wedge_height_bound_reduction subspace_bound_from_minima
     linear_forms_estimate successive_minima_product_bound reduced_basis_bound2 compound_matrix_identities
@@ -331,7 +331,7 @@ theorem exists_computable_subspace_bound : SubspaceGapEffective :=
         integral_vector_scaling_bound
 
 theorem exists_computable_galois_bound : IntegerSubspaceGapEffective :=
-  computable_rational_bound_of_descent finitePlaceConstant_computable computable_quadraticSizeConstant
+  computable_rational_bound_of_descent finitePlaceConstant_computable computable_secondMinkowskiConstant
       computable_exponentialSizeConstant computable_composedSizeConstant computable_third_proj computable_linearConstant
       computable_galoisClosureConstant (finite_place_annihilator_bound) wedge_height_bound_reduction
       subspace_bound_from_minima
@@ -344,7 +344,7 @@ theorem exists_computable_galois_bound : IntegerSubspaceGapEffective :=
     integer_relation_descent_bound2
 
 theorem computable_exceptional_count_bound : SubspaceGapSplitEffective :=
-  subspace_theorem_computable finitePlaceConstant_computable computable_quadraticSizeConstant
+  subspace_theorem_computable finitePlaceConstant_computable computable_secondMinkowskiConstant
       computable_exponentialSizeConstant computable_composedSizeConstant computable_third_proj computable_linearConstant
       (finite_place_annihilator_bound) wedge_height_bound_reduction exceptional_subspace_from_minima
     linear_forms_estimate successive_minima_product_bound reduced_basis_bound2 compound_matrix_identities
@@ -354,7 +354,7 @@ theorem computable_exceptional_count_bound : SubspaceGapSplitEffective :=
     height_basic_facts
 
 theorem computable_rigid_exponent_bound : ComputableSplitSubspaceBound :=
-  computable_split_subspace_bound_of_inputs initialAnnihilatorConstant_computable computable_quadraticSizeConstant
+  computable_split_subspace_bound_of_inputs initialAnnihilatorConstant_computable computable_secondMinkowskiConstant
       computable_exponentialSizeConstant computable_composedSizeConstant computable_third_proj computable_linearConstant
       (initial_annihilator_height_bound) wedge_height_bound_assembly2
     uniform_split_subspace_bound linear_forms_estimate successive_minima_product_bound reduced_basis_bound2

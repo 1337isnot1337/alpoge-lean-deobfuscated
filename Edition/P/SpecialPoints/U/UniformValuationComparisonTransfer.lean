@@ -87,18 +87,18 @@ variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem A_le (j : ℕ) (x : ℕ) (h : j ≤ 9 := by omega) : A j x ≤ F x := (monotone_A h x).trans (g.le x)
 theorem smul_up_eq_self (j : ℕ) (h : j ≤ 99 := by omega) : F^[j] R ≤ hxPolar F R := Function.monotone_iterate_of_id_le (A_le g 0) h R
-theorem inducedMap (compatibleVectors : BoundedDenominator F) (h : FrobeniusNorm m R) [Fintype ι] (u : ι → T.R) (c : Fintype.card ι ≤ R) (s : ∀ i, IsBoundedIntegral m R (u i))
+theorem inducedMap (compatibleVectors : IntegralEvaluationRangeCoefficientBound F) (h : FrobeniusNorm m R) [Fintype ι] (u : ι → T.R) (c : Fintype.card ι ≤ R) (s : ∀ i, IsBoundedIntegral m R (u i))
     (Φ : ValuationSubring ℂ → (m.κ → ℂ) × (ι → ℂ) → Prop) (φ : ∀ V a V' a', FieldInequalityAt V a V' a' → Φ V a → Φ V' a')
     (a : ForAlmostAllPrimes fun _ V => ∀ x, Φ V (hCrossIntegral m x, fun i => T.ev x (u i))) : Ab (F (F R)) fun _ V => ∀ x, Φ V (hCrossIntegral m x, fun i => T.ev x (u i)) :=
   fun p b d V e x => prime_threshold_mono (translateWitt (le_trans h.1 (A_le g 0 R)) ((lexKey_prod_le h.2.1 c).trans (A_le g 1 R)) (compatibleVectors T m R h ι u c s) φ
     (SpanProof.mono22 a fun _ _ k => Set.forall_mem_range.2 k)) (A_le g 2 _) p b d V e _ ⟨x, rfl⟩
-theorem pow_bound_le_counting_bound (compatibleVectors : BoundedDenominator F) : BoundedPolynomialForIntegrality (hxPolar F) := fun T m R h ι _ f u c a b P e o => by
+theorem pow_bound_le_counting_bound (compatibleVectors : IntegralEvaluationRangeCoefficientBound F) : BoundedPolynomialForIntegrality (hxPolar F) := fun T m R h ι _ f u c a b P e o => by
   subst e
   exact prime_threshold_mono (inducedMap g compatibleVectors (frobeniusNorm_mono h (A_le g 0 R)) (fun o : Option ι => o.elim f u) (Fintype.card_option.trans_le
     ((c.trans_lt (lt_ack_right 6 R)).trans_le (A_le g 1 R))) (by rintro (_ | i); exacts [isBoundedIntegral_mono a (A_le g 0 R), isBoundedIntegral_mono (b i) (A_le g 0 R)])
     (fun V w => ∃ i, V.valuation (w.2 none) ≤ V.valuation (w.2 (some i)))
     (fun _ _ _ _ k => .imp fun i => (k (some (.inr (none, ()))) (some (.inr (some i, ())))).1) o) (smul_up_eq_self g 3)
-theorem exists_iterated_contraction (hBranch8 : PureShimura2.Lattice3.BoundedSymplecticDiagonalization) (en : BoundedIntegralProps F) (compatibleVectors : BoundedDenominator F) : M.BoundedSymplecticDiagonalization (hxPolar F) := fun T₁ m₁ R h T m L h' l p a b V c => by
+theorem exists_iterated_contraction (hBranch8 : PureShimura2.Lattice3.BoundedSymplecticDiagonalization) (en : BoundedIntegralProps F) (compatibleVectors : IntegralEvaluationRangeCoefficientBound F) : M.BoundedSymplecticDiagonalization (hxPolar F) := fun T₁ m₁ R h T m L h' l p a b V c => by
   have e : ∀ V y j, (∃ t : ℂˣ, t.1 = L.s j y ∧ m.CoordinateFamily V (t • L.l y)) ↔ unitMonomialSupport m.χ V fun i => T₁.ev y (L.lam j (m.z i)) := fun V y j => by
     refine ⟨fun ⟨t, u, v⟩ => by simp only [SpanProof.ev_lam_eq_ev_smul L u]; exact model_condition_iff_unit_support.1 v, fun v => ?_⟩
     obtain ⟨c, u, w⟩ := v.2

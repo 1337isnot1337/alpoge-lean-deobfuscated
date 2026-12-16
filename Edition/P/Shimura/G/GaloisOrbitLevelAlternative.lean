@@ -261,7 +261,7 @@ theorem exists_alternative_exponent (wt : WeightedTensor) (h0 : GlobalSections2)
   rwa [← PrimeFiltrationFamily.arithmeticAction_mul_apply, inv_mul_cancel, PrimeFiltrationFamily.arithmeticAction_one_apply] at this
 
 open PureShimuraBounds2 ShimuraComponentBounds in
-theorem main_of_level_alternative (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (t2 : hMulLe17) (zilber_pink_of_orthogonal_to_both : LinearGroup.ValuationMatrixBounds) (pt : Ackermann2.valuationToIntegralVectorBounds) : FieldHeightFromDiscriminant := fun hSecondary3 F S p logDetDefect radius2 sz D R sd => by
+theorem main_of_level_alternative (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (t2 : hMulLe17) (zilber_pink_of_orthogonal_to_both : LinearGroup.ValuationMatrixBounds) (pt : Ackermann2.IntegralVectorBoundsFromDefinability) : FieldHeightFromDiscriminant := fun hSecondary3 F S p logDetDefect radius2 sz D R sd => by
   have g := p.inducedMap.toMonotoneWithAckermannLowerBound
   have l : F R ≤ hxPolar F R := iterate_mono_count (m := 1) (n := 99) g (by norm_num) R
   have hBoundLe := (lt_growth_self g R).le.trans l

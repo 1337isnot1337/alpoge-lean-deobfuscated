@@ -124,14 +124,14 @@ lemma pair_selector_injective : (pairSelector e e').Injective := by
 
 def pairFactor (b : Bool) (a : Bool ⊕ Fin (2 * x + 1) → F) (θ : (Bool ⊕ Fin (2 * x + 1)) × Fin w → F)
     (y : Bool × BlockCoordinate x' w → F) : LaurentPoly :=
-  indicator2 (SupportedOnSelector a θ) * representativeOrZero (pairSelector e e') a
+  indicator2 (SupportedOnSelector a θ) * sumOverMaskFiber (pairSelector e e') a
     (Sum.elim (fun c => pairVertexFactor S c b (restrictSelectorSlots (e c) θ) y) fun h =>
         pairAuxFactor S h b (restrictSelectorSlots e' θ) y)
 
 lemma sum_pair_factors_eq_branch (m) (y : Bool × Bool × BlockCoordinate x' w → F) :
     ∑ θ, ∏ b, pairFactor S e e' b (pairSelector e e' m) θ (fun q => y (b, q)) =
       m.elim (hat S.P · (cyclicPairInputs y)) (S.G · (cyclicPairInputs y)) := by
-  simp only [pairFactor, representative_or_zero_at_mask (pair_selector_injective e e'), prod_mul_distrib,
+  simp only [pairFactor, sumOverMaskFiber_at_injective_mask (pair_selector_injective e e'), prod_mul_distrib,
       prod_boolIndicator, forall_const]
   rcases m with c | h
   · exact (sum_supported_selector_assignments none (e c).injective fun z => ∏ b, pairVertexFactor S c b z fun q =>
@@ -141,7 +141,7 @@ lemma sum_pair_factors_eq_branch (m) (y : Bool × Bool × BlockCoordinate x' w �
 
 lemma pair_factor_ne_zero_conditions {b a θ y} (h : pairFactor S e e' b a θ y ≠ 0) : SupportedOnSelector a θ ∧
     ∃ m, a = pairSelector e e' m :=
-  ⟨of_indicator_ne_zero (left_ne_zero_of_mul h), mem_range_of_representative_ne_zero (right_ne_zero_of_mul h)⟩
+  ⟨of_indicator_ne_zero (left_ne_zero_of_mul h), mem_range_of_sumOverMaskFiber_ne_zero (right_ne_zero_of_mul h)⟩
 lemma mem_selector_range_of_pair_sum_ne {a} {y : Bool × Bool × BlockCoordinate x' w → F}
     (h : ∑ θ, ∏ b, pairFactor S e e' b a θ (fun q => y (b, q)) ≠ 0) : ∃ m, a = pairSelector e e' m :=
   let ⟨_, _, k⟩ := exists_ne_zero_of_sum_ne_zero h
@@ -156,7 +156,7 @@ theorem has_pair_gadget_of_vertex_data (hx : x' ≤ x) (hs : w ≤ s) : HasPairG
   have hBoundForAllB : ∀ b, BoundedRepresentation D i (1000 * (x + 2) ^ 2 * (s + 1)) fun u : (_ ⊕ _) ⊕ _ → F => pairFactor S e e' b
       (fun j => u (.inl (.inl j))) (fun q => u (.inl (.inr q))) fun q => u (.inr q) := fun b => by
     refine ((selector_support_indicator_bound (fun _ => .coord3 _) fun _ =>
-        .coord3 _).mul (representative_or_zero_bound (s := (2 * x' + 3) * s) (fun _ => .coord3 _)
+        .coord3 _).mul (sumOverMaskFiber_bounded_representation (s := (2 * x' + 3) * s) (fun _ => .coord3 _)
       ?_)).mono ?_ fun _ => rfl
     · rintro (c | h) <;> simp only [Sum.elim_inl, Sum.elim_inr]
       exacts [pair_vertex_factor_bound S hs c b (fun _ => .coord3 _) fun _ => .coord3 _,

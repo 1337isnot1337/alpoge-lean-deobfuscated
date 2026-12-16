@@ -88,7 +88,7 @@ theorem log_two (hf : RelativeGrowthBound s j c f) : RelativeGrowthBound s (j - 
 theorem elim (hf : RelativeGrowthBound s j c f) (hg : RelativeGrowthBound s j' c' g) :
     RelativeGrowthBound s (max j' (j + 2)) (max c c' + 10) fun x => iteratedQuadraticStep (f x) (g x) :=
   (((hg.add (const 1)).pow ((const 2).pow hf)).of_le2 fun _ => (Nat.le_succ _).trans (iterated_quadratic_step_add_one_le_pow _ _)).mono (by omega) (by omega)
-theorem exists_root_of_pow_eq {u : α → ℕ} (hf : RelativeGrowthBound s j c f) (hg : RelativeGrowthBound s j' c' g) (hu : RelativeGrowthBound s J C u) :
+theorem coefficient_bound {u : α → ℕ} (hf : RelativeGrowthBound s j c f) (hg : RelativeGrowthBound s j' c' g) (hu : RelativeGrowthBound s J C u) :
     RelativeGrowthBound s (max (max j j') (J + 1)) (max (max c c') C + 10) fun x => coefficientBound4 (f x) (g x) (u x) :=
   ((((const 2).mul hg).mul ((hf.add (const 2)).pow hu)).of_le2 fun _ => simple_root_weight_bound_le_geometric _ _ _).mono (by omega) (by omega)
 end RelativeGrowthBound
@@ -241,7 +241,7 @@ theorem elimination_function_tower_bounds : RelativeGrowthBound (fun b => b) 2 5
       repeat' with_reducible first
         | assumption | exact RelativeGrowthBound.self | exact RelativeGrowthBound.const _ | apply RelativeGrowthBound.add | apply RelativeGrowthBound.mul
         | apply RelativeGrowthBound.pow_const2 | apply RelativeGrowthBound.pow | apply RelativeGrowthBound.factorial2 | apply RelativeGrowthBound.log_two | apply RelativeGrowthBound.elim
-        | apply RelativeGrowthBound.exists_root_of_pow_eq | (apply RelativeGrowthBound.map_mem2; assumption) | delta explicitTransferCost schemeTransferCost explicitTransferCost2
+        | apply RelativeGrowthBound.coefficient_bound | (apply RelativeGrowthBound.map_mem2; assumption) | delta explicitTransferCost schemeTransferCost explicitTransferCost2
     all_goals decide
 
 open RelativeGrowthBound in

@@ -17,29 +17,29 @@ open UniformPoints2.P (ConductorBoundAfterTwist HasOrderRatioCoordinates)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 variable {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K}
 
-theorem uniform_flag_bound_of_step (hCounting2 : UniformPoints2.W.UniformApproximationBound) (level2 : UniformBounds2.uniformGeneralTypeBound) (hHomog39 : TranscendenceBasisWithDualDerivations z D) (T : Finset K) (t0 : 0 ∉ T) : ∃ Ξ : Finset K, UniformPoints2.W.ApproximableFamily k σ (T : Set K) Ξ := by
+theorem uniform_flag_bound_of_step (hUniformApprox : UniformPoints2.W.UniformApproximationBound) (level2 : UniformBounds2.uniformGeneralTypeBound) (hDualBasis : TranscendenceBasisWithDualDerivations z D) (T : Finset K) (t0 : 0 ∉ T) : ∃ Ξ : Finset K, UniformPoints2.W.ApproximableFamily k σ (T : Set K) Ξ := by
   classical
-  obtain ⟨c, -, al⟩ := hCounting2
+  obtain ⟨c, -, al⟩ := hUniformApprox
   obtain ⟨e⟩ : Nonempty (σ ≃ Fin (Fintype.card σ)) := ⟨Fintype.equivFin σ⟩
-  have f := homogeneous_coefficients_reindex hHomog39 e.symm
+  have f := homogeneous_coefficients_reindex hDualBasis e.symm
   obtain ⟨θ, top⟩ := exists_adjoin_insert_eq_top f
   have hEventually : ∀ τ, ∀ᶠ s in atTop, UniformPoints2.W.Db k (z ∘ e.symm) s ![τ] := fun τ => by
     obtain ⟨d, d0, l, h⟩ := level2 k K _ _ (z ∘ e.symm) ![τ] fun i => f.tb.isAlgebraic_field.1 _
     exact (eventually_ge_atTop l).mono fun s le => ⟨d, d0, fun O o => (h O o).trans (pow_le_pow_right' (one_le_height7 _ O) le)⟩
-  obtain ⟨s, ⟨hCardLe, hFinrankLe⟩, hEval, hTensor, hJacobian⟩ := (((eventually_ge_atTop (Fintype.card σ)).and (eventually_ge_atTop (Module.finrank (adjoin k (range (z ∘ e.symm))) K))).and
+  obtain ⟨s, ⟨hCardLe, hFinrankLe⟩, hEval, hThetaBound, hTBound⟩ := (((eventually_ge_atTop (Fintype.card σ)).and (eventually_ge_atTop (Module.finrank (adjoin k (range (z ∘ e.symm))) K))).and
     ((eventually_ge_atTop T.card).and ((hEventually θ).and ((eventually_all_finset T).2 fun τ _ => hEventually τ)))).exists
   obtain ⟨Ξ, -, -, hXi14⟩ := al s _ k K (z ∘ e.symm) θ T ⟨hCardLe, f.tb, top, hFinrankLe, hEval, t0, fun τ m => by
     rcases (by simpa using m : τ = θ ∨ τ ∈ T) with rfl | q
-    exacts [hTensor, hJacobian τ q]⟩
+    exacts [hThetaBound, hTBound τ q]⟩
   refine ⟨Ξ, fun O o => ?_⟩
-  obtain ⟨A, β, h, a, b, ⟨c1, c2, hSpec3⟩, u, hCover69, hTrans18, d⟩ := hXi14 O o
-  exact ⟨A, β, h ∘ e, a, b, ⟨c1, c2, fun i => hSpec3 _⟩, fun O o m q τ w => u O o m q τ (Or.imp_right (fun ⟨i, y⟩ => ⟨e i, y⟩) w), hCover69 ∘ e, homogeneous_coefficients_reindex hTrans18 e, fun i => d _⟩
+  obtain ⟨A, β, h, a, b, ⟨c1, c2, hSpec3⟩, u, dualDerivs, hTrans18, d⟩ := hXi14 O o
+  exact ⟨A, β, h ∘ e, a, b, ⟨c1, c2, fun i => hSpec3 _⟩, fun O o m q τ w => u O o m q τ (Or.imp_right (fun ⟨i, y⟩ => ⟨e i, y⟩) w), dualDerivs ∘ e, homogeneous_coefficients_reindex hTrans18 e, fun i => d _⟩
 
-theorem jacobian_ratio_bounds_of_local_approximation (hValuationCancellation : UniformPoints2.W.ValuationCancellation) (supported_log_derivative_bounds : UniformPoints2.W.LocalApproximationEstimates) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (coordBounds : UniformBounds2.localJacobianBoundProperties) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hHomog39 : TranscendenceBasisWithDualDerivations z D) {T : Set K} {A A' : Finset K} {β : K} {h : σ → K} (congr3 : UniformPoints2.W.hGrowthLe2 k T A β h)
+theorem jacobian_ratio_bounds_of_local_approximation (hValuationCancellation : UniformPoints2.W.ValuationCancellation) (supported_log_derivative_bounds : UniformPoints2.W.LocalApproximationEstimates) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (coordBounds : UniformBounds2.localJacobianBoundProperties) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hHomog39 : TranscendenceBasisWithDualDerivations z D) {T : Set K} {A A' : Finset K} {β : K} {h : σ → K} (hLocalSpec : UniformPoints2.W.hGrowthLe2 k T A β h)
     (s1' : A ⊆ A') (s2' : ∀ c ∈ A', c ∈ A ∨ c ∈ T ∨ c = 0) {O : ValuationSubring K} (pa : UniformPoints2.W.HasAdaptedValuationBasis k σ A' O) {π g : K} (un : IsValuationUniformizer O π) {m : ℕ} :
     (O.valuation β = 1 → HasLogJacobianValuationBound D O m g 1 → g * ((∏ j, h j) / map_log_jacobian_det D h) ^ m ∈ O) ∧
       (O.valuation β < 1 → ∀ r ≤ m, HasLogJacobianValuationBound D O m (g * π ^ (m - r)) 1 → O.valuation (g * ((∏ j, h j) / map_log_jacobian_det D h) ^ m) ≤ O.valuation π ^ r) := by
-  obtain ⟨hCover69, hTrans18, hSpec⟩ := congr3.shiftDerivation
+  obtain ⟨hCover69, hTrans18, hSpec⟩ := hLocalSpec.shiftDerivation
   obtain ⟨hSupplement, hBound⟩ := (hDualDerivations k K hHomog39.fg σ h hTrans18.tb).2 z D hHomog39
   have st := fun i => hValuationCancellation k K hHomog39.fg σ A' O (h i • hCover69 i) pa
   obtain ⟨a1, u, i, du, -⟩ := pa
@@ -47,7 +47,7 @@ theorem jacobian_ratio_bounds_of_local_approximation (hValuationCancellation : U
   obtain ⟨R, r1, r2, hRSpec⟩ : ∃ R : Subalgebra k K, (∀ b ∈ A', b ∈ R) ∧ adjoin k (R : Set K) = ⊤ ∧ ∀ i, ∀ a ∈ R, a ∈ O ∧ (h i • hCover69 i) a ∈ R := by
     have l : ∀ a, UniformPoints2.W.IntegralOverPlaces k A a → a ∈ Algebra.adjoin k ({a | UniformPoints2.W.IntegralOverPlaces k A a} ∪ (A' : Set K)) := fun a m => Algebra.subset_adjoin (.inl m)
     refine ⟨Algebra.adjoin k ({a | UniformPoints2.W.IntegralOverPlaces k A a} ∪ (A' : Set K)), fun b m => Algebra.subset_adjoin (.inr m),
-      top_unique ((ValuationBoundAssembly.W.adjoin_supported_subalgebra_eq_top hTrans18.tb congr3.mem.2.2).ge.trans (adjoin.mono k _ _ l)), fun i a m => ?_⟩
+      top_unique ((ValuationBoundAssembly.W.adjoin_supported_subalgebra_eq_top hTrans18.tb hLocalSpec.mem.2.2).ge.trans (adjoin.mono k _ _ l)), fun i a m => ?_⟩
     induction m using Algebra.adjoin_induction with
     | mem a m =>
       rcases m with m | m
@@ -58,16 +58,16 @@ theorem jacobian_ratio_bounds_of_local_approximation (hValuationCancellation : U
         exact zero_mem _
       refine (s2' a m).elim (fun q => l _ ((hSpec i).2 a fun O _ w => w a q)) fun q => ?_
       rw [← div_mul_cancel₀ ((h i • hCover69 i) a) a0]
-      exact mul_mem (l _ ((supported_log_derivative_bounds k K hHomog39.fg σ h hCover69 hTrans18 T A β congr3).1 i a (q.resolve_right a0))) (Algebra.subset_adjoin (.inr m))
+      exact mul_mem (l _ ((supported_log_derivative_bounds k K hHomog39.fg σ h hCover69 hTrans18 T A β hLocalSpec).1 i a (q.resolve_right a0))) (Algebra.subset_adjoin (.inr m))
     | algebraMap c =>
       rw [Derivation.map_algebraMap]
       exact ⟨hBasis35.2 c, zero_mem _⟩
     | add a b _ _ p q =>
       rw [map_add]
       exact ⟨add_mem p.1 q.1, add_mem p.2 q.2⟩
-    | mul a b haMem23 hMeasB p q =>
+    | mul a b haMem23 hbMem p q =>
       rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul]
-      exact ⟨mul_mem p.1 q.1, add_mem (mul_mem haMem23 q.2) (mul_mem hMeasB p.2)⟩
+      exact ⟨mul_mem p.1 q.1, add_mem (mul_mem haMem23 q.2) (mul_mem hbMem p.2)⟩
   refine ⟨fun _ ⟨w, hWMem, hw⟩ => ?_, fun e r l a => ?_⟩
   · rw [hBound hCover69 hTrans18 w] at hw
     have := scaled_power_mem_of_valuation_le_pow (N := 1) hSupplement one_ne_zero hw (scaled_det_valuation_le O _ h (fun _ => 1) i (fun _ => one_mem _) fun a b =>
@@ -75,7 +75,7 @@ theorem jacobian_ratio_bounds_of_local_approximation (hValuationCancellation : U
     rwa [pow_one, one_pow, div_one] at this
   · have hw := ((coordBounds k K hHomog39.fg σ z D hHomog39 O hBasis35).2.1 _ i m _ 1 (hSpec2 π un) (by rwa [Function.update_self])).1 a
     rw [hBound hCover69 hTrans18] at hw
-    exact valuation_mul_le_pow_of_div_mem l un.1 (scaled_power_mem_of_valuation_le_pow hSupplement un.1 hw ((scaled_det_valuation_le O _ h _ i (hAdaptedBasisProps k K hHomog39.fg σ O _ i (hSpec2 π un)).2.1 fun a b => (st a).2 β congr3.mem.2.1 e
+    exact valuation_mul_le_pow_of_div_mem l un.1 (scaled_power_mem_of_valuation_le_pow hSupplement un.1 hw ((scaled_det_valuation_le O _ h _ i (hAdaptedBasisProps k K hHomog39.fg σ O _ i (hSpec2 π un)).2.1 fun a b => (st a).2 β hLocalSpec.mem.2.1 e
       (fun c q => (hRSpec a _ (hRSpec a c (r1 c q)).2).1) ((hSpec a).1 O hBasis35.2 fun b q => a1 b (s1' q)) _).trans_eq (by rw [Function.update_self])) (pow_one _).le)
 
 theorem exists_graded_membership_tests (hCounting2 : UniformPoints2.W.UniformApproximationBound) (hSq : UniformPoints2.W.SupportFromAdaptedValuations) (hValuationCancellation : UniformPoints2.W.ValuationCancellation) (supported_log_derivative_bounds : UniformPoints2.W.LocalApproximationEstimates) (assemble_local_valuation_statement : UniformPoints2.P.LocalActivityOrderCriterion) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hInput69 : UniformBounds2.LocalSeparationAndMonogenicity) (coordBounds : UniformBounds2.localJacobianBoundProperties) (level2 : UniformBounds2.uniformGeneralTypeBound) :

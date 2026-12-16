@@ -19,17 +19,17 @@ theorem FieldGen.intermediateField_fg_of_adjoin_ratios {N : ℕ} {K R : Type} [F
 
 open halfSupportIntegral ChartMaximality in
 theorem local_ring_inclusion_of_charts : GeometricInputs → LocalRingExists → ChartExists → ChartMaximal → LocalRingInclusion := by
-  intro _ hPowLeLam hClosedSmul cr N n r r' K R _ _ _ _ x x' ψ ψ' v v' g ⟨z, D, m, tb, du, m0, hRangeMul, ge⟩ hScaleChain O hValCond
-  have f := homogeneousCoefficients_of_basis (FieldGen.intermediateField_fg_of_adjoin_ratios v.choose_spec.choose_spec.2.2.2) tb du
-  obtain ⟨⟨u, c, h⟩, -⟩ := hClosedSmul N n K R x z D O v f hValCond
-  obtain ⟨⟨u', c', -⟩, -⟩ := hClosedSmul N n K R x' z D O v' f hValCond
+  intro _ hLocalRingExists hChartExists cr N n r r' K R _ _ _ _ x x' ψ ψ' v v' g ⟨z, D, m, tb, du, m0, hRangeMul, ge⟩ hScaleChain O hValCond
+  have f := transcendenceBasisWithDualDerivations_of_basis (FieldGen.intermediateField_fg_of_adjoin_ratios v.choose_spec.choose_spec.2.2.2) tb du
+  obtain ⟨⟨u, c, h⟩, -⟩ := hChartExists N n K R x z D O v f hValCond
+  obtain ⟨⟨u', c', -⟩, -⟩ := hChartExists N n K R x' z D O v' f hValCond
   obtain ⟨i, hi⟩ := ge O hValCond
   have hPowNeZero := pow_ne_zero m c.2.1
   have k : O.valuation (map_log_jacobian_det D u ^ m) ≤ O.valuation (ψ' i) := ((map_pow _ _ _).trans_le
     (pow_le_pow_left' (cr N n K R x' z D O v' f hValCond N r x ψ u' u g c' c.1) m)).trans (hi u' c'.1)
   have i0 : ψ' i ≠ 0 := (Valuation.pos_iff _).1 (((Valuation.pos_iff _).2 hPowNeZero).trans_le k)
-  obtain ⟨B, e, d, -⟩ := hPowLeLam N K R x O (ne_zero_of_transcendental3 (h m _ (hRangeMul i))) hValCond
-  obtain ⟨B', e', -, -, le⟩ := hPowLeLam r' K R ψ' O (Function.ne_iff.2 ⟨i, i0⟩) hValCond
+  obtain ⟨B, e, d, -⟩ := hLocalRingExists N K R x O (ne_zero_of_transcendental3 (h m _ (hRangeMul i))) hValCond
+  obtain ⟨B', e', -, -, le⟩ := hLocalRingExists r' K R ψ' O (Function.ne_iff.2 ⟨i, i0⟩) hValCond
   have a : ∀ j, ψ' j / map_log_jacobian_det D u ^ m ∈ B := fun j => by
     have := h m _ (hRangeMul j)
     rwa [← e] at this

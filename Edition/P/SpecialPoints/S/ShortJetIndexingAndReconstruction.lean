@@ -13,7 +13,7 @@ open K (levelPowerOperator hcLe3 scaleOfGrowthBound le_affineLineGrading_of_le)
 open MatrixGroup (AuxiliaryBounds TorsionExponents Is AlgNumbers)
 open normProduct (criterion_of_coordinate_denominators)
 open M (hCrossIntegral FrobeniusNorm GeneralPosition2 SubFamily IsBoundedIntegral)
-variable {F : ℕ → ℕ} (H : PointCountHypotheses F) {T : AuxiliaryBounds} {D : Datum2} {o : TorsionExponents T D} {m : T.termModel} {K : scaleFactor5.LocalAlgebraicChart D} {μ : DifferentialFieldModel K} {ψ : T.F →+* μ.M} (hIgnore : hasSplitHeight μ o m ψ)
+variable {F : ℕ → ℕ} (H : GenericDerivativeAndHeightInputs F) {T : AuxiliaryBounds} {D : Datum2} {o : TorsionExponents T D} {m : T.termModel} {K : scaleFactor5.LocalAlgebraicChart D} {μ : DifferentialFieldModel K} {ψ : T.F →+* μ.M} (hIgnore : hasSplitHeight μ o m ψ)
   {n N R : ℕ} {a : complementDigitSum m n} {c : matrixSubring2.FiniteCoords μ n} (hc : ∀ b, ψ (a.t b) = c.t b ∧ ∀ f, ψ (a.d b f) = c.δ b (ψ f)) {x ξ : T.X} {ε : T.F →+* ℂ}
   {g : T.G} {π : T.F →+* T.F} {π' : μ.M ≃ₐ[ℂ] μ.M} (pl : μ.IsPullback2 (o.mat g) π') (hLocalInput : ∀ f, ψ (π f) = π' (ψ f))
   {κ : LatticeExpression n → LatticeExpression n → T.F} {j : Matrix (LatticeExpression n) (Fin N) T.F} {w : Fin N → List (Fin n)} {b : Fin N → Fin n} {I : LayeredIndex (LatticeExpression n) n N}

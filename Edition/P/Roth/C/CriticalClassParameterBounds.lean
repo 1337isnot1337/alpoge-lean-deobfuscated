@@ -1,6 +1,6 @@
 /- Reading edition
-Proves house-bound arithmetic and norm-quotient estimates, then derives algebraic data for
-class forms and computable parameter bounds for the critical six-term dominant class.
+Bounds houses and norm quotients to control the algebraic data of class forms. In the critical case
+of dominant multiplicity six, it gives computable bounds for the parameters of the normal form.
 -/
 
 import P.Roth.D.DominantTripleNormalForm
@@ -80,10 +80,10 @@ theorem norm_div_upper_bound (σ : K →+* ℂ) {d : ℕ} (hd : Module.finrank �
     _ = X * Y ^ d * (Y ^ d)⁻¹ := by rw [mul_assoc, mul_inv_cancel₀ hYPowPos.ne', mul_one]
     _ ≤ X * Y ^ d * ‖σ y‖ := mul_le_mul_of_nonneg_left hy' (mul_nonneg hXNonneg hYPowPos.le)
 
-theorem pow_mul_le_pow_succ {X Y T : ℝ} (hX : 0 ≤ X) (hY : 0 ≤ Y) (hPowSumLe : X ≤ T) (hPowLe74 : Y ≤ T)
+theorem pow_mul_le_pow_succ {X Y T : ℝ} (hX : 0 ≤ X) (hY : 0 ≤ Y) (hXLeT : X ≤ T) (hYLeT : Y ≤ T)
     (d : ℕ) : X ^ d * Y ≤ T ^ (d + 1) := by
   rw [pow_succ]
-  exact mul_le_mul (pow_le_pow_left₀ hX hPowSumLe d) hPowLe74 hY (pow_nonneg (hX.trans hPowSumLe) d)
+  exact mul_le_mul (pow_le_pow_left₀ hX hXLeT d) hYLeT hY (pow_nonneg (hX.trans hXLeT) d)
 
 theorem norm_div_lower_bound_common (σ : K →+* ℂ) {d : ℕ} (hd : Module.finrank ℚ K ≤ d)
     {X Y T : ℝ} {x y : K} (hX : 1 ≤ X) (hPowSumLe : X ≤ T) (hPowLe74 : Y ≤ T)
@@ -103,20 +103,20 @@ theorem one_div_succ_pow_le_inv_pow {X : ℝ} (hX : 0 < X) (n : ℕ) : 1 / (X + 
 
 theorem class_form_algebraic_data {k H : ℕ} {a : Fin k → ℤ} {u : ℕ → ℤ}
     (hrec : BoundedRecurrenceData k H a u) {r : ℕ} (hr : r < skolemResiduePeriod k) {s : ℕ} {β : Fin s → ℂ}
-    {Q : Fin s → ℂ[X]} (hScaledEq2 : ResidueClassExponentialForm u (skolemResiduePeriod k) r β Q) :
+    {Q : Fin s → ℂ[X]} (hExpForm : ResidueClassExponentialForm u (skolemResiduePeriod k) r β Q) :
     ∃ (K : Type) (_ : Field K) (_ : NumberField K) (σ : K →+* ℂ) (D : K),
       Module.finrank ℚ K ≤ k.factorial ∧ D ≠ 0 ∧
       IsIntegralWithHouseBound ((algebraicDataBound k H : ℝ) + 1) D ∧
       ∀ i, ∃ t : K, σ t = β i ∧ IsIntegralWithHouseBound ((algebraicDataBound k H : ℝ) + 1) t ∧
         ∀ n, ∃ y : K, IsIntegralWithHouseBound ((algebraicDataBound k H : ℝ) + 1) y ∧
           (Q i).coeff n = σ y / σ D := by
-  obtain ⟨K, hNumberField2, iN, σ, -, hDegBound45, -, hRecSpec⟩ :=
+  obtain ⟨K, hFieldK, iN, σ, -, hDegBound45, -, hRecSpec⟩ :=
     algebraicDataBound_spec k H a u hrec
-  obtain ⟨s', β', Q', D, hD0, hDegBound46, hBetaBound, hQb, hRecRel⟩ := hRecSpec r hr
+  obtain ⟨s', β', Q', D, hD0, hDHouseBound, hBetaBound, hQb, hRecRel⟩ := hRecSpec r hr
   have hle : ((algebraicDataBound k H : ℕ) : ℝ) ≤ (algebraicDataBound k H : ℝ) + 1 := by
     linarith
-  refine ⟨K, hNumberField2, iN, σ, D, hDegBound45, hD0, houseBound_mono hle hDegBound46, fun i => ?_⟩
-  obtain ⟨i', hβ', hQ'⟩ := exists_matching_class_term exp_poly_coefficients_unique hScaledEq2 hRecRel i
+  refine ⟨K, hFieldK, iN, σ, D, hDegBound45, hD0, houseBound_mono hle hDHouseBound, fun i => ?_⟩
+  obtain ⟨i', hβ', hQ'⟩ := exists_matching_class_term exp_poly_coefficients_unique hExpForm hRecRel i
   have hSigmaBeta3 : σ (β' i') = β i := hβ'
   have hQiEq : C (σ D)⁻¹ * (Q' i').map σ = Q i := hQ'
   refine ⟨β' i', hSigmaBeta3, houseBound_mono hle (hBetaBound i'), fun n =>
@@ -136,7 +136,7 @@ theorem critical_class_parameter_bounds :
   obtain ⟨i₀, hi₀, hi0Spec⟩ := real_dominant_root_exists_holds k H a' u hrec r hr s β Q hScaledEq2 hs hLogD
   obtain ⟨he, j, hj, hjSpec, hjSpec5⟩ :=
     complex_dominant_root_exists_holds hcan k H a' u hrec r hr s β Q hScaledEq2 hs hst hLogD
-  obtain ⟨j', -, hQConj, hNormProd, hb1, hA, hLamBound, hlr, hFormula⟩ :=
+  obtain ⟨j', -, hQConj, hQiZeroConj, hb1, hA, hLamBound, hlr, hFormula⟩ :=
     critical_class_normal_form hScaledEq2.1 hq hCanon hi₀ hi0Spec hj hjSpec hjSpec5 he hD hBetaNe hst hLogD
   obtain ⟨K, hNumberField2, iN, σ, D, hDegBound45, hD0, hDegBound46, hQEq⟩ := class_form_algebraic_data hrec hr hScaledEq2
   set M : ℝ := (algebraicDataBound k H : ℝ) + 1 with hMDef
@@ -159,7 +159,7 @@ theorem critical_class_parameter_bounds :
   have hConjCoeff1 : starRingEnd ℂ ((Q j).coeff 1) = σ y1 / σ D := by rw [← hy1, hQConj, coeff_map]
   have hConjCoeff0 : starRingEnd ℂ ((Q j).coeff 0) = σ y0 / σ D := by rw [← hy0, hQConj, coeff_map]
   have hCoeffReal : ∀ n, ((Q i₀).coeff n).im = 0 := fun n => by
-    have h := congrArg (fun P => P.coeff n) hNormProd
+    have h := congrArg (fun P => P.coeff n) hQiZeroConj
     simp only [coeff_map] at h
     have h2 := congrArg Complex.im h
     rw [Complex.conj_im] at h2

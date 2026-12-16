@@ -14,7 +14,7 @@ namespace PureShimura2.HeightCountStatement
 open Matrix Polynomial PureShimura2.LatticeModel PureShimura2.LatticeModel.K PureShimura2.LatticeModel.H Complex
 open normProduct (IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators Place2)
 variable {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : RationalSubspace D.n} {δ : SquareMatrix D.n ℚ}
-theorem key_dichotomy {ℱ : ℕ → ℕ} (hGround4 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (idealUnit : hasTranslationInvariantSize.FixingEndomorphismProperties) (sp : PureShimuraBounds2.LatticeExpressionJoinBound.SpanCongruenceBound ℱ) (huSpec3 : PureShimuraBounds2.LatticeExpressionJoinBound.jetRowReconstruction ℱ) (sep : PureShimuraBounds2.LatticeExpressionJoinBound.TorsionReductionRigidity ℱ) : PureShimuraBounds2.M.FrobHodgeFrameDivisibility (PureShimuraBounds2.hxPolar ℱ) := fun D c 𝔱 R hR2 => by
+theorem key_dichotomy {ℱ : ℕ → ℕ} (hGround4 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (idealUnit : hasTranslationInvariantSize.FixingEndomorphismProperties) (sp : PureShimuraBounds2.LatticeExpressionJoinBound.BoundedSpanningSetComparison ℱ) (huSpec3 : PureShimuraBounds2.LatticeExpressionJoinBound.jetRowReconstruction ℱ) (sep : PureShimuraBounds2.LatticeExpressionJoinBound.BoundedTorusPolynomialGenerator ℱ) : PureShimuraBounds2.M.FrobHodgeFrameDivisibility (PureShimuraBounds2.hxPolar ℱ) := fun D c 𝔱 R hR2 => by
   classical
   have b := hR2.2.1
   have := hGround4.selectCoordinateBlock hR2.1.1

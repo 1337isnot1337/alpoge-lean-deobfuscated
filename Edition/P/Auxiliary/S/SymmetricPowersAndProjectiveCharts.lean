@@ -48,9 +48,9 @@ theorem det_chartMatrix (s : OnePoint K) : (chartMatrix s).det = 1 := by
   cases s <;> simp [chartMatrix]
 theorem pointToModel_ne_zero (s : OnePoint K) : point2 s ≠ 0 := by
   cases s <;> simp [point2]
-theorem kernelVector_chartMatrix_eq_or_neg (s : OnePoint K) : kernelVector (chartMatrix s) = point2 s ∨
-    kernelVector (chartMatrix s) = -point2 s := by
-  cases s <;> simp [chartMatrix, kernelVector, point2]
+theorem kernelVector_chartMatrix_eq_or_neg (s : OnePoint K) : firstRowKernelVector (chartMatrix s) = point2 s ∨
+    firstRowKernelVector (chartMatrix s) = -point2 s := by
+  cases s <;> simp [chartMatrix, firstRowKernelVector, point2]
 theorem chart_first_coord_eq_zero_iff (v s : OnePoint K) :
     chartMatrix v 0 0 * (point2 s).1 + chartMatrix v 0 1 * (point2 s).2 = 0 ↔ v = s := by
   cases v <;> cases s <;> simp [chartMatrix, point2, add_neg_eq_zero, eq_comm]

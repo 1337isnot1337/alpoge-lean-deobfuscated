@@ -20,7 +20,7 @@ theorem sections_le_translated_fiber_tensor {A : ArithmeticModel} {k : ℕ} (E :
         1)).step ((E.totalRadius : ℝ) - j - (i : ℕ) * k)) := by
   set g : Matrix (Fin 2) (Fin 2) ℚ := intMatrixCast ℚ !![1, -s; 0, 1] with hg
   have det : g.det ≠ 0 := by simp [hg, intMatrixCast, Matrix.det_fin_two]
-  have pt : kernelVector g = ((s : ℚ), 1) := by simp [hg, intMatrixCast, kernelVector]
+  have pt : firstRowKernelVector g = ((s : ℚ), 1) := by simp [hg, intMatrixCast, firstRowKernelVector]
   have idx : E.stepIndex ((E.totalRadius : ℝ) - j) = j + 1 := by
     rw [Data2.stepIndex, show ((E.totalRadius : ℝ) - j : ℝ) = ((E.totalRadius - j : ℤ) : ℝ) by push_cast; rfl,
       Int.ceil_intCast]

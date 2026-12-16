@@ -441,7 +441,7 @@ invariance) and `HyperbolicGeneralCase`. The latter requires hyperbolicity modul
 vanishing on $\Delta$ but not at $y$ to the general case of $\operatorname{adjoin} k\,(\operatorname{range}y)$
 ([ArithmeticSearchStatementInterfaces:119-127](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L119-L127)).
 They, and `EffectiveHeightSearch` itself, are supplied by named assembly theorems —
-`basis_form_evaluation_consequence`, `search_height_inputs`, `combine_hyperbolic_left_conclusion` — and packed with
+`basis_form_evaluation_consequence`, `general_case_transfer`, `combine_hyperbolic_left_conclusion` — and packed with
 the chart reduction into `importedHyperbolicAlgorithmTheorem`
 ([BasisDataAndFormEvaluationAssembly:20-32](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L20-L32)).
 Each assembly is one line. The three passages below trace what each line feeds in.
@@ -478,7 +478,7 @@ existence is where pluriform evaluation and regular forms on a model enter, thro
 Generic realizations and finite specialization classes close the criterion. The packages below this layer
 are used at their statements.
 
-**The transfer input.** `search_height_inputs`
+**The transfer input.** `general_case_transfer`
 ([BasisDataAndFormEvaluationAssembly:26-27](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L26-L27))
 applies `general_case_transfer_proof` to three inputs. `trdeg_over_rational` says a transcendence basis
 over a number field is one over $\mathbb Q$
@@ -512,7 +512,7 @@ chain-separation form of valuative forms from hyperbolicity. It is the second co
 `conclusions_of_inputs_and_proofs` applied to the slope-one ingredients and the projective model
 existence input
 ([ValuativeFormsFromHyperbolicity:188](../Edition/P/Hyperbolicity/V/ValuativeFormsFromHyperbolicity.lean#L188)).
-The second input is `search_height_inputs` itself. The hyperbolic clause therefore reuses the transfer clause.
+The second input is `general_case_transfer` itself. The hyperbolic clause therefore reuses the transfer clause.
 The combination proof, `hyperbolic_general_case_proof`
 ([ConeVarietyHyperbolicGeneralCase:167-182](../Edition/P/Arithmetic/C/ConeVarietyHyperbolicGeneralCase.lean#L167-L182)),
 builds a projective variety from the point $y$. Its ideal is the kernel of the cone map sending a

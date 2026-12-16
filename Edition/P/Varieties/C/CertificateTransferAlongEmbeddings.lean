@@ -71,7 +71,7 @@ theorem certificate_transfer_of_embedding : DirectionsIncluded → ArithmeticToo
     obtain rfl : (fun l => φ (z l)) = z' := _root_.funext hz
     choose t ht using fun h l a => bounded_rational_value_in_range φ ((h7 l).2.2.2 h a)
     obtain rfl : (fun h l a => φ (t h l a)) = t' := _root_.funext fun h => _root_.funext fun l => _root_.funext (ht h l)
-    choose v hWitness using fun l i => hHalfSqLeSqrt φ (u := z l) (h7 l).2.2.1 i
+    choose v hWitness using fun l i => exists_preimage_of_hasBoundedImplicitDerivative φ (u := z l) (h7 l).2.2.1 i
     obtain rfl : (fun l i => φ (v l i)) = v' := _root_.funext fun l => _root_.funext (hWitness l)
     obtain rfl : φ ∘ ξ ∘ f = τ' := h3.symm
     exact ⟨ξ ∘ f, rfl, k, hkPos13, q, lq, c, lc, m, lm, f, ξ, z, v, t, π, (grid_boundary_comp_iff φ).1 h1, h2, rfl, fun u => h4 ((nz φ π).2 u),

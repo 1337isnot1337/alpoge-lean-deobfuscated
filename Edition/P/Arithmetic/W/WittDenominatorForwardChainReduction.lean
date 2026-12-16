@@ -38,7 +38,7 @@ private theorem ev_cleared_denominator {p : ℕ} [Fact p.Prime] {K : Type} [Fiel
       RingHom.coe_coe]
     exact aeval_X _ _
 
-theorem cleared_denominator_bound : ForwardChainVanishingReduction := by
+theorem forward_chain_vanishing_reduction : ForwardChainVanishingReduction := by
   intro iterRegular iterBound iterExtra N n k H len t c hn hc k' hk' p _ α β κ _ _ _ den num ρ u τ γ hden
     hnum hρ hτ hData10 x hx hBounds25
   by_cases h0 : denominatorFrobeniusPower p (PrimeFieldClosure p) n (β := β) den = 0
@@ -50,14 +50,14 @@ theorem cleared_denominator_bound : ForwardChainVanishingReduction := by
       congr 1
     rw [hw] at h
     exact pow_eq_zero_iff (pow_ne_zero _ (Fact.out : p.Prime).ne_zero) |>.mp h
-  obtain ⟨T, hWeightPreserved, hHouseOneLe, hHomogenize, hEvalZero⟩ :=
+  obtain ⟨T, hWeightPreserved, hTOne, hWeightBound, hEvalZero⟩ :=
     (iterRegular p (PrimeFieldClosure p) n).1 α β den num N 1 hn one_pos hden hnum h0
   let D : ForwardChainVanishingReduction.Data2 p α β κ :=
     { n := n, N := N, k := k, H := H, len := len, t := t, c := c, k' := k', den := den,
       num := num, ρ := ρ, u := u, τ := τ, γ := γ, bitsBound := hn, derivation_X_recursion := hc, cubeLe := hk',
       denLe := hden, num_le := hnum, deg_le := hρ, tauBounds := hτ, denNeZero := h0, T := T,
-      pullCommute := hWeightPreserved, T_one := by rw [hHouseOneLe, mul_one],
-      weightBound8 := fun ω t₀ δ A ht₀ hω hA => by simpa only [mul_one] using hHomogenize ω t₀ δ A ht₀ hω hA,
+      pullCommute := hWeightPreserved, T_one := by rw [hTOne, mul_one],
+      weightBound8 := fun ω t₀ δ A ht₀ hω hA => by simpa only [mul_one] using hWeightBound ω t₀ δ A ht₀ hω hA,
       transfer_bound2 := fun b A hb hA hV => by simpa [squareThickening, relationSpace] using hEvalZero b A hb hA hV,
       split_gadget_property_all_levels := (iterRegular p (PrimeFieldClosure p) n).2.2.2.1, localData18 := iterBound, generic2 := iterExtra }
   obtain ⟨𝒞, h𝒞⟩ := D.exists_forward_chain hData10

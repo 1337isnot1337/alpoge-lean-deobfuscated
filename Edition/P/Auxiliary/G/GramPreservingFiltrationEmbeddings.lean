@@ -24,28 +24,28 @@ variable {X Y : Type*} [GramCone X] [MetricSpace Y] [MetricCone Y] [CompleteCATZ
 include h
 
 omit [CompleteCATZeroSpace Y] in
-theorem norm_sq_eq_weighted_step_sum (x : X) : MetricCone.norm2 (ι x) ^ 2 = GramCone.pairing2 x x := by rw [← inner_self, h.pairing2]
+theorem norm_sq_eq_pairing_self (x : X) : MetricCone.norm2 (ι x) ^ 2 = GramCone.pairing2 x x := by rw [← inner_self, h.pairing2]
 
 omit [CompleteCATZeroSpace Y] in
 theorem norm2 (x : X) : MetricCone.norm2 (ι x) = norm2 x := by
-  rw [← sq_eq_sq₀ (normOf_nonneg _) dist_nonneg, h.norm_sq_eq_weighted_step_sum, GramCone.norm_sq_eq_gram_self]
+  rw [← sq_eq_sq₀ (normOf_nonneg _) dist_nonneg, h.norm_sq_eq_pairing_self, GramCone.norm_sq_eq_gram_self]
 
 omit [CompleteCATZeroSpace Y] in
 theorem dist_eq3 (x z : X) : dist (ι x) (ι z) = dist x z := by
-  rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, dist_sq_eq_norm_sq_sub_inner, h.norm_sq_eq_weighted_step_sum, h.norm_sq_eq_weighted_step_sum, h.pairing2, GramCone.dist_sq_eq_gram]
+  rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, dist_sq_eq_norm_sq_sub_inner, h.norm_sq_eq_pairing_self, h.norm_sq_eq_pairing_self, h.pairing2, GramCone.dist_sq_eq_gram]
 
 omit [CompleteCATZeroSpace Y] in
 theorem map_zero : ι 0 = 0 := normOf_eq_zero.1 (by rw [h.norm2, GrowthScaleModels.norm2, dist_self])
 
 theorem smul (t : ℝ≥0) (x : X) : ι (t • x) = t • ι x := by
-  rw [← dist_eq_zero, ← pow_eq_zero_iff two_ne_zero, dist_sq_eq_norm_sq_sub_inner, normOf_smul, mul_pow, inner_smul_right2, h.norm_sq_eq_weighted_step_sum,
-    h.norm_sq_eq_weighted_step_sum, h.pairing2, GramCone.gram_smul_right, GramCone.gram_smul_left]
+  rw [← dist_eq_zero, ← pow_eq_zero_iff two_ne_zero, dist_sq_eq_norm_sq_sub_inner, normOf_smul, mul_pow, inner_smul_right2, h.norm_sq_eq_pairing_self,
+    h.norm_sq_eq_pairing_self, h.pairing2, GramCone.gram_smul_right, GramCone.gram_smul_left]
   ring
 
 theorem box (x z : X) : ι (x ⊞ z) = ι x ⊞₂ ι z := by
   have e : MetricCone.norm2 (ι x ⊞₂ ι z) ^ 2 = GramCone.pairing2 (x ⊞ z) (x ⊞ z) := by
-    rw [normOf_box_sq, h.norm_sq_eq_weighted_step_sum, h.norm_sq_eq_weighted_step_sum, h.pairing2, GramCone.gram_box_self]
-  refine eq_add_of_norm_le ((sq_le_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 (by rw [e, h.norm_sq_eq_weighted_step_sum])) ?_
+    rw [normOf_box_sq, h.norm_sq_eq_pairing_self, h.norm_sq_eq_pairing_self, h.pairing2, GramCone.gram_box_self]
+  refine eq_add_of_norm_le ((sq_le_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 (by rw [e, h.norm_sq_eq_pairing_self])) ?_
   rw [e, h.pairing2, h.pairing2, GramCone.gram_box_self, GramCone.inner_comm (x ⊞ z), GramCone.inner_comm (x ⊞ z)]
   linarith [GramCone.gramBoxSuperadditive x x z, GramCone.gramBoxSuperadditive z x z, GramCone.inner_comm x z]
 end PreservesGram

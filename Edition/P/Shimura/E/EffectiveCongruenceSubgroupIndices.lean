@@ -69,7 +69,7 @@ theorem trace_height_bound {C : Matrix b b ℚ} (h : SizeAtMost2 ν Ω C) : Heig
 theorem inv2 [DecidableEq b] {C : Matrix b b ℚ} (h : SizeAtMost2 ν Ω C) : SizeAtMost2 (ν + 1) Ω C⁻¹ := fun x y =>
   (PureShimuraBounds2.B.HeightLinearAlgebra.inv_height_bound (hSpecial7.1.E ν) (GrowthBounds.le_E_of_le ν complementDigitSum.le) h.smooth_hypersurfaces_result x y).heightAtMost_E_succ hSpecial7.1
 theorem exists_bounded_inner_inverse [Fintype a] [complementDigitSum Ω a] (h : SizeAtMost2 ν Ω A) : ∃ C : Matrix b a ℚ, A * C * A = A ∧ SizeAtMost2 (ν + 1) Ω C :=
-  PureShimuraBounds2.B.HeightLinearAlgebra.ratio_scalar_descends a b _ A (hSpecial7.1.E ν) (GrowthBounds.le_E_of_le ν complementDigitSum.le) (GrowthBounds.le_E_of_le ν complementDigitSum.le) h
+  PureShimuraBounds2.B.HeightLinearAlgebra.exists_generalized_inverse_of_bounded_height a b _ A (hSpecial7.1.E ν) (GrowthBounds.le_E_of_le ν complementDigitSum.le) (GrowthBounds.le_E_of_le ν complementDigitSum.le) h
 end SizeAtMost2
 variable [Fintype a] [Fintype b] [Fintype c] [Fintype d]
 theorem linear_map_preserves_divisibility {f : Matrix a b ℚ → Matrix c d ℚ} (l : IsLinearMap ℚ f) {N : ℕ} (hN : 0 < N) (n : N ≤ E ν Ω)

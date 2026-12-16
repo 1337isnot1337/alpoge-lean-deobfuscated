@@ -32,7 +32,7 @@ open MapLemmas
 theorem approach_base_change_iff : CoreFoundations → ApproachBaseChangeIff := by
   intro _ ι K L _ _ _ φ E b p y τ'
   have n0 : ∀ {s : K}, φ s ≠ 0 ↔ s ≠ 0 := map_ne_zero φ
-  refine ⟨fun ⟨q, lq, c, lc, m, lm, z', v', hEq, t', π', h1, h4, h5, hEval56, h7, hEvalTable, hZeroSum2⟩ => ?_, ?_⟩
+  refine ⟨fun ⟨q, lq, c, lc, m, lm, z', v', xiPrime, t', π', h1, h4, h5, hEval56, h7, hEvalTable, hZeroSum2⟩ => ?_, ?_⟩
   · choose τ hτ using fun i => bounded_rational_value_in_range φ (hEval56 i).2
     obtain rfl : φ ∘ τ = τ' := _root_.funext hτ
     choose π hπ using fun I => bounded_rational_value_in_range φ (h5 I)
@@ -42,8 +42,8 @@ theorem approach_base_change_iff : CoreFoundations → ApproachBaseChangeIff := 
     choose t ht using fun h a i => bounded_rational_value_in_range φ ((hEvalTable h).2 a i).1
     obtain rfl : (fun h a i => φ (t h a i)) = t' := _root_.funext fun h => _root_.funext fun a => _root_.funext (ht h a)
     choose Ξ hXiSpec using fun h u => bounded_rational_value_in_range φ ((hEvalTable h).1 u)
-    obtain rfl : (fun h u => φ (Ξ h u)) = hEq := _root_.funext fun h => _root_.funext (hXiSpec h)
-    choose v hWitness using fun l i => hHalfSqLeSqrt φ (u := z l) (h7 l).2.2 i
+    obtain rfl : (fun h u => φ (Ξ h u)) = xiPrime := _root_.funext fun h => _root_.funext (hXiSpec h)
+    choose v hWitness using fun l i => exists_preimage_of_hasBoundedImplicitDerivative φ (u := z l) (h7 l).2.2 i
     obtain rfl : (fun l i => φ (v l i)) = v' := _root_.funext fun l => _root_.funext (hWitness l)
     exact ⟨τ, rfl, q, lq, c, lc, m, lm, z, v, Ξ, t, π, (grid_boundary_comp_iff φ).1 h1, fun u => h4 ((nz φ π).2 u), fun I => (has_bounded_rational_expression_map_iff φ).1 (h5 I), fun i => ⟨n0.1 (hEval56 i).1, (has_bounded_rational_expression_map_iff φ).1 (hEval56 i).2⟩,
       fun l => ⟨n0.1 (h7 l).1, (has_bounded_rational_expression_map_iff φ).1 (h7 l).2.1, (has_bounded_implicit_derivative_map_iff φ).1 (h7 l).2.2⟩, fun h => ⟨fun u => (has_bounded_rational_expression_map_iff φ).1 ((hEvalTable h).1 u), fun a i => ⟨(has_bounded_rational_expression_map_iff φ).1 ((hEvalTable h).2 a i).1,

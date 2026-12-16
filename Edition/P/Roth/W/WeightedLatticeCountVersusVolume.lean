@@ -108,8 +108,8 @@ theorem restricted_lattice_count_le_volume (N : ℕ) (w : Fin N → ℝ) (X : Fi
             Finset.sum_le_sum fun j _ => hWeightedCoordLe j
         _ = ∑ j ∈ X, w j * m j + ∑ j ∈ X, w j := Finset.sum_add_distrib
         _ < V + ∑ j ∈ X, w j := by linarith [hm.2]
-  have hWeightedSum6 := volume_weighted_region_ne_top hw (E + ∑ j, w j) fun u => ∑ j ∈ X, w j * u j < V + ∑ j ∈ X, w j
-  simpa using ENNReal.toReal_mono hWeightedSum6 hle
+  have hVolumeNeTop := volume_weighted_region_ne_top hw (E + ∑ j, w j) fun u => ∑ j ∈ X, w j * u j < V + ∑ j ∈ X, w j
+  simpa using ENNReal.toReal_mono hVolumeNeTop hle
 
 theorem lattice_count_volume_comparison : WeightedSimplexLatticeBounds := fun N w X E V hw =>
   ⟨simplex_volume_le_lattice_count N w E hw, restricted_lattice_count_le_volume N w X E V hw⟩

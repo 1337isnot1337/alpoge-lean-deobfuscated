@@ -16,9 +16,9 @@ theorem with_iterated_reduction_inputs (h : AnalyticNumberTheoryHypotheses.Expli
   (exists_choice_with_source (core_implication_chain o)).elim fun S n => use 14 fun F e g l => k (hxPolar^[900] F) fun i _ => by
     rw [← Function.iterate_add_apply]
     exact ⟨⟨⟨scaled_pair_bound_of_family_equation.at g l _ (by decide) (by omega), iterated_base_le_ack_eighteen e _ (by decide) (by omega)⟩, core_implication_chain o,
-      (frame_scheme_setup o).at g l _ (by decide) (by omega), (scheme_level_count_bound o S n).at g l _ (by decide) (by omega),
-      (source_torsion_level o S n).at g l _ (by decide) (by omega)⟩, (frame_valuation_conclusion o).at g l _ (by decide) (by omega),
-      (period_coordinates_in_domain o).at g l _ (by decide) (by omega)⟩
+      (bounded_hermitian_domain_point_at_iterated_scale o).at g l _ (by decide) (by omega), (scheme_level_arithmetic_form_bounds o S n).at g l _ (by decide) (by omega),
+      (poly_torsion_level_bound o S n).at g l _ (by decide) (by omega)⟩, (domain_projection_congruence_bounds_at_iterated_scale o).at g l _ (by decide) (by omega),
+      (imported_model_with_auxiliary_bounds o).at g l _ (by decide) (by omega)⟩
 theorem general_statement (h : AnalyticNumberTheoryHypotheses.ExplicitZetaAndFrobeniusBounds) : UniformExplicitBoundsForm := with_iterated_reduction_inputs h fun _ k => Closure3.general_statement (to_combined_input h) _ (k 0 (by decide)).1
 theorem exists_bezout_on_zero_locus (o : FinitenessBranchBridge.Hypotheses) : B.HasBoundedEqualityExpansion :=
   have v := U.everyAtom.norm_sq_variation_bounds o

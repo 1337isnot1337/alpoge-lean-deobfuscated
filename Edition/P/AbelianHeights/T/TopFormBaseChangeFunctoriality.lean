@@ -76,10 +76,10 @@ public theorem top_form_base_change_spec : topFormBaseChangeStep := by
   haveI : CharZero L' := charZero_of_injective_algebraMap a.injective
   have hind : AlgebraicIndependent L' (ψ ∘ T) :=
     (hT.1.map' (f := IsScalarTower.toAlgHom L F F') ψ.injective).extendScalars L'
-  have hIndIff := ((hB L' F' g (ψ ∘ T)).2.1).mp hind
+  have hTopFormNeZero := ((hB L' F' g (ψ ∘ T)).2.1).mp hind
   have hTripleSmul : tripleForm L' (ψ (-c)) (ψ ∘ T) = ψ (-c) • tripleForm L' 1 (ψ ∘ T) := by simp [tripleForm, smul_smul]
   rw [hTripleSmul] at h3
-  have hc0 : c = 0 := by simpa using (smul_eq_zero.mp h3).resolve_right hIndIff
+  have hc0 : c = 0 := by simpa using (smul_eq_zero.mp h3).resolve_right hTopFormNeZero
   rw [hc, hc0]
   simp [tripleForm]
 

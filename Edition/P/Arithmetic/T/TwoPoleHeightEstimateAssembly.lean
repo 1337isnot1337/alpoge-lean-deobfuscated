@@ -11,7 +11,7 @@ namespace ArithmeticCore.Effective.TwoPoleHeights
 open ArithmeticCore.AbelianHeights2 ArithmeticCore.AbelianHeights2.Neron2 ArithmeticCore.AbelianHeights2.FaltingsHeightBounds ArithmeticCore.V.Vojta ArithmeticCore.Effective.TranscendenceBasisAlgSize ArithmeticCore.Effective.EffectiveHeightBounds3 PeriodLatticeRealization
 open scoped Nat
 
-theorem readCoordinate : CountingPrerequisites := by
+theorem counting_prerequisites : CountingPrerequisites := by
   have hStep := theta_poly_analytic_consequence analyticOnNhd_theta_series2 analytic_zero_set_null
   have hClaim : thetaRatioJacobianNonzero := theta_reduction_of_first_condition ThetaNonvanishing3.theta_derivatives_linearIndependent
   have hU := valuationSubring_eq_of_comap_eq henselian_two_valuations_false
@@ -62,7 +62,7 @@ theorem two_pole_bounds_of_filtration (S : Neron2.NeronHeightAssemblySteps) {M�
     {C : ℕ → ℕ → ℕ → ℕ}
     (le : ∀ g n d, degreeBound21 M₁ (fun g => auxiliaryLevelFactor g * auxiliaryLevelFactor g) C₁ logarithmicErrorBound g n d ≤ C g n d) :
     MultipliersEqSmoothOfNeronOrProper ∧ conductorHeightBound C ∧ modelHeightBound C :=
-  cases_of_input_bound readCoordinate S hθ auxiliary_level_estimates (fun g M hM hd =>
+  cases_of_input_bound counting_prerequisites S hθ auxiliary_level_estimates (fun g M hM hd =>
     level_structure_transfer g M hM ((auxiliary_level_estimates g).2 M hM hd).2.2.2.2.1) logarithmic_error_le_bound le
 
 theorem two_pole_factor_le_growth_iterate {H : ℕ → ℕ} (h : Good H) {M₁ N δ : ℕ → ℕ → ℕ} {L₁ L₂ L₃ C₁ : ℕ → ℕ}

@@ -16,5 +16,5 @@ def uniformDimensionWitnessBound := forAllBoundedDimensions F EffectiveStabilize
 def uniformAuxiliaryCoordinateData : Prop := ∀ D n R, LatticeExpressionJoinBound.hasBoundedRepresentationData R D → D.n ≤ n → n ≤ R → EffectiveStabilizerBounds.uniformAuxiliaryCoordinateData S D n (F R)
 def uniformThetaTransportBound := UniformlyBounded3 F (EffectiveStabilizerBounds.thetaTransportBound S)
 def uniformPeriodModelSizeTransfer : Prop := ∀ D R, isBoundedDatum D R → Top.IsVariableOrZero D → hPowDiv2.hasBoundedRepresentationData D → LatticeExpressionJoinBound.hasBoundedRepresentationData (F R) D
-def uniformPrimeIndexedPeriodBound : Prop := ∀ D R (r₀ : ℕ) [Fact r₀.Prime], isBoundedDatum D R → Top.IsVariableOrZero D → 2 < r₀ → r₀ ≤ R → QuantitativeReduction.BoundedReductionWitnesses S D (F R) r₀
+def UniformPrimeReductionWitnessBound : Prop := ∀ D R (r₀ : ℕ) [Fact r₀.Prime], isBoundedDatum D R → Top.IsVariableOrZero D → 2 < r₀ → r₀ ≤ R → QuantitativeReduction.BoundedReductionWitnesses S D (F R) r₀
 end PureShimuraBounds2.X

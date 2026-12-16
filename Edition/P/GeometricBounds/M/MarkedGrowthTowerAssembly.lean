@@ -82,33 +82,33 @@ theorem cell_decomposition_inputs_assembled : CellDecompositionInputs := by
   have hOrderStep := Order.word_order_and_analytic_steps.hOrderStep
   have hMonodromy := RootMonodromy.transport_monodromy_of_local_cover hOrderInput2
   have exists_theta_uniformization2 := RootMonodromy.good_approx_of_pair_gadget_and_independence hOrderBase2 hOrderStep
-  have hCells := RootMonodromy.monic_polynomial_root_facts
-  have hCellSplit := RootMonodromy.root_chart_exists_holds exists_theta_uniformization2 hCells
-  have stageMatrix := RootMonodromy.monodromy_fixes_cut_products
+  have hMonicRootFacts := RootMonodromy.monic_polynomial_root_facts
+  have hCellSplit := RootMonodromy.root_chart_exists_holds exists_theta_uniformization2 hMonicRootFacts
+  have hCutProductInvariance := RootMonodromy.monodromy_fixes_cut_products
   have hCellInput := RootMonodromy.color_twist_of_column_rotations
-  have hCellsAux := RootMonodromy.puiseux_of_monic_root_facts hCells
-  have nested := RootMonodromy.monodromy_of_analytic_roots hMonodromy hCells stageMatrix hCellInput
-  have infinity := RootMonodromy.large_roots_of_monic_root_facts hCells
-  have hCellsAtInfinity := RootMonodromy.fiber_root_properties_of_large_roots hCells infinity
-  have hCellsAtInfinity2 := RootMonodromy.nonempty_frame2 infinity hCellsAtInfinity
-  have hInfinityStep := RootMonodromy.frame_transport_laws_of_root_cover hCellsAtInfinity
-  have hInfinityComparison := RootMonodromy.frame_local_cycles_of_transport_laws hCellsAtInfinity hInfinityStep
-  have hInfinitySep := RootMonodromy.extend_frame_invariant_labels hCellsAtInfinity hInfinityStep
-  have hCellsBound := RootMonodromy.scale_props_of_cells hCells
+  have hCellsAux := RootMonodromy.puiseux_of_monic_root_facts hMonicRootFacts
+  have nested := RootMonodromy.monodromy_of_analytic_roots hMonodromy hMonicRootFacts hCutProductInvariance hCellInput
+  have infinity := RootMonodromy.large_roots_of_monic_root_facts hMonicRootFacts
+  have hFiberRootCover := RootMonodromy.fiber_root_properties_of_large_roots hMonicRootFacts infinity
+  have hNonemptyFrame := RootMonodromy.nonempty_frame2 infinity hFiberRootCover
+  have hInfinityStep := RootMonodromy.frame_transport_laws_of_root_cover hFiberRootCover
+  have hInfinityComparison := RootMonodromy.frame_local_cycles_of_transport_laws hFiberRootCover hInfinityStep
+  have hInfinitySep := RootMonodromy.extend_frame_invariant_labels hFiberRootCover hInfinityStep
+  have hCellsBound := RootMonodromy.scale_props_of_cells hMonicRootFacts
   have hDescent := RootMonodromy.principal_cover_lift_monodromy_laws
   have hDescentAux := RootMonodromy.tower_pullback_property
-  have hAssembly := RootMonodromy.edge_labeling_of_local_cycles monodromy_package_assembled hCellsAtInfinity hInfinityStep hInfinityComparison
-  have hAssemblyCells := RootMonodromy.column_decomposition_of_split_data monodromy_package_assembled hCells hCellsAtInfinity hInfinityStep hInfinityComparison
-  have hSeparationAux := RootMonodromy.estimates_of_covering hCellsAtInfinity
-  have separated := RootMonodromy.separated_columns_of_frame_data monodromy_package_assembled hCells hCellsAtInfinity hInfinityStep hInfinityComparison hInfinitySep hSeparationAux
+  have hAssembly := RootMonodromy.edge_labeling_of_local_cycles monodromy_package_assembled hFiberRootCover hInfinityStep hInfinityComparison
+  have hAssemblyCells := RootMonodromy.column_decomposition_of_split_data monodromy_package_assembled hMonicRootFacts hFiberRootCover hInfinityStep hInfinityComparison
+  have hSeparationAux := RootMonodromy.estimates_of_covering hFiberRootCover
+  have separated := RootMonodromy.separated_columns_of_frame_data monodromy_package_assembled hMonicRootFacts hFiberRootCover hInfinityStep hInfinityComparison hInfinitySep hSeparationAux
   have hSeparated := RootMonodromy.family_edges_of_separated_columns monodromy_package_assembled hAssemblyCells separated
   have levelData3 := OrderedLevels.lift_of_trivial_monodromy
   have hOrderedStep := OrderedLevels.punctured_plane_lift hOrderInput2 levelData3
   have hOrderedFinal := OrderedLevels.lift_endpoint_continuous
-  exact ⟨monodromy_package_assembled, hOrderInput2, hMonodromy, hCells, hCellSplit, stageMatrix, hCellInput, hCellsAux, nested, hCellsAtInfinity,
-    hCellsAtInfinity2, hInfinityStep, hCellsBound, hDescent, hDescentAux, hAssembly, hAssemblyCells, hSeparated, hOrderedStep, hOrderedFinal⟩
+  exact ⟨monodromy_package_assembled, hOrderInput2, hMonodromy, hMonicRootFacts, hCellSplit, hCutProductInvariance, hCellInput, hCellsAux, nested, hFiberRootCover,
+    hNonemptyFrame, hInfinityStep, hCellsBound, hDescent, hDescentAux, hAssembly, hAssemblyCells, hSeparated, hOrderedStep, hOrderedFinal⟩
 
-theorem pointwise_consequence_of_curve_inputs (additionLawsExistIff : BoxEstimates) : BranchCountFromCuspCharts := RootMonodromy.branch_count_of_local_parametrizations additionLawsExistIff cell_decomposition_inputs_assembled.hCellsAtInfinity
+theorem pointwise_consequence_of_curve_inputs (boxEstimates : BoxEstimates) : BranchCountFromCuspCharts := RootMonodromy.branch_count_of_local_parametrizations boxEstimates cell_decomposition_inputs_assembled.hCellsAtInfinity
 
 theorem marked_model_growth_to_tower : MarkedModelGrowthToTower := marked_monodromy_steps.top cell_decomposition_inputs_assembled WordMonodromy.word_monodromy_properties
 

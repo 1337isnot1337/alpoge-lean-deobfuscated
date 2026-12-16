@@ -136,7 +136,7 @@ theorem sections_le_sheared_fiber_steps : SectionsLeShearedFiberSteps := by
   intro A k E s j hk hs
   set g : Matrix (Fin 2) (Fin 2) A.F := !![1, -s; 0, 1] with hg
   have det : g.det ≠ 0 := by simp [hg, Matrix.det_fin_two]
-  have pt : kernelVector g = (s, 1) := by simp [hg, kernelVector]
+  have pt : firstRowKernelVector g = (s, 1) := by simp [hg, firstRowKernelVector]
   have idx : E.stepIndex ((E.totalRadius : ℝ) - j) = j + 1 := by
     rw [Data2.stepIndex, show ((E.totalRadius : ℝ) - j : ℝ) =
         ((E.totalRadius - j : ℤ) : ℝ) by push_cast; rfl, Int.ceil_intCast]

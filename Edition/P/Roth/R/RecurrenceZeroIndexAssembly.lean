@@ -1,7 +1,7 @@
 /- Reading edition
-Proves monotonicity of the torsion bound and that a term is dominated by a double range
-sum, then assembles integer root, height and splitting inputs into a recurrence zero
-bound.
+Shows that a sufficiently late zero of an exponential polynomial forces
+vanishing on its entire residue class. The proof uses torsion and height
+estimates, subsequence splitting, and bounds on zeros and discriminants.
 -/
 
 module
@@ -28,7 +28,7 @@ private theorem le_double_range_sum (f : ℕ → ℕ → ℕ) {n d N D : ℕ} (h
     (Finset.single_le_sum (f := fun n => ∑ d ∈ Finset.range (D + 1), f n d) (fun _ _ => Nat.zero_le _)
       (Finset.mem_range.2 (by omega)))
 
-theorem recurrence_zero_bound_of_inputs : ExpPolyResidueCollapseReduction := by
+theorem exp_poly_residue_collapse_of_inputs : ExpPolyResidueCollapseReduction := by
   intro A C hInt hH hSplit hA hC K _ _ N M n α P hd hn hinj hPairingNeZero hα hgen hPRelation hSelection r m hr hm hz m'
   have hL : 0 < skolemResiduePeriod N := Nat.factorial_pos _
   obtain ⟨Lt, hLtPos, hLtBound, hLtSpec⟩ := exists_bounded_torsion_exponent K
@@ -37,7 +37,7 @@ theorem recurrence_zero_bound_of_inputs : ExpPolyResidueCollapseReduction := by
     intro ζ h
     obtain ⟨q, hq⟩ := hLtDvdPeriod
     rw [hq, pow_mul, hLtSpec ζ h, one_pow]
-  obtain ⟨n', β, Q, hn', hβ, hBetaSpec, hQSpec, hQAux2, hQb, heq⟩ :=
+  obtain ⟨n', β, Q, hn', hβ, hBetaSpec, hQSpec, hBetaHouseBound, hQb, heq⟩ :=
     hSplit K N M (skolemResiduePeriod N) (polyCoeffBound N M) n α P hn hinj hPairingNeZero hα hPRelation hSelection hL hRootPeriod r hr
   rw [heq] at hz ⊢
   rcases Nat.eq_zero_or_pos n' with rfl | hpos
@@ -63,7 +63,7 @@ theorem recurrence_zero_bound_of_inputs : ExpPolyResidueCollapseReduction := by
       (by simpa [exponentialPolynomialValue] using hz) hAllEvalZero
     have hLogLeSelf : ∀ x : ℝ, 0 < x → Real.log x ≤ x := fun x hx => (Real.log_le_sub_one_of_pos hx).trans (by linarith)
     have h1 : formHeight2 β ≤ skolemResiduePeriod N * (M + 1 : ℝ) := by
-      refine (hH K n' _ β (by exact_mod_cast Nat.one_le_pow _ _ (Nat.succ_pos M)) hQAux2).trans ?_
+      refine (hH K n' _ β (by exact_mod_cast Nat.one_le_pow _ _ (Nat.succ_pos M)) hBetaHouseBound).trans ?_
       push_cast
       rw [Real.log_pow]
       exact mul_le_mul_of_nonneg_left (hLogLeSelf _ (by positivity)) (by positivity)

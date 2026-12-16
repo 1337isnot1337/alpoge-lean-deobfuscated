@@ -122,7 +122,7 @@ theorem exists_bounded_congruence_translate {F : ℕ → ℕ} (g : MonotoneWithA
   have hFMono : F (F (F R) * R ^ 2 + R) ≤ F (F (F (F R))) := g.mono ((up hBoundThree2 (by decide : 3 ≤ 9)).trans (g.le _))
   have hTower : F (F (F (F R))) ≤ hxPolar F R := outputMatrix g (i := 4) (j := 0) le_rfl
   exact ⟨γ, hγ, congruence_action_preserves_point hγ c, fun j => AlgebraicHeight.alg_bound_mono (hResult j.1) (hFMono.trans hTower)⟩
-theorem period_generation_of_closure (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) : periodGenerationFromReduction := fun F g red hSignSq D R y s sp =>
+theorem period_generation_of_closure (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) : SubfamilyStabilityFromBounds := fun F g red hSignSq D R y s sp =>
   ⟨exists_bounded_congruence_translate g red hSignSq frameworkInput s sp, fun _ a q q' => bounded_special_point_map g s sp a q q'⟩
-theorem period_generation_from_reduction : periodGenerationFromReduction := period_generation_of_closure (special_points_countable_dense cayley_param_bijection lie_domain_chart_structure)
+theorem period_generation_from_reduction : SubfamilyStabilityFromBounds := period_generation_of_closure (special_points_countable_dense cayley_param_bijection lie_domain_chart_structure)
 end PureShimuraBounds2.Ackermann2

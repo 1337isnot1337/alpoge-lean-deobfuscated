@@ -120,7 +120,7 @@ theorem small_traceZero_subspace (h R x : ℕ) (τ : CoordinateFamily h) (U : Su
     rw [IsInfinitesimallySymplectic] at hSymplectic
     rw [Siegel2.extendModuli]
     linear_combination (norm := noncomm_ring) -(hSymplectic * hcLe2 τ) - J (Fin h) ℝ * hu1Spec
-  choose q t cartanForm_map_one complement_mul_add theta_structure_properties fourCoordinateTensor using r
+  choose q t cartanForm_map_one complement_mul_add theta_structure_properties htSum using r
   obtain ⟨G, g1, g2⟩ := PureShimura2.FiniteCoords.PeriodDomainPowers.rel q cartanForm_map_one complement_mul_add (fun p => t p.1 p.2) fun p => theta_structure_properties p.1 p.2
   rw [Fintype.card_fin] at g1
   have hm' := hm.trans (le_E 2 R)
@@ -129,7 +129,7 @@ theorem small_traceZero_subspace (h R x : ℕ) (τ : CoordinateFamily h) (U : Su
       (.mul (.mul (.pairSub hm') (.pairSub hm')) (.pairSub hm'))) (.pow (.pairSub hm') .discriminant_estimates_le_bound)) .discriminant_estimates_le_bound) (.pairSub lc)) .discriminant_estimates_le_bound))))))
   rw [← g2]
   have : ∑ j, s j • ∑ k, t j k = Complex.I / 2 * (l (hMax2 ε (s ᵥ* ThetaMatrixArithmetic.queryKey A)) : ℝ) := by
-    simp only [vecMul_cast_eq_sum2, map_sum, map_smul, fourCoordinateTensor, Rat.smul_def]
+    simp only [vecMul_cast_eq_sum2, map_sum, map_smul, htSum, Rat.smul_def]
     push_cast
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun j _ => by ring

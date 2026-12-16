@@ -49,7 +49,7 @@ theorem generic_derivative_bound_of_inputs (va : DiscreteValueAndLogHeightBounds
   rw [v1, mul_div_cancel_left₀ _ v0, map_pow, hε] at this
   exact algebraic_over_coords_mono2 (value_bound_of_pow (s := scaleOfGrowthBound g m0.1) (k := 11) r1 T.kpos (algebraic_over_coords_mono2 this ((scaleOfGrowthBound g m0.1).succ_of_scale_by_q 10).ge)) ((scaleOfGrowthBound g m0.1).up (j := 99))
 
-theorem bounded_generic_value_locus_of_inputs (en : M.BoundedIntegralProps F) (compatibleVectors : M.BoundedDenominator F) : boundedGenericValueLocus (hxPolar F) := by
+theorem bounded_generic_value_locus_of_inputs (en : M.BoundedIntegralProps F) (compatibleVectors : M.IntegralEvaluationRangeCoefficientBound F) : boundedGenericValueLocus (hxPolar F) := by
   intro T m R m0 ξ ε gp ι _ f c h
   classical
   obtain ⟨e, he, hε⟩ := exists_fraction_field_evaluation gp

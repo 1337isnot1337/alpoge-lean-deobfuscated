@@ -65,7 +65,7 @@ theorem regular_forms_from_bombieri_lang : RegularFormsFromBombieriLang := by
   set H₀ : ℝ := G (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|) * finrank ℚ F
   have hfin := Northcott.finite_le (h := (logHeight₁ : F → ℝ)) H₀
   refine (Set.Finite.pi (t := fun _ : Fin 3 => {z : F | logHeight₁ z ≤ H₀}) fun _ => hfin).subset ?_
-  rintro p ⟨hPMem, hPBound⟩
+  rintro p ⟨hPMem, hProdNeZero⟩
   rw [Set.mem_univ_pi]
   intro j
   let x : Fin (V.M + 1) → F := Fin.cons 1 p
@@ -80,9 +80,9 @@ theorem regular_forms_from_bombieri_lang : RegularFormsFromBombieriLang := by
   · exfalso
     have hxy : (fun l => x (T l) / x 0) = ![p 0, p 1] := funext fun l => by fin_cases l <;> exact div_one _
     rw [hxy] at hEq113
-    rw [map_prod] at hPBound
+    rw [map_prod] at hProdNeZero
     have hmem : H ∈ nonzeroPolys := Finset.mem_filter.2 ⟨hS.mem_toFinset.2 hMem217, hFilter7⟩
-    exact Finset.prod_ne_zero_iff.1 hPBound H hmem (by rw [aeval_integer_to_binary_polynomial]; exact hEq113)
+    exact Finset.prod_ne_zero_iff.1 hProdNeZero H hmem (by rw [aeval_integer_to_binary_polynomial]; exact hEq113)
   · have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
     rw [div_le_iff₀ hd] at hineq
     exact (ArithmeticCore.V.Northcott3.logHeight_coord_le_cons_one       p j).trans hineq

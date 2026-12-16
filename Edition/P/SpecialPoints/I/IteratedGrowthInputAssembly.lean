@@ -11,12 +11,12 @@ import P.SpecialPoints.M.MainBoundAssembly
 set_option autoImplicit false
 namespace PureShimuraBounds2.CoreInputAssembly
 open PureShimura2 PureShimuraBounds2.WeightedTensor
-variable (o : QuasiperiodicLift)
+variable (o : CoreSiegelAndProjectionInputs)
 include o
 theorem w0 (F : ℕ → ℕ) (g : MonotoneWithAckermannLowerBound F) : X.RankStatement (hxPolar^[784] F) ∧ X.NumericalBounds (hxPolar^[784] F) ∧ X.uniformAuxiliaryChartBounds (hxPolar^[784] F) :=
   ⟨localCharts_of_scaled_bounds g (@local_chart_existence (degree_scaleCols_le g) o), numerical_bounds_of_domain_bounds g (@distance_comparison_bounds (degree_scaleCols_le g) o), coordinateTail g (@rank_bound2 (degree_scaleCols_le g) o)⟩
-theorem coefficient_descent_at_iterated_scale (F : ℕ → ℕ) (g : MonotoneWithAckermannLowerBound F) : Ackermann2.uniformSimpleDatumBound (hxPolar^[784] F) := ProjectiveImageBounds.simple_datum_bound_of_invariant g (@modular_form_generators (degree_scaleCols_le g) o)
-theorem vertexSetoid (F : ℕ → ℕ) (g : MonotoneWithAckermannLowerBound F) : Ackermann2.uniformDimensionParameterBound (hxPolar^[784] F) := ProjectiveImageBounds.dimension_bound_of_small_point g (@vanishing_combined (degree_scaleCols_le g) o)
+theorem coefficient_descent_at_iterated_scale (F : ℕ → ℕ) (g : MonotoneWithAckermannLowerBound F) : Ackermann2.IrreducibleDatumRowScheduleBound (hxPolar^[784] F) := ProjectiveImageBounds.simple_datum_bound_of_invariant g (@modular_form_generators (degree_scaleCols_le g) o)
+theorem vertexSetoid (F : ℕ → ℕ) (g : MonotoneWithAckermannLowerBound F) : Ackermann2.VanishingCriterionRowScheduleBound (hxPolar^[784] F) := ProjectiveImageBounds.dimension_bound_of_small_point g (@vanishing_combined (degree_scaleCols_le g) o)
 theorem torsion_bound_of_integrality_input (F : ℕ → ℕ) (g : MonotoneWithAckermannLowerBound F) (e : LatticeExpressionJoinBound.PeriodRepresentationBounds F) : hBetaLe5.BoundedPeriodDichotomy (hxPolar^[784] F) :=
   ProjectiveImageBounds.period_dichotomy_of_inputs g (@orbit_finiteness (degree_scaleCols_le g) o) (@vanishing_estimate (degree_scaleCols_le g) o) (@further_property_final (degree_scaleCols_le g) o) e
 theorem scheme_bound_of_auxiliary_inputs (down2 : hLtMulDivSucc.PrimeZeroLocusOpenDense) (hxBound3 : hLtMulDivSucc.derivationExtends) (swapLabel : hLtMulDivSucc.ChartBallJacobianDetBound) (map_log_jacobian_det : hLtMulDivSucc.existsUnitJacobianMinor) (tb : W.zeroTubeVolumeBound) (intCast_mulVec_eq : hLtMulDivSucc.PeriodRepresentationOfChartBounds) (haStep : hLtMulDivSucc.DenseTransverseLinearMaps) (S : Scheme2) (xs2 : hPowDiv2.thetaFrameFromSpanningSections S)

@@ -72,7 +72,7 @@ theorem exists_reparam_standard_line_from_zero (s : OnePoint (ZMod p)) : ∃ (g 
   obtain ⟨g, γ, π, hs, -, -, hπ, -, hg⟩ := finitaryGL.exists_lift_projective_triple h₁ h₂ h₃ h₁' h₂' h₃'
   refine ⟨g, γ, (hπ _).symm.trans hs, fun Y c => ?_⟩
   obtain ⟨⟨r, hr, eq⟩, -⟩ := hg c
-  rw [Y.F_equivariant g _ (projectiveVector_ne_zero c), eq, Y.F_smul_weight r _ hr, hπ]
+  rw [Y.F_equivariant g _ (projectiveVector_ne_zero c), eq, Y.F_smul_invariant r _ hr, hπ]
 
 variable (X : EquivariantFiltrationPair a)
 theorem shift_action_f_zero (g : finitaryGL p) : a.toFiltration3 (reindexHom p succEmbedding g) (X.f 0) = X.f 0 := by
@@ -88,7 +88,7 @@ theorem incident_line_smul_reparam {r : ZMod p} (hr : r ≠ 0) {γ : GL (Fin 2) 
     (h₂ : ∀ s : ZMod p, γ • (s : OnePoint (ZMod p)) = (r * s : ZMod p)) (v : CoordSpace p) (s) :
     X.F (incidentLine (r • v) s) = X.F (incidentLine v (γ • s)) := by
   cases s with
-  | infty => simp only [h₁, incidentLine, _root_.map_smul, X.F_smul_weight r _ hr]
+  | infty => simp only [h₁, incidentLine, _root_.map_smul, X.F_smul_invariant r _ hr]
   | coe s => simp only [h₂, incidentLine, _root_.map_smul, _root_.smul_smul, mul_comm]
 theorem swap_dual_line_neg_reparam {γ : GL (Fin 2) (ZMod p)} (h₁ : γ • (OnePoint.infty : OnePoint (ZMod p)) = OnePoint.infty)
     (h₂ : ∀ s : ZMod p, γ • (s : OnePoint (ZMod p)) = (-1 * s : ZMod p)) (s) :
@@ -109,7 +109,7 @@ theorem swap_dual_line_neg_reparam {γ : GL (Fin 2) (ZMod p)} (h₁ : γ • (On
         ← sub_eq_add_neg]
       rfl
     have neg : (-1 : ZMod p) ≠ 0 := neg_ne_zero.2 one_ne_zero
-    rw [h₂, vec, ← X.F_smul_weight (-1) (projectiveVector _) neg, ← X.H_smul_weight (-1) (projectiveForm2 _) neg]
+    rw [h₂, vec, ← X.F_smul_invariant (-1) (projectiveVector _) neg, ← X.H_smul_invariant (-1) (projectiveForm2 _) neg]
     simp [projectiveVector, projectiveForm2, he, hs, vectorToForm_add, vectorToForm_smul, LinearMap.add_comp, LinearMap.smul_comp, add_comm,
       sub_eq_add_neg]
 

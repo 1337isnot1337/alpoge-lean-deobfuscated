@@ -15,7 +15,7 @@ open PureShimura2.LieFrameReduction (IsRootOfBoundedPoly weights5 IsIntegralMatr
 open PureShimura2.W (reindexRat realSquareMatrix boundedIntegralGeneratorData)
 open PureShimura2.hPowDiv2 (hMem8)
 open PureShimuraBounds2 (ScaleAtLeast65536 ReducedFourVertexData flagWeightsSatisfy)
-open PureShimuraBounds2.LatticeExpressionJoinBound (IsIrreducibleClosed BoundedRepresentation GaloisAnnihilatorHeightBound frameCoordinateAndSubspaceBounds BoundedSubdatumBasis BoundedSubdatumReduction DominatesIterates height_bound_map height_bound_sum_mul height_bound_sub vector_height_bound_mul_vec b2 large_growth_iterate up bounded_datum_mono bounded_datum_iff_lattice_and_point)
+open PureShimuraBounds2.LatticeExpressionJoinBound (IsIrreducibleClosed BoundedRepresentation BoundedLinearSystemSolutions frameCoordinateAndSubspaceBounds BoundedSubdatumBasis BoundedSubdatumReduction DominatesIterates height_bound_map height_bound_sum_mul height_bound_sub vector_height_bound_mul_vec b2 large_growth_iterate up bounded_datum_mono bounded_datum_iff_lattice_and_point)
 
 section
 variable {n r : ℕ} {L : LieLattice2 n} {E : IntermediateField ℚ ℂ} {A : Matrix (Fin r) (Fin r) ℤ}
@@ -40,7 +40,7 @@ end
 variable {D : Datum2} {J : Vec2 D.n ℝ} {E : IntermediateField ℚ ℂ} {ι : Type} [Fintype ι] [DecidableEq ι] {h : ι → ℂ} {ν : IsIntegralAutomorph → ι → ℤ}
   {𝔪 subspace3 : Submodule ℂ (weights5 ι)} {ρ : Vec2 D.n ℂ →ₗ[ℂ] weights5 ι} {Φ G : ℕ → ℕ} {N : ℕ}
 section
-variable (R : IsRootOfBoundedPoly D J E h ν 𝔪 ρ) (ln : GaloisAnnihilatorHeightBound Φ) (b₀ : ScaleAtLeast65536 N) (c₀ : D.n ≤ N) (s₀ : ∀ k, PureShimuraBounds2.LatticeExpressionJoinBound.Condition N (ρ (Pi.single k 1)))
+variable (R : IsRootOfBoundedPoly D J E h ν 𝔪 ρ) (ln : BoundedLinearSystemSolutions Φ) (b₀ : ScaleAtLeast65536 N) (c₀ : D.n ≤ N) (s₀ : ∀ k, PureShimuraBounds2.LatticeExpressionJoinBound.Condition N (ρ (Pi.single k 1)))
 include R ln b₀ c₀ s₀
 theorem irreducible_closed_of_block {x : Vec2 D.n ℂ} (a : x ∈ HasCompatibleGaloisLift E ρ) (v : PureShimuraBounds2.LatticeExpressionJoinBound.Condition N (ρ x)) : IsIrreducibleClosed (Φ N) x := by
   let M : Matrix ({σ : IsIntegralAutomorph // σ = .refl ℂ ∨ ¬ Place2 E σ (.refl ℂ)} × ι × ι) (Fin D.n) ℂ :=
@@ -150,7 +150,7 @@ theorem IsRelated.sigma_equivariant (e : IsRelated J V H α) {β : Matrix (Fin H
   · rw [← o x, ← o y, ← v, mm, mm, inj ((mm _ _ _).symm.trans (k.trans (mm _ _ _)))]
 end
 
-theorem hbStep (a2 : Siegel2.F.GaloisTransitivity) (hG : DominatesIterates Φ G) (ln : GaloisAnnihilatorHeightBound Φ) (pj : frameCoordinateAndSubspaceBounds Φ) (unitaryLieAlgebra : BoundedSubdatumBasis Φ) : BoundedSubdatumReduction G := by
+theorem hbStep (a2 : Siegel2.F.GaloisTransitivity) (hG : DominatesIterates Φ G) (ln : BoundedLinearSystemSolutions Φ) (pj : frameCoordinateAndSubspaceBounds Φ) (unitaryLieAlgebra : BoundedSubdatumBasis Φ) : BoundedSubdatumReduction G := by
   intro D J E ι _ _ h ν 𝔪 ρ R N subspace3 U t ⟨s1, s2, hIterates, hMidStep, hDoubleAck⟩ l hLevel24 a i j hIdx
   have g := hG.1
   have b₀ := s1.1

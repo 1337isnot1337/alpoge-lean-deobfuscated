@@ -171,10 +171,10 @@ theorem off_exceptional_props {F : Type} [Field F] [Algebra k F] {P : V.Rational
 theorem exists_calibration {G : ℕ → ℕ} (coordBound : AtlasCoordinateBound G) (ε : ℝ) {lK2 localD localA : V.LocalHeight2}
     (hK : K.IsWeilFunction2 lK2) (hD : D.IsWeilFunction2 localD) (hA : A.IsWeilFunction2 localA) :
     ∃ N, Δ.IsVojtaModulus (G g) ε lK2 localD localA N := by
-  obtain ⟨domainK, hDomainK⟩ := bounded_fundamental_domain_modulus2 k V _ _ Δ.atlas K Δ.κ lK2 (factorialPNat (G g)) hK fun i => (Δ.equations i).1.1
-  obtain ⟨domainD, hDomainD⟩ := bounded_fundamental_domain_modulus2 k V _ _ Δ.atlas D Δ.h localD (factorialPNat (G g)) hD fun i => (Δ.equations i).2.1.1
-  obtain ⟨domainA, hDomainA⟩ := bounded_fundamental_domain_modulus2 k V _ _ Δ.atlas A Δ.a localA (factorialPNat (G g)) hA fun i => (Δ.equations i).2.2.1
-  obtain ⟨M, hM⟩ := AtlasMainInequalityReduction.local_equation_sum_lower_bound rational_places_facts_hold (adjoin_bounded_values_proof rational_places_facts_hold) Δ.atlas A
+  obtain ⟨domainK, hDomainK⟩ := exists_weil_modulus k V _ _ Δ.atlas K Δ.κ lK2 (factorialPNat (G g)) hK fun i => (Δ.equations i).1.1
+  obtain ⟨domainD, hDomainD⟩ := exists_weil_modulus k V _ _ Δ.atlas D Δ.h localD (factorialPNat (G g)) hD fun i => (Δ.equations i).2.1.1
+  obtain ⟨domainA, hDomainA⟩ := exists_weil_modulus k V _ _ Δ.atlas A Δ.a localA (factorialPNat (G g)) hA fun i => (Δ.equations i).2.2.1
+  obtain ⟨M, hM⟩ := AtlasMainInequalityReduction.local_equation_sum_lower_bound product_formula_properties_hold (adjoin_bounded_values_proof product_formula_properties_hold) Δ.atlas A
     Δ.a (fun i => (Δ.equations i).2.2.1) Δ.m (Δ.σ 0) (Δ.sections.1.2.2.1 0) (factorialPNat (G g))
   refine ⟨domainK * (domainD * (domainA * (domainA * (M * M)))), hDomainK _, mul_left_comm domainD domainK _ ▸ hDomainD _, ?_, fun _ F _ _ _ P off => ?_⟩
   · rw [mul_left_comm domainD, mul_left_comm domainK]
@@ -183,7 +183,7 @@ theorem exists_calibration {G : ℕ → ℕ} (coordBound : AtlasCoordinateBound 
   have small := (coordBound g k V _ _ Δ.atlas Δ.size F P all).resolve_left (generic2 _ le_rfl)
   choose c hc using AtlasMainInequalityReduction.exists_isMaximizingPair2 Δ.atlas P ⟨0, all 0⟩
   obtain ⟨finite, low⟩ := hM F P c (fun w => all _) hNotSuppA unit fun w => small w _ (hc w)
-  have hAbsBound := (abs_le.1 (AtlasMainInequalityReduction.finite_support_and_finsum_error rational_places_facts_hold domainA (localA F P) _ finite fun w => by
+  have hAbsBound := (abs_le.1 (AtlasMainInequalityReduction.finite_support_and_finsum_error product_formula_properties_hold domainA (localA F P) _ finite fun w => by
     rw [sub_neg_eq_add]
     simpa only [mul_one] using hDomainA 1 F P w (c w) (all _) hNotSuppA (small w _ (hc w))).2).1
   have nonneg (N : ℕ+) : 0 ≤ Real.log (N : ℕ) := Real.log_natCast_nonneg _
@@ -242,7 +242,7 @@ end VojtaTowerData
 
 theorem placeErrorTerm_nonneg (S : Finset (IndexSet k)) {ε : ℝ} (pos : 0 < ε) (N : ℕ+) : 0 ≤ vojtaWeilErrorTerm S ε N :=
   add_nonneg (mul_nonneg (by positivity) (Real.log_natCast_nonneg _)) (mul_nonneg two_pos.le
-    (add_nonneg (Real.log_nonneg one_le_two) (Finset.sum_nonneg fun v _ => ((rational_places_facts_hold k).2.1 v 1 1).2.2.1)))
+    (add_nonneg (Real.log_nonneg one_le_two) (Finset.sum_nonneg fun v _ => ((product_formula_properties_hold k).2.1 v 1 1).2.2.1)))
 end
 
 theorem log_power_bound_aux {d x c : ℝ} (B : ℕ) (one : 1 ≤ d) (hx : 0 ≤ x) (hc : 0 ≤ c) :

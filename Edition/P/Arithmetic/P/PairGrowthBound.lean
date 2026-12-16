@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticCore.ProofSteps
 open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.Main7 ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds
 
-theorem pair_growth_bound : SpecialisationStep := by
+theorem specialisation_step : SpecialisationStep := by
   classical
   intro G G' hL hEstimates hC hPAux g P T hBControl F _ y hy
   have hG := hL.1

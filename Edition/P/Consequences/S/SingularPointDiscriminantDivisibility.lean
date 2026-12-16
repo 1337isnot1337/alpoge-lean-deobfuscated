@@ -50,12 +50,12 @@ private lemma singular_point_divisibility (hLocalInput14 : PadicProductDivisibil
   rw [← hyc, h₁, h₃]
   ring
 
-theorem singular_point_disc_bound : ZeroStarCoverOfDivisibility := by
+theorem zero_star_cover_of_divisibility : ZeroStarCoverOfDivisibility := by
   intro hLocalInput14 p _ W hT
   have hT' : HasCoefficientOrders2 W 1 1 2 2 3 ∧ ¬ (p : ℤ_[p]) ^ 7 ∣ cubicDisc2 W := hT
   obtain ⟨hO, hD⟩ := hT'
-  have hIntegral := hO
-  obtain ⟨⟨a₁, h₁⟩, ⟨a₂, h₂⟩, ⟨a₃, h₃⟩, ⟨a₄, h₄⟩, ⟨a₆, h₆⟩⟩ := hIntegral
+  have hCoeffOrders := hO
+  obtain ⟨⟨a₁, h₁⟩, ⟨a₂, h₂⟩, ⟨a₃, h₃⟩, ⟨a₄, h₄⟩, ⟨a₆, h₆⟩⟩ := hCoeffOrders
   rw [pow_one] at h₁ h₂
   have hp0 : (p : ℤ_[p]) ≠ 0 := PadicInt.prime_p.ne_zero
   set P : (ZMod p)[X] := X ^ 3 + C (PadicInt.toZMod a₂) * X ^ 2 + C (PadicInt.toZMod a₄) * X +

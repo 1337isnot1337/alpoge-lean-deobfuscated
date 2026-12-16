@@ -21,7 +21,7 @@ open PureShimura2.LinearGroup.isChartPlace (hJT concatLinear pair2 action_pair_c
 open PureShimura2.LinearGroup.HeightBoundedSubspaces (mono indicator2)
 open MixedShimura2 (reindexedBlockDiagonal modular_uniform_below_budget FixesLowVectors)
 open PureShimuraBounds2.K (Sc le_affineLineGrading_of_le)
-open PureShimuraBounds2.Setup6 (thetaLevelConst)
+open PureShimuraBounds2.Setup6 (ProjectionAndSpanExponent)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 def upperThreshold (D : Datum2) (C : ℕ) : Prop := ∀ y ∈ D.X, ∃ γ ∈ D.level2 3, ∀ U N, D.TorsionMatrixCompatibility U (act2 γ y) → D.PrimePowerOrbitLocalSpec U N → LinearGroup.SpannedByBounded U (C * N ^ 2)
 theorem upper_threshold_of_core_bounds {D : Datum2} {b c : ℕ} (h : PureShimuraBounds2.fundamentalDomainReach D b) (k : PureShimuraBounds2.projectionEntryBound D b c) : upperThreshold D c := fun y m => (h y m).imp fun _ u =>
@@ -32,8 +32,8 @@ theorem upper_threshold_of_core_bounds {D : Datum2} {b c : ℕ} (h : PureShimura
     exact_mod_cast k U _ N v u.2 o p j i⟩
 def levelCount {E E₂ : Datum2} (e : Fin E.n ⊕ Fin E.n ≃ Fin E₂.n) (c : ℕ) : Prop := ∀ (N : ℕ) y y', levelPowerOperator E N y y' → ∃ G, E₂.IsAdmissibleExtension G (hJT e y' y) ∧
   (∃ N' ≤ (N + 2) ^ c, E₂.PrimePowerOrbitLocalSpec G N') ∧ ∀ w, E₂.IsAdmissibleExtension G (hJT e y' w) → w ∈ E.scheme_bound_of_auxiliary_inputs (E.partner y) y
-theorem exists_controlled_paired_exponent (𝔰 : Sc) {E E₂ : Datum2} {e : Fin E.n ⊕ Fin E.n ≃ Fin E₂.n} (q : LinearGroup.IsProductDatum e) (x : LieAndAnalyticInputs) {c a b : ℕ} (R : upperThreshold E c) (ha : thetaLevelConst E a)
-    (hb : thetaLevelConst E₂ b) (one_le_I_two : PureShimuraBounds2.K.levelPowerOperator 𝔰 c 5) (alpha_add_three_le_two_pow_I_two : PureShimuraBounds2.K.levelPowerOperator 𝔰 a 5) (one_le_second_constant : PureShimuraBounds2.K.levelPowerOperator 𝔰 b 5) : ∃ k, PureShimuraBounds2.K.levelPowerOperator 𝔰 k 12 ∧ levelCount e k := by
+theorem exists_controlled_paired_exponent (𝔰 : Sc) {E E₂ : Datum2} {e : Fin E.n ⊕ Fin E.n ≃ Fin E₂.n} (q : LinearGroup.IsProductDatum e) (x : LieAndAnalyticInputs) {c a b : ℕ} (R : upperThreshold E c) (ha : ProjectionAndSpanExponent E a)
+    (hb : ProjectionAndSpanExponent E₂ b) (one_le_I_two : PureShimuraBounds2.K.levelPowerOperator 𝔰 c 5) (alpha_add_three_le_two_pow_I_two : PureShimuraBounds2.K.levelPowerOperator 𝔰 a 5) (one_le_second_constant : PureShimuraBounds2.K.levelPowerOperator 𝔰 b 5) : ∃ k, PureShimuraBounds2.K.levelPowerOperator 𝔰 k 12 ∧ levelCount e k := by
   obtain ⟨k, scaled_second_constant_le_aux, hk⟩ : ∃ k, PureShimuraBounds2.K.levelPowerOperator 𝔰 k 12 ∧ ∀ N : ℕ, ((c * N ^ 2 + 2) ^ a + c * N ^ 2 + 2) ^ b ≤ (N + 2) ^ k :=
     ⟨((c * 2 ^ 2 + 2) ^ a + c * 2 ^ 2 + 2) ^ b, ⟨le_affineLineGrading_of_le 𝔰 _ _⟩, fun N => by
       have := (PureShimuraBounds2.hTLarge2.eval_lt_add_two_pow_eval_two (((C c * .X ^ 2 + 2) ^ a + C c * .X ^ 2 + 2) ^ b) N).le

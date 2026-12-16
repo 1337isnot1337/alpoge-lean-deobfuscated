@@ -76,8 +76,8 @@ theorem explicit_bounds_of_uniform_vanishing {B : ℕ → ℕ} (hB : uniformInte
   explicit_simple_bounds_of_reductions hB factor_aux_existence_simple_or_sqrt prime_selection_to_truncated_count balanced_to_general_truncated_count truncated_count_bound_reduction truncated_bound_consequence truncated_bound_to_ridout
     (abc_exponent_from_truncated_bound cubic_xy_sum_squarefree)
 
-theorem computable_bounds_of_uniform_vanishing {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (modelInst : Computable B) : TruncatedRadicalComputableSimple ∧ SAdicRootApproxComputable :=
-  computable_simple_bounds_of_reductions hB modelInst explicit_bounds_computable factor_aux_existence_simple_or_sqrt prime_selection_to_truncated_count balanced_to_general_truncated_count truncated_count_bound_reduction truncated_bound_consequence truncated_bound_to_ridout
+theorem computable_bounds_of_uniform_vanishing {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (hBComp : Computable B) : TruncatedRadicalComputableSimple ∧ SAdicRootApproxComputable :=
+  computable_simple_bounds_of_reductions hB hBComp explicit_bounds_computable factor_aux_existence_simple_or_sqrt prime_selection_to_truncated_count balanced_to_general_truncated_count truncated_count_bound_reduction truncated_bound_consequence truncated_bound_to_ridout
     (abc_exponent_from_truncated_bound cubic_xy_sum_squarefree)
 
 theorem explicit_bounds_imported_constant :

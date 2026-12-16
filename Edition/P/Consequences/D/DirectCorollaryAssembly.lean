@@ -69,7 +69,7 @@ theorem joint_corollary_of_reused_input : UniformAbcImpliesSecondaryThird :=
   conductor_height_corollary naive_height_bound_of_hypotheses height_conductor_bound_assembly
 
 theorem corollary_of_three_final_inputs : NaturalInequalityOfFifthPrimary :=
-  density_route_corollary curveArea_le_explicit_bound abc_of_faltings_and_area_bounds
+  natural_inequality_via_minimal_curve curveArea_le_explicit_bound abc_of_faltings_and_area_bounds
     radical_bound_of_log_estimates
 
 end ArithmeticResults

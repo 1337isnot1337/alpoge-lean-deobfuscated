@@ -52,7 +52,7 @@ theorem tendsto_proj_iInter {ι : Type*} [SemilatticeSup ι] [Nonempty ι] {K : 
     (hK : Antitone K) (ne : (⋂ n, K n).Nonempty) (x : X) :
     Tendsto (fun n => proj (K n) x) atTop (𝓝 (proj (⋂ n, K n) x)) :=
   MetricProjection.tendsto_proj_iInter h hK ne x
-theorem closedConvex_and_tendsto_proj_iUnion {ι : Type*} [SemilatticeSup ι] [Nonempty ι] {K : ι → Set X} (h : ∀ n, NonemptyClosedConvexSet (K n))
+theorem closedConvex_and_tendsto_proj_closure_iUnion {ι : Type*} [SemilatticeSup ι] [Nonempty ι] {K : ι → Set X} (h : ∀ n, NonemptyClosedConvexSet (K n))
     (hK : Monotone K) (x : X) : NonemptyClosedConvexSet (closure (⋃ n, K n)) ∧
       Tendsto (fun n => proj (K n) x) atTop (𝓝 (proj (closure (⋃ n, K n)) x)) :=
   ⟨MetricProjection.closedConvex_closure_iUnion h hK, MetricProjection.tendsto_proj_closure_iUnion h hK x⟩

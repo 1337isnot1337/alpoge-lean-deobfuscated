@@ -16,7 +16,7 @@ open GrowthBounds (E Le ScaleAtLeast65536 le_E_succ_of_Le le_E_one_of_Le le_E_of
 open PureShimuraBounds2.B
 variable {g M R : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))}
 
-theorem filteredWindow (lv : F.CanonicalHeights2) (go : ZilberPink3.UniformThetaBoundsAndRelations) (intCast_mulVec_eq : ApproximableFromWiring) (sp : BoundedDiagonalTorsion) (hThetaChar2 : ThetaCharacterExists) (mu : GradingLevelBounds) : AnalyticCurveStatement := by
+theorem filteredWindow (lv : F.CanonicalHeights2) (go : ZilberPink3.UniformThetaBoundsAndRelations) (intCast_mulVec_eq : ApproximableFamilyFromKillingTrace) (sp : BoundedDiagonalTorsion) (hThetaChar2 : ThetaCharacterExists) (mu : GradingLevelBounds) : AnalyticCurveStatement := by
   intro n D μ₀ h₀ g r B 𝔲 e g' m c τ q M R hFormula cs hIgnoreExtra q0 ratToReal bal hMPos
   have G := (go g' M (hMPos.mono (by norm_num) le_add_self)).good
   have l := G.grading_rep

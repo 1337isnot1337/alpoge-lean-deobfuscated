@@ -51,7 +51,7 @@ theorem iterated_bound_of_transitions (inducedMap : PureShimuraBounds2.MonotoneW
   PureShimuraBounds2.M.large_primes_mono ((exists_bounded_algebraic_lift T m baseLevel3 z.hasBoundedModelData.1).2.2 (spans_theta_sections_of_level project2.1 z.to_combined_input.1 z.to_combined_input.2.1 z.is)) (inducedMap.hMax2 1)
 
 theorem final_bound_of_components (inducedMap : PureShimuraBounds2.MonotoneWithAckermannLowerBound Fs) (hOrderAux : RetractionForLocalCharts) (hMainInput2 : ProjectedTransportBound) (ta : torus_fixed_point_tangent_eigenvalues) (sp : PureShimuraBounds2.M.ReductionDenominatorBound Fs) (it : PureShimuraBounds2.M.VanishingSetReductionBound Fs) (de : PureShimuraBounds2.M.CentralizerOrbitVanishing Fs depth4)
-    (hEqOn : PureShimuraBounds2.M.DomainModelTransitionAndLift Fs depth4) (exists_bounded_algebraic_lift : PureShimuraBounds2.M.ModelTransitionBounds Fs) (nb : PureShimuraBounds2.M.RepSubgroupConjAndIndex Fs) : PureShimuraBounds2.M.DiagonalAbsoluteValueEstimates (PureShimuraBounds2.hxPolar Fs) depth4 := by
+    (hEqOn : PureShimuraBounds2.M.DomainModelTransitionAndLift Fs depth4) (exists_bounded_algebraic_lift : PureShimuraBounds2.M.ModelTransitionBounds Fs) (nb : PureShimuraBounds2.M.RepSubgroupConjAndIndex Fs) : PureShimuraBounds2.M.BasepointFrobeniusLiftOnRatios (PureShimuraBounds2.hxPolar Fs) depth4 := by
   classical
   intro D 𝔱 ρ C M T o m baseLevel3 project2 z
   have ch := inducedMap.selectCoordinateBlock z.sd.1

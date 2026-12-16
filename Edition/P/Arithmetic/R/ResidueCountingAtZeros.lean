@@ -80,7 +80,7 @@ theorem exists_many_distinct_residues (h : HypImportedCharts) (W : ValuationSubr
   have hbAux2 := hb.2.2.1
   have hbSq := hb.2.2.2.1
   have hfr := (h.frame K L W hW g hg).1
-  have hon := (h.surjective_to_field K L W hW g m Q ν).1
+  have hon := (h.residueGluingAndLifting K L W hW g m Q ν).1
   clear hc hb
   have hFn : ∀ V : ResidualTranscendentalValuation L W, hasGraphSizeBound (ResidueField W) V.residueField4 := fun V => (hbAux2 V).1
   have hResidueTranscendental : ∀ V ∈ residualTranscendenceLocus W g, Transcendental (ResidueField W) (V.reduce2 g) := fun V hV => ((hbAux2 V).2.2.1 g).1 hV

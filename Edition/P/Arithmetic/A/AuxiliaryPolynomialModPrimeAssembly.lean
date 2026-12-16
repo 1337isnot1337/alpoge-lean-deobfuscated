@@ -16,7 +16,7 @@ import P.Arithmetic.W.WittAuxiliaryComponentAssembly
 
 namespace ArithmeticCore.EffectiveDiophantineBounds
 
-theorem curve_bound : AuxPolynomialModPStatement :=
+theorem aux_polynomial_mod_p : AuxPolynomialModPStatement :=
   witt_auxiliary_from_component_bounds exists_pointwise_nonvanishing_pair bounded_representatives_with_witness
       maps_integer_steps auxiliary_data_from_witt_correction witt_derivative_and_evaluation_bounds
       homogenized_auxiliary_nonvanishing weighted_homogeneous_power_decomposition

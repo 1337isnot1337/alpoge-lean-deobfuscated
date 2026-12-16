@@ -82,7 +82,7 @@ theorem scaled_degree_sub_add_cancel {N₀ D : ℕ} (hN : N₀ ≤ p ^ m * D) :
 
 theorem root_expansion_of_weighted_homogeneous (hr : 1 ≤ r) (f : RelationIndex3 r) (hk : 4 * (r ^ 2 + 2) * depthScaledWeightBound s l m + 1 ≤ k)
     (P : CoordPolynomial (PrimeFieldClosure p) (constantDepth 2 (m + 1))) (N₀ : ℕ)
-    (hP : P ∈ rootConstraintSpace p (PrimeFieldClosure p) m (fun j => (exists_root_of_pow_eq j : ResidueClosureWittVectors p)) (r ^ 2) l (baseMultiplicity m) s)
+    (hP : P ∈ rootConstraintSpace p (PrimeFieldClosure p) m (fun j => (periodSlopes j : ResidueClosureWittVectors p)) (r ^ 2) l (baseMultiplicity m) s)
     (hhom : P.IsWeightedHomogeneous (frobeniusWeight2 p (constantDepth 2 (m + 1))) N₀) :
     InWeightedSpanModuloRelations p (m + 1) k RelationIndex3.constraintPolynomial (lossWeight r) (X (.inr (f, 2)) ^ depthScaledWeightBound s l m)
       (fun _ : Unit => X (.inr (f, 0)) ^ f.auxiliary_structure_of_components s l m) (fun _ => f.auxiliary_structure_of_components s l m * f.lossWeight 0) Finset.univ
@@ -103,7 +103,7 @@ theorem root_expansion_of_weighted_homogeneous (hr : 1 ≤ r) (f : RelationIndex
       push_cast
       ring
     rwa [he] at h
-  have hframe : P ∈ movingDerivativeSupportSpace p (PrimeFieldClosure p) m (exists_root_of_pow_eq f.1 : ResidueClosureWittVectors p) f.e
+  have hframe : P ∈ movingDerivativeSupportSpace p (PrimeFieldClosure p) m (periodSlopes f.1 : ResidueClosureWittVectors p) f.e
       ((baseMultiplicity m : ℝ) * (((f.e : ℝ) - 1) * l - s * f.e)) := by
     have h := (Submodule.mem_inf.1 hP).2
     simp only [Submodule.mem_iInf] at h
@@ -114,7 +114,7 @@ theorem root_expansion_of_weighted_homogeneous (hr : 1 ≤ r) (f : RelationIndex
   obtain ⟨w, hw1, hwMem⟩ := exists_stage_representative_of_log (K := PrimeFieldClosure p) (ι := Constraint r) (m := m) ArithmeticCore.Gadget.MonicPolynomialData.bounded_witt_inverse_numerator
     (wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f, 2)))
   set c := (wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f, 2))).coeff 0 ^ (m + 1) with hcEq
-  set θ : WittVector p (PrimeFieldClosure p) := (exists_root_of_pow_eq f.1 : ResidueClosureWittVectors p) with hθ
+  set θ : WittVector p (PrimeFieldClosure p) := (periodSlopes f.1 : ResidueClosureWittVectors p) with hθ
   set L := WittVector.teichmuller p c * wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inl 0) with hLDef
   set U := wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f, 1)) * w with hUDef2
   set x : CoordinateFamily p (Fin 2) (CombinationSystem p (m + 1) (Constraint r)) :=
@@ -176,7 +176,7 @@ theorem root_expansion_of_weighted_homogeneous (hr : 1 ≤ r) (f : RelationIndex
     simp only [zero_add] at hx1 hZ'
     refine ⟨hc, hLc.mono (by linarith), hx1.mono (max_le (by linarith) (by linarith)), ?_⟩
     have hSymbolBound : CoeffWeightBounded2 p (PrimeFieldClosure p) (Constraint r) m ω Λ (Flat.symbol p (m + 1) f.constraintPolynomial * w) := by
-      rw [symbol_relation_poly, ← map_intCast (WittVector.map (p := p) (C : PrimeFieldClosure p →+* CombinationSystem p (m + 1) (Constraint r))) (exists_root_of_pow_eq f.1)]
+      rw [symbol_relation_poly, ← map_intCast (WittVector.map (p := p) (C : PrimeFieldClosure p →+* CombinationSystem p (m + 1) (Constraint r))) (periodSlopes f.1)]
       refine hZ'.mono ?_
       have h1 : max (ω (.inr (f, 2)) + max (ω (.inl 1)) (ω (.inl 0)))
           ((f.e : ℝ) * ω (.inr (f, 0)) + ω (.inr (f, 1))) ≤ Λ - m * ω (.inr (f, 2)) :=

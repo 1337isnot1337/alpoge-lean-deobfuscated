@@ -28,7 +28,7 @@ theorem cutOutInWeight_mono2 {n δ δ' : ℕ} {D : ActionCompatibilityData n} {�
     ⟨k, a.trans l, s, f, fun χ w => ⟨fun i => ⟨((b χ w).1 i).1.trans l, ((b χ w).1 i).2.trans l⟩, (b χ w).2⟩, c⟩, u.2⟩
 
 theorem main_estimate_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (fx : GrowthBounds.IsTrivialOn) (intCast_mulVec_eq : EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.FiniteMonomialChartCover) (l1 : SpecialSubvarietyAxioms) (domainCorr2 : embeddingDomainCorrespondence) (theta_base_compat : RationalPeriodMapAtLevel) (closedness_statement : GrowthDataFromUniform)
-    (fa : ∀ S, PureShimura2.uniformKernelLevelBound S → MixedCoordinateModels.hasModularRealizations 9 S) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (li : PureShimuraBounds2.B.GaloisAnnihilatorHeightBound) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound)
+    (fa : ∀ S, PureShimura2.uniformKernelLevelBound S → MixedCoordinateModels.hasModularRealizations 9 S) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (li : PureShimuraBounds2.B.BoundedGeneralizedInverse) (scaleChain : PureShimuraBounds2.Ackermann2.UniformProjectionAndSpanExponentBound)
     (fst : IsProductDecomp.SiegelTestsExist) (sr : IsProductDecomp.ScaledBoundStatement) (main_of_inputs9 : IsProductDecomp.CutOutVanishingLoci) (eq_of_points : IsProductDecomp.HomogeneousSeparation) (sep : IsProductDecomp.TorsionReductionRigidity) : EmbeddingBoundsStep := by
   rintro F S projNumerator ⟨-, dg⟩ n D μ₀ p g r B 𝔲 e R M Γ hParams lv hGrowth gp δ
   have G := projNumerator.inducedMap.toMonotoneWithAckermannLowerBound

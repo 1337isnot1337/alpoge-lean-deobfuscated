@@ -16,7 +16,7 @@ theorem four_nonzero_terms_height_bound : FourNonzeroTermsHeightBound := fun _ _
 
 theorem low : LowGenusCurveModelDichotomy := fun k L _ _ _ _ _ h g => FourPointHypotheses.low_genus_model_exists k L h g (QuadrilateralBound.CurveReduction2.curve_function_field_has_parameter h)
 
-theorem curve_regime_input : PadicCubicGrowth.QuadraticModelGenusFormula :=
+theorem quadratic_model_genus_formula : PadicCubicGrowth.QuadraticModelGenusFormula :=
   FourPointHypotheses.quadratic_cover_case (Curves2.integral_basis_corollaries_reduction Curves2.exists_two_chart_integral_basis Curves2.trace_dual_denominator_bounds (Curves2.differential_basis_of_trace_duality Curves2.trace_dual_denominator_bounds)).1
 
 theorem transcendental_parameter_input : CurveSpaceFiniteDimensional := by

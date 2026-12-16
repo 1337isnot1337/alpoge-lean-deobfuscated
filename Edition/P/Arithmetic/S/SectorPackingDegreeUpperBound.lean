@@ -45,12 +45,12 @@ theorem packing_degree_le_two_of_sections : PackingDegreeUpperReduction := by
     simp only [Polynomial.eval_C, hg]
     push_cast
     ring_nf
-  · obtain ⟨l, hl, z, hz, hImageEq, hWitnessBound⟩ := hL n (not_lt.1 hlt)
+  · obtain ⟨l, hl, z, hz, hImageEq, hSectionEq⟩ := hL n (not_lt.1 hlt)
     have hZEqShifted : z = ((x : ℤ) + k * y, (y : ℤ)) := hinj hz hShiftedMem (by rw [hImageEq, hn])
     subst hZEqShifted
-    simp only [Prod.mk.injEq] at hWitnessBound
+    simp only [Prod.mk.injEq] at hSectionEq
     refine hxy _ (Finset.mem_union_left _ (Finset.mem_image.2 ⟨l, hl, rfl⟩)) n ?_
-    simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C, hWitnessBound.1, hWitnessBound.2]
+    simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C, hSectionEq.1, hSectionEq.2]
     push_cast
     ring_nf
 

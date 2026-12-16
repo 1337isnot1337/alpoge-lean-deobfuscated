@@ -66,7 +66,7 @@ import P.Vojta.E.EndpointCutWeightGrowthAssembly
 namespace ArithmeticCore.V.AtlasAssembly
 
 theorem jump_iterate_property : QuantitativeInputs :=
-  assemble_quantitative_inputs readCoordinate
+  assemble_quantitative_inputs counting_prerequisites
     ⟨rational_log_tangent_matrix_bounds, exists_valuation_adapted_log_jacobian, projective_level_transfer_facts,
         determinant_bound_assembly, assemble_pairing_determinant_bound, support_dichotomy_from_gap_bounds,
         rational_height_transfer, exceptional_prime_log_weight_bound⟩

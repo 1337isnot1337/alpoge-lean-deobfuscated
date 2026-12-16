@@ -23,7 +23,7 @@ theorem main_reduction (pd : LinearGroup.ProductDatumExists) (l1 : Siegel2.coeff
   have u := ValuationMatrixBounds.bounded_datum_mono2 s (P.le_ack_iterate2 74 R)
   have o := le_of_add_le_left w
   exact ⟨⟨D, G, E, ρ, π, e, t, p⟩, rfl, ValuationMatrixBounds.bounded_datum_mono2 u o, ValuationMatrixBounds.bounded_datum_mono2 v o, ValuationMatrixBounds.bounded_datum_mono2 (bounded_product_datum3 p v u) w, fun i => ValuationMatrixBounds.rational_matrix_bound_mono2 (h i) o⟩
-theorem coefficient_reduction_iter (scaleChain : Ackermann2.uniformAuxiliaryGeneratorBound) (red : PureShimuraBounds2.AdaptedPolynomialBasis F) : JoinLevelBound (hxPolar F) := fun D R s _ _ _ u v w ⟨_, a, d⟩ ⟨_, b, e⟩ =>
+theorem coefficient_reduction_iter (scaleChain : Ackermann2.UniformProjectionAndSpanExponentBound) (red : PureShimuraBounds2.AdaptedPolynomialBasis F) : JoinLevelBound (hxPolar F) := fun D R s _ _ _ u v w ⟨_, a, d⟩ ⟨_, b, e⟩ =>
   let ⟨_, c, h⟩ := scaleChain D R s.1 ⟨s.2.1.1, fun i j k => Int.ofNat_le.1 ((Int.natCast_natAbs _).trans_le (s.2.1.2 i j k))⟩
   sup_orbit_bound g c (fun U X k => (h U X k).1) red s u v w a d b e
 end ShimuraComponentBounds.DomainPointBounds

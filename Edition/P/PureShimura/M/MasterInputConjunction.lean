@@ -118,8 +118,8 @@ theorem all (o : SegmentOutputs) {S : Scheme2} (_ : hLtMulDivSucc.ModelProjectiv
   have : schemeStabilizerBound S := by apply SpecialPointTorsion.galois_slice_assembly <;> with_reducible assumption
   have : combinedStabilizerBound S := by apply SpecialPointTorsion.local_expansion_assembly2 <;> with_reducible assumption
   have : LinearDescentOfTrivialTorsionFiber S := by apply main_of_finiteness_inputs2 <;> with_reducible assumption
-  have : AlgebraicIdempotentExists.ValuationLowerBound2 := by apply AlgebraicIdempotentExists.Q.orbitPoint <;> with_reducible assumption
-  have : AlgebraicIdempotentExists.truncatedSpace := by apply AlgebraicIdempotentExists.Q.hSmul3 <;> with_reducible assumption
+  have : AlgebraicIdempotentExists.ValuationDecayExponentBound := by apply AlgebraicIdempotentExists.Q.orbitPoint <;> with_reducible assumption
+  have : AlgebraicIdempotentExists.AdaptedPointTransferByGaloisCompatibility := by apply AlgebraicIdempotentExists.Q.hSmul3 <;> with_reducible assumption
   have : AlgebraicIdempotentExists.ConjugateModularFormTransfer := by apply AlgebraicIdempotentExists.Q.continuous_automorphy_det <;> with_reducible assumption
   have : AlgebraicIdempotentExists.integralHomogeneousDescent := by apply AlgebraicIdempotentExists.Q.integral_homogeneous_descent_of_fin <;> with_reducible assumption
   have : AlgebraicIdempotentExists.transferAcrossDomain := by apply AlgebraicIdempotentExists.Q.sigma_equivariant <;> with_reducible assumption

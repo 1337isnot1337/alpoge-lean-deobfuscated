@@ -192,7 +192,7 @@ theorem hNuNonneg {r : ℕ → ℕ} (h : ∀ j, HasLocalProductExpansion (r j) (
   refine le_of_sq_le_sq ((one_pow 2).trans_le (v2.trans ?_)) (mul_nonneg growth_pos.le (norm_nonneg _))
   rw [← mul_assoc, mul_pow]
   exact mul_le_mul_of_nonneg_right ((growth_mul_le (by omega)).trans (le_self_pow₀ one_le_growth two_ne_zero)) (sq_nonneg _)
-theorem nu2 (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (hk : ProjectiveHeightLaws F S) (isFormula_set_eq : boundedPointVanishingCriterion F) (hBase51 : ThetaModularProducts F) (c1 : scaleFactor5 F) (co : ProjectiveThetaImageInvariance F) (sz : valuationBounds3 F) : FrameDeterminantBounds (hxPolar F) S :=
+theorem nu2 (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (hk : ProjectiveHeightLaws F S) (isFormula_set_eq : boundedPointVanishingCriterion F) (hBase51 : ThetaModularProducts F) (c1 : scaleFactor5 F) (co : ProjectiveThetaImageInvariance F) (sz : QuadraticFormGrowthAtPeriodPoints F) : FrameDeterminantBounds (hxPolar F) S :=
   fun D R _ s l => hNuNonneg cn (r := fun j => F^[j] R) (intStep g s) (iterate_le_of_scale_le g l) (nm.nm D 3 R s ⟨three_pos, dvd_rfl, le_trans (by decide) s.1⟩)
     (fun j => forAllPeriodPoints.at hk g s j (j + 1)) (isFormula_set_eq.at g s 5 6) (hBase51 D R _ s le_rfl) (fun j => c1.at g s j (j + 1)) (co.at g s 0 6) (sz.at g s 0 5).2.1
 end PureShimuraBounds2.ValuationMatrixBounds.ThetaNormalization3

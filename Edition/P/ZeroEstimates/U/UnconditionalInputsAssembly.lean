@@ -34,8 +34,8 @@ theorem exists_cone_preserving_basic_joins : ∃ A : ArithmeticModel, Filtration
 theorem parameter_conditions_iff : StandardWindowConventions :=
   ⟨fun _ => rfl, fun _ _ _ => ⟨fun h => ⟨h.hScaledBound8, h.hEtaPos, h.hComponent9, h.loBound, h.hip⟩, fun ⟨a, b, c, d, e⟩ => ⟨a, b, c, d, e⟩⟩⟩
 
-theorem inputs_of_degree_estimates (additionLawsExistIff : ∀ (A : ArithmeticModel) (d : DegreeTheory A), d.DegreeEstimates 2000) : FieldTheoryInputs2 :=
-  ⟨exists_cone_preserving_basic_joins, AuxiliaryTheory.degreeTheory_nonempty, additionLawsExistIff, parameter_conditions_iff⟩
+theorem inputs_of_degree_estimates (hDegreeEstimates : ∀ (A : ArithmeticModel) (d : DegreeTheory A), d.DegreeEstimates 2000) : FieldTheoryInputs2 :=
+  ⟨exists_cone_preserving_basic_joins, AuxiliaryTheory.degreeTheory_nonempty, hDegreeEstimates, parameter_conditions_iff⟩
 
 theorem field_theory_inputs : FieldTheoryInputs2 := inputs_of_degree_estimates ZeroEstimates.BoxEstimates.degree_estimates_with_constant_2000
 

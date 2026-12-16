@@ -103,7 +103,7 @@ theorem exists_int_combo_with_signs {X : ℕ} (K : GaloisTraceDual E) (d : K.d �
     rcases eq_or_eq_neg_of_abs_eq (e t) with q | q <;> rw [q] <;> linarith
 
 section
-variable (g : MonotoneWithAckermannLowerBound F) (lin : GaloisAnnihilatorHeightBound F) (b : ScaleAtLeast65536 R) {j : ℕ} (h : IsBoundedIntegral ((scaleOfGrowthBound g b).affineLineGrading j) E)
+variable (g : MonotoneWithAckermannLowerBound F) (lin : BoundedLinearSystemSolutions F) (b : ScaleAtLeast65536 R) {j : ℕ} (h : IsBoundedIntegral ((scaleOfGrowthBound g b).affineLineGrading j) E)
 include lin h
 theorem exists_galois_basis : ∃ K : GaloisTraceDual E, K.d ≤ (scaleOfGrowthBound g b).affineLineGrading (j + 3) ∧ IsIrreducibleClosed ((scaleOfGrowthBound g b).affineLineGrading (j + 3)) K.a ∧ IsIrreducibleClosed ((scaleOfGrowthBound g b).affineLineGrading (j + 3)) K.b := by
   classical
@@ -199,7 +199,7 @@ theorem exists_scalar_mul_integral_poly : ∃ α ∈ E, flagWeightsSatisfy ((sca
   linear_combination (p1 + mul_left_cancel₀ z p2) / 2
 end
 
-theorem number_field_bounds (h : DominatesIterates F G) (lin : GaloisAnnihilatorHeightBound F) : NumberFieldBounds3 G := fun R E b u => by
+theorem number_field_bounds (h : DominatesIterates F G) (lin : BoundedLinearSystemSolutions F) : BoundedNumberFieldAndConjugates G := fun R E b u => by
   obtain ⟨-, -, -, -, f, d⟩ := gen b u
   replace u : IsBoundedIntegral ((scaleOfGrowthBound h.1 b).affineLineGrading 0) E := u
   refine ⟨f, d.trans ((leading_block_matrix_bound h.1 R).trans (fin h b 1)), (exists_galois_basis h.1 lin b u).imp fun K k => ⟨k.1.trans (fin h b _), fun i => alg_bound_mono (k.2.1 i) (fin h b _),

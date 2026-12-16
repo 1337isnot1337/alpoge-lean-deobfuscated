@@ -37,7 +37,7 @@ theorem over_of_adapted_basis {σ : Type} [Fintype σ] [DecidableEq σ] {O : Val
     exact (O.valuation_le_one_iff _).1 this.le
 end
 
-theorem supported_log_derivative_bounds (hSq : UniformPoints2.W.SupportFromAdaptedValuations) (hValuationCancellation : UniformPoints2.W.ValuationCancellation) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) : UniformPoints2.W.LocalApproximationEstimates := by
+theorem supported_log_derivative_bounds (supportFromAdaptedValuations : UniformPoints2.W.SupportFromAdaptedValuations) (hValuationCancellation : UniformPoints2.W.ValuationCancellation) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) : UniformPoints2.W.LocalApproximationEstimates := by
   intro k K _ _ _ _ fg σ _ _ h D coordForm T A β ⟨⟨m1, hBaseLeft, hBaseRight⟩, un, D', hExtendedInput, de⟩
   obtain rfl : D = D' := (hDualDerivations k K fg σ h coordForm.tb).1.unique coordForm hExtendedInput
   have hOverK : ∀ O, HasAdaptedValuationBasis k σ A O → Over k O := fun O ⟨_, _, _, d, _⟩ => over_of_adapted_basis d
@@ -45,7 +45,7 @@ theorem supported_log_derivative_bounds (hSq : UniformPoints2.W.SupportFromAdapt
     (hValuationCancellation k K fg σ A O (h i • D i) pa).1 (supportedSubalgebra k A) (fun b => supported_on_of_mem) (adjoin_supported_subalgebra_eq_top coordForm.tb hBaseRight) (fun a ha => ⟨ha O (hOverK O pa) pa.1, (de i).2 a ha⟩) a trivial ha
   have hValDerivLe : ∀ O, HasAdaptedValuationBasis k σ A O → O.valuation β < 1 → ∀ i c, O.valuation (h i * D i c) ≤ O.valuation c := fun O pa l i =>
     (hValuationCancellation k K fg σ A O (h i • D i) pa).2 β hBaseLeft l (fun b hb => hScaledDerivMem O pa i b (pa.1 b hb)) ((de i).1 O (hOverK O pa) pa.1)
-  refine ⟨fun i τ hτ => hSq k K fg σ h D coordForm A ⟨fun x => (coordForm.tb.isAlgebraic.isAlgebraic x).tower_top_of_subalgebra_le (B := (adjoin k (A : Set K)).toSubalgebra)
+  refine ⟨fun i τ hτ => supportFromAdaptedValuations k K fg σ h D coordForm A ⟨fun x => (coordForm.tb.isAlgebraic.isAlgebraic x).tower_top_of_subalgebra_le (B := (adjoin k (A : Set K)).toSubalgebra)
     (Algebra.adjoin_le (range_subset_iff.2 fun i => subset_adjoin k (A : Set K) (hBaseRight i)))⟩ _ fun O pa => ?_,
     fun O pa => ⟨fun e => ⟨fun i => pa.1 _ (hBaseRight i), D, coordForm, fun i a _ ha => ?_⟩, hValDerivLe O pa⟩⟩
   · rw [← O.valuation_le_one_iff, map_div₀]

@@ -67,10 +67,10 @@ private lemma recover_ratio_coset_eq {P : Finset (HeightOneSpectrum (𝓞 K))} {
     {x : (K × K × K) × (K × K × K)}
     (hx : x ∈ ((σ.extendedGroupLaw B C).copyFiltration fun ω => (ω.1 + ω.2.1, localBallFamily P σ.n ω.1)).supp)
     (hG : x.1.1 - x.2.1 ∉ valuationSubgroup q (σ.n q + 1)) :
-    recoverRatioCoset q Δ (importedProjectiveLevelBound q m Δ x.1.2.2, valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ x.1.2.2) (x.1.1 * x.1.2.2),
-        valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ x.1.2.2) (x.2.1 * x.1.2.2),
+    recoverRatioCoset q Δ (roundedValuationLevel q m Δ x.1.2.2, valuationResidueClass q (σ.n q + lift Δ + roundedValuationLevel q m Δ x.1.2.2) (x.1.1 * x.1.2.2),
+        valuationResidueClass q (σ.n q + lift Δ + roundedValuationLevel q m Δ x.1.2.2) (x.2.1 * x.1.2.2),
         valuationResidueClass q (σ.n q + lift Δ) x.1.2.1, valuationResidueClass q (σ.n q + lift Δ) x.2.2.1) =
-      (importedProjectiveLevelBound q m Δ x.1.2.2, valuationResidueClass q (lift Δ + importedProjectiveLevelBound q m Δ x.1.2.2) x.1.2.2) := by
+      (roundedValuationLevel q m Δ x.1.2.2, valuationResidueClass q (lift Δ + roundedValuationLevel q m Δ x.1.2.2) x.1.2.2) := by
   obtain ⟨⟨a, b, c⟩, ⟨a', b', c'⟩⟩ := x
   simp only [FiniteDistribution.copyFiltration, SumProductState.extendedGroupLaw, FiniteDistribution.uniform2, mem_filter, mem_product, Prod.mk.injEq] at hx
   obtain ⟨⟨⟨-, -, hc⟩, -⟩, hsum, hres⟩ := hx
@@ -90,7 +90,7 @@ private lemma recover_ratio_coset_eq {P : Finset (HeightOneSpectrum (𝓞 K))} {
       exact hG (Or.inr (by omega))
   have hlift : 1 ≤ lift Δ := by unfold lift ceilThird; omega
   have he := rounded_level_le_valuation q m hΔ c
-  set e := importedProjectiveLevelBound q m Δ c
+  set e := roundedValuationLevel q m Δ c
   set k := σ.n q + lift Δ
   have hY := representative_mem_of_nonempty ⟨b, mem_own_coset q k b⟩
   have hY' := representative_mem_of_nonempty ⟨b', mem_own_coset q k b'⟩
@@ -121,7 +121,7 @@ private theorem probability_lower_bound_of_entropy (hE : EntropyBasics) (hC' : C
       fun p => p.1.1 - p.2.1 ∉ valuationSubgroup q (σ.n q + 1))
     (hy : (σ.extendedGroupLaw B C).condEntropy (fun ω => valuationResidueClass q (σ.n q + lift Δ) ω.2.1) (fun ω => localBallFamily P σ.n ω.2.1) ≤ constC7)
     (hξ : (σ.extendedGroupLaw B C).condEntropy
-      (fun ω => (importedProjectiveLevelBound q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ + importedProjectiveLevelBound q m Δ ω.2.2) (ω.1 * ω.2.2)))
+      (fun ω => (roundedValuationLevel q m Δ ω.2.2, valuationResidueClass q (σ.n q + lift Δ + roundedValuationLevel q m Δ ω.2.2) (ω.1 * ω.2.2)))
       (fun ω => Quotient.mk σ.F (ω.1, ω.2.2)) ≤ entropyBudget3) :
     (κ / 8 * Real.exp (-8 * (2 * constC7 + 2 * entropyBudget3) / κ)) ^ 2 ≤ σ.nearPairMass B C q Δ R₀ := by
   have hμ := ResiduePredictionCopyBound.triple_law_is_probability2 hst.1.2.1 hB hC
@@ -137,7 +137,7 @@ private theorem probability_lower_bound_of_entropy (hE : EntropyBasics) (hC' : C
     · congr 1; field_simp; ring
   rw [hExpEq] at hτ
   have hExpBound : κ / 8 * Real.exp (-8 * (2 * constC7 + 2 * entropyBudget3) / κ) ≤ (σ.extendedGroupLaw B C).hProb2 fun ω =>
-      (importedProjectiveLevelBound q m Δ ω.2.2, valuationResidueClass q (lift Δ + importedProjectiveLevelBound q m Δ ω.2.2) ω.2.2) =
+      (roundedValuationLevel q m Δ ω.2.2, valuationResidueClass q (lift Δ + roundedValuationLevel q m Δ ω.2.2) ω.2.2) =
         recoverRatioCoset q Δ (τ (Quotient.mk σ.F (ω.1, ω.2.2), localBallFamily P σ.n ω.2.1)) ∧ R₀ ≤ σ.hRep4 C ω.1 ω.2.2 := by
     rw [← DistributionIdentities.coupling_fst_prob (σ.extendedGroupLaw B C) (fun ω => (ω.1 + ω.2.1, localBallFamily P σ.n ω.1)) hμ]
     refine hτ.trans (ResiduePredictionCopyBound.prob_mono_on_support2 _ hν.1 fun x hx hx' => ?_)
@@ -146,7 +146,7 @@ private theorem probability_lower_bound_of_entropy (hE : EntropyBasics) (hC' : C
     rw [← hT]
     exact (recover_ratio_coset_eq hcNotZero hq hΔ m hx hrMem).symm
   obtain ⟨b₀, -, hb⟩ := UniformMiddleCoordinateSelection.exists_middle_slice_prob_ge σ.A' B C hB fun a b c =>
-    (importedProjectiveLevelBound q m Δ c, valuationResidueClass q (lift Δ + importedProjectiveLevelBound q m Δ c) c) =
+    (roundedValuationLevel q m Δ c, valuationResidueClass q (lift Δ + roundedValuationLevel q m Δ c) c) =
       recoverRatioCoset q Δ (τ (Quotient.mk σ.F (a, c), localBallFamily P σ.n b)) ∧ R₀ ≤ σ.hRep4 C a c
   exact ResiduePredictionCopyBound.prediction_sq_le_close_copy_prob hB hC hcNotZero hst.1 q hΔ m R₀
     (fun f => recoverRatioCoset q Δ (τ (f, localBallFamily P σ.n b₀))) (by positivity) (hExpBound.trans hb)
@@ -243,7 +243,7 @@ theorem double_exp_le_probability_bound (t : ℕ) (ε κ : ℝ) (hOneLe4 : 1 ≤
       linarith
     rw [hAuxConstNonneg2, div_le_iff₀ (by positivity)]
     nlinarith
-  have hAuxDef8 : (L + constC7) / ε ≤ (7 * t + 8 * (t : ℝ) ^ 2 * E) * t := by
+  have hQuotientUpper : (L + constC7) / ε ≤ (7 * t + 8 * (t : ℝ) ^ 2 * E) * t := by
     calc (L + constC7) / ε = (L + constC7) * (1 / ε) := by ring
       _ ≤ (L + constC7) * t := mul_le_mul_of_nonneg_left    hInvEpsLe2 (by linarith)
       _ ≤ (7 * t + 8 * (t : ℝ) ^ 2 * E) * t := mul_le_mul_of_nonneg_right (by linarith) htNonneg8

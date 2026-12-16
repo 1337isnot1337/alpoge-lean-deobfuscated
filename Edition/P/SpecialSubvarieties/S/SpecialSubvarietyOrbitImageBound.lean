@@ -64,7 +64,7 @@ theorem commutant_bound_of_pow_sub (nm : ExplicitInequalities2 F S) {α z} (sh :
   generalize scaledThetaPairs H.X ((S.C H).θ 3) (fun y => (S.C D).θ 3 (realMatrix α *ᵥ y + z)) = G at d
   exact ((IsBoundedDefinable.ex (S := fun _ p q => G (q, p)) (h := (IsBoundedDefinable.of_dist_le2 (s := scaleOfGrowthBound g sd.1) d).comp _ (fun p : _ × _ => (p.2, p.1)) _)).up
     (j := 9) (by decide)).h
-theorem point2 (logDetDefect : ValuationMatrixBounds.BoundedGenericLift2 F) (sd : isBoundedDatum D R) {y n v} (a : D.IsAdmissibleExtension U y) (p : D.IsCellProjection U n v) (hn : n ≤ R) (hWitness : ∀ i j, |v i j| ≤ R) :
+theorem point2 (logDetDefect : ValuationMatrixBounds.DefinableBasicSetsAtPeriodPoints F) (sd : isBoundedDatum D R) {y n v} (a : D.IsAdmissibleExtension U y) (p : D.IsCellProjection U n v) (hn : n ≤ R) (hWitness : ∀ i j, |v i j| ≤ R) :
     ∃ y', D.IsAdmissibleExtension U y' ∧ hasBoundedCoords ℝ (F^[10] R) y' := by
   have : DomainSizeBound (scaleOfGrowthBound g sd.1) D 0 := ⟨sd⟩
   have : levelPowerOperator (scaleOfGrowthBound g sd.1) n 0 := ⟨hn⟩
@@ -76,7 +76,7 @@ theorem point2 (logDetDefect : ValuationMatrixBounds.BoundedGenericLift2 F) (sd 
     (S := fun x => x ∈ D.X ∧ v.map (Int.cast : ℤ → ℝ) *ᵥ x = (n : ℝ) • x) (predicate_bound_of_prod_unit (scaleOfGrowthBound g sd.1) 9) ⟨a.1, hStep16 p (compatible_of_admissible a) a.2.2⟩).1
   exact ⟨y', ⟨m, a.2.1, ((project2 U).smul_mem_iff (projection_zero_of_neg_eigenvector p).ne').1 (e ▸ weight_polynomial_matrix_bound p y')⟩, fun i => AlgebraicHeight.alg_bound_mono (b i)
     ((aLeM g (n := 1) (by decide) _).trans ((scaleOfGrowthBound g sd.1).succ_of_scale_by_q 9).ge)⟩
-theorem coeffBound_orthogonal_theta_of_admissible (hbStep : SubdatumRealization) (nm : ExplicitInequalities2 F S) (sub : LatticeExpressionJoinBound.BoundedSubdatumBasis F) (logDetDefect : ValuationMatrixBounds.BoundedGenericLift2 F) (sd : isBoundedDatum D R) {y n v} (a : D.IsAdmissibleExtension U y) (p : D.IsCellProjection U n v)
+theorem coeffBound_orthogonal_theta_of_admissible (hbStep : SubdatumRealization) (nm : ExplicitInequalities2 F S) (sub : LatticeExpressionJoinBound.BoundedSubdatumBasis F) (logDetDefect : ValuationMatrixBounds.DefinableBasicSetsAtPeriodPoints F) (sd : isBoundedDatum D R) {y n v} (a : D.IsAdmissibleExtension U y) (p : D.IsCellProjection U n v)
     (hn : n ≤ R) (hWitness : ∀ i j, |v i j| ≤ R) : coeffBound2 (F^[29] R) fun z => ∃ x ∈ D.scheme_bound_of_auxiliary_inputs U y, NonzeroScalarProportional ((S.C D).θ 3 x) z := by
   obtain ⟨y', a', b⟩ := point2 g logDetDefect sd a p hn hWitness
   rw [show D.scheme_bound_of_auxiliary_inputs U y = D.scheme_bound_of_auxiliary_inputs U y' from Set.ext fun x => and_congr_right fun _ =>
@@ -101,7 +101,7 @@ theorem coeffBound_orthogonal_theta_of_admissible (hbStep : SubdatumRealization)
   rw [← w, show 29 = 9 + 20 from rfl, Function.iterate_add_apply]
   exact commutant_bound_of_pow_sub g nm (isBoundedDatum_mono9 sh (u (by decide))) (isBoundedDatum_mono9 sd (u (Nat.zero_le _))) (fun i j => AlgebraicHeight.alg_bound_mono (q i j) (u (by decide)))
     (K.degreeBlock (scaleOfGrowthBound g sd.1) 20) m
-theorem special_orbit_image_bound (lv : PureShimura2.F.CanonicalHeights2) (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (hbStep : SubdatumRealization) (nm : ExplicitInequalities2 F S) (re : PureShimuraBounds2.AdaptedPolynomialBasis F) (sub : LatticeExpressionJoinBound.BoundedSubdatumBasis F) (logDetDefect : ValuationMatrixBounds.BoundedGenericLift2 F) :
+theorem special_orbit_image_bound (lv : PureShimura2.F.CanonicalHeights2) (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (hbStep : SubdatumRealization) (nm : ExplicitInequalities2 F S) (re : PureShimuraBounds2.AdaptedPolynomialBasis F) (sub : LatticeExpressionJoinBound.BoundedSubdatumBasis F) (logDetDefect : ValuationMatrixBounds.DefinableBasicSetsAtPeriodPoints F) :
     OrbitCountingBound2 F^[33] S := fun D R sd U y a ⟨n, hn, d⟩ => by
   have u {i j} (l : i ≤ j) : F^[i] R ≤ F^[j] R := (scaleOfGrowthBound g sd.1).up l
   obtain ⟨γ, hγ, q⟩ := (re D R sd).1 y a.1

@@ -58,7 +58,7 @@ theorem perm_apply_eq_of_fixes_torsion {ζ : ℂ} {σ : ℂ ≃+* ℂ} (h : σ �
     (Set.singleton_subset_iff.2 h) ha
 
 theorem environment_bound_of_lie_models {S : Scheme2} (g : MonotoneWithAckermannLowerBound F) (algebraic_height_properties : K.algebraicHeightProperties) (kerFixedField : K.boundedPrimitiveElementStatement) (output : boundedFiberWitnesses) (nm : ∀ D R, isBoundedDatum D R → (S.C D).r 3 ≤ F R)
-    (sl : LatticeExpressionJoinBound.ChartStatements F) {G : ℕ → ℕ} (model_bound_of_growth_and_coordinates : BoundedLieModelExists G) (shiftedCoordEval : ∀ R, G R ≤ F^[4] R)
+    (sl : LatticeExpressionJoinBound.BoundedToriAndFrameReductions F) {G : ℕ → ℕ} (model_bound_of_growth_and_coordinates : BoundedLieModelExists G) (shiftedCoordEval : ∀ R, G R ≤ F^[4] R)
     (mod : M.DefiningMatrixHeightBound F S fun R 𝒢 => ∀ a ∈ 𝒢, PureShimuraBounds2.C.RankPresentation R a) (all : M.GoodReductionAndHeckeBounds F S) :
     hasUniformReductionData (hxPolar F) S := fun D R sd hDR => by
   obtain ⟨𝔱, b⟩ := (sl D R sd hDR).1

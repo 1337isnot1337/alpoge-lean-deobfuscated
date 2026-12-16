@@ -18,7 +18,7 @@ theorem symbol_relation_poly (f : RelationIndex3 r) :
     Flat.symbol p (m + 1) f.constraintPolynomial =
       wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f, 2)) *
               (wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inl 1) -
-                (exists_root_of_pow_eq f.1 : WittVector p (CombinationSystem p (m + 1) (Constraint r))) *
+                (periodSlopes f.1 : WittVector p (CombinationSystem p (m + 1) (Constraint r))) *
                     wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inl 0)) -
         wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f,
             0)) ^ f.e * wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f, 1)) := by
@@ -42,7 +42,7 @@ theorem truncate_teichmuller_mul_variable (f : RelationIndex3 r) (w : WittVector
             2))).coeff 0 ^ (m + 1)) *
           wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inl 1)) =
       WittVector.truncate (m + 1)
-        (WittVector.map C (exists_root_of_pow_eq f.1 : WittVector p (PrimeFieldClosure p)) *
+        (WittVector.map C (periodSlopes f.1 : WittVector p (PrimeFieldClosure p)) *
             (WittVector.teichmuller p ((wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f,
                 2))).coeff 0 ^ (m + 1)) *
               wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inl 0)) +

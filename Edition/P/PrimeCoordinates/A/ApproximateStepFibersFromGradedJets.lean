@@ -45,7 +45,7 @@ theorem exists_uniform_approx_step_fiber {ε : ℝ} (hε : 0 < ε) : ∃ j₀ rh
   have h : InvariantJetApproximation X j (primePowerCell p X.isOpposite_base j θ ϱ) η := ⟨hApproxAux.inv, hApproxAux.cancelsOnSteps, hApproxAux.approx_f_zero.trans le, hApproxAux.approx_h_zero.trans le⟩
   refine ⟨{ H := vectorJet X j (primePowerCell p X.isOpposite_base j θ ϱ)
             G_equivariant := fun g _ => h.vectorJet_equivariant g
-            H_smul_weight := fun _ v hr => vectorJet_smul X j _ hr v
+            H_smul_invariant := fun _ v hr => vectorJet_smul X j _ hr v
             tail := fun A => by rw [vectorJet_dist_truncate]; linarith
             norm := by rw [vectorJet_basis_zero_norm, sub_self, abs_zero]; exact hε.le
             mean := by rw [vectorJet_basis_zero_firstMoment, abs_zero]; exact hε.le
@@ -91,7 +91,7 @@ theorem EquivariantFamilyData.exists_cell_pushforward {ε : ℝ} (hε : 0 < ε) 
     rw [← pow_left_inj₀ dist_nonneg dist_nonneg two_ne_zero, Filtration2.dist_truncate_sq, Filtration2.dist_truncate_sq, law_toFiltration]
   refine ⟨{ H := fun v => c.pushforward2.toFiltration3 (Φ.H v)
             G_equivariant := fun g v hV => by rw [h.action_pushforward_comm, Φ.G_equivariant g v hV]
-            H_smul_weight := fun r v hr => by rw [Φ.H_smul_weight r v hr]
+            H_smul_invariant := fun r v hr => by rw [Φ.H_smul_invariant r v hr]
             tail := fun A => (tail A).trans_le ((Φ.tail A).trans (add_le_add le_rfl le))
             norm := by rw [norm_toFiltration]; exact Φ.norm.trans le
             mean := by rw [firstMoment_toFiltration]; exact Φ.mean.trans le

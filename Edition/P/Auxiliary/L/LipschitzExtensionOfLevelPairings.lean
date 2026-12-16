@@ -121,7 +121,7 @@ theorem pairing_sub_mono {otherFamily2 : SaturatedFamily M} (h : otherFamily2 �
   rw [Filtration2.smul_step_of_ne_zero (Λ.qpow_pos f).ne', Filtration2.smul_step_of_ne_zero (Λ.qpow_pos f).ne']
   exact hz _
 
-theorem eval_kernelVector_chartMatrix : 𝔟.eval2 (kernelVector (chartMatrix s)) = 𝔟.eval2 (point2 s) := by
+theorem eval_kernelVector_chartMatrix : 𝔟.eval2 (firstRowKernelVector (chartMatrix s)) = 𝔟.eval2 (point2 s) := by
   rcases kernelVector_chartMatrix_eq_or_neg s with e | e
   · rw [e]
   · rw [e, ← neg_one_smul K, SaturatedFamily.eval_smul_of_ne_zero _ _ (neg_ne_zero.2 one_ne_zero)]

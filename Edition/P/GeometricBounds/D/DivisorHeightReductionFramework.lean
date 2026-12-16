@@ -80,8 +80,8 @@ def DivisorHeightReductionAssembly : Prop := FinitePlaceFacts → DiscriminantRa
   GaloisSplittingOfRadicalQuotients → SeparationOfUnramifiedQuotient → UnramifiedOfGaloisSeparation → PointedDiskRestriction → EvalHeightRestricts
 
 theorem divisor_height_of_marked_height (ext : LaurentSubalgebraBaseChange) (saturated_of_lift_base : PointedCurveBaseChangeFromCells) (model : IntegralModelBaseChangeFromCells) (discriminantPart : FiniteQuotientFromCells)
-    (split : GaloisSplittingOfRadicalQuotients) (pairwise_first_rows_independent : SeparationOfUnramifiedQuotient) (exists_bad_primes : UnramifiedOfGaloisSeparation) (additional_joint_input_proof : PointedDiskRestriction)
-    (last : DivisorHeightReductionAssembly) (c : CellDecomposition) (hFacts : FinitePlaceFacts) (not_dvd_different_of_not_mem : DiscriminantRamificationBound) : EvalHeightRestricts :=
-  last hFacts not_dvd_different_of_not_mem ext (saturated_of_lift_base c ext) (model c hFacts ext) (discriminantPart c) split pairwise_first_rows_independent exists_bad_primes additional_joint_input_proof
+    (split : GaloisSplittingOfRadicalQuotients) (pairwise_first_rows_independent : SeparationOfUnramifiedQuotient) (unramifiedOfGaloisSep : UnramifiedOfGaloisSeparation) (additional_joint_input_proof : PointedDiskRestriction)
+    (last : DivisorHeightReductionAssembly) (c : CellDecomposition) (hFacts : FinitePlaceFacts) (ramificationBound : DiscriminantRamificationBound) : EvalHeightRestricts :=
+  last hFacts ramificationBound ext (saturated_of_lift_base c ext) (model c hFacts ext) (discriminantPart c) split pairwise_first_rows_independent unramifiedOfGaloisSep additional_joint_input_proof
 
 end ArithmeticCore.MilnorWood2.StepBounds.Divisor2

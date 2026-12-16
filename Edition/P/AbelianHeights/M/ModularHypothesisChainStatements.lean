@@ -31,7 +31,7 @@ def SharpWitnessImplication : Prop :=
 def localLiftAuxStep : Prop :=
   TopFormCoordinates → RealValuationExtension → GaussValuationExtension → ScaledPointProperties → GaussValuationPlace → SmoothPointUnitFactorization → FrameCriteria → IntegralSpecialization
 def weightedSupportStep : Prop := ScaledPointProperties → WeightedSupportSystem
-def polynomialSieveStep : Prop := TopFormCoordinates → ScaledPointProperties → DifferentialFrameExchange
+def DifferentialFrameExchangeReduction : Prop := TopFormCoordinates → ScaledPointProperties → DifferentialFrameExchange
 def auxiliaryBoundStep : Prop := TopFormCoordinates → ScaledPointProperties → FrameLifting
 def liftStep5 : Prop :=
   TopFormCoordinates → TopFormBaseChange → RealValuationExtension → ScaledPointProperties → SmoothPointUnitFactorization → FrameCriteria → sharpWitnessExists → IntegralSpecialization →

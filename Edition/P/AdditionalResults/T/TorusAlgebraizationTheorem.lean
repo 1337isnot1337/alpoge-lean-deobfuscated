@@ -230,7 +230,7 @@ include h t2 fl hu
 
 theorem uniformization_map_add (z w : E) : u (z + w) = u z + u w := by
   obtain ⟨y, hy⟩ := c.exists_coords_of_local_ring (u z + u w).exists_morphism_of_point_map
-  obtain ⟨p, d, p1, p2, hSurj20⟩ := h.hasMultihomogeneousRepresentation_comp_linear h (.proj 0 + .proj 1 : (Fin 2 → E) →L[ℂ] E)
+  obtain ⟨p, d, p1, p2, hEvalScalarMul⟩ := h.hasMultihomogeneousRepresentation_comp_linear h (.proj 0 + .proj 1 : (Fin 2 → E) →L[ℂ] E)
     (fun z hz => add_mem (hz 0) (hz 1)) ![z, w]
   let k : (Σ _ : Fin 2, ι) → Σ _ : Fin 3, ι := fun s => ⟨s.1.castSucc, s.2⟩
   have hq : ∀ i j, IsWeightedHomogeneous (fun s : Σ _ : Fin 3, ι => Finsupp.single s.1 1)
@@ -266,14 +266,14 @@ theorem uniformization_map_add (z w : E) : u (z + w) = u z + u w := by
     fin_cases j
     exacts [hu z, hu w, hy]
   have r := fun i j => eval2_add_triple_zero c t2 (hq' i j) (eval_add_triple_zero_of_complex fl (hq' i j) fun z w => by
-    obtain ⟨a, ha⟩ := hSurj20 ![z, w]
+    obtain ⟨a, ha⟩ := hEvalScalarMul ![z, w]
     have e1 : (fun s : Σ _ : Fin 3, ι => f (![z, w, z + w] s.1) s.2) =
         fun s => ![f z, f w, f (z + w)] s.1 s.2 := by
       ext ⟨j, i⟩
       fin_cases j <;> rfl
     rw [e1, hEvalEq z w _ a ha]
     ring) ℂ e (u z) (u w) hTripleRel
-  obtain ⟨a, ha⟩ := hSurj20 ![z, w]
+  obtain ⟨a, ha⟩ := hEvalScalarMul ![z, w]
   have a0 : a ≠ 0 := by
     rintro rfl
     exact p2 (ha.trans (zero_smul _ _))

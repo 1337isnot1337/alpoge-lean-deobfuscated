@@ -85,7 +85,7 @@ theorem exists_bounded_product_embedding (pairing5 : BoundedProductDatum F) {m :
     (matrix_height_bound_mul g b ((Fintype.card_fin _).trans_le (s j).2.1) (s j).2.2.1 (s j).2.2.2)
 end
 
-theorem main_reduction_of_inputs (h : DominatesIterates F G) (hc : Comparison2) (symInput : MinusculeAbelianDichotomy) (m0 : Lie.boundedWeightRealization) (pj : frameCoordinateAndSubspaceBounds F) (selectionMatrix : ChartStatements F) (fix_advice : boundedFullFrameExists F) (mv : boundedWeightRealization F) (ext : ResiduePowerLifting F) (unitaryLieAlgebra : NonabelianReduction F)
+theorem main_reduction_of_inputs (h : DominatesIterates F G) (hc : Comparison2) (symInput : MinusculeAbelianDichotomy) (m0 : Lie.boundedWeightRealization) (pj : frameCoordinateAndSubspaceBounds F) (selectionMatrix : BoundedToriAndFrameReductions F) (fix_advice : boundedFullFrameExists F) (mv : boundedWeightRealization F) (ext : ResiduePowerLifting F) (unitaryLieAlgebra : NonabelianReduction F)
     (dec : BoundedSimpleDecomposition F) (pairing5 : BoundedProductDatum F) (hundred_le_lam : boundedCommonFieldExtension F) : boundedAffineSubspaceLift G := fun D R s => by
   classical
   have g := h.1

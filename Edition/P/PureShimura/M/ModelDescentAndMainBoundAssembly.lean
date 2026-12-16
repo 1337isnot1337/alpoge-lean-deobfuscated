@@ -25,7 +25,7 @@ namespace PureShimura2.BinaryPolynomial2.everyAtom
 open HasPermutationExpansion
 
 theorem exists_domain_genus_constant_le_A60 (a2 : Siegel2.F.GaloisTransitivity) (l1 : Siegel2.coefficientNorm2) (routing_lower_bound : Siegel2.GramDeterminantBounds) (red : Siegel2.AdaptedPolynomialBasis) (s1 : Siegel2.WeightedSlTwoNormEstimate) (mulVec_eq_zero_of_det_ne_zero : Siegel2.ReducedBoundProperties) (exists_lower_bound_of_four_places : Siegel2.placesFour) (hFrame7 : Siegel2.TraceBoundedConjugatesInSet) (base : Siegel2.ThetaBaseExistence)
-    (a1 : Siegel2.NormalizedThetaGaloisExistence) (a3 : Siegel2.GaloisInverseAndCommutantTransport) (hThetaAux24 : Siegel2.hErrorNonneg2.ThetaStandardAndRational) (c2 : ThetaMatrixArithmetic.LevelFourPeriodicVectorsFixed) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (zilber_pink_of_orthogonal_to_both : LinearGroup.ValuationMatrixBounds) (localReg : galoisCompatibilityStatement)
+    (a1 : Siegel2.NormalizedThetaGaloisExistence) (a3 : Siegel2.GaloisInverseAndCommutantTransport) (hThetaAux24 : Siegel2.hErrorNonneg2.ThetaStandardAndRational) (c2 : ThetaMatrixArithmetic.LevelFourPeriodicVectorsFixed) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (zilber_pink_of_orthogonal_to_both : LinearGroup.ValuationMatrixBounds) (localReg : CongruenceOfGaloisCompatibility)
     (S : Scheme2) : modelDescentFromInputs S := fun _ _ hFlatRep hAuxInput13 =>
   have hL1 := KillingFormTransport.real_rep_invariance_of_inputs l1
   have r1 := KillingFormTransport.bounded_torsion_input_of_inputs l1 overflow_le_bucket_capacity

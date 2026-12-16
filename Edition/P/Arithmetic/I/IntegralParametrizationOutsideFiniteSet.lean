@@ -21,12 +21,12 @@ open MvPolynomial
 open scoped Polynomial
 
 theorem integral_parametrization_cofinite : RationalCurveParam := by
-  intro G p q hG hpq hIrred
+  intro G p q hG hpq hAevalZero
   obtain ⟨c, p₁, q₁, A, B, hc, rfl, rfl, hB, hAB⟩ := RationalCurveParam.PolynomialParametrization2.exists_common_right_factor_with_inverse hpq
   have hG₁ : aeval ![p₁, q₁] G = 0 := by
     apply RationalCurveParam.PolynomialParametrization2.eq_zero_of_comp_eq_zero hc
     rw [← RationalCurveParam.PolynomialParametrization2.aeval_comp_pair_eq_comp_aeval]
-    exact hIrred
+    exact hAevalZero
   have hDegreePosOr : 0 < p₁.natDegree ∨ 0 < q₁.natDegree := by
     rcases hpq with h | h
     · left

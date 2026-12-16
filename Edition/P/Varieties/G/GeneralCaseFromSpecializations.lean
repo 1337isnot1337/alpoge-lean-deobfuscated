@@ -15,7 +15,7 @@ namespace ProjectiveVarieties2.L
 
 theorem general_case_of_specialization_inputs : CoreFoundations → goodReductionHeightBound → BoundedComponentCount → F.GoodReductionAwayFromS → G.LocalRingInclusion → G.SurfaceLocalRingInclusion → G.CanonicalImpliesGeneral → G.BirationalRepresentativeSelection →
     GeneralCaseStatement.ImportedGeneralCase := by
-  rintro o ⟨f, hf, sz⟩ ⟨g, hg, hOffdiagBound⟩ hAbsSumLe am hIsScalarSub ge selectByKey
+  rintro o ⟨f, hf, sz⟩ ⟨g, hg, hOffdiagBound⟩ hAbsSumLe am hSurfaceLocalRing ge selectByKey
   refine ⟨fun σ => f σ + g σ, ((o.addClosure _ _).2 hf hg).1, ?_⟩
   rintro N n d K _ _ S _ rfl
   have r1 : 1 ≤ 2 * finrank ℚ K := Nat.mul_pos two_pos finrank_pos
@@ -28,7 +28,7 @@ theorem general_case_of_specialization_inputs : CoreFoundations → goodReductio
     fun I i h => ⟨i.1, i.2.1, i.2.2, hAbsSumLe N n d K S I i.1 i.2.1 h⟩
   obtain ⟨T, c, h⟩ := hOffdiagBound _ N n d K S le_rfl
   have c' := c.trans (Real.exp_le_exp.2 (up _ (Nat.le_add_left _ _)))
-  obtain ⟨gen, iso⟩ := G.rigid_implies_general_and_sameModel am hIsScalarSub ge (N := N) (n := n) (d := d) (K := K)
+  obtain ⟨gen, iso⟩ := G.rigid_implies_general_and_sameModel am hSurfaceLocalRing ge (N := N) (n := n) (d := d) (K := K)
   obtain ⟨T', l, h'⟩ := selectByKey N K {I | GeneralTypeCase2.ImportedIsRigid n d I ∧ FieldCase2.GoodOutside2 n S I} T fun I k => h I (hIdealImp I (gen I k.1) k.2)
   refine ⟨fun I i k => SizeBound2.up (Nat.pow_le_pow_right r1 (Nat.le_add_right _ _)) (up _ (Nat.le_add_right _ _))
     (sz _ N n d K S le_rfl I (hIdealImp I i k)), ⟨T, c', fun I i k => h I (hIdealImp I i k)⟩, T', (Nat.cast_le.2 l).trans c', fun I a b => ?_⟩

@@ -95,7 +95,7 @@ theorem jet_intersection_dim_add_of_bot_prefix (hg : g.det ≠ 0) (q : ℕ) {n :
     rfl
 
 theorem jet_intersection_dim_one (hg : g.det ≠ 0) (X : ℕ → M.Sub Unit) :
-    𝔟.jetIntersectionDim g 1 X = FiniteRankModel.relativeDimension (M := M) (𝔟.eval2 (kernelVector g) ⊓ X 0) := by
+    𝔟.jetIntersectionDim g 1 X = FiniteRankModel.relativeDimension (M := M) (𝔟.eval2 (firstRowKernelVector g) ⊓ X 0) := by
   have co : ∀ x : Fin 1 → M.W, matrixAction M.W (coord2 K 1 0) x = fun _ => x 0 := fun x => by
     funext u
     simp [matrixAction_apply, coord2]

@@ -26,7 +26,7 @@ structure Support2 : Prop where
   seq2 : flagWeightsSatisfy R ((S.C D).ζ 3)
   reduction_lemma : hPowDiv2.hasBoundedRepresentationData D → (∃ c ≤ R, jointConsequenceWitness S D c) ∧ (∃ c ≤ R, restrictedStabilizerWitness D c) ∧ (∃ c ≤ R, EffectiveStabilizerBounds.thetaTransportBound S D c) ∧
     ∀ k, (∀ i, D.IsAutomorphicForm 3 k fun y => (S.C D).θ 3 y i) → ∃ ζ, flagWeightsSatisfy R ζ ∧ thetaWeightWitness S D k ζ
-def SegmentOutputBound : Prop := AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds → ∀ S D R (r₀ : ℕ) [Fact r₀.Prime], Top.IsVariableOrZero D → Support2 S D R → 2 < r₀ → r₀ ≤ R → BoundedReductionWitnesses S D (ack 8 R) r₀
+def BoundedReductionWitnessesFromFrobenius : Prop := AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds → ∀ S D R (r₀ : ℕ) [Fact r₀.Prime], Top.IsVariableOrZero D → Support2 S D R → 2 < r₀ → r₀ ≤ R → BoundedReductionWitnesses S D (ack 8 R) r₀
 
 def SlotParameterBound : Prop := ∀ (s : TaggedSlotIndex) R, ScaleAtLeast65536 R → Small2 s.s.L R → ∀ a, ∃ c ≤ A 9 R, rowSchedule (fun h : TangentSymplecticCorrespondence.SupportEquationsHeightBound => h s a) c
 def DomainThetaEmbeddingBounds : Prop := ∀ (s : TaggedSlotIndex) R, ScaleAtLeast65536 R → Small2 s.s.L R → ∃ c ≤ A 9 R, ∃ r ≤ A 9 R, witnessRelation (fun h : TangentSymplecticCorrespondence.CartanConjugacy => h s) c r

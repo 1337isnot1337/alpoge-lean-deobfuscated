@@ -201,7 +201,7 @@ private def toImportedCharts {K : Type} [Field K] {Y : Over (Spec (.of K))} {ι 
 
 variable {K : ComplexSubfield} [Algebra O K] {A : AbelianVariety3 K} {c : ProjectiveCoordCover A.X (Fin 3)} {W : WeierstrassCurve.Projective O}
 
-private theorem chart_eval_weierstrass_polynomial_eq_zero (hA : IsFiberData A c (map (algebraMap O K) W.polynomial)) (k : Fin 3) :
+private theorem chart_eval_weierstrass_polynomial_eq_zero (hA : IsCutOutByEquation A c (map (algebraMap O K) W.polynomial)) (k : Fin 3) :
     chartEval (toImportedCharts c) O k W.polynomial = 0 := by
   obtain ⟨hk, e⟩ := Torsion5.SchemePointEval.ev_spec_map_from_spec (c.isAffineOpen_chart k) (RingHom.id _)
   let P : CoordinateFamily A (chartScalarMap (toImportedCharts c) k) := Additive.ofMul (Over.homMk
@@ -217,7 +217,7 @@ private theorem chart_eval_weierstrass_polynomial_eq_zero (hA : IsFiberData A c 
   have := (hA _ (chartScalarMap (toImportedCharts c) k) (fun i => c.t k i) ⟨k, by simp only [c.one]; exact isUnit_one⟩).1 ⟨P, h1⟩
   exact (MvPolynomial.eval₂_map _ _ _ _).symm.trans this
 
-private theorem map_mem_chart_ideal_of_chart_eval_eq_zero (hA : IsFiberData A c (map (algebraMap O K) W.polynomial)) (k : Fin 3)
+private theorem map_mem_chart_ideal_of_chart_eval_eq_zero (hA : IsCutOutByEquation A c (map (algebraMap O K) W.polynomial)) (k : Fin 3)
     (p : MvPolynomial (Fin 3) O) (hp : chartEval (toImportedCharts c) O k p = 0) :
     map (algebraMap O K) p ∈ Ideal.span {map (algebraMap O K) W.polynomial, X k - 1} := by
   let J : Ideal (MvPolynomial (Fin 3) K) := Ideal.span {map (algebraMap O K) W.polynomial, X k - 1}

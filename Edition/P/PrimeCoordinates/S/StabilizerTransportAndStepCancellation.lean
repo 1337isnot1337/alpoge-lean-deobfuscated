@@ -30,7 +30,7 @@ theorem exists_transfer_vector_system (Q : VectorFiltrationSystem a) (i : Equiva
     VectorFiltrationSystem b, ∀ v, Q'.F v = i.toFiltration3 (Q.F v) :=
   ⟨{ F v := i.toFiltration3 (Q.F v)
      F_equivariant g d hd := by rw [← i.toFiltration_equivariant, Q.F_equivariant g d hd]
-     F_smul_weight c d hc := by rw [Q.F_smul_weight c d hc]
+     F_smul_invariant c d hc := by rw [Q.F_smul_invariant c d hc]
      mean := (firstMoment_mapFiltration _ _ _).trans Q.mean
      inner_zero_left3 := (gram_mapFiltration _ _ _ _).trans Q.inner_zero_left3
      F_add_box_eq := by simp only [EquivariantEmbedding.toFiltration3, ← isoTransfer_add, Q.F_add_box_eq] }, fun _ => rfl⟩
@@ -49,7 +49,7 @@ theorem cancels_of_stabilizer_fixed (X : EquivariantFiltrationPair a) {z : M.F} 
   obtain ⟨g, h₀, h₁, h₂⟩ := exists_stabilizer_map_basis_and_form (v := (ψ v)⁻¹ • v) (by simp [hCoord1Zero]) hψ (by simp [h'])
   have := cancelsOnSteps_action a g h
   rwa [hz g h₂, X.F_equivariant g _ (e_ne_zero2 0), X.G_equivariant g _ (admissible_coordForm 0), h₀,
-      X.F_smul_weight _ _ (inv_ne_zero h'),
+      X.F_smul_invariant _ _ (inv_ne_zero h'),
     show coordForm2 p 0 ∘ₗ _ = ψ from h₁] at this
 
 theorem dual_action_fixes_basis_filtration (Q : VectorFiltrationSystem a) (g : finitaryGL p) (hg :

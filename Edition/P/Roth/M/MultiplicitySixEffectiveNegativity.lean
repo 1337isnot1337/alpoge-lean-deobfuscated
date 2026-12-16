@@ -65,7 +65,7 @@ theorem pos_card_and_radius_of_mult_six {s : ℕ} {β : Fin s → ℂ} {Q : Fin 
 theorem mult_six_negative_witness_computable (hThreshold6 : ComputableSignAgreementThreshold) (hOscillating2 : OscillatingWindowEffective)
     (hMultSix : HasComputableMultSixBounds) : CriticalNegativeEffective := by
   obtain ⟨threshold, hThresholdAux, hS⟩ := hThreshold6
-  obtain ⟨hLinear, W, hNLe, hW, hL⟩ := hOscillating2
+  obtain ⟨hLinear, W, hOscThresholdComp, hW, hL⟩ := hOscillating2
   obtain ⟨a, b, c, g, κ, ha, hb, hc, hg, hκ, hP⟩ := hMultSix
   refine ⟨fun p => max (max p.1 (hLinear p.2.1 p.2.2) + W p.2.1 p.2.2)
     (criticalSearchBound (max p.1 (threshold p.2.1 p.2.2)) (a p.2.1 p.2.2 + 1) (b p.2.1 p.2.2)
@@ -80,7 +80,7 @@ theorem mult_six_negative_witness_computable (hThreshold6 : ComputableSignAgreem
         Computable fun p : ℕ × ℕ × ℕ => f p + 1)
     have hComputableCombine := fun {f f' : ℕ × ℕ × ℕ → ℕ} (hf : Computable f) (hf' : Computable f') =>
       (Primrec.nat_max.to_comp.comp hf hf' : Computable fun p => max (f p) (f' p))
-    exact hComputableCombine (Primrec.nat_add.to_comp.comp (hComputableCombine hN (two hNLe)) (two hW))
+    exact hComputableCombine (Primrec.nat_add.to_comp.comp (hComputableCombine hN (two hOscThresholdComp)) (two hW))
       (computable_mult_six_neg_bound (hComputableCombine hN (two hThresholdAux)) (succ (two ha)) (two hb) (two hc)
         (succ (two hg)) (succ (two hκ)))
   · intro N k H a' u hu r hr s β Q hf hD hStabilityInput hstab

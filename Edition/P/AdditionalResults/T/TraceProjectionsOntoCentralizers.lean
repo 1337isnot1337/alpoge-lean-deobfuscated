@@ -132,7 +132,7 @@ theorem mem_centralizer_iff_commute_real {h : ℕ} {τ : CoordinateFamily h} (h�
       rw [Set.mem_singleton_iff.1 hB]; exact hx.symm
     exact ((hZSpec y).1 (hAdmSpec 𝔷 hcx hy) x (Set.mem_singleton x)).symm
 
-theorem structure_constant_bound_mono {ι : Type} [Fintype ι] [DecidableEq ι] {U : Set (Matrix ι ι ℚ)} {A B : ℝ}
+theorem bounded_integer_matrix_span_mono {ι : Type} [Fintype ι] [DecidableEq ι] {U : Set (Matrix ι ι ℚ)} {A B : ℝ}
     (h : ThetaMatrixArithmetic.Small2 U A) (hAB : A ≤ B) : ThetaMatrixArithmetic.Small2 U B := by
   intro x hx
   refine Submodule.span_mono ?_ (h hx)
@@ -221,14 +221,14 @@ theorem exists_bounded_trace_projection2 {h R X : ℕ} {τ : CoordinateFamily h}
   have hcard : Fintype.card (SymplecticIndex h) ≤ R := by
     simp only [Fintype.card_sum, Fintype.card_fin]; omega
   have key := mem_centralizer_iff_commute_real hτ
-  have hCountBound : ThetaMatrixArithmetic.Small2 (centralizerSubmodule (Siegel2.partner τ : Set (MatrixFamily h ℚ)) : Set (MatrixFamily h ℚ)) (scale2 2 R X : ℝ) := by
+  have hCentralizerSmall : ThetaMatrixArithmetic.Small2 (centralizerSubmodule (Siegel2.partner τ : Set (MatrixFamily h ℚ)) : Set (MatrixFamily h ℚ)) (scale2 2 R X : ℝ) := by
     obtain ⟨c2, hC2Spec, H2⟩ := ThetaMatrixArithmetic.Z.effective_matrix_subspace_bounds ThetaMatrixArithmetic.trace_duality_and_real_span (SymplecticIndex h) R hR hcard
     have hbot : ThetaMatrixArithmetic.Small2 ((⊥ : Submodule ℚ (MatrixFamily h ℚ)) : Set (MatrixFamily h ℚ)) (X : ℝ) := by
       intro x hx
       rw [SetLike.mem_coe, Submodule.mem_bot] at hx
       rw [hx]; exact Submodule.zero_mem _
     have h2 := ((H2 X (Nat.cast_nonneg X)).2.2 (Siegel2.partner τ).toSubmodule ⊥ hc.2 hbot).2.2
-    refine structure_constant_bound_mono h2 ?_
+    refine bounded_integer_matrix_span_mono h2 ?_
     have : (X + 2) ^ c2 ≤ scale2 2 R X := by
       show (X + 2) ^ c2 ≤ (X + 2) ^ GrowthBounds.E 2 R
       exact Nat.pow_le_pow_right (by omega) hC2Spec
@@ -236,7 +236,7 @@ theorem exists_bounded_trace_projection2 {h R X : ℕ} {τ : CoordinateFamily h}
   have hnd := centralizer_condition_of_common_input adj hτ
   obtain ⟨c1, hc1, H1⟩ := ThetaMatrixArithmetic.Z.effective_trace_orthogonal_bounds (SymplecticIndex h) R hR hcard
   obtain ⟨N, hD, hNBound⟩ :=
-    (H1 (centralizerSubmodule (Siegel2.partner τ : Set (MatrixFamily h ℚ))) (scale2 2 R X : ℝ) (Nat.cast_nonneg _) hCountBound).2 hnd
+    (H1 (centralizerSubmodule (Siegel2.partner τ : Set (MatrixFamily h ℚ))) (scale2 2 R X : ℝ) (Nat.cast_nonneg _) hCentralizerSmall).2 hnd
   have hN : N ≤ scale2 4 R X := by
     have h0 : (scale2 2 R X + 2) ^ c1 ≤ scale2 1 R (scale2 2 R X) := by
       show (scale2 2 R X + 2) ^ c1 ≤ (scale2 2 R X + 2) ^ GrowthBounds.E 1 R

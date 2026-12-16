@@ -104,11 +104,11 @@ private lemma smooth_of_laurent_scalar_extension (ext : LaurentSubalgebraBaseCha
 
 theorem pointed_curve_base_change_from_cells : PointedCurveBaseChangeFromCells := by
   intro _ ext F L _ _ _ g A A' j hj hA
-  obtain ⟨hEvalSmul, hValEq, hGapLe⟩ := hA
+  obtain ⟨hSmooth, hValEq, hGapEq⟩ := hA
   refine ⟨smooth_of_laurent_scalar_extension ext hj, fun f hf => ?_, ?_⟩
   · obtain ⟨a, ha, h⟩ := (exists_order_iff_scalar_extension hj f.order).1 ⟨f, hf, rfl⟩
     exact h ▸ hValEq a ha
-  · rw [← hGapLe]
+  · rw [← hGapEq]
     congr 1
     ext k
     simp only [Set.mem_ofPred_eq]

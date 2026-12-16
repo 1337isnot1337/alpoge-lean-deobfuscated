@@ -87,16 +87,16 @@ theorem exists_scaling_shift_chain_over_extensions (hSubst8 : SubstitutionLaws) 
       ∀ i j (x : Fin n → ℂ), (∀ a, ‖x a‖ ≤ 1) → ‖eval x (map (val P) (e.G l i j))‖ ≤ c * M ^ c)
     {L : Type} [Field L] [NumberField L] (F : MvPolynomial (Fin n) L) {H M T : ℝ} (H1 : 1 ≤ H)
     (hM : M = H ^ ((degreeMonomials n d).card * d + 1)) (hT : (n + 1) * (c * M ^ c) ^ (finrank ℚ L + 1) ≤ T)
-    (hom : F.IsHomogeneous d) (hFCoeff2 : IsSmoothForm2 F) (sz : ∀ α, Size2 H (F.coeff α)) :
+    (hom : F.IsHomogeneous d) (hSmooth : IsSmoothForm2 F) (sz : ∀ α, Size2 H (F.coeff α)) :
     ∃ b D : ℕ, 0 < b ∧ 0 < D ∧ (D : ℝ) ≤ T ∧ ∀ (L' : Type) [Field L'] [Algebra L L'],
       ShiftChainCondition d D T (map (algebraMap L L') (C ((b : L) ^ d) * F)) := by
-  obtain ⟨b, hNonneg56, hScaledLe, hTagCapacity⟩ := den (by omega) hom fun α => (sz α).1
+  obtain ⟨b, hbPos, hScaledLe, hScaledInt⟩ := den (by omega) hom fun α => (sz α).1
   have hOneLeM13 : 1 ≤ M := hM ▸ one_le_pow₀ H1
   have hMLe : M ≤ c * M ^ c := by simpa using mono hOneLeM13 c0 c0
   have hOneLeB9 := hOneLeM13.trans hMLe
   have hMulVec3 : (c * M ^ c) ^ (finrank ℚ L + 1) ≤ (n + 1) * (c * M ^ c) ^ (finrank ℚ L + 1) :=
     le_mul_of_one_le_left (by positivity) (le_add_of_nonneg_left n.cast_nonneg)
-  have u0 : (b : L) ^ d ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 hNonneg56.ne')
+  have u0 : (b : L) ^ d ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 hbPos.ne')
   have co : ∀ (ι : L →+* ℂ) α, ‖(map ι (C ((b : L) ^ d) * F)).coeff α‖ ≤ M := fun ι α => by
     rw [coeff_map, coeff_C_mul, map_mul, map_pow, map_natCast, norm_mul, norm_pow, Complex.norm_natCast, hM, pow_succ,
       pow_mul]
@@ -104,8 +104,8 @@ theorem exists_scaling_shift_chain_over_extensions (hSubst8 : SubstitutionLaws) 
   have hScaledF : IsSmoothForm2 (C ((b : L) ^ d) * F) := fun k _ φ x a g => by
     have z := (_root_.map_ne_zero φ).2 u0
     simp only [pderiv_C_mul, eval₂_mul, eval₂_C, mul_eq_zero, z, false_or] at a g
-    exact hFCoeff2 k φ x a g
-  have it : ∀ α, IsIntegral ℤ ((C ((b : L) ^ d) * F).coeff α) := fun α => by rw [coeff_C_mul]; exact hTagCapacity α
+    exact hSmooth k φ x a g
+  have it : ∀ α, IsIntegral ℤ ((C ((b : L) ^ d) * F).coeff α) := fun α => by rw [coeff_C_mul]; exact hScaledInt α
   have hom' := hom.C_mul ((b : L) ^ d)
   refine ⟨b, ?_⟩
   generalize C ((b : L) ^ d) * F = F' at co hScaledF it hom' ⊢
@@ -118,7 +118,7 @@ theorem exists_scaling_shift_chain_over_extensions (hSubst8 : SubstitutionLaws) 
     rw [← hEval ℂ ι]
     exact (h _ M hOneLeM13 (co ι) l).1
   obtain ⟨D, D_one_pos, ⟨z, hZIntegral, hz⟩, hD⟩ := norm2 le_rfl (hValIntegral _) hlSpec hOneLeB9 hNormLe
-  refine ⟨D, hNonneg56, D_one_pos, ?_, fun L' _ _ => ⟨fun α => ?_, ?_, fun ι => ?_⟩⟩
+  refine ⟨D, hbPos, D_one_pos, ?_, fun L' _ _ => ⟨fun α => ?_, ?_, fun ι => ?_⟩⟩
   · obtain ⟨ι⟩ : Nonempty (L →+* ℂ) := inferInstance
     refine (hD ι).trans (le_trans ?_ (hMulVec3.trans hT))
     rw [pow_succ']

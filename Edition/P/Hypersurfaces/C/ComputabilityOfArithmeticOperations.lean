@@ -10,7 +10,7 @@ set_option autoImplicit false
 namespace SmoothHypersurfaces2.Vojta
 namespace ArithmeticComputability
 
-theorem scale2 : Primrec₂ fun a b : ℕ => a ^ b := Primrec₂.unpaired'.1 Nat.Primrec.pow
+theorem primrec_pow : Primrec₂ fun a b : ℕ => a ^ b := Primrec₂.unpaired'.1 Nat.Primrec.pow
 
 theorem primrec_factorial2 : Primrec Nat.factorial :=
   (Primrec.nat_rec₁ (f := fun n ih : ℕ => (n + 1) * ih) 1
@@ -22,8 +22,8 @@ theorem primrec_factorial2 : Primrec Nat.factorial :=
 end ArithmeticComputability
 
 theorem arithmetic_computability : ArithmeticComputability2 := fun _ _ =>
-  ⟨fun hf hg => ⟨Primrec.nat_add.comp hf hg, Primrec.nat_mul.comp hf hg, ArithmeticComputability.scale2.comp hf hg, ArithmeticComputability.primrec_factorial2.comp hf⟩,
-    fun hf hg => ⟨Primrec.nat_add.to_comp.comp hf hg, Primrec.nat_mul.to_comp.comp hf hg, ArithmeticComputability.scale2.to_comp.comp hf hg,
+  ⟨fun hf hg => ⟨Primrec.nat_add.comp hf hg, Primrec.nat_mul.comp hf hg, ArithmeticComputability.primrec_pow.comp hf hg, ArithmeticComputability.primrec_factorial2.comp hf⟩,
+    fun hf hg => ⟨Primrec.nat_add.to_comp.comp hf hg, Primrec.nat_mul.to_comp.comp hf hg, ArithmeticComputability.primrec_pow.to_comp.comp hf hg,
       ArithmeticComputability.primrec_factorial2.to_comp.comp hf⟩⟩
 
 end SmoothHypersurfaces2.Vojta

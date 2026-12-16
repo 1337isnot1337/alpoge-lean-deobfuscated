@@ -38,7 +38,7 @@ theorem exists_adapted_projector (hIdempotentExists : PureShimuraBounds2.M.Algeb
   exact Submodule.span_le (p := LinearMap.ker (((B D.L x).restrictScalars ℝ) ∘ₗ (Algebra.linearMap ℝ ℂ).compLeft (Fin D.n))).2
     (fun y t => (ad_mul_vec_antisymm _ _).trans (neg_eq_zero.2 (h y t))) (hE.2 _).1
 theorem core_conclusion_of_inputs (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound Φ) (pc : LinearGroup.hasSizeBound) (overflow_le_bucket_capacity : F.SpecialLieStructure) (height_bound_of_offdiag : LinearGroup.MinimalLieDomainGaloisTransport) (progression2 : BoundedWeightEigenbasis) (fieldInput2 : PureShimuraBounds2.M.UnramifiedAndSplitPrimeBound Φ) (toPoint2 : PureShimuraBounds2.M.SpecialPointGaloisTriviality Φ S) (hIdempotentExists : PureShimuraBounds2.M.AlgebraicIdempotentExists Φ)
-    (torsionGen : PureShimuraBounds2.M.PrimeToPTorsionGeneration Φ) (sub : PureShimuraBounds2.M.ExistsBoundedSubdomainData Φ) (rc : PureShimuraBounds2.M.BasepointFrobInertiaSpec Φ S) (splitReduction : PureShimuraBounds2.M.BasepointSplitReductionSpec Φ S) : PureShimuraBounds2.M.GeneralFrobAndReductionSpec (PureShimuraBounds2.hxPolar Φ) S := by
+    (torsionGen : PureShimuraBounds2.M.PrimeToPTorsionGeneration Φ) (sub : PureShimuraBounds2.M.ExistsBoundedSubdomainData Φ) (rc : PureShimuraBounds2.M.BasepointFrobInertiaSpec Φ S) (splitReduction : PureShimuraBounds2.M.BasepointGaloisMatrixCongruence Φ S) : PureShimuraBounds2.M.FrobeniusInertiaAndGaloisCongruence (PureShimuraBounds2.hxPolar Φ) S := by
   rintro D C c 𝔱 R - hSpec
   have ch := g.selectCoordinateBlock hSpec.1.1
   have nR : D.n ≤ R := hSpec.1.2.1.1

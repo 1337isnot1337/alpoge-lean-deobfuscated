@@ -70,9 +70,9 @@ variable (p K) [Fact p.Prime] (n : ℕ) {α β : Type}
   (den : MvPolynomial α (WittVector p K))
   (num : β → MvPolynomial α (WittVector p K))
 
-def denLeadingCoeff : UniformCoordPolynomial K n α := (evalWittPolynomial p K (wittVariables p (fun _ : α => n) K) den).coeff 0
+def denCoeffZero : UniformCoordPolynomial K n α := (evalWittPolynomial p K (wittVariables p (fun _ : α => n) K) den).coeff 0
 
-abbrev LocalizedRing : Type := Localization.Away (denLeadingCoeff p K n den)
+abbrev LocalizedRing : Type := Localization.Away (denCoeffZero p K n den)
 
 def localizedUniversal : CoordinateFamily p α (LocalizedRing p K n den) :=
   CoordinateFamily.map (IsScalarTower.toAlgHom K (UniformCoordPolynomial K n α) (LocalizedRing p K n den)).toRingHom
@@ -80,12 +80,12 @@ def localizedUniversal : CoordinateFamily p α (LocalizedRing p K n den) :=
 
 theorem universal_den_coeff_zero :
     (evalWittPolynomial p K (localizedUniversal p K n den) den).coeff 0 =
-      algebraMap _ (LocalizedRing p K n den) (denLeadingCoeff p K n den) := by
+      algebraMap _ (LocalizedRing p K n den) (denCoeffZero p K n den) := by
   rw [localizedUniversal, ← map_wittEval, WittVector.map_coeff]
   rfl
 
 def denUnit [CharP (LocalizedRing p K n den) p] : (WittVector p (LocalizedRing p K n den))ˣ :=
-  WittVector.mkUnit (a := (IsLocalization.Away.algebraMap_isUnit (denLeadingCoeff p K n den)).unit)
+  WittVector.mkUnit (a := (IsLocalization.Away.algebraMap_isUnit (denCoeffZero p K n den)).unit)
     (A := evalWittPolynomial p K (localizedUniversal p K n den) den) (by
       rw [universal_den_coeff_zero, IsUnit.unit_spec])
 
@@ -93,8 +93,8 @@ def localizedQuotientFamily [CharP (LocalizedRing p K n den) p] : CoordinateFami
   Sum.elim (localizedUniversal p K n den) fun l =>
     ↑(denUnit p K n den)⁻¹ * evalWittPolynomial p K (localizedUniversal p K n den) (num l)
 
-theorem ev_denLeadingCoeff (hn : 0 < n) {S : Type} [CommRing S] [Algebra K S] (x : CoordinateFamily p α S) :
-    ev K (fun _ : α => n) x (denLeadingCoeff p K n den) = (evalWittPolynomial p K x den).coeff 0 := by
+theorem ev_denCoeffZero (hn : 0 < n) {S : Type} [CommRing S] [Algebra K S] (x : CoordinateFamily p α S) :
+    ev K (fun _ : α => n) x (denCoeffZero p K n den) = (evalWittPolynomial p K x den).coeff 0 := by
   have h := congrArg (fun w => TruncatedWittVector.coeff ⟨0, hn⟩ w)
     (truncate_wittEval_congr n _ x (truncate_map_ev_genericWitt (K := K) n x) den)
   simp only [WittVector.coeff_truncate] at h
@@ -103,10 +103,10 @@ theorem ev_denLeadingCoeff (hn : 0 < n) {S : Type} [CommRing S] [Algebra K S] (x
 
 def localizedLift (hn : 0 < n) {S : Type} [CommRing S] [Algebra K S] (x : CoordinateFamily p α S)
     (h : IsUnit ((evalWittPolynomial p K x den).coeff 0)) : LocalizedRing p K n den →ₐ[K] S :=
-  IsLocalization.liftAlgHom (M := Submonoid.powers (denLeadingCoeff p K n den))
+  IsLocalization.liftAlgHom (M := Submonoid.powers (denCoeffZero p K n den))
     (f := ev K (fun _ : α => n) x) (by
     rintro ⟨_, k, rfl⟩
-    rw [map_pow, ev_denLeadingCoeff p K n den hn]
+    rw [map_pow, ev_denCoeffZero p K n den hn]
     exact h.pow k)
 
 theorem localizedLift_algebraMap (hn : 0 < n) {S : Type} [CommRing S] [Algebra K S] (x : CoordinateFamily p α S)
@@ -165,7 +165,7 @@ theorem quotient_family_factors : VanishingAtPolesCriterion := by
   have : CharP (LocalizedRing p K n den) p :=
     charP_of_injective_algebraMap (algebraMap K _).injective p
   have hEvZero : ev K _ (localizedQuotientFamily p K n den num) A = 0 := by
-    obtain ⟨⟨r, m⟩, hrm⟩ := IsLocalization.surj (Submonoid.powers (denLeadingCoeff p K n den))
+    obtain ⟨⟨r, m⟩, hrm⟩ := IsLocalization.surj (Submonoid.powers (denCoeffZero p K n den))
       (ev K _ (localizedQuotientFamily p K n den num) A)
     have h1 := congrArg (localizedLift p K n den hn _ hu) hrm
     rw [map_mul, ← ev_eq_lift_quotient p K n den num hn x hu hEvalRel A, hA, zero_mul, localizedLift_algebraMap] at h1

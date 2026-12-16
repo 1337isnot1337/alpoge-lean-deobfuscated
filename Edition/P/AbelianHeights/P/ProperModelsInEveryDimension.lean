@@ -27,7 +27,7 @@ theorem abelian_unit_and_product_data : ProductsOfAbelianVarieties := fun K => �
   fun A B => ⟨AbelianVarietyProducts.abelianProd A B, fst _ _, snd _ _, AbelianVarietyProducts.dim_abelianProd A B,
     by rw [lift_fst_snd]; infer_instance, inferInstance, inferInstance⟩⟩
 
-theorem abelian_example_of_isomorphism : ProperModelConnectedFibers := fun _ A _ _ _ _ ⟨φ⟩ =>
+theorem proper_model_connected_fibers_of_iso : ProperModelConnectedFibers := fun _ A _ _ _ _ ⟨φ⟩ =>
   PeriodLatticeRealization.geometrically_connected_of_iso_pullback (A := ⟨A.toOver, A.grp, A.proper, A.integral⟩) φ
 
 theorem proper_models_in_every_dimension (g : ℕ) : ∃ (K : IntermediateField ℚ (AlgebraicClosure ℚ)) (_ : NumberField K)

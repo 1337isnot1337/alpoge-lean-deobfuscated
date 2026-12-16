@@ -55,15 +55,15 @@ theorem iterate_le_ack_five {R x : ℕ} (h : R ≤ ack 5 x) (k : ℕ) : E k R �
     refine (tower_le_ack_four3 _ _).trans (ack_le_ack le_rfl (le_trans ?_ (ack_le_ack (show 2 ≤ 4 by norm_num) ih)))
     rw [ack_two]; omega
 
-theorem tower_combined_bound_le (n : ℕ) {x b₁ b₂ δ e : ℕ} (boxFinset : ScaleAtLeast65536 x) (x1 : b₁ ≤ x) (scaled_C_zero_add_beta_le_C_zero_aux : b₂ ≤ x) (hDeltaLe22 : δ ≤ x) (hELe15 : e ≤ x) :
+theorem tower_combined_bound_le (n : ℕ) {x b₁ b₂ δ e : ℕ} (hBaseLarge : ScaleAtLeast65536 x) (x1 : b₁ ≤ x) (scaled_C_zero_add_beta_le_C_zero_aux : b₂ ≤ x) (hDeltaLe22 : δ ≤ x) (hELe15 : e ≤ x) :
     (slotDegree 3 b₁ * (slotDegree (n + 27) (δ + 1 + 16 * b₁ * e + b₂) + 1)) ^ 8 ≤ slotDegree (n + 40) x := by
   have hSlotDegreeLe : slotDegree 3 b₁ ≤ slotDegree (n + 31) x := (tower_mono_base 3 x1).trans (tower_mono_height (by omega) x)
   have y2 : slotDegree (n + 27) (δ + 1 + 16 * b₁ * e + b₂) ≤ slotDegree (n + 31) x := by
     have : Le 4 x (δ + 1 + 16 * b₁ * e + b₂) :=
       Le.add (Le.add (Le.add (Le.pairSub hDeltaLe22) Le.discriminant_estimates_le_bound) (Le.mul (Le.mul Le.discriminant_estimates_le_bound (Le.pairSub x1)) (Le.pairSub hELe15))) (Le.pairSub scaled_C_zero_add_beta_le_C_zero_aux)
     rw [show n + 31 = n + 27 + 4 from rfl, ← tower_comp (n + 27) 4]
-    exact tower_mono_base _ (this boxFinset)
-  have hShiftSlotDegree := boxFinset.slotDegree (n + 31)
+    exact tower_mono_base _ (this hBaseLarge)
+  have hShiftSlotDegree := hBaseLarge.slotDegree (n + 31)
   rw [show n + 40 = 9 + (n + 31) by ring, ← tower_comp 9]
   generalize slotDegree (n + 31) x = y at *
   generalize slotDegree 3 b₁ = z at *

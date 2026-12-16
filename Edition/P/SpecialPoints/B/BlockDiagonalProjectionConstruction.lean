@@ -118,7 +118,7 @@ theorem consequence_of_common_and_shared {n : ℕ} {Q T G : SquareMatrix n ℝ} 
       linear_combination (norm := noncomm_ring) k * G * ν * ν - C.F (id - l • 1)⁻¹ * h - k, zero_mulVec]
 theorem ratMatrixToReal_injective {n : ℕ} {A B : SquareMatrix n ℚ} (h : realMatrix A = realMatrix B) : A = B := Matrix.map_injective Rat.cast_injective h
 variable {c}
-theorem exists_bounded_commuting_idempotents (lin : GaloisAnnihilatorHeightBound) (on : HermitianTransfer.HermitianPointsHaveDomainLifts) (n : IsBoundedApproximation D R) (s : hermitianDataHeightAtMost c R) : ∃ j ≤ E 1 R, ∃ (ε : Fin j → SquareMatrix D.n ℚ) (q : ℕ), 0 < q ∧ q ≤ E 1 R ∧
+theorem exists_bounded_commuting_idempotents (lin : BoundedGeneralizedInverse) (on : HermitianTransfer.HermitianPointsHaveDomainLifts) (n : IsBoundedApproximation D R) (s : hermitianDataHeightAtMost c R) : ∃ j ≤ E 1 R, ∃ (ε : Fin j → SquareMatrix D.n ℚ) (q : ℕ), 0 < q ∧ q ≤ E 1 R ∧
     (∀ i, realMatrix (ε i) * realMatrix (ε i) = realMatrix (ε i) ∧ (∀ x, realMatrix (ε i) * ad D.L ℝ x = ad D.L ℝ x * realMatrix (ε i)) ∧ ∀ a b, HeightAtMost2 (E 5 R) (ε i a b)) ∧
     (∀ x, (∀ i, ε i *ᵥ x = 0) → x = 0) ∧ ∀ y ∈ D.X, ∀ v ∈ D.pp y, ∑ i, logDeriv2 c ℝ *ᵥ realMatrix (ε i) *ᵥ v = (q : ℝ) • v := by
   classical
@@ -216,7 +216,7 @@ theorem matrixTracedHeight.φ {j k : ℕ} {A : Fin j → MatrixFamily g ℚ} (h 
   rw [blockMatrix_apply]
   exact tracedHeight.ite6 _ (h i p q)
 
-theorem wiring_construction (on : HermitianTransfer.HermitianPointsHaveDomainLifts) : WiringFromInputs := fun lin hAux D g m c R n s => by
+theorem wiring_construction (on : HermitianTransfer.HermitianPointsHaveDomainLifts) : PeriodRepresentationFromInverseAndTorsion := fun lin hAux D g m c R n s => by
   obtain ⟨j, hjSpec, ε, q, q0, cartanForm_map_one, h1, h2, h3⟩ := exists_bounded_commuting_idempotents lin on n s
   obtain ⟨y, u, ⟨hy, u1, hLeMul3⟩, hPairSpec⟩ := hAux D R n
   obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).1 hLeMul3

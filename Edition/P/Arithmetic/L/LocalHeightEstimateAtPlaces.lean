@@ -44,7 +44,7 @@ private theorem val_prod {ι : Type} [Fintype ι] (f : ι → K) (hf : ∀ i, f 
 
 private theorem val_mul_inv {a : K} (ha : a ∈ z.A) (hai : a⁻¹ ∈ z.A) (h0 : a ≠ 0) :
     z.val a * z.val a⁻¹ = 1 := by
-  rw [← LiftedPairHeightBounds.mem_and_val_mul z ha hai, mul_inv_cancel₀ h0, val_one2]
+  rw [← LiftedPairHeightBounds.val_mul_of_mem z ha hai, mul_inv_cancel₀ h0, val_one2]
 
 end Value
 
@@ -178,7 +178,7 @@ private theorem exists_unit_choice (hL : ProductFormulaProperties) {K F : Type} 
     have hNormInvLt : w.norm (z.val x⁻¹) < 1 := by rw [hi]; exact inv_lt_one_of_one_lt₀ h
     have hf : unitTriple x 2 = -(x⁻¹ * x⁻¹) := by simp [unitTriple, sq]
     have hNormSq : w.norm (z.val (unitTriple x 2)) = (w.norm (z.val x))⁻¹ * (w.norm (z.val x))⁻¹ := by
-      rw [hf, val_neg2 z (z.A.mul_mem hxi hxi), norm_neg2 hL, LiftedPairHeightBounds.mem_and_val_mul z hxi hxi, norm_mul2 hL, hi]
+      rw [hf, val_neg2 z (z.A.mul_mem hxi hxi), norm_neg2 hL, LiftedPairHeightBounds.val_mul_of_mem z hxi hxi, norm_mul2 hL, hi]
     refine ⟨2, ?_, by rw [hf]; exact z.A.neg_mem (z.A.mul_mem hxi hxi), by rw [hNormSq]; positivity, ?_⟩
     · change w.norm (z.val (1 + x⁻¹)) = 1
       rw [val_add_of_mem4 z z.A.one_mem hxi, val_one2]
@@ -227,7 +227,7 @@ private theorem exists_unit_family (hL : ProductFormulaProperties) {G : ℕ → 
       ∏ l, w.norm (z.val (unitTriple (P.x (T l)) (c l))) := by
     rw [det_product_formula hD c, val_prod z _ hfA, norm_prod2 hL]
     refine Finset.prod_congr rfl fun l _ => ?_
-    rw [LiftedPairHeightBounds.mem_and_val_mul z (hc l).2.1 (hTripleInvMem l), norm_mul2 hL]
+    rw [LiftedPairHeightBounds.val_mul_of_mem z (hc l).2.1 (hTripleInvMem l), norm_mul2 hL]
     have hinv : w.norm (z.val (ChartHeightSupport.unitTriple2 (P.x (T l)) (c l))) *
         w.norm (z.val (ChartHeightSupport.unitTriple2 (P.x (T l)) (c l))⁻¹) = 1 := by
       rw [← norm_mul2 hL, val_mul_inv z (hTripleMem l) (hTripleInvMem l) (hu0 l), norm_one2 hL]
@@ -276,7 +276,7 @@ private theorem neg_log_le_combined {β j j₀ B Λ S Q : ℝ} (e L : ℕ) (hB :
 
 theorem local_height_estimate : LocalUnitHeightStep := by
   intro hL G G' hG hS hBaseCase hR g P T e s t b hreg F _ _ z w hz ht
-  obtain ⟨hP, hD, hs, he, htS, hUniform, hBaseCoordNeZero, hLogHeightLe⟩ := hreg
+  obtain ⟨hP, hD, hs, he, htS, hbSize, hBaseCoordNeZero, hLogHeightLe⟩ := hreg
   have hGFirst := hG.1
   have hg : 1 ≤ g := by obtain ⟨j, -⟩ := P.proper; have := j.pos; have := hP.1; omega
   have hgLeIterTwo : g ≤ G^[2] g := hGFirst.le_growth_iterate 2 g
@@ -305,23 +305,23 @@ theorem local_height_estimate : LocalUnitHeightStep := by
   have hS0 : 0 ≤ ∑ l, log⁺ (w.norm (z.val (P.x (T l)))) := Finset.sum_nonneg fun _ _ => posLog_nonneg
   have hQ : 0 ≤ (log⁺ (w.norm (z.val b))⁻¹ + 2 * e * ∑ l, log⁺ (w.norm (z.val (P.x (T l))))) / (g + 1) :=
     div_nonneg (add_nonneg posLog_nonneg (mul_nonneg (by positivity) hS0)) (by positivity)
-  obtain ⟨hFirstProp, i₀, hsA, hCoordBound, hA⟩ := hBaseCase g P T s 1 e t (fun _ => b) hP hD hs hg he htS (fun _ => hUniform) ⟨0, hBaseCoordNeZero⟩
+  obtain ⟨uBase, i₀, hsA, hCoordBound, hA⟩ := hBaseCase g P T s 1 e t (fun _ => b) hP hD hs hg he htS (fun _ => hbSize) ⟨0, hBaseCoordNeZero⟩
     (fun O hO hc => by obtain ⟨u, -, hu⟩ := hLogHeightLe O hO hc; exact ⟨u, 0, hu⟩) F z w
     (fun f hf => hz f (LiftedPairHeightBounds.alg_of_size_mono2 hGG' hf)) (fun j => (ht j).trans (hB1 _))
-  have hfin : (e : ℝ) * nonUnitLogNorm w (z.val ∘ hFirstProp) + log (w.bound (factorialPNat (G g))) ≤
+  have hfin : (e : ℝ) * nonUnitLogNorm w (z.val ∘ uBase) + log (w.bound (factorialPNat (G g))) ≤
       log (w.bound (factorialPNat (G' g))) +
         (log⁺ (w.norm (z.val b))⁻¹ + 2 * e * ∑ l, log⁺ (w.norm (z.val (P.x (T l))))) / (g + 1) →
       ∃ u, IsFrame2 (G' g) P T u ∧ -log (w.norm (z.val b)) ≤
         e * (log (w.norm (z.val (P.logJacobian2 u))) - nonUnitLogNorm w (z.val ∘ u)) + log (w.bound (factorialPNat (G' g))) +
           (log⁺ (w.norm (z.val b))⁻¹ + 2 * e * ∑ l, log⁺ (w.norm (z.val (P.x (T l))))) / (g + 1) :=
-    fun hc => ⟨hFirstProp, ⟨fun l => LiftedPairHeightBounds.alg_of_size_mono2 hGG' (hsA l), hCoordBound⟩,
+    fun hc => ⟨uBase, ⟨fun l => LiftedPairHeightBounds.alg_of_size_mono2 hGG' (hsA l), hCoordBound⟩,
       neg_log_le_of_lower e (zero_lt_one.trans_le (hB1 _)) hA hc⟩
-  have hΛ := local_term_bounds hL w (z.val ∘ hFirstProp)
+  have hΛ := local_term_bounds hL w (z.val ∘ uBase)
   have he0 : (0 : ℝ) ≤ e := Nat.cast_nonneg e
   cases w with
   | inl v =>
     apply hfin
-    have h0 : nonUnitLogNorm (Sum.inl v : IndexSet F) (z.val ∘ hFirstProp) = 0 := by simp [nonUnitLogNorm, IndexSet.logNorm2]
+    have h0 : nonUnitLogNorm (Sum.inl v : IndexSet F) (z.val ∘ uBase) = 0 := by simp [nonUnitLogNorm, IndexSet.logNorm2]
     rw [h0]
     linarith
   | inr v =>
@@ -334,7 +334,7 @@ theorem local_height_estimate : LocalUnitHeightStep := by
       obtain ⟨u₀, hF₀, hU₀, hJ₀, hu0Prop⟩ := exists_unit_family hL hGFirst hS hP hD z
         (fun f hf => hz f (LiftedPairHeightBounds.alg_of_size_mono2 h3 hf)) (.inr v) h2
       have hRegular : isUnitStepSetup (G^[2] g) P T e t b := ⟨LiftedPairHeightBounds.pair_bounded_mono hgLeIterTwo hP, hD, hs.trans hgLeIterTwo,
-        he.trans hgLeIterTwo, fun j => LiftedPairHeightBounds.alg_of_size_mono2 hgLeIterTwo (htS j), LiftedPairHeightBounds.alg_of_size_mono2 hgLeIterTwo hUniform, hBaseCoordNeZero, hLogHeightLe⟩
+        he.trans hgLeIterTwo, fun j => LiftedPairHeightBounds.alg_of_size_mono2 hgLeIterTwo (htS j), LiftedPairHeightBounds.alg_of_size_mono2 hgLeIterTwo hbSize, hBaseCoordNeZero, hLogHeightLe⟩
       obtain ⟨u', hF', hU', hUPrimeProp⟩ := hR (G^[2] g) (g + 1) P T e s t b u₀ trivial hGTwo hRegular hF₀ F z v
         (fun f hf => hz f (LiftedPairHeightBounds.alg_of_size_mono2 (hIter3.le.trans h3) hf)) hN (fun j => ht j) hU₀
       have hc' : nonUnitLogNorm (Sum.inr v : IndexSet F) (z.val ∘ u') = 0 := by
@@ -342,14 +342,14 @@ theorem local_height_estimate : LocalUnitHeightStep := by
         rw [if_neg]
         rintro ⟨i, hi⟩
         exact hi (hU' i)
-      have hHeightBound : IsFrame2 (G' g) P T u' :=
+      have hFramePrime : IsFrame2 (G' g) P T u' :=
         ⟨fun l => LiftedPairHeightBounds.alg_of_size_mono2 (hIter3.le.trans h3) (hF'.1 l), hF'.2⟩
       rcases hUPrimeProp with h1 | h1
-      · exact ⟨u', hHeightBound, by rw [hc']; exact neg_log_le_trivial e hLogBoundNonneg hQ h1⟩
+      · exact ⟨u', hFramePrime, by rw [hc']; exact neg_log_le_trivial e hLogBoundNonneg hQ h1⟩
       · by_cases hLogLe65 : log⁺ (IndexSet.norm (.inr v) (z.val b))⁻¹ +
             2 * e * ∑ l, log⁺ (IndexSet.norm (.inr v) (z.val (P.x (T l)))) ≤
               e * ((g + 1 : ℕ) : ℝ) * IndexSet.logNorm2 (.inr v)
-        · exact ⟨u', hHeightBound, by rw [hc']; exact neg_log_le_combined e (g + 1) hLogBoundNonneg hQ hJ₀ hu0Prop h1 hLogLe65⟩
+        · exact ⟨u', hFramePrime, by rw [hc']; exact neg_log_le_combined e (g + 1) hLogBoundNonneg hQ hJ₀ hu0Prop h1 hLogLe65⟩
         ·
           apply hfin
           have hg0 : (0 : ℝ) < g + 1 := by positivity

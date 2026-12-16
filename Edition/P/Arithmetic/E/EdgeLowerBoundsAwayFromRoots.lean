@@ -22,10 +22,10 @@ theorem edge_polynomial_ne_zero_of_max_weight {f : BinaryPolynomial2} {lam μ : 
     unfold edgePolynomial
     rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single m]
     · simp
-    · intro m' hm' hNonzero
+    · intro m' hm' hmPrimeNeM
       rw [Polynomial.coeff_monomial, ite_eq_right_iff]
       intro hContra
-      refine absurd ?_ hNonzero
+      refine absurd ?_ hmPrimeNeM
       have h1 : m' 1 = m 1 := by
         have hw' := (Finset.mem_filter.1 hm').2.trans hw.symm
         unfold wt at hw'
@@ -127,20 +127,20 @@ theorem away_root_bound_of_edge_approx : ApproxImpliesOffRoot := by
     exact hnot (Or.inl ⟨hu0, not_lt.1 h, hcSpec⟩)
   have hRootGap : ∀ a : ℝ, 0 < a → 0 < edgeRootMultiplicity f lam μ a →
       κ * V ^ (lam : ℝ) < |U - a * V ^ (lam : ℝ)| := by
-    intro a ha hLe4
+    intro a ha hMultPos
     by_contra h
-    exact hnot (Or.inr ⟨a, ha, hLe4, not_lt.1 h, hcSpec⟩)
+    exact hnot (Or.inr ⟨a, ha, hMultPos, not_lt.1 h, hcSpec⟩)
   set w : ℝ := U / V ^ (lam : ℝ) with hw
   have hw1 : κ ≤ w := (le_div_iff₀ hVl).2 hULower6.le
   have hwLeA : w ≤ A := (div_le_iff₀ hVl).2 huBound
   have hRootFar : ∀ a : ℝ, 0 < a →
       0 < ((edgePolynomial f lam μ).map (algebraMap ℚ ℝ)).rootMultiplicity a → κ ≤ |w - a| := by
-    intro a ha hLe4
+    intro a ha hMultPos
     have heq : w - a = (U - a * V ^ (lam : ℝ)) / V ^ (lam : ℝ) := by
       rw [hw]
       field_simp
     rw [heq, abs_div, abs_of_pos hVl, le_div_iff₀ hVl]
-    exact (hRootGap a ha hLe4).le
+    exact (hRootGap a ha hMultPos).le
   have hEvalLower := hE w hw1 hwLeA hRootFar
   have happ := hc U V (by rw [abs_of_pos hUPos]; exact huBound) hcSpec
   have hEvalLowerHalf : e / 2 * V ^ (μ : ℝ) ≤ |aeval ![U, V] f| := by

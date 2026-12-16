@@ -84,7 +84,7 @@ theorem bounded_coords_arithmetic_action {F : ℕ → ℕ} (g : MonotoneWithAcke
     simp only [Finset.card_univ, Fintype.card_fin]
     exact (hn.trans ((le_apply_of_ground_relation g B).trans ((le_apply_of_ground_relation g _).trans (le_apply_of_ground_relation g _)))).trans (AlgebraicHeight.ground_le_iterated_scale 4 _)) hm
   exact AlgebraicHeight.alg_bound_mono hs (by rw [← Function.iterate_add_apply]; exact (AlgebraicHeight.iterate_le_A_one_of_large hTripleFBound).trans fin)
-theorem torsion_bound_from_period_generation : torsionBoundFromPeriodGeneration := fun cos F g red consequence_of_torsion_point_inputs dim hDimAux D R s hSCondition => by
+theorem torsion_bound_from_period_generation : IrreducibleFormBoundsFromRowSchedules := fun cos F g red consequence_of_torsion_point_inputs dim hDimAux D R s hSCondition => by
   have e0 : ∀ B, F B ≤ hxPolar F B := fun B => nat_le_iterate_of_bound g (j := 0) (by decide)
   refine ⟨s, ?_, ?_, ?_⟩
   · intro B hB Γ k n f lv sec li

@@ -44,7 +44,7 @@ theorem exists_pencil_reparametrization : ∃ γ : GL (Fin 2) (ZMod p), γ • (
   | coe t =>
     rcases eq_or_ne t 0 with rfl | ht
     · simp [h₂, pencilLine2, incidentLine, affinePointValue]
-    · rw [h₃ t ht, ← X.F_smul_weight t _ ht]
+    · rw [h₃ t ht, ← X.F_smul_invariant t _ ht]
       simp [pencilLine2, incidentLine, affinePointValue, smul_inv_smul₀ ht, add_comm]
 theorem transverse_line_eq_projectiveCombination (r r' : ZMod p) :
     transverseLine X r r' = fun t => X.F (projectiveCombination (e p 1 + r • e p 0) (e p 2 + r' • e p 0) t) := by

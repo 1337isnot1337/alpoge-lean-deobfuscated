@@ -27,13 +27,13 @@ theorem SizeBound2.saturation_map_saturation_eq (o : CoreFoundations) {N : ℕ} 
   exact (congrArg hom_isSaturated (o.field N K L (gen G)).2.1.symm).trans (o.sat N L _).2.1
 
 theorem integral_model_height_relation : CoreFoundations → GeneralTypeYieldsSections → PrimeIffPrimeToDegree → ApproachBaseChangeIff → ApproachHeightBound → ProjectionHeightModel → IntegralModelWitnesses → UniformlyBounded2 FiltrationYieldsApproach → IntegralModelHeightRelation := by
-  rintro o ⟨cm, pm, hm⟩ ir hHeightOffdiag ⟨E, pE, ch, twistedBlock, hh⟩ ⟨finalCost, pb, hb⟩ ⟨r1, ce, hNormEndpoints, r2⟩ hPhaseFinite
+  rintro o ⟨cm, pm, hm⟩ ir hHeightOffdiag ⟨E, pE, ch, twistedBlock, hh⟩ ⟨finalCost, pb, hb⟩ ⟨r1, ce, hCeComputable, r2⟩ hUniformApproach
   have ad : ∀ {f g : ℕ → ℕ}, Computable f → Computable g → Computable fun σ => f σ + g σ := fun a b => ((o.addClosure _ _).2 a b).1
-  obtain ⟨cf, pf, hf⟩ := hPhaseFinite (fun σ k => E (σ + k + k))
+  obtain ⟨cf, pf, hf⟩ := hUniformApproach (fun σ k => E (σ + k + k))
     (pE.comp (Primrec.nat_add.comp (Primrec.nat_add.comp Primrec.fst Primrec.snd) Primrec.snd).to_comp)
   obtain ⟨g, hgVal, hgBound, hgRest⟩ := o.valuationInput ch twistedBlock
   obtain ⟨e₀, p0, e0⟩ : ∃ e₀ : ℕ → ℕ, Computable e₀ ∧ ∀ σ, e₀ σ = ce (σ + σ + 1) :=
-    ⟨_, hNormEndpoints.comp (ad (ad .id .id) (.const 1)), fun _ => rfl⟩
+    ⟨_, hCeComputable.comp (ad (ad .id .id) (.const 1)), fun _ => rfl⟩
   obtain ⟨s₁, p1, e1⟩ : ∃ s₁ : ℕ → ℕ, Computable s₁ ∧ ∀ σ, s₁ σ = σ + σ + cm σ + e₀ σ + e₀ σ :=
     ⟨_, ad (ad (ad (ad .id .id) pm) p0) p0, fun _ => rfl⟩
   obtain ⟨s₂, p2, e2⟩ : ∃ s₂ : ℕ → ℕ, Computable s₂ ∧ ∀ σ, s₂ σ = s₁ σ + cf (s₁ σ) + cf (s₁ σ) :=

@@ -20,7 +20,7 @@ theorem exists_cyclotomic_character (K : ComplexSubfield) : ∃ χ : absoluteGal
 
 theorem exists_torsion_galois_representation {κ G Γ : Type} [Fintype κ] [DecidableEq κ] [AddCommGroup G] [Monoid Γ] [DistribMulAction Γ G]
     {π : (κ → ℚ) →+ G} (ker : ∀ q, π q = 0 ↔ ∃ m : κ → ℤ, q = fun i => (m i : ℚ))
-    (jet_block_map_eq_top : ∀ (N : ℕ+) P, (N : ℕ) • P = 0 → P ∈ π.range) : ∃ ρ : Γ →* Matrix κ κ ProfiniteIntegers2,
+    (torsionMemRange : ∀ (N : ℕ+) P, (N : ℕ) • P = 0 → P ∈ π.range) : ∃ ρ : Γ →* Matrix κ κ ProfiniteIntegers2,
       ∀ (s : Γ) (N : ℕ+) (m m' : κ → ℤ), s • π (fun i => m i / N) = π (fun i => m' i / N) ↔
         (ρ s).map (· N) *ᵥ (fun i => (m i : ZMod N)) = fun i => (m' i : ZMod N) := by
   have z (N : ℕ+) : ((N : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.2 N.ne_zero
@@ -35,7 +35,7 @@ theorem exists_torsion_galois_representation {κ G Γ : Type} [Fintype κ] [Deci
   choose c hc using fun (s : Γ) (N : ℕ+) (j : κ) => show ∃ m, s • ν N (Pi.single j 1) = ν N m by
     have t : (N : ℕ) • s • ν N (Pi.single j 1) = 0 := by
       rw [smul_comm, ← map_nsmul, (eq N _ 0).2 (by ext; simp), map_zero, smul_zero]
-    obtain ⟨q, e⟩ := jet_block_map_eq_top N _ t
+    obtain ⟨q, e⟩ := torsionMemRange N _ t
     obtain ⟨m, k⟩ := (ker _).1 ((π.map_nsmul _ _).trans (e ▸ t))
     exact ⟨m, e.symm.trans (congrArg π (funext fun i => (eq_div_iff (z N)).2 (by simpa [mul_comm] using congrFun k i)))⟩
   let r (s : Γ) : Matrix κ κ ProfiniteIntegers2 := of fun i j N => c s N j i

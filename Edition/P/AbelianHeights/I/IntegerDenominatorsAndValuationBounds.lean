@@ -63,11 +63,11 @@ end LocalPowerBound
 
 open Module NumberField IsDedekindDomain Neron2 LocalPowerBound in
 open scoped NNReal ENNReal nonZeroDivisors in
-public theorem local_power_bound_holds : idealHeightStep := by
-  intro hSL hPowBound hESpec hDBound L K F _ _ _ _ _ _ a ψ hClosed g m J r hBound hr hMult hloc
+public theorem ideal_height_step_holds : idealHeightStep := by
+  intro hSL hPowBound hESpec hDBound L K F _ _ _ _ _ _ a ψ hClosed g m J r hJNeZero hr hMult hloc
   classical
   obtain ⟨d₀, hdZeroMem, hd₀⟩ : ∃ d₀ ∈ J, d₀ ≠ 0 := by
-    have hJNeBot : (J : Submodule (𝓞 L) L) ≠ ⊥ := fun h => hBound (FractionalIdeal.coeToSubmodule_eq_bot.mp h)
+    have hJNeBot : (J : Submodule (𝓞 L) L) ≠ ⊥ := fun h => hJNeZero (FractionalIdeal.coeToSubmodule_eq_bot.mp h)
     exact Submodule.exists_mem_ne_zero_of_ne_bot hJNeBot
   obtain ⟨hSFin, hSA⟩ := hPowBound L K F a ψ hClosed g m
   set S₀ := (HeightOneSpectrum.Support.finite (𝓞 L) d₀⁻¹).toFinset with hSZero
@@ -80,7 +80,7 @@ public theorem local_power_bound_holds : idealHeightStep := by
   have hmem : ∀ d ∈ J, d ^ k * (D : L)⁻¹ ∈ J' := fun d hd =>
     FractionalIdeal.mul_mem_mul (by rw [← FractionalIdeal.mem_coe, FractionalIdeal.coe_pow]; exact Submodule.pow_mem_pow _ hd k)
       (FractionalIdeal.mem_spanSingleton_self _ _)
-  have hNormNe : FractionalIdeal.absNorm J ≠ 0 := FractionalIdeal.absNorm_eq_zero_iff.not.mpr hBound
+  have hNormNe : FractionalIdeal.absNorm J ≠ 0 := FractionalIdeal.absNorm_eq_zero_iff.not.mpr hJNeZero
   have hnorm : FractionalIdeal.absNorm J' = FractionalIdeal.absNorm J ^ k * ((D : ℚ)⁻¹) ^ finrank ℚ L := by
     rw [hJ', map_mul, map_pow, FractionalIdeal.absNorm_span_singleton,
       show ((D : L))⁻¹ = algebraMap ℚ L ((D : ℚ)⁻¹) by rw [map_inv₀, map_natCast], Algebra.norm_algebraMap,

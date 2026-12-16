@@ -117,14 +117,14 @@ open Top (boundedSubspaceWithPrime)
 open hPowDiv2 (hMem8 hasBoundedRepresentationData)
 variable {S : Scheme2} {D D' D'' : Datum2}
 theorem exists_bounded_presentation3 {level16 : ℕ} (exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 level16) (ty : TorusDecompositionFacts) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (t1 : HeightSizeComparisons) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) {α : SymplecticGrowth D D'} {𝒰 R₀}
-    (expDot : PureShimuraBounds2.EffectiveStabilizerBounds.BoundedHomAndStabilizerData S 𝒰 R₀ α) (lR : R₀ ≤ level16) (r1 : ∀ W ∈ 𝒰, ∃ c ≤ level16, PureShimuraBounds2.Setup6.TrdegTowerFormula S D' W c) : ∃ c ≤ PureShimuraBounds2.A 60 level16,
+    (expDot : PureShimuraBounds2.EffectiveStabilizerBounds.BoundedHomAndStabilizerData S 𝒰 R₀ α) (lR : R₀ ≤ level16) (r1 : ∀ W ∈ 𝒰, ∃ c ≤ level16, PureShimuraBounds2.Setup6.KillingProjectionExponent S D' W c) : ∃ c ≤ PureShimuraBounds2.A 60 level16,
       ∀ y k η U (Z B : ℕ), (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η → IsMinimalFlat D U y → finrank ℚ k + η + 2 ≤ Z → Z ^ c ≤ B →
         ∃ γ ∈ D'.level2 3, (∀ a ∈ U, α *ᵥ a = 0 → a = 0) → HasGoodImage S U y 𝒰 (castMap2 γ * α) B := by
   obtain ⟨⟨h, U₀, s, l, ⟨N₀, hNBound, n0⟩, cl⟩, ⟨hDist7, p0⟩, ⟨c₁, l₁, hm⟩, c₄, l₄, hExceptionRate⟩ := expDot
   have := hNBound.trans lR; have := l₁.trans lR; have := l₄.trans lR
   have a0 : ∀ y ∈ D.X, D'.IsAdmissibleExtension U₀ (realMatrix α *ᵥ y) := fun y u => ⟨h.2 y u, s.1.1, mem_real_span_iff_rho_add_central.2 fun φ => functional_comp_realMatrix_mulVec φ α y ▸ l _⟩
   obtain ⟨c₀, PP, ⟨-, hRed⟩, -, smul_of_isIntegral⟩ := hDist7.red
-  obtain ⟨c₂, _, r1⟩ : ∃ c₂ ≤ level16, ∀ W ∈ 𝒰, ∃ c' ≤ c₂, PureShimuraBounds2.Setup6.TrdegTowerFormula S D' W c' := ⟨_, le_rfl, r1⟩
+  obtain ⟨c₂, _, r1⟩ : ∃ c₂ ≤ level16, ∀ W ∈ 𝒰, ∃ c' ≤ c₂, PureShimuraBounds2.Setup6.KillingProjectionExponent S D' W c' := ⟨_, le_rfl, r1⟩
   have hPerP := fun P (m : P ∈ PP) => exists_bounded_special_vector hDist7.hundred_le_lam overflow_le_bucket_capacity minLie t1 hDist7 p0 le_rfl (smul_of_isIntegral P m).1
   generalize h3 : PureShimuraBounds2.A 40 R₀ = c₃ at hPerP
   replace h3 : c₃ ≤ PureShimuraBounds2.A 40 level16 := h3.ge.trans ((ack_mono_right 6).iterate 40 lR)
@@ -217,7 +217,7 @@ theorem killing_inverse_height_bound {level16 : ℕ} (exists_model_with_given_pe
   rw [Nat.cast_one, one_smul, ← Matrix.mul_one (hMem8 _), ← mul_smul_comm, ← e, ← Matrix.mul_assoc, mul_eq_one_comm.1 (killing_mul_rat_inv_eq_one D),
     Matrix.one_mul]
 theorem _root_.PureShimuraBounds2.EffectiveStabilizerBounds.reduce2 (ty : TorusDecompositionFacts) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (hCombined3 : IntegralScalingHeightBound) (m0 : FrobeniusNorm) (k : K)
-    (height_bound_of_offdiag : MinimalLieDomainGaloisTransport) (productCompatibility_holds : ProductCompatibility3) (pc : hasSizeBound) (sp : BoundedSymplecticDiagonalization) (t1 : HeightSizeComparisons) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (S : Scheme2) : PureShimuraBounds2.EffectiveStabilizerBounds.correspondenceStabilizerBound S := fun D R₀ level16 ι _ E α β 𝒰 prodB lR ln lc a0 a2 => by
+    (height_bound_of_offdiag : MinimalLieDomainGaloisTransport) (productCompatibility_holds : ProductCompatibility3) (pc : hasSizeBound) (sp : BoundedSymplecticDiagonalization) (t1 : HeightSizeComparisons) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (S : Scheme2) : PureShimuraBounds2.EffectiveStabilizerBounds.PeriodWitnessBoundFromFactorizations S := fun D R₀ level16 ι _ E α β 𝒰 prodB lR ln lc a0 a2 => by
   have exists_model_with_given_periods : PureShimuraBounds2.ScaleAtLeast65536 level16 := prodB.trans lR
   have := ln.trans lR; have := lc.trans lR
   have m : ∀ j, PureShimuraBounds2.A j R₀ ≤ PureShimuraBounds2.A j level16 := fun j => (ack_mono_right 6).iterate j lR

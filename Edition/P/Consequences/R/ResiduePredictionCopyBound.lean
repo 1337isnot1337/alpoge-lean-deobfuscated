@@ -58,12 +58,12 @@ theorem prediction_sq_le_close_copy_prob {P : Finset (HeightOneSpectrum (𝓞 K)
     (hB : B.Nonempty) (hC : C.Nonempty) (hcNotZero : (0 : K) ∉ C) (hWitness : σ.IsStandard P A C) (q : HeightOneSpectrum (𝓞 K))
     {Δ : ℕ} (hΔ : 1 ≤ Δ) (m : K → ℤ) (R₀ : ℕ) (τ : Quotient σ.F → ℤ × Set K) {κ' : ℝ} (hκ' : 0 ≤ κ')
     (h : κ' ≤ (σ.extendedGroupLaw B C).hProb2 fun ω =>
-      (importedProjectiveLevelBound q m Δ ω.2.2, valuationResidueClass q (lift Δ + importedProjectiveLevelBound q m Δ ω.2.2) ω.2.2) = τ (Quotient.mk σ.F (ω.1, ω.2.2)) ∧
+      (roundedValuationLevel q m Δ ω.2.2, valuationResidueClass q (lift Δ + roundedValuationLevel q m Δ ω.2.2) ω.2.2) = τ (Quotient.mk σ.F (ω.1, ω.2.2)) ∧
         R₀ ≤ σ.hRep4 C ω.1 ω.2.2) :
     κ' ^ 2 ≤ σ.nearPairMass B C q Δ R₀ := by
   set μ := σ.extendedGroupLaw B C with hMuDef
   have hμ : μ.IsProbability := triple_law_is_probability2 hWitness.2.1 hB hC
-  set T : K × K × K → ℤ × Set K := fun ω => (importedProjectiveLevelBound q m Δ ω.2.2, valuationResidueClass q (lift Δ + importedProjectiveLevelBound q m Δ ω.2.2) ω.2.2)
+  set T : K × K × K → ℤ × Set K := fun ω => (roundedValuationLevel q m Δ ω.2.2, valuationResidueClass q (lift Δ + roundedValuationLevel q m Δ ω.2.2) ω.2.2)
   let rep : K × Quotient σ.lam × Quotient σ.mu → K × K × K := fun w =>
     if hw : ∃ ω ∈ μ.supp, σ.hIncl ω = w then hw.choose else (0, 0, 0)
   have hrep : ∀ ω ∈ μ.supp, rep (σ.hIncl ω) ∈ μ.supp ∧ σ.hIncl (rep (σ.hIncl ω)) = σ.hIncl ω := by
@@ -102,7 +102,7 @@ theorem prediction_sq_le_close_copy_prob {P : Finset (HeightOneSpectrum (𝓞 K)
   refine ⟨(hG x.1 hx'.1).1 hE.2, ?_⟩
   have hc0 : x.1.2.2 ≠ 0 := fun h0 => hcNotZero (h0 ▸ (hsupp _ hx'.1).2.2)
   obtain ⟨hl, hs⟩ := Prod.mk.injEq _ _ _ _ ▸ hE.1
-  have hmem : x.2.2.2 ∈ valuationResidueClass q (lift Δ + importedProjectiveLevelBound q m Δ x.1.2.2) x.1.2.2 := by
+  have hmem : x.2.2.2 ∈ valuationResidueClass q (lift Δ + roundedValuationLevel q m Δ x.1.2.2) x.1.2.2 := by
     rw [hs]
     simp [valuationResidueClass]
   exact eq_or_relative_valuation_large q m hΔ hc0 hmem

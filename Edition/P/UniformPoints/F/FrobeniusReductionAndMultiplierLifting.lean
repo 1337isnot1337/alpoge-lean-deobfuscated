@@ -64,12 +64,12 @@ theorem exists_multiplier_of_reduction_growth {W : ValuationFamily Qbar} (red : 
   have : boundedStrip Qbar Qbar := hFlatRep (fg_top_iff.2 inferInstance)
   have e0 : ∃ᶠ p in primesAtTop, p.Prime ∧ p ≡ 1 [MOD s] := frequently_inf_principal.2 ((Nat.frequently_atTop_modEq_one s0.ne').mono fun _ a => ⟨a.1, a⟩)
   have e1 : ∀ᶠ p in primesAtTop, (card τ + 2) * (s + 1) ≤ p := mem_inf_of_left (eventually_ge_atTop _)
-  obtain ⟨p, ⟨pp, p1⟩, l, ⟨⟨o⟩, _, _⟩, hPrimeCondition, hSlope, hTraceCompat, n1, hnMem3, hFinalBound⟩ := (e0.and_eventually (e1.and ((reductionAxioms_holds W red Qbar S).1.and (((residue_degree_trace_compat W red S S).2 σ w Δ (survives f)).and
+  obtain ⟨p, ⟨pp, p1⟩, l, ⟨⟨o⟩, _, _⟩, hRedDeriv, hSlope, hTraceCompat, n1, hyRedNeZero, hLiftMult⟩ := (e0.and_eventually (e1.and ((reductionAxioms_holds W red Qbar S).1.and (((residue_degree_trace_compat W red S S).2 σ w Δ (survives f)).and
     (((residue_degree_trace_compat W red S S).2 _ _ Δ' (survives f')).and (Eventually.and hGrowth46 ((nz red q0).and ((nz red hyPos).and (eventually_lift_common_multiplier red fN (Finset.univ.image z)))))))))).exists
   have l' : s + 1 ≤ p := (Nat.le_mul_of_pos_left _ (Nat.succ_pos _)).trans l
   obtain ⟨j, hj⟩ := (Nat.modEq_iff_dvd' l').1 (Nat.ModEq.trans (Nat.add_mod_left s 1) p1.symm)
   replace hj : p = s * j + (s + 1) := by omega
-  obtain ⟨D, r, -⟩ := hPrimeCondition
+  obtain ⟨D, r, -⟩ := hRedDeriv
   obtain ⟨D', r', -⟩ := hSlope
   obtain ⟨C, c⟩ := DerivationHeights.Frame2.exists_cartier_operator _ _ _ σ _ D pp r
   obtain ⟨C', c'⟩ := DerivationHeights.Frame2.exists_cartier_operator _ _ _ _ _ D' pp r'
@@ -77,9 +77,9 @@ theorem exists_multiplier_of_reduction_growth {W : ValuationFamily Qbar} (red : 
     rw [← reduce_one3 (W := W S p)]
     exact hMeasB (subset_span (mem_insert _ _))
   obtain ⟨a, a0, a1, a2⟩ := exists_nonzero_common_multiplier C (residueImage2 (W S p) ∘ Sum.elim t z) c'.gen c.lin ((c.mon fun _ => ⟨p - 1, Nat.sub_lt pp.pos one_pos⟩).trans (if_pos fun _ => Nat.sub_add_cancel pp.one_le))
-    (hOneMem (range t)) (fun i => hMeasB (subset_span (.inr ⟨i, rfl⟩))) (hOneMem (range z)) (fun i => hMeasB (subset_span (.inr ⟨i, rfl⟩))) n1 hnMem3 (hMeasB (mem_span_singleton_self q)) (hMeasB my)
+    (hOneMem (range t)) (fun i => hMeasB (subset_span (.inr ⟨i, rfl⟩))) (hOneMem (range z)) (fun i => hMeasB (subset_span (.inr ⟨i, rfl⟩))) n1 hyRedNeZero (hMeasB (mem_span_singleton_self q)) (hMeasB my)
     (((mul_le_mul' le_rfl ((mul_le_mul' (residueImageSpan_pow_le _ _ _ _) (residueImageSpan_pow_le _ _ _ _)).trans (residueImageSpan_mul_le _ _ _ _))).trans (residueImageSpan_mul_le _ _ _ _)).trans (reduced_span_mono _ _ le)) hj l (hTraceCompat C c j _ (Finset.mem_singleton_self _) hj)
-  obtain ⟨h, h1, h2, rfl⟩ := hFinalBound a a0 (image_mono u a1) fun y m => by
+  obtain ⟨h, h1, h2, rfl⟩ := hLiftMult a a0 (image_mono u a1) fun y m => by
     obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 m
     exact image_mono u (a2 i)
   exact ⟨h, fun e => a0 (e ▸ reduce_zero3), h1, fun j => h2 _ (Finset.mem_image_of_mem _ (Finset.mem_univ j))⟩
@@ -89,11 +89,11 @@ theorem residue_multiplier_criterion (hDualDerivations : UniformBounds2.DualDeri
   classical
   obtain ⟨W, red⟩ := DerivationHeights.ModPReduction.definingMatrixHeightBound_holds (k := Qbar)
   obtain ⟨d, hd, -, -, -, k⟩ := hAdaptedBasisProps Qbar L f.fg σ O u i coordWeight
-  obtain ⟨hImage, hImageBound⟩ := k S φ w hSurj21 lo cs hw
+  obtain ⟨hFgS, hwTransBasis⟩ := k S φ w hSurj21 lo cs hw
   have := hFlatRep f.fg
-  have := hFlatRep hImage
-  obtain ⟨Δ, f₁, -⟩ := (hDualDerivations Qbar S hImage _ w hImageBound).1
-  obtain ⟨Δ', f₂, -⟩ := (hDualDerivations Qbar S hImage _ _ hTransBasis16).1
+  have := hFlatRep hFgS
+  obtain ⟨Δ, f₁, -⟩ := (hDualDerivations Qbar S hFgS _ w hwTransBasis).1
+  obtain ⟨Δ', f₂, -⟩ := (hDualDerivations Qbar S hFgS _ _ hTransBasis16).1
   obtain ⟨M, hM, hGrowth46, -, l⟩ := lim W red L σ u s (s + 1) _ _ s0 hSuccLevel (fg_span_singleton η) E f
   have hMulMem : ∀ m ∈ M, u i * m ∈ O := fun m q => exists_prime_valuation_of_not_integral hLocalJacobian f d coordWeight un (l O d 0 _ (inv_ne_zero un.1) (.inl ⟨1, by
     rw [map_inv₀]

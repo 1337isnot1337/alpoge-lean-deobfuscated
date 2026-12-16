@@ -33,16 +33,16 @@ theorem order_nonneg_iff2 : 0 ≤ projectiveVanishingOrder w x ↔ w.valuation L
 
 theorem factorial_order_le (e1 : 1 ≤ hEvalSingle w) (μ : ℕ) : projectiveVanishingOrder w (μ.factorial : L) ≤ μ * hEvalSingle w := by
   have := w.isPrime
-  have hPGe3 : ringChar (𝓞 L ⧸ w.asIdeal) ≠ 0 := fun h => by simp [hEvalSingle, h, projectiveVanishingOrder] at e1
+  have hResCharNeZero : ringChar (𝓞 L ⧸ w.asIdeal) ≠ 0 := fun h => by simp [hEvalSingle, h, projectiveVanishingOrder] at e1
   have : Fact (ringChar (𝓞 L ⧸ w.asIdeal)).Prime :=
-    ⟨(CharP.char_is_prime_or_zero (𝓞 L ⧸ w.asIdeal) _).resolve_right hPGe3⟩
-  obtain ⟨v, t, hFactorialDecomp, e⟩ := Nat.exists_eq_pow_mul_and_not_dvd μ.factorial_ne_zero _ this.out.ne_one
+    ⟨(CharP.char_is_prime_or_zero (𝓞 L ⧸ w.asIdeal) _).resolve_right hResCharNeZero⟩
+  obtain ⟨v, t, hResCharNotDvd, e⟩ := Nat.exists_eq_pow_mul_and_not_dvd μ.factorial_ne_zero _ this.out.ne_one
   have v1 : v ≤ μ := ((padicValNat_dvd_iff_le μ.factorial_ne_zero).1 ⟨t, e⟩).trans (padicValNat_factorial_le _ μ)
   have t1 : w.valuation L (t : L) = 1 := by
     rw [← map_natCast (algebraMap (𝓞 L) L), HeightOneSpectrum.valuation_eq_one_iff_notMem,
       ← Ideal.Quotient.eq_zero_iff_mem, map_natCast, ringChar.spec]
-    exact hFactorialDecomp
-  rw [e, Nat.cast_mul, Nat.cast_pow, order_mul19 (pow_ne_zero _ (by exact_mod_cast hPGe3)) (by
+    exact hResCharNotDvd
+  rw [e, Nat.cast_mul, Nat.cast_pow, order_mul19 (pow_ne_zero _ (by exact_mod_cast hResCharNeZero)) (by
     rintro h; simp [h] at t1), order_pow21, projectiveVanishingOrder.eq_def w (t : L), t1, WithZero.log_one, neg_zero, add_zero]
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast v1) (zero_le_one.trans e1)
 
@@ -180,8 +180,8 @@ theorem c4_mem_of_j_mem (P : SixthRootPoint) (h : modularJ P.τ ∈ O) : P.c₄ 
     field_simp
 
 theorem weighted_congruence_bound_of_lift (E : Ext) (W : FinitePlaceFacts2) (hL : LiftStatement) (localization : Loc) : ComputableBound := by
-  intro p hp i y U hUCondition hOneLeY y2 c L _ _ ι τ P j j' hj hj' c1 c2 s k hs
-  obtain ⟨N, A, r, b, β, n, m, R, C⟩ := hL p i y hUCondition hOneLeY y2
+  intro p hp i y U hPGe37 hOneLeY y2 c L _ _ ι τ P j j' hj hj' c1 c2 s k hs
+  obtain ⟨N, A, r, b, β, n, m, R, C⟩ := hL p i y hPGe37 hOneLeY y2
   have p0 := hp.out.pos
   choose μ hMuSpec15 hMuBound15 hOrder25 using fun t => C.order U τ t c
   have d := core_mdifferentiable C.toCore c τ
@@ -207,7 +207,7 @@ theorem weighted_congruence_bound_of_lift (E : Ext) (W : FinitePlaceFacts2) (hL 
       rwa [← mul_assoc, ← map_mul, one_pow, one_pow, one_mul, one_mul, inv_mul_cancel₀ hFactorialCastNeZero, map_one,
         one_mul] at this)
     (fun φ => 2 * 10 ^ 35 * (ν + N) * (log⁺ ‖φ j‖ + log⁺ ‖φ j'‖ + log p ^ 3)) fun φ σ h => by
-      simpa only [← hj, ← hj', h] using log_norm_le_of_first_nonzero_derivative C c hUCondition J e hXi2 z σ
+      simpa only [← hj, ← hj', h] using log_norm_le_of_first_nonzero_derivative C c hPGe37 J e hXi2 z σ
   obtain ⟨t0, t1, t2⟩ := height_component_bounds j
   obtain ⟨hJPrimeComponentBound, hJPrimeLower, hJPrimeUpper⟩ := height_component_bounds j'
   have e1 : ∀ w : HeightOneSpectrum (𝓞 L), (0 : ℝ) ≤ hEvalSingle w := fun w => by
@@ -233,7 +233,7 @@ theorem weighted_congruence_bound_of_lift (E : Ext) (W : FinitePlaceFacts2) (hL 
             have lv := scaled_core_integral_cusp_expansions (O := O) (τ := τ) C.toCore c ha (one_mem O) (by
               rw [one_mul, ← hj, hO]; exact order_nonneg_iff2.1 g.2.1)
             simp only [one_pow, one_mul] at lv
-            have := localization O p A (R U τ) hUCondition (by
+            have := localization O p A (R U τ) hPGe37 (by
                 simpa only [map_inv₀, map_mul, map_ofNat, map_natCast] using
                   (hO _).2 (order_nonneg_iff2.1 (show 0 ≤ projectiveVanishingOrder w (6 * p : L)⁻¹ by rw [order_inv12]; omega)))
               lv P {Q ∈ s w | lo y U τ Q.τ ≠ 0} (fun Q => μ Q.τ) (fun Q => ι x ^ k w Q) ν ρ
@@ -276,7 +276,7 @@ theorem weighted_congruence_bound_of_lift (E : Ext) (W : FinitePlaceFacts2) (hL 
             (f1.trans (mul_le_mul_of_nonneg_left ?_ ν.cast_nonneg))))
         split_ifs <;> first | linarith | omega
   have D : (0 : ℝ) < finrank ℚ L := by exact_mod_cast finrank_pos
-  have hPGe3 : (37 : ℝ) ≤ p := by exact_mod_cast hUCondition
+  have hPGe3 : (37 : ℝ) ≤ p := by exact_mod_cast hPGe37
   have l1 : 1 ≤ log p := by
     rw [le_log_iff_exp_le (by positivity)]
     linarith [exp_one_lt_d9]

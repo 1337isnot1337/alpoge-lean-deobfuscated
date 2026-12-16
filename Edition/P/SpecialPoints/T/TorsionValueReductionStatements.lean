@@ -69,7 +69,7 @@ def HomogeneousEquationDegreeCutoff : Prop := ∀ (e Δ : ℕ) (Y κ : Type) [Fi
   (∀ j ≤ Δ * (e + 1) ^ e, ∀ P, P.IsHomogeneous j → V P → eval x P = 0) → ∀ j P, P.IsHomogeneous j → V P → eval x P = 0
 def LinearDescentOfTrivialTorsionFiber : Prop := ∀ (σ : Type) [Fintype σ] R (S : (σ → ℂ) → Prop) x, ScaleAtLeast65536 R → Fintype.card σ ≤ R → coeffBound2 R S → S x →
   (∀ᶠ x' in 𝓝[≠] x, ¬ S x') → hasBoundedCoords ℂ (A 15 R) x
-def GaloisAnnihilatorHeightBound : Prop := ∀ (n : ℕ) (l : Fin n → ℂ) (f : (Fin n → ℂ) → ℂ) (O : ValuationSubring ℂ) (π a : ℂ), π ≠ 0 → O.valuation π < 1 →
+def AnalyticDilationRigidity : Prop := ∀ (n : ℕ) (l : Fin n → ℂ) (f : (Fin n → ℂ) → ℂ) (O : ValuationSubring ℂ) (π a : ℂ), π ≠ 0 → O.valuation π < 1 →
   (∀ i, O.valuation (l i) = O.valuation π) → AnalyticAt ℂ f 0 → (∀ᶠ v in 𝓝 0, f (l * v) = a * f v) →
   (a = 1 → ∀ᶠ v in 𝓝 0, f v = f 0) ∧ (O.valuation a = O.valuation π → ∀ᶠ v in 𝓝 0, f v = fderiv ℂ f 0 v)
 def GlobalProportionalityOfForms : Prop := ∀ (D : Datum2) Γ Y k r (a b : _ → Fin r → ℂ), GradingRep D Γ Y → (∀ i, coefficientSpace D Γ 1 k (a · i) ∧ coefficientSpace D Γ 1 k (b · i)) → Db D k b →

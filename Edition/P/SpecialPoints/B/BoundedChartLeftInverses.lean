@@ -43,7 +43,7 @@ theorem chart_witnesses_of_bounded_matrix (s : isBoundedDatum D R) (c : Function
 
 variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F)
 include g
-theorem uniform_matrix_entries_of_valuation (h : ValuationMatrixBounds.valuationBounds3 F) : uniformMatrixEntryBound F := fun D R b s l =>
+theorem uniform_matrix_entries_of_valuation (h : ValuationMatrixBounds.QuadraticFormGrowthAtPeriodPoints F) : uniformMatrixEntryBound F := fun D R b s l =>
   have := (J.le_ground_apply g R).trans l
   killing_positive_lattice_bound (le_trans (by decide) (s.1.trans this)) (s.2.1.1.trans this) fun y m => ((h D R b s l).1 y m).imp_right (·.1)
 theorem uniform_chart_witness_bound : uniformChartWitnessBound (hxPolar F) := fun _ R _ s l c h => chart_witnesses_of_bounded_matrix s c h.1 ((ValuationMatrixBounds.A_iterate_le_iterate g R (i := 0) (k := 9)).trans (ValuationMatrixBounds.iterate_le_of_scale_le g l))

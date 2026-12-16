@@ -93,7 +93,7 @@ end ArithmeticCore.Pipeline.LocalChartSelection
 namespace ArithmeticCore.Pipeline
 open PlaneChartConstruction LocalChartSelection
 
-theorem nodal_specialization_and_charts (h : HypPlaneHeight) : DerivationDivisorSpecializationAndCharts := by
+theorem nodal_specialization_and_charts (h : HypMonicGeneratingModel) : DerivationDivisorSpecializationAndCharts := by
   intro K L _ _ _ _ _ _ W hW f m Q ν T d C hd hC
   have := residue_field_hypotheses_of_rat_mem L h.toHypPrimitiveModel hW
   exact ⟨exists_nodal_reduction_inv ν T, exists_divisor_specialization_deg ν T hd hC, fun k η hη U hU s hr => exists_good_chart_with_unit_ratio ν T hd hC hη hU s hr⟩

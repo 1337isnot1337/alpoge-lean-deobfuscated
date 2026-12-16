@@ -67,8 +67,8 @@ theorem EquivariantFiltrationPair.exists_lift (j : EquivariantEmbedding b a) (X 
             H φ := Function.invFun j.toFiltration3 (X.H φ)
             F_equivariant g d hd := inj ?_
             G_equivariant g φ hφ := inj ?_
-            F_smul_weight c d hc := by rw [X.F_smul_weight c d hc]
-            H_smul_weight c φ hc := by rw [X.H_smul_weight c φ hc]
+            F_smul_invariant c d hc := by rw [X.F_smul_invariant c d hc]
+            H_smul_invariant c φ hc := by rw [X.H_smul_invariant c φ hc]
             mean := ?_
             isOpposite_base := (mapFiltration_isOpposite_iff j.hom (j.size2 Unit)).1 ?_
             inner_zero_left3 := ?_

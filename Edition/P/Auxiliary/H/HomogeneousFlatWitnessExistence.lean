@@ -21,7 +21,7 @@ namespace AuxiliaryTheory.PlanarValuation
 
 theorem exists_witness_of_pos_homogeneous (F : Flat) (hF : F.PositivelyHomogeneous) : Nonempty (SchemeDimensionModel F) := by
   obtain ⟨r, hr, hs⟩ := exists_eigen_rank_limit F
-  have h0 : PartitionFiltrationModel r := ⟨hs, hr.move, hr.chain_of_normal, hr.add⟩
+  have h0 : PartitionFiltrationModel r := ⟨hs, hr.move, hr.gaussianRealizable_quantileInner_of_comparable, hr.add⟩
   obtain ⟨ρ⟩ := r.nonempty_realization
   obtain ⟨m⟩ := h0.exists_filtration_model ρ
   have hw : ∀ I I', Disjoint I I' → Nonempty (ProductExtension r I I') := fun _ _ hd => nonempty_disjoint_index_witness hF hr h0 hd

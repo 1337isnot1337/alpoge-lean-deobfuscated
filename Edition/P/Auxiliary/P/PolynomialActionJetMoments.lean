@@ -72,11 +72,11 @@ theorem tail_mem_jets_of_zero_prefix (𝔟 : SaturatedFamily M) {m n : ℕ} {y :
     · simp [Nat.add_sub_cancel' hr]
     · rw [ite_eq_right fun h' => hj (Fin.ext (by simp only; omega)), zero_smul]
 
-variable [Infinite K] (D : Data2 M k) (hk : 2 ≤ k) (hoff : D.IsAdapted (kernelVector g)) {ξ : ℝ≥0} (hξ : (k : ℝ) - 2 ≤ ξ)
+variable [Infinite K] (D : Data2 M k) (hk : 2 ≤ k) (hoff : D.IsAdapted (firstRowKernelVector g)) {ξ : ℝ≥0} (hξ : (k : ℝ) - 2 ≤ ξ)
   (h0 : ξ ≠ 0)
 include hk hoff hξ h0
 
-theorem shiftedJet_zero_add_jets (q : ℕ) : shiftedJetFiltration (0 : M.F) q ⊞₂ ξ⁻¹ • D.supportFiltration.jets g hg q = shiftedJetFiltration (ξ⁻¹ • D.supportFiltration.eval2 (kernelVector g)) q := by
+theorem shiftedJet_zero_add_jets (q : ℕ) : shiftedJetFiltration (0 : M.F) q ⊞₂ ξ⁻¹ • D.supportFiltration.jets g hg q = shiftedJetFiltration (ξ⁻¹ • D.supportFiltration.eval2 (firstRowKernelVector g)) q := by
   refine Filtration2.box_eq_of_step_and_firstMoment_le (fun a b y hy => ?_) ?_
   · obtain ⟨h₁, h₂⟩ := hy
     rw [Filtration2.smul_step_of_ne_zero (inv_ne_zero h0)] at h₂
@@ -84,7 +84,7 @@ theorem shiftedJet_zero_add_jets (q : ℕ) : shiftedJetFiltration (0 : M.F) q �
       have := (mem_productSub_iff (fun i : Fin q => (0 : M.F).step (a - (i : ℕ))) y).1 h₁ i
       rw [Filtration2.zero_step, ite_eq_right (by linarith)] at this
       exact congrFun this ()
-    refine (mem_productSub_iff (fun i : Fin q => (ξ⁻¹ • D.supportFiltration.eval2 (kernelVector g)).step (a + b - (i : ℕ))) y).2 fun i => ?_
+    refine (mem_productSub_iff (fun i : Fin q => (ξ⁻¹ • D.supportFiltration.eval2 (firstRowKernelVector g)).step (a + b - (i : ℕ))) y).2 fun i => ?_
     rcases lt_or_ge (i : ℕ) ⌈a⌉₊ with hi | hi
     · rw [low i (Nat.lt_ceil.1 hi)]
       exact zero_mem _
@@ -94,34 +94,34 @@ theorem shiftedJet_zero_add_jets (q : ℕ) : shiftedJetFiltration (0 : M.F) q �
     have := (mem_productSub_iff _ _).1 tail ⟨j, by omega⟩
     simp only [← hj, Fin.eta] at this
     rw [Filtration2.smul_step_of_ne_zero (inv_ne_zero h0)]
-    refine (D.supportFiltration.eval2 (kernelVector g)).anti ?_ this
+    refine (D.supportFiltration.eval2 (firstRowKernelVector g)).anti ?_ this
     rw [NNReal.coe_inv, div_inv_eq_mul, div_inv_eq_mul, hj, Nat.cast_add]
     nlinarith [Nat.le_ceil a, ξ.coe_nonneg, mul_le_mul_of_nonneg_left hξ (Nat.cast_nonneg j)]
   · rw [firstMoment_shiftedJet, Filtration2.firstMoment_smul, Filtration2.firstMoment_smul, firstMoment_jets hg _ hoff.1, mul_left_comm]
 
 theorem gram_jets_div_le (q : ℕ) (y : Filtration2 (M.Sub (Fin q))) : pairing2 (D.supportFiltration.jets g hg q) y / ξ ≤
-    pairing2 (shiftedJetFiltration (ξ⁻¹ • D.supportFiltration.eval2 (kernelVector g)) q) y - pairing2 (shiftedJetFiltration (0 : M.F) q) y := by
+    pairing2 (shiftedJetFiltration (ξ⁻¹ • D.supportFiltration.eval2 (firstRowKernelVector g)) q) y - pairing2 (shiftedJetFiltration (0 : M.F) q) y := by
   have := inner_add_le_inner_box y (shiftedJetFiltration (0 : M.F) q) (ξ⁻¹ • D.supportFiltration.jets g hg q)
   rw [shiftedJet_zero_add_jets hg D hk hoff hξ h0, inner_smul_right2, NNReal.coe_inv, ← div_eq_inv_mul] at this
   simp only [inner_comm _ y]
   linarith
 
 include hg in
-theorem genericInner_div_le_localPairing (c : SaturatedFiltration M) : D.supportFiltration.genericInner c / ξ ≤ c.localPairing g (ξ⁻¹ • D.supportFiltration.eval2 (kernelVector g)) := by
+theorem genericInner_div_le_localPairing (c : SaturatedFiltration M) : D.supportFiltration.genericInner c / ξ ≤ c.localPairing g (ξ⁻¹ • D.supportFiltration.eval2 (firstRowKernelVector g)) := by
   refine ge_of_tendsto (c.tendsto_localPairing hg _) ((eventually_gt_atTop 0).mono fun q hq => ?_)
   rw [le_div_iff₀ (Nat.cast_pos.2 hq), div_mul_eq_mul_div, mul_comm]
   exact (div_le_div_of_nonneg_right (D.supportFiltration.mul_generic_inner_le_jet_gram hg c q) ξ.coe_nonneg).trans (gram_jets_div_le hg D hk hoff hξ h0 q _)
 
 include hg in
 theorem localPairing_lower_bound (hM : M.mass2 = 1) (z : M.F) :
-    norm2 (D.supportFiltration.eval2 (kernelVector g)).centerByFirstMoment ^ 2 / ξ - dist z.centerByFirstMoment (ξ⁻¹ • (D.supportFiltration.eval2 (kernelVector g)).centerByFirstMoment) * norm2 (D.supportFiltration.eval2 (kernelVector g)).centerByFirstMoment
-      + z.firstMoment * (D.supportFiltration.eval2 (kernelVector g)).firstMoment ≤ D.supportFiltration.localPairing g z := by
+    norm2 (D.supportFiltration.eval2 (firstRowKernelVector g)).centerByFirstMoment ^ 2 / ξ - dist z.centerByFirstMoment (ξ⁻¹ • (D.supportFiltration.eval2 (firstRowKernelVector g)).centerByFirstMoment) * norm2 (D.supportFiltration.eval2 (firstRowKernelVector g)).centerByFirstMoment
+      + z.firstMoment * (D.supportFiltration.eval2 (firstRowKernelVector g)).firstMoment ≤ D.supportFiltration.localPairing g z := by
   refine ge_of_tendsto (D.supportFiltration.tendsto_localPairing hg _) ((eventually_gt_atTop 0).mono fun q hq => ?_)
-  have key := gram_jets_div_le hg D hk hoff hξ h0 q ((D.supportFiltration.jets g hg q).translate2 (-(D.supportFiltration.eval2 (kernelVector g)).firstMoment))
+  have key := gram_jets_div_le hg D hk hoff hξ h0 q ((D.supportFiltration.jets g hg q).translate2 (-(D.supportFiltration.eval2 (firstRowKernelVector g)).firstMoment))
   have hJetsMean := firstMoment_jets hg D.supportFiltration hoff.1 q
   have hJetNormSq := D.supportFiltration.jet_norm_sq_eq_mul_generic_self hg q
   rw [D.supportFiltration.generic_self_eq_fiber_norm_sq hoff.1] at hJetNormSq
-  set h := D.supportFiltration.eval2 (kernelVector g)
+  set h := D.supportFiltration.eval2 (firstRowKernelVector g)
   set H := D.supportFiltration.jets g hg q
   have m0 : (H.translate2 (-h.firstMoment)).firstMoment = 0 := by rw [Filtration2.firstMoment_translate, hJetsMean, mass_sub_fin, hM]; ring
   have hGramTranslate : pairing2 H (H.translate2 (-h.firstMoment)) = q * norm2 h.centerByFirstMoment ^ 2 := by

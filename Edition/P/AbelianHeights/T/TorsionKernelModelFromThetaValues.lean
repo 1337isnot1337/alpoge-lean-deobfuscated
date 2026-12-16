@@ -60,7 +60,7 @@ namespace ArithmeticCore.AbelianHeights2.Dual
 
 open Transcendence.K AbelianVarietyArithmetic Hypotheses ThetaArithmetic.T Torsion5 Jacobian2 diagonalEqualizer diagonalEqualizer.stepFiber Matrix Filter Topology PeriodLatticeRealization BalancedUniformizationExists AlgebraicGeometry
 
-theorem torsion_kernel_model_exists : BalancedUniformizationExists := by
+theorem balanced_uniformization_exists : BalancedUniformizationExists := by
   intro _ K M _ A ε g X π hPi
   obtain ⟨j, t, hπ⟩ := hPi.hAnalytic2
   obtain ⟨U, hU, u', N, hx, hN, hNSpec⟩ := t.exp
@@ -98,7 +98,7 @@ theorem torsion_kernel_model_exists : BalancedUniformizationExists := by
   · let τ : RingAut ℂ := σ.toRingEquiv
     have h₁ : ∀ x : AlgNumbers, τ (algebraMap AlgebraicNumbers3 ℂ x) = algebraMap AlgebraicNumbers3 ℂ x := fun x => σ.commutes x
     have hσ : ∀ x ∈ K, τ (algebraMap AlgebraicNumbers3 ℂ x) = algebraMap AlgebraicNumbers3 ℂ x := fun x _ => h₁ x
-    have hScaleZero (n : ℕ) (a a' : V (Fin g)) (n₀ : n ≠ 0) (q : j (n • a) = 0) (p : conjugateMap B hσ (j a) = j a') :
+    have hTorsionConjugacy (n : ℕ) (a a' : V (Fin g)) (n₀ : n ≠ 0) (q : j (n • a) = 0) (p : conjugateMap B hσ (j a) = j a') :
         IsAutConjugate (thetaLevel 4 X.Ω) τ (Transcendence.K.remaining_condition X.Ω a) (Transcendence.K.remaining_condition X.Ω a') := by
       rw [map_torsion_eq_of_fixes_algebraics h₁ (isOfFinAddOrder_iff_nsmul_eq_zero.2
         ⟨n, Nat.pos_of_ne_zero n₀, by rw [← map_nsmul]; exact q⟩)] at p
@@ -111,7 +111,7 @@ theorem torsion_kernel_model_exists : BalancedUniformizationExists := by
     refine ⟨P a', ?_, ?_⟩
     · rw [← hu, ha', huEq]
       rfl
-    · have hTrans := aut_conjugate_of_torsion_case (hσ := hσ) t hScaleZero ha'.symm
+    · have hTrans := aut_conjugate_of_torsion_case (hσ := hσ) t hTorsionConjugacy ha'.symm
       rw [← hP, P.apply_symm_apply] at hTrans
       obtain ⟨d, hd⟩ := hTrans
       obtain ⟨κ, hKappaNe, hκ⟩ := theta_scaled_eq_const_mul_level s z

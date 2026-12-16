@@ -34,7 +34,7 @@ private theorem sum_root_powers_le_nat_degree (S : Finset AlgNumbers) (k : AlgNu
   simpa using this
 
 theorem shifted_norm_denominator_bound : ShiftedDerivativeNormDenominatorBound := by
-  intro Ω _ _ additionLaw g n s S hgen hSGenSpec hg hDegBound hS
+  intro Ω _ _ additionLaw g n s S hgen hPoleCard hg hDegBound hS
   classical
   have : hasGraphSizeBound AlgNumbers Ω := ⟨⟨additionLaw.t, additionLaw.transcendental, additionLaw.finite⟩⟩
   have := additionLaw.finite
@@ -54,7 +54,7 @@ theorem shifted_norm_denominator_bound : ShiftedDerivativeNormDenominatorBound :
   have hcard : (principalDivisorOfFunction AlgNumbers t)⁻.support.card = n := by
     have h : {v : Place2 AlgNumbers Ω | 1 < v.1 t} = ((principalDivisorOfFunction AlgNumbers t)⁻.support : Set (Place2 AlgNumbers Ω)) := Set.ext fun Q => by
       rw [Finset.mem_coe, hmem, ← not_le, Q.order_nonneg_iff_valuation_le_one2, not_le]; rfl
-    have h' : {v : Place2 AlgNumbers Ω | 1 < v.1 t}.encard = n := hSGenSpec
+    have h' : {v : Place2 AlgNumbers Ω | 1 < v.1 t}.encard = n := hPoleCard
     rw [h, Set.encard_coe_eq_coe_finsetCard] at h'
     exact_mod_cast h'
   have hnN : (n : ℤ) ≤ additionLaw.coveringDegree := by

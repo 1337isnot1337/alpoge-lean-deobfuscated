@@ -88,7 +88,7 @@ theorem eval_pairing_cancels_of_initial_vanish (n : ℕ) (S : M.Sub Unit)
     rw [dualAction, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
     exact projectiveForm_vector_eq_zero_iff.not.2 hst.symm
   obtain ⟨h₁, h₂⟩ := f_zero_and_h_zero_mem_of_cone (B.realize γ) (inner_nonneg_closed_convex _).1 (nonneg_gram_smul_mem _) (nonneg_gram_box_mem _) N hSwapPairingNonneg
-  rw [Set.mem_ofPred_eq, move, (B.realize γ).F_equivariant _ _ (e_ne_zero2 0), hg, (B.realize γ).F_smul_weight _ _ (inv_ne_zero hd)] at h₁
+  rw [Set.mem_ofPred_eq, move, (B.realize γ).F_equivariant _ _ (e_ne_zero2 0), hg, (B.realize γ).F_smul_invariant _ _ (inv_ne_zero hd)] at h₁
   rw [Set.mem_ofPred_eq, move, (B.realize γ).G_equivariant _ _ (admissible_coordForm 0), show _ ∘ₗ _ = φ from hg'] at h₂
   have := ((B.realize γ).isOpposite_F_H hφ hd).inner_add_inner_nonpos (Filtration2.indicator2 S)
   constructor <;> linarith

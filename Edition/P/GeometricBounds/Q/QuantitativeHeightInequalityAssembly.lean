@@ -48,7 +48,7 @@ theorem assemble_quantitative_inputs {G : ℕ → ℕ} (h₀ : Good G) (addition
   have l := EffectiveDerivationBounds.derivation_height_steps
   have lb := log_derivative_extension (TensorValuationExtension.algebraic_control_from_root_bounds TensorValuationExtension.simple_root_log_derivative_bound TensorValuationExtension.separated_root_coeff_bound TensorValuationExtension.nearest_root_critical_point)
     TensorValuationExtension.derivation_lift_to_algebraic_closure
-  have un := derivation_integrality transcendence_basis_alg_size valuation_integrality_criterion valuation_power_relation lb integral_closure_adjoin
+  have un := derivation_integrality transcendence_basis_alg_size valuation_integrality_criterion valuation_power_relation lb derivative_clears_integral_elements
   have hPole := l.pole (l.finite LogJacobianBounds.exists_pole_valuation l.place)
   have ce := h₀.holds_above_succ_of_lift 0 fun _ h => HeightTransfer2.alg_of_size_count_of_lift _ _ h
   have hLiftZero := h₀.holds_above_succ_of_lift 0 fun _ h => HeightTransfer2.heightTransfer_holds _ _ h (additionLawsExistIff.at h₀ 0)
@@ -66,7 +66,7 @@ theorem assemble_quantitative_inputs {G : ℕ → ℕ} (h₀ : Good G) (addition
     small_derivative_criterion derivative_unit_drop derivation_det_facts _ _ h (additionLawsExistIff.at h₀ 3) (re.at h₀ 3) (hLiftTwo.at h₀ 3)
   exact ⟨h₁, LogJacobianBounds.exists_pole_valuation, LogJacobianBounds.dual_derivations_exist, LogJacobianBounds.derivation_eq_zero_of_basis,
     Complete2.IdealSheafHeightBounds.derive_log_derivative_escape LogJacobianBounds.exists_pole_valuation l.place Complete2.IdealSheafHeightBounds.divisorial_comap_of_algebraic,
-    coordinate_valuation_props, lb, derivation_det_facts, derivative_unit_drop, integral_closure_adjoin, Field.regular_system_generic_lift,
+    coordinate_valuation_props, lb, derivation_det_facts, derivative_unit_drop, derivative_clears_integral_elements, Field.regular_system_generic_lift,
     Field.regularity_of_specialisation, importedCharts.trunc_count_properties, additionLawsExistIff.next h₀, ce.next h₀,
     h₀.holds_above_jump_of_iterated_lift fun _ h => Size2.effective_noether_normalization _ _ h (additionLawsExistIff.at h₀ 0).1 (additionLawsExistIff.at h₀ 0).2.2.2.1,
     ge.next h₀, re.next h₀, st.next h₀,

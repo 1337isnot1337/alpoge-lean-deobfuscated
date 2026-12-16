@@ -43,7 +43,7 @@ theorem wedge_mem_log_lattice_of_dlog {K F : Type} [Field K] [Field F] [Algebra 
 end importedSlopeSharpness
 
 theorem slope_sharpness_of_log_bounds : SlopeSharpReduction := by
-  intro C hThreshold hMZero hRealization hCases hFormHeight hLog hAuxBound hPrimeDivisors hPow K hK g a C' hg ha
+  intro C hThreshold hMZero hRealization hCases hTopFormModel hLog hAuxBound hPrimeDivisors hPow K hK g a C' hg ha
   obtain ⟨a', ha'⟩ : ∃ a' : ℝ, a' = max a 0 := ⟨_, rfl⟩
   have haLe : a ≤ a' := ha' ▸ le_max_left _ _
   have ha0 : 0 ≤ a' := ha' ▸ le_max_right _ _
@@ -79,7 +79,7 @@ theorem slope_sharpness_of_log_bounds : SlopeSharpReduction := by
   have hGoodOutside : ∀ w ∉ S, A.HasGoodReductionAt2 w := fun w hw =>
     hPowProp w fun hm => hS w hw (importedSlopeSharpness.two_mul_mem_of_two_pow_mul_mem w.asIdeal w.isPrime hkNe hm)
   obtain ⟨-, m0, -, -⟩ := hMZero K A
-  obtain ⟨m, hmDeg, hmBound, hHeightProp⟩ := hFormHeight K A.functionField2 A.dim t x y
+  obtain ⟨m, hmFormEq1, hmFormEq2, hHeightProp⟩ := hTopFormModel K A.functionField2 A.dim t x y
     (fun j => (m0.coord j : A.functionField2)) hgen m0.isTranscendenceBasis.1
   obtain ⟨V, hVDef⟩ : ∃ V : ℝ, V = (2 * (chartConst * (t : ℝ) ^ (ε - 1))) ^ A.dim := ⟨_, rfl⟩
   have htPos : (0 : ℝ) < t := by exact_mod_cast ht
@@ -100,7 +100,7 @@ theorem slope_sharpness_of_log_bounds : SlopeSharpReduction := by
   have hIntegral : ∀ O : ValuationSubring A.functionField2,
       InLogLattice2 O 1 (m.formIn2 K A.functionField2) := by
     intro O
-    simp only [ImportedTopFormModel.formIn2, Algebra.algebraMap_self_apply, hmDeg, hmBound]
+    simp only [ImportedTopFormModel.formIn2, Algebra.algebraMap_self_apply, hmFormEq1, hmFormEq2]
     exact importedSlopeSharpness.wedge_mem_log_lattice_of_dlog O _ _ fun i =>
       hLog K A.functionField2 O t (x i) (y i) (hgen.1 i)
   have hab := hAuxBound K A.functionField2 A.dim m V hV hMeasureLe hIntegral

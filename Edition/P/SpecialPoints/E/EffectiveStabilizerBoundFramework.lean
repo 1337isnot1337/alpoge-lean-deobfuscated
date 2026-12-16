@@ -58,7 +58,7 @@ structure hzPrimeBound : Prop where
   hundred_le_lam : ScaleAtLeast65536 R
   sz : Setup6.SizeAtMost2 D R
   red : boundedReductionFamily D R
-  scaleChain : existsBounded R (thetaLevelConst D)
+  scaleChain : existsBounded R (ProjectionAndSpanExponent D)
   main3 : existsBounded R (reductionStabilizerWitness D)
   uniform_point_stabilizer_bound : existsBounded R (pointStabilizerWitness D)
 def levelThreeThetaData : Prop := (S.C D).r 3 ≤ R ∧ ∃ k ≤ R, HasLocalProductExpansion.LaurentPoly D 3 ((S.C D).θ 3) k
@@ -75,15 +75,15 @@ def thetaTransportBound (c : ℕ) : Prop := ∃ e w w' : ℕ, 0 < e ∧ 0 < w �
 
 def explicitStabilizerConstants : Prop := ∀ e, factorialStabilizerWitness e (e.factorial + 3 * e + 4) ∧ linearStabilizerWitness e (2 * e + 3) ∧ shiftedStabilizerWitness e (e + 4) ∧ dimensionShiftWitness e (e + 2) ∧
   ∀ s, parametricStabilizerWitness e s (e * e * s + e + (e.factorial + 2 * e + (1 + e ^ 2 + 3 * e ^ 2)))
-def TwistedTorsionFiberOfHeightBounds : Prop := ∀ n R, ScaleAtLeast65536 R → n ≤ R → existsBounded (A 20 R) (auxiliaryDimensionWitness n)
+def AuxiliaryDimensionWitnessBound : Prop := ∀ n R, ScaleAtLeast65536 R → n ≤ R → existsBounded (A 20 R) (auxiliaryDimensionWitness n)
 def uniformPointStabilizerBound : Prop := ∀ D R, ScaleAtLeast65536 R → Setup6.SizeAtMost2 D R → existsBounded R (stabilizerConst (1 + D.n + D.n)) → existsBounded (A 30 R) (pointStabilizerWitness D)
-def reductionStabilizerBound : Prop := TwistedTorsionFiberOfHeightBounds → ∀ D R, ScaleAtLeast65536 R → Setup6.SizeAtMost2 D R → boundedIntegralVector D R → existsBounded (A 60 R) (reductionStabilizerWitness D)
+def reductionStabilizerBound : Prop := AuxiliaryDimensionWitnessBound → ∀ D R, ScaleAtLeast65536 R → Setup6.SizeAtMost2 D R → boundedIntegralVector D R → existsBounded (A 60 R) (reductionStabilizerWitness D)
 def projectionStabilizerBound : Prop := adjointPolynomialDegreeBound → ∀ D R, hzPrimeBound D R → existsBounded R (stabilizerConst (1 + D.n + D.n)) → existsBounded (A 40 R) (projectionStabilizerWitness D)
 def coordinateStabilizerBound : Prop := explicitStabilizerConstants → ∀ D R, hasBoundedRepresentationData D → hzPrimeBound D R → boundedCoordinateWitness S D D.n R → existsBounded (A 40 R) (coordinateStabilizerWitness D)
 def DoubleCoverWithSmallBoundary : Prop := explicitStabilizerConstants → ∀ D R, ScaleAtLeast65536 R → D.n ≤ R → levelThreeThetaData S D R → existsBounded R (schemeJointInputWitness S D) → existsBounded R (thetaStabilizerWitness S D) → existsBounded (A 60 R) (jointConsequenceWitness S D)
 def schemeStabilizerBound : Prop := ∀ D R, hzPrimeBound D R → existsBounded (A 40 R) (schemeStabilizerWitness S D)
 def combinedStabilizerBound : Prop := explicitStabilizerConstants → ∀ D R, hzPrimeBound D R → levelThreeThetaData S D R → existsBounded R (coordinateStabilizerWitness D) → existsBounded R (jointConsequenceWitness S D) → existsBounded R (schemeStabilizerWitness S D) → existsBounded (A 40 R) (combinedStabilizerWitness S D)
-def LinearDescentOfTrivialTorsionFiber : Prop := TwistedTorsionFiberOfHeightBounds → ∀ D R, hzPrimeBound D R → existsBounded R (combinedStabilizerWitness S D) →
+def FirstJointWitnessFromStabilizerAndSupport : Prop := AuxiliaryDimensionWitnessBound → ∀ D R, hzPrimeBound D R → existsBounded R (combinedStabilizerWitness S D) →
   (∃ y k, (S.C D).Support2 k y ∧ (S.C D).HasIntegralHeightBound k y R ∧ Module.finrank ℚ k ≤ R) → existsBounded (A 60 R) (firstJointWitness S D)
 def simpleDomainStabilizerBound : Prop := factorialSpanModulusBound → ∀ D R R', W.isIrreducibleDatum D → ScaleAtLeast65536 R → D.n ≤ R → R ≤ R' → existsBounded R' (projectionStabilizerWitness D) → existsBounded R' (algebraProjectionWitness D) →
   (∀ f ≤ A 9 R, existsBounded R' (projectionBoundConst f) ∧ existsBounded R' (indexedProjectionWitness D f)) → ∃ n ≤ R', existsBounded (A 20 R') (simpleDomainStabilizerWitness D n)
@@ -95,14 +95,14 @@ def thetaComparisonOfDegreeBounds : Prop := ∀ D n R R', ScaleAtLeast65536 R �
   (∀ y, W.SubFamily D (A 20 R) y → W.HasBoundedRepresentative R' ((S.C D).θ 3 y)) → boundedThetaComparisonData S D n (A 9 R')
 def consequencesOfThetaComparison : Prop := ∀ D n R, hasBoundedRepresentationData D → ScaleAtLeast65536 R → Setup6.SizeAtMost2 D R → boundedThetaComparisonData S D (n + D.n) R →
   existsBounded (A 30 R) (periodicCoordinateWitness S D n) ∧ existsBounded (A 30 R) (thetaTransportBound S D) ∧ existsBounded (A 40 R) (thetaStabilizerWitness S D)
-def geomProduct : Prop := ∀ D U₀ D' shiftedIndexPrime R n hCompat7 width12, ScaleAtLeast65536 R → indexedSchemeStabilizerWitness S D n hCompat7 → firstJointWitness S D width12 → existsBounded R (pairedDomainWitness D D' n ((2 * width12 + 4) * hCompat7)) →
+def PairedSubspaceWitnessFromTowerBounds : Prop := ∀ D U₀ D' shiftedIndexPrime R n hCompat7 width12, ScaleAtLeast65536 R → indexedSchemeStabilizerWitness S D n hCompat7 → firstJointWitness S D width12 → existsBounded R (pairedDomainWitness D D' n ((2 * width12 + 4) * hCompat7)) →
   existsBounded R (pairedTowerConst S D D' U₀ shiftedIndexPrime (n + 1)) → existsBounded (A 60 R) (pairedSubspaceWitness S D D' U₀ shiftedIndexPrime)
 def principalCongruenceOrbit : Set (RationalSubspace D.n) := {W | ∃ γ ∈ D.level2 3, W = U₀.map (castMap2 γ).mulVecLin}
 variable {D D'} in
 structure hR6 (α : GeometricPointStabilizers.SymplecticGrowth D D') : Prop where
   hom : D.Hom D' α ∧ boundedSubspaceWithPrime D' shiftedIndexPrime ∧ (∀ a, α *ᵥ a ∈ shiftedIndexPrime) ∧ ∃ N ≤ R, D'.PrimePowerOrbitLocalSpec shiftedIndexPrime N
   hDist7 : hzPrimeBound D' R ∧ boundedIntegralVector D' R
-  ht : existsBounded R (homomorphismWitness S D D' α) ∧ existsBounded R (combinedStabilizerWitness S D') ∧ ∀ W ∈ principalCongruenceOrbit D' shiftedIndexPrime, existsBounded R (TrdegTowerFormula S D' W)
+  ht : existsBounded R (homomorphismWitness S D D' α) ∧ existsBounded R (combinedStabilizerWitness S D') ∧ ∀ W ∈ principalCongruenceOrbit D' shiftedIndexPrime, existsBounded R (KillingProjectionExponent S D' W)
 def AdaptedPolynomialBasis : Prop := ∀ (D : Datum2) R (ι : Type) [Fintype ι] (E : ι → Datum2) (α : ∀ j, GeometricPointStabilizers.SymplecticGrowth D (E j)) (β : ∀ j, GeometricPointStabilizers.SymplecticGrowth (E j) D) (U₀ : ∀ j, RationalSubspace (E j).n),
   ScaleAtLeast65536 R → D.n ≤ R → Fintype.card ι ≤ R → (∀ j, hR6 S (U₀ j) R (α j) ∧ ReducedFourVertexData R (β j) ∧ ∀ j', ∀ W ∈ principalCongruenceOrbit _ (U₀ j), ∀ W' ∈ principalCongruenceOrbit _ (U₀ j'),
     existsBounded R (pairedSubspaceWitness S (E j) (E j') W W')) → (∀ U y, PureShimura2.E.IsMinimalFlat D U y → Minimal (fun V => D.IsMinimalLie V y ∧ V ≠ ⊥) U → ∀ a ∈ U,

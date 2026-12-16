@@ -73,12 +73,12 @@ private lemma placePowerIndex_eq_iff (v : HeightOneSpectrum (𝓞 K)) (j : ℕ) 
     refine ⟨rfl, by omega, ?_⟩
     rw [Nat.sub_add_cancel hpos, h2, ← pow_mul]
     rfl
-  · rintro ⟨hc, -, hMemSupport4⟩
+  · rintro ⟨hc, -, hNormPowEq⟩
     have hp : rationalPrimeBelow v = p := HeightOneSpectrum.ext hc
     subst hp
     refine ⟨rfl, ?_⟩
-    rw [h2, ← pow_mul] at hMemSupport4
-    have := Nat.pow_right_injective (two_le_abs_norm5 (rationalPrimeBelow v)) hMemSupport4
+    rw [h2, ← pow_mul] at hNormPowEq
+    have := Nat.pow_right_injective (two_le_abs_norm5 (rationalPrimeBelow v)) hNormPowEq
     change residueDegree4 v * (j + 1) = m + 1 at this
     rw [this, Nat.add_sub_cancel]
 

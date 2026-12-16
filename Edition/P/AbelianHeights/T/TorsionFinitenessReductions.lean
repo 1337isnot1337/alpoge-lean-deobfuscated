@@ -99,7 +99,7 @@ def CharTorsionReduction : Prop :=
 def TorusTorsionReduction : Prop := BaseChangePointsEquiv → TorusTorsion
 def SemiabelianTorsionReduction : Prop := TorsionFinitenessPrimeToCharacteristic → CharacteristicTorsionFiniteness → TorusTorsion → TorsionFiniteFromOpenSubgroup → SemiabelianTorsionFinite
 def CommutativityReduction : Prop := BaseChangePointsEquiv → GenericFiberCommutativity
-def SemistableBoundReduction : Prop := BaseChangePointsEquiv → TorsionFinitenessPrimeToCharacteristic → SemiabelianTorsionFinite → GenericFiberCommutativity → QuasiFiniteOfFiniteFibers → SemistableModelBound
+def SemistableBoundReduction : Prop := BaseChangePointsEquiv → TorsionFinitenessPrimeToCharacteristic → SemiabelianTorsionFinite → GenericFiberCommutativity → QuasiFiniteOfFiniteFibers → SemistableOfSemiabelianReduction
 def UniqueGroupLawReduction : Prop := BaseChangePointsEquiv → UniqueCompatibleGroupLaw
 
 end ArithmeticCore.AbelianHeights2.Semiabelian2

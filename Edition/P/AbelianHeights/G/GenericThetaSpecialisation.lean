@@ -73,10 +73,10 @@ theorem exists_eval_alg_hom (hx : isThetaGenericPoint τ hM x) (hz : isThetaGene
 
 theorem isValue_of_eval_eq_theta (hx : isThetaGenericPoint τ hM x) {w : Fin g → ℂ}
     (hw : thetaSeries M τ w (zeroCharacteristic hM) ≠ 0) {ev : E →ₐ[AlgebraicNumbers3] ℂ}
-    (homogeneousEvaluation : ∀ P : MvPolynomial (ThetaCharacteristic g M) AlgebraicNumbers3, ev (aeval x P) = aeval (thetaRatio2 hM τ w) P) : IsScaledThetaEvaluation τ x w ev := by
+    (hEvalThetaRatio : ∀ P : MvPolynomial (ThetaCharacteristic g M) AlgebraicNumbers3, ev (aeval x P) = aeval (thetaRatio2 hM τ w) P) : IsScaledThetaEvaluation τ x w ev := by
   unfold IsScaledThetaEvaluation isScaledEmbedding
   refine ⟨thetaSeries M τ w (zeroCharacteristic hM), funext fun c => ?_⟩
-  have := homogeneousEvaluation (X c)
+  have := hEvalThetaRatio (X c)
   rw [aeval_X, aeval_X] at this
   show _ = thetaSeries M τ w (zeroCharacteristic hM) * ev (x c)
   rw [this, thetaRatio2]

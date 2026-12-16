@@ -1,7 +1,7 @@
 /- Reading edition
-Combines exponential-polynomial uniqueness, canonical class forms, algebraic data bounds
-and a sign threshold to show oscillating classes take negative values in every window of
-computable length.
+Combines uniqueness of exponential polynomials, canonical class forms, algebraic
+data bounds and a sign threshold. For an oscillating class, each window of
+the computed length starting beyond the threshold contains a negative value.
 -/
 
 import P.Roth.C.ClassificationProofPlanStatements
@@ -19,10 +19,10 @@ private theorem exp_nat_le_three_pow (N : ℕ) : Real.exp N ≤ (3 : ℝ) ^ N :=
   have h1 := Real.exp_one_lt_d9
   exact pow_le_pow_left₀ (Real.exp_pos 1).le (by norm_num at h1 ⊢; linarith) N
 
-theorem expPoly_terms_match_of_eq (hRecurrence5 : ExpPolyVanishingUnique) {s t : ℕ} {β : Fin s → ℂ}
+theorem expPoly_terms_match_of_eq (hVanishUnique : ExpPolyVanishingUnique) {s t : ℕ} {β : Fin s → ℂ}
     {Q : Fin s → ℂ[X]} {β' : Fin t → ℂ} {Q' : Fin t → ℂ[X]} (hβ : Function.Injective β)
     (hBetaNe14 : ∀ i, β i ≠ 0) (hQ : ∀ i, Q i ≠ 0) (hβ' : Function.Injective β')
-    (hBetaPrimeSign : ∀ j, β' j ≠ 0) (hsum : ∀ m, exponentialPolynomialValue β Q m = exponentialPolynomialValue β' Q' m) (i : Fin s) :
+    (hBetaPrimeNeZero : ∀ j, β' j ≠ 0) (hsum : ∀ m, exponentialPolynomialValue β Q m = exponentialPolynomialValue β' Q' m) (i : Fin s) :
     ∃ j, β' j = β i ∧ Q' j = Q i := by
   classical
   set S : Finset ℂ := Finset.univ.image β ∪ Finset.univ.image β' with hS
@@ -42,7 +42,7 @@ theorem expPoly_terms_match_of_eq (hRecurrence5 : ExpPolyVanishingUnique) {s t :
     rw [hS, Finset.mem_union, Finset.mem_image, Finset.mem_image] at hmem
     rcases hmem with ⟨i', _, hi'⟩ | ⟨j, _, hj⟩
     · rw [← hi']; exact hBetaNe14 i'
-    · rw [← hj]; exact hBetaPrimeSign j
+    · rw [← hj]; exact hBetaPrimeNeZero j
   have hGeneral : ∀ {u : ℕ} (b' : Fin u → ℂ) (R' : Fin u → ℂ[X]), (∀ j, b' j ∈ S) → ∀ m : ℕ,
       ∑ b ∈ S, (∑ j ∈ Finset.univ.filter (fun j => b' j = b), R' j).eval (m : ℂ) * b ^ m =
         exponentialPolynomialValue b' R' m := by
@@ -63,15 +63,15 @@ theorem expPoly_terms_match_of_eq (hRecurrence5 : ExpPolyVanishingUnique) {s t :
     rw [h1, hP]
     simp only [Polynomial.eval_sub, sub_mul, Finset.sum_sub_distrib]
     rw [hGeneral β Q hBetaMem m, hGeneral β' Q' hBetaMem11 m, hsum m, sub_self]
-  have hz := hRecurrence5 S.card γ (fun a => P (γ a)) hGammaInj hGammaNe hP0
+  have hz := hVanishUnique S.card γ (fun a => P (γ a)) hGammaInj hGammaNe hP0
   have hPi : P (β i) = 0 := by
     have h1 := hz (S.equivFin ⟨β i, hBetaMem i⟩)
     rw [hγ] at h1
     simpa only [Equiv.symm_apply_apply] using h1
   have hQi : ∑ i' ∈ Finset.univ.filter (fun i' => β i' = β i), Q i' = Q i := by
     rw [Finset.sum_eq_single i]
-    · intro i' hi' hNonzero
-      exact absurd (hβ (Finset.mem_filter.1 hi').2) hNonzero
+    · intro i' hi' hiNe
+      exact absurd (hβ (Finset.mem_filter.1 hi').2) hiNe
     · intro hi
       exact absurd (by simp : i ∈ Finset.univ.filter fun i' => β i' = β i) hi
   have heq : ∑ j ∈ Finset.univ.filter (fun j => β' j = β i), Q' j = Q i := by
@@ -84,8 +84,8 @@ theorem expPoly_terms_match_of_eq (hRecurrence5 : ExpPolyVanishingUnique) {s t :
   · obtain ⟨j, hj⟩ := hex
     refine ⟨j, hj, ?_⟩
     rw [← heq, Finset.sum_eq_single j]
-    · intro j' hj' hNonzero
-      exact absurd (hβ' ((Finset.mem_filter.1 hj').2.trans hj.symm)) hNonzero
+    · intro j' hj' hiNe
+      exact absurd (hβ' ((Finset.mem_filter.1 hj').2.trans hj.symm)) hiNe
     · intro hj'
       exact absurd (by simp [hj] : j ∈ Finset.univ.filter fun j' => β' j' = β i) hj'
   · exfalso
@@ -96,16 +96,16 @@ theorem expPoly_terms_match_of_eq (hRecurrence5 : ExpPolyVanishingUnique) {s t :
 theorem oscillating_window_with_bounds (hRecurrence5 : ExpPolyVanishingUnique) (hCanonical3 : ClassFormCanonical)
     {B N : ℕ → ℕ → ℕ} (hF : AlgebraicDataBoundWith B) (hS : StrictDominantSignAgreement N) :
     NegativeLeadingWindow (uniformThresholdBound B N) (uniformWindowBound B) := by
-  intro k H a u hu r hr s β Q hQProp hNoNegativeLead M hM
+  intro k H a u hu r hr s β Q hQProp hExistsNegLead M hM
   classical
-  obtain ⟨K, _, _, σ, τ, hSigma, hτ, hCriterion⟩ := hF k H a u hu
-  obtain ⟨t, betaImage, polyImage, leadScalar, hD0, hDBound, hBetaBound, hQb, hFormEq⟩ := hCriterion r hr
+  obtain ⟨K, _, _, σ, τ, hDegLeFact, hτ, hCriterion⟩ := hF k H a u hu
+  obtain ⟨t, betaImage, polyImage, denomScalar, hD0, hDBound, hBetaBound, hQb, hFormEq⟩ := hCriterion r hr
   obtain ⟨hAux, -, -⟩ := hCanonical3 k H a u hu r hr s β Q hQProp
-  have hPreimage : ∀ i, ∃ j, σ (betaImage j) = β i ∧ C (σ leadScalar)⁻¹ * (polyImage j).map σ = Q i := fun i =>
+  have hPreimage : ∀ i, ∃ j, σ (betaImage j) = β i ∧ C (σ denomScalar)⁻¹ * (polyImage j).map σ = Q i := fun i =>
     expPoly_terms_match_of_eq hRecurrence5 hQProp.1 hQProp.2.1 hQProp.2.2.1 hFormEq.1 hFormEq.2.1
       (fun m => (hQProp.2.2.2 m).symm.trans (hFormEq.2.2.2 m)) i
   choose f hBetaEq2 hQAux5 using hPreimage
-  have hQCoeff : ∀ i j, (Q i).coeff j = σ ((polyImage (f i)).coeff j * leadScalar⁻¹) := by
+  have hQCoeff : ∀ i j, (Q i).coeff j = σ ((polyImage (f i)).coeff j * denomScalar⁻¹) := by
     intro i j
     rw [← hQAux5 i, coeff_C_mul, coeff_map, map_mul, map_inv₀]
     ring
@@ -124,16 +124,16 @@ theorem oscillating_window_with_bounds (hRecurrence5 : ExpPolyVanishingUnique) (
     fun x y => (scalar_height_bounds_of_identities normalized_log_height_identities K x y).1
   have hinv : ∀ x : K, scalarHeight x⁻¹ = scalarHeight x := fun x => by
     simpa using height_zpow_of_logHeight_bridge normalized_log_height_identities K x (-1)
-  have hCoeffHeight : ∀ i j, scalarHeight ((polyImage (f i)).coeff j * leadScalar⁻¹) ≤ 2 * (B k H : ℝ) := by
+  have hCoeffHeight : ∀ i j, scalarHeight ((polyImage (f i)).coeff j * denomScalar⁻¹) ≤ 2 * (B k H : ℝ) := by
     intro i j
-    have h1 := hmul ((polyImage (f i)).coeff j) leadScalar⁻¹
+    have h1 := hmul ((polyImage (f i)).coeff j) denomScalar⁻¹
     rw [hinv] at h1
     have h2 := hHeightLe _ (hQb (f i) j)
     have h3 := hHeightLe _ hDBound
     linarith
   obtain ⟨alphaValues, hAlphaDef⟩ : ∃ alphaValues : Fin s → K, alphaValues = fun i => betaImage (f i) := ⟨_, rfl⟩
   obtain ⟨eK, hEKDef⟩ : ∃ eK : Fin s → K,
-      eK = fun i => (polyImage (f i)).coeff (maximalDominantDegree β Q) * leadScalar⁻¹ := ⟨_, rfl⟩
+      eK = fun i => (polyImage (f i)).coeff (maximalDominantDegree β Q) * denomScalar⁻¹ := ⟨_, rfl⟩
   have hSigmaAlpha : ∀ i, σ (alphaValues i) = β i := fun i => by rw [hAlphaDef]; exact hBetaEq2 i
   have hSigmaEK : ∀ i, σ (eK i) = (Q i).coeff (maximalDominantDegree β Q) := fun i => by
     rw [hEKDef, hQCoeff]
@@ -150,7 +150,7 @@ theorem oscillating_window_with_bounds (hRecurrence5 : ExpPolyVanishingUnique) (
     rw [hEKDef]; push_cast; exact hCoeffHeight i _
   have hneg : ∃ m₁, (modulusLayerSum (fun i => σ (eK i)) (fun i => σ (alphaValues i))
       (dominantModulus2 β) m₁).re < 0 := by
-    obtain ⟨m₁, hm₁⟩ := hNoNegativeLead
+    obtain ⟨m₁, hm₁⟩ := hExistsNegLead
     exact ⟨m₁, by rw [← hlead]; exact hm₁⟩
   obtain ⟨m, hm1, hmWindow, hNegative⟩ := exists_negative_in_window σ τ hτ s (2 * B k H) alphaValues eK
     (dominantModulus2 β) hα0 hAlphaHeight hEKHeight hneg M
@@ -171,7 +171,7 @@ theorem oscillating_window_with_bounds (hRecurrence5 : ExpPolyVanishingUnique) (
   have hs0 : 0 < s := by
     rcases Nat.eq_zero_or_pos s with h0 | h0
     · subst h0
-      obtain ⟨m₁, hm₁⟩ := hNoNegativeLead
+      obtain ⟨m₁, hm₁⟩ := hExistsNegLead
       rw [dominantLead2, maximalModulusIndices, Finset.univ_eq_empty, Finset.filter_empty,
         Finset.sum_empty, Complex.zero_re] at hm₁
       exact absurd hm₁ (lt_irrefl 0)
@@ -180,7 +180,7 @@ theorem oscillating_window_with_bounds (hRecurrence5 : ExpPolyVanishingUnique) (
   · refine lt_of_lt_of_le hmWindow (Nat.add_le_add_left ?_ M)
     unfold uniformWindowBound
     exact le_trans (Finset.le_sup (f := fun d => negativeWindowLength s d (2 * B k H))
-      (Finset.mem_range.2 (Nat.lt_succ_of_le hSigma)))
+      (Finset.mem_range.2 (Nat.lt_succ_of_le hDegLeFact)))
       (Finset.le_sup (f := fun n => (Finset.range (k.factorial + 1)).sup fun d =>
         negativeWindowLength n d (2 * B k H)) (Finset.mem_range.2 (Nat.lt_succ_of_le hs)))
   have hThreshLe : uniformThresholdBound B N k H ≤ m := hM.trans hm1
@@ -189,7 +189,7 @@ theorem oscillating_window_with_bounds (hRecurrence5 : ExpPolyVanishingUnique) (
       3 ^ (Module.finrank ℚ K * (2 * B k H)) + 1 ≤ m := by
     refine le_trans (Nat.add_le_add_right ?_ 1) ((le_max_right _ _).trans hThreshLe)
     exact le_trans (Finset.le_sup (f := fun d => negativeDepthDenominator s d (2 * B k H) * k * k *
-        3 ^ (d * (2 * B k H))) (Finset.mem_range.2 (Nat.lt_succ_of_le hSigma)))
+        3 ^ (d * (2 * B k H))) (Finset.mem_range.2 (Nat.lt_succ_of_le hDegLeFact)))
       (Finset.le_sup (f := fun n => (Finset.range (k.factorial + 1)).sup fun d =>
         negativeDepthDenominator n d (2 * B k H) * k * k * 3 ^ (d * (2 * B k H)))
         (Finset.mem_range.2 (Nat.lt_succ_of_le hs)))
@@ -298,7 +298,7 @@ theorem oscillating_window_with_bounds (hRecurrence5 : ExpPolyVanishingUnique) (
     by_contra hcon
     push Not at hcon
     linarith [mul_nonneg hm0.le hcon]
-  have hNegAt := hS k H a u hu r hr s β Q hQProp hs0 m hNLeM
+  have hSignAgree := hS k H a u hu r hr s β Q hQProp hs0 m hNLeM
   by_contra hcon
   push Not at hcon
   have hu0 : (0 : ℝ) ≤ u (skolemResiduePeriod k * m + r) := by exact_mod_cast hcon
@@ -307,8 +307,8 @@ theorem oscillating_window_with_bounds (hRecurrence5 : ExpPolyVanishingUnique) (
 theorem oscillating_window_effective (hRecurrence5 : ExpPolyVanishingUnique) (hCanonical3 : ClassFormCanonical)
     (hF : AlgebraicDataBoundEffective) (hS : ComputableSignAgreementThreshold) : OscillatingWindowEffective := by
   obtain ⟨B, hBc, hB⟩ := hF
-  obtain ⟨N, hNMono, hN⟩ := hS
-  exact ⟨uniformThresholdBound B N, uniformWindowBound B, computable_uniform_threshold_bound hBc hNMono,
+  obtain ⟨N, hNComp, hN⟩ := hS
+  exact ⟨uniformThresholdBound B N, uniformWindowBound B, computable_uniform_threshold_bound hBc hNComp,
     computable_uniform_window_bound hBc, oscillating_window_with_bounds hRecurrence5 hCanonical3 hB hN⟩
 
 end ArithmeticCore.Roth2.Positivity2

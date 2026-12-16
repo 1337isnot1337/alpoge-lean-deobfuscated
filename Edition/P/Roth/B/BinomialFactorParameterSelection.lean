@@ -23,23 +23,23 @@ private theorem binomial_tail_strict_bound (hC : BinomialUpperTailScaling) {n d 
     (d : ℝ) * (1 + 4 / e) ^ (2 * n - 1) * binomialUpperTail n s < 1 := by
   have hKappaPos : 0 < κ := by linarith
   have hinv : 1 / κ ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hκ
-  have hTail : 0 ≤ 1 / κ := (one_div_pos.mpr hKappaPos).le
+  have hInvKappaNonneg : 0 ≤ 1 / κ := (one_div_pos.mpr hKappaPos).le
   have hκs : 0 ≤ κ * s := mul_nonneg hKappaPos.le hs0
-  have hI0 : 0 ≤ binomialUpperTail n (1 / κ) := binomial_upper_tail_nonneg n hTail (by linarith)
+  have hI0 : 0 ≤ binomialUpperTail n (1 / κ) := binomial_upper_tail_nonneg n hInvKappaNonneg (by linarith)
   have hcvx : binomialUpperTail n ((κ * s) * (1 / κ)) ≤ (κ * s) * binomialUpperTail n (1 / κ) :=
-    hC n (κ * s) (1 / κ) hn hκs (by linarith) hTail hinv
+    hC n (κ * s) (1 / κ) hn hκs (by linarith) hInvKappaNonneg hinv
   have hss : (κ * s) * (1 / κ) = s := by
     rw [mul_one_div]
     exact mul_div_cancel_left₀ s hKappaPos.ne'
   rw [hss] at hcvx
-  have hInvEPos : (d : ℝ) * binomialUpperTail n s ≤ 1 - η := by
+  have hScaledTailLe : (d : ℝ) * binomialUpperTail n s ≤ 1 - η := by
     calc (d : ℝ) * binomialUpperTail n s ≤ d * ((κ * s) * binomialUpperTail n (1 / κ)) :=
           mul_le_mul_of_nonneg_left hcvx (Nat.cast_nonneg d)
       _ = (κ * s) * (d * binomialUpperTail n (1 / κ)) := by ring
       _ ≤ (κ * s) * 1 := mul_le_mul_of_nonneg_left hd hκs
       _ ≤ 1 - η := by linarith
-  have hPowPos : 0 < 4 / e := div_pos (by norm_num) he
-  have hEta2 : 0 < (1 + 4 / e) ^ (2 * n - 1) := pow_pos (by linarith) _
+  have hFourDivEPos : 0 < 4 / e := div_pos (by norm_num) he
+  have hFactorPowPos : 0 < (1 + 4 / e) ^ (2 * n - 1) := pow_pos (by linarith) _
   have h2n : ((2 * n - 1 : ℕ) : ℝ) ≤ 2 * n := by
     have : 2 * n - 1 ≤ 2 * n := Nat.sub_le _ _
     exact_mod_cast this
@@ -50,14 +50,14 @@ private theorem binomial_tail_strict_bound (hC : BinomialUpperTailScaling) {n d 
       _ ≤ Real.exp (8 * n / e) := by
           apply Real.exp_le_exp.mpr
           calc ((2 * n - 1 : ℕ) : ℝ) * (4 / e) ≤ (2 * n) * (4 / e) :=
-                mul_le_mul_of_nonneg_right h2n hPowPos.le
+                mul_le_mul_of_nonneg_right h2n hFourDivEPos.le
             _ = 8 * n / e := by ring
   have hlt : 1 - η < Real.exp (-η) := by
     linarith [Real.add_one_lt_exp (neg_ne_zero.mpr hEtaPos21.ne')]
   calc (d : ℝ) * (1 + 4 / e) ^ (2 * n - 1) * binomialUpperTail n s
         = (1 + 4 / e) ^ (2 * n - 1) * (d * binomialUpperTail n s) := by ring
-    _ ≤ (1 + 4 / e) ^ (2 * n - 1) * (1 - η) := mul_le_mul_of_nonneg_left hInvEPos hEta2.le
-    _ < (1 + 4 / e) ^ (2 * n - 1) * Real.exp (-η) := mul_lt_mul_of_pos_left hlt hEta2
+    _ ≤ (1 + 4 / e) ^ (2 * n - 1) * (1 - η) := mul_le_mul_of_nonneg_left hScaledTailLe hFactorPowPos.le
+    _ < (1 + 4 / e) ^ (2 * n - 1) * Real.exp (-η) := mul_lt_mul_of_pos_left hlt hFactorPowPos
     _ ≤ Real.exp (8 * n / e) * Real.exp (-η) := mul_le_mul_of_nonneg_right hPowLeExp2 (Real.exp_pos _).le
     _ = Real.exp (8 * n / e + -η) := (Real.exp_add _ _).symm
     _ ≤ Real.exp 0 := Real.exp_le_exp.mpr (by linarith)
@@ -65,7 +65,7 @@ private theorem binomial_tail_strict_bound (hC : BinomialUpperTailScaling) {n d 
 
 theorem binomial_factor_parameter_selection : binomialFactorParameterSelection := by
   intro hC n d t hn hd κ hκ hβ
-  obtain ⟨hEtaLe, hEtaBound⟩ := hκ
+  obtain ⟨hTwoLeKappa, hTailBound⟩ := hκ
   set β : ℝ := 1 / ((t : ℝ) + 1) with hBetaDef
   set e : ℕ := rothBaseParameter n d t with he
   set K : ℕ := rothDegreeCorrection n d t with hK
@@ -128,7 +128,7 @@ theorem binomial_factor_parameter_selection : binomialFactorParameterSelection :
     rw [hEtaDef, mul_div_assoc']
     exact mul_div_cancel_left₀ β (mul_pos (by norm_num) hKappaPos).ne'
   have hEtaPos21 : 0 < η := div_pos hBetaPos (by linarith)
-  have hEtaLe2 : 8 * η ≤ 1 := by linarith [mul_le_mul_of_nonneg_right hEtaLe hEtaPos21.le]
+  have hEtaLe2 : 8 * η ≤ 1 := by linarith [mul_le_mul_of_nonneg_right hTwoLeKappa hEtaPos21.le]
   have hq : κ + β / 2 ≤ (κ + β) * (1 - η) := by
     linarith [mul_nonneg hBetaPos.le (show (0 : ℝ) ≤ 1 / 4 - η by linarith)]
   set x : ℝ := (1 - η) * ((e : ℝ) + 4) / κ with hxDef
@@ -165,7 +165,7 @@ theorem binomial_factor_parameter_selection : binomialFactorParameterSelection :
   have ht0SumReal : (t₀ : ℝ) + 4 * n = N + 2 := by exact_mod_cast ht0Sum
   have hKappaMulLe : κ * N ≤ κ * x := mul_le_mul_of_nonneg_left hNLe hKappaPos.le
   have hTwoNLe : (2 : ℝ) * N ≤ e + 4 := by
-    linarith [mul_le_mul_of_nonneg_right hEtaLe (Nat.cast_nonneg N : (0 : ℝ) ≤ N), mul_nonneg hEtaPos21.le hEPos.le]
+    linarith [mul_le_mul_of_nonneg_right hTwoLeKappa (Nat.cast_nonneg N : (0 : ℝ) ≤ N), mul_nonneg hEtaPos21.le hEPos.le]
   have hTwoNLe2 : 2 * N ≤ e + 4 := by exact_mod_cast hTwoNLe
   have htZeroLeE : t₀ ≤ e := by omega
   have hdt : d * t₀ ≤ K := by
@@ -194,7 +194,7 @@ theorem binomial_factor_parameter_selection : binomialFactorParameterSelection :
   have hs1 : κ * (((ν : ℝ) + 2) / ((e : ℝ) + 4)) ≤ 1 - η := by
     rw [hNuAddTwoReal, mul_div_assoc', div_le_iff₀ hEPos]
     linarith
-  have hApplied := binomial_tail_strict_bound hC (d := d) (by omega) hEtaLe hEtaBound heCastPos hEightNDivLe hEtaPos21
+  have hApplied := binomial_tail_strict_bound hC (d := d) (by omega) hTwoLeKappa hTailBound heCastPos hEightNDivLe hEtaPos21
     (by positivity) hs1
   refine ⟨K, h, e, t₀, ν, ?_, ?_, by omega, by omega, hApplied⟩
   · unfold factorParameterConditions

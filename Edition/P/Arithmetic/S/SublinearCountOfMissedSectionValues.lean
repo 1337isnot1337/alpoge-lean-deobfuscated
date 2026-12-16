@@ -26,7 +26,7 @@ theorem card_not_covered_by_sections_le2 {f H : BinaryPolynomial2} {S : Set (ℚ
     (N : ℕ) (hN : 1 ≤ N) :
     (((Finset.range (N + 1)).filter fun n => ¬ CoveredBySection f S L n).card : ℝ) ≤
       C * (N : ℝ) ^ (1 - δ) + C' * (N : ℝ) ^ (1 / 2 : ℝ) := by
-  choose z hzLeS hzf using hSurj43
+  choose z hzMemS hzf using hSurj43
   set M := (Finset.range (N + 1)).filter fun n => ¬ CoveredBySection f S L n with hM
   have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hle : ∀ n ∈ M, |((val f (z n) : ℚ) : ℝ)| ≤ N := fun n hn => by
@@ -41,7 +41,7 @@ theorem card_not_covered_by_sections_le2 {f H : BinaryPolynomial2} {S : Set (ℚ
     refine hSp N hN' _ fun w hw => ?_
     obtain ⟨n, hn, rfl⟩ := Finset.mem_image.mp hw
     obtain ⟨hMem219, hH⟩ := Finset.mem_filter.mp hn
-    exact ⟨hzLeS n, hH, hle n hMem219⟩
+    exact ⟨hzMemS n, hH, hle n hMem219⟩
   have hB : ((M.filter fun n => val H (z n) = 0).card : ℝ) ≤ C' * (N : ℝ) ^ (1 / 2 : ℝ) := by
     have e := Finset.card_image_of_injective (M.filter fun n => val H (z n) = 0)
       (Nat.cast_injective (R := ℚ))
@@ -50,7 +50,7 @@ theorem card_not_covered_by_sections_le2 {f H : BinaryPolynomial2} {S : Set (ℚ
     obtain ⟨n, hn, rfl⟩ := Finset.mem_image.mp hr
     obtain ⟨hMem219, hH⟩ := Finset.mem_filter.mp hn
     refine ⟨?_, z n, hH, hzf n, fun l hl heq =>
-      (Finset.mem_filter.mp hMem219).2 ⟨l, hl, z n, hzLeS n, hzf n, heq⟩⟩
+      (Finset.mem_filter.mp hMem219).2 ⟨l, hl, z n, hzMemS n, hzf n, heq⟩⟩
     simpa [hzf n] using hle n hMem219
   have e := Finset.card_filter_add_card_filter_not (s := M) (fun n => val H (z n) = 0)
   rw [← e]

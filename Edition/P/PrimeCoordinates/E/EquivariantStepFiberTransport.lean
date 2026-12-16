@@ -26,7 +26,7 @@ def sectionMassDefect (x x' z : M.F) : ℝ := -(pairing2 z x + pairing2 z x')
 structure EquivariantFamilyData (X : EquivariantFiltrationPair a) (ε : ℝ) where
   H : CoordSpace p → M.F
   G_equivariant : ∀ (g : finitaryGL p) j, j ≠ 0 → a.toFiltration3 (reindexHom p succEmbedding g) (H j) = H (g.1 j)
-  H_smul_weight : ∀ (c : ZMod p) j, c ≠ 0 → H (c • j) = H j
+  H_smul_invariant : ∀ (c : ZMod p) j, c ≠ 0 → H (c • j) = H j
   tail : ∀ A, dist (H (e p 0)) ((H (e p 0)).truncate2 A) ≤ dist X.vectorStarAtInfinity (X.vectorStarAtInfinity.truncate2 A) + ε
   norm : |norm2 (H (e p 0)) - norm2 X.vectorStarAtInfinity| ≤ ε
   mean : |(H (e p 0)).firstMoment| ≤ ε
@@ -70,7 +70,7 @@ theorem exists_map (i : EquivariantEmbedding a a₂) : ∃ Φ' : EquivariantFami
   refine ⟨{
     H j := i.toFiltration3 (Φ.H j)
     G_equivariant g j hj := by rw [← i.toFiltration_equivariant, Φ.G_equivariant g j hj]
-    H_smul_weight c j hc := by rw [Φ.H_smul_weight c j hc]
+    H_smul_invariant c j hc := by rw [Φ.H_smul_invariant c j hc]
     tail A := by
       rw [transfer_vectorStarAtInfinity, dist_toFiltration_truncate, dist_toFiltration_truncate]
       exact Φ.tail A

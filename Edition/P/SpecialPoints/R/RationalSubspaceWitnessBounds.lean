@@ -57,7 +57,7 @@ theorem pre (a2 : Siegel2.F.GaloisTransitivity) (g : MonotoneWithAckermannLowerB
   show ∀ σ μ, PureShimura2.Lie.wronskianDet2 (p.A j) ((P' j).μ σ) μ → ∃ σ', (P' j).μ σ' = μ
   rw [(hP j).2.1]
   exact al j
-theorem selectionMatrix (a2 : Siegel2.F.GaloisTransitivity) (h : DominatesIterates F G) (hJetRows : jetRowReconstruction F) (shifted_power_root_bound : boundedFrameRescaling F) : ChartStatements G := fun D R s sl => by
+theorem selectionMatrix (a2 : Siegel2.F.GaloisTransitivity) (h : DominatesIterates F G) (hJetRows : jetRowReconstruction F) (shifted_power_root_bound : boundedFrameRescaling F) : BoundedToriAndFrameReductions G := fun D R s sl => by
   have g := h.1
   have hTorusProp : ∀ 𝔱, normProduct.IsAdaptedSelfCentralizingSubspace D D.y₀ 𝔱 → boundedPointAndTorus (G R) D D.y₀ 𝔱 := let ⟨_, _, al⟩ := sl; fun 𝔱 b =>
     ⟨bounded_datum_mono (h.iterate_le_dominating_scale R 0) s, b, (torus_eq_rationalPart a2 al b).symm ▸ (rational_subspace_bound_of_datum g al s).mono (h.iterate_le_dominating_scale R 2), (bounded_datum_iff_lattice_and_point.1 s).2.mono (h.iterate_le_dominating_scale R 0)⟩

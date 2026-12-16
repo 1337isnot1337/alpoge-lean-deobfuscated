@@ -132,7 +132,7 @@ lemma tagged_selector_injective : (taggedSelector (x := x)).Injective := by
 def taggedFactor (b : Bool) (u : (Bool ⊕ Fin (x + 1)) ⊕ Bool × Fin (x + 2) → F) (θ : (Bool ⊕ Fin (x + 1)) × Fin w → F)
     (y : BlockCoordinate x w → F) (σ : TaggedSlotIndex x w → F) (t : Bool × BlockCoordinate x w → F) : LaurentPoly :=
   indicator2 (SupportedOnSelector (fun j => u (.inl j)) θ) * indicator2 (SupportedOnSlots (fun j =>
-      u (.inr j)) σ) * representativeOrZero taggedSelector u
+      u (.inr j)) σ) * sumOverMaskFiber taggedSelector u
     (Sum.elim (fun c => taggedVertexFactor S c b (restrictSelectorSlots (fun _ => Fin.last x) θ) y (fun q =>
         σ (frontSlot c q)) (fun q => σ (tailSlot c q)) t)
       fun h => taggedAuxFactor S h b (restrictSelectorSlots Fin.castSucc θ) y t)
@@ -141,7 +141,7 @@ lemma tagged_factor_ne_zero_conditions {b u θ y σ t} (h : taggedFactor S b u �
     SupportedOnSelector (fun j => u (.inl j)) θ ∧ SupportedOnSlots (fun j => u (.inr j)) σ ∧ ∃ m, u = taggedSelector m :=
   ⟨of_indicator_ne_zero (left_ne_zero_of_mul (left_ne_zero_of_mul h)), of_indicator_ne_zero (right_ne_zero_of_mul
       (left_ne_zero_of_mul h)),
-    mem_range_of_representative_ne_zero (right_ne_zero_of_mul h)⟩
+    mem_range_of_sumOverMaskFiber_ne_zero (right_ne_zero_of_mul h)⟩
 
 variable (y : Bool → BlockCoordinate x w → F) (σ : Bool → TaggedSlotIndex x w → F) (t : Bool × BlockCoordinate x w → F)
 lemma sum_tagged_factor_vertex_branch (c) : ∑ θ, ∏ b, taggedFactor S b (taggedSelector (.inl c)) θ (y b) (σ b) t =
@@ -149,14 +149,14 @@ lemma sum_tagged_factor_vertex_branch (c) : ∑ θ, ∏ b, taggedFactor S b (tag
       ∑ θ, ∏ b, taggedVertexFactor S c b θ (y b) (fun q => σ b (frontSlot c q)) (fun q => σ b (tailSlot c q)) t := by
   rw [← sum_supported_selector_assignments (R := Fin (x + 1)) none (e := fun _ : Unit => Fin.last x) fun _ _ _ => rfl, mul_sum]
   refine sum_congr rfl fun θ _ => ?_
-  simp only [taggedFactor, representative_or_zero_at_mask tagged_selector_injective, prod_mul_distrib,
+  simp only [taggedFactor, sumOverMaskFiber_at_injective_mask tagged_selector_injective, prod_mul_distrib,
       prod_boolIndicator (X := Bool) fun _ => SupportedOnSelector _ θ, forall_const]
   exact (mul_assoc ..).trans (mul_left_comm ..)
 lemma sum_tagged_factor_aux_branch (h) : ∑ θ, ∏ b, taggedFactor S b (taggedSelector (.inr h)) θ (y b) (σ b) t =
     (∏ b, indicator2 (SupportedOnSlots 0 (σ b))) * S.G h (interleaveTaggedInputs y t) := by
   rw [← sum_tagged_aux_factors_eq_G, ← sum_supported_selector_assignments (some h) (Fin.castSucc_injective x), mul_sum]
   refine sum_congr rfl fun θ _ => ?_
-  simp only [taggedFactor, representative_or_zero_at_mask tagged_selector_injective, prod_mul_distrib,
+  simp only [taggedFactor, sumOverMaskFiber_at_injective_mask tagged_selector_injective, prod_mul_distrib,
       prod_boolIndicator (X := Bool) fun _ => SupportedOnSelector _ θ, forall_const]
   exact (mul_assoc ..).trans (mul_left_comm ..)
 
@@ -232,7 +232,7 @@ lemma tagged_factor_bound [Nonempty ι] (hs : w ≤ s) (b : Bool) {u : (ι → F
   refine (((selector_support_indicator_bound (fun j => hu (.inl j)) hθ).mul (BoundedRepresentation.of_indicator
       (indicator_forall fun q : TaggedSlotIndex x w =>
     atom_relation (hu (.inr (q.1, q.2.1))) (hσ q) (hσ q) fun a b _ => a = 0 → b = 0))).mul
-    (representative_or_zero_bound (s := (x + 4) * s) hu ?_)).mono ?_ fun _ => rfl
+    (sumOverMaskFiber_bounded_representation (s := (x + 4) * s) hu ?_)).mono ?_ fun _ => rfl
   · rintro (c | h) <;> simp only [Sum.elim_inl, Sum.elim_inr]
     exacts [tagged_vertex_factor_bound S hs c b (fun _ => hθ _) hy (fun _ => hσ _) (fun _ => hσ _) ht,
       tagged_aux_factor_bound S hs h b (fun _ => hθ _) hy ht]

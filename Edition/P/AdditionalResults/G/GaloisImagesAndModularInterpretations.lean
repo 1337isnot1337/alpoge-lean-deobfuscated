@@ -76,7 +76,7 @@ theorem galoisNormalizes_of_torsion {σ : ℂ ≃+* ℂ} {τ : ℍ} {M φ : ModM
   rw [fricke_zero_eq_frame_product, ← t', fricke_zero_eq_frame_product, ← h₄, ← h₆] at this
   simpa [(invariants_ne_zero_of_noCM c).1, (invariants_ne_zero_of_noCM c).2] using this
 
-theorem exists_cm_torsion_model (hΔ : W.Δ ≠ 0) (c : GaloisImages2.WithoutComplexMultiplication2 W) : ∃ (f : AlgebraicClosure F →+* ℂ) (τ : ℍ)
+theorem exists_torsion_model_of_nonCM (hΔ : W.Δ ≠ 0) (c : GaloisImages2.WithoutComplexMultiplication2 W) : ∃ (f : AlgebraicClosure F →+* ℂ) (τ : ℍ)
     (e : (Fin 2 → ZMod p) →+ GeometricPoints W) (r : _ →* GL (Fin 2) (ZMod p)), IsTorsionBasis W p e ∧
     (∀ g v, galoisAction W g (e v) = e ((r g).1 *ᵥ v)) ∧ ∀ (K : IntermediateField F (AlgebraicClosure F)) φ, φ ≠ 0 →
       φ.trace = 0 → (∀ g ∈ K.fixingSubgroup, ∃ t : ZMod p, (r g).1 * φ = t • (φ * (r g).1)) →
@@ -142,8 +142,8 @@ theorem exists_smul_of_det_zero {ψ : ModMatrix p} (d : ψ.det = 0) {w : Fin 2 �
   rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hi]
   fin_cases i <;> fin_cases j <;> simp [k]
 
-theorem galoisImageCMReduction_holds : NonCMGaloisImageReduction := fun F _ _ W _ p _ _ c => ⟨full_of_unramified W.isUnit_Δ.ne_zero, fun h => by
-  obtain ⟨f, τ, e, r, b, hr, S⟩ := exists_cm_torsion_model (p := p) W.isUnit_Δ.ne_zero c
+theorem nonCM_galois_image_reduction : NonCMGaloisImageReduction := fun F _ _ W _ p _ _ c => ⟨full_of_unramified W.isUnit_Δ.ne_zero, fun h => by
+  obtain ⟨f, τ, e, r, b, hr, S⟩ := exists_torsion_model_of_nonCM (p := p) W.isUnit_Δ.ne_zero c
   suffices ∃ (K : IntermediateField F (AlgebraicClosure F)) (φ : ModMatrix p), 0 < finrank F K ∧ finrank F K ≤ 60 ∧
       φ ≠ 0 ∧ φ.trace = 0 ∧ (∀ g ∈ K.fixingSubgroup, ∃ t : ZMod p, (r g).1 * φ = t • (φ * (r g).1)) ∧
       (φ.det = 0 → GaloisImages2.hasStableCyclicSubgroup W p ∧ ¬GaloisImages2.HasNormalizerImage W p) by

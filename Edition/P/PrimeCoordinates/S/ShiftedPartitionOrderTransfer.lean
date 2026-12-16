@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that shifts determined by an independent variable preserve nondegeneracy and
-independence, then transfers displacement bounds to approximate order against scaled
-partition elements.
+If X is uniform and independent of Z, adding a shift determined by Z keeps X
+uniform and independent of Z. The proof then uses displacement bounds to obtain
+approximate order against scaled partition elements.
 -/
 
 module

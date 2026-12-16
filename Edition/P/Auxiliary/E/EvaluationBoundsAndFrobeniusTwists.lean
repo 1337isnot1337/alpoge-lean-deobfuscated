@@ -22,8 +22,8 @@ namespace LocalModels
 variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} {k : ℕ}
 
 theorem genericInner_div_le_localPairing (D : Data2 M k) (hk : 2 ≤ k) {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0)
-    (hoff : D.IsAdapted (kernelVector g)) (ξ : ℝ≥0) (hξ : (k : ℝ) - 2 ≤ ξ) (h0 : ξ ≠ 0) (c : SaturatedFiltration M) :
-    D.supportFiltration.genericInner c / ξ ≤ c.localPairing g (ξ⁻¹ • D.supportFiltration.eval2 (kernelVector g)) :=
+    (hoff : D.IsAdapted (firstRowKernelVector g)) (ξ : ℝ≥0) (hξ : (k : ℝ) - 2 ≤ ξ) (h0 : ξ ≠ 0) (c : SaturatedFiltration M) :
+    D.supportFiltration.genericInner c / ξ ≤ c.localPairing g (ξ⁻¹ • D.supportFiltration.eval2 (firstRowKernelVector g)) :=
         PolynomialAction.genericInner_div_le_localPairing hg D hk hoff hξ h0 c
 theorem truncatedLocalPairing_lower_bound (hM : M.mass2 = 1) (D : Data2 M k) (hk : 2 ≤ k) (g : Matrix (Fin 2) (Fin 2) K) (hg : g.det ≠ 0)
     (hoff : D.IsAdapted (-g 0 1, g 0 0)) (ξ : ℝ≥0) (hξ : (k : ℝ) - 2 ≤ ξ) (h0 : ξ ≠ 0) (z' : M.F) (R' : ℕ)
@@ -31,7 +31,7 @@ theorem truncatedLocalPairing_lower_bound (hM : M.mass2 = 1) (D : Data2 M k) (hk
     norm2 x ^ 2 / ξ - dist z'.centerByFirstMoment (ξ⁻¹ • x) * norm2 x ≤
       (D.h hM).truncatedLocalPairing g z' R' - z'.firstMoment * ∑ v, (D.z v).firstMoment := by
   have := PolynomialAction.localPairing_lower_bound hg D hk hoff hξ h0 hM z'
-  rw [D.supportFiltration.localPairing_eq_truncated hg hz, kernelVector, D.supportFiltration_degree_eq_sum hoff.1,
+  rw [D.supportFiltration.localPairing_eq_truncated hg hz, firstRowKernelVector, D.supportFiltration_degree_eq_sum hoff.1,
       D.supportFiltration_eval_of_adapted hoff] at this
   exact le_sub_iff_add_le.2 this
 theorem eval_frobeniusLift (Λ : FrobeniusData K) (D D' : Data2 M k) (hg : ∀ v a, D.g v 0 a = Λ.φ (D'.g v 0 a))

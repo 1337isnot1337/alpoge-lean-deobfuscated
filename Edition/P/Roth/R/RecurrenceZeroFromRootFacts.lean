@@ -1,6 +1,6 @@
 /- Reading edition
-Combines recurrence sequence properties, root integrality bounds and further root
-hypotheses to deduce a zero index bound for recurrences with nonzero last coefficient.
+Uses the characteristic roots, integrality bounds and interpolation to represent a nonzero multiple of the
+recurrence sequence by an exponential polynomial over a splitting field, assuming a nonzero last coefficient.
 -/
 
 module
@@ -11,7 +11,7 @@ public import P.Roth.S.SkolemProblemSpecifications
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField Polynomial
 
-theorem recurrence_zero_bound_of_root_facts : RecSeqExpPolyReprReduction := by
+theorem rec_seq_exp_poly_repr_of_root_facts : RecSeqExpPolyReprReduction := by
   classical
   intro hDeg hB hRoot hI K _ _ N M c u0 hlast hc hu hcard
   set g := (reverseStateCharacteristicPolynomial (N + 1) c).map (Int.castRingHom K) with hg

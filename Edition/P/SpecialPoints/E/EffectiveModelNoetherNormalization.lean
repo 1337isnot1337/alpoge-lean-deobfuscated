@@ -210,7 +210,7 @@ variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem normalized_equation_bounds : BoundedIntegralDependence (PureShimuraBounds2.hxPolar F) := fun _ _ R h _ _ _ l N f _ G t => (exists_bounded_irreducible_equation h.1 h.2.1 h.2.2.2.2.2 l N f G t).imp fun _ u =>
   ⟨u.1, u.2.1, u.2.2.1.trans (aLeM g (by omega) R), fun i => permutation_expansion_mono (u.2.2.2.1 i) (aLeM g (by omega) R), u.2.2.2.2⟩
-theorem generic_eval_bound_transfer (inducedMap : BoundedDenominator F) : BoundedIntegralEquation (PureShimuraBounds2.hxPolar F) := fun T m R ⟨b, n, hInputBound, hInputAux, hLower, hV⟩ x f s a c t => by
+theorem generic_eval_bound_transfer (inducedMap : IntegralEvaluationRangeCoefficientBound F) : BoundedIntegralEquation (PureShimuraBounds2.hxPolar F) := fun T m R ⟨b, n, hInputBound, hInputAux, hLower, hV⟩ x f s a c t => by
   obtain ⟨ξ, G⟩ := gen m
   have u : ∀ R, R ≤ F R := fun R => (le_ack_iterate3 9 R).trans (g.le R)
   have : levelPowerOperator (hFrame7 b) T.n 0 := ⟨hInputAux⟩
@@ -228,7 +228,7 @@ theorem generic_eval_bound_transfer (inducedMap : BoundedDenominator F) : Bounde
       refine (eval2 (i f) fun b => T.ev ξ (x b)).countable.mono ?_
       rintro _ ⟨_, ⟨y, rfl⟩, v, w⟩
       exact ⟨y, funext w, v.symm⟩)).1).imp fun _ q => ⟨q.1, q.2.1, q.2.2.1.trans e, fun i => permutation_expansion_mono (q.2.2.2.1 i) e, q.2.2.2.2⟩
-theorem normalization_with_primitive_element : BoundedPrimitiveElement2 (PureShimuraBounds2.hxPolar F) := fun T m R ⟨b, n, _, _, _, hV⟩ => by
+theorem normalization_with_primitive_element : BoundedNoetherProjectionAndPrimitiveElement (PureShimuraBounds2.hxPolar F) := fun T m R ⟨b, n, _, _, _, hV⟩ => by
   classical
   obtain ⟨π, x, l, N⟩ := exists_bounded_model_normalization b n hV
   obtain ⟨ξ, G⟩ := gen m

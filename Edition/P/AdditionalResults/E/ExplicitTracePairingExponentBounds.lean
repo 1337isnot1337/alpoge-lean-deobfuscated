@@ -89,7 +89,7 @@ theorem effective_trace_orthogonal_bounds : EffectiveTraceOrthogonalBounds := fu
   have hCombInjective : ∀ y, queryKey (Fintype.linearCombination ℤ b y) = 0 → y = 0 := fun y h => funext fun i =>
     Int.cast_eq_zero.1 (Fintype.linearIndependent_iff.1 hfSpan _ ((k2 y).symm.trans h) i)
   refine ⟨fun x hx => ?_, fun nd => ?_⟩
-  · obtain ⟨D, F, D_one_pos, -, h1, h2⟩ := H _ b (fun k => (b k)ᵀ) _ hr (le_add_of_nonneg_left hX) hb
+  · obtain ⟨D, F, hDNeZero, -, h1, h2⟩ := H _ b (fun k => (b k)ᵀ) _ hr (le_add_of_nonneg_left hX) hb
       (fun k i j => hb k j i) fun y h => hCombInjective y (trace_conjTranspose_mul_self_eq_zero_iff.1 (by
         have := (k1_2 _).2 h _ (hCombMemU y)
         rwa [show Fintype.linearCombination ℤ (fun k => (b k)ᵀ) y = (Fintype.linearCombination ℤ b y)ᵀ by
@@ -103,15 +103,15 @@ theorem effective_trace_orthogonal_bounds : EffectiveTraceOrthogonalBounds := fu
         map_zero, sub_zero, map_smul, ← e, Int.cast_smul_eq_zsmul]
       rfl
     rw [SetLike.mem_coe, ← Submodule.smul_mem_iff _ s0, ← Submodule.smul_mem_iff _
-      (show (D : ℚ) ≠ 0 from Int.cast_ne_zero.2 D_one_pos), ← this, ← sum_entry_smul_single z, map_sum, map_sum]
+      (show (D : ℚ) ≠ 0 from Int.cast_ne_zero.2 hDNeZero), ← this, ← sum_entry_smul_single z, map_sum, map_sum]
     refine sum_mem fun q _ => ?_
     rw [map_smul, map_smul]
     refine zsmul_mem (Submodule.subset_span ?_) _
     exact ⟨(k1_2 (Φ _)).2 (by rw [hΦ, map_sub, h1, map_smul, sub_self]), Φ _, rfl, by
       rw [hΦ]; exact h2 q.1 q.2⟩
-  · obtain ⟨D, F, D_one_pos, h0, h1, -⟩ := H _ b b _ hr (le_add_of_nonneg_left hX) hb hb fun y h =>
+  · obtain ⟨D, F, hDNeZero, h0, h1, -⟩ := H _ b b _ hr (le_add_of_nonneg_left hX) hb hb fun y h =>
       hCombInjective y (nd _ (hCombMemU y) ((k1_2 _).2 h))
-    refine ⟨D.natAbs, ⟨Int.natAbs_pos.2 D_one_pos, fun A => ⟨_, hCombMemU (F (squareInterp b (D.sign • A))), ?_⟩⟩, by
+    refine ⟨D.natAbs, ⟨Int.natAbs_pos.2 hDNeZero, fun A => ⟨_, hCombMemU (F (squareInterp b (D.sign • A))), ?_⟩⟩, by
       rwa [Nat.cast_natAbs, Int.cast_abs]⟩
     have := (k1_2 (D • D.sign • A - Fintype.linearCombination ℤ b (F (squareInterp b (D.sign • A))))).2 (by
       rw [map_sub, h1, map_smul _ D, sub_self])

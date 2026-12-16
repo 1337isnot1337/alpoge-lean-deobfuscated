@@ -47,7 +47,7 @@ end TorsionPoints2.P.IntegralChangeOfBasis
 open Matrix TorsionPoints2.P.IntegralChangeOfBasis in
 theorem TorsionPoints2.P.reduce2 (preliminary_input_proof : TorsionPoints2.ReductionTheoryExists) : TorsionPoints2.ReducedPolarizationBasis := by
   intro Γ ι _ _ _ L χ hLattice
-  obtain ⟨E, hj, ⟨hSym, hpd⟩, hinv⟩ := hLattice
+  obtain ⟨E, hj, ⟨hSkewSym, hpd⟩, hinv⟩ := hLattice
   obtain ⟨γ, w, hw⟩ := preliminary_input_proof ι (L.jᵀ * E.map (Int.cast : ℤ → ℝ)) hpd
   have heq : (TorsionPoints2.intMatrixCast4 ℝ γ⁻¹.1 * L.j * TorsionPoints2.intMatrixCast4 ℝ γ.1)ᵀ * TorsionPoints2.intMatrixCast4 ℝ (γ.1ᵀ * E * γ.1) =
       (TorsionPoints2.intMatrixCast4 ℝ γ.1)ᵀ * (L.jᵀ * TorsionPoints2.intMatrixCast4 ℝ E) * TorsionPoints2.intMatrixCast4 ℝ γ.1 := by
@@ -66,7 +66,7 @@ theorem TorsionPoints2.P.reduce2 (preliminary_input_proof : TorsionPoints2.Reduc
   · show TorsionPoints2.intMatrixCast4 ℝ γ⁻¹.1 * L.j * TorsionPoints2.intMatrixCast4 ℝ γ.1 * (TorsionPoints2.intMatrixCast4 ℝ γ⁻¹.1 * L.j * TorsionPoints2.intMatrixCast4 ℝ γ.1) = -1
     simp only [Matrix.mul_assoc, cast_mul_inv_mul_cancel]
     rw [← Matrix.mul_assoc L.j L.j, hj, Matrix.neg_mul, Matrix.one_mul, Matrix.mul_neg, cast_inv_mul_self]
-  · simp only [transpose_mul, transpose_transpose, hSym, Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
+  · simp only [transpose_mul, transpose_transpose, hSkewSym, Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
   · show ((TorsionPoints2.intMatrixCast4 ℝ γ⁻¹.1 * L.j * TorsionPoints2.intMatrixCast4 ℝ γ.1)ᵀ * TorsionPoints2.intMatrixCast4 ℝ (γ.1ᵀ * E * γ.1)).PosDef
     rw [heq]
     have h := hpd.conjTranspose_mul_mul_same (inj γ)

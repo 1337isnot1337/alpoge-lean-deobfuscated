@@ -207,13 +207,13 @@ theorem exists_int_eq_factorial_mul_rat {G : ℕ → ℕ} (hBox11 : Size2.BoxEst
     (hy : ∀ l, AlgOfSize2 g E.y (E.y l)) {q : E.K} (hq : q ∈ (⊥ : IntermediateField ℚ E.K))
     (hs : AlgOfSize2 g E.y q) : ∃ n : ℤ, (((2 ^ G g).factorial : ℕ) : E.K) * q = n := by
   classical
-  obtain ⟨a, b, -, hb, hDegLe, hab⟩ := hBox11.2.2.2.2.1 E g E.τ E.y q ⟨hτ, hτ, hy⟩ hs ((bot_le : (⊥ : IntermediateField ℚ E.K) ≤ gen E.y) hq)
+  obtain ⟨a, b, -, hb, hbEvalNeZero, hab⟩ := hBox11.2.2.2.2.1 E g E.τ E.y q ⟨hτ, hτ, hy⟩ hs ((bot_le : (⊥ : IntermediateField ℚ E.K) ≤ gen E.y) hq)
   obtain ⟨q₀, rfl⟩ := IntermediateField.mem_bot.mp hq
   have hPolyEq : C q₀ * map (algebraMap ℤ ℚ) b - map (algebraMap ℤ ℚ) a = 0 := by
     apply E.indep
     simp only [map_sub, map_mul, aeval_C, aeval_map_algebraMap, map_zero]
     rw [mul_comm, hab, sub_self]
-  have hb' : b ≠ 0 := fun h => hDegLe (by simp [h])
+  have hb' : b ≠ 0 := fun h => hbEvalNeZero (by simp [h])
   obtain ⟨β, hβ⟩ := (MvPolynomial.ne_zero_iff).mp hb'
   have hcoeff : (b.coeff β : ℚ) * q₀ = a.coeff β := by
     have := MvPolynomial.eq_zero_iff.mp hPolyEq β
@@ -314,7 +314,7 @@ theorem exists_chart_denominator_identity (hBox11 : Size2.BoxEstimates G) (hG : 
     intro k a
     have hCoeffRat : ((W.coeff k).coeff a : E.K) ∈ (⊥ : IntermediateField ℚ E.K) := hbot ▸ ((W.coeff k).coeff a).2
     exact exists_int_eq_factorial_mul_rat hBox11 hτ hy hCoeffRat ((hWBound k).2 a)
-  choose coeffWitness hPBound4 using fun k => exists_int_poly_of_scaled_coeffs (W.coeff k) (chartDenominator G g) (hCoeffInt k)
+  choose coeffWitness hCoeffEvalEq using fun k => exists_int_poly_of_scaled_coeffs (W.coeff k) (chartDenominator G g) (hCoeffInt k)
   set m := W.natDegree
   refine ⟨-(∑ k ∈ Finset.range m, coeffWitness k * X none ^ (m - 1 - k)), ?_⟩
   have hsum : ∑ k ∈ Finset.range (m + 1), aeval z (W.coeff k) * u⁻¹ ^ k = 0 := by
@@ -333,7 +333,7 @@ theorem exists_chart_denominator_identity (hBox11 : Size2.BoxEstimates G) (hG : 
   have hlast : aeval z (W.coeff m) = 1 := by
     rw [show W.coeff m = 1 from hWMonic.coeff_natDegree, map_one]
   rw [Finset.sum_range_succ, hlast, Nat.sub_self, pow_zero, mul_one] at hmul
-  simp only [map_neg, map_sum, map_mul, map_pow, aeval_X, hPBound4]
+  simp only [map_neg, map_sum, map_mul, map_pow, aeval_X, hCoeffEvalEq]
   have hTermEq : ∀ k ∈ Finset.range m, u * ((chartDenominator G g : E.K) * aeval z (W.coeff k) * z none ^ (m - 1 - k)) =
       (chartDenominator G g : E.K) * (aeval z (W.coeff k) * u ^ (m - k)) := by
     intro k hk

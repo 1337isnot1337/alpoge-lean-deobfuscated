@@ -11,7 +11,7 @@ set_option autoImplicit false
 namespace PureShimuraBounds2.heightSubmodule
 open PureShimura2 Setup6
 def UniformAssignedObjectBounds (F : ℕ → ℕ) (S : Scheme2) : Prop := ∀ D R, isBoundedDatum D R → isAdmissibleRange F (S.C D) (F R)
-def UniformObjectBoundsReduction : Prop := ∀ F S, MonotoneWithAckermannLowerBound F → ExplicitInequalities2 F S → ValuationMatrixBounds.IsSpecialPoint F → ThetaChartSetup.TorsionEmbeddingInputs F → ThetaChartSetup.DiscreteValueAndLogHeightBounds F S → ThetaChartSetup.WronskianPowerRepresentation F S → UniformAssignedObjectBounds (hxPolar^[3] F) S
+def UniformObjectBoundsReduction : Prop := ∀ F S, MonotoneWithAckermannLowerBound F → ExplicitInequalities2 F S → ValuationMatrixBounds.IsSpecialPoint F → ThetaChartSetup.TorsionEmbeddingInputs F → ThetaChartSetup.CanonicalThetaValueBounds F S → ThetaChartSetup.WronskianPowerRepresentation F S → UniformAssignedObjectBounds (hxPolar^[3] F) S
 variable {F : ℕ → ℕ} {S : Scheme2}
 theorem scheme_bound_of_valuation_and_height (scaleChain : BlockStatementFamily) (g : MonotoneWithAckermannLowerBound F) (i : UniformAssignedObjectBounds F S) : X.uniformCoordinateSystemBound (hxPolar (hxPolar F)) S := fun D R s => by
   obtain ⟨ζ, a, z, m, l, c, l', h⟩ := scaleChain F g D _ _ (i D R s)

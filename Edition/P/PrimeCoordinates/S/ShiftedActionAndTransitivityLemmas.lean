@@ -90,7 +90,7 @@ theorem isOpposite_f_h (i : ℕ) : Filtration2.IsOpposite (G.f i) (G.h i) := G.i
 theorem isOpposite_F_H_succ {v : CoordSpace p} {ψ : CoordDual p} (hψ : IsAdmissibleForm p ψ) (h : ψ v ≠ 0) :
     Filtration2.IsOpposite (G.F (embedVector succEmbedding v)) (G.H (embedForm succEmbedding ψ)) := G.isOpposite_F_H (hψ.embedForm succEmbedding) (by rwa [embedForm_embedVector])
 theorem F_succ_inv_smul {v : CoordSpace p} {ψ : CoordDual p} (h : ψ v ≠ 0) : G.F (embedVector succEmbedding ((ψ v)⁻¹ • v)) = G.F (embedVector succEmbedding v) := by
-  rw [_root_.map_smul, G.F_smul_weight _ _ (inv_ne_zero h)]
+  rw [_root_.map_smul, G.F_smul_invariant _ _ (inv_ne_zero h)]
 theorem cancelsAt_self_f_of_ne {i j : ℕ} (h : i ≠ j) : G.cancelsAt i (G.f j) :=
   G.compatible_refl.cancelsOnSteps_F (admissible_coordForm i) (by simp) (e_ne_zero2 j) (.inl (by simp [h]))
 theorem _root_.AuxiliaryTheory.PrimeCoordinates.EquivariantFiltrationPair.Compatible3.cancelsAt_h_of_ne {X : EquivariantFiltrationPair a} (hc : X.Compatible3 G) {i j : ℕ} (h : j ≠ i) :

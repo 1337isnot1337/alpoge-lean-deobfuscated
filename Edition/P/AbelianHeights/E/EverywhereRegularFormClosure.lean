@@ -17,7 +17,7 @@ variable {E F : Type} [Field E] [Field F] [Algebra AlgebraicNumbers3 E] [Algebra
 theorem triple_form_mul (b φ : F) (x : Fin g → F) : tripleForm AlgebraicNumbers3 (b * φ) x = b • tripleForm AlgebraicNumbers3 φ x := by
   simp [tripleForm, mul_smul]
 
-theorem direct_sum_transpose_mul_form {ι : Type} (s : Finset ι) (φ : ι → F) (x : Fin g → F) :
+theorem tripleForm_sum {ι : Type} (s : Finset ι) (φ : ι → F) (x : Fin g → F) :
     tripleForm AlgebraicNumbers3 (∑ k ∈ s, φ k) x = ∑ k ∈ s, tripleForm AlgebraicNumbers3 (φ k) x := by
   simp [tripleForm, Finset.sum_smul]
 
@@ -81,7 +81,7 @@ theorem tripleForm_prod_expand (hB : TopFormCoordinates) (hP : DifferentialTrans
   have hsum : ∀ j, b j = ∑ k, β j k := by
     intro j
     refine (((hB AlgebraicNumbers3 (E j) g (x j)).2.2 (hx j)).1 (tripleForm AlgebraicNumbers3 (b j) (x j))).unique rfl ?_
-    rw [hb j, direct_sum_transpose_mul_form]
+    rw [hb j, tripleForm_sum]
     exact Finset.sum_congr rfl fun k _ => (hβ j k).symm
   calc tripleForm AlgebraicNumbers3 (∏ j, i j (b j)) (fun m => i _ (x (e m).1 (e m).2))
       = tripleForm AlgebraicNumbers3 (∏ j, ∑ k, i j (β j k)) (fun m => i _ (x (e m).1 (e m).2)) := by
@@ -89,7 +89,7 @@ theorem tripleForm_prod_expand (hB : TopFormCoordinates) (hP : DifferentialTrans
     _ = tripleForm AlgebraicNumbers3 (∑ κ : (∀ j, Fin (n j)), ∏ j, i j (β j (κ j))) (fun m => i _ (x (e m).1 (e m).2)) := by
         rw [Finset.prod_univ_sum, Fintype.piFinset_univ]
     _ = ∑ κ : (∀ j, Fin (n j)), tripleForm AlgebraicNumbers3 (∏ j, i j (β j (κ j))) (fun m => i _ (x (e m).1 (e m).2)) :=
-        direct_sum_transpose_mul_form _ _ _
+        tripleForm_sum _ _ _
     _ = _ := Finset.sum_congr rfl fun κ _ =>
         hP J E F i g G e (fun j => β j (κ j)) (fun j => a j (κ j)) x (fun j => f j (κ j)) hx fun j => hβ j (κ j)
 

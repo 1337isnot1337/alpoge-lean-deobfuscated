@@ -135,7 +135,7 @@ public theorem base_change_compositum_proof : finiteDescentStatement := by
       exact ⟨l, hl⟩
     · rintro ⟨l, rfl⟩
       exact ⟨⟨a' l, haM l⟩, rfl⟩
-  have hBoundEq : importedProjectiveLevelBound ψ (algebraMap M AlgebraicNumbers3) = importedProjectiveLevelBound ψ a' := by
+  have hSubfieldEq : importedProjectiveLevelBound ψ (algebraMap M AlgebraicNumbers3) = importedProjectiveLevelBound ψ a' := by
     simp only [importedProjectiveLevelBound, hRangeEq]
   obtain ⟨f, hfK, hf⟩ := exists_lift_to_closure hψ b a' hab h₁ M haM
   set ψ' : K' →+* F := (importedProjectiveLevelBound ψ (algebraMap M AlgebraicNumbers3)).subtype.comp f with hψ'
@@ -165,7 +165,7 @@ public theorem base_change_compositum_proof : finiteDescentStatement := by
     rintro _ ⟨k, rfl⟩
     exact ⟨algebraMap K K' k, RingHom.congr_fun hK' k⟩
   · rw [show Subfield.closure (Set.range ψ ∪ algebraMap AlgebraicNumbers3 F '' Set.range a') =
-        importedProjectiveLevelBound ψ (algebraMap M AlgebraicNumbers3) from hBoundEq.symm]
+        importedProjectiveLevelBound ψ (algebraMap M AlgebraicNumbers3) from hSubfieldEq.symm]
     ext x
     constructor
     · rintro ⟨z, rfl⟩

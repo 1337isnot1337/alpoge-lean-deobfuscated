@@ -14,7 +14,7 @@ open Matrix MvPolynomial NumberField PureShimura2 PureShimura2.matrixSubring2
 open MatrixGroup (AuxiliaryBounds TorsionExponents Is AlgNumbers)
 open normProduct (GradedPairingData GlobalChartModel FiniteIntegralCover criterion_of_coordinate_denominators)
 open scaleFactor5 (LocalAlgebraicChart)
-open extendLie (CompatibleTransport TriBits Compat IsPrimrecBoundedIndex IsEtaleCoordinates)
+open extendLie (CompatibleTransport TriBits Compat ProjectionConclusion IsEtaleCoordinates)
 open M (boundedAlgField hCrossIntegral SubFamily FrobeniusNorm HasBoundedModelData HasBoundedAlgCoords generators6 GeneralPosition2)
 
 section
@@ -103,14 +103,14 @@ def forCompatibleChartFrames (Q : ∀ {T : AuxiliaryBounds} {D : Datum2} (_ : To
     (_ : T.F →+* μ.M), complementDigitSum m s.m → matrixSubring2.FiniteCoords μ s.m → Prop) : Prop := ForAllModels2 fun {_ D} o m => ∀ R s E₀ (K : LocalAlgebraicChart D) (μ : DifferentialFieldModel K) ψ (a : complementDigitSum m s.m)
   (c : matrixSubring2.FiniteCoords μ s.m), Condition R o m → CompatibleData D s E₀ → hasSplitHeight μ o m ψ → (∃ x, a.Support2 x) → (∀ b, ψ (a.t b) = c.t b ∧ ∀ f, ψ (a.d b f) = c.δ b (ψ f)) →
     (∀ x, a.Support2 x → c.weightedSimplex (o.pr x)) → Q o m R s E₀ ψ a c
-def hOneLe11 (S : ∀ {T : AuxiliaryBounds}, T.termModel → ℕ → T.R → Prop) : Prop := forCompatibleChartFrames fun {_ _} _ m R _ _ _ _ ψ a c => ∀ w b w' b', w.length ≤ 3 → w'.length ≤ 3 →
+def ShortRowPairingRepresentations (S : ∀ {T : AuxiliaryBounds}, T.termModel → ℕ → T.R → Prop) : Prop := forCompatibleChartFrames fun {_ _} _ m R _ _ _ _ ψ a c => ∀ w b w' b', w.length ≤ 3 → w'.length ≤ 3 →
   ∃ f, ψ f = blockMinGram c w b w' b' ∧ Corresponds (F R) m a (S m (F R)) f
-def HodgeDecomposition (S : ∀ {T : AuxiliaryBounds}, T.termModel → ℕ → T.R → Prop) : Prop := forCompatibleChartFrames fun {_ D} _ m R s E₀ _ μ ψ a c => ∀ l (H : Transfer4.WeightedLieData s.N l) ν 𝒬, BoundedGradedLieData R s H ν 𝒬 →
+def ShortRowTransformRepresentations (S : ∀ {T : AuxiliaryBounds}, T.termModel → ℕ → T.R → Prop) : Prop := forCompatibleChartFrames fun {_ D} _ m R s E₀ _ μ ψ a c => ∀ l (H : Transfer4.WeightedLieData s.N l) ν 𝒬, BoundedGradedLieData R s H ν 𝒬 →
   ∀ (w : Fin s.N → List (Fin s.m)) (b : Fin s.N → Fin s.m), (∀ i, (w i).length ≤ 2) → ∀ Q ∈ 𝒬, ∀ e, ∃ f, Corresponds (F R) m a (S m (F R)) f ∧
     ψ f = (hbStep (Int.castRingHom μ.M) (E₀.map (algebraMap ℂ μ.M) * (killingMatrix2 D.L μ.M)⁻¹ * (of fun i => c.row (w i) (b i))ᵀ) Q).coeff e
-def shortJetRepresentations : Prop := hOneLe11 F (fun _ _ _ => True) ∧ HodgeDecomposition F fun _ _ _ => True
-def boundedPairingNumerators : Prop := hOneLe11 F SubFamily
-def boundedTransformNumerators : Prop := HodgeDecomposition F SubFamily
+def ShortRowPairingAndTransformRepresentations : Prop := ShortRowPairingRepresentations F (fun _ _ _ => True) ∧ ShortRowTransformRepresentations F fun _ _ _ => True
+def boundedPairingNumerators : Prop := ShortRowPairingRepresentations F SubFamily
+def boundedTransformNumerators : Prop := ShortRowTransformRepresentations F SubFamily
 def boundedFrameReductionCover : Prop := ForAllModels2 fun {T D} o m => ∀ R s l (H : Transfer4.WeightedLieData s.N l) ν 𝒬 E₀ R' (q : Fin 2 → AlgNumbers), Condition R o m → BoundedGradedLieData R s H ν 𝒬 → CompatibleData D s E₀ →
   F R ≤ R' → (∀ i, flagWeightsSatisfy R' (q i)) → (∀ z, flagWeightsSatisfy (F R) z → SubmoduleReindexing R' q z) → ∃ (r : ℕ) (a : Fin r → FrameReduction o m H 𝒬 E₀), (∀ x, D.IsSpecialPoint (o.pr x) → HasBoundedAnnihilatingPolynomial x) ∧
     (∀ i j, IsBoundedIsogeny (a i) (a j)) ∧ (∀ c ∈ m.χ, ∃ (k : ℕ) (b : Fin r → T.R), (∀ j, SubFamily m (F R) (b j)) ∧ m.degree_le_of_bounded_shear c ^ k = ∑ j, b j * (a j).u) ∧
@@ -128,8 +128,8 @@ def effectiveArithmeticModelExistence : Prop := ForAllModels2 fun {T D} o m => �
   Condition R o m → BoundedGradedLieData R s H ν 𝒬 → CompatibleData D s E₀ → flagWeightsSatisfy R (C.ζ 3) → ∃ R' ≤ F R, ∃ N₀ ≤ F R, R ≤ R' ∧ 0 < N₀ ∧ R.factorial ∣ N₀ ∧
     ∃ (W : CompatibleTransport D C s (boundedAlgField R')) (ψ : W.F ≃+* T.F), boundedArithmeticModel (F R) W ∧ Compat o m ε W ψ ∧
     (∀ p (v : normProduct.Place2 p), p.Prime → ¬ p ∣ N₀ → ∀ a ∈ boundedAlgField R', v.V.valuation a < 1 → a / p ∈ v.V) ∧
-    ∀ G : W.FieldOfDefinition H N₀ → W.FieldOfDefinition H N₀, IsPrimrecBoundedIndex (G · |>.fin) ∧ IsPrimrecBoundedIndex (G · |>.gen) ∧ IsPrimrecBoundedIndex (G · |>.cast_val_of_dvd) ∧ IsPrimrecBoundedIndex (G · |>.intervalProjection2) ∧
-      IsPrimrecBoundedIndex (G · |>.bounded_of_bounded_mul) ∧ IsPrimrecBoundedIndex (G · |>.fr) ∧ IsPrimrecBoundedIndex (G · |>.arithmetic_action_preserves_curve) ∧ IsPrimrecBoundedIndex (G · |>.hk)
+    ∀ G : W.FieldOfDefinition H N₀ → W.FieldOfDefinition H N₀, ProjectionConclusion (G · |>.fin) ∧ ProjectionConclusion (G · |>.gen) ∧ ProjectionConclusion (G · |>.cast_val_of_dvd) ∧ ProjectionConclusion (G · |>.intervalProjection2) ∧
+      ProjectionConclusion (G · |>.bounded_of_bounded_mul) ∧ ProjectionConclusion (G · |>.fr) ∧ ProjectionConclusion (G · |>.arithmetic_action_preserves_curve) ∧ ProjectionConclusion (G · |>.hk)
 def boundedChartFamilyExistence : Prop := extendLie.ForAllBoundedTuples fun {_ C s _} W _ _ N => ∀ R, boundedArithmeticModel R W → W.isogenyIntegralAway N → ∃ 𝒢, W.isFiniteChartCover N 𝒢 ∧ FiniteIntegralCover C s 𝒢 ∧ ∀ g ∈ 𝒢, RankPresentation R g
 
 end PureShimuraBounds2.C

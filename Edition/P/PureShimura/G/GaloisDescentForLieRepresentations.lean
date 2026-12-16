@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.LT.A
 open Matrix PureShimura2.L PureShimura2.Lie Complex
-open PureShimura2.LieFrameReduction (IsRootOfBoundedPoly weights5 IsIntegralMatrix2 degree4 blockProjectionMatrix totalVariationDistance HasLocalProductExpansion fiberTranslationCentralizer Condition ValuationCenterCountBound)
+open PureShimura2.LieFrameReduction (IsRootOfBoundedPoly weights5 IsIntegralMatrix2 degree4 blockProjectionMatrix totalVariationDistance HasLocalProductExpansion fiberTranslationCentralizer Condition IntegralPreimagesAndRealScalarGenerators)
 open PureShimura2.W (reindexRat realSquareMatrix boundedIntegralGeneratorData)
 open PureShimura2.hPowDiv2 (hMem8)
 variable {D : Datum2} {J : Vec2 D.n ℝ} {E : IntermediateField ℚ ℂ} {ι : Type} [Fintype ι] [DecidableEq ι] {h : ι → ℂ} {ν : IsIntegralAutomorph → ι → ℤ}
@@ -155,7 +155,7 @@ theorem exists_integral_realizing {f : ℂ} (a : f ∈ E) (b : star f = f) : ∃
   exact ⟨ω, fun z => ext_iff_mulVec.2 fun v => ratCast_matrix_injective (eq_of_galois_images_eq R fun σ => by
     simp only [← mulVec_mulVec, rat_cast_ad_mulVec, ratCast_mulVec_comm ω, galoisMap_ratMatrix_mulVec, galoisMap_bracket, e, rep_bracket R, smul_sub, mul_smul_comm, smul_mul_assoc]), e⟩
 omit R
-theorem lieCenter : ValuationCenterCountBound := fun _ _ _ _ _ _ _ _ _ _ R => ⟨fun _ a b => ⟨let ⟨x, c, d⟩ := exists_preimage_in_meet R a; ⟨x, d, supportedOn_of_entries_mem R a2 c (by rwa [d]),
+theorem lieCenter : IntegralPreimagesAndRealScalarGenerators := fun _ _ _ _ _ _ _ _ _ _ R => ⟨fun _ a b => ⟨let ⟨x, c, d⟩ := exists_preimage_in_meet R a; ⟨x, d, supportedOn_of_entries_mem R a2 c (by rwa [d]),
   mem_galoisKernelMeet_iff.1 c⟩, exists_rat_preimage_of_skew R a2 a b⟩, fun _ => exists_real_scalar_of_bounded R, fun _ => exists_integral_realizing R a2⟩
 
 end PureShimura2.LT.A

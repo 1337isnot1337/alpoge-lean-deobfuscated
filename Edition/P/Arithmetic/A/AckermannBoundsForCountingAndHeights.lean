@@ -50,7 +50,7 @@ theorem closing_condition : CountingAndHeightBounds (fun g => ack 7 (g + 5)) (fu
 
 theorem uniform_count_ack : UniformPointCountBound fun g => ack 11 (g + 5) := closing_condition.degree
 
-theorem plane_height_bound_ack : UniformAffineZeroCountBound fun g => ack 11 (g + 5) := closing_condition.importedPlaneHeightTheorem
+theorem uniform_affine_zero_count_ack : UniformAffineZeroCountBound fun g => ack 11 (g + 5) := closing_condition.importedPlaneHeightTheorem
 
 theorem integral_bound_ack_seven : Integral.integralPointBoundWith fun g => ack 7 (g + 5) := closing_condition.integral_point_bound
 
@@ -61,7 +61,7 @@ theorem line_bound_ack : ConjugateSquareBounds.RationalDistanceStructureAt (ack 
   beta_reduce at h
   rwa [Nat.zero_add] at h
 
-theorem logarithmic_general_bound_ack : ConjugateSquareBounds.GeneralPositionBoundAt (ack 12 5) := by
+theorem general_position_bound_ack : ConjugateSquareBounds.GeneralPositionBoundAt (ack 12 5) := by
   have h := closing_condition.importedLogarithmicGeneralBound
   beta_reduce at h
   rwa [Nat.zero_add] at h

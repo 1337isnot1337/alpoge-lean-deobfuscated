@@ -95,7 +95,7 @@ theorem exists_reflected_frame_at_place (hThetaSeparates : ∀ σ ρ : IsIntegra
       (weight_pow x0 (eq_zero_of_zsmul_eq_zero (s.exists_model_with_given_periods _))))))) (up ((h i).1 k))) fun k => up (u k))⟩
 end
 
-theorem move (h : DominatesIterates F G) (exists_galois_basis : NumberFieldBounds3 F) (pj : frameCoordinateAndSubspaceBounds F) : boundedWeightRealization G := fun D E r A P R ⟨b, c, _⟩ cm sp hSpec μ w hμ => by
+theorem move (h : DominatesIterates F G) (exists_galois_basis : BoundedNumberFieldAndConjugates F) (pj : frameCoordinateAndSubspaceBounds F) : boundedWeightRealization G := fun D E r A P R ⟨b, c, _⟩ cm sp hSpec μ w hμ => by
   classical
   obtain ⟨θ, hThetaMem19, hFlagWeights2, -, hStarFixed, hThetaSeparates, T, hTSpec, T1, hTFinal⟩ := ((exists_galois_basis R E b sp.1).2.2.2.2 cm).2.2
   let g := scaleOfGrowthBound h.1 b

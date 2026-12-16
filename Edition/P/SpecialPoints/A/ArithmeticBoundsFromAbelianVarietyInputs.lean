@@ -1,6 +1,6 @@
 /- Reading edition
-Combines the abelian variety hypothesis, reduction inputs, double exponential basis
-bounds, and ordered levels to obtain arithmetic intersection bounds.
+Deduces arithmetic intersection bounds in the pure Shimura setting from the geometric
+hypotheses, reduction inputs, the bounded form property and ordered levels.
 -/
 
 import P.SpecialPoints.A.ArithmeticBoundsFromModelReduction

@@ -95,7 +95,7 @@ theorem randomWalkMean_snoc (y : X) {n : ℕ} (g : Fin (n + 1) → G) (a : G) :
     exact congrArg (· • y) (Fin.snoc_castSucc (α := fun _ => G) a g ⟨i, lt⟩)
   · exact congrArg (· • y) (Fin.snoc_last (α := fun _ => G) a g)
 
-theorem avg_dist_randomWalkMean_le (y : X) (n : ℕ) :
+theorem avg_dist_sq_randomWalkMean_le (y : X) (n : ℕ) :
     (∑ g : Fin (n + 1) → G, dist (randomWalkMean y g) (proj (MulAction.fixedPoints G X) y) ^ 2) /
       (Fintype.card G : ℝ) ^ (n + 1) ≤ dist y (proj (MulAction.fixedPoints G X) y) ^ 2 / (n + 1) := by
   have card : (0 : ℝ) < Fintype.card G := Nat.cast_pos.2 Fintype.card_pos

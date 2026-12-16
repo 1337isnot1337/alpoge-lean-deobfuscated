@@ -14,19 +14,19 @@ open Finset Real
 open scoped Classical
 
 private theorem growth_at_separated_scales {m : ℤ → ℝ} (hm : Monotone m) {lo ρ : ℝ}
-    (hUpper29 : ∀ l, lo ≤ m l) (hρ : 0 < ρ) (G : Finset ℤ) (hG : ∀ l ∈ G, m l ≤ ρ * m (l + 5))
-    (hGap10 : ∀ x ∈ G, ∀ y ∈ G, x < y → x + 5 ≤ y) :
+    (hLower : ∀ l, lo ≤ m l) (hρ : 0 < ρ) (G : Finset ℤ) (hG : ∀ l ∈ G, m l ≤ ρ * m (l + 5))
+    (hGap5 : ∀ x ∈ G, ∀ y ∈ G, x < y → x + 5 ≤ y) :
     ∀ b, (∀ x ∈ G, x + 5 ≤ b) → lo * (1 / ρ) ^ #G ≤ m b := by
   induction G using Finset.induction_on_max with
-  | empty => intro b _; simpa using hUpper29 b
+  | empty => intro b _; simpa using hLower b
   | insert a s has_transfer ih =>
     intro b hb
     have hANotMem : a ∉ s := fun h => lt_irrefl a (has_transfer a h)
     rw [Finset.card_insert_of_notMem hANotMem, pow_succ, ← mul_assoc]
     have h1 : lo * (1 / ρ) ^ #s ≤ m a := by
       refine ih (fun l hl => hG l (Finset.mem_insert_of_mem hl))
-        (fun x hx y hy => hGap10 x (Finset.mem_insert_of_mem hx) y (Finset.mem_insert_of_mem hy)) a
-        (fun x hx => hGap10 x (Finset.mem_insert_of_mem hx) a (Finset.mem_insert_self a s) (has_transfer x hx))
+        (fun x hx y hy => hGap5 x (Finset.mem_insert_of_mem hx) y (Finset.mem_insert_of_mem hy)) a
+        (fun x hx => hGap5 x (Finset.mem_insert_of_mem hx) a (Finset.mem_insert_self a s) (has_transfer x hx))
     have h2 : m a ≤ ρ * m (a + 5) := hG a (Finset.mem_insert_self a s)
     have h3 : m (a + 5) ≤ m b := hm (hb a (Finset.mem_insert_self a s))
     have h4 : m a * (1 / ρ) ≤ m (a + 5) := by
@@ -240,7 +240,7 @@ private theorem disjoint_ball_masses_le {X : Finset ℂ} {ν : ℂ → ℝ} (hν
     linarith [hy.2, hy'.2]
 
 private theorem small_mass_of_two_concentrations {θ As bs2 massUpper totalMass2 partA partB massBoundB massBound3 : ℝ} (hθ : 0 < θ) (hThetaCondition : θ < 1 / 4)
-    (hAs : 0 ≤ As) (hScale15 : 0 ≤ bs2) (hBs : 0 ≤ partA) (hScaleBound18 : 0 ≤ partB) (hA : As + bs2 ≤ massUpper) (hA' : As + bs2 ≤ totalMass2)
+    (hAs : 0 ≤ As) (hBs2Nonneg : 0 ≤ bs2) (hBs : 0 ≤ partA) (hPartBNonneg : 0 ≤ partB) (hA : As + bs2 ≤ massUpper) (hA' : As + bs2 ≤ totalMass2)
     (hB : partA + partB ≤ massBoundB) (hB' : partA + partB ≤ massBound3) (ha : (1 - θ) * massUpper < As ∨ (1 - θ) * massBoundB < partA)
     (ha' : (1 - θ) * totalMass2 < bs2 ∨ (1 - θ) * massBound3 < partB) : As < 2 * θ * massUpper ∨ partA < 2 * θ * massBoundB := by
   have hOneSubTheta : 0 < 1 - θ := by linarith

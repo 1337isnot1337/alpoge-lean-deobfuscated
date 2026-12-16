@@ -29,7 +29,7 @@ theorem exists_bounded_factorial_multiple {q : ℚ} (h : HeightAtMost2 a q) : �
   exact ⟨e * q.num, by rw [he]; push_cast; rw [mul_right_comm, Rat.den_mul_eq_num, mul_comm], abs_mul_le_nat_product ((Nat.abs_cast e).trans_le
     (Nat.cast_le.2 (he ▸ Nat.le_mul_of_pos_left e q.den_pos))) ((Int.natCast_natAbs _).ge.trans (Nat.cast_le.2 h.1))⟩
 
-theorem val (relation_consequence_of_bounds : MinimalSubspaceSpanBound) : DiscreteValueAndLogHeightBounds := by
+theorem val (relation_consequence_of_bounds : MinimalSubspaceSpanBound) : GaloisLiftInputCodeIndexBound := by
   rintro D g m c R ⟨hR, ⟨nR, -⟩, -⟩ ⟨hData, -, h1, h2⟩ τ hTau y ⟨⟨hy, cm⟩, al⟩
   replace hR : ScaleAtLeast65536 R := hR
   choose K k1_2 k2 using fun i p q => exists_bounded_factorial_multiple (h1 i p q)
