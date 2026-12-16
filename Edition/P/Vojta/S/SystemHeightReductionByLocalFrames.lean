@@ -140,11 +140,11 @@ private theorem frame_log_error_le_forward_growth {a : ℕ} {G G' : ℕ → ℕ}
   have hnm : n ≤ m := by simp [n, m, Fintype.card_sum]
   have he : 3 ≤ (a + 10) ^ 2 :=
     (by norm_num : 3 ≤ 10 ^ 2).trans (Nat.pow_le_pow_left (by omega) 2)
-  have hIdLeGrowth : ∀ b, b ≤ G b := fun b =>
+  have auxiliaryBlockCompatibility : ∀ b, b ≤ G b := fun b =>
     ((show b ≤ a + b + 2 by omega).trans (Nat.le_self_pow (by positivity) _)).trans (hS.1.2 b)
   have hG : G m ≤ G' m := by
     have hIterNine : G^[9] m = G^[8] (G m) := Function.iterate_succ_apply G 8 m
-    exact (Function.id_le_iterate_of_id_le hIdLeGrowth 8 (G m)).trans (hIterNine ▸ hS.2 m)
+    exact (Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 8 (G m)).trans (hIterNine ▸ hS.2 m)
   have hMulLe : n * ((n + 1) * 3) ≤ baseGrowth a m := by
     have hn' : n * ((n + 1) * 3) ≤ m * ((m + 1) * 3) := Nat.mul_le_mul hnm (by omega)
     have h4 : m * ((m + 1) * 3) ≤ (m + 2) ^ 3 := by
