@@ -409,6 +409,33 @@ It then applies `chebotarev_bound_of_abelian`, which turns an abelian bound with
 The side condition $3/2\le C$ is closed by `le_refl (3/2)`, so $C$ is exactly $3/2$, and `norm_num` rewrites $3/2+1/2$ to the stated $2$.
 The remaining field of $H$, `baseInput9` (the Dirichlet GRH hypothesis), does not enter this proof.
 
+**Where the zeros lie.** The field `internalBound` supplies the zero-location hypothesis.
+Its type is `internalERH`
+([`P.M33870`](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L17-L20)),
+the type of one of the six fields of `satisfiesStageHypotheses`
+([fields](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L86-L92)).
+For every number field $K$ it supplies $Z:\mathbb C\to\mathbb C$ with the following properties.
+
+* $Z$ is differentiable on all of $\mathbb C$.
+* $Z(s)=(s-1)\zeta_K(s)$ when $\operatorname{Re}s>1$.
+* Every zero of $Z$ with $\operatorname{Re}s>0$ has $\operatorname{Re}s=1/2$.
+
+That is the extended Riemann hypothesis for $\zeta_K$.
+The factor $s-1$ cancels the pole at $s=1$.
+In the construction above, $\langle Z,a,b,c\rangle$ is this data at $K$.
+The component $a$ gives differentiability on the half-plane by restriction.
+The component $b$ is the identity for $\operatorname{Re}s>1$.
+The component $c$ is the zero location.
+The last component of the construction takes $s$ with
+$\operatorname{Re}s>1-1/2$ and $Z(s)=0$.
+Then $c$ forces $\operatorname{Re}s=1/2$, against $\operatorname{Re}s>1/2$.
+The two `linarith` calls close the region hypothesis and the contradiction.
+The critical line therefore supplies $\delta=1/2$ directly.
+
+The same field is one of the five inputs to
+`abelian_chebotarev_three_halves` above.
+The construction of `stage_hypotheses_hold` is used here by statement.
+
 **Specialization.** [`P.M90928 8–12`](../Edition/P/SpecialSubvarieties/C/ClosedEncodingConsequences.lean#L13-L17)
 is five one-line theorems, each the corresponding conditional internal theorem
 applied to `both` (the fifth to `both.to_combined_input`, for the separate
@@ -439,7 +466,7 @@ The third argument `c` passes through **unchanged** (`EffectiveMixedShimuraModel
 [`Statements.ZilberPinkHeightsProvedC 4–5`](../Edition/Statements/ZilberPinkHeightsProvedC.lean#L10-L11)
 is `of` at the three `P.M90928` terms, and the entry point merely renames `of` to `assembleZilberPinkHeights` and opens the three theorems ([`ZilberPinkHeightsC`](../EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean#L14-L22)).
 
-This passage follows how the supplied antecedent gives the bound and how the mixed conjunct is transported. It leaves the construction of the stage hypotheses, `internalBound`, and the `body`, `modularModel` and `mixed_*_eq` equivalence proofs for separate treatment.
+This passage follows how the supplied antecedent gives the bound and how the mixed conjunct is transported. It leaves the construction of the stage hypotheses and the `body`, `modularModel` and `mixed_*_eq` equivalence proofs for separate treatment.
 
 ## Pure callers: the pair construction and the reduction inputs
 
