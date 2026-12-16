@@ -318,7 +318,30 @@ the embedded field $L_i=K(\theta_i)$. This map need not be injective.
 its fiber, $\theta_i/\theta_j\in K$ would imply $z_i/z_j=(\theta_i/\theta_j)^\ell$
 and hence $i=j$. This is exactly the separation hypothesis in the
 [bound on radical classes in one extension](../Edition/P/ExplicitBounds/D/DiscriminantStatementDefinitions.lean#L52-L55).
-It gives [at most $\ell^{[L:K]}$ indices](../Edition/P/ExplicitBounds/P/PowerClassCountingByRootExtensions.lean#L91-L115).
+
+Why does separation give a count? Take an algebraic closure $E$ of $L$ and
+fix the inclusion $\sigma_0:L\hookrightarrow E$. For each $i$ in the fiber,
+[the proof](../Edition/P/ExplicitBounds/K/KummerRadicalCountBound.lean#L46-L62)
+(`P.M70567 40–56`) records a function on the $K$-embeddings $\sigma:L\to E$.
+
+$$
+f_i(\sigma)=\frac{\sigma(\theta_i)}{\sigma_0(\theta_i)}.
+$$
+
+Each value is an $\ell$th root of unity since both numerator and denominator
+have $\ell$th power $z_i\in K^\times$. If $f_i=f_j$, then
+[cross multiplication](../Edition/P/ExplicitBounds/K/KummerRadicalCountBound.lean#L63-L71)
+gives $\sigma(t)=\sigma_0(t)$ for every $\sigma$, where $t=\theta_i/\theta_j$.
+[Every root of the minimal polynomial of $t$ over $K$](../Edition/P/ExplicitBounds/K/KummerRadicalCountBound.lean#L20-L38)
+occurs as some $\sigma(t)$. Indeed, sending $t$ to that root defines an
+embedding of $K(t)$ that extends to $L$ because $E$ is algebraically closed.
+Since the polynomial is separable in characteristic zero, a single distinct
+root forces degree one. Thus $t\in K$ and $i=j$.
+
+There are [at most $\ell$ choices](../Edition/P/ExplicitBounds/K/KummerRadicalCountBound.lean#L40-L44)
+at each embedding, and [the number of embeddings is at most the degree](../Edition/P/ExplicitBounds/K/KummerRadicalCountBound.lean#L72-L80).
+So the injection $i\mapsto f_i$ gives
+[at most $\ell^{[L:K]}$ indices](../Edition/P/ExplicitBounds/P/PowerClassCountingByRootExtensions.lean#L91-L115).
 Since $\theta_i$ satisfies $X^\ell-z_i=0$, [the degree is at most $\ell$](../Edition/P/ExplicitBounds/P/PowerClassCountingByRootExtensions.lean#L18-L27).
 Thus every fiber has size at most $\ell^\ell$.
 
