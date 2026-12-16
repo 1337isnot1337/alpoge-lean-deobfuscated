@@ -940,13 +940,22 @@ Growth and the lower bound are then read off from $C$ and $B$ ([the bound fields
 The conjugate symmetry of the coefficients is the separate lemma `conjCharCoeff_inv` ([the symmetry](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L60-L73), `P.M78042:54–67`).
 The remaining field is the prime-power identity, traced with the series above.
 
+The last assembly input is `w254530`, the positivity hypothesis `hpos` in the statement of `w991658` (`P.M29129:93`, [statement](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L99-L107)). Its reading name is [`isPositivityCompatible`](../Edition/P/Zeta/T/TrivialCharacterPositivity.lean#L27-L28) (`P.M51632 22–23`). For every positive-type $\theta$, the required inequality is $0\le\Re\sum_g\theta(g)\chi(g)$.
+
+The assembly uses it twice. First, `w961033` feeds it the two delta test functions and gives $B\ge0$ and $A\ge m$ ([the call](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L141-L145), `P.M29129 129–133`). That lemma is traced above.
+
+Second, on the critical line it is applied to $\theta_\gamma$ itself, whose positive type comes from `hE`. The pairing sum equals $N(1/2+i\gamma)$ as a complex number, so the cast lemma gives $N\ge0$ there ([the pairing](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L151-L159), `P.M29129 139–147`).
+
+In `P.M20676` the relevant character is `inducedRestrictedCharacter M ρ`. The proof applies the second component `hPD` of the character-theory input package to the induced representation $\rho'$, then uses `hRestrict` to transfer positivity to this character ([the supply](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L37-L47), `P.M20676 31–41`).
+
+The package itself stays a hypothesis, like `hH` and `hR` above. The assembly call then passes this `hpos` ([the call](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L52-L55), `P.M20676 46–49`).
+
 ### Un-inspected upstream dependencies (explicit disclosure)
 
 This translation verifies every cited line above directly from the recovered source, but the following inputs are used as black boxes at the cited call sites; their own proofs were not inspected:
 
 - The spectral comparison `w983485.w199773`, called at `P.M90937:26`. The construction of `ψ` and `κ` from failed positivity, `w983485.w393973` (called at `P.M90937:25`), is now traced in [the proof trace above](#proof-trace-the-central-value-and-the-failed-positivity-package). Its input `w055356` (`P.M87396:72–73`) is traced in the same passage.
 - The arithmetic estimate `w285283` and the proof that the Frobenius share satisfies the share-system hypothesis (both definitions, `w883580.w761053` and `w883580.w909312`, are [traced above](#on-the-critical-line), with hypotheses at `P.M71019:22`, `P.M29129:89`).
-- The assembly input `w254530` (called at `P.M29129:93`). The input `w131417` is traced above, and `w201118` and `w112399` are traced above with `hH` and `hR` as hypotheses.
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
 
 The final `linarith` at `P.M71019:149` was verified at the level of the named inequalities fed to it; the internal arithmetic of the quantifier package `w789340` beyond its statement (`P.M32764:21–37`) was not re-derived.
