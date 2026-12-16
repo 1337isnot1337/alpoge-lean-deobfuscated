@@ -2,6 +2,9 @@
 Proves a weighted Hensel bound, a root of a bounded-coefficient polynomial with unit
 derivative has weight bounded by a recursive constant, which is then bounded by a
 self-power tower.
+Warning: `hIdLe3` carries two meanings here, the coefficient identity for the prefix
+polynomial and the bound `id ≤ G`. The name with a prime mark is the weight bound for
+the inverse derivative unit.
 -/
 
 module
