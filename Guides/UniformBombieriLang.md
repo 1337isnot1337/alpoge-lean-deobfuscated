@@ -1233,6 +1233,881 @@ See [the reading filtration auxiliaries](../Edition/P/UniformPoints/F/Filtration
 [the witness-bound assembly](../Edition/P/UniformPoints/D/DoubleExponentialBasisDegreeBound.lean#L10-L14),
 and [the ordinary ratio-generation theorem](../Edition/P/UniformPoints/G/GeneralTypeRatioGeneration.lean#L14-L30).
 
+### Regular-section spaces, their frame invariance and ordinary scalar extension
+
+The automorphism count uses the finite-dimensional ordinary regular-section space, and the general-type arguments use its scalar extension.
+These are the inputs w942037 and w992987 of project-04, not the weighted conductor comparison w364420.
+The statements occur in [P.M32806 28–30,67–72](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32806.lean#L28-L72), with the latter two conclusions assembled in [P.M40064 45–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M40064.lean#L45-L46).
+We first follow the ordinary section properties, then the scalar-extension proof and its rational-extension inputs.
+Write $R_D(m)$ for w392597, the submodule with the constant weight function one.
+For a discrete valuation ring $O$ over the base field, write $B_D(O,m,g,\gamma)$ for the existential integral-tuple determinant inequality w588642.
+Thus
+$$
+g\in R_D(m)\quad\Longleftrightarrow\quad
+\forall O,\ B_D(O,m,g,1).
+$$
+Here and below the quantifier over $O$ in this description is restricted to the discrete valuation rings containing the base.
+This is w602523, not an assertion about all valuation rings.
+
+#### Reindexing the determinant and comparing two derivative frames
+
+In [P.M28560 11–26](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M28560.lean#L11-L26), w917347 compares the determinant for a bijection $e:\sigma'\simeq\sigma$.
+Reindex both the rows of $D$ and the columns of the tuple $u$ by the same equivalence.
+The resulting matrix is a submatrix along an equivalence on each index set.
+The determinant does not acquire a sign, because the two permutations occur together.
+Consequently
+$$
+J_{D\circ e}(u\circ e)=J_D(u).
+$$
+The local predicate w400288 is unchanged by this reindexing of the derivative family.
+In the forward direction take the witness tuple for the new index set and compose it with $e^{-1}$.
+Its integrality at $O$ follows coordinate by coordinate from the original witness.
+Composing again with $e$ recovers the original tuple.
+The determinant identity transfers the required inequality.
+In the reverse direction use $u\circ e$ for the integral tuple.
+Neither direction changes the degree $m$, the element $g$, or the weight $\gamma$.
+
+The dual-frame condition w387038 includes finite generation, a transcendence basis and the Kronecker delta identities for the derivations.
+The lemma w252179 reindexes the transcendence basis and the derivative family simultaneously.
+Finite generation is unchanged, the composed basis remains a transcendence basis, and injectivity of $e$ preserves the delta identities.
+The next lemma w580538 uses equality of the cardinalities of two transcendence bases with the transcendence degree.
+It obtains an equivalence between the index sets without claiming that the two bases consist of the same field elements.
+The algebraicity lemma w443746 says that algebraicity over an intermediate field $S$ implies algebraicity over a larger intermediate field $T$.
+It uses the algebra structure on $T$ induced by the inclusion and the resulting scalar tower.
+It does not assert equality of $S$ and $T$.
+
+Now apply the frame theorem w846000 to two frames $(z,D)$ and $(z',D')$ in [P.M28560 57–66](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M28560.lean#L57-L66).
+Choose an equivalence of their index sets using w580538.
+The reindexed second frame has a nonzero determinant factor $c$ with
+$$
+J_{D'\circ e}(u)=cJ_D(u)
+$$
+for every tuple $u$ with the first index set.
+The same $c$ works for every valuation, every degree and every field element.
+After using w400288 to reindex the second local predicate, keep the integral witness tuple fixed.
+The new right-hand determinant bound has the extra factor $v_O(c)^m$.
+The new left-hand side $v_O(c^m g)$ has precisely this factor as well.
+Because $c\ne0$, the factor is strictly positive in the valuation group, including when $m=0$.
+Cancel it to obtain w683317:
+$$
+B_D(O,m,g,\gamma)
+\quad\Longleftrightarrow\quad
+B_{D'}(O,m,c^m g,\gamma).
+$$
+In particular this comparison changes an ordinary section by the scalar $c^m$, not by $c$ independently of $m$.
+The determinant factor is not required to be integral or a unit at every valuation.
+
+See [the reindexing lemmas](../Edition/P/AdditionalResults/D/DerivationSpaceInvariance.lean#L17-L32) and
+[the nonzero scalar comparison](../Edition/P/AdditionalResults/D/DerivationSpaceInvariance.lean#L63-L72).
+
+#### Replacing the inverse-height condition by regular coordinate multiples
+
+The local height of a finite tuple $x$ is $H_x(O)=\max(1,\max_i v_O(x_i))$.
+In [P.M28560 28–37](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M28560.lean#L28-L37), w977549 equates the section condition with weight $H_x^{-1}$ to simultaneous ordinary membership.
+First assume the inverse-height condition.
+Since $H_x\ge1$, replacing the weight $H_x^{-1}$ by one gives ordinary membership of $g$.
+The local scalar-multiplication lemma gives ordinary membership of $x_i g$, because
+$$
+v_O(x_i)H_x(O)^{-1}\le1.
+$$
+This holds separately at every permitted discrete valuation ring.
+Conversely suppose that $g$ and every $x_i g$ belong to $R_D(m)$.
+For each $O$, choose a nonzero element $\beta$ among $1$ and the coordinates $x_i$ whose value equals $H_x(O)$.
+Such an element exists by the height maximum lemma, even if every coordinate has value less than one.
+The section $\beta g$ is ordinary by the relevant one of the hypotheses.
+Apply the local scalar-multiplication lemma with $\beta^{-1}$.
+Its value is exactly $H_x(O)^{-1}$.
+The product $\beta^{-1}(\beta g)$ equals $g$ by nonvanishing of $\beta$.
+Thus the conclusion is the original inverse-height condition, not merely membership in a section space with some larger weight.
+
+In [P.M28560 68–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M28560.lean#L68-L79), w751893 applies this equivalence to v080436.
+The predicate v080436 allows its own finite basis, its own dual derivations and a nonzero inverse-height section of degree $m$.
+Fix any permitted frame $(z,D)$.
+Given a witness $(z',D',g)$ for v080436, the frame-comparison lemma supplies a nonzero scalar $c$ which transports the inverse-height condition from $D'$ to $D$.
+Use an equivalence of basis index sets to write the transported transcendence basis as a tuple $y$ indexed by the fixed $\sigma$.
+The new common section is $c^m g$, which is nonzero.
+By w977549 it belongs to $R_D(m)$ and all its coordinate multiples by $y_i$ belong to $R_D(m)$.
+Conversely, given a transcendence basis $y$ and a nonzero common section in the fixed frame, choose a derivative frame dual to $y$ using w846000.
+Apply w977549 in the fixed frame and then transfer the resulting inverse-height condition to the new frame by w683317.
+The scalar again preserves nonvanishing.
+This proves precisely the equivalence between v080436 and
+$$
+\exists y,\ y\text{ a transcendence basis over }k,\quad
+\exists g\ne0,\quad g\in R_D(m),\quad y_i g\in R_D(m)\quad(\forall i).
+$$
+It does not replace the chosen $y$ by the original $z$.
+See [the coordinate-multiple equivalence](../Edition/P/AdditionalResults/D/DerivationSpaceInvariance.lean#L34-L43)
+and [the characterization with a fixed frame](../Edition/P/AdditionalResults/D/DerivationSpaceInvariance.lean#L74-L85).
+
+#### The six conclusions for the ordinary filtration
+
+The assembly w761743 is in [P.M28560 81–137](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M28560.lean#L81-L137).
+Its first clause uses the bounded-span input w383877 with the auxiliary tuple equal to the frame coordinates.
+For $g\in R_D(m)$ the local weight in that input is the zeroth power of the coordinate height.
+This is one at every valuation, so the ordinary section hypothesis suffices.
+The bound gives a nonzero $\delta$, a natural number $c$ and a finite tuple $\mu$, with
+$$
+\delta^{m+1}g\in
+\operatorname{span}_k(\{1\}\cup\operatorname{range}z)^{c(m+1)}
+\cdot V_\mu,
+$$
+where $V_\mu$ is the finite span v657442 of the tuple used in the bound.
+Multiplication by $\delta^{-(m+1)}$ returns $g$ to a submodule obtained by multiplying this bounded span by a one-dimensional submodule.
+The nonzero hypothesis on $\delta$ justifies this cancellation.
+The coordinate span and the tuple span are finitely generated.
+Finite products and powers preserve finite generation.
+The resulting finite-dimensional containing submodule therefore proves that $R_D(m)$ is finitely generated.
+The bound is not a finite enumeration of its elements.
+
+For the multiplication clause, take $a\in R_D(m)$ and $b\in R_D(m')$.
+At each permitted valuation use the product lemma for the two local witnesses.
+Their determinant weights multiply to $1\cdot1=1$ and their degrees add.
+This proves
+$$
+R_D(m)R_D(m')\subseteq R_D(m+m').
+$$
+The scalar equivalence for all $m,g$ is then obtained directly by quantifying the local equivalence w683317 over the permitted valuations.
+
+The fourth clause relates v080436 to algebraicity over the field of ratios of ordinary sections.
+If v080436 holds, use w751893 to choose a nonzero section $g$ and basis multiples $y_i g$.
+The space is nonzero because it contains $g$.
+Every basis coordinate is the ratio $(y_i g)/g$, so the field of ratios contains the transcendence basis $y$.
+Algebraicity over its generated field passes to the field of ratios by w443746.
+
+In the opposite direction assume the ordinary space is nonzero and the field of its ratios makes $K$ algebraic.
+Choose $g\ne0$ in the ordinary space and form
+$$
+S=\{a\in K:ag\in R_D(m)\}.
+$$
+For every $b\in R_D(m)$ one has $b/g\in S$.
+Every ratio $b/b'$ of ordinary elements is a quotient of two elements in $S$, namely $(b/g)/(b'/g)$.
+The identity uses only $g\ne0$; it also respects the source convention for division by zero.
+Consequently the ratio field is contained in $k(S)$.
+Algebraicity passes to $k(S)$, so the source chooses a transcendence basis of $K/k$ contained in $S$.
+Use the index equivalence with the fixed frame to obtain a tuple $y$.
+The original common section $g$ and the products $y_i g$ satisfy w751893.
+At this point the ratio field need only make $K$ algebraic over it; equality with $K$ is a stronger conclusion not assumed in this equivalence.
+
+The first part of the fifth clause starts with a witness for v080436.
+For a positive integer $j$, raise the nonzero section to the $j$-th power.
+The local power inequality changes the degree from $m$ to $jm$ and changes the weight to $(H_z^{-1})^j$.
+Since $H_z^{-1}\le1$ and $j>0$, this weight is at most $H_z^{-1}$.
+Monotonicity yields a witness for v080436 at degree $jm$.
+The positive exponent condition is necessary for the weight comparison in this proof.
+
+The second part constructs a box of size one in the section space at degree $|\sigma|m$.
+Use the fixed-frame characterization to choose $y,g$ and then choose dual derivations for $y$.
+The Taylor expansion input w785269 provides $\tau$ with $\tau(y_i)=C(y_i)+X_i$.
+The coefficient-space lemma w516983 in [P.M28560 39–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M28560.lean#L39-L41) allows finite sums indexed by any finite type, by reindexing with its equivalence to a finite ordinal.
+For each map $p:\sigma\to\mathrm{Bool}$ let
+$$
+u_p=\prod_i
+\begin{cases}g&p_i=\mathrm{true},\\-y_i g&p_i=\mathrm{false},\end{cases}
+\qquad
+c_p=\prod_i
+\begin{cases}y_i&p_i=\mathrm{true},\\1&p_i=\mathrm{false}.\end{cases}
+$$
+The product of the two-term sums in w302275 is
+$$
+\prod_i\bigl(C(g)\tau(y_i)-C(y_i g)\bigr)
+=\prod_i C(g)X_i.
+$$
+Distributing the product over the Boolean choices yields precisely the filtered-window expression with coefficients $u_p,c_p$.
+Thus it equals the monomial with exponent $\gamma=\sum_i e_i$ and coefficient $\prod_i g$.
+This is a single monomial identity, not a truncation of a series.
+Each factor of $u_p$ is in $R_D(m)$ by the ordinary-section hypotheses and closure under negation.
+The local product over the finite index set then places $u_p$ in $R_D(|\sigma|m)$.
+The monomial belongs to the required coefficient space by w516983.
+The coefficient at $\gamma$ is nonzero because $g\ne0$.
+All other coefficients vanish, so the selected exponent satisfies the minimality condition in the box definition.
+With weight one at every coordinate, each exponent coordinate is one, providing the required size-one bound.
+The proof also covers an empty index set using the empty product and empty exponent.
+
+The last clause starts with general type, rather than with v080436 at a preassigned degree.
+Take a finite field-generating set $S$ supplied by the finite-generation hypothesis.
+The general-type height theorem w710439, applied to this tuple, gives a positive $m$ and a nonzero section with weight $H_S^{-1}$.
+By w977549 it is ordinary and its products with the generators are ordinary.
+Each generator is again a ratio with the common nonzero denominator.
+Since the generators generate $K$ as a field, the field of ordinary ratios is now the entire field $K$.
+This is the stronger generation conclusion w194778, with the existential positive $m$ chosen by the height theorem.
+
+See [the filtered-window identity](../Edition/P/AdditionalResults/D/DerivationSpaceInvariance.lean#L45-L61),
+[the finite-dimensionality and product clauses](../Edition/P/AdditionalResults/D/DerivationSpaceInvariance.lean#L87-L102),
+[the ratio and power clauses](../Edition/P/AdditionalResults/D/DerivationSpaceInvariance.lean#L103-L122),
+and [the box and general-type clauses](../Edition/P/AdditionalResults/D/DerivationSpaceInvariance.lean#L123-L143).
+
+#### Semilinear descent of a stable subspace
+
+The scalar-extension argument first isolates a linear-algebra fact which does not involve regular sections.
+In [P.M71183, 9–48, v467982](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L9-L48), let $j:K\to L$ be the given embedding over the base $k$, and let $U$ be an $F$-submodule of $L$.
+Assume that for every $c\in F$ outside the image of $k$ there are ring homomorphisms $s:F\to F$ and $\alpha:L\to L$ moving $c$ and satisfying
+$$
+s(c)\ne c,\qquad
+\alpha(d\,j(a))=s(d)\,j(a),\qquad
+\alpha(U)\subseteq U.
+$$
+Here the second identity is required for every $d\in F$ and $a\in K$.
+Put $W=\operatorname{span}_F j(\{a\in K:j(a)\in U\})$.
+The claim is that every element of $U$ in the $F$-span of $j(K)$ belongs to $W$.
+It does not yet assert that all of $U$ lies in this ambient span.
+
+Write an element of the ambient span as
+$$
+u=\sum_{a\in S} x_a j(a)
+$$
+for a finite subset $S$ of $K$.
+The source proves the assertion by strong induction on $S$.
+The empty sum is zero and belongs to $W$.
+If a coefficient of a nonempty sum vanishes, erase its index and apply induction to the strictly smaller set.
+Otherwise choose $i\in S$ and multiply by $x_i^{-1}$, so that the normalized coefficient at $i$ is one.
+Both the submodule hypothesis and the desired membership are unchanged by this normalization.
+If all the normalized coefficients belong to the image of $k$, choose preimages $b_a\in k$.
+Then the normalized sum is the image under $j$ of $\sum_{a\in S}b_a a$.
+Its membership in $U$ makes it a generator of $W$.
+If some normalized coefficient $x_\ell$ is not in the image of $k$, use the assumed pair $(s,\alpha)$ for that coefficient.
+The difference
+$$
+v=\alpha(u)-u=\sum_{a\in S}(s(x_a)-x_a)j(a)
+$$
+belongs to $U$.
+Its coefficient at $i$ vanishes because $s(1)=1$.
+Thus $v\in W$ by the induction hypothesis.
+The second element
+$$
+w=u-\frac{x_\ell}{s(x_\ell)-x_\ell}v
+$$
+also belongs to $U$, and its coefficient at $\ell$ vanishes.
+The denominator is nonzero by the choice of $s$.
+Apply induction once more to obtain $w\in W$.
+Recover $u$ from $w$ and the scalar multiple of $v$ and undo the initial normalization.
+The finite-support description of span membership then gives the assertion for the original element.
+The two erasures are separate applications of strong induction; no finite-dimensionality of $U$ is assumed here.
+
+See [mem_span_image_of_galois_stable](../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L15-L54).
+
+The next three lemmas make precise the span comparisons needed later.
+In [P.M71183, 51–72, v179057, w821279, v037707](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L51-L72), the algebra generated over $F$ by the image of a multiplicative submonoid of $K$ lies in the linear span of that image.
+Indeed the image is itself a submonoid, so the usual description of algebra generation as the span of the multiplicative closure gives this inclusion.
+Next assume that every linearly independent family over $k$ remains linearly independent over $F$ after application of $j$.
+For disjoint $k$-submodules $N,N'\subseteq K$, choose a basis of each.
+The concatenated family is linearly independent over $k$, since a relation between the two parts would give a common element of the two disjoint submodules.
+Its image is linearly independent over $F$ by the assumption.
+Each $j(N)$ lies in the $F$-span of the image of its basis, since $j$ respects the action of the base field.
+Consequently the two $F$-spans are disjoint:
+$$
+\operatorname{span}_F j(N)\ \cap\ \operatorname{span}_F j(N')=\{0\}.
+$$
+For the reflection statement, suppose $j(a)\in\operatorname{span}_F j(N)$ but $a\notin N$.
+Then the one-dimensional span of $a$ over $k$ is disjoint from $N$.
+Applying the disjointness result forces $j(a)=0$.
+Injectivity of $j$ implies $a=0$, contradicting $a\notin N$.
+This proves reflection of span membership, not merely preservation of linear independence.
+
+See [the algebra-span inclusion and the two reflection lemmas](../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L57-L78).
+
+#### Extending a valuation while keeping a coefficient algebra of units
+
+The valuation extension in [P.M71183, 73–112, w789748](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L73-L112) uses the same linear-independence assumption.
+Let $O_0$ be a valuation subring of $K$ containing $k$, let $v_0(\pi)<1$, and let $B$ be a $k$-subalgebra whose nonzero elements all have value one under $v_0$.
+Define
+$$
+A_0=F[j(O_0)],\qquad B_0=F[j(B)]\subseteq A_0.
+$$
+The inclusion follows since $B\subseteq O_0$.
+The source constructs a subring of $L$:
+$$
+A=\{x\in L:\exists q\in B_0,\ q\ne0,\ qx\in A_0\}.
+$$
+It contains $A_0$ by taking $q=1$.
+For $x,x'$ with witnesses $q,q'$, the product has witness $qq'$.
+The sum has the same witness since $(qq')(x+x')=q'(qx)+q(q'x')$ belongs to $A_0$.
+Negation preserves the witness; zero and one have witness one.
+Thus the construction is a localization inside the field $L$, with all nonzero elements of $B_0$ invertible in $A$.
+
+Define the $k$-submodule $M=\{a\in K:v_0(a)<1\}$.
+It is closed under addition by the valuation inequality.
+Multiplication by a base scalar preserves membership, since every base scalar is integral at $O_0$.
+Its intersection with $B$ is zero by the unit-value hypothesis.
+The disjointness-of-spans lemma therefore applies to $M$ and the underlying submodule of $B$.
+The principal ideal generated by $j(\pi)$ in $A$ must be proper.
+Otherwise there is an $x\in A$ with $j(\pi)x=1$.
+Choose $q\ne0$ in $B_0$ with $qx\in A_0$.
+Then
+$$
+q=j(\pi)(qx).
+$$
+The algebra-span inclusion puts $qx$ in the $F$-span of $j(O_0)$.
+Since $\pi a\in M$ for every $a\in O_0$, multiplication by $j(\pi)$ puts the displayed right-hand side in $\operatorname{span}_F j(M)$.
+On the other hand $q\in B_0\subseteq\operatorname{span}_F j(B)$.
+Disjointness makes $q=0$, a contradiction.
+Apply the valuation-ring existence theorem to the proper ideal of $A$.
+It yields a valuation subring $O$ of $L$ containing $A$ with $j(\pi)$ a nonunit.
+In valuation notation this means $v_O(j(\pi))<1$.
+For every nonzero $q\in B_0$, both $q$ and $q^{-1}$ are in $A$ and hence integral at $O$.
+Their values multiply to one, so $v_O(q)=1$.
+In particular $O$ contains $j(O_0)$ and the image of $F$.
+The result at this stage is a valuation subring; its discreteness will follow later from an adapted-basis condition rather than from the localization argument itself.
+
+See [exists_valuation_extension_unit_on_adjoin](../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L79-L118).
+
+#### Automorphisms of an algebraically closed coefficient field
+
+In [P.M71183, 114–138, ext1, v905798](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L114-L138), the coefficient-field automorphisms required for semilinear descent are supplied in characteristic zero.
+First let $F$ be algebraically closed and choose a transcendence basis $t$ over a subfield $E$.
+An automorphism of the polynomial ring over $E$ is transported via evaluation at $t$ to an automorphism of the algebra generated by $t$.
+Algebraic independence gives the evaluation equivalence.
+Because $F$ is algebraic over the corresponding rational-function field and algebraically closed, the automorphism extends to $F$ by the algebraic-closure equivalence theorem.
+The extension agrees with the original polynomial automorphism under evaluation.
+
+Now take $c\in F$ outside the image of the characteristic-zero base $k$.
+If $c$ is algebraic over $k$, regard it as an element of the relative algebraic closure of $k$ in $F$.
+The fixed-field theorem for the infinite Galois extension gives an automorphism of that closure which moves $c$.
+Indeed, being fixed by every such automorphism would place $c$ in the base field.
+Choose a transcendence basis of $F$ over the relative algebraic closure.
+Use the coefficient-map automorphism of its polynomial ring and the preceding extension lemma.
+The resulting automorphism fixes $k$ and still moves $c$.
+
+If $c$ is transcendental over $k$, extend its singleton to a transcendence basis of $F/k$.
+The polynomial substitution sending each variable to its negative is its own inverse.
+Extend this automorphism by the first lemma.
+Its value at $c$ is $-c$.
+Equality with $c$ would imply $c=0$ in characteristic zero, contrary to transcendence.
+In either case there is a $k$-automorphism of $F$ which moves the given coefficient.
+This statement is used for individual coefficients; it does not require one automorphism moving all coefficients at once.
+
+See [the extension and moving-automorphism lemmas](../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L120-L144).
+
+#### Ordinary sections under a compatible embedding
+
+For the scalar-extension interface [P.M71183, 162–182, w825489, w874362, up](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L162-L182), a compatible embedding takes a transcendence basis to a transcendence basis when the generation and transcendence-degree hypotheses hold.
+The two dual derivative frames must satisfy
+$$
+D'_i(j(a))=j(D_i(a)).
+$$
+The determinant comparison is entrywise:
+$$
+J_{D'}(j\circ u)=j(J_D(u)).
+$$
+This follows by applying the ring homomorphism to the determinant after identifying all its matrix entries.
+The transport lemma also allows a ring homomorphism $\phi$ with the stated compatibility of constants, rather than just the particular $j$ of the scalar-extension setup.
+
+Let $g\in R_D(m)$ and let $O$ be a discrete valuation subring over the target coefficient field.
+The restriction alternative w433116, already used in the weighted-section argument, gives two cases.
+If every $\phi(a)$ is in $O$, the image of the original transcendence basis is an integral tuple.
+Its Jacobian with respect to the target frame is one by duality and commutation.
+The image of $g$ is integral, so this tuple witnesses the ordinary condition.
+Otherwise the comap of $O$ along $\phi$ is a discrete valuation subring of the source field.
+It contains the original base since $\phi$ sends its constants into the target base.
+Choose an integral tuple witnessing ordinary membership at that comap.
+The valuation inequality is equivalent to a factorization
+$$
+g=bJ_D(u)^m,\qquad b\in\phi^{-1}(O).
+$$
+This formulation avoids division by a potentially zero determinant.
+Apply $\phi$ to the factorization and use the determinant identity.
+All entries of the image tuple and the coefficient $\phi(b)$ are integral at $O$.
+Hence $\phi(g)\in R_{D'}(m)$.
+The ordinary weight here is one throughout, not a conductor-dependent weight.
+
+The auxiliary finite-generation result [P.M71183, 184–188, v704198](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L184-L188) calls the bounded-span theorem with the empty auxiliary tuple and height exponent zero.
+The resulting nonzero denominator is raised to $m+1$ and then inverted.
+As in the earlier filtration result, a finite-dimensional containing span gives finite generation of $R_D(m)$.
+The empty tuple is the choice made in this invocation; it is not a new height estimate.
+
+See [ChartCompatibility2, jacobianDet_map3, up and cubicResidual_fg](../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L168-L194).
+
+#### Lifting an adapted valuation and its étale chart
+
+In [P.M71183, 190–208, lift](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L190-L208), take a valuation subring $O_0$ over $k$ with adapted transcendence basis $u$ and distinguished coordinate $i$.
+Assume the uniformizer condition on $u_i$, and assume $j\circ u$ is a transcendence basis over $F$.
+Let $B$ be the image under evaluation at $u$ of the $k$-algebra of polynomials supported on the coordinates other than $i$.
+Every nonzero element of $B$ has value one by the adaptedness condition.
+The extension lemma w789748 with $\pi=u_i$ supplies $O$ containing $j(O_0)$, with $v_O(j(u_i))<1$ and with every nonzero element of $F[j(B)]$ of value one.
+Any polynomial over $F$ which does not involve coordinate $i$ evaluates in this last algebra.
+A nonzero polynomial in those coordinates has nonzero evaluation because $j\circ u$ is algebraically independent.
+The three components of the adaptedness predicate thus hold for $O$ and $j\circ u$.
+
+The source also proves reflection of integrality.
+Suppose $j(b)\in O$ but $b\notin O_0$.
+Then $b^{-1}$ belongs to the maximal ideal of $O_0$.
+The uniformizer condition gives $b^{-1}=u_i a$ with $a\in O_0$.
+Consequently
+$$
+1=j(b)j(u_i)j(a)
+$$
+has value strictly less than one at $O$, since the first and third factors are integral and the middle one has value less than one.
+This contradiction proves $b\in O_0$.
+It is this reflection statement which later descends a quotient from the target valuation to the source valuation.
+
+The chart transport [P.M71183, 209–224, v508129](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L209-L224) considers intermediate coefficient fields $E$ and $E'$ with $j(E)\subseteq E'$.
+Assume $K=E(\theta)$ and that the polynomial $\chi$ over $E$ is a chart polynomial for $\theta$ at $O_0$.
+The induced map $\iota:E\to E'$ commutes with the embeddings of the coefficient fields.
+Evaluation of a mapped polynomial at $j(\theta)$ equals the image of evaluation at $\theta$.
+Every value-one element at $O_0$ has value one after mapping to $O$, because both it and its inverse map into $O$.
+Express any $a\in K$ as a rational function of $\theta$ over $E$.
+Mapping the numerator and denominator gives $j(a)\in E'(j(\theta))$.
+The target field generation hypothesis then implies $L=E'(j(\theta))$.
+The polynomial $\operatorname{map}(\iota,\chi)$ is monic, vanishes at $j(\theta)$, and has integral coefficients.
+Its derivative is the mapped derivative, whose value at $j(\theta)$ is one by the preceding unit comparison.
+Thus the chart conditions are preserved.
+There is no assertion that the mapped polynomial is a minimal polynomial.
+
+The determinant bound [P.M71183, 225–237, w374330](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L225-L237) uses the chart to show integrality of the dual derivations.
+Restrict a derivative to the integer base as in w744206.
+Its values on the original base constants and the transcendence basis are integral: the constants give zero and the basis gives Kronecker delta values.
+The adapted localization lemma extends this integrality to the intersection of the valuation ring with the rational-function field of the adapted basis.
+Use the given chart and its unit derivative to extend preservation of integrality to the algebraic extension, by the étale-derivation input.
+For every integral tuple $y$, each entry of its Jacobian matrix is therefore integral.
+The determinant expansion is a signed sum of products of these entries.
+Every product is integral, so
+$$
+v_O(J_D(y))\le1.
+$$
+The conclusion is an upper bound; equality is neither required nor established for a general integral tuple.
+
+See [lift, etaleChart_map and valuation_jacobianDet_le_one](../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L196-L243).
+
+#### Descent of an ordinary section along the embedding
+
+The proof [P.M71183, 239–270, v105279](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L239-L270) starts from $j(a)\in R_{D'}(m)$.
+The base-change theorem w357598 supplies relative algebraic closedness of $F$ in $L$ and preservation of linear independence from $k$ to $F$.
+Both conclusions use the hypotheses of the scalar-extension setup, in particular relative algebraic closedness of $k$ in $K$.
+For an arbitrary discrete valuation subring $O_0$ over $k$, apply the coordinate-bound dichotomy to the source frame.
+
+In the first case the dichotomy supplies integral tuples of arbitrarily large Jacobian value.
+If $m>0$, choose a value at least $\max(1,v_0(a))$ and realize it as a field-element value.
+The corresponding integral tuple has Jacobian value at least this large.
+Taking the positive $m$-th power can only increase a value which is at least one.
+This gives the required ordinary inequality.
+The case $m=0$ must be treated separately.
+At degree zero, the element one is an ordinary section.
+Multiplication by $j(a)$ preserves $R_{D'}(0)$ by the filtration product property.
+Since that submodule is finitely generated and contains one, the finite-module integrality argument shows that $j(a)$ is algebraic over $F$.
+Relative algebraic closedness puts $j(a)$ in the image of $F$.
+Apply span reflection with the span of one over $k$: it follows that $a$ belongs to the image of $k$.
+The original valuation contains the base field, so $a$ is integral.
+This gives the ordinary condition at exponent zero, without attempting to enlarge a zeroth power.
+
+In the adapted-basis case, let $u$ be the adapted tuple.
+Choose the target valuation $O$ by the lifting result.
+Its adaptedness implies discreteness and containment of the target base by the valuation input w102785.
+The ordinary section $j(a)$ gives an integral tuple $y$ at $O$ with
+$$
+v_O(j(a))\le v_O(J_{D'}(y))^m.
+$$
+Choose a frame $D_2$ dual to $j\circ u$.
+Use the monogenicity and local-separation theorem at $O_0$ to obtain $\theta$ and its chart polynomial over $k(u)$.
+Transport the chart to $O$ over $F(j(u))$ by the previous lemma.
+The determinant bound for this transported chart gives $v_O(J_{D_2}(y))\le1$.
+The frame determinant identity and compatibility of derivatives yield
+$$
+J_{D'}(y)=J_{D'}(j\circ u)J_{D_2}(y)
+          =j(J_D(u))J_{D_2}(y).
+$$
+The determinant $J_D(u)$ is nonzero because $u$ is a transcendence basis.
+Its $m$-th power is therefore nonzero also when $m=0$.
+Substitution into the ordinary inequality shows
+$$
+j\left(\frac{a}{J_D(u)^m}\right)\in O.
+$$
+Reflection of integrality in the lifting lemma puts $a/J_D(u)^m$ in $O_0$.
+The adapted tuple $u$ is itself integral at $O_0$.
+It thus witnesses $B_D(O_0,m,a,1)$.
+As $O_0$ was arbitrary, the conclusion is $a\in R_D(m)$.
+This is a pointwise descent result for elements in the image of $K$; it does not yet express all target sections as linear combinations of such elements.
+
+See [dropUnit](../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L245-L276).
+
+#### Spanning the target space when the coefficient field is algebraically closed
+
+For [P.M71183, 271–316, v417229](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L271-L316), suppose $F$ is algebraically closed.
+Write $R'=R_{D'}(m)$ and $A=F[j(K)]$ for the algebra, not the field, generated by the source image.
+For every $k$-automorphism $s$ of $F$, the base-change extension theorem produces a ring automorphism $\alpha_s$ of $L$ which fixes $j(K)$ and acts as $s$ on the image of $F$.
+The source proves that each $\alpha_s$ commutes with the target derivations.
+On $j(K)$ this follows from compatibility with the source derivations.
+On $F$ it follows since the target derivations vanish on their base.
+Field generation extends the identity through addition, multiplication and inversion, using the Leibniz and inverse formulas.
+The ordinary transport lemma gives $\alpha_s(R')\subseteq R'$.
+The same argument applies to $s^{-1}$.
+The two composites of the extensions of $s$ and $s^{-1}$ fix both generating fields, hence are the identity on $L$.
+In addition $\alpha_s$ maps $A$ into $A$ by algebra generation.
+
+For any stable $F$-submodule $U$, the earlier semilinear descent result now applies to an element of $U\cap A$.
+The coefficient-moving automorphism exists by the characteristic-zero algebraically closed field argument.
+The extension satisfies the required semilinear rule because it fixes $j(K)$ and acts as $s$ on $F$.
+The algebra-span lemma, with the whole source field viewed as a multiplicative submonoid, gives $A\subseteq\operatorname{span}_F j(K)$.
+Thus
+$$
+U\cap A\subseteq\operatorname{span}_F j(\{a:j(a)\in U\}).
+$$
+The restriction to $A$ matters: field generation alone does not say that every element of $L$ is already a linear combination of images of $K$.
+
+To remove this restriction for $R'$, first prove a common-denominator statement for any finite subset of $L$.
+Because $L$ is generated as a field by $A$, each element is a quotient of two elements of $A$.
+Induct on the finite set.
+Start with the nonzero denominator one.
+For an additional quotient with zero denominator the quotient is zero, so the existing denominator suffices under the source convention.
+For a nonzero denominator multiply the existing common denominator by it.
+The new product is nonzero and clears both the new element and all the previous ones.
+Hence every finite subset has a common nonzero $r\in A$ carrying the entire subset into $A$.
+
+The submodule $R'$ is finitely generated by the bounded-span result.
+Apply the common-denominator statement to a finite generating set.
+Linearity then gives $rR'\subseteq A$.
+Define the $F$-submodule
+$$
+Q=A/R'=\{x\in L:\forall w\in R',\ xw\in A\},
+$$
+where the notation is the submodule quotient used in the source, not a quotient vector space.
+It contains the nonzero $r\in A$.
+It is stable under the automorphisms: for $x\in Q$ and $w\in R'$,
+$$
+\alpha_s(x)w=\alpha_s\bigl(x\alpha_{s^{-1}}(w)\bigr).
+$$
+The inner product lies in $A$ since $\alpha_{s^{-1}}(w)\in R'$, and the outer automorphism preserves $A$.
+Apply the stable-submodule conclusion to $r\in Q\cap A$.
+If every generator $j(a)$ of the resulting span were zero, $r$ would be zero.
+Thus there exists $a$ such that $j(a)\ne0$ and $j(a)\in Q$.
+For each $g\in R'$ we have $j(a)g\in A$.
+Since $j(a)^{-1}=j(a^{-1})\in A$, it follows that $g\in A$.
+We have proved $R'\subseteq A$, rather than assumed it.
+A second application of the stable-submodule conclusion, now with $U=R'$, gives
+$$
+R'\subseteq\operatorname{span}_F j(\{a:j(a)\in R'\}).
+$$
+This proves the span inclusion v417229 over an algebraically closed coefficient field.
+The next argument, v044035, applies pointwise descent v105279 to the composite embedding.
+
+See [mem_span_image_of_stable](../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L277-L322).
+
+#### Removing algebraic closedness of the coefficient field
+
+The final comparison [P.M71183, 318–337, v044035](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L318-L337) proves equality for the original coefficient field $F$.
+The inclusion of $\operatorname{span}_F j(R_D(m))$ into $R_{D'}(m)$ follows from ordinary transport and submodule closure.
+For the reverse inclusion, extend the coefficient field to an algebraic closure $\overline F$ and use the given base-change construction to obtain an embedding $j':L\to L'$.
+The new field is generated by $\overline F$ and $j'(L)$, with the corresponding transcendence-degree equality.
+The composite $j'\circ j$ also satisfies the generation and transcendence-degree requirements, by field generation and transitivity of the equalities.
+Transport a finite set of generators to establish finite generation over the enlarged coefficient field.
+Transport the transcendence basis by the chart-compatibility hypothesis and choose its dual frame $D''$.
+The derivative commutation relation follows again from chart compatibility.
+
+If $g\in R_{D'}(m)$, ordinary transport gives $j'(g)\in R_{D''}(m)$.
+The algebraically closed case for the composite embedding expresses $j'(g)$ in the $\overline F$-span of the images $j'j(a)$ of those source elements whose composite images are ordinary sections.
+By pointwise descent for this composite embedding, each such $a$ belongs to $R_D(m)$.
+Hence
+$$
+j'(g)\in\operatorname{span}_{\overline F}j'\bigl(\operatorname{span}_F j(R_D(m))\bigr).
+$$
+The original base-change theorem also gives relative algebraic closedness for $F\subseteq L$.
+Its linear-independence conclusion for the second extension therefore permits reflection of span membership along $j'$.
+Applying v037707 to the displayed inclusion yields $g\in\operatorname{span}_F j(R_D(m))$.
+Combining both inclusions proves
+$$
+R_{D'}(m)=\operatorname{span}_F j(R_D(m)).
+$$
+The algebraic closure has served only to establish the reverse inclusion.
+The final equality is over $F$, with the original embedding and the original degree.
+
+See [reduction_main](../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L324-L343).
+
+#### The rational-extension compatibility inputs
+
+The ordinary base-change assembly uses two compatibility lemmas proved in the rational-extension development.
+They are [P.M95360, 64–79, v387518 and v042171](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L64-L79).
+The derivative comparison starts with a transcendence basis $z$ of $K/k$ and dual frames $D,D'$ on $z$ and its image under $j$.
+Restrict the target derivations to the base $k$.
+The two maps $D'_i\circ j$ and $j\circ D_i$ then satisfy the same derivation rule relative to $j$.
+They agree on the base constants and on every coordinate of $z$ by duality.
+The extension-uniqueness lemma v113546 in characteristic zero identifies their values on the algebraic extension of the rational-function field.
+Thus for every $x\in K$,
+$$
+D'_i(j(x))=j(D_i(x)).
+$$
+The conclusion concerns the dual frames, not arbitrary derivations.
+
+For the basis comparison assume $L=F(j(K))$ and $\operatorname{trdeg}_F L=\operatorname{trdeg}_k K$.
+The embedding maps $k(z)$ into $F(j(z))$.
+Every element of $j(K)$ is algebraic over the latter field, by transport of algebraicity from $K/k(z)$.
+The relative algebraic closure of $F(j(z))$ in $L$ is a subfield containing $F$ and $j(K)$.
+Field generation therefore implies that $L$ is algebraic over $F(j(z))$.
+Since the finite index set of $z$ has cardinality equal to the transcendence degree of $L/F$, the finite-tuple transcendence-basis criterion shows that $j\circ z$ is a transcendence basis.
+This establishes the basis part of chart compatibility with precisely the field-generation and transcendence-degree hypotheses used above.
+
+In [P.M27438, 6–10, w790521](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27438.lean#L6-L10), the source constructs the compatibility hypothesis w825489 from these two results and applies v044035.
+The remaining inputs are the frame theorem, adapted discrete valuation theorem, coordinate-bound dichotomy, étale derivation theorem, monogenicity theorem, base-change theorem and bounded-span theorem.
+The result is the ordinary scalar-extension statement w992987.
+No height or conductor comparison is substituted for the ordinary equality.
+See [composeLeft and vertexProduct](../Edition/P/AdditionalResults/P/PureTranscendentalGeneralTypeDescent.lean#L69-L84)
+and [lower_comparison_of_hypotheses](../Edition/P/AdditionalResults/L/LowerComparisonAssembly.lean#L12-L16).
+
+#### Prime-denominator valuation rings
+
+The same rational-extension development supplies a separate descent of general type.
+Its first input [P.M95360, 8–18, w630540](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L8-L18) recognizes a discrete valuation ring by a uniformizer.
+Suppose a nonzero nonunit $\pi$ in a valuation ring has the property that every nonzero element has value $v(\pi)^n$ for some natural number $n$.
+Equality of values makes the element associated to $\pi^n$.
+In particular every nonzero nonunit is divisible by $\pi$, since exponent zero would make it a unit.
+If $\pi=bc$ with both factors nonunits, both are nonzero and divisible by $\pi$.
+It follows that $\pi^2$ divides $\pi$.
+Cancellation of the nonzero $\pi$ would make $\pi$ a divisor of one, a contradiction.
+Thus $\pi$ is irreducible.
+The criterion expressing every nonzero element as a unit times a power of this irreducible gives the discrete valuation ring instance.
+
+For [P.M95360, 22–48, v040221 and v162668](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L22-L48), let $B$ be a unique factorization domain embedded by $f$ into a field $L$, with every element of $L$ expressible as a quotient of two images.
+The fraction-field criterion gives a reduced fraction $f(a)/f(b)$ with $b\ne0$ and relatively prime $a,b$.
+For a prime element $\pi\in B$, the prime-valuation construction w609828 gives a valuation subring $O$ containing $f(B)$.
+It makes $v(f(\pi))<1$ and $v(f(c))=1$ whenever $\pi$ does not divide $c$.
+If $f(a)/f(b)\in O$ and $\pi$ divides the nonzero denominator $b$, write $b=\pi b_1$.
+If $\pi$ did not divide $a$, then
+$$
+1=v(f(a))=v(f(a)/f(b))\,v(f(\pi))\,v(f(b_1))<1.
+$$
+Consequently $\pi$ divides $a$ as well.
+A reduced fraction for an element of $O$ cannot have a denominator divisible by $\pi$.
+For a nonzero reduced fraction, extract the full prime power $\pi^n$ from its numerator using unique factorization.
+The remaining numerator and the denominator have value one.
+The fraction thus has value $v(f(\pi))^n$.
+Apply w630540 with uniformizer $f(\pi)$ to obtain discreteness of $O$.
+
+The same description proves derivation preservation.
+Assume a derivation $\delta$ takes the image of every element of $B$ into $O$.
+For an element of $O$, choose its reduced fraction with denominator not divisible by $\pi$.
+The image of that denominator is a unit of $O$.
+By the quotient formula, the derivative of the fraction is integral, since the numerator, denominator and their derivatives are integral.
+This proves preservation of the entire valuation ring under the stated hypothesis on the embedded domain.
+
+See [the uniformizer and reduced-fraction lemmas](../Edition/P/AdditionalResults/P/PureTranscendentalGeneralTypeDescent.lean#L13-L53).
+
+#### Polynomial evaluation after a purely transcendental extension
+
+In [P.M95360, 50–62, v072991, ev, w164983](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L50-L62), finite generation of a field extension is used to choose a finite transcendence basis from a finite generating set.
+Fix a family $s$ in $F$ and consider the homomorphism
+$$
+\operatorname{ev}:K[X_s]\longrightarrow L
+$$
+which maps coefficients by $j$ and evaluates the variables at the images of the coordinates of $s$.
+For a polynomial over $k$ mapped to $K[X_s]$, evaluation agrees with first evaluating in $F$ and then mapping to $L$.
+The source establishes the agreement by polynomial induction on constants, addition and multiplication by a variable.
+This identity is used below even before injectivity of evaluation has been proved.
+
+The fraction representation [P.M95360, 84–99, w220534 and w348245](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L84-L99) assumes $F=k(s)$.
+Let $A$ be a commutative ring with maps $\kappa:k\to A$ and $\varphi:A\to K$ whose composite is the base embedding.
+Every element of $F$ is a fraction of evaluations of polynomials over $k$.
+Map those polynomials to $A[X_s]$ and then to $K[X_s]$.
+The evaluation identity just established gives the original element of $F$ inside $L$.
+If the polynomial chosen for the denominator is zero, its quotient is zero under the source convention.
+Replace it by the representation $0/1$ to make the polynomial denominator nonzero.
+At this point the assertion is about a nonzero polynomial denominator; injectivity of evaluation is established separately.
+
+Suppose additionally that all elements of $K$ are fractions of images under $\varphi$.
+The field closure of the range of the polynomial evaluation map from $A[X_s]$ contains the image of $F$ by the preceding representation.
+It contains $j(K)$ by the fraction representation for $K$, using constant polynomials.
+The field-generation hypothesis on $L$ makes this field closure all of $L$.
+The range of the evaluation map is already a subring, so elements of its field closure are fractions of elements of the range.
+Unpacking these two elements gives the desired expression of every element of $L$ as a quotient of evaluations of polynomials over $A$.
+
+Now impose the unique-factorization and injectivity hypotheses of [P.M95360, 101–111, v537254](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L101-L111).
+Let $\pi$ be a prime of $A[X_s]$ which divides no image of a nonzero polynomial from $k[X_s]$.
+The map from $A[X_s]$ to $L$ is injective by injectivity of the coefficient map and of evaluation on $K[X_s]$.
+Use v162668 and the fraction representation to construct the corresponding discrete valuation subring $O$ of $L$.
+It contains the images of $A$ by considering constant polynomials with denominator one.
+It contains $F$ because each coefficient-field fraction has a denominator from $k[X_s]$ not divisible by $\pi$.
+If a derivation over $F$ is integral on the image of $A$, it is integral on the entire polynomial image.
+Indeed its value on a constant is integral by hypothesis, its value on a variable is zero because the variable evaluates into $F$, and addition and multiplication by a variable preserve the conclusion.
+The derivation-preservation result of v162668 then gives preservation of $O$.
+
+For [P.M95360, 113–124, inj](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L113-L124), assume that $s$ is a finite family algebraically independent over $k$,
+that it generates $F$ as a field over $k$, and that
+$$
+\operatorname{trdeg}_F L=\operatorname{trdeg}_k K<\aleph_0.
+$$
+Give $L$ the $K$-algebra structure coming from $j$.
+The fraction representation with the identity coefficient map shows that $L$ is algebraic over the field generated by the images of $s$ over $K$.
+The two transcendence-degree tower identities are
+$$
+\operatorname{trdeg}_k L
+=\operatorname{trdeg}_k K+\operatorname{trdeg}_K L
+=\operatorname{trdeg}_k F+\operatorname{trdeg}_F L.
+$$
+The common finite summand can be cancelled.
+Since $s$ is a transcendence basis of $F/k$, the resulting cardinal equality gives the appropriate transcendence degree for the image tuple over $K$.
+The finite-basis criterion therefore proves its algebraic independence over $K$.
+The evaluation homomorphism on $K[X_s]$ is injective.
+This explains why finite transcendence degree and the equality of transcendence degrees are needed in this argument.
+
+See [the evaluation and fraction representation](../Edition/P/AdditionalResults/P/PureTranscendentalGeneralTypeDescent.lean#L55-L67)
+and [the prime valuation and injectivity construction](../Edition/P/AdditionalResults/P/PureTranscendentalGeneralTypeDescent.lean#L89-L129).
+
+#### Clearing a denominator by a polynomial over the base
+
+The denominator-clearing lemma [P.M95360, 126–144, clear](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L126-L144) concerns a nonzero $g\in L$.
+Its hypothesis is integrality at every discrete valuation ring containing $F$ and $j(K)$ for which the given derivation-preservation condition holds.
+Use injective polynomial evaluation and the fraction representation to write
+$$
+g=\frac{\operatorname{ev}(a)}{\operatorname{ev}(b)},
+\qquad b\ne0,\qquad \gcd(a,b)=1
+$$
+in the sense of relative primality in the unique factorization domain $K[X_s]$.
+The source proves by unique-factorization induction that every divisor $d$ of $b$ divides the image of a nonzero polynomial over $k$.
+The zero case is excluded by $b\ne0$.
+A unit divisor divides the image of the constant polynomial one.
+For the induction step write the divisor as a prime times a smaller factor.
+The smaller factor divides $b$, so the induction hypothesis gives a suitable nonzero base polynomial for it.
+Suppose the prime factor divides no image of a nonzero base polynomial.
+The preceding prime-valuation lemma then constructs a discrete valuation ring over $F$ which contains $j(K)$ and satisfies the derivation condition.
+The assumption on $g$ makes its reduced fraction integral there.
+Since the prime divides $b$, it must divide $a$ by the prime-denominator argument.
+This contradicts relative primality.
+Thus the prime divides a mapped nonzero base polynomial as well.
+Multiplying the two base polynomials establishes the induction step, including repeated prime factors.
+Their product remains nonzero since the polynomial ring over $k$ is a domain.
+
+Take $d=b$ in this result.
+There is a nonzero polynomial $c$ over $k$ whose image equals $bq$ for some polynomial $q$ over $K$.
+Set $P=qa$.
+The polynomial $q$ is nonzero because the image of $c$ is nonzero.
+The numerator $a$ is nonzero because $g\ne0$.
+Hence $P\ne0$.
+Evaluating the factorization and using the base evaluation identity yields
+$$
+\operatorname{ev}(P)=c(s)g.
+$$
+The scalar $c(s)$ lies in $F$.
+The argument does not clear the denominator by an arbitrary scalar of $L$: it produces a polynomial numerator over the source field and a scalar in the coefficient field.
+
+See [clear](../Edition/P/AdditionalResults/P/PureTranscendentalGeneralTypeDescent.lean#L131-L149).
+
+#### Coefficientwise descent at an extended discrete valuation
+
+For [P.M95360, 146–172, w290733](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L146-L172), fix a discrete valuation ring $O_0$ of $K$ over $k$ and a uniformizer $\pi$.
+Use $A=O_0$ in the prime-valuation construction.
+Its fraction field is $K$ and its embedding in $K$ is injective.
+The constant polynomial with coefficient $\pi$ is prime in $O_0[X_s]$.
+It cannot divide the image of a nonzero polynomial over $k$: choose one nonzero coefficient of that polynomial.
+The coefficient is a unit of $O_0$ because the base field is contained in $O_0$.
+Divisibility by the constant polynomial would force $\pi$ to divide this unit.
+The previous lemma thus constructs a discrete valuation ring $U$ of $L$ over $F$ containing $j(O_0)$.
+It also proves preservation of $U$ by a derivation over $F$ whenever the derivation is integral on $j(O_0)$.
+
+The additional assertion is that if $\operatorname{ev}(P)$ is integral at $U$, every coefficient of $P$ is integral at $O_0$.
+Suppose a coefficient is not integral.
+Choose an index $\beta$ in the finite support with maximal value at $O_0$.
+Then $v_0(P_\beta)>1$ and $P_\beta\ne0$.
+Set $b=P_\beta^{-1}$, a nonzero nonunit in $O_0$.
+Every coefficient of $bP$ belongs to $O_0$ by the maximal choice of $\beta$.
+Thus $bP$ is the image of a polynomial $Q$ over $O_0$ and $Q_\beta=1$.
+We can express $\operatorname{ev}(P)$ as the evaluation of $Q$ divided by the evaluation of the constant polynomial $b$.
+The uniformizer divides $b$ because $b$ is a nonunit.
+Integrality at $U$ and the prime-denominator property imply that the constant prime polynomial with coefficient $\pi$ divides $Q$.
+In particular $\pi$ divides $Q_\beta=1$.
+This is impossible.
+Hence all coefficients of $P$ belong to $O_0$.
+The source needs this direction of coefficientwise comparison; it does not identify the value groups of the two valuation rings.
+
+See [exists_dvr_extension_preserving_derivations](../Edition/P/AdditionalResults/P/PureTranscendentalGeneralTypeDescent.lean#L151-L177).
+
+#### Descent of general type through the rational extension
+
+The final rational-extension result is [P.M95360, 175–225, w420115](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M95360.lean#L175-L225).
+Here the extension $F/k$ is purely transcendental, $L$ is generated by $F$ and $j(K)$, and the transcendence degrees of $L/F$ and $K/k$ agree.
+The source field is finitely generated over the characteristic-zero base.
+Choose a finite transcendence basis $z$ using v072991.
+The injectivity lemma applies to evaluation in the transcendental coefficient-field variables.
+For each transcendence basis $u$ of $K/k$, use the basis comparison to obtain its image basis over $F$.
+The frame theorem supplies dual derivations on both bases, and the derivative comparison makes them compatible with $j$.
+In particular fix the resulting frames $D,D'$ on $z,j\circ z$.
+
+Assume general type of $L/F$.
+The general-type height theorem w641148 gives a positive degree $m$ and a nonzero $g\in L$ satisfying the target height condition.
+Write $H_{jz}(U)=\max(1,\max_i v_U(j(z_i)))$.
+For each discrete valuation ring $U$ over $F$, the condition gives an integral tuple $w$ with
+$$
+H_{jz}(U)v_U(g)\le v_U(J_{D'}(w))^m.
+$$
+To apply the denominator-clearing lemma, first consider a valuation $U$ containing all of $j(K)$ and satisfying its derivation-preservation hypothesis.
+For every source element $x$,
+$$
+D'_i(j(x))=j(D_i(x))\in U.
+$$
+The preservation hypothesis therefore gives $D'_i(U)\subseteq U$.
+The determinant of the integral tuple $w$ is integral by the permutation expansion.
+Since $H_{jz}(U)\ge1$, the height inequality implies $g\in U$.
+This verifies the integrality hypothesis of clear for every valuation in its quantified class.
+
+Use clear to obtain a scalar $a\in F$ and a nonzero polynomial $P$ over $K$ satisfying $\operatorname{ev}(P)=ag$.
+Choose a coefficient $p=P_\alpha\ne0$ of this polynomial.
+The source will prove the original height condition for $p$ with the same positive degree $m$.
+Fix an arbitrary discrete valuation subring $O_0$ of $K$ over $k$.
+The coordinate-bound dichotomy gives the two cases used in the earlier ordinary descent, now with the height factor retained.
+
+In the unbounded-Jacobian case choose a field-element value equal to
+$$
+\max(1,H_z(O_0)v_0(p)).
+$$
+The dichotomy gives an integral tuple $u$ whose Jacobian value is at least this quantity.
+Because $m>0$, raising the Jacobian value to the $m$-th power preserves the lower bound.
+Thus $H_z(O_0)v_0(p)\le v_0(J_D(u))^m$.
+
+In the adapted-basis case let $u$ be the adapted tuple at $O_0$.
+Use w290733 to extend $O_0$ to a discrete valuation ring $U$ over $F$, with coefficientwise reflection of integrality and the derivation-preservation property.
+Choose dual frames $E,E'$ on $u,j\circ u$ with the compatibility identity.
+The adapted-basis derivation theorem w107538, applied after restriction to integer scalars, shows that $E_i$ preserves $O_0$.
+The input integrality on the base and the basis is supplied by the zero derivative of constants and the delta identities.
+Therefore
+$$
+E'_i(j(x))=j(E_i(x))\in U\qquad(x\in O_0).
+$$
+The preservation property of the extended valuation makes every $E'_i$ preserve $U$.
+For the integral tuple $w$ given by the target height condition, this implies $v_U(J_{E'}(w))\le1$.
+The frame identity gives
+$$
+J_{D'}(w)=J_{D'}(j\circ u)J_{E'}(w)
+          =j(J_D(u))J_{E'}(w).
+$$
+Consequently
+$$
+H_{jz}(U)v_U(g)\le v_U(j(J_D(u)))^m.
+$$
+The determinant $J_D(u)$ is nonzero because $u$ is a transcendence basis.
+
+Now let $x\in K$ satisfy $v_U(j(x))\le H_{jz}(U)$.
+Consider the polynomial
+$$
+Q=\frac{x}{J_D(u)^m}P
+$$
+over $K$ in the transcendental coefficient-field variables.
+Its evaluation is $j(x/J_D(u)^m)\,ag$.
+Since $a$ lies in the base field $F$ of the extended valuation, its image is integral.
+The last displayed height inequality implies that the evaluation of $Q$ has value at most one at $U$.
+By coefficientwise descent, every coefficient of $Q$ is in $O_0$.
+In particular the coefficient at $\alpha$ satisfies
+$$
+\frac{xp}{J_D(u)^m}\in O_0.
+$$
+Equivalently $v_0(x)v_0(p)\le v_0(J_D(u))^m$.
+This argument applies to $x=1$ and separately to every original basis coordinate $x=z_i$, since each of their image values is at most $H_{jz}(U)$.
+Taking their maximum gives
+$$
+H_z(O_0)v_0(p)\le v_0(J_D(u))^m.
+$$
+The adapted tuple is integral at $O_0$ by the adapted discrete valuation theorem.
+Hence it witnesses the required height condition at this arbitrary valuation as well.
+
+In both cases the fixed nonzero coefficient $p$ supplies the height condition at degree $m>0$.
+Only the integral tuple witnessing the valuation inequality varies with $O_0$.
+The reverse implication of the general-type height theorem w641148 proves general type of $K/k$.
+Thus the rational-extension descent is obtained without assuming relative algebraic closedness beyond the hypotheses actually used in this separate argument.
+The general-type descent and ordinary scalar-extension equality have different conclusions; the shared compatibility lemmas are the reason they meet in this part of the assembly.
+
+See [general_type_pure_transcendental_descent](../Edition/P/AdditionalResults/P/PureTranscendentalGeneralTypeDescent.lean#L180-L230).
+The latter theorem is invoked in [P.M30292, 80, w924059](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L80).
+The ordinary filtration and scalar-extension results, by contrast, occur together in [P.M40064, 45–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M40064.lean#L45-L46).
+These results give finite generation and multiplication of ordinary sections
+and identify the ordinary section space after scalar extension.
+For a change of derivative frame from $D$ to $D'$, one fixed $c\in K^\times$
+works in every degree $m$, with $g\in R_D(m)$ if and only if $c^m g\in R_{D'}(m)$.
+The weighted conductor statement used elsewhere is still a separate input.
+
 ### Galois descent of regular sections and the automorphism bound
 
 The final automorphism estimate is a different application of the controlled-ratio theorem from ordinary ratio generation.
