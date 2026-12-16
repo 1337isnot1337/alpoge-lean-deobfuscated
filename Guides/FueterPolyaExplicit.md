@@ -378,6 +378,32 @@ This is proved once at infinite places ([lines 23–30](../Edition/P/Roth/C/Coor
 Hence $\mathrm{formHeight2}(L_r)=h(\mathrm{cons}\,1\,(L_r))=0$: the relative height is a product of $1$'s, $\log1=0$ ([`form_height_sum_coordinate_forms`](../Edition/P/Roth/C/CoordinateSumFormHeightFormula.lean#L41-L44), `w595727`, `P.M02406 35–38`).
 `listHeight2` is the supremum over $r$ of these, so it is $0$ by `simp`; unfolding `hhNonneg2` and rewriting `add_zero` gives $\operatorname{hh}(L)=1+\log|\operatorname{discr}K|$ ([`sum_coordinate_forms_discriminant_identity`](../Edition/P/Roth/C/CoordinateSumFormHeightFormula.lean#L46-L52), `w650896`, `P.M02406 40–46`).
 
+### List height and log bounds (`P.M50041`)
+
+The statement is [`listHeightAndLogBounds`](../Edition/P/Roth/Z/ZeroSumProximityAndBoundDefinitions.lean#L25-L27) (`w672945`, `P.M96122 20–22`): for all $K,n,R,L,T$,
+
+$$
+0\le\operatorname{listHeight2}(L),\quad
+0\le\log|\operatorname{discr}K|,\quad
+0\le\log N(T),\quad
+h(L_r)\le\operatorname{listHeight2}(L)\ \forall r.
+$$
+
+Only the definitions matter: $h(y)=\log\mathrm{relH}(y)/[K:\mathbb Q]$, $\mathrm{formHeight2}(y)=h(\mathrm{cons}\,1\,y)$, $\operatorname{listHeight2}(L)=\sup_r\mathrm{formHeight2}(L_r)$, and each local norm is a finite supremum of place values.
+
+Prepending $1$ can only increase local norms.
+At both kinds of places the tail coordinates are among the coordinates of $\mathrm{cons}\,1\,x$, so $\|x\|_w\le\|\mathrm{cons}\,1\,x\|_w$ and $\|x\|_v\le\|\mathrm{cons}\,1\,x\|_v$ ([lines 27–39](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L27-L39), `w923535`/`w638826`, `P.M50041 22–34`), via `sup_fin_succ_le_sup` (a supremum over successors is $\le$ the full supremum, [lines 17–19](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L17-L19), `w584300`, `P.M50041 12–14`).
+In fact the prepended norms are $\ge1$: entry $0$ contributes norm $1$ (`le_ciSup` at $0$), so $\mathrm{relH}(\mathrm{cons}\,1\,x)\ge1$ as a product of factors $\ge1$ ([lines 86–89](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L86-L89), `w088032`); comparing finite `finprod`s uses the finite-multiplicative-support lemma for $\mathrm{cons}\,1\,x$ ([lines 53–72](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L53-L72), `w064246`, `P.M50041 48–67`).
+
+It follows that $\mathrm{relH}(x)\le\mathrm{relH}(\mathrm{cons}\,1\,x)$ when the finite factor is handled by the same prepended-support lemma ([`relative_log_height_le_cons_one`](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L91-L97), `w552167`, `P.M50041 85–90`), and $\mathrm{relH}(x)\ge0$ always (products of nonnegative norms, [lines 82–84](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L82-L84), `w662281`, `P.M50041 77–79`).
+Therefore $h(x)\le\mathrm{formHeight2}(x)$ (`affine_height_le_form_height`, [lines 102–108](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L102-L108), `w377196`, `P.M50041 95–101`): divide by $[K:\mathbb Q]\ge0$; if $\mathrm{relH}(x)=0$ the left logarithm is $\log0=0\le\log\mathrm{relH}(\mathrm{cons}\,1\,x)$, and otherwise $\log$ is monotone.
+Also $\mathrm{formHeight2}\ge0$ since $\mathrm{relH}(\mathrm{cons}\,1\,x)\ge1$ (so its log is $\ge0$), giving $\operatorname{listHeight2}(L)\ge0$ as a supremum of nonnegative terms (`Real.iSup_nonneg`).
+
+The two remaining components are pure integrality.
+$|\operatorname{discr}K|\ge1$ as a nonzero integer (`Int.one_le_abs (discr_ne_zero K)`, cast to $\mathbb R$), so its log is $\ge0$.
+Each ideal norm $N(v)\ge1$ as a positive natural (a maximal ideal is nonzero, so `Ideal.absNorm_eq_zero_iff` excludes norm $0$), so $N(T)$, a finite product of such, is $\ge1$ and its log is $\ge0$.
+Assembling these with $h(L_r)\le\mathrm{formHeight2}(L_r)\le\sup_r\mathrm{formHeight2}(L_r)$ (`le_ciSup`) is `list_height_and_log_bounds` ([lines 110–121](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L110-L121), `w645750`, `P.M50041 103–114`).
+
 ## Compare the other rational statement
 
 The [rational part of the conjecture](../EntryPoints/project-05/FueterPolyaConjectureB.lean#L272-L297) uses a different choice, $A=U(2,1,0)+U(3,1,0)$ with its own choice of the function $U$, and states $n>24+2A$.
