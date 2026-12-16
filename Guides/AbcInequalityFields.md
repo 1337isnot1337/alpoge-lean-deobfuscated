@@ -246,7 +246,7 @@ The following list records which inputs the proof uses. We trace several steps o
 - The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, and the cubic scaling used by its `conductor` field.
+  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, and the integer kernel approximation used by its `kernel` field.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -383,6 +383,34 @@ Those exponents number at most $(r+1)^m$ by induction on $m$ ([lines 283–319](
 Each exponent of degree at most $k+1$ comes from one of degree at most $k$ by adding nothing or one unit vector. That is $r+1$ choices at each step.
 An exponent with $\deg\mu=\mu_{i_1}$ is a pure power of the $i_1$ coordinate ([lines 321–330](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L321-L330)).
 Its degree lies in $[1,m)$, so there are at most $m$ of them ([lines 374–386](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L374-L386)).
+
+#### Integer kernel approximation
+
+The `kernel` field is filled at [line 401](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L401) by [`integer_kernel_approximation`](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L47-L49).
+Its type is [`integerKernelApproximationStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L75-L79).
+Fix an integer matrix $M$ with $d$ rows and $N$ columns, and $\varepsilon>0$.
+Assume a test on integer vectors $\xi$ that lie within $\varepsilon$ of a real row combination of $M$.
+Every such $\xi$ pairs to zero with every integer vector in the kernel of $M$.
+Then every real vector $x$ in the kernel of $M$ has an integer kernel vector $k$ within $N^2/\varepsilon$ in each coordinate.
+
+The proof is one application of a reduction to three inputs ([lines 47–49](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L47-L49)).
+The first input gives a basis of the kernel that works over both $\mathbb{Z}$ and $\mathbb{R}$ ([lines 349–354](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L349-L354)).
+The second input extends a functional that takes integer values on the integer kernel to an integer vector ([lines 356–358](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L356-L358)).
+The third input is the row span fact below ([lines 360–362](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L360-L362)).
+The reduction and the first two inputs are used at their statements here.
+
+The row span fact says this.
+If a real vector $z$ pairs to zero with every real vector in the kernel of $M$, then $z$ is a real combination of the rows of $M$.
+Its proof is [`mem_row_span_of_annihilates_kernel`](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L14-L41).
+View $M$ over $\mathbb{R}$ and let $f$ be multiplication by $M$.
+Let $\varphi(x)=\sum_j z_jx_j$ ([lines 17–22](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L17-L22)).
+Then $\varphi$ vanishes on the kernel of $f$.
+The hypothesis applies because each coordinate of $Mx=0$ is one row equation ([lines 23–29](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L23-L29)).
+A Mathlib duality lemma then writes $\varphi$ as a functional $\psi$ on $\mathbb{R}^d$ composed with $f$ ([lines 30–31](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L30-L31)).
+Set $y_i=\psi(e_i)$, where $e_i$ is the $i$-th unit vector ([line 32](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L32)).
+Evaluating at the unit vector $e_j$ gives $z_j=\varphi(e_j)=\psi(fe_j)$.
+The vector $fe_j$ is column $j$ of $M$, which is $\sum_i M_{ij}e_i$.
+So $z_j=\sum_i y_iM_{ij}$, as required ([lines 33–41](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L33-L41)).
 
 #### The shear inverse
 
