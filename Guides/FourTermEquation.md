@@ -127,6 +127,75 @@ At `P.M02276 192` ([line 198](../Edition/P/Arithmetic/F/FourTermHeightBoundsOver
 
 Applying `w918537` gives $h_1^M(T(X,Y)_j)\le 4\cdot 36d_M+4d_M=148d_M$ for each $j$. For $u_j=s(\sigma(0))^{-1}s(\sigma(j))\in F$, cancel the nonzero scalar $\lambda$ in the algebraic closure. Injectivity then identifies the image of $u_j$ in $M$ with $T(X,Y)_0^{-1}T(X,Y)_j$, so $h_1^M(T(X,Y)_0^{-1}T(X,Y)_j)\le 296d_M$ (using inversion invariance of $h_1^M$). By `w422680` ([`height_invariant_under_embedding`](../Edition/P/Arithmetic/N/NumberFieldHeightAndCurveTransfers.lean#L19), `P.M57434 13`, proving `w583472` of [`P.M03121 27–28`](../Edition/P/Arithmetic/U/UniformQuadrupleHeightReduction.lean#L32-L33)), $\mathrm{ht}$ is preserved under $F\hookrightarrow M$, so $h_1^F(u_j)\le 296d$. Scaling and permutation invariance of $h$ together with `w019388` give $h(s)=h(u)\le 4\cdot 296d=1184d$ (as arithmetic, $1184\le 84^3=592704$, and $W(S),\,\mathcal A(3,3,d,8),\,\log|\Delta|\ge0$).
 
+See the line-anchored passage translation below for the five-case proof read in full.
+
+### Line-anchored passage translation: the five degenerate cases
+
+<!-- passage-translation:start -->
+Lemma `w020287` at `P.M02276:68–84` (project-12) is the five-case bound
+tabulated above: if `Lw W = 0` or `X^8 = 1` or `Y^8 = 1` (with `W = 2X/(X+1)^2`),
+then `h₁ X + h₁ Y ≤ 36 d_M`. The proof is short enough to read completely.
+The setup (`a0`, `u`, `a1`, `a2` at lines 69–72) defines the two inputs every
+case consumes. Lemma `w438168` applied to `(hx, hy, g)` returns `a1, a2`: a
+bound involving `h₁ W` and a bound `h₁ X + h₁ Y ≤ 2 * h₁ W + 8 d_M + const`-shaped
+inequality in the guide's table (used here only through its two components,
+named `a1, a2`, with `w438168` itself a black box). Lemma `u` (line 69) says
+`z^8 = 1 → h₁ z = 0` by `congrArg logHeight₁` and `logHeight₁_pow`. Every
+citation `P.Mxxxxx:a–b` refers to lines `a–b` of the original obfuscated
+module in project-12, recoverable byte-for-byte (SHA-256 checked against the
+source inventory) with `python3 scripts/edition.py --restore project-12
+P.Mxxxxx`. No Lean build is claimed here. The verification is source-level.
+Renamed counterparts live in the reading edition and are cited as
+`Edition/...lean:a–b`.
+
+#### Identifier dictionary
+
+| Symbol | Source anchor | Exact Lean signature (excerpt) | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w020287` | `P.M02276:68–84` | `theorem w020287 (hx : x ≠ 0) (hy : y ≠ 0) (g : w915440 x y) (h : Lw (2 * x / (x + 1) ^ 2) = 0 ∨ x ^ 8 = 1 ∨ y ^ 8 = 1) : logHeight₁ x + logHeight₁ y ≤ 36 * finrank ℚ M` | reading name `logHeight_sum_bounded_of_degenerate` |
+| `w438168` | `P.M02276:72` | `obtain ⟨a1, a2⟩ := w438168 hx hy g` | the two height bounds for `X, Y` in terms of `h₁ W`, consumed as `a1, a2` |
+| `w072318` | `P.M02276:77, 79, 81` | `w072318 (x := w) (a b) (proof that w satisfies the quadratic)` | quadratic height bound: `h₁ w ≤ ra h₁` shaped lemma, black box here |
+| `w915440` | `P.M02276:68` | hypothesis `(g : w915440 x y)` | the curve relation `(x+1)^2 (y+1)^2 = 2xy` package |
+
+#### The three `W` cases (`P.M02276:74–82`)
+
+The first disjunct is destructured by generalizing `W` to a fresh variable
+`w` (line 74) and unfolding `Lw` with `mul_eq_zero` (line 75) into three
+factors. Case one: `w = 0` after the factor split, feed
+`w072318 (a := 0) (b := 2)` with the equation proved by `linear_combination h`
+(line 77). `logHeight₁_zero` rewrites the resulting bound to `h₁ w ≤ 3 d_M`,
+and `linarith` closes against `a1, a2` giving `≤ 16 d_M` in the guide's
+table. Case two: `w^2 = 4w − 8` in the guide's normalization. `w072318` with
+`(a := 4) (b := 8)` (line 79) gives `h₁ w ≤ (4 + 8 + 1) d_M = 13 d_M`, using
+also `w353605` at `4` and `8` for the constant heights. `linarith` against
+`a1, a2` gives the table's worst case `36 d_M`. Case three: `w^2 = w − 2⁻¹`.
+`w072318` with `(a := 1) (b := 2⁻¹)` (line 81), `logHeight₁_one` and
+`logHeight₁_inv` for the constant `2⁻¹`, again `linarith` to `16 d_M`.
+
+#### The two eighth-power cases (`P.M02276:83–84`)
+
+`x^8 = 1`: `u x h` gives `h₁ x = 0` (line 83), and `linarith [u x h]` against
+`a1, a2` closes at `8 d_M` per the guide's table (via `w438168`'s component).
+`y^8 = 1`: line 84 applies `u y h` for `h₁ y = 0` and, for the symmetric
+bound, `w438168` with arguments swapped through `w745372 x y g`, the symmetry
+lemma for the curve relation. The `.1` component is then the needed bound.
+This is the guide's `swap via w745372` row.
+
+#### Un-inspected upstream dependencies (explicit disclosure)
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- `w438168` (the two component bounds `a1, a2`) and its symmetric form via
+  `w745372`. Only the destructuring at `P.M02276:72` and `:84` is read.
+- `w072318` (quadratic height bound) and `w353605` (constant height bounds),
+  at `P.M02276:77–81`.
+- The predicate `Lw` and package `w915440`. The unfolding at line 75
+  (`simp only [Lw, mul_eq_zero]`) shows three factors, read here only through
+  the three cases it produces.
+<!-- passage-translation:end -->
+
 **Descent and reindexing (`P.M02276 216–225`, [lines 222–231](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L222-L231)).** Otherwise $\mathrm{Lw}(W)\ne0$, $X^8\ne1$ and $Y^8\ne1$. Every $t_j=\lambda\,T(X,Y)_j=\iota(s(\sigma(j)))$ lies in $\mathrm{range}\,\iota$.
 
 1. **Descending $W$.** Lemma `w855911` ([`parameter_in_range_or_lw_zero`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L121-L143), `P.M38354 115–137`) notes $X+1\ne0$ and uses the two identities `w176884` ([`P.M38354 84–91`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L90-L97)) and `w204399` ([`P.M38354 93–102`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L99-L108)) to show that both $r=W^4=4t_0t_1/(t_2t_3)$ and $q=2W^3-5W^2+4W=\bigl(r+4-(t_0+t_1)^2/(t_2t_3)\bigr)/4$ (called `c` in Lean) lie in $\mathrm{range}\,\iota$. Then `w204871` ([`recover_parameter_from_powers`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L110-L119), `P.M38354 104–113`) writes
