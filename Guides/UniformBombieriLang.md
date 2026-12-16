@@ -4250,6 +4250,423 @@ $$
 Its determinant is nonzero.
 The assembly therefore proves w762566, upgrading the unweighted local bound from all relative DVRs to all valuation rings over the coefficient field, with the stated positive exponent.
 
+#### The homogeneous determinant certificate
+
+Now work over $\Omega$ in the field $R$, with the given dual derivation frame $D$ indexed by $\kappa$.
+Put $q=|\kappa|+1$.
+For a finite tuple $x$ in $R$, write $V=\operatorname{span}_\Omega(\operatorname{range}x)$.
+For a tuple $f$ indexed by $\operatorname{Option}(\kappa)$, put
+$$
+B_D(f)=\det\begin{pmatrix}
+f_0& f_1&\cdots\\
+D_1(f_0)&D_1(f_1)&\cdots\\
+\vdots&\vdots&
+\end{pmatrix}.
+$$
+The row indexed by none contains the entries themselves and the other rows contain their derivatives.
+Let $W$ be the span of the determinants $B_D(x\circ I)$ for all $I:\operatorname{Option}(\kappa)\to\operatorname{Fin}(M)$.
+The index maps are arbitrary, so the entries need not be distinct.
+The certificate w558391 of P.M69038 consists of a tuple $x$, a scalar $\theta\ne0$, a positive integer $e$, and a natural number $N$.
+See [P.M69038, lines 10–23](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L10-L23) and [the corresponding reading proof](../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L16-L29).
+Its range contains one and the given basis tuple and generates $R/\Omega$.
+Its last field is the inclusion
+$$
+\Omega\theta\,V^{N+eq+1}\subseteq W^e V^N.
+$$
+This is an inclusion of submodule powers and not merely an inequality of their dimensions or of local valuations.
+The proposition w811516 gives such a certificate for general type.
+The proposition w870198 recovers general type and unweighted local bounds for a specified family of submodules from such a certificate.
+See [P.M69038, lines 47–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L47-L50) and [the corresponding reading proof](../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L53-L56).
+We trace the finite-generator saturation lemma needed for the construction first.
+
+#### Saturation and a common threshold for finite generators
+
+For submodules $T,V$ and $t\in V$, the definition w856118 in P.M55610 gives the submodule of all $g$ for which some $n$ satisfies
+$$
+t^n g\in T V^n.
+$$
+See [P.M55610, lines 6–19](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M55610.lean#L6-L19) and [the corresponding reading proof](../Edition/P/AdditionalResults/Q/QuadraticSaturationSubmodules.lean#L12-L25).
+Products of members of $V$ with prescribed powers belong to the power of $V$ whose exponent is the sum of those powers, by the finite-product induction w177876.
+The lemma up says that if $t^n g\in TV^n$, then multiplication by $t^m$ gives $t^{n+m}g\in TV^{n+m}$.
+For two members of the saturation with witnesses $n,m$, use up to pad both witnesses to $n+m$.
+Add the two resulting elements in the same submodule.
+Multiplication by a scalar in $\Omega$ preserves the original witnessing membership.
+The zero element is admitted with witness zero.
+These verifications make w856118 a submodule.
+The multiplication lemma w299582 multiplies a member of the saturation for $T=1$ by a member of the saturation for general $T$.
+Their exponents add, and the product of the witnessing memberships lies in $TV^{n+m}$.
+This proves membership of the product in the latter saturation.
+
+The criterion v122109 assumes $T\subseteq V^s$ and the following valuation property at every valuation ring $O$ over $\Omega$:
+$$
+t\ne0\ \Longrightarrow\ \exists a\in T,\quad v_O(t)^s\le v_O(a).
+$$
+See [P.M55610, lines 20–37](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M55610.lean#L20-L37) and [the corresponding reading proof](../Edition/P/AdditionalResults/Q/QuadraticSaturationSubmodules.lean#L26-L43).
+It asserts that $t^s$ belongs to w856118 for $T$.
+If $t=0$, exponent one witnesses the desired membership directly.
+For $t\ne0$, the saturation for $T=1$ is a subalgebra $B$ by the preceding multiplication lemma and the presence of one.
+Inside $B$ form the ideal of all $b$ such that $bt^s$ belongs to the saturation for $T$.
+Its additive closure follows from that saturation's submodule property.
+Its closure under multiplication by any member of $B$ follows from w299582.
+If the desired membership fails, this ideal is proper because it does not contain one.
+Apply the valuation-separation lemma for a proper ideal.
+It gives a valuation ring containing $B$ in which each element of the ideal is a nonunit.
+The ring contains the coefficient field since $B$ is an $\Omega$-subalgebra.
+The valuation hypothesis supplies $a\in T$ with $v_O(t)^s\le v_O(a)$.
+Because $T\subseteq V^s$ and $t\ne0$, the quotient $a/t^s$ belongs to $B$: multiplying by $t^s$ gives a member of $V^s$.
+It belongs to the proper ideal since multiplication by $t^s$ gives $a\in T$, a member of the saturation with witness zero.
+As a nonunit of the chosen valuation ring, it has value strictly below one.
+But dividing the assumed inequality by the positive $v_O(t)^s$ gives value at least one for this same quotient.
+This contradiction proves v122109.
+
+The finite-generator lemma w814753 uses $V=\operatorname{span}_\Omega(\operatorname{range}x)$.
+See [P.M55610, lines 38–58](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M55610.lean#L38-L58) and [the corresponding reading proof](../Edition/P/AdditionalResults/Q/QuadraticSaturationSubmodules.lean#L44-L64).
+Suppose every $x_j^s$ belongs to its saturation for $T$.
+Choose a witness $n_j$ with $x_j^{s+n_j}\in TV^{n_j}$.
+The finite index set gives a common upper bound $M$ on the witnesses.
+The desired inclusion, for all sufficiently large $c$, is
+$$
+V^{s+c}\subseteq T V^c.
+$$
+Choose $c>|\iota|(s+M)$, as in the source.
+Expand the left side as the span of products of $s+c$ elements of the generating range.
+For each product choose one generator index for each factor.
+The pigeonhole lemma gives an index $j$ used more than $s+M$ times.
+In particular its multiplicity is at least $s+n_j$.
+Write the multiplicity as $s+n_j+r$ with $r\ge0$.
+Padding the saturation witness by $r$ gives $x_j^{s+n_j+r}\in TV^{n_j+r}$.
+The factors at all other indices give a product in $V$ to the power of their number.
+This number is nonnegative by construction.
+Its sum with $n_j+r$ is $c$, since the full number of factors is $s+c$.
+The product of the two memberships is therefore in $TV^c$.
+Use the finite product splitting identity at the chosen index to identify it with the original generating product.
+The inclusion follows by taking spans.
+The proof gives an eventual condition on $c$; it does not assert the inclusion for every $c$.
+
+#### The finite local-factor construction
+
+The first lemma w804227 of P.M81997 compares subset products in a valuation ring.
+See [P.M81997, lines 11–18](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M81997.lean#L11-L18) and [the corresponding reading proof](../Edition/P/AdditionalResults/V/ValuationBoundsToSubmodulePowers.lean#L16-L23).
+Let $S$ be a finite set and $T\subseteq S$.
+Split the product of $T$ into the factors in $O$ and the factors outside $O$.
+The product of the values of members in $O$ is at most one.
+Removing those factors can only increase the value.
+Each outside factor has value above one.
+Enlarging the remaining subset to all elements of $S$ outside $O$ can only increase the product of their values.
+This gives
+$$
+v_O(\prod_{t\in T}t)\le v_O(\prod_{s\in S\setminus O}s).
+$$
+The source uses finite sets of elements and their products, without additional multiplicities.
+
+The lemma v185148 assumes a submodule $Z$ containing one and each coordinate of a tuple $z$.
+See [P.M81997, lines 20–34](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M81997.lean#L20-L34) and [the corresponding reading proof](../Edition/P/AdditionalResults/V/ValuationBoundsToSubmodulePowers.lean#L25-L39).
+Every polynomial evaluated at $z$ belongs to $Z^l$ for all sufficiently large $l$.
+For a constant, use $1\in Z$, the membership of $1^l$ in $Z^l$ and scalar closure.
+For a sum, intersect the two eventual membership conditions.
+For multiplication by a variable, choose the eventual threshold for the old polynomial and raise it by one.
+At the new exponent $l$ use the previous membership at $l-1$ and the given membership of the variable evaluation in $Z$.
+Induction on multivariate polynomials proves the assertion.
+
+The lemma den further assumes that the tuple $z$ generates the whole field over $\Omega$.
+See [P.M81997, lines 35–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M81997.lean#L35-L46) and [the corresponding reading proof](../Edition/P/AdditionalResults/V/ValuationBoundsToSubmodulePowers.lean#L40-L51).
+For every element $a$ choose polynomials $P_a,Q_a$ such that $Q_a(z)\ne0$ and $Q_a(z)a=P_a(z)$.
+If the initial rational representation has zero evaluated denominator, its quotient is zero, and the source instead takes numerator zero and denominator one.
+Otherwise multiplying the rational representation by its denominator gives the required equality.
+For a finite tuple $x_i$ take
+$$
+d=\prod_i Q_{x_i}(z).
+$$
+The denominator is nonzero by nonvanishing of all factors.
+For each $i$, factor $Q_{x_i}(z)$ out of the product defining $d$.
+Substitution of $Q_{x_i}(z)x_i=P_{x_i}(z)$ expresses $dx_i$ as an evaluated polynomial.
+Use v185148 for this polynomial.
+Intersect the finitely many eventual memberships to obtain
+$$
+\exists d\ne0,\quad \forall^{\mathrm{eventually}} l,\ \forall i,\ dx_i\in Z^l.
+$$
+The conclusion concerns one denominator for the entire finite tuple.
+
+The elementary iteration lemma w848355 starts from
+$$
+S V^{N+q}\subseteq A V^N\qquad(N\ge N_0).
+$$
+See [P.M81997, lines 48–55](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M81997.lean#L48-L55) and [the corresponding reading proof](../Edition/P/AdditionalResults/V/ValuationBoundsToSubmodulePowers.lean#L53-L60).
+Induction on $l$ gives $S^l V^{N_0+lq}\subseteq A^l V^{N_0}$.
+The zero case is the unit-submodule identity.
+For the successor step apply the input at $N_0+lq$ to one factor $S$ and use the induction hypothesis on the remaining factors.
+This uses associativity of submodule multiplication and addition of exponents.
+
+The determinant input w597183 splits a matrix indexed by $\operatorname{Option}(\kappa)$ whose column at none has zeros except at the none row.
+See [P.M81997, lines 59–65](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M81997.lean#L59-L65) and [the corresponding reading proof](../Edition/P/AdditionalResults/V/ValuationBoundsToSubmodulePowers.lean#L64-L70).
+Reindex by the disjoint sum of $\kappa$ and a singleton.
+The upper-right block is zero.
+Its determinant is the determinant of the $\kappa$-block times the singleton corner entry.
+For w367182 apply this fact to the augmented determinant of $(1,u)$.
+See [P.M81997, lines 67–77](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M81997.lean#L67-L77) and [the corresponding reading proof](../Edition/P/AdditionalResults/V/ValuationBoundsToSubmodulePowers.lean#L72-L82).
+The derivative entries in the column corresponding to one vanish.
+The determinant is therefore $J_D(u)$.
+For a nonzero $t$, the tuple $(t,tu)$ multiplies all entries of $(1,u)$ by $t$.
+Each derivative row of its matrix is $t$ times the original derivative row plus $D_i(t)$ times the original first row, by the product rule.
+Equivalently the extra term is $D_i(t)/t$ times the scaled first row.
+Adding that multiple of the first row preserves the determinant.
+The common factor $t$ in each of the $q$ rows contributes $t^q$.
+Thus
+$$
+B_D(t,tu)=t^qJ_D(u).
+$$
+This proves the required membership in the augmented determinant span when the entries of $(t,tu)$ all belong to the generating tuple.
+
+The abstract lemma w524305 works with any function $J$ on $\kappa$-tuples and any submodule $A$ satisfying the homogeneous membership condition.
+See [P.M81997, lines 80–86](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M81997.lean#L80-L86) and [the corresponding reading proof](../Edition/P/AdditionalResults/V/ValuationBoundsToSubmodulePowers.lean#L85-L91).
+Let the finite set of elements be $S$ and let $x$ enumerate the set of products of its subsets.
+For every $t\ne0$ and tuple $u$ such that each entry of $(t,tu)$ is in the range of $x$, assume $t^qJ(u)\in A$.
+Suppose that at every valuation ring over $\Omega$ there is a factorization
+$$
+s=aJ(u)^m
+$$
+with $a$ and all the $u_i$ in $S\cap O$.
+Set $V=\operatorname{span}x$.
+The target is the eventual inclusion
+$$
+\Omega s\,V^{N+mq}\subseteq A^m V^N.
+$$
+
+Introduce the auxiliary submodule
+$$
+T=V^{mq+1}\cap\{b:sb\in A^m V\}.
+$$
+The second submodule is the inverse image under the linear map multiplication by $s$.
+We first verify the saturation test v122109 at each generator $x_j$, with degree $mq+1$.
+See [P.M81997, lines 87–104](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M81997.lean#L87-L104) and [the corresponding reading proof](../Edition/P/AdditionalResults/V/ValuationBoundsToSubmodulePowers.lean#L92-L109).
+Fix a valuation ring $O$ and use the given local factorization of $s$.
+Write $x_j$ as the product of a subset of $S$.
+Let $t$ be the product of all elements of $S$ outside $O$.
+It is nonzero because zero belongs to $O$.
+It belongs to the range of $x$ by the subset-product condition.
+For each $b\in S\cap O$, the product $tb$ is also in that range: insert $b$ into the subset of outside elements, in which it is not already present.
+Apply this observation to the factor $a$ and to every $u_i$.
+Thus the entries of $(t,tu)$ all belong to the range of $x$.
+The homogeneous hypothesis gives $t^qJ(u)\in A$.
+Since $t\in V$, its power $t^{mq+1}$ belongs to $V^{mq+1}$.
+The exact factorization yields
+$$
+s t^{mq+1}=(t^qJ(u))^m(ta)\in A^m V.
+$$
+Consequently $t^{mq+1}\in T$.
+By w804227 its valuation is at least that of $x_j^{mq+1}$.
+This supplies the valuation test for each generator at every valuation ring, with the auxiliary submodule $T$ as constructed.
+Apply the saturation criterion and the finite-generator inclusion w814753 to obtain eventually
+$$
+V^{mq+1+c}\subseteq T V^c.
+$$
+Choose a threshold for this eventual inclusion.
+See [P.M81997, lines 105–114](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M81997.lean#L105-L114) and [the corresponding reading proof](../Edition/P/AdditionalResults/V/ValuationBoundsToSubmodulePowers.lean#L110-L119).
+For $N=c+1$ beyond the shifted threshold, the exponent $N+mq$ equals $mq+1+c$.
+Multiply by $\Omega s$.
+The definition of $T$ implies $\Omega s\,T\subseteq A^m V$ by linearity.
+Hence the result lies in $A^m V V^c=A^m V^N$.
+This proves w524305 with exponent exactly $N+mq$.
+
+#### A finite family valid at every valuation ring
+
+The construction v537254 assumes $m>0$, $g\ne0$, a finite field-generating set $Z_0$, and local bounds for $g$ and $gz$ for every $z\in Z_0$ at every valuation ring over $\Omega$.
+See [P.M81997, lines 117–133](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M81997.lean#L117-L133) and [the corresponding reading proof](../Edition/P/AdditionalResults/V/ValuationBoundsToSubmodulePowers.lean#L122-L138).
+Let $z'$ be the tuple indexed by $\operatorname{Option}(Z_0)$ consisting of one and the listed generators.
+For each $j$ and every such valuation ring there is an integral tuple $u$ with
+$$
+v_O(gz'_j)\le v_O(J(u)^m).
+$$
+The characterization of valuation comparison gives a factor $a\in O$ with $aJ(u)^m=gz'_j$.
+This equality is required also when the left side is zero; it follows from the comparison lemma used by the source.
+Apply the finite valuation-cover theorem w115587 of P.M21288 for each $j$.
+For one local pair $(u,a)$, its finite set of witnesses is the set of entries of $u$ together with $a$.
+Every valuation ring containing these witnesses admits the same pair: the field equality is unchanged, and all its required entries remain integral.
+This verifies the finite-witness condition in that theorem.
+It produces for each $j$ a finite family of pairs such that at every valuation ring some pair in the family works.
+No individual pair is asserted to work everywhere.
+
+Choose $S$ as the finite union of all entries of the given basis $y$, the elements of $Z_0$, and all witness entries and factors in these finite families.
+See [P.M81997, lines 134–147](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M81997.lean#L134-L147) and [the corresponding reading proof](../Edition/P/AdditionalResults/V/ValuationBoundsToSubmodulePowers.lean#L139-L152).
+The proof uses a finite indexed union over $j$, then over the pairs in each family.
+Parametrize the finite set of all products of subsets of $S$ by a tuple $x$ on $\operatorname{Fin}(M)$.
+The range of $x$ is precisely that set of products.
+Each member of $S$ is in the range by the singleton subset.
+One belongs to it by the empty subset.
+Thus the range contains one and the basis tuple.
+It contains $Z_0$, so it generates the field over $\Omega$.
+
+For every $j$ use w524305 with $s=gz'_j$ and this common $S,x$.
+See [P.M81997, lines 148–155](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M81997.lean#L148-L155) and [the corresponding reading proof](../Edition/P/AdditionalResults/V/ValuationBoundsToSubmodulePowers.lean#L153-L160).
+The finite family ensures the local factorization hypothesis and the membership of all witnesses in $S$.
+Intersect the resulting eventual inclusions over the finite set of indices $j$.
+Obtain a common threshold $N$ valid for the whole list.
+Write $Z=\operatorname{span}z'$ and $V=\operatorname{span}x$.
+By distributing products over the sum of singleton spans $\Omega z'_j$, the family of inclusions yields
+$$
+\Omega g\, Z\,V^{n+mq}\subseteq A(M,x)^mV^n
+\qquad(n\ge N).
+$$
+In this passage the product of the singleton spans of $g$ and $z'_j$ equals the singleton span of $gz'_j$.
+
+Apply den to the submodule $Z$, which contains one and the finite set of field generators.
+See [P.M81997, lines 156–168](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M81997.lean#L156-L168) and [the corresponding reading proof](../Edition/P/AdditionalResults/V/ValuationBoundsToSubmodulePowers.lean#L161-L173).
+It gives $d\ne0$ with $dx_i\in Z^l$ for all $i$ and all sufficiently large $l$.
+Intersect with the eventual condition $l>0$ and choose such an $l$.
+Set
+$$
+\theta=g^l d,\qquad e=ml.
+$$
+The scalar is nonzero and the exponent is positive.
+For each generator $x_i$, the element $\theta x_i=g^l(dx_i)$ belongs to $(\Omega g)^l Z^l$.
+Taking spans gives $\Omega\theta V\subseteq(\Omega g\,Z)^l$.
+Apply the iteration lemma w848355 to the common inclusion at threshold $N$, with step size $mq$, exactly $l$ times.
+It yields
+$$
+(\Omega g\,Z)^l V^{N+lmq}\subseteq A(M,x)^{ml}V^N.
+$$
+Combining with the inclusion for $\Omega\theta V$ gives
+$$
+\Omega\theta V^{N+eq+1}\subseteq A(M,x)^e V^N.
+$$
+The extra one in the exponent comes from the common denominator comparison for the generator $x_i$.
+The earlier range conditions retain one and $y$ and field generation.
+This completes the abstract construction v537254.
+
+To specialize it, v452872 of P.M33049 starts with general type and chooses a finite field-generating set $Z_0$.
+See [P.M33049, lines 9–24](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M33049.lean#L9-L24) and [the corresponding reading proof](../Edition/P/AdditionalResults/A/AdmissibleThetaChoiceAssembly.lean#L14-L29).
+Use the published witness theorem w641148 for the tuple of these generators.
+It supplies $m>0$ and $g\ne0$ with discrete local bound of degree $m$ and weight $ht(Z_0,O)^{-1}$.
+For each $j$ of $z'=(1,Z_0)$ the value of $z'_j$ is at most $ht(Z_0,O)$.
+For the index of one use the maximum with one in the height.
+For each generator use the supremum bound for its index.
+The height is nonzero because it is at least one.
+Multiply the witness inequality by the coordinate value comparison.
+The two weights cancel, proving the unweighted bound for $gz'_j$ at all relative DVRs.
+Apply the result w769232 proved above to these elements, with the same $m$.
+This gives unweighted bounds at all valuation rings over $\Omega$ and thus the abstract local-bound hypothesis.
+Choose $J=J_D$ and $A(M,x)=W$.
+See [P.M33049, lines 25–28](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M33049.lean#L25-L28) and [the corresponding reading proof](../Edition/P/AdditionalResults/A/AdmissibleThetaChoiceAssembly.lean#L30-L33).
+If $t\ne0$ and each coordinate of $(t,tu)$ is in the range of $x$, choose one index of $x$ for each of these entries.
+The augmented determinant therefore belongs to the generating family of $W$.
+Its value as a field element is $t^qJ_D(u)$ by w367182.
+This verifies the homogeneous membership hypothesis of the abstract theorem.
+Apply v537254 and retain the tuple, scalar, exponents and the five certificate fields.
+This proves w811516 with $q=|\kappa|+1$.
+
+#### Normalizing the determinant at a valuation ring
+
+The converse requires the estimate w209993 of P.M74617, derived first from the normalized determinant formula w307282.
+See [P.M74617, lines 8–24](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M74617.lean#L8-L24) and [the corresponding reading proof](../Edition/P/AdditionalResults/W/WronskianValuationReduction.lean#L13-L29).
+Let $f$ be option-indexed with $f_0\ne0$.
+Divide every entry by $f_0$.
+The normalized tuple starts with one, so its augmented determinant equals the ordinary determinant of the derivatives of the remaining entries by the block decomposition.
+For each derivative row of the original tuple, the Leibniz rule for $f_b=f_0(f_b/f_0)$ gives the scaled normalized row plus a multiple of the original first row.
+That multiple has coefficient $D_i(f_0)/f_0$.
+The first row is simply the normalized first row multiplied by $f_0$.
+Use invariance of the determinant under adding those row multiples, then factor the scalar $f_0$ from each of the $q$ rows.
+The result is
+$$
+B_D(f)=f_0^q J_D\bigl((f_i/f_0)_{i\ne0}\bigr).
+$$
+It is an exact equality of field elements, not merely equality of values.
+
+Now suppose $v_O(f_b)\le\mu$ for every entry of $f$.
+See [P.M74617, lines 25–45](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M74617.lean#L25-L45) and [the corresponding reading proof](../Edition/P/AdditionalResults/W/WronskianValuationReduction.lean#L30-L50).
+Choose an index $b$ attaining the maximal value.
+If $f_b=0$, all the entries are zero, because their values are bounded by its zero value.
+Then the entry row is zero and the augmented determinant vanishes.
+The zero tuple gives the required integral witness.
+If $f_b\ne0$, swap $b$ into the first coordinate.
+Normalize the remaining coordinates by dividing by $f_b$.
+By maximality each resulting coordinate is integral at $O$.
+The swap changes the augmented determinant by a permutation sign, whose value is one.
+The normalized determinant formula identifies its value with $v_O(f_b)^q$ times the value of the ordinary Jacobian of the normalized tuple $u$.
+Since $v_O(f_b)\le\mu$, obtain
+$$
+v_O(B_D(f))\le \mu^q v_O(J_D(u)),\qquad u_i\in O.
+$$
+The ordinary determinant has exponent one; the homogeneous scale has exponent $q$.
+
+#### Recovering the regular-section family from a certificate
+
+Fix a certificate $x,\theta,e,N$ in v707840 of P.M80641.
+See [P.M80641, lines 9–29](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80641.lean#L9-L29) and [the corresponding reading proof](../Edition/P/AdditionalResults/E/EliminationCertificateBounds.lean#L14-L34).
+For each relative DVR $O$ write $A_O(m,\gamma)$ for the set of elements satisfying the local bound w588642 at degree $m$ and weight $\gamma$.
+The closure part of w840570 makes this set an $\Omega$-submodule.
+In detail, addition preserves the local degree and weight.
+Multiplication by a coefficient-field element preserves the bound because its value is at most one.
+The zero element has an integral zero-tuple witness.
+Any element of value at most $\gamma$ belongs to $A_O(0,\gamma)$, since the Jacobian power at degree zero is one.
+The product closure in w840570 gives
+$$
+A_O(m,\gamma)A_O(m',\gamma')\subseteq A_O(m+m',\gamma\gamma').
+$$
+Consequently, if $U\subseteq A_O(m,\gamma)$, then
+$$
+U^n\subseteq A_O(mn,\gamma^n).
+$$
+Induction proves the power assertion: the zeroth power is the unit submodule and one has value one, and the successor follows from the product closure.
+
+Put $\mu=ht(x,O)$, so every coordinate value is at most $\mu$.
+See [P.M80641, lines 30–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80641.lean#L30-L42) and [the corresponding reading proof](../Edition/P/AdditionalResults/E/EliminationCertificateBounds.lean#L35-L47).
+The certificate includes one among the entries of $x$.
+Hence its index set is nonempty and a maximal-value coordinate $x_i$ has value exactly $\mu$, including the maximum with one.
+As $\mu\ge1$, this coordinate is nonzero.
+The degree-zero property and the span definition imply $V\subseteq A_O(0,\mu)$.
+For every generator $B_D(x\circ I)$ of $W$, apply w209993 to its option-indexed tuple.
+All its coordinate values are at most $\mu$.
+It gives a degree-one bound with weight $\mu^q$.
+Taking spans therefore gives $W\subseteq A_O(1,\mu^q)$.
+
+The certificate inclusion puts $\theta x_i^{N+eq+1}$ into $W^e V^N$.
+See [P.M80641, lines 43–48](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80641.lean#L43-L48) and [the corresponding reading proof](../Edition/P/AdditionalResults/E/EliminationCertificateBounds.lean#L48-L53).
+By the power and product rules this product submodule is contained in $A_O(e,\mu^{eq+N})$.
+Multiply by the nonzero inverse power $x_i^{-(N+eq+1)}$.
+The scalar-multiplication bound of w840570 permits this operation, with the new weight equal to the old weight times the value of the scalar.
+Since $v_O(x_i)=\mu$, that weight is
+$$
+\mu^{eq+N}\mu^{-(N+eq+1)}=\mu^{-1}.
+$$
+The element simplifies to $\theta$.
+We have proved $\theta\in A_O(e,\mu^{-1})$ for this relative DVR.
+The exponent shift by one in the certificate is exactly what produces the reciprocal height.
+
+The family w467740 is
+$$
+U_{a,w}=\Omega\theta^a\,W^w V^{a-wq}
+$$
+for natural numbers $a,w$ with $wq\le a$.
+See [P.M80641, lines 49–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80641.lean#L49-L54) and [the corresponding reading proof](../Edition/P/AdditionalResults/E/EliminationCertificateBounds.lean#L54-L59).
+The power of $\theta$ has degree $ea$ and weight $\mu^{-a}$.
+The power $W^w$ has degree $w$ and weight $\mu^{wq}$.
+The power $V^{a-wq}$ has degree zero and weight $\mu^{a-wq}$.
+The product closure adds the degrees and multiplies the weights.
+The total degree is $ea+w$ and the weight is
+$$
+\mu^{-a}\mu^{wq}\mu^{a-wq}=1.
+$$
+The hypothesis $wq\le a$ is used for the natural-subtraction identity.
+Thus every member of $U_{a,w}$ satisfies the unweighted local bound at $O$ in degree $ea+w$.
+The argument applies separately at every relative DVR, giving the original global predicate w161820 at weight one.
+It gives precisely the whole filtered submodule, not just its generating determinants.
+
+Finally apply the converse of w641148 to the tuple $x$.
+See [P.M80641, lines 55–56](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80641.lean#L55-L56) and [the corresponding reading proof](../Edition/P/AdditionalResults/E/EliminationCertificateBounds.lean#L60-L61).
+The field-generation field of the certificate implies that $R$ is algebraic over $\Omega(x)$.
+The exponent $e$ is positive and $\theta$ is nonzero by the certificate.
+The first part of the preceding argument gives the reciprocal-height bound at every relative DVR.
+These are exactly the hypotheses of the general-type witness equivalence.
+It recovers general type of $R/\Omega$.
+Together with the degree and weight estimates for all $U_{a,w}$, this completes w870198.
+
+The assembly in P.M30292 first invokes w769232 with the published dual-frame, adapted-basis and local Jacobian results.
+It then invokes v452872 with that all-valuation result and the general-type witness theorem.
+It invokes v707840 with the local Jacobian closure theorem and the same witness equivalence.
+See [P.M30292, lines 75–77](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L75-L77) and [the corresponding reading proof](../Edition/P/AdditionalResults/U/UniformBoundsPrerequisiteAssembly.lean#L80-L82).
+These are the distinct inputs w762566, w811516 and w870198.
+The construction uses general type to obtain a certificate; the converse starts with the certificate and recovers general type, rather than assuming it.
+
 ## Where the cover comes from
 
 1. **Obtain a height alternative.** In `P.M29257 8–16, 28–53` the proof uses the generation of the field by ratios of regular forms for $m\ge 2^{2^{n+12}}$ (`P.M45545 17`) and the height input with $G(g)=\operatorname{ack}(19,g+5)$ (`P.M93700 35`). It puts a leading $1$ in front of the specialized tuple and shows the counting term for the constant equation vanishes. In `P.M16746 26–28` a tuple generating a general-type field over $\mathbb Q$ comes with bounded algebraic descriptions relative to selected basis coordinates. A specialization respecting its relations in a number field of degree and absolute discriminant at most $g$ either has a bounded relation on those coordinates or has every coordinate of bounded logarithmic height. The chosen bound is $G(2^{2^{g+12}}+(g+1)+g)(g+1)$.
